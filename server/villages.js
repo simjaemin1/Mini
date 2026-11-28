@@ -21908,7 +21908,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
     //   ★★[T475] **마을별 목록** — 그 마을 원판에 교란 전 선 종의 품목만(`_t347ItemsFor` · T458 문법 · 사본 0). 다음 econ 틱이 이것을 걷는다.
     _t347PlantList(vil);
     const { _on, _S } = _bodyFirstOn('forager') ? { _on: _lifeEcon().forageActOn(vil.econ), _S: vil._t347Groves || {} } : _t1528As('batch', () => _lifeForageBatch(vil, _gv, _t449S, _t449T));
-    if (_bodyFirstOn('forager')) vil._t1528Gv = _gv;   // ★[T1528] 켬 = 일괄은 하루 끝에(같은 셀 목록)
+    if (_bodyFirstOn('forager')) { vil._t1528Gv = _gv; if (!vil._t347Dbg) vil._t347Dbg = { on: _on ? 1 : 0 }; }   // ★[T1528] 켬 = 일괄은 하루 끝에(같은 셀 목록) · 첫날엔 아직 `_lifeForageBatch` 가 안 돌아 계측 칸이 없다(없으면 `.grow` 에서 던져 그날 생활층 나머지를 건너뛴다)
     if (_on) {
       const _r = _lifeEcon().forageRegrowR(vil.econ, _S.K | 0, _S.wBar || 0);
       const _g = _lifeEcon().actRegrowPerDay(_S.N | 0, _S.K | 0, _r);

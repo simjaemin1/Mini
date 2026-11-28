@@ -181,6 +181,12 @@ check('나무꾼 = T1516 같은 답(flow · held · heldFull · noBodies · boun
     assert.strictEqual(b.stdout, a.stdout, sc + ' same answer'); assert.strictEqual(c.stdout, a.stdout, sc + ' all-five same lumberjack answer');
   }
 });
+// 채집 켬 첫날 — 일괄이 하루 끝으로 갔으니 하루 시작엔 `_t347Dbg` 가 아직 없을 수 있다(없으면 `.grow` 에서 던져 그날 생활층 나머지를 건너뛴다)
+check('채집 켬 첫날 — 계측 칸을 먼저 세운다(그 뒤 .grow 를 쓴다)', () => {
+  const V = fs.readFileSync(VFILE, 'utf8');
+  const i = V.indexOf("if (_bodyFirstOn('forager')) { vil._t1528Gv = _gv; if (!vil._t347Dbg) vil._t347Dbg = "), j = V.indexOf('vil._t347Dbg.grow = ');
+  assert(i > 0 && j > i, 'guard before .grow');
+});
 // 탐침의 순수 접기(보고 표의 "두 번 센 양" · "몸이 깎인 양")
 check('탐침 접기 — 두 번 센 양 · 몸 깎임 · 몸 없는 날', () => {
   const S = require('./lib-t1528-share');
@@ -196,12 +202,16 @@ check('탐침 접기 — 두 번 센 양 · 몸 깎임 · 몸 없는 날', () =>
 const BAIT_CASE = { double: ['gate', '1', 'body + held + batch <= D'], early: ['fishDay', 'fisher', 'no fisher batch at day start'],
   cut: ['hunt', 'hunter', 'batch does not run ahead of the body share'], diff: ['map', undefined, 'one shared gate function per job: fisher'],
   offdiff: ['off', undefined, 'off = no-op'] };
-const BAIT_NAME = { double: '두 번 넣음(일괄이 몸 몫을 안 뺌)', early: '일괄 먼저(하루 시작 어부 일괄)', cut: '몸 몫 깎임(사냥 차례 되돌림)', diff: '직업마다 다른 함수(어부 문 직접)', offdiff: '끈 판이 다름(빈 값 = 켬)' };
-for (const b of Object.keys(BAITS)) check('미끼 ' + b + ' — 바꾼 자리 1곳: ' + BAIT_NAME[b] + ' → 빨강', () => {
+function baitRed(b) {
   const [sc, flag, msg] = BAIT_CASE[b], r = run(sc, flag, b);
   assert.notStrictEqual(r.status, 0, 'bait must turn red');
   if (sc !== 'map') assert(r.stderr.includes('T1528_BAIT_SITES=1'), 'bait really changed one production site');
   assert(r.stderr.includes(msg), 'intended assertion bites: ' + msg + ' / ' + r.stderr.split('\n').filter((l) => /Error/.test(l)).slice(0, 2).join(' | '));
-});
+}
+check('미끼 double — 바꾼 자리 1곳: 두 번 넣음(일괄이 몸 몫을 안 뺌) → 빨강', () => baitRed('double'));
+check('미끼 early — 바꾼 자리 1곳: 일괄 먼저(하루 시작 어부 일괄) → 빨강', () => baitRed('early'));
+check('미끼 cut — 바꾼 자리 1곳: 몸 몫 깎임(사냥 차례 되돌림) → 빨강', () => baitRed('cut'));
+check('미끼 diff — 바꾼 자리 1곳: 직업마다 다른 함수(어부 문 직접) → 빨강', () => baitRed('diff'));
+check('미끼 offdiff — 바꾼 자리 1곳: 끈 판이 다름(빈 값 = 켬) → 빨강', () => baitRed('offdiff'));
 console.log(`PASS ${pass} FAIL ${fail}`);
 process.exitCode = fail ? 1 : 0;
