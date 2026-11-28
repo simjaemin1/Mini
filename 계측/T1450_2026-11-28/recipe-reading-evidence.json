@@ -15,6 +15,20 @@
    "endLine": 543,
    "sourceSha256": "80ade1ccf9a91899af683acd4f7beb9a76c9d41713b8383e979a289098c7aa3d"
   },
+  "stoneRealPer": {
+   "file": "sim/economy-sim.js",
+   "name": "stoneRealPer",
+   "line": 2323,
+   "endLine": 2327,
+   "sourceSha256": "fae481074d4cd1e189a275ae0bbc7e370ce78fa920e1da58426147b10770936a"
+  },
+  "stoneRealOn": {
+   "file": "sim/economy-sim.js",
+   "name": "stoneRealOn",
+   "line": 2328,
+   "endLine": 2328,
+   "sourceSha256": "15f945767ad4c2bde2a47f7d9c7742b22be08cd25d2db1883fb15173b425de1b"
+  },
   "jobCapacity": {
    "file": "sim/economy-sim.js",
    "name": "jobCapacity",
@@ -77,6 +91,13 @@
    "line": 4712,
    "endLine": 4764,
    "sourceSha256": "f58ef99ba570793f5ac4d319aed128a8f56863bd2ee57d789312d63601f39082"
+  },
+  "derivedInputTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "derivedInputTarget",
+   "line": 6886,
+   "endLine": 6930,
+   "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3"
   },
   "smeltTarget": {
    "file": "sim/economy-sim.js",
@@ -237,6 +258,25 @@
    "sourceRange": null,
    "directGateObservation": "숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.",
    "remaining": "T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E26",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "stoneRealOn",
+    "stoneRealPer",
+    "derivedInputTarget"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5843,
+    "endLine": 5867,
+    "sourceSha256": "4534c33710dfb3316dd85e0ee421ec8bacdd0afe8276f2405257660e7701373b"
+   },
+   "directGateObservation": "막석기 자급은 도구 쓰는 사람의 커버리지 SELF_TOOL_COV=0.5 미만과 실제 재료를 본다. T419 켬은 정본 조잡한 석기 투입으로 양을 자르고, 끔은 옛 돌 투입이다. 이 분기는 addProduce를 거치지 않고 tool 재고를 직접 늘리며 공정 손익이나 산출 쓰임 가격을 직접 견주지 않는다. 같은0.5는 derivedInputTarget에서 자급 재료 수요에도 쓰인다.",
+   "remaining": "상류 도구 의존자 산정·전체 도구 효용·몸의 작업표 전달을 포함한 최종 C/V 판정은 남았다.0.5 정책 해제와 일일 수율0.02·품질1.1·실제 재료는 구분해야 하며, 아직 선언/사용처 전수에 이 경로를 모두 반영하거나 해제 팔을 정의한 것은 아니다.",
    "fullRecipeVerdict": null,
    "experiment": null
   },

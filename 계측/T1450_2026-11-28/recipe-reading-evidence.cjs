@@ -9,7 +9,7 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
 const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
  '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
- 'jobCapacity','weaponsmithTarget','opportunityCost']);
+ 'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -42,6 +42,9 @@ add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
 add(['E21'],['smeltFuelTake'],null,
  '숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.',
  'T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.');
+add(['E26'],['stoneRealOn','stoneRealPer','derivedInputTarget'],[5843,5867],
+ '막석기 자급은 도구 쓰는 사람의 커버리지 SELF_TOOL_COV=0.5 미만과 실제 재료를 본다. T419 켬은 정본 조잡한 석기 투입으로 양을 자르고, 끔은 옛 돌 투입이다. 이 분기는 addProduce를 거치지 않고 tool 재고를 직접 늘리며 공정 손익이나 산출 쓰임 가격을 직접 견주지 않는다. 같은0.5는 derivedInputTarget에서 자급 재료 수요에도 쓰인다.',
+ '상류 도구 의존자 산정·전체 도구 효용·몸의 작업표 전달을 포함한 최종 C/V 판정은 남았다.0.5 정책 해제와 일일 수율0.02·품질1.1·실제 재료는 구분해야 하며, 아직 선언/사용처 전수에 이 경로를 모두 반영하거나 해제 팔을 정의한 것은 아니다.');
 add(['E28'],['jobCapacity','weaponsmithTarget','opportunityCost'],[5579,5583],
  '현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.',
  '현행 신규 제작 분기의 판정이다. 옛 저장의 미결 작업표 재생·다른 직업으로 전환한 뒤의 생산까지0이라고 주장하지 않는다. 무기 해제 실험은 S3 범위다.');
@@ -61,7 +64,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==10||new Set(rows.map(r=>r.id)).size!==10)throw Error('recipe identity coverage');
+if(rows.length!==11||new Set(rows.map(r=>r.id)).size!==11)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
