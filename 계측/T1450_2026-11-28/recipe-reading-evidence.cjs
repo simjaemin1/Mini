@@ -14,7 +14,8 @@ const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smel
  'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget',
  'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init',
  '_t1192Preserve','_t860Begin','_t860Dry','cookTarget','pickDeficitJob_rational','_ratCandsOf','_t1260CookStaple',
- 'masonTarget','tailorTarget','craftLaborTarget','_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable']);
+ 'masonTarget','tailorTarget','craftLaborTarget','_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable',
+ 'productionFormulaOff','mineActOn','foragerYieldsFor','forageActItemsOf']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -35,6 +36,18 @@ function add(ids,names,range,observation,remaining){
    sourceSha256:sha(lines.slice(range[0]-1,range[1]).join('\n'))}:null,
   directGateObservation:observation,remaining,fullRecipeVerdict:null,experiment:null});
 }
+add(['E05'],['productionFormulaOff','mineActOn','opportunityCost','_ratCandsOf'],[5605,5657],
+ '광부 직접 분기는 산지·숙련·도구·품위/거리와 구리/흑요석/옥 글럿을 읽어 수식 산출을 정한다. 실제 채굴 연결이면 원석 수식 지급을 건너뛰며 원석 쪼개기 끔·조성 없음일 때만 옛 금속 부산물을 낸다. 이 분기 안에 광석값과 도구/손 비용의 직접 손익 비교는 없다.',
+ '실제 광맥/몸 생산 호스트·광부 가치/파생수요의 상류 전체·시장 산출 감산의 최종 C/V와 실험은 미확정이다. 기본 켬 원석 쪼개기와 몸 호스트 연결을 별도로 봐야 한다.');
+const miner=rows.find(r=>r.id==='E05');
+miner.relatedSourceRanges=[[5172,5173],[5327,5347],[3458,3458],[1517,1520]].map(([a,b])=>({file,line:a,endLine:b,
+ sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
+miner.sourceCommentCaution='옛 금속 글럿 주석은 금속 부산물만이라고 쓰지만 현행5618의 원석 oAmt에도 (1-_metalGlut)가 곱해진다. 주석을 현재 지급 경계로 쓰지 않음.';
+add(['E06'],['foragerYieldsFor','forageActItemsOf','productionFormulaOff','stoneRealOn'],[5350,5411],
+ '채집 직접 분기는 토지 성분으로 만든 품목 가중치를 정규화하며 품목 가격으로 믹스를 고르지 않는다. 실제 채집 대체 목록과 몸 행위 목록을 각각 수식 지급에서 빼고, 채석량은 별도 산지/예산 함수로 만든다. 산출 콜백의 가격 감산과 이 품목 선택은 다른 범위다.',
+ 'forageTakeFn·stoneBudgetFn·몸 행위/시장·상류 직업 배치 전체의 최종 C/V와 실험은 미확정이다. 기본 손잡이/주입 목록을 실제 팔에서 확인해야 하며 목록만으로 세계 전체 지급0을 주장하지 않음.');
+rows.find(r=>r.id==='E06').relatedSourceRanges=[[5327,5347],[3604,3611],[1517,1520]].map(([a,b])=>({file,line:a,endLine:b,
+ sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
 add(['E07'],['stoneRealOn','stoneRealPer','masonTarget','craftLaborTarget','opportunityCost','_t1196Begin','_t1196End'],[5474,5481],
  '전문 간석기는 도구 비축 감산·실제 돌·무기 긴급 몫과의 차례를 본다. 이 직접 도구 분기는 산출값과 돌/손 비용을 견주지 않으며 일반 addProduce와 표준 T1196 포착을 탄다.',
  '상류 장인 목표·무기 우선 차례·모든 몸/시장 사슬의 최종 C/V와 실험은 미확정. 무기 해제는 S3 소관이다.');
@@ -140,7 +153,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==16||new Set(rows.map(r=>r.id)).size!==16)throw Error('recipe identity coverage');
+if(rows.length!==18||new Set(rows.map(r=>r.id)).size!==18)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',

@@ -11,6 +11,13 @@
   "server/villages.js": "4e4adabd061eb8f5e3c7c10d8f8fedf1bce01b920e33174392e75ac0cf81d39a"
  },
  "functions": {
+  "foragerYieldsFor": {
+   "file": "sim/economy-sim.js",
+   "name": "foragerYieldsFor",
+   "line": 437,
+   "endLine": 461,
+   "sourceSha256": "10caa971e0cef36dc0901883a8ea8a4f6cc261025ac901944056d36244d3af86"
+  },
   "_preserveSurplus": {
    "file": "sim/economy-sim.js",
    "name": "_preserveSurplus",
@@ -60,6 +67,13 @@
    "endLine": 1475,
    "sourceSha256": "d64cdccf3aee97c30e3f15ad8bad1e1a6c9d2ab252edfc23a7a8ed777e1dedec"
   },
+  "productionFormulaOff": {
+   "file": "sim/economy-sim.js",
+   "name": "productionFormulaOff",
+   "line": 1517,
+   "endLine": 1520,
+   "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+  },
   "_econOnly": {
    "file": "sim/economy-sim.js",
    "name": "_econOnly",
@@ -81,6 +95,13 @@
    "endLine": 2328,
    "sourceSha256": "15f945767ad4c2bde2a47f7d9c7742b22be08cd25d2db1883fb15173b425de1b"
   },
+  "mineActOn": {
+   "file": "sim/economy-sim.js",
+   "name": "mineActOn",
+   "line": 3458,
+   "endLine": 3458,
+   "sourceSha256": "b473143a012e4d0dc816ac5db33aaf71d0fefc5f7b57cca3cce22b558f9da4bd"
+  },
   "_t1196Begin": {
    "file": "sim/economy-sim.js",
    "name": "_t1196Begin",
@@ -94,6 +115,13 @@
    "line": 3489,
    "endLine": 3510,
    "sourceSha256": "607392eae30e4d95757fc6d3c17720c894c3957e2831576b411c7500f9c6ce1a"
+  },
+  "forageActItemsOf": {
+   "file": "sim/economy-sim.js",
+   "name": "forageActItemsOf",
+   "line": 3604,
+   "endLine": 3611,
+   "sourceSha256": "7e09818bd61755fc45c34e3b3c369caa85474a841b0f90f6047fbac559077151"
   },
   "jobCapacity": {
    "file": "sim/economy-sim.js",
@@ -272,6 +300,93 @@
   }
  },
  "rows": [
+  {
+   "id": "E05",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "productionFormulaOff",
+    "mineActOn",
+    "opportunityCost",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5605,
+    "endLine": 5657,
+    "sourceSha256": "fcfd683074c892d472aec16fc7a13d53a44ac52b63e79e48c2c96718f5f7d516"
+   },
+   "directGateObservation": "광부 직접 분기는 산지·숙련·도구·품위/거리와 구리/흑요석/옥 글럿을 읽어 수식 산출을 정한다. 실제 채굴 연결이면 원석 수식 지급을 건너뛰며 원석 쪼개기 끔·조성 없음일 때만 옛 금속 부산물을 낸다. 이 분기 안에 광석값과 도구/손 비용의 직접 손익 비교는 없다.",
+   "remaining": "실제 광맥/몸 생산 호스트·광부 가치/파생수요의 상류 전체·시장 산출 감산의 최종 C/V와 실험은 미확정이다. 기본 켬 원석 쪼개기와 몸 호스트 연결을 별도로 봐야 한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5172,
+     "endLine": 5173,
+     "sourceSha256": "fb391187fea2f752bfb82bef02c24ddb2beffedc1cb44796df1fb0191c263124"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 3458,
+     "endLine": 3458,
+     "sourceSha256": "b473143a012e4d0dc816ac5db33aaf71d0fefc5f7b57cca3cce22b558f9da4bd"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1517,
+     "endLine": 1520,
+     "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+    }
+   ],
+   "sourceCommentCaution": "옛 금속 글럿 주석은 금속 부산물만이라고 쓰지만 현행5618의 원석 oAmt에도 (1-_metalGlut)가 곱해진다. 주석을 현재 지급 경계로 쓰지 않음."
+  },
+  {
+   "id": "E06",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "foragerYieldsFor",
+    "forageActItemsOf",
+    "productionFormulaOff",
+    "stoneRealOn"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5350,
+    "endLine": 5411,
+    "sourceSha256": "25957552f2d94a217b8997061e54c0fa59bbdb074ea25e59cfd5f5e1f3ef66d4"
+   },
+   "directGateObservation": "채집 직접 분기는 토지 성분으로 만든 품목 가중치를 정규화하며 품목 가격으로 믹스를 고르지 않는다. 실제 채집 대체 목록과 몸 행위 목록을 각각 수식 지급에서 빼고, 채석량은 별도 산지/예산 함수로 만든다. 산출 콜백의 가격 감산과 이 품목 선택은 다른 범위다.",
+   "remaining": "forageTakeFn·stoneBudgetFn·몸 행위/시장·상류 직업 배치 전체의 최종 C/V와 실험은 미확정이다. 기본 손잡이/주입 목록을 실제 팔에서 확인해야 하며 목록만으로 세계 전체 지급0을 주장하지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 3604,
+     "endLine": 3611,
+     "sourceSha256": "7e09818bd61755fc45c34e3b3c369caa85474a841b0f90f6047fbac559077151"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1517,
+     "endLine": 1520,
+     "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+    }
+   ]
+  },
   {
    "id": "E07",
    "reviewKind": "partial-static-path-reading",
