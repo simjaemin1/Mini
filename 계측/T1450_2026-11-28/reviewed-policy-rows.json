@@ -5199,6 +5199,174 @@
    },
    "liftImplemented": false,
    "experiment": null
+  },
+  {
+   "id": "cook.food-security",
+   "file": "sim/economy-sim.js",
+   "line": 7084,
+   "scope": "cookTarget",
+   "sourceScope": "cookTarget",
+   "expression": "totalFoodEquivalent(v) < N * 35 || t1260FoodOf(v) < N * 8",
+   "sourceSha256": "427f1ddd9472f5e93100200d9250fd7812883124240429e16d73352dfe8614ad",
+   "classification": "ⓑ",
+   "meaning": "전문 요리사는 식량 환산35날과 곡물8날을 모두 넘겨야 배치한다",
+   "proposedLift": "두 여유 재고 문만 우회하고 매 작업의 실제 본재료·도구·몸 조건은 유지",
+   "note": "T1419 식량30날과 다른35/8 문이다. T1279_COOK 켬은 이 옛 전문 요리사 경로 자체를0으로 돌린다",
+   "sourceLine": "  if (totalFoodEquivalent(v) < N * 35 || t1260FoodOf(v) < N * 8) return 0;   // 식량 안보 게이트 · ★[T1260 ①] 켬 = 둘째 문도 합계(끔 = `food` 칸 · 종전 글자)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "cookTarget",
+    "line": 7081,
+    "endLine": 7090,
+    "sourceSha256": "9d02f83c96c4834a0779415b796bee5714084e253186e9ed06611aa67fc064f3"
+   },
+   "lineAttribution": {
+    "commit": "325a12481caa78fa12ea6ec25534dda2d07140f8",
+    "dateUTC": "2026-11-10"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "cook.side-stock",
+   "file": "sim/economy-sim.js",
+   "line": 7088,
+   "scope": "cookTarget",
+   "sourceScope": "cookTarget",
+   "expression": "sideStock < N * 1.5",
+   "sourceSha256": "8390661f025ec927129169a8cb590749b4e79fd1f80bb74ef3ecb46de700a56c",
+   "classification": "ⓑ",
+   "meaning": "곁재료 재고가 사람당1.5개보다 적으면 전문 요리사를0명으로 둔다",
+   "proposedLift": "인구 비례 재고 문만 우회. 실제 요리의 곁재료 선택·0.5개 소비는 그대로",
+   "note": "작업 본체는 있는 곁재료를 최대 다섯 종류 고르며 곁재료가 없어도 본재료가 있으면 조리한다(:5413–5423). 양 문을 재료 필수 조건으로 혼동하지 않음",
+   "sourceLine": "  if (sideStock < N * 1.5) return 0;   // 곳간에 부재료 없으면 안 섬",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "cookTarget",
+    "line": 7081,
+    "endLine": 7090,
+    "sourceSha256": "9d02f83c96c4834a0779415b796bee5714084e253186e9ed06611aa67fc064f3"
+   },
+   "lineAttribution": {
+    "commit": "3099eab6bd425799fceb081441413816468370a0",
+    "dateUTC": "2026-07-07"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "cook.labor-percent",
+   "file": "sim/economy-sim.js",
+   "line": 7089,
+   "scope": "cookTarget",
+   "sourceScope": "cookTarget",
+   "expression": "Math.min(Math.floor(sideFlow / 3), Math.floor(N * 0.06))",
+   "sourceSha256": "c22cd0abfaf81cfe23ac50d16846dca7f496aa1a805d3cd79bfbe6018dc0e7ff",
+   "classification": "ⓑ",
+   "meaning": "전문 요리사를 인구의6%를 내림한 수 이하로 제한한다",
+   "proposedLift": "N×0.06 한도만∞. 곁재료 흐름 상한·실제 본재료·노동은 유지",
+   "note": "주석은6% 안전 클램프(최후 보루)라고 설명한다. 근거 있는 물리 수율이라는 뜻이 아님",
+   "sourceLine": "  return Math.min(Math.floor(sideFlow / 3), Math.floor(N * 0.06));   // 부재료 흐름이 정원(1인 ~2.5/일 소비) · 6% 안전 클램프(최후 보루)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "cookTarget",
+    "line": 7081,
+    "endLine": 7090,
+    "sourceSha256": "9d02f83c96c4834a0779415b796bee5714084e253186e9ed06611aa67fc064f3"
+   },
+   "lineAttribution": {
+    "commit": "3099eab6bd425799fceb081441413816468370a0",
+    "dateUTC": "2026-07-07"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "cook.side-flow-budget",
+   "file": "sim/economy-sim.js",
+   "line": 7089,
+   "scope": "cookTarget",
+   "sourceScope": "cookTarget",
+   "expression": "Math.min(Math.floor(sideFlow / 3), Math.floor(N * 0.06))",
+   "sourceSha256": "c22cd0abfaf81cfe23ac50d16846dca7f496aa1a805d3cd79bfbe6018dc0e7ff",
+   "classification": "ⓑ (재료 흐름을 노동으로 환산)",
+   "meaning": "곁재료 하루 흐름을 한 요리사당3개로 나누고 내림해 노동 목표를 막는다",
+   "proposedLift": "이 계획 흐름 한도만∞. N×6%·실제 작업의 본재료/곁재료 소비·실제 사람은 유지",
+   "note": "주석은 하루 약2.5개 소비라고 쓰지만 환산 분모는3이다. 작업 본체의 최대다섯×0.5와 고정 계획 비율을 구분. T1279 켬이면 이 경로 미통과",
+   "sourceLine": "  return Math.min(Math.floor(sideFlow / 3), Math.floor(N * 0.06));   // 부재료 흐름이 정원(1인 ~2.5/일 소비) · 6% 안전 클램프(최후 보루)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "cookTarget",
+    "line": 7081,
+    "endLine": 7090,
+    "sourceSha256": "9d02f83c96c4834a0779415b796bee5714084e253186e9ed06611aa67fc064f3"
+   },
+   "lineAttribution": {
+    "commit": "3099eab6bd425799fceb081441413816468370a0",
+    "dateUTC": "2026-07-07"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "tailor.catchup-horizon",
+   "file": "sim/economy-sim.js",
+   "line": 7075,
+   "scope": "tailorTarget",
+   "sourceScope": "tailorTarget",
+   "expression": "craftLaborTarget(v.storage.clothes || 0, v.npcs.length || 1, 0.5, { buffer: CLOTH_TARGET_PC, catchup: 60, decay: CLOTH_WEAR_PC * (1 + 2 * (v._coldStress || 0)) })",
+   "sourceSha256": "3b8e3d839c287bc7a9db02adff45fd918f69768afae3919b7bd68aab8043ced1",
+   "classification": "ⓑ",
+   "meaning": "옷 결손을60날에 걸쳐 따라잡도록 노동을 배치한다",
+   "proposedLift": "고정60날 보충 목표를 걷는 의미는 마모 흐름·재고 목표와 나눠 확정. 아직 구현하지 않음",
+   "note": "craftLaborTarget 기본50을 덮어쓴 호출자 값이다. 버퍼CLOTH_TARGET_PC·한랭 마모 배수는 별도 사용처",
+   "sourceLine": "  return craftLaborTarget(v.storage.clothes || 0, v.npcs.length || 1, 0.5, { buffer: CLOTH_TARGET_PC, catchup: 60, decay: CLOTH_WEAR_PC * (1 + 2 * (v._coldStress || 0)) });",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tailorTarget",
+    "line": 7072,
+    "endLine": 7076,
+    "sourceSha256": "b7ee1e5ca0392d304fb971973d64d2c169333200fb175a09fd3306ffa79eb6b5"
+   },
+   "lineAttribution": {
+    "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "tailor.material-availability",
+   "file": "sim/economy-sim.js",
+   "line": 7074,
+   "scope": "tailorTarget",
+   "sourceScope": "tailorTarget",
+   "expression": "haveW < 1",
+   "sourceSha256": "ce23f7aae99f511d13060432655d03711a305deaf4f09a167f9423cc53733515",
+   "classification": "ⓒ",
+   "meaning": "옷감의 보온 환산 재료가1 미만이면 재봉 노동 목표를0으로 둔다",
+   "proposedLift": "재료 확인은 유지. 시장의 옷 값과 옷감·노동 비용을 견주는 문으로 세지 않음",
+   "note": "이 선행 재료 확인과 실제 부분 제작(:5587–5603)의 재료 비율 검사는 다른 자리다",
+   "sourceLine": "  if (haveW < 1) return 0;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tailorTarget",
+    "line": 7072,
+    "endLine": 7076,
+    "sourceSha256": "b7ee1e5ca0392d304fb971973d64d2c169333200fb175a09fd3306ffa79eb6b5"
+   },
+   "lineAttribution": {
+    "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
   }
  ]
 }
