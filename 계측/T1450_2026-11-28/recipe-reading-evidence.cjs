@@ -13,7 +13,7 @@ const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smel
  '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
  'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget',
  'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init',
- '_t1192Preserve','_t860Begin','_t860Dry']);
+ '_t1192Preserve','_t860Begin','_t860Dry','cookTarget','pickDeficitJob_rational','_ratCandsOf','_t1260CookStaple']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -37,6 +37,9 @@ function add(ids,names,range,observation,remaining){
 add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake','smeltTarget'],[5538,5547],
  '제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 채용 smeltTarget에는 금속 수율 기준값−원석 기준값>0 문이 있다. 이 식은 연료·노동 비용이나 시장 쓰임을 빼지는 않는다. 채용 때의 기준가 차익과 매 배치 순이익 문을 구분한다.',
  '직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.');
+add(['E14'],['_t1260CookStaple','cookTarget','opportunityCost','pickDeficitJob_rational','_ratCandsOf'],[5412,5426],
+ '전문 조리는 본재료와 있는 곁재료를 정한 양으로 쓰며 직접 제조 순이익을 견주지 않는다. 대체 곡물은 값이 싼 순서가 아니라 보유 식량등가가 가장 큰 칸을 고른다. 일반 산출 콜백의 가격 반응과 제조 전 비용/쓰임 문은 다르다.',
+ 'T1279/T1286 대체 경로·몸 작업표·전체 직업/시장 사슬과 실제 실험의 최종 판정은 남았다.');
 add(['E15','E16','E17','E18'],['_preserveSurplus'],[5438,5438],
  '갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.',
  '어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.');
@@ -55,6 +58,16 @@ for(const id of ['E15','E16','E17','E18']){
   r.reviewedFunctions.push('_t1192Preserve');
   r.directDecisionReview.fishVariant='T1192의 fish/인식 어종은 실제 소금 여유만으로 말림/절임을 고른다. 두 산출의 상대값·소금 기회비용은 직접 견주지 않음. exactPreserve=true는 일반 satMul·건강·세금 등의 경로 앞에서 정량 보존량을 더하고 돌아간다.';
  }else r.directDecisionReview.outputVariant='비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음.';
+}
+for(const id of ['E14','E15','E16','E17','E18']){
+ const r=rows.find(r=>r.id===id);
+ for(const name of ['cookTarget','opportunityCost','pickDeficitJob_rational','_ratCandsOf'])
+  if(!r.reviewedFunctions.includes(name))r.reviewedFunctions.push(name);
+ r.actorAllocationReview={
+  forcedTarget:'7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.',
+  opportunityValue:'opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.',
+  baseCandidateSet:'기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.',
+  scope:'정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님.'};
 }
 add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
  '숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.',
@@ -102,7 +115,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==12||new Set(rows.map(r=>r.id)).size!==12)throw Error('recipe identity coverage');
+if(rows.length!==13||new Set(rows.map(r=>r.id)).size!==13)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',

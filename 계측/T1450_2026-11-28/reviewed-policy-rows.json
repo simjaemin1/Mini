@@ -6007,6 +6007,62 @@
    "experiment": null
   },
   {
+   "id": "cook.forced-target-hiring",
+   "file": "sim/economy-sim.js",
+   "line": 7533,
+   "scope": "pickDeficitJob_rational",
+   "sourceScope": "pickDeficitJob_rational",
+   "expression": "(counts.cook || 0) < cookTarget(v)",
+   "sourceSha256": "0f9d5fa11ce7d2f7a622ff9a4eb06856d3cfdb84ae3ba8310644e973613a573e",
+   "classification": "ⓑ",
+   "meaning": "전문 요리사가 수기 노동 목표보다 적으면 일반 가치 후보 비교 전에 원하는 전직으로 요리사를 고른다",
+   "proposedLift": "이 목표 우선 반환만 우회. cookTarget 자체·실제 재료·다른 배분 경로는 유지하며 새 가치 후보를 만들지 않음",
+   "note": "_ratCandsOf의 기본 목록에는 cook이 없다. 후속 allocReal/allocFn 경로를 별도 확인해야 하며 우선권만 걷으면 자동으로 시장이 요리사를 배치한다고 전제하지 않음",
+   "sourceLine": "  if ((counts.cook || 0) < cookTarget(v)) return 'cook';   // ★유령 박멸 #4: 요리사 — 스톡-플로우 노동목표(장인 패턴). 잉여 마을만(cookTarget 내 게이트)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "pickDeficitJob_rational",
+    "line": 7407,
+    "endLine": 7589,
+    "sourceSha256": "c5e7d22c2c44dd4b1de9ad085fee02362bbc03584f278c1c3aa8c87aa1af3bae"
+   },
+   "lineAttribution": {
+    "commit": "3099eab6bd425799fceb081441413816468370a0",
+    "dateUTC": "2026-07-07"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "tailor.forced-target-hiring",
+   "file": "sim/economy-sim.js",
+   "line": 7543,
+   "scope": "pickDeficitJob_rational",
+   "sourceScope": "pickDeficitJob_rational",
+   "expression": "(counts.tailor || 0) < tailorTarget(v)",
+   "sourceSha256": "8dc37cbc06fd2b29600f15a04e6ed40aa6af5ee1a6da4b1c27d6996dd0bfdcb9",
+   "classification": "ⓑ",
+   "meaning": "재봉사가 수기 노동 목표보다 적으면 일반 가치 후보 비교 전에 원하는 전직으로 재봉사를 고른다",
+   "proposedLift": "이 목표 우선 반환만 우회. 재봉 목표·옷감 재료·마모·다른 배분은 유지하며 새 후보나 이익식을 추가하지 않음",
+   "note": "_ratCandsOf의 기본 목록에는 tailor도 없다. 노동 목표 해제와 없는 시장 후보의 새 구현을 같은 팔로 섞지 않음",
+   "sourceLine": "  if ((counts.tailor || 0) < tailorTarget(v)) return 'tailor';   // ★의복(2026-07-12): 재봉사 — 스톡-플로우 노동목표(장인 패턴). 옷감 게이트는 tailorTarget 내(옷감 보온-eq<1 → 0 — 요리사 결함[픽커 후보 부재] 재발 방지로 여기 명시 등록)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "pickDeficitJob_rational",
+    "line": 7407,
+    "endLine": 7589,
+    "sourceSha256": "c5e7d22c2c44dd4b1de9ad085fee02362bbc03584f278c1c3aa8c87aa1af3bae"
+   },
+   "lineAttribution": {
+    "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
    "id": "cook.food-security",
    "file": "sim/economy-sim.js",
    "line": 7084,

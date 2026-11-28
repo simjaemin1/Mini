@@ -44,7 +44,7 @@ if partial.exists():
     for file,digest in reading['sourceFiles'].items():
         assert hashlib.sha256((root/file).read_bytes()).hexdigest()==digest,file
     by_id={r['id']:r for r in rows}
-    assert len(reading['rows'])==len({r['id'] for r in reading['rows']})==12
+    assert len(reading['rows'])==len({r['id'] for r in reading['rows']})==13
     for review in reading['rows']:
         assert by_id[review['id']]['currentStatus']=='unreviewed'
         by_id[review['id']]['pathReading']={**review,

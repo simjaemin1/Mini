@@ -53,6 +53,13 @@
    "endLine": 1343,
    "sourceSha256": "17bb8d619aa0d04d9607f6b76463f367043892bb6be44fc702e4f4f2741a7d90"
   },
+  "_t1260CookStaple": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1260CookStaple",
+   "line": 1469,
+   "endLine": 1475,
+   "sourceSha256": "d64cdccf3aee97c30e3f15ad8bad1e1a6c9d2ab252edfc23a7a8ed777e1dedec"
+  },
   "_econOnly": {
    "file": "sim/economy-sim.js",
    "name": "_econOnly",
@@ -179,6 +186,27 @@
    "endLine": 7066,
    "sourceSha256": "a6481eda163a14bdf53f4da98f0de8012a9c64708d2fb78df03f57446e207246"
   },
+  "cookTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "cookTarget",
+   "line": 7081,
+   "endLine": 7090,
+   "sourceSha256": "9d02f83c96c4834a0779415b796bee5714084e253186e9ed06611aa67fc064f3"
+  },
+  "_ratCandsOf": {
+   "file": "sim/economy-sim.js",
+   "name": "_ratCandsOf",
+   "line": 7314,
+   "endLine": 7383,
+   "sourceSha256": "44c1463cb35887ca738ba13bb2f9f7ff7d9b14d667a6df36ae8383095ad08bd5"
+  },
+  "pickDeficitJob_rational": {
+   "file": "sim/economy-sim.js",
+   "name": "pickDeficitJob_rational",
+   "line": 7407,
+   "endLine": 7589,
+   "sourceSha256": "c5e7d22c2c44dd4b1de9ad085fee02362bbc03584f278c1c3aa8c87aa1af3bae"
+  },
   "war.daily": {
    "file": "sim/war-core.js",
    "name": "daily",
@@ -210,6 +238,33 @@
    "experiment": null
   },
   {
+   "id": "E14",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_t1260CookStaple",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5412,
+    "endLine": 5426,
+    "sourceSha256": "14e7e19cf861e16c843c915ab79d2b18ce34d3d3282c67fd2d4ccdc7e968c54c"
+   },
+   "directGateObservation": "전문 조리는 본재료와 있는 곁재료를 정한 양으로 쓰며 직접 제조 순이익을 견주지 않는다. 대체 곡물은 값이 싼 순서가 아니라 보유 식량등가가 가장 큰 칸을 고른다. 일반 산출 콜백의 가격 반응과 제조 전 비용/쓰임 문은 다르다.",
+   "remaining": "T1279/T1286 대체 경로·몸 작업표·전체 직업/시장 사슬과 실제 실험의 최종 판정은 남았다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
+  },
+  {
    "id": "E15",
    "reviewKind": "partial-static-path-reading",
    "reviewedFunctions": [
@@ -222,7 +277,11 @@
     "_t860Begin",
     "_t860Dry",
     "_t860Begin",
-    "_t860Dry"
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -261,7 +320,13 @@
      "endLine": 5663,
      "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
     }
-   ]
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
   },
   {
    "id": "E16",
@@ -276,7 +341,11 @@
     "_t860Begin",
     "_t860Dry",
     "_t860Begin",
-    "_t860Dry"
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -315,7 +384,13 @@
      "endLine": 5663,
      "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
     }
-   ]
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
   },
   {
    "id": "E17",
@@ -330,7 +405,11 @@
     "_t860Begin",
     "_t860Dry",
     "_t860Begin",
-    "_t860Dry"
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -369,7 +448,13 @@
      "endLine": 5663,
      "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
     }
-   ]
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
   },
   {
    "id": "E18",
@@ -384,7 +469,11 @@
     "_t860Begin",
     "_t860Dry",
     "_t860Begin",
-    "_t860Dry"
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -423,7 +512,13 @@
      "endLine": 5663,
      "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
     }
-   ]
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
   },
   {
    "id": "E20",
