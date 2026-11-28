@@ -3906,7 +3906,7 @@
    "classification": "ⓑ",
    "meaning": "식량 재고가 0이어도 목표 곳간 수를 최소 한 동으로 둔다",
    "proposedLift": "최소 한 동 바닥만 0. 실제 수용 2500·최대 8·자재·자리는 유지",
-   "note": "이미 곳간이 있거나 이 계획 문이 안 돈 판의 무변화를 구조적으로 죽은 수라고 단정하지 않음",
+   "note": "이미 곳간이 있거나 이 계획 문이 안 돈 판의 무변화를 구조적으로 죽은 수라고 단정하지 않음. 이 함수·생활 하루·일 목록에는 founder 배제 없음. 플레이어 마을 검증 대상",
    "sourceLine": "  const _gn = Math.max(1, Math.min(G_MAX, Math.ceil(food / G_CAP)));",
    "relatedUseSites": [],
    "contextFunction": {
@@ -4195,7 +4195,14 @@
      "kind": "numeric-assignment",
      "sourceScope": "_exportCandidatesV2",
      "expression": "target * 1.4",
-     "sourceSha256": "b08541fcec7a3faed8c993eb8b5a744ae94617ea3d4098fe356e1775f9e04b33"
+     "sourceSha256": "b08541fcec7a3faed8c993eb8b5a744ae94617ea3d4098fe356e1775f9e04b33",
+     "contextFunction": {
+      "file": "sim/economy-sim-v2.js",
+      "name": "_exportCandidatesV2",
+      "line": 1344,
+      "endLine": 1400,
+      "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+     }
     }
    ],
    "contextFunction": {
@@ -4232,7 +4239,14 @@
      "kind": "numeric-assignment",
      "sourceScope": "_exportCandidatesV2",
      "expression": "N * 1.5",
-     "sourceSha256": "d8ff0e265ecc487446bffbcc9a07b9a3e36873d7a9752cd61662a453aea40574"
+     "sourceSha256": "d8ff0e265ecc487446bffbcc9a07b9a3e36873d7a9752cd61662a453aea40574",
+     "contextFunction": {
+      "file": "sim/economy-sim-v2.js",
+      "name": "_exportCandidatesV2",
+      "line": 1344,
+      "endLine": 1400,
+      "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+     }
     }
    ],
    "contextFunction": {
@@ -4269,7 +4283,14 @@
      "kind": "numeric-assignment",
      "sourceScope": "_exportCandidatesV2",
      "expression": "target * 0.8",
-     "sourceSha256": "40b7c18785a248c87abebc7392abfef31ab7819b6d9d41257a1e0d9c2c3bee9c"
+     "sourceSha256": "40b7c18785a248c87abebc7392abfef31ab7819b6d9d41257a1e0d9c2c3bee9c",
+     "contextFunction": {
+      "file": "sim/economy-sim-v2.js",
+      "name": "_exportCandidatesV2",
+      "line": 1344,
+      "endLine": 1400,
+      "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+     }
     }
    ],
    "contextFunction": {
@@ -4306,7 +4327,14 @@
      "kind": "selection-limit",
      "sourceScope": "tickTradeV2Steps",
      "expression": "_m.slice(0, 20)",
-     "sourceSha256": "7f04a6814674db7924a336c04c3f5e66ebba4191df63d960e2d244b8a40b12cb"
+     "sourceSha256": "7f04a6814674db7924a336c04c3f5e66ebba4191df63d960e2d244b8a40b12cb",
+     "contextFunction": {
+      "file": "sim/economy-sim-v2.js",
+      "name": "tickTradeV2Steps",
+      "line": 1989,
+      "endLine": 2342,
+      "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+     }
     }
    ],
    "contextFunction": {
@@ -4511,7 +4539,14 @@
      "kind": "numeric-variable",
      "sourceScope": "tickTradeV2Steps",
      "expression": "N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2)",
-     "sourceSha256": "8557c32fc994aa998c109253278c327719c517d5d110e19c57e0f5a1c93d302a"
+     "sourceSha256": "8557c32fc994aa998c109253278c327719c517d5d110e19c57e0f5a1c93d302a",
+     "contextFunction": {
+      "file": "sim/economy-sim-v2.js",
+      "name": "tickTradeV2Steps",
+      "line": 1989,
+      "endLine": 2342,
+      "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+     }
     }
    ],
    "contextFunction": {
@@ -4523,6 +4558,153 @@
    },
    "lineAttribution": {
     "commit": "6b11d81e1ece08caed6e4b466755c5fb424c9ecb",
+    "dateUTC": "2026-11-05"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "smelt.metal-stock-multiple",
+   "file": "sim/economy-sim.js",
+   "line": 4698,
+   "scope": "_typedSmeltCandidates",
+   "sourceScope": "_typedSmeltCandidates",
+   "expression": "(v.storage[id]||0)>(RESERVE_PC[id]||0.1)*N*4",
+   "sourceSha256": "f33eea46fc8b8a33ee8adae193602f603916b53328823f1339927310fc5ab609",
+   "classification": "ⓑ",
+   "meaning": "산출 금속이 비축 목표 네 배를 넘으면 그 원석 제련·채용을 멈춘다",
+   "proposedLift": "산출 비축 배수로 멈추는 문만 걷고 원석·시대·연료·노동 한도는 유지",
+   "note": "쪼갠 원석은 금속별, 옛 섞인 원석은 합산이다. 제련 본체와 채용 양쪽을 함께 걷어야 같은 행의 팔이다.",
+   "sourceLine": "    if((v.storage[id]||0)>(RESERVE_PC[id]||0.1)*N*4)continue;",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 4728,
+     "kind": "if",
+     "sourceScope": "_trySmelt",
+     "expression": "mhave > mwant * 4",
+     "sourceSha256": "5c8e36543bebaebb4825a0bc98091223e7871c3aced21acfa60d6cdad717df4a",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "_trySmelt",
+      "line": 4712,
+      "endLine": 4764,
+      "sourceSha256": "f58ef99ba570793f5ac4d319aed128a8f56863bd2ee57d789312d63601f39082"
+     }
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6999,
+     "kind": "if",
+     "sourceScope": "smeltTarget",
+     "expression": "have > want * 4",
+     "sourceSha256": "3adeb12658d3729a5cf485cd71c917f2a5a74b9b914a51af64e6b4251aef705a",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "smeltTarget",
+      "line": 6967,
+      "endLine": 7004,
+      "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "_typedSmeltCandidates",
+    "line": 4695,
+    "endLine": 4702,
+    "sourceSha256": "e0e9b3793f8443bd12ef74b34afe94b756575b56c0eaa157a90fc43f61bbbd3e"
+   },
+   "lineAttribution": {
+    "commit": "d10179452b74cbc89f4197fb871738539920dd9c",
+    "dateUTC": "2026-11-05"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "smelt.hiring-horizon",
+   "file": "sim/economy-sim.js",
+   "line": 6971,
+   "scope": "smeltTarget",
+   "sourceScope": "smeltTarget",
+   "expression": "Math.max(1,Math.round(have/(per*30)))",
+   "sourceSha256": "d5265d070eea741fc786cb513b5a72ccb28850faca8492c1e357e62839b99de5",
+   "classification": "ⓑ",
+   "meaning": "쌓인 원석을 30날 안에 처리할 만큼의 대장장이를 목표로 삼는다",
+   "proposedLift": "고정 30날 소진 목표를 걷는 의미는 흐름 기반과 구분해 확정해야 한다. 아직 구현하지 않음",
+   "note": "분모를 0으로 바꿔 무한 목표를 만드는 것과 사람 비율 상한을 걷는 것은 별개 행이다. 최소 한 명·반올림도 남는다.",
+   "sourceLine": "    const per=0.45*SMELT_PER_LABOR,need=Math.max(1,Math.round(have/(per*30)));return Math.min(Math.max(1,Math.ceil((v.npcs.length||1)*SMELT_LABOR_CAP_PC)),need);",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 7002,
+     "kind": "numeric-variable",
+     "sourceScope": "smeltTarget",
+     "expression": "Math.max(1, Math.round(ore / (per * 30)))",
+     "sourceSha256": "c46c426ea7ef83e72f805d3111d3737e2a27184fd730f5a333d7ad56dfcd71a2",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "smeltTarget",
+      "line": 6967,
+      "endLine": 7004,
+      "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "smeltTarget",
+    "line": 6967,
+    "endLine": 7004,
+    "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+   },
+   "lineAttribution": {
+    "commit": "d10179452b74cbc89f4197fb871738539920dd9c",
+    "dateUTC": "2026-11-05"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "smelt.long-term-gain",
+   "file": "sim/economy-sim.js",
+   "line": 6970,
+   "scope": "smeltTarget",
+   "sourceScope": "smeltTarget",
+   "expression": "!(SMELT_YIELD*value-(BASE_VALUE.ore||1)>0)",
+   "sourceSha256": "98b93cf7b0373730222d90dfc0f524d7a75e6ac9a7487c5c6266ac52fffe9978",
+   "classification": "ⓐ (기준가 차익만)",
+   "meaning": "기준가로 계산한 금속 수율 값이 기준 원석 값보다 커야 제련 노동을 붙인다",
+   "proposedLift": "양의 부가가치 비교는 유지. 현행 식에 없는 연료·노동·시장 쓰임을 이미 뺐다고 간주하지 않음",
+   "note": "순간 시장가 대신 기준가를 쓰는 기존 설계다. 제련 본체가 매 배치 이 문을 다시 묻는 것은 아니다.",
+   "sourceLine": "    const value=a.reduce((n,x)=>n+x.qty*(BASE_VALUE[x.id]||1),0)/have;if(!(SMELT_YIELD*value-(BASE_VALUE.ore||1)>0))return 0;",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6993,
+     "kind": "if",
+     "sourceScope": "smeltTarget",
+     "expression": "!(SMELT_YIELD * (mv / tot) - (BASE_VALUE.ore || 1) > 0)",
+     "sourceSha256": "00d57ce2d7b9c16541f7ad2fa91e8634d453c5a7778a63b0058ea63f048b1916",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "smeltTarget",
+      "line": 6967,
+      "endLine": 7004,
+      "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "smeltTarget",
+    "line": 6967,
+    "endLine": 7004,
+    "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+   },
+   "lineAttribution": {
+    "commit": "d10179452b74cbc89f4197fb871738539920dd9c",
     "dateUTC": "2026-11-05"
    },
    "liftImplemented": false,

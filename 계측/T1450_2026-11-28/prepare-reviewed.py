@@ -167,11 +167,17 @@ def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix
         sourceSha256=x['sourceSha256'],classification=category,meaning=meaning,proposedLift=removal,note=note,
         sourceLine=(ROOT/file).read_text().splitlines()[line-1],relatedUseSites=[],
         contextFunction=context[0],lineAttribution=dict(commit=p[1],dateUTC=p[2]),liftImplemented=False,experiment=None))
-    for other_line,other_kind,other_prefix in related:
-        candidates=[v for v in CANDIDATES if (v['file'],v['scope'].split('/')[0],v['line'],v['kind'])==(file,scope,other_line,other_kind) and (other_prefix is None or v['source'].startswith(other_prefix))]
+    for other in related:
+        if isinstance(other,dict):
+            other_scope=other['scope'];other_line=other['line'];other_kind=other['kind'];other_prefix=other.get('prefix')
+        else:
+            other_scope=scope;other_line,other_kind,other_prefix=other
+        candidates=[v for v in CANDIDATES if (v['file'],v['scope'].split('/')[0],v['line'],v['kind'])==(file,other_scope,other_line,other_kind) and (other_prefix is None or v['source'].startswith(other_prefix))]
         assert len(candidates)==1,(id,other_line,len(candidates))
         v=candidates[0]
-        GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256']))
+        other_context=[f for f in SCAN['functions'] if f['file']==file and f['name']==other_scope]
+        assert len(other_context)==1,(id,other_scope)
+        GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256'],contextFunction=other_context[0]))
 
 gate('house.food-slack',E,'houseDayBuild',2258,'numeric-variable','ⓑ',
     '집 증축 노동을 식량 40/25날 경계로 1/0.5/0.15배로 나눈다',
@@ -238,7 +244,7 @@ gate('decay.holding-buffer',V,'tickDecay',3094,'numeric-variable','ⓑ',
 gate('granary.minimum-buildings',S,'_lifeGranAdd',20156,'clamp','ⓑ',
     '식량 재고가 0이어도 목표 곳간 수를 최소 한 동으로 둔다',
     '최소 한 동 바닥만 0. 실제 수용 2500·최대 8·자재·자리는 유지',
-    '이미 곳간이 있거나 이 계획 문이 안 돈 판의 무변화를 구조적으로 죽은 수라고 단정하지 않음',prefix='Math.max(1,')
+    '이미 곳간이 있거나 이 계획 문이 안 돈 판의 무변화를 구조적으로 죽은 수라고 단정하지 않음. 이 함수·생활 하루·일 목록에는 founder 배제 없음. 플레이어 마을 검증 대상',prefix='Math.max(1,')
 gate('granary.maximum-buildings',S,'_lifeGranAdd',20156,'clamp','ⓑ',
     '식량에서 도출한 곳간 목표도 최대 G_MAX=8동으로 자른다',
     '8동 상한만 ∞. 식량/2500 물리 수용 환산과 최소 한 동은 유지',
@@ -320,6 +326,22 @@ gate('price.after-departure-buffer',V,'tickTradeV2Steps',2169,'numeric-variable'
     '이 보유 버퍼만 0. 기존 소비 목표·가격 하한·실제 재고는 유지',
     '둘째 화물 출발 직후 사본도 같은 팔에서 처리. 결정·정산·부패 목표와 별도',
     prefix='N * Math.max',related=[(2229,'numeric-variable','N * Math.max')])
+
+gate('smelt.metal-stock-multiple',E,'_typedSmeltCandidates',4698,'if','ⓑ',
+    '산출 금속이 비축 목표 네 배를 넘으면 그 원석 제련·채용을 멈춘다',
+    '산출 비축 배수로 멈추는 문만 걷고 원석·시대·연료·노동 한도는 유지',
+    '쪼갠 원석은 금속별, 옛 섞인 원석은 합산이다. 제련 본체와 채용 양쪽을 함께 걷어야 같은 행의 팔이다.',
+    related=[dict(scope='_trySmelt',line=4728,kind='if'),dict(scope='smeltTarget',line=6999,kind='if')])
+gate('smelt.hiring-horizon',E,'smeltTarget',6971,'numeric-variable','ⓑ',
+    '쌓인 원석을 30날 안에 처리할 만큼의 대장장이를 목표로 삼는다',
+    '고정 30날 소진 목표를 걷는 의미는 흐름 기반과 구분해 확정해야 한다. 아직 구현하지 않음',
+    '분모를 0으로 바꿔 무한 목표를 만드는 것과 사람 비율 상한을 걷는 것은 별개 행이다. 최소 한 명·반올림도 남는다.',
+    prefix='Math.max',related=[(7002,'numeric-variable',None)])
+gate('smelt.long-term-gain',E,'smeltTarget',6970,'if','ⓐ (기준가 차익만)',
+    '기준가로 계산한 금속 수율 값이 기준 원석 값보다 커야 제련 노동을 붙인다',
+    '양의 부가가치 비교는 유지. 현행 식에 없는 연료·노동·시장 쓰임을 이미 뺐다고 간주하지 않음',
+    '순간 시장가 대신 기준가를 쓰는 기존 설계다. 제련 본체가 매 배치 이 문을 다시 묻는 것은 아니다.',
+    related=[(6993,'if',None)])
 
 # Render only evidence already read. No completion totals or grades are invented.
 result=dict(status='진행 중: 씨앗 선언 부분 검토. 전수·사용처 분할·초기 출처·실험 미완',

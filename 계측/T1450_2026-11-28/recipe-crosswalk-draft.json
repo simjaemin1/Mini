@@ -136,7 +136,8 @@
      "_typedSmeltCandidates",
      "_tryTypedSmelt",
      "_trySmelt",
-     "smeltFuelTake"
+     "smeltFuelTake",
+     "smeltTarget"
     ],
     "sourceRange": {
      "file": "sim/economy-sim.js",
@@ -144,7 +145,7 @@
      "endLine": 5547,
      "sourceSha256": "2da9abd0d22f33773678a9e7715e847c0ff86712404e82909e6bdbf8569f61b5"
     },
-    "directGateObservation": "읽은 제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 금속 산출 값에서 원석·연료·노동 값을 빼 양수인지 묻는 직접 문은 이 범위에 없다. 수기 목표를 경제적 비용 비교로 세지 않는다.",
+    "directGateObservation": "제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 채용 smeltTarget에는 금속 수율 기준값−원석 기준값>0 문이 있다. 이 식은 연료·노동 비용이나 시장 쓰임을 빼지는 않는다. 채용 때의 기준가 차익과 매 배치 순이익 문을 구분한다.",
     "remaining": "직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.",
     "fullRecipeVerdict": null,
     "experiment": null,
@@ -176,6 +177,13 @@
       "line": 4638,
       "endLine": 4651,
       "sourceSha256": "643d790b53cc673f4f7d98ccf1bb90998dda2f65c7a721eb1d79e155e0e6b8be"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "smeltTarget",
+      "line": 6967,
+      "endLine": 7004,
+      "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
      }
     ]
    }

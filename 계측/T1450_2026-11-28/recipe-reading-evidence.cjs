@@ -6,7 +6,7 @@ const source=fs.readFileSync(path.join(root,file),'utf8'),lines=source.split('\n
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
 const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
- '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget']);
+ '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -27,8 +27,8 @@ function add(ids,names,range,observation,remaining){
    sourceSha256:sha(lines.slice(range[0]-1,range[1]).join('\n'))}:null,
   directGateObservation:observation,remaining,fullRecipeVerdict:null,experiment:null});
 }
-add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake'],[5538,5547],
- '읽은 제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 금속 산출 값에서 원석·연료·노동 값을 빼 양수인지 묻는 직접 문은 이 범위에 없다. 수기 목표를 경제적 비용 비교로 세지 않는다.',
+add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake','smeltTarget'],[5538,5547],
+ '제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 채용 smeltTarget에는 금속 수율 기준값−원석 기준값>0 문이 있다. 이 식은 연료·노동 비용이나 시장 쓰임을 빼지는 않는다. 채용 때의 기준가 차익과 매 배치 순이익 문을 구분한다.',
  '직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.');
 add(['E15','E16','E17','E18'],['_preserveSurplus'],[5438,5438],
  '갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.',
