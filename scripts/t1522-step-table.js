@@ -13,7 +13,8 @@ const obs = {}; for (const t of TAGS) obs[t] = rd(path.join(R, 'runs', `obs-${t}
 const mk = {}; for (const t of TAGS) mk[t] = rd(path.join(R, 'runs', `${t}.json`));
 const K = ['bodies', 'px', 'jumpPx', 'trips', 'work', 'gran', 'far650'];
 // 같이 든 날(모든 판이 가진 날 · 1–5)
-const dayset = [1, 2, 3, 4, 5].filter((d) => TAGS.every((t) => obs[t] && obs[t].days && obs[t].days[d]));
+const DAYS = (process.env.DAYS || "2,3,4,5").split(",").map(Number);
+const dayset = DAYS.filter((d) => TAGS.every((t) => obs[t] && obs[t].days && obs[t].days[d]));
 function acc(o, days, vilFilter) {
   const A = {};
   for (const d of days) {
