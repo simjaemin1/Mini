@@ -1,0 +1,138 @@
+{
+ "kind": "cloud-environment-interruption",
+ "observedEnvironmentPhase": "previous turn observed stopped/offline; this turn starting -> ready -> running",
+ "connectivityBeforeStartup": "previous turn offline; current connected",
+ "productExitObserved": false,
+ "archive": "/workspace/scratch/t1411/interruptions/20261128T183132Z",
+ "previousInterruptionArchive": "/workspace/scratch/t1411/interruptions/20261128T034215Z",
+ "cases": {
+  "ON-1020": {
+   "checkpoint": 680,
+   "lastLoggedDay": 688,
+   "cap": "Infinity",
+   "partialFiles": [
+    {
+     "file": "seg-680.json.t1274-days.jsonl",
+     "sha256": "b25130159355c6d471254460d9ae9bfa60b2b88ea93de5287d796b30e1785d93",
+     "bytes": 9346
+    },
+    {
+     "file": "seg-680.json.t1274.json",
+     "sha256": "8d39d25157a34e7eacd29fbfe0594e18aa1762d9b4a595e8b07372d0e5709db8",
+     "bytes": 64923
+    },
+    {
+     "file": "seg-680.json.t1302-days.jsonl",
+     "sha256": "ac9de49f88ffddf37d551650a7bd8ed95ed38bf917dc3a116b226b45939cfc63",
+     "bytes": 94807
+    },
+    {
+     "file": "seg-680.json.t1302-emigration.jsonl",
+     "sha256": "312debef8766463577e750372356e35ea02be1190f0d3a420282da060e81dd47",
+     "bytes": 37932
+    },
+    {
+     "file": "seg-680.json.t1329-days.jsonl",
+     "sha256": "e414d8a2b1f7ebed81d0c33bb301f18810dad271be6b581ce04b2748d89445ce",
+     "bytes": 320097
+    },
+    {
+     "file": "seg-680.json.t1411-census.jsonl",
+     "sha256": "a6f82544c084ed8143db0fd5201459babdd79b4264d7b5f437ff83f2d901c928",
+     "bytes": 36067
+    },
+    {
+     "file": "seg-680.log",
+     "sha256": "b31136ce841848b362e3b40bd576be607c071797034e38ae64a2070790dc0123",
+     "bytes": 488893
+    },
+    {
+     "file": "seg-680.t1243.json",
+     "sha256": "27f539009799e4aa42e2a4a482345049a113a90f39040d96f4f4bdecde8436ac",
+     "bytes": 3133
+    }
+   ],
+   "binaryCheckpointHashes": {
+    "state.json": "50d1f4d8f368f9007d784072a8d1f322be8d0b0997945c7ff7a9386703ef7b9a",
+    "w.db-wal": "2562972d4bfa1e4e8e1c50ceea0c57eae1839abdb0c1521304600d9f09dfc4d5",
+    "w.db": "197a6c814a4898d37694dc695b4ad6015f6cacd11715f2f518324565c12e8d57",
+    "day": "a4c6af0cb6f02dff01ba174e4cf11f24f73d9ed16ca7a1e3c9d831c0139faa5c",
+    "stop-680.json": "586d60dba59ef933318dbab061bece681e75ee3ddcc864f89f045b2c58b11094",
+    "w.db-shm": "ddb03e5bf79cf70acee413fa6c22802803cd0cb0e91b9c2308d41f407fe410d7",
+    "phase-680.json": "e3755f166a5bbf69e09b2c8459c7a4d9e07de3629c34022eb16d5ca26ea32b81",
+    "keep-680.json": "c5965883bb096230a50e3c9e3d1d860f24b421ef9b4423c09e3d723184f19b6a"
+   },
+   "preservedBinaryCheckpoint": "/workspace/scratch/t1411/interruptions/20261128T183132Z/binary-checkpoints/ON-1020",
+   "discardedObservedLedgerDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "discardedObservedLedgerCpuSeconds": 4183.362152,
+   "unobservedPartialCpuUnknown": true
+  },
+  "OFF-1020": {
+   "checkpoint": 680,
+   "lastLoggedDay": 686,
+   "cap": "Infinity",
+   "partialFiles": [
+    {
+     "file": "seg-680.json.t1274-days.jsonl",
+     "sha256": "5c06c67f51d2e21442e5fc48aa366cbd277e096fb8a44e9ccfcd392a4302d8bb",
+     "bytes": 6339
+    },
+    {
+     "file": "seg-680.json.t1274.json",
+     "sha256": "227bf8cd1074d35f39f9d505eae2352f1d914350078af89dba3c0804c98dc054",
+     "bytes": 62904
+    },
+    {
+     "file": "seg-680.json.t1302-days.jsonl",
+     "sha256": "2d26931f798b5e1727f198ff8013b75c37130738e63cb916d036c0d97a2e35de",
+     "bytes": 364483
+    },
+    {
+     "file": "seg-680.json.t1411-census.jsonl",
+     "sha256": "cdd66fcf3562deebdb59e65a91198fe8c6ef61f46f2a6e36d3128b1ea6430742",
+     "bytes": 27051
+    },
+    {
+     "file": "seg-680.log",
+     "sha256": "e86ed23a362863201e26e6e9672b46734c805ce98637daa4795faaf37d3b767e",
+     "bytes": 466305
+    },
+    {
+     "file": "seg-680.t1243.json",
+     "sha256": "ffb03e9bc81b43edf8aa58e7c3f5d2950c61b52e90b2d083c7ecdda2d6c59108",
+     "bytes": 3139
+    }
+   ],
+   "binaryCheckpointHashes": {
+    "state.json": "3e5052165547bf13631a59062ce9e4fdcd7e5dc43c3981f6b7df3c659be2ce5a",
+    "w.db-wal": "fbaefc1ba283ed20e29b8d1b398236d78f453738685c6534050c44ae89580085",
+    "w.db": "867d042c292d1fc781ff9a61c38410cf8d0e53a939ae97213d6404385059c20b",
+    "day": "a4c6af0cb6f02dff01ba174e4cf11f24f73d9ed16ca7a1e3c9d831c0139faa5c",
+    "stop-680.json": "3a5e7956d2970de8a865724c56014b2e59042d7ca3fd9a9d2310b02bc2361d0c",
+    "w.db-shm": "2e7d7efc12e79f94c372e0856e9b951abca75dfc9e222cdd094771718aa12a31",
+    "phase-680.json": "e3755f166a5bbf69e09b2c8459c7a4d9e07de3629c34022eb16d5ca26ea32b81",
+    "keep-680.json": "6e69e059459b2ea2e878ca41814eb6ba2de016dbf65bf58d6b906151192533dd"
+   },
+   "preservedBinaryCheckpoint": "/workspace/scratch/t1411/interruptions/20261128T183132Z/binary-checkpoints/OFF-1020",
+   "discardedObservedLedgerDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "discardedObservedLedgerCpuSeconds": 4033.89674,
+   "unobservedPartialCpuUnknown": true
+  }
+ }
+}
