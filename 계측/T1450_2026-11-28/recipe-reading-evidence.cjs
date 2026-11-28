@@ -42,9 +42,22 @@ add(['E21'],['smeltFuelTake'],null,
 add(['E28'],[],[5579,5583],
  '현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.',
  '수용 0·차출·저장 잔존 직업·전체 호출을 포함한 최종 판정은 남았다. 무기 해제 실험은 S3 범위다.');
-if(rows.length!==9||new Set(rows.map(r=>r.id)).size!==9)throw Error('recipe identity coverage');
+const warFile='sim/war-core.js',warSource=fs.readFileSync(path.join(root,warFile),'utf8');
+const scan=JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'decision-candidates.json.gz'))));
+if(scan.files[warFile].sourceSha256!==sha(warSource))throw Error('war scan source mismatch');
+const daily=scan.functions.filter(f=>f.file===warFile&&f.name==='daily');
+if(daily.length!==1)throw Error('war daily function coverage');
+functions['war.daily']=daily[0];
+const labFile='lab/전쟁실험실.html',labSource=fs.readFileSync(path.join(root,labFile),'utf8');
+const range=(f,s,a,b)=>({file:f,line:a,endLine:b,sourceSha256:sha(s.split('\n').slice(a-1,b).join('\n'))});
+rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:['war.daily'],
+ sourceRange:range(warFile,warSource,1284,1284),relatedSourceRanges:[range(labFile,labSource,28804,28804)],
+ directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
+ remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
+ fullRecipeVerdict:null,experiment:null});
+if(rows.length!==10||new Set(rows.map(r=>r.id)).size!==10)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:'0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d',worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
- sourceFiles:{[file]:sha(source)},functions,rows},null,1)+'\n');
+ sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource)},functions,rows},null,1)+'\n');
 console.log(JSON.stringify({partialRecipeReadings:rows.length,worldsLaunched:0}));

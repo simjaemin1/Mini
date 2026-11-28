@@ -402,7 +402,7 @@ for r in cross['rows']:
     checked=r['currentStatus']=='manual-entry-reviewed'
     partial=r.get('partialReading')
     refs=r['currentSource'] or (partial['functions'] if partial else [])
-    source=' · '.join(f"`{s['name']}:{s['line']}`" for s in refs) or '미검토'
+    source=' · '.join(f"`{s['file']}:{s['line']}` `{s['name']}`" for s in refs) or '미검토'
     if partial and partial['sourceRange']:
         source+=f" `범위:{partial['sourceRange']['line']}–{partial['sourceRange']['endLine']}`"
     note=r.get('reviewNote',partial['directGateObservation']+' 남은 범위: '+partial['remaining'] if partial else '현재 경로·손잡이·비용과 쓰임을 대조 중')

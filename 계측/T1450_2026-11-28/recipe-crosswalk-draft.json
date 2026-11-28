@@ -2062,7 +2062,41 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "partialReading": {
+    "id": "L01",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "war.daily"
+    ],
+    "sourceRange": {
+     "file": "sim/war-core.js",
+     "line": 1284,
+     "endLine": 1284,
+     "sourceSha256": "b838cdc1de5cdd18f064332063a7bbe032b42367ec9cbdd4c60b53160a4c482d"
+    },
+    "relatedSourceRanges": [
+     {
+      "file": "lab/전쟁실험실.html",
+      "line": 28804,
+      "endLine": 28804,
+      "sourceSha256": "adce7018bc970d4141dbfad65bca48484a93864285f21e3c4661cbc169d6c334"
+     }
+    ],
+    "directGateObservation": "목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.",
+    "remaining": "위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "functions": [
+     {
+      "file": "sim/war-core.js",
+      "name": "daily",
+      "line": 1272,
+      "endLine": 1373,
+      "sourceSha256": "925c65792fcee8e07f28e1101fcbe623c38dce471948479479a0e05a7bec3b3e"
+     }
+    ]
+   }
   }
  ],
  "manualReviewScope": "직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.",
