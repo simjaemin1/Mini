@@ -1,0 +1,85 @@
+{
+ "kind": "closed-existing-ON-1020-resident-link-suffix",
+ "days": [
+  681,
+  690
+ ],
+ "actualTarget": 730,
+ "fullTargetCompleted": false,
+ "worldsLaunched": 0,
+ "strictRejected": true,
+ "audit": {
+  "applicable": true,
+  "passed": false,
+  "status": "RED",
+  "affectedDays": [
+   683,
+   687
+  ],
+  "maxMissingResidents": 6,
+  "mode": "record-red-gaps",
+  "observations": [
+   {
+    "day": 683,
+    "villages": [
+     {
+      "name": "농촌5",
+      "population": 68,
+      "bodies": 67,
+      "missingPeople": [
+       "nv62.1039"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 687,
+    "villages": [
+     {
+      "name": "임업6",
+      "population": 82,
+      "bodies": 77,
+      "missingPeople": [
+       "nv76.7",
+       "nv76.59",
+       "nv76.67",
+       "nv76.69",
+       "nv76.71"
+      ]
+     },
+     {
+      "name": "어촌7",
+      "population": 87,
+      "bodies": 91,
+      "missingPeople": [
+       "n613"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "source": "/tmp/t1411/worlds/ON-1020/seg-680.json.t1302-days.jsonl",
+ "sourceSha256": "4fccba65f0b0387b0cee622ad6375bd47f074678f68bb7c450ceab17c2b97f91",
+ "preservedRaw": "closed-ON-681-690.t1302-days.jsonl.gz",
+ "priorAudit": "../resident-links-601-680/audit.json",
+ "combinedKnownAffectedDays": [
+  467,
+  490,
+  589,
+  610,
+  615,
+  616,
+  637,
+  652,
+  658,
+  667,
+  673,
+  678,
+  680,
+  683,
+  687
+ ],
+ "combinedKnownMaximumMissing": 10,
+ "limits": "Closed observations from the original run only; no independent trial, stored-state equality, cause attribution, identity fix or730-day completion."
+}

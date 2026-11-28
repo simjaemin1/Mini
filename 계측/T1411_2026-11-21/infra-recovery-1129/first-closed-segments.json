@@ -1,0 +1,104 @@
+{
+ "ON-1020": {
+  "segment": {
+   "from": 680,
+   "to": 690,
+   "sec": 6087.2,
+   "code": 0,
+   "at": "2026-11-28T20:13:41.644Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 28213,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 6450802850,
+    "system": 50519991
+   },
+   "uptimeSeconds": 6086.007216024,
+   "clock": {
+    "V": 1768218947713.1626,
+    "V0": 1768204547514.9856,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768204547514.9856,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  },
+  "archive": "/workspace/scratch/t1411/first-closed-recovery10/ON-1020",
+  "binaryCheckpointHashes": {
+   "w.db": "450bbedeb581a17fe4fee1a2a9c872d2711278e689f3c20827c05aef434e597c",
+   "w.db-wal": "7c0887a96110234b1197c0d62dc8d57379943871225d58b3ab7c51cdace46092",
+   "w.db-shm": "62057c41f86d2ef4cd28750a26d645af53539af1789e7605daff50ad0cd7f2fb",
+   "state.json": "5dc975814ab729d5b9423320f4bd1849d323f3924bffb59c1bc3b2d26fc2319c",
+   "stop-690.json": "d906900531cc609b44bea801e5a1ea6299ca56d3cb7c56d11365496d4eb4d1c1",
+   "phase-690.json": "37f1244b1ea30443e096224e139693822413d5fec9f0fd2a8abab257d8408c98",
+   "keep-690.json": "764ff3d3e63b8462d9fe6c3b4eba6af4b60a3fc3ca1ce3fa97c470d47b41f971",
+   "day": "f6103ca1e01bd200a9258a366b7e8c22a542e771bf11a0679967a5bb47ef3688"
+  }
+ },
+ "OFF-1020": {
+  "segment": {
+   "from": 680,
+   "to": 690,
+   "sec": 6557.2,
+   "code": 0,
+   "at": "2026-11-28T20:21:32.921Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 28211,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 6954532636,
+    "system": 81440659
+   },
+   "uptimeSeconds": 6555.705422278,
+   "clock": {
+    "V": 1768218947713.1626,
+    "V0": 1768204547514.9856,
+    "fired": 744741,
+    "timers": 153778,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768204547514.9856,
+    "paused": false,
+    "yields": 1861,
+    "maxQ": 109,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  },
+  "archive": "/workspace/scratch/t1411/first-closed-recovery10/OFF-1020",
+  "binaryCheckpointHashes": {
+   "w.db": "9f4d64629be88cbac1a340712ab5b8d283aa10569c3645b6b95a73d2b9813d6c",
+   "w.db-wal": "8479da601207eca85a15a21fbb7cf787b74d5eba3866a5d9904b9692d37eec08",
+   "w.db-shm": "382d3e409380c2cb3dd965efab68e90c6cd57614d1c392071baced7c9de04d59",
+   "state.json": "9dda711a19c9aef7291e137f7f38d8f55713106f87121114ba02a2a719dee242",
+   "stop-690.json": "2590a33ca531fdedc153b26aebb26fff1501fc3d9c4846a136b020ca20923d1d",
+   "phase-690.json": "37f1244b1ea30443e096224e139693822413d5fec9f0fd2a8abab257d8408c98",
+   "keep-690.json": "7136ccb240b2e752fa46e2341b227652c61674f0d04db158c032850c639f2a37",
+   "day": "f6103ca1e01bd200a9258a366b7e8c22a542e771bf11a0679967a5bb47ef3688"
+  }
+ }
+}
