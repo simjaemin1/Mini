@@ -1,0 +1,70 @@
+{
+ "kind": "actual-first-closed-segment-after-recovery10",
+ "case": "ON-1020",
+ "capturedAtUTC": "2026-11-28T20:15:01.895142+00:00",
+ "checkpointDay": 690,
+ "actualTarget": 730,
+ "fullTargetCompleted": false,
+ "independentWorld": false,
+ "worldsLaunched": 0,
+ "segment": {
+  "from": 680,
+  "to": 690,
+  "sec": 6087.2,
+  "code": 0,
+  "at": "2026-11-28T20:13:41.644Z"
+ },
+ "zoneExit": {
+  "code": 0,
+  "signal": null,
+  "pid": 28213,
+  "nativeCpuProfile": false
+ },
+ "clockMeta": {
+  "exitEventCode": 0,
+  "cpu": {
+   "user": 6450802850,
+   "system": 50519991
+  },
+  "uptimeSeconds": 6086.007216024,
+  "clock": {
+   "V": 1768218947713.1626,
+   "V0": 1768204547514.9856,
+   "fired": 599558,
+   "timers": 8595,
+   "intervals": 18,
+   "started": true,
+   "startAt": 1768204547514.9856,
+   "paused": false,
+   "yields": 1498,
+   "maxQ": 23,
+   "errs": 0,
+   "q": 16
+  },
+  "requestedDays": "730",
+  "seed": "1020",
+  "npcCapEnvironment": null
+ },
+ "featureSource": {
+  "server/villages.js": "ce4d8c7f1f157d64297e93f3b69df3cc7773a62c16bc0e9139d1ff56a589477e",
+  "server/zone.js": "fb89408587a5d2291e9783b203e4c56bf938a8df31153c4821e186d68c523d81",
+  "server/build-haul.js": "deb39bce3f2f53287810e8a0d71f15691dbd39247063c7863853b1417287f0db",
+  "server/terr-body.js": "9c2482d018eb367fcef1534e608631ef58ca5b71705d94d18996b3acfd709188",
+  "server/terr-cost.js": "a8bc781b27c421950c3737c315bce5306bbcc516f377f6d25d813319d106294e",
+  "sim/economy-sim.js": "69d152fc17a733d9dd6de6817062f594b674883bbd66b3059f0c1f6756c8ea9c",
+  "scripts/t1308-long-run.js": "6629ff2af5659f8349f8f8a3ba8d29281a784794be1ba77bdb0cc11644662bd4"
+ },
+ "archive": "/workspace/scratch/t1411/first-closed-recovery10/ON-1020",
+ "binaryCheckpointHashes": {
+  "w.db": "450bbedeb581a17fe4fee1a2a9c872d2711278e689f3c20827c05aef434e597c",
+  "w.db-wal": "7c0887a96110234b1197c0d62dc8d57379943871225d58b3ab7c51cdace46092",
+  "w.db-shm": "62057c41f86d2ef4cd28750a26d645af53539af1789e7605daff50ad0cd7f2fb",
+  "state.json": "5dc975814ab729d5b9423320f4bd1849d323f3924bffb59c1bc3b2d26fc2319c",
+  "stop-690.json": "d906900531cc609b44bea801e5a1ea6299ca56d3cb7c56d11365496d4eb4d1c1",
+  "phase-690.json": "37f1244b1ea30443e096224e139693822413d5fec9f0fd2a8abab257d8408c98",
+  "keep-690.json": "764ff3d3e63b8462d9fe6c3b4eba6af4b60a3fc3ca1ce3fa97c470d47b41f971",
+  "day": "f6103ca1e01bd200a9258a366b7e8c22a542e771bf11a0679967a5bb47ef3688"
+ },
+ "progressSha256": "5108694a29afa21b705566911b65eeb63f8ca6328ebd96c887181aaf93f8f491",
+ "limits": "Actual normal segment and immutable checkpoint preservation; no optimization-effect, full730-day completion or resident-link PASS claim."
+}
