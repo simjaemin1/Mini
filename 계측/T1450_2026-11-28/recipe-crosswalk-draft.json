@@ -755,7 +755,84 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E27",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "_t635ShellItem",
+     "_t635Init"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5726,
+     "endLine": 5726,
+     "sourceSha256": "627e9b35aa14e6ab12841e6980c6f9c104d8a6f085aa4d303587a3f8e8e85cf0"
+    },
+    "directGateObservation": "T635_SHELL_ORNAMENT는 엄격히 문자열1을 선택할 때만 켜지므로 빈env기본끔이다. 선택했을 때도 실제 품목 존재·어부·산지 단계가 있어야 부산물로 낸다. 초기화는 v1 비축/위신/봉헌/기준값과 v2 탄력/효용/위신/부패 사본에 옥의 칸을 복사한다. 이미 기본끔인 레시피를 활성 C/V 누락이나 폐지 제조로 세지 않는다.",
+    "remaining": "옵션을 켠 몸 어로 경로·가격/쓰임 전체 사슬과 실제 실험 판정은 남았다. sourceDefaultLiftEligibility는 기본 조건에서의 추가 해제 제외만 뜻하며 실제 라이브 설정이나 구조적 사망 판정이 아니다.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "sourceDefaultLiftEligibility": {
+     "excludeAlreadyInactive": true,
+     "appliesIf": "T635_SHELL_ORNAMENT is absent or not the string '1'",
+     "actualRuntimeObserved": false
+    },
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 712,
+      "endLine": 712,
+      "sourceSha256": "12ccea2d14909dcdb4daa74ff7718e898ad25862c5117310250312ab81de21c7"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 1332,
+      "endLine": 1343,
+      "sourceSha256": "1246b1eb0c33a092b68d4941e9f2e392226e2bf600bf0d11b18751b0e27b9f45"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 4860,
+      "endLine": 4860,
+      "sourceSha256": "34bab643980e5f961ee30c419f2dfe9b2a354d2ab8dbcd02acbe4388563cf2d6"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 4908,
+      "endLine": 4910,
+      "sourceSha256": "e88b2e2490cdef0390d90b787535087483abf1367e9cfdf5a45f6c8b0c66d63b"
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "line": 255,
+      "endLine": 260,
+      "sourceSha256": "f1b20a6e66b4364ca3cc50b1a4f729f772c883ef9af4dcebbf784b26417ea8ef"
+     },
+     {
+      "file": "server/villages.js",
+      "line": 1244,
+      "endLine": 1261,
+      "sourceSha256": "1882599132e24dc3cd43d763604d0e28db05610022099265527a5c390770ddff"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t635ShellItem",
+      "line": 1332,
+      "endLine": 1335,
+      "sourceSha256": "0890ec1fa677fcd4378885265117e0f85ad13e76a8c8bef4ddcb5fcc72ebbe08"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t635Init",
+      "line": 1337,
+      "endLine": 1343,
+      "sourceSha256": "17bb8d619aa0d04d9607f6b76463f367043892bb6be44fc702e4f4f2741a7d90"
+     }
+    ]
+   }
   },
   {
    "id": "E28",

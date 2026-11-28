@@ -61,12 +61,12 @@ add('SHIELD_SOFT_K',E,'ⓑ (보호막 복구 때만)','보호막 경로의 음�
     state='T858_NO_SHIELD=0 등으로 보호막이 복구된 경로에서만 의미 있음',
     note='SHIELD_SOFT=0인 옛 클램프와도 다른 옵션이다. 기본 미통과를 구조적으로 죽은 수라고 판정하지 않음')
 
-add('LUX_V1_ADJ_MAX',E,'ⓑ','v1 금·은·옥 가격의 웃돈 배수를3에서 자른다',
+add('LUX_V1_ADJ_MAX',E,'ⓑ','v1 초기 집합 금·은·옥 가격의 웃돈 배수를3에서 자른다',
     'v1 가격 함수와 옛 교역의 같은 전용 상한만 우회. 일반 가격 곡선·재료·위신 효능은 유지',
     note='tickTrade는 LUXV1_ADJ_MAX라는 지역 별명으로 읽는다. v2는 품목 집합과 기본 가격식이 달라 별도 행이며, 위신 효용 천장이라는 주석만으로3을 현행 비용/쓰임에서 유도한 값으로 세지 않음')
-add('LUX_ADJ_MAX',V,'ⓑ','v2 장식재 아홉 품목 가격의 웃돈 배수를3에서 자른다',
+add('LUX_ADJ_MAX',V,'ⓑ','v2 초기 집합 장식재 아홉 품목 가격의 웃돈 배수를3에서 자른다',
     '장식재 전용3배 상한만 우회. PRICE_ADJ_MAX와 효용 가중 상한은 별도로 유지',
-    note='ORNAMENTAL은 v1의 금·은·옥보다 넓다. 수출 가격의 비용·가치 비교와 이 가격 천장의 출처를 구분')
+    note='초기 ORNAMENTAL은 v1 금·은·옥보다 넓고 T635 조건부 초기화는 양쪽 집합에 조개 팔찌감을 추가한다. 수출 가격의 비용·가치 비교와 이 가격 천장의 출처를 구분')
 
 add('SMELT_MIN_ORE',E,'ⓑ','원석 재고0.5 미만이면 제련 생산·채용을 막고 숯 파생수요의 원석 조건에도 쓴다',
     '생산·채용·숯 수요를 별도 행으로 분리.0.5 문턱만 걷되 원석>0의 실제 가용 조건은 유지',
@@ -233,7 +233,7 @@ gate('luxury.price-cap-v1',E,'computeVillagePrices',8513,'clamp','ⓑ',
 gate('luxury.price-cap-v2',V,'_targetV2',960,'clamp','ⓑ',
     'v2 장식재의 가격 배수를3으로 한 번 더 자른다',
     '장식재 전용3배 자르기만 우회. 일반 PRICE_ADJ_MAX와 효용 가중 maxAdj는 유지',
-    'v1의 세 품목과 v2의 아홉 품목은 범위가 달라 한 팔로 자동 동일시하지 않음')
+    'v1 초기 세 품목과 v2 초기 아홉 품목은 범위가 다르며 T635 조건부 추가도 있어 초기 목록을 최종 런타임 집합으로 세지 않음')
 gate('price.utility-weighted-ceiling',V,'_targetV2',959,'numeric-variable','ⓑ (효용 읽는 수기 상한식)',
     '효용 util을10×10^(2×util)로 바꿔 품목 가격 배수의 천장을 정한다',
     '효용 가중 천장만 제거해 maxAdj의 이 항을 PRICE_ADJ_MAX로 둔다. 전역 가격 상한·장식재3배·기존 곡선은 유지',
@@ -573,7 +573,8 @@ for r in cross['rows']:
         source+=f" `범위:{partial['sourceRange']['line']}–{partial['sourceRange']['endLine']}`"
     note=r.get('reviewNote',partial['directGateObservation']+' 남은 범위: '+partial['remaining'] if partial else '현재 경로·손잡이·비용과 쓰임을 대조 중')
     direct=partial and partial.get('directDecisionReview')
-    cells=[r['id'],r['recipe'],source,'없음 / 없음(플레이어 수동 선택)' if checked else '신규 제조 폐지·C/V 해당 없음' if retired else '직접 분기 C없음/V없음·사슬 미확정' if direct else '부분 읽음·최종 미확정' if partial else '미검토',note]
+    inactive=partial and partial.get('sourceDefaultLiftEligibility',{}).get('excludeAlreadyInactive')
+    cells=[r['id'],r['recipe'],source,'없음 / 없음(플레이어 수동 선택)' if checked else '신규 제조 폐지·C/V 해당 없음' if retired else '직접 분기 C없음/V없음·사슬 미확정' if direct else '기본끔·조건부 C/V 미확정' if inactive else '부분 읽음·최종 미확정' if partial else '미검토',note]
     lines.append('| '+' | '.join(c.replace('|','\\|') for c in cells)+' |')
 lines+=['', '## 이름 없는 문·공유 사용처: 확인한 범위', '',
     '- `houseDayBuild`(econ:2254–2261): 집 결손과 인구×증축률의 최소값. 식량 40/25날로 여유 노동을 1/0.5/0.15배 한다. T1437·T1452는 대체 읽기 손잡이이며 원래 40/25 경로를 별도로 기록한다.',

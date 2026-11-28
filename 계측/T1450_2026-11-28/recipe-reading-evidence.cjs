@@ -3,14 +3,16 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=require('acorn');
 const root=path.resolve(__dirname,'../..'),file='sim/economy-sim.js';
 const {BASE,assertFiles}=require('./fixed-base.cjs');
-assertFiles([file,'sim/war-core.js','lab/전쟁실험실.html','server/stone-uses.js']);
+const relatedFiles=['sim/economy-sim-v2.js','server/villages.js'];
+assertFiles([file,'sim/war-core.js','lab/전쟁실험실.html','server/stone-uses.js',...relatedFiles]);
+const relatedSources=Object.fromEntries(relatedFiles.map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
 const source=fs.readFileSync(path.join(root,file),'utf8'),lines=source.split('\n');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
 const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
  '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
  'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget',
- 'toolDepCount','_econOnly','_t1196Begin','_t1196End']);
+ 'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -55,6 +57,15 @@ crude.directDecisionReview={costComparison:false,useValueComparison:false,
 crude.relatedSourceRanges=[[5131,5133],[5348,5348],[5732,5733]].map(([a,b])=>({file,line:a,endLine:b,sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
 const stoneFile='server/stone-uses.js',stoneSource=fs.readFileSync(path.join(root,stoneFile),'utf8');
 crude.canonicalRecipeRange={file:stoneFile,line:25,endLine:41,sourceSha256:sha(stoneSource.split('\n').slice(24,41).join('\n'))};
+add(['E27'],['_t635ShellItem','_t635Init'],[5726,5726],
+ 'T635_SHELL_ORNAMENT는 엄격히 문자열1을 선택할 때만 켜지므로 빈env기본끔이다. 선택했을 때도 실제 품목 존재·어부·산지 단계가 있어야 부산물로 낸다. 초기화는 v1 비축/위신/봉헌/기준값과 v2 탄력/효용/위신/부패 사본에 옥의 칸을 복사한다. 이미 기본끔인 레시피를 활성 C/V 누락이나 폐지 제조로 세지 않는다.',
+ '옵션을 켠 몸 어로 경로·가격/쓰임 전체 사슬과 실제 실험 판정은 남았다. sourceDefaultLiftEligibility는 기본 조건에서의 추가 해제 제외만 뜻하며 실제 라이브 설정이나 구조적 사망 판정이 아니다.');
+const shell=rows.find(r=>r.id==='E27');
+shell.sourceDefaultLiftEligibility={excludeAlreadyInactive:true,
+ appliesIf:"T635_SHELL_ORNAMENT is absent or not the string '1'",actualRuntimeObserved:false};
+shell.relatedSourceRanges=[[file,712,712],[file,1332,1343],[file,4860,4860],[file,4908,4910],
+ ['sim/economy-sim-v2.js',255,260],['server/villages.js',1244,1261]].map(([f,a,b])=>({file:f,line:a,endLine:b,
+ sourceSha256:sha((f===file?source:relatedSources[f]).split('\n').slice(a-1,b).join('\n'))}));
 add(['E28'],['jobCapacity','weaponsmithTarget','opportunityCost'],[5579,5583],
  '현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.',
  '현행 신규 제작 분기의 판정이다. 옛 저장의 미결 작업표 재생·다른 직업으로 전환한 뒤의 생산까지0이라고 주장하지 않는다. 무기 해제 실험은 S3 범위다.');
@@ -74,11 +85,12 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==11||new Set(rows.map(r=>r.id)).size!==11)throw Error('recipe identity coverage');
+if(rows.length!==12||new Set(rows.map(r=>r.id)).size!==12)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
- sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource),[stoneFile]:sha(stoneSource)},functions,rows},null,1)+'\n');
+ sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource),[stoneFile]:sha(stoneSource),
+ ...Object.fromEntries(Object.entries(relatedSources).map(([f,s])=>[f,sha(s)]))},functions,rows},null,1)+'\n');
 console.log(JSON.stringify({scopedRecipeReadings:rows.length,
  partialRecipeReadings:rows.filter(r=>r.fullRecipeVerdict===null).length,
  retiredNewProductionPaths:rows.filter(r=>r.fullRecipeVerdict==='retired-not-producing-new-recipe').length,worldsLaunched:0}));
