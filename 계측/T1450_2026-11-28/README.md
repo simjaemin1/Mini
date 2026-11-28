@@ -2,7 +2,7 @@
 
 바탕은 `origin/main@0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d`다. T1411의 고정 제품과는 다른 작업 트리다. 카드 순서대로 T1411의 실제 장기 판을 먼저 끝내며, 여기서는 소스·문서·Git 기록만 읽었다. 제품 모듈 실행·제품 변경·`T1450_LIFT` 구현·실험 세계 시작은 모두 0이다.
 
-`설계/조사_손으로적은목표_T1450.md`와 `reviewed-policy-rows.json`은 **부분표**다. 선언 99개는 의사결정 문 99개라는 뜻이 아니다. 하나가 여러 문에 쓰이기도 하고, 지도 수용·마모처럼 물리인 것도 들어 있다. 전수 수·등급·실험 결과로 보고하지 않는다.
+`설계/조사_손으로적은목표_T1450.md`와 `reviewed-policy-rows.json`은 **부분표**다. 선언 102개는 의사결정 문 102개라는 뜻이 아니다. 하나가 여러 문에 쓰이기도 하고, 지도 수용·마모처럼 물리인 것도 들어 있다. 전수 수·등급·실험 결과로 보고하지 않는다.
 
 파일의 의미:
 
@@ -11,19 +11,19 @@
 - `decision-candidates.json.gz`: 모두 `unreviewed`인 검색 후보. 기술적 경계·캐시·검증도 섞였고, 이 수집기가 모든 의미상의 문을 증명하지는 않는다. 전체 원문 해시는 유지하고 긴 표현은 표시한 뒤 잘랐다.
 - `scan-summary.json`, `named-policy-queue.tsv`: 후보 종류·파일별 크기와 우선 읽을 목록. 정책 총계가 아니다.
 - `line-provenance.py`, `line-provenance.json.gz`: 고정 바탕의 줄별 `git blame` 귀속. **숫자 최초 도입·측정 근거의 증명은 아니다.**
-- `find-name-origins.py`, `name-origin-candidates.json`: 선택한 선언 이름 73개가 같은 파일의 바탕 역사에서 처음 추가된 줄을 찾았다(얕은 저장소 아님·누락 0). 비축 지도 27품목은 지도 이름 하나를 공유한다. 이전 익명 숫자·다른 파일에서의 도입과 지도 개별 품목의 첫 수치는 별도이므로 숫자 최초 도입으로 쓰지 않는다.
+- `find-name-origins.py`, `name-origin-candidates.json`: 선택한 선언 이름 76개가 같은 파일의 바탕 역사에서 처음 추가된 줄을 찾았다(얕은 저장소 아님·누락 0). 비축 지도 27품목은 지도 이름 하나를 공유한다. 이전 익명 숫자·다른 파일에서의 도입과 지도 개별 품목의 첫 수치는 별도이므로 숫자 최초 도입으로 쓰지 않는다.
 - `find-expression-origins.py`, `production-expression-origins.json`, `production-expression-history.txt.gz`: 생산 감산6행의 같은 선언명·현재와 같은 수식이 추가된 줄과 당시 주석을 찾았다. 6월30일 가격 띠/식량 여유, 7월10일 도구·구리·흑요석·옥 감산이다. 다른 서식·이름·파일의 최초 의미나 현행 측정 증명이 아니다. 현재 수식 해시가 맞는 행에만 붙인다.
-- `prepare-reviewed.py`, `reviewed-policy-rows.json`: 읽은 선언 99개와 익명·공유 사용처 63개의 분류·의미·걷을 자리·주의·줄 귀속을 기록하고 부분표를 만든다. 선언과 사용처가 중복되므로 더해서 문 총계로 쓰지 않는다. 모든 사용처·첫 도입·핀 하네스 추적은 아직 남았다.
+- `prepare-reviewed.py`, `reviewed-policy-rows.json`: 읽은 선언 102개와 익명·공유 사용처 65개의 분류·의미·걷을 자리·주의·줄 귀속을 기록하고 부분표를 만든다. 선언과 사용처가 중복되므로 더해서 문 총계로 쓰지 않는다. 모든 사용처·첫 도입·핀 하네스 추적은 아직 남았다.
 - `recipe-crosswalk.py`, `recipe-crosswalk-draft.json`: T718 원래 레시피 E28/S54/L1, 합 83줄의 정체성을 보존한 초안. 뒤의 비용 표에 반복된 ID는 중복 세지 않는다. 플레이어 직접 진입51줄·신규 제조 폐지1줄을 구분했고, 나머지31줄은 판정 중이다.
 - `manual-recipes.cjs`, `manual-recipes-evidence.json`: 직접 플레이어 제작 함수·줄·전체 함수 해시와 읽기 판정을 고정한다. 재료 개수 검사와 경제적 비용·쓰임 판단을 구분한다. 사람이 레시피를 고르는 51줄을 NPC 생산 알고리즘 누락으로 세지 않는다. 혼합 행과 NPC 경로는 미검토다.
 - `recipe-reading-evidence.cjs`, `recipe-reading-evidence.json`: 경제층9줄과 목책 L01의 부분 읽기10줄, 신규 제조 폐지 E28의 확인1줄을 함수·범위 해시와 함께 보존한다. 제련·갈무리·숯가마·대체 연료·막석기 자급·목책의 전이 호출과 상류 직업 선택은 미확정이다. 교차표의 `pathReading`에 붙이며 폐지 행을 활성 C/V 미구현으로 세지 않는다.
 - `economic-reading-notes.md`: 제련·주조·갈무리·숯가마의 직접 문과 T718 ⓪~⑤의 부분 대조 메모. 배합 순위에 비용을 쓴다는 것과 손해 생산을 막는다는 것을 구분한다. 최종 완료 수는 미확정이다.
 - `read-functions.cjs`: 함수 선언을 AST로 찾아 원래 줄 번호를 유지하고 주석을 뺀 읽기 보조 도구. 제품 함수는 실행하지 않는다.
 - `harness-files.txt`, `index-harness-references.cjs`, `harness-reference-index.json.gz`: 고정 바탕의 scripts 직하 JS 계열 하네스 507개에 대해 이름·관련 함수 언급과 단언 후보를 모았다. `harness-pin-notes.md`는 그중 읽은 숫자·소스 꼴·파생 경계 핀의 부분 대조다. 실제 테스트는 실행하지 않았으며 후보 수를 통과 수나 숫자 핀 수로 세지 않는다.
-- `index-policy-uses.cjs`, `policy-use-index.json.gz`, `policy-use-summary.json`: 알려진 선언 이름73개를 네 제품 파일의 AST에서 교차 검색했다. 선언73·일반 식별자179·속성 이름10, 합262개 원문 토큰이며 객체 축약 키는 중복 세지 않는다. 미지의 상수·별명·문자열 반사·실행 경로까지 해결한 전수나 참조262곳 검토 완료가 아니다. 두 옛 철검 문턱의 선언만 남음도 이 범위에서 재확인했다.
-- `compare-bundle-declarations.cjs`, `bundle-declarations.json`: 부분표 중 v1/v2 선언 초기식 78개의 원문 해시가 번들 해당 모듈과 같다. 번들을 실행하지 않고 AST로 비교했다. 초기화 사본·함수 전체·서버/전쟁 상수·랩 자체 정책의 동등성 증명은 아니다.
+- `index-policy-uses.cjs`, `policy-use-index.json.gz`, `policy-use-summary.json`: 알려진 선언 이름76개를 네 제품 파일의 AST에서 교차 검색했다. 선언76·일반 식별자187·속성 이름10, 합273개 원문 토큰이며 객체 축약 키는 중복 세지 않는다. 미지의 상수·별명·문자열 반사·실행 경로까지 해결한 전수나 참조273곳 검토 완료가 아니다. 두 옛 철검 문턱의 선언만 남음도 이 범위에서 재확인했다.
+- `compare-bundle-declarations.cjs`, `bundle-declarations.json`: 부분표 중 v1/v2 선언 초기식 81개의 원문 해시가 번들 해당 모듈과 같다. 번들을 실행하지 않고 AST로 비교했다. 초기화 사본·함수 전체·서버/전쟁 상수·랩 자체 정책의 동등성 증명은 아니다.
 - `compare-base-initializers.cjs`, `base-value-initializers.json`, `base-value-initializers.md`: v1 29·v2 24 기준값 초기 리터럴을 전부 대조했다. 공통21품목 중17같음·4다름, v1에만8·v2에만3이다. 후속 직접 대입6곳도 연결했다. 초기식 부재를 실제 세계의 품목 값 부재로 해석하지 않으며 제품 모듈을 실행하지 않는다.
-- `inline-check.txt`, `replica-evidence.json`: 기존 `inline-engine --check`로 번들과 두 HTML 엔진 블록의 동일성을 읽기 검사했다. 이것과 위 78개 초기식 대조를 합쳐 선택한 선언의 엔진 사본을 확인했다. 전체 번들 동작 회귀나 실험 결과로 세지 않는다.
+- `inline-check.txt`, `replica-evidence.json`: 기존 `inline-engine --check`로 번들과 두 HTML 엔진 블록의 동일성을 읽기 검사했다. 이것과 위 81개 초기식 대조를 합쳐 선택한 선언의 엔진 사본을 확인했다. 전체 번들 동작 회귀나 실험 결과로 세지 않는다.
 
 재현(소스 네 파일이 위 바탕과 같을 때):
 

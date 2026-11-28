@@ -6,6 +6,114 @@
  "provenanceCaution": "커밋·날은 현행 줄 귀속. 숫자 최초 도입·현재 세계에서의 측정 근거는 별도 추적 중.",
  "rows": [
   {
+   "id": "E.SELF_TOOL_COV",
+   "file": "sim/economy-sim.js",
+   "line": 1103,
+   "endLine": 1103,
+   "name": "SELF_TOOL_COV",
+   "expression": "0.5",
+   "sourceSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84",
+   "classification": "ⓑ",
+   "meaning": "도구 의존자당 도구0.5 미만일 때 자급하고 같은0.5로 자급 재료 수요를 잡는다",
+   "proposedLift": "직접 자급 허용 문과 재료 수요 목표를 별도 행으로 걷는다. 전역 상수를 ∞로 치환하지 않음",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "직접 제조는 기본 경로, 자급 재료 파생수요는 T419 켬에서만. 물리 수율·품질·재료를 유지하며 두 사용처를 같은 실험으로 섞지 않음",
+   "declarationLine": "const SELF_TOOL_COV = 0.5;             // 이 커버리지 미만일 때만 발동(치명 부족 — 생산붕괴 방지 하한)",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SELF_TOOL_COV",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const SELF_TOOL_COV = 0.5;             // 이 커버리지 미만일 때만 발동(치명 부족 — 생산붕괴 방지 하한)",
+    "addedLineSha256": "d1f114711ab657ecdd10053c5218ce1c15fe0df5b1e5e73e4f402b93b52b2f4f"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.SELF_TOOL_RATE",
+   "file": "sim/economy-sim.js",
+   "line": 1102,
+   "endLine": 1102,
+   "name": "SELF_TOOL_RATE",
+   "expression": "0.02",
+   "sourceSha256": "a7e46abf169710b34fe8898b950d57ec0863c3a4190e4b38c56b1f9f257d50e7",
+   "classification": "ⓓ",
+   "meaning": "도구 쓰는 한 사람이 하루 자급하는 막석기 수율0.02",
+   "proposedLift": "물리 산출률 유지. 커버리지 문턱 해제와 분리",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "수기 주석의 저율 설명을 현행 실측으로 채택하지 않으며 이번 카드에서 수율을 바꾸지 않음",
+   "declarationLine": "const SELF_TOOL_RATE = 0.02;           // 1인당 일일 막석기 자급 산출(석공 0.4/일의 5% — \"급할 때 손수 깬 돌\")",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SELF_TOOL_RATE",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const SELF_TOOL_RATE = 0.02;           // 1인당 일일 막석기 자급 산출(석공 0.4/일의 5% — \"급할 때 손수 깬 돌\")",
+    "addedLineSha256": "7e1c532e3c90f25d91cf0a238dc99c3f49c9febd579e4b9c0ffe23094b1b1079"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.SELF_TOOL_Q",
+   "file": "sim/economy-sim.js",
+   "line": 1104,
+   "endLine": 1104,
+   "name": "SELF_TOOL_Q",
+   "expression": "1.1",
+   "sourceSha256": "b05e244762b1e472be89a93800cc3ee326743cecb55984bf12813addb8de66d0",
+   "classification": "ⓓ",
+   "meaning": "자급 막석기의 품질 계수1.1",
+   "proposedLift": "물리 품질 계수 유지. 생산 허용 목표가 아님",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "품질의 수치 타당성을 재검증/채택한 행이 아님",
+   "declarationLine": "const SELF_TOOL_Q = 1.1;               // 막석기 품질(막 깬 돌 — 석공 막석기 1.25보다도 낮음)",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SELF_TOOL_Q",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const SELF_TOOL_Q = 1.1;               // 막석기 품질(막 깬 돌 — 석공 막석기 1.25보다도 낮음)",
+    "addedLineSha256": "cb68eb588780a3971b7aa04f82a069d31c59f832a7d730bf1c593d3d70ecaef8"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.MELEE_ARMORY_PC",
    "file": "sim/economy-sim.js",
    "line": 1143,
@@ -3571,6 +3679,78 @@
   }
  ],
  "gates": [
+  {
+   "id": "selftool.production-coverage",
+   "file": "sim/economy-sim.js",
+   "line": 5846,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "_tcov < SELF_TOOL_COV && stoneRealOn()",
+   "sourceSha256": "55cab6522f8b4c854f4385954582f3d0214884a64e97097b27f5b4c5c56d812d",
+   "classification": "ⓑ",
+   "meaning": "도구 의존자당 재고0.5 미만일 때만 막석기를 자급한다",
+   "proposedLift": "두 제조 갈래의 커버리지 비교만 우회. 도구 의존자 존재·T419 선택·실제 재료·수율·품질은 유지",
+   "note": "같은0.5의 재료 수요 사용처는 별도 행이다. 직접 tool 재고에 더하며 addProduce의 가격 감산을 거치지 않음",
+   "sourceLine": "    if (_tcov < SELF_TOOL_COV && stoneRealOn()) {",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5857,
+     "kind": "if",
+     "sourceScope": "tickVillage",
+     "expression": "_tcov < SELF_TOOL_COV && (v.storage.stone || 0) >= 0.2",
+     "sourceSha256": "d58bd2a2457658ff1e9ac465ea25fb8c16f2c1b0b42d5615ea00d2afb7b921c1",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "tickVillage",
+      "line": 5104,
+      "endLine": 6525,
+      "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "3b227f2b2b61d537661382837f78a62b90f0b3c4",
+    "dateUTC": "2026-09-26"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "selftool.material-demand",
+   "file": "sim/economy-sim.js",
+   "line": 6899,
+   "scope": "derivedInputTarget",
+   "sourceScope": "derivedInputTarget",
+   "expression": "Math.max(0, toolDepCount(v) * SELF_TOOL_COV - tools) * cost",
+   "sourceSha256": "c03e388bc457c9cf29f05e4aae7c24934c8ab23643b8e7366bb2d99dbf2d6cd8",
+   "classification": "ⓑ",
+   "meaning": "T419 켬에서 도구0.5개/의존자까지 모자란 양을 자급 재료 수요로 환산한다",
+   "proposedLift": "이 자급용 추가 재료 목표만0. 직접 자급 허용 문·정품 석기 수요·실제 투입은 유지",
+   "note": "T419_STONE_REAL 기본 끔이므로 이 기본 미통과를 죽은 수로 판정하지 않음. 상수를∞로 바꿔 가격 목표에 비유한 수를 흘리지 않음",
+   "sourceLine": "      return Math.max(0, toolDepCount(v) * SELF_TOOL_COV - tools) * cost;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "derivedInputTarget",
+    "line": 6886,
+    "endLine": 6930,
+    "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3"
+   },
+   "lineAttribution": {
+    "commit": "623ff6119d655be8f6379256621567d787691648",
+    "dateUTC": "2026-11-06"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
   {
    "id": "house.food-slack",
    "file": "sim/economy-sim.js",

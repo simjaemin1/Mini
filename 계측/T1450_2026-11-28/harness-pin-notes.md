@@ -5,6 +5,7 @@
 | 대상 | 하네스·줄 | 핀 종류 | 읽은 단언·걷기와의 관계 |
 |---|---|---|---|
 | 정산 가격 하한 | `scripts/test-food-floor.js:57` | 숫자 핀 | 해당 OFF 입력의 높은 재고 가격이 `base×0.01`이다. PRICE_ADJ_MIN을 직접 0으로 바꾸는 ON 팔과 충돌할 수 있다. |
+| 막석기 자급의 옛 갈래 | `scripts/test-stone-real.js:76` | 소스 꼴 핀 | `_tcov < SELF_TOOL_COV`와 옛 돌 재료 상한 식을 정규식으로 단언한다.0.5의 숫자 자체를 단언하는 핀은 아니다. 커버리지 허용 문 해제에서 이 소스 꼴을 바꾸면 실제 OFF 수치가 같아도 정적 단언과 충돌할 수 있다. 기존 검사를 느슨하게 바꾸라는 뜻이 아니다. |
 | 전직 간격 | `scripts/test-t1085-assign-job.js:25` | 숫자 핀 | 내보낸 `JOB_SWITCH_COOLDOWN===30`. 선언을 바꾸는 것과 자율 전환의 특정 검사만 걷는 것은 다르다. 수동 촌장 지정도 이 이름을 읽는다. |
 | 집 석재 단가 | `scripts/test-build-act.js:83–84` | 숫자·소스 핀 | 집 행위 끔 단가 2.5, `const HOUSE_STONE = 2.5`를 단언한다. 물리 단가이며 걷기 대상에서 제외한다. |
 | 나무 비축·집 몫 | `scripts/test-bridge-act.js:177–178` | 소스 꼴 핀 | 숯가마·다리가 공유하는 목재 여분 함수, 그 함수가 `RESERVE_PC.wood×인구`와 집 몫을 빼는 형태를 단언한다. 결과가 같아도 무심한 본문 재작성은 정적 핀을 건드릴 수 있다. |
@@ -16,4 +17,4 @@
 
 거짓 양성도 가른다. `test-npc-clothes.js:151`의 CLOTH_WEAR_PC 언급은 설명 문자열이며, 단언은 시각 장착으로 곳간을 두 번 깎지 않았는지다. 이름 언급 한 건을 숫자 핀 한 건으로 세지 않는다.
 
-기계 검색 범위는 바탕의 scripts 직하 `test-*.js/cjs/mjs` 507개다(`harness-files.txt`). 선언 이름과 관련 함수 이름이 나오는 파일은 51개, 그 안의 단언 후보는 66개였고 AST 문법 해석 오류는 0개다. **숫자 핀 66개·하네스 51개 통과라는 뜻이 아니다.** 목록은 `harness-reference-index.json.gz`, 재현 도구는 `index-harness-references.cjs`다. 이름을 안 적은 숫자·동적 별명·다른 확장자/경로의 하네스까지 전수 완료했다는 주장도 아니다.
+기계 검색 범위는 바탕의 scripts 직하 `test-*.js/cjs/mjs` 507개다(`harness-files.txt`). 선언 이름과 관련 함수 이름이 나오는 파일은 51개, 그 안의 단언 후보는 67개였고 AST 문법 해석 오류는 0개다. **숫자 핀 67개·하네스 51개 통과라는 뜻이 아니다.** 목록은 `harness-reference-index.json.gz`, 재현 도구는 `index-harness-references.cjs`다. 이름을 안 적은 숫자·동적 별명·다른 확장자/경로의 하네스까지 전수 완료했다는 주장도 아니다.

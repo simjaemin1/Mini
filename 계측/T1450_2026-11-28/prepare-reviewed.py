@@ -52,6 +52,14 @@ def add(name, file, category, meaning, removal, state='기본 경로', note='', 
         ROWS[-1]['namedDeclarationFirstSeen']=origins['found'][file+'#'+name.split('.')[0]]
         ROWS[-1]['numberOriginStatus']='이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요.'
 
+add('SELF_TOOL_COV',E,'ⓑ','도구 의존자당 도구0.5 미만일 때 자급하고 같은0.5로 자급 재료 수요를 잡는다',
+    '직접 자급 허용 문과 재료 수요 목표를 별도 행으로 걷는다. 전역 상수를 ∞로 치환하지 않음',
+    note='직접 제조는 기본 경로, 자급 재료 파생수요는 T419 켬에서만. 물리 수율·품질·재료를 유지하며 두 사용처를 같은 실험으로 섞지 않음')
+add('SELF_TOOL_RATE',E,'ⓓ','도구 쓰는 한 사람이 하루 자급하는 막석기 수율0.02',
+    '물리 산출률 유지. 커버리지 문턱 해제와 분리',note='수기 주석의 저율 설명을 현행 실측으로 채택하지 않으며 이번 카드에서 수율을 바꾸지 않음')
+add('SELF_TOOL_Q',E,'ⓓ','자급 막석기의 품질 계수1.1',
+    '물리 품질 계수 유지. 생산 허용 목표가 아님',note='품질의 수치 타당성을 재검증/채택한 행이 아님')
+
 # Card seeds: weapons are listed but their lift experiments belong to S3.
 for name, meaning in [
     ('MELEE_ARMORY_PC','식량이 넉넉한 마을의 근접 무기 비축을 인구×0.72로 정한다'),
@@ -186,6 +194,16 @@ def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix
         other_context=[f for f in SCAN['functions'] if f['file']==file and f['name']==other_scope]
         assert len(other_context)==1,(id,other_scope)
         GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256'],contextFunction=other_context[0]))
+
+gate('selftool.production-coverage',E,'tickVillage',5846,'if','ⓑ',
+    '도구 의존자당 재고0.5 미만일 때만 막석기를 자급한다',
+    '두 제조 갈래의 커버리지 비교만 우회. 도구 의존자 존재·T419 선택·실제 재료·수율·품질은 유지',
+    '같은0.5의 재료 수요 사용처는 별도 행이다. 직접 tool 재고에 더하며 addProduce의 가격 감산을 거치지 않음',
+    related=[(5857,'if',None)])
+gate('selftool.material-demand',E,'derivedInputTarget',6899,'numeric-return','ⓑ',
+    'T419 켬에서 도구0.5개/의존자까지 모자란 양을 자급 재료 수요로 환산한다',
+    '이 자급용 추가 재료 목표만0. 직접 자급 허용 문·정품 석기 수요·실제 투입은 유지',
+    'T419_STONE_REAL 기본 끔이므로 이 기본 미통과를 죽은 수로 판정하지 않음. 상수를∞로 바꿔 가격 목표에 비유한 수를 흘리지 않음')
 
 gate('house.food-slack',E,'houseDayBuild',2258,'numeric-variable','ⓑ',
     '집 증축 노동을 식량 40/25날 경계로 1/0.5/0.15배로 나눈다',

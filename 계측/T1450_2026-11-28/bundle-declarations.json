@@ -6,6 +6,27 @@
  "scope": "Selected v1/v2 declaration initializers only. Does not prove full module parity, runtime initialization aliases, server/war-core copies, or labs own visual policies. Product execution/worlds: 0.",
  "rows": [
   {
+   "id": "E.SELF_TOOL_COV",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1103,
+   "bundleLine": 13740,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
+   "id": "E.SELF_TOOL_RATE",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1102,
+   "bundleLine": 13739,
+   "initializerSha256": "a7e46abf169710b34fe8898b950d57ec0863c3a4190e4b38c56b1f9f257d50e7"
+  },
+  {
+   "id": "E.SELF_TOOL_Q",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1104,
+   "bundleLine": 13741,
+   "initializerSha256": "b05e244762b1e472be89a93800cc3ee326743cecb55984bf12813addb8de66d0"
+  },
+  {
    "id": "E.MELEE_ARMORY_PC",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 1143,
