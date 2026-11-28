@@ -1,0 +1,261 @@
+{
+ "kind": "closed-existing-world-resident-link-suffix",
+ "case": "ON-1020",
+ "sourceDays": [
+  601,
+  680
+ ],
+ "observedDays": 80,
+ "actualTarget": 730,
+ "independentWorld": false,
+ "fullTargetCompletionClaim": false,
+ "worldsLaunched": 0,
+ "productChanges": 0,
+ "strictResidentAuditRejected": true,
+ "audit": {
+  "applicable": true,
+  "passed": false,
+  "status": "RED",
+  "affectedDays": [
+   610,
+   615,
+   616,
+   637,
+   652,
+   658,
+   667,
+   673,
+   678,
+   680
+  ],
+  "maxMissingResidents": 10,
+  "mode": "record-red-gaps",
+  "observations": [
+   {
+    "day": 610,
+    "villages": [
+     {
+      "name": "광산3",
+      "population": 70,
+      "bodies": 69,
+      "missingPeople": [
+       "n438"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 615,
+    "villages": [
+     {
+      "name": "어촌1",
+      "population": 88,
+      "bodies": 85,
+      "missingPeople": [
+       "n455",
+       "n456",
+       "nv56.40",
+       "nv56.41",
+       "nv56.44",
+       "nv56.48"
+      ]
+     },
+     {
+      "name": "농촌5",
+      "population": 65,
+      "bodies": 61,
+      "missingPeople": [
+       "nv60.892",
+       "nv63.311",
+       "n452",
+       "n453"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 616,
+    "villages": [
+     {
+      "name": "어촌4",
+      "population": 109,
+      "bodies": 118,
+      "missingPeople": [
+       "nv62.27",
+       "nv60.37",
+       "nv97.28",
+       "nv63.238"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 637,
+    "villages": [
+     {
+      "name": "광산3",
+      "population": 71,
+      "bodies": 70,
+      "missingPeople": [
+       "n436"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 652,
+    "villages": [
+     {
+      "name": "광산6",
+      "population": 55,
+      "bodies": 55,
+      "missingPeople": [
+       "nv58.13",
+       "nv58.35",
+       "nv58.37"
+      ]
+     },
+     {
+      "name": "어촌13",
+      "population": 36,
+      "bodies": 34,
+      "missingPeople": [
+       "nv58.22",
+       "nv60.1071"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 658,
+    "villages": [
+     {
+      "name": "광산3",
+      "population": 72,
+      "bodies": 71,
+      "missingPeople": [
+       "nv57.14"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 667,
+    "villages": [
+     {
+      "name": "어촌1",
+      "population": 66,
+      "bodies": 65,
+      "missingPeople": [
+       "nv63.311"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 673,
+    "villages": [
+     {
+      "name": "광산3",
+      "population": 73,
+      "bodies": 72,
+      "missingPeople": [
+       "nv62.593"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 678,
+    "villages": [
+     {
+      "name": "광산3",
+      "population": 74,
+      "bodies": 73,
+      "missingPeople": [
+       "nv69.163"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 680,
+    "villages": [
+     {
+      "name": "임업6",
+      "population": 99,
+      "bodies": 114,
+      "missingPeople": [
+       "nv68.17"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "prior600AffectedDays": [
+  467,
+  490,
+  589
+ ],
+ "combinedKnownAffectedDays": [
+  467,
+  490,
+  589,
+  610,
+  615,
+  616,
+  637,
+  652,
+  658,
+  667,
+  673,
+  678,
+  680
+ ],
+ "combinedKnownMaximumMissing": 10,
+ "sourceProgressSha256": "b210a0b5ecbe6e2c497041869eb5cd06df39f69a50080b8f84a17b510c71a6ae",
+ "inputs": {
+  "seg-600.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-600.json.t1302-days.jsonl",
+   "sourceSha256": "db9150585d329b6d56709ab41510d9f869a9c6965a327192d50fe79909f77d95",
+   "gzipSha256": "7df21016e4339404a9bc41c1f5c6fb4720ae84e54a2d5452890734dd3e670b01"
+  },
+  "seg-610.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-610.json.t1302-days.jsonl",
+   "sourceSha256": "ee8e4fc2afee74528b8370cc3c917bcfb120ca67be2bcc87d99d57ac7fdc7e58",
+   "gzipSha256": "cb6f25f13d4d9b3c98b11710c91a514c54355811091c9a6f4de63dd0b3cfca79"
+  },
+  "seg-620.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-620.json.t1302-days.jsonl",
+   "sourceSha256": "5535d5c0b3b5c86782d532646680307a21394f14f19dc02e98a310cfba7b97b7",
+   "gzipSha256": "8345e538b2d948ff5d6369c46541725cf74127643cc3687bdbd7b9e0b778fead"
+  },
+  "seg-630.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-630.json.t1302-days.jsonl",
+   "sourceSha256": "748e47b48ca273956e1894aa4a321854a1e3fefbca7858807f11ed281093cbc8",
+   "gzipSha256": "1da3f221d82bca56876fe15cf07a7ee005e1550a0a12441cb4865df24ab2f806"
+  },
+  "seg-640.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-640.json.t1302-days.jsonl",
+   "sourceSha256": "10d3a4a808da6e132cd17924437c913259492e565e11679a3ab27df0d926d41d",
+   "gzipSha256": "2f8bde002c37619df8ccae53737c28e2821564a3f94e5223442ab98753ebbe41"
+  },
+  "seg-650.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-650.json.t1302-days.jsonl",
+   "sourceSha256": "a638ea8328d59b77efa97df54f7cc0829bee844ce3eddc819eeabc6fe3421251",
+   "gzipSha256": "202514e1ed129c8066e4ec6f47660a0c706c8b9db0aa331cdcfb52c5d9fed2bf"
+  },
+  "seg-660.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-660.json.t1302-days.jsonl",
+   "sourceSha256": "e97496eecff893ea6aa2703e925089b5de8fce92a539106bc0d080af650fe49d",
+   "gzipSha256": "cda44a4cf4db8033eb992d9a820cfc5160e15ea5b22ef41a93273f3ad8e9b9f3"
+  },
+  "seg-670.json.t1302-days.jsonl": {
+   "source": "/tmp/t1411/worlds/ON-1020/seg-670.json.t1302-days.jsonl",
+   "sourceSha256": "e0025d45b3e7204b21b9584e19667e3b2b2e7a8d7d13a0376b3ced366b5350bf",
+   "gzipSha256": "d3d1e67274b71d31bad5223d516dab05883c4f7490185180b13ef1e937d22572"
+  }
+ },
+ "limits": "Closed resident-link observations only, not a complete680-day archive, a new trial, a full stored-state fingerprint, a cause attribution, a fix, or a730-day result. In-flight days681+ excluded."
+}

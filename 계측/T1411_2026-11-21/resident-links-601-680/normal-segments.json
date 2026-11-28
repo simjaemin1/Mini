@@ -1,0 +1,322 @@
+[
+ {
+  "segment": {
+   "from": 600,
+   "to": 610,
+   "sec": 5420.4,
+   "code": 0,
+   "at": "2026-11-25T07:11:19.078Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 51997,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 5527681675,
+    "system": 61708798
+   },
+   "uptimeSeconds": 5418.72798471,
+   "clock": {
+    "V": 1768103747727.7466,
+    "V0": 1768089347529.5696,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768089347529.5696,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 610,
+   "to": 620,
+   "sec": 5388.9,
+   "code": 0,
+   "at": "2026-11-25T08:41:11.162Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 58429,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 5764110277,
+    "system": 62696554
+   },
+   "uptimeSeconds": 5387.715824143,
+   "clock": {
+    "V": 1768118147725.9236,
+    "V0": 1768103747527.7466,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768103747527.7466,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 620,
+   "to": 630,
+   "sec": 4812.1,
+   "code": 0,
+   "at": "2026-11-25T16:51:52.072Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 19753,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 5209712451,
+    "system": 58982858
+   },
+   "uptimeSeconds": 4810.940793228,
+   "clock": {
+    "V": 1768132547724.1006,
+    "V0": 1768118147525.9236,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768118147525.9236,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 630,
+   "to": 640,
+   "sec": 5005.2,
+   "code": 0,
+   "at": "2026-11-25T18:15:19.731Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 25654,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 5388244008,
+    "system": 54022504
+   },
+   "uptimeSeconds": 5003.906109074,
+   "clock": {
+    "V": 1768146947722.2776,
+    "V0": 1768132547524.1006,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768132547524.1006,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 640,
+   "to": 650,
+   "sec": 4951.7,
+   "code": 0,
+   "at": "2026-11-25T19:37:56.502Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 31291,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 5247798174,
+    "system": 58382751
+   },
+   "uptimeSeconds": 4950.561793477,
+   "clock": {
+    "V": 1768161347720.4546,
+    "V0": 1768146947522.2776,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768146947522.2776,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 650,
+   "to": 660,
+   "sec": 4645.5,
+   "code": 0,
+   "at": "2026-11-25T20:55:24.909Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 36938,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 4991385868,
+    "system": 55786839
+   },
+   "uptimeSeconds": 4643.94680494,
+   "clock": {
+    "V": 1768175747718.6316,
+    "V0": 1768161347520.4546,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768161347520.4546,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 660,
+   "to": 670,
+   "sec": 4669.1,
+   "code": 0,
+   "at": "2026-11-25T22:13:17.911Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 42373,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 4989933210,
+    "system": 55154508
+   },
+   "uptimeSeconds": 4667.928995502,
+   "clock": {
+    "V": 1768190147716.8086,
+    "V0": 1768175747518.6316,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768175747518.6316,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ },
+ {
+  "segment": {
+   "from": 670,
+   "to": 680,
+   "sec": 6293.8,
+   "code": 0,
+   "at": "2026-11-26T13:31:45.972Z"
+  },
+  "zoneExit": {
+   "code": 0,
+   "signal": null,
+   "pid": 38430,
+   "nativeCpuProfile": false
+  },
+  "clockMeta": {
+   "exitEventCode": 0,
+   "cpu": {
+    "user": 6665549799,
+    "system": 52818498
+   },
+   "uptimeSeconds": 6292.634393712,
+   "clock": {
+    "V": 1768204547714.9856,
+    "V0": 1768190147516.8086,
+    "fired": 599558,
+    "timers": 8595,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1768190147516.8086,
+    "paused": false,
+    "yields": 1498,
+    "maxQ": 23,
+    "errs": 0,
+    "q": 16
+   },
+   "requestedDays": "730",
+   "seed": "1020",
+   "npcCapEnvironment": null
+  }
+ }
+]
