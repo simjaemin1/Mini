@@ -20,6 +20,7 @@
 - `economic-reading-notes.md`: 제련·주조·갈무리·숯가마의 직접 문과 T718 ⓪~⑤의 부분 대조 메모. 배합 순위에 비용을 쓴다는 것과 손해 생산을 막는다는 것을 구분한다. 최종 완료 수는 미확정이다.
 - `read-functions.cjs`: 함수 선언을 AST로 찾아 원래 줄 번호를 유지하고 주석을 뺀 읽기 보조 도구. 제품 함수는 실행하지 않는다.
 - `harness-files.txt`, `index-harness-references.cjs`, `harness-reference-index.json.gz`: 고정 바탕의 scripts 직하 JS 계열 하네스 507개에 대해 이름·관련 함수 언급과 단언 후보를 모았다. `harness-pin-notes.md`는 그중 읽은 숫자·소스 꼴·파생 경계 핀의 부분 대조다. 실제 테스트는 실행하지 않았으며 후보 수를 통과 수나 숫자 핀 수로 세지 않는다.
+- `index-policy-uses.cjs`, `policy-use-index.json.gz`, `policy-use-summary.json`: 알려진 선언 이름71개를 네 제품 파일의 AST에서 교차 검색했다. 선언71·일반 식별자176·속성 이름10, 합257개 원문 토큰이며 객체 축약 키는 중복 세지 않는다. 미지의 상수·별명·문자열 반사·실행 경로까지 해결한 전수나 참조257곳 검토 완료가 아니다. 두 옛 철검 문턱의 선언만 남음도 이 범위에서 재확인했다.
 - `compare-bundle-declarations.cjs`, `bundle-declarations.json`: 부분표 중 v1/v2 선언 초기식 76개의 원문 해시가 번들 해당 모듈과 같다. 번들을 실행하지 않고 AST로 비교했다. 초기화 사본·함수 전체·서버/전쟁 상수·랩 자체 정책의 동등성 증명은 아니다.
 - `compare-base-initializers.cjs`, `base-value-initializers.json`, `base-value-initializers.md`: v1 29·v2 24 기준값 초기 리터럴을 전부 대조했다. 공통21품목 중17같음·4다름, v1에만8·v2에만3이다. 후속 직접 대입6곳도 연결했다. 초기식 부재를 실제 세계의 품목 값 부재로 해석하지 않으며 제품 모듈을 실행하지 않는다.
 - `inline-check.txt`, `replica-evidence.json`: 기존 `inline-engine --check`로 번들과 두 HTML 엔진 블록의 동일성을 읽기 검사했다. 이것과 위 76개 초기식 대조를 합쳐 선택한 선언의 엔진 사본을 확인했다. 전체 번들 동작 회귀나 실험 결과로 세지 않는다.
@@ -35,6 +36,7 @@ node 계측/T1450_2026-11-28/manual-recipes.cjs
 node 계측/T1450_2026-11-28/recipe-reading-evidence.cjs
 python3 계측/T1450_2026-11-28/recipe-crosswalk.py
 python3 계측/T1450_2026-11-28/prepare-reviewed.py
+node 계측/T1450_2026-11-28/index-policy-uses.cjs
 git ls-tree -r --name-only 0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d -- scripts | rg '^scripts/test-[^/]+\.(js|cjs|mjs)$' > 계측/T1450_2026-11-28/harness-files.txt
 node 계측/T1450_2026-11-28/index-harness-references.cjs > 계측/T1450_2026-11-28/harness-reference-summary.json
 node 계측/T1450_2026-11-28/compare-bundle-declarations.cjs
