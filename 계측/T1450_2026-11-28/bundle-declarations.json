@@ -20,6 +20,13 @@
    "initializerSha256": "7aa2b92a58e3359d47f696a2dbe14ac3f01167db66d5407ca4743e1d364d459f"
   },
   {
+   "id": "E.CLOTH_MAT_WARMTH_PER",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3969,
+   "bundleLine": 16606,
+   "initializerSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b"
+  },
+  {
    "id": "E.LUX_V1_ADJ_MAX",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 355,
@@ -95,6 +102,13 @@
    "sourceLine": 1139,
    "bundleLine": 13776,
    "initializerSha256": "77ac319bfe1979e2d799d9e6987e65feb54f61511c03552ebae990826c208590"
+  },
+  {
+   "id": "E.MELEE_ARMORY_HYST",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1144,
+   "bundleLine": 13781,
+   "initializerSha256": "1e181f0934d441445f03ff51c972ef44275b830c10a80401e53b27bf5baf327a"
   },
   {
    "id": "E.BRONZE_ARMORY_FRAC",

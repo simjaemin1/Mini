@@ -13,7 +13,8 @@ const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smel
  '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
  'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget',
  'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init',
- '_t1192Preserve','_t860Begin','_t860Dry','cookTarget','pickDeficitJob_rational','_ratCandsOf','_t1260CookStaple']);
+ '_t1192Preserve','_t860Begin','_t860Dry','cookTarget','pickDeficitJob_rational','_ratCandsOf','_t1260CookStaple',
+ 'masonTarget','tailorTarget','craftLaborTarget','_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -34,6 +35,30 @@ function add(ids,names,range,observation,remaining){
    sourceSha256:sha(lines.slice(range[0]-1,range[1]).join('\n'))}:null,
   directGateObservation:observation,remaining,fullRecipeVerdict:null,experiment:null});
 }
+add(['E07'],['stoneRealOn','stoneRealPer','masonTarget','craftLaborTarget','opportunityCost','_t1196Begin','_t1196End'],[5474,5481],
+ '전문 간석기는 도구 비축 감산·실제 돌·무기 긴급 몫과의 차례를 본다. 이 직접 도구 분기는 산출값과 돌/손 비용을 견주지 않으며 일반 addProduce와 표준 T1196 포착을 탄다.',
+ '상류 장인 목표·무기 우선 차례·모든 몸/시장 사슬의 최종 C/V와 실험은 미확정. 무기 해제는 S3 소관이다.');
+add(['E08'],['stoneRealOn','stoneRealPer','masonTarget','opportunityCost'],[5445,5508],
+ '마제석검은 전사 긴급 수요·병기고 부족·청동 가용·돌 재료·도구 제작 뒤 여유로 갈라진다. 직접 제작 분기는 명목 재료값/노동값의 순이익을 견주지 않는다.',
+ '상류 _smithBeatsMason 등 가격/품질 비교와 전체 무기 사슬은 최종 미확정. 걷기 실험은 S3 T1449 소관이다.');
+rows.find(r=>r.id==='E08').liftOwner='S3 T1449';
+for(const id of ['E07','E08']){
+ const r=rows.find(r=>r.id===id);
+ r.reviewedFunctions.push('_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable');
+ r.actorAllocationReview={
+  upstreamMaterialValue:'_smithBeatsMason은 대장장이/석공의 재료 기회비용÷품질을 견준다. _oppPrice는 연결된 순수출가와 현지가 중 큰 값을 읽을 수 있다.',
+  scope:'직접 도구/석검 제작 분기와 이 상류 부분 비용 비교를 구분. 재료비/품질 비교가 전체 연료·손 비용을 뺀 제조 순이익이나 모든 레시피 V 완료는 아님.',
+  experiment:'무기 해제는 S3 소관. 이 정적 읽기의 새 실험0.'};
+}
+add(['E13'],['tailorTarget','craftLaborTarget','opportunityCost','pickDeficitJob_rational','_ratCandsOf','_t1196Begin','_t1196End'],[5584,5604],
+ '재봉은 보온 환산 재료를 재고 비례로 소비하며 가장 싼 옷감을 고르지 않는다. 채용 준비량1과 생산 최소 절반은 별도 문이다. 이 직접 제작 분기는 옷값과 옷감/손 비용을 견주지 않는다.',
+ '일반 산출 콜백·몸 작업표·상류 배치와 전체 가치 사슬/실험의 최종 판정은 미확정. 실제 보온 재료량·품질·마모는 유지한다.');
+const cloth=rows.find(r=>r.id==='E13');
+cloth.materialGateRelation={jobBase:0.5,warmthPerCloth:3,exampleSkillMultiplier:1,
+ exampleProductionThreshold:0.5*3*1*0.5,hiringThreshold:1,
+ scope:'소스 수식에서 유도한 예시. 새 모델 상수·실제 판 측정값이 아님. 두 문턱을 같은 물리 최소 재료로 세지 않음.'};
+cloth.relatedSourceRanges=[[303,307],[3944,3944],[3969,3969],[7072,7076]].map(([a,b])=>({file,line:a,endLine:b,
+ sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
 add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake','smeltTarget'],[5538,5547],
  '제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 채용 smeltTarget에는 금속 수율 기준값−원석 기준값>0 문이 있다. 이 식은 연료·노동 비용이나 시장 쓰임을 빼지는 않는다. 채용 때의 기준가 차익과 매 배치 순이익 문을 구분한다.',
  '직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.');
@@ -115,7 +140,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==13||new Set(rows.map(r=>r.id)).size!==13)throw Error('recipe identity coverage');
+if(rows.length!==16||new Set(rows.map(r=>r.id)).size!==16)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',

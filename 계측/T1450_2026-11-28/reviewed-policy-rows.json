@@ -90,6 +90,42 @@
    }
   },
   {
+   "id": "E.CLOTH_MAT_WARMTH_PER",
+   "file": "sim/economy-sim.js",
+   "line": 3969,
+   "endLine": 3969,
+   "name": "CLOTH_MAT_WARMTH_PER",
+   "expression": "3.0",
+   "sourceSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b",
+   "classification": "ⓓ",
+   "meaning": "옷 한 벌에 드는 보온 환산 재료량3을 정한다",
+   "proposedLift": "실제 옷 재료량 유지. 채용 준비량1·생산 최소 절반 문과 분리",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "JOBS.tailor.base0.5와 숙련배수1에서 하루 계획 재료1.5·절반 문턱0.75가 유도된다. 유도 예시는 새 모델 상수나 실제 판 측정값이 아님",
+   "declarationLine": "const CLOTH_MAT_WARMTH_PER = 3.0;   // 옷 1벌 재료(보온-eq) — 가죽 ~3장 상당. (5.0/마모.006 강화 A/B는 s8 붕괴[pop439→38]로 기각 — 한계 맵에 과중. 가죽 잔여 글럿의 다음 레버는 사냥 부산물율)",
+   "lineAttribution": {
+    "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
+    "dateUTC": "2026-07-12",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "CLOTH_MAT_WARMTH_PER",
+    "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
+    "authorISO": "2026-07-12T18:27:25+09:00",
+    "authorDateUTC": "2026-07-12",
+    "subject": "econ: 의복·기온·감산 자연화 — 재봉사+옷(1인1벌 자본재)·사계 기온 모델(고도 감률·존 위도 상수)·한랭 건강/연료 가중·식량/돌 직접감산 제거+건축 유지 실소비",
+    "addedLine": "const CLOTH_MAT_WARMTH_PER = 3.0;   // 옷 1벌 재료(보온-eq) — 가죽 ~3장 상당. (5.0/마모.006 강화 A/B는 s8 붕괴[pop439→38]로 기각 — 한계 맵에 과중. 가죽 잔여 글럿의 다음 레버는 사냥 부산물율)",
+    "addedLineSha256": "72cb47eeab393c1ee77bc5e85903f725040f3ca12935f6414498e188b7d8807c"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.LUX_V1_ADJ_MAX",
    "file": "sim/economy-sim.js",
    "line": 355,
@@ -482,6 +518,42 @@
     "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
     "addedLine": "const MELEE_COV_BUFFER = 1.2;          // 전사 1인 근접검 최소 커버리지(하한 — 전사 무장 게이트).",
     "addedLineSha256": "97bf782228da4a6c07d97a1d0dbe4d63ed2d5cb995bf1142f857fdd49c84956d"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.MELEE_ARMORY_HYST",
+   "file": "sim/economy-sim.js",
+   "line": 1144,
+   "endLine": 1144,
+   "name": "MELEE_ARMORY_HYST",
+   "expression": "0.85",
+   "sourceSha256": "1e181f0934d441445f03ff51c972ef44275b830c10a80401e53b27bf5baf327a",
+   "classification": "ⓑ",
+   "meaning": "병기고 재제작을 목표의85% 미만에서 다시 시작한다",
+   "proposedLift": "S3 T1449 소관이므로 이 카드 걷기 실험에서 제외",
+   "state": "기본 경로",
+   "owner": "S3 T1449",
+   "note": "옛 생존 실측이라는 주석이 현재 세계에서의 재검증을 뜻하지 않음",
+   "declarationLine": "const MELEE_ARMORY_HYST = 0.85;        // 이력(재제작 재개 문턱) — 재고가 목표×이 값 미만이면 보충(잦은 on/off 방지)",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "MELEE_ARMORY_HYST",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const MELEE_ARMORY_HYST = 0.85;        // 이력(재제작 재개 문턱) — 재고가 목표×이 값 미만이면 보충(잦은 on/off 방지)",
+    "addedLineSha256": "8d0254c45fa25f2839177e192f14a240bc727c6a560f04f7d13d85b579a8ce5c"
    },
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
@@ -6226,10 +6298,10 @@
    "sourceScope": "tailorTarget",
    "expression": "haveW < 1",
    "sourceSha256": "ce23f7aae99f511d13060432655d03711a305deaf4f09a167f9423cc53733515",
-   "classification": "ⓒ",
-   "meaning": "옷감의 보온 환산 재료가1 미만이면 재봉 노동 목표를0으로 둔다",
-   "proposedLift": "재료 확인은 유지. 시장의 옷 값과 옷감·노동 비용을 견주는 문으로 세지 않음",
-   "note": "이 선행 재료 확인과 실제 부분 제작(:5587–5603)의 재료 비율 검사는 다른 자리다",
+   "classification": "ⓑ (고정 채용 준비량)",
+   "meaning": "보온 환산 옷감1 미만이면 재봉 노동 목표를0으로 둔다",
+   "proposedLift": "고정1 문턱만 걷되 양수 옷감은 요구한다. 실제 부분 제작의 재료 소비·작업 예산은 유지",
+   "note": "단순 재료 존재와 고정 준비량을 구분. 무숙련 생산의 절반 문턱0.75와 달라 실제 한 배치 최소 소비량으로 세지 않음. 생산 문은 별도 팔",
    "sourceLine": "  if (haveW < 1) return 0;",
    "relatedUseSites": [],
    "contextFunction": {
@@ -6238,6 +6310,34 @@
     "line": 7072,
     "endLine": 7076,
     "sourceSha256": "b7ee1e5ca0392d304fb971973d64d2c169333200fb175a09fd3306ffa79eb6b5"
+   },
+   "lineAttribution": {
+    "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "tailor.production-minimum-fraction",
+   "file": "sim/economy-sim.js",
+   "line": 5590,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "haveW >= needW * 0.5",
+   "sourceSha256": "15a0304f78ed767b878506391880cf82e62d1de9921b272eea5096d2a9ed23d3",
+   "classification": "ⓑ (최소 작업분)",
+   "meaning": "하루 계획 재료의 절반 이상 있어야 옷을 부분 제작한다",
+   "proposedLift": "절반 문턱만 걷되 haveW>0·needW>0을 요구한다. frac=min(1,haveW/needW)와 재고 비례 실제 소비는 유지",
+   "note": "채용 준비량1은 다른 문이다. 주석의 절벽 없음과 달리0.5에서 분기가 갈린다. 두 문 중 다른 문에 막힌 판을 구조적으로 죽은 수로 세지 않음",
+   "sourceLine": "      if (haveW >= needW * 0.5) {",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
    },
    "lineAttribution": {
     "commit": "f46416a642171d41cfb5320fafb5cb4e3da92fdf",
