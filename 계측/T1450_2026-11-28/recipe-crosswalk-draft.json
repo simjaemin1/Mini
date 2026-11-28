@@ -16,7 +16,155 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E01",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "productionFormulaOff",
+     "opportunityCost",
+     "_ratCandsOf",
+     "farmLandBoost",
+     "t100EvenRelease",
+     "t368EvenRelease",
+     "fishActOn",
+     "huntActOn",
+     "woodActOn",
+     "woodFormulaOff"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5658,
+     "endLine": 5731,
+     "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+    },
+    "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 농사 식량은 T100_FIELD_YIELD일 때 일반 지급에서 빠지지만 이 조건만으로 모든 부산물이 사라지는 것은 아니다. T368 품목/분할 지급과 T1374 곡물 부산물 제외는 다른 경로다.",
+    "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 221,
+      "endLine": 258,
+      "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5280,
+      "endLine": 5289,
+      "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5306,
+      "endLine": 5320,
+      "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5327,
+      "endLine": 5347,
+      "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5752,
+      "endLine": 5805,
+      "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 1476,
+      "endLine": 1476,
+      "sourceSha256": "791cd9c647bc91cec22006764c99e054049cacbaa5792973662e5a86805c862b"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 2524,
+      "endLine": 2524,
+      "sourceSha256": "c85647785b3d42f8552807fad93fe83b8556b8f0fa293ad7794fc9813077115b"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5831,
+      "endLine": 5840,
+      "sourceSha256": "06cf554cde6a7749e7e1b36e86745e8f9cf04549794ddcf0d378dc38f6914cd2"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "productionFormulaOff",
+      "line": 1517,
+      "endLine": 1520,
+      "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_ratCandsOf",
+      "line": 7314,
+      "endLine": 7383,
+      "sourceSha256": "44c1463cb35887ca738ba13bb2f9f7ff7d9b14d667a6df36ae8383095ad08bd5"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "farmLandBoost",
+      "line": 3154,
+      "endLine": 3156,
+      "sourceSha256": "7da6757841f579ad4fa72351016b725ffab276d6018cc15ae5dc6a073452a9e1"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t100EvenRelease",
+      "line": 3223,
+      "endLine": 3234,
+      "sourceSha256": "b8b36de4eedd693c63c8eac4100a7431ce13f944d1e8be92e67ee5f3e65107fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t368EvenRelease",
+      "line": 3255,
+      "endLine": 3269,
+      "sourceSha256": "f6e2b64b49f987fb2d225ed2f4a74514eb7c993c2bc9a4324e1ff4eee22a61c7"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "fishActOn",
+      "line": 3662,
+      "endLine": 3662,
+      "sourceSha256": "d003c238448fd7750132ba83c7ef687750e6439c2babaa71ec72d85823ba1621"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "huntActOn",
+      "line": 1521,
+      "endLine": 1521,
+      "sourceSha256": "51a4bf0d6d17dc8f2fbf51ca8c613fa6c03d518d21a0f778952673563a719282"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodActOn",
+      "line": 3408,
+      "endLine": 3408,
+      "sourceSha256": "58f5ace2dd9d8af726bdc30d0d0283ed825fb2ab1c6ba28f24aca0d1f81d0084"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodFormulaOff",
+      "line": 3410,
+      "endLine": 3410,
+      "sourceSha256": "a65f2760c1c35008e352c17978f41d5b5acf68e1bbdc34006541c7970334dfce"
+     }
+    ]
+   }
   },
   {
    "id": "E02",
@@ -30,7 +178,137 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E02",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "productionFormulaOff",
+     "opportunityCost",
+     "_ratCandsOf",
+     "farmLandBoost",
+     "t100EvenRelease",
+     "t368EvenRelease",
+     "fishActOn",
+     "huntActOn",
+     "woodActOn",
+     "woodFormulaOff"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5658,
+     "endLine": 5731,
+     "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+    },
+    "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 어부는 fishActOn의 현지 칸 조건과 productionFormulaOff의 호스트 조건이 다르며 어종/해안 소금 부산물 선택도 별도다.",
+    "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 221,
+      "endLine": 258,
+      "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5280,
+      "endLine": 5289,
+      "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5306,
+      "endLine": 5320,
+      "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5327,
+      "endLine": 5347,
+      "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5752,
+      "endLine": 5805,
+      "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "productionFormulaOff",
+      "line": 1517,
+      "endLine": 1520,
+      "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_ratCandsOf",
+      "line": 7314,
+      "endLine": 7383,
+      "sourceSha256": "44c1463cb35887ca738ba13bb2f9f7ff7d9b14d667a6df36ae8383095ad08bd5"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "farmLandBoost",
+      "line": 3154,
+      "endLine": 3156,
+      "sourceSha256": "7da6757841f579ad4fa72351016b725ffab276d6018cc15ae5dc6a073452a9e1"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t100EvenRelease",
+      "line": 3223,
+      "endLine": 3234,
+      "sourceSha256": "b8b36de4eedd693c63c8eac4100a7431ce13f944d1e8be92e67ee5f3e65107fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t368EvenRelease",
+      "line": 3255,
+      "endLine": 3269,
+      "sourceSha256": "f6e2b64b49f987fb2d225ed2f4a74514eb7c993c2bc9a4324e1ff4eee22a61c7"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "fishActOn",
+      "line": 3662,
+      "endLine": 3662,
+      "sourceSha256": "d003c238448fd7750132ba83c7ef687750e6439c2babaa71ec72d85823ba1621"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "huntActOn",
+      "line": 1521,
+      "endLine": 1521,
+      "sourceSha256": "51a4bf0d6d17dc8f2fbf51ca8c613fa6c03d518d21a0f778952673563a719282"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodActOn",
+      "line": 3408,
+      "endLine": 3408,
+      "sourceSha256": "58f5ace2dd9d8af726bdc30d0d0283ed825fb2ab1c6ba28f24aca0d1f81d0084"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodFormulaOff",
+      "line": 3410,
+      "endLine": 3410,
+      "sourceSha256": "a65f2760c1c35008e352c17978f41d5b5acf68e1bbdc34006541c7970334dfce"
+     }
+    ]
+   }
   },
   {
    "id": "E03",
@@ -44,7 +322,137 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E03",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "productionFormulaOff",
+     "opportunityCost",
+     "_ratCandsOf",
+     "farmLandBoost",
+     "t100EvenRelease",
+     "t368EvenRelease",
+     "fishActOn",
+     "huntActOn",
+     "woodActOn",
+     "woodFormulaOff"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5658,
+     "endLine": 5731,
+     "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+    },
+    "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 사냥은 huntIncomeFn 반환값이 baseAmt를 바꿀 수 있고 T1195 몸 생산 호스트 연결은 수식 지급을 대체한다.",
+    "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 221,
+      "endLine": 258,
+      "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5280,
+      "endLine": 5289,
+      "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5306,
+      "endLine": 5320,
+      "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5327,
+      "endLine": 5347,
+      "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5752,
+      "endLine": 5805,
+      "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "productionFormulaOff",
+      "line": 1517,
+      "endLine": 1520,
+      "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_ratCandsOf",
+      "line": 7314,
+      "endLine": 7383,
+      "sourceSha256": "44c1463cb35887ca738ba13bb2f9f7ff7d9b14d667a6df36ae8383095ad08bd5"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "farmLandBoost",
+      "line": 3154,
+      "endLine": 3156,
+      "sourceSha256": "7da6757841f579ad4fa72351016b725ffab276d6018cc15ae5dc6a073452a9e1"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t100EvenRelease",
+      "line": 3223,
+      "endLine": 3234,
+      "sourceSha256": "b8b36de4eedd693c63c8eac4100a7431ce13f944d1e8be92e67ee5f3e65107fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t368EvenRelease",
+      "line": 3255,
+      "endLine": 3269,
+      "sourceSha256": "f6e2b64b49f987fb2d225ed2f4a74514eb7c993c2bc9a4324e1ff4eee22a61c7"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "fishActOn",
+      "line": 3662,
+      "endLine": 3662,
+      "sourceSha256": "d003c238448fd7750132ba83c7ef687750e6439c2babaa71ec72d85823ba1621"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "huntActOn",
+      "line": 1521,
+      "endLine": 1521,
+      "sourceSha256": "51a4bf0d6d17dc8f2fbf51ca8c613fa6c03d518d21a0f778952673563a719282"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodActOn",
+      "line": 3408,
+      "endLine": 3408,
+      "sourceSha256": "58f5ace2dd9d8af726bdc30d0d0283ed825fb2ab1c6ba28f24aca0d1f81d0084"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodFormulaOff",
+      "line": 3410,
+      "endLine": 3410,
+      "sourceSha256": "a65f2760c1c35008e352c17978f41d5b5acf68e1bbdc34006541c7970334dfce"
+     }
+    ]
+   }
   },
   {
    "id": "E04",
@@ -58,7 +466,137 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E04",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "productionFormulaOff",
+     "opportunityCost",
+     "_ratCandsOf",
+     "farmLandBoost",
+     "t100EvenRelease",
+     "t368EvenRelease",
+     "fishActOn",
+     "huntActOn",
+     "woodActOn",
+     "woodFormulaOff"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5658,
+     "endLine": 5731,
+     "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+    },
+    "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 벌목은 woodIncomeFn이 baseAmt를 바꿀 수 있으며 woodFormulaOff의 현지 칸/연료 손잡이와 productionFormulaOff의 호스트 조건을 따로 읽는다. T1516 몸 먼저 손잡이의 서버 동작을 이 식만으로 검증하지 않음.",
+    "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 221,
+      "endLine": 258,
+      "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5280,
+      "endLine": 5289,
+      "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5306,
+      "endLine": 5320,
+      "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5327,
+      "endLine": 5347,
+      "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5752,
+      "endLine": 5805,
+      "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "productionFormulaOff",
+      "line": 1517,
+      "endLine": 1520,
+      "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_ratCandsOf",
+      "line": 7314,
+      "endLine": 7383,
+      "sourceSha256": "44c1463cb35887ca738ba13bb2f9f7ff7d9b14d667a6df36ae8383095ad08bd5"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "farmLandBoost",
+      "line": 3154,
+      "endLine": 3156,
+      "sourceSha256": "7da6757841f579ad4fa72351016b725ffab276d6018cc15ae5dc6a073452a9e1"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t100EvenRelease",
+      "line": 3223,
+      "endLine": 3234,
+      "sourceSha256": "b8b36de4eedd693c63c8eac4100a7431ce13f944d1e8be92e67ee5f3e65107fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "t368EvenRelease",
+      "line": 3255,
+      "endLine": 3269,
+      "sourceSha256": "f6e2b64b49f987fb2d225ed2f4a74514eb7c993c2bc9a4324e1ff4eee22a61c7"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "fishActOn",
+      "line": 3662,
+      "endLine": 3662,
+      "sourceSha256": "d003c238448fd7750132ba83c7ef687750e6439c2babaa71ec72d85823ba1621"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "huntActOn",
+      "line": 1521,
+      "endLine": 1521,
+      "sourceSha256": "51a4bf0d6d17dc8f2fbf51ca8c613fa6c03d518d21a0f778952673563a719282"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodActOn",
+      "line": 3408,
+      "endLine": 3408,
+      "sourceSha256": "58f5ace2dd9d8af726bdc30d0d0283ed825fb2ab1c6ba28f24aca0d1f81d0084"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "woodFormulaOff",
+      "line": 3410,
+      "endLine": 3410,
+      "sourceSha256": "a65f2760c1c35008e352c17978f41d5b5acf68e1bbdc34006541c7970334dfce"
+     }
+    ]
+   }
   },
   {
    "id": "E05",
@@ -1516,7 +2054,55 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E19",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "opportunityCost"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5872,
+     "endLine": 5907,
+     "sourceSha256": "0a87925da391d7cca5714f88af353309d11963d79cd05c57490e08aa62b54a32"
+    },
+    "directGateObservation": "활 자급은 사냥꾼 수·활 커버리지1.2·목재0.6 준비 문 뒤 저율0.04로 직접 무기 재고를 늘린다. addProduce와 표준 T1196 포착 구간 밖이며 직접 제조 손익을 견주지 않는다. 뼈/흑요석/깃/수지/삼은 별도 선택 투입이다.",
+    "remaining": "상류 사냥/활 쓰임과 품질/마모 전체의 C/V는 미확정이다. 무기 행의 걷기 실험은 S3 T1449 소관이며 여기서 적용하지 않는다.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "liftOwner": "S3 T1449",
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 1108,
+      "endLine": 1110,
+      "sourceSha256": "d4f554ddbac5d4b9b477419c08801438d3f89eafaaf30a678054e2d0b5712601"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 5732,
+      "endLine": 5733,
+      "sourceSha256": "a40551c1c4aff2eec60d2d01b2f50c6435e65884338abceab5b5cc4c6b924696"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 6031,
+      "endLine": 6039,
+      "sourceSha256": "d405c317152d23f020524d46eb495a49d2895980d2cc09087ed60cb6e2bbed54"
+     }
+    ],
+    "materialGateCaution": "SELF_BOW_WOOD0.6은 실제 자루당 투입이면서 시작 때 한 자루분 준비 문에도 쓰인다. 사냥꾼1명의 일일0.04×0.6=0.024보다 준비량이 크다는 수식 예시이며 실제 판 측정/새 모델 수가 아니다. 전역0 치환은 물리와 나눗셈을 바꾸므로 금지.",
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     }
+    ]
+   }
   },
   {
    "id": "E20",

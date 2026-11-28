@@ -522,6 +522,114 @@
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
   {
+   "id": "E.SELF_BOW_COV",
+   "file": "sim/economy-sim.js",
+   "line": 1109,
+   "endLine": 1109,
+   "name": "SELF_BOW_COV",
+   "expression": "1.2",
+   "sourceSha256": "77ac319bfe1979e2d799d9e6987e65feb54f61511c03552ebae990826c208590",
+   "classification": "ⓑ",
+   "meaning": "사냥꾼당 활1.2 미만일 때만 자급을 시작한다",
+   "proposedLift": "S3 소관. 자급 커버리지 비교만 별도 우회하며 실제 투입·산출·품질은 유지",
+   "state": "기본 경로",
+   "owner": "S3 T1449",
+   "note": "활 재고는 weapon×(1-swordFrac)로 추산한다. 직접 재고를 늘리며 일반 addProduce를 거치지 않음",
+   "declarationLine": "const SELF_BOW_COV = 1.2;              // 활 커버리지(활 재고/사냥꾼) 이 값 미만이면 자급 발동(1인 1활 + 여유). 넘으면 포만(여가).",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SELF_BOW_COV",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const SELF_BOW_COV = 1.2;              // 활 커버리지(활 재고/사냥꾼) 이 값 미만이면 자급 발동(1인 1활 + 여유). 넘으면 포만(여가).",
+    "addedLineSha256": "b628ab9fa56c834d2dc5c161bffe0cd8d1f15bfae82da5631403683adeb9e36d"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.SELF_BOW_RATE",
+   "file": "sim/economy-sim.js",
+   "line": 1108,
+   "endLine": 1108,
+   "name": "SELF_BOW_RATE",
+   "expression": "0.04",
+   "sourceSha256": "a888fe9e2469182b8e3e3bca241d3189dc144349bc2d0ac64c56c444276e9763",
+   "classification": "ⓓ",
+   "meaning": "사냥꾼 한 사람의 하루 활 자급률0.04",
+   "proposedLift": "물리 일일 산출률 유지. 커버리지 문 해제와 분리",
+   "state": "기본 경로",
+   "owner": "S3 T1449",
+   "note": "무기 노동3배를 이미 저율에 반영했다는 현행 주석이며 이번 카드가 수율을 다시 채택한 것은 아님",
+   "declarationLine": "const SELF_BOW_RATE = 0.04;            // 사냥꾼 1인 일일 활 자급 산출(활은 도구보다 손 많이 가지만 본인 장비라 우선순위↑ — 막석기 0.02의 2배). 무기 노동 3배는 산출률에 이미 반영된 저율.",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SELF_BOW_RATE",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const SELF_BOW_RATE = 0.04;            // 사냥꾼 1인 일일 활 자급 산출(활은 도구보다 손 많이 가지만 본인 장비라 우선순위↑ — 막석기 0.02의 2배). 무기 노동 3배는 산출률에 이미 반영된 저율.",
+    "addedLineSha256": "3d3dd2602f01e4900acf9f47471d58ea61f6b53d8bc2407cfcd6dba4f45735fd"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.SELF_BOW_WOOD",
+   "file": "sim/economy-sim.js",
+   "line": 1110,
+   "endLine": 1110,
+   "name": "SELF_BOW_WOOD",
+   "expression": "0.6",
+   "sourceSha256": "b4af4e0d40391d3a00179d935c63b7e15ba8cd3dfa29f218dedc270bd3eb3e79",
+   "classification": "ⓓ (별도 준비 문에도 공유)",
+   "meaning": "활 한 자루의 실제 목재 투입0.6",
+   "proposedLift": "자루당 물리 투입 유지. 시작할 때 한 자루분을 요구하는 사용처는 별도 정책 후보로 기록",
+   "state": "기본 경로",
+   "owner": "S3 T1449",
+   "note": "사냥꾼1명의 일일 계획 목재0.04×0.6=0.024보다 시작 준비량0.6이 크다. 수식 예시이며 실측이 아니다. 상수 전체0 치환은 투입/나눗셈을 바꾸므로 금지",
+   "declarationLine": "const SELF_BOW_WOOD = 0.6;             // 활 1자루당 목재(활대) — 기존 석공 활 레시피 동일",
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SELF_BOW_WOOD",
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "authorISO": "2026-07-10T21:21:20+09:00",
+    "authorDateUTC": "2026-07-10",
+    "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+    "addedLine": "const SELF_BOW_WOOD = 0.6;             // 활 1자루당 목재(활대) — 기존 석공 활 레시피 동일",
+    "addedLineSha256": "9b1963c6ba3e8de48ce35b4717a538eadb0841cc50d2444b58fb06d58b0d1846"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.MELEE_ARMORY_PC",
    "file": "sim/economy-sim.js",
    "line": 1143,
@@ -4456,6 +4564,64 @@
    },
    "liftImplemented": false,
    "experiment": null
+  },
+  {
+   "id": "selfbow.production-coverage",
+   "file": "sim/economy-sim.js",
+   "line": 5877,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "_huntN > 0 && _bowCov < SELF_BOW_COV && (v.storage.wood || 0) >= SELF_BOW_WOOD",
+   "sourceSha256": "7bb89b5e80ecc2512e2f1d87726e545d95f0ed785707b334245d56247c56b99b",
+   "classification": "ⓑ",
+   "meaning": "사냥꾼당 활 재고1.2 미만일 때만 직접 활을 자급한다",
+   "proposedLift": "S3 소관. 커버리지 비교만 우회하고 실제 사냥꾼·목재·저율·품질·보조 투입 유지",
+   "note": "이 행은 표만 기록. T1450에서 무기 걷기 실험을 중복하지 않으며 addProduce 밖 직접 재고 증가다",
+   "sourceLine": "    if (_huntN > 0 && _bowCov < SELF_BOW_COV && (v.storage.wood || 0) >= SELF_BOW_WOOD) {",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10"
+   },
+   "liftImplemented": false,
+   "experiment": null,
+   "owner": "S3 T1449"
+  },
+  {
+   "id": "selfbow.full-unit-preparation",
+   "file": "sim/economy-sim.js",
+   "line": 5877,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "_huntN > 0 && _bowCov < SELF_BOW_COV && (v.storage.wood || 0) >= SELF_BOW_WOOD",
+   "sourceSha256": "7bb89b5e80ecc2512e2f1d87726e545d95f0ed785707b334245d56247c56b99b",
+   "classification": "ⓑ (물리 상수와 공유한 준비량)",
+   "meaning": "활 자급 시작 때 한 자루분 목재0.6이 있어야 한다",
+   "proposedLift": "S3 소관. 시작 문턱만 양수 재료 조건으로 분리하는 후보. 실제 산출은 기존 목재/자루당0.6 한도를 지키며 상수 전체를0으로 바꾸지 않음",
+   "note": "한 명의 하루 계획 목재0.024와 구분한다. 실제 준비 문 해제·미끼·실험은 미실행",
+   "sourceLine": "    if (_huntN > 0 && _bowCov < SELF_BOW_COV && (v.storage.wood || 0) >= SELF_BOW_WOOD) {",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10"
+   },
+   "liftImplemented": false,
+   "experiment": null,
+   "owner": "S3 T1449"
   },
   {
    "id": "selftool.material-demand",

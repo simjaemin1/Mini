@@ -104,6 +104,27 @@
    "initializerSha256": "b05e244762b1e472be89a93800cc3ee326743cecb55984bf12813addb8de66d0"
   },
   {
+   "id": "E.SELF_BOW_COV",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1109,
+   "bundleLine": 13746,
+   "initializerSha256": "77ac319bfe1979e2d799d9e6987e65feb54f61511c03552ebae990826c208590"
+  },
+  {
+   "id": "E.SELF_BOW_RATE",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1108,
+   "bundleLine": 13745,
+   "initializerSha256": "a888fe9e2469182b8e3e3bca241d3189dc144349bc2d0ac64c56c444276e9763"
+  },
+  {
+   "id": "E.SELF_BOW_WOOD",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1110,
+   "bundleLine": 13747,
+   "initializerSha256": "b4af4e0d40391d3a00179d935c63b7e15ba8cd3dfa29f218dedc270bd3eb3e79"
+  },
+  {
    "id": "E.MELEE_ARMORY_PC",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 1143,

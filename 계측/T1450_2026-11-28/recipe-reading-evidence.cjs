@@ -15,7 +15,8 @@ const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smel
  'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init',
  '_t1192Preserve','_t860Begin','_t860Dry','cookTarget','pickDeficitJob_rational','_ratCandsOf','_t1260CookStaple',
  'masonTarget','tailorTarget','craftLaborTarget','_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable',
- 'productionFormulaOff','mineActOn','foragerYieldsFor','forageActItemsOf']);
+ 'productionFormulaOff','mineActOn','foragerYieldsFor','forageActItemsOf',
+ 'farmLandBoost','t100EvenRelease','t368EvenRelease','huntActOn','woodActOn','woodFormulaOff','fishActOn']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -36,6 +37,24 @@ function add(ids,names,range,observation,remaining){
    sourceSha256:sha(lines.slice(range[0]-1,range[1]).join('\n'))}:null,
   directGateObservation:observation,remaining,fullRecipeVerdict:null,experiment:null});
 }
+add(['E01','E02','E03','E04'],['productionFormulaOff','opportunityCost','_ratCandsOf'],[5658,5731],
+ '일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다.',
+ '작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.');
+for(const id of ['E01','E02','E03','E04']){
+ const r=rows.find(r=>r.id===id);
+ r.relatedSourceRanges=[[221,258],[5280,5289],[5306,5320],[5327,5347],[5752,5805]].map(([a,b])=>({file,line:a,endLine:b,
+  sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
+}
+const farm=rows.find(r=>r.id==='E01');
+farm.reviewedFunctions.push('farmLandBoost','t100EvenRelease','t368EvenRelease');
+farm.directGateObservation+=' 농사 식량은 T100_FIELD_YIELD일 때 일반 지급에서 빠지지만 이 조건만으로 모든 부산물이 사라지는 것은 아니다. T368 품목/분할 지급과 T1374 곡물 부산물 제외는 다른 경로다.';
+farm.relatedSourceRanges.push(...[[1476,1476],[2524,2524],[5831,5840]].map(([a,b])=>({file,line:a,endLine:b,sourceSha256:sha(lines.slice(a-1,b).join('\n'))})));
+const fish=rows.find(r=>r.id==='E02');fish.reviewedFunctions.push('fishActOn');
+fish.directGateObservation+=' 어부는 fishActOn의 현지 칸 조건과 productionFormulaOff의 호스트 조건이 다르며 어종/해안 소금 부산물 선택도 별도다.';
+const hunter=rows.find(r=>r.id==='E03');hunter.reviewedFunctions.push('huntActOn');
+hunter.directGateObservation+=' 사냥은 huntIncomeFn 반환값이 baseAmt를 바꿀 수 있고 T1195 몸 생산 호스트 연결은 수식 지급을 대체한다.';
+const wood=rows.find(r=>r.id==='E04');wood.reviewedFunctions.push('woodActOn','woodFormulaOff');
+wood.directGateObservation+=' 벌목은 woodIncomeFn이 baseAmt를 바꿀 수 있으며 woodFormulaOff의 현지 칸/연료 손잡이와 productionFormulaOff의 호스트 조건을 따로 읽는다. T1516 몸 먼저 손잡이의 서버 동작을 이 식만으로 검증하지 않음.';
 add(['E05'],['productionFormulaOff','mineActOn','opportunityCost','_ratCandsOf'],[5605,5657],
  '광부 직접 분기는 산지·숙련·도구·품위/거리와 구리/흑요석/옥 글럿을 읽어 수식 산출을 정한다. 실제 채굴 연결이면 원석 수식 지급을 건너뛰며 원석 쪼개기 끔·조성 없음일 때만 옛 금속 부산물을 낸다. 이 분기 안에 광석값과 도구/손 비용의 직접 손익 비교는 없다.',
  '실제 광맥/몸 생산 호스트·광부 가치/파생수요의 상류 전체·시장 산출 감산의 최종 C/V와 실험은 미확정이다. 기본 켬 원석 쪼개기와 몸 호스트 연결을 별도로 봐야 한다.');
@@ -107,6 +126,12 @@ for(const id of ['E14','E15','E16','E17','E18']){
   baseCandidateSet:'기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.',
   scope:'정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님.'};
 }
+add(['E19'],['opportunityCost'],[5872,5907],
+ '활 자급은 사냥꾼 수·활 커버리지1.2·목재0.6 준비 문 뒤 저율0.04로 직접 무기 재고를 늘린다. addProduce와 표준 T1196 포착 구간 밖이며 직접 제조 손익을 견주지 않는다. 뼈/흑요석/깃/수지/삼은 별도 선택 투입이다.',
+ '상류 사냥/활 쓰임과 품질/마모 전체의 C/V는 미확정이다. 무기 행의 걷기 실험은 S3 T1449 소관이며 여기서 적용하지 않는다.');
+const bow=rows.find(r=>r.id==='E19');bow.liftOwner='S3 T1449';
+bow.relatedSourceRanges=[[1108,1110],[5732,5733],[6031,6039]].map(([a,b])=>({file,line:a,endLine:b,sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
+bow.materialGateCaution='SELF_BOW_WOOD0.6은 실제 자루당 투입이면서 시작 때 한 자루분 준비 문에도 쓰인다. 사냥꾼1명의 일일0.04×0.6=0.024보다 준비량이 크다는 수식 예시이며 실제 판 측정/새 모델 수가 아니다. 전역0 치환은 물리와 나눗셈을 바꾸므로 금지.';
 add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
  '숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.',
  '공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.');
@@ -153,7 +178,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==18||new Set(rows.map(r=>r.id)).size!==18)throw Error('recipe identity coverage');
+if(rows.length!==23||new Set(rows.map(r=>r.id)).size!==23)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',

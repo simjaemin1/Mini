@@ -12,7 +12,7 @@
   "--unified=0",
   "-p",
   "-G",
-  "^[[:space:]]*(const|let|var)[[:space:]].*(ARRIVE_BAIL_FRAC|BRONZE_ARMORY_FRAC|BRONZE_TIN_MIN_ABS|BRONZE_TIN_MIN_PC|CLOTH_MAT_WARMTH_PER|CLOTH_TARGET_PC|CLOTH_WEAR_PC|COPPER_DERIV_DAYS|CRISIS_TRADE_PC|EFFDEM_SHARE|EXPAND_CELLS_PER_DAY|EXPAND_PAYBACK_DAYS|FIREWOOD_PC|FORWARD_PRICE_MARGIN|G_CAP|G_MAX|G_STOCK_CAP|HERB_DAILY_PC|HOUSE_BUFFER|HOUSE_BUILD_MAX|HOUSE_DECAY|HOUSE_STONE|HOUSE_WOOD|IRON_WEAPON_MIN_ABS|IRON_WEAPON_MIN_PC|JOB_SWITCH_COOLDOWN|LEATHER_GOODS_TARGET|LEATHER_GOODS_WEAR|LUX_ADJ_MAX|LUX_TARGET_PC|LUX_V1_ADJ_MAX|MELEE_ARMORY_HYST|MELEE_ARMORY_PC|MELEE_ARMORY_SECF|MELEE_COV_BUFFER|ORE_STOCK_PC|POP_MAX|POP_MAX_DELTA_PCT|PRESTIGE_MOD_CAP|PRICE_ADJ_MAX|PRICE_ADJ_MIN|PROD_STAT_CAP|PV_MAX|RAMIE_BOOT_PC|RAMIE_MIN_POP|RESERVE_PC|RITE_KEEP_PC|SALT_DAILY_PC|SELF_TOOL_COV|SELF_TOOL_Q|SELF_TOOL_RATE|SHIELD_DAYS|SHIELD_SOFT_K|SMELT_LABOR_CAP_PC|SMELT_MIN_ORE|SMELT_PER_LABOR|SMELT_YIELD|STONE_NET_STOCK|TAN_HIDE_MIN|TAN_TRADE_PC|TAN_YIELD|TERR_GROW_MAX_PER_DAY|TIN_EXPORT_KEEP_PC|TIN_EXPORT_SURPLUS_PC|TOOL_GLUT_RAMP|TOOL_GLUT_X|TRADE_SPARE_UTIL|TRAVEL_DAY_MAX|TRAVEL_DAY_MIN|VARIETY_TARGET_PC|WAR_ENGAGE_MAX|WAR_FOOD_CRISIS|WAR_FOOD_RICH|WAR_HOME_KEEP_FRAC|WAR_HOME_KEEP_WAR|WAR_LEVY|WAR_MAX_ARMY|WAR_MOB_ODDS_MIN|WAR_PAL_MAX|WAR_PAL_WOOD|WAR_RANGE|WAR_RATION|WAR_SUPPLY_DIST_K|WAR_UTIL_TH|WEAPON_RETURN_GLUT_MULT|WEAPON_RITE_KEEP|_warBRONZE_TIN_MIN_ABS|_warBRONZE_TIN_MIN_PC)",
+  "^[[:space:]]*(const|let|var)[[:space:]].*(ARRIVE_BAIL_FRAC|BRONZE_ARMORY_FRAC|BRONZE_TIN_MIN_ABS|BRONZE_TIN_MIN_PC|CLOTH_MAT_WARMTH_PER|CLOTH_TARGET_PC|CLOTH_WEAR_PC|COPPER_DERIV_DAYS|CRISIS_TRADE_PC|EFFDEM_SHARE|EXPAND_CELLS_PER_DAY|EXPAND_PAYBACK_DAYS|FIREWOOD_PC|FORWARD_PRICE_MARGIN|G_CAP|G_MAX|G_STOCK_CAP|HERB_DAILY_PC|HOUSE_BUFFER|HOUSE_BUILD_MAX|HOUSE_DECAY|HOUSE_STONE|HOUSE_WOOD|IRON_WEAPON_MIN_ABS|IRON_WEAPON_MIN_PC|JOB_SWITCH_COOLDOWN|LEATHER_GOODS_TARGET|LEATHER_GOODS_WEAR|LUX_ADJ_MAX|LUX_TARGET_PC|LUX_V1_ADJ_MAX|MELEE_ARMORY_HYST|MELEE_ARMORY_PC|MELEE_ARMORY_SECF|MELEE_COV_BUFFER|ORE_STOCK_PC|POP_MAX|POP_MAX_DELTA_PCT|PRESTIGE_MOD_CAP|PRICE_ADJ_MAX|PRICE_ADJ_MIN|PROD_STAT_CAP|PV_MAX|RAMIE_BOOT_PC|RAMIE_MIN_POP|RESERVE_PC|RITE_KEEP_PC|SALT_DAILY_PC|SELF_BOW_COV|SELF_BOW_RATE|SELF_BOW_WOOD|SELF_TOOL_COV|SELF_TOOL_Q|SELF_TOOL_RATE|SHIELD_DAYS|SHIELD_SOFT_K|SMELT_LABOR_CAP_PC|SMELT_MIN_ORE|SMELT_PER_LABOR|SMELT_YIELD|STONE_NET_STOCK|TAN_HIDE_MIN|TAN_TRADE_PC|TAN_YIELD|TERR_GROW_MAX_PER_DAY|TIN_EXPORT_KEEP_PC|TIN_EXPORT_SURPLUS_PC|TOOL_GLUT_RAMP|TOOL_GLUT_X|TRADE_SPARE_UTIL|TRAVEL_DAY_MAX|TRAVEL_DAY_MIN|VARIETY_TARGET_PC|WAR_ENGAGE_MAX|WAR_FOOD_CRISIS|WAR_FOOD_RICH|WAR_HOME_KEEP_FRAC|WAR_HOME_KEEP_WAR|WAR_LEVY|WAR_MAX_ARMY|WAR_MOB_ODDS_MIN|WAR_PAL_MAX|WAR_PAL_WOOD|WAR_RANGE|WAR_RATION|WAR_SUPPLY_DIST_K|WAR_UTIL_TH|WEAPON_RETURN_GLUT_MULT|WEAPON_RITE_KEEP|_warBRONZE_TIN_MIN_ABS|_warBRONZE_TIN_MIN_PC)",
   "--",
   "sim/economy-sim.js",
   "sim/economy-sim-v2.js",
@@ -280,6 +280,36 @@
    "addedLine": "const SELF_TOOL_Q = 1.1;               // 막석기 품질(막 깬 돌 — 석공 막석기 1.25보다도 낮음)",
    "addedLineSha256": "cb68eb588780a3971b7aa04f82a069d31c59f832a7d730bf1c593d3d70ecaef8"
   },
+  "sim/economy-sim.js#SELF_BOW_RATE": {
+   "file": "sim/economy-sim.js",
+   "name": "SELF_BOW_RATE",
+   "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+   "authorISO": "2026-07-10T21:21:20+09:00",
+   "authorDateUTC": "2026-07-10",
+   "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+   "addedLine": "const SELF_BOW_RATE = 0.04;            // 사냥꾼 1인 일일 활 자급 산출(활은 도구보다 손 많이 가지만 본인 장비라 우선순위↑ — 막석기 0.02의 2배). 무기 노동 3배는 산출률에 이미 반영된 저율.",
+   "addedLineSha256": "3d3dd2602f01e4900acf9f47471d58ea61f6b53d8bc2407cfcd6dba4f45735fd"
+  },
+  "sim/economy-sim.js#SELF_BOW_COV": {
+   "file": "sim/economy-sim.js",
+   "name": "SELF_BOW_COV",
+   "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+   "authorISO": "2026-07-10T21:21:20+09:00",
+   "authorDateUTC": "2026-07-10",
+   "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+   "addedLine": "const SELF_BOW_COV = 1.2;              // 활 커버리지(활 재고/사냥꾼) 이 값 미만이면 자급 발동(1인 1활 + 여유). 넘으면 포만(여가).",
+   "addedLineSha256": "b628ab9fa56c834d2dc5c161bffe0cd8d1f15bfae82da5631403683adeb9e36d"
+  },
+  "sim/economy-sim.js#SELF_BOW_WOOD": {
+   "file": "sim/economy-sim.js",
+   "name": "SELF_BOW_WOOD",
+   "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+   "authorISO": "2026-07-10T21:21:20+09:00",
+   "authorDateUTC": "2026-07-10",
+   "subject": "청동 희소성 3사본: 주석 전략 비축(keep 1.2/잉여 0.3)·무기 품질(청동>철>석)·자가도구·흑요석·옥 + 무기 과잉수입 차단(글럿캡 1.3) + regression 청동→석기 전환 계측(추가 칼럼·불변식) + _war-probe 결정론·시드당 단일 프로세스(45초 준수, 프레임 ≤850 권장)",
+   "addedLine": "const SELF_BOW_WOOD = 0.6;             // 활 1자루당 목재(활대) — 기존 석공 활 레시피 동일",
+   "addedLineSha256": "9b1963c6ba3e8de48ce35b4717a538eadb0841cc50d2444b58fb06d58b0d1846"
+  },
   "sim/economy-sim.js#BRONZE_TIN_MIN_PC": {
    "file": "sim/economy-sim.js",
    "name": "BRONZE_TIN_MIN_PC",
@@ -410,6 +440,16 @@
    "addedLine": "const WAR_CAS_W = 0.12, WAR_UTIL_TH = 1.5, WAR_TRAUMA_UP = 0.5, WAR_TRAUMA_DK = 0.99;",
    "addedLineSha256": "8bc414bff7dcab1d620c5feb14691ca4a2ab9370ee1a5c911b142295b48e335a"
   },
+  "sim/war-core.js#WAR_FOOD_CRISIS": {
+   "file": "sim/war-core.js",
+   "name": "WAR_FOOD_CRISIS",
+   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+   "authorISO": "2026-07-12T12:47:15+09:00",
+   "authorDateUTC": "2026-07-12",
+   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
+   "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
+   "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
+  },
   "sim/war-core.js#WAR_FOOD_RICH": {
    "file": "sim/war-core.js",
    "name": "WAR_FOOD_RICH",
@@ -450,19 +490,9 @@
    "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
    "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
   },
-  "sim/war-core.js#WAR_FOOD_CRISIS": {
+  "sim/war-core.js#WAR_PAL_MAX": {
    "file": "sim/war-core.js",
-   "name": "WAR_FOOD_CRISIS",
-   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
-   "authorISO": "2026-07-12T12:47:15+09:00",
-   "authorDateUTC": "2026-07-12",
-   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
-   "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
-  },
-  "sim/war-core.js#WAR_PAL_WOOD": {
-   "file": "sim/war-core.js",
-   "name": "WAR_PAL_WOOD",
+   "name": "WAR_PAL_MAX",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -470,9 +500,9 @@
    "addedLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
    "addedLineSha256": "886e1664a69ddf08c00e08701edb25011e88c71ccf129dcdcaf846207012b532"
   },
-  "sim/war-core.js#WAR_PAL_MAX": {
+  "sim/war-core.js#WAR_PAL_WOOD": {
    "file": "sim/war-core.js",
-   "name": "WAR_PAL_MAX",
+   "name": "WAR_PAL_WOOD",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -500,6 +530,16 @@
    "addedLine": "const _warBRONZE_TIN_MIN_ABS = 13, _warBRONZE_TIN_MIN_PC = 0.95;",
    "addedLineSha256": "c1ac2d75efe28014f0c8b7daec5444bba58918dc62a46baa659af9ccec64539f"
   },
+  "sim/war-core.js#WAR_ENGAGE_MAX": {
+   "file": "sim/war-core.js",
+   "name": "WAR_ENGAGE_MAX",
+   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+   "authorISO": "2026-07-12T12:47:15+09:00",
+   "authorDateUTC": "2026-07-12",
+   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
+   "addedLine": "const WAR_MAX_ARMY = 60, WAR_ENGAGE_MAX = 44, WAR_DEF_ENGAGE_RATIO = 1.6, WAR_DEF_ENGAGE_MIN = 1.15;",
+   "addedLineSha256": "af7194e8b2c1fdff3c8261c9b31bfd56a5afc7e68be04f034d1815a63754b2ba"
+  },
   "sim/war-core.js#WAR_MAX_ARMY": {
    "file": "sim/war-core.js",
    "name": "WAR_MAX_ARMY",
@@ -510,15 +550,15 @@
    "addedLine": "const WAR_MAX_ARMY = 60, WAR_ENGAGE_MAX = 44, WAR_DEF_ENGAGE_RATIO = 1.6, WAR_DEF_ENGAGE_MIN = 1.15;",
    "addedLineSha256": "af7194e8b2c1fdff3c8261c9b31bfd56a5afc7e68be04f034d1815a63754b2ba"
   },
-  "sim/war-core.js#WAR_ENGAGE_MAX": {
+  "sim/war-core.js#WAR_HOME_KEEP_FRAC": {
    "file": "sim/war-core.js",
-   "name": "WAR_ENGAGE_MAX",
+   "name": "WAR_HOME_KEEP_FRAC",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
    "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const WAR_MAX_ARMY = 60, WAR_ENGAGE_MAX = 44, WAR_DEF_ENGAGE_RATIO = 1.6, WAR_DEF_ENGAGE_MIN = 1.15;",
-   "addedLineSha256": "af7194e8b2c1fdff3c8261c9b31bfd56a5afc7e68be04f034d1815a63754b2ba"
+   "addedLine": "const WAR_HOME_KEEP_FRAC = 0.25, WAR_HOME_KEEP_WAR = 0.5, WAR_SUPPLY_DIST_K = 0.06, WAR_MOB_ODDS_MIN = 0.42;",
+   "addedLineSha256": "6411019b651d2f36c0330bbe484301056f3772c9c958008d9474b79b9e8e6de0"
   },
   "sim/war-core.js#WAR_HOME_KEEP_WAR": {
    "file": "sim/war-core.js",
@@ -533,16 +573,6 @@
   "sim/war-core.js#WAR_MOB_ODDS_MIN": {
    "file": "sim/war-core.js",
    "name": "WAR_MOB_ODDS_MIN",
-   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
-   "authorISO": "2026-07-12T12:47:15+09:00",
-   "authorDateUTC": "2026-07-12",
-   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const WAR_HOME_KEEP_FRAC = 0.25, WAR_HOME_KEEP_WAR = 0.5, WAR_SUPPLY_DIST_K = 0.06, WAR_MOB_ODDS_MIN = 0.42;",
-   "addedLineSha256": "6411019b651d2f36c0330bbe484301056f3772c9c958008d9474b79b9e8e6de0"
-  },
-  "sim/war-core.js#WAR_HOME_KEEP_FRAC": {
-   "file": "sim/war-core.js",
-   "name": "WAR_HOME_KEEP_FRAC",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
