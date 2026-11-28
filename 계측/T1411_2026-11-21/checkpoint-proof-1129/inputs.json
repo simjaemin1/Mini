@@ -1,0 +1,133 @@
+{
+ "kind": "checkpoint-frequency-proof-inputs-only",
+ "verifiedAtUTC": "2026-11-28T19:47:58.863447+00:00",
+ "worldsLaunched": 0,
+ "protocolAdopted": false,
+ "canonicalStudyChanged": false,
+ "featureSource": {
+  "server/villages.js": "ce4d8c7f1f157d64297e93f3b69df3cc7773a62c16bc0e9139d1ff56a589477e",
+  "server/zone.js": "fb89408587a5d2291e9783b203e4c56bf938a8df31153c4821e186d68c523d81",
+  "server/build-haul.js": "deb39bce3f2f53287810e8a0d71f15691dbd39247063c7863853b1417287f0db",
+  "server/terr-body.js": "9c2482d018eb367fcef1534e608631ef58ca5b71705d94d18996b3acfd709188",
+  "server/terr-cost.js": "a8bc781b27c421950c3737c315bce5306bbcc516f377f6d25d813319d106294e",
+  "sim/economy-sim.js": "69d152fc17a733d9dd6de6817062f594b674883bbd66b3059f0c1f6756c8ea9c",
+  "scripts/t1308-long-run.js": "6629ff2af5659f8349f8f8a3ba8d29281a784794be1ba77bdb0cc11644662bd4"
+ },
+ "methods": {
+  "t1411-census.cjs": "0f58c83de0bfd0533285e9be4b69b2695929cd5d0fdfd18ab974d6563f574a3e",
+  "t1411-profile-hook.cjs": "736bea70a84106d3aa54d7f32c85cb915f47704c4f0af64641f2588c9679055d",
+  "t1411-run.py": "b129faf9fbb5fd6bc203d16380b03e87a4781c815e05e1feae129c3d4270a9d6",
+  "t1411-compare.py": "318b80bc8e5c5f9d2cb0b91ddcc179917958ec7687a58ae40c8118daf78f50ea"
+ },
+ "checkpoints": {
+  "ON-1020/670": {
+   "path": "/workspace/scratch/t1411/interruptions/20261126T114620Z/binary-checkpoints/ON-1020",
+   "day": 670,
+   "files": {
+    "state.json": "ecefe82d1d60e625300a41a81c640d5137034089dc6730d0748370d5e0262df6",
+    "phase-670.json": "ba4231b1349e6a9a75791b117822b4a87fadec12b4f1b37d13f5795ceff53948",
+    "w.db-wal": "cfe594b11c458220d0e798361f6ae75933a0a716d035f623a2a03a9055752fa8",
+    "w.db": "bea346e932dd9e749b43521c39db067d48e3ae3e6e2d77ec1217499f44a4dc14",
+    "keep-670.json": "56114ee6b878b69adb66aaa41e85675f6ccdfe1ae73e0f7de89b10376e768526",
+    "stop-670.json": "6e5092edd97cefaf8a1bb5fca9f662ec7556d25022856e0836b1789d84203f17",
+    "day": "172e1676eda470ede17e9d491554bcbe97ba4691f92880064c8cb29ec35a467e",
+    "w.db-shm": "e477280bcdc6bacd7b9f405bca175c8be832cf28dd256f1adad0665dd963bb1c"
+   },
+   "bytes": 628680880,
+   "savedProgress": "/workspace/scratch/t1411/interruptions/20261126T114620Z/ON-1020/progress-before.json",
+   "savedProgressSha256": "e5d02f5936d6bd6205bbe8f215b96a18075affa053e5b0af9b06a3fa236c91db",
+   "savedEnvSha256": "fe1de293a4045a4d8365f15c4f419846f6073bd22fb103328a78c2cb1fc043df",
+   "criticalFlags": {
+    "VILLAGE_NPC_CAP": "Infinity",
+    "VILLAGE_DAY_MS": "1440000",
+    "T745_VCLOCK": "1",
+    "T1244_BODY_MS": "10000",
+    "T1411_TERR_FAST": "1"
+   }
+  },
+  "OFF-1020/670": {
+   "path": "/workspace/scratch/t1411/interruptions/20261126T114620Z/binary-checkpoints/OFF-1020",
+   "day": 670,
+   "files": {
+    "state.json": "3cdc00390f14e12ae9d159b90f017eeeed92b1595fb33beb9d6ae3168cf0534e",
+    "phase-670.json": "ba4231b1349e6a9a75791b117822b4a87fadec12b4f1b37d13f5795ceff53948",
+    "w.db-wal": "84afadd1f187b272e1063116f35ff8c41b45585343f09cf7a1dd809948febae1",
+    "w.db": "5b63b9f6e405e0432cf8815b28ecd6186ab2fc57f3fc9bdba5ebc51ab1305879",
+    "keep-670.json": "145b383fd86ceb44affbee98c882d4f01253232358f5ea2aa53a8998a572b2c4",
+    "stop-670.json": "5f3f54082eb6cd129d83d501c7557cf4493a7e44ff05db9a596434d16e292795",
+    "day": "172e1676eda470ede17e9d491554bcbe97ba4691f92880064c8cb29ec35a467e",
+    "w.db-shm": "5e48b284e3bbcf970e74288a4a0a875d0f27089b53dec44bf1755ac9c83d90bd"
+   },
+   "bytes": 654311023,
+   "savedProgress": "/workspace/scratch/t1411/interruptions/20261126T114620Z/OFF-1020/progress-before.json",
+   "savedProgressSha256": "b7c0d4ba65f0c32851794e67009108f97a08622bef2d1136faaf51ad76fd476e",
+   "savedEnvSha256": "1c9c29111db50b314a9292a16eb1fc46368d30d41daeabbbb9c87c90d25b61d7",
+   "criticalFlags": {
+    "VILLAGE_NPC_CAP": "Infinity",
+    "VILLAGE_DAY_MS": "1440000",
+    "T745_VCLOCK": "1",
+    "T1244_BODY_MS": "10000",
+    "T1411_TERR_FAST": null
+   }
+  },
+  "ON-1020/680": {
+   "path": "/workspace/scratch/t1411/interruptions/20261128T183132Z/binary-checkpoints/ON-1020",
+   "day": 680,
+   "files": {
+    "state.json": "50d1f4d8f368f9007d784072a8d1f322be8d0b0997945c7ff7a9386703ef7b9a",
+    "w.db-wal": "2562972d4bfa1e4e8e1c50ceea0c57eae1839abdb0c1521304600d9f09dfc4d5",
+    "w.db": "197a6c814a4898d37694dc695b4ad6015f6cacd11715f2f518324565c12e8d57",
+    "day": "a4c6af0cb6f02dff01ba174e4cf11f24f73d9ed16ca7a1e3c9d831c0139faa5c",
+    "stop-680.json": "586d60dba59ef933318dbab061bece681e75ee3ddcc864f89f045b2c58b11094",
+    "w.db-shm": "ddb03e5bf79cf70acee413fa6c22802803cd0cb0e91b9c2308d41f407fe410d7",
+    "phase-680.json": "e3755f166a5bbf69e09b2c8459c7a4d9e07de3629c34022eb16d5ca26ea32b81",
+    "keep-680.json": "c5965883bb096230a50e3c9e3d1d860f24b421ef9b4423c09e3d723184f19b6a"
+   },
+   "bytes": 628776773,
+   "savedProgress": "/workspace/scratch/t1411/interruptions/20261128T183132Z/ON-1020/progress-before.json",
+   "savedProgressSha256": "aa08b9f52450c95db2f7ce6ac3e3b7ca7623840a004e972548168051c32b1bba",
+   "savedEnvSha256": "fe1de293a4045a4d8365f15c4f419846f6073bd22fb103328a78c2cb1fc043df",
+   "criticalFlags": {
+    "VILLAGE_NPC_CAP": "Infinity",
+    "VILLAGE_DAY_MS": "1440000",
+    "T745_VCLOCK": "1",
+    "T1244_BODY_MS": "10000",
+    "T1411_TERR_FAST": "1"
+   }
+  },
+  "OFF-1020/680": {
+   "path": "/workspace/scratch/t1411/interruptions/20261128T183132Z/binary-checkpoints/OFF-1020",
+   "day": 680,
+   "files": {
+    "state.json": "3e5052165547bf13631a59062ce9e4fdcd7e5dc43c3981f6b7df3c659be2ce5a",
+    "w.db-wal": "fbaefc1ba283ed20e29b8d1b398236d78f453738685c6534050c44ae89580085",
+    "w.db": "867d042c292d1fc781ff9a61c38410cf8d0e53a939ae97213d6404385059c20b",
+    "day": "a4c6af0cb6f02dff01ba174e4cf11f24f73d9ed16ca7a1e3c9d831c0139faa5c",
+    "stop-680.json": "3a5e7956d2970de8a865724c56014b2e59042d7ca3fd9a9d2310b02bc2361d0c",
+    "w.db-shm": "2e7d7efc12e79f94c372e0856e9b951abca75dfc9e222cdd094771718aa12a31",
+    "phase-680.json": "e3755f166a5bbf69e09b2c8459c7a4d9e07de3629c34022eb16d5ca26ea32b81",
+    "keep-680.json": "6e69e059459b2ea2e878ca41814eb6ba2de016dbf65bf58d6b906151192533dd"
+   },
+   "bytes": 658883329,
+   "savedProgress": "/workspace/scratch/t1411/interruptions/20261128T183132Z/OFF-1020/progress-before.json",
+   "savedProgressSha256": "7470a1c45610be59a531388924d27f7ee923a7b06dcf793d6949143567a302bf",
+   "savedEnvSha256": "1c9c29111db50b314a9292a16eb1fc46368d30d41daeabbbb9c87c90d25b61d7",
+   "criticalFlags": {
+    "VILLAGE_NPC_CAP": "Infinity",
+    "VILLAGE_DAY_MS": "1440000",
+    "T745_VCLOCK": "1",
+    "T1244_BODY_MS": "10000",
+    "T1411_TERR_FAST": null
+   }
+  }
+ },
+ "closedReference": {
+  "path": "/workspace/Mini/계측/T1411_2026-11-21/infra-recovery-1126-2/first-closed-segments.json",
+  "sha256": "f21c661d9390cf4690f9901e626e5efefe9be156afe9dfd78571aee36cebf2c0",
+  "elapsedSeconds": {
+   "ON-1020": 6293.8,
+   "OFF-1020": 7483.5
+  }
+ },
+ "totalBytes": 2570652005
+}

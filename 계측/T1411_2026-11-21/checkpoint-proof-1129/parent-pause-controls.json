@@ -1,0 +1,27 @@
+{
+ "scope": "Toy parent/filesystem controls only, not checkpoint equivalence or product harness/baits.",
+ "worldsLaunched": 0,
+ "sourceSha256": "584ec73f36474ac82eb35975e568da2f70540caea04e0877c3778471b1c2c332",
+ "results": {
+  "normal-checkpoint": {
+   "exit": 0,
+   "pauseRecorded": true,
+   "nextStatementReached": false
+  },
+  "not-at-goal": {
+   "exit": 0,
+   "pauseRecorded": false,
+   "nextStatementReached": true
+  },
+  "wrong-final-target": {
+   "exit": 1,
+   "pauseRecorded": false,
+   "nextStatementReached": false
+  },
+  "fake-real-case": {
+   "exit": 1,
+   "pauseRecorded": false,
+   "nextStatementReached": false
+  }
+ }
+}
