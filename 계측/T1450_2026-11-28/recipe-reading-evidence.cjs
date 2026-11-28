@@ -3,13 +3,14 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=require('acorn');
 const root=path.resolve(__dirname,'../..'),file='sim/economy-sim.js';
 const {BASE,assertFiles}=require('./fixed-base.cjs');
-assertFiles([file,'sim/war-core.js','lab/전쟁실험실.html']);
+assertFiles([file,'sim/war-core.js','lab/전쟁실험실.html','server/stone-uses.js']);
 const source=fs.readFileSync(path.join(root,file),'utf8'),lines=source.split('\n');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
 const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
  '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
- 'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget']);
+ 'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget',
+ 'toolDepCount','_econOnly','_t1196Begin','_t1196End']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -42,9 +43,18 @@ add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
 add(['E21'],['smeltFuelTake'],null,
  '숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.',
  'T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.');
-add(['E26'],['stoneRealOn','stoneRealPer','derivedInputTarget'],[5843,5867],
+add(['E26'],['stoneRealOn','stoneRealPer','derivedInputTarget','toolDepCount','_econOnly','_t1196Begin','_t1196End'],[5843,5867],
  '막석기 자급은 도구 쓰는 사람의 커버리지 SELF_TOOL_COV=0.5 미만과 실제 재료를 본다. T419 켬은 정본 조잡한 석기 투입으로 양을 자르고, 끔은 옛 돌 투입이다. 이 분기는 addProduce를 거치지 않고 tool 재고를 직접 늘리며 공정 손익이나 산출 쓰임 가격을 직접 견주지 않는다. 같은0.5는 derivedInputTarget에서 자급 재료 수요에도 쓰인다.',
- '상류 도구 의존자 산정·전체 도구 효용·몸의 작업표 전달을 포함한 최종 C/V 판정은 남았다.0.5의 제조 허용과 재료 수요를 부분표의 별도 사용처로 나눴고 일일 수율0.02·품질1.1·실제 재료는 유지한다. 해제 뜻을 기록한 것이며 아직 팔을 구현하거나 실험한 것은 아니다.');
+ '직접 분기의 C/V 부재와 표준 T1196 작업표 밖임은 아래 범위로 확인했다. 상류 직업·도구 효용·시장 전체 사슬의 최종 판정과 실제 해제 실험은 남았다.0.5의 제조 허용과 재료 수요를 별도 사용처로 나눴고 일일 수율0.02·품질1.1·실제 재료는 유지한다.');
+const crude=rows.find(r=>r.id==='E26');
+crude.directDecisionReview={costComparison:false,useValueComparison:false,
+ scope:'현재 직접 자급 분기만. 전체 레시피 가치 사슬·실험 완료 수가 아님.',
+ actorCounting:'직접 자급의 toolDeps는 NPC 실제 직업을 센다. 재료 파생수요의 toolDepCount는 v.counts를 읽어 서로 같은 저장값이라고 전제하지 않음.',
+ bodyPath:'NPC별 T1196 포착은5348에서 시작해5732에서 끝난다. 자급은5844 이후라 이 작업표 포착 구간 밖이며 addProduce도 거치지 않음.',
+ materialPath:'T419는 고정 stone-uses의 세 조잡한 석기 평균 재료를 RESOURCES로 투영한다. 이 재료 선택은 가격 비교가 아님.'};
+crude.relatedSourceRanges=[[5131,5133],[5348,5348],[5732,5733]].map(([a,b])=>({file,line:a,endLine:b,sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
+const stoneFile='server/stone-uses.js',stoneSource=fs.readFileSync(path.join(root,stoneFile),'utf8');
+crude.canonicalRecipeRange={file:stoneFile,line:25,endLine:41,sourceSha256:sha(stoneSource.split('\n').slice(24,41).join('\n'))};
 add(['E28'],['jobCapacity','weaponsmithTarget','opportunityCost'],[5579,5583],
  '현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.',
  '현행 신규 제작 분기의 판정이다. 옛 저장의 미결 작업표 재생·다른 직업으로 전환한 뒤의 생산까지0이라고 주장하지 않는다. 무기 해제 실험은 S3 범위다.');
@@ -68,7 +78,7 @@ if(rows.length!==11||new Set(rows.map(r=>r.id)).size!==11)throw Error('recipe id
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
- sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource)},functions,rows},null,1)+'\n');
+ sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource),[stoneFile]:sha(stoneSource)},functions,rows},null,1)+'\n');
 console.log(JSON.stringify({scopedRecipeReadings:rows.length,
  partialRecipeReadings:rows.filter(r=>r.fullRecipeVerdict===null).length,
  retiredNewProductionPaths:rows.filter(r=>r.fullRecipeVerdict==='retired-not-producing-new-recipe').length,worldsLaunched:0}));

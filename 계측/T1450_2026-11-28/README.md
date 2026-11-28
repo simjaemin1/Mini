@@ -6,7 +6,7 @@
 
 파일의 의미:
 
-- `snapshot-fixed-inputs.py`, `fixed-input-hashes.json`, `fixed-base.cjs`: 지정 커밋의 Git blob514개(하네스507·엔진/서버/랩 입력7)의 SHA256을 기록한다. 기준값·수동 레시피·부분 레시피·번들·하네스 읽기 도구는 이 해시와 다른 입력을 거절한다. Node 안에서 Git 자식을 실행하지 않고 파일만 읽는다. `fixed-base-controls.json`은 복사본 바이트 변경을 거절하고 실제 제품 파일은 그대로임을 확인한 도구 점검이며 카드의 제품 하네스/4미끼 결과가 아니다.
+- `snapshot-fixed-inputs.py`, `fixed-input-hashes.json`, `fixed-base.cjs`: 지정 커밋의 Git blob515개(하네스507·엔진/서버/랩/석기 정본 입력8)의 SHA256을 기록한다. 기준값·수동 레시피·부분 레시피·번들·하네스 읽기 도구는 이 해시와 다른 입력을 거절한다. Node 안에서 Git 자식을 실행하지 않고 파일만 읽는다. `fixed-base-controls.json`은 복사본 바이트 변경을 거절하고 실제 제품 파일은 그대로임을 확인한 도구 점검이며 카드의 제품 하네스/4미끼 결과가 아니다.
 - `scan-decisions.cjs`: Acorn으로 네 파일의 분기·클램프·루프·수기 선언·목표 반환을 수집한다. 외부 상수만 읽는 `_terrCap` 반환, 숫자 없는 영토 구매 반복 조건, 전직 호출과 cost/value 계열 숫자 반환도 포착한다. 비교 결과를 몸/마을 필드에 미리 써 두는 대입 후보도 수집한다(요리35/8날의 하루 캐시 확인). 기술 식·비트 연산·문자열 거짓 양성도 섞이므로 후보 수를 문 수로 쓰지 않는다. 사용처에는 둘러싼 함수 전체 해시도 붙여 호출만 같고 제어 흐름이 달라지는 경우를 구분한다. 제품을 require하지 않는다.
 - `decision-candidates.json.gz`: 모두 `unreviewed`인 검색 후보. 기술적 경계·캐시·검증도 섞였고, 이 수집기가 모든 의미상의 문을 증명하지는 않는다. 전체 원문 해시는 유지하고 긴 표현은 표시한 뒤 잘랐다.
 - `scan-summary.json`, `named-policy-queue.tsv`: 후보 종류·파일별 크기와 우선 읽을 목록. 정책 총계가 아니다.
@@ -16,7 +16,7 @@
 - `prepare-reviewed.py`, `reviewed-policy-rows.json`: 읽은 선언 107개와 익명·공유 사용처 71개의 분류·의미·걷을 자리·주의·줄 귀속을 기록하고 부분표를 만든다. 선언과 사용처가 중복되므로 더해서 문 총계로 쓰지 않는다. 모든 사용처·첫 도입·핀 하네스 추적은 아직 남았다.
 - `recipe-crosswalk.py`, `recipe-crosswalk-draft.json`: T718 원래 레시피 E28/S54/L1, 합 83줄의 정체성을 보존한 초안. 뒤의 비용 표에 반복된 ID는 중복 세지 않는다. 플레이어 직접 진입51줄·신규 제조 폐지1줄을 구분했고, 나머지31줄은 판정 중이다.
 - `manual-recipes.cjs`, `manual-recipes-evidence.json`: 직접 플레이어 제작 함수·줄·전체 함수 해시와 읽기 판정을 고정한다. 재료 개수 검사와 경제적 비용·쓰임 판단을 구분한다. 사람이 레시피를 고르는 51줄을 NPC 생산 알고리즘 누락으로 세지 않는다. 혼합 행과 NPC 경로는 미검토다.
-- `recipe-reading-evidence.cjs`, `recipe-reading-evidence.json`: 경제층9줄과 목책 L01의 부분 읽기10줄, 신규 제조 폐지 E28의 확인1줄을 함수·범위 해시와 함께 보존한다. 제련·갈무리·숯가마·대체 연료·막석기 자급·목책의 전이 호출과 상류 직업 선택은 미확정이다. 교차표의 `pathReading`에 붙이며 폐지 행을 활성 C/V 미구현으로 세지 않는다.
+- `recipe-reading-evidence.cjs`, `recipe-reading-evidence.json`: 경제층9줄과 목책 L01의 부분 읽기10줄, 신규 제조 폐지 E28의 확인1줄을 함수·범위 해시와 함께 보존한다. 제련·갈무리·숯가마·대체 연료·막석기 자급·목책의 전이 호출과 상류 직업 선택은 미확정이다. 교차표의 `pathReading`에 붙이며 폐지 행을 활성 C/V 미구현으로 세지 않는다. E26의 `directDecisionReview`는 직접 자급 분기의 C/V 부재와 표준 T1196 밖임을 경계 줄·정본 재료 해시로 확인한 한정 판정이며, 전체 사슬 완료 수로 올리지 않는다.
 - `economic-reading-notes.md`: 제련·주조·갈무리·숯가마의 직접 문과 T718 ⓪~⑤의 부분 대조 메모. 배합 순위에 비용을 쓴다는 것과 손해 생산을 막는다는 것을 구분한다. 최종 완료 수는 미확정이다.
 - `read-functions.cjs`: 함수 선언을 AST로 찾아 원래 줄 번호를 유지하고 주석을 뺀 읽기 보조 도구. 제품 함수는 실행하지 않는다.
 - `harness-files.txt`, `index-harness-references.cjs`, `harness-reference-index.json.gz`: 고정 바탕의 scripts 직하 JS 계열 하네스 507개에 대해 이름·관련 함수 언급과 단언 후보를 모았다. `harness-pin-notes.md`는 그중 읽은 숫자·소스 꼴·파생 경계 핀의 부분 대조다. 실제 테스트는 실행하지 않았으며 후보 수를 통과 수나 숫자 핀 수로 세지 않는다.

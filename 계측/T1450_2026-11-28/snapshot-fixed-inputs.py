@@ -10,7 +10,7 @@ listed=subprocess.check_output(['git','ls-tree','-rz','--name-only',base,'--','s
 harnesses=sorted(f for f in listed if re.fullmatch(r'scripts/test-[^/]+\.(js|cjs|mjs)',f))
 assert harnesses==(out/'harness-files.txt').read_text().splitlines()
 files=sorted(harnesses+['sim/economy-sim.js','sim/economy-sim-v2.js','sim/war-core.js',
-    'server/villages.js','server/zone.js','lab/전쟁실험실.html','sim/economy-engine.browser.js'])
+    'server/villages.js','server/zone.js','server/stone-uses.js','lab/전쟁실험실.html','sim/economy-engine.browser.js'])
 assert len(files)==len(set(files))
 hashes={}
 for file in files:

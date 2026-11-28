@@ -552,7 +552,8 @@ for r in cross['rows']:
     if partial and partial['sourceRange']:
         source+=f" `범위:{partial['sourceRange']['line']}–{partial['sourceRange']['endLine']}`"
     note=r.get('reviewNote',partial['directGateObservation']+' 남은 범위: '+partial['remaining'] if partial else '현재 경로·손잡이·비용과 쓰임을 대조 중')
-    cells=[r['id'],r['recipe'],source,'없음 / 없음(플레이어 수동 선택)' if checked else '신규 제조 폐지·C/V 해당 없음' if retired else '부분 읽음·최종 미확정' if partial else '미검토',note]
+    direct=partial and partial.get('directDecisionReview')
+    cells=[r['id'],r['recipe'],source,'없음 / 없음(플레이어 수동 선택)' if checked else '신규 제조 폐지·C/V 해당 없음' if retired else '직접 분기 C없음/V없음·사슬 미확정' if direct else '부분 읽음·최종 미확정' if partial else '미검토',note]
     lines.append('| '+' | '.join(c.replace('|','\\|') for c in cells)+' |')
 lines+=['', '## 이름 없는 문·공유 사용처: 확인한 범위', '',
     '- `houseDayBuild`(econ:2254–2261): 집 결손과 인구×증축률의 최소값. 식량 40/25날로 여유 노동을 1/0.5/0.15배 한다. T1437·T1452는 대체 읽기 손잡이이며 원래 40/25 경로를 별도로 기록한다.',

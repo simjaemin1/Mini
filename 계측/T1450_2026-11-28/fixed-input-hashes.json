@@ -511,6 +511,7 @@
   "scripts/test-wood-step1.js": "2efa6f05d1b8acc6fd5cf2fb3af9e4d1c856fa72e2488a71939142a2d413b5ea",
   "scripts/test-xhost-env.js": "350b1f54827137247f5b9c10eda3f6cb4b0fc0b6cf3836248b64192be83fad95",
   "scripts/test-zone-fauna.js": "ac5eece471d6914630fadd4c22f1c7763802a1a66cddeb2345e856d4d4431263",
+  "server/stone-uses.js": "82d4be26deb7914143db1d33956845de60e103998945e8dc2a303c0375768548",
   "server/villages.js": "4e4adabd061eb8f5e3c7c10d8f8fedf1bce01b920e33174392e75ac0cf81d39a",
   "server/zone.js": "0eaefaecdc90a67ba1b692c9a0812f166548925d9ecf003bc7cea1c376128dc5",
   "sim/economy-engine.browser.js": "3521cd6ba97302c0c7673c4e769ddc42cc10b969f39b5304979f22a698c9ac07",
