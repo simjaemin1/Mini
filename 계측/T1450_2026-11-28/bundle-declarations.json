@@ -6,6 +6,27 @@
  "scope": "Selected v1/v2 declaration initializers only. Does not prove full module parity, runtime initialization aliases, server/war-core copies, or labs own visual policies. Product execution/worlds: 0.",
  "rows": [
   {
+   "id": "E.SMELT_MIN_ORE",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 4569,
+   "bundleLine": 17206,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
+   "id": "E.SMELT_YIELD",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 4567,
+   "bundleLine": 17204,
+   "initializerSha256": "5547bf1b31f892555db7bd0f3942410b37ebc0e5b2d956580f04d5d268a3561d"
+  },
+  {
+   "id": "E.SMELT_PER_LABOR",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 4568,
+   "bundleLine": 17205,
+   "initializerSha256": "7d96c5add44939aa0c3fcf96cecb09c8812381da75953dc5f2f7dca1cca9cdc4"
+  },
+  {
    "id": "E.SELF_TOOL_COV",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 1103,

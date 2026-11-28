@@ -52,6 +52,14 @@ def add(name, file, category, meaning, removal, state='기본 경로', note='', 
         ROWS[-1]['namedDeclarationFirstSeen']=origins['found'][file+'#'+name.split('.')[0]]
         ROWS[-1]['numberOriginStatus']='이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요.'
 
+add('SMELT_MIN_ORE',E,'ⓑ','원석 재고0.5 미만이면 제련 생산·채용을 막고 숯 파생수요의 원석 조건에도 쓴다',
+    '생산·채용·숯 수요를 별도 행으로 분리.0.5 문턱만 걷되 원석>0의 실제 가용 조건은 유지',
+    note='상수 전체0 치환은 옛 섞인 원석 갈래에서 원석0에도 최소 한 명을 채용할 수 있고, 쪼갠 갈래는 평균값의0/0을 만들 수 있어 같은 뜻이 아님. 실제 처리량은 노동·재료·연료로0.5보다 작게 끝날 수 있어 이 수를 실제 최소 배치 소비량으로 세지 않음')
+add('SMELT_YIELD',E,'ⓓ','처리한 원석 한 단위에서 금속0.33을 회수하는 수율',
+    '물리 회수율 유지. 생산을 여는 재고 문턱과 분리',note='옛 부산물 총합과 총량 중립을 맞췄다는 주석이며 현행 실측 재채택은 아님')
+add('SMELT_PER_LABOR',E,'ⓓ','제련의 laborBase를 원석 처리량으로 바꾸는 배수10.4',
+    '기존 노동당 처리율 유지. 채용 인구 상한·재고 문턱 해제와 분리',note='호출자의 laborBase와 숙련/노동 몫을 함께 봐야 실제 처리량이 됨. 선언 주석의 약2.7과 달리 현행 채용은0.45×10.4=4.68로 읽는다. 이 숫자만 실측 하루 완성량으로 읽지 않음')
+
 add('SELF_TOOL_COV',E,'ⓑ','도구 의존자당 도구0.5 미만일 때 자급하고 같은0.5로 자급 재료 수요를 잡는다',
     '직접 자급 허용 문과 재료 수요 목표를 별도 행으로 걷는다. 전역 상수를 ∞로 치환하지 않음',
     note='직접 제조는 기본 경로, 자급 재료 파생수요는 T419 켬에서만. 물리 수율·품질·재료를 유지하며 두 사용처를 같은 실험으로 섞지 않음')
@@ -194,6 +202,21 @@ def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix
         other_context=[f for f in SCAN['functions'] if f['file']==file and f['name']==other_scope]
         assert len(other_context)==1,(id,other_scope)
         GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256'],contextFunction=other_context[0]))
+
+gate('smelt.production-minimum-stock',E,'_tryTypedSmelt',4704,'if','ⓑ',
+    '쪼갠 원석과 옛 섞인 원석의 생산을 재고0.5 미만에서 막는다',
+    '0.5 미만 거절을 원석이 양수가 아닐 때 거절로 바꾼다. 실제 원석·연료·노동·시대·산출 비축 문은 유지',
+    '상수 전체0 치환이나 실제 재료0 허용이 아니다. 처리율·수율은 물리로 별도 유지',
+    related=[dict(scope='_trySmelt',line=4719,kind='if')])
+gate('smelt.hiring-minimum-stock',E,'smeltTarget',6977,'if','ⓑ',
+    '제련 채용 목표도 원석 재고0.5 미만이면0명으로 돌린다',
+    '채용의0.5 문턱만 걷되 원석>0을 요구한다. 양의 기준가 차익·노동 상한·최소 인원 식은 유지',
+    '생산 문과 별도 팔이다. 옛 섞인 갈래에서0 치환은 원석 없는 마을에도 Math.max(1,…)가 인원을 만들 수 있으며 쪼갠 갈래는 평균의0/0을 만들 수 있음',
+    related=[(6969,'if','have<')])
+gate('smelt.fuel-demand-minimum-stock',E,'derivedInputTarget',6916,'if','ⓑ',
+    '광부가 없을 때 원석0.5 이상 있어야 숯 재료 목표를 세운다',
+    '원석0.5 조건만 원석>0으로 바꾸며 광부가 있다는 대안·실제 원석량에서 나온 숯 목표는 유지',
+    '같은 선언의 세 번째 의미다. 제련 생산·채용이나 실제 연료 소모까지 동시에 걷지 않음')
 
 gate('selftool.production-coverage',E,'tickVillage',5846,'if','ⓑ',
     '도구 의존자당 재고0.5 미만일 때만 막석기를 자급한다',

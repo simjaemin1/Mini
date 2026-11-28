@@ -6,6 +6,114 @@
  "provenanceCaution": "커밋·날은 현행 줄 귀속. 숫자 최초 도입·현재 세계에서의 측정 근거는 별도 추적 중.",
  "rows": [
   {
+   "id": "E.SMELT_MIN_ORE",
+   "file": "sim/economy-sim.js",
+   "line": 4569,
+   "endLine": 4569,
+   "name": "SMELT_MIN_ORE",
+   "expression": "0.5",
+   "sourceSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84",
+   "classification": "ⓑ",
+   "meaning": "원석 재고0.5 미만이면 제련 생산·채용을 막고 숯 파생수요의 원석 조건에도 쓴다",
+   "proposedLift": "생산·채용·숯 수요를 별도 행으로 분리.0.5 문턱만 걷되 원석>0의 실제 가용 조건은 유지",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "상수 전체0 치환은 옛 섞인 원석 갈래에서 원석0에도 최소 한 명을 채용할 수 있고, 쪼갠 갈래는 평균값의0/0을 만들 수 있어 같은 뜻이 아님. 실제 처리량은 노동·재료·연료로0.5보다 작게 끝날 수 있어 이 수를 실제 최소 배치 소비량으로 세지 않음",
+   "declarationLine": "const SMELT_MIN_ORE = 0.5;      // 이만큼도 없으면 노를 지피지 않는다",
+   "lineAttribution": {
+    "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+    "dateUTC": "2026-07-31",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SMELT_MIN_ORE",
+    "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+    "authorISO": "2026-07-31T18:23:27Z",
+    "authorDateUTC": "2026-07-31",
+    "subject": "제련 단계 신설 — 광부는 원석만 캐고 대장장이가 녹인다 [재민 확정]",
+    "addedLine": "const SMELT_MIN_ORE = 0.5;      // 이만큼도 없으면 노를 지피지 않는다",
+    "addedLineSha256": "14ff69dbeb70c1b9191043df0a91988123372b413ade59e640052ef8832f894e"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.SMELT_YIELD",
+   "file": "sim/economy-sim.js",
+   "line": 4567,
+   "endLine": 4567,
+   "name": "SMELT_YIELD",
+   "expression": "0.33",
+   "sourceSha256": "5547bf1b31f892555db7bd0f3942410b37ebc0e5b2d956580f04d5d268a3561d",
+   "classification": "ⓓ",
+   "meaning": "처리한 원석 한 단위에서 금속0.33을 회수하는 수율",
+   "proposedLift": "물리 회수율 유지. 생산을 여는 재고 문턱과 분리",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "옛 부산물 총합과 총량 중립을 맞췄다는 주석이며 현행 실측 재채택은 아님",
+   "declarationLine": "const SMELT_YIELD = 0.33;",
+   "lineAttribution": {
+    "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+    "dateUTC": "2026-07-31",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SMELT_YIELD",
+    "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+    "authorISO": "2026-07-31T18:23:27Z",
+    "authorDateUTC": "2026-07-31",
+    "subject": "제련 단계 신설 — 광부는 원석만 캐고 대장장이가 녹인다 [재민 확정]",
+    "addedLine": "const SMELT_YIELD = 0.33;",
+    "addedLineSha256": "0f86994efe89ee9f46c40839d286b08f4152af769e6eec5518ce0f6c4e79987c"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.SMELT_PER_LABOR",
+   "file": "sim/economy-sim.js",
+   "line": 4568,
+   "endLine": 4568,
+   "name": "SMELT_PER_LABOR",
+   "expression": "10.4",
+   "sourceSha256": "7d96c5add44939aa0c3fcf96cecb09c8812381da75953dc5f2f7dca1cca9cdc4",
+   "classification": "ⓓ",
+   "meaning": "제련의 laborBase를 원석 처리량으로 바꾸는 배수10.4",
+   "proposedLift": "기존 노동당 처리율 유지. 채용 인구 상한·재고 문턱 해제와 분리",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "호출자의 laborBase와 숙련/노동 몫을 함께 봐야 실제 처리량이 됨. 선언 주석의 약2.7과 달리 현행 채용은0.45×10.4=4.68로 읽는다. 이 숫자만 실측 하루 완성량으로 읽지 않음",
+   "declarationLine": "const SMELT_PER_LABOR = 10.4;    // 대장장이 하루가 다루는 원석량 배수(jdef.base 0.45 기준 → 약 2.7/일)",
+   "lineAttribution": {
+    "commit": "1486755fea872d8f32b0be1dc6ad947a491ecdc0",
+    "dateUTC": "2026-07-31",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "SMELT_PER_LABOR",
+    "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+    "authorISO": "2026-07-31T18:23:27Z",
+    "authorDateUTC": "2026-07-31",
+    "subject": "제련 단계 신설 — 광부는 원석만 캐고 대장장이가 녹인다 [재민 확정]",
+    "addedLine": "const SMELT_PER_LABOR = 6.0;    // 대장장이 하루가 다루는 원석량 배수(jdef.base 0.45 기준 → 약 2.7/일)",
+    "addedLineSha256": "c34531afe65ec02360f22f71779cfe85d509ff7474894b1e588343fdba5b03d2"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.SELF_TOOL_COV",
    "file": "sim/economy-sim.js",
    "line": 1103,
@@ -3679,6 +3787,122 @@
   }
  ],
  "gates": [
+  {
+   "id": "smelt.production-minimum-stock",
+   "file": "sim/economy-sim.js",
+   "line": 4704,
+   "scope": "_tryTypedSmelt",
+   "sourceScope": "_tryTypedSmelt",
+   "expression": "a.reduce((n,x)=>n+x.qty,0)<SMELT_MIN_ORE",
+   "sourceSha256": "1e3fe4be09c0338c6faea47ab771cf5c57c28ad8686b7639fa49fd75949eb453",
+   "classification": "ⓑ",
+   "meaning": "쪼갠 원석과 옛 섞인 원석의 생산을 재고0.5 미만에서 막는다",
+   "proposedLift": "0.5 미만 거절을 원석이 양수가 아닐 때 거절로 바꾼다. 실제 원석·연료·노동·시대·산출 비축 문은 유지",
+   "note": "상수 전체0 치환이나 실제 재료0 허용이 아니다. 처리율·수율은 물리로 별도 유지",
+   "sourceLine": "  const a=_typedSmeltCandidates(v);if(a.reduce((n,x)=>n+x.qty,0)<SMELT_MIN_ORE)return 0;",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 4719,
+     "kind": "if",
+     "sourceScope": "_trySmelt",
+     "expression": "have < SMELT_MIN_ORE",
+     "sourceSha256": "46efd818066513683510e630df024e5c2220fa9f419ba2bc08d3a487fd2ae919",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "_trySmelt",
+      "line": 4712,
+      "endLine": 4764,
+      "sourceSha256": "f58ef99ba570793f5ac4d319aed128a8f56863bd2ee57d789312d63601f39082"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "_tryTypedSmelt",
+    "line": 4703,
+    "endLine": 4711,
+    "sourceSha256": "e9417cb1e606a26643cf01a29b2e3fdf0f1498b8b72e2d11fcf79fe599ef5de5"
+   },
+   "lineAttribution": {
+    "commit": "d10179452b74cbc89f4197fb871738539920dd9c",
+    "dateUTC": "2026-11-05"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "smelt.hiring-minimum-stock",
+   "file": "sim/economy-sim.js",
+   "line": 6977,
+   "scope": "smeltTarget",
+   "sourceScope": "smeltTarget",
+   "expression": "ore < SMELT_MIN_ORE",
+   "sourceSha256": "39cbbf7954199362d26b05e23fae173b1796e43c2253cfb7326161973dc6f276",
+   "classification": "ⓑ",
+   "meaning": "제련 채용 목표도 원석 재고0.5 미만이면0명으로 돌린다",
+   "proposedLift": "채용의0.5 문턱만 걷되 원석>0을 요구한다. 양의 기준가 차익·노동 상한·최소 인원 식은 유지",
+   "note": "생산 문과 별도 팔이다. 옛 섞인 갈래에서0 치환은 원석 없는 마을에도 Math.max(1,…)가 인원을 만들 수 있으며 쪼갠 갈래는 평균의0/0을 만들 수 있음",
+   "sourceLine": "  if (ore < SMELT_MIN_ORE) return 0;",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6969,
+     "kind": "if",
+     "sourceScope": "smeltTarget",
+     "expression": "have<SMELT_MIN_ORE",
+     "sourceSha256": "c6265b083fdfdfd95278f0ff4df9138defe27d852208d0836c9cb412e9153892",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "smeltTarget",
+      "line": 6967,
+      "endLine": 7004,
+      "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "smeltTarget",
+    "line": 6967,
+    "endLine": 7004,
+    "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+   },
+   "lineAttribution": {
+    "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+    "dateUTC": "2026-07-31"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "smelt.fuel-demand-minimum-stock",
+   "file": "sim/economy-sim.js",
+   "line": 6916,
+   "scope": "derivedInputTarget",
+   "sourceScope": "derivedInputTarget",
+   "expression": "!(((v.counts && v.counts.miner) || 0) > 0 || oreTotal(v) >= SMELT_MIN_ORE)",
+   "sourceSha256": "7222ed74bd049e0d75240de32dc2d8a7d13f82ff287defce67acf6a644244e9e",
+   "classification": "ⓑ",
+   "meaning": "광부가 없을 때 원석0.5 이상 있어야 숯 재료 목표를 세운다",
+   "proposedLift": "원석0.5 조건만 원석>0으로 바꾸며 광부가 있다는 대안·실제 원석량에서 나온 숯 목표는 유지",
+   "note": "같은 선언의 세 번째 의미다. 제련 생산·채용이나 실제 연료 소모까지 동시에 걷지 않음",
+   "sourceLine": "    if (!(((v.counts && v.counts.miner) || 0) > 0 || oreTotal(v) >= SMELT_MIN_ORE)) return 0;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "derivedInputTarget",
+    "line": 6886,
+    "endLine": 6930,
+    "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3"
+   },
+   "lineAttribution": {
+    "commit": "d10179452b74cbc89f4197fb871738539920dd9c",
+    "dateUTC": "2026-11-05"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
   {
    "id": "selftool.production-coverage",
    "file": "sim/economy-sim.js",

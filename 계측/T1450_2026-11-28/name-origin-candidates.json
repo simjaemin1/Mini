@@ -12,7 +12,7 @@
   "--unified=0",
   "-p",
   "-G",
-  "^[[:space:]]*(const|let|var)[[:space:]].*(BRONZE_ARMORY_FRAC|BRONZE_TIN_MIN_ABS|BRONZE_TIN_MIN_PC|CLOTH_TARGET_PC|CLOTH_WEAR_PC|COPPER_DERIV_DAYS|CRISIS_TRADE_PC|EFFDEM_SHARE|EXPAND_CELLS_PER_DAY|EXPAND_PAYBACK_DAYS|FIREWOOD_PC|FORWARD_PRICE_MARGIN|G_CAP|G_MAX|G_STOCK_CAP|HERB_DAILY_PC|HOUSE_BUFFER|HOUSE_BUILD_MAX|HOUSE_DECAY|HOUSE_STONE|HOUSE_WOOD|IRON_WEAPON_MIN_ABS|IRON_WEAPON_MIN_PC|JOB_SWITCH_COOLDOWN|LEATHER_GOODS_TARGET|LEATHER_GOODS_WEAR|LUX_TARGET_PC|MELEE_ARMORY_PC|MELEE_ARMORY_SECF|MELEE_COV_BUFFER|ORE_STOCK_PC|POP_MAX|POP_MAX_DELTA_PCT|PRESTIGE_MOD_CAP|PRICE_ADJ_MAX|PRICE_ADJ_MIN|PROD_STAT_CAP|PV_MAX|RAMIE_BOOT_PC|RAMIE_MIN_POP|RESERVE_PC|RITE_KEEP_PC|SALT_DAILY_PC|SELF_TOOL_COV|SELF_TOOL_Q|SELF_TOOL_RATE|SMELT_LABOR_CAP_PC|STONE_NET_STOCK|TAN_HIDE_MIN|TAN_TRADE_PC|TAN_YIELD|TERR_GROW_MAX_PER_DAY|TIN_EXPORT_KEEP_PC|TIN_EXPORT_SURPLUS_PC|TOOL_GLUT_RAMP|TOOL_GLUT_X|TRADE_SPARE_UTIL|VARIETY_TARGET_PC|WAR_ENGAGE_MAX|WAR_FOOD_CRISIS|WAR_FOOD_RICH|WAR_HOME_KEEP_FRAC|WAR_HOME_KEEP_WAR|WAR_LEVY|WAR_MAX_ARMY|WAR_MOB_ODDS_MIN|WAR_PAL_MAX|WAR_PAL_WOOD|WAR_RANGE|WAR_RATION|WAR_SUPPLY_DIST_K|WAR_UTIL_TH|WEAPON_RETURN_GLUT_MULT|WEAPON_RITE_KEEP|_warBRONZE_TIN_MIN_ABS|_warBRONZE_TIN_MIN_PC)",
+  "^[[:space:]]*(const|let|var)[[:space:]].*(BRONZE_ARMORY_FRAC|BRONZE_TIN_MIN_ABS|BRONZE_TIN_MIN_PC|CLOTH_TARGET_PC|CLOTH_WEAR_PC|COPPER_DERIV_DAYS|CRISIS_TRADE_PC|EFFDEM_SHARE|EXPAND_CELLS_PER_DAY|EXPAND_PAYBACK_DAYS|FIREWOOD_PC|FORWARD_PRICE_MARGIN|G_CAP|G_MAX|G_STOCK_CAP|HERB_DAILY_PC|HOUSE_BUFFER|HOUSE_BUILD_MAX|HOUSE_DECAY|HOUSE_STONE|HOUSE_WOOD|IRON_WEAPON_MIN_ABS|IRON_WEAPON_MIN_PC|JOB_SWITCH_COOLDOWN|LEATHER_GOODS_TARGET|LEATHER_GOODS_WEAR|LUX_TARGET_PC|MELEE_ARMORY_PC|MELEE_ARMORY_SECF|MELEE_COV_BUFFER|ORE_STOCK_PC|POP_MAX|POP_MAX_DELTA_PCT|PRESTIGE_MOD_CAP|PRICE_ADJ_MAX|PRICE_ADJ_MIN|PROD_STAT_CAP|PV_MAX|RAMIE_BOOT_PC|RAMIE_MIN_POP|RESERVE_PC|RITE_KEEP_PC|SALT_DAILY_PC|SELF_TOOL_COV|SELF_TOOL_Q|SELF_TOOL_RATE|SMELT_LABOR_CAP_PC|SMELT_MIN_ORE|SMELT_PER_LABOR|SMELT_YIELD|STONE_NET_STOCK|TAN_HIDE_MIN|TAN_TRADE_PC|TAN_YIELD|TERR_GROW_MAX_PER_DAY|TIN_EXPORT_KEEP_PC|TIN_EXPORT_SURPLUS_PC|TOOL_GLUT_RAMP|TOOL_GLUT_X|TRADE_SPARE_UTIL|VARIETY_TARGET_PC|WAR_ENGAGE_MAX|WAR_FOOD_CRISIS|WAR_FOOD_RICH|WAR_HOME_KEEP_FRAC|WAR_HOME_KEEP_WAR|WAR_LEVY|WAR_MAX_ARMY|WAR_MOB_ODDS_MIN|WAR_PAL_MAX|WAR_PAL_WOOD|WAR_RANGE|WAR_RATION|WAR_SUPPLY_DIST_K|WAR_UTIL_TH|WEAPON_RETURN_GLUT_MULT|WEAPON_RITE_KEEP|_warBRONZE_TIN_MIN_ABS|_warBRONZE_TIN_MIN_PC)",
   "--",
   "sim/economy-sim.js",
   "sim/economy-sim-v2.js",
@@ -380,19 +380,9 @@
    "addedLine": "const WAR_CAS_W = 0.12, WAR_UTIL_TH = 1.5, WAR_TRAUMA_UP = 0.5, WAR_TRAUMA_DK = 0.99;",
    "addedLineSha256": "8bc414bff7dcab1d620c5feb14691ca4a2ab9370ee1a5c911b142295b48e335a"
   },
-  "sim/war-core.js#WAR_RANGE": {
+  "sim/war-core.js#WAR_RATION": {
    "file": "sim/war-core.js",
-   "name": "WAR_RANGE",
-   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
-   "authorISO": "2026-07-12T12:47:15+09:00",
-   "authorDateUTC": "2026-07-12",
-   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
-   "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
-  },
-  "sim/war-core.js#WAR_FOOD_CRISIS": {
-   "file": "sim/war-core.js",
-   "name": "WAR_FOOD_CRISIS",
+   "name": "WAR_RATION",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -410,9 +400,9 @@
    "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
    "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
   },
-  "sim/war-core.js#WAR_RATION": {
+  "sim/war-core.js#WAR_LEVY": {
    "file": "sim/war-core.js",
-   "name": "WAR_RATION",
+   "name": "WAR_LEVY",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -420,9 +410,19 @@
    "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
    "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
   },
-  "sim/war-core.js#WAR_LEVY": {
+  "sim/war-core.js#WAR_FOOD_CRISIS": {
    "file": "sim/war-core.js",
-   "name": "WAR_LEVY",
+   "name": "WAR_FOOD_CRISIS",
+   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+   "authorISO": "2026-07-12T12:47:15+09:00",
+   "authorDateUTC": "2026-07-12",
+   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
+   "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
+   "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
+  },
+  "sim/war-core.js#WAR_RANGE": {
+   "file": "sim/war-core.js",
+   "name": "WAR_RANGE",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -500,9 +500,9 @@
    "addedLine": "const WAR_HOME_KEEP_FRAC = 0.25, WAR_HOME_KEEP_WAR = 0.5, WAR_SUPPLY_DIST_K = 0.06, WAR_MOB_ODDS_MIN = 0.42;",
    "addedLineSha256": "6411019b651d2f36c0330bbe484301056f3772c9c958008d9474b79b9e8e6de0"
   },
-  "sim/war-core.js#WAR_SUPPLY_DIST_K": {
+  "sim/war-core.js#WAR_HOME_KEEP_FRAC": {
    "file": "sim/war-core.js",
-   "name": "WAR_SUPPLY_DIST_K",
+   "name": "WAR_HOME_KEEP_FRAC",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -520,9 +520,9 @@
    "addedLine": "const WAR_HOME_KEEP_FRAC = 0.25, WAR_HOME_KEEP_WAR = 0.5, WAR_SUPPLY_DIST_K = 0.06, WAR_MOB_ODDS_MIN = 0.42;",
    "addedLineSha256": "6411019b651d2f36c0330bbe484301056f3772c9c958008d9474b79b9e8e6de0"
   },
-  "sim/war-core.js#WAR_HOME_KEEP_FRAC": {
+  "sim/war-core.js#WAR_SUPPLY_DIST_K": {
    "file": "sim/war-core.js",
-   "name": "WAR_HOME_KEEP_FRAC",
+   "name": "WAR_SUPPLY_DIST_K",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -650,9 +650,9 @@
    "addedLine": "const TAN_TRADE_PC = 0.06;          // ★무두질 저축(2026-07-13): 가죽제품 충족 후 잔여 잉여 hide→leather(저장·교역형 저축) 전환 상한(/인/일) — hide 수요-캡(candidate N)의 고증 정밀형 대체(사냥꾼은 가죽을 챙긴다·재산은 무두질 가죽으로·초과 생가죽은 부패)",
    "addedLineSha256": "2156a9448c5ceb8ac114893dbc965e0b9981467550cbfd61e463105e6b27cffa"
   },
-  "server/villages.js#G_CAP": {
+  "server/villages.js#G_MAX": {
    "file": "server/villages.js",
-   "name": "G_CAP",
+   "name": "G_MAX",
    "commit": "a9cb5f3bbf11cd6f1069f703b2c63e7b6d108924",
    "authorISO": "2026-07-27T17:07:22Z",
    "authorDateUTC": "2026-07-27",
@@ -660,9 +660,9 @@
    "addedLine": "const G_CAP = 2500, G_MAX = 8, G_BUILDD = 6;",
    "addedLineSha256": "7e7e01372ae7bdacc92704d48a678534ada19d0a71ebedc314f3d67e312837dc"
   },
-  "server/villages.js#G_MAX": {
+  "server/villages.js#G_CAP": {
    "file": "server/villages.js",
-   "name": "G_MAX",
+   "name": "G_CAP",
    "commit": "a9cb5f3bbf11cd6f1069f703b2c63e7b6d108924",
    "authorISO": "2026-07-27T17:07:22Z",
    "authorDateUTC": "2026-07-27",
@@ -689,6 +689,36 @@
    "subject": "영토 확장 실동 — econ이 산 땅만큼 실제로 넓히고 바로 개간한다 [재민 지적]",
    "addedLine": "const TERR_GROW_MAX_PER_DAY = 60;   // 마을당 하루 최대 확장 셀 — econ 구매 속도보다 넉넉하되 폭주는 막는다",
    "addedLineSha256": "7c0c4720440252d2eda8a1b59742f41e3faefe971c80bd109179b4ed11b33f7f"
+  },
+  "sim/economy-sim.js#SMELT_YIELD": {
+   "file": "sim/economy-sim.js",
+   "name": "SMELT_YIELD",
+   "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+   "authorISO": "2026-07-31T18:23:27Z",
+   "authorDateUTC": "2026-07-31",
+   "subject": "제련 단계 신설 — 광부는 원석만 캐고 대장장이가 녹인다 [재민 확정]",
+   "addedLine": "const SMELT_YIELD = 0.33;",
+   "addedLineSha256": "0f86994efe89ee9f46c40839d286b08f4152af769e6eec5518ce0f6c4e79987c"
+  },
+  "sim/economy-sim.js#SMELT_PER_LABOR": {
+   "file": "sim/economy-sim.js",
+   "name": "SMELT_PER_LABOR",
+   "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+   "authorISO": "2026-07-31T18:23:27Z",
+   "authorDateUTC": "2026-07-31",
+   "subject": "제련 단계 신설 — 광부는 원석만 캐고 대장장이가 녹인다 [재민 확정]",
+   "addedLine": "const SMELT_PER_LABOR = 6.0;    // 대장장이 하루가 다루는 원석량 배수(jdef.base 0.45 기준 → 약 2.7/일)",
+   "addedLineSha256": "c34531afe65ec02360f22f71779cfe85d509ff7474894b1e588343fdba5b03d2"
+  },
+  "sim/economy-sim.js#SMELT_MIN_ORE": {
+   "file": "sim/economy-sim.js",
+   "name": "SMELT_MIN_ORE",
+   "commit": "e50aa57c744fa000f8b4e64a6086a1e66a0aefdd",
+   "authorISO": "2026-07-31T18:23:27Z",
+   "authorDateUTC": "2026-07-31",
+   "subject": "제련 단계 신설 — 광부는 원석만 캐고 대장장이가 녹인다 [재민 확정]",
+   "addedLine": "const SMELT_MIN_ORE = 0.5;      // 이만큼도 없으면 노를 지피지 않는다",
+   "addedLineSha256": "14ff69dbeb70c1b9191043df0a91988123372b413ade59e640052ef8832f894e"
   },
   "sim/economy-sim-v2.js#EFFDEM_SHARE": {
    "file": "sim/economy-sim-v2.js",
