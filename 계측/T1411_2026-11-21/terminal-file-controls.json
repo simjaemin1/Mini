@@ -1,0 +1,12 @@
+{
+ "scope": "tiny file preservation controls; not a product harness, bait, SQLite read, or world",
+ "worldsLaunched": 0,
+ "captureScriptSha256": "2d32b8581e01350a3b7abd9a336f34e68c945e236eb14a8e79a0d7b284575f24",
+ "controls": {
+  "repeatAndOptionalAbsence": true,
+  "walOnlyChangeRejected": true,
+  "archiveTamperingRejected": true,
+  "missingRequiredRejected": true,
+  "sourceChangingDuringCopyRejectedWithoutArchive": true
+ }
+}
