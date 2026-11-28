@@ -1,0 +1,235 @@
+{
+ "kind": "offline-day589-capture-context",
+ "worldsLaunched": 0,
+ "productChanges": 0,
+ "snapshot": "/workspace/scratch/t1411/interruptions/20261125T153112Z/binary-checkpoints/ON-1020",
+ "snapshotHashesUnchanged": {
+  "state.json": "10fc460e8cf0aa14dbc391fb9607717da3f06fa8cbcadb3b44dca6b4ec036b32",
+  "w.db-wal": "3a3446eb58cd46788de79bc263bab942658cb807922b092be9646a3b3d810b71",
+  "w.db": "5889b0bbd7d488323eaaf9e571bb8385c7c7bcf4d427156d5705d825a191fa66",
+  "day": "524148f24802f8c68974c2e1ecc8b8f47d0d60b7a0d1948951c050a25b5a8e59",
+  "stop-620.json": "537adfeb85c575af406ae73b7a90d974ae0da7158f8ab55b5a16fd45c635777a",
+  "w.db-shm": "a46e4760aca6f7cd7b3b47ada7b3ff0354d9509d5373c52e2a8b8c307b4840a5",
+  "phase-620.json": "6fcc0926200bd3a489342f6442ca30d97414fe1dcf40beda679ab93f051f31fe",
+  "keep-620.json": "bc24e3d5330fdb377fb28f714a0d7decf2b3aa5bb28d34bb4f03c05c5e466469"
+ },
+ "archivedInputs": {
+  "/workspace/scratch/t1411/worlds/ON-1020/seg-580.json.t1302-days.jsonl.gz": {
+   "compressedSha256": "9d2e605dd66cdf3e08493ca82434c8167d73d3e6ea91448f7b5fabaacd51632b",
+   "uncompressedSha256": "dda06d9365a66406781e9ceadf1b35ada3ec26de08523f2e915c92c1796b2407"
+  },
+  "/workspace/scratch/t1411/worlds/ON-1020/seg-580.json.t1302.json.gz": {
+   "compressedSha256": "e439092393b0c9b1fe5d0c1b247c21bff8a19691a4804552c7931fa7d2fcbf12",
+   "uncompressedSha256": "ff1417fa660668dce3ae7fcc6ebb26170535208bc388ec6cfd231bc4bd10e817"
+  }
+ },
+ "ledger": [
+  {
+   "day": 587,
+   "villages": [
+    {
+     "name": "광산3",
+     "population": 50,
+     "bodies": 50,
+     "identifiedBodies": 50,
+     "missingPeople": []
+    },
+    {
+     "name": "임업6",
+     "population": 114,
+     "bodies": 114,
+     "identifiedBodies": 114,
+     "missingPeople": []
+    }
+   ]
+  },
+  {
+   "day": 588,
+   "villages": [
+    {
+     "name": "광산3",
+     "population": 50,
+     "bodies": 50,
+     "identifiedBodies": 50,
+     "missingPeople": []
+    },
+    {
+     "name": "임업6",
+     "population": 114,
+     "bodies": 114,
+     "identifiedBodies": 114,
+     "missingPeople": []
+    }
+   ]
+  },
+  {
+   "day": 589,
+   "villages": [
+    {
+     "name": "광산3",
+     "population": 26,
+     "bodies": 33,
+     "identifiedBodies": 33,
+     "missingPeople": [
+      "n490",
+      "nv62.81",
+      "nv60.492"
+     ]
+    },
+    {
+     "name": "임업6",
+     "population": 108,
+     "bodies": 103,
+     "identifiedBodies": 103,
+     "missingPeople": [
+      "nv62.593",
+      "nv63.29",
+      "nv69.153",
+      "nv57.2",
+      "nv69.163"
+     ]
+    }
+   ]
+  },
+  {
+   "day": 590,
+   "villages": [
+    {
+     "name": "광산3",
+     "population": 26,
+     "bodies": 26,
+     "identifiedBodies": 26,
+     "missingPeople": []
+    },
+    {
+     "name": "임업6",
+     "population": 118,
+     "bodies": 118,
+     "identifiedBodies": 118,
+     "missingPeople": []
+    }
+   ]
+  }
+ ],
+ "warLog": [
+  "D587 광산3→임업6 선전포고[feud·full] 병력37(전사1·승산46%·목표달성)·행군1일·군량 14.0일분",
+  "D587 광산3 못 진 군량을 곳간에 남긴다 — 42.0",
+  "D588 광산3 짐이 먹는다 — 짐꾼 37 · 먹음 34.0 · 남은 짐 442.0(11.95일) · ration 1.00",
+  "D588 광산3 → 임업6 앞 도착(포위 결정 링) — 주둔·결단",
+  "D588 임업6 방어 태세: 버티기(농성 — 소집 안 함)",
+  "D588 광산3 → 임업6 돌격 결단(소모전 열세 — 승산 도박 46%)",
+  "D588 포로 8명 광산3→임업6 — 승자 귀환에 호송(도보)",
+  "D588 전투 광산3 vs 임업6[feud] → 방어승 사상 공16·방17 [전술 공37→13 방110→93 5108틱] · 격퇴 +전장 더미(몸 짐) +포로8명[후보8·J1.00·호송상한46]",
+  "D588 임업6 노획을 짐에 — 곳간 몫 0.0 · 전장 273.0 · 몸 93",
+  "D589 광산3 짐을 곳간에 내려놓는다 — 169.0",
+  "D589 광산3 귀환 — 군량 잔량 169 곳간 복귀 · 징발 해제 14명",
+  "D589 광산3 짐 장부 — 적재 518.0 = 장부 0.0 + 몸이 먹음 34.0 + 내려놓음 211.0 + 드랍 273.0",
+  "D589 광산3 귀환 — 무기 반납 0.38235294117647045/1(민병 36) · 몸 짐 0.382"
+ ],
+ "peopleAt620": [
+  {
+   "village": "광산3",
+   "checkpointDay": 620,
+   "id": "n490",
+   "captive": null,
+   "currentJob": "lumberjack"
+  },
+  {
+   "village": "광산3",
+   "checkpointDay": 620,
+   "id": "nv62.81",
+   "captive": null,
+   "currentJob": "farmer"
+  },
+  {
+   "village": "광산3",
+   "checkpointDay": 620,
+   "id": "nv60.492",
+   "captive": null,
+   "currentJob": "farmer"
+  },
+  {
+   "village": "임업6",
+   "checkpointDay": 620,
+   "id": "nv62.593",
+   "captive": {
+    "home": "광산3",
+    "since": 588
+   },
+   "currentJob": "farmer"
+  },
+  {
+   "village": "임업6",
+   "checkpointDay": 620,
+   "id": "nv69.163",
+   "captive": {
+    "home": "광산3",
+    "since": 588
+   },
+   "currentJob": "smith"
+  },
+  {
+   "village": "어촌4",
+   "checkpointDay": 620,
+   "id": "nv63.29",
+   "captive": {
+    "home": "광산3",
+    "since": 588
+   },
+   "currentJob": "farmer"
+  },
+  {
+   "village": "어촌11",
+   "checkpointDay": 620,
+   "id": "nv57.2",
+   "captive": {
+    "home": "광산3",
+    "since": 588
+   },
+   "currentJob": "smith"
+  },
+  {
+   "village": "어촌11",
+   "checkpointDay": 620,
+   "id": "nv69.153",
+   "captive": {
+    "home": "광산3",
+    "since": 588
+   },
+   "currentJob": "farmer"
+  }
+ ],
+ "day589MissingPeopleRetainingDay588CaptiveMarkAt620": 5,
+ "tracedSuccessfulJoinsForSelectedIds": [],
+ "tracedEmigrationsForSelectedIds": [],
+ "sources": {
+  "sim/war-core.js": {
+   "sha256": "b873a5f91a798d8e70be7f24cf07f158f11186ab18510a2d819d799c24ec05a0",
+   "excerpts": [
+    {
+     "firstLine": 381,
+     "lastLine": 414,
+     "text": "function warCapture(loserVil, winnerVil, loserDead, winnerSurv, J, day, roster, st) {\n  const out = { cand: 0, take: [], freed: 0 };\n  if (!WAR_CAP_ON) return out;\n  const le = loserVil && loserVil.econ, we = winnerVil && winnerVil.econ;\n  if (!le || !we || !le.npcs || !we.npcs) return out;\n  const cand = Math.round(Math.max(0, loserDead || 0) * WAR_CAP_FRAC); if (cand < 1) return out;\n  out.cand = cand;\n  let cap = Math.min(Math.round(J * cand), Math.floor(Math.max(0, winnerSurv || 0) * WAR_CAP_ESCORT));\n  cap = Math.max(0, Math.min(cap, le.npcs.length - 1));   // 패자 최후 1인 보존(전멸 방지 — warKill 동형)\n  if (cap > 0) {\n    const inE = new Set(le.npcs);\n    const takeOne = (npc) => {\n      const j = le.npcs.indexOf(npc); if (j < 0) return false;\n      le.npcs.splice(j, 1); if (le.counts && npc.currentJob) le.counts[npc.currentJob] = Math.max(0, (le.counts[npc.currentJob] || 0) - 1);\n      npc.captive = { home: (loserVil.name || '?'), since: day };\n      le._capOutTot = (le._capOutTot || 0) + 1;   // ★[T1315] 포로로 빠진 사람 누계(마을마다 · `_warDeadTot` 과 같은 꼴) — 읽는 이는 서버 몸 꼬리표(`villages.js _bxObserve`) 하나 · 세계 무변\n      if (npc.currentJob === 'warrior' || npc.currentJob === 'hunter') {   // 무기 직 박탈 — 승자 땅에 맞는 식량직\n        const wl = we.land || {}; const opts2 = [['farmer', (wl.fertility || 0) * 1.5], ['fisher', (wl.water || 0) * 1.2], ['forager', 0.3]];\n        opts2.sort((a, b) => b[1] - a[1]); npc.currentJob = opts2[0][0]; npc.lastJobChangeDay = day;\n      }\n      out.take.push(npc); return true;\n    };\n    if (roster) for (const it of roster) { if (out.take.length >= cap) break; const n = it && it.npc; if (!n || !inE.has(n) || n.captive) continue; takeOne(n); }   // 참전 로스터(실제 싸운 이) 우선\n    const rng = makeRng((((day | 0) * 131071) ^ (((loserDead | 0) + 7) * 2246822519) ^ (le.npcs.length * 97 + 13)) >>> 0);\n    let guard = 0;\n    while (out.take.length < cap && le.npcs.length > 1 && guard++ < 200) { const j = (rng() * le.npcs.length) | 0; const n = le.npcs[j]; if (!n || n.captive) continue; takeOne(n); }\n  }\n  out.freed = cand - out.take.length;\n  if (st) { st.captured = (st.captured || 0) + out.take.length; st.capFreed = (st.capFreed || 0) + out.freed; }\n  return out;\n}\n// warCaptiveIntake — 포로화 2/2: warKill 이후 승자 econ.npcs로 push(같은 객체·counts 정합).\nfunction warCaptiveIntake(winnerVil, take) {\n  const we = winnerVil && winnerVil.econ; if (!we || !we.npcs || !take) return;"
+    },
+    {
+     "firstLine": 1231,
+     "lastLine": 1264,
+     "text": "    const _capLoserVil = atkWin ? w.def : w.atk, _capWinnerVil = atkWin ? w.atk : w.def;\n    const _capLDead = atkWin ? _defDead : _atkDead;\n    const _capWSurv = atkWin ? Math.max(0, _res.atkSurv || 0) : Math.max(0, _res.defSurv || 0);\n    const _capRoster = atkWin ? ((_spec && _spec._defComp && _spec._defComp.veteranRoster) || null) : (w._vetRoster || null);\n    //   ★[T476] 목표가 도적 소굴(`w.def._den` — 호스트가 세운 어댑터)이면 포로 0 — 도적은 마을 명부로 안 들어가고, 마을 사람도 소굴 명부로 안 간다.\n    const _den = !!(w.def && w.def._den);\n    const _cap = _den ? { cand: 0, take: [], freed: 0 } : warCapture(_capLoserVil, _capWinnerVil, _capLDead, _capWSurv, J, day, _capRoster, st);\n    const atkCas = warKill(A, atkWin ? _atkDead : Math.max(0, _atkDead - _cap.cand), rng), defCas = warKill(D, atkWin ? Math.max(0, _defDead - _cap.cand) : _defDead, rng);\n    warCaptiveIntake(_capWinnerVil, _cap.take);\n    { const _aSet = new Set(A.npcs); if (w._vetRoster) warVeteranGrowth(A, w._vetRoster.filter(it => _aSet.has(it.npc))); const _dSet = new Set(D.npcs), _dvet = (_spec._defComp && _spec._defComp.veteranRoster) || null; if (_dvet) warVeteranGrowth(D, _dvet.filter(it => _dSet.has(it.npc))); }\n    w.atk.pop = A.npcs.length; w.def.pop = D.npcs.length;\n    w._packSurv = Math.max(0, _res.atkSurv || 0);   // ★[T295 ②] 전사자 몫은 안 돌아온다(들고 있던 것) — 환급은 생존 비율만큼\n\n    const lc = atkWin ? defCas : atkCas, wc = atkWin ? atkCas : defCas;\n    A._warFatigue = (A._warFatigue || 0) + atkCas * WAR_FAT_CAS; D._warFatigue = (D._warFatigue || 0) + defCas * WAR_FAT_CAS;\n    warAddGrudge(D, w.atk.name, WAR_GRUDGE_UP + defCas * WAR_GRUDGE_CAS);\n    st.cas += lc + wc;\n    let outcome = '격퇴';\n    if (atkWin) {\n      st.atkWin++; warAddTrauma(A, w.def.name, -0.4);\n      const loot = _warLootMove((precomputedRes && (precomputedRes.res || precomputedRes.bodies)) ? w : null, D, A, Math.max(0, _feOf(D)) * (WAR_J_LOOT0 + WAR_J_LOOT1 * J), 'battle'); st.loot++;   // ★[T466] 실체 교전만(헤드리스 결판은 몸이 없다 — 종전)   // ★[T295 ③] outcome = '약탈곡물' + loot.toFixed(0) + '(J ' + J.toFixed(2) + ')';\n      for (const pg of ['tigerhide', 'hide', 'bronze', 'jade']) { if (D.storage[pg] > 0) { const t = D.storage[pg] * WAR_LOOT_PREST * (WAR_J_PREST0 + WAR_J_PREST1 * J); D.storage[pg] -= t; A.storage[pg] = (A.storage[pg] || 0) + t; } }\n      if (w.casus === 'feud') { warAddGrudge(A, w.def.name, -1); outcome += ' +원한해소'; }\n      else if (w.casus === 'territory') { A._terrSat = day + 720; outcome += ' +경계양보(2년)'; }\n      else if (w.casus === 'trade' && D.npcs.length > 4) { _addTribute(w.def, w.atk, day); outcome += ' +조공' + WAR_TRIB_YRS + '년'; }\n      if (J < WAR_REP_TH) { A._warFatigue = (A._warFatigue || 0) + (WAR_REP_TH - J) * WAR_J_FAT; outcome += ' [불의전 피로]'; }\n    } else { st.defWin++; warAddTrauma(A, w.def.name, WAR_TRAUMA_UP); A._warCaution = Math.min(1, (A._warCaution || 0) + 0.5); }\n    if (!_den) warThirdPartyRep(w.atk, w.def, J, day);   // ★[T476] 소굴 토벌엔 관전 마을의 평판 소문이 없다\n    { const _ls = atkWin ? _res.defStart : _res.atkStart, _ld = atkWin ? _defDead : _atkDead; const _rn = atkWin ? (_res.routB || 0) : (_res.routA || 0), _rm = atkWin ? _res.routMrlB : _res.routMrlA; const _w0 = winnerE.storage.weapon; const _bodyLose = !atkWin && w._arms && !w._arms.done && w._armsOnBodies; const _wf = _bodyLose ? null : warWeaponFlow(winnerE, loserE, _ls, _ld, _rn, _rm, st, (!atkWin && w._arms) ? w._arms : undefined); if (_bodyLose) outcome += ' +전장 더미(몸 짐)'; if (_wf && atkWin && _wf.gain > 0 && w._arms && !w._arms.done && w._armsOnBodies && _lootBodyOn()) { winnerE.storage.weapon = _w0 || 0; w._arms.weapon += _wf.gain; w._arms.loot = (w._arms.loot || 0) + _wf.gain; st.lootBody = (st.lootBody || 0) + _wf.gain; } if (_wf) outcome += ' +노획' + _wf.gain.toFixed(1) + (_wf.qUp ? '·품질↑' + _wf.newQ.toFixed(2) : ''); if (w._arms) _syncArmsToEcon(w.atk); }   // ★[T764] 짐에서 빠진 몫을 거울에(끔 = 칸 없음)\n    // ★[3파 포로] 화면 층 인계 스태시 — villages._warOnResolved가 패자측 사상 표본 pid 일부를 호송 실체로 전환(승자 마을 이관).\n    if (_cap.take.length || _cap.freed) {\n      w._capResolve = { side: atkWin ? 'B' : 'A', npcs: _cap.take.slice(), freedN: _cap.freed, day };\n      outcome += ' +포로' + _cap.take.length + '명' + (_cap.freed ? '(방면' + _cap.freed + ')' : '') + '[후보' + _cap.cand + '·J' + J.toFixed(2) + '·호송상한' + Math.floor(_capWSurv * WAR_CAP_ESCORT) + ']';\n      log(day, '포로 ' + _cap.take.length + '명 ' + _capLoserVil.name + '→' + _capWinnerVil.name + (_cap.freed ? ' · 방면 ' + _cap.freed + '명(상한 초과 — 그 자리 해제·귀향)' : '') + ' — 승자 귀환에 호송(도보)');"
+    }
+   ]
+  },
+  "server/villages.js": {
+   "sha256": "ce4d8c7f1f157d64297e93f3b69df3cc7773a62c16bc0e9139d1ff56a589477e",
+   "excerpts": [
+    {
+     "firstLine": 10108,
+     "lastLine": 10131,
+     "text": "function _warEndFight(body, why, winner) {\n  const w = body.w, f = body.fight, players = state.deps.players;\n  const atkSurv = [], defSurv = [], deadA = [], deadB = [];\n  if (f) for (const u of f.ctx.units) { const pid = u.agent; if (pid == null || !players.has(pid)) continue;\n    if (u.hp <= 0) (u.side === 'A' ? deadA : deadB).push(pid); else (u.side === 'A' ? atkSurv : defSurv).push(pid); }\n  const _t811 = (T811_ARMS_BODY || T1094_CARRY_CAP) && w._armsPack ? { field: 0, dead: null } : null;   // ★[T811 · T857] 쓰러진 · 끌려간 공격 몸 짐 → 결판 자리 더미(끔 · 몸 짐 없으면 null)\n  const escort = [];\n  if (w._capResolve && w._capResolve.npcs && w._capResolve.npcs.length) {\n    const loserDead = (w._capResolve.side === 'A') ? deadA : deadB;\n    const winnerVil = (w._capResolve.side === 'A') ? w.def : w.atk;\n    const n = Math.min(w._capResolve.npcs.length, loserDead.length);\n    for (let k = 0; k < n; k++) {\n      const pid = loserDead.pop(); const p = players.get(pid); if (!p) continue;\n      if (w._capResolve.side === 'A') _warBagDrop(w, p);   // ★[T423] 끌려가는 병사의 짐은 전장에 남는다(드랍)\n      if (_t811) _t811.field += _t811Fall(w, p);   // ★[T857] 끌려가는 병사의 무기는 결판 자리에 떨어진다(장부 −같은 몫 · 이긴 쪽이 줍는다)\n      p.simCaptive = 1; p._brout = false; _setHp(p, Math.max(1, Math.round((p.maxHp || 100) * 0.4)), 'captive');   // ★[T942] 문으로\n      const oldVil = (p.simVillageId != null) ? state.byDbId.get(p.simVillageId) : null;\n      if (oldVil) { const kk = oldVil.npcPids.indexOf(pid); if (kk >= 0) { oldVil.npcPids.splice(kk, 1); t1399Bump(oldVil); if (T822_BODY_SEED) _t822Rekey(oldVil, kk); _bxCapField.set(oldVil, (_bxCapField.get(oldVil) || 0) + 1); } }   // ★[T1315] 끌려간 몸 수(꼬리표는 `_bxObserve` 가 econ 포로 누계와 함께)\n      _t1323Touch(p); p.simVillageId = winnerVil.dbId; winnerVil.npcPids.push(pid); t1399Bump(winnerVil);\n      if (T822_BODY_SEED) _t822Rekey(winnerVil, winnerVil.npcPids.length - 1);   // ★[T833] 포로 — 옛 마을은 빠진 자리부터 · 새 마을은 든 자리\n      escort.push(pid);\n    }\n    w._capResolve = null;\n  }"
+    }
+   ]
+  }
+ },
+ "finding": "Five identities missing from 임업6 bodies on day589 retain captive(home=광산3,since=588) in the day620 economy. Logs record eight captures in the day588 광산3→임업6 battle. Economy warCapture selects named NPCs, while body _warEndFight takes loserDead.pop() without matching each captured NPC id.",
+ "conclusion": "A distinct capture-time identity-matching candidate, separate from the directly verified day490 captive-return ordering. Day589 resident-link audit remains RED.",
+ "limits": "No saved day588/589 body snapshot was inspected. This does not prove the exact body/NPC mapping for all eight gaps, exclude another transition, attribute the issue to T1411, or constitute a product fix. Day620 village positions are later positions, not day589 positions."
+}
