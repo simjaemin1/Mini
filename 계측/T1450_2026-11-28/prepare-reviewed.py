@@ -24,7 +24,10 @@ E, V, W, S = 'sim/economy-sim.js', 'sim/economy-sim-v2.js', 'sim/war-core.js', '
 
 def add(name, file, category, meaning, removal, state='기본 경로', note='', owner='GPT 1'):
     if file==E and state=='기본 경로':
-        if name in ('HOUSE_WOOD','HOUSE_STONE'):
+        if name in ('IRON_WEAPON_MIN_PC','IRON_WEAPON_MIN_ABS'):
+            state='현행 네 조사 파일에서 선언만 남음. 철검 자격은 시대+철0.4 재료 문'
+            note+=' _ironWeaponCapable:4850–4857이 max(20,N×1.5) 폐지를 명시. 남은 선언 이름만 보고 활성 문턱으로 세지 않음.'
+        elif name in ('HOUSE_WOOD','HOUSE_STONE'):
             state='T400_BUILD_ACT=0인 옛 경로. 켬은 hut-stages 단가 정본'
         elif name=='ORE_STOCK_PC':
             state='옛 피커 경로. rational 피커에서 이 우선 충원 문은 미호출'

@@ -232,9 +232,9 @@
    "classification": "ⓑ",
    "meaning": "철 무기 생산 자격을 가르는 인당 철 재고 문턱",
    "proposedLift": "S3 T1449 소관이므로 이 카드 걷기 실험에서 제외",
-   "state": "기본 경로",
+   "state": "현행 네 조사 파일에서 선언만 남음. 철검 자격은 시대+철0.4 재료 문",
    "owner": "S3 T1449",
-   "note": "옛 생존 실측이라는 주석이 현재 세계에서의 재검증을 뜻하지 않음",
+   "note": "옛 생존 실측이라는 주석이 현재 세계에서의 재검증을 뜻하지 않음 _ironWeaponCapable:4850–4857이 max(20,N×1.5) 폐지를 명시. 남은 선언 이름만 보고 활성 문턱으로 세지 않음.",
    "declarationLine": "const IRON_WEAPON_MIN_PC = 1.5;        // 철검 자격 문턱(1인당 철 재고) — 청동보다 높게(철=최희소). 이 이상이라야 철검 상비.",
    "lineAttribution": {
     "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
@@ -268,9 +268,9 @@
    "classification": "ⓑ",
    "meaning": "철 무기 생산 자격을 가르는 철 재고 절대 하한",
    "proposedLift": "S3 T1449 소관이므로 이 카드 걷기 실험에서 제외",
-   "state": "기본 경로",
+   "state": "현행 네 조사 파일에서 선언만 남음. 철검 자격은 시대+철0.4 재료 문",
    "owner": "S3 T1449",
-   "note": "옛 생존 실측이라는 주석이 현재 세계에서의 재검증을 뜻하지 않음",
+   "note": "옛 생존 실측이라는 주석이 현재 세계에서의 재검증을 뜻하지 않음 _ironWeaponCapable:4850–4857이 max(20,N×1.5) 폐지를 명시. 남은 선언 이름만 보고 활성 문턱으로 세지 않음.",
    "declarationLine": "const IRON_WEAPON_MIN_ABS = 20;        // 절대 하한(소형 마을 보호)",
    "lineAttribution": {
     "commit": "120158ca3b7ab2487f5799db126432be17a731f0",

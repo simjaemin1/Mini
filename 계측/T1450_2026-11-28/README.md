@@ -20,6 +20,7 @@
 - `read-functions.cjs`: 함수 선언을 AST로 찾아 원래 줄 번호를 유지하고 주석을 뺀 읽기 보조 도구. 제품 함수는 실행하지 않는다.
 - `harness-files.txt`, `index-harness-references.cjs`, `harness-reference-index.json.gz`: 고정 바탕의 scripts 직하 JS 계열 하네스 507개에 대해 이름·관련 함수 언급과 단언 후보를 모았다. `harness-pin-notes.md`는 그중 읽은 숫자·소스 꼴·파생 경계 핀의 부분 대조다. 실제 테스트는 실행하지 않았으며 후보 수를 통과 수나 숫자 핀 수로 세지 않는다.
 - `compare-bundle-declarations.cjs`, `bundle-declarations.json`: 부분표 중 v1/v2 선언 초기식 76개의 원문 해시가 번들 해당 모듈과 같다. 번들을 실행하지 않고 AST로 비교했다. 초기화 사본·함수 전체·서버/전쟁 상수·랩 자체 정책의 동등성 증명은 아니다.
+- `compare-base-initializers.cjs`, `base-value-initializers.json`, `base-value-initializers.md`: v1 29·v2 24 기준값 초기 리터럴을 전부 대조했다. 공통21품목 중17같음·4다름, v1에만8·v2에만3이다. 후속 직접 대입6곳도 연결했다. 초기식 부재를 실제 세계의 품목 값 부재로 해석하지 않으며 제품 모듈을 실행하지 않는다.
 - `inline-check.txt`, `replica-evidence.json`: 기존 `inline-engine --check`로 번들과 두 HTML 엔진 블록의 동일성을 읽기 검사했다. 이것과 위 76개 초기식 대조를 합쳐 선택한 선언의 엔진 사본을 확인했다. 전체 번들 동작 회귀나 실험 결과로 세지 않는다.
 
 재현(소스 네 파일이 위 바탕과 같을 때):
@@ -35,6 +36,7 @@ python3 계측/T1450_2026-11-28/prepare-reviewed.py
 git ls-tree -r --name-only 0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d -- scripts | rg '^scripts/test-[^/]+\.(js|cjs|mjs)$' > 계측/T1450_2026-11-28/harness-files.txt
 node 계측/T1450_2026-11-28/index-harness-references.cjs > 계측/T1450_2026-11-28/harness-reference-summary.json
 node 계측/T1450_2026-11-28/compare-bundle-declarations.cjs
+node 계측/T1450_2026-11-28/compare-base-initializers.cjs
 node sim/inline-engine.js --check > 계측/T1450_2026-11-28/inline-check.txt
 python3 계측/T1450_2026-11-28/find-name-origins.py > 계측/T1450_2026-11-28/name-origin-summary.json
 python3 계측/T1450_2026-11-28/prepare-reviewed.py
