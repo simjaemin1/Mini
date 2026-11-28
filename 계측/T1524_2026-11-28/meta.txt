@@ -1,0 +1,5 @@
+2026-11-28T18:36:27Z 첫 기동(레인 A: seg off 1020→42 · B: seg on 1020→42 · C: one off 1020→one on 1020)
+2026-11-28T18:36:29Z launch.sh head 00d84beba lanes: /home/user/t1524-out/lane-A.pid /home/user/t1524-out/lane-B.pid /home/user/t1524-out/lane-C.pid 
+2026-11-28T20:05:04Z restart — 컨테이너 재시작(uptime 0 · 20:04Z) · 본 세션이 launch.sh 로 이어 띄움 · 에이전트는 사용 한도로 멈춰 있었음
+2026-11-28T20:05:06Z launch.sh head 75e18574a lanes: /home/user/t1524-out/lane-A.pid /home/user/t1524-out/lane-B.pid /home/user/t1524-out/lane-C.pid 
+2026-11-28T20:05:06Z one-off-1020 앞 시도 → attempt0 · 처음부터
