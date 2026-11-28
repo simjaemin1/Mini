@@ -18,10 +18,10 @@ if (process.argv.includes('--worker')) {
       if (file !== path.join(ROOT, 'server/villages.js')) return original(m, file);
       let src = fs.readFileSync(file, 'utf8');
       const needle = bait === 'early'
-        ? 'if (T1516_BODY_FIRST && _lifeEcon().T325_WOOD_ACT) {'
-        : 'return _lifeEcon().woodDemandLeft(vil.econ, _t374Held(vil, _T374_WOOD));';
+        ? 'if (_bodyFirstOn(\'lumberjack\') && _lifeEcon().T325_WOOD_ACT) {'
+        : 'lumberjack: { left: (E, v, h) => E.woodDemandLeft(v, h), held: (vil) => _t374Held(vil, _T374_WOOD) },';
       assert.strictEqual(src.split(needle).length - 1, 1, 'exactly one bait site');
-      src = src.replace(needle, bait === 'early' ? 'if (false) {' : 'return _lifeEcon().woodDemandLeft(vil.econ);');
+      src = src.replace(needle, bait === 'early' ? 'if (false) {' : 'lumberjack: { left: (E, v, h) => E.woodDemandLeft(v, h), held: () => 0 },');
       process.stderr.write('T1516_BAIT_SITES=1\n');
       m._compile(src, file);
     };
@@ -29,7 +29,7 @@ if (process.argv.includes('--worker')) {
   const E = require('../sim/economy-sim'), E2 = require('../sim/economy-sim-v2');
   const V = require('../server/villages'), P = V.__labProbe;
   const scenario = process.env.T1516_CASE || 'flow';
-  const on = process.env.T1516_BODY_FIRST === '1' && E.T325_WOOD_ACT;
+  const on = (process.env.T1516_BODY_FIRST === '1' || /(^|,)\s*(1|all|lumberjack)\s*(,|$)/.test(process.env.T1528_BODY_FIRST || '')) && E.T325_WOOD_ACT;   // T1528 나무꾼 값 = 같은 답
   const DAY = 1440000, D = 20, now = D * DAY + DAY * 0.35;
   const ccx = 400, ccy = 400, players = new Map(), trees = new Map();
   if (scenario !== 'noTrees') for (let i = 0; i < 12; i++) trees.set((ccx + 6) + ',' + (ccy + i), 3);
@@ -114,7 +114,7 @@ function run(flag, scenario = 'flow', bait, extra = {}) {
     T312_FISH_ACT: '0', T347_FORAGE_ACT: '0', T400_BUILD_ACT: '0', T449_BODY_DAY: '0',
     T491_BATCH_FROM_BODY: '0', T561_ROSTER_BODY: '1', T374_DEMAND_STOP: '1',
     T720_LON_DAY: '1', T1516_CASE: scenario, ...extra };
-  delete env.T1516_BODY_FIRST; delete env.T1516_BAIT;
+  delete env.T1516_BODY_FIRST; delete env.T1516_BAIT; delete env.T1528_BODY_FIRST;
   if (flag !== undefined) env.T1516_BODY_FIRST = flag;
   if (bait) env.T1516_BAIT = bait;
   return spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8' });
