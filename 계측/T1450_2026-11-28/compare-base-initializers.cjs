@@ -3,6 +3,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=require('acorn');
 const root=path.resolve(__dirname,'../..'),sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const specs=[['sim/economy-sim.js','BASE_VALUE'],['sim/economy-sim-v2.js','BASE_VALUE_V2']];
+const {BASE,assertFiles}=require('./fixed-base.cjs');assertFiles(specs.map(s=>s[0]));
 const maps=[],writes=[];
 for(const [file,name] of specs){
  const source=fs.readFileSync(path.join(root,file),'utf8');
@@ -39,7 +40,7 @@ const rows=[...new Set(maps.flatMap(m=>Object.keys(m.entries)))].sort().map(item
 });
 const counts={};for(const r of rows)counts[r.status]=(counts[r.status]||0)+1;
 const scope='초기 숫자 리터럴과 직접 대입 자리만. 이후 실행·품목표 확장·별명 쓰기·실제 세계의 최종 값·C/V 완성 여부를 증명하지 않는다.';
-fs.writeFileSync(path.join(__dirname,'base-value-initializers.json'),JSON.stringify({base:'0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d',scope,worldsLaunched:0,maps,rows,writes,counts},null,1)+'\n');
+fs.writeFileSync(path.join(__dirname,'base-value-initializers.json'),JSON.stringify({base:BASE,scope,worldsLaunched:0,maps,rows,writes,counts},null,1)+'\n');
 const md=['# v1/v2 기준값 초기식 대조 — T1450 준비','',scope,'',
  '| 품목 | v1 초기값 | v2 초기값 | v2/v1 | 정적 상태 |','|---|---|---|---|---|'];
 for(const r of rows)md.push(`| ${r.item} | ${r.v1?.value??'초기식에 없음'} | ${r.v2?.value??'초기식에 없음'} | ${r.v2OverV1??'—'} | ${r.status} |`);

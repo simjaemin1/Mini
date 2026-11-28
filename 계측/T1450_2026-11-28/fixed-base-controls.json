@@ -1,0 +1,9 @@
+{
+ "scope": "Copied static-tool fixture only; not the T1450 product harness or four card baits.",
+ "worldsLaunched": 0,
+ "cleanFixtureExit": 0,
+ "changedFixtureExit": 1,
+ "changedBytesRejected": true,
+ "actualProductSha256Before": "177576961feddeaef03acec9ff675849eabc4a2a0e6b72d1307fd330bbf0e94d",
+ "actualProductSha256After": "177576961feddeaef03acec9ff675849eabc4a2a0e6b72d1307fd330bbf0e94d"
+}

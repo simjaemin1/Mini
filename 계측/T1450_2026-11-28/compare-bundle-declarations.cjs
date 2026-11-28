@@ -4,6 +4,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=requi
 const ROOT=path.resolve(__dirname,'../..'),bundleFile='sim/economy-engine.browser.js';
 const source=fs.readFileSync(path.join(ROOT,bundleFile),'utf8');
 const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'reviewed-policy-rows.json'),'utf8'));
+require('./fixed-base.cjs').assertFiles(['sim/economy-sim.js','sim/economy-sim-v2.js',bundleFile],catalog.base);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true});
 function walk(n,f){if(!n||typeof n.type!=='string')return;f(n);for(const[k,v]of Object.entries(n))if(k!=='loc'){

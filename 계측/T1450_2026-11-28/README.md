@@ -6,6 +6,7 @@
 
 파일의 의미:
 
+- `snapshot-fixed-inputs.py`, `fixed-input-hashes.json`, `fixed-base.cjs`: 지정 커밋의 Git blob514개(하네스507·엔진/서버/랩 입력7)의 SHA256을 기록한다. 기준값·수동 레시피·부분 레시피·번들·하네스 읽기 도구는 이 해시와 다른 입력을 거절한다. Node 안에서 Git 자식을 실행하지 않고 파일만 읽는다. `fixed-base-controls.json`은 복사본 바이트 변경을 거절하고 실제 제품 파일은 그대로임을 확인한 도구 점검이며 카드의 제품 하네스/4미끼 결과가 아니다.
 - `scan-decisions.cjs`: Acorn으로 네 파일의 분기·클램프·루프·수기 선언·목표 반환을 수집한다. 외부 상수만 읽는 `_terrCap` 반환, 숫자 없는 영토 구매 반복 조건, 전직 호출과 cost/value 계열 숫자 반환도 포착한다. 비교 결과를 몸/마을 필드에 미리 써 두는 대입 후보도 수집한다(요리35/8날의 하루 캐시 확인). 기술 식·비트 연산·문자열 거짓 양성도 섞이므로 후보 수를 문 수로 쓰지 않는다. 사용처에는 둘러싼 함수 전체 해시도 붙여 호출만 같고 제어 흐름이 달라지는 경우를 구분한다. 제품을 require하지 않는다.
 - `decision-candidates.json.gz`: 모두 `unreviewed`인 검색 후보. 기술적 경계·캐시·검증도 섞였고, 이 수집기가 모든 의미상의 문을 증명하지는 않는다. 전체 원문 해시는 유지하고 긴 표현은 표시한 뒤 잘랐다.
 - `scan-summary.json`, `named-policy-queue.tsv`: 후보 종류·파일별 크기와 우선 읽을 목록. 정책 총계가 아니다.
@@ -27,6 +28,7 @@
 
 ```sh
 source /tmp/t1358/node-env.sh
+python3 계측/T1450_2026-11-28/snapshot-fixed-inputs.py
 node 계측/T1450_2026-11-28/scan-decisions.cjs > 계측/T1450_2026-11-28/scan-summary.json
 python3 계측/T1450_2026-11-28/line-provenance.py > 계측/T1450_2026-11-28/provenance-summary.json
 node 계측/T1450_2026-11-28/manual-recipes.cjs

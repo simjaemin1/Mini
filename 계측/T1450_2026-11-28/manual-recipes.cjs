@@ -1,7 +1,9 @@
 'use strict';
 // Human-reviewed direct player entry paths. This does not infer transitive economic gates.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=require('acorn');
-const ROOT=path.resolve(__dirname,'../..'),file='server/zone.js',source=fs.readFileSync(path.join(ROOT,file),'utf8');
+const ROOT=path.resolve(__dirname,'../..'),file='server/zone.js';
+const {BASE,assertFiles}=require('./fixed-base.cjs');assertFiles([file]);
+const source=fs.readFileSync(path.join(ROOT,file),'utf8');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true});
 const names=['doCraft','doCraftItem','doCraftBuilding','doCook','doPreserve','doBoilSalt','doCraftEquipment',
@@ -37,7 +39,7 @@ add(49,49,['tryKilnStart','tryKilnAdvance','_siteStart','_siteAdvance'],'플레�
 add(52,52,['tryWellStart','tryWellAdvance','_siteStart','_siteAdvance'],'플레이어가 우물 위치를 고름. T509 손잡이·부지·도구·단계 자재를 확인.');
 add(53,53,['tryVillageStart','tryVillageAdvance','_siteStart','_siteAdvance'],'플레이어가 마을 위치를 고름. 착공 전 foundPlayerVillage(dryRun)으로 서버·창설자·마을 개수·이격·땅 가능 여부를 확인한 뒤 단계 도구·재료를 낸다. 제조 순이익으로 마을 창설을 스스로 고르는 NPC 문이 아님. 등록 뒤 NPC 자동 목표는 별도 조사 대상.');
 if(rows.length!==51||new Set(rows.map(r=>r.id)).size!==51)throw Error('manual identity coverage');
-const result={base:'0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d',
+const result={base:BASE,
  scope:'직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.',
  sourceFiles:{[file]:hash(source)},functions,rows};
 fs.writeFileSync(path.join(__dirname,'manual-recipes-evidence.json'),JSON.stringify(result,null,1)+'\n');

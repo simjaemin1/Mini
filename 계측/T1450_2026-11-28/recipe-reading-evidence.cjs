@@ -2,6 +2,8 @@
 // Static, scoped reading notes. This file never loads or evaluates product code.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=require('acorn');
 const root=path.resolve(__dirname,'../..'),file='sim/economy-sim.js';
+const {BASE,assertFiles}=require('./fixed-base.cjs');
+assertFiles([file,'sim/war-core.js','lab/전쟁실험실.html']);
 const source=fs.readFileSync(path.join(root,file),'utf8'),lines=source.split('\n');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
@@ -57,7 +59,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  fullRecipeVerdict:null,experiment:null});
 if(rows.length!==10||new Set(rows.map(r=>r.id)).size!==10)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
- base:'0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d',worldsLaunched:0,
+ base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
  sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource)},functions,rows},null,1)+'\n');
 console.log(JSON.stringify({partialRecipeReadings:rows.length,worldsLaunched:0}));
