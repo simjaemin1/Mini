@@ -1,0 +1,153 @@
+{
+ "kind": "daily-observation-replay-check",
+ "complete": true,
+ "scope": "All retained daily observation fields except the three named CPU/uptime fields; not a full-state fingerprint or an independent world.",
+ "cases": {
+  "ON-1020/t1274-days": {
+   "expectedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "matchedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "excludedTimingFields": [
+    "cpuSeconds",
+    "processCPUSeconds",
+    "uptimeSeconds"
+   ],
+   "differences": [],
+   "archivedFileSha256": "90bdf8d997669d6df09a9e630fbf0c3e241a992df197c6ef0586a8e4204e1016"
+  },
+  "ON-1020/t1302-days": {
+   "expectedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "matchedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "777cc2b55bd0e6fa7a94c0b0099fef965a6375dd3ad5fc4e8df7514a92584974"
+  },
+  "ON-1020/t1411-census": {
+   "expectedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "matchedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "1e09f9fce76ec74bd3d820440e2333bb3901e80a57fac799b0fe50186ad96025"
+  },
+  "OFF-1020/t1274-days": {
+   "expectedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "matchedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "excludedTimingFields": [
+    "cpuSeconds",
+    "processCPUSeconds",
+    "uptimeSeconds"
+   ],
+   "differences": [],
+   "archivedFileSha256": "5d86cfd5f119e4cfd53ecb831f7df7381bd2f9b2a8426e422a2ebe123103d2de"
+  },
+  "OFF-1020/t1302-days": {
+   "expectedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "matchedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "4d43d774f7dc582ad7399174a23fac50d59ba333d74b7a85c15c33e4bdaa9956"
+  },
+  "OFF-1020/t1411-census": {
+   "expectedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "matchedDays": [
+    681,
+    682,
+    683,
+    684,
+    685,
+    686
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "4f3e27fb83a57fdb78722ca8b1439dbfaee3f660f994ad56a308c63b079602f5"
+  }
+ }
+}
