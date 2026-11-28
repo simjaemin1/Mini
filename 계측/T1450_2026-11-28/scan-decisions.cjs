@@ -33,6 +33,7 @@ for(const file of FILES){
   }
   if(n.type==='IfStatement'||n.type==='ConditionalExpression')record(n.type==='IfStatement'?'if':'ternary',n,n.test,scope);
   if(n.type==='AssignmentExpression'&&n.left.type==='Identifier'&&/keep|thresh|buffer|target|cap|limit|need|spare|quota|stock/i.test(n.left.name)&&numeric(n.right))record('numeric-assignment',n,n.right,scope,n.left.name);
+  if(n.type==='AssignmentExpression'&&n.left.type==='MemberExpression'&&['LogicalExpression','BinaryExpression'].includes(n.right.type)&&numeric(n.right)&&/[<>]|===|!==/.test(text(n.right)))record('comparison-assignment',n,n.right,scope,text(n.left));
   if(n.type==='ReturnStatement'&&n.argument&&['LogicalExpression','BinaryExpression'].includes(n.argument.type)&&/[<>]|===|!==/.test(text(n.argument)))record('return-predicate',n,n.argument,scope);
   if(n.type==='ReturnStatement'&&n.argument&&numeric(n.argument)&&(/cap|target|terr|floor|room|keep|reserve|plan|desired|limit|crew|stock|price|buy|sell|expand|job|cost|value|worth|wage|labor|utility|income/i.test(scope)||/npcs\.length|\b(?:N|_pop|population|people)\b/.test(text(n.argument))))record('numeric-return',n,n.argument,scope);
   if(n.type==='ReturnStatement'&&n.argument&&!numeric(n.argument)&&/cap|target|floor|keep|reserve|desired|limit/i.test(scope)&&!['FunctionExpression','ArrowFunctionExpression','ObjectExpression','ArrayExpression','Literal'].includes(n.argument.type))record('derived-bound-return',n,n.argument,scope);
