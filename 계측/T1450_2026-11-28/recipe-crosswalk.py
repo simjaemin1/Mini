@@ -37,6 +37,19 @@ if evidence.exists():
         r['actorKind']=review['actorKind']; r['reviewNote']=review['note']
         r['currentSource']=[manual['functions'][n] for n in review['functions']]
     result['manualReviewScope']=manual['scope']
+partial=out/'recipe-reading-evidence.json'
+if partial.exists():
+    reading=json.loads(partial.read_text())
+    assert reading['worldsLaunched']==0
+    for file,digest in reading['sourceFiles'].items():
+        assert hashlib.sha256((root/file).read_bytes()).hexdigest()==digest,file
+    by_id={r['id']:r for r in rows}
+    assert len(reading['rows'])==len({r['id'] for r in reading['rows']})==9
+    for review in reading['rows']:
+        assert by_id[review['id']]['currentStatus']=='unreviewed'
+        by_id[review['id']]['partialReading']={**review,
+            'functions':[reading['functions'][n] for n in review['reviewedFunctions']]}
+    result['partialReadingScope']=reading['scope']
 (out/'recipe-crosswalk-draft.json').write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n')
 print(json.dumps(dict(originalRecipes=83,manualEntryReviews=sum(r['currentStatus']=='manual-entry-reviewed' for r in rows),
     stillUnreviewed=sum(r['currentStatus']=='unreviewed' for r in rows))))

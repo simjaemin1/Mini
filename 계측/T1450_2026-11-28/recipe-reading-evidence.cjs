@@ -1,0 +1,50 @@
+'use strict';
+// Static, scoped reading notes. This file never loads or evaluates product code.
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),acorn=require('acorn');
+const root=path.resolve(__dirname,'../..'),file='sim/economy-sim.js';
+const source=fs.readFileSync(path.join(root,file),'utf8'),lines=source.split('\n');
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
+const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
+ '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget']);
+const functions={};
+function walk(n){
+ if(!n||!n.type)return;
+ if(n.type==='FunctionDeclaration'&&wanted.has(n.id?.name)){
+  if(functions[n.id.name])throw Error('duplicate '+n.id.name);
+  functions[n.id.name]={file,name:n.id.name,line:n.loc.start.line,endLine:n.loc.end.line,
+   sourceSha256:sha(source.slice(n.start,n.end))};
+ }
+ for(const [k,v] of Object.entries(n))if(k!=='loc'){
+  if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v.type==='string')walk(v);
+ }
+}
+walk(ast);for(const n of wanted)if(!functions[n])throw Error('missing '+n);
+const rows=[];
+function add(ids,names,range,observation,remaining){
+ for(const id of ids)rows.push({id,reviewKind:'partial-static-path-reading',
+  reviewedFunctions:names,sourceRange:range?{file,line:range[0],endLine:range[1],
+   sourceSha256:sha(lines.slice(range[0]-1,range[1]).join('\n'))}:null,
+  directGateObservation:observation,remaining,fullRecipeVerdict:null,experiment:null});
+}
+add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake'],[5538,5547],
+ '읽은 제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 금속 산출 값에서 원석·연료·노동 값을 빼 양수인지 묻는 직접 문은 이 범위에 없다. 수기 목표를 경제적 비용 비교로 세지 않는다.',
+ '직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.');
+add(['E15','E16','E17','E18'],['_preserveSurplus'],[5438,5438],
+ '갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.',
+ '어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.');
+add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
+ '숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.',
+ '공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.');
+add(['E21'],['smeltFuelTake'],null,
+ '숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.',
+ 'T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.');
+add(['E28'],[],[5579,5583],
+ '현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.',
+ '수용 0·차출·저장 잔존 직업·전체 호출을 포함한 최종 판정은 남았다. 무기 해제 실험은 S3 범위다.');
+if(rows.length!==9||new Set(rows.map(r=>r.id)).size!==9)throw Error('recipe identity coverage');
+fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
+ base:'0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d',worldsLaunched:0,
+ scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
+ sourceFiles:{[file]:sha(source)},functions,rows},null,1)+'\n');
+console.log(JSON.stringify({partialRecipeReadings:rows.length,worldsLaunched:0}));

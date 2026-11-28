@@ -1,0 +1,221 @@
+{
+ "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
+ "worldsLaunched": 0,
+ "scope": "부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.",
+ "sourceFiles": {
+  "sim/economy-sim.js": "177576961feddeaef03acec9ff675849eabc4a2a0e6b72d1307fd330bbf0e94d"
+ },
+ "functions": {
+  "_preserveSurplus": {
+   "file": "sim/economy-sim.js",
+   "name": "_preserveSurplus",
+   "line": 525,
+   "endLine": 543,
+   "sourceSha256": "80ade1ccf9a91899af683acd4f7beb9a76c9d41713b8383e979a289098c7aa3d"
+  },
+  "smeltFuelTake": {
+   "file": "sim/economy-sim.js",
+   "name": "smeltFuelTake",
+   "line": 4638,
+   "endLine": 4651,
+   "sourceSha256": "643d790b53cc673f4f7d98ccf1bb90998dda2f65c7a721eb1d79e155e0e6b8be"
+  },
+  "kilnWant": {
+   "file": "sim/economy-sim.js",
+   "name": "kilnWant",
+   "line": 4662,
+   "endLine": 4665,
+   "sourceSha256": "6a91c39bae37c80d40d0c36ebf0622c7bf98d33ad2b0efa361698330eb005bfc"
+  },
+  "furnaceCharcoalTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "furnaceCharcoalTarget",
+   "line": 4667,
+   "endLine": 4671,
+   "sourceSha256": "13cbf848ca2a8301fba3989d59204541f2f4b2fe70d74784618f92cb1d08b32c"
+  },
+  "kilnDay": {
+   "file": "sim/economy-sim.js",
+   "name": "kilnDay",
+   "line": 4672,
+   "endLine": 4694,
+   "sourceSha256": "806e8b75334ff787f907c36c7596dd657a6ba856e1134cfd140109c522885f0e"
+  },
+  "_typedSmeltCandidates": {
+   "file": "sim/economy-sim.js",
+   "name": "_typedSmeltCandidates",
+   "line": 4695,
+   "endLine": 4702,
+   "sourceSha256": "e0e9b3793f8443bd12ef74b34afe94b756575b56c0eaa157a90fc43f61bbbd3e"
+  },
+  "_tryTypedSmelt": {
+   "file": "sim/economy-sim.js",
+   "name": "_tryTypedSmelt",
+   "line": 4703,
+   "endLine": 4711,
+   "sourceSha256": "e9417cb1e606a26643cf01a29b2e3fdf0f1498b8b72e2d11fcf79fe599ef5de5"
+  },
+  "_trySmelt": {
+   "file": "sim/economy-sim.js",
+   "name": "_trySmelt",
+   "line": 4712,
+   "endLine": 4764,
+   "sourceSha256": "f58ef99ba570793f5ac4d319aed128a8f56863bd2ee57d789312d63601f39082"
+  }
+ },
+ "rows": [
+  {
+   "id": "E09",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_typedSmeltCandidates",
+    "_tryTypedSmelt",
+    "_trySmelt",
+    "smeltFuelTake"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5538,
+    "endLine": 5547,
+    "sourceSha256": "2da9abd0d22f33773678a9e7715e847c0ff86712404e82909e6bdbf8569f61b5"
+   },
+   "directGateObservation": "읽은 제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 금속 산출 값에서 원석·연료·노동 값을 빼 양수인지 묻는 직접 문은 이 범위에 없다. 수기 목표를 경제적 비용 비교로 세지 않는다.",
+   "remaining": "직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E15",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E16",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E17",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E18",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E20",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "kilnWant",
+    "kilnDay",
+    "furnaceCharcoalTarget"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6275,
+    "endLine": 6275,
+    "sourceSha256": "c8e77baf4e34f51d0710ea1873971cd4cbe9e2e84fb1ecfe5f908384a4ddf067"
+   },
+   "directGateObservation": "숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.",
+   "remaining": "공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E22",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "kilnWant",
+    "kilnDay",
+    "furnaceCharcoalTarget"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6275,
+    "endLine": 6275,
+    "sourceSha256": "c8e77baf4e34f51d0710ea1873971cd4cbe9e2e84fb1ecfe5f908384a4ddf067"
+   },
+   "directGateObservation": "숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.",
+   "remaining": "공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E21",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "smeltFuelTake"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.",
+   "remaining": "T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E28",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5579,
+    "endLine": 5583,
+    "sourceSha256": "f7fdbb194486da0fb5f3563994e6205ab88e379e36c5005536154eb0b2e09708"
+   },
+   "directGateObservation": "현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.",
+   "remaining": "수용 0·차출·저장 잔존 직업·전체 호출을 포함한 최종 판정은 남았다. 무기 해제 실험은 S3 범위다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  }
+ ]
+}
