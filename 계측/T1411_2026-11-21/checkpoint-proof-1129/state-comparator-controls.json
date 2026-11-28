@@ -1,0 +1,194 @@
+{
+ "scope": "Tiny file/SQLite controls only; no product, native world, real short-interval comparison or equivalence proof.",
+ "worldsLaunched": 0,
+ "productHarnessesRun": 0,
+ "toolSha256": "c8ddcc7c526dc641af430b048cf9845f7554398c7caf22837da0aade2dc76beb",
+ "controls": [
+  {
+   "name": "same",
+   "expectedExit": 0,
+   "exit": 0,
+   "validInputs": true,
+   "sameLogicalCheckpoint": true,
+   "differenceCount": 0,
+   "firstDifference": null
+  },
+  {
+   "name": "changed-state.json",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 2,
+   "firstDifference": {
+    "path": "json/state.json/{key-order}",
+    "left": {
+     "type": "list",
+     "preview": "[\"body\",\"time\"]",
+     "sha256": "9fe408830d7438f8f4daf060173907af7e84938a66e985bc07f3c1b9571b6245"
+    },
+    "right": {
+     "type": "list",
+     "preview": "[\"body\",\"time\",\"bait\"]",
+     "sha256": "afd380b0d8eba6c002361c69690406c98641f466bfed60053f5850fbbabd9f03"
+    }
+   }
+  },
+  {
+   "name": "changed-phase-680.json",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 2,
+   "firstDifference": {
+    "path": "json/phase-680.json/{key-order}",
+    "left": {
+     "type": "list",
+     "preview": "[\"clock\",\"rng\"]",
+     "sha256": "8ff4199ce710ef3298317b630240429115e590eab47f69c7a165aceea1f48330"
+    },
+    "right": {
+     "type": "list",
+     "preview": "[\"clock\",\"rng\",\"bait\"]",
+     "sha256": "d8b3eab6d2bd928ef196a06e19fd4c368469f0fec83e4c75ff698db84c4e413b"
+    }
+   }
+  },
+  {
+   "name": "changed-keep-680.json",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 2,
+   "firstDifference": {
+    "path": "json/keep-680.json/{key-order}",
+    "left": {
+     "type": "list",
+     "preview": "[\"events\"]",
+     "sha256": "8d2b7a45c01f46182ca1ab78049f966b80115c38be68a74e00c3d75e53d5b4c8"
+    },
+    "right": {
+     "type": "list",
+     "preview": "[\"events\",\"bait\"]",
+     "sha256": "b54f8adf117a7caaf6e051cca64b692a0c16fbde5d8d925530d99785983e9a0d"
+    }
+   }
+  },
+  {
+   "name": "changed-stop-680.json",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 2,
+   "firstDifference": {
+    "path": "json/stop-680.json/{key-order}",
+    "left": {
+     "type": "list",
+     "preview": "[\"days\",\"done\"]",
+     "sha256": "f479e77f86658454958c71012fdb7c775ea7b988dd29aa9c7dfeec0b6f39988d"
+    },
+    "right": {
+     "type": "list",
+     "preview": "[\"days\",\"done\",\"bait\"]",
+     "sha256": "d2481ac19df2f4b23e617585555855be0b377146bd6832d21b263c129fb3eefe"
+    }
+   }
+  },
+  {
+   "name": "event-order",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 2,
+   "firstDifference": {
+    "path": "json/keep-680.json/events/0/id",
+    "left": {
+     "type": "str",
+     "preview": "\"a\"",
+     "sha256": "ac8d8342bbb2362d13f0a559a3621bb407011368895164b628a54f7fc33fc43c"
+    },
+    "right": {
+     "type": "str",
+     "preview": "\"b\"",
+     "sha256": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed"
+    }
+   }
+  },
+  {
+   "name": "object-key-order",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 1,
+   "firstDifference": {
+    "path": "json/state.json/{key-order}",
+    "left": {
+     "type": "list",
+     "preview": "[\"body\",\"time\"]",
+     "sha256": "9fe408830d7438f8f4daf060173907af7e84938a66e985bc07f3c1b9571b6245"
+    },
+    "right": {
+     "type": "list",
+     "preview": "[\"time\",\"body\"]",
+     "sha256": "0a57f33292805051a582eff269b5f8822ab0bda93b6e16bd5555717eef6c8a70"
+    }
+   }
+  },
+  {
+   "name": "schema-change",
+   "expectedExit": 1,
+   "exit": 1,
+   "validInputs": true,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 7,
+   "firstDifference": {
+    "path": "sqlite/schema/{length}",
+    "left": {
+     "type": "int",
+     "preview": "2",
+     "sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    "right": {
+     "type": "int",
+     "preview": "3",
+     "sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    }
+   }
+  },
+  {
+   "name": "invalid-json",
+   "expectedExit": 2,
+   "exit": 2,
+   "validInputs": false,
+   "sameLogicalCheckpoint": false,
+   "differenceCount": 0,
+   "firstDifference": null
+  },
+  {
+   "name": "wal-only-committed-cell",
+   "expectedExit": 1,
+   "exit": 1,
+   "mainDatabaseBytesIdentical": true,
+   "allThreeInputFilesUnchanged": true,
+   "differenceCount": 1,
+   "firstDifference": {
+    "path": "sqlite/tables/bodies/rows/0",
+    "left": {
+     "type": "str",
+     "preview": "\"[[\\\"integer\\\",7],[\\\"integer\\\",7],[\\\"text\\\",\\\"body\\\"],[\\\"blob\\\",\\\"00ff\\\"],[\\\"real\\\",\\\"0x1.4000000000000p+0\\\"]]\"",
+     "sha256": "470966a6d767796e916ceffc171f396b2f4b53c96c03b79adef263b95fe3a997"
+    },
+    "right": {
+     "type": "str",
+     "preview": "\"[[\\\"integer\\\",7],[\\\"integer\\\",7],[\\\"text\\\",\\\"body\\\"],[\\\"blob\\\",\\\"00ff\\\"],[\\\"real\\\",\\\"0x1.4000000000000p+1\\\"]]\"",
+     "sha256": "01f059ab11ac1437c2a301c8bf51480cc6b82f5cc52fc31011686df60ed3caaf"
+    }
+   }
+  }
+ ]
+}

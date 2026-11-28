@@ -1,0 +1,103 @@
+{
+ "kind": "strict-stored-checkpoint-comparison",
+ "worldsLaunched": 0,
+ "ignoredFields": [],
+ "scope": "Reader self-check on two private copies of the SAME original ON-1020/680 checkpoint; not short-interval equality, independent trial, continuation or method adoption.",
+ "left": "/workspace/scratch/t1411/interruptions/20261128T183132Z/binary-checkpoints/ON-1020",
+ "right": "/workspace/scratch/t1411/interruptions/20261128T183132Z/binary-checkpoints/ON-1020",
+ "validInputs": true,
+ "sameLogicalCheckpoint": true,
+ "day": 680,
+ "sqlite": {
+  "leftInputHashes": {
+   "w.db": "197a6c814a4898d37694dc695b4ad6015f6cacd11715f2f518324565c12e8d57",
+   "w.db-wal": "2562972d4bfa1e4e8e1c50ceea0c57eae1839abdb0c1521304600d9f09dfc4d5",
+   "w.db-shm": "ddb03e5bf79cf70acee413fa6c22802803cd0cb0e91b9c2308d41f407fe410d7"
+  },
+  "rightInputHashes": {
+   "w.db": "197a6c814a4898d37694dc695b4ad6015f6cacd11715f2f518324565c12e8d57",
+   "w.db-wal": "2562972d4bfa1e4e8e1c50ceea0c57eae1839abdb0c1521304600d9f09dfc4d5",
+   "w.db-shm": "ddb03e5bf79cf70acee413fa6c22802803cd0cb0e91b9c2308d41f407fe410d7"
+  },
+  "leftTables": {
+   "bandit_state": 1,
+   "buildings": 27494,
+   "claims": 0,
+   "fish_cells": 0,
+   "harvested_seeds": 25916,
+   "mined_cells": 31,
+   "mobs": 449,
+   "onboarding": 0,
+   "picked_seeds": 0,
+   "resources": 0,
+   "roads": 888637,
+   "save_queue": 0,
+   "seed_hp": 0,
+   "soil_cells": 0,
+   "sqlite_sequence": 6,
+   "t1238_land": 411,
+   "t1238_use": 182417,
+   "trade_routes": 1275,
+   "village_bridges": 0,
+   "village_buildings": 351201,
+   "village_chronicle": 3956,
+   "village_events": 1403,
+   "village_requests": 151,
+   "villages": 51,
+   "world_meta": 1
+  },
+  "rightTables": {
+   "bandit_state": 1,
+   "buildings": 27494,
+   "claims": 0,
+   "fish_cells": 0,
+   "harvested_seeds": 25916,
+   "mined_cells": 31,
+   "mobs": 449,
+   "onboarding": 0,
+   "picked_seeds": 0,
+   "resources": 0,
+   "roads": 888637,
+   "save_queue": 0,
+   "seed_hp": 0,
+   "soil_cells": 0,
+   "sqlite_sequence": 6,
+   "t1238_land": 411,
+   "t1238_use": 182417,
+   "trade_routes": 1275,
+   "village_bridges": 0,
+   "village_buildings": 351201,
+   "village_chronicle": 3956,
+   "village_events": 1403,
+   "village_requests": 151,
+   "villages": 51,
+   "world_meta": 1
+  }
+ },
+ "jsonFiles": {
+  "state.json": {
+   "leftSha256": "50d1f4d8f368f9007d784072a8d1f322be8d0b0997945c7ff7a9386703ef7b9a",
+   "rightSha256": "50d1f4d8f368f9007d784072a8d1f322be8d0b0997945c7ff7a9386703ef7b9a",
+   "sameBytes": true
+  },
+  "phase-680.json": {
+   "leftSha256": "e3755f166a5bbf69e09b2c8459c7a4d9e07de3629c34022eb16d5ca26ea32b81",
+   "rightSha256": "e3755f166a5bbf69e09b2c8459c7a4d9e07de3629c34022eb16d5ca26ea32b81",
+   "sameBytes": true
+  },
+  "keep-680.json": {
+   "leftSha256": "c5965883bb096230a50e3c9e3d1d860f24b421ef9b4423c09e3d723184f19b6a",
+   "rightSha256": "c5965883bb096230a50e3c9e3d1d860f24b421ef9b4423c09e3d723184f19b6a",
+   "sameBytes": true
+  },
+  "stop-680.json": {
+   "leftSha256": "586d60dba59ef933318dbab061bece681e75ee3ddcc864f89f045b2c58b11094",
+   "rightSha256": "586d60dba59ef933318dbab061bece681e75ee3ddcc864f89f045b2c58b11094",
+   "sameBytes": true
+  }
+ },
+ "differenceCount": 0,
+ "firstDifferences": [],
+ "originalManifestFilesUnchanged": 8,
+ "comparatorSha256": "c8ddcc7c526dc641af430b048cf9845f7554398c7caf22837da0aade2dc76beb"
+}
