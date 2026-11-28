@@ -1,0 +1,16 @@
+{
+ "atUTC": "2026-11-28T19:02:37.393536+00:00",
+ "pid": 32875,
+ "command": [
+  "python3",
+  "/workspace/Mini/scripts/t1411-freeze-replay.py",
+  "--evidence",
+  "/workspace/Mini/계측/T1411_2026-11-21/infra-recovery-1129",
+  "--runs",
+  "/tmp/t1411/worlds",
+  "--wait"
+ ],
+ "log": "/tmp/t1411/freeze-replay-10.log",
+ "scriptSha256": "4e289f24e45641554374e1c859eb07bf84ab7be5459b90a3590e6400a73c5a81",
+ "scope": "Read-only replay observer and repository evidence capture only; no world or method mutation."
+}

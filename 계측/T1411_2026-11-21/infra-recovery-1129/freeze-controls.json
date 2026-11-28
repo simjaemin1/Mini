@@ -1,0 +1,30 @@
+{
+ "scope": "Retained replay fixture controls only; no world launched or source changed.",
+ "worldsLaunched": 0,
+ "results": {
+  "match": {
+   "exit": 0,
+   "stdout": "{\"complete\": true, \"matched\": {\"ON-1020/t1274-days\": 4, \"ON-1020/t1302-days\": 4, \"ON-1020/t1411-census\": 4, \"OFF-1020/t1274-days\": 2, \"OFF-1020/t1302-days\": 2, \"OFF-1020/t1411-census\": 2}}\n{\"complete\": true, \"matched\": {\"ON-1020/t1274-days\": 4, \"ON-1020/t1302-days\": 4, \"ON-1020/t1411-census\": 4, \"OFF-1020/t1274-days\": 2, \"OFF-1020/t1302-days\": 2, \"OFF-1020/t1411-census\": 2}}\nFrozen replay and manifest verified; no world changed.\n",
+   "stderr": "",
+   "frozen": true
+  },
+  "idempotent": {
+   "exit": 0,
+   "stdout": "{\"complete\": true, \"matched\": {\"ON-1020/t1274-days\": 4, \"ON-1020/t1302-days\": 4, \"ON-1020/t1411-census\": 4, \"OFF-1020/t1274-days\": 2, \"OFF-1020/t1302-days\": 2, \"OFF-1020/t1411-census\": 2}}\nExisting frozen replay verified.\n",
+   "stderr": "",
+   "frozen": true
+  },
+  "changedField": {
+   "exit": 1,
+   "stdout": "{\"complete\": false, \"matched\": {\"ON-1020/t1274-days\": 4, \"ON-1020/t1302-days\": 3, \"ON-1020/t1411-census\": 4, \"OFF-1020/t1274-days\": 2, \"OFF-1020/t1302-days\": 2, \"OFF-1020/t1411-census\": 2}}\n",
+   "stderr": "",
+   "frozen": false
+  },
+  "incompleteLine": {
+   "exit": 2,
+   "stdout": "{\"complete\": false, \"matched\": {\"ON-1020/t1274-days\": 4, \"ON-1020/t1302-days\": 3, \"ON-1020/t1411-census\": 4, \"OFF-1020/t1274-days\": 2, \"OFF-1020/t1302-days\": 2, \"OFF-1020/t1411-census\": 2}}\n",
+   "stderr": "",
+   "frozen": false
+  }
+ }
+}
