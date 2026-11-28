@@ -386,6 +386,16 @@ gate('palisade.material-availability',W,'daily',1284,'if','ⓒ',
     '물리 재료 가용·소비는 유지. 값 문으로 이미 선 행으로 세지 않음',
     '투자 if의 재료 조건과 차감문을 읽음. 엄격한 >와 실제 필요 >=의 차이는 현행 동작 기록이며 이번에 고치지 않음')
 
+expression_origins=OUT/'production-expression-origins.json'
+if expression_origins.exists():
+    ex=json.loads(expression_origins.read_text())
+    assert ex['base']==BASE
+    for g in GATES:
+        if g['id'] in ex['found']:
+            evidence=ex['found'][g['id']]
+            assert evidence['currentExpressionSha256']==g['sourceSha256']
+            g['exactDeclarationFormulaFirstSeen']=evidence
+
 # Render only evidence already read. No completion totals or grades are invented.
 result=dict(status='진행 중: 씨앗 선언 부분 검토. 전수·사용처 분할·초기 출처·실험 미완',
     base=BASE, worldsLaunched=0, productFilesChanged=0,
@@ -403,11 +413,13 @@ for r in ROWS:
     if len(expr)>130: expr=expr[:127]+'…'
     cells=[r['id'],f"`{r['file']}:{r['line']}`",r['classification'],r['meaning'],f'`{expr}`',f"`{p['commit'][:9]}` {p['dateUTC']}",r['state'],f"{r['proposedLift']} / {r['owner']}. {r['note']}"]
     lines.append('| '+' | '.join(c.replace('|','\\|') for c in cells)+' |')
-lines+=['','## 이름 없는 사용처의 부분 검토','','선언과 중복되는 사용처가 있다. 아래 역시 최종 문 총계가 아니다.','',
+lines+=['','## 이름 없는 사용처의 부분 검토','','선언과 중복되는 사용처가 있다. 아래 역시 최종 문 총계가 아니다. 일부 행의 동일 선언·수식 첫 추가는 같은 파일 역사에서 확인한 범위이며, 다른 이름·서식·파일의 더 이른 정책이나 현재 세계의 실측 확정과는 다르다.','',
     '| 행 | 사용처 | 분류 | 무엇을 정하나 | 걷는 뜻·범위 |','|---|---|---|---|---|']
 for r in GATES:
     p=r['lineAttribution']
-    cells=[r['id'],f"`{r['file']}:{r['line']}` `{r['scope']}` / `{p['commit'][:9]}` {p['dateUTC']}",r['classification'],r['meaning'],r['proposedLift']+' / '+r['note']]
+    origin=r.get('exactDeclarationFormulaFirstSeen')
+    origin_note=f" 동일 선언·수식 첫 추가 `{origin['commit'][:9]}` {origin['authorDateUTC']}." if origin else ''
+    cells=[r['id'],f"`{r['file']}:{r['line']}` `{r['scope']}` / `{p['commit'][:9]}` {p['dateUTC']}",r['classification'],r['meaning'],r['proposedLift']+' / '+r['note']+origin_note]
     lines.append('| '+' | '.join(c.replace('|','\\|') for c in cells)+' |')
 cross=json.loads((OUT/'recipe-crosswalk-draft.json').read_text())
 assert len(cross['rows'])==83
