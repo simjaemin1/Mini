@@ -342,6 +342,30 @@ gate('smelt.long-term-gain',E,'smeltTarget',6970,'if','ⓐ (기준가 차익만)
     '양의 부가가치 비교는 유지. 현행 식에 없는 연료·노동·시장 쓰임을 이미 뺐다고 간주하지 않음',
     '순간 시장가 대신 기준가를 쓰는 기존 설계다. 제련 본체가 매 배치 이 문을 다시 묻는 것은 아니다.',
     related=[(6993,'if',None)])
+gate('production.tool-glut',E,'tickVillage',5167,'clamp','ⓑ',
+    '도구가 사용자당 2.5개를 넘으면 한 배 폭에서 석공 도구 산출·재료 사용을 0까지 줄인다',
+    '이 과잉 감산을 0으로 둬 도구 제작 배율은 1. 실제 재료·숙련·마모·별도 노동 목표는 유지',
+    'TOOL_GLUT_X/RAMP 선언의 공통 사용처. 두 선언을 별개 팔로 두 번 세지 않음',prefix='Math.max')
+gate('production.copper-glut',E,'tickVillage',5172,'clamp','ⓑ',
+    '사람당 구리가 4를 넘으면 광석 산출을 줄여 최대 90% 감산한다',
+    '이 구리 비축 감산만 0. 원석·맥·도구·시간의 물리 제약은 유지',
+    'v._metalGlut가 광부 기회비용·피커 값에도 쓰인다. 산출만 바꾸고 저장된 감산을 남기면 같은 행의 해제가 아님',prefix='Math.max')
+gate('production.obsidian-glut',E,'tickVillage',5176,'clamp','ⓑ',
+    '사람당 흑요석이 3을 넘으면 네 개 폭에서 최대 90% 감산한다',
+    '이 재고 과잉 감산만 0. 실제 맥·시간·손 제약 유지',
+    '현행 이 흑요석 직접 산출은 T1188 원석 쪼개기 켬에서 우회된다(:5654). 기본 팔에서 미통과와 코드 삭제를 구분',prefix='Math.max')
+gate('production.jade-glut',E,'tickVillage',5178,'clamp','ⓑ',
+    '사람당 옥이 2를 넘으면 세 개 폭에서 최대 90% 감산한다',
+    '이 재고 과잉 감산만 0. 실제 맥·시간·손 제약 유지',
+    '현행 이 옥 직접 산출은 T1188 원석 쪼개기 켬에서 우회된다(:5656). 기본 팔 미통과는 죽은 수 최종 판정이 아님',prefix='Math.max')
+gate('production.price-saturation-band',E,'tickVillage',5183,'clamp','ⓑ (가격을 읽는 수기 구간)',
+    '산출 그림자가격/기준가가 0.04~0.25이면 생산을 직선으로 0~1배로 만든다',
+    '이 가격 구간 감산만 1배로 우회. 재료·노동·마모·수율 유지',
+    '값을 읽지만 공정 투입비와 비교하는 문은 아님. baseAmt 원재료 소비와 addProduce 감산 순서를 함께 확인해야 함',prefix='Math.max')
+gate('production.saturation-food-guard',E,'tickVillage',5184,'numeric-variable','ⓑ',
+    'SAT_ALWAYS 품목 밖의 가격 감산은 식량 40~80날 여유가 있을 때만 서서히 적용한다',
+    'satMul 안의 식량 여유 조건만 항상 1로 두고 가격 raw는 유지. 병기고가 공유하는 _secF는 바꾸지 않음',
+    '식량 30날 T1419 표와 다른 40/40 식이다. _secF 전체를 바꾸면 S3 무기 실험 범위를 침범한다')
 
 # Render only evidence already read. No completion totals or grades are invented.
 result=dict(status='진행 중: 씨앗 선언 부분 검토. 전수·사용처 분할·초기 출처·실험 미완',

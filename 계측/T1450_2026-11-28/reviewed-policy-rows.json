@@ -4709,6 +4709,174 @@
    },
    "liftImplemented": false,
    "experiment": null
+  },
+  {
+   "id": "production.tool-glut",
+   "file": "sim/economy-sim.js",
+   "line": 5167,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "Math.max(0, Math.min(1, (_toolCov - TOOL_GLUT_X) / TOOL_GLUT_RAMP))",
+   "sourceSha256": "4f201f705fbb4b245c999aaaed898b2c21e444ca281c44acbab4075655d706cb",
+   "classification": "ⓑ",
+   "meaning": "도구가 사용자당 2.5개를 넘으면 한 배 폭에서 석공 도구 산출·재료 사용을 0까지 줄인다",
+   "proposedLift": "이 과잉 감산을 0으로 둬 도구 제작 배율은 1. 실제 재료·숙련·마모·별도 노동 목표는 유지",
+   "note": "TOOL_GLUT_X/RAMP 선언의 공통 사용처. 두 선언을 별개 팔로 두 번 세지 않음",
+   "sourceLine": "  const _toolGlut = Math.max(0, Math.min(1, (_toolCov - TOOL_GLUT_X) / TOOL_GLUT_RAMP));",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "production.copper-glut",
+   "file": "sim/economy-sim.js",
+   "line": 5172,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "Math.max(0, Math.min(0.9, (_cuPC - 4) / 4))",
+   "sourceSha256": "9c7cec31434aeb92bd70697c778967017f2279398e4e2de311c16a1166c7b758",
+   "classification": "ⓑ",
+   "meaning": "사람당 구리가 4를 넘으면 광석 산출을 줄여 최대 90% 감산한다",
+   "proposedLift": "이 구리 비축 감산만 0. 원석·맥·도구·시간의 물리 제약은 유지",
+   "note": "v._metalGlut가 광부 기회비용·피커 값에도 쓰인다. 산출만 바꾸고 저장된 감산을 남기면 같은 행의 해제가 아님",
+   "sourceLine": "  const _metalGlut = Math.max(0, Math.min(0.9, (_cuPC - 4) / 4));",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "production.obsidian-glut",
+   "file": "sim/economy-sim.js",
+   "line": 5176,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "Math.max(0, Math.min(0.9, (_obPC - 3) / 4))",
+   "sourceSha256": "b12799f3ef50f0d65fa7e54c118636930b542c40a6597920eace99e246c3a6d0",
+   "classification": "ⓑ",
+   "meaning": "사람당 흑요석이 3을 넘으면 네 개 폭에서 최대 90% 감산한다",
+   "proposedLift": "이 재고 과잉 감산만 0. 실제 맥·시간·손 제약 유지",
+   "note": "현행 이 흑요석 직접 산출은 T1188 원석 쪼개기 켬에서 우회된다(:5654). 기본 팔에서 미통과와 코드 삭제를 구분",
+   "sourceLine": "  const _obsGlut = Math.max(0, Math.min(0.9, (_obPC - 3) / 4));",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "production.jade-glut",
+   "file": "sim/economy-sim.js",
+   "line": 5178,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "Math.max(0, Math.min(0.9, (_jaPC - 2) / 3))",
+   "sourceSha256": "612c6772e7d89f445ed1897654a6d73493a69d20c926f1862a0c1a7b40e166f8",
+   "classification": "ⓑ",
+   "meaning": "사람당 옥이 2를 넘으면 세 개 폭에서 최대 90% 감산한다",
+   "proposedLift": "이 재고 과잉 감산만 0. 실제 맥·시간·손 제약 유지",
+   "note": "현행 이 옥 직접 산출은 T1188 원석 쪼개기 켬에서 우회된다(:5656). 기본 팔 미통과는 죽은 수 최종 판정이 아님",
+   "sourceLine": "  const _jadeGlut = Math.max(0, Math.min(0.9, (_jaPC - 2) / 3));   // 옥=위세품, 국내 소비 더 적음(낮은 버퍼)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "120158ca3b7ab2487f5799db126432be17a731f0",
+    "dateUTC": "2026-07-10"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "production.price-saturation-band",
+   "file": "sim/economy-sim.js",
+   "line": 5183,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage/<callback>",
+   "expression": "Math.max(0, Math.min(1, (adj - 0.04) / 0.21))",
+   "sourceSha256": "393e3afaadd88d883fd6b6a8785cab787aa86cc275faac5d88602395c2f4f5df",
+   "classification": "ⓑ (가격을 읽는 수기 구간)",
+   "meaning": "산출 그림자가격/기준가가 0.04~0.25이면 생산을 직선으로 0~1배로 만든다",
+   "proposedLift": "이 가격 구간 감산만 1배로 우회. 재료·노동·마모·수율 유지",
+   "note": "값을 읽지만 공정 투입비와 비교하는 문은 아님. baseAmt 원재료 소비와 addProduce 감산 순서를 함께 확인해야 함",
+   "sourceLine": "        const raw = Math.max(0, Math.min(1, (adj - 0.04) / 0.21));   // 글럿이면 0(감산)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "ee63e401444f033bafcad7c20b01a91744580aca",
+    "dateUTC": "2026-06-30"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "production.saturation-food-guard",
+   "file": "sim/economy-sim.js",
+   "line": 5184,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage/<callback>",
+   "expression": "SAT_ALWAYS[r] ? 1 : _secF",
+   "sourceSha256": "41c973e562d5498f6a932569441f1118940bba21c59b914d331182403ea76e31",
+   "classification": "ⓑ",
+   "meaning": "SAT_ALWAYS 품목 밖의 가격 감산은 식량 40~80날 여유가 있을 때만 서서히 적용한다",
+   "proposedLift": "satMul 안의 식량 여유 조건만 항상 1로 두고 가격 raw는 유지. 병기고가 공유하는 _secF는 바꾸지 않음",
+   "note": "식량 30날 T1419 표와 다른 40/40 식이다. _secF 전체를 바꾸면 S3 무기 실험 범위를 침범한다",
+   "sourceLine": "        const sec = SAT_ALWAYS[r] ? 1 : _secF;                        // 무용재는 항상, 가치재는 식량안보 비례",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "ee63e401444f033bafcad7c20b01a91744580aca",
+    "dateUTC": "2026-06-30"
+   },
+   "liftImplemented": false,
+   "experiment": null
   }
  ]
 }
