@@ -16,7 +16,8 @@ const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smel
  '_t1192Preserve','_t860Begin','_t860Dry','cookTarget','pickDeficitJob_rational','_ratCandsOf','_t1260CookStaple',
  'masonTarget','tailorTarget','craftLaborTarget','_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable',
  'productionFormulaOff','mineActOn','foragerYieldsFor','forageActItemsOf',
- 'farmLandBoost','t100EvenRelease','t368EvenRelease','huntActOn','woodActOn','woodFormulaOff','fishActOn']);
+ 'farmLandBoost','t100EvenRelease','t368EvenRelease','huntActOn','woodActOn','woodFormulaOff','fishActOn',
+ 'houseDayBuild','houseCostPerCap','hutEconMaterials','hutEconStage','houseCrewDay','granaryEconMaterials']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -30,6 +31,21 @@ function walk(n){
  }
 }
 walk(ast);for(const n of wanted)if(!functions[n])throw Error('missing '+n);
+const serverFile='server/villages.js',serverSource=relatedSources[serverFile];
+const serverWanted=new Set(['_t400BuildDay','_lifeGranAdd','_t435GranaryDay','_t527BridgeDay','_t1213BridgeNeed','_t1181Task','_t1181Step']);
+function readServer(n){
+ if(!n||!n.type)return;
+ if(n.type==='FunctionDeclaration'&&serverWanted.has(n.id?.name)){
+  const key='server.'+n.id.name;if(functions[key])throw Error('duplicate '+key);
+  functions[key]={file:serverFile,name:n.id.name,line:n.loc.start.line,endLine:n.loc.end.line,
+   sourceSha256:sha(serverSource.slice(n.start,n.end))};
+ }
+ for(const [k,v] of Object.entries(n))if(k!=='loc'){
+  if(Array.isArray(v))v.forEach(readServer);else if(v&&typeof v.type==='string')readServer(v);
+ }
+}
+readServer(acorn.parse(serverSource,{ecmaVersion:'latest',locations:true}));
+for(const name of serverWanted)if(!functions['server.'+name])throw Error('missing server.'+name);
 const rows=[];
 function add(ids,names,range,observation,remaining){
  for(const id of ids)rows.push({id,reviewKind:'partial-static-path-reading',
@@ -138,6 +154,22 @@ add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
 add(['E21'],['smeltFuelTake'],null,
  '숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.',
  'T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.');
+add(['E23','S50'],['houseDayBuild','houseCostPerCap','hutEconMaterials','hutEconStage','houseCrewDay','server._t400BuildDay'],[6221,6274],
+ 'NPC 주거 수식은 주거 결손·식량 여유·일일 상한·재료/침상 한도를 읽으며 직접 주거 편익과 재료/손 가격의 순이익을 견주지 않는다. T400 크루는 정본 단계 재료와 운반/노동 예산을 읽는다. S50의 NPC 혼합 경로만 같이 읽었으며 플레이어 선택 전체를 완료한 판정은 아니다.',
+ '집터 선택·현재 실물/생활층 연결·정본 건축 단계의 모든 입력·플레이어 경로 전체 C/V/실험은 미확정이다. 옛 인당 수식과 실제 집 한 채의 정본 단가를 같은 지급 경로로 세지 않음.');
+add(['E24','S51'],['granaryEconMaterials','server._lifeGranAdd','server._t435GranaryDay','server._t1181Task','server._t1181Step'],null,
+ 'NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.',
+ '실제 저장 수용과 동수 환산의 역할·플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다. G_CAP 물리 해석 보류값은 유지한다.');
+add(['E25','S54'],['server._t527BridgeDay','server._t1213BridgeNeed','server._t1181Task','server._t1181Step'],null,
+ '다리는 미완성 연결 공사에서 정본 단계 재료·여유 크루·운반/노동과 집/영토 뒤 목재 여유를 본다. productionActsBound면 옛 하루 진척을 건너뛰고 몸 도착과 현장 작업 시간이 단계를 올린다. 이 직접 진행 분기의 재료 여유는 공사 순이익 비교와 다르다.',
+ '공사를 처음 선택하는 지름길/관문/다리 유지 편익·플레이어/정본 단계·운반 모듈 전체의 C/V와 실제 실험은 미확정이다. 진행 문만 읽고 다리 선택 전체에 값 문이 없다고 판정하지 않음.');
+for(const [ids,ranges] of [
+ [['E23','S50'],[[18617,18649],[21809,21809]]],
+ [['E24','S51'],[[19294,19338],[20075,20139],[20141,20171]]],
+ [['E25','S54'],[[19370,19379],[19595,19656],[20075,20139],[21811,21811]]]]){
+ for(const id of ids)rows.find(r=>r.id===id).relatedSourceRanges=ranges.map(([a,b])=>({file:serverFile,line:a,endLine:b,
+  sourceSha256:sha(serverSource.split('\n').slice(a-1,b).join('\n'))}));
+}
 add(['E26'],['stoneRealOn','stoneRealPer','derivedInputTarget','toolDepCount','_econOnly','_t1196Begin','_t1196End'],[5843,5867],
  '막석기 자급은 도구 쓰는 사람의 커버리지 SELF_TOOL_COV=0.5 미만과 실제 재료를 본다. T419 켬은 정본 조잡한 석기 투입으로 양을 자르고, 끔은 옛 돌 투입이다. 이 분기는 addProduce를 거치지 않고 tool 재고를 직접 늘리며 공정 손익이나 산출 쓰임 가격을 직접 견주지 않는다. 같은0.5는 derivedInputTarget에서 자급 재료 수요에도 쓰인다.',
  '직접 분기의 C/V 부재와 표준 T1196 작업표 밖임은 아래 범위로 확인했다. 상류 직업·도구 효용·시장 전체 사슬의 최종 판정과 실제 해제 실험은 남았다.0.5의 제조 허용과 재료 수요를 별도 사용처로 나눴고 일일 수율0.02·품질1.1·실제 재료는 유지한다.');
@@ -178,7 +210,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==23||new Set(rows.map(r=>r.id)).size!==23)throw Error('recipe identity coverage');
+if(rows.length!==29||new Set(rows.map(r=>r.id)).size!==29)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',

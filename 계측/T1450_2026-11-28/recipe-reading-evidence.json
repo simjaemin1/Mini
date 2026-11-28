@@ -88,6 +88,34 @@
    "endLine": 2209,
    "sourceSha256": "ba61f5680d30b0b2ab8594825cb44de54f6006f0a2eeef36d68badc25034af15"
   },
+  "hutEconMaterials": {
+   "file": "sim/economy-sim.js",
+   "name": "hutEconMaterials",
+   "line": 2229,
+   "endLine": 2235,
+   "sourceSha256": "ef4f1f9adf3278faa663b7a206a769f2d44e91f6e7b9528249de68c953d515ac"
+  },
+  "hutEconStage": {
+   "file": "sim/economy-sim.js",
+   "name": "hutEconStage",
+   "line": 2236,
+   "endLine": 2240,
+   "sourceSha256": "aca023c08c4fa88ac280979be377911d4507ac566a41a884f5a103c81685d596"
+  },
+  "houseCostPerCap": {
+   "file": "sim/economy-sim.js",
+   "name": "houseCostPerCap",
+   "line": 2244,
+   "endLine": 2250,
+   "sourceSha256": "e04cc48c1022233ea0aeeaea7e8823fbd1e24a8fef1d3187e340182c3ff58322"
+  },
+  "houseDayBuild": {
+   "file": "sim/economy-sim.js",
+   "name": "houseDayBuild",
+   "line": 2255,
+   "endLine": 2262,
+   "sourceSha256": "ac690954064c8d8e0a7f91203f6d3df0984ec8f7165b660ad148c44d8ec214cb"
+  },
   "stoneRealPer": {
    "file": "sim/economy-sim.js",
    "name": "stoneRealPer",
@@ -101,6 +129,20 @@
    "line": 2328,
    "endLine": 2328,
    "sourceSha256": "15f945767ad4c2bde2a47f7d9c7742b22be08cd25d2db1883fb15173b425de1b"
+  },
+  "granaryEconMaterials": {
+   "file": "sim/economy-sim.js",
+   "name": "granaryEconMaterials",
+   "line": 2342,
+   "endLine": 2342,
+   "sourceSha256": "387a63a27b6ab3ebc56aec0d7651ce16449d25224601a452467b7bbbede43eeb"
+  },
+  "houseCrewDay": {
+   "file": "sim/economy-sim.js",
+   "name": "houseCrewDay",
+   "line": 2383,
+   "endLine": 2417,
+   "sourceSha256": "3558680d7c5ab3f69f7af236c64e7c21b70177430e0304e200071656257cabdd"
   },
   "farmLandBoost": {
    "file": "sim/economy-sim.js",
@@ -339,6 +381,55 @@
    "line": 7407,
    "endLine": 7589,
    "sourceSha256": "c5e7d22c2c44dd4b1de9ad085fee02362bbc03584f278c1c3aa8c87aa1af3bae"
+  },
+  "server._t400BuildDay": {
+   "file": "server/villages.js",
+   "name": "_t400BuildDay",
+   "line": 18617,
+   "endLine": 18649,
+   "sourceSha256": "72685e4b338779ff60f086a188744df70721d7ac84c81d2c7923c27044ed289b"
+  },
+  "server._t435GranaryDay": {
+   "file": "server/villages.js",
+   "name": "_t435GranaryDay",
+   "line": 19294,
+   "endLine": 19338,
+   "sourceSha256": "6c70099e51f57f73203084250a187b73b577e380c0983f3fac883fe286f1bc13"
+  },
+  "server._t1213BridgeNeed": {
+   "file": "server/villages.js",
+   "name": "_t1213BridgeNeed",
+   "line": 19370,
+   "endLine": 19379,
+   "sourceSha256": "24d9cf2155f27c818d8053d089109753cf382c7c93a23116ecf933d496ab4a05"
+  },
+  "server._t527BridgeDay": {
+   "file": "server/villages.js",
+   "name": "_t527BridgeDay",
+   "line": 19595,
+   "endLine": 19656,
+   "sourceSha256": "05dbfbc3120b5518d0eebf448fc3d0b0575968942d5fddda23f65fd74fc3c314"
+  },
+  "server._t1181Task": {
+   "file": "server/villages.js",
+   "name": "_t1181Task",
+   "line": 20075,
+   "endLine": 20100,
+   "sourceSha256": "32efd4fc9a0b32bd9a89eed290b3f7b9029b7708dcaedb91ec5f15ddc256a819"
+  },
+  "server._t1181Step": {
+   "file": "server/villages.js",
+   "name": "_t1181Step",
+   "line": 20101,
+   "endLine": 20139,
+   "sourceSha256": "169044a7cf9dcf5b5e11e2cda5d924c034d17197f45db95533ac72b819254306"
+  },
+  "server._lifeGranAdd": {
+   "file": "server/villages.js",
+   "name": "_lifeGranAdd",
+   "line": 20141,
+   "endLine": 20171,
+   "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
   },
   "war.daily": {
    "file": "sim/war-core.js",
@@ -1199,6 +1290,232 @@
    "remaining": "T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.",
    "fullRecipeVerdict": null,
    "experiment": null
+  },
+  {
+   "id": "E23",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "houseDayBuild",
+    "houseCostPerCap",
+    "hutEconMaterials",
+    "hutEconStage",
+    "houseCrewDay",
+    "server._t400BuildDay"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6221,
+    "endLine": 6274,
+    "sourceSha256": "99b0250e6b40e8609228f725e0bb46d80f00df36b313063dbd2e4d60ea72766f"
+   },
+   "directGateObservation": "NPC 주거 수식은 주거 결손·식량 여유·일일 상한·재료/침상 한도를 읽으며 직접 주거 편익과 재료/손 가격의 순이익을 견주지 않는다. T400 크루는 정본 단계 재료와 운반/노동 예산을 읽는다. S50의 NPC 혼합 경로만 같이 읽었으며 플레이어 선택 전체를 완료한 판정은 아니다.",
+   "remaining": "집터 선택·현재 실물/생활층 연결·정본 건축 단계의 모든 입력·플레이어 경로 전체 C/V/실험은 미확정이다. 옛 인당 수식과 실제 집 한 채의 정본 단가를 같은 지급 경로로 세지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 18617,
+     "endLine": 18649,
+     "sourceSha256": "72685e4b338779ff60f086a188744df70721d7ac84c81d2c7923c27044ed289b"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21809,
+     "endLine": 21809,
+     "sourceSha256": "24b50336b35bbfac5633c371f7dd354ee45c244264e92b5d6f4d98802a517e7f"
+    }
+   ]
+  },
+  {
+   "id": "S50",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "houseDayBuild",
+    "houseCostPerCap",
+    "hutEconMaterials",
+    "hutEconStage",
+    "houseCrewDay",
+    "server._t400BuildDay"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6221,
+    "endLine": 6274,
+    "sourceSha256": "99b0250e6b40e8609228f725e0bb46d80f00df36b313063dbd2e4d60ea72766f"
+   },
+   "directGateObservation": "NPC 주거 수식은 주거 결손·식량 여유·일일 상한·재료/침상 한도를 읽으며 직접 주거 편익과 재료/손 가격의 순이익을 견주지 않는다. T400 크루는 정본 단계 재료와 운반/노동 예산을 읽는다. S50의 NPC 혼합 경로만 같이 읽었으며 플레이어 선택 전체를 완료한 판정은 아니다.",
+   "remaining": "집터 선택·현재 실물/생활층 연결·정본 건축 단계의 모든 입력·플레이어 경로 전체 C/V/실험은 미확정이다. 옛 인당 수식과 실제 집 한 채의 정본 단가를 같은 지급 경로로 세지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 18617,
+     "endLine": 18649,
+     "sourceSha256": "72685e4b338779ff60f086a188744df70721d7ac84c81d2c7923c27044ed289b"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21809,
+     "endLine": 21809,
+     "sourceSha256": "24b50336b35bbfac5633c371f7dd354ee45c244264e92b5d6f4d98802a517e7f"
+    }
+   ]
+  },
+  {
+   "id": "E24",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "granaryEconMaterials",
+    "server._lifeGranAdd",
+    "server._t435GranaryDay",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.",
+   "remaining": "실제 저장 수용과 동수 환산의 역할·플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다. G_CAP 물리 해석 보류값은 유지한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19294,
+     "endLine": 19338,
+     "sourceSha256": "6c70099e51f57f73203084250a187b73b577e380c0983f3fac883fe286f1bc13"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20141,
+     "endLine": 20171,
+     "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+    }
+   ]
+  },
+  {
+   "id": "S51",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "granaryEconMaterials",
+    "server._lifeGranAdd",
+    "server._t435GranaryDay",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.",
+   "remaining": "실제 저장 수용과 동수 환산의 역할·플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다. G_CAP 물리 해석 보류값은 유지한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19294,
+     "endLine": 19338,
+     "sourceSha256": "6c70099e51f57f73203084250a187b73b577e380c0983f3fac883fe286f1bc13"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20141,
+     "endLine": 20171,
+     "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+    }
+   ]
+  },
+  {
+   "id": "E25",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "server._t527BridgeDay",
+    "server._t1213BridgeNeed",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "다리는 미완성 연결 공사에서 정본 단계 재료·여유 크루·운반/노동과 집/영토 뒤 목재 여유를 본다. productionActsBound면 옛 하루 진척을 건너뛰고 몸 도착과 현장 작업 시간이 단계를 올린다. 이 직접 진행 분기의 재료 여유는 공사 순이익 비교와 다르다.",
+   "remaining": "공사를 처음 선택하는 지름길/관문/다리 유지 편익·플레이어/정본 단계·운반 모듈 전체의 C/V와 실제 실험은 미확정이다. 진행 문만 읽고 다리 선택 전체에 값 문이 없다고 판정하지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19370,
+     "endLine": 19379,
+     "sourceSha256": "24d9cf2155f27c818d8053d089109753cf382c7c93a23116ecf933d496ab4a05"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 19595,
+     "endLine": 19656,
+     "sourceSha256": "05dbfbc3120b5518d0eebf448fc3d0b0575968942d5fddda23f65fd74fc3c314"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21811,
+     "endLine": 21811,
+     "sourceSha256": "3fd8d4a4a1064155fcc802475dd6eef38b9f9a63d2a5c30ae00b31a869dd4acd"
+    }
+   ]
+  },
+  {
+   "id": "S54",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "server._t527BridgeDay",
+    "server._t1213BridgeNeed",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "다리는 미완성 연결 공사에서 정본 단계 재료·여유 크루·운반/노동과 집/영토 뒤 목재 여유를 본다. productionActsBound면 옛 하루 진척을 건너뛰고 몸 도착과 현장 작업 시간이 단계를 올린다. 이 직접 진행 분기의 재료 여유는 공사 순이익 비교와 다르다.",
+   "remaining": "공사를 처음 선택하는 지름길/관문/다리 유지 편익·플레이어/정본 단계·운반 모듈 전체의 C/V와 실제 실험은 미확정이다. 진행 문만 읽고 다리 선택 전체에 값 문이 없다고 판정하지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19370,
+     "endLine": 19379,
+     "sourceSha256": "24d9cf2155f27c818d8053d089109753cf382c7c93a23116ecf933d496ab4a05"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 19595,
+     "endLine": 19656,
+     "sourceSha256": "05dbfbc3120b5518d0eebf448fc3d0b0575968942d5fddda23f65fd74fc3c314"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21811,
+     "endLine": 21811,
+     "sourceSha256": "3fd8d4a4a1064155fcc802475dd6eef38b9f9a63d2a5c30ae00b31a869dd4acd"
+    }
+   ]
   },
   {
    "id": "E26",
