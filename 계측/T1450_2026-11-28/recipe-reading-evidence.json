@@ -18,6 +18,27 @@
    "endLine": 543,
    "sourceSha256": "80ade1ccf9a91899af683acd4f7beb9a76c9d41713b8383e979a289098c7aa3d"
   },
+  "_t1192Preserve": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1192Preserve",
+   "line": 573,
+   "endLine": 593,
+   "sourceSha256": "9cddf86d8290dedf5ba8129d1da61eb5c98c8a1c457087cff041cd4bf28a7e28"
+  },
+  "_t860Begin": {
+   "file": "sim/economy-sim.js",
+   "name": "_t860Begin",
+   "line": 594,
+   "endLine": 597,
+   "sourceSha256": "eac6488f00a219fe5c5ca9387d21773fc3304febd9cc88acabb9c8d85e345152"
+  },
+  "_t860Dry": {
+   "file": "sim/economy-sim.js",
+   "name": "_t860Dry",
+   "line": 598,
+   "endLine": 607,
+   "sourceSha256": "debd42c200a7ae0aaa531eea764db2d63f10318050e78afbf4746c1b7afe7807"
+  },
   "_t635ShellItem": {
    "file": "sim/economy-sim.js",
    "name": "_t635ShellItem",
@@ -192,7 +213,16 @@
    "id": "E15",
    "reviewKind": "partial-static-path-reading",
    "reviewedFunctions": [
-    "_preserveSurplus"
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -201,15 +231,52 @@
     "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
    },
    "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
-   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
    "fullRecipeVerdict": null,
-   "experiment": null
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860_CATCH_DRY는 문자열1만 켬인 별도 기본끔 경로. 요리사 갈무리 전체가 꺼졌다는 뜻이 아님.",
+    "fishVariant": "T1192의 fish/인식 어종은 실제 소금 여유만으로 말림/절임을 고른다. 두 산출의 상대값·소금 기회비용은 직접 견주지 않음. exactPreserve=true는 일반 satMul·건강·세금 등의 경로 앞에서 정량 보존량을 더하고 돌아간다."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ]
   },
   {
    "id": "E16",
    "reviewKind": "partial-static-path-reading",
    "reviewedFunctions": [
-    "_preserveSurplus"
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -218,15 +285,52 @@
     "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
    },
    "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
-   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
    "fullRecipeVerdict": null,
-   "experiment": null
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860의 CATCH_FROM은 어부/사냥꾼만이며 이 과실/남새 행의 호출자로 세지 않음.",
+    "outputVariant": "비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ]
   },
   {
    "id": "E17",
    "reviewKind": "partial-static-path-reading",
    "reviewedFunctions": [
-    "_preserveSurplus"
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -235,15 +339,52 @@
     "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
    },
    "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
-   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
    "fullRecipeVerdict": null,
-   "experiment": null
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860_CATCH_DRY는 문자열1만 켬인 별도 기본끔 경로. 요리사 갈무리 전체가 꺼졌다는 뜻이 아님.",
+    "outputVariant": "비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ]
   },
   {
    "id": "E18",
    "reviewKind": "partial-static-path-reading",
    "reviewedFunctions": [
-    "_preserveSurplus"
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry"
    ],
    "sourceRange": {
     "file": "sim/economy-sim.js",
@@ -252,9 +393,37 @@
     "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
    },
    "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
-   "remaining": "어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
    "fullRecipeVerdict": null,
-   "experiment": null
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860의 CATCH_FROM은 어부/사냥꾼만이며 이 과실/남새 행의 호출자로 세지 않음.",
+    "outputVariant": "비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ]
   },
   {
    "id": "E20",

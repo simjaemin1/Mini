@@ -12,7 +12,8 @@ const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
 const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
  '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
  'jobCapacity','weaponsmithTarget','opportunityCost','stoneRealOn','stoneRealPer','derivedInputTarget',
- 'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init']);
+ 'toolDepCount','_econOnly','_t1196Begin','_t1196End','_t635ShellItem','_t635Init',
+ '_t1192Preserve','_t860Begin','_t860Dry']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -39,6 +40,22 @@ add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake
 add(['E15','E16','E17','E18'],['_preserveSurplus'],[5438,5438],
  '갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.',
  '어종별 _t1192Preserve 전이 호출·로트·T877 열량 변환과 직업 선택까지의 최종 판정은 남았다. T1419 식량 문은 기존 표를 인용한다.');
+for(const id of ['E15','E16','E17','E18']){
+ const r=rows.find(r=>r.id===id);
+ r.reviewedFunctions.push('_t860Begin','_t860Dry');
+ r.directDecisionReview={costComparison:false,useValueComparison:false,
+  scope:'직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.',
+  sharedGate:'식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.',
+  catchDryVariant:'T860_CATCH_DRY는 문자열1만 켬인 별도 기본끔 경로. 요리사 갈무리 전체가 꺼졌다는 뜻이 아님.'};
+ r.remaining='직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.';
+ r.relatedSourceRanges=[[553,554],[5327,5338],[5663,5663]].map(([a,b])=>({file,line:a,endLine:b,
+  sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
+ if(!['E15','E17'].includes(id))r.directDecisionReview.catchDryVariant='T860의 CATCH_FROM은 어부/사냥꾼만이며 이 과실/남새 행의 호출자로 세지 않음.';
+ if(id==='E15'){
+  r.reviewedFunctions.push('_t1192Preserve');
+  r.directDecisionReview.fishVariant='T1192의 fish/인식 어종은 실제 소금 여유만으로 말림/절임을 고른다. 두 산출의 상대값·소금 기회비용은 직접 견주지 않음. exactPreserve=true는 일반 satMul·건강·세금 등의 경로 앞에서 정량 보존량을 더하고 돌아간다.';
+ }else r.directDecisionReview.outputVariant='비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음.';
+}
 add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
  '숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.',
  '공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.');
