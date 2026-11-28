@@ -108,6 +108,8 @@ for name, meaning, removal, note in [
     ('WAR_UTIL_TH','최선 원정 기대효용이 1.5를 넘어야 출정한다','기대효용 비교의 수기 양의 문턱만 0. 기대효용 계산 유지','원정 이익·사상 위험을 계산한다는 것과 문턱 1.5의 출처를 구분'),
 ]: add(name,W,'ⓑ',meaning,removal,note=note)
 add('WAR_RATION',W,'ⓓ','군대 한 사람이 하루 식량 환산 한 단위를 먹는다','물리 소모율. 해제 실험 없음',note='실제 왕복 군량 cap과 장부 적재가 읽는다')
+add('WAR_PAL_WOOD',W,'ⓓ','목책 방어 투자 한 번에 목재 40을 낸다','물리 재료량은 유지. 위협 판단·방어 상한과 분리',note='목재 개수 확인과 시장값/노동 대비 방어 편익 비교는 다름. 랩에도 사본이 있다')
+add('WAR_PAL_MAX',W,'ⓑ 후보 (방어 물리 해석 미확정)','목책 방어 투자 누적을 0.35에서 멈춘다','방어 한계가 물리인지 투자 정책인지 출처를 확인한 뒤 해제 뜻 확정',state='현행 war-core.daily. 준비 분류·걷기 미구현',note='상한 걷기와 물리 재료40·회당 방어0.12를 함께 바꾸지 않음. 최종 물리/정책 분류와 실험은 남음')
 for name in ('_warBRONZE_TIN_MIN_PC','_warBRONZE_TIN_MIN_ABS'):
     add(name,W,'ⓑ','전쟁 편성의 청동 자격에 econ과 같은 주석 재고 문턱을 따로 둔다',
         'S3 T1449 소관. 중복 선언 표에 두고 걷기 실험 제외',owner='S3 T1449',
@@ -145,6 +147,7 @@ for name, meaning, removal in [
 
 add('G_STOCK_CAP',S,'ⓓ','곳간 한 동의 물리 저장 수용 칸을 60으로 둔다','물리 공간 수용. 해제 실험 제외',state='서버 생활층',note='18952줄에서 저장 가능한 곳간을 고름. 곳간 최대 개수 G_MAX와 분리')
 add('G_CAP',S,'ⓓ (물리 보수적 가정·확인 중)','곳간 한 동의 명목 식량 수용 2500. 랩은 실제 수용에 쓰고 서버는 건설 동수 환산에 쓴다','수용값은 유지. 건설 최소 1·최대 G_MAX는 별도 정책 행에서 걷는다',state='물리 제외 해석 질문 중. 답 전에는 수용을 유지',note='랩 전쟁 27152줄 실제 수용 / 서버 20156줄 건설 환산. 서버 수확칸 수용은 별도 G_STOCK_CAP=60. 수용과 목표를 같은 상수 변경으로 섞지 않음')
+add('PV_MAX',S,'ⓑ','플레이어가 세운 마을 수를 기본 VILLAGE_MAX=20에서 막는다','창설 개수 거절 문만 우회. NPC 초기 시딩·부지·재료·마을 간 이격은 유지',state='플레이어 창설 API. 랩 자동 판에서 미통과 가능',note='기본 VILLAGE_MAX와 시딩의 opts.max/seedAll은 별개. PVILLAGE_MAX에 Infinity 문자열을 주면 parseInt가 NaN이므로 그런 팔을 만들지 않음. 실제 라이브 env는 미확인')
 
 for name, meaning in [
     ('CLOTH_WEAR_PC','하루 사람당 옷 0.004벌이 닳는다'),
@@ -366,6 +369,22 @@ gate('production.saturation-food-guard',E,'tickVillage',5184,'numeric-variable',
     'SAT_ALWAYS 품목 밖의 가격 감산은 식량 40~80날 여유가 있을 때만 서서히 적용한다',
     'satMul 안의 식량 여유 조건만 항상 1로 두고 가격 raw는 유지. 병기고가 공유하는 _secF는 바꾸지 않음',
     '식량 30날 T1419 표와 다른 40/40 식이다. _secF 전체를 바꾸면 S3 무기 실험 범위를 침범한다')
+gate('player-village.count-limit',S,'foundPlayerVillage',3876,'if','ⓑ',
+    '플레이어 마을이 PV_MAX개면 새 마을 창설을 거절한다',
+    '이 개수 거절만 우회하고 신원·실제 부지·이격·재료·도구 검사는 유지',
+    '플레이어 수동 선택(S53) 경로다. 자동 랩에서 이 문을 안 지나는 것을 죽은 수로 판정하지 않음')
+gate('palisade.threat-floor',W,'daily',1284,'if','ⓑ',
+    '약탈 위험·최대 원한 중 큰 값이 0.35를 넘어야 목책에 투자한다',
+    '복합 조건 중 위협 문턱만 우회. 실제 목재와 별도 방어 상한 유지',
+    '같은 복합 if의 조건별 부분 검토다. 목재 수량·방어 편익 비교를 한 식으로 간주하지 않음')
+gate('palisade.defense-limit',W,'daily',1284,'if','ⓑ 후보 (물리 해석 미확정)',
+    '누적 목책 방어가 0.35 아래일 때만 더 투자하고 결과도 0.35로 자른다',
+    '물리/투자 정책 출처 확인 뒤 정함. 상한 검사와 갱신 clamp 양쪽을 함께 다뤄야 함',
+    'WAR_PAL_MAX 선언의 사용처. 현재는 분류 후보이며 걷기 팔·결과 없음')
+gate('palisade.material-availability',W,'daily',1284,'if','ⓒ',
+    '목재가 40보다 많아야 40을 빼고 목책 방어를 0.12 늘린다',
+    '물리 재료 가용·소비는 유지. 값 문으로 이미 선 행으로 세지 않음',
+    '투자 if의 재료 조건과 차감문을 읽음. 엄격한 >와 실제 필요 >=의 차이는 현행 동작 기록이며 이번에 고치지 않음')
 
 # Render only evidence already read. No completion totals or grades are invented.
 result=dict(status='진행 중: 씨앗 선언 부분 검토. 전수·사용처 분할·초기 출처·실험 미완',

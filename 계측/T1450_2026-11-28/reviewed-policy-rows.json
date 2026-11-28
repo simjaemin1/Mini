@@ -1662,6 +1662,78 @@
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
   {
+   "id": "W.WAR_PAL_WOOD",
+   "file": "sim/war-core.js",
+   "line": 72,
+   "endLine": 72,
+   "name": "WAR_PAL_WOOD",
+   "expression": "40",
+   "sourceSha256": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
+   "classification": "ⓓ",
+   "meaning": "목책 방어 투자 한 번에 목재 40을 낸다",
+   "proposedLift": "물리 재료량은 유지. 위협 판단·방어 상한과 분리",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "목재 개수 확인과 시장값/노동 대비 방어 편익 비교는 다름. 랩에도 사본이 있다",
+   "declarationLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
+   "lineAttribution": {
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "dateUTC": "2026-07-12",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/war-core.js",
+    "name": "WAR_PAL_WOOD",
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "authorISO": "2026-07-12T12:47:15+09:00",
+    "authorDateUTC": "2026-07-12",
+    "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
+    "addedLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
+    "addedLineSha256": "886e1664a69ddf08c00e08701edb25011e88c71ccf129dcdcaf846207012b532"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "W.WAR_PAL_MAX",
+   "file": "sim/war-core.js",
+   "line": 72,
+   "endLine": 72,
+   "name": "WAR_PAL_MAX",
+   "expression": "0.35",
+   "sourceSha256": "a976726b1d1bda3e1f271287f3aa7229ca3204ff8bf9cb2b581c610b9c811bef",
+   "classification": "ⓑ 후보 (방어 물리 해석 미확정)",
+   "meaning": "목책 방어 투자 누적을 0.35에서 멈춘다",
+   "proposedLift": "방어 한계가 물리인지 투자 정책인지 출처를 확인한 뒤 해제 뜻 확정",
+   "state": "현행 war-core.daily. 준비 분류·걷기 미구현",
+   "owner": "GPT 1",
+   "note": "상한 걷기와 물리 재료40·회당 방어0.12를 함께 바꾸지 않음. 최종 물리/정책 분류와 실험은 남음",
+   "declarationLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
+   "lineAttribution": {
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "dateUTC": "2026-07-12",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/war-core.js",
+    "name": "WAR_PAL_MAX",
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "authorISO": "2026-07-12T12:47:15+09:00",
+    "authorDateUTC": "2026-07-12",
+    "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
+    "addedLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
+    "addedLineSha256": "886e1664a69ddf08c00e08701edb25011e88c71ccf129dcdcaf846207012b532"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "W._warBRONZE_TIN_MIN_PC",
    "file": "sim/war-core.js",
    "line": 86,
@@ -3134,6 +3206,42 @@
     "subject": "T4 곳간 증설 런타임(_granAdd 링) — 재고 비례로 마을이 곳간을 실제로 더 짓는다",
     "addedLine": "const G_CAP = 2500, G_MAX = 8, G_BUILDD = 6;",
     "addedLineSha256": "7e7e01372ae7bdacc92704d48a678534ada19d0a71ebedc314f3d67e312837dc"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "S.PV_MAX",
+   "file": "server/villages.js",
+   "line": 3866,
+   "endLine": 3866,
+   "name": "PV_MAX",
+   "expression": "Math.max(0, parseInt(process.env.PVILLAGE_MAX || String(VILLAGE_MAX), 10))",
+   "sourceSha256": "906c22d10d4d743eca59b6ff493474717546ab216ad04a9cd5b4f931b42da200",
+   "classification": "ⓑ",
+   "meaning": "플레이어가 세운 마을 수를 기본 VILLAGE_MAX=20에서 막는다",
+   "proposedLift": "창설 개수 거절 문만 우회. NPC 초기 시딩·부지·재료·마을 간 이격은 유지",
+   "state": "플레이어 창설 API. 랩 자동 판에서 미통과 가능",
+   "owner": "GPT 1",
+   "note": "기본 VILLAGE_MAX와 시딩의 opts.max/seedAll은 별개. PVILLAGE_MAX에 Infinity 문자열을 주면 parseInt가 NaN이므로 그런 팔을 만들지 않음. 실제 라이브 env는 미확인",
+   "declarationLine": "const PV_MAX = Math.max(0, parseInt(process.env.PVILLAGE_MAX || String(VILLAGE_MAX), 10));   // 플레이어 마을 상한(기본 = NPC 상한과 같은 수)",
+   "lineAttribution": {
+    "commit": "380c5d2217f753c6f6c0735fbded2e33b1d4397e",
+    "dateUTC": "2026-08-03",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "server/villages.js",
+    "name": "PV_MAX",
+    "commit": "380c5d2217f753c6f6c0735fbded2e33b1d4397e",
+    "authorISO": "2026-08-03T06:57:56Z",
+    "authorDateUTC": "2026-08-03",
+    "subject": "배치 12 — 마을 건립 완성: 식량이 사람을 부른다 + 길드 재고 UI",
+    "addedLine": "const PV_MAX = Math.max(0, parseInt(process.env.PVILLAGE_MAX || String(VILLAGE_MAX), 10));   // 플레이어 마을 상한(기본 = NPC 상한과 같은 수)",
+    "addedLineSha256": "7758d95009da2398f9045d24610738cfc5212dc73394fb002f51b6e77f1ab28e"
    },
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
@@ -4874,6 +4982,118 @@
    "lineAttribution": {
     "commit": "ee63e401444f033bafcad7c20b01a91744580aca",
     "dateUTC": "2026-06-30"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "player-village.count-limit",
+   "file": "server/villages.js",
+   "line": 3876,
+   "scope": "foundPlayerVillage",
+   "sourceScope": "foundPlayerVillage",
+   "expression": "pvNow >= PV_MAX",
+   "sourceSha256": "3f2d26394bc4b60c8e9ff24169d0baca85b34cadede59a59343ce480c34a6e17",
+   "classification": "ⓑ",
+   "meaning": "플레이어 마을이 PV_MAX개면 새 마을 창설을 거절한다",
+   "proposedLift": "이 개수 거절만 우회하고 신원·실제 부지·이격·재료·도구 검사는 유지",
+   "note": "플레이어 수동 선택(S53) 경로다. 자동 랩에서 이 문을 안 지나는 것을 죽은 수로 판정하지 않음",
+   "sourceLine": "  if (pvNow >= PV_MAX) return { ok: false, err: `이 세상이 감당할 수 있는 새 마을 수를 넘었습니다(${pvNow}/${PV_MAX}).` };",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "server/villages.js",
+    "name": "foundPlayerVillage",
+    "line": 3868,
+    "endLine": 4008,
+    "sourceSha256": "d2ad37d0bb40cfbf4d0151db64b5ce7c7d5c97c140ed3edb0c3d2c4f0c32ad8c"
+   },
+   "lineAttribution": {
+    "commit": "dcb4ebd01a840c0a1439d18d0d58ffb256d79ff9",
+    "dateUTC": "2026-11-03"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "palisade.threat-floor",
+   "file": "sim/war-core.js",
+   "line": 1284,
+   "scope": "daily",
+   "sourceScope": "daily",
+   "expression": "Math.max(e._banditRisk || 0, mx) > 0.35 && (e.storage.wood || 0) > WAR_PAL_WOOD && (e._palisade || 0) < WAR_PAL_MAX",
+   "sourceSha256": "cfc008efca21db4749124e7af63cfb70a579482b9881b61bd407836a7d0b71ab",
+   "classification": "ⓑ",
+   "meaning": "약탈 위험·최대 원한 중 큰 값이 0.35를 넘어야 목책에 투자한다",
+   "proposedLift": "복합 조건 중 위협 문턱만 우회. 실제 목재와 별도 방어 상한 유지",
+   "note": "같은 복합 if의 조건별 부분 검토다. 목재 수량·방어 편익 비교를 한 식으로 간주하지 않음",
+   "sourceLine": "      if (Math.max(e._banditRisk || 0, mx) > 0.35 && (e.storage.wood || 0) > WAR_PAL_WOOD && (e._palisade || 0) < WAR_PAL_MAX) { e.storage.wood -= WAR_PAL_WOOD; e._palisade = Math.min(WAR_PAL_MAX, (e._palisade || 0) + 0.12); st.palisade++; log(day, vil.name + ' 목책 증축(방어+' + ((e._palisade * 100) | 0) + '%)'); }",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/war-core.js",
+    "name": "daily",
+    "line": 1272,
+    "endLine": 1373,
+    "sourceSha256": "925c65792fcee8e07f28e1101fcbe623c38dce471948479479a0e05a7bec3b3e"
+   },
+   "lineAttribution": {
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "palisade.defense-limit",
+   "file": "sim/war-core.js",
+   "line": 1284,
+   "scope": "daily",
+   "sourceScope": "daily",
+   "expression": "Math.max(e._banditRisk || 0, mx) > 0.35 && (e.storage.wood || 0) > WAR_PAL_WOOD && (e._palisade || 0) < WAR_PAL_MAX",
+   "sourceSha256": "cfc008efca21db4749124e7af63cfb70a579482b9881b61bd407836a7d0b71ab",
+   "classification": "ⓑ 후보 (물리 해석 미확정)",
+   "meaning": "누적 목책 방어가 0.35 아래일 때만 더 투자하고 결과도 0.35로 자른다",
+   "proposedLift": "물리/투자 정책 출처 확인 뒤 정함. 상한 검사와 갱신 clamp 양쪽을 함께 다뤄야 함",
+   "note": "WAR_PAL_MAX 선언의 사용처. 현재는 분류 후보이며 걷기 팔·결과 없음",
+   "sourceLine": "      if (Math.max(e._banditRisk || 0, mx) > 0.35 && (e.storage.wood || 0) > WAR_PAL_WOOD && (e._palisade || 0) < WAR_PAL_MAX) { e.storage.wood -= WAR_PAL_WOOD; e._palisade = Math.min(WAR_PAL_MAX, (e._palisade || 0) + 0.12); st.palisade++; log(day, vil.name + ' 목책 증축(방어+' + ((e._palisade * 100) | 0) + '%)'); }",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/war-core.js",
+    "name": "daily",
+    "line": 1272,
+    "endLine": 1373,
+    "sourceSha256": "925c65792fcee8e07f28e1101fcbe623c38dce471948479479a0e05a7bec3b3e"
+   },
+   "lineAttribution": {
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "palisade.material-availability",
+   "file": "sim/war-core.js",
+   "line": 1284,
+   "scope": "daily",
+   "sourceScope": "daily",
+   "expression": "Math.max(e._banditRisk || 0, mx) > 0.35 && (e.storage.wood || 0) > WAR_PAL_WOOD && (e._palisade || 0) < WAR_PAL_MAX",
+   "sourceSha256": "cfc008efca21db4749124e7af63cfb70a579482b9881b61bd407836a7d0b71ab",
+   "classification": "ⓒ",
+   "meaning": "목재가 40보다 많아야 40을 빼고 목책 방어를 0.12 늘린다",
+   "proposedLift": "물리 재료 가용·소비는 유지. 값 문으로 이미 선 행으로 세지 않음",
+   "note": "투자 if의 재료 조건과 차감문을 읽음. 엄격한 >와 실제 필요 >=의 차이는 현행 동작 기록이며 이번에 고치지 않음",
+   "sourceLine": "      if (Math.max(e._banditRisk || 0, mx) > 0.35 && (e.storage.wood || 0) > WAR_PAL_WOOD && (e._palisade || 0) < WAR_PAL_MAX) { e.storage.wood -= WAR_PAL_WOOD; e._palisade = Math.min(WAR_PAL_MAX, (e._palisade || 0) + 0.12); st.palisade++; log(day, vil.name + ' 목책 증축(방어+' + ((e._palisade * 100) | 0) + '%)'); }",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/war-core.js",
+    "name": "daily",
+    "line": 1272,
+    "endLine": 1373,
+    "sourceSha256": "925c65792fcee8e07f28e1101fcbe623c38dce471948479479a0e05a7bec3b3e"
+   },
+   "lineAttribution": {
+    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+    "dateUTC": "2026-07-12"
    },
    "liftImplemented": false,
    "experiment": null
