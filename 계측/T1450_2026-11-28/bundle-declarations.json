@@ -27,6 +27,27 @@
    "initializerSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b"
   },
   {
+   "id": "V.TRAVEL_DAY_MIN",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 396,
+   "bundleLine": 21711,
+   "initializerSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+  },
+  {
+   "id": "V.TRAVEL_DAY_MAX",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 397,
+   "bundleLine": 21712,
+   "initializerSha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+  },
+  {
+   "id": "V.ARRIVE_BAIL_FRAC",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 1422,
+   "bundleLine": 22737,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
    "id": "E.LUX_V1_ADJ_MAX",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 355,

@@ -126,6 +126,114 @@
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
   {
+   "id": "V.TRAVEL_DAY_MIN",
+   "file": "sim/economy-sim-v2.js",
+   "line": 396,
+   "endLine": 396,
+   "name": "TRAVEL_DAY_MIN",
+   "expression": "3",
+   "sourceSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+   "classification": "ⓑ (선언만 남음)",
+   "meaning": "옛 이동 최소3날 이름이 남아 있다",
+   "proposedLift": "현행 네 조사 파일의 선언 외 참조가 없어 활성 이동 문 해제 실험에서 제외",
+   "state": "조사한 네 파일에서 선언만 확인. 현재 이동 일수는 거리/속도 반올림과 최소1",
+   "owner": "GPT 1",
+   "note": "이름의3·7을 현행 이동 상하한으로 세지 않음. travelDaysForDistance의 최소1·속도·시계는 별도이며 이 행에서 바꾸지 않음",
+   "declarationLine": "const TRAVEL_DAY_MIN = 3;",
+   "lineAttribution": {
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "dateUTC": "2026-06-03",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "TRAVEL_DAY_MIN",
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "authorISO": "2026-06-03T20:11:55+09:00",
+    "authorDateUTC": "2026-06-03",
+    "subject": "Phase 4d-13: economy-sim-v2 zone 통합 — 진짜 부분균형 시장 모델 (Lewis·Heckscher-Ohlin·Solow)",
+    "addedLine": "const TRAVEL_DAY_MIN = 3;",
+    "addedLineSha256": "f04da8ee9cdf519322e3eb4e5508c8d5a3f968430f9551b7824a4244dffbf297"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "V.TRAVEL_DAY_MAX",
+   "file": "sim/economy-sim-v2.js",
+   "line": 397,
+   "endLine": 397,
+   "name": "TRAVEL_DAY_MAX",
+   "expression": "7",
+   "sourceSha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+   "classification": "ⓑ (선언만 남음)",
+   "meaning": "옛 이동 최대7날 이름이 남아 있다",
+   "proposedLift": "현행 네 조사 파일의 선언 외 참조가 없어 활성 이동 문 해제 실험에서 제외",
+   "state": "조사한 네 파일에서 선언만 확인. 현재 이동 일수는 거리/속도 반올림과 최소1",
+   "owner": "GPT 1",
+   "note": "이름의3·7을 현행 이동 상하한으로 세지 않음. travelDaysForDistance의 최소1·속도·시계는 별도이며 이 행에서 바꾸지 않음",
+   "declarationLine": "const TRAVEL_DAY_MAX = 7;",
+   "lineAttribution": {
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "dateUTC": "2026-06-03",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "TRAVEL_DAY_MAX",
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "authorISO": "2026-06-03T20:11:55+09:00",
+    "authorDateUTC": "2026-06-03",
+    "subject": "Phase 4d-13: economy-sim-v2 zone 통합 — 진짜 부분균형 시장 모델 (Lewis·Heckscher-Ohlin·Solow)",
+    "addedLine": "const TRAVEL_DAY_MAX = 7;",
+    "addedLineSha256": "bf11fe4ee47d2ba3a8b34c86ba579913730c548ffe7ee54d1d9005e6a88823fc"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "V.ARRIVE_BAIL_FRAC",
+   "file": "sim/economy-sim-v2.js",
+   "line": 1422,
+   "endLine": 1422,
+   "name": "ARRIVE_BAIL_FRAC",
+   "expression": "0.5",
+   "sourceSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84",
+   "classification": "ⓑ (값을 읽는 수기 비율)",
+   "meaning": "도착 매출이 출발 가치의 절반 미만일 때 손절 분기를 연다",
+   "proposedLift": "바구니와 옛 단품 도착 사용처를 별도 팔로 나누어 비율만0. 실제 짐·약탈·세금·가격·시장 수용 유지",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "바구니는 짐째 귀환하고 단품은 대체 목적지 탐색/귀환한다. 단품의 재경로2회와 대체 매출1.3배 문은 별도 정책이며 바구니는 T1136 또는 world 주입 조건부",
+   "declarationLine": "const ARRIVE_BAIL_FRAC = 0.5;   // 도착 손절 문턱(종전 `_caravanArrive` 의 0.5 에 이름만 — 수익 < 출발 값 × 이 몫이면 빈손 귀환 · 바구니 도착이 같은 수를 읽는다)",
+   "lineAttribution": {
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "dateUTC": "2026-11-04",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "ARRIVE_BAIL_FRAC",
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "authorISO": "2026-11-04T00:02:57Z",
+    "authorDateUTC": "2026-11-04",
+    "subject": "[승인 대기 · T1136] 바구니 교역 · 캐러밴 = 몸 걸음(소수 날 · 밤에도 걷기) · 짐은 kg — 손잡이 `T1136_BASKET`(끔 기본) · 끔 = 서버 기준선 3/3 · 랩 3시드 바이트 같음 · 켬 판은 짐 113 → 3.4kg · 인구 −21 ~ −35% · 빈 마을 17 ~ 24(800날) — 묶는 것은 몸 짐이 아니라 한계 값",
+    "addedLine": "const ARRIVE_BAIL_FRAC = 0.5;   // 도착 손절 문턱(종전 `_caravanArrive` 의 0.5 에 이름만 — 수익 < 출발 값 × 이 몫이면 빈손 귀환 · 바구니 도착이 같은 수를 읽는다)",
+    "addedLineSha256": "43b5ce2a97eb91cdde71cb61943dce928da3c4bb6e02c3a274e73d323107a731"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.LUX_V1_ADJ_MAX",
    "file": "sim/economy-sim.js",
    "line": 355,
@@ -5285,6 +5393,62 @@
     "line": 1344,
     "endLine": 1400,
     "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+   },
+   "lineAttribution": {
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "dateUTC": "2026-11-04"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.basket-arrival-bail",
+   "file": "sim/economy-sim-v2.js",
+   "line": 1862,
+   "scope": "_t1136Arrive",
+   "sourceScope": "_t1136Arrive",
+   "expression": "full * (1 - TAU) < sunk * ARRIVE_BAIL_FRAC",
+   "sourceSha256": "a84c95b7933811f2407b93afcd9efb7314faa94da154c8da273b5bd0542087f4",
+   "classification": "ⓑ (값을 읽는 수기 비율)",
+   "meaning": "바구니 전량의 세후 매출이 출발 가치의0.5배 미만이면 남은 짐을 들고 귀환한다",
+   "proposedLift": "이 비교의0.5만0으로 내려 양의 매출에 대한 절반 문을 걷는다. 실제 잔량·세금·시장의 매입 곡선·귀로 시계 유지",
+   "note": "T1136 바구니 선택 조건부. 현행은 다른 마을로 재경로하지 않는다. 로그의 빈손이라는 글자를 물량 소멸로 읽지 않음",
+   "sourceLine": "  if (full * (1 - TAU) < sunk * ARRIVE_BAIL_FRAC) {",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_t1136Arrive",
+    "line": 1843,
+    "endLine": 1939,
+    "sourceSha256": "391e50272199202079445948532a66cf1cdbc9e3cdaa467e39bf21ba8f63ca27"
+   },
+   "lineAttribution": {
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "dateUTC": "2026-11-04"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.single-arrival-bail",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2529,
+   "scope": "_caravanArrive",
+   "sourceScope": "_caravanArrive",
+   "expression": "expectedRevenue < sunkCost * ARRIVE_BAIL_FRAC && rerouted < 2",
+   "sourceSha256": "5b76591481fd401cabe563341e992b498313a5fc7e94b4fcaee06134f853465a",
+   "classification": "ⓑ (값을 읽는 수기 비율)",
+   "meaning": "단품 세후 매출이 출발 가치의0.5배 미만이고 재경로2회 미만이면 대안을 찾거나 짐째 귀환한다",
+   "proposedLift": "이 사용처의0.5만0. 재경로 횟수·대안의1.3배 이익 문·실제 재고·세금·운반비는 유지",
+   "note": "조건의 재경로2회는 횟수만 자르는 대신 손절 분기 전체를 막는다. 두 문을 동시에 걷거나 항상 무매출 귀환한다고 가정하지 않음",
+   "sourceLine": "    if (expectedRevenue < sunkCost * ARRIVE_BAIL_FRAC && rerouted < 2) {   // ★[T1136] 문턱 수에 이름(0.5 그대로 · 바구니 도착이 같은 수를 읽는다)",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_caravanArrive",
+    "line": 2504,
+    "endLine": 2634,
+    "sourceSha256": "342ee5d71180733f8c7ad4d04d8f4901cf40d79a551c334fb32a0d408db95b97"
    },
    "lineAttribution": {
     "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
