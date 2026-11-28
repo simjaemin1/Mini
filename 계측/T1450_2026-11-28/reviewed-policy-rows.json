@@ -482,11 +482,11 @@
    "expression": "40",
    "sourceSha256": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
    "classification": "ⓑ",
-   "meaning": "가죽 생활품 생산을 인구 40명부터 허용한다",
-   "proposedLift": "성숙 인구 문만 제거. 원재료·마모·수율은 유지",
+   "meaning": "모시·가죽 제품·의복 품질 효과의 성숙 문턱을 인구40명으로 둔다",
+   "proposedLift": "모시 생산·가죽 블록·품질 효과 사용처별 분리. 상수 전체0 치환 금지",
    "state": "기본 경로",
    "owner": "GPT 1",
-   "note": "모시 이름이지만 가죽 생활품 블록도 이 문을 공유함",
+   "note": "가죽 블록 안에는 생산·판매 전환뿐 아니라 물리 마모·충족률 갱신도 있다. 생산만 걷는 팔의 경계를 먼저 확정",
    "declarationLine": "const RAMIE_MIN_POP = 40;    // ★모시 성숙 게이트 — 고급 직물은 정착 완료·잉여 공동체가 짠다(개척기 프론티어는 식량 사활). 개척 취약 궤적(콜로니 250~450f) 무교란 = 505 knife-edge 보호(고증: 잉여사회 고급 직물). ※60 시도는 202 chaos로 오히려 −(571→527) 기각",
    "lineAttribution": {
     "commit": "78a59471c7818257f09a7189269b53f1fcc26789",
@@ -3246,6 +3246,78 @@
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
   {
+   "id": "E.LEATHER_GOODS_WEAR",
+   "file": "sim/economy-sim.js",
+   "line": 3951,
+   "endLine": 3951,
+   "name": "LEATHER_GOODS_WEAR",
+   "expression": "0.005",
+   "sourceSha256": "07e17407c7918077774d46219a18f93114e778efe79c5e70ffffcc9784c2e75e",
+   "classification": "ⓓ",
+   "meaning": "가죽 생활품이 하루 사람당0.005만큼 닳는다",
+   "proposedLift": "물리로 분류. 해제 실험 없음",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "물리량의 수치 타당성을 이 카드가 새로 채택하는 것은 아님",
+   "declarationLine": "const LEATHER_GOODS_WEAR = 0.005;   // 1인 일 마모 — ~160일 수명(신발 닳음·깔개 교체). 이 흐름이 hide 실드레인의 지속률(글럿 평형을 끌어내림)",
+   "lineAttribution": {
+    "commit": "b3fead9ca9a6672e226e127a0a20fd5a375adb80",
+    "dateUTC": "2026-07-12",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "LEATHER_GOODS_WEAR",
+    "commit": "b3fead9ca9a6672e226e127a0a20fd5a375adb80",
+    "authorISO": "2026-07-13T01:51:32+09:00",
+    "authorDateUTC": "2026-07-12",
+    "subject": "econ: 가죽 제품(leather goods) comfort 산업 채택 — hide 글럿 진짜 sink(감사 v2). ★hide→leather 무두질은 form 전환(순소비 불변·202 571→48 붕괴)이라 기각 → 의류·갑옷 밖 ADDITIVE 소비=가죽제품(신·용기·침구·끈) 실사용. 마을 필드(비교역 comfort)라 knife-edge 수입드레인 없음(모시·무두질 붕괴 진범=교역성 실증). 잉여 hide→제품→건강/행복 comfort, 성숙+잉여 게이트. 고증: hide 글럿=realistic 사냥잉여(소멸 아닌 USE가 처방). 스위트 21/22@1000 소멸0·siege 6종·LT19·양 랩. @1500 로컬 확정 요망",
+    "addedLine": "const LEATHER_GOODS_WEAR = 0.005;   // 1인 일 마모 — ~160일 수명(신발 닳음·깔개 교체). 이 흐름이 hide 실드레인의 지속률(글럿 평형을 끌어내림)",
+    "addedLineSha256": "4359dbd1675d3be23fe19be2ca8538a3696afca24caa14afdd73931920cb9cba"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "E.TAN_YIELD",
+   "file": "sim/economy-sim.js",
+   "line": 3956,
+   "endLine": 3956,
+   "name": "TAN_YIELD",
+   "expression": "0.85",
+   "sourceSha256": "1e181f0934d441445f03ff51c972ef44275b830c10a80401e53b27bf5baf327a",
+   "classification": "ⓓ",
+   "meaning": "생가죽에서 생활품으로 바꿀 때 수율0.85를 쓴다",
+   "proposedLift": "물리로 분류. 해제 실험 없음",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "물리량의 수치 타당성을 이 카드가 새로 채택하는 것은 아님",
+   "declarationLine": "const TAN_YIELD = 0.85;             // 무두질 수율 — 생가죽→가죽제품 무게 손실(다듬기·재단)",
+   "lineAttribution": {
+    "commit": "b3fead9ca9a6672e226e127a0a20fd5a375adb80",
+    "dateUTC": "2026-07-12",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "TAN_YIELD",
+    "commit": "b3fead9ca9a6672e226e127a0a20fd5a375adb80",
+    "authorISO": "2026-07-13T01:51:32+09:00",
+    "authorDateUTC": "2026-07-12",
+    "subject": "econ: 가죽 제품(leather goods) comfort 산업 채택 — hide 글럿 진짜 sink(감사 v2). ★hide→leather 무두질은 form 전환(순소비 불변·202 571→48 붕괴)이라 기각 → 의류·갑옷 밖 ADDITIVE 소비=가죽제품(신·용기·침구·끈) 실사용. 마을 필드(비교역 comfort)라 knife-edge 수입드레인 없음(모시·무두질 붕괴 진범=교역성 실증). 잉여 hide→제품→건강/행복 comfort, 성숙+잉여 게이트. 고증: hide 글럿=realistic 사냥잉여(소멸 아닌 USE가 처방). 스위트 21/22@1000 소멸0·siege 6종·LT19·양 랩. @1500 로컬 확정 요망",
+    "addedLine": "const TAN_YIELD = 0.85;             // 무두질 수율 — 생가죽→가죽제품 무게 손실(다듬기·재단)",
+    "addedLineSha256": "8edf71a4b5d6c324f50908f752437f3e06f3926cff708153a50eb32fc5b9761a"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.CLOTH_WEAR_PC",
    "file": "sim/economy-sim.js",
    "line": 3970,
@@ -5436,6 +5508,90 @@
    "lineAttribution": {
     "commit": "f6890ac70f5c091915fde2f3b7382e77d287ad54",
     "dateUTC": "2026-09-13"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "ramie.maturity-production",
+   "file": "sim/economy-sim.js",
+   "line": 5720,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "v.npcs.length < RAMIE_MIN_POP",
+   "sourceSha256": "1c3513248e0bedc234f59703b94121bb853a6ba8af50317e014b59e999963134",
+   "classification": "ⓑ",
+   "meaning": "인구40명 미만이면 모시 부산물을 만들지 않는다",
+   "proposedLift": "모시 생산의 인구 문만 우회. 원재료·산출 수율·별도 비축 목표·의복 품질 효과는 유지",
+   "note": "같은 RAMIE_MIN_POP를 읽는 가죽 블록/품질 효과와 다른 팔이다",
+   "sourceLine": "            if (v.npcs.length < RAMIE_MIN_POP) continue;   // 미성숙 마을(개척기) 모시 안 짬 — 콜로니 취약 궤적 무교란",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "78a59471c7818257f09a7189269b53f1fcc26789",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "leather.maturity-block",
+   "file": "sim/economy-sim.js",
+   "line": 6001,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "N >= RAMIE_MIN_POP",
+   "sourceSha256": "b72216fd56aab52ae9762893119984bc54af89b09b3e907fc24656c03d6f93d6",
+   "classification": "ⓑ (마모·충족률과 결합)",
+   "meaning": "인구40명부터 가죽 제품 생산·판매용 무두질·마모·충족률 갱신 블록을 실행한다",
+   "proposedLift": "생산/판매 성숙 문과 물리 마모·충족률을 먼저 분리해 해제 뜻 확정. 블록 전체 무조건 실행으로 정의하지 않음",
+   "note": "LEATHER_GOODS_WEAR와 TAN_YIELD는 물리로 유지. 인구가40밑으로 내려간 옛 재고/충족률도 따로 확인해야 함. 아직 팔 미정·미구현",
+   "sourceLine": "  if (N >= RAMIE_MIN_POP) {",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "b3fead9ca9a6672e226e127a0a20fd5a375adb80",
+    "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "cloth-quality.maturity-effect",
+   "file": "sim/economy-sim.js",
+   "line": 141,
+   "scope": "_computeVillageStats",
+   "sourceScope": "_computeVillageStats",
+   "expression": "N >= RAMIE_MIN_POP",
+   "sourceSha256": "b72216fd56aab52ae9762893119984bc54af89b09b3e907fc24656c03d6f93d6",
+   "classification": "ⓑ (효과의 인구 자격)",
+   "meaning": "인구40명부터 옷 품질의 추가 한랭 건강·행복 효과를 받는다",
+   "proposedLift": "생산 인구 문과 섞지 않고 이 효과 자격만 별도 정의. 보온·한랭·품질·마모 계수는 바꾸지 않음",
+   "note": "물리 계수를 걷는 행이 아니다. 선언 이름만 보고 모시 생산과 함께 풀지 않음. 카드 최종 범위·실험은 계속 검토",
+   "sourceLine": "    if (N >= RAMIE_MIN_POP) {",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "_computeVillageStats",
+    "line": 68,
+    "endLine": 157,
+    "sourceSha256": "750a4a8cf89228070d58b04da719c7498a11ec49b246510a04e2cf900b6d8cbd"
+   },
+   "lineAttribution": {
+    "commit": "4e38ae42ede8823be95ed0a3bfc053a811005a7b",
+    "dateUTC": "2026-07-12"
    },
    "liftImplemented": false,
    "experiment": null
