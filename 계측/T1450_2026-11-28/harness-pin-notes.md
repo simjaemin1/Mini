@@ -16,4 +16,4 @@
 
 거짓 양성도 가른다. `test-npc-clothes.js:151`의 CLOTH_WEAR_PC 언급은 설명 문자열이며, 단언은 시각 장착으로 곳간을 두 번 깎지 않았는지다. 이름 언급 한 건을 숫자 핀 한 건으로 세지 않는다.
 
-기계 검색 범위는 바탕의 scripts 직하 `test-*.js/cjs/mjs` 507개다(`harness-files.txt`). 선언 이름과 관련 함수 이름이 나오는 파일은 51개, 그 안의 단언 후보는 65개였고 AST 문법 해석 오류는 0개다. **숫자 핀 65개·하네스 51개 통과라는 뜻이 아니다.** 목록은 `harness-reference-index.json.gz`, 재현 도구는 `index-harness-references.cjs`다. 이름을 안 적은 숫자·동적 별명·다른 확장자/경로의 하네스까지 전수 완료했다는 주장도 아니다.
+기계 검색 범위는 바탕의 scripts 직하 `test-*.js/cjs/mjs` 507개다(`harness-files.txt`). 선언 이름과 관련 함수 이름이 나오는 파일은 51개, 그 안의 단언 후보는 66개였고 AST 문법 해석 오류는 0개다. **숫자 핀 66개·하네스 51개 통과라는 뜻이 아니다.** 목록은 `harness-reference-index.json.gz`, 재현 도구는 `index-harness-references.cjs`다. 이름을 안 적은 숫자·동적 별명·다른 확장자/경로의 하네스까지 전수 완료했다는 주장도 아니다.

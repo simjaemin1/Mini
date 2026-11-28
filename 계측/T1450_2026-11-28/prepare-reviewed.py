@@ -87,6 +87,10 @@ for name, meaning, removal, note in [
     ('STONE_NET_STOCK','도구가 무너지지 않도록 돌 0.2를 남기는 안전망을 둔다','돌 바닥 보호 사용처별 해제. 원재료 존재·지질 조건은 유지','STONE_NET 기본 켬. 수출도 정본을 읽음. 이 절대량과 인당 목표를 혼동하지 않음'),
 ]: add(name,E,'ⓑ',meaning,removal,note=note)
 
+add('TRADE_SPARE_UTIL',V,'ⓑ','동시 교역에 유휴 일손의 11%만 쓴다','동시 교역 사용처의 수기 예산을 걷고 실제 사람이 있는지·원정 손익은 유지',note='spareCap의 최소 한 명·위기 추가 동원도 같은 상한 계산에 얽힘. 사용처 행과 중복 계수하지 않음')
+add('EFFDEM_SHARE',V,'ⓑ','세계 재고의 인구 비례 몫 1.5배까지만 비생존재 목표를 허용한다','유효 수요 목표의 세계 재고 몫 상한만 제거. 실제 살 수 있는 재고는 유지',note='희망 목표와 실제 거래 가능한 물량을 분리')
+add('FORWARD_PRICE_MARGIN',V,'ⓐ','출발 판단에서 도착지 값에 0.95를 곱해 보수적으로 견준다','값 견줌의 예측 계수. 독립 걷기 행인지 최종 문 분류에서 대조',note='고정 재고 목표와 다른 가격 가정이다. 이 값의 현재 세계 실측 근거는 추적 중')
+
 add('COPPER_DERIV_DAYS',E,'ⓑ','구리 파생수요를 대장장이 30날 조업 재고로 환산한다',
     '이미 꺼진 COPPER_DERIV 경로는 해제 실험 제외',state='COPPER_DERIV=1 또는 T1333_ALLOY_ORDER=1; 둘 다 기본 끔',note='_alloyDeriv의 30날을 공유함. 사용처의 catchup 분모까지 0·∞로 바꾸지 않음')
 
@@ -153,7 +157,7 @@ for name, meaning in [
 ]: add(name,E,'ⓓ',meaning,'물리로 분류. 해제 실험 없음',note='물리량의 수치 타당성을 이 카드가 새로 채택하는 것은 아님')
 
 GATES = []
-def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix=None):
+def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix=None,related=()):
     hits=[x for x in CANDIDATES if (x['file'],x['scope'].split('/')[0],x['line'],x['kind'])==(file,scope,line,kind) and (prefix is None or x['source'].startswith(prefix))]
     assert len(hits)==1, (id,len(hits))
     x=hits[0]; p=PROV['files'][file][line-1]
@@ -161,7 +165,13 @@ def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix
     assert len(context)==1, (id,context)
     GATES.append(dict(id=id,file=file,line=line,scope=scope,sourceScope=x['scope'],expression=x['source'],
         sourceSha256=x['sourceSha256'],classification=category,meaning=meaning,proposedLift=removal,note=note,
+        sourceLine=(ROOT/file).read_text().splitlines()[line-1],relatedUseSites=[],
         contextFunction=context[0],lineAttribution=dict(commit=p[1],dateUTC=p[2]),liftImplemented=False,experiment=None))
+    for other_line,other_kind,other_prefix in related:
+        candidates=[v for v in CANDIDATES if (v['file'],v['scope'].split('/')[0],v['line'],v['kind'])==(file,scope,other_line,other_kind) and (other_prefix is None or v['source'].startswith(other_prefix))]
+        assert len(candidates)==1,(id,other_line,len(candidates))
+        v=candidates[0]
+        GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256']))
 
 gate('house.food-slack',E,'houseDayBuild',2258,'numeric-variable','ⓑ',
     '집 증축 노동을 식량 40/25날 경계로 1/0.5/0.15배로 나눈다',
@@ -259,6 +269,57 @@ gate('switch.one-unarmed',E,'autoSwitchJob',7791,'action-call','ⓑ',
     '무기 없는 전사가 많아도 첫 한 명만 식량직으로 바꾸고 반환한다',
     '동일 조건을 통과하는 무장 불가 전사의 한 명 반환 제한만 제거',
     '이 무기 연결 행은 S3 T1449 소관 걷기에서 제외. 실제 무기·개인 쿨다운은 유지')
+
+gate('export.population-buffer',V,'_exportCandidatesV2',1353,'numeric-variable','ⓑ',
+    '수출 후보의 기본 목표를 인구×0.8×원석 몫 이상으로 둔다',
+    '인구 비례 바닥만 0. 실제 소비 몫·종자·식량 보호·물량 제약 유지',
+    '자본재·무기·주석 등은 아래 별도 keep/thresh가 덮어쓰므로 모든 재화의 비축이 사라지는 팔이 아님')
+gate('export.food-margin-band',V,'_exportCandidatesV2',1356,'numeric-assignment','ⓑ',
+    '식량은 목표의 1.2배를 남기고 1.4배가 넘어야 수출 후보로 둔다',
+    '추가 여유 두 배수만 1로. 기존 생존 목표는 T1419 참조로 남긴다',
+    '식량 30날 전수와 중복 계수하지 않음. 겨울·빚·T1384 보호는 별도',prefix='target * 1.2',
+    related=[(1356,'numeric-assignment','target * 1.4')])
+gate('export.capital-band',V,'_exportCandidatesV2',1357,'numeric-assignment','ⓑ',
+    '도구·옷은 사용자 수 대신 인구×1.2를 남기고 인구×1.5부터 수출한다',
+    '이 자본재 보유·출발 목표만 0. 실제 가용 재고를 넘겨 싣지 않는 물리 제약 유지',
+    'v1 도구 목표 사용자×1.15·v2 값 목표 사용자×1 또는 옷 N×1.2와 다른 사용처',prefix='N * 1.2',
+    related=[(1357,'numeric-assignment','N * 1.5')])
+gate('export.other-band',V,'_exportCandidatesV2',1362,'numeric-assignment','ⓑ',
+    '그 밖 재화는 목표의 0.5배를 남기고 0.8배부터 수출한다',
+    '이 일반재 보유·출발 목표만 0. 종자·식량·돌·실재고 제약은 유지',
+    '후보의 최소 수량 1과 실제 적재 수량을 함께 추적해야 가용 재고 보존을 유지함',prefix='target * 0.5',
+    related=[(1362,'numeric-assignment','target * 0.8')])
+gate('trade.nearest-candidates',V,'tickTradeV2Steps',2051,'selection-limit','ⓑ',
+    '정상 교역 상대를 가까운 20곳까지만 후보로 둔다',
+    '목록 20곳 절단만 해제. 실제 정보 거리·길·도착지 조건 유지',
+    '타 존 목록의 같은 20곳 절단도 함께. 숫자가 같다는 이유로 다른 거리 문과 합치지 않음',
+    related=[(2063,'selection-limit',None)])
+gate('trade.distance-prefilter',V,'tickTradeV2Steps',2048,'numeric-variable','ⓑ',
+    '교역 후보 목록을 만들 때 거리 행렬 최대 범위의 절반으로 미리 거른다',
+    '절반 사전 거름만 ∞. 뒤의 world.infoRange와 실제 경로 제약 유지')
+gate('trade.available-traders',V,'tickTradeV2Steps',2025,'numeric-variable','ⓑ',
+    '동시 교역 인원을 유휴 인구×0.11로 묶되 최소 한 명과 위기 추가 동원을 허용한다',
+    '수기 동시 상한만 해제. 실제 원정 가능한 사람·물량·손익 문이 종료를 정하게 한다',
+    'TRADE_SPARE_UTIL 선언과 같은 정책. world.spareCapFn 주입과 바구니 갈래도 함께 대조 필요')
+gate('trade.minimum-population',V,'tickTradeV2Steps',2017,'if','ⓑ',
+    '인구 두 명 미만인 마을은 교역 출발 판단을 하지 않는다',
+    '한 명도 판단하게 하되 사람이 없는 마을은 유지. 실제 원정 인원 존재·손익 조건 유지')
+gate('trade.one-item-destination',V,'tickTradeV2Steps',2100,'if','ⓑ',
+    '같은 날 같은 품목을 같은 마을로 두 번 보내지 않는다',
+    '이미 보냈다는 배제만 걷고 갱신된 재고·값·사람·손익을 다시 견준다',
+    '시장 예약을 대신하는 제한인지 T1384·T1136 갈래와 대조. 한 번 보낸 금액을 지우지 않음')
+gate('trade.positive-profit',V,'tickTradeV2Steps',2119,'if','ⓐ',
+    '양의 단위 교역 이익×물량인 후보만 남긴다',
+    '이미 값 견줌. 목표 해제 뒤에도 운반비·기대 손실 비교 유지')
+gate('trade.opportunity-cost',V,'tickTradeV2Steps',2154,'if','ⓐ',
+    '왕복 기간 동안 포기할 일 값보다 교역 이익이 커야 떠난다',
+    '이미 값 견줌. 손 값의 수기 대리값·여유 할인 0.5의 근거는 별도 추적',
+    '재료비·시간·위험을 읽는다는 것과 입력 함수가 완전한 값이라는 주장을 구분')
+gate('price.after-departure-buffer',V,'tickTradeV2Steps',2169,'numeric-variable','ⓑ',
+    'T726 끔 출발 직후 가격은 인구×max(0.5×원석몫, 효용×1.2)를 보유 목표로 재사용한다',
+    '이 보유 버퍼만 0. 기존 소비 목표·가격 하한·실제 재고는 유지',
+    '둘째 화물 출발 직후 사본도 같은 팔에서 처리. 결정·정산·부패 목표와 별도',
+    prefix='N * Math.max',related=[(2229,'numeric-variable','N * Math.max')])
 
 # Render only evidence already read. No completion totals or grades are invented.
 result=dict(status='진행 중: 씨앗 선언 부분 검토. 전수·사용처 분할·초기 출처·실험 미완',

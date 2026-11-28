@@ -216,6 +216,27 @@
    "initializerSha256": "44896b09365746b5f7167ee4d64988a38f7f4628803cbf86224e74eeb7c69e9d"
   },
   {
+   "id": "V.TRADE_SPARE_UTIL",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 406,
+   "bundleLine": 21721,
+   "initializerSha256": "375878499e83ada12843c974233da73ff8677f75b5dd179df322ec75cca64483"
+  },
+  {
+   "id": "V.EFFDEM_SHARE",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 589,
+   "bundleLine": 21904,
+   "initializerSha256": "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+  },
+  {
+   "id": "V.FORWARD_PRICE_MARGIN",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 2006,
+   "bundleLine": 23321,
+   "initializerSha256": "22fa3ce4995af8d96fcd771f0e1f5d74d8a98f36c3eec8e95bdf7524926b0141"
+  },
+  {
    "id": "E.COPPER_DERIV_DAYS",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 6819,

@@ -1086,6 +1086,114 @@
    "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
   },
   {
+   "id": "V.TRADE_SPARE_UTIL",
+   "file": "sim/economy-sim-v2.js",
+   "line": 406,
+   "endLine": 406,
+   "name": "TRADE_SPARE_UTIL",
+   "expression": "0.11",
+   "sourceSha256": "375878499e83ada12843c974233da73ff8677f75b5dd179df322ec75cca64483",
+   "classification": "ⓑ",
+   "meaning": "동시 교역에 유휴 일손의 11%만 쓴다",
+   "proposedLift": "동시 교역 사용처의 수기 예산을 걷고 실제 사람이 있는지·원정 손익은 유지",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "spareCap의 최소 한 명·위기 추가 동원도 같은 상한 계산에 얽힘. 사용처 행과 중복 계수하지 않음",
+   "declarationLine": "const TRADE_SPARE_UTIL = 0.11;",
+   "lineAttribution": {
+    "commit": "cd32dae4ec2374a33539bed1abe4a2dea67d87af",
+    "dateUTC": "2026-07-01",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "TRADE_SPARE_UTIL",
+    "commit": "cd32dae4ec2374a33539bed1abe4a2dea67d87af",
+    "authorISO": "2026-07-01T11:04:23Z",
+    "authorDateUTC": "2026-07-01",
+    "subject": "교역: 연속화 + 여유노동 창발 동시성(하드캡·3일게이트 폐지)",
+    "addedLine": "const TRADE_SPARE_UTIL = 0.11;",
+    "addedLineSha256": "64b912b9126c57cce3e0c475b8a902ac519c9f79a76e2352dfe73d8fa0094dd0"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "V.EFFDEM_SHARE",
+   "file": "sim/economy-sim-v2.js",
+   "line": 589,
+   "endLine": 589,
+   "name": "EFFDEM_SHARE",
+   "expression": "1.5",
+   "sourceSha256": "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725",
+   "classification": "ⓑ",
+   "meaning": "세계 재고의 인구 비례 몫 1.5배까지만 비생존재 목표를 허용한다",
+   "proposedLift": "유효 수요 목표의 세계 재고 몫 상한만 제거. 실제 살 수 있는 재고는 유지",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "희망 목표와 실제 거래 가능한 물량을 분리",
+   "declarationLine": "const EFFDEM_SHARE = 1.5;   // 인구 비례 몫의 이 배수까지만 목표로 삼는다",
+   "lineAttribution": {
+    "commit": "e205b0bdfa1a9b768ce5a217b244bd7b7310df8f",
+    "dateUTC": "2026-07-31",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "EFFDEM_SHARE",
+    "commit": "e205b0bdfa1a9b768ce5a217b244bd7b7310df8f",
+    "authorISO": "2026-07-31T19:01:56Z",
+    "authorDateUTC": "2026-07-31",
+    "subject": "유효수요 — 구할 수 없는 것을 목표로 삼지 않는다 [재민 지적]",
+    "addedLine": "const EFFDEM_SHARE = 1.5;   // 인구 비례 몫의 이 배수까지만 목표로 삼는다",
+    "addedLineSha256": "7d7fae3db027a3b4d961ef64390e9a4635e30a7d15290346ee593cea27645d8e"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "V.FORWARD_PRICE_MARGIN",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2006,
+   "endLine": 2006,
+   "name": "FORWARD_PRICE_MARGIN",
+   "expression": "0.95",
+   "sourceSha256": "22fa3ce4995af8d96fcd771f0e1f5d74d8a98f36c3eec8e95bdf7524926b0141",
+   "classification": "ⓐ",
+   "meaning": "출발 판단에서 도착지 값에 0.95를 곱해 보수적으로 견준다",
+   "proposedLift": "값 견줌의 예측 계수. 독립 걷기 행인지 최종 문 분류에서 대조",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "고정 재고 목표와 다른 가격 가정이다. 이 값의 현재 세계 실측 근거는 추적 중",
+   "declarationLine": "  const FORWARD_PRICE_MARGIN = 0.95; // 도착 시 가격 5% 낮을 거라 가정 (forward discount)",
+   "lineAttribution": {
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "dateUTC": "2026-06-03",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "FORWARD_PRICE_MARGIN",
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "authorISO": "2026-06-03T20:11:55+09:00",
+    "authorDateUTC": "2026-06-03",
+    "subject": "Phase 4d-13: economy-sim-v2 zone 통합 — 진짜 부분균형 시장 모델 (Lewis·Heckscher-Ohlin·Solow)",
+    "addedLine": "  const FORWARD_PRICE_MARGIN = 0.95; // 도착 시 가격 5% 낮을 거라 가정 (forward discount)",
+    "addedLineSha256": "86d431d9854952ced682ee444de51f273f3dc0e8b4b82162ab936c76d3fee7b5"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.COPPER_DERIV_DAYS",
    "file": "sim/economy-sim.js",
    "line": 6819,
@@ -3295,6 +3403,8 @@
    "meaning": "집 증축 노동을 식량 40/25날 경계로 1/0.5/0.15배로 나눈다",
    "proposedLift": "식량 여유 배수만 1. 결손·재료·크루 제약은 유지",
    "note": "40/25의 두 경계를 한 여유 노동 함수로 분류. T1437·T1452 대체 경로는 기본 끔이며 별도 행으로 대조 중",
+   "sourceLine": "  const slack = T1452_READS.house ? t1452Slack(v, fe > N * 40 ? 1.0 : (fe > N * 25 ? 0.5 : 0.15))   // ★[T1452 재는 팔 'house'] 창 안 골을 바로(끔 = 아래 줄)",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "houseDayBuild",
@@ -3321,6 +3431,8 @@
    "meaning": "집 결손과 인구 비례 일일 증축 한도 중 작은 쪽만 짓는다",
    "proposedLift": "일일 한도만 ∞. 유한 집 결손은 유지",
    "note": "HOUSE_BUILD_MAX의 사용처. 선언 행과 문 수를 중복하지 않음",
+   "sourceLine": "  return Math.min(houseTarget - v.housing, N * HOUSE_BUILD_MAX * slack);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "houseDayBuild",
@@ -3347,6 +3459,8 @@
    "meaning": "별도 버퍼를 안 주면 사용자 수의 1.15배를 장인 비축 목표로 둔다",
    "proposedLift": "각 호출 품목에서 재고 목표와 보충 흐름을 분리한 후 정의",
    "note": "옷은 1.2처럼 호출자가 덮어쓴다. 기본값만 바꾸고 모두 걷었다고 할 수 없음",
+   "sourceLine": "  const buffer = (opts.buffer != null) ? opts.buffer : 1.15;",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "craftLaborTarget",
@@ -3373,6 +3487,8 @@
    "meaning": "부족 재고를 기본 50날에 채울 장인 수로 환산한다",
    "proposedLift": "재고 따라잡기 항을 0으로 걷고 마모 보충 흐름만 남기는 후보",
    "note": "목표를 무한대로 올리는 실험과 뜻이 다름. 실제 호출자의 60날 등도 별도 기록",
+   "sourceLine": "  const catchup = opts.catchup || 50;",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "craftLaborTarget",
@@ -3399,6 +3515,8 @@
    "meaning": "노동 필요량의 산출 분모를 최소 0.05로 간주한다",
    "proposedLift": "0 산출에서 나눗셈을 정의한 뒤 실험 의미 확정",
    "note": "계산 안정화 의도라도 실제 충원량을 바꾸므로 물리 수율로 숨기지 않음",
+   "sourceLine": "  const out = Math.max(0.05, dailyOut);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "craftLaborTarget",
@@ -3425,6 +3543,8 @@
    "meaning": "목표 재고가 모자라면 계산 필요량이 작아도 장인을 최소 한 명 둔다",
    "proposedLift": "최소 한 명만 제거. Math.round(need)·마모 보충은 유지",
    "note": "",
+   "sourceLine": "  return (stock < desired) ? Math.max(1, Math.round(need)) : Math.round(need);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "craftLaborTarget",
@@ -3451,6 +3571,8 @@
    "meaning": "도구 사용자 네 명 이상인 마을에 석공 한 명을 보장한다",
    "proposedLift": "도구 사용자 수에 따른 한 명 바닥만 제거. 기존 base 계산 유지",
    "note": "",
+   "sourceLine": "  return Math.max(td >= 4 ? 1 : 0, base);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "masonTarget",
@@ -3477,6 +3599,8 @@
    "meaning": "인구가 식량 자리의 85%에 차기 전에는 금고 영토 확장을 안 한다",
    "proposedLift": "85% 진입 문만 우회. 매 칸 비용·편익·재료 검사는 유지",
    "note": "",
+   "sourceLine": "  if (N / Math.max(1, slotK) < 0.85) return;",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "tryExpandTerritory",
@@ -3503,6 +3627,8 @@
    "meaning": "금고 영토 구매를 하루 EXPAND_CELLS_PER_DAY번만 검사한다",
    "proposedLift": "반복 횟수만 해제. 유한 재료·불리한 수익에서 종료 검증",
    "note": "숫자 리터럴이 없는 반복 조건도 수집해야 포착됨",
+   "sourceLine": "  for (let ci = 0; ci < EXPAND_CELLS_PER_DAY; ci++) {",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "tryExpandTerritory",
@@ -3529,6 +3655,8 @@
    "meaning": "일일 한계 편익×365날이 확장 비용을 넘는지 견준다",
    "proposedLift": "ⓐ 값 견줌과 ⓑ 회수기한을 분리해 실험",
    "note": "고정 정적 환산값과 T1426의 동적 값 경로도 구분",
+   "sourceLine": "    if (mbDaily * EXPAND_PAYBACK_DAYS < mcFoodEq) return;   // 한계지가 투자가치 없음 → 확장 정지(하드캡 아님: 지형·가격이 결정)",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "tryExpandTerritory",
@@ -3555,6 +3683,8 @@
    "meaning": "그 칸의 식량·목재·석재가 금고에 있는지 확인한다",
    "proposedLift": "재료 존재 문은 유지. 걷기 대상 아님",
    "note": "부족하면 _treasuryTopUp의 별도 구매 문으로 간다",
+   "sourceLine": "    if (v.treasury.food < cellFood || v.treasury.wood < cellWood || v.treasury.stone < cellStone) {",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "tryExpandTerritory",
@@ -3581,6 +3711,8 @@
    "meaning": "농사가 안 되는 마을도 먹을 것이 6날 넘을 때만 기근 블록에서 광부를 고른다",
    "proposedLift": "기본 경로의 6날 문만 우회. 광맥·자리·농사 불가 조건 유지",
    "note": "T1437·T1452를 켠 대체 경로는 별도 기록. 식량 30날 T1419 전수와 구분",
+   "sourceLine": "    if (_cantFarm && (_A52 ? _A52.minW >= 0 : foodEquiv > N * (T1437_READS.mine ? t1437Read(v, 6, 'mine') : 6))) {   // ★[T1437 재는 팔 'mine'] 같은 자(끔 = 6)",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "pickDeficitJob_rational",
@@ -3607,6 +3739,8 @@
    "meaning": "풍부한 광맥도 먹을 것 18날 초과·광부 4% 미만일 때만 기근 중 광부를 고른다",
    "proposedLift": "18날 경계와 4% 노동 몫을 별도 해제 행으로 분할 예정",
    "note": "둘을 동시에 걷은 결과를 각 수의 단독 효과로 보고하지 않음",
+   "sourceLine": "    if (richVein && (_A52 ? _A52.minW >= _A52.buf : foodEquiv > N * (T1437_READS.mine ? t1437Read(v, 18, 'mine') : 18)) && mineLabor < N * 0.04 && hasSlot(v, 'miner', cap, counts)) return 'miner';   // ★[T1437 재는 팔 'mine'] 같은 자(끔 = 18)",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "pickDeficitJob_rational",
@@ -3633,6 +3767,8 @@
    "meaning": "인구가 요구하는 집 수×600+1500칸을 NPC 영토 천장으로 둔다",
    "proposedLift": "천장 비교만 우회. 땅 소유·물리 자리·구매 비용·노동은 유지",
    "note": "6명 집 정원과 단층은 물리 정본. 토지 할당 600/1500과 분리. 랩 미호출을 죽은 문으로 판정하지 않음",
+   "sourceLine": "  if (T579_CAP_HOUSE === '2') return Math.ceil(pop / (VL.HOUSE_CAP_PER_FLOOR * VL.HOUSE_MAX_FLOORS)) * VL.TERR_PER_LOT + VL.TERR_CORE;",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "server/villages.js",
     "name": "_terrCap",
@@ -3659,6 +3795,8 @@
    "meaning": "촌장이 세운 마을은 NPC 인구 기반 영토 천장 대상에서 뺀다",
    "proposedLift": "촌장 예외 유지. 걷기 대상 아님",
    "note": "유효 객체 검사도 같은 조기 반환문에 있으므로 정책 예외와 기술 검사를 최종 표에서 구분",
+   "sourceLine": "  if (!T538_TERR_CAP || !vil || !vil.econ || vil.econ.founder || !vil._terrSet) return false;",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "server/villages.js",
     "name": "_terrCapBound",
@@ -3685,6 +3823,8 @@
    "meaning": "결정 가격의 사치재 보유 목표만 인구×0.08로 더하고 일반재 기본 버퍼는 0으로 둔다",
    "proposedLift": "사치재 보유 항만 0. 실제 소비·파생수요·재료 사용은 유지",
    "note": "LUX_TARGET_PC의 사용처. 정산 경로의 일반재 버퍼와 같다고 가정하지 않음",
+   "sourceLine": "    const buffer = ORNAMENTAL[r] ? N * LUX_TARGET_PC : 0;",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim-v2.js",
     "name": "_targetV2",
@@ -3711,6 +3851,8 @@
    "meaning": "T726 끔 정산은 사치재 외 일반재에도 인구×효용가중치×1.2 보유 목표를 둔다",
    "proposedLift": "정산의 일반재 보유 항만 0. 사치재·소비·파생수요는 유지",
    "note": "결정 경로에서 이미 0인 버퍼와 다름. T726 켬은 다른 함수로 우회. 출발 직후·부패 사본도 추가 대조",
+   "sourceLine": "    const buffer = ORNAMENTAL[r] ? N * LUX_TARGET_PC : N * (util * 1.2);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim-v2.js",
     "name": "_priceParamsV2",
@@ -3737,6 +3879,8 @@
    "meaning": "T726 끔 부패 경로에도 인구×효용가중치×1.2 재고 목표가 남는다",
    "proposedLift": "수기 보유 버퍼만 0. 기본 부패율·도기 효과·실소모/파생수요는 유지",
    "note": "목표가 낮아지면 초과 재고 부패가 커진다. 이것을 물리 기본 부패율 변화와 섞지 않음",
+   "sourceLine": "    const buffer = N * (util * 1.2);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim-v2.js",
     "name": "tickDecay",
@@ -3763,6 +3907,8 @@
    "meaning": "식량 재고가 0이어도 목표 곳간 수를 최소 한 동으로 둔다",
    "proposedLift": "최소 한 동 바닥만 0. 실제 수용 2500·최대 8·자재·자리는 유지",
    "note": "이미 곳간이 있거나 이 계획 문이 안 돈 판의 무변화를 구조적으로 죽은 수라고 단정하지 않음",
+   "sourceLine": "  const _gn = Math.max(1, Math.min(G_MAX, Math.ceil(food / G_CAP)));",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "server/villages.js",
     "name": "_lifeGranAdd",
@@ -3789,6 +3935,8 @@
    "meaning": "식량에서 도출한 곳간 목표도 최대 G_MAX=8동으로 자른다",
    "proposedLift": "8동 상한만 ∞. 식량/2500 물리 수용 환산과 최소 한 동은 유지",
    "note": "G_MAX의 사용처. 상수 선언 행과 중복 계수하지 않음",
+   "sourceLine": "  const _gn = Math.max(1, Math.min(G_MAX, Math.ceil(food / G_CAP)));",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "server/villages.js",
     "name": "_lifeGranAdd",
@@ -3815,6 +3963,8 @@
    "meaning": "인구 2명(SWITCH2 끔은 3명) 미만에서는 구조 식량직 외 일반 전환을 막는다",
    "proposedLift": "한 명인 마을도 일반 피커를 쓰게 한다. 빈 마을은 그대로 조기 반환",
    "note": "숫자를 지우면서 실제 사람이 없는 마을에 역할을 만들지 않는다",
+   "sourceLine": "  if (v.npcs.length < (SWITCH2_ON ? 2 : 3)) {",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3841,6 +3991,8 @@
    "meaning": "전직 기회비용에 넣는 자원 값은 최소 0.05로 올린다",
    "proposedLift": "가격의 0.05 하한만 제거. 기존 없는 값 대체·원석별 0 처리 유지",
    "note": "",
+   "sourceLine": "  const w = oreWeights(v,priceTbl ? (r => Math.max(0.05, Math.min(200, (T1188_ORE_SPLIT&&OreGoods.isOre(r)?(priceTbl[r]??1):(priceTbl[r]||1)) / 1.0))) : (_ => 1.0));",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3867,6 +4019,8 @@
    "meaning": "전직 기회비용에 넣는 자원 값을 최대 200으로 자른다",
    "proposedLift": "200 상한만 ∞. 최소값·단위 환산·가격 대체는 유지",
    "note": "",
+   "sourceLine": "  const w = oreWeights(v,priceTbl ? (r => Math.max(0.05, Math.min(200, (T1188_ORE_SPLIT&&OreGoods.isOre(r)?(priceTbl[r]??1):(priceTbl[r]||1)) / 1.0))) : (_ => 1.0));",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3893,6 +4047,8 @@
    "meaning": "먹을 것이 넉넉해도 포기할 손 값이 0.15 이하면 추가 이익 비교를 안 한다",
    "proposedLift": "0.15 예외 경계를 0으로. 식량 여유 문과 기존 이익 비교는 유지",
    "note": "",
+   "sourceLine": "    if (foodSec && bestCost > 0.15) {",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3919,6 +4075,8 @@
    "meaning": "식량 여유가 있을 때 새 일 값이 옛 일 값의 1.3배를 넘어야 옮긴다",
    "proposedLift": "1.3배 추가 마진만 1로. 이득 없는 전환 거절·기존 쿨다운은 유지",
    "note": "",
+   "sourceLine": "      if (needValue < bestCost * 1.3) { v._dbgSwitch.did = 'hold(' + needValue.toFixed(2) + '<' + (bestCost * 1.3).toFixed(2) + ')'; return; }",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3945,6 +4103,8 @@
    "meaning": "정상 전직 함수 한 번에 가장 싼 일꾼 한 명만 옮긴다",
    "proposedLift": "기존 피커·기회비용으로 반복하고 바뀐 사람은 그날 쿨다운으로 제외. 유한 실제 인원까지만",
    "note": "한 번만 부르는 구조의 한도. 가격·역할 선택식을 새로 만들지 않음",
+   "sourceLine": "    switchNPCJob(v.npcs[bestIdx], need, day, v);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3971,6 +4131,8 @@
    "meaning": "무기 없는 전사가 많아도 첫 한 명만 식량직으로 바꾸고 반환한다",
    "proposedLift": "동일 조건을 통과하는 무장 불가 전사의 한 명 반환 제한만 제거",
    "note": "이 무기 연결 행은 S3 T1449 소관 걷기에서 제외. 실제 무기·개인 쿨다운은 유지",
+   "sourceLine": "        switchNPCJob(n, opts[0][0], day, v);",
+   "relatedUseSites": [],
    "contextFunction": {
     "file": "sim/economy-sim.js",
     "name": "autoSwitchJob",
@@ -3981,6 +4143,387 @@
    "lineAttribution": {
     "commit": "414b94b230e425612da3f01bab5ab78f7eaeb472",
     "dateUTC": "2026-06-30"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "export.population-buffer",
+   "file": "sim/economy-sim-v2.js",
+   "line": 1353,
+   "scope": "_exportCandidatesV2",
+   "sourceScope": "_exportCandidatesV2",
+   "expression": "N * 0.8 * _orePart(r)",
+   "sourceSha256": "3ef73195a513627c50c8b07374a0a2ef49ed5463965e992ed8f6f6c811e15e34",
+   "classification": "ⓑ",
+   "meaning": "수출 후보의 기본 목표를 인구×0.8×원석 몫 이상으로 둔다",
+   "proposedLift": "인구 비례 바닥만 0. 실제 소비 몫·종자·식량 보호·물량 제약 유지",
+   "note": "자본재·무기·주석 등은 아래 별도 keep/thresh가 덮어쓰므로 모든 재화의 비축이 사라지는 팔이 아님",
+   "sourceLine": "        const buffer = N * 0.8 * _orePart(r);",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_exportCandidatesV2",
+    "line": 1344,
+    "endLine": 1400,
+    "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+   },
+   "lineAttribution": {
+    "commit": "d10179452b74cbc89f4197fb871738539920dd9c",
+    "dateUTC": "2026-11-05"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "export.food-margin-band",
+   "file": "sim/economy-sim-v2.js",
+   "line": 1356,
+   "scope": "_exportCandidatesV2",
+   "sourceScope": "_exportCandidatesV2",
+   "expression": "target * 1.2",
+   "sourceSha256": "df169cb40d9ac80e80bcc150fb99829b05928342ad7872a5dc6c293871087e84",
+   "classification": "ⓑ",
+   "meaning": "식량은 목표의 1.2배를 남기고 1.4배가 넘어야 수출 후보로 둔다",
+   "proposedLift": "추가 여유 두 배수만 1로. 기존 생존 목표는 T1419 참조로 남긴다",
+   "note": "식량 30날 전수와 중복 계수하지 않음. 겨울·빚·T1384 보호는 별도",
+   "sourceLine": "        if (FOODR[r]) { keep = target * 1.2; thresh = target * 1.4; }       // 식량: 36일치 보유(>기근30), 42일치 초과만 수출",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 1356,
+     "kind": "numeric-assignment",
+     "sourceScope": "_exportCandidatesV2",
+     "expression": "target * 1.4",
+     "sourceSha256": "b08541fcec7a3faed8c993eb8b5a744ae94617ea3d4098fe356e1775f9e04b33"
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_exportCandidatesV2",
+    "line": 1344,
+    "endLine": 1400,
+    "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+   },
+   "lineAttribution": {
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "dateUTC": "2026-11-04"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "export.capital-band",
+   "file": "sim/economy-sim-v2.js",
+   "line": 1357,
+   "scope": "_exportCandidatesV2",
+   "sourceScope": "_exportCandidatesV2",
+   "expression": "N * 1.2",
+   "sourceSha256": "c1b94dddffd2e3bdcfddda4fdc7b30c0a9ad426772897eb7ac8ac00d0d831da4",
+   "classification": "ⓑ",
+   "meaning": "도구·옷은 사용자 수 대신 인구×1.2를 남기고 인구×1.5부터 수출한다",
+   "proposedLift": "이 자본재 보유·출발 목표만 0. 실제 가용 재고를 넘겨 싣지 않는 물리 제약 유지",
+   "note": "v1 도구 목표 사용자×1.15·v2 값 목표 사용자×1 또는 옷 N×1.2와 다른 사용처",
+   "sourceLine": "        else if (CAPITAL[r]) { keep = N * 1.2; thresh = N * 1.5; }          // 도구: 1.2개/명 보유, 1.5개/명 초과만 수출(덤핑 금지)",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 1357,
+     "kind": "numeric-assignment",
+     "sourceScope": "_exportCandidatesV2",
+     "expression": "N * 1.5",
+     "sourceSha256": "d8ff0e265ecc487446bffbcc9a07b9a3e36873d7a9752cd61662a453aea40574"
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_exportCandidatesV2",
+    "line": 1344,
+    "endLine": 1400,
+    "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+   },
+   "lineAttribution": {
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "dateUTC": "2026-11-04"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "export.other-band",
+   "file": "sim/economy-sim-v2.js",
+   "line": 1362,
+   "scope": "_exportCandidatesV2",
+   "sourceScope": "_exportCandidatesV2",
+   "expression": "target * 0.5",
+   "sourceSha256": "c77e2568eccabdeba243d9f6a956d8d06317c55103e21f5c92def2669c772979",
+   "classification": "ⓑ",
+   "meaning": "그 밖 재화는 목표의 0.5배를 남기고 0.8배부터 수출한다",
+   "proposedLift": "이 일반재 보유·출발 목표만 0. 종자·식량·돌·실재고 제약은 유지",
+   "note": "후보의 최소 수량 1과 실제 적재 수량을 함께 추적해야 가용 재고 보존을 유지함",
+   "sourceLine": "        else { keep = target * 0.5; thresh = target * 0.8; }                // 그 외: 15일치",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 1362,
+     "kind": "numeric-assignment",
+     "sourceScope": "_exportCandidatesV2",
+     "expression": "target * 0.8",
+     "sourceSha256": "40b7c18785a248c87abebc7392abfef31ab7819b6d9d41257a1e0d9c2c3bee9c"
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_exportCandidatesV2",
+    "line": 1344,
+    "endLine": 1400,
+    "sourceSha256": "b986e4e3ae00f6690c21f6ff0ecf5d9972c6a01b4fc489bbf67e516b31fde131"
+   },
+   "lineAttribution": {
+    "commit": "e887d7a3e81c5074ee97effbe8d905cc08631cb5",
+    "dateUTC": "2026-11-04"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.nearest-candidates",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2051,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "near.slice(0, 20)",
+   "sourceSha256": "c33f438555e086abd4fc1a88d3dd9fc0bdc3ff593c027940c2c4aae1842c3d49",
+   "classification": "ⓑ",
+   "meaning": "정상 교역 상대를 가까운 20곳까지만 후보로 둔다",
+   "proposedLift": "목록 20곳 절단만 해제. 실제 정보 거리·길·도착지 조건 유지",
+   "note": "타 존 목록의 같은 20곳 절단도 함께. 숫자가 같다는 이유로 다른 거리 문과 합치지 않음",
+   "sourceLine": "      a.v._near20 = near.slice(0, 20);",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 2063,
+     "kind": "selection-limit",
+     "sourceScope": "tickTradeV2Steps",
+     "expression": "_m.slice(0, 20)",
+     "sourceSha256": "7f04a6814674db7924a336c04c3f5e66ebba4191df63d960e2d244b8a40b12cb"
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "fee119d67c62072a31eebb88119da97ff37d7d69",
+    "dateUTC": "2026-07-07"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.distance-prefilter",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2048,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "world._distMatrix ? (world._distMatrixMax != null ? world._distMatrixMax : Infinity) * 0.5 : Infinity",
+   "sourceSha256": "987451301bb70f397f3b707bc3a3444c9b2aa7dd6a6cb9d2418ce5b74590901d",
+   "classification": "ⓑ",
+   "meaning": "교역 후보 목록을 만들 때 거리 행렬 최대 범위의 절반으로 미리 거른다",
+   "proposedLift": "절반 사전 거름만 ∞. 뒤의 world.infoRange와 실제 경로 제약 유지",
+   "note": "",
+   "sourceLine": "      const cap = world._distMatrix ? (world._distMatrixMax != null ? world._distMatrixMax : Infinity) * 0.5 : Infinity;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "fee119d67c62072a31eebb88119da97ff37d7d69",
+    "dateUTC": "2026-07-07"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.available-traders",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2025,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "Math.max(1, Math.floor(N * (a.v._idleFrac || 0) * TRADE_SPARE_UTIL))",
+   "sourceSha256": "3c9749ac401a4eec6321aa78b725b4e2ac67bde3fdac5fbd9c159dfb03d0bd7d",
+   "classification": "ⓑ",
+   "meaning": "동시 교역 인원을 유휴 인구×0.11로 묶되 최소 한 명과 위기 추가 동원을 허용한다",
+   "proposedLift": "수기 동시 상한만 해제. 실제 원정 가능한 사람·물량·손익 문이 종료를 정하게 한다",
+   "note": "TRADE_SPARE_UTIL 선언과 같은 정책. world.spareCapFn 주입과 바구니 갈래도 함께 대조 필요",
+   "sourceLine": "    let spareCap = Math.max(1, Math.floor(N * (a.v._idleFrac || 0) * TRADE_SPARE_UTIL));",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "79655d48e9fa3decb160578ab8f1f0b42455c5c7",
+    "dateUTC": "2026-07-13"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.minimum-population",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2017,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "a.v.npcs.length < 2",
+   "sourceSha256": "0df882d54a54cfe8af1475597f99f54a866bc47620ddee03c31506939b043841",
+   "classification": "ⓑ",
+   "meaning": "인구 두 명 미만인 마을은 교역 출발 판단을 하지 않는다",
+   "proposedLift": "한 명도 판단하게 하되 사람이 없는 마을은 유지. 실제 원정 인원 존재·손익 조건 유지",
+   "note": "",
+   "sourceLine": "    if (a.v.npcs.length < 2) continue;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "dateUTC": "2026-06-03"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.one-item-destination",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2100,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "alreadySent.has(key)",
+   "sourceSha256": "0a638e9e240426c9c15978a2f575d5a034cfa5bb385d192d5bb760fe55f70a9e",
+   "classification": "ⓑ",
+   "meaning": "같은 날 같은 품목을 같은 마을로 두 번 보내지 않는다",
+   "proposedLift": "이미 보냈다는 배제만 걷고 갱신된 재고·값·사람·손익을 다시 견준다",
+   "note": "시장 예약을 대신하는 제한인지 T1384·T1136 갈래와 대조. 한 번 보낸 금액을 지우지 않음",
+   "sourceLine": "          if (alreadySent.has(key)) continue;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "dateUTC": "2026-06-03"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.positive-profit",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2119,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "totalProfit <= 0",
+   "sourceSha256": "4fa6b885215bbae29b94926842add827c60a231668983855c656dd8904b46a95",
+   "classification": "ⓐ",
+   "meaning": "양의 단위 교역 이익×물량인 후보만 남긴다",
+   "proposedLift": "이미 값 견줌. 목표 해제 뒤에도 운반비·기대 손실 비교 유지",
+   "note": "",
+   "sourceLine": "          if (totalProfit <= 0) continue;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "9227a11b862d56cc372fb7c88a5ed8ce926ec3a7",
+    "dateUTC": "2026-06-03"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "trade.opportunity-cost",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2154,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "best.profit <= lp.mv * tripDays * (1 - 0.5 * slack)",
+   "sourceSha256": "e05dbdbd75eef699b9696405f1a88555bfa83be6e1fc089f209d242a21f51c4c",
+   "classification": "ⓐ",
+   "meaning": "왕복 기간 동안 포기할 일 값보다 교역 이익이 커야 떠난다",
+   "proposedLift": "이미 값 견줌. 손 값의 수기 대리값·여유 할인 0.5의 근거는 별도 추적",
+   "note": "재료비·시간·위험을 읽는다는 것과 입력 함수가 완전한 값이라는 주장을 구분",
+   "sourceLine": "      if (best.profit <= lp.mv * tripDays * (1 - 0.5 * slack)) break;",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "be18bdb325401193e04b9eca80a10c2a78c90382",
+    "dateUTC": "2026-07-01"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "price.after-departure-buffer",
+   "file": "sim/economy-sim-v2.js",
+   "line": 2169,
+   "scope": "tickTradeV2Steps",
+   "sourceScope": "tickTradeV2Steps",
+   "expression": "N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2)",
+   "sourceSha256": "8557c32fc994aa998c109253278c327719c517d5d110e19c57e0f5a1c93d302a",
+   "classification": "ⓑ",
+   "meaning": "T726 끔 출발 직후 가격은 인구×max(0.5×원석몫, 효용×1.2)를 보유 목표로 재사용한다",
+   "proposedLift": "이 보유 버퍼만 0. 기존 소비 목표·가격 하한·실제 재고는 유지",
+   "note": "둘째 화물 출발 직후 사본도 같은 팔에서 처리. 결정·정산·부패 목표와 별도",
+   "sourceLine": "          subs = (SUBSISTENCE_PER_NPC[r] || 0) * N, buf = N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2),",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 2229,
+     "kind": "numeric-variable",
+     "sourceScope": "tickTradeV2Steps",
+     "expression": "N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2)",
+     "sourceSha256": "8557c32fc994aa998c109253278c327719c517d5d110e19c57e0f5a1c93d302a"
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "tickTradeV2Steps",
+    "line": 1989,
+    "endLine": 2342,
+    "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c"
+   },
+   "lineAttribution": {
+    "commit": "6b11d81e1ece08caed6e4b466755c5fb424c9ecb",
+    "dateUTC": "2026-11-05"
    },
    "liftImplemented": false,
    "experiment": null
