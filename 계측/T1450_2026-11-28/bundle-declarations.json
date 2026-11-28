@@ -1,0 +1,520 @@
+{
+ "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
+ "kind": "selected-declaration-initializer-parity",
+ "bundleFile": "sim/economy-engine.browser.js",
+ "bundleSha256": "3521cd6ba97302c0c7673c4e769ddc42cc10b969f39b5304979f22a698c9ac07",
+ "scope": "Selected v1/v2 declaration initializers only. Does not prove full module parity, runtime initialization aliases, server/war-core copies, or labs own visual policies. Product execution/worlds: 0.",
+ "rows": [
+  {
+   "id": "E.MELEE_ARMORY_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1143,
+   "bundleLine": 13780,
+   "initializerSha256": "209c9aa4529a257f1aded8c64911e7195a2ab83dc5bc866084185e327c44af09"
+  },
+  {
+   "id": "E.MELEE_ARMORY_SECF",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1145,
+   "bundleLine": 13782,
+   "initializerSha256": "bffb16d6fe1445f051b3cff3025340011b817b391ffc04dcd77d1452efa10c25"
+  },
+  {
+   "id": "E.MELEE_COV_BUFFER",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1139,
+   "bundleLine": 13776,
+   "initializerSha256": "77ac319bfe1979e2d799d9e6987e65feb54f61511c03552ebae990826c208590"
+  },
+  {
+   "id": "E.BRONZE_ARMORY_FRAC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1149,
+   "bundleLine": 13786,
+   "initializerSha256": "bffb16d6fe1445f051b3cff3025340011b817b391ffc04dcd77d1452efa10c25"
+  },
+  {
+   "id": "E.BRONZE_TIN_MIN_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1128,
+   "bundleLine": 13765,
+   "initializerSha256": "22fa3ce4995af8d96fcd771f0e1f5d74d8a98f36c3eec8e95bdf7524926b0141"
+  },
+  {
+   "id": "E.BRONZE_TIN_MIN_ABS",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1129,
+   "bundleLine": 13766,
+   "initializerSha256": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278"
+  },
+  {
+   "id": "E.IRON_WEAPON_MIN_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1132,
+   "bundleLine": 13769,
+   "initializerSha256": "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+  },
+  {
+   "id": "E.IRON_WEAPON_MIN_ABS",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1133,
+   "bundleLine": 13770,
+   "initializerSha256": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b"
+  },
+  {
+   "id": "E.WEAPON_RITE_KEEP",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 4021,
+   "bundleLine": 16658,
+   "initializerSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+  },
+  {
+   "id": "E.LEATHER_GOODS_TARGET",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3950,
+   "bundleLine": 16587,
+   "initializerSha256": "1e9d7c27c8bbc8ddf0055c93e064a62fa995d177fee28cc8fa949bc8a4db06f4"
+  },
+  {
+   "id": "E.RAMIE_BOOT_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3945,
+   "bundleLine": 16582,
+   "initializerSha256": "14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+  },
+  {
+   "id": "E.TAN_TRADE_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3957,
+   "bundleLine": 16594,
+   "initializerSha256": "bb1a364b44db63819dccae493a7d0cf92a7015ead0d9a92e48c643320aa064ca"
+  },
+  {
+   "id": "E.TAN_HIDE_MIN",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3954,
+   "bundleLine": 16591,
+   "initializerSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b"
+  },
+  {
+   "id": "E.RAMIE_MIN_POP",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3946,
+   "bundleLine": 16583,
+   "initializerSha256": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103"
+  },
+  {
+   "id": "E.CLOTH_TARGET_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3971,
+   "bundleLine": 16608,
+   "initializerSha256": "77ac319bfe1979e2d799d9e6987e65feb54f61511c03552ebae990826c208590"
+  },
+  {
+   "id": "E.RITE_KEEP_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 4015,
+   "bundleLine": 16652,
+   "initializerSha256": "7932a07a8cbc0885919d30c43799f0247ef96badbc79ba5427e6306232508c78"
+  },
+  {
+   "id": "E.ORE_STOCK_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 6796,
+   "bundleLine": 19433,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
+   "id": "E.SMELT_LABOR_CAP_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 6800,
+   "bundleLine": 19437,
+   "initializerSha256": "dc235f27dc8a89c6f5a119083159abf9bef645a84a8ef9b2bb6831cbe40c718c"
+  },
+  {
+   "id": "E.EXPAND_PAYBACK_DAYS",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 998,
+   "bundleLine": 13635,
+   "initializerSha256": "4e47eb5525df25f94da777993dafa41d9ab2bfa80a89e28f76d42cd46ab082e7"
+  },
+  {
+   "id": "E.PRESTIGE_MOD_CAP",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1053,
+   "bundleLine": 13690,
+   "initializerSha256": "a30a043314fa89294fa2c1c989a01fbb5329e5c085a5c5a8d27317656de24ae0"
+  },
+  {
+   "id": "E.PROD_STAT_CAP",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1256,
+   "bundleLine": 13893,
+   "initializerSha256": "7932a07a8cbc0885919d30c43799f0247ef96badbc79ba5427e6306232508c78"
+  },
+  {
+   "id": "E.POP_MAX_DELTA_PCT",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 989,
+   "bundleLine": 13626,
+   "initializerSha256": "bb1a364b44db63819dccae493a7d0cf92a7015ead0d9a92e48c643320aa064ca"
+  },
+  {
+   "id": "E.POP_MAX",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3774,
+   "bundleLine": 16411,
+   "initializerSha256": "40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58"
+  },
+  {
+   "id": "E.HOUSE_BUFFER",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3792,
+   "bundleLine": 16429,
+   "initializerSha256": "9f0e787f95cbd2f66f1e46e720ad917e5e2ccbf6336a4e7bbc9367db78b99a5f"
+  },
+  {
+   "id": "E.HOUSE_BUILD_MAX",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3793,
+   "bundleLine": 16430,
+   "initializerSha256": "bb1a364b44db63819dccae493a7d0cf92a7015ead0d9a92e48c643320aa064ca"
+  },
+  {
+   "id": "E.EXPAND_CELLS_PER_DAY",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3782,
+   "bundleLine": 16419,
+   "initializerSha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+  },
+  {
+   "id": "E.TOOL_GLUT_X",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3771,
+   "bundleLine": 16408,
+   "initializerSha256": "b8736b999909049671d0ea075a42b308a5fbe2df1854899123fe09eb0ee9de61"
+  },
+  {
+   "id": "E.TOOL_GLUT_RAMP",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3772,
+   "bundleLine": 16409,
+   "initializerSha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+  },
+  {
+   "id": "E.JOB_SWITCH_COOLDOWN",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 4402,
+   "bundleLine": 17039,
+   "initializerSha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4"
+  },
+  {
+   "id": "E.STONE_NET_STOCK",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3906,
+   "bundleLine": 16543,
+   "initializerSha256": "44896b09365746b5f7167ee4d64988a38f7f4628803cbf86224e74eeb7c69e9d"
+  },
+  {
+   "id": "E.COPPER_DERIV_DAYS",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 6819,
+   "bundleLine": 19456,
+   "initializerSha256": "366f05cbf465bf649afdac4066f09505655e9394f6a6425e0de73ced5bb67d63"
+  },
+  {
+   "id": "E.RESERVE_PC.food",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 345,
+   "bundleLine": 12982,
+   "initializerSha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4"
+  },
+  {
+   "id": "E.RESERVE_PC.fish",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 345,
+   "bundleLine": 12982,
+   "initializerSha256": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5"
+  },
+  {
+   "id": "E.RESERVE_PC.meat",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 345,
+   "bundleLine": 12982,
+   "initializerSha256": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3"
+  },
+  {
+   "id": "E.RESERVE_PC.cooked_food",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 345,
+   "bundleLine": 12982,
+   "initializerSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+  },
+  {
+   "id": "E.RESERVE_PC.wood",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 346,
+   "bundleLine": 12983,
+   "initializerSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+  },
+  {
+   "id": "E.RESERVE_PC.stone",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 346,
+   "bundleLine": 12983,
+   "initializerSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+  },
+  {
+   "id": "E.RESERVE_PC.ore",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 346,
+   "bundleLine": 12983,
+   "initializerSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+   "id": "E.RESERVE_PC.tool",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 346,
+   "bundleLine": 12983,
+   "initializerSha256": "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+  },
+  {
+   "id": "E.RESERVE_PC.weapon",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 347,
+   "bundleLine": 12984,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
+   "id": "E.RESERVE_PC.armor",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 347,
+   "bundleLine": 12984,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
+   "id": "E.RESERVE_PC.fruit",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+  },
+  {
+   "id": "E.RESERVE_PC.vegetable",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+  },
+  {
+   "id": "E.RESERVE_PC.mushroom",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+   "id": "E.RESERVE_PC.twig",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+  },
+  {
+   "id": "E.RESERVE_PC.pebble",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+   "id": "E.RESERVE_PC.hide",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+   "id": "E.RESERVE_PC.herb",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 348,
+   "bundleLine": 12985,
+   "initializerSha256": "d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+  },
+  {
+   "id": "E.RESERVE_PC.bone",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 349,
+   "bundleLine": 12986,
+   "initializerSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+   "id": "E.RESERVE_PC.tigerhide",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 349,
+   "bundleLine": 12986,
+   "initializerSha256": "773a15ec53a8a09eadd719b7f5aa67aa87b2175e6ec3c92e9641ddba7e54fb63"
+  },
+  {
+   "id": "E.RESERVE_PC.copper",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 351,
+   "bundleLine": 12988,
+   "initializerSha256": "95f8ecec9c6384e012e2e45c9be961c4ca7159a3debd8eba9611915bc502e51e"
+  },
+  {
+   "id": "E.RESERVE_PC.tin",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 351,
+   "bundleLine": 12988,
+   "initializerSha256": "bb1a364b44db63819dccae493a7d0cf92a7015ead0d9a92e48c643320aa064ca"
+  },
+  {
+   "id": "E.RESERVE_PC.iron",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 351,
+   "bundleLine": 12988,
+   "initializerSha256": "0e1a3f9422355b9afe6d53b976c5dc9c638e6a66d70cf2320d02c14761197e92"
+  },
+  {
+   "id": "E.RESERVE_PC.lead",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 351,
+   "bundleLine": 12988,
+   "initializerSha256": "0602d7c813c1f6e7351a5832730f29daf739674976caba8d9dd955be838d46ea"
+  },
+  {
+   "id": "E.RESERVE_PC.silver",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 351,
+   "bundleLine": 12988,
+   "initializerSha256": "773a15ec53a8a09eadd719b7f5aa67aa87b2175e6ec3c92e9641ddba7e54fb63"
+  },
+  {
+   "id": "E.RESERVE_PC.gold",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 351,
+   "bundleLine": 12988,
+   "initializerSha256": "a7e46abf169710b34fe8898b950d57ec0863c3a4190e4b38c56b1f9f257d50e7"
+  },
+  {
+   "id": "E.RESERVE_PC.jade",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 352,
+   "bundleLine": 12989,
+   "initializerSha256": "0602d7c813c1f6e7351a5832730f29daf739674976caba8d9dd955be838d46ea"
+  },
+  {
+   "id": "E.RESERVE_PC.obsidian",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 352,
+   "bundleLine": 12989,
+   "initializerSha256": "b4af9cbcd052a654a1a0298bffe1abc80d2ccd211031e89c4ee23d84bacd1d42"
+  },
+  {
+   "id": "V.TIN_EXPORT_KEEP_PC",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 615,
+   "bundleLine": 21930,
+   "initializerSha256": "77ac319bfe1979e2d799d9e6987e65feb54f61511c03552ebae990826c208590"
+  },
+  {
+   "id": "V.TIN_EXPORT_SURPLUS_PC",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 616,
+   "bundleLine": 21931,
+   "initializerSha256": "221764976efe04132774d96b0253cc31434c5261737469324f222621baf34b20"
+  },
+  {
+   "id": "V.WEAPON_RETURN_GLUT_MULT",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 618,
+   "bundleLine": 21933,
+   "initializerSha256": "9c193c604ad7de942961af97b39ff541f2e611fdf0b93a3044e16dfbd808f41b"
+  },
+  {
+   "id": "V.VARIETY_TARGET_PC",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 612,
+   "bundleLine": 21927,
+   "initializerSha256": "b4af4e0d40391d3a00179d935c63b7e15ba8cd3dfa29f218dedc270bd3eb3e79"
+  },
+  {
+   "id": "V.LUX_TARGET_PC",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 606,
+   "bundleLine": 21921,
+   "initializerSha256": "36819111cffb9e1e90eb1fb7c0c29b56a1bc148d41478af66a3de0e5486bb688"
+  },
+  {
+   "id": "V.CRISIS_TRADE_PC",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 567,
+   "bundleLine": 21882,
+   "initializerSha256": "c03eeb930250960588600cec983a3ebc15307fa75efab5807b637645759605e1"
+  },
+  {
+   "id": "V.PRICE_ADJ_MIN",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 177,
+   "bundleLine": 21492,
+   "initializerSha256": "312b95ee5a344d2f7a16ad817ff70788980da6e30b9bb04b651d53847abd476f"
+  },
+  {
+   "id": "V.PRICE_ADJ_MAX",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 178,
+   "bundleLine": 21493,
+   "initializerSha256": "40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58"
+  },
+  {
+   "id": "E.CLOTH_WEAR_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3970,
+   "bundleLine": 16607,
+   "initializerSha256": "f02deddb9bc67d81bd57e9942d5b86a6b7eeca3c1841fe8379da22f6d95e8683"
+  },
+  {
+   "id": "E.HERB_DAILY_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 1069,
+   "bundleLine": 13706,
+   "initializerSha256": "312b95ee5a344d2f7a16ad817ff70788980da6e30b9bb04b651d53847abd476f"
+  },
+  {
+   "id": "E.SALT_DAILY_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 632,
+   "bundleLine": 13269,
+   "initializerSha256": "312b95ee5a344d2f7a16ad817ff70788980da6e30b9bb04b651d53847abd476f"
+  },
+  {
+   "id": "E.FIREWOOD_PC",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3931,
+   "bundleLine": 16568,
+   "initializerSha256": "70a47fadae9fed82f294777ca26d270e646679d5ee8456d683ce5fa81bfe5d6e"
+  },
+  {
+   "id": "E.HOUSE_WOOD",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3789,
+   "bundleLine": 16426,
+   "initializerSha256": "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+  },
+  {
+   "id": "E.HOUSE_STONE",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3790,
+   "bundleLine": 16427,
+   "initializerSha256": "b8736b999909049671d0ea075a42b308a5fbe2df1854899123fe09eb0ee9de61"
+  },
+  {
+   "id": "E.HOUSE_DECAY",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3791,
+   "bundleLine": 16428,
+   "initializerSha256": "14af13ae3e34736b4436d3e1047fe8cad378d86a8324cf7816d6bc473a0885b8"
+  }
+ ]
+}

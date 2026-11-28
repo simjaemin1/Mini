@@ -3001,12 +3001,12 @@
    "name": "G_CAP",
    "expression": "2500",
    "sourceSha256": "5a0b83e19c5750eed6d8d46cb858d15c956a657093c08afa53133c0fbe5f04fb",
-   "classification": "ⓑ",
-   "meaning": "식량 재고 2500인일마다 곳간 한 동을 건설 목표로 둔다",
-   "proposedLift": "식량/2500 계단 문을 우회하고 기존 개수 상한 G_MAX만 목표로 둔다. 실제 물리 수용 60은 유지",
-   "state": "서버 건설 목표 사용처. 랩의 같은 수 물리 수용 사용은 별도 유지",
+   "classification": "ⓓ (물리 보수적 가정·확인 중)",
+   "meaning": "곳간 한 동의 명목 식량 수용 2500. 랩은 실제 수용에 쓰고 서버는 건설 동수 환산에 쓴다",
+   "proposedLift": "수용값은 유지. 건설 최소 1·최대 G_MAX는 별도 정책 행에서 걷는다",
+   "state": "물리 제외 해석 질문 중. 답 전에는 수용을 유지",
    "owner": "GPT 1",
-   "note": "같은 2500도 쓰임을 나눈다: 서버 20156줄 건설 목표 / 랩 전쟁 27152줄 실제 수용. 서버 수확칸 물리 장부는 G_STOCK_CAP=60. 상수 전체 변경·0/0 NaN 치환 금지",
+   "note": "랩 전쟁 27152줄 실제 수용 / 서버 20156줄 건설 환산. 서버 수확칸 수용은 별도 G_STOCK_CAP=60. 수용과 목표를 같은 상수 변경으로 섞지 않음",
    "declarationLine": "const G_CAP = 2500, G_MAX = 8, G_BUILDD = 6;",
    "lineAttribution": {
     "commit": "a9cb5f3bbf11cd6f1069f703b2c63e7b6d108924",
@@ -3747,6 +3747,58 @@
    "lineAttribution": {
     "commit": "26d941b7695415300f38c3114f2be68cee4f3179",
     "dateUTC": "2026-07-12"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "granary.minimum-buildings",
+   "file": "server/villages.js",
+   "line": 20156,
+   "scope": "_lifeGranAdd",
+   "sourceScope": "_lifeGranAdd",
+   "expression": "Math.max(1, Math.min(G_MAX, Math.ceil(food / G_CAP)))",
+   "sourceSha256": "17625bd1ad3c4834eef3594b0b76be9b30d06174844b0fc7554098774f542ad9",
+   "classification": "ⓑ",
+   "meaning": "식량 재고가 0이어도 목표 곳간 수를 최소 한 동으로 둔다",
+   "proposedLift": "최소 한 동 바닥만 0. 실제 수용 2500·최대 8·자재·자리는 유지",
+   "note": "이미 곳간이 있거나 이 계획 문이 안 돈 판의 무변화를 구조적으로 죽은 수라고 단정하지 않음",
+   "contextFunction": {
+    "file": "server/villages.js",
+    "name": "_lifeGranAdd",
+    "line": 20141,
+    "endLine": 20171,
+    "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+   },
+   "lineAttribution": {
+    "commit": "a9cb5f3bbf11cd6f1069f703b2c63e7b6d108924",
+    "dateUTC": "2026-07-27"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "granary.maximum-buildings",
+   "file": "server/villages.js",
+   "line": 20156,
+   "scope": "_lifeGranAdd",
+   "sourceScope": "_lifeGranAdd",
+   "expression": "Math.min(G_MAX, Math.ceil(food / G_CAP))",
+   "sourceSha256": "7841f5e614dfd0cdf177801828e5eeb477dd7026d1420b27eaa157259a83fd3f",
+   "classification": "ⓑ",
+   "meaning": "식량에서 도출한 곳간 목표도 최대 G_MAX=8동으로 자른다",
+   "proposedLift": "8동 상한만 ∞. 식량/2500 물리 수용 환산과 최소 한 동은 유지",
+   "note": "G_MAX의 사용처. 상수 선언 행과 중복 계수하지 않음",
+   "contextFunction": {
+    "file": "server/villages.js",
+    "name": "_lifeGranAdd",
+    "line": 20141,
+    "endLine": 20171,
+    "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+   },
+   "lineAttribution": {
+    "commit": "a9cb5f3bbf11cd6f1069f703b2c63e7b6d108924",
+    "dateUTC": "2026-07-27"
    },
    "liftImplemented": false,
    "experiment": null
