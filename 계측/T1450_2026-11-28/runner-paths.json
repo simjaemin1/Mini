@@ -1,0 +1,851 @@
+{
+ "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
+ "worldsLaunched": 0,
+ "productHarnessesRun": 0,
+ "scope": "Static AST calls and fixed-source excerpts only; no transitive call-graph, runtime coverage, gate-hit counts, equivalence or completed experiment claim.",
+ "sourceFiles": {
+  "scripts/t176-ab.js": "6b0020682eed23716ee7bf8e9d31b4872ff708a4b476072681664c21a6b39f13",
+  "sim/build-econ-bundle.js": "39062095e41e27cf619bdf68c14041e59fe7342a4a57d7d6288e9298cf2d4589",
+  "sim/economy-sim-v2.js": "b4c98a37dd418138357e6f0df3d28523b733f59f35d0789b76d829d04712c074",
+  "lab/전쟁실험실.html": "e5485624cfe809275781f00334f810cb042d4279380d8faa81d8c0aec5d7db76"
+ },
+ "headlessDailyLoops": [
+  {
+   "file": "scripts/t176-ab.js",
+   "line": 393,
+   "endLine": 583,
+   "sourceSha256": "5b773187b399e3c9d171abe1d79fbb266445a87652dd21a1487789895be98eac",
+   "directSyntaxCalls": [
+    {
+     "line": 394,
+     "callee": "vils.map",
+     "calleeTruncated": false,
+     "calleeSha256": "a5a7a4234d56d0a7443d5d24c993c6c6175f667a9b4f53dcaa9919d1e491f0e8"
+    },
+    {
+     "line": 395,
+     "callee": "econV2.tickWorldV2",
+     "calleeTruncated": false,
+     "calleeSha256": "5991b85bc35e2e8bf330b73c9266bff7cfd04371c217ee6b469ea0b97a7816f6"
+    },
+    {
+     "line": 396,
+     "callee": "L.scanDay",
+     "calleeTruncated": false,
+     "calleeSha256": "852f543ddd597d5fcb5b96e68ba3340c53a5683de0e8e2dd749774b0da92bef9"
+    },
+    {
+     "line": 410,
+     "callee": "CL.tickDay",
+     "calleeTruncated": false,
+     "calleeSha256": "927a92bc393efed6f252c59d82bc728080a1daac9f445cddf50e537c4968d2d8"
+    },
+    {
+     "line": 413,
+     "callee": "IX.get",
+     "calleeTruncated": false,
+     "calleeSha256": "294a0aaabc216d6942cfa188a441a85ecd155619adb483a8a954bb7128e83e58"
+    },
+    {
+     "line": 464,
+     "callee": "Math.max",
+     "calleeTruncated": false,
+     "calleeSha256": "9b5fd3cdc0764a6881db02988ae1357ed128795a5365df0a42c0d6630f72b4ac"
+    },
+    {
+     "line": 464,
+     "callee": "Math.min",
+     "calleeTruncated": false,
+     "calleeSha256": "5729482799c84f7f0e836c12024cad1e56675fbe8dfb3a88797c9a4ff239a65a"
+    },
+    {
+     "line": 467,
+     "callee": "Math.min",
+     "calleeTruncated": false,
+     "calleeSha256": "5729482799c84f7f0e836c12024cad1e56675fbe8dfb3a88797c9a4ff239a65a"
+    },
+    {
+     "line": 476,
+     "callee": "Math.max",
+     "calleeTruncated": false,
+     "calleeSha256": "9b5fd3cdc0764a6881db02988ae1357ed128795a5365df0a42c0d6630f72b4ac"
+    },
+    {
+     "line": 480,
+     "callee": "WATCH.has",
+     "calleeTruncated": false,
+     "calleeSha256": "415ca5e9fdfe590cdacfe70dc783cc500d3db7872919ce26813877090915410a"
+    },
+    {
+     "line": 480,
+     "callee": "world.priceFn",
+     "calleeTruncated": false,
+     "calleeSha256": "76ccf71bf942defc71c26c35b934adf3dd944857f837986c87d82b405c1a273f"
+    },
+    {
+     "line": 482,
+     "callee": "WATCH.has",
+     "calleeTruncated": false,
+     "calleeSha256": "415ca5e9fdfe590cdacfe70dc783cc500d3db7872919ce26813877090915410a"
+    },
+    {
+     "line": 482,
+     "callee": "m.watch.push",
+     "calleeTruncated": false,
+     "calleeSha256": "87323164a86cc0581e3e6c9c2151ec865183cd22f81dd48a52c8479595eda3aa"
+    },
+    {
+     "line": 484,
+     "callee": "((ev.storage.food || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "7bddb9f54cc890b8e8674b7c4f3d11b162f3f766610dd0f640966808b5c6027f"
+    },
+    {
+     "line": 485,
+     "callee": "_led.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "b0ee40e006ab64e54f069b6dea35bdc5b0114fecb4ec37bef0b026d57649fdd1"
+    },
+    {
+     "line": 487,
+     "callee": "_cov.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "f23c9796d8994c973f6e14c3d5007e7d0ebe13286b2b03f7da670ed73f5b4679"
+    },
+    {
+     "line": 487,
+     "callee": "(_heat + _smN).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "c5777956e99efafb66e95b95a5c664584d0d1131130432e5afecab7ae7c9c81a"
+    },
+    {
+     "line": 488,
+     "callee": "_straw.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "5675cbcb489823334921a612a3a670d95e13f43e33604a2b82239fe71d627404"
+    },
+    {
+     "line": 488,
+     "callee": "_strawRaw.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "e1213040586a58b15c3fce4f96ba0c94c9246991971e70d34ae4dc5a560f21df"
+    },
+    {
+     "line": 488,
+     "callee": "((ev._strawPend || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "c3836e93f1c486f19063cedf265a71e2480c397dc7fc0ca02be3ce25d368c177"
+    },
+    {
+     "line": 489,
+     "callee": "_low.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "7b1fa81e98badbef6441bf79dcba924e204cd33df9a3db5b3aa9eec224b40444"
+    },
+    {
+     "line": 489,
+     "callee": "((ev.storage.twig || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "19779c2f0851195d4b8616ac9f5fe3d7cb3c9ba1f1fbbfeb91196342d26894bf"
+    },
+    {
+     "line": 489,
+     "callee": "((ev.storage.bark || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "10db9519d69d953f7da37b16ee63f4d649afdbfb263600fb1d76f90318c44e3b"
+    },
+    {
+     "line": 490,
+     "callee": "_wf.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "62e479c0e969f429f0527694b83c4e821d0766d72a03fe857b029524f05de63d"
+    },
+    {
+     "line": 490,
+     "callee": "((ev.storage.wood || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "a828441efe7212dca63ffd578666c981334b550365a51d26cb90d82dad47cf6f"
+    },
+    {
+     "line": 493,
+     "callee": "(+ev.housing).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "35671c383a1542ea1dc7dad2d490942e5bebaaa5aa065d373535dc79a1ce085b"
+    },
+    {
+     "line": 494,
+     "callee": "ev.lastStats.health.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "0ae11932961bc5ef11cbab869c53634f66c8503ff60097185c8d10cbaa2a353c"
+    },
+    {
+     "line": 497,
+     "callee": "Object.fromEntries",
+     "calleeTruncated": false,
+     "calleeSha256": "1622325c4b8ef65902b37a7979f27620d0f7d764df674255bfa0ddb2272ed72b"
+    },
+    {
+     "line": 497,
+     "callee": "Object.entries(ev._foodEaten)\n          .filter(([, x]) => x > 0).map",
+     "calleeTruncated": false,
+     "calleeSha256": "d9aafb31c00175abff2827e922a78a20e6ec281a2803b2e42244bb5a099d6c09"
+    },
+    {
+     "line": 497,
+     "callee": "Object.entries(ev._foodEaten)\n          .filter",
+     "calleeTruncated": false,
+     "calleeSha256": "21733f8be53d66305cdc83f98428ff0bdf918442657f41410785881c0c57ebb4"
+    },
+    {
+     "line": 497,
+     "callee": "Object.entries",
+     "calleeTruncated": false,
+     "calleeSha256": "df2a06112db9e52eb9ed61179c3cbfdd6775b7e387f4c65be92eb031d0eae1a1"
+    },
+    {
+     "line": 498,
+     "callee": "x.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "2a6a8d40a8925dc8b52261be3e0da4ca6080d704653f4aa5e9a624952e0a8350"
+    },
+    {
+     "line": 499,
+     "callee": "((ev.storage.fish || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "c333d42bd54a43251280df4e34f943fd2214e62f9a61f150df7625254eec6db0"
+    },
+    {
+     "line": 499,
+     "callee": "((ev.storage.meat || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "bd9a7ccd4bb4e10c4c92038b0c37d592ab3e97cda79a4ca6d2c443c18fda6033"
+    },
+    {
+     "line": 502,
+     "callee": "((ev.dailyProductionBuf && ev.dailyProductionBuf.twig) || 0).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "3517e7e683783320ad295d8e487e2a3e52eb7883a568babb1a629b26a097eda0"
+    },
+    {
+     "line": 503,
+     "callee": "((ev.dailyProductionBuf && ev.dailyProductionBuf.bark) || 0).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "9660092ab320178efc5bcd8af4acbae42b2912a0e75e7459ac2b2cd482951854"
+    },
+    {
+     "line": 513,
+     "callee": "(1 - ((ev.dailyProductionBuf && ev.dailyProductionBuf.twig) || 0) / _tp.twig).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "9408a370ff469773a3fc524028e5ebf6cca4561c75417a23c3eea2eb391c5fbb"
+    },
+    {
+     "line": 514,
+     "callee": "(1 - ((ev.dailyProductionBuf && ev.dailyProductionBuf.bark) || 0) / _tp.bark).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "5b1f90afd70ea2ec52a1424e5ab01e60c891e37a4a1a8d38099118703cd2d7a1"
+    },
+    {
+     "line": 515,
+     "callee": "(1 - ((ev.dailyProductionBuf && ev.dailyProductionBuf.wood) || 0) / _tp.wood).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "79eb26bb35d36d23732043553eaa5f8b5c074f6d6c81f4b4b9bdcd975df8c011"
+    },
+    {
+     "line": 516,
+     "callee": "((ev.storage.cooked_food || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "b0519bb1f6753ae1c0c5b247322b7838f9540bb5f7c314a258d10dbd3a9c219f"
+    },
+    {
+     "line": 518,
+     "callee": "_pxD.food.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "7f1b766a08abe4560ac3dd1feaf45347f82d8e4814b67c9aa2d4a8d42bbcdece"
+    },
+    {
+     "line": 519,
+     "callee": "_pxD.wood.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "46056fd2ea38c444799a9ff55a18b677ad4b784932b4aa7ebe77f5a59687f8ee"
+    },
+    {
+     "line": 525,
+     "callee": "Math.max",
+     "calleeTruncated": false,
+     "calleeSha256": "9b5fd3cdc0764a6881db02988ae1357ed128795a5365df0a42c0d6630f72b4ac"
+    },
+    {
+     "line": 525,
+     "callee": "Math.min",
+     "calleeTruncated": false,
+     "calleeSha256": "5729482799c84f7f0e836c12024cad1e56675fbe8dfb3a88797c9a4ff239a65a"
+    },
+    {
+     "line": 526,
+     "callee": "hp",
+     "calleeTruncated": false,
+     "calleeSha256": "93969d193161ae6fbd17b30055a9ed9789cb4bd80a7df0c6df15d3dd98fd7591"
+    },
+    {
+     "line": 527,
+     "callee": "hp",
+     "calleeTruncated": false,
+     "calleeSha256": "93969d193161ae6fbd17b30055a9ed9789cb4bd80a7df0c6df15d3dd98fd7591"
+    },
+    {
+     "line": 527,
+     "callee": "hp",
+     "calleeTruncated": false,
+     "calleeSha256": "93969d193161ae6fbd17b30055a9ed9789cb4bd80a7df0c6df15d3dd98fd7591"
+    },
+    {
+     "line": 533,
+     "callee": "world.priceFn",
+     "calleeTruncated": false,
+     "calleeSha256": "76ccf71bf942defc71c26c35b934adf3dd944857f837986c87d82b405c1a273f"
+    },
+    {
+     "line": 535,
+     "callee": "_h.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "2980124f6475b20e25c61bde989bed78568f497ca06b844c2365fc44426c2616"
+    },
+    {
+     "line": 537,
+     "callee": "(+ev._dpDebug.dP).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "51dade90afac2fd57df92bfc3b753f231732f1747d2779823b57eb7e2d9783cb"
+    },
+    {
+     "line": 538,
+     "callee": "(+ev._dpDebug.K).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "c5282eba0199a2b3e6775265d69733aa9332bf110cce45c2f3a3ffc8001d146e"
+    },
+    {
+     "line": 539,
+     "callee": "((ev.storage.wood || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "a828441efe7212dca63ffd578666c981334b550365a51d26cb90d82dad47cf6f"
+    },
+    {
+     "line": 539,
+     "callee": "((ev.storage.stone || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "a96ff5e57ee7816e5af911651d1408919ee023a6da36a59d75f4c3201a6508cc"
+    },
+    {
+     "line": 540,
+     "callee": "((ev.storage.pebble || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "2efbbdb370a1b48fd0dbee03e4062c793ae824c0188ab8abf3970e3d4dfeb193"
+    },
+    {
+     "line": 541,
+     "callee": "econ.totalFoodEquivalent(ev).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "04f5f2c8c6ce2a5e4aeedfe2ab67b917b5edffc661a56de8f732fa50bfab0477"
+    },
+    {
+     "line": 541,
+     "callee": "econ.totalFoodEquivalent",
+     "calleeTruncated": false,
+     "calleeSha256": "3c87ad2a85e5ec6382d7974e41a50350d41d359c2fcdc09c8eeb9698930d5fbc"
+    },
+    {
+     "line": 542,
+     "callee": "m.woodProd.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "37ba50ab299dd12ffc9e16b0df81239299be1482913b46a9514571af2359095c"
+    },
+    {
+     "line": 542,
+     "callee": "m.woodCons.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "55d426d220ff6310016fab71b50cfd48c4b4ce557052472424018679bab0ef06"
+    },
+    {
+     "line": 542,
+     "callee": "m.woodBuilt.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "94d4b2a370600cb2ba48f045561119379792bd4d7e48a58868a138a1ad5cf4a5"
+    },
+    {
+     "line": 547,
+     "callee": "econ.totalFoodEquivalent",
+     "calleeTruncated": false,
+     "calleeSha256": "3c87ad2a85e5ec6382d7974e41a50350d41d359c2fcdc09c8eeb9698930d5fbc"
+    },
+    {
+     "line": 550,
+     "callee": "world.priceFn",
+     "calleeTruncated": false,
+     "calleeSha256": "76ccf71bf942defc71c26c35b934adf3dd944857f837986c87d82b405c1a273f"
+    },
+    {
+     "line": 552,
+     "callee": "WATCH.has",
+     "calleeTruncated": false,
+     "calleeSha256": "415ca5e9fdfe590cdacfe70dc783cc500d3db7872919ce26813877090915410a"
+    },
+    {
+     "line": 552,
+     "callee": "m.watch.push",
+     "calleeTruncated": false,
+     "calleeSha256": "87323164a86cc0581e3e6c9c2151ec865183cd22f81dd48a52c8479595eda3aa"
+    },
+    {
+     "line": 553,
+     "callee": "((ev.storage.food || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "7bddb9f54cc890b8e8674b7c4f3d11b162f3f766610dd0f640966808b5c6027f"
+    },
+    {
+     "line": 553,
+     "callee": "_led.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "b0ee40e006ab64e54f069b6dea35bdc5b0114fecb4ec37bef0b026d57649fdd1"
+    },
+    {
+     "line": 555,
+     "callee": "((ev.storage.wood || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "a828441efe7212dca63ffd578666c981334b550365a51d26cb90d82dad47cf6f"
+    },
+    {
+     "line": 555,
+     "callee": "((ev._strawPend || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "c3836e93f1c486f19063cedf265a71e2480c397dc7fc0ca02be3ce25d368c177"
+    },
+    {
+     "line": 557,
+     "callee": "m.traj.push",
+     "calleeTruncated": false,
+     "calleeSha256": "5490122a9e491122ab720cc523d54328e06e26e2bdbb24fbc71a4efd2fd7b0bb"
+    },
+    {
+     "line": 559,
+     "callee": "((ev.storage.food || 0)).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "7bddb9f54cc890b8e8674b7c4f3d11b162f3f766610dd0f640966808b5c6027f"
+    },
+    {
+     "line": 559,
+     "callee": "econ.totalFoodEquivalent(ev).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "04f5f2c8c6ce2a5e4aeedfe2ab67b917b5edffc661a56de8f732fa50bfab0477"
+    },
+    {
+     "line": 559,
+     "callee": "econ.totalFoodEquivalent",
+     "calleeTruncated": false,
+     "calleeSha256": "3c87ad2a85e5ec6382d7974e41a50350d41d359c2fcdc09c8eeb9698930d5fbc"
+    },
+    {
+     "line": 560,
+     "callee": "(+ev.housing).toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "35671c383a1542ea1dc7dad2d490942e5bebaaa5aa065d373535dc79a1ce085b"
+    },
+    {
+     "line": 561,
+     "callee": "_sp.toFixed",
+     "calleeTruncated": false,
+     "calleeSha256": "5586febdf92ad6154f3f58935df63bd17ed7a6f373cd62862a5d99910bff34fd"
+    },
+    {
+     "line": 566,
+     "callee": "IX.get",
+     "calleeTruncated": false,
+     "calleeSha256": "294a0aaabc216d6942cfa188a441a85ecd155619adb483a8a954bb7128e83e58"
+    },
+    {
+     "line": 568,
+     "callee": "CP.tickDay",
+     "calleeTruncated": false,
+     "calleeSha256": "7a6e78254a375386969f8741a476bccaed0e5167d2f841bf30591be40e463bbf"
+    },
+    {
+     "line": 569,
+     "callee": "IX.get",
+     "calleeTruncated": false,
+     "calleeSha256": "294a0aaabc216d6942cfa188a441a85ecd155619adb483a8a954bb7128e83e58"
+    },
+    {
+     "line": 572,
+     "callee": "Crops.harvestUnits",
+     "calleeTruncated": false,
+     "calleeSha256": "2892628d58112559c347b9c89585229ed8f13fe7a1ae6df1f96034e257f5615f"
+    },
+    {
+     "line": 572,
+     "callee": "vil._drySet.has",
+     "calleeTruncated": false,
+     "calleeSha256": "17488c1193a8d1d6463726bc524398153a939d2cb08e57a3810201dec88c8baa"
+    },
+    {
+     "line": 573,
+     "callee": "Crops.get",
+     "calleeTruncated": false,
+     "calleeSha256": "8815003f58bebe70701c73d4901aff373529ba086d1abad286d9052bd23fc783"
+    },
+    {
+     "line": 574,
+     "callee": "Crops.kgOf",
+     "calleeTruncated": false,
+     "calleeSha256": "06c61279e9fa3fba1a04ee6d084bf8193d0a97a5eef8956b69c3887e3d2af265"
+    },
+    {
+     "line": 578,
+     "callee": "CL.tickDay",
+     "calleeTruncated": false,
+     "calleeSha256": "927a92bc393efed6f252c59d82bc728080a1daac9f445cddf50e537c4968d2d8"
+    },
+    {
+     "line": 579,
+     "callee": "_foodSum",
+     "calleeTruncated": false,
+     "calleeSha256": "087980a7b374c11a33bd3c2a596291c5a1d0a2014068dc02121832388102dc31"
+    },
+    {
+     "line": 580,
+     "callee": "_foodSum",
+     "calleeTruncated": false,
+     "calleeSha256": "087980a7b374c11a33bd3c2a596291c5a1d0a2014068dc02121832388102dc31"
+    },
+    {
+     "line": 581,
+     "callee": "_foodSum",
+     "calleeTruncated": false,
+     "calleeSha256": "087980a7b374c11a33bd3c2a596291c5a1d0a2014068dc02121832388102dc31"
+    },
+    {
+     "line": 582,
+     "callee": "_foodSum",
+     "calleeTruncated": false,
+     "calleeSha256": "087980a7b374c11a33bd3c2a596291c5a1d0a2014068dc02121832388102dc31"
+    }
+   ]
+  }
+ ],
+ "builderWarRuleProperties": [
+  {
+   "name": "WAR_MARCH",
+   "valueSource": "_warRules.WAR_MARCH",
+   "line": 13
+  },
+  {
+   "name": "WAR_RAID_MIN",
+   "valueSource": "_warRules.WAR_RAID_MIN",
+   "line": 13
+  }
+ ],
+ "economyWrappers": [
+  {
+   "file": "sim/economy-sim-v2.js",
+   "name": "tickWorldV2Parts",
+   "line": 3186,
+   "endLine": 3252,
+   "sourceSha256": "5c22b632b5cf7e991b0aafca94d1411e66febe9df05037cf37eff2b3f7d2ff9a",
+   "directSyntaxCalls": [
+    {
+     "line": 3191,
+     "callee": "_t707On",
+     "calleeTruncated": false,
+     "calleeSha256": "dfbfbe7ea3c8b09e1c8ef742a574e01294184d17b2c9c4637885f0ef4858c864"
+    },
+    {
+     "line": 3191,
+     "callee": "settleMarketsV2",
+     "calleeTruncated": false,
+     "calleeSha256": "1e8bbe288e42ad5a3f7f1ee02dd7efdf8f3148f31330c13f5b409003e6822e07"
+    },
+    {
+     "line": 3192,
+     "callee": "basketFlush",
+     "calleeTruncated": false,
+     "calleeSha256": "f930427a29e36ccdeae556fdde3ca9159af7ba532659c011d27e38e8975c6298"
+    },
+    {
+     "line": 3193,
+     "callee": "v1.processEvents",
+     "calleeTruncated": false,
+     "calleeSha256": "633cb9681bf320dfe4c58808cf52c9d7a4e3c68c2f14737d4ee5eba086360114"
+    },
+    {
+     "line": 3195,
+     "callee": "tickWeather",
+     "calleeTruncated": false,
+     "calleeSha256": "cb172550a39ce25369d2de700f7af7afddefaddacae24e15c58a4067a4b301d7"
+    },
+    {
+     "line": 3196,
+     "callee": "tickYearShock",
+     "calleeTruncated": false,
+     "calleeSha256": "a49a3b188d917cac5460a6e9aa4198a6b3211b95b80826d0aa20051269fa4dec"
+    },
+    {
+     "line": 3197,
+     "callee": "seasonOf",
+     "calleeTruncated": false,
+     "calleeSha256": "96ca7137f9cea1ba6ddc2b6fc165a59bd9fa90cdb82fd75208d795a8228e9257"
+    },
+    {
+     "line": 3202,
+     "callee": "Array.isArray",
+     "calleeTruncated": false,
+     "calleeSha256": "149e0f43e58e40016211ad81eb033789b510eda9b55f408c8dae6e0ee2349205"
+    },
+    {
+     "line": 3202,
+     "callee": "_worldStockOf",
+     "calleeTruncated": false,
+     "calleeSha256": "f4c7a737f67e1aea4cc052f6c9a4acd17b6f85e3a025b4114cfbbc208313cbe4"
+    },
+    {
+     "line": 3205,
+     "callee": "C.px.set",
+     "calleeTruncated": false,
+     "calleeSha256": "f49ebedec50fff4181aec5d88b75289886e0b27e9a3f0da726f307e3df4fbff6"
+    },
+    {
+     "line": 3205,
+     "callee": "computeShadowPrices",
+     "calleeTruncated": false,
+     "calleeSha256": "8f979118a790eb5b4ed3e7ebc508acfceb3e4a029f97af1298627b54e032a39a"
+    },
+    {
+     "line": 3208,
+     "callee": "_weatherRollOne",
+     "calleeTruncated": false,
+     "calleeSha256": "5030fdbc48379d11d46be98a46640e8bda51b51c7a0afbdd5169194aba2638c2"
+    },
+    {
+     "line": 3209,
+     "callee": "_yearShockDay",
+     "calleeTruncated": false,
+     "calleeSha256": "0a456abf42c692a4577aaa1dab8bdc54b4f06a50e9cd1745588b8ccc50920c26"
+    },
+    {
+     "line": 3209,
+     "callee": "_yearShockOne",
+     "calleeTruncated": false,
+     "calleeSha256": "b9d02ab318d8fd3758b207fd5d84eb20b642341fb869b2ebcf485470359e00c1"
+    },
+    {
+     "line": 3209,
+     "callee": "CAL.seasonLen",
+     "calleeTruncated": false,
+     "calleeSha256": "f6d4b0878e54112d4141b009b1fb81bea1e3be12c8bad0d83cc1285b7c64acc6"
+    },
+    {
+     "line": 3210,
+     "callee": "v1.useVillageStream",
+     "calleeTruncated": false,
+     "calleeSha256": "68dd82d4c631a98243b8fb6b7e6d282b286275adfe97a4d0afc52c8004007844"
+    },
+    {
+     "line": 3211,
+     "callee": "_villageBody",
+     "calleeTruncated": false,
+     "calleeSha256": "3d391607d75442703198932b39d623543400ceeb673af7b1a20ab1c9adfa03c3"
+    },
+    {
+     "line": 3211,
+     "callee": "v1.useVillageStream",
+     "calleeTruncated": false,
+     "calleeSha256": "68dd82d4c631a98243b8fb6b7e6d282b286275adfe97a4d0afc52c8004007844"
+    },
+    {
+     "line": 3217,
+     "callee": "_elevKmOf",
+     "calleeTruncated": false,
+     "calleeSha256": "062bfa8dc2a3462f1e80ea1586c81a0bb157f1e1a758f02eb33bdedd3f8cf1b9"
+    },
+    {
+     "line": 3218,
+     "callee": "temperatureAt",
+     "calleeTruncated": false,
+     "calleeSha256": "f11ae0b116aff95cdbb8471731eaa964e9c8d467d20d38d4316a0b7aaf4870c9"
+    },
+    {
+     "line": 3220,
+     "callee": "Math.max",
+     "calleeTruncated": false,
+     "calleeSha256": "9b5fd3cdc0764a6881db02988ae1357ed128795a5365df0a42c0d6630f72b4ac"
+    },
+    {
+     "line": 3220,
+     "callee": "Math.min",
+     "calleeTruncated": false,
+     "calleeSha256": "5729482799c84f7f0e836c12024cad1e56675fbe8dfb3a88797c9a4ff239a65a"
+    },
+    {
+     "line": 3221,
+     "callee": "_t1148Ahead",
+     "calleeTruncated": false,
+     "calleeSha256": "dbaf4d3195025763bc818b825ce1be6671d16280e0f285d205d42e7799cfa282"
+    },
+    {
+     "line": 3223,
+     "callee": "applyLandModifiers",
+     "calleeTruncated": false,
+     "calleeSha256": "68f0644c9b644e891e76b5b10e25099dbd9aafc6468df11d614de4638b37ff53"
+    },
+    {
+     "line": 3224,
+     "callee": "v1.tickVillage",
+     "calleeTruncated": false,
+     "calleeSha256": "158413f04a782b5893a881d439eeec542bb496503be3e3c982456a0b7dde5c30"
+    },
+    {
+     "line": 3225,
+     "callee": "restoreLand",
+     "calleeTruncated": false,
+     "calleeSha256": "2e153ccfb79a4c0369286f83e295cc842f5fa394daad6d35de53da821dbc9835"
+    },
+    {
+     "line": 3226,
+     "callee": "v1.fishMsyDayClose",
+     "calleeTruncated": false,
+     "calleeSha256": "f7795ae64474c02ea233a31edbbfcc0ffe213c333a954a45793650147a2e12df"
+    },
+    {
+     "line": 3227,
+     "callee": "v1.adjustGuildTax",
+     "calleeTruncated": false,
+     "calleeSha256": "a807017f7fc50cbe99ed171822afce4080cf9abe9455b285b63a3e3c438a8be4"
+    },
+    {
+     "line": 3228,
+     "callee": "tickSubsistence",
+     "calleeTruncated": false,
+     "calleeSha256": "c2577823ea3bcad8517c4696e3e406b69d013a5fce6fe70c5b7eac5fd0ac5cf7"
+    },
+    {
+     "line": 3229,
+     "callee": "v1.t1196Unhide",
+     "calleeTruncated": false,
+     "calleeSha256": "46204061b86c4a78d2b295fb65ac171a115bfafed3e3cedd0fe2509ebb2a94d7"
+    },
+    {
+     "line": 3230,
+     "callee": "tickDecay",
+     "calleeTruncated": false,
+     "calleeSha256": "05c11534114d5682fa2380188a4f40d63b4666b213291ec14fdf7a00d7e6d709"
+    },
+    {
+     "line": 3232,
+     "callee": "Object.assign",
+     "calleeTruncated": false,
+     "calleeSha256": "2079204eb29816435c97a5853dee8c4bb7d9f17ab4959a7a38617470c8ec8a6f"
+    },
+    {
+     "line": 3233,
+     "callee": "tickTradeV2",
+     "calleeTruncated": false,
+     "calleeSha256": "77e4eead96bac328b3f86a3e7bde26e0494f9077ac6edc5012db13f3730d54f5"
+    },
+    {
+     "line": 3234,
+     "callee": "tickTradeV2Steps",
+     "calleeTruncated": false,
+     "calleeSha256": "f0c215deac325261b49bcfd44e5f704aac854a845b99c67e96f6fe28b1efac92"
+    },
+    {
+     "line": 3235,
+     "callee": "tickCaravansV2",
+     "calleeTruncated": false,
+     "calleeSha256": "cbce91a9d3df3f21469de712d86958886ab496926d41f8c7c1de7ada6a41c45d"
+    },
+    {
+     "line": 3241,
+     "callee": "tickRecovery",
+     "calleeTruncated": false,
+     "calleeSha256": "f3364ae2082437e3b3b79143944341aba3814701af1cdb6305943d2601abd5d7"
+    },
+    {
+     "line": 3243,
+     "callee": "v.history.splice",
+     "calleeTruncated": false,
+     "calleeSha256": "14ec15568f4c28aa2e8a0a3587a673c91bebe917239f7570380b4b353f6a628c"
+    },
+    {
+     "line": 3245,
+     "callee": "world.tradeLog.splice",
+     "calleeTruncated": false,
+     "calleeSha256": "05ab4f561510d6aa65849aa3f1753d8400c96cc56e25452ee6e7d388f5d899ea"
+    },
+    {
+     "line": 3248,
+     "callee": "v1.labHouseWorldDay",
+     "calleeTruncated": false,
+     "calleeSha256": "ddd14d4ae7b15745a0fffa35ba09c52bf9fc677b671d0fb8e39b1aaed36554f4"
+    }
+   ]
+  },
+  {
+   "file": "sim/economy-sim-v2.js",
+   "name": "tickWorldV2",
+   "line": 3253,
+   "endLine": 3260,
+   "sourceSha256": "50e462231c421ec6bb59fd88ca2a5bcd4db15b1111104c53f24bb2dfb5e16ff5",
+   "directSyntaxCalls": [
+    {
+     "line": 3254,
+     "callee": "tickWorldV2Parts",
+     "calleeTruncated": false,
+     "calleeSha256": "d47d85573e91594f05d6100ebda72349599e9cd5f40979126a211191ade0fe51"
+    },
+    {
+     "line": 3255,
+     "callee": "P.head",
+     "calleeTruncated": false,
+     "calleeSha256": "e2939fa852aa75f7f9e82c0325846e7cd86a9f2a31093410db01a60a651aa9f2"
+    },
+    {
+     "line": 3256,
+     "callee": "P.village",
+     "calleeTruncated": false,
+     "calleeSha256": "2bf305987dc4afaf9e327e3e9947dabb213d5202967aa92e19cd1f26803cb248"
+    },
+    {
+     "line": 3257,
+     "callee": "P.trade",
+     "calleeTruncated": false,
+     "calleeSha256": "63744ee7f93f3e9dbcc37be1d5499933c4d33a1b29481dc5be32b8df1162e3f7"
+    },
+    {
+     "line": 3258,
+     "callee": "P.caravans",
+     "calleeTruncated": false,
+     "calleeSha256": "244469196e9245e77afc10669a8bd15b9f3f995641e0258d49add2df2f0fcae4"
+    },
+    {
+     "line": 3259,
+     "callee": "P.tail",
+     "calleeTruncated": false,
+     "calleeSha256": "d351a43e282b7f63b41bdbd630667b5920abcd8f4aa58eb20577bc940ffeb206"
+    }
+   ]
+  }
+ ],
+ "browserLabWarTextMatches": [
+  {
+   "file": "lab/전쟁실험실.html",
+   "line": 28796,
+   "text": "function warDaily(day){"
+  },
+  {
+   "file": "lab/전쟁실험실.html",
+   "line": 29392,
+   "text": "  warDaily(VILS.length?VILS[0].day:0);   // ★전쟁 일일 틱(도적 옆 — 전쟁 사상→마을 쇠퇴→도적 전환이 다음날 banditDaily에 자동 연쇄)"
+  }
+ ],
+ "implications": [
+  "The headless loop explicitly invokes economy ticks and crop probes; it is a different entry point from the browser lab warDaily call.",
+  "The builder imports war-core to expose WAR_MARCH and WAR_RAID_MIN values; this is not embedding/exercising the entire server war daily implementation.",
+  "Record actual visits and the selected arm for each policy before grading no effect as dead; server-only or conditional paths may remain unverified."
+ ]
+}
