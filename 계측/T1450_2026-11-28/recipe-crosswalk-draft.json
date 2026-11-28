@@ -129,7 +129,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E09",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -271,7 +271,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E15",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -311,7 +311,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E16",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -351,7 +351,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E17",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -391,7 +391,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E18",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -445,7 +445,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E20",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -501,7 +501,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E21",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -536,7 +536,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "E22",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -657,15 +657,41 @@
    "oldSource": "`sim/economy-sim.js:3225`",
    "referenceLine": 64,
    "referenceMarkdown": "| E28 | E | 무기장(폐지) | weaponsmith | weapon 0.45 | copper 0.3 · tin 0.12 | — | — | 1 | 정원 0 — 도달 불가(잔존 코드) | `sim/economy-sim.js:3225` |",
-   "currentStatus": "unreviewed",
+   "currentStatus": "retired-path-reviewed",
    "directCostGate": null,
    "directUseGate": null,
-   "jobValueComparison": null,
-   "currentSource": [],
-   "partialReading": {
+   "jobValueComparison": "retired-job-key-not-a-new-manufacturing-decision",
+   "currentSource": [
+    {
+     "file": "sim/economy-sim.js",
+     "name": "jobCapacity",
+     "line": 4143,
+     "endLine": 4172,
+     "sourceSha256": "ce5531b71decc3d484dd1ee376f417db25807365a39741fdb94674835494d7e9"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "name": "weaponsmithTarget",
+     "line": 7064,
+     "endLine": 7066,
+     "sourceSha256": "a6481eda163a14bdf53f4da98f0de8012a9c64708d2fb78df03f57446e207246"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "name": "opportunityCost",
+     "line": 4462,
+     "endLine": 4511,
+     "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+    }
+   ],
+   "pathReading": {
     "id": "E28",
-    "reviewKind": "partial-static-path-reading",
-    "reviewedFunctions": [],
+    "reviewKind": "retired-new-production-path-reviewed",
+    "reviewedFunctions": [
+     "jobCapacity",
+     "weaponsmithTarget",
+     "opportunityCost"
+    ],
     "sourceRange": {
      "file": "sim/economy-sim.js",
      "line": 5579,
@@ -673,11 +699,35 @@
      "sourceSha256": "f7fdbb194486da0fb5f3563994e6205ab88e379e36c5005536154eb0b2e09708"
     },
     "directGateObservation": "현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.",
-    "remaining": "수용 0·차출·저장 잔존 직업·전체 호출을 포함한 최종 판정은 남았다. 무기 해제 실험은 S3 범위다.",
-    "fullRecipeVerdict": null,
+    "remaining": "현행 신규 제작 분기의 판정이다. 옛 저장의 미결 작업표 재생·다른 직업으로 전환한 뒤의 생산까지0이라고 주장하지 않는다. 무기 해제 실험은 S3 범위다.",
+    "fullRecipeVerdict": "retired-not-producing-new-recipe",
     "experiment": null,
-    "functions": []
-   }
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "jobCapacity",
+      "line": 4143,
+      "endLine": 4172,
+      "sourceSha256": "ce5531b71decc3d484dd1ee376f417db25807365a39741fdb94674835494d7e9"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "weaponsmithTarget",
+      "line": 7064,
+      "endLine": 7066,
+      "sourceSha256": "a6481eda163a14bdf53f4da98f0de8012a9c64708d2fb78df03f57446e207246"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     }
+    ]
+   },
+   "actorKind": "retired-npc-job",
+   "reviewNote": "신규 제작 폐지: 수용0·목표0·낮은 차출 값과 빈 제조 분기를 확인. C/V 미구현 활성 제조로 세지 않음. 옛 미결 작업표 재생은 별도 범위."
   },
   {
    "id": "S01",
@@ -2063,7 +2113,7 @@
    "directUseGate": null,
    "jobValueComparison": null,
    "currentSource": [],
-   "partialReading": {
+   "pathReading": {
     "id": "L01",
     "reviewKind": "partial-static-path-reading",
     "reviewedFunctions": [
@@ -2100,5 +2150,5 @@
   }
  ],
  "manualReviewScope": "직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.",
- "partialReadingScope": "부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다."
+ "pathReadingScope": "부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다."
 }

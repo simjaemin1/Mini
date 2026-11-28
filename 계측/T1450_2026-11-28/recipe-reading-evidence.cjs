@@ -8,7 +8,8 @@ const source=fs.readFileSync(path.join(root,file),'utf8'),lines=source.split('\n
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ast=acorn.parse(source,{ecmaVersion:'latest',locations:true});
 const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake',
- '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget']);
+ '_preserveSurplus','kilnWant','kilnDay','furnaceCharcoalTarget','smeltTarget',
+ 'jobCapacity','weaponsmithTarget','opportunityCost']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -41,9 +42,12 @@ add(['E20','E22'],['kilnWant','kilnDay','furnaceCharcoalTarget'],[6275,6275],
 add(['E21'],['smeltFuelTake'],null,
  '숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.',
  'T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.');
-add(['E28'],[],[5579,5583],
+add(['E28'],['jobCapacity','weaponsmithTarget','opportunityCost'],[5579,5583],
  '현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.',
- '수용 0·차출·저장 잔존 직업·전체 호출을 포함한 최종 판정은 남았다. 무기 해제 실험은 S3 범위다.');
+ '현행 신규 제작 분기의 판정이다. 옛 저장의 미결 작업표 재생·다른 직업으로 전환한 뒤의 생산까지0이라고 주장하지 않는다. 무기 해제 실험은 S3 범위다.');
+const retired=rows.find(r=>r.id==='E28');
+retired.reviewKind='retired-new-production-path-reviewed';
+retired.fullRecipeVerdict='retired-not-producing-new-recipe';
 const warFile='sim/war-core.js',warSource=fs.readFileSync(path.join(root,warFile),'utf8');
 const scan=JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'decision-candidates.json.gz'))));
 if(scan.files[warFile].sourceSha256!==sha(warSource))throw Error('war scan source mismatch');
@@ -62,4 +66,6 @@ fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.string
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',
  sourceFiles:{[file]:sha(source),[warFile]:sha(warSource),[labFile]:sha(labSource)},functions,rows},null,1)+'\n');
-console.log(JSON.stringify({partialRecipeReadings:rows.length,worldsLaunched:0}));
+console.log(JSON.stringify({scopedRecipeReadings:rows.length,
+ partialRecipeReadings:rows.filter(r=>r.fullRecipeVerdict===null).length,
+ retiredNewProductionPaths:rows.filter(r=>r.fullRecipeVerdict==='retired-not-producing-new-recipe').length,worldsLaunched:0}));

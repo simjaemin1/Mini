@@ -454,18 +454,21 @@ assert len(cross['rows'])==83
 manual_count=sum(r['currentStatus']=='manual-entry-reviewed' for r in cross['rows'])
 pending_count=sum(r['currentStatus']=='unreviewed' for r in cross['rows'])
 pending_server=sum(r['currentStatus']=='unreviewed' and r['layer']=='S' for r in cross['rows'])
+pending_econ=sum(r['currentStatus']=='unreviewed' and r['layer']=='E' for r in cross['rows'])
+retired_count=sum(r['currentStatus']=='retired-path-reviewed' for r in cross['rows'])
 lines+=['','## T718 원래 83줄의 현재 대조 — 부분 검토','',
-    f'플레이어 직접 제작 진입 {manual_count}줄은 읽었고, 비용 C·쓰임 V의 직접 생산 손익 문이 없다. 사람이 고른 레시피의 재료 개수·도구·시설·수율·대기열 검사다. 이를 NPC 값 문 누락 {manual_count}건으로 해석하지 않는다. 전이 호출 전수와 NPC 자동 경로를 대신 검증한 것도 아니다. 경제층 28줄·혼합/미검토 서버 {pending_server}줄·랩 1줄은 아직 판정 중이다. 부분 읽기 메모는 최종 C/V 판정과 구분한다.','',
+    f'플레이어 직접 제작 진입 {manual_count}줄은 읽었고, 비용 C·쓰임 V의 직접 생산 손익 문이 없다. 사람이 고른 레시피의 재료 개수·도구·시설·수율·대기열 검사다. 이를 NPC 값 문 누락 {manual_count}건으로 해석하지 않는다. 신규 제조 폐지 {retired_count}줄도 별도로 둔다. 전이 호출 전수와 NPC 자동 경로를 대신 검증한 것도 아니다. 경제층 {pending_econ}줄·혼합/미검토 서버 {pending_server}줄·랩 1줄은 아직 판정 중이다. 부분 읽기 메모는 최종 C/V 판정과 구분한다.','',
     '| T718 ID | 레시피 | 현재 읽은 경로 | 비용 C / 쓰임 V 직접 문 | 판정 범위 |','|---|---|---|---|---|']
 for r in cross['rows']:
     checked=r['currentStatus']=='manual-entry-reviewed'
-    partial=r.get('partialReading')
+    retired=r['currentStatus']=='retired-path-reviewed'
+    partial=r.get('pathReading')
     refs=r['currentSource'] or (partial['functions'] if partial else [])
     source=' · '.join(f"`{s['file']}:{s['line']}` `{s['name']}`" for s in refs) or '미검토'
     if partial and partial['sourceRange']:
         source+=f" `범위:{partial['sourceRange']['line']}–{partial['sourceRange']['endLine']}`"
     note=r.get('reviewNote',partial['directGateObservation']+' 남은 범위: '+partial['remaining'] if partial else '현재 경로·손잡이·비용과 쓰임을 대조 중')
-    cells=[r['id'],r['recipe'],source,'없음 / 없음(플레이어 수동 선택)' if checked else '부분 읽음·최종 미확정' if partial else '미검토',note]
+    cells=[r['id'],r['recipe'],source,'없음 / 없음(플레이어 수동 선택)' if checked else '신규 제조 폐지·C/V 해당 없음' if retired else '부분 읽음·최종 미확정' if partial else '미검토',note]
     lines.append('| '+' | '.join(c.replace('|','\\|') for c in cells)+' |')
 lines+=['', '## 이름 없는 문·공유 사용처: 확인한 범위', '',
     '- `houseDayBuild`(econ:2254–2261): 집 결손과 인구×증축률의 최소값. 식량 40/25날로 여유 노동을 1/0.5/0.15배 한다. T1437·T1452는 대체 읽기 손잡이이며 원래 40/25 경로를 별도로 기록한다.',
