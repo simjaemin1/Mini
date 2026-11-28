@@ -295,6 +295,11 @@ gate('selftool.material-demand',E,'derivedInputTarget',6899,'numeric-return','�
     'T419 켬에서 도구0.5개/의존자까지 모자란 양을 자급 재료 수요로 환산한다',
     '이 자급용 추가 재료 목표만0. 직접 자급 허용 문·정품 석기 수요·실제 투입은 유지',
     'T419_STONE_REAL 기본 끔이므로 이 기본 미통과를 죽은 수로 판정하지 않음. 상수를∞로 바꿔 가격 목표에 비유한 수를 흘리지 않음')
+gate('armor.production-stock-cap',E,'tickVillage',5662,'if','ⓑ',
+    '갑옷 재고가 max(2,전사×1.3)+인구×0.1 이상이면 그날 갑옷 투입과 산출을 건너뛴다',
+    'S3 소관. 갑옷에만 적용된 재고 상한 검사만 우회하고 실제 필수/보조 재료·수율·몸 작업표는 유지',
+    '현행 jdef.stockCap 정의는 JOBS.armorsmith 한 곳(:301). 채용의 전사×1.0 목표와 생산 상한은 별도며 이 카드에서는 무기 걷기를 중복하지 않음')
+GATES[-1]['owner']='S3 T1449'
 
 gate('house.food-slack',E,'houseDayBuild',2258,'numeric-variable','ⓑ',
     '집 증축 노동을 식량 40/25날 경계로 1/0.5/0.15배로 나눈다',

@@ -17,7 +17,8 @@ const wanted=new Set(['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smel
  'masonTarget','tailorTarget','craftLaborTarget','_oppPrice','_masonWeaponCost','_smithWeaponCost','_smithBeatsMason','_bronzeCapable',
  'productionFormulaOff','mineActOn','foragerYieldsFor','forageActItemsOf',
  'farmLandBoost','t100EvenRelease','t368EvenRelease','huntActOn','woodActOn','woodFormulaOff','fishActOn',
- 'houseDayBuild','houseCostPerCap','hutEconMaterials','hutEconStage','houseCrewDay','granaryEconMaterials']);
+ 'houseDayBuild','houseCostPerCap','hutEconMaterials','hutEconStage','houseCrewDay','granaryEconMaterials',
+ '_meltSearch','_alloyMelt','_ironWeaponCapable','_t1333ExportCast','armorsmithTarget']);
 const functions={};
 function walk(n){
  if(!n||!n.type)return;
@@ -110,6 +111,18 @@ cloth.relatedSourceRanges=[[303,307],[3944,3944],[3969,3969],[7072,7076]].map(([
 add(['E09'],['_typedSmeltCandidates','_tryTypedSmelt','_trySmelt','smeltFuelTake','smeltTarget'],[5538,5547],
  '제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 채용 smeltTarget에는 금속 수율 기준값−원석 기준값>0 문이 있다. 이 식은 연료·노동 비용이나 시장 쓰임을 빼지는 않는다. 채용 때의 기준가 차익과 매 배치 순이익 문을 구분한다.',
  '직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.');
+add(['E10'],['_meltSearch','_alloyMelt','_oppPrice','_t1333ExportCast','_smithBeatsMason','_trySmelt'],[5512,5566],
+ '주조는 제련에 쓴 노동을 뺀 뒤 배합을 고르고 병기고 또는 선택 수출 주조 문에서 생산한다. 배합 score는 품질/주조성을 반영한 무기값에서 금속 기회비용을 뺀 순위지만 음수 최고점도 반환한다. 기본 병기고 경로와 T1333/T1398 수출 경로의 양수/손 값 조건을 구분한다.',
+ '현재 하루 실제 산출·제련 뒤 남은 노동·시장/몸 작업표 전체의 최종 C/V는 미확정이다. 읽기만 하며 걷기는 S3 T1449 소관이다.');
+add(['E11'],['_ironWeaponCapable','_alloyMelt','_oppPrice','_t1196Begin','_t1196End'],[5567,5578],
+ '철검은 앞선 합금 주조 if가 선택되지 않은 때 시대가 철을 알고 철0.4·선택 돌0.2가 있어야 만든다. 직접 철검 분기는 철/손 비용과 무기값을 견주지 않는다. IRON_WEAPON_MIN_PC/ABS의 옛 인당/절대 자격은 현행 함수가 읽지 않는다.',
+ '상류 직업/무기 쓰임·합금과 철 선택의 전체 C/V/실제 몸 판은 미확정이다. 무기 해제 실험은 S3 소관이며 물리 재료를 걷지 않는다.');
+add(['E12'],['armorsmithTarget','craftLaborTarget','opportunityCost','_t1196Begin','_t1196End'],[5658,5690],
+ '갑옷은 일반 산출 분기 앞의 jdef.stockCap을 읽는 유일한 현재 직업 정의다. 상한은 max(2,전사×1.3)+인구×0.1이며 도달하면 투입/보조 투입과 산출을 모두 건너뛴다. 채용 craft 목표는 전사×1.0·60날 보충이라 이 생산 상한과 다른 자리다.',
+ '보조재/갑옷 품질·마모·몸 작업표와 상류 직업 가치 전체의 최종 C/V는 미확정이다. 갑옷 재료/실제 수율은 유지하며 해제는 S3 소관이다.');
+for(const id of ['E10','E11','E12'])rows.find(r=>r.id===id).liftOwner='S3 T1449';
+rows.find(r=>r.id==='E10').relatedSourceRanges=[[4774,4858],[6841,6863]].map(([a,b])=>({file,line:a,endLine:b,sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
+rows.find(r=>r.id==='E12').relatedSourceRanges=[[289,302],[7067,7069]].map(([a,b])=>({file,line:a,endLine:b,sourceSha256:sha(lines.slice(a-1,b).join('\n'))}));
 add(['E14'],['_t1260CookStaple','cookTarget','opportunityCost','pickDeficitJob_rational','_ratCandsOf'],[5412,5426],
  '전문 조리는 본재료와 있는 곁재료를 정한 양으로 쓰며 직접 제조 순이익을 견주지 않는다. 대체 곡물은 값이 싼 순서가 아니라 보유 식량등가가 가장 큰 칸을 고른다. 일반 산출 콜백의 가격 반응과 제조 전 비용/쓰임 문은 다르다.',
  'T1279/T1286 대체 경로·몸 작업표·전체 직업/시장 사슬과 실제 실험의 최종 판정은 남았다.');
@@ -210,7 +223,7 @@ rows.push({id:'L01',reviewKind:'partial-static-path-reading',reviewedFunctions:[
  directGateObservation:'목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.',
  remaining:'위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.',
  fullRecipeVerdict:null,experiment:null});
-if(rows.length!==29||new Set(rows.map(r=>r.id)).size!==29)throw Error('recipe identity coverage');
+if(rows.length!==32||new Set(rows.map(r=>r.id)).size!==32)throw Error('recipe identity coverage');
 fs.writeFileSync(path.join(__dirname,'recipe-reading-evidence.json'),JSON.stringify({
  base:BASE,worldsLaunched:0,
  scope:'부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.',

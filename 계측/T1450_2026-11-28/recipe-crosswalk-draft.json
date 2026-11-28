@@ -1100,7 +1100,88 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E10",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "_meltSearch",
+     "_alloyMelt",
+     "_oppPrice",
+     "_t1333ExportCast",
+     "_smithBeatsMason",
+     "_trySmelt"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5512,
+     "endLine": 5566,
+     "sourceSha256": "4857fa06b5dc51c37d9573522dbeb44538abea2caac0dd3352014162ef60b182"
+    },
+    "directGateObservation": "주조는 제련에 쓴 노동을 뺀 뒤 배합을 고르고 병기고 또는 선택 수출 주조 문에서 생산한다. 배합 score는 품질/주조성을 반영한 무기값에서 금속 기회비용을 뺀 순위지만 음수 최고점도 반환한다. 기본 병기고 경로와 T1333/T1398 수출 경로의 양수/손 값 조건을 구분한다.",
+    "remaining": "현재 하루 실제 산출·제련 뒤 남은 노동·시장/몸 작업표 전체의 최종 C/V는 미확정이다. 읽기만 하며 걷기는 S3 T1449 소관이다.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "liftOwner": "S3 T1449",
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 4774,
+      "endLine": 4858,
+      "sourceSha256": "d27ab9233a2f3746493316d5cdda77ef1ad32f07644a442d3175b57f85c1a9e7"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 6841,
+      "endLine": 6863,
+      "sourceSha256": "73dc1312e5ba54aa8667e9950fad6b9e012ab526eacdafbda7d1237eb6b63410"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_meltSearch",
+      "line": 4774,
+      "endLine": 4838,
+      "sourceSha256": "f7dbea4d2deed143054fd7e9abfad0e08483cdff1e036f576cbd811771bc22ef"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_alloyMelt",
+      "line": 4839,
+      "endLine": 4843,
+      "sourceSha256": "7d8f83ad66ce201bcc921d1a1453d7fd9c6fbf286516370f347850ddad0e4a26"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_oppPrice",
+      "line": 6770,
+      "endLine": 6779,
+      "sourceSha256": "44c93f1c3f68c538a90b3ddab408cf7c4f2a579a0453e74b2fd6c077ec1b1923"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t1333ExportCast",
+      "line": 6845,
+      "endLine": 6863,
+      "sourceSha256": "038a83583febd6e8b7221bc2c3c33be56f224e9d339a26f89c6dc392705bb1d4"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_smithBeatsMason",
+      "line": 6787,
+      "endLine": 6791,
+      "sourceSha256": "447c6207ef7a85304e9b3e768d4f39070243658b5fc763ce6a91e5231a96247d"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_trySmelt",
+      "line": 4712,
+      "endLine": 4764,
+      "sourceSha256": "f58ef99ba570793f5ac4d319aed128a8f56863bd2ee57d789312d63601f39082"
+     }
+    ]
+   }
   },
   {
    "id": "E11",
@@ -1114,7 +1195,66 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E11",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "_ironWeaponCapable",
+     "_alloyMelt",
+     "_oppPrice",
+     "_t1196Begin",
+     "_t1196End"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5567,
+     "endLine": 5578,
+     "sourceSha256": "9051f07a5a8221b581905022e8f903e08c335b224c87404baa8b91072b57ee3a"
+    },
+    "directGateObservation": "철검은 앞선 합금 주조 if가 선택되지 않은 때 시대가 철을 알고 철0.4·선택 돌0.2가 있어야 만든다. 직접 철검 분기는 철/손 비용과 무기값을 견주지 않는다. IRON_WEAPON_MIN_PC/ABS의 옛 인당/절대 자격은 현행 함수가 읽지 않는다.",
+    "remaining": "상류 직업/무기 쓰임·합금과 철 선택의 전체 C/V/실제 몸 판은 미확정이다. 무기 해제 실험은 S3 소관이며 물리 재료를 걷지 않는다.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "liftOwner": "S3 T1449",
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_ironWeaponCapable",
+      "line": 4850,
+      "endLine": 4858,
+      "sourceSha256": "5783cdcad5c59d86df5465a4c5d6442e218cbf899d85eb8365e51a2d6fded526"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_alloyMelt",
+      "line": 4839,
+      "endLine": 4843,
+      "sourceSha256": "7d8f83ad66ce201bcc921d1a1453d7fd9c6fbf286516370f347850ddad0e4a26"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_oppPrice",
+      "line": 6770,
+      "endLine": 6779,
+      "sourceSha256": "44c93f1c3f68c538a90b3ddab408cf7c4f2a579a0453e74b2fd6c077ec1b1923"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t1196Begin",
+      "line": 3482,
+      "endLine": 3487,
+      "sourceSha256": "d40c184f9bfa998527f0e41577e128a5f00e9f2c357b197a8d1e52f0f8359d68"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t1196End",
+      "line": 3489,
+      "endLine": 3510,
+      "sourceSha256": "607392eae30e4d95757fc6d3c17720c894c3957e2831576b411c7500f9c6ce1a"
+     }
+    ]
+   }
   },
   {
    "id": "E12",
@@ -1128,7 +1268,80 @@
    "directCostGate": null,
    "directUseGate": null,
    "jobValueComparison": null,
-   "currentSource": []
+   "currentSource": [],
+   "pathReading": {
+    "id": "E12",
+    "reviewKind": "partial-static-path-reading",
+    "reviewedFunctions": [
+     "armorsmithTarget",
+     "craftLaborTarget",
+     "opportunityCost",
+     "_t1196Begin",
+     "_t1196End"
+    ],
+    "sourceRange": {
+     "file": "sim/economy-sim.js",
+     "line": 5658,
+     "endLine": 5690,
+     "sourceSha256": "5a3b7b4463c3f67ea1aa92fd3d380a58db0d8d184bff974b1f8621b027be3f8c"
+    },
+    "directGateObservation": "갑옷은 일반 산출 분기 앞의 jdef.stockCap을 읽는 유일한 현재 직업 정의다. 상한은 max(2,전사×1.3)+인구×0.1이며 도달하면 투입/보조 투입과 산출을 모두 건너뛴다. 채용 craft 목표는 전사×1.0·60날 보충이라 이 생산 상한과 다른 자리다.",
+    "remaining": "보조재/갑옷 품질·마모·몸 작업표와 상류 직업 가치 전체의 최종 C/V는 미확정이다. 갑옷 재료/실제 수율은 유지하며 해제는 S3 소관이다.",
+    "fullRecipeVerdict": null,
+    "experiment": null,
+    "liftOwner": "S3 T1449",
+    "relatedSourceRanges": [
+     {
+      "file": "sim/economy-sim.js",
+      "line": 289,
+      "endLine": 302,
+      "sourceSha256": "d0aa372a49f7cb8a315f17c5d1b7ecf05096fb867cdb30b9b6f40d1fdf3c2a62"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "line": 7067,
+      "endLine": 7069,
+      "sourceSha256": "1fcabe78a442a07e2725d89f55b9b39a37aa4c217f2c783d3baab7c4c68e8f74"
+     }
+    ],
+    "functions": [
+     {
+      "file": "sim/economy-sim.js",
+      "name": "armorsmithTarget",
+      "line": 7067,
+      "endLine": 7069,
+      "sourceSha256": "1fcabe78a442a07e2725d89f55b9b39a37aa4c217f2c783d3baab7c4c68e8f74"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "craftLaborTarget",
+      "line": 6668,
+      "endLine": 6679,
+      "sourceSha256": "ec4dbd81bb0d27cb614dd492c7ed69844188ffb54a031d822cb285a2abb58800"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "opportunityCost",
+      "line": 4462,
+      "endLine": 4511,
+      "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t1196Begin",
+      "line": 3482,
+      "endLine": 3487,
+      "sourceSha256": "d40c184f9bfa998527f0e41577e128a5f00e9f2c357b197a8d1e52f0f8359d68"
+     },
+     {
+      "file": "sim/economy-sim.js",
+      "name": "_t1196End",
+      "line": 3489,
+      "endLine": 3510,
+      "sourceSha256": "607392eae30e4d95757fc6d3c17720c894c3957e2831576b411c7500f9c6ce1a"
+     }
+    ]
+   }
   },
   {
    "id": "E13",
