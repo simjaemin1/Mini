@@ -6,6 +6,20 @@
  "scope": "Selected v1/v2 declaration initializers only. Does not prove full module parity, runtime initialization aliases, server/war-core copies, or labs own visual policies. Product execution/worlds: 0.",
  "rows": [
   {
+   "id": "E.SHIELD_DAYS",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3805,
+   "bundleLine": 16442,
+   "initializerSha256": "4e47eb5525df25f94da777993dafa41d9ab2bfa80a89e28f76d42cd46ab082e7"
+  },
+  {
+   "id": "E.SHIELD_SOFT_K",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 3836,
+   "bundleLine": 16473,
+   "initializerSha256": "7aa2b92a58e3359d47f696a2dbe14ac3f01167db66d5407ca4743e1d364d459f"
+  },
+  {
    "id": "E.LUX_V1_ADJ_MAX",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 355,

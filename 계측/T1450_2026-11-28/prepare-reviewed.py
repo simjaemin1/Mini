@@ -52,6 +52,15 @@ def add(name, file, category, meaning, removal, state='기본 경로', note='', 
         ROWS[-1]['namedDeclarationFirstSeen']=origins['found'][file+'#'+name.split('.')[0]]
         ROWS[-1]['numberOriginStatus']='이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요.'
 
+add('SHIELD_DAYS',E,'ⓑ (기본 비활성)','NPC 보호막을 되돌린 경로에서 보호 나이를365날로 둔다',
+    '빈env기본에서 이미 보호막 해제. 추가 해제 실험 제외하며 보호막을 일부러 다시 세우지 않음',
+    state='T1127 뒤 T858_NO_SHIELD는 빈env기본 켬(보호막 해제). 명시적0만 보호막 복구',
+    note='선언이 남아도 활성 보호기간으로 세지 않음. _shieldT에SHIELD_DAYS를 넣어 압력·몸HP·식량 빚 보호 세 조건을 모두 거짓으로 만든다. 라이브 env는 미확인')
+add('SHIELD_SOFT_K',E,'ⓑ (보호막 복구 때만)','보호막 경로의 음수 인구 압력을 기본0.25배로 감쇠한다',
+    '기본은 상류 T858에서 이미 비활성. 새 해제 실험 제외. 물리 소모율로 분류하지 않음',
+    state='T858_NO_SHIELD=0 등으로 보호막이 복구된 경로에서만 의미 있음',
+    note='SHIELD_SOFT=0인 옛 클램프와도 다른 옵션이다. 기본 미통과를 구조적으로 죽은 수라고 판정하지 않음')
+
 add('LUX_V1_ADJ_MAX',E,'ⓑ','v1 금·은·옥 가격의 웃돈 배수를3에서 자른다',
     'v1 가격 함수와 옛 교역의 같은 전용 상한만 우회. 일반 가격 곡선·재료·위신 효능은 유지',
     note='tickTrade는 LUXV1_ADJ_MAX라는 지역 별명으로 읽는다. v2는 품목 집합과 기본 가격식이 달라 별도 행이며, 위신 효용 천장이라는 주석만으로3을 현행 비용/쓰임에서 유도한 값으로 세지 않음')
@@ -209,6 +218,12 @@ def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix
         other_context=[f for f in SCAN['functions'] if f['file']==file and f['name']==other_scope]
         assert len(other_context)==1,(id,other_scope)
         GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256'],contextFunction=other_context[0]))
+
+gate('shield.disabled-by-default',E,'tickVillage',6420,'numeric-variable','ⓑ (기본 이미 해제)',
+    'T858 기본 켬은 보호 나이를365로 놓아 NPC 압력·몸HP·식량 빚 보호를 모두 끈다',
+    '이미 해제된 기본 경로는 추가 팔에서 제외.365를 다시 바꾸거나 보호막을 켠 뒤 죽은 수로 재지 않음',
+    'T1127의 현행 선언을 읽는다. 플레이어 founder 예외와 세 보호 조건은 그대로이며 test-no-shield가 정확한 선언/한 줄/조건 꼴도 핀한다. 라이브설정 미확인',
+    related=[(6428,'if',None),(6464,'if',None),(6471,'if',None)])
 
 gate('luxury.price-cap-v1',E,'computeVillagePrices',8513,'clamp','ⓑ',
     'v1 금·은·옥의 가격 배수를3까지만 허용한다',
@@ -509,6 +524,11 @@ if expression_origins.exists():
             g['exactDeclarationFormulaFirstSeen']=evidence
 
 # Render only evidence already read. No completion totals or grades are invented.
+for row in ROWS:
+    if row['name'] in ('SHIELD_DAYS','SHIELD_SOFT_K'):
+        row['sourceDefaultLiftEligibility']=dict(excludeAlreadyLifted=True,
+            appliesIf="T858_NO_SHIELD is absent or not the string '0'",actualRuntimeObserved=False,
+            reason='T1127 default makes all three protection conditions false; do not label dormant rollback code dead.')
 result=dict(status='진행 중: 씨앗 선언 부분 검토. 전수·사용처 분할·초기 출처·실험 미완',
     base=BASE, worldsLaunched=0, productFilesChanged=0,
     provenanceCaution='커밋·날은 현행 줄 귀속. 숫자 최초 도입·현재 세계에서의 측정 근거는 별도 추적 중.', rows=ROWS, gates=GATES)
