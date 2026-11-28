@@ -10810,7 +10810,7 @@
    "cls0": "나",
    "why0": "child_process",
    "cls": "나",
-   "maxSec": 1.3,
+   "maxSec": 1.5,
    "same5": true,
    "core": true,
    "why": "core",
@@ -10824,7 +10824,7 @@
     },
     {
      "rc": 0,
-     "secs": 1.3,
+     "secs": 1.1,
      "green": true,
      "fails": []
     },
@@ -10836,13 +10836,13 @@
     },
     {
      "rc": 0,
-     "secs": 1.2,
+     "secs": 1.4,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 1.3,
+     "secs": 1.5,
      "green": true,
      "fails": []
     }
@@ -18511,30 +18511,12 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "나",
-   "maxSec": 3.2,
+   "maxSec": 2.9,
    "same5": true,
    "core": true,
    "why": "core",
    "logSec": 3,
    "runs": [
-    {
-     "rc": 0,
-     "secs": 3.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 3.2,
-     "green": true,
-     "fails": []
-    },
     {
      "rc": 0,
      "secs": 2.8,
@@ -18543,7 +18525,25 @@
     },
     {
      "rc": 0,
-     "secs": 3.2,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
      "green": true,
      "fails": []
     }
@@ -18551,6 +18551,183 @@
    "dyn": "나",
    "child": [
     "execFileSync node"
+   ]
+  },
+  "test-war-snapshot-contract.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 4.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 4.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
+  },
+  "test-war-snapshot-corners.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "가",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
+  "test-war-snapshot-data.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 2.7,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
+  },
+  "test-war-snapshot.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 16.4,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 16.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 16.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 16.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 15.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 16,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
    ]
   },
   "test-war-world.js": {
