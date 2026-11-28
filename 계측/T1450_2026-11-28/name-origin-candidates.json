@@ -12,7 +12,7 @@
   "--unified=0",
   "-p",
   "-G",
-  "^[[:space:]]*(const|let|var)[[:space:]].*(BRONZE_ARMORY_FRAC|BRONZE_TIN_MIN_ABS|BRONZE_TIN_MIN_PC|CLOTH_TARGET_PC|CLOTH_WEAR_PC|COPPER_DERIV_DAYS|CRISIS_TRADE_PC|EFFDEM_SHARE|EXPAND_CELLS_PER_DAY|EXPAND_PAYBACK_DAYS|FIREWOOD_PC|FORWARD_PRICE_MARGIN|G_CAP|G_MAX|G_STOCK_CAP|HERB_DAILY_PC|HOUSE_BUFFER|HOUSE_BUILD_MAX|HOUSE_DECAY|HOUSE_STONE|HOUSE_WOOD|IRON_WEAPON_MIN_ABS|IRON_WEAPON_MIN_PC|JOB_SWITCH_COOLDOWN|LEATHER_GOODS_TARGET|LEATHER_GOODS_WEAR|LUX_TARGET_PC|MELEE_ARMORY_PC|MELEE_ARMORY_SECF|MELEE_COV_BUFFER|ORE_STOCK_PC|POP_MAX|POP_MAX_DELTA_PCT|PRESTIGE_MOD_CAP|PRICE_ADJ_MAX|PRICE_ADJ_MIN|PROD_STAT_CAP|PV_MAX|RAMIE_BOOT_PC|RAMIE_MIN_POP|RESERVE_PC|RITE_KEEP_PC|SALT_DAILY_PC|SELF_TOOL_COV|SELF_TOOL_Q|SELF_TOOL_RATE|SMELT_LABOR_CAP_PC|SMELT_MIN_ORE|SMELT_PER_LABOR|SMELT_YIELD|STONE_NET_STOCK|TAN_HIDE_MIN|TAN_TRADE_PC|TAN_YIELD|TERR_GROW_MAX_PER_DAY|TIN_EXPORT_KEEP_PC|TIN_EXPORT_SURPLUS_PC|TOOL_GLUT_RAMP|TOOL_GLUT_X|TRADE_SPARE_UTIL|VARIETY_TARGET_PC|WAR_ENGAGE_MAX|WAR_FOOD_CRISIS|WAR_FOOD_RICH|WAR_HOME_KEEP_FRAC|WAR_HOME_KEEP_WAR|WAR_LEVY|WAR_MAX_ARMY|WAR_MOB_ODDS_MIN|WAR_PAL_MAX|WAR_PAL_WOOD|WAR_RANGE|WAR_RATION|WAR_SUPPLY_DIST_K|WAR_UTIL_TH|WEAPON_RETURN_GLUT_MULT|WEAPON_RITE_KEEP|_warBRONZE_TIN_MIN_ABS|_warBRONZE_TIN_MIN_PC)",
+  "^[[:space:]]*(const|let|var)[[:space:]].*(BRONZE_ARMORY_FRAC|BRONZE_TIN_MIN_ABS|BRONZE_TIN_MIN_PC|CLOTH_TARGET_PC|CLOTH_WEAR_PC|COPPER_DERIV_DAYS|CRISIS_TRADE_PC|EFFDEM_SHARE|EXPAND_CELLS_PER_DAY|EXPAND_PAYBACK_DAYS|FIREWOOD_PC|FORWARD_PRICE_MARGIN|G_CAP|G_MAX|G_STOCK_CAP|HERB_DAILY_PC|HOUSE_BUFFER|HOUSE_BUILD_MAX|HOUSE_DECAY|HOUSE_STONE|HOUSE_WOOD|IRON_WEAPON_MIN_ABS|IRON_WEAPON_MIN_PC|JOB_SWITCH_COOLDOWN|LEATHER_GOODS_TARGET|LEATHER_GOODS_WEAR|LUX_ADJ_MAX|LUX_TARGET_PC|LUX_V1_ADJ_MAX|MELEE_ARMORY_PC|MELEE_ARMORY_SECF|MELEE_COV_BUFFER|ORE_STOCK_PC|POP_MAX|POP_MAX_DELTA_PCT|PRESTIGE_MOD_CAP|PRICE_ADJ_MAX|PRICE_ADJ_MIN|PROD_STAT_CAP|PV_MAX|RAMIE_BOOT_PC|RAMIE_MIN_POP|RESERVE_PC|RITE_KEEP_PC|SALT_DAILY_PC|SELF_TOOL_COV|SELF_TOOL_Q|SELF_TOOL_RATE|SMELT_LABOR_CAP_PC|SMELT_MIN_ORE|SMELT_PER_LABOR|SMELT_YIELD|STONE_NET_STOCK|TAN_HIDE_MIN|TAN_TRADE_PC|TAN_YIELD|TERR_GROW_MAX_PER_DAY|TIN_EXPORT_KEEP_PC|TIN_EXPORT_SURPLUS_PC|TOOL_GLUT_RAMP|TOOL_GLUT_X|TRADE_SPARE_UTIL|VARIETY_TARGET_PC|WAR_ENGAGE_MAX|WAR_FOOD_CRISIS|WAR_FOOD_RICH|WAR_HOME_KEEP_FRAC|WAR_HOME_KEEP_WAR|WAR_LEVY|WAR_MAX_ARMY|WAR_MOB_ODDS_MIN|WAR_PAL_MAX|WAR_PAL_WOOD|WAR_RANGE|WAR_RATION|WAR_SUPPLY_DIST_K|WAR_UTIL_TH|WEAPON_RETURN_GLUT_MULT|WEAPON_RITE_KEEP|_warBRONZE_TIN_MIN_ABS|_warBRONZE_TIN_MIN_PC)",
   "--",
   "sim/economy-sim.js",
   "sim/economy-sim-v2.js",
@@ -390,9 +390,9 @@
    "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
    "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
   },
-  "sim/war-core.js#WAR_FOOD_RICH": {
+  "sim/war-core.js#WAR_RANGE": {
    "file": "sim/war-core.js",
-   "name": "WAR_FOOD_RICH",
+   "name": "WAR_RANGE",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -420,25 +420,15 @@
    "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
    "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
   },
-  "sim/war-core.js#WAR_RANGE": {
+  "sim/war-core.js#WAR_FOOD_RICH": {
    "file": "sim/war-core.js",
-   "name": "WAR_RANGE",
+   "name": "WAR_FOOD_RICH",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
    "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
    "addedLine": "const WAR_FOOD_CRISIS = 18, WAR_FOOD_RICH = 45, WAR_RANGE = 520, WAR_LEVY = 0.35, WAR_RAID_MIN = 2, WAR_RATION = 1.0;",
    "addedLineSha256": "3ad79238b1f22afb9e9ab99066c08ce47d176d47a8bc1977266d365d9998fdf6"
-  },
-  "sim/war-core.js#WAR_PAL_WOOD": {
-   "file": "sim/war-core.js",
-   "name": "WAR_PAL_WOOD",
-   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
-   "authorISO": "2026-07-12T12:47:15+09:00",
-   "authorDateUTC": "2026-07-12",
-   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
-   "addedLineSha256": "886e1664a69ddf08c00e08701edb25011e88c71ccf129dcdcaf846207012b532"
   },
   "sim/war-core.js#WAR_PAL_MAX": {
    "file": "sim/war-core.js",
@@ -450,15 +440,15 @@
    "addedLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
    "addedLineSha256": "886e1664a69ddf08c00e08701edb25011e88c71ccf129dcdcaf846207012b532"
   },
-  "sim/war-core.js#_warBRONZE_TIN_MIN_ABS": {
+  "sim/war-core.js#WAR_PAL_WOOD": {
    "file": "sim/war-core.js",
-   "name": "_warBRONZE_TIN_MIN_ABS",
+   "name": "WAR_PAL_WOOD",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
    "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const _warBRONZE_TIN_MIN_ABS = 13, _warBRONZE_TIN_MIN_PC = 0.95;",
-   "addedLineSha256": "c1ac2d75efe28014f0c8b7daec5444bba58918dc62a46baa659af9ccec64539f"
+   "addedLine": "const WAR_CAS_BASE = 0.18, WAR_LOOT = 0.3, WAR_LOOT_PREST = 0.5, WAR_TRIB_YRS = 3, WAR_TRIB_RATE = 0.08, WAR_TRIB_INT = 90, WAR_PAL_WOOD = 40, WAR_PAL_MAX = 0.35;",
+   "addedLineSha256": "886e1664a69ddf08c00e08701edb25011e88c71ccf129dcdcaf846207012b532"
   },
   "sim/war-core.js#_warBRONZE_TIN_MIN_PC": {
    "file": "sim/war-core.js",
@@ -470,15 +460,15 @@
    "addedLine": "const _warBRONZE_TIN_MIN_ABS = 13, _warBRONZE_TIN_MIN_PC = 0.95;",
    "addedLineSha256": "c1ac2d75efe28014f0c8b7daec5444bba58918dc62a46baa659af9ccec64539f"
   },
-  "sim/war-core.js#WAR_MAX_ARMY": {
+  "sim/war-core.js#_warBRONZE_TIN_MIN_ABS": {
    "file": "sim/war-core.js",
-   "name": "WAR_MAX_ARMY",
+   "name": "_warBRONZE_TIN_MIN_ABS",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
    "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
-   "addedLine": "const WAR_MAX_ARMY = 60, WAR_ENGAGE_MAX = 44, WAR_DEF_ENGAGE_RATIO = 1.6, WAR_DEF_ENGAGE_MIN = 1.15;",
-   "addedLineSha256": "af7194e8b2c1fdff3c8261c9b31bfd56a5afc7e68be04f034d1815a63754b2ba"
+   "addedLine": "const _warBRONZE_TIN_MIN_ABS = 13, _warBRONZE_TIN_MIN_PC = 0.95;",
+   "addedLineSha256": "c1ac2d75efe28014f0c8b7daec5444bba58918dc62a46baa659af9ccec64539f"
   },
   "sim/war-core.js#WAR_ENGAGE_MAX": {
    "file": "sim/war-core.js",
@@ -490,9 +480,19 @@
    "addedLine": "const WAR_MAX_ARMY = 60, WAR_ENGAGE_MAX = 44, WAR_DEF_ENGAGE_RATIO = 1.6, WAR_DEF_ENGAGE_MIN = 1.15;",
    "addedLineSha256": "af7194e8b2c1fdff3c8261c9b31bfd56a5afc7e68be04f034d1815a63754b2ba"
   },
-  "sim/war-core.js#WAR_MOB_ODDS_MIN": {
+  "sim/war-core.js#WAR_MAX_ARMY": {
    "file": "sim/war-core.js",
-   "name": "WAR_MOB_ODDS_MIN",
+   "name": "WAR_MAX_ARMY",
+   "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
+   "authorISO": "2026-07-12T12:47:15+09:00",
+   "authorDateUTC": "2026-07-12",
+   "subject": "본체 이식 2~4파 완주(계획서 §6~8 기록): [2파] war-core 재동기+작전층(자동 개전 폐지·상태기계·봉쇄 훅 siege 상태 이동·공성팩·방어 3택·절박 항복·무저항 함락, WAR_OPS 게이트 OFF=바이트 동일)+긴급 소집+도적 실체 최소+병사→야생 위협(블록 무수정 어댑터 16줄) [3파] 포로 전량(35%·J상한·호송·동화/탈출/몸값·재큐 보강, WAR_CAPTIVES 게이트)+벌점 karmaOf 인터페이스 예약 [4파] 움집 단층 8명(기존 다층 유지 마이그레이션 증명)+답압 길 roads.js(DB 왕복·A* 할인·클라 틴트, ENABLE_ROADS)+물가 K/d²+영토 등가반경 동기+경도 _lonOff+절대 시계 설계 상수 — _p3-war-probe 25/25·존 스모크·재부팅 왕복·실DB 무접촉",
+   "addedLine": "const WAR_MAX_ARMY = 60, WAR_ENGAGE_MAX = 44, WAR_DEF_ENGAGE_RATIO = 1.6, WAR_DEF_ENGAGE_MIN = 1.15;",
+   "addedLineSha256": "af7194e8b2c1fdff3c8261c9b31bfd56a5afc7e68be04f034d1815a63754b2ba"
+  },
+  "sim/war-core.js#WAR_HOME_KEEP_WAR": {
+   "file": "sim/war-core.js",
+   "name": "WAR_HOME_KEEP_WAR",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -510,9 +510,9 @@
    "addedLine": "const WAR_HOME_KEEP_FRAC = 0.25, WAR_HOME_KEEP_WAR = 0.5, WAR_SUPPLY_DIST_K = 0.06, WAR_MOB_ODDS_MIN = 0.42;",
    "addedLineSha256": "6411019b651d2f36c0330bbe484301056f3772c9c958008d9474b79b9e8e6de0"
   },
-  "sim/war-core.js#WAR_HOME_KEEP_WAR": {
+  "sim/war-core.js#WAR_SUPPLY_DIST_K": {
    "file": "sim/war-core.js",
-   "name": "WAR_HOME_KEEP_WAR",
+   "name": "WAR_SUPPLY_DIST_K",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -520,9 +520,9 @@
    "addedLine": "const WAR_HOME_KEEP_FRAC = 0.25, WAR_HOME_KEEP_WAR = 0.5, WAR_SUPPLY_DIST_K = 0.06, WAR_MOB_ODDS_MIN = 0.42;",
    "addedLineSha256": "6411019b651d2f36c0330bbe484301056f3772c9c958008d9474b79b9e8e6de0"
   },
-  "sim/war-core.js#WAR_SUPPLY_DIST_K": {
+  "sim/war-core.js#WAR_MOB_ODDS_MIN": {
    "file": "sim/war-core.js",
-   "name": "WAR_SUPPLY_DIST_K",
+   "name": "WAR_MOB_ODDS_MIN",
    "commit": "048d69b24ebc8e70c3a4cc9a6bad3b202a4ac57d",
    "authorISO": "2026-07-12T12:47:15+09:00",
    "authorDateUTC": "2026-07-12",
@@ -720,6 +720,16 @@
    "addedLine": "const SMELT_MIN_ORE = 0.5;      // 이만큼도 없으면 노를 지피지 않는다",
    "addedLineSha256": "14ff69dbeb70c1b9191043df0a91988123372b413ade59e640052ef8832f894e"
   },
+  "sim/economy-sim-v2.js#LUX_ADJ_MAX": {
+   "file": "sim/economy-sim-v2.js",
+   "name": "LUX_ADJ_MAX",
+   "commit": "e205b0bdfa1a9b768ce5a217b244bd7b7310df8f",
+   "authorISO": "2026-07-31T19:01:56Z",
+   "authorDateUTC": "2026-07-31",
+   "subject": "유효수요 — 구할 수 없는 것을 목표로 삼지 않는다 [재민 지적]",
+   "addedLine": "const LUX_ADJ_MAX = 3.0;",
+   "addedLineSha256": "1faedc741d86fc847c63f5d4e21d73959695039ac5bd0c9e7cfd66e9f7a731a1"
+  },
   "sim/economy-sim-v2.js#EFFDEM_SHARE": {
    "file": "sim/economy-sim-v2.js",
    "name": "EFFDEM_SHARE",
@@ -749,6 +759,16 @@
    "subject": "가치 사슬 정합 — 가공할수록 값이 오르게 [재민 지시]",
    "addedLine": "const RESERVE_PC = {",
    "addedLineSha256": "634794f511c95809f84bc12e940765eee7682784a862a222d46a89ff1ab67c8b"
+  },
+  "sim/economy-sim.js#LUX_V1_ADJ_MAX": {
+   "file": "sim/economy-sim.js",
+   "name": "LUX_V1_ADJ_MAX",
+   "commit": "1486755fea872d8f32b0be1dc6ad947a491ecdc0",
+   "authorISO": "2026-07-31T19:30:03Z",
+   "authorDateUTC": "2026-07-31",
+   "subject": "가치 사슬 정합 — 가공할수록 값이 오르게 [재민 지시]",
+   "addedLine": "const LUX_V1_ADJ_MAX = 3.0;",
+   "addedLineSha256": "789cb950ba68b3a6de158dd75960b620d95eb272cfc7189cb3fa1d4477bf3487"
   },
   "sim/economy-sim.js#ORE_STOCK_PC": {
    "file": "sim/economy-sim.js",

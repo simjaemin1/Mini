@@ -52,6 +52,13 @@ def add(name, file, category, meaning, removal, state='기본 경로', note='', 
         ROWS[-1]['namedDeclarationFirstSeen']=origins['found'][file+'#'+name.split('.')[0]]
         ROWS[-1]['numberOriginStatus']='이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요.'
 
+add('LUX_V1_ADJ_MAX',E,'ⓑ','v1 금·은·옥 가격의 웃돈 배수를3에서 자른다',
+    'v1 가격 함수와 옛 교역의 같은 전용 상한만 우회. 일반 가격 곡선·재료·위신 효능은 유지',
+    note='tickTrade는 LUXV1_ADJ_MAX라는 지역 별명으로 읽는다. v2는 품목 집합과 기본 가격식이 달라 별도 행이며, 위신 효용 천장이라는 주석만으로3을 현행 비용/쓰임에서 유도한 값으로 세지 않음')
+add('LUX_ADJ_MAX',V,'ⓑ','v2 장식재 아홉 품목 가격의 웃돈 배수를3에서 자른다',
+    '장식재 전용3배 상한만 우회. PRICE_ADJ_MAX와 효용 가중 상한은 별도로 유지',
+    note='ORNAMENTAL은 v1의 금·은·옥보다 넓다. 수출 가격의 비용·가치 비교와 이 가격 천장의 출처를 구분')
+
 add('SMELT_MIN_ORE',E,'ⓑ','원석 재고0.5 미만이면 제련 생산·채용을 막고 숯 파생수요의 원석 조건에도 쓴다',
     '생산·채용·숯 수요를 별도 행으로 분리.0.5 문턱만 걷되 원석>0의 실제 가용 조건은 유지',
     note='상수 전체0 치환은 옛 섞인 원석 갈래에서 원석0에도 최소 한 명을 채용할 수 있고, 쪼갠 갈래는 평균값의0/0을 만들 수 있어 같은 뜻이 아님. 실제 처리량은 노동·재료·연료로0.5보다 작게 끝날 수 있어 이 수를 실제 최소 배치 소비량으로 세지 않음')
@@ -202,6 +209,20 @@ def gate(id, file, scope, line, kind, category, meaning, removal, note='',prefix
         other_context=[f for f in SCAN['functions'] if f['file']==file and f['name']==other_scope]
         assert len(other_context)==1,(id,other_scope)
         GATES[-1]['relatedUseSites'].append(dict(file=file,line=other_line,kind=other_kind,sourceScope=v['scope'],expression=v['source'],sourceSha256=v['sourceSha256'],contextFunction=other_context[0]))
+
+gate('luxury.price-cap-v1',E,'computeVillagePrices',8513,'clamp','ⓑ',
+    'v1 금·은·옥의 가격 배수를3까지만 허용한다',
+    '이3배 자르기만 우회하고 일반 가격식의 비율/배수 한계는 유지. 옛 교역의 지역 별명 사본도 함께 처리',
+    'v1 일반식의 ratio 상한2는 남아 실제 adj는5에서 여전히 멈춘다. 별명 참조를 이름 색인만으로 전수 확인했다고 하지 않음',
+    related=[dict(scope='tickTrade',line=7882,kind='clamp')])
+gate('luxury.price-cap-v2',V,'_targetV2',960,'clamp','ⓑ',
+    'v2 장식재의 가격 배수를3으로 한 번 더 자른다',
+    '장식재 전용3배 자르기만 우회. 일반 PRICE_ADJ_MAX와 효용 가중 maxAdj는 유지',
+    'v1의 세 품목과 v2의 아홉 품목은 범위가 달라 한 팔로 자동 동일시하지 않음')
+gate('price.utility-weighted-ceiling',V,'_targetV2',959,'numeric-variable','ⓑ (효용 읽는 수기 상한식)',
+    '효용 util을10×10^(2×util)로 바꿔 품목 가격 배수의 천장을 정한다',
+    '효용 가중 천장만 제거해 maxAdj의 이 항을 PRICE_ADJ_MAX로 둔다. 전역 가격 상한·장식재3배·기존 곡선은 유지',
+    '효용을 입력으로 읽는다는 것과 제조 비용·시장 쓰임의 직접 비교는 다른 범위다. 전역 상한만 걷어도 이 더 낮은 천장이 남을 수 있음')
 
 gate('smelt.production-minimum-stock',E,'_tryTypedSmelt',4704,'if','ⓑ',
     '쪼갠 원석과 옛 섞인 원석의 생산을 재고0.5 미만에서 막는다',

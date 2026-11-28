@@ -6,6 +6,78 @@
  "provenanceCaution": "커밋·날은 현행 줄 귀속. 숫자 최초 도입·현재 세계에서의 측정 근거는 별도 추적 중.",
  "rows": [
   {
+   "id": "E.LUX_V1_ADJ_MAX",
+   "file": "sim/economy-sim.js",
+   "line": 355,
+   "endLine": 355,
+   "name": "LUX_V1_ADJ_MAX",
+   "expression": "3.0",
+   "sourceSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b",
+   "classification": "ⓑ",
+   "meaning": "v1 금·은·옥 가격의 웃돈 배수를3에서 자른다",
+   "proposedLift": "v1 가격 함수와 옛 교역의 같은 전용 상한만 우회. 일반 가격 곡선·재료·위신 효능은 유지",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "tickTrade는 LUXV1_ADJ_MAX라는 지역 별명으로 읽는다. v2는 품목 집합과 기본 가격식이 달라 별도 행이며, 위신 효용 천장이라는 주석만으로3을 현행 비용/쓰임에서 유도한 값으로 세지 않음",
+   "declarationLine": "const LUX_V1_ADJ_MAX = 3.0;",
+   "lineAttribution": {
+    "commit": "39bd28fbd2c998c42815afac3467c8f7bcbb1f3c",
+    "dateUTC": "2026-08-01",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim.js",
+    "name": "LUX_V1_ADJ_MAX",
+    "commit": "1486755fea872d8f32b0be1dc6ad947a491ecdc0",
+    "authorISO": "2026-07-31T19:30:03Z",
+    "authorDateUTC": "2026-07-31",
+    "subject": "가치 사슬 정합 — 가공할수록 값이 오르게 [재민 지시]",
+    "addedLine": "const LUX_V1_ADJ_MAX = 3.0;",
+    "addedLineSha256": "789cb950ba68b3a6de158dd75960b620d95eb272cfc7189cb3fa1d4477bf3487"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
+   "id": "V.LUX_ADJ_MAX",
+   "file": "sim/economy-sim-v2.js",
+   "line": 581,
+   "endLine": 581,
+   "name": "LUX_ADJ_MAX",
+   "expression": "3.0",
+   "sourceSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b",
+   "classification": "ⓑ",
+   "meaning": "v2 장식재 아홉 품목 가격의 웃돈 배수를3에서 자른다",
+   "proposedLift": "장식재 전용3배 상한만 우회. PRICE_ADJ_MAX와 효용 가중 상한은 별도로 유지",
+   "state": "기본 경로",
+   "owner": "GPT 1",
+   "note": "ORNAMENTAL은 v1의 금·은·옥보다 넓다. 수출 가격의 비용·가치 비교와 이 가격 천장의 출처를 구분",
+   "declarationLine": "const LUX_ADJ_MAX = 3.0;",
+   "lineAttribution": {
+    "commit": "e205b0bdfa1a9b768ce5a217b244bd7b7310df8f",
+    "dateUTC": "2026-07-31",
+    "meaning": "현행 줄의 귀속. 숫자 최초 도입 증거가 아님"
+   },
+   "review": "선언과 아래 의미를 읽음. 전 사용처·하네스·최초 도입 추적은 미완",
+   "measuredCurrentWorld": false,
+   "liftImplemented": false,
+   "experiment": null,
+   "namedDeclarationFirstSeen": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "LUX_ADJ_MAX",
+    "commit": "e205b0bdfa1a9b768ce5a217b244bd7b7310df8f",
+    "authorISO": "2026-07-31T19:01:56Z",
+    "authorDateUTC": "2026-07-31",
+    "subject": "유효수요 — 구할 수 없는 것을 목표로 삼지 않는다 [재민 지적]",
+    "addedLine": "const LUX_ADJ_MAX = 3.0;",
+    "addedLineSha256": "1faedc741d86fc847c63f5d4e21d73959695039ac5bd0c9e7cfd66e9f7a731a1"
+   },
+   "numberOriginStatus": "이 파일·이 이름의 첫 추가 줄. 이전 익명 숫자·다른 파일·비축 지도 개별 품목의 최초 수치는 별도 추적 필요."
+  },
+  {
    "id": "E.SMELT_MIN_ORE",
    "file": "sim/economy-sim.js",
    "line": 4569,
@@ -3787,6 +3859,106 @@
   }
  ],
  "gates": [
+  {
+   "id": "luxury.price-cap-v1",
+   "file": "sim/economy-sim.js",
+   "line": 8513,
+   "scope": "computeVillagePrices",
+   "sourceScope": "computeVillagePrices",
+   "expression": "Math.min(adj, LUX_V1_ADJ_MAX)",
+   "sourceSha256": "238e18f2e14e442ac61829ae377642df55c7bf4e7cbc2b0e273a7891cc092ab5",
+   "classification": "ⓑ",
+   "meaning": "v1 금·은·옥의 가격 배수를3까지만 허용한다",
+   "proposedLift": "이3배 자르기만 우회하고 일반 가격식의 비율/배수 한계는 유지. 옛 교역의 지역 별명 사본도 함께 처리",
+   "note": "v1 일반식의 ratio 상한2는 남아 실제 adj는5에서 여전히 멈춘다. 별명 참조를 이름 색인만으로 전수 확인했다고 하지 않음",
+   "sourceLine": "    if (LUX_V1[r]) adj = Math.min(adj, LUX_V1_ADJ_MAX);",
+   "relatedUseSites": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 7882,
+     "kind": "clamp",
+     "sourceScope": "tickTrade",
+     "expression": "Math.min(adj, LUXV1_ADJ_MAX)",
+     "sourceSha256": "127f4341a97a8c20e50da56c5bf137caf090ace486e98ff8d51fea2fe0f16627",
+     "contextFunction": {
+      "file": "sim/economy-sim.js",
+      "name": "tickTrade",
+      "line": 7842,
+      "endLine": 7989,
+      "sourceSha256": "ec4813c9e728091e71cc066d8137d4586446e5cc5de8ad47c87677d802a6dc2e"
+     }
+    }
+   ],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "computeVillagePrices",
+    "line": 8485,
+    "endLine": 8532,
+    "sourceSha256": "076e3c84dff93ca0e9fe6c1b1159925f6552ce508ff89b62e18dbacaf9e7815a"
+   },
+   "lineAttribution": {
+    "commit": "1486755fea872d8f32b0be1dc6ad947a491ecdc0",
+    "dateUTC": "2026-07-31"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "luxury.price-cap-v2",
+   "file": "sim/economy-sim-v2.js",
+   "line": 960,
+   "scope": "_targetV2",
+   "sourceScope": "_targetV2",
+   "expression": "Math.min(maxAdj, LUX_ADJ_MAX)",
+   "sourceSha256": "b0823194f24a73c00c07e48e1462786c08d6bfbd537cdfc99afaec04d683efb3",
+   "classification": "ⓑ",
+   "meaning": "v2 장식재의 가격 배수를3으로 한 번 더 자른다",
+   "proposedLift": "장식재 전용3배 자르기만 우회. 일반 PRICE_ADJ_MAX와 효용 가중 maxAdj는 유지",
+   "note": "v1의 세 품목과 v2의 아홉 품목은 범위가 달라 한 팔로 자동 동일시하지 않음",
+   "sourceLine": "  if (ORNAMENTAL[r]) maxAdj = Math.min(maxAdj, LUX_ADJ_MAX);   // ②위신재는 웃돈 상한",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_targetV2",
+    "line": 879,
+    "endLine": 962,
+    "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e"
+   },
+   "lineAttribution": {
+    "commit": "0ac65d7a14b04446547980e833d4bd0e856655c1",
+    "dateUTC": "2026-10-13"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "price.utility-weighted-ceiling",
+   "file": "sim/economy-sim-v2.js",
+   "line": 959,
+   "scope": "_targetV2",
+   "sourceScope": "_targetV2",
+   "expression": "Math.min(PRICE_ADJ_MAX, 10 * Math.pow(10, util * 2))",
+   "sourceSha256": "fdcc455ca002d5050d041276d1c6c99a0f0dffdd7d85d7895575fb1d64efd933",
+   "classification": "ⓑ (효용 읽는 수기 상한식)",
+   "meaning": "효용 util을10×10^(2×util)로 바꿔 품목 가격 배수의 천장을 정한다",
+   "proposedLift": "효용 가중 천장만 제거해 maxAdj의 이 항을 PRICE_ADJ_MAX로 둔다. 전역 가격 상한·장식재3배·기존 곡선은 유지",
+   "note": "효용을 입력으로 읽는다는 것과 제조 비용·시장 쓰임의 직접 비교는 다른 범위다. 전역 상한만 걷어도 이 더 낮은 천장이 남을 수 있음",
+   "sourceLine": "  let maxAdj = Math.min(PRICE_ADJ_MAX, 10 * Math.pow(10, util * 2));",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim-v2.js",
+    "name": "_targetV2",
+    "line": 879,
+    "endLine": 962,
+    "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e"
+   },
+   "lineAttribution": {
+    "commit": "0ac65d7a14b04446547980e833d4bd0e856655c1",
+    "dateUTC": "2026-10-13"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
   {
    "id": "smelt.production-minimum-stock",
    "file": "sim/economy-sim.js",

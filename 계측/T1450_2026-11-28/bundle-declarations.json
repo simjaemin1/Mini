@@ -6,6 +6,20 @@
  "scope": "Selected v1/v2 declaration initializers only. Does not prove full module parity, runtime initialization aliases, server/war-core copies, or labs own visual policies. Product execution/worlds: 0.",
  "rows": [
   {
+   "id": "E.LUX_V1_ADJ_MAX",
+   "sourceFile": "sim/economy-sim.js",
+   "sourceLine": 355,
+   "bundleLine": 12992,
+   "initializerSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b"
+  },
+  {
+   "id": "V.LUX_ADJ_MAX",
+   "sourceFile": "sim/economy-sim-v2.js",
+   "sourceLine": 581,
+   "bundleLine": 21896,
+   "initializerSha256": "a416ea84421fa7e1351582da48235bac88380a337ec5cb5a9239dc7d57908b4b"
+  },
+  {
    "id": "E.SMELT_MIN_ORE",
    "sourceFile": "sim/economy-sim.js",
    "sourceLine": 4569,
