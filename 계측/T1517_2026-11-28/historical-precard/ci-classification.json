@@ -1,0 +1,134 @@
+{
+  "test-war-snapshot.js": {
+    "cls0": "\ub098",
+    "why0": "child_process",
+    "cls": "\ub098",
+    "maxSec": 18,
+    "same5": true,
+    "core": true,
+    "why": "core",
+    "runs": [
+      {
+        "rc": 0,
+        "secs": 17.3,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 16.6,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 16.9,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 18,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 17,
+        "green": true,
+        "fails": []
+      }
+    ],
+    "dyn": "\ub098",
+    "child": [
+      "spawnSync node"
+    ]
+  },
+  "test-war-snapshot-data.js": {
+    "cls0": "\ub098",
+    "why0": "child_process",
+    "cls": "\ub098",
+    "maxSec": 2.6,
+    "same5": true,
+    "core": true,
+    "why": "core",
+    "runs": [
+      {
+        "rc": 0,
+        "secs": 2.6,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 2.5,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 2.4,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 2.4,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 2.3,
+        "green": true,
+        "fails": []
+      }
+    ],
+    "dyn": "\ub098",
+    "child": [
+      "spawnSync node"
+    ]
+  },
+  "test-war-snapshot-corners.js": {
+    "cls0": "\ub098",
+    "why0": "child_process",
+    "cls": "\uac00",
+    "maxSec": 0.4,
+    "same5": true,
+    "core": true,
+    "why": "core",
+    "runs": [
+      {
+        "rc": 0,
+        "secs": 0.3,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 0.3,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 0.3,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 0.3,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 0.4,
+        "green": true,
+        "fails": []
+      }
+    ],
+    "dyn": "\uac00"
+  }
+}
