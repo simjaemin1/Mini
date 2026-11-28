@@ -5383,6 +5383,62 @@
    },
    "liftImplemented": false,
    "experiment": null
+  },
+  {
+   "id": "house.external-day-cap",
+   "file": "sim/economy-sim.js",
+   "line": 6256,
+   "scope": "tickVillage",
+   "sourceScope": "tickVillage",
+   "expression": "_cap !== null && built > _cap",
+   "sourceSha256": "0a0564883cfde3dc24b25992d9ae145dc07af1026bc4990ed9c7ee96a8563fda",
+   "classification": "ⓑ (별도 상한 손잡이·기본 끔)",
+   "meaning": "T300_BUILD_CAP이 준 절대/마을별 하루 건축 상한으로 실제 증축량을 다시 자른다",
+   "proposedLift": "기본 미설정은 이미끔. 값을 주는 경로를 확인한 뒤 상한 적용만 우회하고 자재·노동·물리 수율 유지",
+   "note": "숫자가 소스 밖에서 와도 문은 있다. _t300Parse:7147과 buildCapOf:7167을 읽음. 스칼라0은끔이지만 마을별 표0은 실제0상한이다. 라이브 입력은 미확인",
+   "sourceLine": "      { const _cap = buildCapOf(v); if (_cap !== null && built > _cap) built = _cap; }",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "sim/economy-sim.js",
+    "name": "tickVillage",
+    "line": 5104,
+    "endLine": 6525,
+    "sourceSha256": "dd9062855aec9be53afefceb6b2612c8ec8769b9be7d6379859484fece26ff13"
+   },
+   "lineAttribution": {
+    "commit": "fc42d1dd9aea61825e9d34dc3b71c891430caf29",
+    "dateUTC": "2026-09-19"
+   },
+   "liftImplemented": false,
+   "experiment": null
+  },
+  {
+   "id": "house.single-server-site",
+   "file": "server/villages.js",
+   "line": 21802,
+   "scope": "_lifeDailySteps",
+   "sourceScope": "_lifeDailySteps",
+   "expression": "!vil._site && _wantSite",
+   "sourceSha256": "d5b77944bc5751e4fcfcaee653f307842d3b0d7ee79304e8b63b068651c835d4",
+   "classification": "ⓑ (컨테이너 꼴의 한도)",
+   "meaning": "서버 마을은 vil._site 하나가 비어야 다음 집터를 만든다",
+   "proposedLift": "다중 터의 진척·놓인 재료를 보존할 표현을 먼저 정해야 한다. if만 지워 기존 터를 덮는 팔은 만들지 않음",
+   "note": "_lifeAddHouseSite:18508도 같은 한 터를 막는다. 랩 정본의 max(2,round(pop/25)) 동시 터 문과 서버 한 필드는 다르다. 해제 미구현·실험 미검증",
+   "sourceLine": "  if (!vil._site && _wantSite) { try { _lifeAddHouseSite(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 신축 실패(${vil.name}):`, e.message); } }",
+   "relatedUseSites": [],
+   "contextFunction": {
+    "file": "server/villages.js",
+    "name": "_lifeDailySteps",
+    "line": 21586,
+    "endLine": 21858,
+    "sourceSha256": "4182665ae38081fa0edab8a0be0654db353b9dad3ce8559beec515d40954534c"
+   },
+   "lineAttribution": {
+    "commit": "f6890ac70f5c091915fde2f3b7382e77d287ad54",
+    "dateUTC": "2026-09-13"
+   },
+   "liftImplemented": false,
+   "experiment": null
   }
  ]
 }

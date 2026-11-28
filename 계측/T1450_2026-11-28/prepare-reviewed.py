@@ -413,6 +413,14 @@ gate('tailor.material-availability',E,'tailorTarget',7074,'if','ⓒ',
     '옷감의 보온 환산 재료가1 미만이면 재봉 노동 목표를0으로 둔다',
     '재료 확인은 유지. 시장의 옷 값과 옷감·노동 비용을 견주는 문으로 세지 않음',
     '이 선행 재료 확인과 실제 부분 제작(:5587–5603)의 재료 비율 검사는 다른 자리다')
+gate('house.external-day-cap',E,'tickVillage',6256,'if','ⓑ (별도 상한 손잡이·기본 끔)',
+    'T300_BUILD_CAP이 준 절대/마을별 하루 건축 상한으로 실제 증축량을 다시 자른다',
+    '기본 미설정은 이미끔. 값을 주는 경로를 확인한 뒤 상한 적용만 우회하고 자재·노동·물리 수율 유지',
+    '숫자가 소스 밖에서 와도 문은 있다. _t300Parse:7147과 buildCapOf:7167을 읽음. 스칼라0은끔이지만 마을별 표0은 실제0상한이다. 라이브 입력은 미확인')
+gate('house.single-server-site',S,'_lifeDailySteps',21802,'if','ⓑ (컨테이너 꼴의 한도)',
+    '서버 마을은 vil._site 하나가 비어야 다음 집터를 만든다',
+    '다중 터의 진척·놓인 재료를 보존할 표현을 먼저 정해야 한다. if만 지워 기존 터를 덮는 팔은 만들지 않음',
+    '_lifeAddHouseSite:18508도 같은 한 터를 막는다. 랩 정본의 max(2,round(pop/25)) 동시 터 문과 서버 한 필드는 다르다. 해제 미구현·실험 미검증')
 
 expression_origins=OUT/'production-expression-origins.json'
 if expression_origins.exists():
