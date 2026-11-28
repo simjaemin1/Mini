@@ -1999,11 +1999,42 @@
    "oldSource": "`server/zone.js:11197`",
    "referenceLine": 117,
    "referenceMarkdown": "| S53 | S | 마을 세우기(회관 · 3단계) | 플레이어(곡괭이) | village_hall 1 | stone 70 · wood 80 | — | — | 플레이어 손 | × VILLAGE_FOUND_COST(기본 1) | `server/zone.js:11197` |",
-   "currentStatus": "unreviewed",
-   "directCostGate": null,
-   "directUseGate": null,
-   "jobValueComparison": null,
-   "currentSource": []
+   "currentStatus": "manual-entry-reviewed",
+   "directCostGate": false,
+   "directUseGate": false,
+   "jobValueComparison": "not-applicable-player-choice",
+   "currentSource": [
+    {
+     "file": "server/zone.js",
+     "name": "tryVillageStart",
+     "line": 16979,
+     "endLine": 16987,
+     "sourceSha256": "3d5dd087cb831b7b1602cfba807165a59c97b735ddc476f1aeb8c201b24df1f5"
+    },
+    {
+     "file": "server/zone.js",
+     "name": "tryVillageAdvance",
+     "line": 16988,
+     "endLine": 16992,
+     "sourceSha256": "83c47f55f3a8df25d05f1758ed5b83b345a2437e8e387f31d9ca34de2dc20682"
+    },
+    {
+     "file": "server/zone.js",
+     "name": "_siteStart",
+     "line": 16688,
+     "endLine": 16725,
+     "sourceSha256": "510e32103286b141fbd6ebce430f6881a28630d6bcb125fef8599673e0c6652d"
+    },
+    {
+     "file": "server/zone.js",
+     "name": "_siteAdvance",
+     "line": 16726,
+     "endLine": 16765,
+     "sourceSha256": "3e5afe11a21d4ffe4043316a5f151405999e9791b7a5d1ebd8015557a3d17714"
+    }
+   ],
+   "actorKind": "player",
+   "reviewNote": "플레이어가 마을 위치를 고름. 착공 전 foundPlayerVillage(dryRun)으로 서버·창설자·마을 개수·이격·땅 가능 여부를 확인한 뒤 단계 도구·재료를 낸다. 제조 순이익으로 마을 창설을 스스로 고르는 NPC 문이 아님. 등록 뒤 NPC 자동 목표는 별도 조사 대상."
   },
   {
    "id": "S54",
@@ -2034,6 +2065,6 @@
    "currentSource": []
   }
  ],
- "manualReviewScope": "직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S53 마을 창설, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.",
+ "manualReviewScope": "직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.",
  "partialReadingScope": "부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다."
 }

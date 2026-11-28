@@ -30,7 +30,7 @@ if evidence.exists():
     for file,digest in manual['sourceFiles'].items():
         assert hashlib.sha256((root/file).read_bytes()).hexdigest()==digest, file
     by_id={r['id']:r for r in rows}
-    assert len(manual['rows'])==len({r['id'] for r in manual['rows']})==50
+    assert len(manual['rows'])==len({r['id'] for r in manual['rows']})==51
     for review in manual['rows']:
         r=by_id[review['id']]
         r.update({k:review[k] for k in ('currentStatus','directCostGate','directUseGate','jobValueComparison')})
