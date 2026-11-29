@@ -4169,6 +4169,7 @@ function _t598CellMul(ta, gx, gy, gw) {
 //   (지도 전체 칸 배수를 다시 세면 거리행렬 한 번에 칸 900만 번을 다시 묻는다 · 이웃 잇기 상자는 두 코스 칸이라 3×3 이면 다 덮는다).
 //   칸을 안 주면 전부 버린다(종전 T578 메모와 같은 뜻).
 function _t598Forget(cx, cy) {
+  if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만(이웃 잇기 메모가 지워진다)
   const M = state._t598Mul, E = state._t598Edge;
   if (!M && !E) return;
   const gw = state._t598Gw | 0;
@@ -4594,6 +4595,7 @@ function ensureRouteGrid() {
   const cellsW = Math.ceil(ZONE.zoneWidth / SZ), cellsH = Math.ceil(ZONE.zoneHeight / SZ);
   const gw = Math.ceil(cellsW / DIST_STEP), gh = Math.ceil(cellsH / DIST_STEP);
   const ta = T1440_ROAD_RULE ? _t1440Ta(_ta0, gw, gh, RoadRule.M1) : _ta0;   // ★[T1440] 켬 = 구조물을 보는 지형 어댑터 · 걸음 1(다 피해서 — 교역로 격자만 · 거리행렬은 `_distCtx.ta` 그대로)
+  if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만 · 새 격자
   state._route = {
     ta, gw, gh, half: DIST_STEP >> 1,
     blk: new Int8Array(gw * gh),                      // 0=미판정 1=열림 2=차단 (lazy 메모 — invalidate가 리셋)
@@ -4722,6 +4724,119 @@ function _routeCostMul(R, RD, terrMul) {
   return T598_ROUTE_COST ? (RD ? ((x, y) => RD.courseCostMul(x, y) * _t598CellMul(ta, x, y, gw)) : ((x, y) => _t598CellMul(ta, x, y, gw)))
     : (RD ? ((x, y) => RD.courseCostMul(x, y) * terrMul(x, y)) : terrMul);
 }
+// ★★[T1527 2026-11-29 · 손잡이 `T1527_ROUTE_KEEP=1` · **기본 끔**(미설정 = 아래 줄 전부 무동작 · 종전 글자 그대로)] **바뀐 길만 버린다 — A* 기억 상자.**
+//   울타리 · 벽이 선 날 `invalidateTradeDistances` 가 길 캐시를 통째로 비우고(그 자리 그대로 · 끔과 같은 캐시) 이튿날 쌍마다 A* 를 다시 판다.
+//   ⚠잰 값(보고 T1527): 길 값(도로 할인)이 날마다 움직여 하루 지난 캐시 길 1275 중 ~1100 이 새 A* 와 다르다 — 비우는 날 버림의 대부분은 **참 바뀜**이다.
+//     그래서 이 상자가 그대로 주는 쌍은 비운 날 ~10 %(헛 버림 몫)뿐이고, 확인 셈 · 메모리(~+240 MB)가 그보다 커서 **켜지 않는다**(손잡이는 측정용으로 남김).
+//   ⇒ 쌍마다 **그 탐색이 읽은 것**(코스 칸 막힘 · 칸 값 · 이웃 잇기 · h 배율 — A* 가 세계를 보는 넷 전부)을 지문으로 남긴다(상자 · 캐시와 따로).
+//     캐시가 비어 그 쌍을 다시 물으면: 상자 지문의 칸을 **지금 세계로 다시 읽어** 지문이 같으면(=A* 가 읽을 값이 다 같으면 = 결정론으로 같은 탐색)
+//     남긴 노드열로 끝 줄(`_routeFinish` — 지금 세계로)만 다시 만든다. 다르면 상자에서 빼고 종전대로 판다(바뀐 길).
+//   ★답이 안 바뀐다: A* 는 이 넷만 읽는다(`sim/path-core.js` 는 콜백 밖 세계를 안 본다) — 같은 입력이면 같은 탐색 · 같은 노드열.
+//     읽은 칸이 하나라도 바뀌면(막힘이 열리거나 닫힘 · 길 값) 지문이 다르다 = 버린다. 안 읽은 칸이 바뀐 것은 탐색이 그 칸을 안 봤으니 답이 같다.
+//   ★캐시 · DB · 데우기 · 다시 파기 · 슬롯 순서는 끔 그대로 — 바뀌는 것은 "A* 를 파느냐, 지문을 다시 읽느냐" 하나.
+//   재개형 문은 지문 확인도 이 틱 남은 몫(`budgetMs`)만큼씩 잘라 한다(T687 틀 안).
+const T1527_ROUTE_KEEP = process.env.T1527_ROUTE_KEEP === '1';
+let _t1527Rec = null;                 // 지금 세우는 탐색의 기록(문이 `_routeBegin` 둘레에만 세운다)
+let _t1527G = 0, _t1527St = null, _t1527Mk = null;   // 기록 세대 · 칸별 세대 스탬프 · 칸별 읽은 비트
+let _t1527Ver = 0;                    // 메모(코스 칸 막힘 · 열린 수 · 이웃 잇기)를 지운 횟수 — 탐색 · 확인 도중에 오르면 그 기록 · 확인은 버린다
+function _t1527Bump() { _t1527Ver++; }
+function _t1527Cg() { const RD = state.roads; return (RD && RD.coarseGen ? RD.coarseGen() : 0) * 2 + ((RD && RD.isReady && RD.isReady()) ? 1 : 0); }
+const _t1527S = { put: 0, putSkip: 0, ask: 0, same: 0, diff: 0, sameAfterDiff: 0, vCells: 0, vMs: 0, vSliceMax: 0, vSliceMaxR: 0, bytes: 0, byCaller: {} };
+const _t1527Box = new Map();          // 쌍 키 → { x0, y0, x1, y1, si, ti, hs, h1, h2, code(Uint8Array), n, fin, v }
+const _t1527F = new Float64Array(1), _t1527U = new Uint32Array(_t1527F.buffer);
+function _t1527Fx(h) { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; }
+function _t1527Mix(rec, k, a, b) {    // 순서 무관 두 갈래 합(같은 읽기 모음 = 같은 합)
+  const x = _t1527Fx(k ^ _t1527Fx(a + 0x9e3779b9) ^ Math.imul(_t1527Fx(b), 3));
+  rec.h1 = (rec.h1 + x) >>> 0;
+  rec.h2 = (rec.h2 + _t1527Fx(x ^ Math.imul(k + 0x27d4eb2f, 0x165667b1) ^ b)) >>> 0;
+}
+function _t1527Open() {
+  if (!T1527_ROUTE_KEEP || T598_ROUTE_COST || T1440_ROAD_RULE || state._routeFrozenRD) return null;
+  return { g: 0, n: 0, idx: null, h1: 0, h2: 0, fin: undefined, si: -1, ti: -1, hs: 1 };
+}
+function _t1527Start(rec, N) {        // `_routeBegin` 이 격자를 쥔 뒤 첫 탐색에서 한 번
+  if (rec.g) return;
+  if (!_t1527St || _t1527St.length !== N) { _t1527St = new Uint32Array(N); _t1527Mk = new Uint16Array(N); }
+  rec.g = ++_t1527G; rec.idx = new Int32Array(1024); rec.ver = _t1527Ver; rec.cg = _t1527Cg();
+}
+function _t1527Note(rec, i, bit, a, b) {   // 칸 i 의 읽기 갈래 bit(0 막힘 · 1 칸 값 · 2+d 이웃 잇기) 첫 읽기만 지문에
+  if (rec.g !== _t1527G) { rec.dead = true; return; }   // 뒤에 선 기록이 스탬프를 가져갔다(이 기록은 못 쓴다)
+  if (_t1527St[i] !== rec.g) {
+    _t1527St[i] = rec.g; _t1527Mk[i] = 0;
+    if (rec.n === rec.idx.length) { const z = new Int32Array(rec.n * 2); z.set(rec.idx); rec.idx = z; }
+    rec.idx[rec.n++] = i;
+  }
+  const m = 1 << bit;
+  if (_t1527Mk[i] & m) return;
+  _t1527Mk[i] |= m;
+  _t1527Mix(rec, i * 16 + bit, a, b);
+}
+function _t1527Cost(v) { _t1527F[0] = v; return _t1527U; }
+function _t1527HS(RD, si, ti, gw) {   // h 배율 — `_routeBegin` 의 식 그대로(한 자리)
+  return (RD && RD.courseCostMin && RD.isReady && RD.isReady())
+    ? ((T619_LOCAL_H && RD.courseCostMinIn) ? RD.courseCostMinIn(..._t619Region(si % gw, (si / gw) | 0, ti % gw, (ti / gw) | 0, 0)) : RD.courseCostMin())
+    : 1;
+}
+function _t1527Put(key, rec, pts, x0, y0, x1, y1) {
+  if (!rec || rec.dead || !rec.g || rec.g !== _t1527G || rec.ver !== _t1527Ver || rec.cg !== _t1527Cg() || (pts && !rec.fin)) { _t1527S.putSkip++; return; }
+  const n = rec.n, idx = rec.idx.subarray(0, n).slice().sort();
+  const code = new Uint8Array(n * 5 + 8); let p = 0, prev = 0;
+  const vw = (v) => { while (v >= 0x80) { code[p++] = (v & 0x7f) | 0x80; v >>>= 7; } code[p++] = v; };
+  for (let k = 0; k < n; k++) { const i = idx[k]; vw(i - prev); prev = i; vw(_t1527Mk[i]); }
+  const fin = rec.fin || { nodes: null };
+  const old = _t1527Box.get(key); if (old) _t1527S.bytes -= old.code.length + (old.fin.nodes ? old.fin.nodes.byteLength : 0);
+  const e = { x0, y0, x1, y1, si: rec.si, ti: rec.ti, hs: rec.hs, h1: rec.h1, h2: rec.h2, code: code.slice(0, p), n, fin, v: null, pts: pts || null };
+  _t1527Box.set(key, e);
+  _t1527S.bytes += e.code.length + (fin.nodes ? fin.nodes.byteLength : 0);
+  _t1527S.put++;
+}
+function _t1527Nodes(nodesP) { if (!nodesP) return null; const a = new Int32Array(nodesP.length * 2); for (let k = 0; k < nodesP.length; k++) { a[2 * k] = nodesP[k].x; a[2 * k + 1] = nodesP[k].y; } return a; }
+const _T1527_WAIT = Symbol('t1527wait');
+function _t1527Sync(key, x0, y0, x1, y1) {   // 동기 문 — 상자(한 번에 끝까지 확인) · 없거나 다르면 종전 A* 를 적으며
+  const b = _t1527Get(key, x0, y0, x1, y1, 0, 'sync');
+  if (b !== undefined) return b;
+  const rec = _t1527Open(); _t1527Rec = rec;
+  let pts;
+  try { pts = computeRoutePts(x0, y0, x1, y1); } finally { _t1527Rec = null; }
+  _t1527Put(key, rec, pts, x0, y0, x1, y1);
+  return pts;
+}
+// 상자에서 그 쌍을 묻는다 — 지문이 같으면 길(끝 줄은 지금 세계로 다시) · 다르면 상자에서 빼고 undefined(종전대로 판다) · 재개형이 이 틱 몫을 다 쓰면 `_T1527_WAIT`
+function _t1527Get(key, x0, y0, x1, y1, budgetMs, caller) {
+  if (!T1527_ROUTE_KEEP || T598_ROUTE_COST || T1440_ROAD_RULE || state._routeFrozenRD) return undefined;
+  const e = _t1527Box.get(key);
+  if (!e) return undefined;
+  if (e.x0 !== x0 || e.y0 !== y0 || e.x1 !== x1 || e.y1 !== y1) { _t1527Box.delete(key); return undefined; }
+  const R = ensureRouteGrid(); if (!R) return undefined;
+  const { gw, gh, ta } = R, RD = state.roads;
+  if (e.v && (e.v.ver !== _t1527Ver || e.v.cg !== _t1527Cg())) e.v = null;   // 확인 도중 메모가 지워졌거나 길 값이 바뀌었다 — 처음부터
+  if (!e.v) { e.v = { p: 0, k: 0, prev: 0, h1: 0, h2: 0, ver: _t1527Ver, cg: _t1527Cg() }; _t1527S.ask++; }
+  const v = e.v, code = e.code, t0 = Date.now();
+  const isBlk = _routeIsBlk(R, null), costMul = _routeCostMul(R, RD, _routeTerrMul(R));
+  if (_T598E) _t598Arrays(gw, gh);
+  const acc = { h1: v.h1, h2: v.h2 };
+  let p = v.p, prev = v.prev, k = v.k, step = 0;
+  const vr = () => { let x = 0, s = 0, c; do { c = code[p++]; x |= (c & 0x7f) << s; s += 7; } while (c & 0x80); return x >>> 0; };
+  while (k < e.n) {
+    const i = prev + vr(); prev = i; const m = vr(); k++;
+    const gx = i % gw, gy = (i / gw) | 0;
+    if (m & 1) _t1527Mix(acc, i * 16, isBlk(gx, gy) ? 1 : 0, 0);
+    if (m & 2) { const u = _t1527Cost(costMul(gx, gy)); _t1527Mix(acc, i * 16 + 1, u[0], u[1]); }
+    if (m >> 2) for (let d = 0; d < 9; d++) if (m & (4 << d)) _t1527Mix(acc, i * 16 + 2 + d, _t598EdgeOk(ta, gx, gy, ((d / 3) | 0) - 1, (d % 3) - 1, gw) ? 1 : 0, 0);
+    if (budgetMs > 0 && ++step >= 256) { step = 0; if (Date.now() - t0 >= budgetMs) break; }
+  }
+  const dt = Date.now() - t0; _t1527S.vMs += dt; if (dt > _t1527S.vSliceMax) _t1527S.vSliceMax = dt; if (budgetMs > 0 && dt > _t1527S.vSliceMaxR) _t1527S.vSliceMaxR = dt; _t1527S.vCells += k - v.k;
+  if (k < e.n) { v.p = p; v.prev = prev; v.k = k; v.h1 = acc.h1; v.h2 = acc.h2; return _T1527_WAIT; }
+  e.v = null;
+  const ok = acc.h1 === e.h1 && acc.h2 === e.h2 && _t1527HS(RD, e.si, e.ti, gw) === e.hs;
+  const c = _t1527S.byCaller[caller || '?'] || (_t1527S.byCaller[caller || '?'] = { same: 0, diff: 0 });
+  if (!ok) { _t1527Box.delete(key); _t1527S.bytes -= code.length + (e.fin.nodes ? e.fin.nodes.byteLength : 0); _t1527S.diff++; c.diff++; return undefined; }
+  _t1527S.same++; c.same++;
+  if (!e.fin.nodes) return null;
+  const a = e.fin.nodes, nodesP = new Array(a.length >> 1);
+  for (let q = 0; q < nodesP.length; q++) nodesP[q] = { x: a[2 * q], y: a[2 * q + 1] };
+  return _routeFinish({ x0, y0, x1, y1, gw, half: R.half, ta: T1327_ROUTE_FIX ? ta : undefined }, nodesP);
+}
 function _routeBegin(x0, y0, x1, y1, extraBlk, plain, noEdge) {
   // ★★[T85 · §0-ⓐ 실측의 직접 귀결] **격자 scratch 는 하나다.** 새 탐색이 시작되면 `sc.gen` 이 오르고,
   //   그 순간 세워 둔 탐색의 g 는 전부 "낡은 세대"가 되어 `Infinity` 로 읽힌다(`came` 는 스탬프도 없다).
@@ -4733,9 +4848,14 @@ function _routeBegin(x0, y0, x1, y1, extraBlk, plain, noEdge) {
   const R = ensureRouteGrid();
   if (!R) return null;
   const { gw, gh, half, ta } = R;
-  const isBlk = _routeIsBlk(R, extraBlk);
+  const rec = (_t1527Rec && !extraBlk) ? _t1527Rec : null;   // ★[T1527] 켬 · 문이 세운 기록에 이 탐색이 읽는 넷을 적는다(끔 = null = 아래 종전 글자 그대로)
+  if (rec) _t1527Start(rec, gw * gh);
+  const isBlk0 = _routeIsBlk(R, extraBlk);
+  const isBlk = rec ? ((gx, gy) => { const b = isBlk0(gx, gy); if (gx >= 0 && gy >= 0 && gx < gw && gy < gh) _t1527Note(rec, gy * gw + gx, 0, b ? 1 : 0, 0); return b; }) : isBlk0;
+  const edgeOk = rec ? ((ta_, fx, fy, dx, dy, gw_) => { const b = _t598EdgeOk(ta_, fx, fy, dx, dy, gw_); _t1527Note(rec, fy * gw + fx, 2 + (dx + 1) * 3 + (dy + 1), b ? 1 : 0, 0); return b; }) : _t598EdgeOk;
   const si = _routeSnap(R, isBlk, x0, y0), ti = _routeSnap(R, isBlk, x1, y1);
   if (si < 0 || ti < 0) return null;
+  if (rec) { rec.si = si; rec.ti = ti; }
   // ★[경로 통일 2026-07-17] 탐색 본체 = sim/path-core.js routePath(랩 tradePath와 같은 정본 — 직선 편향·코너컷 금지·100/140).
   //   기존 계약 전부 유지: isBlk lazy 메모(R.blk) · §16 답압 할인 costMul('근사로 충분' — h 무할인 octile) ·
   //   gen-스탬프 재사용 버퍼(R의 g/came/stamp를 scratch로 그대로 공유) · maxPops 250000 예산 가드.
@@ -4747,27 +4867,28 @@ function _routeBegin(x0, y0, x1, y1, extraBlk, plain, noEdge) {
   const terrMul = _routeTerrMul(R);
   const S = PathCore.routePathBegin(si % gw, (si / gw) | 0, ti % gw, (ti / gw) | 0, plain ? {
     blocked: isBlk,
-    stepBlocked: (T1327_ROUTE_FIX && !noEdge) ? ((fx, fy, tx, ty) => isBlk(tx, ty) || !_t598EdgeOk(ta, fx, fy, tx - fx, ty - fy, gw)) : null,   // ★[T1327 ⓐ] 켬 = 종전 규칙 재시도도 같은 이웃 잇기(끔 = null 종전 · `noEdge` = 셋째 재시도)
+    stepBlocked: (T1327_ROUTE_FIX && !noEdge) ? ((fx, fy, tx, ty) => isBlk(tx, ty) || !edgeOk(ta, fx, fy, tx - fx, ty - fy, gw)) : null,   // ★[T1327 ⓐ] 켬 = 종전 규칙 재시도도 같은 이웃 잇기(끔 = null 종전 · `noEdge` = 셋째 재시도)
     costMul: null,   // 종전에 실제로 판 길 그대로(할인 0 — T573 이 잰 1,219쌍이 전부 이 규칙이었다 · 할인만 걸고 h 를 안 줄이면 터진다)
     maxPops: 250000,
     scratch: R.sc,
   } : {
     blocked: isBlk,
     //   ★[T598 ④] 손잡이 켬이면 몸이 못 잇는 이웃(가는 물줄기)을 안 잇는다 — 거리행렬과 같은 간선 규칙(끔이면 null = 종전)
-    stepBlocked: _T598E ? ((fx, fy, tx, ty) => isBlk(tx, ty) || !_t598EdgeOk(ta, fx, fy, tx - fx, ty - fy, gw)) : null,
+    stepBlocked: _T598E ? ((fx, fy, tx, ty) => isBlk(tx, ty) || !edgeOk(ta, fx, fy, tx - fx, ty - fy, gw)) : null,
     //   ★[T598] 손잡이 켬이면 칸 값 = 숲·광맥·집채까지 센 열린 몫의 역수(거리행렬과 같은 `_t598CellMul`) · 끔이면 T578 의 물·바위 몫(종전)
-    costMul: _routeCostMul(R, RD, terrMul),
-    hScale: (RD && RD.courseCostMin && RD.isReady && RD.isReady())
-      ? ((T619_LOCAL_H && RD.courseCostMinIn) ? RD.courseCostMinIn(..._t619Region(si % gw, (si / gw) | 0, ti % gw, (ti / gw) | 0, 0)) : RD.courseCostMin())   // ★[T619] 켬 = 그 쌍 둘레의 최저 할인
-      : 1,   // 길이 안 섰으면(헤드리스) 할인도 없다 — h 그대로
+    costMul: rec ? ((cm) => (x, y) => { const c = cm(x, y), u = _t1527Cost(c); _t1527Note(rec, y * gw + x, 1, u[0], u[1]); return c; })(_routeCostMul(R, RD, terrMul)) : _routeCostMul(R, RD, terrMul),
+    hScale: rec ? (rec.hs = _t1527HS(RD, si, ti, gw)) : _t1527HS(RD, si, ti, gw),   // ★[T619] 켬 = 그 쌍 둘레의 최저 할인 · 길이 안 섰으면(헤드리스) 할인도 없다 — h 그대로(식은 `_t1527HS` 한 자리로 옮겼다 · 값 무변)
     maxPops: 250000,
     scratch: R.sc,
   });
   if (!S) return null;
-  return { S, x0, y0, x1, y1, gw, half, workMs: 0, sliceMax: 0, slices: 0, extraBlk: extraBlk || null, plain: !!plain, noEdge: !!noEdge, ta: T1327_ROUTE_FIX ? ta : undefined };
+  const J = { S, x0, y0, x1, y1, gw, half, workMs: 0, sliceMax: 0, slices: 0, extraBlk: extraBlk || null, plain: !!plain, noEdge: !!noEdge, ta: T1327_ROUTE_FIX ? ta : undefined };
+  if (rec) J.rec = rec;   // ★[T1527] 켬만
+  return J;
 }
 // 노드열 → px 폴리라인. 문 둘이 **같은 이걸** 쓴다(변환을 두 번 적으면 그게 사본이다).
 function _routeFinish(J, nodesP) {
+  if (J && J.rec) J.rec.fin = { nodes: _t1527Nodes(nodesP) };   // ★[T1527] 켬 · 상자에 남길 노드열(끔 = J.rec 없음)
   if (!nodesP) return null;
   if (T1440_ROAD_RULE && T1327_ROUTE_FIX && J.ta && J.ta.edgeBlk) { const c0 = _t1440Cpu(), f = _t1327Finish(J, nodesP), c1 = _t1440Cpu(), out = RoadRule.fixRoute(f, (cx, cy) => J.ta.isBlocked(cx, cy), J.ta.edgeBlk); _t1440S.tFin = (_t1440S.tFin || 0) + (c1 - c0); _t1440S.tFix = (_t1440S.tFix || 0) + (_t1440Cpu() - c1); return out; }   // ★[T1440] 켬 · 못 이은 이음(곧은 줄)이 막혔으면 칸 A* 로 갈아 끼운다
   if (T1327_ROUTE_FIX && J.ta) return _t1327Finish(J, nodesP);   // ★[T1327 ⓑ] 켬 = 몸 칸을 잇는 줄(끔 = 아래 종전 글자)
@@ -4866,6 +4987,7 @@ function _t1327DitchRedig() {
   if (_k1503) { /* 메모는 다시 판정한 그대로 */ }
   else if (state._t598Edge) { state._t598Edge.done.fill(0); state._t598Edge.ok.fill(0); }
   if (state._route) { state._route.blk.fill(0); state._route.openN.fill(-1); }
+  if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만
   if (T1466_ROAD_FAST) _t1466ForgetAll('ditch');   // ★[T1466 ㉱] 방향 바이트 · 칸 값 · 길잡이 표도(도랑이 메워지면 지형이 열린다)
   if (!D.size || !state.routeCache) return 0;
   const hit = (pts) => { for (let i = 1; i < pts.length; i++) if (_t1327Cells(pts[i - 1], pts[i], (cx, cy) => D.has(cx * 65536 + cy))) return true; return false; };
@@ -4913,6 +5035,7 @@ function _t1503Rejudge(D) {
   for (const k of D) if (!prev.has(k)) touch(k);
   for (const k of prev) if (!D.has(k)) touch(k);
   let rejudged = 0, changed = 0;
+  if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만(이웃 잇기 메모를 다시 판정한다)
   for (const i of nodes) {
     const d0 = E.done[i], k0 = E.ok[i]; E.done[i] = 0; E.ok[i] = 0;
     if (!d0) continue;
@@ -5060,7 +5183,9 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
     _probe.pathDrop++; _pathJob = null;   // ★한 번에 하나
   }
   if (!_pathJob) {
+    _t1527Rec = (T1527_ROUTE_KEEP && !auditNodes && !String(key).startsWith('audit:')) ? _t1527Open() : null;   // ★[T1527] 켬 · 이 탐색이 읽는 것을 적는다
     const J = _routeBegin(x0, y0, x1, y1);
+    _t1527Rec = null;
     if (!J) return { done: true, pts: null, workMs: 0, sliceMax: 0, slices: 0 };
     J.key = key; J.door = _pathDoor; _pathJob = J; _probe.pathJobs++; _t1026Note('start', _pathDoor);
   }
@@ -5073,7 +5198,9 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
     if (J.sliceMax > _probe.pathSliceMax) _probe.pathSliceMax = J.sliceMax;
     if (!done) return { done: false };
     _pathJob = null;
-    return { done: true, pts: _routeFinish(J, path), workMs: J.workMs, sliceMax: J.sliceMax, slices: J.slices };
+    const pts = _routeFinish(J, path);
+    if (J.rec) _t1527Put(String(key).replace(/^redig:/, ''), J.rec, pts, x0, y0, x1, y1);   // ★[T1527] 켬만
+    return { done: true, pts, workMs: J.workMs, sliceMax: J.sliceMax, slices: J.slices };
   };
   for (;;) {
     const c0 = Date.now();
@@ -5082,9 +5209,11 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
     if (T1027_PROBE) { _t1027.a.ns += Number(process.hrtime.bigint() - _q0); _t1027.a.pops += (J.S.pops | 0) - _p0; _t1027.a.n++; }
     { const el = Date.now() - c0; if (el > _probe.pathChunkMax) _probe.pathChunkMax = el; }   // 알갱이 하나의 최악(계측)
     if (r.done && !r.path && _routePlainRetry(J)) {   // ★[T578] 상한에 걸렸다 — 같은 슬롯에서 종전 규칙으로 이어 판다
-      const J2 = _routeBegin(x0, y0, x1, y1, null, true, !!J.plain);   // ⚠`_routeBegin` 머리가 세워 둔 일을 버린다 — 이 일은 같은 일의 이음이라 되돌려 놓는다 · ★[T1327] 이미 종전 규칙이면(켬에서만 여기 온다) 이웃 잇기 없이
+      _t1527Rec = J.rec || null;   // ★[T1527] 켬 · 같은 일의 이음 — 같은 기록에
+      const J2 = _routeBegin(x0, y0, x1, y1, null, true, !!J.plain);
+      _t1527Rec = null;   // ⚠`_routeBegin` 머리가 세워 둔 일을 버린다 — 이 일은 같은 일의 이음이라 되돌려 놓는다 · ★[T1327] 이미 종전 규칙이면(켬에서만 여기 온다) 이웃 잇기 없이
       _pathJob = J; _probe.pathDrop--; _t1026Drop(J.door, 'begin', -1);
-      if (!J2) { _pathJob = null; return close(true, null); }
+      if (!J2) { _pathJob = null; if (J.rec) J.rec.fin = { nodes: null }; return close(true, null); }
       J.S = J2.S; J.noEdge = J2.noEdge; J.plain = true;
       continue;
     }
@@ -5518,7 +5647,8 @@ function getRoute(aVil, bVil) { // 무방향 쌍 캐시(랩 getTradePath 동형)
   if (pts === undefined) {
     const t0 = Date.now();
     const [s, t] = fwd ? [aVil, bVil] : [bVil, aVil];
-    pts = computeRoutePts(s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2);
+    if (T1527_ROUTE_KEEP) pts = _t1527Sync(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2);   // ★[T1527] 켬 · 상자 지문이 같으면 A* 없이 같은 길(다르면 아래와 같은 A*)
+    else pts = computeRoutePts(s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2);
     _routeStore(key, pts, s, t, Date.now() - t0);
   }
   if (!pts) return null;
@@ -5536,6 +5666,11 @@ function getRouteResumable(aVil, bVil, budgetMs) {
     return { done: true, pts: cached ? (fwd ? cached.slice() : cached.slice().reverse()) : null };
   }
   const [s, t] = fwd ? [aVil, bVil] : [bVil, aVil];
+  if (T1527_ROUTE_KEEP && !(_pathJob && _pathJob.key === key)) {   // ★[T1527] 켬 · 이 쌍을 파는 중이 아니면 상자 먼저(이 틱 몫만큼 지문 확인)
+    const b = _t1527Get(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs, _pathDoor);
+    if (b === _T1527_WAIT) return { done: false };
+    if (b !== undefined) return { done: true, pts: b ? (fwd ? b.slice() : b.slice().reverse()) : null };
+  }
   const r = _routeResume(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs);
   if (!r.done) return { done: false };
   if (T1440_ROAD_RULE && !_t1440Step1Ok(key, r.pts)) { r.pts = _t1440Mode('2', () => _computeRoutePts1(s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2)) || r.pts; _t1440S.step2 = (_t1440S.step2 | 0) + 1; }   // ★[T1440] 켬 · 첫째 걸음(다 피해서)이 없거나 3배를 넘으면 둘째 걸음(주인 없는 구조물은 없는 것 — 동기 · 드물다)
@@ -6126,7 +6261,7 @@ function _t1382RtRestore() {
   if (Array.isArray(X.dm) && state.world) state.world._distMatrix = X.dm.map((r) => r.map((n) => (typeof n === 'number' ? n : Number(n))));
   if (X.ds != null) _t1382DsKeep = X.ds;
   const uz = (b64, Ctor, n) => { try { const b = require('zlib').inflateSync(Buffer.from(b64, 'base64')); const a = new Ctor(n); if (b.length !== a.byteLength) return null; new Uint8Array(a.buffer).set(b); return a; } catch (e) { return null; } };
-  if (X.ec && X.ec.done && X.ec.ok) { const d = uz(X.ec.done, Uint16Array, X.ec.n), k = uz(X.ec.ok, Uint16Array, X.ec.n); if (d && k) { state._t598Edge = { done: d, ok: k }; _t1382RtStat.edge = X.ec.n; } }
+  if (X.ec && X.ec.done && X.ec.ok) { const d = uz(X.ec.done, Uint16Array, X.ec.n), k = uz(X.ec.ok, Uint16Array, X.ec.n); if (d && k) { state._t598Edge = { done: d, ok: k }; _t1382RtStat.edge = X.ec.n; if (T1527_ROUTE_KEEP) _t1527Bump(); } }
   if (X.rb && X.rb.blk) { const R = ensureRouteGrid(); if (R && R.blk.length === X.rb.n) { const b = uz(X.rb.blk, Int8Array, X.rb.n), o = uz(X.rb.openN, Int8Array, X.rb.n); if (b && o) { R.blk.set(b); R.openN.set(o); _t1382RtStat.rblk = X.rb.n; } } }
   if (Array.isArray(X.tl) && state.world && Array.isArray(state.world.tradeLog) && !state.world.tradeLog.length) { for (const e of X.tl) state.world.tradeLog.push(e); _t1382RtStat.tl = X.tl.length; }
   console.log(`[${state.zoneId}] 🛣️ [T1382] 교역 거리 · 교역로 줄 되돌림 — 칸 ${_t1382RtStat.restored} · 교역로 ${state.routeCache ? state.routeCache.size : 0}쌍 · 다시 파기 줄 ${(state.routeRedigQ || []).length} · 행렬 ${X.dm ? X.dm.length : 0} · 길 메모 ${_t1382RtStat.edge | 0} · ${_t1382RtStat.rblk | 0}`);
@@ -10378,6 +10513,7 @@ function invalidateTradeDistances(cx, cy) { // eslint-disable-line no-unused-var
   if (state.ready) { try { _routeWarmBuild(); } catch (e) {} }   // ★[T42 ①ⓑ] 다 버렸으니 다시 데울 목록을 세운다
   lifeSiteResetAll();   // ★[T41 ①] 지형이 바뀌면 옛 거부가 뒤집힐 수 있다 — 표지 + 거부 캐시 파기(셋째).
   if (state._route) { state._route.blk.fill(0); if (state._route.openN) state._route.openN.fill(-1); }   // ★[T578 ③] 칸 안 열린 수 메모도
+  if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만 · 상자는 그대로 둔다(다시 물을 때 지문으로 가린다)
   if (state._walkSegFar) state._walkSegFar.clear();
   _t598Forget(cx, cy);   // ★[T598] 칸 배수 · 이웃 잇기 메모도(벽이 서면 바뀐다 — 벽 칸을 주면 그 코스 칸 둘레만 · 손잡이 끔이면 배열이 없어 무동작)
   if (state._distBlk && !(_f03 && _t1503FencePost(_f03))) { state._distBlk.fill(0); if (T1503_DIST_KEEP) state._t1503Stale = null; }   // ★[배치 12] 교역 거리행렬 코스 격자도 같은 훅에서 비운다(캐러밴 A* 격자와 동형) · ★[T1503 덧붙임] 켬 = 바뀐 곳만 다시 판정 · 사본 · 소스만(못 쓰면 종전 통째)
@@ -19976,6 +20112,7 @@ function _t1455Rebuild(site, why) {
   for (const k of N) {
     const gy = Math.floor(k / 65536), gx = k % 65536, ix = gy * gw + gx;
     if (R && R.gw === gw) { R.blk[ix] = 0; R.openN[ix] = -1; }
+    if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만
     if (state._distBlk && gw) state._distBlk[ix] = 0;
     _t598Forget(gx * DIST_STEP, gy * DIST_STEP);
   }
@@ -23999,6 +24136,9 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   t1406PathCell: (cx, cy, vil) => _t1406PathCell(cx, cy, vil || null), T1406_KEEP_PATHS, artisanPerf,   // ★[T1196] 장인 작업장 관측
   t1461Die, t1461Out, t1461Stat, T1461_BEAST_UNSEEN, __t1461: { st: () => state },   // ★[T1461] 명부 밖 몸 죽음 · 마을 밖 몸(존 손잡이 `T1461_BEAST_UNSEEN` 켬에서만 부른다)
   t1432Die, t1432Stat, t1432Sync: (vil, n) => syncVillagePop(vil, n),   // ★[T1432] 쓰러진 NPC 진짜 죽음(존 손잡이 `T1432_NPC_DEATH` 켬에서만 부른다) · 몸 동기 문(하네스가 운영 그 문을 부른다 · 내보내기만)
+  //   ★[T1527] 하네스 문 — 상자 셈 · 상자 크기 · 동기 · 재개형 문(운영 그 문) · 상자 안 거치는 새 A*(기록 0 · 대조용) · 파던 일
+  __t1527: { T1527_ROUTE_KEEP, S: () => JSON.parse(JSON.stringify(_t1527S)), box: () => _t1527Box.size, get: (a, b) => getRoute(a, b), getR: (a, b, ms) => getRouteResumable(a, b, ms),
+    fresh: (x0, y0, x1, y1) => { const r = _t1527Rec; _t1527Rec = null; try { return computeRoutePts(x0, y0, x1, y1); } finally { _t1527Rec = r; } }, job: () => _pathJob },
   __t1503: { T1503_DIST_KEEP, T1503_CLOSE_SLICE, T698: T698_BOUNDARY_SLICE, setup: (o) => { for (const k of Object.keys(o || {})) state[k] = o[k]; return state; }, dist: (r, o) => computeAndInjectDistMatrix(r, o), ditch: () => _t1327DitchRedig(),
     stage: () => { let n = 0; while (_t957DistStage() === 'retry' && n < 1e7) n++; return n; }, bg: () => _t968DistBg(), inval: (cx, cy) => invalidateTradeDistances(cx, cy), specStep: (b) => _t1503SpecStep(b), spec: () => { let n = 0; do { _t1503SpecStep(1e9); n++; } while (state._t1503Spec && !state._t1503Spec.mat && n < 1e6); return !!(state._t1503Spec && state._t1503Spec.mat); }, drain: (now) => _drainTickJobs(now), due: (now) => T1503_CLOSE_SLICE && _t1503DueForce(now),
     st: () => { const E = state._t598Edge; let done = 0; if (E) for (let i = 0; i < E.done.length; i++) if (E.done[i]) done++; return { s: Object.assign({}, _t1503, { prevD: _t1503.prevD ? _t1503.prevD.size : null, fence: Object.assign({}, _t1503.fence), spec: Object.assign({}, _t1503.spec) }), specReady: !!(state._t1503Spec && state._t1503Spec.mat), stale: state._t1503Stale ? state._t1503Stale.size : 0, keep: !!state._t1503Keep, job: _t957Dist ? { ready: !!_t957Dist.ready, full: !!_t957Dist.full } : null, dirty: !!state.distDirty, edgeNodes: done, cost: _t1503Cost.size, perf: (() => { try { return Object.keys(probeStats()).filter((k) => /^t1503/.test(k)); } catch (e) { return [String(e.message).slice(0, 40)]; } })() }; },
@@ -24331,7 +24471,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     //   정본 A\*(`computeRoutePts`) 그대로(사본 0) · `_distProbe.setup` 이 꽂은 어댑터 위에서 · reset = 격자 캐시·재개 슬롯 비움.
     _routeProbe: {
       pts: (x0, y0, x1, y1) => computeRoutePts(x0, y0, x1, y1),
-      reset: () => { state._route = null; _pathJob = null; },
+      reset: () => { state._route = null; _pathJob = null; if (T1527_ROUTE_KEEP) _t1527Bump(); },
     },
     // ★[T100 2026-09-05] 개간 하네스용 — `_distProbe`·`_memberProbe` 와 **같은 규약**(최소 주입구 하나).
     //   econ 랩(`scripts/t100-fieldbase.js`)이 800일을 도는 동안 **밭이 자라야** 산출 식을 잴 수 있다.
