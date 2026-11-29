@@ -5669,7 +5669,7 @@ function getRouteResumable(aVil, bVil, budgetMs) {
   if (T1527_ROUTE_KEEP && !(_pathJob && _pathJob.key === key)) {   // ★[T1527] 켬 · 이 쌍을 파는 중이 아니면 상자 먼저(이 틱 몫만큼 지문 확인)
     const b = _t1527Get(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs, _pathDoor);
     if (b === _T1527_WAIT) return { done: false };
-    if (b !== undefined) return { done: true, pts: b ? (fwd ? b.slice() : b.slice().reverse()) : null };
+    if (b !== undefined) { _routeStore(key, b, s, t, 0); return { done: true, pts: b ? (fwd ? b.slice() : b.slice().reverse()) : null }; }   // ★[T1527] 끔(T1501)처럼 캐시 · DB 에 남긴다
   }
   const r = _routeResume(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs);
   if (!r.done) return { done: false };
