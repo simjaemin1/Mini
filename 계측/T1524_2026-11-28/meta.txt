@@ -6,3 +6,9 @@
 2026-11-29T01:34:10Z restart — 컨테이너 재시작(uptime 0 · 01:33Z 무렵) · 본 세션이 launch.sh 로 이어 띄움 · 에이전트는 사용 한도로 멈춰 있었음(00:00Z 풀림)
 2026-11-29T01:34:12Z launch.sh head 2ab3e7d9d lanes: /home/user/t1524-out/lane-A.pid /home/user/t1524-out/lane-B.pid /home/user/t1524-out/lane-C.pid 
 2026-11-29T01:34:14Z one-off-1020 앞 시도 → attempt1 · 처음부터
+2026-11-29T05:01:53Z restart — 컨테이너 재시작(uptime 0 · 05:01Z) · 본 세션이 launch.sh 로 이어 띄움 · 에이전트는 사용 한도로 멈춰 있었음(05:00Z 풀림)
+2026-11-29T05:01:55Z launch.sh head 07b412c53 lanes: /home/user/t1524-out/lane-A.pid /home/user/t1524-out/lane-B.pid /home/user/t1524-out/lane-C.pid 
+2026-11-29T05:01:56Z one-off-1020 앞 시도 → attempt2 · 처음부터
+2026-11-29T05:04:33Z one-off-1020 끝나지 않고 나옴 rc=143
+2026-11-29T05:04:35Z 결정 — 안 끊은 판(one) 레인 중단(시도 0·1·2 곡선만 남김 · 재시작 간격 3~4시간 < 1,000날까지 ≈ 3시간+) · 그 CPU 로 시드 42 마디 판 끔 → 켬 (레인 C)
+2026-11-29T05:04:37Z launch.sh head 07b412c53 lanes: /home/user/t1524-out/lane-A.pid /home/user/t1524-out/lane-B.pid /home/user/t1524-out/lane-C.pid 
