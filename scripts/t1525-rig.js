@@ -379,7 +379,7 @@ async function modeBoot() {
   const watch = (async () => {
     while (!stopAt) {
       const tl = perf.tails[z];
-      if (tl && tl.length) { stopAt = now() + AFTER; META.firstTailSeen = tl[0].seen; META.firstTailAt = tl[0].at; META.firstTailDay = tl[0].day; saveMeta(); break; }
+      if (!NOAL && tl && tl.length) { stopAt = now() + AFTER; META.firstTailSeen = tl[0].seen; META.firstTailAt = tl[0].at; META.firstTailDay = tl[0].day; saveMeta(); break; }
       if (now() > tEndCap) { stopAt = now(); META.err = 'no tail close before cap'; saveMeta(); break; }
       await sleep(500);
     }
