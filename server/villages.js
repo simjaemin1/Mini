@@ -5674,6 +5674,7 @@ function getRouteResumable(aVil, bVil, budgetMs) {
   const r = _routeResume(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs);
   if (!r.done) return { done: false };
   if (T1440_ROAD_RULE && !_t1440Step1Ok(key, r.pts)) { r.pts = _t1440Mode('2', () => _computeRoutePts1(s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2)) || r.pts; _t1440S.step2 = (_t1440S.step2 | 0) + 1; }   // ★[T1440] 켬 · 첫째 걸음(다 피해서)이 없거나 3배를 넘으면 둘째 걸음(주인 없는 구조물은 없는 것 — 동기 · 드물다)
+  _routeStore(key, r.pts, s, t, r.workMs);   // ★[T1501] T1440(9c3d95367)이 이 줄을 손잡이 밖에서 지웠다 — 재개형으로 판 길이 캐시 · DB 에 안 남아 동기 문이 같은 쌍을 다시 팠다(끔 = 종전 T85 줄 그대로)
   return { done: true, pts: r.pts ? (fwd ? r.pts.slice() : r.pts.slice().reverse()) : null };
 }
 
@@ -8124,77 +8125,219 @@ function _t569Resolve(owners) {
 //   읽기는 손잡이와 무관하게 늘 두 꼴 다(zone-local-db `eachVillageCell` · 이관한 DB 를 끔으로 띄워도 같은 영토) · 끈 코드(이 손잡이 이전 판)로 되돌릴 땐
 //     `scripts/t1433-terr-migrate.js --back`(묶음 행 → 칸 행 · 같은 차례 · 한 거래)을 먼저.
 const T1433_TERR_SEQ = process.env.T1433_TERR_SEQ === '1';
-// ★★[T1471 2026-11-25 · S5] 손잡이 `T1471_LAND_FIT`('1' 만 켬 · 끔 = 아래 부팅 줄 0 · main 바이트) — **지도가 바뀌어 지금 산 · 물이 된 칸의 마을 땅을 부팅 때 걷는다.**
-//   까닭(보고/T1471): T1296(11-13)이 닛폰 원 고개 둘을 골짜기로 바꾸자 이미 선 세계의 사키농촌 영토 1,131칸 · 집 2 · 마당 · 텃밭이 도로 산맥 칸 위에 남았다
+// ★★[T1471 2026-11-25 · S5 · 덧붙임 셋 11-27 — 재민 판정 84 "옮긴다"] 손잡이 `T1471_LAND_FIT`('1' 만 켬 · 끔 = 아래 부팅 줄 0 · main 바이트)
+//   — **지도가 바뀌어 지금 산 · 물이 된 칸의 마을 땅을 부팅 때 바로잡는다: 건물 · 일터는 가장 가까운 갈 수 있는 빈 제 마을 칸으로 옮긴다.**
+//   까닭(보고/T1471): T1296(11-13)이 닛폰 원 고개 둘을 골짜기로 바꾸자 이미 선 세계의 사키농촌 영토 1,131칸 · 집 한 채 부지(집 · 집터 · 마당 84 · 텃밭 16)가 도로 산맥 칸 위에 남았다
 //     (영토를 넓히는 문은 막힌 칸을 안 고른다 — 새 세계 87곳 영토 산 칸 0 · 이미 가진 칸을 다시 보는 문이 없었다).
 //   판정 = 마을 지형 정본 `state.ta`(존 걸음 술어) — 바위 칸 · 다리 아닌 물 칸. 도랑(환호)은 마을이 판 막힘이라 안 본다(영토 도랑 칸은 그대로).
-//   걷는 것: 그 칸의 영토 · 논 존닝 · 논밭 · 마당 · 광장 · 텃밭 행 · 발자국이 한 칸이라도 산 · 물에 걸린 집 · 집터 · 곳간 · 쉼터 행 · 도랑 행.
-//   안 건드리는 것: 회관(마을 가운데 — 로그만) · 플레이어 의뢰 집 · 집터(주인이 플레이어 — 로그만).
-//   집이 빠지면 그 집 사람은 부팅 몸 배치가 남은 집에 나눠 든다(종전 `spawnOneNpc` 차례) · 침상이 모자라면 있는 신축 문(`houseSiteWant` → `_lifeAddHouseSite` — 막힌 칸을 안 고른다)이 집터를 다시 잡는다(새 수 0).
-//   DB 는 마을마다 한 거래(SAVEPOINT) — 실패 = 그 마을 행 그대로(메모리는 이미 걸렀다 · 다음 부팅이 다시 걷는다).
+//   두 걸음:
+//     ① 마을 루프(`_t1471Fit` — 집합을 지은 바로 뒤): 영토의 산 · 물 칸을 뺀다(영토는 땅이지 건물이 아니다 — 옮기지 않는다) · 논 존닝(개간 예정 표시) · 도랑 칸(판 흙)은 걷는다(재료 0)
+//        · 옮길 행(집 · 집터 · 곳간 · 쉼터 = 발자국이 한 칸이라도 · 논 · 밭 · 마당 · 광장 · 텃밭 = 그 칸)을 적어 둔다.
+//     ② 마을이 다 선 뒤 · 실물화 앞(`_t1471Relocate`): 옮긴다 —
+//        집 = 집 부지 하나째(집 행 · 같은 칸 집터 행 · 그 부지 원판의 마당 · 텃밭 행) — 새 자리는 **있는 집터 판정**(`_lifeSiteFilters.reject` — 영토 · 막힘 · 집 간격 · 곳간 · 도랑 · 개울 · 남의 마을 ·
+//          `_t1440SiteCloses`)을 지나고 회관에서 걸어 닿는(`npcCanReach`) 칸 가운데 옛 자리에서 가장 가까운 칸. 침상 명부 · 집 픽셀의 **같은 자리**를 고쳐 쓴다 → 부팅 몸 배치가 같은 사람에게 그 집을 준다(집주인이 따라간다).
+//          마당 · 텃밭은 새 자리 원판에 완공과 같은 규칙(`_lifeCompleteHouse` 의 원판 · 영토 칸만)으로 다시 깐다.
+//        곳간 · 쉼터 = 발자국이 다 영토 · 빈 칸 · 산 · 물 아님 · 닿는 칸 가운데 가장 가까운 자리 · 행 번호 그대로(T1438 낡음 줄이 따라간다).
+//        논 · 밭 · 외톨이 마당 · 광장 · 텃밭 칸 = 가장 가까운 빈 영토 칸(행 번호 그대로).
+//        자리가 없을 때만 걷는다 — 집이면 한 채 재료(`hutEconMaterials` — 집 짓는 표에서 유도)를 그 마을 곳간에 넣는다(사라지는 것 0). 곳간 · 쉼터 · 칸 행은 재료 표가 없다(셈 · 로그).
+//   안 건드리는 것(회부 — 주인이 있다): 회관(마을 가운데 — 셈만) · 플레이어 의뢰 집 · 의뢰 집터 · 플레이어 건물 · 사유지(산 · 물 칸에 걸린 수만 센다 · 로그).
+//   DB 는 마을마다 한 거래(SAVEPOINT) — 실패 = 그 마을 행 그대로(다음 부팅이 다시).
 const T1471_LAND_FIT = process.env.T1471_LAND_FIT === '1';
-const _t1471Stat = { vils: 0, terr: 0, rows: 0, houses: 0, hallBad: 0, pBad: 0, fail: 0, bodies: 0 };
-const _T1471_CELL = new Set(['farmland', 'dryfield', 'nongzone', 'yard', 'plaza', 'garden', 'ditch']);   // 칸 하나짜리 행
-const _T1471_FOOT = new Set(['house', 'housesite', 'granary', 'shelter']);   // 발자국 행(`_vbFootprint` — 집터 = 집 발자국)
+const _t1471Stat = { vils: 0, terr: 0, rows: 0, houses: 0, moved: 0, movedRows: 0, dropped: 0, droppedRows: 0, mat: null, hallBad: 0, pBad: 0, pBld: 0, pClaim: 0, fail: 0, bodies: 0, byType: {} };
+const _t1471Pend = new Map();   // 마을 id → { name, moves: [행] }(① 이 적고 ② 가 옮긴다)
+const _T1471_CELL = new Set(['farmland', 'dryfield', 'yard', 'plaza', 'garden']);   // 칸 하나짜리 — 옮긴다
+const _T1471_DROP = new Set(['nongzone', 'ditch']);   // 칸 하나짜리 — 걷는다(개간 예정 표시 · 판 흙 — 재료 0)
+const _T1471_FOOT = new Set(['house', 'housesite', 'granary', 'shelter']);   // 발자국 행(`_vbFootprint` — 집터 = 집 발자국) — 옮긴다
 function _t1471Bad(ta, x, y) { return ta.isRock(x, y) || (ta.isWater(x, y) && ta.isBlocked(x, y)); }
+function _t1471Foot(type, cx, cy) { return _vbFootprint(type === 'housesite' || type === 'psitework' ? 'house' : type, cx, cy); }
 function _t1471FootBad(ta, type, cx, cy) {
-  const R = _vbFootprint(type === 'housesite' ? 'house' : type, cx, cy); if (!R) return _t1471Bad(ta, cx, cy);
+  const R = _t1471Foot(type, cx, cy); if (!R) return _t1471Bad(ta, cx, cy);
   for (let y = R[1]; y <= R[3]; y++) for (let x = R[0]; x <= R[2]; x++) if (_t1471Bad(ta, x, y)) return true;
   return false;
 }
-//   마을 하나 — 부팅 루프가 막 지은 집합 · 배열을 **제자리에서** 거른다(S = 그 루프의 지역 값 · 수 · 쉼터 칸은 고친 값을 돌려준다)
+//   ① 마을 하나 — 부팅 루프가 막 지은 집합 · 배열을 **제자리에서** 거른다(S = 그 루프의 지역 값 · 수 · 쉼터 칸은 고친 값을 돌려준다)
 function _t1471Fit(db, row, S) {
   const ta = state.ta; if (!ta || !db || !db.db) return S;
-  const vid = row.id, gone = [], cnt = {};
-  let terrN = 0, houseN = 0;
+  const vid = row.id, drop = [], moves = [], cnt = {};
   const tDel = [];
   for (const k of S.terrSet) { const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1); if (_t1471Bad(ta, x, y)) tDel.push(k); }
   for (const k of tDel) S.terrSet.delete(k);
-  terrN = tDel.length;
+  const terrN = tDel.length;
   let pBad = 0;
-  for (const r of db.db.prepare("SELECT id, type, cx, cy FROM village_buildings WHERE village_id = ? AND type NOT IN ('terr', 'terrseq')").iterate(vid)) {
+  for (const r of db.db.prepare("SELECT id, type, cx, cy FROM village_buildings WHERE village_id = ? AND type NOT IN ('terr', 'terrseq') ORDER BY id").iterate(vid)) {
     if (r.type === 'hall') { if (_t1471FootBad(ta, 'hall', r.cx, r.cy)) _t1471Stat.hallBad++; continue; }
-    if (r.type === 'phouse' || r.type === 'psitework') { if (_t1471FootBad(ta, 'house', r.cx, r.cy)) pBad++; continue; }
+    if (r.type === 'phouse' || r.type === 'psitework') { if (_t1471FootBad(ta, r.type, r.cx, r.cy)) pBad++; continue; }
+    if (_T1471_DROP.has(r.type)) { if (_t1471Bad(ta, r.cx, r.cy)) { drop.push(r); cnt[r.type] = (cnt[r.type] || 0) + 1; } continue; }
     const bad = _T1471_FOOT.has(r.type) ? _t1471FootBad(ta, r.type, r.cx, r.cy) : _T1471_CELL.has(r.type) ? _t1471Bad(ta, r.cx, r.cy) : false;
-    if (!bad) continue;
-    gone.push(r); cnt[r.type] = (cnt[r.type] || 0) + 1;
+    if (bad) { moves.push({ id: r.id, type: r.type, cx: r.cx, cy: r.cy }); cnt[r.type] = (cnt[r.type] || 0) + 1; }
   }
-  //   집터 행은 집과 같은 발자국으로 잰다 — 완공된 집의 집터 행(같은 칸)은 집과 같이 빠진다(남으면 `_pendSite` 가 되어 같은 자리에 다시 짓는다)
-  const hGone = new Set(gone.filter((r) => r.type === 'house').map((r) => r.cx + ',' + r.cy));
-  if (!terrN && !gone.length) { if (pBad) { _t1471Stat.pBad += pBad; console.log(`[${state.zoneId}] 🏔️ [T1471] ${row.name} 산 · 물 칸에 걸린 의뢰 집 ${pBad}(플레이어 것 — 안 건드림)`); } return S; }
-  //   메모리 — 루프의 지역 값
-  const keyGone = (type) => new Set(gone.filter((r) => r.type === type).map((r) => r.cx + ',' + r.cy));
-  const fG = keyGone('farmland'), dG = keyGone('dryfield'), nG = keyGone('nongzone');
-  for (const k of fG) S.farmSet.delete(k);
-  for (const k of dG) { S.farmSet.delete(k); S.drySet.delete(k); }
+  _t1471Stat.pBad += pBad;
+  if (!terrN && !drop.length && !moves.length) { if (pBad) console.log(`[${state.zoneId}] 🏔️ [T1471] ${row.name} 산 · 물 칸에 걸린 의뢰 집 ${pBad}(플레이어 것 — 안 건드림 · 회부)`); return S; }
+  //   메모리 — 걷는 것만(옮길 것은 ② 가 마을 객체에서 고친다)
+  const nG = new Set(drop.filter((r) => r.type === 'nongzone').map((r) => r.cx + ',' + r.cy)), dtG = new Set(drop.filter((r) => r.type === 'ditch').map((r) => r.cx + ',' + r.cy));
   for (const k of nG) S.potSet.delete(k);
-  S.farmN = Math.max(0, S.farmN - (cnt.farmland || 0)); S.dryN = Math.max(0, S.dryN - (cnt.dryfield || 0));
-  const ids = new Set(gone.map((r) => r.id));
-  const keepOut = (L, set) => { if (!set.size) return; for (let i = L.length - 1; i >= 0; i--) if (set.has(L[i].cx + ',' + L[i].cy)) L.splice(i, 1); };   // 제자리(부팅 루프의 그 배열 그대로)
-  const gG = keyGone('granary'), sG = keyGone('housesite'), dtG = keyGone('ditch'), shG = keyGone('shelter');
-  for (let i = S.houseCells.length - 1; i >= 0; i--) if (hGone.has(S.houseCells[i].cx + ',' + S.houseCells[i].cy)) { S.houseCells.splice(i, 1); houseN++; }
-  for (let i = S.housesPx.length - 1; i >= 0; i--) { const h = S.housesPx[i], k = Math.floor(h.x / SZ) + ',' + Math.floor(h.y / SZ); if (hGone.has(k)) S.housesPx.splice(i, 1); }
-  keepOut(S.granList, gG); keepOut(S.siteRows, sG); keepOut(S.ditchCells, dtG);
-  if (S.shelterCell && shG.has(S.shelterCell.cx + ',' + S.shelterCell.cy)) S.shelterCell = null;
-  for (let i = S.bRows.length - 1; i >= 0; i--) if (S.bRows[i].id != null ? ids.has(S.bRows[i].id) : false) S.bRows.splice(i, 1);
-  //   DB — 마을 한 거래
+  if (dtG.size) for (let i = S.ditchCells.length - 1; i >= 0; i--) if (dtG.has(S.ditchCells[i].cx + ',' + S.ditchCells[i].cy)) S.ditchCells.splice(i, 1);
+  const ids = new Set(drop.map((r) => r.id));
+  for (let i = S.bRows.length - 1; i >= 0; i--) if (S.bRows[i].id != null && ids.has(S.bRows[i].id)) S.bRows.splice(i, 1);
   try {
     db.db.exec('SAVEPOINT t1471_fit');
     try {
       const del = db.db.prepare('DELETE FROM village_buildings WHERE id = ?');
-      for (const r of gone) del.run(r.id);
+      for (const r of drop) del.run(r.id);
       if (terrN) {
         if (typeof db.terrHasSeq === 'function' && db.terrHasSeq(vid) && typeof db.terrCompact === 'function') db.terrCompact(vid, row.cx, row.cy, S.terrSet);   // 묶음 행 마을 = 남은 칸 차례 그대로 한 행
         else { const dc = db.db.prepare("DELETE FROM village_buildings WHERE village_id = ? AND type = 'terr' AND cx = ? AND cy = ?"); for (const k of tDel) { const i = k.indexOf(','); dc.run(vid, +k.slice(0, i), +k.slice(i + 1)); } }
       }
       db.db.exec('RELEASE t1471_fit');
     } catch (e) { try { db.db.exec('ROLLBACK TO t1471_fit'); db.db.exec('RELEASE t1471_fit'); } catch (x) {} throw e; }
-  } catch (e) { _t1471Stat.fail++; console.error(`[${state.zoneId}] 🏔️ [T1471] ${row.name} 행 걷기 실패(메모리만 걸렀다 · 다음 부팅이 다시):`, e.message); }
-  _t1471Stat.vils++; _t1471Stat.terr += terrN; _t1471Stat.rows += gone.length; _t1471Stat.houses += houseN; _t1471Stat.pBad += pBad;
-  const ko = { house: '집', housesite: '집터', granary: '곳간', shelter: '쉼터', farmland: '논', dryfield: '밭', nongzone: '논 존닝', yard: '마당', plaza: '광장', garden: '텃밭', ditch: '도랑' };
+  } catch (e) { _t1471Stat.fail++; console.error(`[${state.zoneId}] 🏔️ [T1471] ${row.name} 영토 · 존닝 걷기 실패(메모리만 걸렀다 · 다음 부팅이 다시):`, e.message); }
+  _t1471Stat.vils++; _t1471Stat.terr += terrN; _t1471Stat.rows += drop.length + moves.length;
+  for (const t in cnt) _t1471Stat.byType[t] = (_t1471Stat.byType[t] || 0) + cnt[t];
+  if (moves.length) _t1471Pend.set(vid, { name: row.name, moves });
+  const ko = _T1471_KO;
   const parts = Object.keys(cnt).map((t) => `${ko[t] || t} ${cnt[t]}`).join(' · ');
-  console.log(`[${state.zoneId}] 🏔️ [T1471] ${row.name} 지금 산 · 물인 칸 — 영토 ${terrN}칸${parts ? ' · ' + parts : ''} 뺐다${pBad ? ` (의뢰 집 ${pBad} — 플레이어 것 · 안 건드림)` : ''}`);
+  console.log(`[${state.zoneId}] 🏔️ [T1471] ${row.name} 지금 산 · 물인 칸 — 영토 ${terrN}칸 뺐다${parts ? ' · 걸린 행 ' + parts : ''}${moves.length ? ` (옮길 것 ${moves.length} — 마을이 다 선 뒤 옮긴다)` : ''}${pBad ? ` · 의뢰 집 ${pBad}(플레이어 것 · 회부)` : ''}`);
   return S;
+}
+const _T1471_KO = { house: '집', housesite: '집터', granary: '곳간', shelter: '쉼터', farmland: '논', dryfield: '밭', nongzone: '논 존닝', yard: '마당', plaza: '광장', garden: '텃밭', ditch: '도랑' };
+//   ② 옮기기 — 마을이 다 선 뒤 · 실물화 앞(집 픽셀이 부팅 몸 배치 앞에 고쳐져야 집주인이 따라간다)
+function _t1471Relocate() {
+  const ta = state.ta, db = state.db; if (!ta || !db || !db.db) return;
+  if (_t1471Pend.size) for (const vil of state.villages) { const P = _t1471Pend.get(vil.dbId); if (P) { try { _t1471RelocVil(vil, P.moves); } catch (e) { _t1471Stat.fail++; console.error(`[${state.zoneId}] 🏔️ [T1471] ${vil.name} 옮기기 실패(그 자리 그대로 · 다음 부팅이 다시):`, e.message); } } }
+  _t1471Pend.clear();
+  //   회부 — 플레이어 것(주인이 있다 · 셈만)
+  try {
+    let nb = 0, nc = 0;
+    for (const b of db.db.prepare("SELECT x, y FROM buildings WHERE owner_id NOT LIKE 'npc_%'").iterate()) if (_t1471Bad(ta, Math.floor(b.x / SZ), Math.floor(b.y / SZ))) nb++;
+    for (const c of db.db.prepare('SELECT x, y, w, h FROM claims').iterate()) {
+      let hit = false; const x0 = Math.floor(c.x / SZ), y0 = Math.floor(c.y / SZ), x1 = Math.floor((c.x + (c.w || 0) - 1) / SZ), y1 = Math.floor((c.y + (c.h || 0) - 1) / SZ);
+      for (let y = y0; y <= y1 && !hit; y++) for (let x = x0; x <= x1; x++) if (_t1471Bad(ta, x, y)) { hit = true; break; }
+      if (hit) nc++;
+    }
+    _t1471Stat.pBld = nb; _t1471Stat.pClaim = nc;
+    if (nb || nc || _t1471Stat.pBad) console.log(`[${state.zoneId}] 🏔️ [T1471] 회부 — 산 · 물 칸에 걸린 플레이어 것: 건물 ${nb} · 사유지 ${nc} · 의뢰 집 · 집터 ${_t1471Stat.pBad}(주인이 있다 — 안 옮긴다)`);
+  } catch (e) {}
+}
+function _t1471RelocVil(vil, moves) {
+  const ta = state.ta, D = state.db.db, LOT = _lifeVL().LOT_CELLS;
+  const key = (x, y) => x + ',' + y;
+  //   차지한 칸 — 이 마을 행 전부(발자국 행은 발자국 · 칸 행은 그 칸) · 옮길 행의 옛 칸은 뺀다(산 · 물이라 어차피 못 쓴다)
+  const movingId = new Set(moves.map((m) => m.id));
+  const occ = new Set(), addFoot = (type, cx, cy) => { const R = _t1471Foot(type, cx, cy); if (!R) { occ.add(key(cx, cy)); return; } for (let y = R[1]; y <= R[3]; y++) for (let x = R[0]; x <= R[2]; x++) occ.add(key(x, y)); };
+  const rows = D.prepare("SELECT id, type, cx, cy FROM village_buildings WHERE village_id = ? AND type NOT IN ('terr', 'terrseq', 'nongzone')").all(vil.dbId);
+  for (const r of rows) { if (movingId.has(r.id)) continue; addFoot(r.type, r.cx, r.cy); }
+  //   집 부지 — 옮길 집마다 그 부지의 마당 · 텃밭 · 같은 칸 집터 행(옮길 행 목록에 있든 없든 부지째)
+  const hMoves = moves.filter((m) => m.type === 'house');
+  const lotOf = new Map();   // 집 행 id → 부지 행들
+  for (const h of hMoves) {
+    const inLot = new Set(LOT.map(([dx, dy]) => key(h.cx + dx, h.cy + dy)));
+    const L = rows.filter((r) => ((r.type === 'yard' || r.type === 'garden') && inLot.has(key(r.cx, r.cy))) || (r.type === 'housesite' && r.cx === h.cx && r.cy === h.cy));
+    lotOf.set(h.id, L);
+    for (const r of L) { movingId.add(r.id); occ.delete(key(r.cx, r.cy)); }
+  }
+  const cellMoves = moves.filter((m) => _T1471_CELL.has(m.type) && !hMoves.some((h) => (lotOf.get(h.id) || []).some((r) => r.id === m.id)));
+  const siteMoves = moves.filter((m) => m.type === 'housesite' && !hMoves.some((h) => (lotOf.get(h.id) || []).some((r) => r.id === m.id)));
+  const footMoves = moves.filter((m) => m.type === 'granary' || m.type === 'shelter');
+  //   닿음 — 회관 남문 앞 · 옮기지 않는 집 문 앞 가운데 그 칸에 가까운 셋에서 걸어 닿나(`npcCanReach` — 일터 닿음(T427)과 같은 술어 · 그 술어의 탐색 반경 안에서)
+  const _orig = [[vil.ccx, vil.ccy + 6]].concat(vil._houseCells.filter((e) => !hMovesAt(e.cx, e.cy)).map((e) => [e.cx - 2, e.cy]));
+  function hMovesAt(cx, cy) { return moves.some((m) => m.type === 'house' && m.cx === cx && m.cy === cy); }
+  const reach = (x, y) => {
+    const f = state.deps && state.deps.npcCanReach; if (typeof f !== 'function') return true;
+    const o = _orig.map((c) => [c[0], c[1], Math.abs(c[0] - x) + Math.abs(c[1] - y)]).sort((p, q) => p[2] - q[2]).slice(0, 3);
+    for (const c of o) { try { if (f(c[0] * SZ + SZ / 2, c[1] * SZ + SZ / 2, x * SZ + SZ / 2, y * SZ + SZ / 2)) return true; } catch (e) { return true; } }
+    return false;
+  };
+  const terrArr = () => { const a = []; for (const k of vil._terrSet) { const i = k.indexOf(','); a.push([+k.slice(0, i), +k.slice(i + 1)]); } return a; };
+  const near = (ox, oy, ok) => { const a = terrArr().map((c) => [c[0], c[1], (c[0] - ox) * (c[0] - ox) + (c[1] - oy) * (c[1] - oy)]); a.sort((p, q) => p[2] - q[2] || p[1] - q[1] || p[0] - q[0]); for (const c of a) if (ok(c[0], c[1])) return c; return null; };
+  const upd = D.prepare('UPDATE village_buildings SET cx = ?, cy = ? WHERE id = ?'), del = D.prepare('DELETE FROM village_buildings WHERE id = ?');
+  const out = { moved: {}, dropped: {}, mat: {} };
+  const bump = (o, t, n) => { o[t] = (o[t] || 0) + (n == null ? 1 : n); };
+  D.exec('SAVEPOINT t1471_mv');
+  try {
+    //   집 — 있는 집터 판정 · 회관에서 닿는 칸 · 옛 자리에서 가장 가까운 칸
+    for (const h of hMoves) {
+      const idx = vil._houseCells.findIndex((e) => e.cx === h.cx && e.cy === h.cy);
+      const e = idx >= 0 ? vil._houseCells[idx] : null;
+      if (e) vil._houseCells.splice(idx, 1);   // 제 자리는 간격 판정에서 뺀다(되돌려 넣는다 — 같은 자리)
+      const F = _lifeSiteFilters(vil, null);
+      const lotFree = (x, y) => { for (const [dx, dy] of LOT) if (occ.has(key(x + dx, y + dy))) return false; return true; };
+      const pick = near(h.cx, h.cy, (x, y) => !((x & 1) || (y & 1)) && Math.hypot(x - vil.ccx, y - vil.ccy) >= _lifeVL().HALL_CLEAR && !F.reject(x, y, false) && lotFree(x, y)
+        && !(T1440_ROAD_RULE && _t1440SiteCloses(x - 5, y - 5, x, y - 2)) && reach(x - 2, y));
+      const pxI = vil.housesPx.findIndex((p) => Math.abs(p.x - (h.cx * SZ + SZ / 2)) < 1 && Math.abs(p.y - (h.cy * SZ + SZ / 2)) < 1);
+      const L = lotOf.get(h.id) || [];
+      if (pick) {
+        const [x, y] = pick;
+        if (e) { e.cx = x; e.cy = y; vil._houseCells.splice(idx, 0, e); }
+        if (pxI >= 0) vil.housesPx[pxI] = { x: x * SZ + SZ / 2, y: y * SZ + SZ / 2 };
+        upd.run(x, y, h.id);
+        for (const r of L) { if (r.type === 'housesite') upd.run(x, y, r.id); else del.run(r.id); }
+        let tiles = 0;
+        for (const [dx, dy] of LOT) {   // 마당 · 텃밭 — 완공(`_lifeCompleteHouse`)과 같은 원판 규칙
+          const xx = x + dx, yy = y + dy; vil._potSet.delete(key(xx, yy)); occ.add(key(xx, yy));
+          if (!vil._terrSet.has(key(xx, yy))) continue;
+          if (dx >= -5 && dx <= 0 && dy >= -5 && dy <= -2) continue;
+          const isG = dx >= 1 && dx <= 4 && dy >= 1 && dy <= 4;
+          state.db.insertVillageBuilding({ village_id: vil.dbId, type: isG ? 'garden' : 'yard', cx: xx, cy: yy, floors: 0, data: null }); tiles++;
+        }
+        bump(out.moved, 'house'); bump(out.moved, 'lot', L.length); _t1471Stat.movedRows += 1 + L.length; _t1471Stat.moved++;
+        vil._t1471Moved = (vil._t1471Moved || []).concat([[h.cx, h.cy, x, y, tiles]]);
+      } else {
+        if (e) { /* 그대로 뺀 채 */ }
+        if (pxI >= 0) vil.housesPx.splice(pxI, 1);
+        del.run(h.id); for (const r of L) del.run(r.id);
+        const M = _lifeEcon().hutEconMaterials ? _lifeEcon().hutEconMaterials() : null;
+        if (M && vil.econ && vil.econ.storage) for (const k in M) if (M[k] > 0) { vil.econ.storage[k] = (vil.econ.storage[k] || 0) + M[k]; bump(out.mat, k, M[k]); }
+        bump(out.dropped, 'house'); _t1471Stat.dropped++; _t1471Stat.droppedRows += 1 + L.length;
+      }
+    }
+    //   진행 중 집터 — 집과 같은 판정
+    for (const m of siteMoves) {
+      const F = _lifeSiteFilters(vil, null);
+      const pick = near(m.cx, m.cy, (x, y) => !((x & 1) || (y & 1)) && Math.hypot(x - vil.ccx, y - vil.ccy) >= _lifeVL().HALL_CLEAR && !F.reject(x, y, false) && reach(x - 2, y));
+      if (pick) { upd.run(pick[0], pick[1], m.id); if (vil._pendSite && vil._pendSite.cx === m.cx && vil._pendSite.cy === m.cy) vil._pendSite = { cx: pick[0], cy: pick[1] }; bump(out.moved, 'housesite'); _t1471Stat.movedRows++; addFoot('house', pick[0], pick[1]); }
+      else { del.run(m.id); if (vil._pendSite && vil._pendSite.cx === m.cx && vil._pendSite.cy === m.cy) vil._pendSite = null; bump(out.dropped, 'housesite'); _t1471Stat.droppedRows++; }
+    }
+    //   곳간 · 쉼터 — 발자국이 다 영토 · 빈 칸 · 산 · 물 아님 · 논밭 아님 · 닿는 칸
+    for (const m of footMoves) {
+      const R0 = _t1471Foot(m.type, 0, 0);
+      const ok = (x, y) => { for (let yy = y + R0[1]; yy <= y + R0[3]; yy++) for (let xx = x + R0[0]; xx <= x + R0[2]; xx++) { const k = key(xx, yy); if (!vil._terrSet.has(k) || occ.has(k) || vil._farmSet.has(k) || _t1471Bad(ta, xx, yy)) return false; } return reach(x, y + R0[3] + 1); };
+      const pick = near(m.cx, m.cy, ok);
+      const list = m.type === 'granary' ? vil._granList : null;
+      const ent = list ? list.find((g) => g.cx === m.cx && g.cy === m.cy) : null;
+      if (pick) {
+        upd.run(pick[0], pick[1], m.id); addFoot(m.type, pick[0], pick[1]);
+        if (ent) { ent.cx = pick[0]; ent.cy = pick[1]; }
+        if (m.type === 'shelter' && vil._shelter && vil._shelter.cx === m.cx && vil._shelter.cy === m.cy) vil._shelter = { cx: pick[0], cy: pick[1] };
+        bump(out.moved, m.type); _t1471Stat.movedRows++;
+      } else {
+        del.run(m.id); if (ent) list.splice(list.indexOf(ent), 1);
+        if (m.type === 'shelter' && vil._shelter && vil._shelter.cx === m.cx && vil._shelter.cy === m.cy) vil._shelter = null;
+        bump(out.dropped, m.type); _t1471Stat.droppedRows++;
+      }
+    }
+    //   논 · 밭 · 외톨이 마당 · 광장 · 텃밭 — 가장 가까운 빈 영토 칸
+    for (const m of cellMoves) {
+      const pick = near(m.cx, m.cy, (x, y) => !occ.has(key(x, y)) && !vil._farmSet.has(key(x, y)) && !_t1471Bad(ta, x, y));
+      const k0 = key(m.cx, m.cy);
+      if (pick) {
+        const k1 = key(pick[0], pick[1]); upd.run(pick[0], pick[1], m.id); occ.add(k1);
+        if (m.type === 'farmland' || m.type === 'dryfield') { vil._farmSet.delete(k0); vil._farmSet.add(k1); vil._potSet.delete(k1); if (m.type === 'dryfield') { vil._drySet.delete(k0); vil._drySet.add(k1); } }
+        bump(out.moved, m.type); _t1471Stat.movedRows++;
+      } else {
+        del.run(m.id);
+        if (m.type === 'farmland') { vil._farmSet.delete(k0); vil._farmN = Math.max(0, vil._farmN - 1); }
+        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = Math.max(0, vil._dryN - 1); }
+        bump(out.dropped, m.type); _t1471Stat.droppedRows++;
+      }
+    }
+    D.exec('RELEASE t1471_mv');
+  } catch (e) { try { D.exec('ROLLBACK TO t1471_mv'); D.exec('RELEASE t1471_mv'); } catch (x) {} throw e; }
+  if (vil._bRows) { const fresh = state.db.getVillageStructAll ? state.db.getVillageStructAll(vil.dbId) : null; if (fresh) vil._bRows = fresh; }   // 실물화가 새 자리 행을 읽게
+  for (const k in out.mat) _t1471Stat.mat = Object.assign(_t1471Stat.mat || {}, { [k]: ((_t1471Stat.mat || {})[k] || 0) + out.mat[k] });
+  lifeSiteReset(vil); _fieldBridge(vil); t1399Bump(vil);
+  const ko = Object.assign({ lot: '그 부지 행' }, _T1471_KO), fmt = (o) => Object.keys(o).map((t) => `${ko[t] || t} ${o[t]}`).join(' · ');
+  const mv = (vil._t1471Moved || []).map((a) => `집 (${a[0]},${a[1]}) → (${a[2]},${a[3]}) · 마당 · 텃밭 ${a[4]}칸 다시 깜`).join(' · ');
+  console.log(`[${state.zoneId}] 🏔️ [T1471] ${vil.name} 옮김 — ${fmt(out.moved) || '0'}${mv ? ' (' + mv + ')' : ''}${Object.keys(out.dropped).length ? ` · 자리 없어 걷음 ${fmt(out.dropped)}` : ''}${Object.keys(out.mat).length ? ` · 재료 곳간에 ${fmt(out.mat)}` : ''}`);
 }
 //   몸 — 다시 뜬 판이 저장 자리로 되돌린 마을 몸(T747 · T1340)이 지금 산 · 물 칸 위면(지도가 그 밑에서 바뀌었다 — 사키농촌 베가 · 카이 · 루나 · 아라 다섯이 옛 고개 자리 산 속에 선다)
 //     그 몸의 집 자리(부팅 몸 배치가 이번에 준 `npcHomeX/Y` — 산 밖 집)로 옮기고 걷던 목표를 그 자리로(다음 결정이 새로 고른다 · 새 수 0).
@@ -9383,6 +9526,7 @@ function t1238Stat() {
 const Grudge = require('./grudge');
 const T1447_GRUDGE = Grudge.ON;
 const _t1447S = { gate: 0, blkDays: 0, blkCells: 0, newCells: 0, firsts: 0, log: [] };
+const _t1494Seen = new Set();   // ★[T1494] 그날 막힌 칸이 선 사람(`_t1447Blocked` 안에서만 · 끝나면 비운다)
 function _t1447Gate() {
   const dp = state.deps; if (!dp || !dp.t1447ClaimIdx) return null;
   const CI = dp.t1447ClaimIdx(); if (!CI || !CI.at.size) return null;
@@ -9408,7 +9552,9 @@ function _t1447Blocked(vil, cand, gB, want) {
       if (vil.econ.founder) { if (dp && dp.t1447ChiefSay) dp.t1447ChiefSay(vil, `${o.name || '어떤 사람'}의 땅이 우리 마을이 넓어지는 길을 막고 있습니다.`); }
       else if (dp && dp.t1447Offer) { Grudge.landOf(vil.econ, o.pid).off = d; dp.t1447Offer(o.pid, vil.dbId); }
     }
+    if (T1447_GRUDGE) _t1494Seen.add(o.pid);   // ★[T1494] 막힌 칸이 선 사람 — 아래에서 사람마다 한 번 곁 칸
   }
+  if (_t1494Seen.size) { for (const pid of _t1494Seen) _t1494Touch(vil, pid, 'land'); _t1494Seen.clear(); }
   return fresh;
 }
 //   해코지 원한 — 쌓기(값 없는 것 = 원한 그대로 · 값 있는 것 = 값 ÷ 원한 1 의 값)
@@ -9434,19 +9580,67 @@ function t1447Value(vil, raw) {   // raw = { 곳간 대응표 품목: 수 } → 
   for (const [it, n] of Object.entries(raw || {})) { const r = M[it]; if (!r || !(n > 0)) continue; v += _t1447Price(vil, r) * n * PV_DEPOSIT_RATE; }
   return v;
 }
-function t1447Harm(vil, pid, g, why) {
+function t1447Harm(vil, pid, g, why, it) {
   if (!T1447_GRUDGE || !vil || !vil.econ || !(g > 0)) return 0;
   const d = Grudge.harmAdd(vil.econ, pid, g);
   _t1447S.harm = (_t1447S.harm || 0) + 1; _t1447S.harmG = (_t1447S.harmG || 0) + d;
   if (_t1447S.log.length < 200) _t1447S.log.push(`d${(state.world && state.world.day) | 0} ${vil.name} 해코지 원한 +${d.toFixed(3)}(${why}) → ${Grudge.harmOf(vil.econ, pid).toFixed(3)} · ${pid}`);
+  if (d > 0) _t1494Touch(vil, pid, String(why || '').split(' ')[0], it);   // ★[T1494] 마을이 아는 까닭 · 단계 · 소문(오른 날)
   return d;
 }
-function t1447HarmValue(vil, pid, raw, why) {
+function t1447HarmValue(vil, pid, raw, why, it) {
   if (!T1447_GRUDGE || !vil || !vil.econ) return 0;
   const val = t1447Value(vil, raw), u = t1447Unit(vil), g = Grudge.gOfValue(val, u);
   _t1447S.harmVal = (_t1447S.harmVal || 0) + val;
-  return t1447Harm(vil, pid, g, why + ` 값 ${val.toFixed(2)} ÷ ${u.toFixed(2)}`);
+  return t1447Harm(vil, pid, g, why + ` 값 ${val.toFixed(2)} ÷ ${u.toFixed(2)}`, it);
 }
+// ═══ ★★[T1494 2026-11-27 · T1447 회부 11] 원한을 보이게 — 마을 쪽 셈(읽기 · 곁 칸만 · 수 무변) ═══
+//   단계 = 문턱까지의 몫(`Grudge.fracOf` — 해코지 ÷ 문턱 · 막힌 칸 ÷ 명분 문턱 중 큰 쪽) · 말 넷(`Grudge.STAGE_KO`).
+//   까닭 · 마지막 일 · 소문 = 마을 장부 곁 칸 `econ._grudgeNote`(원한이 실제로 오른 자리에서만 선다 — 그 마을이 본 것 · 들은 것).
+//   존이 화면 칸(`_t1494Slot` — 마을 창) · 내 창(`grudge_me` — 그 사람이 알 수 있는 것만)을 이것으로 짓는다. 끔이면 아무도 안 부른다.
+function t1494Live(vil, pid) {
+  const e = vil && vil.econ; if (!e) return null;
+  const dp = state.deps; if (dp && dp.t1447ClaimIdx) dp.t1447ClaimIdx();
+  const h = Grudge.harmOf(e, pid), c = t1447Casus(vil, pid), f = Grudge.fracOf(h, c.n, c.need);
+  return { harm: h, n: c.n, need: c.need, casus: !!c.ok, f, stage: Grudge.stageOf(f) };
+}
+function _t1494Touch(vil, pid, why, it) {
+  if (!T1447_GRUDGE || !vil || !vil.econ || !why) return null;
+  const L = t1494Live(vil, pid); if (!L) return null;
+  Grudge.noteTouch(vil.econ, pid, why, (state.world && state.world.day) | 0, L.stage, it || null);
+  return L;
+}
+//   풂 · 감쇠 — 단계만 내린다(소문 아님). 원한도 소문도 다 사라진 사람은 곁 칸을 지운다(소문이 다 닿을 날 = 그 마을에서 가장 먼 마을까지의 날 뒤).
+const _t1494FarC = new Map();   // 마을 dbId → { d(그 날), v(가장 먼 도달 날) } — 하루 한 번 셈(도달표는 캐시 · 새 수 0)
+function _t1494Far(vil) {
+  const d = (state.world && state.world.day) | 0, c = _t1494FarC.get(vil.dbId); if (c && c.d === d) return c.v;
+  const L = state.ledger; let far = 0;
+  if (L && typeof L.delayTo === 'function') for (const v of state.villages || []) { const x = L.delayTo(vil.dbId, v.dbId); if (Number.isFinite(x) && x > far) far = x; }
+  _t1494FarC.set(vil.dbId, { d, v: far }); return far;
+}
+function t1494Settle(vil, pid) {
+  if (!T1447_GRUDGE || !vil || !vil.econ) return 0;
+  const n = Grudge.noteOf(vil.econ, pid); if (!n) return 0;
+  const L = t1494Live(vil, pid), d = (state.world && state.world.day) | 0;
+  if (L.stage > 0) { Grudge.noteSet(vil.econ, pid, L.stage); return L.stage; }
+  const lastNews = n.e && n.e.length ? n.e[n.e.length - 1][0] : -Infinity;
+  if (d > lastNews + _t1494Far(vil)) Grudge.noteDrop(vil.econ, pid); else Grudge.noteSet(vil.econ, pid, 0);
+  return 0;
+}
+//   마을 창의 줄 — 그 마을 장부에 있는 사람(해코지 열쇠 · 땅 장부 · 곁 칸)만(그 마을이 아는 원한) · 단계 0 은 뺀다
+function t1494Rows(vil) {
+  const e = vil && vil.econ; if (!T1447_GRUDGE || !e) return [];
+  const ids = new Set();
+  for (const k of Object.keys(e._grudge || {})) { const pid = Grudge.pidOf(k); if (pid) ids.add(pid); }
+  for (const pid of Object.keys(e._grudgeLand || {})) ids.add(pid);
+  for (const pid of Object.keys(e._grudgeNote || {})) ids.add(pid);
+  const out = [];
+  for (const pid of ids) { const L = t1494Live(vil, pid); if (!L || !(L.stage > 0)) continue; out.push(Object.assign({ pid, note: Grudge.noteOf(e, pid) }, L)); }
+  out.sort((a, b) => (b.f - a.f) || (a.pid < b.pid ? -1 : a.pid > b.pid ? 1 : 0));
+  return out;
+}
+function t1494Busy(vid, pid) { const j = _t1447Jobs.find((x) => x.st !== 'done' && x.vid === (vid | 0) && String(x.pid) === String(pid)); return j ? { st: j.st, bodies: j.pids.length, id: j.id } : null; }   // 그 마을이 그 사람에게 보낸 토벌대(가는 중 · 돌아오는 중)
+function t1494Delay(a, b) { if (a === b) return 0; const L = state.ledger; if (!L || typeof L.delayTo !== 'function') return Infinity; const d = L.delayTo(a, b); return Number.isFinite(d) ? d : Infinity; }
 // ═══ ★★[T1447 할 일 6 · 7 · 덧붙임 셋 · 넷 · 다섯] 토벌 — 명분(땅)이 서고 비용이 맞으면 마을 몸이 걸어가 그 사유지의 건물을 다 친다 · 가까운 쪽 30 % 를 푼다 · 해코지 원한이 있으면 짐을 값만큼 지고 온다 ═══
 //   결단(NPC 마을 · 하루 한 번 · PM 시작값 = 도적 토벌 꼴 T1104 — 판정 59: 명분 없이는 0):
 //     ① 명분 = 땅(`Grudge.casus` — 막힌 칸 ≥ min(⌈사유지 × ½⌉, N)) ② 마을이 지금 땅이 모자라다(넓힘 목표 − 영토 > 0 — 안 넓히는 마을은 안 간다)
@@ -9509,6 +9703,7 @@ function _t1447Go(vil, pid, P, by) {
   if (!job.pids.length) return null;
   const g = Grudge.landOf(e, pid); if (g) g.raid = d;
   _t1447Jobs.push(job); _t1447T.go++;
+  { const L = t1494Live(vil, pid); Grudge.newsAdd(e, pid, d, L ? L.stage : 0, 'raid', job.id); }   // ★[T1494] 토벌대가 떠났다는 소문(그 마을에서 · 그날)
   if (_t1447T.rows.length < 64) _t1447T.rows.push(Object.assign({ d, vil: vil.name, pid, bodies: job.pids.length, by: job.by }, job.plan));
   if (_t1447T.log.length < 200) _t1447T.log.push(`d${d} ${vil.name} 토벌 나섬(${job.by}) — ${pid} 사유지 ${P.size}칸 · 막힌 칸 ${P.n}/${P.need} · 몸 ${job.pids.length} · ${P.dist}칸 · 가는 날 ${P.walkDays}`);
   const dp = state.deps; if (dp && dp.t1447Depart) dp.t1447Depart(pid, vil, job);
@@ -9570,6 +9765,7 @@ function _t1447Day(now) {
       job.unclaimed = uc.n; job.split = uc.split; S.unclaimed += uc.n; if (uc.split) S.split++;
       if (vil && vil.econ) Grudge.landClear(vil.econ, job.pid);   // 판정 57 PM 결정 — 땅 원한 0(남은 사유지가 또 막으면 처음부터 · 권유는 다시 안 한다)
       if (vil && vil.econ) { const g0 = Grudge.landOf(vil.econ, job.pid); if (!g0) { vil.econ._grudgeLand = vil.econ._grudgeLand || {}; vil.econ._grudgeLand[job.pid] = { c: [], d0: d, raid: job.d0, off: d }; } }
+      if (vil && vil.econ) { if (dp.t1447ClaimIdx) dp.t1447ClaimIdx(); const L = t1494Live(vil, job.pid); Grudge.newsAdd(vil.econ, job.pid, d, L ? L.stage : 0, 'done', job.id); t1494Settle(vil, job.pid); }   // ★[T1494] 쳤다는 소문 · 땅 원한이 풀린 단계
       //   해코지 원한이 있으면 짐(판정 57 · 58) — 값 = 그 원한 × 원한 1 의 값 · 무게 = 몸마다 질 수 있는 kg
       job.carry = null;
       const harm = vil && vil.econ ? Grudge.harmOf(vil.econ, job.pid) : 0;
@@ -9591,10 +9787,13 @@ function _t1447Day(now) {
         const inv = Object.assign({}, job.carry), r = playerVillageDeposit(vil, inv, job.carry);
         const val = t1447Value(vil, r && r.taken ? r.taken : {}), u = t1447Unit(vil);
         job.paid = Grudge.harmPay(vil.econ, job.pid, Grudge.gOfValue(val, u)); job.paidVal = val; S.paid += job.paid;
+        t1494Settle(vil, job.pid);   // ★[T1494] 갚은 만큼 단계가 내린다(소문 아님)
       }
       job.st = 'done'; job.homeDay = d; S.home++;
     }
   }
+  //   ③ ★[T1494] 곁 칸 — 감쇠로 내린 단계를 적고(소문 아님) · 원한도 소문도 다 사라진 사람은 지운다
+  for (const vil of state.villages || []) { const N = vil.econ && vil.econ._grudgeNote; if (N) for (const pid of Object.keys(N)) t1494Settle(vil, pid); }
 }
 function t1447Stat() {
   const out = Object.assign({ on: T1447_GRUDGE }, _t1447S, { log: _t1447S.log.slice(), raid: Object.assign({}, _t1447T, { rows: _t1447T.rows.slice(), log: _t1447T.log.slice() }), jobs: _t1447Jobs.map((j) => Object.assign({}, j, { cells: j.cells.length })) });
@@ -9640,12 +9839,31 @@ function _terrGrowCore(vil) {
 }
 // ★[T1468] 영토 넓히기의 **고르기**(경계 후보 · 막힘 · 남의 영토 · 점수 · 하루 몫) — `_terrGrowCore` 에서 떼어 낸 몸통(글자 · 차례 그대로 · 사본 0).
 //   랩 땅 굽기(`scripts/t1468-land-bake.js`)가 `__labProbe._t1468Probe.pick` 으로 **이 함수**를 부른다. 후보가 없으면 null.
+// ★★[T1497 ① · T1468 회부 4] 손잡이 `T1497_FERT_PICK`(끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트 — 서버 기준선 같음)
+//   영토 넓히기 점수의 비옥도는 지형 어댑터의 장(`ta.fert` — **마지막으로 깐 상자 하나**: 부팅 시딩 끝 마을 · 반경 62)을 읽는다 ⇒
+//   다른 50마을에선 늘 중립 0.5 — 칸을 거리로만 고른다(T237 머리말 · T1468 굽기가 수로 확인 · 50/51 마을 128/255).
+//   켬 — 마을마다 **제 비옥도 장**(정본 `server/fertility.js` `buildField` · 사본 0)을 영토 상자 + 여유로 깔아 그 값을 읽는다.
+//     상자 밖 칸을 물으면 영토 상자 ∪ 그 칸을 덮게 다시 깐다(여유 = 64칸 또는 상자 폭의 절반 · 마을 칸 `_t1497FF` · 계산 캐시 — 세지 않는 칸).
+//   econ `land.fertility` 는 안 바꾼다(T237 "창설 값 유지" 그대로) — 고르는 차례만 바뀐다.
+const T1497_FERT_PICK = process.env.T1497_FERT_PICK === '1';
+function _t1497FertOf(vil) {
+  const ta = state.ta, VL = _lifeVL(), FERT = require('./fertility');
+  const box = (x, y) => { const F = vil._t1497FF; return !!F && x >= F.x0 && y >= F.y0 && x < F.x0 + F.w && y < F.y0 + F.h; };
+  const lay = (qx, qy) => {
+    let x0 = qx, y0 = qy, x1 = qx, y1 = qy;
+    for (const k of vil._terrSet) { const ci = k.indexOf(','), x = +k.slice(0, ci), y = +k.slice(ci + 1); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const m = Math.max(64, Math.ceil(Math.max(x1 - x0, y1 - y0) / 2));
+    const F = FERT.buildField({ isWater: ta.isWater, isRock: ta.isRock, isWoody: (x, y) => ta.forestMult(x, y) > 1.2, maskEDT: VL.maskEDT }, x0 - m, y0 - m, x1 + m, y1 + m);
+    if (vil._t1497FF === undefined) Object.defineProperty(vil, '_t1497FF', { value: F, writable: true, configurable: true, enumerable: false }); else vil._t1497FF = F;
+  };
+  return (x, y) => { if (!box(x, y)) lay(x, y); return vil._t1497FF.at(x, y); };
+}
 function _terrPick(vil, target) {
   const ta = state.ta, own = vil._terrSet, ccx = vil.ccx, ccy = vil.ccy;
   const fertW = 3.5, compactW = 0, distW = 0.1;
   const K = (x, y) => x + ',' + y;
   const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const fertOf = (x, y) => (ta.fert ? ta.fert(x, y) : 0.5);
+  const fertOf = (T1497_FERT_PICK && ta.isWater && ta.isRock && ta.forestMult) ? _t1497FertOf(vil) : (x, y) => (ta.fert ? ta.fert(x, y) : 0.5);   // ★[T1497 ①] 켬 = 제 장
   const nbCount = (x, y) => { let n = 0; for (const [dx, dy] of N4) if (own.has(K(x + dx, y + dy))) n++; return n; };
   const score = (x, y) => fertW * fertOf(x, y) + compactW * nbCount(x, y) - distW * Math.hypot(x - ccx, y - ccy);
   // 경계 후보 수집(영토에 인접한 미소유·비차단 셀)
@@ -10765,8 +10983,9 @@ function init(deps) {
         catch (e) { state._warStat.engageErr++; console.error(`[${state.zoneId}] ⚔️ 교전 훅 실패(이 전투만 war-core 정산으로 떨어진다):`, e.message); return false; }
       },
     });
-    if (T1167_WAR && T728_KEEP) { try { _t1167Early(); } catch (e) { console.error(`[${ZONE_ID}] ⚔️ [T1167] 진행 중 전쟁 되살림 실패(종전대로 계속):`, e.message); } }   // ★[T1167] 거울 정산 앞(짐이 쥔 무기를 곳간에 두 번 안 낸다)
-    state.war.rebuildFromEcon();   // 재부팅 복원: econ._warTribOut → world TRIBUTES 재구성
+    if (T1517_WAR_SNAP) _warSnapEarly();
+    if (T1167_WAR && T728_KEEP && !_warSnapPending) { try { _t1167Early(); } catch (e) { console.error(`[${ZONE_ID}] ⚔️ [T1167] 진행 중 전쟁 되살림 실패(종전대로 계속):`, e.message); } }   // ★[T1167] 거울 정산 앞(짐이 쥔 무기를 곳간에 두 번 안 낸다)
+    if (!_warSnapPending) state.war.rebuildFromEcon();   // WAR_SNAP: atomic saved ledger already matches the saved bodies; no mirror refund. 재부팅 복원: econ._warTribOut → world TRIBUTES 재구성
     if (state.war.rationActOn && state.war.rationActOn()) console.log(`[${state.zoneId}] 🍙 [T423] 짐이 먹는다 켬 — 원정 팩은 병사 몸의 짐 · 하루 경계에 몸이 먹는다 · 원정군은 마을 식사에서 빠진다`);
 
     // --- 실체 전쟁 기하(server/war-live) — 대형·교전 · 좌표 = 존(1셀 = 1m = 32px · zone.js "32px=1m") ---
@@ -10810,6 +11029,7 @@ function init(deps) {
       if (n) console.log(`[${ZONE_ID}] 🏠 플레이어 의뢰 집터 복원 ${n}건(단계는 1로 재시작 — 진행도 비영속 관용)`);
     } catch (e) { console.error(`[${ZONE_ID}] 🏠 의뢰 집터 복원 실패:`, e.message); }
 
+    if (T1471_LAND_FIT) { try { _t1471Relocate(); } catch (e) { console.error(`[${ZONE_ID}] 🏔️ [T1471] 옮기기 실패(그 자리 그대로 계속):`, e.message); } }   // ★[T1471 덧붙임 셋] 켬 = 산 · 물에 걸린 건물 · 일터를 옮긴다(위 손잡이 주석 · 끔 = 이 줄 0)
     // --- Stage 4A: 회관·집 실물화 (buildings 테이블 — 부팅 wipe가 지운 자리에 재기록, 1트랜잭션) ---
     {
       const t0 = Date.now();
@@ -10863,10 +11083,11 @@ function init(deps) {
     }
 
     // --- Stage 2: NPC 스폰 (부팅은 목표치까지 한 번에 — 클라 접속 전) ---
-    if (T1340_EXACT) { try { _t1382PreSpawn(); } catch (e) { _t1382Stat.err = e.message; console.error(`[${ZONE_ID}] 🏘️ [T1382] 마을 몸 저장 pid 로 낳기 실패(종전 길로 계속):`, e.message); } }   // ★[T1382 ㉠]
+    if (_warSnapPending) require('./war-snapshot-host').prepareBodies(_warSnapPending, state);
+    if (T1340_EXACT && !_warSnapPending) { try { _t1382PreSpawn(); } catch (e) { _t1382Stat.err = e.message; console.error(`[${ZONE_ID}] 🏘️ [T1382] 마을 몸 저장 pid 로 낳기 실패(종전 길로 계속):`, e.message); } }   // ★[T1382 ㉠]
     let npcTotal = 0;
     for (const vil of state.villages) {
-      syncVillagePop(vil, Infinity);
+      if (!_warSnapPending) syncVillagePop(vil, Infinity);
       npcTotal += vil.npcPids.length;
     }
     // --- Stage 4A: 직업 배정(부팅 1회 — 클라 접속 전이라 브로드캐스트 불필요, AOI isNew에 실림) ---
@@ -10891,7 +11112,8 @@ function init(deps) {
     if (T747_BODY) { try { _t747Restore(); } catch (e) { console.error(`[${ZONE_ID}] 🏘️ [T747] 몸 칸 복원 실패(종전대로 계속):`, e.message); } }
     else for (const v of state.villages) if (v.econ && _t862Has(v.econ, '_t747Body')) _t862Drop(v.econ, '_t747Body');   // ★[T747] 끔 — 켬으로 적은 행의 곁 칸을 econ 에 남기지 않는다(main 행엔 이 칸이 없어 무동작)
     if (T1471_LAND_FIT) { try { _t1471Bodies(); } catch (e) { console.error(`[${ZONE_ID}] 🏔️ [T1471] 산 속 몸 꺼내기 실패(그대로 계속):`, e.message); } }   // ★[T1471] 켬 = 되돌린 몸 자리가 지금 산 · 물이면 그 집 앞으로(끔 = 이 줄 0)
-    if (T1167_WAR) { try { _t1167Bind(); } catch (e) { console.error(`[${ZONE_ID}] ⚔️ [T1167] 전쟁 몸 다시 잇기 실패(명부 없이 계속):`, e.message); } }   // ★[T1167] 몸이 선 뒤 — 자리 → 새 pid · 낡은 징발 pid 지움
+    if (T1167_WAR && !_warSnapPending) { try { _t1167Bind(); } catch (e) { console.error(`[${ZONE_ID}] ⚔️ [T1167] 전쟁 몸 다시 잇기 실패(명부 없이 계속):`, e.message); } }   // ★[T1167] 몸이 선 뒤 — 자리 → 새 pid · 낡은 징발 pid 지움
+    if (T1447_GRUDGE && _t1494Pend) { try { _t1494Resume(); } catch (e) { console.error(`[${ZONE_ID}] ⚔️ [T1494] 토벌 일감 되살림 실패(일감 없이 계속):`, e.message); } }   // ★[T1494] 몸이 선 뒤 — 같은 몸 · 같은 자리 몸을 지금 자리에서 다시 걸린다(끔 = 무동작)
     if (T1340_EXACT && state._t1372Car) { try { _t1372CarRestore(); } catch (e) { _t1372Stat.err = e.message; console.error(`[${ZONE_ID}] 🐂 [T1372] 캐러밴 몸 되살림 실패(종전 T775 길로 계속):`, e.message); } }   // ★[T1372 ⓐ] 마을 몸이 선 바로 뒤(저장 pid 차례)
     if (T822_BODY_SEED) _t833Boot();   // ★[T833] 되살림(T728 메타 · T747 몸 칸) 뒤 — 명부 자리 열쇠로 한 번(같은 판 씨 · 같은 자리면 되살린 값 그대로)
     if (_T732_ON) { try { _t732Boot(); } catch (e) { console.error(`[${ZONE_ID}] 🧺 [T732] 곳간 로트 장부 붙이기 실패(장부 없이 계속):`, e.message); } }
@@ -10900,10 +11122,12 @@ function init(deps) {
     if (econV2.T525_CROSS_ZONE && deps.xzonePost) { try { _xzInit(ZONE_ID); } catch (e) { state.xzone = null; console.error(`[${ZONE_ID}] 🌐 [T533] 경계 호스트 실패(경계 닫힌 채 계속):`, e.message); } }
     if (state._routeWarmPending) { state._routeWarmPending = false; try { _routeWarmBuild(); } catch (e) {} }   // ★[T42 ①ⓑ]
     if (T1340_EXACT && _t1382RtPend) { try { _t1382RtRestore(); } catch (e) { _t1382RtStat.err = e.message; console.error(`[${ZONE_ID}] 🛣️ [T1382] 교역로 줄 되돌림 실패(종전대로 계속):`, e.message); } }   // ★[T1382 ㉤] 부팅 끝 — 부팅이 다시 잰 · 다시 받은 것을 덮는다
+    if (_warSnapPending) { _warSnapRestore(_warSnapPending); _warSnapPending = null; _t1167Pend = null; }
     state.ready = true;
     console.log(`[${ZONE_ID}] 🏘️ 마을 시뮬 준비: 마을 ${state.villages.length}, econ 인구 ${world.villages.reduce((s, v) => s + v.npcs.length, 0)}, 스폰 NPC ${npcTotal}, econ day ${world.day}, 게임일 ${state.dayMs / 1000}s${process.env.VILLAGE_DAY_MS ? ' (VILLAGE_DAY_MS 테스트 오버라이드)' : ''}`);
   } catch (e) {
     state.ready = false;
+    if (T1517_WAR_SNAP && (e.code === 'WAR_SNAP_INVALID' || /^WAR_SNAP:/.test(e.message))) throw e;
     console.error(`[${state.zoneId || 'zone'}] 🏘️ 마을 시뮬 init 실패 (존 부팅은 계속):`, e.message, e.stack);
   }
 }
@@ -11057,12 +11281,18 @@ function _warSampleComp(comp, cap) {
   return o;
 }
 // ★[징발=상태전환] 마을 pid 에서 병종 선호로 선발 → _muster/_muType/simWar/npcs.delete(AI 정지). units[{type,pid}] — x/y 는 player 에 묶인다.
+// Read-only canonical draft pool, also exposed to snapshot contract diagnostics.
+function _warDraftPool(vil) {
+  const { players } = state.deps;
+  const pool = [];
+  for (const pid of vil.npcPids) { const p = players.get(pid); if (!p || p._muster || (T1041_WAR_BODY && p._t1104W != null) || (p.hp != null && p.hp <= 0)) continue; pool.push(p); }
+  return pool;
+}
 function _warDraftPids(vil, comp, seed, warId) {
   if (T1041_WAR_BODY && !vil._den) syncVillagePop(vil, Infinity); // 소집 전에 그 마을의 몸을 전부 세운다.
   const { players, npcs } = state.deps;
   const WL = state.warLive;
-  const pool = [];
-  for (const pid of vil.npcPids) { const p = players.get(pid); if (!p || p._muster || (T1041_WAR_BODY && p._t1104W != null) || (p.hp != null && p.hp <= 0)) continue; pool.push(p); }
+  const pool = _warDraftPool(vil);
   if (!pool.length) return null;
   const taken = new Set(); const units = []; const pids = [];
   const order = ['archer', 'slinger', 'champion', 'dagger', 'greataxe', 'spear', 'pike', 'militia'];
@@ -13058,6 +13288,11 @@ function _warTickOne(w, body, now, dtMs, C) {
   return 1;
 }
 function tickWarBodies(now) {
+  if (!T1517_WAR_SNAP) return _tickWarBodies(now);
+  _warSnapBusy++;
+  try { return _tickWarBodies(now); } finally { _warSnapBusy--; }
+}
+function _tickWarBodies(now) {
   if (!state.war || !state.warLive) { state._warTickAt = now; return; }
   const t0 = _perfNow();
   const dtMs = Math.min(500, Math.max(1, now - (state._warTickAt || now)));
@@ -13101,10 +13336,10 @@ function _warSideCtl(f, side) { for (const u of f.ctx.units) if (u.side === side
 //   "이전 자리도 막힘" 이면 제자리라 그 칸에서 **영원히 못 나온다**(T295 후속 주석의 그 판 · 실서버 T530 W1 76셀 `_blk` 1 · 재생 D6~).
 //   나선·술어는 `_warSnapToSlots` 와 같은 것(`_warStandNear`) · 못 찾으면 그대로.
 function _warReleaseAdv(f, A, g) {
-  if (T790_NO_SNAP && g && !(g._t790Walk > 0)) return; // 걸음 정본 미주입은 순간 배치 근거가 아니다.
-  if (T790_NO_SNAP && g && g.units && g._t790Walk > 0 && _t804WalkOut(g)) return;   // ★[T804 ②] 켬 — 막힌 칸 안의 몸은 가장 가까운 설 칸까지 걸어 나온 뒤에 푼다(한 칸 옮기기 0 · 그동안 그 쪽은 대형이 쥔다)
+  if (T790_NO_SNAP && g && !(g._t790Walk > 0)) { _warSnapGate('release-no-walk', f); return; } // 걸음 정본 미주입은 순간 배치 근거가 아니다.
+  if (T790_NO_SNAP && g && g.units && g._t790Walk > 0 && _t804WalkOut(g)) { _warSnapGate('release-walkout', f); return; }   // ★[T804 ②] 켬 — 막힌 칸 안의 몸은 가장 가까운 설 칸까지 걸어 나온 뒤에 푼다(한 칸 옮기기 0 · 그동안 그 쪽은 대형이 쥔다)
   if (!T790_NO_SNAP && g && g.units) for (const u of g.units) { if (u.dead || !_warBlockedCell(u.x, u.y)) continue; const c = _warStandNear(u.x, u.y); if (c) { u.x = c.cx; u.y = c.cy; } }
-  A.released = true; state.warLive.setSideCtl(f, A.side, false);
+  A.released = true; state.warLive.setSideCtl(f, A.side, false); _warSnapGate('advance-released', f);
 }
 // [T1183] 원정 시작은 실제 지휘 몸과 병사가 슬롯에 모인 뒤다.
 function _warGroupReady(g) {
@@ -13117,8 +13352,8 @@ function _warAdvanceMarch(body) {
   const g = A.side === 'A' ? body.atkGroup : body.defGroup;
   if (!g || !g.units.length) { _warReleaseAdv(f, A, g); return; }
   if (T790_NO_SNAP && !A.formed) {
-    if (!_warGroupReady(g)) { WL._muStepFollow(g, _warWalkCap(g)); f.gapT = f.t; return; }
-    A.formed = true;
+    if (!_warGroupReady(g)) { _warSnapGate('form-wait', f); WL._muStepFollow(g, _warWalkCap(g)); f.gapT = f.t; return; }
+    A.formed = true; _warSnapGate('form-ready', f);
   }
   const other = A.side === 'A' ? 'B' : 'A';
   const gc = { cx: g.cmd.cx, cy: g.cmd.cy };   // 대형 원점(흩어진 병사의 무게중심보다 단단하다)
@@ -13127,14 +13362,19 @@ function _warAdvanceMarch(body) {
   const T = aim ? { x: aim.cx * MPC, y: aim.cy * MPC } : f.objective;
   const gm = { x: gc.cx * MPC, y: gc.cy * MPC };
   const dist = Math.hypot(T.x - gm.x, T.y - gm.y);
-  if (dist <= WL.WAR_ENGAGE_R * MPC && _warClearLine(gm.x, gm.y, T.x, T.y)) { _warReleaseAdv(f, A, g); return; }
+  if (dist <= WL.WAR_ENGAGE_R * MPC) {
+    const clear = _warClearLine(gm.x, gm.y, T.x, T.y);
+    _warSnapGate(clear ? 'advance-clear' : 'advance-blocked', f, dist);
+    if (clear) { _warReleaseAdv(f, A, g); return; }
+  } else _warSnapGate('advance-far', f, dist);
   if (T790_NO_SNAP) {
     // 거친 행군선의 다음 미세 점이 벽이면 투영점 왕복에 갇힌다. 실제 적 몸까지 고운 걸음 경로로 간다.
     _warWalkGroupTo(g, { cx: T.x / MPC, cy: T.y / MPC }, _warWalkCap(g));
     const dx = g.cmd.cx - gc.cx, dy = g.cmd.cy - gc.cy;
     const mem = g._t804o, searching = mem && (mem._t821s || (mem._t804r && mem._t804r._t821s));
     if (Math.hypot(dx, dy) > 1e-9) { g.heading = Math.atan2(dy, dx); f.gapT = f.t; }
-    else if (searching) f.gapT = f.t; // 실제 경로 탐색이 진행 중인 동안 대치로 끊지 않는다.
+    else if (searching) f.gapT = f.t;
+    _warSnapGate(searching ? 'advance-search' : Math.hypot(dx, dy) > 1e-9 ? 'advance-move' : 'advance-still', f); // 실제 경로 탐색이 진행 중인 동안 대치로 끊지 않는다.
     return;
   }
   const poly = _warRoutePoly(f); if (!poly) { _warReleaseAdv(f, A, g); return; }
@@ -13305,7 +13545,9 @@ function onGameTick(now) {
   else if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} }   // ★[T968] 거리행렬 다시 세기(마감 밖 · 선계산 다음 차례)   // ★[T687] 켬이면 이 틱 남은 몫이 없을 때 쉰다   // ★[T578 ④] 데우기 다음 차례 — 길이 바뀐 날 교역로를 다시 판다
   // ★자정 스파이크 분산: DB 직렬화(마을당 ~10KB JSON — 자정 틱 비용의 주범)는 이후 틱에 1마을/틱씩 배수(drain).
   //   econ 틱 자체는 일괄 유지 — 교역(tickWorldV2)이 마을 간 원자적이라 쪼개면 정합이 깨짐. 30Hz 예산(33ms) 보호.
-  if (state.saveQueue && state.saveQueue.length) {
+  if (_warSnapNeedsAtomic() && (_warSnapSavePending || (state.saveQueue && state.saveQueue.length))) {
+    try { if (_warSnapRequest()) state.saveQueue = []; } catch (e) { console.error(`[${state.zoneId}] WAR_SNAP atomic save failed:`, e.message); }
+  } else if (state.saveQueue && state.saveQueue.length) {
     const vil = state.saveQueue.shift();
     try { state.db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day); } catch (e) { console.error(`[${state.zoneId}] 🏘️ 마을 저장 실패(재큐):`, e.message); state.saveQueue.push(vil); }
     if (T728_KEEP && !state.saveQueue.length) { try { _t728SaveMeta(); } catch (e) { console.error(`[${state.zoneId}] 🏘️ [T728] 메타 행 저장 실패:`, e.message); } }   // ★[T728] 그날 마을 행이 다 적힌 순간의 world 메타
@@ -14194,12 +14436,13 @@ function __p3Bind(mock) {
     T1094_CARRY_CAP, _t1094Stat,   // ★[T1094 문 6] 하네스(`test-t1094-carry-cap` · `test-t1094-arms-trip`)가 손잡이 값 · 셈을 읽는다(내보내기만)
     T811_ARMS_BODY, _warArmsLoad, _warArmsCollect, _warArmsUnload, _t811Fall, _t857Pick, _t811Sync, _t811Stat,   // ★[T811] 무기 몸 짐 — 하네스(`test-arms-body`)가 운영과 같은 문을 부른다(내보내기만)
     T790_NO_SNAP, _t790Stat, _t790Mark, _t790Place, _t790Lag, _warSetupReturn, _warPaceReturn,   // ★[T790] 하네스(`test-war-nosnap`)가 운영과 같은 문을 부른다(내보내기만)
+    _warSnapPack, _warSnapRestore, _warSnapEarly, _warSnapAtomicSave, _warSnapObserve, _warSnapNeedsAtomic, _warSnapRequest,
     _t804Way, _t804WalkOut, _t804Stat, _warWalkGroupTo,   // ★[T804] 걷는 몸의 길 · 전진 풀기 걸음 — 하네스가 운영과 같은 문을 부른다(내보내기만)
     _t821Stat,   // ★[T821] 재개형 걸음 탐색 셈(내보내기만 — 관찰자 · 하네스)
     _t1349Stat, _t1349Stand, _t804Nearest, T1349_WAR_PATH_SHARE: () => T1349_WAR_PATH_SHARE,   // ★[T1349] 물음 나눠 쓰기 셈 · 나선 답 기억(내보내기만 — 관찰자 · 하네스)
     _t1381Stat, T1381_WALK_HEAP: () => T1381_WALK_HEAP,   // ★[T1381] 유령 물음 셈 · 손잡이(내보내기만 — 관찰자 · 하네스)
     T822_BODY_SEED, _t822Rekey, _t833Boot, _t747Pack, _t747Restore, t1133Stat: () => Object.assign({ on: T1133_BAG }, _t1133Stat), t1166Stat: () => Object.assign({ on: T1166_LOT, pend: _t1166Pend.length }, _t1166Stat), _t1166Flush, t1167Stat, _t1167Pack, _t1167Early, _t1167Bind, _t1167Pref, _warDespawnPid, serializeEcon, restoreEcon, _t728Meta,   // ★[T833] 몸 주사위 신원 · 다시 뜬 판 — 하네스(`test-body-seed-restart`)가 운영과 같은 문을 부른다(내보내기만)
-    _warDraftPids, _warReleasePid, _t1183SurrenderDeaths, econDayToMs, _warEnsureBody, _warSampleComp, _vbFootprint,
+    _warDraftPids, _warDraftPool, _warReleasePid, _t1183SurrenderDeaths, econDayToMs, _warEnsureBody, _warSampleComp, _vbFootprint,
     threatOf, _warWriteThreats, _warOutMul, _lifeJobSites, _lifeJobSiteOK, _warRoutePts, _warTreeCell, computeRoutePts,
     _t619Region, _t619RedigKeep,   // ★[T619] 쌍 둘레 · 다시 파기 거르개 — 자(`t619-h-audit`)가 **이 함수**로 센다(사본 0)
     _econSameOf, _warEatBySpoil,   // ★[T458] 같은 물건 한 줄 · 상하는 것부터 — 하네스가 **이 함수**로 등가 표를 센다(사본 0)
@@ -14618,6 +14861,7 @@ function _t340Try(vil, npc, now, day, h, ws) {
     const n = (npc._t340N = (npc._t340N || 0) + 1);
     const pl = F.plan(sp, stock01, now, _t340Rng(h ^ Math.imul(n, 0x9e3779b9) ^ Math.imul(day, 0x85ebca6b)));
     if (F.T1218_FISH_CANON && _t1217On()) pl.biteAt = now + _t1218BodyWait(F, sp, stock01, _sp.kg, h, n, day);   // ★[T1218 ③] 켬 = 마을 어부 입질은 고증 한 시간 kg(플레이어 손맛과 따로 · 같은 무기억 산포)
+    if (T1499_VCLOCK_WALK) { const _s9 = t1295S(npc); if (_s9 > 1) pl.biteAt = now + (pl.biteAt - now) / _s9; }   // ★[T1499] 켬 = 입질 대기도 게임 분 축(끔 · 운영 시계 = 이 줄 무동작)
     npc._t340 = { key, day, x:target.x,y:target.y,cx,cy,biteAt: pl.biteAt, windowMs: F.windowMsFor(_sp.kg), sp: _sp.id, kg: _sp.kg, castAt: now };
     vil._t340Cast = (vil._t340Cast || 0) + 1;
     vil._t340WaitSum = (vil._t340WaitSum || 0) + (pl.biteAt - now);
@@ -14627,6 +14871,12 @@ function _t340Try(vil, npc, now, day, h, ws) {
   }
   if (now < c.biteAt) return 'wait';                    // ── 기다림(찌를 본다)
   const lat = (F.CFG && F.CFG.WIN_LAT_MS) || 0;
+  if (T1499_VCLOCK_WALK && t1295S(npc) > 1) {   // ★[T1499] 켬 = 판 자 몸 — 입질 뒤 첫 결정에서 정본(실제 시계)의 채기 몫 그대로(아래 머리말)
+    npc._t340 = null;
+    if (!(_rngU01(npc, c) < _t1499Hit(c.windowMs + lat))) { vil._t340Miss = (vil._t340Miss || 0) + 1; return 'miss'; }
+    vil._t340Hook = (vil._t340Hook || 0) + 1;
+    return { id: c.sp, kg: c.kg, cx:c.cx,cy:c.cy };
+  }
   if (now > c.biteAt + c.windowMs + lat) {              // ── 놓침(창이 닫혔다 — 그 자리에 없었거나 틱이 굶었다)
     npc._t340 = null; vil._t340Miss = (vil._t340Miss || 0) + 1;
     return 'miss';
@@ -14634,6 +14884,17 @@ function _t340Try(vil, npc, now, day, h, ws) {
   npc._t340 = null; vil._t340Hook = (vil._t340Hook || 0) + 1;
   return { id: c.sp, kg: c.kg, cx:c.cx,cy:c.cy };                        // ── 걸림 — 던질 때 정해진 그 종 그대로
 }
+// ★★[T1499] 판 자 몸의 채기 — 정본(실제 시계)에서 몸은 결정마다(간격 G = 500 + U·1000 ms · `zone.js decideNpcBehavior`) 찌를 본다 ⇒
+//   입질 뒤 첫 결정이 창(W = 그 종 창 + 레이턴시 여유) 안에 들 몫 = E[min(1, W ÷ G)] (G 균등 500 ~ 1,500).
+//   판 자는 한 틱(33 ms) = 정본 3분이라 창(90 ~ 1,050 ms ÷ 배율)이 틱보다 짧다 — 결정 시각으로는 못 가른다 ⇒ 그 몫을 몸 · 던짐 씨 굴림 하나로 낸다(기댓값 = 정본).
+//   새 수 0(G 의 두 끝 500 · 1,500 은 결정 문 그 줄) · 끔 = 이 함수 안 불림.
+function _t1499Hit(W) {
+  if (!(W > 0)) return 0;
+  if (W <= 500) return W * Math.log(3) / 1000;
+  if (W >= 1500) return 1;
+  return (W - 500) / 1000 + W / 1000 * Math.log(1500 / W);
+}
+function _rngU01(npc, c) { return _t340Rng(_pidHash(npc.pid) ^ Math.imul((c.castAt | 0) ^ (c.cx * 73856093) ^ (c.cy * 19349663), 0x9e3779b9))(); }
 // ★★[T316] **관측 창구** — `/perf` 가 그대로 내준다(회계 아님 · 손잡이가 꺼져 있으면 null).
 //   이 자가 없으면 §3(세계 위 자)이 "걷는 어부가 몇이냐 · 첫날 합이 수식과 같으냐"를 **소스에만** 물을 수 있다.
 //   T284 문법 그대로 — 하네스는 세계에 묻는다.
@@ -15222,7 +15483,7 @@ function _t1422Side(vil, npc, now, why) {
   if (npc._t1422J && npc._t1422J.day === d) { npc._t1422J = null; return false; }   // 오늘 남는 시간 일(식량 · 땔감)을 이미 했다 — 그 일의 몫도 찼다 → 쉰다
   _t1422St.ask++; _t1422St.why[why] = (_t1422St.why[why] || 0) + 1;
   const E = _lifeEcon(), e = vil.econ;
-  const go = (t, lab) => { npc._lifeTask = t; npc._workT = now; npc._t1422D = d; npc.behavior = 'wander'; npc.targetX = t.px; npc.targetY = t.py; npc.gatherTarget = null; _lifeAct(npc, lab); return true; };
+  const go = (t, lab) => { if (_T1444) { t.side = 1; npc._t1444At = now; } npc._lifeTask = t; npc._workT = now; npc._t1422D = d; npc.behavior = 'wander'; npc.targetX = t.px; npc.targetY = t.py; npc.gatherTarget = null; _lifeAct(npc, lab); return true; };
   if (_t1422Kind('terr') && vil._farmSet && (T1451_CREW_FREE || vil._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) {   // ★[T1451 ㉴] 켬 = 개간 자리 상한 걷음(한 칸 한 몸 — `_claim` 그대로)   // ⓑ 개간(농부 개간 줄과 같은 일감)
     const fr = _lifeFrontier(vil); let best = null, bd = 1e9;
     for (const c2 of fr) { const k = c2.cx + ',' + c2.cy; if (vil._claim.has(k) || vil._farmSet.has(k)) continue; const dx = c2.cx * SZ + 16 - npc.x, dy = c2.cy * SZ + 16 - npc.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = c2; } }
@@ -15245,11 +15506,12 @@ function _t1422Side(vil, npc, now, why) {
   const _has = (j) => !!(_ss && _ss[j] && _ss[j].length) || (T1451_SITES && j === 'lumberjack' && E.woodActOn(e));   // ★[T1451] 켬 = 나무 몸 행위 층의 현장 색인(`t325TreesAtCell` — 그 몸 갈래가 색인으로 나무를 고른다)도 현장 · 채집 몸 갈래는 색인을 안 읽어(존 사분나무만) 현장 아님
   if (_t1422Kind('food') && _has('forager') && E.totalFoodEquivalent(e) < N * E.t1374NeedDays(e, (e._world && e._world.day) | 0)) { const x = E.t1422SideVal(e, 'forager'); if (x > bv) { bv = x; bj = 'forager'; } }   // ⓒ 필요할 때만
   if (_t1422Kind('wood') && _has('lumberjack') && E.woodSpare(e) <= 0) { const x = E.t1422SideVal(e, 'lumberjack'); if (x > bv) { bv = x; bj = 'lumberjack'; } }   // ⓓ
-  if (bj) { npc._t1422J = { j: bj, day: d }; npc._t1422D = d; npc._t1422At = now; _t1422St[bj === 'forager' ? 'food' : 'wood']++; npc._fOutD = d; return true; }
+  if (bj) { if (_T1444) npc._t1444At = now; npc._t1422J = { j: bj, day: d }; npc._t1422D = d; npc._t1422At = now; _t1422St[bj === 'forager' ? 'food' : 'wood']++; npc._fOutD = d; return true; }
   _t1422St.rest++; return false;
 }
 function _t1422In(vil) {   // econ 틱 앞 — 어제 남는 시간 식량 · 땔감 몸-ms → 사람-날(낮 하나 = 하루)
   if (!_T1422_K || !vil || !vil.econ) return;
+  if (_T1444) _t1444In(vil);   // ★[T1444] 남는 시간 일 몸-ms(현장 · 가는 걸음) → 여가용 사람-날(그날 것만 · 끔 = 이 줄 안 선다)
   const M = vil._t1422Ms; vil._t1422Ms = null;
   if (!M) return;
   const dayR = (state.deps && state.deps.dayPhaseRatio) || 0, dl = (state.dayMs || 0) * dayR;
@@ -15259,6 +15521,24 @@ function _t1422In(vil) {   // econ 틱 앞 — 어제 남는 시간 식량 · �
   if (any) vil.econ._t1422Side = S;
 }
 function t1422Stat() { return JSON.parse(JSON.stringify(_t1422St)); }
+// ★★[T1444 2026-11-23 · ★재민 11-22 판정 44 "그래" = 다] **남는 시간에 한 일은 전부 쉬는 시간에서 뺀다** — 있는 손잡이 `T1422_LEISURE` 의 값(econ 머리말 · `all` = 현장 + 가는 걸음 ·
+//   `allsite` = 현장만 · `T1422_SIDE_WORK` 켬 판에서 값이 비면 `all` · `idle` = 종전 ㉠ · `side` = ㉡).
+//   남는 시간 문(`_t1422Side`)이 일을 준 몸이 그 일에 쓴 낮 — 집 · 개간(일감 `side` 표지 · 현장에서 44 px 밖이면 가는 걸음) · 식량 · 땔감(그날 남는 시간 직업 갈래 · '출근' 라벨이면 가는 걸음) —
+//   을 몸-ms(틱 간격 3초 캡 — 현장 노동 적산 그 수)로 세어 econ 틱 앞에 사람-날(낮 하나 = 1)로 넘긴다(`econ._t1444Rest` = { site, walk } · 그날 것만 · 저장 0).
+//   일 뒤 집으로 가는 '귀가'는 안 센다(본업 뒤에도 걷는 길). 일괄 장부만 일한 시간 0(몸 틱이 없으면 0).
+const _T1444 = (() => { const x = process.env.T1422_LEISURE; return x === 'all' || x === 'allsite' || (!!_T1422_K && (x === undefined || x === '')); })();
+const _t1444St = { site: 0, walk: 0, days: 0 };
+function _t1444Note(vil, npc, now, walking) {
+  const el = Math.min(3000, now - (npc._t1444At || now)); npc._t1444At = now; if (!(el > 0)) return;
+  const M = vil._t1444Ms || (vil._t1444Ms = { site: 0, walk: 0 }); if (walking) M.walk += el; else M.site += el;
+}
+function _t1444In(vil) {
+  const M = vil._t1444Ms; vil._t1444Ms = null;
+  const dayR = (state.deps && state.deps.dayPhaseRatio) || 0, dl = (state.dayMs || 0) * dayR;
+  if (!M || !(dl > 0)) { vil.econ._t1444Rest = null; return; }
+  vil.econ._t1444Rest = { site: M.site / dl, walk: M.walk / dl }; _t1444St.site += M.site / dl; _t1444St.walk += M.walk / dl; _t1444St.days++;
+}
+function t1444Stat() { return JSON.parse(JSON.stringify(_t1444St)); }
 function _lifeGoHome(npc, act) {   // 자택 대기(취침·요양·휴식·대피 공통 — §19 게이트와 동일 목표 세팅)
   _t1323Touch(npc);   // ★[T1323] 생활층 밖(도적 은거지 하루 등)에서도 부른다
   npc.behavior = 'wander'; npc.gatherTarget = null;
@@ -16130,11 +16410,25 @@ function _t1351MineOn(vil) { return T1351_MINE_CLOCK && !!vil && t1295S({ simVil
 //   켜면 배율 몸(`t1295S` > 1)의 틱을 K 토막으로 나눠 결정 · 걸음을 토막마다 한다 — K = ⌈틱의 게임 분 ÷ 가장 짧은 밭 일(김매기 한 번 · `_t1221Cost(1)` — T1221 정본)⌉.
 //   토막 시각 = 그 틱 안의 고른 자리(지난 틱 끝 → 이 틱) · 걸음 몫 = dt ÷ K 씩(합 = dt — 더 걷지 않는다). 새 수 0. 끔 · 배율 1 = K 1(종전).
 const T1316_SUBSTEP = process.env.T1316_SUBSTEP === '1';
+// ★★[T1499 2026-11-27 · T1511 회부 2] 손잡이 `T1499_VCLOCK_WALK`(끔 기본 · `=1` 켬) — **판 자(가상 시계 · 하루 250 ms)의 몸 걸음을 실제 하루만큼.**
+//   까닭(T1511 · 보고/T1499 §0): 판 자에서 마을 몸은 실초 축으로 걸어 하루 28.5 px 를 간다(일터 650 ~ 2,000 px) — 몸에 얹은 규칙이 판에서 못 잰다.
+//   T1295(농부) · T1316(농부 밖 몸 — 밭 세계에서만)이 이미 만든 배율 축(`t1295S` = 운영 하루 ÷ 판 하루 · 걸음 × s · 실 ms 박자 ÷ s · 토막 K)을
+//   켬에서는 **밭 세계 · 직업 게이트 없이 모든 마을 몸**(사냥꾼 · 광부 · 크루 포함)에 세운다. 캐러밴 · 출정 병사는 뺀다(제 페이싱 · 따로 표).
+//   걸음은 존 `_t1295Walk` 가 칸마다 차례로(반 칸 걸음 · 막히면 선다 · 칸마다 길 도장) 간다 — 순간이동 0.
+//   운영 시계(판 하루 = 운영 하루 → s = 1)는 이 줄이 무동작이다. 끔 = 앞 줄들 그대로(바이트 같음).
+const T1499_VCLOCK_WALK = process.env.T1499_VCLOCK_WALK === '1';
+const T1499_STEP_MIN = +process.env.T1499_STEP_MIN || 8;   // ★[T1499] 켬의 판 자 몸 토막 한 칸(게임 분) · 기본 8 = 맞대기(보고/T1499 §3)에서 실제 시계 정본에 가장 가까운 값(몸-날 px +27 % · 낚은 수 +20 %) · env 로 재기만 바꾼다
+function _t1499S(npc) {
+  if (npc.simCaravan || npc.simWar) return 1;
+  if (!_t1243Live()) return 1;
+  const W = _zc720().WORLD, L = W && W.dayLengthMs, D = state.dayMs;
+  return (L > 0 && D > 0 && D < L) ? L / D : 1;
+}
 function t1316K(npc, dtS) {
-  if (!T1316_SUBSTEP) return 1;
+  if (!T1316_SUBSTEP && !T1499_VCLOCK_WALK) return 1;   // ★[T1499] 켬 = 토막도 따라온다
   const s = t1295S(npc); if (!(s > 1)) return 1;
   const gameMin = s * dtS * 1440 * 1000 / _zc720().WORLD.dayLengthMs;   // 틱의 게임 분 = 배율 × dt(초) × 하루 1,440분 ÷ 운영 하루 초
-  const minTask = _t1221Cost(1);   // 게임 분(T1221 정본 — 김매기 한 번)
+  const minTask = T1499_VCLOCK_WALK ? T1499_STEP_MIN : _t1221Cost(1);   // 게임 분(T1221 정본 — 김매기 한 번) · ★[T1499] 켬 = `T1499_STEP_MIN`(게임 분 · 기본 8) 이 토막 한 칸 길이(끔 = 종전 그대로)
   return (minTask > 0 && gameMin > minTask) ? Math.ceil(gameMin / minTask) : 1;
 }
 // ★[T1295 ④ · T1284 회부 4] 손잡이 `T1295_GOURD`(끔 기본 · `=1` 켬) — 박을 마을 밭 작물 후보(`_t1243Memo`)에서 뺀다. 박 칸은 거둔 칸의 7% · 밭 식량의 0.7% 였다(T1284 §1).
@@ -16570,6 +16864,7 @@ function _t1365Art(vil, npc, now0, job) {
 function t1295Ph(now) { const t = (now - state.epoch) / state.dayMs; return t - Math.floor(t); }   // ★[T1322] 판 하루 축 해 몫(몸 안 짚기 — `t1295Wp` 의 몸 칸 문 뒤 그 식 · 존 첫 거름이 판 시계 몸 표에 쓴다)
 function t1295S(npc) {
   if (!npc || !npc.simVillageId) return 1;
+  if (T1499_VCLOCK_WALK) return _t1499S(npc);   // ★[T1499] 판 자 몸 걸음 켬 = 직업 · 밭 세계 무관(아래 줄 안 탐 · 끔 = 종전 그대로)
   if (npc.simJob === 'farmer' ? !T1295_FARM_CLOCK : !(T1316_BODY_CLOCK && (npc.simJob !== 'hunter' || T1326_HUNT_CLOCK))) return 1;   // ★[T1326] 사냥꾼은 `T1326_HUNT_CLOCK` 켬일 때만   // ★[T1316] 켬 = 직업 무관(사냥꾼 뺌 — 짐승 두뇌가 실초 축 · 회부) · 끔 = 농부만(T1295 그대로)
   if (!_t1243On() || !_t1243Live()) return 1;
   const W = _zc720().WORLD, L = W && W.dayLengthMs, D = state.dayMs;
@@ -18701,11 +18996,14 @@ function _vilRowSave(v, S, mark) {
   else if (typeof v === 'number') vil = villageByDbId(v);
   else if (typeof v === 'string') vil = (state.villages || []).find((x) => x.name === v) || null;
   if (!vil || !vil.econ || vil.dbId == null) { S.miss++; return false; }
-  if (state.tickJobs) { S.skipClose++; if (mark) mark.add(vil); return false; }
+  if (state.tickJobs || (_warSnapNeedsAtomic() && state._t731)) { if (_warSnapNeedsAtomic()) _warSnapSavePending = true; S.skipClose++; if (mark) mark.add(vil); return false; }
   const t0 = process.hrtime.bigint();
   try {
-    const js = serializeEcon(vil.econ);
-    state.db.updateVillageState(vil.dbId, js, vil.econ.npcs.length, state.world.day);
+    let js;
+    if (_warSnapNeedsAtomic()) {
+      const saved = _warSnapRequest(); if (!saved) { S.skipClose++; if (mark) mark.add(vil); return false; }
+      js = { length: saved.rowBytes.get(vil.dbId) || 0 };
+    } else { js = serializeEcon(vil.econ); state.db.updateVillageState(vil.dbId, js, vil.econ.npcs.length, state.world.day); }
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
     S.n++; S.ms += ms; if (ms > S.maxMs) S.maxMs = ms;
     S.bytes += js.length; if (js.length > S.maxBytes) S.maxBytes = js.length;
@@ -18727,6 +19025,11 @@ function t1005Mark(vil, why) {
 // ★[T1005] 틱 꼬리(zone.js 게임 루프 끝) — 표한 마을마다 한 줄. 마감 중이면 표를 남겨 둔다(끝난 첫 틱에 쓴다).
 function t1005Flush() {
   if (!T1005_VIL_SAVE || !_t1005Dirty.size || state.tickJobs) return 0;
+  if (_warSnapNeedsAtomic()) {
+    const n = _t1005Dirty.size, first = _t1005Dirty.values().next().value;
+    if (!_vilRowSave(first, _t1005Stat, _t1005Dirty)) return 0;
+    _t1005Dirty.clear(); _t1005Stat.flush++; return n;
+  }
   const L = [..._t1005Dirty]; _t1005Dirty.clear();
   let n = 0; for (const vil of L) if (_vilRowSave(vil, _t1005Stat, _t1005Dirty)) n++;
   _t1005Stat.flush++;
@@ -19435,6 +19738,87 @@ function _t720Step(vil, npc, now, fv, dayR, day, fullFish = false) {
   return false;
 }
 // 곳간행 실행 — 이번 틱 소유권을 가지면 true. (랩 toGran/gran 2상태를 서버 _lifeTask 대신 _granTask로 표현)
+// ★★[T1502 2026-11-27 · 덧붙임 ③] 손잡이 `T1502_ACT_FIX`(끔 기본 · `=1` 켬) — **채집꾼 몸이 설 자리를 채집 색인에서.**
+//   왜: `T347_FORAGE_ACT` 켬 판에서 채집꾼 몸의 현장은 `_lifeJobSites().forager`(= `qtResources` 밀집 버킷)였다 — 헤드리스 판 자에선 그 목록이 비어
+//     몸은 레거시 폴스루(아무 자원이나)로 흘렀다(T1502 깔때기: 채집꾼 몸-날 닿음 0.5 %). 일괄(`_lifeDaily` T347 절)은 이미 색인(`_t347Scan` 셀)에서 딴다.
+//   고침(자리 · 일의 차례만 · 새 수 0): 몸이 그 색인 셀 가운데 가장 가까운 셀로 **걸어가**(나무꾼 T325 몸 절과 같은 44 px · 같은 시작점 흘림) ·
+//     닿으면 **일괄과 같은 따기 문**(`t495PickAt` · 끄면 `t347PickAt` · 같은 수요 문 `forageDemandLeft`)으로 **손에** 딴다 ·
+//     한 짐(`_t347PerLoad(w̄)` — 일괄 한도식의 그 수)이 차면 곳간으로 가서 **닿는 순간 넣는다**(`_t347Deliver` · 걸은 몸 도장은 `_t720Settle` 의 그 줄).
+//     페이싱은 종전 채집 갈래의 그 수(`6000 + (h % 5) · 1000` ÷ `t1295S`) · 다 딴 셀은 그날 건너뛴다.
+//   일의 차례 · 때(디버그 판 1020 · 140날로 확정): 채집꾼 몸은 돌 캐기(`_physicalStoneWork` — 채집꾼이 겸하는 채석)가 **먼저** 잡아 이 걸음에 한 번도 안 닿았다(현장 0 ·
+//     '채석' 라벨) — 호출을 돌 캐기 **앞**으로 옮긴다(그날 채집 수요가 남은 동안만 · 차면 종전 차례). 또 현장에 닿은 몸이 공용 `_jobT`(돌 캐기가 쓴 것)에 걸려
+//     서 있기만 했다 — 따기 페이스는 제 칸(`F.t`)에 둔다(같은 수 · 새 수 0).
+//   몸 XOR 일괄: 걸은 몸 도장(`_t347PreWalked`)이 일괄 명부(`_t1202Roster`)에서 그 몸을 뺀다 — 종전 계약 그대로(두 번 0).
+//   끄면 `T1502_ACT_FIX` 가 거짓이라 두 호출부(채집꾼 갈래 · 곳간 도착)가 한 줄도 안 돈다(바이트 같음 — `scripts/test-t1502-funnel.js`).
+const T1502_ACT_FIX = process.env.T1502_ACT_FIX === '1';
+function _t1502ForageStep(vil, npc, now, day) {
+  const G = vil._t347Groves, cells = (G && G.list) || [];
+  if (!cells.length) return false;                                   // 오늘 색인이 빈 마을 — 종전 갈래
+  const h = _pidHash(npc.pid);
+  if (!(_lifeEcon().forageDemandLeft(vil.econ) > 0)) return !!(npc._t1502F && npc._t1502F.n > 0 && _granGo(vil, npc, false));   // 그날 채집 수요가 찼다 — 손에 든 게 있으면 곳간으로, 없으면 종전 차례(돌 캐기 · 퇴근)
+  const F = npc._t1502F || (npc._t1502F = { site: null, skip: null, sd: -1, n: 0, t: 0 });
+  if (F.sd !== day) { F.sd = day; F.skip = null; F.site = null; }
+  if (!F.site) {
+    let best = null, bd = Infinity;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[(i + h) % cells.length];
+      if (F.skip && F.skip.has(c.cx + ',' + c.cy)) continue;
+      const d2 = (c.x - npc.x) * (c.x - npc.x) + (c.y - npc.y) * (c.y - npc.y);
+      if (d2 < bd) { bd = d2; best = c; }
+    }
+    if (!best) { _lifeGoHome(npc, '휴식'); return true; }           // 그날 색인을 다 돌았다 — 퇴근(T374 의 그 한 줄)
+    F.site = { cx: best.cx, cy: best.cy, x: best.x, y: best.y, ext: best.ext ? 1 : 0 };
+  }
+  const s = F.site;
+  const skip = () => { (F.skip || (F.skip = new Set())).add(s.cx + ',' + s.cy); F.site = null; return true; };
+  if (Math.hypot(npc.x - s.x, npc.y - s.y) > 44) { npc.behavior = 'wander'; npc.targetX = s.x; npc.targetY = s.y; npc.gatherTarget = null; _lifeAct(npc, '출근'); return true; }
+  if (F.t && now < F.t) return true;                                // 제 손 페이스(공용 `_jobT` 는 돌 캐기 · 다른 갈래가 쓴다 — 거기 걸려 현장에 서서만 있던 몸)
+  F.t = now + (6000 + (h % 5) * 1000) / t1295S(npc);
+  let peek = null; try { peek = state.deps.t347GrovesAtCell ? state.deps.t347GrovesAtCell(s.cx, s.cy) : null; } catch (e) { peek = null; }
+  if (!peek || !peek.length) return skip();
+  const keep = _t347KeepOf(vil) || [];
+  if (!keep.length) return false;
+  const inv = npc.inventory || (npc.inventory = {});
+  const put = (o) => { if (o) for (const k in o) if (o[k] > 0) inv[k] = (inv[k] || 0) + o[k]; };
+  if (_t495On() && state.deps.t495PickAt) {
+    const order = []; for (const it of keep) for (const k of _t347HandsOf(it)) order.push(k);
+    const worth = []; for (const it of (_t347ActItems() || [])) for (const k of _t347HandsOf(it)) worth.push(k);
+    let rest = null; try { rest = state.deps.t495RestOf ? state.deps.t495RestOf(peek[0]) : null; } catch (e) { rest = null; }
+    let have = 0; if (rest) for (const k of order) { const a = rest[k]; if (a > 0) have += a; }
+    if (!(have > 0)) return skip();
+    const left = _lifeEcon().forageDemandLeft(vil.econ);
+    const want = (left === Infinity) ? have : Math.min(have, Math.ceil(left - 1e-9));
+    if (!(want > 0)) { _lifeGoHome(npc, '휴식'); return true; }
+    let res = null; try { res = state.deps.t495PickAt(s.cx, s.cy, order, want, worth); } catch (e) { res = null; }
+    if (!res || !(res.n > 0 || res.whole)) return skip();
+    if (T1238_TERR_V2) _t1238Use(vil, s.cx, s.cy);
+    if (res.emptied && res.seedKey && !s.ext) (vil._t347Cut || (vil._t347Cut = [])).push(res.seedKey);
+    put(res.took); put(res.extra);
+  } else {
+    if (!(_lifeLootForage(peek[0]) > 0)) return skip();
+    const sk = peek[0].seedKey || null;
+    let loot = null; try { loot = state.deps.t347PickAt ? state.deps.t347PickAt(s.cx, s.cy) : null; } catch (e) { loot = null; }
+    if (!loot) return skip();
+    if (T1238_TERR_V2) _t1238Use(vil, s.cx, s.cy);
+    if (sk && !s.ext) (vil._t347Cut || (vil._t347Cut = [])).push(sk);
+    put(loot);
+  }
+  F.n++;
+  _lifeAct(npc, '채집');
+  if (F.n >= _t347PerLoad((G.wBar > 0) ? G.wBar : 1) && _granGo(vil, npc, false)) F.t = 0;   // 한 짐 — 곳간으로(닿는 순간 `_t1502ForageIn`)
+  return true;
+}
+//   곳간 사다리에 닿은 채집꾼 몸의 손 → 곳간(그 입구 그대로 · 걸은 몸 도장은 `_t720Settle` 의 T347 줄과 같은 글자 · 같은 칸 `npc._t720.fw`)
+function _t1502ForageIn(vil, npc, now) {
+  const E = _lifeEcon();
+  if (!(E.T347_FORAGE_ACT && E.forageActOn(vil.econ) && npc.inventory)) return;
+  let u = 0; for (const k of (_t347KeepOf(vil) || [])) for (const h of _t347HandsOf(k)) u += npc.inventory[h] || 0;
+  if (npc._t1502F) npc._t1502F.n = 0;
+  if (!(u > 0)) return;
+  const S = npc._t720 || (npc._t720 = { k: 0, tx: 0, ty: 0, at: 0, aw: 0, last: now, d0: -1, dd: -1, fw: -1 });
+  const nf = _t733NewForage(npc, u); _t347Deliver(vil, npc); const d = _bodyDay(npc, now);
+  if (S.fw !== d) { if (T733_FELL_LOOT) vil._t733PreO = (vil._t733PreO | 0) + 1; if (nf) { S.fw = d; vil._t347PreWalked = (vil._t347PreWalked | 0) + 1; } }
+}
 function _lifeGranStep(vil, npc, now) {
   const t = npc._granTask; if (!t) return false;
   const g = (vil._granList || []).find((x) => x.cx === t.cx && x.cy === t.cy);
@@ -19455,7 +19839,7 @@ function _lifeGranStep(vil, npc, now) {
   //   서버는 상태가 없고 스케줄 게이트를 매 틱 재평가하므로, 도장이 없으면
   //   퇴근 훅이 저장(짐>0)↔인출(빈손)을 무한 왕복시킨다 — 집에 못 간다.
   if (t.draw) { const q = Math.min(G_DRAW, _granStockOf(vil, g)); _granStockAdd(vil, g, -q); _handAdd(npc, q); npc._granD = state.dayMs ? _bodyDay(npc, now) : 0; }
-  else { _granStockAdd(vil, g, _handOf(npc)); _handSet(npc, 0); if (npc._t368H) _t368Deliver(vil, npc, 'gran'); if (npc.inventory && (npc.inventory.wood || 0) > 0) _t561Ladder(vil, npc, now); if (npc.inventory && npc.inventory.ore_chunk > 0) _t724Deliver(vil, npc, 'gran', now); if (npc.inventory && (npc.inventory.stone > 0 || npc.inventory.pebble > 0) && _stoneHandInOn(vil)) _t1146HandIn(vil, npc); }   // ★[T1146 ③] 손의 돌 · 자갈도(손에 있을 때만 묻는다 — 옆 갈래들과 같은 꼴 · 끔 = 손에) · ★[T724 ②] 켠 팔은 원석도(끄면 몸 손에 원석이 없다 · `_t724Deliver` 첫 줄도 손잡이) · ③ 정산(물리 장부만 — econ 무접촉 · ★[T316] 손은 `inventory`) · ★[T368] 켠 팔은 **이 귀환이 곳간 입고**다(손의 작물 → `_farmGranary`) · ★[T561 ②ⓑ] 켠 팔은 통나무도(끄면 `_t561Ladder` 첫 줄에서 돌아간다)
+  else { _granStockAdd(vil, g, _handOf(npc)); _handSet(npc, 0); if (npc._t368H) _t368Deliver(vil, npc, 'gran'); if (T1502_ACT_FIX && npc._t1502F) _t1502ForageIn(vil, npc, now); if (npc.inventory && (npc.inventory.wood || 0) > 0) _t561Ladder(vil, npc, now); if (npc.inventory && npc.inventory.ore_chunk > 0) _t724Deliver(vil, npc, 'gran', now); if (npc.inventory && (npc.inventory.stone > 0 || npc.inventory.pebble > 0) && _stoneHandInOn(vil)) _t1146HandIn(vil, npc); }   // ★[T1146 ③] 손의 돌 · 자갈도(손에 있을 때만 묻는다 — 옆 갈래들과 같은 꼴 · 끔 = 손에) · ★[T724 ②] 켠 팔은 원석도(끄면 몸 손에 원석이 없다 · `_t724Deliver` 첫 줄도 손잡이) · ③ 정산(물리 장부만 — econ 무접촉 · ★[T316] 손은 `inventory`) · ★[T368] 켠 팔은 **이 귀환이 곳간 입고**다(손의 작물 → `_farmGranary`) · ★[T561 ②ⓑ] 켠 팔은 통나무도(끄면 `_t561Ladder` 첫 줄에서 돌아간다)
   npc._granTask = null;
   return false;                                                      // 소유권 반납 → 이번 틱부터 평소 일과
 }
@@ -22294,6 +22678,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
   // ══ 진행 중 작업(개간·건설 — 현장 실시간 노동) ══
   const t = npc._lifeTask;
   if (t) {
+    if (_T1444 && t.side) _t1444Note(vil, npc, now, Math.hypot(npc.x - t.px, npc.y - t.py) > 44);   // ★[T1444] 남는 시간 일감(집 · 개간) 몸-ms — 현장 · 가는 걸음
     if (T1439_CALL_CARRY && t.k === 'meat') return _t1439Step(vil, npc, now, t);   // ★[T1439 ⓑ] 불려 온 몸 — 사체 ↔ 곳간(끔 = 이 일감이 안 선다)
     if (t.k === 'build' && !(t.ps ? vil._psite : vil._site)) { npc._lifeTask = null; return false; }   // 완공/소멸 → 해산
     if (t.k === 'build' && !t.ps && _lifeEcon().T400_BUILD_ACT) { _lifeDropTask(vil, npc); return true; }   // ★[T400] 마을 집터 시공은 하루 장부가 진다(몸의 진척 0 — 이중 진척 금지)
@@ -22344,6 +22729,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
   }
   // ══ 직업 실작업(랩 JOBACT·work 분기 동형 — 서버는 실물 자원·실물 사냥감이 정본) ══
   const job = _t1422J || npc.simJob;
+  if (_T1444 && _t1422J) _t1444Note(vil, npc, now, npc._lifeAct === '출근');   // ★[T1444] 남는 시간 직업(식량 · 땔감) 몸-ms — '출근' = 가는 걸음
   if (isFarmer && vil._farmSet.size) {   // 농부=작물 상태머신(랩 nextTask→doTask: 수확>방제>물대기>파종>김매기, 우선순위+최근접)
     if (npc._jobT && now < npc._jobT) return true;   // 체류 중(target 유지)
     if (npc._farmK) {   // 배정 셀로 이동 중/도착
@@ -22382,6 +22768,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
   //     멈추는 것이 아니라 **아무 자원이나** 따는 것이다(손에 든 것은 `_lifeDaily` 가 그대로 곳간에 넣는다).
   //   ⚠행위 층이 켜진 마을·그 직업만(`_t374Done` 안) — 안 켜진 마을은 수식이 내고 걸음은 그림이다(무접촉).
   //   끄면 `_t374Done` 이 첫 줄에서 false 다(비트 동일 · 손 합도 안 센다).
+  if (T1502_ACT_FIX && job === 'forager' && vil.econ && _lifeEcon().T347_FORAGE_ACT && _lifeEcon().forageActOn(vil.econ) && _t1502ForageStep(vil, npc, now, day)) return true;   // ★[T1502] 켬 = 채집꾼 몸의 자리는 채집 색인 · 일의 차례: 채집 수요가 남은 동안 돌 캐기(`_physicalStoneWork`)보다 먼저(위 `_t1502ForageStep` 머리말 · 끔 = 이 줄 무동작)
   if (_physicalStoneWork(vil,npc,now,fv,dayR,day,bday)) return true;
   if (_T1422_K && _t374Done(vil, job) && _t1422Side(vil, npc, now, 'quota')) return true;   // ★[T1422] 쉬러 가기 전 문(끔 = 첫 항 거짓 · 아래 퇴근 줄 글자 그대로)
   if (_t374Done(vil, job)) { _lifeGoHome(npc, '휴식'); return true; }
@@ -23807,6 +24194,46 @@ if (T1340_EXACT) t742Bind('vil.t1382Rt', () => { const X = _t1382RtTake(); retur
 if (T1340_EXACT) t742Bind('vil.t719', () => _t719Take(), (v) => { if (v && typeof v === 'object') _t719Pend = v; });   // ★[T1372 ⓓ] 종료 저장에만 값(그 밖 null)
 t742Bind('world.warSeq', () => (state.world ? state.world._warSeq : null), (v) => { if (state.world && Number.isFinite(+v)) state.world._warSeq = Math.max(state.world._warSeq || 1, +v | 0); });
 t742Bind('world.warStats', () => (state.world ? state.world._warStats : null), (v) => { if (state.world && v && typeof v === 'object') state.world._warStats = v; });
+// ═══ ★★[T1494 할 일 4 · T1447 회부 13] 토벌 일감은 재기동을 넘는다(손잡이 `T1447_PERSON_GRUDGE` 안 — 끔 = 이 칸이 메타 행에 안 선다) ═══
+//   종전: 일감(`_t1447Jobs`)은 메모리뿐 — 다시 뜨면 사라지고, 가던 몸은 몸 칸(T1340 `$all` — 걷는 표지 · 캐러밴 몸 표지)만 되살아 길 없이 그 자리에 굳었다.
+//   켬: T742 모듈 메모리 칸(`vil.t1447Jobs`)에 끝나지 않은 일감 전부 + 몸마다 명부 자리(마을 `npcPids` 차례 — T1167 · T747 몸 열쇠 그대로)를 싣고,
+//   몸이 다 선 뒤(부팅 — T747 몸 칸 · T1167 다음) 같은 몸(pid · 없으면 같은 자리 몸)을 **지금 선 자리에서** 다시 걸린다(순간이동 0 — 가던 길은 남은 만큼 다시 걷는다).
+//   되살린 일감에 안 든 토벌 표지 몸은 마을 일과로 놓는다(굳은 몸 0). 새 수 0 · 새 몸 칸 0.
+let _t1494Pend = null;
+const _t1494JS = { saved: 0, restored: 0, rebound: 0, slot: 0, lost: 0, freed: 0, walk: 0 };
+function _t1494JobsOut() {
+  const live = _t1447Jobs.filter((j) => j.st !== 'done'); if (!live.length) return null;
+  const slot = (vid, pid) => { const v = state.byDbId && state.byDbId.get(vid); const i = v && v.npcPids ? v.npcPids.indexOf(pid) : -1; return i >= 0 ? i : null; };
+  _t1494JS.saved++;
+  return { n: _t1447JobN, jobs: live.map((j) => Object.assign({}, j, { slots: j.pids.map((pid) => slot(j.vid, pid)) })) };
+}
+function _t1494Resume() {
+  const P = _t1494Pend; _t1494Pend = null; if (!P || !Array.isArray(P.jobs)) return 0;
+  const players = state.deps.players;
+  if (Number.isFinite(P.n) && P.n > _t1447JobN) _t1447JobN = P.n;
+  const used = new Set(), keep = new Set();
+  for (const j of P.jobs) {
+    const vil = villageByDbId(j.vid);
+    if (!vil || !vil.econ || !j || _t1447Jobs.some((x) => x.id === j.id)) { _t1494JS.lost++; continue; }
+    const pids = [];
+    (j.pids || []).forEach((pid, i) => {
+      let p = players.get(pid);
+      if (p && (vil.npcPids || []).includes(pid)) _t1494JS.rebound++;
+      else { const k = j.slots && j.slots[i], q = k != null ? (vil.npcPids || [])[k] : null; p = q != null ? players.get(q) : null; if (p) _t1494JS.slot++; }
+      if (!p || used.has(p.pid) || !(p.hp > 0) || p.isDown) return;
+      used.add(p.pid); pids.push(p.pid);
+    });
+    if (!pids.length) { _t1494JS.lost++; continue; }
+    const job = Object.assign({}, j, { pids, len: [], resumed: (j.resumed | 0) + 1 }); delete job.slots;
+    const to = job.st === 'go' ? job.stand : { x: vil.ccx * SZ + SZ / 2, y: vil.ccy * SZ + SZ / 2 };
+    for (const pid of pids) { const r = _t1423Walk(players.get(pid), to.x, to.y, job.id, vil); job.len.push(r ? Math.round(r.len) : 0); if (r) _t1494JS.walk++; keep.add(pid); }
+    _t1447Jobs.push(job); _t1494JS.restored++;
+  }
+  for (const vil of state.villages || []) for (const pid of vil.npcPids || []) { const p = players.get(pid); if (p && typeof p._t1423W === 'string' && p._t1423W.startsWith('t1447_') && !keep.has(pid)) { _t1423Release(p); _t1494JS.freed++; } }
+  if (_t1494JS.restored || _t1494JS.lost || _t1494JS.freed) console.log(`[${state.zoneId}] ⚔️ [T1494] 토벌 일감 되살림 — 일감 ${_t1494JS.restored} · 몸 ${_t1494JS.walk}(같은 몸 ${_t1494JS.rebound} · 같은 자리 ${_t1494JS.slot}) · 잃음 ${_t1494JS.lost} · 일과로 ${_t1494JS.freed}`);
+  return _t1494JS.restored;
+}
+if (T1447_GRUDGE) t742Bind('vil.t1447Jobs', () => _t1494JobsOut(), (v) => { if (v && typeof v === 'object') _t1494Pend = v; });
 //   ★★[T753] 비옥도 장 `_FF` — 마을마다 갈아 끼우는 **하나**라 부팅 뒤엔 마지막으로 깐 마을 상자만 남는다(위 T237 주석). 새 세계는 시딩 루프의
 //   마지막 마을(농촌22) 상자를 쥔 채 돌고, 다시 뜬 세계는 시딩을 안 하니 장이 없다(중립 0.5) ⇒ 그 마을 영토 늘리기의 후보 점수(`fertOf`)가 갈렸다
 //   (T745 가상 시계 224 날 · 농촌22 영토 60 칸 중 38 칸). 장 자체는 지형에서 다시 셈이라 **상자(중심 · 반경)만** 싣고 같은 함수로 다시 깐다.
@@ -23831,6 +24258,59 @@ t742Bind('villages.wfBox', () => { const o = {}; for (const v of state.villages 
 //          싸움 한가운데의 순간 상태라 싣지 않는다 — 다시 뜬 판은 그 자리에서 다시 맞붙는다 · 회부). 귀환 중이면 몸 없이 war-core 날 장부가 귀환을 끝내고
 //          (그 병사 몸 명부에서 짐을 모은다 — `_warRationCollect`) 징발을 푼다.
 //   ⚠소굴 토벌(`T476_PUNITIVE` · 끔 기본)은 싣지 않는다(목표가 갱 어댑터 · 도적 모듈은 마을 뒤에 선다 — 회부). 새 수 0 · 몸 필드 0.
+// T1517 complete village-war snapshot; unrelated to the S16 T1497 map card.
+const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP === '1';
+let _warSnapBusy = 0, _warSnapPending = null, _warSnapObserver = null, _warSnapStored = false, _warSnapSavePending = false;
+function _warSnapGate(kind, f, detail) { if (T1517_WAR_SNAP && _warSnapObserver) _warSnapObserver(kind, f, detail); }
+function _warSnapObserve(fn) { _warSnapObserver = typeof fn === 'function' ? fn : null; }
+function _warSnapBindings() {
+  return { clearPending: (bodies) => { for (let i = _t1166Pend.length - 1; i >= 0; i--) if (bodies.has(_t1166Pend[i].b)) _t1166Pend.splice(i, 1); }, profile: () => ({ physical: T790_NO_SNAP, heap: T1381_WALK_HEAP, bound: T1445_BOOT_BOUND, share: T1349_WAR_PATH_SHARE, budget: T1338_WALK_BUDGET, day: state.dayMs, hz: state.warLive.TICK_HZ }), busy: () => _warSnapBusy > 0, blocked: _warBlockedCell, world: _warWorld, detour: _warDetourFor,
+    stand: _t1349Stand, route: _warRouteCache, pref: _t1167Pref,
+    polySeq: (n) => { if (n !== undefined) _polyOf.n = n; return _polyOf.n; },
+    setStand: (v) => { for (const k of Object.keys(_t1349Stand)) delete _t1349Stand[k]; Object.assign(_t1349Stand, v); },
+    setRoute: (m) => { _warRouteCache.clear(); for (const [k, v] of m) _warRouteCache.set(k, v); },
+    setPref: (m) => { _t1167Pref.clear(); for (const [k, v] of m) _t1167Pref.set(k, v); }
+  };
+}
+function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size)); }
+function _warSnapPack() { return T1517_WAR_SNAP ? require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now()) : null; }
+function _warSnapRestore(snapshot) {
+  if (!PathCore) PathCore = require('../sim/path-core');
+  try { return require('./war-snapshot-host').restore(snapshot, state, _warSnapBindings(), Date.now()); }
+  catch (e) { if (e.code === 'WAR_SNAP_INVALID') throw e; require('./war-snapshot').fail('restore validation failed: ' + e.message); }
+}
+function _warSnapEarly() {
+  _warSnapPending = null; _warSnapStored = false; _warSnapSavePending = false;
+  if (!T1517_WAR_SNAP || !state.db || !state.db.getWorldMeta) return;
+  const row = state.db.getWorldMeta(state.zoneId); if (!row) return;
+  let M; try { M = JSON.parse(row.data); } catch (_) { if (String(row.data).includes('"t1517WarSnap"')) require('./war-snapshot').fail('unreadable snapshot metadata'); return; }
+  if (!Object.prototype.hasOwnProperty.call(M, 't1517WarSnap')) return; // Legacy saves retain their legacy behavior.
+  require('./war-snapshot').validate(M.t1517WarSnap);
+  if (!M.anchor || M.anchor.day !== state.world.day) require('./war-snapshot').fail('snapshot/meta/world day mismatch');
+  _warSnapPending = M.t1517WarSnap; _warSnapStored = true;
+}
+function _warSnapRequest() {
+  if (_warSnapBusy || state.tickJobs || state._t731) { _warSnapSavePending = true; return false; }
+  try { if (state.warLive && state.warLive.snapshotRuntime) state.warLive.snapshotRuntime(); }
+  catch (_) { _warSnapSavePending = true; return false; }
+  const saved = _warSnapAtomicSave(); _warSnapSavePending = false; return saved;
+}
+function _warSnapAtomicSave() {
+  if (_warSnapBusy || state.tickJobs || state._t731) require('./war-snapshot').fail('save inside unfinished host/economic step');
+  const rows = [], previousShut = state._t1340Shut, previousContext = state._t1340C;
+  // Reuse the canonical complete-world packing contract at every new checkpoint.
+  state._t1340Shut = true; state._t1340C = _t1340Ctx(Date.now());
+  try {
+    for (const v of state.villages) if (v.econ && Number.isFinite(v.dbId)) rows.push({ id: v.dbId, econ: serializeEcon(v.econ), pop: v.econ.npcs.length, day: state.world.day });
+    const meta = _t728Meta();
+    state.db.saveVillagesAndMeta(rows, state.zoneId, meta, state.world.day | 0);
+    _warSnapStored = Object.prototype.hasOwnProperty.call(JSON.parse(meta), 't1517WarSnap');
+    return { rowBytes: new Map(rows.map((r) => [r.id, r.econ.length])) };
+  } finally {
+    if (previousShut === undefined) delete state._t1340Shut; else state._t1340Shut = previousShut;
+    if (previousContext === undefined) delete state._t1340C; else state._t1340C = previousContext;
+  }
+}
 const T1167_WAR = process.env.T1167_WAR_PERSIST !== '0';
 const _T1167_PIDMAPS = ['_armsPack', '_starve', '_debt'];
 const _T1167_SKIP = new Set(['atk', 'def', '_capResolve', '_vetRoster'].concat(_T1167_PIDMAPS));   // `_capResolve` = 결판 한 순간의 인계 칸(같은 함수 안에서 지워진다)
@@ -23953,12 +24433,14 @@ function _t728Meta() {
     ...(T1034_KEEP ? (() => { const P = _t1034Pack(); return P ? { t1034: P } : {}; })() : {}),   // ★[T1034] 몸 칸(몸이 없으면 칸이 안 선다 · 끔 = 칸 없음)   // ★[T742] 존 · 모듈 메모리(끔 = 칸 없음 · 종전 글자)
     ...(T1321_XZ_KEEP ? (() => { const P = _t1321Pack(); return P ? { t1321: P } : {}; })() : {}),
     ...(T1340_EXACT ? (() => { const P = _t1340EconPack(); return P ? { t1340: P } : {}; })() : {}),   // ★[T1340 ④] econ 세계 그날 메모리(끔 = 칸 없음)
+    ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(); return P ? { t1517WarSnap: P } : {}; })() : {}),
     ...(T1324_XZ_MIGRATE ? (() => { const P = _t1324Pack(); return P ? { t1324: P } : {}; })() : {}) });   // ★[T1324] 주민 이주 길 위 줄(켬 · 줄이 있을 때만 칸)   // ★[T1321 ⓐ] 답 기다리는 넘김 · 받은 열쇠 · 받은 기록 줄(끔 = 칸 없음)
 }
 const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] };
 function _t728SaveMeta() {
   if (!state.db || !state.db.upsertWorldMeta || !state.world || state._t1340Done) return;
-  state.db.upsertWorldMeta(state.zoneId, _t728Meta(), state.world.day | 0); _t728Stat.metaSaves++;
+  if (_warSnapNeedsAtomic()) { if (!_warSnapRequest()) return; }
+  else state.db.upsertWorldMeta(state.zoneId, _t728Meta(), state.world.day | 0); _t728Stat.metaSaves++;
   if (T1034_KEEP) _t1034Dirty = false;   // ★[T1034] 같은 줄이 몸 칸도 실었다
 }
 // ★★[T732 2026-10-14 · 손잡이 `T732_MOMENT_LOT` · ★[T778] 켬 기본(`=0` 끔) — 끄면 이 함수를 안 부른다] **곳간 로트 장부를 econ 마을에 붙인다**(부팅 한 번).
@@ -24132,6 +24614,7 @@ function __rumorProbe() {
 }
 
 module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
+  T1502_ACT_FIX,   // ★[T1502] 채집꾼 몸 손잡이(zone.js `_t671Shape` 가 받는다 — env 읽는 자리는 위 한 줄뿐)
   T1451_SITES, T1451_CREW_FREE, T1451_FARM_CALL, t1451Stat: () => JSON.parse(JSON.stringify(_t1451St)),   // ★[T1451]
   t1406PathCell: (cx, cy, vil) => _t1406PathCell(cx, cy, vil || null), T1406_KEEP_PATHS, artisanPerf,   // ★[T1196] 장인 작업장 관측
   t1461Die, t1461Out, t1461Stat, T1461_BEAST_UNSEEN, __t1461: { st: () => state },   // ★[T1461] 명부 밖 몸 죽음 · 마을 밖 몸(존 손잡이 `T1461_BEAST_UNSEEN` 켬에서만 부른다)
@@ -24147,6 +24630,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1439_CALL_CARRY, t1439Stat, _t1439Probe: { call: (vil, npc, now) => _t1439Call(vil, npc, now), step: (vil, npc, now, t) => _t1439Step(vil, npc, now, t) },   // ★[T1439] 마을에서 데려가기(하네스 · 관찰)
   T1438_DECAY, t1438HouseAt, t1438HitHouse, t1438RepairHouse, t1438Stat, __t1438: { villageDay: (v) => _t1438VilDay(v), find: _t1438Find, parts: _t1438Parts, collapse: _t1438Collapse, V: _t1438V, load: (b) => _t1438Load(b), ded: (v) => _t1438Ded(v), fp: (type, cx, cy) => _vbFootprint(type, cx, cy),
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
+  T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE, t1440Touch, t1440Judge, t1440Step, t1440Apply, t1440Flush: () => _t1440Flush(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   __t1440: { setup: (o) => { for (const n of ['deps', 'world', 'villages', 'byDbId', 'byEcon', 'caravanBodies', 'pathfind', 'dayMs', 'zoneId', 'db', 'roads']) if (o && n in o) state[n] = o[n]; state._distCtx = { ta: o.ta, ZONE: o.ZONE }; state._route = null; state.routeCache = new Map(); _t1440Boot(o.ZONE); },
@@ -24163,6 +24647,8 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   _t1259WoodRadius, _t1259WoodCells,
   t1243FieldClearMinAt, T1207_TERR_REAL, terrQuote, terrPlayerAdd, t1207Stat, T1447_GRUDGE, t1447Stat, t1447Harm, t1447HarmValue, t1447Value, t1447Unit, t1447Plan, t1447Casus, t1447ChiefRaid, t1447Villages: () => state.villages || [], __t1447: { day: (now) => _t1447Day(now), jobs: _t1447Jobs, T: _t1447T, S: _t1447S, blocked: (...a) => _t1447Blocked(...a), plan: (v, p) => t1447Plan(v, p), grow: (v) => _terrGrowCore(v), canTake: (v, x, y) => _t1207CanTake(v, x, y), ppd: () => _t1079Ppd(),
     setup: (o) => { const K = ['deps', 'villages', 'byDbId', 'byEcon', 'econV2', 'ta', 'world', 'zoneId', 'warCore', 'bodyExits', 'dayMs']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1447] 하네스 · 판 계측(읽기 · 주입만)
+  t1494Live, t1494Rows, t1494Settle, t1494Delay, t1494Busy,
+  __t1494: { out: () => _t1494JobsOut(), pend: (v) => { _t1494Pend = v; }, resume: () => _t1494Resume(), JS: _t1494JS, setLedger: (L) => { const o = state.ledger; state.ledger = L; return o; }, touch: (v, p, w, it) => _t1494Touch(v, p, w, it) },   // ★[T1494] 하네스(재기동 흉내 · 도달표 주입 · 곁 칸)
   villageById, _t1207CellCost, _t1207Batch, _t1207Queue, _t1207BodyDone, _t1283BodyHaul, _t1207LogIn, _t1207Flush, _t1207CanTake, _terrAdd, _terrGrow,   // ★[T1207] 영토 확장 실물화 — 존(우클릭)과 하네스가 같은 함수를 부른다(사본 0)
   T1238_TERR_V2, T1302_TERR_BODY, T1329_TERR_CREW, t1238Pick, t1238Go, t1238CellNeed, t1238Drop, t1238Clear, t1238Place, t1238Cancel, t1238PullNeed, t1238Pull, t1238Info, t1238Stat, t1238StructAt, t1238LandAt, t1238MarkUse,   // ★[T1238] 영토 v2 — 존 · 클라 · 하네스가 같은 함수를 부른다
   t1238TakeVillageCrop, t1238PeekVillageCrop, t1238RegrowBlocked, t1238VilRadius,
@@ -24189,7 +24675,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   t1372PidAt: (v, i) => { const vil = state.byDbId && state.byDbId.get(v); return vil && vil.npcPids ? (vil.npcPids[i] ?? null) : null; },   // ★[T1372 ⓒ] 존이 벽 세대를 저장 값으로 되돌렸다 — 닿음 기억 도장은 저장 그대로(T1340 ③′ 다시 찍기 안 함)
   t742Bind, t742On: () => T742_ZONE, t742Stat: () => _t742Stat,   // ★[T742] 존 · 모듈 메모리 영속(손잡이 · 거는 문 · 계측)   // ★[T740] 메모리 전용 마을 칸 영속(손잡이 · 계측)
   T1241_SCH: { SCH_HALF_R, SCH_FARMW_R },   // ★[T1241] 사건 시뮬이 걸음 토막 끝을 일과 문턱에 맞춘다(읽기만 · 사본 0)
-  init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
+  init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
  
   chiefOf, chiefGreetAsk, chiefGreetHas, chiefWalking, kinWrite,   // ★[T785] 마을 칸 쓰기(회관 행)
   bedSlotOf,   // ★[T540] 관측 — 침대 슬롯·집(`/walkdbg`)   // ★[T529] 촌장이 온다(손잡이 `T529_CHIEF_WALKS` · 읽는 곳 하나)
