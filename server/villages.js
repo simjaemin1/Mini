@@ -13616,7 +13616,7 @@ function _t857Pick(w, winner, atkSurv, defSurv, field, deadP) {
   const alive = (pids) => (pids || []).map((k) => players.get(k)).filter((p) => p && !p.simCaptive && (p.hp == null || p.hp > 0));
   const kg = (q) => q * ((W && W.kgOfOrDefault) ? W.kgOfOrDefault(T811_KEY) : 0);
   if (winner === 'A' && w._arms && !w._arms.done && M && alive(atkSurv).some((p) => M.has(p.pid))) { w._arms.weapon = (w._arms.weapon || 0) + field; st.pickA += field; st.pickKg += kg(field); return; }
-  if (winner === 'B' && w.def && w.def.econ && WC && WC.weaponGive && alive(defSurv).length) { const A = w.atk && w.atk.econ; WC.weaponGive(w.def.econ, w.weapQ != null ? w.weapQ : ((A && A._weapQ != null) ? A._weapQ : 0), field); st.pickB += field; st.pickKg += kg(field); return; }
+  if (winner === 'B' && w.def && w.def.econ && WC && WC.weaponGive && alive(defSurv).length) { const A = w.atk && w.atk.econ; WC.weaponGive(w.def.econ, w.weapQ != null ? w.weapQ : ((A && A._weapQ != null) ? A._weapQ : 0), field, A); st.pickB += field; st.pickKg += kg(field); return; }
   //   주울 산 몸이 없다 — 쓰러진 몸 자리에 낙하(죽음 캐논 그 문 · 낱개만 · 몸이 든 다른 것은 잠깐 비켜 둔다)
   let fell = 0;
   if (deadP && state.deps.deathDrop) {

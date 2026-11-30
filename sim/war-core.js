@@ -479,10 +479,21 @@ function warArmsReturn(w) {
   return n;
 }
 // 무기를 곳간에 들인다 — 품질 가중평균(결판 흐름의 회수 · ★[T857] 전장 더미를 이긴 몸이 주워 곳간에 · 같은 문 하나 · 사본 0)
-function weaponGive(winnerE, qL, gain) {
+//   ★[T1532 ②] `loserE`(넷째 · 없어도 된다) = 그 무기를 잃은 마을 econ — 켬이면 노획 근접검도 든 청동으로 센다(economy-sim `t1532In` 을 부른다 · 끔 · 미지정 = 무동작).
+function weaponGive(winnerE, qL, gain, loserE) {
   const wOld = winnerE.storage.weapon || 0, qW = (winnerE._weapQ != null ? winnerE._weapQ : _warWEAP_Q_STONE);
   winnerE.storage.weapon = wOld + gain;
   winnerE._weapQ = (wOld + gain) > 0 ? ((qW * wOld + qL * gain) / (wOld + gain)) : qW;
+  if (_T1532 && loserE) _t1532LootIn(winnerE, loserE, gain);
+}
+// ★[T1532 ②] 손잡이 `T1532_CAST_SOLD`(economy-sim 과 같은 글자 · 끔 기본) — 노획 칼의 청동은 economy-sim 의 같은 함수(`t1532In` — 받은 무기 낱개 → 근접검 · 그 안의 청동)가 센다(사본 0).
+//   economy-sim 은 이 파일을 늦게 부른다(`_t1187FeudTh`) — 여기도 같은 꼴로 늦게 부른다(노드만 · 랩 묶음엔 손잡이가 없다).
+const _T1532 = (typeof process !== 'undefined' && !!process.env && process.env.T1532_CAST_SOLD === '1');
+let _t1532Ec = null;
+function _t1532LootIn(winnerE, loserE, gain) {
+  if (!(gain > 0) || typeof require !== 'function') return;
+  if (!_t1532Ec) { try { _t1532Ec = require('./economy-sim'); } catch (e) { _t1532Ec = {}; } }
+  if (typeof _t1532Ec.t1532In === 'function') _t1532Ec.t1532In(winnerE, 'weapon', gain, loserE);
 }
 // 무기 드랍·궤주 투기(econ) — 사망자 드랍 승자 0.7 회수 + 궤주 기대 투기 승자 0.5 회수. 품질 가중평균.
 //   ★[T403] `loserHold` — 패자의 무기가 **곳간이 아니라 원정 짐**에 있을 때(반출 장부 켬 · 공격이 졌을 때) 그 짐.
@@ -501,7 +512,7 @@ function warWeaponFlow(winnerE, loserE, loserStart, loserDead, routN, routMrl, s
   _src.weapon = lw0 - loss;
   const gain = drop * WAR_SALV_DEAD + desert * WAR_SALV_DESERT;
   const qW = (winnerE._weapQ != null ? winnerE._weapQ : _warWEAP_Q_STONE), qL = (loserE._weapQ != null ? loserE._weapQ : _warWEAP_Q_STONE);
-  weaponGive(winnerE, qL, gain);
+  weaponGive(winnerE, qL, gain, loserE);   // ★[T1532 ②] 진 마을 칸을 넘긴다(끔 = 넷째 인자 무동작)
   if (st) st.weaponLoot = (st.weaponLoot || 0) + 1;
   return { drop, desert, loss, gain, pDesert: pDes, newQ: winnerE._weapQ, qUp: qL > qW + 0.02 };
 }
