@@ -2583,7 +2583,7 @@
     ],
     "sourceRange": null,
     "directGateObservation": "NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.",
-    "remaining": "실제 저장 수용과 동수 환산의 역할·플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다. G_CAP 물리 해석 보류값은 유지한다.",
+    "remaining": "PM 11-30 답에 따라 한 채 수용2500은 물리로 유지하고 건설 동수 환산은 별도 목표 문으로 분리했다. 플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다.",
     "fullRecipeVerdict": null,
     "experiment": null,
     "relatedSourceRanges": [
@@ -4381,7 +4381,7 @@
     ],
     "sourceRange": null,
     "directGateObservation": "NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.",
-    "remaining": "실제 저장 수용과 동수 환산의 역할·플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다. G_CAP 물리 해석 보류값은 유지한다.",
+    "remaining": "PM 11-30 답에 따라 한 채 수용2500은 물리로 유지하고 건설 동수 환산은 별도 목표 문으로 분리했다. 플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다.",
     "fullRecipeVerdict": null,
     "experiment": null,
     "relatedSourceRanges": [
