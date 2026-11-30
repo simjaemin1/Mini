@@ -147,15 +147,25 @@ const BAITS = [
   ['상자를 비우는 날(새 격자 · 메모 지움)에 버전을 안 올린다', { a: 'function _t1527Bump() { _t1527Ver++; }', b: 'function _t1527Bump() { }' }, 'D'],
 ];
 let red = 0;
-for (const [name, bait, kind] of BAITS) {
-  const p0 = pass, f0 = fail; let caught = false, why = '';
+const VJS = require('fs').readFileSync(path.join(__dirname, '..', 'server', 'villages.js'), 'utf8');
+//   바꾼 자리 — 미끼마다 갈아 끼우는 글자가 제품 파일에 꼭 한 번씩 있는지(아니면 미끼가 엉뚱한 곳을 건드린다)
+const sites = (bait) => { const ab = bait.ab || [[bait.a, bait.b]]; const ns = ab.map(([a]) => VJS.split(a).length - 1); return ns.every((x) => x === 1) ? 1 : Math.max(...ns.map((x) => (x === 1 ? 0 : x || -1))); };
+function bite(i) {
+  const [, bait, kind] = BAITS[i]; const n = sites(bait);
+  const p0 = pass, f0 = fail; let caught = false;
   const sink = console.log; console.log = () => {};
   try {
-    if (kind === 'R') { const R = runR(1527, 60, bait); if (R.off.baitN !== undefined || R.on.baitN !== undefined) why = `자리 ${R.on.baitN}`; else { const f1 = fail; checkR(R, ''); caught = fail > f1; } }
-    else { const Db = kid(ON, DJS(), bait); if (Db.baitN !== undefined) why = `자리 ${Db.baitN}`; else caught = !!Db.err || Db.mid !== Db.midF; }
+    if (kind === 'R') { const R = runR(1527, 60, bait); if (R.off.baitN === undefined && R.on.baitN === undefined) { const f1 = fail; checkR(R, ''); caught = fail > f1; } }
+    else { const Db = kid(ON, DJS(), bait); if (Db.baitN === undefined) caught = !!Db.err || Db.mid !== Db.midF; }
   } finally { console.log = sink; pass = p0; fail = f0; }
   if (caught) red++;
-  ok(caught, `미끼 빨강 — ${name}`, why);
+  return { n, caught };
 }
+{ const r = bite(0); ok(r.n === 1 && r.caught, `미끼 빨강 — ${BAITS[0][0]}`, `바꾼 자리 ${r.n}`); }
+{ const r = bite(1); ok(r.n === 1 && r.caught, `미끼 빨강 — ${BAITS[1][0]}`, `바꾼 자리 ${r.n}`); }
+{ const r = bite(2); ok(r.n === 1 && r.caught, `미끼 빨강 — ${BAITS[2][0]}`, `바꾼 자리 ${r.n}`); }
+{ const r = bite(3); ok(r.n === 1 && r.caught, `미끼 빨강 — ${BAITS[3][0]}`, `바꾼 자리 ${r.n}`); }
+{ const r = bite(4); ok(r.n === 1 && r.caught, `미끼 빨강 — ${BAITS[4][0]}`, `바꾼 자리 ${r.n}`); }
+{ const r = bite(5); ok(r.n === 1 && r.caught, `미끼 빨강 — ${BAITS[5][0]}`, `바꾼 자리 ${r.n}`); }
 console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} · 미끼 ${red}/${BAITS.length} ===`);
 process.exit(fail ? 1 : 0);
