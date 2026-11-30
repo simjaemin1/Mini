@@ -1,0 +1,8158 @@
+{
+ "groups": {
+  "d60-han-off": {
+   "hours": 0.64,
+   "runs": [
+    "d60-han-off-1",
+    "d60-han-off-2"
+   ],
+   "perH": 779.3,
+   "sPerH": 320.48,
+   "rows": [
+    {
+     "slice": "close:bandit",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 168558.9,
+     "p99": 168558.9,
+     "max": 168558.9,
+     "sPerH": 262.19,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 168558.9,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 10,
+     "gapMed": 168560,
+     "gapMax": 168560
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 172,
+     "perH": 267.5,
+     "med": 64.5,
+     "p99": 476.2,
+     "max": 490.6,
+     "sPerH": 22.59,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 490.6,
+      "run": "d60-han-off-1",
+      "d": 4,
+      "go": "_walkCellBlocked server/villages.js:5610"
+     },
+     "reqMed": 2292,
+     "reqMax": 3095,
+     "nReq": 528,
+     "gapMed": 79,
+     "gapMax": 506
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 71,
+     "perH": 110.4,
+     "med": 44.5,
+     "p99": 414,
+     "max": 414,
+     "sPerH": 6.42,
+     "go": "_t661ReturnPts server/villages.js:6265",
+     "goText": "function _t661ReturnPts(body) {",
+     "maxAt": {
+      "ms": 414,
+      "run": "d60-han-off-1",
+      "d": 8,
+      "go": "_walkCellBlocked server/villages.js:5610"
+     },
+     "reqMed": 1930,
+     "reqMax": 3095,
+     "nReq": 252,
+     "gapMed": 66,
+     "gapMax": 419
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 44,
+     "perH": 68.4,
+     "med": 42,
+     "p99": 1303.3,
+     "max": 1303.3,
+     "sPerH": 5.26,
+     "go": "board server/trade.js:128",
+     "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+     "maxAt": {
+      "ms": 1303.3,
+      "run": "d60-han-off-1",
+      "d": 1,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 1633,
+     "reqMax": 3095,
+     "nReq": 62,
+     "gapMed": 64,
+     "gapMax": 1319
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 24,
+     "perH": 37.3,
+     "med": 49.7,
+     "p99": 538.9,
+     "max": 538.9,
+     "sPerH": 3.39,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 538.9,
+      "run": "d60-han-off-2",
+      "d": 1593,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 17,
+     "gapMed": 73,
+     "gapMax": 455
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 32,
+     "perH": 49.8,
+     "med": 54.6,
+     "p99": 123.8,
+     "max": 123.8,
+     "sPerH": 2.82,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 123.8,
+      "run": "d60-han-off-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 1899,
+     "reqMax": 3095,
+     "nReq": 124,
+     "gapMed": 68,
+     "gapMax": 125
+    },
+    {
+     "slice": "close:roads",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 1704.9,
+     "p99": 1704.9,
+     "max": 1704.9,
+     "sPerH": 2.65,
+     "go": "villageOfCell server/villages.js:18539",
+     "goText": "function villageOfCell(cx, cy) {",
+     "maxAt": {
+      "ms": 1704.9,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "villageOfCell server/villages.js:18539"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 5,
+     "gapMed": 168560,
+     "gapMax": 168560
+    },
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 1,
+     "perH": 1.6,
+     "med": 1693.5,
+     "p99": 1693.5,
+     "max": 1693.5,
+     "sPerH": 2.63,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 1693.5,
+      "run": "d60-han-off-1",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 36,
+     "perH": 56,
+     "med": 39.6,
+     "p99": 104.3,
+     "max": 104.3,
+     "sPerH": 2.44,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 104.3,
+      "run": "d60-han-off-1",
+      "d": 27,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 144,
+     "reqMax": 90000,
+     "nReq": 34,
+     "gapMed": 65,
+     "gapMax": 106
+    },
+    {
+     "slice": "close:wx",
+     "site": null,
+     "n": 16,
+     "perH": 24.9,
+     "med": 86.1,
+     "p99": 139.6,
+     "max": 139.6,
+     "sPerH": 2.07,
+     "go": "territoryBoundary server/villages.js:3610",
+     "goText": "function territoryBoundary(territory, ccx, ccy) {",
+     "maxAt": {
+      "ms": 139.6,
+      "run": "d60-han-off-1",
+      "d": 24,
+      "go": "territoryBoundary server/villages.js:3610"
+     },
+     "reqMed": 2575,
+     "reqMax": 90000,
+     "nReq": 33,
+     "gapMed": 91,
+     "gapMax": 152
+    },
+    {
+     "slice": "close:terr",
+     "site": null,
+     "n": 31,
+     "perH": 48.2,
+     "med": 37.4,
+     "p99": 66.7,
+     "max": 66.7,
+     "sPerH": 1.94,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 66.7,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 2773,
+     "reqMax": 90000,
+     "nReq": 43,
+     "gapMed": 52,
+     "gapMax": 55
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 25,
+     "perH": 38.9,
+     "med": 41.8,
+     "p99": 114.3,
+     "max": 114.3,
+     "sPerH": 1.92,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 114.3,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 1632,
+     "reqMax": 90000,
+     "nReq": 27,
+     "gapMed": 68,
+     "gapMax": 114
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 9,
+     "perH": 14,
+     "med": 54.7,
+     "p99": 342.3,
+     "max": 342.3,
+     "sPerH": 1.44,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 342.3,
+      "run": "d60-han-off-2",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 77,
+     "gapMax": 95
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 18,
+     "perH": 28,
+     "med": 46.3,
+     "p99": 72.6,
+     "max": 72.6,
+     "sPerH": 1.36,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 72.6,
+      "run": "d60-han-off-1",
+      "d": 22,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": 1792,
+     "reqMax": 90000,
+     "nReq": 20,
+     "gapMed": 67,
+     "gapMax": 77
+    },
+    {
+     "slice": "close:caravan_sync",
+     "site": null,
+     "n": 10,
+     "perH": 15.6,
+     "med": 40.9,
+     "p99": 61.2,
+     "max": 61.2,
+     "sPerH": 0.66,
+     "go": "_caravanSyncSweep server/villages.js:6938",
+     "goText": "function _caravanSyncSweep(S) {",
+     "maxAt": {
+      "ms": 61.2,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "_t661Stamp server/villages.js:6471"
+     },
+     "reqMed": 2209,
+     "reqMax": 90000,
+     "nReq": 40,
+     "gapMed": 52,
+     "gapMax": 89
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 2,
+     "perH": 3.1,
+     "med": 72.2,
+     "p99": 72.2,
+     "max": 72.2,
+     "sPerH": 0.19,
+     "go": "updateVillageState server/zone-local-db.js:838",
+     "goText": "function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population",
+     "maxAt": {
+      "ms": 72.2,
+      "run": "d60-han-off-2",
+      "d": 1593,
+      "go": "updateVillageState server/zone-local-db.js:838"
+     },
+     "reqMed": 69,
+     "reqMax": 69,
+     "nReq": 2,
+     "gapMed": 109,
+     "gapMax": 111
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 2,
+     "perH": 3.1,
+     "med": 47.7,
+     "p99": 47.7,
+     "max": 47.7,
+     "sPerH": 0.13,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 47.7,
+      "run": "d60-han-off-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 80,
+     "gapMax": 80
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 2,
+     "perH": 3.1,
+     "med": 43.5,
+     "p99": 43.5,
+     "max": 43.5,
+     "sPerH": 0.13,
+     "go": "head sim/economy-sim-v2.js:3189",
+     "goText": "head() {",
+     "maxAt": {
+      "ms": 43.5,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "head sim/economy-sim-v2.js:3189"
+     },
+     "reqMed": 57,
+     "reqMax": 57,
+     "nReq": 1,
+     "gapMed": 71,
+     "gapMax": 1705
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 56.2,
+     "p99": 56.2,
+     "max": 56.2,
+     "sPerH": 0.09,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 56.2,
+      "run": "d60-han-off-1",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 82,
+     "gapMax": 82
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 38.1,
+     "p99": 38.1,
+     "max": 38.1,
+     "sPerH": 0.06,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 38.1,
+      "run": "d60-han-off-2",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "ws:village_view",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 37.8,
+     "p99": 37.8,
+     "max": 37.8,
+     "sPerH": 0.06,
+     "go": "visibleEvents server/events.js:1194",
+     "goText": "function visibleEvents(vid, opts) {",
+     "maxAt": {
+      "ms": 37.8,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "visibleEvents server/events.js:1194"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 5,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "roads.onGameTick",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 34.3,
+     "p99": 34.3,
+     "max": 34.3,
+     "sPerH": 0.05,
+     "go": "_flushStepLazy server/roads.js:506",
+     "goText": "function _flushStepLazy(F, budgetMs) {",
+     "maxAt": {
+      "ms": 34.3,
+      "run": "d60-han-off-1",
+      "d": 28,
+      "go": "_flushStepLazy server/roads.js:506"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 59,
+     "gapMax": 59
+    }
+   ]
+  },
+  "d60-han-on": {
+   "hours": 0.64,
+   "runs": [
+    "d60-han-on-1",
+    "d60-han-on-2"
+   ],
+   "perH": 791.9,
+   "sPerH": 323.49,
+   "rows": [
+    {
+     "slice": "close:bandit",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 167646.5,
+     "p99": 167646.5,
+     "max": 167646.5,
+     "sPerH": 261.85,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 167646.5,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 10,
+     "gapMed": 167648,
+     "gapMax": 167648
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 196,
+     "perH": 306.1,
+     "med": 67.2,
+     "p99": 508.4,
+     "max": 4384.4,
+     "sPerH": 32.22,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 4384.4,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 2480,
+     "reqMax": 90000,
+     "nReq": 439,
+     "gapMed": 81,
+     "gapMax": 525
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 89,
+     "perH": 139,
+     "med": 42.7,
+     "p99": 122.9,
+     "max": 122.9,
+     "sPerH": 6.69,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 122.9,
+      "run": "d60-han-on-1",
+      "d": 13,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 2200,
+     "reqMax": 2995,
+     "nReq": 174,
+     "gapMed": 64,
+     "gapMax": 186
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 55,
+     "perH": 85.9,
+     "med": 40.4,
+     "p99": 208.2,
+     "max": 208.2,
+     "sPerH": 4.31,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 208.2,
+      "run": "d60-han-on-1",
+      "d": 1,
+      "go": "straightPathClear server/zone.js:4798"
+     },
+     "reqMed": 57,
+     "reqMax": 90000,
+     "nReq": 40,
+     "gapMed": 62,
+     "gapMax": 225
+    },
+    {
+     "slice": "close:roads",
+     "site": null,
+     "n": 6,
+     "perH": 9.4,
+     "med": 92.9,
+     "p99": 2002.3,
+     "max": 2002.3,
+     "sPerH": 4.07,
+     "go": "villageOfCell server/villages.js:18539",
+     "goText": "function villageOfCell(cx, cy) {",
+     "maxAt": {
+      "ms": 2002.3,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "villageOfCell server/villages.js:18539"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 12,
+     "gapMed": 103,
+     "gapMax": 167648
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 49,
+     "perH": 76.5,
+     "med": 42.5,
+     "p99": 108.5,
+     "max": 108.5,
+     "sPerH": 3.59,
+     "go": "_t728Meta server/villages.js:23798",
+     "goText": "function _t728Meta() {",
+     "maxAt": {
+      "ms": 108.5,
+      "run": "d60-han-on-1",
+      "d": 2,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 1029,
+     "reqMax": 90000,
+     "nReq": 62,
+     "gapMed": 64,
+     "gapMax": 88
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 21,
+     "perH": 32.8,
+     "med": 44.6,
+     "p99": 426.2,
+     "max": 426.2,
+     "sPerH": 2.88,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 426.2,
+      "run": "d60-han-on-2",
+      "d": 1597,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 108,
+     "reqMax": 2781,
+     "nReq": 3,
+     "gapMed": 65,
+     "gapMax": 347
+    },
+    {
+     "slice": "close:terr",
+     "site": null,
+     "n": 26,
+     "perH": 40.6,
+     "med": 37.2,
+     "p99": 71.7,
+     "max": 71.7,
+     "sPerH": 1.69,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 71.7,
+      "run": "d60-han-on-2",
+      "d": 1599,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 44,
+     "gapMed": 54,
+     "gapMax": 82
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 9,
+     "perH": 14.1,
+     "med": 54.4,
+     "p99": 331.1,
+     "max": 331.1,
+     "sPerH": 1.41,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 331.1,
+      "run": "d60-han-on-2",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 84,
+     "gapMax": 93
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 16,
+     "perH": 25,
+     "med": 50.7,
+     "p99": 75,
+     "max": 75,
+     "sPerH": 1.33,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 75,
+      "run": "d60-han-on-1",
+      "d": 30,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 2241,
+     "reqMax": 2853,
+     "nReq": 7,
+     "gapMed": 74,
+     "gapMax": 96
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 16,
+     "perH": 25,
+     "med": 45.3,
+     "p99": 152.1,
+     "max": 152.1,
+     "sPerH": 1.28,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 152.1,
+      "run": "d60-han-on-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 2295,
+     "reqMax": 90000,
+     "nReq": 63,
+     "gapMed": 59,
+     "gapMax": 164
+    },
+    {
+     "slice": "close:caravan_sync",
+     "site": null,
+     "n": 10,
+     "perH": 15.6,
+     "med": 57.8,
+     "p99": 156.6,
+     "max": 156.6,
+     "sPerH": 1.02,
+     "go": "_t566OnPaved server/zone.js:524",
+     "goText": "function _t566OnPaved(cx, cy) {",
+     "maxAt": {
+      "ms": 156.6,
+      "run": "d60-han-on-1",
+      "d": 24,
+      "go": "_t566OnPaved server/zone.js:524"
+     },
+     "reqMed": 2396,
+     "reqMax": 2995,
+     "nReq": 28,
+     "gapMed": 69,
+     "gapMax": 160
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 5,
+     "perH": 7.8,
+     "med": 37.4,
+     "p99": 67.1,
+     "max": 67.1,
+     "sPerH": 0.34,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 67.1,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "head sim/economy-sim-v2.js:3189"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 6,
+     "gapMed": 65,
+     "gapMax": 2005
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 2,
+     "perH": 3.1,
+     "med": 86.3,
+     "p99": 86.3,
+     "max": 86.3,
+     "sPerH": 0.19,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 86.3,
+      "run": "d60-han-on-1",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": 208,
+     "reqMax": 208,
+     "nReq": 2,
+     "gapMed": 94,
+     "gapMax": 132
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 117.6,
+     "p99": 117.6,
+     "max": 117.6,
+     "sPerH": 0.18,
+     "go": "pathStep sim/path-core.js:474",
+     "goText": "function pathStep(S, budgetNodes) { return _searchStep(S, budgetNodes | 0); }",
+     "maxAt": {
+      "ms": 117.6,
+      "run": "d60-han-on-1",
+      "d": 12,
+      "go": "pathStep sim/path-core.js:474"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 133,
+     "gapMax": 133
+    },
+    {
+     "slice": "roads.onGameTick",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 101.6,
+     "p99": 101.6,
+     "max": 101.6,
+     "sPerH": 0.16,
+     "go": "_flushStepLazy server/roads.js:506",
+     "goText": "function _flushStepLazy(F, budgetMs) {",
+     "maxAt": {
+      "ms": 101.6,
+      "run": "d60-han-on-1",
+      "d": 10,
+      "go": "_flushStepLazy server/roads.js:506"
+     },
+     "reqMed": 208,
+     "reqMax": 208,
+     "nReq": 1,
+     "gapMed": 132,
+     "gapMax": 132
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 2,
+     "perH": 3.1,
+     "med": 50,
+     "p99": 50,
+     "max": 50,
+     "sPerH": 0.14,
+     "go": "_vilRowSave server/villages.js:18561",
+     "goText": "function _vilRowSave(v, S, mark) {",
+     "maxAt": {
+      "ms": 50,
+      "run": "d60-han-on-2",
+      "d": 1597,
+      "go": "_vilRowSave server/villages.js:18561"
+     },
+     "reqMed": 64,
+     "reqMax": 64,
+     "nReq": 2,
+     "gapMed": 80,
+     "gapMax": 80
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 52.1,
+     "p99": 52.1,
+     "max": 52.1,
+     "sPerH": 0.08,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 52.1,
+      "run": "d60-han-on-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 1,
+     "perH": 1.6,
+     "med": 36.5,
+     "p99": 36.5,
+     "max": 36.5,
+     "sPerH": 0.06,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 36.5,
+      "run": "d60-han-on-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    }
+   ]
+  },
+  "d60-nip-off": {
+   "hours": 0.58,
+   "runs": [
+    "d60-nip-off-1"
+   ],
+   "perH": 830.6,
+   "sPerH": 59.16,
+   "rows": [
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 198,
+     "perH": 341.9,
+     "med": 72.8,
+     "p99": 202.6,
+     "max": 223.3,
+     "sPerH": 27.74,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 223.3,
+      "run": "d60-nip-off-1",
+      "d": 18,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 2435,
+     "reqMax": 3106,
+     "nReq": 486,
+     "gapMed": 89,
+     "gapMax": 239
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 57,
+     "perH": 98.4,
+     "med": 42.6,
+     "p99": 1809.8,
+     "max": 1809.8,
+     "sPerH": 7.7,
+     "go": "board server/trade.js:128",
+     "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+     "maxAt": {
+      "ms": 1809.8,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 1776,
+     "reqMax": 3106,
+     "nReq": 90,
+     "gapMed": 62,
+     "gapMax": 1826
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 61,
+     "perH": 105.3,
+     "med": 36.6,
+     "p99": 199.6,
+     "max": 199.6,
+     "sPerH": 4.74,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 199.6,
+      "run": "d60-nip-off-1",
+      "d": 0,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 1757,
+     "reqMax": 3106,
+     "nReq": 27,
+     "gapMed": 65,
+     "gapMax": 223
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 31,
+     "perH": 53.5,
+     "med": 57.8,
+     "p99": 135.1,
+     "max": 135.1,
+     "sPerH": 3.36,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 135.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 2114,
+     "reqMax": 3106,
+     "nReq": 107,
+     "gapMed": 71,
+     "gapMax": 136
+    },
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 1,
+     "perH": 1.7,
+     "med": 1884.8,
+     "p99": 1884.8,
+     "max": 1884.8,
+     "sPerH": 3.25,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 1884.8,
+      "run": "d60-nip-off-1",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 28,
+     "perH": 48.4,
+     "med": 44.6,
+     "p99": 91.2,
+     "max": 91.2,
+     "sPerH": 2.39,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 91.2,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 1204,
+     "reqMax": 2684,
+     "nReq": 14,
+     "gapMed": 66,
+     "gapMax": 101
+    },
+    {
+     "slice": "close:wx",
+     "site": null,
+     "n": 12,
+     "perH": 20.7,
+     "med": 105.7,
+     "p99": 152.3,
+     "max": 152.3,
+     "sPerH": 1.91,
+     "go": "territoryBoundary server/villages.js:3610",
+     "goText": "function territoryBoundary(territory, ccx, ccy) {",
+     "maxAt": {
+      "ms": 152.3,
+      "run": "d60-nip-off-1",
+      "d": 26,
+      "go": "territoryBoundary server/villages.js:3610"
+     },
+     "reqMed": 2661,
+     "reqMax": 2940,
+     "nReq": 18,
+     "gapMed": 117,
+     "gapMax": 167
+    },
+    {
+     "slice": "close:caravan_sync",
+     "site": null,
+     "n": 13,
+     "perH": 22.4,
+     "med": 56.6,
+     "p99": 152.1,
+     "max": 152.1,
+     "sPerH": 1.47,
+     "go": "stampCell server/roads.js:116",
+     "goText": "function stampCell(cx, cy) { // +1 답압(랩 roadStamp verbatim) — 등급 반환",
+     "maxAt": {
+      "ms": 152.1,
+      "run": "d60-nip-off-1",
+      "d": 28,
+      "go": "stampCell server/roads.js:116"
+     },
+     "reqMed": 2574,
+     "reqMax": 2960,
+     "nReq": 42,
+     "gapMed": 81,
+     "gapMax": 152
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 17,
+     "perH": 29.4,
+     "med": 38.1,
+     "p99": 119.5,
+     "max": 119.5,
+     "sPerH": 1.28,
+     "go": "_lifeDailySteps server/villages.js:21801",
+     "goText": "function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대사(디스폰 누수 자가치유) + 신축 판단 + 작물 하루 성장",
+     "maxAt": {
+      "ms": 119.5,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "_lifeSiteFilters server/villages.js:17935"
+     },
+     "reqMed": 91,
+     "reqMax": 208,
+     "nReq": 7,
+     "gapMed": 77,
+     "gapMax": 121
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 17,
+     "perH": 29.4,
+     "med": 40.8,
+     "p99": 61.3,
+     "max": 61.3,
+     "sPerH": 1.26,
+     "go": "_t661ReturnPts server/villages.js:6265",
+     "goText": "function _t661ReturnPts(body) {",
+     "maxAt": {
+      "ms": 61.3,
+      "run": "d60-nip-off-1",
+      "d": 11,
+      "go": "_t661ReturnPts server/villages.js:6265"
+     },
+     "reqMed": 1426,
+     "reqMax": 2864,
+     "nReq": 48,
+     "gapMed": 58,
+     "gapMax": 72
+    },
+    {
+     "slice": "close:terr",
+     "site": null,
+     "n": 15,
+     "perH": 25.9,
+     "med": 38.2,
+     "p99": 52.6,
+     "max": 52.6,
+     "sPerH": 1.04,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 52.6,
+      "run": "d60-nip-off-1",
+      "d": 25,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 76,
+     "reqMax": 2940,
+     "nReq": 11,
+     "gapMed": 54,
+     "gapMax": 54
+    },
+    {
+     "slice": "close:ore",
+     "site": null,
+     "n": 7,
+     "perH": 12.1,
+     "med": 47.2,
+     "p99": 92.1,
+     "max": 92.1,
+     "sPerH": 0.68,
+     "go": "_oreScanRow server/villages.js:7512",
+     "goText": "function _oreScanRow(vil) {",
+     "maxAt": {
+      "ms": 92.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "_oreScanRow server/villages.js:7512"
+     },
+     "reqMed": 189,
+     "reqMax": 189,
+     "nReq": 3,
+     "gapMed": 90,
+     "gapMax": 100
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 2,
+     "perH": 3.5,
+     "med": 324.5,
+     "p99": 324.5,
+     "max": 324.5,
+     "sPerH": 0.62,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 324.5,
+      "run": "d60-nip-off-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 73,
+     "gapMax": 73
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 8,
+     "perH": 13.8,
+     "med": 46.2,
+     "p99": 52.5,
+     "max": 52.5,
+     "sPerH": 0.6,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 52.5,
+      "run": "d60-nip-off-1",
+      "d": 15,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 129,
+     "reqMax": 1956,
+     "nReq": 4,
+     "gapMed": 53,
+     "gapMax": 60
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 7,
+     "perH": 12.1,
+     "med": 47.8,
+     "p99": 65.1,
+     "max": 65.1,
+     "sPerH": 0.56,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 65.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 55,
+     "reqMax": 1808,
+     "nReq": 3,
+     "gapMed": 74,
+     "gapMax": 104
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 2,
+     "perH": 3.5,
+     "med": 82.3,
+     "p99": 82.3,
+     "max": 82.3,
+     "sPerH": 0.21,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 82.3,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 87,
+     "gapMax": 89
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 2,
+     "perH": 3.5,
+     "med": 53.1,
+     "p99": 53.1,
+     "max": 53.1,
+     "sPerH": 0.15,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 53.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 123,
+     "reqMax": 123,
+     "nReq": 2,
+     "gapMed": 58,
+     "gapMax": 59
+    },
+    {
+     "slice": "close:econ:vil",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 39.7,
+     "p99": 39.7,
+     "max": 39.7,
+     "sPerH": 0.07,
+     "go": "g server/villages.js:13343",
+     "goText": "const addP = (p) => (n, f, sub, sf) => { const g = () => { _t731Mark(W, p, sub || n); return f(); }; J.push(su",
+     "maxAt": {
+      "ms": 39.7,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "g server/villages.js:13343"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "roads.onGameTick",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 37.7,
+     "p99": 37.7,
+     "max": 37.7,
+     "sPerH": 0.07,
+     "go": "_flushStep server/roads.js:468",
+     "goText": "function _flushStep(budgetMs) {",
+     "maxAt": {
+      "ms": 37.7,
+      "run": "d60-nip-off-1",
+      "d": 5,
+      "go": "_flushStep server/roads.js:468"
+     },
+     "reqMed": 60,
+     "reqMax": 60,
+     "nReq": 1,
+     "gapMed": 55,
+     "gapMax": 55
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 34.2,
+     "p99": 34.2,
+     "max": 34.2,
+     "sPerH": 0.06,
+     "go": "board server/trade.js:128",
+     "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+     "maxAt": {
+      "ms": 34.2,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 36,
+     "reqMax": 36,
+     "nReq": 1,
+     "gapMed": 77,
+     "gapMax": 77
+    }
+   ]
+  },
+  "d60-nip-on": {
+   "hours": 0.58,
+   "runs": [
+    "d60-nip-on-1"
+   ],
+   "perH": 893.1,
+   "sPerH": 56.67,
+   "rows": [
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 226,
+     "perH": 391.9,
+     "med": 71.5,
+     "p99": 205.1,
+     "max": 208.1,
+     "sPerH": 30.64,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 208.1,
+      "run": "d60-nip-on-1",
+      "d": 10,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 2578,
+     "reqMax": 3026,
+     "nReq": 428,
+     "gapMed": 91,
+     "gapMax": 222
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 75,
+     "perH": 130.1,
+     "med": 44.8,
+     "p99": 240.7,
+     "max": 240.7,
+     "sPerH": 7.12,
+     "go": "_t728Meta server/villages.js:23798",
+     "goText": "function _t728Meta() {",
+     "maxAt": {
+      "ms": 240.7,
+      "run": "d60-nip-on-1",
+      "d": 2,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 1876,
+     "reqMax": 3026,
+     "nReq": 92,
+     "gapMed": 66,
+     "gapMax": 201
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 68,
+     "perH": 117.9,
+     "med": 37.4,
+     "p99": 255.8,
+     "max": 255.8,
+     "sPerH": 5.22,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 255.8,
+      "run": "d60-nip-on-1",
+      "d": 0,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 99,
+     "reqMax": 2958,
+     "nReq": 41,
+     "gapMed": 61,
+     "gapMax": 285
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 26,
+     "perH": 45.1,
+     "med": 46.1,
+     "p99": 158.2,
+     "max": 158.2,
+     "sPerH": 2.78,
+     "go": "_lifeDailySteps server/villages.js:21801",
+     "goText": "function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대사(디스폰 누수 자가치유) + 신축 판단 + 작물 하루 성장",
+     "maxAt": {
+      "ms": 158.2,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "_lifeDailySteps server/villages.js:21801"
+     },
+     "reqMed": 61,
+     "reqMax": 157,
+     "nReq": 13,
+     "gapMed": 86,
+     "gapMax": 171
+    },
+    {
+     "slice": "close:caravan_sync",
+     "site": null,
+     "n": 15,
+     "perH": 26,
+     "med": 92.3,
+     "p99": 133,
+     "max": 133,
+     "sPerH": 2.11,
+     "go": "_t566OnPaved server/zone.js:524",
+     "goText": "function _t566OnPaved(cx, cy) {",
+     "maxAt": {
+      "ms": 133,
+      "run": "d60-nip-on-1",
+      "d": 20,
+      "go": "_t566OnPaved server/zone.js:524"
+     },
+     "reqMed": 2426,
+     "reqMax": 2995,
+     "nReq": 44,
+     "gapMed": 114,
+     "gapMax": 144
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 26,
+     "perH": 45.1,
+     "med": 41.9,
+     "p99": 124.2,
+     "max": 124.2,
+     "sPerH": 2.03,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 124.2,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 2516,
+     "reqMax": 3026,
+     "nReq": 80,
+     "gapMed": 58,
+     "gapMax": 135
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 19,
+     "perH": 33,
+     "med": 43.1,
+     "p99": 64.2,
+     "max": 64.2,
+     "sPerH": 1.51,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 64.2,
+      "run": "d60-nip-on-1",
+      "d": 8,
+      "go": "warTreeCellBlocked server/zone.js:6567"
+     },
+     "reqMed": 2460,
+     "reqMax": 3026,
+     "nReq": 34,
+     "gapMed": 65,
+     "gapMax": 116
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 12,
+     "perH": 20.8,
+     "med": 40.1,
+     "p99": 105.6,
+     "max": 105.6,
+     "sPerH": 1,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 105.6,
+      "run": "d60-nip-on-1",
+      "d": 20,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": 118,
+     "reqMax": 2792,
+     "nReq": 5,
+     "gapMed": 61,
+     "gapMax": 119
+    },
+    {
+     "slice": "close:terr",
+     "site": null,
+     "n": 12,
+     "perH": 20.8,
+     "med": 41.8,
+     "p99": 54.4,
+     "max": 54.4,
+     "sPerH": 0.84,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 54.4,
+      "run": "d60-nip-on-1",
+      "d": 25,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 47,
+     "reqMax": 3006,
+     "nReq": 10,
+     "gapMed": 63,
+     "gapMax": 74
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 11,
+     "perH": 19.1,
+     "med": 39.1,
+     "p99": 55.5,
+     "max": 55.5,
+     "sPerH": 0.76,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 55.5,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 65,
+     "reqMax": 69,
+     "nReq": 5,
+     "gapMed": 63,
+     "gapMax": 80
+    },
+    {
+     "slice": "close:roads",
+     "site": null,
+     "n": 5,
+     "perH": 8.7,
+     "med": 85.1,
+     "p99": 125.8,
+     "max": 125.8,
+     "sPerH": 0.72,
+     "go": "upsertRoadCell server/zone-local-db.js:596",
+     "goText": "function upsertRoadCell(zone, key, v, d) { stmtUpsertRoadCell.run(zone, key | 0, v, d | 0); }",
+     "maxAt": {
+      "ms": 125.8,
+      "run": "d60-nip-on-1",
+      "d": 7,
+      "go": "upsertRoadCell server/zone-local-db.js:596"
+     },
+     "reqMed": 128,
+     "reqMax": 151,
+     "nReq": 4,
+     "gapMed": 97,
+     "gapMax": 139
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 4,
+     "perH": 6.9,
+     "med": 36.2,
+     "p99": 306.5,
+     "max": 306.5,
+     "sPerH": 0.72,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 306.5,
+      "run": "d60-nip-on-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 71,
+     "gapMax": 76
+    },
+    {
+     "slice": "close:ore",
+     "site": null,
+     "n": 7,
+     "perH": 12.1,
+     "med": 35.6,
+     "p99": 84.9,
+     "max": 84.9,
+     "sPerH": 0.56,
+     "go": "_oreScanRow server/villages.js:7512",
+     "goText": "function _oreScanRow(vil) {",
+     "maxAt": {
+      "ms": 84.9,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "isWaterCellLocal server/terrain.js:353"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 93,
+     "gapMax": 94
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 4,
+     "perH": 6.9,
+     "med": 33.8,
+     "p99": 36.6,
+     "max": 36.6,
+     "sPerH": 0.24,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 36.6,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 82,
+     "reqMax": 82,
+     "nReq": 1,
+     "gapMed": 56,
+     "gapMax": 56
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 79.8,
+     "p99": 79.8,
+     "max": 79.8,
+     "sPerH": 0.14,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 79.8,
+      "run": "d60-nip-on-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 47.1,
+     "p99": 47.1,
+     "max": 47.1,
+     "sPerH": 0.08,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 47.1,
+      "run": "d60-nip-on-1",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 122,
+     "gapMax": 124
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 40.2,
+     "p99": 40.2,
+     "max": 40.2,
+     "sPerH": 0.07,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 40.2,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 26,
+     "reqMax": 26,
+     "nReq": 1,
+     "gapMed": 51,
+     "gapMax": 51
+    },
+    {
+     "slice": "close:econ:vil",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 36.5,
+     "p99": 36.5,
+     "max": 36.5,
+     "sPerH": 0.06,
+     "go": "_villageBody sim/economy-sim-v2.js:3214",
+     "goText": "function _villageBody(v) {",
+     "maxAt": {
+      "ms": 36.5,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "_villageBody sim/economy-sim-v2.js:3214"
+     },
+     "reqMed": 43,
+     "reqMax": 43,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "ws:village_trade",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 33.3,
+     "p99": 33.3,
+     "max": 33.3,
+     "sPerH": 0.06,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 33.3,
+      "run": "d60-nip-on-1",
+      "d": 33,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": 189,
+     "reqMax": 196,
+     "nReq": 4,
+     "gapMed": 71,
+     "gapMax": 72
+    }
+   ]
+  },
+  "d24-han-off": {
+   "hours": 1.16,
+   "runs": [
+    "d24-han-off-1",
+    "d24-han-off-2"
+   ],
+   "perH": 80,
+   "sPerH": 6.56,
+   "rows": [
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 22,
+     "perH": 18.9,
+     "med": 45.9,
+     "p99": 369.1,
+     "max": 369.1,
+     "sPerH": 1.71,
+     "go": "activateChunk server/zone.js:959",
+     "goText": "function activateChunk(cx, cy) {",
+     "maxAt": {
+      "ms": 369.1,
+      "run": "d24-han-off-2",
+      "d": 1,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 107,
+     "reqMax": 1996,
+     "nReq": 10,
+     "gapMed": 93,
+     "gapMax": 392
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 20,
+     "perH": 17.2,
+     "med": 39.7,
+     "p99": 83.2,
+     "max": 83.2,
+     "sPerH": 0.8,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 83.2,
+      "run": "d24-han-off-1",
+      "d": 1,
+      "go": "_t427Reach server/villages.js:17713"
+     },
+     "reqMed": 182,
+     "reqMax": 300,
+     "nReq": 20,
+     "gapMed": 64,
+     "gapMax": 92
+    },
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 1,
+     "perH": 0.9,
+     "med": 923.9,
+     "p99": 923.9,
+     "max": 923.9,
+     "sPerH": 0.79,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 923.9,
+      "run": "d24-han-off-2",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 8,
+     "perH": 6.9,
+     "med": 62,
+     "p99": 315,
+     "max": 315,
+     "sPerH": 0.79,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 315,
+      "run": "d24-han-off-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 78,
+     "gapMax": 106
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 14,
+     "perH": 12,
+     "med": 45.4,
+     "p99": 108.5,
+     "max": 108.5,
+     "sPerH": 0.67,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 108.5,
+      "run": "d24-han-off-2",
+      "d": 2,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 1753,
+     "reqMax": 1996,
+     "nReq": 63,
+     "gapMed": 76,
+     "gapMax": 109
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 7,
+     "perH": 6,
+     "med": 90.1,
+     "p99": 130.4,
+     "max": 130.4,
+     "sPerH": 0.53,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 130.4,
+      "run": "d24-han-off-2",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 1753,
+     "reqMax": 1996,
+     "nReq": 31,
+     "gapMed": 104,
+     "gapMax": 146
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 4,
+     "perH": 3.4,
+     "med": 87,
+     "p99": 211.9,
+     "max": 211.9,
+     "sPerH": 0.36,
+     "go": "ensureShelter server/villages.js:18524",
+     "goText": "function ensureShelter(vid, arrive) {",
+     "maxAt": {
+      "ms": 211.9,
+      "run": "d24-han-off-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 903,
+     "reqMax": 1996,
+     "nReq": 19,
+     "gapMed": 103,
+     "gapMax": 212
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 3,
+     "perH": 2.6,
+     "med": 93.5,
+     "p99": 201.7,
+     "max": 201.7,
+     "sPerH": 0.33,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 201.7,
+      "run": "d24-han-off-1",
+      "d": 1,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 225,
+     "reqMax": 225,
+     "nReq": 2,
+     "gapMed": 125,
+     "gapMax": 209
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 5,
+     "perH": 4.3,
+     "med": 39.7,
+     "p99": 86,
+     "max": 86,
+     "sPerH": 0.21,
+     "go": "serializeEcon server/villages.js:1946",
+     "goText": "function serializeEcon(v) {",
+     "maxAt": {
+      "ms": 86,
+      "run": "d24-han-off-2",
+      "d": 2,
+      "go": "serializeEcon server/villages.js:1946"
+     },
+     "reqMed": 903,
+     "reqMax": 1945,
+     "nReq": 11,
+     "gapMed": 58,
+     "gapMax": 59
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 2,
+     "perH": 1.7,
+     "med": 61.8,
+     "p99": 61.8,
+     "max": 61.8,
+     "sPerH": 0.1,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 61.8,
+      "run": "d24-han-off-2",
+      "d": 3,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 47,
+     "reqMax": 47,
+     "nReq": 1,
+     "gapMed": 89,
+     "gapMax": 90
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 2,
+     "perH": 1.7,
+     "med": 51.1,
+     "p99": 51.1,
+     "max": 51.1,
+     "sPerH": 0.08,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 51.1,
+      "run": "d24-han-off-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 2,
+     "perH": 1.7,
+     "med": 61.8,
+     "p99": 61.8,
+     "max": 61.8,
+     "sPerH": 0.08,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 61.8,
+      "run": "d24-han-off-1",
+      "d": 0,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 45,
+     "reqMax": 45,
+     "nReq": 1,
+     "gapMed": 71,
+     "gapMax": 71
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 53.2,
+     "p99": 53.2,
+     "max": 53.2,
+     "sPerH": 0.05,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 53.2,
+      "run": "d24-han-off-2",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": 75,
+     "reqMax": 75,
+     "nReq": 2,
+     "gapMed": 63,
+     "gapMax": 63
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 43.9,
+     "p99": 43.9,
+     "max": 43.9,
+     "sPerH": 0.04,
+     "go": "_caravanArrive sim/economy-sim-v2.js:2504",
+     "goText": "function _caravanArrive(world, c, day) {",
+     "maxAt": {
+      "ms": 43.9,
+      "run": "d24-han-off-2",
+      "d": 3,
+      "go": "_caravanArrive sim/economy-sim-v2.js:2504"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 53,
+     "gapMax": 53
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 34.3,
+     "p99": 34.3,
+     "max": 34.3,
+     "sPerH": 0.03,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 34.3,
+      "run": "d24-han-off-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 71,
+     "reqMax": 71,
+     "nReq": 1,
+     "gapMed": 51,
+     "gapMax": 51
+    }
+   ]
+  },
+  "d24-han-on": {
+   "hours": 1.16,
+   "runs": [
+    "d24-han-on-1",
+    "d24-han-on-2"
+   ],
+   "perH": 80,
+   "sPerH": 7.1,
+   "rows": [
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 2,
+     "perH": 1.7,
+     "med": 1007.9,
+     "p99": 1007.9,
+     "max": 1007.9,
+     "sPerH": 1.62,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 1007.9,
+      "run": "d24-han-on-1",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 23,
+     "perH": 19.8,
+     "med": 45.2,
+     "p99": 342.5,
+     "max": 342.5,
+     "sPerH": 1.56,
+     "go": "activateChunk server/zone.js:959",
+     "goText": "function activateChunk(cx, cy) {",
+     "maxAt": {
+      "ms": 342.5,
+      "run": "d24-han-on-1",
+      "d": 0,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 39,
+     "reqMax": 97,
+     "nReq": 6,
+     "gapMed": 73,
+     "gapMax": 359
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 24,
+     "perH": 20.6,
+     "med": 42.4,
+     "p99": 110.2,
+     "max": 110.2,
+     "sPerH": 1.05,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 110.2,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "queryRect server/quadtree.js:67"
+     },
+     "reqMed": 184,
+     "reqMax": 267,
+     "nReq": 34,
+     "gapMed": 69,
+     "gapMax": 115
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 7,
+     "perH": 6,
+     "med": 45.1,
+     "p99": 304.5,
+     "max": 304.5,
+     "sPerH": 0.7,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 304.5,
+      "run": "d24-han-on-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 74,
+     "gapMax": 91
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 12,
+     "perH": 10.3,
+     "med": 50.7,
+     "p99": 139.5,
+     "max": 139.5,
+     "sPerH": 0.69,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 139.5,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 1920,
+     "reqMax": 2259,
+     "nReq": 56,
+     "gapMed": 73,
+     "gapMax": 149
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 7,
+     "perH": 6,
+     "med": 72.7,
+     "p99": 156.3,
+     "max": 156.3,
+     "sPerH": 0.52,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 156.3,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 1920,
+     "reqMax": 2259,
+     "nReq": 31,
+     "gapMed": 111,
+     "gapMax": 170
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 3,
+     "perH": 2.6,
+     "med": 50.4,
+     "p99": 237.6,
+     "max": 237.6,
+     "sPerH": 0.28,
+     "go": "pickShelterSpot server/villages.js:18495",
+     "goText": "function pickShelterSpot(vid, arrive) {",
+     "maxAt": {
+      "ms": 237.6,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "pickShelterSpot server/villages.js:18495"
+     },
+     "reqMed": 787,
+     "reqMax": 2259,
+     "nReq": 15,
+     "gapMed": 238,
+     "gapMax": 238
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 4,
+     "perH": 3.4,
+     "med": 47,
+     "p99": 98.5,
+     "max": 98.5,
+     "sPerH": 0.19,
+     "go": "serializeEcon server/villages.js:1946",
+     "goText": "function serializeEcon(v) {",
+     "maxAt": {
+      "ms": 98.5,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "serializeEcon server/villages.js:1946"
+     },
+     "reqMed": 1602,
+     "reqMax": 2259,
+     "nReq": 10,
+     "gapMed": 79,
+     "gapMax": 80
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 2,
+     "perH": 1.7,
+     "med": 52.5,
+     "p99": 52.5,
+     "max": 52.5,
+     "sPerH": 0.08,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 52.5,
+      "run": "d24-han-on-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 74.2,
+     "p99": 74.2,
+     "max": 74.2,
+     "sPerH": 0.06,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 74.2,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 1602,
+     "reqMax": 1602,
+     "nReq": 2,
+     "gapMed": 85,
+     "gapMax": 86
+    },
+    {
+     "slice": "ws:village_view",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 72.5,
+     "p99": 72.5,
+     "max": 72.5,
+     "sPerH": 0.06,
+     "go": "board server/trade.js:128",
+     "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+     "maxAt": {
+      "ms": 72.5,
+      "run": "d24-han-on-1",
+      "d": 0,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 80,
+     "reqMax": 80,
+     "nReq": 1,
+     "gapMed": 95,
+     "gapMax": 95
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 54.9,
+     "p99": 54.9,
+     "max": 54.9,
+     "sPerH": 0.05,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 54.9,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": 2259,
+     "reqMax": 2259,
+     "nReq": 2,
+     "gapMed": 67,
+     "gapMax": 67
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 52.6,
+     "p99": 52.6,
+     "max": 52.6,
+     "sPerH": 0.05,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 52.6,
+      "run": "d24-han-on-2",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 85,
+     "gapMax": 85
+    },
+    {
+     "slice": "ws:village_trade",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 53.8,
+     "p99": 53.8,
+     "max": 53.8,
+     "sPerH": 0.05,
+     "go": "isCrop server/crops.js:95",
+     "goText": "function isCrop(item) { return Object.prototype.hasOwnProperty.call(CROPS, item); }",
+     "maxAt": {
+      "ms": 53.8,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "isCrop server/crops.js:95"
+     },
+     "reqMed": 68,
+     "reqMax": 68,
+     "nReq": 1,
+     "gapMed": 84,
+     "gapMax": 84
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 43.6,
+     "p99": 43.6,
+     "max": 43.6,
+     "sPerH": 0.04,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 43.6,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 74,
+     "gapMax": 75
+    },
+    {
+     "slice": "ws:chat",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 42.4,
+     "p99": 42.4,
+     "max": 42.4,
+     "sPerH": 0.04,
+     "go": "rawSend server/zone.js:21659",
+     "goText": "function rawSend(ws, str) {",
+     "maxAt": {
+      "ms": 42.4,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "rawSend server/zone.js:21659"
+     },
+     "reqMed": 8,
+     "reqMax": 8,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 44.4,
+     "p99": 44.4,
+     "max": 44.4,
+     "sPerH": 0.04,
+     "go": "updateVillageState server/zone-local-db.js:838",
+     "goText": "function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population",
+     "maxAt": {
+      "ms": 44.4,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "updateVillageState server/zone-local-db.js:838"
+     },
+     "reqMed": 50,
+     "reqMax": 50,
+     "nReq": 2,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 1,
+     "perH": 0.9,
+     "med": 34,
+     "p99": 34,
+     "max": 34,
+     "sPerH": 0.03,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 34,
+      "run": "d24-han-on-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    }
+   ]
+  },
+  "d24-nip-off": {
+   "hours": 0.58,
+   "runs": [
+    "d24-nip-off-1"
+   ],
+   "perH": 79.3,
+   "sPerH": 4.59,
+   "rows": [
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 25,
+     "perH": 43.1,
+     "med": 37.5,
+     "p99": 235,
+     "max": 235,
+     "sPerH": 2.04,
+     "go": "activateChunk server/zone.js:959",
+     "goText": "function activateChunk(cx, cy) {",
+     "maxAt": {
+      "ms": 235,
+      "run": "d24-nip-off-1",
+      "d": 0,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 53,
+     "reqMax": 74,
+     "nReq": 6,
+     "gapMed": 63,
+     "gapMax": 258
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 72.7,
+     "p99": 179.1,
+     "max": 179.1,
+     "sPerH": 0.55,
+     "go": "ensureShelter server/villages.js:18524",
+     "goText": "function ensureShelter(vid, arrive) {",
+     "maxAt": {
+      "ms": 179.1,
+      "run": "d24-nip-off-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 661,
+     "reqMax": 723,
+     "nReq": 9,
+     "gapMed": 181,
+     "gapMax": 181
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 99.3,
+     "p99": 155.4,
+     "max": 155.4,
+     "sPerH": 0.53,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 155.4,
+      "run": "d24-nip-off-1",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 723,
+     "reqMax": 723,
+     "nReq": 5,
+     "gapMed": 114,
+     "gapMax": 171
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 1,
+     "perH": 1.7,
+     "med": 241.7,
+     "p99": 241.7,
+     "max": 241.7,
+     "sPerH": 0.42,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 241.7,
+      "run": "d24-nip-off-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 4,
+     "perH": 6.9,
+     "med": 45.3,
+     "p99": 50.6,
+     "max": 50.6,
+     "sPerH": 0.3,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 50.6,
+      "run": "d24-nip-off-1",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 723,
+     "reqMax": 723,
+     "nReq": 8,
+     "gapMed": 53,
+     "gapMax": 53
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 2,
+     "perH": 3.4,
+     "med": 85.3,
+     "p99": 85.3,
+     "max": 85.3,
+     "sPerH": 0.23,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 85.3,
+      "run": "d24-nip-off-1",
+      "d": 1,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 661,
+     "reqMax": 713,
+     "nReq": 3,
+     "gapMed": 91,
+     "gapMax": 91
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 46.7,
+     "p99": 50.5,
+     "max": 50.5,
+     "sPerH": 0.23,
+     "go": "serializeEcon server/villages.js:1946",
+     "goText": "function serializeEcon(v) {",
+     "maxAt": {
+      "ms": 50.5,
+      "run": "d24-nip-off-1",
+      "d": 2,
+      "go": "serializeEcon server/villages.js:1946"
+     },
+     "reqMed": 617,
+     "reqMax": 723,
+     "nReq": 8,
+     "gapMed": 65,
+     "gapMax": 68
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 34.4,
+     "p99": 34.6,
+     "max": 34.6,
+     "sPerH": 0.18,
+     "go": "_huntBandBuild server/villages.js:20510",
+     "goText": "function _huntBandBuild(vil) {",
+     "maxAt": {
+      "ms": 34.6,
+      "run": "d24-nip-off-1",
+      "d": 1,
+      "go": "_huntBandBuild server/villages.js:20510"
+     },
+     "reqMed": 97,
+     "reqMax": 97,
+     "nReq": 2,
+     "gapMed": 62,
+     "gapMax": 62
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 2,
+     "perH": 3.4,
+     "med": 38.5,
+     "p99": 38.5,
+     "max": 38.5,
+     "sPerH": 0.13,
+     "go": "pathStep sim/path-core.js:474",
+     "goText": "function pathStep(S, budgetNodes) { return _searchStep(S, budgetNodes | 0); }",
+     "maxAt": {
+      "ms": 38.5,
+      "run": "d24-nip-off-1",
+      "d": 1,
+      "go": "pathStep sim/path-core.js:474"
+     },
+     "reqMed": 63,
+     "reqMax": 63,
+     "nReq": 1,
+     "gapMed": 67,
+     "gapMax": 67
+    }
+   ]
+  },
+  "d24-nip-on": {
+   "hours": 0.58,
+   "runs": [
+    "d24-nip-on-1"
+   ],
+   "perH": 81,
+   "sPerH": 4.73,
+   "rows": [
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 28,
+     "perH": 48.3,
+     "med": 39.1,
+     "p99": 192.6,
+     "max": 192.6,
+     "sPerH": 2.37,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 192.6,
+      "run": "d24-nip-on-1",
+      "d": 0,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 42,
+     "reqMax": 53,
+     "nReq": 6,
+     "gapMed": 64,
+     "gapMax": 214
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 68.6,
+     "p99": 169.6,
+     "max": 169.6,
+     "sPerH": 0.49,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 169.6,
+      "run": "d24-nip-on-1",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 924,
+     "reqMax": 947,
+     "nReq": 10,
+     "gapMed": 79,
+     "gapMax": 184
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 48,
+     "p99": 197.7,
+     "max": 197.7,
+     "sPerH": 0.48,
+     "go": "ensureShelter server/villages.js:18524",
+     "goText": "function ensureShelter(vid, arrive) {",
+     "maxAt": {
+      "ms": 197.7,
+      "run": "d24-nip-on-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 873,
+     "reqMax": 1120,
+     "nReq": 14,
+     "gapMed": 199,
+     "gapMax": 200
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 1,
+     "perH": 1.7,
+     "med": 255.9,
+     "p99": 255.9,
+     "max": 255.9,
+     "sPerH": 0.44,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 255.9,
+      "run": "d24-nip-on-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 41.3,
+     "p99": 81,
+     "max": 81,
+     "sPerH": 0.28,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 81,
+      "run": "d24-nip-on-1",
+      "d": 2,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 873,
+     "reqMax": 1120,
+     "nReq": 9,
+     "gapMed": 70,
+     "gapMax": 70
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 49.5,
+     "p99": 52.4,
+     "max": 52.4,
+     "sPerH": 0.24,
+     "go": "_t661ReturnPts server/villages.js:6265",
+     "goText": "function _t661ReturnPts(body) {",
+     "maxAt": {
+      "ms": 52.4,
+      "run": "d24-nip-on-1",
+      "d": 2,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 924,
+     "reqMax": 947,
+     "nReq": 9,
+     "gapMed": 56,
+     "gapMax": 56
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 3,
+     "perH": 5.2,
+     "med": 40.6,
+     "p99": 41,
+     "max": 41,
+     "sPerH": 0.2,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 41,
+      "run": "d24-nip-on-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 53,
+     "reqMax": 53,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 57.4,
+     "p99": 57.4,
+     "max": 57.4,
+     "sPerH": 0.1,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 57.4,
+      "run": "d24-nip-on-1",
+      "d": 1,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 1120,
+     "reqMax": 1120,
+     "nReq": 2,
+     "gapMed": 73,
+     "gapMax": 73
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 34.7,
+     "p99": 34.7,
+     "max": 34.7,
+     "sPerH": 0.06,
+     "go": "_huntBandBuild server/villages.js:20510",
+     "goText": "function _huntBandBuild(vil) {",
+     "maxAt": {
+      "ms": 34.7,
+      "run": "d24-nip-on-1",
+      "d": 1,
+      "go": "_huntBandBuild server/villages.js:20510"
+     },
+     "reqMed": 52,
+     "reqMax": 52,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 1,
+     "perH": 1.7,
+     "med": 35.4,
+     "p99": 35.4,
+     "max": 35.4,
+     "sPerH": 0.06,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 35.4,
+      "run": "d24-nip-on-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 54,
+     "gapMax": 54
+    }
+   ]
+  },
+  "d60-all-off": {
+   "hours": 1.22,
+   "runs": [
+    "d60-han-off-1",
+    "d60-han-off-2",
+    "d60-nip-off-1"
+   ],
+   "perH": 803.6,
+   "sPerH": 196.64,
+   "rows": [
+    {
+     "slice": "close:bandit",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 168558.9,
+     "p99": 168558.9,
+     "max": 168558.9,
+     "sPerH": 137.94,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 168558.9,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 10,
+     "gapMed": 168560,
+     "gapMax": 168560
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 370,
+     "perH": 302.8,
+     "med": 70,
+     "p99": 416.3,
+     "max": 490.6,
+     "sPerH": 25.03,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 490.6,
+      "run": "d60-han-off-1",
+      "d": 4,
+      "go": "_walkCellBlocked server/villages.js:5610"
+     },
+     "reqMed": 2410,
+     "reqMax": 3106,
+     "nReq": 1014,
+     "gapMed": 86,
+     "gapMax": 506
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 101,
+     "perH": 82.7,
+     "med": 42.2,
+     "p99": 1303.3,
+     "max": 1809.8,
+     "sPerH": 6.42,
+     "go": "board server/trade.js:128",
+     "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+     "maxAt": {
+      "ms": 1809.8,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 1633,
+     "reqMax": 3106,
+     "nReq": 152,
+     "gapMed": 62,
+     "gapMax": 1826
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 85,
+     "perH": 69.6,
+     "med": 38.6,
+     "p99": 538.9,
+     "max": 538.9,
+     "sPerH": 4.03,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 538.9,
+      "run": "d60-han-off-2",
+      "d": 1593,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 2604,
+     "reqMax": 90000,
+     "nReq": 44,
+     "gapMed": 67,
+     "gapMax": 455
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 88,
+     "perH": 72,
+     "med": 43.8,
+     "p99": 414,
+     "max": 414,
+     "sPerH": 3.97,
+     "go": "_t661ReturnPts server/villages.js:6265",
+     "goText": "function _t661ReturnPts(body) {",
+     "maxAt": {
+      "ms": 414,
+      "run": "d60-han-off-1",
+      "d": 8,
+      "go": "_walkCellBlocked server/villages.js:5610"
+     },
+     "reqMed": 1897,
+     "reqMax": 3095,
+     "nReq": 300,
+     "gapMed": 62,
+     "gapMax": 419
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 63,
+     "perH": 51.6,
+     "med": 56.3,
+     "p99": 135.1,
+     "max": 135.1,
+     "sPerH": 3.08,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 135.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 1957,
+     "reqMax": 3106,
+     "nReq": 231,
+     "gapMed": 70,
+     "gapMax": 136
+    },
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 2,
+     "perH": 1.6,
+     "med": 1884.8,
+     "p99": 1884.8,
+     "max": 1884.8,
+     "sPerH": 2.93,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 1884.8,
+      "run": "d60-nip-off-1",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 53,
+     "perH": 43.4,
+     "med": 43.6,
+     "p99": 114.3,
+     "max": 114.3,
+     "sPerH": 2.14,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 114.3,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 1355,
+     "reqMax": 90000,
+     "nReq": 41,
+     "gapMed": 68,
+     "gapMax": 114
+    },
+    {
+     "slice": "close:wx",
+     "site": null,
+     "n": 28,
+     "perH": 22.9,
+     "med": 88.6,
+     "p99": 152.3,
+     "max": 152.3,
+     "sPerH": 1.99,
+     "go": "territoryBoundary server/villages.js:3610",
+     "goText": "function territoryBoundary(territory, ccx, ccy) {",
+     "maxAt": {
+      "ms": 152.3,
+      "run": "d60-nip-off-1",
+      "d": 26,
+      "go": "territoryBoundary server/villages.js:3610"
+     },
+     "reqMed": 2575,
+     "reqMax": 90000,
+     "nReq": 51,
+     "gapMed": 103,
+     "gapMax": 167
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 53,
+     "perH": 43.4,
+     "med": 39.2,
+     "p99": 119.5,
+     "max": 119.5,
+     "sPerH": 1.89,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 119.5,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "_lifeSiteFilters server/villages.js:17935"
+     },
+     "reqMed": 96,
+     "reqMax": 90000,
+     "nReq": 41,
+     "gapMed": 65,
+     "gapMax": 121
+    },
+    {
+     "slice": "close:terr",
+     "site": null,
+     "n": 46,
+     "perH": 37.6,
+     "med": 37.9,
+     "p99": 66.7,
+     "max": 66.7,
+     "sPerH": 1.51,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 66.7,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 2684,
+     "reqMax": 90000,
+     "nReq": 54,
+     "gapMed": 53,
+     "gapMax": 55
+    },
+    {
+     "slice": "close:roads",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 1704.9,
+     "p99": 1704.9,
+     "max": 1704.9,
+     "sPerH": 1.4,
+     "go": "villageOfCell server/villages.js:18539",
+     "goText": "function villageOfCell(cx, cy) {",
+     "maxAt": {
+      "ms": 1704.9,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "villageOfCell server/villages.js:18539"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 5,
+     "gapMed": 168560,
+     "gapMax": 168560
+    },
+    {
+     "slice": "close:caravan_sync",
+     "site": null,
+     "n": 23,
+     "perH": 18.8,
+     "med": 42.4,
+     "p99": 152.1,
+     "max": 152.1,
+     "sPerH": 1.05,
+     "go": "stampCell server/roads.js:116",
+     "goText": "function stampCell(cx, cy) { // +1 답압(랩 roadStamp verbatim) — 등급 반환",
+     "maxAt": {
+      "ms": 152.1,
+      "run": "d60-nip-off-1",
+      "d": 28,
+      "go": "stampCell server/roads.js:116"
+     },
+     "reqMed": 2410,
+     "reqMax": 90000,
+     "nReq": 82,
+     "gapMed": 63,
+     "gapMax": 152
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 11,
+     "perH": 9,
+     "med": 54.7,
+     "p99": 342.3,
+     "max": 342.3,
+     "sPerH": 1.05,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 342.3,
+      "run": "d60-han-off-2",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 75,
+     "gapMax": 95
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 26,
+     "perH": 21.3,
+     "med": 46.2,
+     "p99": 72.6,
+     "max": 72.6,
+     "sPerH": 1,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 72.6,
+      "run": "d60-han-off-1",
+      "d": 22,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": 1632,
+     "reqMax": 90000,
+     "nReq": 24,
+     "gapMed": 60,
+     "gapMax": 77
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 9,
+     "perH": 7.4,
+     "med": 43.5,
+     "p99": 65.1,
+     "max": 65.1,
+     "sPerH": 0.34,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 65.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 57,
+     "reqMax": 1808,
+     "nReq": 4,
+     "gapMed": 71,
+     "gapMax": 1705
+    },
+    {
+     "slice": "close:ore",
+     "site": null,
+     "n": 7,
+     "perH": 5.7,
+     "med": 47.2,
+     "p99": 92.1,
+     "max": 92.1,
+     "sPerH": 0.32,
+     "go": "_oreScanRow server/villages.js:7512",
+     "goText": "function _oreScanRow(vil) {",
+     "maxAt": {
+      "ms": 92.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "_oreScanRow server/villages.js:7512"
+     },
+     "reqMed": 189,
+     "reqMax": 189,
+     "nReq": 3,
+     "gapMed": 90,
+     "gapMax": 100
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 4,
+     "perH": 3.3,
+     "med": 47.7,
+     "p99": 53.1,
+     "max": 53.1,
+     "sPerH": 0.14,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 53.1,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 123,
+     "reqMax": 123,
+     "nReq": 2,
+     "gapMed": 63,
+     "gapMax": 80
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 3,
+     "perH": 2.5,
+     "med": 51.1,
+     "p99": 72.2,
+     "max": 72.2,
+     "sPerH": 0.13,
+     "go": "updateVillageState server/zone-local-db.js:838",
+     "goText": "function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population",
+     "maxAt": {
+      "ms": 72.2,
+      "run": "d60-han-off-2",
+      "d": 1593,
+      "go": "updateVillageState server/zone-local-db.js:838"
+     },
+     "reqMed": 54,
+     "reqMax": 69,
+     "nReq": 3,
+     "gapMed": 77,
+     "gapMax": 111
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 2,
+     "perH": 1.6,
+     "med": 82.3,
+     "p99": 82.3,
+     "max": 82.3,
+     "sPerH": 0.1,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 82.3,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 87,
+     "gapMax": 89
+    },
+    {
+     "slice": "roads.onGameTick",
+     "site": null,
+     "n": 2,
+     "perH": 1.6,
+     "med": 37.7,
+     "p99": 37.7,
+     "max": 37.7,
+     "sPerH": 0.06,
+     "go": "_flushStep server/roads.js:468",
+     "goText": "function _flushStep(budgetMs) {",
+     "maxAt": {
+      "ms": 37.7,
+      "run": "d60-nip-off-1",
+      "d": 5,
+      "go": "_flushStep server/roads.js:468"
+     },
+     "reqMed": 60,
+     "reqMax": 60,
+     "nReq": 1,
+     "gapMed": 58,
+     "gapMax": 59
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 56.2,
+     "p99": 56.2,
+     "max": 56.2,
+     "sPerH": 0.05,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 56.2,
+      "run": "d60-han-off-1",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 82,
+     "gapMax": 82
+    },
+    {
+     "slice": "close:econ:vil",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 39.7,
+     "p99": 39.7,
+     "max": 39.7,
+     "sPerH": 0.03,
+     "go": "g server/villages.js:13343",
+     "goText": "const addP = (p) => (n, f, sub, sf) => { const g = () => { _t731Mark(W, p, sub || n); return f(); }; J.push(su",
+     "maxAt": {
+      "ms": 39.7,
+      "run": "d60-nip-off-1",
+      "d": 1,
+      "go": "g server/villages.js:13343"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 38.1,
+     "p99": 38.1,
+     "max": 38.1,
+     "sPerH": 0.03,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 38.1,
+      "run": "d60-han-off-2",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "ws:village_view",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 37.8,
+     "p99": 37.8,
+     "max": 37.8,
+     "sPerH": 0.03,
+     "go": "visibleEvents server/events.js:1194",
+     "goText": "function visibleEvents(vid, opts) {",
+     "maxAt": {
+      "ms": 37.8,
+      "run": "d60-han-off-2",
+      "d": 1594,
+      "go": "visibleEvents server/events.js:1194"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 5,
+     "gapMed": null,
+     "gapMax": null
+    }
+   ]
+  },
+  "d60-all-on": {
+   "hours": 1.22,
+   "runs": [
+    "d60-han-on-1",
+    "d60-han-on-2",
+    "d60-nip-on-1"
+   ],
+   "perH": 839.9,
+   "sPerH": 197.06,
+   "rows": [
+    {
+     "slice": "close:bandit",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 167646.5,
+     "p99": 167646.5,
+     "max": 167646.5,
+     "sPerH": 137.77,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 167646.5,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 10,
+     "gapMed": 167648,
+     "gapMax": 167648
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 422,
+     "perH": 346.8,
+     "med": 69,
+     "p99": 255.1,
+     "max": 4384.4,
+     "sPerH": 31.47,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 4384.4,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 2530,
+     "reqMax": 90000,
+     "nReq": 867,
+     "gapMed": 85,
+     "gapMax": 525
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 124,
+     "perH": 101.9,
+     "med": 44.1,
+     "p99": 180.7,
+     "max": 240.7,
+     "sPerH": 5.26,
+     "go": "_t728Meta server/villages.js:23798",
+     "goText": "function _t728Meta() {",
+     "maxAt": {
+      "ms": 240.7,
+      "run": "d60-nip-on-1",
+      "d": 2,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 1518,
+     "reqMax": 90000,
+     "nReq": 154,
+     "gapMed": 65,
+     "gapMax": 201
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 108,
+     "perH": 88.8,
+     "med": 42.7,
+     "p99": 119.4,
+     "max": 122.9,
+     "sPerH": 4.24,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 122.9,
+      "run": "d60-han-on-1",
+      "d": 13,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 2239,
+     "reqMax": 3026,
+     "nReq": 208,
+     "gapMed": 65,
+     "gapMax": 186
+    },
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 89,
+     "perH": 73.1,
+     "med": 38.1,
+     "p99": 426.2,
+     "max": 426.2,
+     "sPerH": 3.99,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 426.2,
+      "run": "d60-han-on-2",
+      "d": 1597,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 102,
+     "reqMax": 2958,
+     "nReq": 44,
+     "gapMed": 63,
+     "gapMax": 347
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 81,
+     "perH": 66.6,
+     "med": 40.9,
+     "p99": 208.2,
+     "max": 208.2,
+     "sPerH": 3.58,
+     "go": "_lifeDailySteps server/villages.js:21801",
+     "goText": "function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대사(디스폰 누수 자가치유) + 신축 판단 + 작물 하루 성장",
+     "maxAt": {
+      "ms": 208.2,
+      "run": "d60-han-on-1",
+      "d": 1,
+      "go": "straightPathClear server/zone.js:4798"
+     },
+     "reqMed": 57,
+     "reqMax": 90000,
+     "nReq": 53,
+     "gapMed": 66,
+     "gapMax": 225
+    },
+    {
+     "slice": "close:roads",
+     "site": null,
+     "n": 11,
+     "perH": 9,
+     "med": 85.1,
+     "p99": 2002.3,
+     "max": 2002.3,
+     "sPerH": 2.48,
+     "go": "villageOfCell server/villages.js:18539",
+     "goText": "function villageOfCell(cx, cy) {",
+     "maxAt": {
+      "ms": 2002.3,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "villageOfCell server/villages.js:18539"
+     },
+     "reqMed": 90000,
+     "reqMax": 90000,
+     "nReq": 16,
+     "gapMed": 97,
+     "gapMax": 167648
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 42,
+     "perH": 34.5,
+     "med": 41.9,
+     "p99": 152.1,
+     "max": 152.1,
+     "sPerH": 1.64,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 152.1,
+      "run": "d60-han-on-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 2423,
+     "reqMax": 90000,
+     "nReq": 143,
+     "gapMed": 58,
+     "gapMax": 164
+    },
+    {
+     "slice": "close:caravan_sync",
+     "site": null,
+     "n": 25,
+     "perH": 20.5,
+     "med": 68,
+     "p99": 156.6,
+     "max": 156.6,
+     "sPerH": 1.54,
+     "go": "_t566OnPaved server/zone.js:524",
+     "goText": "function _t566OnPaved(cx, cy) {",
+     "maxAt": {
+      "ms": 156.6,
+      "run": "d60-han-on-1",
+      "d": 24,
+      "go": "_t566OnPaved server/zone.js:524"
+     },
+     "reqMed": 2423,
+     "reqMax": 2995,
+     "nReq": 72,
+     "gapMed": 87,
+     "gapMax": 160
+    },
+    {
+     "slice": "close:terr",
+     "site": null,
+     "n": 38,
+     "perH": 31.2,
+     "med": 37.3,
+     "p99": 71.7,
+     "max": 71.7,
+     "sPerH": 1.29,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 71.7,
+      "run": "d60-han-on-2",
+      "d": 1599,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 2995,
+     "reqMax": 90000,
+     "nReq": 54,
+     "gapMed": 59,
+     "gapMax": 82
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 28,
+     "perH": 23,
+     "med": 50,
+     "p99": 105.6,
+     "max": 105.6,
+     "sPerH": 1.18,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 105.6,
+      "run": "d60-nip-on-1",
+      "d": 20,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": 2241,
+     "reqMax": 2853,
+     "nReq": 12,
+     "gapMed": 70,
+     "gapMax": 119
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 13,
+     "perH": 10.7,
+     "med": 49.5,
+     "p99": 331.1,
+     "max": 331.1,
+     "sPerH": 1.08,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 331.1,
+      "run": "d60-han-on-2",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 81,
+     "gapMax": 93
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 16,
+     "perH": 13.1,
+     "med": 39.1,
+     "p99": 67.1,
+     "max": 67.1,
+     "sPerH": 0.54,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 67.1,
+      "run": "d60-han-on-2",
+      "d": 1598,
+      "go": "head sim/economy-sim-v2.js:3189"
+     },
+     "reqMed": 69,
+     "reqMax": 90000,
+     "nReq": 11,
+     "gapMed": 63,
+     "gapMax": 2005
+    },
+    {
+     "slice": "close:ore",
+     "site": null,
+     "n": 7,
+     "perH": 5.8,
+     "med": 35.6,
+     "p99": 84.9,
+     "max": 84.9,
+     "sPerH": 0.27,
+     "go": "_oreScanRow server/villages.js:7512",
+     "goText": "function _oreScanRow(vil) {",
+     "maxAt": {
+      "ms": 84.9,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "isWaterCellLocal server/terrain.js:353"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 93,
+     "gapMax": 94
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 5,
+     "perH": 4.1,
+     "med": 33.8,
+     "p99": 36.6,
+     "max": 36.6,
+     "sPerH": 0.14,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 36.6,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 82,
+     "reqMax": 82,
+     "nReq": 1,
+     "gapMed": 56,
+     "gapMax": 56
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 3,
+     "perH": 2.5,
+     "med": 47.1,
+     "p99": 86.3,
+     "max": 86.3,
+     "sPerH": 0.14,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 86.3,
+      "run": "d60-han-on-1",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": 208,
+     "reqMax": 208,
+     "nReq": 2,
+     "gapMed": 122,
+     "gapMax": 132
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 2,
+     "perH": 1.6,
+     "med": 79.8,
+     "p99": 79.8,
+     "max": 79.8,
+     "sPerH": 0.11,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 79.8,
+      "run": "d60-nip-on-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 117.6,
+     "p99": 117.6,
+     "max": 117.6,
+     "sPerH": 0.1,
+     "go": "pathStep sim/path-core.js:474",
+     "goText": "function pathStep(S, budgetNodes) { return _searchStep(S, budgetNodes | 0); }",
+     "maxAt": {
+      "ms": 117.6,
+      "run": "d60-han-on-1",
+      "d": 12,
+      "go": "pathStep sim/path-core.js:474"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 133,
+     "gapMax": 133
+    },
+    {
+     "slice": "roads.onGameTick",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 101.6,
+     "p99": 101.6,
+     "max": 101.6,
+     "sPerH": 0.08,
+     "go": "_flushStepLazy server/roads.js:506",
+     "goText": "function _flushStepLazy(F, budgetMs) {",
+     "maxAt": {
+      "ms": 101.6,
+      "run": "d60-han-on-1",
+      "d": 10,
+      "go": "_flushStepLazy server/roads.js:506"
+     },
+     "reqMed": 208,
+     "reqMax": 208,
+     "nReq": 1,
+     "gapMed": 132,
+     "gapMax": 132
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 2,
+     "perH": 1.6,
+     "med": 50,
+     "p99": 50,
+     "max": 50,
+     "sPerH": 0.07,
+     "go": "_vilRowSave server/villages.js:18561",
+     "goText": "function _vilRowSave(v, S, mark) {",
+     "maxAt": {
+      "ms": 50,
+      "run": "d60-han-on-2",
+      "d": 1597,
+      "go": "_vilRowSave server/villages.js:18561"
+     },
+     "reqMed": 64,
+     "reqMax": 64,
+     "nReq": 2,
+     "gapMed": 80,
+     "gapMax": 80
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 40.2,
+     "p99": 40.2,
+     "max": 40.2,
+     "sPerH": 0.03,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 40.2,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 26,
+     "reqMax": 26,
+     "nReq": 1,
+     "gapMed": 51,
+     "gapMax": 51
+    },
+    {
+     "slice": "close:econ:vil",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 36.5,
+     "p99": 36.5,
+     "max": 36.5,
+     "sPerH": 0.03,
+     "go": "_villageBody sim/economy-sim-v2.js:3214",
+     "goText": "function _villageBody(v) {",
+     "maxAt": {
+      "ms": 36.5,
+      "run": "d60-nip-on-1",
+      "d": 1,
+      "go": "_villageBody sim/economy-sim-v2.js:3214"
+     },
+     "reqMed": 43,
+     "reqMax": 43,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "ws:village_trade",
+     "site": null,
+     "n": 1,
+     "perH": 0.8,
+     "med": 33.3,
+     "p99": 33.3,
+     "max": 33.3,
+     "sPerH": 0.03,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 33.3,
+      "run": "d60-nip-on-1",
+      "d": 33,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": 189,
+     "reqMax": 196,
+     "nReq": 4,
+     "gapMed": 71,
+     "gapMax": 72
+    }
+   ]
+  },
+  "d24-all-off": {
+   "hours": 1.74,
+   "runs": [
+    "d24-han-off-1",
+    "d24-han-off-2",
+    "d24-nip-off-1"
+   ],
+   "perH": 79.8,
+   "sPerH": 5.91,
+   "rows": [
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 47,
+     "perH": 27,
+     "med": 40.6,
+     "p99": 369.1,
+     "max": 369.1,
+     "sPerH": 1.82,
+     "go": "activateChunk server/zone.js:959",
+     "goText": "function activateChunk(cx, cy) {",
+     "maxAt": {
+      "ms": 369.1,
+      "run": "d24-han-off-2",
+      "d": 1,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 58,
+     "reqMax": 1996,
+     "nReq": 16,
+     "gapMed": 69,
+     "gapMax": 392
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 9,
+     "perH": 5.2,
+     "med": 62,
+     "p99": 315,
+     "max": 315,
+     "sPerH": 0.66,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 315,
+      "run": "d24-han-off-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 78,
+     "gapMax": 106
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 23,
+     "perH": 13.2,
+     "med": 38.1,
+     "p99": 83.2,
+     "max": 83.2,
+     "sPerH": 0.59,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 83.2,
+      "run": "d24-han-off-1",
+      "d": 1,
+      "go": "_t427Reach server/villages.js:17713"
+     },
+     "reqMed": 136,
+     "reqMax": 300,
+     "nReq": 22,
+     "gapMed": 63,
+     "gapMax": 92
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 18,
+     "perH": 10.3,
+     "med": 45.3,
+     "p99": 108.5,
+     "max": 108.5,
+     "sPerH": 0.55,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 108.5,
+      "run": "d24-han-off-2",
+      "d": 2,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 1753,
+     "reqMax": 1996,
+     "nReq": 71,
+     "gapMed": 66,
+     "gapMax": 109
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 10,
+     "perH": 5.7,
+     "med": 99.3,
+     "p99": 155.4,
+     "max": 155.4,
+     "sPerH": 0.53,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 155.4,
+      "run": "d24-nip-off-1",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 1753,
+     "reqMax": 1996,
+     "nReq": 36,
+     "gapMed": 109,
+     "gapMax": 171
+    },
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 1,
+     "perH": 0.6,
+     "med": 923.9,
+     "p99": 923.9,
+     "max": 923.9,
+     "sPerH": 0.53,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 923.9,
+      "run": "d24-han-off-2",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 7,
+     "perH": 4,
+     "med": 72.7,
+     "p99": 211.9,
+     "max": 211.9,
+     "sPerH": 0.42,
+     "go": "ensureShelter server/villages.js:18524",
+     "goText": "function ensureShelter(vid, arrive) {",
+     "maxAt": {
+      "ms": 211.9,
+      "run": "d24-han-off-1",
+      "d": 1,
+      "go": "ensureShelter server/villages.js:18524"
+     },
+     "reqMed": 817,
+     "reqMax": 1996,
+     "nReq": 28,
+     "gapMed": 103,
+     "gapMax": 212
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 5,
+     "perH": 2.9,
+     "med": 89,
+     "p99": 201.7,
+     "max": 201.7,
+     "sPerH": 0.3,
+     "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+     "goText": "function* tickTradeV2Steps(world, day) {",
+     "maxAt": {
+      "ms": 201.7,
+      "run": "d24-han-off-1",
+      "d": 1,
+      "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989"
+     },
+     "reqMed": 225,
+     "reqMax": 713,
+     "nReq": 5,
+     "gapMed": 117,
+     "gapMax": 209
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 8,
+     "perH": 4.6,
+     "med": 45.8,
+     "p99": 86,
+     "max": 86,
+     "sPerH": 0.22,
+     "go": "serializeEcon server/villages.js:1946",
+     "goText": "function serializeEcon(v) {",
+     "maxAt": {
+      "ms": 86,
+      "run": "d24-han-off-2",
+      "d": 2,
+      "go": "serializeEcon server/villages.js:1946"
+     },
+     "reqMed": 661,
+     "reqMax": 1945,
+     "nReq": 19,
+     "gapMed": 59,
+     "gapMax": 68
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 2,
+     "perH": 1.1,
+     "med": 61.8,
+     "p99": 61.8,
+     "max": 61.8,
+     "sPerH": 0.07,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 61.8,
+      "run": "d24-han-off-2",
+      "d": 3,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 47,
+     "reqMax": 47,
+     "nReq": 1,
+     "gapMed": 89,
+     "gapMax": 90
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 3,
+     "perH": 1.7,
+     "med": 34.3,
+     "p99": 38.5,
+     "max": 38.5,
+     "sPerH": 0.06,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 38.5,
+      "run": "d24-nip-off-1",
+      "d": 1,
+      "go": "pathStep sim/path-core.js:474"
+     },
+     "reqMed": 71,
+     "reqMax": 71,
+     "nReq": 2,
+     "gapMed": 67,
+     "gapMax": 67
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 2,
+     "perH": 1.1,
+     "med": 61.8,
+     "p99": 61.8,
+     "max": 61.8,
+     "sPerH": 0.06,
+     "go": "_searchStep sim/path-core.js:351",
+     "goText": "function _searchStep(S, budget) {",
+     "maxAt": {
+      "ms": 61.8,
+      "run": "d24-han-off-1",
+      "d": 0,
+      "go": "_searchStep sim/path-core.js:351"
+     },
+     "reqMed": 45,
+     "reqMax": 45,
+     "nReq": 1,
+     "gapMed": 71,
+     "gapMax": 71
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 2,
+     "perH": 1.1,
+     "med": 51.1,
+     "p99": 51.1,
+     "max": 51.1,
+     "sPerH": 0.05,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 51.1,
+      "run": "d24-han-off-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 43.9,
+     "p99": 43.9,
+     "max": 43.9,
+     "sPerH": 0.03,
+     "go": "_caravanArrive sim/economy-sim-v2.js:2504",
+     "goText": "function _caravanArrive(world, c, day) {",
+     "maxAt": {
+      "ms": 43.9,
+      "run": "d24-han-off-2",
+      "d": 3,
+      "go": "_caravanArrive sim/economy-sim-v2.js:2504"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 53,
+     "gapMax": 53
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 53.2,
+     "p99": 53.2,
+     "max": 53.2,
+     "sPerH": 0.03,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 53.2,
+      "run": "d24-han-off-2",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": 75,
+     "reqMax": 75,
+     "nReq": 2,
+     "gapMed": 63,
+     "gapMax": 63
+    }
+   ]
+  },
+  "d24-all-on": {
+   "hours": 1.74,
+   "runs": [
+    "d24-han-on-1",
+    "d24-han-on-2",
+    "d24-nip-on-1"
+   ],
+   "perH": 80.3,
+   "sPerH": 6.31,
+   "rows": [
+    {
+     "slice": "tick:body",
+     "site": null,
+     "n": 51,
+     "perH": 29.3,
+     "med": 40.8,
+     "p99": 342.5,
+     "max": 342.5,
+     "sPerH": 1.83,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 342.5,
+      "run": "d24-han-on-1",
+      "d": 0,
+      "go": "activateChunk server/zone.js:959"
+     },
+     "reqMed": 39,
+     "reqMax": 97,
+     "nReq": 12,
+     "gapMed": 68,
+     "gapMax": 359
+    },
+    {
+     "slice": "untracked:(anon) server/zone.js:21852",
+     "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));",
+     "n": 2,
+     "perH": 1.1,
+     "med": 1007.9,
+     "p99": 1007.9,
+     "max": 1007.9,
+     "sPerH": 1.08,
+     "go": "fin server/villages.js:23957",
+     "goText": "const fin = (why) => {",
+     "maxAt": {
+      "ms": 1007.9,
+      "run": "d24-han-on-1",
+      "d": null,
+      "go": "fin server/villages.js:23957"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "close:life:쉼표",
+     "site": null,
+     "n": 25,
+     "perH": 14.3,
+     "med": 39.5,
+     "p99": 110.2,
+     "max": 110.2,
+     "sPerH": 0.72,
+     "go": "isBlockedByWall server/zone.js:19831",
+     "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+     "maxAt": {
+      "ms": 110.2,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "queryRect server/quadtree.js:67"
+     },
+     "reqMed": 184,
+     "reqMax": 267,
+     "nReq": 35,
+     "gapMed": 69,
+     "gapMax": 115
+    },
+    {
+     "slice": "untracked:_acceptConnection server/zone.js:8388",
+     "site": "async function _acceptConnection(ws, req, C) {",
+     "n": 8,
+     "perH": 4.6,
+     "med": 49.9,
+     "p99": 304.5,
+     "max": 304.5,
+     "sPerH": 0.61,
+     "go": "wireOf server/streams.js:273",
+     "goText": "function wireOf(zoneId) {",
+     "maxAt": {
+      "ms": 304.5,
+      "run": "d24-han-on-1",
+      "d": null,
+      "go": "wireOf server/streams.js:273"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 74,
+     "gapMax": 91
+    },
+    {
+     "slice": "close:caravan_sync:cold",
+     "site": null,
+     "n": 15,
+     "perH": 8.6,
+     "med": 49.5,
+     "p99": 139.5,
+     "max": 139.5,
+     "sPerH": 0.54,
+     "go": "generateChunkResources server/chunk.js:659",
+     "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+     "maxAt": {
+      "ms": 139.5,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "generateChunkResources server/chunk.js:659"
+     },
+     "reqMed": 1920,
+     "reqMax": 2259,
+     "nReq": 65,
+     "gapMed": 73,
+     "gapMax": 149
+    },
+    {
+     "slice": "close:caravan_sync:resume",
+     "site": null,
+     "n": 10,
+     "perH": 5.7,
+     "med": 72.7,
+     "p99": 169.6,
+     "max": 169.6,
+     "sPerH": 0.51,
+     "go": "_walkResume server/villages.js:5640",
+     "goText": "function _walkResume(key, coarse, budgetMs) {",
+     "maxAt": {
+      "ms": 169.6,
+      "run": "d24-nip-on-1",
+      "d": 2,
+      "go": "_walkResume server/villages.js:5640"
+     },
+     "reqMed": 1842,
+     "reqMax": 2259,
+     "nReq": 41,
+     "gapMed": 86,
+     "gapMax": 184
+    },
+    {
+     "slice": "close:events",
+     "site": null,
+     "n": 6,
+     "perH": 3.4,
+     "med": 50.4,
+     "p99": 237.6,
+     "max": 237.6,
+     "sPerH": 0.35,
+     "go": "pickShelterSpot server/villages.js:18495",
+     "goText": "function pickShelterSpot(vid, arrive) {",
+     "maxAt": {
+      "ms": 237.6,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "pickShelterSpot server/villages.js:18495"
+     },
+     "reqMed": 787,
+     "reqMax": 2259,
+     "nReq": 29,
+     "gapMed": 199,
+     "gapMax": 238
+    },
+    {
+     "slice": "villages:조각 밖",
+     "site": null,
+     "n": 7,
+     "perH": 4,
+     "med": 41.3,
+     "p99": 98.5,
+     "max": 98.5,
+     "sPerH": 0.22,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 98.5,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "serializeEcon server/villages.js:1946"
+     },
+     "reqMed": 873,
+     "reqMax": 2259,
+     "nReq": 19,
+     "gapMed": 70,
+     "gapMax": 80
+    },
+    {
+     "slice": "close:econ:trade",
+     "site": null,
+     "n": 2,
+     "perH": 1.1,
+     "med": 74.2,
+     "p99": 74.2,
+     "max": 74.2,
+     "sPerH": 0.08,
+     "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+     "goText": "function computeShadowPrices(v) {",
+     "maxAt": {
+      "ms": 74.2,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "computeShadowPrices sim/economy-sim-v2.js:995"
+     },
+     "reqMed": 1120,
+     "reqMax": 1602,
+     "nReq": 4,
+     "gapMed": 85,
+     "gapMax": 86
+    },
+    {
+     "slice": "bandits.onGameTick",
+     "site": null,
+     "n": 3,
+     "perH": 1.7,
+     "med": 40.6,
+     "p99": 41,
+     "max": 41,
+     "sPerH": 0.07,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 41,
+      "run": "d24-nip-on-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": 53,
+     "reqMax": 53,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "untracked:deprecate node:internal/util:175",
+     "site": null,
+     "n": 2,
+     "perH": 1.1,
+     "med": 52.5,
+     "p99": 52.5,
+     "max": 52.5,
+     "sPerH": 0.06,
+     "go": "deprecate node:internal/util:175",
+     "goText": null,
+     "maxAt": {
+      "ms": 52.5,
+      "run": "d24-han-on-1",
+      "d": null,
+      "go": "deprecate node:internal/util:175"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "wildlife.tick",
+     "site": null,
+     "n": 2,
+     "perH": 1.1,
+     "med": 35.4,
+     "p99": 35.4,
+     "max": 35.4,
+     "sPerH": 0.04,
+     "go": "(anon) server/zone.js:20112",
+     "goText": "setInterval(() => {",
+     "maxAt": {
+      "ms": 35.4,
+      "run": "d24-nip-on-1",
+      "d": 0,
+      "go": "(anon) server/zone.js:20112"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 54,
+     "gapMax": 54
+    },
+    {
+     "slice": "ws:village_view",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 72.5,
+     "p99": 72.5,
+     "max": 72.5,
+     "sPerH": 0.04,
+     "go": "board server/trade.js:128",
+     "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+     "maxAt": {
+      "ms": 72.5,
+      "run": "d24-han-on-1",
+      "d": 0,
+      "go": "board server/trade.js:128"
+     },
+     "reqMed": 80,
+     "reqMax": 80,
+     "nReq": 1,
+     "gapMed": 95,
+     "gapMax": 95
+    },
+    {
+     "slice": "close:econ:caravan",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 54.9,
+     "p99": 54.9,
+     "max": 54.9,
+     "sPerH": 0.03,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 54.9,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": 2259,
+     "reqMax": 2259,
+     "nReq": 2,
+     "gapMed": 67,
+     "gapMax": 67
+    },
+    {
+     "slice": "close:econ:head",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 43.6,
+     "p99": 43.6,
+     "max": 43.6,
+     "sPerH": 0.03,
+     "go": "_targetV2 sim/economy-sim-v2.js:879",
+     "goText": "function _targetV2(v, r, ctx) {",
+     "maxAt": {
+      "ms": 43.6,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "_targetV2 sim/economy-sim-v2.js:879"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 74,
+     "gapMax": 75
+    },
+    {
+     "slice": "untracked:(garbage collector) :0",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 52.6,
+     "p99": 52.6,
+     "max": 52.6,
+     "sPerH": 0.03,
+     "go": "(garbage collector) :0",
+     "goText": null,
+     "maxAt": {
+      "ms": 52.6,
+      "run": "d24-han-on-2",
+      "d": null,
+      "go": "(garbage collector) :0"
+     },
+     "reqMed": null,
+     "reqMax": null,
+     "nReq": 0,
+     "gapMed": 85,
+     "gapMax": 85
+    },
+    {
+     "slice": "ws:village_donate",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 44.4,
+     "p99": 44.4,
+     "max": 44.4,
+     "sPerH": 0.03,
+     "go": "updateVillageState server/zone-local-db.js:838",
+     "goText": "function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population",
+     "maxAt": {
+      "ms": 44.4,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "updateVillageState server/zone-local-db.js:838"
+     },
+     "reqMed": 50,
+     "reqMax": 50,
+     "nReq": 2,
+     "gapMed": null,
+     "gapMax": null
+    },
+    {
+     "slice": "ws:village_trade",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 53.8,
+     "p99": 53.8,
+     "max": 53.8,
+     "sPerH": 0.03,
+     "go": "isCrop server/crops.js:95",
+     "goText": "function isCrop(item) { return Object.prototype.hasOwnProperty.call(CROPS, item); }",
+     "maxAt": {
+      "ms": 53.8,
+      "run": "d24-han-on-1",
+      "d": 1,
+      "go": "isCrop server/crops.js:95"
+     },
+     "reqMed": 68,
+     "reqMax": 68,
+     "nReq": 1,
+     "gapMed": 84,
+     "gapMax": 84
+    },
+    {
+     "slice": "ws:chat",
+     "site": null,
+     "n": 1,
+     "perH": 0.6,
+     "med": 42.4,
+     "p99": 42.4,
+     "max": 42.4,
+     "sPerH": 0.02,
+     "go": "rawSend server/zone.js:21659",
+     "goText": "function rawSend(ws, str) {",
+     "maxAt": {
+      "ms": 42.4,
+      "run": "d24-han-on-2",
+      "d": 2,
+      "go": "rawSend server/zone.js:21659"
+     },
+     "reqMed": 8,
+     "reqMax": 8,
+     "nReq": 1,
+     "gapMed": null,
+     "gapMax": null
+    }
+   ]
+  }
+ },
+ "cmp": {
+  "d60-han": [
+   {
+    "slice": "close:bandit",
+    "offRank": 1,
+    "onRank": 1,
+    "off": {
+     "sPerH": 262.19,
+     "max": 168558.9,
+     "perH": 1.6
+    },
+    "on": {
+     "sPerH": 261.85,
+     "max": 167646.5,
+     "perH": 1.6
+    }
+   },
+   {
+    "slice": "close:caravan_sync:resume",
+    "offRank": 2,
+    "onRank": 2,
+    "off": {
+     "sPerH": 22.59,
+     "max": 490.6,
+     "perH": 267.5
+    },
+    "on": {
+     "sPerH": 32.22,
+     "max": 4384.4,
+     "perH": 306.1
+    }
+   },
+   {
+    "slice": "close:caravan_sync:cold",
+    "offRank": 3,
+    "onRank": 3,
+    "off": {
+     "sPerH": 6.42,
+     "max": 414,
+     "perH": 110.4
+    },
+    "on": {
+     "sPerH": 6.69,
+     "max": 122.9,
+     "perH": 139
+    }
+   },
+   {
+    "slice": "villages:조각 밖",
+    "offRank": 4,
+    "onRank": 6,
+    "off": {
+     "sPerH": 5.26,
+     "max": 1303.3,
+     "perH": 68.4
+    },
+    "on": {
+     "sPerH": 3.59,
+     "max": 108.5,
+     "perH": 76.5
+    }
+   },
+   {
+    "slice": "tick:body",
+    "offRank": 5,
+    "onRank": 7,
+    "off": {
+     "sPerH": 3.39,
+     "max": 538.9,
+     "perH": 37.3
+    },
+    "on": {
+     "sPerH": 2.88,
+     "max": 426.2,
+     "perH": 32.8
+    }
+   },
+   {
+    "slice": "close:events",
+    "offRank": 6,
+    "onRank": 11,
+    "off": {
+     "sPerH": 2.82,
+     "max": 123.8,
+     "perH": 49.8
+    },
+    "on": {
+     "sPerH": 1.28,
+     "max": 152.1,
+     "perH": 25
+    }
+   },
+   {
+    "slice": "close:roads",
+    "offRank": 7,
+    "onRank": 5,
+    "off": {
+     "sPerH": 2.65,
+     "max": 1704.9,
+     "perH": 1.6
+    },
+    "on": {
+     "sPerH": 4.07,
+     "max": 2002.3,
+     "perH": 9.4
+    }
+   },
+   {
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "offRank": 8,
+    "onRank": null,
+    "off": {
+     "sPerH": 2.63,
+     "max": 1693.5,
+     "perH": 1.6
+    },
+    "on": null
+   },
+   {
+    "slice": "close:life:쉼표",
+    "offRank": 9,
+    "onRank": 4,
+    "off": {
+     "sPerH": 2.44,
+     "max": 104.3,
+     "perH": 56
+    },
+    "on": {
+     "sPerH": 4.31,
+     "max": 208.2,
+     "perH": 85.9
+    }
+   },
+   {
+    "slice": "close:terr",
+    "offRank": 11,
+    "onRank": 8,
+    "off": {
+     "sPerH": 1.94,
+     "max": 66.7,
+     "perH": 48.2
+    },
+    "on": {
+     "sPerH": 1.69,
+     "max": 71.7,
+     "perH": 40.6
+    }
+   }
+  ],
+  "d60-nip": [
+   {
+    "slice": "close:caravan_sync:resume",
+    "offRank": 1,
+    "onRank": 1,
+    "off": {
+     "sPerH": 27.74,
+     "max": 223.3,
+     "perH": 341.9
+    },
+    "on": {
+     "sPerH": 30.64,
+     "max": 208.1,
+     "perH": 391.9
+    }
+   },
+   {
+    "slice": "villages:조각 밖",
+    "offRank": 2,
+    "onRank": 2,
+    "off": {
+     "sPerH": 7.7,
+     "max": 1809.8,
+     "perH": 98.4
+    },
+    "on": {
+     "sPerH": 7.12,
+     "max": 240.7,
+     "perH": 130.1
+    }
+   },
+   {
+    "slice": "tick:body",
+    "offRank": 3,
+    "onRank": 3,
+    "off": {
+     "sPerH": 4.74,
+     "max": 199.6,
+     "perH": 105.3
+    },
+    "on": {
+     "sPerH": 5.22,
+     "max": 255.8,
+     "perH": 117.9
+    }
+   },
+   {
+    "slice": "close:events",
+    "offRank": 4,
+    "onRank": 6,
+    "off": {
+     "sPerH": 3.36,
+     "max": 135.1,
+     "perH": 53.5
+    },
+    "on": {
+     "sPerH": 2.03,
+     "max": 124.2,
+     "perH": 45.1
+    }
+   },
+   {
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "offRank": 5,
+    "onRank": null,
+    "off": {
+     "sPerH": 3.25,
+     "max": 1884.8,
+     "perH": 1.7
+    },
+    "on": null
+   },
+   {
+    "slice": "close:econ:trade",
+    "offRank": 6,
+    "onRank": 17,
+    "off": {
+     "sPerH": 2.39,
+     "max": 91.2,
+     "perH": 48.4
+    },
+    "on": {
+     "sPerH": 0.07,
+     "max": 40.2,
+     "perH": 1.7
+    }
+   },
+   {
+    "slice": "close:wx",
+    "offRank": 7,
+    "onRank": null,
+    "off": {
+     "sPerH": 1.91,
+     "max": 152.3,
+     "perH": 20.7
+    },
+    "on": null
+   },
+   {
+    "slice": "close:caravan_sync",
+    "offRank": 8,
+    "onRank": 5,
+    "off": {
+     "sPerH": 1.47,
+     "max": 152.1,
+     "perH": 22.4
+    },
+    "on": {
+     "sPerH": 2.11,
+     "max": 133,
+     "perH": 26
+    }
+   },
+   {
+    "slice": "close:life:쉼표",
+    "offRank": 9,
+    "onRank": 4,
+    "off": {
+     "sPerH": 1.28,
+     "max": 119.5,
+     "perH": 29.4
+    },
+    "on": {
+     "sPerH": 2.78,
+     "max": 158.2,
+     "perH": 45.1
+    }
+   },
+   {
+    "slice": "close:caravan_sync:cold",
+    "offRank": 10,
+    "onRank": 7,
+    "off": {
+     "sPerH": 1.26,
+     "max": 61.3,
+     "perH": 29.4
+    },
+    "on": {
+     "sPerH": 1.51,
+     "max": 64.2,
+     "perH": 33
+    }
+   },
+   {
+    "slice": "close:econ:caravan",
+    "offRank": 14,
+    "onRank": 8,
+    "off": {
+     "sPerH": 0.6,
+     "max": 52.5,
+     "perH": 13.8
+    },
+    "on": {
+     "sPerH": 1,
+     "max": 105.6,
+     "perH": 20.8
+    }
+   }
+  ],
+  "d24-han": [
+   {
+    "slice": "tick:body",
+    "offRank": 1,
+    "onRank": 2,
+    "off": {
+     "sPerH": 1.71,
+     "max": 369.1,
+     "perH": 18.9
+    },
+    "on": {
+     "sPerH": 1.56,
+     "max": 342.5,
+     "perH": 19.8
+    }
+   },
+   {
+    "slice": "close:life:쉼표",
+    "offRank": 2,
+    "onRank": 3,
+    "off": {
+     "sPerH": 0.8,
+     "max": 83.2,
+     "perH": 17.2
+    },
+    "on": {
+     "sPerH": 1.05,
+     "max": 110.2,
+     "perH": 20.6
+    }
+   },
+   {
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "offRank": 3,
+    "onRank": 1,
+    "off": {
+     "sPerH": 0.79,
+     "max": 923.9,
+     "perH": 0.9
+    },
+    "on": {
+     "sPerH": 1.62,
+     "max": 1007.9,
+     "perH": 1.7
+    }
+   },
+   {
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "offRank": 4,
+    "onRank": 4,
+    "off": {
+     "sPerH": 0.79,
+     "max": 315,
+     "perH": 6.9
+    },
+    "on": {
+     "sPerH": 0.7,
+     "max": 304.5,
+     "perH": 6
+    }
+   },
+   {
+    "slice": "close:caravan_sync:cold",
+    "offRank": 5,
+    "onRank": 5,
+    "off": {
+     "sPerH": 0.67,
+     "max": 108.5,
+     "perH": 12
+    },
+    "on": {
+     "sPerH": 0.69,
+     "max": 139.5,
+     "perH": 10.3
+    }
+   },
+   {
+    "slice": "close:caravan_sync:resume",
+    "offRank": 6,
+    "onRank": 6,
+    "off": {
+     "sPerH": 0.53,
+     "max": 130.4,
+     "perH": 6
+    },
+    "on": {
+     "sPerH": 0.52,
+     "max": 156.3,
+     "perH": 6
+    }
+   },
+   {
+    "slice": "close:events",
+    "offRank": 7,
+    "onRank": 7,
+    "off": {
+     "sPerH": 0.36,
+     "max": 211.9,
+     "perH": 3.4
+    },
+    "on": {
+     "sPerH": 0.28,
+     "max": 237.6,
+     "perH": 2.6
+    }
+   },
+   {
+    "slice": "close:econ:trade",
+    "offRank": 8,
+    "onRank": 10,
+    "off": {
+     "sPerH": 0.33,
+     "max": 201.7,
+     "perH": 2.6
+    },
+    "on": {
+     "sPerH": 0.06,
+     "max": 74.2,
+     "perH": 0.9
+    }
+   },
+   {
+    "slice": "villages:조각 밖",
+    "offRank": 9,
+    "onRank": 8,
+    "off": {
+     "sPerH": 0.21,
+     "max": 86,
+     "perH": 4.3
+    },
+    "on": {
+     "sPerH": 0.19,
+     "max": 98.5,
+     "perH": 3.4
+    }
+   }
+  ],
+  "d24-nip": [
+   {
+    "slice": "tick:body",
+    "offRank": 1,
+    "onRank": 1,
+    "off": {
+     "sPerH": 2.04,
+     "max": 235,
+     "perH": 43.1
+    },
+    "on": {
+     "sPerH": 2.37,
+     "max": 192.6,
+     "perH": 48.3
+    }
+   },
+   {
+    "slice": "close:events",
+    "offRank": 2,
+    "onRank": 3,
+    "off": {
+     "sPerH": 0.55,
+     "max": 179.1,
+     "perH": 5.2
+    },
+    "on": {
+     "sPerH": 0.48,
+     "max": 197.7,
+     "perH": 5.2
+    }
+   },
+   {
+    "slice": "close:caravan_sync:resume",
+    "offRank": 3,
+    "onRank": 2,
+    "off": {
+     "sPerH": 0.53,
+     "max": 155.4,
+     "perH": 5.2
+    },
+    "on": {
+     "sPerH": 0.49,
+     "max": 169.6,
+     "perH": 5.2
+    }
+   },
+   {
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "offRank": 4,
+    "onRank": 4,
+    "off": {
+     "sPerH": 0.42,
+     "max": 241.7,
+     "perH": 1.7
+    },
+    "on": {
+     "sPerH": 0.44,
+     "max": 255.9,
+     "perH": 1.7
+    }
+   },
+   {
+    "slice": "close:caravan_sync:cold",
+    "offRank": 5,
+    "onRank": 6,
+    "off": {
+     "sPerH": 0.3,
+     "max": 50.6,
+     "perH": 6.9
+    },
+    "on": {
+     "sPerH": 0.24,
+     "max": 52.4,
+     "perH": 5.2
+    }
+   },
+   {
+    "slice": "close:econ:trade",
+    "offRank": 6,
+    "onRank": 8,
+    "off": {
+     "sPerH": 0.23,
+     "max": 85.3,
+     "perH": 3.4
+    },
+    "on": {
+     "sPerH": 0.1,
+     "max": 57.4,
+     "perH": 1.7
+    }
+   },
+   {
+    "slice": "villages:조각 밖",
+    "offRank": 7,
+    "onRank": 5,
+    "off": {
+     "sPerH": 0.23,
+     "max": 50.5,
+     "perH": 5.2
+    },
+    "on": {
+     "sPerH": 0.28,
+     "max": 81,
+     "perH": 5.2
+    }
+   },
+   {
+    "slice": "close:life:쉼표",
+    "offRank": 8,
+    "onRank": 9,
+    "off": {
+     "sPerH": 0.18,
+     "max": 34.6,
+     "perH": 5.2
+    },
+    "on": {
+     "sPerH": 0.06,
+     "max": 34.7,
+     "perH": 1.7
+    }
+   },
+   {
+    "slice": "bandits.onGameTick",
+    "offRank": 9,
+    "onRank": 7,
+    "off": {
+     "sPerH": 0.13,
+     "max": 38.5,
+     "perH": 3.4
+    },
+    "on": {
+     "sPerH": 0.2,
+     "max": 41,
+     "perH": 5.2
+    }
+   }
+  ],
+  "d60-all": [
+   {
+    "slice": "close:bandit",
+    "offRank": 1,
+    "onRank": 1,
+    "off": {
+     "sPerH": 137.94,
+     "max": 168558.9,
+     "perH": 0.8
+    },
+    "on": {
+     "sPerH": 137.77,
+     "max": 167646.5,
+     "perH": 0.8
+    }
+   },
+   {
+    "slice": "close:caravan_sync:resume",
+    "offRank": 2,
+    "onRank": 2,
+    "off": {
+     "sPerH": 25.03,
+     "max": 490.6,
+     "perH": 302.8
+    },
+    "on": {
+     "sPerH": 31.47,
+     "max": 4384.4,
+     "perH": 346.8
+    }
+   },
+   {
+    "slice": "villages:조각 밖",
+    "offRank": 3,
+    "onRank": 3,
+    "off": {
+     "sPerH": 6.42,
+     "max": 1809.8,
+     "perH": 82.7
+    },
+    "on": {
+     "sPerH": 5.26,
+     "max": 240.7,
+     "perH": 101.9
+    }
+   },
+   {
+    "slice": "tick:body",
+    "offRank": 4,
+    "onRank": 5,
+    "off": {
+     "sPerH": 4.03,
+     "max": 538.9,
+     "perH": 69.6
+    },
+    "on": {
+     "sPerH": 3.99,
+     "max": 426.2,
+     "perH": 73.1
+    }
+   },
+   {
+    "slice": "close:caravan_sync:cold",
+    "offRank": 5,
+    "onRank": 4,
+    "off": {
+     "sPerH": 3.97,
+     "max": 414,
+     "perH": 72
+    },
+    "on": {
+     "sPerH": 4.24,
+     "max": 122.9,
+     "perH": 88.8
+    }
+   },
+   {
+    "slice": "close:events",
+    "offRank": 6,
+    "onRank": 8,
+    "off": {
+     "sPerH": 3.08,
+     "max": 135.1,
+     "perH": 51.6
+    },
+    "on": {
+     "sPerH": 1.64,
+     "max": 152.1,
+     "perH": 34.5
+    }
+   },
+   {
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "offRank": 7,
+    "onRank": null,
+    "off": {
+     "sPerH": 2.93,
+     "max": 1884.8,
+     "perH": 1.6
+    },
+    "on": null
+   },
+   {
+    "slice": "close:econ:trade",
+    "offRank": 8,
+    "onRank": 21,
+    "off": {
+     "sPerH": 2.14,
+     "max": 114.3,
+     "perH": 43.4
+    },
+    "on": {
+     "sPerH": 0.03,
+     "max": 40.2,
+     "perH": 0.8
+    }
+   },
+   {
+    "slice": "close:life:쉼표",
+    "offRank": 10,
+    "onRank": 6,
+    "off": {
+     "sPerH": 1.89,
+     "max": 119.5,
+     "perH": 43.4
+    },
+    "on": {
+     "sPerH": 3.58,
+     "max": 208.2,
+     "perH": 66.6
+    }
+   },
+   {
+    "slice": "close:roads",
+    "offRank": 12,
+    "onRank": 7,
+    "off": {
+     "sPerH": 1.4,
+     "max": 1704.9,
+     "perH": 0.8
+    },
+    "on": {
+     "sPerH": 2.48,
+     "max": 2002.3,
+     "perH": 9
+    }
+   }
+  ],
+  "d24-all": [
+   {
+    "slice": "tick:body",
+    "offRank": 1,
+    "onRank": 1,
+    "off": {
+     "sPerH": 1.82,
+     "max": 369.1,
+     "perH": 27
+    },
+    "on": {
+     "sPerH": 1.83,
+     "max": 342.5,
+     "perH": 29.3
+    }
+   },
+   {
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "offRank": 2,
+    "onRank": 4,
+    "off": {
+     "sPerH": 0.66,
+     "max": 315,
+     "perH": 5.2
+    },
+    "on": {
+     "sPerH": 0.61,
+     "max": 304.5,
+     "perH": 4.6
+    }
+   },
+   {
+    "slice": "close:life:쉼표",
+    "offRank": 3,
+    "onRank": 3,
+    "off": {
+     "sPerH": 0.59,
+     "max": 83.2,
+     "perH": 13.2
+    },
+    "on": {
+     "sPerH": 0.72,
+     "max": 110.2,
+     "perH": 14.3
+    }
+   },
+   {
+    "slice": "close:caravan_sync:cold",
+    "offRank": 4,
+    "onRank": 5,
+    "off": {
+     "sPerH": 0.55,
+     "max": 108.5,
+     "perH": 10.3
+    },
+    "on": {
+     "sPerH": 0.54,
+     "max": 139.5,
+     "perH": 8.6
+    }
+   },
+   {
+    "slice": "close:caravan_sync:resume",
+    "offRank": 5,
+    "onRank": 6,
+    "off": {
+     "sPerH": 0.53,
+     "max": 155.4,
+     "perH": 5.7
+    },
+    "on": {
+     "sPerH": 0.51,
+     "max": 169.6,
+     "perH": 5.7
+    }
+   },
+   {
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "offRank": 6,
+    "onRank": 2,
+    "off": {
+     "sPerH": 0.53,
+     "max": 923.9,
+     "perH": 0.6
+    },
+    "on": {
+     "sPerH": 1.08,
+     "max": 1007.9,
+     "perH": 1.1
+    }
+   },
+   {
+    "slice": "close:events",
+    "offRank": 7,
+    "onRank": 7,
+    "off": {
+     "sPerH": 0.42,
+     "max": 211.9,
+     "perH": 4
+    },
+    "on": {
+     "sPerH": 0.35,
+     "max": 237.6,
+     "perH": 3.4
+    }
+   },
+   {
+    "slice": "close:econ:trade",
+    "offRank": 8,
+    "onRank": 9,
+    "off": {
+     "sPerH": 0.3,
+     "max": 201.7,
+     "perH": 2.9
+    },
+    "on": {
+     "sPerH": 0.08,
+     "max": 74.2,
+     "perH": 1.1
+    }
+   },
+   {
+    "slice": "villages:조각 밖",
+    "offRank": 9,
+    "onRank": 8,
+    "off": {
+     "sPerH": 0.22,
+     "max": 86,
+     "perH": 4.6
+    },
+    "on": {
+     "sPerH": 0.22,
+     "max": 98.5,
+     "perH": 4
+    }
+   }
+  ]
+ },
+ "longestOff": [
+  {
+   "slice": "close:bandit",
+   "ms": 168558.9,
+   "run": "d60-han-off-2",
+   "d": 1594,
+   "go": "_searchStep sim/path-core.js:351",
+   "req": 90000,
+   "gap": 168560,
+   "goText": "function _searchStep(S, budget) {",
+   "site": null
+  },
+  {
+   "slice": "untracked:(anon) server/zone.js:21852",
+   "ms": 1884.8,
+   "run": "d60-nip-off-1",
+   "d": null,
+   "go": "fin server/villages.js:23957",
+   "req": null,
+   "gap": null,
+   "goText": "const fin = (why) => {",
+   "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));"
+  },
+  {
+   "slice": "villages:조각 밖",
+   "ms": 1809.8,
+   "run": "d60-nip-off-1",
+   "d": 1,
+   "go": "board server/trade.js:128",
+   "req": 1808,
+   "gap": 1826,
+   "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+   "site": null
+  },
+  {
+   "slice": "close:roads",
+   "ms": 1704.9,
+   "run": "d60-han-off-2",
+   "d": 1594,
+   "go": "villageOfCell server/villages.js:18539",
+   "req": 90000,
+   "gap": 168560,
+   "goText": "function villageOfCell(cx, cy) {",
+   "site": null
+  },
+  {
+   "slice": "tick:body",
+   "ms": 538.9,
+   "run": "d60-han-off-2",
+   "d": 1593,
+   "go": "(anon) server/zone.js:20112",
+   "req": null,
+   "gap": null,
+   "goText": "setInterval(() => {",
+   "site": null
+  },
+  {
+   "slice": "close:caravan_sync:resume",
+   "ms": 490.6,
+   "run": "d60-han-off-1",
+   "d": 4,
+   "go": "_walkCellBlocked server/villages.js:5610",
+   "req": 1279,
+   "gap": 506,
+   "goText": "function _walkCellBlocked(cx, cy) {",
+   "site": null
+  },
+  {
+   "slice": "close:caravan_sync:cold",
+   "ms": 414,
+   "run": "d60-han-off-1",
+   "d": 8,
+   "go": "_walkCellBlocked server/villages.js:5610",
+   "req": 2493,
+   "gap": 419,
+   "goText": "function _walkCellBlocked(cx, cy) {",
+   "site": null
+  },
+  {
+   "slice": "untracked:_acceptConnection server/zone.js:8388",
+   "ms": 342.3,
+   "run": "d60-han-off-2",
+   "d": null,
+   "go": "wireOf server/streams.js:273",
+   "req": null,
+   "gap": null,
+   "goText": "function wireOf(zoneId) {",
+   "site": "async function _acceptConnection(ws, req, C) {"
+  },
+  {
+   "slice": "close:events",
+   "ms": 211.9,
+   "run": "d24-han-off-1",
+   "d": 1,
+   "go": "ensureShelter server/villages.js:18524",
+   "req": 903,
+   "gap": 212,
+   "goText": "function ensureShelter(vid, arrive) {",
+   "site": null
+  },
+  {
+   "slice": "close:econ:trade",
+   "ms": 201.7,
+   "run": "d24-han-off-1",
+   "d": 1,
+   "go": "tickTradeV2Steps sim/economy-sim-v2.js:1989",
+   "req": 225,
+   "gap": 209,
+   "goText": "function* tickTradeV2Steps(world, day) {",
+   "site": null
+  }
+ ],
+ "longestOn": [
+  {
+   "slice": "close:bandit",
+   "ms": 167646.5,
+   "run": "d60-han-on-2",
+   "d": 1598,
+   "go": "_searchStep sim/path-core.js:351",
+   "req": 90000,
+   "gap": 167648,
+   "goText": "function _searchStep(S, budget) {",
+   "site": null
+  },
+  {
+   "slice": "close:caravan_sync:resume",
+   "ms": 4384.4,
+   "run": "d60-han-on-2",
+   "d": 1598,
+   "go": "_walkResume server/villages.js:5640",
+   "req": 90000,
+   "gap": null,
+   "goText": "function _walkResume(key, coarse, budgetMs) {",
+   "site": null
+  },
+  {
+   "slice": "close:roads",
+   "ms": 2002.3,
+   "run": "d60-han-on-2",
+   "d": 1598,
+   "go": "villageOfCell server/villages.js:18539",
+   "req": 90000,
+   "gap": 167648,
+   "goText": "function villageOfCell(cx, cy) {",
+   "site": null
+  },
+  {
+   "slice": "untracked:(anon) server/zone.js:21852",
+   "ms": 1007.9,
+   "run": "d24-han-on-1",
+   "d": null,
+   "go": "fin server/villages.js:23957",
+   "req": null,
+   "gap": null,
+   "goText": "const fin = (why) => {",
+   "site": "process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));"
+  },
+  {
+   "slice": "tick:body",
+   "ms": 426.2,
+   "run": "d60-han-on-2",
+   "d": 1597,
+   "go": "(anon) server/zone.js:20112",
+   "req": null,
+   "gap": null,
+   "goText": "setInterval(() => {",
+   "site": null
+  },
+  {
+   "slice": "untracked:_acceptConnection server/zone.js:8388",
+   "ms": 331.1,
+   "run": "d60-han-on-2",
+   "d": null,
+   "go": "wireOf server/streams.js:273",
+   "req": null,
+   "gap": null,
+   "goText": "function wireOf(zoneId) {",
+   "site": "async function _acceptConnection(ws, req, C) {"
+  },
+  {
+   "slice": "villages:조각 밖",
+   "ms": 240.7,
+   "run": "d60-nip-on-1",
+   "d": 2,
+   "go": "board server/trade.js:128",
+   "req": 601,
+   "gap": 201,
+   "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+   "site": null
+  },
+  {
+   "slice": "close:events",
+   "ms": 237.6,
+   "run": "d24-han-on-1",
+   "d": 1,
+   "go": "pickShelterSpot server/villages.js:18495",
+   "req": 1602,
+   "gap": 238,
+   "goText": "function pickShelterSpot(vid, arrive) {",
+   "site": null
+  },
+  {
+   "slice": "close:life:쉼표",
+   "ms": 208.2,
+   "run": "d60-han-on-1",
+   "d": 1,
+   "go": "straightPathClear server/zone.js:4798",
+   "req": null,
+   "gap": 225,
+   "goText": "function straightPathClear(x0, y0, x1, y1, floor) {",
+   "site": null
+  },
+  {
+   "slice": "close:caravan_sync",
+   "ms": 156.6,
+   "run": "d60-han-on-1",
+   "d": 24,
+   "go": "_t566OnPaved server/zone.js:524",
+   "req": 2653,
+   "gap": 160,
+   "goText": "function _t566OnPaved(cx, cy) {",
+   "site": null
+  }
+ ],
+ "rare": [
+  {
+   "run": "ctl-p",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 204.1,
+   "kind": "mini",
+   "at": 1795896943083,
+   "longest": null,
+   "dayLongest": {
+    "ms": 385.2,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "ctl-p",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 517906.2,
+   "kind": "tail",
+   "at": 1795896950023,
+   "longest": {
+    "ms": 1985,
+    "slice": "villages:조각 밖",
+    "d": 1,
+    "go": "board server/trade.js:128",
+    "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+    "req": 1557,
+    "gap": 2001
+   }
+  },
+  {
+   "run": "ctl-p",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2605
+  },
+  {
+   "run": "d24-han-off-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 128.8,
+   "kind": "mini",
+   "at": 1795930151960,
+   "longest": null,
+   "dayLongest": {
+    "ms": 315,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d24-han-off-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 1244.2,
+   "kind": "tail",
+   "at": 1795930307509,
+   "longest": {
+    "ms": 211.9,
+    "slice": "close:events",
+    "d": 1,
+    "go": "ensureShelter server/villages.js:18524",
+    "goText": "function ensureShelter(vid, arrive) {",
+    "req": 903,
+    "gap": 212
+   }
+  },
+  {
+   "run": "d24-han-off-1",
+   "ev": "울타리 섬(봇)",
+   "d": 1,
+   "at": 1795930738977,
+   "invMs": 5.6,
+   "dayLongest": {
+    "ms": 97.4,
+    "slice": "tick:body",
+    "d": 1,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": 38,
+    "gap": 106
+   },
+   "nextLongest": null
+  },
+  {
+   "run": "d24-han-off-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2207
+  },
+  {
+   "run": "d24-han-off-2",
+   "ev": "저장에서 다시 뜬 첫 마감",
+   "d": 1,
+   "closeWall": 74.7,
+   "kind": "mini",
+   "at": 1795931591979,
+   "longest": null,
+   "dayLongest": {
+    "ms": 369.1,
+    "slice": "tick:body",
+    "d": 1,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 392
+   }
+  },
+  {
+   "run": "d24-han-off-2",
+   "ev": "저장에서 다시 뜬 첫 꼬리 마감",
+   "d": 2,
+   "closeWall": 2074.8,
+   "kind": "tail",
+   "at": 1795931747521,
+   "longest": {
+    "ms": 130.4,
+    "slice": "close:caravan_sync:resume",
+    "d": 2,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 1945,
+    "gap": 146
+   }
+  },
+  {
+   "run": "d24-han-off-2",
+   "ev": "울타리 헐림(봇)",
+   "d": 2,
+   "at": 1795932069932,
+   "invMs": 3.1,
+   "dayLongest": {
+    "ms": 94.7,
+    "slice": "tick:body",
+    "d": 2,
+    "go": "materializeBuildingsInChunk server/zone.js:924",
+    "goText": "function materializeBuildingsInChunk(cx, cy) {",
+    "req": null,
+    "gap": 106
+   },
+   "nextLongest": {
+    "ms": 923.9,
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "d": null,
+    "go": "fin server/villages.js:23957",
+    "goText": "const fin = (why) => {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d24-han-off-2",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 1803
+  },
+  {
+   "run": "d24-han-on-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 117.5,
+   "kind": "mini",
+   "at": 1795930151981,
+   "longest": null,
+   "dayLongest": {
+    "ms": 342.5,
+    "slice": "tick:body",
+    "d": 0,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 359
+   }
+  },
+  {
+   "run": "d24-han-on-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 1615.4,
+   "kind": "tail",
+   "at": 1795930307516,
+   "longest": {
+    "ms": 237.6,
+    "slice": "close:events",
+    "d": 1,
+    "go": "pickShelterSpot server/villages.js:18495",
+    "goText": "function pickShelterSpot(vid, arrive) {",
+    "req": 1602,
+    "gap": 238
+   }
+  },
+  {
+   "run": "d24-han-on-1",
+   "ev": "울타리 섬(봇)",
+   "d": 1,
+   "at": 1795930739144,
+   "invMs": 5.5,
+   "dayLongest": {
+    "ms": 1007.9,
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "d": null,
+    "go": "fin server/villages.js:23957",
+    "goText": "const fin = (why) => {",
+    "req": null,
+    "gap": null
+   },
+   "nextLongest": null
+  },
+  {
+   "run": "d24-han-on-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2009
+  },
+  {
+   "run": "d24-han-on-2",
+   "ev": "저장에서 다시 뜬 첫 마감",
+   "d": 1,
+   "closeWall": 69.6,
+   "kind": "mini",
+   "at": 1795931591971,
+   "longest": null,
+   "dayLongest": {
+    "ms": 299.2,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d24-han-on-2",
+   "ev": "저장에서 다시 뜬 첫 꼬리 마감",
+   "d": 2,
+   "closeWall": 2263.9,
+   "kind": "tail",
+   "at": 1795931747529,
+   "longest": {
+    "ms": 156.3,
+    "slice": "close:caravan_sync:resume",
+    "d": 2,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 2259,
+    "gap": 170
+   }
+  },
+  {
+   "run": "d24-han-on-2",
+   "ev": "울타리 헐림(봇)",
+   "d": 2,
+   "at": 1795932070727,
+   "invMs": 4,
+   "dayLongest": {
+    "ms": 44.4,
+    "slice": "ws:village_donate",
+    "d": 2,
+    "go": "updateVillageState server/zone-local-db.js:838",
+    "goText": "function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population",
+    "req": 50,
+    "gap": null
+   },
+   "nextLongest": {
+    "ms": 872,
+    "slice": "untracked:(anon) server/zone.js:21852",
+    "d": null,
+    "go": "fin server/villages.js:23957",
+    "goText": "const fin = (why) => {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d24-han-on-2",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 1805
+  },
+  {
+   "run": "d24-nip-off-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 470.9,
+   "kind": "mini",
+   "at": 1795935748411,
+   "longest": null,
+   "dayLongest": {
+    "ms": 241.7,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d24-nip-off-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 743.5,
+   "kind": "tail",
+   "at": 1795935905335,
+   "longest": {
+    "ms": 179.1,
+    "slice": "close:events",
+    "d": 1,
+    "go": "ensureShelter server/villages.js:18524",
+    "goText": "function ensureShelter(vid, arrive) {",
+    "req": 713,
+    "gap": 181
+   }
+  },
+  {
+   "run": "d24-nip-off-1",
+   "ev": "울타리 섬(봇)",
+   "d": 1,
+   "at": 1795937181400,
+   "invMs": 2.1,
+   "dayLongest": {
+    "ms": 52.6,
+    "slice": "tick:body",
+    "d": 1,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": 36,
+    "gap": 61
+   },
+   "nextLongest": {
+    "ms": 155.4,
+    "slice": "close:caravan_sync:resume",
+    "d": 2,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 723,
+    "gap": 171
+   }
+  },
+  {
+   "run": "d24-nip-off-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2210
+  },
+  {
+   "run": "d24-nip-on-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 266.1,
+   "kind": "mini",
+   "at": 1795935748420,
+   "longest": null,
+   "dayLongest": {
+    "ms": 255.9,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d24-nip-on-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 1116.6,
+   "kind": "tail",
+   "at": 1795935905317,
+   "longest": {
+    "ms": 197.7,
+    "slice": "close:events",
+    "d": 1,
+    "go": "ensureShelter server/villages.js:18524",
+    "goText": "function ensureShelter(vid, arrive) {",
+    "req": 1120,
+    "gap": 200
+   }
+  },
+  {
+   "run": "d24-nip-on-1",
+   "ev": "울타리 섬(봇)",
+   "d": 1,
+   "at": 1795937183400,
+   "invMs": 5.5,
+   "dayLongest": {
+    "ms": 36.9,
+    "slice": "tick:body",
+    "d": 1,
+    "go": "updateActiveChunks server/zone.js:776",
+    "goText": "function updateActiveChunks() {",
+    "req": null,
+    "gap": 61
+   },
+   "nextLongest": {
+    "ms": 169.6,
+    "slice": "close:caravan_sync:resume",
+    "d": 2,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 947,
+    "gap": 184
+   }
+  },
+  {
+   "run": "d24-nip-on-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 1804
+  },
+  {
+   "run": "d60-han-off-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 45,
+   "kind": "mini",
+   "at": 1795916143001,
+   "longest": null,
+   "dayLongest": {
+    "ms": 220.5,
+    "slice": "villages:조각 밖",
+    "d": 0,
+    "go": "(garbage collector) :0",
+    "goText": null,
+    "req": null,
+    "gap": 930
+   }
+  },
+  {
+   "run": "d60-han-off-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 307975.6,
+   "kind": "tail",
+   "at": 1795916149733,
+   "longest": {
+    "ms": 1303.3,
+    "slice": "villages:조각 밖",
+    "d": 1,
+    "go": "board server/trade.js:128",
+    "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+    "req": 2846,
+    "gap": 1319
+   }
+  },
+  {
+   "run": "d60-han-off-1",
+   "ev": "울타리 섬(봇)",
+   "d": 6,
+   "at": 1795916731498,
+   "invMs": 3.2,
+   "dayLongest": {
+    "ms": 59.3,
+    "slice": "tick:body",
+    "d": 6,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": 55,
+    "gap": 67
+   },
+   "nextLongest": {
+    "ms": 93.7,
+    "slice": "close:caravan_sync:resume",
+    "d": 7,
+    "go": "generateChunkResources server/chunk.js:659",
+    "goText": "function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {",
+    "req": 22,
+    "gap": 107
+   }
+  },
+  {
+   "run": "d60-han-off-1",
+   "ev": "울타리 헐림(봇)",
+   "d": 16,
+   "at": 1795917330878,
+   "invMs": 2.8,
+   "dayLongest": {
+    "ms": 37.7,
+    "slice": "tick:body",
+    "d": 16,
+    "go": "(anon) server/zone.js:20112",
+    "goText": "setInterval(() => {",
+    "req": null,
+    "gap": 51
+   },
+   "nextLongest": {
+    "ms": 117.3,
+    "slice": "close:caravan_sync:resume",
+    "d": 17,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 2993,
+    "gap": 130
+   }
+  },
+  {
+   "run": "d60-han-off-1",
+   "ev": "울타리 섬(봇)",
+   "d": 26,
+   "at": 1795917931901,
+   "invMs": 3.3,
+   "dayLongest": {
+    "ms": 39.7,
+    "slice": "tick:body",
+    "d": 26,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 51
+   },
+   "nextLongest": {
+    "ms": 107.8,
+    "slice": "close:caravan_sync:resume",
+    "d": 27,
+    "go": "_t661ReturnPts server/villages.js:6265",
+    "goText": "function _t661ReturnPts(body) {",
+    "req": null,
+    "gap": 122
+   }
+  },
+  {
+   "run": "d60-han-off-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2607
+  },
+  {
+   "run": "d60-han-off-2",
+   "ev": "저장에서 다시 뜬 첫 마감",
+   "d": 1593,
+   "closeWall": 170384.7,
+   "kind": "mini",
+   "at": 1796011963001,
+   "longest": {
+    "ms": 168558.9,
+    "slice": "close:bandit",
+    "d": 1594,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": 90000,
+    "gap": 168560
+   },
+   "dayLongest": {
+    "ms": 438.8,
+    "slice": "tick:body",
+    "d": 1593,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 455
+   }
+  },
+  {
+   "run": "d60-han-off-2",
+   "ev": "저장에서 다시 뜬 첫 꼬리 마감",
+   "d": 1594,
+   "closeWall": 11421,
+   "kind": "tail",
+   "at": 1796012133500,
+   "longest": {
+    "ms": 114.6,
+    "slice": "close:events",
+    "d": 1594,
+    "go": "computeShadowPrices sim/economy-sim-v2.js:995",
+    "goText": "function computeShadowPrices(v) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d60-han-off-2",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 6213
+  },
+  {
+   "run": "d60-han-on-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 43.7,
+   "kind": "mini",
+   "at": 1795916143014,
+   "longest": null,
+   "dayLongest": {
+    "ms": 220.1,
+    "slice": "tick:body",
+    "d": 0,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 248
+   }
+  },
+  {
+   "run": "d60-han-on-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 9520.8,
+   "kind": "tail",
+   "at": 1795916149545,
+   "longest": {
+    "ms": 152.1,
+    "slice": "close:events",
+    "d": 1,
+    "go": "ensureShelter server/villages.js:18524",
+    "goText": "function ensureShelter(vid, arrive) {",
+    "req": 1552,
+    "gap": 164
+   }
+  },
+  {
+   "run": "d60-han-on-1",
+   "ev": "울타리 섬(봇)",
+   "d": 10,
+   "at": 1795916737062,
+   "invMs": 3.9,
+   "dayLongest": {
+    "ms": 51.1,
+    "slice": "tick:body",
+    "d": 10,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 70
+   },
+   "nextLongest": {
+    "ms": 93.1,
+    "slice": "close:caravan_sync:resume",
+    "d": 11,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 2898,
+    "gap": 108
+   }
+  },
+  {
+   "run": "d60-han-on-1",
+   "ev": "울타리 헐림(봇)",
+   "d": 20,
+   "at": 1795917336916,
+   "invMs": 3.1,
+   "dayLongest": {
+    "ms": 39.5,
+    "slice": "tick:body",
+    "d": 20,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 64
+   },
+   "nextLongest": {
+    "ms": 508.4,
+    "slice": "close:caravan_sync:resume",
+    "d": 21,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": null,
+    "gap": 525
+   }
+  },
+  {
+   "run": "d60-han-on-1",
+   "ev": "울타리 섬(봇)",
+   "d": 30,
+   "at": 1795917938482,
+   "invMs": 3.3,
+   "dayLongest": {
+    "ms": 38.5,
+    "slice": "tick:body",
+    "d": 30,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 65
+   },
+   "nextLongest": {
+    "ms": 70.5,
+    "slice": "close:caravan_sync:resume",
+    "d": 31,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": 2713,
+    "gap": 85
+   }
+  },
+  {
+   "run": "d60-han-on-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2605
+  },
+  {
+   "run": "d60-han-on-2",
+   "ev": "저장에서 다시 뜬 첫 마감",
+   "d": 1597,
+   "closeWall": 169681.1,
+   "kind": "mini",
+   "at": 1796011963022,
+   "longest": {
+    "ms": 167646.5,
+    "slice": "close:bandit",
+    "d": 1598,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": 90000,
+    "gap": 167648
+   },
+   "dayLongest": {
+    "ms": 334,
+    "slice": "tick:body",
+    "d": 1597,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 347
+   }
+  },
+  {
+   "run": "d60-han-on-2",
+   "ev": "저장에서 다시 뜬 첫 꼬리 마감",
+   "d": 1598,
+   "closeWall": 4356.8,
+   "kind": "tail",
+   "at": 1796012132803,
+   "longest": {
+    "ms": 4384.4,
+    "slice": "close:caravan_sync:resume",
+    "d": 1598,
+    "go": "_walkResume server/villages.js:5640",
+    "goText": "function _walkResume(key, coarse, budgetMs) {",
+    "req": 90000,
+    "gap": null
+   }
+  },
+  {
+   "run": "d60-han-on-2",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 3210
+  },
+  {
+   "run": "d60-nip-off-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 173.8,
+   "kind": "mini",
+   "at": 1795933356211,
+   "longest": {
+    "ms": 39.7,
+    "slice": "close:econ:vil",
+    "d": 1,
+    "go": "g server/villages.js:13343",
+    "goText": "const addP = (p) => (n, f, sub, sf) => { const g = () => { _t731Mark(W, p, sub || n); return f(); }; J.push(su",
+    "req": null,
+    "gap": null
+   },
+   "dayLongest": {
+    "ms": 324.5,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d60-nip-off-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 401440.1,
+   "kind": "tail",
+   "at": 1795933362914,
+   "longest": {
+    "ms": 1809.8,
+    "slice": "villages:조각 밖",
+    "d": 1,
+    "go": "board server/trade.js:128",
+    "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+    "req": 1808,
+    "gap": 1826
+   }
+  },
+  {
+   "run": "d60-nip-off-1",
+   "ev": "울타리 섬(봇)",
+   "d": 5,
+   "at": 1795933934767,
+   "invMs": 2.6,
+   "dayLongest": {
+    "ms": 66.4,
+    "slice": "tick:body",
+    "d": 5,
+    "go": "activateChunk server/zone.js:959",
+    "goText": "function activateChunk(cx, cy) {",
+    "req": null,
+    "gap": 75
+   },
+   "nextLongest": {
+    "ms": 119.3,
+    "slice": "close:caravan_sync:resume",
+    "d": 6,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": 2778,
+    "gap": 128
+   }
+  },
+  {
+   "run": "d60-nip-off-1",
+   "ev": "울타리 헐림(봇)",
+   "d": 15,
+   "at": 1795934534522,
+   "invMs": 2.9,
+   "dayLongest": {
+    "ms": 34.8,
+    "slice": "tick:body",
+    "d": 15,
+    "go": "(anon) server/zone.js:20112",
+    "goText": "setInterval(() => {",
+    "req": null,
+    "gap": null
+   },
+   "nextLongest": {
+    "ms": 202.6,
+    "slice": "close:caravan_sync:resume",
+    "d": 16,
+    "go": "_t661ReturnPts server/villages.js:6265",
+    "goText": "function _t661ReturnPts(body) {",
+    "req": null,
+    "gap": 215
+   }
+  },
+  {
+   "run": "d60-nip-off-1",
+   "ev": "울타리 섬(봇)",
+   "d": 25,
+   "at": 1795935141030,
+   "invMs": 2.8,
+   "dayLongest": {
+    "ms": 36,
+    "slice": "tick:body",
+    "d": 25,
+    "go": "updateActiveChunks server/zone.js:776",
+    "goText": "function updateActiveChunks() {",
+    "req": null,
+    "gap": null
+   },
+   "nextLongest": {
+    "ms": 170.9,
+    "slice": "close:caravan_sync:resume",
+    "d": 26,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": null,
+    "gap": 183
+   }
+  },
+  {
+   "run": "d60-nip-off-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 3009
+  },
+  {
+   "run": "d60-nip-on-1",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 209.9,
+   "kind": "mini",
+   "at": 1795933356198,
+   "longest": {
+    "ms": 158.2,
+    "slice": "close:life:쉼표",
+    "d": 1,
+    "go": "_lifeDailySteps server/villages.js:21801",
+    "goText": "function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대사(디스폰 누수 자가치유) + 신축 판단 + 작물 하루 성장",
+    "req": null,
+    "gap": 171
+   },
+   "dayLongest": {
+    "ms": 306.5,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "d60-nip-on-1",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 15174.4,
+   "kind": "tail",
+   "at": 1795933362834,
+   "longest": {
+    "ms": 180.7,
+    "slice": "villages:조각 밖",
+    "d": 1,
+    "go": "board server/trade.js:128",
+    "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+    "req": 2496,
+    "gap": 192
+   }
+  },
+  {
+   "run": "d60-nip-on-1",
+   "ev": "울타리 섬(봇)",
+   "d": 10,
+   "at": 1795933945166,
+   "invMs": 3.5,
+   "dayLongest": {
+    "ms": 37.8,
+    "slice": "tick:body",
+    "d": 10,
+    "go": "updateActiveChunks server/zone.js:776",
+    "goText": "function updateActiveChunks() {",
+    "req": null,
+    "gap": null
+   },
+   "nextLongest": {
+    "ms": 142.6,
+    "slice": "tick:body",
+    "d": 11,
+    "go": "isBlockedByWall server/zone.js:19831",
+    "goText": "function isBlockedByWall(newX, newY, oldX, oldY, playerFloor = 0, traceName = null) {",
+    "req": 152,
+    "gap": 166
+   }
+  },
+  {
+   "run": "d60-nip-on-1",
+   "ev": "울타리 헐림(봇)",
+   "d": 20,
+   "at": 1795934544632,
+   "invMs": 3.2,
+   "dayLongest": {
+    "ms": 46.1,
+    "slice": "tick:body",
+    "d": 20,
+    "go": "(anon) server/zone.js:20112",
+    "goText": "setInterval(() => {",
+    "req": null,
+    "gap": 59
+   },
+   "nextLongest": {
+    "ms": 208,
+    "slice": "close:caravan_sync:resume",
+    "d": 21,
+    "go": "_searchStep sim/path-core.js:351",
+    "goText": "function _searchStep(S, budget) {",
+    "req": null,
+    "gap": 222
+   }
+  },
+  {
+   "run": "d60-nip-on-1",
+   "ev": "울타리 섬(봇)",
+   "d": 30,
+   "at": 1795935150684,
+   "invMs": 3.6,
+   "dayLongest": {
+    "ms": 39.4,
+    "slice": "close:econ:head",
+    "d": 31,
+    "go": "head sim/economy-sim-v2.js:3189",
+    "goText": "head() {",
+    "req": 69,
+    "gap": 55
+   },
+   "nextLongest": {
+    "ms": 96.6,
+    "slice": "close:caravan_sync",
+    "d": 31,
+    "go": "_t566OnPaved server/zone.js:524",
+    "goText": "function _t566OnPaved(cx, cy) {",
+    "req": null,
+    "gap": 110
+   }
+  },
+  {
+   "run": "d60-nip-on-1",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2806
+  },
+  {
+   "run": "war-han-off",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 182.5,
+   "kind": "mini",
+   "at": 1796010403016,
+   "longest": null,
+   "dayLongest": {
+    "ms": 337.8,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "war-han-off",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 485501.9,
+   "kind": "tail",
+   "at": 1796010409715,
+   "longest": {
+    "ms": 1779.6,
+    "slice": "villages:조각 밖",
+    "d": 1,
+    "go": "board server/trade.js:128",
+    "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+    "req": 1107,
+    "gap": 1796
+   }
+  },
+  {
+   "run": "war-han-off",
+   "ev": "전쟁 시작(선포 +1)",
+   "d": 2,
+   "at": 1796010897288,
+   "dayLongest": {
+    "ms": 122.3,
+    "slice": "villages:조각 밖",
+    "d": 2,
+    "go": "(anon) server/zone.js:20112",
+    "goText": "setInterval(() => {",
+    "req": 1293,
+    "gap": 78
+   },
+   "prevLongest": {
+    "ms": 1779.6,
+    "slice": "villages:조각 밖",
+    "d": 1,
+    "go": "board server/trade.js:128",
+    "goText": "function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {",
+    "req": 1107,
+    "gap": 1796
+   }
+  },
+  {
+   "run": "war-han-off",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 2407
+  },
+  {
+   "run": "war-han-on",
+   "ev": "갓 뜬 서버 첫 마감",
+   "d": 0,
+   "closeWall": 119.2,
+   "kind": "mini",
+   "at": 1796010403066,
+   "longest": null,
+   "dayLongest": {
+    "ms": 332,
+    "slice": "untracked:_acceptConnection server/zone.js:8388",
+    "d": null,
+    "go": "wireOf server/streams.js:273",
+    "goText": "function wireOf(zoneId) {",
+    "req": null,
+    "gap": null
+   }
+  },
+  {
+   "run": "war-han-on",
+   "ev": "갓 뜬 서버 첫 꼬리 마감",
+   "d": 1,
+   "closeWall": 10853.5,
+   "kind": "tail",
+   "at": 1796010409553,
+   "longest": {
+    "ms": 171.7,
+    "slice": "close:events",
+    "d": 1,
+    "go": "ensureShelter server/villages.js:18524",
+    "goText": "function ensureShelter(vid, arrive) {",
+    "req": 2845,
+    "gap": 173
+   }
+  },
+  {
+   "run": "war-han-on",
+   "ev": "전쟁 시작(선포 +1)",
+   "d": 2,
+   "at": 1796010463382,
+   "dayLongest": {
+    "ms": 253.8,
+    "slice": "close:econ",
+    "d": 3,
+    "go": "_t681Flush server/villages.js:12772",
+    "goText": "function _t681Flush() {",
+    "req": 270,
+    "gap": 267
+   },
+   "prevLongest": {
+    "ms": 195.1,
+    "slice": "close:life:쉼표",
+    "d": 1,
+    "go": "_huntBandBuild server/villages.js:20510",
+    "goText": "function _huntBandBuild(vil) {",
+    "req": 69,
+    "gap": 224
+   }
+  },
+  {
+   "run": "war-han-on",
+   "ev": "저장하는 틱(주기 저장 타이머 가장 김)",
+   "d": null,
+   "at": null,
+   "longest": null,
+   "shutdownSaveMs": 3004
+  }
+ ],
+ "feel": [
+  {
+   "run": "ctl-p",
+   "nReq": 9163,
+   "reqMed": 4,
+   "reqP99": 94,
+   "reqMax": 3451,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:cold",
+    "ms": 671.6
+   },
+   "reqLost": 0,
+   "reqRefused": 443,
+   "gapMax": 2001,
+   "gapMaxOwner": {
+    "slice": "villages:조각 밖",
+    "ms": 1985
+   },
+   "gap100": 282,
+   "gap500": 15,
+   "pingMean": 7.8,
+   "pingMax": 2083
+  },
+  {
+   "run": "d24-han-off-1",
+   "nReq": 15582,
+   "reqMed": 4,
+   "reqP99": 26,
+   "reqMax": 903,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:events",
+    "ms": 211.9
+   },
+   "reqLost": 0,
+   "reqRefused": 0,
+   "gapMax": 1327,
+   "gapMaxOwner": null,
+   "gap100": 18,
+   "gap500": 3,
+   "pingMean": 4.1,
+   "pingMax": 418
+  },
+  {
+   "run": "d24-han-off-2",
+   "nReq": 15773,
+   "reqMed": 4,
+   "reqP99": 20,
+   "reqMax": 1996,
+   "reqMaxType": "trade",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 77.4
+   },
+   "reqLost": 0,
+   "reqRefused": 0,
+   "gapMax": 1235,
+   "gapMaxOwner": null,
+   "gap100": 37,
+   "gap500": 3,
+   "pingMean": 2.4,
+   "pingMax": 334
+  },
+  {
+   "run": "d24-han-on-1",
+   "nReq": 15583,
+   "reqMed": 4,
+   "reqP99": 25,
+   "reqMax": 1602,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:events",
+    "ms": 237.6
+   },
+   "reqLost": 0,
+   "reqRefused": 0,
+   "gapMax": 1304,
+   "gapMaxOwner": null,
+   "gap100": 22,
+   "gap500": 3,
+   "pingMean": 4.1,
+   "pingMax": 486
+  },
+  {
+   "run": "d24-han-on-2",
+   "nReq": 15746,
+   "reqMed": 4,
+   "reqP99": 21,
+   "reqMax": 2259,
+   "reqMaxType": "trade",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 156.3
+   },
+   "reqLost": 0,
+   "reqRefused": 0,
+   "gapMax": 1444,
+   "gapMaxOwner": null,
+   "gap100": 27,
+   "gap500": 3,
+   "pingMean": 2.4,
+   "pingMax": 492
+  },
+  {
+   "run": "d24-nip-off-1",
+   "nReq": 15644,
+   "reqMed": 4,
+   "reqP99": 25,
+   "reqMax": 723,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 155.4
+   },
+   "reqLost": 0,
+   "reqRefused": 0,
+   "gapMax": 258,
+   "gapMaxOwner": {
+    "slice": "tick:body",
+    "ms": 235
+   },
+   "gap100": 18,
+   "gap500": 0,
+   "pingMean": 4,
+   "pingMax": 414
+  },
+  {
+   "run": "d24-nip-on-1",
+   "nReq": 15641,
+   "reqMed": 4,
+   "reqP99": 26,
+   "reqMax": 1120,
+   "reqMaxType": "view",
+   "reqMaxOwner": {
+    "slice": "close:events",
+    "ms": 197.7
+   },
+   "reqLost": 0,
+   "reqRefused": 0,
+   "gapMax": 226,
+   "gapMaxOwner": null,
+   "gap100": 17,
+   "gap500": 0,
+   "pingMean": 4,
+   "pingMax": 468
+  },
+  {
+   "run": "d60-han-off-1",
+   "nReq": 13493,
+   "reqMed": 3,
+   "reqP99": 144,
+   "reqMax": 3095,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 221.2
+   },
+   "reqLost": 0,
+   "reqRefused": 417,
+   "gapMax": 1319,
+   "gapMaxOwner": {
+    "slice": "villages:조각 밖",
+    "ms": 1303.3
+   },
+   "gap100": 205,
+   "gap500": 9,
+   "pingMean": 5.4,
+   "pingMax": 1395
+  },
+  {
+   "run": "d60-han-off-2",
+   "nReq": 182,
+   "reqMed": 8,
+   "reqP99": 54,
+   "reqMax": 69,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "ws:village_donate",
+    "ms": 72.2
+   },
+   "reqLost": 10,
+   "reqRefused": 0,
+   "gapMax": 168560,
+   "gapMaxOwner": {
+    "slice": "close:bandit",
+    "ms": 168558.9
+   },
+   "gap100": 15,
+   "gap500": 9,
+   "pingMean": 11.6,
+   "pingMax": 270
+  },
+  {
+   "run": "d60-han-on-1",
+   "nReq": 14976,
+   "reqMed": 3,
+   "reqP99": 80,
+   "reqMax": 2995,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 128.5
+   },
+   "reqLost": 0,
+   "reqRefused": 99,
+   "gapMax": 992,
+   "gapMaxOwner": null,
+   "gap100": 235,
+   "gap500": 6,
+   "pingMean": 5,
+   "pingMax": 434
+  },
+  {
+   "run": "d60-han-on-2",
+   "nReq": 176,
+   "reqMed": 15,
+   "reqP99": 54,
+   "reqMax": 64,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "ws:village_donate",
+    "ms": 50
+   },
+   "reqLost": 10,
+   "reqRefused": 0,
+   "gapMax": 167648,
+   "gapMaxOwner": {
+    "slice": "close:bandit",
+    "ms": 167646.5
+   },
+   "gap100": 12,
+   "gap500": 9,
+   "pingMean": 17.9,
+   "pingMax": 197
+  },
+  {
+   "run": "d60-nip-off-1",
+   "nReq": 13214,
+   "reqMed": 5,
+   "reqP99": 87,
+   "reqMax": 3106,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 159.2
+   },
+   "reqLost": 0,
+   "reqRefused": 453,
+   "gapMax": 1826,
+   "gapMaxOwner": {
+    "slice": "villages:조각 밖",
+    "ms": 1809.8
+   },
+   "gap100": 260,
+   "gap500": 3,
+   "pingMean": 7.9,
+   "pingMax": 1830
+  },
+  {
+   "run": "d60-nip-on-1",
+   "nReq": 14414,
+   "reqMed": 5,
+   "reqP99": 80,
+   "reqMax": 3026,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 170.9
+   },
+   "reqLost": 0,
+   "reqRefused": 174,
+   "gapMax": 285,
+   "gapMaxOwner": {
+    "slice": "tick:body",
+    "ms": 255.8
+   },
+   "gap100": 325,
+   "gap500": 0,
+   "pingMean": 7.7,
+   "pingMax": 341
+  },
+  {
+   "run": "war-han-off",
+   "nReq": 9150,
+   "reqMed": 4,
+   "reqP99": 90,
+   "reqMax": 3324,
+   "reqMaxType": "view",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:cold",
+    "ms": 613.6
+   },
+   "reqLost": 0,
+   "reqRefused": 432,
+   "gapMax": 1796,
+   "gapMaxOwner": {
+    "slice": "villages:조각 밖",
+    "ms": 1779.6
+   },
+   "gap100": 253,
+   "gap500": 12,
+   "pingMean": 6.7,
+   "pingMax": 1830
+  },
+  {
+   "run": "war-han-on",
+   "nReq": 10219,
+   "reqMed": 5,
+   "reqP99": 154,
+   "reqMax": 3062,
+   "reqMaxType": "donate",
+   "reqMaxOwner": {
+    "slice": "close:caravan_sync:resume",
+    "ms": 234.8
+   },
+   "reqLost": 0,
+   "reqRefused": 188,
+   "gapMax": 1070,
+   "gapMaxOwner": {
+    "slice": "tick:body",
+    "ms": 60.1
+   },
+   "gap100": 352,
+   "gap500": 18,
+   "pingMean": 7.7,
+   "pingMax": 728
+  }
+ ],
+ "observer": {
+  "noProbe": {
+   "run": "ctl-np",
+   "hours": 0.42,
+   "perfTickMax": 1678,
+   "perfTick33PerH": 841.5,
+   "perfTickSumSPerH": 66.09,
+   "loopMax": 1708,
+   "gapMax": 1692,
+   "gap100PerH": 651.3,
+   "reqMed": 4,
+   "reqP99": 92,
+   "reqMax": 3080,
+   "probeLongMax": null,
+   "probeN33PerH": null
+  },
+  "probe": {
+   "run": "ctl-p",
+   "hours": 0.42,
+   "perfTickMax": 1985,
+   "perfTick33PerH": 836.6,
+   "perfTickSumSPerH": 67.46,
+   "loopMax": 2025,
+   "gapMax": 2001,
+   "gap100PerH": 670.2,
+   "reqMed": 4,
+   "reqP99": 94,
+   "reqMax": 3451,
+   "probeLongMax": 1985,
+   "probeN33PerH": 827.1
+  }
+ },
+ "observerCost": {
+  "http:/perf": {
+   "n": 234,
+   "max": 73.2
+  },
+  "http:/startinfo": {
+   "n": 4,
+   "max": 148.5
+  }
+ },
+ "runs": [
+  {
+   "tag": "ctl-np",
+   "done": "0 1560",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": false,
+   "prof": null,
+   "war": "",
+   "bootMs": 41357,
+   "hours": 0.42,
+   "villages": 51,
+   "bots": 8,
+   "days": null,
+   "closes": 0,
+   "long": 0,
+   "untracked": 0,
+   "fence": "",
+   "zoneExit": 0,
+   "stopMs": 2005,
+   "err": null
+  },
+  {
+   "tag": "ctl-p",
+   "done": "0 1562",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1376703,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 42457,
+   "hours": 0.42,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    18
+   ],
+   "closes": 6079,
+   "long": 355,
+   "untracked": 4,
+   "fence": "",
+   "zoneExit": 0,
+   "stopMs": 2605,
+   "err": null
+  },
+  {
+   "tag": "d24-han-off-1",
+   "done": "0 2144",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 1440000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1866595,
+    "matched": 0.9
+   },
+   "war": "",
+   "bootMs": 44992,
+   "hours": 0.58,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    1
+   ],
+   "closes": 394,
+   "long": 50,
+   "untracked": 5,
+   "fence": "place○",
+   "zoneExit": 0,
+   "stopMs": 2207,
+   "err": null
+  },
+  {
+   "tag": "d24-han-off-2",
+   "done": "0 2142",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 1440000,
+   "seg": 2,
+   "resumed": true,
+   "probe": true,
+   "prof": {
+    "samples": 1884026,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 36079,
+   "hours": 0.58,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    1,
+    3
+   ],
+   "closes": 770,
+   "long": 107,
+   "untracked": 8,
+   "fence": "raze○",
+   "zoneExit": 0,
+   "stopMs": 1803,
+   "err": null
+  },
+  {
+   "tag": "d24-han-on-1",
+   "done": "0 2142",
+   "arm": "on",
+   "zone": "hanbando",
+   "dayMs": 1440000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1866811,
+    "matched": 0.9
+   },
+   "war": "",
+   "bootMs": 44910,
+   "hours": 0.58,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    1
+   ],
+   "closes": 406,
+   "long": 56,
+   "untracked": 5,
+   "fence": "place○",
+   "zoneExit": 0,
+   "stopMs": 2009,
+   "err": null
+  },
+  {
+   "tag": "d24-han-on-2",
+   "done": "0 2142",
+   "arm": "on",
+   "zone": "hanbando",
+   "dayMs": 1440000,
+   "seg": 2,
+   "resumed": true,
+   "probe": true,
+   "prof": {
+    "samples": 1883593,
+    "matched": 0.9
+   },
+   "war": "",
+   "bootMs": 35699,
+   "hours": 0.58,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    1,
+    3
+   ],
+   "closes": 770,
+   "long": 52,
+   "untracked": 7,
+   "fence": "raze○",
+   "zoneExit": 0,
+   "stopMs": 1805,
+   "err": null
+  },
+  {
+   "tag": "d24-nip-off-1",
+   "done": "0 2144",
+   "arm": "off",
+   "zone": "nippon",
+   "dayMs": 1440000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1882674,
+    "matched": 0.9
+   },
+   "war": "",
+   "bootMs": 51409,
+   "hours": 0.58,
+   "villages": 36,
+   "bots": 8,
+   "days": [
+    0,
+    2
+   ],
+   "closes": 600,
+   "long": 87,
+   "untracked": 2,
+   "fence": "place○",
+   "zoneExit": 0,
+   "stopMs": 2210,
+   "err": null
+  },
+  {
+   "tag": "d24-nip-on-1",
+   "done": "0 2144",
+   "arm": "on",
+   "zone": "nippon",
+   "dayMs": 1440000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1883841,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 51988,
+   "hours": 0.58,
+   "villages": 36,
+   "bots": 8,
+   "days": [
+    0,
+    2
+   ],
+   "closes": 602,
+   "long": 104,
+   "untracked": 2,
+   "fence": "place○",
+   "zoneExit": 0,
+   "stopMs": 1804,
+   "err": null
+  },
+  {
+   "tag": "d60-han-off-1",
+   "done": "0 2146",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1930046,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 27737,
+   "hours": 0.59,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    31
+   ],
+   "closes": 11669,
+   "long": 471,
+   "untracked": 3,
+   "fence": "place○ raze○ place○",
+   "zoneExit": 0,
+   "stopMs": 2607,
+   "err": null
+  },
+  {
+   "tag": "d60-han-off-2",
+   "done": "0 257",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 2,
+   "resumed": true,
+   "probe": true,
+   "prof": {
+    "samples": 218328,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 38850,
+   "hours": 0.06,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    1593,
+    1594
+   ],
+   "closes": 9,
+   "long": 37,
+   "untracked": 9,
+   "fence": "",
+   "zoneExit": 0,
+   "stopMs": 6213,
+   "err": null
+  },
+  {
+   "tag": "d60-han-on-1",
+   "done": "0 2143",
+   "arm": "on",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1928513,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 28610,
+   "hours": 0.58,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    35
+   ],
+   "closes": 13847,
+   "long": 478,
+   "untracked": 5,
+   "fence": "place○ raze○ place○",
+   "zoneExit": 0,
+   "stopMs": 2605,
+   "err": null
+  },
+  {
+   "tag": "d60-han-on-2",
+   "done": "0 252",
+   "arm": "on",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 2,
+   "resumed": true,
+   "probe": true,
+   "prof": {
+    "samples": 215047,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 38352,
+   "hours": 0.06,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    1597,
+    1599
+   ],
+   "closes": 10,
+   "long": 33,
+   "untracked": 9,
+   "fence": "",
+   "zoneExit": 0,
+   "stopMs": 3210,
+   "err": null
+  },
+  {
+   "tag": "d60-nip-off-1",
+   "done": "0 2143",
+   "arm": "off",
+   "zone": "nippon",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1882617,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 53017,
+   "hours": 0.58,
+   "villages": 36,
+   "bots": 8,
+   "days": [
+    0,
+    30
+   ],
+   "closes": 8688,
+   "long": 512,
+   "untracked": 3,
+   "fence": "place○ raze○ place○",
+   "zoneExit": 0,
+   "stopMs": 3009,
+   "err": null
+  },
+  {
+   "tag": "d60-nip-on-1",
+   "done": "0 2143",
+   "arm": "on",
+   "zone": "nippon",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1882495,
+    "matched": 1
+   },
+   "war": "",
+   "bootMs": 52531,
+   "hours": 0.58,
+   "villages": 36,
+   "bots": 8,
+   "days": [
+    0,
+    35
+   ],
+   "closes": 10501,
+   "long": 532,
+   "untracked": 7,
+   "fence": "place○ raze○ place○",
+   "zoneExit": 0,
+   "stopMs": 2806,
+   "err": null
+  },
+  {
+   "tag": "war-han-off",
+   "done": "0 1567",
+   "arm": "off",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1375286,
+    "matched": 1
+   },
+   "war": "auto",
+   "bootMs": 39971,
+   "hours": 0.42,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    18
+   ],
+   "closes": 6123,
+   "long": 323,
+   "untracked": 8,
+   "fence": "",
+   "zoneExit": 0,
+   "stopMs": 2407,
+   "err": null
+  },
+  {
+   "tag": "war-han-on",
+   "done": "0 1574",
+   "arm": "on",
+   "zone": "hanbando",
+   "dayMs": 60000,
+   "seg": 1,
+   "resumed": false,
+   "probe": true,
+   "prof": {
+    "samples": 1382494,
+    "matched": 1
+   },
+   "war": "auto",
+   "bootMs": 40985,
+   "hours": 0.42,
+   "villages": 51,
+   "bots": 8,
+   "days": [
+    0,
+    25
+   ],
+   "closes": 9305,
+   "long": 451,
+   "untracked": 7,
+   "fence": "",
+   "zoneExit": 0,
+   "stopMs": 3004,
+   "err": null
+  }
+ ]
+}
