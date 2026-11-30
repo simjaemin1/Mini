@@ -18,6 +18,7 @@
 //   미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언): 선언보다 먼저 읽는 사본(정적) · 도적 몸을 다시 세우는 사본 · 은거지 건물이 두 번 서는 사본 · 끔에서 칸이 다른 사본
 // 실행: node scripts/test-t1544-bandit-restore.js
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존 모듈을 싣는다 — 존이 기본 localhost:3010(나란히 돌면 남의 central 에 붙는다)
 const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
