@@ -85,9 +85,10 @@ const mk = () => { const g = WL.buildGroup([{ type: 'champion', pid: 'a' }, { ty
 }
 
 // ── ⓒ 존 운영 문(아이 프로세스 — 손잡이는 모듈을 싣는 순간 읽는다) ──────────────────
+// ★[T1445] 아이 판 넷은 `T1381_WALK_HEAP=0` 을 준다 — 이 판은 T821 Map 탐색의 꺼냄(`_t821s.S.pops`)을 센다 · 칸 조각 · 유령 물음(T1381 · `T1445_BOOT_BOUND` 켬 기본)엔 `S` 없는 물음이 있다(조각 판은 test-t1381-walk-heap)
 console.log('\n[ⓒ] 존 운영 문 — 슬롯 놓기 · 귀환 · 늦음 셈(켬 · 끔)');
 const child = (knob) => {
-  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0';   // ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
+  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0', T1381_WALK_HEAP: process.env.T1381_WALK_HEAP || '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0';   // ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
   const js = `const V=require(${JSON.stringify(path.join(ROOT, 'server', 'villages.js'))}),WLM=require(${JSON.stringify(path.join(ROOT, 'server', 'war-live.js'))});`
     + `const players=new Map(),live=WLM.createWarLive({cellPx:32,pxPerM:32,tickHz:30});`
     + `const H=V.__p3Bind({warLive:live,world:{day:12},dayMs:10000,deps:{players,moveSpeed:64,npcs:new Set(),broadcast(){}},_warStat:{standoff:0}});`
@@ -138,14 +139,14 @@ console.log('\n[ⓓ] T804 — 걷는 몸의 길 · 전진 풀기 걸음(아이 �
   ok(/PathCore\.localPathBegin\(/.test(loc) && !/PathCore\.|_search|new Map|new Set/.test(way + road) && !/routePath|_search/.test(loc) && loc.indexOf('_warClearLine') < loc.indexOf('PathCore.localPathBegin(') && loc.indexOf('mem._t804f === key') < loc.indexOf('PathCore.localPathBegin(')
     && way.indexOf('_t804Local(') < way.lastIndexOf('_t804Road(') && /_t804Local\(R, /.test(road),
     'ⓓ 정적 — 길은 경로 정본 path-core 걸음 프리셋(★T821 재개형 문 `localPathBegin` · 탐색 사본 0) · 묻기 앞에 곧은 줄 · 곧은 한 걸음이 열렸나를 본다(막혔을 때만 묻는다) · 길이 없던 목표 칸은 되묻지 않는다 · 못 찾으면 행군로 점을 하나씩(점 사이도 같은 걸음 프리셋 · 새 탐색 0)');
-  ok(/T790_NO_SNAP && d > cap && g\._t790Walk > 0/.test(wgt) && /T790_NO_SNAP && g && g\.units && g\._t790Walk > 0 && _t804WalkOut\(g\)\) return;/.test(rel) && /Math\.min\(g\._t790Walk, d\)/.test(wout),
+  ok(/T790_NO_SNAP && d > cap && g\._t790Walk > 0/.test(wgt) && /T790_NO_SNAP && g && g\.units && g\._t790Walk > 0 && _t804WalkOut\(g\)\) \{ _warSnapGate\('release-walkout', f\); return; \}/.test(rel) && /Math\.min\(g\._t790Walk, d\)/.test(wout),
     'ⓓ 정적 — 주둔 원점 · 전진 풀기도 켬 · 몸 걸음 칸이 있을 때만(끔 = 종전 글자) · 풀기 걸음 = 몸 걸음');
   const added = [way, loc, road, fnBody(CV, '_t804RoadPts'), fnBody(CV, '_t804Nearest'), wout].join(' ').replace(/\[[01]\]/g, '[]');
   ok(!/[^\w.'D](?:[2-9]|\d{2,})(?:\.\d+)?(?![\w'])/.test(added.replace(/\+ 2\)/g, '+ _)').replace(/0\.5/g, '_').replace(/length < 2\)/g, 'length < _)').replace(/\* 65536 \+/g, '* _ +')) && !/Date\.now|setTimeout|Math\.random/.test(added),
     'ⓓ 정적 — 새 수 0(창 `FOLLOW_CAP + 2` · 칸 가운데 0.5 · 길 길이 `< 2` 는 `_warPathNext` 와 같은 글자 · 칸 열쇠 `× 65536 +` 는 villages 칸 열쇠 관례) · 시한 0 · 주사위 0', added.length + '자');
 }
 const child804 = (knob) => {
-  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0';   // ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
+  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0', T1381_WALK_HEAP: process.env.T1381_WALK_HEAP || '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0';   // ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
   const js = `const path=require('path'),fs=require('fs'),ROOT=${JSON.stringify(ROOT)};const V=require(path.join(ROOT,'server','villages.js')),WLM=require(path.join(ROOT,'server','war-live.js'));`
     + `const ZS=fs.readFileSync(path.join(ROOT,'server/zone.js'),'utf8');const mm=/function _standCellNear\\(x0, y0, blocked\\) \\{[\\s\\S]*?\\n\\}/.exec(ZS);`
     + `const stand=new Function('ZONE','_BLOCKED_STAND',mm[0]+'\\nreturn _standCellNear;')({zoneWidth:1e7,zoneHeight:1e7},()=>false);const SZ=32;`
@@ -222,7 +223,7 @@ console.log('\n[ⓔ] T821 — 먼 진 걷기: 재개형 걸음 탐색(아이 프
     'ⓔ 정적 — 새 수 0 · 시한 0(틱 예산은 시간이 아니라 꺼냄 수 — 결정론) · 주사위 0', added.length + '자');
 }
 const child821 = (knob) => {
-  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0';   // ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
+  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0', T1381_WALK_HEAP: process.env.T1381_WALK_HEAP || '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0';   // ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
   const js = `const path=require('path'),fs=require('fs'),ROOT=${JSON.stringify(ROOT)};const V=require(path.join(ROOT,'server','villages.js')),WLM=require(path.join(ROOT,'server','war-live.js')),PC=require(path.join(ROOT,'sim','path-core.js'));`
     + `const ZS=fs.readFileSync(path.join(ROOT,'server/zone.js'),'utf8');const mm=/function _standCellNear\\(x0, y0, blocked\\) \\{[\\s\\S]*?\\n\\}/.exec(ZS);`
     + `const stand=new Function('ZONE','_BLOCKED_STAND',mm[0]+'\\nreturn _standCellNear;')({zoneWidth:1e7,zoneHeight:1e7},()=>false);const SZ=32;`
@@ -293,7 +294,9 @@ const child821 = (knob) => {
 //     ⓖ 첫 줄이 두 아이 판을 `JSON.stringify` 로 통째 견주므로 그 한 칸이 빨강을 냈다. 세운 시계면 끊지 않는 판은 늘 한 번에 끝난다(`fr` 0) — 견줌은 그대로 통째.
 console.log('\n[ⓕ] T832 — 켬 판 결정론: 귀환 몸도 그날 몫(아이 프로세스 켬/끔)');
 {
-  const tk = fnBody(CV, 'tickWarBodies'), fl = fnBody(CV, '_t681Flush');
+  // WAR_SNAP adds a safe-boundary wrapper; inspect its call-through and the original tick separately.
+  const wrapper = fnBody(CV, 'tickWarBodies'), tk = fnBody(CV, '_tickWarBodies'), fl = fnBody(CV, '_t681Flush');
+  ok(/if \(\!T1517_WAR_SNAP\) return _tickWarBodies\(now\);/.test(wrapper) && /try \{ return _tickWarBodies\(now\); \} finally \{ _warSnapBusy--; \}/.test(wrapper), 'ⓕ 정적 — OFF direct call-through와 ON finally가 같은 정본 tick을 한 번 부른다');
   ok(/if \(body\.phase === 'return'\) \{ if \(_RET_QUOTA && T681_ON && body\._t681 && !_t681Take\(body\)\) continue; _warPaceReturn\(body, now, dtMs\); continue; \}/.test(tk)
     && /if \(_RET_QUOTA && state\.warBodies\) for \(const body of state\.warBodies\.values\(\)\) \{/.test(fl) && fl.indexOf('_warPaceReturn(body, now, dtMs);') > fl.indexOf('_RET_QUOTA && state.warBodies')
     && /body\._t681q\.left--;\s*_warPaceReturn\(body, now, dtMs\);/.test(fl),
@@ -302,7 +305,7 @@ console.log('\n[ⓕ] T832 — 켬 판 결정론: 귀환 몸도 그날 몫(아이
   ok(!/[^\w.'D](?:[2-9]|\d{2,})(?:\.\d+)?(?![\w'])/.test(blk) && !/Math\.random/.test(blk), 'ⓕ 정적 — 새 수 0(몫 = 종전 `_t681Quota` · 시간 예산은 종전 마감 예산 그대로 — 끊겨도 몫이 남아 다음 조각에 잇는다)');
 }
 const child832 = (knob, t844) => {   // knob = T790_NO_SNAP · t844 = T844_RET_QUOTA(끔 판 귀환 몫)
-  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0'; if (t844 === 'default') delete env.T844_RET_QUOTA; else env.T844_RET_QUOTA = t844 ? '1' : '0';   // ★[T861] 켬 기본 — 끈 판은 명시 `=0` · 'default' = env 없음   ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
+  const env = Object.assign({}, process.env, { T1089_RET_WALK: '0', T1381_WALK_HEAP: process.env.T1381_WALK_HEAP || '0' }); if (knob === 'default') delete env.T790_NO_SNAP; else env.T790_NO_SNAP = knob ? '1' : '0'; if (t844 === 'default') delete env.T844_RET_QUOTA; else env.T844_RET_QUOTA = t844 ? '1' : '0';   // ★[T861] 켬 기본 — 끈 판은 명시 `=0` · 'default' = env 없음   ★[T1089] 이 판은 T790 · T832 · T844 귀환 꼴(장부 원점 · 첫 틱에 놓임)을 잰다 — 걷는 귀환(T1089 켬)은 `test-t1089-ret-walk.js`
   const js = `const V=require(${JSON.stringify(path.join(ROOT, 'server', 'villages.js'))}),WLM=require(${JSON.stringify(path.join(ROOT, 'server', 'war-live.js'))});`
     + `const players=new Map(),live=WLM.createWarLive({cellPx:32,pxPerM:32,tickHz:30});let calls=0;const sf=live._muStepFollow;live._muStepFollow=function(){calls++;return sf.apply(this,arguments);};`
     + `const H=V.__p3Bind({warLive:live,world:{day:12},dayMs:10000,deps:{players,moveSpeed:64,npcs:new Set(),broadcast(){}},_warStat:{standoff:0},war:{WARS:[]}});`
