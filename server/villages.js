@@ -5685,6 +5685,10 @@ function _t1541Pre(cx, cy) {
   }
   return { all: false, old };
 }
+function _t1541Forget(cx, cy) {   // 그 칸 코스 3×3 의 막힘 · 열린 수 메모를 지운다(다시 물으면 지금 지형으로) — 칸을 준 부름은 구조물 조각마다 한 번씩 온다(존 `_tryBuildAt` · 헐기 · 부서짐) · 지형이 넓게 바뀌는 길(도랑 · 다리)은 칸 없는 부름 · 제 문이 통째로 비운다
+  const R = state._route, gx = Math.floor(cx / DIST_STEP), gy = Math.floor(cy / DIST_STEP);
+  for (let y = gy - 1; y <= gy + 1; y++) for (let x = gx - 1; x <= gx + 1; x++) { if (x < 0 || y < 0 || x >= R.gw || y >= R.gh) continue; const i = y * R.gw + x; R.blk[i] = 0; if (R.openN) R.openN[i] = -1; }
+}
 //   뒤(종전 메모 비움이 다 돈 다음): 적어 둔 값을 지금 지형으로 다시 판정 — 다 같으면 길에 할 일 0 · 다르면 그 칸들을 낡음 셈에(파던 일은 버린다)
 function _t1541Post(P) {
   if (P.all) { _t1541All = true; _t1541Dirty = true; _pathJob = null; _t1541S.invAll++; return; }
@@ -10985,7 +10989,8 @@ function invalidateTradeDistances(cx, cy) { // eslint-disable-line no-unused-var
   if (!_a41 && state.db && state.db.clearTradeRoutes) { try { state.db.clearTradeRoutes(state.zoneId); } catch (e) {} }
   if (state.ready && (!_a41 || _a41.all)) { try { _routeWarmBuild(); } catch (e) {} }   // ★[T42 ①ⓑ] 다 버렸으니 다시 데울 목록을 세운다 · ★[T1541] 켬 = 칸 없는 부름만(마을이 늘었으면 새 쌍 — 든 쌍은 건너뛴다)
   lifeSiteResetAll();   // ★[T41 ①] 지형이 바뀌면 옛 거부가 뒤집힐 수 있다 — 표지 + 거부 캐시 파기(셋째).
-  if (state._route) { state._route.blk.fill(0); if (state._route.openN) state._route.openN.fill(-1); }   // ★[T578 ③] 칸 안 열린 수 메모도
+  if (state._route && _a41 && !_a41.all) _t1541Forget(cx, cy);   // ★[T1541] 켬 · 칸을 준 부름 = 그 칸 코스 3×3 메모만(구조물 칸이 바꿀 수 있는 곳 — `_t598Forget` 과 같은 둘레) · 아래 통째 비움은 칸 없는 부름 · 끔
+  else if (state._route) { state._route.blk.fill(0); if (state._route.openN) state._route.openN.fill(-1); }   // ★[T578 ③] 칸 안 열린 수 메모도
   if (T1527_ROUTE_KEEP) _t1527Bump();   // ★[T1527] 켬만 · 상자는 그대로 둔다(다시 물을 때 지문으로 가린다)
   if (state._walkSegFar) state._walkSegFar.clear();
   _t598Forget(cx, cy);   // ★[T598] 칸 배수 · 이웃 잇기 메모도(벽이 서면 바뀐다 — 벽 칸을 주면 그 코스 칸 둘레만 · 손잡이 끔이면 배열이 없어 무동작)

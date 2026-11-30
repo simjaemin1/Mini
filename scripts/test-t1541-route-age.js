@@ -102,8 +102,8 @@ const cand=[alt(true),alt(false)].map(p=>({p, ov:p.filter(c=>onGH.has(c)).length
 let nCut=0; for(const c of cand.p){ if(onGH.has(c)) continue; const [x,y]=c.split(',').map(Number); setG(x,y,0.87); nCut++; }
 const bAC=rAC.bx; let nTiny=0; for(let y=Math.max(0,bAC[1]);y<=Math.min(G-1,bAC[3])&&nTiny<20;y++) for(let x=Math.max(0,bAC[0]);x<=Math.min(G-1,bAC[2])&&nTiny<20;x++){ if(onAC.has(x+','+y)||!K.inE('1_3',x,y)) continue; if(x>=4&&x<=6&&y<=4) continue; setG(x,y,0.999); nTiny++; }
 out.nTiny=nTiny; out.nCut=nCut; out.ov=cand.ov;
-//   벽 — A↔B 사이 코스 x=5 · y 0..4 를 막는다(칸을 준 무효화 · A* 가 읽는 값이 바뀜)
-for(let y=0;y<=4;y++) cell(5,y,true); Q.inval(20,8);
+//   벽 — A↔B 사이 코스 x=5 · y 0..4 를 막는다(칸을 준 무효화 조각마다 · A* 가 읽는 값이 바뀜)
+for(let y=0;y<=4;y++){ cell(5,y,true); Q.inval(20,y*4+1); }   // 벽 조각마다 한 번(존이 조각마다 부르는 그 꼴)
 out.n2=rc().size;
 K.upd(); out.q=K.q(); out.S1=K.S();
 out.u={}; for(const k of ['1_2','7_8','1_3']){ const r=K.rec(k); out.u[k]={u:r.u, bad:r.bad, sus:r.sus, dn:r.dn}; }
@@ -155,7 +155,7 @@ const chk1 = (R, tag) => {
 const run2 = (bait) => kid(ON, P2(), bait);
 const chk2 = (D, tag) => {
   if (D.err) { ok(false, `${tag} 판 2 아이`, D.err.slice(-300)); return; }
-  ok(D.n2 === 28 && D.S1.invChg === 1 && D.u['1_2'].bad && D.q[0] === '1_2', `${tag} ③ 벽에 막힌 A↔B 가 맨 앞(다른 길 위 끝 × 횟수가 더 커도) · 캐시는 그대로`, `차례 ${D.q.slice(0, 4).join(' ')} · 위 끝 G↔H ${D.u['7_8'].u} · A↔C ${D.u['1_3'].u}`);
+  ok(D.n2 === 28 && D.S1.invChg >= 1 && D.u['1_2'].bad && D.q[0] === '1_2', `${tag} ③ 벽에 막힌 A↔B 가 맨 앞(다른 길 위 끝 × 횟수가 더 커도) · 캐시는 그대로`, `차례 ${D.q.slice(0, 4).join(' ')} · 위 끝 G↔H ${D.u['7_8'].u} · A↔C ${D.u['1_3'].u}`);
   ok(D.order[0] === '1_2' && D.ab === D.abF && !D.thru, `${tag} ③ 다시 판 A↔B = 새 A*(벽 칸 안 지남 — 캐러밴이 벽에 안 박는다)`);
   ok(D.u['7_8'].u > 0 && D.loss['7_8'].cNow > D.loss['7_8'].cFresh && D.u['7_8'].u >= D.loss['7_8'].cNow - D.loss['7_8'].cFresh, `${tag} ④ 지름길이 선 G↔H — 위 끝 ≥ 참 손해 > 0`, `위 끝 ${D.u['7_8'].u} · 참 ${D.loss['7_8'].cNow - D.loss['7_8'].cFresh}(지름 칸 ${D.nCut} · 겹침 ${D.ov})`);
   ok(D.loss['1_3'].cNow - D.loss['1_3'].cFresh <= D.u['1_3'].u, `${tag} ④ 위 끝 ≥ 참 손해(조금 싸진 칸 곁 A↔C)`, `위 끝 ${D.u['1_3'].u} · 참 ${D.loss['1_3'].cNow - D.loss['1_3'].cFresh}`);
