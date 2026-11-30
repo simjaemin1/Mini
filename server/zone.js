@@ -5471,7 +5471,7 @@ function sepNpcs(dt) {
     if (p.simCaravan || p.simWar) continue;   // 단일 작성자 계약 — 고정체로만 참여
     movers.push(p);
   }
-  for (const p of players.values()) {   // 사람 = 밀리지 않는 고정체 등록(NPC가 비켜감)
+  for (const p of (T1498_AW2 ? AW.list() : players.values())) {   // 사람 = 밀리지 않는 고정체 등록(NPC가 비켜감) · ★[T1498 ②] 켬 = 사람 줄(players 차례 그대로 — 버킷 안 차례 같음)
     if (p.isNpc || p.handingOff) continue;
     const k = gkey(p.x, p.y);
     if (T676_STAMP) _sepPut(G, k, p);
@@ -21611,8 +21611,8 @@ setInterval(() => {
   // === AOI 필터링: per-viewer tick ===
   // 각 viewer(player+observer)에 자기 시야(AOI_RADIUS) 안 player만 송신.
   // 대역폭 절감 + observer를 통한 정보 누출 차단.
-  const allPlayers = Array.from(players.values());
-  const allMobs = Array.from(mobs.values());
+  const allPlayers = T1498_AW1 ? null : Array.from(players.values());   // ★[T1498 ①] 켬 = 몸 전부를 베끼지 않는다(아래 고리는 사람 줄)
+  const allMobs = T1498_AW1 ? null : Array.from(mobs.values());   // ★[T1498 ①] 읽는 자리 0 인 베낌(끔 = 종전 글자)
   // viewer별 "이전 tick에 본 entity pid/mid" 추적 — 새로 보이는 것만 메타 포함
   // 이미 본 것은 위치/HP만. payload ~70% 감소.
   function makeEntry(o, isNew, kind, viewer) {
@@ -21710,7 +21710,8 @@ setInterval(() => {
     return result;
   }
   if (T1453_VIEW_SEND || T1493_ROAD_BOX) _t1453ViewTick();   // ★[T1453] 켬 — 둘레에 새로 든 청크 몫(길 · 안 보낸 건물)을 틱 쪽지 앞에
-  for (const p of allPlayers) {
+  if (T1498_AWV) AW.verify();   // ★[T1498 ①] verify — 사람 줄 · 차례 번호가 종전 훑기와 같은가(틱마다 · 행동 = 줄 길)
+  for (const p of (T1498_AW1 ? AW.list() : allPlayers)) {   // ★[T1498 ①] 켬 = 사람 줄(players 차례 그대로 · 깨움 = players 쓰기 문 — `server/awake-list.js`)
     if (p.isNpc) continue;  // NPC는 클라(ws) 없음 — 시야계산(queryCircle)·tick 송신 불필요. 600 NPC × queryCircle 핫스팟 제거 (러버밴딩 주원인)
     if (!p.viewerState) p.viewerState = { seenPlayers: new Set(), seenMobs: new Set() };
     // 14.47: 핸드오프 중인 player에겐 tick 보내지 않음.
@@ -21769,6 +21770,7 @@ setInterval(() => {
 const _fishStats2 = { bites: 0, expired: 0 };
 let _fishNow = 0;
 function _fishPoll(now) {
+  if (T1498_AW1) { const L = AW.list(); for (let i = 0; i < L.length; i++) _fishPollOne(L[i], now); return; }   // ★[T1498 ①] 켬 — 사람 줄만(찌 `_fish` 는 사람 손짓 문 `fish_cast` 만 세운다 · 마을 몸은 첫 줄에서 나갔다)
   if (T689_GC) { _fishNow = now; players.forEach(_fishPollOne); return; }   // ★[T689] 같은 차례(살아 있는 순회) · [키, 값] 배열 0
   for (const [, p] of players) _fishPollOne(p, now);
 }
@@ -21803,11 +21805,22 @@ function _fishPollOne(p, now) {   // 종전 `_fishPoll` 고리 몸통 글자 그
 function _t989Chunk(x, y) { const cs = chunkManager.chunkSize; return Math.floor(x / cs) + ',' + Math.floor(y / cs); }   // ★[T989] 그 자리의 청크 열쇠(세계의 청크 한 변 그대로)
 let _saveCursor = 0;
 const _saveStats = { saved: 0, skippedClean: 0, skippedSuperseded: 0, ms: 0 };
+// ★★[T1498 ① 2026-12-01] 깬 몸 줄 바퀴 ① — 손잡이 `T1498_AWAKE`(끔 기본 · `server/awake-list.js` 머리) ≥ 1 이면 방송 · 저장이 **사람 줄**만 돈다.
+//   방송: 틱 꼬리의 `Array.from(players)` · `Array.from(mobs)`(읽는 자리 0) 베낌과 몸 전부 `isNpc` 거름이 없다 — 사람 줄(players 차례) 그대로.
+//   저장: 커서는 종전처럼 **players 차례 번호**다(앞에서 몸이 빠지면 번호가 밀려 다음 몸 하나를 건너뛰는 종전 뜻까지 같다) — 사람과 그 번호(`AW.at()`)만 돈다.
+//   깨움 = players 쓰기 문(PMap — 듦 · 빠짐 · 같은 열쇠 다른 몸 · 차례 바뀜)뿐 · 새 수 0 · 시간 건너뛰기 0.
+const AW = require('./awake-list');
+const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1498_AW2 = SS.AW_ON && AW.LEVEL >= 2, T1498_AWV = T1498_AW1 && AW.VERIFY;   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)
+if (T1498_AW1) console.log(`[${ZONE_ID}] 🛏️ T1498 깬 몸 줄 켬 — 바퀴 ${AW.LEVEL}${AW.VERIFY ? ' · verify' : ''}`);
+if (T1498_AW1) process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🛏️ T1498 줄 셈 ${JSON.stringify(AW.st)}`); } catch (e) {} });
+if (T1498_AWV) setInterval(() => { console.log(`[${ZONE_ID}] 🛏️ T1498 verify ${JSON.stringify(AW.st)}`); }, 60000).unref();   // verify 판만 — 1분마다 견줌 셈(SIGKILL 로 끝나는 판도 남게)
 function _periodicSave(now) {
   if (!players.size) return;
-  const arr = players; let n = 0;
-  for (const _e of (T689_GC ? arr.values() : arr)) {   // ★[T689] 켬: 값만 도는 같은 차례 — [키, 값] 배열 0(앞의 커서 건너뛰기에서도 사람마다 하나씩 지었다)
+  const arr = players; let n = 0, _j = 0;
+  const _A = T1498_AW1 ? AW.at() : null;   // ★[T1498 ①] 켬 — 사람과 그 players 차례 번호만 돈다(몸 전부를 훑지 않는다 · 끔 = null = 종전 고리)
+  for (const _e of (_A ? (T689_GC ? _A.P : _A.E) : T689_GC ? arr.values() : arr)) {   // ★[T1498 ①] 켬 = 사람 줄(몸 · 또는 종전 꼴 [열쇠, 몸] — 아래 줄 글자 그대로)   // ★[T689] 켬: 값만 도는 같은 차례 — [키, 값] 배열 0(앞의 커서 건너뛰기에서도 사람마다 하나씩 지었다)
     const p = T689_GC ? _e : _e[1];
+    if (_A) n = _A.I[_j++];   // ★[T1498 ①] 켬 — 이 사람의 players 차례 번호(= 종전 고리가 여기까지 센 n) · 커서 뜻 그대로(앞에서 몸이 빠지면 번호가 밀린다)
     if (n++ < _saveCursor) continue;
     _saveCursor = n;
     if (p.isNpc) continue;

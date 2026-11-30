@@ -1,0 +1,28 @@
+ruler/off1.log: 표본 벽시계 627.3s
+ruler/off2.log: 표본 벽시계 650.5s
+ruler/one1.log: 표본 벽시계 591.6s
+ruler/one2.log: 표본 벽시계 610.9s
+ruler/run-off1.log: 
+ruler/run-off2.log: 
+ruler/run-one1.log: 
+ruler/run-one2.log: 
+ruler/run-two1.log: 
+ruler/run-two2.log: 
+ruler/two1.log: 표본 벽시계 653.0s
+ruler/two2.log: 표본 벽시계 592.7s
+ruler/us-line.log: 
+bots/boff1.log: 표본 벽시계 714.7s
+bots/bone1.log: 표본 벽시계 671.2s
+bots/btwo1.log: 표본 벽시계 609.7s
+bots/run-boff1.log: 
+bots/run-bone1.log: 
+bots/run-btwo1.log: 
+ruler/aw11.log: 표본 벽시계 694.7s
+ruler/aw21.log: 
+ruler/off1.log: 표본 벽시계 732.0s
+ruler/off2.log: 
+ruler/run-aw11.log: 
+ruler/run-aw21.log: 
+ruler/run-off1.log: 
+ruler/run-off2.log: 
+ruler/us-line.log: 
