@@ -17,7 +17,7 @@ const ROOT = path.dirname(path.dirname(path.resolve(process.argv[1])));
 const ZF = path.join(ROOT, 'server', 'zone.js'), VF = path.join(ROOT, 'server', 'villages.js');
 const OUT = process.env.T1535_NIGHT_OUT;
 const CFG = Object.assign({ d0: 2, k: 0, af: 0.9 }, process.env.T1535_NIGHT_CFG ? JSON.parse(fs.readFileSync(process.env.T1535_NIGHT_CFG, 'utf8')) : {});
-const rec = { cfg: CFG, seed: process.env.T577_SEED || null, N: null, D: null, saw: [], traces: [], news: {}, newsFirst: {}, afN: [], notes: [], err: null, last: null, log: [] };
+const rec = { cfg: CFG, seed: process.env.T577_SEED || null, N: null, D: null, saw: [], traces: [], news: {}, afN: [], notes: [], err: null, last: null, log: [] };
 const save = () => { try { fs.writeFileSync(OUT, JSON.stringify(rec)); } catch (e) {} };
 const lg = (s) => { if (rec.log.length < 200) rec.log.push(s); };
 let SVm = null;
@@ -90,10 +90,20 @@ function dayTurn(st, d) {
       const t = T[k]; if (!t) continue;
       const ring = st.ledger.ringOf ? st.ledger.ringOf(t.vid) : [];
       for (const ev of ring) if (ev.type === 'TRACE' && !rec.traces.some((x) => x.vid === ev.vid && x.day === ev.day && x.item === ev.item)) rec.traces.push({ trial: k, vid: ev.vid, day: ev.day, item: ev.item, mag: ev.mag, brief: require(path.join(ROOT, 'server', 'events')).briefLine(ev) });
-      try { const rows = SVm.villageViewNews(t.vid) || []; rec.news[k] = rows.filter((r) => r.type === 'TRACE').map((r) => ({ line: r.line, day: r.day, heard: r.heard })); if (rec.news[k].length && !rec.newsFirst[k]) rec.newsFirst[k] = { day: d, rows: rec.news[k], n: rows.length }; } catch (e) {}
+      newsLook(t, k, d, 'day');
     }
   }
   save();
+}
+//   마을 화면 소식 칸(마을 창이 그리는 그 줄 · 여덟 줄) — 제 마을 흔적 줄(`from` 없음)과 들려온 흔적 줄(`from` 있음)을 가른다 · 처음 보인 때 · 보인 표본 수
+function newsLook(t, k, d, why) {
+  let rows = []; try { rows = SVm.villageViewNews(t.vid) || []; } catch (e) { rows = []; }
+  const own = rows.filter((r) => r.type === 'TRACE' && !r.from), heard = rows.filter((r) => r.type === 'TRACE' && r.from);
+  const V = rec.news[k] || (rec.news[k] = { samples: 0, ownSeen: 0, heardSeen: 0, first: null, firstHeard: null, lines: [] });
+  V.samples++; if (own.length) V.ownSeen++; if (heard.length) V.heardSeen++;
+  if (own.length && !V.first) V.first = { day: d, t: Date.now(), why, rows: own.map((r) => ({ line: r.line, day: r.day, heard: r.heard })), n: rows.length };
+  if (heard.length && !V.firstHeard) V.firstHeard = { day: d, t: Date.now(), rows: heard.map((r) => ({ line: r.line, day: r.day, heard: r.heard, from: r.from })) };
+  for (const r of own) if (!V.lines.includes(r.line)) V.lines.push(r.line);
 }
 function place(st, t, cand) {
   const Z = Hz();
@@ -116,9 +126,11 @@ function act(st, t) {
   Z.handlePlayerInput(t.bot, JSON.stringify({ type: 'gather', resId: live.id }));
   return t.ticks > 600;   // 스무 초(가상) 넘게 못 거두면 그만
 }
+let _hr = null;
 function tick(st, d) {
   if (d < CFG.d0) return;
   const Z = Hz(); if (!Z) return;
+  { const hr = Math.floor(Date.now() / ((st.dayMs || 1440000) / 24)); if (hr !== _hr) { _hr = hr; for (const k of ['N', 'D']) if (T[k] && T[k].st === 'done') newsLook(T[k], k, d, 'hour'); } }   // 게임 한 시간마다 소식 칸을 본다
   if (!T.N && !T.D) {
     const P = pickVils(st); if (!P) { if (!rec.noPick) { rec.noPick = d; lg('거둘 것이 있는 마을 둘이 없다'); save(); } return; }
     T.N = { tag: 'N', vid: P.N.dbId, name: P.N.name, st: 'wait' }; T.D = { tag: 'D', vid: P.D.dbId, name: P.D.name, st: 'wait' };

@@ -223,12 +223,13 @@ const TYPES = ['STOCK_SHORTAGE', 'STOCK_GLUT', 'PRICE_SPIKE', 'PRICE_DROP', 'CAR
   'SLAIN',
   // ★[T1535 2026-11-30 · ★재민 판정 97 가] **흔적** — 아무도 못 본 해코지의 자국을 그 마을 깬 몸이 본 날(존 `_t1535Sweep` → `villages.js t1535Saw` · 손잡이 `T1447_PERSON_GRUDGE` 안 · 끔 = 0 건).
   //   같은 날 같은 것(종류 · 이름)은 한 줄 · `item` = '종류|이름|쪽,쪽'(다섯 필드로 문장이 선다 — ㉝ 계약) · `mag` = 그날 본 자국 수(줄은 하나 · 여럿만 말한다).
-  //   일 유형(`DEED_TYPES`)이 아니다 — 카드는 "마을 소식 한 줄"이고, 연표에 올리면 해코지가 잦은 마을의 연표가 그것으로 덮인다(아래 DEED 주석 — 드묾이 면제의 근거).
+  //   ★일 유형이다(아래 `DEED_TYPES`) — 마을 소식 칸은 들은 날 차례 · 같은 날이면 일이 값보다 먼저 선다(`heavier`). 값 유형이면 sev 0 이라
+  //     시세가 흔들린 날 여덟 줄 밖으로 밀려 그 한 줄이 안 보인다(T1535 봇 판에서 실제로 밀렸다). 이웃 연표에는 안 선다(`DEED_FOREIGN` 밖 — 남의 마을 좀도둑은 회자되지 않는다).
   'TRACE'];
 // ★★[T50] **"일" 유형** — 값의 이탈이 아니라 일어난 일. 정렬에서 먼저 서고, 연표 sev 문턱을 면제받는다.
 //   면제의 근거는 **드묾**이다(실측 3.3%). 이 목록에 흔한 유형을 넣으면 그 순간 연표가 그것으로 덮인다.
 const DEED_TYPES = String(process.env.EV_DEED_TYPES
-  || 'HARVEST_BOON,HARVEST_BLIGHT,WEATHER,POP_COLLAPSE,CARAVAN_RAIDED,TRADER_KILLED,BUILT,FIRST_GOODS,WINTER_KEPT,WINTER_SHORT,RESCUED,DISSOLVED,EMPTIED,STARVED,SLAIN')   // ★[T1432] SLAIN — 일 유형(끔 = 0 건)
+  || 'HARVEST_BOON,HARVEST_BLIGHT,WEATHER,POP_COLLAPSE,CARAVAN_RAIDED,TRADER_KILLED,BUILT,FIRST_GOODS,WINTER_KEPT,WINTER_SHORT,RESCUED,DISSOLVED,EMPTIED,STARVED,SLAIN,TRACE')   // ★[T1432] SLAIN — 일 유형(끔 = 0 건) · ★[T1535] TRACE — 일 유형(손잡이 끔 = 0 건 · 호스트가 넘길 때만)
   .split(',').map((x) => x.trim()).filter(Boolean);
 // ★이웃 마을에서 **여기까지 회자되는** 일. 날씨(573건 — 국지적이고 일주일이면 끝난다)·완공(남의 집)·
 //   첫 물건(남의 곳간)은 빠진다. 남는 것은 그 마을의 운과 사람과 길의 안부다.
@@ -893,7 +894,7 @@ function createLedger(opts) {
     }
 
     // ⑭ ★[T1535] **흔적** — 호스트가 넘긴 것만(구조 · 쓰러짐과 같은 자리). 장부는 해코지도 흔적도 판정하지 않는다 —
-    //    그 마을 깬 몸이 그날 본 자국을 종류 · 이름마다 묶어 넘길 뿐이다(사람 0 · 누군지 모른다). 일 유형이 아니라 연표엔 안 선다.
+    //    그 마을 깬 몸이 그날 본 자국을 종류 · 이름마다 묶어 넘길 뿐이다(사람 0 · 누군지 모른다). 일 유형 — 연표엔 그 철 다른 일 다음 자리(흔적 하나 sev 0).
     for (const r of ((extra && extra.traces) || [])) {
       if (r == null || r.vid == null || !r.kind) continue;
       commit(st(r.vid), [{ day, vid: r.vid | 0, type: 'TRACE', item: traceItem(r), mag: Math.max(1, r.n | 0), meta: null }], out);

@@ -14,7 +14,7 @@
 //      ⑨  플레이어 마을 — 그 줄이 선 날 촌장 · 구성원(접속한 사람)에게 하십시오체 한 줄 · 남에게 0
 //   ㉯ 마을 · 장부 아이(villages.js · events.js 그대로):
 //      ⑩  같은 날 같은 것은 한 줄 — 나무 셋(두 쪽) + 바위 하나 → 줄 둘 · 쪽은 방위말 정본 · 수는 안 읊는다(하나 · 여럿)
-//      ⑪  장부 사건 `TRACE` — 마을 소식(제 마을은 그날) · 이웃 마을은 소문 도달 날 뒤(T7 그대로) · 촌장 하게체 · 화면 하십시오체 · 숫자 0 · 사람 이름 0
+//      ⑪  장부 사건 `TRACE`(일 유형) — 마을 소식(제 마을은 그날) · 이웃 마을은 소문 도달 날 뒤(T7 그대로) · 제 연표에 다섯 필드 줄 · 촌장 하게체 · 화면 하십시오체 · 숫자 0 · 사람 이름 0
 //   ㉰ 끔(존 · 마을):
 //      ⑫  손잡이 끔 — 표지 0 · 훑기 0 · 마을 쪽 줄 0 · 장부에 넘기는 그날 일 = 종전 다섯 칸(흔적 칸 없음) · 촌장 알림 0
 //   미끼 아홉(파일 안 · 바꾼 자리 꼭 한 번 · 빨강 줄 단언) — 카드 할 일 4 의 다섯 + 자는 몸 · 자국 사라짐 · 자국 없는 것 · 쪽마다 줄.
@@ -200,7 +200,9 @@ function vilChild(bait) {
   const vis = (vid, today) => L.visibleEvents(vid, { n: 20, today }).rows.filter((r) => r.ev.type === 'TRACE').length;
   out.k = { n: T.length, items: T.map((e) => e.item), mags: T.map((e) => e.mag), brief: T.map((e) => Ev.briefLine(e)), news: T.map((e) => Ev.newsLine(e)),
     own: vis(1, world.day), dly, nbBefore: dly != null && isFinite(dly) ? vis(2, world.day + dly - 1) : null, nbAt: dly != null && isFinite(dly) ? vis(2, world.day + dly) : null,
-    types: Ev.TYPES.includes('TRACE'), deed: (Ev.DEED_TYPES || []).includes('TRACE'), extraKeys: Object.keys(SV.__t1535.extra()) };
+    types: Ev.TYPES.includes('TRACE'), deed: (Ev.DEED_TYPES || []).includes('TRACE'), foreign: (Ev.DEED_FOREIGN || []).includes('TRACE'), extraKeys: Object.keys(SV.__t1535.extra()),
+    //   연표(일 유형) — 다섯 필드로 같은 줄(㉝ 계약 · 연표 표는 meta 를 안 담는다)
+    chron: L.chronOf(1).filter((e) => e.type === 'TRACE').map((e) => [Ev.briefLine(e), Ev.briefLine({ vid: e.vid, day: e.day, type: e.type, item: e.item, mag: e.mag })]) };
   process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0);
 }
 
@@ -223,7 +225,7 @@ const J = {
   zH: (z) => !z.h.planted && z.h.none === 1 && !z.h.wild && z.h.wildLedger,
   zI: (z) => z.i.got.length === 2 && z.i.got.every(([to, t]) => (to === 'chiefC' || to === 'memK') && t === z.i.want) && /니다\.$/.test(z.i.want),
   vJ: (v) => { const r = v.j.rows; const t = r.find((q) => q.kind === 'tree'), k = r.find((q) => q.kind === 'rock'); return r.length === 2 && t && t.n === 3 && t.dirs.join() === '해 뜨는 쪽,북쪽' && k && k.n === 1 && k.dirs.join() === '해 뜨는 쪽' && v.j.again === 0; },
-  vK: (v) => { const k = v.k; return k.n === 2 && k.types && !k.deed && k.own === 2 && k.dly > 0 && k.nbBefore === 0 && k.nbAt === 2 &&
+  vK: (v) => { const k = v.k; return k.n === 2 && k.types && k.deed && !k.foreign && k.chron.length === 2 && k.chron.every(([a, b]) => a && a === b) && k.own === 2 && k.dly > 0 && k.nbBefore === 0 && k.nbAt === 2 &&
     k.brief.every((l) => /^누군가 /.test(l) && /네\.$/.test(l) && !/[0-9]/.test(l)) && k.news.every((l) => /^누군가 /.test(l) && /니다\.$/.test(l) && !/[0-9]/.test(l)) &&
     k.brief.some((l) => l === '누군가 해 뜨는 쪽과 북쪽에서 우리 나무를 몇 그루 베어 갔네.') && k.brief.some((l) => l === '누군가 해 뜨는 쪽에서 우리 바위를 깨 갔네.') && k.extraKeys.includes('traces'); },
   off: (o) => o.off.marks === 0 && o.off.Z.made === 0 && o.off.Z.checks === 0 && o.off.saw === false && o.off.q === 0 && o.off.keys.join() === 'caravanDelays,builds,rescues,starved,slain' && o.off.tell === 0 && o.off.notes === 0 && o.off.harm === 0,
@@ -251,7 +253,7 @@ function main() {
   if (v.err || !v.j) ok(false, '⑩ ⑪ 마을 · 장부 아이', v.err || '흔적 문이 안 선다(옛 코드)');
   else {
     ok(safe(J.vJ, v), '⑩ 같은 날 같은 것은 한 줄 — 나무 셋(두 쪽) + 바위 하나 → 줄 둘 · 쪽은 많이 본 쪽부터(방위말 정본) · 가져가면 비운다', JSON.stringify(v.j));
-    ok(safe(J.vK, v), '⑪ 장부 사건 TRACE(일 유형 아님) — 제 마을은 그날 · 이웃은 소문 도달 날에(하루 전 0) · 촌장 하게체 · 화면 하십시오체 · 숫자 0 · "누군가"(이름 0)', JSON.stringify(v.k));
+    ok(safe(J.vK, v), '⑪ 장부 사건 TRACE(일 유형 — 같은 날 값보다 먼저 · 제 연표에 다섯 필드 줄 · 이웃 연표 밖) — 제 마을은 그날 · 이웃은 소문 도달 날에(하루 전 0) · 촌장 하게체 · 화면 하십시오체 · 숫자 0 · "누군가"(이름 0)', JSON.stringify(v.k));
   }
   console.log('\n[㉰ 끔]');
   const zo = run('zone', '-', 'zoff');
