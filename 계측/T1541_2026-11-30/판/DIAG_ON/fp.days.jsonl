@@ -1,0 +1,22 @@
+{"d":0,"wall":16.666,"cpu":16.017,"gen":8433,"invXY":0,"inv0":0,"inj":[],"h":"70c7ef9ea59da82b","fence":null}
+{"d":1,"wall":317.707,"cpu":166.011,"gen":3,"invXY":0,"inv0":0,"inj":[{"d":1,"why":"무효화 재계산","h":"f61f2bf7314dae8b"}],"h":"f61f2bf7314dae8b","fence":null}
+{"d":2,"wall":313.834,"cpu":155.762,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"f61f2bf7314dae8b","fence":null}
+{"d":3,"wall":279.442,"cpu":150.831,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"f61f2bf7314dae8b","fence":null}
+{"d":4,"wall":227.297,"cpu":141.783,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"f61f2bf7314dae8b","fence":null}
+{"d":5,"wall":230.617,"cpu":151.807,"gen":0,"invXY":49,"inv0":0,"inj":[],"h":"f61f2bf7314dae8b","fence":null}
+{"d":6,"wall":154.193,"cpu":151.094,"gen":7580,"invXY":0,"inv0":0,"inj":[{"d":6,"why":"무효화 재계산","h":"eaacc86e8ab30ae7"}],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":7,"wall":140.256,"cpu":137.77,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":8,"wall":13.635,"cpu":12.695,"gen":0,"invXY":2,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":9,"wall":25.885,"cpu":24.775,"gen":7524,"invXY":0,"inv0":0,"inj":[{"d":9,"why":"무효화 재계산","h":"eaacc86e8ab30ae7"}],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":10,"wall":15.746,"cpu":14.709,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":11,"wall":18.086,"cpu":16.665,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":12,"wall":15.489,"cpu":13.865,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":13,"wall":19.918,"cpu":18.715,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":14,"wall":16.476,"cpu":15.251,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":15,"wall":19.159,"cpu":17.946,"gen":0,"invXY":2,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":16,"wall":24.417,"cpu":23.278,"gen":7370,"invXY":0,"inv0":0,"inj":[{"d":16,"why":"무효화 재계산","h":"eaacc86e8ab30ae7"}],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":17,"wall":17.148,"cpu":16.724,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":18,"wall":14.737,"cpu":14.301,"gen":0,"invXY":2,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":19,"wall":26.951,"cpu":26.574,"gen":7959,"invXY":0,"inv0":0,"inj":[{"d":19,"why":"무효화 재계산","h":"eaacc86e8ab30ae7"}],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":20,"wall":16.01,"cpu":15.847,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}
+{"d":21,"wall":19.426,"cpu":18.858,"gen":0,"invXY":0,"inv0":0,"inj":[],"h":"eaacc86e8ab30ae7","fence":null}

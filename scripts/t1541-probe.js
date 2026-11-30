@@ -19,6 +19,7 @@ const VF = path.join(ROOT, 'server', 'villages.js');
 const PFX = process.env.T1541_FP, DIAG = process.env.T1541_DIAG === '1';
 const DIAG_DAYS = (process.env.T1541_DIAG_DAYS || '2-12').split('-').map(Number);
 //   `T1541_EPS=<날>` — 흔들림 자(T1495 의 끔E 꼴): 그날 첫 야생 굴림 하나를 버린다(호스트 흐름 `rng` 한 번 더 — 규칙 · 수 무변 · 세계에 든 것은 굴림 차례 한 칸뿐)
+//     + 그날 첫 틱에 첫 마을 곳간 첫 품목(값이 있는 것)에 한 단위(판 자 빠른 시계 · 몸 없는 판은 야생 굴림이 안 돈다 — 곳간 한 단위가 흔들림의 씨)
 const EPS = process.env.T1541_EPS ? parseInt(process.env.T1541_EPS, 10) : null;
 const WF = path.join(ROOT, 'server', 'wildlife.js'); let epsFired = null;
 const put = (f, o) => { try { fs.appendFileSync(PFX + '.' + f + '.jsonl', JSON.stringify(o) + '\n'); } catch (e) { /* 귀는 판을 건드리지 않는다 */ } };
@@ -172,6 +173,10 @@ Module._extensions['.js'] = function (m, filename) {
       const tk0 = process.cpuUsage(); const out = g.apply(this, arguments); { const u = process.cpuUsage(tk0); TK.push((u.user + u.system) / 1000); }
       try {
         const st = V.st(), W = st && st.world, d = (W && W.day) | 0;
+        if (W && st.ready && EPS != null && epsFired == null && d >= EPS) {   // 흔들림 자 — 곳간 한 단위
+          const v0 = (W.villages || [])[0], S0 = v0 && v0.storage; const k0 = S0 && Object.keys(S0).find((k) => +S0[k] > 0);
+          if (k0) { S0[k0] += 1; epsFired = d; put('eps', { d, vil: v0.name, res: k0 }); }
+        }
         if (W && st.ready) {
           legScan(d);
           if (W.caravans) for (const c of W.caravans) if (c && c.id > carMax) { carMax = c.id; D.newCar++; D.kg += (+c.kg || 0) || (+c.giveAmt || 0); }
