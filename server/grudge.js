@@ -253,23 +253,58 @@ function bldValue(M, B, pf, cut) { return ((M > 0 ? M : 0) + (B > 0 ? B : 0) * (
 function excessOf(gL) { return gL > TH ? (gL - TH) / gL : 0; }
 //   되찾는 흐름 F(사람-날/날) = ε · δ · VD · (g_L + g_H) — 원한 = 끼친 손해의 기록(하루 δ 로 잊는 장부 ⇒ 받는 손해의 빠르기 δ · g · VD) · 그 빠르기가 이어진다고 본다
 function flowOf(gL, gH, vd, dk) { const e = excessOf(gL); return e > 0 ? e * (1 - dk) * vd * (gL + (gH > 0 ? gH : 0)) : 0; }
+//   ★[T1520 덧붙임 여섯 · PM 결정(회부 1) — 토벌에는 누구나 나선다 · 드는 값이 가장 작은 몸부터] 몸 하나의 하루 값(사람-날/날)
+//     c = 그 사람이 하루 일해 버는 값 e + 다칠 위험의 값 ÷ 싸움 힘 — 위험의 값 = π · H(주인이 곁이면 간 몸을 잃는다 · 몸 하나 = 앞날 H 사람-날 — 종전 그 값)를
+//     한 몸이 다 할 때 밖에 있는 날 t1 = 2w + W 로 나눈 하루 몫 · s = 그 몸의 싸움 힘 ÷ 그 마을 사람 싸움 힘의 가운데(힘의 단위가 지워진다).
+//     위험이 0 이면 힘은 순서에 안 든다(0 · 힘 0 이어도) · 위험이 있는데 힘이 0 이면 그 몸은 끝없이 비싸다. "전사 먼저" 같은 직업 차례는 없다 — 값만 세운다.
+function bodyCost(e, s, pi, H, t1) {
+  const ee = e > 0 ? e : 0;
+  if (!(pi > 0) || !(H > 0) || !(t1 > 0)) return ee;
+  return s > 0 ? ee + (pi < 1 ? pi : 1) * H / (s * t1) : Infinity;
+}
 //   한 번 치 — F(흐름) · W(할 일 몸-날) · w(한쪽 걸음 사람-날) · r(몸 하루 먹을 것) · pi(주인이 곁에 있나 0 ~ 1) · H(앞날) · nMax(나설 수 있는 몸)
-//   몸 수 n* = √(F·W ÷ (2w(1 + r) + π H)) — 머무는 날 W/n 동안 못 되찾는 흐름(F · W/n)과 몸마다 드는 걸음 · 먹을 것 · 위험이 맞는 수(1 ~ nMax · 연속)
-//   T = 2 n* w + W(몸-날) · MB(몸-날 하나의 한계편익 · 사람-날) = (F · H − π n* H − F · W ÷ n*) ÷ T
+//     bodies = [{ e(하루 버는 값 · 사람-날/날), s(싸움 힘 · 그 마을 가운데 = 1) }…](나설 수 있는 몸 · 명부 차례) — 없으면 다 같은 몸(e 1 = 사람-날 하나 · s 1 — 종전 셈)
+//     kap = 앞날의 값(되찾는 흐름 · 잃을 몸의 앞날)을 오늘 값으로 옮기는 비 = 보통 때 먹을 것 값 ÷ 오늘 먹을 것 값(굶는 마을은 오늘 먹을 것이 귀해 앞날이 싸진다 · 없으면 1)
+//   몸 값 c 를 작은 것부터 세운다(값이 같으면 명부 차례 — 안정 정렬). 쪼갤 수 없는 몸은 셈에서만 이어서(칸 사이는 곧게: A(n) = 앞 ⌊n⌋ 몸의 합 + 나머지 몫 × 다음 몸).
+//   몸 수 n* = L(n) = n² · 2w · (c(n) + r) + n · W · (c(n) − A(n) ÷ n) − κ · F · W 가 0 이 되는 n(1 ~ nMax) —
+//     몸을 늘리면 머무는 날 W/n 이 줄어 흐름이 빨리 돌아오고(F · W/n) · 몸마다 걸음 · 먹을 것 · 그 몸의 값이 들고 · 비싼 몸이 할 일을 나눠 맡는다(둘째 항).
+//     L 은 n 에 따라 늘기만 한다(뿌리 하나 · 입력에 이어서 움직인다) · 몸이 다 같고(c = 1) 위험 0 이면 n* = √(F·W ÷ 2w(1 + r)) — 종전 그대로.
+//   T = 2 n* w + W(몸-날) · MB(몸-날 하나의 한계편익 · 사람-날) = κ · (F · H − π · n* · H − F · W ÷ n*) ÷ T —
+//     ⚠주인이 곁이면 간 몸은 다 잃는다고 본다(종전 그대로 · 회부 5 — 맞서는 힘의 견줌은 싸움 카드): "갈까"(MB)의 위험은 힘과 무관하다.
+//     힘으로 나눈 위험(PM 결정)은 몸값 c 에 들어 "누가 · 몇이 나서나"와 일손 몫(MC 의 c̄)을 정한다 — π 는 셈 밖에서 0(주인 없음) · 1(곁) 뿐이라
+//     1 이면 MB 가 크게 음이라 안 가고(종전) · 0 이면 위험이 둘 다 0 이다. 셈 안에서 둘 사이도 이어지게 둔다(하네스 튀는 자리 0 — 그때 위험은 두 자리에 든다 · 보수).
+//   c̄ = 간 몸들의 하루 값 가운데(MC 의 일손 몫 — 차례가 바뀌는 자리에서도 이어진다) · ē = 간 몸들의 하루 버는 값 가운데(보는 줄)
+const ROOT_IT = 80;   // 이분 찾기 걸음 상한(실수 정밀도 끝 — 새 수 아님 · 아래 `solveX` 와 같은 수)
 function raidPlan(o) {
   const F = o.F > 0 ? o.F : 0, Wk = o.W > 0 ? o.W : 0, w = o.w > 0 ? o.w : 0, r = o.r > 0 ? o.r : 0, pi = o.pi > 0 ? (o.pi < 1 ? o.pi : 1) : 0, H = o.H > 0 ? o.H : 0;
-  const nMax = o.nMax > 1 ? o.nMax : 1, den = 2 * w * (1 + r) + pi * H;
-  let n = den > 0 ? Math.sqrt(F * Wk / den) : nMax;
-  if (!(n >= 1)) n = 1; if (n > nMax) n = nMax;
+  const kap = o.kap >= 0 ? o.kap : 1, t1 = 2 * w + Wk;
+  const B = Array.isArray(o.bodies) ? o.bodies : null;
+  const nIn = B ? B.length : (o.nMax > 1 ? Math.floor(o.nMax) : 1);
+  const rows = [];
+  for (let i = 0; i < nIn; i++) { const b = B ? B[i] : null, e = b ? (b.e > 0 ? b.e : 0) : 1; rows.push({ i, e, c: bodyCost(e, b ? b.s : 1, pi, H, t1) }); }
+  rows.sort((a, b) => (a.c - b.c) || (a.i - b.i));
+  const cs = rows.map((q) => q.c), es = rows.map((q) => q.e), order = rows.map((q) => q.i);
+  const nMax = cs.length > 1 ? cs.length : 1;
+  const pref = (v) => { const p = [0]; for (let k = 0; k < v.length; k++) p.push(p[k] + (Number.isFinite(v[k]) ? v[k] : Infinity)); return p; };
+  const pc = pref(cs), pe = pref(es);
+  const kOf = (n) => Math.min(cs.length, Math.max(1, Math.ceil(n - 1e-12)));   // 그 n 의 끝 몸(1 부터 · (k−1, k] 의 몸 k)
+  const sumOf = (v, p, n) => { if (!v.length) return n; const k = kOf(n), f = n - (k - 1); return p[k - 1] + (f > 0 ? f * v[k - 1] : 0); };
+  const L = (n) => { const c = cs.length ? cs[kOf(n) - 1] : 1; if (!Number.isFinite(c)) return Infinity; return n * n * 2 * w * (c + r) + Wk * (n * c - sumOf(cs, pc, n)) - kap * F * Wk; };
+  let n;
+  if (L(1) >= 0) n = 1;
+  else if (L(nMax) < 0) n = nMax;
+  else { let a = 1, b = nMax; for (let i = 0; i < ROOT_IT; i++) { const m = (a + b) / 2; if (L(m) >= 0) b = m; else a = m; } n = b; }
   const T = 2 * n * w + Wk;
-  const MB = T > 0 ? (F * H - pi * n * H - F * Wk / n) / T : 0;
-  return { n, T, MB, food: r * T, den };
+  const cbar = n > 0 ? sumOf(cs, pc, n) / n : 0, ebar = n > 0 ? sumOf(es, pe, n) / n : 0;
+  const MB = T > 0 ? kap * (F * H - pi * n * H - F * Wk / n) / T : 0;
+  return { n, T, MB, food: r * T, cbar, ebar, kap, order, cs, nMax: B ? cs.length : nIn };
 }
-//   한계비용(사람-날) MC(x) = r · pRel(r x) + N ÷ (N − x) — 먹을 것(곳간에서 덜수록 그 마을 식량 값이 오른다 · pRel(Δ) = 값(S − Δ) ÷ 값(S)) + 일손(남는 사람이 마을 일을 다 한다)
+//   한계비용(사람-날) MC(x) = r · pRel(r x) + c̄ · N ÷ (N − x) — 먹을 것(곳간에서 덜수록 그 마을 식량 값이 오른다 · pRel(Δ) = 값(S − Δ) ÷ 값(S))
+//     + 일손(간 몸들의 하루 값 c̄ — 남는 사람이 마을 일을 다 하니 N ÷ (N − x) 배) · 없으면 1(사람-날 하나 — 종전)
 function mcOf(x, o) {
   const N = o.N > 0 ? o.N : 0; if (!(x < N)) return Infinity;
-  const pr = o.pRel ? o.pRel(o.r * x) : 1;
-  return o.r * (pr > 0 ? pr : 0) + N / (N - x);
+  const pr = o.pRel ? o.pRel(o.r * x) : 1, lab = o.lab != null ? o.lab : 1;
+  return o.r * (pr > 0 ? pr : 0) + (lab > 0 ? lab : 0) * N / (N - x);
 }
 //   그날 떼어 둘 몸-날 x — MC(x) = MB 인 x(단조 · 이어짐 → 이분 찾기) · [lo, hi] 로 자른다(lo = −더미 · hi = 한 번 치 − 더미)
 function solveX(MB, o, lo, hi) {
@@ -278,18 +313,20 @@ function solveX(MB, o, lo, hi) {
   if (f(hi) <= 0) return hi;
   if (f(lo) >= 0) return lo;
   let a = lo, b = hi;
-  for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (f(m) > 0) b = m; else a = m; }   // 80 번 = 실수 정밀도 끝까지(새 수 아님 — 찾기 상한)
+  for (let i = 0; i < ROOT_IT; i++) { const m = (a + b) / 2; if (f(m) > 0) b = m; else a = m; }   // 80 번 = 실수 정밀도 끝까지(새 수 아님 — 찾기 상한)
   return (a + b) / 2;
 }
 //   하루 한 줄 — 넣는 것: gL · gH · vd · dk · H · W · w · r · pi · nMax · N · pRel · fund(더미 몸-날)
+//     ★[덧붙임 여섯] bodies(나설 수 있는 몸 하나하나의 e · s — 있으면 nMax 는 그 수) · kap(앞날 → 오늘 값 · 없으면 1)
+//     돌려주는 order = 값이 작은 차례의 몸 번호(bodies 의 자리) — 부르는 쪽이 앞에서 round(n) 몸을 보낸다
 function t1520X(o) {
   const F = flowOf(o.gL, o.gH, o.vd, o.dk);
-  const P = raidPlan({ F, W: o.W, w: o.w, r: o.r, pi: o.pi, H: o.H, nMax: o.nMax });
-  const fund = o.fund > 0 ? o.fund : 0;
-  const x = (o.nMax >= 1 && o.W > 0) ? solveX(P.MB, { r: o.r, N: o.N, pRel: o.pRel }, -fund, P.T - fund) : -fund;
-  return { eps: excessOf(o.gL), F, n: P.n, T: P.T, MB: P.MB, food: P.food, x, go: fund + x >= P.T - 1e-12 && o.nMax >= 1 && o.W > 0 };
+  const P = raidPlan({ F, W: o.W, w: o.w, r: o.r, pi: o.pi, H: o.H, nMax: o.nMax, bodies: o.bodies, kap: o.kap });
+  const fund = o.fund > 0 ? o.fund : 0, nM = Array.isArray(o.bodies) ? o.bodies.length : o.nMax;
+  const x = (nM >= 1 && o.W > 0) ? solveX(P.MB, { r: o.r, N: o.N, pRel: o.pRel, lab: P.cbar }, -fund, P.T - fund) : -fund;
+  return { eps: excessOf(o.gL), F, n: P.n, T: P.T, MB: P.MB, food: P.food, x, go: fund + x >= P.T - 1e-12 && nM >= 1 && o.W > 0, cbar: P.cbar, ebar: P.ebar, kap: P.kap, order: P.order, cs: P.cs };
 }
 module.exports = { ON, PK, pkey, isPKey, pidOf, CI, ciBuild, ciAt, ciCellsOf, landOf, landAdd, landCount, landClear, pickBlocked,
-  FLOW, LAND_NODECAY, DK, RATION, unclaimOrder, landV, landIn, landDayV, landPayV, casusV, gatherUnit, gatherZeroTau, bldValue, excessOf, flowOf, raidPlan, mcOf, solveX, t1520X,
+  FLOW, LAND_NODECAY, DK, RATION, unclaimOrder, landV, landIn, landDayV, landPayV, casusV, gatherUnit, gatherZeroTau, bldValue, excessOf, flowOf, bodyCost, raidPlan, mcOf, solveX, t1520X,
   TH, BLOCK_G, FREE_MUL, VALUE_DAYS, harmOf, harmAdd, harmPay, harmShut, gOfValue, LAND_HALF, LAND_N, casus, UNCLAIM_FRAC, unclaimPick, CARRY_KG,
   STAGE_KO, stageOf, fracOf, NEWS_MAX, noteOf, noteTouch, newsAdd, noteSet, noteDrop, WHY_KO, LAST_KO, whyLine, lastLine };

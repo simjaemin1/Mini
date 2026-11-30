@@ -68,7 +68,7 @@ function baitHook(name) {
   };
 }
 //   꾸민 값표(그림자 값 자리 — 시세 축은 곳간 형편이 드는 econ 이 필요하다) · `PS` = 값 단위 배수(②d · ③a 값 단위 검사)
-const FAKE_PRICE = { food: 2, wood: 1, stone: 0.5, wheat: 1.5, fruit: 1 };
+const FAKE_PRICE = { food: 2, wood: 1, stone: 0.5, wheat: 1.5, fruit: 1, weapon: 6, meat: 3, hide: 0.5 };   // ★[T1520 덧붙임 여섯] 무기 · 고기 · 가죽 — 나설 몸(전사 · 사냥꾼)의 하루 버는 값(econ 가치표 × 값)이 0 이 아니게(몸값 = 버는 값 — PM 결정)
 let PS = 1;
 const fakeE2 = { shadowPricesOf: (e, keys) => { const o = {}; for (const k of keys) o[k] = (FAKE_PRICE[k] || 0) * PS; return o; }, computeShadowPrices: () => { const o = {}; for (const k in FAKE_PRICE) o[k] = FAKE_PRICE[k] * PS; return o; } };
 const quiet = () => { const _log = console.log; console.log = () => {}; console.warn = () => {}; console.error = () => {}; return () => { console.log = _log; }; };
@@ -185,14 +185,14 @@ function vilChild(bait, mode) {
   let lo = G.TH, hi = 1; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, X = xAt(m); if (X && X.x < X.T / 3) lo = m; else hi = m; }
   const vStar = (lo + hi) / 2; LA.v = vStar;
   const keep = () => { LA.v = vStar / G.DK; };   // 결단 앞 잊음(× 0.995)을 채워 같은 높이(그날 막힌 값이 들어오는 꼴)
-  const food0 = V1.econ.storage.food;
+  const food0 = V1.econ.storage.food, rot0 = S.rot || 0;   // ★[덧붙임 여섯 · 회부 8] 더미도 곳간처럼 썩는다 — 곳간에서 나간 것 = 가져간 것 + 썩은 것
   const tb = []; let dep = null, arr = null, home = null;
   for (let i = 0; i < 40; i++) {
     const in0 = S.foodIn;
     DAY(1, [], dep ? null : keep);
     const F = V1.econ._t1520Fund && V1.econ._t1520Fund.pA, Jb = SV.__t1447.jobs.find((j) => j.pid === 'pA' && j.vid === 1);
     tb.push([i + 1, +G.landV(V1.econ, 'pA').toFixed(5), F ? +F.bd.toFixed(5) : 0, +(S.foodIn - in0).toFixed(6), +V1.econ.storage.food.toFixed(5), Jb ? Jb.st : '-', Jb ? Jb.pids.length : 0]);
-    if (Jb && !dep) dep = { d: i + 1, n: Jb.pids.length, food: Jb.t1520 && Jb.t1520.food, T: Jb.t1520 && Jb.t1520.T, len: Math.max(...Jb.len), ppd: SV.__t1447.ppd(), store: V1.econ.storage.food };
+    if (Jb && !dep) dep = { d: i + 1, n: Jb.pids.length, food: Jb.t1520 && Jb.t1520.food, T: Jb.t1520 && Jb.t1520.T, len: Math.max(...Jb.len), ppd: SV.__t1447.ppd(), store: V1.econ.storage.food, rot: (S.rot || 0) - rot0 };
     if (Jb && Jb.arriveDay != null && !arr) arr = { d: i + 1, after: Jb.arriveDay - Jb.d0, freed: Jb.t1520 && Jb.t1520.freed, left: Jb.t1520 && Jb.t1520.left, work: Jb.t1520 && Jb.t1520.work, W: Jb.t1520 && Jb.t1520.W, landPaid: Jb.t1520 && Jb.t1520.landPaid };
     if (Jb && Jb.st === 'done' && !home) { home = { d: i + 1, eaten: Jb.t1520.eaten, back: Jb.t1520.back, store: V1.econ.storage.food }; break; }
   }
@@ -344,7 +344,7 @@ const J = {
   land: (c, G) => Math.abs(c.land.v1 - 0.1) < 1e-12 && Math.abs(c.land.v2 - 0.1 * 0.995) < 1e-12 && c.land.v3 === 1 && c.land.f1 > 0.01 && c.land.f2 >= 0.01 && c.land.f3 === 0 && Math.abs(c.land.small - 0.001 * (1 - Math.pow(0.995, 5)) / 0.005) < 1e-12 && c.land.low[0] === false && c.land.high[0] === true && c.land.high[3] === 9,
   bld: (c) => Math.abs(c.bld[0] - 9) < 1e-12 && Math.abs(c.bld[1] - 5) < 1e-12 && c.bld[2] === 0,
   vA: (v) => { const t = v.a.tr; return t.length === 6 && t.some((r) => r.cells > 0) && t.every((r) => Math.abs(r.v - r.pred) < 1e-12 && (r.cells === 0 || Math.abs(r.inflow - r.cells * r.cm / v.vd) < 1e-12)) && v.a.want1 === 1; },
-  vB: (v) => { const b = v.b; const pd = b.preDep; return !!(b.dep && pd.length >= 1 && pd.every((r, i) => r[2] > 0 && (i === 0 || r[2] > pd[i - 1][2]) && r[3] > 0) && b.dep.n >= 1 && Math.abs((b.food0 - b.dep.store) - b.dep.food) < 1e-6 &&
+  vB: (v) => { const b = v.b; const pd = b.preDep; return !!(b.dep && pd.length >= 1 && pd.every((r, i) => r[2] > 0 && (i === 0 || r[2] > pd[i - 1][2]) && r[3] > 0) && b.dep.n >= 1 && Math.abs((b.food0 - b.dep.store) - b.dep.food - (b.dep.rot || 0)) < 1e-6 &&
     b.arr && b.arr.after >= Math.ceil(b.dep.len / b.dep.ppd) && b.arr.after >= 2 && b.arr.freed === 9 && b.arr.left === 0 && b.arr.work > 0 && b.arr.landPaid > 0 &&
     b.home && Math.abs((b.home.eaten + b.home.back) - b.dep.food) < 1e-9 && Math.abs((b.home.store - b.dep.store) - b.home.back) < 1e-9 && !b.fundAfter && b.again != null && b.again <= 3); },
   vC: (v) => v.c.try.ok && v.c.try.fighters >= 1 && v.c.try.labor > 0 && v.c.untouched && v.c.go && v.c.took > 0 && Math.abs(v.c.took - v.c.jobFood) < 1e-9 && !v.c.auto,
