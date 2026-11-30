@@ -10044,6 +10044,7 @@ function _t1520BlockLabor0(job, own) {
 }
 //   ⑦ 길 막기 ③ — 돌아간 걸음: T1440 판정이 쌍의 길을 비켜 놓으면(새 길 − 옛 길 = Δ px) 그 조각 주인에게 적어 두고, 그 쌍을 캐러밴 몸이 지날 때마다 몸 수 × τ(Δ) 를 그 마을 원한에
 const _t1520Det = new Map();   // 조각 서명 → { owner, name, mul, cells: [[x,y]…], claim, pairs: Map(쌍 → Δpx), d0 }
+const _t1520DetK = new Map();  // 쌍 → Set(조각 서명) — 캐러밴이 지날 때 그 쌍을 비켜 놓은 조각만 본다(조각 수만큼 돌지 않게)
 function _t1520DetourNote(job, key, old, pts) { const t0 = process.cpuUsage(); try { return _t1520DetourNote0(job, key, old, pts); } finally { _t1520Cpu('note', t0); } }
 function _t1520DetourNote0(job, key, old, pts) {
   if (!job || !job.t1520Owner || !old || !pts || old.length < 2 || pts.length < 2) return 0;
@@ -10053,6 +10054,7 @@ function _t1520DetourNote0(job, key, old, pts) {
   let o = _t1520Det.get(sig);
   if (!o) { o = { owner: String(job.t1520Owner), name: job.t1520Name || '', mul: job.t1520Mul > 0 ? job.t1520Mul : 1, claim: !!job.t1520Claim, cells: (job.piece && job.piece.cells || []).map((k) => [RR.KX(k), RR.KY(k)]), pairs: new Map(), d0: (state.world && state.world.day) | 0 }; _t1520Det.set(sig, o); }
   o.pairs.set(key, (o.pairs.get(key) || 0) + dl); _t1520S.detNote++;
+  { let ks = _t1520DetK.get(key); if (!ks) _t1520DetK.set(key, (ks = new Set())); ks.add(sig); }
   return dl;
 }
 function _t1520DetourDay() {   // 하루 — 조각이 아직 서 있나(사유지 칸 · 건물) · 없으면 지운다(치우면 멎는다)
@@ -10060,15 +10062,16 @@ function _t1520DetourDay() {   // 하루 — 조각이 아직 서 있나(사유�
   const t0 = process.cpuUsage(); try { return _t1520DetourDay0(dp); } finally { _t1520Cpu('detDay', t0); }
 }
 function _t1520DetourDay0(dp) {
-  let n = 0; for (const [sig, o] of _t1520Det) if (!dp.t1520PieceAlive(o.owner, o.cells, o.claim)) { _t1520Det.delete(sig); _t1520S.detDrop++; n++; }
+  let n = 0; for (const [sig, o] of _t1520Det) if (!dp.t1520PieceAlive(o.owner, o.cells, o.claim)) { _t1520Det.delete(sig); _t1520S.detDrop++; n++; for (const k of o.pairs.keys()) { const ks = _t1520DetK.get(k); if (ks) { ks.delete(sig); if (!ks.size) _t1520DetK.delete(k); } } }
   return n;
 }
 function _t1520Pass(a, b, home, bodies) { const t0 = process.cpuUsage(); try { return _t1520Pass0(a, b, home, bodies); } finally { _t1520Cpu('pass', t0); } }
 function _t1520Pass0(a, b, home, bodies) {   // 캐러밴 한 걸음(출발 · 돌아옴)이 그 쌍을 지난다 — 그 쌍을 비켜 놓은 조각마다
   if (!_t1520Det.size || !home || !home.econ) return 0;
-  const dp = state.deps, { key } = _routeKey(a, b); let n = 0;
-  for (const o of _t1520Det.values()) {
-    const dl = o.pairs.get(key); if (!(dl > 0) || !dp.t1520BlockG) continue;
+  const dp = state.deps, { key } = _routeKey(a, b), ks = _t1520DetK.get(key); let n = 0;
+  if (!ks) return 0;
+  for (const sig of ks) {
+    const o = _t1520Det.get(sig), dl = o && o.pairs.get(key); if (!(dl > 0) || !dp.t1520BlockG) continue;
     const ell = bodies * _t1520Tau(dl);
     dp.t1520BlockG(o.owner, o.name, home.dbId, o.mul >= 1, ell, 'detour'); _t1520S.detPass++; _t1520S.detEll += ell; n++;
   }
