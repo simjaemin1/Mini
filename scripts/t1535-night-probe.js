@@ -106,6 +106,8 @@ function newsLook(t, k, d, why) {
   if (own.length && !V.first) V.first = { day: d, t: Date.now(), why, rows: own.map((r) => ({ line: r.line, day: r.day, heard: r.heard })), n: rows.length };
   if (heard.length && !V.firstHeard) V.firstHeard = { day: d, t: Date.now(), rows: heard.map((r) => ({ line: r.line, day: r.day, heard: r.heard, from: r.from })) };
   for (const r of own) if (!V.lines.includes(r.line)) V.lines.push(r.line);
+  //   장부에는 선 흔적 줄이 소식 칸(여덟 줄)에 없을 때 — 그 칸을 한 번 찍는다(무엇이 칸을 채웠나)
+  if (!own.length && !V.miss && rec.traces.some((x) => x.trial === k && x.vid === t.vid && x.day <= d)) V.miss = { day: d, why, rows: rows.map((r) => [r.type, r.day, r.heard, r.from || null, r.line]) };
 }
 function place(st, t, cand) {
   const Z = Hz();

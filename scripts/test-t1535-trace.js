@@ -1,5 +1,5 @@
 // @regress
-// @bait 9
+// @bait 10
 // === scripts/test-t1535-trace.js — T1535 아무도 못 본 해코지는 흔적으로만 안다(★재민 판정 97 가 · 손잡이 `T1447_PERSON_GRUDGE` 안 · 끔 = 바이트 같음) ==================
 // 운영 함수 그대로(사본 0) · 날짜 · 벽시계 0(날 = 꾸민 세계 날 `world.day`). 정본 = 카드 `지시/지시_T1535.md` "정해진 것" 1 ~ 4.
 //   ㉮ 존 아이(zone.js 그대로 · ENABLE_VILLAGES=0 · 꾸민 마을 셋 · 켬):
@@ -16,9 +16,10 @@
 //      ⑩  같은 날 같은 것은 한 줄 — 나무 셋(두 쪽) + 바위 하나 → 줄 둘 · 쪽은 방위말 정본 · 수는 안 읊는다(하나 · 여럿)
 //      ⑪  장부 사건 `TRACE`(일 유형) — 마을 소식(제 마을은 그날) · 이웃 마을은 소문 도달 날 뒤(T7 그대로) · 제 연표에 다섯 필드 줄 · 촌장 하게체 · 화면 하십시오체 · 숫자 0 · 사람 이름 0
 //      ⑬  종류마다 제 줄 — 영토 안에서 거둘 수 있는 자연물 종류(자연물 hp 표 · 군락 표 — 물웅덩이 뺌 · 묘목 = 나무) + 밭 · 건물이 다 제 문장(뭉뚱그린 "우리 마을 것" 0 · 하나 ≠ 여럿)
+//      ⑭  붐비는 날 — 이웃 마을 일(집 아홉 채) 소문이 같은 날 들어와도 제 흔적 줄이 소식 여덟 줄 안(같은 날 · 같은 무게면 제 흔적 먼저 · 이웃 일은 그 뒤 그대로)
 //   ㉰ 끔(존 · 마을):
 //      ⑫  손잡이 끔 — 표지 0 · 훑기 0 · 마을 쪽 줄 0 · 장부에 넘기는 그날 일 = 종전 다섯 칸(흔적 칸 없음) · 촌장 알림 0
-//   미끼 아홉(파일 안 · 바꾼 자리 꼭 한 번 · 빨강 줄 단언) — 카드 할 일 4 의 다섯 + 자는 몸 · 자국 사라짐 · 자국 없는 것 · 쪽마다 줄.
+//   미끼 열(파일 안 · 바꾼 자리 꼭 한 번 · 빨강 줄 단언) — 카드 할 일 4 의 다섯 + 자는 몸 · 자국 사라짐 · 자국 없는 것 · 쪽마다 줄 · 붐비는 날 밀림.
 // 실행: node scripts/test-t1535-trace.js
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -37,6 +38,7 @@ const BAITS = {
   abed: { file: ZFILE, at: ['p.hp > 0 && !p.isDown && !_t1535Abed(p) && Math.hypot', 'p.hp > 0 && !p.isDown && Math.hypot'] },
   alive: { file: ZFILE, at: ['    if (!vil || !vil.econ || !_t1535Alive(m)) { _t1535M.delete(m.k); _t1535Z.gone++; continue; }', '    if (!vil || !vil.econ) { _t1535M.delete(m.k); _t1535Z.gone++; continue; }   // 미끼 — 자국이 사라져도 안다'] },
   planted: { file: ZFILE, at: ['  if (r.hp <= 0) return { none: true };', '  // 미끼 — 행째 지워지는 것에도 표지'] },
+  crowd: { file: EFILE, at: ['    out.sort((a, b) => (b.heard - a.heard) || heavier(a.ev, b.ev) || (ownTrace(b) - ownTrace(a)));', '    out.sort((a, b) => (b.heard - a.heard) || heavier(a.ev, b.ev));   // 미끼 — 같은 날 같은 무게면 들어온 차례(이웃 소문에 밀린다)'] },
   split: { file: VFILE, at: ["  const key = vil.dbId + '|' + o.kind + '|' + (o.nm || '');", "  const key = vil.dbId + '|' + o.kind + '|' + (o.nm || '') + '|' + dir;   // 미끼 — 쪽마다 줄"] },
 };
 function baitHook(name) {
@@ -209,6 +211,17 @@ function vilChild(bait) {
   const ks = [...new Set(Object.keys(CH.RESOURCE_HP_TABLE).filter((k) => k !== 'water_pool').map((k) => (k === 'sapling' ? 'tree' : k)).concat(Object.keys(CH.GROVE_KINDS || {}), ['crop', 'bld']))];
   const ln = (k, mag) => Ev.briefLine({ vid: 1, day: world.day, type: 'TRACE', item: Ev.traceItem({ kind: k, nm: '', dirs: ['북쪽'] }), mag });
   out.m = ks.map((k) => [k, ln(k, 1), ln(k, 3)]);
+  // ⑭ 붐비는 날 — 이웃 마을(2)의 집 아홉 채가 소문으로 오늘 들어오고(이웃이 장부에 먼저 선다 — 들어온 차례로는 이웃이 앞) · 제 마을(1)은 오늘 흔적 하나
+  const L2 = Ev.createLedger({ econV2: fakeE2, geo: { vids: () => [1, 2], dist: (a, b) => (a === b ? 0 : 6000) } });
+  const d2 = L2.delayTo ? L2.delayTo(2, 1) : null;
+  if (d2 != null && isFinite(d2) && d2 > 0) {
+    const W2 = { day: world.day - d2, villages: [] };
+    L2.scanDay(W2, W2.day, { builds: Array.from({ length: 9 }, () => ({ vid: 2, kind: 'house' })) });
+    L2.scanDay(world, world.day, { traces: [{ vid: 1, kind: 'berry_bush', nm: '', n: 1, dirs: ['북쪽'] }] });
+    const r8 = L2.visibleEvents(1, { n: 8, today: world.day }).rows, all = L2.visibleEvents(1, { n: 40, today: world.day }).rows;
+    out.n = { d2, n: r8.length, trace: r8.filter((r) => r.ev.type === 'TRACE').length, first: r8.length ? r8[0].ev.type : null, built8: r8.filter((r) => r.ev.type === 'BUILT').length,
+      builtAll: all.filter((r) => r.ev.type === 'BUILT' && r.heard === world.day).length, heard: [...new Set(r8.map((r) => r.heard))] };
+  } else out.n = { d2 };
   process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0);
 }
 
@@ -235,6 +248,7 @@ const J = {
     k.brief.every((l) => /^누군가 /.test(l) && /네\.$/.test(l) && !/[0-9]/.test(l)) && k.news.every((l) => /^누군가 /.test(l) && /니다\.$/.test(l) && !/[0-9]/.test(l)) &&
     k.brief.some((l) => l === '누군가 해 뜨는 쪽과 북쪽에서 우리 나무를 몇 그루 베어 갔네.') && k.brief.some((l) => l === '누군가 해 뜨는 쪽에서 우리 바위를 깨 갔네.') && k.extraKeys.includes('traces'); },
   vM: (v) => v.m.length >= 12 && v.m.every(([k, a, b]) => /^누군가 북쪽에서 우리 /.test(a) && /네\.$/.test(a) && !/우리 마을 것/.test(a) && !/우리 마을 것/.test(b) && a !== b),
+  vN: (v) => v.n.n === 8 && v.n.trace === 1 && v.n.first === 'TRACE' && v.n.built8 === 7 && v.n.builtAll === 9 && v.n.heard.length === 1,
   off: (o) => o.off.marks === 0 && o.off.Z.made === 0 && o.off.Z.checks === 0 && o.off.saw === false && o.off.q === 0 && o.off.keys.join() === 'caravanDelays,builds,rescues,starved,slain' && o.off.tell === 0 && o.off.notes === 0 && o.off.harm === 0,
 };
 function main() {
@@ -257,17 +271,18 @@ function main() {
   }
   console.log('\n[㉯ 마을 · 장부 — 한 줄로 묶기 · 사건 · 소문 · 줄 꼴]');
   const v = run('vil');
-  if (v.err || !v.j) ok(false, '⑩ ⑪ ⑬ 마을 · 장부 아이', v.err || '흔적 문이 안 선다(옛 코드)');
+  if (v.err || !v.j) ok(false, '⑩ ⑪ ⑬ ⑭ 마을 · 장부 아이', v.err || '흔적 문이 안 선다(옛 코드)');
   else {
     ok(safe(J.vJ, v), '⑩ 같은 날 같은 것은 한 줄 — 나무 셋(두 쪽) + 바위 하나 → 줄 둘 · 쪽은 많이 본 쪽부터(방위말 정본) · 가져가면 비운다', JSON.stringify(v.j));
     ok(safe(J.vK, v), '⑪ 장부 사건 TRACE(일 유형 — 같은 날 값보다 먼저 · 제 연표에 다섯 필드 줄 · 이웃 연표 밖) — 제 마을은 그날 · 이웃은 소문 도달 날에(하루 전 0) · 촌장 하게체 · 화면 하십시오체 · 숫자 0 · "누군가"(이름 0)', JSON.stringify(v.k));
     ok(safe(J.vM, v), '⑬ 종류마다 제 줄 — 영토 안에서 거둘 수 있는 자연물(정본 표 둘에서 읽음) · 밭 · 건물이 다 제 문장 · 뭉뚱그린 "우리 마을 것" 0 · 하나 ≠ 여럿', JSON.stringify(v.m));
+    ok(safe(J.vN, v), '⑭ 붐비는 날 — 이웃 마을 집 아홉 채 소문이 같은 날 들어와도 제 흔적 줄이 소식 여덟 줄 안(맨 앞) · 이웃 일 일곱 줄은 그대로', JSON.stringify(v.n));
   }
   console.log('\n[㉰ 끔]');
   const zo = run('zone', '-', 'zoff');
   ok(!zo.err && zo.off && safe(J.off, zo), '⑫ 손잡이 끔 — 표지 0 · 훑기 0 · 마을 쪽 줄 0 · 그날 일 = 종전 다섯 칸 · 촌장 알림 0 · 원한 0', zo.err || JSON.stringify(zo.off));
 
-  console.log('\n[미끼 아홉 — 사본마다 자리 꼭 한 번 · 빨강 줄]');
+  console.log('\n[미끼 열 — 사본마다 자리 꼭 한 번 · 빨강 줄]');
   const B = (name, kind, mode, red) => {
     const r = run(kind, name, mode);
     const n = (() => { const b = BAITS[name]; let src = ''; try { src = require('fs').readFileSync(b.file, 'utf8'); } catch (e) { return 0; } return LB.count(src, b.at[0]); })();
@@ -285,6 +300,7 @@ function main() {
   b = B('alive', 'zone', '-', (r) => !J.zG(r)); ok(b.red, '미끼 자국이 사라져도(다시 열린 덤불 · 고친 벽) 소식이 뜨는 사본 → ⑦ 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('planted', 'zone', '-', (r) => !J.zH(r)); ok(b.red, '미끼 자국이 안 남는 것(행째 지워진 심은 나무)에도 표지가 서는 사본 → ⑧ 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('split', 'vil', '-', (r) => !J.vJ(r)); ok(b.red, '미끼 같은 날 같은 것을 쪽마다 따로 줄 세우는 사본 → ⑩ 빨강', `바꾼 자리 ${b.n}${b.why}`);
+  b = B('crowd', 'vil', '-', (r) => !J.vN(r)); ok(b.red, '미끼 같은 날 같은 무게면 들어온 차례인 사본(이웃 소문에 밀림) → ⑭ 빨강', `바꾼 자리 ${b.n}${b.why}`);
   console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
   process.exit(fail ? 1 : 0);
 }

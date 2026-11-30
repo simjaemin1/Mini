@@ -1212,6 +1212,7 @@ function createLedger(opts) {
     //   이게 없으면 조회 한 번에 마을 수만큼 그래프를 걷는다(test-events ㉒ 가 그걸 잰다).
     if (RUMOR) RUMOR.rowOf(vid);
     const out = [];
+    const ownTrace = (x) => (x.ev.type === 'TRACE' && (x.ev.vid | 0) === (vid | 0) ? 1 : 0);   // ★[T1535] 아래 정렬의 마지막 칸
     for (const s of byVid.values()) {
       const dly = delayTo(s.vid, vid);
       if (!isFinite(dly)) continue;
@@ -1226,7 +1227,9 @@ function createLedger(opts) {
         out.push({ ev: asHeard(ev, hop), heard });
       }
     }
-    out.sort((a, b) => (b.heard - a.heard) || heavier(a.ev, b.ev));
+    // ★[T1535] 같은 날 들은 · 같은 무게면 **이 마을의 흔적 줄이 먼저** — 이웃 마을 일 소문("새 움집이 하나 섰네" 여덟)이 같은 날 들어와
+    //   소식 여덟 줄을 채우면 그 마을이 그날 안 해코지 한 줄이 칸 밖으로 밀렸다(T1535 봇 판 열 마을 2/20). 흔적 사건이 없으면(끔) 이 칸은 늘 0 — 종전 차례 그대로.
+    out.sort((a, b) => (b.heard - a.heard) || heavier(a.ev, b.ev) || (ownTrace(b) - ownTrace(a)));
     return { total: out.length, rows: out.slice(0, k) };
   }
   // ── ★★[T18 2026-09-01] 연대기 — 마을 연표 ──────────────────────────────────
