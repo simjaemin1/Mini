@@ -124,6 +124,7 @@ const PlayerItems = require('./player-items'); // 플레이어 아이템 인스�
 const Spoil = require('./spoil');
 // ★★[T1438 2026-11-22] 구조물 낡음 정본(재료 빠르기 · 부위 · 한 값 · 수리 몫 — `decay.js`) · 손잡이 `T1438_DECAY`(끔 기본 · 끔이면 아래 `_t1438*` 줄이 하나도 안 돈다)
 const Decay = require('./decay');
+const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `Bandits.init()` 복원이 청크 건물 올리기에서 읽는다 · 종전 자리는 아래 T1438 절 · T1498 회부 1)
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 // ★★[작물 층 2026-08-31] 작물 정본 — 재민의 `한국작물_카탈로그.xlsx` 34종이 여기로 들어온다.
@@ -13868,7 +13869,7 @@ function _t1402Tick(wall) { if (!Deeds.ON && !T1438_DECAY) return; if (wall < _t
 //      한 값 0 = 부서짐(종전 공격 0 과 같은 상태 · 막는 것은 통과 · 고치면 다시 막힌다) · 움집 뼈대 0 = 무너짐(행을 걷고 남은 재료 몫만 바닥에 — 폐허 · 주워 치운다).
 //   ⑤ 기능(문턱 0 · 비례) — 지붕 몫 → 몸의 실내(`indoorF` · body.js) · 곳간 · 상자 · 실내 바닥 → 부패 자리 칸(`Decay.scalePlace` — 넣는 순간의 값) · 울 · 벽 → 체력 그대로.
 //   ⑥ 수리 = 넣은 재료만큼(`Decay.shareOf` — 그 부위를 지을 때 든 원자재 가운데 넣은 몫) · 종전 수리(판자 건물은 재료 0 으로 +25)는 켬에서 안 탄다.
-const T1438_DECAY = Decay.ON;
+//   ★[T1544] 손잡이 `T1438_DECAY` 는 머리(`Decay` 곁)로 옮겼다 — 부팅 `Bandits.init()` 복원 길(청크 건물 올리기)이 이 줄보다 먼저 읽어 TDZ 로 던졌다(T1498 회부 1).
 const _T1438_KEY = 'decay:' + ZONE_ID;   // world_meta 관례(열쇠 하나) — { epoch(켠 순간 가동 ms) · boots[[벽 ms, 그때 꺼진 합 ms] …] }
 let _t1438Meta = null;
 const _t1438S = { boots: 0, eval: 0, laps: 0, open: 0, collapse: 0, ruinItems: 0, repair: 0, repairBy: {}, hit: 0, hutHit: 0, loadEval: 0, byType: {}, evalT: {}, evalO: {} };

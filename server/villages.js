@@ -2110,6 +2110,7 @@ const _t1382Stat = { vils: 0, bodies: 0, pidSame: 0, skip: 0, np: null, err: nul
 function _t1382PreSpawn() {
   const L = [];
   let np = null;
+  if (T1544_BANDIT_SAVE) for (const r of _t1544Rows()) { L.push({ bandit: r, pid: r.$p }); if (Number.isFinite(r.$np)) np = Math.max(np || 0, r.$np); }   // ★[T1544] 도적 몸도 같은 pid 차례에 끼운다(마을을 가로지른 차례 = 한 번에 돈 판의 몸 차례)
   for (const vil of state.villages) {
     const e = vil.econ; if (!e || !_t862Has(e, '_t747Body')) continue;
     const B = e._t747Body; if (!B || !Array.isArray(B.rows)) continue;
@@ -2126,12 +2127,58 @@ function _t1382PreSpawn() {
   L.sort((a, b) => num(a.pid) - num(b.pid));
   const cap = (vil) => Math.min(vil.econ.npcs.length, NPC_CAP_PER_VILLAGE);
   for (const x of L) {
+    if (x.bandit) { _t1544Spawn(x.bandit); continue; }   // ★[T1544] 도적 몸 — 저장 pid · 저장 칸 그대로
     if (x.vil.npcPids.length !== x.i || x.vil.npcPids.length >= cap(x.vil)) { _t1382Stat.skip++; continue; }   // 자리 차례가 어긋났거나 목표를 넘는다 — 그 몸은 종전 줄이 낳는다
     _t1382Want = x.pid;
     try { const p = spawnOneNpc(x.vil); _t1382Stat.bodies++; if (p && p.pid === x.pid) _t1382Stat.pidSame++; } finally { _t1382Want = null; }
   }
   console.log(`[${state.zoneId}] 🏘️ [T1382] 마을 몸 저장 pid 로 — 마을 ${_t1382Stat.vils} · 몸 ${_t1382Stat.bodies}(pid 같음 ${_t1382Stat.pidSame}) · 건넘 ${_t1382Stat.skip} · 몸 번호 ${_t1382Stat.np}`);
 }
+// ★★[T1544 2026-12-01 · T1540 회부 1 · T1498 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다" · 11-02 "도적과 은신처는 맵에 실제로 있는 것"]
+//   **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`('1' 만 켬 · 끔 기본 · 끔 = 아래 함수가 한 번도 안 불린다 = 종전 글자).
+//   종전: 도적 몸(단원 · 쓰러진 몸 · 걸어 나가는 몸)은 비영속 — 다시 뜨면 단 줄(`bandit_state`)에서 은거지 곁에 새로 섰다(자리 · 짐 · 하던 일 · 걷던 길이 바뀐다).
+//   켬: 도적 층 저장 줄(`bandit_state` — 단 줄 곁 칸 `t1544`)에 몸마다 마을 몸 줄과 **같은 꼴**(T747 칸 + T1340 몸 칸 전부 `$all` · 시각 칸은 저장 순간 상대 `$t` ·
+//     몸 짐 줄 `_bag` · 손 로트 `_lots` · 저장 pid `$p` · 몸 번호 계수기 `$np`)에 걷던 길(`bodyExits` 한 줄 `$bx`) · 결정 차례에 드나(`npc`)를 더해 싣는다.
+//   부팅: 마을 몸 저장 pid 차례(T1382 ㉠ `_t1382PreSpawn`)에 도적 몸도 pid 로 끼워 그 pid · 그 칸으로 낳는다(몸 차례 = 한 번에 돈 판) ·
+//     그 차례가 안 서는 부팅(마을 몸 줄이 없는 저장)이면 도적 복원(`bandits.restore`)이 같은 문으로 낳는다. 옛 저장(칸 없음) = 종전 길(그 뒤 저장부터 담는다).
+const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE === '1';
+const _t1544Stat = { packed: 0, spawned: 0, pidSame: 0, bx: 0, skip: {} };
+function _t1544Rows() { try { const B = require('./bandits'); return B.t1544Rows ? B.t1544Rows(state.zoneId) : []; } catch (e) { return []; } }
+function _t1544Pack(p) {   // 몸 하나 → 저장 줄(마을 몸 줄 `_t747Pack` 의 몸 한 줄과 같은 칸 · 같은 꼴)
+  const C = state._t1340C || _t1340Ctx(Date.now()), o = { $p: p.pid, $at: C.at, npc: !!(state.deps.npcs && state.deps.npcs.has(p.pid)) };
+  for (const k of _T747_KEYS) { const x = p[k]; if (x !== undefined && x !== null && !(k === 'oreLedger' && !Object.keys(x).length)) o[k] = _t740Enc(x); }
+  const _G = T1133_BAG ? _t748G() : null; if (_G) { const bg = _G.bagDump(p); if (bg) { o._bag = bg; if (p._warPackOf != null) o._packOf = p._warPackOf; } }
+  if (T1166_LOT) { const _L = _t732Lots(); const lt = _L ? _L.npcDump(p) : null; if (lt) o._lots = lt; }
+  o.$all = _t1340PackObj(p, Object.keys(p).filter((k) => !_T1340_BODY_DENY.has(k)), C, _t1544Stat.skip);
+  if (p._lifeTask !== undefined) { try { o.$lt = _t1340Enc(p._lifeTask, C, 0); } catch (e) { _t1544Stat.skip._lifeTask = String(e.message || e); } }
+  const r = state.bodyExits && state.bodyExits.get(p.pid); if (r) { try { o.$bx = _t1340Enc(r, C, 0); } catch (e) { _t1544Stat.skip.$bx = String(e.message || e); } }
+  if (state.deps.t1372Pid) o.$np = state.deps.t1372Pid.get();
+  _t1544Stat.packed++;
+  return o;
+}
+function _t1544Spawn(row) {   // 저장 줄 → 그 pid 로 몸을 낳고 그 칸으로 덮는다(마을 몸 복원 `_t747Restore` 의 몸 한 줄과 같은 차례 · 이미 있으면 그 몸)
+  const P = state.deps && state.deps.players; if (!P || !row || typeof row.$p !== 'string' || !state.deps.spawnNpc) return null;
+  let p = P.get(row.$p);
+  if (!p) {
+    const S = _t740Dec(row);
+    p = state.deps.spawnNpc({ x: S.x, y: S.y, name: S.name || '도적', villageId: 'bandit_den', villageName: '도적 은거지', skipHouse: true, pid: row.$p });
+    if (!p) return null;
+    _t1544Stat.spawned++; if (p.pid === row.$p) _t1544Stat.pidSame++;
+  }
+  const S = _t740Dec(row), C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now()));
+  if (Number.isFinite(S.x) && Number.isFinite(S.y)) { if (T1145_XY_COLS) BC.w(p, S.x, S.y); else { p.x = S.x; p.y = S.y; } p.targetX = S.x; p.targetY = S.y; p.vx = 0; p.vy = 0; }
+  if (Number.isFinite(S.hp)) _setHp(p, Math.min(S.hp, p.maxHp || S.hp), 'restore');
+  if (S.inventory && typeof S.inventory === 'object') p.inventory = S.inventory;
+  if (row.$all) _t1340UnpackObj(p, row.$all, C);
+  if (row.$lt !== undefined) p._lifeTask = _t1340Dec(row.$lt, C);
+  if (S._bag && T1133_BAG) { if (_t1133BagLoad(p, S._bag, S._packOf, false) < 0 && T1166_LOT && _T732_ON) _t1166Pend.push({ b: p, bag: S._bag, packOf: S._packOf, spill: false }); }
+  if (S._lots && T1166_LOT) { if (_t1166LotLoad(p, S._lots, false) < 0 && _T732_ON) _t1166Pend.push({ b: p, lots: S._lots, spill: false }); }
+  if (!row.npc && state.deps.npcs) state.deps.npcs.delete(p.pid);   // 결정 문이 닫혀 있던 몸(쓰러짐 · 걸어 나감) — 닫힌 채
+  if (row.$bx) { _bxMap().set(p.pid, _t1340Dec(row.$bx, C)); _t1544Stat.bx++; }
+  if (Number.isFinite(row.$np) && state.deps.t1372Pid && state.deps.t1372Pid.get() < row.$np) state.deps.t1372Pid.set(row.$np);   // 뒤에 나는 몸이 저장 pid 와 안 겹치게
+  return p;
+}
+function t1544Stat() { return Object.assign({ on: T1544_BANDIT_SAVE }, JSON.parse(JSON.stringify(_t1544Stat))); }
 function spawnOneNpc(vil) {
   const houses = vil.housesPx.length ? vil.housesPx : [{ x: vil.ccx * SZ + SZ / 2, y: (vil.ccy + 6) * SZ + SZ / 2 }];   // ★폴백도 큰집 벽 안(중심 셀) 금지 — 남문 앞 마당
   const home = houses[vil.npcPids.length % houses.length];
@@ -14822,6 +14869,7 @@ function banditHost() {
     t1404Land: (cx, cy) => extractLandParamsApprox(state._distCtx.ta, cx, cy, { territory: [] }),
     t1460Land: (cx, cy, mine) => extractLandParamsApprox(_t1460Mask(state._distCtx.ta, mine), cx, cy, { territory: [] }),   // ★[T1460] 은거지 땅 — 같은 읽개 · 남의 칸(마을 생활권 · 더 가까운 은거지)은 빈 땅으로 본다(도적 층 `T1460_DEN_LAND` 켬에서만 불린다)
     t1460ScanR: LAND_SCAN_R,   // ★[T1460] 마을 생활권 = 마을 땅 읽개가 훑는 둘레(새 수 0 — 그 수를 내준다)   // ★[T1404 ㉡] 은거지 땅 — 마을 시딩이 쓰는 그 읽개(영토 없는 자리 = 땅 크기 바닥 30 · 도적 층 `T1404_GANG_FORAGE` 켬에서만 불린다)
+    t1544Pack: T1544_BANDIT_SAVE ? _t1544Pack : null, t1544Spawn: T1544_BANDIT_SAVE ? _t1544Spawn : null, t1544VilPids: T1544_BANDIT_SAVE ? () => { const S = new Set(); for (const v of state.villages || []) for (const pid of v.npcPids || []) S.add(pid); return S; } : null,   // ★[T1544] 도적 몸 저장 문(끔 = null — 도적 층이 안 부른다)
     t1459Ground: state.deps && state.deps.t1459Ground, t1459GroundHas: state.deps && state.deps.t1459GroundHas, t1459GroundLife: state.deps && state.deps.t1459GroundLife, t1459Now: () => Date.now(), t1459Viewer: (x, y) => !!(state.deps && state.deps.anyViewerNear && state.deps.anyViewerNear({ x, y }, 800)), t1459Cell: (cx, cy) => ({ b: _warBlockedCell(cx, cy), l: _warRectHas(cx, cy) || _warRockCell(cx, cy) || _warTreeCell(cx, cy), c: _warRectHas(cx, cy) || _warTreeCell(cx, cy) }),   // ★[T1459] 존 위 싸움 — 보는 사람 곁인가(전쟁 화살 그 반경) · 칸 술어(전쟁 층 `_warWorld` 그 셋)   // ★[T1459] 버린 짐 더미의 남은 몫 → 존 땅 꾸러미(정본 낙하 문) · 있나 · 10분 청소 시한(도적 층 — `T1459_LOOT_GROUND` 켬에서만 불린다)
     t1104Ppd: _t1079Ppd, t1104Walk: _t1104Walk, t1104Join: _t1104Join, t1104Release: _t1104Release, t1104Draft: _t1104Draft, t1104Fall: _t1104Fall, t1104Load: _t1104Load, t1104Store: _t1104Store,   // ★[T1104] 약탈 · 토벌 걸음 문(도적 층 — `T1104_BANDIT_WALK` 켬에서만 불린다)
     t1147Pick: _t1147Pick, t1147Stat: () => _t1147Stat,   // ★[T1147] 불행 이탈 받는 곳(둘레 여럿 · 더 행복 · 자리)
@@ -25198,6 +25246,7 @@ function t728Shutdown(capMs, done) {
         state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), state.world.day | 0);
         state.saveQueue = []; n = rows.length;
         if (T1331_BEAST_BODY) _t1331Save();   // ★[T1331] 켬만 — 짐승 몸 표도 같은 경계에서(끔 = 무동작)
+        if (T1544_BANDIT_SAVE) { try { const B = require('./bandits'); if (B.t1544Save) B.t1544Save(); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T1544] 종료 도적 저장 실패:`, e.message); } }   // ★[T1544] 도적 몸도 같은 경계에서(끔 = 무동작)
       } catch (e) { err = e.message; }
     }
     if (T1340_EXACT && why === '경계') state._t1340Done = true;   // ★[T1340 ⑦] 이 뒤 마을 틱 · 메타 쓰기 0
