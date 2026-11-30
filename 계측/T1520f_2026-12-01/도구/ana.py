@@ -95,15 +95,19 @@ row(*(['---'] * 5))
 row(sum(jc.values()), f"{war}({100 * war / tot:.0f} %)", f"{hun}({100 * hun / tot:.0f} %)", f"{oth}({100 * oth / tot:.0f} %)", ' · '.join(f'{k} {v}' for k, v in sorted(jc.items(), key=lambda t: -t[1])))
 OUT['jobs'] = dict(n=sum(jc.values()), war=war, hunt=hun, other=oth, by=jc, pct=dict(war=100 * war / tot, hunt=100 * hun / tot, other=100 * oth / tot))
 MD.append('')
-row('시드', '사유지', '떠난 날', '간 몸(셈 n*)', '간 몸 직업 · 하루 버는 값 e · 몸값 c', '그 마을 사람 N', '나설 수 있던 몸', '나설 몸 버는 값 합(사람-날/날)', '한 번 치 T(몸-날)', '간 몸 버는 값 × 밖에 있는 날 ÷ 나설 몸 버는 값 합(그날 일손의 몇 날치)', 'κ', '곳간(날치)')
+row('시드', '사유지', '떠난 날', '간 몸(셈 n*)', '간 몸 직업 · 하루 버는 값 e · 몸값 c', '그 마을 사람 N', '나설 수 있던 몸(판 자 몸 상한)', '나설 몸 버는 값 합(사람-날/날)', '한 번 치 T(몸-날)', '그 마을 하루 일손 가운데 토벌 몫 T ÷ N', 'κ', '곳간(날치)')
 row(*(['---'] * 12))
 for x in raids:
     pe = sum((b.get('e') or 0) for b in x['party']); out_days = (x['T'] or 0) / max(1, x['bodies'])
     frac = (pe * out_days / x['poolE']) if x['poolE'] else None
     fdays = (x['foodS'] / x['N']) if (x['foodS'] is not None and x['N']) else None
     x['fdays'] = fdays; x['laborFrac'] = frac
+    x['tn'] = (x['T'] / x['N']) if (x['T'] is not None and x['N']) else None
     row(x['seed'], f"{x['v']} {x['size']}×{x['size']} {x['opp']}", x['go'], f"{x['bodies']}({fx(x['nCalc'], 2)})", ' · '.join(f"{b.get('job')} {fx(b.get('e'), 2)} · {fx(b.get('c'), 2)}" for b in x['party']),
-        x['N'], x['pool'], fx(x['poolE'], 2), fx(x['T'], 3), fx(frac, 4), fx(x['kap'], 3), fx(fdays, 1))
+        x['N'], x['pool'], fx(x['poolE'], 2), fx(x['T'], 3), (f"{100 * x['tn']:.2f} %" if x['tn'] is not None else '—'), fx(x['kap'], 3), fx(fdays, 1))
+tnl = [x['tn'] for x in raids if x.get('tn') is not None]
+OUT['labor'] = dict(tnMed=med(tnl), tnMax=max(tnl) if tnl else None, Tmed=med([x['T'] for x in raids if x['T'] is not None]), poolMed=med([x['pool'] for x in raids if x['pool'] is not None]))
+MD.append(''); MD.append(f"* 그 마을 그날 일손 가운데 토벌 몫(T ÷ N) 가운데 {100 * (med(tnl) or 0):.2f} % · 가장 큼 {100 * (max(tnl) if tnl else 0):.2f} % · 나설 수 있던 몸 가운데 {med([x['pool'] for x in raids if x['pool'] is not None])}")
 # ── ④ 굶는 마을 ──────────────────────────────────────────────────────────────────
 H('④ 굶는 마을 — 떠난 날 곳간(날치 = 곳간 식량 ÷ 사람) · 명분이 선 날마다 곳간과 떼어 둔 x(부호)')
 starv1 = [x for x in raids if x.get('fdays') is not None and x['fdays'] < 1]
@@ -137,6 +141,31 @@ for b in bins:
     lab = f"{b[0]} ~ {b[1] if b[1] < 1e8 else '∞'}"
     row(lab, len(a), fx(med(xs), 5), f"{(100 * sum(1 for x in xs if x > 1e-12) / len(xs)):.0f} %" if xs else '—', fx(med(ks), 3))
     OUT['starve']['bins'][lab] = dict(n=len(a), xMed=med(xs), pos=(sum(1 for x in xs if x > 1e-12) / len(xs)) if xs else None, kapMed=med(ks))
+# ── ⑤ 몸 ∞ 팔(제품 기본 몸 수 · 1020 × 300날) ─────────────────────────────────────────────
+def infArm(tag, title, key):
+    r = load(tag)
+    if not r: return
+    H(title)
+    ok = [p for p in r['placed'] if not p.get('fail')]; hits = r.get('hits') or []
+    jobs = sorted([j for j in r.get('jobs', []) if j.get('t1520')], key=lambda j: j['goDay'])
+    row('사유지(마을 · 무리 · 크기 · 상대)', '꾸민 날', '떠난 날', '간 몸(셈 n*)', '간 몸 직업 · e · s', '나설 수 있던 몸 · 사람', '곳간(날치) · κ', '한 번 치 T · T ÷ N', '푼 칸 · 남은 칸')
+    row(*(['---'] * 9))
+    jc2 = {}; inf = []
+    for j in jobs:
+        R = j['t1520']; V = R.get('vil') or {}; p = next((q for q in ok if q['pid'] == str(j['pid'])), {})
+        for b in R.get('party') or []: jc2[b.get('job')] = jc2.get(b.get('job'), 0) + 1
+        fdy = (V.get('foodS') / V.get('N')) if V.get('N') else None
+        inf.append(dict(v=j['vname'], go=j['goDay'], n=j['pids'], nCalc=R.get('nCalc'), jobs=[b.get('job') for b in R.get('party') or []], pool=V.get('pool'), N=V.get('N'), fdays=fdy, kap=V.get('kap'), T=R.get('T'), freed=R.get('freed'), left=R.get('left')))
+        row(f"{j['vname']}({p.get('cls')}) · {p.get('size')}×{p.get('size')} · {p.get('opp')}", p.get('seeded'), j['goDay'], f"{j['pids']}({fx(R.get('nCalc'), 2)})", ' · '.join(f"{b.get('job')} {fx(b.get('e'), 2)} · {fx(b.get('s'), 2)}" for b in R.get('party') or []),
+            f"{V.get('pool')} · {V.get('N')}", f"{fx(fdy, 1)} · {fx(V.get('kap'), 3)}", f"{fx(R.get('T'), 3)} · {(100 * R.get('T') / V.get('N')):.2f} %" if V.get('N') else '—', f"{R.get('freed')} · {R.get('left')}")
+    t2 = sum(jc2.values()) or 1
+    seeded2 = [p for i, p in enumerate(ok) if p.get('seeded') is not None]
+    freed2 = [p for i, p in enumerate(ok) if p.get('seeded') is not None and i < len(hits) and hits[i].get('free') is not None]
+    MD.append(''); MD.append(f"* 간 몸 {sum(jc2.values())}: " + ' · '.join(f"{k} {v}({100 * v / t2:.0f} %)" for k, v in sorted(jc2.items(), key=lambda t: -t[1])) + f" · 명분이 선 사유지 {len(seeded2)} · 다 풀린 곳 {len(freed2)} · 토벌 {len(jobs)}")
+    OUT[key] = dict(raids=inf, jobs=jc2, seeded=len(seeded2), freed=len(freed2), n=sum(jc2.values()))
+
+infArm('SEEDINF_1020', '⑤ 몸 ∞ 팔(`VILLAGE_NPC_CAP=Infinity` — 제품 기본 몸 수) · 1020 × 300날 · 같은 사유지 자리 규칙 · 같은 꾸밈 — 고를 몸이 있는 판(보낼 몸 ⌊n*⌋)', 'inf')
+infArm('SEEDINF_1020_반올림', '⑥ 몸 ∞ 팔 — 고치기 앞(보낼 몸 반올림 · 커밋 484335b6f) · 같은 판 — 농촌3 이 n* 1.75 에 둘을 보내 한 칸을 남겼다', 'infRound')
 json.dump(OUT, open(os.path.join(D, '표.json'), 'w'), ensure_ascii=False, indent=1)
 open(os.path.join(D, '표.md'), 'w').write('# T1520 덧붙임 여섯 — 판 표(`도구/ana.py`)\n' + '\n'.join(MD) + '\n')
 print('ok', len(claims), 'claims ·', len(raids), 'raids')
