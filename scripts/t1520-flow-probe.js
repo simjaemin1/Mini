@@ -24,7 +24,7 @@ const CFG = Object.assign({ d0: 100, classes: [['L', 'top', 6], ['M', 100, 6], [
   gap: 3, all3: false, seedV: null, values: [], curves: 4, noClaims: false },
   process.env.T1520_PROBE_CFG ? JSON.parse(fs.readFileSync(process.env.T1520_PROBE_CFG, 'utf8')) : {});
 const rec = { cfg: CFG, knob: { G: process.env.T1447_PERSON_GRUDGE || '', F: process.env.T1520_PUNISH_FLOW || '', ND: process.env.T1520_LAND_NODECAY || '', NR: process.env.T1447_NO_RAID || '' },
-  placed: [], days: [], blocks: [], pays: [], values: [], jobs: [], err: null, last: null };
+  placed: [], days: [], blocks: [], pays: [], values: [], jobs: [], prel: [], err: null, last: null };
 const save = () => { try { fs.writeFileSync(OUT, JSON.stringify(rec)); } catch (e) {} };
 const _p = Module._extensions['.js'];
 let G = null;
@@ -51,12 +51,22 @@ Module._extensions['.js'] = function (m, filename) {
 };
 // ── 엿듣기 — 그날 들어온 땅 몫 · 셈 줄 · 토벌이 갚은 몫 ─────────────────────────────
 const inDay = new Map();   // pid → [몫 합, 칸 수]
-let ctx = null; const lastX = new Map();   // pid → 그날 셈
+let ctx = null; const lastX = new Map(), prelSeen = new Set();   // pid → 그날 셈
 function hookG(Gm) {
   const li = Gm.landIn, cv = Gm.casusV, tx = Gm.t1520X, lp = Gm.landPayV;
   Gm.landIn = function (econ, pid, add, d) { const q = inDay.get(String(pid)) || [0, 0]; q[0] += add > 0 ? add : 0; q[1]++; inDay.set(String(pid), q); return li.apply(this, arguments); };
   Gm.casusV = function (econ, pid) { ctx = String(pid); return cv.apply(this, arguments); };
-  Gm.t1520X = function (o) { const X = tx.apply(this, arguments); if (ctx != null) lastX.set(ctx, { eps: X.eps, F: X.F, n: X.n, T: X.T, MB: X.MB, x: X.x, go: X.go, W: o.W, w: o.w, pi: o.pi, N: o.N, nMax: o.nMax, gL: o.gL, gH: o.gH, fund: o.fund }); return X; };
+  Gm.t1520X = function (o) {
+    const X = tx.apply(this, arguments);
+    if (ctx != null) {
+      lastX.set(ctx, { eps: X.eps, F: X.F, n: X.n, T: X.T, MB: X.MB, x: X.x, go: X.go, W: o.W, w: o.w, pi: o.pi, N: o.N, nMax: o.nMax, gL: o.gL, gH: o.gH, fund: o.fund });
+      //   곳간 값 곡선 표본(그림 — MC 의 먹을 것 몫) · 사람마다 처음 한 번 + 열흘에 한 번
+      const k = ctx + '|' + Math.floor(curDay / 10);
+      if (o.pRel && !prelSeen.has(k) && rec.prel.length < 3000) { prelSeen.add(k); const N = o.N > 0 ? o.N : 0, xs = [0, 0.01, 0.1, 0.5, 1, 2, 4, 8, 16, 32].filter((x) => x < N);
+        rec.prel.push({ d: curDay, pid: ctx, N, r: o.r, W: o.W, w: o.w, H: o.H, nMax: o.nMax, gL: o.gL, gH: o.gH, vd: o.vd, dk: o.dk, s: xs.map((x) => [x, +o.pRel(o.r * x).toFixed(6)]) }); }
+    }
+    return X;
+  };
   Gm.landPayV = function (econ, pid, gv) { const r = lp.apply(this, arguments); rec.pays.push([curDay, String(pid), gv, r]); return r; };
 }
 function hookV(SV) {
