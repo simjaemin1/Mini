@@ -50,6 +50,9 @@ globalThis.__t1541p = {
     else lastNodes = null;
     return pts;
   },
+  nod(pts, nodesP, J) {   // 켬 · 재개형 문이 끝 줄을 몫으로 이은 길(`_routeFinish` 를 안 지난다) — 같은 노드열을 붙인다
+    if (pts && nodesP) { const nn = nodesP.length, a = new Int32Array(nn * 2); for (let k = 0; k < nn; k++) { a[2 * k] = nodesP[k].x; a[2 * k + 1] = nodesP[k].y; } const o = { n: a, d: dayNow(), plain: !!(J && J.plain) }; NODES.set(pts, o); lastNodes = o; }
+  },
   walkW(key, coarse, budgetMs, f) { const c0 = cpu(); const r = f(key, coarse, budgetMs); if (inChunk) CK.walk += cpu() - c0; return r; },
   syncW(C, c, f) {
     inChunk++; const c0 = cpu(); const ck0 = CK; CK = blankC();
@@ -69,6 +72,7 @@ function dayNow() { try { const st = V && V.st(); return st && st.world ? (st.wo
 const PATCH = [
   ['function _routeFinish(J, nodesP) {\n', 'function _routeFinish(J, nodesP) { return globalThis.__t1541p.finW(J, nodesP, _routeFinish__t1541); }\nfunction _routeFinish__t1541(J, nodesP) {\n'],
   ['function _walkResume(key, coarse, budgetMs) {\n', 'function _walkResume(key, coarse, budgetMs) { return globalThis.__t1541p.walkW(key, coarse, budgetMs, _walkResume__t1541); }\nfunction _walkResume__t1541(key, coarse, budgetMs) {\n'],
+  ['function _t1541Nod(pts, nodesP, J) {', 'function _t1541Nod(pts, nodesP, J) { try { globalThis.__t1541p.nod(pts, nodesP, J); } catch (e__) {}'],
   ['function _t851Sync(C, c) {\n', 'function _t851Sync(C, c) { return globalThis.__t1541p.syncW(C, c, _t851Sync__t1541); }\nfunction _t851Sync__t1541(C, c) {\n'],
 ];
 const TAIL = `

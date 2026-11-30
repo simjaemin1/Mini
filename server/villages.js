@@ -5492,8 +5492,8 @@ const _t1541N = new WeakMap();   // 판 길(px 배열 — 캐시에 드는 그 �
 const _t1541 = new Map();        // 쌍 키 → { p(그 길 객체) · n(노드열) · c0(판 때 품) · dn(판 뒤 상자 안에서 싸진 몫) · bx(상자) · d0(판 날) · bad(막힘) · sus(모름) · u(위 끝) }
 const _t1541W = new Map();       // 쌍 키 → { n(그 길을 판 뒤 다닌 다리 수) · t(부팅 뒤 다닌 다리 수 — 셈만) }
 const _t1541S = { put: 0, putGuess: 0, upd: 0, updMs: 0, chg: 0, dec: 0, q: 0, qBad: 0, qSus: 0, dig: 0, digChg: 0, digSame: 0, digNull: 0, digMs: 0, digMax: 0, digBad: 0, digSus: 0,
-  inv: 0, invKeep: 0, invChg: 0, invAll: 0, trips: 0, finSlices: 0, lossEst: 0, gone: 0 };
-let _t1541Snap = null, _t1541Day = -1, _t1541Dirty = false, _t1541G = null, _t1541Q = [], _t1541All = false, _t1541Cells = null, _t1541Car = 0;
+  inv: 0, invKeep: 0, invChg: 0, invAll: 0, trips: 0, finSlices: 0, lossEst: 0, gone: 0, qN: 0 };
+let _t1541Snap = null, _t1541Day = -1, _t1541Dirty = false, _t1541G = null, _t1541Q = [], _t1541QDirty = false, _t1541All = false, _t1541Cells = null, _t1541Car = 0;
 function _t1541Today() { return state.world ? (state.world.day | 0) : 0; }
 function _t1541Nod(pts, nodesP, J) {   // `_routeFinish` 끝 — 판 길에 노드열을 붙인다(값 무변) · 이웃 잇기 없이 판 길(T1327 셋째 재시도 `noEdge`)은 표지 — 막힘 보기도 그 규칙으로
   if (pts && nodesP) { const a = new Int32Array(nodesP.length * 2); for (let k = 0; k < nodesP.length; k++) { a[2 * k] = nodesP[k].x; a[2 * k + 1] = nodesP[k].y; } if (J && J.noEdge) a.ne = true; _t1541N.set(pts, a); }
@@ -5560,7 +5560,7 @@ function _t1541Trips() {   // 새로 떠난 econ 캐러밴(아이디가 지난�
     const a = state.byEcon.get(c.from), b = state.byEcon.get(c.to); if (!a || !b) continue;
     const key = _routeKey(a, b).key, o = _t1541W.get(key);
     if (o) { o.n += 2; o.t += 2; } else _t1541W.set(key, { n: 2, t: 2 });
-    _t1541S.trips++;
+    _t1541S.trips++; _t1541QDirty = true;
   }
   _t1541Car = top;
 }
@@ -5616,19 +5616,23 @@ function* _t1541UpdG() {
       if ((++i & 15) === 0) yield 0;
     }
   }
-  //   ⓔ 위 끝 × 다닌 수 → 차례(막힘 → 모름 → 큰 손해 · 같으면 쌍 키 차례)
-  const cand = []; let est = 0; i = 0;
+  //   ⓔ 위 끝(지금 품으로) → 차례
+  i = 0;
+  for (const rec of _t1541.values()) { rec.u = Math.max(0, F(rec.n) - rec.c0 + rec.dn); if ((++i & 31) === 0) yield 0; }
+  _t1541Queue();
+}
+//   차례(막힘 → 모름 → 위 끝 × 다닌 수 큰 길 · 같으면 쌍 키 차례) — 낡음 셈 끝 · 새로 떠난 캐러밴이 있을 때(그 쌍 길은 오는 다리 전에 · 다음 가는 다리 전에 서야 한다)
+function _t1541Queue() {
+  const cand = []; let est = 0;
   for (const [key, rec] of _t1541) {
     const w = _t1541Wt(key);
-    rec.u = Math.max(0, F(rec.n) - rec.c0 + rec.dn);
     if (rec.bad) cand.push([key, 3, w]);
     else if (w > 0 && rec.sus) cand.push([key, 2, w]);
     else if (w > 0 && rec.u > 0) { cand.push([key, 1, w * rec.u]); est += w * rec.u; }
-    if ((++i & 31) === 0) yield 0;
   }
   cand.sort((a, b) => (b[1] - a[1]) || (b[2] - a[2]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-  _t1541Q = cand.map((c) => c[0]);
-  _t1541S.q = _t1541Q.length; _t1541S.lossEst = Math.round(est);
+  _t1541Q = cand.map((c) => c[0]); _t1541QDirty = false;
+  _t1541S.q = _t1541Q.length; _t1541S.lossEst = Math.round(est); _t1541S.qN++;
   _t1541S.qBad = 0; _t1541S.qSus = 0; for (const c of cand) { if (c[1] === 3) _t1541S.qBad++; else if (c[1] === 2) _t1541S.qSus++; }
 }
 function _t1541Step() {   // 종전 `_routeRedigStep` 자리(같은 몫 · 같은 문) — 낡음 셈 조각 또는 차례 머리 쌍 하나를 몫만큼
@@ -5648,6 +5652,7 @@ function _t1541Step() {   // 종전 `_routeRedigStep` 자리(같은 몫 · 같�
     if (r.done) _t1541G = null;
     return;   // 이 틱 몫은 셈에 썼다 — 파기는 다음 틱부터
   }
+  if (_t1541QDirty) _t1541Queue();   // 새로 떠난 캐러밴 — 그 쌍을 차례에(위 끝은 지난 셈 것 · 쌍 수만큼 · 몫 안)
   if (now - (state._routeWarmAt || 0) < ROUTE_WARM_GAP_MS) return;   // 쌍 사이 쉼(종전 다시 파기 그대로)
   let key = null;
   while (_t1541Q.length) { const k = _t1541Q[0], rec = _t1541.get(k); if (rec && state.routeCache.get(k) === rec.p) { key = k; break; } _t1541Q.shift(); }
@@ -24938,7 +24943,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     cost: (a) => { const F = _t1541Cost(); return F ? F(a) : null; }, blk: (a) => _t1541Blk(a), box: (a, c0) => _t1541Box(a, c0), nodes: (pts) => _t1541N.get(pts) || null,
     wt: (k) => _t1541Wt(k), inE: (k, x, y) => _t1541In(_t1541.get(k), x, y), trips: () => _t1541Trips(), job: () => _pathJob, getR: (a, b, ms) => getRouteResumable(a, b, ms), get: (a, b) => getRoute(a, b),
     resume: (key, x0, y0, x1, y1, ms) => _routeResume(key, x0, y0, x1, y1, ms), key: (a, b) => _routeKey(a, b).key, redig: () => _routeRedigStep(), probe: () => _probe,
-    reset: () => { _t1541.clear(); _t1541W.clear(); _t1541Q = []; _t1541Snap = null; _t1541Day = -1; _t1541Dirty = false; _t1541G = null; _t1541All = false; _t1541Cells = null; _t1541Car = 0; for (const k of Object.keys(_t1541S)) _t1541S[k] = 0; } },
+    reset: () => { _t1541.clear(); _t1541W.clear(); _t1541Q = []; _t1541QDirty = false; _t1541Snap = null; _t1541Day = -1; _t1541Dirty = false; _t1541G = null; _t1541All = false; _t1541Cells = null; _t1541Car = 0; for (const k of Object.keys(_t1541S)) _t1541S[k] = 0; } },
   T1502_ACT_FIX,   // ★[T1502] 채집꾼 몸 손잡이(zone.js `_t671Shape` 가 받는다 — env 읽는 자리는 위 한 줄뿐)
   T1451_SITES, T1451_CREW_FREE, T1451_FARM_CALL, t1451Stat: () => JSON.parse(JSON.stringify(_t1451St)),   // ★[T1451]
   t1406PathCell: (cx, cy, vil) => _t1406PathCell(cx, cy, vil || null), T1406_KEEP_PATHS, artisanPerf,   // ★[T1196] 장인 작업장 관측
