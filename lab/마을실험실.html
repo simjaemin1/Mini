@@ -17082,6 +17082,18 @@ function _treasuryTopUp(v, need) {
   v._tbSpent = (v._tbSpent || 0) + total;
   return true;
 }
+// ★★[T1520 덧붙임 넷 · 2026-11-30] 한계 땅 한 덩이(size 1 = `EXPAND_CELLS_PER_SLOT` 칸)의 하루 식량 산출 — 아래 넓힘 투자 셈(MB)의 그 식을 함수로 올렸다.
+//   서버 땅 원한(그날 막힌 칸이 "그 칸을 가졌으면 얻었을 것" — `server/villages.js _t1520CellM`)이 같은 함수를 그 칸의 비옥(`fert`)으로 부른다(사본 0).
+//   fert 를 안 주면 마을 평균 `land.fertility` — 종전 줄과 산수 · 차례가 같다(끔 바이트 같음).
+function landMbDaily(v, fert) {
+  const L = v.land, q = marginalLandQ(v);
+  const _arable = L.arable != null ? L.arable : Math.min(1, L.fertility);
+  const _f = fert == null ? L.fertility : fert;
+  return q * (0.4 * _arable * (1.5 * _f)          // 농부: 자리=경작지 면적 × 1인 산출=지력(이중산입 분리)
+            + 0.25 * (L.water || 0) * (1.2 * (L.water || 0))
+            + 0.30 * (L.game || 0) * (0.7 * (L.game || 0))
+            + 0.30 * 0.5 * 0.8);                            // 채집(식량가중 0.5, ~0.8/일)
+}
 // 길드 금고로 영토 확장 시도 — ★셀 단위(사용자 승인 2026-07-12): 하루 최대 EXPAND_CELLS_PER_DAY셀 구매 루프.
 //   셀당 비용 = 슬롯 공식/25(현재 소수 size에서 ^1.3 연속 평가 — 주 80 뭉텅 지불이 일 ~3.2×n 스며듦으로).
 //   land.size는 소수 누적(+1/25). MB/MC는 셀마다 재평가(비율 비교라 단위 무관) — 금고 부족 or MB<MC면 그날 중단
@@ -17103,12 +17115,7 @@ function tryExpandTerritory(v, day) {
     //   MC = 확장비용(food+wood+stone, 정적 상대가로 food-eq 환산, ^1.3 상승곡선).
     //   q(s) 하강 × 비용 ^1.3 상승 → 유한 s*에서 자연 정지. s*는 fert·water·game 따라 마을마다 다름(자연 차등).
     //   슬롯 단위 값으로 발행(회귀 #19 lt.stalled = mb<mc가 봄) — 셀 단위로 나눠도 비율 동일이라 판정 불변.
-    const L = v.land, q = marginalLandQ(v);
-    const _arable = L.arable != null ? L.arable : Math.min(1, L.fertility);
-    const mbDaily = q * (0.4 * _arable * (1.5 * L.fertility)          // 농부: 자리=경작지 면적 × 1인 산출=지력(이중산입 분리)
-                       + 0.25 * (L.water || 0) * (1.2 * (L.water || 0))
-                       + 0.30 * (L.game || 0) * (0.7 * (L.game || 0))
-                       + 0.30 * 0.5 * 0.8);                            // 채집(식량가중 0.5, ~0.8/일)
+    const mbDaily = landMbDaily(v);   // ★[T1520] 식을 함수로 올렸다(산수 · 차례 그대로 — 서버 땅 원한이 같은 함수를 부른다)
     const _px = (T1426_EXPAND_PRICE && t1426ExpandPx(v)) || EXPAND_PRICE_FOODEQ;   // ★[T1426 ④] 켬 = 그날 그림자 값 환산(끔 = 종전 정적 값)
     const mcFoodEq = cost.food + cost.wood * _px.wood + cost.stone * _px.stone;
     v._expandMBMC = { mb: Math.round(mbDaily * EXPAND_PAYBACK_DAYS), mc: Math.round(mcFoodEq) };   // 진단용(슬롯 단위 유지)
@@ -21311,6 +21318,26 @@ function computeDynReserve(v, cons, resourceKey, defaultPerPop) {
   return Math.max(baseline, dailyCons * (T1419_FOOD4[resourceKey] ? t1419Days(v, null, 30, 'ref') : 30));  // 30일치 비축 · ★[T1419] 식량 4류 = 한 함수(끔 = 30)
 }
 
+// ★[T1520] 시세 한 줄의 두 몫 — 비축 목표(재화 r) · 그 비축 목표와 곳간 수로 매기는 값(아래 `computeVillagePrices` 의 그 줄들 그대로 — 산수 · 차례 무변)
+function _villageReserveOf(v, cons, r, ws, N) {
+  let reserve = computeDynReserve(v, cons, r, T1192_FISH_SPECIES&&FishGoods.isItem(r)?fishPreserveReserve(v,r):r === 'food' && T1419_FOOD_NEED ? t1419Days(v, null, 0, 'ref') * DAILY_FOOD_CONSUMPTION : RESERVE_PC[r]);   // ★[T1419] 식량 1인 유보 = 한 함수(끔 = 종전)
+  if (ws && !ESSENTIAL_V1[r]) {
+    reserve = Math.min(reserve, Math.max(0.2, (ws.stock[r] || 0) * (N / Math.max(1, ws.pop)) * 1.5));
+  }
+  return reserve;
+}
+function _villagePriceAt(r, reserve, stock) {
+  const ratio = Math.max(-0.85, Math.min(2.0, (reserve - stock) / Math.max(1, reserve)));
+  let adj = Math.max(0.3, 1 + ratio * 2);
+  if (LUX_V1[r]) adj = Math.min(adj, LUX_V1_ADJ_MAX);
+  return (BASE_VALUE[r] || 1) * adj;
+}
+// ★[T1520 본문 2] 곳간 식량을 덜어 본 그 마을 식량 값 — 시세의 식량 줄 그대로(식량은 생존필수재라 세계 재고 몫이 안 든다 · 곳간 · 캐시 무변 · 읽기만)
+//   돌려주는 함수 (stock) → 값. 토벌에 쓸 먹을 것을 떼어 둘수록 그 마을 식량 값이 오르는 한계비용(server/grudge.js `t1520X`).
+function foodPriceCurve(v) {
+  const N = v.npcs.length || 1, R = _villageReserveOf(v, computeDailyConsumption(v), 'food', null, N);
+  return (stock) => _villagePriceAt('food', R, stock);
+}
 // 마을 시세 (가격표) 계산 — 다른 마을 시세 비교용
 function computeVillagePrices(v) {
   migrateOre(v);
@@ -21333,15 +21360,8 @@ function computeVillagePrices(v) {
     ws = w._rsCache;
   }
   for (const r of Object.keys(RESERVE_PC)) {
-    let reserve = computeDynReserve(v, cons, r, T1192_FISH_SPECIES&&FishGoods.isItem(r)?fishPreserveReserve(v,r):r === 'food' && T1419_FOOD_NEED ? t1419Days(v, null, 0, 'ref') * DAILY_FOOD_CONSUMPTION : RESERVE_PC[r]);   // ★[T1419] 식량 1인 유보 = 한 함수(끔 = 종전)
-    if (ws && !ESSENTIAL_V1[r]) {
-      reserve = Math.min(reserve, Math.max(0.2, (ws.stock[r] || 0) * (N / Math.max(1, ws.pop)) * 1.5));
-    }
-    const stock = v.storage[r] || 0;
-    const ratio = Math.max(-0.85, Math.min(2.0, (reserve - stock) / Math.max(1, reserve)));
-    let adj = Math.max(0.3, 1 + ratio * 2);
-    if (LUX_V1[r]) adj = Math.min(adj, LUX_V1_ADJ_MAX);
-    prices[r] = (BASE_VALUE[r] || 1) * adj;
+    const reserve = _villageReserveOf(v, cons, r, ws, N);   // ★[T1520] 두 줄을 함수로 올렸다(산수 · 차례 그대로 — 곳간 식량을 덜어 본 값 `foodPriceCurve` 가 같이 부른다)
+    prices[r] = _villagePriceAt(r, reserve, v.storage[r] || 0);
   }
   // ★중간재 상한 — 원석은 그것이 될 금속보다 비쌀 수 없다(v2 동일 규칙, 사유는 그쪽 주석 참조).
   {
@@ -21502,6 +21522,8 @@ module.exports = {
   toolDesiredStock, masonTarget, smithTarget, weaponsmithTarget, armorsmithTarget, warriorTarget,
   // ★S4 명장 견습(세대 전승)
   apprenticeInherit, villageMasterSkill,
+  // ★[T1520] 땅 한 덩이의 하루 식량 산출 · 넓힘 투자 회수기간 · 덩이 칸 수(서버 땅 원한 · 토벌 흐름이 읽는다 — 읽기만)
+  landMbDaily, EXPAND_PAYBACK_DAYS, EXPAND_CELLS_PER_SLOT, foodPriceCurve,
 };
 
 ;return module.exports;})();
