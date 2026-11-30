@@ -116,7 +116,7 @@ check('wood and forage rosters use the T1202 roster only on the real host (T1180
   assert(src.includes("const _t1202G = (_on && _lifeEcon().productionFormulaOff?.(vil.econ,'forager')) ? _t1202Roster(vil, 'forager', _t561F, _walked, _t449S) : null;"));
   assert(src.includes("const _fg = _t1202G ? _t1202G.n : ((_t449S || _lifeEcon().productionFormulaOff?.(vil.econ,'forager')) ? 0 : _fgE);"));
   //   어부 일괄은 `fishActOn` 문 밖에서 — 그 마을 몸이 어부가 아니어도(현장 목록이 안 열려도) 몸 없는 어부의 하루가 돈다
-  const at = src.indexOf('  if (T1202_BATCH && vil.econ && _lifeEcon().T312_FISH_ACT) _t1202FishBatch(vil, ');
+  const at = src.indexOf("  if (!_bodyFirstOn('fisher') && T1202_BATCH && vil.econ && _lifeEcon().T312_FISH_ACT) _t1528As('batch', () => _t1202FishBatch(vil, ");   // ★[T1528] 켬 = 어부 일괄은 하루 끝(_lifeHandsIn) · 끔 = 이 자리 그대로
   assert(at > 0, 'fish batch call');
   const gate = src.lastIndexOf('  if (vil.econ && _lifeEcon().fishActOn(vil.econ)) {', at), close = src.indexOf('\n  }\n', gate);
   assert(gate > 0 && close > gate && close < at, 'called after the fishActOn block closes');
