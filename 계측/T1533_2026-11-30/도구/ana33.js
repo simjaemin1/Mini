@@ -24,14 +24,14 @@ for (const tag of tags) {
   if (Y && Y.w && Y.wcols) { const i = Y.wcols.indexOf('sent'), j = Y.wcols.indexOf('raided'); for (const r of Y.w) { sent += +r[i] || 0; raided += +r[j] || 0; } }
   const cpu = (Z && Z.cpu) || []; const cs = cpu.filter((r) => r[0] >= 2);
   const yrs = last[C.day] / 365;
-  const vH = last[C.vHunt], gH = last[C.gHunt], vK = last[C.vKill], gK = last[C.gKill];
+  const body = !!(X.env && X.env.T1331_BEAST_BODY === '1'), vH = last[C.vHunt], gH = last[C.gHunt], vK = body ? last[C.vKill] : null, gK = body ? last[C.gKill] : null;
   const tPile = (st.carryTool || 0) + (st.leftTool || 0) + (st.dustTool || 0);
   out.push({
     tag, days: last[C.day], pop: last[C.pop], empty: last[C.empty], alive: last[C.alive],
     lootTool: r1(st.lootTool), carryPct: tPile > 0 ? r1(100 * st.carryTool / tPile) : null, carryTool: r1(st.carryTool), leftTool: st.leftTool || 0, pickOther: st.pickOther || 0,
     toolDayPct: st.gangDays ? r1(100 * st.toolDays / st.gangDays) : null,
     feedGangs: (X.gangs || []).filter((g) => g.capMax > 0).length, capMax: (X.gangs || []).reduce((m, g) => Math.max(m, g.capMax || 0), 0), forestGangs: (X.gangs || []).filter((g) => g.forest > 0).length, gangsN: (X.gangs || []).length,
-    move: X.t1469 ? (X.t1469.move | 0) : 0, nMed: med(nDay), nMax: nAll.length ? Math.max(...nAll) : 0, starve: S.starve | 0,
+    move: X.t1469 ? (X.t1469.moved | 0) : 0, nMed: med(nDay), nMax: nAll.length ? Math.max(...nAll) : 0, starve: S.starve | 0,
     met: S.t1404 ? (S.t1404.met | 0) : null, raidPct: sent > 0 ? r2(100 * raided / sent) : null,
     here: last[C.here], away: last[C.away], awayPct: (last[C.here] + last[C.away]) > 0 ? r1(100 * last[C.away] / (last[C.here] + last[C.away])) : null,
     wanderPerYr: st.wanderN ? r1(st.wanderTool / yrs) : (st.wanderN === 0 ? 0 : null), wanderWorldPct: st.wanderN && st.wanderWorld ? r2(100 * st.wanderTool / (st.wanderWorld / st.wanderN)) : null, wanderN: st.wanderN || 0, wanderMed: st.wanderN ? r2(st.wanderMed / st.wanderN) : null,
