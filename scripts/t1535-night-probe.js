@@ -2,7 +2,8 @@
 // === scripts/t1535-night-probe.js — 봇 판: 밤에 몰래 거두는 봇 하나 · 낮에 마을 사람 앞에서 거두는 봇 하나 → 흔적 소식이 뜨나 · 며칠 뒤 · 원한 ==========
 //   쓰는 법: `NODE_OPTIONS="--require <t745-vclock> --require $PWD/scripts/t1535-night-probe.js" T1535_NIGHT_OUT=<파일.json> T1535_NIGHT_CFG=<설정.json>
 //            T577_BODY=1 T1447_PERSON_GRUDGE=1 VILLAGE_MAX=3 node scripts/t577-server-run.js <날> <시드>`(아이 존에서만 돈다 · 가상 시계 · 운영 하루 24분 · 몸 전부)
-//   설정 { d0: 몰래 하는 날(그날 밤 · 기본 2) · k: 판 번호(마을 고르기 돌림) · af: 밤으로 볼 누운 몫(기본 0.9 — 판 조건이지 게임 규칙이 아니다) }
+//   설정 { d0: 몰래 하는 날(그날 밤 · 기본 2) · k: 판 번호(마을 고르기 돌림) · af: 밤으로 볼 누운 몫(기본 0.9 — 판 조건이지 게임 규칙이 아니다)
+//          · kind: 밤 봇이 먼저 고를 종류(없으면 아래 차례) · pos: 그 종류 가운데 어느 자리('far' 한가운데에서 가장 먼 것 · 'mid' 가운데 거리 · 'near' 가장 가까운 것 · 기본 'far') }
 //   봇 = 존 안의 사람 몸(접속 길과 같은 몸 칸 — `_bodyInto(parseBody({}))` · 사람 문 `handlePlayerInput` 그대로 — `gather` 메시지 · 손잡이 무관 · 영속 0).
 //     밤 봇(N) — 그 마을 몸의 반 넘게 침상에 누운 때(`취침`), 그 마을 영토 안 거둘 것(나무 · 덤불 · 약초 · 군락 · 바위) 가운데 깬 몸이 볼 수 없는 것 하나를 거둔다 → 나간다.
 //     낮 봇(D) — 다른 마을에서 낮에 깬 몸 곁의 거둘 것 하나를 거둔다 → 나간다(종전 그대로 원한이 서고 흔적은 0 이어야).
@@ -84,6 +85,7 @@ function pickVils(st) {
 }
 function dayTurn(st, d) {
   rec.last = d;
+  { const Z = Hz(); if (Z && Z._t1535Z) rec.z = Object.assign({ marks: Z._t1535M.size, bodies: Z.players.size }, Z._t1535Z); }   // 흔적 문 세기(훑기 CPU µs · 본 수 …)
   //   흔적 줄 — 장부 사건 · 마을 화면 소식 칸(그 마을 · 낮 봇 마을)
   if (st.ledger && (T.N || T.D)) {
     for (const k of ['N', 'D']) {
@@ -147,7 +149,12 @@ function tick(st, d) {
       if (k === 'D' && (af > 0 || d < CFG.d0)) continue;       // 낮 — 아무도 안 누웠다
       const cs = candidates(st, vil);
       let pick = null;
-      for (const c of cs) { const seen = Z._t1447Witness(t.vid, c.x, c.y, true); if (k === 'N' ? !seen : seen) { pick = c; break; } }
+      if (k === 'N' && CFG.kind) {   // 판 조건 — 고른 종류 · 자리(못 보는 것 가운데)
+        const ok = cs.filter((c) => c.type === CFG.kind && !Z._t1447Witness(t.vid, c.x, c.y, true));
+        if (ok.length) { ok.sort((a, b) => (b.d - a.d) || (a.x - b.x) || (a.y - b.y)); pick = CFG.pos === 'near' ? ok[ok.length - 1] : CFG.pos === 'mid' ? ok[Math.floor(ok.length / 2)] : ok[0]; }
+        else if (!t.noKind) { t.noKind = CFG.kind; lg(`N ${vil.name} — ${CFG.kind} 없음 · 기본 차례`); }
+      }
+      if (!pick) for (const c of cs) { const seen = Z._t1447Witness(t.vid, c.x, c.y, true); if (k === 'N' ? !seen : seen) { pick = c; break; } }
       if (!pick) continue;
       t.day0 = d; t.t0 = Date.now(); t.abed = +af.toFixed(3); t.harm0 = G.harmOf(vil.econ, 'bot_t1535_' + k + '_' + (rec.seed || '0'));
       place(st, t, pick);

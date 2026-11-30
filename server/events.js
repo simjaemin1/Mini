@@ -1451,6 +1451,8 @@ function traceParts(ev) {
 const TRACE_SAY = {
   tree: (t) => [t.many ? '우리 나무를 몇 그루' : '우리 나무를', '베어', 'go'],
   rock: (t) => [t.many ? '우리 바위를 몇 군데' : '우리 바위를', '깨', 'go'],
+  ore: (t) => [t.many ? '우리 광맥을 몇 군데' : '우리 광맥을', '캐', 'go'],          // 자잘 광맥(청크 자원 — `chunk.js` 운철 머리말의 그 말)
+  meteorite: (t) => [t.many ? '우리 운석을 몇 덩이' : '우리 운석을', '캐', 'go'],   // 운석(커서 이름표 `itemlabel.js` 그 말)
   berry_bush: (t) => [t.many ? '우리 덤불 몇 곳의 열매를' : '우리 덤불 열매를', '따', 'go'],
   herb: (t) => [t.many ? '우리 약초를 몇 포기' : '우리 약초를', '캐', 'go'],
   mushroom_patch: (t) => [t.many ? '우리 버섯밭 몇 곳의 버섯을' : '우리 버섯을', '따', 'go'],
