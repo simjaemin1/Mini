@@ -8125,7 +8125,9 @@ function _t569Resolve(owners) {
 //   읽기는 손잡이와 무관하게 늘 두 꼴 다(zone-local-db `eachVillageCell` · 이관한 DB 를 끔으로 띄워도 같은 영토) · 끈 코드(이 손잡이 이전 판)로 되돌릴 땐
 //     `scripts/t1433-terr-migrate.js --back`(묶음 행 → 칸 행 · 같은 차례 · 한 거래)을 먼저.
 const T1433_TERR_SEQ = process.env.T1433_TERR_SEQ === '1';
-// ★★[T1471 2026-11-25 · S5 · 덧붙임 셋 11-27 — 재민 판정 84 "옮긴다"] 손잡이 `T1471_LAND_FIT`('1' 만 켬 · 끔 = 아래 부팅 줄 0 · main 바이트)
+// ★★[T1471 2026-11-25 · S5 · 덧붙임 셋 11-27 — 재민 판정 84 "옮긴다" · 덧붙임 넷 11-29 — PM 켬 기본] 손잡이 `T1471_LAND_FIT`(★켬 기본 · `=0` 이면 끔 = 아래 부팅 줄 0)
+//   켬 기본이어도 새 세계 · 이미 바로잡은 세계는 할 일 0(산 · 물에 걸린 마을 땅이 없다 — 서버 기준선 그대로) · 지도를 고친 뒤 첫 부팅 한 번만 옮긴다.
+//   지도 고침 문(`scripts/test-t1471-map-gate.js` · CI core)은 이 줄 글자(`!== '0'`)를 보고 "지도가 마을 땅을 묻어도 첫 부팅이 옮긴다"를 안다.
 //   — **지도가 바뀌어 지금 산 · 물이 된 칸의 마을 땅을 부팅 때 바로잡는다: 건물 · 일터는 가장 가까운 갈 수 있는 빈 제 마을 칸으로 옮긴다.**
 //   까닭(보고/T1471): T1296(11-13)이 닛폰 원 고개 둘을 골짜기로 바꾸자 이미 선 세계의 사키농촌 영토 1,131칸 · 집 한 채 부지(집 · 집터 · 마당 84 · 텃밭 16)가 도로 산맥 칸 위에 남았다
 //     (영토를 넓히는 문은 막힌 칸을 안 고른다 — 새 세계 87곳 영토 산 칸 0 · 이미 가진 칸을 다시 보는 문이 없었다).
@@ -8142,7 +8144,7 @@ const T1433_TERR_SEQ = process.env.T1433_TERR_SEQ === '1';
 //        자리가 없을 때만 걷는다 — 집이면 한 채 재료(`hutEconMaterials` — 집 짓는 표에서 유도)를 그 마을 곳간에 넣는다(사라지는 것 0). 곳간 · 쉼터 · 칸 행은 재료 표가 없다(셈 · 로그).
 //   안 건드리는 것(회부 — 주인이 있다): 회관(마을 가운데 — 셈만) · 플레이어 의뢰 집 · 의뢰 집터 · 플레이어 건물 · 사유지(산 · 물 칸에 걸린 수만 센다 · 로그).
 //   DB 는 마을마다 한 거래(SAVEPOINT) — 실패 = 그 마을 행 그대로(다음 부팅이 다시).
-const T1471_LAND_FIT = process.env.T1471_LAND_FIT === '1';
+const T1471_LAND_FIT = process.env.T1471_LAND_FIT !== '0';
 const _t1471Stat = { vils: 0, terr: 0, rows: 0, houses: 0, moved: 0, movedRows: 0, dropped: 0, droppedRows: 0, mat: null, hallBad: 0, pBad: 0, pBld: 0, pClaim: 0, fail: 0, bodies: 0, byType: {} };
 const _t1471Pend = new Map();   // 마을 id → { name, moves: [행] }(① 이 적고 ② 가 옮긴다)
 const _T1471_CELL = new Set(['farmland', 'dryfield', 'yard', 'plaza', 'garden']);   // 칸 하나짜리 — 옮긴다
