@@ -19386,7 +19386,12 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   let multiSwitch = 1;
   if (foodEquiv_for_switch < N_pop * 10) { switchInterval = 1; multiSwitch = 2; }       // 진짜 기근 — 즉시 다수 전환
   else if (foodEquiv_for_switch < N_pop * t1419Days(v, day, 30, 'switch')) { switchInterval = 10; multiSwitch = 1; }  // 식량 부족 — 가속하되 완만(5→10일, 만성 수입마을 churn 억제)
-  if (t1226On()) t1226Flex(v, day, v._world, switchInterval, multiSwitch);   // ★[T1226] 켬 = 사람마다 엇갈린 날 · 얻는 것 > 비용(아래 `t1226Flex` · 끔 = 아래 종전 줄)
+  if (T1545_JOB_SCALE && !t1226On()) {   // ★[T1545 ③] 켬 = 박자 대신 하루 h ÷ 평소 박자 번(쌓아 1 넘으면 한 번 · 위 머리말 · 끔 = 이 줄 무동작)
+    const _base = (v._world && v._world.autoSwitchInterval) || 7;
+    v._t1545Acc = (v._t1545Acc || 0) + t1545Hunger(v, foodEquiv_for_switch) / _base;
+    while (v._t1545Acc >= 1) { v._t1545Acc -= 1; const _sw = _t1545Stat.switches; autoSwitchJob(v, day, v._world); if (_t1545Stat.switches === _sw) { v._t1545Acc %= 1; break; } }   // 옮긴 사람이 없으면 그날 더 돌아도 같은 답(세계가 안 바뀌었다) — 남은 몫은 버린다
+  }
+  else if (t1226On()) t1226Flex(v, day, v._world, switchInterval, multiSwitch);   // ★[T1226] 켬 = 사람마다 엇갈린 날 · 얻는 것 > 비용(아래 `t1226Flex` · 끔 = 아래 종전 줄)
   else if (day % switchInterval === 0) {
     for (let i = 0; i < multiSwitch; i++) autoSwitchJob(v, day, v._world);
   }
@@ -20276,6 +20281,45 @@ function t1363StoneReady(v) {   // 쪼을 돌 — 곳간 돌 ≥ 석공 하루 �
 function t1363StoneShort(v) {   // 돌 모자람 — STONE_NET 켬 ∧ 땅 돌 ≥ 0.25 ∧ 곳간 돌 < 석공 하루 재료 × 석공 목표(피커 기근 블록 뒤 재료 줄 그 식)
   return STONE_NET_ON && (v.land.stone || 0) >= 0.25 && (v.storage.stone || 0) < stoneWorkStock(v) * Math.max(1, masonTarget(v));
 }
+// ★★[T1545 2026-12-01 · S5 · 재민 11-28 연속 원칙 · 11-05 직업 강제 0 · 11-21 손으로 적은 목표 수 0] 손잡이 `T1545_JOB_SCALE`('1' 만 켬 · 끔 = 아래 줄 무동작 · 종전 바이트)
+//   **직업을 고르는 길의 문턱 다섯을 값으로 바꾼다** — 기근 블록(곳간 < 사람 × 30일치 → 식량 일 강제) · 전환 박자(30일치 밑 10일 · 10일치 밑 날마다 둘) ·
+//   보류 문(식량 30일치 위 ∧ 값 > 0.15 ∧ 얻는 것 < 잃는 것 × 1.3 이면 안 옮김) · 주거 안전망(사람 ≥ 주거 × 0.95 ∧ 통나무 < 사람 × 2 → 나무꾼).
+//   (다섯째 "기근 문 = 창 안 골 < 여유분"(T1452)은 첫째 블록의 문 날 `t1419Days(…, 'famine')` 이 그 꼴로 바뀐 것 — 블록을 걷으면 같이 걷힌다.)
+//   식(설계/T1545_직업_저울.md):
+//     d = 곳간이 버티는 날 = 식량 등가 ÷ 사람(그 피커가 보는 식량 등가 그대로 · 한 사람-날 밑으로는 안 내린다)
+//     D = 기근 문 날(`t1419Days(v, null, 30, 'famine')` — 끔 판 블록의 그 수 · 앞날 장부가 켜져 있으면 그 날)
+//     h = 1 + D ÷ d  — **먹을 것 한 날치의 값의 배수**: d 가 크면 1 에 붙고(평시) · d = D 면 2 · d 가 줄수록 이어서 커진다(굶으면 식량 값이 미친 듯이 — 재민 10-21).
+//   ① 피커: 기근 블록 자리에서 한계가치 후보(`_ratCandsOf` → 실현 배분 — 맨 끝 줄과 같은 함수)의 식량 일 넷 값에 h 를 곱해, 가장 큰 것이 식량 일이면 그것.
+//      아니면 종전 차례(장인 노동목표 · …)로 내려간다. 맨 끝 정렬도 같은 h 를 곱한다(한 저울). 굶는 마을이 밭 일을 빼는 자리 0(T1452 비상 줄은 블록 안이었다).
+//   ② 전환 문: 옮기는 사람의 지금 일 값(`opportunityCost` — 그 사람 솜씨 몫 포함 = 바꾸면 잃는 것) < 모자란 일의 값(`_needValueOf` × 식량이면 h — 새 일은 솜씨 0 에서 시작) 이면 옮긴다.
+//      0.15 · × 1.3 · "식량 30일치 위" 문 없음. 도구는 곳간 것을 같이 써서 바꿔도 잃는 몫이 없다(셈 안 함). 사람마다 쿨다운(30일)은 그대로(몸이 일을 익히는 시간 — 문턱 아님).
+//   ③ 전환 빠르기: 박자 대신 **하루 h ÷ (평소 박자 7) 번** 피커를 돈다(쌓아 1 이 넘으면 한 번) — 평시 7일 한 번 · d = D 면 3.5일 · d = D ÷ 10 이면 하루 1.6번. 새 수 0.
+//   ④ 주거 안전망 줄을 안 탄다 — 나무꾼은 한계가치 후보(통나무 값)로만.
+//   남긴 문턱(이 카드 밖 · 보고 §1 표): 도구 바닥 석공 · 돌 그물 · 추위 빚(T1148) · 장인 노동목표 · 전사 40일치 · 두 사람 마을 구조(식량 일꾼 0 일 때 한 명).
+const T1545_JOB_SCALE = (typeof process !== 'undefined' && process.env && process.env.T1545_JOB_SCALE === '1');
+const _t1545Stat = { picks: 0, foodPicks: 0, fall: 0, looks: 0, switches: 0, holds: 0 };
+function t1545Hunger(v, foodEquiv) {   // h = 1 + D ÷ d(위 머리말)
+  const N = v.npcs.length || 1;
+  const fe = foodEquiv === undefined ? totalFoodEquivalent(v) : foodEquiv;
+  const d = Math.max(fe, 1) / N;
+  return 1 + t1419Days(v, null, 30, 'famine') / d;
+}
+//   한계가치 후보 → 실현 배분 → h 를 식량 일에 곱해 정렬(피커 맨 끝 줄과 같은 길 — 함수 하나)
+function _t1545Ranked(v, world, counts, forageLandMean, cap, h) {
+  const { candidates, period, w } = _ratCandsOf(v, world, counts, forageLandMean, (j) => hasSlot(v, j, cap, counts));
+  let _cands = candidates;
+  if (allocRealOn()) {
+    const _alt = allocRealCandidates(v, world, candidates, { period, counts, w, forageYields: () => foragerYieldsFor(v), JOBS });
+    if (Array.isArray(_alt) && _alt.length > 0) _cands = _alt;
+  } else if (world && typeof world.allocFn === 'function') {
+    const _alt = world.allocFn(v, world, candidates, { period, cap, counts, forageLandMean, w, forageYields: () => foragerYieldsFor(v), JOBS });
+    if (Array.isArray(_alt) && _alt.length > 0) _cands = _alt;
+  }
+  _cands = _cands.map((c) => (_T1085_FOOD[c[0]] ? [c[0], c[1] * h].concat(c.slice(2)) : c));
+  _cands.sort((a, b) => b[1] - a[1]);
+  return _cands;
+}
+function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat); }
 function pickDeficitJob_rational(v, world) {
   const N = v.npcs.length || 1;
   const cap = jobCapacity(v);
@@ -20325,7 +20369,14 @@ function pickDeficitJob_rational(v, world) {
   }
   // 진짜 기근 (food < N*30일치) — 식량 직업 강제. ★경제적 정당성: 자급경제는 맬서스 상한에서 돌고,
   //   강제 30일버퍼가 ①식량안보→특화 노동 해방 ②식량생산 최대화→인구 상한 달성. (게이트 완화 실험 시 인구·특화 둘다 악화 확인)
-  if (foodEquiv < N * t1419Days(v, null, 30, 'famine')) {   // ★[T1419] 기근 문 날 = 한 함수(끔 = 30 · (나) = 0 = 문 걷음)
+  let _t1545R = null;   // ★[T1545] 켬 = 아래 값 줄이 매긴 차례(맨 끝 정렬이 같은 것을 쓴다 — 한 저울)
+  if (T1545_JOB_SCALE) {   // ★[T1545 ①] 켬 = 블록 대신 값 — 식량 일 값 × h 가 가장 크면 그 식량 일(위 머리말 · 끔 = 이 줄 무동작)
+    const _r = _t1545R = _t1545Ranked(v, world, counts, forageLandMean, cap, t1545Hunger(v, foodEquiv));
+    _t1545Stat.picks++;
+    if (_r.length > 0 && _T1085_FOOD[_r[0][0]]) { _t1545Stat.foodPicks++; return _r[0][0]; }
+    _t1545Stat.fall++;
+  }
+  else if (foodEquiv < N * t1419Days(v, null, 30, 'famine')) {   // ★[T1419] 기근 문 날 = 한 함수(끔 = 30 · (나) = 0 = 문 걷음) · ★[T1545] 켬이면 이 블록을 안 탄다
     // ★농사 불가 마을(비옥<0.2): 농부 강제는 무의미(거의 0 산출) → 가치재(금·광석) 채굴로 식량 살 자금 확보.
     //   광산 부얼타운 = 식량 전량 수입. 어로/사냥(직접 식량)이 가능하면 그게 우선, 광맥뿐이면 채굴해 교역.
     //   하드플로어 N*6: 그 아래로 떨어지면 가능한 식량직(어/렵)이라도 풀가동.
@@ -20423,7 +20474,7 @@ function pickDeficitJob_rational(v, world) {
   const _hPick = T1046_WOOD_SHARE
     ? t1373Hcap(v)   // ★[T1046] 켬 = 출생 문 `_hcap` 과 같은 상한(econ 주거 ∧ 지은 침상 · ★[T1373] 켬이면 집터 수 × 가구원도 — 같은 함수)
     : (T958_HOUSE_REAL && v._t958Plan !== undefined) ? v._t958Plan : v.housing;   // ★[T966] 켬 = 계획 주거(위 `_t958Plan`) · 끔 · 그 칸 없음 = 주거 그대로(종전)
-  if (((v.housing !== undefined && N >= _hPick * 0.95 && (v.storage.wood || 0) < N * 2)
+  if (!T1545_JOB_SCALE && ((v.housing !== undefined && N >= _hPick * 0.95 && (v.storage.wood || 0) < N * 2)   // ★[T1545 ④] 켬 = 주거 안전망 줄 안 탐(나무꾼은 값으로)
        || (woodEarlyOn() && (woodEarlyMode() === 1 || _t663Birth) && (v.storage.wood || 0) < ((v._consEMA && v._consEMA.wood) || 0) * 30))
       && hasSlot(v, 'lumberjack', cap, counts)) return 'lumberjack';
   // ★S1 석재 안전망: 돌은 채집자원 — 돌밭/강가(land.stone 충분) 마을이 석재 부족하면 채집꾼(광부 아님). 집·도구 석재 수요 → 채집. 돌 없으면(stone≤0.25) 안 함(교역 의존).
@@ -20433,6 +20484,7 @@ function pickDeficitJob_rational(v, world) {
   //   → 전사가 무기·갑옷 수요 → 광석·석재 수요 → 채광. (도적→전사→광업 사슬을 닫음)
   if (v.tradeStats && (v.tradeStats.tradersKilled || 0) > 3 && (counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40 && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';   // ★무기(돌칼/철칼) 있어야 전사 + readiness 목표 이내
 
+  if (_t1545R && _t1545R.length > 0) return _t1545R[0][0];   // ★[T1545 ①] 켬 = 위 값 줄의 맨 위(식량 일 × h · 끔 = 이 줄 무동작)
   const { candidates, period, w } = _ratCandsOf(v, world, counts, forageLandMean, (j) => hasSlot(v, j, cap, counts));
 
   // ★★★[T164 2026-09-10 · T161 이식] **실현 배분 — 정본은 이 파일 하나다.**
@@ -20701,6 +20753,15 @@ function autoSwitchJob(v, day, world) {
     //   need 직업의 한계가치가 후보의 현재 가치 ×1.3(전환 마찰)을 넘으면 전환한다.
     //   (옛 절대 유보(0.15)만으론 '식량은 안보인데 연료·주거가 기아'인 마을에서 벌목 need가 영원히 보류 —
     //    시드7 농업촌 N=21 고착: 목재 0→주거게이트 dP=0 영구. 부족 재화의 그림자가격이 needValue를 키워 스스로 뚫는다.)
+    if (T1545_JOB_SCALE) {   // ★[T1545 ②] 켬 = 얻는 것(모자란 일 값 × 식량이면 h) > 잃는 것(그 사람 지금 일 값 · 솜씨 몫 포함)일 때만(0.15 · × 1.3 · 30일치 문 없음 · 끔 = 이 줄 무동작)
+      _t1545Stat.looks++;
+      const gain = _needValueOf(v, need, w) * (_T1085_FOOD[need] ? t1545Hunger(v) : 1);
+      if (!(gain > bestCost)) { _t1545Stat.holds++; v._dbgSwitch.did = 'hold545(' + gain.toFixed(2) + '<=' + bestCost.toFixed(2) + ')'; return; }
+      _t1545Stat.switches++;
+      switchNPCJob(v.npcs[bestIdx], need, day, v);
+      v._dbgSwitch.did = v.npcs[bestIdx].currentJob;
+      return;
+    }
     const foodSec = totalFoodEquivalent(v) > (v.npcs.length || 1) * t1419Days(v, null, 30, 'foodsec');
     if (foodSec && bestCost > 0.15) {
       const needValue = _needValueOf(v, need, w);   // ★[T1226] 표 둘을 위 함수(`_needValueOf`)로 옮김(값 · 차례 그대로 — T1226 켬 값 표도 같은 표를 읽는다 · 사본 0)
@@ -21419,7 +21480,8 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = {
+module.exports = { T1545_JOB_SCALE, t1545Stat, t1545Hunger,   // ★[T1545]
+
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
