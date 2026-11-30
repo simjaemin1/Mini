@@ -18,6 +18,9 @@ const ROOT = path.dirname(path.dirname(path.resolve(process.argv[1])));
 const VF = path.join(ROOT, 'server', 'villages.js');
 const PFX = process.env.T1541_FP, DIAG = process.env.T1541_DIAG === '1';
 const DIAG_DAYS = (process.env.T1541_DIAG_DAYS || '2-12').split('-').map(Number);
+//   `T1541_EPS=<날>` — 흔들림 자(T1495 의 끔E 꼴): 그날 첫 야생 굴림 하나를 버린다(호스트 흐름 `rng` 한 번 더 — 규칙 · 수 무변 · 세계에 든 것은 굴림 차례 한 칸뿐)
+const EPS = process.env.T1541_EPS ? parseInt(process.env.T1541_EPS, 10) : null;
+const WF = path.join(ROOT, 'server', 'wildlife.js'); let epsFired = null;
 const put = (f, o) => { try { fs.appendFileSync(PFX + '.' + f + '.jsonl', JSON.stringify(o) + '\n'); } catch (e) { /* 귀는 판을 건드리지 않는다 */ } };
 const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };   // 진짜 CPU(가상 시계가 안 덮는다)
 const { monitorEventLoopDelay } = require('perf_hooks');
@@ -154,6 +157,13 @@ Module._extensions['.js'] = function (m, filename) {
     };
   }
   const r = _p(m, filename);
+  if (filename === WF && EPS != null && m.exports && typeof m.exports.init === 'function') {
+    const i0 = m.exports.init;
+    m.exports.init = function (H) {
+      if (H && typeof H.rng === 'function') { const r0 = H.rng; H.rng = function () { if (epsFired == null && dayNow() >= EPS) { epsFired = dayNow(); put('eps', { d: epsFired }); r0.apply(this, arguments); } return r0.apply(this, arguments); }; }
+      return i0.apply(this, arguments);
+    };
+  }
   if (filename === VF) {
     V = globalThis.__t1541v;
     const g = m.exports.onGameTick; let lastDay = -1, w0 = process.uptime(), c0 = process.cpuUsage(), diagDone = -1, carMax = 0;
