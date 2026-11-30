@@ -7277,7 +7277,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   ...(T1440_ROAD_RULE ? { t1440MarkHit: (ox, oy, nx, ny, p) => _t1440MarkHit(ox, oy, nx, ny, p), t1440Info: (id) => _t1440Info(id), t1440Break: (id, by) => _t1440VBreak(id, by) } : {}),   // ★[T1440] 길을 닫는 조각 — 캐러밴 몸 걸음이 친다(켬에서만 칸이 선다)
   t1441PassBlock: (keys) => _t1441PassBlock(keys),   // ★[T1441 ⑥] 통로 위 막는 것
   t1441WalkAs: (v) => { _t1441Wv = (T1441_DOOR_OWNER && v != null) ? (v | 0) : null; }, t1441ClaimOwner: (vid, cx, cy) => _t1441ClaimOwner(vid, cx, cy),   // ★[T1441 ② ⑧] 걷는 캐러밴 몸의 마을 · 영토가 만난 사유지의 주인
-  ...(T1447_PERSON_GRUDGE ? { t1447ClaimIdx: () => _t1447ClaimIdx(), t1447Hostile: (o, n, vid, onClaim) => _t1447Hostile(o, n, vid, onClaim), t1447OnClaim: (o, cx, cy) => _t1447OnClaim(o, cx, cy), t1447Offer: (pid, vid) => _t1447Offer(pid, vid), t1447ChiefSay: (vil, text) => _t1447ChiefSay(vil, text), t1447Day: () => _t1447ZoneDay(), t1447Survey: (pid, cells) => _t1447Survey(pid, cells), t1447Raze: (pid, cells, vn, bodies) => _t1447Raze(pid, cells, vn, bodies), t1447Unclaim: (pid, keys) => _t1447Unclaim(pid, keys), t1447Loot: (pid, cells, vil, cap, bodies) => _t1447Loot(pid, cells, vil, cap, bodies), t1447Depart: (pid, vil, job) => _t1447Depart(pid, vil, job), t1447Done: (pid, vil, job) => _t1447Done(pid, vil, job) } : {}),
+  ...(T1447_PERSON_GRUDGE ? { t1447ClaimIdx: () => _t1447ClaimIdx(), t1447Hostile: (o, n, vid, onClaim) => _t1447Hostile(o, n, vid, onClaim), t1447OnClaim: (o, cx, cy) => _t1447OnClaim(o, cx, cy), t1447Offer: (pid, vid) => _t1447Offer(pid, vid), t1447ChiefSay: (vil, text) => _t1447ChiefSay(vil, text), t1535Tell: (vil, text) => _t1535Tell(vil, text), t1447Day: () => _t1447ZoneDay(), t1447Survey: (pid, cells) => _t1447Survey(pid, cells), t1447Raze: (pid, cells, vn, bodies) => _t1447Raze(pid, cells, vn, bodies), t1447Unclaim: (pid, keys) => _t1447Unclaim(pid, keys), t1447Loot: (pid, cells, vil, cap, bodies) => _t1447Loot(pid, cells, vil, cap, bodies), t1447Depart: (pid, vil, job) => _t1447Depart(pid, vil, job), t1447Done: (pid, vil, job) => _t1447Done(pid, vil, job) } : {}),
   ...(T1520_ZONE ? { t1520BlockNews: (o, n, vid) => _t1520News(o, n, vid), t1520BlockG: (o, n, vid, onC, ell, why) => _t1520BlockG(o, n, vid, onC, ell, why), t1520Bld: (pid, cells) => _t1520Bld(pid, cells), t1520HitMin: PLAYER_ATTACK_COOLDOWN_MS / 1000, t1520Present: (pid, cells) => _t1520Present(pid, cells), t1520PieceAlive: (o, cells, claim) => _t1520PieceAlive(o, cells, claim) } : {}),   // ★[T1520] 길 막기 품 · 사유지 칸마다 건물 · 한 번 치는 게임 분(쿨다운 ÷ 1,000 — 1 실초 = 1 게임 분) · 주인이 곁에 있나 · 조각이 서 있나 · ★[T1447] 사유지 칸 표(켬에서만 — 마을 넓힘이 "못 가진다"를 묻는다)
   t1423Has: () => _t1423Has(), t1423StepHit: (ox, oy, nx, ny, out) => _t1423StepHit(ox, oy, nx, ny, out), t1423Info: (id) => _t1423Info(id), t1423Break: (id, by) => _t1423Break(id, by), t1423Hostile: (o, n, v, cv) => _t1423Hostile(o, n, v, undefined, cv),   // ★[T1423 ⓑ] 막는 물건 표 · 걸음 · 부수기 · 적대감(켬에서만 불린다)
   t347LootOf: (r) => lootOfResource(r, { day: zoneGameDay() }) });   // ★[생활 층 100% ②③] 일과 스케줄(하루 위상)·직업 실작업(자원·사냥감 현장) 소스
@@ -13329,7 +13329,7 @@ function gatherResource(player, best) {
   if (eqInst) { if (T1146_STONE_RULE) _t1186WearHit(player, eqInst, best, _hp0); else consumeEquippedDurability(player, 1); }   // ★[T1186 ㉠] 켬 = 깎은 · 벤 kg 만큼(끔 = 종전 한 타 1)
   const _t1126Y = _t1126HitYield(best, _hp0);   // ★[T1126] 정본 하나(NPC 직접 채집과 같은 문)
   if (_t1126Y > 0) _t1126Give(player, _t1126Y);
-  if (T1447_PERSON_GRUDGE && _t1126Y > 0) _t1447LandTake(player, best.x, best.y, { stone: _t1126Y }, 'gather');   // ★[T1447] 친 자리에서 손에 든 돌도 같은 값
+  if (T1447_PERSON_GRUDGE && _t1126Y > 0) _t1447LandTake(player, best.x, best.y, { stone: _t1126Y }, 'gather', best, _hp0);   // ★[T1447] 친 자리에서 손에 든 돌도 같은 값 · ★[T1535] 그 바위(흔적 표지)
   _t1126Note(player, best, _t1126Y);   // ★[T1126] 계측 한 줄(켬 · 끔 둘 다 — 세계 0)
   if (best.hp <= 0) {
     // 자원 종류별 산출물 — ★정본 하나(`lootOfResource`). NPC 채집도 같은 표를 쓴다.
@@ -13342,7 +13342,7 @@ function gatherResource(player, best) {
       player.inventory[item] = (player.inventory[item] || 0) + amt;
       if (T732_MOMENT) Lots.note(player, item, amt, zoneGameDay());   // ★[T732] 캔 순간(산딸기·씨앗·버섯…)
     }
-    if (T1447_PERSON_GRUDGE) _t1447LandTake(player, best.x, best.y, loot, 'gather');   // ★[T1447] 마을 땅에서 거둔 것 — 그 마을 몸이 보았으면 그 값만큼 해코지 원한(판정 55 · 58)
+    if (T1447_PERSON_GRUDGE) _t1447LandTake(player, best.x, best.y, loot, 'gather', best, _hp0);   // ★[T1447] 마을 땅에서 거둔 것 — 그 마을 몸이 보았으면 그 값만큼 해코지 원한(판정 55 · 58) · ★[T1535] 그 개체(흔적 표지)
     // ★[T393] 빼는 몸은 **문 하나**(`_takeResourceEntity`) — 제 몸을 따로 적던 곳이라 중복 적재 표에서 안 빠져
     //   뺀 심은 나무가 유령으로 다시 방송됐다. 방송은 아래 종전 자리에서 한다(`false` · 메시지 순서 무변).
     _takeResourceEntity(best, false);
@@ -15634,9 +15634,16 @@ function _t1447Hostile(ownerId, ownerName, vid, onClaim, text) {
 //   그 칸이 그 사람 사유지 칸인가(주인 없는 땅의 것이면 원한 조금만 — 판정 61)
 function _t1447OnClaim(ownerId, cx, cy) { _t1447ClaimIdx(); const o = Grudge.ciAt(cx, cy); return !!(o && o.pid === String(ownerId)); }
 //   ⑤ 마을 땅에서 훔치기 · 마을 것 부수기 — 그 자리에 그 마을 몸이 있었을 때만 안다(클라 시야 = AOI 반경 — 내가 그를 보는 거리에서 그도 나를 본다 · 새 수 0)
-function _t1447Witness(vid, x, y) {
-  const L = qtPlayers ? qtPlayers.queryCircle(x, y, AOI_RADIUS) : Array.from(players.values());
-  for (const p of L) if (p && p.simVillageId === (vid | 0) && p.hp > 0 && !p.isDown && Math.hypot(p.x - x, p.y - y) <= AOI_RADIUS) return true;
+//   ★[T1535 · 판정 97 "밤 · 빈 들"] 침상에 누운 몸(자는 `취침` · 앓아 누운 `요양` — 둘 다 `_lifeGoHome` 이 실내 침대로 보낸 몸 · 닿은 뒤에만 그 이름)은 밖을 못 본다 —
+//     밤에 한 해코지는 그 곁에 자는 사람이 있어도 아무도 못 본 것이다(다음 날 깬 몸이 흔적을 본다). 흔적을 보는 술어도 이것 하나(사본 0).
+const _t1535Abed = (p) => p._lifeAct === '취침' || p._lifeAct === '요양';
+//   한 몸이 그 자리를 보나 — 그 마을 몸 · 살아 있고 · 쓰러지지 않고 · 침상에 눕지 않고 · AOI 안(목격 · 흔적이 같이 쓰는 술어 하나)
+function _t1447Sees(p, vid, x, y) { return !!(p && p.simVillageId === (vid | 0) && p.hp > 0 && !p.isDown && !_t1535Abed(p) && Math.hypot(p.x - x, p.y - y) <= AOI_RADIUS); }
+//   `all` — ★[T1535] 몸 전부에서 묻는다(쿼드트리는 활성 청크 몸만 싣는다 — 사람이 없는 땅에서도 마을 몸은 걷고 일한다 · 흔적 훑기가 쓴다).
+//     해코지 순간은 해코지한 사람이 그 자리에 있어 둘레 청크가 활성(반지름 1,200px ≥ AOI 800px)이라 쿼드트리로 다 잡힌다(종전 그대로).
+function _t1447Witness(vid, x, y, all) {
+  const L = (!all && qtPlayers) ? qtPlayers.queryCircle(x, y, AOI_RADIUS) : players.values();
+  for (const p of L) if (_t1447Sees(p, vid, x, y)) return true;
   return false;
 }
 //   품목 → 원자재(곳간 대응표에 든 품목까지 — 건물 표 · 중간재 표를 따라 내려간다 · 모르면 0)
@@ -15651,10 +15658,11 @@ function _t1447Raw(item, n, out, depth) {
   return out;
 }
 //   마을 것을 쳐서 부쉈다 · 마을 땅에서 거뒀다 — 값(그 마을 그림자 값)만큼 해코지 원한(판정 58)
-function _t1447Steal(player, vil, items, why, x, y, opt) {   // ★[T1520] opt.bld = { raw, B, cut } — 친 건물의 (재료 + 다시 짓는 품) × 깎은 몫(켬에서만 · 끔 = 안 온다)
+function _t1447Steal(player, vil, items, why, x, y, opt) {   // ★[T1520] opt.bld = { raw, B, cut } — 친 건물의 (재료 + 다시 짓는 품) × 깎은 몫(켬에서만 · 끔 = 안 온다) · ★[T1535] opt.tr = 그 해코지가 세계에 남긴 자국(`_t1535Res` · `_t1535Bldg` · 밭 칸)
   if (!T1447_PERSON_GRUDGE || !vil || !vil.econ || !player || npcs.has(player.pid)) return 0;
-  if (!_t1447Witness(vil.dbId, x, y)) { _t1447Z.unseen++; return 0; }
+  if (!_t1447Witness(vil.dbId, x, y)) { _t1447Z.unseen++; _t1535Mark(vil, x, y, opt && opt.tr); return 0; }   // ★[T1535] 아무도 못 봤다 — 원한 0 · 자국에 표지만(사람 0)
   _t1447Z.witness++;
+  _t1535Known(opt && opt.tr);   // ★[T1535] 본 사람이 있다 — 그 자국은 이미 안다(흔적 소식 두 번 0 · 지난 몫은 소급하지 않는다)
   const raw = {}; for (const [it, n] of Object.entries(items || {})) _t1447Raw(it, n, raw);
   const d = (T1520_ZONE && SimVillages.t1520Harm) ? SimVillages.t1520Harm(vil, player.playerId, raw, why, _t1494Ko(Object.keys(items || {})[0]), x, y, opt) : SimVillages.t1447HarmValue ? SimVillages.t1447HarmValue(vil, player.playerId, raw, why, _t1494Ko(Object.keys(items || {})[0])) : 0;   // ★[T1520] 켬 = 거둔 것은 자리에 따라(덧붙임 둘) · 건물은 품 · 낡음까지(덧붙임 셋 · 다섯)
   _t1447Z.harm++; _t1447Z.harmG += d; _t1447Z[why] = (_t1447Z[why] || 0) + 1;
@@ -15669,13 +15677,13 @@ function _t1447Steal(player, vil, items, why, x, y, opt) {   // ★[T1520] opt.b
   return d;
 }
 //   그 칸이 남의 마을 땅이면(그 마을 사람이 아니면) 그 마을이 피해자 — 마을 땅에서 거두기 · 작물(판정 55 원한 쪽) · 제 마을 땅은 0
-function _t1447LandTake(player, px, py, items, why) {
+function _t1447LandTake(player, px, py, items, why, res, hp0) {   // ★[T1535] res · hp0 = 거둔 그 개체 · 친 앞 hp(흔적 표지 — 못 본 갈래만 쓴다)
   const cx = Math.floor(px / BUILDING_SIZE), cy = Math.floor(py / BUILDING_SIZE);
   const vil = SimVillages.villageOfCell ? SimVillages.villageOfCell(cx, cy) : null;
   if (!vil || !vil.econ) return 0;
   if (player.member && (player.member.vid | 0) === vil.dbId && (!player.member.zone || player.member.zone === ZONE_ID)) return 0;   // 그 마을 사람
   if (vil.econ.founder && _t1207Member(player, vil)) return 0;
-  return _t1447Steal(player, vil, items, why, px, py);
+  return _t1447Steal(player, vil, items, why, px, py, res ? { tr: _t1535Res(res, hp0) } : undefined);
 }
 //   마을 것 — NPC 마을 행(`npc_simvil_<dbId>` · 생활층 표지) · 마을 칸(영토) 위 마을 주인 행 → 그 마을
 function _t1447VilOfB(b) {
@@ -15691,7 +15699,7 @@ function _t1447BldHit(player, b, cut, maxHp) {
   const vil = _t1447VilOfB(b); if (!vil || !(cut > 0) || !(maxHp > 0)) return 0;
   if (player.member && (player.member.vid | 0) === vil.dbId) return 0;
   const item = BUILDING_TYPE_TO_ITEM[b.type]; if (!item) return 0;
-  return _t1447Steal(player, vil, { [item]: cut / maxHp }, 'bld', b.x, b.y);
+  return _t1447Steal(player, vil, { [item]: cut / maxHp }, 'bld', b.x, b.y, { tr: _t1535Bldg(b) });   // ★[T1535] 친 건물 — 친 앞 성한 몫(흔적 표지)
 }
 //   플레이어 마을 — 주민이 촌장에게 알린다(행동은 촌장이 정한다 — 판정 59)
 function _t1447ChiefSay(vil, text) {
@@ -15854,7 +15862,7 @@ function _t1520BldHit0(player, b, cut, maxHp) {
     cutF = Math.min(cut, Math.max(0, now)) / maxHp; if (Hh) _t1520Z.bldDecay++;
   }
   _t1520Z.bldHit++;
-  return _t1447Steal(player, vil, { [item]: cut / maxHp }, 'bld', b.x, b.y, { bld: { raw, B, cut: cutF } });
+  return _t1447Steal(player, vil, { [item]: cut / maxHp }, 'bld', b.x, b.y, { bld: { raw, B, cut: cutF }, tr: _t1535Bldg(b) });   // ★[T1535] 친 건물 — 흔적 표지
 }
 //   ⑥ 문 — 거래 끊김 · 가입 거절(해코지 원한만 · 땅 원한은 가입을 안 막는다 — 판정 56)
 function _t1447TradeErr(player, vid) {
@@ -16049,6 +16057,110 @@ function _t1494Check(p) {
 }
 function _t1494Tick() { if (!T1447_PERSON_GRUDGE) return; _t1494Z.ticks++; for (const p of players.values()) { if (_t1494Human(p)) { try { _t1494Check(p); } catch (e) {} } } }
 function _t1494Login(p) { if (!T1447_PERSON_GRUDGE || !p) return; try { _t1494Check(p); } catch (e) {} p._t1494Sent = null; _t1494Send(p); }
+// ═══ ★★[T1535 2026-11-30 · ★재민 판정 97 가] 아무도 못 본 해코지는 마을이 흔적으로만 안다 — 존 쪽(손잡이 `T1447_PERSON_GRUDGE` 안 · 끔 = 표지 0 · 훑기 0) ═══
+//   ① 표지 — 본 사람 없는 해코지(`_t1447Steal` 의 못 본 갈래)가 세계에 남긴 자국에 "이 마을 사람이 한 일이 아니다"만 단다. 사람 · 이름은 안 적는다(원한 0).
+//      자국 = 이미 세계에 있는 것만(흔적만을 위한 새 물건 0): 벤 · 딴 씨 개체(벤 장부 `harvestedSeeds` 의 그 날) · 깎인 바위(남은 hp) · 거둔 밭 칸(마을 작물 표) · 깎인 건물(체력 · 낡음 켬이면 그 정본).
+//      자국이 안 남는 것은 표지도 0 — 심은 나무(DB 개체)는 베면 행째 지워진다. 같은 자국에 또 하면 처음 표지 그대로(한 흔적).
+//   ② 훑기 — 틱마다 표지 몫을 본다(한 표지 1초에 한 번 — `TICK_HZ` 몫 · T678 `G.sweep` 꼴 · 새 수 0):
+//      자국이 사라졌으면(다시 자람 · 고침 · 다시 심음) 아무도 모른 채 지운다 · 그 마을의 깬 몸이 볼 수 있는 거리 안에 있으면(목격 술어 `_t1447Witness` 그대로 — 사본 0)
+//      그 마을이 안다 → 마을 쪽(`SimVillages.t1535Saw` — 그날 본 것을 종류마다 한 줄로 · 마을 소식) · 표지를 지운다(같은 흔적에 소식 한 번).
+//   ③ 본 사람이 있어 원한이 된 해코지는 그 자국의 표지를 지운다(`_t1535Known` — 두 번 0 · 앞서 몰래 한 몫을 그 사람에게 소급하지 않는다).
+//   ④ 플레이어 마을이면 장부가 그 줄을 세운 날 촌장 · 구성원에게 알림(`_t1535Tell` — 접속한 사람만 · 접속 안 했으면 들어와 마을 창 소식 칸에서).
+const _t1535M = new Map();   // 자국 열쇠 → 표지 { k, vid, x, y, d(그날 · 경제 날), g(존 날 — 벤 장부와 같은 시계), kind, nm, src, … }
+const _t1535Z = { made: 0, merged: 0, none: 0, known: 0, seen: 0, gone: 0, checks: 0, told: 0, sweepUs: 0 };
+let _t1535It = null;
+//   거둔 개체 → 자국(씨 개체 = 시드 키 · DB 개체 = id) · 다 빠지면(hp 0) 벤 장부로 간다(씨) · DB 개체는 행째 지워져 자국이 없다(null)
+function _t1535Res(r, hp0) {
+  if (!r) return null;
+  const kind = r.type === 'sapling' ? 'tree' : r.type;
+  if (r.isSeed && r.seedKey) return { k: 's:' + r.seedKey, src: 'seed', seedKey: r.seedKey, type: r.type === 'sapling' ? 'tree' : r.type, sp: r.sp || null, hp0: Number.isFinite(hp0) ? hp0 : r.maxHp, kind, x: r.x, y: r.y };
+  if (r.hp <= 0) return { none: true };   // DB 개체(심은 나무 등)를 다 거뒀다 — 행이 지워진다(남는 자국 0)
+  return { k: 'r:' + r.id, src: 'db', id: r.id, hp0: Number.isFinite(hp0) ? hp0 : r.maxHp, kind, x: r.x, y: r.y };
+}
+//   건물이 지금 얼마나 성한가(0 ~ 1) — 낡음 켬이면 그 정본(움집 벽 = 그 집 뼈대 · 한 값 = 지금 낡은 체력) · 아니면 저장 체력 ÷ 최대
+function _t1535BldRead(b) {
+  if (!b) return null;
+  const maxHp = BUILDING_MAX_HP[b.type] || 50;
+  if (T1438_DECAY) {
+    const R = b.data && b.data.hut;
+    if (Array.isArray(R)) { const a = _t1438AnchorOf(R); if (a) { const P = _t1438Parts(a); return P ? P.v.frame : null; } try { const h = SimVillages.t1438HouseAt ? SimVillages.t1438HouseAt(R) : null; return h ? h.frame : null; } catch (e) { return null; } }
+    const H = _t1438Hp(b); if (H) return H.hp / H.max;
+  }
+  return Math.max(0, (b.data && typeof b.data.hp === 'number') ? b.data.hp : maxHp) / maxHp;
+}
+function _t1535Bldg(b) {
+  if (!b) return null;
+  return { k: 'b:' + b.id, src: 'bld', id: b.id, dbId: b.dbId || null, read0: _t1535BldRead(b), kind: 'bld', nm: _t1494Ko(BUILDING_TYPE_TO_ITEM[b.type]) || '건물', x: b.x, y: b.y };
+}
+function _t1535Crop(pen, items) {
+  const cx = Math.floor(pen.x / BUILDING_SIZE), cy = Math.floor(pen.y / BUILDING_SIZE), c = Object.keys(items || {})[0] || null, C = c ? Crops.get(c) : null;
+  return { k: 'c:' + cx + ',' + cy, src: 'crop', cx, cy, kind: 'crop', nm: (C && C.ko) || '곡식', x: pen.x, y: pen.y };
+}
+function _t1535Mark(vil, x, y, tr) {
+  if (!T1447_PERSON_GRUDGE || !vil || !tr) return null;
+  if (tr.none) { _t1535Z.none++; return null; }
+  if (_t1535M.has(tr.k)) { _t1535Z.merged++; return _t1535M.get(tr.k); }   // 같은 자국 — 처음 표지 그대로
+  const m = Object.assign({}, tr, { vid: vil.dbId | 0, x: Number.isFinite(tr.x) ? tr.x : x, y: Number.isFinite(tr.y) ? tr.y : y, d: _t1494D(), g: gameDayNow() | 0 });
+  _t1535M.set(tr.k, m); _t1535Z.made++;
+  return m;
+}
+function _t1535Known(tr) { if (tr && tr.k && _t1535M.delete(tr.k)) _t1535Z.known++; }
+//   잠든 청크의 건물은 DB 행으로 읽는다(`_t1447BldIn` 과 같은 규약 — 보는 사람 없는 땅에도 건물은 있다)
+let _t1535BQ = null;
+function _t1535B(m) {
+  const b = buildings.get(m.id); if (b) return b;
+  if (!m.dbId) return null;
+  try { if (!_t1535BQ) _t1535BQ = db.db.prepare('SELECT id, type, data FROM buildings WHERE id = ?'); const r = _t1535BQ.get(m.dbId); if (!r) return null; let data = {}; try { data = JSON.parse(r.data || '{}') || {}; } catch (e) {} return { id: m.id, dbId: r.id, type: r.type, data }; } catch (e) { return null; }
+}
+//   자국이 아직 그대로인가(있는 것만 읽는다 · 새 상태 0)
+function _t1535Alive(m) {
+  if (m.src === 'seed') {
+    const cd = harvestedSeeds.get(m.seedKey);
+    if (Number.isFinite(cd) && cd >= m.g) {   // 그날 뒤로 빠졌다 — 다시 자랐나(재생 정본 — 다시 안 나는 것(바위 · 광맥)은 빈자리 그대로)
+      const st = regrowStageOf(m.type, (gameDayNow() | 0) - cd, m.sp);
+      return st === null || st === 'stump' || st === 'gone';
+    }
+    const cx = Math.floor(m.x / BUILDING_SIZE), cy = Math.floor(m.y / BUILDING_SIZE);
+    const live = _actEntitiesAtCell(cx, cy, { [m.type]: 1 }).find((r) => r.seedKey === m.seedKey);
+    if (!live) return false;
+    _t978Apply(live);
+    return live.hp < m.hp0;   // 깎인 채(바위)
+  }
+  if (m.src === 'db') { const r = resources.get(m.id); return !!(r && r.hp < m.hp0); }
+  if (m.src === 'bld') { const b = _t1535B(m); if (!b) return false; const v = _t1535BldRead(b); return v != null && m.read0 != null && v < m.read0 - 1e-9; }   // 고치면(친 앞보다 성하면) 사라진다 · 낡음이 더 깎은 것은 그대로
+  if (m.src === 'crop') { const p = SimVillages.t1238PeekVillageCrop ? SimVillages.t1238PeekVillageCrop(m.cx, m.cy) : null; return !p || (!p.ripe && (p.p == null || (p.p | 0) <= m.g)); }   // 빈 밭 · 그루터기 — 다시 심었거나 다시 익으면 사라진다
+  return false;
+}
+//   훑기 — 틱마다 표지 몫(1초에 한 바퀴)
+function _t1535Sweep() {
+  if (!T1447_PERSON_GRUDGE || !_t1535M.size) return;
+  const t0 = process.cpuUsage();
+  let n = Math.ceil(_t1535M.size / TICK_HZ);
+  while (n-- > 0 && _t1535M.size) {
+    if (!_t1535It) _t1535It = _t1535M.values();
+    const r = _t1535It.next(); if (r.done) { _t1535It = null; continue; }
+    const m = r.value; _t1535Z.checks++;
+    const vil = SimVillages.villageByDbId ? SimVillages.villageByDbId(m.vid) : null;
+    if (!vil || !vil.econ || !_t1535Alive(m)) { _t1535M.delete(m.k); _t1535Z.gone++; continue; }
+    if (!_t1447Witness(m.vid, m.x, m.y, true)) continue;   // 몸 전부에서(잠든 청크의 마을 몸도 본다)
+    _t1535M.delete(m.k); _t1535Z.seen++;
+    if (SimVillages.t1535Saw) SimVillages.t1535Saw(vil, { kind: m.kind, nm: m.nm || '', x: m.x, y: m.y, d0: m.d });
+  }
+  const cu = process.cpuUsage(t0); _t1535Z.sweepUs += cu.user + cu.system;
+}
+//   플레이어 마을 — 그 줄이 선 날 촌장 · 구성원(접속한 사람)에게 한 줄(하십시오체 — 마을 소식 칸의 촌장 말과 같은 일)
+function _t1535Tell(vil, text) {
+  if (!T1447_PERSON_GRUDGE || !vil || !vil.econ || !vil.econ.founder || !text) return 0;
+  const line = `🏘️ ${vil.name} 사람들 — ${text}`, seen = new Set(); let n = 0;
+  for (const p of players.values()) {
+    if (!_t1494Human(p) || seen.has(p.playerId)) continue;
+    const mem = !!(p.member && (p.member.vid | 0) === vil.dbId && (!p.member.zone || p.member.zone === ZONE_ID));
+    if (!mem && p.playerId !== vil.econ.founder) continue;
+    seen.add(p.playerId); send(p.ws, { type: 'notice', text: line }); n++;
+  }
+  _t1535Z.told += n;
+  return n;
+}
 function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = null) {
   // 14.51: opts.skipCost = 인벤 차감 없이 빌드만 (place_building에서 사용). atX/atY = 위치 override.
   const skipCost = !!(opts && opts.skipCost);
@@ -16735,7 +16847,7 @@ function _t1238StealCheck(player, cx, cy) {
   return { vp: 0, owner: null, kind: 'free' };
 }
 function _t1238StealApply(player, pen, items) {
-  if (pen && pen.t1447) { _t1447Steal(player, pen.t1447, items || {}, 'crop', pen.x, pen.y); return; }   // ★[T1447] 마을 땅의 작물 — 값만큼 원한(벌점 0)
+  if (pen && pen.t1447) { _t1447Steal(player, pen.t1447, items || {}, 'crop', pen.x, pen.y, { tr: _t1535Crop(pen, items) }); return; }   // ★[T1447] 마을 땅의 작물 — 값만큼 원한(벌점 0) · ★[T1535] 거둔 밭 칸(흔적 표지)
   _t1238Z.steal++;
   if (!pen || !(pen.vp > 0)) { if (pen && pen.lifted) _t1238Z.stealLifted++; else _t1238Z.stealFree++; return; }
   player.vp = Math.min(VP_MAX, (player.vp ?? 0) + pen.vp);
@@ -18198,6 +18310,7 @@ function __testBind() {
     _t1423Idx, _t1423Z, _t1423Owe, _t1423IdxAdd, _t1423IdxDel, _t1423Has, _t1423StepHit, _t1423Info, _t1423Break, _t1423Hostile, _t1423Collect, _t1423Mine, isBlockedByWall, groundItems, isWaterTileLocal, isBridgeTileLocal, claims, players, npcs,
     T1447_PERSON_GRUDGE, Grudge, Membership, SimVillages, handlePlayerInput, _liveBuildRow, _t1447ClaimIdx, _t1447Hostile, _t1447OnClaim, _t1447Steal, _t1447LandTake, _t1447Witness, _t1447Raw, _t1447TradeErr, _t1447JoinErr, _t1447OnSeat, _t1447Offer, _t1447OfferTick, _t1447Collect,
     _t1447Raze, _t1447Unclaim, _t1447Loot, _t1447Survey, _t1447BldHit, _t1447VilOfB, _t1447Chat, _t1447ChiefSay, _t1447Say, _t1447Z, _t1447Owe, _t1447OfferQ,
+    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
     _t1494Slot, _t1494Learn, _t1494Check, _t1494Tick, _t1494Login, _t1494MeRows, _t1494Send, _t1494Z, _t1447IsChief, _t1447Depart, _t1447Done, serializeBody, parseBody, _bodyInto, _t1238StealCheck, _t1238StealApply, _t1238FenceCost, tryAttack, gatherResource, _t1440Break: (id, by, W) => (T1440_ROAD_RULE ? _t1440Break(id, by, W) : null),   // ★[T1447] 원한 — 하네스가 진짜 문을 부른다
     // ★[T1440] 처음 길 — 구조물 표 · 짓기 문 · 표시 · 캐러밴이 친다 · 미리보기 · 틱(하네스가 정본 함수를 그대로 부른다)
     T1440_ROAD_RULE, RoadRule, _t1440Zs, _t1440Row, _t1440Mk, _t1440Q, _t1440Jc, _t1440Gate, _t1440Build, _t1440Done, _t1440MarkHit, _t1440Break, _t1440Tick, _t1440PeekMsg, _t1440Piece, _t1440Sig, _t1440PassClaim, _t1440FreeToBreak, _t1440VilLand, _t1440VilOf, _t1440Member, _t1440Reclass, _t1440ClaimP, _t1440ClaimChanged, _t1440Info, _t1440VBreak, _t1440VJ, _t1440CPv, handlePlayerInput, isRockTileLocal, tryBuildGuildGranary, findEdgeWall,
@@ -20546,6 +20659,7 @@ setInterval(() => {
   if (_t566RelPend.length) _t566FlushRel();   // ★[T566] 날을 모른 채 풀린 길(부팅 · 꺼진 사이) — 시계가 선 첫 틱에 둘레를 푼다(평시 길이 0 비교 1회)
   if (T696) _t696Prebuild();   // ★[T696 ⓑ] 원시 판 미리 짓기(공용 몫 · 다 지으면 길 하루에 한 바퀴 거른다)
   if (T1500_HEAP_TRIM) _t1500Sweep();   // ★[T1500] 날이 바뀐 첫 틱 — 다시 읽을 일이 없는 판을 버린다(평시 날 비교 1회 · 끔 = 이 줄 무동작)
+  if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
   if (T696) db.walTick();   // ★[T696 ②] WAL — 옮기지 않은 프레임이 종전 문턱을 넘었으면 일꾼 스레드가 체크포인트(COMMIT 밖)
   Soil.onGameTick(now);   // [배치 20 B] 토양치 게임일 1회 플러시 + tile_state 변경분 방송
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
