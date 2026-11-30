@@ -1022,7 +1022,7 @@ function activateChunk(cx, cy) {
 
 // 비활성화 — 그 청크의 시드 자원만 제거 (수동 자원은 안 건드림)
 function deactivateChunk(cx, cy, liveKeys) {
-  if (T1453_VIEW_SEND) _t1453Forget(cx, cy);   // ★[T1453] 켬 — 켜졌는데 안 보낸 청크 적바림에서 뺀다
+  if (T1453_VIEW_SEND || T1529_WELCOME_BOX) _t1453Forget(cx, cy);   // ★[T1453] 켬 — 켜졌는데 안 보낸 청크 적바림에서 뺀다 · ★[T1529 ⓐ] 건물 둘레 몫도 같은 문
   const c = chunkManager.chunks.get(chunkManager.keyOf(cx, cy));
   if (!c) return;
   // AOI 건물: 비활성화 시 클라에서 제거 + 서버 메모리에서도 해제 (GC 폭주 수정).
@@ -1351,8 +1351,8 @@ function activeChunkBuildings() {
 const T1453_VIEW_SEND = process.env.T1453_VIEW_SEND === '1';
 //   소켓 하나 되돌림(시험 · 맞대기) — 접속 주소에 `t1453full=1` 이면 그 소켓만 종전 welcome(존 전체 길 · 켜진 청크 건물 전부 · 적바림 0). 하네스가 같은 세계 · 같은 때에 두 꼴을 맞댄다.
 function _t1453On(url) { return T1453_VIEW_SEND && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
-// ★★★[T1493 2026-11-27 · 지시 T1493 · T1448 회부 1] **길은 보이는 구역만 받는다 — 칸 배열(`T1448_ROAD_GRID`) 켬 위에서** — 손잡이 `T1493_ROAD_BOX`(`=== '1'` 만 켬 · **끔 기본** ·
-//   끔 = 종전 글자 · 바이트 그대로 · `T1448_ROAD_GRID` 가 꺼져 있으면 무동작(부팅 로그 한 줄) · 켬은 존을 다시 띄워야 선다).
+// ★★★[T1493 2026-11-27 · 지시 T1493 · T1448 회부 1] **길은 보이는 구역만 받는다 — 칸 배열(`T1448_ROAD_GRID`) 켬 위에서** — 손잡이 `T1493_ROAD_BOX`(★[T1529 · 족보 957 ①] **켬 기본** ·
+//   `=0` 만 끔(빈 값도 켬) · 끔 = 종전 글자 · 바이트 그대로 · `T1448_ROAD_GRID=0` 이면 무동작(`=1` 로 켰을 때만 부팅 로그 한 줄) · 켬 · 끔은 존을 다시 띄워야 선다).
 //   ⓐ welcome · 둘레 몫 = T1453 의 **길 몫 그대로**(`_t1453WelRoads` · `_t1453ViewTick` — 둘레 청크 5 × 5 · 청크 = 32칸 = T1446 화면 상자 · 틱 쪽지 앞)를 길에만 켠다.
 //      건물 몫은 `T1453_VIEW_SEND` 가 따로 켠다(둘 다 켜면 T1453 그대로 + 아래 ⓑ) — 보내는 길은 하나(사본 0).
 //   ⓑ 하루 방송 `road_cells` — 종전은 존 전체에서 그날 등급이 바뀐 칸을 **모두에게** 보냈다(받은 적 없는 먼 구역 칸까지 — 클라에 쌓인다).
@@ -1360,21 +1360,39 @@ function _t1453On(url) { return T1453_VIEW_SEND && !(url && url.searchParams && 
 //      받은 적 없는 청크는 둘레에 들 때 그때 값으로 통째 온다(ⓐ) ⇒ 클라가 든 청크의 칸은 늘 "통째로 받은 소켓"과 같은 값이다(하네스 Ⓔ).
 //      적바림이 없는 소켓(`t1453full=1` — 통째 welcome 을 받은 시험 소켓)은 종전 그대로 다 받는다. 칸 차례 = 종전 방송 차례에서 거른 것.
 //   지도(큰 지도 · 미니맵)는 길을 안 그린다(`80-bigmap` · `44-h-hud` 길 글자 0) — 지도 몫 새 그림 0(정해진 것 2).
-const T1493_ROAD_BOX = process.env.T1493_ROAD_BOX === '1' && !!Roads.T1448;
+//   ★★[T1529 2026-11-30 · 지시 T1529 정해진 것 2 · 3 · T1493 회부 2 · 3] 켬이면 둘 더:
+//   ⓓ **버림** — 소켓이 받은 청크(`ws._t1453.r`)가 둘레(접속 때 싣는 그 5 × 5 · `_t1453Keys` — 새 수 0) 밖으로 나가면 적바림에서 빼고 그 소켓에 `road_drop`(청크 자리)을 보낸다 —
+//      클라는 그 청크 길을 버린다. 다시 둘레에 들면 적바림에 없으니 그때 값으로 통째 다시 온다(ⓐ 그대로). 서버 적바림이 클라 장부의 정본이다(같은 소켓 · 같은 차례 — 엇갈림 0).
+//   ⓔ **닳아 내린 길** — 그날 문턱 날이 와서 내려간 칸도 그날 끝 방송에 실린다(`roads.js` `_t1529DecayOut` · deps `boxCast`) — ⓑ 거르기를 그대로 타 그 청크를 지금 받는 소켓에만.
+//      방송의 `seq`(하루 경계 번호)보다 늦게 든 청크(적바림 값 ≥ seq)는 그 소켓 몫에서 뺀다 — 경계 뒤에 그때 값(방송보다 새 값)으로 이미 받았다.
+const T1493_ROAD_BOX = process.env.T1493_ROAD_BOX !== '0' && !!Roads.T1448;   // ★[T1529] 켬 기본 · 되돌림 `=0`
 if (process.env.T1493_ROAD_BOX === '1' && !Roads.T1448) console.warn('[zone] 🛤️ [T1493] T1493_ROAD_BOX=1 이지만 T1448_ROAD_GRID 가 꺼져 있다 — 무동작(길 칸 배열 켬 위에서만)');
+// ★★★[T1529 2026-11-30 · 지시 T1529 할 일 3 · 정해진 것 4] **접속 첫 묶음(welcome)은 보이는 구역 · 클라가 아직 없는 것만** — 손잡이 `T1529_WELCOME_BOX`(`=== '1'` 만 켬 · **끔 기본** ·
+//   끔 = 종전 글자 · `T1493_ROAD_BOX` 켬 위에서만(꺼져 있으면 무동작 · `=1` 이면 부팅 로그 한 줄) · 켬은 존을 다시 띄워야 선다). 진단(보고/T1529 §2): 켬 welcome 의 남은 몫은
+//   건물(켜진 청크 전부 — 라이브 사본 4,706채 950 KB) · 지형(817 KB — 클라는 로비 `/terrain.json` 으로 같은 절을 이미 가졌다) · 마을 영토(233 KB) · 짐승(존 전체 449마리 58 KB) · 나머지 표.
+//   켬:
+//   ⓐ 건물 — T1453 의 건물 몫 문 그대로(`_t1453WelBlds` 둘레 청크만 · 켜졌는데 안 실은 청크는 `lack` — 둘레에 들면 그 소켓에만 · 꺼지면 적바림에서 뺀다) — 사본 0.
+//   ⓑ 지형 — T1163 의 서명 문 그대로(`_t1163Skip` — 클라가 주소에 실은 `hf` 가 이 존 파일 절 서명과 같으면 빼고 `hfHit` · 모르면 · 다르면 통째) — 사본 0.
+//      둘레로 자르지 않는다: 큰 지도(강 중심선 · `80-bigmap`) · 미니맵 · 물 판정이 존 지형을 통째로 쓴다(자르면 큰 지도가 빈다 — 하네스 미끼 ③) — 클라가 이미 가진 통째를 다시 안 보낼 뿐.
+//   ⓒ 짐승 — 존 전체 대신 첫 틱이 보낼 그 원(`qtMobs.queryCircle(자리, AOI_RADIUS)`) 안만 — 클라는 틱에 없는 짐승을 지운다(`30-n-net` "AOI 시야 밖으로 나간 mob 정리") ⇒ 첫 틱부터 같은 그림.
+//   마을 영토 · 그 밖 표는 그대로(마을 창 · 말풍선 · 자연물 막음이 마을마다 통째로 쓴다 — 보고 §2 표).
+const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX;
+if (process.env.T1529_WELCOME_BOX === '1' && !T1493_ROAD_BOX) console.warn('[zone] 🛤️ [T1529] T1529_WELCOME_BOX=1 이지만 T1493_ROAD_BOX 가 꺼져 있다 — 무동작(길 둘레 켬 위에서만)');
+function _t1529On(url) { return T1529_WELCOME_BOX && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
 function _t1493RoadsOn(url) { return (T1453_VIEW_SEND || T1493_ROAD_BOX) && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
 const _t1493St = { casts: 0, cells: 0, sent: 0, sockets: 0, full: 0 };   // 하루 방송 거르기 누계(칸 · 보낸 칸 · 받은 소켓 · 통째 소켓)
 function _t1493Cast(obj) {   // Roads.init 방송 — `road_cells` 만 소켓마다 거른다(그 밖 꼴은 종전 `broadcast`)
   if (!obj || obj.type !== 'road_cells' || !Array.isArray(obj.cells)) return broadcast(obj);
   const cells = obj.cells, n = chunkManager.chunkSize / 32, m = cells.length / 3, ck = new Array(m);
   for (let j = 0; j < m; j++) ck[j] = chunkManager.keyOf((cells[3 * j] / n) | 0, (cells[3 * j + 1] / n) | 0);
+  const seq = obj.seq, msg = seq === undefined ? obj : { type: 'road_cells', cells };   // ★[T1529] 하루 경계 번호 — 클라에는 안 싣는다
   let full = null; const out = [];
   const one = (ws) => {
     if (!ws) return;
     const V = ws._t1453;
-    if (!V) { if (full === null) full = JSON.stringify(obj); out.push([ws, full]); _t1493St.full++; return; }
+    if (!V) { if (full === null) full = JSON.stringify(msg); out.push([ws, full]); _t1493St.full++; return; }
     const c = [];
-    for (let j = 0; j < m; j++) if (V.r.has(ck[j])) c.push(cells[3 * j], cells[3 * j + 1], cells[3 * j + 2]);
+    for (let j = 0; j < m; j++) { const s = V.r.get(ck[j]); if (s !== undefined && !(seq !== undefined && s >= seq)) c.push(cells[3 * j], cells[3 * j + 1], cells[3 * j + 2]); }   // ★[T1529] 그 경계 뒤에 든 청크는 뺀다(그때 값을 이미 받았다)
     if (c.length) { out.push([ws, JSON.stringify({ type: 'road_cells', cells: c })]); _t1493St.sent += c.length / 3; _t1493St.sockets++; }
   };
   for (const p of players.values()) one(p.ws);
@@ -1394,11 +1412,11 @@ function _t1453Keys(x, y) {   // 그 자리 둘레 청크 [키 · cx · cy] — 
 }
 function _t1453RoadsOf(cx, cy, out) { const n = chunkManager.chunkSize / 32; return Roads.clientRoadsIn(cx * n, cy * n, n, n, out); }   // 칸 = 32px(Roads.init 과 같은 수)
 function _t1453WelRoads(ws, x, y) {   // welcome 길 — 둘레 청크만(소켓에 적는다 · 건물은 바로 뒤 `_t1453WelBlds`)
-  const keys = _t1453Keys(x, y), V = { r: new Set(), lack: new Set(), ck: null, keys };
-  const out = [];
-  for (const [k, cx, cy] of keys) { V.r.add(k); _t1453RoadsOf(cx, cy, out); }
+  const keys = _t1453Keys(x, y), V = { r: new Map(), lack: new Set(), ck: null, keys };   // ★[T1529] r = 청크 → 받은 하루 경계 번호(`Roads.rollSeq` — 방송 `seq` 와 견준다)
+  const out = [], rs = Roads.rollSeq ? Roads.rollSeq() : 0;
+  for (const [k, cx, cy] of keys) { V.r.set(k, rs); _t1453RoadsOf(cx, cy, out); }
   const c0 = chunkManager.chunkXY(x, y); V.ck = c0.cx + '_' + c0.cy;
-  if (!T1453_VIEW_SEND) V.keys = null;   // ★[T1493] 길만 켠 판 — 건물 몫(`_t1453WelBlds`)이 안 읽는다
+  if (!T1453_VIEW_SEND && !T1529_WELCOME_BOX) V.keys = null;   // ★[T1493] 길만 켠 판 — 건물 몫(`_t1453WelBlds`)이 안 읽는다 · ★[T1529] 켬 = 건물 둘레 몫이 읽는다
   if (ws) ws._t1453 = V;
   return out.length ? out : null;
 }
@@ -1417,14 +1435,30 @@ function _t1453ViewOne(ws, x, y) {   // 소켓 하나 — 청크가 바뀐 판�
   const c0 = chunkManager.chunkXY(x, y), ck = c0.cx + '_' + c0.cy;
   if (V.ck === ck) return;
   V.ck = ck;
-  const roads = [], blds = [];
-  for (const [k, cx, cy] of _t1453Keys(x, y)) {
-    if (!V.r.has(k)) { V.r.add(k); _t1453RoadsOf(cx, cy, roads); }
+  const roads = [], blds = [], keys = _t1453Keys(x, y), rs = Roads.rollSeq ? Roads.rollSeq() : 0;
+  const drop = T1493_ROAD_BOX ? _t1529Drop(V, keys) : null;   // ★[T1529 ⓓ] 켬 — 둘레 밖으로 나간 청크(적바림에서 뺀다 · 다시 들면 아래 줄이 다시 보낸다)
+  for (const [k, cx, cy] of keys) {
+    if (!V.r.has(k)) { V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }
     if (V.lack.has(k)) { V.lack.delete(k); const c = chunkManager.chunks.get(k); if (c) for (const b of c.buildings.values()) blds.push(b); }
   }
+  if (drop) { send(ws, { type: 'road_drop', n: chunkManager.chunkSize / 32, ch: drop }); _t1529St.drops++; _t1529St.chunks += drop.length / 2; }   // ★[T1529 ⓓ] 버림이 새로 든 청크 몫보다 먼저(같은 소켓 · 같은 차례)
   if (roads.length) send(ws, { type: 'road_cells', cells: roads });
   if (blds.length) send(ws, { type: 'buildings_spawn', buildings: blds });
 }
+// ★[T1529 ⓓ] 적바림에서 둘레(keys — `_t1453Keys` 그 둘레) 밖 청크를 빼고 그 자리 [cx, cy, …] 를 돌려준다(없으면 null)
+const _t1529St = { drops: 0, chunks: 0 };   // 버림 누계(쪽지 · 청크 — 하네스 · 판 자)
+function _t1529Drop(V, keys) {
+  const inBox = new Set(); for (const e of keys) inBox.add(e[0]);
+  let out = null;
+  for (const k of V.r.keys()) {
+    if (inBox.has(k)) continue;
+    V.r.delete(k); const i = k.indexOf('_');
+    (out || (out = [])).push(+k.slice(0, i), +k.slice(i + 1));
+  }
+  return out;
+}
+// ★[T1529 ⓒ] welcome 짐승 — 첫 틱이 보낼 그 원(`visibleMobs` 와 같은 물음 · 같은 반지름) · 격자가 아직 없으면(첫 틱 전) 종전 존 전체
+function _t1529Mobs(x, y) { return qtMobs ? qtMobs.queryCircle(x, y, AOI_RADIUS) : Array.from(mobs.values()); }
 function _t1453ViewTick() {   // 틱 쪽지 앞 — 사람(넘기는 중 뺌) · 관측 소켓
   for (const p of players.values()) { if (p.isNpc || !p.ws || p.handingOff) continue; _t1453ViewOne(p.ws, p.x, p.y); }
   for (const [ws, d] of observers) _t1453ViewOne(ws, d.viewerX, d.viewerY);
@@ -6701,7 +6735,7 @@ function warTreeCellBlocked(cellX, cellY) {
 // §16 답압 길 4파 — 존 셀 치수·게임일 시계로 독립 부팅(villages와 무관 — 스탬프는 이동 루프 편승).
 //   ★★[T578 ① 2026-10-03] **교역로를 파는 누구보다 먼저** 선다. 종전엔 `Bandits.init()`(도적 교역로 표본 = 유한 쌍 전부 `getRoute`)
 //     뒤에 있어서 1,219쌍이 전부 길이 아직 안 선 세계(`courseCostMul` = 1)에서 파이고 그대로 영속됐다 — 답압 할인(§16)이 한 번도 안 걸렸다(T573 §②).
-Roads.init({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Math.ceil(ZONE.zoneHeight / 32), epoch: WORLD.worldEpoch || 0, dayMs: parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs, broadcast: T1493_ROAD_BOX ? _t1493Cast : broadcast,   /* ★[T1493] 켬 = 하루 방송을 소켓마다 받은 청크만 */
+Roads.init({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Math.ceil(ZONE.zoneHeight / 32), epoch: WORLD.worldEpoch || 0, dayMs: parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs, broadcast: T1493_ROAD_BOX ? _t1493Cast : broadcast,   /* ★[T1493] 켬 = 하루 방송을 소켓마다 받은 청크만 */ boxCast: T1493_ROAD_BOX,   /* ★[T1529 ⓔ] 켬 = 닳아 내린 칸도 그날 끝 방송에(`seq` — 소켓마다 거른다) */
   // ★[T566 추신2] 다져진 길의 오름·내림 — 존이 나무를 걷고(그 셀) 리젠을 막고(둘레) 푼다(끔이면 안 넘긴다 = 길은 종전 그대로)
   onPaved: _T566_ON ? _t566OnPaved : null, onUnpaved: _T566_ON ? _t566OnUnpaved : null });
 // ★★[T990 2026-10-28 · T986 회부 2 · 손잡이 `T990_ECON_DAY` — ★T1001 켬 기본(되돌림 `=0` · 끔 = T1001 전 main 글자) · 판 자(t577)도 아이에 `1` 을 싣는다]
@@ -8559,7 +8593,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1455_BRIDGE_DECAY && _t1455Site.size ? { t1455: _t1455Payload() } : {}),   // ★[T1455] 마을 다리 낡음(칸 · 배수 · 끊김 — 끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1441_NO_OUTSIDER_BUILD ? { t1441: 1 } : {}),   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬에서만 칸이 선다)
       ditches: ditchPayload(),         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,...] — 마을 소유 사물(부팅 후 불변)이라 welcome 1회
-      buildings: _t1453On(url) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만
+      buildings: (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
       rooms: Rooms.allRooms().map(Rooms.wireRoom),   // ★[배치 18 ①] 방은 서버가 판정한다 — 클라는 받아 쓰기만(사본 방지)
       worldClock: Object.assign({
         epoch: WORLD.worldEpoch,
@@ -9103,10 +9137,10 @@ async function _acceptConnection(ws, req, C) {
       ...(T1455_BRIDGE_DECAY && _t1455Site.size ? { t1455: _t1455Payload() } : {}),   // ★[T1455] 마을 다리 낡음(칸 · 배수 · 끊김 — 끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1441_NO_OUTSIDER_BUILD ? { t1441: 1 } : {}),   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬에서만 칸이 선다)
     ditches: ditchPayload(),         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,...] — 마을 소유 사물(부팅 후 불변)이라 welcome 1회
-    buildings: _t1453On(url) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만
+    buildings: (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
     rooms: Rooms.allRooms().map(Rooms.wireRoom),   // ★[배치 18 ①] 방은 서버가 판정한다 — 클라는 받아 쓰기만(사본 방지)
     groundItems: Array.from(groundItems.values()), // Phase 14.23
-    mobs: Array.from(mobs.values()).map(m => ({ mid: m.mid, type: m.type, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, tameOwner: m.tameOwner || null, tameOwnerName: m.tameOwnerName || null })),
+    mobs: (_t1529On(url) ? _t1529Mobs(player.x, player.y) : Array.from(mobs.values())).map(m => ({ mid: m.mid, type: m.type, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, tameOwner: m.tameOwner || null, tameOwnerName: m.tameOwnerName || null })),   // ★[T1529 ⓒ] 켬 = 첫 틱이 보낼 원 안만
     inventory: invPayload(player.inventory),
     toolItems: player.toolItems || [], hotkey1: player.hotkey1 || null, equipped: player.equipped || null,
     equipment: player.equipment || [], craftSkill: player.craftSkill || {}, // 플레이어 아이템 인스턴스·숙련
@@ -22012,13 +22046,13 @@ function _t1163FileSig() {
   return _t1163Hf;
 }
 function _t1163Skip(url) {   // 참 = 이 welcome 은 지형을 뺀다
-  if (!T1163_WELCOME_SIG || !url) return false;
+  if (!(T1163_WELCOME_SIG || _t1529On(url)) || !url) return false;   // ★[T1529 ⓑ] 켬 — 같은 서명 문(사본 0 · `t1453full=1` 소켓은 종전 통째)
   const want = url.searchParams.get('hf');
   if (!want) return false;
   const S = _t1163FileSig();
   return !!S && want === S;
 }
-if (T1163_WELCOME_SIG) setImmediate(_t1163FileSig);   // 켬이면 부팅 뒤 한 번 미리 센다(첫 welcome 이 파일 읽기를 안 기다리게)
+if (T1163_WELCOME_SIG || T1529_WELCOME_BOX) setImmediate(_t1163FileSig);   // 켬이면 부팅 뒤 한 번 미리 센다(첫 welcome 이 파일 읽기를 안 기다리게) · ★[T1529 ⓑ] 같은 문
 const T1125_WEL_HEAD = process.env.T1125_WEL_HEAD !== '0';
 const T1125_WEL_KBPS = parseFloat(process.env.T1125_WEL_KBPS || '') || 1700 / 40;
 function sendWelcome(ws, obj) {

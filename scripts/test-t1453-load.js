@@ -103,7 +103,8 @@ async function bootWorld(o) {   // o = { vs, vil, body, nb, bait }
     const db = path.join(os.tmpdir(), `t1453-h-${zid}-${TAG}-run.db`);
     for (const s of ['', '-wal', '-shm']) try { fs.unlinkSync(db + s); } catch (e) {}
     fs.copyFileSync(src, db);
-    const env = { PORT: String(port), ZONE_ID: zid, DB_PATH: db, CENTRAL_URL: `http://localhost:${CPORT}`, ENABLE_VILLAGES: vil, ENABLE_BANDITS: '0', T432_BODY_CHUNKS: o.body || '0', T1453_VIEW_SEND: String(o.vs) };
+    const env = { PORT: String(port), ZONE_ID: zid, DB_PATH: db, CENTRAL_URL: `http://localhost:${CPORT}`, ENABLE_VILLAGES: vil, ENABLE_BANDITS: '0', T432_BODY_CHUNKS: o.body || '0', T1453_VIEW_SEND: String(o.vs),
+      T1493_ROAD_BOX: '0' };   // ★[T1529] 길 둘레(T1493 · 버림 T1529)가 켬 기본이 됐다 — 이 하네스는 T1453 손잡이 꼴(끔 = welcome 통째 · 켬 = 받은 청크를 안 버림)을 잰다(끔 전제를 박는다 · 둘레 켬 꼴은 test-t1493-road-box · test-t1529-road-drop)
     if (pre) env.NODE_OPTIONS = `${process.env.NODE_OPTIONS || ''} --require ${pre}`.trim();
     const z = boot(path.join(ROOT, 'server', 'zone.js'), env);
     const zu = await FB.waitUp(z, /zone server up on/, { name: zid, capMs: 400000 }); if (!zu.ok) return zu.why;
@@ -282,7 +283,11 @@ function welcomeBox(wel) {
 
 // ══ Ⓒ 서버 같은 식(노드 · 브라우저 없음) ══════════════════════════════════════════════
 function serverSame() {
-  const R = require(path.join(ROOT, 'server', 'roads.js')), S = R._S;
+  //   ★[T1529] 칸 배열(`T1448_ROAD_GRID`)이 켬 기본이 됐다 — 이 자는 끔 장부(Map)를 갈아 끼워 잰다(끔 전제를 박는다 · 이 프로세스 안에서만 — 존 기동 env 는 안 바뀐다)
+  const o1448 = process.env.T1448_ROAD_GRID; process.env.T1448_ROAD_GRID = '0';
+  const rp = require.resolve(path.join(ROOT, 'server', 'roads.js')); delete require.cache[rp];
+  let R; try { R = require(rp); } finally { if (o1448 == null) delete process.env.T1448_ROAD_GRID; else process.env.T1448_ROAD_GRID = o1448; }
+  const S = R._S;
   const W = 300, H = 260, rnd = SY.rng(14530);
   S.ready = true; S.cellsW = W; S.cellsH = H; S.dayMs = 1e9; S.epoch = Date.now() - 10.5e9; S.cells = new Map(); S.dirty = new Set();
   const VS = [7.9, 8, 8.04, 8.5, 9, 27.9, 28, 28.2, 29, 15, 60, 120, 1.2];
@@ -460,7 +465,7 @@ function serverSame() {
     try { return { n, r: (Pa.entered && Pb.entered) ? await fn(Pa.page, Pb.page) : null }; } finally { await Pa.ctx.close(); await Pb.ctx.close(); }
   };
   {   // ④ 보낸 청크를 안 적는다 — 돌아오면 그 청크 길을 또 싣는다
-    const { n, r } = await serverBait('if (!V.r.has(k)) { V.r.add(k); _t1453RoadsOf(cx, cy, roads); }', '{ V.r.add(k); _t1453RoadsOf(cx, cy, roads); }', false, async (pa, pb) => {
+    const { n, r } = await serverBait('if (!V.r.has(k)) { V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }', '{ V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }', false, async (pa, pb) => {   // ★[T1529] 적바림 = 청크 → 받은 하루 경계 번호(Map)
       await goTo(pb, SPOTS.sparse); const n0 = (await rx(pb, 0)).length; await goTo(pa, SPOTS.dense); await goTo(pb, SPOTS.dense); const L = await rx(pb, n0); return { kb: kb(L, 'hanbando', 'road_cells') }; });
     ok(n === 1 && !!r && r.kb > 0, '미끼 ④ 청크를 떠났다 돌아오면 길이 두 번 든 사본 → Ⓑ3 빨강(돌아올 때 길 짐 > 0)', `바꾼 자리 ${n} · 돌아올 때 길 짐 ${r && r.kb} kB`);
   }
