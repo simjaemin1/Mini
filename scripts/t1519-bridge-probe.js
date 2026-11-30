@@ -41,7 +41,7 @@ function day(st, SV, d) {
     row.t = { solves: T.solves, users: T.users, took: +T.took.toFixed(2), back: +T.back.toFixed(2), trips: T.trips, arrive: T.arrive, used: +T.used.toFixed(2), carryBack: +T.carryBack.toFixed(2), revives: T.revives, rowsMs: T.rowsMs, bfs: T.bfs, xPos: T.xPos, xNeg: T.xNeg, xZero: T.xZero };
     const xs = T.sites.map((s) => s.x).sort((a, b) => a - b);
     row.cut = T.sites.filter((s) => s.cut).length; row.xMed = xs.length ? xs[xs.length >> 1] : null; row.givers = T.sites.map((s) => s.givers);
-    if (d % 10 === 0) rec.sites10.push({ d, s: T.sites.map((s) => ({ i: s.i, x: s.x, cut: s.cut, users: s.users, givers: s.givers, given: s.given, pile: s.pile, transit: s.transit, dPriv: s.dPriv, dSoc: s.dSoc })) });
+    if (d % 10 === 0) rec.sites10.push({ d, s: T.sites.map((s) => ({ i: s.i, x: s.x, cut: s.cut, users: s.users, givers: s.givers, given: Object.assign({}, s.given), pile: s.pile, transit: s.transit, dPriv: s.dPriv, dSoc: s.dSoc })) });
     rec.last = T.sites;
   } else if (T && T.err) row.err = T.err;
   rec.days.push(row);

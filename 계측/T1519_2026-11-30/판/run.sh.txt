@@ -1,0 +1,4 @@
+# usage: run.sh TAG SEED DAYS "ENV k=v ..." [K]
+TAG=$1; SEED=$2; DAYS=$3; ENVS=$4; K=${5:-0}
+cd /home/claude/mini && env $ENVS T745_VCLOCK=1 T577_PAR=1 T577_DIR=/tmp/t1519run/$TAG.d T577_TAG=$TAG T1455_PROBE_OUT=/tmp/t1519run/$TAG.p55.json T1519_PROBE_OUT=/tmp/t1519run/$TAG.p19.json T1455_PROBE_CLOCK=$K NODE_OPTIONS="$XOPT --max-old-space-size=4096 --require /home/claude/mini/scripts/t745-vclock.js --require /home/claude/mini/scripts/t1455-bridge-probe.js --require /home/claude/mini/scripts/t1519-bridge-probe.js" node scripts/t577-server-run.js $DAYS $SEED > /tmp/t1519run/$TAG.out 2>&1
+echo "$TAG $(date +%H:%M:%S) rc=$?" >> /tmp/t1519run/done.txt
