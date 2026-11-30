@@ -1,0 +1,3 @@
+{"diffTotal":749,"leaf":302,"shapes":2}
+152		P[*].playerId	예 P[p1].playerId 값 snpc_hanbando_1_1lvc ↔ snpc_hanbando_1_c3d7
+150		CM.chunks[*].mobs[*].packId	예 CM.chunks[13_47].mobs[m333].packId 값 spack_hanbando_14_je7q ↔ spack_hanbando_14_7dj3
