@@ -1,0 +1,11 @@
+[
+ {"tag":"NAT_1020","seed":1020,"days":600,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"values":[100,200,300,400,500,600]}},
+ {"tag":"SEED_1020","seed":1020,"days":400,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"seedV":0.6}},
+ {"tag":"ND_1020","seed":1020,"days":600,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1","T1520_LAND_NODECAY":"1"},"cfg":{"d0":200}},
+ {"tag":"NAT_7","seed":7,"days":600,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"values":[200,400]}},
+ {"tag":"SEED_7","seed":7,"days":400,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"seedV":0.6}},
+ {"tag":"ND_7","seed":7,"days":600,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1","T1520_LAND_NODECAY":"1"},"cfg":{"d0":200}},
+ {"tag":"NAT_42","seed":42,"days":600,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"values":[200,400]}},
+ {"tag":"SEED_42","seed":42,"days":400,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"seedV":0.6}},
+ {"tag":"ND_42","seed":42,"days":600,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1","T1520_LAND_NODECAY":"1"},"cfg":{"d0":200}}
+]
