@@ -48,7 +48,7 @@ def main():
     out = data/'six-worlds'
     # Preserve known resident identity findings as RED, not a silent pass or a
     # reason to lose all six actual outcomes. Other strict checks still apply.
-    command(['python3', 'scripts/t1411-collect.py', '--runs', str(root/'worlds'), '--out', str(out), '--report-link-gaps'])
+    command(['python3', 'scripts/t1411-collect.py', '--runs', str(root/'worlds'), '--out', str(out), '--report-link-gaps', '--report-body-gaps'])
     summary = read(out/'summary.json')
     assert set(summary) == set(names)
     for name in names:
@@ -94,8 +94,10 @@ def main():
         r = summary[name]
         text.append('| '+' | '.join(map(str, [name, r['days'], r['done'], r['failed'], fmt(r.get('pop')), fmt(r.get('cpuMeanAll'))]))+' |')
     if body_count_red:
-        text += ['\n**전체 몸 수/인구 점검 빨강**: 몸 상한 없음과 실제 몸 수가 인구 이상인지 여부는 별도다. '
-                 '아래는 매일 전체 합계의 최솟비/최대 부족이며 마을별 사람 ID 누락과도 구분한다. '
+        text += ['\n**등록 몸 수/인구 점검 빨강**: 몸 상한 없음과 명부에서 찾은 몸 수가 인구 이상인지 여부는 별도다. '
+                 '아래는 매일 각 마을 npcPids 중 players에 있는 항목의 합계로 잰 최솟비/최대 부족이다. '
+                 '전체 players의 고유 객체 수나 물리 소멸의 증명이 아니며 마을별 사람 ID 누락과도 구분한다. '
+                 '명시적 --report-body-gaps로 passed=false를 보존하고 기본 엄격 검사는 유지했다. '
                  '관측된 부족을 고침 전/후의 인과 효과나 해결 완료로 보고하지 않는다.\n',
                  '| 팔 | 몸/인구 최솟비 | 최대 몸 부족 |', '|---|---:|---:|']
         for name in names:
@@ -138,7 +140,7 @@ def main():
                 '잔여 꼭대기 메인 몸/걸음 준비/공간 색인 · 두 해 3시드 실제 결과 §5 · '
                 f'종료 실패 {len(failed)}/6 · 환경 복구 이력 {recovery_count}건(팔별) · 완공 0·끔비 원표 §5 · 지문 100/100 · '
                 '끈 판 1/1(경제·생활층 400/400) · 하네스 14종 초록 · 미끼 2/2 · '
-                f'전체 몸 수 빨강 {len(body_count_red)}팔 · 마을 ID 연결 빨강 {len(identity_red)}팔 · '
+                f'등록 몸 수 빨강 {len(body_count_red)}팔 · 마을 ID 연결 빨강 {len(identity_red)}팔 · '
                 f'회부 {1 if identity_red or body_count_red else 0} · 기본 켬 채택 요청 0')
     body = '\n'.join(lines)+'\n'
     body = body.replace('## 0. 진행 상태', '## 0. 결과 상태')

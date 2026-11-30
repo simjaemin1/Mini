@@ -1861,5 +1861,6 @@
   "daily.csv": "2c60b474384e8b47df32c8e5d59666910db869f58f7cdaa079153f78a36c37a7",
   "villages-daily.csv": "863f8769d39d9f3846f74557d6e3c88deba02956112a8b74603d22f27a6f67ae"
  },
- "limits": "Strict gate failure retained. Archive byte/field integrity is not body coverage PASS, identity PASS, an independent run, or a causal optimization comparison."
+ "limits": "Strict gate failure retained. Archive byte/field integrity is not body coverage PASS, identity PASS, an independent run, or a causal optimization comparison.",
+ "registeredBodyCountDefinition": "Sum of village npcPids entries found in players; not a unique count of all physical player objects or proof of disappearance."
 }

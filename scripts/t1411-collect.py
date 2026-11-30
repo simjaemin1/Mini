@@ -6,8 +6,10 @@ add trace, accepted emigrations) are separately accumulated and cross-checked.
 import argparse,json,csv,statistics,subprocess,re
 from pathlib import Path
 from t1411_resident_audit import resident_link_audit
+from t1411_body_count_audit import body_count_audit
 p=argparse.ArgumentParser();p.add_argument('--runs',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--allow-live',action='store_true');p.add_argument('--cases',help='comma-separated diagnostic cases; default is the six 730-day arms')
 p.add_argument('--report-link-gaps',action='store_true',help='export resident identity violations as explicit RED findings; default strict identity check remains unchanged')
+p.add_argument('--report-body-gaps',action='store_true',help='export registered body-count violations as explicit RED findings; default strict ON coverage check remains unchanged')
 a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
 expected=a.cases.split(',') if a.cases else [f'{arm}-{seed}' for seed in [1020,7,42] for arm in ['OFF','ON']]
 allruns={};dailyout=[];vilout=[]
@@ -68,9 +70,7 @@ for name in expected:
   allruns[name]=dict(done=False,failed=failed,days=0,target=P['days'],actualExit=actualExit,launch=launch,checkpoint=P['ck']);continue
  assert failed or not errors,(name,errors[:3])
  identityAudit=resident_link_audit(rows,enforce=not a.allow_live and not failed,report_gaps=a.report_link_gaps,details=linkDetails) if is_on else dict(applicable=False,passed=None,status='not-applicable')
- if not a.allow_live and not failed:
-  if is_on:
-   assert min(r['bodies']/r['pop'] for r in rows if r['pop'])>=1,(name,'body cap')
+ bodyAudit=body_count_audit(rows,enforce=is_on and not a.allow_live and not failed,report_gaps=a.report_body_gaps)
  if not a.allow_live and not failed:
   assert len(rows)==P['days'] and len(P['segs'])==(P['days']+P['every']-1)//P['every']
   assert all(s['code']==0 for s in P['segs'])
@@ -110,7 +110,7 @@ for name in expected:
   cpuMeanAll=statistics.mean(r['cpuSeconds'] for r in rows),completed=last['completed'],completedWood=last['completedWood'],
   minBodyRatio=min(r['bodies']/r['pop'] for r in rows if r['pop']),maxBodyGap=max(r['pop']-r['bodies'] for r in rows),maxMissingResidents=max(r['missingResidents'] for r in rows) if is_on else None,batchCalls=last['batchCalls'],observerErrors=len(errors),
   launch=launch,segments=P.get('segs'),clockExitMeta=meta,
-  actualExit=actualExit,failureEvidence=failureEvidence,residentLinkAudit=identityAudit,
+  actualExit=actualExit,failureEvidence=failureEvidence,residentLinkAudit=identityAudit,bodyCountAudit=bodyAudit,
   emptyQueuePositiveNeedVillageDays=sum(r['emptyQueueWithNeed'] or 0 for r in rows),villageWorst=sorted([dict(village=n,zeroDays=zeroDays[n],maxConsecutiveZero=worstZero[n],completed=villast[n]) for n in villast],key=lambda r:(-r['maxConsecutiveZero'],r['completed'])))
  dailyout.extend(rows)
 for name,r in allruns.items():

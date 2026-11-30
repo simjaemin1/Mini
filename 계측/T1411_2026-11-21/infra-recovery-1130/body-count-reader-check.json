@@ -1,0 +1,2104 @@
+{
+ "kind": "registered-body-count-reader-check",
+ "worldsLaunched": 0,
+ "productFilesChanged": 0,
+ "actualSource": "계측/T1411_2026-11-21/pair-1020-700/daily.csv",
+ "sourceSha256": "2c60b474384e8b47df32c8e5d59666910db869f58f7cdaa079153f78a36c37a7",
+ "strictActualONRejected": true,
+ "reportPreservesRED": true,
+ "emptyPopulationSafe": true,
+ "unobservedNotPASS": true,
+ "cases": {
+  "ON-1020": {
+   "applicable": true,
+   "passed": false,
+   "status": "RED",
+   "minRegisteredBodyRatio": 0.9986383971989885,
+   "maxRegisteredBodyGap": 7,
+   "affectedDays": [
+    615,
+    652,
+    687
+   ],
+   "observations": [
+    {
+     "day": 615,
+     "population": 5141,
+     "registeredBodies": 5134,
+     "gap": 7
+    },
+    {
+     "day": 652,
+     "population": 4870,
+     "registeredBodies": 4868,
+     "gap": 2
+    },
+    {
+     "day": 687,
+     "population": 4582,
+     "registeredBodies": 4581,
+     "gap": 1
+    }
+   ],
+   "mode": "record-red-gaps",
+   "definition": "Sum across village npcPids of entries found in players. Not a unique census of all player objects or proof of physical disappearance; identity membership is a separate audit."
+  },
+  "OFF-1020": {
+   "applicable": true,
+   "passed": false,
+   "status": "RED",
+   "minRegisteredBodyRatio": 0.993304450571091,
+   "maxRegisteredBodyGap": 17,
+   "affectedDays": [
+    70,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    233,
+    234,
+    235,
+    240,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260,
+    265,
+    269,
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    374,
+    375,
+    376,
+    377,
+    379,
+    380,
+    387,
+    396,
+    398,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    444,
+    445,
+    446,
+    447,
+    448,
+    456,
+    457,
+    458,
+    459,
+    460,
+    463,
+    464,
+    465,
+    466,
+    467,
+    468,
+    469,
+    470,
+    476,
+    477,
+    478,
+    483,
+    484,
+    485,
+    486,
+    487,
+    488,
+    489,
+    490,
+    512,
+    517,
+    518,
+    519,
+    520,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    544,
+    545,
+    546,
+    547,
+    548,
+    549,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    559,
+    560,
+    569,
+    570,
+    572,
+    573,
+    574,
+    575,
+    576,
+    590,
+    591,
+    592,
+    593,
+    594,
+    595,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    605,
+    606,
+    607,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615,
+    616,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    627
+   ],
+   "observations": [
+    {
+     "day": 70,
+     "population": 1906,
+     "registeredBodies": 1905,
+     "gap": 1
+    },
+    {
+     "day": 72,
+     "population": 1939,
+     "registeredBodies": 1938,
+     "gap": 1
+    },
+    {
+     "day": 73,
+     "population": 1958,
+     "registeredBodies": 1956,
+     "gap": 2
+    },
+    {
+     "day": 74,
+     "population": 1976,
+     "registeredBodies": 1974,
+     "gap": 2
+    },
+    {
+     "day": 75,
+     "population": 1993,
+     "registeredBodies": 1989,
+     "gap": 4
+    },
+    {
+     "day": 76,
+     "population": 2005,
+     "registeredBodies": 2001,
+     "gap": 4
+    },
+    {
+     "day": 77,
+     "population": 2024,
+     "registeredBodies": 2017,
+     "gap": 7
+    },
+    {
+     "day": 78,
+     "population": 2042,
+     "registeredBodies": 2035,
+     "gap": 7
+    },
+    {
+     "day": 79,
+     "population": 2064,
+     "registeredBodies": 2055,
+     "gap": 9
+    },
+    {
+     "day": 80,
+     "population": 2083,
+     "registeredBodies": 2073,
+     "gap": 10
+    },
+    {
+     "day": 81,
+     "population": 2103,
+     "registeredBodies": 2102,
+     "gap": 1
+    },
+    {
+     "day": 82,
+     "population": 2123,
+     "registeredBodies": 2121,
+     "gap": 2
+    },
+    {
+     "day": 83,
+     "population": 2142,
+     "registeredBodies": 2140,
+     "gap": 2
+    },
+    {
+     "day": 84,
+     "population": 2160,
+     "registeredBodies": 2157,
+     "gap": 3
+    },
+    {
+     "day": 85,
+     "population": 2175,
+     "registeredBodies": 2172,
+     "gap": 3
+    },
+    {
+     "day": 86,
+     "population": 2192,
+     "registeredBodies": 2188,
+     "gap": 4
+    },
+    {
+     "day": 87,
+     "population": 2211,
+     "registeredBodies": 2205,
+     "gap": 6
+    },
+    {
+     "day": 88,
+     "population": 2228,
+     "registeredBodies": 2219,
+     "gap": 9
+    },
+    {
+     "day": 89,
+     "population": 2245,
+     "registeredBodies": 2235,
+     "gap": 10
+    },
+    {
+     "day": 90,
+     "population": 2259,
+     "registeredBodies": 2249,
+     "gap": 10
+    },
+    {
+     "day": 91,
+     "population": 2275,
+     "registeredBodies": 2273,
+     "gap": 2
+    },
+    {
+     "day": 92,
+     "population": 2297,
+     "registeredBodies": 2292,
+     "gap": 5
+    },
+    {
+     "day": 93,
+     "population": 2315,
+     "registeredBodies": 2308,
+     "gap": 7
+    },
+    {
+     "day": 94,
+     "population": 2335,
+     "registeredBodies": 2325,
+     "gap": 10
+    },
+    {
+     "day": 95,
+     "population": 2358,
+     "registeredBodies": 2345,
+     "gap": 13
+    },
+    {
+     "day": 96,
+     "population": 2376,
+     "registeredBodies": 2363,
+     "gap": 13
+    },
+    {
+     "day": 97,
+     "population": 2394,
+     "registeredBodies": 2383,
+     "gap": 11
+    },
+    {
+     "day": 98,
+     "population": 2407,
+     "registeredBodies": 2397,
+     "gap": 10
+    },
+    {
+     "day": 99,
+     "population": 2421,
+     "registeredBodies": 2411,
+     "gap": 10
+    },
+    {
+     "day": 100,
+     "population": 2435,
+     "registeredBodies": 2424,
+     "gap": 11
+    },
+    {
+     "day": 101,
+     "population": 2446,
+     "registeredBodies": 2444,
+     "gap": 2
+    },
+    {
+     "day": 102,
+     "population": 2457,
+     "registeredBodies": 2454,
+     "gap": 3
+    },
+    {
+     "day": 103,
+     "population": 2471,
+     "registeredBodies": 2466,
+     "gap": 5
+    },
+    {
+     "day": 104,
+     "population": 2487,
+     "registeredBodies": 2481,
+     "gap": 6
+    },
+    {
+     "day": 105,
+     "population": 2499,
+     "registeredBodies": 2491,
+     "gap": 8
+    },
+    {
+     "day": 106,
+     "population": 2508,
+     "registeredBodies": 2499,
+     "gap": 9
+    },
+    {
+     "day": 107,
+     "population": 2511,
+     "registeredBodies": 2501,
+     "gap": 10
+    },
+    {
+     "day": 108,
+     "population": 2522,
+     "registeredBodies": 2508,
+     "gap": 14
+    },
+    {
+     "day": 109,
+     "population": 2532,
+     "registeredBodies": 2516,
+     "gap": 16
+    },
+    {
+     "day": 110,
+     "population": 2539,
+     "registeredBodies": 2522,
+     "gap": 17
+    },
+    {
+     "day": 111,
+     "population": 2548,
+     "registeredBodies": 2546,
+     "gap": 2
+    },
+    {
+     "day": 112,
+     "population": 2556,
+     "registeredBodies": 2553,
+     "gap": 3
+    },
+    {
+     "day": 113,
+     "population": 2580,
+     "registeredBodies": 2574,
+     "gap": 6
+    },
+    {
+     "day": 114,
+     "population": 2586,
+     "registeredBodies": 2580,
+     "gap": 6
+    },
+    {
+     "day": 115,
+     "population": 2601,
+     "registeredBodies": 2592,
+     "gap": 9
+    },
+    {
+     "day": 116,
+     "population": 2610,
+     "registeredBodies": 2599,
+     "gap": 11
+    },
+    {
+     "day": 117,
+     "population": 2619,
+     "registeredBodies": 2606,
+     "gap": 13
+    },
+    {
+     "day": 118,
+     "population": 2628,
+     "registeredBodies": 2615,
+     "gap": 13
+    },
+    {
+     "day": 119,
+     "population": 2641,
+     "registeredBodies": 2627,
+     "gap": 14
+    },
+    {
+     "day": 120,
+     "population": 2651,
+     "registeredBodies": 2637,
+     "gap": 14
+    },
+    {
+     "day": 121,
+     "population": 2656,
+     "registeredBodies": 2654,
+     "gap": 2
+    },
+    {
+     "day": 122,
+     "population": 2662,
+     "registeredBodies": 2661,
+     "gap": 1
+    },
+    {
+     "day": 123,
+     "population": 2673,
+     "registeredBodies": 2672,
+     "gap": 1
+    },
+    {
+     "day": 131,
+     "population": 2755,
+     "registeredBodies": 2753,
+     "gap": 2
+    },
+    {
+     "day": 132,
+     "population": 2762,
+     "registeredBodies": 2759,
+     "gap": 3
+    },
+    {
+     "day": 133,
+     "population": 2775,
+     "registeredBodies": 2772,
+     "gap": 3
+    },
+    {
+     "day": 134,
+     "population": 2785,
+     "registeredBodies": 2783,
+     "gap": 2
+    },
+    {
+     "day": 135,
+     "population": 2797,
+     "registeredBodies": 2795,
+     "gap": 2
+    },
+    {
+     "day": 136,
+     "population": 2803,
+     "registeredBodies": 2802,
+     "gap": 1
+    },
+    {
+     "day": 141,
+     "population": 2847,
+     "registeredBodies": 2844,
+     "gap": 3
+    },
+    {
+     "day": 142,
+     "population": 2852,
+     "registeredBodies": 2850,
+     "gap": 2
+    },
+    {
+     "day": 143,
+     "population": 2866,
+     "registeredBodies": 2863,
+     "gap": 3
+    },
+    {
+     "day": 144,
+     "population": 2875,
+     "registeredBodies": 2873,
+     "gap": 2
+    },
+    {
+     "day": 145,
+     "population": 2884,
+     "registeredBodies": 2882,
+     "gap": 2
+    },
+    {
+     "day": 146,
+     "population": 2893,
+     "registeredBodies": 2889,
+     "gap": 4
+    },
+    {
+     "day": 147,
+     "population": 2905,
+     "registeredBodies": 2901,
+     "gap": 4
+    },
+    {
+     "day": 148,
+     "population": 2919,
+     "registeredBodies": 2914,
+     "gap": 5
+    },
+    {
+     "day": 149,
+     "population": 2926,
+     "registeredBodies": 2920,
+     "gap": 6
+    },
+    {
+     "day": 150,
+     "population": 2938,
+     "registeredBodies": 2933,
+     "gap": 5
+    },
+    {
+     "day": 151,
+     "population": 2947,
+     "registeredBodies": 2945,
+     "gap": 2
+    },
+    {
+     "day": 152,
+     "population": 2954,
+     "registeredBodies": 2953,
+     "gap": 1
+    },
+    {
+     "day": 153,
+     "population": 2973,
+     "registeredBodies": 2970,
+     "gap": 3
+    },
+    {
+     "day": 154,
+     "population": 2980,
+     "registeredBodies": 2979,
+     "gap": 1
+    },
+    {
+     "day": 155,
+     "population": 2992,
+     "registeredBodies": 2990,
+     "gap": 2
+    },
+    {
+     "day": 156,
+     "population": 3001,
+     "registeredBodies": 2998,
+     "gap": 3
+    },
+    {
+     "day": 157,
+     "population": 3011,
+     "registeredBodies": 3007,
+     "gap": 4
+    },
+    {
+     "day": 158,
+     "population": 3024,
+     "registeredBodies": 3020,
+     "gap": 4
+    },
+    {
+     "day": 159,
+     "population": 3031,
+     "registeredBodies": 3027,
+     "gap": 4
+    },
+    {
+     "day": 160,
+     "population": 3042,
+     "registeredBodies": 3037,
+     "gap": 5
+    },
+    {
+     "day": 161,
+     "population": 3047,
+     "registeredBodies": 3046,
+     "gap": 1
+    },
+    {
+     "day": 162,
+     "population": 3054,
+     "registeredBodies": 3052,
+     "gap": 2
+    },
+    {
+     "day": 163,
+     "population": 3066,
+     "registeredBodies": 3064,
+     "gap": 2
+    },
+    {
+     "day": 164,
+     "population": 3075,
+     "registeredBodies": 3072,
+     "gap": 3
+    },
+    {
+     "day": 165,
+     "population": 3082,
+     "registeredBodies": 3080,
+     "gap": 2
+    },
+    {
+     "day": 166,
+     "population": 3091,
+     "registeredBodies": 3089,
+     "gap": 2
+    },
+    {
+     "day": 167,
+     "population": 3100,
+     "registeredBodies": 3097,
+     "gap": 3
+    },
+    {
+     "day": 168,
+     "population": 3112,
+     "registeredBodies": 3109,
+     "gap": 3
+    },
+    {
+     "day": 169,
+     "population": 3123,
+     "registeredBodies": 3121,
+     "gap": 2
+    },
+    {
+     "day": 170,
+     "population": 3131,
+     "registeredBodies": 3129,
+     "gap": 2
+    },
+    {
+     "day": 171,
+     "population": 3140,
+     "registeredBodies": 3139,
+     "gap": 1
+    },
+    {
+     "day": 172,
+     "population": 3145,
+     "registeredBodies": 3144,
+     "gap": 1
+    },
+    {
+     "day": 173,
+     "population": 3156,
+     "registeredBodies": 3153,
+     "gap": 3
+    },
+    {
+     "day": 174,
+     "population": 3174,
+     "registeredBodies": 3170,
+     "gap": 4
+    },
+    {
+     "day": 175,
+     "population": 3180,
+     "registeredBodies": 3175,
+     "gap": 5
+    },
+    {
+     "day": 176,
+     "population": 3192,
+     "registeredBodies": 3185,
+     "gap": 7
+    },
+    {
+     "day": 177,
+     "population": 3202,
+     "registeredBodies": 3194,
+     "gap": 8
+    },
+    {
+     "day": 178,
+     "population": 3211,
+     "registeredBodies": 3202,
+     "gap": 9
+    },
+    {
+     "day": 179,
+     "population": 3222,
+     "registeredBodies": 3212,
+     "gap": 10
+    },
+    {
+     "day": 180,
+     "population": 3235,
+     "registeredBodies": 3225,
+     "gap": 10
+    },
+    {
+     "day": 181,
+     "population": 3242,
+     "registeredBodies": 3241,
+     "gap": 1
+    },
+    {
+     "day": 182,
+     "population": 3253,
+     "registeredBodies": 3250,
+     "gap": 3
+    },
+    {
+     "day": 183,
+     "population": 3260,
+     "registeredBodies": 3256,
+     "gap": 4
+    },
+    {
+     "day": 184,
+     "population": 3269,
+     "registeredBodies": 3264,
+     "gap": 5
+    },
+    {
+     "day": 185,
+     "population": 3280,
+     "registeredBodies": 3275,
+     "gap": 5
+    },
+    {
+     "day": 186,
+     "population": 3285,
+     "registeredBodies": 3279,
+     "gap": 6
+    },
+    {
+     "day": 187,
+     "population": 3296,
+     "registeredBodies": 3291,
+     "gap": 5
+    },
+    {
+     "day": 188,
+     "population": 3302,
+     "registeredBodies": 3298,
+     "gap": 4
+    },
+    {
+     "day": 189,
+     "population": 3312,
+     "registeredBodies": 3309,
+     "gap": 3
+    },
+    {
+     "day": 190,
+     "population": 3321,
+     "registeredBodies": 3319,
+     "gap": 2
+    },
+    {
+     "day": 191,
+     "population": 3327,
+     "registeredBodies": 3326,
+     "gap": 1
+    },
+    {
+     "day": 192,
+     "population": 3334,
+     "registeredBodies": 3332,
+     "gap": 2
+    },
+    {
+     "day": 193,
+     "population": 3341,
+     "registeredBodies": 3340,
+     "gap": 1
+    },
+    {
+     "day": 211,
+     "population": 3473,
+     "registeredBodies": 3472,
+     "gap": 1
+    },
+    {
+     "day": 212,
+     "population": 3476,
+     "registeredBodies": 3474,
+     "gap": 2
+    },
+    {
+     "day": 213,
+     "population": 3486,
+     "registeredBodies": 3482,
+     "gap": 4
+    },
+    {
+     "day": 214,
+     "population": 3496,
+     "registeredBodies": 3492,
+     "gap": 4
+    },
+    {
+     "day": 215,
+     "population": 3502,
+     "registeredBodies": 3497,
+     "gap": 5
+    },
+    {
+     "day": 216,
+     "population": 3511,
+     "registeredBodies": 3504,
+     "gap": 7
+    },
+    {
+     "day": 217,
+     "population": 3520,
+     "registeredBodies": 3513,
+     "gap": 7
+    },
+    {
+     "day": 218,
+     "population": 3525,
+     "registeredBodies": 3518,
+     "gap": 7
+    },
+    {
+     "day": 219,
+     "population": 3532,
+     "registeredBodies": 3525,
+     "gap": 7
+    },
+    {
+     "day": 220,
+     "population": 3541,
+     "registeredBodies": 3533,
+     "gap": 8
+    },
+    {
+     "day": 221,
+     "population": 3548,
+     "registeredBodies": 3546,
+     "gap": 2
+    },
+    {
+     "day": 222,
+     "population": 3556,
+     "registeredBodies": 3551,
+     "gap": 5
+    },
+    {
+     "day": 223,
+     "population": 3559,
+     "registeredBodies": 3552,
+     "gap": 7
+    },
+    {
+     "day": 224,
+     "population": 3565,
+     "registeredBodies": 3557,
+     "gap": 8
+    },
+    {
+     "day": 225,
+     "population": 3568,
+     "registeredBodies": 3559,
+     "gap": 9
+    },
+    {
+     "day": 226,
+     "population": 3575,
+     "registeredBodies": 3566,
+     "gap": 9
+    },
+    {
+     "day": 227,
+     "population": 3584,
+     "registeredBodies": 3575,
+     "gap": 9
+    },
+    {
+     "day": 228,
+     "population": 3593,
+     "registeredBodies": 3584,
+     "gap": 9
+    },
+    {
+     "day": 229,
+     "population": 3599,
+     "registeredBodies": 3591,
+     "gap": 8
+    },
+    {
+     "day": 230,
+     "population": 3603,
+     "registeredBodies": 3597,
+     "gap": 6
+    },
+    {
+     "day": 233,
+     "population": 3624,
+     "registeredBodies": 3623,
+     "gap": 1
+    },
+    {
+     "day": 234,
+     "population": 3634,
+     "registeredBodies": 3633,
+     "gap": 1
+    },
+    {
+     "day": 235,
+     "population": 3638,
+     "registeredBodies": 3637,
+     "gap": 1
+    },
+    {
+     "day": 240,
+     "population": 3672,
+     "registeredBodies": 3671,
+     "gap": 1
+    },
+    {
+     "day": 242,
+     "population": 3689,
+     "registeredBodies": 3688,
+     "gap": 1
+    },
+    {
+     "day": 243,
+     "population": 3698,
+     "registeredBodies": 3697,
+     "gap": 1
+    },
+    {
+     "day": 244,
+     "population": 3707,
+     "registeredBodies": 3704,
+     "gap": 3
+    },
+    {
+     "day": 245,
+     "population": 3719,
+     "registeredBodies": 3714,
+     "gap": 5
+    },
+    {
+     "day": 246,
+     "population": 3727,
+     "registeredBodies": 3724,
+     "gap": 3
+    },
+    {
+     "day": 247,
+     "population": 3735,
+     "registeredBodies": 3730,
+     "gap": 5
+    },
+    {
+     "day": 248,
+     "population": 3739,
+     "registeredBodies": 3734,
+     "gap": 5
+    },
+    {
+     "day": 249,
+     "population": 3746,
+     "registeredBodies": 3740,
+     "gap": 6
+    },
+    {
+     "day": 250,
+     "population": 3756,
+     "registeredBodies": 3750,
+     "gap": 6
+    },
+    {
+     "day": 251,
+     "population": 3764,
+     "registeredBodies": 3763,
+     "gap": 1
+    },
+    {
+     "day": 252,
+     "population": 3772,
+     "registeredBodies": 3771,
+     "gap": 1
+    },
+    {
+     "day": 253,
+     "population": 3780,
+     "registeredBodies": 3778,
+     "gap": 2
+    },
+    {
+     "day": 254,
+     "population": 3786,
+     "registeredBodies": 3784,
+     "gap": 2
+    },
+    {
+     "day": 255,
+     "population": 3793,
+     "registeredBodies": 3790,
+     "gap": 3
+    },
+    {
+     "day": 256,
+     "population": 3799,
+     "registeredBodies": 3795,
+     "gap": 4
+    },
+    {
+     "day": 257,
+     "population": 3806,
+     "registeredBodies": 3802,
+     "gap": 4
+    },
+    {
+     "day": 258,
+     "population": 3812,
+     "registeredBodies": 3808,
+     "gap": 4
+    },
+    {
+     "day": 259,
+     "population": 3816,
+     "registeredBodies": 3813,
+     "gap": 3
+    },
+    {
+     "day": 260,
+     "population": 3818,
+     "registeredBodies": 3816,
+     "gap": 2
+    },
+    {
+     "day": 265,
+     "population": 3829,
+     "registeredBodies": 3828,
+     "gap": 1
+    },
+    {
+     "day": 269,
+     "population": 3839,
+     "registeredBodies": 3838,
+     "gap": 1
+    },
+    {
+     "day": 271,
+     "population": 3846,
+     "registeredBodies": 3845,
+     "gap": 1
+    },
+    {
+     "day": 272,
+     "population": 3848,
+     "registeredBodies": 3847,
+     "gap": 1
+    },
+    {
+     "day": 273,
+     "population": 3854,
+     "registeredBodies": 3852,
+     "gap": 2
+    },
+    {
+     "day": 274,
+     "population": 3863,
+     "registeredBodies": 3860,
+     "gap": 3
+    },
+    {
+     "day": 275,
+     "population": 3866,
+     "registeredBodies": 3863,
+     "gap": 3
+    },
+    {
+     "day": 276,
+     "population": 3864,
+     "registeredBodies": 3862,
+     "gap": 2
+    },
+    {
+     "day": 277,
+     "population": 3866,
+     "registeredBodies": 3865,
+     "gap": 1
+    },
+    {
+     "day": 374,
+     "population": 3457,
+     "registeredBodies": 3456,
+     "gap": 1
+    },
+    {
+     "day": 375,
+     "population": 3470,
+     "registeredBodies": 3469,
+     "gap": 1
+    },
+    {
+     "day": 376,
+     "population": 3485,
+     "registeredBodies": 3484,
+     "gap": 1
+    },
+    {
+     "day": 377,
+     "population": 3494,
+     "registeredBodies": 3493,
+     "gap": 1
+    },
+    {
+     "day": 379,
+     "population": 3520,
+     "registeredBodies": 3519,
+     "gap": 1
+    },
+    {
+     "day": 380,
+     "population": 3533,
+     "registeredBodies": 3532,
+     "gap": 1
+    },
+    {
+     "day": 387,
+     "population": 3573,
+     "registeredBodies": 3572,
+     "gap": 1
+    },
+    {
+     "day": 396,
+     "population": 3652,
+     "registeredBodies": 3651,
+     "gap": 1
+    },
+    {
+     "day": 398,
+     "population": 3672,
+     "registeredBodies": 3671,
+     "gap": 1
+    },
+    {
+     "day": 421,
+     "population": 3825,
+     "registeredBodies": 3824,
+     "gap": 1
+    },
+    {
+     "day": 422,
+     "population": 3831,
+     "registeredBodies": 3830,
+     "gap": 1
+    },
+    {
+     "day": 423,
+     "population": 3837,
+     "registeredBodies": 3835,
+     "gap": 2
+    },
+    {
+     "day": 424,
+     "population": 3844,
+     "registeredBodies": 3842,
+     "gap": 2
+    },
+    {
+     "day": 425,
+     "population": 3850,
+     "registeredBodies": 3848,
+     "gap": 2
+    },
+    {
+     "day": 426,
+     "population": 3853,
+     "registeredBodies": 3851,
+     "gap": 2
+    },
+    {
+     "day": 427,
+     "population": 3860,
+     "registeredBodies": 3859,
+     "gap": 1
+    },
+    {
+     "day": 428,
+     "population": 3870,
+     "registeredBodies": 3869,
+     "gap": 1
+    },
+    {
+     "day": 444,
+     "population": 3973,
+     "registeredBodies": 3972,
+     "gap": 1
+    },
+    {
+     "day": 445,
+     "population": 3984,
+     "registeredBodies": 3982,
+     "gap": 2
+    },
+    {
+     "day": 446,
+     "population": 3992,
+     "registeredBodies": 3990,
+     "gap": 2
+    },
+    {
+     "day": 447,
+     "population": 4003,
+     "registeredBodies": 4000,
+     "gap": 3
+    },
+    {
+     "day": 448,
+     "population": 4010,
+     "registeredBodies": 4009,
+     "gap": 1
+    },
+    {
+     "day": 456,
+     "population": 4072,
+     "registeredBodies": 4069,
+     "gap": 3
+    },
+    {
+     "day": 457,
+     "population": 4076,
+     "registeredBodies": 4071,
+     "gap": 5
+    },
+    {
+     "day": 458,
+     "population": 4086,
+     "registeredBodies": 4080,
+     "gap": 6
+    },
+    {
+     "day": 459,
+     "population": 4094,
+     "registeredBodies": 4087,
+     "gap": 7
+    },
+    {
+     "day": 460,
+     "population": 4100,
+     "registeredBodies": 4092,
+     "gap": 8
+    },
+    {
+     "day": 463,
+     "population": 4093,
+     "registeredBodies": 4091,
+     "gap": 2
+    },
+    {
+     "day": 464,
+     "population": 4102,
+     "registeredBodies": 4099,
+     "gap": 3
+    },
+    {
+     "day": 465,
+     "population": 4111,
+     "registeredBodies": 4106,
+     "gap": 5
+    },
+    {
+     "day": 466,
+     "population": 4122,
+     "registeredBodies": 4116,
+     "gap": 6
+    },
+    {
+     "day": 467,
+     "population": 4128,
+     "registeredBodies": 4122,
+     "gap": 6
+    },
+    {
+     "day": 468,
+     "population": 4136,
+     "registeredBodies": 4130,
+     "gap": 6
+    },
+    {
+     "day": 469,
+     "population": 4145,
+     "registeredBodies": 4138,
+     "gap": 7
+    },
+    {
+     "day": 470,
+     "population": 4155,
+     "registeredBodies": 4147,
+     "gap": 8
+    },
+    {
+     "day": 476,
+     "population": 4196,
+     "registeredBodies": 4195,
+     "gap": 1
+    },
+    {
+     "day": 477,
+     "population": 4205,
+     "registeredBodies": 4203,
+     "gap": 2
+    },
+    {
+     "day": 478,
+     "population": 4210,
+     "registeredBodies": 4209,
+     "gap": 1
+    },
+    {
+     "day": 483,
+     "population": 4232,
+     "registeredBodies": 4231,
+     "gap": 1
+    },
+    {
+     "day": 484,
+     "population": 4239,
+     "registeredBodies": 4238,
+     "gap": 1
+    },
+    {
+     "day": 485,
+     "population": 4244,
+     "registeredBodies": 4243,
+     "gap": 1
+    },
+    {
+     "day": 486,
+     "population": 4252,
+     "registeredBodies": 4251,
+     "gap": 1
+    },
+    {
+     "day": 487,
+     "population": 4263,
+     "registeredBodies": 4261,
+     "gap": 2
+    },
+    {
+     "day": 488,
+     "population": 4269,
+     "registeredBodies": 4267,
+     "gap": 2
+    },
+    {
+     "day": 489,
+     "population": 4277,
+     "registeredBodies": 4274,
+     "gap": 3
+    },
+    {
+     "day": 490,
+     "population": 4281,
+     "registeredBodies": 4280,
+     "gap": 1
+    },
+    {
+     "day": 512,
+     "population": 4415,
+     "registeredBodies": 4414,
+     "gap": 1
+    },
+    {
+     "day": 517,
+     "population": 4441,
+     "registeredBodies": 4440,
+     "gap": 1
+    },
+    {
+     "day": 518,
+     "population": 4449,
+     "registeredBodies": 4447,
+     "gap": 2
+    },
+    {
+     "day": 519,
+     "population": 4455,
+     "registeredBodies": 4453,
+     "gap": 2
+    },
+    {
+     "day": 520,
+     "population": 4461,
+     "registeredBodies": 4460,
+     "gap": 1
+    },
+    {
+     "day": 526,
+     "population": 4505,
+     "registeredBodies": 4501,
+     "gap": 4
+    },
+    {
+     "day": 527,
+     "population": 4515,
+     "registeredBodies": 4510,
+     "gap": 5
+    },
+    {
+     "day": 528,
+     "population": 4524,
+     "registeredBodies": 4521,
+     "gap": 3
+    },
+    {
+     "day": 529,
+     "population": 4534,
+     "registeredBodies": 4531,
+     "gap": 3
+    },
+    {
+     "day": 530,
+     "population": 4543,
+     "registeredBodies": 4540,
+     "gap": 3
+    },
+    {
+     "day": 531,
+     "population": 4555,
+     "registeredBodies": 4553,
+     "gap": 2
+    },
+    {
+     "day": 532,
+     "population": 4566,
+     "registeredBodies": 4561,
+     "gap": 5
+    },
+    {
+     "day": 533,
+     "population": 4577,
+     "registeredBodies": 4571,
+     "gap": 6
+    },
+    {
+     "day": 534,
+     "population": 4586,
+     "registeredBodies": 4580,
+     "gap": 6
+    },
+    {
+     "day": 535,
+     "population": 4593,
+     "registeredBodies": 4586,
+     "gap": 7
+    },
+    {
+     "day": 536,
+     "population": 4600,
+     "registeredBodies": 4592,
+     "gap": 8
+    },
+    {
+     "day": 537,
+     "population": 4609,
+     "registeredBodies": 4599,
+     "gap": 10
+    },
+    {
+     "day": 538,
+     "population": 4620,
+     "registeredBodies": 4607,
+     "gap": 13
+    },
+    {
+     "day": 539,
+     "population": 4634,
+     "registeredBodies": 4619,
+     "gap": 15
+    },
+    {
+     "day": 540,
+     "population": 4648,
+     "registeredBodies": 4631,
+     "gap": 17
+    },
+    {
+     "day": 541,
+     "population": 4663,
+     "registeredBodies": 4661,
+     "gap": 2
+    },
+    {
+     "day": 542,
+     "population": 4669,
+     "registeredBodies": 4667,
+     "gap": 2
+    },
+    {
+     "day": 543,
+     "population": 4583,
+     "registeredBodies": 4581,
+     "gap": 2
+    },
+    {
+     "day": 544,
+     "population": 4599,
+     "registeredBodies": 4596,
+     "gap": 3
+    },
+    {
+     "day": 545,
+     "population": 4613,
+     "registeredBodies": 4610,
+     "gap": 3
+    },
+    {
+     "day": 546,
+     "population": 4621,
+     "registeredBodies": 4620,
+     "gap": 1
+    },
+    {
+     "day": 547,
+     "population": 4632,
+     "registeredBodies": 4630,
+     "gap": 2
+    },
+    {
+     "day": 548,
+     "population": 4642,
+     "registeredBodies": 4640,
+     "gap": 2
+    },
+    {
+     "day": 549,
+     "population": 4652,
+     "registeredBodies": 4650,
+     "gap": 2
+    },
+    {
+     "day": 550,
+     "population": 4662,
+     "registeredBodies": 4661,
+     "gap": 1
+    },
+    {
+     "day": 551,
+     "population": 4673,
+     "registeredBodies": 4672,
+     "gap": 1
+    },
+    {
+     "day": 552,
+     "population": 4682,
+     "registeredBodies": 4681,
+     "gap": 1
+    },
+    {
+     "day": 553,
+     "population": 4689,
+     "registeredBodies": 4688,
+     "gap": 1
+    },
+    {
+     "day": 554,
+     "population": 4696,
+     "registeredBodies": 4695,
+     "gap": 1
+    },
+    {
+     "day": 555,
+     "population": 4708,
+     "registeredBodies": 4707,
+     "gap": 1
+    },
+    {
+     "day": 556,
+     "population": 4722,
+     "registeredBodies": 4720,
+     "gap": 2
+    },
+    {
+     "day": 557,
+     "population": 4729,
+     "registeredBodies": 4727,
+     "gap": 2
+    },
+    {
+     "day": 558,
+     "population": 4735,
+     "registeredBodies": 4733,
+     "gap": 2
+    },
+    {
+     "day": 559,
+     "population": 4739,
+     "registeredBodies": 4738,
+     "gap": 1
+    },
+    {
+     "day": 560,
+     "population": 4748,
+     "registeredBodies": 4747,
+     "gap": 1
+    },
+    {
+     "day": 569,
+     "population": 4810,
+     "registeredBodies": 4809,
+     "gap": 1
+    },
+    {
+     "day": 570,
+     "population": 4819,
+     "registeredBodies": 4818,
+     "gap": 1
+    },
+    {
+     "day": 572,
+     "population": 4835,
+     "registeredBodies": 4834,
+     "gap": 1
+    },
+    {
+     "day": 573,
+     "population": 4846,
+     "registeredBodies": 4845,
+     "gap": 1
+    },
+    {
+     "day": 574,
+     "population": 4856,
+     "registeredBodies": 4854,
+     "gap": 2
+    },
+    {
+     "day": 575,
+     "population": 4865,
+     "registeredBodies": 4862,
+     "gap": 3
+    },
+    {
+     "day": 576,
+     "population": 4871,
+     "registeredBodies": 4869,
+     "gap": 2
+    },
+    {
+     "day": 590,
+     "population": 4911,
+     "registeredBodies": 4910,
+     "gap": 1
+    },
+    {
+     "day": 591,
+     "population": 4920,
+     "registeredBodies": 4918,
+     "gap": 2
+    },
+    {
+     "day": 592,
+     "population": 4933,
+     "registeredBodies": 4930,
+     "gap": 3
+    },
+    {
+     "day": 593,
+     "population": 4940,
+     "registeredBodies": 4937,
+     "gap": 3
+    },
+    {
+     "day": 594,
+     "population": 4957,
+     "registeredBodies": 4953,
+     "gap": 4
+    },
+    {
+     "day": 595,
+     "population": 4965,
+     "registeredBodies": 4962,
+     "gap": 3
+    },
+    {
+     "day": 596,
+     "population": 4973,
+     "registeredBodies": 4970,
+     "gap": 3
+    },
+    {
+     "day": 597,
+     "population": 4983,
+     "registeredBodies": 4979,
+     "gap": 4
+    },
+    {
+     "day": 598,
+     "population": 4995,
+     "registeredBodies": 4989,
+     "gap": 6
+    },
+    {
+     "day": 599,
+     "population": 5004,
+     "registeredBodies": 4997,
+     "gap": 7
+    },
+    {
+     "day": 600,
+     "population": 5014,
+     "registeredBodies": 5005,
+     "gap": 9
+    },
+    {
+     "day": 601,
+     "population": 5020,
+     "registeredBodies": 5019,
+     "gap": 1
+    },
+    {
+     "day": 605,
+     "population": 5020,
+     "registeredBodies": 5018,
+     "gap": 2
+    },
+    {
+     "day": 606,
+     "population": 5028,
+     "registeredBodies": 5026,
+     "gap": 2
+    },
+    {
+     "day": 607,
+     "population": 5037,
+     "registeredBodies": 5035,
+     "gap": 2
+    },
+    {
+     "day": 608,
+     "population": 5047,
+     "registeredBodies": 5045,
+     "gap": 2
+    },
+    {
+     "day": 609,
+     "population": 5060,
+     "registeredBodies": 5058,
+     "gap": 2
+    },
+    {
+     "day": 610,
+     "population": 5068,
+     "registeredBodies": 5067,
+     "gap": 1
+    },
+    {
+     "day": 611,
+     "population": 5078,
+     "registeredBodies": 5077,
+     "gap": 1
+    },
+    {
+     "day": 612,
+     "population": 5090,
+     "registeredBodies": 5088,
+     "gap": 2
+    },
+    {
+     "day": 613,
+     "population": 5095,
+     "registeredBodies": 5093,
+     "gap": 2
+    },
+    {
+     "day": 614,
+     "population": 5102,
+     "registeredBodies": 5100,
+     "gap": 2
+    },
+    {
+     "day": 615,
+     "population": 5059,
+     "registeredBodies": 5057,
+     "gap": 2
+    },
+    {
+     "day": 616,
+     "population": 5070,
+     "registeredBodies": 5065,
+     "gap": 5
+    },
+    {
+     "day": 617,
+     "population": 5056,
+     "registeredBodies": 5051,
+     "gap": 5
+    },
+    {
+     "day": 618,
+     "population": 5069,
+     "registeredBodies": 5061,
+     "gap": 8
+    },
+    {
+     "day": 619,
+     "population": 5081,
+     "registeredBodies": 5070,
+     "gap": 11
+    },
+    {
+     "day": 620,
+     "population": 5092,
+     "registeredBodies": 5080,
+     "gap": 12
+    },
+    {
+     "day": 621,
+     "population": 5103,
+     "registeredBodies": 5102,
+     "gap": 1
+    },
+    {
+     "day": 622,
+     "population": 5115,
+     "registeredBodies": 5113,
+     "gap": 2
+    },
+    {
+     "day": 623,
+     "population": 5128,
+     "registeredBodies": 5127,
+     "gap": 1
+    },
+    {
+     "day": 624,
+     "population": 5138,
+     "registeredBodies": 5136,
+     "gap": 2
+    },
+    {
+     "day": 625,
+     "population": 5144,
+     "registeredBodies": 5142,
+     "gap": 2
+    },
+    {
+     "day": 626,
+     "population": 5152,
+     "registeredBodies": 5150,
+     "gap": 2
+    },
+    {
+     "day": 627,
+     "population": 5158,
+     "registeredBodies": 5157,
+     "gap": 1
+    }
+   ],
+   "mode": "record-red-gaps",
+   "definition": "Sum across village npcPids of entries found in players. Not a unique census of all player objects or proof of physical disappearance; identity membership is a separate audit."
+  }
+ }
+}

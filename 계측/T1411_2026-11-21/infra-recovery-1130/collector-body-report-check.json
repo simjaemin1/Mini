@@ -1,0 +1,15 @@
+{
+ "kind": "collector-report-mode-read-only-check",
+ "closedPrefix": 700,
+ "actualTarget": 730,
+ "completedShorterWorldCreated": false,
+ "worldsLaunched": 0,
+ "productFilesChanged": 0,
+ "reportCommandExit": 0,
+ "allPreviousSummaryFieldsEqual": true,
+ "bothRegisteredBodyAuditsRED": true,
+ "actualSixOutcomeCheck": false,
+ "sourceSummarySha256": "efa4bb880098171a9ddc7cfcfe86b88c3cc1b710cb54a74fab6da3b605822d29",
+ "auditModuleSha256": "03010636079e7753a92b8ec88d882dbe0721ff33548c0ad4361ba70d639a1b33",
+ "scope": "Closed same-run700 view only; validates added report mode without changing old results or final strict-mode enforcement."
+}
