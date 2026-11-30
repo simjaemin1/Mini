@@ -1,0 +1,49 @@
+{
+ "kind": "detached-infrastructure-resume",
+ "observedAt": "2026-11-30T11:06:02.538993+00:00",
+ "newSession": true,
+ "stdin": "DEVNULL",
+ "tasks": [
+  {
+   "role": "campaign",
+   "pid": 940,
+   "command": [
+    "python3",
+    "/workspace/Mini/scripts/t1411-campaign.py",
+    "--root",
+    "/tmp/t1411",
+    "--repo",
+    "/workspace/Mini",
+    "--resume"
+   ],
+   "log": "/tmp/t1411/campaign-recovered-11-host.log"
+  },
+  {
+   "role": "backup",
+   "pid": 941,
+   "command": [
+    "python3",
+    "/workspace/Mini/scripts/t1411-watch.py",
+    "--runs",
+    "/tmp/t1411/worlds",
+    "--out",
+    "/workspace/scratch/t1411"
+   ],
+   "log": "/tmp/t1411/backup-recovered-11-host.log"
+  },
+  {
+   "role": "finisher",
+   "pid": 942,
+   "command": [
+    "python3",
+    "/workspace/Mini/scripts/t1411-finish.py",
+    "--root",
+    "/tmp/t1411",
+    "--repo",
+    "/workspace/Mini",
+    "--wait"
+   ],
+   "log": "/tmp/t1411/finisher-recovered-11-host.log"
+  }
+ ]
+}

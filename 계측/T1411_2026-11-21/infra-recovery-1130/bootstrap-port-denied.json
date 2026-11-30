@@ -1,0 +1,45 @@
+{
+ "kind": "sandbox-bootstrap-local-port-denial",
+ "nativeWorldsStarted": 0,
+ "productOutcomesCounted": 0,
+ "scope": "All wrapper exit1 files and EPERM logs preserved; failure occurs at freePort before spawn. Restore prior campaign and unchanged canonical checkpoints for host-permitted launch.",
+ "archive": "/workspace/scratch/t1411/interruptions/20261130T110320Z/bootstrap-port-denied",
+ "cases": {
+  "ON-1020": {
+   "wrapperExit": {
+    "exit": 1
+   },
+   "checkpoint": 710,
+   "nativeSegmentArtifacts": 0,
+   "observedDailyRows": 0,
+   "reason": "freePort/listen EPERM before native zone spawn"
+  },
+  "OFF-1020": {
+   "wrapperExit": {
+    "exit": 1
+   },
+   "checkpoint": 700,
+   "nativeSegmentArtifacts": 0,
+   "observedDailyRows": 0,
+   "reason": "freePort/listen EPERM before native zone spawn"
+  },
+  "ON-7": {
+   "wrapperExit": {
+    "exit": 1
+   },
+   "checkpoint": 0,
+   "nativeSegmentArtifacts": 0,
+   "observedDailyRows": 0,
+   "reason": "freePort/listen EPERM before native zone spawn"
+  },
+  "OFF-7": {
+   "wrapperExit": {
+    "exit": 1
+   },
+   "checkpoint": 0,
+   "nativeSegmentArtifacts": 0,
+   "observedDailyRows": 0,
+   "reason": "freePort/listen EPERM before native zone spawn"
+  }
+ }
+}

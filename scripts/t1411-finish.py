@@ -77,6 +77,8 @@ def main():
     shutil.copyfile(root/'campaign.json', out/'campaign.json')
     failed = [n for n in names if summary[n]['failed']]
     identity_red = [n for n in names if summary[n].get('residentLinkAudit', {}).get('passed') is False]
+    body_count_red = [n for n in names if summary[n].get('minBodyRatio') is not None
+                      and summary[n]['minBodyRatio'] < 1]
     campaign = read(root/'campaign.json')
     recoveries = {n: e.get('infrastructureResumes', []) for n, e in campaign['worlds'].items() if e.get('infrastructureResumes')}
     recovery_count = sum(len(entries) for entries in recoveries.values())
@@ -91,6 +93,13 @@ def main():
     for name in names:
         r = summary[name]
         text.append('| '+' | '.join(map(str, [name, r['days'], r['done'], r['failed'], fmt(r.get('pop')), fmt(r.get('cpuMeanAll'))]))+' |')
+    if body_count_red:
+        text += ['\n**전체 몸 수/인구 점검 빨강**: 몸 상한 없음과 실제 몸 수가 인구 이상인지 여부는 별도다. '
+                 '아래는 매일 전체 합계의 최솟비/최대 부족이며 마을별 사람 ID 누락과도 구분한다. '
+                 '관측된 부족을 고침 전/후의 인과 효과나 해결 완료로 보고하지 않는다.\n',
+                 '| 팔 | 몸/인구 최솟비 | 최대 몸 부족 |', '|---|---:|---:|']
+        for name in names:
+            text.append('| '+name+' | '+fmt(summary[name].get('minBodyRatio'))+' | '+fmt(summary[name].get('maxBodyGap'))+' |')
     if identity_red:
         text += ['\n**마을 사람 ID 연결 점검 빨강**: 집계는 `--report-link-gaps`로 실제 결과와 빨강 관측을 함께 보존했다. '
                  '기본 엄격 검사는 유지하며 이 모드에서도 passed=false다. 정상 프로세스 종료와 ID 연결 검사는 별도다.\n',
@@ -129,7 +138,8 @@ def main():
                 '잔여 꼭대기 메인 몸/걸음 준비/공간 색인 · 두 해 3시드 실제 결과 §5 · '
                 f'종료 실패 {len(failed)}/6 · 환경 복구 이력 {recovery_count}건(팔별) · 완공 0·끔비 원표 §5 · 지문 100/100 · '
                 '끈 판 1/1(경제·생활층 400/400) · 하네스 14종 초록 · 미끼 2/2 · '
-                f'마을 ID 연결 빨강 {len(identity_red)}팔 · 회부 {1 if identity_red else 0} · 기본 켬 채택 요청 0')
+                f'전체 몸 수 빨강 {len(body_count_red)}팔 · 마을 ID 연결 빨강 {len(identity_red)}팔 · '
+                f'회부 {1 if identity_red or body_count_red else 0} · 기본 켬 채택 요청 0')
     body = '\n'.join(lines)+'\n'
     body = body.replace('## 0. 진행 상태', '## 0. 결과 상태')
     body = body.replace('제품 후보 `768d740b0` 고정 · 아직 완료/채택 보고가 아님',
