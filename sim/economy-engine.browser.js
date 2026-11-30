@@ -19776,11 +19776,13 @@ function _t1398ExportSmiths(v) {
 //     그 칼이 실제로 실려 나가는지는 안 본다 → 시드 42 임업2 부은 청동 674 · 내보낸 무기 0 · 끝에 쥔 청동 290 · 전사 7(T1449 §3 · 회부 2).
 //   ① 켬: 한 자루 더 부을 값 = 순수출가 × e^(−W ÷ `EXPAND_PAYBACK_DAYS`) — W = 그 칼이 팔릴 때까지의 날(그 마을이 겪은 대로):
 //     못 판 칼 U = 곳간 청동 근접검(T1344 장부 `_t1344BronzeStock` — 사 온 · 노획 칼 포함 · 아래 ②) − 쥘 사람(전사 · `t1449ChampSlots` — 값 주조와 같은 술어) · 0 밑은 0.
-//     겪은 판 빠르기 λ = 못 판 칼을 쥔 날에 이 마을이 교역으로 판 무기(낱개 — 캐러밴이 싣는 그 짐 · 받는 마을에 닿을 때 · 되사 가는 짐은 값을 받은 때) ÷ 그 날 —
-//       날마다 그날 못 판 칼 몫 min(1, U)(한 자루 밑이면 그만큼만)으로 둘 다 센다(`_t1532Sold` · `_t1532Held` 누계).
-//       무기 낱개로 세는 까닭: 교역 짐은 무기 한 칸(석검 · 동검 섞음 · 값표 값 하나)이라 그 마을 칼이 팔려 나가는 빠르기 = 그 마을 무기가 실려 나가는 빠르기다.
-//       청동 몫만큼만 세면(곳간 섞음 비례) 석검 곳간이 큰 마을은 무기를 날마다 팔아도 "안 팔린다"로 읽힌다(진단 — 시드 42 광산5: 하루 무기 하나꼴로 파는데
-//       넘긴 청동 0.014 · 값 몫 0.002 → 주석을 한 덩이도 안 캔다 · 보고 §1).
+//     겪은 판 빠르기 λ = 못 판 칼을 쥐고 무기를 내놓은 날에 이 마을이 교역으로 판 무기(낱개 — 캐러밴이 싣는 그 짐 · 받는 마을에 닿을 때 · 되사 가는 짐은
+//       값을 받은 때) ÷ 그 날 — 날마다 그날 못 판 칼 몫 min(1, U)(한 자루 밑이면 그만큼만)으로 둘 다 센다(`_t1532Sold` · `_t1532Held` 누계).
+//       내놓은 날 = 그 마을 수출 후보에 무기가 선 날(v2 `_exportCandidatesV2` 그 규칙 — 곳간이 유보 + 사람 × 0.1 을 넘은 날 · 세계 함수 `t1532OfferFn` · 새 규칙 0).
+//       내놓지 않은 날은 겪은 날이 아니다 — 유보를 채우는 동안의 칼은 팔려고 내놓은 칼이 아니다(그 날을 "안 팔렸다"로 세면 유보 밑에서 멈춰 영영 못 내놓는다 —
+//       진단: 시드 42 광산5 첫 300날 곳간 40 · 판 무기 0.3 → 값 몫 0 · T1449 판에서는 날 200 부터 무기를 팔았다 · 보고 §1).
+//       무기 낱개로 세는 까닭: 교역 짐은 무기 한 칸(석검 · 동검 섞음 · 값표 값 하나)이라 그 마을 칼이 팔려 나가는 빠르기 = 그 마을 무기가 실려 나가는 빠르기다
+//       (청동 몫만큼만 세면 곳간 섞음 비례라 석검 곳간이 큰 마을은 무기를 팔아도 "안 팔린다"로 읽힌다).
 //     W = (U + 1) ÷ λ — 쌓인 칼이 먼저 나가고 이 칼은 그 뒤다. 값 깎기 = 그 날 뒤에 받는 값을 지금 값으로(할인율 역수 365 — 개간 투자가 쓰는 경제 표준 상수 그대로 · 새 수 0).
 //     U 가 한 자루씩 쌓이면 값이 이어서 준다(계단 0). 못 판 칼을 쥔 날이 있는데 한 자루도 못 넘겼으면 λ = 0 → 값 0(못 판 재고가 곧 "안 팔린다"는 증거 —
 //     팔리면 그 빠르기로 다시 붓는다). 못 판 칼을 쥔 날이 아직 없으면 깎지 않는다(증거 0 — 종전 값).
@@ -19814,8 +19816,9 @@ function _t1532Take(v) {   // 하루 끝 섞음 앞 — 그날 들어온 근접�
   if (s > 0) { v._swordMadeToday = (v._swordMadeToday || 0) + s; v._t1344BzT = (v._t1344BzT || 0) + z; }
   v._t1532SwIn = 0; v._t1532BzIn = 0;
 }
-function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 못 판 칼을 쥔 날(몫 m = min(1, U))과 그날 판 무기(× m)를 누계에 · 오늘 판 칸은 늘 0 으로
-  const m = Math.min(1, t1532Unsold(v)), out = v._t1532OutT || 0;
+function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 못 판 칼을 쥐고 무기를 내놓은 날(몫 m = min(1, U))과 그날 판 무기(× m)를 누계에 · 오늘 판 칸은 늘 0 으로
+  const off = v._world && typeof v._world.t1532OfferFn === 'function' ? v._world.t1532OfferFn(v) > 0 : false;
+  const m = off ? Math.min(1, t1532Unsold(v)) : 0, out = v._t1532OutT || 0;
   if (m > 0) { v._t1532Held = (v._t1532Held || 0) + m; v._t1532Sold = (v._t1532Sold || 0) + out * m; }
   v._t1532OutT = 0;
 }
@@ -25096,6 +25099,13 @@ function netExportValue(world, from, res, room) {
 // =============================================================================
 // 7. main
 // =============================================================================
+//   ★[T1532] 그 마을이 오늘 내놓은 무기 낱개(수출 후보 `_exportCandidatesV2` 의 무기 칸 — 곳간 − 유보 · 문턱 밑이면 0 · 읽기만 · 마을 칸 0) — v1 수출 주조의
+//     겪은 날(`_t1532Held`)이 이 함수로 "무기를 내놓은 날"만 센다(세계 함수 `t1532OfferFn` · 켬만 단다 · `_t1333CanExport` 와 같은 부름).
+function t1532Offered(v) {
+  if (!v || !v.npcs || !v.npcs.length) return 0;
+  for (const c of _exportCandidatesV2({ v }, Math.max(1, v.npcs.length))) if (c.res === 'weapon') return c.surplus;
+  return 0;
+}
 //   ★[T1333 ⓐ] 그 마을이 오늘 내보낼 수 있는 재화(수출 후보 `_exportCandidatesV2` — 읽기만 · 마을-날마다 한 번 셈 · 마을 칸 0)
 const _t1333Exp = new WeakMap();
 function _t1333CanExport(v, res) {
@@ -25115,7 +25125,8 @@ function _attachNetExportFnV2(world) {   // ★줄 글자 그대로(test-t1333-a
 function attachWorldFnsV2(world, which) {
   if (!which || which === 'price') _attachPriceFnV2(world);
   if (!which || which === 'netExport') _attachNetExportFnV2(world);
-  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다 · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
+  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다
+  if (!which && v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 되살린 세계에도 — 무기를 내놓은 날(켬만 · 끔 = 칸 없음) · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
   return world;
 }
 function createWorldV2(opts = {}) {
@@ -25131,6 +25142,7 @@ function createWorldV2(opts = {}) {
   //     (랩 날 30: 쥔 마을 셋 대장장이 주조비 0.05 ~ 0.38 → 1.9 ~ 2.8 · 석공 0.3 ~ 0.8). 끔 = 앞 항 거짓 = 종전 함수 그대로.
   attachWorldFnsV2(world, 'netExport');
   if (v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[T1407 ㉡] 켬만 — 수식 세계 광부의 원석 값(쓸 곳 + 팔 곳 · 위 `t1407OreWorth`) · 끔 = 칸 없음(종전)
+  if (v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 켬만 — 수출 주조가 겪은 날로 세는 "무기를 내놓은 날"(위 `t1532Offered`) · 끔 = 칸 없음(종전)
   // 직업 전환 빈도 21일 — 변동 줄여 안정성 ↑. (30일로 늘리니 반응 느려 기근↑→crisis-mode↑ 역효과 확인, 21 유지)
   world.autoSwitchInterval = 21;
   return world;
@@ -25362,6 +25374,7 @@ module.exports = {
   computeShadowPrices,
   t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
+  t1532Offered,   // ★[T1532] 오늘 내놓은 무기(하네스)
   netExportValue, FORWARD_PRICE_MARGIN_NEV,   // ★배합↔교역 통합(2026-08-02c) — 하네스가 산술을 직접 재게 노출
   haulMul, HORSE_HAUL_MUL, TRANSPORT_COST_PER_1000,   // ★말 사역(2026-08-02e ⑥) — 시대 전/후 비트 동일 검증용
   computeVillageStats,
