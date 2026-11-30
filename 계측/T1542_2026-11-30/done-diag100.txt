@@ -1,0 +1,11 @@
+hunt-1020 0 777
+hunt-7 0 812
+fish-1020 0 874
+huntc-1020 0 916
+fish-7 0 689
+hunt-42 0 650
+huntc-7 0 776
+huntc-42 0 689
+fish-42 0 377
+fish16-1020 0 373
+done
