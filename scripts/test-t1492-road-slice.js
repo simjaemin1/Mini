@@ -26,6 +26,7 @@ const fs = require('fs');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const RFILE = path.join(ROOT, 'server', 'road-rule.js'), VFILE = path.join(ROOT, 'server', 'villages.js'), ZFILE = path.join(ROOT, 'server', 'zone.js');
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다
 const BAITS = {
   oneTick: { file: RFILE, at: ['function _yo(Y, w) { if (!Y || !(Y.b > 0)) return false;', 'function _yo(Y, w) { return false; /* 미끼 ㉠ */ if (!Y || !(Y.b > 0)) return false;'] },
   cutIn: { file: ZFILE, at: ['function _t1492Ahead(player, job) {   // ① 남의 확인 중 조각(미리보기 아님)과 칸을 나누나', 'function _t1492Ahead(player, job) { return false; /* 미끼 ㉡ */'] },
@@ -252,12 +253,13 @@ ok(!!(Sv && !Sv.err && Sv.r && Sv.r.saved.includes('test_A') && Sv.r.back === tr
 const G1 = run('--zone', 'grudge', '-', Object.assign({}, ON, { T1470_ROAD_PIN: '1', T1447_PERSON_GRUDGE: '1' })), G0 = run('--zone', 'grudge', '-', Object.assign({}, ON, { T1470_ROAD_PIN: '1' }));
 ok(!!(G1 && !G1.err && G1.r && G1.r.hit && G1.r.why === 'close' && G1.r.grudgeOn && G1.r.vp === 0 && G1.r.harm >= 1 && G0 && !G0.err && G0.r && G0.r.hit && G0.r.why === 'close' && !G0.r.grudgeOn && G0.r.vp > 0),
   '⑧ T1470 회부 1 — 길이 지나는 칸의 닫는 조각을 캐러밴이 부수면 T1447 켬 = 원한(벌점 0) · 끔 = 벌점', JSON.stringify({ on: G1.err || G1.r, off: G0.err || G0.r }));
-//   미끼
+//   미끼(바꾼 자리 = 원본 글자에서 앵커가 나온 수 — 꼭 1)
+const nB = (k) => fs.readFileSync(BAITS[k].file, 'utf8').split(BAITS[k].at[0]).length - 1;
 const b1 = run('--vil', 'eq', 'oneTick', ON), b2 = run('--zone', 'overlap', 'cutIn', ON), b3 = run('--vil', 'wall', 'stale', ON), b4 = run('--vil', 'eq', 'drop', ON), b5 = run('--vil', 'off', 'offOn', OFF);
-ok(!b1.baitErr && !mYield(b1), '미끼 ㉠ 한 몫에 다 도는 사본(생성기가 안 선다) → ② 빨강', b1.baitErr || JSON.stringify(b1.st || b1.err));
-ok(!b2.baitErr && !mOv(b2), '미끼 ㉡ 확인 중에 남이 끼어드는 사본 → ⑤ 빨강', b2.baitErr || JSON.stringify(b2.r || b2.err));
-ok(!b3.baitErr && !mWall(b3, Fr), '미끼 ㉢ 도는 도중 벽이 섰는데 옛 답을 주는 사본 → ③ 빨강', b3.baitErr || JSON.stringify(b3.b ? [b3.at, b3.b.v, b3.fresh && b3.fresh.v] : b3.err));
-ok(!b4.baitErr && !mEq(b4), '미끼 ㉣ 답이 T1466 과 다른 사본(몫이 다한 일을 줄에서 놓친다) → ① 빨강', b4.baitErr || JSON.stringify((b4.rows || []).map((r) => r.same)));
-ok(!b5.baitErr && !mOff(b5), '미끼 ㉤ 끔에서도 켬 칸이 서는 사본 → ④ 빨강', b5.baitErr || JSON.stringify(b5.st || b5.err));
+ok(!b1.baitErr && nB('oneTick') === 1 && !mYield(b1), '미끼 ㉠ 한 몫에 다 도는 사본(생성기가 안 선다) → ② 빨강', b1.baitErr || `바꾼 자리 ${nB('oneTick')} · ${JSON.stringify(b1.st || b1.err)}`);
+ok(!b2.baitErr && nB('cutIn') === 1 && !mOv(b2), '미끼 ㉡ 확인 중에 남이 끼어드는 사본 → ⑤ 빨강', b2.baitErr || `바꾼 자리 ${nB('cutIn')} · ${JSON.stringify(b2.r || b2.err)}`);
+ok(!b3.baitErr && nB('stale') === 1 && !mWall(b3, Fr), '미끼 ㉢ 도는 도중 벽이 섰는데 옛 답을 주는 사본 → ③ 빨강', b3.baitErr || `바꾼 자리 ${nB('stale')} · ${JSON.stringify(b3.b ? [b3.at, b3.b.v, b3.fresh && b3.fresh.v] : b3.err)}`);
+ok(!b4.baitErr && nB('drop') === 1 && !mEq(b4), '미끼 ㉣ 답이 T1466 과 다른 사본(몫이 다한 일을 줄에서 놓친다) → ① 빨강', b4.baitErr || `바꾼 자리 ${nB('drop')} · ${JSON.stringify((b4.rows || []).map((r) => r.same))}`);
+ok(!b5.baitErr && nB('offOn') === 1 && !mOff(b5), '미끼 ㉤ 끔에서도 켬 칸이 서는 사본 → ④ 빨강', b5.baitErr || `바꾼 자리 ${nB('offOn')} · ${JSON.stringify(b5.st || b5.err)}`);
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
