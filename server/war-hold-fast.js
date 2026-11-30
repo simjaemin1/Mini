@@ -9,7 +9,7 @@ function create(state, cellPx) {
     const d = state.deps;
     if (!epoch || epoch.rect !== state._warRectCells || epoch.terr !== state._warTerrMemo || epoch.tree !== state._warTreeMemo || epoch.no !== state._warNoCollide || epoch.stand !== d.standCellNear || epoch.terrain !== d.isTerrainBlockedLocal || epoch.trees !== d.treeCellBlocked) {
       epoch = { rect:state._warRectCells, terr:state._warTerrMemo, tree:state._warTreeMemo, no:state._warNoCollide,
-        stand:d.standCellNear, terrain:d.isTerrainBlockedLocal, trees:d.treeCellBlocked, closed:new Set() };
+        stand:d.standCellNear, terrain:d.isTerrainBlockedLocal, trees:d.treeCellBlocked, token:{}, closed:new Set() };
       stats.generation++;
     }
     return epoch;
@@ -38,8 +38,8 @@ function create(state, cellPx) {
     // ask the original path rather than making an unverifiable cache promise.
     if (!body || !gen.rect || gen.no) { stats.solve++; return slow(tx,ty); }
     const old=bodies.get(body);
-    if(old && old.gen===gen && Object.is(old.tx,tx) && Object.is(old.ty,ty) && (!reuse || reuse(old.meta,tx,ty))) { stats.hit++; return {...old.answer}; }
-    stats.solve++; const answer=slow(tx,ty);bodies.set(body,{gen,tx,ty,answer:{...answer},meta:slow.meta});return answer;
+    if(old && old.gen===gen.token && Object.is(old.tx,tx) && Object.is(old.ty,ty) && (!reuse || reuse(old.meta,tx,ty))) { stats.hit++; return {...old.answer}; }
+    stats.solve++; const answer=slow(tx,ty);bodies.set(body,{gen:gen.token,tx,ty,answer:{...answer},meta:slow.meta});return answer;
   }
   return { target, index, stats };
 }

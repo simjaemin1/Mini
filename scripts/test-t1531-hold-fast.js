@@ -48,7 +48,7 @@ function worldTest(M) {
 }
 worldTest(Fast);
 // 미끼 · 바꾼 자리: the actual product copy ignores the saved epoch.
-check('미끼 · 바꾼 자리: stale-world product copy is assert-red',()=>assert.throws(()=>worldTest(mutant('old.gen===gen','true')),e=>e.code==='ERR_ASSERTION'&&e.message.includes('stale-world memo equality')));
+check('미끼 · 바꾼 자리: stale-world product copy is assert-red',()=>assert.throws(()=>worldTest(mutant('old.gen===gen.token','true')),e=>e.code==='ERR_ASSERTION'&&e.message.includes('stale-world memo equality')));
 // 미끼 · 바꾼 자리: the actual product copy shifts its solved answer one cell.
 const wrong=mutant('return answer;','return {x:answer.x+1,y:answer.y};');
 check('미끼 · 바꾼 자리: different-fast-answer product copy is assert-red',()=>assert.throws(()=>worldTest(wrong),e=>e.code==='ERR_ASSERTION'&&e.message.includes('stale-world memo equality')));
