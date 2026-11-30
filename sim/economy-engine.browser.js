@@ -19680,7 +19680,8 @@ function _t1398ExportSmiths(v) {
 //   ① 켬: 한 자루 더 부을 값 = 순수출가 × e^(−W ÷ `EXPAND_PAYBACK_DAYS`) — W = 그 칼이 팔릴 때까지의 날(그 마을이 겪은 대로):
 //     못 판 칼 U = 곳간 청동 근접검(T1344 장부 `_t1344BronzeStock` — 사 온 · 노획 칼 포함 · 아래 ②) − 쥘 사람(전사 · `t1449ChampSlots` — 값 주조와 같은 술어) · 0 밑은 0.
 //     겪은 판 빠르기 λ = 못 판 칼을 쥐고 무기를 내놓은 날에 이 마을이 교역으로 판 무기(낱개 — 캐러밴이 싣는 그 짐 · 받는 마을에 닿을 때 · 되사 가는 짐은
-//       값을 받은 때) ÷ 그 날 — 날마다 그날 못 판 칼 몫 min(1, U)(한 자루 밑이면 그만큼만)으로 둘 다 센다(`_t1532Sold` · `_t1532Held` 누계).
+//       값을 받은 때) ÷ 그 날 — 날마다 그날을 들어온 몫(어제 끝 못 판 칼 몫 min(1, U) — 한 자루 밑이면 그만큼만)으로 둘 다 센다(`_t1532Sold` · `_t1532Held` 누계 ·
+//       판 날은 곳간이 비어 끝 몫이 0 이 되기 쉬워 끝 몫으로 세면 판 날이 빠진다 — 진단 시드 42 광산5 날 200 ~ 240 무기 28 → 0 을 팔았는데 판 누계 0).
 //       내놓은 날 = 그 마을 수출 후보에 무기가 선 날(v2 `_exportCandidatesV2` 그 규칙 — 곳간이 유보 + 사람 × 0.1 을 넘은 날 · 세계 함수 `t1532OfferFn` · 새 규칙 0).
 //       내놓지 않은 날은 겪은 날이 아니다 — 유보를 채우는 동안의 칼은 팔려고 내놓은 칼이 아니다(그 날을 "안 팔렸다"로 세면 유보 밑에서 멈춰 영영 못 내놓는다 —
 //       진단: 시드 42 광산5 첫 300날 곳간 40 · 판 무기 0.3 → 값 몫 0 · T1449 판에서는 날 200 부터 무기를 팔았다 · 보고 §1).
@@ -19719,10 +19720,12 @@ function _t1532Take(v) {   // 하루 끝 섞음 앞 — 그날 들어온 근접�
   if (s > 0) { v._swordMadeToday = (v._swordMadeToday || 0) + s; v._t1344BzT = (v._t1344BzT || 0) + z; }
   v._t1532SwIn = 0; v._t1532BzIn = 0;
 }
-function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 못 판 칼을 쥐고 무기를 내놓은 날(몫 m = min(1, U))과 그날 판 무기(× m)를 누계에 · 오늘 판 칸은 늘 0 으로
-  const off = v._world && typeof v._world.t1532OfferFn === 'function' ? v._world.t1532OfferFn(v) > 0 : false;
-  const m = off ? Math.min(1, t1532Unsold(v)) : 0, out = v._t1532OutT || 0;
+function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 어제 끝에 못 판 칼을 쥐고 무기를 내놓았던 몫 m(그 몫으로 오늘을 들어왔다)만큼 쥔 날 · 오늘 판 무기(× m)를 누계에 ·
+  //   오늘 끝 몫을 내일 몫으로 적는다 · 오늘 판 칸은 늘 0 으로(판 날은 곳간이 비어 끝 몫이 0 이 되기 쉽다 — 들어온 몫으로 센다)
+  const m = v._t1532M || 0, out = v._t1532OutT || 0;
   if (m > 0) { v._t1532Held = (v._t1532Held || 0) + m; v._t1532Sold = (v._t1532Sold || 0) + out * m; }
+  const off = v._world && typeof v._world.t1532OfferFn === 'function' ? v._world.t1532OfferFn(v) > 0 : false;
+  v._t1532M = off ? Math.min(1, t1532Unsold(v)) : 0;
   v._t1532OutT = 0;
 }
 function derivedInputTarget(v, r) {
