@@ -69,3 +69,6 @@ _bgm_rnd/
 #   `public/assets/audio/bgm/__pycache__/` 에 생긴다(GPT R&D 착지 `462b4acc` 가 4장을 같이 커밋 · T386 발견).
 #   배포는 서버 checkout 에서 이미지를 굽는다 — 추적되면 실린다. 지키는 자: `test-assets-audit ⑧`.
 __pycache__/
+
+# 세션 번호(인계/공통.md "세션 번호" — 세션마다 다르다 · 올리지 않는다)
+.session
