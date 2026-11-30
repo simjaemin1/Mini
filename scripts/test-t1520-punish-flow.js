@@ -1,5 +1,5 @@
 // @regress
-// @bait 19
+// @bait 20
 // === scripts/test-t1520-punish-flow.js — T1520 원한과 토벌: "적으로 본다"는 선 하나 · 넘은 뒤는 연속(★재민 판정 89 · 90 · 98 · 99 · 손잡이 `T1520_PUNISH_FLOW`) ==================
 // 정본 `설계/설계_T1520_토벌흐름.md` · 운영 함수 그대로(사본 0). 날짜 · 벽시계 0(날 = 꾸민 세계 날).
 //   ㉮ 셈(`server/grudge.js` 순수 · 켬):
@@ -16,13 +16,14 @@
 //      ②d 값 단위 — 시세를 다섯 배로 해도 같은 x · 몸 수 · 한 번 치
 //      ②e 거둔 자리까지 걸어서 가는 길(몸 길 — 막힌 띠를 돌아간다 · 곧은 줄 아님)
 //      ②f 처음 막힌 날 가입을 권한다(한 번 · 켬이면 그날 몫이 장부를 먼저 세워도 — 덧붙임 넷 3 "마을이 먼저 가입을 권한다")
+//      ②g 원정 중 땅 원한이 선 아래로(코너 케이스) — 치지 않고 그 자리에서 걸어서 돌아온다 · 먹은 몫은 간 만큼 · 남은 먹을 것은 곳간으로
 //   ㉰ 존 아이(zone.js 그대로 · 꾸민 마을 셋 · 켬):
 //      ③a 거둔 것 — 멀수록 조금 작다(걸어서 가는 길로 잰다) · 영토 밖 0 · 시세 다섯 배여도 같은 원한
 //      ③b 길 막기 — 치운 품 ÷ 300(주인 없는 땅 ½ · 0.072 아님) · 돌아간 걸음 = 지나는 몸 × 더 걸은 품 · 치우면 멎는다
 //      ③c 마을 벽 — 깎은 몫 × 재료 값 ÷ 원한 1 의 값(300날) · 땅 원한은 거래를 안 막고 · 들면 지운다
 //   ㉱ 낡음 켬 존 아이 — 움집 벽 = 그 집(재료 + 다시 짓는 품 넷) × 깎은 몫 · 다 낡은 벽은 남은 체력까지만
 //   ㉲ 끔 — 원한 1 = 100날 · 길 막기 0.072 · 칸 수 명분 · T1520 셈 0
-//   미끼 열아홉(파일 안 · 자리 꼭 한 번 · 빨강 줄 단언) — 카드 할 일 6 · 덧붙임 둘 · 셋 · 넷 · 다섯의 미끼 줄 그대로 + 거리 무시.
+//   미끼 스물(파일 안 · 자리 꼭 한 번 · 빨강 줄 단언) — 카드 할 일 6 · 덧붙임 둘 · 셋 · 넷 · 다섯의 미끼 줄 그대로 + 거리 무시.
 // 실행: node scripts/test-t1520-punish-flow.js
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -45,6 +46,7 @@ const BAITS = {
   straight: { file: VFILE, at: ['L = _t1520Walk(vil.dbId, from.x, from.y, px, py)', 'L = Math.hypot(px - from.x, py - from.y)   /* 미끼 — 곧은 줄로 잰다 */'] },
   nodetour: { file: VFILE, at: ['if (!(dl > 0.5)) return 0;', 'return 0;   // 미끼 — 돌아간 걸음을 안 센다'] },
   stillblock: { file: VFILE, at: ['if (!dp.t1520PieceAlive(o.owner, o.cells, o.claim)) { _t1520Det.delete(sig);', 'if (false) { _t1520Det.delete(sig);   /* 미끼 — 치운 뒤에도 쌓인다 */'] },
+  nocalm: { file: VFILE, at: ["      if (T1520_FLOW && job.t1520 && job.t1520.by === 'npc' && vil && vil.econ && Grudge.landV(vil.econ, job.pid) < Grudge.TH) { _t1520Calm(job, vil, alive, d); continue; }", '      // 미끼 — 원정 중 선 아래로 내려가도 그대로 간다'] },
   nooffer: { file: VFILE, at: ['first = T1520_FLOW ? !(_g0 && _g0.c && _g0.c.length) : !_g0;', 'first = !_g0;   // 미끼 — 켬이면 그날 몫이 장부를 먼저 세워 처음 막힌 날을 못 알아본다(권함 0)'] },
   wantall: { file: VFILE, at: ['  const B = Grudge.pickBlocked(all, want); if (!B.length) return 0;', '  const B = Grudge.pickBlocked(all, all.length); if (!B.length) return 0;   // 미끼 — 넓힐 힘 밖의 칸까지 쌓는다'] },
   outside: { file: ZFILE, at: ['  const vil = SimVillages.villageOfCell ? SimVillages.villageOfCell(cx, cy) : null;\n  if (!vil || !vil.econ) return 0;', '  const vil = (SimVillages.villageOfCell && SimVillages.villageOfCell(cx, cy)) || (SimVillages.villageByDbId && SimVillages.villageByDbId(1));   // 미끼 — 영토 밖도 가까운 마을에\n  if (!vil || !vil.econ) return 0;'] },
@@ -215,6 +217,22 @@ function vilChild(bait, mode) {
   { const LU = V3.econ._grudgeLand.pU; let lo2 = G.TH, hi2 = 1; for (let i = 0; i < 80; i++) { const m = (lo2 + hi2) / 2; LU.v = m; const X = SV.__t1520.plan(V3, 'pU').t1520; if (X.x < X.T / 2) lo2 = m; else hi2 = m; } LU.v = (lo2 + hi2) / 2; }   // x 가 한 번 치의 가운데(속)인 높이
   PS = 1; const u1 = pick(SV.__t1520.plan(V3, 'pU')); PS = 5; const u5 = pick(SV.__t1520.plan(V3, 'pU')); PS = 1;
   out.d = { u1, u5 };
+  // ②g 원정 중 땅 원한이 선 아래로(코너 케이스) — 떠난 다음 날 잊음 · 내놓음 꼴로 0.3 → 치지 않고 그 자리에서 걸어서 돌아온다(느린 세계 — 가는 데 며칠)
+  V3.econ._grudgeLand.pU.v = 0;
+  claimRows.push({ cid: 'cG', pid: 'pG', name: 'G', kind: 'personal', state: 'active', cells: sq(609, 190, 3), vid: null }); ci();
+  V3.econ._grudgeLand.pG = { c: sq(609, 190, 3).map(([x, y]) => x + ',' + y), d0: 1, v: 0.9 };
+  { const LG = V3.econ._grudgeLand.pG, r0 = calls.raze.length, u0 = calls.unclaim.length, st0 = V3.econ.storage.food; let jg = null, calmD = null, homeD = null;
+    for (let i = 0; i < 40; i++) {
+      DAY(1, [], jg ? null : () => { LG.v = 0.9; });
+      jg = jg || SV.__t1447.jobs.find((j) => j.pid === 'pG' && j.vid === 3);
+      if (jg && jg.st === 'go' && calmD == null) LG.v = 0.3;
+      if (jg && jg.abort === 'calm' && calmD == null) calmD = i + 1;
+      if (jg && jg.st === 'done') { homeD = i + 1; break; }
+    }
+    const R = jg && jg.t1520;
+    out.g = { dep: !!jg, abort: jg ? jg.abort || null : null, calmD, homeD, arrive: jg ? (jg.arriveDay == null ? null : jg.arriveDay) : null, raze: calls.raze.slice(r0).filter(([q]) => q === 'pG').length, unclaim: calls.unclaim.slice(u0).filter(([q]) => q === 'pG').length,
+      food: R ? +R.food.toFixed(6) : null, eaten: R && R.eaten != null ? +R.eaten.toFixed(6) : null, back: R && R.back != null ? +R.back.toFixed(6) : null, wFrac: R && R.wFrac != null ? +R.wFrac.toFixed(4) : null, fullWalk: R ? +(2 * R.n * R.w * G.RATION).toFixed(6) : null };
+    out.g.food = R ? +((R.eaten || 0) + (R.back || 0)).toFixed(6) : null; }
   // ②e 걸어서 가는 길 — 마을 하나 가운데(200,200)와 동쪽 (208,200) 사이에 남북으로 긴 막힌 띠(x 204 ~ 207 · y 188 ~ 211) — 곧은 줄 256px · 몸 길은 띠를 돌아간다
   deps.moveSpeed = 64;   // 걸음 정본(2 m/s) — 위 ②b 의 느린 세계를 되돌린다
   SV.__t1520.dist({ ta: { isBlocked: (x, y) => x >= 204 && x <= 207 && y >= 188 && y <= 211, isWater: () => false, isRock: () => false, forestMult: () => 1, fert: () => 0.5 }, ZONE: { zoneWidth: 1200 * 32, zoneHeight: 1200 * 32 } });
@@ -334,6 +352,7 @@ const J = {
   zA: (z) => z.a.near > 0 && z.a.far > 0 && z.a.far < z.a.near && z.a.near <= z.a.full + 1e-12 && z.a.wild === 0 && Math.abs(z.a.near5 - z.a.near) < 1e-9,
   vE: (v) => v.e.L != null && v.e.L > v.e.hyp * 1.5 && v.e.g > 0,
   vF: (v) => v.f.firstDay != null && v.f.offers.length === 1 && v.f.offers[0][2] === v.f.firstDay && v.f.off === v.f.firstDay,
+  vG: (v) => v.g.dep && v.g.abort === 'calm' && v.g.calmD != null && v.g.homeD != null && v.g.arrive == null && v.g.raze === 0 && v.g.unclaim === 0 && v.g.wFrac > 0 && v.g.wFrac < 1 && v.g.eaten > 0 && v.g.eaten < v.g.fullWalk && v.g.back > 0,
   zB: (z) => Math.abs(z.b.g1 - z.b.want1) < 1e-12 && Math.abs(z.b.g2 - z.b.want1 / 2) < 1e-12 && Math.abs(z.b.lab - z.b.labWant) < 1e-12 && z.b.dl > 0 && z.b.det1 > 0 && Math.abs(z.b.det1 - z.b.detWant) < 1e-12 && z.b.det2 === 0 && z.b.left === 0,
   zC: (z) => Math.abs(z.c.dg - z.c.want) < 1e-9 && z.c.B === 0,
   zD: (z) => z.d.tradeE === null && z.d.casusE === true && z.d.joinE && !z.d.landAfter,
@@ -367,6 +386,7 @@ function main() {
     ok(safe(J.vD, v), '②d 값 단위 — 시세 다섯 배여도 x · 몸 수 · 한 번 치 · 한계편익 · 흐름 · 먹을 것이 같다', JSON.stringify(v.d));
     ok(safe(J.vE, v), '②e 거둔 자리까지 걸어서 가는 길 — 막힌 띠를 돌아간 몸 길(곧은 줄 256px 의 1.5 배 넘게)로 잰다', JSON.stringify(v.e));
     ok(safe(J.vF, v), '②f 처음 막힌 날 가입을 권한다 — 한 번 · 그날(그날 몫이 장부를 먼저 세워도)', JSON.stringify(v.f));
+    ok(safe(J.vG, v), '②g 원정 중 땅 원한이 선 아래로 — 치지 않고(부숨 · 풂 0) 그 자리에서 걸어서 돌아온다 · 먹은 몫 = 간 몫만큼(다 걸은 몫보다 작다) · 남은 것은 곳간으로', JSON.stringify(v.g));
   }
   console.log('\n[㉰ 존 — 거둔 것 · 길 막기 · 마을 벽 · 문]');
   const z = run('zone');
@@ -389,7 +409,7 @@ function main() {
   ok(!zo.err && !vo.err && !zo.flow && !vo.flow && zo.vd === 100 && vo.vd === 100 && zo.off.g === 0.072 && Math.abs(zo.off.unit - 100 * FAKE_PRICE.food) < 1e-9 && zo.off.flowZ === 0 && vo.off.c > 0 && vo.off.v === null && !vo.off.t1520 && vo.off.S === 0,
     '⑤ 손잡이 끔 — 원한 1 = 100날 · 길 막기 한 번 0.072 · 칸 수 명분(값 칸 없음) · T1520 셈 0', zo.err || vo.err || JSON.stringify({ z: zo.off, v: vo.off }));
 
-  console.log('\n[미끼 열아홉 — 사본마다 자리 꼭 한 번 · 빨강 줄]');
+  console.log('\n[미끼 스물 — 사본마다 자리 꼭 한 번 · 빨강 줄]');
   const B = (name, kind, mode, red) => {
     const r = run(kind, name, mode);
     const n = (() => { const b = BAITS[name]; let src = ''; try { src = require('fs').readFileSync(b.file, 'utf8'); } catch (e) { return 0; } return LB.count(src, b.at[0]); })();
@@ -412,6 +432,7 @@ function main() {
   b = B('count', 'zone', '-', (r) => !(Math.abs(r.b.g1 - r.b.want1) < 1e-12)); ok(b.red, '미끼 길 막기를 횟수(0.072)로 쌓는 사본 → ③b 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('nodetour', 'zone', '-', (r) => !(r.b.det1 > 0)); ok(b.red, '미끼 돌아간 걸음을 안 세는 사본 → ③b 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('stillblock', 'zone', '-', (r) => r.b.det2 > 0); ok(b.red, '미끼 치운 뒤에도 계속 쌓이는 사본 → ③b 빨강', `바꾼 자리 ${b.n}${b.why}`);
+  b = B('nocalm', 'vil', '-', (r) => !J.vG(r)); ok(b.red, '미끼 원정 중 선 아래로 내려가도 그대로 가서 치는 사본 → ②g 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('nooffer', 'vil', '-', (r) => !J.vF(r)); ok(b.red, '미끼 켬에서 처음 막힌 날을 못 알아보는(권하지 않는) 사본 → ②f 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('wantall', 'vil', '-', (r) => !(r.a.want1 === 1)); ok(b.red, '미끼 넓힐 힘 밖의 칸(넓힐 힘이 없는 칸)에도 쌓는 사본 → ②a 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('joinkeep', 'zone', '-', (r) => r.d.landAfter); ok(b.red, '미끼 가입해도 땅 원한이 안 지워지는 사본 → ③d 빨강', `바꾼 자리 ${b.n}${b.why}`);

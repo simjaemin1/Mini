@@ -9759,6 +9759,7 @@ function _t1447Day(now) {
     const vil = villageByDbId(job.vid);
     if (T1520_FLOW && job.st === 'work') { if (d >= job.until) _t1520Leave(job, vil, alive); continue; }   // ★[T1520] 그 자리에 머무는 날(머문 날 ≥ 1날일 때만) — 다 머물면 걸어서 돌아온다
     if (job.st === 'go') {
+      if (T1520_FLOW && job.t1520 && job.t1520.by === 'npc' && vil && vil.econ && Grudge.landV(vil.econ, job.pid) < Grudge.TH) { _t1520Calm(job, vil, alive, d); continue; }   // ★[T1520 코너] 원정 중 땅 원한이 선 아래로 — 적으로 안 본다: 치지 않고 그 자리에서 걸어서 돌아온다
       if (!alive.every((pid) => _t1423Arrived(state.bodyExits && state.bodyExits.get(pid)))) continue;
       job.arriveDay = d; S.arrive++;
       for (const pid of alive) { const r = state.bodyExits && state.bodyExits.get(pid), p = players.get(pid); if (!r || !p) continue; const q = caravanPointAt(r, T681_ON ? r.L : r.prog, { segIdx: 0 }); _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; } }
@@ -9964,6 +9965,20 @@ function _t1520Arrive(job, vil, alive, d) {
   const stay = n > 0 ? R.work / n : 0;   // 머문 날 = 한 일 ÷ 몸 수
   if (stay >= 1) { job.st = 'work'; job.until = d + Math.floor(stay); } else _t1520Leave(job, vil, alive);
 }
+//   원정 중 땅 원한이 선 아래로(잊음 · 사유지를 내놓음 — 적으로 안 본다 · NPC 마을) — 치지 않고 그 자리에서 걸어서 돌아온다 · 먹은 몫은 간 만큼(코너 케이스)
+function _t1520Calm(job, vil, alive, d) {
+  const players = state.deps.players, R = job.t1520; let fr = 0, nf = 0;
+  for (const pid of alive) {
+    const r = state.bodyExits && state.bodyExits.get(pid), p = players.get(pid); if (!r || !p) continue;
+    const at = T681_ON ? (r.L || 0) : (r.prog || 0), q = caravanPointAt(r, at, { segIdx: 0 });
+    _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; }
+    if (r.len > 0) { fr += Math.min(1, at / r.len); nf++; }
+  }
+  R.wFrac = nf ? fr / nf : 1; R.calmDay = d;
+  job.st = 'home'; job.abort = 'calm'; _t1520S.calm = (_t1520S.calm || 0) + 1;
+  if (_t1520S.log.length < 400) _t1520S.log.push(`d${d} ${job.vname} 토벌대 돌아섬 — ${job.pid} 땅 원한이 선 아래(${vil && vil.econ ? Grudge.landV(vil.econ, job.pid).toFixed(3) : '?'}) · 간 몫 ${R.wFrac.toFixed(2)} · 치지 않음`);
+  for (const pid of alive) { const p = players.get(pid); if (vil) _t1423Walk(p, vil.ccx * SZ + SZ / 2, vil.ccy * SZ + SZ / 2, job.id, vil); else _t1423Release(p); }
+}
 function _t1520Leave(job, vil, alive) {
   const players = state.deps.players;
   job.st = 'home';
@@ -9972,7 +9987,7 @@ function _t1520Leave(job, vil, alive) {
 //   집에 와서 — 먹은 몫(걸음 + 한 일 몸-날 × r̄)은 소비 장부 · 남은 것은 곳간으로
 function _t1520Home(job, vil, nAlive, d) {
   const R = job.t1520, e = vil.econ, E = _lifeEcon(), r = Grudge.RATION;
-  const eaten = Math.min(R.food, r * (2 * (R.n || nAlive) * R.w + (R.work || 0))), left = Math.max(0, R.food - eaten);
+  const eaten = Math.min(R.food, r * (2 * (R.n || nAlive) * R.w * (R.wFrac != null ? R.wFrac : 1) + (R.work || 0))), left = Math.max(0, R.food - eaten);   // 돌아선 원정(코너)은 간 몫만큼 걸었다
   if (eaten > 0 && E.actMaterialsPlaced) E.actMaterialsPlaced(e, 'food', eaten);
   if (left > 0) { if (E.returnActMaterials) E.returnActMaterials(e, 'food', left); else { e.storage = e.storage || {}; e.storage.food = (e.storage.food || 0) + left; } }
   R.eaten = eaten; R.back = left; R.food = 0; _t1520S.homeFood += left; _t1520S.eaten += eaten;
