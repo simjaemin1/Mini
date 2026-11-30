@@ -1,5 +1,5 @@
 // @regress
-// @bait 7
+// @bait 8
 // === scripts/test-t1520-anyone.js — T1520 덧붙임 여섯(12-01 · PM 결정 회부 1 · 7 · 8): 토벌에는 누구나 · 드는 값이 가장 작은 몸부터 · 굶는 마을은 덜 나선다 · 더미도 썩는다 · 다시 짓는 품의 표 ==================
 // 정본 `설계/설계_T1520_토벌흐름.md` §8 · 운영 함수 그대로(사본 0). 날짜 · 벽시계 0(날 = 꾸민 세계 날). 손잡이 `T1520_PUNISH_FLOW`(+ `T1447_PERSON_GRUDGE`).
 //   몸 하나의 하루 값 c = 하루 버는 값 e(econ 직업 가치표 `_needValueOf` × 솜씨 배수 ÷ 식량 값) + 다칠 위험의 값(π · H ÷ 밖에 있는 날) ÷ 싸움 힘 s(그 마을 가운데 = 1).
@@ -16,8 +16,9 @@
 //      ②d 값 단위 — 시세 다섯 배여도 차례 · x · n* · 한 번 치 · 한계편익이 같다 · 싸움 솜씨 열 배여도 같다
 //      ②e 더미 썩음 — 하루에 econ 부패 정본(`tickDecay` · 가짜 마을)이 그 날치 곳간 식량에 거는 몫만큼 · 몸-날 장부도 같은 몫 · 넘치는 곳간(120날치)은 더 빨리
 //      ②f 다시 짓는 품의 표 — 공정 표가 있는 건물 = 단계 수 ÷ 하루 단계 · 없는 건물 = 0(품 없음 — 재료 값만)
+//      ②g 보낼 몸 = 더미가 덮는 데까지(⌊n*⌋) — n* 의 끝수가 반을 넘어도 올리지 않는다 · 걸음 + 할 일을 다 덮어 사유지를 다 푼다 · 덜 걸은 몫은 곳간으로
 //   ㉲ 끔 — 종전 뽑기(전사 · 사냥꾼만) · T1520 셈 0
-//   미끼 일곱(파일 안 · 자리 꼭 한 번 · 빨강 줄 단언) — 카드 덧붙임 여섯의 다섯(전사 · 사냥꾼만 · 직업 순서를 박음 · 굶는 마을도 나섬 · 더미 안 썩음 · 끔에서 한 칸 다름) + 힘을 안 읽음 · 품 표 빠짐.
+//   미끼 여덟(파일 안 · 자리 꼭 한 번 · 빨강 줄 단언) — 카드 덧붙임 여섯의 다섯(전사 · 사냥꾼만 · 직업 순서를 박음 · 굶는 마을도 나섬 · 더미 안 썩음 · 끔에서 한 칸 다름) + 힘을 안 읽음 · 품 표 빠짐 · 몸 수를 올림.
 // 실행: node scripts/test-t1520-anyone.js
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -35,6 +36,7 @@ const BAITS = {
   offdiff: { file: VFILE, at: ['  const bodies = _t1104Draft(vil, T1447_FIGHT_MAX).filter((p) => p._t1423W == null && !p.simCaravan);', '  const bodies = _t1520Pool(vil).slice(0, T1447_FIGHT_MAX);   // 미끼 — 끔에서도 누구나(한 칸 다르다)'] },
   nopower: { file: GFILE, at: ['  return s > 0 ? ee + (pi < 1 ? pi : 1) * H / (s * t1) : Infinity;', '  return ee + (pi < 1 ? pi : 1) * H / t1;   // 미끼 — 싸움 힘을 안 읽는다'] },
   notable: { file: VFILE, at: ["  ['well', () => require('./well-stages').WELL_STAGES],", "  ['well', () => []],   // 미끼 — 우물의 공정 표가 빠진다"] },
+  roundup: { file: VFILE, at: ['Math.max(1, Math.min(pool.length, Math.floor(X.n + 1e-12)))', 'Math.max(1, Math.min(pool.length, Math.round(X.n)))   /* 미끼 — 몸 수를 반올림(더미보다 많이 보낸다) */'] },
 };
 function baitHook(name) {
   const bait = name && name !== '-' ? BAITS[name] : null; if (!bait) return;
@@ -145,14 +147,14 @@ function vilChild(bait, mode) {
   const world = { day: 100 }, bodyExits = new Map();
   const sq = (x0, y0, s) => { const c = []; for (let y = y0; y < y0 + s; y++) for (let x = x0; x < x0 + s; x++) c.push([x, y]); return c; };
   const JA = ['farmer', 'fisher', 'forager', 'lumberjack'], JB = ['warrior', 'hunter', 'farmer', 'fisher', 'lumberjack'];
-  const VA = mkVil(1, 200, 200, JA, 3000, 40), VB = mkVil(2, 400, 200, JB, 3000, 40), VC = mkVil(3, 600, 200, JA, 3000, 40), VD = mkVil(4, 800, 200, JA, 3000, 40);
-  const VS = [VA, VB, VC, VD];
-  for (const [V, jobs] of [[VA, JA], [VB, JB], [VC, JA], [VD, JA]]) jobs.forEach((j, i) => { const pid = 'n' + V.dbId + '_' + i; players.set(pid, { pid, x: V.ccx * 32 + 16, y: V.ccy * 32 + 16, hp: 100, simJob: j }); npcs.add(pid); V.npcPids.push(pid); });
+  const VA = mkVil(1, 200, 200, JA, 3000, 40), VB = mkVil(2, 400, 200, JB, 3000, 40), VC = mkVil(3, 600, 200, JA, 3000, 40), VD = mkVil(4, 800, 200, JA, 3000, 40), VE = mkVil(5, 1000, 200, JA, 3000, 40);
+  const VS = [VA, VB, VC, VD, VE];
+  for (const [V, jobs] of [[VA, JA], [VB, JB], [VC, JA], [VD, JA], [VE, JA]]) jobs.forEach((j, i) => { const pid = 'n' + V.dbId + '_' + i; players.set(pid, { pid, x: V.ccx * 32 + 16, y: V.ccy * 32 + 16, hp: 100, simJob: j }); npcs.add(pid); V.npcPids.push(pid); });
   SV.__t1447.setup({ deps, villages: VS, byDbId: new Map(VS.map((V) => [V.dbId, V])), byEcon: new Map(VS.map((V) => [V.econ, V])), econV2: fakeE2, ta, world, zoneId: 'test', warCore: W, bodyExits, dayMs: 1000 });
   const advance = () => { const d = world.day; for (const r of bodyExits.values()) if (r.ppd != null) r.L = Math.min(r.len, Math.max(0, (d - r.d0) * r.ppd)); };
   const DAY = (n, pre) => { for (let i = 0; i < n; i++) { world.day++; advance(); if (pre) pre(); SV.__t1447.day(world.day * 1000); } };
-  const claim = (V, pid, x0, y0, v) => { claimRows.push({ cid: 'c' + pid, pid, name: pid, kind: 'personal', state: 'active', cells: sq(x0, y0, 3), vid: null }); ci();
-    V.econ._grudgeLand = V.econ._grudgeLand || {}; V.econ._grudgeLand[pid] = { c: sq(x0, y0, 3).map(([x, y]) => x + ',' + y), d0: 1, v }; };
+  const claim = (V, pid, x0, y0, v, s) => { claimRows.push({ cid: 'c' + pid, pid, name: pid, kind: 'personal', state: 'active', cells: sq(x0, y0, s || 3), vid: null }); ci();
+    V.econ._grudgeLand = V.econ._grudgeLand || {}; V.econ._grudgeLand[pid] = { c: sq(x0, y0, s || 3).map(([x, y]) => x + ',' + y), d0: 1, v }; };
   if (mode === 'voff') {   // ㉲ 끔 — 종전 뽑기(전사 · 사냥꾼만)
     claim(VA, 'oA', 209, 199, 0.6);
     const P = SV.t1447Plan(VA, 'oA');
@@ -208,6 +210,20 @@ function vilChild(bait, mode) {
     want: { hut: require(path.join(ROOT, 'server', 'hut-stages')).HUT_STAGES.length, granary: require(path.join(ROOT, 'server', 'granary-stages')).GRANARY_STAGES.length, well: require(path.join(ROOT, 'server', 'well-stages')).WELL_STAGES.length,
       furnace: require(path.join(ROOT, 'server', 'smelt-uses')).FURNACE_KINDS.crucible.stages.length, bloomery: require(path.join(ROOT, 'server', 'smelt-uses')).FURNACE_KINDS.bloomery.stages.length,
       charcoal_kiln: require(path.join(ROOT, 'server', 'smelt-uses')).CHARCOAL_KILN_STAGES.length, bridge: require(path.join(ROOT, 'server', 'bridge-stages')).bridgeStages(0, 0).length } };
+  //   ②g 보낼 몸 = 더미가 덮는 데까지 — 6×6 사유지 · n* 가 1 과 2 사이 끝수 ¾ 인 땅 원한(이분 찾기 · 날마다 같은 높이) · 떠나서 닿아 집에 올 때까지
+  claim(VE, 'pE', 1009, 197, 0.62, 6);
+  const LE = VE.econ._grudgeLand.pE;
+  { let lo = G.TH, hi = 1; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; LE.v = m; const X = plan(VE, 'pE').t1520; if (X.n < 1.75) lo = m; else hi = m; } LE.v = (lo + hi) / 2; }
+  const vE = LE.v, nE = plan(VE, 'pE').t1520.n;
+  let depE = null, arrE = null, homeE = null;
+  for (let i = 0; i < 40 && !homeE; i++) {
+    DAY(1, depE ? null : () => { if (VE.econ._grudgeLand.pE) VE.econ._grudgeLand.pE.v = vE / G.DK; });
+    const jE = SV.__t1447.jobs.find((j) => j.pid === 'pE' && j.vid === 5); if (!jE) continue;
+    if (!depE) depE = { n: jE.pids.length, nCalc: jE.t1520.nCalc, food: jE.t1520.food, T: jE.t1520.T, w: jE.t1520.w };
+    if (jE.arriveDay != null && !arrE) arrE = { freed: jE.t1520.freed, left: jE.t1520.left, work: jE.t1520.work, W: jE.t1520.W };
+    if (jE.st === 'done') homeE = { eaten: jE.t1520.eaten, back: jE.t1520.back };
+  }
+  out.g = { v: vE, n0: nE, cells: 36, dep: depE, arr: arrE, home: homeE };
   process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0);
 }
 
@@ -233,6 +249,8 @@ const J = {
   vE: (v) => { const a = v.e.r30, b = v.e.r120; return a.f1 != null && Math.abs(a.f1 - a.f0 * (1 - a.q)) < 1e-12 && Math.abs(a.b1 - a.b0 * (1 - a.q)) < 1e-12 && a.q > 0 && Math.abs(a.rot - a.f0 * a.q) < 1e-12 && b.q > a.q && Math.abs(b.f1 - b.f0 * (1 - b.q)) < 1e-12; },
   vF: (v) => { const f = v.f; return f.B.hut === f.want.hut && f.B.granary === f.want.granary && f.B.well === f.want.well && f.want.well > 0 && f.B.furnace === f.want.furnace && f.bloomery === f.want.bloomery && f.B.charcoal_kiln === f.want.charcoal_kiln && f.B.bridge === f.want.bridge &&
     ['wall', 'floor', 'door', 'fence', 'stair', 'chest', 'campfire', 'farmland', 'workbench', 'drying_rack', 'salt_kiln'].every((t) => f.B[t] === 0); },
+  vG: (v) => { const g = v.g; return !!(g.dep && g.arr && g.home && g.dep.nCalc - Math.floor(g.dep.nCalc) >= 0.5 && g.dep.n === Math.floor(g.dep.nCalc) && g.arr.freed === g.cells && g.arr.left === 0 && Math.abs(g.arr.work - g.arr.W) < 1e-9 &&
+    g.home.back > 0 && Math.abs(g.home.eaten + g.home.back - g.dep.food) < 1e-9); },
   off: (o) => o.off && o.off.fighters === 0 && o.off.bodies.length === 0 && !o.off.t1520 && o.off.S === 0 && o.off.party === null,
 };
 function main() {
@@ -251,7 +269,7 @@ function main() {
   }
   console.log('\n[㉯ 마을 — 누구나 · 가장 싼 몸부터 · 굶는 마을 · 값 단위 · 더미 썩음 · 품 표]');
   const v = run('vil');
-  if (v.err || !v.flow || !v.a) ok(false, '②a ~ ②f 마을 아이', v.err || '손잡이가 안 선다(옛 코드)');
+  if (v.err || !v.flow || !v.a) ok(false, '②a ~ ②g 마을 아이', v.err || '손잡이가 안 선다(옛 코드)');
   else {
     ok(safe(J.vA, v), '②a 누구나 — 전사 · 사냥꾼 없는 마을(농부 · 어부 · 채집꾼 · 나무꾼)도 나선다 · 가장 싼 나무꾼이 걸어간다 · 간 몸 직업 · 그 마을 그날 일손(몸 넷 · 버는 값 합 · 사람 마흔)이 일감에 적힌다', JSON.stringify(v.a));
     ok(safe(J.vB, v), '②b 가장 싼 몸부터 — 차례 = 하루 버는 값 차례 · 통나무 값 네 배면 나무꾼이 뒤로 · 주인이 곁(위험)이면 싸움 힘 차례(전사 먼저 — 값이 낸 차례 · 그날 x ≤ 0)', JSON.stringify(v.b));
@@ -259,12 +277,13 @@ function main() {
     ok(safe(J.vD, v), '②d 값 단위 — 시세 다섯 배여도 차례 · x · n* · 한 번 치 · 한계편익이 같다 · 싸움 솜씨 열 배여도 차례가 같다', JSON.stringify(v.d));
     ok(safe(J.vE, v), '②e 더미 썩음 — 하루 = econ 부패 정본이 그 날치 곳간 식량에 거는 몫(30날치 0.001) · 몸-날 장부도 같은 몫 · 120날치(넘치는 곳간)는 더 빨리', JSON.stringify(v.e));
     ok(safe(J.vF, v), '②f 다시 짓는 품의 표 — 움집 · 곳간 · 우물 · 노 둘 · 숯가마 · 다리 = 공정 단계 수 ÷ 하루 한 단계 · 벽 · 바닥 · 문 · 울 · 계단 · 상자 · 모닥불 · 밭 · 작업대 · 건조대 · 소금가마 = 0(품 없음)', JSON.stringify(v.f.B));
+    ok(safe(J.vG, v), '②g 보낼 몸 = 더미가 덮는 데까지 ⌊n*⌋(n* 끝수 ¾ 여도 올리지 않는다) · 6×6 서른여섯 칸을 다 풀고(남은 칸 0 · 한 일 = 할 일) · 덜 걸은 몫은 곳간으로', JSON.stringify(v.g));
   }
   console.log('\n[㉲ 끔]');
   const vo = run('vil', '-', 'voff');
   ok(!vo.err && !vo.flow && safe(J.off, vo), '⑤ 손잡이 끔 — 종전 뽑기(전사 · 사냥꾼만 — 그 마을은 0) · T1520 셈 0', vo.err || JSON.stringify(vo.off));
 
-  console.log('\n[미끼 일곱 — 사본마다 자리 꼭 한 번 · 빨강 줄]');
+  console.log('\n[미끼 여덟 — 사본마다 자리 꼭 한 번 · 빨강 줄]');
   const B = (name, kind, mode, red) => {
     const r = run(kind, name, mode);
     const n = (() => { const b = BAITS[name]; let src = ''; try { src = require('fs').readFileSync(b.file, 'utf8'); } catch (e) { return 0; } return LB.count(src, b.at[0]); })();
@@ -280,6 +299,7 @@ function main() {
   b = B('offdiff', 'vil', 'voff', (r) => !J.off(r)); ok(b.red, '미끼 끔에서 한 칸 다른(끔에서도 누구나 뽑는) 사본 → ⑤ 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('nopower', 'calc', '-', (r) => !J.cB(r)); ok(b.red, '미끼 싸움 힘을 안 읽는 사본 → ①b 빨강', `바꾼 자리 ${b.n}${b.why}`);
   b = B('notable', 'vil', '-', (r) => !J.vF(r)); ok(b.red, '미끼 우물의 공정 표가 빠진 사본 → ②f 빨강', `바꾼 자리 ${b.n}${b.why}`);
+  b = B('roundup', 'vil', '-', (r) => !J.vG(r)); ok(b.red, '미끼 몸 수를 반올림하는(더미보다 많이 보내는) 사본 → ②g 빨강(마지막 칸이 남는다)', `바꾼 자리 ${b.n}${b.why}`);
   console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
   process.exit(fail ? 1 : 0);
 }

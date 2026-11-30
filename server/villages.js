@@ -9958,7 +9958,8 @@ function _t1520Plan(vil, pid) {
   const pi = (dp && dp.t1520Present && dp.t1520Present(pid, c.cells)) ? 1 : 0;
   const N = (e.npcs && e.npcs.length) || 0, F0 = e._t1520Fund && e._t1520Fund[pid], H = _lifeEcon().EXPAND_PAYBACK_DAYS;
   const X = Grudge.t1520X({ gL: c.v, gH: Grudge.harmOf(e, pid), vd: Grudge.VALUE_DAYS, dk: Grudge.DK, H, W, w, r: Grudge.RATION, pi, nMax: pool.length, N, pRel: _t1520PRel(vil), fund: F0 ? F0.bd : 0, bodies, kap: V.kap });
-  const nGo = pool.length ? Math.max(1, Math.min(pool.length, Math.round(X.n))) : 0;
+  //   보낼 몸 = 더미가 덮는 데까지 ⌊n*⌋ — 더미는 n* 몸의 걸음 + 할 일(T)만큼 찬다 · 올려 보내면 걸음이 그만큼 더 들어 마지막 칸을 못 풀고 온다(몸 ∞ 판 실측) · 덜 걸은 몫은 집에 와서 곳간으로
+  const nGo = pool.length ? Math.max(1, Math.min(pool.length, Math.floor(X.n + 1e-12))) : 0;
   const sorted = X.order.map((i) => pool[i]), go = sorted.slice(0, nGo);
   const party = go.map((p) => { const i = pool.indexOf(p), k = X.order.indexOf(i); return { pid: p.pid, job: bodies[i].job, e: +bodies[i].e.toFixed(4), s: +bodies[i].s.toFixed(4), c: +X.cs[k].toFixed(4) }; });   // 실제로 보낼 몸(직업 · 하루 버는 값 · 힘 · 몸값)
   Object.assign(out, { bld, hits, walkDays: +(L / ppd).toFixed(2), short: _t1447Target(vil) - vil._terrSet.size, fighters: nGo, labor: +X.T.toFixed(2), food: +X.food.toFixed(2),
