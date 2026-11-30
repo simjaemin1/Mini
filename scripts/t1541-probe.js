@@ -157,8 +157,9 @@ Module._extensions['.js'] = function (m, filename) {
   if (filename === VF) {
     V = globalThis.__t1541v;
     const g = m.exports.onGameTick; let lastDay = -1, w0 = process.uptime(), c0 = process.cpuUsage(), diagDone = -1, carMax = 0;
+    let TK = [];   // 그날 틱마다 마을 틱 CPU(ms) — 하루 가운데 · 아흔아홉째 · 가장 큼
     m.exports.onGameTick = function () {
-      const out = g.apply(this, arguments);
+      const tk0 = process.cpuUsage(); const out = g.apply(this, arguments); { const u = process.cpuUsage(tk0); TK.push((u.user + u.system) / 1000); }
       try {
         const st = V.st(), W = st && st.world, d = (W && W.day) | 0;
         if (W && st.ready) {
@@ -169,7 +170,8 @@ Module._extensions['.js'] = function (m, filename) {
         if (W && st.ready && d !== lastDay) {
           const u = process.cpuUsage(c0), now = process.uptime(), mem = process.memoryUsage(), P = V.probe;
           let pop = 0; for (const v of (W.villages || [])) pop += (v && v.npcs) ? v.npcs.length : 0;
-          if (lastDay >= 0) put('days', Object.assign({ d: lastDay, wall: +(now - w0).toFixed(3), cpu: +((u.user + u.system) / 1e6).toFixed(3), eldMax: +(eld.max / 1e6).toFixed(1),
+          const tks = TK.slice().sort((x, y) => x - y), tq = (p) => (tks.length ? +tks[Math.min(tks.length - 1, Math.floor(p * (tks.length - 1)))].toFixed(2) : null); TK = [];
+          if (lastDay >= 0) put('days', Object.assign({ d: lastDay, wall: +(now - w0).toFixed(3), cpu: +((u.user + u.system) / 1e6).toFixed(3), eldMax: +(eld.max / 1e6).toFixed(1), tick: { n: tks.length, p50: tq(0.5), p99: tq(0.99), max: tq(1) },
             rss: Math.round(mem.rss / 1048576), heap: Math.round(mem.heapUsed / 1048576), cache: st.routeCache ? st.routeCache.size : 0, pop,
             cold: P.routeCold, coldMs: P.routeMs, coldMax: P.routeMax, routeClear: P.routeClear, redig: P.routeRedig | 0, redigChg: P.routeRedigChanged | 0, redigPass: P.routeRedigPass | 0,
             pathSliceMax: P.pathSliceMax, pathChunkMax: P.pathChunkMax, age: V.age(), wp: V.wp() }, D));
