@@ -2326,8 +2326,8 @@ function t1518HearthF(p) {
   return _lifeEcon().t1518HearthF(vil.econ);
 }
 // 셈(계측 전용 · 행동 무관 · 저장 0) — 존이 집 안 몸 한 걸음마다 적는다. 관찰기가 읽는다.
-//   n 걸음 · cold 합 · coldMax · win* 겨울 석 달(12 · 1 · 2월) 걸음 · 추위 합 · 최대 · f 합 · hp 추위로 깎인 HP · hpBodyDays 깎인 몸-날 · froze HP 0 에 닿은 번
-const t1518Stat = { calls: 0, outdoor: 0, n: 0, cold: 0, coldMax: 0, f: 0, winN: 0, winCold: 0, winColdMax: 0, winF: 0, hp: 0, hpBodyDays: 0, froze: 0 };
+//   n 걸음 · cold 합 · coldMax · win* 겨울 석 달(12 · 1 · 2월) 걸음 · 추위 합 · 최대 · f 합 · hpLost 추위로 깎인 HP · hpBodyDays 깎인 몸-날 · froze HP 0 에 닿은 번
+const t1518Stat = { calls: 0, outdoor: 0, n: 0, cold: 0, coldMax: 0, f: 0, winN: 0, winCold: 0, winColdMax: 0, winF: 0, hpLost: 0, hpBodyDays: 0, froze: 0 };
 // 집 안 몸 한 걸음 — 존이 그 자리의 바깥 칸(`env` — 플레이어 `_gaugeStep` 이 `Body.tick` 에 넘기는 칸 그대로: 그 시각 ℃ · 완충 · 바람 · 지붕 · 옷)을 주면
 //   불 칸만 이 마을 화덕으로 바꿔 끼우고(`nearFire` 거짓 · `fireF` = f · `indoor` 참) 몸 정본 두 함수를 부른다(추위 한 걸음 · 극단 HP 쌓기 — `tick` 몸통 그대로 · 사본 0).
 //   반환 = 오늘 꺼낼 정수 HP(`takeHpDamage` — 존이 정본 피해 문 `damagePlayer` 로 낸다) · 마을 없는 몸 = −1(존 = 종전 길).
@@ -2343,7 +2343,7 @@ function t1518NpcColdStep(p, dt, env) {
   const m = env && env.month;
   if (m === 12 || m === 1 || m === 2) { S.winN++; S.winCold += b.cold; if (b.cold > S.winColdMax) S.winColdMax = b.cold; S.winF += f; }
   const n = B.takeHpDamage(p);
-  if (n > 0) { S.hp += n; if (p._t1518HpDay !== (env && env.day)) { p._t1518HpDay = env && env.day; S.hpBodyDays++; } }
+  if (n > 0) { S.hpLost += n; if (p._t1518HpDay !== (env && env.day)) { p._t1518HpDay = env && env.day; S.hpBodyDays++; } }
   return n;
 }
 function t1197BodyStep(p, now, act) {   // `act` = 그 몸이 활성 칸(보는 사람이 있다) — 거짓이면 몸 길을 안 탄다(그 사람은 날 경계 일괄 · 벽시계 무관)

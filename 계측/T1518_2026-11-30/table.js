@@ -17,7 +17,7 @@ for (const a of ARMS) for (const s of SEEDS) {
   const L = D[D.length - 1], T = L.t1518 || {};
   res[a + '-' + s] = { lastDay: L.day, err: r.err, pop: L.pop, empty: L.empty, ljEnd: L.lj, ljMean: lj / D.length, noLJpct: pct(noLJ, nv), fuelShortPct: pct(fs_, nv), fuelCovMean: fc / Math.max(1, nv),
     happy: L.nv ? L.happy / L.nv : NaN, health: L.nv ? L.health / L.nv : NaN, econDead: dead,
-    hpBodyDays: T.hpBodyDays || 0, hp: T.hp || 0, froze: T.froze || 0, steps: T.n || 0, winSteps: T.winN || 0,
+    hpBodyDays: T.hpBodyDays || 0, hpLost: T.hpLost || T.hp || 0, froze: T.froze || 0, steps: T.n || 0, winSteps: T.winN || 0,
     winCold: T.winN ? T.winCold / T.winN : NaN, winColdMax: T.winColdMax || 0, winF: T.winN ? T.winF / T.winN : NaN, cold: T.n ? T.cold / T.n : NaN };
 }
 const L = [];
