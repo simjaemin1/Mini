@@ -4747,6 +4747,7 @@ function decideNpcBehavior(npc, now) {
   //     박자를 틱 수로 바꾸는 것은 세계를 바꾸는 일이라 카드 밖이다(보고 §3 · 회부).
   _diceNpc.seed(_SEED.seedOf(_shOf(npc), Math.floor(npc.x / BUILDING_SIZE), Math.floor(npc.y / BUILDING_SIZE), zoneGameDay(), _tick.n));
   npc.nextDecisionAt = now + 500 + _dn() * 1000;
+  if (T1518_FUEL_COLD && npc.simVillageId != null) _t1518NpcCold(npc, now);   // ★[T1518] 켬 = 집 안 마을 몸의 추위 한 걸음(결정 박자 · 굴림 0 · 끔 = 이 줄 무동작)
   if (npc.simVillageId && SimVillages.t1295S) { const _s = SimVillages.t1295S(npc); if (_s > 1) npc.nextDecisionAt = now + (npc.nextDecisionAt - now) / _s; }   // ★[T1295] 밭 세계 판 시계 농부 몸 = 결정 박자도 게임 분 축(같은 굴림 · 끔 · 운영 시계 = 이 줄 무동작)
   // ① 늑대 시야 안이면 도망 — quadtree로 후보 추리고 종류 필터
   const nearbyMobs = qtMobs ? qtMobs.queryCircle(npc.x, npc.y, NPC_FLEE_RANGE) : Array.from(mobs.values());
@@ -11677,6 +11678,36 @@ function seasonColdNow() {
     _seasonCache = { day, v };
     return v;
   } catch (e) { return 0; }
+}
+// ★★★[T1518 2026-11-30 · ★재민 11-28 판정 87 "가" — "땔감이 없으면 겨울에 춥다" · T1457 회부 1 · T1483 회부 5] 손잡이 `T1518_FUEL_COLD`(끔 기본 · `'1'` 만 켬 · 끔 = 이 함수를 안 부른다 = 종전 바이트)
+//   종전: 마을 몸은 `_gaugeStep` 에서 몸 게이지를 통째로 면제받아(랩 동형) **추위가 몸에 한 번도 안 닿았다** · 곳간 땔감은 econ 건강 항으로만 닿았다.
+//   켬: **집 안에 있는 마을 몸**(지붕 아래 — `isIndoorAt` 정본)만 플레이어 몸과 같은 추위 규칙을 탄다(플레이어 쪽이 정본 · 새 수 0):
+//     목표점 = `Body.coldTarget`(그 시각 ℃ · 마을 완충 · 바람 · 실내 · 지붕 몫 — 플레이어 `_gaugeStep` 이 넘기는 칸 그대로) · 몸 = `Body.coldStep`(지수 수렴 — `tick` 몸통 그대로) ·
+//     HP = `Body.hpDebtStep` → `takeHpDamage` → `damagePlayer(…, 'extreme:cold')`(극단 HP 합산기 하나 · 정본 피해 문).
+//   ★다른 칸 하나 — 불: 플레이어는 화덕 반경 안이면 늘 타는 불(`isNearCampfire` · 땔감 0)이다. 마을 몸의 집 화덕은 **그 마을 곳간 땔감이 든 만큼만** 탄다 —
+//     `fireF` = 그 마을 연료 단계 충당률(`SimVillages.t1518HearthF` → econ 정본) · 0..1 연속(조금 모자라면 조금 춥다 · 문턱 0 — `coldTarget` 머리말).
+//   밖에 있는 몸 · 집 없는 몸(마을 밖) = 지금 규칙 그대로(면제 — 이 함수가 아무것도 안 한다). 시계는 그 몸이 지난번 이 문을 지난 때부터(dt 그대로 · 따라잡기 0).
+//   옷 = 그 몸이 입은 옷(`getEquippedEquipment` — 플레이어와 같은 함수 · 마을 몸은 보통 없다 → 0).
+// ★[T1518] 몸 기온의 일교차 위상 — 플레이어 몸(`_gaugeStep`)과 집 안 마을 몸(`_t1518NpcCold`)이 같은 식 하나를 쓴다(사본 0 · 식은 종전 그대로).
+//   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
+function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
+const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+function _t1518NpcCold(p, now) {
+  const last = p._t1518At; p._t1518At = now;
+  const S = SimVillages.t1518Stat; if (S) S.calls++;
+  if (!(last > 0) || !(now > last)) return;
+  if (!isIndoorAt(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로
+  if (!SimVillages.t1518NpcColdStep) return;
+  const clothes = getEquippedEquipment(p, 'clothes');
+  const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now);
+  const _dPh = _bodyDayPh(p, now, _dT);
+  let _m = 0; try { _m = require('./calendar').dateOf(_day).month; } catch (e) { _m = 0; }   // 셈 칸(겨울 석 달)만 쓴다
+  const env = { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: bodyNight(now),
+    ...(T1438_DECAY ? { indoorF: _t1438Roof(p, true) } : null), warmth, villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
+    cover: coverOf(p), seasonCold: seasonColdNow(), now, month: _m };
+  const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000, env);
+  if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
 }
 function isNearCampfire(p) {
   const near = qtBuildings ? qtBuildings.queryCircle(p.x, p.y, 100) : Array.from(buildings.values());
@@ -21239,7 +21270,7 @@ setInterval(() => {
     const _sh = villageShelterOf(p, now);
     // ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 일교차의 위상만 **그 자리의 현지 해 몫**(`localPhase` 한 식) — 연주기·편차의 분수 일 `dayT` 는 그대로(같은 곡선 · 새 수 0).
     //   얼린 시계(`__e2e_clock`)는 옛 규약 그대로(하네스 기대값 무변) · 끔 = 종전 `_dT.ph`.
-    const _dPh = (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph;
+    const _dPh = _bodyDayPh(p, now, _dT);
     Body.tick(p, dt, { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: _night, nearFire: _fire, indoor: _indoor, ...(T1438_DECAY ? { indoorF: _t1438Roof(p, _indoor) } : null), warmth,
                        villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
                        // ★[T114] 수관 차폐 — 젖음이 이 곱 하나를 쓴다(`Body.coverMult` · 추위 축 무접촉)

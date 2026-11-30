@@ -12017,6 +12017,10 @@ function coldTarget(ctx) {
   if (outdoor === null) t *= exposure;   // ★폴백 경로에서만 — 곡선 경로는 ℃ 로 이미 반영됐다
   if (c.indoor) t *= Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT;   // ★[T1438] 지붕 몫만큼(칸 없으면 종전)
   if (c.nearFire) t = Math.min(t, CFG.COLD_FIRE_TARGET);
+  // ★★[T1518 2026-11-30 · ★재민 11-28 판정 87 · "항상 연속값으로"] 화덕의 세기 `fireF`(0..1 — 그 집 화덕에 든 땔감 몫 · 마을 연료 단계의 충당률)가 오면
+  //   불 곁 목표점으로 **그 몫만큼** 다가간다(문턱 0 · 곧게): f = 0 → 불 없는 집 그대로 · f = 1 → 위 불 곁 줄과 같은 값 · 사이는 이어서.
+  //   새 수 0(`COLD_FIRE_TARGET` 그대로) · 칸이 없으면(플레이어 · 종전 호출부 · 손잡이 `T1518_FUEL_COLD` 끔) 이 줄은 안 선다(비트 같음).
+  else if (Number.isFinite(c.fireF) && c.fireF > 0) { const _f = Math.min(1, c.fireF); t = t + _f * (Math.min(t, CFG.COLD_FIRE_TARGET) - t); }
   // ★[천장 해제] 상한 없음. 하한만 0. (상태값의 0~1 은 `tick` 이 지킨다 — `test-body ⑮` 가 못 박는다.)
   return +Math.max(0, t).toFixed(4);
 }
@@ -12117,10 +12121,7 @@ function tick(p, dtSec, ctx) {
   // ★★[젖음 2026-09-05 · T105] **비가 먼저 옷을 적시고, 그 다음에 몸이 추위로 간다.**
   //   순서가 뜻을 갖는다: 이 틱에 내린 비는 이 틱의 목표점에 이미 들어 있어야 한다.
   //   `c.wet` 을 명시로 준 호출부(하네스·계측기)는 그것을 그대로 쓴다 — 몸 상태를 안 덮어쓴다.
-  const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
-  const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
-  const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
-  b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
+  coldStep(p, dtSec, c);   // ★[T1518] 몸통을 함수 하나로(글자 · 차례 그대로 — NPC 집 안 몸이 같은 함수를 부른다 · 사본 0)
 
   // ★★허기·갈증 — **상태 의존 감쇠**. 배부름은 금방 꺼지고 진짜 배고픔은 천천히 깊어진다.
   //   ★달리기 가속은 **없앴다**: 달리기의 대가는 이제 **스태미나**다(3층 재배선).
@@ -12140,11 +12141,7 @@ function tick(p, dtSec, ctx) {
   //   여기서는 **쌓기만** 한다 — 실제 피해는 `zone.js` 가 정본 경로(`damagePlayer`)로 낸다.
   //   그래야 HP 0 → 쓰러짐 사슬이 공짜로 따라오고, `body.js` 는 `p.hp` 를 직접 안 만진다.
   //   ★벗어나면 즉시 0: 아래 `rate === 0` 이면 이월분까지 버린다(빚이 따라다니지 않는다).
-  {
-    const er = extremeHpRate(p);
-    if (er.rate > 0) b.hpDebt += er.rate * dtSec;
-    else b.hpDebt = 0;
-  }
+  hpDebtStep(p, dtSec);   // ★[T1518] 몸통을 함수 하나로(글자 그대로)
 
   // ★★스태미나 — 달리면 줄고(짐이 무거우면 더), 서면 찬다(허기·갈증이 그 속도를 정한다).
   const load = Math.max(0, Number(c.carryRatio) || 0);
@@ -12177,6 +12174,24 @@ function tick(p, dtSec, ctx) {
   b.injury = Math.max(0, b.injury - (dtSec / CFG.INJURY_HEAL_SEC) * herb);
   // 사기 — 좋은 걸 먹은 기억은 식는다.
   b.morale = Math.max(0, b.morale - dtSec / CFG.MORALE_SEC);
+}
+
+// ★[T1518] 추위 한 걸음 — `tick` 의 추위 몸통 그대로(젖음 → 목표점 → 지수 수렴). NPC 집 안 몸(존 `_t1518NpcCold`)도 **이 함수**를 부른다(사본 0).
+function coldStep(p, dtSec, ctx) {
+  const b = ensure(p), c = ctx || {};
+  const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
+  const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
+  const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
+  b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
+  return tgt;
+}
+// ★[T1518] 극단 HP 쌓기 — `tick` 의 그 몸통 그대로(합산기 하나 · 벗어나면 이월 0).
+function hpDebtStep(p, dtSec) {
+  const b = ensure(p);
+  const er = extremeHpRate(p);
+  if (er.rate > 0) b.hpDebt += er.rate * dtSec;
+  else b.hpDebt = 0;
+  return er.rate;
 }
 
 // ── 사건 훅 ──────────────────────────────────────────────────────────────────
@@ -12288,6 +12303,7 @@ module.exports = {
   extremeHpRate, extremeAt, extremeness, takeHpDamage, DRAIN_AXES,
   startAftermath, aftermathLeft, staminaCap,
   tick, onLabor, onDamage, onEat, onHerb,
+  coldStep, hpDebtStep,      // ★[T1518] 추위 한 걸음 · 극단 HP 쌓기(`tick` 몸통 그대로 — NPC 집 안 몸이 부른다)
   sickIntake, sickDayMs, T705_SICK,     // ★[T705] 배탈 — `zone.doEat`·`doEatDish` 가 **이것을** 부른다(정본 `sick.js`)
   selfPayload, peerPayload, toSave, fromSave, dirtySince, snapshot,
 };
@@ -17188,6 +17204,23 @@ function assignableJobs(v) {
   return out;
 }
 
+// ★★★[T1518 2026-11-30 · ★재민 11-28 판정 87 "가" · T1457 회부 1 · T1483 회부 5 · T1487 회부 4] 손잡이 `T1518_FUEL_COLD`(끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트) —
+//   **땔감이 모자라면 마을이 나무꾼을 두고 싶어 한다**(연속 · 문턱 0 · ★재민 11-28 "항상 연속값으로").
+//   ① 집 화덕의 세기 f = 그날 연료 단계의 충당률 `_fuelCov`(0..1) — 곳간 땔감(짚 → 잔가지 · 껍질 → 통나무)이 있는 나눔 규칙 그대로 집집이 같은 몫으로 닿는다(새 차례 0).
+//      같은 f 를 두 쪽이 읽는다: econ 건강 항(`FUEL_HEALTH_W` × (1 − f) — 종전 그대로) · 서버 집 안 몸의 추위(`server/body.js coldTarget` 의 `fireF`).
+//   ② 통나무 한 단의 땔감 몫 값 = (1 − f) ÷ d — d = 오늘 한 사람 땔감(`_firewoodPC()` × (1 + `FUEL_COLD_W` × 추위) — 연료 단계 `fuelNeed` 의 1인 몫 그대로).
+//      단위 = 사람-날(통나무 한 단이 덥히는 사람-날 × 그 단이 모자람을 메울 몫). 덥힌 사람-날 하나 = 먹인 사람-날 하나(`DAILY_FOOD_CONSUMPTION` 식량)로 센다 — 같은 값 단위(식량 값).
+//      모자람이 없으면(f = 1) 0 · 모자랄수록 이어서 오른다 · 사람 땔감 d 가 클수록(추운 날) 한 단이 덥히는 사람이 줄어 내려간다.
+//   ③ 나무꾼의 값(직업 고르기 · 전환 문의 같은 저울) = 종전 통나무 값 `w('wood')` + 식량 값 `w('food')` × 식량 하루치 × ② — 세 자리가 같은 함수를 부른다:
+//      `opportunityCost`(빼낼 사람 — 땔감이 모자란 마을의 나무꾼은 덜 빠진다) · `_ratCandsOf`(평시 후보) · `_needValueOf`(전환 보류 문).
+//   ④ 기근 블록(`pickDeficitJob_rational` — 식량 30일치 밑)의 후보(식량 넷 — 하루 산출 = 먹이는 사람-날)에 나무꾼을 같은 단위로 얹는다:
+//      나무꾼 하루 통나무(`JOBS.lumberjack.base` × 땅 숲 — `_needValueOf` 표의 그 값) × ② × 식량 하루치 = 덥히는 사람-날. 값이 큰 쪽을 고른다(종전 정렬 그대로).
+//   새 수 0 — f · d · 0.9 · 0.3 · 식량 하루치는 다 있던 값이다. "덥힌 하루 = 먹인 하루" 맞바꿈 비 1 은 회부(재민).
+const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && process.env.T1518_FUEL_COLD === '1');
+function t1518HearthF(v) { const f = v && v._fuelCov; return (typeof f === 'number' && f >= 0) ? Math.min(1, f) : 1; }   // 화덕 세기(칸 없으면 1 = 모자람 0)
+function t1518FuelPC(v) { return _firewoodPC() * (1 + FUEL_COLD_W * ((v && v._coldStress) || 0)); }   // 오늘 한 사람 땔감(연료 단계 1인 몫)
+function t1518FuelPerWood(v) { const d = t1518FuelPC(v); return d > 0 ? (1 - t1518HearthF(v)) / d : 0; }   // ② 통나무 한 단의 땔감 몫(사람-날)
+function t1518WoodW(v, w) { return w('wood') + w('food') * DAILY_FOOD_CONSUMPTION * t1518FuelPerWood(v); }   // ③ 나무꾼 저울의 통나무 값
 // NPC 기회비용 — ★시장가치(한계생산 × 그림자가격). 픽커 한계가치와 *동일 척도*라
 //   switch-in(부족직)·switch-out(잉여직)이 대칭(Lewis 노동이동). 글럿(가격폭락) 재화
 //   생산자(예: 도구 과잉 마을의 대장장이 → 도구가격↓)는 가치가 낮아 1순위로 차출됨.
@@ -17197,6 +17230,7 @@ function opportunityCost(npc, v, w) {
   const L = (v && v.land) || {};
   const _skv = npc.currentJob === 'hunter' ? ((npc.skills.hunting || 0) + (npc.skills.archery || 0)) / 2 : (npc.skills[npcField(npc)] || 0);
   const sk = 1 + _skv * 0.05;   // ★사냥꾼=활·사냥 평균(두 숙련이 함께 생산성)
+  if (T1518_FUEL_COLD && npc.currentJob === 'lumberjack') return (L.wood || 0) * 0.3 * t1518WoodW(v, w) * sk;   // ★[T1518 ③] 켬 = 땔감 몫 값을 얹는다(끔 = 아래 종전 줄 그대로)
   switch (npc.currentJob) {
     case 'farmer':      return (L.fertility || 0) * 0.4 * w('food') * sk;
     case 'fisher':      return (L.water || 0) * 1.2 * w('fish') * sk;
@@ -20087,7 +20121,8 @@ function _ratCandsOf(v, world, counts, forageLandMean, slot) {
   const candidates = [];
   if (slot('farmer'))     candidates.push(['farmer',     farmerGain]);
   if (slot('miner'))      candidates.push(['miner',      minerGain]);
-  if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * w('wood')]);
+  if (T1518_FUEL_COLD) { if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * t1518WoodW(v, w)]); }   // ★[T1518 ③] 켬 = 땔감 몫 값(끔 = 아래 종전 줄 그대로)
+  else if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * w('wood')]);
   if (slot('fisher'))     candidates.push(['fisher',     v.land.water * 1.2 * period * w('fish')]);
   if (slot('hunter')) {   // ★사냥 위험 프리미엄(기회비용): 생활층이 관측한 부상·호환 사망으로 학습한 v._huntRisk(0~0.6, 미공급 기본 8%)만큼 기대소득 할인 — 위험한 숲은 사냥꾼 배분↓. (위 기근 게이트의 사냥은 무할인 — 절박하면 위험 감수)
     const _hr = Math.min(0.6, Math.max(0, v._huntRisk !== undefined ? v._huntRisk : 0.08));
@@ -20232,6 +20267,8 @@ function pickDeficitJob_rational(v, world) {
       for (const q of _t1156Quote(v, world)) if (hasSlot(v, q.job, cap, counts)) foodOpts.push([q.job, q.foodPerDay]);
     }
     if (T1452_AHEAD && (!T1452_AT || T1452_AT.famine)) { const _A = t1452Read(v); if (_A && _A.emerg) { const _i = foodOpts.findIndex((o) => o[0] === 'farmer'); if (_i >= 0) foodOpts.splice(_i, 1); } }   // ★[T1452] 비상(지금 심어도 골 앞에 못 거둔다) = 밭 일을 뺀다 — 기근 문이 장부를 읽는 판만(재는 팔 `T1452_AT` 에 famine 이 없으면 이 블록은 (가) 그대로) · 끔 = 무동작
+    if (T1518_FUEL_COLD && hasSlot(v, 'lumberjack', cap, counts) && !(T325_WOOD_ACT && v._t325Cells === 0))   // ★[T1518 ④] 켬 = 나무꾼도 같은 단위(덥히는 사람-날 × 식량 하루치)로 후보에 — 벨 나무 조건은 T1148 · T1283 문 그대로
+      foodOpts.push(['lumberjack', JOBS.lumberjack.base * (v.land.wood || 0) * t1518FuelPerWood(v) * DAILY_FOOD_CONSUMPTION]);
     foodOpts.sort((a, b) => b[1] - a[1]);
     if (foodOpts.length > 0) return foodOpts[0][0];
   }
@@ -20484,6 +20521,7 @@ function _needValueOf(v, need, w) {
   //   실측(시드7 rational): need='tailor' 92회 중 68회가 hold(0.50<…)로 보류 → 6마을 CLI 세계에선
   //   800일 내내 재봉사 0·옷 0벌(의복 축 전체 사망 — 요리사 '유령 박멸 #4'와 같은 계열의 표 누락).
   //   표 누락은 test-picker-tables.js가 상시 감시한다(merchant는 산출재 없음 — 명시 예외).
+  if (T1518_FUEL_COLD && need === 'lumberjack') return OUT1.lumberjack * t1518WoodW(v, w);   // ★[T1518 ③] 켬 = 땔감 몫 값(표 · 아래 줄 무변)
   return (OUT1[need] || 0.5) * w(OUTRES[need] || 'food');
 }
 
@@ -21290,6 +21328,7 @@ module.exports = {
   T1075_HAPPY_EQ, HAPPY_EQ_HALF_DAYS,
   T1205_HAPPY, T1205_E_MIN, T1205_E_MAX, T1205_DEF, t1205Par, t1205Terr, t1205Burden, t1205Ev, t1205Step, t1205NeedOut, T1405_BIRTH, T1405_RECV, t1405BirthCap, t1405BirthH, t1405RecvOk,   // ★[T1405] 떠남 드물게 — 손잡이 둘 · 출생 곡선 · 받는 쪽 문(호스트 · 하네스가 같은 함수를 부른다)   // ★[T1205] 행복 식 다시 — 하네스 · 호스트 · war-core 가 같은 함수를 읽는다
   T1134_HAPPY_TARGET, T1134_EMIG_H, T1134_C_DEFAULT, t1134C, t1134Half, t1134Step,   // ★[T1134] 목표 행복 — 하네스 · 호스트가 같은 함수를 읽는다   // ★[T1075] 행복 평형 손잡이 · 반감기(평형 함수는 `sim/equilibrium.js` 하나 — T1076 과 같이 쓴다)
+  T1518_FUEL_COLD, t1518HearthF, t1518FuelPC, t1518FuelPerWood, t1518WoodW, _pickDeficitJobRationalForTest: pickDeficitJob_rational,   // ★[T1518] 화덕 세기 · 통나무 땔감 몫 · 나무꾼 저울 — 서버 집 안 몸 · 하네스가 같은 함수를 읽는다(사본 0)
   foodDebtOf, T1074_FOOD_DEBT,   // ★[T1074] 식량 빚 읽는 함수 하나(T1075 가 읽는다)
   T1217_MARGIN, t1217HappyMu, t1217IdleFrac, LEISURE_HAPPY_W,   // ★[T1217] 한 시간 값 ↔ 쉰 값 — 물건 한 단위의 행복 기울기 · 여가 몫 밑변 · 여가 무게(v2 · 서버 · 하네스가 같은 함수를 읽는다)
   T1206_NAT_DEATH, T1206_SILER, T1206_GRAVE, t1206Hazard, t1206DayP, t1206Bury, t1206Day, t1206Expected, _t1206IsLux,   // ★[T1206] 자연사 · 출생 다시 맞춤 · 부장 — 하네스 · 관찰기

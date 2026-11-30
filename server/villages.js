@@ -2317,6 +2317,35 @@ function _t1197Person(vil, p) {
 }
 function _t1197Now(now) { return state.world.day + _econDayFrac(now); }
 // ⓐ 흘림 — 반환 true = 이 몸의 허기는 게이지가 쥔다(존이 채우지 않는다)
+// ═══ ★★[T1518 2026-11-30 · ★재민 11-28 판정 87] **집 화덕의 세기 = 그 마을 연료 단계의 충당률** — 존 손잡이 `T1518_FUEL_COLD`(econ 과 같은 글자 · 끔 기본 · 끔 = 존이 안 부른다) ═══
+//   길은 하나: 마을 곳간 땔감 → (econ 연료 단계 · 있는 나눔 규칙 그대로 — 집집이 같은 몫) → 집 화덕의 세기 f → 그 집 안에 있는 몸(`zone.js _t1518NpcCold` → `body.js coldTarget` 의 `fireF`).
+//   f 는 econ 정본 함수 하나(`t1518HearthF` — 칸 없으면 1)를 그대로 읽는다(사본 0). 마을이 없는 몸(도적 · 캐러밴 · 집 없는 몸)은 null — 존이 종전 길(몸 추위 없음).
+function t1518HearthF(p) {
+  const vil = p && p.simVillageId != null && state.byDbId ? state.byDbId.get(p.simVillageId) : null;
+  if (!vil || !vil.econ) return null;
+  return _lifeEcon().t1518HearthF(vil.econ);
+}
+// 셈(계측 전용 · 행동 무관 · 저장 0) — 존이 집 안 몸 한 걸음마다 적는다. 관찰기가 읽는다.
+//   n 걸음 · cold 합 · coldMax · win* 겨울 석 달(12 · 1 · 2월) 걸음 · 추위 합 · 최대 · f 합 · hpLost 추위로 깎인 HP · hpBodyDays 깎인 몸-날 · froze HP 0 에 닿은 번
+const t1518Stat = { calls: 0, outdoor: 0, n: 0, cold: 0, coldMax: 0, f: 0, winN: 0, winCold: 0, winColdMax: 0, winF: 0, hpLost: 0, hpBodyDays: 0, froze: 0 };
+// 집 안 몸 한 걸음 — 존이 그 자리의 바깥 칸(`env` — 플레이어 `_gaugeStep` 이 `Body.tick` 에 넘기는 칸 그대로: 그 시각 ℃ · 완충 · 바람 · 지붕 · 옷)을 주면
+//   불 칸만 이 마을 화덕으로 바꿔 끼우고(`nearFire` 거짓 · `fireF` = f · `indoor` 참) 몸 정본 두 함수를 부른다(추위 한 걸음 · 극단 HP 쌓기 — `tick` 몸통 그대로 · 사본 0).
+//   반환 = 오늘 꺼낼 정수 HP(`takeHpDamage` — 존이 정본 피해 문 `damagePlayer` 로 낸다) · 마을 없는 몸 = −1(존 = 종전 길).
+function t1518NpcColdStep(p, dt, env) {
+  const f = t1518HearthF(p);
+  if (f == null || !(dt > 0)) return -1;
+  const B = _bodyMod(); if (!B || !B.coldStep) return -1;
+  const ctx = Object.assign({}, env, { nearFire: false, fireF: f, indoor: true });
+  B.coldStep(p, dt, ctx);
+  B.hpDebtStep(p, dt);
+  const b = B.ensure(p), S = t1518Stat;
+  S.n++; S.cold += b.cold; if (b.cold > S.coldMax) S.coldMax = b.cold; S.f += f;
+  const m = env && env.month;
+  if (m === 12 || m === 1 || m === 2) { S.winN++; S.winCold += b.cold; if (b.cold > S.winColdMax) S.winColdMax = b.cold; S.winF += f; }
+  const n = B.takeHpDamage(p);
+  if (n > 0) { S.hpLost += n; if (p._t1518HpDay !== (env && env.day)) { p._t1518HpDay = env && env.day; S.hpBodyDays++; } }
+  return n;
+}
 function t1197BodyStep(p, now, act) {   // `act` = 그 몸이 활성 칸(보는 사람이 있다) — 거짓이면 몸 길을 안 탄다(그 사람은 날 경계 일괄 · 벽시계 무관)
   if (act === false || !state.world || p.simVillageId == null || p._bxExit || p._muster || !_t1197On()) return false;
   const vil = state.byDbId && state.byDbId.get(p.simVillageId); if (!vil || !vil.econ) return false;
@@ -25314,6 +25343,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   villageNear: _villageNear,   // ★[T1132] 회관 패널 보기 · 기부 = 마을 화면 · 게시판 · 거래소와 같은 술어 하나(260px · 함수 그대로 — 사본 0)
   t1315Stat, _warCorpsePid, _warFallPid, T1315_WAR_CORPSE,   // ★[T1315] 전장 몸 누운 몸 — 판 자(`t577-server-hook` 켬 칸) · 하네스가 같은 문을 부른다
   bodyExitStats, noteBodyExit, tickBodyExits,   // ★[T590] 줄어드는 몸 — 판 자(`t577-server-hook`)가 까닭별 수를 읽는다 · 하네스가 같은 문을 부른다
+  t1518HearthF, t1518Stat, t1518NpcColdStep,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기)
   t1197BodyStep, __t1197: { person: _t1197Person, meal: _t1197BodyMeal, dieBody: _t1197DieBody, stat: _t1197Stat, on: _t1197On },
   __t1198: { sync: _t1198Sync, jobs: _t1198Jobs, stat: _t1198Stat, on: _t1198On },   // ★[T1198] 명부 ↔ 몸 1:1 — 판 자가 셈을 읽는다   // ★[T1197] 몸 게이지 — 존 `_gaugeStep` 이 흘림을 부른다 · 하네스가 같은 문을 부른다
   t1039Stat: () => JSON.parse(JSON.stringify(_t1039Stat)),   // ★[T1039] 도적 전환 몸 증인(관찰기 `t1039-observe` · 하네스)
