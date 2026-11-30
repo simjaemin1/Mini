@@ -5,6 +5,7 @@ set -u
 id=$1; days=$2; cut=$3; dump=$4; shift 4
 R=${T1540_ROOT:-/home/user/t1540}; O=/home/user/t1540-out; OBS=$R/계측/T1540_2026-11-30/t1540-observe.js; D=$O/runs/$id; seed=1020
 [ -f $O/done/$id ] && exit 0
+pgrep -f "runs/$id " >/dev/null && exit 0   # 같은 판이 다른 레인에서 이미 돌고 있으면 나간다
 mkdir -p $D/tmp $D/obs $O/done; cd $R
 DF=0; [ "$cut" != "-" ] && DF=1
 CUT="--every $days"; [ "$cut" != "-" ] && CUT="--cuts $cut"
