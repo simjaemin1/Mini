@@ -72,7 +72,7 @@ Module.prototype._compile = function (content, filename) {
 };
 const V1 = require(path.join(ROOT, 'sim', 'economy-sim'));
 const rec = { arm: ARM, seed: SEED, snapDays: SNAP, errN: 0, err: null, lastDay: 0, vil: {}, tree: {}, day: {}, secSnap: {} };
-const R = 64, W = 2 * R + 1;
+const R = 64, W = 2 * R + 1; rec.TH = [2, 4, 8, 12, 16, 24, 32, 48, 64];
 const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
 const q90 = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * 0.9))]; };
 function tick(vil) { return vil && vil.dbId != null ? String(vil.dbId) : null; }
@@ -106,6 +106,7 @@ function measure(day) {
       for (let si = 0; si < starts.length; si++) {
         const [sx, sy] = starts[si];
         const d = H.bfs(sx, sy, R);
+        const TH = [2, 4, 8, 12, 16, 24, 32, 48, 64], cT = TH.map(() => 0);
         let best = Infinity, bestWater = Infinity, bestWaterT = Infinity, cnt16 = 0, cnt32 = 0, cnt64 = 0, trees16 = 0, trees32 = 0, trees64 = 0, nWaterT = 0, nWaterAny = 0, reach = 0;
         // 나무 칸
         for (let i = 0; i < T.cells.length; i += 3) {
@@ -118,6 +119,7 @@ function measure(day) {
           }
           if (dd < 0) continue;
           if (dd < best) best = dd;
+          for (let q = 0; q < TH.length; q++) if (dd <= TH[q]) cT[q] += n;
           if (dd <= 16) { cnt16++; trees16 += n; } if (dd <= 32) { cnt32++; trees32 += n; } if (dd <= 64) { cnt64++; trees64 += n; }
         }
         // 물가 칸 = 걸을 수 있고 넷 이웃 중 물 타일이 있는 칸
@@ -131,7 +133,7 @@ function measure(day) {
             }
           }
         }
-        const rowS = { x: sx, y: sy, tree: best === Infinity ? null : best, c16: cnt16, c32: cnt32, c64: cnt64, t16: trees16, t32: trees32, t64: trees64 };
+        const rowS = { x: sx, y: sy, tree: best === Infinity ? null : best, c16: cnt16, c32: cnt32, c64: cnt64, cT: cT, t16: trees16, t32: trees32, t64: trees64 };
         if (si === 0 || si % 2 === 1) { rowS.water = bestWater === Infinity ? null : bestWater; rowS.waterT = bestWaterT === Infinity ? null : bestWaterT; rowS.nWaterAny = nWaterAny; rowS.nWaterT = nWaterT; rowS.reach = reach; }
         perStart.push(rowS);
         if (si === 0) hall = rowS;
