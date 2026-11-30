@@ -16814,48 +16814,47 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 25.6,
-   "same5": false,
+   "maxSec": 21.7,
+   "same5": true,
    "core": false,
-   "why": "서버 다섯 판 갈림(초록 4/5)",
+   "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 23.9,
+     "secs": 20.7,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 25,
+     "secs": 21.7,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 25.6,
+     "secs": 20.8,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 23.8,
+     "secs": 19.7,
      "green": true,
      "fails": []
     },
     {
-     "rc": 1,
-     "secs": 22.4,
-     "green": false,
-     "fails": [
-      "✗ ② 덩어리 안에서 선다 — 생성기가 선 수 · 과녁 몸 칸 길이 선 수 > 0 · 곧은 줄 기억이 쓰였다 — {\"on\":true,\"restart\":0,\"restartAll\":0,\"finSlices\":0,\"cmHi"
-     ]
+     "rc": 0,
+     "secs": 19.9,
+     "green": true,
+     "fails": []
     }
    ],
    "dyn": "다",
    "child": [
     "spawnSync node"
-   ]
+   ],
+   "srv": true
   },
   "test-t1493-road-box.js": {
    "cls0": "다",
