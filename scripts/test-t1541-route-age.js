@@ -92,7 +92,7 @@ const A=VS[0], B=VS[1], Gv=VS[6], Hv=VS[7], C=VS[2];
 trip(A,B,1); trip(A,C,1); trip(Gv,Hv,1); K.trips();
 const rAC=K.rec('1_3'), rGH=K.rec('7_8');
 const onAC=new Set(), onGH=new Set(); for(let i=0;i<rAC.n.length;i+=2) onAC.add(rAC.n[i]+','+rAC.n[i+1]); for(let i=0;i<rGH.n.length;i+=2) onGH.add(rGH.n[i]+','+rGH.n[i+1]);
-//   G↔H — 같은 걸음 수(팔방)인 다른 길의 칸만 1 → 0.87(지름길 · 손해 큼) / A↔C — 상자 안 · 길 밖 칸 스물이 아주 조금 싸진다(1 → 0.999 · 손해 0 · 칸 수는 더 많다)
+//   G↔H — 같은 걸음 수(팔방)인 다른 길의 칸만 1 → 0.87(지름길 · 손해 큼) / A↔C — 타원 안 · 길 밖 칸 스물까지 아주 조금 싸진다(1 → 0.999 · 손해 0 · 칸 수는 더 많다)
 const sx=rGH.n[0], sy=rGH.n[1], tx=rGH.n[rGH.n.length-2], ty=rGH.n[rGH.n.length-1];
 const alt=(diagFirst)=>{ const p=[]; let x=sx,y=sy; const sgx=Math.sign(tx-sx), sgy=Math.sign(ty-sy);
   if(!diagFirst){ let k=Math.abs(Math.abs(tx-sx)-Math.abs(ty-sy)); while(k-->0){ if(Math.abs(tx-x)>Math.abs(ty-y)) x+=sgx; else y+=sgy; p.push(x+','+y); } }
@@ -100,7 +100,7 @@ const alt=(diagFirst)=>{ const p=[]; let x=sx,y=sy; const sgx=Math.sign(tx-sx), 
   return p; };
 const cand=[alt(true),alt(false)].map(p=>({p, ov:p.filter(c=>onGH.has(c)).length})).sort((a,b)=>a.ov-b.ov)[0];
 let nCut=0; for(const c of cand.p){ if(onGH.has(c)) continue; const [x,y]=c.split(',').map(Number); setG(x,y,0.87); nCut++; }
-const bAC=rAC.bx; let nTiny=0; for(let y=Math.max(0,bAC[1]);y<=Math.min(G-1,bAC[3])&&nTiny<20;y++) for(let x=Math.max(0,bAC[0]);x<=Math.min(9,bAC[2])&&nTiny<20;x++){ if(onAC.has(x+','+y)) continue; if(x>=4&&x<=6&&y<=4) continue; setG(x,y,0.999); nTiny++; }
+const bAC=rAC.bx; let nTiny=0; for(let y=Math.max(0,bAC[1]);y<=Math.min(G-1,bAC[3])&&nTiny<20;y++) for(let x=Math.max(0,bAC[0]);x<=Math.min(G-1,bAC[2])&&nTiny<20;x++){ if(onAC.has(x+','+y)||!K.inE('1_3',x,y)) continue; if(x>=4&&x<=6&&y<=4) continue; setG(x,y,0.999); nTiny++; }
 out.nTiny=nTiny; out.nCut=nCut; out.ov=cand.ov;
 //   벽 — A↔B 사이 코스 x=5 · y 0..4 를 막는다(칸을 준 무효화 · A* 가 읽는 값이 바뀜)
 for(let y=0;y<=4;y++) cell(5,y,true); Q.inval(20,8);
@@ -116,6 +116,7 @@ out.ab=J(rc().get('1_2')); out.abF=J(fresh(A,B));
 out.thru=(()=>{ const p=rc().get('1_2')||[]; return p.some(q=>{ const gx=Math.floor(q.x/SZ/4), gy=Math.floor(q.y/SZ/4); return gx===5&&gy<=4; }); })();
 out.gh=J(rc().get('7_8')); out.ghF=J(fresh(Gv,Hv)); out.ghCost0=out.loss['7_8'].cNow; out.ghCost1=K.cost(K.rec('7_8').n);
 //   칸 없는 무효화 — 다리 N 이 끊긴다(그 다리를 지나던 길 = 막힘 → 맨 앞) · 캐시는 그대로
+trip(VS[4],VS[5],1); K.trips();   // E↔F(물 띠 동쪽 · 다리 안 지남)를 한 번 다닌다 — 모름이 되면 막힘 다음 차례
 const nB=rc().size; openN=false; Q.inval(); out.nBridge=[nB, rc().size]; K.upd(); out.qB=K.q(); out.SB=K.S();
 out.badB=[...K.recs()].filter(([k,r])=>r.bad).map(([k])=>k).sort(); out.susB=[...K.recs()].filter(([k,r])=>r.sus).length;
 process.stdout.write(JSON.stringify(out));`;
@@ -133,8 +134,14 @@ out.q0=K.q().length;
 trip(VS[2],VS[3],1); K.trips(); K.dirty(); tickOn(); try { for(let k=0;k<200 && !K.q().length;k++) K.step(); } finally { tickOff(); } out.q1=K.q();
 const d0=K.S().dig; tickOn(); try { for(let k=0;k<4000 && K.S().dig===d0;k++) K.step(); } finally { tickOff(); }
 const r=K.rec('3_4'); out.after={sus:r.sus, known:!r.n.ne, same:K.S().digSame, chg:K.S().digChg};
-//   잊기 — 백 날 뒤 다닌 수 = 2 × 0.995^100
-const w0=K.wt('3_4'); st().world.day+=100; out.w=[w0, K.wt('3_4')];
+//   다시 판 뒤 — 다닌 수 0(안 판다) · 다시 다녀도 위 끝 0 이면 안 판다 · 타원 안 칸이 싸지면 차례
+out.w0=K.wt('3_4'); K.upd(); out.qA=K.q().indexOf('3_4');
+trip(VS[2],VS[3],1); K.trips(); out.w1=K.wt('3_4'); K.upd(); out.qB=K.q().indexOf('3_4'); out.uB=K.rec('3_4').u;
+const rn=K.rec('3_4').n, on=new Set(); for(let i=0;i<rn.length;i+=2) on.add(rn[i]+','+rn[i+1]);
+let cut=null; for(let i=2;i<rn.length-2&&!cut;i+=2) for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=rn[i]+dx, y=rn[i+1]+dy; if(x<0||y<0||x>=G||y>=G||on.has(x+','+y)||!K.inE('3_4',x,y)) continue; cut=[x,y]; break; }
+let far=null; for(let y=0;y<G&&!far;y++) for(let x=0;x<G;x++){ if(!K.inE('3_4',x,y)&&!on.has(x+','+y)){ far=[x,y]; break; } }
+setG(far[0],far[1],0.87); K.upd(); out.qF=K.q().indexOf('3_4'); out.uF=K.rec('3_4').u;
+setG(cut[0],cut[1],0.87); K.upd(); out.qC=K.q().indexOf('3_4'); out.uC=K.rec('3_4').u;
 process.stdout.write(JSON.stringify(out));`;
 
 console.log('■ T1541 길 낡음 — 손해가 큰 길부터 틱에 나눠 다시 판다');
@@ -155,14 +162,14 @@ const chk2 = (D, tag) => {
   const i78 = D.q.indexOf('7_8'), i13 = D.q.indexOf('1_3');
   ok(i78 >= 0 && (i13 < 0 || i78 < i13) && D.order.indexOf('7_8') >= 0 && D.gh === D.ghF && D.ghCost1 < D.ghCost0, `${tag} ④ 낡음은 품으로 — 지름길 G↔H(칸 ${D.nCut})가 조금 싸진 칸 ${D.nTiny} 곁 A↔C 보다 먼저 · 다시 판 길 = 새 A* · 품 ${D.ghCost0} → ${D.ghCost1}`, `차례 ${D.q.slice(0, 5).join(' ')} · 판 ${D.order.join(' ')}`);
   ok(D.perCallMax === 1 && D.S2.dig === D.order.length && D.order.length >= 3, `${tag} ⑤ 한 부름에 한 쌍(쌍 사이 쉼) — 몰아 파지 않는다`, `판 ${D.order.length} · 한 부름 최대 ${D.perCallMax}`);
-  ok(D.nBridge[0] === D.nBridge[1] && D.badB.length >= 1 && D.qB.slice(0, D.badB.length).sort().join() === D.badB.join() && D.qB.length > D.badB.length && D.SB.invAll === 1 && D.susB >= 1, `${tag} ⑤ 다리 끊김(칸 없는 무효화) — 캐시 그대로 · 그 다리 길 = 막힘이 맨 앞 · 나머지 모름`, `막힘 ${D.badB.join(' ')} · 모름 ${D.susB}`);
+  ok(D.nBridge[0] === D.nBridge[1] && D.badB.length >= 1 && D.qB.slice(0, D.badB.length).sort().join() === D.badB.join() && D.qB[D.badB.length] === '5_6' && D.SB.invAll === 1 && D.susB >= 1, `${tag} ⑤ 다리 끊김(칸 없는 무효화) — 캐시 그대로 · 그 다리 길 = 막힘이 맨 앞 · 나머지 모름`, `막힘 ${D.badB.join(' ')} · 모름 ${D.susB} · 그다음 ${D.qB[D.badB.length]}`);
 };
 const run3 = (bait) => ({ on: kid(ON, P3(), bait), off: kid({}, P3(), bait) });
 const chk3 = (R, tag) => {
   const { on, off } = R; if (on.err || off.err) { ok(false, `${tag} 판 3 아이`, (on.err || off.err).slice(-300)); return; }
   ok(on.fin > 0 && on.res === on.sync && on.res === off.sync && off.res === off.sync, `${tag} ⑥ 끝 줄이 몫에서 끊기고 잇는다 — 다 이은 길 = 한 번에 판 길(끔 · 켬)`, `끝 줄 조각 ${on.fin} · 부름 ${on.calls}(끔 ${off.calls})`);
   ok(on.guess === 28 && on.sus === 28 && on.q0 === 0 && on.q1[0] === '3_4' && on.after.known && !on.after.sus, `${tag} ⑦ 다시 뜬 판 — 노드열 모르는 길 28 = 모름 · 다닌 C↔D 만 차례 → 다시 판 뒤 노드열이 선다`, `같음 ${on.after.same} · 바뀜 ${on.after.chg}`);
-  ok(Math.abs(on.w[0] - 2) < 1e-9 && Math.abs(on.w[1] - 2 * Math.pow(0.995, 100)) < 1e-9, `${tag} ⑦ 다닌 수는 길 닳음 빠르기로 잊는다`, `${on.w[0]} → ${on.w[1].toFixed(4)}`);
+  ok(on.w0 === 0 && on.qA < 0 && on.w1 === 2 && on.qB < 0 && on.uB === 0 && on.qF < 0 && on.uF === 0 && on.qC >= 0 && on.uC > 0, `${tag} ⑦ 다시 판 뒤 — 다닌 수 0 · 다시 다녀도 위 끝 0 이면 안 판다 · 타원 밖 칸이 싸져도 0 · 타원 안 칸이 싸지면 차례`, `위 끝 ${on.uB} → 밖 ${on.uF} → 안 ${on.uC}`);
 };
 const R1 = run1(); chk1(R1, '');
 const D2 = run2(); chk2(D2, '');

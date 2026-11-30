@@ -5480,7 +5480,9 @@ function _routeRedigStep() {
 //        손해 ≤ (지금 품 − 판 때 품) + (판 뒤 그 길 상자 안에서 싸진 몫의 합)
 //      판 때 길은 그때 가장 싼 길이었다(c0 ≤ 어느 길의 그때 품). 새 길 Q 의 지금 품 ≥ Q 의 그때 품 − (Q 가 밟는 칸에서 싸진 몫) ≥ c0 − (상자 안에서 싸진 몫의 합) —
 //      Q 는 상자 밖을 못 밟는다(상자 = 판 때 품 ÷ 가장 싼 할인² 안의 걸음으로 닿는 사각 · `_t1541Box`) · 칸 하나 걸음은 140 넘게 싸지지 않는다.
-//      위 끝이 0 이면 그 길은 낡지 않았다(손해 0 — 안 판다). 지나는 횟수 = 그 쌍 캐러밴 다리 수(오감 둘)를 길 닳음과 같은 빠르기(`roads.DK` 하루 0.995)로 잊는 수.
+//      (상자 안 칸 가운데서도 시작 → 그 칸 → 끝 팔방 걸음 품의 아래 끝이 판 때 품 ÷ 할인 바닥² 를 넘는 칸은 안 센다 — 타원)
+//      위 끝이 0 이면 그 길은 낡지 않았다(손해 0 — 안 판다). 지나는 횟수 = 그 길을 판 뒤로 그 쌍을 다닌 캐러밴 다리 수(오감 둘) — 다시 파면 0 부터.
+//      (안 다닌 길은 낡아도 손해 0 — 다시 다닐 때 차례에 든다 · 종전 다시 파기가 '지난 바퀴 뒤로 다닌 쌍'만 판 것과 같은 결)
 //   ③ 다시 파는 차례 = 막힘(못 가는 길 — 맨 앞) → 모름 → 위 끝 × 횟수 큰 길부터(0 이면 안 판다). 자리 · 몫 · 쉼은 종전 다시 파기(T578 ④) 그대로(데우기 다음 차례 ·
 //      쓰기 · 접속 중 쉼 · 부팅 유예 · 쌍 사이 `ROUTE_WARM_GAP_MS` · 틱 남은 몫 `TB.slice`) — 종전 다시 파기를 갈음한다. 낡음 셈(하루 한 번 · 무효화 뒤)도 같은 몫으로 조각낸다. 새 수 0.
 //   ④ 재개형 문 끝 줄을 끊고 잇는다 — `_routeResume` 고리 머리(같은 노드열 · 같은 술어 · 같은 차례 = 같은 길).
@@ -5488,7 +5490,7 @@ function _routeRedigStep() {
 const T1541_ROUTE_AGE = process.env.T1541_ROUTE_AGE === '1' && !T1440_ROAD_RULE && !T598_ROUTE_COST && !T1527_ROUTE_KEEP;   // 구조물을 보는 길(T1440) · 집채 칸 값(T598) · 기억 상자(T1527)와는 같이 안 켠다
 const _t1541N = new WeakMap();   // 판 길(px 배열 — 캐시에 드는 그 객체) → 코스 노드열 Int32Array [x0,y0,x1,y1,…](A* 가 낸 그대로)
 const _t1541 = new Map();        // 쌍 키 → { p(그 길 객체) · n(노드열) · c0(판 때 품) · dn(판 뒤 상자 안에서 싸진 몫) · bx(상자) · d0(판 날) · bad(막힘) · sus(모름) · u(위 끝) }
-const _t1541W = new Map();       // 쌍 키 → { w(다닌 수 — 잊는 수) · d(마지막으로 센 날) }
+const _t1541W = new Map();       // 쌍 키 → { n(그 길을 판 뒤 다닌 다리 수) · t(부팅 뒤 다닌 다리 수 — 셈만) }
 const _t1541S = { put: 0, putGuess: 0, upd: 0, updMs: 0, chg: 0, dec: 0, q: 0, qBad: 0, qSus: 0, dig: 0, digChg: 0, digSame: 0, digNull: 0, digMs: 0, digMax: 0, digBad: 0, digSus: 0,
   inv: 0, invKeep: 0, invChg: 0, invAll: 0, trips: 0, finSlices: 0, lossEst: 0, gone: 0 };
 let _t1541Snap = null, _t1541Day = -1, _t1541Dirty = false, _t1541G = null, _t1541Q = [], _t1541All = false, _t1541Cells = null, _t1541Car = 0;
@@ -5522,8 +5524,11 @@ function _t1541Blk(a) {   // 그 노드열을 지금 A* 가 못 가나 — A* �
   }
   return false;
 }
+function _t1541Mn() { const RD = state.roads; return (RD && RD.costFloor) ? RD.costFloor() : ((RD && RD.courseCostMin) ? RD.courseCostMin() : 1); }   // 할인 바닥(등급이 아직 없는 날에도 — 뒤에 설 할인까지 품는다)
+function _t1541Oct(ax, ay, bx, by) { const dx = Math.abs(ax - bx), dy = Math.abs(ay - by); return dx > dy ? 100 * (dx - dy) + 140 * dy : 100 * (dy - dx) + 140 * dx; }   // 팔방 걸음 품(배수 1)
+function _t1541In(rec, x, y) { const a = rec.n, b = rec.bx; return x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && _t1541Oct(a[0], a[1], x, y) + _t1541Oct(x, y, a[a.length - 2], a[a.length - 1]) < rec.L; }   // 그 칸을 밟는 길이 이 길보다 쌀 수 있나(타원 — 상자는 빠른 거름)
 function _t1541Box(a, c0) {   // 판 때 품 c0 보다 싼 길이 밟을 수 있는 코스 칸 사각 — 걸음 하나 ≥ 100 × 할인 바닥(`roads.costFloor` · 열린 몫 배수 ≥ 1) · 판 뒤 길 칸이 할인을 다 잃어도(÷ 한 번 더) 그 안
-  const RD = state.roads, mn = (RD && RD.costFloor) ? RD.costFloor() : ((RD && RD.courseCostMin) ? RD.courseCostMin() : 1);   // 할인의 바닥(등급이 아직 없는 날에도 — 뒤에 설 할인까지 품는다)
+  const mn = _t1541Mn();
   const sx = a[0], sy = a[1], tx = a[a.length - 2], ty = a[a.length - 1];
   const L = c0 / (100 * mn * mn);   // 더 싼 길의 체비쇼프 걸음 합 상한(시작 → 칸 → 끝)
   const mx = Math.max(0, Math.ceil((L - Math.abs(tx - sx)) / 2)), my = Math.max(0, Math.ceil((L - Math.abs(ty - sy)) / 2));
@@ -5540,20 +5545,21 @@ function _t1541Put(key, pts) {   // 그 쌍 길이 새로 섰다(판 길 · 물�
   const F = _t1541Cost(); let n = _t1541N.get(pts), sus = false;
   if (!n) { n = _t1541Guess(pts); sus = true; _t1541S.putGuess++; }
   const c0 = F ? F(n) : 0;
-  const rec = { p: pts, n, c0, dn: 0, bx: _t1541Box(n, c0), d0: _t1541Today(), bad: false, sus, u: 0 };
+  const mn = _t1541Mn(), rec = { p: pts, n, c0, L: c0 / (mn * mn), dn: 0, bx: _t1541Box(n, c0), d0: _t1541Today(), bad: false, sus, u: 0 };
   _t1541.set(key, rec); _t1541S.put++;
   return rec;
 }
-function _t1541Wt(key, d) { const o = _t1541W.get(key); if (!o) return 0; const DK = (state.roads && state.roads.DK) || 1; return o.w * Math.pow(DK, Math.max(0, d - o.d)); }
+function _t1541Wt(key) { const o = _t1541W.get(key); return o ? o.n : 0; }
+function _t1541W0(key) { const o = _t1541W.get(key); if (o) o.n = 0; }   // 그 쌍 길이 새로 섰다(다시 팜 · 다른 문이 팜) — 다닌 수를 0 부터
 function _t1541Trips() {   // 새로 떠난 econ 캐러밴(아이디가 지난번보다 큰 것 — 뒤에서부터) — 그 쌍 다닌 수 +2(가는 다리 · 오는 다리)
   const W = state.world, C = W && W.caravans; if (!C || !C.length || !state.byEcon) return;
-  const d = _t1541Today(), DK = (state.roads && state.roads.DK) || 1; let top = _t1541Car;
+  let top = _t1541Car;
   for (let i = C.length - 1; i >= 0; i--) {
     const c = C[i]; if (!c || !(c.id > _t1541Car)) break;
     if (c.id > top) top = c.id;
     const a = state.byEcon.get(c.from), b = state.byEcon.get(c.to); if (!a || !b) continue;
     const key = _routeKey(a, b).key, o = _t1541W.get(key);
-    if (o) { o.w = o.w * Math.pow(DK, Math.max(0, d - o.d)) + 2; o.d = d; } else _t1541W.set(key, { w: 2, d });
+    if (o) { o.n += 2; o.t += 2; } else _t1541W.set(key, { n: 2, t: 2 });
     _t1541S.trips++;
   }
   _t1541Car = top;
@@ -5587,8 +5593,7 @@ function* _t1541UpdG() {
   if (dec.length) {
     i = 0;
     for (const rec of _t1541.values()) {
-      const b = rec.bx;
-      for (let j = 0; j < dec.length; j += 3) { const x = dec[j], y = dec[j + 1]; if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) rec.dn += dec[j + 2]; }
+      for (let j = 0; j < dec.length; j += 3) if (_t1541In(rec, dec[j], dec[j + 1])) rec.dn += dec[j + 2];
       if ((++i & 15) === 0) yield 0;
     }
   }
@@ -5600,9 +5605,9 @@ function* _t1541UpdG() {
     for (const rec of _t1541.values()) {
       if (all) { rec.sus = true; rec.bad = _t1541Blk(rec.n); }
       else {
-        let near = false, inBox = false; const b = rec.bx, a = rec.n;
+        let near = false, inBox = false; const a = rec.n;
         for (const [x, y, op, cl] of cells) {
-          if (op && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) inBox = true;
+          if (op && _t1541In(rec, x, y)) inBox = true;
           if (cl) for (let k = 0; k < a.length && !near; k += 2) if (Math.abs(a[k] - x) <= 1 && Math.abs(a[k + 1] - y) <= 1) near = true;
         }
         if (near) rec.bad = _t1541Blk(a);
@@ -5614,7 +5619,7 @@ function* _t1541UpdG() {
   //   ⓔ 위 끝 × 다닌 수 → 차례(막힘 → 모름 → 큰 손해 · 같으면 쌍 키 차례)
   const cand = []; let est = 0; i = 0;
   for (const [key, rec] of _t1541) {
-    const w = _t1541Wt(key, d);
+    const w = _t1541Wt(key);
     rec.u = Math.max(0, F(rec.n) - rec.c0 + rec.dn);
     if (rec.bad) cand.push([key, 3, w]);
     else if (w > 0 && rec.sus) cand.push([key, 2, w]);
@@ -5651,7 +5656,7 @@ function _t1541Step() {   // 종전 `_routeRedigStep` 자리(같은 몫 · 같�
   if (!A || !B) { _t1541Q.shift(); return; }
   const r = _t1026Door('age', () => _routeResume('age:' + key, A.ccx * SZ + SZ / 2, A.ccy * SZ + SZ / 2, B.ccx * SZ + SZ / 2, B.ccy * SZ + SZ / 2, TB.slice(TICK_SLICE_MS)));
   if (!r.done) return;
-  _t1541Q.shift();
+  _t1541Q.shift(); _t1541W0(key);   // 다시 팠다 — 다닌 수 0 부터(같은 길이어도 그 뒤로 다녀야 다시 차례)
   state._routeWarmAt = Date.now();
   const S = _t1541S; S.dig++; S.digMs += r.workMs | 0; if ((r.workMs | 0) > S.digMax) S.digMax = r.workMs | 0; if (rec.bad) S.digBad++; else if (rec.sus) S.digSus++;
   if (state.routeCache.get(key) !== rec.p) return;   // 파는 동안 다른 문이 그 쌍을 바꿨다 — 그쪽 길이 기록에 든다(`_routeStore`)
@@ -5878,7 +5883,7 @@ function _routeStore(key, pts, s, t, workMs) {
   // ★[T42] **물려받은 쌍을 다시 파면** 영속이 헛일이다 — 그 사건만 따로 센다(하네스가 0 을 요구한다).
   if (state._routePrimedKeys && state._routePrimedKeys.has(key)) _probe.routeColdPrimed++;
   state.routeCache.set(key, pts || null);
-  if (T1541_ROUTE_AGE) _t1541Put(key, pts);   // ★[T1541] 켬 · 그 쌍의 낡음 기록(판 때 품 · 상자) — 끔 = 이 줄 무동작
+  if (T1541_ROUTE_AGE) { _t1541Put(key, pts); _t1541W0(key); }   // ★[T1541] 켬 · 그 쌍의 낡음 기록(판 때 품 · 상자) · 다닌 수 0 부터 — 끔 = 이 줄 무동작
   { const d = workMs | 0; _probe.routeMs += d; if (d > _probe.routeMax) _probe.routeMax = d; }
   // ★[T42] 판 길은 남긴다 — 재기동해도 다시 안 판다(위 주석의 결정론 보증).
   if (state.db && state.db.upsertTradeRoute) {
@@ -24926,7 +24931,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   __t1541: { st: () => state, rec: (k) => _t1541.get(k), recs: () => _t1541, q: () => _t1541Q.slice(), S: () => Object.assign({}, _t1541S), step: () => _t1541Step(),
     upd: () => { const g = _t1541UpdG(); let r; do { r = g.next(); } while (!r.done); }, dirty: () => { _t1541Dirty = true; }, inval: (cx, cy) => invalidateTradeDistances(cx, cy),
     cost: (a) => { const F = _t1541Cost(); return F ? F(a) : null; }, blk: (a) => _t1541Blk(a), box: (a, c0) => _t1541Box(a, c0), nodes: (pts) => _t1541N.get(pts) || null,
-    wt: (k) => _t1541Wt(k, _t1541Today()), trips: () => _t1541Trips(), job: () => _pathJob, getR: (a, b, ms) => getRouteResumable(a, b, ms), get: (a, b) => getRoute(a, b),
+    wt: (k) => _t1541Wt(k), inE: (k, x, y) => _t1541In(_t1541.get(k), x, y), trips: () => _t1541Trips(), job: () => _pathJob, getR: (a, b, ms) => getRouteResumable(a, b, ms), get: (a, b) => getRoute(a, b),
     resume: (key, x0, y0, x1, y1, ms) => _routeResume(key, x0, y0, x1, y1, ms), key: (a, b) => _routeKey(a, b).key, redig: () => _routeRedigStep(), probe: () => _probe,
     reset: () => { _t1541.clear(); _t1541W.clear(); _t1541Q = []; _t1541Snap = null; _t1541Day = -1; _t1541Dirty = false; _t1541G = null; _t1541All = false; _t1541Cells = null; _t1541Car = 0; for (const k of Object.keys(_t1541S)) _t1541S[k] = 0; } },
   T1502_ACT_FIX,   // ★[T1502] 채집꾼 몸 손잡이(zone.js `_t671Shape` 가 받는다 — env 읽는 자리는 위 한 줄뿐)

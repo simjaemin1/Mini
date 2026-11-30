@@ -135,7 +135,7 @@ function legScan(d) {
       cFresh = fr.c;
       if (cFresh != null) { D.legsFresh++; D.effortFresh += cFresh; if (cNow > cFresh) { D.legsStale++; D.lossLegs += cNow - cFresh; } }
     }
-    put('legs', [d, key, ph === 'outbound' ? 1 : 2, rec.d, cNow, cFresh]);
+    put('legs', [d, key, ph === 'outbound' ? 1 : 2, rec.d, cNow, cFresh, c.id]);
   }
 }
 const _p = Module._extensions['.js'];
