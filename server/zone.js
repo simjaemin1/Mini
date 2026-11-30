@@ -2287,6 +2287,7 @@ function bridgePayload() { return BRIDGE_BUILT.length ? (ZONE.bridges || []).con
 //      되살림 = 다시 넣는다. 다시 서기는 그 칸만(막힘 비트 · 커널 지형 비트 · 그 청크 세대 · 문 그래프 그 청크 · 큰 지도 표본 칸) — 통째 영점 0.
 //   ④ 클라 = `t1455_bridges`(칸 · 값 · 배수 · 끊김 · 놓은 마을) — 콜라이더 미러에서 끊긴 칸을 빼고 · 걸음 예측이 같은 배수를 곱하고 · 끊긴 칸은 있는 부서짐 표지(반투명)로 그린다.
 const T1455_BRIDGE_DECAY = Decay.ON && process.env.T1455_BRIDGE_DECAY === '1';
+const T1519_BRIDGE_SHARE = T1455_BRIDGE_DECAY && process.env.T1519_BRIDGE_SHARE === '1';   // ★[T1519] 쓰는 마을이 다 같이 — 존 쪽은 마을마다 건넌 수만 센다(끔 = 아래 두 자리 무동작)
 const _t1455Cell = new Map();   // 셀 키 → 다리 칸(그 다리 기록 한 벌을 칸마다 가리킨다)
 const _t1455Site = new Map();   // 다리 번호(T527 후보 줄) → { i, cells, x, walk, cut, owner, ownerDb, gone }
 const _t1455Pend = new Map();   // 다리 번호 → 칸(0 에 닿았는데 위에 몸이 있다)
@@ -2354,7 +2355,9 @@ function _t1455DoCut(i, cells, cut) {
   for (const k of chunks) { _collGen.set(k, (_collGen.get(k) | 0) + 1); _collGenAll++; }   // 그 청크 세대만(닿는 칸 기억 · 문 표 도장)
   if (_t678G) for (const ci of gates) _t678G.invalidateChunk(ci);
   try { _t565OnCells(cells); } catch (e) {}
-  const r = _t1455Site.get(i); if (r) { r.cut = !!cut; if (!cut) r.walk = _t1455Walk(r.x); }
+  const r = _t1455Site.get(i);
+  if (r && T1519_BRIDGE_SHARE) { if (cut && !r.cut) r.cutT = _t1438Now(); else if (!cut && r.cut && Number.isFinite(r.cutT)) { r.offD = (r.offD || 0) + _t1438Now() - r.cutT; r.cutT = null; } }   // ★[T1519] 끊겨 있던 날(건넌 수의 바닥에서 뺀다)
+  if (r) { r.cut = !!cut; if (!cut) r.walk = _t1455Walk(r.x); }
   _t1455Gen++;
   if (cut) _t1455St.cuts++; else _t1455St.revives++;
   try { broadcast({ type: 't1455_bridges', list: r ? [_t1455Rec(r)] : [] }); broadcast({ type: 'bridges_cut', cut: cut ? 1 : 0, n: cells.length / 2 }); } catch (e) {}   // 큰 지도는 `bridges_add` 처럼 그 존 그림을 다시 받는다
@@ -2371,6 +2374,7 @@ function _t1455WalkAt(p, cx, cy) {
   if (p._t1455Lc !== r.i) {   // 그 다리에 들어섰다(다리 안 칸끼리는 한 번)
     const C = _t1455St.cross[r.i] || (_t1455St.cross[r.i] = { own: 0, npc: 0, pc: 0 });
     if (!p.isNpc) C.pc++; else if (r.ownerDb != null && p.simVillageId === r.ownerDb) C.own++; else C.npc++;
+    if (T1519_BRIDGE_SHARE && p.isNpc && p.simVillageId != null) { const by = C.by || (C.by = {}); by[p.simVillageId] = (by[p.simVillageId] || 0) + 1; }   // ★[T1519] 마을마다(다리가 서 있을 때만 — 끊긴 칸은 위에서 1 로 돌아갔다)
   }
   p._t1455Lc = r.i; p._t1455Lk = ck;
   return r.walk;
@@ -2379,6 +2383,13 @@ function t1455Cross(i) {   // 놓은 마을 사람이 하루 건넌 수(켠 뒤 
   const C = _t1455St.cross[i]; if (!C) return 0;
   const d = Math.max(1, _t1438Now() - (_t1455St.t0[i] || 0));
   return C.own / d;
+}
+//   ★[T1519] 마을 v 의 몸이 하루 건넌 수 — 다리가 서 있던 날로 나눈다("다리가 멀쩡하면 다닐 양" — 끊긴 동안 0 이 쌓여 값이 줄어드는 거꾸로 고리를 막는다)
+function t1519Cross(i, dbId) {
+  if (!T1519_BRIDGE_SHARE) return 0;
+  const C = _t1455St.cross[i], n = C && C.by ? (C.by[dbId] || 0) : 0; if (!(n > 0)) return 0;
+  const r = _t1455Site.get(i), now = _t1438Now(), off = (r && r.offD || 0) + (r && r.cut && Number.isFinite(r.cutT) ? now - r.cutT : 0);
+  return n / Math.max(1, now - (_t1455St.t0[i] || 0) - off);
 }
 function t1455Stat() { if (!T1455_BRIDGE_DECAY) return null; return Object.assign({ sites: _t1455Site.size, cells: _t1455Cell.size, pendNow: _t1455Pend.size, gen: _t1455Gen }, _t1455St, { ms: _t1455St.ms.slice(-50) }); }
 //   플레이어 — 우클릭 "손질…"(묻기 · 넣기) · 아무나 보탠다(마을 것) · 넣을 수 있는 것 = 그 다리 재료(나무)로 풀리는 것
@@ -7207,7 +7218,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   //   다리 술어를 넘겨 주면 villages.js 가 코스 셀 안을 훑어 '이 블록에 다리가 지난다'를 살려낸다.
   isBridgeLocal: isBridgeTileLocal,
   addBridgeCells,   // ★[T527] 마을 크루가 다리를 완공하면 그 셀을 존 콜라이더에 더한다(끔이면 안 불린다)
-  t1455Apply, t1455Cut, t1455Cross,   // ★[T1455] 마을 다리 낡음 — 그날 값 · 끊김 · 되살림 · 건넌 수(끔이면 마을이 안 부른다)
+  t1455Apply, t1455Cut, t1455Cross, t1519Cross,   // ★[T1519] 마을마다 건넌 수(끔 = 0) · ★[T1455] 마을 다리 낡음 — 그날 값 · 끊김 · 되살림 · 건넌 수(끔이면 마을이 안 부른다)
   // ★★[T533] 존 경계 — 이웃 존 `/handoff_prepare` 에 `kind` 짐(caravan·snap)을 **민다**(사람 짐과 같은 `postJSON` · 안 문 열쇠 그 자리 · 호스트 표 `ZONES[id].host`).
   //   팔 `T525_CROSS_ZONE` 끔이면 villages.js 가 이 문을 안 부른다(호스트가 안 선다).
   xzonePost: (zoneId, payload) => { const t = ZONES[zoneId]; if (!t) return Promise.reject(new Error('no zone ' + zoneId)); return postJSON(t.host, t.port, '/handoff_prepare', payload); },
@@ -17990,6 +18001,7 @@ function __testBind() {
     tryKilnStart, tryKilnAdvance, tryKilnBurn,
     _furnaceClaimOf, _furnaceCanUse, isTerrainBlockedLocal, isWaterTileLocal,
     isBridgeTileLocal, addBridgeCells, bridgePayload, bridgeCellCount: () => BRIDGE_CELLS.size,   // ★[T527] 지은 다리 하네스
+    t1519Cross,   // ★[T1519] 하네스
     t1455Apply, t1455Cut, t1455Stat, _t1455Site, _t1455Cell, _t1455Pend, _t1455PendTick: () => { _t1455PendN = TICK_HZ - 1; _t1455PendTick(); }, _t1455Payload, _streamWalkMul, _t1455BodyOn, _t1455BlkBit: (cx, cy) => { if (!_BLK_BITS) return null; const b = (cy * _WT_W + cx) << 1; return (_BLK_BITS[b >> 3] >> (b & 7)) & 3; },   // ★[T1455] 하네스
     bigmapStat, bigmapClassAt: (cx, cy) => { const b = _bm.bake; const p = b ? b.pixelOf(cx, cy) : -1; return p >= 0 ? b.idx[p] : null; },   // ★[T565] 큰 지도 하네스(읽기만)
     newClaimId: () => `c${nextClaimId++}`,
