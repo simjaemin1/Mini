@@ -6744,6 +6744,46 @@ let _t1440TickN = 0, _t1440Booting = false, _t1440ClaimIdx = false;
 const _T1440_MSG = new Set(['place_building', 'build', 'hut_start', 'claim', 'request_village_house', 'shelter_start', 'build_guild_granary']);
 const _t1440Cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
 function _t1440Budget() { try { return SimVillages.t1440Budget(); } catch (e) { return 16; } }
+// ═══ ★★[T1492 2026-11-30 · 재민 판정 79 · T1466 회부 1] 길 확인이 틱을 막지 않게 — 존 쪽(손잡이 `T1492_ROAD_SLICE` · 마을 시뮬과 같은 손잡이 · 끔 = 아래 줄이 하나도 안 돈다) ═══
+//   판정 덩어리를 몫 안에서 끊는 일은 마을 시뮬 · RoadRule 이 한다(`job.slice`). 존은 줄을 지킨다:
+//   ① 겹침 — 확인 중인 칸에는 다른 사람이 겹쳐 선포를 못 한다: 손짓 조각이 남의 확인 중 조각과 칸을 나누면 이 자리에서 판정을 밀지 않고 줄 뒤에 선다(먼저 온 차례 ·
+//      앞 사람이 놓으면 내 판정은 낡아 다시 선다 — 같은 손짓을 그때의 세계로 다시 받는다).
+//   ② 틱 몫 — 판정 줄은 틱 공용 예산(T687 `TB`)의 남은 몫 안에서만 민다(남은 몫이 없어도 판정 몫 하한 0.5 ms — 종전 그 수 · 줄이 굶지 않는다).
+//   ③ 떠남 — 그 사람 몸이 존을 떠났으면(`players` 에 그 몸이 없다) 확인을 줄에서 뺀다 · 같은 사람이 새 세션으로 이어 왔으면(승계) 그 몸에 넘긴다.
+//   ④ 저장 — 확인 중인 선포(사람 손짓 · 미리보기 아님)를 world_meta 한 행에 둔다(사람마다 마지막 것 · 끝나거나 빠지면 지운다).
+//      서버를 다시 켜면 그 사람이 들어온 뒤(손잡이가 붙은 뒤) 같은 손짓을 한 번 다시 받는다(알림 한 줄) — 그때의 세계 · 그때의 규칙으로(말미가 끝났으면 끝난 대로).
+const T1492_ROAD_SLICE = T1440_ROAD_RULE && !!SimVillages.T1492_ROAD_SLICE;
+const _T1492_KEY = 't1492pend:' + ZONE_ID;   // world_meta 관례(열쇠 하나 = 행 하나)
+const _t1492Back = new Map();   // 부팅 때 읽은 저장(사람 id → { raw, how, at })
+const _t1492Z = { ahead: 0, gone: 0, handed: 0, saves: 0, back: 0, backRun: 0, tbCut: 0 };
+function _t1492Cells(piece) { return new Set(piece ? _t1440PCells(piece) : []); }
+function _t1492Ahead(player, job) {   // ① 남의 확인 중 조각(미리보기 아님)과 칸을 나누나
+  const C = _t1492Cells(job.piece); if (!C.size) return false;
+  for (const q of _t1440Q) { if (q.peek || q.pid === player.playerId) continue; if (q.job === job) return true; for (const k of _t1440PCells(q.job.piece)) if (C.has(k)) return true; }
+  return false;
+}
+function _t1492Save() {   // ④ 줄의 사람 손짓(마지막 것)만
+  if (!T1492_ROAD_SLICE) return;
+  const o = {}; for (const q of _t1440Q) if (!q.peek && q.raw) o[q.pid] = { raw: String(q.raw), how: q.how, at: Date.now() };
+  for (const [k, v] of _t1492Back) if (!o[k]) o[k] = v;   // 아직 안 들어온 사람의 저장은 그대로 둔다
+  try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1492_KEY, JSON.stringify(o), 0); _t1492Z.saves++; } } catch (e) {}
+}
+function _t1492Load() {
+  if (!T1492_ROAD_SLICE) return;
+  try { const row = db.getWorldMeta ? db.getWorldMeta(_T1492_KEY) : null; const d = row ? JSON.parse(row.data || '{}') : {}; for (const k of Object.keys(d)) if (d[k] && d[k].raw) _t1492Back.set(k, d[k]); } catch (e) {}
+  _t1492Z.back = _t1492Back.size;
+}
+function _t1492Resume(player) {   // ④ 다시 켠 뒤 그 사람이 들어왔다 — 같은 손짓을 한 번 다시
+  if (!T1492_ROAD_SLICE || !_t1492Back.size || !player) return;
+  const e = _t1492Back.get(player.playerId); if (!e) return;
+  _t1492Back.delete(player.playerId); _t1492Save();
+  setImmediate(() => {
+    if (players.get(player.pid) !== player || !player.ws) return;
+    _t1492Z.backRun++;
+    send(player.ws, { type: 'notice', text: '서버가 다시 켜졌습니다. 확인하던 선포의 길을 다시 확인합니다.' });
+    try { handlePlayerInput(player, e.raw); } catch (x) {}
+  });
+}
 function _t1440Kind(type) { return type === 'wall' || type === 'door' || type === 'fence' || type === 'hut_site'; }
 //   건물 행 → 조각(걸음을 막는 것만 · 땅 층) — 콜라이더 술어 그대로: 벽 · 문은 부서지면 빠진다(`_edgeScan`) · 울타리는 T1238 켬에서 부서지면 빠진다(`findCellFence`) · 문은 열려도 길에겐 벽
 function _t1440Piece(type, x, y, d) {
@@ -6898,6 +6938,7 @@ function _t1440ZoneBoot() {
   n.cpuMs = +(_t1440Cpu() - c0).toFixed(1);
   _t1440Zs.boot = n;
   console.log(`[${ZONE_ID}] 🛤️ [T1440] 구조물 표 — 행 ${n.rows}(마을 것 ${n.V} · 사유지 안 ${n.P} · 주인 없는 땅 ${n.U} · 표시 ${n.marked}) · 사유지 ${n.claims}(길이 지나는 칸 ${n.pass}) · ${n.cpuMs}ms CPU`);
+  _t1492Load();   // ★[T1492 ④] 다시 켜기 전 확인 중이던 선포
 }
 //   판정 하나(조각 서명 + 걸음 메타마다 · 끝난 것도 낡으면 다시)
 function _t1440Job(piece, sig, meta) {
@@ -6912,12 +6953,15 @@ function _t1440Job(piece, sig, meta) {
 }
 //   판정을 이 자리에서 민다(한 몫) — 안 끝나면 길 확인 중 줄 · 알림 · null
 function _t1440Run(player, job, how) {
-  if (job.phase !== 'done') SimVillages.t1440Step(job, _t1440Budget());
-  if (job.phase === 'done') return job;
+  const ahead = T1492_ROAD_SLICE && !player._t1492Go && _t1492Ahead(player, job);   // ★[T1492 ①] 남의 확인 중 조각과 칸을 나눈다 — 이 자리에서 밀지 않는다(줄 뒤 · 먼저 온 차례)
+  if (job.phase !== 'done' && !ahead) SimVillages.t1440Step(job, _t1440Budget());
+  if (job.phase === 'done' && !ahead) return job;
+  if (ahead) _t1492Z.ahead++;
   for (let i = _t1440Q.length - 1; i >= 0; i--) if (_t1440Q[i].pid === player.playerId && !_t1440Q[i].peek) { if (SimVillages.T1466_ROAD_FAST && _t1440Q[i].job !== job) RoadRule.fastFree(_t1440Q[i].job); _t1440Q.splice(i, 1); }   // 마지막 손짓만   // ★[T1466] 켬 = 버린 손짓의 훑기 버퍼를 놓는다
   _t1440Q.push({ pid: player.playerId, player, sig: job.sig, job, raw: player._t1440Raw || null, t0: _t1440TickN, how });
   _t1440Zs.pend++;
-  send(player.ws, { type: 'notice', text: '길을 확인하고 있습니다. 확인이 끝나면 놓습니다.' });
+  send(player.ws, { type: 'notice', text: ahead ? '앞서 선포한 사람이 이 칸의 길을 확인하고 있습니다. 차례가 오면 확인하고 놓습니다.' : '길을 확인하고 있습니다. 확인이 끝나면 놓습니다.' });
+  if (T1492_ROAD_SLICE) _t1492Save();   // ★[T1492 ④]
   return null;
 }
 function _t1440Ask(player, sig, text) {
@@ -7045,23 +7089,31 @@ function _t1440Tick() {
     }
   }
   if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { SimVillages.t1466LandStep(_t1440Budget()); } catch (e) {} } return; }   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
-  const B = _t1440Budget(); let used = 0;
+  const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = 0;   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
+  if (T1492_ROAD_SLICE && B < B0) _t1492Z.tbCut++;
+  let _t1492Ch = false;
   while (_t1440Q.length) {
     const q = _t1440Q[0];
+    if (T1492_ROAD_SLICE && players.get(q.player.pid) !== q.player) {   // ★[T1492 ③] 몸이 떠났다 — 같은 사람이 새 세션이면 넘기고 · 아니면 뺀다
+      let p2 = null; for (const p of players.values()) if (p.playerId === q.pid && !p.isNpc) { p2 = p; break; }
+      if (p2) { q.player = p2; _t1492Z.handed++; }
+      else { _t1440Q.shift(); if (SimVillages.T1466_ROAD_FAST && !_t1440Q.some((x) => x.job === q.job)) RoadRule.fastFree(q.job); _t1492Z.gone++; _t1492Ch = true; continue; }
+    }
     if (SimVillages.T1466_ROAD_FAST) q.job.head = true;   // ★[T1466] 줄 머리 — 이 틱에 안 민 다른 판정이 쥔 훑기 버퍼를 되찾는다
     if (q.job.phase !== 'done') { const c0 = _t1440Cpu(); SimVillages.t1440Step(q.job, B > 0 ? Math.max(0.5, B - used) : 0); used += _t1440Cpu() - c0; }
     if (q.job.phase !== 'done') break;
-    _t1440Q.shift();
+    _t1440Q.shift(); if (T1492_ROAD_SLICE && !q.peek) _t1492Ch = true;
     const ticks = _t1440TickN - q.t0 + 1;
     if (_t1440Zs.pendTicks.length < 5000) _t1440Zs.pendTicks.push([ticks, +q.job.cpu.toFixed(1)]);
     _t1440Zs.pendDone++;
     const p = players.get(q.player.pid);
     if (p === q.player && p.ws) {
       if (q.peek) send(p.ws, { type: 't1440_peek', key: q.key, st: _t1440PeekSt(q.job) });
-      else if (q.raw) { try { handlePlayerInput(p, q.raw); } catch (e) {} }
+      else if (q.raw) { try { p._t1492Go = true; handlePlayerInput(p, q.raw); } catch (e) {} finally { p._t1492Go = false; } }   // ★[T1492 ①] 제 차례 — 뒤에 선 겹친 손짓에 다시 밀리지 않는다
     }
     if (B > 0 && used >= B) break;
   }
+  if (_t1492Ch) _t1492Save();   // ★[T1492 ④]
 }
 //   미리보기 — 클라가 고스트 조각을 묻는다(서버 답을 그린다 · 클라 재계산 0): 'road'(주인 없는 땅의 길 위 — 누구든 치운다) · 'closing'(길이 지나는 칸) · 'free'
 //     마을 건물 발자국(집 의뢰 · 곳간)은 그 급의 판정 답: 'refuse'(NPC 마을이 짓는 집 — 걸음 2 를 넘는 자리) · 'others'(남의 사유지가 길을 내준다) · 'protected' · 'checking' · 움집은 플레이어 구조물(판정 없음)
@@ -9271,6 +9323,7 @@ async function _acceptConnection(ws, req, C) {
   attachPlayerHandlers(ws, player);
   ws.__ready = true;          // ★조기 ping 응답은 여기서 손을 뗀다(진짜 핸들러가 맡는다)
   C.stage = 'ready';
+  if (T1492_ROAD_SLICE) { try { _t1492Resume(player); } catch (e) {} }   // ★[T1492 ④] 다시 켜기 전 확인 중이던 선포 — 손잡이가 붙은 뒤 한 번
   if (C.done) C.done();       // ★[T42-b] 여기서부터는 `players` 가 이 사람을 안다 — 세는 일을 놓는다
 }
 
@@ -18124,6 +18177,7 @@ function __testBind() {
     _t1447Raze, _t1447Unclaim, _t1447Loot, _t1447Survey, _t1447BldHit, _t1447VilOfB, _t1447Chat, _t1447ChiefSay, _t1447Say, _t1447Z, _t1447Owe, _t1447OfferQ,
     _t1494Slot, _t1494Learn, _t1494Check, _t1494Tick, _t1494Login, _t1494MeRows, _t1494Send, _t1494Z, _t1447IsChief, _t1447Depart, _t1447Done, serializeBody, parseBody, _bodyInto, _t1238StealCheck, _t1238StealApply, _t1238FenceCost, tryAttack, gatherResource, _t1440Break: (id, by, W) => (T1440_ROAD_RULE ? _t1440Break(id, by, W) : null),   // ★[T1447] 원한 — 하네스가 진짜 문을 부른다
     // ★[T1440] 처음 길 — 구조물 표 · 짓기 문 · 표시 · 캐러밴이 친다 · 미리보기 · 틱(하네스가 정본 함수를 그대로 부른다)
+    T1492_ROAD_SLICE, _t1492Z, _t1492Back, _t1492Save, _t1492Load, _t1492Resume, _t1492Ahead,   // ★[T1492] 하네스가 같은 함수를 부른다
     T1440_ROAD_RULE, RoadRule, _t1440Zs, _t1440Row, _t1440Mk, _t1440Q, _t1440Jc, _t1440Gate, _t1440Build, _t1440Done, _t1440MarkHit, _t1440Break, _t1440Tick, _t1440PeekMsg, _t1440Piece, _t1440Sig, _t1440PassClaim, _t1440FreeToBreak, _t1440VilLand, _t1440VilOf, _t1440Member, _t1440Reclass, _t1440ClaimP, _t1440ClaimChanged, _t1440Info, _t1440VBreak, _t1440VJ, _t1440CPv, handlePlayerInput, isRockTileLocal, tryBuildGuildGranary, findEdgeWall,
     // ★[T1438] 구조물 낡음 존 몫 — 하네스(`test-t1438-decay`)가 정본 함수를 그대로 부른다
     T1454_SLOW, Facility, _facilityNearDep, _t1454X, _t1454Slow, _t1454RazeBack, _t1454Back, _t1454CraftMs, _t1454S, doDismantleBuilding,   // ★[T1454]
