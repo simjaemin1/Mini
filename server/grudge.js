@@ -12,6 +12,8 @@
 //        가입을 막지 않는다 · 그 마을에 들면 그 자리에서 지운다(덮이니 원인이 사라진다) · 문턱을 넘으면 토벌 명분(판정 59 — 지금 명분은 땅 하나).
 //   이 파일은 표 · 셈만 갖는다(순수 — 존 · 마을 시뮬이 같이 쓴다 · 한 프로세스에 하나). 몸 · 걸음 · 부수기는 villages.js · zone.js 의 있는 문을 탄다.
 const ON = process.env.T1447_PERSON_GRUDGE === '1';
+//   ★★[T1520] 손잡이 `T1520_PUNISH_FLOW`('1' 만 켬 · ★끔 기본 · T1447 켬 위에서만 뜻 — 끔 = 아래 T1520 셈을 아무도 안 부른다 = 종전 바이트). 정본 `설계/설계_T1520_토벌흐름.md`.
+const FLOW = ON && process.env.T1520_PUNISH_FLOW === '1';
 
 // ── 사람 열쇠 ───────────────────────────────────────────────────────────────
 //   마을끼리 원한의 열쇠는 마을 이름(플레이어 마을은 사람이 적은 글자 — `foundPlayerVillage` 가 거르지 않는다)이라
@@ -77,7 +79,8 @@ const BLOCK_G = (VP_BLOCK / VP_TH) * TH;
 const FREE_MUL = 0.5;
 //   판정 58 — 값으로 쌓고 값으로 갚는다: 원한 = 값 ÷ (그 마을 원한 1 의 값). 원한 1 의 값 = 그 마을 한 사람의 `VALUE_DAYS` 날 식량(그 마을 시세 · PM 시작값 100 — 보고 §2 표:
 //     100 이면 나무 한 그루 ≈ 0.18 · 밀 한 칸 ≈ 0.05 · 길 막기 0.072 — 문턱까지 나무 셋 · 밀 아홉 칸 · 길 막기 일곱 번(종전 벌점 걸음과 같은 결) · 30 이면 나무 한 그루가 바로 문턱)
-const VALUE_DAYS = 100;
+//   ★[T1520 덧붙임 하나 · ★재민 판정 90 "나" — 선을 세 배쯤 너그럽게] 켬이면 300(원한 1 = 한 사람 식량 300날 값) · 끔 = 종전 100. 선(0.45) · 감쇠는 그대로.
+const VALUE_DAYS = FLOW ? 300 : 100;
 function harmOf(econ, pid) { return W.warGrudge(econ, pkey(pid)); }
 function harmAdd(econ, pid, g) {
   if (!econ || !(g > 0)) return 0;
@@ -135,6 +138,10 @@ function casus(econ, pid, free) {
 const UNCLAIM_FRAC = 0.3;
 function unclaimPick(cells, terr, ccx, ccy) {
   const n = Math.max(1, Math.ceil(cells.length * UNCLAIM_FRAC));
+  return unclaimOrder(cells, terr, ccx, ccy).slice(0, n);
+}
+//   ★[T1520] 푸는 차례 전부(위 30 % 는 그 앞 몫 — 차례 글자 그대로 · 사본 0) · 켬 토벌은 한 일만큼 이 차례로 푼다
+function unclaimOrder(cells, terr, ccx, ccy) {
   const d2t = (x, y) => {   // 영토 칸까지 체비쇼프 거리(가까운 링부터 · 64 칸까지)
     for (let r = 1; r <= 64; r++) {
       for (let i = -r; i <= r; i++) { if (terr.has((x + i) + ',' + (y - r)) || terr.has((x + i) + ',' + (y + r)) || terr.has((x - r) + ',' + (y + i)) || terr.has((x + r) + ',' + (y + i))) return r; }
@@ -143,9 +150,146 @@ function unclaimPick(cells, terr, ccx, ccy) {
   };
   const rows = cells.map((k) => { const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1); return { k, x, y, d: d2t(x, y), c: Math.hypot(x - ccx, y - ccy) }; });
   rows.sort((a, b) => (a.d - b.d) || (a.c - b.c) || (a.y - b.y) || (a.x - b.x));
-  return rows.slice(0, n).map((r) => r.k);
+  return rows.map((r) => r.k);
 }
+const DK = W.WAR_GRUDGE_DK, RATION = W.WAR_RATION;   // ★[T1520] 잊는 빠르기(판정 91 — 해코지 장부의 그 수) · 원정 몸 하루 먹을 것(전쟁 동원의 그 수)
 const CARRY_KG = 25;   // 한 몸이 질 수 있는 kg(`carry.js CAP_KG` 기본 — 존이 몸마다 `capKg` 로 다시 잰다)
 
+// ═══ ★★[T1494 2026-11-27 · T1447 회부 7 · 9 · 11 · 13] 원한을 보이게 — 단계(말 넷) · 마을이 아는 까닭 · 소문 ═══
+//   수는 안 건드린다(문턱 · 감쇠 · N 그대로) — 이 칸들은 **읽는 쪽**이다. 손잡이 `T1447_PERSON_GRUDGE` 안(끔이면 아무도 안 부른다).
+//   ① 단계 — 문턱까지의 몫 f = max(해코지 ÷ 문턱 `TH`, 막힌 칸 ÷ 명분 문턱 `need`). 문턱 밑을 셋으로 나누고(⅓ · ⅔) 문턱 넘음이 넷째.
+//      말은 PM 시작값(보고 T1494 — 후보 셋 · 재민 판정). 정확한 수는 촌장 화면만 싣는다(존 `_t1494Slot`).
+const STAGE_KO = ['', '눈총', '미움', '앙심', '원수'];
+function stageOf(f) { return !(f > 0) ? 0 : (f >= 1 ? 4 : (f >= 2 / 3 ? 3 : (f >= 1 / 3 ? 2 : 1))); }
+function fracOf(harm, n, need) {
+  const fh = harm > 0 ? harm / TH : 0, fl = (n > 0 && need > 0 && Number.isFinite(need)) ? n / need : 0;
+  return Math.max(fh, fl);
+}
+//   ② 마을이 아는 까닭 — 마을 장부 곁 칸 `econ._grudgeNote[pid]` = { w(마지막 까닭) · d(마지막 날) · k({까닭: 번}) · it(마지막에 거둔 · 친 것) · s(지난 단계) · e([[날, 단계, 까닭, 일감]…] 소문) }.
+//      쌓는 자리는 원한이 실제로 오른 자리뿐(해코지 `t1447Harm` · 막힌 칸 `_t1447Blocked` · 토벌) — 마을이 본 것 · 들은 것만 이 칸에 선다.
+//      소문(`e`)은 단계가 **오른** 날 · 토벌대가 떠난 날 · 친 날만 — 내리는 것(감쇠)은 소문이 아니다(가 보면 안다 — 존 `_t1494Learn` 'here').
+const NEWS_MAX = 8;
+function noteOf(econ, pid) { const N = econ && econ._grudgeNote; return (N && N[String(pid)]) || null; }
+function noteTouch(econ, pid, why, day, stage, it) {
+  if (!econ) return null;
+  const N = econ._grudgeNote || (econ._grudgeNote = {}), id = String(pid);
+  const n = N[id] || (N[id] = { w: why, d: day | 0, k: {}, s: 0, e: [] });
+  n.w = why; n.d = day | 0; n.k[why] = (n.k[why] || 0) + 1; if (it) n.it = it; else delete n.it;
+  if (stage > (n.s | 0)) { n.e.push([day | 0, stage, why, null]); if (n.e.length > NEWS_MAX) n.e.splice(0, n.e.length - NEWS_MAX); }
+  n.s = stage | 0;
+  return n;
+}
+function newsAdd(econ, pid, day, stage, why, job) {   // 토벌 소문(떠남 'raid' · 친 날 'done') — 단계와 무관하게 선다
+  if (!econ) return null;
+  const N = econ._grudgeNote || (econ._grudgeNote = {}), id = String(pid);
+  const n = N[id] || (N[id] = { w: why, d: day | 0, k: {}, s: stage | 0, e: [] });
+  n.w = why; n.d = day | 0; delete n.it;   // 마지막 일 = 토벌(까닭 셈 `k` 은 안 건드린다 — 토벌은 까닭이 아니다)
+  n.e.push([day | 0, stage | 0, why, job || null]); if (n.e.length > NEWS_MAX) n.e.splice(0, n.e.length - NEWS_MAX);
+  return n;
+}
+function noteSet(econ, pid, stage) { const n = noteOf(econ, pid); if (n) n.s = stage | 0; return n; }   // 감쇠 · 풂 — 소문 없이 단계만 내린다
+function noteDrop(econ, pid) { const N = econ && econ._grudgeNote; if (!N || !N[String(pid)]) return false; delete N[String(pid)]; if (!Object.keys(N).length) delete econ._grudgeNote; return true; }
+//   ③ 까닭 한 줄 — 까닭 낱말 → 화면 글(하십시오체 · 명사 끝) · 마지막 일(그 마을이 본 · 들은 마지막 것)
+const WHY_KO = { block: '길을 막은 것', blockFree: '길 위에 세운 것', gather: '마을 땅에서 거둔 것', crop: '마을 밭을 거둔 것', bld: '마을 건물을 친 것', land: '땅이 마을이 넓어지는 길을 막는 것', raid: '토벌대를 보낸 것', done: '토벌한 것' };
+const LAST_KO = { block: '길을 막은 것을 들었습니다', blockFree: '길 위에 세운 것을 들었습니다', gather: '마을 땅에서 거두는 것을 보았습니다', crop: '마을 밭을 거두는 것을 보았습니다', bld: '마을 건물을 치는 것을 보았습니다', land: '넓히려다 그 땅에 막혔습니다', raid: '토벌대가 떠났습니다', done: '토벌대가 그 땅을 쳤습니다' };
+function whyLine(note) {
+  if (!note || !note.k) return '';
+  const order = ['land', 'block', 'blockFree', 'gather', 'crop', 'bld'];
+  const L = order.filter((w) => note.k[w] > 0).map((w) => (w === 'land' ? WHY_KO[w] : `${WHY_KO[w]} ${note.k[w]}번`));
+  return L.join(' · ');
+}
+function lastLine(note) { if (!note) return ''; const t = LAST_KO[note.w] || ''; return note.it && (note.w === 'gather' || note.w === 'crop' || note.w === 'bld') ? `${t}(${note.it})` : t; }
+
+// ═══ ★★[T1520 2026-11-30 · ★재민 판정 89 · 90 · 98 · 99 · PM 결정 넷] 선은 "적으로 본다" 하나 · 넘은 뒤는 연속 — 셈(순수 · 정본 `설계/설계_T1520_토벌흐름.md`) ═══
+//   값의 자: 사람-날 = 그 마을 식량 1 의 값(원한 1 의 값 `VALUE_DAYS × p_f` 의 하루 몫) — 품 ℓ 사람-날의 원한 = ℓ ÷ VALUE_DAYS(식량 값이 지워져 값 단위를 바꿔도 같다).
+//   여기 수는 하나도 새로 안 박는다 — 부르는 쪽이 있는 수(TH · 감쇠 DK · 앞날 H · 하루 먹을 것 r · 걸음 · 몸의 낮)를 넘긴다.
+// ── ㉯' 땅 원한 = 잃은 값(덧붙임 넷 · 판정 99) — 장부 `_grudgeLand[pid].v`(0 ~ 1) · 그날 들어온 것 `vin` ─────────────
+function landV(econ, pid) { const g = landOf(econ, pid); return (g && g.v > 0) ? g.v : 0; }
+function landIn(econ, pid, add, day) {   // 그날 막힌 칸 하나의 값(원한 단위)을 그날 몫에 보탠다(하루 끝 `landDayV` 가 장부에 넣는다)
+  if (!econ || !(add > 0)) return 0;
+  const L = econ._grudgeLand || (econ._grudgeLand = {}), id = String(pid);
+  const g = L[id] || (L[id] = { c: [], d0: day | 0 });
+  g.vin = (g.vin || 0) + add;
+  return g.vin;
+}
+//   ⚠바닥(0.01 밑 지움 — 감쇠 고리의 그 바닥)은 **그날 들어온 것이 없을 때만**: 날마다 막는 사람의 원한은 하루 몫이 0.01 보다 작아도 쌓여야 한다
+//     (바닥을 날마다 걸면 하루 몫 < 0.01 인 땅은 영영 0 — 판 실측). 막기를 그친 사람만 잊어 지운다(해코지 장부의 뜻 그대로).
+//   ★[판 대조 전용 · 끔 기본] `T1520_LAND_NODECAY=1` — 땅 원한을 잊지 않는 팔(재민 판정 감 — 보고 §판 · 제품 기본 아님).
+const LAND_NODECAY = FLOW && process.env.T1520_LAND_NODECAY === '1';
+function landDayV(econ, dk) {   // 하루 — 잊고(× DK · 판정 91 해코지 장부와 같은 빠르기) 그날 들어온 몫을 더한다 · 0 ~ 1
+  const L = econ && econ._grudgeLand; if (!L) return 0;
+  let n = 0;
+  const k = LAND_NODECAY ? 1 : dk;
+  for (const id of Object.keys(L)) {
+    const g = L[id], vin = g.vin > 0 ? g.vin : 0, nv = (g.v > 0 ? g.v : 0) * k + vin;
+    g.vin = 0; g.v = (nv >= 0.01 || vin > 0) ? (nv < 1 ? nv : 1) : 0; n++;
+  }
+  return n;
+}
+function landPayV(econ, pid, gv) {   // 토벌로 푼 칸의 값만큼 내린다(판정 58)
+  const g = landOf(econ, pid); if (!g || !(gv > 0)) return 0;
+  const b = g.v > 0 ? g.v : 0, nv = b - gv;
+  g.v = nv >= 0.01 ? nv : 0;
+  return b - g.v;
+}
+//   땅 명분 = 잃은 값 g_L ≥ TH(해코지와 같은 선) · 그 사유지 = 막힌 칸이 든 덩이(종전 그 칸들 — 토벌이 갈 자리 · 막힌 칸 수 n 은 화면 줄)
+function casusV(econ, pid) {
+  const g = landOf(econ, pid), S = ciCellsOf(pid), v = (g && g.v > 0) ? g.v : 0;
+  if (!g || !S) return { ok: v >= TH, n: 0, v, size: 0, need: Infinity, line: TH, rim: 0, cells: [] };   // need = 칸 수 선은 없다(걷음) · line = 값의 선
+  const blk = g.c.filter((k) => S.has(k)), bs = new Set(blk);
+  let size = 0; const cells = [];
+  for (const comp of _comps(S)) if (comp.some((k) => bs.has(k))) { size += comp.length; for (const k of comp) cells.push(k); }
+  return { ok: v >= TH, n: blk.length, v, size, need: Infinity, line: TH, rim: 0, cells };
+}
+// ── 해코지의 값(덧붙임 둘 · 셋 · 다섯) ─────────────────────────────────────────────
+//   거둔 것 하나 = 그 마을이 제 손으로 얻을 때의 남는 값 = max(0, 값 − 오가는 품 ÷ 한 번에 지는 수) · tau = 한쪽 걸음 사람-날 · pf = 사람-날 값
+function gatherUnit(p, pf, k, tau) { const c = (k > 0 && tau > 0) ? 2 * tau * pf / k : 0; return p > c ? p - c : 0; }
+//   값이 0 이 되는 걸음(한쪽 · 사람-날) — 박는 수가 아니라 위 식에서: p · k ÷ (2 pf)
+function gatherZeroTau(p, pf, k) { return (pf > 0 && k > 0) ? p * k / (2 * pf) : Infinity; }
+//   친 건물 = (재료 값 + 다시 짓는 품 × 사람-날 값) × 깎은 몫(낡음 켬 = 지금 낡은 몫에서)
+function bldValue(M, B, pf, cut) { return ((M > 0 ? M : 0) + (B > 0 ? B : 0) * (pf > 0 ? pf : 0)) * (cut > 0 ? cut : 0); }
+// ── 토벌 흐름(본문 · 판정 89) ─────────────────────────────────────────────────────
+//   넘은 몫 ε = (g_L − TH)⁺ ÷ g_L — 선 바로 위에서 0 · 넘을수록 1 쪽으로(선 아래 손해는 이웃 사이에 넘기는 몫 · 넘은 몫만 되찾는다)
+function excessOf(gL) { return gL > TH ? (gL - TH) / gL : 0; }
+//   되찾는 흐름 F(사람-날/날) = ε · δ · VD · (g_L + g_H) — 원한 = 끼친 손해의 기록(하루 δ 로 잊는 장부 ⇒ 받는 손해의 빠르기 δ · g · VD) · 그 빠르기가 이어진다고 본다
+function flowOf(gL, gH, vd, dk) { const e = excessOf(gL); return e > 0 ? e * (1 - dk) * vd * (gL + (gH > 0 ? gH : 0)) : 0; }
+//   한 번 치 — F(흐름) · W(할 일 몸-날) · w(한쪽 걸음 사람-날) · r(몸 하루 먹을 것) · pi(주인이 곁에 있나 0 ~ 1) · H(앞날) · nMax(나설 수 있는 몸)
+//   몸 수 n* = √(F·W ÷ (2w(1 + r) + π H)) — 머무는 날 W/n 동안 못 되찾는 흐름(F · W/n)과 몸마다 드는 걸음 · 먹을 것 · 위험이 맞는 수(1 ~ nMax · 연속)
+//   T = 2 n* w + W(몸-날) · MB(몸-날 하나의 한계편익 · 사람-날) = (F · H − π n* H − F · W ÷ n*) ÷ T
+function raidPlan(o) {
+  const F = o.F > 0 ? o.F : 0, Wk = o.W > 0 ? o.W : 0, w = o.w > 0 ? o.w : 0, r = o.r > 0 ? o.r : 0, pi = o.pi > 0 ? (o.pi < 1 ? o.pi : 1) : 0, H = o.H > 0 ? o.H : 0;
+  const nMax = o.nMax > 1 ? o.nMax : 1, den = 2 * w * (1 + r) + pi * H;
+  let n = den > 0 ? Math.sqrt(F * Wk / den) : nMax;
+  if (!(n >= 1)) n = 1; if (n > nMax) n = nMax;
+  const T = 2 * n * w + Wk;
+  const MB = T > 0 ? (F * H - pi * n * H - F * Wk / n) / T : 0;
+  return { n, T, MB, food: r * T, den };
+}
+//   한계비용(사람-날) MC(x) = r · pRel(r x) + N ÷ (N − x) — 먹을 것(곳간에서 덜수록 그 마을 식량 값이 오른다 · pRel(Δ) = 값(S − Δ) ÷ 값(S)) + 일손(남는 사람이 마을 일을 다 한다)
+function mcOf(x, o) {
+  const N = o.N > 0 ? o.N : 0; if (!(x < N)) return Infinity;
+  const pr = o.pRel ? o.pRel(o.r * x) : 1;
+  return o.r * (pr > 0 ? pr : 0) + N / (N - x);
+}
+//   그날 떼어 둘 몸-날 x — MC(x) = MB 인 x(단조 · 이어짐 → 이분 찾기) · [lo, hi] 로 자른다(lo = −더미 · hi = 한 번 치 − 더미)
+function solveX(MB, o, lo, hi) {
+  if (!(hi >= lo)) return lo;
+  const f = (x) => mcOf(x, o) - MB;
+  if (f(hi) <= 0) return hi;
+  if (f(lo) >= 0) return lo;
+  let a = lo, b = hi;
+  for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (f(m) > 0) b = m; else a = m; }   // 80 번 = 실수 정밀도 끝까지(새 수 아님 — 찾기 상한)
+  return (a + b) / 2;
+}
+//   하루 한 줄 — 넣는 것: gL · gH · vd · dk · H · W · w · r · pi · nMax · N · pRel · fund(더미 몸-날)
+function t1520X(o) {
+  const F = flowOf(o.gL, o.gH, o.vd, o.dk);
+  const P = raidPlan({ F, W: o.W, w: o.w, r: o.r, pi: o.pi, H: o.H, nMax: o.nMax });
+  const fund = o.fund > 0 ? o.fund : 0;
+  const x = (o.nMax >= 1 && o.W > 0) ? solveX(P.MB, { r: o.r, N: o.N, pRel: o.pRel }, -fund, P.T - fund) : -fund;
+  return { eps: excessOf(o.gL), F, n: P.n, T: P.T, MB: P.MB, food: P.food, x, go: fund + x >= P.T - 1e-12 && o.nMax >= 1 && o.W > 0 };
+}
 module.exports = { ON, PK, pkey, isPKey, pidOf, CI, ciBuild, ciAt, ciCellsOf, landOf, landAdd, landCount, landClear, pickBlocked,
-  TH, BLOCK_G, FREE_MUL, VALUE_DAYS, harmOf, harmAdd, harmPay, harmShut, gOfValue, LAND_HALF, LAND_N, casus, UNCLAIM_FRAC, unclaimPick, CARRY_KG };
+  FLOW, LAND_NODECAY, DK, RATION, unclaimOrder, landV, landIn, landDayV, landPayV, casusV, gatherUnit, gatherZeroTau, bldValue, excessOf, flowOf, raidPlan, mcOf, solveX, t1520X,
+  TH, BLOCK_G, FREE_MUL, VALUE_DAYS, harmOf, harmAdd, harmPay, harmShut, gOfValue, LAND_HALF, LAND_N, casus, UNCLAIM_FRAC, unclaimPick, CARRY_KG,
+  STAGE_KO, stageOf, fracOf, NEWS_MAX, noteOf, noteTouch, newsAdd, noteSet, noteDrop, WHY_KO, LAST_KO, whyLine, lastLine };

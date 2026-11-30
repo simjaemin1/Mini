@@ -895,6 +895,7 @@
     if (msg.type === 'welcome') {
       // 끊김 측정: promote 보낸 뒤 welcome 도착까지 걸린 시간 + welcome 처리 시간
       const _wStart = performance.now();
+      if (!msg.observer) evBriefedDay.clear();   // ★[T1503 · T1489 회부 3 · T1495 회부 3] 새 몸(다시 접속 · 존 넘김)이면 "오늘 brief 한 마을" 표를 비운다 — 마을 번호는 존마다 1 부터라(닛폰 1 ~ 36 ⊂ 한반도) 옛 존 번호가 새 존 마을 brief 를 막았다
       if (c._t1125W) {   // ★[T1125 ③] 받는 중이 끝났다 — 걸린 때 · 바이트 한 줄(실기 콘솔) · 주 소켓이면 감시 기준을 지금으로(틱 · pong 은 이 welcome 바로 뒤에 줄 서 있다 — T439 승격 규칙과 같은 꼴)
         const w = c._t1125W; c._t1125W = null;
         console.log(`[welcome] ${(w.bytes / 1024).toFixed(0)} KB 받음 — 머리 뒤 ${((_wStart - w.at) / 1000).toFixed(1)}초 · ${c.role}`);
@@ -1714,6 +1715,8 @@
       //   ⇒ 그 문자열 조립은 통째로 지웠다(토스트 경로 0 — 판이 정본이다).
       //     그리기는 `47-s-board.js` 하나다. 여기서는 넘기기만 한다(연대기와 같은 접점 문법).
       boardOnMessage(bd);
+    } else if (msg.type === 'grudge_me') {
+      grudgeMeOnMessage(msg);   // ★[T1494] 나를 미워하는 마을(켬에서만 온다 · 그리기는 50-i-panel.js 마을 판)
     } else if (msg.type === 'village_view') {
       villageViewOnMessage(msg);   // ★[T1070 · T1103] 마을 화면 자료(T1072 `villageView` — 통째 `view` · 바뀐 칸만 `slots` 둘 다 메시지째 넘긴다 · 그리기는 52-v-village-view.js)
     } else if (msg.type === 'onboarding_state' || msg.type === 'onboarding_quest' || msg.type === 'onboarding_fx' || msg.type === 'onboarding_day') {

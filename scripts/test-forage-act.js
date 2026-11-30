@@ -280,9 +280,9 @@ console.log('\n⑨ 안 만진 것 — T345 이동 루프 · 어부·나무꾼');
     '⑨ 어부도 기존 예산 정본을 읽는다(마을 총량 · 실제 한 마리 계약은 새 자가 검증)');
   ok(/function _t341TripsPerDay\(vil, distPx, unitsPerTree\)/.test(VC),
     '⑨ ★나무꾼의 걸음 유도를 **그대로 쓴다**(사본 0 · 채집이 같은 함수를 부른다)');
-  ok(/const _trips = _t341TripsPerDay\(vil, Math\.sqrt\(_bd\), _w\);/.test(VC.match(/T347_FORAGE_ACT\) \{[\s\S]*?\n  \}/)[0]),
+  ok(/const _trips = _t341TripsPerDay\(vil, Math\.sqrt\(_bd\), _w\);/.test((VC.match(/T347_FORAGE_ACT\) \{[\s\S]*?\n  \}/)[0] + (VC.match(/function _lifeForageBatch\([^)]*\) \{[\s\S]*?\n\}/) || [''])[0])),
     '⑨ ★★채집 하루 한도가 **그 함수**에서 나온다(걸음·낮 길이·짐 — 새 수 0)');
-  ok(!/_t329|T346_/.test(VC.match(/T347_FORAGE_ACT\) \{[\s\S]*?\n  \}/)[0]),
+  ok(!/_t329|T346_/.test((VC.match(/T347_FORAGE_ACT\) \{[\s\S]*?\n  \}/)[0] + (VC.match(/function _lifeForageBatch\([^)]*\) \{[\s\S]*?\n\}/) || [''])[0])),
     '⑨ 그 절이 T329·T346 을 안 건드린다');
 }
 
@@ -496,7 +496,7 @@ console.log('\n⑭ [T374] 수요 멈춤 (★[T544 추신 ⓐ] 손잡이 기본 �
   ok(/function woodDemandLeft\(v, held\)/.test(C) && /function forageDemandLeft\(v, held\)/.test(C) && /function fishDemandLeft\(v, held\)/.test(C),
     'ⓐ\' ★세 자리가 **같은 인자**를 받는다(몸통 하나 · 사본 0)');
   // ⓐ 생활층 — 헤드리스 루프와 관측 갈래 둘 다 그 문을 본다
-  ok(/if \(!\(_lifeEcon\(\)\.forageDemandLeft\(vil\.econ\) > 0\)\) \{ vil\._t347Dbg\.stop = 1; break; \}/.test(VC),
+  ok(/if \(!\((?:\(_bodyFirstOn\('forager'\) \? _bodyFirstLeft\(vil, 'forager'\) : )?_lifeEcon\(\)\.forageDemandLeft\(vil\.econ\)\)? > 0\)\) \{ vil\._t347Dbg\.stop = 1; break; \}/.test(VC),   // ★[T1528] 켬 갈래 = 한 함수 `_bodyFirstLeft`(끔 = 옛 식 그대로)
     'ⓐ ★★헤드리스 채집 루프가 수요에서 **멈춘다**(그날 끝 · 손은 이미 비웠다 — 그래서 손을 안 넘긴다)');
   //   관측 갈래 — **퇴근**이다(농부의 "창 밖 = 오늘 휴무" 와 같은 한 줄). `return false` 가 아니다:
   //   레거시 폴스루는 `zone.js` ④ "가까운 자원 채집"이라 멈춤이 아니라 **아무 자원이나** 따는 것이다.
@@ -1259,7 +1259,7 @@ console.log('\n⑳ [T544] 넘침의 행방 — 곳간이 안 받은 몫은 짐�
 console.log('\n㉑ [T561] 채집 일괄의 명부도 몸의 그날을 본다(나무꾼 절과 같은 한 함수 · 기본 끔)');
 {
   const VC = codeOf(VSRC);
-  const daily = (VC.match(/function _lifeDaily\(vil\) \{[\s\S]*?\n\}/) || [''])[0];
+  const daily = (VC.match(/function _lifeDaily\(vil\) \{[\s\S]*?\n\}/) || [''])[0] + (VC.match(/function _lifeForageBatch\([^)]*\) \{[\s\S]*?\n\}/) || [''])[0];   // ★[T1528] 채집 일괄 몸통 = `_lifeForageBatch`
   ok(/const _t561F = T561_ROSTER_BODY \? _t561Crew\(vil, 'forager'\) : null;/.test(daily)
      && /const _fgE = _t561F \? _t561F\.length : \(\(vil\.econ\.counts && vil\.econ\.counts\.forager\) \|\| 0\);/.test(daily)
      && daily.includes("const _fg = _t1202G ? _t1202G.n : ((_t449S || _lifeEcon().productionFormulaOff?.(vil.econ,'forager')) ? 0 : _fgE);") && /const _cap = _trips \* _perLoad \* _fg;/.test(daily)   // ★[T1202] 실제 호스트만 T1202 명부(몸 없는 일꾼 · 왕복 못 하는 시계)

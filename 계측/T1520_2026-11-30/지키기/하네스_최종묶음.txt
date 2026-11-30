@@ -1,0 +1,57 @@
+##### test-t1520-punish-flow.js #####
+결과: 40 통과 · 0 실패
+결과: 40 통과 · 0 실패
+  [소요] 32초
+  ✓ RC=0
+##### test-t1447-grudge.js #####
+결과: 47 통과 · 0 실패
+결과: 47 통과 · 0 실패
+  [소요] 20초
+  ✓ RC=0
+##### test-t1494-grudge-ui.js #####
+결과: 31 통과 · 0 실패
+결과: 31 통과 · 0 실패
+  [소요] 19초
+  ✓ RC=0
+##### test-t1423-block-react.js #####
+결과: 20 통과 · 0 실패
+결과: 20 통과 · 0 실패
+  [소요] 5초
+  ✓ RC=0
+##### test-t1440-road-rule.js #####
+결과: 34 통과 · 0 실패
+결과: 34 통과 · 0 실패
+  [소요] 21초
+  ✓ RC=0
+##### test-t1454-slow.js #####
+결과: 28 통과 · 0 실패
+결과: 28 통과 · 0 실패
+  [소요] 13초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 77초
+  ✓ RC=0
+##### test-move-soa.js #####
+  ✓ ② ★적중·실패 수까지 같다(메모가 같은 순서로 같은 칸을 채운다)  miss 39923/39923 = 39923/39923
+=== 결과: 287 PASS / 0 FAIL ===
+  ✓ ㉒ ① [자] 읽기만 판정이 멤버 쓰기·넣기를 문다(지역 대입은 통과)
+  ✓ ㉓ⓐ [자명 통과 금지] 차례만 뒤집은 가짜는 문다(같은 집합이어도)  길이 2
+  ✓ ㉓ⓓ [자명 통과 금지] 켬 갈래 차례를 뒤집은 사본은 문다  n2,pl,pl,n1
+=== 결과: 287 PASS / 0 FAIL ===
+  [소요] 71초
+  ✓ RC=0
+##### test-t1468-lab-land.js #####
+  [소요] 68초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 9: test-t1520-punish-flow.js test-t1447-grudge.js test-t1494-grudge-ui.js test-t1423-block-react.js test-t1440-road-rule.js test-t1454-slow.js test-harness-lint.js test-move-soa.js test-t1468-lab-land.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-harness-lint.js 77 · test-move-soa.js 71 · test-t1468-lab-land.js 68 · test-t1520-punish-flow.js 32 · test-t1440-road-rule.js 21 · test-t1447-grudge.js 20 · test-t1494-grudge-ui.js 19 · test-t1454-slow.js 13 · test-t1423-block-react.js 5
+  걸린 시간 합: 하네스 326초 · 러너 전체 335초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 9번(앞 판이 남긴 아이 없음)
+rc=0
