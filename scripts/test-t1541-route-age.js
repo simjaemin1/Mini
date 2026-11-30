@@ -9,6 +9,7 @@
 //   ③ 막힌 길이 맨 앞 — 낡음 × 횟수가 더 큰 길이 있어도 · 다시 판 길은 막힌 칸을 안 지나고 새 A* 와 같다(캐러밴이 벽에 박지 않는다)
 //   ④ 낡음은 품으로 잰다 — 같은 길로 가는 지름길(손해 큼) > 아주 조금 싸진 칸 여럿(손해 0) · 위 끝 ≥ 참 손해(새 A* 로 맞댐 · 다닌 길 전부) · 판 길은 품이 줄었다
 //   ⑤ 한 날에 몰지 않는다 — 한 번 부름에 한 쌍(쌍 사이 쉼) · 칸 없는 무효화(다리 끊김)도 캐시를 안 비운다(그 다리를 지나던 길 = 막힘 → 맨 앞)
+//      · 떠나는 다리 — 캐러밴 문이 낡았을 수 있는 길을 물으면 그 자리에서 새로 판다(그 쌍 그날 한 번)
 //   ⑥ 통짜 조각 — 재개형 문 끝 줄이 몫에서 끊기고 이어진다 · 다 이은 길 = 한 번에 판 길(끔 · 켬 동기 문)
 //   ⑦ 다시 뜬 판 — 노드열 모르는 길(DB 에서 물려받음)은 '모름' · 다닌 수는 길 닳음 빠르기(0.995/날)로 잊는다 · 다시 판 길(같은 길)은 노드열이 선다
 //   판 없이(서버 · DB 0) 96×96 칸 지도(세로 물 띠 · 다리 둘 · 마을 여덟 — T1527 하네스 그 세계)를 아이 프로세스에 세운다 — 손잡이는 모듈을 읽을 때 정해져 팔마다 아이 하나.
@@ -142,6 +143,9 @@ let cut=null; for(let i=2;i<rn.length-2&&!cut;i+=2) for(const [dx,dy] of [[1,0],
 let far=null; for(let y=0;y<G&&!far;y++) for(let x=0;x<G;x++){ if(!K.inE('3_4',x,y)&&!on.has(x+','+y)){ far=[x,y]; break; } }
 setG(far[0],far[1],0.87); K.upd(); out.qF=K.q().indexOf('3_4'); out.uF=K.rec('3_4').u;
 setG(cut[0],cut[1],0.87); K.upd(); out.qC=K.q().indexOf('3_4'); out.uC=K.rec('3_4').u;
+//   떠나는 다리 — 캐러밴 문(마감 동기)이 낡았을 수 있는 C↔D 를 물으면 그 자리에서 새로 판다 · 데우기 문은 캐시 그대로
+const l0=K.S().legDig; const q2=resum(VS[2],VS[3],1); out.leg={dig:K.S().legDig-l0, fresh:J(q2.pts)===J(K27.fresh(...cxy(VS[2]),...cxy(VS[3]))), u:K.rec('3_4').u, n:q2.n};
+const l1=K.S().legDig; const q3=resum(VS[2],VS[3],1); out.leg2=K.S().legDig-l1;
 process.stdout.write(JSON.stringify(out));`;
 
 console.log('■ T1541 길 낡음 — 손해가 큰 길부터 틱에 나눠 다시 판다');
@@ -169,6 +173,7 @@ const chk3 = (R, tag) => {
   const { on, off } = R; if (on.err || off.err) { ok(false, `${tag} 판 3 아이`, (on.err || off.err).slice(-300)); return; }
   ok(on.fin > 0 && on.res === on.sync && on.res === off.sync && off.res === off.sync, `${tag} ⑥ 끝 줄이 몫에서 끊기고 잇는다 — 다 이은 길 = 한 번에 판 길(끔 · 켬)`, `끝 줄 조각 ${on.fin} · 부름 ${on.calls}(끔 ${off.calls})`);
   ok(on.guess === 28 && on.sus === 28 && on.q0 === 0 && on.q1[0] === '3_4' && on.after.known && !on.after.sus, `${tag} ⑦ 다시 뜬 판 — 노드열 모르는 길 28 = 모름 · 다닌 C↔D 만 차례 → 다시 판 뒤 노드열이 선다`, `같음 ${on.after.same} · 바뀜 ${on.after.chg}`);
+  ok(on.leg && on.leg.dig === 1 && on.leg.fresh && on.leg.u === 0 && on.leg2 === 0, `${tag} ⑤ 떠나는 다리 — 낡았을 수 있는 길은 캐러밴 문이 그 자리에서 새로 판다(= 새 A* · 그 쌍 그날 한 번)`, `부름 ${on.leg && on.leg.n}`);
   ok(on.w0 === 0 && on.qA < 0 && on.w1 === 2 && on.qB < 0 && on.uB === 0 && on.qF < 0 && on.uF === 0 && on.qC >= 0 && on.uC > 0, `${tag} ⑦ 다시 판 뒤 — 다닌 수 0 · 다시 다녀도 위 끝 0 이면 안 판다 · 타원 밖 칸이 싸져도 0 · 타원 안 칸이 싸지면 차례`, `위 끝 ${on.uB} → 밖 ${on.uF} → 안 ${on.uC}`);
 };
 const R1 = run1(); chk1(R1, '');

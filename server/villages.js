@@ -5492,7 +5492,7 @@ const _t1541N = new WeakMap();   // 판 길(px 배열 — 캐시에 드는 그 �
 const _t1541 = new Map();        // 쌍 키 → { p(그 길 객체) · n(노드열) · c0(판 때 품) · dn(판 뒤 상자 안에서 싸진 몫) · bx(상자) · d0(판 날) · bad(막힘) · sus(모름) · u(위 끝) }
 const _t1541W = new Map();       // 쌍 키 → { n(그 길을 판 뒤 다닌 다리 수) · t(부팅 뒤 다닌 다리 수 — 셈만) }
 const _t1541S = { put: 0, putGuess: 0, upd: 0, updMs: 0, chg: 0, dec: 0, q: 0, qBad: 0, qSus: 0, dig: 0, digChg: 0, digSame: 0, digNull: 0, digMs: 0, digMax: 0, digBad: 0, digSus: 0,
-  inv: 0, invKeep: 0, invChg: 0, invAll: 0, trips: 0, finSlices: 0, lossEst: 0, gone: 0, qN: 0 };
+  inv: 0, invKeep: 0, invChg: 0, invAll: 0, trips: 0, finSlices: 0, lossEst: 0, gone: 0, qN: 0, legDig: 0, legChg: 0 };
 let _t1541Snap = null, _t1541Day = -1, _t1541Dirty = false, _t1541G = null, _t1541Q = [], _t1541QDirty = false, _t1541All = false, _t1541Cells = null, _t1541Car = 0;
 function _t1541Today() { return state.world ? (state.world.day | 0) : 0; }
 function _t1541Nod(pts, nodesP, J) {   // `_routeFinish` 끝 — 판 길에 노드열을 붙인다(값 무변) · 이웃 잇기 없이 판 길(T1327 셋째 재시도 `noEdge`)은 표지 — 막힘 보기도 그 규칙으로
@@ -5713,6 +5713,27 @@ function _t1541Post(P) {
   _t1541Cells = (_t1541Cells || []).concat(ch); _t1541Dirty = true;
 }
 function t1541Stat() { return Object.assign({ on: T1541_ROUTE_AGE, recs: _t1541.size, qNow: _t1541Q.length, pairsW: _t1541W.size }, _t1541S); }
+//   ★[T1541 ⑤] 떠나는 다리 — 캐러밴 문(하루 마감 동기 `sync` · 귀로 `ret929` · 다시 길 `reroute`)이 묻는 쌍의 길이 낡았을 수 있으면(지난 셈의 위 끝 > 0 · 막힘 · 모름)
+//     그 자리에서 새로 판다(재개형 몫 · 아직이면 '기다림' — 종전 캐시 없는 쌍과 같은 계약 · 몸은 다 파인 뒤 선다). 다시 판 길은 위 끝 0 — 그 쌍은 다음 셈까지 다시 안 판다.
+//     차례(위)는 남는 몫으로 미리 판다 — 다닐 쌍을 다 미리 알 수는 없다(econ 이 마감에서 정한다) · 이 문은 떠나는 그 다리만 새 길로 걷게 한다.
+function _t1541Stale(key, cached) {
+  if (_pathDoor !== 'sync' && _pathDoor !== 'ret929' && _pathDoor !== 'reroute') return false;
+  const rec = _t1541.get(key);
+  return !!(rec && rec.p === cached && (rec.bad || rec.sus || rec.u > 0));
+}
+function _t1541LegDig(key, fwd, aVil, bVil, cached, budgetMs) {
+  const [s, t] = fwd ? [aVil, bVil] : [bVil, aVil];
+  const r = _routeResume(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs);
+  if (!r.done) return { done: false };
+  _t1541S.legDig++;
+  if (state.routeCache.get(key) === cached) {
+    const same = r.pts && cached.length === r.pts.length && cached.every((p, k) => p.x === r.pts[k].x && p.y === r.pts[k].y);
+    if (r.pts && !same) { _t1541S.legChg++; _routeStore(key, r.pts, s, t, r.workMs); }
+    else { const n = r.pts && _t1541N.get(r.pts); if (n) _t1541N.set(cached, n); const o = _t1541Put(key, cached); if (o) o.sus = false; _t1541W0(key); }   // 같은 길(또는 못 판 쌍 — 옛 길을 둔다) — 캐시 객체 그대로(걷는 길 캐시가 산다) · 판 때 품을 지금으로
+  }
+  const p = state.routeCache.get(key);
+  return { done: true, pts: p ? (fwd ? p.slice() : p.slice().reverse()) : null };
+}
 // ★★[T699 2026-10-11 · 손잡이 `T699_ROUTE_CACHE=<디렉터리>` · **기본 끔**(미설정 = 종전 글자 그대로)] 부팅 소굴 배치(`bandits.denScan`)가
 //   부르는 교역로 A*(한반도 1,269쌍 · 109초)를 **디스크 캐시**에서 물려받는다 — 같은 세계면 같은 길이다(T42 영속과 같은 뜻 · 파일만 다르다).
 //   열쇠(지문) = 길 서명(`_routeSig` — 지형 · 존 설정 · 물 칸 · 길 규칙 판 · 길 손잡이) + 마을 자리(dbId · ccx · ccy · 순서)
@@ -5924,10 +5945,11 @@ function getRouteResumable(aVil, bVil, budgetMs) {
   if (T1440_ROAD_RULE) _t1440Flush();   // ★[T1440] 켬 · 위와 같다
   const { fwd, key } = _routeKey(aVil, bVil);
   const cached = state.routeCache.get(key);
-  if (cached !== undefined) {
+  if (cached !== undefined && !(T1541_ROUTE_AGE && cached && _t1541Stale(key, cached))) {   // ★[T1541] 켬 · 캐러밴 문이 낡았을 수 있는 길(위 끝 > 0 · 막힘 · 모름)을 물으면 아래 줄이 그 자리에서 새로 판다(그 쌍 그날 한 번)
     _probe.routeHit++;
     return { done: true, pts: cached ? (fwd ? cached.slice() : cached.slice().reverse()) : null };
   }
+  if (cached !== undefined) return _t1541LegDig(key, fwd, aVil, bVil, cached, budgetMs);   // ★[T1541] 켬만(위 술어 — 끔은 여기 안 온다)
   const [s, t] = fwd ? [aVil, bVil] : [bVil, aVil];
   if (T1527_ROUTE_KEEP && !(_pathJob && _pathJob.key === key)) {   // ★[T1527] 켬 · 이 쌍을 파는 중이 아니면 상자 먼저(이 틱 몫만큼 지문 확인)
     const b = _t1527Get(key, s.ccx * SZ + SZ / 2, s.ccy * SZ + SZ / 2, t.ccx * SZ + SZ / 2, t.ccy * SZ + SZ / 2, budgetMs, _pathDoor);
