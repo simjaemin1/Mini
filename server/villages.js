@@ -11368,6 +11368,8 @@ function _warSnapToSlots(g) {
 // ★[T1349 ②] 나선 답 기억 — 같은 막힘 술어 세대(`state._warRectCells` — T1330 기억과 같은 세대 · 그 세대 안에서 술어는 칸마다 처음 답 그대로) 안에서
 //   같은 (cx, cy)(실수 그대로 — 나선 점은 실수 원점에서 돈다)의 답은 같다 ⇒ 기억한 답의 사본을 준다(손잡이 0 · 값 같음). 멈춘 판(씨 42 날 372)의 하루 몫에서
 //   선 대형 병사가 걸음마다 같은 막힌 슬롯을 다시 나선으로 돌던 몫(CPU 30 + 14%)이다. 세대가 바뀌거나 칸이 20만을 넘으면 비운다(비워도 값은 같다).
+const T1531_HOLD_FAST = process.env.T1531_HOLD_FAST === '1';
+const _t1531Hold = require('./war-hold-fast').create(state, SZ);
 const _t1349Stand = { gen: null, m: new Map(), hit: 0, miss: 0 };
 function _warStandNear(cx, cy) {
   if (!_warBlockedCell(cx, cy)) return { cx, cy };
@@ -11375,7 +11377,10 @@ function _warStandNear(cx, cy) {
   const gen = state._warNoCollide ? null : state._warRectCells, M = _t1349Stand;
   if (gen) { if (M.gen !== gen || M.m.size > 200000) { M.gen = gen; M.m.clear(); }
     const k = cx + ',' + cy, v = M.m.get(k); if (v !== undefined) { M.hit++; return v ? { cx: v.cx, cy: v.cy } : null; } }
-  let c = null; try { c = f(cx * SZ, cy * SZ, (x, y) => _warBlockedCell(x / SZ, y / SZ)); } catch (_) { c = null; }
+  let c = null; try {
+    const blocked = (x, y) => _warBlockedCell(x / SZ, y / SZ);
+    c = T1531_HOLD_FAST && state._warRectCells && !state._warNoCollide ? f(cx * SZ, cy * SZ, blocked, _t1531Hold.index()) : f(cx * SZ, cy * SZ, blocked);
+  } catch (_) { c = null; }
   const r = c ? { cx: c.x / SZ, cy: c.y / SZ } : null;
   if (gen) { M.miss++; M.m.set(cx + ',' + cy, r ? { cx: r.cx, cy: r.cy } : null); }
   return r;
@@ -11785,7 +11790,16 @@ function _warDetourFor(body, walk) {
   det.clear = (u, tx, ty) => { const MPC = state.warLive.M_PER_CELL; return _warClearLine(u.x * MPC, u.y * MPC, tx * MPC, ty * MPC); };
   if (T790_NO_SNAP) {
     det.walk = (u, tx, ty, st) => _t804Way(u, u.x, u.y, tx, ty, st, body); det.body = body;
-    det.target = (tx, ty) => { const p = _warBlockedCell(tx, ty) ? _warStandNear(tx, ty) : null; return p ? { x: p.cx, y: p.cy } : { x: tx, y: ty }; };
+    const target = (tx, ty) => { const blocked = _warBlockedCell(tx, ty); if (T1531_HOLD_FAST) target.meta = blocked; const p = blocked ? _warStandNear(tx, ty) : null; return p ? { x: p.cx, y: p.cy } : { x: tx, y: ty }; };
+    const reuse = (blocked, tx, ty) => {
+      if (!blocked || !state.deps.standCellNear) return true;
+      const M = _t1349Stand;
+      if (M.gen !== state._warRectCells || M.m.size > 200000 || M.m.get(tx + ',' + ty) === undefined) return false;
+      // Preserve the canonical snapshot's counters too, including across restart.
+      M.hit++; return true;
+    };
+    det.target = T1531_HOLD_FAST ? (tx, ty, u) => _t1531Hold.target(u, tx, ty, target, reuse) : target;
+    if (T1531_HOLD_FAST) det.target._t1531Body = true;
   }   // ★[T804 ①] 걷는 몸의 길(war-live 는 대형에 몸 걸음 칸이 있을 때만 부른다) · 주둔 원점도 이 몸의 행군로를 본다
   if (walk && !det.walk) { det.walk = (u, tx, ty, st) => _t804Way(u, u.x, u.y, tx, ty, st, body); det.body = body; }   // ★[T1044 ①] walk = 이 대형만(긴급 소집 — T790 끔이어도 같은 길 문 `_t804Way`) · 없으면 종전
   return det;
@@ -14447,7 +14461,7 @@ function __p3Bind(mock) {
     _t619Region, _t619RedigKeep,   // ★[T619] 쌍 둘레 · 다시 파기 거르개 — 자(`t619-h-audit`)가 **이 함수**로 센다(사본 0)
     _econSameOf, _warEatBySpoil,   // ★[T458] 같은 물건 한 줄 · 상하는 것부터 — 하네스가 **이 함수**로 등가 표를 센다(사본 0)
     _warLootAccept, _warLootPickup,   // ★[T466] 약탈 = 행위 — 하네스가 운영과 같은 훅을 war-core 에 건다
-    _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
+    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
     _t476Decide, _t476DenVil,   // ★[T476] 토벌 결단 · 소굴 어댑터 — 하네스가 운영과 같은 결단을 부른다
     _warRationLayDownBody, _warBagDrop, _t476DenRefresh, _t476DenSync,   // ★[T748] 켬 전용 일곱 길 — 하네스(`test-moment-lot` ⑨~)가 **이 함수들**을 그대로 부른다(사본 0)
     _t312Deliver, _t347Deliver, _t544PackPut, _t544PackIn, _t368Hold, _t368Deliver,
@@ -14503,6 +14517,7 @@ function banditHost() {
     t765Depart: _t765Depart, t765Join: _t765Join,    // ★[T765] 후보 걷기 몸 문 둘(도적 `_t577Walk` — `T577_CAND_WALK=1` 에서만 불린다)
     t1324Depart: _t1324Depart,   // ★[T1324] 이웃 존으로 떠나는 불행 이탈(받는 곳 고르기가 이웃 존 마을을 골랐을 때만 · 끔 = 고르기가 안 고른다)
     t1039Depart: _t1039Depart, t1039Join: _t1039Join, t1039Leave: _t1039Leave,   // ★[T1039] 도적 전환 몸 문 셋(도적 `formGang` · `_t1039Arrive` · `syncBodies` — `T1039_BANDIT_BODY` 켬 갈래에서만 불린다)
+    warBuilding: (saved) => state.deps.adoptBuildRow ? state.deps.adoptBuildRow(saved.type, saved.x, saved.y, (_d, row) => saved.id === 'b' + row.id) : null,
     t1079Pitch: _t1079Pitch, t1079Find: _t1079Find, t1079Flush: _t1079Flush, t1079Walk: _t1079Walk, t1079Home: _t1079Home, t1079Len: _t1079Len, t1079Gone: _t1079Gone,   // ★[T1079] 은거지 시설 · 짐 더미 문(도적 층 — `T1079_BANDIT_CAMP` 켬에서만 불린다)
     t1078Walkers: _t1078Walkers, t1078Die: _t1078Die, t1078Out: _t1078Out,   // ★[T1078] 단원 = 몸 문 셋(도적 `_t1078Gather` · `_t1078Trim` · `t1078Died` · `_t1078Out` — `T1078_BANDIT_ALL` 켬에서만 불린다)
     t1404Land: (cx, cy) => extractLandParamsApprox(state._distCtx.ta, cx, cy, { territory: [] }),
@@ -24328,7 +24343,7 @@ function _warSnapBindings() {
     setPref: (m) => { _t1167Pref.clear(); for (const [k, v] of m) _t1167Pref.set(k, v); }
   };
 }
-function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size)); }
+function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || require('./bandits').warNeedsCheckpoint()); }
 function _warSnapPack() { return T1517_WAR_SNAP ? require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now()) : null; }
 function _warSnapRestore(snapshot) {
   if (!PathCore) PathCore = require('../sim/path-core');

@@ -2129,7 +2129,76 @@ function t1459() { return { on: T1459_LOOT_GROUND, st: S.stats.t1459 ? Object.as
 // =============================================================================
 // init / onGameTick — zone.js 배선 2줄(부팅 init + gameLoop 훅, villages 옆).
 // =============================================================================
+// T1531: exact data checkpoint. Legacy boot and body reconstitution remain unchanged
+// unless a stamped T1517 checkpoint supplied this owner state.
+let _warSnapPending = null;
+const _warOwnerKeys = Object.keys(S).filter(k => k !== 'host' && k !== 'db');
+function warSnapshot() {
+  if (_warSnapPending) return _warSnapPending.snapshot;
+  if (!S.ready) return null;
+  if (S._boot) require('./war-snapshot').fail('unfinished bandit boot');
+  const G = _gl(), gangs = [...S.GANGS, ...S.ROAD.map(r => r.g)];
+  return {
+    state: Object.fromEntries(Object.entries(S).filter(([k]) => k !== 'host' && k !== 'db')),
+    tick: _bTick, keep: _bTickKeep, dice: _diceB.state,
+    links: gangs.filter(g => g._t1079).map(g => [g, g._t1079]),
+    lots: G ? gangs.map(g => [g, G.snapshotGang(g)]) : []
+  };
+}
+function warNeedsCheckpoint() {
+  if (_warSnapPending) return true;
+  if (S.ready && (S.GANGS.length || S.ROAD.length || S.WALK.length || S.SUPS && S.SUPS.length || S.t1079P && S.t1079P.size || S.t1079C && S.t1079C.size || S.t1459 && (S.t1459.piles.size || S.t1459.gi.size))) return true;
+  if (S.host && S.host.players) for (const p of S.host.players.values()) if (p.isNpc && p.simJob === 'bandit') return true;
+  return false;
+}
+function warStage(snapshot, external) {
+  const uint = v => Number.isInteger(v) && v >= 0 && v <= 0xffffffff;
+  if (!snapshot || !snapshot.state || !snapshot.state.ready || _warOwnerKeys.some(k => !Object.prototype.hasOwnProperty.call(snapshot.state, k)) || !['DENS','GANGS','ROAD','WALK'].every(k => Array.isArray(snapshot.state[k])) || !(snapshot.state.bodies instanceof Map) || !(snapshot.state.pairs instanceof Map) || !snapshot.state.stats || !Array.isArray(snapshot.links) || !Array.isArray(snapshot.lots) || !uint(snapshot.dice) || !uint(snapshot.tick) || !(snapshot.keep === null || uint(snapshot.keep))) require('./war-snapshot').fail('invalid bandit owner state');
+  _warSnapPending = { snapshot, external };
+}
+function warFinish() {
+  if (!_warSnapPending) return false;
+  const { snapshot: R, external } = _warSnapPending;
+  const host = require('./villages').banditHost();
+  if (!host || !host.warBuilding) require('./war-snapshot').fail('missing canonical bandit host');
+  const replacements = new Map();
+  const camps = new Set(R.state.t1079P instanceof Map ? R.state.t1079P.values() : []);
+  for (const [, P] of R.links) camps.add(P);
+  // A disbanded gang leaves its camp in the owner registry. Rebind those piles
+  // too: their objects still participate in flushing, looting and reuse.
+  for (const P of camps) for (const k of ['pile', 'fire']) if (P[k]) {
+    const saved = P[k], current = host.warBuilding && host.warBuilding(saved);
+    if (!current || current.id !== saved.id) require('./war-snapshot').fail('missing canonical bandit camp');
+    for (const key of Object.keys(current)) if (!(key in saved)) delete current[key];
+    Object.assign(current, saved); replacements.set(saved, current);
+  }
+  // Rewrite only checkpoint-owned nodes; village/world/body external references
+  // are already canonical and must never be recursively edited here.
+  const seen = new Set();
+  const relink = o => {
+    if (!o || typeof o !== 'object') return o;
+    if (replacements.has(o)) return replacements.get(o);
+    if (external.has(o) || seen.has(o) || o instanceof ArrayBuffer || ArrayBuffer.isView(o)) return o;
+    seen.add(o);
+    if (o instanceof Map) { const a = [...o]; o.clear(); for (const [k,v] of a) o.set(relink(k), relink(v)); }
+    else if (o instanceof Set) { const a = [...o]; o.clear(); for (const v of a) o.add(relink(v)); }
+    else for (const k of Object.keys(o)) o[k] = relink(o[k]);
+    return o;
+  };
+  relink(R);
+  for (const k of Object.keys(S)) if (k !== 'host' && k !== 'db') delete S[k];
+  Object.assign(S, R.state); S.host = host; S.db = require('./zone-local-db');
+  _bTick = R.tick; _bTickKeep = R.keep; _diceB.state = R.dice;
+  for (const [g, P] of R.links) _t1079Bind(g, P);
+  const G = _gl(); if (G) for (const [g, lots] of R.lots) G.restoreGangSnapshot(g, lots);
+  installHooks();
+  if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && host.world) host.world.t1075Emigrate = _t1075Leave;
+  _warSnapPending = null;
+  return true;
+}
 function bindHost() {
+  if (_warSnapPending) return true; // T1531: canonical zone bindings are ready at file-evaluation end.
+
   const Villages = require('./villages'); // require 캐시 — 순환 없음(villages는 bandits를 모름)
   const host = Villages.banditHost && Villages.banditHost();
   if (!host || !host.ta) return false;
@@ -2283,7 +2352,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { warSnapshot, warNeedsCheckpoint, warStage, warFinish, warReady: () => S.ready && !_warSnapPending, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,

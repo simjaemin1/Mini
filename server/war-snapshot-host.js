@@ -23,6 +23,9 @@ function index(state) {
     const p = state.deps.players.get(pid); if (!p || external.has(p)) continue;
     const key = 'd:' + String(pid); tokens.set(pid, key); add(p, key); people.push([key, p]);
   }
+  for (const [pid, p] of state.deps.players) if (!external.has(p) && p.isNpc && p.simJob === 'bandit') {
+    const key = 'b:' + String(pid); tokens.set(pid, key); add(p, key); people.push([key, p]);
+  }
   return { external, objects, tokens, people };
 }
 function validateBodyManifest(root) {
@@ -34,9 +37,20 @@ function validateBodyManifest(root) {
   }
 }
 function pack(state, bindings, now) {
-  if (!state.war || (!state.war.WARS.length && !(state.warBodies && state.warBodies.size))) return null;
+  if (!state.war || (!state.war.WARS.length && !(state.warBodies && state.warBodies.size) && !require('./bandits').warNeedsCheckpoint())) return null;
   if (bindings.busy()) Graph.fail('save inside unfinished war host step');
-  const idx = index(state), pidMaps = new Set(), pidArrays = new Set(), special = new Map();
+  const bandits = require('./bandits').warSnapshot();
+  const idx = index(state), banditNodes = new Set(), pidMaps = new Set(), pidArrays = new Set(), special = new Map();
+  if (idx.people.some(([key]) => key.startsWith('b:')) && !bandits) Graph.fail('missing bandit owner checkpoint');
+  for (const id of state.deps.npcs) if (!idx.tokens.has(id)) Graph.fail('unsupported non-village NPC ' + id);
+  function banditNode(o) {
+    if (!o || typeof o !== 'object' || idx.external.has(o) || banditNodes.has(o) || o instanceof ArrayBuffer || ArrayBuffer.isView(o)) return;
+    banditNodes.add(o);
+    if (o instanceof Map) for (const [k,v] of o) { banditNode(k); banditNode(v); }
+    else if (o instanceof Set) for (const v of o) banditNode(v);
+    else for (const k of Object.keys(o)) banditNode(o[k]);
+  }
+  banditNode(bandits);
   const registerPid = (pid) => {
     if (pid == null || idx.tokens.has(pid)) return;
     if (state.deps.players.has(pid)) Graph.fail('unsupported non-village combatant ' + pid);
@@ -66,7 +80,7 @@ function pack(state, bindings, now) {
   // All village bodies are captured: reserves and prisoners affect the next muster too.
   const records = idx.people.map(([key, p]) => [key, Object.fromEntries(Object.keys(p).filter((k) => !BODY_LOCAL.has(k)).map((k) => [k, p[k]])), state.deps.npcs.has(p.pid), Home.warResidentOf(p), Granary.snapshotBody(p), Lots.snapshotNpc(p)]);
   const village = (state.villages || []).map((v) => [v, Object.fromEntries(Object.keys(v).filter((k) => /^_(war|siege|def)/.test(k)).map((k) => [k, v[k]]))]);
-  const root = { profile: bindings.profile(), day: state.world.day, at: now, records, village, wars: state.war.WARS, bodies: state.warBodies,
+  const root = { bodyScope: 'village-exits-bandits', bandits, profile: bindings.profile(), day: state.world.day, at: now, records, village, wars: state.war.WARS, bodies: state.warBodies,
     memory: Object.fromEntries(MEMORY.map((k) => [k, state[k]])), stand: bindings.stand, route: bindings.route,
     econPids: (state.villages || []).flatMap((v) => (v.econ.npcs || []).filter((n) => n._warPid != null).map((n) => [n, { _warPid: n._warPid }])),
     world: { seq: state.world._warSeq, stats: state.world._warStats, capTransit: state.world._capTransit, tributes: state.world._warTributes },
@@ -77,7 +91,7 @@ function pack(state, bindings, now) {
     polySeq: bindings.polySeq(), pref: bindings.pref, runtime: state.warLive.snapshotRuntime(), pidTokens: [...idx.tokens.values()] };
   const atom = (v, parent, key) => {
     if (typeof v === 'number' && v > 1e12 && Math.abs(v - now) < 3.2e10 && !(parent === root && key === 'at')) return { t: v - now };
-    if ((PID_KEYS.has(key) || pidArrays.has(parent) || (pidMaps.has(parent) && key === '$key')) && idx.tokens.has(v)) return { p: idx.tokens.get(v) };
+    if ((banditNodes.has(parent) && typeof v === 'string' || PID_KEYS.has(key) || pidArrays.has(parent) || (pidMaps.has(parent) && key === '$key')) && idx.tokens.has(v)) return { p: idx.tokens.get(v) };
   };
   return Graph.pack(root, { external: idx.external, atom, project: (o) => {
     if (special.has(o)) return special.get(o);
@@ -102,14 +116,21 @@ function prepareBodies(snapshot, state) {
   const pid = (key) => { const value = ids.get(key); if (value !== undefined) return value; if (key.startsWith('gone:') || key.startsWith('d:')) return key.slice(key.indexOf(':') + 1); Graph.fail('missing body identity ' + key); };
   const resolve = (key) => {
     if (idx.objects.has(key)) return idx.objects.get(key);
-    if (/^(p:|d:)/.test(key)) { if (!placeholders.has(key)) placeholders.set(key, { pid: pid(key) }); return placeholders.get(key); }
+    if (/^(p:|d:|b:)/.test(key)) { if (!placeholders.has(key)) placeholders.set(key, { pid: pid(key) }); return placeholders.get(key); }
   };
   const root = Graph.unpack(snapshot, { resolve, pid, time: (dt) => Date.now() + dt, types: ['path', 'fight', 'context', 'detour'] });
   if (root.day !== state.world.day || !Array.isArray(root.records) || !state.deps.t1372Pid) Graph.fail('unsupported boot body/allocator boundary');
+  if (root.bodyScope !== undefined && root.bodyScope !== 'village-exits-bandits') Graph.fail('unsupported body scope');
   validateBodyManifest(root);
+  if (root.npcOrder.some(token => token.startsWith('other:'))) Graph.fail('old checkpoint omits non-village NPC bodies; fresh checkpoint required');
   const byVillage = new Map(), bodies = [];
   for (const [key, data, npc] of root.records) {
-    if (!/^p:/.test(key)) continue;
+    if (!/^(p:|b:)/.test(key)) continue;
+    if (key.startsWith('b:')) {
+      const id = pid(key), p = resolve(key);
+      if (!p || oldIds.has(id) || playerMap.has(id) || data.pid !== id || !data.isNpc || data.simJob !== 'bandit' || !Number.isFinite(data.x) || !Number.isFinite(data.y)) Graph.fail('conflicting saved bandit body');
+      oldIds.add(id); Object.assign(p, data); p._t1145S = -1; bodies.push([p, npc]); continue;
+    }
     const match = /^p:([^:]+):([0-9]+)$/.exec(key), v = match && state.byDbId.get(+match[1]), i = match && +match[2], id = pid(key);
     if (!v || !Number.isFinite(data.x) || !Number.isFinite(data.y) || data.pid !== id || oldIds.has(id) || playerMap.has(id)) Graph.fail('conflicting saved body identity');
     oldIds.add(id); if (!byVillage.has(v)) byVillage.set(v, []); const slots = byVillage.get(v);
@@ -131,12 +152,12 @@ function restore(snapshot, state, bindings, now) {
   const used = new Set(state.deps.players.keys());
   function pid(token) {
     if (pidByToken.has(token)) return pidByToken.get(token);
-    if (!/^(d:|gone:)/.test(token)) Graph.fail('missing saved body slot ' + token);
+    if (!/^(d:|b:|gone:)/.test(token)) Graph.fail('missing saved body slot ' + token);
     let p = token.slice(token.indexOf(':') + 1); if (!/^p[0-9]+$/.test(p) || used.has(p)) do { p = 'p' + next++; } while (used.has(p)); used.add(p); pidByToken.set(token, p); return p;
   }
   function resolve(key) {
     if (idx.objects.has(key)) return idx.objects.get(key);
-    if (key.startsWith('d:')) { const p = { pid: pid(key), _t1145S: -1 }; idx.objects.set(key, p); created.push(p); return p; }
+    if (/^(d:|b:)/.test(key)) { const p = { pid: pid(key), _t1145S: -1 }; idx.objects.set(key, p); created.push(p); return p; }
   }
   const root = Graph.unpack(snapshot, { resolve, pid, time: (offset) => now + offset, types: ['path', 'fight', 'context', 'detour'], revive: (o, type) => {
     if (type === 'path') paths.push(o); if (type === 'fight') fights.push(o); if (type === 'detour') detours.push(o);
@@ -146,11 +167,14 @@ function restore(snapshot, state, bindings, now) {
   if (!root.memory || MEMORY.some((k) => !Object.prototype.hasOwnProperty.call(root.memory, k)) || !Array.isArray(root.village) || !Array.isArray(root.playerOrder) || !Array.isArray(root.npcOrder) || !Object.prototype.hasOwnProperty.call(root, 'polySeq') || !Object.prototype.hasOwnProperty.call(root, 'nextPid')) Graph.fail('incomplete host state');
   if (!(root.stand && root.stand.m instanceof Map) || !(root.route instanceof Map) || !(root.pref instanceof Map) || !Array.isArray(root.pidTokens) || !root.world || !Array.isArray(root.econPids)) Graph.fail('missing shared state');
   for (const w of root.wars) if (!w || !idx.external.has(w.atk) || !idx.external.has(w.def) || !w.atk.econ || !w.def.econ) Graph.fail('missing attacker/defender');
+  if (root.bodyScope !== undefined && root.bodyScope !== 'village-exits-bandits') Graph.fail('unsupported body scope');
   validateBodyManifest(root);
+  if (root.npcOrder.some(token => token.startsWith('other:'))) Graph.fail('old checkpoint omits non-village NPC bodies; fresh checkpoint required');
+  if (root.records.some(([key]) => key.startsWith('b:')) && !root.bandits) Graph.fail('missing bandit owner checkpoint');
   const recordKeys = new Set(root.records.map((r) => r && r[0]));
   if (recordKeys.size !== root.records.length || !Array.isArray(root.playerOrder) || !Array.isArray(root.npcOrder)) Graph.fail('incomplete body/order manifest');
   for (const token of root.pidTokens) {
-    if (typeof token !== 'string' || /^(p:|d:)/.test(token) && !recordKeys.has(token)) Graph.fail('missing saved body record');
+    if (typeof token !== 'string' || /^(p:|d:|b:)/.test(token) && !recordKeys.has(token)) Graph.fail('missing saved body record');
     pid(token);
   }
   for (const [key] of idx.people) if (!recordKeys.has(key)) Graph.fail('unexpected village body at restore');
@@ -174,6 +198,7 @@ function restore(snapshot, state, bindings, now) {
       for (const u of f.ctx.units) if (u.gu && u.gu.bu !== u) Graph.fail('broken unit alias');
     }
   }
+  if (root.bandits) require('./bandits').warStage(root.bandits, new Set(idx.external.keys()));
   for (const S of paths) PathCore.resumeState(S, { blocked: bindings.blocked });
   // No draw or gameplay callback runs below: existing entities and accessors are reattached.
   for (const p of created) state.deps.players.set(p.pid, p);

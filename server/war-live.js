@@ -264,7 +264,7 @@ function createWarLive(opts) {
       if (u.dead) continue;
       if (u.cmd && !wc) { u.x = g.cmd.cx; u.y = g.cmd.cy; continue; }
       let tx = u.cmd ? g.cmd.cx : g.cmd.cx + u.slx * cs - u.sly * sn + (u.jx || 0), ty = u.cmd ? g.cmd.cy : g.cmd.cy + u.slx * sn + u.sly * cs + (u.jy || 0);
-      if (wc && g.detour && g.detour.target) { const t = g.detour.target(tx, ty); if (t) { tx = t.x; ty = t.y; } }
+      if (wc && g.detour && g.detour.target) { const t = g.detour.target._t1531Body ? g.detour.target(tx, ty, u) : g.detour.target(tx, ty); if (t) { tx = t.x; ty = t.y; } }
       const dx = tx - u.x, dy = ty - u.y, dd = Math.hypot(dx, dy);
       if (dd > (u.cmd ? 0 : MU.FOLLOW_SNAP)) { const st = Math.min(cap != null ? cap : MU.FOLLOW_CAP, dd, wc || dd);
         const inBlk = wc && blockedCell ? blockedCell(u.x, u.y) : false;   // ★[T790] 걷는 몸이 막힌 칸 안에 섰으면(발자국 색인이 뒤에 섰다 등) 곧은 걸음으로 걸어 나온다 — 한 걸음이 작아 칸 안 다음 점은 늘 막힘이라 종전 문으론 못 나온다
