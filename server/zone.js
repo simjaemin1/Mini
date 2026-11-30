@@ -2288,6 +2288,7 @@ function bridgePayload() { return BRIDGE_BUILT.length ? (ZONE.bridges || []).con
 //      되살림 = 다시 넣는다. 다시 서기는 그 칸만(막힘 비트 · 커널 지형 비트 · 그 청크 세대 · 문 그래프 그 청크 · 큰 지도 표본 칸) — 통째 영점 0.
 //   ④ 클라 = `t1455_bridges`(칸 · 값 · 배수 · 끊김 · 놓은 마을) — 콜라이더 미러에서 끊긴 칸을 빼고 · 걸음 예측이 같은 배수를 곱하고 · 끊긴 칸은 있는 부서짐 표지(반투명)로 그린다.
 const T1455_BRIDGE_DECAY = Decay.ON && process.env.T1455_BRIDGE_DECAY === '1';
+const T1519_BRIDGE_SHARE = T1455_BRIDGE_DECAY && process.env.T1519_BRIDGE_SHARE === '1';   // ★[T1519] 쓰는 마을이 다 같이 — 존 쪽은 마을마다 건넌 수만 센다(끔 = 아래 두 자리 무동작)
 const _t1455Cell = new Map();   // 셀 키 → 다리 칸(그 다리 기록 한 벌을 칸마다 가리킨다)
 const _t1455Site = new Map();   // 다리 번호(T527 후보 줄) → { i, cells, x, walk, cut, owner, ownerDb, gone }
 const _t1455Pend = new Map();   // 다리 번호 → 칸(0 에 닿았는데 위에 몸이 있다)
@@ -2355,7 +2356,9 @@ function _t1455DoCut(i, cells, cut) {
   for (const k of chunks) { _collGen.set(k, (_collGen.get(k) | 0) + 1); _collGenAll++; }   // 그 청크 세대만(닿는 칸 기억 · 문 표 도장)
   if (_t678G) for (const ci of gates) _t678G.invalidateChunk(ci);
   try { _t565OnCells(cells); } catch (e) {}
-  const r = _t1455Site.get(i); if (r) { r.cut = !!cut; if (!cut) r.walk = _t1455Walk(r.x); }
+  const r = _t1455Site.get(i);
+  if (r && T1519_BRIDGE_SHARE) { if (cut && !r.cut) r.cutT = _t1438Now(); else if (!cut && r.cut && Number.isFinite(r.cutT)) { r.offD = (r.offD || 0) + _t1438Now() - r.cutT; r.cutT = null; } }   // ★[T1519] 끊겨 있던 날(건넌 수의 바닥에서 뺀다)
+  if (r) { r.cut = !!cut; if (!cut) r.walk = _t1455Walk(r.x); }
   _t1455Gen++;
   if (cut) _t1455St.cuts++; else _t1455St.revives++;
   try { broadcast({ type: 't1455_bridges', list: r ? [_t1455Rec(r)] : [] }); broadcast({ type: 'bridges_cut', cut: cut ? 1 : 0, n: cells.length / 2 }); } catch (e) {}   // 큰 지도는 `bridges_add` 처럼 그 존 그림을 다시 받는다
@@ -2372,6 +2375,7 @@ function _t1455WalkAt(p, cx, cy) {
   if (p._t1455Lc !== r.i) {   // 그 다리에 들어섰다(다리 안 칸끼리는 한 번)
     const C = _t1455St.cross[r.i] || (_t1455St.cross[r.i] = { own: 0, npc: 0, pc: 0 });
     if (!p.isNpc) C.pc++; else if (r.ownerDb != null && p.simVillageId === r.ownerDb) C.own++; else C.npc++;
+    if (T1519_BRIDGE_SHARE && p.isNpc && p.simVillageId != null) { const by = C.by || (C.by = {}); by[p.simVillageId] = (by[p.simVillageId] || 0) + 1; }   // ★[T1519] 마을마다(다리가 서 있을 때만 — 끊긴 칸은 위에서 1 로 돌아갔다)
   }
   p._t1455Lc = r.i; p._t1455Lk = ck;
   return r.walk;
@@ -2380,6 +2384,13 @@ function t1455Cross(i) {   // 놓은 마을 사람이 하루 건넌 수(켠 뒤 
   const C = _t1455St.cross[i]; if (!C) return 0;
   const d = Math.max(1, _t1438Now() - (_t1455St.t0[i] || 0));
   return C.own / d;
+}
+//   ★[T1519] 마을 v 의 몸이 하루 건넌 수 — 다리가 서 있던 날로 나눈다("다리가 멀쩡하면 다닐 양" — 끊긴 동안 0 이 쌓여 값이 줄어드는 거꾸로 고리를 막는다)
+function t1519Cross(i, dbId) {
+  if (!T1519_BRIDGE_SHARE) return 0;
+  const C = _t1455St.cross[i], n = C && C.by ? (C.by[dbId] || 0) : 0; if (!(n > 0)) return 0;
+  const r = _t1455Site.get(i), now = _t1438Now(), off = (r && r.offD || 0) + (r && r.cut && Number.isFinite(r.cutT) ? now - r.cutT : 0);
+  return n / Math.max(1, now - (_t1455St.t0[i] || 0) - off);
 }
 function t1455Stat() { if (!T1455_BRIDGE_DECAY) return null; return Object.assign({ sites: _t1455Site.size, cells: _t1455Cell.size, pendNow: _t1455Pend.size, gen: _t1455Gen }, _t1455St, { ms: _t1455St.ms.slice(-50) }); }
 //   플레이어 — 우클릭 "손질…"(묻기 · 넣기) · 아무나 보탠다(마을 것) · 넣을 수 있는 것 = 그 다리 재료(나무)로 풀리는 것
@@ -4736,6 +4747,7 @@ function decideNpcBehavior(npc, now) {
   //     박자를 틱 수로 바꾸는 것은 세계를 바꾸는 일이라 카드 밖이다(보고 §3 · 회부).
   _diceNpc.seed(_SEED.seedOf(_shOf(npc), Math.floor(npc.x / BUILDING_SIZE), Math.floor(npc.y / BUILDING_SIZE), zoneGameDay(), _tick.n));
   npc.nextDecisionAt = now + 500 + _dn() * 1000;
+  if (T1518_FUEL_COLD && npc.simVillageId != null) _t1518NpcCold(npc, now);   // ★[T1518] 켬 = 집 안 마을 몸의 추위 한 걸음(결정 박자 · 굴림 0 · 끔 = 이 줄 무동작)
   if (npc.simVillageId && SimVillages.t1295S) { const _s = SimVillages.t1295S(npc); if (_s > 1) npc.nextDecisionAt = now + (npc.nextDecisionAt - now) / _s; }   // ★[T1295] 밭 세계 판 시계 농부 몸 = 결정 박자도 게임 분 축(같은 굴림 · 끔 · 운영 시계 = 이 줄 무동작)
   // ① 늑대 시야 안이면 도망 — quadtree로 후보 추리고 종류 필터
   const nearbyMobs = qtMobs ? qtMobs.queryCircle(npc.x, npc.y, NPC_FLEE_RANGE) : Array.from(mobs.values());
@@ -7210,7 +7222,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   //   다리 술어를 넘겨 주면 villages.js 가 코스 셀 안을 훑어 '이 블록에 다리가 지난다'를 살려낸다.
   isBridgeLocal: isBridgeTileLocal,
   addBridgeCells,   // ★[T527] 마을 크루가 다리를 완공하면 그 셀을 존 콜라이더에 더한다(끔이면 안 불린다)
-  t1455Apply, t1455Cut, t1455Cross,   // ★[T1455] 마을 다리 낡음 — 그날 값 · 끊김 · 되살림 · 건넌 수(끔이면 마을이 안 부른다)
+  t1455Apply, t1455Cut, t1455Cross, t1519Cross,   // ★[T1519] 마을마다 건넌 수(끔 = 0) · ★[T1455] 마을 다리 낡음 — 그날 값 · 끊김 · 되살림 · 건넌 수(끔이면 마을이 안 부른다)
   // ★★[T533] 존 경계 — 이웃 존 `/handoff_prepare` 에 `kind` 짐(caravan·snap)을 **민다**(사람 짐과 같은 `postJSON` · 안 문 열쇠 그 자리 · 호스트 표 `ZONES[id].host`).
   //   팔 `T525_CROSS_ZONE` 끔이면 villages.js 가 이 문을 안 부른다(호스트가 안 선다).
   xzonePost: (zoneId, payload) => { const t = ZONES[zoneId]; if (!t) return Promise.reject(new Error('no zone ' + zoneId)); return postJSON(t.host, t.port, '/handoff_prepare', payload); },
@@ -11666,6 +11678,36 @@ function seasonColdNow() {
     _seasonCache = { day, v };
     return v;
   } catch (e) { return 0; }
+}
+// ★★★[T1518 2026-11-30 · ★재민 11-28 판정 87 "가" — "땔감이 없으면 겨울에 춥다" · T1457 회부 1 · T1483 회부 5] 손잡이 `T1518_FUEL_COLD`(끔 기본 · `'1'` 만 켬 · 끔 = 이 함수를 안 부른다 = 종전 바이트)
+//   종전: 마을 몸은 `_gaugeStep` 에서 몸 게이지를 통째로 면제받아(랩 동형) **추위가 몸에 한 번도 안 닿았다** · 곳간 땔감은 econ 건강 항으로만 닿았다.
+//   켬: **집 안에 있는 마을 몸**(지붕 아래 — `isIndoorAt` 정본)만 플레이어 몸과 같은 추위 규칙을 탄다(플레이어 쪽이 정본 · 새 수 0):
+//     목표점 = `Body.coldTarget`(그 시각 ℃ · 마을 완충 · 바람 · 실내 · 지붕 몫 — 플레이어 `_gaugeStep` 이 넘기는 칸 그대로) · 몸 = `Body.coldStep`(지수 수렴 — `tick` 몸통 그대로) ·
+//     HP = `Body.hpDebtStep` → `takeHpDamage` → `damagePlayer(…, 'extreme:cold')`(극단 HP 합산기 하나 · 정본 피해 문).
+//   ★다른 칸 하나 — 불: 플레이어는 화덕 반경 안이면 늘 타는 불(`isNearCampfire` · 땔감 0)이다. 마을 몸의 집 화덕은 **그 마을 곳간 땔감이 든 만큼만** 탄다 —
+//     `fireF` = 그 마을 연료 단계 충당률(`SimVillages.t1518HearthF` → econ 정본) · 0..1 연속(조금 모자라면 조금 춥다 · 문턱 0 — `coldTarget` 머리말).
+//   밖에 있는 몸 · 집 없는 몸(마을 밖) = 지금 규칙 그대로(면제 — 이 함수가 아무것도 안 한다). 시계는 그 몸이 지난번 이 문을 지난 때부터(dt 그대로 · 따라잡기 0).
+//   옷 = 그 몸이 입은 옷(`getEquippedEquipment` — 플레이어와 같은 함수 · 마을 몸은 보통 없다 → 0).
+// ★[T1518] 몸 기온의 일교차 위상 — 플레이어 몸(`_gaugeStep`)과 집 안 마을 몸(`_t1518NpcCold`)이 같은 식 하나를 쓴다(사본 0 · 식은 종전 그대로).
+//   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
+function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
+const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+function _t1518NpcCold(p, now) {
+  const last = p._t1518At; p._t1518At = now;
+  const S = SimVillages.t1518Stat; if (S) S.calls++;
+  if (!(last > 0) || !(now > last)) return;
+  if (!isIndoorAt(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로
+  if (!SimVillages.t1518NpcColdStep) return;
+  const clothes = getEquippedEquipment(p, 'clothes');
+  const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now);
+  const _dPh = _bodyDayPh(p, now, _dT);
+  let _m = 0; try { _m = require('./calendar').dateOf(_day).month; } catch (e) { _m = 0; }   // 셈 칸(겨울 석 달)만 쓴다
+  const env = { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: bodyNight(now),
+    ...(T1438_DECAY ? { indoorF: _t1438Roof(p, true) } : null), warmth, villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
+    cover: coverOf(p), seasonCold: seasonColdNow(), now, month: _m };
+  const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000, env);
+  if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
 }
 function isNearCampfire(p) {
   const near = qtBuildings ? qtBuildings.queryCircle(p.x, p.y, 100) : Array.from(buildings.values());
@@ -18178,6 +18220,7 @@ function __testBind() {
     tryKilnStart, tryKilnAdvance, tryKilnBurn,
     _furnaceClaimOf, _furnaceCanUse, isTerrainBlockedLocal, isWaterTileLocal,
     isBridgeTileLocal, addBridgeCells, bridgePayload, bridgeCellCount: () => BRIDGE_CELLS.size,   // ★[T527] 지은 다리 하네스
+    t1519Cross,   // ★[T1519] 하네스
     t1455Apply, t1455Cut, t1455Stat, _t1455Site, _t1455Cell, _t1455Pend, _t1455PendTick: () => { _t1455PendN = TICK_HZ - 1; _t1455PendTick(); }, _t1455Payload, _streamWalkMul, _t1455BodyOn, _t1455BlkBit: (cx, cy) => { if (!_BLK_BITS) return null; const b = (cy * _WT_W + cx) << 1; return (_BLK_BITS[b >> 3] >> (b & 7)) & 3; },   // ★[T1455] 하네스
     bigmapStat, bigmapClassAt: (cx, cy) => { const b = _bm.bake; const p = b ? b.pixelOf(cx, cy) : -1; return p >= 0 ? b.idx[p] : null; },   // ★[T565] 큰 지도 하네스(읽기만)
     newClaimId: () => `c${nextClaimId++}`,
@@ -21341,7 +21384,7 @@ setInterval(() => {
     const _sh = villageShelterOf(p, now);
     // ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 일교차의 위상만 **그 자리의 현지 해 몫**(`localPhase` 한 식) — 연주기·편차의 분수 일 `dayT` 는 그대로(같은 곡선 · 새 수 0).
     //   얼린 시계(`__e2e_clock`)는 옛 규약 그대로(하네스 기대값 무변) · 끔 = 종전 `_dT.ph`.
-    const _dPh = (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph;
+    const _dPh = _bodyDayPh(p, now, _dT);
     Body.tick(p, dt, { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: _night, nearFire: _fire, indoor: _indoor, ...(T1438_DECAY ? { indoorF: _t1438Roof(p, _indoor) } : null), warmth,
                        villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
                        // ★[T114] 수관 차폐 — 젖음이 이 곱 하나를 쓴다(`Body.coverMult` · 추위 축 무접촉)
