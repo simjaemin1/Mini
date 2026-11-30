@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
+// @bait 2   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-t1341-own-house.js — T1341 온보딩 다시: 스스로 집을 짓게 · 마을 의뢰는 갚음 없이 받아들임만 ====================
 //
 // ★왜 [★재민 11-16] "마을이 필요한 물건이 아니라 스스로 집을 지을 수 있도록 유도 · 마을이 정말 필요한 물건은 구해오면 받아들임 수치가
@@ -21,6 +22,7 @@
 //
 // 실행: node scripts/test-t1341-own-house.js
 'use strict';
+const LB = require('./lib-bait');   // [T1383] 미끼 사본을 지으며 바꾼 자리를 센다
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다(PM land1082)
 const fs = require('fs');
 const path = require('path');
@@ -315,7 +317,9 @@ try {
   const gate = z.indexOf('if (_T1341_ON && kind === \'personal\' && !_t1305P) {');
   const HOUSE = String.fromCodePoint(0x1F3E0);   // 문 술어 글의 머리 그림 — 판정 자리에 그림 글자를 안 둔다(하네스 린트 ②)
   const gs = gate > 0 ? z.slice(gate, gate + 400) : '';
-  ok(gate > 0 && gs.includes('const _g = _t1305Gate(player, cx + SZ / 2, cy + SZ / 2);') && gs.includes(`text: String(_g.why).replace(/^${HOUSE} /, ''), kind: 'claim' }); return; }`),
+  //   ★[T1392] 문 한 벌이 `_claimGate`(종전 `tryClaim` 안 갈래를 옮긴 것 — 선 칸 = `px, py` · 거절 = 알림 몸을 돌려준다 · `tryClaim` 이 보낸다)로 옮겨 갔다
+  const gfn = z.indexOf('function _claimGate('), cl = z.indexOf('{ const _gate = _claimGate(player, kind, cx + SZ / 2, cy + SZ / 2, _t1305P); if (_gate) { send(player.ws, Object.assign({ type: \'notice\' }, _gate)); return; } }');
+  ok(gate > 0 && gfn > 0 && gate > gfn && cl > 0 && gs.includes('const _g = _t1305Gate(player, px, py);') && gs.includes(`return { text: String(_g.why).replace(/^${HOUSE} /, ''), kind: 'claim' };`),
     '★켬 — 개인 사유지 선포 문 = T1305 문 술어 하나(영토 밖 누구나 · 영토 안 인정 구성원) · 빈터 예외도 같은 문을 지난다 · 그림 글자 머리를 뗀다');
   ok(gate > 0 && gate < z.indexOf("if (kind === 'personal' && !_onbLot && VillageKin.ON) {"), '그 문이 종전 "내 마을 땅 안에만" 갈래보다 앞(켬이면 종전 갈래를 안 탄다)');
   ok(z.indexOf('if ((player.inventory.wood || 0) < cost.wood || (player.inventory.stone || 0) < cost.stone) {') > 0 && z.indexOf('`재료가 모자랍니다(나무 ${cost.wood}, 돌 ${cost.stone}).`') > 0,
@@ -344,19 +348,19 @@ const baits = [];
 try {
   const EV = rd('server/events.js'), ON = rd('server/onboarding.js');
   //   ⓐ 갚음 되살림 — 납품 함수의 켬 갈래(갚음 0)를 걷는다
-  const evBait = EV.replace("  if (T1341_OWN_HOUSE) {\n    return { ok: true, take: c.take, refused: c.refused, taken: dep.taken, moved: dep.moved,\n      rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };\n  }\n", '');
+  const BEV = LB.swap(EV, "  if (T1341_OWN_HOUSE) {\n    return { ok: true, take: c.take, refused: c.refused, taken: dep.taken, moved: dep.moved,\n      rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };\n  }\n", ''); const evBait = BEV.src;
   //   ⓑ 빈터 선물 — 첫 의뢰 빈터 문의 켬 막음을 걷는다
-  const onBait = ON.replace("const _fjLot = _fj && !s.lot_ok && !T1341;", 'const _fjLot = _fj && !s.lot_ok;');
+  const BON = LB.swap(ON, "const _fjLot = _fj && !s.lot_ok && !T1341;", 'const _fjLot = _fj && !s.lot_ok;'), onBait = BON.src;
   ok(evBait !== EV && onBait !== ON, '[상황] 미끼 사본 둘을 만들었다(제품 글자에서 그 줄만 걷음)');
   const fe = path.join(ROOT, 'server', `_t1341_bait_ev_${process.pid}.js`), fo = path.join(ROOT, 'server', `_t1341_bait_onb_${process.pid}.js`);
   fs.writeFileSync(fe, evBait); fs.writeFileSync(fo, onBait.replace("require('./events')", `require('./_t1341_bait_ev_${process.pid}')`));
   baits.push(fe, fo);
   const rb = child({ T1341_OWN_HOUSE: '1', T1341_BAIT_EVENTS: path.basename(fe) });
   const repayRed = !(rb.rew === 0 && rb.invStone === 0 && rb.stoStone === 80);   // ① 의 판정 그대로
-  ok(repayRed, '★미끼 ⓐ 갚음을 되살린 사본 — ① 판정(가방 = 낸 것만 · 곳간 갚을 품목 그대로)이 빨갛다', JSON.stringify({ rew: rb.rew, invStone: rb.invStone, sto: rb.stoStone }));
+  ok(BEV.n === 1 && repayRed, '★미끼 ⓐ 갚음을 되살린 사본 — ① 판정(가방 = 낸 것만 · 곳간 갚을 품목 그대로)이 빨갛다', `바꾼 자리 ${BEV.n} · ${JSON.stringify({ rew: rb.rew, invStone: rb.invStone, sto: rb.stoStone })}`);
   const lb = child({ T1341_OWN_HOUSE: '1', T1341_BAIT_ONB: path.basename(fo) });
   const giftRed = !(lb.lot === 0 && lb.vacant === false && lb.hook && !lb.hook.some((l) => /빈터/.test(l)));   // ③ 의 판정 그대로
-  ok(giftRed, '★미끼 ⓑ 첫 의뢰에 빈터를 선물하는 사본 — ③ 판정(빈터 0 · 빈터 말 0)이 빨갛다', JSON.stringify({ lot: lb.lot, vacant: lb.vacant, hook: lb.hook }));
+  ok(BON.n === 1 && giftRed, '★미끼 ⓑ 첫 의뢰에 빈터를 선물하는 사본 — ③ 판정(빈터 0 · 빈터 말 0)이 빨갛다', `바꾼 자리 ${BON.n} · ${JSON.stringify({ lot: lb.lot, vacant: lb.vacant, hook: lb.hook })}`);
   const real = child({ T1341_OWN_HOUSE: '1' });
   ok(real.rew === 0 && real.invStone === 0 && real.stoStone === 80 && real.lot === 0 && real.vacant === false && !real.hook.some((l) => /빈터|밥/.test(l)), '제품 글자(켬)는 같은 판정이 초록(미끼만 빨강)', JSON.stringify({ rew: real.rew, lot: real.lot }));
 } catch (e) { ok(false, '⑩ 예외: ' + (e && e.stack || e)); }

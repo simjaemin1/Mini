@@ -48,6 +48,21 @@ const _t1049Floor = (r, vil) => T1049_FLOOR_STONE && r === 'stone' && !!vil && (
 //   품목 하나의 식량 값은 `v1.totalFoodEquivalent` 를 그 품목 1 만 든 곳간에 물어 얻는다(사본 0 · 새 수 0).
 const T825_FOOD_KEEP = !(typeof process !== 'undefined' && process.env && process.env.T825_FOOD_KEEP === '0');   // ★[T935 · PM 10-26 · T928 회부 1 ㄱ] 켬 기본 · 되돌림 `=0`(랩 = 번들 shim 빈 env = 켬 · 서버와 같다)
 const _t825FW = new Map();
+// ★★[T1384 ① 2026-11-19 · T1347 회부 4] **굶는 마을은 지나가는 먹을 것을 붙든다** — 손잡이 `T1384_FOOD_KEEP`('1' 만 켬 · 끔 기본 = 아래 줄이 한 번도 안 선다 = 종전 바이트).
+//   진단(보고 T1384 §2 · §3): 제 생산이 필요에 못 미치는 마을(식량 흐름 EMA < 0 — P1 · P2 · 위기 동원과 같은 신호)이 제 캐러밴으로 먹을 것을 사 오고(P1 귀로) 다음 캐러밴의
+//   첫째 화물로 다시 내보낸다 — 생곡 · 고기는 "그 외 15일치" · 품목 몫 36일치 줄로 잡혀 곳간 식량이 하루치만 넘으면 후보다(위 T825 하한).
+//   서버 자 400날 끔 1020: 광산1 · 광산3 · 광산7 이 굶는 날 내보낸 먹을 것(제 짐 + 남의 캐러밴이 사 간 것) = 그날 필요의 91 · 72 · 158 %(지나가는 마을 — 표 §8).
+//   켬: 굶는 마을의 먹을 것(식량 환산에 드는 품목 다 — `_t825FoodPer` > 0 · 품목 특례 0)은 곳간 식량 환산이 식량류 하한(36일치 — 위 식량 줄 `keep` 과 같은 식
+//   `SUBSISTENCE_PER_NPC.food × N × 30 × 1.2`)을 넘는 몫만 후보다(그 품목 단위로 · 넘는 몫이 없으면 후보가 아니다). 굶지 않는 마을(농촌 · 어촌 — 파는 쪽)은 종전 그대로
+//   (T928 · T905: 36일치를 모든 마을 하한으로 쓰면 1 ~ 36일치 파는 마을의 교역이 막혀 굶는 마을-날이 늘었다 — 이 문은 굶는 마을 하나에만 선다).
+const T1384_FOOD_KEEP = (typeof process !== 'undefined' && process.env && (process.env.T1384_FOOD_KEEP === '1' || process.env.T1384_MINE_FOOD === '1'));
+// ★★[T1384 ② 2026-11-19 · T1347 회부 4] **파는 쪽이 길 위의 먹을 것을 센다** — 손잡이 `T1384_FOOD_ROUTE`('1' 만 켬 · 끔 기본 = 아래 두 줄이 한 번도 안 선다 = 종전 바이트).
+//   진단(보고 T1384 §4): 굶는 마을은 먹을 것 값이 천장(1000 배)에 붙어 서로 같은 값이고 — 그러면 가까운 곳이 이긴다. 같은 날 먹을 것 짐의 62 ~ 64 % 가
+//   그날 다른 먹을 것 짐도 받는 마을로 갔다(한 마을 하루 최대 11 ~ 18 짐 · 서버 자 끔 1020 · 7). 값표는 사흘마다 서고 도착은 이튿날이라 먼저 떠난 짐이 값을 못 내린다.
+//   켬: 먹을 것(식량 환산에 드는 품목 — `_t825FoodPer` > 0 · 품목 특례 0) 다리의 받는 값 = 값표 값 × (길 위의 같은 품목이 그 다리보다 먼저 닿은 곳간의 값 ÷ 지금 곳간의 값)
+//   — 바구니(T1136)의 예약 ①(떼 몰림 — 가는 중인 짐을 받는 마을 재고에 미리 더한다 · 먼저 닿을 짐만)과 같은 셈을 첫째 화물 다리에(값 = 결정층 한 줄 `_priceFromV2(_targetV2)` ·
+//   그 짐이 닿은 곳간은 `_t1157View` 꼴 겉 — 세계 무변). 길 위에 짐이 없으면 비 = 1 · 새 수 0.
+const T1384_FOOD_ROUTE = (typeof process !== 'undefined' && process.env && (process.env.T1384_FOOD_ROUTE === '1' || process.env.T1384_MINE_FOOD === '1'));
 function _t825FoodPer(v, r) {   // 품목 1 단위의 식량 환산(정본 `totalFoodEquivalent` 그대로 · 세계가 주입한 작물 표는 그 마을의 `_world` 로)
   const k = r + '|' + ((v && v._world) ? 'w' : '-');
   if (_t825FW.has(k)) return _t825FW.get(k);
@@ -268,6 +283,7 @@ const SEASON_MULT = {
   winter: { fertility: 0.80, water: 0.85, game: 0.90, wood: 0.90, stone: 0.95, ore: 0.95 },
 };
 if (T1373_NO_SEASON_YIELD) for (const _s of SEASONS) for (const _k of Object.keys(SEASON_MULT[_s])) SEASON_MULT[_s][_k] = 1;   // ★[T1373 ⑤] 켬 = 네 철 여섯 칸 다 1(위 표 글자는 그대로 — `test-t931-slotk-ema` 가 글자에서 읽는다)
+if (v1.T1419_FOOD_NEED) v1.t1419Season(SEASON_MULT);   // ★[T1419] 켬 = 버틸 날 함수가 철 배수를 읽는다(끔 = 이 줄 무동작)
 // ★★[T570 재민 10-02] 계절 = **달력 정본** `server/calendar.js` 의 달(기상청 봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2 ·
 //   게임일 0 = 1년 3월 1일 · 윤년 4/100/400) — 이 줄 하나가 econ 의 계절이다(사본 0 · `events.seasonOf` 도 같은 함수를 부른다).
 //   되돌림 `T570_CALENDAR=0` = 옛 줄(`day % 365` · 경계 90/180/270) 글자 그대로(`calendar.legacySeasonOf`).
@@ -423,7 +439,11 @@ function _xzOn(world) { return !!(T525_CROSS_ZONE && world && world.xzone && typ
 //     ⓒ 'return'(`_xzHandBack`) — 장이 선 날(`_mktD`)엔 안 적는다. 귀환 갈래가 `_xzBack.day` 에(경계에 붙은 마을 `leg 0` 이면 정산한 날 = D+1) 적는다.
 //   ⓓ 존이 죽으면 — 장 중인 캐러밴은 받는 존 world 에 있다(정산 전 `_t707` 칸까지 · 서버 T728 메타가 마을 행과 같은 경계에 싣는다 — 서버 몫).
 //     다시 뜬 존이 호스트를 아직 안 꽂았으면(걸음표 전 `_xzOn` 거짓) 이웃 존 캐러밴의 도착 · 'return' 을 하루씩 미룬다(`_t1030Hold` — 짐은 그 캐러밴에 그대로).
-const T1030_XZ_MARKET = T525_CROSS_ZONE && (typeof process !== 'undefined' && process.env && process.env.T1030_XZ_MARKET === '1');
+//   ★★[T1376 2026-11-18 · 세션8 · 카드 할 일 2 "제품 결함이면 고친다 · 손잡이는 있는 것 안에서" · 캐논 재민 09-29 "존 경계가 없는 것처럼"] **팔 안 켬 기본**(되돌림 `T1030_XZ_MARKET=0`).
+//     결함: 같은 존 상인은 장 명부에 들어 다음 econ 머리 정산까지 장 마당에 서는데(T707 · T1182 — 가상 시계 두 존 판 보인 머묾 3,067ms) 이웃 존 상인은 장 밖에서
+//     종전 1게임시간(125ms)만 머물렀고 그 머묾은 현지 자정 창(333ms) 안에서 다 지나 보인 머묾 0 이었다(e2e-xzone-caravan ⓖ0 · ⓘ0 스무 판 다 빨강 — T1352 §6).
+//     켬이면 이웃 존 상인도 같은 장 갈래 — 보인 머묾 3,067ms(같은 존과 같다). 이 줄은 팔 `T525_CROSS_ZONE` 켬일 때만 참 ⇒ 팔 끔 세계(기준선 · 라이브) = 바이트 같음.
+const T1030_XZ_MARKET = T525_CROSS_ZONE && (typeof process !== 'undefined' && process.env && process.env.T1030_XZ_MARKET !== '0');
 function _t1030Hold(world, c) { return T1030_XZ_MARKET && !!(c && c._xzHome) && !_xzOn(world); }
 // ★★[T1321 2026-11-14 · T1292 회부 6] 손잡이 `T1321_XZ_DRAIN`('1' 만 켬 · 끔 기본 · 끔 = 아래 줄 늘 false = 종전 바이트) — **끈 판의 안전망.**
 //   팔이 꺼졌거나(`T525_CROSS_ZONE` 끔으로 다시 뜬 판) 호스트 · 걸음표가 아직이면(`_xzOn` 거짓) 메타에서 되돌린 이웃 존 캐러밴(`_xzHome`)의 도착 · 'return' 을 적지 않고
@@ -435,7 +455,10 @@ const T1321_XZ_DRAIN = (typeof process !== 'undefined' && process.env && process
 //   `_xzHandBack` 이 `world.xzone.zone` 을 읽다 예외 → 서버 현지 자정 창(T731)이 안 닫혀 그 존 econ 이 멎는다(e2e-xzone-caravan ⓗ4 · ⓗ5 — 실시간 판은 걸음표 · 첫 창 경주라
 //   가끔 · 가상 시계 판은 매번 · land1077 한 판 · T1324 판 13). 위 안전망(`_t1321Hold`)은 비우기 env(`T1321_XZ_DRAIN` — 새 넘김 0 · 끄기 절차)와 한 글자라 평소 판엔 없다 ⇒
 //   이 손잡이는 미룸만 켠다(비우기 0 · 새 수 0 — 미룸은 T1321 그 꼴: 경계에 선 채 하루씩 · 걸음표가 서면 그날부터 종전 그대로).
-const T1352_XZ_HOLD = (typeof process !== 'undefined' && process.env && process.env.T1352_XZ_HOLD === '1');
+//   ★★[T1376 2026-11-18 · 세션8 · T1352 회부 5 · 카드 할 일 2 "제품 결함이면 고친다 · 손잡이는 있는 것 안에서"] **켬 기본**(되돌림 `T1352_XZ_HOLD=0` = 종전 TypeError 글자).
+//     가상 시계 두 존 판 스물 판의 끔 열 열 판 다 다시 뜬 닛폰 econ 이 멎었다(ⓗ4 · ⓗ5 · ⓗ'0 · ⓕ) — 결함이다. 미룸 술어는 이웃 존 캐러밴(`_xzHome`)에만 닿는다 —
+//     그 캐러밴은 팔 `T525_CROSS_ZONE` 을 켠 판(과 그 판의 메타를 되돌린 판)에만 있다 ⇒ 팔을 안 켠 세계(기준선 · 라이브) = 이 줄 무동작 = 바이트 같음.
+const T1352_XZ_HOLD = (typeof process !== 'undefined' && process.env && process.env.T1352_XZ_HOLD !== '0');
 function _t1321Hold(world, c) { return (T1321_XZ_DRAIN || T1352_XZ_HOLD) && !!(c && c._xzHome) && !_xzOn(world); }
 // 거리 — 스텁이 끼면 호스트에 묻는다(걸음 · 존 경계 너머) · 아니면 종전 정본(`villageDist`) 그대로.
 function _xzDist(world, a, b) {
@@ -851,6 +874,8 @@ function _t1149Wd(v) {
   const s = seasonOf(day);
   return (s === 'autumn' || s === 'winter') ? v1.t1149WinterDays(day) : 0;
 }
+// ★[T1419] 생존 목표 날 수 — 끔 = 30(종전 글자 · v1 함수 안 부름) · 켬 = v1 `t1419Subs`(식량 4류만 한 함수 · 그 밖 30)
+function _t1419Sub(v, r, tag) { return v1.T1419_FOOD_NEED ? v1.t1419Subs(v, r, tag) : 30; }
 function _targetV2(v, r, ctx) {
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, ctx); }   // ★[T1152 ① 측정] 열량 하나의 시장(끔 = 이 줄 무동작)
   const N = ctx.N, CAP_TARGET = ctx.CAP_TARGET, CAP_STOCK = ctx.CAP_STOCK;
@@ -891,7 +916,7 @@ function _targetV2(v, r, ctx) {
     //   동기 계약: 아래 `_priceParamsV2`·`tickDecay` 도 같은 줄을 갖는다.
     const derivT = v1.derivedInputTarget ? v1.derivedInputTarget(v, r) : 0;
     const buildT = v1.buildInputTarget ? v1.buildInputTarget(v, r) : 0;   // ★[T1213] 짓는 파생수요(말뚝 · 집 · 다리 · 숯가마) — 생존과 다른 쓰임이라 **더한다**(T1207 끔 = 0 · 종전 비트) · 동기 계약 세 자리
-    target = _fishTarget(v,r,Math.max(subs * 30, buffer, flowT, derivT) + buildT);
+    target = _fishTarget(v,r,Math.max(subs * _t1419Sub(v, r, 'ref'), buffer, flowT, derivT) + buildT);
     // ★식량 다양성 수요 — 자체 생산 못 하는 식품군은 다양성 위해 소량 수입 목표. 자체 생산하면(≥0.05/명) 보너스 없음.
     //   ★식량안보 게이트: 주식(곡물) 25일치 이상일 때만 — 굶는 마을은 다양성보다 생존(주식) 우선(변방 마을 아사 방지).
     if (VARIETY_FOOD[r] && (v.dailyProductionBuf ? (v.dailyProductionBuf[r] || 0) / N : 0) < 0.05
@@ -906,7 +931,7 @@ function _targetV2(v, r, ctx) {
     //   재고(stock)만 보면 근시안 — 큰 buffer에 가려 적자가 안 보여 교역이 stock에 휘둘림(경제적 오류).
     //   surplusEMA.food = 자체생산−소비(수입 제외) → 구조적 비교우위 적자를 정확히 포착.
     if (r === 'food' && v.surplusEMA && v.surplusEMA.food < 0) {
-      stock = Math.max(0.1, stock + v.surplusEMA.food * 30);
+      stock = Math.max(0.1, stock + v.surplusEMA.food * _t1419Sub(v, 'food', 'ref'));
     }
   }
   // ★★[재민 지적] "당장 필요하지 않은데 엄청난 자원을 들여 이상한 걸 사오는 장치가 있지는 않은가"
@@ -1085,6 +1110,13 @@ function _t1293Fill(v, id, ctx, f, units) {
 //     이웃이 쳐 줄 값(`_t1313Over` — 순수출가 `netExportValue` 의 빈자리 갈래: 그 원석을 더 녹일 빈자리가 있는 이웃만 · 정보 거리 안 · 다 차면 0).
 //     목표 밑 몫은 그대로 그 마을 그림자 값이다(T1277 (가)는 목표 밑 몫에서 그대로 산다). 끔 = 넘는 몫 값 0(T1293 그대로).
 function _t1313Over(v, id) { return v && v._world ? netExportValue(v._world, v, id, true) : 0; }
+//   ★★[T1407 ㉡] 원석 품목 한 단위의 값(쓸 곳 + 팔 곳) — 위 두 줄(`_t1293Fill` 빈자리 몫 × 그 칸 그림자 값 + 넘는 몫 × `_t1313Over`)을 수식 세계 광부가 부른다
+//     (v1 손잡이 `T1407_ORE_WORTH` 켬일 때만 `world.oreWorthFn` 이 선다 — 산출 포만 · `oreValue`). p = 부르는 쪽이 이미 든 그 칸 값(값표 · 원석 상한 뒤). units = 그 덩이(0 이면 첫 한 단위).
+function t1407OreWorth(v, id, units, p) {
+  if (!v || !v._world) return p;
+  const g = _t1293Fill(v, id, _targetCtxV2(v), 1, units);
+  return g * p + (g < 1 ? (1 - g) * _t1313Over(v, id) : 0);
+}
 function t1266OreValue(v, H, key, mix, units) {
   if (!v || !v.npcs) return null;
   const N = Math.max(1, v.npcs.length), px = t1217PricesOf(v, key) || computeShadowPrices(v);
@@ -1138,11 +1170,11 @@ function _priceParamsV2(v, r) {
     const buffer = ORNAMENTAL[r] ? N * LUX_TARGET_PC : N * (util * 1.2);
     const derivT = v1.derivedInputTarget ? v1.derivedInputTarget(v, r) : 0;   // ★[2026-08-02f ①-2] 동기 계약
     const buildT = v1.buildInputTarget ? v1.buildInputTarget(v, r) : 0;   // ★[T1213] 동기 계약(결정층 `_targetV2` 와 같은 항)
-    target = _fishTarget(v,r,Math.max(subs * 30, buffer, flowT, derivT) + buildT);
+    target = _fishTarget(v,r,Math.max(subs * _t1419Sub(v, r, 'ref'), buffer, flowT, derivT) + buildT);
     if (VARIETY_FOOD[r] && (v.dailyProductionBuf ? (v.dailyProductionBuf[r] || 0) / N : 0) < 0.05
         && ((v1.T1243_FARM_ON || v1.T1260_FOOD_READS) ? v1.totalFoodEquivalent(v) : (v.storage.food || 0)) / N > 25) target = Math.max(target, N * VARIETY_TARGET_PC);
     stock = Math.max(0.1, (T859_FOOD_HUNGER || v1.T1243_FARM_ON) ? _t859Stock(v, r) : (v.storage[r] || 0));   // ★[T859] 켬 — food 는 곳간 식량 환산(결정층과 같은 칸)
-    if (r === 'food' && v.surplusEMA && v.surplusEMA.food < 0) stock = Math.max(0.1, stock + v.surplusEMA.food * 30);
+    if (r === 'food' && v.surplusEMA && v.surplusEMA.food < 0) stock = Math.max(0.1, stock + v.surplusEMA.food * _t1419Sub(v, 'food', 'ref'));
   }
   const maxAdj = Math.min(PRICE_ADJ_MAX, 10 * Math.pow(10, util * 2));
   return _t1152Food(v, r, { base, e, target, sEff: stock, physical: Math.max(0, v.storage[r] || 0), maxAdj });   // ★[T1152 ①] 정산 종전 식도 같은 두 수(끔 = 같은 객체 그대로)
@@ -1319,14 +1351,14 @@ function _exportCandidatesV2(a, N) {   // a = 마을 칸({ v }) — 몸통 줄�
         const stock = v1.seedReserveAvail(a.v, r);   // ★[T692] 곳간 − 시딩 비축(끔 = `a.v.storage[r] || 0` 그대로)
         const subs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
         const buffer = N * 0.8 * _orePart(r);
-        const target = Math.max(subs * 30, buffer);
+        const target = Math.max(subs * _t1419Sub(a.v, r, 'ref'), buffer);
         let keep, thresh;
         if (FOODR[r]) { keep = target * 1.2; thresh = target * 1.4; }       // 식량: 36일치 보유(>기근30), 42일치 초과만 수출
         else if (CAPITAL[r]) { keep = N * 1.2; thresh = N * 1.5; }          // 도구: 1.2개/명 보유, 1.5개/명 초과만 수출(덤핑 금지)
         else if (r === 'weapon') { keep = Math.max(2, (warN + huntN3) * 1.3); thresh = keep + N * 0.1; }   // ★무기: 전사+사냥꾼(활 — §9 3차) ×1.3 보유 후 잉여만
         else if (WEAPONR[r]) { keep = Math.max(2, warN * 1.3); thresh = keep + N * 0.1; }   // 갑옷: 전사 수×1.3 보유 후 잉여만
         else if (r === 'tigerhide') { keep = Math.max(1, N * TIGERHIDE_KEEP_PC); thresh = Math.max(2, N * TIGERHIDE_KEEP_PC * 1.6); }   // ★호피(§9 3차): 한계 위신 포화점(CAP/W≈0.025/인)×1.2만 쥐고 잉여=순수출재 — 일반칙(0.4N)이면 희소 위신재는 영영 수출 불가. 금·은·보석은 위신 포화(2/인)가 일반칙 위라 기존 규칙 유지
-        else if (r === 'tin') { keep = Math.max(3, N * TIN_EXPORT_KEEP_PC); thresh = keep + N * TIN_EXPORT_SURPLUS_PC; }   // ★청동 희소성: 주석=전략재. 산지 마을이 대량 비축(자체 청동 독점 + 위세) 후 얇은 잉여만 수출 → 무산지 마을은 만성 주석 기근(청동 편중 유지, 무산지는 석기)
+        else if (r === 'tin' && !v1.T1398_BRONZE_BAND) { keep = Math.max(3, N * TIN_EXPORT_KEEP_PC); thresh = keep + N * TIN_EXPORT_SURPLUS_PC; }   // ★청동 희소성: 주석=전략재. 산지 마을이 대량 비축(자체 청동 독점 + 위세) 후 얇은 잉여만 수출 → 무산지 마을은 만성 주석 기근(청동 편중 유지, 무산지는 석기)
         else { keep = target * 0.5; thresh = target * 0.8; }                // 그 외: 15일치
         if (a.t1157Release && !(FOODR[r] && _t1149Wd(a.v) > 0)) { keep = 0; thresh = 0; } // T1157 c: preserve active winter rule, seed reserve, and food/debt guards
         if (FOODR[r] && _t1149Wd(a.v) > 0) {   // ★[T1149 ⓒ] (위 if/else 사슬 뒤 — 사슬에 끼우면 식량이 `else` 갈래로 떨어져 끔에도 keep · thresh 가 바뀐다) 가을 · 겨울 — 제 겨울 몫(하루 생존량 × 겨울에 남은 날 · 곳간 식량 환산)을 넘는 몫만 판다
@@ -1341,6 +1373,15 @@ function _exportCandidatesV2(a, N) {   // a = 마을 칸({ v }) — 몸통 줄�
         //   **모른다** — 어쩌다 재고가 차면 그걸 잉여로 읽고 실어 보내고, 그 자리에서 다시 0 이 된다.
         //   ⇒ 돌 수출 후보는 **안전망 문턱 위**일 때만. 수는 v1 정본에서 읽는다(사본 0 · 새 수 0).
         //   되돌림 `T180_STONE_EXPORT=0` → 종전 비트 동일.
+        if (T1384_FOOD_KEEP && a.v.surplusEMA && a.v.surplusEMA.food < 0) {   // ★[T1384 ①] 굶는 마을의 먹을 것 = 곳간 식량 환산의 36일치 위 몫만(위 손잡이 주석 · 끔 = 이 블록 무동작)
+          const _f84 = _t825FoodPer(a.v, r);
+          if (_f84 > 0) {
+            const _room84 = (v1.totalFoodEquivalent(a.v) - (SUBSISTENCE_PER_NPC.food || 0) * N * _t1419Sub(a.v, 'food', 'ref') * 1.2) / _f84;
+            if (!(_room84 > 0)) continue;
+            if (stock > thresh) candidates.push({ res: r, surplus: Math.min(Math.max(1, stock - keep), _room84) });
+            continue;
+          }
+        }
         if (r === 'stone' && T180_STONE_EXPORT && stock < v1.stoneWorkStock(a.v)) continue;
         if (_t1049Floor(r, a.v)) continue;   // ★[T1049] ⓐ 돌 바닥 마을은 제 돌을 안 판다(위 손잡이 주석)
         if (T825_FOOD_KEEP && !FOODR[r] && stock > thresh) {   // ★[T825 · T928] 켬 — 먹을 것은 곳간 식량이 하루치를 넘는 몫까지만
@@ -1658,7 +1699,7 @@ function _t1156Specialty(v, world) {
   if (!world || !v.coord) return [];
   const cached = _t1156Quotes.get(v);
   if (cached && cached.day === world.day) return cached.rows;
-  const days = 30; // the famine block's existing food horizon
+  const days = v1.T1419_FOOD_NEED ? v1.t1419Days(v, null, 30, 'famine') : 30; // the famine block's existing food horizon · ★[T1419] 켬 = 기근 문 한 함수
   const base = v1.JOBS.miner.base;
   const ore = base * (v.land.ore || 0) * (1 - (v._metalGlut || 0));
   const forecasts = [
@@ -1929,6 +1970,22 @@ function _destBlockedV2(a, b, day) {
 //   `tickTradeV2` 는 종전 그대로 끝까지 돈다(헤드리스 자 · 랩 · `tickWorldV2` 무변). 서버 하루 마감만 `tickWorldV2Parts().tradeSteps()` 로 조각을 민다.
 //   ⚠쉬는 사이 곳간·시세가 바뀌면 값이 갈린다 — 그 짝(마감 중 몸 결정 얼림 · 대기 큐)은 부르는 쪽(villages.js `T698_BOUNDARY_SLICE`) 몫이다.
 function tickTradeV2(world, day) { const g = tickTradeV2Steps(world, day); while (!g.next().done); }
+// ★[T1384 ②] 길 위의 먹을 것 — 바구니 예약 ①의 열(`_t1136RvAdd` · `_t1136Rv` — 받는 마을 → [품목, 양, 닿는 날])에 첫째 화물 캐러밴의 가는 길 먹을 것(첫째 · 둘째 화물)을 담는다.
+//   마을 차례마다 `world.caravans` 에서 다시 센다(저장 칸 0 · 같은 마을 차례 안의 둘째 캐러밴은 같은 (품목, 목적지)를 못 가므로(`alreadySent`) 차례마다 세면 넉넉하다).
+function _t1384Resv(world) {
+  const R = new Map();
+  for (const c of world.caravans || []) if (c.state === 'outbound' && !c._done && c.to) _t1136RvAdd(R, c.to, [{ res: c.giveRes, amt: c.giveAmt }, { res: c.giveRes2, amt: c.giveAmt2 }].filter((x) => x.res && _t825FoodPer(c.to, x.res) > 0), c.arriveDay);
+  return R;
+}
+// 받는 값 비 — 그 다리보다 먼저 닿을 같은 품목을 더한 곳간의 값 ÷ 지금 곳간의 값(결정층 한 줄 · 곳간 칸만 바꾼 겉 · 길 위 0 이면 1)
+function _t1384Disc(R, v, r, tBy) {
+  const q = _t1136Rv(R, v, r, tBy);
+  if (!(q > 0)) return 1;
+  const p0 = _priceFromV2(_targetV2(v, r, _targetCtxV2(v)));
+  const view = Object.assign({}, v, { storage: Object.assign({}, v.storage, { [r]: (v.storage[r] || 0) + q }) });
+  const p1 = _priceFromV2(_targetV2(view, r, _targetCtxV2(view)));
+  return p0 > 0 ? Math.min(1, p1 / p0) : 1;
+}
 function* tickTradeV2Steps(world, day) {
   // ★자정 일괄 폐지 — 매일 실행하되 마을별로 교역일을 분산((day+idx)%INTERVAL). 스파이크·시세 staleness↓.
   // 1) 가격표(캐시 — 이웃 시세 조회용)
@@ -1951,6 +2008,7 @@ function* tickTradeV2Steps(world, day) {
   let _t698n = 0;
   for (const a of data) {
     if (_t698n++) yield 'a';   // ★[T698] 쉼표 — 마을 하나 사이(첫 마을 앞은 안 쉰다 · `continue` 와 무관하게 사이마다 한 번)
+    const _r84 = T1384_FOOD_ROUTE ? _t1384Resv(world) : null;   // ★[T1384 ②] 길 위의 먹을 것(끔 = null · 아래 받는 값 곱 무동작)
     // ★3일 게이트·동시8%·가치상한 전부 폐지 — 매일 검사, 조건 되면 연속 교역.
     //   실질 제한은 아래 spareCap(여유노동)뿐 — 마을 글럿도에서 창발(하드 %캡 아님).
     if (a.v.isolated && day < a.v.isolatedUntilDay) continue;
@@ -2023,7 +2081,7 @@ function* tickTradeV2Steps(world, day) {
       // 최고 이익 (자원, 목적지) 검색 — 이미 출장한 조합 제외
       const _crisisA = !!(a.v.surplusEMA && a.v.surplusEMA.food < 0);   // ★식량 pull 게이트(K L488과 동일 신호)
       const _fsMemo = new Map();   // ★P2: 목적지 식량 잉여 여부(4류 중 1이라도 출발게이트 통과) 메모
-      const _destHasFood = (bd) => { if (_fsMemo.has(bd)) return _fsMemo.get(bd); const bn = bd.v.npcs.length; let ok = false; for (const fr in FOOD_CLASSES) { const bs = bd.v.storage[fr] || 0; const bt = Math.max((SUBSISTENCE_PER_NPC[fr] || 0) * bn * 30, bn * 0.3); if (bs > bt) { ok = true; break; } } _fsMemo.set(bd, ok); return ok; };
+      const _destHasFood = (bd) => { if (_fsMemo.has(bd)) return _fsMemo.get(bd); const bn = bd.v.npcs.length; let ok = false; for (const fr in FOOD_CLASSES) { const bs = bd.v.storage[fr] || 0; const bt = Math.max((SUBSISTENCE_PER_NPC[fr] || 0) * bn * _t1419Sub(bd.v, fr, 'depart'), bn * 0.3); if (bs > bt) { ok = true; break; } } _fsMemo.set(bd, ok); return ok; };
       let best = null, bestF = null, bestArms = null;   // ★[T530] 무기·갑옷·도구 중 이익 최대 다리(끔이면 안 채운다)
       let bestO = null;   // ★[T1347 ⓐ ①] 발주 품목을 파는 목적지 중 이익 최대 다리(끔이면 안 채운다)
       for (const cand of candidates) {
@@ -2044,7 +2102,8 @@ function* tickTradeV2Steps(world, day) {
           const infoR = world.infoRange || 400;
           if (dist > infoR) continue;
           const pFrom = a.prices[cand.res];
-          const pTo = b.prices[cand.res] * FORWARD_PRICE_MARGIN; // 위험 마진
+          let pTo = b.prices[cand.res] * FORWARD_PRICE_MARGIN; // 위험 마진
+          if (_r84) pTo *= _t1384Disc(_r84, b.v, cand.res, day + travelDaysForDistance(dist));   // ★[T1384 ②] 먼저 닿을 길 위의 먹을 것을 센 받는 값(끔 = 무동작)
           const N_units = Math.min(cand.surplus, CARGO_PER_TRIP);
           const { transportCostPerUnit: _tc1136, expectedLossRatio } = _legRiskV2(world, a, b, dist);   // ★[T1136] 운반비 · 기대 손실(아래 함수 — 이름만 올렸다 · 값 · 차례 무변)
           const transportCostPerUnit = T1152_TC ? _t1152Tc(lp.mv, dist, cand.res) : _tc1136;   // ★[T1152 ②] 켬 = 상인 하루 몫 × 다리 날 × 낱개 kg ÷ 몸 짐(끔 = 종전 수 그대로)
@@ -2108,7 +2167,7 @@ function* tickTradeV2Steps(world, day) {
       if (T726_ONE_TARGET) a.prices[cand.res] = _priceNowV2(a.v, cand.res);
       else { const r = cand.res, base = BASE_VALUE_V2[r] || 1, elast = ELASTICITY[r] || 1,
           subs = (SUBSISTENCE_PER_NPC[r] || 0) * N, buf = N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2),
-          tg = Math.max(subs * 30, buf), st = Math.max(0.1, (T859_FOOD_HUNGER || v1.T1243_FARM_ON) ? _t859Stock(a.v, r) : (a.v.storage[r] || 0));   // ★[T859]
+          tg = Math.max(subs * _t1419Sub(a.v, r, 'ref'), buf), st = Math.max(0.1, (T859_FOOD_HUNGER || v1.T1243_FARM_ON) ? _t859Stock(a.v, r) : (a.v.storage[r] || 0));   // ★[T859]
         a.prices[r] = base * Math.max(PRICE_ADJ_MIN, Math.min(PRICE_ADJ_MAX, Math.pow(tg / st, elast))); }
       if (!T726_ONE_TARGET && _t1152Own(a.v, cand.res)) a.prices[cand.res] = _priceNowV2(a.v, cand.res);   // ★[T1152 ①] 그 곡선이 선 품목은 출발 직후 값도 결정층 한 함수(종전 축약식은 목표 30날 · 탄력을 글자로 가진다 · 끔 = 무동작)
 
@@ -2168,7 +2227,7 @@ function* tickTradeV2Steps(world, day) {
         if (T726_ONE_TARGET) a.prices[_res2] = _priceNowV2(a.v, _res2);   // ★[T726] 켬 — 첫 품목과 같은 값 문
         else { const r = _res2, base = BASE_VALUE_V2[r] || 1, elast = ELASTICITY[r] || 1,
             subs = (SUBSISTENCE_PER_NPC[r] || 0) * N, buf = N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2),
-            tg = Math.max(subs * 30, buf), st = Math.max(0.1, (T859_FOOD_HUNGER || v1.T1243_FARM_ON) ? _t859Stock(a.v, r) : (a.v.storage[r] || 0));   // ★[T859]
+            tg = Math.max(subs * _t1419Sub(a.v, r, 'ref'), buf), st = Math.max(0.1, (T859_FOOD_HUNGER || v1.T1243_FARM_ON) ? _t859Stock(a.v, r) : (a.v.storage[r] || 0));   // ★[T859]
           a.prices[r] = base * Math.max(PRICE_ADJ_MIN, Math.min(PRICE_ADJ_MAX, Math.pow(tg / st, elast))); }
         if (!T726_ONE_TARGET && _t1152Own(a.v, _res2)) a.prices[_res2] = _priceNowV2(a.v, _res2);   // ★[T1152 ①] 첫 품목과 같은 문(끔 = 무동작)
       }
@@ -2192,14 +2251,14 @@ function* tickTradeV2Steps(world, day) {
         // ★A(수입쪽)가 이미 그 재화 글럿이면 수입 안 함 — 수요 없는 걸 계속 실어와 무한 누적(돌 덤핑)되는 것 방지.
         //   연속교역으로 거래가 잦아지면 최저가 이웃에서 잉여를 계속 끌어와 쌓이므로, 자기 목표재고 넘으면 후보 제외.
         const aSubs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
-        let aTarget = Math.max(aSubs * 30, N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2));
+        let aTarget = Math.max(aSubs * _t1419Sub(a.v, r, 'ref'), N * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2));
         // ★무기·갑옷 자본재 목표=사용자(전사+사냥꾼)×1.3 — 일반칙(N×0.5)은 전사 적은 마을서 과대 → 청동검 과잉 귀환 허용하던 원인.
         if (r === 'weapon') aTarget = Math.max(2, (((a.v.counts && a.v.counts.warrior) || 0) + ((a.v.counts && a.v.counts.hunter) || 0)) * 1.3);
         else if (r === 'armor') aTarget = Math.max(1, ((a.v.counts && a.v.counts.warrior) || 0) * 1.3);
-        if ((a.v.storage[r] || 0) >= aTarget * WEAPON_RETURN_GLUT_MULT) continue;   // ★return-glut-cap: 무기는 사용자×1.3×배수 넘으면 안 실어옴(청동검 소량 수입). 그 외 극단 글럿 차단
+        if (!(v1.T1398_BRONZE_BAND && r === 'weapon') && (a.v.storage[r] || 0) >= aTarget * WEAPON_RETURN_GLUT_MULT) continue;   // ★return-glut-cap: 무기는 사용자×1.3×배수 넘으면 안 실어옴(청동검 소량 수입). 그 외 극단 글럿 차단
         const bStock = v1.seedReserveAvail(b.v, r);   // ★[T692] 되사 갈 수 있는 곳간 = 곳간 − 시딩 비축(끔 = 종전)
         const bSubs = (SUBSISTENCE_PER_NPC[r] || 0) * b.v.npcs.length;
-        const bTarget = Math.max(bSubs * 30, b.v.npcs.length * 0.3 * _orePart(r));
+        const bTarget = Math.max(bSubs * _t1419Sub(b.v, r, 'depart'), b.v.npcs.length * 0.3 * _orePart(r));
         if (bStock <= bTarget * 1.0) continue;
         if(T1188_ORE_SPLIT&&OreGoods.isOre(r)&&(!(a.prices[r]>0)||!(b.prices[r]>0)))continue;
         const ratio = _oreQuote(a.prices,r) / _oreQuote(b.prices,r);
@@ -2330,6 +2389,17 @@ function _raidScrum(escN, escAtk, gangN, gangArmed) {
   const traderDead = A[A.length - 1].h <= 0;   // 상인(마지막) 사망 여부
   return { repel: banBroke && !escBroke, banditsKilled, escKilled, traderDead, escStart: Math.max(0, escN | 0) };
 }
+// ★★[T1431 2026-11-22 · ★재민 11-22 판정 35] **몸 전투 문** — 호스트가 `world.raidFight(c, 단, 구간, 날)` 을 꽂으면(서버 도적 층 · 손잡이 `T1431_RAID_BATTLE` 켬) 위
+//   `_raidScrum` 대신 그 답을 쓴다(battle-core 한 판 · 거리 · 전력 차 · 사기 — `sim/caravan-battle.js` `raidBattle`). 답의 꼴은 `_raidScrum` 그대로에 칸 하나:
+//   `loss` = 진 쪽(달아난 쪽)이 버린 짐 몫(호스트 답 — 버리면 1 · 이기면 0) — 있으면 위 부분 손실 식(0.25 + 0.5 × …) 대신 그 몫(식이 정한 값 → 몸이 정한 값).
+//   이긴 싸움에서 쓰러진 행상(`traderDead` + `repel`)은 그 사람만 죽는다(짐은 산 호위가 나른다 — 캐러밴은 간다). 종전 `_raidScrum` 은 이긴 판의 행상 죽음을 안 봤다(칸 없음 = 그대로).
+//   끔(호스트가 안 꽂음 — 랩 · CLI · 서버 끔) = `world.raidFight` 없음 · `R.loss` 없음 → 이 문들이 안 닿는다(종전 바이트 · 같은 주사위 차례).
+function _t1431Fell(c, v) {
+  const t = c.trader;
+  if (t && v && !v._xz && v.npcs) { const i = v.npcs.indexOf(t); if (i >= 0) { v.npcs.splice(i, 1); if (v.counts) v.counts[t.currentJob] = Math.max(0, (v.counts[t.currentJob] || 0) - 1); if (v1.T1206_NAT_DEATH) v._t1206Due = (v._t1206Due || 0) + 1; } }
+  if (v && v.tradeStats) v.tradeStats.tradersKilled = (v.tradeStats.tradersKilled || 0) + 1;
+  c.trader = null;
+}
 // 호위 전사 사상 → 마을 전사 실제 감소(엔티티 상호작용 반영)
 function _killWarriors(v, n) {
   if (!v.npcs || n <= 0) return;
@@ -2367,7 +2437,7 @@ function _t707Xz(c) { return !!(c && (c._xzHome || (c.from && c.from._xz) || (c.
 function _raidOut(world, c, day, gangO) {
     let outboundLoss = 0;
     if (gangO && gangO.n > 0) {
-      const R = _raidScrum(c.escort, _escAtk(c.from), gangO.n, world.banditArmed ? world.banditArmed(gangO) : null);   // ★[T1079] 단 무기 짐(호스트가 줄 때만)
+      const R = world.raidFight ? world.raidFight(c, gangO, 'outbound', day) : _raidScrum(c.escort, _escAtk(c.from), gangO.n, world.banditArmed ? world.banditArmed(gangO) : null);   // ★[T1079] 단 무기 짐(호스트가 줄 때만) · ★[T1431] 호스트 몸 전투 문(아래 주석)
       gangO.n = Math.max(0, gangO.n - R.banditsKilled);   // 도적 사상 반영(엔티티 대결 결과)
       if (R.escKilled > 0) _xzKillW(c, c.from, R.escKilled);   // 죽은 호위만 마을 전사 감소(도주 생존 제외)
       if (!R.repel) {   // 호위 붕괴
@@ -2381,7 +2451,7 @@ function _raidOut(world, c, day, gangO) {
           }
           _xzKillT(c, c.from);
         } else {   // ★상인 도주 → 사상 비례 부분 약탈만, 남은 화물로 감축 배송(전손 아님)
-          outboundLoss = Math.min(0.85, 0.25 + 0.5 * Math.min(1, R.escKilled / Math.max(1, R.escStart + 1)));
+          outboundLoss = R.loss != null ? R.loss : Math.min(0.85, 0.25 + 0.5 * Math.min(1, R.escKilled / Math.max(1, R.escStart + 1)));   // ★[T1431] 몸 전투 = 진 쪽(달아난 쪽)이 짐을 버린다(호스트가 준 몫)
           if (c.basket) { for (const it of c.basket) { const _l = it.amt * outboundLoss; if (c.from.tradeStats) c.from.tradeStats.cargoLost += _l; if (world.onBanditLoot && _l > 0) world.onBanditLoot(c.from, c.to, it.res, _l, day, gangO); } }   // ★[T1136] 바구니 — 품목마다 같은 비율
           else {
           const _loot = c.giveAmt * outboundLoss;
@@ -2389,7 +2459,7 @@ function _raidOut(world, c, day, gangO) {
           if (world.onBanditLoot && _loot > 0) world.onBanditLoot(c.from, c.to, c.giveRes, _loot, day, gangO);
           }
         }
-      } else if (c.from.tradeStats) { c.from.tradeStats.banditsRepelled = (c.from.tradeStats.banditsRepelled || 0) + 1; }   // 격퇴
+      } else { if (c.from.tradeStats) c.from.tradeStats.banditsRepelled = (c.from.tradeStats.banditsRepelled || 0) + 1; if (R.traderDead && R.loss != null) _t1431Fell(c, c.from); }   // 격퇴 · ★[T1431] 이긴 싸움에서 쓰러진 행상
     }
     return outboundLoss;
 }
@@ -2397,7 +2467,7 @@ function _raidOut(world, c, day, gangO) {
 function _raidIn(world, c, day, gangI) {
       let inboundLoss = 0;
       if (gangI && gangI.n > 0) {
-        const R = _raidScrum(c.escort, _escAtk(c.from), gangI.n, world.banditArmed ? world.banditArmed(gangI) : null);   // ★[T1079] 단 무기 짐(호스트가 줄 때만)
+        const R = world.raidFight ? world.raidFight(c, gangI, 'inbound', day) : _raidScrum(c.escort, _escAtk(c.from), gangI.n, world.banditArmed ? world.banditArmed(gangI) : null);   // ★[T1079] 단 무기 짐(호스트가 줄 때만) · ★[T1431]
         gangI.n = Math.max(0, gangI.n - R.banditsKilled);
         if (R.escKilled > 0) _killWarriors(c.from, R.escKilled);   // 죽은 호위만 감소
         if (!R.repel) {   // 호위 붕괴
@@ -2408,11 +2478,11 @@ function _raidIn(world, c, day, gangI) {
             else if (world.onBanditLoot && c._returningRes && c._returningAmt > 0) world.onBanditLoot(c.from, c.to, c._returningRes, c._returningAmt, day, gangI);
             killTrader(c, c.from);
           } else {   // ★상인 도주 → 부분 약탈, 나머지는 고향까지 회수(감축 입금 — 아래 received)
-            inboundLoss = Math.min(0.85, 0.25 + 0.5 * Math.min(1, R.escKilled / Math.max(1, R.escStart + 1)));
+            inboundLoss = R.loss != null ? R.loss : Math.min(0.85, 0.25 + 0.5 * Math.min(1, R.escKilled / Math.max(1, R.escStart + 1)));   // ★[T1431]
             if (c.basket) { if (world.onBanditLoot) for (const it of (c._retBasket || [])) if (it.amt > 0) world.onBanditLoot(c.from, c.to, it.res, it.amt * inboundLoss, day, gangI); }   // ★[T1136]
             else if (world.onBanditLoot && c._returningRes && c._returningAmt > 0) world.onBanditLoot(c.from, c.to, c._returningRes, c._returningAmt * inboundLoss, day, gangI);
           }
-        } else if (c.from.tradeStats) { c.from.tradeStats.banditsRepelled = (c.from.tradeStats.banditsRepelled || 0) + 1; }
+        } else { if (c.from.tradeStats) c.from.tradeStats.banditsRepelled = (c.from.tradeStats.banditsRepelled || 0) + 1; if (R.traderDead && R.loss != null) _t1431Fell(c, c.from); }   // ★[T1431]
       }
       return inboundLoss;
 }
@@ -2566,11 +2636,11 @@ function _caravanArrive(world, c, day) {
 function _returnGluttedV2(from, r) {
   const _fromN = from.npcs.length || 1;
   const subs = (SUBSISTENCE_PER_NPC[r] || 0) * _fromN;
-  let target = Math.max(subs * 30, _fromN * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2));
+  let target = Math.max(subs * _t1419Sub(from, r, 'ref'), _fromN * Math.max(0.5*_orePart(r), ((T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1)) * 1.2));
   // ★무기·갑옷은 자본재 — 목표=사용자(전사+사냥꾼)×1.3(활 포함). 일반칙(N×0.5)은 전사 적은 마을서 과대 → 무기 과잉비축 허용하던 원인.
   if (r === 'weapon') target = Math.max(2, ((from.counts && from.counts.warrior || 0) + (from.counts && from.counts.hunter || 0)) * 1.3);
   else if (r === 'armor') target = Math.max(1, (from.counts && from.counts.warrior || 0) * 1.3);
-  return (from.storage[r] || 0) >= target * WEAPON_RETURN_GLUT_MULT;
+  return !(v1.T1398_BRONZE_BAND && r === 'weapon') && (from.storage[r] || 0) >= target * WEAPON_RETURN_GLUT_MULT;
 }
 // ★★[T707] 매도·매수·복귀 — 종전 `_caravanArrive` 의 "평소" 몸통을 **글자 그대로** 이름만 올렸다.
 //   끔 = 도착 자리에서 부른다(종전 바이트) · 켬 = 떠날 때 `settleMarketsV2` 가 찍어 둔 값(도착 때 그림자가격)으로 부른다.
@@ -2990,6 +3060,7 @@ const CLAY_DAILY_PC = 0.02;        // 1인당 일일 진흙(장독 유지 — �
 const POTTERY_DECAY_SAVE = 0.3;    // 완전 충족 시 부패 −30%(질그릇 밀폐 — 상한)
 const POTTERY_FOODS = { food: 1, cooked_food: 1, fish: 1, meat: 1, fruit: 1, vegetable: 1, mushroom: 1, wheat: 1, rice: 1, barley: 1 };
 function tickDecay(v) {
+  const _t52r = v1.T1452_LEDGER ? v1.totalFoodEquivalent(v) : 0;   // ★[T1452] 썩음 앞 곳간(그날 썩은 식량 = 차 · 끔 = 무동작)
   if(T1188_ORE_SPLIT)v1.migrateOre(v);
   const N = v.npcs.length || 1;
   // 옹기: 진흙 흐름 소비 → 충족률 EMA(~50일 관성 — 독은 한 번 빚으면 오래감)
@@ -3039,6 +3110,7 @@ function tickDecay(v) {
     const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));
     v.storage[r] = s * (1 - rate);
   }
+  if (v1.T1452_LEDGER) v1.t1452Rot(v, _t52r - v1.totalFoodEquivalent(v), _t52r);   // ★[T1452] 그날 썩은 식량 · 그때 곳간(앞날 장부의 썩음 율 · 끔 = 무동작)
 }
 
 // === 날씨 단기 이벤트 (매 day 작은 확률) ===
@@ -3049,6 +3121,7 @@ const WEATHER_KINDS = [
   { name: '🌈풍요', mult: { fertility: 1.25, game: 1.2 }, days: [5, 10] },
   { name: '🌫️안개', mult: { game: 0.7, water: 1.1 }, days: [4, 8] },
 ];
+if (v1.T1437_SEEN || v1.T1452_LEDGER) v1.t1437Drought(WEATHER_KINDS);   // ★[T1437] 켬('seen') = 새 마을 여유분 = 이 표의 가장 긴 가뭄 날(끔 = 이 줄 무동작) · ★[T1452] 'ahead' 도 같은 수
 function tickWeather(world, day) {
   // v2 r7: 마을마다 독립 phase로 다양화 — 좌표를 seed offset으로 사용해 동조화 방지.
   for (let i = 0; i < world.villages.length; i++) _weatherRollOne(world.villages[i], day);
@@ -3320,18 +3393,33 @@ function _t1333CanExport(v, res) {
   if (!C || C.day !== w.day) { C = { day: w.day, has: {} }; for (const c of _exportCandidatesV2({ v }, Math.max(1, v.npcs.length))) C.has[c.res] = true; _t1333Exp.set(v, C); }
   return !!C.has[res];
 }
+// ★[T1420] 세계에 다는 함수 칸 둘(값표 · 순수출가) — `createWorldV2` 가 늘 부르던 두 줄 그대로를 한 문으로 뗐다(칸 · 차례 · 값 같음).
+//   랩 평형 저장본(`scripts/lib-eq-lab.js`)이 되살린 세계에 같은 문으로 다시 단다(v8 은 함수를 못 싣는다 — 사본 0).
+function _attachPriceFnV2(world) {
+  world.priceFn = computeShadowPrices;
+}
+function _attachNetExportFnV2(world) {   // ★줄 글자 그대로(test-t1333-alloy-order 미끼 `oppall` 이 이 줄을 글자로 바꾼다 — 들여쓰기 · 꼴을 바꾸지 말 것)
+  world.netExportFn = (v, res) => ((v1.T1333_ALLOY_ORDER && !_t1333CanExport(v, res)) ? 0 : netExportValue(world, v, res));
+}
+function attachWorldFnsV2(world, which) {
+  if (!which || which === 'price') _attachPriceFnV2(world);
+  if (!which || which === 'netExport') _attachNetExportFnV2(world);
+  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다 · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
+  return world;
+}
 function createWorldV2(opts = {}) {
   // v1 createWorld 그대로 사용 (인프라 공유)
   const world = v1.createWorld(opts);
   // v2 핵심: picker에 shadow price 주입 → 가격이 직업 선택에 진짜 영향
-  world.priceFn = computeShadowPrices;
+  attachWorldFnsV2(world, 'price');
   world.priceBase = BASE_VALUE_V2;   // ★생산 포만(satiation) 판정용 — v1 tickVillage가 adj=가격/기준값으로 글럿 측정
   // ★★[2026-08-02c 배합↔교역 한 단위 통합] 순수출가 주입 — priceFn 선례와 같은 계약(v1→v2 역참조 금지, world 로 주입).
   //   v1 의 주조 결정(_alloyMelt)이 "이 주석을 이웃이 얼마에 사 주는가"를 볼 수 있게 한다.
   //   ★[T1333 ⓐ] 합금 발주 켬 — 그 마을 수출 후보 밖(비축 · 문턱 밑 — `_exportCandidatesV2` 그 규칙 · 받아 올 짐도 같은 규칙)인 재화는 순수출가가 기회비용이 아니다.
   //     발주가 이웃 값을 올리면 그 값이 쥔 마을의 주조 기회비용(v1 `_oppPrice`)을 올려 대장장이가 석공에 밀린다 — 문턱 밑 곳간은 실제로 나가지도 않는다
   //     (랩 날 30: 쥔 마을 셋 대장장이 주조비 0.05 ~ 0.38 → 1.9 ~ 2.8 · 석공 0.3 ~ 0.8). 끔 = 앞 항 거짓 = 종전 함수 그대로.
-  world.netExportFn = (v, res) => ((v1.T1333_ALLOY_ORDER && !_t1333CanExport(v, res)) ? 0 : netExportValue(world, v, res));
+  attachWorldFnsV2(world, 'netExport');
+  if (v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[T1407 ㉡] 켬만 — 수식 세계 광부의 원석 값(쓸 곳 + 팔 곳 · 위 `t1407OreWorth`) · 끔 = 칸 없음(종전)
   // 직업 전환 빈도 21일 — 변동 줄여 안정성 ↑. (30일로 늘리니 반응 느려 기근↑→crisis-mode↑ 역효과 확인, 21 유지)
   world.autoSwitchInterval = 21;
   return world;
@@ -3557,10 +3645,11 @@ if(v1.T1192_FISH_SPECIES)for(const [id,it]of Object.entries(v1.FishGoods.items()
 }
 module.exports = {
   _t1188Probe:{budgetPart:_orePart,returnGlutted:_returnGluttedV2,exportCandidates:_exportCandidatesV2,quote:_oreQuote},
-  createWorldV2,
+  createWorldV2, attachWorldFnsV2,
   tickWorldV2, tickWorldV2Parts,   // ★[T513] 하루 틱 조각(서버 하루 마감이 여러 프레임에 흘린다 · 정본 한 벌)
+  WEATHER_KINDS,   // ★[T1437] 날씨 정본 표(하네스가 가장 긴 가뭄 날을 옮겨 적지 않는다 · 값 무변)
   computeShadowPrices,
-  t1217PricesOf, t1217Value, t1266OreValue, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
+  t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
   netExportValue, FORWARD_PRICE_MARGIN_NEV,   // ★배합↔교역 통합(2026-08-02c) — 하네스가 산술을 직접 재게 노출
   haulMul, HORSE_HAUL_MUL, TRANSPORT_COST_PER_1000,   // ★말 사역(2026-08-02e ⑥) — 시대 전/후 비트 동일 검증용
@@ -3589,6 +3678,7 @@ module.exports = {
   tickRecovery, recoveryFoodThreshold, recoveryFoodHave,
   // ★[T299] 둘째 화물·관문의 문 — 하네스와 `lab-wiring-check [H]` 가 엔진 **기본이 끔인지** 실측한다(사본 0)
   cargoTwoOn, cargoTwoGateOn, _legProfitPerUnit,
+  killTrader,   // ★[T1461] 행상 피살과 같은 문(짐승에게 쓰러진 캐러반 상인 — 서버가 같은 함수를 부른다 · 사본 0)
   // ★★[T525] 존 경계 넘기 뼈대 — 호스트(존 서버·자)가 **같은 두 함수**로 스텁을 만든다(답하는 쪽 스냅 · 받는 쪽 스텁 · 사본 0)
   T525_CROSS_ZONE, xzoneSnapshot, xzoneStub,
   T1030_XZ_MARKET,   // ★[T1030] 교차 존 장(팔 켬일 때만 · 끔 기본) — 서버(재기동 메타가 이웃 존 캐러밴을 잇는다)가 같은 손잡이를 읽는다
@@ -3602,6 +3692,7 @@ module.exports = {
   T812_CARGO_TEMP, _t812Probe: { exp: _t812Exp },
   T1344_MIX_LOAD, _t1344MixPick,
   T1347_FETCH, T1347_MIX_DEST, _t1347Orders, _t1347Sells, _t1347Buys,   // ★[T1347] 받아 올 짐 · 섞어 싣기 목적지 발주(끔 기본) · 하네스가 정본 함수를 그대로 부른다(사본 0)   // ★[T1344] 섞어 싣기(끔 기본) · 하네스가 정본 함수를 그대로 부른다(사본 0)
+  T1384_FOOD_KEEP, T1384_FOOD_ROUTE, _t1384Resv, _t1384Disc,   // ★[T1384] ① 굶는 마을이 지나가는 먹을 것을 붙든다 · ② 파는 쪽이 길 위의 먹을 것을 센다(끔 기본) · 하네스가 정본 함수를 그대로 부른다
   T1136_BASKET, T1136_ESCORT_CARRY, basketFlush, basketBounce,   // ★[T1136] 바구니 교역 손잡이(끔 기본) · 사건 처리기(서버 호스트가 몸 시계로 부른다 · 헤드리스는 날 머리) · 몸이 막혀 되돌아섬(서버 §5.5b)
   _lowestProducer: lowestProducer,   // ★[T1152] 계측기가 상인 하루 몫을 같은 함수로 잰다(사본 0)
   T1152_MARKET, _t1152Probe: { cal: _t1152Cal, lean: _t1152Lean, rho: _t1152Rho, half: _t1152Half, food: _t1152Food, own: _t1152Own, keepHalf: _t1152KeepHalf, params: _t1152CalParams, tc: _t1152Tc, tcD: _t1152TcD, rvCal: _t1152RvCal, foodPer: _t825FoodPer,

@@ -40,7 +40,7 @@ console.log('\n[① 자리 필터 공유 — 마을 자동 배치와 의뢰가 �
   chk(/_lifeSiteFilters\(vil\)/.test(req), '플레이어 의뢰도 **같은** 필터를 쓴다');
   chk(/F\.reject\(/.test(add) && /F\.reject\(/.test(req), '두 경로 모두 reject() 단일 술어로 판정');
   // 랩에서 확인된 하드 필터 전부가 술어 안에 있는가
-  const f = VIL.slice(VIL.indexOf('const reject = (x, y, strict)'), VIL.indexOf('return { W_PEN_K, HG, wnd, farmAt, reject };'));
+  const f = VIL.slice(VIL.indexOf('const reject = (x, y, strict'), VIL.indexOf('return { W_PEN_K, HG, wnd, farmAt, reject };'));   // ★[T1380] 술어가 넷째 인자(`claim`)를 받는다 — 머리 글자만 문다
   for (const [re, label] of [[/기존 집과 너무 가까움/, '집 간격'], [/마을 영토 밖/, '영토'], [/부지 불가\(물·바위\)/, '지형'],
     [/개간 농지 위/, '농지 회피'], [/물가 완충 침범/, '침수 완충'], [/곳간과 겹침/, 'granClear']]) chk(re.test(f), `  하드 필터 — ${label}`);
   chk(/HALL_CLEAR/.test(req), '  큰집 마당 침범 금지(HALL_CLEAR)는 의뢰 경로가 별도로 검사');
@@ -62,7 +62,7 @@ console.log('\n[③ ★마을이 굶지 않는다 — 여유 크루만(포화점
   chk(iVil > 0 && iP > iVil, `배정 순서: 마을 집터(${iVil}) → 의뢰 집터(${iP}) — 마을이 먼저`);
   chk(/vil\._psiteCrew \|\| 0\) < LIFE_CREW/.test(VIL), '의뢰 집터도 크루 상한 LIFE_CREW(서버의 하루 진척 포화점)');
   // 반일 오후 징발도 마을 우선
-  const half = VIL.slice(VIL.indexOf('if (npc._half && dayFrac >= SCH_HALF_R)'), VIL.indexOf('// ══ 진행 중 작업'));
+  const half = VIL.slice(VIL.indexOf('if (npc._half && dayFrac >= SCH_HALF_R'), VIL.indexOf('// ══ 진행 중 작업'));   // ★[land1091 · PM] T1422 가 이 줄에 `&& !(_T1422_K && …)` 를 덧붙였다(끔 = 뒤 항 거짓) — 표지를 닫는 괄호 앞까지만 찾는다
   //   ★[T400] 마을 집터 갈래에 손잡이 가드(`&& !_lifeEcon().T400_BUILD_ACT` — 켬이면 징발 0)가 붙었다 — 순서(마을 → 의뢰)는 그대로다.
   chk(/if \(vil\._site(?: && !_lifeEcon\(\)\.T400_BUILD_ACT)?\)[\s\S]{0,400}else if \(vil\._psite\)/.test(half), '반일 오후 징발도 마을 집터 우선 → 없을 때만 의뢰');
   // 무상 진척(빨리감기 일괄) 금지

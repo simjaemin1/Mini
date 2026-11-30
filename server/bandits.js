@@ -76,6 +76,24 @@ const FIXTURE = process.env.BANDIT_FIXTURE || '';
 //        한 주에 해체됐다(3시드 해체 51 중 39 가 day 375~394). 끔 판 빈 13 → 켬 판 1(시드 1020 · 800일).
 const T577_WALK = process.env.T577_CAND_WALK === '1';
 const T1075_HAPPY_EQ = process.env.T1075_HAPPY_EQ === '1';
+// ★★[T1391 2026-11-19 · 세션8 · ★재민 11-19 "이주가 아니라 도적이 되게 하는 건 어때..? 행복이 낮으면 무조건 도적이 되게 하면 어떨지 보고 싶은데"]
+//   **불행한 사람이 도적이 되면** — 손잡이 `T1391_UNHAPPY_BANDIT`(끔 기본 · 값 둘 · 보는 판 — 켤지는 재민):
+//     `all`    — 불행 이탈 문(`_t1075Leave`)이 고른 사람(econ 이 고른 가장 젊은 자유민)이 이웃 마을이 아니라 **도적이 된다**(받는 곳 고르기 안 함).
+//     `nohome` — 받는 곳 고르기(`t1147Pick`)가 받을 마을을 못 찾은 사람만 도적(종전 = 그 사람은 제 마을에 남는다).
+//     그 밖 · 없음 = 종전 글자(아래 갈래 줄이 하나도 안 닿는다 · 저장 줄 · 셈 칸도 안 선다 = 바이트 같음).
+//   도적이 되는 길(`_t1391Bandit` · 새 수 0 · 몸은 걷는다 — 순간이동 0):
+//     ⓐ 정보 반경(`_infoR` — 절망 이탈이 단을 아는 그 반경) 안 가장 가까운 단이 선 단이면 절망 이탈 그 길(명부에서 빼 단 n +1 · 사람 기록 · 몸은 `desert` 까닭 줄로
+//        은거지까지 걷는다 — 닿으면 단의 몸 `_t1078Gather`) · 모이는 단이면 해체가 단을 세우는 그 문(`t1039Depart` — 몸이 은거지로 걷는다)으로 한 사람 더.
+//     ⓑ 없으면 새 단 — 은거지 = 해체 단 자리 고르기(`campSpot` — 교역 길목 · 숲 · 영토 완충 밖)를 그 사람의 마을 둘레에서 · 몸은 은거지로 걷는다(T1039 walk) ·
+//        길 위 단(`S.ROAD` · 표지 `t1391` · 사람마다 떠난 날 · 길 `mem`)으로 기다리다 **셋째가 은거지에 닿는 날** 선다(`_t1039Arrive` — 닿음 식은 T765 그 식 · 사람마다).
+//        기다리는 동안 단 유지비 · 굶주림 줄을 그대로 진다(`BDT_UPKEEP` · `BDT_STARVE` · 결성 비축 한 사람 6 = `formGang` 그 수 · `_t1391Wait`) — 다 굶으면 그 자리가 빈다.
+//   행복 문턱 · 이탈 압력 식 · 습격 식 · 단 유지비 · 보호기(`BDT_MIN_DAY`)는 그대로 — 불행 이탈은 보호기를 안 탄다(종전) · 이 갈래도 안 탄다(보고 표가 보호기 안 · 밖을 가른다).
+//   ★[T1391 덧붙임 · ★재민 11-19 "도적은 근처 부유한 마을 근처로 가서 근거지를 세우도록 하면 어때?"] 팔 `T1391_DEN_RICH`(끔 기본 · `'1'` 만 켬 · 위 손잡이와 따로):
+//     새로 서는 단(해체 `formGang` · 위 ⓑ)의 은거지 자리 고르기 중심을 **정보 반경 안에서 가장 털 것이 많은 마을**로(`_t1391Camp`) — 털 것 = 장물 환산 식(`BDT_FENCE_F`
+//     식량류 · `BDT_FENCE_G` 잡화 — `onBanditLoot` 그 식)으로 본 그 마을 곳간 + 그 마을이 끝인 캐러밴 짐(실은 짐 · 귀환 짐 — 길목 몫). 자리 규칙(영토 완충 밖 · 통행 ·
+//     숲 · 길목 · 다른 단 30칸)은 그대로 · 단원은 옛 터(제 마을)에서 그 자리까지 몸으로 걷는다(T1039 walk). 정보 반경 밖 마을은 모른다 · 그 둘레에 자리가 없으면 종전 자리.
+const T1391_UB = (() => { const v = typeof process !== 'undefined' && !!process.env ? process.env.T1391_UNHAPPY_BANDIT : ''; return v === 'all' || v === 'nohome' ? v : ''; })();
+const T1391_DEN_RICH = typeof process !== 'undefined' && !!process.env && process.env.T1391_DEN_RICH === '1';
 const T1134_HAPPY_TARGET = process.env.T1134_HAPPY_TARGET !== '0';   // ★[T1147] 켬 기본   // ★[T1134] 켬 = 불행 이탈(h < 0.25)은 **더 행복한** 이웃만 받는다(받을 곳이 덜 행복하면 아무도 안 떠난다 · 소멸 0)   // ★[T1075 ④ · T1109] 켬 = 불행 이탈이 몸으로 걷는다(econ `world.t1075Emigrate` 문을 이 층이 단다 · 걷기 문 `walkToVillage` 하나 · 끔 = 문 없음 · 종전 바이트)
 // ★★[T1039 2026-11-02 · T1022 회부 1 · 캐논 F7 "같은 몸" · ★재민 11-01 판정 "걸어간 몸이 단"(`walk` 정본 · `spawn` 대조 판)] **도적 전환 — 한 사람 몸 하나**.
 //   손잡이 `T1039_BANDIT_BODY` — 값 `walk` | `spawn` · 없음(그 밖) = 종전 글자(아래 갈래 줄이 하나도 안 닿는다).
@@ -129,6 +147,74 @@ const T1079_CAMP = T1078_ALL && !(typeof process !== 'undefined' && process.env 
 const T1104_WALK = T1079_CAMP && !(typeof process !== 'undefined' && process.env && process.env.T1104_BANDIT_WALK === '0');
 const T577_RAMP = process.env.T577_RAMP !== '0';   // ★[T577 추신] 기본 켬
 const T1187_NAME_FREE = process.env.T1187_NAME_FREE === '1';   // ★[T1187] 아래 `_bdtOpenDay` 주석
+// ★★[T1404 2026-11-20 · 세션8 · ★재민 11-20 판정 16 "도적은 굶어죽지는 않되, 저렇게 너무 바글바글해지지도 않아야 하는데..?" · 11-19 "근처 부유한 마을 근처로 가서 근거지를 세우도록"]
+//   **도적은 길목에서 산다** — 손잡이 넷(다 끔 기본 · 하나씩 켠다 · 끔 = 아래 갈래 줄이 하나도 안 닿는다 = 종전 글자 · 새 수 0):
+//   ㉠ `T1404_DEN_ROUTE=1`   소굴(부팅 배치)과 새 단(해체 · ㉢ 갈라진 단)의 자리 — 털 것이 많은 마을부터 그 둘레의 **숨을 자리**(숲 · 바위 곁 — 영토 완충 밖) 중 길목 가까운 곳
+//                            (`campSpot` 그 점수 · 숨을 자리만 고른다 · 없으면 종전 자리). 소굴 개수 · 이격(`BDT_DEN_SEP`)은 그대로 · 털 것 = T1391 덧붙임 팔 그 식(`_t1391Loot`).
+//   ㉡ `T1404_GANG_FORAGE`   단원도 사람이다 — 날마다 은거지 땅에서 사냥 · 채집(마을 econ 의 그 식: 직업 자리 `jobCapacity` · 한 사람 산출 `JOBS` base × 땅 × 숙련 ·
+//                            채집 임연부 MSY(`forageSustain`) · 채집물 식량 환산(`FORAGE_FOOD_FACTOR`) · 사냥은 도구 등급). 땅 = 마을이 읽는 그 읽개(호스트 `t1404Land` — 영토 없는 자리 = 바닥 30).
+//                            값 `1` = 도구는 단이 쥔 것만(더미의 도구 짐 · 없으면 맨손 등급) · `tool` = 마을 사람처럼 석기를 쥔다(econ 석기 등급 그 수 — 판정 재료 팔).
+//   ㉢ `T1404_GANG_SIZE=1`   바글바글하지 않게 — 비축 0 이 `BDT_STARVE` 날이면(종전 = 한 사람 굶어 죽음) 그 땅이 먹이는 수(㉡ 식 · ㉡ 끔이면 0)를 넘는 사람이 떠난다:
+//                            넘친 사람이 셋 이상이고 이 땅이 단 하나를 먹이면 갈라져 다른 길목으로(㉠ 자리 · 몸은 걷는다 · 셋째 닿는 날이 아니라 장부가 닿는 날 선다 — T1039 walk 그 문) ·
+//                            아니면 가장 가까운 산 마을로(해산 몸의 그 문 `_t1079Home` — 받는 마을 문 그대로). 숫자 상한 0.
+//   ㉣ `T1404_RAID_LURK=1`   판에서도 턴다 — 단은 길목에 나가 서서 기다린다(캐러밴을 골라 쫓지 않는다 — 하루 길 캐러밴은 도적 하루가 처음 보는 날 벌써 길목을 지났다 · 진단 표).
+//                            그날 장부가 그 길목을 지나는 캐러밴을 만난다(T1104 만남 식 · 싸움 · 호위 셈은 econ 그대로). 길목 = 길목 표(`S.pairs`)의 쌍 중 지나간 캐러밴이 가장 많았던 곳
+//                            (단이 본 것 · 기억 감쇠 = `BDT_RISK_DK` 그 수 · 처음엔 가장 가까운 길목). 몸 판 · 판 자 같은 답: 몸 있는 단원은 다 그 길목 칸에 서야 하고(T1184)
+//                            몸 없는 단원(가시 몸 상한 밖 — 판 자)은 장부로 선다. 토벌대가 오면(`g._sup`) 은거지로 돌아간다.
+const T1404_DEN_ROUTE = !!process.env && process.env.T1404_DEN_ROUTE === '1';
+const T1404_GANG_FORAGE = !!process.env && (process.env.T1404_GANG_FORAGE === '1' || process.env.T1404_GANG_FORAGE === 'tool') ? process.env.T1404_GANG_FORAGE : '';
+const T1404_GANG_SIZE = !!process.env && process.env.T1404_GANG_SIZE === '1';
+const T1404_RAID_LURK = T1104_WALK && !!process.env && process.env.T1404_RAID_LURK === '1';
+// ★★[T1431 2026-11-22 · 세션6 · ★재민 11-22 판정 35 "도적과 npc의 싸움도 전투실험실처럼 물리적인 전투가 일어나야 해 … 캐러밴이 도적과 일정 거리 안에 들어오면 전투 모드..
+//    전력 차이+낮은 행복(사기)면 바로 짐 버리고 도주.. 그렇지 않으면 싸움.."] **도적과 캐러밴은 몸으로 싸운다** — 손잡이 `T1431_RAID_BATTLE=1`(끔 기본 · 끔 = 아래 갈래가 안 닿는다 = 종전 글자).
+//   켬: econ 약탈 판(`_raidOut` · `_raidIn`)이 `_raidScrum`(식이 정한 per-entity 스크럼 — 털리면 행상 하나가 그 자리에서 쓰러짐) 대신 호스트 문 `world.raidFight` 를 부른다 —
+//     `sim/caravan-battle.js` `raidBattle`: 만나는 순간 두 편 세기(란체스터 제곱 · battle-core 병종 atk · hp × 무기 품질)와 사기(battle-core 사기 목표 × 집 마을 행복)를 보고
+//     밀리고 **그리고** 사기가 궤주 문턱 밑이면 짐을 버리고 달아난다(사람은 산다 · 짐은 도적이 몸으로 나른다 — `onBanditLoot`) · 아니면 battle-core 한 판(병종 · 개별 사기 · 궤주 —
+//     전투실험실 그 코어)으로 싸운다(진 쪽이 궤주 · 쓰러진 몸만 죽는다). 씨 = (날 · 캐러밴 · 단) 해시(주사위 0).
+//   거리: 길목에 선 단은 그 길목 칸에서 `ENGAGE_R`(50칸 — 전쟁 층 `WAR_ENGAGE_R`) 안을 지나는 캐러밴을 만난다(T1404 ㉣ 만남 식의 "같은 칸"이 "거리 안"으로 — 반대 방향 길의 길목이 단 곁이면 그 캐러밴도).
+//   몸: 판 자(몸 상한 1)와 몸 세계가 같은 한 판(battle-core 를 머리 없이 · 표준 배치 간격 = 그 거리) — 죽은 몸은 종전 문(도적 = T1078 · 호위 · 행상 = econ 사람 줄)으로 걷힌다.
+const T1431_RAID_BATTLE = !!process.env && process.env.T1431_RAID_BATTLE === '1';
+let _cbM = null;
+function _cb() { return _cbM || (_cbM = require('../sim/caravan-battle')); }
+// ★★[T1459 2026-11-23 · 세션6 · T1431 회부 3 · 6 · ★재민 판정 35 "전투실험실처럼 물리적인 전투" · 약탈 비전 "물리적 노획 → 운반 → 귀가 저장"]
+//   **버린 짐은 땅에 놓인다** — 손잡이 `T1459_LOOT_GROUND=1`(T1431 켬 · T1104 걷기 켬 안에서만 · 끔 기본 = 아래 갈래가 안 닿는다 = T1431 글자).
+//   종전(T1431 · T1104): 진 캐러밴이 버린 짐은 econ `onBanditLoot` 에서 곧장 장물 환산(`BDT_FENCE_*`) 몫이 되어 싸운 단의 길목 몸 짐에 똑같이 나눠 실렸다
+//     (몸이 안 움직였다 · 무게 상한 0 — 회부 6 · 짐이 땅을 안 거쳤다 — 회부 3).
+//   켬: ① 버린 짐(품목 그대로 · 양 그대로 — 새 물건 0)은 캐러밴이 만난 자리(길목 · 이 방향 길의 그 정점 — 만남 식이 본 자리)에 **더미**로 놓인다(`S.t1459.piles`).
+//       ② 싸운 단의 산 몸이 그 더미까지 **걷는다**(T1104 걸음 문 `t1104Walk` · 장부 길날 — 닿는 날 = 걸음 장부) · 닿으면 몸마다 **있는 상한**(`carry.js CAP_KG` 25kg ·
+//          `weights.js` 무게)만큼 싣는다(T466 노획 싣기 문 `t1104Load` = `_warLootLoad` 그 함수 · 새 수 0) · 다 못 지면 남은 몫은 **존 땅 꾸러미**(zone `_spawnGroundItems` —
+//          플레이어가 버린 짐 · 죽음 낙하와 같은 정본 낙하 문)가 되어 그 자리에 남는다 — **누구나 줍는다**(zone `tryPickupItem` 그대로 · 주인 없는 물건 규칙 그대로).
+//       ③ 단은 실은 짐을 은거지까지 걸어 나른다(T1104 돌아옴 그대로) · 은거지에 닿으면 장물아비 환산(`BDT_FENCE_*` — 종전 `onBanditLoot` 그 식 · 무기 짐은 실물 그대로)으로 더미에 내린다.
+//       몸 없는 단(가시 몸 상한 밖 — 판 자)은 걸을 몸이 없다 → 종전 장부 줄(그 단 몫 `T.carry`)로 · 셈에 따로 적는다(`ledger`).
+//   셈 `S.stats.t1459` — 더미 수 · 놓인 kg · 도적이 실은 kg · 땅 꾸러미 kg(남은 것) · 땅에서 사라진 까닭(남이 주움 · 10분 청소) · 몸 없는 단 · 걷다 못 닿음.
+const T1459_LOOT_GROUND = T1431_RAID_BATTLE && T1104_WALK && !!process.env && process.env.T1459_LOOT_GROUND === '1';
+//   ★[T1459] **존 위 싸움** — 손잡이 `T1459_LIVE=1`(T1431 · T1104 걷기 켬 안에서만 · 끔 기본): 보는 사람(플레이어 · 관측자 반경 800px = 전쟁 화살 그 반경)이
+//     만난 자리(캐러밴 자리 · 단 자리) 곁에 있으면 판을 존 지형 위에 놓는다(`caravan-battle.zoneWorld` — 표준 배치를 만난 자리로 옮겨 돌림 · 막힘 · 시야 · 엄폐 = 전쟁 층 술어).
+//     보는 사람이 없으면 종전 머리 없는 판(빈 들판). 병종 표 · 사기 식 · 판 결과 식 · 씨가 같고 지형 몫만 다르다(빈 땅이면 같은 판 — 하네스).
+const T1459_LIVE = T1431_RAID_BATTLE && T1104_WALK && !!process.env && process.env.T1459_LIVE === '1';
+const T1459_POS = T1459_LOOT_GROUND || T1459_LIVE;   // 만난 자리를 적는다(더미 · 존 판)
+function _t1459() { return S.t1459 || (S.t1459 = { piles: new Map(), seq: 0, gi: new Map() }); }   // 비영속(T1104 걸음과 같이 — 다시 뜨면 길 위 더미는 땅 꾸러미로 남는다 · 회부)
+function _t1459St() { return S.stats.t1459 || (S.stats.t1459 = { piles: 0, kg: 0, pickKg: 0, leftKg: 0, leftItems: 0, dust: 0, goneOther: 0, goneOtherKg: 0, goneClean: 0, goneCleanKg: 0, ledger: 0, walk: 0, late: 0, fenceFood: 0, fenceArms: 0 }); }
+function _t1459Kg(res, q) { const W = _wts(); return q * (W && W.kgOfOrDefault ? W.kgOfOrDefault(res) : 1); }
+let _wtsM = null; function _wts() { if (_wtsM === null) { try { _wtsM = require('./weights'); } catch (e) { _wtsM = false; } } return _wtsM || null; }
+//   ㉡ 의 econ 수(`sim/economy-sim.js` 그 글자 — 모듈이 내보내지 않는 수라 여기 적는다 · 하네스가 econ 글자와 같은지 본다): `tickVillage` 도구 등급(맨손 0.25 · 석기 `_toolQ` 없을 때 1.4 · 청동 1.4 · 철 1.8) · 숙련 배수(1 + 숙련 × 0.05)
+const T1404_ECON = { bare: 0.25, stone: 1.4, bronze: 1.4, iron: 1.8, skill: 0.05 };
+// ★★[T1460 2026-11-23 · S15 · ★재민 11-22 판정 77 "좋긴 한데" = 나 · T1404 회부 3 · 7] **도적은 숨은 땅에서도 먹는다** — 손잡이 `T1460_DEN_LAND`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 갈래가 하나도 안 닿는다 = 종전 글자).
+//   ㉡ · ㉢ 위에서만 뜻이 있다(도적 묶음 넷 켬). 새 수 0 · 새 식 0 · 새 규칙 0:
+//   ① 은거지 땅 = 둘레 실물 — 마을 땅 읽개 그대로(호스트 `t1460Land`)로 은거지 둘레(`LAND_SCAN_R`)를 읽되 **남의 칸은 빈 땅**: 산 마을 생활권(마을 둘레 같은 반경) 안 ·
+//      다른 은거지가 더 가까운 칸(같으면 단 번호 작은 쪽). 마을이 이미 제 땅으로 읽은 숲 · 짐승을 은거지가 또 세지 않는다(두 번 세지 않는다).
+//   ② 먹는 것은 그날 은거지 둘레에 있던 사람만 — 길목에 나간 단(`t1104.st` ≠ 'camp') · 은거지 밖을 걷는 몸은 그날 사냥 · 채집 몫이 없다(T1404 회부 7 의 추상을 걷는다).
+//      몸 없는 단원(판 자 · 몸 상한 밖)은 장부로 하되 "몸 없음"으로 센다. 짐승 몸 층(T1331 · T1393)에서 도적 몸이 실제로 사냥하는 길은 이 카드에 없다(회부).
+//   ③ 직업 · 크기 규칙은 그대로 — 사냥 · 채집 자리 · 산출은 ㉡ 식 · 떠남은 ㉢ 문(비축 0 열흘 · 그 땅이 먹이는 수를 넘는 사람) 그대로.
+const T1460_DEN_LAND = !!process.env && process.env.T1460_DEN_LAND === '1';
+// ★★[T1469 2026-11-23 · S15 · ★재민 11-23 판정 82 "나" · T1404 회부 6] **도적 소굴은 털 것이 없어지면 옮긴다** — 손잡이 `T1469_DEN_MOVE`(끔 기본 · 끔 = 아래 갈래가 하나도 안 닿는다 = 종전 글자).
+//   값 `1` = 털 것 차례 · `feed` = 털 것 차례에서 그 둘레가 단을 다 먹이는 자리 먼저(T1460 둘레 실물 · 없으면 털 것 차례 — 두 팔을 재서 표).
+//   ① 때 = 있는 문 그대로(비축 0 이 `BDT_STARVE` 날) — 문이 서면 흩어지기(㉢) · 굶기 전에 먼저 옮길 자리를 찾는다. 이미 한 번 옮긴 단 · 옮길 자리가 없으면 종전 줄(㉢ 또는 굶음).
+//   ② 자리 = ㉢ 갈라짐이 고르는 그 함수(`_t1404Where` — 정보 반경 안 털 것 많은 마을부터 그 둘레 숨을 자리 · 지금 자리와 다른 소굴 · 단에서 `BDT_DEN_SEP` 밖).
+//   ③ 몸으로 간다 — 단원 몸이 다 걷는다(T1104 걸음 문 · 길 찾기 그대로) · 단은 길 위 장부(`S.ROAD`)에 있다가 닿는 날 선다(몸 없는 판 = 걸음 날 수만큼 뒤).
+//   ④ 옛 은거지에는 짐 더미가 남는다 — 몸마다 제 무기(한 사람 한 자루 — `_t1079Hand`)만 지고 나머지는 그 자리 더미(누구나 줍는다 — 흩어진 단의 더미 그 꼴).
+//   ⑤ 단은 그 단이다 — 번호 · 토벌 표적(`_sup`) · 소굴 번호가 따라간다(소굴 자리도 옮긴다). 옛 자리로 오는 토벌대는 빈 은거지를 만난다(그대로 둔다).
+const T1469_DEN_MOVE = !!process.env && (process.env.T1469_DEN_MOVE === '1' || process.env.T1469_DEN_MOVE === 'feed') ? process.env.T1469_DEN_MOVE : '';
 function _t577Hash(name) { let h = 0; const s = String(name || ''); for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h >>> 0; }
 function _bdtOpenDay(vil) {   // 이 마을의 보호기가 끝나는 날(끔이면 모두 BDT_MIN_DAY — 종전) · ★[T984] 이 날부터 그 마을이 해체 · 절망 이탈 문을 탄다(소굴 습격은 이 날과 무관)
   if (!T577_RAMP) return BDT_MIN_DAY;
@@ -231,15 +317,128 @@ function _t577Walk(vil, day) {   // ⓐ 남은 사람 → 가장 가까운 산 �
 function _t1075Leave(econV, npc, day) {   // econ 이 그날(`day`)을 준다
   if (!S.host || !S.host.t765Depart) return false;
   const vil = S.host.villages.find((x) => x.econ === econV); if (!vil) return false;
+  if (T1391_UB === 'all') return _t1391Bandit(vil, npc, day != null ? day | 0 : (S.host.world ? S.host.world.day | 0 : 0), 'all');   // ★[T1391] `all` = 받는 곳을 안 고르고 도적(끔 = 이 줄 무동작)
   const _hOf = (x) => (x && x.econ && x.econ.lastStats && typeof x.econ.lastStats.happiness === 'number') ? x.econ.lastStats.happiness : null;
   const _heard = !!(S.host.t1312On && S.host.t1312On());   // ★[T1312] 켬 = 받는 곳 고르기가 들은 행복(T7 도달 일수 앞)으로 이미 걸렀다 — 받는 마을 **오늘** 행복을 다시 읽지 않는다(소식 텔레포트 0)
   const accept = (T1134_HAPPY_TARGET && !_heard) ? (to) => { const a = _hOf(vil), b = _hOf(to); return a != null && b != null && b > a; } : null;   // ★[T1134] 더 행복한 마을만
   //   ★[T1147] 받는 곳 = 둘레 여럿(교역로 4일 안) 중 더 행복하고 받을 자리가 있는 곳(호스트 `t1147Pick` · 없으면 아무도 안 떠난다)
   const dest = (T1134_HAPPY_TARGET && S.host.t1147Pick) ? S.host.t1147Pick(vil) : undefined;
-  if (dest === null) return false;
+  if (dest === null) return T1391_UB === 'nohome' ? _t1391Bandit(vil, npc, day != null ? day | 0 : (S.host.world ? S.host.world.day | 0 : 0), 'nohome') : false;   // ★[T1391] `nohome` = 받는 곳이 없는 사람만 도적(끔 = 종전 false — 제 마을에 남는다)
   //   ★[T1324] 받는 곳이 이웃 존 마을(호스트 고르기가 들은 줄로 골랐다 — 손잡이 `T1324_XZ_MIGRATE` 켬에서만 나온다)이면 경계 칸까지 걷는 이웃 존 이주 문(호스트 `t1324Depart`)
   if (dest && dest._t1324) return !!(S.host.t1324Depart && S.host.t1324Depart(vil, npc, dest, day != null ? day | 0 : (S.host.world ? S.host.world.day | 0 : 0)));
   return walkToVillage(vil, [npc], day != null ? day | 0 : (S.host.world ? S.host.world.day | 0 : 0), 'unhappy', accept, dest) > 0;
+}
+// ★[T1391] 불행한 사람 → 도적(머리글 `T1391_UB` 줄) — 반환 true = 명부에서 빠졌다(단 · 모이는 단의 사람) · false = 그 사람은 제 마을에 남는다(아무것도 안 바꾼다)
+function _t1391St() { return S.stats.t1391 || (S.stats.t1391 = { all: 0, nohome: 0, join: 0, joinWait: 0, found: 0, formed: 0, waitStarve: 0, waitGone: 0, noCamp: 0, noWalk: 0, rich: 0, richHome: 0, richFall: 0 }); }   // 켬에서만 칸이 선다
+function _t1391Log(o) { if (!S.t1391Log) S.t1391Log = []; S.t1391Log.push(o); S.t1391LogN = (S.t1391LogN || 0) + 1; if (S.t1391Log.length > 4000) S.t1391Log.splice(0, S.t1391Log.length - 4000); }   // 관찰기 줄(비영속 · 셈은 `stats.t1391` · 쌓인 줄 수 `t1391LogN` — 앞이 잘려도 관찰기가 새 줄만 읽는다)
+function _t1391Take(e, at) {   // 명부에서 그 사람을 뺀다(절망 이탈 · `walkToVillage` 그 두 줄)
+  const npc = e.npcs.splice(at, 1)[0];
+  if (e.counts && npc && npc.currentJob) e.counts[npc.currentJob] = Math.max(0, (e.counts[npc.currentJob] || 0) - 1);
+  return npc;
+}
+function _t1391Bandit(vil, npc, day, arm) {
+  const e = vil && vil.econ, host = S.host;
+  if (!e || !npc) return false;
+  if (e.npcs.indexOf(npc) < 0) return false;
+  const st = _t1391St(), infoR = _infoR(host), age = Number.isFinite(npc.age) ? +npc.age.toFixed(2) : null;
+  let bg = null, bd = 1e18, br = null;   // 정보 반경 안 가장 가까운 단 — 선 단(`GANGS`) · 모이는 단(`ROAD` 표지 t1391)
+  for (const g of S.GANGS) { const d = Math.hypot(g.camp.cx - vil.ccx, g.camp.cy - vil.ccy); if (d < bd) { bd = d; bg = g; br = null; } }
+  for (const r of S.ROAD) if (r.t1391) { const d = Math.hypot(r.g.camp.cx - vil.ccx, r.g.camp.cy - vil.ccy); if (d < bd) { bd = d; bg = r.g; br = r; } }
+  if (bg && bd <= infoR && !br) {   // ⓐ 선 단 — 절망 이탈 그 길(`daily` ② 줄 그대로 · 고른 사람만 다르다)
+    if (host.t1302Prepare) host.t1302Prepare(vil);   // 그날 난 사람이면 그 몸부터(`walkToVillage` 그 줄)
+    _t1391Take(e, e.npcs.indexOf(npc));
+    bg.n++;
+    if (T1079_CAMP) (bg.npc1079 || (bg.npc1079 = [])).push(npc);
+    if (host.noteBodyExit) { if (T1078_ALL) host.noteBodyExit(vil, 'desert', 1, bg.camp, null, bg.id); else host.noteBodyExit(vil, 'desert', 1, bg.camp); }
+    st[arm]++; st.join++;
+    _t1391Log({ day, v: vil.name, arm, k: 'join', gid: bg.id, n: bg.n, d: Math.round(bd), age });
+    log(day, `${vil.name} 불행 1명 → 도적단#${bg.id}(${bg.n}명 · ${Math.round(bd)}셀)에 든다 [T1391 ${arm}]`);
+    return true;
+  }
+  if (!(T1039_WALK && host.t1039Depart)) { st.noWalk++; return false; }   // 걸어 서는 단 문이 없는 판(종전 해체 문 `spawn`) — 남는다
+  if (bg && bd <= infoR && br) {   // ⓐ 모이는 단 — 한 사람 더(해체가 단을 세우는 그 문 · 몸은 은거지로 걷는다)
+    const g = br.g;
+    if (host.t1302Prepare) host.t1302Prepare(vil);
+    _t1391Take(e, e.npcs.indexOf(npc));
+    g.n++; g.food = (+g.food || 0) + 6;   // 결성 비축 한 사람 몫(`formGang` 의 `size * 6`)
+    if (T1079_CAMP) (g.npc1079 || (g.npc1079 = [])).push(npc);
+    const L = host.t1039Depart(vil, g.camp, 1);
+    if (T1078_ALL) for (const pid of L.pids) { const p = host.players.get(pid); if (p) p._bdtGid = g.id; }
+    br.pids = (br.pids || []).concat(L.pids);
+    (br.mem || (br.mem = [])).push({ d0: day, len: L.len });   // 이 사람이 떠난 날 · 길 — 셋째가 닿는 날 단이 선다(`_t1039Arrive`)
+    st[arm]++; st.joinWait++;
+    _t1391Log({ day, v: vil.name, arm, k: 'joinWait', gid: g.id, n: g.n, d: Math.round(bd), age });
+    log(day, `${vil.name} 불행 1명 → 모이는 도적단#${g.id}(${g.n}명 · ${g.home})으로 걷는다 [T1391 ${arm}]`);
+    return true;
+  }
+  const C = _t1391Camp(vil, day);   // ⓑ 새 단 — 해체 단 자리 고르기(제 마을 둘레 · `T1391_DEN_RICH` 켬 = 정보 반경 안 가장 털 것 많은 마을 둘레)
+  if (!C.camp) { st.noCamp++; log(day, `${vil.name} 불행 1명 — 은거지 후보 없음(남는다) [T1391 ${arm}]`); return false; }
+  if (host.t1302Prepare) host.t1302Prepare(vil);
+  _t1391Take(e, e.npcs.indexOf(npc));
+  const g = { id: S.seq++, camp: C.camp, n: 1, food: 6, zero: 0, born: day, home: vil.name, why: `불행(T1391 ${arm})`, lootN: 0, lastLoot: day, den: null, _sup: null, _supKill: 0, walk: 1 };
+  if (T1079_CAMP) g.npc1079 = [npc];
+  const L = host.t1039Depart(vil, C.camp, 1);
+  if (T1078_ALL) for (const pid of L.pids) { const p = host.players.get(pid); if (p) p._bdtGid = g.id; }
+  S.ROAD.push({ g, vid: vil.dbId, d0: day, len: L.len, ppd: L.ppd, pids: L.pids, t1391: 1, mem: [{ d0: day, len: L.len }] });
+  st[arm]++; st.found++;
+  _t1391Log({ day, v: vil.name, arm, k: 'found', gid: g.id, n: 1, camp: [C.camp.cx, C.camp.cy], rich: C.rich || null, loot: C.loot != null ? +C.loot.toFixed(1) : null, age });
+  log(day, `${vil.name} 불행 1명 → 새 도적단#${g.id} 은거지(${C.camp.cx},${C.camp.cy})${C.rich ? ` — ${C.rich} 곁(털 것 ${C.loot.toFixed(0)})` : ''}로 걷는다 · 셋이 모이면 선다 [T1391 ${arm}]`);
+  return true;
+}
+function _t1391Wait(day) {   // 모이는 단(서기 전)의 하루 — 단 유지비 · 굶주림 줄 그대로(`daily` 유지비 줄의 수 · 그 차례 · 선 단처럼 n 전부)
+  const st = _t1391St();
+  for (let i = 0; i < S.ROAD.length; i++) {
+    const r = S.ROAD[i]; if (!r.t1391) continue;
+    const g = r.g;
+    g.food = Math.max(0, (+g.food || 0) - g.n * BDT_UPKEEP);
+    if (g.food <= 0) g.zero = (g.zero || 0) + 1; else g.zero = 0;
+    if (g.zero >= BDT_STARVE) {
+      g.n--; g.zero = Math.max(0, g.zero - 5); st.waitStarve++;
+      if (g.npc1079 && g.npc1079.length > Math.max(0, g.n)) g.npc1079.length = Math.max(0, g.n);
+      const pid = r.pids && r.pids.length ? r.pids.pop() : null;
+      if (pid != null) { if (T1078_ALL) _t1078Die(g, pid, 'starve'); else despawnBody(pid); }
+      _t1391Log({ day, v: g.home, k: 'waitStarve', gid: g.id, n: g.n });
+      log(day, `모이는 도적단#${g.id} 굶주림 이탈 1명(${g.n}명 남음 · ${g.home}) [T1391]`);
+    }
+    if (g.n <= 0) { S.ROAD.splice(i--, 1); st.waitGone++; _t1391Log({ day, v: g.home, k: 'waitGone', gid: g.id }); }
+  }
+}
+function _t1391Here(r, day) {   // 모이는 단에서 은거지에 닿은 사람 수(든 차례 앞 n 명 · 사람마다 T765 닿음 식 — 준 사람은 맨 뒤부터)
+  let k = 0; const m = (r.mem || []).slice(0, Math.max(0, r.g.n));
+  for (const q of m) if (r.ppd > 0 && (day - q.d0) * r.ppd >= q.len - 0.5) k++;
+  return k;
+}
+function _t1391Form(r) {   // 증인 — 셋째가 닿는 날(지금 사람으로 · 셋 전이면 null)
+  const m = (r.mem || []).slice(0, Math.max(0, r.g.n)); if (m.length < BDT_GMIN || !(r.ppd > 0)) return null;
+  const a = m.map((q) => q.d0 + Math.max(0, Math.ceil((q.len - 0.5) / r.ppd))).sort((x, y) => x - y);
+  return a[BDT_GMIN - 1];
+}
+// ★[T1391 덧붙임] 새 단 은거지 — 끔 = 종전 자리(제 마을 둘레 `campSpot`) · 켬 = 정보 반경 안 가장 털 것이 많은 마을 둘레(없으면 종전 자리)
+function _t1391Val(res, amt) { return amt > 0 ? amt * ((res === 'food' || res === 'fish' || res === 'meat' || res === 'cooked_food' || res === 'vegetable') ? BDT_FENCE_F : BDT_FENCE_G) : 0; }   // 장물 환산(`onBanditLoot` 그 식)
+function _t1391Loot(world, v) {   // 털 것 = 곳간 + 그 마을이 끝인 캐러밴 짐(실은 짐 · 귀환 짐)
+  const e = v.econ; let a = 0;
+  for (const r of Object.keys(e.storage || {})) a += _t1391Val(r, +e.storage[r] || 0);
+  for (const c of (world && world.caravans) || []) {
+    if (c._done || (c.from !== e && c.to !== e)) continue;
+    if (c.basket) { for (const it of c.basket) a += _t1391Val(it.res, +it.amt || 0); } else if (c.giveRes) a += _t1391Val(c.giveRes, +c.giveAmt || 0);
+    if (c.state === 'inbound' && c._returningRes) a += _t1391Val(c._returningRes, +c._returningAmt || 0);
+  }
+  return a;
+}
+function _t1391Camp(vil, day) {
+  if (!T1391_DEN_RICH) return { camp: campSpot(vil.ccx, vil.ccy) };
+  const st = _t1391St(), R = _infoR(S.host);
+  let best = null, bv = -1;
+  for (const v of S.host.villages) {
+    if (!v.econ || !v.econ.npcs.length || v.econ._banditized) continue;
+    if (Math.hypot(v.ccx - vil.ccx, v.ccy - vil.ccy) > R) continue;   // 정보 반경 밖 마을은 모른다
+    const a = _t1391Loot(S.host.world, v);
+    if (a > bv) { bv = a; best = v; }
+  }
+  const camp = best ? campSpot(best.ccx, best.ccy) : null;
+  if (camp) { st.rich++; if (best === vil) st.richHome++; return { camp, rich: best.name, loot: bv }; }
+  st.richFall++;
+  return { camp: campSpot(vil.ccx, vil.ccy) };
 }
 //   people = 그 마을 econ 명부에 지금 있는 사람 객체들(받는 마을을 고른 뒤에만 명부에서 뺀다 — 갈 곳이 없으면 아무것도 안 바꾸고 0).
 //   켬 = 받는 마을은 길 거리(거리행렬 · 호스트 `t1080Pick`) 최근접 · 제 짐(호스트 `t1080Pack`)을 지고 떠난다 · 끔 = T765 그대로(곧은 거리 `_nearLive`).
@@ -488,7 +687,7 @@ function territoryGuards() { // 전 마을 완충: 영토 반경(econ land.size�
     r: Math.sqrt(((v.econ && v.econ.land && v.econ.land.size ? v.econ.land.size * 25 : 2800)) / Math.PI) + BDT_CAMP_BUF,
   }));
 }
-function campSpot(ocx, ocy) { // 은거지 탐색: 옛 터 기준 나선 — 완충 밖·통행가능, 스코어=길목(30셀 내↑)+숲+고향 근접
+function campSpot(ocx, ocy, hide, sep) { // 은거지 탐색: 옛 터 기준 나선 — 완충 밖·통행가능, 스코어=길목(30셀 내↑)+숲+고향 근접 · ★[T1404 ㉠ ㉢] `hide` = 숨을 자리만 · `sep` = 다른 단에서 이만큼 밖(끔 부름엔 둘 다 없다 = 종전 글자)
   const host = S.host, ta = host.ta;
   const guards = territoryGuards();
   let best = null, bs = -1e9;
@@ -497,10 +696,11 @@ function campSpot(ocx, ocy) { // 은거지 탐색: 옛 터 기준 나선 — 완
     const y = Math.round(ocy + Math.sin(a * Math.PI / 180) * r);
     if (x < 6 || y < 6 || x >= host.cellsW - 6 || y >= host.cellsH - 6) continue;
     if (ta.isBlocked(x, y)) continue;
+    if (hide && !_t1404Hide(x, y)) continue;
     let ok = true;
     for (const g of guards) if (Math.hypot(x - g.cx, y - g.cy) < g.r) { ok = false; break; }
-    if (ok) for (const b of S.GANGS) if (Math.hypot(x - b.camp.cx, y - b.camp.cy) < 30) { ok = false; break; }
-    if (ok && S.ROAD.length) for (const q of S.ROAD) if (Math.hypot(x - q.g.camp.cx, y - q.g.camp.cy) < 30) { ok = false; break; }   // ★[T1039 walk] 가는 단의 은거지도 그 단의 자리다(종전 = 장부가 빈 판 · 이 줄 무동작)
+    if (ok) for (const b of S.GANGS) if (Math.hypot(x - b.camp.cx, y - b.camp.cy) < (sep || 30)) { ok = false; break; }
+    if (ok && S.ROAD.length) for (const q of S.ROAD) if (Math.hypot(x - q.g.camp.cx, y - q.g.camp.cy) < (sep || 30)) { ok = false; break; }   // ★[T1039 walk] 가는 단의 은거지도 그 단의 자리다(종전 = 장부가 빈 판 · 이 줄 무동작)
     if (!ok) continue;
     const rd = routeDistCells(x, y);
     let sc = (rd <= BDT_RT_R ? (BDT_RT_R - rd) * 1.4 : -Math.min(60, (rd - BDT_RT_R) * 0.15)); // 길목 가점/감점
@@ -527,6 +727,7 @@ function _denBegin(day) {
 }
 function _denStep(D, deadline) {
   const host = S.host, ta = host.ta;
+  if (T1404_DEN_ROUTE && !D.t1404) { _t1404Dens(D); D.t1404 = 1; D.pass = 3; return true; }   // ★[T1404 ㉠] 털 것 많은 마을 둘레 숨을 자리(후보 줄 · 차례 · 이격 · 개수는 아래 `_denEnd` 그대로)
   while (D.pass < 3) {
     if (D.y === 40 && D.cand.length) break;   // 종전 `for (pass…; pass < 3 && !cand.length; …)` — 판을 열 때만 묻는다
     const DV = [BDT_DEN_DV, 140, 90][D.pass]; // 오지 하한 폴백(소형 맵 대비 — 본체는 pass0에서 끝남)
@@ -612,7 +813,8 @@ function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 �
     return gs && gs.length ? gs[0] : null;
   };
   if (T1079_CAMP) world.banditArmed = (g) => armsHeld(g);   // ★[T1079 ⑤] econ `_raidScrum` 이 단의 무기 짐을 읽는 문(손에 든 수 · 끔 = 설치 0 → econ 종전 atk 19)
-  if (T1104_WALK) world.banditMeet = (c, day) => _t1104Meet(c, day);   // ★[T1104 ①] econ 캐러밴 하루마다 — 오늘 길목에서 그 캐러밴을 만난 단(끔 = 설치 0 → econ 종전 도착 판)
+  if (T1104_WALK) world.banditMeet = (c, day) => _t1104Meet(c, day);
+  if (T1431_RAID_BATTLE) world.raidFight = (c, g, leg, day) => _t1431Fight(c, g, leg, day);   // ★[T1431] econ 약탈 판이 몸 전투로(끔 = 설치 0 → econ `_raidScrum` 그대로)   // ★[T1104 ①] econ 캐러밴 하루마다 — 오늘 길목에서 그 캐러밴을 만난 단(끔 = 설치 0 → econ 종전 도착 판)
   world.onBanditLoot = (victim, other, res, amt, day, gang) => {   // ★[T1104] 여섯째 = 싸운 단(econ 이 준다 · 켬에서만 읽는다)
     if (!(amt > 0)) return;
     const k = victim.name < other.name ? victim.name + '|' + other.name : other.name + '|' + victim.name;
@@ -623,7 +825,7 @@ function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 �
     //   실물 그대로 단의 짐(`g.arms` · 소굴 저장)에 든다. 손에 드는 것은 한 사람 한 무기(= min(인원, 무기) — 전쟁 계획·전투가 같은 규칙으로 읽는다).
     //   식량·잡화는 종전 그대로 환산(`BDT_FENCE_*`). 끔이면 이 줄은 한 번도 안 돈다(비트 동일).
     if (_t521On() && ARMS_RES.has(res)) {
-      for (const g of gs) { if (_walk) _t1104Carry(g, res, amt / gs.length); else { const a = g.arms || (g.arms = {}); a[res] = +((a[res] || 0) + amt / gs.length).toFixed(6); } g.lootN++; g.lastLoot = day; }   // ★[T1104] 켬 = 몸 짐에(은거지에 닿아 더미로)
+      for (const g of gs) { if (_walk) { if (!(T1459_LOOT_GROUND && _t1459Add(g, res, amt / gs.length, day, victim, other))) _t1104Carry(g, res, amt / gs.length); } else { const a = g.arms || (g.arms = {}); a[res] = +((a[res] || 0) + amt / gs.length).toFixed(6); } g.lootN++; g.lastLoot = day; }   // ★[T1104] 켬 = 몸 짐에(은거지에 닿아 더미로)
       victim._banditRisk = Math.min(0.6, (victim._banditRisk || 0) + BDT_RISK_UP);
       other._banditRisk = Math.min(0.6, (other._banditRisk || 0) + BDT_RISK_UP * 0.5);
       S.stats.loot++; S.stats.lootAmt += amt; S.stats.armsLoot = (S.stats.armsLoot || 0) + amt;
@@ -632,7 +834,7 @@ function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 �
     }
     const foody = res === 'food' || res === 'fish' || res === 'meat' || res === 'cooked_food' || res === 'vegetable';
     const gain = amt * (foody ? BDT_FENCE_F : BDT_FENCE_G); // 장물아비 수수료 환산
-    if (_walk) { for (const g of gs) { _t1104Carry(g, 'food', gain / gs.length); g.lootN++; g.lastLoot = day; } }   // ★[T1104] 켬 = 장물 환산 몫을 몸 짐에(은거지 더미에 내릴 때 종전 상한 · 갱 줄)
+    if (_walk) { for (const g of gs) { if (!(T1459_LOOT_GROUND && _t1459Add(g, res, amt / gs.length, day, victim, other))) _t1104Carry(g, 'food', gain / gs.length); g.lootN++; g.lastLoot = day; } }   // ★[T1459] 켬 = 품목 그대로 만난 자리 더미에(장물 환산은 은거지에서)   // ★[T1104] 켬 = 장물 환산 몫을 몸 짐에(은거지 더미에 내릴 때 종전 상한 · 갱 줄)
     else {
     const _G = _gl(), _f0 = _G ? gs.map((g) => g.food) : null;   // ★[T748] 장물아비가 내준 순간 — 늘어난 몫만 갱 줄에(끄면 null)
     for (const g of gs) { g.food = Math.min(g.n * BDT_CAP, g.food + gain / gs.length); g.lootN++; g.lastLoot = day; }
@@ -652,10 +854,12 @@ function _t1039Arrive(day) {   // ★[T1039 walk] 길 위 단 — 닿은 단을 
   let n = 0;
   for (let i = 0; i < S.ROAD.length; i++) {
     const r = S.ROAD[i];
-    if (!(r.ppd > 0 && (day - r.d0) * r.ppd >= r.len - 0.5)) continue;   // 아직 길 위(T765 `_t765Arrive` 의 그 닿음 식)
+    if (r.t1391) { if (r.g.n < BDT_GMIN || _t1391Here(r, day) < BDT_GMIN) continue; }   // ★[T1391] 모이는 단 — 셋이 은거지에 닿은 날 선다(끔 = 표지 없음 · 아래 종전 줄)
+    else if (!(r.ppd > 0 && (day - r.d0) * r.ppd >= r.len - 0.5)) continue;   // 아직 길 위(T765 `_t765Arrive` 의 그 닿음 식)
     const g = r.g;
+    if (r.t1391) { _t1391St().formed++; _t1391Log({ day, v: g.home, k: 'formed', gid: g.id, n: g.n, camp: [g.camp.cx, g.camp.cy] }); }   // ★[T1391] 셋이 모여 섰다(관찰기 줄)
     S.GANGS.push(g);
-    _gangSeedLot(g);   // ★[T748] 결성 비축 — 단이 선 그 순간(끄면 null) · ★[T1078] `formGang` 과 한 줄(사본 0 — test-moment-lot ⑨⑥ 의 “결성 · 재결성 두 자리”)
+    if (!(T1469_DEN_MOVE && _t1469Arrive(g, day))) _gangSeedLot(g);   // ★[T1469] 옮긴 단이 닿음 — 결성 씨앗 없음(그 단의 비축 · 로트 그대로 · 끔 = 아래 종전 줄)   // ★[T748] 결성 비축 — 단이 선 그 순간(끄면 null) · ★[T1078] `formGang` 과 한 줄(사본 0 — test-moment-lot ⑨⑥ 의 “결성 · 재결성 두 자리”)
     if (T1079_CAMP) _t1079Pitch(g, day);   // ★[T1079] 은거지에 닿아 선 그 순간 — 야영 터(불 · 짐 더미)
     if (S.GANGS.length > S.stats.peak) S.stats.peak = S.GANGS.length;
     const want = _t1078Cap(g), got = [];   // ★[T1078] 켬 = n(상한 걷기) · 끔 = min(3, n) 그대로
@@ -663,6 +867,7 @@ function _t1039Arrive(day) {   // ★[T1039 walk] 길 위 단 — 닿은 단을 
       const p = S.host.t1039Join ? S.host.t1039Join(pid, got.length < want) : null;
       if (p) got.push(p);
     }
+    if (r.t1404) for (const p of got) p._t1104W = undefined;   // ★[T1404 ㉢] 갈라진 단 — 길목 걸음 문으로 걸어온 몸은 은거지 일과로(걸음 표지를 벗는다 · 끔 = 표지 없는 줄)
     if (got.length) _t1039Adopt(g, got);
     S.stats.t1039Arrive = (S.stats.t1039Arrive || 0) + 1;
     log(day, `도적단#${g.id} ${g.n}명 은거지(${g.camp.cx},${g.camp.cy})에 닿아 결성 — ${g.home}에서 ${day - r.d0}날 · 걸어온 몸 ${got.length}(단 몸 상한 ${want}) [T1039 walk]`);
@@ -680,7 +885,9 @@ function _gangSeedLot(g) { const _G = _gl(); if (_G) _G.gangIn(g, g.food, true);
 function formGang(vil, size, day, why) { // econ 인구에서 *살아있는* size명 이탈(사망 아님 — 부활·유령 금지)
   const e = vil.econ;
   if (!e || e.npcs.length < size || size < BDT_GMIN) return null;
-  const camp = campSpot(vil.ccx, vil.ccy);
+  const _C = T1391_DEN_RICH ? _t1391Camp(vil, day) : null;   // ★[T1391 덧붙임] 켬 = 정보 반경 안 가장 털 것 많은 마을 둘레(끔 = 이 줄 null · 아래 종전 자리)
+  const camp = _C ? _C.camp : T1404_DEN_ROUTE ? _t1404Camp(vil) : campSpot(vil.ccx, vil.ccy);   // ★[T1404 ㉠] 켬 = 정보 반경 안 털 것 많은 마을 둘레 숨을 자리(끔 = 종전 자리)
+  if (_C && camp) _t1391Log({ day, v: vil.name, k: 'dissolveCamp', camp: [camp.cx, camp.cy], rich: _C.rich || null, loot: _C.loot != null ? +_C.loot.toFixed(1) : null });
   if (!camp) { log(day, `${vil.name} 잔존자 이탈 — 은거지 후보 없음(그냥 흩어짐)`); return null; }
   _bSeed(vil.ccx, vil.ccy);   // ★[T350] 누가 도적이 되나 — 은거지 셀이 씨의 앞자리
   const _took = T1079_CAMP ? [] : null;   // ★[T1079] 단이 된 사람의 econ 항목(버리지 않고 단이 쥔다 — 주민 되기 · 끔 = null)
@@ -736,6 +943,7 @@ function daily(day) { // 하루 1회(villages econ 틱 직후): 위기 추적→
   if (FIXTURE === 'dissolve') applyFixture(day);
   if (S.WALK.length) _t765Arrive(day);   // ★[T765] 길 위 후보 — 닿은 사람부터 붙는다(장부가 빈 판 = 끔은 이 줄이 아무것도 안 한다)
   if (S.ROAD.length) _t1039Arrive(day);   // ★[T1039 walk] 은거지에 닿은 단부터 선다(장부가 빈 판 = 종전은 이 줄이 아무것도 안 한다)
+  if (T1391_UB && S.ROAD.length) _t1391Wait(day);   // ★[T1391] 모이는 단(셋 전) — 유지비 · 굶주림(끔 = 이 줄 무동작)
   if (T1078_ALL) { for (const g of S.GANGS) _t1078Trim(g, 'other'); _t1078Gather(day); }   // ★[T1078] 도적 하루 밖에서 준 사람(econ 약탈 실전투 `_raidScrum` 의 도적 사상 — `gangO.n −= banditsKilled`)만큼 은거지 몸이 쓰러지고(해산 판정 앞 — 죽은 사람 몸이 걸어 나가지 않게) · 그 단으로 걷던 몸(절망 이탈)이 닿았으면 단의 몸(끔 = 이 줄 무동작)
   if (T1079_CAMP) for (const g of S.GANGS) _t1079Recs(g);   // ★[T1079] 준 사람만큼 사람 기록도(맨 뒤부터)
   for (const vil of host.villages) { // ── 위기 추적 + ①소멸 전환 + ②절망 이탈 (추적 카운터는 econ에 — serializeEcon 자동 영속) ──
@@ -792,6 +1000,7 @@ function daily(day) { // 하루 1회(villages econ 틱 직후): 위기 추적→
     if (S.GANGS.length > S.stats.peak) S.stats.peak = S.GANGS.length;
     log(day, `소굴#${dn.id} 도적단#${g.id} ${sz}명 재결성(${dn.gen}대 — 비축 ${sz * BDT_DEN_FOOD})`);
   }
+  if (T1404_GANG_FORAGE) _t1404Forage(day);   // ★[T1404 ㉡] 단의 하루 사냥 · 채집(유지비 앞 · 끔 = 이 줄 무동작)
   for (let i = S.GANGS.length - 1; i >= 0; i--) { // ── 유지비·자기조절 + 토벌 교전 판정 ──
     const g = S.GANGS[i];
     const _f0 = g.food;
@@ -799,7 +1008,9 @@ function daily(day) { // 하루 1회(villages econ 틱 직후): 위기 추적→
     { const _G = _gl(); if (_G && _f0 > g.food) _G.gangOut(g, _f0 - g.food); }   // ★[T748] 유지비 — 오래된 것부터(끄면 null)
     if (g.food <= 0) g.zero++; else g.zero = 0;
     if (T1078_ALL) _t1078Fed(g, _f0 > 0);   // ★[T1078] 오늘 끼니를 단 비축이 댔나 — 몸의 아침 `식사`(일과 · 보이는 것만)
-    if (g.zero >= BDT_STARVE) { g.n--; g.zero = Math.max(0, g.zero - 5); S.stats.starve++; log(day, `도적단#${g.id} 굶주림 이탈 1명(${g.n}명 잔류)`); if (T1078_ALL) _t1078Trim(g, 'starve'); }   // ★[T1078] 머리글 “스톡0 10일→1명씩 아사” — 은거지 몸 하나가 그 자리에서 쓰러진다
+    if (T1469_DEN_MOVE && g.zero >= BDT_STARVE && _t1469Move(g, day)) continue;   // ★[T1469] 문이 서면 먼저 옮긴다 — 옮겼으면 이 단은 길 위(오늘 몫 끝 · 끔 = 이 줄 무동작)
+    if (T1404_GANG_SIZE && g.zero >= BDT_STARVE) _t1404Leave(g, day);   // ★[T1404 ㉢] 그 땅이 먹이는 수를 넘는 사람이 떠난다(굶어 죽지 않는다 · 끔 = 아래 종전 줄)
+    else if (g.zero >= BDT_STARVE) { g.n--; g.zero = Math.max(0, g.zero - 5); S.stats.starve++; log(day, `도적단#${g.id} 굶주림 이탈 1명(${g.n}명 잔류)`); if (T1078_ALL) _t1078Trim(g, 'starve'); }   // ★[T1078] 머리글 “스톡0 10일→1명씩 아사” — 은거지 몸 하나가 그 자리에서 쓰러진다
     const _F = T1104_WALK ? _t1104SupAt(g, day) : ((g._sup && day >= g._sup.eta) ? g._sup : null);   // ★[T1104 ②] 켬 = 원정 몸이 은거지에 걸어 닿았고 단이 은거지에 있다(끔 = 종전 날짜 셈 그대로)
     if (_F) { // 토벌 교전(추상 판정 — 랩 동형 계수): 무장 원정대 우세, 도적 드물게 반격 전사
       const F = _F;
@@ -888,7 +1099,7 @@ function daily(day) { // 하루 1회(villages econ 틱 직후): 위기 추적→
 // =============================================================================
 // 영속(zone-local-db bandit_state 1행 JSON) + 클라 마커(1종).
 // =============================================================================
-function _gSave(g) { const o = _gSave0(g); if (T1104_WALK && g.t1104) o.t1104 = g.t1104; return T1079_CAMP ? _t1079Save(g, o) : o; }   // ★[T1104] 단의 걸음 장부(켬만 칸이 선다)   // ★[T1079] 켬 = 더미가 정본(두 칸을 안 싣는다) · 사람 기록 · 끔 = 종전 글자
+function _gSave(g) { const o = _gSave0(g); if (T1104_WALK && g.t1104) o.t1104 = g.t1104; if (T1469_DEN_MOVE && g.t1469) o.t1469 = g.t1469; return T1079_CAMP ? _t1079Save(g, o) : o; }   // ★[T1104] 단의 걸음 장부(켬만 칸이 선다)   // ★[T1079] 켬 = 더미가 정본(두 칸을 안 싣는다) · 사람 기록 · 끔 = 종전 글자
 function _gSave0(g) { return { id: g.id, camp: g.camp, n: g.n, food: g.food, zero: g.zero, born: g.born, home: g.home, why: g.why, lootN: g.lootN, lastLoot: g.lastLoot, den: g.den != null ? g.den : null, _sup: g._sup || null, _supKill: g._supKill || 0 , arms: g.arms || undefined, walk: g.walk || undefined }; }   // ★[T1039] `walk` 칸은 켬에서 걸어 선 단만(종전 = undefined · JSON 에 안 선다)
 function _walkRow(w) {   // 길 위 장부 한 줄의 영속 칸 — 저장 · 복원이 같은 꼴(★[T1079] 표지 · ★[T1080] 길 위 칸 — 둘 다 없으면 종전 줄 그대로)
   const o = { npc: w.npc, from: w.from, to: w.to, d0: w.d0, len: w.len, ppd: w.ppd };
@@ -903,7 +1114,7 @@ function save(day) {
   try {
     const gangs = S.GANGS.map(_gSave);
     { const _G = _gl(); if (_G) for (let i = 0; i < gangs.length; i++) { const L = _G.gangDump(S.GANGS[i]); if (L) gangs[i]._t748Lots = L; } }   // ★[T748] 갱 비축 줄(켬만 칸이 선다)
-    const _road = S.ROAD.length ? { road: S.ROAD.map((r) => ({ g: _gSave(r.g), vid: r.vid, d0: r.d0, len: r.len, ppd: r.ppd })) } : {};   // ★[T1039 walk] 길 위 단(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
+    const _road = S.ROAD.length ? { road: S.ROAD.map((r) => Object.assign({ g: _gSave(r.g), vid: r.vid, d0: r.d0, len: r.len, ppd: r.ppd }, r.t1391 ? { t1391: 1, mem: r.mem } : {})) } : {};   // ★[T1391] 모이는 단 표지 · 사람마다 떠난 날 · 길(켬 줄에만)   // ★[T1039 walk] 길 위 단(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
     const _walk = S.WALK.length ? { walk: S.WALK.map(_walkRow) } : {};   // ★[T1108] 저장 줄 하나(해체 · T1079 해산 같은 꼴 · 길 위 칸은 켬 줄에만)   // ★[T1079] 해산 몸의 주민 걷기 표식(켬만 · 끔 = undefined = JSON 에 안 선다)   // ★[T765] 길 위 장부(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
     const _sups = (T1104_WALK && S.SUPS && S.SUPS.length) ? { sups: S.SUPS.map(_t1104SupSave) } : {};   // ★[T1104] 걷는 원정(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
     S.db.upsertBanditState(S.zoneId, JSON.stringify({ seq: S.seq, denSeq: S.denSeq, dens: S.DENS, gangs, stats: { ...S.stats, log: undefined }, ..._walk, ..._road, ..._sups }), day);
@@ -919,7 +1130,7 @@ function restore(row) {
   S.GANGS = (Array.isArray(d.gangs) ? d.gangs : []).map(g => ({ ...g, _sup: g._sup || null, _supKill: g._supKill || 0 }));
   if (d.stats) Object.assign(S.stats, d.stats, { log: S.stats.log });
   if (T1079_CAMP) for (const g of S.GANGS) if (g.t1079) _t1079Relink(g);   // ★[T1079] 더미 행을 다시 잇는다(그 자리 · 그 단 표식 — 존 건물 행 문)
-  if (Array.isArray(d.road)) S.ROAD = d.road.map((r) => ({ g: { ...r.g, _sup: r.g._sup || null, _supKill: r.g._supKill || 0 }, vid: r.vid, d0: r.d0, len: r.len, ppd: r.ppd, pids: [] }));   // ★[T1039 walk] 다시 뜨면 몸 없이 장부만(닿는 날 단이 선다 · 걸어온 몸 0)
+  if (Array.isArray(d.road)) S.ROAD = d.road.map((r) => Object.assign({ g: { ...r.g, _sup: r.g._sup || null, _supKill: r.g._supKill || 0 }, vid: r.vid, d0: r.d0, len: r.len, ppd: r.ppd, pids: [] }, r.t1391 ? { t1391: 1, mem: Array.isArray(r.mem) ? r.mem : [] } : {}));   // ★[T1391] 모이는 단 표지 · 사람마다 떠난 날 · 길   // ★[T1039 walk] 다시 뜨면 몸 없이 장부만(닿는 날 단이 선다 · 걸어온 몸 0)
   if (T1104_WALK) S.SUPS = Array.isArray(d.sups) ? d.sups.map((F) => Object.assign({}, F, { pids: [], bag: {} })) : [];   // ★[T1104] 다시 뜨면 몸은 마을에 다시 선다. 몸 결속 없는 원정은 T1184 하루 절에서 취소한다
   if (Array.isArray(d.walk)) S.WALK = d.walk.map((w) => { const r = Object.assign(_walkRow(w), { pid: null }); if (r.hp !== undefined) { r.roadHp = r.hp; delete r.hp; } return r; });   // ★[T1203] 저장 칸 `hp` → 장부 칸 `roadHp`   // ★[T1108] 복원 줄 하나 — 다시 뜨면 몸 없이 장부만(몸은 비영속) · `t1079` 표지 · 길 위 칸 그대로
   console.log(`[${S.zoneId}] 🏴 [도적] 복원: 소굴 ${S.DENS.length}곳(생존 ${S.DENS.filter(x => !x.cleared).length}) · 도적단 ${S.GANGS.length}(총원 ${S.GANGS.reduce((a, g) => a + g.n, 0)}) · 저장 day ${row.day}`);
@@ -1283,17 +1494,21 @@ function _t1104Day(day) {   // 도적 하루(길목 표가 오늘 것이 된 뒤
   const byE = new Map(); for (const v of H.villages) if (v.econ) byE.set(v.econ, v);
   const cars = new Map(); for (const c of (W.caravans || [])) cars.set(c.id, c);
   S.t1104T = new Map();
+  if (T1459_LOOT_GROUND) _t1459Watch();   // ★[T1459] 땅 꾸러미 — 어제 사이에 사라진 것(남이 주움 · 10분 청소)
   for (const g of S.GANGS) { const T = g.t1104; if (T && T.st === 'out') S.t1104T.set(T.tc, g); }
+  if (T1404_RAID_LURK) { S.t1404ByE = byE; _t1404Traffic(day, byE); }   // ★[T1404 ㉣] 단이 본 길목 통행(기억) — 오늘 장부가 길목을 지난 캐러밴
   for (const g of S.GANGS) {
     let T = g.t1104 || (g.t1104 = { st: 'camp', carry: null });
     if (T.st === 'out') {
       const c = cars.get(T.tc), lg = c && !c._done ? _t1104Leg(c, byE) : null;
       const gone = !lg || lg.leg !== T.leg || _t1104Lc(T.clen, lg.D0, lg.D1, day) >= T.s;   // 캐러밴이 끝났다 · 구간이 바뀌었다 · 장부가 길목을 지났다
-      if (T.met != null || gone) { S.t1104T.delete(T.tc); _t1104Back(g, day, T.met != null ? 'met' : 'miss'); }
+      if (T.met != null || gone) { S.t1104T.delete(T.tc); if (!(T.met != null && T1459_LOOT_GROUND && _t1459Go(g, day))) _t1104Back(g, day, T.met != null ? 'met' : 'miss'); }
       continue;
     }
+    if (T1459_LOOT_GROUND && T.st === 'pick') { _t1459PickDay(g, day); continue; }   // ★[T1459] 더미로 걷는 단
     if (T.st === 'back') { if (!_t1104At(T, day) || !_t1104Bodies(g).every(p => _t1184Here(p, g.camp.cx, g.camp.cy))) continue; _t1104Home(g, day); T = g.t1104; }
-    if (T.st === 'camp') { const pk = _t1104Pick(g, day, byE, S.t1104T); if (pk) _t1104Out(g, pk, day); }
+    if (T1404_RAID_LURK && T.st === 'lurk') { _t1404LurkDay(g, day); continue; }   // ★[T1404 ㉣] 길목에 선 단(끔 = 이 갈래가 안 선다)
+    if (T.st === 'camp') { if (T1404_RAID_LURK) { if (!g._sup) _t1404Go(g, day); } else { const pk = _t1104Pick(g, day, byE, S.t1104T); if (pk) _t1104Out(g, pk, day); } }   // ★[T1404 ㉣] 켬 = 캐러밴을 골라 쫓지 않고 길목에 나가 선다
   }
 }
 function _t1104Out(g, pk, day) {   // 단 몸이 다 길목으로 걷는다 — 장부 길 = 은거지 → 길목 길과 몸마다 걸음 길 중 긴 것(T1039 `_t1039Depart` 그 셈)
@@ -1325,6 +1540,7 @@ function _t1104Home(g, day) {   // 은거지에 닿았다 — 몸은 은거지 �
   let food = 0, arms = 0;
   for (const p of _t1104Bodies(g)) {
     if (p._t1104W != null && H.t1104Join) H.t1104Join(p);
+    if (T1459_LOOT_GROUND) _t1459Fence(p);   // ★[T1459] 더미에서 실어 온 품목 — 은거지에서 장물 환산(종전 `onBanditLoot` 그 식)
     const inv = p.inventory; if (!inv) continue;
     if ((+inv.food || 0) > 0) { const k = _t1104Put(g, 'food', +inv.food); if (k > 0) { inv.food = +inv.food - k; food += k; if (_G) _G.bagOut(p, 'food', k); } }
     arms += _t1079Unload(p, g);   // T1079 몸 짐 무기 → 더미(그 문)
@@ -1365,6 +1581,7 @@ function _t1104Boot(day) {   // 다시 뜸 — 몸은 은거지에 다시 섰다
 }
 // econ 캐러밴 하루마다(econ 문 `world.banditMeet` → `_raidMeet`) — 이 캐러밴이 오늘 길목을 지나고 노리던 단이 그 길목에 서 있으면 그 단(그날 그 자리에서 종전 식으로 치른다)
 function _t1104Meet(c, day) {
+  if (T1404_RAID_LURK) return _t1404Meet(c, day);   // ★[T1404 ㉣] 길목에 서서 기다린 단(끔 = 아래 종전 줄)
   const g = S.t1104T ? S.t1104T.get(c.id) : null; if (!g) return null;
   const T = g.t1104;
   if (!T || T.st !== 'out' || T.met != null || T.tc !== c.id || T.leg !== c.state || !(g.n > 0) || S.GANGS.indexOf(g) < 0) return null;
@@ -1375,7 +1592,7 @@ function _t1104Meet(c, day) {
   const out = c.state === 'outbound', D0 = out ? c.departDay : c.arriveDay, D1 = out ? c.arriveDay : c.returnArriveDay;
   const L1 = _t1104Lc(T.clen, D0, D1, day), L0 = _t1104Lc(T.clen, D0, D1, day - 1);
   if (!(day > D0 && L1 >= T.s && (day - 1 <= D0 || L0 < T.s))) return null;   // 오늘 길목을 지나지 않는다
-  T.met = day; _t1104St().met++;
+  T.met = day; _t1104St().met++; if (T1459_POS) T.metAt = { x: T.x, y: T.y, cid: c.id };   // ★[T1459] 만난 자리(길목)
   { const pids = S.bodies && S.bodies.get(g.id); if (pids) { const away = pids.filter((pid) => { const p = S.host.players.get(pid); return p && p._t1104W === g.id; }); const home = pids.filter((pid) => away.indexOf(pid) < 0); pids.length = 0; pids.push(...home, ...away); } }   // 길목의 몸을 명부 뒤로(사상 = 그 자리의 몸 · 은거지에 새로 든 몸이 대신 쓰러지지 않게)
   queueLog(day, `도적단#${g.id} ${g.n}명이 길목(${Math.floor(T.x / SZ)},${Math.floor(T.y / SZ)})에서 캐러밴#${c.id}(${c.from.name}→${c.to.name} ${c.state === 'outbound' ? '가는 길' : '귀로'})을 만났다 [T1104]`);
   return g;
@@ -1481,6 +1698,433 @@ function t1104() {
     gangs: S.GANGS.map((g) => ({ id: g.id, n: g.n, t: g.t1104 ? JSON.parse(JSON.stringify(g.t1104)) : null })),
     sups: (S.SUPS || []).map((F) => ({ id: F.id, gid: F.gid, st: F.st, force: F.force, d0: F.d0, len: F.len, ppd: F.ppd, eta: _t1104Eta(F), pids: F.pids.slice(), bag: JSON.parse(JSON.stringify(F.bag)), wait: F.wait != null ? F.wait : null })) };
 }
+
+// ═══ ★★[T1404] 도적은 길목에서 산다 — 손잡이 넷의 갈래 줄(머리글 T1404 줄 · 끔이면 아무도 안 부른다) ═══
+let _t1404E = null;
+function _e1404() { return _t1404E || (_t1404E = require('../sim/economy-sim.js')); }   // econ 그 표(`JOBS` · `jobCapacity` · `foragerYieldsFor` · `FORAGE_FOOD_FACTOR`) — 켬에서만 읽는다
+function _t1404St() { return S.stats.t1404 || (S.stats.t1404 = { dens: 0, camps: 0, hideMiss: 0, fgDays: 0, fgFood: 0, fgHunt: 0, fgForage: 0, leave: 0, home: 0, homeBody: 0, homeRec: 0, homeNone: 0, split: 0, splitN: 0, splitMiss: 0,
+  lurk: 0, lurkMove: 0, lurkSup: 0, met: 0, metBodiless: 0, noChoke: 0 }); }   // 켬에서만 칸이 선다
+function _t1404Hide(x, y) {   // ㉠ 숨을 자리 = 숲(`campSpot` · `extractLandParamsApprox` 의 숲 판정 그 수) · 바위 곁(맞닿은 칸 넷 중 하나가 바위 — 산자락)
+  const ta = S.host.ta;
+  if (ta.forestMult(x, y) > 1.2) return true;
+  return !!(ta.isRock && (ta.isRock(x + 1, y) || ta.isRock(x - 1, y) || ta.isRock(x, y + 1) || ta.isRock(x, y - 1)));
+}
+function _t1404Spot(ocx, ocy) { const c = campSpot(ocx, ocy, true); if (c) return c; _t1404St().hideMiss++; return campSpot(ocx, ocy); }   // 숨을 자리가 없으면 종전 자리
+function _t1404Rich(cx, cy, skip) {   // 정보 반경 안 산 마을 — 털 것 많은 차례(`_t1391Loot` · 정보 반경 밖은 모른다)
+  const H = S.host, R = _infoR(H), out = [];
+  for (const v of H.villages) {
+    if (!v.econ || !v.econ.npcs.length || v.econ._banditized) continue;
+    if (Math.hypot(v.ccx - cx, v.ccy - cy) > R) continue;
+    if (skip && skip(v)) continue;
+    out.push({ v, a: _t1391Loot(H.world, v) });
+  }
+  return out.sort((x, y) => y.a - x.a || x.v.dbId - y.v.dbId);
+}
+function _t1404Camp(vil) {   // ㉠ 해체 단 자리 — 정보 반경 안 털 것 많은 마을 둘레 숨을 자리(없으면 제 마을 둘레 · 그것도 없으면 종전 자리)
+  const L = _t1404Rich(vil.ccx, vil.ccy, null);
+  _t1404St().camps++;
+  for (const { v } of L) { const c = campSpot(v.ccx, v.ccy, true); if (c) return c; }
+  return _t1404Spot(vil.ccx, vil.ccy);
+}
+function _t1404Dens(D) {   // ㉠ 소굴 후보 줄 — 마을마다 그 둘레 숨을 자리 · 점수 = 그 마을 털 것(`_denEnd` 가 점수 차례 · 소굴 이격 · 개수를 그대로 친다)
+  const H = S.host;
+  for (const v of H.villages) {
+    if (!v.econ) continue;
+    const c = _t1404Spot(v.ccx, v.ccy); if (!c) continue;
+    let dv = Infinity; for (const u of H.villages) { const d = Math.hypot(c.cx - u.ccx, c.cy - u.ccy); if (d < dv) dv = d; }
+    const dr = routeDistCells(c.cx, c.cy);   // 길목까지(셀 · 로그 칸 — 길이 없으면 `routeDistCells` 그 값)
+    D.cand.push({ x: c.cx, y: c.cy, sc: _t1391Loot(H.world, v), dv, dr });
+    _t1404St().dens++;
+  }
+}
+// ── ㉡ 사냥 · 채집 ──
+function _t1404Land(g) {   // 은거지 땅(마을 땅 읽개 그대로 · 은거지마다 한 번 — 비영속)
+  if (T1460_DEN_LAND) return _t1460Land(g);   // ★[T1460] 켬 = 남의 칸을 뺀 둘레 실물(끔 = 이 줄 무동작)
+  const k = g.camp.cx + ',' + g.camp.cy;
+  if (g._t1404L && g._t1404L.k === k) return g._t1404L.land;
+  let land = null; try { land = S.host && S.host.t1404Land ? S.host.t1404Land(g.camp.cx, g.camp.cy) : null; } catch (e) { land = null; }
+  Object.defineProperty(g, '_t1404L', { value: { k, land }, writable: true, configurable: true, enumerable: false });
+  return land;
+}
+// ── ★[T1460] 둘레 실물 · 그날 있던 사람 ──
+function _t1460St() { return S.stats.t1460 || (S.stats.t1460 = { reads: 0, here: 0, away: 0, noBody: 0, food: 0, days: 0 }); }
+function _t1460Claim(g) {   // 이 은거지 몫인 칸 — 산 마을 생활권(마을 땅 읽개 둘레) 밖 · 다른 은거지보다 이 은거지에 가깝다(같으면 단 번호 작은 쪽)
+  const H = S.host, R = (H && H.t1460ScanR) || 0, cx = g.camp.cx, cy = g.camp.cy, L = R + R, vs = [], cs = [];
+  for (const v of (H && H.villages) || []) { if (!v.econ || !v.econ.npcs || !v.econ.npcs.length) continue; if (Math.abs(v.ccx - cx) <= L && Math.abs(v.ccy - cy) <= L) vs.push([v.ccx, v.ccy]); }
+  for (const o of S.GANGS) { if (o === g || !o.camp || !((o.n | 0) > 0)) continue; if (Math.abs(o.camp.cx - cx) <= L && Math.abs(o.camp.cy - cy) <= L) cs.push([o.camp.cx, o.camp.cy, o.id]); }
+  const R2 = R * R;
+  const mine = (x, y) => {
+    for (const q of vs) { const dx = x - q[0], dy = y - q[1]; if (dx * dx + dy * dy <= R2) return false; }
+    const d0 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+    for (const q of cs) { const dx = x - q[0], dy = y - q[1], d = dx * dx + dy * dy; if (d < d0 || (d === d0 && q[q.length - 1] < g.id)) return false; }
+    return true;
+  };
+  return { key: cx + ',' + cy + '|' + vs.join(';') + '|' + cs.join(';'), mine };
+}
+function _t1460Read(g, C) { let land = null; try { land = S.host && S.host.t1460Land ? S.host.t1460Land(g.camp.cx, g.camp.cy, C.mine) : null; } catch (e) { land = null; } return land; }
+function _t1460Land(g) {   // 은거지 땅 — 둘레 실물(남의 칸 = 빈 땅) · 마을 · 이웃 은거지가 바뀌면 다시 읽는다(비영속)
+  const C = _t1460Claim(g);
+  if (g._t1404L && g._t1404L.k === C.key) return g._t1404L.land;
+  const land = _t1460Read(g, C); _t1460St().reads++;
+  Object.defineProperty(g, '_t1404L', { value: { k: C.key, land }, writable: true, configurable: true, enumerable: false });
+  return land;
+}
+function _t1460Here(g) {   // 오늘 은거지 둘레에 있는 단원 — 길목에 나간 단 · 은거지 밖을 걷는 몸은 뺀다 · 몸 없는 단원(장부)은 단이 은거지에 있으면 있다
+  const n = g.n | 0; if (n <= 0) return { m: 0, away: 0, noBody: 0 };
+  if (g.t1104 && g.t1104.st && g.t1104.st !== 'camp') return { m: 0, away: n, noBody: 0 };
+  const H = S.host, pids = ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => H && H.players.has(pid));
+  let out = 0, body = 0; for (const pid of pids) { if (_t1104Away(H.players.get(pid))) out++; else body++; }
+  const m = Math.max(0, n - out);
+  return { m, away: n - m, noBody: Math.max(0, m - body) };
+}
+function _t1404Skill(g, field) {   // 단원 사람 기록의 숙련 평균(기록 없는 사람 = 0)
+  const R = g.npc1079 || [], n = Math.max(1, g.n | 0); let s = 0;
+  for (const r of R.slice(0, n)) s += (r && r.skills && +r.skills[field]) || 0;
+  return s / n;
+}
+function _t1404ToolF(g, deps) {   // econ `toolBoostShared` 그 식 — 사냥꾼마다 가진 최선의 도구(철 · 청동 · 석기 · 맨손) · `tool` 팔 = 다 석기
+  if (!(deps > 0)) return 1;
+  const C = T1404_ECON;
+  if (T1404_GANG_FORAGE === 'tool') return C.stone;
+  const a = g.arms || {}, ni = Math.min(deps, +a.iron_tool || 0), nb = Math.min(deps - ni, +a.bronze_tool || 0), ns = Math.min(deps - ni - nb, +a.tool || 0), nn = deps - ni - nb - ns;
+  return (ni * C.iron + nb * C.bronze + ns * C.stone + nn * C.bare) / deps;
+}
+function _t1404Plan(g, m, land) {   // m 명이 그 땅에서 하루 먹을 것 — 직업 자리 · 한 사람 산출 · 채집 MSY · 식량 환산(econ 그 식) · 더 많이 먹이는 일부터 자리를 채운다
+  const E = _e1404(), J = E.JOBS, gv = { land, counts: {}, npcs: [], storage: {} };
+  const cap = E.jobCapacity(gv), H = Math.max(0, cap.hunter | 0), F = Math.max(0, cap.forager | 0);
+  const hTry = Math.min(m, H);
+  const hy = J.hunter.base * J.hunter.landBoost(gv) * (1 + _t1404Skill(g, J.hunter.field) * T1404_ECON.skill) * _t1404ToolF(g, hTry);
+  const Y = E.foragerYieldsFor(gv), FF = E.FORAGE_FOOD_FACTOR; let sy = 0, sf = 0;
+  for (const k of Object.keys(Y)) { const y = Math.max(0, +Y[k] || 0); sy += y; sf += y * (FF[k] || 0); }
+  const fRaw = J.forager.base * J.forager.landBoost(gv), share = sy > 0 ? sf / sy : 0, fsk = 1 + _t1404Skill(g, J.forager.field) * T1404_ECON.skill;
+  const fyAt = (f) => { const sc = (land.forageSustain != null && f * fRaw > 0) ? Math.min(1, land.forageSustain / (f * fRaw)) : 1; return fRaw * fsk * sc * share; };
+  let h, f;
+  if (hy >= fyAt(Math.min(m, F))) { h = hTry; f = Math.min(m - h, F); } else { f = Math.min(m, F); h = Math.min(m - f, H); }
+  const hy2 = h === hTry ? hy : J.hunter.base * J.hunter.landBoost(gv) * (1 + _t1404Skill(g, J.hunter.field) * T1404_ECON.skill) * _t1404ToolF(g, h);
+  const fy = f > 0 ? fyAt(f) : 0;
+  return { food: h * hy2 + f * fy, h, f, hy: hy2, fy, H, F };
+}
+function _t1404Cap(g, land) {   // 그 땅이 먹이는 사람 수 — 먹을 것 ≥ 사람 × 단 몫(`BDT_UPKEEP`)인 가장 큰 수(㉡ 끔 = 0)
+  if (!T1404_GANG_FORAGE || !land) return 0;
+  for (let m = Math.max(0, g.n | 0); m >= 1; m--) if (_t1404Plan(g, m, land).food >= m * BDT_UPKEEP) return m;
+  return 0;
+}
+function _t1404Forage(day) {   // ㉡ 단의 하루 — 사냥 · 채집한 것을 더미에(약탈 장물과 같은 상한 `n × BDT_CAP` · 로트 줄)
+  const st = _t1404St(), _G = _gl();
+  for (const g of S.GANGS) {
+    const n = g.n | 0; if (n <= 0) continue;
+    const land = _t1404Land(g); if (!land) continue;
+    if (T1460_DEN_LAND) { _t1460Forage(g, n, land, st, _G); continue; }   // ★[T1460] 켬 = 그날 은거지에 있던 사람만(끔 = 이 줄 무동작)
+    const P = _t1404Plan(g, n, land);
+    const room = Math.max(0, n * BDT_CAP - (+g.food || 0)), k = Math.min(P.food, room);
+    if (k > 0) { g.food = (+g.food || 0) + k; if (_G) _G.gangIn(g, k); }
+    st.fgDays++; st.fgFood += k; st.fgHunt += P.h * P.hy; st.fgForage += P.f * P.fy;
+  }
+}
+function _t1460Forage(g, n, land, st, _G) {   // ★[T1460] ㉡ 그 하루 — 사람 수만 그날 은거지 둘레에 있던 사람(더미 상한 = 단 전부 · ㉡ 그대로)
+  const s6 = _t1460St(), h = _t1460Here(g);
+  s6.days++; s6.here += h.m; s6.away += h.away; s6.noBody += h.noBody;
+  if (h.m <= 0) return;
+  const P = _t1404Plan(g, h.m, land);
+  const room = Math.max(0, n * BDT_CAP - (+g.food || 0)), k = Math.min(P.food, room);
+  if (k > 0) { g.food = (+g.food || 0) + k; if (_G) _G.gangIn(g, k); }
+  st.fgDays++; st.fgFood += k; st.fgHunt += P.h * P.hy; st.fgForage += P.f * P.fy; s6.food += k;
+}
+// ── ㉢ 떠남 · 갈라짐 ──
+function _t1404Leave(g, day) {   // 비축 0 이 `BDT_STARVE` 날 — 그 땅이 먹이는 수를 넘는 사람이 떠난다(갈라져 다른 길목으로 · 아니면 가장 가까운 산 마을로)
+  const st = _t1404St(), land = _t1404Land(g), cap = _t1404Cap(g, land), ex = Math.max(0, (g.n | 0) - cap);
+  g.zero = 0;
+  if (!(ex > 0)) return 0;
+  st.leave++;
+  if (ex >= BDT_GMIN && cap >= BDT_GMIN && _t1404Split(g, ex, day)) return ex;
+  const H = S.host, pids = ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => H.players.has(pid));
+  const camp = pids.filter((pid) => !_t1104Away(H.players.get(pid))), away = pids.filter((pid) => _t1104Away(H.players.get(pid)));
+  const order = camp.concat(away);   // 은거지 몸부터(맨 뒤 = 가장 늦게 든 몸 — `_t1078Trim` 그 차례)
+  const recs = _t1079Recs(g);
+  let body = 0, rec = 0, none = 0;
+  for (let i = 0; i < ex; i++) {
+    const pid = order.length ? order.pop() : null, npc = recs.length ? recs.pop() : null;   // 몸 · 사람 기록 맨 뒤부터(몸과 기록은 짝이 없다 — `_t1079Break` 그 차례)
+    if (pid != null) { const p = H.players.get(pid); if (p && !_t1104Away(p)) _t1079Hand(g, p); const L = S.bodies.get(g.id); if (L) { const j = L.indexOf(pid); if (j >= 0) L.splice(j, 1); } }
+    if (pid != null || npc) { _t1079Home(pid, npc, g.camp); if (pid != null) body++; if (npc) rec++; }
+    else none++;
+  }
+  g.n = Math.max(0, (g.n | 0) - ex);
+  st.home += ex; st.homeBody += body; st.homeRec += rec; st.homeNone += none;
+  log(day, `도적단#${g.id} 먹을 것이 떨어져 ${ex}명이 마을로 떠난다(이 땅이 먹이는 수 ${cap} · 몸 ${body} · 사람 기록 ${rec}) — ${g.n}명 남음 [T1404 ㉢]`);
+  return ex;
+}
+function _t1404Where(g, each) {   // ㉢ 갈라짐(· T1469 옮김) 자리 — 정보 반경 안 털 것 많은 마을부터(이미 단이 사는 마을 둘레는 뺀다 — 소굴 이격 그 수) 그 둘레 숨을 자리 · `each` 가 있으면 자리마다 묻는다(참 = 고름)
+  const sep = BDT_DEN_SEP;   // 소굴 이격(마을 둘레를 뺄 때 · 자리를 고를 때 같은 수)
+  const L = _t1404Rich(g.camp.cx, g.camp.cy, (v) => S.GANGS.some((o) => Math.hypot(o.camp.cx - v.ccx, o.camp.cy - v.ccy) < sep) || S.ROAD.some((r) => Math.hypot(r.g.camp.cx - v.ccx, r.g.camp.cy - v.ccy) < sep));
+  let camp = null; for (const { v } of L) { camp = campSpot(v.ccx, v.ccy, true, sep); if (camp && (!each || each(camp, v))) break; camp = null; }
+  return camp;
+}
+function _t1404Split(g, k, day) {   // 갈라짐 — k 명이 다른 길목으로(㉠ 자리 · 이미 단이 사는 마을 둘레는 뺀다 — 소굴 이격 그 수) · 몸은 걷는다 · 장부가 닿는 날 단이 선다
+  const st = _t1404St(), H = S.host;
+  const camp = _t1404Where(g);   // 다른 길목 — 있는 단에서 소굴 이격 밖
+  if (!camp) { st.splitMiss++; return false; }
+  const n0 = g.n | 0, share = n0 > 0 ? (+g.food || 0) * k / n0 : 0;
+  const g2 = { id: S.seq++, camp, n: k, food: share, zero: 0, born: day, home: g.home, why: `갈라짐(도적단#${g.id})`, lootN: 0, lastLoot: day, den: null, _sup: null, _supKill: 0, walk: 1 };
+  if (share > 0) { g.food = Math.max(0, (+g.food || 0) - share); const _G = _gl(); if (_G) _G.gangOut(g, share); }
+  const recs = _t1079Recs(g); if (recs.length > n0 - k) g2.npc1079 = recs.splice(Math.max(0, n0 - k));
+  const pids = ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => H.players.has(pid) && !_t1104Away(H.players.get(pid)));
+  const go = pids.slice(Math.max(0, pids.length - k));
+  const B = S.bodies.get(g.id); if (B) for (const pid of go) { const j = B.indexOf(pid); if (j >= 0) B.splice(j, 1); }
+  g.n = n0 - k;
+  const x = camp.cx * SZ + SZ / 2, y = camp.cy * SZ + SZ / 2;
+  const L0 = H.t1079Len ? H.t1079Len({ cx: g.camp.cx, cy: g.camp.cy }, { ccx: camp.cx, ccy: camp.cy }) : null;
+  let len = L0 ? L0.len : Math.hypot(x - (g.camp.cx * SZ + SZ / 2), y - (g.camp.cy * SZ + SZ / 2)); const ppd = H.t1104Ppd ? H.t1104Ppd() : (L0 ? L0.ppd : 0);
+  const walk = [];
+  for (const pid of go) { const p = H.players.get(pid); const r = H.t1104Walk ? H.t1104Walk(p, x, y, 't1104', g2.id, null) : null; if (r) { p._bdtGid = g2.id; walk.push(pid); if (r.len > len) len = r.len; } else despawnBody(pid); }
+  S.ROAD.push({ g: g2, vid: null, d0: day, len, ppd, pids: walk, t1404: 1 });
+  st.split++; st.splitN += k;
+  log(day, `도적단#${g.id} 이 땅이 먹이는 수를 넘어 ${k}명이 갈라져 다른 길목(${camp.cx},${camp.cy})으로 — 도적단#${g2.id} · 몸 ${walk.length} · 닿는 날 ${ppd > 0 ? 'D' + (day + Math.ceil(Math.max(0, len - 0.5) / ppd)) : '없음'} [T1404 ㉢]`);
+  return true;
+}
+// ── ★[T1469] 소굴 옮김 ──
+function _t1469St() { return S.stats.t1469 || (S.stats.t1469 = { door: 0, moved: 0, again: 0, none: 0, arrive: 0, walkDays: 0, dist: 0, feedPick: 0, lootPick: 0, pile: 0, pileFood: 0, bodies: 0, noBody: 0, denMoved: 0 }); }
+function _t1469Feeds(g, camp) {   // 그 자리 둘레(T1460 실물 · 남의 칸 뺌)가 이 단을 다 먹이나 — `feed` 팔만
+  const f = { id: g.id, camp, n: g.n, npc1079: g.npc1079, arms: g.arms };
+  const L = _t1460Read(f, _t1460Claim(f));
+  return !!L && _t1404Cap(f, L) >= (g.n | 0);
+}
+function _t1469Move(g, day) {   // 비축 0 이 `BDT_STARVE` 날 — 옮길 자리가 있으면 단이 걸어간다(참) · 이미 옮긴 단 · 자리 없음 = 거짓(종전 줄)
+  const st = _t1469St(), H = S.host; st.door++;
+  if (g.t1469 && g.t1469.moved) { st.again++; return false; }
+  let camp = null;
+  if (T1469_DEN_MOVE === 'feed') { camp = _t1404Where(g, (c) => _t1469Feeds(g, c)); if (camp) st.feedPick++; }
+  if (!camp) { camp = _t1404Where(g); if (camp) st.lootPick++; }
+  if (!camp) { st.none++; return false; }
+  const from = { cx: g.camp.cx, cy: g.camp.cy };
+  const pids = ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => H.players.has(pid));
+  const P = g._t1079;
+  if (P) {   // ④ 몸마다 제 무기만 지고 나머지 짐은 옛 은거지 더미에(흩어진 단의 더미 그 꼴 — 누구나 줍는다)
+    for (const pid of pids) { const p = H.players.get(pid); if (!_t1104Away(p)) _t1079Hand(g, p); }
+    if (T1104_WALK) _t1104Drop(g, P, day);
+    const d = P.pile.data;
+    { const _G = _gl(); if (_G) { const Lt = _G.gangDump(g); if (Lt) d._t748Lots = Lt; } }
+    delete d._bandit; d._left = day; P.pile.ownerId = 'public'; P.gid = null; d._t1469 = g.id;   // 흩어진 단 더미 그 꼴 · 옮겨 간 단 번호(계측)
+    st.pile++; st.pileFood += +d.food || 0;
+    _t1079Unbind(g);
+  }
+  if (S.bodies) S.bodies.delete(g.id);
+  const i = S.GANGS.indexOf(g); if (i >= 0) S.GANGS.splice(i, 1);
+  g.camp = camp; g.zero = 0;
+  if (g.t1104) g.t1104 = { st: 'camp', carry: g.t1104.carry && Object.keys(g.t1104.carry).length ? g.t1104.carry : null };
+  if (g.den != null) for (const D of S.DENS) if (D.id === g.den) { D.cx = camp.cx; D.cy = camp.cy; st.denMoved++; }   // ⑤ 소굴도 그 단과 같이 옮긴다(소굴 번호 그대로)
+  const x = camp.cx * SZ + SZ / 2, y = camp.cy * SZ + SZ / 2;
+  const L0 = H.t1079Len ? H.t1079Len({ cx: from.cx, cy: from.cy }, { ccx: camp.cx, ccy: camp.cy }) : null;
+  let len = L0 ? L0.len : Math.hypot(x - (from.cx * SZ + SZ / 2), y - (from.cy * SZ + SZ / 2)); const ppd = H.t1104Ppd ? H.t1104Ppd() : (L0 ? L0.ppd : 0);
+  const walk = [];
+  for (const pid of pids) { const p = H.players.get(pid); const r = H.t1104Walk ? H.t1104Walk(p, x, y, 't1104', g.id, null) : null; if (r) { p._bdtGid = g.id; walk.push(pid); if (r.len > len) len = r.len; } else despawnBody(pid); }
+  const days = ppd > 0 ? Math.ceil(Math.max(0, len - 0.5) / ppd) : null;
+  g.t1469 = { moved: 1, walk: 1, from: [from.cx, from.cy], to: [camp.cx, camp.cy], d0: day, n: g.n | 0, eta: days != null ? day + days : null, at: null };
+  S.ROAD.push({ g, vid: null, d0: day, len, ppd, pids: walk, t1404: 1 });
+  st.moved++; st.bodies += walk.length; st.noBody += Math.max(0, (g.n | 0) - walk.length); st.dist += Math.round(Math.hypot(camp.cx - from.cx, camp.cy - from.cy));
+  log(day, `도적단#${g.id} 털 것이 없어 소굴을 옮긴다 (${from.cx},${from.cy}) → (${camp.cx},${camp.cy}) · ${g.n}명 · 몸 ${walk.length} · 닿는 날 ${days != null ? 'D' + (day + days) : '없음'} [T1469]`);
+  return true;
+}
+function _t1469Arrive(g, day) {   // 옮긴 단이 새 은거지에 닿았다(참 = 결성 씨앗 없음)
+  if (!(g.t1469 && g.t1469.walk)) return false;
+  const st = _t1469St(); g.t1469.walk = 0; g.t1469.at = day; st.arrive++; st.walkDays += day - g.t1469.d0;
+  return true;
+}
+// ── ㉣ 길목에 서서 기다린다 ──
+function _t1404Keys(g) {   // 이 단이 아는 길목 쌍(길목 표에 이 단이 든 쌍)
+  const out = []; if (!S.pairs) return out;
+  for (const [k, gs] of S.pairs) if (gs.indexOf(g) >= 0) out.push(k);
+  return out;
+}
+function _t1404Ends(k) { const H = S.host, i = k.indexOf('|'), a = k.slice(0, i), b = k.slice(i + 1); let A = null, B = null; for (const v of H.villages) { if (!v.econ) continue; if (v.econ.name === a) A = v; else if (v.econ.name === b) B = v; } return A && B ? [A, B] : null; }
+function _t1404Traffic(day, byE) {   // 단이 본 길목 통행 — 오늘 장부가 그 단의 길목을 지난 캐러밴 수(기억 감쇠 `BDT_RISK_DK` 그 수 · 비영속)
+  for (const g of S.GANGS) { const M = g._t1404M; if (M) for (const [k, v] of M) M.set(k, v * BDT_RISK_DK); }
+  for (const c of (S.host.world.caravans || [])) {
+    if (c._done || !c.from || !c.to) continue;
+    const k = _t1104Key(c.from, c.to), gs = S.pairs.get(k); if (!gs) continue;
+    const lg = _t1104Leg(c, byE); if (!lg) continue;
+    for (const g of gs) {
+      const C = _t1104Choke(g, lg.from, lg.to); if (!C) continue;
+      const L1 = _t1104Lc(C.clen, lg.D0, lg.D1, day), L0 = _t1104Lc(C.clen, lg.D0, lg.D1, day - 1);
+      if (!(day > lg.D0 && L1 >= C.s && (day - 1 <= lg.D0 || L0 < C.s))) continue;
+      const M = g._t1404M || (Object.defineProperty(g, '_t1404M', { value: new Map(), writable: true, configurable: true, enumerable: false }), g._t1404M);
+      M.set(k, (M.get(k) || 0) + 1);
+    }
+  }
+}
+function _t1404Best(g) {   // 설 길목 — 지나간 캐러밴이 가장 많았던 쌍(같으면 은거지에서 가까운 길목 · 기억이 없으면 가장 가까운 길목)
+  let best = null;
+  for (const k of _t1404Keys(g)) {
+    const E2 = _t1404Ends(k); if (!E2) continue;
+    const C = _t1104Choke(g, E2[0], E2[1]); if (!C) continue;
+    const m = (g._t1404M && g._t1404M.get(k)) || 0;
+    if (!best || m > best.m || (m === best.m && C.lb < best.C.lb)) best = { k, C, m };
+  }
+  return best;
+}
+function _t1404Walk(g, C, day, carry) {   // 단 몸이 다 그 길목으로 걷는다(T1104 `_t1104Out` 그 셈 — 장부 길 = 은거지 → 길목 길과 몸마다 걸음 길 중 긴 것)
+  const H = S.host, ppd = H.t1104Ppd ? H.t1104Ppd() : 0;
+  let len = _t1104Walk(g, C), nb = 0;
+  for (const p of _t1104Bodies(g)) { const r = H.t1104Walk ? H.t1104Walk(p, C.x, C.y, 't1104', g.id, null) : null; if (r) { nb++; if (r.len > len) len = r.len; } }
+  return { len, ppd, nb, carry };
+}
+function _t1404Go(g, day) {   // 은거지의 단 — 길목에 나가 선다
+  const b = _t1404Best(g); if (!b) { _t1404St().noChoke++; return false; }
+  const T0 = g.t1104 || {}, w = _t1404Walk(g, b.C, day);
+  g.t1104 = { st: 'lurk', key: b.k, x: b.C.x, y: b.C.y, d0: day, len: w.len, ppd: w.ppd, met: null, carry: T0.carry || null };
+  _t1404St().lurk++;
+  log(day, `도적단#${g.id} ${g.n}명(몸 ${w.nb})이 길목(${Math.floor(b.C.x / SZ)},${Math.floor(b.C.y / SZ)})에 나가 선다 — ${b.k.replace('|', '↔')} · 본 통행 ${b.m.toFixed(1)} · 닿는 날 D${_t1104Eta(g.t1104)} [T1404 ㉣]`);
+  return true;
+}
+function _t1404LurkDay(g, day) {   // 길목에 선 단의 하루 — 만났으면 은거지로(노획을 내린다) · 토벌대가 오면 은거지로 · 더 붐비는 길목이 있으면 옮긴다 · 은거지에 새로 든 몸도 길목으로
+  const T = g.t1104, st = _t1404St(), H = S.host;
+  if (T.met != null) { if (!(T1459_LOOT_GROUND && _t1459Go(g, day))) _t1104Back(g, day, 'met'); return; }   // ★[T1459] 더미가 있으면 그리로 걷는다
+  if (g._sup) { st.lurkSup++; _t1104Back(g, day, 'sup'); return; }
+  const b = _t1404Best(g), cur = (g._t1404M && g._t1404M.get(T.key)) || 0;
+  if (b && b.k !== T.key && !(cur > 0) && b.m > 0) {   // 아무도 안 지나간 길목에서만 옮긴다(지나간 길목에 섰으면 만날 때까지 — 만난 뒤 은거지에서 다시 고른다)
+    const w = _t1404Walk(g, b.C, day);
+    g.t1104 = { st: 'lurk', key: b.k, x: b.C.x, y: b.C.y, d0: day, len: w.len, ppd: w.ppd, met: null, carry: T.carry || null };
+    st.lurkMove++;
+    log(day, `도적단#${g.id} 더 붐비는 길목(${Math.floor(b.C.x / SZ)},${Math.floor(b.C.y / SZ)})으로 옮긴다 — ${b.k.replace('|', '↔')} · 본 통행 ${b.m.toFixed(1)} [T1404 ㉣]`);
+    return;
+  }
+  for (const p of _t1104Bodies(g)) if (p._t1104W !== g.id && H.t1104Walk) H.t1104Walk(p, T.x, T.y, 't1104', g.id, null);   // 은거지에 새로 든 몸 — 길목으로(만남 식이 칸 도착을 본다)
+}
+function _t1404Meet(c, day) {   // econ 캐러밴 하루마다 — 오늘 장부가 그 캐러밴 길의 길목을 지나는데 그 길목에 선 단(몸 있는 단원은 다 그 칸 · 몸 없는 단원은 장부)
+  if (!c || !c.from || !c.to) return null;
+  const k = _t1104Key(c.from, c.to), gs = S.pairs && S.pairs.get(k); if (!gs) return null;
+  let byE = S.t1404ByE; if (!byE) { byE = new Map(); for (const v of S.host.villages) if (v.econ) byE.set(v.econ, v); S.t1404ByE = byE; }
+  const lg = _t1104Leg(c, byE); if (!lg) return null;
+  let best = null, bs = Infinity, bestC = null;
+  for (const g of gs) {
+    const T = g.t1104;
+    if (!T || T.st !== 'lurk' || T.key !== k || T.met != null || !(g.n > 0) || S.GANGS.indexOf(g) < 0) continue;
+    if (!_t1104At(T, day)) continue;   // 장부가 아직 길목에 못 닿았다
+    const C = _t1104Choke(g, lg.from, lg.to); if (!C) continue;
+    const cx = Math.floor(T.x / SZ), cy = Math.floor(T.y / SZ);
+    if (T1431_RAID_BATTLE) { if (!_cb().inRange(Math.floor(C.x / SZ) - cx, Math.floor(C.y / SZ) - cy)) continue; }   // ★[T1431] 거리 안(단이 선 칸에서 이 방향 길의 길목까지)
+    else if (Math.floor(C.x / SZ) !== cx || Math.floor(C.y / SZ) !== cy) continue;   // 이 방향 길의 길목이 단이 선 칸이 아니다
+    const L1 = _t1104Lc(C.clen, lg.D0, lg.D1, day), L0 = _t1104Lc(C.clen, lg.D0, lg.D1, day - 1);
+    if (!(day > lg.D0 && L1 >= C.s && (day - 1 <= lg.D0 || L0 < C.s))) continue;   // 오늘 길목을 안 지난다(T1104 `_t1104Meet` 그 식)
+    const all = _t1104Bodies(g), party = all.filter((p) => p._t1104W === g.id);
+    if (party.length !== all.length || !party.every((p) => _t1184Here(p, cx, cy))) continue;   // [T1184] 몸 있는 단원은 다 그 칸에 서야 싸운다 — 몸 없는 단원은 장부로 선다
+    if (C.s < bs) { bs = C.s; best = g; bestC = C; }
+  }
+  if (!best) return null;
+  const T = best.t1104; T.met = day; if (T1459_POS) T.metAt = { x: bestC.x, y: bestC.y, cid: c.id };   // ★[T1459] 만난 자리 = 이 방향 길의 길목(버린 짐이 놓일 곳)
+  const st = _t1404St(); st.met++; if (_t1104Bodies(best).length < (best.n | 0)) st.metBodiless++;
+  _t1104St().met++;
+  { const pids = S.bodies && S.bodies.get(best.id); if (pids) { const away = pids.filter((pid) => { const p = S.host.players.get(pid); return p && p._t1104W === best.id; }); const home = pids.filter((pid) => away.indexOf(pid) < 0); pids.length = 0; pids.push(...home, ...away); } }   // 길목의 몸을 명부 뒤로(`_t1104Meet` 그 줄)
+  queueLog(day, `도적단#${best.id} ${best.n}명이 길목(${Math.floor(T.x / SZ)},${Math.floor(T.y / SZ)})에서 캐러밴#${c.id}(${c.from.name}→${c.to.name} ${c.state === 'outbound' ? '가는 길' : '귀로'})을 만났다 — 서서 기다렸다 [T1404 ㉣]`);
+  return best;
+}
+// ★[T1431] 몸 전투 한 판 — econ 문 `world.raidFight`(위 머리 주석). 답 = econ `_raidScrum` 꼴 + `loss`(버린 짐 몫) · `fled`.
+function _t1431St() { return S.stats.t1431 || (S.stats.t1431 = { n: 0, fled: 0, fight: 0, repel: 0, lost: 0, draw: 0, traderDead: 0, traderDeadWon: 0, escDead: 0, banditDead: 0, esc0: 0, secs: 0, ms: 0, happySum: 0, outmatched: 0, low: 0 }); }   // 켬에서만 칸이 선다
+function _t1431Fight(c, g, leg, day) {
+  const st = _t1431St(), v = c.from, t0 = process.hrtime();   // CPU 재기(벽시계 — 가상 시계 판도 진짜 시간 · 판 값엔 안 든다)
+  const happy = v && v.lastStats && typeof v.lastStats.happiness === 'number' ? v.lastStats.happiness : 1;
+  const armed = S.host.world && S.host.world.banditArmed ? S.host.world.banditArmed(g) : null;
+  const world = T1459_LIVE ? _t1459World(g, c) : null;   // ★[T1459] 보는 사람이 곁에 있으면 존 지형 판(없으면 null = 종전 빈 들판)
+  const r = _cb().raidBattle({ esc: c.escort | 0, gangN: g.n | 0, armed, qA: (v && v._weapQ) || 0.42, qB: 0.42, happy, seed: _cb().seedOf(day, c.id | 0, g.id | 0), world });
+  if (world) { const s9 = _t1459St(); s9.live = (s9.live || 0) + 1; if (r.fled) s9.liveFled = (s9.liveFled || 0) + 1; else if (!r.repel) s9.liveLost = (s9.liveLost || 0) + 1; }
+  st.n++; st.happySum += r.d.happy; if (r.d.outmatched) st.outmatched++; if (r.d.low) st.low++; if (!((c.escort | 0) > 0)) st.esc0++;
+  if (r.fled) st.fled++; else { st.fight++; if (r.repel) { if (r.draw) st.draw++; else st.repel++; } else st.lost++; st.secs += r.secs || 0; }
+  if (r.traderDead) { st.traderDead++; if (r.repel) st.traderDeadWon++; }
+  st.escDead += r.escKilled | 0; st.banditDead += r.banditsKilled | 0; { const d = process.hrtime(t0); st.ms += d[0] * 1e3 + d[1] / 1e6; }
+  queueLog(day, `캐러밴#${c.id}(${c.from.name}→${c.to.name} ${leg === 'outbound' ? '가는 길' : '귀로'} · 호위 ${c.escort | 0} · 행복 ${r.d.happy.toFixed(2)}) ↔ 도적단#${g.id} ${g.n}명 — ` +
+    (r.fled ? `밀리고(세기 ${Math.round(r.d.sA)} < ${Math.round(r.d.sB)}) 사기 ${r.d.mrl.toFixed(2)} < 궤주 문턱 — 짐을 버리고 달아났다` :
+      `싸웠다 ${r.secs}초 — ${r.repel ? (r.draw ? '비겼다(도적이 못 가져갔다)' : '도적을 물리쳤다') : '졌다(짐을 버리고 궤주)'} · 쓰러짐 호위 ${r.escKilled} · 행상 ${r.traderDead ? 1 : 0} · 도적 ${r.banditsKilled}`) + ' [T1431]');
+  return r;
+}
+function t1431() { return { on: T1431_RAID_BATTLE, st: S.stats.t1431 ? Object.assign({}, S.stats.t1431) : null, R: T1431_RAID_BATTLE ? _cb().ENGAGE_R : null }; }   // 증인(읽기만)
+function t1404() {   // 증인(읽기만) — 손잡이 · 셈 · 단마다 땅 · 먹이는 수 · 길목
+  return { knobs: { route: T1404_DEN_ROUTE, forage: T1404_GANG_FORAGE || '', size: T1404_GANG_SIZE, lurk: T1404_RAID_LURK }, st: S.stats.t1404 ? Object.assign({}, S.stats.t1404) : null,
+    gangs: S.GANGS.map((g) => { const L = g._t1404L ? g._t1404L.land : null, P = L && T1404_GANG_FORAGE ? _t1404Plan(g, g.n | 0, L) : null;
+      return { id: g.id, n: g.n, food: +(+g.food || 0).toFixed(3), camp: [g.camp.cx, g.camp.cy], den: g.den != null ? g.den : null, st: g.t1104 ? g.t1104.st : null, key: g.t1104 && g.t1104.key || null,
+        land: L ? { game: L.game, wood: L.wood, fertility: L.fertility, stone: L.stone, size: L.size, forageSustain: L.forageSustain != null ? L.forageSustain : null } : null,
+        plan: P ? { food: +P.food.toFixed(4), h: P.h, f: P.f, hy: +P.hy.toFixed(4), fy: +P.fy.toFixed(4), H: P.H, F: P.F } : null, cap: L && T1404_GANG_FORAGE ? _t1404Cap(g, L) : null,
+        tools: g.arms ? { tool: +g.arms.tool || 0, bronze: +g.arms.bronze_tool || 0, iron: +g.arms.iron_tool || 0 } : null, seen: g._t1404M ? [...g._t1404M].map(([k, v]) => [k, +v.toFixed(3)]) : [] }; }) };
+}
+
+// ── ★[T1459] 버린 짐은 땅에 — 더미(만난 자리) · 걷기 · 싣기(상한) · 남은 것은 땅 꾸러미 · 은거지에서 환산 ──
+function _t1459Add(g, res, q, day, victim, other) {   // econ `onBanditLoot` 자리 — 싸운 단의 오늘 더미에 품목 그대로(반환 false = 몸 없는 단 → 종전 장부 줄)
+  if (!(q > 0) || !g) return false;
+  const T = g.t1104, at = T && T.metAt; const st = _t1459St();
+  if (!at || !_t1104Party(g).length) { st.ledger++; return false; }
+  const Z = _t1459(); let P = T.pileId != null ? Z.piles.get(T.pileId) : null;
+  if (!P || P.day !== day || P.cid !== at.cid) {   // 만남 하나 = 더미 하나
+    P = { id: ++Z.seq, gid: g.id, cid: at.cid, x: at.x, y: at.y, day, items: {}, kg: 0, pick: 0, st: 'wait', from: victim && victim.name, to: other && other.name };
+    Z.piles.set(P.id, P); T.pileId = P.id; st.piles++;
+  }
+  P.items[res] = (P.items[res] || 0) + q; const kg = _t1459Kg(res, q); P.kg += kg; st.kg += kg;
+  return true;
+}
+function _t1459Go(g, day) {   // 만난 뒤 — 더미가 있으면 산 몸이 다 그 자리로 걷는다(T1104 걸음 문 · 장부 길날)
+  const T = g.t1104, Z = _t1459(), P = T && T.pileId != null ? Z.piles.get(T.pileId) : null;
+  if (!P || P.st !== 'wait') return false;
+  const H = S.host, ppd = H.t1104Ppd ? H.t1104Ppd() : 0, bodies = _t1104Party(g);
+  if (!bodies.length || !H.t1104Walk) return false;
+  let len = Math.hypot(P.x - T.x, P.y - T.y);
+  for (const p of bodies) { const r = H.t1104Walk(p, P.x, P.y, 't1104', g.id, null); if (r && r.len > len) len = r.len; }
+  P.st = 'walk'; _t1459St().walk++;
+  g.t1104 = { st: 'pick', pile: P.id, d0: day, len, ppd, x: P.x, y: P.y, met: T.met, key: T.key, carry: T.carry || null };
+  log(day, `도적단#${g.id}(몸 ${bodies.length})이 버린 짐 더미(${Math.floor(P.x / SZ)},${Math.floor(P.y / SZ)} · ${P.kg.toFixed(1)}kg)로 걷는다 — 닿는 날 D${_t1104Eta(g.t1104)} [T1459]`);
+  return true;
+}
+function _t1459PickDay(g, day) {   // 더미로 걷는 단의 하루 — 닿았으면(장부 길날 + 몸이 그 칸) 싣고 은거지로 · 길날 둘이 지나도 못 닿은 몸은 두고 닿은 몸만 싣는다
+  const T = g.t1104, P = _t1459().piles.get(T.pile);
+  if (!P) { _t1104Back(g, day, 'met'); return; }
+  if (!_t1104At(T, day)) return;
+  const cx = Math.floor(P.x / SZ), cy = Math.floor(P.y / SZ), party = _t1104Party(g), here = party.filter((p) => _t1184Here(p, cx, cy));
+  const late = day >= (_t1104Eta(T) || day) + 2;
+  if (here.length < party.length && !late) return;
+  if (late && here.length < party.length) _t1459St().late++;
+  _t1459Load(g, P, here, day);
+  _t1104Back(g, day, 'met');
+}
+function _t1459Load(g, P, bodies, day) {   // 몸마다 남은 kg 만큼(T466 `_warLootLoad` 그 함수 — `CAP_KG` · 무게) · 실은 몫은 몸에 표(은거지 환산) · 남은 몫은 존 땅 꾸러미
+  const H = S.host, st = _t1459St(), src = Object.assign({}, P.items);
+  const before = bodies.map((p) => Object.assign({}, p.inventory || {}));
+  if (bodies.length && H.t1104Load) H.t1104Load(bodies, src);
+  bodies.forEach((p, i) => { const inv = p.inventory || {}; for (const r of Object.keys(P.items)) { const d = (+inv[r] || 0) - (+before[i][r] || 0); if (d > 1e-9) { const B = p._t1459Bag || (p._t1459Bag = {}); B[r] = (B[r] || 0) + d; } } });
+  let pickKg = 0, leftKg = 0, items = 0;
+  for (const r of Object.keys(P.items)) {
+    const left = Math.max(0, src[r] || 0), took = P.items[r] - left;
+    pickKg += _t1459Kg(r, took);
+    if (left > 1e-9) {
+      const n = Math.floor(left + 1e-9), dust = left - n;
+      if (n >= 1 && H.t1459Ground) { const gis = H.t1459Ground(P.x, P.y, r, n, _t1459Kg(r, n)) || []; for (const gi of gis) { _t1459().gi.set(gi.id, { kg: +gi.kg || 0, at: H.t1459Now ? H.t1459Now() : Date.now(), pile: P.id }); items++; } leftKg += _t1459Kg(r, n); }
+      else if (n >= 1) leftKg += _t1459Kg(r, n);
+      if (dust > 1e-9) st.dust += _t1459Kg(r, dust);
+    }
+  }
+  P.pick = pickKg; P.left = leftKg; P.st = 'done'; st.pickKg += pickKg; st.leftKg += leftKg; st.leftItems += items;
+  log(day, `도적단#${g.id} 몸 ${bodies.length}이 더미에서 ${pickKg.toFixed(1)}kg 을 졌다(몸마다 상한 ${(_t1459Cap() || 0)}kg)${leftKg > 0 ? ` · 못 진 ${leftKg.toFixed(1)}kg 은 땅 꾸러미 ${items}개로 남는다(누구나 줍는다)` : ''} [T1459]`);
+  _t1459().piles.delete(P.id);
+}
+function _t1459World(g, c) {   // 만난 자리 둘(캐러밴 · 단 — 칸) · 보는 사람이 둘 중 하나 곁에 있나(관측자 반경 800px) · 있으면 존 지형 어댑터
+  const H = S.host, T = g && g.t1104, at = T && T.metAt; if (!at || !H.t1459Viewer || !H.t1459Cell) return null;
+  if (!(H.t1459Viewer(at.x, at.y) || H.t1459Viewer(T.x, T.y))) return null;
+  return _cb().zoneWorld(at.x / SZ, at.y / SZ, T.x / SZ, T.y / SZ, H.t1459Cell);
+}
+function _t1459Cap() { try { return require('./carry').CFG.CAP_KG; } catch (e) { return null; } }
+function _t1459Fence(p) {   // 은거지 — 더미에서 실어 온 품목만 장물 환산(식량류 · 잡화 — 종전 `onBanditLoot` 의 `gain` 식) · 무기 짐은 실물(아래 `_t1079Unload` 가 내린다)
+  const B = p && p._t1459Bag; if (!B) return;
+  const inv = p.inventory || (p.inventory = {}), st = _t1459St(), _G = _gl();
+  for (const r of Object.keys(B)) {
+    const q = Math.min(+B[r] || 0, +inv[r] || 0); if (!(q > 0)) continue;
+    if (ARMS_RES.has(r)) { st.fenceArms += q; continue; }
+    const foody = r === 'food' || r === 'fish' || r === 'meat' || r === 'cooked_food' || r === 'vegetable', gain = q * (foody ? BDT_FENCE_F : BDT_FENCE_G);
+    inv[r] = +inv[r] - q; if (!(inv[r] > 1e-9)) delete inv[r]; if (_G) _G.bagOut(p, r, q);
+    inv.food = (+inv.food || 0) + gain; if (_G) _G.bagNote(p, 'food', gain); st.fenceFood += gain;
+  }
+  p._t1459Bag = undefined;
+}
+function _t1459Watch() {   // 땅 꾸러미 — 존에서 사라졌으면 까닭(10분 청소 시각을 넘겼으면 청소 · 아니면 남이 주웠다)
+  const H = S.host, Z = _t1459(); if (!H.t1459GroundHas || !Z.gi.size) return;
+  const now = H.t1459Now ? H.t1459Now() : Date.now(), life = H.t1459GroundLife || Infinity, st = _t1459St();
+  for (const [gid, r] of Z.gi) { if (H.t1459GroundHas(gid)) continue; Z.gi.delete(gid); if (now - r.at >= life) { st.goneClean++; st.goneCleanKg += r.kg; } else { st.goneOther++; st.goneOtherKg += r.kg; } }
+}
+function t1459() { return { on: T1459_LOOT_GROUND, st: S.stats.t1459 ? Object.assign({}, S.stats.t1459) : null, piles: S.t1459 ? S.t1459.piles.size : 0, ground: S.t1459 ? S.t1459.gi.size : 0 }; }   // 증인(읽기만)
 
 // =============================================================================
 // init / onGameTick — zone.js 배선 2줄(부팅 init + gameLoop 훅, villages 옆).
@@ -1651,10 +2295,26 @@ module.exports = { t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, da
   t1078Died, t1078On: () => T1078_ALL,
   t1079, t1079On: () => T1079_CAMP,   // ★[T1079] 은거지 시설 · 짐 더미 증인(읽기만)
   t1104, t1104On: () => T1104_WALK,   // ★[T1104] 약탈 · 토벌 걸음 증인(읽기만)
-  _t1079Probe: { install: () => installHooks() },   // ★[T1079] 하네스 문 — econ 훅 설치(운영 `installHooks` 그대로 · 부팅 없이)
+  t1431,   // ★[T1431] 도적과 캐러밴은 몸으로 싸운다 — 증인(읽기만)
+  t1459,   // ★[T1459] 버린 짐은 땅에 — 증인(읽기만)
+  t1404,   // ★[T1404] 도적은 길목에서 산다 — 증인(관찰기 `t1404hook` · 하네스 `test-t1404-bandit-live` — 읽기만)
+  _t1404Probe: { hide: (x, y) => _t1404Hide(x, y), spot: (x, y) => _t1404Spot(x, y), camp: (vil) => _t1404Camp(vil), dens: (D) => _t1404Dens(D), plan: (g, m, land) => _t1404Plan(g, m, land), cap: (g, land) => _t1404Cap(g, land),
+    land: (g) => _t1404Land(g), forage: (day) => _t1404Forage(day), leave: (g, day) => _t1404Leave(g, day), split: (g, k, day) => _t1404Split(g, k, day), traffic: (day, byE) => _t1404Traffic(day, byE), best: (g) => _t1404Best(g),
+    go: (g, day) => _t1404Go(g, day), lurkDay: (g, day) => _t1404LurkDay(g, day), meet: (c, day) => _t1104Meet(c, day), t1104Day: (day) => _t1104Day(day), denBegin: (day) => _denBegin(day), denStep: (D) => _denStep(D, Infinity), denEnd: (D) => _denEnd(D),
+    ECON: T1404_ECON, get ON() { return { route: T1404_DEN_ROUTE, forage: T1404_GANG_FORAGE, size: T1404_GANG_SIZE, lurk: T1404_RAID_LURK }; } },   // 하네스 문(운영 함수 그대로 · 사본 0)
+  _t1079Probe: { install: () => installHooks() },
+  _t1459Probe: { watch: () => _t1459Watch(), state: () => _t1459(), on: { ground: T1459_LOOT_GROUND, live: T1459_LIVE } },   // ★[T1459] 하네스 문 — 땅 꾸러미 살핌(운영 `_t1459Watch` 그대로) · 더미 상태(읽기)   // ★[T1079] 하네스 문 — econ 훅 설치(운영 `installHooks` 그대로 · 부팅 없이)
   t1078: () => ({ on: T1078_ALL, stat: S.stats.t1078 ? JSON.parse(JSON.stringify(S.stats.t1078)) : null,
     gangs: S.GANGS.map((g) => ({ id: g.id, n: g.n, food: g.food, bodies: ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => S.host && S.host.players.has(pid)).length, walkers: S.host && S.host.t1078Walkers ? S.host.t1078Walkers().filter((w) => w.gid === g.id).length : 0 })) }),
+  _t1469Probe: { move: (g, day) => _t1469Move(g, day), where: (g, each) => _t1404Where(g, each), feeds: (g, c) => _t1469Feeds(g, c), stat: () => (S.stats.t1469 ? Object.assign({}, S.stats.t1469) : null), get ON() { return T1469_DEN_MOVE; } },   // ★[T1469] 하네스 · 관찰기 문(운영 함수 그대로)
+  _t1460Probe: { claim: (g) => _t1460Claim(g), read: (g) => _t1460Read(g, _t1460Claim(g)), land: (g) => _t1460Land(g), here: (g) => _t1460Here(g), forage: (g, n, land) => _t1460Forage(g, n, land, _t1404St(), _gl()),
+    stat: () => (S.stats.t1460 ? Object.assign({}, S.stats.t1460) : null), get ON() { return T1460_DEN_LAND; } },   // ★[T1460] 하네스 · 관찰기 문(운영 함수 그대로 · 사본 0 · `read` = 켬 · 끔 무관 실물 땅 — 캐시 안 씀)
   _t1078Probe: { dens: () => S.DENS, gather: (day) => _t1078Gather(day), trim: (g, why) => _t1078Trim(g, why), stats: () => S.stats },   // 하네스 문(운영 함수 그대로)
+  // ★[T1391] 불행한 사람 → 도적 증인(관찰기 `t1391-hook` · 하네스 `test-t1391-unhappy-bandit` — 읽기만) · 하네스 문(운영 함수 그대로 · 사본 0)
+  t1391: () => ({ ub: T1391_UB, rich: T1391_DEN_RICH, st: S.stats.t1391 ? Object.assign({}, S.stats.t1391) : null,
+    wait: S.ROAD.filter((r) => r.t1391).map((r) => ({ gid: r.g.id, n: r.g.n, home: r.g.home, camp: r.g.camp, d0: r.d0, food: r.g.food, pids: (r.pids || []).slice(), ppd: r.ppd, mem: (r.mem || []).map((q) => ({ d0: q.d0, len: q.len })), form: _t1391Form(r) })), log: S.t1391Log || [], logN: S.t1391LogN || 0 }),
+  _t1391Probe: { bandit: (vil, npc, day, arm) => _t1391Bandit(vil, npc, day, arm), wait: (day) => _t1391Wait(day), camp: (vil, day) => _t1391Camp(vil, day), loot: (world, v) => _t1391Loot(world, v),
+    leave: (econV, npc, day) => _t1075Leave(econV, npc, day), arrive: (day) => _t1039Arrive(day), form: (vil, size, day, why) => formGang(vil, size, day, why), get UB() { return T1391_UB; }, get RICH() { return T1391_DEN_RICH; } },
   _t1039Probe: { daily: (day) => daily(day), syncBodies: (boot) => syncBodies(boot), arrive: (day) => _t1039Arrive(day), road: () => S.ROAD, gangs: () => S.GANGS, pairs: () => S.pairs,
     reset: () => { S.GANGS = []; S.ROAD = []; S.DENS = []; S.bodies = new Map(); S.pairs = new Map(); S.pairSig = ''; S._fixtured = false; S._routes = null; S.routeField = null; S.routeFieldSig = ''; S.seq = 1; } },   // 하네스 문 — 운영 함수 그대로(사본 0)
   // ★[T765] 하네스 문 — 운영 함수 그대로(사본 0): 호스트 · 저장소를 꽂고 해체 걷기 · 닿기 · 저장 · 복원을 부른다

@@ -47,7 +47,7 @@
 //   그 말을 들은 바위는 짐이 안 늘었어도 못 가는 바위로 치지 않는다(깎인 몫이 바위 장부에 남아 다음 돌괭이가 잇는다). 끔 판은 그 말이 안 와 종전 차례 그대로다.
 //
 // 실행: node scripts/e2e-first30.js --season spring|summer|winter --start day|night [--cap 30] [--out /tmp/t511/x.json]
-//          [--chief] [--quest-fixture] [--warm-db <초>] [--vid <n>] [--econ-days <n>] [--no-align] [--headed]
+//          [--chief] [--quest-fixture] [--warm-db <초>] [--vid <n>] [--villages <수|all>[:<vid>]] [--econ-days <n>] [--no-align] [--headed]
 //          [--shots <디렉터리>] [--shot-size 1280x800] [--old-bot] [--panel-bot]
 //        node scripts/e2e-first30.js --no-align --reach 448,704,960 [--reach-dirs 8] [--shots <dir>]   (쉼터 길 시험 — 본판 대신 · T1093)
 //        node scripts/e2e-first30.js --table <json…|디렉터리>        (표 입 — 세계를 안 띄운다)
@@ -82,7 +82,11 @@ const QFIX = argv.includes('--quest-fixture');
 const ECON_DAYS = +val('--econ-days', '0');
 // ★`--vid <n>` — 시작 화면 **지도에서 고르기**(`__onbPick` → 「나루터로 간다」 · §9.1 의 다른 문). 기본은 "아무 곳이나(추천)" 원클릭.
 //   촌장 판을 촌장 없는 판과 **같은 마을**에 세우려고 쓴다(추천은 세계가 고르므로 하루 뒤엔 바뀔 수 있다).
-const PICK = val('--vid', null) == null ? null : +val('--vid', null);
+// ★[T1476] `--villages <수|all>[:<vid>]` — 세계의 마을 수(존 `VILLAGE_MAX`)와 내릴 마을(`--vid` 와 같다 · 둘 다 주면 `--vid` 가 이긴다).
+//   `all` = 전수 시딩(라이브와 같은 50곳 · 존 정본의 env `SEED_ALL=1`). 안 주면 종전 그대로(`VILLAGE_MAX 4` · 마을 넷).
+const _VIL = (() => { const m = /^(all|\d+)(?::(\d+))?$/.exec(String(val('--villages', '') || '')); return m ? { n: m[1], vid: m[2] == null ? null : +m[2] } : null; })();
+const ZONE_VILLAGE_ENV = _VIL ? (_VIL.n === 'all' ? { VILLAGE_MAX: '4', SEED_ALL: '1' } : { VILLAGE_MAX: String(Math.max(1, +_VIL.n)) }) : { VILLAGE_MAX: '4' };
+const PICK = val('--vid', null) != null ? +val('--vid', null) : (_VIL && _VIL.vid != null ? _VIL.vid : null);
 // ★`--warm-db <초>` — **산 세계** 흉내(촌장의 첫 의뢰가 설 자리). 새 세계는 econ 첫날이라 게시판이 비고 픽스처조차
 //   "갚을 잉여가 있는 소비 품목이 없다(econ day 1)"로 거절된다(실측). ⇒ 두 번 띄운다:
 //   ① 같은 DB 로 존을 `VILLAGE_DAY_MS=500` 으로 n 초 돌려 마을 살림만 산다(econ 이 마을 행에 제 상태를 저장한다 — `econ_state`)
@@ -116,8 +120,15 @@ const PANELBOT = argv.includes('--panel-bot');
 //   본판 차례에 "집터"가 든다(몸 · 불 앞 칸 다음 · 첫 도구 앞) — 집터 값(서버 상태 `own.cost`)이 짐에 차면 C 키 한 번(사람 손) · 서버가 영토 안이라 거절하면
 //   가장 가까운 마을에서 멀어지는 쪽으로 걷고 다시 · 터가 서면(받은 사유지) '집터' 마일스톤. 재료 길은 종전 손(나무 · 바위 · 도구 문은 칸이 말한다 — `--panel-bot` 과 같이 쓴다).
 const OWN = argv.includes('--own');   // ★[T1120] 「지금 할 일」을 읽는 손(머리 주석)
+// ★[T1377 · T1368 회부 5] `--guide`(`--own --panel-bot` 과 같이) — 칸이 화살로 가리키는 자리(나무 · 바위 · 내 터)를 **실제로 따라간다**.
+//   종전 손은 칸이 '도구' 단계일 때만 칸을 따르고 재료는 화면에 보이는 소스를 제 차례로 찾았다(사람 손의 분이 아니었다).
+//   켜면 본판 차례가 칸 한 벌(`lib-onb-guide.guideAct` — 안내 글의 구조 · 화살 · 단추만 읽는다)로 바뀐다:
+//   물 · 먹기 · 쬐기 · 추우면 불 · 열매(몸) > 칸이 말한 한 수 > 내 움집 사다리 > 잠자리 · 불(칸 밖 일은 움집 뒤로).
+//   움집 첫 삽 전 곡괭이는 미리 안 만든다 — 터파기를 눌러 보고 서버 거절(`need`)이 칸에 뜨면 그것을 따른다(사람 손).
+const GUIDE = argv.includes('--guide') && OWN && PANELBOT;
+const { guideAct } = require('./lib-onb-guide');
 const CPORT = PB, ZPORT = PB + 10, IPORT = PB + 47;
-const TAG = `${SEASON}-${START}${PANELBOT ? '-panel' : ''}${OWN ? '-own' : ''}${CHIEF ? '-chief' : ''}${QFIX ? 'Q' : ''}${ECON_DAYS ? 'E' + ECON_DAYS : ''}${WARMDB ? 'L' + WARMDB : ''}`;
+const TAG = `${SEASON}-${START}${PANELBOT ? '-panel' : ''}${OWN ? '-own' : ''}${GUIDE ? '-guide' : ''}${CHIEF ? '-chief' : ''}${QFIX ? 'Q' : ''}${ECON_DAYS ? 'E' + ECON_DAYS : ''}${WARMDB ? 'L' + WARMDB : ''}`;
 const say = (s) => process.stdout.write(s + '\n');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!['spring', 'summer', 'winter', 'autumn'].includes(SEASON) || !['day', 'night'].includes(START)) { say('인자 오류'); process.exit(2); }
@@ -470,12 +481,12 @@ function inPoly(x, y) {   // 볼록 사각형(화면 → 월드 사영) — 부�
 // ── 촌장 문 ────────────────────────────────────────────────────────────────────
 //   두 고리 — 굳은 고리(문 + 24px: 절대 안 든다 · 이미 안이면 **지금보다 더 들어가지 않는다**) ·
 //   무른 고리(`KEEP` = 문 + 64px: 목표로 안 고르고 길은 비싸게 · 셀 중심 경로의 흔들림 여유).
-//   촌장 판은 고리가 없다(어디든 간다).
+//   촌장 판은 고리가 없다(어디든 간다). ★[T1377] `--guide` 도 없다 — 칸의 화살이 문 안(마을 곁 나무 · 바위)을 가리키면 사람은 거기로 간다(침범 수는 그대로 센다).
 let VILS = [];           // [{vid,name,ax,ay}] 존 로컬 앵커
 let keepCtx = [];
 let startInKeep = false;
 function keepPrep(from) {
-  keepCtx = CHIEF ? [] : VILS.map((v) => { const d = Math.hypot(from.x - v.ax, from.y - v.ay); return { vid: v.vid, ax: v.ax, ay: v.ay, hard: Math.min(C.GATE + 24, d - 8), soft: KEEP }; });
+  keepCtx = (CHIEF || GUIDE) ? [] : VILS.map((v) => { const d = Math.hypot(from.x - v.ax, from.y - v.ay); return { vid: v.vid, ax: v.ax, ay: v.ay, hard: Math.min(C.GATE + 24, d - 8), soft: KEEP }; });
   startInKeep = keepState(from.x, from.y) >= 1;
 }
 function keepState(x, y) { let st = 0; for (const v of keepCtx) { const d = Math.hypot(x - v.ax, y - v.ay); if (d < v.hard) return 2; if (d < v.soft) st = 1; } return st; }
@@ -483,7 +494,7 @@ const keepHit = (x, y) => keepState(x, y) >= 1;
 
 // ── 발: 길찾기 + 따라가기 ──────────────────────────────────────────────────────
 const dyn = new Set();   // 걸려 본 칸
-function obstacleCells() {
+function obstacleCells(tight) {   // ★[T1403] tight — 줄기 · 바위 반경만(여유 10px 0 · 숲 속 나무 곁 칸이 둘러싸여 닫히지 않게 · 사람은 나무 사이로 걷는다)
   const s = new Set();
   for (const r of RES) {
     let rad = 0;
@@ -493,7 +504,7 @@ function obstacleCells() {
     const c0 = cellOf(r);
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const c = ctr(c0.x + dx, c0.y + dy);
-      if (Math.hypot(c.x - r.x, c.y - r.y) < rad + 10) s.add(ck(c0.x + dx, c0.y + dy));   // 줄기가 칸 모서리에 서면 옆 칸 복도까지 먹는다
+      if (Math.hypot(c.x - r.x, c.y - r.y) < rad + (tight ? 0 : 10)) s.add(ck(c0.x + dx, c0.y + dy));   // 줄기가 칸 모서리에 서면 옆 칸 복도까지 먹는다
     }
   }
   return s;
@@ -506,6 +517,8 @@ function blockedCell(cx, cy) {
   if (k === 2 || (k === 1 && !startInKeep)) return true;
   return false;
 }
+//   ★[T1403] 설 자리 — 여유 둘레로 다 막혔으면(바위 · 나무가 빽빽한 곁) 줄기 · 바위 반경만으로 한 번 더 고른다(사람은 바위 곁에 붙어 선다). 끔(`--guide` 아님) = 종전 거르기 그대로.
+function openStand(gs) { const a = gs.filter((g) => !blockedCell(g.x, g.y)); if (a.length || !GUIDE) return a; const o0 = OBS; OBS = obstacleCells(true); const b = gs.filter((g) => !blockedCell(g.x, g.y)); OBS = o0; return b; }
 function planTo(from, goals) {
   const s = cellOf(from);
   const cand = goals.filter((g) => !blockedCell(g.x, g.y)).map((g) => ({ g, d: Math.hypot(g.x - s.x, g.y - s.y) })).sort((a, b) => a.d - b.d).slice(0, 5);
@@ -575,6 +588,9 @@ async function walkTo(goals, tol = 10) {
       const c0 = cellOf(from), freed = [];
       for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const k = ck(c0.x + dx, c0.y + dy); if (OLDBOT && WALLC.delete(k)) freed.push(['w', k]); if (dyn.delete(k)) freed.push(['d', k]); }
       pth = planTo(from, goals);
+      //   ★[T1403] 그래도 길이 없으면 — 장애 둘레를 좁혀(줄기 · 바위 반경만) 한 번 더 묻는다. 숲 속 화살 나무가 여유 둘레에 갇혀 `nopath` 가 나던 자(어촌2 다섯 판 · 손 걷기로 닿음).
+      //     끔(`--guide` 아님) = 종전 그대로. 걸려 본 칸(dyn)은 그대로 둔다(진짜 막힘이면 걸음이 다시 걸린다).
+      if (!pth && GUIDE) { const o0 = OBS; OBS = obstacleCells(true); pth = planTo(from, goals); if (pth) R.notes.push(`${tSec()}s [자] 장애 둘레를 좁혀 길을 찾음`); else OBS = o0; }
       if (!pth) { for (const [t, k] of freed) (t === 'w' ? WALLC : dyn).add(k); return { ok: false, reason: 'nopath' }; }
       R.notes.push(`${tSec()}s 갇힘 풀기 — 둘레 ${freed.length}칸`);
     }
@@ -641,7 +657,7 @@ const wantMet = (inv, want) => !!want && Object.keys(want).length > 0 && Object.
 // ★[T1146] 바위를 깎기만 한 타 — 그 타 뒤 서버가 "바위 깎는 중 x/4kg · 남은 돌 n" · "바위 — 돌 n개 떼어 냄 …"을 말했나(공지 기록 `__t511Log` · 읽기만). 사람은 이 말을 보고 계속 친다.
 const chipSaid = (t0) => ev((t) => (window.__t511Log || []).some((n) => n.t >= t && /^바위 (깎는 중|— 돌)/.test(n.x)), t0).catch(() => false);
 async function gatherRes(r, want) {   // ★[T1126] want = {품목: 수} — 짐이 채우면 그 타에 멈춘다(없으면 종전 — 소스가 사라질 때까지 · 14타)
-  const w = await walkTo(standAround(r.x, r.y, STAND).filter((g) => !blockedCell(g.x, g.y)), 10);
+  const w = await walkTo(openStand(standAround(r.x, r.y, STAND)), 10);
   if (!w.ok) { unreach.add(r.id); return { ok: false, reason: w.reason }; }
   await equipFor(r.t);
   const inv0 = (await state()).inv;
@@ -877,6 +893,14 @@ async function fetchOne(item, want) {   // ★[T1126] want — 칸이 말한 만
   const rs = visRes(src.res);
   const fc = src.forage ? forageCells(src.forage) : [];
   const cand = byDist(me, rs.map((r) => ({ r, p: r })).concat(fc.map((c) => ({ c, p: ctr(c.x, c.y) }))), (o) => o.p);
+  if (!cand.length && GUIDE) {   // ★[T1377] 화면에 없으면 화살이 데려갔던 자리로 먼저(사람의 기억 · fetchMissing 과 같은 손)
+    const res = item === 'wood' ? 'tree' : (item === 'stone' || item === 'pebble') ? 'rock' : null, m = res && arrowMem[res];
+    if (m && Math.hypot(m.x - me.x, m.y - me.y) >= 96) {
+      const w = await walkTo(standAround(m.x, m.y, 96).filter((g) => !blockedCell(g.x, g.y)), 20);
+      R.notes.push(`${tSec()}s [${CUR}] 화살이 데려갔던 ${res} 자리로 돌아감 ${w.ok ? '' : w.reason}`);
+      if (w.ok) return true;
+    }
+  }
   if (!cand.length) { if (PANELBOT && await tryGated([item])) return true; return explore(item); }   // ★[T1120] 맨손으로 못 따는 소스만 있으면 한 번 눌러 본다
   const o = cand[0].a;
   if (o.r) {
@@ -922,6 +946,16 @@ async function fetchMissing(need) {   // need = {item: n} — 모자란 것 중 
     for (const r of visRes(src.res)) { const d = Math.hypot(r.x - me.x, r.y - me.y); if (!best || d < best.d) best = { it, r, d }; }
     if (src.forage) for (const c of forageCells(src.forage)) { const p = ctr(c.x, c.y); const d = Math.hypot(p.x - me.x, p.y - me.y) + 64; if (!best || d < best.d) best = { it, c, d }; }
   }
+  //   ★[T1377] `--guide` — 화면에 없으면 칸 화살이 데려갔던 자리(전에 베고 캔 그 나무 · 바위 곁)로 먼저 돌아간다(사람의 기억 · 탐색보다 앞)
+  if (!best && GUIDE) {
+    for (const it of miss) {
+      const res = it === 'wood' ? 'tree' : it === 'stone' ? 'rock' : null, m = res && arrowMem[res];
+      if (!m || Math.hypot(m.x - me.x, m.y - me.y) < 96) continue;
+      const w = await walkTo(standAround(m.x, m.y, 96).filter((g) => !blockedCell(g.x, g.y)), 20);
+      R.notes.push(`${tSec()}s [${CUR}] 화살이 데려갔던 ${res} 자리로 돌아감 ${w.ok ? '' : w.reason}`);
+      if (w.ok) return true;
+    }
+  }
   if (!best) { if (PANELBOT && await tryGated(miss)) return true; return explore(miss.join('+')); }   // ★[T1120] 맨손으로 못 따는 소스만 있으면 한 번 눌러 본다
   if (best.r) {
     const t0 = Date.now();
@@ -941,22 +975,87 @@ async function claimStep() {
   const s = await state();
   if (!haveAll(s, cost)) return fetchMissing(cost);
   const n0 = await myClaimN();
+  //   ★[T1392] 켬 — 첫 집터는 선 자리를 가운데로 아홉 칸이다. 사람은 C 앞에 발밑 테두리(막힌 칸은 붉다)를 본다 — 막혔으면 막힌 쪽 반대로 세 칸 옮겨 다시 본다.
+  if (await firstLotOn()) {
+    //   ★[T1403] 안내 판 — 발밑 칸의 미리보기만 읽는다(옮긴 직후 앞 칸의 묵은 테두리를 보고 또 옮기던 자 · 클라 `lotPreview.key` = 그 미리보기의 칸)
+    let L = null; for (let i = 0; i < (GUIDE ? 12 : 6); i++) {
+      L = await ev((g) => {
+        if (typeof lotPreview === 'undefined' || !lotPreview) return null;
+        if (g && !(typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32))) return null;
+        return { cells: lotPreview.cells, gate: lotPreview.gate };
+      }, GUIDE).catch(() => null);
+      if (L) break; await sleep(250);
+    }
+    if (L && (L.cells.length || L.gate)) {
+      const me = await meL(); let mx = 0, my = 0; for (const [dx, dy] of L.cells) { mx += dx; my += dy; }
+      lotMiss = (lotMiss | 0) + 1;
+      const rot = [[1, 0], [0, 1], [-1, 0], [0, -1]][lotMiss % 4];
+      const ux = L.cells.length && (mx || my) ? -Math.sign(mx) : rot[0], uy = L.cells.length && (mx || my) ? -Math.sign(my) : rot[1];
+      R.legs.push({ t: tSec(), kind: 'lot-preview-blocked', cells: L.cells.length, gate: !!L.gate });
+      if (L.gate) return claimStep0Away(me);
+      if (GUIDE) {   // ★[T1403] 사람은 발밑을 보고 아홉 칸이 다 열린 땅(물 · 바위 · 도랑 없음)을 둘레에서 고른다 — 가까운 고리부터(여덟 칸까지) · 가까운 다섯으로 걷는다
+        const c0 = cellOf(me), open9 = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (terrBlocked(x + i, y + j) || HARDC.has(ck(x + i, y + j))) return false; return true; };
+        let cs = [];
+        for (let r = 1; r <= 8 && !cs.length; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = c0.x + dx, y = c0.y + dy; if (!blockedCell(x, y) && !lotTried.has(ck(x, y)) && open9(x, y)) cs.push({ x, y });
+        }
+        lotTried.add(ck(c0.x, c0.y));   // 지금 선 자리는 막혔다(다시 안 고른다)
+        if (cs.length) { const w = await walkTo(cs, 8); R.notes.push(`${tSec()}s [자] 아홉 칸 막힘 — 둘레 열린 자리 ${cs.length}곳 중 가까운 데로 ${w.ok ? '감' : '못 감 ' + w.reason}`); if (w.ok) return true; }
+      }
+      await walkTo(standAround(me.x + ux * 96, me.y + uy * 96, 32).filter((g) => !blockedCell(g.x, g.y)), 12);
+      return true;
+    }
+  }
   const k0 = await ev(() => (window.__notices || []).length).catch(() => 0);
   await press('KeyC');
   let n1 = n0; for (let i = 0; i < 12 && n1 === n0; i++) { await sleep(300); n1 = await myClaimN(); }
   if (n1 > n0) { const me = await meL(); mark('집터', { x: Math.round(me.x), y: Math.round(me.y), cost }); return true; }
   const nt = (await ev(() => (window.__notices || []).slice()).catch(() => [])).slice(Math.max(0, k0 - 2));
-  const why = nt.find((t) => /영토 안 집터는|사유지|겹칩니다|붙여서만|모서리/.test(t)) || '';
+  const why = nt.find((t) => /영토 안 집터는|사유지|겹칩니다|붙여서만|모서리|아홉 칸/.test(t)) || '';
   R.legs.push({ t: tSec(), kind: 'claim-refused', why: why.slice(0, 80) });
   if (/영토 안 집터는|겹칩니다/.test(why)) {   // 영토 안 · 남의 땅 — 가장 가까운 마을에서 멀어지는 쪽으로 열 칸
-    const me = await meL();
-    let v = null, bd = Infinity; for (const q of VILS) { const d = Math.hypot(me.x - q.ax, me.y - q.ay); if (d < bd) { bd = d; v = q; } }
-    const ux = v ? (me.x - v.ax) / (bd || 1) : 1, uy = v ? (me.y - v.ay) / (bd || 1) : 0;
-    await walkTo(standAround(me.x + ux * 320, me.y + uy * 320, 96).filter((g) => !blockedCell(g.x, g.y)), 20);
-    return true;
+    return claimStep0Away(await meL());
   }
+  if (/아홉 칸/.test(why)) return true;   // ★[T1392] 아홉 칸이 막혔다 — 다음 판에 미리보기를 보고 옮긴다
   skipUntil['집터'] = Date.now() + 60000;
   return false;
+}
+let lotMiss = 0; const lotTried = new Set(), outTried = new Set();   // ★[T1403] 미리보기가 막혔던 선 칸
+async function claimStep0Away(me) {
+  {
+    let v = null, bd = Infinity; for (const q of VILS) { const d = Math.hypot(me.x - q.ax, me.y - q.ay); if (d < bd) { bd = d; v = q; } }
+    const ux = v ? (me.x - v.ax) / (bd || 1) : 1, uy = v ? (me.y - v.ay) / (bd || 1) : 0;
+    if (!GUIDE) { await walkTo(standAround(me.x + ux * 320, me.y + uy * 320, 96).filter((g) => !blockedCell(g.x, g.y)), 20); return true; }
+    //   ★[T1403] 안내 판 — 사람은 초록 영토 외곽선(클라가 그리는 `simVillages[].b` — 바깥과 맞닿은 변)을 보고 가장 가까운 바깥으로 걷는다.
+    //     아홉 칸이 다 바깥이게 외곽선에서 두 칸 밖 칸을 목표로 · 가까운 차례(경로는 가까운 다섯을 묻는다 · 다리도 길이다).
+    const outs = await ev(() => {
+      const c = conns.get(window.__getPrimaryZoneId()), o = [];
+      if (c && c.simVillages) for (const v of c.simVillages) if (v.b) for (let i = 0; i < v.b.length; i += 3) {
+        const cx = v.cx + v.b[i], cy = v.cy + v.b[i + 1], m = v.b[i + 2];
+        if (m & 1) o.push([cx, cy - 2]); if (m & 2) o.push([cx + 2, cy]); if (m & 4) o.push([cx, cy + 2]); if (m & 8) o.push([cx - 2, cy]);
+      }
+      return o;
+    }).catch(() => []);
+    if (outs.length) {
+      //   ★[T1403 봇 20판 실측] 외곽선 두 칸 밖이 아직 문 안(오목한 영토 · 이웃 마을)이면 그 자리에서 같은 칸을 또 고르던 자 — 문을 본 선 칸 둘레(두 칸)는 다시 안 고른다
+      const c0 = cellOf(me); outTried.add(ck(c0.x, c0.y));
+      const near2 = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (outTried.has(ck(x + i, y + j))) return true; return false; };
+      const gs = openStand(outs.filter(([x, y]) => !near2(x, y)).map(([x, y]) => ({ x, y }))).sort((p, q) => Math.hypot(p.x - c0.x, p.y - c0.y) - Math.hypot(q.x - c0.x, q.y - c0.y)).slice(0, 40);
+      const w = gs.length ? await walkTo(gs, 12) : { ok: false, reason: 'none' };
+      R.notes.push(`${tSec()}s [자] 영토 밖 — 외곽선 바깥 ${gs.length}칸 중 가까운 데로 ${w.ok ? '감' : '못 감 ' + w.reason}`);
+      if (w.ok) return true;
+    }
+    //     외곽선이 없거나 못 가면 — 마을에서 멀어지는 쪽, 막혔으면 옆으로 틀어 돌아간다(45° 씩 · 같은 거리)
+    for (const deg of [0, 45, -45, 90, -90, 135, -135]) {
+      const a = deg * Math.PI / 180, vx = ux * Math.cos(a) - uy * Math.sin(a), vy = ux * Math.sin(a) + uy * Math.cos(a);
+      const gs = openStand(standAround(me.x + vx * 320, me.y + vy * 320, 96)); if (!gs.length) continue;
+      const w = await walkTo(gs, 20);
+      if (w.ok) { if (deg) R.notes.push(`${tSec()}s [자] 영토 밖 — 곧장 막혀 ${deg}° 틀어 돌아감`); return true; }
+    }
+    R.notes.push(`${tSec()}s [자] 영토 밖 — 일곱 쪽 다 못 감`);
+    return true;
+  }
 }
 
 // ★[T1120] 「지금 할 일」 읽기(훅 `__t1064Next` — 칸이 마지막에 그린 것 · 읽기만)
@@ -977,7 +1076,7 @@ async function tryGated(items) {
   if (!best) return false;
   triedGate.add(best.it);
   const t0 = Date.now();
-  const w = await walkTo(standAround(best.r.x, best.r.y, STAND).filter((g) => !blockedCell(g.x, g.y)), 10);
+  const w = await walkTo(openStand(standAround(best.r.x, best.r.y, STAND)), 10);
   if (w.ok) { await send({ type: 'gather', resId: best.r.id }); await sleep(1200); }   // ★우클릭 메뉴 "채굴"이 보내는 그 한 줄(맨손 — 서버가 거절한다)
   const n = await panelNow();
   R.legs.push({ t: tSec(), kind: 'try-gated', item: best.it, res: best.r.t, ok: w.ok, reason: w.reason || null, sec: +((Date.now() - t0) / 1000).toFixed(1), panel: n ? `${n.stage}:${n.item}` : null });
@@ -1001,6 +1100,88 @@ async function followPanel(n) {
   }
   const mk = st.make && Z.RECIPES[st.make] && Z.RECIPES[st.make].cost;   // ★[T1126] 칸이 말한 만들 것의 레시피 — 그만큼 차면 멈춘다
   return fetchOne(st.what, mk ? { [st.what]: mk[st.what] || 1 } : null);   // fetch(맨손 줍기) · gather(손에 든 도구로 캐기) — 그 품목을 가장 가까운 소스에서
+}
+
+// ★[T1377] 칸 한 수(`guideAct`)를 손으로 — 화살 자리로 걸어가 그것을 E · 단추 · 터 안으로.
+//   화살 자리(절대)는 존 로컬로 옮긴다(`A2L`). 그 자리에 선 개체(나무 · 바위)는 화면이 보여 주는 것(`RES`)에서 화살 끝에 가장 가까운 것.
+//   맨손이면 그 개체를 눌러 본다(서버 거절 → 칸이 도구 막힘을 잇는다). 같은 화살에 세 번 못 닿으면 그 품목은 종전 손(`fetchOne`)으로 넘긴다.
+const guideTries = new Map();
+const arrowMem = {};   // ★[T1377] 화살이 데려가 실제로 베고 캔 자리(종 → 존 로컬)
+let guideSig = '';
+async function guideStep(a) {
+  if (!a) return false;
+  { const sig = `${a.do}:${a.res || a.why || (a.step && a.step.what) || ''}`; if (sig !== guideSig) { guideSig = sig; say(`  ▷ ${(tSec() / 60).toFixed(2)}분  칸 ${sig}`); } }
+  (R.guide || (R.guide = [])).push({ t: tSec(), do: a.do, res: a.res || null, why: a.why || null, target: a.target ? { x: Math.round(a.target.x), y: Math.round(a.target.y) } : null });
+  if (a.do === 'tool') return followPanel(_pnLast);
+  if (a.do === 'claim') return claimStep();
+  if (a.do === 'hut') return hutStep();
+  if (a.do === 'small_hut') return smallHutStep();   // ★[T1392] 칸의 단추 — 간이 움집 터파기
+  if (a.do === 'hut_adv') return hutAdvStep();       // ★[T1392] 칸의 단추 — 움집 올리기
+  if (a.do === 'craft_item') {                       // ★[T1392] 칸이 말한 중간재 — 제작 창 한 번
+    const s0 = await state(), n0 = s0.inv[a.what] || 0;
+    if (!(await craft('craft_item', a.what, (q) => (q.inv[a.what] || 0) > n0))) R.notes.push(`${tSec()}s [칸] 제작 ${a.what} 안 됨`);
+    return true;
+  }
+  const tl = A2L(a.target);
+  if (a.do === 'reed') {                             // ★[T1392] 칸의 화살 — 갈대 자리(풀 · 맨손 E)
+    const w = await walkTo(openStand(standAround(tl.x, tl.y, 40)), 16);
+    if (!R.milestones['안내 자리(갈대)'] && w.ok) mark('안내 자리(갈대)');
+    if (!w.ok) R.notes.push(`${tSec()}s [칸] 갈대 자리에 못 감 ${w.reason}`);
+    return fetchOne('fiber', a.want || null);
+  }
+  if (a.do === 'goto') {
+    //   터 안으로 — 터 칸(개인 사유지는 한 칸일 수 있다) 그 자체를 목표로 · 작은 허용(칸 안에 서야 "터 안"이다) · 막혔으면 둘레
+    const c0 = cellOf(tl);
+    dyn.delete(ck(c0.x, c0.y));   // 걸려 본 칸 표가 제 터 칸을 막고 있으면 푼다(터는 서 있던 칸이다)
+    let w = blockedCell(c0.x, c0.y) ? { ok: false, reason: 'blocked' } : await walkTo([c0], 6);
+    if (!w.ok) w = await walkTo(openStand(standAround(tl.x, tl.y, 40)), 20);
+    const _wk = a.why === 'build' ? '내 터' : (a.why === 'site' ? '움집터' : '빈터');   // ★[T1392] 움집터(올리러 가는 곳)
+    if (!R.milestones[`안내 자리(${_wk})`] && w.ok) mark(`안내 자리(${_wk})`);
+    if (!w.ok) R.notes.push(`${tSec()}s [칸] 화살 자리(${a.why})에 못 감 ${w.reason}`);
+    else {   // 닿았는데 칸이 아직 화살을 주면(터 밖) — 그 자리 · 칸을 적는다(자 진단)
+      const me = await meL(); const pn = await panelNow();
+      if (pn && pn.target) { R.notes.push(`${tSec()}s [칸] 화살 자리(${a.why}) 닿음 · 칸은 아직 화살 — 나 ${Math.round(me.x)},${Math.round(me.y)} · 목표 ${Math.round(tl.x)},${Math.round(tl.y)} · 칸 ${c0.x},${c0.y} 막힘 ${blockedCell(c0.x, c0.y)}`); say(`  ▷ ${(tSec() / 60).toFixed(2)}분  터 곁인데 칸이 화살(나 ${Math.round(me.x - tl.x)},${Math.round(me.y - tl.y)})`); }
+    }
+    return true;
+  }
+  // gather — 화살 끝의 나무 · 바위
+  const k = `${a.res}:${Math.round(tl.x)}:${Math.round(tl.y)}`, n = (guideTries.get(k) || 0) + 1; guideTries.set(k, n);
+  const cost = await ev(() => (window.__onbState && window.__onbState.own && window.__onbState.own.cost) || null).catch(() => null);
+  const want = a.want || (cost && cost[a.item] ? { [a.item]: cost[a.item] } : null);   // ★[T1392] 칸이 말한 수(움집 재료)가 먼저
+  if (n > 6) { R.notes.push(`${tSec()}s [칸] 화살 자리 ${a.res} 여섯 번 못 닿음 — 종전 손`); return fetchOne(a.item, want); }
+  await look();
+  //   화살 끝 둘레(160px)의 같은 종 개체 — 화살 끝에 가까운 차례(사람도 막힌 나무 곁 나무를 벤다) · 못 가 본 것은 뺀다
+  const near = () => RES.filter((r) => r.on && r.t === a.res && !unreach.has(r.id) && Math.hypot(r.x - tl.x, r.y - tl.y) <= 160)
+    .sort((p, q) => Math.hypot(p.x - tl.x, p.y - tl.y) - Math.hypot(q.x - tl.x, q.y - tl.y));
+  let cs = near();
+  if (!cs.length) {
+    const w = await walkTo(openStand(standAround(tl.x, tl.y, STAND + 24)), 16);
+    if (!w.ok) { R.notes.push(`${tSec()}s [칸] 화살 자리(${a.res})에 못 감 ${w.reason}`); say(`  ▷ ${(tSec() / 60).toFixed(2)}분  화살 자리 못 감(${w.reason})`); }
+    else { await look(); cs = near(); if (!cs.length) R.notes.push(`${tSec()}s [칸] 화살 끝에 ${a.res} 가 안 보인다`); }
+  }
+  //   화살 끝 셋이 다 막혔으면 — 화면에 보이는 같은 종 중 나에게 가까운 다섯(사람은 길이 나는 나무로 간다)
+  const me0 = await meL();
+  const more = RES.filter((r) => r.on && r.t === a.res && !unreach.has(r.id) && !cs.slice(0, 3).includes(r))
+    .sort((p, q) => Math.hypot(p.x - me0.x, p.y - me0.y) - Math.hypot(q.x - me0.x, q.y - me0.y)).slice(0, 5);
+  for (const r of cs.slice(0, 3).concat(more)) {
+    if (gatedOut(r)) {   // 맨손 — 그 개체를 한 번 눌러 본다(서버 거절 → 칸)
+      const w = await walkTo(openStand(standAround(r.x, r.y, STAND)), 10);
+      if (!w.ok) { unreach.add(r.id); R.notes.push(`${tSec()}s [칸] 화살 끝 ${a.res} 곁에 못 섬 ${w.reason}`); continue; }
+      if (!R.milestones[`안내 자리(${a.res === 'tree' ? '나무' : '바위'})`]) mark(`안내 자리(${a.res === 'tree' ? '나무' : '바위'})`, { d: Math.round(Math.hypot(r.x - tl.x, r.y - tl.y)), alt: !cs.includes(r) });
+      await send({ type: 'gather', resId: r.id }); await sleep(1200);
+      return true;
+    }
+    const t0 = Date.now();
+    const g = await gatherRes(r, want);
+    R.legs.push({ t: tSec(), kind: 'guide-gather', item: a.item, res: r.t, ok: g.ok, d: g.d || null, reason: g.reason || null, hits: g.hits || 0, chip: g.chip || 0, sec: +((Date.now() - t0) / 1000).toFixed(1) });
+    if (!g.ok) continue;
+    arrowMem[a.res] = { x: r.x, y: r.y };
+    if (!R.milestones[`안내 자리(${a.res === 'tree' ? '나무' : '바위'})`]) mark(`안내 자리(${a.res === 'tree' ? '나무' : '바위'})`, { d: Math.round(Math.hypot(r.x - tl.x, r.y - tl.y)), alt: !cs.includes(r) });
+    guideTries.set(k, 0);
+    return true;
+  }
+  R.notes.push(`${tSec()}s [칸] 화살 끝 · 둘레 ${a.res} 다 못 닿음`); say(`  ▷ ${(tSec() / 60).toFixed(2)}분  화살 끝 · 둘레 ${a.res} 못 닿음`);
+  return true;
 }
 
 // ── 불·쉼·집 ─────────────────────────────────────────────────────────────────
@@ -1056,9 +1237,41 @@ const toolHas = (s, t) => (s.tools || []).some((x) => x.type === t && x.d > 0);
 // ★[T1186] 곡괭이 · 도끼 재료는 서버 레시피 표(`Z.RECIPES` — 같은 손잡이 env 로 읽은 같은 정본)에서 — 손으로 적은 돌 5 · 2 를 걷었다(끔이면 그 값 그대로)
 const PICK_COST = Object.assign({}, Z.RECIPES.pickaxe.cost), AXE_COST = Object.assign({}, Z.RECIPES.axe.cost);
 const haveAll = (s, c) => Object.entries(c).every(([k, v]) => (s.inv[k] || 0) >= v);
+// ★[T1392] 켬(welcome `uiCfg.firstLot`) — 간이 움집은 칸이 차례를 정한다(이 사다리의 6×4 수를 안 쓴다)
+let FIRSTLOT = null;
+async function firstLotOn() { if (FIRSTLOT === null) FIRSTLOT = !!(await ev(() => !!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot)).catch(() => false)); return FIRSTLOT; }
+async function mySiteNow() {
+  await look();
+  const who = await ev(() => myPlayerId || myUsername).catch(() => null);
+  return BLDS.find((q) => q.type === 'hut_site' && q.owner === who) || null;
+}
+async function smallHutStep() {
+  const me = await meL();
+  await send({ type: 'hut_start', kind: 'small', atX: me.x, atY: me.y });   // ★칸 단추 · 건축 판 간이 움집 터파기가 보내는 그 한 줄(존 로컬)
+  for (let i = 0; i < 10 && !site; i++) { await sleep(300); const b = await mySiteNow(); if (b) site = { id: b.id, x: b.x, y: b.y, small: true }; }
+  if (site) mark('움집터(① 굴착)', { small: true }); else R.notes.push(`${tSec()}s 간이 움집 터파기 실패`);
+  return true;
+}
+async function hutAdvStep() {
+  if (!site) { const b = await mySiteNow(); if (b) site = { id: b.id, x: b.x, y: b.y, small: !!b.small }; }
+  if (!site) return false;
+  const b0 = BLDS.find((q) => q.id === site.id); const stage = b0 ? (b0.stage | 0) : 0;
+  await send({ type: 'hut_advance', buildingId: site.id });   // ★칸 단추 · 움집터 클릭이 보내는 그 한 줄
+  for (let i = 0; i < 10; i++) {
+    await sleep(300); await look();
+    const nb = BLDS.find((q) => q.id === site.id);
+    if (!nb) { if (BLDS.some((q) => q.type === 'hut' && Math.hypot(q.x - site.x, q.y - site.y) < 96)) { mark('움집 완공', { small: !!site.small }); site.done = true; if (!R.milestones['첫 잠자리']) mark('첫 잠자리', { how: '내 움집(완공)' }); } break; }
+    if ((nb.stage | 0) > stage) { mark(`움집 ${['', '①', '②', '③', '④'][stage + 1]} 단계`); break; }
+  }
+  return true;
+}
 async function hutStep() {
+  if (GUIDE && await firstLotOn()) {   // ★[T1392] 잠자리 일감이 여기로 떨어져도 칸이 말한 한 수를 따른다(6×4 사다리 0)
+    const a = guideAct(_pnLast || await panelNow());
+    return (a && a.do !== 'hut') ? guideStep(a) : false;
+  }
   const s = await state();
-  if (!toolHas(s, 'pickaxe') && !site) {
+  if (!toolHas(s, 'pickaxe') && !site && !GUIDE) {   // ★[T1377] `--guide` 는 곡괭이를 미리 안 만든다(터파기 거절 → 칸)
     if (haveAll(s, PICK_COST)) { if (await craft('craft', 'pickaxe', (q) => toolHas(q, 'pickaxe'))) mark('곡괭이(손 제작)'); return true; }   // ★[T1186] 레시피 표 그대로(돌 규칙 켬 = 날 kg 을 담는 덩이 · 끔 = 종전 돌 5)
     return fetchMissing(PICK_COST);
   }
@@ -1066,19 +1279,26 @@ async function hutStep() {
     await look();
     const me = await meL(); const c0 = cellOf(me);
     let pick = null;
-    for (let r = 0; r <= 5 && !pick; r++) for (let dy = -r; dy <= r && !pick; dy++) for (let dx = -r; dx <= r && !pick; dx++) {
+    //   ★[T1377] `--guide` — 남의 땅(화면에 그려진 사유지 · 마을 땅)은 움집 자리에서 뺀다(서버 거절 "남의 땅에는 지을 수 없습니다" — 사람은 땅 테두리를 본다)
+    const others = GUIDE ? await ev(() => { const c = conns.get(window.__getPrimaryZoneId()); const me = myPlayerId || myUsername; const out = []; if (c && c.claims) for (const cl of c.claims.values()) if (cl.ownerPid !== me) out.push([cl.x, cl.y, cl.w, cl.h]); return out; }).catch(() => []) : [];
+    const onOthers = (px, py) => others.some(([x, y, w, h]) => px >= x && px < x + w && py >= y && py < y + h);
+    const RMAX = GUIDE ? 12 : 5, DMAX = GUIDE ? 400 : 180;   // ★[T1377] `--guide` — 터 곁 400px 안에서 고르고, 멀면 그 곁까지 걸어가 같은 수에 판다(터를 떠났다 칸에 끌려 되돌아오는 되풀이 0)
+    for (let r = 0; r <= RMAX && !pick; r++) for (let dy = -r; dy <= r && !pick; dy++) for (let dx = -r; dx <= r && !pick; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
       const cx = c0.x + dx, cy = c0.y + dy, cc = ctr(cx, cy);
-      if (Math.hypot(cc.x - me.x, cc.y - me.y) > 180 || keepHit(cc.x, cc.y)) continue;
+      if (Math.hypot(cc.x - me.x, cc.y - me.y) > DMAX || keepHit(cc.x, cc.y)) continue;
       let okk = true;
-      for (let x = cx - 4; x <= cx + 3 && okk; x++) for (let y = cy - 3; y <= cy + 2 && okk; y++) if (terrBlocked(x, y)) okk = false;
+      for (let x = cx - 4; x <= cx + 3 && okk; x++) for (let y = cy - 3; y <= cy + 2 && okk; y++) if (terrBlocked(x, y) || (others.length && onOthers(ctr(x, y).x, ctr(x, y).y)) || hutBad.has(ck(x, y))) okk = false;
       for (const b of BLDS) { const bc = cellOf(b); if (bc.x >= cx - 4 && bc.x <= cx + 3 && bc.y >= cy - 3 && bc.y <= cy + 2) okk = false; }
       if (okk) pick = { cx, cy, cc };
     }
-    if (!pick) { const w = await walkTo(standAround(me.x + 160, me.y + 96, 48), 20); void w; return true; }
+    if (!pick) { if (GUIDE) { hutMiss = (hutMiss | 0) + 1; R.notes.push(`${tSec()}s [움집] 터 곁에 움집 자리 없음(${hutMiss})`); }
+      const k = GUIDE ? (hutMiss % 4) : 0, dir = [[160, 96], [-160, 96], [-160, -96], [160, -96]][k];
+      const w = await walkTo(standAround(me.x + dir[0], me.y + dir[1], 48), 20); void w; return true; }
+    if (GUIDE && Math.hypot(pick.cc.x - me.x, pick.cc.y - me.y) > 180) { const w = await walkTo(standAround(pick.cc.x, pick.cc.y, 120).filter((g) => !blockedCell(g.x, g.y)), 16); if (!w.ok) { dyn.add(ck(pick.cx, pick.cy)); return true; } }
     await send({ type: 'hut_start', atX: pick.cc.x, atY: pick.cc.y });   // ★건축 모드 커서 배치가 보내는 그 한 줄(존 로컬)
     for (let i = 0; i < 10 && !site; i++) { await sleep(300); await look(); const b = BLDS.find((q) => q.type === 'hut_site' && Math.hypot(q.x - pick.cc.x, q.y - pick.cc.y) < 96); if (b) site = { id: b.id, x: b.x, y: b.y }; }
-    if (site) mark('움집터(① 굴착)'); else { R.notes.push(`${tSec()}s hut_start 실패`); dyn.add(ck(pick.cx, pick.cy)); }
+    if (site) mark('움집터(① 굴착)'); else { const pn = GUIDE ? await panelNow() : null; R.notes.push(`${tSec()}s hut_start 실패${pn && pn.stage === 'tool' ? ` — 칸 「${pn.item}」` : ''}`); if (!(pn && pn.stage === 'tool')) { dyn.add(ck(pick.cx, pick.cy)); if (GUIDE) for (let x = pick.cx - 4; x <= pick.cx + 3; x++) for (let y = pick.cy - 3; y <= pick.cy + 2; y++) hutBad.add(ck(x, y)); } }   // ★[T1377] 서버가 그 자리를 거절했다(밭 · 마당 등 자 거울 밖 막힘) — 그 발자국 전체를 다음 고르기에서 뺀다
     return true;
   }
   const b = BLDS.find((q) => q.id === site.id) || (await look(), BLDS.find((q) => q.id === site.id));
@@ -1118,6 +1338,8 @@ async function hutStep() {
 
 // ── 몸 표본(5초) · 1단계 넘김 ───────────────────────────────────────────────────
 let _sampling = false, _frPrev = null;
+let _pnLast = null, panelSig = '', hutMiss = 0;
+const hutBad = new Set();   // ★[T1377] 서버가 거절한 움집 발자국 칸   // ★[T1377] 칸이 마지막에 그린 것(본판 차례가 갱신)
 async function sampleOnce() {
   if (_sampling || !T0) return; _sampling = true;
   try {
@@ -1149,7 +1371,7 @@ async function sampleOnce() {
   const upC = FB.waitUp(cen, /central server up on/, { name: 'central' });
   if (WARMDB) {   // ① 산 세계 — 줄인 하루로 n 초 돌리고 내린다(같은 DB)
     const z1 = boot('zone-warm', 'zone.js', { PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
-      VILLAGE_MAX: '4', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: '500' });
+      ...ZONE_VILLAGE_ENV, ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: '500' });
     const u1 = await FB.waitUp(z1, /zone server up on/, { name: 'zone-warm', capMs: 300000 });
     if (!u1.ok) { say('데우기 존 기동 실패'); process.exit(1); }
     await sleep(WARMDB * 1000);
@@ -1158,7 +1380,7 @@ async function sampleOnce() {
     say(`  산 세계 — 줄인 하루(0.5초)로 ${WARMDB}초 살고 내렸다(같은 DB로 보통 존을 다시 띄운다)`);
   }
   const zon = boot('zone', 'zone.js', { PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
-    VILLAGE_MAX: '4', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', ...(OWN ? { T1341_OWN_HOUSE: '1' } : {}) });
+    ...ZONE_VILLAGE_ENV, ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', ...(OWN ? { T1341_OWN_HOUSE: '1' } : {}) });
   const upZ = FB.waitUp(zon, /zone server up on/, { name: 'zone', capMs: 300000 });
   const a = await upC, b = await upZ;
   if (!a.ok || !b.ok) { say(`기동 실패 central=${a.ok} zone=${b.ok} ${a.why || ''} ${b.why || ''}`); process.exit(1); }
@@ -1364,7 +1586,7 @@ async function sampleOnce() {
   //   ★순서는 사람의 판단 한 벌이다(자 안의 약속 · 보고에 적는다): 물(갈증 < 65 · 첫 물) > 먹기(첫 밥 · 허기 < 75) >
   //     불 곁 쬐기(추위 1단계 이상 · 불이 있으면) > 추우면 불부터 > 열매(첫 밥 전 · 허기 < 55 이고 먹을 게 없으면) >
   //     첫 도구 > 첫 불 > 첫 잠자리(보이는 공용 쉼터 · 문 밖이면) > 내 움집 사다리.
-  const NEEDS = [
+  const NEEDS0 = [
     { key: '물', when: (s) => !R.milestones['물'] || s.g.thirst < 65, run: () => goDrink(!R.milestones['물']) },
     { key: '먹기', when: (s, x) => x.foods.length && (!R.milestones['첫 밥'] || s.g.hunger < 75), run: async (s, x) => {
       const it = x.foods.sort((p, q) => (FOOD[q].hunger || 0) - (FOOD[p].hunger || 0))[0];
@@ -1387,13 +1609,23 @@ async function sampleOnce() {
     { key: '잠자리', when: () => !R.milestones['첫 잠자리'], run: () => sleepStep() },
     { key: '움집', when: () => !(site && site.done), run: () => hutStep() },   // 쉼터를 찾은 뒤에도 셋째 단(내 움집)이 어디까지 가나
   ];
+  // ★[T1377] `--guide` — 칸 한 벌이 차례를 정한다(몸 넷은 그대로 앞)
+  const NEEDS = !GUIDE ? NEEDS0 : [
+    ...NEEDS0.filter((n) => ['물', '먹기', '쬐기', '열매'].includes(n.key) || (n.key === '불' && NEEDS0.indexOf(n) < 5)),
+    { key: '칸', when: () => !!guideAct(_pn), run: () => guideStep(guideAct(_pn)) },
+    { key: '움집', when: () => !!site && !site.done, run: () => hutStep() },
+    { key: '잠자리', when: () => !R.milestones['첫 잠자리'] && !!(site && site.done), run: () => sleepStep() },
+    { key: '불', when: () => !R.milestones['첫 불'] && !!(site && site.done), run: () => makeFire() },
+  ];
   let _pn = null;   // ★[T1120] 이번 차례에 칸이 말한 것
   const panelFirst = new Set();
   while (!timeUp()) {
+    if (GUIDE && site && site.done) { R.notes.push(`${tSec()}s [칸] 움집 완공 — 판 끝(--guide · 온보딩의 끝까지 잰다)`); break; }   // ★[T1377] 온보딩 끝(움집 완공)에 닿으면 판을 닫는다(남은 분은 재는 것이 없다)
     let did = false;
     try {
       if (PANELBOT) {
-        _pn = await panelNow();
+        _pn = await panelNow(); _pnLast = _pn;
+        if (GUIDE) { const ps = _pn ? `${_pn.stage}:${_pn.item}${_pn.target ? '→' : ''}` : '없음'; if (ps !== panelSig) { panelSig = ps; say(`  ▣ ${(tSec() / 60).toFixed(2)}분  칸 ${ps}`); (R.panelSeq || (R.panelSeq = [])).push({ t: tSec(), ps }); } }
         if (_pn && _pn.stage === 'tool' && _pn.item && !panelFirst.has(_pn.item)) {   // 칸이 새 막힘 한 칸을 처음 말한 순간(분 · 사진)
           panelFirst.add(_pn.item);
           (R.panelFirst || (R.panelFirst = [])).push({ t: tSec(), item: _pn.item, guide: _pn.guide, step: _pn.step });

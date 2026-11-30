@@ -1,7 +1,63 @@
 // @@split:32-m-render — M — 건축 배치 판정·고스트·진행바 (T51 2차 분할 ① · 파일명은 분할 전 슬롯 이름 그대로)
+  // ★[T1423 ⓐ] 못 놓는 칸(절대 칸) — 서버 `_t1423NoBuild` 와 같은 답: 다리 칸(`isBridgeAtAbs` — 걸음 예측 미러) · 물(`isWaterAtAbs` — 같은 미러) · 다리 머리(서버가 준 ㉮ 칸 줄)
+  function _t1423NoAt(ax, ay) {
+    if (!_t1423NoAbs.on) return false;
+    const wx = ax * 32 + 16, wy = ay * 32 + 16;
+    return isBridgeAtAbs(wx, wy) || isWaterAtAbs(wx, wy) || _t1423NoAbs.has(ax + ',' + ay);
+  }
+  // ★[T1440] 고스트 조각을 서버에 묻는다(절대 칸 → 존 로컬로 접어 보낸다 · 열쇠가 바뀌면 150ms 마다 한 번) — 답이 지금 열쇠의 것이면 돌려준다
+  function _t1440Ask(q) {
+    if (!_t1440P.on) return null;
+    const c = conns.get(primaryZoneId), ox = Math.round(((c && c.meta && c.meta.worldOffsetX) || 0) / 32), oy = Math.round(((c && c.meta && c.meta.worldOffsetY) || 0) / 32);
+    const L = Object.assign({}, q);
+    for (const k of ['cx', 'x0', 'x1']) if (typeof L[k] === 'number') L[k] -= ox;
+    for (const k of ['cy', 'y0', 'y1']) if (typeof L[k] === 'number') L[k] -= oy;
+    const key = [L.what, L.cx, L.cy, L.side, L.x0, L.y0, L.x1, L.y1].join(':'), now = Date.now();   // [T1310 클라 시계] 보내는 간격만
+    if (key !== _t1440P.key && now - _t1440P.at >= 150) { _t1440P.key = key; _t1440P.at = now; sendPrimary(Object.assign({ type: 't1440_peek', key }, L)); }
+    return _t1440P.stKey === key ? _t1440P.st : null;
+  }
+  // ★[T1441 ①] 고스트가 덮는 칸이 남의 마을 땅인가 — 서버에 묻는다(같은 술어 · 존 로컬로 접어 보낸다 · 열쇠가 바뀌면 150ms 마다 한 번) · 답 = 마을 이름 · '' · 아직 모름 null
+  function _t1441Ask(q) {
+    if (!_t1441P.on) return null;
+    const c = conns.get(primaryZoneId), ox = Math.round(((c && c.meta && c.meta.worldOffsetX) || 0) / 32), oy = Math.round(((c && c.meta && c.meta.worldOffsetY) || 0) / 32);
+    const L = Object.assign({}, q);
+    for (const k of ['cx', 'x0', 'x1']) if (typeof L[k] === 'number') L[k] -= ox;
+    for (const k of ['cy', 'y0', 'y1']) if (typeof L[k] === 'number') L[k] -= oy;
+    const key = [L.cx, L.cy, L.side, L.x0, L.y0, L.x1, L.y1].join(':'), now = Date.now();   // [T1310 클라 시계] 보내는 간격만
+    if (key !== _t1441P.key && now - _t1441P.at >= 150) { _t1441P.key = key; _t1441P.at = now; sendPrimary(Object.assign({ type: 't1441_peek', key }, L)); }
+    return _t1441P.vKey === key ? _t1441P.vil : null;
+  }
+  function _t1441Say(v, x, y) {
+    if (!v) return;
+    ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a7a';
+    ctx.fillText(`${v} 땅입니다 — 그 마을 사람만 지을 수 있습니다`, x, y);
+    ctx.restore();
+  }
+  //   그 답을 고스트 위에 한 줄로 — 'road' 주인 없는 땅의 길 위(누구든 치운다 · 노란 글) · 'closing' 길이 지나는 칸(닫는 조각 · 붉은 글) ·
+  //   'others' 마을 건물이 남의 사유지로 길을 낸다(주황 글) · 'refuse' NPC 마을이 안 짓는 자리(붉은 글) · 'checking' 확인 중(흰 글)
+  const _T1440_SAY = {
+    road: ['#ffd479', '여기는 길입니다 — 사유지가 아닌 땅의 길 위에 세운 것은 누구든 치울 수 있습니다'],
+    closing: ['#ff8a7a', '길이 지나는 칸입니다 — 여기에 세운 막는 것은 길을 닫는 조각이 됩니다'],
+    others: ['#ffb070', '여기에 지으면 길이 남의 사유지를 지나게 됩니다'],
+    refuse: ['#ff8a7a', '마을은 이 자리에 짓지 않습니다 — 길이 사유지를 지나야 합니다'],
+    checking: ['#ffffff', '길 확인 중'],
+  };
+  function _t1440Say(st, x, y) {
+    const t = _T1440_SAY[st]; if (!t) return;
+    ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = t[0];
+    ctx.fillText(t[1], x, y);
+    ctx.restore();
+  }
   // 14.54-d: 배치 사전 체크 — 빨간 ghost 표시용
   function isPlacementBlocked(itemType, cx, cy, dir) {
     const floorN = myFloor || 0;
+    if (_t1423NoAbs.on) {   // ★[T1423 ⓐ] 칸 건물 = 그 칸 · 벽 · 문 = 변을 낀 두 칸(서버 `_tryBuildAt` 그 자리)
+      if (itemType === 'item_wall' || itemType === 'item_door') {
+        const ux = dir === 'W' ? cx - 1 : cx, uy = dir === 'S' ? cy + 1 : cy, side = (dir === 'E' || dir === 'W') ? 'E' : 'N';
+        if (_t1423NoAt(ux, uy) || (side === 'N' ? _t1423NoAt(ux, uy - 1) : _t1423NoAt(ux + 1, uy))) return true;
+      } else if (_t1423NoAt(cx, cy)) return true;
+    }
     // 1) 다른 사람 사유지 안인지
     const cellWx = cx * 32 + 16, cellWy = cy * 32 + 16;
     for (const c of conns.values()) {
@@ -61,6 +117,48 @@
     }
     return false;
   }
+  // ★★[T1392 · ★재민 11-19 "첫 땅은 무조건 3x3 단위로만"] 첫 집터 아홉 칸 미리보기 — C 를 누르기 전 선 자리를 가운데로 한 3×3 테두리(막힌 칸은 붉게).
+//   판정은 서버 한 벌(`lot_probe` → `lot_preview` · `_t1392Check` — 남의 땅 · 물 · 바위 · 마을 시설 · 건물 · 영토 문)이다 — 클라는 칸을 옮길 때 묻고 받은 대로 그린다(재계산 0).
+//   켬(welcome `uiCfg.firstLot`)이고 내 살아 있는 개인 칸이 0 일 때만(첫 등록) — 끔 = 이 함수가 곧바로 돌아간다(그림 · 메시지 0).
+  let lotPreview = null, _lotProbeKey = '', _lotProbeAt = 0;
+  function lotPreviewWho() { return (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null; }
+  function lotPreviewWant() {
+    if (!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot)) return false;
+    const who = lotPreviewWho(); if (!who) return false;
+    for (const c of conns.values()) for (const cl of (c.claims ? c.claims.values() : [])) if (cl && cl.ownerPid === who && cl.kind === 'personal' && (cl.state || 'active') !== 'free') return false;
+    return true;
+  }
+  function lotPreviewOnMsg(msg, c) {
+    if (!msg || !msg.first) { lotPreview = null; return; }
+    const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
+    lotPreview = { x0: msg.cx * 32 + ox, y0: msg.cy * 32 + oy, side: msg.side | 0 || 3, cells: msg.cells || [], gate: msg.gate || null, cost: msg.cost || null,
+      key: Math.floor((msg.cx * 32 + ox) / 32) + ',' + Math.floor((msg.cy * 32 + oy) / 32) };
+  }
+  function drawLotPreview() {
+    if (!lotPreviewWant()) { lotPreview = null; _lotProbeKey = ''; return; }
+    if (typeof myAbsPredicted === 'undefined' || !myAbsPredicted) return;
+    const k = Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32), now = Date.now();   // [T1310 클라 시계] 미리보기 다시 묻기 간격(클라만의 간격 · 서버 시각과 안 견준다)
+    if (k !== _lotProbeKey || (now - _lotProbeAt > 1000 && (!lotPreview || lotPreview.key !== k))) { _lotProbeKey = k; _lotProbeAt = now; sendPrimary({ type: 'lot_probe' }); }
+    const L = lotPreview; if (!L || L.key !== k) return;
+    const h = (L.side - 1) / 2, cx0 = Math.floor(L.x0 / 32), cy0 = Math.floor(L.y0 / 32);
+    const myIso0 = w2i(myAbsPredicted.x, myAbsPredicted.y);
+    const pt = (cx2, cy2) => { const i = w2i(cx2 * 32, cy2 * 32); return { x: i.x - myIso0.x + W / 2, y: i.y - myIso0.y + H / 2 - (myFloor || 0) * FLOOR_HEIGHT }; };
+    const bad = new Map(); for (const [dx, dy, why] of L.cells) bad.set(dx + ',' + dy, why);
+    ctx.save();
+    for (let dy = -h; dy <= h; dy++) for (let dx = -h; dx <= h; dx++) {
+      const x = cx0 + dx, y = cy0 + dy, a = pt(x, y), b = pt(x + 1, y), c2 = pt(x + 1, y + 1), d = pt(x, y + 1), blk = bad.has(dx + ',' + dy);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(d.x, d.y); ctx.closePath();
+      ctx.fillStyle = blk ? 'rgba(220,70,60,0.30)' : (L.gate ? 'rgba(220,150,60,0.12)' : 'rgba(240,198,116,0.10)'); ctx.fill();
+      if (blk) { ctx.strokeStyle = 'rgba(230,90,80,0.95)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    const p1 = pt(cx0 - h, cy0 - h), p2 = pt(cx0 + h + 1, cy0 - h), p3 = pt(cx0 + h + 1, cy0 + h + 1), p4 = pt(cx0 - h, cy0 + h + 1);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = (bad.size || L.gate) ? '#e0705f' : '#f0c674'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center';
+    ctx.fillText(bad.size ? `집터 3×3 — 막힌 칸 ${bad.size}` : (L.gate ? '집터 3×3 — 영토 안' : `집터 3×3${L.cost ? ` — 나무 ${L.cost.wood} · 돌 ${L.cost.stone}` : ''}`), (p1.x + p3.x) / 2, p1.y - 8);
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
   // 14.53-i: placement ghost — 마우스 위치에 실루엣 미리보기
   function drawPlacementGhost() {
     if (!placementMode) return;
@@ -73,19 +171,26 @@
       const kiln = placementMode.special === 'kiln_site';          // ★숯가마도 같은 2×2 계약
       const furn = placementMode.special === 'furnace_site' || kiln;   // ★노 2×2 발자국(재민 확정 — 사유지 안)
       // ★의뢰 집터의 발자국 규약은 **마을 정본**([cx-5..cx+0]×[cy-5..cy-2], 서버 lifeRequestPlayerSite와 동일)
-      const fx0 = furn ? ccx : (psite ? ccx - 5 : (hut ? ccx - 3 : ccx - 2)), fy0 = furn ? ccy : (psite ? ccy - 5 : (hut ? ccy - 2 : ccy - 1));
-      const fx1 = furn ? ccx + 1 : (psite ? ccx + 0 : (hut ? ccx + 2 : ccx + 2)), fy1 = furn ? ccy + 1 : (psite ? ccy - 2 : (hut ? ccy + 1 : ccy + 1));   // ★노 2×2 = 서버 tryFurnaceStart 규약 동형
+      const smallHut = hut && placementMode.kind === 'small';   // ★[T1392] 간이 움집 3×3 — 커서 칸이 가운데(서버 `_t1392HutStart` 와 같은 자리)
+      let fx0 = furn ? ccx : (psite ? ccx - 5 : (hut ? ccx - 3 : ccx - 2)), fy0 = furn ? ccy : (psite ? ccy - 5 : (hut ? ccy - 2 : ccy - 1));
+      let fx1 = furn ? ccx + 1 : (psite ? ccx + 0 : (hut ? ccx + 2 : ccx + 2)), fy1 = furn ? ccy + 1 : (psite ? ccy - 2 : (hut ? ccy + 1 : ccy + 1));   // ★노 2×2 = 서버 tryFurnaceStart 규약 동형
+      if (smallHut) { fx0 = ccx - 1; fy0 = ccy - 1; fx1 = ccx + 1; fy1 = ccy + 1; }
       const myIso0 = w2i(myAbsPredicted.x, myAbsPredicted.y);
       const pt = (cx2, cy2) => { const i = w2i(cx2 * 32, cy2 * 32); return { x: i.x - myIso0.x + W / 2, y: i.y - myIso0.y + H / 2 - (myFloor || 0) * FLOOR_HEIGHT }; };
       const p1 = pt(fx0, fy0), p2 = pt(fx1 + 1, fy0), p3 = pt(fx1 + 1, fy1 + 1), p4 = pt(fx0, fy1 + 1);
       ctx.save();
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
-      ctx.fillStyle = hut ? 'rgba(154,122,74,0.25)' : 'rgba(165,129,63,0.25)'; ctx.fill();
+      const _t1440S = (!furn) ? _t1440Ask({ what: 'rect', x0: fx0, y0: fy0, x1: fx1, y1: fy1, kind: hut ? 'hut' : (psite ? 'psite' : 'granary'), npc: psite ? 1 : 0 }) : null;   // ★[T1440] 움집(플레이어 — 판정 없음) · 의뢰 집(NPC 마을이 짓는다 — 걸음 2) · 곳간(마을 건물 — 걸음 5) 발자국(노 · 숯가마 2×2 는 걸음을 안 막는다 — 판정 밖)
+      const _t1441V = _t1441Ask({ x0: fx0, y0: fy0, x1: fx1, y1: fy1 });   // ★[T1441 ①] 발자국 — 남의 마을 땅
+      let _t1423B = _t1440S === 'closing' || _t1440S === 'refuse' || !!_t1441V; if (_t1423NoAbs.on) for (let y = fy0; y <= fy1 && !_t1423B; y++) for (let x = fx0; x <= fx1; x++) if (_t1423NoAt(x, y)) { _t1423B = true; break; }   // ★[T1423 ⓐ] 발자국에 물 · 다리 · 다리 머리 — 붉게(서버가 거절하는 그 칸)
+      ctx.fillStyle = _t1423B ? 'rgba(220,80,80,0.35)' : (hut ? 'rgba(154,122,74,0.25)' : 'rgba(165,129,63,0.25)'); ctx.fill();
       ctx.setLineDash([5, 4]); ctx.strokeStyle = hut ? '#c9b28a' : '#e0b060'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
       ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center';
-      ctx.fillText(kiln ? '숯가마 2×2 — 사유지 안' : (furn ? `${placementMode.kind === 'bloomery' ? '괴련로' : '노(爐)'} 2×2 — 사유지 안` : (psite ? '마을에 집 의뢰 6×4 (재료 선납)' : (hut ? '움집터 6×4 (수혈 굴착)' : '마을 곳간 5×3 (밀폐)'))), (p1.x + p3.x) / 2, p1.y - 8);
+      ctx.fillText(kiln ? '숯가마 2×2 — 사유지 안' : (furn ? `${placementMode.kind === 'bloomery' ? '괴련로' : '노(爐)'} 2×2 — 사유지 안` : (psite ? '마을에 집 의뢰 6×4 (재료 선납)' : (hut ? (smallHut ? '간이 움집터 3×3 (내 집터 위)' : '움집터 6×4 (수혈 굴착)') : '마을 곳간 5×3 (밀폐)'))), (p1.x + p3.x) / 2, p1.y - 8);
       ctx.textAlign = 'left';
       ctx.restore();
+      _t1440Say(_t1440S, (p1.x + p3.x) / 2, Math.min(p1.y, p2.y) - 14);   // ★[T1440]
+      _t1441Say(_t1441V, (p1.x + p3.x) / 2, Math.min(p1.y, p2.y) - 28);   // ★[T1441 ①]
       return;
     }
     if (!placementMode.itemType) return;
@@ -109,13 +214,18 @@
     const HALF = 16, H_FLOOR = 64;
     const o2s = (dx, dy, dz = 0) => ({ x: sx + (dx - dy), y: sy + (dx + dy) * 0.5 - dz });
     // 14.54-d: 충돌/사유지 사전 체크. 안 되면 빨간색 ghost.
-    const blocked = isPlacementBlocked(it, cx, cy, dir);
+    const _t1440S = (myFloor || 0) === 0 ? ((it === 'item_wall' || it === 'item_door') ? _t1440Ask({ what: 'edge', cx: cellCx, cy: cellCy, side }) : (it === 'item_fence' ? _t1440Ask({ what: 'cell', cx, cy }) : null)) : null;   // ★[T1440] 땅 층 벽 · 문 · 울타리만(걸음을 막는 것)
+    const _t1441V = (it === 'item_wall' || it === 'item_door') ? _t1441Ask({ cx: cellCx, cy: cellCy, side }) : _t1441Ask({ cx, cy });   // ★[T1441 ①] 그 칸 · 변을 낀 두 칸 — 남의 마을 땅
+    const blocked = isPlacementBlocked(it, cx, cy, dir) || _t1440S === 'closing' || !!_t1441V;
     ctx.save();
     const t = (Date.now() % 1000) / 1000;  // [T1310 클라 시계] 그림 깜빡임 주기
     const a = 0.35 + 0.25 * Math.abs(Math.sin(t * Math.PI));
     if (blocked) {
       ctx.fillStyle = `rgba(220,80,80,${a})`;
       ctx.strokeStyle = `rgba(255,140,140,${a + 0.3})`;
+    } else if (_t1440S === 'road') {   // ★[T1440] 주인 없는 땅의 길 위 — 놓을 수는 있다(누구든 치운다)
+      ctx.fillStyle = `rgba(240,190,80,${a})`;
+      ctx.strokeStyle = `rgba(255,220,140,${a + 0.3})`;
     } else {
       ctx.fillStyle = `rgba(120,200,255,${a})`;
       ctx.strokeStyle = `rgba(180,230,255,${a + 0.3})`;
@@ -200,6 +310,8 @@
     ctx.textAlign = 'center';
     ctx.fillText(`${itemKo(it)} (${dir}) · 휠=회전 · 좌클릭=배치`, sx, sy - 60);   // ★[T55]
     ctx.restore();
+    _t1440Say(_t1440S, sx, sy - 76);   // ★[T1440]
+    _t1441Say(_t1441V, sx, sy - 90);   // ★[T1441 ①]
   }
   // 14.51: 3초 progress bar (DOM overlay)
   function ensureBuildProgressEl() {

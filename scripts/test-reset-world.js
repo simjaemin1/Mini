@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
+// @old-red-also scripts/reset-world.sh scripts/reset-world.js   (재는 고침이 이 운영 스크립트 — 옛 코드 빨강 판에서 이것도 옛 판으로 · T1383)
 // === scripts/test-reset-world.js — `reset-world.sh` 가 **무엇을 지우고 무엇을 남기나** (T587) ======================
 //
 // ★`test-redeploy` · `test-redeploy-light` 문법 — **진짜 스크립트를 돌린다**(판정 사본 0). 가짜 `docker`(상태를 JSON 에 쥐는 작은 흉내) ·
@@ -208,7 +209,7 @@ const meta = fs.readFileSync(path.join(B, 'meta.txt'), 'utf8');
 ok(/orig\.PLAYER_CAP=150/.test(meta) && /orig\.T565_MAP_LIVE=-/.test(meta) && /image_id=sha256:a{64}/.test(meta), 'meta.txt = 옛 값·옛 이미지(비밀 아닌 칸만)');
 ok(st().images['durango-zone:pre-reset'] && st().images['durango-zone:pre-reset'].id === 'sha256:' + 'a'.repeat(64), '옛 이미지에 `:pre-reset` 태그(되돌리기용)');
 const stopIdx = st().argv.findIndex((l) => /^stop /.test(l));
-ok(stopIdx >= 0 && /-t 30/.test(st().argv[stopIdx]), '멈춤 = `docker stop -t 30`(SIGTERM — 존이 몸·짐승을 저장하고 내린다 · rm -f 아님)');
+ok(stopIdx >= 0 && /-t 60/.test(st().argv[stopIdx]), '멈춤 = `docker stop -t 60`(SIGTERM — 존이 몸·짐승을 저장하고 내린다 · rm -f 아님 · ★[T1443 ④] 잰 값 35.7초 → 60)');
 
 console.log('\n⑥ --up — 닫힌 채 띄움');
 r = run(['hanbando', '--up']);

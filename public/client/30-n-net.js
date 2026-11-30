@@ -806,7 +806,7 @@
       meta: null,
       resources: new Map(),
       claims: new Map(),
-      buildings: new Map(),
+      buildings: _t1446NewBlds(),   // ★[T1446] 켬 = 화면 상자 색인을 같이 고치는 Map(끔 = 종전 `new Map()`)
       mobs: new Map(),
       groundItems: new Map(), // Phase 14.23 — 바닥 떨어진 아이템
       others: new Map(),
@@ -983,8 +983,9 @@
         // §11 도적: 소굴·야영 마커(welcome 1회, 이후 bandit_camps가 변경분 방송)
         c.banditCamps = (msg.banditCamps && msg.banditCamps.length) ? msg.banditCamps : null;
         // §16 답압 길: 등급 셀 flat [cx,cy,lv,...](welcome 1회, 이후 road_cells가 변경분 방송)
-        c.roads = new Map();
-        if (msg.roads) for (let i = 0; i < msg.roads.length; i += 3) c.roads.set(msg.roads[i] + ',' + msg.roads[i + 1], msg.roads[i + 2]);
+        c.roads = _t1446NewRoads();   // ★[T1446] 켬 = 화면 상자 색인을 같이 세우는 Map(끔 = 종전 `new Map()`)
+        if (msg.roads && c.roads._load) c.roads._load(msg.roads);   // ★[T1446] 켬 — 같은 키 · 같은 차례 · 색인은 수로 바로(끔이면 아래 종전 한 줄)
+        else if (msg.roads) for (let i = 0; i < msg.roads.length; i += 3) c.roads.set(msg.roads[i] + ',' + msg.roads[i + 1], msg.roads[i + 2]);
         // ★[배치 20 B] 타일 상태: 기준선에서 **벗어난 셀만** flat [cx,cy,qv,geo,ore,...](welcome 1회,
         //   이후 tile_state 가 변경분 방송). 손 안 댄 셀은 여기 없고 `SoilBase.baseAt` 로 계산한다.
         c.soil = new Map();
@@ -1001,6 +1002,13 @@
           c.bridges.add(k);
           _bridgeAbs.add(((msg.zone.worldOffsetX / CL_BUILDING_SIZE) + msg.bridges[i]) + ',' + (((msg.zone.worldOffsetY || 0) / CL_BUILDING_SIZE) + msg.bridges[i + 1]));
         }
+        if (msg.t1441) _t1441P.on = true;   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬인 존만)
+        if (msg.t1440) _t1440P.on = true;   // ★[T1440] 짓기 미리보기가 서버에 길을 묻는다(켬인 존만)
+        if (msg.t1423NoBuild) {   // ★[T1423 ⓐ] 못 놓는 다리 칸 · 다리 머리(서버 ㉮ 칸 줄 — 다리 미러와 같은 셈으로 절대 칸에) · 켬인 존만 보낸다
+          _t1423NoAbs.on = true;
+          for (let i = 0; i + 1 < msg.t1423NoBuild.length; i += 2) _t1423NoAbs.add(((msg.zone.worldOffsetX / CL_BUILDING_SIZE) + msg.t1423NoBuild[i]) + ',' + (((msg.zone.worldOffsetY || 0) / CL_BUILDING_SIZE) + msg.t1423NoBuild[i + 1]));
+        }
+        if (msg.t1455) t1455Recv(c, msg.t1455);   // ★[T1455] 마을 다리 낡음(끊긴 칸 · 걸음 배수)
         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,…] — 서버 콜라이더 미러 + 타일 렌더 원천(마을 소유 사물, welcome 1회)
         c.ditches = new Set();
         if (msg.ditches) for (let i = 0; i + 1 < msg.ditches.length; i += 2) {
@@ -1036,6 +1044,7 @@
         if (msg.uiCfg && (msg.uiCfg.hidpi === true || HIDPI > 1)) _t1193Apply();   // ★[T1193] 서버 env `T1193_HIDPI` — 뒤판을 다시 잡는다(칸 없음 · 끔이면 안 부른다)
         if (((uiCfg && uiCfg.coast588) || '') !== _coast588At) { try { precomputeAllWaterTiles(); } catch (e) { console.warn('water tile recompute fail:', e); } }   // ★[T588] 해안 손잡이가 부트 때와 다르면 같은 파일로 다시 굽는다(★T604 추신3 — 클라 기본 'b' = 서버 기본이라 보통 무동작 · 서버 '0' 이면 지금 식으로)
         if (msg.uiCfg && msg.uiCfg.streams) { try { loadStreams(); } catch (e) {} }   // ★[T585] 개울 래스터(존마다 한 번)
+        for (const _sb of document.querySelectorAll('[data-action="small_hut_start"]')) _sb.style.display = (uiCfg && uiCfg.firstLot) ? '' : 'none';   // ★[T1392] 간이 움집 단추 — 서버 손잡이(`T1392_FIRST_LOT`)가 켰을 때만
         for (const _wb of document.querySelectorAll('[data-action="well_start"]')) _wb.style.display = (uiCfg && uiCfg.wellAct) ? '' : 'none';   // ★[T557] 우물 버튼 — 서버 손잡이(`T509_WELL`)가 정한다
         if (msg.tools) tools = msg.tools;
         if (Array.isArray(msg.toolItems)) toolItems = msg.toolItems;
@@ -1323,6 +1332,8 @@
         c.bridges.add(cells[i] + ',' + cells[i + 1]);
         _bridgeAbs.add(((z.worldOffsetX || 0) / CL_BUILDING_SIZE + cells[i]) + ',' + ((z.worldOffsetY || 0) / CL_BUILDING_SIZE + cells[i + 1]));
       }
+    } else if (msg.type === 't1455_bridges') {          // ★[T1455] 마을 다리 — 그날 값 · 끊김 · 되살림(welcome 과 같은 문)
+      t1455Recv(c, msg.list || []);
     } else if (msg.type === 'buildings_removed') {      // 배치 제거 — 청크 비활성화 (서버는 메모리 유지)
       const ids = msg.ids || [];
       for (let i = 0; i < ids.length; i++) c.buildings.delete(ids[i]);
@@ -1335,6 +1346,23 @@
     } else if (msg.type === 'claim_updated') {
       // Phase 4d-16-a: 영토 cell sub-type 변경 (예: NPC personal 분배)
       c.claims.set(msg.claim.id, msg.claim);
+    } else if (msg.type === 't1441_peek') {
+      // ★[T1441 ①] 남의 마을 땅인가(서버 `_t1441Foreign` 그 술어의 답 — 마을 이름 · 아니면 '')
+      _t1441P.vil = msg.vil || ''; _t1441P.vKey = msg.key;
+    } else if (msg.type === 't1440_peek') {
+      // ★[T1440] 짓기 미리보기의 서버 답(그 조각 열쇠 그대로 — 고스트가 지금 열쇠와 같을 때만 그린다)
+      _t1440P.st = msg.st; _t1440P.stKey = msg.key;
+    } else if (msg.type === 't1440_confirm') {
+      // ★[T1440] 길을 닫는 조각 — 서버가 준 한 줄로 묻고(종전 `unclaim_confirm` 꼴 · 새 창 0) 예면 같은 메시지에 다짐(조각 서명)을 붙여 다시 보낸다
+      if (confirm(String(msg.text || '길이 막힙니다. 그래도 놓으시겠습니까?'))) sendPrimary(Object.assign({}, msg.msg || {}, { t1440ok: msg.sig }));
+    } else if (msg.type === 't1440_choose') {
+      // ★[T1440 판정 51] 길 위 칸 선포 — 그 순간 한 번만 고른다(기본 = 비켜 가게 · 나중에 못 바꾼다). 서버가 준 두 줄로 묻는다(새 창 0):
+      //   첫 물음 확인 = 비켜 가게 · 취소면 둘째 물음 — 확인 = 길을 그대로 둠 · 취소 = 선포하지 않음. 고름은 같은 메시지에 붙여(조각 서명) 다시 보낸다
+      if (confirm(String(msg.text || ''))) sendPrimary(Object.assign({}, msg.msg || {}, { t1440road: 'avoid:' + msg.sig }));
+      else if (confirm(String(msg.text2 || ''))) sendPrimary(Object.assign({}, msg.msg || {}, { t1440road: 'keep:' + msg.sig }));
+    } else if (msg.type === 'unclaim_confirm') {
+      // ★[T1402 판정 21] 켬 — 내놓으면 땅이 갈라지는 칸 · 서버가 준 한 줄로 묻고(새 창 0 · 종전 내놓기 확인과 같은 `confirm`) 예면 갈라짐 확인을 붙여 다시 보낸다
+      if (confirm(String(msg.text || '내놓으시겠습니까?'))) sendPrimary({ type: 'unclaim', claimId: msg.claimId, split: 1 });
     } else if (msg.type === 'deeds_meter') {
       // ★[T1343] 사유지 계량기(내 청크마다 관리도 · 줄어드는 속도 · 버티는 날) — 서버가 준 그대로 · 패널이 지금으로 줄여 그린다(닫힌 식)
       window.__deedsMeter = Object.assign({ recvAt: Date.now() }, msg);   // [T1310 클라 시계] 받은 순간 — 서버가 준 `now` 에 더할 클라 간격의 시작(서버 시각과 견주지 않는다 · PM land1082)
@@ -1350,6 +1378,8 @@
         window.__simVillageAdds = (window.__simVillageAdds | 0) + 1;
         needsRedraw = true;
       }
+    } else if (msg.type === 'lot_preview') {
+      lotPreviewOnMsg(msg, c);   // ★[T1392] 첫 집터 아홉 칸 미리보기(서버 판정 그대로)
     } else if (msg.type === 'claim_state') {
       // ★[T45] 부재 상태 전이 — **한 칸만 갈아 끼운다**(레코드를 다시 보내지 않는다).
       //   판정은 서버가 다 했다. 클라는 색만 바꾼다(`34-m-renderloop.js`).
@@ -1375,7 +1405,7 @@
       c.banditCamps = (msg.camps && msg.camps.length) ? msg.camps : null;
     } else if (msg.type === 'road_cells') {
       // §16 답압 길: 게임일 1회 변경분(등급 전이 셀만) — lv 0=풀 복귀(삭제)
-      if (!c.roads) c.roads = new Map();
+      if (!c.roads) c.roads = _t1446NewRoads();   // ★[T1446]
       const rc = msg.cells || [];
       for (let i = 0; i < rc.length; i += 3) { const k = rc[i] + ',' + rc[i + 1]; if (rc[i + 2]) c.roads.set(k, rc[i + 2]); else c.roads.delete(k); }
       _gtInvalidateCells(c, rc, 3);
@@ -1473,6 +1503,13 @@
         b.data.hp = msg.hp;
         b.data.damaged = msg.damaged;
       }
+    } else if (msg.type === 't1438_wear') {   // ★[T1438] 움집 부위 값(서버가 5% 걸음마다 알린다 · 그림 · 이름표가 읽는다 · 클라 셈 0)
+      const b = c.buildings.get(msg.id);
+      if (b) b.wear = msg.wear;
+    } else if (msg.type === 't1455_info') {   // ★[T1455] 마을 다리 손질 줄의 답(고르는 줄은 46-h-verbs)
+      if (typeof t1455OnInfo === 'function') t1455OnInfo(msg);
+    } else if (msg.type === 't1438_info') {   // ★[T1438] 손질 — 부위별 내구 · 넣을 재료(우클릭 "손질…" 의 답 · 고르는 줄은 46-h-verbs)
+      if (typeof t1438OnInfo === 'function') t1438OnInfo(msg);
     } else if (msg.type === 'arrow_spawn') {
       // Phase 5-I: 화살 발사체 — 절대좌표로 저장, 클라가 등속 외삽 (서버는 spawn/remove만 보냄)
       if (!window._arrows) window._arrows = new Map();
