@@ -1,0 +1,34 @@
+2026-11-30T12:39:07Z T1540 첫 기동
+2026-11-30T12:39:09Z launch.sh head d56370224 lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid 
+2026-11-30T12:39:40Z launch.sh head dd416ae47 lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid 
+2026-11-30T12:45:53Z c100 끝나지 않고 나옴 rc=143
+2026-11-30T12:45:53Z c100k0 끝나지 않고 나옴 rc=143
+2026-11-30T12:45:53Z u230 끝나지 않고 나옴 rc=143
+2026-11-30T12:45:53Z c150 끝나지 않고 나옴 rc=143
+2026-11-30T12:46:01Z launch.sh head dd416ae47 lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid 
+2026-11-30T12:46:01Z 관찰기 가볍게 고쳐 다시 띄움(하루 15초 → 줄임)
+2026-11-30T13:08:05Z launch.sh head dd416ae47 lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-E.pid 
+2026-11-30T13:09:21Z n12a 끝나지 않고 나옴 rc=143
+2026-11-30T13:09:21Z u130b0 끝나지 않고 나옴 rc=143
+2026-11-30T13:09:21Z u230 끝나지 않고 나옴 rc=143
+2026-11-30T13:09:21Z c50 끝나지 않고 나옴 rc=143
+2026-11-30T13:09:21Z c150 끝나지 않고 나옴 rc=143
+2026-11-30T13:09:32Z launch.sh head dd416ae47 lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-E.pid 
+2026-11-30T13:09:32Z 관찰기 뿌리 순서 고쳐 다시 띄움 (마을·세계·몸 먼저) · 앞 판 오름 기록 old1/
+2026-11-30T13:18:57Z launch.sh head 185f8d59a lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-F.pid 
+2026-11-30T13:19:04Z c100k0 끝나지 않고 나옴 rc=143
+2026-11-30T13:19:04Z c100 끝나지 않고 나옴 rc=143
+2026-11-30T13:19:04Z u230 끝나지 않고 나옴 rc=143
+2026-11-30T13:19:04Z c150 끝나지 않고 나옴 rc=143
+2026-11-30T13:19:10Z n12c 끝나지 않고 나옴 rc=143
+2026-11-30T13:19:16Z launch.sh head 185f8d59a lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-F.pid 
+2026-11-30T13:19:16Z CM 깊이 7 로 늘려 다시 띄움(n12a/b 는 잡음 견줌용으로 남김 → n12c 다시)
+2026-11-30T13:19:47Z u230 끝나지 않고 나옴 rc=137
+2026-11-30T13:19:47Z c150 끝나지 않고 나옴 rc=137
+2026-11-30T13:19:47Z c100 끝나지 않고 나옴 rc=137
+2026-11-30T13:19:48Z c100k0 끝나지 않고 나옴 rc=137
+2026-11-30T13:19:47Z n12c 끝나지 않고 나옴 rc=137
+2026-11-30T13:19:53Z launch.sh head 185f8d59a lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-F.pid 
+2026-11-30T13:20:04Z launch.sh head 185f8d59a lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-E.pid /home/user/t1540-out/lane-F.pid 
+2026-11-30T13:51:41Z u130b0 끝나지 않고 나옴 rc=143
+2026-11-30T13:51:46Z launch.sh head cd4f2e542 lanes: /home/user/t1540-out/lane-A.pid /home/user/t1540-out/lane-B.pid /home/user/t1540-out/lane-C.pid /home/user/t1540-out/lane-D.pid /home/user/t1540-out/lane-G.pid /home/user/t1540-out/lane-H.pid 
