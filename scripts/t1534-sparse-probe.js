@@ -79,7 +79,7 @@ Module._extensions['.js'] = function (m, filename) {
   }
   return _p(m, filename);
 };
-function save() { try { fs.writeFileSync(OUT, JSON.stringify(C)); } catch (e) {} }
+function save() { try { if (W && W.t1534Stat) C.s34 = W.t1534Stat(); fs.writeFileSync(OUT, JSON.stringify(C)); } catch (e) {} }   // 켬 판 — 걸은 몸-걸음 · 판 분마다였다면 몸-걸음(`t1534Stat`)
 let nSave = 0; const _pre = global.__t1534p.pre, _post = global.__t1534p.post; C.selfUs = 0;   // 계측기 자신의 CPU(µs — 존 CPU 에서 뺀다)
 const _cu = () => { const u = process.cpuUsage(); return u.user + u.system; };
 global.__t1534p.pre = function () { const t = _cu(); if ((++nSave % 200000) === 0) save(); const r = _pre.apply(this, arguments); C.selfUs += _cu() - t; return r; };
