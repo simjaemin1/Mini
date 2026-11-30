@@ -236,6 +236,20 @@ function bridgeKind(span, nCells) {
 //   ⚠T1454 가지(`batch/decay-slow-1122`)가 아직 없어 T1455 가 같은 식을 이 한 자리에 둔다 — 합칠 때 이 두 줄이 그 가지의 한 자리로 접힌다(사본 0).
 const T1454_A = SLOW_A;
 // [land1093 · PM] 위 T1454 가지의 `t1454Slow` 한 자리로 접었다(같은 식 · 사본 0) — T1455 는 `T1454_A` 이름으로 계속 읽는다
+
+// ── ★★[T1536 2026-11-30 · ★재민 판정 38 · 100 · T1454 회부 2 · 11 · 12 · 09-23 추상 없애기] 낡으면 제 기능을 덜 한다(나머지) ──────────────
+//   손잡이 `T1536_DECAY_REST`('1' = 아래 ① ② + 집 칸 이음줄 · '2' = 그 위에 econ 추상 집 노후를 걷는다 — `T1438_DECAY` · `T1454_SLOW` 켬 안에서만 ·
+//   ★끔 기본 = 종전 바이트 · 끄면 아무도 아래 둘을 안 부른다).
+//   ① 바닥 · 계단 — 그 칸을 걷는 빠르기 × 1 ÷ m(x)(다 낡으면 5배 느림 — 존 걸음 배율 한 자리 · 플레이어 · NPC 같은 줄)
+//   ② 움집 화덕 — 요리 시간 × m(그 움집 지붕 몫)(지붕 없는 움집 = 비 맞는 불)
+//   ③ 집 노후는 한 장부 — 경제 장부의 지은 침상 = 집마다 침상 × 뼈대 몫 × 지붕 몫(villages.js) · '2' 면 econ 추상 노후(`HOUSE_DECAY`)를 걷는다.
+//   m 은 위 한 자리(`t1454Slow` · a 0.25) — 다만 ① ② 는 0 에서 "고장"이 아니다: 몸이 지나는 바닥 · 지붕이 가리는 불은 무너진 것이 아니라
+//   가장 느린 값에서 멎는다(0 바로 위 값 = (1 + a) ÷ a = 5배 · 문턱 0 · 튀는 자리 0). 0 의 부서짐 표지는 T1438 그대로(새 규칙 0).
+const REST = (SLOW_ON && typeof process !== 'undefined' && process.env && (process.env.T1536_DECAY_REST === '1' || process.env.T1536_DECAY_REST === '2')) ? process.env.T1536_DECAY_REST : '';
+const REST_ON = REST !== '';
+const REST_STEP = REST_ON ? +REST : 0;
+function t1536Mult(x) { return t1454Slow(x > 0 ? x : Number.MIN_VALUE); }   // 0 이하 = 0 바로 위 값(식 한 자리를 그대로 부른다 · 사본 0)
+function t1536Walk(x) { return 1 / t1536Mult(x); }   // 걷는 빠르기 배율(새것 1 · 절반 0.6 · 0 = 0.2)
 // 낡는 종류 이름(진단 표 · 클라 우클릭 "손질…" 한 줄이 뜨는 종류 — 서버 표에서 뽑는다 · 클라 사본 0)
 function typesList() {
   const names = new Set([...HUT_TYPES, 'granary', 'guild_granary', 'well', 'charcoal_kiln', ...Object.keys(_Z.cost || {}), ...Object.keys(_Z.extra || {})]);
@@ -243,5 +257,6 @@ function typesList() {
 }
 const api = { ON, SET, SETS, SLOW_ON, SLOW_A, t1454Slow, MAT, ITEM_MAT, EXCLUDE, yearDays, perDay, recipes, rawOf, matsOf, part, partRate, init, kindOf, hutParts, costOf, typesList,
   readFrac, readParts, readHp, acceptsItem, shareOf, qtyFor, scalePlace, indoorMult, HUT_TYPES,
-  bridgeKind, T1454_A };   // ★[T1455]
+  bridgeKind, T1454_A,   // ★[T1455]
+  REST, REST_ON, REST_STEP, t1536Mult, t1536Walk };   // ★[T1536]
 module.exports = api;

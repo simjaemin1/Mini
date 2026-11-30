@@ -1507,6 +1507,9 @@
     } else if (msg.type === 't1438_wear') {   // ★[T1438] 움집 부위 값(서버가 5% 걸음마다 알린다 · 그림 · 이름표가 읽는다 · 클라 셈 0)
       const b = c.buildings.get(msg.id);
       if (b) b.wear = msg.wear;
+    } else if (msg.type === 't1536_walk') {   // ★[T1536] 낡은 바닥 · 계단의 걸음 배율(서버 걸음 배율 한 자리가 곱하는 그 수 — 걸음 예측 `t1536WalkMultAt` 이 읽는다 · 클라 셈 0)
+      const b = c.buildings.get(msg.id);
+      if (b) b.walk = msg.walk;
     } else if (msg.type === 't1455_info') {   // ★[T1455] 마을 다리 손질 줄의 답(고르는 줄은 46-h-verbs)
       if (typeof t1455OnInfo === 'function') t1455OnInfo(msg);
     } else if (msg.type === 't1438_info') {   // ★[T1438] 손질 — 부위별 내구 · 넣을 재료(우클릭 "손질…" 의 답 · 고르는 줄은 46-h-verbs)

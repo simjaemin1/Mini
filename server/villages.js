@@ -19950,6 +19950,30 @@ function t1438Stat() {
   const lo = (a) => a.length ? +Math.min(...a).toFixed(4) : null;
   return Object.assign({ now: +now.toFixed(3), houses, roofMed: med(roof), roofMin: lo(roof), frameMed: med(frame), frameMin: lo(frame), granN: gran.length, granMed: med(gran), granMin: lo(gran) }, _t1438V);
 }
+// ═══ ★★[T1536 2026-11-30 · ★재민 판정 38 · 100 · T1454 회부 12 · 09-23 추상 없애기] 집 노후는 한 장부(실제 집) — 마을 쪽 ═══
+//   손잡이 `T1536_DECAY_REST`('1' 이음줄 · '2' 이음줄 + econ 추상 노후 걷음 — `T1438_DECAY` · `T1454_SLOW` 켬 안에서만 · ★끔 기본 = 아래 함수가 하나도 안 불린다 = 종전 바이트).
+//   ① 경제 장부의 지은 침상(`econ._mapBeds` — 출생 문 · 이주 받을 자리가 읽는 그 칸) = 집마다 침상(`HOUSE_CAP_PER_FLOOR` · 움집 단층) × 뼈대 몫 × 지붕 몫의 합.
+//      지붕 0 이면 그 집은 침상 0(비가 새는 집에선 못 산다) · 뼈대 0 = 무너짐(T1438 — 줄에서 빠진다). 새 수 0 — 6 은 배치 정본 · 몫은 T1438 셈 그대로.
+//      `T315_MAPBEDS` 끔 판(서버 기준선 자)에서도 적는다 — 이 이음줄이 곧 econ 이 실제 집을 읽는 줄이다(끔이면 그 판의 econ 은 집을 안 읽는다).
+//   ② 주거가 지은 침상에 묶인 마을(T958 — 집 행위 켬)은 econ 이 주거를 그 칸 밑으로 내린다(`economy-sim` T1536 줄 · 다시 채움은 종전대로 크루 몫) ·
+//      집터 방아쇠의 지은 층도 같은 몫으로 견준다(위 `_wantSite` — 주거와 같은 자 · 낡은 집이 지은 층을 채운 것으로 세면 방아쇠가 영영 안 선다).
+//   ③ '2' = econ 이 그 마을의 추상 노후(하루 0.15 %)를 걷는다(`econ._t1536` 표지 — 이 줄이 날마다 적는다 · econ 은 손잡이 글자와 표지를 같이 본다).
+//      걷은 통나무를 다른 수로 메우지 않는다 — 뼈대 손질은 T1438 그대로(곳간 통나무 잉여만 · 손 0).
+const T1536_REST = Decay.REST_ON;
+const _t1536V = { days: 0 };
+function _t1536Beds(vil, now) {   // 지은 침상 × 그 집 뼈대 몫 × 지붕 몫의 합(마을 집 줄 `_houseCells` — 의뢰 집은 침상 명부 밖)
+  const t = now == null ? _t1438VNow() : now, per = _lifeVL().HOUSE_CAP_PER_FLOOR;
+  let s = 0;
+  for (const e of (vil._houseCells || [])) { const P = _t1438Parts('house', e, t); s += per * (P ? P.v.frame * P.v.roof : 1); }
+  return s;
+}
+function _t1536Tied(vil) { const E = _lifeEcon(); return !!(E.T958_HOUSE_REAL && E.buildActOn(vil.econ)); }   // 주거가 지은 침상에 묶인 마을(T958)
+function _t1536Day(vil) {
+  if (!vil.econ) return;
+  vil.econ._mapBeds = _t1536Beds(vil);
+  vil.econ._t1536 = Decay.REST_STEP;
+  _t1536V.days++;
+}
 function _granPick(vil, npc, forDraw) {         // 저장=여유 있는 곳 / 인출=재고 있는 곳 중 최근접
   let best = null, bd = 1e9;
   for (const g of (vil._granList || [])) {
@@ -23144,18 +23168,19 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   //   ★한 줄이 맞는 자리인 이유: 여기가 완공 층수(`_houseCells.length` · 움집은 단층)를 이미 아는 줄이고,
   //     `vil.econ` 은 `serializeEcon` 이 그대로 영속한다(plain number ⇒ 별도 저장 코드 0).
   //   ★하루 지연은 설계다: 일틱 순서가 ① econ → ⑩ 생활층(`_openDayJobs`)이라 오늘 완공한 침상은 **내일** 출생이 읽는다.
-  if (T315_MAPBEDS) vil.econ._mapBeds = _mapBedsOf(vil);
+  if (T315_MAPBEDS && !T1536_REST) vil.econ._mapBeds = _mapBedsOf(vil);   // ★[T1536] 켬 = 지은 침상을 그 집 뼈대 · 지붕 몫으로 적는다(아래 낡음 · 손질 뒤 — `_t1536Day`)
   // ★★[T219] 방아쇠 **한 자리**. 규칙은 이 파일이 안 갖는다 — `village-layout.houseSiteWant` 하나가 정본이다
   //   (랩 세 줄과 같은 규칙 · 사본 0). 서버 움집은 단층이라 완공 층수 = `_houseCells.length`
   //   (레이아웃 MAX_FLOORS=1 · T212 실측 50마을 전부 층합=채수). 집터 슬롯은 하나(`vil._site`).
   const _wantSite = T219_HOUSE_TRIGGER
-    ? _lifeVL().houseSiteWant(vil.econ.npcs.length, vil.econ.housing + ((_lifeEcon().T958_HOUSE_REAL && vil.econ._t958Want > 0) ? vil.econ._t958Want : 0), vil._houseCells.length, vil._site ? 1 : 0)   // ★[T958] 켬 = econ 주거가 지은 침상에 묶이니 그날 올리고 싶었던 몫(`_t958Want`)을 더해 읽는다(끔 · 없음 = + 0 = 종전)
+    ? _lifeVL().houseSiteWant(vil.econ.npcs.length, vil.econ.housing + ((_lifeEcon().T958_HOUSE_REAL && vil.econ._t958Want > 0) ? vil.econ._t958Want : 0), (T1536_REST && _t1536Tied(vil)) ? _t1536Beds(vil) / _lifeVL().HOUSE_CAP_PER_FLOOR : vil._houseCells.length, vil._site ? 1 : 0)   // ★[T958] 켬 = econ 주거가 지은 침상에 묶이니 그날 올리고 싶었던 몫(`_t958Want`)을 더해 읽는다(끔 · 없음 = + 0 = 종전)   // ★[T1536] 켬 · 주거가 지은 침상에 묶인 마을(T958) = 지은 층도 같은 몫(침상 × 뼈대 × 지붕 ÷ 칸당 침상) — 같은 자로 견준다
     : (vil.econ.npcs.length > cap * 0.92);
   if (!vil._site && _wantSite) { try { _lifeAddHouseSite(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 신축 실패(${vil.name}):`, e.message); } }
   _sub('site');
   if (T687_ON) { const _pz0 = _t523Pause; yield; const _pz = _t523Pause - _pz0; _lt += _pz; _lt0 += _pz; }   // ★[T687] 쉼표(차례 그대로 · 쉰 시간은 스톱워치에서 뺀다)
   // ★★[T1438] 낡음 — 무너짐 · 손질(집 크루와 같은 손을 먼저 쓴다 · 남은 손이 아래 집을 짓는다). 끔이면 한 줄도 안 돈다.
   if (T1438_DECAY) { try { _t1438VilDay(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 낡음 실패(${vil.name}):`, e.message); } }
+  if (T1536_REST) _t1536Day(vil);   // ★[T1536] 집 칸 이음줄 — 지은 침상 = 집마다 침상 × 뼈대 몫 × 지붕 몫(오늘 손질 · 무너짐 뒤 · econ 은 내일 읽는다)
   if (T1455_BRIDGE_DECAY) { try { _t1455VilDay(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 다리 낡음 실패(${vil.name}):`, e.message); } }   // ★[T1455] 마을이 놓은 다리 — 낡음 · 끊김 · 손질(T1438 손질 손이 남긴 몫)
   // ★★[T400] 집 — 자재를 나르는 크루의 하루(관측자 무관 · 이 줄은 아래 관측자 문 **앞**이다). 끔이면 한 줄도 안 돈다.
   if (_lifeEcon().T400_BUILD_ACT) { try { _t400BuildDay(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 집 행위 실패(${vil.name}):`, e.message); } _sub('site'); }
@@ -25245,6 +25270,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1519_BRIDGE_SHARE, t1519Stat, t1519SiteStat, __t1519: { rows: (s) => _t1519Rows(s), value: (v, s, R) => _t1519Value(v, s, R), haul: (v, s) => _t1519Haul(v, s), vilDay: (v) => _t1519VilDay(v, _t527Sites() || []), payback: () => _t1519Payback(), price: (e) => _t1519PriceFn(e), V: _t1519V, departs: (n) => _t1519Departs(n) },   // ★[T1519]
   T1455_BRIDGE_DECAY, t1455OnCut, t1455Donate, t1455VilBridges, t1455Peek, t1455Stat, t1455BridgeWorth, __t1455: { setup: (o) => { for (const k of ['econ', 'econV2', 'villages', 'routeCache', 'walkCache', 'world', '_distCtx', '_distBlk', 'ready', '_t527Sites']) if (k in o) state[k] = o[k]; _t1455Init = null; return state; }, dist: (r, o) => computeAndInjectDistMatrix(r, o), take: () => _t1455TakeJob(null), sites: () => _t527Sites(), complete: (site) => { const day = (state.world && state.world.day) | 0; site.stage = _t527StageCount(site); site.mat = {}; _t527Complete(site, day); _t527Save(site); return site.done; }, clock: (f) => { _t1455Clk = f || null; }, now: () => _t1455Now(), V: _t1455V, x: (s, n) => _t1455X(s, n), own: (s) => _t1455Own(s), worldDay: () => _t1455WorldDay(), vilDay: (v) => _t1455VilDay(v), rebuild: (s, w) => _t1455Rebuild(s, w), pairs: (N, w) => _t1455Pairs(N, w), nodes: (s) => _t1455Nodes(s), job: (P, M) => _t1455DistJob(P, M), revive: (s) => _t1455Revive(s), tryCut: (s) => _t1455TryCut(s) },   // ★[T1455]
   T1439_CALL_CARRY, t1439Stat, _t1439Probe: { call: (vil, npc, now) => _t1439Call(vil, npc, now), step: (vil, npc, now, t) => _t1439Step(vil, npc, now, t) },   // ★[T1439] 마을에서 데려가기(하네스 · 관찰)
+  T1536_REST, __t1536: { beds: (v, now) => _t1536Beds(v, now), tied: (v) => _t1536Tied(v), day: (v) => _t1536Day(v), V: _t1536V },   // ★[T1536] 집 칸 이음줄(하네스 · 계측 — 규칙을 다시 적지 않게)
   T1438_DECAY, t1438HouseAt, t1438HitHouse, t1438RepairHouse, t1438Stat, __t1438: { villageDay: (v) => _t1438VilDay(v), find: _t1438Find, parts: _t1438Parts, collapse: _t1438Collapse, V: _t1438V, load: (b) => _t1438Load(b), ded: (v) => _t1438Ded(v), fp: (type, cx, cy) => _vbFootprint(type, cx, cy),
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
