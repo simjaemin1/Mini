@@ -138,7 +138,9 @@ async function openPage(browser, opt) {
           const d = ev.data;
           if (typeof d === 'string') {
             const m = /^\{"type":"([a-z_0-9]+)"/.exec(d.slice(0, 48)), ty = m ? m[1] : '?';
-            if (window.__t1453Rx.length < 100000) window.__t1453Rx.push([zone, ty, d.length]);
+            //   ★[T1529] `road_cells` 는 칸들의 청크 폭(가로 · 세로 중 큰 것)도 적는다 — 둘레 몫(청크가 새로 든 그 둘레 · 5청크 안)과 그날 끝 방송(T1493 끔 = 존 전체에서 그날 바뀐 칸 · 모두에게)을 가른다
+            let span = 0; if (ty === 'road_cells') { try { const c = JSON.parse(d).cells || []; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i + 1 < c.length; i += 3) { const gx = Math.floor(c[i] / 32), gy = Math.floor(c[i + 1] / 32); if (gx < x0) x0 = gx; if (gx > x1) x1 = gx; if (gy < y0) y0 = gy; if (gy > y1) y1 = gy; } span = c.length ? Math.max(x1 - x0, y1 - y0) + 1 : 0; } catch (e) {} }
+            if (window.__t1453Rx.length < 100000) window.__t1453Rx.push([zone, ty, d.length, span]);
             if (ty === 'welcome' && !window.__t1453Wel[zone]) {
               const o = JSON.parse(d), r = o.roads || [];
               window.__t1453Wel[zone] = { roads: r.length / 3, cells: r.length <= 300000 ? r : null, self: o.self ? { x: o.self.x, y: o.self.y } : null,
@@ -268,6 +270,8 @@ async function rebuildMs(page) {
 }
 async function rx(page, from) { return page.evaluate((i) => window.__t1453Rx.slice(i), from || 0); }
 const kb = (L, zone, ty) => +(L.filter((m) => m[0] === zone && m[1] === ty).reduce((a, m) => a + m[2], 0) / 1024).toFixed(1);
+//   ★[T1529] 둘레 몫만(청크 폭 5 이하) — 그날 끝 방송(T1493 끔 = 존 전체 칸 · 모두에게 · 청크 폭이 둘레보다 넓다)은 다시 보냄이 아니다(Ⓑ3 창에 하루 경계가 들면 그 방송이 섞였다)
+const kbBox = (L, zone) => +(L.filter((m) => m[0] === zone && m[1] === 'road_cells' && !(m[3] > 5)).reduce((a, m) => a + m[2], 0) / 1024).toFixed(1);
 //   B 의 welcome 길이 들어간 자리 둘레(±2 청크)의 심은 칸과 같은가
 function welcomeBox(wel) {
   if (wel && wel.roads && !wel.cells) return { ok: false, got: wel.roads, out: wel.roads, why: '30만 칸 넘음 — 둘레 밖이 섞였다' };
@@ -397,7 +401,7 @@ function serverSame() {
     const n0 = (await rx(B.page, 0)).length;
     const { arr, r } = await pair('dense', false);
     const L = await rx(B.page, n0);
-    ok(arr && r.same && kb(L, 'hanbando', 'road_cells') === 0, 'Ⓑ3 떠났다 돌아옴 — 이미 받은 청크 길은 다시 안 온다(길 짐 0) · 그린 것 같음', `돌아올 때 길 짐 ${kb(L, 'hanbando', 'road_cells')} kB · 건물 짐 ${kb(L, 'hanbando', 'buildings_spawn')} kB · 길 ${r.roads}/${r.roadsB}${r.same ? '' : ` · 첫 다름 #${r.first} ${r.a} ≠ ${r.b}`}`);
+    ok(arr && r.same && kbBox(L, 'hanbando') === 0, 'Ⓑ3 떠났다 돌아옴 — 이미 받은 청크 길은 다시 안 온다(길 짐 0) · 그린 것 같음', `돌아올 때 길 짐(둘레 몫) ${kbBox(L, 'hanbando')} kB · 그날 끝 방송 ${+(kb(L, 'hanbando', 'road_cells') - kbBox(L, 'hanbando')).toFixed(1)} kB · 건물 짐 ${kb(L, 'hanbando', 'buildings_spawn')} kB · 길 ${r.roads}/${r.roadsB}${r.same ? '' : ` · 첫 다름 #${r.first} ${r.a} ≠ ${r.b}`}`);
   }
   {   // 켜졌는데 안 실은 청크 — A(종전 welcome)가 가진 건물이 가장 많은 다른 마을(B 의 들어간 둘레 밖 · 몸이 켜 둔 청크) 가운데로 B 가 먼저 간다
     const pick = await A.page.evaluate(([vils, at]) => { const c = conns.get('hanbando'); const n = new Array(vils.length).fill(0);
@@ -466,7 +470,7 @@ function serverSame() {
   };
   {   // ④ 보낸 청크를 안 적는다 — 돌아오면 그 청크 길을 또 싣는다
     const { n, r } = await serverBait('if (!V.r.has(k)) { V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }', '{ V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }', false, async (pa, pb) => {   // ★[T1529] 적바림 = 청크 → 받은 하루 경계 번호(Map)
-      await goTo(pb, SPOTS.sparse); const n0 = (await rx(pb, 0)).length; await goTo(pa, SPOTS.dense); await goTo(pb, SPOTS.dense); const L = await rx(pb, n0); return { kb: kb(L, 'hanbando', 'road_cells') }; });
+      await goTo(pb, SPOTS.sparse); const n0 = (await rx(pb, 0)).length; await goTo(pa, SPOTS.dense); await goTo(pb, SPOTS.dense); const L = await rx(pb, n0); return { kb: kbBox(L, 'hanbando') }; });   // ★[T1529] 둘레 몫만(그날 끝 방송이 섞여 미끼가 거짓 빨강이 되지 않게)
     ok(n === 1 && !!r && r.kb > 0, '미끼 ④ 청크를 떠났다 돌아오면 길이 두 번 든 사본 → Ⓑ3 빨강(돌아올 때 길 짐 > 0)', `바꾼 자리 ${n} · 돌아올 때 길 짐 ${r && r.kb} kB`);
   }
   {   // ⑤ welcome 에 존 전체 길
