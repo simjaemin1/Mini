@@ -620,7 +620,7 @@ let RUN9 = null;
   const KDEF = (ZSRC.match(/const _STAIR_K = \d+;/) || [''])[0];   // 키의 상수도 제품 글자 그대로
   //   ★[T514 추신 · T484×T499] `_gaugeStep` 이 `gameDayT(now)`(T484 ① 기온 시계)를 부른다 — 그 함수도 **제품 글자 그대로** 뜬다(사본 0).
   //     그 함수가 읽는 바깥 칸(`_e2eClock` · `worldPhase` · `SimVillages.econDayT` · `gameDayNow`)은 아래 판에 가짜로 둔다(시계만 읽는다 · 몸 0).
-  const LIFT = KDEF + '\n' + ['isPositionActive', '_needAct', '_stairKey', 'rebuildStairCellCache', 'findStairBuildingForCell', 'dirVecForCollider', 'gameDayT']
+  const LIFT = KDEF + '\n' + ['isPositionActive', '_needAct', '_stairKey', 'rebuildStairCellCache', 'findStairBuildingForCell', 'dirVecForCollider', 'gameDayT', '_bodyDayPh']
     .map((n) => body(n)).join('\n');
   ok(LIFT.length > 800, '⑨ [전제] 계단 캐시·키·활성 술어도 **제품 글자 그대로**', `${LIFT.length}자`);
 
