@@ -9548,7 +9548,7 @@ function _t1447Blocked(vil, cand, gB, want) {
   S.blkDays++; S.blkCells += B.length;
   let fresh = 0;
   for (const [k, o] of B) {
-    const first = !Grudge.landOf(vil.econ, o.pid);
+    const _g0 = Grudge.landOf(vil.econ, o.pid), first = T1520_FLOW ? !(_g0 && _g0.c && _g0.c.length) : !_g0;   // ★[T1520] 켬이면 그날 몫(`landIn`)이 장부 칸을 먼저 세운다 — 처음 = 센 칸이 아직 없음(권함 · 촌장 알림이 그날 선다)
     if (!Grudge.landAdd(vil.econ, o.pid, k, d)) continue;
     fresh++; S.newCells++;
     if (first) {
