@@ -2192,9 +2192,10 @@ function _bindRest(host, day0) {
   lotsBoot(_gl());   // ★[T748] 복원한 갱 줄(켬 · 시계가 꽂힌 뒤 — 아니면 villages 의 장부 붙이기가 다시 부른다 · 끄면 null)
   if (T1079_CAMP) for (const g of S.GANGS) if (!g._t1079) _t1079Pitch(g, day0);   // ★[T1079] 더미 없이 선 단(손잡이를 켠 채 처음 뜸 · 더미 행을 못 찾음) — 그 은거지에 야영 터를 세운다
   save(day0);
-  syncBodies(true); S._t1544R = false;   // ★[T1544] 되살림 표지는 부팅 실체화까지만
+  const _t1544R = !!S._t1544R;   // ★[T1544] 몸을 저장에서 되살렸나(부팅 실체화 · 걸음 장부 접기가 읽는다)
+  syncBodies(true); S._t1544R = false;
   // ★[2파] 부팅 실체화(복원 단 포함 — pid 비영속이라 여기서 재스폰) · ★[T1039] `true` = 부팅(걸어 선 단도 종전처럼 세운다)
-  if (T1104_WALK) { if (S._t1544R) S.t1104T = new Map(); else _t1104Boot(day0); }   // ★[T1544] 몸이 그 길 그 자리에 되살았다 — 장부를 접지 않는다   // ★[T1104] 몸은 은거지에 다시 섰다(비영속) — 길에 나가 있던 장부는 은거지로 접는다(몸 없는 노획 장부는 더미에)
+  if (T1104_WALK) { if (_t1544R) S.t1104T = new Map(); else _t1104Boot(day0); }   // ★[T1544] 몸이 그 길 그 자리에 되살았다 — 장부를 접지 않는다   // ★[T1104] 몸은 은거지에 다시 섰다(비영속) — 길에 나가 있던 장부는 은거지로 접는다(몸 없는 노획 장부는 더미에)
   if (_bTickKeep != null) { _bTick = _bTickKeep; _bTickKeep = null; }   // ★[T742] 몸을 다시 세운 뒤 — 주사위 차례를 멈추기 전 값으로(위 `_bTick` 주석 · 끔이면 늘 null)
   console.log(`[${S.zoneId}] 🏴 도적 시뮬 준비(§11 1파: 경제·수명주기): 소굴 ${S.DENS.filter(d => !d.cleared).length}곳 · 도적단 ${S.GANGS.length} · econ 훅(banditRouteRisk/onBanditLoot) 설치 · day ${day0}${FIXTURE ? ` [FIXTURE=${FIXTURE}]` : ''}${BDT_MIN_DAY !== 365 ? ` [MINDAY=${BDT_MIN_DAY}]` : ''}`);
   return true;
@@ -2335,6 +2336,7 @@ module.exports = { t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) 
     go: (g, day) => _t1404Go(g, day), lurkDay: (g, day) => _t1404LurkDay(g, day), meet: (c, day) => _t1104Meet(c, day), t1104Day: (day) => _t1104Day(day), denBegin: (day) => _denBegin(day), denStep: (D) => _denStep(D, Infinity), denEnd: (D) => _denEnd(D),
     ECON: T1404_ECON, get ON() { return { route: T1404_DEN_ROUTE, forage: T1404_GANG_FORAGE, size: T1404_GANG_SIZE, lurk: T1404_RAID_LURK }; } },   // 하네스 문(운영 함수 그대로 · 사본 0)
   _t1079Probe: { install: () => installHooks() },
+  _t1544Probe: { reboot: (row) => { for (const k of ['pairs', 't1079P', 't1104T', 't1404ByE', 't1459', 'bodies']) S[k] = k === 'pairs' || k === 'bodies' ? new Map() : null; S.pairSig = ''; S._bodyN = 0; restore(row); return _bindRest(S.host, S.host.world.day); }, ON: T1544_BANDIT_SAVE },   // ★[T1544] 하네스 문 — 다시 뜸(새 프로세스처럼 비영속 칸을 비우고 운영 `restore` → `_bindRest` 그대로 · 존 프로세스 없이)
   _t1459Probe: { watch: () => _t1459Watch(), state: () => _t1459(), on: { ground: T1459_LOOT_GROUND, live: T1459_LIVE } },   // ★[T1459] 하네스 문 — 땅 꾸러미 살핌(운영 `_t1459Watch` 그대로) · 더미 상태(읽기)   // ★[T1079] 하네스 문 — econ 훅 설치(운영 `installHooks` 그대로 · 부팅 없이)
   t1078: () => ({ on: T1078_ALL, stat: S.stats.t1078 ? JSON.parse(JSON.stringify(S.stats.t1078)) : null,
     gangs: S.GANGS.map((g) => ({ id: g.id, n: g.n, food: g.food, bodies: ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => S.host && S.host.players.has(pid)).length, walkers: S.host && S.host.t1078Walkers ? S.host.t1078Walkers().filter((w) => w.gid === g.id).length : 0 })) }),

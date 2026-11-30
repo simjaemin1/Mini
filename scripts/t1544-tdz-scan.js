@@ -16,8 +16,8 @@ const path = require('path');
 const acorn = require('acorn');
 const ROOT = path.join(__dirname, '..');
 
-function scan(file) {
-  const src = fs.readFileSync(file, 'utf8');
+function scan(file) { return scanSource(fs.readFileSync(file, 'utf8')); }
+function scanSource(src) {
   const ast = acorn.parse(src.replace(/^#!.*/, ''), { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true, allowHashBang: true, locations: true });
   const fnDecl = new Map(), lex = new Map();   // 맨 위 함수 · 맨 위 렉시컬(이름 → {line, start})
   for (const st of ast.body) {
@@ -83,7 +83,7 @@ function scan(file) {
 }
 function names(id) { if (!id) return []; if (id.type === 'Identifier') return [id.name]; if (id.type === 'ObjectPattern') return id.properties.flatMap((p) => names(p.value || p.argument)); if (id.type === 'ArrayPattern') return id.elements.flatMap((e) => names(e)); if (id.type === 'RestElement') return names(id.argument); if (id.type === 'AssignmentPattern') return names(id.left); return []; }
 
-module.exports = { scan };
+module.exports = { scan, scanSource };
 if (require.main === module) {
   const A = process.argv.slice(2), JSONO = A.includes('--json');
   const files = A.filter((x) => !x.startsWith('--')); if (!files.length) files.push('server/zone.js');
