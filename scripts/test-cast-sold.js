@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 6
+// @bait 7
 // T1532: 수출 주조는 팔릴 것만 붓는다(T1449 회부 1 · 2 · 5 · 재민 11-28 연속 원칙 — 문턱 0) — 한 자루 더 부을 값 = 순수출가 × 그 칼이 팔릴 날까지의 값 깎기
 //   (못 판 칼 U · 그 마을이 겪은 판 빠르기 λ · W = (U + 1) ÷ λ · e^(−W ÷ 365 — 할인율 역수 `EXPAND_PAYBACK_DAYS`)) · 사 온 칼 · 노획한 칼도 든 청동으로 센다.
 //   정본 함수를 아이 프로세스에서 부른다(손잡이는 모듈 머리에서 읽히므로 팔마다 아이 하나). 미끼는 한 자리만 바꾼 사본 — 정한 단언이 빨강이어야 한다(바꿀 자리 정확히 1곳).
@@ -13,6 +13,8 @@
 //     S6 노획 칼 — war-core 무기 들임(`weaponGive` · 싸움 흐름 `warWeaponFlow`)이 진 마을 칸을 넘기면 이긴 마을 청동 근접검이 는다(켬) · 끔 = 0
 //     S7 증거 0 — 못 판 칼을 쥔 날이 없으면 값 몫 1(종전 값 · 수출 주조 문이 wab 와 같다)
 //     S8 팔리면 다시 — S1 마을이 한 자루라도 넘기면(λ > 0) 값 > 0 · 수출 주조 문이 다시 선다
+//     S9 판 빠르기 = 무기 낱개 — 그날 판 무기(v2 훅이 부르는 `t1532Sold`)가 하루 끝에 그날 못 판 칼 몫 min(1, U) 만큼 누계에 든다(U ≥ 1 이면 판 낱개 그대로 ·
+//        U 0.5 면 반 · U 0 이면 0 · 청동 몫 0.5 마을도 판 낱개를 청동 몫으로 깎지 않는다) · 오늘 판 칸은 하루 끝마다 0
 //     G  새 수 0 — T1532 블록 코드에 0 · 1 밖의 수가 없다 · U 를 수와 견주는 줄이 없다(계단 0)
 //     K  손잡이 — '1' 만 켬('true' · '0' = 끔)
 'use strict';
@@ -26,6 +28,7 @@ const BAITS = {
   offcell: [ES, '    if (T1532_CAST_SOLD) _t1532Held(v);', '    _t1532Held(v);', 'S4'],   // 끔에서 한 칸이라도 다른 사본
   import0: [ES, '    if (T1532_CAST_SOLD) _t1532Take(v);', '', 'S5'],   // 사 온 칼을 석검으로 섞는 사본(= 종전)
   loot0: [WC, '  if (_T1532 && loserE) _t1532LootIn(winnerE, loserE, gain);', '', 'S6'],   // 노획한 칼을 석검으로 섞는 사본(= 종전)
+  bronzeonly: [ES, 'seller._t1532OutT = (seller._t1532OutT || 0) + q;', 'seller._t1532OutT = (seller._t1532OutT || 0) + q * _t1532F(seller);', 'S9'],   // 판 빠르기를 청동 몫으로만 세는 사본(진단의 그 함정)
 };
 const KNOBS = ['T1385_BRONZE_NOCAP', 'T1398_BRONZE_BAND', 'T1333_EXPORT_CAST', 'T1449_ARMORY_WORTH', 'T1449_ARMORY_BUY', 'T1449_ARMORY_SIZE', 'T1407_FOOD_FIRST', 'T1344_BRONZE_STOCK', 'T1532_CAST_SOLD'];
 if (process.env.T1532_CHILD) {
@@ -99,6 +102,10 @@ if (process.env.T1532_CHILD) {
     WarCore.weaponGive(win1, 0.9, 10, loser); E.tickVillage(win1, 1);
     const fl = WarCore.warWeaponFlow ? WarCore.warWeaponFlow(win2, loser, 10, 10, 0, 0.5, null) : null; E.tickVillage(win2, 1);
     out.S6 = { give: r6(E._t1344BronzeStock(win1)), flow: r6(E._t1344BronzeStock(win2)), gain: fl ? r6(fl.gain) : null }; }
+  //   S9 — 하루 끝 셈: 못 판 칼 여덟(U ≥ 1) · 반 자루(U 0.5) · 0 마을이 오늘 무기 셋 · 넷 · 다섯을 판다(청동 몫 0.5 · 근접검 몫 1)
+  { const sold = (W, q, out) => { const v = mk(12, { jobs: { warrior: 2 }, storage: { weapon: W }, q }); if (E.t1532Sold) E.t1532Sold(v, 'weapon', out); if (E.t1532Sold) E.t1532Sold(v, 'stone', 9);
+      const k0 = keys(v); if (E._t1532Held) E._t1532Held(v); return { U: r6(E.t1532Unsold ? E.t1532Unsold(v) : null), sold: r6(v._t1532Sold || 0), held: r6(v._t1532Held || 0), outT: r6(v._t1532OutT), k0 }; };
+    out.S9 = { full: sold(20, 0.5, 3), half: sold(5, 0.5, 4), none: sold(2, 0.5, 5) }; }
   //   S7 — 증거 0(쥔 날 0) · 못 판 칼 여덟
   { const v = mk(12, { jobs: { smith: 1, warrior: 2 }, storage: { weapon: 10 }, q: 1, pw: 1000 }); out.S7 = { w: sw(v), ec: ec(v), pw: E.t1532Pw ? r6(E.t1532Pw(v)) : null }; }
   console.log = log; process.stdout.write(JSON.stringify(out)); process.exit(0);
@@ -121,11 +128,14 @@ function checks(on, wab, zero, truth) {
   ok('S3', F && F.length === 1601 && F.every((f, i) => f > 0 && (i === 0 || near(f / F[i - 1], q))));
   ok('S4', wab.S4 && wab.S4.keys.length === 0 && zero.S4 && zero.S4.keys.length === 0 && truth.S4 && truth.S4.keys.length === 0 &&
     wab.S4.st === zero.S4.st && wab.S4.st === truth.S4.st && wab.S4.q === zero.S4.q && wab.S4.bz === truth.S4.bz && on.S4 && on.S4.held > 0);
-  ok('S5', on.S5 && on.S5.bz > 9.9 && on.S5.bz <= 10 + 1e-9 && on.S5.keys.every((k) => k === '_t1532Held' || k === '_t1532SwIn' || k === '_t1532BzIn') &&
+  ok('S5', on.S5 && on.S5.bz > 9.9 && on.S5.bz <= 10 + 1e-9 && on.S5.keys.every((k) => ['_t1532Held', '_t1532Sold', '_t1532OutT', '_t1532SwIn', '_t1532BzIn'].includes(k)) &&
     wab.S5 && wab.S5.bz === 0 && wab.S5.keys.length === 0 && JSON.stringify(on.S5.sites) === '[3,2,1]');
   ok('S6', on.S6 && on.S6.give > 9.9 && on.S6.gain > 0 && on.S6.flow > 0.99 * on.S6.gain && wab.S6 && wab.S6.give === 0 && wab.S6.flow === 0);
   ok('S7', on.S7 && on.S7.w && on.S7.w.held === 0 && on.S7.w.f === 1 && on.S7.pw === 1000 && on.S7.ec === wab.S7.ec && on.S7.ec === true);
   ok('S8', on.S8 && on.S8.w && on.S8.w.lam > 0 && on.S8.w.f > 0 && on.S8.ec === true);
+  const s9 = on.S9;
+  ok('S9', s9 && s9.full.U === 8 && s9.full.held === 1 && s9.full.sold === 3 && s9.full.outT === 0 && s9.half.U === 0.5 && s9.half.held === 0.5 && s9.half.sold === 2 && s9.half.outT === 0 &&
+    s9.none.U === 0 && s9.none.held === 0 && s9.none.sold === 0 && s9.none.outT === 0);
   return R;
 }
 let pass = 0, fail = 0;
@@ -136,7 +146,8 @@ try {
   ok(on.knob.sold && !wab.knob.sold && !off.knob.sold && !truth.knob.sold && !zero.knob.sold && on.knob.band && on.knob.buy, "K 손잡이 — '1' 만 켬", { on: on.knob, truth: truth.knob, zero: zero.knob });
   const R = checks(on, wab, zero, truth);
   const DESC = { S1: '못 판 칼만 쥔 마을 — 값 0 · 안 붓는다(wab = 붓는다)', S2: '못 판 칼이 쌓일수록 값이 준다(식 그대로)', S3: '계단 0 — 이웃 두 점의 비가 늘 같다 · 400 자루도 값 > 0',
-    S4: '끔 — T1532 칸 0 · 곳간 같음', S5: '사 온 칼도 든 청동으로(켬) · 끔 = 석검 · v2 훅 자리 여섯', S6: '노획 칼도 든 청동으로(켬) · 끔 = 석검', S7: '증거 0 = 종전 값', S8: '팔리면 다시 붓는다' };
+    S4: '끔 — T1532 칸 0 · 곳간 같음', S5: '사 온 칼도 든 청동으로(켬) · 끔 = 석검 · v2 훅 자리 여섯', S6: '노획 칼도 든 청동으로(켬) · 끔 = 석검', S7: '증거 0 = 종전 값', S8: '팔리면 다시 붓는다',
+    S9: '판 빠르기 = 무기 낱개 × 그날 못 판 칼 몫' };
   for (const [k, x] of Object.entries(R)) ok(x, `${k} ${DESC[k]}`, x ? undefined : { on: on[k], wab: wab[k], zero: zero[k] });
   ok(off.S1 && off.S1.t && off.S4 && off.S4.keys.length === 0, '끔(묶음 밖) — T1532 칸 0', off.S4 && off.S4.keys);
   //   글자 — 새 수 0 · 계단 0: T1532 블록 코드(주석 뺌)에 0 · 1 밖의 수가 없다 · U 를 수와 견주는 줄이 없다
@@ -163,6 +174,7 @@ try {
   b = bait('offcell'); ok(b.good, '미끼 offcell — 끔에서 한 칸이라도 다른 사본 → S4 빨강 · 바꾼 자리 ' + b.sites, b.why); nb += b.good ? 1 : 0;
   b = bait('import0'); ok(b.good, '미끼 import0 — 사 온 칼을 석검으로 섞는 사본(= 종전) → S5 빨강 · 바꾼 자리 ' + b.sites, b.why); nb += b.good ? 1 : 0;
   b = bait('loot0'); ok(b.good, '미끼 loot0 — 노획한 칼을 석검으로 섞는 사본(= 종전) → S6 빨강 · 바꾼 자리 ' + b.sites, b.why); nb += b.good ? 1 : 0;
+  b = bait('bronzeonly'); ok(b.good, '미끼 bronzeonly — 판 빠르기를 청동 몫으로만 세는 사본(진단의 함정) → S9 빨강 · 바꾼 자리 ' + b.sites, b.why); nb += b.good ? 1 : 0;
   if (nb !== Object.keys(BAITS).length) ok(false, `미끼 표(${Object.keys(BAITS).length})와 빨강이 선 미끼(${nb}) 수가 다르다`);
   console.log(`미끼 ${nb}/${Object.keys(BAITS).length}`);
 } catch (e) { ok(false, '실행 오류', String(e && e.stack || e).slice(0, 800)); }

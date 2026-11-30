@@ -19776,8 +19776,11 @@ function _t1398ExportSmiths(v) {
 //     그 칼이 실제로 실려 나가는지는 안 본다 → 시드 42 임업2 부은 청동 674 · 내보낸 무기 0 · 끝에 쥔 청동 290 · 전사 7(T1449 §3 · 회부 2).
 //   ① 켬: 한 자루 더 부을 값 = 순수출가 × e^(−W ÷ `EXPAND_PAYBACK_DAYS`) — W = 그 칼이 팔릴 때까지의 날(그 마을이 겪은 대로):
 //     못 판 칼 U = 곳간 청동 근접검(T1344 장부 `_t1344BronzeStock` — 사 온 · 노획 칼 포함 · 아래 ②) − 쥘 사람(전사 · `t1449ChampSlots` — 값 주조와 같은 술어) · 0 밑은 0.
-//     겪은 판 빠르기 λ = 이 마을이 교역으로 넘긴 청동 근접검 누계(`_t1532Sold` — 받는 마을에 닿을 때 · 되사 가는 짐은 값을 받은 때) ÷ 못 판 칼을 쥐고 있던 날 누계
-//       (`_t1532Held` — 하루 끝에 min(1, U): 한 자루 밑이면 그만큼만 센다).
+//     겪은 판 빠르기 λ = 못 판 칼을 쥔 날에 이 마을이 교역으로 판 무기(낱개 — 캐러밴이 싣는 그 짐 · 받는 마을에 닿을 때 · 되사 가는 짐은 값을 받은 때) ÷ 그 날 —
+//       날마다 그날 못 판 칼 몫 min(1, U)(한 자루 밑이면 그만큼만)으로 둘 다 센다(`_t1532Sold` · `_t1532Held` 누계).
+//       무기 낱개로 세는 까닭: 교역 짐은 무기 한 칸(석검 · 동검 섞음 · 값표 값 하나)이라 그 마을 칼이 팔려 나가는 빠르기 = 그 마을 무기가 실려 나가는 빠르기다.
+//       청동 몫만큼만 세면(곳간 섞음 비례) 석검 곳간이 큰 마을은 무기를 날마다 팔아도 "안 팔린다"로 읽힌다(진단 — 시드 42 광산5: 하루 무기 하나꼴로 파는데
+//       넘긴 청동 0.014 · 값 몫 0.002 → 주석을 한 덩이도 안 캔다 · 보고 §1).
 //     W = (U + 1) ÷ λ — 쌓인 칼이 먼저 나가고 이 칼은 그 뒤다. 값 깎기 = 그 날 뒤에 받는 값을 지금 값으로(할인율 역수 365 — 개간 투자가 쓰는 경제 표준 상수 그대로 · 새 수 0).
 //     U 가 한 자루씩 쌓이면 값이 이어서 준다(계단 0). 못 판 칼을 쥔 날이 있는데 한 자루도 못 넘겼으면 λ = 0 → 값 0(못 판 재고가 곧 "안 팔린다"는 증거 —
 //     팔리면 그 빠르기로 다시 붓는다). 못 판 칼을 쥔 날이 아직 없으면 깎지 않는다(증거 0 — 종전 값).
@@ -19789,16 +19792,16 @@ function _t1398ExportSmiths(v) {
 const T1532_CAST_SOLD = T1398_BRONZE_BAND && (typeof process !== 'undefined' && process.env && process.env.T1532_CAST_SOLD === '1');
 function _t1532F(v) { return (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT) * Math.max(0, Math.min(1, v._t1344Q || 0)); }   // 무기 한 낱개 안의 청동 근접검(`_t1344BronzeStock` ÷ 무기 곳간)
 function t1532Unsold(vil) { return Math.max(0, _t1344BronzeStock(vil) - t1449ChampSlots(vil)); }   // 못 판 칼(쥘 사람 없는 청동 근접검)
-function t1532SellWait(vil) {   // { U · 넘긴 누계 · 쥔 날 · λ · W · 값 몫 f } — 다음 한 자루가 팔릴 날과 그 값 몫(읽기만)
+function t1532SellWait(vil) {   // { U · 판 무기 누계 · 쥔 날 · λ · W · 값 몫 f } — 다음 한 자루가 팔릴 날과 그 값 몫(읽기만)
   const U = t1532Unsold(vil), sold = vil._t1532Sold || 0, held = vil._t1532Held || 0;
   if (!(held > 0)) return { U, sold, held, lam: null, W: 0, f: 1 };
   const lam = sold / held, W = lam > 0 ? (U + 1) / lam : Infinity;
   return { U, sold, held, lam, W, f: lam > 0 ? Math.exp(-W / EXPAND_PAYBACK_DAYS) : 0 };
 }
 function t1532Pw(v) { const pw = v._world.netExportFn(v, 'weapon') || 0; return pw > 0 ? pw * t1532SellWait(v).f : pw; }   // 수출 주조가 읽는 칼 한 자루 값
-function t1532Sold(seller, res, q) {   // v2 교역이 부른다 — 팔린 무기 q 낱개 안의 청동 근접검을 판 마을 누계에(끔 · 무기 밖 = 무동작)
+function t1532Sold(seller, res, q) {   // v2 교역이 부른다 — 오늘 판 무기 q 낱개(하루 끝에 그날 못 판 칼 몫만큼 판 빠르기 누계에 든다 · 끔 · 무기 밖 = 무동작)
   if (!T1532_CAST_SOLD || res !== 'weapon' || !(q > 0) || !seller) return;
-  seller._t1532Sold = (seller._t1532Sold || 0) + q * _t1532F(seller);
+  seller._t1532OutT = (seller._t1532OutT || 0) + q;
 }
 function t1532In(buyer, res, q, from) {   // v2 교역이 부른다 — 받은 무기 q 낱개: 근접검(받는 마을 셈) · 그 안의 청동(보낸 마을 몫)을 오늘 칸에(끔 · 무기 밖 = 무동작)
   if (!T1532_CAST_SOLD || res !== 'weapon' || !(q > 0) || !buyer || !from) return;
@@ -19811,7 +19814,11 @@ function _t1532Take(v) {   // 하루 끝 섞음 앞 — 그날 들어온 근접�
   if (s > 0) { v._swordMadeToday = (v._swordMadeToday || 0) + s; v._t1344BzT = (v._t1344BzT || 0) + z; }
   v._t1532SwIn = 0; v._t1532BzIn = 0;
 }
-function _t1532Held(v) { const U = t1532Unsold(v); if (U > 0) v._t1532Held = (v._t1532Held || 0) + Math.min(1, U); }   // 하루 끝 섞음 뒤 — 못 판 칼을 쥔 날
+function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 못 판 칼을 쥔 날(몫 m = min(1, U))과 그날 판 무기(× m)를 누계에 · 오늘 판 칸은 늘 0 으로
+  const m = Math.min(1, t1532Unsold(v)), out = v._t1532OutT || 0;
+  if (m > 0) { v._t1532Held = (v._t1532Held || 0) + m; v._t1532Sold = (v._t1532Sold || 0) + out * m; }
+  v._t1532OutT = 0;
+}
 function derivedInputTarget(v, r) {
   // 재료가 없어 작업을 못 해도 도구 결손의 실제 레시피 투입은 수요다(숯 파생수요와 같은 문).
   if (r === 'stone' && stoneRealOn() && v && v.storage) {
@@ -24352,7 +24359,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     // ★★[2026-08-02b] 원석이면 **출발 마을의 조성**을 함께 싣는다 — 광석은 실어 와도 그 광석이다.
     //   폴드는 재고 가산 **전**에(기존 재고량이 가중치라 순서가 의미를 갖는다).
     if (c.giveRes === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, deliveredGive, v1.oreMixOf(c.from));
-    if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes, deliveredGive);   // ★[T1532] 켬 — 무기면 판 마을 넘긴 청동 누계 · 받는 마을 든 청동(끔 = 무동작)
+    if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes, deliveredGive);   // ★[T1532] 켬 — 무기면 판 마을 오늘 판 낱개 · 받는 마을 든 청동(끔 = 무동작)
     if (_LOTH) _LOTH.unload(c, 'give', c.to, c.giveRes, deliveredGive);   // ★[T732] 짐 레코드째(끄면 무동작)
     c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;
     if (_LOTH) _LOTH.clearIn(c.to, c.giveRes);
