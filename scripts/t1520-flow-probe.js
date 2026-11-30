@@ -161,7 +161,8 @@ function place(st, SV, d) {
       Hb.claims.set(id, { id, ownerPid: pid, ownerName: '시험' + n, x: x * 32, y: y * 32, w: 32, h: 32, kind: 'personal', guildTribeId: null, guildTribeName: null, state: 'active', createdAt: 0 });
       cells.push([x, y]); taken.add(K(x, y));
     }
-    let fs0 = 0; for (const [x, y] of cells) fs0 += fertOf(x, y);
+    const fOf = (SV.__t1520 && SV.__t1520.fertOf) ? SV.__t1520.fertOf(v) : fertOf;   // 넓힘이 칸을 고르는 그 비옥(`_terrFertOf` — T1497 켬이면 제 장)
+    let fs0 = 0; for (const [x, y] of cells) fs0 += fOf(x, y);
     Object.assign(ent, { pid, cells, n: cells.length, fert: +(fs0 / cells.length).toFixed(4), dist: +Math.hypot(sp.x0 + S / 2 - v.ccx, sp.y0 + S / 2 - v.ccy).toFixed(1) });
     if (opp === 'walls' && Hb._liveBuildRow) {   // 선 자리(마을 중심에 가장 가까운 칸) 하나만 빼고 칸마다 벽 — 몸이 그 칸에 선다
       let best = null, bd = Infinity; for (const [x, y] of cells) { const dd = Math.hypot(x - v.ccx, y - v.ccy); if (dd < bd) { bd = dd; best = K(x, y); } }
@@ -182,6 +183,15 @@ function place(st, SV, d) {
 let curDay = -1;
 const liveOf = () => { const Hb = Hz(), m = new Map(); if (Hb && Hb.claims) for (const c of Hb.claims.values()) if (c.state !== 'released' && /^T1520P/.test(String(c.ownerPid))) m.set(c.ownerPid, (m.get(c.ownerPid) || 0) + 1); return m; };
 // ── ④ 값 표 ────────────────────────────────────────────────────────────────────────
+//   나설 수 있는 몸(토벌 뽑기 `_t1104Draft` 의 거름 그대로 읽기 — 전사 · 사냥꾼 · 살아 있고 · 모임 · 나가 있음 아님) · 몸 수 · 전사 · 사냥꾼 수
+function fightersOf(st, v) {
+  const P = st.deps && st.deps.players; if (!P || !v.npcPids) return null;
+  let bodies = 0, war = 0, hunt = 0, free = 0, out = 0;
+  for (const pid of v.npcPids) { const p = P.get(pid); if (!p) continue; bodies++;
+    const f = p.simJob === 'warrior' || p.simJob === 'hunter'; if (p.simJob === 'warrior') war++; if (p.simJob === 'hunter') hunt++;
+    if (!f) continue; if (p._muster || p._bxExit || p.isDown || !(p.hp > 0)) { out++; continue; } free++; }
+  return { pop: popOf(v), bodies, war, hunt, free, out };
+}
 function values(st, SV, d) {
   const Hb = Hz(), X = SV.__t1520; if (!X || !X.gatherVal) return;
   const E = E1(), Gm = G, VD = Gm.VALUE_DAYS, D = X.dayMin(), sp = (st.deps && st.deps.moveSpeed) || 0, SZ = 32;
@@ -204,12 +214,13 @@ function values(st, SV, d) {
     const crop = SV.t1447Value(v, RAW('wheat', 7));
     const r = { vid: v.dbId, name: v.name, pop: popOf(v), terr: v._terrSet.size, U: +U.toFixed(3), pf: +pf.toFixed(4), pw: +pw.toFixed(4), k, VD, L0: +L0.toFixed(1), Lfar: fd * SZ, pts,
       crop: +crop.toFixed(3), chest: bld(v, 'item_chest', 'chest', pf), wall: bld(v, 'item_wall', 'wall', pf), fence: bld(v, 'item_fence', 'fence', pf), hut: (() => { const M = SV.t1447Value(v, require(path.join(ROOT, 'server', 'hut-stages')).hutRaw()), B = SV.t1520Rebuild ? SV.t1520Rebuild('hut') : 0; return { M, B, val: Gm.bldValue(M, B, pf, 1) }; })(),
-      m: +m.toFixed(6), mH: +(m * E.EXPAND_PAYBACK_DAYS).toFixed(4), food: +((v.econ.storage && v.econ.storage.food) || 0).toFixed(1) };
+      m: +m.toFixed(6), mH: +(m * E.EXPAND_PAYBACK_DAYS).toFixed(4), food: +((v.econ.storage && v.econ.storage.food) || 0).toFixed(1), fighters: fightersOf(st, v) };
     rows.push(r);
   }
   //   곡선 — 큰 · 작은 · 숲 넉넉(통나무 값 가장 낮음) · 나무 귀함(가장 높음): 그 줄 위 걸음(가로) × 한 그루 원한(세로) · 경계 너머까지(경계 밖은 0 — 선)
-  const pickV = (fn) => rows.slice().sort(fn)[0];
-  const four = [['큰', pickV((a, b) => b.pop - a.pop)], ['작은', pickV((a, b) => a.pop - b.pop || a.vid - b.vid)], ['숲넉넉', pickV((a, b) => a.pw - b.pw)], ['나무귀함', pickV((a, b) => b.pw - a.pw)]];
+  const usedV = new Set(), pickV = (fn, ok) => { const r = rows.filter((x) => !usedV.has(x.vid) && (!ok || ok(x)) && x.pts).sort(fn)[0]; if (r) usedV.add(r.vid); return r; };   // 넷이 다 다른 마을(살아 있는 마을 — 인구 10 넘게)
+  const live = (x) => x.pop >= 10;
+  const four = [['큰', pickV((a, b) => b.pop - a.pop, live)], ['작은', pickV((a, b) => a.pop - b.pop || a.vid - b.vid, live)], ['숲넉넉', pickV((a, b) => a.pw - b.pw || b.pop - a.pop, live)], ['나무귀함', pickV((a, b) => b.pw - a.pw || b.pop - a.pop, live)]];
   const curves = [];
   for (const [tag, r] of four.slice(0, CFG.curves)) {
     if (!r) continue; const v = (st.villages || []).find((w) => w.dbId === r.vid); if (!v || !r.pts) continue;

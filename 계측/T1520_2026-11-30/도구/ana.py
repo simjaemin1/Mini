@@ -112,15 +112,18 @@ for s in SEEDS:
         sd = p.get('seeded')
         free = h.get('free')
         xs = [dd['t'][i] for dd in r['days'] if i < len(dd['t'])]
-        pis = [t[11] for t in xs if t[11] is not None]; mbs = [t[8] for t in xs if t[8] is not None]
-        why = ''
-        if sd is None: why = '막힌 날 없음(꾸밈 0)'
-        elif not js: why = ('주인이 곁(π = 1) — 한계편익 < 0' if (pis and max(pis) >= 1) else ('MB ' + fx(max(mbs), 2) if mbs else '셈 0'))
-        c = dict(seed=s, pid=p['pid'], v=p['vname'], cls=p['cls'], pop=p['pop0'], size=p['size'], n=p['n'], opp=p['opp'], dist=p.get('dist'), mode=p['mode'], side=p['side'], seeded=sd, free=free, raids=len(js), why=why)
+        pis = [t[11] for t in xs if t[11] is not None]; mbs = [t[8] for t in xs if t[8] is not None]; nms = [t[18] for t in xs if t[18] is not None]
+        why = ''; whyK = None
+        if sd is None: why = '막힌 날 없음(꾸밈 0)'; whyK = 'noblk'
+        elif not js:
+            if pis and max(pis) >= 1: why, whyK = '주인이 곁(π = 1) — 한계편익 < 0(못 막는 사람)', 'present'
+            elif nms and max(nms) == 0: why, whyK = f'나설 몸 0 — 전사 · 사냥꾼이 없거나 다 나가 있음({len(nms)}날 · 한계편익 {fx(min(mbs), 1)} ~ {fx(max(mbs), 1)})', 'nobody'
+            else: why, whyK = ('한계편익 ' + fx(max(mbs), 2) if mbs else '셈 0'), 'mb'
+        c = dict(seed=s, pid=p['pid'], v=p['vname'], cls=p['cls'], pop=p['pop0'], size=p['size'], n=p['n'], opp=p['opp'], dist=p.get('dist'), mode=p['mode'], side=p['side'], seeded=sd, free=free, raids=len(js), why=why, whyK=whyK)
         claims.append(c)
         for j in js:
             R = j['t1520']
-            raids.append(dict(seed=s, pid=p['pid'], v=p['vname'], cls=p['cls'], pop=p['pop0'], size=p['size'], opp=p['opp'], dist=p.get('dist'), go=j['goDay'], arrive=j.get('arriveDay'), home=j.get('homeDay'),
+            raids.append(dict(seed=s, pid=p['pid'], v=p['vname'], cls=p['cls'], pop=p['pop0'], size=p['size'], opp=p['opp'], dist=p.get('dist'), mode=p['mode'], side=p['side'], go=j['goDay'], arrive=j.get('arriveDay'), home=j.get('homeDay'),
                               bodies=j['pids'], nCalc=R.get('nCalc'), W=R.get('W'), w=R.get('w'), T=R.get('T'), food=R.get('food') if R.get('food') else (R.get('eaten', 0) + R.get('back', 0)),
                               work=R.get('work'), freed=R.get('freed'), left=R.get('left'), eaten=R.get('eaten'), back=R.get('back'), razed=j.get('razed'), unclaimed=j.get('unclaimed'), split=j.get('split'), st=j['st'], landPaid=R.get('landPaid')))
         J0 = js[0]['t1520'] if js else {}
@@ -134,15 +137,16 @@ H('③-가. 토벌 모음(세 시드)')
 nr = len(raids); bodies = [x['bodies'] for x in raids]; freed = [x['unclaimed'] for x in raids if x['unclaimed'] is not None]
 freeDays = [c['free'] - c['seeded'] for c in claims if c['free'] is not None and c['seeded'] is not None]
 noStop = [c for c in claims if c['seeded'] is not None and c['raids'] == 0]
-row('토벌 수', '간 몸 가운데(최대)', '몸 분포', '한 번에 푼 칸 가운데(최대)', '다 풀린 날 가운데(범위)', '갈라진 판', '못 막는 사람(명분 · 0 번)', '사유지당 토벌 가운데')
+row('토벌 수', '간 몸 가운데(최대)', '몸 분포', '한 번에 푼 칸 가운데(최대)', '다 풀린 날 가운데(범위)', '갈라진 판', '명분 서고 0 번(못 막는 사람 · 나설 몸 0)', '사유지당 토벌 가운데')
 row(*(['---'] * 8))
 bd = {}
 for b in bodies: bd[b] = bd.get(b, 0) + 1
 row(nr, f"{fx(med(bodies))}({max(bodies) if bodies else '—'})", ' · '.join(f'{k}몸 {v}' for k, v in sorted(bd.items())), f"{fx(med(freed))}({max(freed) if freed else '—'})",
-    f"{fx(med(freeDays))}({min(freeDays) if freeDays else '—'} ~ {max(freeDays) if freeDays else '—'})", sum(1 for x in raids if x['split']), f"{len(noStop)}/{len([c for c in claims if c['seeded'] is not None])}",
+    f"{fx(med(freeDays))}({min(freeDays) if freeDays else '—'} ~ {max(freeDays) if freeDays else '—'})", sum(1 for x in raids if x['split']), f"{len(noStop)}/{len([c for c in claims if c['seeded'] is not None])}({sum(1 for c in noStop if c['whyK'] == 'present')} · {sum(1 for c in noStop if c['whyK'] == 'nobody')})",
     fx(med([c['raids'] for c in claims if c['seeded'] is not None])))
 OUT['raidSum'] = dict(n=nr, bodiesMed=med(bodies), bodiesMax=max(bodies) if bodies else None, bodiesDist=bd, freedMed=med(freed), freedMax=max(freed) if freed else None, freeDaysMed=med(freeDays),
                       freeDaysLo=min(freeDays) if freeDays else None, freeDaysHi=max(freeDays) if freeDays else None, split=sum(1 for x in raids if x['split']), noStop=len(noStop),
+                      present=sum(1 for c in noStop if c['whyK'] == 'present'), nobody=sum(1 for c in noStop if c['whyK'] == 'nobody'),
                       seeded=len([c for c in claims if c['seeded'] is not None]))
 #   마을 힘 · 거리 · 상대 따라
 H('③-나. 마을 힘 · 거리 · 상대에 따라(세 시드 · 토벌 한 번 가운데)')
@@ -195,8 +199,15 @@ for s in SEEDS:
             a, b = popAt(rS, okS, dl), popAt(rN, okN, dl)
             ks = [k for k in a if k in b]
             dPop = sum(a[k] - b[k] for k in ks)
-    gift[s] = dict(raids=len(rs), bodyDays=bdays, eaten=eaten, dPop=dPop, foodAt=foodAt, popDaysAtGo=popDays)
-    row(s, len(rs), fx(bdays, 3), fx(bdays / max(1, popDays), 5) if popDays else '—', fx(eaten, 3), fx(eaten / max(1e-9, sum(foodAt)), 5) if foodAt else '—', fx(dPop) if dPop is not None else '—', '—')
+    def wpop(tag, seed, d):
+        f = os.path.join(D, tag, f'run-{tag}-{seed}.json')
+        try: R = json.load(open(f)); row_ = next((x for x in R['rows'] if x[0] == d), None); return sum(row_[1]) if row_ else None
+        except Exception: return None
+    wS, wN = wpop(f'SEED_{s}', s, 400), wpop(f'NAT_{s}', s, 400)
+    dWorld = (wS - wN) if (wS is not None and wN is not None) else None
+    gift[s] = dict(raids=len(rs), bodyDays=bdays, eaten=eaten, dPop=dPop, foodAt=foodAt, popDaysAtGo=popDays, worldS=wS, worldN=wN, dWorld=dWorld)
+    row(s, len(rs), fx(bdays, 3), fx(bdays / max(1, popDays), 5) if popDays else '—', fx(eaten, 3), fx(eaten / max(1e-9, sum(foodAt)), 5) if foodAt else '—', fx(dPop) if dPop is not None else '—',
+        f"{fx(dWorld)}({fx(wS)} − {fx(wN)})" if dWorld is not None else '—')
 OUT['gift'] = gift
 
 # ── ⑤ 길 막기(BLOCK — T1440 봇 판 · T1423 치움 · T1447 · T1520 켬) ───────────────────────────
@@ -250,7 +261,7 @@ if r and r.get('values'):
     t1 = []
     for V in r['values']:
         if V['d'] not in (200, 400): continue
-        rows = sorted(V['rows'], key=lambda x: -x['pop'])
+        rows = sorted([x for x in V['rows'] if x['pop'] >= 10], key=lambda x: -x['pop'])   # 살아 있는 마을(인구 10 넘게)
         picks = [('큰', rows[0]), ('가운데', rows[len(rows) // 2]), ('작은', rows[-1])]
         for tag, x in picks:
             pf = x['pf']; uo, un = VD_OLD * pf, VD_NEW * pf
@@ -280,7 +291,7 @@ if r and r.get('values'):
     row(*(['---'] * 8))
     for V in r['values']:
         if V['d'] not in (200, 400): continue
-        rows = sorted(V['rows'], key=lambda x: -x['pop'])
+        rows = sorted([x for x in V['rows'] if x['pop'] >= 10], key=lambda x: -x['pop'])
         for tag, x in [('큰', rows[0]), ('가운데', rows[len(rows) // 2]), ('작은', rows[-1])]:
             row(V['d'], f"{tag} {x['name']}({x['pop']})", f"{fx(x['chest']['M'], 2)} · {fx(x['chest']['B'], 1)}", f"{fx(x['wall']['M'], 2)} · {fx(x['wall']['B'], 1)}", f"{fx(x['fence']['M'], 2)} · {fx(x['fence']['B'], 1)}",
                 f"{fx(x['hut']['M'], 1)} · {fx(x['hut']['B'], 1)} → {fx(x['hut']['val'], 1)}", fx(x['m'], 4), fx(x['mH'], 2))

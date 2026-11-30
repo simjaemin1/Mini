@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = f8d8d3817 · 제품(server sim public lab) = d56370224 · 시한 600초
+빨강 ○ | test-t1520-punish-flow.js | RC=1 · ✓ 0 · ✗ 30 |   ✗ ①a 셈 — TypeError: G.t1520X is not a function
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0

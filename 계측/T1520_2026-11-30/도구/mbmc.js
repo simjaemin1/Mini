@@ -26,8 +26,11 @@ const mc = xs.map((x) => [x, G.mcOf(x, base)]);
 const L0 = base.w;   // 바탕 걸음(사람-날)
 const figs = {
   gL: [0.4499, 0.4505, 0.451, 0.452, 0.455, 0.46, 0.5].map((g) => Object.assign({ k: g, label: `g_L ${g}` }, one(Object.assign({}, base, { gL: g })))),
-  dist: [0.25, 1, 4, 16, 64].map((m) => Object.assign({ k: m, label: `걸음 × ${m}`, w: L0 * m }, one(Object.assign({}, base, { w: L0 * m })))),
+  dist: [0.25, 1, 4, 16, 64].map((m) => Object.assign({ k: m, label: B.cellsPerPD ? `걸음 ${Math.round(L0 * m * B.cellsPerPD)}칸` : `걸음 × ${m}`, w: L0 * m }, one(Object.assign({}, base, { w: L0 * m })))),
   opp: [['맨땅', 1, 0], ['벽(할 일 × 3)', 3, 0], ['벽(할 일 × 10)', 10, 0], ['주인이 곁(π = 1)', 1, 1]].map(([lab, wm, pi]) => Object.assign({ k: lab, label: lab, W: base.W * wm, pi }, one(Object.assign({}, base, { W: base.W * wm, pi })))),
 };
-fs.writeFileSync(OUT, JSON.stringify({ base: Object.assign({}, base, { pRel: undefined, s: S }), mc, figs, TH: G.TH }, null, 1));
+//   선 앞뒤 — g_L 를 선 아래 0.0005 부터 위 0.0035 까지 촘촘히(400 걸음): 그날 x(자른 뒤) · 엇갈리는 x · MB
+const fine = [];
+for (let i = 0; i <= 400; i++) { const g = G.TH - 0.0005 + 0.004 * i / 400, f = one(Object.assign({}, base, { gL: g })); fine.push([+g.toFixed(6), f.x, f.cross, f.MB, f.T]); }
+fs.writeFileSync(OUT, JSON.stringify({ base: Object.assign({}, base, { pRel: undefined, s: S }), mc, figs, fine, TH: G.TH }, null, 1));
 console.log('ok', OUT, Object.fromEntries(Object.entries(figs).map(([k, a]) => [k, a.map((f) => [f.k, +f.MB.toFixed(3), +f.cross.toFixed(3), +f.T.toFixed(3), +f.x.toFixed(3)])])));
