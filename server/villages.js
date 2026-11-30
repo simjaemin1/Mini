@@ -14371,6 +14371,7 @@ function banditHost() {
     t1078Walkers: _t1078Walkers, t1078Die: _t1078Die, t1078Out: _t1078Out,   // ★[T1078] 단원 = 몸 문 셋(도적 `_t1078Gather` · `_t1078Trim` · `t1078Died` · `_t1078Out` — `T1078_BANDIT_ALL` 켬에서만 불린다)
     t1404Land: (cx, cy) => extractLandParamsApprox(state._distCtx.ta, cx, cy, { territory: [] }),
     t1460Land: (cx, cy, mine) => extractLandParamsApprox(_t1460Mask(state._distCtx.ta, mine), cx, cy, { territory: [] }),   // ★[T1460] 은거지 땅 — 같은 읽개 · 남의 칸(마을 생활권 · 더 가까운 은거지)은 빈 땅으로 본다(도적 층 `T1460_DEN_LAND` 켬에서만 불린다)
+    t1533Ratio: (cx, cy) => _t1533Ratio(cx, cy), t1533Hunt: (cx, cy, acc) => _t1533Hunt(cx, cy, acc),   // ★[T1533] 단의 사냥 — 곁 마을 사냥터 남은 몫 · 같이 깎는다(도적 층 `T1533_LOOT_TOOLS` 켬에서만 불린다)
     t1460ScanR: LAND_SCAN_R,   // ★[T1460] 마을 생활권 = 마을 땅 읽개가 훑는 둘레(새 수 0 — 그 수를 내준다)   // ★[T1404 ㉡] 은거지 땅 — 마을 시딩이 쓰는 그 읽개(영토 없는 자리 = 땅 크기 바닥 30 · 도적 층 `T1404_GANG_FORAGE` 켬에서만 불린다)
     t1459Ground: state.deps && state.deps.t1459Ground, t1459GroundHas: state.deps && state.deps.t1459GroundHas, t1459GroundLife: state.deps && state.deps.t1459GroundLife, t1459Now: () => Date.now(), t1459Viewer: (x, y) => !!(state.deps && state.deps.anyViewerNear && state.deps.anyViewerNear({ x, y }, 800)), t1459Cell: (cx, cy) => ({ b: _warBlockedCell(cx, cy), l: _warRectHas(cx, cy) || _warRockCell(cx, cy) || _warTreeCell(cx, cy), c: _warRectHas(cx, cy) || _warTreeCell(cx, cy) }),   // ★[T1459] 존 위 싸움 — 보는 사람 곁인가(전쟁 화살 그 반경) · 칸 술어(전쟁 층 `_warWorld` 그 셋)   // ★[T1459] 버린 짐 더미의 남은 몫 → 존 땅 꾸러미(정본 낙하 문) · 있나 · 10분 청소 시한(도적 층 — `T1459_LOOT_GROUND` 켬에서만 불린다)
     t1104Ppd: _t1079Ppd, t1104Walk: _t1104Walk, t1104Join: _t1104Join, t1104Release: _t1104Release, t1104Draft: _t1104Draft, t1104Fall: _t1104Fall, t1104Load: _t1104Load, t1104Store: _t1104Store,   // ★[T1104] 약탈 · 토벌 걸음 문(도적 층 — `T1104_BANDIT_WALK` 켬에서만 불린다)
@@ -21002,6 +21003,39 @@ function huntKillAt(px, py) {
     t1005Mark(v, 'hunt');                       // ★[T1005] 사냥터 장부(곁 칸 `_t728Game`)도 이 틱 끝에 행으로(끔 = 무동작)
     return 1; }
   return 0;
+}
+// ★[T1533] 도적 단의 사냥 — 은거지 곁 마을(그 칸을 사냥터 띠 사각 안에 품은 산 마을 중 가장 가까운 곳)의 사냥터를 같이 깎는다(새 수 0 · 사본 0).
+//   장부 세계: 사냥꾼마다 은거지에서 가장 가까운 장부 칸(개체 > 0)에서 `huntTakeAt` 한 사람 몫 · 남은 몫 비 = 마을 14일 부존 식이 낸 `land.game ÷ _baseGame`.
+//   몸 세계(`T1331_BEAST_BODY`): 사냥꾼마다 마을 사냥꾼 하루 규칙(`beast-body.hunt` — 몫을 쌓아 한 마리가 되면 은거지에서 가장 가까운 몸) · 비 = `gameRatio`.
+function _t1533Near(cx, cy) {
+  let best = null, bd = Infinity;
+  for (const v of state.villages) {
+    if (!v.econ || !v.econ.npcs || !v.econ.npcs.length) continue;
+    const has = T1331_BEAST_BODY ? !!(_t1331W && _t1331W.has(_t1331Vid(v))) : !!v._gameRich; if (!has) continue;
+    if (Math.abs(cx - v.ccx) > HUNT_BAND1 || Math.abs(cy - v.ccy) > HUNT_BAND1) continue;
+    const d = (cx - v.ccx) * (cx - v.ccx) + (cy - v.ccy) * (cy - v.ccy); if (d < bd) { bd = d; best = v; }
+  }
+  return best;
+}
+function _t1533Ratio(cx, cy) {
+  const v = _t1533Near(cx, cy); if (!v) return null;
+  if (T1331_BEAST_BODY) { const r = _t1331W.gameRatio(_t1331Vid(v)); return { vid: _t1331Vid(v), r: r == null ? 1 : r }; }
+  const b = v._baseGame, g = v.econ && v.econ.land ? +v.econ.land.game : NaN;
+  return { vid: _t1331Vid(v), r: (b > 0 && g >= 0) ? Math.min(1, g / b) : 1 };
+}
+function _t1533Hunt(cx, cy, acc) {
+  const v = _t1533Near(cx, cy); if (!v) return null;
+  const vid = _t1331Vid(v);
+  if (T1331_BEAST_BODY) { let kills = 0; for (const p of acc || []) if (_t1331W.hunt(vid, p, cx, cy)) kills++; _t1331Stat.gangKill = (_t1331Stat.gangKill || 0) + kills; return { vid, took: 0, kills }; }
+  const m = v._gameRich; let took = 0;
+  for (let i = 0; i < (acc || []).length; i++) {
+    let bk = null, bd = Infinity;
+    for (const [k, g] of m) { if (!(g > 0)) continue; const ci = k.indexOf(','), x = +k.slice(0, ci), y = +k.slice(ci + 1), d = (x - cx) * (x - cx) + (y - cy) * (y - cy); if (d < bd || (d === bd && k < bk)) { bd = d; bk = k; } }
+    if (bk === null) break;
+    const ci = bk.indexOf(','); took += huntTakeAt(v, +bk.slice(0, ci), +bk.slice(ci + 1), 1);
+  }
+  v._t1533Took = (v._t1533Took || 0) + took;   // 계측 — 세계 규칙은 안 읽는다
+  return { vid, took, kills: 0 };
 }
 /** 지금 장부에 오른 사냥터 셀 수 — `wildlife.js` 의 `s.gameRich.size` 자리(캐시 서명에만 쓰인다). */
 function gameRichSize() { let n = 0; for (const v of state.villages) if (v._gameRich) n += v._gameRich.size; return n; }
