@@ -492,67 +492,68 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-11-30 · 서버 53종 · 잡 3개(합 초 287 · 286 · 284 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-11-30 · 서버 54종 · 잡 3개(합 초 289 · 290 · 290 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/3'
             list: >-
               test-claim-v2.js
               test-donate.js
-              test-doors.js
+              test-drop-kg.js
+              test-fixture-reap.js
               test-game-meat.js
               test-granary-age.js
               test-granary-item.js
               test-guest-rejoin.js
               test-jungwon-boot.js
-              test-preserve.js
-              test-t1065-tool-gate.js
+              test-physical-stone-cycle.js
               test-t1093-shelter-roof.js
-              test-t1120-next-tool.js
-              test-t1128-kcal-tidy.js
               test-t1132-hall-view.js
+              test-t1146-stone-rule.js
+              test-t1186-blade-wear.js
               test-t1440-road-rule.js
               test-t1447-grudge.js
-              test-well.js
+              test-terraincache.js
               test-zone-fauna.js
           - srv: '2/3'
             list: >-
-              test-bridge-act.js
-              test-drop-kg.js
               test-emptystart.js
-              test-fixture-reap.js
               test-granary-rot.js
               test-member-open.js
+              test-mob-hp-door.js
               test-regrow.js
               test-reset-world.js
               test-shelter.js
               test-spoil2.js
-              test-t1066-village-fire.js
               test-t1118-rack-age.js
               test-t1125-welcome.js
-              test-t1186-blade-wear.js
-              test-t1238-terr-v2.js
+              test-t1128-kcal-tidy.js
+              test-t1163-welcome-sig.js
               test-t1423-block-react.js
               test-t1494-grudge-ui.js
+              test-t1536-decay-rest.js
               test-t989-chunk-save.js
+              test-well.js
+              test-xhost-env.js
           - srv: '3/3'
             list: >-
+              test-bridge-act.js
+              test-doors.js
               test-fishing.js
               test-food-sick.js
               test-guest-identity.js
               test-hall-units.js
-              test-mob-hp-door.js
-              test-physical-stone-cycle.js
               test-preserve-carry.js
+              test-preserve.js
+              test-t1065-tool-gate.js
+              test-t1066-village-fire.js
+              test-t1120-next-tool.js
               test-t1126-rock-yield.js
-              test-t1146-stone-rule.js
-              test-t1163-welcome-sig.js
+              test-t1238-terr-v2.js
               test-t1405-leave-rare.js
               test-t1438-decay.js
               test-t1454-slow.js
               test-t1520-punish-flow.js
-              test-terraincache.js
               test-weight.js
-              test-xhost-env.js
         # </ci-class srv>
     env:
       TIDE_FREEZE_MS: '372603'
