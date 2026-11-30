@@ -1,0 +1,3375 @@
+{
+ "arms": {
+  "off": {
+   "n": 3,
+   "pop": 3743.6666666666665,
+   "ratio": 1,
+   "ratioPooled": 1,
+   "oldRatio": 1,
+   "empty": 0.6666666666666666,
+   "fd": 251.66666666666666,
+   "perSeed": [
+    1,
+    1,
+    1
+   ],
+   "secPerDay": 2.279166666666667,
+   "pops": [
+    3862,
+    3713,
+    3656
+   ]
+  },
+  "farm": {
+   "n": 3,
+   "pop": 672.3333333333334,
+   "ratio": 0.18003311278336087,
+   "ratioPooled": 0.1795922001602707,
+   "oldRatio": 0.18777171399500509,
+   "empty": 15.333333333333334,
+   "fd": 2376.6666666666665,
+   "perSeed": [
+    0.15044018643190057,
+    0.20010772959870723,
+    0.18955142231947483
+   ],
+   "secPerDay": 1.6875,
+   "pops": [
+    581,
+    743,
+    693
+   ]
+  },
+  "fish": {
+   "n": 3,
+   "pop": 3474,
+   "ratio": 0.9292975618500771,
+   "ratioPooled": 0.9279672335499956,
+   "oldRatio": 0.9889001942466007,
+   "empty": 2,
+   "fd": 430.3333333333333,
+   "perSeed": [
+    0.8371310201967892,
+    1.0002693239967682,
+    0.9504923413566739
+   ],
+   "secPerDay": 3.525,
+   "pops": [
+    3233,
+    3714,
+    3475
+   ]
+  },
+  "wood": {
+   "n": 3,
+   "pop": 3293.3333333333335,
+   "ratio": 0.8797833369362703,
+   "ratioPooled": 0.8797079512064822,
+   "oldRatio": 0.9081491073906207,
+   "empty": 2,
+   "fd": 374,
+   "perSeed": [
+    0.8490419471776282,
+    0.976030164287638,
+    0.8142778993435449
+   ],
+   "secPerDay": 3.768333333333333,
+   "pops": [
+    3279,
+    3624,
+    2977
+   ]
+  },
+  "forage": {
+   "n": 3,
+   "pop": 354.6666666666667,
+   "ratio": 0.09452231872453577,
+   "ratioPooled": 0.09473777936069808,
+   "oldRatio": 0.102765701600222,
+   "empty": 43.333333333333336,
+   "fd": 5054.666666666667,
+   "perSeed": [
+    0.11237700673226307,
+    0.07244815513062214,
+    0.0987417943107221
+   ],
+   "secPerDay": 3.3033333333333332,
+   "pops": [
+    434,
+    269,
+    361
+   ]
+  },
+  "hunt": {
+   "n": 3,
+   "pop": 2296.6666666666665,
+   "ratio": 0.6143869636413423,
+   "ratioPooled": 0.6134805449203098,
+   "oldRatio": 0.5888446952178337,
+   "empty": 1.6666666666666667,
+   "fd": 285,
+   "perSeed": [
+    0.5556706369756603,
+    0.6479935362240775,
+    0.6394967177242888
+   ],
+   "secPerDay": 1.5566666666666666,
+   "pops": [
+    2146,
+    2406,
+    2338
+   ]
+  },
+  "all5": {
+   "n": 3,
+   "pop": 0,
+   "ratio": 0,
+   "ratioPooled": 0,
+   "oldRatio": 0,
+   "empty": 51,
+   "fd": 2211.3333333333335,
+   "perSeed": [
+    0,
+    0,
+    0
+   ],
+   "secPerDay": 2.920833333333333,
+   "pops": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "runs": {
+  "off-1020": {
+   "rc": 0,
+   "sec": 753,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2488,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 28.04,
+     "emig": 2,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1065,
+      "fisher": 346,
+      "lumberjack": 267,
+      "forager": 367,
+      "hunter": 234
+     },
+     "wood": 1378.9,
+     "cpuPerDay": 2.338
+    },
+    {
+     "day": 200,
+     "pop": 3307,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 12.18,
+     "emig": 371,
+     "dead": 259,
+     "fd": 37,
+     "jobs": {
+      "farmer": 1306,
+      "fisher": 719,
+      "lumberjack": 93,
+      "forager": 573,
+      "hunter": 415
+     },
+     "wood": 387.6,
+     "cpuPerDay": 1.864
+    },
+    {
+     "day": 300,
+     "pop": 3401,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 29.97,
+     "emig": 713,
+     "dead": 833,
+     "fd": 106,
+     "jobs": {
+      "farmer": 1359,
+      "fisher": 686,
+      "lumberjack": 179,
+      "forager": 553,
+      "hunter": 375
+     },
+     "wood": 787.4,
+     "cpuPerDay": 1.685
+    },
+    {
+     "day": 400,
+     "pop": 3862,
+     "vills": 51,
+     "empty": 1,
+     "foodDays": 29.53,
+     "emig": 741,
+     "dead": 1111,
+     "fd": 191,
+     "jobs": {
+      "farmer": 1543,
+      "fisher": 593,
+      "lumberjack": 231,
+      "forager": 667,
+      "hunter": 501
+     },
+     "wood": 2062.5,
+     "cpuPerDay": 2.161
+    }
+   ],
+   "runHash": "c6de036ea65df647",
+   "eight": {
+    "pop": 3862,
+    "dead": 1,
+    "ever": 51,
+    "weapQ": 215,
+    "expand": 739,
+    "board": 1770,
+    "toolQ": 3767.8,
+    "preserve": 0,
+    "grain": 11502.6
+   }
+  },
+  "off-7": {
+   "rc": 0,
+   "sec": 1093,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2612,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 25.76,
+     "emig": 8,
+     "dead": 6,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1203,
+      "fisher": 267,
+      "lumberjack": 291,
+      "forager": 348,
+      "hunter": 284
+     },
+     "wood": 1535.7,
+     "cpuPerDay": 2.418
+    },
+    {
+     "day": 200,
+     "pop": 3401,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 14.58,
+     "emig": 253,
+     "dead": 156,
+     "fd": 22,
+     "jobs": {
+      "farmer": 1326,
+      "fisher": 783,
+      "lumberjack": 139,
+      "forager": 544,
+      "hunter": 390
+     },
+     "wood": 827.2,
+     "cpuPerDay": 1.882
+    },
+    {
+     "day": 300,
+     "pop": 3701,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 22.59,
+     "emig": 408,
+     "dead": 564,
+     "fd": 92,
+     "jobs": {
+      "farmer": 1442,
+      "fisher": 768,
+      "lumberjack": 198,
+      "forager": 520,
+      "hunter": 514
+     },
+     "wood": 720.2,
+     "cpuPerDay": 1.852
+    },
+    {
+     "day": 400,
+     "pop": 3713,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 26.33,
+     "emig": 676,
+     "dead": 1175,
+     "fd": 299,
+     "jobs": {
+      "farmer": 1555,
+      "fisher": 586,
+      "lumberjack": 201,
+      "forager": 588,
+      "hunter": 496
+     },
+     "wood": 1358.3,
+     "cpuPerDay": 5.417
+    }
+   ],
+   "runHash": "d6c87cb6d388916c",
+   "eight": {
+    "pop": 3713,
+    "dead": 0,
+    "ever": 51,
+    "weapQ": 215,
+    "expand": 767,
+    "board": 1943,
+    "toolQ": 3503.5,
+    "preserve": 0,
+    "grain": 9933.3
+   }
+  },
+  "off-42": {
+   "rc": 0,
+   "sec": 889,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2537,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 27.15,
+     "emig": 0,
+     "dead": 6,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1137,
+      "fisher": 304,
+      "lumberjack": 246,
+      "forager": 338,
+      "hunter": 300
+     },
+     "wood": 972.5,
+     "cpuPerDay": 2.744
+    },
+    {
+     "day": 200,
+     "pop": 3655,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 14.58,
+     "emig": 606,
+     "dead": 156,
+     "fd": 21,
+     "jobs": {
+      "farmer": 1375,
+      "fisher": 711,
+      "lumberjack": 166,
+      "forager": 608,
+      "hunter": 569
+     },
+     "wood": 1133.2,
+     "cpuPerDay": 2.434
+    },
+    {
+     "day": 300,
+     "pop": 3695,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 25.54,
+     "emig": 853,
+     "dead": 724,
+     "fd": 127,
+     "jobs": {
+      "farmer": 1375,
+      "fisher": 823,
+      "lumberjack": 172,
+      "forager": 556,
+      "hunter": 517
+     },
+     "wood": 629.7,
+     "cpuPerDay": 1.983
+    },
+    {
+     "day": 400,
+     "pop": 3656,
+     "vills": 51,
+     "empty": 1,
+     "foodDays": 29.13,
+     "emig": 907,
+     "dead": 1233,
+     "fd": 265,
+     "jobs": {
+      "farmer": 1349,
+      "fisher": 627,
+      "lumberjack": 150,
+      "forager": 588,
+      "hunter": 558
+     },
+     "wood": 637.4,
+     "cpuPerDay": 2.298
+    }
+   ],
+   "runHash": "92025f6453e923c6",
+   "eight": {
+    "pop": 3656,
+    "dead": 1,
+    "ever": 51,
+    "weapQ": 220,
+    "expand": 535,
+    "board": 1547,
+    "toolQ": 3536.3,
+    "preserve": 0,
+    "grain": 10672.1
+   }
+  },
+  "farm-1020": {
+   "rc": 0,
+   "sec": 809,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1563,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 7.61,
+     "emig": 0,
+     "dead": 6,
+     "fd": 2,
+     "jobs": {
+      "farmer": 668,
+      "fisher": 487,
+      "lumberjack": 18,
+      "forager": 81,
+      "hunter": 240
+     },
+     "wood": 75.5,
+     "cpuPerDay": 3.566
+    },
+    {
+     "day": 200,
+     "pop": 1168,
+     "vills": 51,
+     "empty": 6,
+     "foodDays": 5.86,
+     "emig": 80,
+     "dead": 1080,
+     "fd": 1068,
+     "jobs": {
+      "farmer": 479,
+      "fisher": 292,
+      "lumberjack": 6,
+      "forager": 155,
+      "hunter": 178
+     },
+     "wood": 0,
+     "cpuPerDay": 1.884
+    },
+    {
+     "day": 300,
+     "pop": 1059,
+     "vills": 51,
+     "empty": 8,
+     "foodDays": 6.75,
+     "emig": 277,
+     "dead": 1677,
+     "fd": 1660,
+     "jobs": {
+      "farmer": 256,
+      "fisher": 484,
+      "lumberjack": 8,
+      "forager": 63,
+      "hunter": 208
+     },
+     "wood": 0,
+     "cpuPerDay": 1.389
+    },
+    {
+     "day": 400,
+     "pop": 581,
+     "vills": 51,
+     "empty": 17,
+     "foodDays": 9.42,
+     "emig": 402,
+     "dead": 2630,
+     "fd": 2612,
+     "jobs": {
+      "farmer": 205,
+      "fisher": 117,
+      "lumberjack": 5,
+      "forager": 75,
+      "hunter": 140
+     },
+     "wood": 0,
+     "cpuPerDay": 1.611
+    }
+   ],
+   "runHash": "7b6e97541004aabf",
+   "eight": {
+    "pop": 581,
+    "dead": 17,
+    "ever": 51,
+    "weapQ": 33,
+    "expand": 0,
+    "board": 474,
+    "toolQ": 523.3,
+    "preserve": 0,
+    "grain": 508
+   }
+  },
+  "farm-7": {
+   "rc": 0,
+   "sec": 583,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1561,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 6.9,
+     "emig": 0,
+     "dead": 27,
+     "fd": 23,
+     "jobs": {
+      "farmer": 657,
+      "fisher": 505,
+      "lumberjack": 20,
+      "forager": 83,
+      "hunter": 218
+     },
+     "wood": 78.9,
+     "cpuPerDay": 2.297
+    },
+    {
+     "day": 200,
+     "pop": 1149,
+     "vills": 51,
+     "empty": 5,
+     "foodDays": 7.44,
+     "emig": 119,
+     "dead": 1138,
+     "fd": 1127,
+     "jobs": {
+      "farmer": 428,
+      "fisher": 339,
+      "lumberjack": 8,
+      "forager": 119,
+      "hunter": 205
+     },
+     "wood": 0,
+     "cpuPerDay": 1.434
+    },
+    {
+     "day": 300,
+     "pop": 1085,
+     "vills": 51,
+     "empty": 9,
+     "foodDays": 9.34,
+     "emig": 269,
+     "dead": 1568,
+     "fd": 1553,
+     "jobs": {
+      "farmer": 250,
+      "fisher": 510,
+      "lumberjack": 9,
+      "forager": 65,
+      "hunter": 196
+     },
+     "wood": 0,
+     "cpuPerDay": 1.251
+    },
+    {
+     "day": 400,
+     "pop": 743,
+     "vills": 51,
+     "empty": 14,
+     "foodDays": 8.42,
+     "emig": 390,
+     "dead": 2319,
+     "fd": 2301,
+     "jobs": {
+      "farmer": 273,
+      "fisher": 159,
+      "lumberjack": 4,
+      "forager": 99,
+      "hunter": 160
+     },
+     "wood": 0,
+     "cpuPerDay": 1.168
+    }
+   ],
+   "runHash": "ebf4e8f98ceb03cc",
+   "eight": {
+    "pop": 743,
+    "dead": 14,
+    "ever": 51,
+    "weapQ": 32,
+    "expand": 0,
+    "board": 584,
+    "toolQ": 691.1,
+    "preserve": 0,
+    "grain": 794
+   }
+  },
+  "farm-42": {
+   "rc": 0,
+   "sec": 633,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1541,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 7.88,
+     "emig": 0,
+     "dead": 14,
+     "fd": 9,
+     "jobs": {
+      "farmer": 643,
+      "fisher": 494,
+      "lumberjack": 19,
+      "forager": 69,
+      "hunter": 240
+     },
+     "wood": 102.3,
+     "cpuPerDay": 2.583
+    },
+    {
+     "day": 200,
+     "pop": 1247,
+     "vills": 51,
+     "empty": 6,
+     "foodDays": 7.65,
+     "emig": 72,
+     "dead": 822,
+     "fd": 815,
+     "jobs": {
+      "farmer": 507,
+      "fisher": 309,
+      "lumberjack": 9,
+      "forager": 147,
+      "hunter": 217
+     },
+     "wood": 0,
+     "cpuPerDay": 1.586
+    },
+    {
+     "day": 300,
+     "pop": 1139,
+     "vills": 51,
+     "empty": 8,
+     "foodDays": 8.17,
+     "emig": 226,
+     "dead": 1238,
+     "fd": 1227,
+     "jobs": {
+      "farmer": 224,
+      "fisher": 557,
+      "lumberjack": 8,
+      "forager": 58,
+      "hunter": 227
+     },
+     "wood": 0,
+     "cpuPerDay": 1.282
+    },
+    {
+     "day": 400,
+     "pop": 693,
+     "vills": 51,
+     "empty": 15,
+     "foodDays": 8.07,
+     "emig": 310,
+     "dead": 2232,
+     "fd": 2217,
+     "jobs": {
+      "farmer": 251,
+      "fisher": 164,
+      "lumberjack": 8,
+      "forager": 81,
+      "hunter": 148
+     },
+     "wood": 6.8,
+     "cpuPerDay": 1.261
+    }
+   ],
+   "runHash": "2f340732742fe4ea",
+   "eight": {
+    "pop": 693,
+    "dead": 15,
+    "ever": 51,
+    "weapQ": 37,
+    "expand": 0,
+    "board": 501,
+    "toolQ": 570.1,
+    "preserve": 0,
+    "grain": 490.4
+   }
+  },
+  "fish-1020": {
+   "rc": 0,
+   "sec": 2008,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2399,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 28.54,
+     "emig": 0,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1175,
+      "fisher": 223,
+      "lumberjack": 224,
+      "forager": 332,
+      "hunter": 261
+     },
+     "wood": 1636.9,
+     "cpuPerDay": 2.356
+    },
+    {
+     "day": 200,
+     "pop": 3384,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 13.14,
+     "emig": 315,
+     "dead": 328,
+     "fd": 31,
+     "jobs": {
+      "farmer": 1302,
+      "fisher": 661,
+      "lumberjack": 166,
+      "forager": 635,
+      "hunter": 404
+     },
+     "wood": 3014.3,
+     "cpuPerDay": 1.847
+    },
+    {
+     "day": 300,
+     "pop": 3619,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 22.29,
+     "emig": 433,
+     "dead": 727,
+     "fd": 107,
+     "jobs": {
+      "farmer": 1550,
+      "fisher": 720,
+      "lumberjack": 143,
+      "forager": 515,
+      "hunter": 461
+     },
+     "wood": 5952.8,
+     "cpuPerDay": 1.829
+    },
+    {
+     "day": 400,
+     "pop": 3233,
+     "vills": 51,
+     "empty": 1,
+     "foodDays": 21.91,
+     "emig": 617,
+     "dead": 1465,
+     "fd": 433,
+     "jobs": {
+      "farmer": 1444,
+      "fisher": 338,
+      "lumberjack": 122,
+      "forager": 524,
+      "hunter": 404
+     },
+     "wood": 7257.6,
+     "cpuPerDay": 14.731
+    }
+   ],
+   "runHash": "4bfb7c3b63564475",
+   "eight": {
+    "pop": 3233,
+    "dead": 1,
+    "ever": 51,
+    "weapQ": 156,
+    "expand": 612,
+    "board": 1779,
+    "toolQ": 2718.9,
+    "preserve": 54.4,
+    "grain": 7196.7
+   }
+  },
+  "fish-7": {
+   "rc": 0,
+   "sec": 1138,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2361,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 30.75,
+     "emig": 0,
+     "dead": 6,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1189,
+      "fisher": 241,
+      "lumberjack": 229,
+      "forager": 273,
+      "hunter": 247
+     },
+     "wood": 381.3,
+     "cpuPerDay": 2.511
+    },
+    {
+     "day": 200,
+     "pop": 3223,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 20.14,
+     "emig": 497,
+     "dead": 77,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1234,
+      "fisher": 497,
+      "lumberjack": 265,
+      "forager": 609,
+      "hunter": 364
+     },
+     "wood": 3207.3,
+     "cpuPerDay": 1.974
+    },
+    {
+     "day": 300,
+     "pop": 4062,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 23.99,
+     "emig": 552,
+     "dead": 335,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1621,
+      "fisher": 716,
+      "lumberjack": 295,
+      "forager": 617,
+      "hunter": 483
+     },
+     "wood": 2661,
+     "cpuPerDay": 2.084
+    },
+    {
+     "day": 400,
+     "pop": 3714,
+     "vills": 51,
+     "empty": 2,
+     "foodDays": 26.18,
+     "emig": 788,
+     "dead": 1250,
+     "fd": 434,
+     "jobs": {
+      "farmer": 1560,
+      "fisher": 530,
+      "lumberjack": 205,
+      "forager": 677,
+      "hunter": 445
+     },
+     "wood": 5628.6,
+     "cpuPerDay": 5.483
+    }
+   ],
+   "runHash": "ca2335d59813c112",
+   "eight": {
+    "pop": 3714,
+    "dead": 2,
+    "ever": 51,
+    "weapQ": 247,
+    "expand": 1209,
+    "board": 1886,
+    "toolQ": 3371.3,
+    "preserve": 0,
+    "grain": 10330.4
+   }
+  },
+  "fish-42": {
+   "rc": 0,
+   "sec": 1084,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2418,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 30.23,
+     "emig": 3,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1154,
+      "fisher": 271,
+      "lumberjack": 223,
+      "forager": 308,
+      "hunter": 273
+     },
+     "wood": 1228.5,
+     "cpuPerDay": 2.512
+    },
+    {
+     "day": 200,
+     "pop": 3295,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 14.51,
+     "emig": 674,
+     "dead": 68,
+     "fd": 26,
+     "jobs": {
+      "farmer": 1203,
+      "fisher": 722,
+      "lumberjack": 148,
+      "forager": 586,
+      "hunter": 422
+     },
+     "wood": 1924.2,
+     "cpuPerDay": 2.027
+    },
+    {
+     "day": 300,
+     "pop": 3664,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 22.35,
+     "emig": 793,
+     "dead": 396,
+     "fd": 69,
+     "jobs": {
+      "farmer": 1458,
+      "fisher": 756,
+      "lumberjack": 201,
+      "forager": 560,
+      "hunter": 448
+     },
+     "wood": 1546.1,
+     "cpuPerDay": 2.131
+    },
+    {
+     "day": 400,
+     "pop": 3475,
+     "vills": 51,
+     "empty": 3,
+     "foodDays": 22.04,
+     "emig": 982,
+     "dead": 1163,
+     "fd": 424,
+     "jobs": {
+      "farmer": 1587,
+      "fisher": 480,
+      "lumberjack": 182,
+      "forager": 596,
+      "hunter": 390
+     },
+     "wood": 4753.9,
+     "cpuPerDay": 4.844
+    }
+   ],
+   "runHash": "c47d418ee22b065e",
+   "eight": {
+    "pop": 3475,
+    "dead": 3,
+    "ever": 51,
+    "weapQ": 206,
+    "expand": 695,
+    "board": 1867,
+    "toolQ": 3312,
+    "preserve": 0,
+    "grain": 8576.6
+   }
+  },
+  "wood-1020": {
+   "rc": 0,
+   "sec": 1194,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2420,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 28.1,
+     "emig": 2,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1071,
+      "fisher": 280,
+      "lumberjack": 300,
+      "forager": 331,
+      "hunter": 254
+     },
+     "wood": 937.3,
+     "cpuPerDay": 2.847
+    },
+    {
+     "day": 200,
+     "pop": 3295,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 10.92,
+     "emig": 882,
+     "dead": 173,
+     "fd": 22,
+     "jobs": {
+      "farmer": 1288,
+      "fisher": 679,
+      "lumberjack": 159,
+      "forager": 549,
+      "hunter": 398
+     },
+     "wood": 677.6,
+     "cpuPerDay": 2.497
+    },
+    {
+     "day": 300,
+     "pop": 3428,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 23.6,
+     "emig": 1270,
+     "dead": 772,
+     "fd": 115,
+     "jobs": {
+      "farmer": 1531,
+      "fisher": 624,
+      "lumberjack": 157,
+      "forager": 462,
+      "hunter": 416
+     },
+     "wood": 2845.9,
+     "cpuPerDay": 2.574
+    },
+    {
+     "day": 400,
+     "pop": 3279,
+     "vills": 51,
+     "empty": 2,
+     "foodDays": 27.17,
+     "emig": 1614,
+     "dead": 1602,
+     "fd": 305,
+     "jobs": {
+      "farmer": 1585,
+      "fisher": 502,
+      "lumberjack": 120,
+      "forager": 508,
+      "hunter": 316
+     },
+     "wood": 6606,
+     "cpuPerDay": 4.867
+    }
+   ],
+   "runHash": "bc90d69d30f9d075",
+   "eight": {
+    "pop": 3279,
+    "dead": 2,
+    "ever": 51,
+    "weapQ": 146,
+    "expand": 851,
+    "board": 1951,
+    "toolQ": 3067,
+    "preserve": 0,
+    "grain": 9683.4
+   }
+  },
+  "wood-7": {
+   "rc": 0,
+   "sec": 1280,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2518,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 27.52,
+     "emig": 0,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1150,
+      "fisher": 261,
+      "lumberjack": 290,
+      "forager": 321,
+      "hunter": 285
+     },
+     "wood": 1980.4,
+     "cpuPerDay": 3.133
+    },
+    {
+     "day": 200,
+     "pop": 3652,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 13.04,
+     "emig": 551,
+     "dead": 286,
+     "fd": 25,
+     "jobs": {
+      "farmer": 1424,
+      "fisher": 744,
+      "lumberjack": 189,
+      "forager": 579,
+      "hunter": 484
+     },
+     "wood": 910.8,
+     "cpuPerDay": 2.948
+    },
+    {
+     "day": 300,
+     "pop": 3672,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 29.16,
+     "emig": 821,
+     "dead": 770,
+     "fd": 89,
+     "jobs": {
+      "farmer": 1580,
+      "fisher": 606,
+      "lumberjack": 167,
+      "forager": 561,
+      "hunter": 491
+     },
+     "wood": 88,
+     "cpuPerDay": 2.801
+    },
+    {
+     "day": 400,
+     "pop": 3624,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 35.62,
+     "emig": 828,
+     "dead": 1083,
+     "fd": 106,
+     "jobs": {
+      "farmer": 1600,
+      "fisher": 558,
+      "lumberjack": 151,
+      "forager": 539,
+      "hunter": 467
+     },
+     "wood": 110.1,
+     "cpuPerDay": 4.757
+    }
+   ],
+   "runHash": "62d1e24d8689ad0c",
+   "eight": {
+    "pop": 3624,
+    "dead": 0,
+    "ever": 51,
+    "weapQ": 215,
+    "expand": 539,
+    "board": 1873,
+    "toolQ": 3266.2,
+    "preserve": 0,
+    "grain": 13035.7
+   }
+  },
+  "wood-42": {
+   "rc": 0,
+   "sec": 2048,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2566,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 25.58,
+     "emig": 8,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1056,
+      "fisher": 328,
+      "lumberjack": 310,
+      "forager": 352,
+      "hunter": 311
+     },
+     "wood": 2600.3,
+     "cpuPerDay": 3.211
+    },
+    {
+     "day": 200,
+     "pop": 3451,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 9.38,
+     "emig": 468,
+     "dead": 576,
+     "fd": 153,
+     "jobs": {
+      "farmer": 1394,
+      "fisher": 698,
+      "lumberjack": 88,
+      "forager": 548,
+      "hunter": 506
+     },
+     "wood": 1639.6,
+     "cpuPerDay": 2.822
+    },
+    {
+     "day": 300,
+     "pop": 3383,
+     "vills": 51,
+     "empty": 1,
+     "foodDays": 23.6,
+     "emig": 859,
+     "dead": 1270,
+     "fd": 283,
+     "jobs": {
+      "farmer": 1438,
+      "fisher": 730,
+      "lumberjack": 103,
+      "forager": 399,
+      "hunter": 504
+     },
+     "wood": 436.3,
+     "cpuPerDay": 2.784
+    },
+    {
+     "day": 400,
+     "pop": 2977,
+     "vills": 51,
+     "empty": 4,
+     "foodDays": 30.03,
+     "emig": 1128,
+     "dead": 2104,
+     "fd": 711,
+     "jobs": {
+      "farmer": 1279,
+      "fisher": 395,
+      "lumberjack": 84,
+      "forager": 463,
+      "hunter": 426
+     },
+     "wood": 299,
+     "cpuPerDay": 12.541
+    }
+   ],
+   "runHash": "80f9183639ed9656",
+   "eight": {
+    "pop": 2977,
+    "dead": 4,
+    "ever": 51,
+    "weapQ": 154,
+    "expand": 520,
+    "board": 2028,
+    "toolQ": 2706,
+    "preserve": 0,
+    "grain": 9410.2
+   }
+  },
+  "forage-1020": {
+   "rc": 0,
+   "sec": 1268,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2131,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 26.7,
+     "emig": 0,
+     "dead": 4,
+     "fd": 0,
+     "jobs": {
+      "farmer": 914,
+      "fisher": 197,
+      "lumberjack": 193,
+      "forager": 459,
+      "hunter": 210
+     },
+     "wood": 1207.5,
+     "cpuPerDay": 3.024
+    },
+    {
+     "day": 200,
+     "pop": 1746,
+     "vills": 51,
+     "empty": 3,
+     "foodDays": 0.74,
+     "emig": 0,
+     "dead": 1473,
+     "fd": 1461,
+     "jobs": {
+      "farmer": 331,
+      "fisher": 158,
+      "lumberjack": 10,
+      "forager": 1175,
+      "hunter": 60
+     },
+     "wood": 0,
+     "cpuPerDay": 4.011
+    },
+    {
+     "day": 300,
+     "pop": 778,
+     "vills": 51,
+     "empty": 31,
+     "foodDays": 0.01,
+     "emig": 0,
+     "dead": 4089,
+     "fd": 4074,
+     "jobs": {
+      "farmer": 277,
+      "fisher": 306,
+      "lumberjack": 2,
+      "forager": 101,
+      "hunter": 92
+     },
+     "wood": 0,
+     "cpuPerDay": 3.969
+    },
+    {
+     "day": 400,
+     "pop": 434,
+     "vills": 51,
+     "empty": 43,
+     "foodDays": 0.01,
+     "emig": 0,
+     "dead": 5127,
+     "fd": 5107,
+     "jobs": {
+      "farmer": 177,
+      "fisher": 1,
+      "lumberjack": 0,
+      "forager": 256,
+      "hunter": 0
+     },
+     "wood": 0,
+     "cpuPerDay": 2.3
+    }
+   ],
+   "runHash": "09b360fea073c604",
+   "eight": {
+    "pop": 434,
+    "dead": 43,
+    "ever": 51,
+    "weapQ": 37,
+    "expand": 0,
+    "board": 1063,
+    "toolQ": 0,
+    "preserve": 0,
+    "grain": 0
+   }
+  },
+  "forage-7": {
+   "rc": 0,
+   "sec": 1307,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2070,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 27.81,
+     "emig": 0,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 962,
+      "fisher": 184,
+      "lumberjack": 192,
+      "forager": 377,
+      "hunter": 203
+     },
+     "wood": 369,
+     "cpuPerDay": 3.151
+    },
+    {
+     "day": 200,
+     "pop": 1594,
+     "vills": 51,
+     "empty": 2,
+     "foodDays": 0.93,
+     "emig": 46,
+     "dead": 1355,
+     "fd": 1341,
+     "jobs": {
+      "farmer": 280,
+      "fisher": 85,
+      "lumberjack": 3,
+      "forager": 1162,
+      "hunter": 49
+     },
+     "wood": 0,
+     "cpuPerDay": 4.198
+    },
+    {
+     "day": 300,
+     "pop": 541,
+     "vills": 51,
+     "empty": 33,
+     "foodDays": 0,
+     "emig": 46,
+     "dead": 3885,
+     "fd": 3868,
+     "jobs": {
+      "farmer": 244,
+      "fisher": 222,
+      "lumberjack": 0,
+      "forager": 66,
+      "hunter": 9
+     },
+     "wood": 0,
+     "cpuPerDay": 4.066
+    },
+    {
+     "day": 400,
+     "pop": 269,
+     "vills": 51,
+     "empty": 46,
+     "foodDays": 0.01,
+     "emig": 46,
+     "dead": 4667,
+     "fd": 4649,
+     "jobs": {
+      "farmer": 75,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 194,
+      "hunter": 0
+     },
+     "wood": 0,
+     "cpuPerDay": 2.286
+    }
+   ],
+   "runHash": "77b39b28f6dd8faa",
+   "eight": {
+    "pop": 269,
+    "dead": 46,
+    "ever": 51,
+    "weapQ": 37,
+    "expand": 0,
+    "board": 925,
+    "toolQ": 0,
+    "preserve": 0,
+    "grain": 0
+   }
+  },
+  "forage-42": {
+   "rc": 0,
+   "sec": 1389,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 2184,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 24.24,
+     "emig": 0,
+     "dead": 6,
+     "fd": 0,
+     "jobs": {
+      "farmer": 930,
+      "fisher": 195,
+      "lumberjack": 229,
+      "forager": 434,
+      "hunter": 240
+     },
+     "wood": 1211.8,
+     "cpuPerDay": 3.058
+    },
+    {
+     "day": 200,
+     "pop": 1661,
+     "vills": 51,
+     "empty": 4,
+     "foodDays": 1.04,
+     "emig": 0,
+     "dead": 1633,
+     "fd": 1619,
+     "jobs": {
+      "farmer": 300,
+      "fisher": 134,
+      "lumberjack": 0,
+      "forager": 1132,
+      "hunter": 87
+     },
+     "wood": 0,
+     "cpuPerDay": 4.397
+    },
+    {
+     "day": 300,
+     "pop": 741,
+     "vills": 51,
+     "empty": 28,
+     "foodDays": 0.01,
+     "emig": 150,
+     "dead": 4290,
+     "fd": 4273,
+     "jobs": {
+      "farmer": 205,
+      "fisher": 317,
+      "lumberjack": 0,
+      "forager": 104,
+      "hunter": 115
+     },
+     "wood": 0,
+     "cpuPerDay": 4.576
+    },
+    {
+     "day": 400,
+     "pop": 361,
+     "vills": 51,
+     "empty": 41,
+     "foodDays": 0.02,
+     "emig": 150,
+     "dead": 5427,
+     "fd": 5408,
+     "jobs": {
+      "farmer": 84,
+      "fisher": 1,
+      "lumberjack": 0,
+      "forager": 263,
+      "hunter": 13
+     },
+     "wood": 0,
+     "cpuPerDay": 2.526
+    }
+   ],
+   "runHash": "d873cf79e4393f01",
+   "eight": {
+    "pop": 361,
+    "dead": 41,
+    "ever": 51,
+    "weapQ": 37,
+    "expand": 0,
+    "board": 945,
+    "toolQ": 0,
+    "preserve": 0,
+    "grain": 0
+   }
+  },
+  "hunt-1020": {
+   "rc": 0,
+   "sec": 546,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1677,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 35.06,
+     "emig": 0,
+     "dead": 3,
+     "fd": 0,
+     "jobs": {
+      "farmer": 832,
+      "fisher": 220,
+      "lumberjack": 88,
+      "forager": 74,
+      "hunter": 329
+     },
+     "wood": 139.7,
+     "cpuPerDay": 2.134
+    },
+    {
+     "day": 200,
+     "pop": 1889,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 18.21,
+     "emig": 0,
+     "dead": 13,
+     "fd": 0,
+     "jobs": {
+      "farmer": 831,
+      "fisher": 307,
+      "lumberjack": 86,
+      "forager": 298,
+      "hunter": 220
+     },
+     "wood": 498.9,
+     "cpuPerDay": 1.337
+    },
+    {
+     "day": 300,
+     "pop": 2235,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 22.18,
+     "emig": 22,
+     "dead": 34,
+     "fd": 10,
+     "jobs": {
+      "farmer": 1046,
+      "fisher": 297,
+      "lumberjack": 140,
+      "forager": 320,
+      "hunter": 263
+     },
+     "wood": 78.4,
+     "cpuPerDay": 1.214
+    },
+    {
+     "day": 400,
+     "pop": 2146,
+     "vills": 51,
+     "empty": 1,
+     "foodDays": 21.67,
+     "emig": 212,
+     "dead": 406,
+     "fd": 272,
+     "jobs": {
+      "farmer": 1092,
+      "fisher": 295,
+      "lumberjack": 114,
+      "forager": 316,
+      "hunter": 191
+     },
+     "wood": 53.8,
+     "cpuPerDay": 1.202
+    }
+   ],
+   "runHash": "ba47671e579bed1e",
+   "eight": {
+    "pop": 2146,
+    "dead": 1,
+    "ever": 51,
+    "weapQ": 91,
+    "expand": 75,
+    "board": 975,
+    "toolQ": 1755.8,
+    "preserve": 0,
+    "grain": 3696
+   }
+  },
+  "hunt-7": {
+   "rc": 0,
+   "sec": 673,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1787,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 32.41,
+     "emig": 0,
+     "dead": 6,
+     "fd": 0,
+     "jobs": {
+      "farmer": 888,
+      "fisher": 208,
+      "lumberjack": 128,
+      "forager": 107,
+      "hunter": 299
+     },
+     "wood": 205.8,
+     "cpuPerDay": 2.377
+    },
+    {
+     "day": 200,
+     "pop": 2183,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 16.75,
+     "emig": 10,
+     "dead": 20,
+     "fd": 4,
+     "jobs": {
+      "farmer": 815,
+      "fisher": 426,
+      "lumberjack": 119,
+      "forager": 385,
+      "hunter": 270
+     },
+     "wood": 675.9,
+     "cpuPerDay": 1.754
+    },
+    {
+     "day": 300,
+     "pop": 2599,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 25.67,
+     "emig": 273,
+     "dead": 247,
+     "fd": 71,
+     "jobs": {
+      "farmer": 1113,
+      "fisher": 408,
+      "lumberjack": 133,
+      "forager": 417,
+      "hunter": 338
+     },
+     "wood": 22.3,
+     "cpuPerDay": 1.634
+    },
+    {
+     "day": 400,
+     "pop": 2406,
+     "vills": 51,
+     "empty": 1,
+     "foodDays": 31.16,
+     "emig": 528,
+     "dead": 689,
+     "fd": 195,
+     "jobs": {
+      "farmer": 1103,
+      "fisher": 372,
+      "lumberjack": 130,
+      "forager": 412,
+      "hunter": 216
+     },
+     "wood": 176.4,
+     "cpuPerDay": 1.445
+    }
+   ],
+   "runHash": "954460686f7c6133",
+   "eight": {
+    "pop": 2406,
+    "dead": 1,
+    "ever": 51,
+    "weapQ": 128,
+    "expand": 301,
+    "board": 1089,
+    "toolQ": 2446.6,
+    "preserve": 0,
+    "grain": 8061.6
+   }
+  },
+  "hunt-42": {
+   "rc": 0,
+   "sec": 649,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1967,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 31.3,
+     "emig": 0,
+     "dead": 5,
+     "fd": 0,
+     "jobs": {
+      "farmer": 1029,
+      "fisher": 183,
+      "lumberjack": 130,
+      "forager": 139,
+      "hunter": 334
+     },
+     "wood": 168.7,
+     "cpuPerDay": 2.335
+    },
+    {
+     "day": 200,
+     "pop": 2549,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 12.52,
+     "emig": 115,
+     "dead": 89,
+     "fd": 55,
+     "jobs": {
+      "farmer": 980,
+      "fisher": 478,
+      "lumberjack": 89,
+      "forager": 412,
+      "hunter": 404
+     },
+     "wood": 47.7,
+     "cpuPerDay": 1.724
+    },
+    {
+     "day": 300,
+     "pop": 2508,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 27.46,
+     "emig": 556,
+     "dead": 660,
+     "fd": 313,
+     "jobs": {
+      "farmer": 1016,
+      "fisher": 451,
+      "lumberjack": 118,
+      "forager": 407,
+      "hunter": 330
+     },
+     "wood": 108.7,
+     "cpuPerDay": 1.372
+    },
+    {
+     "day": 400,
+     "pop": 2338,
+     "vills": 51,
+     "empty": 3,
+     "foodDays": 28.81,
+     "emig": 672,
+     "dead": 1002,
+     "fd": 388,
+     "jobs": {
+      "farmer": 1016,
+      "fisher": 397,
+      "lumberjack": 118,
+      "forager": 419,
+      "hunter": 234
+     },
+     "wood": 0,
+     "cpuPerDay": 1.526
+    }
+   ],
+   "runHash": "f2073e7d191e27c9",
+   "eight": {
+    "pop": 2338,
+    "dead": 3,
+    "ever": 51,
+    "weapQ": 117,
+    "expand": 288,
+    "board": 1128,
+    "toolQ": 2120.3,
+    "preserve": 0,
+    "grain": 6829.6
+   }
+  },
+  "all5-1020": {
+   "rc": 0,
+   "sec": 1251,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1223,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 4.01,
+     "emig": 0,
+     "dead": 69,
+     "fd": 65,
+     "jobs": {
+      "farmer": 473,
+      "fisher": 514,
+      "lumberjack": 1,
+      "forager": 64,
+      "hunter": 149
+     },
+     "wood": 0,
+     "cpuPerDay": 4.423
+    },
+    {
+     "day": 200,
+     "pop": 440,
+     "vills": 51,
+     "empty": 14,
+     "foodDays": 1.02,
+     "emig": 120,
+     "dead": 1592,
+     "fd": 1588,
+     "jobs": {
+      "farmer": 68,
+      "fisher": 73,
+      "lumberjack": 0,
+      "forager": 264,
+      "hunter": 27
+     },
+     "wood": 0,
+     "cpuPerDay": 3.167
+    },
+    {
+     "day": 300,
+     "pop": 1,
+     "vills": 51,
+     "empty": 50,
+     "foodDays": 124.42,
+     "emig": 190,
+     "dead": 2204,
+     "fd": 2200,
+     "jobs": {
+      "farmer": 0,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 0,
+      "hunter": 1
+     },
+     "wood": 0,
+     "cpuPerDay": 3.507
+    },
+    {
+     "day": 400,
+     "pop": 0,
+     "vills": 51,
+     "empty": 51,
+     "foodDays": null,
+     "emig": 190,
+     "dead": 2205,
+     "fd": 2201,
+     "jobs": {
+      "farmer": 0,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 0,
+      "hunter": 0
+     },
+     "wood": 0,
+     "cpuPerDay": 1.917
+    }
+   ],
+   "runHash": "d6a995fb89660f17",
+   "eight": {
+    "pop": 0,
+    "dead": 51,
+    "ever": 51,
+    "weapQ": 37,
+    "expand": 0,
+    "board": 552,
+    "toolQ": 39.9,
+    "preserve": 0,
+    "grain": 1.1
+   }
+  },
+  "all5-7": {
+   "rc": 0,
+   "sec": 1086,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1244,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 3.85,
+     "emig": 0,
+     "dead": 62,
+     "fd": 58,
+     "jobs": {
+      "farmer": 441,
+      "fisher": 578,
+      "lumberjack": 0,
+      "forager": 69,
+      "hunter": 135
+     },
+     "wood": 0,
+     "cpuPerDay": 3.186
+    },
+    {
+     "day": 200,
+     "pop": 407,
+     "vills": 51,
+     "empty": 15,
+     "foodDays": 0.78,
+     "emig": 119,
+     "dead": 1633,
+     "fd": 1626,
+     "jobs": {
+      "farmer": 119,
+      "fisher": 44,
+      "lumberjack": 0,
+      "forager": 220,
+      "hunter": 18
+     },
+     "wood": 0,
+     "cpuPerDay": 2.816
+    },
+    {
+     "day": 300,
+     "pop": 4,
+     "vills": 51,
+     "empty": 49,
+     "foodDays": 27.69,
+     "emig": 172,
+     "dead": 2225,
+     "fd": 2218,
+     "jobs": {
+      "farmer": 2,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 2,
+      "hunter": 0
+     },
+     "wood": 0,
+     "cpuPerDay": 3.332
+    },
+    {
+     "day": 400,
+     "pop": 0,
+     "vills": 51,
+     "empty": 51,
+     "foodDays": null,
+     "emig": 173,
+     "dead": 2234,
+     "fd": 2227,
+     "jobs": {
+      "farmer": 0,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 0,
+      "hunter": 0
+     },
+     "wood": 0,
+     "cpuPerDay": 1.963
+    }
+   ],
+   "runHash": "f4ef9bfe1928d734",
+   "eight": {
+    "pop": 0,
+    "dead": 51,
+    "ever": 51,
+    "weapQ": 38,
+    "expand": 0,
+    "board": 583,
+    "toolQ": 35.8,
+    "preserve": 0,
+    "grain": 0
+   }
+  },
+  "all5-42": {
+   "rc": 0,
+   "sec": 1168,
+   "snaps": [
+    {
+     "day": 100,
+     "pop": 1239,
+     "vills": 51,
+     "empty": 0,
+     "foodDays": 3.77,
+     "emig": 0,
+     "dead": 80,
+     "fd": 75,
+     "jobs": {
+      "farmer": 407,
+      "fisher": 573,
+      "lumberjack": 2,
+      "forager": 91,
+      "hunter": 145
+     },
+     "wood": 0,
+     "cpuPerDay": 3.296
+    },
+    {
+     "day": 200,
+     "pop": 398,
+     "vills": 51,
+     "empty": 14,
+     "foodDays": 0.29,
+     "emig": 132,
+     "dead": 1614,
+     "fd": 1608,
+     "jobs": {
+      "farmer": 76,
+      "fisher": 32,
+      "lumberjack": 0,
+      "forager": 237,
+      "hunter": 46
+     },
+     "wood": 0,
+     "cpuPerDay": 3.334
+    },
+    {
+     "day": 300,
+     "pop": 2,
+     "vills": 51,
+     "empty": 50,
+     "foodDays": 151.43,
+     "emig": 207,
+     "dead": 2209,
+     "fd": 2203,
+     "jobs": {
+      "farmer": 0,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 0,
+      "hunter": 2
+     },
+     "wood": 0,
+     "cpuPerDay": 3.433
+    },
+    {
+     "day": 400,
+     "pop": 0,
+     "vills": 51,
+     "empty": 51,
+     "foodDays": null,
+     "emig": 207,
+     "dead": 2212,
+     "fd": 2206,
+     "jobs": {
+      "farmer": 0,
+      "fisher": 0,
+      "lumberjack": 0,
+      "forager": 0,
+      "hunter": 0
+     },
+     "wood": 0,
+     "cpuPerDay": 1.913
+    }
+   ],
+   "runHash": "354f2800246563fd",
+   "eight": {
+    "pop": 0,
+    "dead": 51,
+    "ever": 51,
+    "weapQ": 39,
+    "expand": 0,
+    "board": 434,
+    "toolQ": 40.8,
+    "preserve": 0,
+    "grain": 0.5
+   }
+  }
+ },
+ "funnel": {
+  "off": {
+   "farmer": {
+    "n": 3,
+    "bd": 55025,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 55025,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 53604,
+      "leak": 0.0258,
+      "ofBd": 0.9742
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 12261,
+      "leak": 0.7713,
+      "ofBd": 0.2228
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 12087,
+      "leak": 0.0142,
+      "ofBd": 0.2197
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 1113,
+      "leak": 0.9079,
+      "ofBd": 0.0202
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "harv",
+     "ko": "거둠",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 1421,
+     "noSite": 41343,
+     "far": 174
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 128616,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   },
+   "fisher": {
+    "n": 3,
+    "bd": 22576,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 22576,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 21868,
+      "leak": 0.0314,
+      "ofBd": 0.9686
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 18606,
+      "leak": 0.1492,
+      "ofBd": 0.8241
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 15690,
+      "leak": 0.1567,
+      "ofBd": 0.695
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 1,
+      "leak": 0.9999,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "harv",
+     "ko": "거둠",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 708,
+     "noSite": 3262,
+     "far": 2916
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 0,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   },
+   "lumberjack": {
+    "n": 3,
+    "bd": 3947,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 3947,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 3145,
+      "leak": 0.2032,
+      "ofBd": 0.7968
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 783,
+      "leak": 0.751,
+      "ofBd": 0.1984
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 48,
+      "leak": 0.9387,
+      "ofBd": 0.0122
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 802,
+     "noSite": 2362,
+     "far": 735
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 0,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   },
+   "forager": {
+    "n": 3,
+    "bd": 15317,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 15317,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 8567,
+      "leak": 0.4407,
+      "ofBd": 0.5593
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 3622,
+      "leak": 0.5772,
+      "ofBd": 0.2365
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 496,
+      "leak": 0.8631,
+      "ofBd": 0.0324
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 6750,
+     "noSite": 4945,
+     "far": 3126
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 0,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   },
+   "hunter": {
+    "n": 3,
+    "bd": 20162,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 20162,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 19608,
+      "leak": 0.0275,
+      "ofBd": 0.9725
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 13,
+      "leak": 0.9993,
+      "ofBd": 0.0006
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 7,
+      "leak": 0.4615,
+      "ofBd": 0.0003
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 554,
+     "noSite": 19595,
+     "far": 6
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 0,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   }
+  },
+  "farm": {
+   "farmer": {
+    "n": 3,
+    "bd": 26361,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 26361,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 26294,
+      "leak": 0.0025,
+      "ofBd": 0.9975
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 20236,
+      "leak": 0.2304,
+      "ofBd": 0.7676
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 20232,
+      "leak": 0.0002,
+      "ofBd": 0.7675
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 9261,
+      "leak": 0.5423,
+      "ofBd": 0.3513
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 1357,
+      "leak": 0.8535,
+      "ofBd": 0.0515
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 1203,
+      "leak": 0.1135,
+      "ofBd": 0.0456
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 1203,
+      "leak": 0,
+      "ofBd": 0.0456
+     }
+    ],
+    "worst": {
+     "stage": "harv",
+     "ko": "거둠",
+     "n": 1357,
+     "leak": 0.8535,
+     "ofBd": 0.0515
+    },
+    "why": {
+     "noTick": 67,
+     "noSite": 6058,
+     "far": 4
+    },
+    "harvU": 54448.66996336996,
+    "granU": 54886.481854171754,
+    "granFE": 43262.58800133775,
+    "batch": {
+     "n": 0,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   }
+  },
+  "fish": {
+   "fisher": {
+    "n": 3,
+    "bd": 21693,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 21693,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 20215,
+      "leak": 0.0681,
+      "ofBd": 0.9319
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 19992,
+      "leak": 0.011,
+      "ofBd": 0.9216
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 16894,
+      "leak": 0.155,
+      "ofBd": 0.7788
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 3942,
+      "leak": 0.7667,
+      "ofBd": 0.1817
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 3942,
+      "leak": 0,
+      "ofBd": 0.1817
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 3180,
+      "leak": 0.1933,
+      "ofBd": 0.1466
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 1970,
+      "leak": 0.3805,
+      "ofBd": 0.0908
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 3942,
+     "leak": 0.7667,
+     "ofBd": 0.1817
+    },
+    "why": {
+     "noTick": 1478,
+     "noSite": 223,
+     "far": 3098
+    },
+    "harvU": 1004.7193589999999,
+    "granU": 760.1717589999995,
+    "granFE": 737.3666062299886,
+    "batch": {
+     "n": 114553,
+     "g": 443101.92358407716,
+     "fe": 429808.8658765485
+    },
+    "harvNoReach": 0
+   }
+  },
+  "wood": {
+   "lumberjack": {
+    "n": 3,
+    "bd": 3666,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 3666,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 2933,
+      "leak": 0.1999,
+      "ofBd": 0.8001
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 2664,
+      "leak": 0.0917,
+      "ofBd": 0.7267
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 807,
+      "leak": 0.6971,
+      "ofBd": 0.2201
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 565,
+      "leak": 0.2999,
+      "ofBd": 0.1541
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 565,
+      "leak": 0,
+      "ofBd": 0.1541
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 504,
+      "leak": 0.108,
+      "ofBd": 0.1375
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 496,
+      "leak": 0.0159,
+      "ofBd": 0.1353
+     }
+    ],
+    "worst": {
+     "stage": "reach",
+     "ko": "일터 닿음",
+     "n": 807,
+     "leak": 0.6971,
+     "ofBd": 0.2201
+    },
+    "why": {
+     "noTick": 733,
+     "noSite": 269,
+     "far": 1857
+    },
+    "harvU": 5743,
+    "granU": 5561.853597955489,
+    "granFE": 13.58000000001033,
+    "batch": {
+     "n": 73090,
+     "g": 202518.02302442264,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   }
+  },
+  "forage": {
+   "forager": {
+    "n": 3,
+    "bd": 17305,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 17305,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 17301,
+      "leak": 0.0002,
+      "ofBd": 0.9998
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 12987,
+      "leak": 0.2493,
+      "ofBd": 0.7505
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 6725,
+      "leak": 0.4822,
+      "ofBd": 0.3886
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 743,
+      "leak": 0.8895,
+      "ofBd": 0.0429
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 707,
+      "leak": 0.0485,
+      "ofBd": 0.0409
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 651,
+      "leak": 0.0792,
+      "ofBd": 0.0376
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 347,
+      "leak": 0.467,
+      "ofBd": 0.0201
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 743,
+     "leak": 0.8895,
+     "ofBd": 0.0429
+    },
+    "why": {
+     "noTick": 4,
+     "noSite": 4314,
+     "far": 6262
+    },
+    "harvU": 2329,
+    "granU": 566.1616500700085,
+    "granFE": 144.78270241587467,
+    "batch": {
+     "n": 85536,
+     "g": 103091.24258410287,
+     "fe": 19598.456940142652
+    },
+    "harvNoReach": 0
+   }
+  },
+  "hunt": {
+   "hunter": {
+    "n": 3,
+    "bd": 9360,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 9360,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 9161,
+      "leak": 0.0213,
+      "ofBd": 0.9787
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 10,
+      "leak": 0.9989,
+      "ofBd": 0.0011
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 9,
+      "leak": 0.1,
+      "ofBd": 0.001
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 199,
+     "noSite": 9151,
+     "far": 1
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 37599,
+     "g": 153895.7132720087,
+     "fe": 117367.78187384232
+    },
+    "harvNoReach": 0
+   }
+  },
+  "all5": {
+   "farmer": {
+    "n": 3,
+    "bd": 11578,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 11578,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 11569,
+      "leak": 0.0008,
+      "ofBd": 0.9992
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 10050,
+      "leak": 0.1313,
+      "ofBd": 0.868
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 10019,
+      "leak": 0.0031,
+      "ofBd": 0.8653
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 2716,
+      "leak": 0.7289,
+      "ofBd": 0.2346
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 165,
+      "leak": 0.9392,
+      "ofBd": 0.0143
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 148,
+      "leak": 0.103,
+      "ofBd": 0.0128
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 142,
+      "leak": 0.0405,
+      "ofBd": 0.0123
+     }
+    ],
+    "worst": {
+     "stage": "harv",
+     "ko": "거둠",
+     "n": 165,
+     "leak": 0.9392,
+     "ofBd": 0.0143
+    },
+    "why": {
+     "noTick": 9,
+     "noSite": 1519,
+     "far": 31
+    },
+    "harvU": 6251.500713588523,
+    "granU": 4745.89912026302,
+    "granFE": 4131.382830288197,
+    "batch": {
+     "n": 0,
+     "g": 0,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   },
+   "fisher": {
+    "n": 3,
+    "bd": 10094,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 10094,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 10076,
+      "leak": 0.0018,
+      "ofBd": 0.9982
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 10076,
+      "leak": 0,
+      "ofBd": 0.9982
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 10052,
+      "leak": 0.0024,
+      "ofBd": 0.9958
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 2655,
+      "leak": 0.7359,
+      "ofBd": 0.263
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 2655,
+      "leak": 0,
+      "ofBd": 0.263
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 2265,
+      "leak": 0.1469,
+      "ofBd": 0.2244
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 1546,
+      "leak": 0.3174,
+      "ofBd": 0.1532
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 2655,
+     "leak": 0.7359,
+     "ofBd": 0.263
+    },
+    "why": {
+     "noTick": 18,
+     "noSite": 0,
+     "far": 24
+    },
+    "harvU": 325.64967899999965,
+    "granU": 208.13187182059988,
+    "granFE": 203.89352686508943,
+    "batch": {
+     "n": 50716,
+     "g": 187672.69113600944,
+     "fe": 182042.51040191783
+    },
+    "harvNoReach": 0
+   },
+   "lumberjack": {
+    "n": 3,
+    "bd": 0,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": null,
+    "why": {
+     "noTick": 0,
+     "noSite": 0,
+     "far": 0
+    },
+    "harvU": 0,
+    "granU": 0,
+    "granFE": 0,
+    "batch": {
+     "n": 22751,
+     "g": 4166.102386433759,
+     "fe": 0
+    },
+    "harvNoReach": 0
+   },
+   "forager": {
+    "n": 3,
+    "bd": 7512,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 7512,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 7498,
+      "leak": 0.0019,
+      "ofBd": 0.9981
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 5892,
+      "leak": 0.2142,
+      "ofBd": 0.7843
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 1832,
+      "leak": 0.6891,
+      "ofBd": 0.2439
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 1100,
+      "leak": 0.3996,
+      "ofBd": 0.1464
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 1005,
+      "leak": 0.0864,
+      "ofBd": 0.1338
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 845,
+      "leak": 0.1592,
+      "ofBd": 0.1125
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 460,
+      "leak": 0.4556,
+      "ofBd": 0.0612
+     }
+    ],
+    "worst": {
+     "stage": "reach",
+     "ko": "일터 닿음",
+     "n": 1832,
+     "leak": 0.6891,
+     "ofBd": 0.2439
+    },
+    "why": {
+     "noTick": 14,
+     "noSite": 1606,
+     "far": 4060
+    },
+    "harvU": 3613,
+    "granU": 792.9815979034687,
+    "granFE": 312.8912353988122,
+    "batch": {
+     "n": 32807,
+     "g": 27615.926510764257,
+     "fe": 5279.544411703438
+    },
+    "harvNoReach": 0
+   },
+   "hunter": {
+    "n": 3,
+    "bd": 4734,
+    "stages": [
+     {
+      "stage": "bd",
+      "ko": "몸-날",
+      "n": 4734,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "tick",
+      "ko": "틱 받음",
+      "n": 4734,
+      "leak": 0,
+      "ofBd": 1
+     },
+     {
+      "stage": "out",
+      "ko": "나섬",
+      "n": 44,
+      "leak": 0.9907,
+      "ofBd": 0.0093
+     },
+     {
+      "stage": "reach",
+      "ko": "일터 닿음",
+      "n": 27,
+      "leak": 0.3864,
+      "ofBd": 0.0057
+     },
+     {
+      "stage": "work",
+      "ko": "일함",
+      "n": 0,
+      "leak": 1,
+      "ofBd": 0
+     },
+     {
+      "stage": "harv",
+      "ko": "거둠",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "carry",
+      "ko": "들고 옴",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     },
+     {
+      "stage": "gran",
+      "ko": "곳간 듦",
+      "n": 0,
+      "leak": 0,
+      "ofBd": 0
+     }
+    ],
+    "worst": {
+     "stage": "work",
+     "ko": "일함",
+     "n": 0,
+     "leak": 1,
+     "ofBd": 0
+    },
+    "why": {
+     "noTick": 0,
+     "noSite": 4690,
+     "far": 17
+    },
+    "harvU": 0,
+    "granU": 0.7193091125,
+    "granFE": 11.69113617316451,
+    "batch": {
+     "n": 19596,
+     "g": 80292.36681399903,
+     "fe": 61255.855809581786
+    },
+    "harvNoReach": 0
+   }
+  }
+ }
+}
