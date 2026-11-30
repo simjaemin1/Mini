@@ -5486,6 +5486,8 @@ function _routeRedigStep() {
 //   ③ 다시 파는 차례 = 막힘(못 가는 길 — 맨 앞) → 모름 → 위 끝 × 횟수 큰 길부터(0 이면 안 판다). 자리 · 몫 · 쉼은 종전 다시 파기(T578 ④) 그대로(데우기 다음 차례 ·
 //      쓰기 · 접속 중 쉼 · 부팅 유예 · 쌍 사이 `ROUTE_WARM_GAP_MS` · 틱 남은 몫 `TB.slice`) — 종전 다시 파기를 갈음한다. 낡음 셈(하루 한 번 · 무효화 뒤)도 같은 몫으로 조각낸다. 새 수 0.
 //   ④ 재개형 문 끝 줄을 끊고 잇는다 — `_routeResume` 고리 머리(같은 노드열 · 같은 술어 · 같은 차례 = 같은 길).
+//   ⑤ 떠나는 다리 — 캐러밴 문이 묻는 쌍의 길이 낡았을 수 있으면(그날 셈의 위 끝 > 0 · 막힘 · 모름 · 셈 전이면 어제 이전에 판 길) 그 자리에서 새로 판다(`_t1541LegDig` · 재개형 몫 · 그 쌍 그날 한 번).
+//      ③ 은 남는 몫으로 미리 판다 — econ 이 마감에서 정하는 다음 출발을 다 미리 알 수는 없다. 끔이 울타리 날마다 캐시를 비워 다시 파던 몫(밀린 갱신)이 여기서 다리마다 선다(보고 T1541 §3).
 //   답이 바뀐다(끔은 어떤 날 한꺼번에 · 켬은 이어서) — 받는 자: 캐러밴이 실제로 걸은 품의 합이 끔보다 나쁘지 않을 것(보고 T1541).
 const T1541_ROUTE_AGE = process.env.T1541_ROUTE_AGE === '1' && !T1440_ROAD_RULE && !T598_ROUTE_COST && !T1527_ROUTE_KEEP;   // 구조물을 보는 길(T1440) · 집채 칸 값(T598) · 기억 상자(T1527)와는 같이 안 켠다
 const _t1541N = new WeakMap();   // 판 길(px 배열 — 캐시에 드는 그 객체) → 코스 노드열 Int32Array [x0,y0,x1,y1,…](A* 가 낸 그대로)
@@ -5545,7 +5547,7 @@ function _t1541Put(key, pts) {   // 그 쌍 길이 새로 섰다(판 길 · 물�
   const F = _t1541Cost(); let n = _t1541N.get(pts), sus = false;
   if (!n) { n = _t1541Guess(pts); sus = true; _t1541S.putGuess++; }
   const c0 = F ? F(n) : 0;
-  const mn = _t1541Mn(), rec = { p: pts, n, c0, L: c0 / (mn * mn), dn: 0, bx: _t1541Box(n, c0), d0: _t1541Today(), bad: false, sus, u: 0 };
+  const mn = _t1541Mn(), d0 = _t1541Today(), rec = { p: pts, n, c0, L: c0 / (mn * mn), dn: 0, bx: _t1541Box(n, c0), d0, bad: false, sus, u: 0, ud: d0 };   // ud = 위 끝을 센 날(판 날 = 0 이 맞는 날)
   _t1541.set(key, rec); _t1541S.put++;
   return rec;
 }
@@ -5618,7 +5620,7 @@ function* _t1541UpdG() {
   }
   //   ⓔ 위 끝(지금 품으로) → 차례
   i = 0;
-  for (const rec of _t1541.values()) { rec.u = Math.max(0, F(rec.n) - rec.c0 + rec.dn); if ((++i & 31) === 0) yield 0; }
+  for (const rec of _t1541.values()) { rec.u = Math.max(0, F(rec.n) - rec.c0 + rec.dn); rec.ud = d; if ((++i & 31) === 0) yield 0; }
   _t1541Queue();
 }
 //   차례(막힘 → 모름 → 위 끝 × 다닌 수 큰 길 · 같으면 쌍 키 차례) — 낡음 셈 끝 · 새로 떠난 캐러밴이 있을 때(그 쌍 길은 오는 다리 전에 · 다음 가는 다리 전에 서야 한다)
@@ -5713,13 +5715,13 @@ function _t1541Post(P) {
   _t1541Cells = (_t1541Cells || []).concat(ch); _t1541Dirty = true;
 }
 function t1541Stat() { return Object.assign({ on: T1541_ROUTE_AGE, recs: _t1541.size, qNow: _t1541Q.length, pairsW: _t1541W.size }, _t1541S); }
-//   ★[T1541 ⑤] 떠나는 다리 — 캐러밴 문(하루 마감 동기 `sync` · 귀로 `ret929` · 다시 길 `reroute`)이 묻는 쌍의 길이 낡았을 수 있으면(지난 셈의 위 끝 > 0 · 막힘 · 모름)
+//   ★[T1541 ⑤] 떠나는 다리 — 캐러밴 문(하루 마감 동기 `sync` · 귀로 `ret929` · 다시 길 `reroute`)이 묻는 쌍의 길이 낡았을 수 있으면(그날 셈의 위 끝 > 0 · 막힘 · 모름 · 그날 셈 전이면 어제 이전에 판 길)
 //     그 자리에서 새로 판다(재개형 몫 · 아직이면 '기다림' — 종전 캐시 없는 쌍과 같은 계약 · 몸은 다 파인 뒤 선다). 다시 판 길은 위 끝 0 — 그 쌍은 다음 셈까지 다시 안 판다.
 //     차례(위)는 남는 몫으로 미리 판다 — 다닐 쌍을 다 미리 알 수는 없다(econ 이 마감에서 정한다) · 이 문은 떠나는 그 다리만 새 길로 걷게 한다.
 function _t1541Stale(key, cached) {
   if (_pathDoor !== 'sync' && _pathDoor !== 'ret929' && _pathDoor !== 'reroute') return false;
   const rec = _t1541.get(key);
-  return !!(rec && rec.p === cached && (rec.bad || rec.sus || rec.u > 0));
+  return !!(rec && rec.p === cached && (rec.bad || rec.sus || rec.u > 0 || rec.ud < _t1541Today()));   // 그날 셈 전(마감이 셈보다 먼저 돈다)이면 어제 판 길은 모른다 — 판다
 }
 function _t1541LegDig(key, fwd, aVil, bVil, cached, budgetMs) {
   const [s, t] = fwd ? [aVil, bVil] : [bVil, aVil];
