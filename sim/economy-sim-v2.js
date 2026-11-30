@@ -1899,6 +1899,7 @@ function _t1136Arrive(world, c, t) {
     if (qs > 0) {
       const g = x.cum[x.sold];
       if (it.res === 'ore' && v1.foldOreMix) v1.foldOreMix(B, B.storage.ore || 0, qs, v1.oreMixOf(A));
+      if (v1.T1532_CAST_SOLD) v1.t1532Moved(A, B, it.res, qs);   // ★[T1532] 바구니 판 몫도 같은 문
       if (_LOTH) { if (qs < x.q - 1e-9 && _LOTH.unloadPart) _LOTH.unloadPart(c, 'b:' + it.res, B, it.res, qs); else _LOTH.unload(c, 'b:' + it.res, B, it.res, qs); }
       B.storage[it.res] = (B.storage[it.res] || 0) + qs;
       if (_LOTH) _LOTH.clearIn(B, it.res);
@@ -1919,6 +1920,7 @@ function _t1136Arrive(world, c, t) {
     _t1157Fund(B, r, n);
     if (_LOTH) _LOTH.capBegin(B, r);
     B.storage[r] = (B.storage[r] || 0) - n;
+    if (v1.T1532_CAST_SOLD) v1.t1532Sold(B, r, n);   // ★[T1532] 바구니 받아 올 짐 — 판 마을(B)은 이때
     if (_LOTH) _LOTH.cargo(c, 'r:' + r, _LOTH.capEnd(B, r));
     B.treasury._cash = (B.treasury._cash || 0) + cost * TAU;
     spent += cost * (1 + TAU); kgRet += n * items[i].kg;
@@ -2659,6 +2661,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     // ★★[2026-08-02b] 원석이면 **출발 마을의 조성**을 함께 싣는다 — 광석은 실어 와도 그 광석이다.
     //   폴드는 재고 가산 **전**에(기존 재고량이 가중치라 순서가 의미를 갖는다).
     if (c.giveRes === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, deliveredGive, v1.oreMixOf(c.from));
+    if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes, deliveredGive);   // ★[T1532] 켬 — 무기면 판 마을 넘긴 청동 누계 · 받는 마을 든 청동(끔 = 무동작)
     if (_LOTH) _LOTH.unload(c, 'give', c.to, c.giveRes, deliveredGive);   // ★[T732] 짐 레코드째(끄면 무동작)
     c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;
     if (_LOTH) _LOTH.clearIn(c.to, c.giveRes);
@@ -2671,6 +2674,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       _gross2 = _impactSellV2(c.to, c.giveRes2, _delivered2);
       if (T784_CARGO_AGE) _gross2 *= _t784Arrive(c, c.giveRes2, day);   // ★[T784]
       if (c.giveRes2 === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, _delivered2, v1.oreMixOf(c.from));
+      if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes2, _delivered2);   // ★[T1532] 둘째 화물도 같은 문
       if (_LOTH) _LOTH.unload(c, 'give2', c.to, c.giveRes2, _delivered2);   // ★[T732]
       c.to.storage[c.giveRes2] = (c.to.storage[c.giveRes2] || 0) + _delivered2;
       if (_LOTH) _LOTH.clearIn(c.to, c.giveRes2);
@@ -2762,6 +2766,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));   // ★[T692] 비축은 안 판다(끔 = 0 → 종전)
       if (_LOTH) _LOTH.capBegin(c.to, returnRes);   // ★[T732] 되사 온 레코드를 짐에
       c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;
+      if (v1.T1532_CAST_SOLD) v1.t1532Sold(c.to, returnRes, _buy.qty);   // ★[T1532] 되사 가는 짐 — 판 마을(도착지)은 값을 받은 이때 넘긴 것으로 센다
       if (_LOTH) _LOTH.cargo(c, 'ret', _LOTH.capEnd(c.to, returnRes));
       c.to.treasury._cash = (c.to.treasury._cash || 0) + _buy.cost * TAU;
       c._returningRes = returnRes;
@@ -2814,6 +2819,7 @@ function _t1030Settled(world, c) {
 function _homeDepositV2(c, res, received, slot, unsold) {   // unsold(바구니 · 안 판 짐) = 종전 빈손 귀환(`c._abandoned`)과 같은 뜻 — 세금 · 수입 셈 0(종전 부름은 이 인자가 없다 = 종전 그대로)
   // ★귀환 화물이 원석이면 **매입처(c.to)의 조성**을 싣고 온다(위와 같은 규약)
   if (res === 'ore' && v1.foldOreMix) v1.foldOreMix(c.from, c.from.storage.ore || 0, received, v1.oreMixOf(c.to));
+  if (v1.T1532_CAST_SOLD && !(c._abandoned || unsold)) v1.t1532In(c.from, res, received, c.to);   // ★[T1532] 사 온 짐이 집에 닿았다 — 든 청동(매입처 몫 · 안 판 짐 · 빈손 귀환은 무동작)
   if (_LOTH) _LOTH.unload(c, slot, c.from, res, received);   // ★[T732] 짐 레코드째(약탈로 준 몫은 비율대로)
   c.from.storage[res] = (c.from.storage[res] || 0) + received;
   if (_LOTH) _LOTH.clearIn(c.from, res);

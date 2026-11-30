@@ -16,8 +16,8 @@ const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : nul
 const roots = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--json');
 const f0 = (x) => (x == null || !isFinite(x) ? '—' : (+x).toFixed(0)), f1 = (x) => (x == null || !isFinite(x) ? '—' : (+x).toFixed(1)), f2 = (x) => (x == null || !isFinite(x) ? '—' : (+x).toFixed(2));
 const med = (a) => { const b = a.filter((x) => isFinite(x)).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : null; };
-const ARM_ORDER = ['off', 'bundle', 'wa', 'wab', 'wabs', 'wabo'];
-const ARM_NAME = { off: '끔', bundle: '묶음', wa: '묶음 + ㉮', wab: '+ 사 모으는 문', wabs: '+ 병기고 크기', wabo: '+ 원석 값(T1407 ㉡)' };
+const ARM_ORDER = ['off', 'bundle', 'wa', 'wab', 'wabc', 'wabs', 'wabo'];   // ★[T1532] wabc = + 사 모으는 문 + 팔릴 것만(`T1532_CAST_SOLD`)
+const ARM_NAME = { off: '끔', bundle: '묶음', wa: '묶음 + ㉮', wab: '+ 사 모으는 문', wabc: '+ 팔릴 것만(T1532)', wabs: '+ 병기고 크기', wabo: '+ 원석 값(T1407 ㉡)' };
 const SEEDS = ['1020', '7', '42'];
 function t1449Of(dir) {
   const fs0 = fs.readdirSync(dir), f = fs0.find((x) => /(^|\.)t1449\.json$/.test(x));
