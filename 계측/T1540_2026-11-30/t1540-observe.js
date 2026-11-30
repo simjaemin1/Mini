@@ -2,7 +2,7 @@
 // (@regress 없음 — 러너 밖 · T1540 곁 관찰기 · 읽기만 · 제품 무변 · `node:crypto` 만)
 // === t1540-observe.js — 저장 → 되살림이 잃는 칸 찾기: 날마다 칸 지문 · 지정한 날 경계의 전수 덤프 ===
 //   NODE_OPTIONS="-r <이 파일>" T1540_OBS=<폴더> T1540_TAG=<꼬리표> T1540_DUMP=<날,날…> T1540_DUMP_FIRST=1 node scripts/t1308-long-run.js …
-//   날마다 `day-<시드>.jsonl` : 날 · 인구 · 마을별 인구 지문(fp) · 칸 지문 h{ 경로 : 해시 }(마을 · 몸 줄은 인덱스를 * 로 접은 합 해시 · 깊이 ≤ 3)
+//   날마다 `day-<시드>.jsonl` : 날 · 인구 · 마을별 인구 지문(fp) · 칸 지문 h{ 경로 : 해시 }(마을 · 몸 줄은 인덱스를 * 로 접은 합 해시 · 깊이 ≤ 3 · 더 깊은 칸은 접힌 해시)
 //   T1540_DUMP=a,b — 그 날 마감 직후(= 다음 날 첫 tickVillage 직전)의 전수 칸 해시표(깊이 ≤ 6 · 인덱스 그대로 · 몸 · 마을은 이름/id 열쇠) → `dump-<시드>-d<날>.json`
 //   T1540_DUMP_FIRST=1 — 다시 뜬 프로세스의 첫 tickVillage 직전(= 되살림 직후 · 멈춘 날 마감 직후와 같은 자리)에도 같은 덤프.
 //   뿌리: villages `__t740()` 상태(세계 · 캐시 · 길 캐시 …) · econ 난수(`__t722G`) · zone `__testBind()` 그릇 일부(몸 · 짐승 · 밭 · 건물 …) · 판 자 잇기 훅 상태.
@@ -15,14 +15,14 @@ fs.mkdirSync(DIR, { recursive: true });
 const ROOT = path.resolve(path.dirname(A1), '..');
 const SEED = process.env.T577_SEED, TAG = process.env.T1540_TAG || 'x';
 const DUMPS = new Set(String(process.env.T1540_DUMP || '').split(',').filter(Boolean).map(Number));
-const DUMP_FIRST = process.env.T1540_DUMP_FIRST === '1';
+const DUMP_FIRST = process.env.T1540_DUMP_FIRST === '1' && process.env.T577_RESUMED === '1';
 const LINES = path.join(DIR, `day-${SEED}.jsonl`);
 const sha = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 const V1 = require(path.join(ROOT, 'sim', 'economy-sim'));
 
-const MAXD = 8, WIDE = 3000;   // 자식이 WIDE 넘는 그릇(길 격자 · 청크 …)은 자식 경로를 안 적고 합 해시만
-// 해시표 만들기 — out[경로] = 해시 (깊이 ≤ MAXD · 더 깊은 곳은 부모 해시에 접힘)
-function walk(root, base, out, seen) {
+const WIDE = 3000;   // 자식이 WIDE 넘는 그릇(길 격자 · 청크 …)은 자식 경로를 안 적고 합 해시만
+// 해시표 만들기 — out[경로] = 해시 (깊이 ≤ maxd · 더 깊은 곳은 해시 없이 글자로 이어 그 깊이의 해시에 접힘 = 빠름)
+function walk(root, base, out, seen, maxd) {
   const rec = (v, p, d) => {
     if (v === null || v === undefined) return 'n';
     const t = typeof v;
@@ -36,29 +36,36 @@ function walk(root, base, out, seen) {
     seen.add(v);
     let parts = [];
     const n = v instanceof Map || v instanceof Set ? v.size : Array.isArray(v) ? v.length : 0, wide = n > WIDE;
-    if (v instanceof Map) { const es = [...v.entries()].map(([k, x]) => [typeof k === 'object' ? '#obj' : String(k), x]); es.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); for (const [k, x] of es) parts.push(k + '=' + child(x, p + "[" + k + "]", d, wide)); }
+    const ch = (x, key) => { const q = d + 1 <= maxd ? p + key : ''; const h = rec(x, q, d + 1); if (q && !wide && !(x === null || x === undefined)) out[q] = h; return h; };
+    if (v instanceof Map) { const es = [...v.entries()].map(([k, x]) => [typeof k === 'object' ? '#obj' : String(k), x]); es.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); for (const [k, x] of es) parts.push(k + '=' + ch(x, '[' + k + ']')); }
     else if (v instanceof Set) { const es = [...v].map((x) => (typeof x === 'object' ? '#obj' : String(x))); es.sort(); parts = es; }
-    else if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) parts.push(child(v[i], p + "[" + i + "]", d, wide)); }
+    else if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) parts.push(ch(v[i], '[' + i + ']')); }
     else if (ArrayBuffer.isView(v)) { parts.push(sha(Buffer.from(v.buffer, v.byteOffset, v.byteLength))); }
     else if (v instanceof Date) { parts.push('D' + v.getTime()); }
-    else { for (const k of Object.keys(v).sort()) { if (k.charCodeAt(0) === 95 && k === '_gcObs') continue; parts.push(k + '=' + child(v[k], p + "." + k, d, false)); } }
-    const h = sha(parts.join('|'));
-    return h;
+    else { for (const k of Object.keys(v).sort()) { if (k === '_gcObs') continue; parts.push(k + '=' + ch(v[k], '.' + k)); } }
+    const s = parts.join('|');
+    return d > maxd ? '{' + s + '}' : sha(s);
   };
-  const child = (x, p, d, wide) => { const h = rec(x, p, d + 1); if (d + 1 <= MAXD && !(x === null || x === undefined) && !wide) out[p] = h; return h; };
   out[base] = rec(root, base, 0);
 }
 function roots() {
-  const R = {};
-  try { const VL = require(path.join(ROOT, 'server', 'villages')); if (VL.__t740) R.S = VL.__t740(); } catch (e) {}
-  try { if (V1.__t722G) R.econG = V1.__t722G(); } catch (e) {}
-  try { if (global.__t1308Keep) R.keepStat = global.__t1308Keep(); } catch (e) {}
-  try { const zm = require.cache[path.join(ROOT, 'server', 'zone.js')] || require.main; const zx = zm && zm.exports; const Z = zx && zx.__testBind ? zx.__testBind() : null; if (Z) { const Zs = {}; for (const k of ['npcs', 'claims', 'buildings', 'players', 'mobLive', 'resources', 'harvestedSeeds', 'seedHp']) if (Z[k] !== undefined) Zs[k] = Z[k]; if (Z.chunkManager) Zs.chunkManager = Z.chunkManager; R.Z = Zs; } } catch (e) {}
-  return R;
+  // 순서가 곧 "누가 먼저 풀리나" — 마을 · 세계 · 몸 · 건물을 앞에 놓아 공유 참조가 캐시 쪽이 아니라 이쪽에서 풀리게 한다(뒤는 `^ref`)
+  const R = {}, D = {};   // D = 뿌리별 최대 깊이
+  let S = null; try { const VL = require(path.join(ROOT, 'server', 'villages')); if (VL.__t740) S = VL.__t740(); } catch (e) {}
+  if (S) {
+    R.V = S.villages; D.V = 9; R.W = S.world; D.W = 9;
+    if (S.deps) { R.P = S.deps.players; D.P = 8; R.B = S.deps.buildings; D.B = 6; R.CM = S.deps.chunkManager; D.CM = 4; R.N = S.deps.npcs; D.N = 6; }
+    R.S = S; D.S = 4;
+  }
+  try { if (V1.__t722G) { R.econG = V1.__t722G(); D.econG = 3; } } catch (e) {}
+  try { if (global.__t1308Keep) { R.keepStat = global.__t1308Keep(); D.keepStat = 3; } } catch (e) {}
+  try { const zm = require.cache[path.join(ROOT, 'server', 'zone.js')] || require.main; const zx = zm && zm.exports; const Z = zx && zx.__testBind ? zx.__testBind() : null; if (Z) { const Zs = {}; for (const k of ['npcs', 'claims', 'buildings', 'players', 'mobLive', 'resources', 'harvestedSeeds', 'seedHp']) if (Z[k] !== undefined) Zs[k] = Z[k]; R.Z = Zs; D.Z = 4; } } catch (e) {}
+  return { R, D };
 }
-function table() {
-  const R = roots(), out = {}, seen = new Set(), sizes = {};
-  for (const [k, v] of Object.entries(R)) { const t0 = Date.now(); walk(v, k, out, seen); sizes[k] = Date.now() - t0; }
+const up = () => { try { return parseFloat(fs.readFileSync('/proc/uptime', 'utf8')); } catch (e) { return NaN; } };
+function table(full) {
+  const { R, D } = roots(), out = {}, seen = new Set(), sizes = {};
+  for (const [k, v] of Object.entries(R)) { const t0 = up(); walk(v, k, out, seen, full ? D[k] : Math.min(D[k], 3)); sizes[k] = +(up() - t0).toFixed(2); }
   return { out, ms: sizes };
 }
 // 접은 표(날마다) — 인덱스 · 열쇠를 * 로 접어 깊이 ≤ 3 까지 합 해시
@@ -80,7 +87,7 @@ function pops() {
 }
 function onDay(day, full) {
   const row = Object.assign({ day }, pops());
-  try { const T = table(); row.h = fold(T.out); row.ms = T.ms; if (full) { fs.writeFileSync(path.join(DIR, `dump-${SEED}-d${day}-${TAG}.json`), JSON.stringify(T.out)); row.dump = true; } } catch (e) { row.err = String(e && e.message).slice(0, 160); }
+  try { const T = table(full); row.h = fold(T.out); row.ms = T.ms; if (full) { fs.writeFileSync(path.join(DIR, `dump-${SEED}-d${day}-${TAG}.json`), JSON.stringify(T.out)); row.dump = true; } } catch (e) { row.err = String(e && e.message).slice(0, 160); }
   try { fs.appendFileSync(LINES, JSON.stringify(row) + '\n'); } catch (e) {}
 }
 let last = -1, first = true;
@@ -88,7 +95,7 @@ const _t = V1.tickVillage;
 V1.tickVillage = function (v, day) {
   if (day !== last) {
     if (last > 0) onDay(last, DUMPS.has(last));
-    else if (first && DUMP_FIRST) { try { fs.writeFileSync(path.join(DIR, `dump-${SEED}-d${day - 1}-${TAG}-first.json`), JSON.stringify(table().out)); } catch (e) {} }
+    else if (first && DUMP_FIRST) { try { fs.writeFileSync(path.join(DIR, `dump-${SEED}-d${day - 1}-${TAG}-first.json`), JSON.stringify(table(true).out)); } catch (e) {} }
     first = false; last = day;
   }
   return _t.apply(this, arguments);

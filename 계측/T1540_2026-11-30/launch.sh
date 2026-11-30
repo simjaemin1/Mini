@@ -8,4 +8,6 @@ cd /home/user/t1540
 nohup bash $H/lane.sh A "u230 230 - 50,100,150,200" "c200 230 200 200" > $O/lane-A.out 2>&1 < /dev/null &
 nohup bash $H/lane.sh B "c100 130 100 100" "c50 80 50 50" > $O/lane-B.out 2>&1 < /dev/null &
 nohup bash $H/lane.sh C "c150 180 150 150" > $O/lane-C.out 2>&1 < /dev/null &
+nohup bash $H/lane.sh D "c100k0 130 100 100 T1308_KEEP=0" "u130b0 130 - 100 T1445_BOOT_BOUND=0" "c100k0b0 130 100 100 T1308_KEEP=0 T1445_BOOT_BOUND=0" "c100b0 130 100 100 T1445_BOOT_BOUND=0" > $O/lane-D.out 2>&1 < /dev/null &
+nohup bash $H/lane.sh E "n12a 12 - 10" "n12b 12 - 10" > $O/lane-E.out 2>&1 < /dev/null &
 sleep 2; echo "$(date -u +%FT%TZ) launch.sh head $(git -C /home/user/t1540 rev-parse --short HEAD) lanes: $(ls $O/lane-*.pid 2>/dev/null | tr '\n' ' ')" >> $O/meta.txt
