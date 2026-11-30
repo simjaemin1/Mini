@@ -9,3 +9,4 @@ test-touched-harness.js | 도구 `touched-harness.js` 를 임시 레포 픽스�
 test-t1377-onb-guide.js | 봇 자(`lib-onb-guide` · 안내 칸 한 벌 → 한 수)를 잰다 — 제품 칸 글을 쥐지만 제품 0줄 카드라 옛 제품 위에서도 초록 · T1377 회부 5 · PM land1086
 test-t1401-walk-map.js | 지도 감사 자(`audit-reachability`)를 잰다 — 지형 · 다리 자료를 읽기만 한다(제품 무변 카드) · T1401 · PM land1086
 test-t1395-lab-diff.js | 랩 ↔ 서버 맞대는 자(`lib-lab-diff` · `lab-wiring-check`)를 잰다 — 제품 0줄 카드라 옛 제품 위에서도 초록(자를 옛 판으로 되돌리면 빨강 1/1 — 보고 T1395 §5) · T1395 회부 ③ · PM land1087
+test-t1471-map-gate.js | 지도 고침 문 — 이 가지의 지도 ↔ 갈라진 main 판의 지도를 견준다(지도가 안 바뀌면 셈 없이 통과) · 제품 줄을 쥐지 않아 옛 제품 위에서도 초록(미끼는 제 안의 T1296 커밋 둘) · T1471 덧붙임 셋 · PM land1098

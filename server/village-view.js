@@ -187,7 +187,12 @@ function _members(vil, chiefId) {
     if (job) tally.set(job, (tally.get(job) || 0) + 1);
   }
   const byJob = [...tally].map(([job, n]) => ({ job, ko: (H.jobKo && H.jobKo[job]) || null, n })).sort((a, b) => (b.n - a.n) || (a.job < b.job ? -1 : 1));
-  return { n: people.length, byJob, people };
+  const out = { n: people.length, byJob, people };
+  //   ★[T1444 ⑥] 남는 시간 일 한 줄 — 어제 이 마을이 남는 시간 일에 쓴 사람-날(현장 · 가는 걸음 · 생활층 `_t1444In` 이 econ 틱 앞에 넘긴 그 칸) · 그날 여가(econ `lastStats.leisure`).
+  //     `T1422_LEISURE` 가 `all` · `allsite` 인 판에서만 칸이 선다(끔 = 키 없음 — 옛 바이트) · 몸이 하루를 안 산 날(칸 null)도 키 없음.
+  const R = vil.econ && vil.econ._t1444Rest;
+  if (R) out.rest = { site: _r(R.site || 0, 2), walk: _r(R.walk || 0, 2), leisure: _r((vil.econ.lastStats && +vil.econ.lastStats.leisure) || 0, 3) };
+  return out;
 }
 // ★[T1169 · K18 · T1115 회부 2] 촌장 「일 맡기기」 명부 — 게시판 판(T1085 `_t1085Members`)이 싣던 **그 자료 그대로**(`SimVillages.assignRoster` 하나 · 사본 0).
 //   싣는 때도 같다: 사람이 세운 마을(`econ.founder`) · 이 사람이 촌장(`me.chief` = `membership.publicState().chief` = `chiefCached` — 게시판과 같은 술어).
@@ -342,6 +347,8 @@ function build(player, vid, numeraire, memo) {
     gate: { near: true },
   };
   { const A = _assign(vil, me); if (A) view.members.assign = A; }   // ★[T1169] 촌장에게만(없으면 키 없음 — 옛 바이트)
+  //   ★[T1494] 원한 품은 사람 — 존이 칸을 줄 때만(손잡이 `T1447_PERSON_GRUDGE` 켬 · 끔 = 키 없음 · 옛 바이트). 그 마을이 아는 원한만 · 정확한 수 · 토벌은 촌장에게만(존 `_t1494Slot`).
+  if (H.t1494Slot) { let g = null; try { g = H.t1494Slot(player, vil); } catch (e) { g = null; } if (g) view.grudge = g; }
   const key = memo ? pricesKey(src, vil, player, numeraire, board) : null;
   if (memo && memo.key === key && memo.slot) { view.prices = memo.slot; ST.priceReuse++; }
   else { view.prices = _prices(player, vid, numeraire); _trend(vil, view.prices, src.day); if (memo) { memo.key = key; memo.slot = view.prices; } }
@@ -366,6 +373,7 @@ function open(player, vid, numeraire) {
   const prev = OPEN.get(_pidOf(player));
   const o = { player, vid: vid | 0, numeraire: numeraire || undefined, seq: (prev && prev.vid === (vid | 0)) ? prev.seq : 0, last: {}, memo };
   for (const k of SLOTS) o.last[k] = JSON.stringify(r.view[k]);
+  if (r.view.grudge !== undefined) o.last.grudge = JSON.stringify(r.view.grudge);   // ★[T1494] 켬 칸(끔 = 이 줄 무동작)
   o.seq++;
   OPEN.set(_pidOf(player), o);
   ST.open++; ST.full++;
