@@ -30,6 +30,8 @@ globalThis.__t1545g = function (v, day, o) {
   let sw = 0;
   for (const p of v.npcs) { const k = v.name + '|' + (p.id != null ? p.id : p.name); const L = last.get(k); if (L && L.job !== p.currentJob) { sw++; const J = lastJob.get(k); if (J && J.job === p.currentJob && day - J.day <= 30) rec.flip++; lastJob.set(k, { job: L.job, day }); } last.set(k, { job: p.currentJob }); }
   rec.switches += sw; if (sw) rec.switchVD++;
+  //   env T1545_PROBE_VIL=<마을 이름> — 그 마을 날마다 [날 · 사람 · 식량 등가 · h · 주거 · 직업 수 · 그날 죽음 누계]
+  if (process.env.T1545_PROBE_VIL && v.name === process.env.T1545_PROBE_VIL) (rec.trace || (rec.trace = [])).push([day, N, +o.fe.toFixed(1), +o.h.toFixed(2), +(v.housing || 0).toFixed(1), JSON.stringify(c), v._deadTot || 0, v._dbgSwitch ? v._dbgSwitch.need + '>' + v._dbgSwitch.did : '']);
 };
 const SIM = path.join('sim', 'economy-sim.js');
 const _c = Module.prototype._compile;
