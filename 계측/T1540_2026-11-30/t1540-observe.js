@@ -54,7 +54,7 @@ function roots() {
   let S = null; try { const VL = require(path.join(ROOT, 'server', 'villages')); if (VL.__t740) S = VL.__t740(); } catch (e) {}
   if (S) {
     R.V = S.villages; D.V = 9; R.W = S.world; D.W = 9;
-    if (S.deps) { R.P = S.deps.players; D.P = 8; R.B = S.deps.buildings; D.B = 6; R.CM = S.deps.chunkManager; D.CM = 4; R.N = S.deps.npcs; D.N = 6; }
+    if (S.deps) { R.P = S.deps.players; D.P = 8; R.B = S.deps.buildings; D.B = 6; R.CM = S.deps.chunkManager; D.CM = 7; R.N = S.deps.npcs; D.N = 6; }
     R.S = S; D.S = 4;
   }
   try { if (V1.__t722G) { R.econG = V1.__t722G(); D.econG = 3; } } catch (e) {}

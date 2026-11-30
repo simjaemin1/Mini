@@ -4,11 +4,14 @@ const fs = require('fs');
 const [A, B] = process.argv.slice(2, 4).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
 const diff = [];
 for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) if (A[k] !== B[k]) diff.push(k);
-const set = new Set(diff);
+const NOISE = /\.(playerId|packId)$/;   // 같은 판을 두 번 돌려 봐도 다른 칸(무작위 꼬리 이름) — n12c ↔ n12d 견줌으로 확인
+const noiseLeaf = diff.filter((k) => NOISE.test(k)), explained = new Set();
+for (const k of noiseLeaf) { let i = k.length; while ((i = Math.max(k.lastIndexOf('.', i - 1), k.lastIndexOf('[', i - 1))) > 0) explained.add(k.slice(0, i)); }
+const realDiff = diff.filter((k) => !NOISE.test(k));
 // 가장 깊은 것: 다른 칸 중 자기 밑에 또 다른 칸이 없는 것
 const prefixes = new Set();
-for (const k of diff) { let i = k.length; while ((i = Math.max(k.lastIndexOf('.', i - 1), k.lastIndexOf('[', i - 1))) > 0) { prefixes.add(k.slice(0, i)); if (i <= 0) break; } }
-const leaf = diff.filter((k) => !prefixes.has(k));
+for (const k of realDiff) { let i = k.length; while ((i = Math.max(k.lastIndexOf('.', i - 1), k.lastIndexOf('[', i - 1))) > 0) { prefixes.add(k.slice(0, i)); if (i <= 0) break; } }
+const leaf = realDiff.filter((k) => !prefixes.has(k) && !explained.has(k));
 const shape = (k) => k.replace(/\[[^\]]*\]/g, '[*]');
 const g = {};
 for (const k of leaf) { const s = shape(k); (g[s] = g[s] || { n: 0, ex: k, only: 0 }).n++; if (!g[s].ev && k in A && k in B) g[s].ev = [A[k], B[k]]; if (!(k in A) || !(k in B)) g[s].only++; }
