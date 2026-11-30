@@ -11,6 +11,8 @@ const hash=x=>crypto.createHash('sha256').update(Buffer.isBuffer(x)?x:typeof x==
 function hashFile(file){const h=crypto.createHash('sha256'),fd=fs.openSync(file,'r'),b=Buffer.allocUnsafe(1<<20);try{let n;while((n=fs.readSync(fd,b,0,b.length,null)))h.update(b.subarray(0,n));return h.digest('hex');}finally{fs.closeSync(fd);}}
 const secs=()=>Number(C.ns())/1e9;
 let H=null,s=null,lastDay=-1,lastWall=secs(),lastCPU=C.cpu(),done=false,context=false,activeDay=-1,counts=null,currentWar=null,currentUnit=null,depth=0,seen=new Map(),generation=null,seenGen=null;
+const identityAliases=new Map(),identityReverse=new Map();
+function rememberIdentity(pid,p){if(!p||!p.isNpc||typeof p.playerId!=='string')return;const m=/^(npc_.+_[0-9]+)_([a-z0-9]{0,4})$/.exec(p.playerId);if(!m)return;const stable=m[1]+'_'+pid,known=identityAliases.get(p.playerId),raw=identityReverse.get(stable);if((known&&known!==stable)||(raw&&raw!==p.playerId))throw Error('NPC identity mapping is not bijective');if(!known){identityAliases.set(p.playerId,stable);identityReverse.set(stable,p.playerId);append('identity-history.jsonl',{pid,raw:p.playerId,canonical:stable});}}
 const expected=new Map();if(process.env.T1531_LONG_BASELINE)for(const line of fs.readFileSync(process.env.T1531_LONG_BASELINE,'utf8').trim().split('\n')){if(line){const r=JSON.parse(line);expected.set(r.day,r);}}
 function counter(day){return{day,holdEntries:0,targetEntries:0,standEntries:0,spiralEntries:0,candidates:0,predicateCalls:0,closed:0,identified:0,repeatedQuestions:0,identifiedStand:0,repeatedStandWork:0,gates:{}};}
 function active(){return !!(s&&s.world.day>=from&&s.world.day<=to);}
@@ -21,7 +23,7 @@ function normalizedGraphHash(snapshot, identities){if(!snapshot)return null;cons
 function normalizeIds(o,ids){if(typeof o==='string')return ids.get(o)||o;if(!o||typeof o!=='object')return o;if(Array.isArray(o))return o.map(x=>normalizeIds(x,ids));return Object.fromEntries(Object.entries(o).map(([k,v])=>[ids.get(k)||k,normalizeIds(v,ids)]));}
 
 function fingerprint(){
- const ids=new Map(),identity=[];for(const [pid,p] of s.deps.players){if(!p.isNpc||typeof p.playerId!=='string')continue;const m=/^(npc_.+_[0-9]+)_([a-z0-9]{0,4})$/.exec(p.playerId);if(!m)continue;if(ids.has(p.playerId))throw Error('duplicate NPC opaque identity');const stable=m[1]+'_'+pid;ids.set(p.playerId,stable);identity.push([pid,stable]);}if(new Set(ids.values()).size!==ids.size)throw Error('NPC identity mapping is not bijective');
+ const ids=identityAliases,identity=[];for(const [pid,p] of s.deps.players){rememberIdentity(pid,p);if(ids.has(p.playerId))identity.push([pid,ids.get(p.playerId)]);}
  if(s.world.day===0||s.world.day%100===0)write('identity-'+s.world.day+'.json',{kind:'independent fresh-world suffix normalization only; cold comparisons retain raw IDs',count:ids.size,pairs:[...s.deps.players].filter(([,p])=>ids.has(p.playerId)).map(([pid,p])=>({pid,raw:p.playerId,canonical:ids.get(p.playerId)}))});
  const now=Date.now(),externals=new Map([[s.world,'world']]);for(const v of s.villages){externals.set(v,'v:'+v.dbId);externals.set(v.econ,'e:'+v.dbId);for(const n of v.econ.npcs||[])externals.set(n,'n:'+v.dbId+':'+n.id);}
  const data={at:now,actors:[...s.deps.players].map(([id,p])=>[id,p.x,p.y,p.hp,p.maxHp,p.vx,p.vy,p.isNpc,p.isDown,p.simJob,p._sh,p.inventory]),npcs:[...s.deps.npcs],caravans:s.world.caravans,warSeq:s.world._warSeq,warStats:s.world._warStats,tributes:s.world._warTributes,transit:s.world._capTransit,rng:s.econ.rngState(),next:s.deps.t1372Pid.get()};
@@ -48,6 +50,7 @@ function fail(error){if(done)return;done=true;write('invalid.json',{day:s&&s.wor
 function afterHost(){
  if(done||!s||!s.ready||s.tickJobs||s._t731||s.world.day<=lastDay)return;
  try{
+  if(s.world.day>to&&activeDay>=0){flush();seen.clear();seenGen=null;currentUnit=null;activeDay=-1;}
   const day=s.world.day,start=secs(),cpu=C.cpu(lastCPU),f=fingerprint(),row={day,...f,cpuSeconds:(cpu.user+cpu.system)/1e6,wallSeconds:start-lastWall,rss:process.memoryUsage().rss,heap:process.memoryUsage().heapUsed};append('fingerprints.jsonl',row);
   const old=expected.get(day);if(old&&old.fp!==row.fp){write('divergence.json',{day,before:old,after:row});throw Error('OFF/ON daily fingerprint divergence at '+day);}
   if(day>=from&&day<=to)append('late-battles.jsonl',{day,bodies:bodies()});
@@ -69,5 +72,5 @@ Module.prototype._compile=function(src,file){
  return compile.call(this,src,file);
 };
 const load=Module._load;let hooked=false;
-Module._load=function(request,parent,isMain){const value=load.apply(this,arguments);let file;try{file=Module._resolveFilename(request,parent);}catch(_){return value;}if(file===path.join(root,'server/villages.js')&&!hooked&&value.init){hooked=true;const init=value.init;value.init=function(...args){const r=init.apply(this,args);H=value.__p3Bind({});s=H.state;if(s.ready){H._warSnapObserve((kind,f,detail)=>{if(touch())counts.gates[kind]=(counts.gates[kind]||0)+1;});write('boot.json',{day:s.world.day,pid:process.pid,seed:s.world.seed,realClock:true,flags:{T1517:process.env.T1517_WAR_SNAP,T1531:process.env.T1531_HOLD_FAST,T1445:process.env.T1445_BOOT_BOUND}});}return r;};const tick=value.onGameTick;value.onGameTick=function(...args){const r=tick.apply(this,args);afterHost();return r;};}return value;};
+Module._load=function(request,parent,isMain){const value=load.apply(this,arguments);let file;try{file=Module._resolveFilename(request,parent);}catch(_){return value;}if(file===path.join(root,'server/villages.js')&&!hooked&&value.init){hooked=true;const init=value.init;value.init=function(...args){const spawn=args[0].spawnNpc;args[0].spawnNpc=function(...xs){const p=spawn.apply(this,xs);if(p)rememberIdentity(p.pid,p);return p;};const r=init.apply(this,args);H=value.__p3Bind({});s=H.state;if(s.ready){H._warSnapObserve((kind,f,detail)=>{if(touch())counts.gates[kind]=(counts.gates[kind]||0)+1;});write('boot.json',{day:s.world.day,pid:process.pid,seed:s.world.seed,realClock:true,flags:{T1517:process.env.T1517_WAR_SNAP,T1531:process.env.T1531_HOLD_FAST,T1445:process.env.T1445_BOOT_BOUND}});}return r;};const tick=value.onGameTick;value.onGameTick=function(...args){const r=tick.apply(this,args);afterHost();return r;};}return value;};
 process.on('exit',()=>{flush();if(s)write('exit.json',{day:s.world.day,lastCompleted:lastDay,done,context,memory:process.memoryUsage(),cpu:C.cpu()});});
