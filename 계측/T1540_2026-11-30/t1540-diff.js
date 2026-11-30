@@ -14,7 +14,7 @@ for (const k of realDiff) { let i = k.length; while ((i = Math.max(k.lastIndexOf
 const leaf = realDiff.filter((k) => !prefixes.has(k) && !explained.has(k));
 const shape = (k) => k.replace(/\[[^\]]*\]/g, '[*]');
 const g = {};
-for (const k of leaf) { const s = shape(k); (g[s] = g[s] || { n: 0, ex: k, only: 0 }).n++; if (!g[s].ev && k in A && k in B) g[s].ev = [A[k], B[k]]; if (!(k in A) || !(k in B)) g[s].only++; }
+for (const k of leaf) { const s = shape(k); (g[s] = g[s] || { n: 0, ex: k, only: 0, oa: 0, ob: 0 }).n++; if (!(k in B)) g[s].oa++; if (!(k in A)) g[s].ob++; if (!g[s].ev && k in A && k in B) g[s].ev = [A[k], B[k]]; if (!(k in A) || !(k in B)) g[s].only++; }
 const rows = Object.entries(g).sort((a, b) => b[1].n - a[1].n);
 console.log(JSON.stringify({ diffTotal: diff.length, leaf: leaf.length, shapes: rows.length }));
-for (const [s, o] of rows.slice(0, +(process.argv[4] || 200))) console.log(`${o.n}\t${o.only ? '(한쪽만 ' + o.only + ')' : ''}\t${s}\t예 ${o.ex}${o.ev ? ' 값 ' + o.ev.join(' ↔ ') : ''}`);
+for (const [s, o] of rows.slice(0, +(process.argv[4] || 200))) console.log(`${o.n}\t${o.only ? '(안끊음만 ' + o.oa + ' · 켠판만 ' + o.ob + ')' : ''}\t${s}\t예 ${o.ex}${o.ev ? ' 값 ' + o.ev.join(' ↔ ') : ''}`);
