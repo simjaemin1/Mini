@@ -17223,11 +17223,12 @@ function opportunityCost(npc, v, w) {
   const L = (v && v.land) || {};
   const _skv = npc.currentJob === 'hunter' ? ((npc.skills.hunting || 0) + (npc.skills.archery || 0)) / 2 : (npc.skills[npcField(npc)] || 0);
   const sk = 1 + _skv * 0.05;   // ★사냥꾼=활·사냥 평균(두 숙련이 함께 생산성)
+  if (T1518_FUEL_COLD && npc.currentJob === 'lumberjack') return (L.wood || 0) * 0.3 * t1518WoodW(v, w) * sk;   // ★[T1518 ③] 켬 = 땔감 몫 값을 얹는다(끔 = 아래 종전 줄 그대로)
   switch (npc.currentJob) {
     case 'farmer':      return (L.fertility || 0) * 0.4 * w('food') * sk;
     case 'fisher':      return (L.water || 0) * 1.2 * w('fish') * sk;
     case 'hunter':      return (L.game || 0) * 0.7 * (w('meat') + 0.3 * w('hide')) * sk;
-    case 'lumberjack':  return (L.wood || 0) * 0.3 * (T1518_FUEL_COLD ? t1518WoodW(v, w) : w('wood')) * sk;   // ★[T1518 ③] 켬 = 땔감 몫 값을 얹는다(끔 = 종전 글자)
+    case 'lumberjack':  return (L.wood || 0) * 0.3 * w('wood') * sk;
     // ★★[재민 지시 "경제학적 원리에 입각해"] 원석의 **파생수요**(derived demand).
     //   광부는 원석 자체를 원해서 캐지 않는다 — 그게 **될 금속**을 위해 캔다.
     //   전에는 유틸리티가 원석 시장가만 봤다. 그런데 원석 기준가를 노동가치에 맞춰 3.0→1.0 으로
@@ -20113,7 +20114,8 @@ function _ratCandsOf(v, world, counts, forageLandMean, slot) {
   const candidates = [];
   if (slot('farmer'))     candidates.push(['farmer',     farmerGain]);
   if (slot('miner'))      candidates.push(['miner',      minerGain]);
-  if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * (T1518_FUEL_COLD ? t1518WoodW(v, w) : w('wood'))]);   // ★[T1518 ③] 켬 = 땔감 몫 값(끔 = 종전 글자)
+  if (T1518_FUEL_COLD) { if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * t1518WoodW(v, w)]); }   // ★[T1518 ③] 켬 = 땔감 몫 값(끔 = 아래 종전 줄 그대로)
+  else if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * w('wood')]);
   if (slot('fisher'))     candidates.push(['fisher',     v.land.water * 1.2 * period * w('fish')]);
   if (slot('hunter')) {   // ★사냥 위험 프리미엄(기회비용): 생활층이 관측한 부상·호환 사망으로 학습한 v._huntRisk(0~0.6, 미공급 기본 8%)만큼 기대소득 할인 — 위험한 숲은 사냥꾼 배분↓. (위 기근 게이트의 사냥은 무할인 — 절박하면 위험 감수)
     const _hr = Math.min(0.6, Math.max(0, v._huntRisk !== undefined ? v._huntRisk : 0.08));

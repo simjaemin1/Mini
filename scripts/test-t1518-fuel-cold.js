@@ -25,7 +25,7 @@ const ROOT = path.resolve(__dirname, '..');
 const BAITS = {
   warm0: { file: 'server/villages.js', from: "Object.assign({}, env, { nearFire: false, fireF: f, indoor: true })", to: "Object.assign({}, env, { nearFire: false, fireF: 1, indoor: true })" },
   stock: { file: 'server/villages.js', from: "return _lifeEcon().t1518HearthF(vil.econ);", to: "return ((vil.econ.storage && vil.econ.storage.wood) || 0) > 0 ? 1 : 0;" },
-  pull: { file: 'sim/economy-sim.js', from: "return (L.wood || 0) * 0.3 * (T1518_FUEL_COLD ? t1518WoodW(v, w) : w('wood')) * sk;", to: "return (L.wood || 0) * 0.3 * w('wood') * sk;" },
+  pull: { file: 'sim/economy-sim.js', from: "return (L.wood || 0) * 0.3 * t1518WoodW(v, w) * sk;", to: "return (L.wood || 0) * 0.3 * w('wood') * sk;" },
   offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1518_FUEL_COLD === '1');", to: "true);" },
   step: { file: 'server/body.js', from: "t = t + _f * (Math.min(t, CFG.COLD_FIRE_TARGET) - t);", to: "t = _f >= 0.5 ? Math.min(t, CFG.COLD_FIRE_TARGET) : t;" },
 };
