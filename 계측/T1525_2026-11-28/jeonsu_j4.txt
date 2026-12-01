@@ -1,0 +1,13 @@
+# T1525 과제 4 — 전수 -j 4 (가지 batch/stall-owner-1129 @ 747172038 = main 머지 · land1098 든 뒤) · 589개 · 10조각
+# 조각 | 통과 | 빨강 | 빨강 이름 | 비고
+00 | 59 | 1 | test-bundle-blackbox.js | 단독 몰이 다시 돈 판(re_00) · 2배 부하 첫 판: 통과 59 · 빨강 test-bundle-blackbox.js
+01 | 60 | 0 | 없음 | 단독 몰이 다시 돈 판(re_01) · 2배 부하 첫 판: 통과 59 · 빨강 test-hunt-vis.js
+02 | 56 | 4 | test-onb-blackbox.js test-lab-diverge-ctl.js test-moment-lot.js test-lab-mining.js | 단독 몰이 다시 돈 판(re_02) · 2배 부하 첫 판: 통과 56 · 빨강 test-lab-diverge-ctl.js test-onb-blackbox.js test-moment-lot.js test-lab-mining.js
+03 | 60 | 0 | 없음 | 2배 부하 판(몰이 둘) 겹침 — 빨강 0 이라 다시 안 돎
+04 | 60 | 0 | 없음 | 
+05 | 58 | 2 | test-t1322-verify-night.js test-t1243-farm-on.js | 
+06 | 56 | 4 | test-t1405-leave-rare.js test-t1399-tok.js test-t1415-wakeq.js test-t1433-terr-rows.js | 
+07 | 58 | 2 | test-tick-slicer.js test-t1471-land-fit.js | 
+08 | 58 | 2 | test-village-boot-mem.js test-vil-fast.js | 
+09 | 46 | 3 | e2e-membership.js e2e-winter.js e2e-zone-cross.js | 상자 재시작 두 번 — chunk_09a(15) + c09p_00~03(34) 이어 붙임
+# 합: 통과 571 · 빨강 18 · 전체 589
