@@ -192,7 +192,13 @@ const T1459_LOOT_GROUND = T1431_RAID_BATTLE && T1104_WALK && !!process.env && pr
 //     만난 자리(캐러밴 자리 · 단 자리) 곁에 있으면 판을 존 지형 위에 놓는다(`caravan-battle.zoneWorld` — 표준 배치를 만난 자리로 옮겨 돌림 · 막힘 · 시야 · 엄폐 = 전쟁 층 술어).
 //     보는 사람이 없으면 종전 머리 없는 판(빈 들판). 병종 표 · 사기 식 · 판 결과 식 · 씨가 같고 지형 몫만 다르다(빈 땅이면 같은 판 — 하네스).
 const T1459_LIVE = T1431_RAID_BATTLE && T1104_WALK && !!process.env && process.env.T1459_LIVE === '1';
-const T1459_POS = T1459_LOOT_GROUND || T1459_LIVE;   // 만난 자리를 적는다(더미 · 존 판)
+const T1459_POS = T1459_LOOT_GROUND || T1459_LIVE;
+// ★★[T1544 2026-12-01 · T1540 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다" · 캐논 "몸은 사라지지 않는다"] **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`('1' 만 켬 · 끔 기본).
+//   종전: 몸 pid 는 비영속 — 부팅 때 단 줄에서 은거지 곁에 다시 세웠다(`syncBodies(true)` · 자리 · 짐 · 하던 일 · 걷던 길이 바뀐다 · 쓰러진 몸 · 걸어 나가던 몸은 사라진다).
+//   켬: 저장 줄 곁 칸 `t1544` = { bodies: 몸 줄(마을 몸 줄과 같은 꼴 — `villages.js` `_t1544Pack`) · map: 단 → 몸 pid 차례 } · 날 저장과 종료 경계 저장(`t1544Save`) 둘 다.
+//     부팅: 마을 몸 pid 차례에 끼워 그 pid 로 낳고(`_t1382PreSpawn`) · 아니면 복원이 같은 문으로 · 단 → 몸 줄을 그대로 잇는다 · 부팅 실체화는 그 몸만(새 몸 0) ·
+//     길에 나가 있던 장부를 접지 않는다(`_t1104Boot` 걷기 — 몸이 그 길 그 자리에 있다). 옛 저장(칸 없음) = 종전 길.
+const T1544_BANDIT_SAVE = !!process.env && process.env.T1544_BANDIT_SAVE === '1';   // 만난 자리를 적는다(더미 · 존 판)
 function _t1459() { return S.t1459 || (S.t1459 = { piles: new Map(), seq: 0, gi: new Map() }); }   // 비영속(T1104 걸음과 같이 — 다시 뜨면 길 위 더미는 땅 꾸러미로 남는다 · 회부)
 function _t1459St() { return S.stats.t1459 || (S.stats.t1459 = { piles: 0, kg: 0, pickKg: 0, leftKg: 0, leftItems: 0, dust: 0, goneOther: 0, goneOtherKg: 0, goneClean: 0, goneCleanKg: 0, ledger: 0, walk: 0, late: 0, fenceFood: 0, fenceArms: 0 }); }
 function _t1459Kg(res, q) { const W = _wts(); return q * (W && W.kgOfOrDefault ? W.kgOfOrDefault(res) : 1); }
@@ -1117,7 +1123,8 @@ function save(day) {
     const _road = S.ROAD.length ? { road: S.ROAD.map((r) => Object.assign({ g: _gSave(r.g), vid: r.vid, d0: r.d0, len: r.len, ppd: r.ppd }, r.t1391 ? { t1391: 1, mem: r.mem } : {})) } : {};   // ★[T1391] 모이는 단 표지 · 사람마다 떠난 날 · 길(켬 줄에만)   // ★[T1039 walk] 길 위 단(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
     const _walk = S.WALK.length ? { walk: S.WALK.map(_walkRow) } : {};   // ★[T1108] 저장 줄 하나(해체 · T1079 해산 같은 꼴 · 길 위 칸은 켬 줄에만)   // ★[T1079] 해산 몸의 주민 걷기 표식(켬만 · 끔 = undefined = JSON 에 안 선다)   // ★[T765] 길 위 장부(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
     const _sups = (T1104_WALK && S.SUPS && S.SUPS.length) ? { sups: S.SUPS.map(_t1104SupSave) } : {};   // ★[T1104] 걷는 원정(켬에서 찰 때만 칸이 선다 · 몸 pid 는 비영속)
-    S.db.upsertBanditState(S.zoneId, JSON.stringify({ seq: S.seq, denSeq: S.denSeq, dens: S.DENS, gangs, stats: { ...S.stats, log: undefined }, ..._walk, ..._road, ..._sups }), day);
+    const _t1544 = T1544_BANDIT_SAVE ? _t1544Dump() : null;   // ★[T1544] 도적 몸 줄(켬만 칸이 선다 · 끔 = 종전 바이트)
+    S.db.upsertBanditState(S.zoneId, JSON.stringify({ seq: S.seq, denSeq: S.denSeq, dens: S.DENS, gangs, stats: { ...S.stats, log: undefined }, ..._walk, ..._road, ..._sups, ...(_t1544 ? { t1544: _t1544 } : {}) }), day);
     if (T1079_CAMP) _t1079Flush();   // ★[T1079] 더미 행(존 건물 data) — 바뀐 것만 DB · 클라에
   } catch (e) {
     console.error(`[${S.zoneId}] 🏴 [도적] 저장 실패(다음 날 재시도):`, e.message);
@@ -1133,6 +1140,7 @@ function restore(row) {
   if (Array.isArray(d.road)) S.ROAD = d.road.map((r) => Object.assign({ g: { ...r.g, _sup: r.g._sup || null, _supKill: r.g._supKill || 0 }, vid: r.vid, d0: r.d0, len: r.len, ppd: r.ppd, pids: [] }, r.t1391 ? { t1391: 1, mem: Array.isArray(r.mem) ? r.mem : [] } : {}));   // ★[T1391] 모이는 단 표지 · 사람마다 떠난 날 · 길   // ★[T1039 walk] 다시 뜨면 몸 없이 장부만(닿는 날 단이 선다 · 걸어온 몸 0)
   if (T1104_WALK) S.SUPS = Array.isArray(d.sups) ? d.sups.map((F) => Object.assign({}, F, { pids: [], bag: {} })) : [];   // ★[T1104] 다시 뜨면 몸은 마을에 다시 선다. 몸 결속 없는 원정은 T1184 하루 절에서 취소한다
   if (Array.isArray(d.walk)) S.WALK = d.walk.map((w) => { const r = Object.assign(_walkRow(w), { pid: null }); if (r.hp !== undefined) { r.roadHp = r.hp; delete r.hp; } return r; });   // ★[T1203] 저장 칸 `hp` → 장부 칸 `roadHp`   // ★[T1108] 복원 줄 하나 — 다시 뜨면 몸 없이 장부만(몸은 비영속) · `t1079` 표지 · 길 위 칸 그대로
+  if (T1544_BANDIT_SAVE && d.t1544) _t1544Load(d.t1544);   // ★[T1544] 저장된 몸을 그 pid · 그 칸으로(이미 마을 몸 차례에 섰으면 그 몸) · 단 → 몸 줄
   console.log(`[${S.zoneId}] 🏴 [도적] 복원: 소굴 ${S.DENS.length}곳(생존 ${S.DENS.filter(x => !x.cleared).length}) · 도적단 ${S.GANGS.length}(총원 ${S.GANGS.reduce((a, g) => a + g.n, 0)}) · 저장 day ${row.day}`);
 }
 function clientCamps() { // 마커 1종: 활동 단(n>0) + 빈 소굴(n=0, 재결성 대기 — 클라가 흐리게). 철거 소굴 제외.
@@ -1184,7 +1192,7 @@ function syncBodies(boot, adopt) {
   for (const g of S.GANGS) { // 신규·증원
     if (adopt && g.id !== adopt.gid) continue;   // ★[T1039 walk] 걸어온 몸 받기 — 그 단 하나만
     const pids = S.bodies.get(g.id) || [];
-    const want = adopt ? Math.min(_t1078Cap(g), pids.length + adopt.n) : T1078_ALL ? _t1078Want(g, pids, boot) : (T1039_WALK && g.walk && !boot) ? pids.length : Math.min(BDT_BODY_PER_GANG, g.n);   // ★[T1039 walk] 걸어 선 단은 새 몸 0(걸어온 몸이 단의 몸 · 부팅 실체화만 종전) · ★[T1078] 켬 = 새 몸은 부팅 · 소굴 재결성만(`_t1078Want`)
+    const want = adopt ? Math.min(_t1078Cap(g), pids.length + adopt.n) : T1078_ALL ? _t1078Want(g, pids, boot) : (T1039_WALK && g.walk && !boot) ? pids.length : (boot && S._t1544R) ? pids.length : Math.min(BDT_BODY_PER_GANG, g.n);   // ★[T1544] 되살린 몸만   // ★[T1039 walk] 걸어 선 단은 새 몸 0(걸어온 몸이 단의 몸 · 부팅 실체화만 종전) · ★[T1078] 켬 = 새 몸은 부팅 · 소굴 재결성만(`_t1078Want`)
     const cx = g.camp.cx * SZ + SZ / 2, cy = g.camp.cy * SZ + SZ / 2;
     while (pids.length < want) {
       _bSeed(g.camp.cx, g.camp.cy);   // ★[T350] 실체 도적이 서는 자리 — 은거지 셀이 씨
@@ -1220,7 +1228,7 @@ function syncBodies(boot, adopt) {
 //   한 정본: 단 기록 `g.n` 이 사람 수다. 몸은 그 사람의 몸이고 · 몸 + 그 단으로 걷는 몸 ≤ n 을 지킨다(몸 없는 사람 = 마을 가시 몸 상한 밖에서 온 사람 — 회부).
 function _t1078Cap(g) { return T1078_ALL ? g.n : Math.min(BDT_BODY_PER_GANG, g.n); }   // 단 몸 상한 — 켬 = n(3 걷기) · 끔 = 종전 min(3, n)
 function _t1078Want(g, pids, boot) {   // 이 단에 오늘 설 몸 — 부팅 실체화 = n(몸 비영속 · 종전 그대로 은거지에) · 그 밖 = 지금 몸 + 황야에서 난 사람(소굴 재결성)
-  if (boot) return g.n;
+  if (boot) return S._t1544R ? pids.length : g.n;   // ★[T1544] 몸을 저장에서 되살렸다 — 그 몸만(새 몸 0)
   const b = g._t1078Born || 0; g._t1078Born = 0;
   return Math.min(g.n, pids.length + b);
 }
@@ -2129,6 +2137,29 @@ function t1459() { return { on: T1459_LOOT_GROUND, st: S.stats.t1459 ? Object.as
 // =============================================================================
 // init / onGameTick — zone.js 배선 2줄(부팅 init + gameLoop 훅, villages 옆).
 // =============================================================================
+// ── ★[T1544] 도적 몸 저장 · 되살림(손잡이 `T1544_BANDIT_SAVE` — 머리글) ──
+function _t1544Dump() {   // 저장 줄 칸 — 몸 줄(pid 차례) · 단 → 몸 pid 줄
+  const H = S.host; if (!H || !H.t1544Pack || !H.players) return null;
+  const vp = H.t1544VilPids ? H.t1544VilPids() : new Set(), bodies = [];
+  for (const p of H.players.values()) if (p && p.isNpc && p.simJob === 'bandit' && !vp.has(p.pid)) bodies.push(H.t1544Pack(p));
+  const map = S.bodies ? [...S.bodies].map(([gid, pids]) => [gid, pids.slice()]) : [];
+  return { bodies, map };
+}
+function _t1544Load(T) {
+  const H = S.host; if (!H || !H.t1544Spawn || !T || !Array.isArray(T.bodies)) return;
+  let n = 0; for (const r of T.bodies) if (H.t1544Spawn(r)) n++;
+  S.bodies = new Map((Array.isArray(T.map) ? T.map : []).map(([gid, pids]) => [gid, (pids || []).filter((pid) => H.players.has(pid))]));
+  S._t1544R = true;
+  const st = S.stats.t1544 || (S.stats.t1544 = { loads: 0, bodies: 0 }); st.loads++; st.bodies = n;
+  console.log(`[${S.zoneId}] 🏴 [T1544] 도적 몸 되살림 — 몸 ${n}/${T.bodies.length} · 단 ${S.bodies.size}`);
+}
+function t1544Rows(zoneId) {   // 부팅 앞(마을 몸 pid 차례) — 저장 줄의 몸 줄만(도적 층이 아직 안 섰어도 DB 를 바로 읽는다)
+  if (!T1544_BANDIT_SAVE) return [];
+  let row = null; try { row = require('./zone-local-db').getBanditState(zoneId); } catch (_) { return []; }
+  if (!row || !row.data) return [];
+  try { const d = JSON.parse(row.data); return d && d.t1544 && Array.isArray(d.t1544.bodies) ? d.t1544.bodies : []; } catch (_) { return []; }
+}
+function t1544Save() { if (T1544_BANDIT_SAVE && S.ready && S.host && S.host.world) save(S.host.world.day); }   // 종료 경계 저장(마을 종료 저장과 같은 자리 — `villages.t728Shutdown`)
 function bindHost() {
   const Villages = require('./villages'); // require 캐시 — 순환 없음(villages는 bandits를 모름)
   const host = Villages.banditHost && Villages.banditHost();
@@ -2161,8 +2192,10 @@ function _bindRest(host, day0) {
   lotsBoot(_gl());   // ★[T748] 복원한 갱 줄(켬 · 시계가 꽂힌 뒤 — 아니면 villages 의 장부 붙이기가 다시 부른다 · 끄면 null)
   if (T1079_CAMP) for (const g of S.GANGS) if (!g._t1079) _t1079Pitch(g, day0);   // ★[T1079] 더미 없이 선 단(손잡이를 켠 채 처음 뜸 · 더미 행을 못 찾음) — 그 은거지에 야영 터를 세운다
   save(day0);
-  syncBodies(true);   // ★[2파] 부팅 실체화(복원 단 포함 — pid 비영속이라 여기서 재스폰) · ★[T1039] `true` = 부팅(걸어 선 단도 종전처럼 세운다)
-  if (T1104_WALK) _t1104Boot(day0);   // ★[T1104] 몸은 은거지에 다시 섰다(비영속) — 길에 나가 있던 장부는 은거지로 접는다(몸 없는 노획 장부는 더미에)
+  const _t1544R = !!S._t1544R;   // ★[T1544] 몸을 저장에서 되살렸나(부팅 실체화 · 걸음 장부 접기가 읽는다)
+  syncBodies(true); S._t1544R = false;
+  // ★[2파] 부팅 실체화(복원 단 포함 — pid 비영속이라 여기서 재스폰) · ★[T1039] `true` = 부팅(걸어 선 단도 종전처럼 세운다)
+  if (T1104_WALK) { if (_t1544R) S.t1104T = new Map(); else _t1104Boot(day0); }   // ★[T1544] 몸이 그 길 그 자리에 되살았다 — 장부를 접지 않는다   // ★[T1104] 몸은 은거지에 다시 섰다(비영속) — 길에 나가 있던 장부는 은거지로 접는다(몸 없는 노획 장부는 더미에)
   if (_bTickKeep != null) { _bTick = _bTickKeep; _bTickKeep = null; }   // ★[T742] 몸을 다시 세운 뒤 — 주사위 차례를 멈추기 전 값으로(위 `_bTick` 주석 · 끔이면 늘 null)
   console.log(`[${S.zoneId}] 🏴 도적 시뮬 준비(§11 1파: 경제·수명주기): 소굴 ${S.DENS.filter(d => !d.cleared).length}곳 · 도적단 ${S.GANGS.length} · econ 훅(banditRouteRisk/onBanditLoot) 설치 · day ${day0}${FIXTURE ? ` [FIXTURE=${FIXTURE}]` : ''}${BDT_MIN_DAY !== 365 ? ` [MINDAY=${BDT_MIN_DAY}]` : ''}`);
   return true;
@@ -2283,7 +2316,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,
@@ -2303,6 +2336,7 @@ module.exports = { t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, da
     go: (g, day) => _t1404Go(g, day), lurkDay: (g, day) => _t1404LurkDay(g, day), meet: (c, day) => _t1104Meet(c, day), t1104Day: (day) => _t1104Day(day), denBegin: (day) => _denBegin(day), denStep: (D) => _denStep(D, Infinity), denEnd: (D) => _denEnd(D),
     ECON: T1404_ECON, get ON() { return { route: T1404_DEN_ROUTE, forage: T1404_GANG_FORAGE, size: T1404_GANG_SIZE, lurk: T1404_RAID_LURK }; } },   // 하네스 문(운영 함수 그대로 · 사본 0)
   _t1079Probe: { install: () => installHooks() },
+  _t1544Probe: { reboot: (row) => { for (const k of ['pairs', 't1079P', 't1104T', 't1404ByE', 't1459', 'bodies']) S[k] = k === 'pairs' || k === 'bodies' ? new Map() : null; S.pairSig = ''; S._bodyN = 0; restore(row); return _bindRest(S.host, S.host.world.day); }, ON: T1544_BANDIT_SAVE },   // ★[T1544] 하네스 문 — 다시 뜸(새 프로세스처럼 비영속 칸을 비우고 운영 `restore` → `_bindRest` 그대로 · 존 프로세스 없이)
   _t1459Probe: { watch: () => _t1459Watch(), state: () => _t1459(), on: { ground: T1459_LOOT_GROUND, live: T1459_LIVE } },   // ★[T1459] 하네스 문 — 땅 꾸러미 살핌(운영 `_t1459Watch` 그대로) · 더미 상태(읽기)   // ★[T1079] 하네스 문 — econ 훅 설치(운영 `installHooks` 그대로 · 부팅 없이)
   t1078: () => ({ on: T1078_ALL, stat: S.stats.t1078 ? JSON.parse(JSON.stringify(S.stats.t1078)) : null,
     gangs: S.GANGS.map((g) => ({ id: g.id, n: g.n, food: g.food, bodies: ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => S.host && S.host.players.has(pid)).length, walkers: S.host && S.host.t1078Walkers ? S.host.t1078Walkers().filter((w) => w.gid === g.id).length : 0 })) }),
