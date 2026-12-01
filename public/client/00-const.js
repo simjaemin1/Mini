@@ -258,6 +258,19 @@ function cropSprite(stage, crop) {
       return super.delete(k);
     }
     clear() { this._ix.clear(); this._bad = false; return super.clear(); }
+    //   ★[T1529] 칸 상자 [cx0, cx0 + n) × [cy0, cy0 + n) 의 길을 다 버린다(서버 `road_drop` — 서버 청크 = 32칸 = 이 상자 하나) · 버린 칸을 out 에 [cx, cy, 0, …](지면 타일 무효화)
+    //     상자와 꼭 맞으면 그 상자 칸 목록으로 한 번에(칸마다 자리 찾기 0) · 아니면 칸마다 종전 `delete`(색인 같이 고침)
+    _dropBox(cx0, cy0, n, out) {
+      if (!this._bad && n === T1446_BOX && _t1446Ok(cx0) && _t1446Ok(cy0) && cx0 % T1446_BOX === 0 && cy0 % T1446_BOX === 0) {
+        const bk = _t1446Bk(cx0 / T1446_BOX, cy0 / T1446_BOX), B = this._ix.get(bk);
+        if (!B) return out;
+        for (const ik of B.k) { const cx = cx0 + (ik >> 5), cy = cy0 + (ik & 31); super.delete(cx + ',' + cy); out.push(cx, cy, 0); }
+        this._ix.delete(bk);
+        return out;
+      }
+      for (let cy = cy0; cy < cy0 + n; cy++) for (let cx = cx0; cx < cx0 + n; cx++) { const k = cx + ',' + cy; if (super.has(k)) { this.delete(k); out.push(cx, cy, 0); } }
+      return out;
+    }
     //   ★[T1453] 칸 (cx, cy) 에 길이 있나 — 상자 하나 · 자리표(`m` — 상자 안 1,024칸 · 넣고 지울 때 같이 고친다) 한 칸(글자 0)
     _has(cx, cy) {
       if (!(cx > -16384 && cx < 16384 && cy > -16384 && cy < 16384)) return false;
