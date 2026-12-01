@@ -1,0 +1,28 @@
+[
+ {
+  "role": "freeze-watch",
+  "pid": 21597,
+  "command": [
+   "python3",
+   "/workspace/Mini/scripts/t1411-freeze-replay.py",
+   "--evidence",
+   "/workspace/Mini/\uacc4\uce21/T1411_2026-11-21/infra-recovery-1201",
+   "--runs",
+   "/tmp/t1411/worlds",
+   "--wait"
+  ],
+  "log": "/tmp/t1411/freeze-watch-recovered-12.log",
+  "worldsLaunched": 0
+ },
+ {
+  "role": "terminal-capture",
+  "pid": 21598,
+  "command": [
+   "python3",
+   "/workspace/Mini/\uacc4\uce21/T1411_2026-11-21/capture-terminal-files.py",
+   "--wait"
+  ],
+  "log": "/tmp/t1411/terminal-capture-recovered-12.log",
+  "worldsLaunched": 0
+ }
+]

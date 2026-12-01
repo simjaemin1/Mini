@@ -1,0 +1,123 @@
+{
+ "kind": "daily-observation-replay-check",
+ "complete": true,
+ "scope": "All retained daily observation fields except the three named CPU/uptime fields; not a full-state fingerprint or an independent world.",
+ "cases": {
+  "ON-1020/t1274-days": {
+   "expectedDays": [
+    711,
+    712
+   ],
+   "matchedDays": [
+    711,
+    712
+   ],
+   "excludedTimingFields": [
+    "cpuSeconds",
+    "processCPUSeconds",
+    "uptimeSeconds"
+   ],
+   "differences": [],
+   "archivedFileSha256": "e2134d24b1972e29061f85045356ecf93033cce6afac113f2705f3592a9bee87"
+  },
+  "ON-1020/t1302-days": {
+   "expectedDays": [
+    711,
+    712
+   ],
+   "matchedDays": [
+    711,
+    712
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "0d67a2c4975bbc059112f0e2705cc515c6c074ce2d205afd16d9d70c0fd07fdb"
+  },
+  "ON-1020/t1411-census": {
+   "expectedDays": [
+    711,
+    712
+   ],
+   "matchedDays": [
+    711,
+    712
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "ed1810c3fb4954d116fe5ddaebb4701c1cd5edeb88109c26d22957fce7f8f8ba"
+  },
+  "OFF-1020/t1274-days": {
+   "expectedDays": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+   ],
+   "matchedDays": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+   ],
+   "excludedTimingFields": [
+    "cpuSeconds",
+    "processCPUSeconds",
+    "uptimeSeconds"
+   ],
+   "differences": [],
+   "archivedFileSha256": "509052cfdacbb5802dac7c7c2b2712d1add4f840ca4706c1ab35a5c1df31c7b1"
+  },
+  "OFF-1020/t1302-days": {
+   "expectedDays": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+   ],
+   "matchedDays": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "a5e9df63b428682c3cbeece090fc8e31d3aee0043ed9f9b6c23d87ae4b486904"
+  },
+  "OFF-1020/t1411-census": {
+   "expectedDays": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+   ],
+   "matchedDays": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+   ],
+   "excludedTimingFields": [],
+   "differences": [],
+   "archivedFileSha256": "0afdfcfc414c257375500d5a36deb12844296bfb7bcf419712223348357dd9d1"
+  }
+ }
+}

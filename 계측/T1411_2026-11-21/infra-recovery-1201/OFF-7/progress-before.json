@@ -1,0 +1,150 @@
+{
+ "v": 1,
+ "tag": "OFF",
+ "seed": 7,
+ "days": 730,
+ "every": 10,
+ "dir": "/tmp/t1411/worlds/OFF-7",
+ "ck": 170,
+ "segs": [
+  {
+   "from": 0,
+   "to": 10,
+   "sec": 383.2,
+   "code": 0,
+   "at": "2026-11-30T17:31:03.505Z"
+  },
+  {
+   "from": 10,
+   "to": 20,
+   "sec": 475.3,
+   "code": 0,
+   "at": "2026-11-30T17:38:59.800Z"
+  },
+  {
+   "from": 20,
+   "to": 30,
+   "sec": 625,
+   "code": 0,
+   "at": "2026-11-30T17:49:27.129Z"
+  },
+  {
+   "from": 30,
+   "to": 40,
+   "sec": 658.3,
+   "code": 0,
+   "at": "2026-11-30T18:00:26.231Z"
+  },
+  {
+   "from": 40,
+   "to": 50,
+   "sec": 759.1,
+   "code": 0,
+   "at": "2026-11-30T18:13:06.112Z"
+  },
+  {
+   "from": 50,
+   "to": 60,
+   "sec": 810.8,
+   "code": 0,
+   "at": "2026-11-30T18:26:37.584Z"
+  },
+  {
+   "from": 60,
+   "to": 70,
+   "sec": 945.3,
+   "code": 0,
+   "at": "2026-11-30T18:42:23.480Z"
+  },
+  {
+   "from": 70,
+   "to": 80,
+   "sec": 964.9,
+   "code": 0,
+   "at": "2026-11-30T18:58:29.138Z"
+  },
+  {
+   "from": 80,
+   "to": 90,
+   "sec": 1112.6,
+   "code": 0,
+   "at": "2026-11-30T19:17:03.429Z"
+  },
+  {
+   "from": 90,
+   "to": 100,
+   "sec": 1185.3,
+   "code": 0,
+   "at": "2026-11-30T19:36:50.381Z"
+  },
+  {
+   "from": 100,
+   "to": 110,
+   "sec": 1188.8,
+   "code": 0,
+   "at": "2026-11-30T19:56:41.086Z"
+  },
+  {
+   "from": 110,
+   "to": 120,
+   "sec": 1360.9,
+   "code": 0,
+   "at": "2026-11-30T20:19:23.660Z"
+  },
+  {
+   "from": 120,
+   "to": 130,
+   "sec": 1383.6,
+   "code": 0,
+   "at": "2026-11-30T20:42:29.124Z"
+  },
+  {
+   "from": 130,
+   "to": 140,
+   "sec": 1481.7,
+   "code": 0,
+   "at": "2026-11-30T21:07:12.733Z"
+  },
+  {
+   "from": 140,
+   "to": 150,
+   "sec": 1535.3,
+   "code": 0,
+   "at": "2026-11-30T21:32:49.590Z"
+  },
+  {
+   "from": 150,
+   "to": 160,
+   "sec": 1582.7,
+   "code": 0,
+   "at": "2026-11-30T21:59:14.421Z"
+  },
+  {
+   "from": 160,
+   "to": 170,
+   "sec": 1824.1,
+   "code": 0,
+   "at": "2026-11-30T22:29:41.759Z"
+  }
+ ],
+ "done": false,
+ "env": {
+  "VILLAGE_NPC_CAP": "Infinity",
+  "NODE_OPTIONS": "-r /tmp/t1411/method-v2/t1411-profile-hook.cjs -r /tmp/t1411/fast/scripts/t1274-baseline-hook.js -r /tmp/t1411/fast/scripts/t1302-observe.js -r /tmp/t1411/fast/scripts/t1243-observe.js -r /tmp/t1411/fast/scripts/t1221-observe.js -r /tmp/t1411/fast/scripts/t1230-observe.js -r /tmp/t1411/fast/scripts/t1251-observe.js -r /tmp/t1411/fast/scripts/t1274-observe.js -r /tmp/t1411/fast/scripts/t1329-observe.js -r /tmp/t1411/method-v2/t1411-census.cjs",
+  "T745_VCLOCK": "1",
+  "T1244_BODY_MS": "10000",
+  "T740_DUMP_DAYS": "100,200,300,365,400,500,600,700,730",
+  "T1411_CPU_PROF": "0",
+  "VILLAGE_CARAVAN_MAX": "0",
+  "T1308_GUARD_MAX": "0",
+  "T1411_PROFILE_DIR": "/tmp/t1411/worlds/OFF-7-profiles",
+  "T400_BUILD_ACT": "0",
+  "T1243_FARM_ON": "0",
+  "T1221_EVERY": "10",
+  "T1259_WOOD_CAP": "0",
+  "VILLAGE_DAY_MS": "1440000",
+  "T1411_ROOT": "/tmp/t1411/fast"
+ },
+ "started": "2026-11-30T17:24:39.781Z",
+ "tries": 1
+}

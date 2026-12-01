@@ -1,0 +1,50 @@
+{
+ "kind": "two-actually-exited-world-files",
+ "cases": {
+  "ON-1020": {
+   "fileHashes": {
+    "progress.json": "3a0ede3df48b47241d34c7d0b9cbaa2ffadca533fa41acdb4c35105446c42edd",
+    "progress.txt": "9286348014c887b7e1cfe508cb907e5b72b085e356a9b619cfb4f964752ab067",
+    "state.json": "f2fc2400b8fd4f33ae4608199061736c3e436c9478127177729576d198f25351",
+    "w.db": "17dae37ddbc75c74bd9a748d1f88fc614195174ecc6e9ccf21f47cf26c087a78",
+    "w.db-shm": "7fb39969ff8812d63c82aefae09f138f5ccc148156e0b8a05a04029666c404a0",
+    "w.db-wal": "9fb920d378baea1e745b723b10d8c5c51b7eda82b16e45e0dd13f93fecce814b"
+   },
+   "absentFiles": [],
+   "capturedAtUTC": "2026-12-01T05:31:37.822932+00:00",
+   "source": "/tmp/t1411/worlds/ON-1020",
+   "archive": "/workspace/scratch/t1411/terminal-files/ON-1020",
+   "worldsLaunched": 0,
+   "resumableCheckpoint": false,
+   "limits": "Exited-process files only. DB/state may lag the final day; no day730 state, identity PASS, or restart equivalence claim.",
+   "actualWrapperExit": {
+    "exit": 0
+   },
+   "progressDone": true,
+   "progressDay": 730
+  },
+  "OFF-1020": {
+   "fileHashes": {
+    "progress.json": "cb0f071dcf92e134e3d2dd8a5b903884f92668ce1fd93438ef425a81f1d5349a",
+    "progress.txt": "1d1b5d4e61e697662c24383a54a480a9a3454c7b7d053fb9a01269ffd5b9befc",
+    "state.json": "c0b90925cb2c51b35c20bd19f7bec2b45087979a63584abf9986342297c67c37",
+    "w.db": "a606dd302f5299510b2cc57bc53e385abd2b8d4a20da41719f85796071849299",
+    "w.db-shm": "36105488d293333b52b5c4684a8f16173bdb5282b88e004306b9bcf81209a4f9",
+    "w.db-wal": "f3d66add6c5a978f4ac75d29039d15c65c8b42c528e2954b61a3a3fff56a50eb"
+   },
+   "absentFiles": [],
+   "capturedAtUTC": "2026-12-01T05:31:44.158116+00:00",
+   "source": "/tmp/t1411/worlds/OFF-1020",
+   "archive": "/workspace/scratch/t1411/terminal-files/OFF-1020",
+   "worldsLaunched": 0,
+   "resumableCheckpoint": false,
+   "limits": "Exited-process files only. DB/state may lag the final day; no day730 state, identity PASS, or restart equivalence claim.",
+   "actualWrapperExit": {
+    "exit": 0
+   },
+   "progressDone": true,
+   "progressDay": 730
+  }
+ },
+ "worldsLaunched": 0
+}
