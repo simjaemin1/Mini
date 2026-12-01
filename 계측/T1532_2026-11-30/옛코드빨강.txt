@@ -1,0 +1,24 @@
+✗ K 손잡이 — '1' 만 켬 {"on":{"sold":false,"band":true,"buy":true},"truth":{"sold":false,"band":true,"buy":true},"zero":{"sold":false,"band":true,"buy":true}}
+✗ S1 내놓고 한 자루도 못 판 마을 — 값 0 · 안 붓는다(wab = 붓는다) {"on":{"w":null,"ec":true,"pw":null,"t":{"casts":1,"made":0.172739512}},"wab":{"w":null,"ec":true,"pw":null,"t":{"casts":1,"made":
+✗ S2 못 판 칼이 쌓일수록 값이 준다(식 그대로) {"on":[{"U":0,"w":null,"pw":null},{"U":5,"w":null,"pw":null},{"U":20,"w":null,"pw":null},{"U":80,"w":null,"pw":null}],"wab":[{"U":0,"w":null,"pw":null},{"U"
+✗ S3 계단 0 — 이웃 두 점의 비가 늘 같다 · 400 자루도 값 > 0 {"on":{"F":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,nu
+✗ S4 끔 — T1532 칸 0 · 곳간 같음 · 켬은 내놓은 날을 센다 {"on":{"keys":[],"held":null,"st":"[[\"armor\",0],[\"barley\",8.46867495],[\"bone\",0],[\"bronze_tool\",0],[\"charcoal\",1000],[\"clothes\",13
+✗ S5 사 온 칼도 든 청동으로(켬) · 끔 = 석검 · v2 훅 자리 여섯 {"on":{"bz":0,"q":0,"keys":[],"sites":[0,0,0]},"wab":{"bz":0,"q":0,"keys":[],"sites":[0,0,0]},"zero":{"bz":0,"q":0,"keys":[],"sites":[0,
+✗ S6 노획 칼도 든 청동으로(켬) · 끔 = 석검 {"on":{"give":0,"flow":0,"gain":7},"wab":{"give":0,"flow":0,"gain":7},"zero":{"give":0,"flow":0,"gain":7}}
+✗ S7 증거 0 = 종전 값 {"on":{"w":null,"ec":true,"pw":null},"wab":{"w":null,"ec":true,"pw":null},"zero":{"w":null,"ec":true,"pw":null}}
+✗ S8 팔리면 다시 붓는다 {"on":{"w":null,"ec":true},"wab":{"w":null,"ec":true},"zero":{"w":null,"ec":true}}
+✗ S9 하루 끝 셈 — 판 낱개 그대로 · 들고 들어온 몫으로 내놓은 날 {"on":{"full":{"sold":0,"held":0,"outT":null,"M":null},"half":{"sold":0,"held":0,"outT":null,"M":null},"idle":{"sold":0,"held":0,
+✗ S10 내놓은 무기 = v2 수출 후보 그 규칙 · 켬 세계에만 {"on":{"hi":null,"lo":null,"fn":false,"fn2":false},"wab":{"hi":null,"lo":null,"fn":false,"fn2":false},"zero":{"hi":null,"lo":null,"fn":false,"fn2
+✓ 끔(묶음 밖) — T1532 칸 0 []
+✗ G 새 수 0 · 계단 0 — T1532 블록에 0 · 1 밖의 수 · U 문턱이 없다 {"blk":0,"nums":[]}
+✗ 미끼 keepcast — 안 팔리는데 계속 붓는 사본 → S1 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 nostock — 못 판 재고를 안 읽는 사본 → S2 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 step — 재고가 어느 수를 넘으면 뚝 멎는 사본(계단) → S3 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 offcell — 끔에서 한 칸이라도 다른 사본 → S4 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 import0 — 사 온 칼을 석검으로 섞는 사본(= 종전) → S5 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 loot0 — 노획한 칼을 석검으로 섞는 사본(= 종전) → S6 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 bronzeonly — 판 빠르기를 청동 몫으로만 세는 사본(진단의 함정) → S9 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 endshare — 그날 끝 몫으로 세는 사본(곳간을 다 판 날이 빠진다) → S9 빨강 · 바꾼 자리 0 "바꿀 자리 0"
+✗ 미끼 표(8)와 빨강이 선 미끼(0) 수가 다르다
+미끼 0/8
+T1532 1/22 FAIL · 미끼 8
