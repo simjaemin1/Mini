@@ -82,7 +82,7 @@ if (process.env.T1545_CHILD) {
 
 const child = (mode, env, tree) => {
   const r = spawnSync(process.execPath, [__filename], { encoding: 'utf8', timeout: 600000, maxBuffer: 64 << 20,
-    env: Object.assign({}, process.env, { T1545_CHILD: mode, T1545_TREE: tree || ROOT, T1545_JOB_SCALE: '0', NODE_OPTIONS: '' }, env) });
+    env: Object.assign({}, process.env, { T1545_CHILD: mode, T1545_TREE: tree || ROOT, T1545_JOB_SCALE: '0', T1249_ORE_FIX: process.env.T1249_ORE_FIX || '0' /* ★[PM land1101] 이 하네스의 수는 T1249 끔 세계에서 박았다 — T1537 이 켬 기본으로 올린 뒤 끔에 묶는다(끔 전제 하네스는 env 에 '0') */, NODE_OPTIONS: '' }, env) });
   const s = String(r.stdout || ''); const i = s.lastIndexOf('{"');
   try { return JSON.parse(s.slice(i)); } catch (e) { return { err: (r.stderr || '').slice(-400) }; }
 };
