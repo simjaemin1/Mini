@@ -59,7 +59,7 @@ function hookG(Gm) {
   Gm.t1520X = function (o) {
     const X = tx.apply(this, arguments);
     if (ctx != null) {
-      lastX.set(ctx, { eps: X.eps, F: X.F, n: X.n, T: X.T, MB: X.MB, x: X.x, go: X.go, W: o.W, w: o.w, pi: o.pi, N: o.N, nMax: o.nMax, gL: o.gL, gH: o.gH, fund: o.fund });
+      lastX.set(ctx, { eps: X.eps, F: X.F, n: X.n, T: X.T, MB: X.MB, x: X.x, go: X.go, W: o.W, w: o.w, pi: o.pi, N: o.N, nMax: o.nMax, gL: o.gL, gH: o.gH, fund: o.fund, kap: X.kap, cbar: X.cbar, j0: (o.bodies && X.order && X.order.length) ? (o.bodies[X.order[0]].job || null) : null });   // ★[T1520 덧붙임 여섯] κ · 간 몸 하루 값 · 맨 앞 몸 직업
       //   곳간 값 곡선 표본(그림 — MC 의 먹을 것 몫) · 사람마다 처음 한 번 + 열흘에 한 번
       const k = ctx + '|' + Math.floor(curDay / 10);
       if (o.pRel && !prelSeen.has(k) && rec.prel.length < 3000) { prelSeen.add(k); const N = o.N > 0 ? o.N : 0, xs = [0, 0.01, 0.1, 0.5, 1, 2, 4, 8, 16, 32].filter((x) => x < N);
@@ -255,7 +255,8 @@ function day(st, SV, d) {
     if (lv === 0 && t.hit.free == null) t.hit.free = d;
     row.t.push([+v.toFixed(5), +q[0].toExponential(3), q[1], g && g.c ? g.c.length : 0, lv, F ? +F.bd.toFixed(5) : 0, F ? +F.food.toFixed(4) : 0,
       X ? +X.x.toFixed(5) : null, X ? +X.MB.toFixed(4) : null, X ? +X.n.toFixed(3) : null, X ? +X.T.toFixed(5) : null, X ? X.pi : null, X ? +X.F.toExponential(3) : null,
-      popOf(t.v), +((e.storage && e.storage.food) || 0).toFixed(1), t.v._terrSet.size, X ? +X.W.toFixed(5) : null, X ? +X.w.toFixed(6) : null, X ? X.nMax : null]);
+      popOf(t.v), +((e.storage && e.storage.food) || 0).toFixed(1), t.v._terrSet.size, X ? +X.W.toFixed(5) : null, X ? +X.w.toFixed(6) : null, X ? X.nMax : null,
+      X && X.kap != null ? +X.kap.toFixed(4) : null, X && X.cbar != null ? +X.cbar.toFixed(4) : null, X ? X.j0 : null]);   // ★[덧붙임 여섯] 19 κ · 20 c̄ · 21 맨 앞 몸 직업
   }
   rec.days.push(row);
   inDay.clear(); lastX.clear();

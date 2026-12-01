@@ -1,0 +1,9 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 965ac44b5)
+· 바뀐 코드 파일 4 · 이름 23(물린 것 6 · 흔한 이름 뺌 0) · 바뀐 하네스 2 · 규약 다섯 · **돌릴 하네스 12**
+  scripts/t1520-flow-probe.js: hookG
+  server/grudge.js: ROOT_IT bodyCost flowOf mcOf raidPlan solveX t1520X
+  server/villages.js: _T1520_STAGED _t1447Day _t1520BodyOf _t1520FundRot _t1520GatherVal _t1520Linked _t1520PRel _t1520Plan _t1520Pool _t1520Provision _t1520RotRate _t1520S _t1520Vals t1520Rebuild
+  계측/T1520f_2026-12-01/도구/chain.js: chain
+· 이름 → 하네스 수: _t1520Pool 1 · chain 4 · flowOf 1 · solveX 1 · t1520Rebuild 2 · t1520X 2
+· 바뀐 하네스: test-t1520-anyone.js test-t1520-punish-flow.js
+· 돌릴 하네스: e2e-ui.js test-body-fields.js test-coll-grid.js test-forage-act.js test-handoff-body.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1392-first-lot.js test-t1519-bridge-share.js test-t1520-anyone.js test-t1520-punish-flow.js

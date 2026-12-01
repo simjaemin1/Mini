@@ -17136,6 +17136,51 @@
     "execFileSync node"
    ]
   },
+  "test-t1520-anyone.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 2.6,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
+  },
   "test-t1520-punish-flow.js": {
    "cls0": "다",
    "runs": [
@@ -17179,7 +17224,8 @@
    "same5": true,
    "srv": true,
    "core": false,
-   "why": "srv"
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t1537-ore-fix-on.js": {
    "cls0": "나",
