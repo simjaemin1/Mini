@@ -5781,6 +5781,7 @@ function _t1541Step() {   // 종전 `_routeRedigStep` 자리(같은 몫 · 같�
   if (!r.pts) { S.digNull++; const o = _t1541Put(key, rec.p); o.sus = false; return; }   // 다시 판 길이 없다(상한 · 막힘) — 옛 길을 둔다(쌍을 잃지 않는다 · 종전 다시 파기와 같다) · 지금 품을 새 바탕으로
   const old = rec.p, same = old.length === r.pts.length && old.every((p, k) => p.x === r.pts[k].x && p.y === r.pts[k].y);
   if (same) { S.digSame++; const n = _t1541N.get(r.pts); if (n) _t1541N.set(old, n); _t1541Put(key, old); return; }   // 같은 길 — 캐시 객체는 그대로(걷는 길 캐시가 산다) · 판 때 품을 지금으로
+  { const F = _t1541Cost(); if (F && !rec.bad && F(_t1541N.get(r.pts) || _t1541Guess(r.pts)) > F(rec.n)) { S.digDear = (S.digDear | 0) + 1; _t1541Put(key, old); return; } }   // ★[T1551 · PM 결정 T1541 회부 2] 다시 판 길의 품이 지금 걷는 길의 지금 품보다 크면 바꾸지 않는다(막힌 길은 바꾼다 — 못 걷는다) · 판 때 품을 지금으로
   S.digChg++;
   state.routeCache.set(key, r.pts);   // 걷는 길 캐시는 안 지운다 — 다음 출발이 새 교역로로 다시 판다(종전 다시 파기와 같다)
   if (state.db && state.db.upsertTradeRoute) {
@@ -6051,6 +6052,40 @@ function getRoute(aVil, bVil) { // 무방향 쌍 캐시(랩 getTradePath 동형)
   if (!pts) return null;
   return fwd ? pts.slice() : pts.slice().reverse();
 }
+// ★★[T1551 2026-12-01 · 부르는 쪽 손잡이 `T1551_PAIR_SLICE`(bandits.js) · 끔 = 아래 두 문을 아무도 안 부른다(종전 바이트)] **도적은 길을 그 틱에 파 달라고 하지 않는다.**
+//   T1543(S14): 단 줄이 바뀌는 날 `bandits.pairSync` 가 마을 쌍 1,226쌍의 길을 위 `getRoute`(동기 · 예산 없는 A*)로 한꺼번에 달라 했다 —
+//   울타리 · 벽 · 도랑 한 칸으로 캐시가 비어 있으면(끔: `invalidateTradeDistances` 가 캐시 · DB 를 다 비운다 · 껐다 켜면 길 서명이 달라 못 물려받는다) 그 틱에 다 판다(훑은 칸 1.24억 · 마감 114.7 ~ 148.6초).
+//   `peekRoute` = 캐시에 든 길만(없으면 undefined — 파지 않는다 · 캐시의 null = 못 가는 쌍 = null) — `getRoute` 와 같은 머리(T1440 켬 비우기) · 같은 방향 뒤집기.
+//   `wantRoutes([[a, b], …])` = 없는 쌍을 **데우기 줄**(`routeWarmQ` — 캐시에 없는 쌍을 재개형 문으로 틱 몫 `TB.slice(TICK_SLICE_MS)` 만큼씩 파는 줄 ·
+//     쌍 사이 쉼 `ROUTE_WARM_GAP_MS` · 부팅 유예 · `ioBusy` 그대로 · 새 수 0)의 뒤에 넣는다(캐시에 있거나 이미 줄에 있으면 건너뜀 · 줄이 다시 세워져 빠지면 부른 쪽이 다음 날 다시 넣는다).
+//     데우기 줄은 다시 파기 · T1541 줄보다 먼저 돈다(종전 "데우기가 먼저" — 슬롯 하나를 두 문이 번갈아 쥐지 않게). T1541 켬에선 울타리가 캐시를 안 비우니(막힌 길은 `bad` 로 T1541 줄 맨 앞 그대로)
+//     여기 드는 쌍은 캐시에 아예 없는 쌍(부팅 · 칸 없는 무효화)뿐이다. `ROUTE_WARM` 끔(되돌림 스위치 — 줄이 안 돈다)이면 false — 부른 쪽이 종전 문으로.
+const _t1551S = { hit: 0, miss: 0, want: 0, wantCalls: 0 };
+function peekRoute(aVil, bVil) {
+  if (T1440_ROAD_RULE) _t1440Flush();
+  const { fwd, key } = _routeKey(aVil, bVil);
+  const pts = state.routeCache ? state.routeCache.get(key) : undefined;
+  if (pts === undefined) { _t1551S.miss++; return undefined; }
+  _t1551S.hit++;
+  if (!pts) return null;
+  return fwd ? pts.slice() : pts.slice().reverse();
+}
+function wantRoutes(list) {
+  if (!ROUTE_WARM || !state.routeCache) return false;
+  if (!list || !list.length) return true;
+  const q = state.routeWarmQ || (state.routeWarmQ = []), inQ = new Set();
+  for (const p of q) inQ.add(_routeKey(p[0], p[1]).key);
+  let n = 0;
+  for (const [a, b] of list) {
+    const key = _routeKey(a, b).key;
+    if (inQ.has(key) || state.routeCache.has(key)) continue;
+    inQ.add(key); q.push([a, b]); n++;
+  }
+  _t1551S.wantCalls++;
+  if (n) { state.routeWarmTotal = (state.routeWarmTotal | 0) + n; _t1551S.want += n; }
+  return true;
+}
+function t1551Stat() { return Object.assign({ warmLeft: state.routeWarmQ ? state.routeWarmQ.length : 0 }, _t1551S); }
 // ★★[T85] **재개형 문** — 캐시에 있으면 그 자리에서 주고, 없으면 예산만큼만 판다.
 //   `{ done:false }` 면 아직이다: 부른 쪽은 **같은 하루 안의 다음 조각**에 다시 물어야 한다
 //   (경계를 넘기면 출발일이 밀리고, 그러면 `travelDays` 규약(T60 ③)이 흔들린다 — 그래서 다음 날이 아니다).
@@ -15286,6 +15321,7 @@ function banditHost() {
     world: state.world,                              // econ world — banditRouteRisk/onBanditLoot 설치 대상(_distMatrix 조회)
     ta: state._distCtx && state._distCtx.ta,         // 지형 어댑터(isBlocked/forestMult — 셀 단위)
     getRoute,                                        // 마을쌍 경로 pts(px) — 캐러밴 A*·캐시 재사용(랩 getTradePath 동형)
+    peekRoute, wantRoutes,                           // ★[T1551] 캐시만 읽는 문 · 없는 쌍을 데우기 줄에(도적 `T1551_PAIR_SLICE` 켬만 부른다)
     routeSampleStep, routeBootFreeze, sliceMs: TICK_SLICE_MS,   // ★[T640] 부팅 표본 조각 · 얼린 길 · 조각 예산(슬라이서 그 예산)
     bodySh: T822_BODY_SEED ? _t841Sh : null,          // ★[T841] 도적 몸 주사위 신원 = 판 씨 + 열쇠(T822 켬에서만 · 끔 = null → 도적 쪽 줄 무동작)
     routeCacheLoad, routeCacheSave,                  // ★[T699] 교역로 디스크 캐시(손잡이 `T699_ROUTE_CACHE` · 끔이면 null 을 돌려주고 아무것도 안 한다)
@@ -25755,6 +25791,7 @@ function __rumorProbe() {
 
 module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
+  peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
   //   ★[T1541] 하네스 문 — 기록 · 차례 · 셈 문 · 한 걸음(운영 그 문) · 무효화(운영 그 훅) · 품 · 막힘 · 상자 · 다닌 수 · 파던 일
   __t1541: { st: () => state, rec: (k) => _t1541.get(k), recs: () => _t1541, q: () => _t1541Q.slice(), S: () => Object.assign({}, _t1541S), step: () => _t1541Step(),
     upd: () => { const g = _t1541UpdG(); let r; do { r = g.next(); } while (!r.done); }, dirty: () => { _t1541Dirty = true; }, inval: (cx, cy) => invalidateTradeDistances(cx, cy),

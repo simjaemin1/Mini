@@ -174,6 +174,18 @@ const T1404_RAID_LURK = T1104_WALK && !!process.env && process.env.T1404_RAID_LU
 //   거리: 길목에 선 단은 그 길목 칸에서 `ENGAGE_R`(50칸 — 전쟁 층 `WAR_ENGAGE_R`) 안을 지나는 캐러밴을 만난다(T1404 ㉣ 만남 식의 "같은 칸"이 "거리 안"으로 — 반대 방향 길의 길목이 단 곁이면 그 캐러밴도).
 //   몸: 판 자(몸 상한 1)와 몸 세계가 같은 한 판(battle-core 를 머리 없이 · 표준 배치 간격 = 그 거리) — 죽은 몸은 종전 문(도적 = T1078 · 호위 · 행상 = econ 사람 줄)으로 걷힌다.
 const T1431_RAID_BATTLE = !!process.env && process.env.T1431_RAID_BATTLE === '1';
+// ★★[T1551 2026-12-01 · 손잡이 `T1551_PAIR_SLICE`(끔 기본 · '1' 만 켬) · 끔 = 아래 `_t1551*` 줄 무동작 · `pairSync` · `_t1104Choke` 종전 글자 그대로]
+//   **길목 표는 있는 길만 읽는다 — 없는 쌍은 틱에 나눠 파는 줄로.** (T1543 · T1541 회부 2 · 재민 10-05 "하루에 몰아서 처리하는 일이 있으면 안 된다")
+//   T1543(S14): 단 줄이 바뀌는 날 `pairSync` 가 마을 쌍 1,226쌍의 길을 `host.getRoute`(동기 · 예산 없는 A*)로 한꺼번에 달라 했다 — 울타리 낀 세계에서 마감 114.7 ~ 148.6초.
+//   켬: ① `pairSync` 는 `host.peekRoute`(캐시만)로 읽는다 · 없는 쌍은 `host.wantRoutes`(데우기 줄 — 틱 몫 · 새 수 0 · villages.js T1551 머리)에 넣고 길이 설 때까지
+//         **어제 값**(어제 그 쌍에 있던 단 가운데 아직 있는 단 · 없으면 그날은 건너뜀)으로 친다. 답이 하루 이틀 늦게 맞는 것을 받아들인다.
+//         단 줄이 같은 날에도 기다리는 쌍(`S.pairPend` — 메모리뿐 · `pairs` 처럼)은 날마다 다시 본다(길이 섰으면 지금 단으로 셈 · 아직이면 줄에 다시 — 줄이 다시 세워져 빠졌을 수 있다).
+//       ② `_t1104Choke`(단 걸음의 길목 정점)도 같은 문 — 길이 아직이면 줄에 넣고 오늘은 길목 없음(메모 안 함 · 다음에 다시 본다).
+//          종전엔 `pairSync` 가 판 길을 이 문이 캐시로 읽었다 — 켬에선 그 길이 없을 수 있으니 여기서 파지 않게.
+//   `host.wantRoutes([])` 가 false(데우기 줄이 안 도는 판 — `VILLAGE_ROUTE_WARM=0`)면 종전 문 그대로.
+const T1551_PAIR_SLICE = typeof process !== 'undefined' && !!process.env && process.env.T1551_PAIR_SLICE === '1';
+const _t1551B = { full: 0, recheck: 0, pendN: 0, yday: 0, skip: 0, ready: 0, chokeWait: 0 };
+function _t1551On() { const h = S.host; return T1551_PAIR_SLICE && !!h && !!h.peekRoute && !!h.wantRoutes && h.wantRoutes([]); }
 let _cbM = null;
 function _cb() { return _cbM || (_cbM = require('../sim/caravan-battle')); }
 // ★★[T1459 2026-11-23 · 세션6 · T1431 회부 3 · 6 · ★재민 판정 35 "전투실험실처럼 물리적인 전투" · 약탈 비전 "물리적 노획 → 운반 → 귀가 저장"]
@@ -793,6 +805,7 @@ function _denEnd(D) {
 //   훅은 world 함수 설치뿐(econ 파일 무수정·serializeEcon 비대상 — 재부팅 시 재설치).
 // =============================================================================
 function pairSync() { // 은거지↔마을쌍 경로 인접(30셀) 매핑 — 단 결성/해산·마을 구성 변경 때만 재계산
+  if (T1551_PAIR_SLICE && _t1551On()) return _t1551PairSync();   // ★[T1551] 켬 · 있는 길만(아래 `_t1551PairSync`) — 끔 = 아래 종전 글자
   const host = S.host;
   const sig = S.GANGS.map(b => b.id).join('|') + '#' + host.villages.map(v => v.name).join(',');
   if (sig === S.pairSig) return;
@@ -821,6 +834,61 @@ function pairSync() { // 은거지↔마을쌍 경로 인접(30셀) 매핑 — �
       }
     }
   }
+}
+function _t1551Gangs(p) {   // ★[T1551] 그 길(px 정점) 곁 약탈 사정거리에 은거지가 든 단 — 종전 `pairSync` 안쪽 고리 그대로
+  const gs = [];
+  for (const b of S.GANGS) {
+    let hit = false;
+    for (let k = 0; k < p.length; k++) {
+      const dx = p[k].x / SZ - b.camp.cx, dy = p[k].y / SZ - b.camp.cy;
+      if (dx * dx + dy * dy <= BDT_RAID_R * BDT_RAID_R) { hit = true; break; }
+    }
+    if (hit) gs.push(b);
+  }
+  return gs;
+}
+function _t1551PairSync() {   // ★[T1551] 켬 · 길을 새로 파 달라고 하지 않는다(위 T1551 머리 ①)
+  const host = S.host;
+  const sig = S.GANGS.map(b => b.id).join('|') + '#' + host.villages.map(v => v.name).join(',');
+  const pend = S.pairPend || (S.pairPend = new Map());
+  if (sig === S.pairSig && !pend.size) return;
+  if (sig !== S.pairSig) {   // 단 줄 · 마을 구성이 바뀌었다 — 다 다시 센다(같은 차례 · 있는 길만)
+    _t1551B.full++;
+    const prev = S.pairs || new Map();
+    S.pairSig = sig; S.pairs = new Map(); pend.clear();
+    if (!S.GANGS.length) return;
+    const live = new Set(S.GANGS), mat = host.world._distMatrix;
+    for (let i = 0; i < host.villages.length; i++) {
+      for (let j = i + 1; j < host.villages.length; j++) {
+        const A = host.villages[i], B = host.villages[j];
+        if (!A.econ || !B.econ) continue;
+        if (mat && mat[i] && !isFinite(mat[i][j])) continue;
+        const k = A.econ.name < B.econ.name ? A.econ.name + '|' + B.econ.name : B.econ.name + '|' + A.econ.name;
+        const p = host.peekRoute(A, B);
+        if (p === undefined) {   // 길이 아직 — 줄에 넣고 어제 값(어제 그 쌍에 있던 단 가운데 아직 있는 단 · 없으면 그날은 건너뜀)
+          pend.set(k, [A, B]); _t1551B.pendN++;
+          const y = prev.get(k), gs = y ? y.filter((g) => live.has(g)) : [];
+          if (gs.length) { S.pairs.set(k, gs); _t1551B.yday++; } else _t1551B.skip++;
+          continue;
+        }
+        if (!p) continue;
+        const gs = _t1551Gangs(p);
+        if (gs.length) S.pairs.set(k, gs);
+      }
+    }
+  } else {   // 단 줄이 같다 — 기다리는 쌍만 다시 본다(길이 섰으면 지금 단으로)
+    _t1551B.recheck++;
+    for (const [k, AB] of [...pend]) {
+      const p = host.peekRoute(AB[0], AB[1]);
+      if (p === undefined) continue;
+      pend.delete(k); _t1551B.ready++;
+      const gs = p ? _t1551Gangs(p) : [];
+      if (gs.length) S.pairs.set(k, gs); else S.pairs.delete(k);
+    }
+  }
+  const _d = host.world ? (host.world.day | 0) : -1;
+  if (pend.size) { host.wantRoutes([...pend.values()]); if (_t1551B.full !== S._t1551Lg) { S._t1551Lg = _t1551B.full; console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 길 없는 쌍 ${pend.size}쌍 데우기 줄에(어제 값 ${_t1551B.yday} · 건너뜀 ${_t1551B.skip} 누계)`); } }
+  else if (S._t1551Lg !== -1 && S._t1551Lg !== undefined) { S._t1551Lg = -1; console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 기다리던 쌍 다 섬(누계 ${_t1551B.ready})`); }
 }
 function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 도달 — 여기서 배선만. 도적 0이면 risk 0 = 완전 무해)
   const world = S.host.world;
@@ -1479,7 +1547,11 @@ function _t1104Choke(g, from, to) {   // 그 길(from → to · 교역로 정점
   const M = g._t1104C || (Object.defineProperty(g, '_t1104C', { value: new Map(), writable: true, configurable: true, enumerable: false }), g._t1104C);
   const key = from.dbId + '>' + to.dbId;
   if (M.has(key)) return M.get(key);
-  let pts = null; try { pts = S.host.getRoute(from, to); } catch (e) { pts = null; }
+  let pts = null;
+  if (T1551_PAIR_SLICE && _t1551On()) {   // ★[T1551 ②] 켬 · 캐시만 — 길이 아직이면 줄에 넣고 오늘은 길목 없음(메모 안 함 · 다음에 다시 본다)
+    try { pts = S.host.peekRoute(from, to); } catch (e) { pts = null; }
+    if (pts === undefined) { S.host.wantRoutes([[from, to]]); _t1551B.chokeWait++; return null; }
+  } else { try { pts = S.host.getRoute(from, to); } catch (e) { pts = null; } }   // 끔 = 종전 글자
   let C = null;
   if (pts && pts.length > 1) {
     const cx = g.camp.cx * SZ + SZ / 2, cy = g.camp.cy * SZ + SZ / 2;
@@ -2457,7 +2529,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { T1551_PAIR_SLICE, t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,
@@ -2477,7 +2549,7 @@ module.exports = { t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) 
     go: (g, day) => _t1404Go(g, day), lurkDay: (g, day) => _t1404LurkDay(g, day), meet: (c, day) => _t1104Meet(c, day), t1104Day: (day) => _t1104Day(day), denBegin: (day) => _denBegin(day), denStep: (D) => _denStep(D, Infinity), denEnd: (D) => _denEnd(D),
     ECON: T1404_ECON, get ON() { return { route: T1404_DEN_ROUTE, forage: T1404_GANG_FORAGE, size: T1404_GANG_SIZE, lurk: T1404_RAID_LURK }; } },   // 하네스 문(운영 함수 그대로 · 사본 0)
   _t1079Probe: { install: () => installHooks() },
-  _t1544Probe: { reboot: (row) => { for (const k of ['pairs', 't1079P', 't1104T', 't1404ByE', 't1459', 'bodies']) S[k] = k === 'pairs' || k === 'bodies' ? new Map() : null; S.pairSig = ''; S._bodyN = 0; restore(row); return _bindRest(S.host, S.host.world.day); }, ON: T1544_BANDIT_SAVE },   // ★[T1544] 하네스 문 — 다시 뜸(새 프로세스처럼 비영속 칸을 비우고 운영 `restore` → `_bindRest` 그대로 · 존 프로세스 없이)
+  _t1544Probe: { reboot: (row) => { for (const k of ['pairs', 't1079P', 't1104T', 't1404ByE', 't1459', 'bodies']) S[k] = k === 'pairs' || k === 'bodies' ? new Map() : null; S.pairSig = ''; if (S.pairPend) S.pairPend = null; S._bodyN = 0; restore(row); return _bindRest(S.host, S.host.world.day); }, ON: T1544_BANDIT_SAVE },   // ★[T1544] 하네스 문 — 다시 뜸(새 프로세스처럼 비영속 칸을 비우고 운영 `restore` → `_bindRest` 그대로 · 존 프로세스 없이)
   _t1459Probe: { watch: () => _t1459Watch(), state: () => _t1459(), on: { ground: T1459_LOOT_GROUND, live: T1459_LIVE } },   // ★[T1459] 하네스 문 — 땅 꾸러미 살핌(운영 `_t1459Watch` 그대로) · 더미 상태(읽기)   // ★[T1079] 하네스 문 — econ 훅 설치(운영 `installHooks` 그대로 · 부팅 없이)
   t1078: () => ({ on: T1078_ALL, stat: S.stats.t1078 ? JSON.parse(JSON.stringify(S.stats.t1078)) : null,
     gangs: S.GANGS.map((g) => ({ id: g.id, n: g.n, food: g.food, bodies: ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => S.host && S.host.players.has(pid)).length, walkers: S.host && S.host.t1078Walkers ? S.host.t1078Walkers().filter((w) => w.gid === g.id).length : 0 })) }),
@@ -2496,7 +2568,7 @@ module.exports = { t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) 
   _t1391Probe: { bandit: (vil, npc, day, arm) => _t1391Bandit(vil, npc, day, arm), wait: (day) => _t1391Wait(day), camp: (vil, day) => _t1391Camp(vil, day), loot: (world, v) => _t1391Loot(world, v),
     leave: (econV, npc, day) => _t1075Leave(econV, npc, day), arrive: (day) => _t1039Arrive(day), form: (vil, size, day, why) => formGang(vil, size, day, why), get UB() { return T1391_UB; }, get RICH() { return T1391_DEN_RICH; } },
   _t1039Probe: { daily: (day) => daily(day), syncBodies: (boot) => syncBodies(boot), arrive: (day) => _t1039Arrive(day), road: () => S.ROAD, gangs: () => S.GANGS, pairs: () => S.pairs,
-    reset: () => { S.GANGS = []; S.ROAD = []; S.DENS = []; S.bodies = new Map(); S.pairs = new Map(); S.pairSig = ''; S._fixtured = false; S._routes = null; S.routeField = null; S.routeFieldSig = ''; S.seq = 1; } },   // 하네스 문 — 운영 함수 그대로(사본 0)
+    reset: () => { S.GANGS = []; S.ROAD = []; S.DENS = []; S.bodies = new Map(); S.pairs = new Map(); S.pairSig = ''; if (S.pairPend) S.pairPend = null; S._fixtured = false; S._routes = null; S.routeField = null; S.routeFieldSig = ''; S.seq = 1; } },   // 하네스 문 — 운영 함수 그대로(사본 0)
   // ★[T765] 하네스 문 — 운영 함수 그대로(사본 0): 호스트 · 저장소를 꽂고 해체 걷기 · 닿기 · 저장 · 복원을 부른다
   _t765Probe: { setHost: (h, db) => { const k = { host: S.host, db: S.db }; S.host = h; if (db !== undefined) S.db = db; return k; }, walk: (vil, day) => _t577Walk(vil, day), arrive: (day) => _t765Arrive(day), home: (pid, npc, cell) => _t1079Home(pid, npc, cell), leave: (econV, npc, day) => _t1075Leave(econV, npc, day),   // ★[T1109] 불행 이탈 한 사람 — 걷기 문 그대로(하네스 `test-cand-walk` ⑨)
     t1079St: () => _t1079St(),   // ★[T1108] 해산 몸 걷기 문 그대로(하네스 `test-t1080-road-life` ⑧)
