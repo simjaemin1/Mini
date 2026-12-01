@@ -188,7 +188,7 @@ function vilChild(bait) {
   const src = fs.readFileSync(VFILE, 'utf8');
   const out = { on: SV.T1536_REST, beds, mapBeds: vil.econ._mapBeds, mark: vil.econ._t1536, monoR, monoF, jump, per, trig, tied: T.tied(vil),
     wantLine: /houseSiteWant\(vil\.econ\.npcs\.length, [^\n]*\(T1536_REST && _t1536Tied\(vil\)\) \? _t1536Beds\(vil\) \/ _lifeVL\(\)\.HOUSE_CAP_PER_FLOOR : vil\._houseCells\.length, vil\._site \? 1 : 0\)/.test(src),
-    t315Line: /if \(T315_MAPBEDS && !T1536_REST\) vil\.econ\._mapBeds = _mapBedsOf\(vil\);/.test(src) };
+    t315Line: /if \(T315_MAPBEDS\) vil\.econ\._mapBeds = _mapBedsOf\(vil\);\n[\s\S]*?_t1438VilDay\(vil\);[^\n]*\n  if \(T1536_REST\) _t1536Day\(vil\);/.test(src) };   // T315 칸 수 줄 뒤 · 낡음 손질 뒤에 덮는다
   console.log = _l; process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0);
 }
 function econChild(t400, bait) {
@@ -280,7 +280,7 @@ const V = run(['--vil', '-']);
 if (V.err || V.baitErr) ok(false, '마을 아이', V.err || V.baitErr);
 else {
   ok(V.on && near(V.beds, 6 * 1 + 6 * 0.5 * 0.8 + 0) && near(V.mapBeds, V.beds) && V.mark === 2 && V.per === 6 && V.monoR && V.monoF && V.jump <= 6 * 1e-3 + 1e-9 && V.t315Line,
-    '③a 지은 침상 = 집마다 침상 6 × 뼈대 × 지붕의 합(새것 6 + ½ · 0.8 → 2.4 + 지붕 0 → 0 = 8.4) · 지붕 · 뼈대가 늘면 는다 · 이어진다 · 날마다 econ 칸 · 표지(T315 칸 수 줄은 켬에서 안 쓴다)',
+    '③a 지은 침상 = 집마다 침상 6 × 뼈대 × 지붕의 합(새것 6 + ½ · 0.8 → 2.4 + 지붕 0 → 0 = 8.4) · 지붕 · 뼈대가 늘면 는다 · 이어진다 · 날마다 econ 칸 · 표지(T315 칸 수 줄 뒤 · 그날 손질 뒤에 덮는다)',
     `침상 ${fx(V.beds)} · econ ${fx(V.mapBeds)} · 표지 ${V.mark} · 한 칸 ${V.jump.toExponential(2)}`);
   ok(V.trig.eff === true && V.trig.count === false && V.wantLine && V.tied === false,
     '③b T958 마을(주거가 지은 침상에 묶인 마을)은 지은 층도 같은 몫 — 낡은 집 스무 채(뼈대 0.9 · 침상 108)에서 방아쇠가 선다 · 칸 수(20)로 견주면 안 선다 · 집 행위 끔 마을은 칸 수 그대로',

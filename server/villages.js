@@ -23168,7 +23168,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   //   ★한 줄이 맞는 자리인 이유: 여기가 완공 층수(`_houseCells.length` · 움집은 단층)를 이미 아는 줄이고,
   //     `vil.econ` 은 `serializeEcon` 이 그대로 영속한다(plain number ⇒ 별도 저장 코드 0).
   //   ★하루 지연은 설계다: 일틱 순서가 ① econ → ⑩ 생활층(`_openDayJobs`)이라 오늘 완공한 침상은 **내일** 출생이 읽는다.
-  if (T315_MAPBEDS && !T1536_REST) vil.econ._mapBeds = _mapBedsOf(vil);   // ★[T1536] 켬 = 지은 침상을 그 집 뼈대 · 지붕 몫으로 적는다(아래 낡음 · 손질 뒤 — `_t1536Day`)
+  if (T315_MAPBEDS) vil.econ._mapBeds = _mapBedsOf(vil);
   // ★★[T219] 방아쇠 **한 자리**. 규칙은 이 파일이 안 갖는다 — `village-layout.houseSiteWant` 하나가 정본이다
   //   (랩 세 줄과 같은 규칙 · 사본 0). 서버 움집은 단층이라 완공 층수 = `_houseCells.length`
   //   (레이아웃 MAX_FLOORS=1 · T212 실측 50마을 전부 층합=채수). 집터 슬롯은 하나(`vil._site`).
@@ -23180,7 +23180,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   if (T687_ON) { const _pz0 = _t523Pause; yield; const _pz = _t523Pause - _pz0; _lt += _pz; _lt0 += _pz; }   // ★[T687] 쉼표(차례 그대로 · 쉰 시간은 스톱워치에서 뺀다)
   // ★★[T1438] 낡음 — 무너짐 · 손질(집 크루와 같은 손을 먼저 쓴다 · 남은 손이 아래 집을 짓는다). 끔이면 한 줄도 안 돈다.
   if (T1438_DECAY) { try { _t1438VilDay(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 낡음 실패(${vil.name}):`, e.message); } }
-  if (T1536_REST) _t1536Day(vil);   // ★[T1536] 집 칸 이음줄 — 지은 침상 = 집마다 침상 × 뼈대 몫 × 지붕 몫(오늘 손질 · 무너짐 뒤 · econ 은 내일 읽는다)
+  if (T1536_REST) _t1536Day(vil);   // ★[T1536] 집 칸 이음줄 — 지은 침상 = 집마다 침상 × 뼈대 몫 × 지붕 몫(오늘 손질 · 무너짐 뒤 · 위 T315 칸 수 줄을 덮는다 — 그 사이 읽는 이 0 · econ 은 내일 읽는다)
   if (T1455_BRIDGE_DECAY) { try { _t1455VilDay(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 다리 낡음 실패(${vil.name}):`, e.message); } }   // ★[T1455] 마을이 놓은 다리 — 낡음 · 끊김 · 손질(T1438 손질 손이 남긴 몫)
   // ★★[T400] 집 — 자재를 나르는 크루의 하루(관측자 무관 · 이 줄은 아래 관측자 문 **앞**이다). 끔이면 한 줄도 안 돈다.
   if (_lifeEcon().T400_BUILD_ACT) { try { _t400BuildDay(vil); } catch (e) { console.error(`[${state.zoneId}] 생활층 집 행위 실패(${vil.name}):`, e.message); } _sub('site'); }
