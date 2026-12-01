@@ -174,7 +174,7 @@ const T1404_RAID_LURK = T1104_WALK && !!process.env && process.env.T1404_RAID_LU
 //   거리: 길목에 선 단은 그 길목 칸에서 `ENGAGE_R`(50칸 — 전쟁 층 `WAR_ENGAGE_R`) 안을 지나는 캐러밴을 만난다(T1404 ㉣ 만남 식의 "같은 칸"이 "거리 안"으로 — 반대 방향 길의 길목이 단 곁이면 그 캐러밴도).
 //   몸: 판 자(몸 상한 1)와 몸 세계가 같은 한 판(battle-core 를 머리 없이 · 표준 배치 간격 = 그 거리) — 죽은 몸은 종전 문(도적 = T1078 · 호위 · 행상 = econ 사람 줄)으로 걷힌다.
 const T1431_RAID_BATTLE = !!process.env && process.env.T1431_RAID_BATTLE === '1';
-// ★★[T1551 2026-12-01 · 손잡이 `T1551_PAIR_SLICE`(끔 기본 · '1' 만 켬) · 끔 = 아래 `_t1551*` 줄 무동작 · `pairSync` · `_t1104Choke` 종전 글자 그대로]
+// ★★[T1551 2026-12-01 · 손잡이 `T1551_PAIR_SLICE`(켬 기본 · '0' 이면 끔) · 끔 = 아래 `_t1551*` 줄 무동작 · `pairSync` · `_t1104Choke` 종전 글자 그대로]
 //   **길목 표는 있는 길만 읽는다 — 없는 쌍은 틱에 나눠 파는 줄로.** (T1543 · T1541 회부 2 · 재민 10-05 "하루에 몰아서 처리하는 일이 있으면 안 된다")
 //   T1543(S14): 단 줄이 바뀌는 날 `pairSync` 가 마을 쌍 1,226쌍의 길을 `host.getRoute`(동기 · 예산 없는 A*)로 한꺼번에 달라 했다 — 울타리 낀 세계에서 마감 114.7 ~ 148.6초.
 //   켬: ① `pairSync` 는 `host.peekRoute`(캐시만)로 읽는다 · 없는 쌍은 `host.wantRoutes`(데우기 줄 — 틱 몫 · 새 수 0 · villages.js T1551 머리)에 넣고 길이 설 때까지
@@ -183,7 +183,7 @@ const T1431_RAID_BATTLE = !!process.env && process.env.T1431_RAID_BATTLE === '1'
 //       ② `_t1104Choke`(단 걸음의 길목 정점)도 같은 문 — 길이 아직이면 줄에 넣고 오늘은 길목 없음(메모 안 함 · 다음에 다시 본다).
 //          종전엔 `pairSync` 가 판 길을 이 문이 캐시로 읽었다 — 켬에선 그 길이 없을 수 있으니 여기서 파지 않게.
 //   `host.wantRoutes([])` 가 false(데우기 줄이 안 도는 판 — `VILLAGE_ROUTE_WARM=0`)면 종전 문 그대로.
-const T1551_PAIR_SLICE = typeof process !== 'undefined' && !!process.env && process.env.T1551_PAIR_SLICE === '1';
+const T1551_PAIR_SLICE = typeof process !== 'undefined' && !!process.env && process.env.T1551_PAIR_SLICE !== '0';   // ★켬 기본(2026-12-01 · 게이트 서고 올림) — '0' 이면 끔(종전 글자 그대로)
 const _t1551B = { full: 0, recheck: 0, pendN: 0, yday: 0, skip: 0, ready: 0, chokeWait: 0 };
 function _t1551On() { const h = S.host; return T1551_PAIR_SLICE && !!h && !!h.peekRoute && !!h.wantRoutes && h.wantRoutes([]); }
 let _cbM = null;
@@ -2529,7 +2529,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { T1551_PAIR_SLICE, t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,

@@ -4234,6 +4234,7 @@ const T1441_TERR_CLAIM = process.env.T1441_TERR_CLAIM === '1';
 const T1441_PASSAGE = process.env.T1441_PASSAGE === '1';
 const RoadRule = T1440_ROAD_RULE ? require('./road-rule') : null;
 const _t1440Cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };   // 계측(판정 길 구하기 · 마무리 · 고치기 CPU ms)
+const _t1541Yo = (Y, w) => !!Y && Y.b > 0 && Date.now() - Y.c0 >= Y.b;   // ★[T1551 맞춤] T1440 끔(`RoadRule` 없음)에서 T1541 켬의 끝 줄 몫 = T1541 원래 꼴(벽시계 · 이음마다 — c0 = 이 부름의 시작 `t0`) · T1440 켬은 `RoadRule.yo`(CPU 시계 · main 정본)
 const _t1440S = { touch: 0, flush: 0, drop: 0, keep: 0, reopen: 0, reroute: 0, rerouteFail: 0, temp: 0, applied: 0, markHit: 0, stepHit: 0, siteClose: 0, siteProt: 0, granClose: 0, judgeCpu: 0 };
 const _t1327St = { finish: 0, link: 0, linkFail: 0, endLink: 0, endFail: 0, pull: 0, ditchRedig: 0, ditchRuns: 0 };
 let _t598C = null, _t598T = null;   // chunk.js · terrain.js 지연 적재(순환 회피)
@@ -5057,7 +5058,7 @@ function* _t1327FinishG(J, nodesP, Y) {   // ★[T1492] 생성기 — Y 가 있�
   raw.push({ x: J.x1, y: J.y1, c: [cl(J.x1), cl(J.y1)] });
   const out = [{ x: raw[0].x, y: raw[0].y }];
   for (let i = 1; i < raw.length; i++) {
-    if (Y && RoadRule.yo(Y, 64)) yield 0;
+    if (Y && (RoadRule ? RoadRule.yo(Y, 64) : _t1541Yo(Y, 64))) yield 0;   // ★[T1551 맞춤] T1440 끔(`RoadRule` 없음)에서 T1541 켬이 이 줄에 오면 같은 셈을 여기서(켬 = `RoadRule.yo` 글자 그대로)
     const a = raw[i - 1], b = raw[i];
     if (_t1327Clear(ta, a, b)) { out.push({ x: b.x, y: b.y }); continue; }
     let cells = null;
@@ -5304,7 +5305,7 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
   }
   const J = _pathJob;
   J.seq = _t1026Seq;   // ★[T1026] 이 틱에 이 일을 이어 팠다(위 '쥐고 있는 일' 술어가 읽는다 · 셈만이 아니라 끔에서도 값만 적는다 — 끔은 안 읽는다)
-  const t0 = Date.now(), k0 = T1541_ROUTE_AGE ? _t1440Cpu() : 0;   // ★[T1541 · T1551 맞춤] k0 = 이 부름의 CPU 시작(끝 줄 몫 시계 — 끔 = 0 · 안 읽음)
+  const t0 = Date.now(), k0 = T1541_ROUTE_AGE ? (RoadRule ? _t1440Cpu() : t0) : 0;   // ★[T1541 · T1551 맞춤] k0 = 이 부름의 CPU 시작(끝 줄 몫 시계 — 끔 = 0 · 안 읽음)
   const close = (done, path) => {
     const d = Date.now() - t0;
     J.workMs += d; J.slices++; if (d > J.sliceMax) J.sliceMax = d;
@@ -25791,6 +25792,7 @@ function __rumorProbe() {
 
 module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
+  __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
   //   ★[T1541] 하네스 문 — 기록 · 차례 · 셈 문 · 한 걸음(운영 그 문) · 무효화(운영 그 훅) · 품 · 막힘 · 상자 · 다닌 수 · 파던 일
   __t1541: { st: () => state, rec: (k) => _t1541.get(k), recs: () => _t1541, q: () => _t1541Q.slice(), S: () => Object.assign({}, _t1541S), step: () => _t1541Step(),
