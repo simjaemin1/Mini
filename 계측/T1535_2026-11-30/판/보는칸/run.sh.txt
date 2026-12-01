@@ -1,0 +1,4 @@
+#!/bin/bash
+cd /home/claude/t1494
+NODE_OPTIONS="--require /home/claude/t1494/scripts/t745-vclock.js --require /home/claude/t1494/scripts/t1535-sight-probe.js" T577_BODY=1 T1535_PROBE_OUT=/tmp/claude-0/-home-claude/cfe6cf25-46e1-5300-98ba-fce9e6ec0ae5/scratchpad/cov1/out.json T1535_PROBE_CFG=/tmp/claude-0/-home-claude/cfe6cf25-46e1-5300-98ba-fce9e6ec0ae5/scratchpad/cov1/cfg.json T577_DIR=/tmp/claude-0/-home-claude/cfe6cf25-46e1-5300-98ba-fce9e6ec0ae5/scratchpad/cov1/run T577_PAR=1 node scripts/t577-server-run.js 60 1020 > /tmp/claude-0/-home-claude/cfe6cf25-46e1-5300-98ba-fce9e6ec0ae5/scratchpad/cov1/log.txt 2>&1
+echo "rc=$?" > /tmp/claude-0/-home-claude/cfe6cf25-46e1-5300-98ba-fce9e6ec0ae5/scratchpad/cov1/done

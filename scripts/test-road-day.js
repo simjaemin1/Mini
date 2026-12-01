@@ -184,7 +184,7 @@ bait('스탬프 자리에서 등급을 안 고침', '  if (I.ready) _i688Touch(k
   const sentOf = (X) => [...X.R._S.sent].map((x) => x.join(':')).join(',');
   const rateLine = '  if (budgetMs > 0 && rows > 0 && ms > 0) { const r = rows / ms; _flDayMin = _flDayMin ? Math.min(_flDayMin, r) : r; _flRate = _flDayMin; }';
   //   ★[T1493] 켬(구역 행)은 상한 단위가 쓴 구역 행 — 작은 판(구역 80)에서 묶음 30 개를 넘기려면 묶음마다 구역 행 하나로 좁힌다(끔 = 종전 키 셋)
-  const narrow = (s) => s.replace(rateLine, process.env.T1448_ROAD_GRID === '1' ? '  _flRate = 1 / budgetMs;' : '  _flRate = 3 / budgetMs;');
+  const narrow = (s) => s.replace(rateLine, process.env.T1448_ROAD_GRID !== '0' ? '  _flRate = 1 / budgetMs;' : '  _flRate = 3 / budgetMs;');   // ★[T1529] 켬 기본(`'0'` 만 끔)
   ok(SRC.includes('const T713 = process.env.T713_FLUSH_END') && SRC.includes(rateLine), '⑦ [전제] 손잡이 · 속도 글자');
   // ⓐ 제품 기본(T688 켬) · 끔(T688 0)에서도 켬은 아무 일 없음
   const A7 = mk713('fe0', '1', false), B7 = mk713('fe1', '1', true), C7 = mk713('fe2', '0', true), D7 = mk713('fe3', '0', false);

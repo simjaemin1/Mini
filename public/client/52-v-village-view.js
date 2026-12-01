@@ -326,7 +326,7 @@ function vvDash(D) {
     + `<div class="vv-col">${vvT(`${r.item} ${r.qty}`, 24)}${r.rew ? vvT(`갚는 것 · ${r.rew}`, 18) : ''}</div>`
     + `<div>${vvT(`${r.filled} / ${r.qty} 모임`, 18)}${vvBar(r.qty ? r.filled / r.qty : 0)}</div>`
     + `${vvBtn('가진 것 주기', `data-vv="give" data-i="${i}"`)}</div>`)) || vvEmpty('지금은 부탁이 없습니다.')}</div>`;
-  h += `<div class="vv-plate">${vvT('마을 소식', 32, 'serif')}${vvRows((D.news || []).map((n) => `<div class="vv-row vv-news" style="grid-template-columns:1fr"><div class="vv-col">${vvT(n.when, 18)}${vvT(n.text, 20)}</div></div>`)) || vvEmpty('아직 들려온 소식이 없습니다.')}</div>`;
+  h += `<div class="vv-plate">${vvT('마을 소식', 32, 'serif')}${vvRows((D.news || []).map((n) => `<div class="vv-row vv-news" style="grid-template-columns:1fr"><div class="vv-col">${vvT(n.when, 18)}${vvTw(n.text, 20)}</div></div>`)) || vvEmpty('아직 들려온 소식이 없습니다.')}</div>`;   // ★[T1535] 소식 줄은 낱말마다 접힌다(`vvTw` — 흔적 줄처럼 긴 줄이 휴대폰 폭에서 판 밖으로 안 나간다)
   return h + '</div>';
 }
 

@@ -119,6 +119,7 @@ function pick(st, H, SV) {
 const BOTS = new Map();
 function botOf(id) { let P = BOTS.get(id); if (!P) { P = { playerId: id, pid: null, name: '봇' + id.slice(-3), inventory: { wood: 9999, stone: 9999, plank: 999, fiber: 999, item_fence: 999, item_wall: 999, item_door: 999 }, ws: null, x: 0, y: 0, floor: 0, vp: 0, toolItems: [] }; BOTS.set(id, P); } return P; }
 let botN = 0;
+const BOT_STEP = +(process.env.T1440_BOT_STEP || 0);   // ★[T1492] 0 = 종전(한 번에 끝까지)
 const newBot = (tag) => botOf('p_t1440' + tag + (botN++));
 function passSnap(H) { const m = new Map(); for (const [id, c] of H.claims) m.set(id, { pass: !!c.t1440pass, owner: c.ownerPid, lvl: H._t1440VilLand(Math.floor(c.x / SZ), Math.floor(c.y / SZ)) ? 3 : 2 }); return m; }
 function act(H, P, piece, cls, fn, road) {
@@ -131,7 +132,7 @@ function act(H, P, piece, cls, fn, road) {
     try { ok = !!fn(); } catch (e) { ok = false; rec.actErr = String(e && e.stack).slice(0, 400); }
     if (ok) break;
     const qi = H._t1440Q ? H._t1440Q.findIndex((x) => x.player === P) : -1;
-    if (qi >= 0) { const qq = H._t1440Q.splice(qi, 1)[0]; pend++; H.SimVillages.t1440Step(qq.job, 0); continue; }
+    if (qi >= 0) { const qq = H._t1440Q.splice(qi, 1)[0]; pend++; if (BOT_STEP > 0) { while (qq.job.phase !== 'done') H.SimVillages.t1440Step(qq.job, BOT_STEP); } else H.SimVillages.t1440Step(qq.job, 0); continue; }   // ★[T1492] `T1440_BOT_STEP=<ms>` = 틱 몫으로 나눠 민다(몫마다 CPU 는 t1492-tick-probe 가 센다 · 끝까지 · 세계 무변)
     if (Z.ask === z0.ask) break;   // 묻지도 줄 서지도 않았다 = 거절(문 밖 까닭)
   }
   P._t1440Ok = null; P._t1440Road = null; rec.acts++; rec.lastAct = { by: P.playerId, cpu: +(cpuMs() - c0).toFixed(1), tries: pend }; if (rec.acts % 10 === 0 || cpuMs() - c0 > 5000) save();

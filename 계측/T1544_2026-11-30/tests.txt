@@ -1,0 +1,25 @@
+test-t1372-resume rc=0 === T1372 결과: 7 통과 · 0 실패 ===
+test-t1382-resume-body rc=0 === T1382 결과: 6 통과 · 0 실패 ===
+test-t1404-bandit-live rc=0 
+test-t1431-raid-battle rc=0 
+test-t1438-decay rc=0 결과: 24 통과 · 0 실패
+test-t1454-slow rc=0 결과: 28 통과 · 0 실패
+test-t1459-raid-ground rc=0 
+test-t742-zone rc=0 === 11건 중 PASS 11 · FAIL 0 ===
+test-t1544-bandit-restore rc=0 
+test-harness-lint rc=1 === 102건 중 PASS 101 · FAIL 1 ===
+끝
+켬 test-t1404-bandit-live rc=0 === 20/20 통과 ===
+켬 test-t1431-raid-battle rc=0 === 18/18 통과 ===
+켬 test-t1459-raid-ground rc=0 === 20/20 통과 ===
+켬 test-bandit-all rc=1 결과: FAIL (31 통과 · 1 실패)
+켬 test-bandit-body rc=0 결과: PASS (65 통과 · 0 실패)
+켬 test-bandit-camp rc=0 결과: PASS (35 통과 · 0 실패)
+켬 test-bandit-walk rc=0 결과: PASS (37 통과 · 0 실패)
+켬 test-war-snapshot rc=0 ✓ WAR_SNAP native phase matrix 24/24; immediate and 10 daily fingerprints equal. /tmp/dmh-war_snapshot-8454-JobAYU
+켬 test-war-snapshot-contract rc=0 (Use `node --trace-warnings ...` to show where the warning was created)
+켬 test-war-snapshot-corners rc=0 WAR_SNAP corners 4/4
+켬 test-war-snapshot-data rc=0 WAR_SNAP data contracts 15/15
+lint rc=0
+=== 10/10 통과 ===
+h rc=0

@@ -1,0 +1,91 @@
+{
+ "tag": "main켬",
+ "root": "/tmp/wt-main1529",
+ "env": {
+  "T1448_ROAD_GRID": "1",
+  "T1493_ROAD_BOX": "1"
+ },
+ "kbps": 42.5,
+ "at": "2026-11-30T11:46:04.546Z",
+ "runs": [
+  {
+   "ua": "2.52.6",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 8448,
+   "load": {
+    "at": {
+     "welcomeDone": 7562,
+     "open": 1478,
+     "click": 1252,
+     "frame1": 9244,
+     "input": 9814,
+     "settle": 39280,
+     "ws": 1270,
+     "welcomeRx": 7461
+    },
+    "welcome": {
+     "parseMs": 18,
+     "chars": 1300125
+    },
+    "total": 8562
+   },
+   "welcome": {
+    "chars": 1300125,
+    "roadsHeld": 8895,
+    "wireDownKB": 1442.9
+   },
+   "sec": {
+    "welcome": 6.21,
+    "frame1": 7.99,
+    "input": 8.56
+   },
+   "errs": 0,
+   "terr": {
+    "pts": 4036,
+    "rivers": 52,
+    "lakes": 14
+   }
+  },
+  {
+   "ua": "2.52.6",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 8507,
+   "load": {
+    "at": {
+     "welcomeDone": 7282,
+     "open": 1362,
+     "click": 1128,
+     "frame1": 9217,
+     "input": 9724,
+     "settle": 39248,
+     "ws": 1129,
+     "welcomeRx": 7162
+    },
+    "welcome": {
+     "parseMs": 23,
+     "chars": 1300127
+    },
+    "total": 8596
+   },
+   "welcome": {
+    "chars": 1300127,
+    "roadsHeld": 8895,
+    "wireDownKB": 1460.8
+   },
+   "sec": {
+    "welcome": 6.03,
+    "frame1": 8.09,
+    "input": 8.6
+   },
+   "errs": 0,
+   "terr": {
+    "pts": 4036,
+    "rivers": 52,
+    "lakes": 14
+   }
+  }
+ ],
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 623ms)"
+}

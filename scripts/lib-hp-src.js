@@ -65,7 +65,8 @@ const SPECS = {
     fwd: 'function _setHp(p, v, why) { return state.deps.setHp(p, v, why); }',
     // ★[T1203 2026-11-07] 부르는 자리 8 → 10 — 식사 몸 굶음(`_t1198`/T1206 갈래 · `lost > 0` → `starve`)과 캐러밴 몸 복원(T1182 `_t1034Apply` 의 `put` · 종전 `p.hp=q[2]` 직접 쓰기를 문으로 · `restore`). 낱말 일곱 그대로.
     // ★[T1315 2026-11-14] 부르는 자리 10 → 11 — 전장 누운 몸(`_warCorpsePid` · 손잡이 `T1315_WAR_CORPSE` 켬 갈래 · 그 자리 죽음 `died`). 낱말 일곱 그대로.
-    unit: ['bu', 'A[i]'], calls: 11, whys: ['captive', 'died', 'regen', 'release', 'restore', 'starve', 'war'],
+    // ★[T1544 2026-11-30] 부르는 자리 11 → 12 — 도적 몸 되살림(`_t1544Spawn` · 손잡이 `T1544_BANDIT_SAVE` 켬 갈래 · 저장된 HP 를 문으로 · `restore`). 낱말 일곱 그대로.
+    unit: ['bu', 'A[i]'], calls: 12, whys: ['captive', 'died', 'regen', 'release', 'restore', 'starve', 'war'],
   },
 };
 

@@ -1,0 +1,5 @@
+// 작은 세계 값 견줌(하네스 픽스처를 빌려 존 CPU 대신 사냥판 틱 µs)
+const src = require('fs').readFileSync(process.argv[2], 'utf8');
+const m = src.match(/const FIELD = \(pre\) => `\$\{pre \|\| ''\}([\s\S]*?)`;\nconsole\.log\('\\n③/);
+let code = m[1].replace("console.log(JSON.stringify({sig:sig()", "console.log(JSON.stringify({cpu:Wl.t1393Stat().cpuUs,sig:sig()");
+require('fs').writeFileSync(process.argv[3], code);
