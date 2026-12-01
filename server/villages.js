@@ -2527,6 +2527,41 @@ function t1461Die(p, source) {
 }
 function t1461Stat() { return Object.assign({}, _t1461Stat, { events: _t1461Stat.events.slice() }); }
 function _slainToday() { const out = _evSlain.slice(); _evSlain.length = 0; return out; }
+// ═══ ★★[T1535 2026-11-30 · ★재민 판정 97 가] 흔적을 본 마을 — 그날 본 것을 종류마다 한 줄로(장부 사건 `TRACE` → 마을 소식 · 촌장 말) ═══
+//   존(`zone.js _t1535Sweep`)이 그 마을 깬 몸이 흔적을 본 순간 부른다(손잡이 `T1447_PERSON_GRUDGE` 안 · 끔 = 안 불린다 · 아래 표는 빈 채).
+//   같은 날 같은 것(종류 · 이름 — 나무 · 바위 · 울타리 …)은 한 줄 · 쪽은 마을 한가운데에서 그 자리로(방위말 정본 `public/dir-word.js` — 촌장 대사와 같은 말) · 사람 0(누군지 모른다).
+//   하루 한 번 장부(`_scanEventsSteps`)가 가져가 그날 사건으로 세운다(구조 · 쓰러짐과 같은 자리) — 소문 전파(T7)는 장부 그대로.
+const _evTrace = new Map();   // `${vid}|${kind}|${nm}` → { vid, kind, nm, n, dirs: Map(방위말 → 수) }
+const _t1535S = { saw: 0, lines: 0, told: 0 };
+let _DirWord = null;
+function t1535Saw(vil, o) {
+  if (!T1447_GRUDGE || !vil || !vil.econ || !o || !o.kind) return false;
+  if (!_DirWord) _DirWord = require('../public/dir-word.js').dirWord;
+  const a = villageAnchorPx(vil), dir = _DirWord(o.x - a.x, o.y - a.y);
+  const key = vil.dbId + '|' + o.kind + '|' + (o.nm || '');
+  const q = _evTrace.get(key) || { vid: vil.dbId | 0, kind: o.kind, nm: o.nm || '', n: 0, dirs: new Map() };
+  q.n++; q.dirs.set(dir, (q.dirs.get(dir) || 0) + 1); _evTrace.set(key, q);
+  _t1535S.saw++;
+  return true;
+}
+//   쪽은 많이 본 쪽부터(같으면 글자 차례 — 결정론)
+function _tracesToday() {
+  const out = [];
+  for (const q of _evTrace.values()) out.push({ vid: q.vid, kind: q.kind, nm: q.nm, n: q.n, dirs: [...q.dirs.entries()].sort((a, b) => (b[1] - a[1]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([d]) => d) });
+  _evTrace.clear();
+  return out;
+}
+function t1535Stat() { return Object.assign({ queued: _evTrace.size }, _t1535S); }
+//   장부가 그날 세운 흔적 줄 — 플레이어 마을(사람이 세운 마을)이면 촌장 · 구성원에게 같은 일을 하십시오체로(존 `t1535Tell` · 접속한 사람만)
+function _t1535Day(evs) {
+  const Ev = require('./events');
+  for (const ev of evs || []) {
+    if (!ev || ev.type !== 'TRACE') continue;
+    _t1535S.lines++;
+    const vil = state.byDbId && state.byDbId.get(ev.vid);
+    if (vil && vil.econ && vil.econ.founder && state.deps && state.deps.t1535Tell) { try { _t1535S.told += state.deps.t1535Tell(vil, Ev.newsLine(ev)) || 0; } catch (e) {} }
+  }
+}
 function t1432Stat() { return Object.assign({}, _t1432Stat, { events: _t1432Stat.events.slice() }); }
 function _t1198Sync(vil, cap) {
   const players = state.deps.players, v = vil.econ, m = _t1197Ix(v);
@@ -9594,7 +9629,7 @@ function t1238PeekVillageCrop(cx, cy) {
   if (!e) return null;
   const ripe = _cropRipe(e, _t1238Today());
   const C = _Crops(); const base = C ? C.harvestUnits(e.c, { supply: vil._drySet.has(k) ? 1 : 5, seedFresh: 1, fert: _t1221On() ? _t1221Fert(vil) : undefined }) : 0;
-  return { vid: vil.dbId, name: vil.name, crop: e.c, ripe, units: Math.max(0, Math.floor(base * ((e.q == null) ? 1 : Math.max(0, Math.min(1, e.q))) + 1e-9)), inTerr: !!(vil._terrSet && vil._terrSet.has(k)) };
+  return { vid: vil.dbId, name: vil.name, crop: e.c, ripe, units: Math.max(0, Math.floor(base * ((e.q == null) ? 1 : Math.max(0, Math.min(1, e.q))) + 1e-9)), inTerr: !!(vil._terrSet && vil._terrSet.has(k)), ...(T1447_GRUDGE ? { p: e.p } : {}) };   // ★[T1535] `p` = 심은 날(거둔 밭 칸 흔적 — 다시 심었나 · 끔 = 칸 없음)
 }
 //   마을의 실제 반지름(영토 칸 · 집 부지 끝 — T569 이웃 거르기의 그 값 · 기억) — 존의 갇힘 상자
 function t1238VilRadius(vil) { return vil && vil._terrSet && vil._terrSet.size ? _t569Rad(vil) : 0; }
@@ -24257,21 +24292,27 @@ function _t1189PxRecord() {
     while (ring.length > N) ring.shift();
   }
 }
+//   장부에 넘기는 그날 일 — 완공 · 구조 · 굶어 죽음 · 쓰러져 죽음(+ 켬이면 흔적). ★[T1535] 종전 `_scanEventsSteps` 첫머리의 객체 그대로를 함수로 올렸다(끔 = 같은 다섯 칸 · 같은 차례).
+function _scanExtra() {
+  return { caravanDelays: _caravanDelaysToday(), builds: _buildsToday(),
+    rescues: _rescuesToday(),                                      // ★[T119] 구조 — 완공과 같은 자리
+    starved: _starvedToday(), slain: _slainToday(),   // ★[T1432] 쓰러져 죽은 몸(끔 = 늘 빈 줄) · ★[T590] 굶어 죽음 — 구조와 같은 자리 · ★[T779] 겨울나기 칸(`winter`)은 걷었다
+    ...(T1447_GRUDGE ? { traces: _tracesToday() } : {}) };   // ★[T1535] 그 마을 깬 몸이 그날 본 흔적(끔 = 칸 없음)
+}
 function _scanEventsDaily() { const g = _scanEventsSteps(); while (!g.next().done); }   // ★[T698] 몸통은 아래 발생기 하나(끔 = 끝까지 한 번에 · 종전 그대로)
 function* _scanEventsSteps() {
   if (!state.ledger) return;
   if (state._e2eShortHold && state._e2eShortHold.size) _e2eShortHoldApply();   // ★[T755] 테스트 전용 부족 픽스처의 "설 때까지"(`__e2eForceShortage` 가 걸었을 때만 · 운영 = 빈 칸)
   const t0 = Date.now();
   try { _noteTradeDays(state.world); } catch (e) {}   // ★[T577 ④] 마지막 교역일 — 장부와 같은 하루 경계
-  const _x = { caravanDelays: _caravanDelaysToday(), builds: _buildsToday(),
-    rescues: _rescuesToday(),                                      // ★[T119] 구조 — 완공과 같은 자리
-    starved: _starvedToday(), slain: _slainToday() };   // ★[T1432] 쓰러져 죽은 몸(끔 = 늘 빈 줄)                                    // ★[T590] 굶어 죽음 — 구조와 같은 자리 · ★[T779] 겨울나기 칸(`winter`)은 걷었다
+  const _x = _scanExtra();   // ★[T1535] 호스트가 넘기는 그날 일(몸통은 아래 함수 하나 — 끔이면 종전 다섯 칸 그대로)
   let evs;
   if (T698_BOUNDARY_SLICE) {   // ★[T698] 장부 발생기를 쉼표마다 넘긴다 — 꼬리만 감싼 `scanDay` 문으로(아래)
     const lg = state.ledger.scanSteps(state.world, state.world.day, _x);   // 앞(도착 절 · 마을 하나씩)은 안 감싼 문
     let r = lg.next(); while (!r.done && r.value !== 'tail') { yield; r = lg.next(); }
     evs = r.done ? (r.value || []) : (state.ledger.scanDay(state.world, state.world.day, _x, { drain: lg }) || []);   // 꼬리는 감싼 문(관찰기 훅이 다 선 장부를 본다)
   } else evs = state.ledger.scanDay(state.world, state.world.day, _x);
+  if (T1447_GRUDGE) _t1535Day(evs);   // ★[T1535] 그날 선 흔적 줄 — 플레이어 마을이면 촌장 · 구성원에게(끔 = 무동작)
   try { _t1189PxRecord(); } catch (e) {}   // ★[T1189 ⑥] 마을마다 하루 한 번 시세 한 줄(장부와 같은 하루 경계)
   if (_t1306On()) { try { _t1306Record(); } catch (e) {} }   // ★[T1306] 켬 = 마을마다 하루 한 번 곳간 · 사람 수 한 줄(이주 문이 소문 도달 일수만큼 앞의 줄을 읽는다 · 끔 = 무동작)
   // 의뢰 진척 저장은 납품 시점에 한다(여기선 게시/철회만 — onRequest 훅이 이미 했다).
@@ -25313,6 +25354,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1502_ACT_FIX,   // ★[T1502] 채집꾼 몸 손잡이(zone.js `_t671Shape` 가 받는다 — env 읽는 자리는 위 한 줄뿐)
   T1451_SITES, T1451_CREW_FREE, T1451_FARM_CALL, t1451Stat: () => JSON.parse(JSON.stringify(_t1451St)),   // ★[T1451]
   t1406PathCell: (cx, cy, vil) => _t1406PathCell(cx, cy, vil || null), T1406_KEEP_PATHS, artisanPerf,   // ★[T1196] 장인 작업장 관측
+  t1535Saw, t1535Stat, __t1535: { traces: () => _tracesToday(), day: (evs) => _t1535Day(evs), q: () => _evTrace, extra: () => _scanExtra() },   // ★[T1535] 흔적을 본 마을(존이 부른다) · 하네스 손
   t1461Die, t1461Out, t1461Stat, T1461_BEAST_UNSEEN, __t1461: { st: () => state },   // ★[T1461] 명부 밖 몸 죽음 · 마을 밖 몸(존 손잡이 `T1461_BEAST_UNSEEN` 켬에서만 부른다)
   t1432Die, t1432Stat, t1432Sync: (vil, n) => syncVillagePop(vil, n),   // ★[T1432] 쓰러진 NPC 진짜 죽음(존 손잡이 `T1432_NPC_DEATH` 켬에서만 부른다) · 몸 동기 문(하네스가 운영 그 문을 부른다 · 내보내기만)
   //   ★[T1527] 하네스 문 — 상자 셈 · 상자 크기 · 동기 · 재개형 문(운영 그 문) · 상자 안 거치는 새 A*(기록 0 · 대조용) · 파던 일
