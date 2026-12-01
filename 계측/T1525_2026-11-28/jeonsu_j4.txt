@@ -11,3 +11,27 @@
 08 | 58 | 2 | test-village-boot-mem.js test-vil-fast.js | 
 09 | 46 | 3 | e2e-membership.js e2e-winter.js e2e-zone-cross.js | 상자 재시작 두 번 — chunk_09a(15) + c09p_00~03(34) 이어 붙임
 # 합: 통과 571 · 빨강 18 · 전체 589
+
+# 빨강 18 가름 — 옛(T1478 J3 빨강 16 안) / 새 · 새 것은 혼자(-j 1) 한 번 다시
+# 하네스 | 조각 | 옛/새 | 혼자 -j 1 | 가름
+test-bundle-blackbox | - | 옛 | 안 돎 | 옛 빨강 그대로
+test-lab-diverge-ctl | - | 옛 | 안 돎 | 옛 빨강 그대로
+test-lab-mining | - | 옛 | 안 돎 | 옛 빨강 그대로
+test-t1322-verify-night | - | 옛 | 안 돎 | 옛 빨강 그대로
+e2e-membership | - | 옛 | 안 돎 | 옛 빨강 그대로
+test-onb-blackbox | - | 새 | rc=1 · 387초 | 진짜 빨강(혼자도 빨강)
+test-moment-lot | - | 새 | rc=1 · 74초 | 진짜 빨강(혼자도 빨강)
+test-t1243-farm-on | - | 새 | rc=1 · 1435초 | 진짜 빨강(혼자도 빨강)
+test-t1405-leave-rare | - | 새 | rc=0 · 31초 | 나란히 탓(혼자 초록)
+test-t1399-tok | - | 새 | rc=1 · 646초 | 진짜 빨강(혼자도 빨강)
+test-t1415-wakeq | - | 새 | rc=1 · 304초 | 진짜 빨강(혼자도 빨강)
+test-t1433-terr-rows | - | 새 | rc=1 · 171초 | 진짜 빨강(혼자도 빨강)
+test-tick-slicer | - | 새 | rc=0 · 433초 | 나란히 탓(혼자 초록)
+test-t1471-land-fit | - | 새 | rc=0 · 424초 | 나란히 탓(혼자 초록)
+test-village-boot-mem | - | 새 | rc=1 · 279초 | 진짜 빨강(혼자도 빨강)
+test-vil-fast | - | 새 | rc=1 · 355초 | 진짜 빨강(혼자도 빨강)
+e2e-winter | - | 새 | rc=0 · 113초 | 나란히 탓(혼자 초록)
+e2e-zone-cross | - | 새 | rc=0 · 804초 | 나란히 탓(혼자 초록)
+test-hunt-vis | 01 | 새(2배 부하 판에서만) | rc=0 · 38초 | 2배 부하 탓 — 단독 몰이 re_01 초록 · 혼자 초록 · 18 에 안 셈
+
+# 합: -j 4 빨강 18 = 옛 5 + 새 13 · 새 13 중 혼자도 빨강 8 · 혼자 초록 5 ⇒ 전수 빨강(진짜) 13 = 옛 5 + 새 8

@@ -1,0 +1,19 @@
+load2x/chunk_00.log | test-bundle-blackbox.js ||   ✗ ① 기본 세계가 묶음 세계(켬 판 결과 ≠ 끔 판)  갈린 날 · 마을 0 || ✗ test-bundle-blackbox 17/1
+load2x/chunk_01.log | test-hunt-vis.js ||   ✗ ★★⑥ 그리고 예산이 있으면 **실제로 잡는다**(막기만 하는 게 아니다)  0마리
+load2x/chunk_02.log | test-lab-mining.js ||   ✗ 광부가 광맥 셀에 배치됨 ||   ✗ 광맥 재고가 실제로 줄어든다
+load2x/chunk_02.log | test-lab-diverge-ctl.js ||   ✗ 랩 자 판 실행 실패(t17-metrics) — 판정 못 함  ETIMEDOUT · SIGTERM · 걸린 판 없음
+load2x/chunk_02.log | test-onb-blackbox.js ||   ✗ Q14 첫 경험이 운이 아니다 — 네 마을 다 집터 값이 같고 어느 마을 의뢰판도 갚음을 약속하지 않는다  집터 값(나무/돌) 농촌1 12/8 · 어촌2 12/8 · 임업2 12/8 · 광산4 ||   ✗ Q19 [기준 공격 · 재민 11-19] 시작 마을 가운데 하나 이상엔 도착했을 때 새 사람이 맨손 · 조잡한 도구로 낼 수 있는 의뢰가 있다(남아도는 마을의 빈 판은 맞다 —
+load2x/chunk_02.log | test-moment-lot.js ||   ✗ ⑨①② 곳간 입구 줄은 글자 그대로 — 그 앞에서 문을 열고 뒤에서 받은 몫만큼 손 레코드로 닫는다
+chunk_05.log | test-t1322-verify-night.js ||   [까닭] 상한 3600초 닿음(timeout) — 판이 안 끝났다 ||   [까닭] │ === 첫 거름 견줌 판 — 시드 1020 · 30날 · /tmp/t1323-night-eR52y5 ===
+chunk_05.log | test-t1243-farm-on.js ||   ✗ ⑩ T1295 — 존 다섯 자리(결정 박자 · A* 간격 · 길 묵음 둘 · 밤 귀가 해 몫 · 이동 문)가 같은 배율 하나를 읽는다(같은 굴림 · 배율 1 = 종전 값)
+chunk_06.log | test-t1433-terr-rows.js ||   ✗ 이관 도구 `--forward` 의 묶음 행 = 부팅 이관 묶음 행(같은 글 · 같은 증거)  {"rF":{"terr":0,"seq":51,"seqVils":51,"maxId":293177,"seqHash":"eeb81cbce1c7"},"rB":{"terr":0,"seq":51,"seqVils":51,
+chunk_06.log | test-t1415-wakeq.js ||   ✗ `_t1322Wake` 부르는 함수 = 결정 문(일터) · 밀기 문 · 몰아 내림 · 첫 거름  {"_t1500Sweep":1,"_t1348Dec":1,"_t1322Touch":1,"_t1322FlushAll":1,"_t1322Skip":2}
+chunk_06.log | test-t1405-leave-rare.js ||   ✗ 존 — env 켬이 econ 칸에 서고 · 아이 안에서 내린 칸을 villages 가 그대로 읽는다  {"parseErr":"SyntaxError: Unexpected non-whitespace character after JSON at position 226 (line 1 column 227) ||   ✗ 끔 — 더 행복한 0.7(받으면 0.25 밑)을 고른다(종전) · 막은 수 0  {"parseErr":"SyntaxError: Unexpected non-whitespace character after JSON at position 226 (line 1 column 227)","tail":"\n{\"ok\":tr
+chunk_06.log | test-t1399-tok.js ||   ✗ ④ 마을 바뀜 도장 — 판정이 읽는 마을 문 칸을 쓰는 줄마다 같은 줄에 `t1399Bump`  쓰는 줄 60 · 도장 없는 줄 3 · 8356: if (m.type === 'farmland' || m.type === 'dryfield') { vil._f ||   ✗ 미끼 ⓒ 글자 — 명부에 몸을 넣는 줄의 도장을 뺀 생활층 글자 → ④ 도장 없는 줄 1 빨강  바꾼 자리 1 · 도장 없는 줄 4
+chunk_07.log | test-tick-slicer.js ||   ✗ ⑥ 전제 — 자가 믿을 만하다(같은 조건 두 번이 3배 안)  잡음비 20.234
+chunk_07.log | test-t1471-land-fit.js ||   ✗ ④ 켬 두 번째 부팅 — 지문이 첫 켬과 같다(되읽어도 같은 세계)  광산1.pend null≠2100,2126 · 광산7.pend null≠2016,3096 · 어촌6.pend null≠2002,3916
+chunk_08.log | test-village-boot-mem.js ||   ✗ 살찐 DB — 마을 51곳 상태 집합이 **종전 로드와 같다**(모인 것 · 넣은 순서 · 반지름 · 경계 …)  광산1.terr 24000≠17858 / 광산1.terrH a28e408fa0159c7a≠656276d868c8622d / 광�
+chunk_08.log | test-vil-fast.js ||   ✗ ★`_bRows` 읽는 자리가 전부 참거짓 꼴 — `null` 과 지운 칸이 같은 답  villages.js:8367 if (vil._bRows) { const fresh = state.db.getVillageStructAll ? state.db.getVilla ||   ✗ ★미끼 — `'_bRows' in vil` 꼴을 심으면 문다
+chunk_09a.log | e2e-membership.js ||   ✗ ⑦ 곳간은 촌장만 — `/인출` 이 거절된다(NPC 마을 = 사람 촌장 없음)  ["마을에서 너무 멉니다. 곳간 앞으로 가십시오."]
+c09p_03.log | e2e-winter.js ||   ✗ ⑤b ★곡식 의뢰가 없으면 납품으로 안 받는다("그런 의뢰가 없다" — 장부 정본) — 겨울 몫 갈래 0(손의 곡식 그대로)  {"f0":10,"f1":10,"nt":["마을이 하루 장부를 닫는
+c09p_03.log | e2e-zone-cross.js ||   ✗ ⓡ [한반도 ↔ 중원북] ★10번 왕복 — 다리 20개 전부 주 존이 바뀌었다  13/20 ||   ✗ ⓡ5 [한반도 ↔ 중원북] 승격마다 그 소켓에 **첫 pong 이 왔다**(승격 → 첫 pong ms 를 잴 수 있다)  7/20 · 중앙 524ms · 최대 788ms
