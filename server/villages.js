@@ -5013,7 +5013,8 @@ function _t1327Bfs(ta, ax, ay, bx, by, x0, y0, x1, y1) {   // 칸 (ax,ay) → (b
   const out = []; for (let c = g; c !== -1; c = prev[c]) out.push([x0 + (c % W), y0 + ((c / W) | 0)]);
   return out.reverse();
 }
-function _t1327Finish(J, nodesP) {
+function _t1327Finish(J, nodesP) { const g = _t1327FinishG(J, nodesP, null); let r = g.next(); while (!r.done) r = g.next(); return r.value; }   // ★[T1492] 생성기를 한 번에(종전 그대로)
+function* _t1327FinishG(J, nodesP, Y) {   // ★[T1492] 생성기 — Y 가 있으면(T1492 켬 판정의 한 번 훑기) 이음 하나마다 몫을 본다(무게 64)
   const ta = J.ta, C = (cx, cy) => ({ x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }), cl = (v) => Math.floor(v / SZ);
   _t1327St.finish++;
   const raw = [{ x: J.x0, y: J.y0, c: [cl(J.x0), cl(J.y0)] }];
@@ -5021,6 +5022,7 @@ function _t1327Finish(J, nodesP) {
   raw.push({ x: J.x1, y: J.y1, c: [cl(J.x1), cl(J.y1)] });
   const out = [{ x: raw[0].x, y: raw[0].y }];
   for (let i = 1; i < raw.length; i++) {
+    if (Y && RoadRule.yo(Y, 64)) yield 0;
     const a = raw[i - 1], b = raw[i];
     if (_t1327Clear(ta, a, b)) { out.push({ x: b.x, y: b.y }); continue; }
     let cells = null;
@@ -10469,6 +10471,12 @@ function _t1440RouteTemp(piece, x0, y0, x1, y1, M, bound) {   // 그 조각을 �
 const T1466_ROAD_FAST = (() => { const v = (typeof process !== 'undefined' && process.env && process.env.T1466_ROAD_FAST) || ''; return (T1440_ROAD_RULE && v && v !== '0') ? (v === '1' ? 'ad' : v) : ''; })();   // '1' = 고른 팔(㉮ + ㉱) · 그 밖 = 팔 글자(재기 — a · d · c · n)
 let _t1466Gv = 0;   // ★[T1466] 지형 판(칸 없는 무효화 · 도랑 — 판정 메모가 본다)
 const _t1466S = { multi: 0, pops: 0, cpu: 0, slices: 0, targets: 0, reach: 0, fin: 0, alloc: 0, free: 0 };
+// ═══ ★★[T1492 2026-11-30 · 재민 판정 79 · T1466 회부 1] 판정이 틱을 막지 않게 — 손잡이 `T1492_ROAD_SLICE`('1' 만 켬 · 끔 기본 · T1440 · T1466 켬 위에서만 뜻) ═══
+//   켬 = 판정(`job.slice`)의 덩어리가 몫 안에서 선다(RoadRule 생성기 — 줄 당기기 · 끊김 보기 · 칸 A* · 한 번 훑기 과녁마다 몸 칸 길) · 같은 판정 안 셈 기억 ·
+//     도는 도중 구조물 표가 바뀌면 바뀐 곳에 안 닿는 셈을 넘기고 다시 세운다(`RoadRule.judgeRebegin`) · 지형 판이 바뀌면 처음부터. 답은 끔과 같다(하네스 ①).
+//   끔 = 생성기를 한 번에 끝까지(종전 차례 · 종전 값 — 끈 판 같음).
+const T1492_ROAD_SLICE = !!T1466_ROAD_FAST && (typeof process !== 'undefined' && process.env && process.env.T1492_ROAD_SLICE === '1');
+const _t1492S = { restart: 0, restartAll: 0, finSlices: 0 };
 const _T1466_DX = [1, -1, 0, 0, 1, 1, -1, -1], _T1466_DY = [0, 0, 1, -1, 1, -1, 1, -1], _T1466_W = [100, 100, 100, 100, 140, 140, 140, 140];   // = path-core DIRS8 차례 · ORTHO 100 · DIAG 140
 let _t1466Pool = null;
 function _t1466Buf(N, S, steal) {
@@ -10588,7 +10596,25 @@ function t1466MultiStep(S, budgetMs, head) {
   if (S.ph === 3) _t1466Release(S);
   return S.ph === 3;
 }
+//   ★[T1492] 과녁 하나의 몸 칸 길 — T1466 phase 2 그 글자(생성기 · Y 없으면 한 번에 — 끔 그대로) · 끊김 보기 기억 = 판정 하나 · 걸음 물건마다(`S.fm` — RoadRule 이 켬에서 단다)
+function* _t1466FinG(S, R, ta, t, nodes, Y) {
+  const A = t.rev ? t : S.src, B = t.rev ? S.src : t;
+  let pts;
+  if (S.defer) pts = [{ x: A.x, y: A.y }].concat(nodes.map((q) => ({ x: q.x * DIST_STEP * SZ + R.half * SZ, y: q.y * DIST_STEP * SZ + R.half * SZ })), [{ x: B.x, y: B.y }]);   // ★[T1466 ㉰] 거리만 — 코스 칸 가운데를 이은 줄(몸 칸 잇기 · 줄 검사 없음 · 길 칸은 그 쌍의 다음 출발이 판다)
+  else {
+    const J0 = { x0: A.x, y0: A.y, x1: B.x, y1: B.y, half: R.half, ta: T1327_ROUTE_FIX ? ta : undefined };
+    if (S.astar && T1440_ROAD_RULE && T1327_ROUTE_FIX && ta && ta.edgeBlk) {   // ★[T1466 ㉱] = `_routeFinish` 켬 갈래 그대로(몸 칸 잇기 → 막힌 이음 고치기) — 다만 고치기 앞에 뻔한 떨어짐을 먼저 본다
+      const f = yield* _t1327FinishG(J0, nodes, Y), blkF = (cx, cy) => ta.isBlocked(cx, cy);
+      const fm = S.fm ? (S.fm.get(S.M) || S.fm.set(S.M, new Map()).get(S.M)) : null;
+      pts = (yield* RoadRule.fixDoomedG(f, blkF, ta.edgeBlk, S.M, Y, fm)) ? null : (yield* RoadRule.fixRouteG(f, blkF, ta.edgeBlk, Y, fm));
+      if (!pts) S.doom = (S.doom | 0) + 1;
+    } else pts = _routeFinish(J0, nodes);
+    if (pts && !RoadRule.clearRoute(pts, null, S.M)) pts = null;   // = `_t1440RouteTemp` 의 줄 검사(못 잇는 이음이 그 걸음의 막힘을 지나면 길이 없다)
+  }
+  return pts;
+}
 function _t1466Run(S, c0, budgetMs) {
+  if (S.slice) { const Y = S.Y || (S.Y = { c0: 0, b: 0, n: 0 }); Y.c0 = c0; Y.b = budgetMs; Y.n = 0; }   // ★[T1492] 몫 시계(과녁마다 몸 칸 길 생성기가 읽는다)
   const R = ensureRouteGrid();
   if (!R) { for (const t of S.tgts) if (!S.out.has(t.id)) S.out.set(t.id, null); S.ph = 3; return; }
   const { gw, gh, ta } = R, N = gw * gh, isBlk = _routeIsBlk(R, null);
@@ -10622,7 +10648,7 @@ function _t1466Run(S, c0, budgetMs) {
     S.dd = [];
     S.ph = 1;
   }
-  if ((S.ph === 1 || S.ph === 2) && S.b.owner !== S) { S.b = null; S.ph = 0; S.pops = 0; return _t1466Run(S, c0, budgetMs); }   // 버퍼를 되찾겼다 — 처음부터
+  if ((S.ph === 1 || S.ph === 2) && S.b.owner !== S) { S.b = null; S.ph = 0; S.pops = 0; S.fg = null; S.ft = null; return _t1466Run(S, c0, budgetMs); }   // 버퍼를 되찾겼다 — 처음부터(★[T1492] 선 과녁도)
   if (S.b) S.b.t = _t1026Seq;
   if (S.ph === 1) {
     //   고리 안은 메모를 바로 읽는다(같은 메모 · 빈 칸이면 같은 함수 — `R.blk` 0 → `coarseOpen` · 이웃 잇기 비트 → `_t598EdgeOk` · 칸 값은 칸마다 한 번 셈해 이 탐색 동안 쥔다)
@@ -10712,24 +10738,19 @@ function _t1466Run(S, c0, budgetMs) {
   }
   if (S.ph === 2) {
     const b = S.b, gen = S.gen; let k = 0; const f0 = _t1440Cpu();
-    while (S.fi < S.tgts.length) {
-      if (k++ && budgetMs > 0 && _t1440Cpu() - c0 >= budgetMs) { S.fcpu = (S.fcpu || 0) + _t1440Cpu() - f0; return; }
-      const t = S.tgts[S.fi++]; if (S.out.has(t.id)) continue;
-      if (t.ti < 0 || b.st[t.ti] !== gen || b.pos[t.ti] >= 0) { S.out.set(t.id, null); continue; }   // 그 성분 밖(못 닿음)
-      const nodes = []; for (let v = t.ti; v >= 0; v = b.came[v]) nodes.push({ x: v % gw, y: (v / gw) | 0 });
-      if (!t.rev) nodes.reverse();   // 열쇠 앞 마을 → 뒤 마을(떠나는 마을이 앞이면 뒤집는다 · 아니면 그대로가 목적 → 떠나는 마을)
-      const A = t.rev ? t : S.src, B = t.rev ? S.src : t;
-      let pts;
-      if (S.defer) pts = [{ x: A.x, y: A.y }].concat(nodes.map((q) => ({ x: q.x * DIST_STEP * SZ + R.half * SZ, y: q.y * DIST_STEP * SZ + R.half * SZ })), [{ x: B.x, y: B.y }]);   // ★[T1466 ㉰] 거리만 — 코스 칸 가운데를 이은 줄(몸 칸 잇기 · 줄 검사 없음 · 길 칸은 그 쌍의 다음 출발이 판다)
-      else {
-        const J0 = { x0: A.x, y0: A.y, x1: B.x, y1: B.y, half: R.half, ta: T1327_ROUTE_FIX ? ta : undefined };
-        if (S.astar && T1440_ROAD_RULE && T1327_ROUTE_FIX && ta && ta.edgeBlk) {   // ★[T1466 ㉱] = `_routeFinish` 켬 갈래 그대로(몸 칸 잇기 → 막힌 이음 고치기) — 다만 고치기 앞에 뻔한 떨어짐을 먼저 본다
-          const f = _t1327Finish(J0, nodes), blkF = (cx, cy) => ta.isBlocked(cx, cy);
-          pts = RoadRule.fixDoomed(f, blkF, ta.edgeBlk, S.M) ? null : RoadRule.fixRoute(f, blkF, ta.edgeBlk);
-          if (!pts) S.doom = (S.doom | 0) + 1;
-        } else pts = _routeFinish(J0, nodes);
-        if (pts && !RoadRule.clearRoute(pts, null, S.M)) pts = null;   // = `_t1440RouteTemp` 의 줄 검사(못 잇는 이음이 그 걸음의 막힘을 지나면 길이 없다)
+    const Y = S.slice ? S.Y : null;   // ★[T1492] 켬 — 과녁 하나의 몸 칸 길도 몫 안에서 선다(끔 = 한 번에 · 종전 차례)
+    while (S.fi < S.tgts.length || S.fg) {
+      if (!S.fg) {
+        if (k++ && budgetMs > 0 && _t1440Cpu() - c0 >= budgetMs) { S.fcpu = (S.fcpu || 0) + _t1440Cpu() - f0; return; }
+        const t = S.tgts[S.fi++]; if (S.out.has(t.id)) continue;
+        if (t.ti < 0 || b.st[t.ti] !== gen || b.pos[t.ti] >= 0) { S.out.set(t.id, null); continue; }   // 그 성분 밖(못 닿음)
+        const nodes = []; for (let v = t.ti; v >= 0; v = b.came[v]) nodes.push({ x: v % gw, y: (v / gw) | 0 });
+        if (!t.rev) nodes.reverse();   // 열쇠 앞 마을 → 뒤 마을(떠나는 마을이 앞이면 뒤집는다 · 아니면 그대로가 목적 → 떠나는 마을)
+        S.ft = t; S.fg = _t1466FinG(S, R, ta, t, nodes, Y);
       }
+      const r = S.fg.next();
+      if (!r.done) { _t1492S.finSlices++; S.fcpu = (S.fcpu || 0) + _t1440Cpu() - f0; return; }   // ★[T1492] 몫이 다했다 — 다음 몫에 그 과녁 그 자리부터
+      const t = S.ft, pts = r.value; S.fg = null; S.ft = null;
       _t1466S.reach++; _t1466S.fin++;
       if (S.dd) S.dd.push([t.id, b.d[t.ti], Math.max(Math.abs(t.ti % gw - S.si % gw), Math.abs(((t.ti / gw) | 0) - ((S.si / gw) | 0)))]);
       S.out.set(t.id, pts);
@@ -10851,7 +10872,7 @@ function t1466LandStep(budgetMs) {
     }
     const b = { hk: J.hk, hv: J.hv, pos: J.pos }, S = { hn: J.hn }, d = J.out, done = J.done;
     while (S.hn > 0) {
-      if ((++n & 1023) === 0 && budgetMs > 0 && _t1440Cpu() - c0 >= budgetMs) { J.hn = S.hn; L.cpu += _t1440Cpu() - c0; return false; }
+      if ((++n & (T1492_ROAD_SLICE ? 255 : 1023)) === 0 && budgetMs > 0 && _t1440Cpu() - c0 >= budgetMs) { J.hn = S.hn; L.cpu += _t1440Cpu() - c0; return false; }   // ★[T1492] 켬 = 꺼냄 256 번마다(차가운 칸 꺼냄이 무거워 1,024 번 한 덩어리가 틱을 88 ms 막았다 — 진단 §1)
       const u = _t1466Pop(b, S); done[u] = 1;
       const ux = u % gw, uy = (u / gw) | 0, du = d[u];
       for (let k = 0; k < 8; k++) {
@@ -10944,9 +10965,19 @@ function _t1440Validate(why) {
   return n;
 }
 //   판정 문 — 존(짓기 · 사유지 · 미리보기)과 마을(터 고르기)이 부른다. 흐름은 `road-rule.js` 머리 ④.
-function t1440Judge(piece, meta) { _t1440Flush(); const j = RoadRule.judgeBegin(piece, meta); if (T1466_ROAD_FAST) { j.fast = T1466_ROAD_FAST; j.wv = _t1466Wv(); } return j; }
+function t1440Judge(piece, meta) { _t1440Flush(); const j = RoadRule.judgeBegin(piece, meta); if (T1466_ROAD_FAST) { j.fast = T1466_ROAD_FAST; j.wv = _t1466Wv(); if (T1492_ROAD_SLICE) j.slice = true; } return j; }
 function _t1466Wv() { const RD = state.roads; return ((RD && RD.coarseGen) ? RD.coarseGen() : 0) + ':' + _t1466Gv; }   // ★[T1466] 세계 판 — 칸 값 판(답압 등급) · 지형 판   // ★[T1466] 켬 = 한 번 훑기 판정(`judgeStep` 안 갈래 · `job.fast` = 팔)
-function t1440Step(job, budgetMs) { if (job.phase !== 'done' && RoadRule.stale(job)) { RoadRule.fastFree(job); const j2 = RoadRule.judgeBegin(job.piece, job.meta); Object.assign(job, j2); } const c0 = job.cpu; const r = RoadRule.judgeStep(job, budgetMs); _t1440S.judgeCpu += job.cpu - c0; return r; }
+function t1440Step(job, budgetMs) {
+  if (job.phase !== 'done') {
+    const wvGone = !!job.slice && job.wv !== _t1466Wv();   // ★[T1492] 켬 — 몫 사이에 지형 판(칸 값 판 · 다리 · 도랑)이 바뀌었다 = 처음부터
+    if (wvGone || RoadRule.stale(job)) {
+      RoadRule.fastFree(job);
+      const j2 = (job.slice && !wvGone) ? RoadRule.judgeRebegin(job) : RoadRule.judgeBegin(job.piece, job.meta);   // ★[T1492] 켬 — 바뀐 곳에 안 닿는 셈은 넘긴다
+      Object.assign(job, j2);
+      if (job.slice) { job.fm = j2.fm || null; job.wv = _t1466Wv(); if (wvGone) _t1492S.restartAll++; else _t1492S.restart++; }
+    }
+  }
+  const c0 = job.cpu; const r = RoadRule.judgeStep(job, budgetMs); _t1440S.judgeCpu += job.cpu - c0; return r; }
 //   판정이 구한 새 길을 저장(보호 · 내줌 둘 다 — 통과한 쌍만 · 걸음 5 에서 길이 없으면 null = 그 쌍은 교역 0) · 반환 = 저장한 쌍 수
 function t1440Apply(job) {
   if (!job || job.verdict === 'free' || job._applied) return 0;
@@ -25298,7 +25329,9 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
-  T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE, t1440Touch, t1440Judge, t1440Step, t1440Apply, t1440Flush: () => _t1440Flush(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
+  T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
+  T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
+  t1440Touch, t1440Judge, t1440Step, t1440Apply, t1440Flush: () => _t1440Flush(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   __t1440: { setup: (o) => { for (const n of ['deps', 'world', 'villages', 'byDbId', 'byEcon', 'caravanBodies', 'pathfind', 'dayMs', 'zoneId', 'db', 'roads']) if (o && n in o) state[n] = o[n]; state._distCtx = { ta: o.ta, ZONE: o.ZONE }; state._route = null; state.routeCache = new Map(); _t1440Boot(o.ZONE); },
   route: (...a) => computeRoutePts(...a), getRoute: (a, b) => getRoute(a, b), cells: _t1327Cells, flush: () => _t1440Flush(), validate: (w) => _t1440Validate(w || 'test'), siteCloses: (...a) => _t1440SiteCloses(...a), reroute: (b, p) => _t1440Reroute(b, p), stepPx: (...a) => _t1440StepPx(...a),
   blocked: (...a) => caravanBlockedResponse(...a), walk1182: (...a) => _t1182Walk(...a), setBodyPts: (b, pts) => setBodyPts(b, pts), walkFor: (a, b, ms) => _walkFor(a, b, ms), state: () => state, S: _t1440S, pend: _t1440Pend },
