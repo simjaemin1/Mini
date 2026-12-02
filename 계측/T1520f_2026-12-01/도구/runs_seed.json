@@ -1,0 +1,5 @@
+[
+ {"tag":"SEED_1020","seed":1020,"days":400,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"seedV":0.6}},
+ {"tag":"SEED_7","seed":7,"days":400,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"seedV":0.6}},
+ {"tag":"SEED_42","seed":42,"days":400,"env":{"T1447_PERSON_GRUDGE":"1","T1520_PUNISH_FLOW":"1"},"cfg":{"d0":200,"seedV":0.6}}
+]

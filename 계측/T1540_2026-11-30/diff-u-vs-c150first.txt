@@ -1,0 +1,226 @@
+{"diffTotal":1434145,"leaf":1259090,"shapes":225}
+84624	(안끊음만 1968 · 켠판만 82656)	B[*].data.hut[*]	예 B[b10683].data.hut[0]
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*]._chunkKey	예 CM.chunks[0_56].buildings[vb325974]._chunkKey
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].data.sim	예 CM.chunks[0_56].buildings[vb325974].data.sim
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].floor	예 CM.chunks[0_56].buildings[vb325974].floor
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].id	예 CM.chunks[0_56].buildings[vb325974].id
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].ownerId	예 CM.chunks[0_56].buildings[vb325974].ownerId
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].ownerName	예 CM.chunks[0_56].buildings[vb325974].ownerName
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].sim	예 CM.chunks[0_56].buildings[vb325974].sim
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].type	예 CM.chunks[0_56].buildings[vb325974].type
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].villageId	예 CM.chunks[0_56].buildings[vb325974].villageId
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].x	예 CM.chunks[0_56].buildings[vb325974].x
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].y	예 CM.chunks[0_56].buildings[vb325974].y
+44100	(안끊음만 44100 · 켠판만 0)	CM.chunks[*].buildings[*].data.kind	예 CM.chunks[0_56].buildings[vb325974].data.kind
+41352	(안끊음만 20679 · 켠판만 20673)	CM.chunks[*].buildings[*]	예 CM.chunks[0_56].buildings[b23150]
+41340	(안끊음만 20673 · 켠판만 20667)	B[*]._chunkKey	예 B[b10629]._chunkKey
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].data.floor	예 B[b10629].data.floor
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].dbId	예 B[b10629].dbId
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].floor	예 B[b10629].floor
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].id	예 B[b10629].id
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].ownerId	예 B[b10629].ownerId
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].ownerName	예 B[b10629].ownerName
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].type	예 B[b10629].type
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].x	예 B[b10629].x
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].y	예 B[b10629].y
+20172	(안끊음만 20172 · 켠판만 0)	B[*].data.hut	예 B[b10684].data.hut
+17712	(안끊음만 8856 · 켠판만 8856)	B[*].data.side	예 B[b10683].data.side
+12637		S.walkCache[*].pts[*]	예 S.walkCache[10_11].pts[0] 값 ^ref ↔ 3f3d1ff2bbb8
+10557	(안끊음만 10557 · 켠판만 0)	CM.chunks[*].buildings[*].data.dry	예 CM.chunks[10_23].buildings[vb249273].data.dry
+4284	(안끊음만 2142 · 켠판만 2142)	B[*].data.shelter	예 B[b19032].data.shelter
+3285		S.caravanBodies[*].pts[*]	예 S.caravanBodies[3250].pts[0] 값 ^ref ↔ 80d62572333e
+1441	(안끊음만 0 · 켠판만 1441)	S.routeCache[*][*].x	예 S.routeCache[11_17][0].x
+1441	(안끊음만 0 · 켠판만 1441)	S.routeCache[*][*].y	예 S.routeCache[11_17][0].y
+1348	(안끊음만 1348 · 켠판만 0)	S.bodyExits[*].pts[*]	예 S.bodyExits[p5659].pts[0]
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].cx	예 CM.chunks[10_23].cx
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].cy	예 CM.chunks[10_23].cy
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].mobs	예 CM.chunks[10_23].mobs
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].resources	예 CM.chunks[10_23].resources
+51	(안끊음만 51 · 켠판만 0)	S._ltdByName[*]	예 S._ltdByName[광산1]
+51		S.ledger.vids[*]	예 S.ledger.vids[0] 값 d1 ↔ d4
+51	(안끊음만 0 · 켠판만 51)	S._t1340R.ev[*]	예 S._t1340R.ev[광산1]
+51	(안끊음만 0 · 켠판만 51)	S._t1340R.sv[*]	예 S._t1340R.sv[1]
+44		S.clientPayload[*]	예 S.clientPayload[0] 값 a4d090902322 ↔ fc5548f8b0d6
+44	(안끊음만 44 · 켠판만 0)	S.saveQueue[*]	예 S.saveQueue[0]
+16		S.caravanBodies[*].escorts[*]	예 S.caravanBodies[3243].escorts[0] 값 0c8646388b6f ↔ 60ea07fa470f
+14	(안끊음만 14 · 켠판만 0)	S.clientPayload[*].wx[*]	예 S.clientPayload[2].wx[0]
+13	(안끊음만 13 · 켠판만 0)	P[*]._bxExit	예 P[p1829]._bxExit
+13	(안끊음만 13 · 켠판만 0)	P[*]._huntOn	예 P[p1829]._huntOn
+13	(안끊음만 13 · 켠판만 0)	P[*]._sh	예 P[p1829]._sh
+13	(안끊음만 13 · 켠판만 0)	P[*].behavior	예 P[p1829].behavior
+13	(안끊음만 13 · 켠판만 0)	P[*].color	예 P[p1829].color
+13	(안끊음만 13 · 켠판만 0)	P[*].craftSkill	예 P[p1829].craftSkill
+13	(안끊음만 13 · 켠판만 0)	P[*].equipSlots	예 P[p1829].equipSlots
+13	(안끊음만 13 · 켠판만 0)	P[*].equipment	예 P[p1829].equipment
+13	(안끊음만 13 · 켠판만 0)	P[*].handingOff	예 P[p1829].handingOff
+13	(안끊음만 13 · 켠판만 0)	P[*].hp	예 P[p1829].hp
+13	(안끊음만 13 · 켠판만 0)	P[*].hunger	예 P[p1829].hunger
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.berry	예 P[p1829].inventory.berry
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.fiber	예 P[p1829].inventory.fiber
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.hide	예 P[p1829].inventory.hide
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.meat_raw	예 P[p1829].inventory.meat_raw
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.seed_berry	예 P[p1829].inventory.seed_berry
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.stone	예 P[p1829].inventory.stone
+13	(안끊음만 13 · 켠판만 0)	P[*].inventory.wood	예 P[p1829].inventory.wood
+13	(안끊음만 13 · 켠판만 0)	P[*].isNpc	예 P[p1829].isNpc
+13	(안끊음만 13 · 켠판만 0)	P[*].lastAttackAt	예 P[p1829].lastAttackAt
+13	(안끊음만 13 · 켠판만 0)	P[*].lastDamagedAt	예 P[p1829].lastDamagedAt
+13	(안끊음만 13 · 켠판만 0)	P[*].lastSeen	예 P[p1829].lastSeen
+13	(안끊음만 13 · 켠판만 0)	P[*].maxHp	예 P[p1829].maxHp
+13	(안끊음만 13 · 켠판만 0)	P[*].name	예 P[p1829].name
+13	(안끊음만 13 · 켠판만 0)	P[*].nextDecisionAt	예 P[p1829].nextDecisionAt
+13	(안끊음만 13 · 켠판만 0)	P[*].npcHomeX	예 P[p1829].npcHomeX
+13	(안끊음만 13 · 켠판만 0)	P[*].npcHomeY	예 P[p1829].npcHomeY
+13	(안끊음만 13 · 켠판만 0)	P[*].npcWorkX	예 P[p1829].npcWorkX
+13	(안끊음만 13 · 켠판만 0)	P[*].npcWorkY	예 P[p1829].npcWorkY
+13	(안끊음만 13 · 켠판만 0)	P[*].pid	예 P[p1829].pid
+13	(안끊음만 13 · 켠판만 0)	P[*].pvpEnabled	예 P[p1829].pvpEnabled
+13	(안끊음만 13 · 켠판만 0)	P[*].simCaravan	예 P[p1829].simCaravan
+13	(안끊음만 13 · 켠판만 0)	P[*].simJob	예 P[p1829].simJob
+13	(안끊음만 13 · 켠판만 0)	P[*].targetX	예 P[p1829].targetX
+13	(안끊음만 13 · 켠판만 0)	P[*].targetY	예 P[p1829].targetY
+13	(안끊음만 13 · 켠판만 0)	P[*].thirst	예 P[p1829].thirst
+13	(안끊음만 13 · 켠판만 0)	P[*].tools	예 P[p1829].tools
+13	(안끊음만 13 · 켠판만 0)	P[*].tribeId	예 P[p1829].tribeId
+13	(안끊음만 13 · 켠판만 0)	P[*].tribeName	예 P[p1829].tribeName
+13	(안끊음만 13 · 켠판만 0)	P[*].vp	예 P[p1829].vp
+13	(안끊음만 13 · 켠판만 0)	P[*].vx	예 P[p1829].vx
+13	(안끊음만 13 · 켠판만 0)	P[*].vy	예 P[p1829].vy
+13	(안끊음만 13 · 켠판만 0)	P[*].x	예 P[p1829].x
+13	(안끊음만 13 · 켠판만 0)	P[*].y	예 P[p1829].y
+13	(안끊음만 13 · 켠판만 0)	S.bodyExits[*].cat	예 S.bodyExits[p1829].cat
+13	(안끊음만 13 · 켠판만 0)	S.bodyExits[*].k	예 S.bodyExits[p1829].k
+13	(안끊음만 13 · 켠판만 0)	S.bodyExits[*].pid	예 S.bodyExits[p1829].pid
+13	(안끊음만 13 · 켠판만 0)	S.bodyExits[*].t0	예 S.bodyExits[p1829].t0
+11	(안끊음만 11 · 켠판만 0)	P[*]._t1078Fed	예 P[p1829]._t1078Fed
+11	(안끊음만 11 · 켠판만 0)	P[*].downedAt	예 P[p1829].downedAt
+11	(안끊음만 11 · 켠판만 0)	P[*].isDown	예 P[p1829].isDown
+11	(안끊음만 11 · 켠판만 0)	P[*].kgLedger	예 P[p1829].kgLedger
+11	(안끊음만 11 · 켠판만 0)	S.bodyExits[*].until	예 S.bodyExits[p1829].until
+11	(안끊음만 11 · 켠판만 0)	S.bodyExits[*].untilDay	예 S.bodyExits[p1829].untilDay
+9	(안끊음만 9 · 켠판만 0)	V[*]._bxQ	예 V[0]._bxQ
+6		V[*]._site.bo.dbId	예 V[11]._site.bo.dbId 값 d31620 ↔ d63041
+6		V[*]._site.bo.id	예 V[11]._site.bo.id 값 sb31620 ↔ sb63041
+6	(안끊음만 3 · 켠판만 3)	B[*].data.stone	예 B[b10629].data.stone
+6	(안끊음만 3 · 켠판만 3)	B[*].data.wood	예 B[b10629].data.wood
+6	(안끊음만 6 · 켠판만 0)	B[*].data._camp1079	예 B[b17088].data._camp1079
+4		S.caravanBodies[*]._t661.path	예 S.caravanBodies[3255]._t661.path 값 acce7633c410 ↔ b9ac74b459f1
+4		S.econV2.WEATHER_KINDS[*].mult	예 S.econV2.WEATHER_KINDS[0].mult 값 ^ref ↔ f90d2feaef95
+3	(안끊음만 3 · 켠판만 0)	B[*].data._left	예 B[b17089].data._left
+3	(안끊음만 3 · 켠판만 0)	B[*].data.food	예 B[b17089].data.food
+2	(안끊음만 2 · 켠판만 0)	P[*]._lifeAct	예 P[p5659]._lifeAct
+2	(안끊음만 2 · 켠판만 0)	P[*]._lifeActAt	예 P[p5659]._lifeActAt
+2	(안끊음만 2 · 켠판만 0)	P[*]._pathAt	예 P[p5659]._pathAt
+2	(안끊음만 2 · 켠판만 0)	P[*]._pathFor	예 P[p5659]._pathFor
+2	(안끊음만 2 · 켠판만 0)	P[*]._rdK	예 P[p5659]._rdK
+2	(안끊음만 2 · 켠판만 0)	P[*]._rdMul	예 P[p5659]._rdMul
+2	(안끊음만 2 · 켠판만 0)	P[*]._simCloth	예 P[p5659]._simCloth
+2	(안끊음만 2 · 켠판만 0)	P[*]._stCx	예 P[p5659]._stCx
+2	(안끊음만 2 · 켠판만 0)	P[*]._stCy	예 P[p5659]._stCy
+2	(안끊음만 2 · 켠판만 0)	P[*]._stMul	예 P[p5659]._stMul
+2	(안끊음만 2 · 켠판만 0)	P[*]._stuckN	예 P[p5659]._stuckN
+2	(안끊음만 2 · 켠판만 0)	P[*]._stuckPos.at	예 P[p5659]._stuckPos.at
+2	(안끊음만 2 · 켠판만 0)	P[*]._stuckPos.x	예 P[p5659]._stuckPos.x
+2	(안끊음만 2 · 켠판만 0)	P[*]._stuckPos.y	예 P[p5659]._stuckPos.y
+2	(안끊음만 2 · 켠판만 0)	P[*]._t1181Haul.key	예 P[p5659]._t1181Haul.key
+2	(안끊음만 2 · 켠판만 0)	P[*]._t1181Haul.leg	예 P[p5659]._t1181Haul.leg
+2	(안끊음만 2 · 켠판만 0)	P[*]._t1181Haul.n	예 P[p5659]._t1181Haul.n
+2	(안끊음만 2 · 켠판만 0)	P[*]._t1181Haul.source.x	예 P[p5659]._t1181Haul.source.x
+2	(안끊음만 2 · 켠판만 0)	P[*]._t1181Haul.source.y	예 P[p5659]._t1181Haul.source.y
+2	(안끊음만 2 · 켠판만 0)	P[*]._t540DecAt	예 P[p5659]._t540DecAt
+2	(안끊음만 2 · 켠판만 0)	P[*]._t540StepAt	예 P[p5659]._t540StepAt
+2	(안끊음만 2 · 켠판만 0)	P[*]._t670Tk	예 P[p5659]._t670Tk
+2	(안끊음만 2 · 켠판만 0)	P[*]._t670TkX	예 P[p5659]._t670TkX
+2	(안끊음만 2 · 켠판만 0)	P[*]._t670TkY	예 P[p5659]._t670TkY
+2	(안끊음만 2 · 켠판만 0)	P[*]._t791P[*].x	예 P[p5659]._t791P[0].x
+2	(안끊음만 2 · 켠판만 0)	P[*]._t791P[*].y	예 P[p5659]._t791P[0].y
+2	(안끊음만 2 · 켠판만 0)	P[*]._t791Pn	예 P[p5659]._t791Pn
+2	(안끊음만 2 · 켠판만 0)	P[*]._t791Px	예 P[p5659]._t791Px
+2	(안끊음만 2 · 켠판만 0)	P[*]._t791Py	예 P[p5659]._t791Py
+2	(안끊음만 2 · 켠판만 0)	P[*]._wornAt	예 P[p5659]._wornAt
+2	(안끊음만 2 · 켠판만 0)	P[*].npcBedX	예 P[p5659].npcBedX
+2	(안끊음만 2 · 켠판만 0)	P[*].npcBedY	예 P[p5659].npcBedY
+2	(안끊음만 2 · 켠판만 0)	P[*].path	예 P[p5659].path
+2	(안끊음만 2 · 켠판만 0)	P[*].pathIndex	예 P[p5659].pathIndex
+2	(안끊음만 2 · 켠판만 0)	P[*].simLonOff	예 P[p5659].simLonOff
+2	(안끊음만 2 · 켠판만 0)	P[*].simVillageId	예 P[p5659].simVillageId
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].L	예 S.bodyExits[p5659].L
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].cum	예 S.bodyExits[p5659].cum
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].d0	예 S.bodyExits[p5659].d0
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].len	예 S.bodyExits[p5659].len
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].ppd	예 S.bodyExits[p5659].ppd
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].prog	예 S.bodyExits[p5659].prog
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].segIdx	예 S.bodyExits[p5659].segIdx
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].t765	예 S.bodyExits[p5659].t765
+2	(안끊음만 2 · 켠판만 0)	S.bodyExits[*].vid	예 S.bodyExits[p5659].vid
+1		V[*].econ._near20[*]._near20[*]._near20[*]._near20	예 V[0].econ._near20[0]._near20[1]._near20[1]._near20 값 043b31038867 ↔ a73b1e51fef3
+1		V[*].econ._near20[*]._near20[*]._near20[*]._weather	예 V[0].econ._near20[0]._near20[1]._near20[1]._weather 값 c172bb6ee172 ↔ a5247c8ff113
+1	(안끊음만 1 · 켠판만 0)	P[*]._esk	예 P[p5659]._esk
+1		S._route.came	예 S._route.came 값 680c91db22dc ↔ 68298f2d381e
+1		S._route.g	예 S._route.g 값 fd94d2cf9896 ↔ 68298f2d381e
+1	(안끊음만 1 · 켠판만 0)	S._route.sc.came	예 S._route.sc.came
+1	(안끊음만 1 · 켠판만 0)	S._route.sc.g	예 S._route.sc.g
+1	(안끊음만 1 · 켠판만 0)	S._route.sc.gen	예 S._route.sc.gen
+1	(안끊음만 1 · 켠판만 0)	S._route.sc.h	예 S._route.sc.h
+1	(안끊음만 1 · 켠판만 0)	S._route.sc.stamp	예 S._route.sc.stamp
+1	(안끊음만 1 · 켠판만 0)	S._route.sc.w	예 S._route.sc.w
+1		S._route.stamp	예 S._route.stamp 값 ^ref ↔ 68298f2d381e
+1	(안끊음만 1 · 켠판만 0)	S._walkJobs	예 S._walkJobs
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.광산2	예 S.econ.t932Stat.byV.광산2
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.광산3	예 S.econ.t932Stat.byV.광산3
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.광산4	예 S.econ.t932Stat.byV.광산4
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.광산5	예 S.econ.t932Stat.byV.광산5
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.광산6	예 S.econ.t932Stat.byV.광산6
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.광산7	예 S.econ.t932Stat.byV.광산7
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.어촌1	예 S.econ.t932Stat.byV.어촌1
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.어촌14	예 S.econ.t932Stat.byV.어촌14
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.임업1	예 S.econ.t932Stat.byV.임업1
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byV.임업2	예 S.econ.t932Stat.byV.임업2
+1	(안끊음만 1 · 켠판만 0)	S.econ.t932Stat.byYear.0	예 S.econ.t932Stat.byYear.0
+1		S.econ.t932Stat.days	예 S.econ.t932Stat.days 값 d33 ↔ d0
+1		S.econ.t932Stat.idle	예 S.econ.t932Stat.idle 값 d20 ↔ d0
+1		S.econ.t932Stat.left	예 S.econ.t932Stat.left 값 d21 ↔ d0
+1		S.econ.t932Stat.pop	예 S.econ.t932Stat.pop 값 d371 ↔ d0
+1		S.econ.t932Stat.smiths	예 S.econ.t932Stat.smiths 값 d37 ↔ d0
+1		S.ledger.rumorStats.gen	예 S.ledger.rumorStats.gen 값 d2 ↔ d1
+1		S.ledger.rumorStats.hits	예 S.ledger.rumorStats.hits 값 d3955 ↔ d0
+1		S.ledger.rumorStats.misses	예 S.ledger.rumorStats.misses 값 d51 ↔ d0
+1		S.ledger.rumorStats.nodes	예 S.ledger.rumorStats.nodes 값 d51 ↔ d0
+1		S.ledger.rumorStats.walks	예 S.ledger.rumorStats.walks 값 d51 ↔ d0
+1		S.ledger.stats.byType.BUILT	예 S.ledger.stats.byType.BUILT 값 d441 ↔ d0
+1		S.ledger.stats.byType.FIRST_GOODS	예 S.ledger.stats.byType.FIRST_GOODS 값 d340 ↔ d0
+1		S.ledger.stats.byType.PRICE_DROP	예 S.ledger.stats.byType.PRICE_DROP 값 d1435 ↔ d0
+1		S.ledger.stats.byType.PRICE_SPIKE	예 S.ledger.stats.byType.PRICE_SPIKE 값 d1388 ↔ d0
+1		S.ledger.stats.byType.SEASON_CHANGE	예 S.ledger.stats.byType.SEASON_CHANGE 값 d51 ↔ d0
+1		S.ledger.stats.byType.STOCK_GLUT	예 S.ledger.stats.byType.STOCK_GLUT 값 d1576 ↔ d0
+1		S.ledger.stats.byType.STOCK_SHORTAGE	예 S.ledger.stats.byType.STOCK_SHORTAGE 값 d1351 ↔ d0
+1		S.ledger.stats.byType.WEATHER	예 S.ledger.stats.byType.WEATHER 값 d97 ↔ d0
+1		S.ledger.stats.chronicled	예 S.ledger.stats.chronicled 값 d3141 ↔ d0
+1		S.ledger.stats.days	예 S.ledger.stats.days 값 d150 ↔ d0
+1		S.ledger.stats.emitted	예 S.ledger.stats.emitted 값 d6679 ↔ d0
+1		S.ledger.stats.reqClosed	예 S.ledger.stats.reqClosed 값 d719 ↔ d0
+1		S.ledger.stats.reqNoPay	예 S.ledger.stats.reqNoPay 값 d1067 ↔ d0
+1		S.ledger.stats.reqOpened	예 S.ledger.stats.reqOpened 값 d860 ↔ d0
+1		S.ledger.stats.reqRevalidated	예 S.ledger.stats.reqRevalidated 값 d70 ↔ d0
+1		S.ledger.stats.reqShrunk	예 S.ledger.stats.reqShrunk 값 d7 ↔ d0
+1		S.roads._S.sent	예 S.roads._S.sent 값 f80280249899 ↔ da39a3ee5e6b
+1		Z.harvestedSeeds	예 Z.harvestedSeeds 값 d536e776a7cd ↔ 780de9dd4b35
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._near20[*]._near20[*]._weather.mult.fertility	예 V[0].econ._near20[0]._near20[1]._weather.mult.fertility
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._near20[*]._near20[*]._weather.mult.game	예 V[0].econ._near20[0]._near20[1]._weather.mult.game
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._near20[*]._weather.mult.fertility	예 V[0].econ._near20[0]._weather.mult.fertility
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._near20[*]._weather.mult.game	예 V[0].econ._near20[0]._weather.mult.game
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._weather.mult.fertility	예 V[0].econ._weather.mult.fertility
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._weather.mult.game	예 V[0].econ._weather.mult.game
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._weather.mult.water	예 V[0].econ._weather.mult.water
+1	(안끊음만 0 · 켠판만 1)	V[*].econ._weather.mult.wood	예 V[0].econ._weather.mult.wood
+1	(안끊음만 0 · 켠판만 1)	S._t1340R.P	예 S._t1340R.P
+1	(안끊음만 0 · 켠판만 1)	S._t1340R.at	예 S._t1340R.at
+1	(안끊음만 0 · 켠판만 1)	S._t1340R.npc	예 S._t1340R.npc
+1	(안끊음만 0 · 켠판만 1)	S._t1340R.npcById	예 S._t1340R.npcById
+1	(안끊음만 0 · 켠판만 1)	S._t1340Restamp	예 S._t1340Restamp
+1	(안끊음만 0 · 켠판만 1)	keepStat.in.cap	예 keepStat.in.cap
+1	(안끊음만 0 · 켠판만 1)	keepStat.in.day	예 keepStat.in.day
+1	(안끊음만 0 · 켠판만 1)	keepStat.in.ed	예 keepStat.in.ed
+1	(안끊음만 0 · 켠판만 1)	keepStat.in.miss	예 keepStat.in.miss
+1	(안끊음만 0 · 켠판만 1)	keepStat.in.near	예 keepStat.in.near
+1	(안끊음만 0 · 켠판만 1)	keepStat.in.nearMiss	예 keepStat.in.nearMiss

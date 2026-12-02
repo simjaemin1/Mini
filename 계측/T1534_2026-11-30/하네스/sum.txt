@@ -1,0 +1,13 @@
+test-body-fields code=0 sec=1 
+test-coll-grid code=0 sec=22 === 결과: 20 PASS / 0 FAIL ===
+test-harness-lint code=0 sec=84 
+test-hp-src code=0 sec=3 
+test-lon-day code=0 sec=1 
+test-t1495-beast-why code=0 sec=15 17 통과 · 0 실패
+test-t1534-beast-sparse code=0 sec=36 22 통과 · 0 실패
+test-t1393-hunt-chase code=0 sec=6 10 통과 · 0 실패
+test-t1416-hunt-body2 code=0 sec=185 13 통과 · 0 실패
+test-t1429-hunt-body3 code=0 sec=49 8 통과 · 0 실패
+test-t1439-call-carry code=0 sec=1 9 통과 · 0 실패
+test-t1461-beast-unseen code=0 sec=187 === 23건 중 PASS 23 · FAIL 0 ===
+test-t1294-perf code=0 sec=3 === T1294 성능 자리 14 통과 · 0 실패 ===

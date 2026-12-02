@@ -19,7 +19,8 @@
     "zone.js:_t671Shape",
     "villages.js:spawnOneNpc",
     "villages.js:_xzMakeBody",
-    "bandits.js:syncBodies"
+    "bandits.js:syncBodies",
+    "villages.js:_t1544Spawn"
   ],
   "표 못 받는 몸(캐나디아 · 사람 · 마을 밖 도적 — 표 조건 `!canadiaVillage` · `_t316WalkAlways`)": [
     "zone.js:syncCanadiaCaravans",

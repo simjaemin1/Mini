@@ -1,0 +1,110 @@
+{
+ "night": {
+  "ticks": 2330,
+  "cut": 753,
+  "cutTB": 751,
+  "cutOwn": 2,
+  "preMs": 26566,
+  "decMs": 2780.616455078125,
+  "preMsCut": 12274,
+  "decMsCut": 291.0625,
+  "tbMs": {
+   "16": 2330
+  },
+  "ss": {
+   "skip": 1502059,
+   "gap": 961852,
+   "due": 1421,
+   "dusk": 279,
+   "gone": 0,
+   "wake": 963824,
+   "touch": 0,
+   "grant": 803558,
+   "stamp": 285159
+  },
+  "idxRebuilt": 1,
+  "idxKept": 2329,
+  "sepMovers": 3690720,
+  "sepMoved": 0,
+  "sepMovedAsleep": 0,
+  "asleep": 1502059,
+  "asleepChanged": 40591,
+  "chg": {
+   "x": 40512,
+   "y": 36461
+  },
+  "pop": {
+   "players": 3966837,
+   "npcs": 3690720,
+   "human": 0,
+   "caravan": 276117,
+   "war": 0,
+   "bandit": 0,
+   "mob": 1046170
+  },
+  "cutHist": {
+   "16": 694,
+   "17": 40,
+   "18": 5,
+   "19": 2,
+   "20": 1,
+   "21": 3,
+   "22": 2,
+   "25": 1,
+   "27": 1,
+   "28": 2,
+   "40": 2
+  }
+ },
+ "day": {
+  "ticks": 5509,
+  "cut": 2759,
+  "cutTB": 2756,
+  "cutOwn": 3,
+  "preMs": 47058,
+  "decMs": 10259.48388671875,
+  "preMsCut": 44212,
+  "decMsCut": 1246.48388671875,
+  "tbMs": {
+   "16": 5509
+  },
+  "ss": {
+   "skip": 613162,
+   "gap": 3716055,
+   "due": 15208,
+   "dusk": 0,
+   "gone": 0,
+   "wake": 3734865,
+   "touch": 0,
+   "grant": 2239052,
+   "stamp": 420000
+  },
+  "idxRebuilt": 0,
+  "idxKept": 5509,
+  "sepMovers": 8726256,
+  "sepMoved": 0,
+  "sepMovedAsleep": 0,
+  "asleep": 613162,
+  "asleepChanged": 193501,
+  "chg": {
+   "x": 192427,
+   "y": 191012
+  },
+  "pop": {
+   "players": 9381827,
+   "npcs": 8726256,
+   "human": 0,
+   "caravan": 655571,
+   "war": 0,
+   "bandit": 0,
+   "mob": 2473541
+  },
+  "cutHist": {
+   "16": 2681,
+   "17": 62,
+   "18": 11,
+   "19": 4,
+   "22": 1
+  }
+ }
+}

@@ -1,0 +1,13 @@
+test-handoff-body.js
+test-lab-diverge-ctl.js
+test-lab-mining.js
+test-moment-lot.js
+test-slot-keep.js
+test-t1322-verify-night.js
+test-t1399-tok.js
+test-t1405-leave-rare.js
+test-t1415-wakeq.js
+test-t1471-map-gate.js
+test-t969-shelter-day.js
+test-village-boot-mem.js
+test-vil-fast.js

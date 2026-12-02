@@ -1,0 +1,15 @@
+12|N|in_vil_fire 0.050 0.050
+12|N|in_vil_nofire 0.100 0.104
+12|N|in_wild_nofire 0.287 0.298
+12|N|out_vil 0.335 0.348
+12|N|out_wild 0.957 0.994
+1|N|in_vil_fire 0.050 0.050
+1|N|in_vil_nofire 0.098 0.107
+1|N|in_wild_nofire 0.281 0.304
+1|N|out_vil 0.327 0.355
+1|N|out_wild 0.936 1.015
+2|N|in_vil_fire 0.050 0.050
+2|N|in_vil_nofire 0.104 0.109
+2|N|in_wild_nofire 0.297 0.310
+2|N|out_vil 0.346 0.362
+2|N|out_wild 0.990 1.034

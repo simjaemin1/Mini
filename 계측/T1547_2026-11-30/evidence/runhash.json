@@ -1,0 +1,47 @@
+{
+ "mw-obs-1020.json": [
+  "\"runHash\":\"422ed2a2d6b344fd\""
+ ],
+ "mw-obs-42.json": [
+  "\"runHash\":\"84316de57d1b4c0b\""
+ ],
+ "mw-obs-7.json": [
+  "\"runHash\":\"3baa25e68c77e456\""
+ ],
+ "mwA-1020.json": [
+  "\"runHash\":\"16000dc91e1424ff\""
+ ],
+ "mwA-42.json": [
+  "\"runHash\":\"b63345e7856ed5ec\""
+ ],
+ "mwA-7.json": [
+  "\"runHash\":\"7e5db19b2bbc349c\""
+ ],
+ "mwD-1020.json": [
+  "\"runHash\":\"a24e222724a041be\""
+ ],
+ "mwD-42.json": [
+  "\"runHash\":\"d3fd5900eee781ba\""
+ ],
+ "mwD-7.json": [
+  "\"runHash\":\"dcc31d955423a841\""
+ ],
+ "off-bare-1020.json": [
+  "\"runHash\":\"f9fbb2c2ef9b7535\""
+ ],
+ "off-bare-42.json": [
+  "\"runHash\":\"7fb7d68c0e1bcfb2\""
+ ],
+ "off-bare-7.json": [
+  "\"runHash\":\"10bef798dce81dc2\""
+ ],
+ "off-obs-1020.json": [
+  "\"runHash\":\"f9fbb2c2ef9b7535\""
+ ],
+ "off-obs-42.json": [
+  "\"runHash\":\"7fb7d68c0e1bcfb2\""
+ ],
+ "off-obs-7.json": [
+  "\"runHash\":\"10bef798dce81dc2\""
+ ]
+}

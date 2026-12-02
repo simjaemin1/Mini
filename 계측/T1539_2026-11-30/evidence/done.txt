@@ -1,0 +1,13 @@
+off-obs-1020 0 712
+mw-obs-1020 0 763
+off-obs-7 0 769
+mw-obs-7 0 702
+mw-obs-42 0 693
+off-obs-42 0 764
+mwcall-1020 0 743
+mwT-1020 0 759
+mwY-1020 0 830
+off-bare-1020 0 1007
+mw-bare-1020 0 1036
+off-bare-7 0 1052
+off-bare-42 0 1107
