@@ -23296,7 +23296,7 @@ function setupCanadiaVillage(village) {
 
 
 // T1531 stamped checkpoints reattach camps after every zone binding is initialized.
-Bandits.warFinish();
+Bandits.t1544Finish();
 
 // ★★★[T427 ②] 파일 평가 끝 = 기동 끝 — `ZONE_CLOCK_ANCHOR=boot` 이면 여기서부터 게임 시계가 흐른다(끄면 null · 무동작).
 //   ⚠이 줄은 **파일의 마지막 줄**이어야 한다 — 위 어느 타이머 콜백보다 먼저 돈다(콜백은 평가가 끝난 뒤에야 돈다).

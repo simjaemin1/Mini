@@ -2144,7 +2144,8 @@ function _t1382PreSpawn() {
 const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE === '1';
 const _t1544Stat = { packed: 0, spawned: 0, pidSame: 0, bx: 0, skip: {} };
 function _t1544Rows() { try { const B = require('./bandits'); return B.t1544Rows ? B.t1544Rows(state.zoneId) : []; } catch (e) { return []; } }
-function _t1544Pack(p) {   // 몸 하나 → 저장 줄(마을 몸 줄 `_t747Pack` 의 몸 한 줄과 같은 칸 · 같은 꼴)
+function _t1544Pack(p, exact = false) {   // 몸 하나 → 저장 줄(마을 몸 줄 `_t747Pack` 의 몸 한 줄과 같은 칸 · 같은 꼴)
+  if (exact) return [p.pid, Object.fromEntries(Object.keys(p).filter(k => !['ws','_t1145S'].includes(k)).map(k => [k,p[k]])), state.deps.npcs.has(p.pid), require('./home-population').warResidentOf(p), require('./granary-lots').snapshotBody(p), require('./lots').snapshotNpc(p)];
   const C = state._t1340C || _t1340Ctx(Date.now()), o = { $p: p.pid, $at: C.at, npc: !!(state.deps.npcs && state.deps.npcs.has(p.pid)) };
   for (const k of _T747_KEYS) { const x = p[k]; if (x !== undefined && x !== null && !(k === 'oreLedger' && !Object.keys(x).length)) o[k] = _t740Enc(x); }
   const _G = T1133_BAG ? _t748G() : null; if (_G) { const bg = _G.bagDump(p); if (bg) { o._bag = bg; if (p._warPackOf != null) o._packOf = p._warPackOf; } }
@@ -2156,7 +2157,13 @@ function _t1544Pack(p) {   // 몸 하나 → 저장 줄(마을 몸 줄 `_t747Pac
   _t1544Stat.packed++;
   return o;
 }
-function _t1544Spawn(row) {   // 저장 줄 → 그 pid 로 몸을 낳고 그 칸으로 덮는다(마을 몸 복원 `_t747Restore` 의 몸 한 줄과 같은 차례 · 이미 있으면 그 몸)
+function _t1544Spawn(row, exactBody) {   // 저장 줄 → 그 pid 로 몸을 낳고 그 칸으로 덮는다(마을 몸 복원 `_t747Restore` 의 몸 한 줄과 같은 차례 · 이미 있으면 그 몸)
+  if (exactBody) {
+    Object.assign(exactBody, row.$exact); exactBody._t1145S = -1;
+    state.deps.players.set(exactBody.pid, exactBody); BC.w(exactBody, exactBody.x, exactBody.y);
+    if (row.npc) state.deps.npcs.add(exactBody.pid); else state.deps.npcs.delete(exactBody.pid);
+    return exactBody;
+  }
   const P = state.deps && state.deps.players; if (!P || !row || typeof row.$p !== 'string' || !state.deps.spawnNpc) return null;
   let p = P.get(row.$p);
   if (!p) {
@@ -15032,7 +15039,7 @@ function banditHost() {
     t1460Land: (cx, cy, mine) => extractLandParamsApprox(_t1460Mask(state._distCtx.ta, mine), cx, cy, { territory: [] }),   // ★[T1460] 은거지 땅 — 같은 읽개 · 남의 칸(마을 생활권 · 더 가까운 은거지)은 빈 땅으로 본다(도적 층 `T1460_DEN_LAND` 켬에서만 불린다)
     t1533Ratio: (cx, cy) => _t1533Ratio(cx, cy), t1533Hunt: (cx, cy, acc) => _t1533Hunt(cx, cy, acc),   // ★[T1533] 단의 사냥 — 곁 마을 사냥터 남은 몫 · 같이 깎는다(도적 층 `T1533_LOOT_TOOLS` 켬에서만 불린다)
     t1460ScanR: LAND_SCAN_R,   // ★[T1460] 마을 생활권 = 마을 땅 읽개가 훑는 둘레(새 수 0 — 그 수를 내준다)   // ★[T1404 ㉡] 은거지 땅 — 마을 시딩이 쓰는 그 읽개(영토 없는 자리 = 땅 크기 바닥 30 · 도적 층 `T1404_GANG_FORAGE` 켬에서만 불린다)
-    t1544Pack: T1544_BANDIT_SAVE ? _t1544Pack : null, t1544Spawn: T1544_BANDIT_SAVE ? _t1544Spawn : null, t1544VilPids: T1544_BANDIT_SAVE ? () => { const S = new Set(); for (const v of state.villages || []) for (const pid of v.npcPids || []) S.add(pid); return S; } : null,   // ★[T1544] 도적 몸 저장 문(끔 = null — 도적 층이 안 부른다)
+    t1544Pack: (T1544_BANDIT_SAVE || T1517_WAR_SNAP) ? _t1544Pack : null, t1544Spawn: (T1544_BANDIT_SAVE || T1517_WAR_SNAP) ? _t1544Spawn : null, t1544VilPids: (T1544_BANDIT_SAVE || T1517_WAR_SNAP) ? () => { const S = new Set(); for (const v of state.villages || []) for (const pid of v.npcPids || []) S.add(pid); return S; } : null,   // ★[T1544] 도적 몸 저장 문(끔 = null — 도적 층이 안 부른다)
     t1459Ground: state.deps && state.deps.t1459Ground, t1459GroundHas: state.deps && state.deps.t1459GroundHas, t1459GroundLife: state.deps && state.deps.t1459GroundLife, t1459Now: () => Date.now(), t1459Viewer: (x, y) => !!(state.deps && state.deps.anyViewerNear && state.deps.anyViewerNear({ x, y }, 800)), t1459Cell: (cx, cy) => ({ b: _warBlockedCell(cx, cy), l: _warRectHas(cx, cy) || _warRockCell(cx, cy) || _warTreeCell(cx, cy), c: _warRectHas(cx, cy) || _warTreeCell(cx, cy) }),   // ★[T1459] 존 위 싸움 — 보는 사람 곁인가(전쟁 화살 그 반경) · 칸 술어(전쟁 층 `_warWorld` 그 셋)   // ★[T1459] 버린 짐 더미의 남은 몫 → 존 땅 꾸러미(정본 낙하 문) · 있나 · 10분 청소 시한(도적 층 — `T1459_LOOT_GROUND` 켬에서만 불린다)
     t1104Ppd: _t1079Ppd, t1104Walk: _t1104Walk, t1104Join: _t1104Join, t1104Release: _t1104Release, t1104Draft: _t1104Draft, t1104Fall: _t1104Fall, t1104Load: _t1104Load, t1104Store: _t1104Store,   // ★[T1104] 약탈 · 토벌 걸음 문(도적 층 — `T1104_BANDIT_WALK` 켬에서만 불린다)
     t1147Pick: _t1147Pick, t1147Stat: () => _t1147Stat,   // ★[T1147] 불행 이탈 받는 곳(둘레 여럿 · 더 행복 · 자리)
@@ -25138,7 +25145,7 @@ function _warSnapBindings() {
     setPref: (m) => { _t1167Pref.clear(); for (const [k, v] of m) _t1167Pref.set(k, v); }
   };
 }
-function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || require('./bandits').warNeedsCheckpoint()); }
+function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || require('./bandits').t1544NeedsCheckpoint()); }
 function _warSnapPack() { return T1517_WAR_SNAP ? require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now()) : null; }
 function _warSnapRestore(snapshot) {
   if (!PathCore) PathCore = require('../sim/path-core');

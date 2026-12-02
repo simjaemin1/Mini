@@ -8,7 +8,7 @@ process.env.T1078_BANDIT_ALL = '1';
 const F = require('./lib-war-snap-fixture'), Graph = require('../server/war-snapshot');
 const B = require('../server/bandits'), V = require('../server/villages');
 function check(name, fn) { fn(); console.log('✓ '+name); }
-try { assert.strictEqual(typeof B.warSnapshot, 'function', 'exact bandit owner snapshot API'); } catch(e) { console.error('✗ exact bandit owner snapshot API'); throw e; }
+try { assert.strictEqual(typeof B.t1544Checkpoint, 'function', 'exact bandit owner snapshot API'); } catch(e) { console.error('✗ exact bandit owner snapshot API'); throw e; }
 const dbFile = require.resolve('../server/zone-local-db'), prior = require.cache[dbFile];
 const db = { getBanditState: () => ({ data: JSON.stringify({ seq: 17, denSeq: 4, dens: [{id:1,cx:300,cy:300}], gangs: [15,16].map(id => ({id,camp:{cx:id*10,cy:300},n:4,born:603,t1079:1})), stats:{} }), day:400 }), upsertBanditState(){} };
 require.cache[dbFile] = { id: dbFile, filename: dbFile, loaded:true, exports:db };
@@ -27,10 +27,10 @@ try {
     const input=JSON.parse(fs.readFileSync(process.argv[3])),b=F.create(42,{saved:input});camps=makeCamps();V.banditHost=()=>hostFor(b);
     b.deps.moveSpeed=1;b.deps.players.clear();b.deps.npcs.clear();for(const v of b.villages)v.npcPids=[];
     b.at(()=>require('../server/war-snapshot-host').prepareBodies(input.snapshot,b.H.state));b.at(()=>b.H._warSnapRestore(input.snapshot));
-    const n=spawned;B.init();assert(B.warFinish()&&B.warReady());assert.strictEqual(spawned,n,'cold owner rebind spawns zero');
+    const n=spawned;B.init();assert(B.t1544Finish()&&B.t1544Ready());assert.strictEqual(spawned,n,'cold owner rebind spawns zero');
     assert.deepStrictEqual(sem(b.at(()=>b.H._warSnapPack())),v8.deserialize(fs.readFileSync(process.argv[3]+'.expected')),'fresh process movement graph exact');
-    const R=B.warSnapshot().state,walkers=[...b.H.state.bodyExits.values()];
-    const proof={road:R.ROAD.length,roadBodies:R.ROAD.reduce((n,r)=>n+r.pids.length,0),walk:R.WALK.length,walkBodies:R.WALK.filter(r=>r.pid).length,sups:R.SUPS.length,supBodies:R.SUPS.reduce((n,r)=>n+r.pids.length,0),progress:walkers.filter(r=>r.prog>0).length,polylines:walkers.filter(r=>Array.isArray(r.pts)&&r.cum instanceof Float64Array).length,callbacks:{loot:typeof b.world.onBanditLoot,meet:typeof b.world.banditMeet},ownerReady:B.warReady()};
+    const R=B.t1544Checkpoint().state,walkers=[...b.H.state.bodyExits.values()];
+    const proof={road:R.ROAD.length,roadBodies:R.ROAD.reduce((n,r)=>n+r.pids.length,0),walk:R.WALK.length,walkBodies:R.WALK.filter(r=>r.pid).length,sups:R.SUPS.length,supBodies:R.SUPS.reduce((n,r)=>n+r.pids.length,0),progress:walkers.filter(r=>r.prog>0).length,polylines:walkers.filter(r=>Array.isArray(r.pts)&&r.cum instanceof Float64Array).length,callbacks:{loot:typeof b.world.onBanditLoot,meet:typeof b.world.banditMeet},ownerReady:B.t1544Ready()};
     assert(proof.road&&proof.roadBodies&&proof.walkBodies&&proof.supBodies&&proof.progress&&proof.polylines);
     assert.strictEqual(proof.callbacks.loot,'function');assert.strictEqual(proof.callbacks.meet,'function');
     const before=walkers.reduce((n,r)=>n+r.prog,0);b.setNow(b.now()+1000/30);b.at(()=>b.H.tickBodyExits(b.now()));assert([...b.H.state.bodyExits.values()].reduce((n,r)=>n+r.prog,0)>before,'cold native walk continues from saved progress');
@@ -44,7 +44,7 @@ try {
   const road=B._t1391Probe.form(a.villages[0],3,a.world.day,'T1531 native movement fixture');assert(road,'native departing gang');
   for(const v of a.villages){v.econ._banditRisk=0.8;v.econ.counts={warrior:v.econ.npcs.length};}
   B._t1039Probe.daily(a.world.day);
-  const moving=B.warSnapshot().state;
+  const moving=B.t1544Checkpoint().state;
   assert(moving.ROAD.length&&moving.ROAD[0].pids.length,'nonempty native ROAD with embodied people');
   assert(moving.WALK.length&&moving.WALK[0].pid,'nonempty native WALK with embodied person');
   assert(moving.SUPS&&moving.SUPS.length&&moving.SUPS[0].pids.length,'nonempty native SUPS with embodied people');
@@ -55,7 +55,7 @@ try {
   assert.strictEqual(snapshot.complete,true);
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'t1531-bandit-cold-'));
   try {const file=path.join(temp,'checkpoint.json');fs.writeFileSync(file,JSON.stringify({day:a.world.day,now:a.now(),econs:a.villages.map(v=>a.H.serializeEcon(v.econ)),snapshot}));fs.writeFileSync(file+'.expected',v8.serialize(expected));const r=cp.spawnSync(process.execPath,[__filename,'--cold',file],{env:process.env,encoding:'utf8',timeout:30000});assert.strictEqual(r.status,0,r.stderr);assert(r.stdout.includes('PASS native cold ROAD/WALK/SUPS'),'actual child cold boundary exposed');console.log(r.stdout.trim().split('\n').at(-1));}finally{fs.rmSync(temp,{recursive:true,force:true});}
-  const source=B.warSnapshot();assert.strictEqual([...source.state.bodies.values()].flat().length,8);
+  const source=B.t1544Checkpoint();assert.strictEqual([...source.map.values()].flat().length,8);
   const before=[...a.deps.players.keys()], count=before.length;
   const aIds=before.filter(id=>a.deps.players.get(id).simJob==='bandit');
   const b=F.create(42,{saved:{day:a.world.day,now:a.now(),econs:a.villages.map(v=>a.H.serializeEcon(v.econ))}});camps=makeCamps();V.banditHost=()=>hostFor(b);
@@ -67,7 +67,7 @@ try {
   assert.deepStrictEqual([...b.deps.players.keys()],before,'full original PID and player order');
   assert.deepStrictEqual([...b.deps.npcs],[...a.deps.npcs],'full NPC order');
   const n=spawned;B.init();assert.strictEqual(spawned,n,'stamped boot waits without legacy remuster');
-  assert.strictEqual(B.warFinish(),true);assert.strictEqual(spawned,n,'canonical rebind draws/spawns zero');
+  assert.strictEqual(B.t1544Finish(),true);assert.strictEqual(spawned,n,'canonical rebind draws/spawns zero');
   assert.deepStrictEqual(sem(b.at(()=>b.H._warSnapPack())),expected,'entire extended graph equality, no field exclusions besides clock origin');
   assert.deepStrictEqual(B.t1039().bodies.flatMap(x=>x[1]),aIds);
   const g=B.gangs()[0],P=camps.get(g.id),priorFood=P.pile.data.food;g.food+=3;assert.strictEqual(P.pile.data.food,priorFood+3,'food accessor binds canonical pile');g.arms.weapon=7;assert.strictEqual(P.pile.data.weapon,7,'arms proxy binds canonical pile');
@@ -75,23 +75,23 @@ try {
   b.war.WARS.length=0;b.H.state.warBodies.clear();
   assert.strictEqual(b.H._warSnapNeedsAtomic(),true,'bandit owner keeps the atomic checkpoint after war termination');
   const afterWar=b.at(()=>b.H._warSnapPack());assert(afterWar,'bandit bodies keep their stamp without active wars');
-  assert.strictEqual(B.warNeedsCheckpoint(),true);
+  assert.strictEqual(B.t1544NeedsCheckpoint(),true);
   const c=F.create(42,{saved:{day:b.world.day,now:b.now(),econs:b.villages.map(v=>b.H.serializeEcon(v.econ))}});c.deps.moveSpeed=1;camps=makeCamps();V.banditHost=()=>hostFor(c);
   c.deps.players.clear();c.deps.npcs.clear();for(const v of c.villages)v.npcPids=[];c.at(()=>require('../server/war-snapshot-host').prepareBodies(afterWar,c.H.state));
-  c.at(()=>c.H._warSnapRestore(afterWar));const endSpawns=spawned;B.init();assert.strictEqual(B.warFinish(),true);assert.strictEqual(spawned,endSpawns);
+  c.at(()=>c.H._warSnapRestore(afterWar));const endSpawns=spawned;B.init();assert.strictEqual(B.t1544Finish(),true);assert.strictEqual(spawned,endSpawns);
   assert.deepStrictEqual(sem(c.at(()=>c.H._warSnapPack())),sem(afterWar),'war termination then save/restart retains the complete owner graph');
   const departing=B.gangs()[0];departing.n=0;c.at(()=>B._t1039Probe.daily(c.world.day));
-  assert(B.warSnapshot().state.t1079P.size>B.warSnapshot().links.length,'native gang termination leaves a retained camp');
-  const zero=c.at(()=>c.H._warSnapPack()),bn=zero.graph.nodes[zero.graph.nodes[zero.graph.root.r].v.find(([k])=>k==='bandits')[1].r];bn.v.find(([k])=>k==='dice')[1]=0;zero.sha256=require('crypto').createHash('sha256').update(JSON.stringify(zero.graph)).digest('hex');
+  assert(B.t1544Checkpoint().state.t1079P.size>B.t1544Checkpoint().links.length,'native gang termination leaves a retained camp');
+  const zero=c.at(()=>c.H._warSnapPack()),bn=zero.graph.nodes[zero.graph.nodes[zero.graph.root.r].v.find(([k])=>k==='t1544')[1].r];bn.v.find(([k])=>k==='dice')[1]=0;zero.sha256=require('crypto').createHash('sha256').update(JSON.stringify(zero.graph)).digest('hex');
   const d=F.create(42,{saved:{day:c.world.day,now:c.now(),econs:c.villages.map(v=>c.H.serializeEcon(v.econ))}});d.deps.moveSpeed=1;camps=makeCamps();V.banditHost=()=>hostFor(d);d.deps.players.clear();d.deps.npcs.clear();for(const v of d.villages)v.npcPids=[];
-  d.at(()=>require('../server/war-snapshot-host').prepareBodies(zero,d.H.state));d.at(()=>d.H._warSnapRestore(zero));B.init();assert(B.warFinish());assert.strictEqual(B.warSnapshot().dice,0,'zero RNG state restored without a draw or seed normalization');
+  d.at(()=>require('../server/war-snapshot-host').prepareBodies(zero,d.H.state));d.at(()=>d.H._warSnapRestore(zero));B.init();assert(B.t1544Finish());assert.strictEqual(B.t1544Checkpoint().dice,0,'zero RNG state restored without a draw or seed normalization');
   assert.deepStrictEqual(sem(d.at(()=>d.H._warSnapPack())),sem(zero),'disbanded camp and exact zero RNG checkpoint');
-  for(const P of B.warSnapshot().state.t1079P.values())assert.strictEqual(P.pile,[...camps.values()].find(C=>C.pile.id===P.pile.id).pile,'inactive camp still binds canonical world building');
+  for(const P of B.t1544Checkpoint().state.t1079P.values())assert.strictEqual(P.pile,[...camps.values()].find(C=>C.pile.id===P.pile.id).pile,'inactive camp still binds canonical world building');
   console.log('✓ T1531 eight bandit bodies, registry, whole graph, canonical pile/proxy, stamped boot and next sync');
   // 미끼 · 바꾼 자리: a writer omits one otherwise-valid non-village body.
   const bad=structuredClone(snapshot), nodes=bad.graph.nodes, root=nodes[bad.graph.root.r];
-  const rr=root.v.find(([k])=>k==='records')[1], records=nodes[rr.r];
-  const ix=records.v.findIndex(([,ref])=>nodes[ref.r].v[0][1].startsWith('b:'));
+  const tr=root.v.find(([k])=>k==='t1544')[1], tn=nodes[tr.r], rr=tn.v.find(([k])=>k==='bodies')[1], records=nodes[rr.r];
+  const ix=records.v.findIndex(([,ref])=>nodes[ref.r].v[0][1].startsWith('t1544:'));
   assert(ix>=0);records.v.splice(ix,1);records.l--;records.v.forEach((pair,i)=>pair[0]=String(i));bad.sha256=require('crypto').createHash('sha256').update(JSON.stringify(bad.graph)).digest('hex');
   check('미끼 · 바꾼 자리: omitted bandit body rejected by identity manifest',()=>assert.throws(()=>b.at(()=>b.H._warSnapRestore(bad)),/body identity manifest/,'missing bandit record bait must assert-red'));
   console.log('T1531 bandit snapshot 2/2 PASS');

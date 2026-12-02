@@ -13,21 +13,21 @@ db.getBanditState=function(zone) {
 };
 function live() {
  const bh=require('../server/villages').banditHost();
- return {day:st.world.day,players:[...st.deps.players.keys()],npcs:[...st.deps.npcs],actorPose:[...st.deps.players].map(([id,p])=>[id,p.x,p.y,p.hp,p.maxHp,p.name,p.simJob]),next:st.deps.t1372Pid.get(),rng:st.econ.rngState(),ready:bandits.warReady(),registry:bandits.t1039(),
+ return {day:st.world.day,players:[...st.deps.players.keys()],npcs:[...st.deps.npcs],actorPose:[...st.deps.players].map(([id,p])=>[id,p.x,p.y,p.hp,p.maxHp,p.name,p.simJob]),next:st.deps.t1372Pid.get(),rng:st.econ.rngState(),ready:bandits.t1544Ready(),registry:bandits.t1039(),
   bodies:[...st.deps.players].filter(([,p])=>p.simJob==='bandit').map(([id,p])=>({id,x:p.x,y:p.y,hp:p.hp,group:p._bdtGid})),
   aliases:bandits.gangs().map(g=>{const P=g._t1079,C=P&&bh.t1079Find(g.camp,g.id);return{id:g.id,pile:P&&P.pile.id,canonical:!!(P&&C&&P.pile===C.pile),foodGetter:typeof (Object.getOwnPropertyDescriptor(g,'food')||{}).get==='function',food:P&&g.food===P.pile.data.food,armsProxy:!!P&&util.types.isProxy(g.arms),arms:P&&Object.keys(g.arms).every(k=>g.arms[k]===P.pile.data[k])};})};
 }
 const load=Module._load;let vHooked=false,bHooked=false;
 Module._load=function(request,parent,isMain) {
  const value=load.apply(this,arguments);let file;try{file=Module._resolveFilename(request,parent);}catch(_){return value;}
- if(file===path.join(root,'server/bandits.js')&&!bHooked&&value.warFinish) {
-  bHooked=true;bandits=value;const finish=value.warFinish;
-  value.warFinish=function(...args){
+ if(file===path.join(root,'server/bandits.js')&&!bHooked&&value.t1544Finish) {
+  bHooked=true;bandits=value;const finish=value.t1544Finish;
+  value.t1544Finish=function(...args){
    const V=require('../server/villages');H=V.__p3Bind({});st=H.state;
    const before={spawnCalls,next:st.deps.t1372Pid.get(),rng:st.econ.rngState(),players:st.deps.players.size};
    const r=finish.apply(this,args);finished=true;
    const after={spawnCalls,next:st.deps.t1372Pid.get(),rng:st.econ.rngState(),players:st.deps.players.size};
-   write('finish-'+st.world.day+'-'+process.pid+'.json',{restored:r,before,after,ready:value.warReady()});return r;
+   write('finish-'+st.world.day+'-'+process.pid+'.json',{restored:r,before,after,ready:value.t1544Ready()});return r;
   };
  }
  if(file===path.join(root,'server/villages.js')&&!vHooked&&value.init) {

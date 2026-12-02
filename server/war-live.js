@@ -154,6 +154,7 @@ function createWarLive(opts) {
   const M_PER_CELL = (+opts.cellPx || PX_PER_M) / PX_PER_M;
   const TICK_HZ = +opts.tickHz || 30;
   const STEP_DT = 1 / TICK_HZ;
+  const T1561_FORM_WAIT = (typeof process !== 'undefined' && process.env ? process.env.T1561_FORM_WAIT : root.T1561_FORM_WAIT) === '1';
   // ★[T458 ③] 전쟁 화살 → 있는 `arrow_spawn`/`arrow_removed` 모양 그대로(존 플레이어 화살 · 클라 30-n-net 이 이미 그린다 · 소리 표 `arrow_spawn`).
   //   호스트가 둘을 준다: arrowOut(msg) = 방송 · arrowNear(xPx, yPx) = 관측자 반경 술어(존 anyViewerNear · AOI 800px).
   //   둘 중 하나라도 없으면 ctx.onArrow 를 안 건다 = 종전 그대로(메시지 0 · 비용 0).
@@ -441,12 +442,12 @@ function createWarLive(opts) {
       const k = Math.floor(e.x / cs) * 65536 + Math.floor(e.y / cs); const c = m.get(k); if (c) c.push(e); else m.set(k, [e]); }
     return { cs, by };
   }
-  function _enemyWithin(G, u, R) {
+  function _enemyWithin(G, u, R, world) {
     if (!G) return false;
     const bx = Math.floor(u.x / G.cs), by = Math.floor(u.y / G.cs);
     for (const [side, m] of G.by) { if (side === u.side) continue;
       for (let ix = bx - 1; ix <= bx + 1; ix++) for (let iy = by - 1; iy <= by + 1; iy++) { const c = m.get(ix * 65536 + iy); if (!c) continue;
-        for (const e of c) if (e.side !== u.side && e.hp > 0 && Math.hypot(e.x-u.x,e.y-u.y) <= R) return true; } }
+        for (const e of c) if (e.side !== u.side && e.hp > 0 && Math.hypot(e.x-u.x,e.y-u.y) <= R && (!world || !world.losBlocked(u.x,u.y,e.x,e.y))) return true; } }
     return false;
   }
   function hasRangedContact(f) {
@@ -467,7 +468,9 @@ function createWarLive(opts) {
       const D = BC.UNITS[u.type];
       if (u.hp <= 0 || !u.ctl || !D || !(D.ranged > 0)) continue;
       const ammo = ctx.sides[u.side][D.ammo || 'arrows'];
-      if (ammo > 0 && _enemyWithin(G === undefined ? (G = _rangedGrid(ctx.units)) : G, u, D.ranged)) {
+      if (ammo > 0 && _enemyWithin(G === undefined ? (G = _rangedGrid(ctx.units)) : G, u, D.ranged, T1561_FORM_WAIT ? ctx.world : null)) {
+        // T1561: only a visible firing target lends control to battle-core. Otherwise
+        // its no-target advance would fight the formation's physical walk every tick.
         u.ctl = false; guards.push(u); // 사격도 정본 전투 스텝이 수행한다.
       } else u.cd -= STEP_DT;
     }
