@@ -1,0 +1,8 @@
+{
+  "S11ReportedPath": "/home/user/t1524-out",
+  "exists": false,
+  "availableEvidence": "계측/T1524_2026-11-28/meta.txt",
+  "evidenceSha256": "b0bda6398f448cf43beb871274438697124f279ddf6c89d159a35c116dcbfc42",
+  "usableFullCheckpoint": false,
+  "reason": "Reported files belong to a different unavailable environment; current checkout contains scripts and interim evidence only. Existing stamps also predate the complete bandit-owner checkpoint."
+}
