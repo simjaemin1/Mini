@@ -1,0 +1,14 @@
+[
+ {
+  "tag": "base-profile",
+  "pid": 1174,
+  "days": 30,
+  "profile": true
+ },
+ {
+  "tag": "base-plain",
+  "pid": 1175,
+  "days": 100,
+  "profile": false
+ }
+]
