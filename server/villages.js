@@ -2135,13 +2135,13 @@ function _t1382PreSpawn() {
   console.log(`[${state.zoneId}] 🏘️ [T1382] 마을 몸 저장 pid 로 — 마을 ${_t1382Stat.vils} · 몸 ${_t1382Stat.bodies}(pid 같음 ${_t1382Stat.pidSame}) · 건넘 ${_t1382Stat.skip} · 몸 번호 ${_t1382Stat.np}`);
 }
 // ★★[T1544 2026-12-01 · T1540 회부 1 · T1498 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다" · 11-02 "도적과 은신처는 맵에 실제로 있는 것"]
-//   **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`('1' 만 켬 · 끔 기본 · 끔 = 아래 함수가 한 번도 안 불린다 = 종전 글자).
+//   **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`(★[T1552 12-02] 켬 기본 · `'0'` 만 끔 · 끔 = 아래 함수가 한 번도 안 불린다 = 종전 글자).
 //   종전: 도적 몸(단원 · 쓰러진 몸 · 걸어 나가는 몸)은 비영속 — 다시 뜨면 단 줄(`bandit_state`)에서 은거지 곁에 새로 섰다(자리 · 짐 · 하던 일 · 걷던 길이 바뀐다).
 //   켬: 도적 층 저장 줄(`bandit_state` — 단 줄 곁 칸 `t1544`)에 몸마다 마을 몸 줄과 **같은 꼴**(T747 칸 + T1340 몸 칸 전부 `$all` · 시각 칸은 저장 순간 상대 `$t` ·
 //     몸 짐 줄 `_bag` · 손 로트 `_lots` · 저장 pid `$p` · 몸 번호 계수기 `$np`)에 걷던 길(`bodyExits` 한 줄 `$bx`) · 결정 차례에 드나(`npc`)를 더해 싣는다.
 //   부팅: 마을 몸 저장 pid 차례(T1382 ㉠ `_t1382PreSpawn`)에 도적 몸도 pid 로 끼워 그 pid · 그 칸으로 낳는다(몸 차례 = 한 번에 돈 판) ·
 //     그 차례가 안 서는 부팅(마을 몸 줄이 없는 저장)이면 도적 복원(`bandits.restore`)이 같은 문으로 낳는다. 옛 저장(칸 없음) = 종전 길(그 뒤 저장부터 담는다).
-const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE === '1';
+const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552 2026-12-02 · PM 결정] 켬 기본(`'0'` 만 끔 — 끔 = 종전 글자)
 const _t1544Stat = { packed: 0, spawned: 0, pidSame: 0, bx: 0, skip: {} };
 function _t1544Rows() { try { const B = require('./bandits'); return B.t1544Rows ? B.t1544Rows(state.zoneId) : []; } catch (e) { return []; } }
 function _t1544Pack(p) {   // 몸 하나 → 저장 줄(마을 몸 줄 `_t747Pack` 의 몸 한 줄과 같은 칸 · 같은 꼴)
@@ -25110,7 +25110,7 @@ t742Bind('villages.wfBox', () => { const o = {}; for (const v of state.villages 
 //          (그 병사 몸 명부에서 짐을 모은다 — `_warRationCollect`) 징발을 푼다.
 //   ⚠소굴 토벌(`T476_PUNITIVE` · 끔 기본)은 싣지 않는다(목표가 갱 어댑터 · 도적 모듈은 마을 뒤에 선다 — 회부). 새 수 0 · 몸 필드 0.
 // T1517 complete village-war snapshot; unrelated to the S16 T1497 map card.
-const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP === '1';
+const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP !== '0';   // ★[T1552 2026-12-02 · PM 결정 · T1548 회부 1] 켬 기본(`'0'` 만 끔)
 let _warSnapBusy = 0, _warSnapPending = null, _warSnapObserver = null, _warSnapStored = false, _warSnapSavePending = false;
 function _warSnapGate(kind, f, detail) { if (T1517_WAR_SNAP && _warSnapObserver) _warSnapObserver(kind, f, detail); }
 function _warSnapObserve(fn) { _warSnapObserver = typeof fn === 'function' ? fn : null; }

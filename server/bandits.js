@@ -193,12 +193,12 @@ const T1459_LOOT_GROUND = T1431_RAID_BATTLE && T1104_WALK && !!process.env && pr
 //     보는 사람이 없으면 종전 머리 없는 판(빈 들판). 병종 표 · 사기 식 · 판 결과 식 · 씨가 같고 지형 몫만 다르다(빈 땅이면 같은 판 — 하네스).
 const T1459_LIVE = T1431_RAID_BATTLE && T1104_WALK && !!process.env && process.env.T1459_LIVE === '1';
 const T1459_POS = T1459_LOOT_GROUND || T1459_LIVE;
-// ★★[T1544 2026-12-01 · T1540 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다" · 캐논 "몸은 사라지지 않는다"] **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`('1' 만 켬 · 끔 기본).
+// ★★[T1544 2026-12-01 · T1540 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다" · 캐논 "몸은 사라지지 않는다"] **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`(★[T1552 12-02] 켬 기본 · `'0'` 만 끔).
 //   종전: 몸 pid 는 비영속 — 부팅 때 단 줄에서 은거지 곁에 다시 세웠다(`syncBodies(true)` · 자리 · 짐 · 하던 일 · 걷던 길이 바뀐다 · 쓰러진 몸 · 걸어 나가던 몸은 사라진다).
 //   켬: 저장 줄 곁 칸 `t1544` = { bodies: 몸 줄(마을 몸 줄과 같은 꼴 — `villages.js` `_t1544Pack`) · map: 단 → 몸 pid 차례 } · 날 저장과 종료 경계 저장(`t1544Save`) 둘 다.
 //     부팅: 마을 몸 pid 차례에 끼워 그 pid 로 낳고(`_t1382PreSpawn`) · 아니면 복원이 같은 문으로 · 단 → 몸 줄을 그대로 잇는다 · 부팅 실체화는 그 몸만(새 몸 0) ·
 //     길에 나가 있던 장부를 접지 않는다(`_t1104Boot` 걷기 — 몸이 그 길 그 자리에 있다). 옛 저장(칸 없음) = 종전 길.
-const T1544_BANDIT_SAVE = !!process.env && process.env.T1544_BANDIT_SAVE === '1';   // 만난 자리를 적는다(더미 · 존 판)
+const T1544_BANDIT_SAVE = !!process.env && process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔)   // 만난 자리를 적는다(더미 · 존 판)
 function _t1459() { return S.t1459 || (S.t1459 = { piles: new Map(), seq: 0, gi: new Map() }); }   // 비영속(T1104 걸음과 같이 — 다시 뜨면 길 위 더미는 땅 꾸러미로 남는다 · 회부)
 function _t1459St() { return S.stats.t1459 || (S.stats.t1459 = { piles: 0, kg: 0, pickKg: 0, leftKg: 0, leftItems: 0, dust: 0, goneOther: 0, goneOtherKg: 0, goneClean: 0, goneCleanKg: 0, ledger: 0, walk: 0, late: 0, fenceFood: 0, fenceArms: 0 }); }
 function _t1459Kg(res, q) { const W = _wts(); return q * (W && W.kgOfOrDefault ? W.kgOfOrDefault(res) : 1); }
