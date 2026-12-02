@@ -1,0 +1,60 @@
+{"diffTotal":1433529,"leaf":1258496,"shapes":219}
+84624	(안끊음만 1968 · 켠판만 82656)	B[*].data.hut[*]	예 B[b10683].data.hut[0]
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*]._chunkKey	예 CM.chunks[0_56].buildings[vb325974]._chunkKey
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].data.sim	예 CM.chunks[0_56].buildings[vb325974].data.sim
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].floor	예 CM.chunks[0_56].buildings[vb325974].floor
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].id	예 CM.chunks[0_56].buildings[vb325974].id
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].ownerId	예 CM.chunks[0_56].buildings[vb325974].ownerId
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].ownerName	예 CM.chunks[0_56].buildings[vb325974].ownerName
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].sim	예 CM.chunks[0_56].buildings[vb325974].sim
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].type	예 CM.chunks[0_56].buildings[vb325974].type
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].villageId	예 CM.chunks[0_56].buildings[vb325974].villageId
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].x	예 CM.chunks[0_56].buildings[vb325974].x
+54657	(안끊음만 54657 · 켠판만 0)	CM.chunks[*].buildings[*].y	예 CM.chunks[0_56].buildings[vb325974].y
+44100	(안끊음만 44100 · 켠판만 0)	CM.chunks[*].buildings[*].data.kind	예 CM.chunks[0_56].buildings[vb325974].data.kind
+41352	(안끊음만 20679 · 켠판만 20673)	CM.chunks[*].buildings[*]	예 CM.chunks[0_56].buildings[b23150]
+41340	(안끊음만 20673 · 켠판만 20667)	B[*]._chunkKey	예 B[b10629]._chunkKey
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].data.floor	예 B[b10629].data.floor
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].dbId	예 B[b10629].dbId
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].floor	예 B[b10629].floor
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].id	예 B[b10629].id
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].ownerId	예 B[b10629].ownerId
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].ownerName	예 B[b10629].ownerName
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].type	예 B[b10629].type
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].x	예 B[b10629].x
+41340	(안끊음만 20673 · 켠판만 20667)	B[*].y	예 B[b10629].y
+20172	(안끊음만 20172 · 켠판만 0)	B[*].data.hut	예 B[b10684].data.hut
+17712	(안끊음만 8856 · 켠판만 8856)	B[*].data.side	예 B[b10683].data.side
+12637		S.walkCache[*].pts[*]	예 S.walkCache[10_11].pts[0] 값 ^ref ↔ 3f3d1ff2bbb8
+10557	(안끊음만 10557 · 켠판만 0)	CM.chunks[*].buildings[*].data.dry	예 CM.chunks[10_23].buildings[vb249273].data.dry
+4284	(안끊음만 2142 · 켠판만 2142)	B[*].data.shelter	예 B[b19032].data.shelter
+3285		S.caravanBodies[*].pts[*]	예 S.caravanBodies[3250].pts[0] 값 ^ref ↔ 80d62572333e
+1441	(안끊음만 0 · 켠판만 1441)	S.routeCache[*][*].x	예 S.routeCache[11_17][0].x
+1441	(안끊음만 0 · 켠판만 1441)	S.routeCache[*][*].y	예 S.routeCache[11_17][0].y
+1348	(안끊음만 1348 · 켠판만 0)	S.bodyExits[*].pts[*]	예 S.bodyExits[p5659].pts[0]
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].cx	예 CM.chunks[10_23].cx
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].cy	예 CM.chunks[10_23].cy
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].mobs	예 CM.chunks[10_23].mobs
+71	(안끊음만 71 · 켠판만 0)	CM.chunks[*].resources	예 CM.chunks[10_23].resources
+51	(안끊음만 51 · 켠판만 0)	S._ltdByName[*]	예 S._ltdByName[광산1]
+51		S.ledger.vids[*]	예 S.ledger.vids[0] 값 d1 ↔ d4
+51	(안끊음만 0 · 켠판만 51)	S._t1340R.ev[*]	예 S._t1340R.ev[광산1]
+51	(안끊음만 0 · 켠판만 51)	S._t1340R.sv[*]	예 S._t1340R.sv[1]
+44		S.clientPayload[*]	예 S.clientPayload[0] 값 a4d090902322 ↔ fc5548f8b0d6
+44	(안끊음만 44 · 켠판만 0)	S.saveQueue[*]	예 S.saveQueue[0]
+16		S.caravanBodies[*].escorts[*]	예 S.caravanBodies[3243].escorts[0] 값 0c8646388b6f ↔ 60ea07fa470f
+14	(안끊음만 14 · 켠판만 0)	S.clientPayload[*].wx[*]	예 S.clientPayload[2].wx[0]
+9	(안끊음만 9 · 켠판만 0)	V[*]._bxQ	예 V[0]._bxQ
+6		V[*]._site.bo.dbId	예 V[11]._site.bo.dbId 값 d31620 ↔ d63041
+6		V[*]._site.bo.id	예 V[11]._site.bo.id 값 sb31620 ↔ sb63041
+6	(안끊음만 3 · 켠판만 3)	B[*].data.stone	예 B[b10629].data.stone
+6	(안끊음만 3 · 켠판만 3)	B[*].data.wood	예 B[b10629].data.wood
+6	(안끊음만 6 · 켠판만 0)	B[*].data._camp1079	예 B[b17088].data._camp1079
+4		S.caravanBodies[*]._t661.path	예 S.caravanBodies[3255]._t661.path 값 acce7633c410 ↔ b9ac74b459f1
+4		S.econV2.WEATHER_KINDS[*].mult	예 S.econV2.WEATHER_KINDS[0].mult 값 ^ref ↔ f90d2feaef95
+3	(안끊음만 3 · 켠판만 0)	B[*].data._left	예 B[b17089].data._left
+3	(안끊음만 3 · 켠판만 0)	B[*].data.food	예 B[b17089].data.food
+2	(안끊음만 2 · 켠판만 0)	P[*]._bxExit	예 P[p5659]._bxExit
+2	(안끊음만 2 · 켠판만 0)	P[*]._huntOn	예 P[p5659]._huntOn
+2	(안끊음만 2 · 켠판만 0)	P[*]._lifeAct	예 P[p5659]._lifeAct
+2	(안끊음만 2 · 켠판만 0)	P[*]._lifeActAt	예 P[p5659]._lifeActAt

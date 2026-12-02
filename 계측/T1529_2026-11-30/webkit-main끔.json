@@ -1,0 +1,88 @@
+{
+ "tag": "main끔",
+ "root": "/tmp/wt-main1529",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-11-30T11:42:35.192Z",
+ "runs": [
+  {
+   "ua": "2.52.6",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 38767,
+   "load": {
+    "at": {
+     "welcomeDone": 35956,
+     "open": 1544,
+     "click": 1358,
+     "frame1": 38872,
+     "input": 40305,
+     "settle": 69024,
+     "ws": 1362,
+     "welcomeRx": 35070
+    },
+    "welcome": {
+     "parseMs": 113,
+     "chars": 6568405
+    },
+    "total": 38947
+   },
+   "welcome": {
+    "chars": 6568405,
+    "roadsHeld": 489384,
+    "wireDownKB": 3304.8
+   },
+   "sec": {
+    "welcome": 33.71,
+    "frame1": 37.51,
+    "input": 38.95
+   },
+   "errs": 0,
+   "terr": {
+    "pts": 4036,
+    "rivers": 52,
+    "lakes": 14
+   }
+  },
+  {
+   "ua": "2.52.6",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 34486,
+   "load": {
+    "at": {
+     "welcomeDone": 33801,
+     "open": 1435,
+     "click": 1068,
+     "frame1": 35173,
+     "input": 35627,
+     "settle": 65319,
+     "ws": 1068,
+     "welcomeRx": 33183
+    },
+    "welcome": {
+     "parseMs": 52,
+     "chars": 6568467
+    },
+    "total": 34559
+   },
+   "welcome": {
+    "chars": 6568467,
+    "roadsHeld": 489390,
+    "wireDownKB": 3227.7
+   },
+   "sec": {
+    "welcome": 32.12,
+    "frame1": 34.1,
+    "input": 34.56
+   },
+   "errs": 0,
+   "terr": {
+    "pts": 4036,
+    "rivers": 52,
+    "lakes": 14
+   }
+  }
+ ],
+ "boot": ""
+}

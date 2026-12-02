@@ -310,6 +310,7 @@ console.log('\n⑥ ★게이트 — 같은 씨 · 51마을 7게임일 · 좌표 
       resources: new Map(), claims: new Map(),
       Crops: { isReady: () => false },
       SimVillages: { npcLifeTick: null },
+      T1518_FUEL_COLD: false, _t1518NpcCold: () => {},   // ★[T1518] 결정 문 안 한 줄(끔 = 무동작) — 떠 온 글자가 부르는 이름
       // ★[T394 ②] ⑤ 배회의 막힌 목표 되짚기도 **제품 기본(켬)** 그대로 싣는다 — 제품 글자를 떠서(사본 0),
       //   결정론 모의 지형(세로 줄 강 — 7칸마다 2칸)을 준다. 이 게이트는 그 되짚기까지 **두 판 비트 동일**을 건다.
       T394_WORK_TERRAIN: true,
@@ -619,7 +620,7 @@ let RUN9 = null;
   const KDEF = (ZSRC.match(/const _STAIR_K = \d+;/) || [''])[0];   // 키의 상수도 제품 글자 그대로
   //   ★[T514 추신 · T484×T499] `_gaugeStep` 이 `gameDayT(now)`(T484 ① 기온 시계)를 부른다 — 그 함수도 **제품 글자 그대로** 뜬다(사본 0).
   //     그 함수가 읽는 바깥 칸(`_e2eClock` · `worldPhase` · `SimVillages.econDayT` · `gameDayNow`)은 아래 판에 가짜로 둔다(시계만 읽는다 · 몸 0).
-  const LIFT = KDEF + '\n' + ['isPositionActive', '_needAct', '_stairKey', 'rebuildStairCellCache', 'findStairBuildingForCell', 'dirVecForCollider', 'gameDayT']
+  const LIFT = KDEF + '\n' + ['isPositionActive', '_needAct', '_stairKey', 'rebuildStairCellCache', 'findStairBuildingForCell', 'dirVecForCollider', 'gameDayT', '_bodyDayPh']
     .map((n) => body(n)).join('\n');
   ok(LIFT.length > 800, '⑨ [전제] 계단 캐시·키·활성 술어도 **제품 글자 그대로**', `${LIFT.length}자`);
 
@@ -671,6 +672,7 @@ let RUN9 = null;
       players: world.players, mobs: world.mobs, buildings: world.buildings, activeChunkKeys, chunkManager, stairCellCache, qtBuildings,
       qtColl: qtBuildings,   // ★[T449 ③] 받침 술어(`hasFloorSupportAt`)가 이제 벽 질의 격자를 본다 — 여기선 같은 모의 격자(종류는 술어가 거른다 · 판정은 `test-coll-grid`)
       T385_ONE_SWEEP: on, T689_GC: GC9, BUILDING_SIZE: BS, FLOOR_HEIGHT: FH, HUNGER_MAX: 100, THIRST_MAX: 100,
+      T1467_STILL: false, _t67st: { sweep: 0 },   // ★[T1467] 서 있는 몸 건넘 손잡이 — 제품 기본(끔) 그대로(바퀴 몸통이 읽는 이름)
       T774_ACTIVE_COL: false, _t774I: 0, _t774Act: null,   // ★[T774] 활성 열 — 한 바퀴(`_sweepOne`)가 읽는 손잡이 · 이 판은 끔 갈래(열 증인은 `T774_ACTIVE_COL=1 node scripts/t738-witness.js`)
       T761_CLOCKS: { on: false, wx: false, mob: false, temp: false },   // ★[T761 · PM 착지 10-15] 몸 기온 · 몹 밤 현지 시계 갈래 — 제품 기본(끔) 그대로
       T823_FREEZE_SHELL: true,    // ★[T823 · PM 착지 10-21 · ★T831 켬 기본] 떠난 몸 껍데기 거르기 — 제품 기본(켬) 그대로(이 판 몸은 다 `handingOff: false` — 어느 쪽이든 같은 값)
@@ -692,6 +694,7 @@ let RUN9 = null;
       wearEquipment: (p, slot) => { p._wear = (p._wear || 0) + 1; },
       zoneGameDay: () => 12, Lots: { isLot: () => false, reconcile: () => {} },
       weatherFor: (p) => ({ t: (p.x | 0) % 10 }), moveMultOf: (p) => 1,
+      T1438_DECAY: false, _t1438Roof: () => 1,   // ★[T1438] 몸 줄 지붕 몫(존 한 자리 · 끔 기본 — 끔이면 칸이 안 선다 · 켠 판은 `test-t1438-decay`)
       _followPayload: (p) => {                       // ★벗의 **x·y** 만 읽는다 — 일곱 단계 중 누구도 안 쓰는 칸(표 그대로)
         const f = p._follow; if (!f) return null; const t = onlineById.get(f.id); if (!t) return null;
         if (bait === 'hp') return { follow: { v: t.hp } };      // ★미끼 ① — 같은 틱에 HP 단계가 쓰는 칸
@@ -1923,7 +1926,7 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
   // ★제품 글자를 뜬다: 이동 문(`movePlayerStep`) · 커널 앞문(`_wwPre`) · 뒷문(`_wwPost`) — 커널은 `server/walk-wasm.js`(제품 껍데기) 그대로.
   const MV = T1145P + body('movePlayerStep'), POST = body('_wwPost');   // ★[T1145] 열 손잡이 이름을 앞에(이동 문 · 앞문 묶음마다 한 번)
   //   ★[T689] 앞문 몸통이 `_wwPreOne` 으로 나뉘었다(손잡이 `T689_GC` · 켬 = `players.forEach`) — 둘을 같이 뜬다 · 판 손잡이는 이 프로세스 env(끔·켬 두 번 돌린다)
-  const PRE = T1145P + 'const T1411_TERR_FAST = ' + (process.env.T1411_TERR_FAST === '1') + ';\nconst T689_GC = ' + (process.env.T689_GC === '1') + ';\nlet _wwCut = false;\nconst T774_ACTIVE_COL = false; let _t774I = 0; const _t774Act = null;\n' + body('_wwPre') + '\n' + body('_wwPreOne');   // ★[T774] 앞문이 읽는 활성 열 손잡이 — 이 판은 끔 갈래 · T1411 고립 함수의 손잡이도 명시 주입
+  const PRE = T1145P + 'const T1411_TERR_FAST = ' + (process.env.T1411_TERR_FAST === '1') + ';\nconst T689_GC = ' + (process.env.T689_GC === '1') + ';\nlet _wwCut = false;\nconst T774_ACTIVE_COL = false; let _t774I = 0; const _t774Act = null;\nconst T1467_STILL = false;\n' + body('_wwPre') + '\n' + body('_wwPreOne');   // ★[T774] 앞문이 읽는 활성 열 손잡이 — 이 판은 끔 갈래
   const ISS = body('_wwIsStill'), SPOST = body('_wwStillPost');   // ★[T672] 서 있는 몸 거름 · 뒷일(앞문이 부른다 · 끔이면 안 열린다)
   const T672P = ['T672_WALK_CUT', '_wwStill', '_wwStill0', '_wwNoRes', '_wwTC', '_wwResGen', '_wwVerify'];
   const t672A = (on, gen) => [!!on, [], [], [], { src: null, rx: null, gen: -1, k: 0, hit: 0, miss: 0, treeBad: 0, still: 0, stillBad: 0 }, gen || 0, false];
@@ -1974,9 +1977,11 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
     //     ReferenceError(전수 가지 머리 첫 판). 제품 기본 끔 갈래(끔 = 종전 술어 `isTerrainBlockedLocal` 그대로 · 이 판은 NPC 로만 부른다 — 켬이어도 NPC 는 종전 술어) ·
     //     켬 판은 `e2e-zone-cross`(T1324_BAND_TERRAIN=1) · `scripts/t1324-band-check.js` 가 잰다(이 판 모의 세계엔 이웃 존 땅이 없다)
     'T1324_BAND_TERRAIN', '_t1324PBlk',
+    //   ★[T1441 ②] 이동 문이 존 맨 위 이름 `T1441_DOOR_OWNER`(문 주인 · '1' 만 켬 · 끔 기본) · `_t1441Wv`(걷는 NPC 의 마을 — 세 걸음 줄 동안만)를 읽는다 — 끔 갈래(제품 기본)로 넘긴다
+    'T1441_DOOR_OWNER', '_t1441Wv',
     MV + '\nreturn movePlayerStep;')(terr, (nx, ny, ox, oy) => wallJs(nx, ny, ox, oy), treeFast, null, iceBand, Roads, clamp, ZONE,
     64, 1 / 30, W, new Map(), null, { slide: true }, () => null, 'test', () => {}, 256, () => 1,   // ★[T585] 개울 걸음 배율 — 이 판엔 개울이 없다(×1 · 커널 앞문과 같은 수)
-    false, null);
+    false, null, false, null);
   // 커널 — 제품 껍데기 · 제품 앞문/뒷문 글자
   const WW = require(path.join(ROOT, 'server', 'walk-wasm.js')).create({ zw: ZW, zh: ZH, iceN: true, iceS: true, iceBand: ICE, speed: 64,
     terrMiss: (x, y) => terr0(x, y), wallQ: (nx, ny, ox, oy) => wallJs(nx, ny, ox, oy) });
@@ -2097,8 +2102,9 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
       const moveA = new Function('isTerrainBlockedLocal', 'isBlockedByWall', 'isBlockedByTree', 'treeBlockerAt', 'isInIceBand', 'Roads', 'clamp', 'ZONE',
         'MOVE_SPEED', 'moveDt', '_walk', 'buildings', 'MoveModel', 'MOVE_PARAMS', 'findZoneAt', 'ZONE_ID', 'fireHandoff', 'HANDOFF_COMMIT', '_streamWalkMul',
         'T1324_BAND_TERRAIN', '_t1324PBlk',   // ★[T1324] 사람 겹침 띠 땅 — 제품 기본 끔 갈래(위 `mkMove` 와 같다)
+        'T1441_DOOR_OWNER', '_t1441Wv',       // ★[T1441 ②] 문 주인 — 제품 기본 끔 갈래(위 `mkMove` 와 같다)
         MV + '\nreturn movePlayerStep;')(terr, (nx, ny, ox, oy) => wallJs(nx, ny, ox, oy), treeX, null, iceBand, Roads, clamp, ZONE,
-        64, 1 / 30, WA, new Map(), null, { slide: true }, () => null, 'test', () => {}, 256, () => 1, false, null);
+        64, 1 / 30, WA, new Map(), null, { slide: true }, () => null, 'test', () => {}, 256, () => 1, false, null, false, null);
       const A = mkNpcs(N, 999 + N), B = mkNpcs(N, 999 + N), C = mkNpcs(N, 999 + N);
       colOn(A, B, C);
       const fB = mkCut(new Map(B.map((p) => [p.pid, p])), WB, R, mkWW(), true, opt.still), fC = mkCut(new Map(C.map((p) => [p.pid, p])), WC, R, mkWW(), false);
@@ -2302,8 +2308,9 @@ console.log('\n㉒ T676 활성 판정 비트 · 서로 비키기 버킷 다시 �
   }
 
   // ── ③ 서로 비키기: 제품 글자(`sepNpcs` · `_sepPut`) 두 벌 — 켬(버킷 다시 쓰기) · 끔 — 같은 몸들을 300틱 돌려 좌표를 비트로 견준다
+  //   ★[T1498] 판 머리 `T1498_AW2 = false, AW = null` — 밀기 사람 줄 손잡이(제품 기본 끔 그대로 · 몸통이 읽는 이름)
   const mkSep = (on, put) => new Function('npcs', 'players', 'isPositionActive', 'isTerrainBlockedLocal', 'isBlockedByWall', 'T676_STAMP',
-    T1145P + 'const SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64; const _sepG = new Map(), _sepUsed = [], _sepMovers = [];\n' + (put || body('_sepPut')) + '\n' + body('sepNpcs') + '\nreturn sepNpcs;');
+    T1145P + 'const T1498_AW2 = false, AW = null;\nconst SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64; const _sepG = new Map(), _sepUsed = [], _sepMovers = [];\n' + (put || body('_sepPut')) + '\n' + body('sepNpcs') + '\nreturn sepNpcs;');
   const world = (seed) => { rs = seed; const P = new Map(), N = new Set();
     for (let i = 0; i < 700; i++) { const v = i % 7; const p = { pid: 'q' + i, isNpc: true, hp: v === 6 ? 0 : 10, handingOff: false, floor: i % 13 === 0 ? 1 : 0,
       x: 3000 + rnd() * 900 + (v === 5 ? 20000 : 0), y: 3000 + rnd() * 900, simCaravan: i % 17 === 0, simWar: false, canadiaVillage: null };

@@ -70,7 +70,7 @@ function _mobView(){const v=(typeof view!=='undefined')?view:{z:1,ox:0,oy:0},c=(
   return {x0:Math.max(0,Math.floor(-v.ox/v.z/c)-2),x1:Math.min(N,Math.ceil((760-v.ox)/v.z/c)+2),y0:Math.max(0,Math.floor(-v.oy/v.z/c)-2),y1:Math.min(N,Math.ceil((760-v.oy)/v.z/c)+2)};}
 function reapDead(s){if(!s._anyDead)return;s._anyDead=0;   // ★사망 처리: agent 제거 + econ.npcs 하나 제거(진짜 인구감소 — 리싱크 부활 방지). 인구 0 마을은 lifeDayAll이 소멸시킴.
   for(let i=s.agents.length-1;i>=0;i--){const a=s.agents[i];if(!a._dead)continue;s.agents.splice(i,1);
-    if(s.econ&&s.econ.npcs&&s.econ.npcs.length){let k=-1;for(let j=0;j<s.econ.npcs.length;j++)if(s.econ.npcs[j].currentJob===a.job){k=j;break;}if(k<0)k=(_rw()*s.econ.npcs.length)|0;s.econ.npcs.splice(k,1);s.econ._wildDeadTot=(s.econ._wildDeadTot||0)+1;}   /* ★[T1315] 야생에 죽은 사람 누계 — 서버 몸 꼬리표(`_bxObserve`)가 읽는다 · 세계 무변 */   // 같은 직업 우선 제거(직업분포 유지)
+    if(s.econ&&s.econ.npcs&&s.econ.npcs.length){let k=-1;for(let j=0;j<s.econ.npcs.length;j++)if(s.econ.npcs[j].currentJob===a.job){k=j;break;}if(k<0)k=(_rw()*s.econ.npcs.length)|0;const _rd=s.econ.npcs.splice(k,1)[0];if(s.econ.counts&&_rd&&_rd.currentJob)s.econ.counts[_rd.currentJob]=Math.max(0,(s.econ.counts[_rd.currentJob]||0)-1);s.econ._wildDeadTot=(s.econ._wildDeadTot||0)+1;}   /* ★[T1315] 야생에 죽은 사람 누계 — 서버 몸 꼬리표(`_bxObserve`)가 읽는다 · 세계 무변 */ /* ★[T1432 · T1414 회부 2] 직업 수 줄(랩 T311 그 식 — 서버 상태엔 econ 칸이 없어 잠든 줄 · 깨어나도 counts 가 남지 않게) */   // 같은 직업 우선 제거(직업분포 유지)
     s._deaths=(s._deaths||0)+1;}
   if(s.econ)s.pop=s.econ.npcs.length;}
 const HSK_W=a=>{const n=a._esk||a;return Math.min(10,n.skills?(n.skills.archery||0):(a._hsk||0));};   /* ★활 숙련(사격): 명중·시위. 마을=연결된 econ NPC(_esk), 랩=_hsk */
@@ -82,6 +82,7 @@ const losFT=(x1,y1,x2,y2)=>{if(!TR.forest)return 0;const d9=Math.hypot(x2-x1,y2-
 function nextBlood(s,a,tgt){if(a._bkT!==tgt){a._bkT=tgt;a._bk=0;}if(!s._blood||!s._blood.length)return null;   // ★핏자국 추적: 내 표적의 핏방울 중 아직 안 밟은 가장 오래된 것 — 사슴이 지난 경로를 그대로 밟아감(전지적 직진 금지)
   for(;;){let bt=null,bk=1e18;for(const b of s._blood){if(b.o!==tgt||b.k<=(a._bk||0))continue;if(b.k<bk){bk=b.k;bt=b;}}
     if(!bt)return null;if(Math.hypot(bt.x-a.px,bt.y-a.py)<2+HSK_F(a)*0.15){a._bk=bt.k;continue;}return bt;}}   /* ★추적 숙련: 핏방울 포착 반경 레벨0 2m→레벨10 3.5m — 능숙한 추적자는 자국을 덜 놓치고 빠르게 잇는다 */
+const _sgC=[],_sgCmp=(a,b)=>a-b,_sgN={m:0,p:0};   // ★[T1429 ③] 분리 이웃 후보(빌려 쓰는 배열 하나 · updateMobs 는 다시 들어오지 않는다)
 function updateMobs(s,step){
   if(!s.gameRich||!s.forestCells||!s.agents)return; if(!s.mobs)s.mobs=[]; if(!s._wp)s._wp=new Map();
   const vr=_mobView(),inV=(x,y)=>x>=vr.x0&&x<vr.x1&&y>=vr.y0&&y<vr.y1,dt=Math.min(8,step||1);
@@ -140,14 +141,16 @@ function updateMobs(s,step){
       wp={x:best?best.cx:g.cx,y:best?best.cy:g.cy,t:60+_rw()*90};s._wp.set(gid,wp);}   // 한자리 오래 머묾(잦은 이주 방지)
     g.wp=wp;}
   if(s._wp.size>G.size+24)for(const k of s._wp.keys())if(!G.has(k))s._wp.delete(k);   // 사라진 무리 웨이포인트 청소
-  for(const m of s.mobs){ if(m.st==='dead')continue;
+  const SG=MOB_SEP_R,sgk=(x,y)=>(Math.floor(x/SG)+1048576)*2097152+(Math.floor(y/SG)+1048576),sgrid=new Map();for(let i=0;i<s.mobs.length;i++){const o=s.mobs[i],k=sgk(o.px,o.py);o._si=i;o._sk=k;const l=sgrid.get(k);l?l.push(i):sgrid.set(k,[i]);}   /*★[T1429 ③] 분리 이웃 격자(칸 = 분리 반경) — 몸 줄 번호를 칸에. 고리 안에서 자리를 바꾸는 것은 그 몸 자신뿐이라 다음 몸 차례 첫머리에서 앞 몸의 칸만 고치면 격자가 늘 지금 자리다*/
+  let sgPrev=null;const sgFix=(o)=>{const k=sgk(o.px,o.py);if(k===o._sk)return;const l=sgrid.get(o._sk);if(l){const j=l.indexOf(o._si);if(j>=0)l.splice(j,1);}o._sk=k;const l2=sgrid.get(k);l2?l2.push(o._si):sgrid.set(k,[o._si]);};
+  for(const m of s.mobs){ if(sgPrev)sgFix(sgPrev);sgPrev=m; if(m.st==='dead')continue;
     if(m.st==='hide'){if((m._hid-=dt)<=0){m.st='alert';m.fcd=0;m.px=m._den.x;m.py=m._den.y;m.pause=6;}continue;}   // ★🐇 굴속: 개체수 집계엔 포함(리스폰 억제=진짜 '기회 상실'), 25~50분 뒤 굴에서 재등장
     const D=MOB_DEF[m.type],g=G.get(m.gid)||{n:1,cx:m.px,cy:m.py,ax:0,ay:0,pn:0,px:0,py:0},wnd=(0.55+0.45*(m.hp/D.hp))*(1-(m.bld||0));   // wnd=부상 감속 × ★출혈 피로(1-bld): 화살 박힌 채 달릴수록 점점 느려짐(이동 거리 비례 누적, 최대 절반) → 핏자국 추적·지구력 사냥이 성립
     m.cd-=dt;m.fcd-=dt;m.cvt-=dt;m._mv=0;
     const move=(vx,vy)=>{const k=Math.min(1,dt*(1.3/(D.r||1)));/*유닛 통일: dt 계수 ÷2*/   // ★유한 가속(Reynolds steering): 원하는 스텝을 향해 '기울어져 감' — 급출발·급정지·순간 반전(무한 가속) 제거. 몸집(r) 클수록 관성↑
       m._vx=(m._vx||0)+(vx-(m._vx||0))*k;m._vy=(m._vy||0)+(vy-(m._vy||0))*k;
       const nx=m.px+m._vx,ny=m.py+m._vy;
-      if(canWalk(Math.floor(nx),Math.floor(ny))){m.px=nx;m.py=ny;m._mv=1;
+      if(canWalk(Math.floor(nx),Math.floor(ny))&&!(_t1416Path&&_t1416Cross(m.px,m.py,nx,ny))){m.px=nx;m.py=ny;m._mv=1;   /*★[T1416 ③] 벽 켬 판 걸음만 — 지나는 칸도(한 걸음 13 m 가 집채를 건너뛰지 않게 · 막히면 블록 옆걸음 대안이 선다)*/
         const dd2=Math.hypot(m._vx,m._vy);m._spd=dd2/Math.max(0.05,dt);m._gp=(m._gp||0)+m._spd*dt*1.9;   // 실속도·보행 위상(렌더의 바운스·기울임·몸늘임에 사용)
         if(Math.abs(m._vx)>0.02)m._fc=m._vx>0?1:-1;   // 바라보는 방향(좌우) — 데드밴드로 파닥임 방지
         if(m.hp<D.hp){m.bld=Math.min(0.5,(m.bld||0)+dd2*0.00125);   // ★출혈: 부상 상태 이동 거리만큼 피로 누적(서 있으면 악화 정지 — 응혈)
@@ -165,8 +168,9 @@ function updateMobs(s,step){
     const td=thr?Math.sqrt(td2):1e9;   // 최종 1회만 sqrt
     const fl=D.flee*m.tmp*(m.hp<D.hp?1.3:1),al=D.alert*m.tmp;   // 개체 성격(tmp)·부상(아드레날린=더 예민) 반영 반경
     let sx=0,sy=0,scn=0;   // 분리(전종·근접) — 겹침 방지
-    for(const o of s.mobs){if(o===m||o.st==='dead')continue;const dx=m.px-o.px,dy=m.py-o.py,d2=dx*dx+dy*dy;
-      if(d2<MOB_SEP_R*MOB_SEP_R&&d2>1e-4){const d=Math.sqrt(d2),ov=1-d/MOB_SEP_R;sx+=dx/d*ov;sy+=dy/d*ov;scn++;}}   // ★겹침 깊이 비례(경계선 근처 미는 힘→0) — 무리 내 프레임 진동 제거
+    {const bx=Math.floor(m.px/SG),by=Math.floor(m.py/SG),cand=_sgC;cand.length=0;for(let ix=bx-1;ix<=bx+1;ix++)for(let iy=by-1;iy<=by+1;iy++){const l=sgrid.get((ix+1048576)*2097152+(iy+1048576));if(l)for(let q=0;q<l.length;q++)cand.push(l[q]);}if(cand.length>1)cand.sort(_sgCmp);_sgN.m++;_sgN.p+=cand.length;   /*★[T1429 ③] 둘레 3×3 칸만(분리 반경 안 몸은 다 여기 있다) · 몸 줄 차례로 — 전수 고리와 같은 몸 · 같은 차례 · 같은 합(비트 같음)*/
+    for(let q=0;q<cand.length;q++){const o=s.mobs[cand[q]];if(o===m||o.st==='dead')continue;const dx=m.px-o.px,dy=m.py-o.py,d2=dx*dx+dy*dy;
+      if(d2<MOB_SEP_R*MOB_SEP_R&&d2>1e-4){const d=Math.sqrt(d2),ov=1-d/MOB_SEP_R;sx+=dx/d*ov;sy+=dy/d*ov;scn++;}}}   // ★겹침 깊이 비례(경계선 근처 미는 힘→0) — 무리 내 프레임 진동 제거
     if(m.st==='huff'){const t=m.tgt;if(!t||(t.hp!==undefined&&t.hp<=0)){m.st='alert';m.tgt=null;}
       else{m.ang=Math.atan2(t.py-m.py,t.px-m.px);if((m.hf-=dt)<=0){m.st='charge';m.chg=28;}}}   // ★🐗 발구르기: 제자리 조준 — 직후 직선 돌진(이 순간이 회피 타이밍)
     else if(m.st==='charge'){const t=m.tgt;m.chg-=dt;   // ══ 공통: 돌진(🐗 반격·🐺 역습 — 대상이 NPC든 몹이든 동일 처리) ══
@@ -188,7 +192,7 @@ function updateMobs(s,step){
           m.fgx=Math.max(2,Math.min(N-2,m.px+Math.cos(fa)*fd));m.fgy=Math.max(2,Math.min(N-2,m.py+Math.sin(fa)*fd));}
         let ax=Math.atan2((m.fgy!==undefined?m.fgy:m.py)-m.py,(m.fgx!==undefined?m.fgx:m.px)-m.px)+(_rw()-0.5)*0.12;   /*★고정 목표점 직진(+미세 흔들림) — 도달 못 해도 15초(fT)에 정지, 장애물은 프로브가 우회. U자 원인(매 프레임 위협 반대 재계산+무리 평균) 제거*/
         if(m.cvt<=0){m.cvt=3;let fb=null,fo=null;for(const o of[0,0.6,-0.6,1.1,-1.1,1.6,-1.6]){const tx=(m.px+Math.cos(ax+o)*7)|0,ty=(m.py+Math.sin(ax+o)*7)|0;
-            if(!inG(tx,ty)||(TR.terrain&&TR.terrain.isBlocked(tx,ty)))continue;   // ★물·바위 방향은 도주 후보에서 제외 — 강둑에 끼여 몸 비비다 화살받이 되던 버그 수정
+            if(!inG(tx,ty)||(TR.terrain&&TR.terrain.isBlocked(tx,ty))||(_t1416Path&&_t1416Path(m.px,m.py,ax+o)))continue;   // ★물·바위 방향은 도주 후보에서 제외 — 강둑에 끼여 몸 비비다 화살받이 되던 버그 수정 · ★[T1416 ③] 벽 켬 판 걸음만 — 끝점까지 지나는 칸도(얇은 집채 너머 끝점 = 열림으로 보던 자리)
             if(fb===null)fb=o;if(TR.forest&&TR.forest[idx(tx,ty)]){fo=o;break;}}
           m.cvo=(fo!==null)?fo:(fb!==null)?fb:2.4;}   // 숲 방향 > 아무 열린 방향 > 전방위 막힘(곶·반도)이면 크게 꺾어 되돌아 나옴
         if(D.zig&&m._den){const _dd=Math.hypot(m._den.x-m.px,m._den.y-m.py);   // ★🐇 도주=굴로 질주(방향 고정): 도달하면 굴속으로 사라짐(뷰 정리가 제거 — '놓침' 발생)
@@ -290,7 +294,7 @@ function updateMobs(s,step){
           if(D.pred===2&&hungry&&thrA&&td<6&&m.cd<=0){hurtNPC(thrA,NPC_DMG_TIGER,'🐯습격');m.cd=180;m.st='flee';m.fcd=24;}}}}}   // 🐯 극히 드문 낙오자 습격(긴 쿨다운) 후 숲으로 이탈
     if(scn)move(sx/scn*MOB_SEP_F*dt,sy/scn*MOB_SEP_F*dt);   // 분리 밀어냄(모든 상태) — 유한가속 필터를 거치므로 무리 내 진동 없음
     if(!m._mv&&((m._vx||0)||(m._vy||0))){const dk=Math.max(0,1-dt*1.4);m._vx*=dk;m._vy*=dk;   // ★관성 감속(follow-through): 서던 참이면 미끄러지듯 잦아들며 멈춤 — 뚝 멈춤 제거
-      if(Math.abs(m._vx)+Math.abs(m._vy)>0.02){const nx2=m.px+m._vx,ny2=m.py+m._vy;if(canWalk(Math.floor(nx2),Math.floor(ny2))){m.px=nx2;m.py=ny2;}}
+      if(Math.abs(m._vx)+Math.abs(m._vy)>0.02){const nx2=m.px+m._vx,ny2=m.py+m._vy;if(canWalk(Math.floor(nx2),Math.floor(ny2))&&!(_t1416Path&&_t1416Cross(m.px,m.py,nx2,ny2))){m.px=nx2;m.py=ny2;}}
       m._spd=Math.hypot(m._vx,m._vy)/Math.max(0.05,dt);m._gp=(m._gp||0)+m._spd*dt*1.9;}
     else if(!m._mv)m._spd=0;
   }
@@ -551,10 +555,14 @@ function _stepScans() {
   let done = false;
   while (_scanQ.length && Date.now() - t0 < 4) {
     const j = _scanQ[_scanQ.length - 1], y = j.cy * cc + j.row;
+    if (j.pre) { _t1416Pub(j.key, j.pre, cc); _scanQ.pop(); done = true; continue; }   // ★[T1416 ①] 미리 훑어 둔 청크 — 이 차례에 격자로 옮긴다(훑은 것과 같은 값 · 같은 차례)
+    const L = j.rm ? (j.row * cc - j.cx * cc) : 0;   // ★[T1416 ①] 미리 훑기 일감(`rm`) = 청크 제 칸에 · 그 밖 = 종전 격자
     if (y < NY) for (let x = j.cx * cc, xe = Math.min(NX, j.cx * cc + cc); x < xe; x++) {
       const i = y * NX + x, px = x * 32 + 16, py = y * 32 + 16;
+      if (j.rm) j.rm[L + x] = H.isRockTileLocal(px, py) ? 1 : 0; else
       _rockM[i] = H.isRockTileLocal(px, py) ? 1 : 0;
       const f = H.terrainMod.getForestMultiplier(H.ZONE_ID, px, py) > 1.5;
+      if (j.rm) j.fm[L + x] = f ? 1 : 0; else
       _forM[i] = f ? 1 : 0;
       if (!f) continue;
       let inBuf = false;
@@ -562,6 +570,7 @@ function _stepScans() {
       if (!inBuf) j.band.push({ cx: x, cy: y });
     }
     if (++j.row >= cc) {
+      if (j.rm) { _t1416Rdy.set(j.key, { rm: j.rm, fm: j.fm, band: j.band }); _scanQ.pop(); continue; }   // ★[T1416 ①] 미리 훑기 끝 — 격자 · 청크 캐시엔 아직 안 싣는다(깨움 차례에 `_t1416Pub`)
       if (_chunkForest.size > 4096) _chunkForest.clear();   // 메모리 봉인(장기 운행 시 존 전체 캐시 방지)
       _chunkForest.set(j.key, { band: j.band });
       _scanQ.pop(); done = true;   // 청크 완성 — 서식지 재합성 신호
@@ -612,7 +621,7 @@ function _hunterBrain(a, s, dt) {
   //   그러니 **관객이 보는 사냥과 세계가 세는 사냥이 다른 수**였다. 이제 하루 예산을 장부에서 읽는다.
   //   ⓐ 잡은 수 세기 — 실행층(287행 블록 · **원문 무수정**)이 사체를 물리면 `a._carc` 가 새로 앉는다.
   //      그 갈림을 여기서 본다(블록을 안 고치고 세는 유일한 자리).
-  if (a._carc && a._carc !== a._carcSeen) { a._carcSeen = a._carc; const rp0 = a._real; if (rp0) { rp0._huntKil = (rp0._huntKil || 0) + 1; if (T1195_HUNT_REAL) { const sp = MAIN_TYPE[a._carc.type]; if (sp) { const o = rp0._t1195Sp || (rp0._t1195Sp = {}); o[sp] = (o[sp] || 0) + 1; } } } }
+  if (a._carc && a._carc !== a._carcSeen) { if (T1439_CALL_CARRY) _t1439CoOf(a, s); a._carcSeen = a._carc; const rp0 = a._real; if (rp0) { if (T1416_CARRY_HOME && a._t1393) a._t1416P = MAIN_TYPE[a._carc.type] || null; else { rp0._huntKil = (rp0._huntKil || 0) + 1; if (T1195_HUNT_REAL) { const sp = MAIN_TYPE[a._carc.type]; if (sp) { const o = rp0._t1195Sp || (rp0._t1195Sp = {}); o[sp] = (o[sp] || 0) + 1; } } } } }   // ★[T1416 ④] 켬(사냥판 대리) = 잡은 수 대신 도살을 기다린다 — 다 바르면 손에(`_t1416Done`)
   //   ★[T1195] 켬 = 쓰러뜨린 그 짐승의 종도 같은 자리에서 적는다 — 하루 경계에 그 마리 그대로 곳간에 든다(`villages._t1195HuntIn` · 끔 = 이 칸이 안 선다)
   //   ⓑ 예산 소진 — **새 표적을 안 잡는다**. 이미 물어 둔 사체는 마저 바른다(그건 어제 센 그 마리다).
   //      예산을 못 읽는 판(주입 없음·되돌림)은 `Infinity` 라 종전 그대로다.
@@ -865,12 +874,184 @@ function _t1331Show() {
 //     하루 경계 `_t1195HuntIn` ① 이 정본 드롭 kg 그대로 곳간에(T1195).
 //   ⚠끔 = 이 절이 한 번도 안 불린다(`tick` 첫 줄 · `T1393` 거짓).
 const T1393 = T1331 && process.env.T1393_HUNT_CHASE === '1';
+// ★★[T1461 2026-11-23 · T1432 회부 1 · 2 · 3 · PM 11-22 · ★재민 판정 36] 보는 사람이 없어도 짐승은 사람을 친다 — 손잡이 `T1461_BEAST_UNSEEN`('1' 만 켬 · `T1432_NPC_DEATH` 안 ·
+//   사냥판(T1393) 세계 — 짐승이 몸으로 사는 세계). 끔 = 아래 한 줄도 안 돈다(깨우는 이 = 일하는 사냥꾼 · 활성 자리 사람 — 종전).
+//   종전: 판을 깨우는 이가 **일하는 사냥꾼 몸**과 **보는 사람 곁 사람**뿐이었다(아래 `_t1393Tick` 1) — 채집꾼 · 나무꾼 · 농부 · 캐러밴 · 다쳐 귀가하는 사냥꾼은
+//     짐승 몸 곁에 서 있어도 판에 안 들어 맞을 수가 없었다(보는 이 없는 판 야생 피해 0타 · 사냥꾼은 HP 60 밑이면 판에서 놓여 다시 안 맞는다 — 랩은 요양 귀가 중에도 맞는다).
+//   켬: 마을 밖(제 마을 영토 칸 밖 — 마을이 묻는다 `H.t1461Out`)에 서 있는 NPC 몸(캐러밴 · 마을 없는 몸 포함 · 출정 몸은 전투 층 몫 — 위 `simWar` 줄)도 깨우는 이다 —
+//     '사람' 대리(사냥 두뇌 없음 · 보는 사람 곁 사람과 같은 갈래)로 판에 들어가 같은 블록 규칙(지각 · 습격 · `hurtNPC` 피해 · 요양 귀가)을 탄다. 새 확률 식 0 · 새 수 0.
+//     짐승 몸이 그 둘레에 없으면 판이 안 선다(그 자리 무리터가 없으면 `homeAt` null) — 몸과 몸이 실제로 만나야 맞는다.
+const T1461 = T1393 && process.env.T1432_NPC_DEATH === '1' && process.env.T1461_BEAST_UNSEEN === '1';
+function _t1461Waker(p, hunter, h) { const Hh = h || H; return T1461 && p.isNpc && !hunter && !p._bxExit && !!(Hh && Hh.t1461Out && Hh.t1461Out(p)); }   // 마을 밖 NPC 몸 = 깨우는 이(사냥꾼은 제 갈래 · 걸어 나가는 몸 · 주검은 아님)
+let _t1461G = null;
+function _t1461Near(cx, cy) { if (!_t1461G) return true; const bx = (cx / 64) | 0, by = (cy / 64) | 0, R = Math.ceil(T1393_SEE / 64); for (let ix = bx - R; ix <= bx + R; ix++) for (let iy = by - R; iy <= by + R; iy++) if (_t1461G.has(ix * 65536 + iy)) return true; return false; }
+// ★★[T1495 2026-11-28 · T1461 회부 2 · 판정 32] 켬 값 덜기 — 손잡이 `T1495_BEAST_LEAN`('1' 만 · ★끔 기본 · T1461 켬 위에서만 뜻 · 끔 = 아래 한 줄 무동작 = 종전 그대로):
+//   켬이 더 쓰던 몫의 주인 = 깨우는 이 고리의 집 무리터 고르기(`B.homeAt` — 대리가 판에 들 때마다 그 칸을 가진 무리터가 없으면 무리터 칸 전부를 훑는다 ·
+//   마을 밖 몸은 둘레 문에 들락날락해 대리를 자주 새로 짓는다). 켜면 몸 표가 그 답을 칸마다 메모한다(무리터가 바뀌면 비운다 — `beast-body.js` `t1495HomeMemo`) — 같은 답 · 새 수 0 · 규칙 무변.
+const T1495_LEAN = T1461 && process.env.T1495_BEAST_LEAN === '1';
+let _t1495Hm = null;   // 몸 표 메모 셈(켬 · 몸 표가 바뀌면 다시 연다)
+// ★★[T1534 2026-11-30 · ★재민 11-29 판정 95 "ㅇㅋ 나" · T1495 회부 1 · 판정 32] 아무도 안 보는 곳의 짐승은 "닿기까지 걸릴 시간"에 맞춰 걷는다 — 손잡이 `T1534_BEAST_SPARSE`
+//   ('1' 만 · ★끔 기본 · T1495_LEAN(= T1461 켬) 위에서만 뜻 · 끔 = 아래 줄 무동작 = 종전 바이트):
+//   켬: 판 걸음(`_t1393Tick` 3))에서 성길 수 있는 판(켜진 청크에 깬 몸 · 대리 0 — `_t1416Obs` · 플레이어 대리 0 · 일하는 사냥꾼 대리 0)은
+//   다음 걸음까지의 간격 = 깬 몸 하나하나가 그 판의 사람 대리 하나하나에 "닿기"까지 걸릴 시간의 가장 작은 값(`_t1534Gap`):
+//     (곧은 거리 − 사람 인지 반경 `_T1534_R`) ÷ (짐승 가장 빠른 빠르기 + 사람 가장 빠른 빠르기)
+//     · 사람 인지 반경 = 블록 사람 소음 인지 상한 `_r2>3600`(60 m — 그 밖의 사람은 짐승이 못 보고 못 듣는다 · 짐승이 사람에게 하는 일은 다 그 안에서 시작한다)
+//     · 짐승 = 종 spd × 블록 가장 빠른 걸음 배수(초식 질주 `spr?2.6:1.4` · 추격 `isTig?3.2:2.75`) + 분리 밀어냄 `MOB_SEP_F` · 사람 = 랩 걷기 `L_WALK` × 존 달리기 `SPRINT_MULT`(host)
+//     · 곧은 거리 ≤ 걸어가는 거리 · 둘 다 서로에게 가장 빨리 다가오는 쪽으로 잡는다(사람이 달아나는 쪽이 아니라) — 놓치는 만남 0.
+//     · 깬 몸 하나라도 싸움 · 노림 · 달아남(블록 상태 `_T1534_FIGHT` · 도주 기억 `fcd` · 표적 `tgt`)이면 0(판 분마다).
+//   간격이 그 걸음 분보다 길면 판 시계(`F.gm`)는 그 자리에서 기다리고(틱을 건너뛴다) 모인 분이 간격에 닿으면 한 걸음에 간격만큼 걷는다 —
+//   위끝은 블록 제 적분 상한 `dt=Math.min(8,step||1)`(`_T1534_DT` — 그보다 길게 주면 블록이 시간을 버린다). 간격은 거리의 연속 함수(문턱 · 계단 0) · 닿기 전엔 1 로 돌아온다.
+//   깨움 틱엔 기다리지 않는다(판 시계를 지금까지 다 걷는다 — 잠듦 판정 · 몸 표 자리 · 존 되읽기가 늘 지금 자리를 본다). 판이 촘촘해지면(보는 사람 · 사냥꾼이 듦) 밀린 분을 판 분마다 먼저 걷는다.
+//   성긴 걸음은 지나는 칸을 다 본다 — T1416 ③ 의 지난 칸 문(`_t1416Path` · `_t1416Cross` · 걸음 뒤 되돌림)을 그 걸음 동안 막힘 술어(`TR.terrain.isBlocked` — 물(다리 빼고) · 바위 · (벽 켬이면) 집채) 하나로 켠다 —
+//   산 · 물을 넘지 않는다. 걸음 뒤 몸의 걸음 속도(`_vx/_vy` — 블록은 "이 걸음의 자리 옮김"으로 쓴다)는 1분 몫으로 되돌린다(다음 판 분 걸음이 성긴 걸음 한 몫을 미끄러지지 않게).
+//   배고픔 · 기운 · 멈춤 · 굴 · 무리 길잡이 시계는 블록이 걸음 분(`dt`)만큼 흘린다 — 건너뛴 분만큼 그대로 흐른다. 새 수 0 · 새 굴림 0 · 블록 글자 0.
+const T1534 = T1495_LEAN && process.env.T1534_BEAST_SPARSE === '1';
+const _T1534_R = 60;                  // 블록 `_r2>3600` 의 √(하네스가 같은 글자인지 본다)
+const _T1534_DT = 8;                  // 블록 `dt=Math.min(8,step||1)`(하네스가 같은 글자인지 본다)
+const _T1534_VM = [2.6, 2.75, 3.2];   // 블록 가장 빠른 걸음 배수 — pred 0 초식 질주 · 1 늑대 추격 · 2 범 추격(하네스가 같은 글자인지 본다)
+const _T1534_FIGHT = new Set(['flee', 'charge', 'huff', 'chase', 'stalk', 'feed']);
+const _T1534_NOAG = Object.freeze([]);   // 간격 걸음의 대리 자리(빈 줄)
+const _t1534St = { fields: 0, sparse: 0, min: 0, wait: 0, catch: 0, ms: 0, ms0: 0 };   // 성길 수 있는 판-틱 · 성긴 걸음 · 그 분 · 기다린 무리-판분 · 밀린 무리 따라잡기 · 걸은 몸-걸음 · 판 분마다였다면 몸-걸음
+let _t1534P0 = null, _t1534B0 = null;   // 성긴 걸음 동안 덮어 둔 지난 칸 문(걸음이 끝나면 되돌린다)
+function _t1534Hit(cx, cy) { return !inG(cx, cy) || (_t1416Blk0 || TR.terrain.isBlocked)(cx, cy) || !!(_t1534B0 && _t1534B0(cx, cy)); }   // 막힘 술어 하나(벽 켬이면 그 집채 칸도) — 재귀 0(벽 켬 술어는 `_t1416Bld` 를 부르므로 원래 술어 · 집채를 따로 본다)
+function _t1534V(type) { const D = MOB_DEF[type]; return D ? D.spd * _T1534_VM[D.pred | 0] + MOB_SEP_F : Infinity; }
+function _t1534Reach(m, agents) {   // 깬 몸 m 이 사람 대리들 가운데 하나에 닿기까지 걸릴 시간(분) — 대리 0 이면 Infinity · 굴속 토끼는 굴 자리(다시 나올 자리)에서
+  const x = (m.st === 'hide' && m._den) ? m._den.x : m.px, y = (m.st === 'hide' && m._den) ? m._den.y : m.py;
+  let d2 = Infinity; for (const a of agents) { if (a.state === 'home') continue; const dx = a.px - x, dy = a.py - y, q = dx * dx + dy * dy; if (q < d2) d2 = q; }
+  return d2 === Infinity ? Infinity : (Math.sqrt(d2) - _T1534_R) / (_t1534V(m.type) + L_WALK * H.SPRINT_MULT);
+}
+function _t1534Gap(mobs, agents) {   // 무리의 다음 걸음까지 간격(분) — 그 무리 깬 몸 가운데 가장 이른 닿음 · 싸움 · 노림 · 달아남이면 0
+  let g = Infinity;
+  for (const m of mobs) {
+    if (m.st === 'dead') continue;
+    if (_T1534_FIGHT.has(m.st) || m.fcd > 0 || m.tgt) return 0;
+    const t = _t1534Reach(m, agents); if (t < g) g = t;
+  }
+  return g;
+}
+//   무리마다 제 시계(`F._hc` — 무리 gid → { t 걸은 데까지 · g 간격 · at 셈한 틱 }) — "한 마리가 촘촘해지면 무리가 같이"(무리 = 블록 `gid` · 무리 셈 `G` · 공황 전파가 한 부름 안).
+//   맹수(늑대 · 범)가 깬 판은 판 전체가 한 무리(초식이 맹수를 보는 줄 · 맹수가 초식을 고르는 줄이 한 부름 안에 있어야 한다).
+//   판 분(`st`)마다: 간격 ≤ 판 분인 무리 = 촘촘(밀린 분을 먼저 한 걸음에 — 그 분은 앞 간격이 닿음 0 을 셈해 둔 몫 — 그리고 판과 같이) ·
+//   밀린 분이 간격에 닿은 무리 = 간격만큼 한 걸음 · 그 밖 = 기다림. 깨움 틱의 마지막 판 분엔 다 판 시계까지.
+function _t1534Herds(B, F, s, st, last) {
+  const t1 = F.gm, t0 = t1 - st, all = s.mobs;
+  let pred = false; for (const m of all) if (m.st !== 'dead' && MOB_DEF[m.type] && MOB_DEF[m.type].pred) { pred = true; break; }
+  if (F._hc && F._hc.size && (pred !== F._hc.has(0))) _t1534Catch(B, F, s, t0);   // 맹수가 막 들거나 다 잠든 판 — 밀린 무리를 먼저(맹수 든 판 = 판 하나가 무리 0)
+  const hc = F._hc || (F._hc = new Map()), all2 = s.mobs, grp = new Map(), dense = [];
+  for (const m of all2) { if (m.st === 'dead') { dense.push(m); continue; } const k = pred ? 0 : m.gid, l = grp.get(k); l ? l.push(m) : grp.set(k, [m]); }
+  for (const k of hc.keys()) if (!grp.has(k)) hc.delete(k);   // 다 잠든 무리
+  const pre = [], late = [];
+  for (const [k, ms] of grp) {
+    _t1534St.ms0 += ms.length;
+    let h = hc.get(k); if (!h) { h = { t: t0, g: 0, at: -1 }; hc.set(k, h); }
+    if (h.t > t0 || h.t < t0 - _T1534_DT) h.t = t0;   // 새 무리 · 판 시계가 다시 선 판(종전 `F.gm` 다시 세우기 — 하루 넘게 밀림)
+    if (h.at !== _t1393St.ticks) { h.g = Math.min(_T1534_DT, _t1534Gap(ms, s.agents)); h.at = _t1393St.ticks; }   // 같은 틱 안에선 대리 · 기다리는 무리가 안 움직인다 — 걸으면 다시 셈
+    const lag = t1 - h.t;
+    if (h.g <= st + 1e-9) { if (lag - st > 1e-9) pre.push([ms, lag - st, t0]); for (const m of ms) dense.push(m); h.t = t1; h.at = -1; }
+    else if (lag >= h.g - 1e-9) { late.push([ms, h.g, h.t + h.g]); h.t += h.g; h.at = -1; }
+    else if (last) { late.push([ms, lag, t1]); h.t = t1; h.at = -1; }
+    else _t1534St.wait++;
+  }
+  for (const [ms, dt, te] of pre) _t1534Run(B, F, s, all2, ms, dt, te, 2);
+  if (dense.length) _t1534Run(B, F, s, all2, dense, st, t1, 0);
+  for (const [ms, dt, te] of late) _t1534Run(B, F, s, all2, ms, dt, te, 1);
+  s.mobs = all2.filter((m) => m.rot !== -1);   // 블록이 덜어 낸 몸(썩어 사라진 사체) — 종전 한 부름의 `s.mobs` 거름과 같다
+}
+function _t1534Run(B, F, s, all, ms, dt, te, gap) {   // 무리 하나(몸 몇) 한 걸음 — 블록 시계(`lifeGM`)는 그 걸음 끝 분
+  //   gap = 간격이 닿음 0 을 셈해 둔 걸음(1 기다렸다 걷기 · 2 밀린 분 따라잡기) — 그 분 동안엔 사람이 인지 반경 밖이었다(셈이 그렇게 골랐다) → 대리 없이 걷는다
+  //   (블록은 60 m 밖 사람을 안 본다 = 같은 걸음 · 밀린 분을 지금 막 다가온 사람 자리로 거꾸로 걷지 않는다)
+  const gm = lifeGM, ag = s.agents; s.mobs = ms; lifeGM = te; if (gap) s.agents = _T1534_NOAG; _t1534St.ms += ms.length;
+  _t1393MobStep(B, F, s, dt, dt > 1 + 1e-9);
+  s.mobs = all; s.agents = ag; lifeGM = gm;
+}
+function _t1534Catch(B, F, s, te) {   // 밀린 무리 다 판 시계(te)까지 — 판이 촘촘해질 때 · 맹수가 막 들 때 · 깨움 틱 끝
+  const hc = F._hc; F._hc = null; if (!hc) return;
+  const all = s.mobs;
+  for (const [k, h] of hc) { const dt = te - h.t; if (!(dt > 1e-9) || dt > _T1534_DT + 1) continue; const ms = all.filter((m) => m.st !== 'dead' && (k === 0 || m.gid === k)); if (ms.length) { _t1534St.catch++; _t1534Run(B, F, s, all, ms, dt, te, 2); } }
+  s.mobs = all.filter((m) => m.rot !== -1);
+}
+//   판 걸음 한 번의 짐승 몫 — 깬 몸 걷기(블록 `updateMobs`) · 집채를 지난 걸음 되돌림(T1416 ③) · 죽음 · 자리(종전 판 걸음 고리 안 줄 그대로 — 끔 = 같은 줄 같은 차례).
+//   ★[T1534] sp = 성긴 걸음(1분보다 긴 걸음) — 그 걸음 동안만 지난 칸 문을 막힘 술어 하나로 켜고(산 · 물 · 집채를 넘지 않는다) · 걸음 뒤 걸음 속도를 1분 몫으로.
+function _t1393MobStep(B, F, s, st, sp) {
+  if (sp) { _t1534St.sparse++; _t1534St.min += st; _t1534P0 = _t1416Path; _t1534B0 = _t1416Bld; _t1416Path = _t1416PathW; _t1416Bld = _t1534Hit; }
+  _t1393Vf(s);
+  const _w16 = !!_t1416Path; if (_w16) for (const lm of s.mobs) { lm._t16x = lm.px; lm._t16y = lm.py; }   // ★[T1416 ③] 걸음 앞 자리
+  updateMobs(s, st);
+  if (_w16) for (const lm of s.mobs) if (lm._t16x !== undefined && lm.st !== 'dead' && lm.st !== 'hide' && lm.px > -50 && lm._t16x > -50 && _t1416Cross(lm._t16x, lm._t16y, lm.px, lm.py)) {   // ★[T1416 ③] 집채를 지난 걸음 — 벽 앞 마지막 빈 칸까지만(시작 칸이면 제자리)
+    const lx = _t1416LX + 0.5, ly = _t1416LY + 0.5;
+    if ((_t1416LX === Math.floor(lm._t16x) && _t1416LY === Math.floor(lm._t16y)) || _t1416Cross(lm._t16x, lm._t16y, lx, ly)) { lm.px = lm._t16x; lm.py = lm._t16y; } else { lm.px = lx; lm.py = ly; }   // 그 칸 가운데로 가는 길도 모서리를 스치면 제자리
+    lm._vx = 0; lm._vy = 0; _t1416St.cross++; }
+  if (sp) { _t1416Path = _t1534P0; _t1416Bld = _t1534B0; _t1534P0 = _t1534B0 = null; for (const lm of s.mobs) if (lm._vx || lm._vy) { lm._vx = (lm._vx || 0) / st; lm._vy = (lm._vy || 0) / st; } }   // ★[T1534] 지난 칸 문 되돌림 · 걸음 속도 = 1분 몫
+  for (const lm of s.mobs) if (lm._b != null) { if (lm.st === 'dead') _t1393Dead(B, F, lm); else if (lm.st !== 'hide') { lm._bx = lm.px; lm._by = lm.py; } }
+}
+function _t1534Ok(s, act, on) {   // 성길 수 있는 판 — 사냥꾼의 사냥판 · 플레이어 대리 · 보는 사람의 켜진 청크는 판 분마다 그대로
+  for (const a of s.agents) if (a.state === 'work' || (a._real && !a._real.isNpc)) return false;
+  return !_t1416Obs(s, act, on);
+}
+const _t1461St = { farSkip: 0, ticks: 0, wakers: 0, wakerPeak: 0, byKind: { hunter: 0, out: 0, car: 0, lone: 0 }, hits: 0, dmg: 0, outHits: 0 };
 const T1393_SEE = 216;   // `_hunterBrain` 방심 포착 반경(그 줄 `calm3 ? 216` 글자 — 하네스가 같은 글자인지 본다)
 const _t1393F = new Map();      // 판 키(무리터) → { key, s(블록 상태), gm, ag: Set(대리), scan }
 const _t1393Px = new Map();     // 사냥꾼 · 사람 pid → 대리(블록 agent)
-const _t1393St = { wake: 0, sleep: 0, hunt: 0, seen: 0, cap: 0, cut: 0, steps: 0, ticks: 0, cpuUs: 0, cpuMax: 0, awakeSum: 0, awakeN: 0, awakePeak: 0, own: 0, ownPeak: 0, fields: 0, fieldPeak: 0, put: 0, lost: 0, scanChunks: 0, huntMin: 0 };
+const _t1393St = { wake: 0, sleep: 0, hunt: 0, seen: 0, cap: 0, cut: 0, steps: 0, ticks: 0, cpuUs: 0, cpuMax: 0, awakeSum: 0, awakeN: 0, awakePeak: 0, own: 0, ownPeak: 0, fields: 0, fieldPeak: 0, put: 0, lost: 0, scanChunks: 0, huntMin: 0, scanUs: 0, scanMax: 0, butch: 0, carcLost: 0, lostWhy: {} };
 const _t1393Em = {}; for (const k of Object.keys(MAIN_TYPE)) _t1393Em[MAIN_TYPE[k]] = k;   // 몸 종 id → 랩 종(사본 0 — 위 `MAIN_TYPE` 를 뒤집는다)
 const _T1393_CALM = new Set(['graze', 'sleep', 'feed', 'rest', 'prowl']);
+// ═══ ★★[T1416 2026-11-21 · S15 · T1393 회부 3 · 4 · T1396 회부 3] 사냥판의 뒷일 넷 — 손잡이 넷(다 끔 기본 · `'1'` 만 · 사냥판 `T1393` 켬 안에서만 · 끔 = 종전 바이트) ═══
+//   ① `T1416_WAKE_PRE` — 첫 깨움 훑기(무리터 청크의 숲 · 바위 칸 — 무리터 하나 최대 0.1초 · 몇 판이 한 틱에 깨면 0.25초)를 **미리** 한다:
+//      사냥판 첫 틱에 몸 표 무리터 전부의 청크를 따로 줄에 세우고 틱마다 `_stepScans` 한 번(종전 활성 청크 훑기의 틱당 4 ms 상환 그대로).
+//      깨움 때 아직 안 훑은 청크만 그 자리에서 마저 훑는다(종전 문). 훑은 값은 언제 훑어도 같다 — 판 값 같음.
+//   ② `T1416_FIELD_UNIT` — 보는 이 없는 판(판의 몸 · 사냥꾼이 켜진 청크에 하나도 없다)은 **랩 1유닛씩만** 걷는다(`driveHunters(1); updateMobs(s, 1)` — T1396 자 ·
+//      판 시계 판이 이미 걷는 걸음). 운영 시계에선 1/30 유닛 걸음 서른 번이 1유닛 한 번이 된다(보는 판은 종전 그대로 — 존 몹 그림자가 틱마다 선다).
+//      판들이 같은 틱에 1유닛을 넘지 않게 운영 시계 판(배율 1)은 판 열쇠의 해시로 시작 몫을 TICK_HZ 칸 가운데 하나만큼 늦춘다(새 수 0 — TICK_HZ).
+//   ③ `T1416_BEAST_WALL` — 짐승이 건물을 못 지난다: 사냥판이 걷는 동안 막힘 술어(`TR.terrain.isBlocked` — 블록 `canWalk` · 도주 방향 후보 · 사냥꾼 걸음이 다 읽는
+//      그 걸음 술어 · 블록 글자 0 · 새 술어 0)에 마을 집채 발자국(`villages._vbFootprint` — 랩 `_insideBldgV` 와 같은 칸: 큰집 8×8 · 움집 · 의뢰 집 · 쉼터 6×4 · 곳간 5×3)
+//      ∪ 플레이어 벽 · 문(닫힘) · 울(존 벽 문 — 켜진 청크에 실린 것)을 더한다. 블록의 벽 칸(`s.V.walls`)에만 실으면 도주 방향 후보(물 · 바위만 보는 줄)가 막힌 쪽을 골라
+//      달아나던 몸이 벽에 붙어 선다(막다른 곳 판 — 하네스 ④) — 술어 하나에 실어야 셋이 같은 벽을 본다. 걸음이 끝나면 종전 술어로 되돌린다(사냥판 밖 · 끔 = 무변).
+//   ④ `T1416_CARRY_HOME` — 도살이 끝난 마리(블록 실행층 '수확')의 정본 드롭(`animals.dropsOf`)을 사냥꾼 **손**(`_t1416H`)에 싣는다 —
+//      손 상한 = 짐 정본 `carry.CFG.CAP_KG`(어부 T1180 "한 마리를 더 못 실으면 귀환"과 같은 수 · 같은 꼴). 못 실은 몫은 그 자리에 두고(`_t1416C`) 다음 길에 '회수'(랩 회수 걸음 · 1.6 m 도착 — 블록 도살 거리 글자),
+//      손이 차거나 둔 몫이 남으면 판이 몸을 놓고 생활층 곳간 길(T720 `_t720Step` — 곳간 사다리 · 없으면 회관 · '운반' → '저장')로 걸어가 넣는다(`villages._t1416Deliver`).
+//      그날 못 가져온 몫은 두고 온다(센다). 끔 = 잡은 마리는 하루 경계 `_t1195HuntIn` ① 로(종전).
+const T1416_WAKE_PRE = T1393 && process.env.T1416_WAKE_PRE === '1';
+const T1416_FIELD_UNIT = T1393 && process.env.T1416_FIELD_UNIT === '1';
+const T1416_BEAST_WALL = T1393 && process.env.T1416_BEAST_WALL === '1';
+const T1416_CARRY_HOME = T1393 && process.env.T1416_CARRY_HOME === '1';
+// ★★[T1439 2026-11-22 · ★재민 11-22 판정 40 "좋아"] **잡은 짐승은 사람을 불러 한 번에 나른다** — 손잡이 `T1439_CALL_CARRY`(끔 기본 · `'1'` 만 · ④ 켬 안에서만 뜻 · 끔 = 종전 바이트).
+//   ⓐ 몰이에 온 사람이 먼저 진다 — 사체가 앉는 순간(실행층이 `a._carc` 를 물린 갈림 · T158 자리) 그 사냥꾼 곁 몰이 반경(해제 18 — 블록 히스테리시스 그 수 · 맨해튼)에
+//      선 살아 있는 사냥꾼 대리를 명단(`a._t1439Co`)에 적는다 — 판 대리 칸이라 판이 지면(사체가 썩으면) 같이 사라진다.
+//      도살이 끝나 한 손에 다 못 실은 몫이 남으면(`_t1416Done` 의 남은 몫) 명단의 몸마다 제 손 빈 자리만큼 나눠 그 몸의 둔 몫(`_t1416C` — 제 둔 몫이 없는 몸만)으로 —
+//      그 몸은 있는 '회수' 걸음으로 사체 자리까지 걸어가 지고(`_t1416Fetch`) 곧장 곳간 길에 오른다(`_t1439Go` 표지 → `_t1416Go`).
+//   ⓑ 그래도 남으면 마을에서 데려온다 — 쏜 사냥꾼이 제 짐을 지고 곳간까지 걸어와 넣은 순간(T720 정산 `_t720Settle` — villages `_t1439Call`)
+//      그날 둔 몫이 남았으면 그 마을 몸을 ⌈남은 kg ÷ 한 사람 짐⌉ 명 데리고 간다(둔 몫을 그 몸들이 나눠 진다) · 불려 온 몸도 걸어가 지고 걸어온다(`villages` 생활층 일감 'meat').
+//   새 수 0 — 짐 상한 `carry.CFG.CAP_KG` · 몰이 반경 18 · 썩음 = 날 바뀜(T1416 · T1429 규칙 그대로).
+const T1439_CALL_CARRY = T1416_CARRY_HOME && process.env.T1439_CALL_CARRY === '1';
+const _t1439St = { kills: 0, coKills: 0, coN: 0, coShare: 0, coShareKg: 0, coLoadKg: 0, coMiss: 0, calls: 0, callBodies: 0, callKg: 0, loadKg: 0, miss: 0, missKg: 0 };
+const _t1416St = { cross: 0, preQ: 0, preDone: 0, preTicks: 0, preUs: 0, preMax: 0, wakeN: 0, wakeUs: [], unitSteps: 0, fracSteps: 0, obsFields: 0, wallQ: 0, wallHit: 0, bldCells: 0,
+  load: 0, loadKg: 0, cacheKg: 0, fetchKg: 0, leftKg: 0, lostCarc: 0, goHome: 0, held: 0 };
+let _t1416Q = null;   // ① 미리 훑기 줄(종전 `_scanQ` 와 따로 — 깨움 문의 마저 훑기가 이 줄까지 한 틱에 다 비우지 않게)
+let _t1416Bld = null, _t1416BldT = -1, _t1416Edge = null;   // ③ 이 틱의 건물 칸 집합(존이 준다 · 틱에 한 번)
+let _t1416Path = null;   // ③ 켬 판 걸음 동안만 — 블록 도주 방향 후보가 끝점(7 m)까지 지나는 칸을 같은 막힘 술어로 본다(끔 · 판 밖 = null → 그 줄 종전 그대로)
+function _t1416PathW(x, y, a) { return _t1416Walk(x, y, x + Math.cos(a) * 7, y + Math.sin(a) * 7, (cx, cy) => inG(cx, cy) && TR.terrain.isBlocked(cx, cy)); }   // 후보 끝점(7 m — 그 줄 글자)까지 지나는 칸 전부
+//   ③ 지나간 칸 — 블록 `canWalk` 는 도착 칸만 본다. 1유닛 걸음(판 시계 · ②)이면 사슴 도주 한 걸음이 13 m(spd 5 × 2.6)라 두께 4칸 집채를 건너뛴다.
+//      판 걸음 뒤 몸마다 이 걸음 선분이 지난 칸(격자 따라가기 — 칸마다 하나)에 건물 칸이 있으면 그 걸음을 되돌린다(속도 0 · 블록 `move` 가 막힌 걸음에 하는 것과 같은 뜻).
+function _t1416Cross(x0, y0, x1, y1) { return _t1416Walk(x0, y0, x1, y1, _t1416Bld); }
+let _t1416LX = 0, _t1416LY = 0;   // `_t1416Walk` 가 막혔을 때 그 앞 마지막 빈 칸
+function _t1416Walk(x0, y0, x1, y1, hit) {   // 선분이 지나는 칸(시작 칸 빼고 · 끝 칸까지)마다 hit · 넘는 변마다 존 벽 문(`H.t1416Edge` — 플레이어 벽 · 닫힌 문 · 울) — 하나라도 참이면 참(그 앞 칸을 `_t1416LX/LY` 에)
+  let cx = Math.floor(x0), cy = Math.floor(y0); const ex = Math.floor(x1), ey = Math.floor(y1); _t1416LX = cx; _t1416LY = cy;
+  if (cx === ex && cy === ey) return false;
+  const dx = x1 - x0, dy = y1 - y0, sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
+  const tdx = dx !== 0 ? Math.abs(1 / dx) : Infinity, tdy = dy !== 0 ? Math.abs(1 / dy) : Infinity;
+  let tmx = dx !== 0 ? ((sx > 0 ? cx + 1 - x0 : x0 - cx) * tdx) : Infinity, tmy = dy !== 0 ? ((sy > 0 ? cy + 1 - y0 : y0 - cy) * tdy) : Infinity;
+  for (let n = 0; n < 4096 && (cx !== ex || cy !== ey); n++) {
+    const pcx = cx, pcy = cy;
+    if (tmx < tmy) { cx += sx; tmx += tdx; } else { cy += sy; tmy += tdy; }
+    if (hit(cx, cy) || (_t1416Edge && _t1416Edge(pcx, pcy, cx - pcx, cy - pcy))) return true;
+    _t1416LX = cx; _t1416LY = cy;
+  }
+  return false;
+}
+let _t1416Blk0 = null;   // ③ 판 걸음 동안 막힘 술어에 건물 칸을 더한다(아래 `_t1416BlkW`) — 걸음이 끝나면 종전 술어로 되돌린다
+function _t1416BlkW(x, y) { if (_t1416Blk0(x, y)) return true; if (!_t1416Bld) return false; _t1416St.wallQ++; if (_t1416Bld(x, y)) { _t1416St.wallHit++; return true; } return false; }
+let _t1416A = null, _t1416W = null, _t1416C = null;
+function _t1416Mods() { if (!_t1416A) { _t1416A = require('./animals'); _t1416W = require('./weights'); _t1416C = require('./carry'); } }
 function _t1393R(em) { const D = MOB_DEF[em]; return Math.max(D ? D.alert : 0, T1393_SEE); }
 function _t1393Field(key) {
   let F = _t1393F.get(key);
@@ -892,10 +1073,11 @@ function _t1393Hab(F, B) {
     has: (k) => F.s.gameRich.get(k) !== undefined, set: () => {}, delete: () => false, get size() { return h.set.size; } };
   //   ★LoS · 숲 감쇠 칸(바위 · 숲 격자) — 그 무리터 칸이 든 청크를 한 번 다 훑는다(종전 활성 청크 훑기 그대로 · 몫 나눔 없이 끝까지)
   if (!F.scan) {
-    F.scan = 1; const cs = H.chunkManager.chunkSize / 32, seen = new Set();
-    for (const c of cells) { const k = Math.floor(c.cx / cs) + '_' + Math.floor(c.cy / cs); if (seen.has(k) || _chunkForest.has(k)) continue; seen.add(k); const p = k.split('_'); _scanQ.push({ key: k, cx: +p[0], cy: +p[1], row: 0, band: [] }); }
+    F.scan = 1; const cs = H.chunkManager.chunkSize / 32, seen = new Set(), u0 = process.cpuUsage();
+    for (const c of cells) { const k = Math.floor(c.cx / cs) + '_' + Math.floor(c.cy / cs); if (seen.has(k) || _chunkForest.has(k)) continue; seen.add(k); const p = k.split('_'); const pre = T1416_WAKE_PRE ? _t1416Rdy.get(k) : undefined; _scanQ.push(pre ? { key: k, cx: +p[0], cy: +p[1], row: 0, band: [], pre } : { key: k, cx: +p[0], cy: +p[1], row: 0, band: [] }); }
     while (_scanQ.length) _stepScans();
     _t1393St.scanChunks += seen.size;
+    const u = process.cpuUsage(u0), us = u.user + u.system; _t1393St.scanUs += us; if (us > _t1393St.scanMax) _t1393St.scanMax = us;   // ★[T1416] 계측 — 첫 깨움 훑기 CPU(켬만)
   }
 }
 //   블록의 뷰 숲 캐시를 미리 채운다 — 뷰 숲 0(스폰 · 맹수 출현 0) · 목표 = 지금 깬 초식 수(블록이 덜어 낼 몫 0) · 서명은 블록 글자 그대로(`_vfs`)
@@ -936,25 +1118,179 @@ function _t1393Walk(a, dt) {
   if (a._tx == null) return;
   const sp = L_WALK * (a._hold ? 0.02 : (a.sneak ? 0.5 : ((a.action === '추적' || a.action === '회수') ? 2 : 1.25)));
   const dx = a._tx - a.px, dy = a._ty - a.py, d = Math.hypot(dx, dy); if (d < 1e-6) return;
-  const mv = Math.min(d, sp * dt), bl = (x, y) => TR.terrain.isBlocked(Math.floor(x), Math.floor(y));
+  const mv = Math.min(d, sp * dt), bl = _t1416Path ? (x, y) => TR.terrain.isBlocked(Math.floor(x), Math.floor(y)) || _t1416Cross(a.px, a.py, x, y) : (x, y) => TR.terrain.isBlocked(Math.floor(x), Math.floor(y));   // ★[T1416 ③] 벽 켬 판 걸음 = 지난 칸도
   const nx = a.px + dx / d * mv, ny = a.py + dy / d * mv;
   if (!bl(nx, ny)) { a.px = nx; a.py = ny; return; }
   const px2 = a.px - dy / d * mv, py2 = a.py + dx / d * mv; if (!bl(px2, py2)) { a.px = px2; a.py = py2; return; }
   const px3 = a.px + dy / d * mv, py3 = a.py - dx / d * mv; if (!bl(px3, py3)) { a.px = px3; a.py = py3; }
 }
+//   ★[T1416 ①] 미리 훑기 — 첫 부름에 몸 표 무리터 전부의 청크를 줄에 세운다(이미 훑은 청크 · 겹친 청크 빼고) · 부를 때마다 종전 `_stepScans` 한 번(틱당 4 ms 상환 글자 그대로)
+//   값 같음: 미리 훑은 칸은 청크 제 칸(`rm` · `fm` · 1,024칸씩)에만 적고 격자(`_rockM` · `_forM` — 시야 · 숲 감쇠가 읽는 칸)엔 안 싣는다. 종전 판이 그 청크를 훑었을
+//   바로 그 차례(깨움 문의 마저 훑기 줄 · LIFO)에 옮긴다(`_t1416Pub`) — 안 훑은 칸이 0 으로 읽히는 동안(fail-open)도 종전과 같다.
+const _t1416Rdy = new Map(), _t1416Seen = new Set();   // 미리 훑은 청크 → { rm, fm, band } · 줄에 세운 청크
+let _t1416HabN = -1;
+function _t1416Pre(B) {
+  if (!_t1416Q) _t1416Q = [];
+  if (B.W.hab.size !== _t1416HabN) {   // 무리터가 늘면(마을마다 첫 하루에 몸 표로 옮겨 온다) 그 청크를 더 세운다
+    _t1416HabN = B.W.hab.size; const cs = H.chunkManager.chunkSize / 32;
+    for (const h of B.W.hab.values()) for (const k0 of h.set) { const k = Math.floor(B.KX(k0) / cs) + '_' + Math.floor(B.KY(k0) / cs); if (_t1416Seen.has(k)) continue; _t1416Seen.add(k); if (_chunkForest.has(k)) continue; const p = k.split('_'); _t1416Q.push({ key: k, cx: +p[0], cy: +p[1], row: 0, band: [], rm: new Uint8Array(cs * cs), fm: new Uint8Array(cs * cs) }); _t1416St.preQ++; }
+  }
+  if (!_t1416Q.length) return;
+  const u0 = process.cpuUsage(), q0 = _scanQ; _scanQ = _t1416Q;
+  while (_scanQ.length && _chunkForest.has(_scanQ[_scanQ.length - 1].key) && !_scanQ[_scanQ.length - 1].row) _scanQ.pop();   // 깨움 문이 그새 훑은 청크는 건너뛴다
+  if (_scanQ.length) _stepScans();
+  _t1416Q = _scanQ; _scanQ = q0;
+  _t1416St.preDone = _t1416Rdy.size; _t1416St.preTicks++;
+  const u = process.cpuUsage(u0), us = u.user + u.system; _t1416St.preUs += us; if (us > _t1416St.preMax) _t1416St.preMax = us;
+}
+function _t1416Pub(key, e, cc) {   // 미리 훑은 청크를 격자 · 청크 캐시에 — 종전 `_stepScans` 청크 끝 줄 그대로(캐시 봉인 포함)
+  const p = key.split('_'), x0 = +p[0] * cc, y0 = +p[1] * cc;
+  for (let r = 0; r < cc; r++) { const y = y0 + r; if (y >= NY) break; for (let x = x0, xe = Math.min(NX, x0 + cc); x < xe; x++) { const i = y * NX + x, l = r * cc + (x - x0); _rockM[i] = e.rm[l]; _forM[i] = e.fm[l]; } }
+  if (_chunkForest.size > 4096) _chunkForest.clear();
+  _chunkForest.set(key, { band: e.band });
+  _t1416Rdy.delete(key); _t1416St.pub = (_t1416St.pub || 0) + 1;
+}
+//   ★[T1416 ④] 사냥꾼 손 — 한 마리(종 sp)의 정본 드롭을 손 상한까지 싣고 남은 몫을 그 자리에 둔다. 손 = { kg, it: {품목: 낱개} } · 둔 몫 = { x, y, d, kg, it }
+function _t1416KgOf(it) { _t1416Mods(); return _t1416W.kgOf(it) || 0; }
+function _t1416Take(rp, it, cx, cy, d) {   // it = { 품목: 낱개 } 를 손에(상한까지 · 품목 차례 그대로) — 못 실은 낱개는 둔 몫으로 돌려준다
+  _t1416Mods();
+  const cap = (_t1416C.CFG && _t1416C.CFG.CAP_KG) || 0, Hh = rp._t1416H || (rp._t1416H = { kg: 0, it: {} });
+  let left = null, got = 0;
+  for (const k in it) {
+    const q = it[k] | 0, w = _t1416KgOf(k); let n = 0;
+    while (n < q && Hh.kg + w <= cap + 1e-9) { Hh.kg = +(Hh.kg + w).toFixed(3); n++; got += w; }
+    if (n > 0) Hh.it[k] = (Hh.it[k] || 0) + n;
+    if (n < q) { if (!left) left = { x: cx, y: cy, d, kg: 0, it: {} }; left.it[k] = q - n; left.kg = +(left.kg + (q - n) * w).toFixed(3); }
+  }
+  return { got: +got.toFixed(3), left };
+}
+function _t1416Ph(key) { const t = String(key); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
+//   ★[T1416 ②] 판을 보는 이가 있나 — 판의 깬 몸 · 대리가 켜진 청크(보는 사람의 청크 — 존 몹 그림자가 서는 곳)에 하나라도 있나
+function _t1416Obs(s, act, on) {
+  if (!act.size) return false;
+  for (const lm of s.mobs) if (lm.st !== 'hide' && on(lm.px * 32, lm.py * 32)) return true;
+  for (const a of s.agents) if (on(a.px * 32, a.py * 32)) return true;
+  return false;
+}
+//   ★[T1416 ④] 도살 끝 — 블록 실행층이 다 바르면 `a.action = '수확'` · `a._carc = null`(블록 글자). 그 마리의 정본 드롭을 손에(남는 몫은 그 자리에 둔다).
+//     '수확' 아닌데 사체가 없어졌으면 잃은 것(블록 `_lostK` — 부패 · 늑대).
+function _t1416Done(a, F) {
+  const sp = a._t1416P, rp = a._real; a._t1416P = undefined;
+  if (!sp || !rp) return;
+  if (a.action !== '수확') { _t1416St.lostCarc++; return; }
+  _t1416Mods(); const d = _t1416A.dropsOf(sp, H.ZONE_ID || 'hanbando'); if (!d) return;
+  const it = {}; for (const k in d) if (d[k] > 0) it[k] = d[k] | 0;
+  const r = _t1416Take(rp, it, a.px, a.py, Math.floor(F.gm / L_MINDAY));
+  _t1416St.load++; _t1416St.loadKg = +(_t1416St.loadKg + r.got).toFixed(3);
+  const o = rp._t1416Sp || (rp._t1416Sp = {}); o[sp] = (o[sp] || 0) + 1;   // 계측 — 손에 실은 종(곳간에 들 때 비운다)
+  if (r.left && T1439_CALL_CARRY) _t1439Share(a, r.left, F);   // ★[T1439 ⓐ] 몰이에 온 몸이 먼저 나눠 진다(남은 몫이 줄어든다 · 끔 = 이 줄 안 선다)
+  if (r.left && r.left.kg > 0) { r.left.t0 = F.gm; r.left.trips = 1; r.left.sp = sp; rp._t1416C = r.left; _t1416St.cacheKg = +(_t1416St.cacheKg + r.left.kg).toFixed(3); a._t1416Go = 1; }
+  else if (r.left) a._t1416Go = 1;   // ★[T1439] 남은 몫을 몰이 몸이 다 나눠 가졌다 — 쏜 몸은 제 짐을 지고 곳간 길로   // 한 마리를 다 못 실었다 — 둔 몫을 남기고 곳간 길로 · ★[T1429 ④] 생애 셈(처음 게임분 · 길 수 · 종)
+}
+//   ★[T1439 ⓐ] 사체가 앉는 순간 — 몰이 반경(해제 18 · 맨해튼 · 블록 히스테리시스 그 수) 안 살아 있는 다른 사냥꾼 대리 = 함께 몬 몸
+function _t1439CoOf(a, s) {
+  const co = []; for (const o of s.agents) { if (o === a || o._dead || o.job !== 'hunter' || !o._real) continue; if (Math.abs(o.px - a.px) + Math.abs(o.py - a.py) < 18) co.push(o); }
+  a._t1439Co = co.length ? co : null; _t1439St.kills++; if (co.length) { _t1439St.coKills++; _t1439St.coN += co.length; }
+}
+//   ★[T1439 ⓐ] 남은 몫(`left` — 그 자리 · 품목 낱개)을 명단 몸마다 제 손 빈 자리만큼 나눠 그 몸의 둔 몫으로(제 둔 몫 · 곳간 길에 오른 몸 · 죽은 몸 · 판을 떠난 몸은 건너뛴다)
+function _t1439Share(a, left, F) {
+  const co = a._t1439Co; a._t1439Co = null; if (!co) return;
+  _t1416Mods(); const cap = (_t1416C.CFG && _t1416C.CFG.CAP_KG) || 0;
+  for (const o of co) {
+    if (!(left.kg > 1e-9)) break;
+    const rp = o._real; if (!rp || o._dead || o._t1416Go || !F.ag.has(o) || rp._t1416C) continue;
+    const room = cap - ((rp._t1416H && rp._t1416H.kg) || 0); if (!(room > 1e-9)) continue;
+    const part = { x: left.x, y: left.y, d: left.d, kg: 0, it: {}, t0: F.gm, trips: 1, sp: a._t1416P || left.sp, co: 1 };
+    for (const k in left.it) { const w = _t1416KgOf(k); let n = 0; while (n < left.it[k] && part.kg + w <= room + 1e-9) { part.kg = +(part.kg + w).toFixed(3); n++; } if (n > 0) part.it[k] = n; }
+    if (part.kg > 0) { for (const k in part.it) { left.it[k] -= part.it[k]; if (!(left.it[k] > 0)) delete left.it[k]; } left.kg = +(left.kg - part.kg).toFixed(3); rp._t1416C = part; _t1439St.coShare++; _t1439St.coShareKg = +(_t1439St.coShareKg + part.kg).toFixed(3); }   // 무게 있는 짐을 하나라도 질 때만 뗀다
+  }
+}
+//   ★[T1439 ⓑ] 불려 온 몸이 사체 자리에 닿았다 — 그날(그 몸의 몸 시계 날 = 둔 몫 날 축 · T1429)이면 제 손 상한까지 싣는다 · 날이 바뀌었으면 썩음(헛걸음)
+function t1439Load(rp, C, now) {
+  if (!T1439_CALL_CARRY || !rp || !C) return { got: 0, miss: 1 };
+  if (C.d !== _t1429DayOf(now, _t1326S(rp))) { _t1439St.miss++; _t1439St.missKg = +(_t1439St.missKg + C.kg).toFixed(3); _t1429Life(C, null, false); return { got: 0, miss: 1 }; }
+  const keep = rp._t1416H; rp._t1416H = rp._t1439H || null;   // 불려 온 몸의 손은 따로(`_t1439H` — 사냥꾼 손 장부 `_t1429Who` 가 "사냥꾼 아님"으로 땅에 떨구지 않게)
+  const r = _t1416Take(rp, C.it, C.x, C.y, C.d); _t1439St.loadKg = +(_t1439St.loadKg + r.got).toFixed(3);
+  rp._t1439H = rp._t1416H; rp._t1416H = keep;
+  if (r.left) { C.it = r.left.it; C.kg = r.left.kg; } else { C.it = {}; C.kg = 0; }
+  return { got: r.got, miss: 0 };
+}
+function t1439Cap() { _t1416Mods(); return (_t1416C.CFG && _t1416C.CFG.CAP_KG) || 0; }
+//   ★[T1416 ④] 둔 몫 회수 — 그날(판 시계 날) 둔 몫이면 그 자리로 걸어가(랩 '회수' 걸음) 손에 싣는다 · 지난날 몫은 두고 온 것으로 센다
+function _t1416Fetch(a, st, F) {
+  const rp = a._real, C = rp && rp._t1416C; if (!C) return false;
+  if (C.d !== Math.floor(F.gm / L_MINDAY)) { if (T1439_CALL_CARRY && C.co) _t1439St.coMiss++; _t1416St.leftKg = +(_t1416St.leftKg + C.kg).toFixed(3); _t1429Life(C, F.gm, false); rp._t1416C = null; return false; }   // ★[T1429 ④] 지난날 둔 몫 = 썩음(다음 날 안 가져온다)
+  a._bm = null; a.sneak = 0; a._hold = 0;
+  if (Math.hypot(C.x - a.px, C.y - a.py) >= 1.6) { a.action = '회수'; a._tx = C.x; a._ty = C.y; _t1393Walk(a, st); return true; }
+  const r = _t1416Take(rp, C.it, C.x, C.y, C.d);
+  _t1416St.fetchKg = +(_t1416St.fetchKg + r.got).toFixed(3);
+  if (r.left) { r.left.t0 = C.t0; r.left.trips = (C.trips || 1) + 1; r.left.sp = C.sp; } else _t1429Life(C, F.gm, true);   // ★[T1429 ④] 생애 셈 — 다 가져왔다
+  rp._t1416C = r.left; a.action = '수확';
+  if (r.left) a._t1416Go = 1;   // 또 다 못 실었다 — 또 곳간 길로(남은 몫은 그 자리에)
+  if (T1439_CALL_CARRY && C.co) { a._t1416Go = 1; _t1439St.coLoadKg = +(_t1439St.coLoadKg + r.got).toFixed(3); }   // ★[T1439 ⓐ] 몰이 몸은 지고 곧장 곳간 길로(함께 걸어온다)
+  return true;
+}
+// ★★[T1429 ④ · 코너] 두고 온 몫이 어디로 가나 — 둔 몫 생애(처음 둔 게임분 → 다 가져옴 / 썩음 · 길 수) · 땅 더미(주인이 사라진 손 · 둔 몫)
+//   손이나 둔 몫을 가진 몸은 장부(`_t1429Who`)에 오른다. 깨움 틱마다 그 몸이 존에서 사라졌거나 · 죽었거나 · 사냥꾼이 아니거나 · 마을이 바뀌었으면
+//   손 몫은 마지막으로 본 자리에 · 둔 몫은 제자리에 **땅 더미**(`_t1429Gnd`)로 떨어진다(사라짐 0). 땅 더미는 떨어진 그날(떨군 몸의 몸 시계 날 — 둔 몫의 판 시계 날과 같은 축 · 더미마다 제 축 · 섞지 않는다)이 지나면 썩는다(센다) —
+//   아무도 줍지 않는다(다른 사냥꾼 · 사람 줍기는 회부). 새 수 0.
+const _t1429Who = new Map(), _t1429Gnd = [];
+let _t1429Day = -1;
+function _t1429DayOf(now, S) { const s = S > 0 && Number.isFinite(S) ? S : 1; return Math.floor(_gmOfEl(now - (H.WORLD.worldEpoch || 0), H.WORLD.dayLengthMs / s, H.WORLD.dayPhaseRatio) / L_MINDAY); }   // 더미 날 = 떨군 몸의 몸 시계(판 시계 판과 같은 축 — `_t1326S`) · 운영 시계 = 1
+const _t1429St = { lifeDone: 0, lifeDoneMin: 0, lifeDoneTrips: 0, lifeRot: 0, lifeRotKg: 0, lifeRotTrips: 0, drop: 0, dropKg: 0, gndRot: 0, gndRotKg: 0, why: {} };
+function _t1429Life(C, gm, done) {
+  if (!C || C.t0 == null) return;
+  if (done) { _t1429St.lifeDone++; _t1429St.lifeDoneMin += gm - C.t0; _t1429St.lifeDoneTrips += (C.trips || 1) + 1; }
+  else { _t1429St.lifeRot++; _t1429St.lifeRotKg = +(_t1429St.lifeRotKg + C.kg).toFixed(3); _t1429St.lifeRotTrips += C.trips || 1; }
+}
+function _t1429Drop(rp, e, why) {   // 그 몸의 손 · 둔 몫을 땅에(주인 표지를 지운다)
+  const Hh = rp._t1416H, C = rp._t1416C;
+  if (Hh && Hh.kg > 0) { _t1429Gnd.push({ x: e.x, y: e.y, d: null, s: _t1326S(rp), kg: Hh.kg, it: Hh.it, why }); _t1429St.drop++; _t1429St.dropKg = +(_t1429St.dropKg + Hh.kg).toFixed(3); }
+  if (C && C.kg > 0) { _t1429Gnd.push({ x: C.x, y: C.y, d: null, s: _t1326S(rp), kg: C.kg, it: C.it, why }); _t1429St.drop++; _t1429St.dropKg = +(_t1429St.dropKg + C.kg).toFixed(3); }
+  _t1429St.why[why] = (_t1429St.why[why] || 0) + 1;
+  rp._t1416H = null; rp._t1416C = null; rp._t1416Go = 0;
+}
+function _t1429Check(players, now) {
+  for (const [pid, e] of _t1429Who) {
+    const p = players.get(pid);
+    const why = p !== e.rp ? 'gone' : (p.hp <= 0 ? 'dead' : (p.simJob !== 'hunter' ? 'job' : (p.simVillageId !== e.vid ? 'move' : null)));
+    if (why) { _t1429Drop(e.rp, e, why); _t1429Who.delete(pid); continue; }
+    if (!p._t1416H && !p._t1416C) { _t1429Who.delete(pid); continue; }
+    e.x = p.x / 32; e.y = p.y / 32;
+  }
+  for (let i = _t1429Gnd.length - 1; i >= 0; i--) { const g = _t1429Gnd[i], dd = _t1429DayOf(now, g.s); if (g.d == null) { g.d = dd; continue; } if (g.d < dd) { _t1429St.gndRot++; _t1429St.gndRotKg = +(_t1429St.gndRotKg + g.kg).toFixed(3); _t1429Gnd.splice(i, 1); } }
+}
+//   바깥(villages 다시 뜬 판의 남는 몸 줄 · 하네스) — 그 몸 없이 손 · 둔 몫을 땅에
+function t1429Ground(x, y, kg, it, why, rp) { if (kg > 0) { _t1429Gnd.push({ x, y, d: null, s: rp ? _t1326S(rp) : 1, kg, it, why }); _t1429St.drop++; _t1429St.dropKg = +(_t1429St.dropKg + kg).toFixed(3); _t1429St.why[why] = (_t1429St.why[why] || 0) + 1; } }
 function _t1393Tick(now) {
   const B = require('./beast-body').current; if (!B) return;
+  if (T1495_LEAN && B._t1495L !== 1 && B.t1495HomeMemo) { _t1495Hm = B.t1495HomeMemo(); B._t1495L = 1; }   // ★[T1495] 집 무리터 칸 메모를 연다(몸 표 하나에 한 번)
   const u0 = process.cpuUsage(), cm = H.chunkManager, cs = cm.chunkSize, act = H.getActiveChunkKeys();
-  const on = (x, y) => act.has(cm.keyOf(Math.floor(x / cs), Math.floor(y / cs)));
+  //   ★[T1429 ③] 켜진 청크를 틱에 한 번 숫자 집합으로(`cx_cy` 꼴 — 존 `chunkManager.keyOf`) — 몸마다 글자 열쇠를 안 만든다 · 꼴이 다르면 종전 글자 길(같은 답)
+  let actN = null; if (act.size && cm.keyOf(3, 7) === '3_7') { actN = new Set(); for (const k of act) { const i = k.indexOf('_'); const cx = +k.slice(0, i), cy = +k.slice(i + 1); if (!Number.isInteger(cx) || !Number.isInteger(cy)) { actN = null; break; } actN.add(cx * 1048576 + cy); } }
+  const on = actN ? (x, y) => actN.has(Math.floor(x / cs) * 1048576 + Math.floor(y / cs)) : (x, y) => act.has(cm.keyOf(Math.floor(x / cs), Math.floor(y / cs)));
   _t1393St.ticks++;
+  if (T1461) _t1461St.ticks++;
+  if (T1416_WAKE_PRE) _t1416Pre(B);
+  if (T1416_BEAST_WALL && _t1416BldT !== _t1393St.ticks) { _t1416BldT = _t1393St.ticks; _t1416Bld = (H.t1416Bldg && H.t1416Bldg()) || (() => false); _t1416Edge = H.t1416Edge || null; }
+  //   ★[T1461] 사람을 칠 수 있는 짐승 몸(호전 brave > 0)이 있는 칸 통(64 · 깨움 반경 묶음) — 1게임분에 한 번 다시 짓는다(깨움 박자와 같은 TICK_HZ 틱). 마을 밖 몸은 그 둘레에 그런 몸이 있을 때만 판에 든다(없으면 맞을 일 0 — 판을 안 세운다 · 값만 아낀다)
+  if (T1461 && (!_t1461G || (_t1393St.ticks % ((H.TICK_HZ | 0) || 30)) === 1)) {
+    _t1461G = new Set();
+    for (const b of B.W.bodies.values()) { if (b.mat || b.tr) continue; const em = _t1393Em[b.sp], D = em && MOB_DEF[em]; if (!D || !(D.brave > 0)) continue; _t1461G.add(((b.cx / 64) | 0) * 65536 + ((b.cy / 64) | 0)); }
+  }
   // 1) 깨우는 이 — 일하는 사냥꾼 몸 · 사람(활성) → 대리 · 판
   const live = new Set();
   for (const p of H.players.values()) {
+    if (T1416_CARRY_HOME && (p._t1416H || p._t1416C) && !_t1429Who.has(p.pid)) _t1429Who.set(p.pid, { rp: p, vid: p.simVillageId, x: p.x / 32, y: p.y / 32 });   // ★[T1429] 손 · 둔 몫 장부
     if (p.hp <= 0 || p.isDown || p.handingOff || p.simWar) continue;
-    const hunter = p.isNpc && p.simJob === 'hunter' && p._huntOn;
-    if (p.isNpc ? !hunter : !H.isPositionActive(p.x, p.y)) continue;
+    const hunter = p.isNpc && p.simJob === 'hunter' && p._huntOn && !(T1416_CARRY_HOME && p._t1416Go);   // ★[T1416 ④] 곳간에 지고 가는 몸은 판이 안 쥔다(놓는다)
+    let out = _t1461Waker(p, hunter);   // ★[T1461] 켬 = 마을 밖에 선 NPC 몸도 깨우는 이(사람 대리)
+    if (out && !_t1461Near(p.x / 32, p.y / 32)) { out = false; _t1461St.farSkip++; }   // 둘레(깨움 반경)에 사람을 칠 수 있는 짐승 몸이 없다 — 판 0
+    if (p.isNpc ? !(hunter || out) : !H.isPositionActive(p.x, p.y)) continue;
+    if (T1461) { _t1461St.wakers++; const k = hunter ? 'hunter' : (p.simCaravan ? 'car' : (p.simVillageId == null ? 'lone' : 'out')); _t1461St.byKind[k]++; }
     let pr = _t1393Px.get(p.pid);
-    if (!pr) { pr = { job: 'hunter', state: 'idle', home: { cx: 0, cy: 0 }, _arm: 0, _real: p, _fk: null }; _t1393Px.set(p.pid, pr); }
+    if (!pr) { pr = { job: 'hunter', state: 'idle', home: { cx: 0, cy: 0 }, _arm: 0, _real: p, _fk: null, _t1393: 1 }; _t1393Px.set(p.pid, pr); }
+    if (T1461) pr._t1461 = out ? 1 : 0;   // ★[T1461] 마을 밖 몸(사냥꾼 · 사람 아님) — 사람을 칠 수 있는 종만 깨운다(아래 2)
     if (hunter) {
       const ws = p._workSite;
       if (!pr._own) { if (!ws || Math.hypot(p.x - ws.x, p.y - ws.y) > 900) { if (p._t1393Own) p._t1393Own = 0; continue; } pr._own = 1; p._t1393Own = 1; pr.px = p.x / 32; pr.py = p.y / 32; pr._tx = null; pr._carcSeen = pr._carc = null; pr._bm = pr._tgt = pr._cm = null; pr.dwell = 0; }   // 일터에 닿았다 — 판이 몸을 쥔다
@@ -977,10 +1313,12 @@ function _t1393Tick(now) {
   // 2) 깨움 — 깬 몸 아닌 몸 가운데 깨우는 이에서 반경 안(64 m 통 · 3×3 ~ 반경 칸 통) · 판 시계로 1게임분에 한 번(운영 시계 = TICK_HZ 틱마다 · 판 시계 = 틱마다 — 깨우는 이는 1분에 몇 m 만 걷는다)
   let fast = false; for (const pr of live) if (pr.state === 'work' && _t1326S(pr._real) > 1) { fast = true; break; }
   const wakeNow = fast || (_t1393St.ticks % ((H.TICK_HZ | 0) || 30)) === 1;
+  if (T1416_CARRY_HOME && wakeNow) { _t1429Day = _t1429DayOf(now, 1); _t1429Check(H.players, now); }   // ★[T1429] 손 · 둔 몫 주인 살피기 · 땅 더미 썩음
   const BK = 64, grid = new Map();
   if (wakeNow) for (const b of B.W.bodies.values()) { if (b.mat || b.tr) continue; const k = ((b.cx / BK) | 0) * 65536 + ((b.cy / BK) | 0); const l = grid.get(k); l ? l.push(b) : grid.set(k, [b]); }
   const RR = Math.ceil(T1393_SEE / BK);
   if (wakeNow) for (const F of _t1393F.values()) {
+    const _wu0 = process.cpuUsage(), _wk0 = _t1393St.wake, _sc0 = F.scan;   // ★[T1416 ①] 계측 — 판 하나의 깨움 구간(훑기 · 깨움) CPU(켬 · 끔 같이 잰다 · 값 무관)
     _t1393Hab(F, B);
     let nPrey = _t1393Vf(F.s);
     for (const pr of F.ag) {
@@ -989,15 +1327,18 @@ function _t1393Tick(now) {
         const l = grid.get(ix * 65536 + iy); if (!l) continue;
         for (const b of l) {
           if (b.mat) continue; const em = _t1393Em[b.sp]; if (!em) continue;
+          if (T1461 && pr._t1461 && !(MOB_DEF[em] && MOB_DEF[em].brave > 0)) continue;   // ★[T1461] 마을 밖 몸이 깨우는 종 = 사람을 칠 수 있는 종(호전 brave > 0 — 🐗 · 🐺 · 🐯)만 · 사슴 · 토끼는 그 몸을 못 친다(깨워도 맞는 일 0 — 값만 든다 · 규칙 무변)
           const R = _t1393R(em); if ((b.cx + 0.5 - pr.px) ** 2 + (b.cy + 0.5 - pr.py) ** 2 > R * R) continue;
           if (nPrey >= MOB_CAP) { _t1393St.cap++; continue; }
           _t1393Wake(B, F, b, em); nPrey++;
         }
       }
     }
+    if (_t1393St.wake > _wk0 || !_sc0) { const u = process.cpuUsage(_wu0), us = u.user + u.system; _t1416St.wakeN++; if (_t1416St.wakeUs.length < 4096) _t1416St.wakeUs.push(us); }
   }
   // 3) 판마다 걷기 — 1유닛씩(랩) · 틱 몫 = 사냥꾼 몸 배율 ÷ TICK_HZ(사람만 있는 판 = 1/TICK_HZ)
   const vr0 = _viewRect, gm0 = lifeGM; _viewRect = { x0: 0, x1: NX, y0: 0, y1: NY };
+  if (T1416_BEAST_WALL && (H.t1416Bldg || H.t1416Edge)) { _t1416Blk0 = TR.terrain.isBlocked; TR.terrain.isBlocked = _t1416BlkW; _t1416Path = _t1416PathW; }   // ★[T1416 ③] 판 걸음 동안만
   let awake = 0, own = 0;
   for (const [key, F] of _t1393F) {
     const s = F.s;
@@ -1005,21 +1346,31 @@ function _t1393Tick(now) {
     let S95 = 1; for (const a of s.agents) if (a.state === 'work') { const v = _t1326S(a._real); if (v > S95) S95 = v; }
     if (S95 > 1) F.s95 = S95; else S95 = F.s95 || 1;   // 사냥꾼이 떠난 판도 그 축으로 가라앉는다(운영 축으로 갈아타면 판 시계에서 도주가 날 수십 개를 끈다)
     const DL = H.WORLD.dayLengthMs / S95, g1 = _gmOfEl(now - (H.WORLD.worldEpoch || 0), DL, H.WORLD.dayPhaseRatio);
-    if (F.gm == null || g1 < F.gm || g1 - F.gm > L_MINDAY) F.gm = g1 - S95 / H.TICK_HZ;
+    if (F.gm == null || g1 < F.gm || g1 - F.gm > L_MINDAY) { F.gm = g1 - S95 / H.TICK_HZ; if (T1416_FIELD_UNIT && S95 === 1) F.gm -= (_t1416Ph(key) % H.TICK_HZ) / H.TICK_HZ; }   // ★[T1416 ②] 운영 시계 판 = 시작 몫을 판마다 엇갈린다
     if (!s.agents.length && !s.mobs.length) { _t1393F.delete(key); continue; }
-    while (F.gm < g1 - 1e-9) {
-      const st = Math.min(1, g1 - F.gm); F.gm += st; lifeGM = F.gm; _t1393St.steps++;
+    if (!s.gameRich) continue;   // ★[T1416] 무리터를 아직 안 실은 판(깨움 틱이 아닌 틱에 생긴 판 — 운영 시계)은 다음 깨움 틱까지 안 걷는다(종전: `_t1393Vf` 가 null 에서 던져 그 틱 사냥판이 멎었다 · 실은 판은 무변)
+    const unit = T1416_FIELD_UNIT && !_t1416Obs(s, act, on);   // ★[T1416 ②] 보는 이 없는 판 = 1유닛씩만
+    if (T1416_FIELD_UNIT && !unit) _t1416St.obsFields++;
+    const sp34 = T1534 && _t1534Ok(s, act, on);   // ★[T1534] 성길 수 있는 판(보는 이 · 사냥꾼 · 플레이어 0) — 무리마다 제 시계로 걷는다(`_t1534Herds`)
+    if (sp34) _t1534St.fields++; else if (F._hc) _t1534Catch(B, F, s, F.gm);   // ★[T1534] 촘촘해진 판 — 밀린 무리를 판 시계까지 먼저(그 간격은 닿음 0 이 이미 셈해 둔 몫)
+    while (unit ? F.gm <= g1 - 1 + 1e-9 : F.gm < g1 - 1e-9) {
+      const st = unit ? 1 : Math.min(1, g1 - F.gm); F.gm += st; lifeGM = F.gm; _t1393St.steps++;
+      if (T1416_FIELD_UNIT) { if (unit) _t1416St.unitSteps++; else _t1416St.fracSteps++; }
       for (const a of s.agents) {
-        if (a.state !== 'work') continue;
+        if (a.state !== 'work') { if (a._carc) a._t1429Off = a._carc; continue; }   // ★[T1429 ①] 계측 — 사체를 둔 채 일 밖(값 무관)
+        if (T1416_CARRY_HOME && a._t1416Go) continue;   // ★[T1416 ④] 곳간에 지고 갈 몸 — 틱 끝에 놓는다
         _t1393St.huntMin += st;   // 계측 — 사냥꾼 판 분(사냥 한 번 분 = 이 합 ÷ 사냥 죽음)
+        if (T1416_CARRY_HOME && _t1416Fetch(a, st, F)) continue;   // ★[T1416 ④] 둔 몫 회수
         _hunterBrain(a, s, st);
         if (a._hgo) { a._tx = a._hgx; a._ty = a._hgy; a._hgo = 0; }
+        if (a._carc) a._hold = 0;   // ★[T1429 ① · T1416 ④] 사체가 있으면 조준 자세가 아니다(사냥판 켬 — 걸어 나르기 끔 길도) — 블록 실행층은 사체 있는 사냥꾼을 `a._hold = 0` 줄 앞에서 넘긴다(쏜 때의 0.02 배속이 남아 회수가 사체 썩기 전에 못 닿았다 · T1393 은 잡은 순간 세어 안 드러났다)
         _t1393Walk(a, st);
       }
-      _t1393Vf(s);
-      updateMobs(s, st);
-      for (const lm of s.mobs) if (lm._b != null) { if (lm.st === 'dead') _t1393Dead(B, F, lm); else if (lm.st !== 'hide') { lm._bx = lm.px; lm._by = lm.py; } }
+      if (sp34) _t1534Herds(B, F, s, st, wakeNow && !(unit ? F.gm <= g1 - 1 + 1e-9 : F.gm < g1 - 1e-9)); else _t1393MobStep(B, F, s, st, false);   // ★[T1534] 켬 · 성길 수 있는 판 = 무리마다 · 끔 = 종전 한 걸음
+      if (T1416_CARRY_HOME) for (const a of s.agents) if (a._t1416P !== undefined && a._t1416P !== false && !a._carc) _t1416Done(a, F);
+      for (const a of s.agents) if (a._carcSeen && !a._carc && a._t1429B !== a._carcSeen) { a._t1429B = a._carcSeen; if (a.action === '수확') _t1393St.butch++; else { _t1393St.carcLost++; const c = a._carcSeen, w = c.st !== 'dead' ? 'eaten' : (c.rot <= 0 ? ((c._bp || 0) > 0 ? 'rotCut' : 'rot') : 'other'); const w2 = w + (a._t1429Off === c ? '·일밖' : '') + (S95 > 1 ? '·판시계' : ''); _t1393St.lostWhy[w2] = (_t1393St.lostWhy[w2] || 0) + 1; } }   // ★[T1429 ①] 계측 — 사체가 도살 끝났나 · 잃었나(값 무관)   // ★[T1416 ④] 도살 끝 · 사체 잃음
     }
+    if (sp34 && wakeNow && F._hc) _t1534Catch(B, F, s, F.gm);   // ★[T1534] 깨움 틱 — 잠듦 판정 · 몸 표 자리가 지금 자리를 본다(마지막 판 분이 이미 다 걸었으면 무동작)
     // 잠듦 — 깨우는 이가 반경 밖 · 몸이 가라앉음(방심 상태) · 굴 밖
     const ags = s.agents;
     if (wakeNow) for (const lm of s.mobs) {
@@ -1043,12 +1394,14 @@ function _t1393Tick(now) {
       const rp = a._real; if (!rp) continue;
       if (a.state === 'work' && a._own) { own++; if (H.t1393Put) { H.t1393Put(rp, a.px * 32, a.py * 32); _t1393St.put++; } rp._huntSpd = a._hold ? 0.02 : (a.sneak ? 0.5 : ((a.action === '추적' || a.action === '회수') ? 2 : 1.25)); if (a.action && rp._lifeAct !== a.action) { rp._lifeAct = a.action; rp._lifeActAt = Date.now(); } }
       const d = a._hp0 - a.hp;
-      if (d > 0.01) { _stats.hits++; try { H.damagePlayer(rp, Math.round(d), 'wild:' + (a.action || '습격')); } catch (e) {} }
-      if (a.rest || a._dead) { if (a._own) { a._own = 0; rp._t1393Own = 0; rp._huntSpd = 0; } F.ag.delete(a); _t1393Px.delete(rp.pid); }   // 다쳐 물러남 · 죽음 — 몸을 놓는다(존 요양 · 귀가 문)
+      if (d > 0.01) { _stats.hits++; if (T1461) { _t1461St.hits++; _t1461St.dmg += d; if (rp.isNpc && a.state !== 'work') _t1461St.outHits++; } try { H.damagePlayer(rp, Math.round(d), 'wild:' + (a.action || '습격')); } catch (e) {} }
+      if (T1416_CARRY_HOME && a._t1416Go && !a.rest && !a._dead) { rp._t1416Go = 1; _t1416St.goHome++; }   // ★[T1416 ④] 곳간 길로 — 생활층이 T720 문으로 걷긴다(아래 줄이 몸을 놓는다)
+      if (a.rest || a._dead || (T1416_CARRY_HOME && a._t1416Go)) { if (a._own) { a._own = 0; rp._t1393Own = 0; rp._huntSpd = 0; } F.ag.delete(a); _t1393Px.delete(rp.pid); }   // 다쳐 물러남 · 죽음 — 몸을 놓는다(존 요양 · 귀가 문)
     }
     awake += F.nAw || 0;
   }
   _viewRect = vr0; lifeGM = gm0;
+  if (_t1416Blk0) { TR.terrain.isBlocked = _t1416Blk0; _t1416Blk0 = null; _t1416Path = null; }   // ★[T1416 ③] 종전 술어로
   _t1393St.awakeSum += awake; _t1393St.awakeN++; if (awake > _t1393St.awakePeak) _t1393St.awakePeak = awake;
   _t1393St.own = own; if (own > _t1393St.ownPeak) _t1393St.ownPeak = own;
   _t1393St.fields = _t1393F.size; if (_t1393F.size > _t1393St.fieldPeak) _t1393St.fieldPeak = _t1393F.size;
@@ -1236,5 +1589,18 @@ Object.defineProperty(module.exports, 'enabled', { get() { return ENABLED; }, en
 // ★[T1195] 보이는 사냥의 먹잇감 섞음을 종 id 로(초식 스폰 가중치 `MOB_PREY` 그대로 · 사슴3 · 멧돼지1 · 토끼2) — 뷰 밖 사냥꾼이 든 마리의 종 차례(`villages._t1195HuntIn`).
 module.exports.preyIds = Object.freeze(MOB_PREY.map((t) => MAIN_TYPE[t]));
 if (T1331) { module.exports.t1331Stat = () => Object.assign({ mat: _t1331Mat.size }, _t1331St); module.exports.t1331Adopt = (m, b) => { _t1331Mat.set(m.mid, b); }; }
-if (T1393) module.exports.t1393Stat = () => Object.assign({ on: true, fieldsNow: _t1393F.size }, _t1393St);   // ★[T1393] 켬만 — 사냥판 셈(끔 = 칸 없음)
-module.exports.T1393 = T1393; module.exports.T1393_SEE = T1393_SEE;   // ★[T1331] 켬만 — 보임 다리 셈(끔 = 칸 없음)
+if (T1393) module.exports.t1393Stat = () => Object.assign({ on: true, fieldsNow: _t1393F.size }, _t1393St);
+if (T1461) module.exports.t1461Stat = () => Object.assign({}, _t1461St, { byKind: Object.assign({}, _t1461St.byKind) });   // ★[T1461]
+module.exports.T1461 = T1461; module.exports._t1461Waker = _t1461Waker;   // ★[T1461] 하네스가 같은 술어를 부른다
+module.exports.T1534 = T1534; module.exports.t1534Stat = () => Object.assign({ on: T1534 }, _t1534St); module.exports.t1534Reach = _t1534Reach; module.exports.t1534V = _t1534V; module.exports.t1534Gap = _t1534Gap;   // ★[T1534] 손잡이 · 셈 · 닿기까지 시간(하네스 · 계측기가 같은 식을 부른다)
+module.exports.T1495_LEAN = T1495_LEAN; module.exports.t1495Stat = () => (_t1495Hm ? Object.assign({ on: true }, _t1495Hm) : { on: T1495_LEAN, hit: 0, miss: 0, clr: 0 });   // ★[T1495] 손잡이 · 메모 셈(맞음 · 훑음 · 비움)
+//   ★[T1416] 켬 손잡이 · 셈(깨움 CPU 표본 · 미리 훑기 · 1유닛 걸음 · 벽 칸 질의 · 손 · 둔 몫) — 사냥판 켬만
+if (T1393) module.exports.t1416Stat = () => { const w = _t1416St.wakeUs.slice().sort((x, y) => x - y), q = (p) => (w.length ? w[Math.min(w.length - 1, Math.floor(p * w.length))] : null);
+  return Object.assign({ pre: T1416_WAKE_PRE, unit: T1416_FIELD_UNIT, wall: T1416_BEAST_WALL, carry: T1416_CARRY_HOME, preLeft: _t1416Q ? _t1416Q.length : null }, _t1416St, { wakeUs: undefined, wakeP50: q(0.5), wakeP99: q(0.99), wakeMax: w.length ? w[w.length - 1] : null }); };   // ★[T1393] 켬만 — 사냥판 셈(끔 = 칸 없음)
+module.exports.T1393 = T1393; module.exports.T1393_SEE = T1393_SEE;
+module.exports.T1416 = { pre: T1416_WAKE_PRE, unit: T1416_FIELD_UNIT, wall: T1416_BEAST_WALL, carry: T1416_CARRY_HOME };
+module.exports.T1439 = { on: T1439_CALL_CARRY, load: (rp, C, now) => t1439Load(rp, C, now), cap: () => t1439Cap(), stat: () => JSON.parse(JSON.stringify(_t1439St)), coOf: (a, s) => _t1439CoOf(a, s), share: (a, left, F) => _t1439Share(a, left, F) };   // ★[T1439] 손잡이 · 문(villages 생활층 · 하네스)   // ★[T1416] 손잡이 넷(하네스)
+module.exports.t1429Ground = t1429Ground;
+module.exports.t1429Sep = () => ({ m: _sgN.m, p: _sgN.p });   // ★[T1429 ③] 분리 이웃 셈 — 몸 걸음 수 · 견준 이웃 수(전수면 몸 수에 가깝다 · 하네스)   // ★[T1429] 손 · 둔 몫을 땅에(villages 다시 뜬 판의 남는 몸 줄)
+module.exports.t1429Stat = () => Object.assign({ gnd: _t1429Gnd.length, gndKg: +_t1429Gnd.reduce((a, g) => a + g.kg, 0).toFixed(3), who: _t1429Who.size, day: _t1429Day }, JSON.parse(JSON.stringify(_t1429St)));   // ★[T1429] 두고 온 몫 갈래 셈
+if (T1393) module.exports._t1416Mobs = () => { const o = []; for (const F of _t1393F.values()) for (const lm of F.s.mobs) if (lm._b != null) o.push({ b: lm._b, st: lm.st, x: lm.px, y: lm.py }); return o; };   // ★[T1416] 관찰자(하네스) — 깬 몸 상태 · 자리(읽기만)   // ★[T1331] 켬만 — 보임 다리 셈(끔 = 칸 없음)

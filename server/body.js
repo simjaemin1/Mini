@@ -708,11 +708,13 @@ function wetStep(p, dtSec, ctx) {
     const sec = Math.max(1, CFG.WET_DRY_SEC * _dryFactor(c));
     b.wet = Math.max(0, b.wet - dtSec / sec);
   }
-  if (!c.indoor) {
+  const _f1438 = _indF(c);   // ★[T1438] 지붕 몫(칸 없으면 종전 참/거짓 = 1/0)
+  if (_f1438 < 1) {
     const W = Number.isFinite(c.day) ? _weather() : null;
     let pr = 0;
     if (W && typeof W.precipAt === 'function') { try { pr = +W.precipAt(c.day) || 0; } catch (e) { pr = 0; } }
     pr *= coverMult(c.cover);   // ★[T114] 나무 아래면 그만큼 덜 닿는다 — 곱 하나(새 축 0)
+    if (_f1438 > 0) pr *= (1 - _f1438);   // ★[T1438] 새는 지붕 — 남은 지붕 몫만큼 덜 닿는다(0 이면 종전 그대로 · 곱 0 갈래)
     if (pr > b.wet) b.wet = Math.min(1, pr);
   }
   // ⚠상태값은 **반올림하지 않는다** — 짧은 틱의 마름(1초면 0.000625)이 4자리에서 통째로 사라져
@@ -721,9 +723,13 @@ function wetStep(p, dtSec, ctx) {
   return b.wet;
 }
 /** 그 자리가 젖음을 말리는 빠르기 — **새 수가 아니라** 이미 있는 "여기는 얼마나 덜 추운가"다. */
+// ★★[T1438 2026-11-22 · ★재민 11-22 판정 38] 지붕 몫 — 존이 `ctx.indoorF`(0..1 · 움집 · 마을 집의 지붕 내구)를 주면 실내의 다섯 효과(젖음 · 마름 · 추위 · 그늘 · 쉼)가
+//   **그 몫만큼** 든다(문턱 0 · 곧게 — 1 이면 종전 실내 그대로 · 0 이면 바깥). 칸이 없으면(손잡이 `T1438_DECAY` 끔 · 종전 호출부) 종전 참/거짓 갈래 그대로(비트 같음).
+function _indF(c) { return (c && Number.isFinite(c.indoorF)) ? (c.indoor ? Math.max(0, Math.min(1, c.indoorF)) : 0) : (c && c.indoor ? 1 : 0); }
+function _indMul(mult, f) { return f >= 1 ? mult : (f > 0 ? 1 + (mult - 1) * f : 1); }
 function _dryFactor(c) {
   if (c && c.nearFire) return CFG.COLD_FIRE_TARGET;     // 불 곁 — 0.05 ⇒ 20배 빠르다
-  if (c && c.indoor) return CFG.COLD_INDOOR_MULT;       // 실내 — 0.30 ⇒ 3.3배 (앵커가 선 자리)
+  if (c && c.indoor) return Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT;       // 실내 — 0.30 ⇒ 3.3배 (앵커가 선 자리) · ★[T1438] 지붕 몫만큼
   return 1;                                             // 실외 — 깎아 주는 것이 없다
 }
 let _Weather = null;
@@ -774,8 +780,12 @@ function coldTarget(ctx) {
   const sh = Math.max(0, Math.min(1, Number(c.villageShelter) || 0));
   if (sh > 0) t *= (1 - CFG.COLD_VILLAGE_SHELTER * sh);
   if (outdoor === null) t *= exposure;   // ★폴백 경로에서만 — 곡선 경로는 ℃ 로 이미 반영됐다
-  if (c.indoor) t *= CFG.COLD_INDOOR_MULT;
+  if (c.indoor) t *= Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT;   // ★[T1438] 지붕 몫만큼(칸 없으면 종전)
   if (c.nearFire) t = Math.min(t, CFG.COLD_FIRE_TARGET);
+  // ★★[T1518 2026-11-30 · ★재민 11-28 판정 87 · "항상 연속값으로"] 화덕의 세기 `fireF`(0..1 — 그 집 화덕에 든 땔감 몫 · 마을 연료 단계의 충당률)가 오면
+  //   불 곁 목표점으로 **그 몫만큼** 다가간다(문턱 0 · 곧게): f = 0 → 불 없는 집 그대로 · f = 1 → 위 불 곁 줄과 같은 값 · 사이는 이어서.
+  //   새 수 0(`COLD_FIRE_TARGET` 그대로) · 칸이 없으면(플레이어 · 종전 호출부 · 손잡이 `T1518_FUEL_COLD` 끔) 이 줄은 안 선다(비트 같음).
+  else if (Number.isFinite(c.fireF) && c.fireF > 0) { const _f = Math.min(1, c.fireF); t = t + _f * (Math.min(t, CFG.COLD_FIRE_TARGET) - t); }
   // ★[천장 해제] 상한 없음. 하한만 0. (상태값의 0~1 은 `tick` 이 지킨다 — `test-body ⑮` 가 못 박는다.)
   return +Math.max(0, t).toFixed(4);
 }
@@ -813,7 +823,7 @@ function heatThirstMult(ctx) {
   //   `⑯㉧`(짠물 가속 = BRINE_MULT 정확히)가 ×2.458 로 뒤집혔다. 0(여름)과 무(無)는 다른 값이다.
   if (!Number.isFinite(c.seasonCold)) return 1;
   if (c.night) return 1;
-  const shade = c.indoor ? 1 : 0;
+  const shade = Number.isFinite(c.indoorF) ? _indF(c) : (c.indoor ? 1 : 0);   // ★[T1438] 그늘 = 지붕 몫
   return 1 + W * seasonHeatOf(c.seasonCold) * (1 - shade);
 }
 
@@ -876,10 +886,7 @@ function tick(p, dtSec, ctx) {
   // ★★[젖음 2026-09-05 · T105] **비가 먼저 옷을 적시고, 그 다음에 몸이 추위로 간다.**
   //   순서가 뜻을 갖는다: 이 틱에 내린 비는 이 틱의 목표점에 이미 들어 있어야 한다.
   //   `c.wet` 을 명시로 준 호출부(하네스·계측기)는 그것을 그대로 쓴다 — 몸 상태를 안 덮어쓴다.
-  const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
-  const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
-  const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
-  b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
+  coldStep(p, dtSec, c);   // ★[T1518] 몸통을 함수 하나로(글자 · 차례 그대로 — NPC 집 안 몸이 같은 함수를 부른다 · 사본 0)
 
   // ★★허기·갈증 — **상태 의존 감쇠**. 배부름은 금방 꺼지고 진짜 배고픔은 천천히 깊어진다.
   //   ★달리기 가속은 **없앴다**: 달리기의 대가는 이제 **스태미나**다(3층 재배선).
@@ -899,11 +906,7 @@ function tick(p, dtSec, ctx) {
   //   여기서는 **쌓기만** 한다 — 실제 피해는 `zone.js` 가 정본 경로(`damagePlayer`)로 낸다.
   //   그래야 HP 0 → 쓰러짐 사슬이 공짜로 따라오고, `body.js` 는 `p.hp` 를 직접 안 만진다.
   //   ★벗어나면 즉시 0: 아래 `rate === 0` 이면 이월분까지 버린다(빚이 따라다니지 않는다).
-  {
-    const er = extremeHpRate(p);
-    if (er.rate > 0) b.hpDebt += er.rate * dtSec;
-    else b.hpDebt = 0;
-  }
+  hpDebtStep(p, dtSec);   // ★[T1518] 몸통을 함수 하나로(글자 그대로)
 
   // ★★스태미나 — 달리면 줄고(짐이 무거우면 더), 서면 찬다(허기·갈증이 그 속도를 정한다).
   const load = Math.max(0, Number(c.carryRatio) || 0);
@@ -927,7 +930,7 @@ function tick(p, dtSec, ctx) {
     b._amCap = cap; b._amLeft = aftermathLeft(p, c.day);
   }
   // 피로 — 일하면 오르고(그건 onLabor 가 한다) 쉬면 내린다.
-  let restMult = c.indoor ? CFG.FATIGUE_INDOOR_MULT : 1;
+  let restMult = Number.isFinite(c.indoorF) ? _indMul(CFG.FATIGUE_INDOOR_MULT, _indF(c)) : (c.indoor ? CFG.FATIGUE_INDOOR_MULT : 1);   // ★[T1438] 지붕 몫만큼 쉰다
   if (c.moving) restMult *= CFG.FATIGUE_MOVE_MULT;
   b.fatigue = Math.max(0, b.fatigue - (dtSec / CFG.FATIGUE_REST_SEC) * restMult);
   // 부상 — 시간이 낫게 하고 약초가 재촉한다.
@@ -936,6 +939,24 @@ function tick(p, dtSec, ctx) {
   b.injury = Math.max(0, b.injury - (dtSec / CFG.INJURY_HEAL_SEC) * herb);
   // 사기 — 좋은 걸 먹은 기억은 식는다.
   b.morale = Math.max(0, b.morale - dtSec / CFG.MORALE_SEC);
+}
+
+// ★[T1518] 추위 한 걸음 — `tick` 의 추위 몸통 그대로(젖음 → 목표점 → 지수 수렴). NPC 집 안 몸(존 `_t1518NpcCold`)도 **이 함수**를 부른다(사본 0).
+function coldStep(p, dtSec, ctx) {
+  const b = ensure(p), c = ctx || {};
+  const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
+  const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
+  const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
+  b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
+  return tgt;
+}
+// ★[T1518] 극단 HP 쌓기 — `tick` 의 그 몸통 그대로(합산기 하나 · 벗어나면 이월 0).
+function hpDebtStep(p, dtSec) {
+  const b = ensure(p);
+  const er = extremeHpRate(p);
+  if (er.rate > 0) b.hpDebt += er.rate * dtSec;
+  else b.hpDebt = 0;
+  return er.rate;
 }
 
 // ── 사건 훅 ──────────────────────────────────────────────────────────────────
@@ -1047,6 +1068,7 @@ module.exports = {
   extremeHpRate, extremeAt, extremeness, takeHpDamage, DRAIN_AXES,
   startAftermath, aftermathLeft, staminaCap,
   tick, onLabor, onDamage, onEat, onHerb,
+  coldStep, hpDebtStep,      // ★[T1518] 추위 한 걸음 · 극단 HP 쌓기(`tick` 몸통 그대로 — NPC 집 안 몸이 부른다)
   sickIntake, sickDayMs, T705_SICK,     // ★[T705] 배탈 — `zone.doEat`·`doEatDish` 가 **이것을** 부른다(정본 `sick.js`)
   selfPayload, peerPayload, toSave, fromSave, dirtySince, snapshot,
 };

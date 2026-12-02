@@ -1,0 +1,8 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 d56370224)
+· 바뀐 코드 파일 3 · 이름 25(물린 것 17 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 7**
+  server/wildlife.js: T1534 T1534_BEAST_SPARSE _T1534_DT _T1534_FIGHT _T1534_NOAG _T1534_R _T1534_VM _t1393MobStep _t1393Tick _t1495Hm _t1534Catch _t1534Gap _t1534Herds _t1534Hit _t1534Ok _t1534P0 _t1534Reach _t1534Run _t1534St _t1534V t1534Gap t1534Reach t1534Stat t1534V
+  server/zone.js: (이름 없음)
+  scripts/t1534-sparse-probe.js: t1534-sparse-probe
+· 이름 → 하네스 수: T1534 1 · T1534_BEAST_SPARSE 1 · _T1534_DT 1 · _T1534_R 1 · _T1534_VM 1 · _t1393MobStep 1 · _t1495Hm 1 · _t1534Gap 1 · _t1534Herds 1 · _t1534Hit 1 · _t1534Ok 1 · _t1534P0 1 · _t1534Run 1 · t1534Gap 1 · t1534Reach 1 · t1534Stat 1 · t1534V 1
+· 바뀐 하네스: test-t1534-beast-sparse.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1495-beast-why.js test-t1534-beast-sparse.js

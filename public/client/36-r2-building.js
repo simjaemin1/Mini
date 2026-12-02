@@ -178,10 +178,44 @@
       ctx.textAlign = 'left';
       return;
     }
+    // ★★[T1438] 낡음 — 그림이 아직 없다(그림 요청 목록 · 어홍 몫 — 보고 T1438 §보이는 것) · 그 자리는 **점선 칸**:
+    //   발자국 네 모서리(셀 경계 · 월드 px)를 아이소로 옮긴 사각형. 무너진 자리 = 어두운 칠 + 점선 · 낡은 지붕 = 지붕 몫만큼 실선 · 빈 몫만큼 틈(문턱 0).
+    const _t1438Poly = (R, bld) => {
+      const S = CL_BUILDING_SIZE;
+      return [[R[0], R[1]], [R[2] + 1, R[1]], [R[2] + 1, R[3] + 1], [R[0], R[3] + 1]].map(([cx, cy]) => { const dx = cx * S - bld.x, dy = cy * S - bld.y; return [x + (dx - dy), y + (dx + dy) * 0.5]; });
+    };
+    if (type === 'ruin') {   // 무너진 자리(서버 `T1438_DECAY` 켬에서만 선다) — 우클릭 = 치우기
+      const R = building && building.data && building.data.ruin;
+      if (Array.isArray(R)) {
+        const P = _t1438Poly(R, building);
+        ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 4; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath();
+        ctx.fillStyle = 'rgba(58,46,34,0.35)'; ctx.fill();
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = '#8a7a66'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#c8b898'; ctx.textAlign = 'center';
+      ctx.fillText(`무너진 ${building && building.data && building.data.was === 'house' ? '집' : '움집'}`, x, y - 6);
+      ctx.textAlign = 'left';
+      return;
+    }
     if (type === 'hut') {
+      // ★[T1403] 간이 움집 — 가운데 기둥 둘(서버 `data.posts` = 앵커 기준 월드 px · `hut-stages.js SMALL_POSTS` · 그림만 · 지붕 그림이 없어 기둥이 보인다)
+      if (building.data && building.data.small && Array.isArray(building.data.posts)) {
+        for (const [wx, wy] of building.data.posts) {
+          const sx = x + (wx - wy), sy = y + (wx + wy) * 0.5;   // 월드 → 화면(아이소 · `o2s` 와 같은 꼴)
+          ctx.fillStyle = '#5a3d22'; ctx.fillRect(sx - 2, sy - 26, 4, 26);
+          ctx.fillStyle = '#7a5a36'; ctx.fillRect(sx - 2, sy - 26, 2, 26);
+        }
+      }
+      // ★[T1438] 낡은 지붕 — 서버가 준 부위 값(`building.wear` · 5% 걸음) · 지붕이 덜 찼으면 발자국 점선(실선 = 남은 몫) · 이름표에 부위별 내구
+      const _wr = building.wear, _R = building.data && building.data.hut;
+      if (_wr && typeof _wr.roof === 'number' && _wr.roof < 1 && Array.isArray(_R)) {
+        const P = _t1438Poly(_R, building);
+        ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 4; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath();
+        ctx.setLineDash([Math.max(1, 10 * _wr.roof), Math.max(0.5, 10 * (1 - _wr.roof))]); ctx.strokeStyle = 'rgba(214,170,90,0.9)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+      }
       // 완공 앵커 — 몸체(벽·바닥)는 기존 경로가 그림. 라벨만.
       ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#e8d8b0'; ctx.textAlign = 'center';
-      ctx.fillText('움집', x, y - 6);
+      ctx.fillText((_wr && typeof _wr.roof === 'number') ? `움집 · 지붕 ${Math.round(_wr.roof * 100)}% · 뼈대 ${Math.round((_wr.frame || 0) * 100)}%` : '움집', x, y - 6);
       ctx.textAlign = 'left';
       return;
     }
@@ -426,6 +460,19 @@
       // ★[T95] 몸체 = 스프라이트(다짐 바닥 한 칸 · `BUILDING_HEIGHT.floor = 4px`).
       //   종전 다이아는 셀을 꽉 채운 **단색 판**이라 흙이 다져진 느낌이 없었다.
       if (!drawPropBody('floor', x, y)) drawPropPending(x, y);
+      //   ★[T1403 · 재민 11-20 판정 24] 간이 움집(3×3) 실내 화덕 — 서버 표 `hut-hearth.HEARTHS_SMALL`(앵커 (x1, y1) + (−1, −2) = 북쪽 줄 가운데) 칸에 모닥불 몸 + 잉걸빛.
+      //     3×3 화덕 그림이 올 때까지 지금 모닥불 그림(`campfire`) — 서버는 그 칸을 모닥불 시설로 친다(보이는 것 = 일어난 것). 하네스가 이 글자를 서버 표와 대조한다.
+      if (building?.data?.small && Array.isArray(building.data.hut)) {
+        const _h = building.data.hut, _dx = Math.floor(building.x / 32) - _h[2], _dy = Math.floor(building.y / 32) - _h[3];
+        if (_dx === -1 && _dy === -2) {
+          const _g = ctx.createRadialGradient(x, y, 2, x, y, 26);
+          _g.addColorStop(0, 'rgba(255,150,60,0.35)'); _g.addColorStop(1, 'rgba(255,150,60,0)');
+          ctx.fillStyle = _g; ctx.beginPath(); ctx.ellipse(x, y, 26, 13, 0, 0, Math.PI * 2); ctx.fill();
+          if (!drawPropBody('campfire', x, y)) drawPropPending(x, y);
+          ctx.fillStyle = '#ff9a4a'; ctx.fillRect(x - 2, y - 2, 4, 3);     // 잉걸 — 상태(6×4 실내 화덕과 같은 결)
+          ctx.fillStyle = '#ffd27a'; ctx.fillRect(x - 1, y - 1, 2, 1);
+        }
+      }
       // ★층 표시는 **몸체가 아니라 진단**이다(14.49-e7ak DEBUG). 몸체를 스프라이트로 옮기면서
       //   단색 칠을 없앴으니, 층 단서는 **테두리 한 줄**로 남긴다 — 정보는 지키고 몸은 하나다.
       {

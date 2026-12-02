@@ -1,0 +1,1771 @@
+{
+ "runs": [
+  {
+   "tag": "r100-j0-off",
+   "arm": "off",
+   "src": "d100",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 33456,
+   "rc": "0",
+   "sec": "53",
+   "saveDay": 100,
+   "first": {
+    "day": 102,
+    "wall": 3.6,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r100f-j0-off",
+   "arm": "off",
+   "src": "d100f",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 37155,
+   "rc": "0",
+   "sec": "52",
+   "saveDay": 102,
+   "first": {
+    "day": 104,
+    "wall": 4,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r100f-make",
+   "arm": "off",
+   "src": "d100",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 35735,
+   "rc": "0",
+   "sec": "59",
+   "saveDay": 100,
+   "first": {
+    "day": 102,
+    "wall": 4.1,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r24m36-j0-off",
+   "arm": "off",
+   "src": "d24m36",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 35418,
+   "rc": "0",
+   "sec": "113",
+   "saveDay": 36,
+   "first": {
+    "day": 37,
+    "wall": 5.3,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r24m36-j12-off",
+   "arm": "off",
+   "src": "d24m36",
+   "dayMs": 1440000,
+   "jump": 12,
+   "ear": true,
+   "bootMs": 33995,
+   "rc": "0",
+   "sec": "114",
+   "saveDay": 36,
+   "first": {
+    "day": 49,
+    "wall": 75.4,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": 2,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r24m36f-j12-off",
+   "arm": "off",
+   "src": "d24m36f",
+   "dayMs": 1440000,
+   "jump": 12,
+   "ear": true,
+   "bootMs": 36465,
+   "rc": "0",
+   "sec": "261",
+   "saveDay": 36,
+   "first": {
+    "day": 49,
+    "wall": 148610,
+    "calls": 1241,
+    "search": 147052.6,
+    "uniq": 1187,
+    "rep": 54,
+    "fail": 39,
+    "failMs": 25517,
+    "gangs": 2,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1187,
+      "ms": 137285.6,
+      "pops": 84885178,
+      "fail": 39,
+      "failMs": 15750,
+      "failPops": 9750039,
+      "maxMs": 632.4
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 39,
+      "ms": 7983.7,
+      "pops": 8812631,
+      "fail": 15,
+      "failMs": 3131.9,
+      "failPops": 3750015,
+      "maxMs": 374.9
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 1783.2,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 840.1,
+      "failPops": 1250005,
+      "maxMs": 173.5
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r24m36f-j12-on",
+   "arm": "on",
+   "src": "d24m36f",
+   "dayMs": 1440000,
+   "jump": 12,
+   "ear": true,
+   "bootMs": 36631,
+   "rc": "0",
+   "sec": "257",
+   "saveDay": 36,
+   "first": {
+    "day": 49,
+    "wall": 143525.2,
+    "calls": 1243,
+    "search": 141967.3,
+    "uniq": 1189,
+    "rep": 54,
+    "fail": 39,
+    "failMs": 25323.2,
+    "gangs": 2,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1189,
+      "ms": 131887.7,
+      "pops": 84994307,
+      "fail": 39,
+      "failMs": 15243.6,
+      "failPops": 9750039,
+      "maxMs": 606.7
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 39,
+      "ms": 7966.5,
+      "pops": 8812631,
+      "fail": 15,
+      "failMs": 3381.9,
+      "failPops": 3750015,
+      "maxMs": 301.4
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 2113.1,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 1046.6,
+      "failPops": 1250005,
+      "maxMs": 236
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r24m36f-make",
+   "arm": "off",
+   "src": "d24m36",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 34672,
+   "rc": "0",
+   "sec": "48",
+   "saveDay": 36,
+   "first": null
+  },
+  {
+   "tag": "r31-fcont-off",
+   "arm": "off",
+   "src": "d31",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 37114,
+   "rc": "0",
+   "sec": "948",
+   "saveDay": 31,
+   "first": {
+    "day": 33,
+    "wall": 4.6,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31-j0-off",
+   "arm": "off",
+   "src": "d31",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 35993,
+   "rc": "0",
+   "sec": "52",
+   "saveDay": 31,
+   "first": {
+    "day": 33,
+    "wall": 4.3,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31-j1562-off",
+   "arm": "off",
+   "src": "d31",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 34109,
+   "rc": "0",
+   "sec": "53",
+   "saveDay": 31,
+   "first": {
+    "day": 1593,
+    "wall": 84.2,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": 3,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-cont-off",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 38021,
+   "rc": "0",
+   "sec": "831",
+   "saveDay": 33,
+   "first": {
+    "day": 35,
+    "wall": 3.4,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-j0-off",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 33679,
+   "rc": "0",
+   "sec": "55",
+   "saveDay": 33,
+   "first": {
+    "day": 35,
+    "wall": 2.6,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-j100-off",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 100,
+   "ear": true,
+   "bootMs": 33817,
+   "rc": "0",
+   "sec": "197",
+   "saveDay": 33,
+   "first": {
+    "day": 133,
+    "wall": 146715.7,
+    "calls": 1290,
+    "search": 145056,
+    "uniq": 1226,
+    "rep": 64,
+    "fail": 49,
+    "failMs": 29412.3,
+    "gangs": 3,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1226,
+      "ms": 133704.2,
+      "pops": 92021541,
+      "fail": 49,
+      "failMs": 18060.5,
+      "failPops": 12250049,
+      "maxMs": 892.3
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 49,
+      "ms": 9474.7,
+      "pops": 10439888,
+      "fail": 15,
+      "failMs": 3206.8,
+      "failPops": 3750015,
+      "maxMs": 299.6
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 1877.2,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 906.8,
+      "failPops": 1250005,
+      "maxMs": 190
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-j13-off",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 13,
+   "ear": true,
+   "bootMs": 36137,
+   "rc": "0",
+   "sec": "190",
+   "saveDay": 33,
+   "first": {
+    "day": 46,
+    "wall": 140874.5,
+    "calls": 1280,
+    "search": 139217.9,
+    "uniq": 1226,
+    "rep": 54,
+    "fail": 39,
+    "failMs": 24517.8,
+    "gangs": 2,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1226,
+      "ms": 129201.7,
+      "pops": 87100955,
+      "fail": 39,
+      "failMs": 14501.5,
+      "failPops": 9750039,
+      "maxMs": 1127.2
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 39,
+      "ms": 8145.7,
+      "pops": 8765579,
+      "fail": 15,
+      "failMs": 3448,
+      "failPops": 3750015,
+      "maxMs": 300.7
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 1870.5,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 908.6,
+      "failPops": 1250005,
+      "maxMs": 225.7
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-j1562-noear",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": false,
+   "bootMs": 33419,
+   "rc": "0",
+   "sec": "339",
+   "saveDay": 33,
+   "first": {
+    "day": 1595,
+    "wall": 135403,
+    "calls": null,
+    "search": null,
+    "uniq": null,
+    "rep": null,
+    "fail": null,
+    "failMs": null,
+    "gangs": 3,
+    "before": null,
+    "by": [],
+    "src": "zlog"
+   }
+  },
+  {
+   "tag": "r31f-j1562-off",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 33888,
+   "rc": "0",
+   "sec": "195",
+   "saveDay": 33,
+   "first": {
+    "day": 1595,
+    "wall": 145178.8,
+    "calls": 1317,
+    "search": 143597.6,
+    "uniq": 1226,
+    "rep": 91,
+    "fail": 76,
+    "failMs": 39423.6,
+    "gangs": 3,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145",
+      "n": 1226,
+      "ms": 128267,
+      "pops": 106442700,
+      "fail": 76,
+      "failMs": 24093.1,
+      "failPops": 19000076,
+      "maxMs": 930.5
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145",
+      "n": 76,
+      "ms": 13358.9,
+      "pops": 14895051,
+      "fail": 15,
+      "failMs": 3205.5,
+      "failPops": 3750015,
+      "maxMs": 296.5
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145",
+      "n": 15,
+      "ms": 1971.6,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 976.6,
+      "failPops": 1250005,
+      "maxMs": 242.8
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-j1562-off2",
+   "arm": "off",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 33879,
+   "rc": "0",
+   "sec": "203",
+   "saveDay": 33,
+   "first": {
+    "day": 1595,
+    "wall": 148553.5,
+    "calls": 1317,
+    "search": 146482.5,
+    "uniq": 1226,
+    "rep": 91,
+    "fail": 76,
+    "failMs": 39879.1,
+    "gangs": 3,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1226,
+      "ms": 130134.8,
+      "pops": 106442700,
+      "fail": 76,
+      "failMs": 23531.3,
+      "failPops": 19000076,
+      "maxMs": 1151.2
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 76,
+      "ms": 14119.8,
+      "pops": 14895051,
+      "fail": 15,
+      "failMs": 3793.4,
+      "failPops": 3750015,
+      "maxMs": 400.4
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 2228,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 1011.6,
+      "failPops": 1250005,
+      "maxMs": 271.4
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-j1562-on",
+   "arm": "on",
+   "src": "d31f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 38338,
+   "rc": "0",
+   "sec": "200",
+   "saveDay": 33,
+   "first": {
+    "day": 1595,
+    "wall": 148890.4,
+    "calls": 1317,
+    "search": 147159.8,
+    "uniq": 1226,
+    "rep": 91,
+    "fail": 76,
+    "failMs": 39467,
+    "gangs": 3,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1226,
+      "ms": 130673.5,
+      "pops": 106620023,
+      "fail": 76,
+      "failMs": 22980.7,
+      "failPops": 19000076,
+      "maxMs": 1098.2
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 76,
+      "ms": 14498.5,
+      "pops": 14895051,
+      "fail": 15,
+      "failMs": 3478.4,
+      "failPops": 3750015,
+      "maxMs": 349.7
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 1987.8,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 1011.1,
+      "failPops": 1250005,
+      "maxMs": 218.8
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r31f-make",
+   "arm": "off",
+   "src": "d31",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 31742,
+   "rc": "0",
+   "sec": "85",
+   "saveDay": 31,
+   "first": {
+    "day": 33,
+    "wall": 3.7,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r400-24m-off",
+   "arm": "off",
+   "src": "d400",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 47859,
+   "rc": "0",
+   "sec": "128",
+   "saveDay": 400,
+   "first": {
+    "day": 401,
+    "wall": 2.7,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r400-j0-off",
+   "arm": "off",
+   "src": "d400",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 46742,
+   "rc": "0",
+   "sec": "73",
+   "saveDay": 400,
+   "first": {
+    "day": 402,
+    "wall": 2.9,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r400f-24m-off",
+   "arm": "off",
+   "src": "d400f",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 52442,
+   "rc": "0",
+   "sec": "117",
+   "saveDay": 402,
+   "first": {
+    "day": 403,
+    "wall": 3,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r400f-j0-off",
+   "arm": "off",
+   "src": "d400f",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 52161,
+   "rc": "0",
+   "sec": "66",
+   "saveDay": 402,
+   "first": {
+    "day": 404,
+    "wall": 3.5,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r400f-j1562-off",
+   "arm": "off",
+   "src": "d400f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 46491,
+   "rc": "0",
+   "sec": "86",
+   "saveDay": 402,
+   "first": {
+    "day": 1964,
+    "wall": 71.4,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": 3,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r400f-make",
+   "arm": "off",
+   "src": "d400",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 44600,
+   "rc": "0",
+   "sec": "76",
+   "saveDay": 400,
+   "first": {
+    "day": 402,
+    "wall": 2.8,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r60-j0-off",
+   "arm": "off",
+   "src": "d60",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 36026,
+   "rc": "0",
+   "sec": "53",
+   "saveDay": 60,
+   "first": {
+    "day": 62,
+    "wall": 6.1,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r60f-24m-off",
+   "arm": "off",
+   "src": "d60f",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 41476,
+   "rc": "0",
+   "sec": "112",
+   "saveDay": 62,
+   "first": {
+    "day": 63,
+    "wall": 2.8,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r60f-j0-off",
+   "arm": "off",
+   "src": "d60f",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 39075,
+   "rc": "0",
+   "sec": "56",
+   "saveDay": 62,
+   "first": {
+    "day": 65,
+    "wall": 3,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r60f-j1562-off",
+   "arm": "off",
+   "src": "d60f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 38182,
+   "rc": "0",
+   "sec": "205",
+   "saveDay": 62,
+   "first": {
+    "day": 1624,
+    "wall": 148076.3,
+    "calls": 1318,
+    "search": 146294.4,
+    "uniq": 1227,
+    "rep": 91,
+    "fail": 76,
+    "failMs": 41149.6,
+    "gangs": 3,
+    "before": 0,
+    "by": [
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 1227,
+      "ms": 129089.6,
+      "pops": 106688246,
+      "fail": 76,
+      "failMs": 23944.8,
+      "failPops": 19000076,
+      "maxMs": 874.4
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 76,
+      "ms": 15015.2,
+      "pops": 14895051,
+      "fail": 15,
+      "failMs": 4013.1,
+      "failPops": 3750015,
+      "maxMs": 605.5
+     },
+     {
+      "fn": "routePathBegin",
+      "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+      "n": 15,
+      "ms": 2189.6,
+      "pops": 2602286,
+      "fail": 5,
+      "failMs": 1152.4,
+      "failPops": 1250005,
+      "maxMs": 314.2
+     }
+    ],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r60f-make",
+   "arm": "off",
+   "src": "d60",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 37202,
+   "rc": "0",
+   "sec": "94",
+   "saveDay": 60,
+   "first": {
+    "day": 62,
+    "wall": 4.1,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r800-24m-off",
+   "arm": "off",
+   "src": "d800",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 50352,
+   "rc": "0",
+   "sec": "140",
+   "saveDay": 800,
+   "first": {
+    "day": 801,
+    "wall": 3.8,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r800-j0-off",
+   "arm": "off",
+   "src": "d800",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 52791,
+   "rc": "0",
+   "sec": "123",
+   "saveDay": 800,
+   "first": {
+    "day": 803,
+    "wall": 5.7,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r800f-24m-off",
+   "arm": "off",
+   "src": "d800f",
+   "dayMs": 1440000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 56679,
+   "rc": "0",
+   "sec": "125",
+   "saveDay": 802,
+   "first": {
+    "day": 803,
+    "wall": 4.2,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r800f-j1562-off",
+   "arm": "off",
+   "src": "d800f",
+   "dayMs": 60000,
+   "jump": 1562,
+   "ear": true,
+   "bootMs": 52121,
+   "rc": "0",
+   "sec": "90",
+   "saveDay": 802,
+   "first": {
+    "day": 2364,
+    "wall": 4.3,
+    "calls": 0,
+    "search": 0,
+    "uniq": 0,
+    "rep": 0,
+    "fail": 0,
+    "failMs": 0,
+    "gangs": null,
+    "before": 0,
+    "by": [],
+    "src": "ear"
+   }
+  },
+  {
+   "tag": "r800f-make",
+   "arm": "off",
+   "src": "d800",
+   "dayMs": 60000,
+   "jump": 0,
+   "ear": true,
+   "bootMs": 51111,
+   "rc": "0",
+   "sec": "97",
+   "saveDay": 800,
+   "first": null
+  }
+ ],
+ "owner": [
+  {
+   "tag": "r24m36f-j12-off",
+   "wallMs": 148610,
+   "calls": 1241,
+   "searchMs": 147052.6,
+   "uniq": 1187,
+   "repeats": 54,
+   "failPairs": 39,
+   "failPairMs": 25517,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1187,
+     "ms": 137285.6,
+     "pops": 84885178,
+     "fail": 39,
+     "failMs": 15750,
+     "failPops": 9750039,
+     "maxMs": 632.4
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 39,
+     "ms": 7983.7,
+     "pops": 8812631,
+     "fail": 15,
+     "failMs": 3131.9,
+     "failPops": 3750015,
+     "maxMs": 374.9
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 1783.2,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 840.1,
+     "failPops": 1250005,
+     "maxMs": 173.5
+    }
+   ]
+  },
+  {
+   "tag": "r24m36f-j12-on",
+   "wallMs": 143525.2,
+   "calls": 1243,
+   "searchMs": 141967.3,
+   "uniq": 1189,
+   "repeats": 54,
+   "failPairs": 39,
+   "failPairMs": 25323.2,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1189,
+     "ms": 131887.7,
+     "pops": 84994307,
+     "fail": 39,
+     "failMs": 15243.6,
+     "failPops": 9750039,
+     "maxMs": 606.7
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 39,
+     "ms": 7966.5,
+     "pops": 8812631,
+     "fail": 15,
+     "failMs": 3381.9,
+     "failPops": 3750015,
+     "maxMs": 301.4
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 2113.1,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 1046.6,
+     "failPops": 1250005,
+     "maxMs": 236
+    }
+   ]
+  },
+  {
+   "tag": "r31f-j100-off",
+   "wallMs": 146715.7,
+   "calls": 1290,
+   "searchMs": 145056,
+   "uniq": 1226,
+   "repeats": 64,
+   "failPairs": 49,
+   "failPairMs": 29412.3,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1226,
+     "ms": 133704.2,
+     "pops": 92021541,
+     "fail": 49,
+     "failMs": 18060.5,
+     "failPops": 12250049,
+     "maxMs": 892.3
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 49,
+     "ms": 9474.7,
+     "pops": 10439888,
+     "fail": 15,
+     "failMs": 3206.8,
+     "failPops": 3750015,
+     "maxMs": 299.6
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 1877.2,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 906.8,
+     "failPops": 1250005,
+     "maxMs": 190
+    }
+   ]
+  },
+  {
+   "tag": "r31f-j13-off",
+   "wallMs": 140874.5,
+   "calls": 1280,
+   "searchMs": 139217.9,
+   "uniq": 1226,
+   "repeats": 54,
+   "failPairs": 39,
+   "failPairMs": 24517.8,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1226,
+     "ms": 129201.7,
+     "pops": 87100955,
+     "fail": 39,
+     "failMs": 14501.5,
+     "failPops": 9750039,
+     "maxMs": 1127.2
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 39,
+     "ms": 8145.7,
+     "pops": 8765579,
+     "fail": 15,
+     "failMs": 3448,
+     "failPops": 3750015,
+     "maxMs": 300.7
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 1870.5,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 908.6,
+     "failPops": 1250005,
+     "maxMs": 225.7
+    }
+   ]
+  },
+  {
+   "tag": "r31f-j1562-off",
+   "wallMs": 145178.8,
+   "calls": 1317,
+   "searchMs": 143597.6,
+   "uniq": 1226,
+   "repeats": 91,
+   "failPairs": 76,
+   "failPairMs": 39423.6,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145",
+     "n": 1226,
+     "ms": 128267,
+     "pops": 106442700,
+     "fail": 76,
+     "failMs": 24093.1,
+     "failPops": 19000076,
+     "maxMs": 930.5
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145",
+     "n": 76,
+     "ms": 13358.9,
+     "pops": 14895051,
+     "fail": 15,
+     "failMs": 3205.5,
+     "failPops": 3750015,
+     "maxMs": 296.5
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145",
+     "n": 15,
+     "ms": 1971.6,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 976.6,
+     "failPops": 1250005,
+     "maxMs": 242.8
+    }
+   ]
+  },
+  {
+   "tag": "r31f-j1562-off2",
+   "wallMs": 148553.5,
+   "calls": 1317,
+   "searchMs": 146482.5,
+   "uniq": 1226,
+   "repeats": 91,
+   "failPairs": 76,
+   "failPairMs": 39879.1,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1226,
+     "ms": 130134.8,
+     "pops": 106442700,
+     "fail": 76,
+     "failMs": 23531.3,
+     "failPops": 19000076,
+     "maxMs": 1151.2
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 76,
+     "ms": 14119.8,
+     "pops": 14895051,
+     "fail": 15,
+     "failMs": 3793.4,
+     "failPops": 3750015,
+     "maxMs": 400.4
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 2228,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 1011.6,
+     "failPops": 1250005,
+     "maxMs": 271.4
+    }
+   ]
+  },
+  {
+   "tag": "r31f-j1562-on",
+   "wallMs": 148890.4,
+   "calls": 1317,
+   "searchMs": 147159.8,
+   "uniq": 1226,
+   "repeats": 91,
+   "failPairs": 76,
+   "failPairMs": 39467,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1226,
+     "ms": 130673.5,
+     "pops": 106620023,
+     "fail": 76,
+     "failMs": 22980.7,
+     "failPops": 19000076,
+     "maxMs": 1098.2
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 76,
+     "ms": 14498.5,
+     "pops": 14895051,
+     "fail": 15,
+     "failMs": 3478.4,
+     "failPops": 3750015,
+     "maxMs": 349.7
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 1987.8,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 1011.1,
+     "failPops": 1250005,
+     "maxMs": 218.8
+    }
+   ]
+  },
+  {
+   "tag": "r60f-j1562-off",
+   "wallMs": 148076.3,
+   "calls": 1318,
+   "searchMs": 146294.4,
+   "uniq": 1227,
+   "repeats": 91,
+   "failPairs": 76,
+   "failPairMs": 41149.6,
+   "gangsBefore": 0,
+   "by": [
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5148 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 1227,
+     "ms": 129089.6,
+     "pops": 106688246,
+     "fail": 76,
+     "failMs": 23944.8,
+     "failPops": 19000076,
+     "maxMs": 874.4
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5152 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 76,
+     "ms": 15015.2,
+     "pops": 14895051,
+     "fail": 15,
+     "failMs": 4013.1,
+     "failPops": 3750015,
+     "maxMs": 605.5
+    },
+    {
+     "fn": "routePathBegin",
+     "site": "_routeBegin villages.js:4868 < _computeRoutePts1 villages.js:5156 < computeRoutePts villages.js:5145 ^ pairSync bandits.js:784 < daily bandits.js:1091 < _dayRun bandits.js:2273",
+     "n": 15,
+     "ms": 2189.6,
+     "pops": 2602286,
+     "fail": 5,
+     "failMs": 1152.4,
+     "failPops": 1250005,
+     "maxMs": 314.2
+    }
+   ]
+  }
+ ],
+ "dose": [],
+ "cont": [
+  [
+   "chain",
+   "1~1102",
+   "1102",
+   "902",
+   "0",
+   "0(날 1)",
+   "0",
+   "23"
+  ],
+  [
+   "gen-100",
+   "32~101",
+   "70",
+   "54",
+   "0",
+   "0(날 32)",
+   "0",
+   "0"
+  ],
+  [
+   "gen-24m36",
+   "1~37",
+   "37",
+   "0",
+   "0",
+   "0(날 1)",
+   "0",
+   "0"
+  ],
+  [
+   "gen-60",
+   "32~61",
+   "30",
+   "14",
+   "0",
+   "0(날 32)",
+   "0",
+   "0"
+  ],
+  [
+   "gen-70",
+   "32~71",
+   "40",
+   "24",
+   "0",
+   "0(날 32)",
+   "0",
+   "0"
+  ]
+ ],
+ "onoff": [
+  {
+   "k": "r24m36f-j12",
+   "off": 148610,
+   "on": 143525.2
+  },
+  {
+   "k": "r31f-j1562",
+   "off": 145178.8,
+   "on": 148890.4
+  }
+ ],
+ "events": {
+  "evCount": {
+   "chain": {
+    "bridge": 0,
+    "econDays": 1102
+   },
+   "evt-400": {
+    "bridge": 0,
+    "econDays": 59
+   },
+   "gen-100": {
+    "bridge": 0,
+    "econDays": 69
+   },
+   "gen-24m36": {
+    "bridge": 0,
+    "econDays": 36
+   },
+   "gen-60": {
+    "bridge": 0,
+    "econDays": 29
+   },
+   "gen-70": {
+    "bridge": 0,
+    "econDays": 39
+   }
+  }
+ },
+ "xr": [
+  {
+   "tag": "d24x-off-a",
+   "arm": "off",
+   "gmax": 266.83,
+   "g33": 52,
+   "gn": 27437,
+   "top": [
+    {
+     "ms": 266.83,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "activateChunk server/zone.js:987"
+    },
+    {
+     "ms": 164.41,
+     "o": "zone.js:20407",
+     "d": 1,
+     "go": "pickShelterSpot server/villages.js:18965",
+     "jobs": [
+      [
+       "events",
+       157.8
+      ]
+     ]
+    },
+    {
+     "ms": 153.78,
+     "o": "ws:ping",
+     "d": 0,
+     "go": "rawSend server/zone.js:21955"
+    }
+   ]
+  },
+  {
+   "tag": "d24x-off-b",
+   "arm": "off",
+   "gmax": 251.79,
+   "g33": 18,
+   "gn": 27520,
+   "top": [
+    {
+     "ms": 945.03,
+     "o": "villages.js:24647",
+     "d": 1,
+     "go": "fin server/villages.js:24632"
+    },
+    {
+     "ms": 251.79,
+     "o": "zone.js:20407",
+     "d": 1,
+     "go": "pickShelterSpot server/villages.js:18965",
+     "jobs": [
+      [
+       "events",
+       250.04
+      ]
+     ]
+    },
+    {
+     "ms": 216.04,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "activateChunk server/zone.js:987"
+    }
+   ]
+  },
+  {
+   "tag": "d24x-on-a",
+   "arm": "on",
+   "gmax": 217.69,
+   "g33": 21,
+   "gn": 27459,
+   "top": [
+    {
+     "ms": 217.69,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "activateChunk server/zone.js:987"
+    },
+    {
+     "ms": 66.94,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "_searchStep sim/path-core.js:360"
+    },
+    {
+     "ms": 66.1,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "(anon) server/zone.js:20407"
+    }
+   ]
+  },
+  {
+   "tag": "d24x-on-b",
+   "arm": "on",
+   "gmax": 209.38,
+   "g33": 12,
+   "gn": 27450,
+   "top": [
+    {
+     "ms": 209.38,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "activateChunk server/zone.js:987"
+    },
+    {
+     "ms": 119.66,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "(anon) server/zone.js:20407"
+    },
+    {
+     "ms": 69.27,
+     "o": "zone.js:20407",
+     "d": 0,
+     "go": "activateChunk server/zone.js:987"
+    }
+   ]
+  }
+ ]
+}

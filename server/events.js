@@ -217,11 +217,19 @@ const TYPES = ['STOCK_SHORTAGE', 'STOCK_GLUT', 'PRICE_SPIKE', 'PRICE_DROP', 'CAR
   //   구조(`RESCUED`)와 같은 자리·같은 문법(호스트가 넘긴 것만 · 랩엔 몸이 없어 구조적으로 0 건 — 각본 0).
   //   ★에지 = **그 마을 그 계절의 첫 몸 하나**(계절 = 연표의 축 · 새 수 0). 몸마다 적으면 기근 한 철이 연표 다섯 칸을 덮어
   //     같은 철의 `EMPTIED`·`DISSOLVED` 가 잘린다(`CHRON_PER_SEASON` · 일 유형은 sev 로 견준다 — 보고/T590 §2).
-  'STARVED'];
+  'STARVED',
+  // ★[T1432 2026-11-22 · 재민 판정 36] **쓰러져 죽음** — 몸 층(`villages.js t1432Die` · 존 손잡이 `T1432_NPC_DEATH`)이 짐승 · 사람 손에 쓰러진 마을 몸을 넘긴다(끔 = 0 건).
+  //   굶어 죽음(`STARVED`)과 같은 자리 · 같은 문법 · 같은 에지(그 마을 그 철 첫 몸) — `item` = 'wild'(짐승) · 'other'(그 밖).
+  'SLAIN',
+  // ★[T1535 2026-11-30 · ★재민 판정 97 가] **흔적** — 아무도 못 본 해코지의 자국을 그 마을 깬 몸이 본 날(존 `_t1535Sweep` → `villages.js t1535Saw` · 손잡이 `T1447_PERSON_GRUDGE` 안 · 끔 = 0 건).
+  //   같은 날 같은 것(종류 · 이름)은 한 줄 · `item` = '종류|이름|쪽,쪽'(다섯 필드로 문장이 선다 — ㉝ 계약) · `mag` = 그날 본 자국 수(줄은 하나 · 여럿만 말한다).
+  //   ★일 유형이다(아래 `DEED_TYPES`) — 마을 소식 칸은 들은 날 차례 · 같은 날이면 일이 값보다 먼저 선다(`heavier`). 값 유형이면 sev 0 이라
+  //     시세가 흔들린 날 여덟 줄 밖으로 밀려 그 한 줄이 안 보인다(T1535 봇 판에서 실제로 밀렸다). 이웃 연표에는 안 선다(`DEED_FOREIGN` 밖 — 남의 마을 좀도둑은 회자되지 않는다).
+  'TRACE'];
 // ★★[T50] **"일" 유형** — 값의 이탈이 아니라 일어난 일. 정렬에서 먼저 서고, 연표 sev 문턱을 면제받는다.
 //   면제의 근거는 **드묾**이다(실측 3.3%). 이 목록에 흔한 유형을 넣으면 그 순간 연표가 그것으로 덮인다.
 const DEED_TYPES = String(process.env.EV_DEED_TYPES
-  || 'HARVEST_BOON,HARVEST_BLIGHT,WEATHER,POP_COLLAPSE,CARAVAN_RAIDED,TRADER_KILLED,BUILT,FIRST_GOODS,WINTER_KEPT,WINTER_SHORT,RESCUED,DISSOLVED,EMPTIED,STARVED')
+  || 'HARVEST_BOON,HARVEST_BLIGHT,WEATHER,POP_COLLAPSE,CARAVAN_RAIDED,TRADER_KILLED,BUILT,FIRST_GOODS,WINTER_KEPT,WINTER_SHORT,RESCUED,DISSOLVED,EMPTIED,STARVED,SLAIN,TRACE')   // ★[T1432] SLAIN — 일 유형(끔 = 0 건) · ★[T1535] TRACE — 일 유형(손잡이 끔 = 0 건 · 호스트가 넘길 때만)
   .split(',').map((x) => x.trim()).filter(Boolean);
 // ★이웃 마을에서 **여기까지 회자되는** 일. 날씨(573건 — 국지적이고 일주일이면 끝난다)·완공(남의 집)·
 //   첫 물건(남의 곳간)은 빠진다. 남는 것은 그 마을의 운과 사람과 길의 안부다.
@@ -876,6 +884,22 @@ function createLedger(opts) {
       commit(s, [{ day, vid: r.vid | 0, type: 'STARVED', item: null, mag: 1, meta: null }], out);
     }
 
+    // ⑬ ★[T1432] **쓰러져 죽음** — 굶어 죽음(⑫)과 같은 자리 · 같은 에지(그 마을 그 철 첫 몸 · 상태 `s.slainK`)
+    for (const r of ((!cfg.DEEDS_OFF && extra && extra.slain) || [])) {
+      if (r == null || r.vid == null) continue;
+      const s = st(r.vid), c = calendarOf(day), k = day - (c.dayOfSeason - 1);
+      if (s.slainK === k) continue;
+      s.slainK = k;
+      commit(s, [{ day, vid: r.vid | 0, type: 'SLAIN', item: r.by === 'wild' ? 'wild' : 'other', mag: 1, meta: (r.b || r.n) ? { n: r.n || null, b: r.b || null } : null }], out);   // ★[T1461] 켬 = 누가 · 무엇에게(끔 = 칸 없음 = null 그대로)
+    }
+
+    // ⑭ ★[T1535] **흔적** — 호스트가 넘긴 것만(구조 · 쓰러짐과 같은 자리). 장부는 해코지도 흔적도 판정하지 않는다 —
+    //    그 마을 깬 몸이 그날 본 자국을 종류 · 이름마다 묶어 넘길 뿐이다(사람 0 · 누군지 모른다). 일 유형 — 연표엔 그 철 다른 일 다음 자리(흔적 하나 sev 0).
+    for (const r of ((extra && extra.traces) || [])) {
+      if (r == null || r.vid == null || !r.kind) continue;
+      commit(st(r.vid), [{ day, vid: r.vid | 0, type: 'TRACE', item: traceItem(r), mag: Math.max(1, r.n | 0), meta: null }], out);
+    }
+
     // ⑦ 의뢰 — 부족 **래치**가 서 있으면 걸려 있고, 회복하면 거둔다(사건 에지가 아니라 상태)
     syncRequests(world, day);
 
@@ -1188,6 +1212,7 @@ function createLedger(opts) {
     //   이게 없으면 조회 한 번에 마을 수만큼 그래프를 걷는다(test-events ㉒ 가 그걸 잰다).
     if (RUMOR) RUMOR.rowOf(vid);
     const out = [];
+    const ownTrace = (x) => (x.ev.type === 'TRACE' && (x.ev.vid | 0) === (vid | 0) ? 1 : 0);   // ★[T1535] 아래 정렬의 마지막 칸
     for (const s of byVid.values()) {
       const dly = delayTo(s.vid, vid);
       if (!isFinite(dly)) continue;
@@ -1202,7 +1227,9 @@ function createLedger(opts) {
         out.push({ ev: asHeard(ev, hop), heard });
       }
     }
-    out.sort((a, b) => (b.heard - a.heard) || heavier(a.ev, b.ev));
+    // ★[T1535] 같은 날 들은 · 같은 무게면 **이 마을의 흔적 줄이 먼저** — 이웃 마을 일 소문("새 움집이 하나 섰네" 여덟)이 같은 날 들어와
+    //   소식 여덟 줄을 채우면 그 마을이 그날 안 해코지 한 줄이 칸 밖으로 밀렸다(T1535 봇 판 열 마을 2/20). 흔적 사건이 없으면(끔) 이 칸은 늘 0 — 종전 차례 그대로.
+    out.sort((a, b) => (b.heard - a.heard) || heavier(a.ev, b.ev) || (ownTrace(b) - ownTrace(a)));
     return { total: out.length, rows: out.slice(0, k) };
   }
   // ── ★★[T18 2026-09-01] 연대기 — 마을 연표 ──────────────────────────────────
@@ -1415,6 +1442,37 @@ function josa(word, withBatchim, withoutBatchim) {
   const has = hangul && ((c - 0xac00) % 28 !== 0);
   return has ? withBatchim : withoutBatchim;
 }
+// ── ★[T1535 2026-11-30 · ★재민 판정 97 가] 흔적 줄 — "누군가 해 뜨는 쪽에서 우리 나무를 베어 갔네" ─────────────
+//   `item` = '종류|이름|쪽,쪽'(종류 = 자연물 종류 · 'crop' · 'bld' — 이름은 작물 · 건물의 우리말 · 쪽 = 방위말 정본 `public/dir-word.js` 그대로) ·
+//   `mag` = 그날 본 자국 수 — 수는 안 읊는다(하나 · 여럿만 · §3.2). 누군지는 모른다 — 사람 이름 칸이 없다.
+function traceItem(r) { return `${r.kind}|${String(r.nm || '').replace(/[|,]/g, '')}|${(r.dirs || []).map((d) => String(d).replace(/[|,]/g, '')).join(',')}`; }
+function traceParts(ev) {
+  const a = String((ev && ev.item) || '').split('|');
+  return { k: a[0] || '', nm: a[1] || '', dirs: a[2] ? a[2].split(',').filter(Boolean) : [], many: (+(ev && ev.mag) || 1) >= 2 };
+}
+//   무엇을 · 어찌했나(본용언) · 보조(갔 / 놓았) — 하나 · 여럿
+const TRACE_SAY = {
+  tree: (t) => [t.many ? '우리 나무를 몇 그루' : '우리 나무를', '베어', 'go'],
+  rock: (t) => [t.many ? '우리 바위를 몇 군데' : '우리 바위를', '깨', 'go'],
+  ore: (t) => [t.many ? '우리 광맥을 몇 군데' : '우리 광맥을', '캐', 'go'],          // 자잘 광맥(청크 자원 — `chunk.js` 운철 머리말의 그 말)
+  meteorite: (t) => [t.many ? '우리 운석을 몇 덩이' : '우리 운석을', '캐', 'go'],   // 운석(커서 이름표 `itemlabel.js` 그 말)
+  berry_bush: (t) => [t.many ? '우리 덤불 몇 곳의 열매를' : '우리 덤불 열매를', '따', 'go'],
+  herb: (t) => [t.many ? '우리 약초를 몇 포기' : '우리 약초를', '캐', 'go'],
+  mushroom_patch: (t) => [t.many ? '우리 버섯밭 몇 곳의 버섯을' : '우리 버섯을', '따', 'go'],
+  greens_patch: (t) => [t.many ? '우리 나물밭 몇 곳의 나물을' : '우리 나물을', '뜯어', 'go'],
+  beehive: (t) => [t.many ? '우리 벌집을 몇 개' : '우리 벌집을', '떼어', 'go'],
+  wild_vine: (t) => [t.many ? '우리 머루 덩굴 몇 곳의 머루를' : '우리 머루를', '따', 'go'],
+  crop: (t) => { const n = t.nm || '곡식'; return [t.many ? `우리 밭 몇 칸의 ${n}${josa(n, '을', '를')}` : `우리 밭의 ${n}${josa(n, '을', '를')}`, '거둬', 'go']; },
+  bld: (t) => { const n = t.nm || '건물'; return [t.many ? `우리 ${n}${josa(n, '을', '를')} 몇 군데` : `우리 ${n}${josa(n, '을', '를')}`, '망가뜨려', 'put']; },
+};
+function traceLine(ev, polite) {
+  const t = traceParts(ev), f = TRACE_SAY[t.k];
+  const ds = t.dirs, where = ds.length ? `${ds.length === 1 ? ds[0] : ds.slice(0, -1).join(', ') + josa(ds[ds.length - 2], '과', '와') + ' ' + ds[ds.length - 1]}에서 ` : '';
+  if (!f) return `누군가 ${where}우리 마을 것을 가져${polite ? '갔습니다.' : '갔네.'}`;   // 모르는 종류 — 그래도 한 줄(빈 줄이 나가지 않는다)
+  const [obj, verb, aux] = f(t);
+  const tail = aux === 'put' ? (polite ? '놓았습니다.' : '놓았네.') : (polite ? '갔습니다.' : '갔네.');
+  return `누군가 ${where}${obj} ${verb} ${tail}`;
+}
 const LINES = {
   STOCK_SHORTAGE: (ev) => { const n = koRes(ev.item); return `요즘 ${n}${josa(n, '이', '가')} 달리는군.`; },
   STOCK_GLUT: (ev) => { const n = koRes(ev.item); return `${n}${josa(n, '은', '는')} 곳간에 쌓여 썩을 지경일세.`; },
@@ -1464,11 +1522,13 @@ const LINES = {
   EMPTIED: () => '마을에 사람이 하나도 안 남았다네. 빈 움집만 서 있네.',
   // ── ★[T590 2026-10-03] 굶어 죽음 — 다섯 필드로만(㉝) · 누가 몇이 아니라 일이 났다는 것(그 철 첫 몸)
   STARVED: () => '끝내 굶어 죽은 이가 나왔다네.',
+  SLAIN: (ev) => (ev.item === 'wild' && ev.meta && ev.meta.b ? `${ev.meta.n || '마을 사람'}${josa(ev.meta.n || '마을 사람', '이', '가')} ${ev.meta.b}에게 당했네.` : (ev.item === 'wild' ? '짐승에게 물려 죽은 이가 나왔다네.' : '쓰러져 끝내 일어나지 못한 이가 나왔다네.')),   // ★[T1432] · ★[T1461] 켬 = "○○가 범에게 당했네"
   RESCUED: (ev) => {
     const who = String(ev.item || '');
     if (!who || who === 'village') return '쓰러진 이를 마을 사람들이 쉼터로 옮겼다네.';
     return `${who}${josa(who, '이', '가')} 쓰러진 이를 일으켰다는군.`;
   },
+  TRACE: (ev) => traceLine(ev, false),   // ★[T1535] 흔적 — 촌장 하게체("…베어 갔네")
 };
 function briefLine(ev) {
   const f = LINES[ev.type];
@@ -1507,11 +1567,13 @@ const NEWS_LINES = {
   DISSOLVED: () => '굶주림 끝에 남은 사람들이 마을을 버리고 도적이 되었습니다.',
   EMPTIED: () => '마을에 사람이 하나도 남지 않았습니다.',
   STARVED: () => '굶어 죽은 사람이 나왔습니다.',
+  SLAIN: (ev) => (ev.item === 'wild' && ev.meta && ev.meta.b ? `${ev.meta.n || '마을 사람'}${josa(ev.meta.n || '마을 사람', '이', '가')} ${ev.meta.b}에게 당했습니다.` : (ev.item === 'wild' ? '짐승에게 물려 죽은 사람이 나왔습니다.' : '쓰러져 끝내 일어나지 못한 사람이 나왔습니다.')),   // ★[T1432] · ★[T1461]
   RESCUED: (ev) => {
     const who = String(ev.item || '');
     if (!who || who === 'village') return '쓰러진 사람을 마을 사람들이 쉼터로 옮겼습니다.';
     return `${who}${josa(who, '이', '가')} 쓰러진 사람을 일으켰습니다.`;
   },
+  TRACE: (ev) => traceLine(ev, true),   // ★[T1535] 흔적 — 하십시오체(플레이어 마을 촌장 · 구성원 알림도 이 줄)
 };
 function newsLine(ev) {
   const f = ev && NEWS_LINES[ev.type];
@@ -1604,7 +1666,8 @@ function deliverToVillage(a) {
     rew: rewPaid, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req };
 }
 
-module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, briefLine, boardLine, newsLine, LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
+module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, briefLine, boardLine, newsLine, traceItem, traceParts,   // ★[T1535] 흔적 줄의 칸
+  LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
   buildDeliverable, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,

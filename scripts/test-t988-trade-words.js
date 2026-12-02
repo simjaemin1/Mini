@@ -32,6 +32,7 @@
 if (process.env.T1074_FOOD_DEBT == null) process.env.T1074_FOOD_DEBT = '0';
 if (process.env.T858_NO_SHIELD == null) process.env.T858_NO_SHIELD = '0';
 if (process.env.T1205_HAPPY == null) process.env.T1205_HAPPY = '0';   // ★[T1220-K1] T1205 행복 식 켬 기본(land1051) — 켬이면 이 판 세계(시드 7 · 마을 5 · 200날)의 곳간 · 교역이 갈려 ③ 되돌림 짝의 「받을 양이 절삭돼 못 닿는 판」이 0 이 된다(전제 · 미끼 자명) · 위 T1127 묶음과 같은 까닭으로 끔(단언 무변)
+if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
 // ★[T1010 2026-10-31 · T999 회부 4] 켬 기본 세계로 — 종전(T999 · 10-30)은 이 하네스를 `T999_TRADE_CAP` 끈 판 하나에서 돌렸다(켬 기본 세계를 안 봤다).
 //   이제 ③ ④ ⑤ 는 켬 기본 세계(T999 켬 — 그 세계의 참 말 · 값으로)와 되돌림 짝(`=0` — 종전 절삭 판 · 종전 단언 한 글자 그대로) 둘 다 잰다(단언 무름 0).
 const path = require('path');

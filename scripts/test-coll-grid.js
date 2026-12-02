@@ -49,9 +49,11 @@ ok(/for \(const b of c\.buildings\.values\(\)\) qtBuildings\.insert\(\{ x: b\.x,
   '① ★되돌림 판(`T421_SPATIAL_INC=0`)은 옛 몸통 한 글자도 안 바뀐 채 · 벽 질의 격자 = 옛 격자(`qtColl = qtBuildings` 한 줄)');
 //   ★[T537 ⓪] 열한째 = 우물 칸(`_wellCellAt` · T509 — 완공 우물 발자국을 **건물 격자**에서 찾는다 · 벽 질의가 아니다 ⇒ `qtColl` 넷과 무관).
 //   ★[T1252] 열둘째 자리 = T1243 추신 5 의 `_t1243ClrNear`(곁의 제 일굴 밭 · 반경 96 — 농지 셋과 같은 꼴 · 같은 격자). 건물 종류 셈이라 벽 질의 격자(`qtColl`)가 아니다.
+//   ★[T1402] 열다섯째 = 손 닿는 자리(`_t1402Near` — 사유지 일 서명 · 밭 먼저 셈 · 돌봄 켬에서만 불린다 · 건물 종류를 안 가린다 = 벽 질의가 아니다).
 //   ★[T1392] 열셋 · 열넷째 = 첫 집터 아홉 칸 판정(`_t1392Cells` — 칸 위 건물 · 마을 시설)과 간이 움집 자리 검사(`_t1392HutStart` — 자리 검사 여섯째 꼴 · 손잡이 켬에서만 불린다). 건물 종류 셈이라 벽 질의 격자가 아니다.
-ok((codeOnly(Z).match(/qtBuildings\.queryCircle\(/g) || []).length === 14 && /function _t1392Cells\([^)]*\) \{[\s\S]{0,200}qtBuildings\.queryCircle\(/.test(codeOnly(Z)) && /function _t1392HutStart\([^)]*\) \{[\s\S]{0,2400}qtBuildings\.queryCircle\(/.test(codeOnly(Z)) && /function _wellCellAt\([^)]*\) \{[\s\S]{0,300}qtBuildings\.queryCircle\(/.test(codeOnly(Z))
-  && /function _t1243ClrNear\([^)]*\) \{[\s\S]{0,200}qtBuildings\.queryCircle\(player\.x, player\.y, 96\)/.test(codeOnly(Z)), '① `qtBuildings` 를 묻는 자리는 **열넷**(★[T1392] 첫 집터 `_t1392Cells` · 간이 움집 `_t1392HutStart` 둘 더 · 자리 검사 다섯·공격·모닥불·농지 셋 + 우물 칸 `_wellCellAt`(T509) + 일굴 밭 `_t1243ClrNear`(T1243 추신 5) — 마을 땅엔 못 짓는다는 그 격자)',
+//   ★[T1438] 열여섯 · 열일곱째 = 움집 앵커 찾기(`_t1438AnchorOf` — 발자국 가운데 'hut' 행 · 지붕 몫 · 공격 · 손질이 묻는다)와 손질 대상 고르기(`_t1438Repair` — 고른 건물이 없을 때 가장 가까운 모자란 것 · 반경 64). 둘 다 손잡이 `T1438_DECAY` 켬에서만 불리고 건물 종류 셈이라 벽 질의 격자(`qtColl`)가 아니다.
+ok((codeOnly(Z).match(/qtBuildings\.queryCircle\(/g) || []).length === 17 && /function _t1438AnchorOf\([^)]*\) \{[\s\S]{0,200}qtBuildings\.queryCircle\(ax, ay, BUILDING_SIZE \* 2\)/.test(codeOnly(Z)) && /function _t1438Repair\([^)]*\) \{[\s\S]{0,600}qtBuildings\.queryCircle\(player\.x, player\.y, RANGE\)/.test(codeOnly(Z)) && /function _t1402Near\([^)]*\) \{ return qtBuildings \? qtBuildings\.queryCircle\(p\.x, p\.y, 128\)/.test(codeOnly(Z)) && /function _t1392Cells\([^)]*\) \{[\s\S]{0,200}qtBuildings\.queryCircle\(/.test(codeOnly(Z)) && /function _t1392HutStart\([^)]*\) \{[\s\S]{0,2400}qtBuildings\.queryCircle\(/.test(codeOnly(Z)) && /function _wellCellAt\([^)]*\) \{[\s\S]{0,300}qtBuildings\.queryCircle\(/.test(codeOnly(Z))
+  && /function _t1243ClrNear\([^)]*\) \{[\s\S]{0,200}qtBuildings\.queryCircle\(player\.x, player\.y, 96\)/.test(codeOnly(Z)), '① `qtBuildings` 를 묻는 자리는 **열일곱**(★[T1438] 움집 앵커 `_t1438AnchorOf` · 손질 대상 `_t1438Repair` 둘 더 · ★[T1402] 손 닿는 자리 `_t1402Near` 하나 더 — 일 서명 · 밭 먼저 셈 · 사유지 돌봄 켬에서만 · ★[T1392] 첫 집터 `_t1392Cells` · 간이 움집 `_t1392HutStart` 둘 더 · 자리 검사 다섯·공격·모닥불·농지 셋 + 우물 칸 `_wellCellAt`(T509) + 일굴 밭 `_t1243ClrNear`(T1243 추신 5) — 마을 땅엔 못 짓는다는 그 격자)',
   `${(codeOnly(Z).match(/qtBuildings\.queryCircle\(/g) || []).length}곳`);
 
 // ── 판 — 마을 셋(움집: 벽 사각 + 문 한 칸 · 바닥 · 2층 바닥 + 계단 · 울타리) + 그 둘레 밭·마당 타일(한 칸 하나) ──────────
@@ -86,12 +88,14 @@ const scope = (bl, qt) => {
   const buildings = new Map(bl.map((b) => [b.id, b]));
   //   ★[T703] T689(`T689_GC` · 기본 끔)가 술어 글자에 손잡이 하나와 빌려 쓰는 칸 둘을 넣었다 — 제품 머리(zone.js)와 같은 뜻으로 넘긴다(켬이면 같은 답인지도 이 판이 잰다)
   return new Function('qtColl', 'buildings', 'BUILDING_SIZE', 'ghostBuildings', 'ZONE', '_walk', 'DEBUG_COLLIDER', 'ZONE_ID', 'isBlockedByStairSide', 'isTerrainBlockedLocal',
-    'T689_GC', '_t689WOC', '_t689WNC', 'T1238_ON',
+    'T689_GC', '_t689WOC', '_t689WNC', 'T1238_ON', '_t1441Wv', '_t1441NpcPass',
     SRC + '\nreturn { isBlockedByWall, findFloorTile, findCellFence, hasFloorSupportAt, straightPathClear };')(
     qt, buildings, SZ, new Map(), { worldOffsetX: 0, worldOffsetY: 0 }, { wallQ: 0 }, false, 't', () => false, () => false,
     process.env.T689_GC === '1', { cx: 0, cy: 0 }, { cx: 0, cy: 0 },
     //   ★[T1238] 울타리 술어에 손잡이 하나(켬 = 부서진 울타리는 통과) — 제품 머리(zone.js `T1238_ON`)와 같은 뜻으로 넘긴다(끔 = 종전 글자의 답)
-    process.env.T1207_TERR_REAL === '1' && process.env.T1238_TERR_V2 === '1');
+    process.env.T1207_TERR_REAL === '1' && process.env.T1238_TERR_V2 === '1',
+    //   ★[T1441 ②] 문 술어에 걷는 NPC 의 마을 한 칸(존 머리 `_t1441Wv` — 사람 · 끔 = 늘 null) — 이 판의 걸음은 사람이라 null 이 제품과 같은 뜻
+    null, () => false);
 };
 const tree = (bl, keep) => { const q = new Quadtree(0, 0, W, H); for (const b of bl) if (keep(b)) q.insert({ x: b.x, y: b.y, ref: b }); return q; };
 

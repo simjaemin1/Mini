@@ -1,0 +1,122 @@
+{
+ "src": "w1123.db",
+ "at": "2026-11-30T11:31:47.344Z",
+ "orig": {
+  "n": 1066837,
+  "maxD": 1246825,
+  "chunks": 0,
+  "hash": "c7d198f6f62a",
+  "ok": "ok"
+ },
+ "off0": {
+  "t1448": false,
+  "initMs": 4910,
+  "cells": 1066837,
+  "graded": 489715,
+  "clientHash": "bf4582f7eb16",
+  "boot": null,
+  "log": [
+   "[hanbando] 🛤️ 답압 길 준비(§16): 복원 1066837셀(등급 489715) · T1=8/T2=28/감쇠 0.995/일 · 4791ms"
+  ]
+ },
+ "on1": {
+  "t1448": true,
+  "initMs": 5715,
+  "cells": 1066837,
+  "graded": 489715,
+  "clientHash": "bf4582f7eb16",
+  "boot": {
+   "chunkRows": 0,
+   "cellRows": 1066837,
+   "readMs": 5106,
+   "mig": {
+    "cellRows": 1066837,
+    "chunkRows": 13501,
+    "ms": 1700
+   },
+   "outside": 0
+  },
+  "log": [
+   "[hanbando] 🛤️ [T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1700ms)",
+   "[hanbando] 🛤️ 답압 길 준비(§16): 복원 1066837셀(등급 489715) · T1=8/T2=28/감쇠 0.995/일 · 5691ms"
+  ]
+ },
+ "after1": {
+  "n": 0,
+  "maxD": 0,
+  "chunks": 13501,
+  "hash": "da39a3ee5e6b",
+  "ok": "ok"
+ },
+ "on2": {
+  "t1448": true,
+  "initMs": 819,
+  "cells": 1066837,
+  "graded": 489715,
+  "clientHash": "bf4582f7eb16",
+  "boot": {
+   "chunkRows": 13501,
+   "cellRows": 0,
+   "readMs": 278,
+   "mig": null,
+   "outside": 0
+  },
+  "log": [
+   "[hanbando] 🛤️ 답압 길 준비(§16): 복원 1066837셀(등급 489715) · T1=8/T2=28/감쇠 0.995/일 · 776ms"
+  ]
+ },
+ "after2": {
+  "n": 0,
+  "maxD": 0,
+  "chunks": 13501,
+  "hash": "da39a3ee5e6b",
+  "ok": "ok"
+ },
+ "off1": {
+  "t1448": false,
+  "initMs": 6429,
+  "cells": 1066837,
+  "graded": 489715,
+  "clientHash": "bf4582f7eb16",
+  "boot": null,
+  "log": [
+   "[hanbando] 🛤️ [T1448] 손잡이 끔 — 구역 행 13501 → 칸 행 1066837(한 거래 · 2012ms)",
+   "[hanbando] 🛤️ 답압 길 준비(§16): 복원 1066837셀(등급 489715) · T1=8/T2=28/감쇠 0.995/일 · 6388ms"
+  ]
+ },
+ "after3": {
+  "n": 1066837,
+  "maxD": 1246825,
+  "chunks": 0,
+  "hash": "c7d198f6f62a",
+  "ok": "ok"
+ },
+ "on3": {
+  "t1448": true,
+  "initMs": 3910,
+  "cells": 1066837,
+  "graded": 489715,
+  "clientHash": "bf4582f7eb16",
+  "boot": {
+   "chunkRows": 0,
+   "cellRows": 1066837,
+   "readMs": 3370,
+   "mig": {
+    "cellRows": 1066837,
+    "chunkRows": 13501,
+    "ms": 568
+   },
+   "outside": 0
+  },
+  "log": [
+   "[hanbando] 🛤️ [T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 568ms)",
+   "[hanbando] 🛤️ 답압 길 준비(§16): 복원 1066837셀(등급 489715) · T1=8/T2=28/감쇠 0.995/일 · 3821ms"
+  ]
+ },
+ "verdict": {
+  "migrated": true,
+  "rowsBack": true,
+  "sameClient": true,
+  "quick": true
+ }
+}

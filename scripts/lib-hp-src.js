@@ -47,6 +47,9 @@ const SPECS = {
       'best.data.hp = Math.min(maxHp, (best.data.hp || 0) + 25);': 1,      // 건물 — 고치기
       'bestWall.data.hp = (bestWall.data.hp ?? maxHp) - atk;': 1,          // 벽 — 부수기
       'bestWall.data.hp = 0;': 1,                                          // 벽 — 무너짐
+      'b.data = b.data || {}; b.data.hp = 0; b.data.dkT = now; b.data.damaged = true;': 1,   // 구조물 — 낡아 0 에 닿음(★[T1438] 한 값 · 부서짐 · 몸 아님 · 손잡이 켬에서만)
+      'if (H) { b.data = b.data || {}; b.data.hp = H.hp; b.data.dkT = now; }': 1,           // 구조물 — 공격 앞에 지금(낡은) 값으로(★[T1438] 한 값)
+      'b.data = b.data || {}; b.data.hp = v1 * max; b.data.dkT = now;': 1,                  // 구조물 — 손질(★[T1438] 넣은 재료 몫)
       'b.data.hp = 0; b.data.damaged = true;': 1,                          // 울타리 — 부서짐(T1238 영토 v2 `_t1238Fence…` · 몸 아님 · 건물 · 벽 셋과 같은 꼴 · ★[T1252] 표에 올림)
       'if (e && e[0] === r.type && e[1] > 0 && e[1] < r.hp) r.hp = e[1];': 1,   // 자원 — 시드 개체 벤 hp 되살림(T978 `seed_hp` 장부 · PM 10-30 표에 더함)
       'if(!resources.has(r.id)&&r.isSeed&&r.maxHp!==RESOURCE_HP_TABLE.rock&&!seedHp.has(r.seedKey)&&r.hp===r.maxHp)r.hp=r.maxHp=RESOURCE_HP_TABLE.rock;': 1,   // 자원 — 바위 시드 개체의 정본 hp 를 처음 세움(T1180 · T1181 후속 `2c18de89` · 몸 아님 · T1203 표에 더함)
@@ -62,7 +65,8 @@ const SPECS = {
     fwd: 'function _setHp(p, v, why) { return state.deps.setHp(p, v, why); }',
     // ★[T1203 2026-11-07] 부르는 자리 8 → 10 — 식사 몸 굶음(`_t1198`/T1206 갈래 · `lost > 0` → `starve`)과 캐러밴 몸 복원(T1182 `_t1034Apply` 의 `put` · 종전 `p.hp=q[2]` 직접 쓰기를 문으로 · `restore`). 낱말 일곱 그대로.
     // ★[T1315 2026-11-14] 부르는 자리 10 → 11 — 전장 누운 몸(`_warCorpsePid` · 손잡이 `T1315_WAR_CORPSE` 켬 갈래 · 그 자리 죽음 `died`). 낱말 일곱 그대로.
-    unit: ['bu', 'A[i]'], calls: 11, whys: ['captive', 'died', 'regen', 'release', 'restore', 'starve', 'war'],
+    // ★[T1544 2026-11-30] 부르는 자리 11 → 12 — 도적 몸 되살림(`_t1544Spawn` · 손잡이 `T1544_BANDIT_SAVE` 켬 갈래 · 저장된 HP 를 문으로 · `restore`). 낱말 일곱 그대로.
+    unit: ['bu', 'A[i]'], calls: 12, whys: ['captive', 'died', 'regen', 'release', 'restore', 'starve', 'war'],
   },
 };
 

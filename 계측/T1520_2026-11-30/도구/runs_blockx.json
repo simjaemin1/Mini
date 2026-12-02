@@ -1,0 +1,22 @@
+[
+ {
+  "tag": "BLOCKX_1020",
+  "seed": 1020,
+  "days": 80,
+  "env": {
+   "T400_BUILD_ACT": "0",
+   "T1440_ROAD_RULE": "1",
+   "T1423_BLOCK_REACT": "1",
+   "T1423_NO_BUILD": "1",
+   "T1447_PERSON_GRUDGE": "1",
+   "T1520_PUNISH_FLOW": "1"
+  },
+  "cfg": {
+   "d0": 100000,
+   "noClaims": true
+  },
+  "bot": {
+   "T1440_BOT_DAY": "10"
+  }
+ }
+]

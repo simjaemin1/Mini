@@ -1002,7 +1002,7 @@ console.log('\n⑰ 공간 브리지 [T198] — 두 칸을 손잡이 뒤에 심�
   ok(setLines.length === 2 && setLines.every((l) => /^\s*if \(/.test(l)),
     '⑰ ★★두 칸을 심는 자리가 **각각 한 줄**이고 둘 다 분모 검사를 지난다(0 나눗셈 0)', `${setLines.length}줄`);
   const callN = (VCODE.match(/_fieldBridge\(/g) || []).length - 1;   // 선언 1 제외
-  ok(callN === 5, '⑰ ★심는 자리가 **한 함수**로 모였다(부팅 · 개간 · 랩 attach · 랩 tickDay + 하네스 주입구 — 사본 0)', `${callN}곳`);
+  ok(callN === 6, '⑰ ★심는 자리가 **한 함수**로 모였다(부팅 · 개간 · 랩 attach · 랩 tickDay + 하네스 주입구 + [T1471] 옮김 뒤 다시 심기 — 사본 0)', `${callN}곳`);   // ★[land1098] 5 → 6: T1471 덧붙임 셋 `_t1471Relocate` 끝줄이 같은 함수를 한 번 더 부른다(그 손잡이 안 · 사본 아님)
   ok(/if \(!T198_BRIDGE\) return;/.test(VCODE) && VCODE.indexOf('ec._fieldCells = f;') < VCODE.indexOf('if (!T198_BRIDGE) return;'),
     '⑰ ★★★손잡이는 **두 칸만** 가른다 — `_fieldCells` 는 그 앞에서 종전대로 심긴다(T100 무접촉)');
   ok(!/0\.\d|[^_a-zA-Z0-9.]\d+\.\d+/.test((VCODE.split('function _fieldBridge')[1] || '').split('\n}')[0]),

@@ -69,6 +69,10 @@ const CHRON_TYPE_EMO = {
   DISSOLVED: 'warn', EMPTIED: 'close',
   // ★[T590 2026-10-03] 굶어 죽음 — 사람 한 몸(`body`). 아직 임자 없는 그림(④ — `people` 은 POP_COLLAPSE · `heart` 는 TRADER_KILLED).
   STARVED: 'body',
+  // ★[T1432 2026-11-22] 쓰러져 죽음(짐승 · 사람 손) — 아직 임자 없는 그림(④ — `body` 는 STARVED · `heart` 는 TRADER_KILLED).
+  SLAIN: 'drop',
+  // ★[T1535 2026-11-30] 흔적(아무도 못 본 해코지를 깬 몸이 나중에 본 날 · 일 유형 — 그 철 다른 일 다음 자리) · 아직 임자 없는 `eye`(④ — 본 것).
+  TRACE: 'eye',
 };
 function chronIcon(it) { return uiIcon((it && CHRON_TYPE_EMO[it.type]) || 'scroll', 16); }
 
