@@ -131,7 +131,7 @@ function prepareBodies(snapshot, state) {
     if (key.startsWith('t1544:')) {
       const id = pid(key), p = resolve(key);
       if (!p || oldIds.has(id) || playerMap.has(id) || data.pid !== id || !data.isNpc || data.simJob !== 'bandit' || !Number.isFinite(data.x) || !Number.isFinite(data.y)) Graph.fail('conflicting saved bandit body');
-      oldIds.add(id); require('./villages').banditHost().t1544Spawn({ $exact: data, npc }, p); bodies.push([p, npc]); continue;
+      oldIds.add(id); require('./villages').__p3Bind({})._t1544Spawn({ $exact: data, npc }, p); bodies.push([p, npc]); continue;
     }
     const match = /^p:([^:]+):([0-9]+)$/.exec(key), v = match && state.byDbId.get(+match[1]), i = match && +match[2], id = pid(key);
     if (!v || !Number.isFinite(data.x) || !Number.isFinite(data.y) || data.pid !== id || oldIds.has(id) || playerMap.has(id)) Graph.fail('conflicting saved body identity');
