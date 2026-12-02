@@ -8,7 +8,7 @@ function converged(r){assert(r.answer.formed>=0&&r.answer.release>=r.answer.form
 const off=run('0'),on=run('1');assert.strictEqual(off.answer.formed,-1);assert(off.answer.gap>0.35);assert.strictEqual(off.answer.end,-1);converged(on);
 for(const flag of [undefined,'banana'])assert.strictEqual(run(flag).bytes,off.bytes,'default/nonliteral OFF full output bytes');assert.strictEqual(run('0','','','origin/main').bytes,off.bytes,'main and new OFF full output bytes');
 const clearOff=run('0','clear'),clearOn=run('1','clear');assert(clearOn.answer.firstShot>=0);assert.strictEqual(clearOn.bytes,clearOff.bytes,'clear sight preserves native shooting and saved bytes');assert(run('1','mixed').answer.firstShot>=0,'visible alternative preserves actual firing');
-assert.throws(()=>converged(run('1','','endless')),assert.AssertionError,'endless wait product mutant');console.log('✓ 미끼 · 바꾼 자리: endless form-wait product copy assert-red');
-assert.throws(()=>assert.strictEqual(run(undefined,'','off').bytes,off.bytes,'OFF bytes'),assert.AssertionError,'OFF changed product mutant');console.log('✓ 미끼 · 바꾼 자리: OFF behavior product copy assert-red');
+assert.throws(()=>converged(run('1','','endless')),e=>e instanceof assert.AssertionError&&/native form-wait/.test(e.message),'미끼 · 바꾼 자리: endless wait product mutant');console.log('✓ 미끼 · 바꾼 자리: endless form-wait product copy assert-red');
+assert.throws(()=>assert.strictEqual(run(undefined,'','off').bytes,off.bytes,'OFF bytes'),e=>e instanceof assert.AssertionError&&/OFF bytes/.test(e.message),'미끼 · 바꾼 자리: OFF changed product mutant');console.log('✓ 미끼 · 바꾼 자리: OFF behavior product copy assert-red');
 if(process.env.T1561_TEST_OUT)fs.writeFileSync(process.env.T1561_TEST_OUT,JSON.stringify({off:{...off,bytes:undefined},on:{...on,bytes:undefined},clearSame:true,mixedFires:true,offMainSame:true,baits:2},null,2)+'\n');
 console.log('T1561 form-wait 4/4 PASS');
