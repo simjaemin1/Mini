@@ -1,0 +1,10 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 a4ba77d0d)
+· 바뀐 코드 파일 5 · 이름 10(물린 것 8 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 13**
+  scripts/t1498-bots.cjs: t1498-bots
+  scripts/t1498-wheel-hook.cjs: t1498-wheel-hook
+  server/awake-list.js: awake-list
+  server/stand-skip.js: newPlayers
+  server/zone.js: T1498_AW1 _fishPoll _periodicSave _saveOne _saveStats sepNpcs
+· 이름 → 하네스 수: T1498_AW1 1 · _fishPoll 3 · _periodicSave 3 · _saveOne 1 · _saveStats 2 · awake-list 1 · newPlayers 3 · sepNpcs 3
+· 바뀐 하네스: test-t1498-awake.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-fishing.js test-harness-lint.js test-hp-src.js test-lon-day.js test-move-soa.js test-t1000-chunk-restart.js test-t1322-prefilter.js test-t1348-loop.js test-t1415-wakeq.js test-t1498-awake.js test-t989-chunk-save.js

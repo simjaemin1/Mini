@@ -46,7 +46,7 @@ const T688 = (process.env.T688_ROAD_DAY || '').trim(), T688_ON = T688 !== '0' &&
 const T713 = process.env.T713_FLUSH_END !== '0';   // ★[PM 10-13] 켬 기본(바이트 같음 3/3 · 끝 틱 21.6 → 1.1 ms) · 되돌림 `=0`
 
 // ★★[T1448 2026-11-23 · 재민 판정 62 (나) "모든 셀마다 갖는 속성 중에 길 수치를 두면 되는 거 아니었어..?"] 길 장부를 **칸 배열로** —
-//   손잡이 `T1448_ROAD_GRID`(끔 기본 · `=1` 켬 · 끔 = 종전 Map · Set · 칸 행 그대로).
+//   손잡이 `T1448_ROAD_GRID`(★[T1529 · 족보 957 ①] **켬 기본** · `=0` 만 끔(빈 값도 켬) · 끔 = 종전 Map · Set · 칸 행 그대로 — 끈 부팅이 구역 행을 칸 행으로 되돌린다).
 //   켬: 칸마다 쥐던 것 — `S.cells`(값 · 날) · `S.sent`(방송 등급) · `S.paved`(다진 길) · T688 `I.lvl`(등급) · `I.sched`(문턱 날) — 을 구역(16 × 16칸) 숫자 배열로 ·
 //     `I.due`(날 → 그날 문턱 칸)는 날마다 Int32 줄(다시 잡힌 칸은 `sched` 로 거른다) · `S.coarse`(4칸 격자 코스 지도)는 격자 칸 바이트 배열(`server/road-grid.js` —
 //     같은 Map · Set 꼴 · 문 글자 무변 · 칸마다 객체 · 색인 항목 0 · 밟힌 적 없는 구역은 배열 0) · `S.dirty` 는 그날 바뀐 구역 표를 곁에 단 Set(그날 일감 — 종전 그대로).
@@ -55,7 +55,7 @@ const T713 = process.env.T713_FLUSH_END !== '0';   // ★[PM 10-13] 켬 기본(�
 //     하루 저장은 그날 바뀐 칸이 든 구역을 경계 값으로 한 줄씩(쓰기 전 복사가 그 구역 칸을 다 든다) · 방송 견줌은 종전 그대로(바뀐 키 · 같은 차례).
 //   종료 저장 덩이(`t1382Dump`) = 칸은 구역 덩이째(base64) · 나머지 종전 꼴. 값 · 날 · 등급 · 감쇠 · 지움(1 밑 = 0)은 종전 글자 그대로.
 //   차례 = 칸 키 오름(종전 Map 은 넣은 차례 — 값에 닿는 차례 자리 0 · 보고 T1448 §3).
-const T1448 = process.env.T1448_ROAD_GRID === '1';
+const T1448 = process.env.T1448_ROAD_GRID !== '0';   // ★[T1529] 켬 기본 · 되돌림 `=0`
 const RG = T1448 ? require('./road-grid') : null;
 class _T1448Dirty extends Set {   // 그날 바뀐 키 + 그 구역(얼릴 때 같이 넘긴다)
   constructor(g) { super(); this.g = g; this.ch = new Set(); }
@@ -88,6 +88,8 @@ const S = {
   paved: new Set(),
   onPaved: null, onUnpaved: null,
   bootUnpaved: [],   // 저장 땐 v ≥ T2 였는데 꺼진 사이 감쇠로 등급 2 아래가 된 셀(부팅이 안다 · 풀린 날은 부르는 쪽이 정한다)
+  // ★[T1529] 길은 보이는 구역만(존 `T1493_ROAD_BOX` 켬 = `init` deps `boxCast`) — 하루 경계 번호 · 아무도 안 밟아 닳아 내린 칸(그날 문턱 날이 온 칸 · 칸 키 · 새 등급 flat)
+  boxCast: false, rollSeq: 0, decay: null,
 };
 
 // ★[T990 2026-10-28] 길의 날 = econ 날 — 부르는 쪽(존 · 손잡이 `T990_ECON_DAY` 켬)이 econ 날 함수를 넘기면 스탬프 · 감쇠 · 하루 재구축이 그 날을 본다.
@@ -266,11 +268,14 @@ function _i688Seed(t) {
 }
 // 날 t — 문턱 날이 온 셀을 그날 값으로 다시 잰다 · 반환 = 다시 볼 코스 칸(그리고 표를 비운다)
 function _i688Day(t) {
+  const D = S.boxCast ? [] : null;   // ★[T1529 · 정해진 것 3] 켬 — 이 날 문턱 날이 와서 등급이 바뀐 칸(아무도 안 밟아 닳아 내린 칸 — 종전엔 방송이 없었다) · [k, 새 등급, …]
   for (const [dd, a] of I.due) {
     if (dd > t) continue;
     I.due.delete(dd);
+    if (D) { for (const k of a) { I.sched.delete(k); const r = S.cells.get(k), ol = I.lvl.get(k) || 0, nl = _i688Lv(r, t); _i688Set(k, r, nl); if (nl !== ol) D.push(k, nl); I.st.dueEvals++; } continue; }
     for (const k of a) { I.sched.delete(k); const r = S.cells.get(k); _i688Set(k, r, _i688Lv(r, t)); I.st.dueEvals++; }
   }
+  if (D && D.length) S.decay = S.decay ? S.decay.concat(D) : D;
   const tg = I.tg; I.tg = []; for (const ck of tg) I.tgMark[ck] = 0; I.st.tgN += tg.length;
   return tg;
 }
@@ -455,6 +460,7 @@ function flushDaily(day) { // 그날 행을 얼려 둔다(쓰기는 `_flushStep`
     const keys = S.dirty; S.dirty = T1448 ? new _T1448Dirty(S.cells) : new Set();
     _fl = { lazy: true, day, keys, it: keys.values(), snap: new Map(), out: [], i: 0, n: 0, total: keys.size, end: false, cells: S.cells.size, graded: S.stats.graded, stamped: S.stats.stamped };
     if (T1448) { _fl.grid = true; _fl.chunks = keys.ch; _fl.written = new Set(); }
+    if (S.boxCast) _fl.seq = S.rollSeq;   // ★[T1529] 켬 — 이 묶음 끝 방송은 이 경계 앞에 든 청크에만(경계 뒤에 든 청크는 그때 값을 이미 받았다)
     _flCow = true; _flDayMin = 0;
     return { rows: keys.size, sentN: 0, pending: true };
   }
@@ -499,14 +505,15 @@ function _flushEnd(F, kv) {
     const lv = v !== null ? (v >= T2 ? 2 : (v >= T1 ? 1 : 0)) : 0;
     if ((S.sent.get(k) || 0) !== lv) { S.sent.set(k, lv); if (!lv) S.sent.delete(k); changed.push(k % S.cellsW, (k / S.cellsW) | 0, lv); }
   }
-  if (changed.length && S.broadcast) { try { S.broadcast({ type: 'road_cells', cells: changed }); } catch (_) { } }
+  if (F.decay) { const D = F.decay; for (let j = 0; j < D.length; j += 2) { const k = D[j], lv = D[j + 1]; S.sent.set(k, lv); if (!lv) S.sent.delete(k); changed.push(k % S.cellsW, (k / S.cellsW) | 0, lv); } }   // ★[T1529] 켬 — 닳아 내린 칸을 뒤에(같은 칸이면 뒤가 이긴다)
+  if (changed.length && S.broadcast) { try { S.broadcast(S.boxCast ? { type: 'road_cells', cells: changed, seq: F.seq } : { type: 'road_cells', cells: changed }); } catch (_) { } }
   console.log(`[${S.zoneId}] 🛤️ 답압 길 day ${F.day}: 셀 ${F.cells}(등급 ${F.graded}) · 저장 ${F.lazy ? F.total : F.rows.length}행 · 클라 변경 ${changed.length / 3}셀 · 오늘 스탬프 ${F.stamped} · 묶음 ${F.n}`);
 }
 // ★[T688 ⓑ] 쓰기 전 복사 묶음 — 같은 차례(넘겨받은 dirty 집합 차례)로 그 키의 경계 값을 쓴다 · 행 상한 · 실패하면 이 묶음과 남은 키를 dirty 로
 function _flushStepLazy(F, budgetMs) {
   const db = S.db, t0 = Date.now(), p0 = _i688Now();
   const cap = budgetMs > 0 ? (_flRate > 0 ? Math.max(1, Math.floor(_flRate * budgetMs)) : 1) : 0;   // 0 = 상한 없음(정상 종료 때 남은 것 다)
-  const batch = []; let cur = null;   // cur = 쓰던 키(던졌을 때 — ★[T1448] 켬은 그 키도 다음 날로)
+  const batch = []; let cur = null, wb = 0;   // cur = 쓰던 키(던졌을 때 — ★[T1448] 켬은 그 키도 다음 날로) · wb = ★[T1493] 이 묶음이 쓴 구역 행(켬 — 상한 · 속도의 단위)
   try {
     db.db.exec('BEGIN');
     for (;;) {
@@ -514,10 +521,10 @@ function _flushStepLazy(F, budgetMs) {
       const k = nx.value; let v, d; cur = k;
       if (F.snap.has(k)) { const sv = F.snap.get(k); if (sv) { v = sv[0]; d = sv[1]; } else v = null; }
       else { const r = S.cells.get(k); if (r) { v = r.v; d = r.d; } else v = null; }
-      if (F.grid) { const ci = S.cells._ci(k); if (!F.written.has(ci)) { _t1448WriteChunk(F, ci); F.written.add(ci); } }   // ★[T1448] 구역 한 줄(경계 값 · 그 구역 첫 키에서)
+      if (F.grid) { const ci = S.cells._ci(k); if (!F.written.has(ci)) { _t1448WriteChunk(F, ci); F.written.add(ci); wb++; } }   // ★[T1448] 구역 한 줄(경계 값 · 그 구역 첫 키에서)
       else if (v !== null) db.upsertRoadCell(S.zoneId, k, v, d); else db.deleteRoadCell(S.zoneId, k);
       batch.push(k, v); F.i++; cur = null;
-      if (cap && batch.length / 2 >= cap) { _flSt.capped++; break; }
+      if (cap && (F.grid ? wb : batch.length / 2) >= cap) { _flSt.capped++; break; }   // ★[T1493 · 정해진 것 3] 켬 = 쓴 구역 행으로 센다(이미 쓴 구역의 키는 쓰기 0 — 키로 세면 느린 묶음 한 번 뒤 상한이 키 하나로 무너져 그날 남은 키가 틱마다 하나씩 돈다)
       if (budgetMs > 0 && Date.now() - t0 >= budgetMs) break;
     }
     db.db.exec('COMMIT');
@@ -529,10 +536,11 @@ function _flushStepLazy(F, budgetMs) {
     if (F.grid && cur !== null) S.dirty.add(cur);   // ★[T1448] 켬 = 던진 그 키도 다음 날(종전 끔 갈래는 그 키 하나를 놓친다 — 보고 T1448 회부 · 끔 글자 무변)
     _fl = null; _flCow = false;
     console.error(`[${S.zoneId}] 🛤️ 답압 길 저장 실패(다음 날 재시도 ${F.total - F.i + batch.length / 2}행):`, e.message);
+    if (F.decay) _t1529Cast(F.decay, F.seq);   // ★[T1529] 켬 — 닳아 내린 칸은 저장과 무관하다(그날 바뀐 칸은 종전대로 다음 날)
     return;
   }
   if (!T713) for (let j = 0; j < batch.length; j++) F.out.push(batch[j]);
-  const ms = _i688Now() - p0, rows = batch.length / 2;
+  const ms = _i688Now() - p0, rows = F.grid ? wb : batch.length / 2;   // ★[T1493] 켬 = 속도도 구역 행 ÷ ms(끔 = 종전 키 ÷ ms)
   if (budgetMs > 0 && rows > 0 && ms > 0) { const r = rows / ms; _flDayMin = _flDayMin ? Math.min(_flDayMin, r) : r; _flRate = _flDayMin; }
   _flSt.n++; if (ms > _flSt.maxMs) _flSt.maxMs = ms; if (rows > _flSt.maxRows) _flSt.maxRows = rows;
   if (T713) _t713Diff(F, batch);   // ★[T713] 이 묶음 키만 견준다(상한을 정한 ms 뒤 — 묶음 경계 그대로)
@@ -544,12 +552,12 @@ function _flushStepLazy(F, budgetMs) {
 }
 // ★[T1448] 구역 ci 를 경계 값으로 한 줄(있는 칸만 · 칸 자리 오름) — 지금 칸 + 쓰기 전 복사(그 사이 바뀐 칸 = 경계 값 · 새로 든 칸 = 없던 칸 · 지운 칸 = 있던 칸)
 function _t1448WriteChunk(F, ci) {
-  const G = S.cells, W = S.cellsW, gy = (ci / G.GW) | 0, gx = ci - gy * G.GW, c = G.ch[ci], sn = F.snap.size > 0, db = G.d64 ? 0 : G.dB;
+  const G = S.cells, W = S.cellsW, gy = (ci / G.GW) | 0, gx = ci - gy * G.GW, cv = G.chunkView(ci), sn = F.snap.size > 0, db = G.d64 ? 0 : G.dB;   // ★[T1493] 판 칸 보기(구역 배열 대신)
   const li = [], vv = [], dd = [];
   for (let i = 0; i < RG.CC; i++) {
     const cx = (gx << RG.SHIFT) + (i & (RG.C - 1)), cy = (gy << RG.SHIFT) + (i >> RG.SHIFT); if (cx >= W || cy >= S.cellsH) continue;
     if (sn) { const k = cy * W + cx; if (F.snap.has(k)) { const sv = F.snap.get(k); if (sv) { li.push(i); vv.push(sv[0]); dd.push(sv[1]); } continue; } }
-    if (c && c.v[i] > 0) { li.push(i); vv.push(c.v[i]); dd.push(c.d[i] + db); }
+    if (cv && cv.V[cv.o | i] > 0) { li.push(i); vv.push(cv.V[cv.o | i]); dd.push(cv.D[cv.o | i] + db); }
   }
   if (!li.length) { S.db.deleteRoadChunk(S.zoneId, ci); return; }
   S.db.upsertRoadChunk(S.zoneId, ci, li.length, RG.encodeChunk({ n: li.length, li, v: vv, d: dd }));
@@ -578,10 +586,28 @@ function _t713Diff(F, batch) {
 }
 function _t713End(F) {
   const C = F.chg || { k: [], lv: [], cells: [] };
+  if (F.decay) { const D = F.decay; for (let j = 0; j < D.length; j += 2) { const k = D[j], lv = D[j + 1]; C.k.push(k); C.lv.push(lv); C.cells.push(k % S.cellsW, (k / S.cellsW) | 0, lv); } }   // ★[T1529] 켬 — 닳아 내린 칸을 그날 바뀐 칸 뒤에(같은 칸이면 뒤가 이긴다 — 클라 · `S.sent` 둘 다 차례대로 적는다)
   if (C.k.length) _t713Q = { k: C.k, lv: C.lv, i: 0 };   // `S.sent` 고침은 다음 틱부터(종전 고침 차례 그대로 · 읽는 자리는 다음 견줌뿐)
   const changed = C.cells;
-  if (changed.length && S.broadcast) { try { S.broadcast({ type: 'road_cells', cells: changed }); } catch (_) { } }
+  if (changed.length && S.broadcast) { try { S.broadcast(S.boxCast ? { type: 'road_cells', cells: changed, seq: F.seq } : { type: 'road_cells', cells: changed }); } catch (_) { } }
   console.log(`[${S.zoneId}] 🛤️ 답압 길 day ${F.day}: 셀 ${F.cells}(등급 ${F.graded}) · 저장 ${F.lazy ? F.total : F.rows.length}행 · 클라 변경 ${changed.length / 3}셀 · 오늘 스탬프 ${F.stamped} · 묶음 ${F.n}`);
+}
+// ★★[T1529 2026-11-30 · 지시 T1529 정해진 것 3 · T1493 회부 3] **닳아 내린 길도 그 청크를 지금 받는 사람에게** — 존 `T1493_ROAD_BOX` 켬(deps `boxCast`)일 때만.
+//   종전(끔 · 켬 둘 다): 아무도 안 밟은 칸이 감쇠로 문턱 밑으로 내려가도(등급 2 → 1 · 1 → 0) 그날 끝 방송이 0 이었다 — 받은 클라는 접속 내내 옛 등급을 그렸다.
+//   켬: 그날 문턱 날이 온 칸(`_i688Day` — T688 이 이미 날마다 다시 재는 칸 · 새 셈 0)의 새 등급을 그날 끝 방송에 붙인다 — 같은 칸이 그날 밟혀 바뀐 칸에도 있으면
+//   뒤(닳은 값 = 오늘 값)가 이긴다. 그날 바뀐 칸이 없어 묶음이 안 서면 경계에서 바로 보낸다. 방송은 존이 소켓마다 그 칸 청크를 지금 받고 있는 소켓에만 거른다(`_t1493Cast`) —
+//   온 존 방송 0. `S.sent` 도 같은 차례로 고친다(다음 견줌이 닳은 값을 본다). T688 끔(`T688_ROAD_DAY=0`)이면 문턱 날 표가 없어 종전 그대로(보내지 않는다).
+//   `seq` = 하루 경계 번호 — 그 경계 뒤에 소켓에 든 청크는 그때 값(이 방송보다 새 값)을 이미 받았으니 존이 그 소켓 몫에서 뺀다.
+function _t1529DecayOut() {
+  const D = S.decay; S.decay = null; if (!D || !D.length) return;
+  if (_fl && _fl.lazy && !_fl.end) { _fl.decay = _fl.decay ? _fl.decay.concat(D) : D; return; }   // 그날 묶음 끝(`_t713End` · `_flushEnd`)이 바뀐 칸 뒤에 붙여 한 번에
+  _t1529Cast(D, S.rollSeq);
+}
+function _t1529Cast(D, seq) {   // 바로 보낸다(묶음이 안 섰다 · 묶음이 실패했다) — `S.sent` 고침이 남았으면 먼저 다 한다(차례)
+  if (_t713Q) _t713Apply(0);
+  const cells = [];
+  for (let j = 0; j < D.length; j += 2) { const k = D[j], lv = D[j + 1]; S.sent.set(k, lv); if (!lv) S.sent.delete(k); cells.push(k % S.cellsW, (k / S.cellsW) | 0, lv); }
+  if (cells.length && S.broadcast) { try { S.broadcast({ type: 'road_cells', cells, seq }); } catch (_) { } }
 }
 process.on('exit', () => { if (_fl) { try { _flushStep(0); } catch (e) { } } });   // ⓔ
 
@@ -631,16 +657,9 @@ function t1448Mem() { if (!(T1448 && S.ready)) return null; let due = 0; for (co
   return { cells: S.cells.mem(), sent: S.sent.mem(), paved: S.paved.mem(), lvl: I.lvl.mem(), sched: I.sched.mem ? I.sched.mem() : 0, due, coarse: S.coarse.mem ? S.coarse.mem() : 0, chunks: S.cells.nCh, size: S.cells.size }; }
 // ★[T1448] 보이는 구역만(서버 문 — 회부 1 (가) · 존은 아직 안 부른다) — 구역 상자 [gx0..gx1]×[gy0..gy1](32칸 = 존 청크 1,024 px) 안 등급 칸 flat [cx, cy, lv, …] ·
 //   `clientRoads` 와 같은 값 · 같은 식(그 상자 안만 · 칸 키 오름) · 끔이어도 같은 답
-function clientRoadsBox(gx0, gy0, gx1, gy1) {
+function clientRoadsBox(gx0, gy0, gx1, gy1) {   // ★[T1493] 몸통은 `clientRoadsIn` 하나(T1453 · 같은 식 · 같은 차례 — 상자 전체 행 우선) — 사본 0
   if (!S.ready) return null;
-  const t = dayNow(), out = [];
-  const y0 = Math.max(0, gy0 * 32), y1 = Math.min(S.cellsH - 1, (gy1 + 1) * 32 - 1), x0 = Math.max(0, gx0 * 32), x1 = Math.min(S.cellsW - 1, (gx1 + 1) * 32 - 1);
-  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
-    const r = S.cells.get(cy * S.cellsW + cx); if (!r) continue;
-    const v = (t > r.d) ? r.v * Math.pow(DK, t - r.d) : r.v, lv = v >= T2 ? 2 : (v >= T1 ? 1 : 0);
-    if (lv) out.push(cx, cy, lv);
-  }
-  return out;
+  return clientRoadsIn(gx0 * 32, gy0 * 32, (gx1 - gx0 + 1) * 32, (gy1 - gy0 + 1) * 32, []);
 }
 function init(deps) { // deps: { zoneId, cellsW, cellsH, epoch, dayMs, broadcast }
   if (!ENABLED) { console.log(`[${deps && deps.zoneId || 'zone'}] 🛤️ roads: ENABLE_ROADS=0 — 비활성(no-op)`); return; }
@@ -648,6 +667,7 @@ function init(deps) { // deps: { zoneId, cellsW, cellsH, epoch, dayMs, broadcast
     S.zoneId = deps.zoneId; S.cellsW = deps.cellsW; S.cellsH = deps.cellsH;
     S.gw = Math.ceil(S.cellsW / COARSE); S.gh = Math.ceil(S.cellsH / COARSE);
     S.epoch = deps.epoch || 0; S.dayMs = deps.dayMs || 600000; S.broadcast = deps.broadcast || null;
+    S.boxCast = !!deps.boxCast; S.rollSeq = 0; S.decay = null;   // ★[T1529] 존 `T1493_ROAD_BOX` 켬 = 닳아 내린 칸도 그날 끝 방송에(`seq` 실음 — 존이 소켓마다 거른다)
     S.db = require('./zone-local-db');
     const t0 = Date.now();
     const _tNow = Math.floor((Date.now() - (deps.epoch || 0)) / (deps.dayMs || 600000));
@@ -695,9 +715,11 @@ function onGameTick(now) {
 }
 function _dayRoll(day) {   // 하루 몸통 — 종전 `onGameTick` 끝 블록 글자 그대로(★[T990] 옮김 · 끔이면 위 틱 길만 부른다)
   S.lastDay = day;
+  if (S.boxCast) S.rollSeq++;   // ★[T1529] 켬 — 하루 경계 번호(이 경계 뒤 소켓에 든 청크는 이 경계의 방송을 안 받는다)
   try {
     _t688Rebuild(day);   // ★[T688] 끔 = 종전 `_rebuildCoarse(day)` 그대로
     flushDaily(day);   // ★[T630] 로그는 마지막 묶음 뒤(`_flushStep`)
+    if (S.decay) _t1529DecayOut();   // ★[T1529] 켬 — 닳아 내린 칸: 묶음이 섰으면 그 끝 방송 뒤에 붙이고 · 안 섰으면 바로
     S.stats.cellsTotal = S.cells.size;
     S.stats.stamped = 0;
   } catch (e) { console.error(`[${S.zoneId}] 🛤️ 답압 길 데일리 실패:`, e.message); }
@@ -755,5 +777,6 @@ function pavedCount() { return S.ready ? S.paved.size : 0; }
 function pavedKeys() { return S.ready ? [...S.paved] : []; }
 module.exports = { t1382Dump, t1382Load,   // ★[T1382 ㉡] 길 닳음 모듈 메모리(존 종료 저장 · 다시 뜬 판)
   T1448, t1448Mem, clientRoadsBox,   // ★[T1448] 배열 장부 손잡이 · 메모리 · 보이는 구역만(서버 문)
+  rollSeq: () => S.rollSeq,   // ★[T1529] 하루 경계 번호(존이 소켓 청크 적바림에 적는다 · 방송 `seq` 와 견준다)
   SPD,   // ★[T1241] 사건 시뮬 걸음 토막이 칸 빠르기를 읽는다(도장 없이 — `levelOf` 등급 → 배율 · 읽기만)
   setEconDay, dayTick, roadDayPerf, retouchCell, unpaveSoonKeys, init, onGameTick, stampCell, stampEntityPx, speedMulOf, levelOf, courseCostMul, courseCostMin, courseCostMinIn, costFloor: () => Math.min(...COST), takeCoarseChanges, frozenView, coarseGen, isReady: () => S.ready, clientRoads, clientRoadsIn, pavedNear, pavedCount, pavedKeys, ENABLED, _S: S };

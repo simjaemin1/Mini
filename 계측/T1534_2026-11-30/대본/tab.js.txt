@@ -1,0 +1,26 @@
+// T1534 판 표 — node tab.js <태그…>  (같은 폴더의 <태그>.probe.json · .hits.json · .why.jsonl(.gz) · .sp.json · .cpu.json · .done)
+'use strict';
+const fs = require('fs'), zlib = require('zlib');
+const { flows, sum } = require('./an.js');
+const rdL = (t) => { const f = fs.existsSync(t + '.why.jsonl') ? fs.readFileSync(t + '.why.jsonl', 'utf8') : zlib.gunzipSync(fs.readFileSync(t + '.why.jsonl.gz')).toString('utf8'); return f.trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.d != null); };
+const J = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+function band(L, a, b) { const acc = {}; for (const r of L) { if (r.d < a || r.d > b || !r.bandA) continue; for (const sp of Object.keys(r.bandA)) { const A = acc[sp] || (acc[sp] = [0, 0, 0, 0, 0]); r.bandA[sp].forEach((v, i) => (A[i] += v)); } }
+  const o = {}; for (const sp of Object.keys(acc)) { const A = acc[sp], S = A.reduce((x, y) => x + y, 0); o[sp.slice(0, 4)] = S ? Math.round(100 * (A[0] + A[1]) / S) : null; } return o; }
+const row = (t) => {
+  const L = rdL(t), P = (J(t + '.probe.json') || { days: [] }).days.filter((d) => d.d >= 1), H = J(t + '.hits.json') || {}, SP = J(t + '.sp.json') || {}, C = J(t + '.cpu.json') || { n: {}, seg: {} }, D = J(t + '.done') || {};
+  const cpu = (d0, d1) => P.filter((d) => d.d >= d0 && d.d <= d1).reduce((x, d) => x + d.cpuDayMs, 0) / 1000;   // 초
+  const a60 = flows(L, 1, 60), z = flows(L, 1, 400), last = L[L.length - 1];
+  const deaths = (J(t + '.probe.json') || {}).deaths || null;
+  const out = SP.cls && SP.cls.out ? SP.cls.out : {}, hunt = SP.cls && SP.cls.hunt ? SP.cls.hunt : {};
+  const ms = (k) => (C.n['mobSteps' + k] || 0);
+  return { t, days: last.d, pop: sum(last.pop), empty: last.pop.filter((x) => !x).length, popMean: z.popMean,
+    cpu400: +cpu(1, 400).toFixed(1), cpu100: +cpu(1, 100).toFixed(1), cpu200: +cpu(1, 200).toFixed(1), selfP: +((SP.selfUs || 0) / 1e6).toFixed(1),
+    beastSeg: +(Object.values(C.seg || {}).reduce((x, y) => x + y, 0) / 1e6).toFixed(1), fOut: +((C.seg || {}).fOut / 1e6 || 0).toFixed(1), fHunt: +((C.seg || {}).fHunt / 1e6 || 0).toFixed(1),
+    mobSteps: ms('Hunt') + ms('Out') + ms('OutE') + ms('Other'), msOut: ms('Out'), msHunt: ms('Hunt'), msOther: ms('Other'),
+    npcHits: H.npcHits || 0, lethal: H.lethal || 0, hitH60: a60.hitH, hitO60: a60.hitO, hitH: z.hitH, hitO: z.hitO, restH60: a60.restH,
+    enterOut: out.enter || 0, inMinOut: Math.round(out.inMin || 0), reactOut: Math.round(out.reactMin || 0), enterHunt: hunt.enter || 0,
+    band61_200: band(L, 61, 200), fd: z.fd, dead: z.dead, wake: z.wake, sec: D.sec };
+};
+const tags = process.argv.slice(2);
+const R = tags.map((t) => { try { return row(t); } catch (e) { return { t, err: e.message }; } });
+console.log(JSON.stringify(R, null, 0).replace(/\},\{/g, '},\n{'));

@@ -539,7 +539,7 @@ function runT1329() {
       edB('  if (mine && !_t1329Short(vil, npc, mine)) return mine;','  return vil._t1207Pend[0];');   // 맡은 몸을 안 보고 줄 머리
       edB('  if (i >= 0) vil._t1207Pend.splice(i, 1);\n  if (!_t1207CanTake(vil, job.cx, job.cy)) {','  if (false) vil._t1207Pend.splice(i, 1);\n  if (false) {');
     }
-    if(process.env.T1329_BAIT==='stock')edB('const wood=Math.min(bag.wood||0,npc.inventory.wood||0),got=wood>0?(E.woodToGranary(home.econ,wood)||0):0;','const wood=Math.min(bag.wood||0,npc.inventory.wood||0),got=wood>0?(E.woodToGranary(home.econ,wood)||0):0;if(wood>0)_t1207LogIn(home,wood);');
+    if(process.env.T1329_BAIT==='stock')edB('const wood=Math.min(bag.wood||0,npc.inventory.wood||0),got=wood>0?(_t1528As(\'clear\',()=>E.woodToGranary(home.econ,wood))||0):0;','const wood=Math.min(bag.wood||0,npc.inventory.wood||0),got=wood>0?(_t1528As(\'clear\',()=>E.woodToGranary(home.econ,wood))||0):0;if(wood>0)_t1207LogIn(home,wood);');
     m._compile(src,f);
   };
   const F=fixture(),{V,E,P}=F,S=V.__p3Bind({}).state;

@@ -100,11 +100,13 @@ class OrdSet extends Set {
 // ★[T1348 ⓐ] players — 쓰기(`set` · `delete` · `clear`)마다 그 pid 칸의 `GN` 을 고친다(읽기 `get` · 순회는 Map 그대로)
 let _players = null;
 class PMap extends Map {
-  set(k, v) { const s = slotOf.get(k); if (WQ_ON && s !== undefined) qWake(s); super.set(k, v); if (s !== undefined) A.GN[s] = v === own[s] ? 0 : 1; return this; }   // ★[T1415 ②] 쓰기 앞 — 주차 몸 꺼냄
-  delete(k) { const s0 = slotOf.get(k); if (WQ_ON && s0 !== undefined) qWake(s0); const r = super.delete(k); const s = slotOf.get(k); if (s !== undefined) A.GN[s] = 1; return r; }
-  clear() { if (WQ_ON) qAll('clr'); super.clear(); A.GN.fill(1); }
+  set(k, v) { const s = slotOf.get(k); if (WQ_ON && s !== undefined) qWake(s); const had = AW_ON && super.has(k); super.set(k, v); if (s !== undefined) A.GN[s] = v === own[s] ? 0 : 1; if (AW_ON) AW.onSet(k, v, had); return this; }   // ★[T1415 ②] 쓰기 앞 — 주차 몸 꺼냄   // ★[T1498] 사람 줄(끔 = 무동작)
+  delete(k) { const s0 = slotOf.get(k); if (WQ_ON && s0 !== undefined) qWake(s0); const r = super.delete(k); const s = slotOf.get(k); if (s !== undefined) A.GN[s] = 1; if (AW_ON) AW.onDel(k, r); return r; }
+  clear() { if (WQ_ON) qAll('clr'); super.clear(); A.GN.fill(1); if (AW_ON) AW.onClear(); }
 }
-function newPlayers() { const m = LOOP ? new PMap() : new Map(); _players = m; return m; }
+// ★[T1498] 깬 몸 줄(`server/awake-list.js` · 손잡이 `T1498_AWAKE` 끔 기본) — players 쓰기 문이 곧 사람 줄의 깨움 문이다(PMap 이 있을 때만 · `T1348_LOOP=0` 이면 안 선다)
+const AW = LOOP && (typeof process !== 'undefined' && process.env && process.env.T1498_AWAKE || '').trim() ? require('./awake-list') : null, AW_ON = !!(AW && AW.ON);   // 끔(빈 글자)이면 모듈도 안 싣는다
+function newPlayers() { const m = LOOP ? new PMap() : new Map(); _players = m; if (AW_ON) AW.attach(m); return m; }
 function newNpcs() { return LOOP ? new OrdSet() : new Set(); }
 function slot(pid) { const s = slotOf.get(pid); return s === undefined ? -1 : s; }
 function count() { return n; }
@@ -161,6 +163,15 @@ function qBegin(tn, now, cpt, P, S) {
   if (T.length > 4 * Q.parked + 4096) { const t = [], a = [], gg = []; for (let j = 0; j < T.length; j++) { const s = Q.hS[j]; if (Q.P[s] && Q.G[s] === Q.hG[j]) { t.push(T[j]); a.push(s); gg.push(Q.hG[j]); } }
     Q.hT = t; Q.hS = a; Q.hG = gg; for (let j = (t.length >> 1) - 1; j >= 0; j--) _hDown(j); }
 }
+// ★★[T1500 2026-11-27] 칸 비우기 — 몸이 `players` 에서 빠진 뒤(죽어 거둔 몸 · 걸어 나간 몸 · 다른 몸으로 바뀐 pid) 칸이 그 몸을 잡고 있었다(`own` · 길 배열 `WPA` · `WQS` · `slotOf`).
+//   몸은 다시 안 돌아온다(마을 몸은 존 `spawnNpc` 하나로만 들고 · 같은 pid 로 다시 낳으면 `install` 이 옛 칸을 비운다) — 존이 날이 바뀐 첫 틱에 부른다(손잡이 `T1500_HEAP_TRIM` · 끔 = 안 부른다).
+//   칸 번호는 다시 쓰지 않는다(`n` 그대로 — 칸 차례 · 열 크기는 종전 그대로) · 표(`TK` · `DS`)는 부르는 쪽이 미룬 도장을 내린 뒤다(`_t1322Wake`).
+function release(s) {
+  const p = own[s]; if (!p) return false;
+  if (slotOf.get(p.pid) === s) slotOf.delete(p.pid);
+  own[s] = null; WPA[s] = null; WQS[s] = null; A.TK[s] = 0; A.DS[s] = 0;
+  return true;
+}
 // 고리 끝 — 끊겼으면(예산) 주차 몸 전부 꺼냄(끊긴 자리 앞 = 이번 틱 거름 · 뒤 = 못 거름 → 다음 첫 거름이 '빠짐'으로 깨운다 = 종전)
 function qEnd(tn, now, cutAt) { if (cutAt >= 0 && Q.parked) { Q.at = cutAt; qAll('brk'); } Q.at = -1; Q.lastN = tn; Q.lastNow = now; }
-module.exports = { ON, VERIFY, MODE, WAKE_ON, WAKE_VERIFY, WMODE, LOOP, LMODE, WALK_ON, WALK_VERIFY, KMODE, WORK_ON, WORK_VERIFY, FMODE, WORK2_ON, WORK2_VERIFY, XMODE, TOK_ON, TOK_VERIFY, TMODE, QMODE, WQ_ON, WQ_VERIFY, Q, qPark, qWake, qAll, qBegin, qEnd, qMat, qDrop, A, own, WPA, WQS, install, slot, count, stat, OrdSet, PMap, newPlayers, newNpcs };
+module.exports = { AW_ON, ON, VERIFY, MODE, WAKE_ON, WAKE_VERIFY, WMODE, LOOP, LMODE, WALK_ON, WALK_VERIFY, KMODE, WORK_ON, WORK_VERIFY, FMODE, WORK2_ON, WORK2_VERIFY, XMODE, TOK_ON, TOK_VERIFY, TMODE, QMODE, WQ_ON, WQ_VERIFY, Q, qPark, qWake, qAll, qBegin, qEnd, qMat, qDrop, A, own, WPA, WQS, install, release, slot, count, stat, OrdSet, PMap, newPlayers, newNpcs };

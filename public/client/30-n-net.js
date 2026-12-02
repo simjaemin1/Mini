@@ -895,6 +895,7 @@
     if (msg.type === 'welcome') {
       // 끊김 측정: promote 보낸 뒤 welcome 도착까지 걸린 시간 + welcome 처리 시간
       const _wStart = performance.now();
+      if (!msg.observer) evBriefedDay.clear();   // ★[T1503 · T1489 회부 3 · T1495 회부 3] 새 몸(다시 접속 · 존 넘김)이면 "오늘 brief 한 마을" 표를 비운다 — 마을 번호는 존마다 1 부터라(닛폰 1 ~ 36 ⊂ 한반도) 옛 존 번호가 새 존 마을 brief 를 막았다
       if (c._t1125W) {   // ★[T1125 ③] 받는 중이 끝났다 — 걸린 때 · 바이트 한 줄(실기 콘솔) · 주 소켓이면 감시 기준을 지금으로(틱 · pong 은 이 welcome 바로 뒤에 줄 서 있다 — T439 승격 규칙과 같은 꼴)
         const w = c._t1125W; c._t1125W = null;
         console.log(`[welcome] ${(w.bytes / 1024).toFixed(0)} KB 받음 — 머리 뒤 ${((_wStart - w.at) / 1000).toFixed(1)}초 · ${c.role}`);
@@ -1410,6 +1411,18 @@
       for (let i = 0; i < rc.length; i += 3) { const k = rc[i] + ',' + rc[i + 1]; if (rc[i + 2]) c.roads.set(k, rc[i + 2]); else c.roads.delete(k); }
       _gtInvalidateCells(c, rc, 3);
       needsRedraw = true;
+    } else if (msg.type === 'road_drop') {
+      // ★[T1529] 서버가 정한 둘레(접속 때 싣는 5 × 5 청크) 밖으로 나간 청크 길을 버린다 — ch = [청크 cx, cy, …] · n = 청크 한 변 칸 수.
+      //   서버가 그 청크를 적바림에서 뺐으니 다시 둘레에 들면 그때 값으로 통째 다시 온다(`road_cells`). 버린 칸이 걸친 지면 타일은 버린다(다시 들 때 그때 길로 굽는다).
+      if (c.roads && Array.isArray(msg.ch)) {
+        const ch = msg.ch, n = msg.n || 32, gone = [];
+        for (let i = 0; i + 1 < ch.length; i += 2) {
+          const cx0 = ch[i] * n, cy0 = ch[i + 1] * n;
+          if (c.roads._dropBox) c.roads._dropBox(cx0, cy0, n, gone);
+          else for (let cy = cy0; cy < cy0 + n; cy++) for (let cx = cx0; cx < cx0 + n; cx++) { const k = cx + ',' + cy; if (c.roads.has(k)) { c.roads.delete(k); gone.push(cx, cy, 0); } }
+        }
+        if (gone.length) _gtInvalidateCells(c, gone, 3);
+      }
     } else if (msg.type === 'tile_state') {
       _tsIngest(c, msg.cells || []);
       needsRedraw = true;
@@ -1714,6 +1727,8 @@
       //   ⇒ 그 문자열 조립은 통째로 지웠다(토스트 경로 0 — 판이 정본이다).
       //     그리기는 `47-s-board.js` 하나다. 여기서는 넘기기만 한다(연대기와 같은 접점 문법).
       boardOnMessage(bd);
+    } else if (msg.type === 'grudge_me') {
+      grudgeMeOnMessage(msg);   // ★[T1494] 나를 미워하는 마을(켬에서만 온다 · 그리기는 50-i-panel.js 마을 판)
     } else if (msg.type === 'village_view') {
       villageViewOnMessage(msg);   // ★[T1070 · T1103] 마을 화면 자료(T1072 `villageView` — 통째 `view` · 바뀐 칸만 `slots` 둘 다 메시지째 넘긴다 · 그리기는 52-v-village-view.js)
     } else if (msg.type === 'onboarding_state' || msg.type === 'onboarding_quest' || msg.type === 'onboarding_fx' || msg.type === 'onboarding_day') {

@@ -1,0 +1,170 @@
+{"diffTotal":1063991,"leaf":936736,"shapes":169}
+63124	(한쪽만 63124)	B[*].data.hut[*]	예 B[b10683].data.hut[0]
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*]._chunkKey	예 CM.chunks[0_56].buildings[vb325974]._chunkKey
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].data.sim	예 CM.chunks[0_56].buildings[vb325974].data.sim
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].floor	예 CM.chunks[0_56].buildings[vb325974].floor
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].id	예 CM.chunks[0_56].buildings[vb325974].id
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].ownerId	예 CM.chunks[0_56].buildings[vb325974].ownerId
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].ownerName	예 CM.chunks[0_56].buildings[vb325974].ownerName
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].sim	예 CM.chunks[0_56].buildings[vb325974].sim
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].type	예 CM.chunks[0_56].buildings[vb325974].type
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].villageId	예 CM.chunks[0_56].buildings[vb325974].villageId
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].x	예 CM.chunks[0_56].buildings[vb325974].x
+39205	(한쪽만 39205)	CM.chunks[*].buildings[*].y	예 CM.chunks[0_56].buildings[vb325974].y
+31600	(한쪽만 31600)	CM.chunks[*].buildings[*].data.kind	예 CM.chunks[0_56].buildings[vb325974].data.kind
+30850	(한쪽만 30850)	CM.chunks[*].buildings[*]	예 CM.chunks[0_56].buildings[b23150]
+30840	(한쪽만 30840)	B[*]._chunkKey	예 B[b10629]._chunkKey
+30840	(한쪽만 30840)	B[*].data.floor	예 B[b10629].data.floor
+30840	(한쪽만 30840)	B[*].dbId	예 B[b10629].dbId
+30840	(한쪽만 30840)	B[*].floor	예 B[b10629].floor
+30840	(한쪽만 30840)	B[*].id	예 B[b10629].id
+30840	(한쪽만 30840)	B[*].ownerId	예 B[b10629].ownerId
+30840	(한쪽만 30840)	B[*].ownerName	예 B[b10629].ownerName
+30840	(한쪽만 30840)	B[*].type	예 B[b10629].type
+30840	(한쪽만 30840)	B[*].x	예 B[b10629].x
+30840	(한쪽만 30840)	B[*].y	예 B[b10629].y
+22173		S.walkCache[*].pts[*]	예 S.walkCache[10_47].pts[0] 값 ^ref ↔ 3f3d1ff2bbb8
+15047	(한쪽만 15047)	B[*].data.hut	예 B[b10684].data.hut
+13212	(한쪽만 13212)	B[*].data.side	예 B[b10683].data.side
+7605	(한쪽만 7605)	CM.chunks[*].buildings[*].data.dry	예 CM.chunks[10_23].buildings[vb249273].data.dry
+4364		S.caravanBodies[*].pts[*]	예 S.caravanBodies[2297].pts[0] 값 ^ref ↔ 89f6905b0370
+4284	(한쪽만 4284)	B[*].data.shelter	예 B[b19032].data.shelter
+2488	(한쪽만 2488)	S._t1340R.npcById[*]	예 S._t1340R.npcById[n417]
+503	(한쪽만 503)	S.routeCache[*][*].x	예 S.routeCache[27_44][0].x
+503	(한쪽만 503)	S.routeCache[*][*].y	예 S.routeCache[27_44][0].y
+61	(한쪽만 61)	CM.chunks[*].cx	예 CM.chunks[10_23].cx
+61	(한쪽만 61)	CM.chunks[*].cy	예 CM.chunks[10_23].cy
+61	(한쪽만 61)	CM.chunks[*].mobs	예 CM.chunks[10_23].mobs
+61	(한쪽만 61)	CM.chunks[*].resources	예 CM.chunks[10_23].resources
+51	(한쪽만 51)	S._ltdByName[*]	예 S._ltdByName[광산1]
+51	(한쪽만 51)	S._t1340R.ev[*]	예 S._t1340R.ev[광산1]
+51	(한쪽만 51)	S._t1340R.sv[*]	예 S._t1340R.sv[1]
+49		S.ledger.vids[*]	예 S.ledger.vids[2] 값 d3 ↔ d4
+44	(한쪽만 44)	S.saveQueue[*]	예 S.saveQueue[0]
+43		S.clientPayload[*]	예 S.clientPayload[0] 값 05a7c8730bc6 ↔ 05753be04e78
+16	(한쪽만 16)	S.clientPayload[*].wx[*]	예 S.clientPayload[1].wx[0]
+15	(한쪽만 15)	P[*]._bdtGid	예 P[p1827]._bdtGid
+15	(한쪽만 15)	P[*]._sh	예 P[p1827]._sh
+15	(한쪽만 15)	P[*]._t1078Fed	예 P[p1827]._t1078Fed
+15	(한쪽만 15)	P[*].behavior	예 P[p1827].behavior
+15	(한쪽만 15)	P[*].color	예 P[p1827].color
+15	(한쪽만 15)	P[*].craftSkill	예 P[p1827].craftSkill
+15	(한쪽만 15)	P[*].equipSlots	예 P[p1827].equipSlots
+15	(한쪽만 15)	P[*].equipment	예 P[p1827].equipment
+15	(한쪽만 15)	P[*].handingOff	예 P[p1827].handingOff
+15	(한쪽만 15)	P[*].hp	예 P[p1827].hp
+15	(한쪽만 15)	P[*].hunger	예 P[p1827].hunger
+15	(한쪽만 15)	P[*].inventory.berry	예 P[p1827].inventory.berry
+15	(한쪽만 15)	P[*].inventory.fiber	예 P[p1827].inventory.fiber
+15	(한쪽만 15)	P[*].inventory.hide	예 P[p1827].inventory.hide
+15	(한쪽만 15)	P[*].inventory.meat_raw	예 P[p1827].inventory.meat_raw
+15	(한쪽만 15)	P[*].inventory.seed_berry	예 P[p1827].inventory.seed_berry
+15	(한쪽만 15)	P[*].inventory.stone	예 P[p1827].inventory.stone
+15	(한쪽만 15)	P[*].inventory.wood	예 P[p1827].inventory.wood
+15	(한쪽만 15)	P[*].isNpc	예 P[p1827].isNpc
+15	(한쪽만 15)	P[*].lastAttackAt	예 P[p1827].lastAttackAt
+15	(한쪽만 15)	P[*].lastDamagedAt	예 P[p1827].lastDamagedAt
+15	(한쪽만 15)	P[*].lastSeen	예 P[p1827].lastSeen
+15	(한쪽만 15)	P[*].maxHp	예 P[p1827].maxHp
+15	(한쪽만 15)	P[*].name	예 P[p1827].name
+15	(한쪽만 15)	P[*].nextDecisionAt	예 P[p1827].nextDecisionAt
+15	(한쪽만 15)	P[*].npcHomeX	예 P[p1827].npcHomeX
+15	(한쪽만 15)	P[*].npcHomeY	예 P[p1827].npcHomeY
+15	(한쪽만 15)	P[*].npcWorkX	예 P[p1827].npcWorkX
+15	(한쪽만 15)	P[*].npcWorkY	예 P[p1827].npcWorkY
+15	(한쪽만 15)	P[*].pid	예 P[p1827].pid
+15	(한쪽만 15)	P[*].pvpEnabled	예 P[p1827].pvpEnabled
+15	(한쪽만 15)	P[*].simJob	예 P[p1827].simJob
+15	(한쪽만 15)	P[*].targetX	예 P[p1827].targetX
+15	(한쪽만 15)	P[*].targetY	예 P[p1827].targetY
+15	(한쪽만 15)	P[*].thirst	예 P[p1827].thirst
+15	(한쪽만 15)	P[*].tools	예 P[p1827].tools
+15	(한쪽만 15)	P[*].tribeId	예 P[p1827].tribeId
+15	(한쪽만 15)	P[*].tribeName	예 P[p1827].tribeName
+15	(한쪽만 15)	P[*].vp	예 P[p1827].vp
+15	(한쪽만 15)	P[*].vx	예 P[p1827].vx
+15	(한쪽만 15)	P[*].vy	예 P[p1827].vy
+15	(한쪽만 15)	P[*].x	예 P[p1827].x
+15	(한쪽만 15)	P[*].y	예 P[p1827].y
+13		S.caravanBodies[*].escorts[*]	예 S.caravanBodies[2300].escorts[0] 값 374a33dbddea ↔ 9d2b3ea2e667
+8		S.caravanBodies[*]._t661.path	예 S.caravanBodies[2303]._t661.path 값 2fcf12b80780 ↔ 88500dfb28bb
+6	(한쪽만 6)	B[*].data.stone	예 B[b10629].data.stone
+6	(한쪽만 6)	B[*].data.wood	예 B[b10629].data.wood
+6	(한쪽만 6)	B[*].data._camp1079	예 B[b17088].data._camp1079
+5		V[*]._site.bo.dbId	예 V[14]._site.bo.dbId 값 d26159 ↔ d52415
+5		V[*]._site.bo.id	예 V[14]._site.bo.id 값 sb26159 ↔ sb52415
+4	(한쪽만 4)	V[*]._bxQ	예 V[18]._bxQ
+4		S.econV2.WEATHER_KINDS[*].mult	예 S.econV2.WEATHER_KINDS[0].mult 값 ^ref ↔ f90d2feaef95
+3	(한쪽만 3)	B[*].data._bandit	예 B[b17089].data._bandit
+3	(한쪽만 3)	B[*].data.food	예 B[b17089].data.food
+1		V[*].econ._near20[*]._near20[*]._near20[*]._near20	예 V[0].econ._near20[0]._near20[1]._near20[1]._near20 값 c96ee85083ed ↔ 566da248cda3
+1		V[*].econ._near20[*]._near20[*]._near20[*]._weather	예 V[0].econ._near20[0]._near20[1]._near20[1]._weather 값 c172bb6ee172 ↔ a5247c8ff113
+1		N	예 N 값 0bd2657953b8 ↔ b40633964e87
+1		S._route.came	예 S._route.came 값 8cecb331685b ↔ 68298f2d381e
+1		S._route.g	예 S._route.g 값 1cf79881fbff ↔ 68298f2d381e
+1	(한쪽만 1)	S._route.sc.came	예 S._route.sc.came
+1	(한쪽만 1)	S._route.sc.g	예 S._route.sc.g
+1	(한쪽만 1)	S._route.sc.gen	예 S._route.sc.gen
+1	(한쪽만 1)	S._route.sc.h	예 S._route.sc.h
+1	(한쪽만 1)	S._route.sc.stamp	예 S._route.sc.stamp
+1	(한쪽만 1)	S._route.sc.w	예 S._route.sc.w
+1		S._route.stamp	예 S._route.stamp 값 ^ref ↔ 68298f2d381e
+1	(한쪽만 1)	S._walkJobs	예 S._walkJobs
+1	(한쪽만 1)	S.bodyExits	예 S.bodyExits
+1	(한쪽만 1)	S.econ.t932Stat.byV.광산2	예 S.econ.t932Stat.byV.광산2
+1	(한쪽만 1)	S.econ.t932Stat.byV.광산3	예 S.econ.t932Stat.byV.광산3
+1	(한쪽만 1)	S.econ.t932Stat.byV.광산4	예 S.econ.t932Stat.byV.광산4
+1	(한쪽만 1)	S.econ.t932Stat.byV.광산5	예 S.econ.t932Stat.byV.광산5
+1	(한쪽만 1)	S.econ.t932Stat.byV.광산6	예 S.econ.t932Stat.byV.광산6
+1	(한쪽만 1)	S.econ.t932Stat.byV.광산7	예 S.econ.t932Stat.byV.광산7
+1	(한쪽만 1)	S.econ.t932Stat.byV.어촌1	예 S.econ.t932Stat.byV.어촌1
+1	(한쪽만 1)	S.econ.t932Stat.byV.어촌14	예 S.econ.t932Stat.byV.어촌14
+1	(한쪽만 1)	S.econ.t932Stat.byV.임업1	예 S.econ.t932Stat.byV.임업1
+1	(한쪽만 1)	S.econ.t932Stat.byV.임업2	예 S.econ.t932Stat.byV.임업2
+1	(한쪽만 1)	S.econ.t932Stat.byYear.0	예 S.econ.t932Stat.byYear.0
+1		S.econ.t932Stat.days	예 S.econ.t932Stat.days 값 d33 ↔ d0
+1		S.econ.t932Stat.idle	예 S.econ.t932Stat.idle 값 d20 ↔ d0
+1		S.econ.t932Stat.left	예 S.econ.t932Stat.left 값 d21 ↔ d0
+1		S.econ.t932Stat.pop	예 S.econ.t932Stat.pop 값 d371 ↔ d0
+1		S.econ.t932Stat.smiths	예 S.econ.t932Stat.smiths 값 d37 ↔ d0
+1		S.ledger.rumorStats.gen	예 S.ledger.rumorStats.gen 값 d2 ↔ d1
+1		S.ledger.rumorStats.hits	예 S.ledger.rumorStats.hits 값 d2764 ↔ d0
+1		S.ledger.rumorStats.misses	예 S.ledger.rumorStats.misses 값 d51 ↔ d0
+1		S.ledger.rumorStats.nodes	예 S.ledger.rumorStats.nodes 값 d51 ↔ d0
+1		S.ledger.rumorStats.walks	예 S.ledger.rumorStats.walks 값 d51 ↔ d0
+1		S.ledger.stats.byType.BUILT	예 S.ledger.stats.byType.BUILT 값 d316 ↔ d0
+1		S.ledger.stats.byType.FIRST_GOODS	예 S.ledger.stats.byType.FIRST_GOODS 값 d315 ↔ d0
+1		S.ledger.stats.byType.PRICE_DROP	예 S.ledger.stats.byType.PRICE_DROP 값 d942 ↔ d0
+1		S.ledger.stats.byType.PRICE_SPIKE	예 S.ledger.stats.byType.PRICE_SPIKE 값 d833 ↔ d0
+1		S.ledger.stats.byType.SEASON_CHANGE	예 S.ledger.stats.byType.SEASON_CHANGE 값 d51 ↔ d0
+1		S.ledger.stats.byType.STOCK_GLUT	예 S.ledger.stats.byType.STOCK_GLUT 값 d1196 ↔ d0
+1		S.ledger.stats.byType.STOCK_SHORTAGE	예 S.ledger.stats.byType.STOCK_SHORTAGE 값 d963 ↔ d0
+1		S.ledger.stats.byType.WEATHER	예 S.ledger.stats.byType.WEATHER 값 d65 ↔ d0
+1		S.ledger.stats.chronicled	예 S.ledger.stats.chronicled 값 d2307 ↔ d0
+1		S.ledger.stats.days	예 S.ledger.stats.days 값 d100 ↔ d0
+1		S.ledger.stats.emitted	예 S.ledger.stats.emitted 값 d4681 ↔ d0
+1		S.ledger.stats.reqClosed	예 S.ledger.stats.reqClosed 값 d485 ↔ d0
+1		S.ledger.stats.reqNoPay	예 S.ledger.stats.reqNoPay 값 d710 ↔ d0
+1		S.ledger.stats.reqOpened	예 S.ledger.stats.reqOpened 값 d643 ↔ d0
+1		S.ledger.stats.reqRevalidated	예 S.ledger.stats.reqRevalidated 값 d65 ↔ d0
+1		S.ledger.stats.reqShrunk	예 S.ledger.stats.reqShrunk 값 d1 ↔ d0
+1		S.roads._S.sent	예 S.roads._S.sent 값 4f238c5769c1 ↔ da39a3ee5e6b
+1		Z.harvestedSeeds	예 Z.harvestedSeeds 값 991bdb4cdb86 ↔ 4b4d376cba2a
+1	(한쪽만 1)	V[*].econ._near20[*]._near20[*]._weather.mult.fertility	예 V[0].econ._near20[0]._near20[1]._weather.mult.fertility
+1	(한쪽만 1)	V[*].econ._near20[*]._near20[*]._weather.mult.game	예 V[0].econ._near20[0]._near20[1]._weather.mult.game
+1	(한쪽만 1)	V[*].econ._near20[*]._weather.mult.fertility	예 V[0].econ._near20[0]._weather.mult.fertility
+1	(한쪽만 1)	V[*].econ._near20[*]._weather.mult.game	예 V[0].econ._near20[0]._weather.mult.game
+1	(한쪽만 1)	V[*].econ._weather.mult.fertility	예 V[0].econ._weather.mult.fertility
+1	(한쪽만 1)	V[*].econ._weather.mult.game	예 V[0].econ._weather.mult.game
+1	(한쪽만 1)	V[*].econ._weather.mult.water	예 V[0].econ._weather.mult.water
+1	(한쪽만 1)	V[*].econ._weather.mult.wood	예 V[0].econ._weather.mult.wood
+1	(한쪽만 1)	S._t1340R.P	예 S._t1340R.P
+1	(한쪽만 1)	S._t1340R.at	예 S._t1340R.at
+1	(한쪽만 1)	S._t1340R.npc[*]	예 S._t1340R.npc[#obj]
+1	(한쪽만 1)	S._t1340Restamp	예 S._t1340Restamp
+1	(한쪽만 1)	keepStat.in.cap	예 keepStat.in.cap
+1	(한쪽만 1)	keepStat.in.day	예 keepStat.in.day
+1	(한쪽만 1)	keepStat.in.ed	예 keepStat.in.ed
+1	(한쪽만 1)	keepStat.in.miss	예 keepStat.in.miss
+1	(한쪽만 1)	keepStat.in.near	예 keepStat.in.near
+1	(한쪽만 1)	keepStat.in.nearMiss	예 keepStat.in.nearMiss

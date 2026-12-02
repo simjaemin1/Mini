@@ -28,6 +28,21 @@ const FIX_PAD = [16, 48, 128, 256];  // 막힌 이음 고치기 상자 둘레(�
 const NEWEST = [1, 2, 4, 8, 16, 32, Infinity];   // 걸음 3 · 4 — 나중 칸부터 몇 장까지 내주게 하나(가장 적게 — 선포 시각 문턱을 좁힌다)
 const CLAIM_NEAR = 64;               // 걸음 3 · 4 의 사유지 후보 = 그 쌍의 지금 길 상자 둘레(칸)
 const WIN = 40 * SZ;                 // 줄기 고쳐 잇기 창(px) — 조각이 닿는 마디가 길면 조각 앞뒤 40칸에서 끊어 그 사이만 고친다(긴 곧은 마디의 두 끝 = 큰 상자 · 칸 A* 상한)
+// ═══ ★★[T1492 2026-11-30 · 재민 판정 79 · T1466 회부 1] 판정이 틱을 막지 않게 — 덩어리를 끊어 돈다(손잡이 `T1492_ROAD_SLICE` · 마을 시뮬이 `job.slice` 를 단다) ═══
+//   진단(보고 T1492 §1): 틱 하나를 가장 길게 막은 것은 판정 몫 안의 덩어리 하나였다 — 줄 당기기(`_pullWin` — 마디 훑기 뒤 쌍마다 · 한 몫 953 ms) ·
+//     끊김 보기(`_fixCut` — 한 번 227 ~ 358 ms) · 칸 A*(`_fine` — 28 ms). 몫은 덩어리 사이에서만 봤다.
+//   ⇒ 덩어리를 생성기로(같은 글자 · 같은 차례) — 몫 시계 `Y`({ c0 · b · n } · 판정 몫마다 `judgeStep` 이 고친다)를 받으면 일 몇 번마다 몫을 보고 선다(다음 몫에 그 자리부터).
+//     Y 가 없으면(null) 한 번도 안 선다 — 종전 이름(`_fine` · `_fixCut` · `_pull` · `_pullWin` · `fixDoomed` · `fixRoute`)은 생성기를 끝까지 돌리는 겉이다(사본 0 · 끔 = 같은 차례 · 같은 값).
+//   몫을 보는 때 = 일 무게 합 256 마다(T1466 꺼냄 256 번마다 그 수 · 새 수 0): 칸 하나 꺼냄 · 넓힘 = 1 · 곧은 줄 하나 = 64.
+//   켬은 같은 판정 안 셈을 기억한다(답 같음 — 같은 조각 · 같은 걸음 · 같은 세계 — 세계가 바뀌면 판정을 다시 세운다): 곧은 줄 열림(일 하나 안 — 쌍마다 줄 당기기가 같은 마디를 거듭 본다) ·
+//     끊김 보기(판정 하나 안 — 두 끝 · 걸음).
+function _yo(Y, w) { if (!Y || !(Y.b > 0)) return false; Y.n += w; if (Y.n < 256) return false; Y.n = 0; if (cpu() - Y.c0 < Y.b) return false; st.yo = (st.yo | 0) + 1; return true; }   // st.yo = 덩어리 안에서 선 수
+function _drive(g) { let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+//   바뀐 곳 기록 — 구조물 표가 바뀔 때마다 [판 번호, 칸 상자](사유지 표를 다시 세우면 상자 없음 = 어디인지 모른다) · 낡은 판정을 다시 세울 때(`judgeRebegin`) 바뀐 곳에 안 닿는 셈만 넘긴다
+const CHG = [];
+function _chg(box) { CHG.push([S.ver, box]); if (CHG.length > 512) CHG.shift(); }   // 512 = 존 판정 메모 상한(`_t1440Jc`)과 같은 수
+function _chgSince(v) { if (!CHG.length || CHG[0][0] > v + 1) return null; const out = []; for (const [ver, box] of CHG) if (ver > v) { if (!box) return null; out.push(box); } return out; }
+const _boxHit = (B, x0, y0, x1, y1) => { for (const b of B) if (!(x1 < b[0] - 1 || x0 > b[2] + 1 || y1 < b[1] - 1 || y0 > b[3] + 1)) return true; return false; };
 const st = { judge: 0, free: 0, protected: 0, yield: 0, step: [0, 0, 0, 0, 0, 0], stepFail: 0, rep: 0, repFail: 0, seg: 0, segFail: 0, full: 0, fullFail: 0, cpu: [], pairs: [], marks: 0, idx: { add: 0, del: 0 }, rIdx: 0, rDel: 0, firstSet: 0 };
 
 // ── ① 구조물 표 ─────────────────────────────────────────────────────
@@ -58,7 +73,7 @@ function sAdd(id, piece, cls) {
   S.byId.set(id, { piece, cls: c });
   for (const k of piece.cells) { _bump(S.cell[c], k, 1); if (piece.phys) _bump(S.phys[c], k, 1); _blkAdd(KX(k), KY(k), 1); }
   for (const e of piece.edges) { _bump(S.edge[c], e, 1); const k = Math.floor(e / 2); _blkAdd(KX(k), KY(k), 1); }
-  if (!String(id).startsWith('__')) { S.ver++; st.idx.add++; }   // '__' = 판정이 잠깐 넣는 조각(표 판이 안 바뀐 것으로 친다)
+  if (!String(id).startsWith('__')) { S.ver++; st.idx.add++; _chg(pieceBox(piece)); }   // '__' = 판정이 잠깐 넣는 조각(표 판이 안 바뀐 것으로 친다) · ★[T1492] 바뀐 곳 기록
   return true;
 }
 function sDel(id) {
@@ -67,7 +82,7 @@ function sDel(id) {
   const p = o.piece, c = o.cls;
   for (const k of p.cells) { _bump(S.cell[c], k, -1); if (p.phys) _bump(S.phys[c], k, -1); _blkAdd(KX(k), KY(k), -1); }
   for (const e of p.edges) { _bump(S.edge[c], e, -1); const k = Math.floor(e / 2); _blkAdd(KX(k), KY(k), -1); }
-  if (!String(id).startsWith('__')) { S.ver++; st.idx.del++; }
+  if (!String(id).startsWith('__')) { S.ver++; st.idx.del++; _chg(pieceBox(p)); }
   return true;
 }
 function sGet(id) { return S.byId.get(id) || null; }
@@ -86,7 +101,7 @@ function _claimsBuild() {
     for (const [x, y] of cells) { const k = K(x, y); S.claimCells.set(k, o); _blkAdd(x, y, 1); L.push(k); }
     S.claimIds.set(id, o);
   }
-  S.ver++;
+  S.ver++; _chg(null);   // ★[T1492] 사유지 표를 통째로 다시 세웠다 — 어디가 바뀌었는지 모른다
 }
 const pinOf = (v) => v === 2;   // ★[T1470] 사유지 칸 저장 값 → 못(2 = 주인이 길을 받아들임 · 1 = 내줌으로 지나는 칸)
 function claimAt(x, y) { if (S.claimsDirty) _claimsBuild(); return S.claimCells.get(K(x, y)) || null; }
@@ -175,7 +190,7 @@ function pieceBox(p) {   // 조각이 닿는 칸 상자(변은 양쪽 칸)
 }
 function edgeCells(e) { const c = Math.floor(e / 2), x = KX(c), y = KY(c); return (e & 1) ? [K(x, y), K(x + 1, y)] : [K(x, y - 1), K(x, y)]; }
 //   표시 — 길을 닫는 조각(길이 지나는 칸에 세운 막는 것 · 길 계산에서 없는 것 · 표에서 뺀다 · 다시 넣지 않는다)
-function mark(id) { S.marked.add(id); sDel(id); st.marks++; S.ver++; }
+function mark(id) { const o = S.byId.get(id); S.marked.add(id); sDel(id); st.marks++; S.ver++; _chg(o ? pieceBox(o.piece) : null); }
 function unmark(id) { S.marked.delete(id); }
 function isMarked(id) { return S.marked.has(id); }
 
@@ -256,7 +271,8 @@ function firstSet(key, pts) {   // 없을 때만(처음 길은 바뀌지 않는�
 function firstCount() { return F.size; }
 
 //   칸 A*(8방 · 곧은 1 · 대각 √2 · 대각은 두 L 길 가운데 하나가 열려야) — 상자 안 · 막힘 = 지형 ∨ 표 ∨ 조각
-function _fine(ax, ay, bx, by, blk, step8, pad) {
+function _fine(ax, ay, bx, by, blk, step8, pad) { return _drive(_fineG(ax, ay, bx, by, blk, step8, pad, null)); }
+function* _fineG(ax, ay, bx, by, blk, step8, pad, Y) {   // ★[T1492] 생성기 — Y 가 있으면 꺼냄 256 번마다 몫을 본다(끔 · Y 없음 = 한 번에)
   const x0 = Math.min(ax, bx) - pad, y0 = Math.min(ay, by) - pad, x1 = Math.max(ax, bx) + pad, y1 = Math.max(ay, by) + pad;
   const W = x1 - x0 + 1, H = y1 - y0 + 1, N = W * H; if (N > REPAIR_MAX_NODES * 4) return null;
   if (blk(ax, ay) || blk(bx, by)) return null;
@@ -271,6 +287,7 @@ function _fine(ax, ay, bx, by, blk, step8, pad) {
     const i = pop(); if (cl[i]) continue; cl[i] = 1;
     if (i === gi) break;
     if (++pops > REPAIR_MAX_NODES) return null;
+    if (Y && _yo(Y, 1)) yield 0;
     const x = x0 + (i % W), y = y0 + ((i / W) | 0);
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       if (!dx && !dy) continue;
@@ -287,6 +304,8 @@ function _fine(ax, ay, bx, by, blk, step8, pad) {
   const out = []; for (let c = gi; c !== -1; c = came[c]) out.push([x0 + (c % W), y0 + ((c / W) | 0)]);
   return out.reverse();
 }
+//   ★[T1492] 상자 둘레를 넓혀 가며(그 차례 · 처음 찾은 것) — `for (const pad of pads) { cells = _fine(…); if (cells) break; }` 그 셈
+function* _fineAnyG(ax, ay, bx, by, blk, step8, pads, Y) { for (const pad of pads) { const c = yield* _fineG(ax, ay, bx, by, blk, step8, pad, Y); if (c) return c; } return null; }
 //   두 px 점 곧은 줄이 열렸나(지나는 칸 전부 · 칸 사이 변) — 줄 당기기
 function clearLine(cellsOf, a, b, blk, step4) {
   //   지나는 칸이 막혔거나 · 바로 앞 칸(또는 그 앞 칸 — 꼭짓점을 정확히 지나는 줄은 옆 두 칸을 다 들른다)에서 4방으로 넘는 변이 막혔으면 닫힘
@@ -302,23 +321,32 @@ function clearLine(cellsOf, a, b, blk, step4) {
   return ok;
 }
 function _clear(a, b, blk, step4) { return clearLine(R.cellsOf, a, b, blk, step4); }
-function _pull(cells, a, b, blk, step4) {   // 칸 열 → px 꺾은 줄(시작 a · 끝 b 는 그 px 그대로) · 곧은 줄이 열린 동안 건너뛴다
+//   ★[T1492] 곧은 줄 열림을 기억한다(켬 · 일 하나 안 — 같은 두 점 · 같은 술어 = 같은 답) · cm 없으면 종전 그대로
+function _clearM(a, b, blk, step4, cm) {
+  if (!cm) return _clear(a, b, blk, step4);
+  const k = a.x + ',' + a.y + ',' + b.x + ',' + b.y; let v = cm.get(k);
+  if (v === undefined) { v = _clear(a, b, blk, step4); cm.set(k, v); st.cmMiss = (st.cmMiss | 0) + 1; } else st.cmHit = (st.cmHit | 0) + 1;
+  return v;
+}
+function _pull(cells, a, b, blk, step4) { return _drive(_pullG(cells, a, b, blk, step4, null, null)); }
+function* _pullG(cells, a, b, blk, step4, Y, cm) {   // 칸 열 → px 꺾은 줄(시작 a · 끝 b 는 그 px 그대로) · 곧은 줄이 열린 동안 건너뛴다 · ★[T1492] 생성기(곧은 줄 하나 = 무게 64)
   const P = cells.map(([x, y]) => ({ x: x * SZ + SZ / 2, y: y * SZ + SZ / 2 }));
   P[0] = { x: a.x, y: a.y }; P[P.length - 1] = { x: b.x, y: b.y };
   const out = [P[0]];
   for (let i = 0; i < P.length - 1;) {
     let j = P.length - 1;
-    while (j > i + 1 && !_clear(P[i], P[j], blk, step4)) j--;
+    while (j > i + 1 && !_clearM(P[i], P[j], blk, step4, cm)) { j--; if (Y && _yo(Y, 64)) yield 0; }
     out.push(P[j]); i = j;
   }
   return out;
 }
 //   꺾은 줄 한 토막(인덱스 lo..hi)을 다시 당긴다 — 고쳐 이은 마디 앞뒤 꼭짓점까지(이어 붙인 자리의 V 꼴을 편다 · 곧은 줄이 열린 동안 건너뛴다 · 짧아지기만 한다)
-function _pullWin(P, lo, hi, blk, step4) {
+function _pullWin(P, lo, hi, blk, step4) { return _drive(_pullWinG(P, lo, hi, blk, step4, null, null)); }
+function* _pullWinG(P, lo, hi, blk, step4, Y, cm) {   // ★[T1492] 생성기(곧은 줄 하나 = 무게 64 · cm = 곧은 줄 기억)
   lo = Math.max(0, lo); hi = Math.min(P.length - 1, hi);
   if (hi - lo < 2) return P;
   const out = [P[lo]];
-  for (let i = lo; i < hi;) { let j = hi; while (j > i + 1 && !_clear(P[i], P[j], blk, step4)) j--; out.push(P[j]); i = j; }
+  for (let i = lo; i < hi;) { let j = hi; while (j > i + 1 && !_clearM(P[i], P[j], blk, step4, cm)) { j--; if (Y && _yo(Y, 64)) yield 0; } out.push(P[j]); i = j; }
   return P.slice(0, lo).concat(out, P.slice(hi + 1));
 }
 //   막힌 이음 고치기 — 꺾은 줄의 마디가 막혔으면(칸 · 변) 그 두 끝 사이 칸 A*(상자를 넓혀 가며) + 줄 당기기로 갈아 끼운다 · 못 고치면 그 마디 그대로(셈)
@@ -327,7 +355,15 @@ function _pullWin(P, lo, hi, blk, step4) {
 //     한쪽이 다 돌도록 못 만나면 끊김 = 그보다 작은 상자도 다 끊김(작은 상자 ⊂ 큰 상자) · 받을 상자가 없거나 끝 칸이 막혔으면 `_fine` 이 늘 null. 만나면 종전 차례 그대로 고친다.
 let FAST_FIX = false;
 function setFastFix(v) { FAST_FIX = !!v; }
-function _fixCut(ax, ay, bx, by, blk, step8) {
+function _fixCut(ax, ay, bx, by, blk, step8) { return _drive(_fixCutG(ax, ay, bx, by, blk, step8, null)); }
+//   ★[T1492] 끊김 보기 기억(켬 · 판정 하나 안 · 걸음마다 따로 받은 Map — 두 끝 · 같은 술어 = 같은 답)
+function* _fixCutM(ax, ay, bx, by, blk, step8, Y, fm) {
+  if (!fm) return yield* _fixCutG(ax, ay, bx, by, blk, step8, Y);
+  const k = ax + ',' + ay + ',' + bx + ',' + by; let v = fm.get(k);
+  if (v === undefined) { v = yield* _fixCutG(ax, ay, bx, by, blk, step8, Y); fm.set(k, v); st.fmMiss = (st.fmMiss | 0) + 1; } else st.fmHit = (st.fmHit | 0) + 1;
+  return v;
+}
+function* _fixCutG(ax, ay, bx, by, blk, step8, Y) {   // ★[T1492] 생성기(넓힘 한 쌍 = 무게 2)
   let pad = -1; for (let k = FIX_PAD.length - 1; k >= 0; k--) { const p = FIX_PAD[k], W = Math.abs(ax - bx) + 2 * p + 1, H = Math.abs(ay - by) + 2 * p + 1; if (W * H <= REPAIR_MAX_NODES * 4) { pad = p; break; } }
   if (pad < 0 || blk(ax, ay) || blk(bx, by)) return true;
   const x0 = Math.min(ax, bx) - pad, y0 = Math.min(ay, by) - pad, x1 = Math.max(ax, bx) + pad, y1 = Math.max(ay, by) + pad, W = x1 - x0 + 1, N = W * (y1 - y0 + 1);
@@ -348,6 +384,7 @@ function _fixCut(ax, ay, bx, by, blk, step8) {
     return 0;
   };
   for (;;) {
+    if (Y && _yo(Y, 2)) yield 0;
     if (ha >= QA.length || hb >= QB.length) return true;   // 한쪽이 다 돌았다 — 끊김
     if (grow(QA, ha, 1)) return false; ha += 2;
     if (grow(QB, hb, 2)) return false; hb += 2;
@@ -355,7 +392,8 @@ function _fixCut(ax, ay, bx, by, blk, step8) {
 }
 //   ★[T1466] 고치기 전에 — 고쳐도 줄 검사(`clearRoute(·, M)`)에서 떨어질 것이 뻔한가: 막힌 이음 가운데 가장 큰 상자에서도 끊긴(`_fixCut`) 것이 있고, 그 곧은 줄(고치기가 그대로 남긴다)이
 //     그 걸음의 막힘을 지난다 = 다른 이음을 어떻게 고쳐도 그 길은 줄 검사에서 떨어진다(같은 답 · 칸 A* 를 안 돌린다)
-function fixDoomed(pts, blk, step4, M) {
+function fixDoomed(pts, blk, step4, M) { return _drive(fixDoomedG(pts, blk, step4, M, null, null)); }
+function* fixDoomedG(pts, blk, step4, M, Y, fm) {   // ★[T1492] 생성기 · fm = 끊김 보기 기억(켬)
   if (!pts || pts.length < 2) return false;
   const e8 = (fx, fy, tx, ty) => { const sx = tx - fx, sy = ty - fy; if (sx && sy) { const a = !step4(fx, fy, fx + sx, fy) && !step4(fx + sx, fy, tx, ty); const b = !step4(fx, fy, fx, fy + sy) && !step4(fx, fy + sy, tx, ty); return !(a || b); } return step4(fx, fy, tx, ty); };
   const cb = (x, y) => cellBlkM(x, y, M), eb = (fx, fy, tx, ty) => edgeStepM(fx, fy, tx, ty, M);
@@ -363,11 +401,12 @@ function fixDoomed(pts, blk, step4, M) {
     const a = pts[i - 1], b = pts[i];
     if (clearLine(R.cellsOf, a, b, blk, step4)) continue;
     if (clearLine(R.cellsOf, a, b, cb, eb)) continue;
-    if (_fixCut(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8)) { st.fixDoom = (st.fixDoom | 0) + 1; return true; }
+    if (yield* _fixCutM(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8, Y, fm)) { st.fixDoom = (st.fixDoom | 0) + 1; return true; }
   }
   return false;
 }
-function fixRoute(pts, blk, step4) {
+function fixRoute(pts, blk, step4) { return _drive(fixRouteG(pts, blk, step4, null, null)); }
+function* fixRouteG(pts, blk, step4, Y, fm) {   // ★[T1492] 생성기 · fm = 끊김 보기 기억(켬)
   if (!pts || pts.length < 2) return pts;
   const e8 = (fx, fy, tx, ty) => { const sx = tx - fx, sy = ty - fy; if (sx && sy) { const a = !step4(fx, fy, fx + sx, fy) && !step4(fx + sx, fy, tx, ty); const b = !step4(fx, fy, fx, fy + sy) && !step4(fx, fy + sy, tx, ty); return !(a || b); } return step4(fx, fy, tx, ty); };
   let out = null;
@@ -375,10 +414,10 @@ function fixRoute(pts, blk, step4) {
     const a = pts[i - 1], b = pts[i];
     if (clearLine(R.cellsOf, a, b, blk, step4)) { if (out) out.push(b); continue; }
     if (!out) out = pts.slice(0, i);
-    if (FAST_FIX && _fixCut(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8)) { st.fixFail = (st.fixFail | 0) + 1; st.fixCut = (st.fixCut | 0) + 1; out.push(b); continue; }   // ★[T1466] 가장 큰 상자 안에서도 두 끝이 안 이어진다 = 상자마다 칸 A* 가 다 못 찾는다(같은 답 · 먼저 안다)
-    let cells = null; for (const pad of FIX_PAD) { cells = _fine(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8, pad); if (cells) break; }
+    if (FAST_FIX && (yield* _fixCutM(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8, Y, fm))) { st.fixFail = (st.fixFail | 0) + 1; st.fixCut = (st.fixCut | 0) + 1; out.push(b); continue; }   // ★[T1466] 가장 큰 상자 안에서도 두 끝이 안 이어진다 = 상자마다 칸 A* 가 다 못 찾는다(같은 답 · 먼저 안다)
+    const cells = yield* _fineAnyG(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8, FIX_PAD, Y);
     if (!cells) { st.fixFail = (st.fixFail | 0) + 1; out.push(b); continue; }
-    const mid = _pull(cells, a, b, blk, step4); for (let k = 1; k < mid.length; k++) out.push(mid[k]);
+    const mid = yield* _pullG(cells, a, b, blk, step4, Y, null); for (let k = 1; k < mid.length; k++) out.push(mid[k]);
     st.fix = (st.fix | 0) + 1;
   }
   return out || pts;
@@ -420,7 +459,7 @@ function bindJudge(ctx) { J = ctx; }
 function judgeBegin(piece, meta) {
   if (S.claimsDirty) _claimsBuild();   // 판 번호를 잡기 앞에 사유지 표를 세운다(안 그러면 판정 첫 물음이 표를 세우며 판을 올려 막 시작한 판정이 낡는다)
   const m = Object.assign({ cls: 4, max: 5, early: false }, meta || {});
-  return { piece, meta: m, phase: 'pairs', touch: null, groups: null, q: null, res: new Map(), stepOf: new Map(), passBy: new Map(), fail: [], ratios: [], verdict: null, cpu: 0, n: { rep: 0, seg: 0, full: 0, s3: 0, s4: 0, s5: 0, hit: 0 }, tm: { rep: 0, seg: 0, full: 0, s3: 0, s4: 0, s5: 0 }, cache: new Map(), Ms: new Map(), sVer: S.ver, t0: Date.now(), fs: null };   // fs = ★[T1466] 한 번 훑기 판정의 일 칸(끔 = null)
+  return { piece, meta: m, phase: 'pairs', touch: null, groups: null, q: null, res: new Map(), stepOf: new Map(), passBy: new Map(), fail: [], ratios: [], verdict: null, cpu: 0, n: { rep: 0, seg: 0, full: 0, s3: 0, s4: 0, s5: 0, hit: 0 }, tm: { rep: 0, seg: 0, full: 0, s3: 0, s4: 0, s5: 0 }, cache: new Map(), Ms: new Map(), sVer: S.ver, t0: Date.now(), fs: null, tg: null, tt: null };   // fs = ★[T1466] 한 번 훑기 판정의 일 칸(끔 = null)
 }
 //   긴 마디에 창 — 첫 닿는 마디에서 조각 투영점 WIN 앞 · 끝 닿는 마디에서 WIN 뒤에 꼭짓점을 넣는다(같은 줄 위 — 길은 그대로 · 사본)
 function _window(m, pc) {
@@ -479,7 +518,7 @@ function _fastSearch(job, m, s, M) {
     const eo = J.ends(o.key); if (!eo) continue;
     seen.add(other); const eb = MULT * _base(o.key, o.pts); tg.push(o.a === vid ? { id: other, x: eo[2], y: eo[3], rev: false, eb } : { id: other, x: eo[0], y: eo[1], rev: true, eb });   // eb = T1440 쌍 전체 다시 구하기의 3배 타원(같은 두 끝 · 같은 문턱)
   }
-  SS = J.multiBegin(job.piece, M, src, tg, job.fast); SS.vid = vid; F.S.set(sk, SS); F.cur = SS;
+  SS = J.multiBegin(job.piece, M, src, tg, job.fast); SS.vid = vid; F.S.set(sk, SS); F.cur = SS; _sliceOn(job, SS);
   return SS;
 }
 //   마디 훑기 — 창 앞 끝(px 그대로)에서 같은 앞 끝 · 같은 걸음의 무리 뒤 끝 전부까지(길은 앞 끝 → 뒤 끝 · T1440 `routeTemp(a → b)` 차례)
@@ -489,9 +528,11 @@ function _segSearch(job, g, s, M) {
   if (SS) return SS;
   const seen = new Set(), tg = [];
   for (const o of job.groups) { if (o.a.x !== g.a.x || o.a.y !== g.a.y) continue; const id = _gbId(o); if (seen.has(id)) continue; seen.add(id); let eb = 0; for (const m of o.members) eb = Math.max(eb, MULT * _base(m.key, m.pts) - (plen(m.pts) - _spanLen(m))); if (eb > 0) tg.push({ id, x: o.b.x, y: o.b.y, rev: false, eb }); }   // eb = 그 무리 마디 문턱(쌍마다 3배 − 마디 밖 길이 · 가장 너그러운 것 — T1440 은 아직 못 비킨 쌍만으로 잰다 · 이것은 그 위)
-  SS = J.multiBegin(job.piece, M, { x: g.a.x, y: g.a.y }, tg, job.fast); SS.vid = null; F.S.set(sk, SS); F.cur = SS;
+  SS = J.multiBegin(job.piece, M, { x: g.a.x, y: g.a.y }, tg, job.fast); SS.vid = null; F.S.set(sk, SS); F.cur = SS; _sliceOn(job, SS);
   return SS;
 }
+//   ★[T1492] 켬 — 한 번 훑기도 과녁마다 몸 칸 길(잇기 · 고치기)을 끊어 돈다 · 끊김 보기 기억은 판정 하나가 나눠 쓴다(걸음 물건마다 따로)
+function _sliceOn(job, SS) { if (job.slice && SS) { SS.slice = true; SS.fm = job.fm || (job.fm = new Map()); } }
 //   판정을 버리거나 다시 세울 때 — 쥔 버퍼를 놓는다
 function fastFree(job) { if (!job || !job.fs || !J || !J.multiFree) return; for (const SS of job.fs.S.values()) J.multiFree(SS); }
 //   ★★[T1470] 못 — 주인이 "길이 그대로 지나가게"를 고른 사유지 칸(claims 의 길이 지나는 칸 가운데 그 고름 · 끔 = 없음). 그 쌍의 지금 길이 지나는 못을 지나는 차례대로.
@@ -542,7 +583,7 @@ function _pinRoute(job, m, M, t, left) {
       if (C0.has(ck) && (C0.get(ck).mid || C0.get(ck).bound >= bound)) mid = C0.get(ck).mid;
       else {
         if (job.fast && J.multiBegin) {
-          if (!t.SS) t.SS = J.multiBegin(job.piece, M, { x: a.x, y: a.y }, [{ id: 'pin', x: b.x, y: b.y, rev: false, eb: bound }], job.fast);
+          if (!t.SS) { t.SS = J.multiBegin(job.piece, M, { x: a.x, y: a.y }, [{ id: 'pin', x: b.x, y: b.y, rev: false, eb: bound }], job.fast); _sliceOn(job, t.SS); }
           if (t.SS.ph !== 3 && !J.multiStep(t.SS, left, job.head)) return 'wait';
           mid = t.SS.out.get('pin') || null; if (J.multiFree) J.multiFree(t.SS); t.SS = null;
         } else mid = J.routeTemp(job.piece, a.x, a.y, b.x, b.y, M, bound);
@@ -563,6 +604,10 @@ function _pinRoute(job, m, M, t, left) {
 function judgeStep(job, budgetMs) {
   const c0 = cpu();
   const over = () => budgetMs > 0 && cpu() - c0 >= budgetMs;   // 몫 = CPU 시간(가상 시계 판에서도 닳는다)
+  //   ★[T1492] 몫 시계 — 이 몫의 시작 · 몫(앞 몫에서 선 일이 이 몫에 다시 돈다 — 일 생성기 · 덩어리 생성기가 이 칸을 읽는다)
+  const CK = job.ck || (job.ck = { c0: 0, b: 0, n: 0 }); CK.c0 = c0; CK.b = budgetMs; CK.n = 0;
+  const Y = job.slice ? CK : null;   // 켬만 덩어리가 선다
+  const left = () => (CK.b > 0 ? Math.max(0.5, CK.b - (cpu() - CK.c0)) : 0);
   const piece = job.piece, meta = job.meta;
   const Pc = new Set(piece.cells), Pe = new Set(piece.edges);
   const blkOf = (M) => (x, y) => J.terrBlk(x, y) || cellBlkM(x, y, M) || Pc.has(K(x, y));
@@ -583,6 +628,129 @@ function judgeStep(job, budgetMs) {
     else if (n === 2) job.q.unshift({ k: 'rep', g: { a: m.pts[m.i0], b: m.pts[m.i1], members: [m], pend: [] }, s: 2 });   // 걸음 2 도 줄기 고쳐 잇기부터(같은 두 끝 = 같은 답 — 판정 안 메모)
     else job.q.unshift({ k: 's' + n, m, s: n });
   };
+  //   ★★[T1492] 일 하나 = 생성기(아래 갈래 글자 그대로 · `continue` → `return` · 한 번 훑기 몫이 다하면 `yield` — 다음 몫에 그 자리부터 · 켬이면 덩어리 안에서도 선다)
+  //     끔(Y 없음 · cm 없음)은 한 번 훑기 몫에서만 선다 — 종전은 그 일을 줄 머리에 되돌려 다음 몫에 처음부터 했다(그 앞 글자는 같은 훑기를 다시 집는 것뿐 — 같은 셈 · 같은 답).
+  function* task(t) {
+    const cm = job.slice ? new Map() : null;   // ★[T1492] 곧은 줄 기억 — 이 일 안(쌍마다 줄 당기기가 같은 마디를 거듭 본다)
+      if (t.k === 'rep') {
+        const g = t.g, M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
+        job.n.rep++; st.rep++;
+        const ax = Math.floor(g.a.x / SZ), ay = Math.floor(g.a.y / SZ), bx = Math.floor(g.b.x / SZ), by = Math.floor(g.b.y / SZ);
+        const ck = 'r' + t.s + '|' + ax + ',' + ay + ',' + bx + ',' + by, ck1 = 'r1|' + ax + ',' + ay + ',' + bx + ',' + by, P0 = REPAIR_PAD[REPAIR_PAD.length - 1];
+        let cells = job.cache.get(ck);
+        if (cells === undefined && t.s === 2 && job.cache.has(ck1) && !uIn(Math.min(ax, bx) - P0, Math.min(ay, by) - P0, Math.max(ax, bx) + P0, Math.max(ay, by) + P0)) { cells = job.cache.get(ck1); job.n.same = (job.n.same | 0) + 1; }   // 상자에 U 없음 = 걸음 1 과 같은 답
+        if (cells === undefined) { cells = yield* _fineAnyG(ax, ay, bx, by, blk, e8Of(e4), REPAIR_PAD, Y); job.cache.set(ck, cells); } else job.n.hit++;
+        if (!cells) { st.repFail++; g.pend = g.members.slice(); job.q.unshift({ k: 'seg', g, s: t.s }); return; }
+        const mid = yield* _pullG(cells, g.a, g.b, blk, e4, Y, cm), dl = plen(mid);
+        g.pend = [];
+        for (const m of g.members) {
+          const nl = plen(m.pts) - _spanLen(m) + dl;
+          if (nl <= MULT * _base(m.key, m.pts)) ok(m, t.s, yield* _pullWinG(_spliced(m, mid), m.i0 - 3, m.i0 + mid.length - 1 + 3, blk, e4, Y, cm), M);
+          else g.pend.push(m);
+        }
+        if (g.pend.length) job.q.unshift({ k: 'seg', g, s: t.s });
+      } else if (t.k === 'seg') {
+        const g = t.g, M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
+        let sb = 0; for (const m of g.pend) sb = Math.max(sb, MULT * _base(m.key, m.pts) - (plen(m.pts) - _spanLen(m)));   // 그 마디가 쓸 수 있는 길이(쌍마다 3배 − 마디 밖 길이 · 가장 너그러운 것)
+        const ck = 'g' + t.s + '|' + g.a.x + ',' + g.a.y + ',' + g.b.x + ',' + g.b.y, c = job.cache.get(ck);   // 같은 두 끝 · 같은 걸음 = 같은 답(못 찾았으면 그 길이 문턱 안에서는 없다)
+        const c1 = t.s === 2 ? job.cache.get('g1|' + g.a.x + ',' + g.a.y + ',' + g.b.x + ',' + g.b.y) : null;
+        let mid;
+        if (c && (c.mid || c.sb >= sb)) { mid = c.mid; job.n.hit++; }
+        else if (c1 && !c1.mid && c1.sb >= sb && !uIn(..._ellBox(g.a.x, g.a.y, g.b.x, g.b.y, sb))) { mid = null; job.n.same = (job.n.same | 0) + 1; }   // 걸음 1 이 못 찾았고 그 타원에 U 없음 = 같은 답
+        else if (job.fast && sb > 0) {   // ★[T1466] 마디 다시 구하기 = 창 앞 끝에서 한 번 훑기(같은 앞 끝을 쓰는 무리의 뒤 끝 전부 · 재개형) — 그 길이 3배 문턱(sb)을 넘으면 T1440 타원 안에서는 못 찾은 길이다
+          const SS = _segSearch(job, g, t.s, M);
+          if (SS.ph !== 3) {
+            while (!J.multiStep(SS, left(), job.head)) yield 0;   // ★[T1492] 한 번 훑기 몫이 다했다 — 다음 몫에 여기부터(종전: 일을 줄 머리에 되돌려 처음부터 — 같은 훑기 · 같은 답)
+            job.fs.runs++; job.fs.pops += SS.pops; job.fs.cpu += SS.cpu; job.fs.seg = (job.fs.seg | 0) + 1;
+          }
+          mid = SS.out.get(_gbId(g)) || null; if (mid && plen(mid) > sb) mid = null;
+          job.cache.set(ck, { mid, sb });
+        }
+        else { mid = sb > 0 ? J.routeTemp(piece, g.a.x, g.a.y, g.b.x, g.b.y, M, sb) : null; job.cache.set(ck, { mid, sb }); }
+        job.n.seg++; st.seg++;
+        let keep = g.pend;
+        if (!mid || mid.length < 2) st.segFail++;
+        else {
+          const dl = plen(mid); keep = [];
+          for (const m of g.pend) {
+            const nl = plen(m.pts) - _spanLen(m) + dl;
+            if (nl <= MULT * _base(m.key, m.pts)) { const mm = [g.a].concat(mid.slice(1, mid.length - 1), [g.b]); ok(m, t.s, yield* _pullWinG(_spliced(m, mm), m.i0 - 3, m.i0 + mm.length - 1 + 3, blk, e4, Y, cm), M); }
+            else keep.push(m);
+          }
+        }
+        if (job.fast) _fastQ(job, keep, t.s);   // ★[T1466] 켬 = 쌍 전체는 떠나는 마을마다 한 번 훑기
+        else for (let i = keep.length - 1; i >= 0; i--) if (!job.res.has(keep[i].key)) job.q.unshift({ k: 'full', m: keep[i], s: t.s });
+      } else if (t.k === 'full') {   // 걸음 1 · 2 — 쌍 전체 다시 구하기(3배 안)
+        const m = t.m; if (job.res.has(m.key)) return;
+        const M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
+        job.n.full++; st.full++;
+        const base = _base(m.key, m.pts);
+        const e = J.ends(m.key);
+        if (t.s === 2 && m._f1 === null && e && !uIn(..._ellBox(e[0], e[1], e[2], e[3], MULT * base))) { job.n.same = (job.n.same | 0) + 1; if (m._f1raw) m._p2 = m._f1raw; st.fullFail++; next(m, t.s); return; }   // 걸음 1 쌍 전체가 못 찾았고 그 타원에 U 없음 = 같은 답(걸음 5 는 그 길을 다시 쓴다)
+        let p2 = e ? J.routeTemp(piece, e[0], e[1], e[2], e[3], M, MULT * base) : null;
+        if (t.s === 1) { m._f1 = p2 && plen(p2) <= MULT * base ? p2 : null; m._f1raw = p2 || null; }
+        if (p2 && plen(p2) > MULT * base) { const pp = yield* _pullWinG(p2, 0, p2.length - 1, blk, e4, Y, cm); if (plen(pp) < plen(p2)) p2 = pp; }   // 문턱 위면 코스 격자 길을 당겨 본다(고쳐 잇기와 같은 자로)
+        if (t.s === 2 && p2) m._p2 = p2;   // 걸음 5 가 다시 쓴다(같은 막힘 · 그 길이 3배 상자 안에서 찾은 가장 짧은 길 — 없으면 걸음 5 가 상자 없이 다시 판다)
+        if (p2 && plen(p2) <= MULT * base) ok(m, t.s, p2, M);
+        else { st.fullFail++; next(m, t.s); }
+      } else if (t.k === 'mfull') {   // ★[T1466] 걸음 1 · 2 — 쌍 전체(떠나는 마을마다 한 번 훑기 · 재개형 — 몫이 다하면 이 일을 줄 머리에 되돌려 두고 나간다)
+        const m = t.m; if (job.res.has(m.key)) return;
+        const M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
+        const SS = _fastSearch(job, m, t.s, M);
+        if (!SS) { job.n.full++; st.full++; st.fullFail++; next(m, t.s); return; }
+        if (SS.ph !== 3) {
+          while (!J.multiStep(SS, left(), job.head)) yield 0;   // ★[T1492] 위와 같다
+          job.fs.runs++; job.fs.pops += SS.pops; job.fs.cpu += SS.cpu;
+        }
+        job.n.full++; st.full++;
+        const base = _base(m.key, m.pts), other = SS.vid === m.a ? m.b : m.a;
+        let p2 = SS.out.has(other) ? SS.out.get(other) : null;
+        if (t.s === 1) { m._f1 = p2 && plen(p2) <= MULT * base ? p2 : null; m._f1raw = p2 || null; }
+        if (p2 && plen(p2) > MULT * base) { const pp = yield* _pullWinG(p2, 0, p2.length - 1, blk, e4, Y, cm); if (plen(pp) < plen(p2)) p2 = pp; }   // = T1440 'full' 그 줄(문턱 위면 당겨 본다)
+        if (t.s === 2 && p2) m._p2 = p2;
+        if (p2 && plen(p2) <= MULT * base) { ok(m, t.s, p2, M); job.fs.keys.add(m.key); }
+        else { st.fullFail++; next(m, t.s); }
+      } else if (t.k === 'pin') {   // ★[T1470] 못 쌍 — 지금 길을 못에서 마디로 나누고, 조각에 닿는 마디만 그 걸음으로 다시 구한다(마디 두 끝 = 못 · 쌍 끝 · 3배 문턱 = 처음 길 × 3 − 나머지 마디)
+        const m = t.m; if (job.res.has(m.key)) return;
+        const M = MS[t.s]; let r;
+        while ((r = _pinRoute(job, m, M, t, left())) === 'wait') yield 0;   // ★[T1492] 위와 같다(못 마디의 한 번 훑기)
+        job.n.pin = (job.n.pin | 0) + 1; st.pin = (st.pin | 0) + 1;
+        if (r && plen(r) <= MULT * _base(m.key, m.ref)) { ok(m, t.s, r, M); job.pinOk = (job.pinOk | 0) + 1; }
+        else next(m, t.s);
+      } else if (t.k === 's3' || t.k === 's4') {   // 걸음 3 · 4 — 그 급 사유지를 나중 선포부터 내주게 한다(문턱을 좁혀 가장 적게)
+        const m = t.m; if (job.res.has(m.key)) return;
+        const lvl = t.k === 's3' ? 2 : 3; job.n[t.k]++;
+        const cand = _claimCand(m, lvl), base = _base(m.key, m.pts), e = J.ends(m.key);
+        const a = m.pts[m.i0], b = m.pts[m.i1], ax = Math.floor(a.x / SZ), ay = Math.floor(a.y / SZ), bx = Math.floor(b.x / SZ), by = Math.floor(b.y / SZ);
+        let done = false;
+        for (const n of NEWEST) {
+          if (!cand.length || !e) break;
+          const k = Math.min(n, cand.length), ids = cand.slice(0, k).map((o) => o.id), mk = lvl + '|' + ids.slice().sort().join(',');
+          let M = job.Ms.get(mk);
+          if (!M) { const allow = new Set(ids); M = lvl === 2 ? { U: false, P2: allow, P3: null } : { U: false, P2: 'all', P3: allow }; job.Ms.set(mk, M); }   // 같은 허락 = 같은 물건(쌍끼리 판정 격자를 다시 안 비운다)
+          //   줄기 고쳐 잇기 먼저(그 걸음의 막힘 — 코스 격자가 못 보는 한 칸 틈도 · 같은 두 끝 · 같은 문턱 = 판정 안 메모)
+          const blk = blkOf(M), e4 = e4Of(M), ck = t.k + '|' + k + '|' + ax + ',' + ay + ',' + bx + ',' + by;
+          let cells = job.cache.get(ck);
+          if (cells === undefined) { cells = yield* _fineAnyG(ax, ay, bx, by, blk, e8Of(e4), REPAIR_PAD, Y); job.cache.set(ck, cells); } else job.n.hit++;
+          if (cells) { const mid = yield* _pullG(cells, a, b, blk, e4, Y, cm); if (plen(m.pts) - _spanLen(m) + plen(mid) <= MULT * base) { ok(m, t.s, yield* _pullWinG(_spliced(m, mid), m.i0 - 3, m.i0 + mid.length - 1 + 3, blk, e4, Y, cm), M); done = true; break; } }
+          const p3 = J.routeTemp(piece, e[0], e[1], e[2], e[3], M, MULT * base);
+          if (p3 && plen(p3) <= MULT * base) { ok(m, t.s, p3, M); done = true; break; }
+          if (n >= cand.length) break;
+        }
+        if (!done) next(m, t.s);
+      } else if (t.k === 's5') {   // 걸음 5 — 포기하고 다시 찾는다: 3배 없이 가장 짧은 길(걸음 2 의 막힘 — 사유지 · 마을 것은 비킨다) · 없으면 그 쌍은 교역 0
+        const m = t.m; if (job.res.has(m.key)) return;
+        job.n.s5++;
+        let p5 = m._p2;
+        if (p5 === undefined) { const e = J.ends(m.key); p5 = e ? J.routeTemp(piece, e[0], e[1], e[2], e[3], M2) : null; }
+        if (!p5) {   // 코스 격자가 못 보는 한 칸 틈 — 줄기 고쳐 잇기(걸음 2 막힘 · 상자 안)
+          const a = m.pts[m.i0], b = m.pts[m.i1], blk = blkOf(M2), e4 = e4Of(M2);
+          const cells = yield* _fineAnyG(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8Of(e4), REPAIR_PAD, Y);
+          if (cells) { const mid = yield* _pullG(cells, a, b, blk, e4, Y, cm); p5 = yield* _pullWinG(_spliced(m, mid), m.i0 - 3, m.i0 + mid.length - 1 + 3, blk, e4, Y, cm); }
+        }
+        ok(m, 5, p5 || null, M2);
+      }
+  }
   try {
     if (job.phase === 'pairs') {
       job.touch = rTouching(piece);
@@ -608,131 +776,16 @@ function judgeStep(job, budgetMs) {
     //   일 줄(깊이 먼저) — 걸음 1: 줄기 고쳐 잇기 → 마디 다시 구하기 → 쌍 전체 · 못 하면 그 쌍은 걸음 2(쌍 전체) → 3 → 4 → 5 를 그 자리에서 내려간다
     let did = 0;
     while (job.phase === 'run') {
-      if (!job.q.length) { job.verdict = job.fail.length ? 'yield' : 'protected'; job.phase = 'done'; break; }
-      if (did++ && over()) return false;
-      const t = job.q.shift(), tc0 = cpu();
-      try {
-      if (t.k === 'rep') {
-        const g = t.g, M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
-        job.n.rep++; st.rep++;
-        const ax = Math.floor(g.a.x / SZ), ay = Math.floor(g.a.y / SZ), bx = Math.floor(g.b.x / SZ), by = Math.floor(g.b.y / SZ);
-        const ck = 'r' + t.s + '|' + ax + ',' + ay + ',' + bx + ',' + by, ck1 = 'r1|' + ax + ',' + ay + ',' + bx + ',' + by, P0 = REPAIR_PAD[REPAIR_PAD.length - 1];
-        let cells = job.cache.get(ck);
-        if (cells === undefined && t.s === 2 && job.cache.has(ck1) && !uIn(Math.min(ax, bx) - P0, Math.min(ay, by) - P0, Math.max(ax, bx) + P0, Math.max(ay, by) + P0)) { cells = job.cache.get(ck1); job.n.same = (job.n.same | 0) + 1; }   // 상자에 U 없음 = 걸음 1 과 같은 답
-        if (cells === undefined) { cells = null; for (const pad of REPAIR_PAD) { cells = _fine(ax, ay, bx, by, blk, e8Of(e4), pad); if (cells) break; } job.cache.set(ck, cells); } else job.n.hit++;
-        if (!cells) { st.repFail++; g.pend = g.members.slice(); job.q.unshift({ k: 'seg', g, s: t.s }); continue; }
-        const mid = _pull(cells, g.a, g.b, blk, e4), dl = plen(mid);
-        g.pend = [];
-        for (const m of g.members) {
-          const nl = plen(m.pts) - _spanLen(m) + dl;
-          if (nl <= MULT * _base(m.key, m.pts)) ok(m, t.s, _pullWin(_spliced(m, mid), m.i0 - 3, m.i0 + mid.length - 1 + 3, blk, e4), M);
-          else g.pend.push(m);
-        }
-        if (g.pend.length) job.q.unshift({ k: 'seg', g, s: t.s });
-      } else if (t.k === 'seg') {
-        const g = t.g, M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
-        let sb = 0; for (const m of g.pend) sb = Math.max(sb, MULT * _base(m.key, m.pts) - (plen(m.pts) - _spanLen(m)));   // 그 마디가 쓸 수 있는 길이(쌍마다 3배 − 마디 밖 길이 · 가장 너그러운 것)
-        const ck = 'g' + t.s + '|' + g.a.x + ',' + g.a.y + ',' + g.b.x + ',' + g.b.y, c = job.cache.get(ck);   // 같은 두 끝 · 같은 걸음 = 같은 답(못 찾았으면 그 길이 문턱 안에서는 없다)
-        const c1 = t.s === 2 ? job.cache.get('g1|' + g.a.x + ',' + g.a.y + ',' + g.b.x + ',' + g.b.y) : null;
-        let mid;
-        if (c && (c.mid || c.sb >= sb)) { mid = c.mid; job.n.hit++; }
-        else if (c1 && !c1.mid && c1.sb >= sb && !uIn(..._ellBox(g.a.x, g.a.y, g.b.x, g.b.y, sb))) { mid = null; job.n.same = (job.n.same | 0) + 1; }   // 걸음 1 이 못 찾았고 그 타원에 U 없음 = 같은 답
-        else if (job.fast && sb > 0) {   // ★[T1466] 마디 다시 구하기 = 창 앞 끝에서 한 번 훑기(같은 앞 끝을 쓰는 무리의 뒤 끝 전부 · 재개형) — 그 길이 3배 문턱(sb)을 넘으면 T1440 타원 안에서는 못 찾은 길이다
-          const SS = _segSearch(job, g, t.s, M);
-          if (SS.ph !== 3) {
-            const left = budgetMs > 0 ? Math.max(0.5, budgetMs - (cpu() - c0)) : 0;
-            if (!J.multiStep(SS, left, job.head)) { job.q.unshift(t); return false; }
-            job.fs.runs++; job.fs.pops += SS.pops; job.fs.cpu += SS.cpu; job.fs.seg = (job.fs.seg | 0) + 1;
-          }
-          mid = SS.out.get(_gbId(g)) || null; if (mid && plen(mid) > sb) mid = null;
-          job.cache.set(ck, { mid, sb });
-        }
-        else { mid = sb > 0 ? J.routeTemp(piece, g.a.x, g.a.y, g.b.x, g.b.y, M, sb) : null; job.cache.set(ck, { mid, sb }); }
-        job.n.seg++; st.seg++;
-        let keep = g.pend;
-        if (!mid || mid.length < 2) st.segFail++;
-        else {
-          const dl = plen(mid); keep = [];
-          for (const m of g.pend) {
-            const nl = plen(m.pts) - _spanLen(m) + dl;
-            if (nl <= MULT * _base(m.key, m.pts)) { const mm = [g.a].concat(mid.slice(1, mid.length - 1), [g.b]); ok(m, t.s, _pullWin(_spliced(m, mm), m.i0 - 3, m.i0 + mm.length - 1 + 3, blk, e4), M); }
-            else keep.push(m);
-          }
-        }
-        if (job.fast) _fastQ(job, keep, t.s);   // ★[T1466] 켬 = 쌍 전체는 떠나는 마을마다 한 번 훑기
-        else for (let i = keep.length - 1; i >= 0; i--) if (!job.res.has(keep[i].key)) job.q.unshift({ k: 'full', m: keep[i], s: t.s });
-      } else if (t.k === 'full') {   // 걸음 1 · 2 — 쌍 전체 다시 구하기(3배 안)
-        const m = t.m; if (job.res.has(m.key)) continue;
-        const M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
-        job.n.full++; st.full++;
-        const base = _base(m.key, m.pts);
-        const e = J.ends(m.key);
-        if (t.s === 2 && m._f1 === null && e && !uIn(..._ellBox(e[0], e[1], e[2], e[3], MULT * base))) { job.n.same = (job.n.same | 0) + 1; if (m._f1raw) m._p2 = m._f1raw; st.fullFail++; next(m, t.s); continue; }   // 걸음 1 쌍 전체가 못 찾았고 그 타원에 U 없음 = 같은 답(걸음 5 는 그 길을 다시 쓴다)
-        let p2 = e ? J.routeTemp(piece, e[0], e[1], e[2], e[3], M, MULT * base) : null;
-        if (t.s === 1) { m._f1 = p2 && plen(p2) <= MULT * base ? p2 : null; m._f1raw = p2 || null; }
-        if (p2 && plen(p2) > MULT * base) { const pp = _pullWin(p2, 0, p2.length - 1, blk, e4); if (plen(pp) < plen(p2)) p2 = pp; }   // 문턱 위면 코스 격자 길을 당겨 본다(고쳐 잇기와 같은 자로)
-        if (t.s === 2 && p2) m._p2 = p2;   // 걸음 5 가 다시 쓴다(같은 막힘 · 그 길이 3배 상자 안에서 찾은 가장 짧은 길 — 없으면 걸음 5 가 상자 없이 다시 판다)
-        if (p2 && plen(p2) <= MULT * base) ok(m, t.s, p2, M);
-        else { st.fullFail++; next(m, t.s); }
-      } else if (t.k === 'mfull') {   // ★[T1466] 걸음 1 · 2 — 쌍 전체(떠나는 마을마다 한 번 훑기 · 재개형 — 몫이 다하면 이 일을 줄 머리에 되돌려 두고 나간다)
-        const m = t.m; if (job.res.has(m.key)) continue;
-        const M = MS[t.s], blk = blkOf(M), e4 = e4Of(M);
-        const SS = _fastSearch(job, m, t.s, M);
-        if (!SS) { job.n.full++; st.full++; st.fullFail++; next(m, t.s); continue; }
-        if (SS.ph !== 3) {
-          const left = budgetMs > 0 ? Math.max(0.5, budgetMs - (cpu() - c0)) : 0;
-          if (!J.multiStep(SS, left, job.head)) { job.q.unshift(t); return false; }
-          job.fs.runs++; job.fs.pops += SS.pops; job.fs.cpu += SS.cpu;
-        }
-        job.n.full++; st.full++;
-        const base = _base(m.key, m.pts), other = SS.vid === m.a ? m.b : m.a;
-        let p2 = SS.out.has(other) ? SS.out.get(other) : null;
-        if (t.s === 1) { m._f1 = p2 && plen(p2) <= MULT * base ? p2 : null; m._f1raw = p2 || null; }
-        if (p2 && plen(p2) > MULT * base) { const pp = _pullWin(p2, 0, p2.length - 1, blk, e4); if (plen(pp) < plen(p2)) p2 = pp; }   // = T1440 'full' 그 줄(문턱 위면 당겨 본다)
-        if (t.s === 2 && p2) m._p2 = p2;
-        if (p2 && plen(p2) <= MULT * base) { ok(m, t.s, p2, M); job.fs.keys.add(m.key); }
-        else { st.fullFail++; next(m, t.s); }
-      } else if (t.k === 'pin') {   // ★[T1470] 못 쌍 — 지금 길을 못에서 마디로 나누고, 조각에 닿는 마디만 그 걸음으로 다시 구한다(마디 두 끝 = 못 · 쌍 끝 · 3배 문턱 = 처음 길 × 3 − 나머지 마디)
-        const m = t.m; if (job.res.has(m.key)) continue;
-        const M = MS[t.s], r = _pinRoute(job, m, M, t, budgetMs > 0 ? Math.max(0.5, budgetMs - (cpu() - c0)) : 0);
-        if (r === 'wait') { job.q.unshift(t); return false; }
-        job.n.pin = (job.n.pin | 0) + 1; st.pin = (st.pin | 0) + 1;
-        if (r && plen(r) <= MULT * _base(m.key, m.ref)) { ok(m, t.s, r, M); job.pinOk = (job.pinOk | 0) + 1; }
-        else next(m, t.s);
-      } else if (t.k === 's3' || t.k === 's4') {   // 걸음 3 · 4 — 그 급 사유지를 나중 선포부터 내주게 한다(문턱을 좁혀 가장 적게)
-        const m = t.m; if (job.res.has(m.key)) continue;
-        const lvl = t.k === 's3' ? 2 : 3; job.n[t.k]++;
-        const cand = _claimCand(m, lvl), base = _base(m.key, m.pts), e = J.ends(m.key);
-        const a = m.pts[m.i0], b = m.pts[m.i1], ax = Math.floor(a.x / SZ), ay = Math.floor(a.y / SZ), bx = Math.floor(b.x / SZ), by = Math.floor(b.y / SZ);
-        let done = false;
-        for (const n of NEWEST) {
-          if (!cand.length || !e) break;
-          const k = Math.min(n, cand.length), ids = cand.slice(0, k).map((o) => o.id), mk = lvl + '|' + ids.slice().sort().join(',');
-          let M = job.Ms.get(mk);
-          if (!M) { const allow = new Set(ids); M = lvl === 2 ? { U: false, P2: allow, P3: null } : { U: false, P2: 'all', P3: allow }; job.Ms.set(mk, M); }   // 같은 허락 = 같은 물건(쌍끼리 판정 격자를 다시 안 비운다)
-          //   줄기 고쳐 잇기 먼저(그 걸음의 막힘 — 코스 격자가 못 보는 한 칸 틈도 · 같은 두 끝 · 같은 문턱 = 판정 안 메모)
-          const blk = blkOf(M), e4 = e4Of(M), ck = t.k + '|' + k + '|' + ax + ',' + ay + ',' + bx + ',' + by;
-          let cells = job.cache.get(ck);
-          if (cells === undefined) { cells = null; for (const pad of REPAIR_PAD) { cells = _fine(ax, ay, bx, by, blk, e8Of(e4), pad); if (cells) break; } job.cache.set(ck, cells); } else job.n.hit++;
-          if (cells) { const mid = _pull(cells, a, b, blk, e4); if (plen(m.pts) - _spanLen(m) + plen(mid) <= MULT * base) { ok(m, t.s, _pullWin(_spliced(m, mid), m.i0 - 3, m.i0 + mid.length - 1 + 3, blk, e4), M); done = true; break; } }
-          const p3 = J.routeTemp(piece, e[0], e[1], e[2], e[3], M, MULT * base);
-          if (p3 && plen(p3) <= MULT * base) { ok(m, t.s, p3, M); done = true; break; }
-          if (n >= cand.length) break;
-        }
-        if (!done) next(m, t.s);
-      } else if (t.k === 's5') {   // 걸음 5 — 포기하고 다시 찾는다: 3배 없이 가장 짧은 길(걸음 2 의 막힘 — 사유지 · 마을 것은 비킨다) · 없으면 그 쌍은 교역 0
-        const m = t.m; if (job.res.has(m.key)) continue;
-        job.n.s5++;
-        let p5 = m._p2;
-        if (p5 === undefined) { const e = J.ends(m.key); p5 = e ? J.routeTemp(piece, e[0], e[1], e[2], e[3], M2) : null; }
-        if (!p5) {   // 코스 격자가 못 보는 한 칸 틈 — 줄기 고쳐 잇기(걸음 2 막힘 · 상자 안)
-          const a = m.pts[m.i0], b = m.pts[m.i1], blk = blkOf(M2), e4 = e4Of(M2);
-          let cells = null; for (const pad of REPAIR_PAD) { cells = _fine(Math.floor(a.x / SZ), Math.floor(a.y / SZ), Math.floor(b.x / SZ), Math.floor(b.y / SZ), blk, e8Of(e4), pad); if (cells) break; }
-          if (cells) { const mid = _pull(cells, a, b, blk, e4); p5 = _pullWin(_spliced(m, mid), m.i0 - 3, m.i0 + mid.length - 1 + 3, blk, e4); }
-        }
-        ok(m, 5, p5 || null, M2);
+      if (!job.tg) {
+        if (!job.q.length) { job.verdict = job.fail.length ? 'yield' : 'protected'; job.phase = 'done'; break; }
+        if (did && over()) return false;
+        job.tt = job.q.shift(); job.tg = task(job.tt);
       }
-      } finally { job.tm[t.k] = (job.tm[t.k] || 0) + (cpu() - tc0); }   // 일 갈래마다 CPU(계측)
+      did++;
+      const t = job.tt, tc0 = cpu(); let r;
+      try { r = job.tg.next(); } finally { job.tm[t.k] = (job.tm[t.k] || 0) + (cpu() - tc0); }   // 일 갈래마다 CPU(계측)
+      if (!r.done) return false;   // 몫이 다했다 — 그 일은 다음 몫에 그 자리부터
+      job.tg = null; job.tt = null;
     }
     return job.phase === 'done';
   } finally {
@@ -746,6 +799,30 @@ function judgeStep(job, budgetMs) {
 }
 //   한 번에(예산 0) — 마을 시뮬의 터 고르기 · 하네스
 function judgeNow(piece, meta) { const j = judgeBegin(piece, meta); judgeStep(j, 0); return j; }
+//   ★[T1492] 낡은 판정을 다시 세운다 — 켬이면 바뀐 곳에 안 닿는 셈을 넘긴다(구조물 표가 바뀐 상자 · 사유지 표를 통째로 다시 세웠으면 아무것도 안 넘긴다):
+//     줄기 고쳐 잇기 칸 A* 답(그 상자 + 가장 큰 둘레) · 끊김 보기 답(걸음 1 · 2 물건만 — 그 두 끝 둘레 가장 큰 고치기 상자). 훑기 · 쌍 답은 다시(닿는 쌍이 바뀌었을 수 있다).
+//     닿은 쌍의 길만 바뀌었으면(표 판 그대로) 칸 A* · 끊김 보기 답은 다 넘긴다.
+function judgeRebegin(job) {
+  const j2 = judgeBegin(job.piece, job.meta);
+  if (!job.slice) return j2;
+  const B = job.sVer === j2.sVer ? [] : _chgSince(job.sVer);
+  if (!B) { st.rebeginAll = (st.rebeginAll | 0) + 1; return j2; }
+  const P0 = REPAIR_PAD[REPAIR_PAD.length - 1], F0 = FIX_PAD[FIX_PAD.length - 1];
+  let kept = 0;
+  for (const [k, v] of job.cache) {
+    const m = /^r([12])\|(-?\d+),(-?\d+),(-?\d+),(-?\d+)$/.exec(k); if (!m) continue;
+    const ax = +m[2], ay = +m[3], bx = +m[4], by = +m[5];
+    if (!_boxHit(B, Math.min(ax, bx) - P0, Math.min(ay, by) - P0, Math.max(ax, bx) + P0, Math.max(ay, by) + P0)) { j2.cache.set(k, v); kept++; }
+  }
+  if (job.fm) for (const [M, mm] of job.fm) {
+    if (M !== M1 && M !== M2) continue;
+    const n2 = new Map();
+    for (const [k, v] of mm) { const [ax, ay, bx, by] = k.split(',').map(Number); if (!_boxHit(B, Math.min(ax, bx) - F0, Math.min(ay, by) - F0, Math.max(ax, bx) + F0, Math.max(ay, by) + F0)) { n2.set(k, v); kept++; } }
+    if (n2.size) (j2.fm || (j2.fm = new Map())).set(M, n2);
+  }
+  st.rebegin = (st.rebegin | 0) + 1; st.rebeginKept = (st.rebeginKept | 0) + kept;
+  return j2;
+}
 //   낡았나 — 구조물 표가 바뀌었거나(판 번호) · 닿은 쌍의 길이 갈렸다(다른 쌍의 길이 새로 서는 것은 이 판정과 무관)
 function stale(job) {
   if (job.sVer !== S.ver) return true;
@@ -776,5 +853,6 @@ module.exports = {
   bindRoutes, rIndex, rUnindex, rClear, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
   firstUse, firstGet, firstSet, firstCount,
   bindJudge, judgeBegin, judgeStep, judgeNow, stale, staleMemo, stats, cpuList, fastFree, pinOf,
+  fixDoomedG, fixRouteG, judgeRebegin, drive: _drive, yo: _yo,   // ★[T1492] 끊어 도는 덩어리(마을 시뮬 한 번 훑기의 과녁마다 몸 칸 길) · 낡은 판정 다시 세우기
   _S: S, _R: R, _F: F, _st: st,
 };

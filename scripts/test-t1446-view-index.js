@@ -76,7 +76,8 @@ async function bootWorld() {
   const cu = await FB.waitUp(c, /central server up on/, { name: 'central' }); if (!cu.ok) return cu.why;
   for (const [zid, port] of [['hanbando', ZPORT], ['jungwon_n', NPORT]]) {
     const db = `/tmp/t1446-${zid}-${tag}.db`; try { fs.unlinkSync(db); } catch (e) {}
-    const z = boot(path.join(ROOT, 'server', 'zone.js'), { PORT: String(port), ZONE_ID: zid, DB_PATH: db, CENTRAL_URL: `http://localhost:${CPORT}`, ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0' });
+    const z = boot(path.join(ROOT, 'server', 'zone.js'), { PORT: String(port), ZONE_ID: zid, DB_PATH: db, CENTRAL_URL: `http://localhost:${CPORT}`, ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0',
+      T1493_ROAD_BOX: '0' });   // ★[T1529] 길 둘레(버림)가 켬 기본이 됐다 — 이 하네스는 welcome 에 존 전체 길(합성 45만 칸)을 넣고 클라 색인만 잰다: 서버가 그 칸을 모르니 둘레 밖으로 나가면 버리라고 보낸다(끔 전제를 박는다 · 둘레 · 버림은 test-t1493 · test-t1529)
     const zu = await FB.waitUp(z, /zone server up on/, { name: zid, capMs: 300000 }); if (!zu.ok) return zu.why;
   }
   return '';

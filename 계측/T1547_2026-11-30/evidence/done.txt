@@ -1,0 +1,15 @@
+mwA-1020 0 751
+mw-obs-1020 0 787
+mwD-1020 0 793
+off-obs-1020 0 651
+mw-obs-7 0 670
+mwD-7 0 672
+mwA-7 0 655
+mw-obs-42 0 637
+off-obs-7 0 667
+mwD-42 0 611
+mwA-42 0 610
+off-obs-42 0 688
+off-bare-1020 0 648
+off-bare-7 0 704
+off-bare-42 0 729

@@ -1,0 +1,122 @@
+##### test-t1535-trace.js #####
+결과: 24 통과 · 0 실패
+결과: 24 통과 · 0 실패
+  [소요] 10초
+  ✓ RC=0
+##### test-events.js #####
+  ✓ ㊻3b 전제: 하역 전 값이면 **문턱을 넘는다**(안 넘으면 아래 대조가 자명 통과다)  ×54.50 > ×1.90
+  ✓ ㊽a 전제: `consumeFood` 소스를 실제로 읽었고 머리 넷이 그 안에 글자로 있다(못 읽으면 아래가 자명 통과다)  본문 8119자
+  ✓ ㊽d ★자명 통과 금지ⓐ — **열셋째 이름을 넣으면 문다**: `mushroom` 은 사다리엔 있고 표엔 없다(13/13 이 되면 이 절이 거짓말이다)  표 12/13 · fromEcon 12/13
+=== 305건 중 PASS 305 · FAIL 0 ===
+  [소요] 166초
+  ✓ RC=0
+##### test-village-view.js #####
+  ✓ [자명 통과 금지] 촌장 말(`briefLine`)은 그대로 하게체 — 두 표가 실제로 다르다  새 움집이 하나 섰네.
+  ✓ [자명 통과 금지] 명부에 사람 · 빈자리 있는 일이 실제로 있다  9 · farmer,fisher,hunter,lumberjack,miner,mason,smith,armorsmith,tailor,forager,cook,warrior
+  ✓ [자명 통과 금지] 집 행위가 켜진 세계에 집터가 실제로 있다  단계 3
+결과: PASS 132 · FAIL 0
+  [소요] 23초
+  ✓ RC=0
+##### test-body-exit.js #####
+=== 49건 중 PASS 49 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-donate.js #####
+  ✓ 대조 — 게시판 납품 훅(`Onboarding.onDeliver`)은 같은 계량기를 1 올린다(자명 통과 금지)  1
+  ✓ [켬] ★`server/winter.js` 가 없다(불러도 못 찾는다)  false · MODULE_NOT_FOUND
+  ✓ [끔] ★`server/winter.js` 가 없다(불러도 못 찾는다)  false · MODULE_NOT_FOUND
+=== 42건 중 PASS 42 · FAIL 0 ===
+  [소요] 12초
+  ✓ RC=0
+##### test-membership.js #####
+⑩ ★이 하네스가 실패할 줄 아는가 — 일부러 틀린 것을 넣는다
+  ✓ 대조 — 같은 사람이 촌장이면 같은 `/인출 2` 가 곳간을 연다(자명 통과 금지)  2998 → 2996
+  ✓ 꺼낸 것이 로트 품목이다(아니면 아래는 자명 통과다)  food
+  ✓ ★⑪d5 자명 통과 금지 — 모르는 말은 **null** 이다(아무거나 안 준다)
+=== PASS 90 / FAIL 0 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-onboarding.js #####
+⑧ ★이 하네스가 실패할 줄 아는가 — 일부러 나쁜 도착 지점을 넣는다
+=== PASS 38 / FAIL 0 ===  (총 44초)
+  [소요] 45초
+  ✓ RC=0
+##### test-war-world.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 6개 지움(43 MB)
+[test] 🐂 교역로 A* 실패: 공격A↔방어B — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 소굴#9↔공격A — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 공격A↔소굴#9 — 실체 생략(econ은 그대로 진행)
+결과: 191 통과 / 0 실패
+  ✓ ⓑ 대조 — 옛 모양 문자열엔 같은 검사가 문다(자명 통과 아님)
+  ✓ ⓤ ★미끼① — 날을 바꾸면 자리가 바뀐다(씨가 실제로 날을 본다 · 위 칸은 자명 통과가 아니다)  날 400 hash 2902772331 · 날 451 hash 23927852
+  ✓ ⓤ ★미끼③ — 끝나기 전에 자르면 "끝났다"가 안 선다(판정이 상태를 본다 · 자명 통과 0)  300틱: 끝 undefined · 교전 0틱
+결과: 191 통과 / 0 실패
+  [소요] 180초
+  ✓ RC=0
+##### test-winter.js #####
+  ✓ ⑤c (자명 통과 방지) 같은 낱말 검사가 옛 판정 줄에선 **걸린다**
+  ✓ ⑦ 전제: 곡식 칸은 **비어 있다**(아래가 자명 통과가 아니다)  food 0
+  ✓ ⑦e ★자명 통과 금지 — 돌은 식량이 아니다
+=== 46건 중 PASS 46 · FAIL 0 ===
+  [소요] 16초
+  ✓ RC=0
+##### test-chron-icons.js #####
+★이 검사기가 실패할 줄 아는가 — 표에서 한 유형을 빼 본다
+  ✓ ② 전제: 서버 유형 표를 실제로 읽었다(빈 집합이면 아래가 자명 통과다)  22유형
+  ✓   ✓대조: 원문 표는 통과한다
+=== PASS 8 / FAIL 0 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-t1447-grudge.js #####
+결과: 47 통과 · 0 실패
+결과: 47 통과 · 0 실패
+  [소요] 15초
+  ✓ RC=0
+##### test-t1494-grudge-ui.js #####
+결과: 31 통과 · 0 실패
+결과: 31 통과 · 0 실패
+  [소요] 16초
+  ✓ RC=0
+##### test-t1520-punish-flow.js #####
+결과: 40 통과 · 0 실패
+결과: 40 통과 · 0 실패
+  [소요] 14초
+  ✓ RC=0
+##### test-move-soa.js #####
+  ✓ ② ★적중·실패 수까지 같다(메모가 같은 순서로 같은 칸을 채운다)  miss 39923/39923 = 39923/39923
+=== 결과: 287 PASS / 0 FAIL ===
+  ✓ ㉒ ① [자] 읽기만 판정이 멤버 쓰기·넣기를 문다(지역 대입은 통과)
+  ✓ ㉓ⓐ [자명 통과 금지] 차례만 뒤집은 가짜는 문다(같은 집합이어도)  길이 2
+  ✓ ㉓ⓓ [자명 통과 금지] 켬 갈래 차례를 뒤집은 사본은 문다  n2,pl,pl,n1
+=== 결과: 287 PASS / 0 FAIL ===
+  [소요] 55초
+  ✓ RC=0
+##### test-t1135-fuel-eq.js #####
+26 통과 · 0 실패
+  ✓ ② ★자명 통과 금지 — 수식 몫 0 마을이 켬이면 땔감 수요만큼 벤다  끔 0 → 켬 4
+  ✓ ⑤ ★자명 통과 금지 — k 16 이면 단계가 바뀐다  개암 400일 stump → mature · 참나무 3000일 stump → mature
+26 통과 · 0 실패
+  [소요] 1초
+  ✓ RC=0
+##### test-t1462-morale.js #####
+  ✓ ②b 팔마다 판이 바뀐다(지문이 끔과 다르다 — 손잡이가 실제로 문다 · 자명 통과 금지)  여덟 팔 다 다름
+=== 14/14 통과 ===
+  [소요] 33초
+  ✓ RC=0
+##### test-t1518-fuel-cold.js #####
+=== test-t1518-fuel-cold: 15 통과 / 0 실패 ===
+=== test-t1518-fuel-cold: 15 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-t1519-bridge-share.js #####
+=== 31건 중 PASS 31 · FAIL 0 ===
+  [소요] 3초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 18: test-t1535-trace.js test-events.js test-village-view.js test-body-exit.js test-donate.js test-membership.js test-onboarding.js test-war-world.js test-winter.js test-chron-icons.js test-t1447-grudge.js test-t1494-grudge-ui.js test-t1520-punish-flow.js test-move-soa.js test-t1135-fuel-eq.js test-t1462-morale.js test-t1518-fuel-cold.js test-t1519-bridge-share.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-war-world.js 180 · test-events.js 166 · test-move-soa.js 55 · test-onboarding.js 45 · test-t1462-morale.js 33 · test-village-view.js 23 · test-t1494-grudge-ui.js 16 · test-winter.js 16 · test-t1447-grudge.js 15 · test-t1520-punish-flow.js 14
+  걸린 시간 합: 하네스 594초 · 러너 전체 610초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 2번 × 8초 · 건넘 17번(앞 판이 남긴 아이 없음)
