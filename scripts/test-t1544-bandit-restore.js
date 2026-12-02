@@ -13,7 +13,7 @@
 //   ① 정적 — `T1438_DECAY` 선언이 부팅 `Bandits.init()` 줄보다 앞 · 자가 그 이름을 후보로 안 든다(자는 살아 있다: 종전 꼴 글자를 주면 후보로 든다)
 //   ② 켬 — 길목으로 걷는 중(날 402)에 저장 → 몸을 다 지우고(다시 뜸) → 운영 복원 · 부팅 줄: 몸 수 · pid · 자리 · HP · 짐 · 단 결속 · 걷던 길 · 결정 차례가 그대로 ·
 //        은거지 건물(모닥불 · 짐 더미) 수가 그대로(두 번 0) · 그 뒤 날도 판이 돈다(만남까지)
-//   ③ 끔 — 저장 줄에 `t1544` 칸 0(종전 바이트 꼴) · 다시 뜨면 종전 길(몸을 새로 세운다 — 자리가 바뀜 = 고친 줄이 무는 자리)
+//   ③ 끔(`'0'`) — 저장 줄에 `t1544` 칸 0(종전 바이트 꼴) · 다시 뜨면 종전 길(몸을 새로 세운다 — 자리가 바뀜 = 고친 줄이 무는 자리)
 //   ④ 옛 저장(켬 · `t1544` 칸 없는 줄) — 종전 길로 서고 그 뒤 저장부터 몸 줄을 싣는다
 //   미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언): 선언보다 먼저 읽는 사본(정적) · 도적 몸을 다시 세우는 사본 · 은거지 건물이 두 번 서는 사본 · 끔에서 칸이 다른 사본
 // 실행: node scripts/test-t1544-bandit-restore.js
@@ -115,7 +115,7 @@ function checks(bait) {
   L.push(['①', !S.err && S.decl > 0 && S.decl < S.init && !S.hit && !!S.old,
     '① 정적 — `T1438_DECAY` 선언이 부팅 `Bandits.init()` 줄보다 앞 · 자 `t1544-tdz-scan` 이 후보로 안 든다(종전 꼴 글자를 주면 든다 — 자가 산다)', short({ decl: S.decl, init: S.init, hit: S.hit, old: S.old && S.old.chain.slice(0, 3), err: S.err })]);
   const bk = bait && bait.f === BF ? Object.keys(BAITS).find((k) => BAITS[k] === bait) : null;
-  const on = child({ T1544_BANDIT_SAVE: '1' }, bk), off = child({}, bk), old = child({ T1544_BANDIT_SAVE: '1', T1544H_OLD: '1' }, bk), base = child({ T1544_BANDIT_SAVE: '1', T1544H_NOREBOOT: '1' }, bk);
+  const on = child({ T1544_BANDIT_SAVE: '1' }, bk), off = child({ T1544_BANDIT_SAVE: '0' }, bk)   // ★[T1552] 켬 기본 — 끔은 `'0'` 을 박아야 한다(env 없음 = 켬), old = child({ T1544_BANDIT_SAVE: '1', T1544H_OLD: '1' }, bk), base = child({ T1544_BANDIT_SAVE: '1', T1544H_NOREBOOT: '1' }, bk);
   const bad = [on, off, old].find((x) => x.err || !x.R || !x.R.before) || (base.err ? base : null);
   if (bad) { L.push(['0', false, '[전제] 아이 판이 돌았다', short(bad.err || bad)]); return L; }
   const R = on.R, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

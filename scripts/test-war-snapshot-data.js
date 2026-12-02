@@ -31,16 +31,16 @@ if(process.argv[2]==='--pending'){
  }
  console.log(JSON.stringify({pending:true,typed,ghost,heapNodes:heap.open.n,initialPops:heap.pops,continuationCalls:loops}));process.exit(0);
 }
-check('미끼 · 바꾼 자리: default OFF and nonliteral flags preserve canonical saved bytes',()=>{
+check('미끼 · 바꾼 자리: [T1552] default ON (unset = empty = non-0 = ON) and only literal 0 preserves canonical saved bytes',()=>{
  const fs=require('fs'),path=require('path'),dir=require('./lib-tmp').dir('war_snapshot_off');
  try {
-  const bytes=[];for(const flag of [undefined,'0','true','1']){
+  const bytes=[];for(const flag of [undefined,'0','true','1','']){
    const env={...process.env};if(flag===undefined)delete env.T1517_WAR_SNAP;else env.T1517_WAR_SNAP=flag;
    const file=path.join(dir,String(bytes.length)+'.json'),r=cp.spawnSync(process.execPath,[path.join(__dirname,'war-snapshot-off-child.js'),file],{env,encoding:'utf8',timeout:30000});
    assert.strictEqual(r.status,0,r.stderr);bytes.push(fs.readFileSync(file));
   }
-  const legacyEnv={...process.env,T1497_WAR_SNAP:'1'};delete legacyEnv.T1517_WAR_SNAP;const aliasFile=path.join(dir,'ignored-old-flag.json');const alias=cp.spawnSync(process.execPath,[path.join(__dirname,'war-snapshot-off-child.js'),aliasFile],{env:legacyEnv,encoding:'utf8',timeout:30000});assert.strictEqual(alias.status,0,alias.stderr);assert(fs.readFileSync(aliasFile).equals(bytes[1]),'T1497_WAR_SNAP must not be an alias');
-  assert(bytes[0].equals(bytes[1]),'unset must preserve explicit OFF canonical bytes');assert(bytes[2].equals(bytes[1]),'true is not literal 1');assert(!bytes[3].equals(bytes[1]),'active native war must expose an ON checkpoint');
+  const legacyEnv={...process.env,T1497_WAR_SNAP:'1'};delete legacyEnv.T1517_WAR_SNAP;const aliasFile=path.join(dir,'ignored-old-flag.json');const alias=cp.spawnSync(process.execPath,[path.join(__dirname,'war-snapshot-off-child.js'),aliasFile],{env:legacyEnv,encoding:'utf8',timeout:30000});assert.strictEqual(alias.status,0,alias.stderr);assert(fs.readFileSync(aliasFile).equals(bytes[0]),'T1497_WAR_SNAP must not be an alias (stays the unset default = ON)');
+  assert(bytes[0].equals(bytes[3]),'unset must equal explicit ON bytes');assert(bytes[2].equals(bytes[3])&&bytes[4].equals(bytes[3]),'only literal 0 turns it off');assert(!bytes[0].equals(bytes[1]),'unset (ON) must expose an ON checkpoint that literal 0 does not');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 check('no-war 10-day native host fixture has identical OFF/ON saved bytes',()=>{
