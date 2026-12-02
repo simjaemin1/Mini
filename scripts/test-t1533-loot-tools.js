@@ -30,7 +30,7 @@ const BAITS = {
   vanish: { at: ['      if (n >= 1 && H.t1459Ground) {', '      if (n >= 1 && H.t1459Ground && !n) {   /* 미끼 ⓑ — 두고 간 것이 사라진다 */'] },
   noWear: { at: ['a.tool = t1; st.wear += t0 - t1;', 'a.tool = t0; st.wear += t0 - t1;   /* 미끼 ⓒ — 도구가 안 닳는다 */'] },
   mint: { at: ['const t0 = +a.tool, t1 = Math.max(0, t0 - h * _t1533Wear());', 'const t0 = +a.tool, t1 = Math.max(1, t0 - h * _t1533Wear());   /* 미끼 ⓓ — 닳아도 하나를 새로 만들어 준다 */'] },
-  offDiff: { at: ["process.env.T1533_LOOT_TOOLS === '1';", "process.env.T1533_LOOT_TOOLS !== '0';   /* 미끼 ⓔ — 끔에서도 켠 갈래 */"] },
+  offDiff: { at: ["String(process.env.T1533_LOOT_TOOLS || '') : '';", "String(process.env.T1533_LOOT_TOOLS || '1') : '';   /* 미끼 ⓔ — 끔에서도 켠 갈래 */"] },
   fixed: { at: ['const W = _t1533Per(), q = sz * W.per, st = _t1533St();', 'const W = _t1533Per(), q = sz * 1, st = _t1533St();   /* 미끼 ⓕ — 석기 수를 박는다 */'] },
   bronze: { at: ['const a = g.arms || (g.arms = {}); a.tool = (+a.tool || 0) + q;', 'const a = g.arms || (g.arms = {}); a.tool = (+a.tool || 0) + q; a.bronze_tool = (+a.bronze_tool || 0) + sz;   /* 미끼 ⓖ — 청동을 쥐고 온다 */'] },
   noTake: { at: ['  const R = H.t1533Hunt(g.camp.cx, g.camp.cy, acc);', '  const R = { vid: 0, took: 0, kills: 0 };   /* 미끼 ⓗ — 사냥이 마을 사냥터를 안 깎는다 */'] },
