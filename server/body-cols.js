@@ -14,6 +14,15 @@
 'use strict';
 const MODE = (typeof process !== 'undefined' && process.env && process.env.T1145_XY_COLS || '').trim();
 const ON = MODE === '1' || MODE === 'verify', VERIFY = MODE === 'verify';
+// ★★[T1554 2026-12-03 · S4] **자리 쓰기 문 하나** — 몸 x · y 를 쓰는 자리(존 · 생활층 · 전쟁 판 · 전쟁 되살림 — 보고 T1554 §1 전수 표)는 `DOOR` 면 이 파일의 `w` · `wx` · `wy` 를 지난다.
+//   `DOOR` = T1145 켬(열이 정본 — 종전 그대로) **또는** 깬 몸 줄 ③(`T1498_AWAKE` ≥ 3 — 잠든 몸 거름의 깨움 문). 둘 다 끔이면 쓰기 자리는 종전 글자(`p.x = …`) 그대로 돈다.
+//   깨움 — `onWrite(fn)` 로 존이 건 함수를 쓰기 **뒤**에 부른다(몸 하나 · 같은 몸이 잇달아 쓰이면 한 번 — `wx` 뒤 `wy`). 건 함수가 없으면(T1145 만 켬) 종전 쓰기 길 그대로.
+//   ⚠열(`_t1145S`)은 T1145 켬일 때만 몸에 붙는다 — `DOOR` 만 켬이면 `s` 가 없어 몸 칸에만 쓴다(같은 수 · 같은 차례).
+const _AWR = (typeof process !== 'undefined' && process.env && process.env.T1498_AWAKE || '').trim();
+const DOOR = ON || (/^[3-4]v?$/.test(_AWR));
+let _wk = null, _wl = null;   // 깨움 함수 · 마지막으로 깨운 몸(잇단 쓰기 한 번)
+function onWrite(fn) { _wk = fn || null; _wl = null; }
+function wakeReset() { _wl = null; }   // 깨움을 받은 쪽이 줄을 비운 뒤(다음 쓰기는 다시 깨운다)
 const C = { X: new Float64Array(0), Y: new Float64Array(0), n: 0 };   // 열 둘 · 쓴 칸 수(높은 물) — 키울 때 `C.X` · `C.Y` 가 새 배열로 바뀐다(읽는 쪽은 늘 `C.X[s]`)
 const own = [];    // 칸 → 몸(빈 칸 = undefined)
 const free = [];   // 돌려받은 칸(나중에 돌려준 칸 먼저 — 정해진 차례)
@@ -41,9 +50,9 @@ function release(p) {
   p._t1145S = -1;
 }
 // 쓰기 길 하나 — 열(정본) · 거울
-function w(p, x, y) { const s = p._t1145S; if (s >= 0) { C.X[s] = x; C.Y[s] = y; } p.x = x; p.y = y; }
-function wx(p, x) { const s = p._t1145S; if (s >= 0) C.X[s] = x; p.x = x; }
-function wy(p, y) { const s = p._t1145S; if (s >= 0) C.Y[s] = y; p.y = y; }
+function w(p, x, y) { const s = p._t1145S; if (s >= 0) { C.X[s] = x; C.Y[s] = y; } p.x = x; p.y = y; if (_wk !== null && p !== _wl) { _wl = p; _wk(p); } }   // ★[T1554] 쓰기 뒤 깨움(건 함수가 있을 때만)
+function wx(p, x) { const s = p._t1145S; if (s >= 0) C.X[s] = x; p.x = x; if (_wk !== null && p !== _wl) { _wl = p; _wk(p); } }
+function wy(p, y) { const s = p._t1145S; if (s >= 0) C.Y[s] = y; p.y = y; if (_wk !== null && p !== _wl) { _wl = p; _wk(p); } }
 // `players` 지도의 넣기 · 빼기에 칸을 묶는다(켬일 때만 존이 부른다) — 빼면 돌려주고 · 돌려준 몸을 다시 넣으면 다시 받는다
 function bindMap(M) {
   const mget = Map.prototype.get, mset = Map.prototype.set, mdel = Map.prototype.delete, mclr = Map.prototype.clear;
@@ -74,4 +83,4 @@ function perf(reset) {
   if (reset) { stat.ticks = 0; stat.checks = 0; stat.bad = 0; stat.stale = 0; stat.noSlot = 0; stat.ex.length = 0; }
   return o;
 }
-module.exports = { ON, VERIFY, MODE, C, own, alloc, release, w, wx, wy, bindMap, check, perf };
+module.exports = { ON, VERIFY, MODE, DOOR, C, own, alloc, release, w, wx, wy, onWrite, wakeReset, bindMap, check, perf };

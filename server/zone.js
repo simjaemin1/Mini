@@ -72,6 +72,7 @@ const Wildlife = require('./wildlife'); // §4-4 동물 AI 블록(마을실험�
 //   거울(몸 x · y 칸)은 아직 안 옮긴 읽기 자리 몫으로 같은 수를 든다(설계 `설계/설계_T1145_몸열_정본.md`). 새 수 0 · 판정 0.
 const BC = require('./body-cols');
 const T1145_XY_COLS = BC.ON, _xyC = BC.C;
+const T1554_W = BC.DOOR;   // ★[T1554] 자리 쓰기 문 — 몸 x · y 쓰기 자리는 `BC.DOOR`(T1145 켬 또는 깬 몸 줄 ③)이면 쓰기 길(`BC.w` — 깨움 문) · 끔 = 종전 글자(읽기 자리는 `T1145_XY_COLS` 그대로)
 function _xyX(p) { const s = p._t1145S; return s >= 0 ? _xyC.X[s] : p.x; }   // 열(칸이 없는 몸 = 사람 · 돌려준 몸은 몸 칸)
 function _xyY(p) { const s = p._t1145S; return s >= 0 ? _xyC.Y[s] : p.y; }
 // ★★[2026-08-26 재민 확정] `ENABLE_WILDLIFE=0` 의 뜻 = **적대 개체 전부 OFF**.
@@ -1545,6 +1546,29 @@ function _t774Act(p, i) {
   _t774Stat.miss++; return isPositionActive(p.x, p.y);
 }
 let _t774I = 0;   // 뒤 문이 도는 슬롯 번호(그 문 머리에서 0)
+// ★[T1554] 잠든 몸 거름 상태 — `ok` 몸 전부를 본 판이 칸 번호표를 지었다 · `wv` 그때의 players 쓰기 판 · `src` 잠 표가 선 활성 집합 객체 · `SI` players 차례 번호 → 몸 칸(없으면 −1)
+const _zS = { ok: false, wv: 0, src: null, SI: [] };
+function _zVerify(S) {   // 종전 길(players 전부 · 술어)로 다시 셈 — 칸 · 활성 · 열 · 나무 항목 차례가 같은가 · 잠든 몸이 정말 활성 밖 주민인가
+  AW.st.zv++; const cs = chunkManager.chunkSize; let i = 0, j = 0;
+  const bad = (w, p) => { AW.st.zvbad++; AW._vbad('z' + w, (p && p.pid) + ' @' + i); };
+  for (const p of players.values()) {
+    const cx = Math.floor(p.x / cs), cy = Math.floor(p.y / cs), act = activeChunkKeys.has(chunkManager.keyOf(cx, cy));
+    if (S.ref[i] !== p) bad('ref', p);
+    else { if (!Object.is(S.cx[i], cx) || !Object.is(S.cy[i], cy)) bad('cell', p); if (S.act[i] !== act) bad('act', p); if (T774_ACTIVE_COL && (!Object.is(_t774X[i], p.x) || !Object.is(_t774Y[i], p.y))) bad('col', p); }
+    const s = _zS.SI[i]; if (s >= 0 && AW.Z.a[s] && !(p.isNpc && !p.canadiaVillage && !act)) bad('sleep', p);
+    i++;
+    if (p.isNpc && !p.canadiaVillage && !act) continue;
+    const e = S.pl[j++]; if (!e || e.ref !== p || !Object.is(e.x, p.x) || !Object.is(e.y, p.y)) bad('qt', p);
+  }
+  if (i !== S.ref.length) bad('n', null);
+  if (j !== S.pl.length) bad('qtN', null);
+}
+function _zSepV(pid) {   // 밀기에서 건넌 몸 — 종전 글자도 건넜을까
+  const p = players.get(pid);
+  if (!p || p.hp <= 0 || p.handingOff) return;
+  if (!p.canadiaVillage && !isPositionActive(p.x, p.y)) return;
+  AW.st.zvbad++; AW._vbad('zsep', pid);
+}
 function _rebuildSpatialInc(nowIT, W, H) {
   const S = _spInc;
   // ── 활성 청크 집합이 **순서까지** 지난 판과 같은가(같으면 몸마다 청크만 보면 된다)
@@ -1554,6 +1578,28 @@ function _rebuildSpatialInc(nowIT, W, H) {
   const cs = chunkManager.chunkSize;
   // ── 주민 — 한 바퀴에 입력 타임아웃 · 활성 여부(캐시) · 나무 유지 판정
   let ok = qtPlayers instanceof QuadtreeInc, j = 0, i = 0;
+  // ★★[T1554 ② 본체] 깬 몸 줄 ③(`T1498_AWAKE` ≥ 3) — 잠든 몸(지난 판에 활성 밖 주민 · 그 뒤 자리 쓰기 0)은 건넌다.
+  //   빠른 길의 조건 = 활성 집합 글자가 같고(`keysSame`) · players 쓰기가 없었고(`AW.wver`) · 지난 판이 칸 번호표(`SI`)를 지었다 ⇒ 몸 차례 = `S.ref` 차례.
+  //   건넌 몸은 이 판의 값이 지난 판 값과 같다(같은 자리 · 같은 집합 = 같은 청크 = 같은 활성 답 · 열 x · y 같음 · 나무에 안 든다) ⇒ 같은 답.
+  if (T1554_Z) AW.drain(BC);   // 쓰기 문이 모은 몸을 깨운다(이 판 앞에 자리가 바뀐 몸)
+  const _zf = T1554_Z && keysSame && _zS.ok && _zS.wv === AW.wver();
+  if (_zf) {
+    const R = S.ref, N = R.length, Za = AW.Z.a, SI = _zS.SI; AW.st.zfast++;
+    for (i = 0; i < N; i++) {
+      const s = SI[i];
+      if (s >= 0 && Za[s]) { AW.st.zskip++; continue; }   // 잠든 몸
+      const p = R[i];
+      if (nowIT !== undefined) _inputTOStep(p, nowIT);
+      const cx = Math.floor(p.x / cs), cy = Math.floor(p.y / cs);
+      let act;
+      if (S.cx[i] === cx && S.cy[i] === cy) act = S.act[i];
+      else { act = activeChunkKeys.has(chunkManager.keyOf(cx, cy)); S.cx[i] = cx; S.cy[i] = cy; S.act[i] = act; }
+      if (T774_ACTIVE_COL) _t774Put(i, p);
+      if (p.isNpc && !p.canadiaVillage && !act) { if (s >= 0) Za[s] = 1; continue; }   // 이번 판에 잠든다(다음 판부터 건넘)
+      if (ok && !_spKeep(qtPlayers, S.pl, j, p, p.x, p.y)) ok = false;
+      j++;
+    }
+  } else
   for (const p of players.values()) {
     if (nowIT !== undefined) _inputTOStep(p, nowIT);   // ★[T385] 앞 묶음 — 입력 타임아웃
     const cx = Math.floor(p.x / cs), cy = Math.floor(p.y / cs);
@@ -1561,6 +1607,7 @@ function _rebuildSpatialInc(nowIT, W, H) {
     if (keysSame && S.ref[i] === p && S.cx[i] === cx && S.cy[i] === cy) act = S.act[i];
     else { act = activeChunkKeys.has(chunkManager.keyOf(cx, cy)); S.ref[i] = p; S.cx[i] = cx; S.cy[i] = cy; S.act[i] = act; }   // = isPositionActive(p.x, p.y)
     if (T774_ACTIVE_COL) _t774Put(i, p);   // ★[T774] 그 몸의 x · y(이 판 값) — 뒤 문이 "그 뒤 안 움직였나"를 본다
+    if (T1554_Z) { const s = SS.slot(p.pid), s1 = (s >= 0 && SS.own[s] === p) ? s : -1; _zS.SI[i] = s1; if (s1 >= 0) AW.sleep(s1, (p.isNpc && !p.canadiaVillage && !act) ? 1 : 0); }   // ★[T1554] 칸 번호표 · 잠 표(몸 전부를 본 판)
     i++;
     if (p.isNpc && !p.canadiaVillage && !act) continue;
     if (ok && !_spKeep(qtPlayers, S.pl, j, p, p.x, p.y)) ok = false;
@@ -1568,7 +1615,18 @@ function _rebuildSpatialInc(nowIT, W, H) {
   }
   if (i < S.ref.length) { S.ref.length = i; S.cx.length = i; S.cy.length = i; S.act.length = i; }
   if (T774_ACTIVE_COL) { _t774N = i; _t774Src = activeChunkKeys; }
+  if (T1554_Z) { if (!_zf) { _zS.SI.length = i; _zS.ok = true; _zS.wv = AW.wver(); AW.st.zfull++; } _zS.src = activeChunkKeys; }   // ★[T1554] 이 판의 잠 표가 선 집합(밀기가 같은 객체인가만 본다)
   if (ok && j !== S.pl.length) ok = false;
+  if (!ok && _zf) {   // ★[T1554] 통째로 — 같은 차례(`S.ref` = players 차례) · 잠든 몸은 활성 밖 주민이라 종전 고리도 건넌다
+    qtPlayers = new QuadtreeInc(0, 0, W, H); S.pl = []; const R = S.ref, N = R.length, Za = AW.Z.a, SI = _zS.SI;
+    for (let ii = 0; ii < N; ii++) {
+      const s = SI[ii]; if (s >= 0 && Za[s]) continue;
+      const p = R[ii];
+      if (p.isNpc && !p.canadiaVillage && !S.act[ii]) continue;
+      const e = { x: p.x, y: p.y, ref: p }; qtPlayers.insert(e); S.pl.push(e);
+    }
+    S.rebuilt.pl++;
+  } else
   if (!ok) {   // 통째로 — 종전과 같은 차례(활성 여부는 위에서 이번 판 값으로 적어 두었다)
     qtPlayers = new QuadtreeInc(0, 0, W, H); S.pl = []; let ii = 0;
     for (const p of players.values()) {
@@ -1578,6 +1636,7 @@ function _rebuildSpatialInc(nowIT, W, H) {
     }
     S.rebuilt.pl++;
   } else S.kept.pl++;
+  if (T1554_ZV) _zVerify(S);   // ★[T1554] verify — 종전 길로 다시 셈해 견줌(행동 = 빠른 길)
   // ── 몹 — 전부 넣는다(종전 그대로)
   ok = qtMobs instanceof QuadtreeInc; j = 0;
   for (const m of mobs.values()) { if (ok && !_spKeep(qtMobs, S.mob, j, m, m.x, m.y)) { ok = false; break; } j++; }
@@ -5496,6 +5555,25 @@ function sepNpcs(dt) {
     G = _sepG; movers = _sepMovers; movers.length = 0;
   } else { G = new Map(); movers = []; }
   const gkey = (x, y) => ((x / SEP_BK) | 0) * 100000 + ((y / SEP_BK) | 0) + 5000000;
+  // ★★[T1554 ② 본체] 깬 몸 줄 ③ — 잠든 몸(공간 색인이 이 틱 머리에 활성 밖 주민으로 적고 그 뒤 자리 쓰기 0)은 몸을 열지 않고 건넌다.
+  //   조건 = 색인 때의 활성 집합 객체 그대로 · players 쓰기 0(색인 뒤) · 그 칸 몸 = players 의 그 pid 몸(`GN` 0). 고리는 `npcs` 거울(넣은 차례 = Set 차례 · T1348 ⓐ).
+  if (T1554_Z) AW.drain(BC);   // 색인 뒤 이 틱에 자리가 바뀐 몸(걸음 · 캐러밴 · 대형 …)을 깨운다
+  if (T1554_Z && _zS.ok && activeChunkKeys === _zS.src && _zS.wv === AW.wver()) {
+    const P = npcs.P, Sx = npcs.S, own = SS.own, GN = SS.A.GN, Za = AW.Z.a; AW.st.sfast++;
+    for (let i = 0; i < P.length; i++) {
+      const pid = P[i]; if (pid === undefined) continue;
+      let s = Sx[i]; if (s < 0 || own[s] === null) { s = SS.slot(pid); Sx[i] = s; }
+      if (s >= 0 && s < Za.length && Za[s] && GN[s] === 0) { AW.st.sskip++; if (T1554_ZV) _zSepV(pid); continue; }   // 잠든 몸 — 종전 셋째 `continue` 갈래
+      const p = players.get(pid);
+      if (!p || p.hp <= 0 || p.handingOff) continue;
+      if (!p.canadiaVillage && !isPositionActive(p.x, p.y)) continue;   // dormant 스킵(비용·기존 정지 규약 동일)
+      const k = gkey(p.x, p.y);
+      if (T676_STAMP) _sepPut(G, k, p);
+      else { const c = G.get(k); c ? c.push(p) : G.set(k, [p]); }
+      if (p.simCaravan || p.simWar) continue;   // 단일 작성자 계약 — 고정체로만 참여
+      movers.push(p);
+    }
+  } else
   for (const pid of npcs) {
     const p = players.get(pid);
     if (!p || p.hp <= 0 || p.handingOff) continue;
@@ -5536,8 +5614,8 @@ function sepNpcs(dt) {
     const pf = p.floor || 0;
     const nx = p.x + mx, ny = p.y + my;
     if (T1322_PF) _t1322Touch(p);   // ★[T1322] 몸을 옮기기 전 — 첫 거름 표를 내린다(미룬 도장 = 옮기기 전 자리)
-    if (!isTerrainBlockedLocal(nx, p.y) && !isBlockedByWall(nx, p.y, p.x, p.y, pf)) { if (T1145_XY_COLS) BC.wx(p, nx); else p.x = nx; }   // 물·벽 변으로는 안 밀림(성분별 취소) · ★[T1145] 켬 = 쓰기 길
-    if (!isTerrainBlockedLocal(p.x, ny) && !isBlockedByWall(p.x, ny, p.x, p.y, pf)) { if (T1145_XY_COLS) BC.wy(p, ny); else p.y = ny; }
+    if (!isTerrainBlockedLocal(nx, p.y) && !isBlockedByWall(nx, p.y, p.x, p.y, pf)) { if (T1554_W) BC.wx(p, nx); else p.x = nx; }   // 물·벽 변으로는 안 밀림(성분별 취소) · ★[T1145] 켬 = 쓰기 길
+    if (!isTerrainBlockedLocal(p.x, ny) && !isBlockedByWall(p.x, ny, p.x, p.y, pf)) { if (T1554_W) BC.wy(p, ny); else p.y = ny; }
   }
 }
 
@@ -5710,7 +5788,7 @@ if (_T1241) global.__t1241Stat = _desStat;
 const _desTmp = {};
 const _DES_WALK = new Set(['출근', '귀가', '취침', '휴식']);
 let _desSch = null;
-function _desPut(npc, x, y) { if (T1145_XY_COLS) BC.w(npc, x, y); else { npc.x = x; npc.y = y; } }
+function _desPut(npc, x, y) { if (T1554_W) BC.w(npc, x, y); else { npc.x = x; npc.y = y; } }
 function _desNext(npc, now, target) { return _DES.nextPhaseAt(now, WORLD.worldEpoch, WORLD.dayLengthMs, npc.simLonOff || 0, target) + 1; }   // +1ms — 문턱을 넘은 첫 틱
 function _desSpeed(x, y) {   // 그 자리 걸음 빠르기 px/s — `followNpcPath`(MOVE_SPEED × 배회 배율) × 이동 문의 칸 배율(답압 길 등급 · 개울)
   const cx = Math.floor(x / 32), cy = Math.floor(y / 32);
@@ -9073,7 +9151,7 @@ async function _acceptConnection(ws, req, C) {
   //   **몸의 상태만** 가져온다 — 신원·사회 정보(playerId·tribe·home)는 central 이 정본이다.
   //   여기서 가져오지 않으면 그 값들은 "마지막 저장" 시점으로 되돌아간다.
   if (_takeover) {
-    if (T1145_XY_COLS) BC.w(player, _takeover.x, _takeover.y); else { player.x = _takeover.x; player.y = _takeover.y; }   // ★[T1145] 켬 = 쓰기 길
+    if (T1554_W) BC.w(player, _takeover.x, _takeover.y); else { player.x = _takeover.x; player.y = _takeover.y; }   // ★[T1145] 켬 = 쓰기 길
     player.floor = _takeover.floor || 0;
     player.inventory = _takeover.inventory || player.inventory;
   }
@@ -9520,7 +9598,7 @@ function handlePlayerInput(player, raw) {
       send(ws, { type: 'notice', text: '강·바다 위로는 텔레포트할 수 없습니다.' });
       return;
     }
-    if (T1145_XY_COLS) BC.w(player, tx, ty);   // ★[T1145] 켬 = 쓰기 길
+    if (T1554_W) BC.w(player, tx, ty);   // ★[T1145] 켬 = 쓰기 길
     else {
     player.x = tx;
     player.y = ty;
@@ -15217,9 +15295,9 @@ function tryBuild(player, type, floor = 0, side = null, atX, atY, dir = null) {
     if (d <= 160) {
       // 임시로 player.x/y override → tryBuild 본문은 player.x/y로 cell 계산
       const oldX = player.x, oldY = player.y;
-      if (T1145_XY_COLS) BC.w(player, atX, atY); else { player.x = atX; player.y = atY; }   // ★[T1145] 켬 = 쓰기 길(되돌림도)
+      if (T1554_W) BC.w(player, atX, atY); else { player.x = atX; player.y = atY; }   // ★[T1145] 켬 = 쓰기 길(되돌림도)
       try { _tryBuildAt(player, type, floor, side, dir); }
-      finally { if (T1145_XY_COLS) BC.w(player, oldX, oldY); else { player.x = oldX; player.y = oldY; } }
+      finally { if (T1554_W) BC.w(player, oldX, oldY); else { player.x = oldX; player.y = oldY; } }
       return;
     }
   }
@@ -16299,9 +16377,9 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
     const d = Math.hypot(opts.atX - player.x, opts.atY - player.y);
     if (d <= 160) {
       const _ox = player.x, _oy = player.y;
-      if (T1145_XY_COLS) BC.w(player, opts.atX, opts.atY); else { player.x = opts.atX; player.y = opts.atY; }   // ★[T1145] 켬 = 쓰기 길(되돌림도)
+      if (T1554_W) BC.w(player, opts.atX, opts.atY); else { player.x = opts.atX; player.y = opts.atY; }   // ★[T1145] 켬 = 쓰기 길(되돌림도)
       try { return _tryBuildAt(player, type, floor, side, dir, { skipCost }); }
-      finally { if (T1145_XY_COLS) BC.w(player, _ox, _oy); else { player.x = _ox; player.y = _oy; } }
+      finally { if (T1554_W) BC.w(player, _ox, _oy); else { player.x = _ox; player.y = _oy; } }
     } else {
       send(player.ws, { type: 'notice', text: '너무 멉니다' }); return false;
     }
@@ -19171,7 +19249,7 @@ function damagePlayer(p, dmg, source) {
         if (!players.has(p.pid)) return;
         setHp(p, p.maxHp, 'respawn');   // ★[T109] 바로 아래 `player_respawn` 이 이미 알린다 — 조용하다
         if (T1322_PF && p.isNpc) _t1322Touch(p);   // ★[T1322]
-        if (T1145_XY_COLS) BC.w(p, respawnX, respawnY); else { p.x = respawnX; p.y = respawnY; }   // ★[T1145] 켬 = 쓰기 길
+        if (T1554_W) BC.w(p, respawnX, respawnY); else { p.x = respawnX; p.y = respawnY; }   // ★[T1145] 켬 = 쓰기 길
         p.vx = 0; p.vy = 0;
         p.hunger = HUNGER_MAX; p.thirst = THIRST_MAX;
         for (const m of mobs.values()) if (m.aggroTarget === p.pid) m.aggroTarget = null;
@@ -19588,7 +19666,7 @@ function _wakeUp(p, x, y, hpFrac, msg) {
   Body.ensure(p).hpDebt = 0;            // ★누워 있는 동안 쌓인 극단 빚을 지우고 일어난다(T44 와의 접점)
   setHp(p, Math.max(1, Math.round(p.maxHp * hpFrac)), 'rescue');   // ★[T109] 일어난 순간이 화면에 바로 온다(자기에게만)
   if (T1322_PF && p.isNpc) _t1322Touch(p);   // ★[T1322]
-  if (Number.isFinite(x) && Number.isFinite(y)) { if (T1145_XY_COLS) BC.w(p, x, y); else { p.x = x; p.y = y; } }   // ★[T1145] 켬 = 쓰기 길
+  if (Number.isFinite(x) && Number.isFinite(y)) { if (T1554_W) BC.w(p, x, y); else { p.x = x; p.y = y; } }   // ★[T1145] 켬 = 쓰기 길
   p.vx = 0; p.vy = 0;
   p.lastDamagedAt = Date.now();
   broadcast({ type: 'player_respawn', pid: p.pid, hp: p.hp, x: p.x, y: p.y });
@@ -19852,7 +19930,7 @@ function tickDowned(now) {
     if (p._carriedBy) {
       const c = players.get(p._carriedBy);
       if (!c || c.isDown || c.handingOff || !c.ws || c.ws.readyState !== 1) { _dropCarried(c, p, '놓쳤습니다.'); continue; }
-      if (T1145_XY_COLS) BC.w(p, c.x, c.y); else { p.x = c.x; p.y = c.y; } p.floor = c.floor || 0;   // ★[T1145] 켬 = 쓰기 길
+      if (T1554_W) BC.w(p, c.x, c.y); else { p.x = c.x; p.y = c.y; } p.floor = c.floor || 0;   // ★[T1145] 켬 = 쓰기 길
       p._rescueHoldMs = (p._rescueHoldMs || 0) + dt;
       if (p._rescueHoldMs >= RESCUE_HOLD_MS) {
         _dropCarried(c, p, null);
@@ -20403,7 +20481,7 @@ function _wwPre(moveDt) {
 function _wwPost(p, i) {
   if (T1322_PF && p.vx === 0 && p.vy === 0) _t1322Touch(p);   // ★[T1322] 서 있던 몸이 옮겨지기 전(표 받은 몸은 속도 +0)
   if (T585_WALK_STAT) _t585WalkCount(p, _WW.X[i] - p.x, _WW.Y[i] - p.y);   // ★[T585] 관측(손잡이 켤 때만) — 개울 칸 위·밖 걸음당 거리
-  if (T1145_XY_COLS) BC.w(p, _WW.X[i], _WW.Y[i]); else { p.x = _WW.X[i]; p.y = _WW.Y[i]; }   // ★[T1145] 켬 = 쓰기 길(열 · 거울)
+  if (T1554_W) BC.w(p, _WW.X[i], _WW.Y[i]); else { p.x = _WW.X[i]; p.y = _WW.Y[i]; }   // ★[T1145] 켬 = 쓰기 길(열 · 거울)
   const st = _WW.ST[i];
   if (st < 2) { p.vx = 0; p.vy = 0; if (st === 1) p.dirty = true; if (p.pid) _walk.ejPids.add(p.pid); }
   else if (st === 2) Roads.stampEntityPx(p, p.x, p.y);
@@ -20971,7 +21049,7 @@ setInterval(() => {
       if (found) {
         const len = Math.hypot(ejX, ejY) || 1;
         const push = MOVE_SPEED * moveDt * 1.8;
-        if (T1145_XY_COLS) BC.w(p, p.x + (ejX / len) * push, p.y + (ejY / len) * push);   // ★[T1145] 켬 = 쓰기 길(같은 두 수)
+        if (T1554_W) BC.w(p, p.x + (ejX / len) * push, p.y + (ejY / len) * push);   // ★[T1145] 켬 = 쓰기 길(같은 두 수)
         else {
         p.x += (ejX / len) * push;
         p.y += (ejY / len) * push;
@@ -21087,11 +21165,11 @@ setInterval(() => {
     //   maxOut > COMMIT       : 이웃으로 확실히 진입 → 핸드오프 (도착은 경계에서 그만큼 안쪽).
     // 이래야 경계에서 왔다갔다 해도 양쪽 COMMIT px 띠 안에선 핸드오프가 안 일어나 핑퐁/렉이 없다.
     if (maxOut <= 0) {
-      if (T1145_XY_COLS) BC.w(p, nx, ny); else { p.x = nx; p.y = ny; }   // ★[T1145] 켬 = 쓰기 길(아래 이 함수의 x · y 쓰기 전부 같은 꼴)
+      if (T1554_W) BC.w(p, nx, ny); else { p.x = nx; p.y = ny; }   // ★[T1145] 켬 = 쓰기 길(아래 이 함수의 x · y 쓰기 전부 같은 꼴)
       Roads.stampEntityPx(p, p.x, p.y);   // §16 답압(전 개체 — NPC·플레이어. 셀 변경 시만·비활성=no-op)
     } else if (p.isNpc) {
       // NPC는 zone 핸드오프 안 함 — 항상 클램프
-      if (T1145_XY_COLS) BC.w(p, clamp(nx, 0, ZONE.zoneWidth), clamp(ny, 0, ZONE.zoneHeight));
+      if (T1554_W) BC.w(p, clamp(nx, 0, ZONE.zoneWidth), clamp(ny, 0, ZONE.zoneHeight));
       else {
       p.x = clamp(nx, 0, ZONE.zoneWidth);
       p.y = clamp(ny, 0, ZONE.zoneHeight);
@@ -21107,25 +21185,25 @@ setInterval(() => {
           // ★★[T564] 막 넘기에 실패했다(2초 창 · `fireHandoff` 가 다시 안 쏜다) — 종전엔 이 창 동안 **이 존 좌표로 선 너머를 계속 걸었다가**
           //   다음 시도의 실패에서 선으로 되끌려 왔다(256px · "넘어가면 튕겨 나온다"). 이제 겹침 띠 끝(선 + COMMIT)에 세워 둔다 — 벽처럼 · 튕김 0.
           //   되돌림 `T564_HOLD_AT_SEAM=0` = 종전 바이트 동일.
-          if (T1145_XY_COLS) BC.w(p, clamp(nx, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT), clamp(ny, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT));
+          if (T1554_W) BC.w(p, clamp(nx, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT), clamp(ny, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT));
           else {
           p.x = clamp(nx, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT);
           p.y = clamp(ny, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT);
           }
         } else if (maxOut > HANDOFF_COMMIT) {
           // 확실히 넘어감 → 핸드오프. 진입 좌표 = 실제 abs 위치(경계에서 COMMIT 안쪽이라 즉시 되넘김 불가).
-          if (T1145_XY_COLS) BC.w(p, nx, ny); else { p.x = nx; p.y = ny; }
+          if (T1554_W) BC.w(p, nx, ny); else { p.x = nx; p.y = ny; }
           const HM = 80;
           const localX = Math.min(target.zoneWidth - HM, Math.max(HM, absExitX - target.worldOffsetX));
           const localY = Math.min(target.zoneHeight - HM, Math.max(HM, absExitY - target.worldOffsetY));
           fireHandoff(p, target.id, localX, localY);
         } else {
           // 겹침 띠 — 아직 이 zone 소유. 자유 이동 (클램프 안 함).
-          if (T1145_XY_COLS) BC.w(p, nx, ny); else { p.x = nx; p.y = ny; }
+          if (T1554_W) BC.w(p, nx, ny); else { p.x = nx; p.y = ny; }
         }
       } else {
         // 이웃이 바다/월드 끝 → 클램프
-        if (T1145_XY_COLS) BC.w(p, clamp(nx, 0, ZONE.zoneWidth), clamp(ny, 0, ZONE.zoneHeight));
+        if (T1554_W) BC.w(p, clamp(nx, 0, ZONE.zoneWidth), clamp(ny, 0, ZONE.zoneHeight));
         else {
         p.x = clamp(nx, 0, ZONE.zoneWidth);
         p.y = clamp(ny, 0, ZONE.zoneHeight);
@@ -22014,7 +22092,11 @@ const _saveStats = { saved: 0, skippedClean: 0, skippedSuperseded: 0, ms: 0 };
 //   저장: 커서는 종전처럼 **players 차례 번호**다(앞에서 몸이 빠지면 번호가 밀려 다음 몸 하나를 건너뛰는 종전 뜻까지 같다) — 사람과 그 번호(`AW.at()`)만 돈다.
 //   깨움 = players 쓰기 문(PMap — 듦 · 빠짐 · 같은 열쇠 다른 몸 · 차례 바뀜)뿐 · 새 수 0 · 시간 건너뛰기 0.
 const AW = require('./awake-list');
-const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1498_AW2 = SS.AW_ON && AW.LEVEL >= 2, T1498_AWV = T1498_AW1 && AW.VERIFY;   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)
+const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1498_AW2 = SS.AW_ON && AW.LEVEL >= 2, T1498_AWV = T1498_AW1 && AW.VERIFY;
+// ★★[T1554 ② 본체] 값 3 = ① + ② + 잠든 몸 거름(공간 색인 · 밀기) — 깨움 = 자리 쓰기 문 하나(`body-cols` `w` · `wx` · `wy` · `BC.DOOR`) + players 쓰기 판 + 활성 집합 바뀜.
+//   ⚠T1145 켬(`bindMap`)은 players 쓰기를 PMap 문 밖으로 돌린다(종전부터 — 보고 T1554 회부) ⇒ 같이 켜지 않는다(켜면 ③ 은 안 선다).
+const T1554_Z = T1498_AW1 && AW.LEVEL >= 3 && !T1145_XY_COLS, T1554_ZV = T1554_Z && AW.VERIFY;
+if (T1554_Z) { AW.bindSleep(SS.slot, SS.own); BC.onWrite(AW.wake); }   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)
 if (T1498_AW1) console.log(`[${ZONE_ID}] 🛏️ T1498 깬 몸 줄 켬 — 바퀴 ${AW.LEVEL}${AW.VERIFY ? ' · verify' : ''}`);
 if (T1498_AW1) process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🛏️ T1498 줄 셈 ${JSON.stringify(AW.st)}`); } catch (e) {} });
 if (T1498_AWV) setInterval(() => { console.log(`[${ZONE_ID}] 🛏️ T1498 verify ${JSON.stringify(AW.st)}`); }, 60000).unref();   // verify 판만 — 1분마다 견줌 셈(SIGKILL 로 끝나는 판도 남게)
@@ -22089,7 +22171,7 @@ async function fireHandoff(player, targetZoneId, newX, newY) {
   player.vx = 0;
   player.vy = 0;
   player._t564Pre = { x: player.x, y: player.y };   // ★[T564] 실패하면 이 자리(겹침 띠 안)로 돌려놓는다 — 선으로 되끌지 않는다
-  if (T1145_XY_COLS) BC.w(player, Math.max(0, Math.min(ZONE.zoneWidth, player.x)), Math.max(0, Math.min(ZONE.zoneHeight, player.y)));   // ★[T1145] 켬 = 쓰기 길
+  if (T1554_W) BC.w(player, Math.max(0, Math.min(ZONE.zoneWidth, player.x)), Math.max(0, Math.min(ZONE.zoneHeight, player.y)));   // ★[T1145] 켬 = 쓰기 길
   else {
   player.x = Math.max(0, Math.min(ZONE.zoneWidth, player.x));
   player.y = Math.max(0, Math.min(ZONE.zoneHeight, player.y));
@@ -22214,7 +22296,7 @@ function _t564Hold(player) {
   player.handingOff = false;
   player.lastHandoffFailAt = Date.now();
   //   ★[T564] 되끌지 않는다 — 떠나기 직전 자리(겹침 띠 끝까지)로 돌려놓는다. 종전엔 위 clamp 가 선으로 256px 되끌었다(= 튕김).
-  if (T564_HOLD && player._t564Pre) { if (T1145_XY_COLS) BC.w(player, clamp(player._t564Pre.x, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT), clamp(player._t564Pre.y, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT)); else { player.x = clamp(player._t564Pre.x, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT); player.y = clamp(player._t564Pre.y, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT); } }   // ★[T1145] 켬 = 쓰기 길
+  if (T564_HOLD && player._t564Pre) { if (T1554_W) BC.w(player, clamp(player._t564Pre.x, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT), clamp(player._t564Pre.y, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT)); else { player.x = clamp(player._t564Pre.x, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT); player.y = clamp(player._t564Pre.y, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT); } }   // ★[T1145] 켬 = 쓰기 길
   player._t564Pre = null;
 }
 // ★★[T1092] 보낸 존 — ACK 시한. 받는 존에게 그 토큰을 놓으라 하고, 놓았으면 이 존에 돌려놓는다(손잡이 주석 `T1092_HANDOFF_BACK`). 아니면 종전 정리(`ackGone`).
