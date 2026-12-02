@@ -1,0 +1,45 @@
+{
+ "tag": "RIG_ON2",
+ "mode": "boot",
+ "arm": "off",
+ "srv": "main",
+ "probe": true,
+ "started": 1796076979603,
+ "world": "fresh-hanbando",
+ "zone": "hanbando",
+ "off": 10,
+ "ck": null,
+ "preset": null,
+ "scout": false,
+ "spawn": 1796076979773,
+ "up": 1796077012126,
+ "simReady": 1796077012126,
+ "t731": {
+  "base": 29934617,
+  "next": 29934618,
+  "east": [
+   "광산1",
+   0.2834,
+   "22:17:42"
+  ],
+  "west": [
+   "어촌8",
+   0.1753,
+   "22:17:49"
+  ],
+  "spreadS": 6.481,
+  "econDay": 0
+ },
+ "t731At": 1796077012126,
+ "bootMs": 32353,
+ "firstTailShift": 43105849667568,
+ "firstTailReal": 43105849667568,
+ "offReal": 41309772655.442,
+ "villages": 51,
+ "botsIn": 8,
+ "botsAt": 1796077015849,
+ "firstTailSeen": 1796077071502,
+ "firstTailAt": 1796077071210,
+ "firstTailDay": 1,
+ "ended": 1796078220613
+}
