@@ -1411,6 +1411,18 @@
       for (let i = 0; i < rc.length; i += 3) { const k = rc[i] + ',' + rc[i + 1]; if (rc[i + 2]) c.roads.set(k, rc[i + 2]); else c.roads.delete(k); }
       _gtInvalidateCells(c, rc, 3);
       needsRedraw = true;
+    } else if (msg.type === 'road_drop') {
+      // ★[T1529] 서버가 정한 둘레(접속 때 싣는 5 × 5 청크) 밖으로 나간 청크 길을 버린다 — ch = [청크 cx, cy, …] · n = 청크 한 변 칸 수.
+      //   서버가 그 청크를 적바림에서 뺐으니 다시 둘레에 들면 그때 값으로 통째 다시 온다(`road_cells`). 버린 칸이 걸친 지면 타일은 버린다(다시 들 때 그때 길로 굽는다).
+      if (c.roads && Array.isArray(msg.ch)) {
+        const ch = msg.ch, n = msg.n || 32, gone = [];
+        for (let i = 0; i + 1 < ch.length; i += 2) {
+          const cx0 = ch[i] * n, cy0 = ch[i + 1] * n;
+          if (c.roads._dropBox) c.roads._dropBox(cx0, cy0, n, gone);
+          else for (let cy = cy0; cy < cy0 + n; cy++) for (let cx = cx0; cx < cx0 + n; cx++) { const k = cx + ',' + cy; if (c.roads.has(k)) { c.roads.delete(k); gone.push(cx, cy, 0); } }
+        }
+        if (gone.length) _gtInvalidateCells(c, gone, 3);
+      }
     } else if (msg.type === 'tile_state') {
       _tsIngest(c, msg.cells || []);
       needsRedraw = true;

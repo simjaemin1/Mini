@@ -1,0 +1,10 @@
+# test-moment-lot ⑨①② 곳간 입구 글자 자 — 같은 검사를 세 villages.js 에 댄다(갈래 셋: forage · pack · fish)
+HEAD(T1535) villages.js false [false,false,true]
+origin/batch/punish-flow-1128 villages.js false [false,false,true]
+origin/main villages.js false [false,false,true]
+
+# test-vil-fast ① 글자 — `_bRows` 읽는 자리 허용 꼴 밖(같은 ALLOW 일곱 꼴을 세 villages.js 에 댄다)
+origin/main: 8335:  if (vil._bRows) { const fresh = state.db.getVillageStructAll ? state.db.getVillageStructAll(vil.dbId) :
+origin/batch/punish-flow-1128: 8336:  if (vil._bRows) { const fresh = state.db.getVillageStructAll ? state.db.getVillageStructAll(vil.dbId) :
+HEAD: 8371:  if (vil._bRows) { const fresh = state.db.getVillageStructAll ? state.db.getVillageStructAll(vil.dbId) :
+→ 허용 꼴 밖 한 줄은 T1471(74a5a27c7 — main 에 있음)의 줄 · main · 베이스 · HEAD 셋 다 같은 한 줄 = 베이스 빨강(이 카드 무관) · 미끼 ✗ 는 그 한 줄 탓에 '꼭 하나' 가 둘이 된 것

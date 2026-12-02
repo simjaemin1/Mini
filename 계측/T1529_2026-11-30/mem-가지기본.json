@@ -1,0 +1,389 @@
+{
+ "tag": "가지기본",
+ "root": "/tmp/wt-t1529",
+ "env": {},
+ "dist": 230400,
+ "at": "2026-11-30T12:28:35.576Z",
+ "pts": [
+  {
+   "label": "들어감",
+   "done": 0,
+   "heapMB": 14.3,
+   "totalMB": 18.3,
+   "roads": 8857,
+   "blds": 724,
+   "rx": {
+    "buildings_spawn": [
+     7,
+     0.14
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ]
+   }
+  },
+  {
+   "label": "10%",
+   "done": 0.101,
+   "heapMB": 18.4,
+   "totalMB": 21.2,
+   "roads": 4635,
+   "blds": 733,
+   "rx": {
+    "buildings_spawn": [
+     22,
+     0.41
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     29,
+     0
+    ],
+    "road_cells": [
+     25,
+     0.14
+    ],
+    "buildings_removed": [
+     9,
+     0.01
+    ]
+   }
+  },
+  {
+   "label": "20%",
+   "done": 0.2,
+   "heapMB": 19.2,
+   "totalMB": 21.3,
+   "roads": 1140,
+   "blds": 68,
+   "rx": {
+    "buildings_spawn": [
+     29,
+     0.54
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     58,
+     0
+    ],
+    "road_cells": [
+     43,
+     0.24
+    ],
+    "buildings_removed": [
+     15,
+     0.03
+    ]
+   }
+  },
+  {
+   "label": "30%",
+   "done": 0.301,
+   "heapMB": 19.9,
+   "totalMB": 22.8,
+   "roads": 1089,
+   "blds": 0,
+   "rx": {
+    "buildings_spawn": [
+     38,
+     0.71
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     80,
+     0.01
+    ],
+    "road_cells": [
+     62,
+     0.3
+    ],
+    "buildings_removed": [
+     20,
+     0.04
+    ]
+   }
+  },
+  {
+   "label": "40%",
+   "done": 0.4,
+   "heapMB": 19.3,
+   "totalMB": 22.3,
+   "roads": 44,
+   "blds": 0,
+   "rx": {
+    "buildings_spawn": [
+     52,
+     0.99
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     106,
+     0.01
+    ],
+    "road_cells": [
+     82,
+     0.43
+    ],
+    "buildings_removed": [
+     28,
+     0.05
+    ]
+   }
+  },
+  {
+   "label": "50%",
+   "done": 0.5,
+   "heapMB": 22.6,
+   "totalMB": 25,
+   "roads": 6,
+   "blds": 0,
+   "rx": {
+    "buildings_spawn": [
+     52,
+     0.99
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     135,
+     0.01
+    ],
+    "road_cells": [
+     96,
+     0.44
+    ],
+    "buildings_removed": [
+     28,
+     0.05
+    ]
+   }
+  },
+  {
+   "label": "60%",
+   "done": 0.601,
+   "heapMB": 23.5,
+   "totalMB": 26,
+   "roads": 1055,
+   "blds": 0,
+   "rx": {
+    "buildings_spawn": [
+     67,
+     1.27
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     156,
+     0.01
+    ],
+    "road_cells": [
+     114,
+     0.76
+    ],
+    "buildings_removed": [
+     36,
+     0.06
+    ]
+   }
+  },
+  {
+   "label": "70%",
+   "done": 0.703,
+   "heapMB": 25.3,
+   "totalMB": 28.4,
+   "roads": 5813,
+   "blds": 581,
+   "rx": {
+    "buildings_spawn": [
+     96,
+     1.82
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     184,
+     0.01
+    ],
+    "road_cells": [
+     140,
+     1.12
+    ],
+    "buildings_removed": [
+     48,
+     0.09
+    ]
+   }
+  },
+  {
+   "label": "80%",
+   "done": 0.801,
+   "heapMB": 25.6,
+   "totalMB": 28.2,
+   "roads": 307,
+   "blds": 628,
+   "rx": {
+    "buildings_spawn": [
+     120,
+     2.24
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     210,
+     0.01
+    ],
+    "road_cells": [
+     165,
+     1.29
+    ],
+    "buildings_removed": [
+     61,
+     0.11
+    ],
+    "building_added": [
+     45,
+     0.01
+    ]
+   }
+  },
+  {
+   "label": "90%",
+   "done": 0.902,
+   "heapMB": 29.4,
+   "totalMB": 33.1,
+   "roads": 7276,
+   "blds": 798,
+   "rx": {
+    "buildings_spawn": [
+     146,
+     2.71
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     234,
+     0.02
+    ],
+    "road_cells": [
+     182,
+     1.46
+    ],
+    "buildings_removed": [
+     74,
+     0.13
+    ],
+    "building_added": [
+     153,
+     0.04
+    ]
+   }
+  },
+  {
+   "label": "100%",
+   "done": 1,
+   "heapMB": 27,
+   "totalMB": 30.2,
+   "roads": 1933,
+   "blds": 2095,
+   "rx": {
+    "buildings_spawn": [
+     214,
+     3.43
+    ],
+    "welcome_head": [
+     1,
+     0
+    ],
+    "welcome": [
+     1,
+     1.24
+    ],
+    "road_drop": [
+     259,
+     0.02
+    ],
+    "road_cells": [
+     207,
+     1.68
+    ],
+    "buildings_removed": [
+     87,
+     0.15
+    ],
+    "building_added": [
+     153,
+     0.04
+    ]
+   }
+  }
+ ],
+ "route": {
+  "steps": 7212,
+  "dist": 230423,
+  "vils": 52
+ },
+ "errs": 0
+}

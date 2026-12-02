@@ -1,0 +1,11 @@
+/tmp/t1498b/h-soa.txt:rc=0
+/tmp/t1498b/h-989.txt:=== 통과 9 · 실패 0 ===
+/tmp/t1498b/h-989.txt:rc=0
+/tmp/t1498b/h-1348.txt:=== T1348 고리 거울 · 걷는 몸 커널 20 통과 · 0 실패 ===
+/tmp/t1498b/h-1348.txt:rc=0
+/tmp/t1498b/h-1322.txt:=== T1322 첫 거름 22 통과 · 0 실패 ===
+/tmp/t1498b/h-1322.txt:rc=0
+/tmp/t1498b/h-1415.txt:=== 21 통과 · 1 실패 ===
+/tmp/t1498b/h-1415.txt:rc=1
+/tmp/t1498b/h-1415-base.txt:=== 21 통과 · 1 실패 ===
+/tmp/t1498b/h-1415-base.txt:rc=1

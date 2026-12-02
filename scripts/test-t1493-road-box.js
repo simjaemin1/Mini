@@ -164,6 +164,9 @@ function sock(q, opts) {
     } else if (m.type === 'road_cells') {
       S.rc.push(m.cells || []); S.rcBytes += Buffer.byteLength(str);
       const c = m.cells || []; for (let i = 0; i < c.length; i += 3) { const k = c[i] + ',' + c[i + 1]; if (c[i + 2]) S.roads.set(k, c[i + 2]); else S.roads.delete(k); }
+    } else if (m.type === 'road_drop') {   // ★[T1529] 둘레 밖으로 나간 청크 길을 버린다(클라 `30-n-net` 과 같은 뜻 — 다시 들면 다시 온다)
+      const ch = m.ch || [], n = m.n || NC; S.drops = (S.drops || 0) + 1;
+      for (let i = 0; i + 1 < ch.length; i += 2) for (let cy = ch[i + 1] * n; cy < (ch[i + 1] + 1) * n; cy++) for (let cx = ch[i] * n; cx < (ch[i] + 1) * n; cx++) S.roads.delete(cx + ',' + cy);
     } else if (m.type === 'tick') {
       S.ticks++;
       if (!S.obs && S.pid != null && Array.isArray(m.players)) { const me = m.players.find((p) => p.pid === S.pid); if (me) S.pos = [me.x, me.y]; }
@@ -183,18 +186,18 @@ function sock(q, opts) {
 const ringOf = (px, py) => { const [cx, cy] = ckOf(px, py), out = []; for (let dx = -RR; dx <= RR; dx++) for (let dy = -RR; dy <= RR; dy++) out.push([cx + dx, cy + dy]); return out; };
 const truthIn = (gx, gy) => { const out = []; for (let ly = 0; ly < NC; ly++) for (let lx = 0; lx < NC; lx++) { const k = (gx * NC + lx) + ',' + (gy * NC + ly), lv = TRUTH.get(k); if (lv) out.push([k, lv]); } return out; };
 // 빈 틈 자 — 그 자리 화면 창(±VR px) 심은 칸 · 둘레 5 × 5 청크 심은 칸이 다 들었나(등급까지)
-function gapAt(S, px, py) {
+function gapAt(S, px, py, only) {   // ★[T1529] only = 견줄 청크(관측 소켓 — 보낸 자리 · 받은 자리 둘 다의 둘레)
   let win = 0, winMiss = 0, ring = 0, ringMiss = 0;
-  for (const [gx, gy] of ringOf(px, py)) for (const [k, lv] of truthIn(gx, gy)) {
+  for (const [gx, gy] of ringOf(px, py)) { if (only && !only.has(gx + '_' + gy)) continue; for (const [k, lv] of truthIn(gx, gy)) {
     const [cx, cy] = k.split(',').map(Number), inWin = Math.abs(cx * 32 + 16 - px) <= VR && Math.abs(cy * 32 + 16 - py) <= VR, got = S.roads.get(k) === lv;
     ring++; if (!got) ringMiss++;
     if (inWin) { win++; if (!got) winMiss++; }
-  }
+  } }
   return { win, winMiss, ring, ringMiss };
 }
-function watchGaps(S, posOf) {   // 틱마다 점검 — 빈 틈 난 틱 수 · 둘레 늦은 틱 수 · 견준 칸 · 넘은 청크
+function watchGaps(S, posOf, only) {   // 틱마다 점검 — 빈 틈 난 틱 수 · 둘레 늦은 틱 수 · 견준 칸 · 넘은 청크
   const G = { ticks: 0, gapTicks: 0, ringLateTicks: 0, cells: 0, chunks: new Set(), first: null };
-  S.chk = () => { const p = posOf(S); if (!p) return; const r = gapAt(S, p[0], p[1]); G.ticks++; G.cells += r.win; G.chunks.add(ckOf(p[0], p[1]).join('_'));
+  S.chk = () => { const p = posOf(S); if (!p) return; const r = gapAt(S, p[0], p[1], only ? only() : null); G.ticks++; G.cells += r.win; G.chunks.add(ckOf(p[0], p[1]).join('_'));
     if (r.winMiss) { G.gapTicks++; if (!G.first) G.first = `창 빈 칸 ${r.winMiss}/${r.win} @(${p[0] | 0},${p[1] | 0})`; }
     if (r.ringMiss) { G.ringLateTicks++; if (!G.first) G.first = `둘레 빈 칸 ${r.ringMiss}/${r.ring} @(${p[0] | 0},${p[1] | 0})`; } };
   return G;
@@ -230,7 +233,7 @@ async function stampStrip(S, st) { await tp(S, st.cx0 * 32 + 16, st.cy * 32 + 16
 // ── 판 ─────────────────────────────────────────────────────────────────────────────────────────
 async function runOff(bait, opt) {   // Ⓐ 끔(T1448 켬 · T1493 끔) · opt.noCast = 하루 방송 갈래 건너뜀(미끼 ③)
   const R = { why: null };
-  const bt = await boot({}, bait); if (!bt.ok) { R.why = bt.why; return R; }
+  const bt = await boot({ T1493_ROAD_BOX: '0' }, bait); if (!bt.ok) { R.why = bt.why; return R; }   // ★[T1529] 켬 기본이 됐다 — 끔 판은 `'0'` 을 박는다
   const B = sock('name=t1493b&color=%23aa5533'), F = sock('name=t1493f&color=%23aa5533&t1453full=1');
   await B.ready; await F.ready; await sleep(300);
   R.welN = B.wel && B.wel.roads ? B.wel.roads.length / 3 : 0; R.welBytes = B.welBytes; R.welRoadBytes = B.welRoadBytes;
@@ -273,11 +276,11 @@ async function runOn(bait, opt) {   // Ⓑ ~ Ⓔ 켬(T1448 · T1493) · opt.noCa
   const heldBefore = chunkKeysHeld(B), fLineCk = `${(STRIP_F.cx0 / NC) | 0}_${(STRIP_F.cy / NC) | 0}`;
   R.fLineHeldBefore = heldBefore.has(fLineCk) || [...Array(STRIP_F.cx1 - STRIP_F.cx0 + 1).keys()].some((i) => heldBefore.has(`${((STRIP_F.cx0 + i) / NC) | 0}_${(STRIP_F.cy / NC) | 0}`));
   const rcB0 = B.rc.length;
-  const stB = await stampStrip(B, STRIP_B), stF = await stampStrip(F, STRIP_F);
+  const stB = await stampStrip(B, STRIP_B), rcB1 = B.rc.length, stF = await stampStrip(F, STRIP_F);   // ★[T1529] rcB1 = B 가 선 뒤(청크 넘기 몫 0 — 그 뒤 쪽지는 하루 방송뿐)
   await sleep(DAY_MS + 4000);   // 밟기가 끝난 뒤 날 경계를 하나 넘긴다 — 밟은 칸이 다 그날 끝 방송에 든다(F 가 낡지 않게)
   R.castF = await waitDayCast(F, STRIP_F, DAY_MS + 5000); await sleep(500);
   const heldNow = chunkKeysHeld(B); let outCells = 0, castCells = 0;
-  for (const c of B.rc.slice(rcB0)) for (let i = 0; i < c.length; i += 3) { castCells++; if (!heldNow.has(`${(c[i] / NC) | 0}_${(c[i + 1] / NC) | 0}`)) outCells++; }
+  for (const [j, c] of B.rc.slice(rcB0).entries()) for (let i = 0; i < c.length; i += 3) { castCells++; if (rcB0 + j >= rcB1 && !heldNow.has(`${(c[i] / NC) | 0}_${(c[i + 1] / NC) | 0}`)) outCells++; }   // ★[T1529] 밖 = B 가 선 뒤 받은 방송에서(걷는 동안 든 청크는 버림으로 나갈 수 있다)
   R.cast = { stB, stF, bStripB: stripGot(B, STRIP_B), bStripF: stripGot(B, STRIP_F), fStripB: stripGot(F, STRIP_B), fStripF: stripGot(F, STRIP_F), castCells, outCells, n: STRIP_B.cx1 - STRIP_B.cx0 + 1 };
   //   F 줄 가운데로(둘레 5 × 5 가 줄을 다 덮는다) — 상자가 무거우면 순간 이동 쪽지가 늦게 선다: 몸이 그 자리에 서고 줄 청크 몫이 들 때까지(10초 안) 본 뒤 값을 견준다
   //   (값 견줌만 — 늦게 든 틈은 Ⓒ 가 틱마다 잰다 · 다 안 들면 그대로 빨강)
@@ -309,8 +312,10 @@ async function runOn(bait, opt) {   // Ⓑ ~ Ⓔ 켬(T1448 · T1493) · opt.noCa
   const O = sock(`observer=1&vx=${ox}&vy=${oy}`, { obs: true }); await O.ready; await sleep(300);
   const owel = O.wel ? gapAt({ roads: O.welRoads }, ox, oy) : null;
   //   보는 자리 = 서버가 받은 자리 — 보낸 뒤 틱 하나(60 ms) 지나서야 견준다(쪽지가 서버 손에 닿기 전 틱은 옛 자리 몫이다 — 몸 소켓은 틱 쪽지의 제 자리를 쓴다)
-  let view = [ox, oy]; const GO = watchGaps(O, () => view);
-  for (let i = 1; i <= 4 * NC; i++) { const v = [ox + i * 32, oy]; O.send({ type: 'viewport_update', x: v[0], y: v[1] }); setTimeout(() => { view = v; }, 60); await sleep(45); }
+  //   ★[T1529] 켬 = 버림 — 서버가 새 자리를 받은 틱에 옛 둘레 끝 줄을 버린다(하네스가 아직 옛 자리를 보면 그 줄은 이미 없다) ⇒ 보낸 자리 · 받은 자리 둘 다의 둘레만 견준다
+  const ringKeys = (x, y) => new Set(ringOf(x, y).map((g) => g.join('_')));
+  let view = [ox, oy], sent = [ox, oy]; const GO = watchGaps(O, () => view, () => { const a = ringKeys(view[0], view[1]), b = ringKeys(sent[0], sent[1]); return new Set([...a].filter((g) => b.has(g))); });
+  for (let i = 1; i <= 4 * NC; i++) { const v = [ox + i * 32, oy]; sent = v; O.send({ type: 'viewport_update', x: v[0], y: v[1] }); setTimeout(() => { view = v; }, 60); await sleep(45); }
   await sleep(300);
   R.gapObs = { ...GO, chunks: GO.chunks.size, welGap: owel };
   // 존 넘어옴 — 관측 소켓 승격(실제 클라가 경계를 넘는 길: 이웃 존이 넘길 몸을 알리고(`/handoff_prepare`) · 클라가 그 관측 소켓에 `promote_to_primary`).
@@ -337,7 +342,7 @@ async function runOn(bait, opt) {   // Ⓑ ~ Ⓔ 켬(T1448 · T1493) · opt.noCa
   ok(CS === 1024 && RR === 2 && VR > 1000, '[전제] 자의 수는 정본 글자에서(청크 · 구독 반지름 · 화면 창)', `${CS} · ${RR} · ${VR}`);
   ok(SPOTS_OK, '[전제] 시험 자리를 다 골랐다(설 수 있는 걷기 길 · 순간 이동 · 모서리 · 줄 둘 · 관측 길 — 존 지형 정본 술어)', J({ walk: !!WALK, spots: SPOT, sB: STRIP_B, sF: STRIP_F }));
   // ⓢ 글자 — 손잡이 한 줄 · 길 술어 · 방송 갈래 · 끔 바이트
-  ok(/const T1493_ROAD_BOX = process\.env\.T1493_ROAD_BOX === '1' && !!Roads\.T1448;/.test(ZSRC)
+  ok(/const T1493_ROAD_BOX = process\.env\.T1493_ROAD_BOX !== '0' && !!Roads\.T1448;/.test(ZSRC)   // ★[T1529] 켬 기본(`=0` 만 끔)
     && (ZSRC.match(/roads: _t1493RoadsOn\(url\) \? _t1453WelRoads\(/g) || []).length === 2 && !/roads: _t1453On\(url\)/.test(ZSRC)
     && /broadcast: T1493_ROAD_BOX \? _t1493Cast : broadcast,/.test(ZSRC) && /if \(T1453_VIEW_SEND \|\| T1493_ROAD_BOX\) _t1453ViewTick\(\);/.test(ZSRC),
   'ⓢ 손잡이 한 줄(T1448 켬 위에서만) · welcome 길 두 자리 · 하루 방송 갈래 · 틱 훅 — 끔이면 종전 글자 그대로 탄다');
@@ -383,7 +388,7 @@ async function runOn(bait, opt) {   // Ⓑ ~ Ⓔ 켬(T1448 · T1493) · opt.noCa
       `B: 제 줄 ${c.bStripB}/${c.n} · 남의 줄 ${c.bStripF} · 받은 방송 칸 ${c.castCells} · 밖 ${c.outCells}`);
     ok(!O.why && c.tpF && c.fStripF > 0 && c.bStripFAfter === c.fStripF, 'Ⓓ ★그 청크로 가면 그때 값으로 통째 — B 가 F 줄을 F 와 같이(밟힌 등급 1) 받는다', `${c.bStripFAfter} / F ${c.fStripF} · 순간 이동 ${c.tpF}`);
     const s = O.same || {};
-    ok(!O.why && s.chunks > 50 && s.n > 5000 && s.diff === 0, 'Ⓔ ★값 같음 — B 가 든 청크마다 칸 · 등급 = F(통째 + 방송)', `청크 ${s.chunks} · 칸 ${s.n} · 다름 ${s.diff}${s.first ? ' · ' + s.first : ''}`);
+    ok(!O.why && s.chunks >= 20 && s.n > 1000 && s.diff === 0, 'Ⓔ ★값 같음 — B 가 든 청크마다 칸 · 등급 = F(통째 + 방송)', `청크 ${s.chunks} · 칸 ${s.n} · 다름 ${s.diff}${s.first ? ' · ' + s.first : ''}`);   // ★[T1529] 버림 — B 는 지금 둘레(5 × 5)만 쥔다(종전 154 청크 · 1.4만 칸 → 25 청크)
     say(`  · (기록) 받은 길 바이트 — B(둘레 · 거른 방송) ${(s.bBytes / 1024).toFixed(0)} KB(청크 ${s.chunks}) · F(통째 · 다 받은 방송) ${(s.fBytes / 1024).toFixed(0)} KB · 든 칸 B ${s.bCells} · F ${s.fCells}`);
 
     // Ⓕ 미끼

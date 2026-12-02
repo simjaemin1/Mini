@@ -1,0 +1,29 @@
+  [나란히] -j 3 · 5개 · 혼자 돌 것 0개 먼저 차례로 · 고정 포트 쥔 하네스는 같은 포트끼리 차례로
+##### test-t1460-den-land.js #####
+=== 14/14 통과 ===
+  [소요] 8초
+  ✓ RC=0
+##### test-t1404-bandit-live.js #####
+=== 20/20 통과 ===
+  [소요] 15초
+  ✓ RC=0
+##### test-t1469-den-move.js #####
+=== 16/16 통과 ===
+  [소요] 9초
+  ✓ RC=0
+##### test-t1533-loot-tools.js #####
+=== 26/26 통과 ===
+  [소요] 5초
+  ✓ RC=0
+##### test-t1459-raid-ground.js #####
+=== 20/20 통과 ===
+  [소요] 58초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 5: test-t1460-den-land.js test-t1404-bandit-live.js test-t1469-den-move.js test-t1533-loot-tools.js test-t1459-raid-ground.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-t1459-raid-ground.js 58 · test-t1404-bandit-live.js 15 · test-t1469-den-move.js 9 · test-t1460-den-land.js 8 · test-t1533-loot-tools.js 5
+  걸린 시간 합: 하네스 95초 · 러너 전체 58초(그 사이 = 배수 · 정리 기다림 · 머리)
+  나란히(T1288): -j 3 · 배수 쉼 없음(남은 포트는 lib-port 가 피한다)
+  배수(T1161): 쉼 0번 × 8초 · 건넘 0번(앞 판이 남긴 아이 없음)

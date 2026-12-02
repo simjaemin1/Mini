@@ -1,0 +1,43 @@
+{
+ "tag": "run",
+ "mode": "boot",
+ "arm": "on",
+ "srv": "main",
+ "probe": true,
+ "started": 1795928946737,
+ "world": "fresh-hanbando",
+ "zone": "hanbando",
+ "off": 10,
+ "ck": null,
+ "preset": null,
+ "scout": false,
+ "spawn": 1795928950504,
+ "up": 1795928988081,
+ "simReady": 1795928988080,
+ "t731": {
+  "base": 1247173,
+  "next": 1247174,
+  "east": [
+   "광산1",
+   0.2834,
+   "05:29:11"
+  ],
+  "west": [
+   "어촌8",
+   0.1753,
+   "05:31:47"
+  ],
+  "spreadS": 155.543,
+  "econDay": 0
+ },
+ "t731At": 1795928988080,
+ "bootMs": 37576,
+ "firstTailShift": 1795930307568,
+ "firstTailReal": 1795930307568,
+ "offReal": 1319.488,
+ "villages": 51,
+ "botsIn": 8,
+ "botsAt": 1795928992100,
+ "err": "no tail close before cap",
+ "ended": 1795936194591
+}

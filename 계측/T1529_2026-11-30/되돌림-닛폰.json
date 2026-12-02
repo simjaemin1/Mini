@@ -1,0 +1,122 @@
+{
+ "src": "wnip.db",
+ "at": "2026-11-30T11:32:19.104Z",
+ "orig": {
+  "n": 580801,
+  "maxD": 1246185,
+  "chunks": 0,
+  "hash": "0be9b2aebc11",
+  "ok": "ok"
+ },
+ "off0": {
+  "t1448": false,
+  "initMs": 2661,
+  "cells": 580801,
+  "graded": 270690,
+  "clientHash": "b457546d4197",
+  "boot": null,
+  "log": [
+   "[nippon] 🛤️ 답압 길 준비(§16): 복원 580801셀(등급 270690) · T1=8/T2=28/감쇠 0.995/일 · 2641ms"
+  ]
+ },
+ "on1": {
+  "t1448": true,
+  "initMs": 3461,
+  "cells": 580801,
+  "graded": 270690,
+  "clientHash": "b457546d4197",
+  "boot": {
+   "chunkRows": 0,
+   "cellRows": 580801,
+   "readMs": 3138,
+   "mig": {
+    "cellRows": 580801,
+    "chunkRows": 10388,
+    "ms": 1004
+   },
+   "outside": 0
+  },
+  "log": [
+   "[nippon] 🛤️ [T1448] 칸 행 580801 → 구역 행 10388(한 거래 · 앞서 있던 구역 행 0 · 1004ms)",
+   "[nippon] 🛤️ 답압 길 준비(§16): 복원 580801셀(등급 270690) · T1=8/T2=28/감쇠 0.995/일 · 3449ms"
+  ]
+ },
+ "after1": {
+  "n": 0,
+  "maxD": 0,
+  "chunks": 10388,
+  "hash": "da39a3ee5e6b",
+  "ok": "ok"
+ },
+ "on2": {
+  "t1448": true,
+  "initMs": 555,
+  "cells": 580801,
+  "graded": 270690,
+  "clientHash": "b457546d4197",
+  "boot": {
+   "chunkRows": 10388,
+   "cellRows": 0,
+   "readMs": 228,
+   "mig": null,
+   "outside": 0
+  },
+  "log": [
+   "[nippon] 🛤️ 답압 길 준비(§16): 복원 580801셀(등급 270690) · T1=8/T2=28/감쇠 0.995/일 · 527ms"
+  ]
+ },
+ "after2": {
+  "n": 0,
+  "maxD": 0,
+  "chunks": 10388,
+  "hash": "da39a3ee5e6b",
+  "ok": "ok"
+ },
+ "off1": {
+  "t1448": false,
+  "initMs": 3474,
+  "cells": 580801,
+  "graded": 270690,
+  "clientHash": "b457546d4197",
+  "boot": null,
+  "log": [
+   "[nippon] 🛤️ [T1448] 손잡이 끔 — 구역 행 10388 → 칸 행 580801(한 거래 · 1316ms)",
+   "[nippon] 🛤️ 답압 길 준비(§16): 복원 580801셀(등급 270690) · T1=8/T2=28/감쇠 0.995/일 · 3450ms"
+  ]
+ },
+ "after3": {
+  "n": 580801,
+  "maxD": 1246185,
+  "chunks": 0,
+  "hash": "0be9b2aebc11",
+  "ok": "ok"
+ },
+ "on3": {
+  "t1448": true,
+  "initMs": 1766,
+  "cells": 580801,
+  "graded": 270690,
+  "clientHash": "b457546d4197",
+  "boot": {
+   "chunkRows": 0,
+   "cellRows": 580801,
+   "readMs": 1408,
+   "mig": {
+    "cellRows": 580801,
+    "chunkRows": 10388,
+    "ms": 373
+   },
+   "outside": 0
+  },
+  "log": [
+   "[nippon] 🛤️ [T1448] 칸 행 580801 → 구역 행 10388(한 거래 · 앞서 있던 구역 행 0 · 374ms)",
+   "[nippon] 🛤️ 답압 길 준비(§16): 복원 580801셀(등급 270690) · T1=8/T2=28/감쇠 0.995/일 · 1728ms"
+  ]
+ },
+ "verdict": {
+  "migrated": true,
+  "rowsBack": true,
+  "sameClient": true,
+  "quick": true
+ }
+}

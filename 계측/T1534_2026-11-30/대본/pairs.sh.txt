@@ -1,0 +1,14 @@
+#!/bin/bash
+O=/tmp/claude-0/-home-claude/a3c4df20-bee6-5c48-98e8-fae46891cdf8/scratchpad/run
+SN=/tmp/claude-0/-home-claude/a3c4df20-bee6-5c48-98e8-fae46891cdf8/scratchpad/snapN
+cd $O
+LK="T1461_BEAST_UNSEEN=1,T1495_BEAST_LEAN=1"
+for seed in 1020 7 42; do
+  ./run.sh O-$seed $SN $seed 400 - &
+  ./run.sh S-$seed $SN $seed 400 $LK,T1534_BEAST_SPARSE=1 &
+  wait
+  ./run.sh L-$seed $SN $seed 400 $LK &
+  ./run.sh LE-$seed $SN $seed 400 $LK 1 &
+  wait
+done
+echo ALLDONE > $O/all.done

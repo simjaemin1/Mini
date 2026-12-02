@@ -195,6 +195,7 @@ const copyDb = (a, b) => { clean(b); fs.copyFileSync(a, b); for (const s of ['-w
 function child(name, env) {
   const e = Object.assign({}, process.env, { T1448H_CHILD: name }, env);
   for (const k of ['T1448_ROAD_GRID', 'T688_ROAD_DAY', 'T713_FLUSH_END']) if (!(k in env)) delete e[k];
+  if (!('T1448_ROAD_GRID' in env)) e.T1448_ROAD_GRID = '0';   // ★[T1529] 켬 기본이 됐다 — 끔 판(손잡이를 안 준 판)은 `'0'` 을 박는다
   if (!env.T1448H_MUT) delete e.T1448H_MUT;
   const r = spawnSync(process.execPath, ['--no-warnings', __filename], { cwd: ROOT, env: e, encoding: 'utf8', timeout: 300000, maxBuffer: 256 << 20 });
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@T1448H '));
