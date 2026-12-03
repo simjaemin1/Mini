@@ -1,0 +1,238 @@
+##### test-body-chunks.js #####
+=== 결과: 27 PASS / 0 FAIL ===
+  ✓ ② [자명 통과 금지] 비교한 판의 1/3 넘게 활성 청크가 **있다**(빈 집합끼리 같은 것이 아니다)  344/480
+=== 결과: 27 PASS / 0 FAIL ===
+  [소요] 0초
+  ✓ RC=0
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23466 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 507 · 걸음 문 안 281 · 문 밖 226(표 내림 91 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-coll-grid.js #####
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+ReferenceError: T1584_B is not defined
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Object..js (node:internal/modules/cjs/loader:1913:10)
+  [까닭] │     at Module.load (node:internal/modules/cjs/loader:1505:32)
+  [까닭] │     at Function._load (node:internal/modules/cjs/loader:1309:12)
+  [까닭] │     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+  [까닭] │     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+  [까닭] │ Node.js v22.23.5
+  [소요] 12초
+  ✗ RC=1 · 결과줄 16개 → **실패로 센다**
+##### test-far-trees.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  ✓ ⓑ8 자명 통과 금지 — 좌표를 1px 비틀면 대조가 깨진다(빗나감 184)
+결과: PASS 19 / FAIL 0
+  [소요] 145초
+  ✓ RC=0
+##### test-forage-act.js #####
+=== 결과: 251 PASS / 0 FAIL ===
+  ✓ ⓔ ★미끼 — kcal 문 한 줄을 뺀 몸통은 **벌집을 넣는다**(ⓐ 가 빨갛다 · 자명 통과 아님) · 미끼 바꾼 자리 1  정본 berry_bush·herb·mushroom_patch·greens_patch · 미끼 berry_bush·herb·mushroom_patch·beehive·greens_patch
+  ✓ ⓔ [자명 통과 금지] `else` 를 지운 미끼(손이 하루에 두 번 든다)면 갈래 검사가 **문다** · 미끼 바꾼 자리 1  문다
+  ✓ ㉑ [전제 · 자명 통과 금지] 판이 한도에 걸린다 — 1짐 × 짐당 개체 × econ 2 < 군락 40 · 끔은 T561 칸이 안 선다  짐 1 · 짐당 13 · 한도 26 · 딴 26
+=== 결과: 251 PASS / 0 FAIL ===
+  [소요] 19초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 47초
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1498649 · net 113491 · wildlife 151030
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1919894
+=== 54 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-imsu.js #####
+=== 10 통과 / 0 실패 ===
+  ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+=== 10 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-lab-stone.js #####
+  · [상황] 문이 실제로 호출된다(자명 통과 금지)  1800회
+  · [상황] 켠 판에서 둘째가 실제로 실린다(자명 통과 금지)  240건 · 7777 단위
+  ✓ ㉖ ★★끈 판과 켠 판은 **다른 세계**다(문이 죽어 있지 않다 · 자명 통과 금지)
+=== T299 둘째 화물 기본 끔(정정) 포함: 통과 133 · 실패 0 ===
+  [소요] 183초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-move-soa.js #####
+  ✓ ② ★적중·실패 수까지 같다(메모가 같은 순서로 같은 칸을 채운다)  miss 39923/39923 = 39923/39923
+  ✓ ⑫ [상황] 모의 강 위로 뛰는 도약이 **넉넉하다**(0 이면 자명 통과)  2179/6000
+  ✓ ★⑫ 자명 통과 금지 — 술어가 늘 거짓이면(= 안 보면) 막힌 도약이 **그대로 남는다**
+  ✓ ★⑬ 자명 통과 금지 — 켬의 예산을 1,500 으로 비틀면 그 우회를 **다시 못 찾는다**
+ReferenceError: T1584_B is not defined
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Module._compile (node:internal/modules/cjs/loader:1781:14)
+  [까닭] │     at Object..js (node:internal/modules/cjs/loader:1913:10)
+  [까닭] │     at Module.load (node:internal/modules/cjs/loader:1505:32)
+  [까닭] │     at Function._load (node:internal/modules/cjs/loader:1309:12)
+  [까닭] │     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+  [까닭] │ Node.js v22.23.5
+  [소요] 21초
+  ✗ RC=1 · 결과줄 192개 → **실패로 센다**
+##### test-physical-stone-cycle.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 3개 지움(3 MB)
+PASS unobserved canonical rock → actual hit/body/movement/timed storage
+  [소요] 3초
+  ✓ RC=0
+##### test-recut.js #####
+=== 결과: 24 PASS / 0 FAIL ===
+=== 결과: 24 PASS / 0 FAIL ===
+  [소요] 125초
+  ✓ RC=0
+##### test-regrow-block.js #####
+=== 결과: 24 PASS / 0 FAIL ===
+  ✓ ★ⓕ 미끼 — 간격을 30px 로 조이면 같은 식이 **빨갛다**(자명 통과 아님)  30 − 2·12 = 6px < 16px
+=== 결과: 24 PASS / 0 FAIL ===
+  [소요] 2초
+  ✓ RC=0
+##### test-regrow.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 1개 지움(0 MB)
+  ✓ ⑤ 전제 — 표가 묘목 그림 이름을 실제로 여럿 댔다(0 이면 아래가 자명 통과다)  8종
+  ✓ ★⑤ 자명 통과 금지 — 없는 이름은 실제로 **없다고** 답한다(파일 검사가 늘 통과하지 않는다)
+  ✓ ⑦ⓐ2 전제 — 유도된 씨앗이 실제로 여럿이다(0·1 이면 아래가 자명 통과다)  4종
+=== 101건 중 PASS 101 · FAIL 0 ===
+  [소요] 19초
+  ✓ RC=0
+##### test-resource-index.js #####
+ⓒ ★이 하네스가 실패할 줄 아는가 — 시드를 바꾸면 답이 달라져야 한다
+=== 자원 색인 하네스: 20 통과 / 0 실패 ✅ ===
+  ✓ 그 400칸에서 실제로 뭔가 나왔다(빈 질의로 통과한 게 아니다)  개체 57
+=== 자원 색인 하네스: 20 통과 / 0 실패 ✅ ===
+  [소요] 1초
+  ✓ RC=0
+##### test-road-tail.js #####
+=== 결과: 7 PASS / 0 FAIL ===
+⑤ 자명 통과 금지
+=== 결과: 7 PASS / 0 FAIL ===
+  [소요] 6초
+  ✓ RC=0
+##### test-seam.js #####
+  ✓ ★자명 통과 금지 — 참조를 비우면(T408 전) 선 양쪽 답이 **갈린다**  같음 2988/3000
+  ✓ ⑤★자명 통과 금지 — 옛 원 고개를 되살리면 이음매 틈이 폭 칸을 넘는다(⑤c 빨강)  미끼 틈 115 · 115칸
+=== PASS 18 / FAIL 0 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-t1065-tool-gate.js #####
+  ✓ ★[자명 통과 금지] 끔 — 맨손 낚시가 던져진다(종전)  낚싯줄을 던졌습니다. 찌가 흔들리면 Shift+F를 누르십시오.
+  ✓ ★★[자명 통과 금지] 끔 — 같은 자리 맨손 E 는 그 나무를 벤다(나무가 손 닿는 곳에 있다 — 켬의 잔가지 줍기가 건너뛴 결과다)  나무 3→2 · {}
+  ✓ ★★[자명 통과 금지] 끔 — 같은 자리 맨손 E 는 바위를 캔다(자갈 줍기 ③′ 는 켬 판에만)  바위 232→231 · 깎인 0 kg · {"stone":1}
+=== T1065: 통과 43 · 실패 0 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-t1120-next-tool.js #####
+  ✓ ② 한 번 = 문이 열릴 때까지(`_t1065Gate` 통과 갈래가 비운다)
+  ✓ ★★[자명 통과 금지] 끔 — 바위 곁 맨손 E 는 줍기 한 줄뿐(종전 · 이유 0) · 자갈은 같다  1통 · 자갈 1/2
+⑨ 돌연변이 — 고침의 뼈를 걷어 낸 글자면 위 판정이 빨갛다(자명 통과 금지)
+=== T1120: 85건 중 PASS 85 · FAIL 0 ===
+  [소요] 7초
+  ✓ RC=0
+##### test-t1126-rock-yield.js #####
+=== T1126: 52건 중 PASS 52 · FAIL 0 ===
+  [소요] 10초
+  ✓ RC=0
+##### test-t1146-stone-rule.js #####
+=== T1146: 45건 중 PASS 45 · FAIL 0 ===
+  [소요] 9초
+  ✓ RC=0
+##### test-t1186-blade-wear.js #####
+=== T1186: 40건 중 PASS 40 · FAIL 0 ===
+  [소요] 5초
+  ✓ RC=0
+##### test-t1493-road-box.js #####
+=== T1493: 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 181초
+  ✓ RC=0
+##### test-t1498-awake.js #####
+23 통과 · 0 실패
+23 통과 · 0 실패
+  [소요] 5초
+  ✓ RC=0
+##### test-t1500-heap-trim.js #####
+=== 결과: 14 PASS / 0 FAIL · 17초 ===
+=== 결과: 14 PASS / 0 FAIL · 17초 ===
+  [소요] 17초
+  ✓ RC=0
+##### test-t1529-road-drop.js #####
+=== T1529: 36건 중 PASS 36 · FAIL 0 ===
+  [소요] 268초
+  ✓ RC=0
+##### test-t1553-welcome-box.js #####
+=== T1553: 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 259초
+  ✓ RC=0
+##### test-t1554-door.js #####
+32 통과 · 0 실패
+32 통과 · 0 실패
+  [소요] 6초
+  ✓ RC=0
+##### test-t1584-bld.js #####
+34 통과 · 0 실패
+34 통과 · 0 실패
+  [소요] 1초
+  ✓ RC=0
+##### test-war-world.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 6개 지움(49 MB)
+[test] 🐂 교역로 A* 실패: 공격A↔방어B — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 소굴#9↔공격A — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 공격A↔소굴#9 — 실체 생략(econ은 그대로 진행)
+결과: 191 통과 / 0 실패
+  ✓ ⓑ 대조 — 옛 모양 문자열엔 같은 검사가 문다(자명 통과 아님)
+  ✓ ⓤ ★미끼① — 날을 바꾸면 자리가 바뀐다(씨가 실제로 날을 본다 · 위 칸은 자명 통과가 아니다)  날 400 hash 2902772331 · 날 451 hash 23927852
+  ✓ ⓤ ★미끼③ — 끝나기 전에 자르면 "끝났다"가 안 선다(판정이 상태를 본다 · 자명 통과 0)  300틱: 끝 undefined · 교전 0틱
+결과: 191 통과 / 0 실패
+  [소요] 218초
+  ✓ RC=0
+##### test-wood-act.js #####
+=== 결과: 159 PASS / 0 FAIL ===
+  ✓ ⑪ [전제 · 자명 통과 금지] 판이 한도에 걸린다 — 하루 4짐(낮 42초 ÷ 왕복 10초) · 짐당 2그루 · 한 짐 8단(정본이 낸 수)  짐 4 · 2그루 · 8단
+=== 결과: 159 PASS / 0 FAIL ===
+  [소요] 10초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 30: test-body-chunks.js test-body-fields.js test-far-trees.js test-forage-act.js test-harness-lint.js test-hp-src.js test-imsu.js test-lab-stone.js test-lon-day.js test-physical-stone-cycle.js test-recut.js test-regrow-block.js test-regrow.js test-resource-index.js test-road-tail.js test-seam.js test-t1065-tool-gate.js test-t1120-next-tool.js test-t1126-rock-yield.js test-t1146-stone-rule.js test-t1186-blade-wear.js test-t1493-road-box.js test-t1498-awake.js test-t1500-heap-trim.js test-t1529-road-drop.js test-t1553-welcome-box.js test-t1554-door.js test-t1584-bld.js test-war-world.js test-wood-act.js
+  실패 2: test-coll-grid.js(rc=1) test-move-soa.js(rc=1)
+  걸린 시간 상위(초): test-t1529-road-drop.js 268 · test-t1553-welcome-box.js 259 · test-war-world.js 218 · test-lab-stone.js 183 · test-t1493-road-box.js 181 · test-far-trees.js 145 · test-recut.js 125 · test-harness-lint.js 47 · test-move-soa.js 21 · test-forage-act.js 19
+  걸린 시간 합: 하네스 1589초 · 러너 전체 1615초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 3번 × 8초 · 건넘 30번(앞 판이 남긴 아이 없음)
+
+##### 고친 뒤 재돌림 (이름 맞춤 — test-coll-grid · test-move-soa) #####
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 15초
+  ✓ RC=0
+##### test-move-soa.js #####
+  ✓ ② ★적중·실패 수까지 같다(메모가 같은 순서로 같은 칸을 채운다)  miss 39923/39923 = 39923/39923
+=== 결과: 287 PASS / 0 FAIL ===
+  ✓ ㉒ ① [자] 읽기만 판정이 멤버 쓰기·넣기를 문다(지역 대입은 통과)
+  ✓ ㉓ⓐ [자명 통과 금지] 차례만 뒤집은 가짜는 문다(같은 집합이어도)  길이 2
+  ✓ ㉓ⓓ [자명 통과 금지] 켬 갈래 차례를 뒤집은 사본은 문다  n2,pl,pl,n1
+=== 결과: 287 PASS / 0 FAIL ===
+  [소요] 87초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 2: test-coll-grid.js test-move-soa.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-move-soa.js 87 · test-coll-grid.js 15
+  걸린 시간 합: 하네스 102초 · 러너 전체 110초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 2번(앞 판이 남긴 아이 없음)
