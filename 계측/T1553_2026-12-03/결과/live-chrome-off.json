@@ -1,0 +1,659 @@
+{
+ "engine": "chrome",
+ "arm": "off",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-03T00:30:40.328Z",
+ "runs": [
+  {
+   "run": 0,
+   "ua": "158.0.8127.36",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 8748,
+   "load": {
+    "welcome": {
+     "chars": 2375213,
+     "parseMs": 10.5
+    },
+    "total": 8433,
+    "at": {
+     "click": 1138.2999999998137,
+     "ws": 1141.6000000000931,
+     "open": 1203.7000000001863,
+     "welcomeRx": 8858.799999999814,
+     "welcomeDone": 8934.899999999907,
+     "frame1": 9506.299999999814,
+     "input": 9571,
+     "settle": 28431.100000000093
+    }
+   },
+   "welcome": {
+    "chars": 2375213,
+    "wireDownKB": 4710.7
+   },
+   "sec": {
+    "welcome": 7.72,
+    "frame1": 8.37,
+    "input": 8.43
+   },
+   "held": {
+    "rivers": 52,
+    "riverPts": 4036,
+    "lakes": 14,
+    "buildings": 0,
+    "roads": -1,
+    "simVillages": -1,
+    "mobs": 0,
+    "resources": 13,
+    "wel": {
+     "chars": 2375213,
+     "hfHit": false,
+     "ht": true
+    },
+    "byType": {
+     "conn_hello": [
+      2,
+      152
+     ],
+     "deeds_meter": [
+      2,
+      410
+     ],
+     "resources_spawn": [
+      28,
+      11803
+     ],
+     "buildings_spawn": [
+      25,
+      600290
+     ],
+     "welcome_head": [
+      1,
+      54
+     ],
+     "welcome": [
+      1,
+      2375213
+     ],
+     "gauges": [
+      1,
+      635
+     ],
+     "tick": [
+      24,
+      75484
+     ],
+     "pong": [
+      2,
+      102
+     ],
+     "onboarding_state": [
+      2,
+      460
+     ],
+     "facility": [
+      1,
+      55
+     ]
+    }
+   },
+   "lagText": "렉 보고를 못 냈습니다(캡처가 이미 도는 중) · 그림판(T1193): 손잡이 끔(서버) · 화면 배율 1 → 뒤판 ×1 · 본 판 1580×790(1.25M화소) · 산 흐림 겹 0M화소 · 확대 1 · 살아 있는 캔버스 15장 2.4M화소\n복사닫기",
+   "lagAtSec": 0,
+   "bldInfo": {
+    "n": 0,
+    "sample": null,
+    "camIso": {
+     "x": 330976,
+     "y": 275360
+    },
+    "W": 1580,
+    "H": 790,
+    "GT_W": 512,
+    "GT_H": 256,
+    "vb": 0,
+    "my": {
+     "x": 440848,
+     "y": 109872
+    },
+    "off": [
+     409984,
+     49984
+    ],
+    "metaNull": true,
+    "hasMt3": "object",
+    "nat": "number",
+    "gdbg": {
+     "tiles": 16,
+     "cached": 16
+    }
+   },
+   "probe": {
+    "bigOpen": {
+     "visible": true,
+     "zoom": 0.004861247846418903,
+     "w": 1372,
+     "h": 687
+    },
+    "bigFit": {
+     "canvas": [
+      1372,
+      687
+     ],
+     "nonBgPx": 218264,
+     "zoom": 0.004861247846418903,
+     "tilesOk": 0,
+     "tiles": 0,
+     "ground": {
+      "zonesOk": 1,
+      "zonesAsked": 1,
+      "hanbando": {
+       "st": "ok",
+       "ver": "4d2faeeb8fd1",
+       "w": 547,
+       "h": 1016,
+       "err": null
+      },
+      "readsClient": "서버 /bigmap.png 한 장(클라 자료 0)"
+     },
+     "rivers": {
+      "lines": 52,
+      "pts": 4036,
+      "readsClient": "Terrain.ZONE_TERRAIN.hanbando.rivers"
+     },
+     "forestDots": {
+      "dots": 0,
+      "chunks": 0,
+      "readsClient": "_farStore(서버 원경 청크)"
+     },
+     "villages": {
+      "hanbandoPts": 0,
+      "allZonesPts": 0,
+      "readsClient": "zonesMeta.*.villages(central)"
+     },
+     "territory": {
+      "drawn": 0,
+      "heldSimVillages": -1,
+      "readsClient": "안 읽음"
+     },
+     "roads": {
+      "drawn": 0,
+      "held": -1,
+      "readsClient": "안 읽음"
+     },
+     "buildings": {
+      "drawn": 0,
+      "held": 120,
+      "readsClient": "안 읽음(줌인 벽선 __getAllWalls 만)"
+     },
+     "live": {
+      "pts": 0,
+      "live": {}
+     }
+    },
+    "bigZoomTiles": 4,
+    "bigIn": {
+     "canvas": [
+      1372,
+      687
+     ],
+     "nonBgPx": 942564,
+     "zoom": 0.5,
+     "tilesOk": 4,
+     "tiles": 4,
+     "ground": {
+      "zonesOk": 1,
+      "zonesAsked": 1,
+      "hanbando": {
+       "st": "ok",
+       "ver": "4d2faeeb8fd1",
+       "w": 547,
+       "h": 1016,
+       "err": null
+      },
+      "readsClient": "서버 /bigmap.png 한 장(클라 자료 0)"
+     },
+     "rivers": {
+      "lines": 52,
+      "pts": 4036,
+      "readsClient": "Terrain.ZONE_TERRAIN.hanbando.rivers"
+     },
+     "forestDots": {
+      "dots": 0,
+      "chunks": 0,
+      "readsClient": "_farStore(서버 원경 청크)"
+     },
+     "villages": {
+      "hanbandoPts": 0,
+      "allZonesPts": 0,
+      "readsClient": "zonesMeta.*.villages(central)"
+     },
+     "territory": {
+      "drawn": 0,
+      "heldSimVillages": 51,
+      "readsClient": "안 읽음"
+     },
+     "roads": {
+      "drawn": 0,
+      "held": 796,
+      "readsClient": "안 읽음"
+     },
+     "buildings": {
+      "drawn": 0,
+      "held": 5806,
+      "readsClient": "안 읽음(줌인 벽선 __getAllWalls 만)"
+     },
+     "live": {
+      "pts": 0,
+      "live": {}
+     }
+    },
+    "bigClosed": false,
+    "mini": {
+     "isCanvas": false,
+     "rect": [
+      1237,
+      21,
+      320,
+      200
+     ],
+     "zoneCells": 1,
+     "labeled": 1,
+     "withColor": 1,
+     "active": 1,
+     "dot": [
+      "293.899px",
+      "122.08px"
+     ],
+     "canvases": 0
+    },
+    "peek": {
+     "on": false,
+     "probes": [
+      {
+       "lab": "가까운(둘레 안)",
+       "village": null,
+       "dist": 190,
+       "cell": [
+        13781,
+        3436
+       ],
+       "answer": null,
+       "ms": 9930
+      },
+      {
+       "lab": "중간",
+       "none": true
+      },
+      {
+       "lab": "먼(다른 마을)",
+       "none": true
+      }
+     ]
+    }
+   },
+   "routeN": 14,
+   "calib": {
+    "dirs": {
+     "w": [
+      -0.7071067811865476,
+      -0.7071067811865476,
+      0
+     ],
+     "s": [
+      0.7071067811865476,
+      0.7071067811865476,
+      0
+     ],
+     "a": [
+      -0.7071067811865476,
+      0.7071067811865476,
+      0
+     ],
+     "d": [
+      0.7071067811865476,
+      -0.7071067811865476,
+      0
+     ]
+    }
+   },
+   "walkState": {
+    "done": true,
+    "wp": 2,
+    "bumps": 22,
+    "skipped": 2,
+    "dist": 18935,
+    "sec": 301,
+    "x": 447795,
+    "y": 116690,
+    "frames": 8121,
+    "miss": 90
+   },
+   "walkSecReal": 301,
+   "walk": {
+    "on": false,
+    "frames": 8121,
+    "sumMiss": 90,
+    "framesMiss": 15,
+    "curRun": 0,
+    "maxRunMs": 566.6000000000058,
+    "runs": 5,
+    "sumMt": 0,
+    "sumNat": 879,
+    "maxMiss": 11,
+    "noTerr": 0,
+    "tilesSeen": 140660,
+    "lastTs": 354207.5,
+    "lateBld": 0,
+    "bldMsgs": 137,
+    "bldAdded": 0,
+    "logTail": [
+     [
+      "f",
+      1200,
+      106201,
+      36
+     ],
+     [
+      "f",
+      1800,
+      127650,
+      54
+     ],
+     [
+      "f",
+      2400,
+      148316,
+      54
+     ],
+     [
+      "f",
+      3000,
+      168815,
+      72
+     ],
+     [
+      "f",
+      3600,
+      186181,
+      72
+     ],
+     [
+      "f",
+      4200,
+      208797,
+      90
+     ],
+     [
+      "f",
+      4800,
+      231996,
+      90
+     ],
+     [
+      "f",
+      5400,
+      254978,
+      90
+     ],
+     [
+      "f",
+      6000,
+      278461,
+      90
+     ],
+     [
+      "f",
+      6600,
+      300226,
+      90
+     ],
+     [
+      "f",
+      7200,
+      321409,
+      90
+     ],
+     [
+      "f",
+      7800,
+      342558,
+      90
+     ]
+    ],
+    "posLog": [
+     [
+      0,
+      440848,
+      109872
+     ],
+     [
+      15,
+      440985,
+      109943
+     ],
+     [
+      30,
+      441103,
+      110031
+     ],
+     [
+      45,
+      441873,
+      110513
+     ],
+     [
+      60,
+      441928,
+      110568
+     ],
+     [
+      75,
+      442752,
+      111392
+     ],
+     [
+      90,
+      442768,
+      111408
+     ],
+     [
+      105,
+      443699,
+      112339
+     ],
+     [
+      120,
+      444135,
+      112775
+     ],
+     [
+      135,
+      444277,
+      112917
+     ],
+     [
+      150,
+      445017,
+      113657
+     ],
+     [
+      165,
+      445654,
+      114294
+     ],
+     [
+      180,
+      446323,
+      114963
+     ],
+     [
+      195,
+      446988,
+      115628
+     ],
+     [
+      210,
+      447637,
+      116297
+     ],
+     [
+      225,
+      447769,
+      116664
+     ],
+     [
+      240,
+      447792,
+      116687
+     ],
+     [
+      255,
+      447795,
+      116690
+     ],
+     [
+      270,
+      447738,
+      116633
+     ],
+     [
+      285,
+      447795,
+      116690
+     ],
+     [
+      300,
+      447795,
+      116690
+     ]
+    ],
+    "walk": {
+     "dist": 18935,
+     "bumps": 22,
+     "skipped": 2,
+     "wp": 2,
+     "dirs": {
+      "w": [
+       -0.7071067811865476,
+       -0.7071067811865476,
+       0
+      ],
+      "s": [
+       0.7071067811865476,
+       0.7071067811865476,
+       0
+      ],
+      "a": [
+       -0.7071067811865476,
+       0.7071067811865476,
+       0
+      ],
+      "d": [
+       0.7071067811865476,
+       -0.7071067811865476,
+       0
+      ]
+     }
+    }
+   },
+   "runSec": 356
+  },
+  {
+   "run": 1,
+   "ua": "158.0.8127.36",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 8552,
+   "load": {
+    "welcome": {
+     "chars": 2388742,
+     "parseMs": 9.5
+    },
+    "total": 8241,
+    "at": {
+     "click": 1037.8000000002794,
+     "ws": 1040.8000000002794,
+     "open": 1109.5,
+     "welcomeRx": 8443.399999999907,
+     "welcomeDone": 8539.200000000186,
+     "frame1": 9106,
+     "input": 9278.700000000186,
+     "settle": 20379.899999999907
+    }
+   },
+   "welcome": {
+    "chars": 2388742,
+    "wireDownKB": 4729.5
+   },
+   "sec": {
+    "welcome": 7.41,
+    "frame1": 8.07,
+    "input": 8.24
+   },
+   "held": {
+    "rivers": 52,
+    "riverPts": 4036,
+    "lakes": 14,
+    "buildings": 0,
+    "roads": -1,
+    "simVillages": -1,
+    "mobs": 0,
+    "resources": 6,
+    "wel": {
+     "chars": 2388742,
+     "hfHit": false,
+     "ht": true
+    },
+    "byType": {
+     "conn_hello": [
+      2,
+      152
+     ],
+     "deeds_meter": [
+      2,
+      410
+     ],
+     "resources_spawn": [
+      22,
+      9376
+     ],
+     "buildings_spawn": [
+      13,
+      311753
+     ],
+     "welcome_head": [
+      1,
+      54
+     ],
+     "welcome": [
+      1,
+      2388742
+     ],
+     "gauges": [
+      1,
+      634
+     ],
+     "tick": [
+      12,
+      84745
+     ],
+     "pong": [
+      1,
+      57
+     ],
+     "facility": [
+      1,
+      55
+     ]
+    }
+   },
+   "lagText": "렉 보고를 못 냈습니다(캡처가 이미 도는 중) · 그림판(T1193): 손잡이 끔(서버) · 화면 배율 1 → 뒤판 ×1 · 본 판 1580×790(1.25M화소) · 산 흐림 겹 0M화소 · 확대 1 · 살아 있는 캔버스 15장 2.4M화소\n복사닫기",
+   "lagAtSec": 0,
+   "runSec": 21
+  }
+ ],
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1681ms)",
+ "bootMs": 35432,
+ "totalSec": 436
+}
