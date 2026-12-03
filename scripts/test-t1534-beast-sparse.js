@@ -42,7 +42,7 @@ __M.prototype._compile=function(c,f){if(f===__F){globalThis.__baitN=c.split(${JS
 const WF = 'server/wildlife.js', ZF = 'server/zone.js';
 const BAITS = {
   a: [WF, 'h.g = Math.min(_T1534_DT, _t1534Gap(ms, s.agents));', 'h.g = _T1534_DT;'],
-  b: [WF, 'return d2 === Infinity ? Infinity : (Math.sqrt(d2) - _T1534_R) /', 'return d2 === Infinity ? Infinity : (Math.sqrt(d2)) /'],
+  b: [WF, 'r = (Math.sqrt(dx * dx + dy * dy) - R) / v;', 'r = (Math.sqrt(dx * dx + dy * dy)) / v;'],   // ★[T1564] 닿음 셈이 대리마다 반경을 고르게 바뀌어 자리를 옮겼다(뜻 같음)
   c: [WF, '_t1416Path = _t1416PathW; _t1416Bld = _t1534Hit;', '_t1416Bld = _t1534Hit;'],
   d: [WF, '  _t1393MobStep(B, F, s, dt, dt > 1 + 1e-9);', '  _t1393MobStep(B, F, s, Math.min(dt, 1), dt > 1 + 1e-9);'],
   e: [WF, '  return !_t1416Obs(s, act, on);\n}', '  return true;\n}'],
