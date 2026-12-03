@@ -1161,6 +1161,9 @@ function cropSprite(stage, crop) {
     const t0 = performance.now();
     const wait = setInterval(() => {
       if (typeof primaryZoneId === 'undefined' || !primaryZoneId || !_renderReady) return;   // 들어간 뒤(첫 그림)부터
+      // ★[T1582] 첫 접속 표(T920)가 접속 눌림 → 첫 입력 가능까지 캡처 문(`__fcOn`)을 쥐고 있다 — 느린 회선에선 첫 그림 3초 뒤에도 아직 쥐고 있어 렉 보고가 "캡처가 이미 도는 중"으로 죽었다.
+      //   그 창이 닫힐 때까지 기다린다(최대 60초 — 그래도 안 닫히면 종전대로 진행). 주소에 `lag` 이 없으면 이 줄에 오지도 않는다.
+      if (window.__fcOn && performance.now() - t0 < 60000) return;
       clearInterval(wait);
       setTimeout(() => {
         const tA = performance.now();
