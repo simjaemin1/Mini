@@ -1,0 +1,21 @@
+// T1564 판 표 — node table.js <판 폴더> (off1 on1 off2 on2 의 .probe.json · .hits.json · .s34.json · .done · .why.jsonl.gz)
+'use strict';
+const fs = require('fs'), zlib = require('zlib'), path = require('path');
+const D = process.argv[2] || '.';
+const J = (f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
+const rows = {};
+for (const t of ['off1', 'on1', 'off2', 'on2']) {
+  const P = J(t + '.probe.json').days.filter((d) => d.d >= 1 && d.d <= 100), H = J(t + '.hits.json'), S = J(t + '.s34.json'), Dn = J(t + '.done');
+  const L = zlib.gunzipSync(fs.readFileSync(path.join(D, t + '.why.jsonl.gz'))).toString('utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.d != null), last = L[L.length - 1];
+  const sum = (a) => a.reduce((x, y) => x + (+y || 0), 0);
+  rows[t] = { cpu: P.reduce((x, d) => x + d.cpuDayMs, 0) / 1000, wall: +Dn.sec, hms: S.hms, hms0: S.hms0, ms: S.ms, ms0: S.ms0, hforce: S.hforce, hfields: S.hfields, fields: S.fields, bites: H.npcHits, lethal: H.lethal, dead: sum(last.dead), fd: sum(last.fd), pop: sum(last.pop) };
+}
+const med = (v) => { const s = v.slice().sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
+const f1 = (x) => (+x).toFixed(1), pc = (a, b) => (b ? (100 * a / b).toFixed(1) + ' %' : '—');
+let o = '# T1564 µs 자 — 시드 1020 × 100날 · 끔(T1461 끔) ↔ 켬(T1461 · T1495 · T1534 켬) · 같은 상자 · 차례 off1 on1 off2 on2\n\n';
+o += '| 판 | 존 CPU 초 | 벽시계 초 | 사냥꾼 판 몸-걸음 hms / hms0 | 성길 수 있는 판 몸-걸음 ms / ms0 | hforce | 사람이 물린 수 | 죽음 dead | fd |\n|---|---|---|---|---|---|---|---|---|\n';
+for (const t of Object.keys(rows)) { const r = rows[t]; o += `| ${t} | ${f1(r.cpu)} | ${r.wall} | ${r.hms || 0} / ${r.hms0 || 0} (${pc(r.hms, r.hms0)}) | ${r.ms || 0} / ${r.ms0 || 0} (${pc(r.ms, r.ms0)}) | ${r.hforce} | ${r.bites} | ${r.dead} | ${r.fd} |\n`; }
+const off = [rows.off1.cpu, rows.off2.cpu], on = [rows.on1.cpu, rows.on2.cpu];
+o += `\n켬/끔 존 CPU 비 = 중앙값 ${(med(on) / med(off)).toFixed(3)} (끔 중앙 ${f1(med(off))} · 켬 중앙 ${f1(med(on))}) · 띠 ${(Math.min(...on) / Math.max(...off)).toFixed(3)} ~ ${(Math.max(...on) / Math.min(...off)).toFixed(3)} · 짝별 ${(rows.on1.cpu / rows.off1.cpu).toFixed(3)} · ${(rows.on2.cpu / rows.off2.cpu).toFixed(3)}\n`;
+o += `끔 두 판 사이 흔들림 ${(100 * (Math.max(...off) - Math.min(...off)) / med(off)).toFixed(1)} % · 켬 두 판 ${(100 * (Math.max(...on) - Math.min(...on)) / med(on)).toFixed(1)} %\n`;
+console.log(o);
