@@ -1,0 +1,11 @@
+#!/bin/bash
+# T1564 µs 자(같은 상자 · 끔/켬 번갈아 · 한 판씩 혼자): 끔1 켬1 끔2 켬2 — 시드 1020 × 100날
+O=/tmp/claude-0/-home-claude/a3c4df20-bee6-5c48-98e8-fae46891cdf8/scratchpad/run2
+R=/home/claude/mini
+LK="T1461_BEAST_UNSEEN=1,T1495_BEAST_LEAN=1,T1534_BEAST_SPARSE=1"
+cd $O
+$O/runc.sh off1 $R 1020 100 -
+$O/runc.sh on1 $R 1020 100 $LK
+$O/runc.sh off2 $R 1020 100 -
+$O/runc.sh on2 $R 1020 100 $LK
+echo ALLDONE > $O/all.done
