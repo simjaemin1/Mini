@@ -16,7 +16,7 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //   ⓗ 열 보존 — ρ ∈ {0, 0.5, 1} × n ∈ {1, 3} 에서 평생 낸 열 = 넣은 E 합(존 쓸기 사다리꼴 적분 · 걸음 크기를 바꿔도 같음)
 //   ⓘ 못 넣는 것(q 미확인 하나 · τ 미확인 하나 · 돌 든 것 하나) 거절 말 · 짐 그대로 · 레시피로 풀리는 것은 재료 덩이로
 //   ⓙ 부호 — 땔감 ↑ → 꺼질 때까지 ↑ · ρ ↑ → 빠르기 ↓ · 지붕 아래 n ↑ → 빠르기 ↑ · 한데 큰 불 → 따뜻함 닿는 거리 ↑
-//   미끼 둘(바꾼 자리 정확히 1곳을 센다 · 어느 단언이 빨강인지 못 박는다):
+//   미끼 둘(제품 한 곳씩 · 바뀐 곳 정확히 1곳을 센다 · 어느 단언이 빨강인지 못 박는다):
 //     A 끔 길에서 불이 땔감을 세는(첫 땔감을 넣는) 사본(`_ffTouch` 손잡이 거름을 뺌)  → ⓕ 빨강
 //     B 지붕 몫을 반올림해 0/1 로 가른 사본(`_ffEnv` 의 ρ)                            → ⓖ 빨강
 const assert = require('assert');
@@ -405,14 +405,14 @@ check('ⓗ 순수 — 한 걸음 vs 천 걸음(걸음 크기와 무관) · 낸 �
     near(em, E, 1e-8, `ρ ${rho} 천 걸음 열`); near(used, total, 1e-6, `ρ ${rho} 천 걸음 시간`); assert.strictEqual(L.length, 0);
   }
 });
-// 미끼 — 바꾼 자리 1곳 · 그 이름의 단언이 빨강
+// 미끼 — 바뀐 곳 1곳 · 그 이름의 단언이 빨강
 const BAIT_EXPECT = {
   A: 'ⓕ 끔 = 바이트 같음 — 불 곁 99 px 참 · 101 px 거짓 · 건물 칸 불변 · 조리 그대로 · 넣기가 품목을 안 먹음 · 마름 값',
   B: 'ⓖ 지붕 몫 이음 — ρ 0 → 1 을 0.01 걸음으로 타는 빠르기 · s 의 걸음 차가 0.01 몫 안(계단 0)',
 };
 function baitRed(bait) {
   const r1 = run('1', bait), r0 = run(null, bait);
-  assert(r1.stderr.includes('T1565_BAIT_SITES=1') && r0.stderr.includes('T1565_BAIT_SITES=1'), '미끼가 제품 한 곳을 바꿨다(바꾼 자리 1곳)');
+  assert(r1.stderr.includes('T1565_BAIT_SITES=1') && r0.stderr.includes('T1565_BAIT_SITES=1'), '미끼가 제품 한 곳을 바꿨다(1곳)');
   assert(r1.o && r0.o && !r1.stderr.includes('WORKER_ERR') && !r0.stderr.includes('WORKER_ERR'), '미끼 일꾼이 문법 오류로 죽지 않았다: ' + (r1.stderr + r0.stderr).slice(-300));
   let red = false; try { A[BAIT_EXPECT[bait]](r1.o, r0.o); } catch (e) { red = true; }
   assert(red, '그 단언이 빨강이어야 한다: ' + BAIT_EXPECT[bait]);

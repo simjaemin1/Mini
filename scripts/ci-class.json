@@ -17880,14 +17880,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 8.4,
+   "maxSec": 8.7,
    "same5": null,
    "core": false,
    "why": "서버 1판만 잼",
    "runs": [
     {
      "rc": 0,
-     "secs": 8.4,
+     "secs": 8.7,
      "green": true,
      "fails": []
     }
