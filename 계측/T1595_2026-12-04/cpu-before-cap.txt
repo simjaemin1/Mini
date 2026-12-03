@@ -1,0 +1,20 @@
+2026-12-03T16:04:43
+400000 100000
+usage_usec 6895384161
+user_usec 6266825310
+system_usec 628558851
+nice_usec 0
+nr_periods 174378
+nr_throttled 2729
+throttled_usec 138891161
+nr_bursts 0
+burst_usec 0
+0-4
+    PID    PPID %CPU     TIME     ELAPSED COMMAND
+  15373   15365  112 00:29:51       26:37 /workspace/scratch/node-v22.23.4-linux-x64/bin/node -r /workspace/Mini-T1531/scripts/t577-server-hook.js /workspace/Mini-T1531/server/zone.js
+  45522    9432 33.3 00:00:00       00:00 /bin/bash -lc { date -u +%FT%T; cat /sys/fs/cgroup/cpu.max; cat /sys/fs/cgroup/cpu.stat; cat /sys/fs/cgroup/cpuset.cpus.effective; ps -eo pid,ppid,pcpu,time,etime,args --sort=-pcpu | head -8; } > 계측/T1595_2026-12-04/cpu-before-cap.txt rg -n 'VILLAGE_NPC_CAP|T1005|T1517' scripts/t577-server-run.js | head -8 head -8 계측/T1595_2026-12-04/cpu-before-cap.txt
+  43786       1  5.2 00:00:32       10:15 [node] <defunct>
+  16993       1  1.6 00:00:24       25:05 [node] <defunct>
+  41577       1  0.3 00:00:02       10:30 [node] <defunct>
+  15365   15340  0.1 00:00:02       26:37 /workspace/scratch/node-v22.23.4-linux-x64/bin/node /workspace/Mini-T1531/scripts/t577-server-run.js 400 1020
+  45496   45494  0.1 00:00:00       01:27 gh run watch 47145728057 --interval 30 --exit-status

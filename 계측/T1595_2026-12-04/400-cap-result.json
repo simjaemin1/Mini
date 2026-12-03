@@ -1,0 +1,16 @@
+{
+  "lastCheckpointDay": [
+    376,
+    376
+  ],
+  "database": "/tmp/sbc-D2nA3v/sbc-1020.db",
+  "timeoutSeconds": 1740,
+  "result": "incomplete",
+  "standaloneReturnCode": null,
+  "returnCodeNote": "first shell waited multiple background commands without retaining this timeout status",
+  "sourceProduct": "54ee077a9 identical to d10094021",
+  "liveChildrenAtInspection": 0,
+  "childStartUTC": "2026-12-03T15:38:05.500000+00:00",
+  "childCPUSeconds": 1963.9,
+  "finalProcessState": "Z"
+}

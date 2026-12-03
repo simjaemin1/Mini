@@ -1,0 +1,291 @@
+[
+  {
+    "file": "server/villages.js",
+    "fn": "_t732Lots",
+    "oldLines": [
+      87
+    ],
+    "newLine": 87,
+    "source": [
+      "function _t732Lots() { if (!_T732_ON) return null; if (_t732LotsM === null) { try { _t732LotsM = require('./lots'); } catch (e) { _t732LotsM = false; } } return (_t732LotsM && _t732LotsM.momentOn()) ? _t732LotsM : null; }"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t732GranMod",
+    "oldLines": [
+      90
+    ],
+    "newLine": 90,
+    "source": [
+      "function _t732GranMod() { if (!_T732_ON) return null; if (_t732GranM === null) { try { _t732GranM = require('./granary-lots'); } catch (e) { _t732GranM = false; } } return _t732GranM || null; }"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t740Pack",
+    "oldLines": [
+      1598
+    ],
+    "newLine": 1592,
+    "source": [
+      "if (T1340_EXACT && state._t1340Shut) { const C = state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(vil, _T1340_VKEYS, C, _t1340Stat.vilSkip); o.$at = C.at; _t1340Stat.vils++; }   // ★[T1340 ③] 종료 저장만"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1340PackObj",
+    "oldLines": [
+      1674
+    ],
+    "newLine": 1669,
+    "source": [
+      "try { o[k] = _t1340Enc(v, C, 0); if (v && typeof v === 'object') seen.set(v, k); } catch (e) { if (e instanceof _T1340Skip) skip[k] = e.message; else skip[k] = 'err ' + e.message; }"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1340EconPack",
+    "oldLines": [
+      1712
+    ],
+    "newLine": 1710,
+    "source": [
+      "if (state._t1340Shut) { const C = state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.st = _t1340PackObj(state, _T1340_SKEYS, C, _t1340Stat.stSkip || (_t1340Stat.stSkip = {})); o.at = C.at; }   // ★[T1340 ⑤] 종료 저장만"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t747Pack",
+    "oldLines": [
+      1824,
+      1825,
+      1827
+    ],
+    "newLine": 1818,
+    "source": [
+      "if (_G) { const bg = _G.bagDump(b); if (bg) { o._bag = bg; if (b._warPackOf != null) o._packOf = b._warPackOf; _t1133Stat.saved++; for (const res in bg) _t1133Stat.savedRecs += bg[res].length; } }   // ★[T1133] 몸 짐 줄(있을 때만 — 없으면 칸 0 · 종전 바이트)",
+      "if (T1166_LOT) { const _L = _t732Lots(); const lt = _L ? _L.npcDump(b) : null; if (lt) { o._lots = lt; _t1166Stat.saved++; for (const k in lt) _t1166Stat.savedRecs += lt[k].length; } }   // ★[T1166] 몸 손 로트 줄(있을 때만 — 없으면 칸 0 · 종전 바이트)",
+      "if (T1340_EXACT && state._t1340Shut) { const C = state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(b, Object.keys(b).filter((k) => !_T1340_BODY_DENY.has(k)), C, _t1340Stat.bodySkip); _t1340Stat.bodies++; o.$at = C.at; if (b._lifeTask === null) o.$ltn = 1; o.$p = b.pid; }   // ★[T1340 ②] 종료 저장만"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "serializeEcon",
+    "oldLines": [
+      1988,
+      1989
+    ],
+    "newLine": 1952,
+    "source": [
+      "_serializeWarned.add(k);",
+      "console.warn(`[${state.zoneId}] 🏘️ serializeEcon: 비직렬 키 '${k}' 드랍 (SERIALIZE_SKIP 등재 권장)`);"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t910PureTerrain",
+    "oldLines": [
+      5409
+    ],
+    "newLine": 5413,
+    "source": [
+      "if (_t910Terr === undefined) { try { _t910Terr = JSON.parse(require('fs').readFileSync(require.resolve('./hanbando-terrain.json'), 'utf8')); } catch (e) { _t910Terr = null; } }"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1034Pack",
+    "oldLines": [
+      6470,
+      6472
+    ],
+    "newLine": 6459,
+    "source": [
+      "if (state._t1034Saved && !(state._t775 && state._t775.done)) for (const [k, v] of state._t1034Saved) if (!(k in b)) { b[k] = v; _t1034Stat.held++; }   // T775 줄이 끝나면 몸을 못 받은 칸은 버린다(끝난 캐러밴 칸이 줄곧 따라 실리지 않게)",
+      "_t1034Stat.packed++;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1372PackObj",
+    "oldLines": [
+      6643
+    ],
+    "newLine": 6647,
+    "source": [
+      "try { o[k] = _t1372Enc(v, C, T, 0); } catch (e) { _t1372Stat.skip[k] = e instanceof _T1340Skip ? e.message : 'err ' + e.message; } }"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1372CarPack",
+    "oldLines": [
+      6648,
+      6650,
+      6652,
+      6657,
+      6660
+    ],
+    "newLine": 6654,
+    "source": [
+      "const C = state._t1340C || (state._t1340C = _t1340Ctx(Date.now()));",
+      "const pl = (pid, T) => { const p = P.get(pid); if (!p) return null; _t1372Stat.players++; return { pid, x: p.x, y: p.y, o: _t1372PackObj(p, _T1372_PDENY, C, T) }; };",
+      "if (b._xz) { _t1372Stat.xz++; continue; }   // 이웃 존 몸 — T533 · T1034 길(종전)",
+      "ord.push(String(id)); _t1372Stat.cars++;",
+      "_t1372Stat.packed++;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1382RtTake",
+    "oldLines": [
+      6676,
+      6677,
+      6680
+    ],
+    "newLine": 6683,
+    "source": [
+      "const C = state._t1340C || (state._t1340C = _t1340Ctx(Date.now())), T = new Map(), o = {};",
+      "for (const k of _T1382_RKEYS) { if (!(k in state)) continue; try { o[k] = _t1372Enc(state[k], C, T, 0); _t1382RtStat.keys++; } catch (e) { _t1382RtStat.skip[k] = e.message; } }",
+      "_t1382RtStat.packed++;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t719Take",
+    "oldLines": [
+      19018,
+      19020,
+      19023
+    ],
+    "newLine": 19045,
+    "source": [
+      "const left = (it) => { let n = 0; while (!it.next().done) n++; return n; };",
+      "_t719Taken = { vi: _t719Vi, it: (_t719It && R) ? R.size - left(_t719It) : null, np: (_t719NpcIt && N) ? N.size - left(_t719NpcIt) : null,",
+      "_t719It = null; _t719NpcIt = null;   // 다 꺼냈다(저장 뒤 세계는 선다)"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1025Pack",
+    "oldLines": [
+      24793
+    ],
+    "newLine": 24816,
+    "source": [
+      "_t1025Stat.packed++;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1494JobsOut",
+    "oldLines": [
+      25501
+    ],
+    "newLine": 25529,
+    "source": [
+      "_t1494JS.saved++;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_warSnapAtomicSave",
+    "oldLines": [
+      25596,
+      25604,
+      25605
+    ],
+    "newLine": 25624,
+    "source": [
+      "state._t1340Shut = true; state._t1340C = _t1340Ctx(Date.now());",
+      "if (previousShut === undefined) delete state._t1340Shut; else state._t1340Shut = previousShut;",
+      "if (previousContext === undefined) delete state._t1340C; else state._t1340C = previousContext;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t1167Pack",
+    "oldLines": [
+      25617,
+      25622,
+      25627,
+      25639,
+      25641
+    ],
+    "newLine": 25647,
+    "source": [
+      "const WC = state.war; if (!WC || !WC.WARS || !WC.WARS.length) { _t1167Pref.clear(); return null; }",
+      "if (!w.atk || !w.def || w.atk._den || w.def._den) { _t1167Stat.den++; continue; }   // 소굴 토벌은 싣지 않는다(위 ⚠)",
+      "try { const e = _t740Enc(x); JSON.stringify(e); o[k] = e; } catch (e) { if (!_t1167Stat.dropKeys.includes(k)) _t1167Stat.dropKeys.push(k); }",
+      "for (const id of [..._t1167Pref.keys()]) if (!live.has(id)) _t1167Pref.delete(id);   // 끝난 전쟁의 명부는 버린다",
+      "_t1167Stat.saved++; _t1167Stat.savedWars = out.length;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t742MetaOut",
+    "oldLines": [
+      25701
+    ],
+    "newLine": 25731,
+    "source": [
+      "_t742Stat.saves++;"
+    ]
+  },
+  {
+    "file": "server/villages.js",
+    "fn": "_t728Meta",
+    "oldLines": [
+      25718
+    ],
+    "newLine": 25743,
+    "source": [
+      "else { try { JSON.stringify(x); o[k] = x; } catch (e) { if (!_t728Stat.dropKeys.includes(k)) _t728Stat.dropKeys.push(k); } }"
+    ]
+  },
+  {
+    "file": "server/bandits.js",
+    "fn": "_gl",
+    "oldLines": [
+      564
+    ],
+    "newLine": 564,
+    "source": [
+      "function _gl() { if (!_T748_ON) return null; if (_glM === null) { try { _glM = { G: require('./granary-lots'), L: require('./lots') }; } catch (e) { _glM = false; } } return (_glM && _glM.L.momentOn()) ? _glM.G : null; }"
+    ]
+  },
+  {
+    "file": "server/war-snapshot-host.js",
+    "fn": "pack",
+    "oldLines": [
+      84
+    ],
+    "newLine": 40,
+    "source": [
+      "if (t1544) t1544.bodies = t1544.bodies.map(([id,...rest]) => [idx.tokens.get(id),...rest]);"
+    ]
+  },
+  {
+    "file": "server/granary-lots.js",
+    "fn": "bagDump",
+    "oldLines": [
+      782
+    ],
+    "newLine": 778,
+    "source": [
+      "if (!look) ST.bagSave++;"
+    ]
+  },
+  {
+    "file": "server/lots.js",
+    "fn": "npcDump",
+    "oldLines": [
+      555
+    ],
+    "newLine": 546,
+    "source": [
+      "if (!look) { _pStat.save++; _pStat.saveRecs += n; }"
+    ]
+  }
+]
