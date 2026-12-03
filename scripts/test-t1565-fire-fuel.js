@@ -47,7 +47,7 @@ if (process.argv.includes('--worker')) {
     const Body = require('../server/body');
     const E1 = require('../sim/economy-sim'), E2 = require('../sim/economy-sim-v2');
     const Zone = require(path.join(ROOT, 'server', 'zone.js'));
-    const H = Zone.__testBind();
+    const H = Object.assign({}, Zone.__testBind(), Zone.__t1565Bind());
     const out = { on: H.T1565_FIRE_FUEL };
     let GT = 320.9, NOW = 1000;
     H._ffSetT(() => GT); H._ffSetNow(() => ++NOW);

@@ -18453,9 +18453,7 @@ function __testBind() {
     SMELT_BASE_MS, SMELT_MIN_MS, KILN_BURN_MS, KILN_BATCH_MS_PER, _smeltDurationMs, _jobProgress,
     // ── 조업 **페이싱** 실측(2026-08-02f ②) ── 단조까지 이어야 사슬 한 바퀴의 실시간이 나온다
     doCraftEquipment, EQUIPMENT_RECIPES, Facility, facilityFor, _facilityMine, doCraftCollect,
-    T1066_VILLAGE_FIRE, isNearCampfire, _facilityById,   // ★[T1066]
-    T1565_FIRE_FUEL, _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffRateOf, _ffManaged, _ffUnlitNear,   // ★[T1565] 불 땔감 하네스(내보내기만)
-      // ★[T1066] 움집 화덕 하네스(`test-t1066-village-fire` · 내보내기만)
+    T1066_VILLAGE_FIRE, isNearCampfire, _facilityById,   // ★[T1066] 움집 화덕 하네스(`test-t1066-village-fire` · 내보내기만)
     sendFacility, _facilityRecipes, craftQueuePayload, BUILDING_COST, BUILDING_RECIPES, PlayerItems,
     _t1118T, _t1118On,   // ★[T1118] 시설 위 날 — 하네스(`test-t1118-rack-age`)가 같은 자(순간 · 날)로 기대값을 센다(내보내기만)
     playerCraftLevel, doShopBuy,
@@ -18575,7 +18573,11 @@ function __testBind() {
     T1520_ZONE, _t1520Z, _t1520News, _t1520BlockG, _t1520Bld, _t1520Present, _t1520PieceAlive, _t1520BldHit, PLAYER_ATTACK_COOLDOWN_MS, AOI_RADIUS,   // ★[T1520] 하네스(`test-t1520-punish-flow`)가 정본 함수를 그대로 부른다
   };
 }
-module.exports = { __testBind, __furnaceBind: __testBind };
+// ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
+function __t1565Bind() { return {
+  T1565_FIRE_FUEL, _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffRateOf, _ffManaged, _ffUnlitNear,   
+}; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
