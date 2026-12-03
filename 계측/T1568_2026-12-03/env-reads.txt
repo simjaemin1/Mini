@@ -1,0 +1,6 @@
+sim/path-core.js:58:const _snapshotOn = () => typeof process !== 'undefined' && !!process.env && process.env.T1517_WAR_SNAP !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔)
+server/bandits.js:213:const T1544_BANDIT_SAVE = !!process.env && process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔)   // 만난 자리를 적는다(더미 · 존 판)
+server/bandits.js:1211:  if (process.env.T1517_WAR_SNAP === '1' && S.ready) return; // T1561: t1544 is packed once in the atomic world graph.
+server/war-live.js:549:  const snapshotOn = typeof process !== 'undefined' && process.env.T1517_WAR_SNAP !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔 — villages.js 와 같은 술어)
+server/villages.js:2145:const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552 2026-12-02 · PM 결정] 켬 기본(`'0'` 만 끔 — 끔 = 종전 글자)
+server/villages.js:25556:const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP !== '0';   // ★[T1552 2026-12-02 · PM 결정 · T1548 회부 1] 켬 기본(`'0'` 만 끔)

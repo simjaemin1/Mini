@@ -1,0 +1,10 @@
+{
+  "actualSideDays": 375,
+  "lastSideDay": 375,
+  "expectedFullDays": 400,
+  "incomplete": true,
+  "canonicalSideCompare": {
+    "same": true,
+    "cmpd": 375
+  }
+}

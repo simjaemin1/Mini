@@ -1616,7 +1616,7 @@ console.log('\n⑮ T427 ① — 닿는 현장만(배정 순간 집 → 후보 ·
     // ★[T719 ③] 미리 넓히기(손잡이 `T719_REACH_PRE` · 기본 끔) — 도장이 바뀐 집을 틱 꼬리에서 미리 넓혀 두면 `_t427Set` 이 **그것을 물려받는다**(같은 시작 점 · 같은 도장)
     //   · 미리 넓힌 뒤 도장이 또 바뀌면 안 받는다(종전처럼 새로 넓힌다) · 끄면 꼬리 문은 0 을 돌려주고 아무것도 안 만진다. 제품 글자 그대로(`t719ReachPre` · `_t427Set`).
     {
-      const preSrc = bodyV('t719ReachPre') + '\n' + bodyV('_t719NewHomes') + '\n' + homeSrc + "\nconst _T719_JOBS = new Set(['lumberjack', 'miner', 'forager', 'fisher', 'hunter']); let _t719NpcIt = null, _t719Cur = null;";
+      const preSrc = bodyV('_t719Cursor') + '\n' + bodyV('t719ReachPre') + '\n' + bodyV('_t719NewHomes') + '\n' + homeSrc + "\nconst _T719_JOBS = new Set(['lumberjack', 'miner', 'forager', 'fisher', 'hunter']); let _t719NpcIt = null, _t719Cur = null;";
       const mk7 = (on) => { const vilX = { ccx: 100, ccy: 100 }, st = { deps: X, villages: [vilX] };
         const src7 = t562Src.replace("const T719_REACH_PRE = process.env.T719_REACH_PRE === '1';", 'const T719_REACH_PRE = ' + on + ';') + '\nlet _t719Vi = 0, _t719It = null, _t719G = NaN, _t719S0 = -1, _t719Idle = false, _t719Pass = 0, _t719Work = 0;\n' + preSrc + '\nreturn { _t427Set, t719ReachPre, _t719Stat };';
         return Object.assign(new Function('state', 'SZ', src7)(st, SZ), { vilX }); };

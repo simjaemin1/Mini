@@ -1,0 +1,2 @@
+--static — 이 가지가 바꾼 하네스 6종만(test-move-soa.js test-t1531-bandit-snapshot.js test-t1531-hold-fast.js test-t1531-off.js test-t1561-form-wait.js test-t1595-save-readonly.js) · 전부는 --all
+글자 분류 6종 · 가 97 · 나 306 · 다 117 · 라 13

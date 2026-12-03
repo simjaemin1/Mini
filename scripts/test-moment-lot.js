@@ -797,7 +797,7 @@ say('\n⑪ [T748] 배선 — 켬일 때만 닿는 줄 · 끄면 안 꽂는다(�
     '⑨③ econ 고르게 대기 — 훅 줄 넷(들기 둘 · 풀기 둘) · 호스트가 안 꽂으면 무동작(랩 · CLI)');
   ok(/E1\.setLotHook\(G\.hooks\)/.test(VS) && /B\.lotsBoot\(G\)/.test(VS), '⑨ 존 부팅(`_t732Boot` — 켬만 도는 그 함수)이 econ 대기 칸 훅 · 갱 줄을 꽂는다');
   ok(/const _T748_ON = \(typeof process !== 'undefined' && !!process\.env && process\.env\.T732_MOMENT_LOT !== '0'\);/.test(BS)   // ★[T778] 켬 기본
-    && /function _gl\(\) \{ if \(!_T748_ON\) return null;/.test(BS)
+    && /function _gl\(checkpoint\) \{ if \(checkpoint\) \{ if \(!_T748_ON\) return null;/.test(BS)
     && /if \(_G\) gs\.forEach\(\(g, i\) => \{ if \(g\.food > _f0\[i\]\) _G\.gangIn\(g, g\.food - _f0\[i\]\); \}\);/.test(BS)
     && (BS.match(/_G\.gangIn\(g, g\.food, true\)/g) || []).length === 2 && /_G\.gangOut\(g, _f0 - g\.food\)/.test(BS) && /gangs\[i\]\._t748Lots = L/.test(BS) && /lotsBoot\(_gl\(\)\);/.test(BS),
     '⑨⑥ 도적 — 비축이 바뀌는 네 자리(장물아비 · 결성 · 재결성 · 유지비) · 저장 · 복원 · 끄면 장부 모듈을 싣지도 않는다');

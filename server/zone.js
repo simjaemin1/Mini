@@ -19529,14 +19529,16 @@ function nearestVillageWake(x, y) {
 const _BLOCKED_WAKE = (x, y) => isWaterTileLocal(x, y) || isTerrainBlockedLocal(x, y);
 const _BLOCKED_STAND = (x, y) => isTerrainBlockedLocal(x, y) || isBlockedByTree(x, y);
 function _standCellNear(x0, y0, blocked) {
+  const fast = arguments[3];
   const B = blocked || _BLOCKED_STAND;
   if (!B(x0, y0)) return null;                       // 원래 자리가 이미 설 수 있다 — 안 옮긴다
   for (let r = 1; r <= 24; r++) {
+    const ring = fast ? fast.ring(r) : null;
     for (let a2 = 0; a2 < 8 * r; a2++) {
-      const th = (2 * Math.PI * a2) / (8 * r);
-      const x = x0 + Math.cos(th) * r * 32, y = y0 + Math.sin(th) * r * 32;
+      const th = ring ? 0 : (2 * Math.PI * a2) / (8 * r);
+      const x = x0 + (ring ? ring[a2 * 2] : Math.cos(th) * r * 32), y = y0 + (ring ? ring[a2 * 2 + 1] : Math.sin(th) * r * 32);
       if (x < 64 || y < 64 || x >= ZONE.zoneWidth - 64 || y >= ZONE.zoneHeight - 64) continue;
-      if (!B(x, y)) return { x, y, r };
+      if (!(fast ? fast.blocked(B, x, y) : B(x, y))) return { x, y, r };
     }
   }
   return null;
@@ -23459,6 +23461,9 @@ function setupCanadiaVillage(village) {
   console.log(`[canadia] 🏘️ ${village.name} 셋업: 거래소 (${cx},${cy}) + 영토 ${claimCount} cells`);
 }
 
+
+// T1531 stamped checkpoints reattach camps after every zone binding is initialized.
+Bandits.t1544Finish();
 
 // ★★★[T427 ②] 파일 평가 끝 = 기동 끝 — `ZONE_CLOCK_ANCHOR=boot` 이면 여기서부터 게임 시계가 흐른다(끄면 null · 무동작).
 //   ⚠이 줄은 **파일의 마지막 줄**이어야 한다 — 위 어느 타이머 콜백보다 먼저 돈다(콜백은 평가가 끝난 뒤에야 돈다).

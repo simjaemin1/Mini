@@ -1,0 +1,246 @@
+{
+  "off": {
+    "answer": {
+      "formed": 11,
+      "release": -1,
+      "contact": 139,
+      "end": 383,
+      "t": 12.799999999999965,
+      "firstShot": 139,
+      "gap": 0.203139001979694,
+      "units": [
+        {
+          "id": 0,
+          "agent": "a",
+          "type": "archer",
+          "side": "A",
+          "x": 7.716354090079753,
+          "y": 16.978730565933404,
+          "hp": -31.632404459640384,
+          "mrl": 0.44759078977516553,
+          "cd": 7.9,
+          "ctl": false
+        },
+        {
+          "id": 1,
+          "agent": "b",
+          "type": "archer",
+          "side": "B",
+          "x": 11,
+          "y": 22,
+          "hp": 58,
+          "mrl": 0.7,
+          "cd": 7.9,
+          "ctl": false
+        }
+      ],
+      "result": {
+        "winner": "B",
+        "atkStart": 1,
+        "atkDead": 1,
+        "defStart": 1,
+        "defDead": 0,
+        "atkSurv": 0,
+        "defSurv": 1,
+        "survivorsByType": {
+          "A": {},
+          "B": {
+            "archer": 1
+          }
+        },
+        "ticks": 384,
+        "tick": 12.8,
+        "routA": 0,
+        "routB": 0,
+        "routMrlA": 0.5,
+        "routMrlB": 0.5
+      },
+      "beforeBodies": 44,
+      "afterBodies": 44,
+      "trace": [
+        {
+          "i": 0,
+          "pre": [
+            10,
+            9.020493632971332
+          ],
+          "post": [
+            10,
+            9.020493632971332
+          ],
+          "gap": 0.9795063670286677
+        },
+        {
+          "i": 1,
+          "pre": [
+            10,
+            9.083826966304665
+          ],
+          "post": [
+            10,
+            9.083826966304665
+          ],
+          "gap": 0.9161730336953351
+        },
+        {
+          "i": 2,
+          "pre": [
+            10,
+            9.147160299637997
+          ],
+          "post": [
+            10,
+            9.147160299637997
+          ],
+          "gap": 0.8528397003620025
+        },
+        {
+          "i": 3,
+          "pre": [
+            10,
+            9.21049363297133
+          ],
+          "post": [
+            10,
+            9.21049363297133
+          ],
+          "gap": 0.7895063670286699
+        }
+      ]
+    },
+    "work": {
+      "stand": 143,
+      "spirals": 1,
+      "candidates": 1,
+      "predicates": 2,
+      "hold": 140
+    },
+    "dayFingerprints": [
+      "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+    ],
+    "sec": 0.02474222499999999
+  },
+  "on": {
+    "answer": {
+      "formed": 11,
+      "release": -1,
+      "contact": 139,
+      "end": 383,
+      "t": 12.799999999999965,
+      "firstShot": 139,
+      "gap": 0.203139001979694,
+      "units": [
+        {
+          "id": 0,
+          "agent": "a",
+          "type": "archer",
+          "side": "A",
+          "x": 7.716354090079753,
+          "y": 16.978730565933404,
+          "hp": -31.632404459640384,
+          "mrl": 0.44759078977516553,
+          "cd": 7.9,
+          "ctl": false
+        },
+        {
+          "id": 1,
+          "agent": "b",
+          "type": "archer",
+          "side": "B",
+          "x": 11,
+          "y": 22,
+          "hp": 58,
+          "mrl": 0.7,
+          "cd": 7.9,
+          "ctl": false
+        }
+      ],
+      "result": {
+        "winner": "B",
+        "atkStart": 1,
+        "atkDead": 1,
+        "defStart": 1,
+        "defDead": 0,
+        "atkSurv": 0,
+        "defSurv": 1,
+        "survivorsByType": {
+          "A": {},
+          "B": {
+            "archer": 1
+          }
+        },
+        "ticks": 384,
+        "tick": 12.8,
+        "routA": 0,
+        "routB": 0,
+        "routMrlA": 0.5,
+        "routMrlB": 0.5
+      },
+      "beforeBodies": 44,
+      "afterBodies": 44,
+      "trace": [
+        {
+          "i": 0,
+          "pre": [
+            10,
+            9.020493632971332
+          ],
+          "post": [
+            10,
+            9.020493632971332
+          ],
+          "gap": 0.9795063670286677
+        },
+        {
+          "i": 1,
+          "pre": [
+            10,
+            9.083826966304665
+          ],
+          "post": [
+            10,
+            9.083826966304665
+          ],
+          "gap": 0.9161730336953351
+        },
+        {
+          "i": 2,
+          "pre": [
+            10,
+            9.147160299637997
+          ],
+          "post": [
+            10,
+            9.147160299637997
+          ],
+          "gap": 0.8528397003620025
+        },
+        {
+          "i": 3,
+          "pre": [
+            10,
+            9.21049363297133
+          ],
+          "post": [
+            10,
+            9.21049363297133
+          ],
+          "gap": 0.7895063670286699
+        }
+      ]
+    },
+    "work": {
+      "stand": 4,
+      "spirals": 1,
+      "candidates": 1,
+      "predicates": 2,
+      "hold": 140
+    },
+    "dayFingerprints": [
+      "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+    ],
+    "sec": 0.034461804
+  },
+  "answerSame": true,
+  "dailyFingerprintSame": true
+}

@@ -1,0 +1,165 @@
+✓ batch/war-hold-fast-1129 regress-unit · 47094867117
+Triggered via push about 10 minutes ago
+
+JOBS
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 44s (ID 144213043573)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 1m4s (ID 144213496756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 4m13s (ID 144213496823)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 3/3 (차례로 · 반드시 초록) in 4m41s (ID 144213496825)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (3/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 6m23s (ID 144213496832)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 4m34s (ID 144213496836)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 3m7s (ID 144213496873)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 4m34s (ID 144213496995)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 3m59s (ID 144213497002)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 6m4s (ID 144213497010)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 5m25s (ID 144213497025)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 3m47s (ID 144213497096)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 9m16s (ID 144213497201)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 1/6 (반드시 초록) in 4m37s (ID 144213497304)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ CI 문 (필수 체크 하나) in 4s (ID 144218776667)
+  ✓ Set up job
+  ✓ 잡 결과 모으기
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+바뀐 자리 (문서만이면 아래 잡 건너뜀): .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+지켜보는 하나 (배지 안 깸): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+단위 회귀 6/6 (반드시 초록): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+단위 회귀 1/6 (반드시 초록): .github#2
+
