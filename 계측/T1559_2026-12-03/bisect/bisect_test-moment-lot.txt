@@ -1,0 +1,67 @@
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 45 revisions left to test after this (roughly 6 steps)
+[417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 22 revisions left to test after this (roughly 5 steps)
+[965ac44b5f2bf445fb0c821f40df6b0efb74f857] T1550 · T1520 덧붙임 여섯 · T1530 덧붙임 하나 — PM 결정 셋 · 족보 975 · 배분표
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 11 revisions left to test after this (roughly 4 steps)
+[108d7e5962adbace39e03be2448e3278427bc4d6] Merge farm-five-1130 (refs/remotes/origin/claude/farm-five-1130) into land1100
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 5 revisions left to test after this (roughly 3 steps)
+[08cb8a3bc01435c170929f907a513591510aa59c] [land1099 · PM] T1543 · T1539 덧붙임(판정 101) · 임시 폐지로 T1541 → S1 · T1542 → S7 · 족보 968 · 969 · 배분표
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 2 revisions left to test after this (roughly 1 step)
+[156ffcb05b6ee5fd4b2eee556aca2cc9d996f111] Merge T1527 (claude/practical-dirac-auq9nf) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[eca6c3f3ef94f9d29d1a6d80ef7b5c283d7f2bbc] Merge long-tick-rank-1129 (origin/batch/long-tick-rank-1129) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[c0499206046028b42425dbdee36c0d313399b71a] Merge T1528 (claude/practical-maxwell-a00a1x) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-moment-lot'
+c0499206046028b42425dbdee36c0d313399b71a is the first bad commit
+commit c0499206046028b42425dbdee36c0d313399b71a
+Merge: 156ffcb05 d75508a39
+Author: Claude <noreply@anthropic.com>
+Date:   Mon Nov 30 04:11:03 2026 +0000
+
+    Merge T1528 (claude/practical-maxwell-a00a1x) into land1099
+
+ scripts/lib-t1528-share.js                         |  94 +++++++
+ scripts/t1528-popmean.js                           |  23 ++
+ scripts/t1528-table.js                             |  44 ++++
+ scripts/test-farm-act.js                           |   2 +-
+ scripts/test-fell-loot.js                          |   6 +-
+ scripts/test-forage-act.js                         |   8 +-
+ scripts/test-t1180-produce-defaults.js             |   2 +-
+ scripts/test-t1202-produce-live.js                 |   2 +-
+ scripts/test-t1238-terr-v2.js                      |   2 +-
+ scripts/test-t1516-body-first.js                   |  10 +-
+ scripts/test-t1528-body-first.js                   | 217 ++++++++++++++++
+ scripts/test-wood-act.js                           |   6 +-
+ server/villages.js                                 | 286 ++++++++++++---------
+ .../T1528_2026-11-28/extra.plan"                   |   2 +
+ .../T1528_2026-11-28/full.plan"                    |  39 +++
+ .../T1528_2026-11-28/huntc-popmean.md"             |  11 +
+ .../T1528_2026-11-28/huntc.md"                     |   7 +
+ .../T1528_2026-11-28/huntc.plan"                   |   3 +
+ .../T1528_2026-11-28/popmean.md"                   |  42 +++
+ "\352\263\204\354\270\241/T1528_2026-11-28/run.sh" |  35 +++
+ .../T1528_2026-11-28/table.md"                     | 106 ++++++++
+ "\353\263\264\352\263\240/T1528_2026-11-28.md"     | 136 ++++++++++
+ 22 files changed, 950 insertions(+), 133 deletions(-)
+ create mode 100644 scripts/lib-t1528-share.js
+ create mode 100644 scripts/t1528-popmean.js
+ create mode 100644 scripts/t1528-table.js
+ create mode 100644 scripts/test-t1528-body-first.js
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/extra.plan"
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/full.plan"
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/huntc-popmean.md"
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/huntc.md"
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/huntc.plan"
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/popmean.md"
+ create mode 100755 "\352\263\204\354\270\241/T1528_2026-11-28/run.sh"
+ create mode 100644 "\352\263\204\354\270\241/T1528_2026-11-28/table.md"
+ create mode 100644 "\353\263\264\352\263\240/T1528_2026-11-28.md"
+bisect found first bad commit

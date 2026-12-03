@@ -1,0 +1,135 @@
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+Bisecting: 45 revisions left to test after this (roughly 6 steps)
+[417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+Bisecting: 22 revisions left to test after this (roughly 5 steps)
+[5aa30f29490c177e740a430e9232848ae305d3c3] Merge T1493 (origin/batch/road-box-1127) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+Bisecting: 11 revisions left to test after this (roughly 4 steps)
+[fce50bab458c74c4b28f33906b8fdb365bf2f689] T1520 — 원한 · 토벌: 선은 남기고 넘은 뒤는 연속(판정 89 나) · 족보 951 · 배분표
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+Bisecting: 5 revisions left to test after this (roughly 3 steps)
+[4ecf75570e8b59cbf385ed483b2c13047bb6c732] Merge T1471 (origin/batch/village-on-mountain-1123) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+Bisecting: 2 revisions left to test after this (roughly 2 steps)
+[50d96692dcb8a86ee229cac4580e8334a0f10b5d] Merge T1500 (origin/batch/heap-grow-1127) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[0f2233c3e764d6ed9e4667cd95403d9c096e0965] Merge T1502 (origin/claude/farm-reach-1127) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1415-wakeq'
+50d96692dcb8a86ee229cac4580e8334a0f10b5d is the first bad commit
+commit 50d96692dcb8a86ee229cac4580e8334a0f10b5d
+Merge: 0f2233c3e 9aad1b7e0
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 18:14:22 2026 +0000
+
+    Merge T1500 (origin/batch/heap-grow-1127) into land1098
+
+ scripts/test-t1500-heap-trim.js                    |  202 ++
+ server/stand-skip.js                               |   11 +-
+ server/zone.js                                     |   32 +-
+ .../T1500_2026-11-27/fp-cmp.txt"                   |   16 +
+ .../T1500_2026-11-27/launch-cmp.sh"                |   14 +
+ .../T1500_2026-11-27/launch-snap.sh"               |   19 +
+ .../runs/fp-main200/census-1020.jsonl"             |    3 +
+ .../runs/fp-main200/day-1020.jsonl"                |  200 ++
+ .../runs/fp-main200/progress.json"                 |   30 +
+ .../T1500_2026-11-27/runs/fp-main200/runner.out"   |    3 +
+ .../runs/fp-off700.killed597/census-1020.jsonl"    |   11 +
+ .../runs/fp-off700.killed597/day-1020.jsonl"       |  598 ++++++
+ .../runs/fp-off700.killed597/progress.json"        |   21 +
+ .../runs/fp-off700.killed597/runner.out"           |    2 +
+ .../runs/fp-off700/census-1020.jsonl"              |   13 +
+ .../runs/fp-off700/day-1020.jsonl"                 |  700 +++++++
+ .../T1500_2026-11-27/runs/fp-off700/progress.json" |   30 +
+ .../T1500_2026-11-27/runs/fp-off700/runner.out"    |    3 +
+ .../runs/fp-on700/census-1020.jsonl"               |   13 +
+ .../T1500_2026-11-27/runs/fp-on700/day-1020.jsonl" |  700 +++++++
+ .../T1500_2026-11-27/runs/fp-on700/progress.json"  |   31 +
+ .../T1500_2026-11-27/runs/fp-on700/runner.out"     |    3 +
+ .../runs/heap-off1300/census-1020.jsonl"           |   19 +
+ .../runs/heap-off1300/day-1020.jsonl"              |  999 +++++++++
+ .../runs/heap-off1300/progress.json"               |   21 +
+ .../T1500_2026-11-27/runs/heap-off1300/runner.out" |    1 +
+ .../runs/heap-on1300/census-1020.jsonl"            |   20 +
+ .../runs/heap-on1300/day-1020.jsonl"               | 1014 +++++++++
+ .../runs/heap-on1300/progress.json"                |   22 +
+ .../T1500_2026-11-27/runs/heap-on1300/runner.out"  |    1 +
+ .../T1500_2026-11-27/runs/meta.txt"                |   18 +
+ .../T1500_2026-11-27/runs/snapA/day-1020.jsonl"    |  664 ++++++
+ .../T1500_2026-11-27/runs/snapA/progress.json"     |   21 +
+ .../T1500_2026-11-27/runs/snapA/runner.out"        |    1 +
+ .../T1500_2026-11-27/runs/snapB/day-1020.jsonl"    |  522 +++++
+ .../T1500_2026-11-27/runs/snapB/progress.json"     |   40 +
+ .../T1500_2026-11-27/runs/snapB/runner.out"        |    4 +
+ .../T1500_2026-11-27/runs/snapC/census-1020.jsonl" |   18 +
+ .../T1500_2026-11-27/runs/snapC/day-1020.jsonl"    |  900 ++++++++
+ .../T1500_2026-11-27/runs/snapC/progress.json"     |   22 +
+ .../T1500_2026-11-27/runs/snapC/runner.out"        |    2 +
+ .../T1500_2026-11-27/runs/snapD/census-1020.jsonl" |   13 +
+ .../T1500_2026-11-27/runs/snapD/day-1020.jsonl"    |  701 +++++++
+ .../T1500_2026-11-27/runs/snapD/progress.json"     |   31 +
+ .../T1500_2026-11-27/runs/snapD/runner.out"        |    3 +
+ .../T1500_2026-11-27/snap-table.txt"               |  196 ++
+ .../T1500_2026-11-27/t1500-diff.js"                |   31 +
+ .../T1500_2026-11-27/t1500-fpcmp.js"               |   20 +
+ .../T1500_2026-11-27/t1500-observe.js"             |   84 +
+ .../T1500_2026-11-27/t1500-snap.js"                |  173 ++
+ .../T1500_2026-11-27/t1500-table.js"               |   60 +
+ .../T1500_2026-11-27/table.json"                   | 2194 ++++++++++++++++++++
+ .../T1500_2026-11-27/table.txt"                    |   44 +
+ "\353\263\264\352\263\240/T1500_2026-11-27.md"     |  178 ++
+ 54 files changed, 10690 insertions(+), 2 deletions(-)
+ create mode 100644 scripts/test-t1500-heap-trim.js
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/fp-cmp.txt"
+ create mode 100755 "\352\263\204\354\270\241/T1500_2026-11-27/launch-cmp.sh"
+ create mode 100755 "\352\263\204\354\270\241/T1500_2026-11-27/launch-snap.sh"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-main200/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-main200/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-main200/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-main200/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700.killed597/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700.killed597/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700.killed597/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700.killed597/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-off700/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-on700/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-on700/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-on700/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/fp-on700/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-off1300/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-off1300/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-off1300/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-off1300/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-on1300/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-on1300/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-on1300/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/heap-on1300/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/meta.txt"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapA/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapA/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapA/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapB/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapB/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapB/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapC/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapC/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapC/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapC/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapD/census-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapD/day-1020.jsonl"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapD/progress.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/runs/snapD/runner.out"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/snap-table.txt"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/t1500-diff.js"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/t1500-fpcmp.js"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/t1500-observe.js"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/t1500-snap.js"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/t1500-table.js"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/table.json"
+ create mode 100644 "\352\263\204\354\270\241/T1500_2026-11-27/table.txt"
+ create mode 100644 "\353\263\264\352\263\240/T1500_2026-11-27.md"
+bisect found first bad commit

@@ -1,0 +1,9 @@
+test-handoff-body.js
+test-moment-lot.js
+test-t1399-tok.js
+test-t1405-leave-rare.js
+test-t1415-wakeq.js
+test-t1471-map-gate.js
+test-t969-shelter-day.js
+test-village-boot-mem.js
+test-vil-fast.js
