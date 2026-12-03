@@ -882,6 +882,15 @@ const T1393 = T1331 && process.env.T1393_HUNT_CHASE === '1';
 //     '사람' 대리(사냥 두뇌 없음 · 보는 사람 곁 사람과 같은 갈래)로 판에 들어가 같은 블록 규칙(지각 · 습격 · `hurtNPC` 피해 · 요양 귀가)을 탄다. 새 확률 식 0 · 새 수 0.
 //     짐승 몸이 그 둘레에 없으면 판이 안 선다(그 자리 무리터가 없으면 `homeAt` null) — 몸과 몸이 실제로 만나야 맞는다.
 const T1461 = T1393 && process.env.T1432_NPC_DEATH === '1' && process.env.T1461_BEAST_UNSEEN === '1';
+// ★★[T1594 2026-12-03 · ★재민 판정 110 "가" · T1570 회부 3] 짐승은 마을 사람을 죽일 수 있다 — 손잡이 `T1594_BEAST_KILL`('1' 만 · ★끔 기본 · 사냥판(T1393) + `T1432_NPC_DEATH` 위에서만 뜻 · 끔 = 아래 줄 무동작 = 종전 바이트).
+//   종전(멈추던 자리): 판이 다친 사냥꾼(대리 `rest` — 랩 `hurtNPC` 의 HP 60 밑 요양 귀가)을 **그 틱에 판에서 놓고**(아래 7) 정산 줄 `F.ag.delete`) ·
+//     몸은 `_huntOn` 0(요양)이라 다시 깨우는 이가 아니었다 — 귀가 길에선 짐승이 그 몸을 못 봤다(랩은 요양 귀가 중에도 맞는다 · 그래서 HP 10 = 멧돼지 세 대에서 멈췄다).
+//   켬: 다친 몸은 판에 남는다(몸 쥠 `_own` 만 놓는다 — 걸음은 생활층 요양 귀가 그대로 = "이미 있는 달아남") · 몸에 `_t1594Hurt` ·
+//     제 마을 영토 칸 밖(마을이 답한다 `H.t1594Out` — T1461 과 같은 칸 술어)인 동안 깨우는 이(사람 대리 · 사람을 칠 수 있는 종만 깨운다 — T1461 줄 그대로) ·
+//     짐승이 따라잡으면(랩 블록 규칙 그대로 — 돌진 쿨 · 추격 · 새 수 0) 또 맞고 0 이면 `damagePlayer` → T1432 죽음 길(주검 · 짐 낙하 · 명부 −1 · 소식).
+//     영토 안에 들면 표시를 지운다(판이 안 쥔다). 새 확률 0 · 새 수 0 · 문턱 0(멈춤 하나를 걷을 뿐).
+const T1594 = T1393 && process.env.T1432_NPC_DEATH === '1' && process.env.T1594_BEAST_KILL === '1';
+const _t1594St = { kept: 0, wakers: 0, cleared: 0, rehunt: 0 };
 function _t1461Waker(p, hunter, h) { const Hh = h || H; return T1461 && p.isNpc && !hunter && !p._bxExit && !!(Hh && Hh.t1461Out && Hh.t1461Out(p)); }   // 마을 밖 NPC 몸 = 깨우는 이(사냥꾼은 제 갈래 · 걸어 나가는 몸 · 주검은 아님)
 let _t1461G = null;
 function _t1461Near(cx, cy) { if (!_t1461G) return true; const bx = (cx / 64) | 0, by = (cy / 64) | 0, R = Math.ceil(T1393_SEE / 64); for (let ix = bx - R; ix <= bx + R; ix++) for (let iy = by - R; iy <= by + R; iy++) if (_t1461G.has(ix * 65536 + iy)) return true; return false; }
@@ -1310,15 +1319,16 @@ function _t1393Tick(now) {
     if (p.hp <= 0 || p.isDown || p.handingOff || p.simWar) continue;
     const hunter = p.isNpc && p.simJob === 'hunter' && p._huntOn && !(T1416_CARRY_HOME && p._t1416Go);   // ★[T1416 ④] 곳간에 지고 가는 몸은 판이 안 쥔다(놓는다)
     let out = _t1461Waker(p, hunter);   // ★[T1461] 켬 = 마을 밖에 선 NPC 몸도 깨우는 이(사람 대리)
+    if (T1594 && p._t1594Hurt && !hunter) { const o = !!(H.t1594Out && H.t1594Out(p)); if (!o) { p._t1594Hurt = 0; _t1594St.cleared++; } else if (!out) { out = true; _t1594St.wakers++; } }   // ★[T1594] 다쳐 귀가하는 몸 — 영토 밖인 동안 깨우는 이
     if (out && !_t1461Near(p.x / 32, p.y / 32)) { out = false; _t1461St.farSkip++; }   // 둘레(깨움 반경)에 사람을 칠 수 있는 짐승 몸이 없다 — 판 0
     if (p.isNpc ? !(hunter || out) : !H.isPositionActive(p.x, p.y)) continue;
     if (T1461) { _t1461St.wakers++; const k = hunter ? 'hunter' : (p.simCaravan ? 'car' : (p.simVillageId == null ? 'lone' : 'out')); _t1461St.byKind[k]++; }
     let pr = _t1393Px.get(p.pid);
     if (!pr) { pr = { job: 'hunter', state: 'idle', home: { cx: 0, cy: 0 }, _arm: 0, _real: p, _fk: null, _t1393: 1 }; _t1393Px.set(p.pid, pr); }
-    if (T1461) pr._t1461 = out ? 1 : 0;   // ★[T1461] 마을 밖 몸(사냥꾼 · 사람 아님) — 사람을 칠 수 있는 종만 깨운다(아래 2)
+    if (T1461 || T1594) pr._t1461 = out ? 1 : 0;   // ★[T1461] 마을 밖 몸(사냥꾼 · 사람 아님) — 사람을 칠 수 있는 종만 깨운다(아래 2)
     if (hunter) {
       const ws = p._workSite;
-      if (!pr._own) { if (!ws || Math.hypot(p.x - ws.x, p.y - ws.y) > 900) { if (p._t1393Own) p._t1393Own = 0; continue; } pr._own = 1; p._t1393Own = 1; pr.px = p.x / 32; pr.py = p.y / 32; pr._tx = null; pr._carcSeen = pr._carc = null; pr._bm = pr._tgt = pr._cm = null; pr.dwell = 0; }   // 일터에 닿았다 — 판이 몸을 쥔다
+      if (!pr._own) { if (!ws || Math.hypot(p.x - ws.x, p.y - ws.y) > 900) { if (p._t1393Own) p._t1393Own = 0; continue; } if (T1594 && pr.rest) { pr.rest = 0; _t1594St.rehunt++; } pr._own = 1; p._t1393Own = 1; pr.px = p.x / 32; pr.py = p.y / 32; pr._tx = null; pr._carcSeen = pr._carc = null; pr._bm = pr._tgt = pr._cm = null; pr.dwell = 0; }   // 일터에 닿았다 — 판이 몸을 쥔다
       pr.state = 'work';
       if (p._huntWk) { if (!pr.work) pr.work = { cx: 0, cy: 0 }; pr.work.cx = p._huntWk.cx; pr.work.cy = p._huntWk.cy; }
       if (!pr.work) pr.work = { cx: pr.px | 0, cy: pr.py | 0 };
@@ -1352,7 +1362,7 @@ function _t1393Tick(now) {
         const l = grid.get(ix * 65536 + iy); if (!l) continue;
         for (const b of l) {
           if (b.mat) continue; const em = _t1393Em[b.sp]; if (!em) continue;
-          if (T1461 && pr._t1461 && !(MOB_DEF[em] && MOB_DEF[em].brave > 0)) continue;   // ★[T1461] 마을 밖 몸이 깨우는 종 = 사람을 칠 수 있는 종(호전 brave > 0 — 🐗 · 🐺 · 🐯)만 · 사슴 · 토끼는 그 몸을 못 친다(깨워도 맞는 일 0 — 값만 든다 · 규칙 무변)
+          if ((T1461 || T1594) && pr._t1461 && !(MOB_DEF[em] && MOB_DEF[em].brave > 0)) continue;   // ★[T1461] 마을 밖 몸이 깨우는 종 = 사람을 칠 수 있는 종(호전 brave > 0 — 🐗 · 🐺 · 🐯)만 · 사슴 · 토끼는 그 몸을 못 친다(깨워도 맞는 일 0 — 값만 든다 · 규칙 무변)
           const R = _t1393R(em); if ((b.cx + 0.5 - pr.px) ** 2 + (b.cy + 0.5 - pr.py) ** 2 > R * R) continue;
           if (nPrey >= MOB_CAP) { _t1393St.cap++; continue; }
           _t1393Wake(B, F, b, em); nPrey++;
@@ -1421,7 +1431,8 @@ function _t1393Tick(now) {
       const d = a._hp0 - a.hp;
       if (d > 0.01) { _stats.hits++; if (T1461) { _t1461St.hits++; _t1461St.dmg += d; if (rp.isNpc && a.state !== 'work') _t1461St.outHits++; } try { H.damagePlayer(rp, Math.round(d), 'wild:' + (a.action || '습격')); } catch (e) {} }
       if (T1416_CARRY_HOME && a._t1416Go && !a.rest && !a._dead) { rp._t1416Go = 1; _t1416St.goHome++; }   // ★[T1416 ④] 곳간 길로 — 생활층이 T720 문으로 걷긴다(아래 줄이 몸을 놓는다)
-      if (a.rest || a._dead || (T1416_CARRY_HOME && a._t1416Go)) { if (a._own) { a._own = 0; rp._t1393Own = 0; rp._huntSpd = 0; } F.ag.delete(a); _t1393Px.delete(rp.pid); }   // 다쳐 물러남 · 죽음 — 몸을 놓는다(존 요양 · 귀가 문)
+      if (T1594 && a.rest && !a._dead && !(T1416_CARRY_HOME && a._t1416Go)) { if (a._own) { a._own = 0; rp._t1393Own = 0; rp._huntSpd = 0; } if (!rp._t1594Hurt) { rp._t1594Hurt = 1; _t1594St.kept++; } a.state = 'idle'; }   // ★[T1594] 다쳐도 판에 남는다(몸 쥠만 놓는다 — 걸음은 요양 귀가)
+      else if (a.rest || a._dead || (T1416_CARRY_HOME && a._t1416Go)) { if (a._own) { a._own = 0; rp._t1393Own = 0; rp._huntSpd = 0; } F.ag.delete(a); _t1393Px.delete(rp.pid); }   // 다쳐 물러남 · 죽음 — 몸을 놓는다(존 요양 · 귀가 문)
     }
     awake += F.nAw || 0;
   }
@@ -1616,6 +1627,7 @@ module.exports.preyIds = Object.freeze(MOB_PREY.map((t) => MAIN_TYPE[t]));
 if (T1331) { module.exports.t1331Stat = () => Object.assign({ mat: _t1331Mat.size }, _t1331St); module.exports.t1331Adopt = (m, b) => { _t1331Mat.set(m.mid, b); }; }
 if (T1393) module.exports.t1393Stat = () => Object.assign({ on: true, fieldsNow: _t1393F.size }, _t1393St);
 if (T1461) module.exports.t1461Stat = () => Object.assign({}, _t1461St, { byKind: Object.assign({}, _t1461St.byKind) });   // ★[T1461]
+if (T1594) module.exports.t1594Stat = () => Object.assign({}, _t1594St);   // ★[T1594] 다쳐 판에 남은 몸 · 깨운 수 · 영토 안 지움 · 다시 사냥
 module.exports.T1461 = T1461; module.exports._t1461Waker = _t1461Waker;   // ★[T1461] 하네스가 같은 술어를 부른다
 module.exports.T1534 = T1534; module.exports.t1534Stat = () => Object.assign({ on: T1534 }, _t1534St); module.exports.t1534Reach = _t1534Reach; module.exports.t1534V = _t1534V; module.exports.t1534Gap = _t1534Gap;   // ★[T1534] 손잡이 · 셈 · 닿기까지 시간(하네스 · 계측기가 같은 식을 부른다)
 module.exports.T1495_LEAN = T1495_LEAN; module.exports.t1495Stat = () => (_t1495Hm ? Object.assign({ on: true }, _t1495Hm) : { on: T1495_LEAN, hit: 0, miss: 0, clr: 0 });   // ★[T1495] 손잡이 · 메모 셈(맞음 · 훑음 · 비움)

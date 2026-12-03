@@ -2497,6 +2497,17 @@ function t1461Out(p) {
   p._t1461Cx = cx; p._t1461Cy = cy; p._t1461O = o; if (o) _t1461Stat.outY++;
   return o;
 }
+// ★[T1594] 다쳐 귀가하는 몸이 아직 제 마을 영토 칸 밖인가 — `t1461Out` 과 같은 칸 술어(캐러밴 = 늘 밖 · 마을 없는 몸 = 밖) · T1461 손잡이와 무관(존이 `T1594_BEAST_KILL` 켬에서만 건다) · 칸이 바뀔 때만 다시 묻는다
+function t1594Out(p) {
+  if (!p || !p.isNpc) return false;
+  if (p.simCaravan) return !p._bxExit;
+  const cx = Math.floor(p.x / SZ), cy = Math.floor(p.y / SZ);
+  if (p._t1594Cx === cx && p._t1594Cy === cy) return p._t1594O;
+  const vil = p.simVillageId != null ? villageByDbId(p.simVillageId) : null;
+  const o = !vil || !vil._terrSet || !vil._terrSet.has(cx + ',' + cy);
+  p._t1594Cx = cx; p._t1594Cy = cy; p._t1594O = o;
+  return o;
+}
 const _T1461_BEAST = { '🐯': '범', '🐺': '늑대', '🐗': '멧돼지' };
 function _t1461Beast(src) { const m = /^wild:(\S)/u.exec(String(src || '')); const k = m ? [...String(src).slice(5)][0] : null; return (k && _T1461_BEAST[k]) || '짐승'; }
 function t1461Die(p, source) {
@@ -25901,7 +25912,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1451_SITES, T1451_CREW_FREE, T1451_FARM_CALL, t1451Stat: () => JSON.parse(JSON.stringify(_t1451St)),   // ★[T1451]
   t1406PathCell: (cx, cy, vil) => _t1406PathCell(cx, cy, vil || null), T1406_KEEP_PATHS, artisanPerf,   // ★[T1196] 장인 작업장 관측
   t1535Saw, t1535Stat, __t1535: { traces: () => _tracesToday(), day: (evs) => _t1535Day(evs), q: () => _evTrace, extra: () => _scanExtra() },   // ★[T1535] 흔적을 본 마을(존이 부른다) · 하네스 손
-  t1461Die, t1461Out, t1461Stat, T1461_BEAST_UNSEEN, __t1461: { st: () => state },   // ★[T1461] 명부 밖 몸 죽음 · 마을 밖 몸(존 손잡이 `T1461_BEAST_UNSEEN` 켬에서만 부른다)
+  t1461Die, t1461Out, t1461Stat, t1594Out, T1461_BEAST_UNSEEN, __t1461: { st: () => state },   // ★[T1461] 명부 밖 몸 죽음 · 마을 밖 몸(존 손잡이 `T1461_BEAST_UNSEEN` 켬에서만 부른다)
   t1432Die, t1432Stat, t1432Sync: (vil, n) => syncVillagePop(vil, n),   // ★[T1432] 쓰러진 NPC 진짜 죽음(존 손잡이 `T1432_NPC_DEATH` 켬에서만 부른다) · 몸 동기 문(하네스가 운영 그 문을 부른다 · 내보내기만)
   //   ★[T1527] 하네스 문 — 상자 셈 · 상자 크기 · 동기 · 재개형 문(운영 그 문) · 상자 안 거치는 새 A*(기록 0 · 대조용) · 파던 일
   __t1527: { T1527_ROUTE_KEEP, S: () => JSON.parse(JSON.stringify(_t1527S)), box: () => _t1527Box.size, get: (a, b) => getRoute(a, b), getR: (a, b, ms) => getRouteResumable(a, b, ms),
