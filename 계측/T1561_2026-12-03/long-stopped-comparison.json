@@ -1,0 +1,1233 @@
+{
+  "historicalSource": "d02c337e2; pre-main long run, not the new integrated implementation",
+  "off": {
+    "lastDay": 1460,
+    "rows": 1461,
+    "normalCompletion": true
+  },
+  "on": {
+    "lastDay": 1359,
+    "rows": 1360,
+    "environmentInterrupted": true
+  },
+  "common": {
+    "first": 0,
+    "last": 1359,
+    "rows": 1360,
+    "fpAndFourPartMismatches": []
+  },
+  "dayTimeCurve": {
+    "off": [
+      {
+        "day": 0,
+        "fp": "c1ce812feedff32a8c4d1f0202874034622dda34e5bdbcb7b6a6f67717c1f046",
+        "parts": {
+          "world": "7d06a8f6a552bced74e66e8df64247da7a08eb0a60f2ead0220bf42703c156fd",
+          "econ": "dcad82c73fe746928de5b0261ae2c9811d4cd8adc238649048aae3405496dde7",
+          "completeHost": null,
+          "identity": "3430e6fbb7b2f282f968a149712567dcca84610f7d756764fcd8a85543cbbafa"
+        },
+        "actors": 51,
+        "npcs": 51,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 52,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 111.656349,
+        "wallSeconds": 107.98780451000039,
+        "rss": 535945216,
+        "heap": 202858240
+      },
+      {
+        "day": 100,
+        "fp": "f966ed2bc0754e6f9b7113717418a00e39188ed2e7eaebbcb5f3c53d80769327",
+        "parts": {
+          "world": "511f389f517770b5f5a7a567bb4071e86a0a82651bcd2f262e6ad0a7c1be2b6d",
+          "econ": "fdf03b6e5f8211e18051fec40043b166226bd731b4ac0cbaed068bf241e9a27c",
+          "completeHost": "7fc0daabe425c65e258d5c35133bf0831e66db583d4517fecf7b6a75315fa5dc",
+          "identity": "a815812040021665205051681aef4b5094c5343737cdca98d14ca15e0205f629"
+        },
+        "actors": 196,
+        "npcs": 66,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 3924,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 4.747168,
+        "wallSeconds": 3.9530997169995317,
+        "rss": 1750827008,
+        "heap": 896766080
+      },
+      {
+        "day": 200,
+        "fp": "7ccd4fd4b1fecac466ace2a07f7c2521596facbb09f85fc29a4382920a732385",
+        "parts": {
+          "world": "994ea27dd46b9db44c1b3ec9985e61d7096576935dcb4208398a7e80b556262d",
+          "econ": "9f7faf7f345dd42c787a9e8e8d6fc0d34c4f7a168aa24675e4bc5c8e3cdf9838",
+          "completeHost": "4ba1dd1990359967cb0b983988e7a3301f1069e0f66aefb8721ba555eab3ccff",
+          "identity": "cb7acd5bcbf3e0ecc749263850966f50b24cbb5d8b3673a76367886f6da05563"
+        },
+        "actors": 180,
+        "npcs": 67,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 7521,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 3.375117,
+        "wallSeconds": 3.158465499000158,
+        "rss": 2375622656,
+        "heap": 1380326376
+      },
+      {
+        "day": 300,
+        "fp": "bf65d520c858b155900c8feea368b5233f37582a884cdc3bbb9e4aac1e92bc70",
+        "parts": {
+          "world": "be98b69f6eae84eea4067df204c7f24d31d71a45252f4c53b91e1f89de54ebb2",
+          "econ": "6bb5a0c909649c330f3c6eb67657dae72da2b8002f6c1e347c166a84d08930d1",
+          "completeHost": "5890514f9488e864fc0011214c22d3f98eaaf46bbb8ee6cb0f5f31d12242b7ba",
+          "identity": "4063bffe4233329d00b628dd32cfbee6fa86f573f356158a12f204e0fd90d88a"
+        },
+        "actors": 211,
+        "npcs": 51,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 11516,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 4.669595,
+        "wallSeconds": 4.382505014000344,
+        "rss": 2762588160,
+        "heap": 1821006272
+      },
+      {
+        "day": 400,
+        "fp": "057bcd6e5cc3c09b79ea7704ba9aa0d129bd556dd59df0258188030a253bda67",
+        "parts": {
+          "world": "8d82c4d5574ce644fd9fbf481470fc59be81d19669ffe8d54ffcf66c2f9c5724",
+          "econ": "5744f5bf1809e38a2f6c47bca4efe7180baa3e31e703b1c46fe66ca61a4cb853",
+          "completeHost": "8b8485757d9323a364e52e7d251b0737f1be4a33fd310d80f4e7ee445af01ff5",
+          "identity": "24285b3fb479b8a21cc475971ece0710fdf341ece6d95cbaee1a4a20ac20dcaf"
+        },
+        "actors": 1218,
+        "npcs": 631,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 17624,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 9.996458,
+        "wallSeconds": 8.250829959999464,
+        "rss": 3018178560,
+        "heap": 1316546896
+      },
+      {
+        "day": 500,
+        "fp": "07a35ab11bdb82e3e4c8ac0263b0940300c06f3abab346ce0ee5c2ff9b97fa0c",
+        "parts": {
+          "world": "304b8c804ddaee9df0bab287710f68fc27bb3b68f3b8d96fcafc01b246505169",
+          "econ": "cbc62f1190b437f64600c989cfe1b665e2e904877bba06bc63d4c7e7a16904fd",
+          "completeHost": "5d05d72f39ddcf79063c617694cd057b3a3d1af069c9d96cb2f6f4764e81affe",
+          "identity": "1ec6dbb6abe043f4f481996ef4d4c3a08f5aa23dd304a8fb927e73692d6dc775"
+        },
+        "actors": 965,
+        "npcs": 220,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 25532,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 13.216141,
+        "wallSeconds": 10.822175904999312,
+        "rss": 3297026048,
+        "heap": 1627655992
+      },
+      {
+        "day": 600,
+        "fp": "8d6e35d1e92b6b20585595cf90dec3273746c48b4ac029094f66ec6424e427d4",
+        "parts": {
+          "world": "67b4f75d91ef3d79f2434cba9e1811e9ab02471635c2c39b079b38fc0aba6e68",
+          "econ": "c1c99cd9b132578f5be8ee031f7e60ff67566f3cd590218d42091739cb5ce31d",
+          "completeHost": "9623f16119d082e3a97d1a7638063e905b82788945bb91d4e01d126adcab7bf1",
+          "identity": "bd9cd13641d8de9e0967a2a3588306ea653ec399420a2dff8101061ec347e0e4"
+        },
+        "actors": 2169,
+        "npcs": 1175,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 36743,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 24.727252,
+        "wallSeconds": 19.855975668999235,
+        "rss": 3418558464,
+        "heap": 1978536768
+      },
+      {
+        "day": 700,
+        "fp": "e7210e1b77040082b7790c47985724cecacd6858494aef7f3ee1f7e29955bb4a",
+        "parts": {
+          "world": "fd2ff39a1d949c4d236578f540d3164a5a7f857ab59461fe045ee4661debfb93",
+          "econ": "5ef7cd620ddcc55438838348a67e2c3371fbede7ac1dc94b338409a1062f9639",
+          "completeHost": "aea7cd7a287166568de4957891fc6417f2b0474f94b05590cf47a4b8063486ed",
+          "identity": "0947f4f035e52bed896a8ec7491188ae71f4dcef61cc67c591b57437a9b06a1e"
+        },
+        "actors": 2946,
+        "npcs": 1207,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 49502,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 12.409101,
+        "wallSeconds": 11.590837333998934,
+        "rss": 4862046208,
+        "heap": 3589840840
+      },
+      {
+        "day": 800,
+        "fp": "6c3dd49ba865dd8c99aa1fa11e3b2537aad7a224762cedba4f1c6ae03c04d06e",
+        "parts": {
+          "world": "e19e457473c4c05a884993d3027747e8155cde19b8ba3ca0ea8a4051ed5b32f7",
+          "econ": "bdfec3e1c1f8f26c87b717d7da8a79a3870874e1de134e0c9600231460e3cf17",
+          "completeHost": "211f97d94a94da5ef223b282cdad811942a731a151b5f92c3fbba5e34fc71127",
+          "identity": "4ac9a5ea086bc58830ce1c94a2819e17bdb1e780b38cbffae09d0dbb38e51a86"
+        },
+        "actors": 2600,
+        "npcs": 726,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 61878,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 22.567151,
+        "wallSeconds": 19.234920930000953,
+        "rss": 4241534976,
+        "heap": 2618547144
+      },
+      {
+        "day": 867,
+        "fp": "65b35f97c197549a5c0dc12c3e81685b1a27c795bf5b58f75cbc590d14568b04",
+        "parts": {
+          "world": "97ef13df3f36459703f7433b431b2b0e7d74edd307adf7b8eaf3d01237598410",
+          "econ": "6ee32968a75ed1a9174c5cc26ff0ffa71ecb5da83231637ff98d39d4120b64d0",
+          "completeHost": "32f4537ea69097b6c91d1ceda2ce9fe80460894069e5ff8ebba998752e58688c",
+          "identity": "7911709718ffea5346e7f70b6ea5ee3d10d4721c1bf728b53bb2817dc5bb9e38"
+        },
+        "actors": 1975,
+        "npcs": 563,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 70892,
+        "warCount": 1,
+        "ctx": 0,
+        "cpuSeconds": 26.544503,
+        "wallSeconds": 22.508154449998983,
+        "rss": 4768038912,
+        "heap": 3301391832
+      },
+      {
+        "day": 868,
+        "fp": "212e087da78369b9860ca615e0eeeb0f9f49ba44459367c09be2409fe049055b",
+        "parts": {
+          "world": "a314d55a39624bdd4754d3204fa35ef65f2117ecf92389b2206a1ba963a80e3d",
+          "econ": "39eae7e99a79686807519e8b793f478d4ace94ca9d1a9c93c0a7f19298fe0727",
+          "completeHost": "0760c7c13df923340d3efd0fd7eb7fd6c9b92dea3b9f34711adf4006694afb98",
+          "identity": "b87882c38a938a7568a9b3ca872a8c07b19e748b5c3d59ba23966a5fdc880416"
+        },
+        "actors": 2307,
+        "npcs": 728,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71372,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 28.931308,
+        "wallSeconds": 24.554976142997475,
+        "rss": 4138344448,
+        "heap": 2492047064
+      },
+      {
+        "day": 869,
+        "fp": "d421734b1ae8d4a518c331a80cea5746e530ac3471705259655d2600fd811605",
+        "parts": {
+          "world": "f5f77d9269af5efdb4671de4d85772fc781c1700e69228b3247e0138ab082f34",
+          "econ": "a9789154764ff3626f2ca1a44acb802b16a8e8318c4a62967e350d0e86beb949",
+          "completeHost": "5132ba1f06a912153dc3b52aefe67928da7f54f8e1392c93fefad008b2f15590",
+          "identity": "5d730bd36aabb5750f8899c04ddc5f2ee5a39cb03666ca209f379865f56258a7"
+        },
+        "actors": 2293,
+        "npcs": 719,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71505,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 251.061929,
+        "wallSeconds": 239.9251385509997,
+        "rss": 3777056768,
+        "heap": 2756567272
+      },
+      {
+        "day": 870,
+        "fp": "4eb7c52384af17f6cb479f14751edbc2ff1f7229b983abd12304ecbaa14891e3",
+        "parts": {
+          "world": "32fc5944e4f31ad84863fe70568712edc41983c55667786bb1195d61884b3941",
+          "econ": "cdd60ea1fa312835bb8f719b4a6297d10a1c238328ea4c5b1dc69b27f4e91b4a",
+          "completeHost": "4cd949949bb9c420c8c12c9ae3c2dd97b86cecc8508da773084d290937ce877e",
+          "identity": "e8aa4eccf3b7d31ecb166d04e761be251e7504668e0877d0b1019c48e336da65"
+        },
+        "actors": 2269,
+        "npcs": 710,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71624,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 271.024006,
+        "wallSeconds": 248.296637894,
+        "rss": 3785027584,
+        "heap": 2758270456
+      },
+      {
+        "day": 871,
+        "fp": "ac077e22dd0489f9453050646e05ba7aea2f1efb1da3c8e6bc9d346e5d2ca8d0",
+        "parts": {
+          "world": "3189eb1dd994080b359c3dbe4c8c81d8eb0e1c333169f5cddb99efe245e2f767",
+          "econ": "99a96225161d37d9775c06d33e2669f4d4105a81013ed878c4e0d77f4f1ed762",
+          "completeHost": "b291ab71213fda57bc67c26283024e12d4e703ef79771d86d5028227877fc0f5",
+          "identity": "cb04c2c6d20e3c7edbfec649e7ca188b42b999af0c4d605373e64c4f9193372c"
+        },
+        "actors": 2270,
+        "npcs": 702,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71753,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 272.890593,
+        "wallSeconds": 251.43783729200004,
+        "rss": 3792576512,
+        "heap": 2752777024
+      },
+      {
+        "day": 872,
+        "fp": "1cdefce572fe9d42f2e8c9bb645334e0fac7bf2bbc8fac15208a5ff68b053ae1",
+        "parts": {
+          "world": "96c3a4659b7bd1c4f7c9a040aa9bccc3a369f57262614d62d9e209a464266da9",
+          "econ": "573197ccf576b10c58c6d72a0e8dcff35c5b9f844c2209896c8c30d860fba105",
+          "completeHost": "462967ab787a541dc0cfea18ebb4976b620f91638da6dab420f0e12cd96c6a28",
+          "identity": "49ce8a69c940878f458baccec7ee551c2cc1b71b5f90f6af4d0845ee94421f07"
+        },
+        "actors": 2243,
+        "npcs": 694,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71875,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 254.898206,
+        "wallSeconds": 242.07031552399712,
+        "rss": 3896463360,
+        "heap": 2761655048
+      },
+      {
+        "day": 873,
+        "fp": "567994263efa9f2a0ce5a551a27f1a22c3f01675510a306cb5e366685826b1bf",
+        "parts": {
+          "world": "71ee86d3bb918e59695e6bc87d4f7a7b80f6eff178d101eec74c78e7553360a4",
+          "econ": "96973f68c5840743c6b37d29234135c1d55954408d423871579b6df626445e4f",
+          "completeHost": "ee6d81352ad5d8ce83ea7512d6a1122c8bf8e6fb923db040d9d27ae5ddcbedc0",
+          "identity": "f6bac2a84ee38b35c783614914f924b69e50d6fbddd2d0dd477b77d75aa81251"
+        },
+        "actors": 2241,
+        "npcs": 686,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 72002,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 254.651631,
+        "wallSeconds": 242.9200317370014,
+        "rss": 4201713664,
+        "heap": 3391816200
+      },
+      {
+        "day": 900,
+        "fp": "b6dbff3fe94daa8edc13cd6ab5e88889df21adec34b0a188b4c0bae974830cb3",
+        "parts": {
+          "world": "3f950bddc2c762966eda3ad899eee2c9d4a10399f2879ad733bac24ab5154fcd",
+          "econ": "bb16e05561c9c9dcf9c3e41c55bbad71067548aa9b2a22c1be929482447e5eba",
+          "completeHost": "70beb40c76abf17ccdcd9ed43c89521d6ef966ee32d85b21689fa59136ffd280",
+          "identity": "3bc9de87aa3c99200aade388ac3605bf53388dc4bc8eacc4ea603809e5e91432"
+        },
+        "actors": 2361,
+        "npcs": 814,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 75917,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 208.113191,
+        "wallSeconds": 194.77391248300046,
+        "rss": 3877244928,
+        "heap": 1382154056
+      },
+      {
+        "day": 1000,
+        "fp": "30dca8b3bc3eb5aed341669134e94252b362493820903fdd893582c10605f580",
+        "parts": {
+          "world": "58d8e9d65cce95763eaa024a7474b3fcaaf96af5a9c022d03ce64c398d750f0b",
+          "econ": "4b2286bd989fd2edc33174e03a97baa615f399260032237eef0870572560eb72",
+          "completeHost": "8e3ab05c22e87f8ab94b002772cdf3aa5ab3e1e9cb8ea6293a32fb25bc1e74ce",
+          "identity": "f723dbfafafc42069630098441123bb47283b316e2e4529f123f310e92453627"
+        },
+        "actors": 4239,
+        "npcs": 1764,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 93865,
+        "warCount": 2,
+        "ctx": 1,
+        "cpuSeconds": 161.788202,
+        "wallSeconds": 151.02163533400017,
+        "rss": 5112623104,
+        "heap": 3885030816
+      },
+      {
+        "day": 1100,
+        "fp": "8ef69d9f3a7d59d4a306f539e69cb2a083d8212ebd669772e4f44a96e7a67853",
+        "parts": {
+          "world": "e8ca08f4da1c40b1b417f718c965874b577e4862b9addb513b83f8e2ab2cbb33",
+          "econ": "efcf89e6307c8ed27d610683a74f8c51c540b2de79ec478da8fbfaabb03c6dd9",
+          "completeHost": "74a50c6b472e935c3bb97c8f9036aeade9f108287c05f20105054a95594548ec",
+          "identity": "1f314619326cf4ea5e65b4e5691e6f17ab4abd7af4b422cb97bd2e36e31ebb0d"
+        },
+        "actors": 4178,
+        "npcs": 1531,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 110781,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 135.946217,
+        "wallSeconds": 129.1219739119988,
+        "rss": 4399804416,
+        "heap": 1333607392
+      },
+      {
+        "day": 1200,
+        "fp": "b9ff1b9adf477e4a28d09a231846e8f64742044a3057e07bce156ddcf2c356ea",
+        "parts": {
+          "world": "4c0f0deb4eb6b12700d50b7c96bbcc7aba2dd7966083e89b8cf64730df2e6af8",
+          "econ": "842926375ddc72f1b1e3c976af1d1c94c07ced4cfb38877928d8c0f81ed0c8cd",
+          "completeHost": "5ea5f589b37f011caa0192a19344b30e31cdc8b080972a3e5a17e142dd5354e9",
+          "identity": "9f25e62f7880c318b79bdb22b5b5e2a782cabe803c157821f94037b098abb3e2"
+        },
+        "actors": 3869,
+        "npcs": 795,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 128250,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 221.365305,
+        "wallSeconds": 206.27152425899112,
+        "rss": 4413706240,
+        "heap": 1867197416
+      },
+      {
+        "day": 1246,
+        "fp": "5b082e3471df15862110d7138ae620d7101c24e823aa9eaa191c5acf4a2ae911",
+        "parts": {
+          "world": "dc40dbd08199e0eb7f0eed0314505243d177309a2f66543336365b071c0b9f5f",
+          "econ": "53e2c0b9199bd0018ef358a339c237fc0faa328bacccf4c2c58d9c87fa3742e1",
+          "completeHost": "9a760acdc3b52c6fff861f353d143b080c540086dfa2ba42f74d0992ab8549ba",
+          "identity": "5cd604cd792dcb1cdf25d4d2c7d33a49d489f48d2e57d8255b250062a1bfa444"
+        },
+        "actors": 3009,
+        "npcs": 443,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 136811,
+        "warCount": 2,
+        "ctx": 2,
+        "cpuSeconds": 210.459756,
+        "wallSeconds": 197.97645841199846,
+        "rss": 4648075264,
+        "heap": 2418821000
+      },
+      {
+        "day": 1300,
+        "fp": "366248c08aa7ea02eff1b6d99593c7674ee3bc8b779edefd3506b7a9648ed68f",
+        "parts": {
+          "world": "a2b47423f94d03f4474f52b903e60f51d34523c13c3ea57df6b29fea64259f9a",
+          "econ": "6366820102e22d50f0a28420761667a73f5ffaf5acbcc4e136acbd88bccc4f11",
+          "completeHost": "4a5487f9b748d7093f6fc2f3376de05d83c8960cb94a5a7a0139f5ce9a3c7dc0",
+          "identity": "50a290d90263009fb8737980e6fb5d2a14f8de0b16af4fda6bcc4dcac3428948"
+        },
+        "actors": 3539,
+        "npcs": 1279,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 147769,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 214.879346,
+        "wallSeconds": 205.84943788700912,
+        "rss": 5388234752,
+        "heap": 4107900592
+      },
+      {
+        "day": 1359,
+        "fp": "bfe56867c3fec82e7065b5d59620c80da2ea2384344b2830d2108ed56a87a815",
+        "parts": {
+          "world": "62dd04dd0ef78a9ee10eb369f4f05b5b35810126340d13b39ddf4d5cc156d173",
+          "econ": "c8e0b17fcbd12e451e735a4212c4a2e52096c52d498ae11074a1a102fb58b50d",
+          "completeHost": "ae7bec42ab57b3cbde6d7632b06a2a979d2190329ddde6b23c5304a841abd0be",
+          "identity": "54ef09cee09050b786072caacf198cd82dca1d6c1030aeedddbed4fa63dcaccf"
+        },
+        "actors": 4284,
+        "npcs": 1110,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 160350,
+        "warCount": 3,
+        "ctx": 2,
+        "cpuSeconds": 248.424348,
+        "wallSeconds": 225.85031757799152,
+        "rss": 5078081536,
+        "heap": 1964838424
+      },
+      {
+        "day": 1400,
+        "fp": "d6a46a284146de4388614460c34e4e75dd594a7ac4e4da017b9612bea7a2b0d8",
+        "parts": {
+          "world": "d2f3abadaf54da781636ab835fdaeb4851e3676c5f68183cd53590e8c38585a7",
+          "econ": "ceea4d1fe3a0146c3b70b3c19e48cb4e6b9acdcf48448eac98cf73b24d4caf30",
+          "completeHost": "c1d5dd4167055eb8fa6d1280631ff2d93bb7cda6a717f117663a7b592a8b8d8c",
+          "identity": "b40b692c14b07ee99400ee521e0608e4f185fb35befd52c4183ea6fe8626fd07"
+        },
+        "actors": 5542,
+        "npcs": 2052,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 169963,
+        "warCount": 2,
+        "ctx": 2,
+        "cpuSeconds": 216.955711,
+        "wallSeconds": 203.0764315359993,
+        "rss": 4814598144,
+        "heap": 1634306408
+      },
+      {
+        "day": 1460,
+        "fp": "58251dd0ad65d2113933b5fc03ce31e51b1dd56a2fd2e3647c258a4fa5e2bfd6",
+        "parts": {
+          "world": "0fb251cb524c151a620f030b3c7f60ae6e5e78e2dbead893ec1398a4dea6368a",
+          "econ": "a8fb8e311e32d42eff9a0ca07cafed95766fd343f245e20ced4c3fe048da2fb5",
+          "completeHost": "a5f25f545bcd7a067cc92476224e0cbe3977df1f34aae808aefd88078ebfe478",
+          "identity": "f18b046df0f555e5c530ea42dafbff10752108caafaf6316bf96fef24daaa93c"
+        },
+        "actors": 4637,
+        "npcs": 1112,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 181038,
+        "warCount": 3,
+        "ctx": 2,
+        "cpuSeconds": 208.974108,
+        "wallSeconds": 195.76971872399736,
+        "rss": 4802605056,
+        "heap": 1670394032
+      }
+    ],
+    "on": [
+      {
+        "day": 0,
+        "fp": "c1ce812feedff32a8c4d1f0202874034622dda34e5bdbcb7b6a6f67717c1f046",
+        "parts": {
+          "world": "7d06a8f6a552bced74e66e8df64247da7a08eb0a60f2ead0220bf42703c156fd",
+          "econ": "dcad82c73fe746928de5b0261ae2c9811d4cd8adc238649048aae3405496dde7",
+          "completeHost": null,
+          "identity": "3430e6fbb7b2f282f968a149712567dcca84610f7d756764fcd8a85543cbbafa"
+        },
+        "actors": 51,
+        "npcs": 51,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 52,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 109.054919,
+        "wallSeconds": 105.2370005010016,
+        "rss": 556244992,
+        "heap": 188207584
+      },
+      {
+        "day": 100,
+        "fp": "f966ed2bc0754e6f9b7113717418a00e39188ed2e7eaebbcb5f3c53d80769327",
+        "parts": {
+          "world": "511f389f517770b5f5a7a567bb4071e86a0a82651bcd2f262e6ad0a7c1be2b6d",
+          "econ": "fdf03b6e5f8211e18051fec40043b166226bd731b4ac0cbaed068bf241e9a27c",
+          "completeHost": "7fc0daabe425c65e258d5c35133bf0831e66db583d4517fecf7b6a75315fa5dc",
+          "identity": "a815812040021665205051681aef4b5094c5343737cdca98d14ca15e0205f629"
+        },
+        "actors": 196,
+        "npcs": 66,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 3924,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 4.98069,
+        "wallSeconds": 4.183511804003501,
+        "rss": 1544802304,
+        "heap": 622735440
+      },
+      {
+        "day": 200,
+        "fp": "7ccd4fd4b1fecac466ace2a07f7c2521596facbb09f85fc29a4382920a732385",
+        "parts": {
+          "world": "994ea27dd46b9db44c1b3ec9985e61d7096576935dcb4208398a7e80b556262d",
+          "econ": "9f7faf7f345dd42c787a9e8e8d6fc0d34c4f7a168aa24675e4bc5c8e3cdf9838",
+          "completeHost": "4ba1dd1990359967cb0b983988e7a3301f1069e0f66aefb8721ba555eab3ccff",
+          "identity": "cb7acd5bcbf3e0ecc749263850966f50b24cbb5d8b3673a76367886f6da05563"
+        },
+        "actors": 180,
+        "npcs": 67,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 7521,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 4.274974,
+        "wallSeconds": 4.025213947999873,
+        "rss": 2841452544,
+        "heap": 2153378104
+      },
+      {
+        "day": 300,
+        "fp": "bf65d520c858b155900c8feea368b5233f37582a884cdc3bbb9e4aac1e92bc70",
+        "parts": {
+          "world": "be98b69f6eae84eea4067df204c7f24d31d71a45252f4c53b91e1f89de54ebb2",
+          "econ": "6bb5a0c909649c330f3c6eb67657dae72da2b8002f6c1e347c166a84d08930d1",
+          "completeHost": "5890514f9488e864fc0011214c22d3f98eaaf46bbb8ee6cb0f5f31d12242b7ba",
+          "identity": "4063bffe4233329d00b628dd32cfbee6fa86f573f356158a12f204e0fd90d88a"
+        },
+        "actors": 211,
+        "npcs": 51,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 11516,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 5.579137,
+        "wallSeconds": 4.63788891400327,
+        "rss": 2399072256,
+        "heap": 1126742344
+      },
+      {
+        "day": 400,
+        "fp": "057bcd6e5cc3c09b79ea7704ba9aa0d129bd556dd59df0258188030a253bda67",
+        "parts": {
+          "world": "8d82c4d5574ce644fd9fbf481470fc59be81d19669ffe8d54ffcf66c2f9c5724",
+          "econ": "5744f5bf1809e38a2f6c47bca4efe7180baa3e31e703b1c46fe66ca61a4cb853",
+          "completeHost": "8b8485757d9323a364e52e7d251b0737f1be4a33fd310d80f4e7ee445af01ff5",
+          "identity": "24285b3fb479b8a21cc475971ece0710fdf341ece6d95cbaee1a4a20ac20dcaf"
+        },
+        "actors": 1218,
+        "npcs": 631,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 17624,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 9.076384,
+        "wallSeconds": 7.707240445000934,
+        "rss": 3011051520,
+        "heap": 1440601784
+      },
+      {
+        "day": 500,
+        "fp": "07a35ab11bdb82e3e4c8ac0263b0940300c06f3abab346ce0ee5c2ff9b97fa0c",
+        "parts": {
+          "world": "304b8c804ddaee9df0bab287710f68fc27bb3b68f3b8d96fcafc01b246505169",
+          "econ": "cbc62f1190b437f64600c989cfe1b665e2e904877bba06bc63d4c7e7a16904fd",
+          "completeHost": "5d05d72f39ddcf79063c617694cd057b3a3d1af069c9d96cb2f6f4764e81affe",
+          "identity": "1ec6dbb6abe043f4f481996ef4d4c3a08f5aa23dd304a8fb927e73692d6dc775"
+        },
+        "actors": 965,
+        "npcs": 220,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 25532,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 12.099278,
+        "wallSeconds": 10.2559006579977,
+        "rss": 3769155584,
+        "heap": 2519027496
+      },
+      {
+        "day": 600,
+        "fp": "8d6e35d1e92b6b20585595cf90dec3273746c48b4ac029094f66ec6424e427d4",
+        "parts": {
+          "world": "67b4f75d91ef3d79f2434cba9e1811e9ab02471635c2c39b079b38fc0aba6e68",
+          "econ": "c1c99cd9b132578f5be8ee031f7e60ff67566f3cd590218d42091739cb5ce31d",
+          "completeHost": "9623f16119d082e3a97d1a7638063e905b82788945bb91d4e01d126adcab7bf1",
+          "identity": "bd9cd13641d8de9e0967a2a3588306ea653ec399420a2dff8101061ec347e0e4"
+        },
+        "actors": 2169,
+        "npcs": 1175,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 36743,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 22.983365,
+        "wallSeconds": 18.509847840003204,
+        "rss": 3280461824,
+        "heap": 1428042112
+      },
+      {
+        "day": 700,
+        "fp": "e7210e1b77040082b7790c47985724cecacd6858494aef7f3ee1f7e29955bb4a",
+        "parts": {
+          "world": "fd2ff39a1d949c4d236578f540d3164a5a7f857ab59461fe045ee4661debfb93",
+          "econ": "5ef7cd620ddcc55438838348a67e2c3371fbede7ac1dc94b338409a1062f9639",
+          "completeHost": "aea7cd7a287166568de4957891fc6417f2b0474f94b05590cf47a4b8063486ed",
+          "identity": "0947f4f035e52bed896a8ec7491188ae71f4dcef61cc67c591b57437a9b06a1e"
+        },
+        "actors": 2946,
+        "npcs": 1207,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 49502,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 14.239476,
+        "wallSeconds": 12.000328509020619,
+        "rss": 4140408832,
+        "heap": 2600786800
+      },
+      {
+        "day": 800,
+        "fp": "6c3dd49ba865dd8c99aa1fa11e3b2537aad7a224762cedba4f1c6ae03c04d06e",
+        "parts": {
+          "world": "e19e457473c4c05a884993d3027747e8155cde19b8ba3ca0ea8a4051ed5b32f7",
+          "econ": "bdfec3e1c1f8f26c87b717d7da8a79a3870874e1de134e0c9600231460e3cf17",
+          "completeHost": "211f97d94a94da5ef223b282cdad811942a731a151b5f92c3fbba5e34fc71127",
+          "identity": "4ac9a5ea086bc58830ce1c94a2819e17bdb1e780b38cbffae09d0dbb38e51a86"
+        },
+        "actors": 2600,
+        "npcs": 726,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 61878,
+        "warCount": 0,
+        "ctx": 0,
+        "cpuSeconds": 21.54574,
+        "wallSeconds": 19.08100199600449,
+        "rss": 4356890624,
+        "heap": 2709690472
+      },
+      {
+        "day": 867,
+        "fp": "65b35f97c197549a5c0dc12c3e81685b1a27c795bf5b58f75cbc590d14568b04",
+        "parts": {
+          "world": "97ef13df3f36459703f7433b431b2b0e7d74edd307adf7b8eaf3d01237598410",
+          "econ": "6ee32968a75ed1a9174c5cc26ff0ffa71ecb5da83231637ff98d39d4120b64d0",
+          "completeHost": "32f4537ea69097b6c91d1ceda2ce9fe80460894069e5ff8ebba998752e58688c",
+          "identity": "7911709718ffea5346e7f70b6ea5ee3d10d4721c1bf728b53bb2817dc5bb9e38"
+        },
+        "actors": 1975,
+        "npcs": 563,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 70892,
+        "warCount": 1,
+        "ctx": 0,
+        "cpuSeconds": 31.000684,
+        "wallSeconds": 25.60658689099364,
+        "rss": 3603369984,
+        "heap": 1748717864
+      },
+      {
+        "day": 868,
+        "fp": "212e087da78369b9860ca615e0eeeb0f9f49ba44459367c09be2409fe049055b",
+        "parts": {
+          "world": "a314d55a39624bdd4754d3204fa35ef65f2117ecf92389b2206a1ba963a80e3d",
+          "econ": "39eae7e99a79686807519e8b793f478d4ace94ca9d1a9c93c0a7f19298fe0727",
+          "completeHost": "0760c7c13df923340d3efd0fd7eb7fd6c9b92dea3b9f34711adf4006694afb98",
+          "identity": "b87882c38a938a7568a9b3ca872a8c07b19e748b5c3d59ba23966a5fdc880416"
+        },
+        "actors": 2307,
+        "npcs": 728,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71372,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 31.513452,
+        "wallSeconds": 26.030983753997134,
+        "rss": 3646132224,
+        "heap": 1870594728
+      },
+      {
+        "day": 869,
+        "fp": "d421734b1ae8d4a518c331a80cea5746e530ac3471705259655d2600fd811605",
+        "parts": {
+          "world": "f5f77d9269af5efdb4671de4d85772fc781c1700e69228b3247e0138ab082f34",
+          "econ": "a9789154764ff3626f2ca1a44acb802b16a8e8318c4a62967e350d0e86beb949",
+          "completeHost": "5132ba1f06a912153dc3b52aefe67928da7f54f8e1392c93fefad008b2f15590",
+          "identity": "5d730bd36aabb5750f8899c04ddc5f2ee5a39cb03666ca209f379865f56258a7"
+        },
+        "actors": 2293,
+        "npcs": 719,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71505,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 171.63035,
+        "wallSeconds": 156.87664273602422,
+        "rss": 3534983168,
+        "heap": 2717597840
+      },
+      {
+        "day": 870,
+        "fp": "4eb7c52384af17f6cb479f14751edbc2ff1f7229b983abd12304ecbaa14891e3",
+        "parts": {
+          "world": "32fc5944e4f31ad84863fe70568712edc41983c55667786bb1195d61884b3941",
+          "econ": "cdd60ea1fa312835bb8f719b4a6297d10a1c238328ea4c5b1dc69b27f4e91b4a",
+          "completeHost": "4cd949949bb9c420c8c12c9ae3c2dd97b86cecc8508da773084d290937ce877e",
+          "identity": "e8aa4eccf3b7d31ecb166d04e761be251e7504668e0877d0b1019c48e336da65"
+        },
+        "actors": 2269,
+        "npcs": 710,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71624,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 181.805577,
+        "wallSeconds": 165.20260297099594,
+        "rss": 3864109056,
+        "heap": 2360777896
+      },
+      {
+        "day": 871,
+        "fp": "ac077e22dd0489f9453050646e05ba7aea2f1efb1da3c8e6bc9d346e5d2ca8d0",
+        "parts": {
+          "world": "3189eb1dd994080b359c3dbe4c8c81d8eb0e1c333169f5cddb99efe245e2f767",
+          "econ": "99a96225161d37d9775c06d33e2669f4d4105a81013ed878c4e0d77f4f1ed762",
+          "completeHost": "b291ab71213fda57bc67c26283024e12d4e703ef79771d86d5028227877fc0f5",
+          "identity": "cb04c2c6d20e3c7edbfec649e7ca188b42b999af0c4d605373e64c4f9193372c"
+        },
+        "actors": 2270,
+        "npcs": 702,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71753,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 186.090585,
+        "wallSeconds": 172.5620220080018,
+        "rss": 3985047552,
+        "heap": 2372190416
+      },
+      {
+        "day": 872,
+        "fp": "1cdefce572fe9d42f2e8c9bb645334e0fac7bf2bbc8fac15208a5ff68b053ae1",
+        "parts": {
+          "world": "96c3a4659b7bd1c4f7c9a040aa9bccc3a369f57262614d62d9e209a464266da9",
+          "econ": "573197ccf576b10c58c6d72a0e8dcff35c5b9f844c2209896c8c30d860fba105",
+          "completeHost": "462967ab787a541dc0cfea18ebb4976b620f91638da6dab420f0e12cd96c6a28",
+          "identity": "49ce8a69c940878f458baccec7ee551c2cc1b71b5f90f6af4d0845ee94421f07"
+        },
+        "actors": 2243,
+        "npcs": 694,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 71875,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 194.364803,
+        "wallSeconds": 174.27932576602325,
+        "rss": 3983380480,
+        "heap": 2325321736
+      },
+      {
+        "day": 873,
+        "fp": "567994263efa9f2a0ce5a551a27f1a22c3f01675510a306cb5e366685826b1bf",
+        "parts": {
+          "world": "71ee86d3bb918e59695e6bc87d4f7a7b80f6eff178d101eec74c78e7553360a4",
+          "econ": "96973f68c5840743c6b37d29234135c1d55954408d423871579b6df626445e4f",
+          "completeHost": "ee6d81352ad5d8ce83ea7512d6a1122c8bf8e6fb923db040d9d27ae5ddcbedc0",
+          "identity": "f6bac2a84ee38b35c783614914f924b69e50d6fbddd2d0dd477b77d75aa81251"
+        },
+        "actors": 2241,
+        "npcs": 686,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 72002,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 192.86441,
+        "wallSeconds": 174.06628746900242,
+        "rss": 4040253440,
+        "heap": 2764858048
+      },
+      {
+        "day": 900,
+        "fp": "b6dbff3fe94daa8edc13cd6ab5e88889df21adec34b0a188b4c0bae974830cb3",
+        "parts": {
+          "world": "3f950bddc2c762966eda3ad899eee2c9d4a10399f2879ad733bac24ab5154fcd",
+          "econ": "bb16e05561c9c9dcf9c3e41c55bbad71067548aa9b2a22c1be929482447e5eba",
+          "completeHost": "70beb40c76abf17ccdcd9ed43c89521d6ef966ee32d85b21689fa59136ffd280",
+          "identity": "3bc9de87aa3c99200aade388ac3605bf53388dc4bc8eacc4ea603809e5e91432"
+        },
+        "actors": 2361,
+        "npcs": 814,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 75917,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 98.455681,
+        "wallSeconds": 91.20567564800149,
+        "rss": 3894988800,
+        "heap": 1810905744
+      },
+      {
+        "day": 1000,
+        "fp": "30dca8b3bc3eb5aed341669134e94252b362493820903fdd893582c10605f580",
+        "parts": {
+          "world": "58d8e9d65cce95763eaa024a7474b3fcaaf96af5a9c022d03ce64c398d750f0b",
+          "econ": "4b2286bd989fd2edc33174e03a97baa615f399260032237eef0870572560eb72",
+          "completeHost": "8e3ab05c22e87f8ab94b002772cdf3aa5ab3e1e9cb8ea6293a32fb25bc1e74ce",
+          "identity": "f723dbfafafc42069630098441123bb47283b316e2e4529f123f310e92453627"
+        },
+        "actors": 4239,
+        "npcs": 1764,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 93865,
+        "warCount": 2,
+        "ctx": 1,
+        "cpuSeconds": 106.167426,
+        "wallSeconds": 98.0294824760058,
+        "rss": 4933365760,
+        "heap": 3752115616
+      },
+      {
+        "day": 1100,
+        "fp": "8ef69d9f3a7d59d4a306f539e69cb2a083d8212ebd669772e4f44a96e7a67853",
+        "parts": {
+          "world": "e8ca08f4da1c40b1b417f718c965874b577e4862b9addb513b83f8e2ab2cbb33",
+          "econ": "efcf89e6307c8ed27d610683a74f8c51c540b2de79ec478da8fbfaabb03c6dd9",
+          "completeHost": "74a50c6b472e935c3bb97c8f9036aeade9f108287c05f20105054a95594548ec",
+          "identity": "1f314619326cf4ea5e65b4e5691e6f17ab4abd7af4b422cb97bd2e36e31ebb0d"
+        },
+        "actors": 4178,
+        "npcs": 1531,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 110781,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 98.352277,
+        "wallSeconds": 90.28705417300807,
+        "rss": 4343312384,
+        "heap": 2249094592
+      },
+      {
+        "day": 1200,
+        "fp": "b9ff1b9adf477e4a28d09a231846e8f64742044a3057e07bce156ddcf2c356ea",
+        "parts": {
+          "world": "4c0f0deb4eb6b12700d50b7c96bbcc7aba2dd7966083e89b8cf64730df2e6af8",
+          "econ": "842926375ddc72f1b1e3c976af1d1c94c07ced4cfb38877928d8c0f81ed0c8cd",
+          "completeHost": "5ea5f589b37f011caa0192a19344b30e31cdc8b080972a3e5a17e142dd5354e9",
+          "identity": "9f25e62f7880c318b79bdb22b5b5e2a782cabe803c157821f94037b098abb3e2"
+        },
+        "actors": 3869,
+        "npcs": 795,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 128250,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 117.139635,
+        "wallSeconds": 106.91393181702006,
+        "rss": 5089783808,
+        "heap": 3825774952
+      },
+      {
+        "day": 1246,
+        "fp": "5b082e3471df15862110d7138ae620d7101c24e823aa9eaa191c5acf4a2ae911",
+        "parts": {
+          "world": "dc40dbd08199e0eb7f0eed0314505243d177309a2f66543336365b071c0b9f5f",
+          "econ": "53e2c0b9199bd0018ef358a339c237fc0faa328bacccf4c2c58d9c87fa3742e1",
+          "completeHost": "9a760acdc3b52c6fff861f353d143b080c540086dfa2ba42f74d0992ab8549ba",
+          "identity": "5cd604cd792dcb1cdf25d4d2c7d33a49d489f48d2e57d8255b250062a1bfa444"
+        },
+        "actors": 3009,
+        "npcs": 443,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 136811,
+        "warCount": 2,
+        "ctx": 2,
+        "cpuSeconds": 114.615159,
+        "wallSeconds": 101.98909943600302,
+        "rss": 4258545664,
+        "heap": 1308388304
+      },
+      {
+        "day": 1300,
+        "fp": "366248c08aa7ea02eff1b6d99593c7674ee3bc8b779edefd3506b7a9648ed68f",
+        "parts": {
+          "world": "a2b47423f94d03f4474f52b903e60f51d34523c13c3ea57df6b29fea64259f9a",
+          "econ": "6366820102e22d50f0a28420761667a73f5ffaf5acbcc4e136acbd88bccc4f11",
+          "completeHost": "4a5487f9b748d7093f6fc2f3376de05d83c8960cb94a5a7a0139f5ce9a3c7dc0",
+          "identity": "50a290d90263009fb8737980e6fb5d2a14f8de0b16af4fda6bcc4dcac3428948"
+        },
+        "actors": 3539,
+        "npcs": 1279,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 147769,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 112.432847,
+        "wallSeconds": 104.78306283600978,
+        "rss": 5011873792,
+        "heap": 3851248384
+      },
+      {
+        "day": 1359,
+        "fp": "bfe56867c3fec82e7065b5d59620c80da2ea2384344b2830d2108ed56a87a815",
+        "parts": {
+          "world": "62dd04dd0ef78a9ee10eb369f4f05b5b35810126340d13b39ddf4d5cc156d173",
+          "econ": "c8e0b17fcbd12e451e735a4212c4a2e52096c52d498ae11074a1a102fb58b50d",
+          "completeHost": "ae7bec42ab57b3cbde6d7632b06a2a979d2190329ddde6b23c5304a841abd0be",
+          "identity": "54ef09cee09050b786072caacf198cd82dca1d6c1030aeedddbed4fa63dcaccf"
+        },
+        "actors": 4284,
+        "npcs": 1110,
+        "rng": {
+          "seed": 2250449369,
+          "npc": 829,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 160350,
+        "warCount": 3,
+        "ctx": 2,
+        "cpuSeconds": 190.776949,
+        "wallSeconds": 171.93231374002062,
+        "rss": 4921450496,
+        "heap": 2949885880
+      }
+    ]
+  },
+  "rawPaths": {
+    "off": "/workspace/scratch/t1531-four-year/off/observe/fingerprints.jsonl",
+    "on": "/workspace/scratch/t1531-four-year/on/observe/fingerprints.jsonl"
+  },
+  "rawSha256": {
+    "off": "a9fa81c9f830e98f820b2d6e6223f9473662e93304599f75a32edaefdb3cb189",
+    "on": "4b11c15efab1e23f56be99e4f93e55173bbfd2d0a20bd4b66020931d3ea30fc0"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "off": {
+    "holdEntries": 216000,
+    "targetEntries": 41040000,
+    "standEntries": 15374554,
+    "spiralEntries": 8007739,
+    "candidates": 1373450298,
+    "predicateCalls": 1381458037,
+    "identifiedStand": 15350199,
+    "repeatedStandWork": 7343830,
+    "repeatedPercent": 47.84192048585168,
+    "wallMean": 244.92999219959967,
+    "cpuMean": 260.905273,
+    "windowDays": [
+      869,
+      870,
+      871,
+      872,
+      873
+    ],
+    "outside900": {
+      "day": 900,
+      "fp": "b6dbff3fe94daa8edc13cd6ab5e88889df21adec34b0a188b4c0bae974830cb3",
+      "parts": {
+        "world": "3f950bddc2c762966eda3ad899eee2c9d4a10399f2879ad733bac24ab5154fcd",
+        "econ": "bb16e05561c9c9dcf9c3e41c55bbad71067548aa9b2a22c1be929482447e5eba",
+        "completeHost": "70beb40c76abf17ccdcd9ed43c89521d6ef966ee32d85b21689fa59136ffd280",
+        "identity": "3bc9de87aa3c99200aade388ac3605bf53388dc4bc8eacc4ea603809e5e91432"
+      },
+      "actors": 2361,
+      "npcs": 814,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 75917,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 208.113191,
+      "wallSeconds": 194.77391248300046,
+      "rss": 3877244928,
+      "heap": 1382154056
+    }
+  },
+  "on": {
+    "holdEntries": 216000,
+    "targetEntries": 41040000,
+    "standEntries": 8031948,
+    "spiralEntries": 8007739,
+    "candidates": 1373450298,
+    "predicateCalls": 16016762,
+    "identifiedStand": 8007593,
+    "repeatedStandWork": 1224,
+    "repeatedPercent": 0.015285492157256244,
+    "wallMean": 168.59737619000953,
+    "cpuMean": 185.351145,
+    "windowDays": [
+      869,
+      870,
+      871,
+      872,
+      873
+    ],
+    "outside900": {
+      "day": 900,
+      "fp": "b6dbff3fe94daa8edc13cd6ab5e88889df21adec34b0a188b4c0bae974830cb3",
+      "parts": {
+        "world": "3f950bddc2c762966eda3ad899eee2c9d4a10399f2879ad733bac24ab5154fcd",
+        "econ": "bb16e05561c9c9dcf9c3e41c55bbad71067548aa9b2a22c1be929482447e5eba",
+        "completeHost": "70beb40c76abf17ccdcd9ed43c89521d6ef966ee32d85b21689fa59136ffd280",
+        "identity": "3bc9de87aa3c99200aade388ac3605bf53388dc4bc8eacc4ea603809e5e91432"
+      },
+      "actors": 2361,
+      "npcs": 814,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 75917,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 98.455681,
+      "wallSeconds": 91.20567564800149,
+      "rss": 3894988800,
+      "heap": 1810905744
+    }
+  }
+}
