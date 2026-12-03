@@ -5571,7 +5571,36 @@ const SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64;   // 0.85셀 개인공�
 //     빈 `for` 는 같은 일이다(아무것도 안 더한다). 지도가 너무 커지면(버킷 6.5만 넘게 남으면) 비운다(답 무관).
 const _sepG = new Map(), _sepUsed = [], _sepMovers = [];
 function _sepPut(G, k, p) { let c = G.get(k); if (!c) G.set(k, c = []); if (!c.length) _sepUsed.push(c); c.push(p); }
+// ★★[T1599 2026-12-03 · S4] 값 5(`T1498_AWAKE` ≥ 5) — 밀기 고요 건넘. 버킷을 지도의 버킷 칸(`_q5Bk` — 몸 · 그때 x · y · 층 · 고요 도장)으로 두고
+//   짓는 고리가 넣을 때마다 **지난 판 같은 자리의 것과 견준다**(같은 몸 · 같은 x · y · 층이면 그대로 · 아니면 고쳐 쓰고 버킷 `ch` = 이번 판 − 1).
+//   버킷 안 차례 = 넣은 차례(종전과 같다 — 고리 · 넣는 길 그대로) ⇒ 9칸 합은 종전과 **같은 더하기 차례**다.
+//   건넘: 몸 p 가 ⓐ 지난 판에 셈해 아무도 안 밀었고(n = hn = 0 · 도장 `q` = 지난 판) ⓑ 그 자리(버킷 · 번호)의 몸 · x · y · 층이 그대로이고
+//     ⓒ 9칸 버킷 어디도 이번 판에 바뀌지 않았고(넣음 · 빠짐 · 자리 · 층 — `ch` ≠ 이번 판 − 1) ⓓ 지난 판 · 이번 판(p 앞)에 그 9칸의 몸이 밀려 옮겨지지 않았으면
+//     (`ch` < 이번 판 − 1) — 9칸 합이 읽는 몸 · 자리 · 층이 지난 판과 **비트까지 같다** ⇒ 답도 같다(n = hn = 0 → `continue`). 셈하지 않고 도장만 잇는다.
+//   9칸 밖 몸은 합이 안 읽는다(버킷 목록은 짓는 고리가 정한다 — 밀려 들어온 몸도 그 판엔 제 옛 버킷에 있다). 밀려 옮겨진 몸은 제 짓는 때 버킷에 `ch` = 이번 판.
+//   지도를 비우면(6.5만 넘음) 판 번호를 둘 건너 도장을 다 낡게 한다. `5v` = 건넌 몸도 종전 합으로 다시 셈해 n = hn = 0 인가 견줌(어긋남 = zvbad 'q5').
+const _q5G = new Map();
+let _q5Used = [], _q5Prev = [], _q5C = 0, _q5B = null, _q5W = 0;
+const _q5MB = [], _q5MW = [];
+function _q5Put(k, p) {
+  let b = _q5G.get(k);
+  if (!b) _q5G.set(k, b = { m: [], x: [], y: [], f: [], q: [], w: 0, u: 0, ch: -9 });
+  if (b.u !== _q5C) { b.u = _q5C; b.w = 0; _q5Used.push(b); }
+  const w = b.w++, f = p.floor || 0;
+  if (b.m[w] !== p || b.x[w] !== p.x || b.y[w] !== p.y || b.f[w] !== f) { b.m[w] = p; b.x[w] = p.x; b.y[w] = p.y; b.f[w] = f; b.q[w] = -1; b.ch = _q5C - 1; }
+  _q5B = b; _q5W = w;
+}
+function _q5Cut(b) { const w = b.u === _q5C ? b.w : 0; if (b.m.length > w) { b.m.length = b.x.length = b.y.length = b.f.length = b.q.length = w; b.ch = _q5C - 1; } }
+function _q5Sum(p, G, bx, by) {   // ★[T1599 5v] 종전 9칸 합 — 셈만(n + hn)
+  const R2 = SEP_SOFT_PX * SEP_SOFT_PX; let k = 0;
+  for (let ix = bx - 1; ix <= bx + 1; ix++) for (let iy = by - 1; iy <= by + 1; iy++) {
+    const b = G.get(ix * 100000 + iy + 5000000); if (!b) continue; const c = b.m;
+    for (let i = 0; i < c.length; i++) { const o = c[i]; if (o === p || (o.floor || 0) !== (p.floor || 0)) continue; const dx = p.x - o.x, dy = p.y - o.y, d2 = dx * dx + dy * dy; if (d2 < R2 && d2 > 1e-6) k++; }
+  }
+  return k;
+}
 function sepNpcs(dt) {
+  if (T1599_Q) return _sepNpcs5(dt);
   let G, movers;
   if (T676_STAMP) {
     for (let i = 0; i < _sepUsed.length; i++) _sepUsed[i].length = 0;
@@ -5640,6 +5669,84 @@ function sepNpcs(dt) {
     if (T1322_PF) _t1322Touch(p);   // ★[T1322] 몸을 옮기기 전 — 첫 거름 표를 내린다(미룬 도장 = 옮기기 전 자리)
     if (!isTerrainBlockedLocal(nx, p.y) && !isBlockedByWall(nx, p.y, p.x, p.y, pf)) { if (T1554_W) BC.wx(p, nx); else p.x = nx; }   // 물·벽 변으로는 안 밀림(성분별 취소) · ★[T1145] 켬 = 쓰기 길
     if (!isTerrainBlockedLocal(p.x, ny) && !isBlockedByWall(p.x, ny, p.x, p.y, pf)) { if (T1554_W) BC.wy(p, ny); else p.y = ny; }
+  }
+}
+function _sepNpcs5(dt) {   // ★[T1599] 값 5 — 위 `sepNpcs` 와 같은 고리 · 같은 넣는 차례 · 버킷만 `_q5G` 칸(머리 설명)
+  if (_q5G.size > 65536) { _q5G.clear(); _q5Used.length = 0; _q5C += 2; }
+  const c5 = ++_q5C; { const t = _q5Prev; _q5Prev = _q5Used; _q5Used = t; _q5Used.length = 0; }
+  const G = _q5G, movers = _sepMovers; movers.length = 0; _q5MB.length = 0; _q5MW.length = 0;
+  const gkey = (x, y) => ((x / SEP_BK) | 0) * 100000 + ((y / SEP_BK) | 0) + 5000000;
+  // ★★[T1554 ② 본체] 깬 몸 줄 ③ — 잠든 몸(공간 색인이 이 틱 머리에 활성 밖 주민으로 적고 그 뒤 자리 쓰기 0)은 몸을 열지 않고 건넌다.
+  //   조건 = 색인 때의 활성 집합 객체 그대로 · players 쓰기 0(색인 뒤) · 그 칸 몸 = players 의 그 pid 몸(`GN` 0). 고리는 `npcs` 거울(넣은 차례 = Set 차례 · T1348 ⓐ).
+  if (T1554_Z) AW.drain(BC);   // 색인 뒤 이 틱에 자리가 바뀐 몸(걸음 · 캐러밴 · 대형 …)을 깨운다
+  if (T1554_Z && _zS.ok && activeChunkKeys === _zS.src && _zS.wv === AW.wver()) {
+    const P = npcs.P, Sx = npcs.S, own = SS.own, GN = SS.A.GN, Za = AW.Z.a; AW.st.sfast++;
+    for (let i = 0; i < P.length; i++) {
+      const pid = P[i]; if (pid === undefined) continue;
+      let s = Sx[i]; if (s < 0 || own[s] === null) { s = SS.slot(pid); Sx[i] = s; }
+      if (s >= 0 && s < Za.length && Za[s] && GN[s] === 0) { AW.st.sskip++; if (T1554_ZV) _zSepV(pid); continue; }   // 잠든 몸 — 종전 셋째 `continue` 갈래
+      const p = players.get(pid);
+      if (!p || p.hp <= 0 || p.handingOff) continue;
+      if (!p.canadiaVillage && !isPositionActive(p.x, p.y)) continue;   // dormant 스킵(비용·기존 정지 규약 동일)
+      const k = gkey(p.x, p.y);
+      _q5Put(k, p);
+      if (p.simCaravan || p.simWar) continue;   // 단일 작성자 계약 — 고정체로만 참여
+      movers.push(p); _q5MB.push(_q5B); _q5MW.push(_q5W);
+    }
+  } else
+  for (const pid of npcs) {
+    const p = players.get(pid);
+    if (!p || p.hp <= 0 || p.handingOff) continue;
+    if (!p.canadiaVillage && !isPositionActive(p.x, p.y)) continue;   // dormant 스킵(비용·기존 정지 규약 동일)
+    const k = gkey(p.x, p.y);
+    _q5Put(k, p);
+    if (p.simCaravan || p.simWar) continue;   // 단일 작성자 계약 — 고정체로만 참여
+    movers.push(p); _q5MB.push(_q5B); _q5MW.push(_q5W);
+  }
+  for (const p of (T1498_AW2 ? AW.list() : players.values())) {   // 사람 = 밀리지 않는 고정체 등록(NPC가 비켜감) · ★[T1498 ②] 켬 = 사람 줄(players 차례 그대로 — 버킷 안 차례 같음)
+    if (p.isNpc || p.handingOff) continue;
+    const k = gkey(p.x, p.y);
+    _q5Put(k, p);
+  }
+  for (let i = 0; i < _q5Prev.length; i++) _q5Cut(_q5Prev[i]);   // 지난 판 버킷 — 이번 판에 안 쓴 것 · 짧아진 것을 자른다(ch = 이번 판 − 1)
+  for (let i = 0; i < _q5Used.length; i++) _q5Cut(_q5Used[i]);
+  const R2 = SEP_SOFT_PX * SEP_SOFT_PX;
+  const push = Math.min(16, 26 * dt);   // 소프트 밀림 상한(랩 min(0.5, 0.35·dGM)셀 동형 스케일)
+  for (let j = 0; j < movers.length; j++) {
+    const p = movers[j], B = _q5MB[j], W = _q5MW[j];
+    let sx = 0, sy = 0, n = 0, hx = 0, hy = 0, hn = 0;
+    const bx = (p.x / SEP_BK) | 0, by = (p.y / SEP_BK) | 0;
+    if (B.q[W] === c5 - 1) {   // ⓐ ⓑ — 지난 판 고요 · 그 자리 그대로(바뀌었으면 넣을 때 −1)
+      let ok = true;
+      for (let ix = bx - 1; ok && ix <= bx + 1; ix++) for (let iy = by - 1; iy <= by + 1; iy++) { const b = G.get(ix * 100000 + iy + 5000000); if (b && b.ch >= c5 - 1) { ok = false; break; } }   // ⓒ ⓓ
+      if (ok) { B.q[W] = c5; AW.st.qskip++; if (T1599_QV) { AW.st.qv++; if (_q5Sum(p, G, bx, by) !== 0) { AW.st.zvbad++; AW._vbad('q5', p.pid); } } continue; }
+    }
+    AW.st.qeval++;
+    for (let ix = bx - 1; ix <= bx + 1; ix++) for (let iy = by - 1; iy <= by + 1; iy++) {
+      const c0 = G.get(ix * 100000 + iy + 5000000);
+      if (!c0) continue;
+      const c = c0.m;
+      for (const o of c) {
+        if (o === p || (o.floor || 0) !== (p.floor || 0)) continue;
+        const dx = p.x - o.x, dy = p.y - o.y, d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          sx += dx / d * (1 - d / SEP_SOFT_PX); sy += dy / d * (1 - d / SEP_SOFT_PX); n++;
+          if (d < SEP_BODY_PX) { hx += dx / d * (SEP_BODY_PX - d) * 0.5; hy += dy / d * (SEP_BODY_PX - d) * 0.5; hn++; }   // ★몸 하한 침범분 위치보정 누적(소프트와 별개 층)
+        }
+      }
+    }
+    if (!n && !hn) { B.q[W] = c5; continue; }
+    B.q[W] = -1;
+    const ox = p.x, oy = p.y;
+    let mx = n ? sx / n * push : 0, my = n ? sy / n * push : 0;
+    if (hn) { const hl = Math.hypot(hx, hy); if (hl > 1e-9) { const hk = Math.min(1, Math.max(push, 2.5) / hl); mx += hx * hk; my += hy * hk; } }   // 몸 겹침 해소 최소 2.5px/틱(랩 0.08셀 동형) — 1×에서도 수 틱 내 단단히 풀림
+    const pf = p.floor || 0;
+    const nx = p.x + mx, ny = p.y + my;
+    if (T1322_PF) _t1322Touch(p);   // ★[T1322] 몸을 옮기기 전 — 첫 거름 표를 내린다(미룬 도장 = 옮기기 전 자리)
+    if (!isTerrainBlockedLocal(nx, p.y) && !isBlockedByWall(nx, p.y, p.x, p.y, pf)) { if (T1554_W) BC.wx(p, nx); else p.x = nx; }   // 물·벽 변으로는 안 밀림(성분별 취소) · ★[T1145] 켬 = 쓰기 길
+    if (!isTerrainBlockedLocal(p.x, ny) && !isBlockedByWall(p.x, ny, p.x, p.y, pf)) { if (T1554_W) BC.wy(p, ny); else p.y = ny; }
+    if (p.x !== ox || p.y !== oy) { B.ch = c5; AW.st.qmv++; }   // ⓓ — 밀려 옮겨짐(제 짓는 때 버킷)
   }
 }
 
@@ -22180,6 +22287,8 @@ const T1554_Z = T1498_AW1 && AW.LEVEL >= 3, T1554_ZV = T1554_Z && AW.VERIFY;   /
 // ★★[T1584] 값 4 = ③ + 건물 훑기 건넘(청크 건물 지도 쓰기 판 · `chunk.js` 머리) — 판정 · 까닭은 `_rebuildSpatialInc` 건물 문 머리
 const _CK = require('./chunk');
 const T1584_B = T1498_AW1 && AW.LEVEL >= 4 && _CK.BV_ON, T1584_BV = T1584_B && AW.VERIFY;
+// ★★[T1599] 값 5 = ④ + 밀기 고요 건넘(`_sepNpcs5` — 판정 · 까닭은 `sepNpcs` 위 머리) · `5v` = 건넌 몸 견줌
+const T1599_Q = T1498_AW1 && AW.LEVEL >= 5, T1599_QV = T1599_Q && AW.VERIFY;
 if (T1554_Z) { AW.bindSleep(SS.slot, SS.own); BC.onWrite(AW.wake); }   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)
 if (T1498_AW1) console.log(`[${ZONE_ID}] 🛏️ T1498 깬 몸 줄 켬 — 바퀴 ${AW.LEVEL}${AW.VERIFY ? ' · verify' : ''}`);
 if (T1498_AW1) process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🛏️ T1498 줄 셈 ${JSON.stringify(AW.st)}`); } catch (e) {} });
