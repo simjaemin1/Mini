@@ -1,0 +1,12 @@
+nine_test-handoff-body_r1 rc=0 sec=352
+nine_test-moment-lot_r1 rc=1 sec=49
+nine_test-t1399-tok_r1 rc=1 sec=666
+nine_test-t1405-leave-rare_r1 rc=0 sec=39
+nine_test-t1415-wakeq_r1 rc=1 sec=322
+nine_test-t1471-map-gate_r1 rc=0 sec=10
+nine_test-t969-shelter-day_r1 rc=0 sec=485
+nine_test-village-boot-mem_r1 rc=1 sec=296
+nine_test-vil-fast_r1 rc=1 sec=372
+nine_test-handoff-body_r2 rc=0 sec=334
+nine_test-moment-lot_r2 rc=1 sec=49
+nine_test-t1399-tok_r2 rc=1 sec=655
