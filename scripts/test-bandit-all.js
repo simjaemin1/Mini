@@ -206,7 +206,7 @@ ok(L && S && D && Loff && Soff, '[전제] 다섯 판이 다 돌았다');
   ok(e.disband && e.disband.gone === 1 && Array.isArray(e.out) && e.out.length === 2 && e.out.every((q) => q.alive && q.k === 'move' && q.cat === 'walk' && q.to === 2), '① 해산(단 2명 < 3) — 남은 몸 2가 가장 가까운 산 마을(이웃)로 걸어 나간다(T590 `move` 걸음 · 지움 0)', JSON.stringify(e.out));
   ok(vanishN(L) === 0 && L.A.vanished.filter((v) => v.how === 'arrive').length >= 2, '① 소멸 0 — 지워진 몸은 다 누운 몸 거둠(`rot`) · 걸어 닿음 거둠(`arrive`)뿐(해산 몸 2는 닿아 거둠 — 주민 되기는 T1079 ④)', JSON.stringify(L.A.vanished));
   ok(L.lastSave && !(L.lastSave.gangs || []).length && L.lastSave.stats && L.lastSave.stats.t1078 && Loff.lastSave && !Loff.lastSave.stats.t1078, '① 저장 줄 — 켬에서만 `stats.t1078` 칸 · 끔 = 칸 0(종전 바이트)');
-  const z = sub('life', '0'), strip = (o) => JSON.stringify(Object.assign({}, o, { on: null }));
+  const z = sub('life', '0'), strip = (o) => JSON.stringify(Object.assign({}, o, { on: null })).replace(/\\?"\$at\\?":-?[0-9.eE+-]+/g, '');   // ★[T1552 · T1544 회부 6] `T1544_BANDIT_SAVE` 켬 기본 — 몸 줄 `$at`(저장 순간 벽시계 · T1340 상대 시각의 기준) 한 칸만 뺀다(두 판의 벽시계가 다르다) · 나머지는 바이트 그대로
   ok(z && z.on === false && strip(z) === strip(Loff), "ⓐ 명시적 `'0'` = 종전 끔 — 판 결과 JSON 바이트 같음(몸 · 저장 줄 · 로그)", `${strip(z).length}B`);
 }
 // ── ② 몸 죽음 = 단 n −1 · 그 자리 낙하 ──

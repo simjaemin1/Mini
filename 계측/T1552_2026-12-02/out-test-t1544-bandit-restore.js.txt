@@ -1,0 +1,18 @@
+
+=== T1544 — 껐다 켜도 도적이 그대로(① 복원 TDZ 고침 · ② `T1544_BANDIT_SAVE` 끔 기본) ===
+/tmp/claude-0/-home-claude/ace4c34c-a8d7-54d6-9e36-d0dcfe9c2435/scratchpad/mini/scripts/test-t1544-bandit-restore.js:119
+  const bad = [on, off, old].find((x) => x.err || !x.R || !x.R.before) || (base.err ? base : null);
+                        ^
+
+ReferenceError: old is not defined
+    at checks (/tmp/claude-0/-home-claude/ace4c34c-a8d7-54d6-9e36-d0dcfe9c2435/scratchpad/mini/scripts/test-t1544-bandit-restore.js:119:25)
+    at Object.<anonymous> (/tmp/claude-0/-home-claude/ace4c34c-a8d7-54d6-9e36-d0dcfe9c2435/scratchpad/mini/scripts/test-t1544-bandit-restore.js:136:27)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.5
