@@ -148,6 +148,7 @@ console.log('\n③ 증분(T421) — 켬(그대로 두기 · 통째로) ↔ 끔(�
   const T774P = body('_t774Put');   // ★[T780] 활성 열 쓰기(제품 글자) — 켬이 새 기본이라 판에 싣는다
   const mk = (on, w, twist, t774 = true) => new Function('players', 'mobs', 'resources', 'chunkManager', 'Quadtree', 'QuadtreeInc', 'ZONE', 'T421_SPATIAL_INC', '_inputTOStep',
     'let activeChunkKeys = new Set(), qtPlayers = null, qtMobs = null, qtBuildings = null, qtResources = null, qtColl = null, resourcesDirty = true, _lastResRebuild = 0, _WW = null, _wwRes = null;\n' +
+    'const T1554_Z = false, T1554_ZV = false;\n' +   // ★[T1554] 잠든 몸 거름 이름(제품 기본 끔 — 이 판은 거름 없는 종전 길을 잰다)
     'const T774_ACTIVE_COL = ' + t774 + '; let _t774X = new Float64Array(1024), _t774Y = new Float64Array(1024), _t774N = 0, _t774Src = null;\n' + T774P + '\n' +   // ★[T780] 틱 머리 활성 열 갈래 — 제품 새 기본(켬) · `t774 = false` 는 끔 탐침 판
    // ★[T537 ⓪] T461 커널 두 칸(끔 = null — 제품 선언 그대로 · `_rebuildResources` 가 읽는다)
     
