@@ -1,0 +1,19 @@
+// T1570 판 자 탐침(제품 무변) — 죽음마다 직업·캐러밴·날을 적고, 날마다 econ 장부(tradeStats) 합을 찍는다. villages.js 내보내기를 감싼다.
+const fs = require('fs');
+const out = process.env.T1570_DEATHS_OUT;
+if (out && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
+  const Mod = require('module'); const orig = Mod.prototype.require; let done = false;
+  const S = { deaths: [], daily: [], end: null };
+  const TS = (SV) => { try { const st = SV.__t1461 && SV.__t1461.st ? SV.__t1461.st() : null; if (!st || !st.world) return null; const o = { day: st.world.day, raided: 0, cargoLost: 0, killed: 0, repelled: 0, caravans: (st.world.caravans || []).length };
+    for (const v of (st.world.villages || [])) { const t = v && v.tradeStats; if (!t) continue; o.raided += t.caravansRaided || 0; o.cargoLost += t.cargoLost || 0; o.killed += t.tradersKilled || 0; o.repelled += t.banditsRepelled || 0; } return o; } catch (e) { return null; } };
+  const w = (SV) => { try { S.end = SV ? TS(SV) : S.end; fs.writeFileSync(out, JSON.stringify(S)); } catch (e) {} };
+  Mod.prototype.require = function (id) { const r = orig.apply(this, arguments);
+    if (!done && /(^|[\\/])villages(\.js)?$/.test(id) && r && typeof r.t1432Die === 'function') { done = true;
+      const day = () => { try { const st = r.__t1461.st(); return st.world.day; } catch (e) { return null; } };
+      for (const nm of ['t1432Die', 't1461Die']) { const f = r[nm]; if (typeof f !== 'function') continue;
+        r[nm] = function (p, src) { const ok = f.apply(this, arguments); if (ok) S.deaths.push({ d: day(), fn: nm, job: p && p.simJob || null, car: !!(p && p.simCaravan), vil: p && p.simVillageId != null ? p.simVillageId : null, src: String(src || '').slice(0, 24) }); return ok; }; }
+      let last = -1; const snap = () => { const t = TS(r); if (t && t.day !== last) { last = t.day; S.daily.push(t); } };
+      for (const nm of ['t1432Stat', 't1461Stat']) { const f = r[nm]; if (typeof f === 'function') r[nm] = function () { snap(); return f.apply(this, arguments); }; }
+      setInterval(() => w(r), 30000).unref(); process.on('exit', () => w(r)); }
+    return r; };
+}

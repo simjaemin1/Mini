@@ -1,0 +1,38 @@
+'use strict';
+// (T1570) 손님 ws 봇 N: 마을 문 둘레로 teleport_debug 한 뒤 4초 걷기 + 2초 서기(t1498-bots.cjs 와 같은 손짓). 접속 수를 JSON 으로 적는다.
+// 쓰는 법: node tick-bots.js <포트> <N> <out.json>
+const path = require('path');
+const ROOT = '/home/claude/mini';
+const WS = require(path.join(ROOT, 'node_modules', 'ws'));
+const fs = require('fs');
+const PORT = +process.argv[2], N = +process.argv[3], OUT = process.argv[4];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const st = { port: PORT, want: N, opened: 0, welcomed: 0, closed: 0, closeCodes: [], villages: 0, t: Date.now() };
+const save = () => { try { fs.writeFileSync(OUT, JSON.stringify(st)); } catch (e) {} };
+setInterval(save, 5000).unref();
+(async () => {
+  let V = null;
+  for (let i = 0; i < 300 && !V; i++) { try { const r = await fetch(`http://localhost:${PORT}/startinfo`, { signal: AbortSignal.timeout(5000) }); const j = await r.json(); if (j && j.villages && j.villages.length) V = j.villages; } catch (e) {} if (!V) await sleep(2000); }
+  st.villages = V ? V.length : 0; save();
+  if (!V) return;
+  for (let i = 0; i < N; i++) {
+    const v = V[(i * 5) % V.length], hx = v.cx * 32 + 16, hy = v.cy * 32 + 16;
+    const ws = new WS(`ws://localhost:${PORT}/?username=&name=${encodeURIComponent('t1570b' + i)}&color=%23a0a0a0`);
+    let seq = 0, walk = null;
+    const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
+    ws.on('error', () => {});
+    ws.on('close', (c) => { st.closed++; st.closeCodes.push(c); clearInterval(walk); save(); });
+    let w = false;
+    ws.on('message', (d) => { if (!w) { try { if (JSON.parse(d.toString()).type === 'welcome') { w = true; st.welcomed++; save(); } } catch (e) {} } });
+    ws.on('open', () => {
+      st.opened++;
+      setTimeout(() => {
+        send({ type: 'teleport_debug', x: hx + 40, y: hy + 40 });
+        const D = [[1, 0], [0, 1], [-1, 0], [0, -1]]; let k = i % 4, ph = 0;
+        walk = setInterval(() => { ph = (ph + 1) % 180; if (ph === 0) k = (k + 1) % 4; const go = ph < 120;
+          send({ type: 'input', seq: ++seq, vx: go ? D[k][0] : 0, vy: go ? D[k][1] : 0 }); }, 33);
+      }, 3000);
+    });
+    await sleep(400);
+  }
+})();
