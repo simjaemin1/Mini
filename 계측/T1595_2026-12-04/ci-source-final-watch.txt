@@ -1,0 +1,100 @@
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push less than a minute ago
+
+JOBS
+* 바뀐 자리 (문서만이면 아래 잡 건너뜀) (ID 144389003253)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 1 minute ago
+
+JOBS
+* 바뀐 자리 (문서만이면 아래 잡 건너뜀) (ID 144389003253)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 1 minute ago
+
+JOBS
+* 바뀐 자리 (문서만이면 아래 잡 건너뜀) (ID 144389003253)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 2 minutes ago
+
+JOBS
+* 바뀐 자리 (문서만이면 아래 잡 건너뜀) (ID 144389003253)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 2 minutes ago
+
+JOBS
+* 바뀐 자리 (문서만이면 아래 잡 건너뜀) (ID 144389003253)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 3 minutes ago
+
+JOBS
+* 바뀐 자리 (문서만이면 아래 잡 건너뜀) (ID 144389003253)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 3 minutes ago
+
+JOBS
+X 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 9s (ID 144389003253)
+  ✓ Set up job
+  X Run actions/checkout@v4
+  - 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* CI 문 (필수 체크 하나) (ID 144391588239)
+X 지켜보는 하나 (배지 안 깸) in 0s (ID 144391589200)
+X 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 0s (ID 144391589515)
+X 긴 판 (만진 것만 · 차례로) in 0s (ID 144391589763)
+X 단위 회귀 ${{ matrix.shard }} (반드시 초록) in 0s (ID 144391589969)
+X 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 0s (ID 144391590730)
+X 서버 하네스 ${{ matrix.srv }} (차례로 · 반드시 초록) in 0s (ID 144391591393)
+Refreshing run status every 30 seconds. Press Ctrl+C to quit.
+
+* batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 4 minutes ago
+
+JOBS
+X 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 9s (ID 144389003253)
+  ✓ Set up job
+  X Run actions/checkout@v4
+  - 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* CI 문 (필수 체크 하나) (ID 144391588239)
+X 지켜보는 하나 (배지 안 깸) in 0s (ID 144391589200)
+X 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 0s (ID 144391589515)
+X 긴 판 (만진 것만 · 차례로) in 0s (ID 144391589763)
+X 단위 회귀 ${{ matrix.shard }} (반드시 초록) in 0s (ID 144391589969)
+X 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 0s (ID 144391590730)
+X 서버 하네스 ${{ matrix.srv }} (차례로 · 반드시 초록) in 0s (ID 144391591393)
+X batch/war-hold-fast-1129 regress-unit · 47144591111
+Triggered via push about 5 minutes ago
+
+JOBS
+X 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 9s (ID 144389003253)
+  ✓ Set up job
+  X Run actions/checkout@v4
+  - 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X CI 문 (필수 체크 하나) in 3s (ID 144391588239)
+  ✓ Set up job
+  X 잡 결과 모으기
+  ✓ Complete job
+X 지켜보는 하나 (배지 안 깸) in 0s (ID 144391589200)
+X 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 0s (ID 144391589515)
+X 긴 판 (만진 것만 · 차례로) in 0s (ID 144391589763)
+X 단위 회귀 ${{ matrix.shard }} (반드시 초록) in 0s (ID 144391589969)
+X 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 0s (ID 144391590730)
+X 서버 하네스 ${{ matrix.srv }} (차례로 · 반드시 초록) in 0s (ID 144391591393)

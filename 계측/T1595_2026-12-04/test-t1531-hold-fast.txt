@@ -1,0 +1,4 @@
+✓ T1531 canonical ring/IEEE coordinates, no standing cell, body/goal/world generations, player/NPC equality
+✓ 미끼 · 바꾼 자리: stale-world product copy is assert-red
+✓ 미끼 · 바꾼 자리: different-fast-answer product copy is assert-red
+T1531 hold fast 3/3 PASS {"ask":9,"hit":1,"solve":8,"skipped":9201,"probes":13947,"generation":9}
