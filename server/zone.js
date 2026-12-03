@@ -12257,14 +12257,27 @@ function _fishSave(key, r) {
 //   ★[T1217] 켬(`T1217_MARGIN=1` · 생산 어부 켬)이면 주기를 어장 하루 시계에 묶는다 — 게임 하루의 1/24(정본 하루 24분이면 60초 = 종전 값 그대로 ·
 //     판 시계 `VILLAGE_DAY_MS` 판은 그만큼 짧게 · 일괄이 어장을 깎는 세계에서 번짐 · 재생이 그 날 시계로 돈다 · 끔 = 종전 글자).
 const T1217_FISH = process.env.T1217_MARGIN === '1' && process.env.T312_FISH_ACT === '1';
-const FISH_TICK_MS = (T1217_FISH && !process.env.FISH_TICK_MS) ? Math.max(1, Math.round(Fishing.DAY_MS / 24))
+// ★★[T1596 2026-12-03] 손잡이 `T1596_FISH_DAY`(끔 기본 · `'1'` 켬 · 정본 머리말 `server/fishing.js` T1596) — **번짐 · 재생 · 정리를 게임 시간에 묶는다.**
+//   왜(T1581 실측): 주기가 벽시계 60초였다 — 정본 하루 24분에선 하루 24번이지만 판 하루 250 ms 에선 240날에 한 번이라 200날 판에서 **0번** 돌았다
+//     (로지스틱은 0 에서 못 돌아오니 한 번 빈 칸은 판 끝까지 0). 하루를 몇 ms 로 두든 같은 물리여야 한다.
+//   켬: ⓐ 주기 = 게임 하루의 1/24(게임 한 시간 — 정본 하루 24분이면 60초 = 종전 값 그대로 · 새 수 0 · `FISH_TICK_MS` 를 손으로 주면 그 값)
+//     ⓑ 흐른 날 = 게임 시계(`zoneGameMs` — 세계 기점 · e2e 얼림을 따른다) 차분 ÷ 하루 ⇒ 얼면 번짐도 선다 · 주기가 밀려도 흐른 날만큼 번진다(`diffuse` 하위 걸음)
+//     ⓒ 존이 물 술어를 꽂는다(원판 · 번짐이 물 칸만 — fishing.js 머리말).
+//   끔: 아래 글자 · 값 그대로(T1217 갈래 포함).
+const T1596_FISH_DAY = process.env.T1596_FISH_DAY === '1';
+if (T1596_FISH_DAY) Fishing.setWaterFn((cx, cy) => { const q = _walk.waterQ; const w = isWaterTileLocal(cx * BUILDING_SIZE + BUILDING_SIZE / 2, cy * BUILDING_SIZE + BUILDING_SIZE / 2); _walk.waterQ = q; return w; });   // 걷기 관측 수는 되돌린다(지도 굽기 선례 — 걸음이 아니다)
+const FISH_TICK_MS = ((T1217_FISH || T1596_FISH_DAY) && !process.env.FISH_TICK_MS) ? Math.max(1, Math.round(Fishing.DAY_MS / 24))
   : Math.max(5000, parseInt(process.env.FISH_TICK_MS || '', 10) || 60000);
 let _fishTickAt = Date.now();
+let _t1596GameAt = T1596_FISH_DAY ? zoneGameMs() : 0;
 setInterval(() => {
   const now = Date.now();
-  const dtDays = (now - _fishTickAt) / Fishing.DAY_MS;
+  let dtDays;
+  if (T1596_FISH_DAY) { const g = zoneGameMs(); dtDays = Math.max(0, g - _t1596GameAt) / Fishing.DAY_MS; _t1596GameAt = g; }
+  else dtDays = (now - _fishTickAt) / Fishing.DAY_MS;
   _fishTickAt = now;
   const r = Fishing.diffuse(dtDays, _fishSave);
+  if (T1596_FISH_DAY) { const S = Fishing.t1596Stat; S.ticks++; S.moved += r.moved; S.regen += r.regen; S.dtDays += dtDays; }   // 계측 전용(판 탐침이 읽는다)
   if (T1217_FISH) { try { Fishing.bucketDiffuse(dtDays, SimVillages._t1217BucketK, _fishSave); } catch (e) {} }   // ★[T1217 ②-b] 마을 어부 장부도 같은 시계로 번지고 재생한다
   let pruned = 0;
   for (const [key, rec] of [...Fishing.fishCells]) {

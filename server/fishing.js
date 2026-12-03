@@ -110,6 +110,16 @@ function econPerStock(kind) { const c = _t1218(); return c ? (kind === 'sea' ? c
 let DAY_MS = 24 * 60 * 1000;
 function setDayMs(ms) { if (ms > 0) DAY_MS = ms; }
 
+// ★★[T1596 2026-12-03] 손잡이 `T1596_FISH_DAY`(끔 기본 · `'1'` 켬) — **어장은 물 칸에만 있다.**
+//   왜(T1581 실측): 원판(반경 `DRAW_R` · 29칸)이 물인지 안 보고 칸을 세고 깎았다 — 물가에 선 몸의 원판은 절반쯤 뭍이라 몸이 낚은 물고기의 약 ⅓ 이 뭍 칸에서 나왔다.
+//   켬: 존이 꽂는 물 술어(`setWaterFn` — 칸 (cx, cy) → 물인가 · 존의 `isWaterTileLocal` 칸 가운데)로 ⓐ 원판의 재고 합 · 평균 · 깎기가 물 칸만 센다
+//     ⓑ 결손 번짐이 물 칸 사이로만 흐른다(뭍 이웃 쪽 몫은 안 나간다 — 벽 · 총합 보존 그대로). 물 칸이 하나도 없는 원판은 비율 1 · 깎을 것 0(종전 빈 원판과 같은 꼴).
+//   끔: 술어를 안 꽂는다 ⇒ 아래 `_t1596W` 는 늘 참 · 칸 차례 · 글자 · 값 그대로(바이트 같음).
+const T1596_FISH_DAY = typeof process !== 'undefined' && !!process.env && process.env.T1596_FISH_DAY === '1';
+let _t1596Water = null;
+function setWaterFn(fn) { _t1596Water = (T1596_FISH_DAY && typeof fn === 'function') ? fn : null; _t1219Pos.clear(); }
+function _t1596W(x, y) { return _t1596Water === null || !!_t1596Water(x, y); }
+
 // =============================================================================
 // ① 자리 — 세계의 실제 지형에서 읽는다
 // =============================================================================
@@ -314,7 +324,7 @@ function _t1219DiscKeys(cx, cy) {
     let a = _t1219Pos.get(id);
     if (a === undefined) {
       a = [];
-      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > R * R) continue; a.push((cx + dx) + '_' + (cy + dy)); }
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > R * R) continue; if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue; a.push((cx + dx) + '_' + (cy + dy)); }   // ★[T1596] 켬 = 물 칸만
       _t1219Pos.set(id, a); _t1219Stat.keys++;
     }
     return a;
@@ -339,6 +349,7 @@ function _t1219Disc(cx, cy, now) {   // 원판 칸 재고 합(칸 수 = `_t1219N
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) {
     for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
       if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+      if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만
       sum += _t1219RecS(cx + dx + '_' + (cy + dy), now); n++;
     }
   }
@@ -369,6 +380,7 @@ function _stockRatioAt0(cx, cy, now) {   // 종전 글자
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) {
     for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
       if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+      if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만
       sum += rec(cx + dx + '_' + (cy + dy), now).s; n++;
     }
   }
@@ -385,6 +397,7 @@ function drawWholeStock(cx, cy, stock, now, onSave) {
   if (!T1219_STEP_FAST || T1219_VERIFY) { const a1 = available; available = 0;
   for(let dy=-CFG.DRAW_R;dy<=CFG.DRAW_R;dy++)for(let dx=-CFG.DRAW_R;dx<=CFG.DRAW_R;dx++){
     if(dx*dx+dy*dy>CFG.DRAW_R*CFG.DRAW_R)continue;
+    if(_t1596Water!==null&&!_t1596W(cx+dx,cy+dy))continue;   // ★[T1596] 켬 = 물 칸만
     available+=rec((cx+dx)+'_'+(cy+dy),now).s;
   }
   if (T1219_VERIFY) { _t1219Tick(); if (!Object.is(a1, available)) _t1219Bad('drawWholeStock', available, a1); } }
@@ -395,6 +408,7 @@ function drawStock(cx, cy, stock, now, onSave) {
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) {
     for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
       if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+      if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만 깎는다
       cells.push([cx + dx, cy + dy]);
     }
   }
@@ -456,6 +470,15 @@ function diffuse(dtDays, onSave) {
       if (d <= 1e-9) continue;
       const i = key.indexOf('_'); if (i < 0) continue;
       const x = +key.slice(0, i), y = +key.slice(i + 1);
+      if (_t1596Water !== null) {   // ★[T1596] 켬 = 물 이웃으로만(뭍 쪽 변은 벽 — 한 변의 몫 `d·share` 는 종전과 같다 · 총합 보존)
+        let nw = 0; const nb = [];
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (_t1596W(x + dx, y + dy)) { nb.push((x + dx) + '_' + (y + dy)); nw++; }
+        const outW = d * share * nw;
+        if (outW <= 1e-12) continue;
+        bump(key, -outW); moved += outW;
+        for (const k of nb) bump(k, outW / nw);
+        continue;
+      }
       const out = d * share * 4;
       if (out <= 1e-12) continue;
       bump(key, -out); moved += out;
@@ -700,6 +723,7 @@ function drawWholeFish(cx, cy, perStock, n, now, onSave) {
   if (!T1219_STEP_FAST || T1219_VERIFY) { const a1 = available; available = 0;
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
     if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+    if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만
     available += rec((cx + dx) + '_' + (cy + dy), now).s;
   }
   if (T1219_VERIFY) { _t1219Tick(); if (!Object.is(a1, available)) _t1219Bad('drawWholeFish', available, a1); } }
@@ -762,6 +786,7 @@ function isFish(item) { return FISH_ITEMS.indexOf(item) >= 0; }
 
 module.exports = {
   CFG, fishCells, setDayMs, T593_SEA, T593_KG,
+  T1596_FISH_DAY, setWaterFn, _t1596W, t1596Stat: { ticks: 0, moved: 0, regen: 0, dtDays: 0 },   // ★[T1596] 물 칸 술어 · 존 틱 계측(존이 센다 · 켬만)
   SPECIES_BY_BIOME, ALL_SPECIES, FISH_ITEMS, speciesFor, isFish,
   spotAt, spotScore, _riverU, _lakeR, _seaSpot,
   regen, rec, stockRatioAt, drawStock, drawWholeStock, deficitStock, deficitBy, stockToEcon, diffuse,
