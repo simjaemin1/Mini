@@ -1369,8 +1369,8 @@ function _t1453On(url) { return T1453_VIEW_SEND && !(url && url.searchParams && 
 //      방송의 `seq`(하루 경계 번호)보다 늦게 든 청크(적바림 값 ≥ seq)는 그 소켓 몫에서 뺀다 — 경계 뒤에 그때 값(방송보다 새 값)으로 이미 받았다.
 const T1493_ROAD_BOX = process.env.T1493_ROAD_BOX !== '0' && !!Roads.T1448;   // ★[T1529] 켬 기본 · 되돌림 `=0`
 if (process.env.T1493_ROAD_BOX === '1' && !Roads.T1448) console.warn('[zone] 🛤️ [T1493] T1493_ROAD_BOX=1 이지만 T1448_ROAD_GRID 가 꺼져 있다 — 무동작(길 칸 배열 켬 위에서만)');
-// ★★★[T1529 2026-11-30 · 지시 T1529 할 일 3 · 정해진 것 4] **접속 첫 묶음(welcome)은 보이는 구역 · 클라가 아직 없는 것만** — 손잡이 `T1529_WELCOME_BOX`(`=== '1'` 만 켬 · **끔 기본** ·
-//   끔 = 종전 글자 · `T1493_ROAD_BOX` 켬 위에서만(꺼져 있으면 무동작 · `=1` 이면 부팅 로그 한 줄) · 켬은 존을 다시 띄워야 선다). 진단(보고/T1529 §2): 켬 welcome 의 남은 몫은
+// ★★★[T1529 2026-11-30 · 지시 T1529 할 일 3 · 정해진 것 4] **접속 첫 묶음(welcome)은 보이는 구역 · 클라가 아직 없는 것만** — 손잡이 `T1529_WELCOME_BOX`(★[T1553] **켬 기본** — `'0'` 만 끔 · 빈 값도 켬 · 처음엔 `=== '1'` 만 켬 · 끔 기본이었다 ·
+//   `'0'`(끔) = 종전 글자 · `T1493_ROAD_BOX` 켬 위에서만(꺼져 있으면 무동작 · `=1` 이면 부팅 로그 한 줄) · 켬은 존을 다시 띄워야 선다). 진단(보고/T1529 §2): 켬 welcome 의 남은 몫은
 //   건물(켜진 청크 전부 — 라이브 사본 4,706채 950 KB) · 지형(817 KB — 클라는 로비 `/terrain.json` 으로 같은 절을 이미 가졌다) · 마을 영토(233 KB) · 짐승(존 전체 449마리 58 KB) · 나머지 표.
 //   켬:
 //   ⓐ 건물 — T1453 의 건물 몫 문 그대로(`_t1453WelBlds` 둘레 청크만 · 켜졌는데 안 실은 청크는 `lack` — 둘레에 들면 그 소켓에만 · 꺼지면 적바림에서 뺀다) — 사본 0.
@@ -1378,7 +1378,7 @@ if (process.env.T1493_ROAD_BOX === '1' && !Roads.T1448) console.warn('[zone] �
 //      둘레로 자르지 않는다: 큰 지도(강 중심선 · `80-bigmap`) · 미니맵 · 물 판정이 존 지형을 통째로 쓴다(자르면 큰 지도가 빈다 — 하네스 미끼 ③) — 클라가 이미 가진 통째를 다시 안 보낼 뿐.
 //   ⓒ 짐승 — 존 전체 대신 첫 틱이 보낼 그 원(`qtMobs.queryCircle(자리, AOI_RADIUS)`) 안만 — 클라는 틱에 없는 짐승을 지운다(`30-n-net` "AOI 시야 밖으로 나간 mob 정리") ⇒ 첫 틱부터 같은 그림.
 //   마을 영토 · 그 밖 표는 그대로(마을 창 · 말풍선 · 자연물 막음이 마을마다 통째로 쓴다 — 보고 §2 표).
-const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX;
+const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX !== '0' && T1493_ROAD_BOX;   // ★[T1553] 켬 기본 — `'0'` 만 끔(빈 값도 켬 · T1448 · T1493 과 같은 꼴)
 if (process.env.T1529_WELCOME_BOX === '1' && !T1493_ROAD_BOX) console.warn('[zone] 🛤️ [T1529] T1529_WELCOME_BOX=1 이지만 T1493_ROAD_BOX 가 꺼져 있다 — 무동작(길 둘레 켬 위에서만)');
 function _t1529On(url) { return T1529_WELCOME_BOX && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
 function _t1493RoadsOn(url) { return (T1453_VIEW_SEND || T1493_ROAD_BOX) && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }

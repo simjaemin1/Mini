@@ -1,0 +1,2131 @@
+{
+ "mode": "ghost",
+ "engine": "chrome",
+ "arm": "off",
+ "run": 1,
+ "env": {
+  "T1440_ROAD_RULE": "1",
+  "T1423_NO_BUILD": "1",
+  "T1441_NO_OUTSIDER_BUILD": "1"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-03T03:16:57.703Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1645ms)",
+ "ua": "158.0.8127.36",
+ "lobbyHf": true,
+ "entered": true,
+ "enterMs": 2438,
+ "hf": {
+  "chars": 2387091,
+  "hfHit": false,
+  "ht": true
+ },
+ "rule": true,
+ "flags": {
+  "t1440": true,
+  "t1441": true,
+  "noAbs": true,
+  "noAbsN": 1411
+ },
+ "spots": [
+  {
+   "lab": "광장(들어간 자리)",
+   "lx": 30864,
+   "ly": 59888
+  },
+  {
+   "lab": "물 곁 1",
+   "lx": 30192,
+   "ly": 59626,
+   "water": 14
+  },
+  {
+   "lab": "물 곁 2",
+   "lx": 31344,
+   "ly": 59378,
+   "water": 44
+  }
+ ],
+ "ghost": [
+  {
+   "spot": "광장(들어간 자리)",
+   "at": [
+    440848,
+    109872
+   ],
+   "targets": [
+    {
+     "lab": "가까운동",
+     "it": "item_wall",
+     "cell": [
+      13778,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운동",
+     "it": "item_fence",
+     "cell": [
+      13778,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운동",
+     "it": "item_floor",
+     "cell": [
+      13778,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_wall",
+     "cell": [
+      13774,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_fence",
+     "cell": [
+      13774,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_floor",
+     "cell": [
+      13774,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_wall",
+     "cell": [
+      13776,
+      3435
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_fence",
+     "cell": [
+      13776,
+      3435
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_floor",
+     "cell": [
+      13776,
+      3435
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_wall",
+     "cell": [
+      13776,
+      3431
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_fence",
+     "cell": [
+      13776,
+      3431
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_floor",
+     "cell": [
+      13776,
+      3431
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_wall",
+     "cell": [
+      13780,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_fence",
+     "cell": [
+      13780,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_floor",
+     "cell": [
+      13780,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_wall",
+     "cell": [
+      13773,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_fence",
+     "cell": [
+      13773,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_floor",
+     "cell": [
+      13773,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_wall",
+     "cell": [
+      13776,
+      3437
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_fence",
+     "cell": [
+      13776,
+      3437
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_floor",
+     "cell": [
+      13776,
+      3437
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_wall",
+     "cell": [
+      13776,
+      3430
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_fence",
+     "cell": [
+      13776,
+      3430
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_floor",
+     "cell": [
+      13776,
+      3430
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_wall",
+     "cell": [
+      13781,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_fence",
+     "cell": [
+      13781,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_floor",
+     "cell": [
+      13781,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_wall",
+     "cell": [
+      13771,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_fence",
+     "cell": [
+      13771,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_floor",
+     "cell": [
+      13771,
+      3433
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_wall",
+     "cell": [
+      13776,
+      3438
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_fence",
+     "cell": [
+      13776,
+      3438
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_floor",
+     "cell": [
+      13776,
+      3438
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_wall",
+     "cell": [
+      13776,
+      3428
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_fence",
+     "cell": [
+      13776,
+      3428
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_floor",
+     "cell": [
+      13776,
+      3428
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "spot": "물 곁 1",
+   "at": [
+    440176,
+    109610
+   ],
+   "targets": [
+    {
+     "lab": "가까운동",
+     "it": "item_wall",
+     "cell": [
+      13757,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운동",
+     "it": "item_fence",
+     "cell": [
+      13757,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운동",
+     "it": "item_floor",
+     "cell": [
+      13757,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_wall",
+     "cell": [
+      13753,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_fence",
+     "cell": [
+      13753,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_floor",
+     "cell": [
+      13753,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_wall",
+     "cell": [
+      13755,
+      3427
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_fence",
+     "cell": [
+      13755,
+      3427
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_floor",
+     "cell": [
+      13755,
+      3427
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_wall",
+     "cell": [
+      13755,
+      3423
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_fence",
+     "cell": [
+      13755,
+      3423
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_floor",
+     "cell": [
+      13755,
+      3423
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_wall",
+     "cell": [
+      13759,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_fence",
+     "cell": [
+      13759,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_floor",
+     "cell": [
+      13759,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_wall",
+     "cell": [
+      13752,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_fence",
+     "cell": [
+      13752,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_floor",
+     "cell": [
+      13752,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_wall",
+     "cell": [
+      13755,
+      3428
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_fence",
+     "cell": [
+      13755,
+      3428
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_floor",
+     "cell": [
+      13755,
+      3428
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_wall",
+     "cell": [
+      13755,
+      3421
+     ],
+     "noAt": false,
+     "pre": true,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_fence",
+     "cell": [
+      13755,
+      3421
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_floor",
+     "cell": [
+      13755,
+      3421
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_wall",
+     "cell": [
+      13760,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_fence",
+     "cell": [
+      13760,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_floor",
+     "cell": [
+      13760,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_wall",
+     "cell": [
+      13750,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_fence",
+     "cell": [
+      13750,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_floor",
+     "cell": [
+      13750,
+      3425
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_wall",
+     "cell": [
+      13755,
+      3430
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_fence",
+     "cell": [
+      13755,
+      3430
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_floor",
+     "cell": [
+      13755,
+      3430
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_wall",
+     "cell": [
+      13755,
+      3420
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_fence",
+     "cell": [
+      13755,
+      3420
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_floor",
+     "cell": [
+      13755,
+      3420
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": null,
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "spot": "물 곁 2",
+   "at": [
+    441328,
+    109362
+   ],
+   "targets": [
+    {
+     "lab": "가까운동",
+     "it": "item_wall",
+     "cell": [
+      13793,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운동",
+     "it": "item_fence",
+     "cell": [
+      13793,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운동",
+     "it": "item_floor",
+     "cell": [
+      13793,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_wall",
+     "cell": [
+      13789,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_fence",
+     "cell": [
+      13789,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운서",
+     "it": "item_floor",
+     "cell": [
+      13789,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_wall",
+     "cell": [
+      13791,
+      3419
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_fence",
+     "cell": [
+      13791,
+      3419
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운남",
+     "it": "item_floor",
+     "cell": [
+      13791,
+      3419
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_wall",
+     "cell": [
+      13791,
+      3415
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_fence",
+     "cell": [
+      13791,
+      3415
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "가까운북",
+     "it": "item_floor",
+     "cell": [
+      13791,
+      3415
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": null,
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_wall",
+     "cell": [
+      13795,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_fence",
+     "cell": [
+      13795,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간동",
+     "it": "item_floor",
+     "cell": [
+      13795,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_wall",
+     "cell": [
+      13788,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_fence",
+     "cell": [
+      13788,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간서",
+     "it": "item_floor",
+     "cell": [
+      13788,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_wall",
+     "cell": [
+      13791,
+      3421
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_fence",
+     "cell": [
+      13791,
+      3421
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간남",
+     "it": "item_floor",
+     "cell": [
+      13791,
+      3421
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_wall",
+     "cell": [
+      13791,
+      3414
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_fence",
+     "cell": [
+      13791,
+      3414
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "중간북",
+     "it": "item_floor",
+     "cell": [
+      13791,
+      3414
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": null,
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_wall",
+     "cell": [
+      13796,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_fence",
+     "cell": [
+      13796,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)동",
+     "it": "item_floor",
+     "cell": [
+      13796,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_wall",
+     "cell": [
+      13786,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_fence",
+     "cell": [
+      13786,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)서",
+     "it": "item_floor",
+     "cell": [
+      13786,
+      3417
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_wall",
+     "cell": [
+      13791,
+      3422
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_fence",
+     "cell": [
+      13791,
+      3422
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": "free",
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)남",
+     "it": "item_floor",
+     "cell": [
+      13791,
+      3422
+     ],
+     "noAt": false,
+     "pre": false,
+     "st1440": null,
+     "vil": "농촌22",
+     "blocked": true,
+     "text": " | 농촌22 땅입니다",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_wall",
+     "cell": [
+      13791,
+      3412
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_fence",
+     "cell": [
+      13791,
+      3412
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": "free",
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "lab": "먼(160)북",
+     "it": "item_floor",
+     "cell": [
+      13791,
+      3412
+     ],
+     "noAt": true,
+     "pre": true,
+     "st1440": null,
+     "vil": "",
+     "blocked": true,
+     "text": "",
+     "on": [
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  }
+ ],
+ "totalSec": 103
+}

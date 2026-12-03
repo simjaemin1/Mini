@@ -1,0 +1,131 @@
+{
+ "mode": "walk",
+ "engine": "webkit",
+ "arm": "on",
+ "run": 2,
+ "env": {
+  "T1529_WELCOME_BOX": "1"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-03T02:55:34.627Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1556ms)",
+ "ua": "2.52.6",
+ "lobbyHf": true,
+ "entered": true,
+ "enterMs": 7042,
+ "hf": {
+  "hfHit": true,
+  "ht": false,
+  "chars": 1485114
+ },
+ "lagText": "렉 보고를 못 냈습니다(캡처가 이미 도는 중) · 그림판(T1193): 손잡이 끔(서버) · 화면 배율 1 → 뒤판 ×1 · 본 판 1580×752(1.19M화소) · 산 흐림 겹 0M화소 · 확대 1 · 살아 있는 캔버스 12장 2.4M화소\n복사닫기",
+ "lagWaitSec": 0,
+ "walkStartHeld": {
+  "mobs": 0,
+  "rivers": 52,
+  "byType": {
+   "tick": [
+    4,
+    18660
+   ],
+   "buildings_spawn": [
+    5,
+    119957
+   ],
+   "resources_spawn": [
+    21,
+    9288
+   ],
+   "conn_hello": [
+    1,
+    76
+   ],
+   "welcome_head": [
+    1,
+    54
+   ],
+   "gauges": [
+    1,
+    651
+   ],
+   "welcome": [
+    1,
+    1485114
+   ],
+   "deeds_meter": [
+    1,
+    205
+   ]
+  },
+  "buildings": 5806,
+  "wel": {
+   "hfHit": true,
+   "ht": false,
+   "chars": 1485114
+  },
+  "roads": 142,
+  "resources": 48,
+  "riverPts": 4036,
+  "lakes": 14,
+  "simVillages": 51
+ },
+ "walkTotPx": 24347,
+ "walkState": {
+  "sent": 2679,
+  "x": 452968,
+  "sec": 302,
+  "frames": 2376,
+  "px": 19201,
+  "done": true,
+  "y": 120628,
+  "miss": 102
+ },
+ "walkRealSec": 302,
+ "T": {
+  "sumMiss": 102,
+  "curRun": 0,
+  "sent": 2679,
+  "walkMs": 301985,
+  "px": 19201,
+  "lastTs": 309677,
+  "on": false,
+  "frames": 2376,
+  "maxMiss": 11,
+  "noTerr": 0,
+  "bldAdded": 0,
+  "held": {
+   "roads": 102,
+   "blds": 1118
+  },
+  "lateBld": 0,
+  "errsT": null,
+  "bldMsgs": 191,
+  "runs": 7,
+  "framesMiss": 18,
+  "maxRunMs": 2383,
+  "tilesSeen": 39135,
+  "sumMt": 0,
+  "logTail": [
+   [
+    "f",
+    600,
+    85582,
+    36
+   ],
+   [
+    "f",
+    1200,
+    166376,
+    36
+   ],
+   [
+    "f",
+    1800,
+    243223,
+    54
+   ]
+  ],
+  "sumNat": 5885
+ },
+ "totalSec": 367
+}

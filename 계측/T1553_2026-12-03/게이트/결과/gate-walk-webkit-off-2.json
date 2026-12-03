@@ -1,0 +1,135 @@
+{
+ "mode": "walk",
+ "engine": "webkit",
+ "arm": "off",
+ "run": 2,
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-03T02:49:20.534Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1577ms)",
+ "ua": "2.52.6",
+ "lobbyHf": true,
+ "entered": true,
+ "enterMs": 10097,
+ "hf": {
+  "hfHit": false,
+  "ht": true,
+  "chars": 2375943
+ },
+ "lagText": "렉 보고를 못 냈습니다(캡처가 이미 도는 중) · 그림판(T1193): 손잡이 끔(서버) · 화면 배율 1 → 뒤판 ×1 · 본 판 1580×752(1.19M화소) · 산 흐림 겹 0M화소 · 확대 1 · 살아 있는 캔버스 12장 2.4M화소\n복사닫기",
+ "lagWaitSec": 0,
+ "walkStartHeld": {
+  "mobs": 0,
+  "rivers": 52,
+  "byType": {
+   "tick": [
+    4,
+    20418
+   ],
+   "buildings_spawn": [
+    5,
+    119957
+   ],
+   "resources_spawn": [
+    21,
+    9288
+   ],
+   "conn_hello": [
+    1,
+    76
+   ],
+   "welcome_head": [
+    1,
+    54
+   ],
+   "gauges": [
+    1,
+    650
+   ],
+   "welcome": [
+    1,
+    2375943
+   ],
+   "deeds_meter": [
+    1,
+    205
+   ]
+  },
+  "buildings": 5806,
+  "wel": {
+   "hfHit": false,
+   "ht": true,
+   "chars": 2375943
+  },
+  "roads": 165,
+  "resources": 48,
+  "riverPts": 4036,
+  "lakes": 14,
+  "simVillages": 51
+ },
+ "walkTotPx": 24347,
+ "walkState": {
+  "sent": 2585,
+  "x": 452967,
+  "sec": 302,
+  "frames": 2675,
+  "px": 19203,
+  "done": true,
+  "y": 120630,
+  "miss": 93
+ },
+ "walkRealSec": 302,
+ "T": {
+  "sumMiss": 93,
+  "curRun": 0,
+  "sent": 2585,
+  "walkMs": 301791,
+  "px": 19203,
+  "lastTs": 312957,
+  "on": false,
+  "frames": 2675,
+  "maxMiss": 11,
+  "noTerr": 0,
+  "bldAdded": 0,
+  "held": {
+   "roads": 172,
+   "blds": 1118
+  },
+  "lateBld": 0,
+  "errsT": null,
+  "bldMsgs": 143,
+  "runs": 6,
+  "framesMiss": 16,
+  "maxRunMs": 2046,
+  "tilesSeen": 42679,
+  "sumMt": 0,
+  "logTail": [
+   [
+    "f",
+    600,
+    69354,
+    18
+   ],
+   [
+    "f",
+    1200,
+    145009,
+    36
+   ],
+   [
+    "f",
+    1800,
+    225580,
+    36
+   ],
+   [
+    "f",
+    2400,
+    285390,
+    72
+   ]
+  ],
+  "sumNat": 5395
+ },
+ "totalSec": 371
+}
