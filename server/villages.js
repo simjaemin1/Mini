@@ -2107,6 +2107,7 @@ function _t841Sh(key) { return _pidHash(`${_t822S0()}_${key}`); }
 //     (마을 안 자리 차례 = 저장 자리 차례 — 마을 명부는 늘 pid 오름차순이다). 그 뒤 종전 줄(`syncVillagePop`)이 짝(`_econId`)을 짓고 모자란 몸을 채운다 —
 //     짝은 T747 이 저장 값(`$all._econId`)으로 다시 덮는다. 저장 pid 가 없는 행(옛 저장 · 끔으로 쓴 저장)은 종전 길(표지 없는 옛 저장 = 종전).
 let _t1382Want = null;
+const _t1587Kept = new WeakSet();   // ★[T1587] 저장 몸을 다 되살린 마을(부팅 한 번만 본다 · 마을 칸이 아니다)
 const _t1382Stat = { vils: 0, bodies: 0, pidSame: 0, skip: 0, np: null, err: null };
 function _t1382PreSpawn() {
   const L = [];
@@ -2126,12 +2127,22 @@ function _t1382PreSpawn() {
   if (np != null && state.deps.t1372Pid) { state.deps.t1372Pid.set(np); _t1382Stat.np = np; }
   const num = (s) => +String(s).replace(/^p/, '');
   L.sort((a, b) => num(a.pid) - num(b.pid));
-  const cap = (vil) => Math.min(vil.econ.npcs.length, NPC_CAP_PER_VILLAGE);
+  //   ★★[T1587 2026-12-03 · 버그 고침 · 새 손잡이 0] 저장에 있는 몸은 **상한을 넘어도** 되살린다 — 목표 = max(종전 목표, 그 마을 저장 몸 수).
+  //   왜: 전쟁 중엔 상한이 풀려(`syncVillagePop` `_t1041W`) 몸이 econ 인구만큼 서고, 전쟁이 끝나면 남은 몸이 하루 `POP_SYNC_PER_DAY` 씩만 줄어든다.
+  //   종전은 되살릴 때 상한(`VILLAGE_NPC_CAP` · 판 자 1)에서 잘라 그 몸들이 부팅 순간 사라졌다(시드 1020 · 45날 어디서 끊어도 농촌4 23 · 어촌16 6 몸 →
+  //   다음 날부터 두 마을 개간 · 파종 · 사냥 칸이 갈렸다). 안 끈 세계는 그 몸들이 열흘 넘게 일한다 — 되살린 세계도 같은 몸으로 같은 줄을 잇는다.
+  //   상한 무한(제품 기본)에선 종전 목표가 이미 저장 몸 수 이상이라 바뀌는 것 0 · 저장 pid 없는 옛 저장은 이 줄에 안 온다(종전 길).
+  const cap = (vil) => Math.max(Math.min(vil.econ.npcs.length, NPC_CAP_PER_VILLAGE), (vil.econ._t747Body && vil.econ._t747Body.rows ? vil.econ._t747Body.rows.length : 0));
   for (const x of L) {
     if (x.bandit) { _t1544Spawn(x.bandit); continue; }   // ★[T1544] 도적 몸 — 저장 pid · 저장 칸 그대로
     if (x.vil.npcPids.length !== x.i || x.vil.npcPids.length >= cap(x.vil)) { _t1382Stat.skip++; continue; }   // 자리 차례가 어긋났거나 목표를 넘는다 — 그 몸은 종전 줄이 낳는다
     _t1382Want = x.pid;
     try { const p = spawnOneNpc(x.vil); _t1382Stat.bodies++; if (p && p.pid === x.pid) _t1382Stat.pidSame++; } finally { _t1382Want = null; }
+  }
+  //   ★[T1587] 저장 몸이 **다** 제 pid 로 선 마을 — 부팅 동기(`syncVillagePop(vil, Infinity)`)가 그 몸 수를 건드리지 않는다(아래 Stage 2).
+  for (const vil of state.villages) {
+    const B = vil.econ && _t862Has(vil.econ, '_t747Body') ? vil.econ._t747Body : null;
+    if (B && Array.isArray(B.rows) && B.rows.length && vil.npcPids.length === B.rows.length && B.rows.every((r, i) => r && r.$p === vil.npcPids[i])) _t1587Kept.add(vil);
   }
   console.log(`[${state.zoneId}] 🏘️ [T1382] 마을 몸 저장 pid 로 — 마을 ${_t1382Stat.vils} · 몸 ${_t1382Stat.bodies}(pid 같음 ${_t1382Stat.pidSame}) · 건넘 ${_t1382Stat.skip} · 몸 번호 ${_t1382Stat.np}`);
 }
@@ -11920,7 +11931,11 @@ function init(deps) {
     if (T1340_EXACT && !_warSnapPending) { try { _t1382PreSpawn(); } catch (e) { _t1382Stat.err = e.message; console.error(`[${ZONE_ID}] 🏘️ [T1382] 마을 몸 저장 pid 로 낳기 실패(종전 길로 계속):`, e.message); } }   // ★[T1382 ㉠]
     let npcTotal = 0;
     for (const vil of state.villages) {
-      if (!_warSnapPending) syncVillagePop(vil, Infinity);
+      //   ★★[T1587 2026-12-03 · 버그 고침 · 새 손잡이 0] 저장 몸을 다 되살린 마을은 부팅에서 몸 수를 맞추지 않는다(`maxDelta` 0 — 정리 · 짝 · 까닭 읽기는 그대로).
+      //   왜: 안 끈 세계에서 몸 수는 하루 `POP_SYNC_PER_DAY` 씩만 목표를 따라간다(전쟁 뒤 남은 몸이 하루 2씩 빠지고 · 모자란 몸이 하루 2씩 선다).
+      //   종전은 부팅 순간 목표까지 한 번에 맞춰(`Infinity`) 끊은 세계만 그날 몸이 확 줄거나 늘었다 → 다음 날부터 그 마을 개간 · 파종 · 명부가 갈렸다.
+      //   되살린 세계는 저장 순간의 몸 그대로 다음 날 동기를 맞는다 = 안 끈 세계와 같은 줄. 저장 몸이 없거나 일부만 선 마을(옛 저장 · 차례 어긋남)은 종전 그대로.
+      if (!_warSnapPending) syncVillagePop(vil, _t1587Kept.has(vil) ? 0 : Infinity);
       npcTotal += vil.npcPids.length;
     }
     // --- Stage 4A: 직업 배정(부팅 1회 — 클라 접속 전이라 브로드캐스트 불필요, AOI isNew에 실림) ---
