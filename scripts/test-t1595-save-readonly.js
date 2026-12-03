@@ -74,8 +74,12 @@ const checks=r=>({cursor:r.clean, stats:r.quiet, cache:r.cache, saved:r.saved, w
 const good=checks(yes);
 for(const [k,v] of Object.entries(good))ok(v,'② '+k+' — running save = unsaved small world; exact checkpoint / true shutdown');
 const want={consume:['cursor','world'],cache:['cache']};
-for(const bait of cursorFactory ? Object.keys(patches) : []) {
+function baitResult(bait) {
  const got=Object.entries(checks(child(bait))).filter(([,v])=>!v).map(([k])=>k);
- ok(JSON.stringify(got)===JSON.stringify(want[bait]),'미끼 '+bait+' — 바꾼 자리 1 · 빨강 {'+got.join(',')+'}, expected {'+want[bait].join(',')+'}');
+ return JSON.stringify(got)===JSON.stringify(want[bait]);
+}
+if (cursorFactory) {
+ ok(baitResult('consume'),'미끼 consume — 바꾼 자리 1 · 빨강 {cursor,world}');
+ ok(baitResult('cache'),'미끼 cache — 바꾼 자리 1 · 빨강 {cache}');
 }
 console.log(`T1595 ${pass}/${pass+fail} PASS`);process.exit(fail?1:0);
