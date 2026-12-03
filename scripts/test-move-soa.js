@@ -1326,7 +1326,7 @@ console.log('\n⑭ T421_SPATIAL_INC 격자 증분 — 조회 결과 비트 동�
     if (twist === 'nokeys') src = src.replace('if (keysSame && S.ref[i] === p', 'if (S.ref[i] === p');
     if (twist && src === SRC.join('\n')) throw new Error('미끼를 못 만들었다: ' + twist);
     const env = { players: w.players, mobs: w.mobs, resources: w.resources, chunkManager: w.chunkManager, Quadtree, QuadtreeInc,
-      ZONE: { zoneWidth: W, zoneHeight: H }, T421_SPATIAL_INC: on, T774_ACTIVE_COL: false };   // ★[T774] 색인이 활성 열을 같이 적는 손잡이 — 이 판은 끔 갈래
+      ZONE: { zoneWidth: W, zoneHeight: H }, T421_SPATIAL_INC: on, T774_ACTIVE_COL: false, T1554_Z: false, T1554_ZV: false };   // ★[T774] 색인이 활성 열을 같이 적는 손잡이 — 이 판은 끔 갈래 · ★[T1554] 잠든 몸 거름 이름(제품 기본 끔)
     const keys = Object.keys(env);
     return new Function(...keys,
       'let activeChunkKeys = new Set(), qtPlayers = null, qtMobs = null, qtBuildings = null, qtResources = null, qtColl = null, resourcesDirty = true, _lastResRebuild = 0, _WW = null, _wwRes = null;\n' +   // ★[T461] 자원 문이 커널 목록을 적는다(끔 = null)
