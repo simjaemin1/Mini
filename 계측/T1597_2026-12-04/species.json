@@ -1,0 +1,330 @@
+{
+  "base": "55fbc2eaa",
+  "scope": "한반도 일반 몹 초기 시딩 정의, 현재수 아님; aggressive=false는 식성분류와 다름",
+  "species": [
+    {
+      "id": "wolf",
+      "ko": "늑대",
+      "seedCount": null,
+      "aggressive": true,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_game": 2,
+        "fur": 1,
+        "leather": 1,
+        "bone": 2
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 2,
+          "unitKg": 1,
+          "kg": 2,
+          "kcalPerKg": 1200,
+          "kcal": 2400,
+          "econ": 0.979592
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "bear",
+      "ko": "곰",
+      "seedCount": null,
+      "aggressive": true,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_bear": 36,
+        "fur": 3,
+        "leather": 2,
+        "bone": 4
+      },
+      "meat": [
+        {
+          "item": "meat_bear",
+          "n": 36,
+          "unitKg": 1,
+          "kg": 36,
+          "kcalPerKg": 1610,
+          "kcal": 57960,
+          "econ": 23.657143
+        }
+      ],
+      "dropKg": {
+        "id": "bear",
+        "item": "meat_bear",
+        "catItem": "meat_game",
+        "zone": "hanbando",
+        "sub": null,
+        "liveKg": 108.75,
+        "yld": 0.33,
+        "meatKg": 35.8875,
+        "unitKg": 1,
+        "units": 36,
+        "now": 6,
+        "liveSrc": "T607 반달가슴곰 \"수컷평균135(60~200)·암컷40~125\"",
+        "yldSrc": "T629 곰 지육→살코기 ≈33% — 생체→지육 칸 미확인(지육 대비 비를 생체에 곱했다 → 큰 쪽)",
+        "ref": "북미 흑곰 — 다른 종 참고치"
+      }
+    },
+    {
+      "id": "moose",
+      "ko": "무스",
+      "seedCount": 18,
+      "aggressive": false,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_game": 8,
+        "leather": 3,
+        "horn": 3,
+        "bone": 4
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 8,
+          "unitKg": 1,
+          "kg": 8,
+          "kcalPerKg": 1200,
+          "kcal": 9600,
+          "econ": 3.918367
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "deer",
+      "ko": "사슴",
+      "seedCount": 61,
+      "aggressive": false,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_game": 33,
+        "leather": 2,
+        "horn": 1
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 33,
+          "unitKg": 1,
+          "kg": 33,
+          "kcalPerKg": 1200,
+          "kcal": 39600,
+          "econ": 16.163265
+        }
+      ],
+      "dropKg": {
+        "id": "deer",
+        "item": "meat_game",
+        "catItem": "meat_game",
+        "zone": "hanbando",
+        "sub": "manchu",
+        "liveKg": 88.5,
+        "yld": 0.3744,
+        "meatKg": 33.1344,
+        "unitKg": 1,
+        "units": 33,
+        "now": 3,
+        "liveSrc": "T607 사슴 \"만주아종 수컷68~109·일본아종 수컷40~70\"(암컷 칸 없음 — 수컷 값)",
+        "yldSrc": "T629 사슴 생체→지육 ≈78% × 지육→뼈 없는 살코기 ≈48%(= 생체의 37.4% · T629 \"약 37~38%\")",
+        "ref": "북미 화이트테일 — 다른 아종 참고치"
+      }
+    },
+    {
+      "id": "wild_boar",
+      "ko": "멧돼지",
+      "seedCount": null,
+      "aggressive": true,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_game": 4,
+        "leather": 1,
+        "bone": 2
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 4,
+          "unitKg": 1,
+          "kg": 4,
+          "kcalPerKg": 1200,
+          "kcal": 4800,
+          "econ": 1.959184
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "red_fox",
+      "ko": "여우",
+      "seedCount": 49,
+      "aggressive": false,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_game": 1,
+        "fur": 1
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 1,
+          "unitKg": 1,
+          "kg": 1,
+          "kcalPerKg": 1200,
+          "kcal": 1200,
+          "econ": 0.489796
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "pheasant",
+      "ko": "꿩",
+      "seedCount": 73,
+      "aggressive": false,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_chicken": 1,
+        "feather": 2
+      },
+      "meat": [
+        {
+          "item": "meat_chicken",
+          "n": 1,
+          "unitKg": 0.5,
+          "kg": 0.5,
+          "kcalPerKg": 0,
+          "kcal": 0,
+          "econ": 0
+        }
+      ],
+      "dropKg": {
+        "id": "pheasant",
+        "item": "meat_chicken",
+        "catItem": "meat_chicken",
+        "zone": "hanbando",
+        "sub": null,
+        "liveKg": 1.05,
+        "yld": 0.7,
+        "meatKg": 0.735,
+        "unitKg": 0.5,
+        "units": 1,
+        "now": 1,
+        "liveSrc": "T607 꿩 \"수컷평균1.2·암컷0.9(0.5~3)\"",
+        "yldSrc": "T629 꿩 생체→지육 ≈70%(밀 69.9%·배합 70.2%)",
+        "ref": "사육 꿩 — 사육종 참고치"
+      }
+    },
+    {
+      "id": "quail",
+      "ko": "메추라기",
+      "seedCount": 98,
+      "aggressive": false,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_chicken": 1,
+        "feather": 1,
+        "egg": 1
+      },
+      "meat": [
+        {
+          "item": "meat_chicken",
+          "n": 1,
+          "unitKg": 0.5,
+          "kg": 0.5,
+          "kcalPerKg": 0,
+          "kcal": 0,
+          "econ": 0
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "tiger",
+      "ko": "호랑이",
+      "seedCount": null,
+      "aggressive": true,
+      "biomeSeedEligible": true,
+      "drops": {
+        "meat_game": 6,
+        "fur": 3,
+        "leather": 1,
+        "bone": 2
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 6,
+          "unitKg": 1,
+          "kg": 6,
+          "kcalPerKg": 1200,
+          "kcal": 7200,
+          "econ": 2.938776
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "arctic_hare",
+      "ko": "북극 토끼",
+      "seedCount": null,
+      "aggressive": false,
+      "biomeSeedEligible": false,
+      "drops": {
+        "meat_game": 1,
+        "fur": 1
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 1,
+          "unitKg": 1,
+          "kg": 1,
+          "kcalPerKg": 1200,
+          "kcal": 1200,
+          "econ": 0.489796
+        }
+      ],
+      "dropKg": null
+    },
+    {
+      "id": "water_deer",
+      "ko": "고라니",
+      "seedCount": null,
+      "aggressive": false,
+      "biomeSeedEligible": false,
+      "drops": {
+        "meat_game": 7,
+        "leather": 1
+      },
+      "meat": [
+        {
+          "item": "meat_game",
+          "n": 7,
+          "unitKg": 1,
+          "kg": 7,
+          "kcalPerKg": 1200,
+          "kcal": 8400,
+          "econ": 3.428571
+        }
+      ],
+      "dropKg": {
+        "id": "water_deer",
+        "item": "meat_game",
+        "catItem": "meat_game",
+        "zone": "hanbando",
+        "sub": null,
+        "liveKg": 18.5,
+        "yld": 0.3744,
+        "meatKg": 6.9264,
+        "unitKg": 1,
+        "units": 7,
+        "now": 1,
+        "liveSrc": "T607 고라니 칸(T1237 보탬) \"한국아종 16~21\" — Jo·Baccus·Koprowski 2018 『Mammals of Korea』 293~295쪽(Bae 외 2025 Animals 15:2148 재인용) · 한국민족문화대백과 「고라니」(2024) · 암수 칸 미확인",
+        "yldSrc": "T629 사슴 생체→지육 ≈78% × 지육→뼈 없는 살코기 ≈48%(고라니 칸 미확인 — 사슴 줄을 그대로)",
+        "ref": "북미 화이트테일 — 다른 종(사슴과) 참고치"
+      }
+    }
+  ]
+}
