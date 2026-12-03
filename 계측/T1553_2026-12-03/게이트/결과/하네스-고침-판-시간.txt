@@ -1,0 +1,6 @@
+test-t1529-road-drop.js rc=0 260s
+e2e-t1163-welcome-sig.js rc=0 15s
+e2e-t1163-welcome-sig.js --off rc=0 17s
+test-t1125-welcome.js rc=0 12s
+test-t1163-welcome-sig.js rc=0 7s
+DONE
