@@ -1,0 +1,50 @@
+[
+ {
+  "tag": "ON_g",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1536_DECAY_REST": "2",
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1"
+  }
+ },
+ {
+  "tag": "OFF_g",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1"
+  }
+ },
+ {
+  "tag": "OFF_n100",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 100
+ },
+ {
+  "tag": "ON_n100",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1536_DECAY_REST": "2"
+  },
+  "nudge": 100
+ }
+]
