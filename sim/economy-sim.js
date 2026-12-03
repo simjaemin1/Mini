@@ -7618,13 +7618,14 @@ function _t1545Ranked(v, world, counts, forageLandMean, cap, h) {
   }
   // ★[T1580 ① ②] 채집꾼 = 채소 몫에만 h + 돌 몫 프리미엄(위 머리말) · 석공 후보(도구 결손 몫 × G × h) — 다른 식량 일은 종전(× h)
   _cands = _cands.map((c) => {
-    if (c[0] === 'forager') {
-      const p = _t1580ForageParts(v, w), tot = p.veg + p.herb + p.stone, ff = tot > 0 ? p.veg / tot : 1;
+    if (c[0] === 'forager') {   // 실현 값에서 돌 시장 몫만 h 밖으로(먹을 것 · 약초는 × h — 종전) + 돌 몫 프리미엄
+      const stoneMkt = _t1580ForageParts(v, w).stone * period * (v._forageScale != null ? v._forageScale : 1);
       const prem = _t1580StonePrem(v, w, h, counts.forager || 0);
       if (prem > 0) _t1580Stat.stonePrem++;
-      return [c[0], c[1] * (ff * h + 1 - ff) + prem * period].concat(c.slice(2));
+      return [c[0], Math.max(0, c[1] - stoneMkt) * h + Math.min(c[1], stoneMkt) + prem * period].concat(c.slice(2));
     }
-    return _T1085_FOOD[c[0]] ? [c[0], c[1] * h].concat(c.slice(2)) : c;
+    const tr = (JOBS[c[0]] && JOBS[c[0]].toolDependent) ? _t1580ToolRel(v, toolDepCount(v)) / _t1580ToolAvgRel(v) : 1;   // 한 사람 더 ÷ 1인 평균(도구)
+    return [c[0], c[1] * (_T1085_FOOD[c[0]] ? h : 1) * tr].concat(c.slice(2));
   });
   if (hasSlot(v, 'mason', cap, counts)) {
     const mv = t1580Val(v, 'mason', w, h, counts.mason || 0, 1) * period;
@@ -7647,12 +7648,16 @@ function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat,
 //      옮길 사람도 같은 자(h 포함)로 가장 싼 사람 — 굶는 날엔 식량 일꾼이 아니라 다른 일꾼이 먼저 옮긴다. 장인(석공 밖) · 상인 · 전사는 종전 표(노동목표 값 — 회부).
 //   ④ 한 사람 더의 몫: 채집 먹을 것 = 임연부 지속량(`forageSustain`)에서 이미 있는 채집꾼 몫을 뺀 나머지(0 ~ 한 사람치 — `_forageScale` 의 한계판) ·
 //      돌 · 석공 몫 = 위 결손 몫. 같은 날 h 박자로 여러 번 돌아도 한 사람 옮길 때마다 `v.counts` 가 바뀌어 다음 값이 준다.
+//      도구 쓰는 일(농 · 어 · 사냥 · 나무 · 광)의 한 사람 더 = 곳간에 남는 도구가 있으면 석기 품질 q · 없으면 맨손 0.25(`toolBoostShared` 의 그 두 항 — 도구는 나눠 쓰니
+//      한 사람 더하면 합이 맨손 몫만 는다) — 남는 도구 0 ~ 1 자루 사이는 이어서. 피커의 실현 값(1인 평균)은 한계 ÷ 평균 비로 고친다.
+//      (판 1 에서 드러났다: 도구가 모자란 굶는 마을에서 채집꾼(도구 안 씀 · 제 손 그대로)을 맨손 농부로 옮겨 곳간이 0 — 농촌13 농부 52 · 채집 1.)
+//   채집 먹을 것은 식량 값 `w('food')` 로 잰다(채집 믹스는 곳간 식량 등가 `FORAGE_FOOD_FACTOR` 로 들어가는 먹을 것 · 표의 0.25 = 식량 계수) — 농부 먹을 것과 같은 자.
 //   새 수 0 — 0.02 · 0.4 · 0.25 · 1.4 · 0.5 · 0.9 · 0.6 · 100 · 재료 0.2(`STONE_NET_STOCK`) 는 다 있던 값이다.
 const _t1580Stat = { stonePrem: 0, masonCand: 0, masonTop: 0, gate: 0 };
 const _T1580_P = 100;   // `_ratCandsOf` 평가 창(그 수)
 function _t1580PerTool() { const r = stoneRealOn() ? stoneRealPer('tool') : null; return (r && r.stone > 0) ? r.stone : STONE_NET_STOCK; }   // 석기 한 자루 재료 돌
 function _t1580ToolGain(v) {   // G — 도구 한 자루가 제 수명 동안 더 내는 먹을 것(식량 단위)
-  const q = (v._toolQ != null) ? v._toolQ : 1.4;
+  const q = _t1580Q(v);
   return (1 / DAILY_TOOL_WEAR_PER_FARMER) * (v.land.fertility || 0) * 0.4 * Math.max(0, 1 - 0.25 / q);
 }
 function _t1580ToolGap(v) {   // 도구 결손(자루) — 도구 쓰는 일꾼 − 곳간 도구
@@ -7675,9 +7680,20 @@ function _t1580ForageMF(v, n) {   // 채집꾼 n 명이 있을 때 한 사람 �
   if (v.land.forageSustain == null || !(per > 0)) return (v._forageScale != null ? v._forageScale : 1);
   return Math.max(0, Math.min(1, (v.land.forageSustain - n * per) / per));
 }
-function _t1580ForageParts(v, w) {   // 채집 표(`opportunityCost` · `_ratCandsOf` 의 그 식)를 먹을 것 · 약초 · 돌로 나눔(사람 하루 · 솜씨 · 포화 전)
+function _t1580ForageParts(v, w) {   // 채집 표(`opportunityCost` · `_ratCandsOf` 의 그 식)를 먹을 것 · 약초 · 돌로 나눔(사람 하루 · 솜씨 · 포화 전) — 먹을 것은 식량 값(위 머리말)
   const L = v.land, flm = Math.max(0.3, ((L.fertility || 0) + (L.wood || 0) + (L.stone || 0)) / 3);
-  return { veg: flm * 0.25 * w('vegetable'), herb: flm * 0.25 * 0.6 * w('herb'), stone: (L.stone || 0) * 0.9 * w('stone') };
+  return { veg: flm * 0.25 * w('food'), herb: flm * 0.25 * 0.6 * w('herb'), stone: (L.stone || 0) * 0.9 * w('stone') };
+}
+function _t1580Q(v) { return (v._toolQ != null) ? v._toolQ : 1.4; }
+function _t1580ToolStock(v) { return (v.storage.tool || 0) + (v.storage.bronze_tool || 0) + (v.storage.iron_tool || 0); }
+function _t1580ToolRel(v, tdOthers) {   // 도구 쓰는 일에 한 사람 더(다른 도구 일꾼 tdOthers 명)의 산출 ÷ 도구 든 사람 산출 — 맨손 0.25 ~ q 를 남는 도구(0 ~ 1)로 잇는다
+  const q = _t1580Q(v), spare = Math.max(0, Math.min(1, _t1580ToolStock(v) - tdOthers));
+  return (0.25 + (q - 0.25) * spare) / q;
+}
+function _t1580ToolAvgRel(v) {   // 지금 도구 일꾼의 평균(`toolBoostShared` 꼴 — 석기 품질 하나로) ÷ q
+  const td = toolDepCount(v); if (!(td > 0)) return 1;
+  const q = _t1580Q(v), T = Math.min(td, _t1580ToolStock(v));
+  return (T * q + (td - T) * 0.25) / (td * q);
 }
 function _t1580StonePrem(v, w, h, nForager) {   // 돌 몫 프리미엄(하루 · 값) — 결손 몫 × (도구로 잰 돌 값 − 시장 돌 값)⁺
   const u = _t1580StoneUse(v, nForager);
@@ -7685,17 +7701,19 @@ function _t1580StonePrem(v, w, h, nForager) {   // 돌 몫 프리미엄(하루 �
   return u * Math.max(0, _t1580ToolGain(v) / _t1580PerTool() * w('food') * h - w('stone'));
 }
 //   한 사람(솜씨 sk)이 그 일을 할 때의 하루 값 — n = 그 일에 이미 있는 다른 사람 수(한 자 · 먹을 것 몫에 h)
-function t1580Val(v, job, w, h, n, sk) {
+function t1580Val(v, job, w, h, n, sk, tdOthers) {   // tdOthers = 그 사람 말고 도구 쓰는 일꾼(없으면 지금 수 — 도구 안 쓰는 일에서 오는 사람)
   if (job === 'forager') {
     const p = _t1580ForageParts(v, w), mf = _t1580ForageMF(v, n);
     return ((p.veg * h + p.herb) * mf + p.stone + _t1580StonePrem(v, w, h, n)) * sk;
   }
   if (job === 'mason') return _t1580MasonUse(v, n) * _t1580ToolGain(v) * w('food') * h * sk;
-  return opportunityCost({ currentJob: job, skills: {} }, v, w) * sk * (_T1085_FOOD[job] ? h : 1);
+  const rel = (JOBS[job] && JOBS[job].toolDependent) ? _t1580ToolRel(v, tdOthers == null ? toolDepCount(v) : tdOthers) : 1;
+  return opportunityCost({ currentJob: job, skills: {} }, v, w) * sk * (_T1085_FOOD[job] ? h : 1) * rel;
 }
 const _T1580_OUT = { farmer: 1, fisher: 1, hunter: 1, lumberjack: 1, miner: 1, forager: 1 };   // 산출로 값을 매기는 일(`opportunityCost` 의 산출 줄)
-function _t1580Gain(v, need, w, h, counts) {   // 전환 문 얻는 쪽 — 새 일은 솜씨 0
-  if (_T1580_OUT[need]) return t1580Val(v, need, w, h, counts[need] || 0, 1);
+function _t1580Gain(v, need, w, h, counts, mover) {   // 전환 문 얻는 쪽 — 새 일은 솜씨 0 · 옮기는 사람이 도구 일에서 오면 제 도구를 들고 온다
+  const tdO = toolDepCount(v) - ((mover && JOBS[mover.currentJob] && JOBS[mover.currentJob].toolDependent) ? 1 : 0);
+  if (_T1580_OUT[need]) return t1580Val(v, need, w, h, counts[need] || 0, 1, tdO);
   if (need === 'mason') return Math.max(_needValueOf(v, need, w), t1580Val(v, 'mason', w, h, counts.mason || 0, 1));
   return _needValueOf(v, need, w) * (_T1085_FOOD[need] ? h : 1);   // 장인 · 상인 · 전사 — 종전 표(회부)
 }
@@ -7706,7 +7724,7 @@ function _t1580Cost(p, v, w, h, counts) {   // 전환 문 잃는 쪽 — 그 사
     const own = t1580Val(v, j, w, h, Math.max(0, (counts[j] || 0) - 1), sk);
     return j === 'mason' ? Math.max(opportunityCost(p, v, w), own) : own;
   }
-  return opportunityCost(p, v, w) * (_T1085_FOOD[j] ? h : 1);
+  return opportunityCost(p, v, w) * (_T1085_FOOD[j] ? h : 1) * ((JOBS[j] && JOBS[j].toolDependent) ? _t1580ToolRel(v, toolDepCount(v) - 1) : 1);   // 도구 일 = 마지막 한 사람의 몫
 }
 function pickDeficitJob_rational(v, world) {
   const N = v.npcs.length || 1;
@@ -8147,7 +8165,7 @@ function autoSwitchJob(v, day, world) {
     //    시드7 농업촌 N=21 고착: 목재 0→주거게이트 dP=0 영구. 부족 재화의 그림자가격이 needValue를 키워 스스로 뚫는다.)
     if (T1545_JOB_SCALE) {   // ★[T1545 ②] 켬 = 얻는 것(모자란 일 값 × 식량이면 h) > 잃는 것(그 사람 지금 일 값 · 솜씨 몫 포함)일 때만(0.15 · × 1.3 · 30일치 문 없음 · 끔 = 이 줄 무동작)
       _t1545Stat.looks++;
-      const gain = _t1580Gain(v, need, w, _h80, counts);   // ★[T1580 ②] 한 자 — 산출 일은 `opportunityCost` 표(새 일 솜씨 0 · 먹을 것 몫에 h · 한 사람 더의 몫)
+      const gain = _t1580Gain(v, need, w, _h80, counts, v.npcs[bestIdx]);   // ★[T1580 ②] 한 자 — 산출 일은 `opportunityCost` 표(새 일 솜씨 0 · 먹을 것 몫에 h · 한 사람 더의 몫)
       if (!(gain > bestCost)) { _t1545Stat.holds++; v._dbgSwitch.did = 'hold545(' + gain.toFixed(2) + '<=' + bestCost.toFixed(2) + ')'; return; }
       _t1545Stat.switches++;
       switchNPCJob(v.npcs[bestIdx], need, day, v);
@@ -8872,7 +8890,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,   // ★[T1545]
+module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked, pickDeficitJob_rational,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
