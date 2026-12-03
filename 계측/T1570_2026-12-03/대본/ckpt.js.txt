@@ -1,0 +1,2 @@
+const D = require('/home/claude/mini/node_modules/better-sqlite3');
+for (const t of ['off','pre','on']) { const d = new D(__dirname + '/keep/' + t + '.db'); console.log(t, JSON.stringify(d.pragma('wal_checkpoint(TRUNCATE)'))); d.close(); }

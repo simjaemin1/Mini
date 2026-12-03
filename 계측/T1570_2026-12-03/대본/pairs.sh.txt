@@ -1,0 +1,5 @@
+#!/bin/bash
+# T1570: pre 와 on 동시(2 CPU) 후 off 혼자
+cd $O; ./runc.sh pre 1020 200 - &
+./runc.sh on 1020 200 "T1461_BEAST_UNSEEN=1,T1495_BEAST_LEAN=1,T1534_BEAST_SPARSE=1" &
+wait; ./runc.sh off 1020 200 off

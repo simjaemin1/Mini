@@ -1,0 +1,119 @@
+{
+ "off": {
+  "day": 199,
+  "popEnd": 3299,
+  "popMean": 2301,
+  "empty": 0,
+  "npcHits": 0,
+  "lethal": 0,
+  "dead": 254,
+  "fd": 36,
+  "nat": 19,
+  "slain": 0,
+  "roles": {
+   "채집꾼": 0,
+   "나무꾼": 0,
+   "사냥꾼": 0,
+   "농부": 0,
+   "캐러밴": 0,
+   "기타": 0
+  },
+  "raw": {},
+  "car": {
+   "dayLines": 199,
+   "spawned": 4228,
+   "arrived": 4203,
+   "removed": 4159,
+   "maxBodies": 94,
+   "maxWorld": 94
+  },
+  "tradeStats": {
+   "day": 200,
+   "raided": 0,
+   "cargoLost": 0,
+   "killed": 0,
+   "repelled": 0,
+   "caravans": 59
+  },
+  "cpu": 288.2,
+  "sec": 384.4
+ },
+ "pre": {
+  "day": 199,
+  "popEnd": 1755,
+  "popMean": 1506,
+  "empty": 0,
+  "npcHits": 425,
+  "lethal": 0,
+  "dead": 89,
+  "fd": 76,
+  "nat": 13,
+  "slain": 0,
+  "roles": {
+   "채집꾼": 0,
+   "나무꾼": 0,
+   "사냥꾼": 0,
+   "농부": 0,
+   "캐러밴": 0,
+   "기타": 0
+  },
+  "raw": {},
+  "car": {
+   "dayLines": 199,
+   "spawned": 4228,
+   "arrived": 4204,
+   "removed": 4154,
+   "maxBodies": 105,
+   "maxWorld": 105
+  },
+  "tradeStats": {
+   "day": 200,
+   "raided": 0,
+   "cargoLost": 0,
+   "killed": 0,
+   "repelled": 0,
+   "caravans": 81
+  },
+  "cpu": 736.5,
+  "sec": 893
+ },
+ "on": {
+  "day": 199,
+  "popEnd": 1642,
+  "popMean": 1512,
+  "empty": 0,
+  "npcHits": 319,
+  "lethal": 0,
+  "dead": 109,
+  "fd": 95,
+  "nat": 14,
+  "slain": 0,
+  "roles": {
+   "채집꾼": 0,
+   "나무꾼": 0,
+   "사냥꾼": 0,
+   "농부": 0,
+   "캐러밴": 0,
+   "기타": 0
+  },
+  "raw": {},
+  "car": {
+   "dayLines": 199,
+   "spawned": 4253,
+   "arrived": 4220,
+   "removed": 4171,
+   "maxBodies": 104,
+   "maxWorld": 104
+  },
+  "tradeStats": {
+   "day": 200,
+   "raided": 0,
+   "cargoLost": 0,
+   "killed": 0,
+   "repelled": 0,
+   "caravans": 70
+  },
+  "cpu": 818.6,
+  "sec": 969.7
+ }
+}

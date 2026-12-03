@@ -1,0 +1,20 @@
+// T1570 켬 판 표 — node tab.js  (<태그>.why.jsonl.gz · .probe.json · .hits.json · .deaths.json · .done · .log)
+'use strict';
+const fs = require('fs'), zlib = require('zlib');
+const { flows, sum } = require('./an.js');
+const J = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+const rdL = (t) => zlib.gunzipSync(fs.readFileSync(t + '.why.jsonl.gz')).toString('utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.d != null);
+const ROLE = { forager: '채집꾼', lumberjack: '나무꾼', hunter: '사냥꾼', farmer: '농부' };
+function car(t) { const txt = fs.readFileSync(t + '.log', 'utf8'); const re = /캐러밴 실체 (\d+)\/(\d+)\(\+(\d+) 도착(\d+) 회수(\d+)\)/g; let m, S = 0, A = 0, R = 0, n = 0, mxB = 0, mxW = 0; while ((m = re.exec(txt))) { n++; S += +m[3]; A += +m[4]; R += +m[5]; mxB = Math.max(mxB, +m[1]); mxW = Math.max(mxW, +m[2]); } return { dayLines: n, spawned: S, arrived: A, removed: R, maxBodies: mxB, maxWorld: mxW }; }
+const out = {};
+for (const t of ['off', 'pre', 'on']) {
+  const L = rdL(t), z = flows(L, 1, 200), last = L[L.length - 1], P = J(t + '.probe.json'), H = J(t + '.hits.json') || {}, D = J(t + '.deaths.json'), Dn = J(t + '.done') || {};
+  const cpu = P.days.filter((d) => d.d >= 1 && d.d <= 200).reduce((x, d) => x + d.cpuDayMs, 0) / 1000;
+  const roles = { 채집꾼: 0, 나무꾼: 0, 사냥꾼: 0, 농부: 0, 캐러밴: 0, 기타: 0 }, raw = {};
+  for (const x of D.deaths) { const r = x.car ? '캐러밴' : (ROLE[x.job] || '기타'); roles[r]++; raw[(x.car ? 'car:' : '') + x.job] = (raw[(x.car ? 'car:' : '') + x.job] || 0) + 1; }
+  const last2 = D.daily[D.daily.length - 1] || {};
+  out[t] = { day: last.d, popEnd: sum(last.pop), popMean: z.popMean, empty: last.pop.filter((x) => !x).length, npcHits: H.npcHits || 0, lethal: H.lethal || 0, dead: z.dead, fd: z.fd, nat: z.nat, slain: D.deaths.length, roles, raw,
+    car: car(t), tradeStats: D.end, cpu: +cpu.toFixed(1), sec: +Dn.sec };
+}
+console.log(JSON.stringify(out, null, 1));
+fs.writeFileSync('tab.json', JSON.stringify(out, null, 1));
