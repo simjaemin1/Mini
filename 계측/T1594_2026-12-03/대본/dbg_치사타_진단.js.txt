@@ -1,0 +1,8 @@
+const {kid,FIELD}=require('./draft.js');
+const BAIT=(file,needle,rep)=>`const __M=require('module'),__c=__M.prototype._compile,__F=require('path').join(process.cwd(),${JSON.stringify(file)});globalThis.__baitN=-1;
+__M.prototype._compile=function(c,f){if(f===__F){globalThis.__baitN=c.split(${JSON.stringify(needle)}).length-1;if(globalThis.__baitN===1)c=c.replace(${JSON.stringify(needle)},${JSON.stringify(rep)});}return __c.call(this,c,f);};`;
+const needle="const hurtNPC=(a,dmg,tag)=>{";
+const pre=BAIT('server/wildlife.js',needle,needle+"if(a.job==='hunter')globalThis.__H=(globalThis.__H||[]).concat([[Math.round(a.hp),dmg,a.state,!!a.home,!!a.rest]]);");
+const code=FIELD(pre,{hp:61,ticks:40,setHp:+process.argv[2]}).replace("seed=7","seed=1").replace("1*5000/9","14*5000/9").replace("baitN:globalThis.__baitN","baitN:globalThis.__baitN,H:globalThis.__H");
+const ON={T1331_BEAST_BODY:'1',T1393_HUNT_CHASE:'1',T1195_HUNT_REAL:'1',T1432_NPC_DEATH:'1',T1594_BEAST_KILL:'1'};
+const r=kid(ON,code);console.log(JSON.stringify({H:r.H,hits:r.hits,baitN:r.baitN}));

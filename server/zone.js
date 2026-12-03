@@ -7553,6 +7553,7 @@ Wildlife.init({
   isTerrainBlockedLocal, isRockTileLocal, terrainMod: _terrain,
   getActiveChunkKeys: () => activeChunkKeys, isPositionActive,
   ...(T1461_BEAST_UNSEEN ? { t1461Out: (p) => SimVillages.t1461Out(p) } : {}),   // ★[T1461] 마을 밖에 선 NPC 몸인가(마을이 답한다 · 끔 = 칸 없음)
+  ...(T1432_NPC_DEATH && process.env.T1594_BEAST_KILL === '1' ? { t1594Out: (p) => SimVillages.t1594Out(p) } : {}),   // ★[T1594] 다쳐 귀가하는 몸이 영토 밖인가(마을이 답한다 · 끔 = 칸 없음)
   spawnCorpse, damagePlayer, broadcast, WORLD,
   SPRINT_MULT,   // ★[T1534] 몸의 가장 빠른 걸음 배수(달리기 · 도주) — 사냥판 "닿기까지 걸릴 시간"의 사람 쪽 빠르기(읽기만 · 끔 = 아무도 안 읽는다)
   setMobHp,   // ★[T954] 짐승 HP 문 — 랩 → 존 몹 그림자 동기가 이 문으로 쓴다(사본 0)
