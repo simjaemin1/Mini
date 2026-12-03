@@ -1,0 +1,450 @@
+{
+  "seed": 1020,
+  "days": 200,
+  "villages": 51,
+  "live": 51,
+  "axes": {
+    "tool": true,
+    "preserve": true,
+    "salt": true
+  },
+  "fdDeadTot": 19,
+  "base": {
+    "pop": 4447,
+    "dead": 0,
+    "ever": 51,
+    "weapQ": 120,
+    "expand": 592,
+    "trades": 5000
+  },
+  "vpop": [
+    {
+      "name": "광산1",
+      "pop": 35
+    },
+    {
+      "name": "광산2",
+      "pop": 36
+    },
+    {
+      "name": "광산3",
+      "pop": 38
+    },
+    {
+      "name": "광산4",
+      "pop": 66
+    },
+    {
+      "name": "어촌1",
+      "pop": 90
+    },
+    {
+      "name": "광산5",
+      "pop": 108
+    },
+    {
+      "name": "광산6",
+      "pop": 89
+    },
+    {
+      "name": "광산7",
+      "pop": 34
+    },
+    {
+      "name": "어촌2",
+      "pop": 216
+    },
+    {
+      "name": "임업1",
+      "pop": 153
+    },
+    {
+      "name": "임업2",
+      "pop": 203
+    },
+    {
+      "name": "임업3",
+      "pop": 182
+    },
+    {
+      "name": "농촌1",
+      "pop": 120
+    },
+    {
+      "name": "임업4",
+      "pop": 125
+    },
+    {
+      "name": "임업5",
+      "pop": 103
+    },
+    {
+      "name": "어촌3",
+      "pop": 139
+    },
+    {
+      "name": "임업6",
+      "pop": 145
+    },
+    {
+      "name": "농촌2",
+      "pop": 151
+    },
+    {
+      "name": "농촌3",
+      "pop": 113
+    },
+    {
+      "name": "어촌4",
+      "pop": 111
+    },
+    {
+      "name": "농촌4",
+      "pop": 96
+    },
+    {
+      "name": "농촌5",
+      "pop": 93
+    },
+    {
+      "name": "어촌5",
+      "pop": 111
+    },
+    {
+      "name": "어촌6",
+      "pop": 101
+    },
+    {
+      "name": "어촌7",
+      "pop": 98
+    },
+    {
+      "name": "어촌8",
+      "pop": 52
+    },
+    {
+      "name": "어촌9",
+      "pop": 97
+    },
+    {
+      "name": "어촌10",
+      "pop": 42
+    },
+    {
+      "name": "어촌11",
+      "pop": 78
+    },
+    {
+      "name": "어촌12",
+      "pop": 124
+    },
+    {
+      "name": "어촌13",
+      "pop": 75
+    },
+    {
+      "name": "어촌14",
+      "pop": 52
+    },
+    {
+      "name": "어촌15",
+      "pop": 84
+    },
+    {
+      "name": "농촌6",
+      "pop": 48
+    },
+    {
+      "name": "어촌16",
+      "pop": 84
+    },
+    {
+      "name": "농촌7",
+      "pop": 95
+    },
+    {
+      "name": "농촌8",
+      "pop": 45
+    },
+    {
+      "name": "농촌9",
+      "pop": 40
+    },
+    {
+      "name": "농촌10",
+      "pop": 24
+    },
+    {
+      "name": "농촌11",
+      "pop": 90
+    },
+    {
+      "name": "농촌12",
+      "pop": 78
+    },
+    {
+      "name": "농촌13",
+      "pop": 70
+    },
+    {
+      "name": "농촌14",
+      "pop": 24
+    },
+    {
+      "name": "농촌15",
+      "pop": 55
+    },
+    {
+      "name": "농촌16",
+      "pop": 63
+    },
+    {
+      "name": "농촌17",
+      "pop": 99
+    },
+    {
+      "name": "농촌18",
+      "pop": 22
+    },
+    {
+      "name": "농촌19",
+      "pop": 67
+    },
+    {
+      "name": "농촌20",
+      "pop": 24
+    },
+    {
+      "name": "농촌21",
+      "pop": 54
+    },
+    {
+      "name": "농촌22",
+      "pop": 105
+    }
+  ],
+  "eight": {
+    "grain": 9014.6,
+    "densAll": 1.32,
+    "densValue": 1.41,
+    "eventsValue": 7225,
+    "eventsDeed": 491,
+    "eventsAll": 7716
+  },
+  "board": {
+    "reqOpened": 1095,
+    "reqClosed": 999,
+    "emitted": 7716,
+    "daysPer": 1.32
+  },
+  "short": {
+    "wood": 340,
+    "fish": 218,
+    "hide": 164,
+    "stone": 148,
+    "hemp": 142,
+    "leather": 100,
+    "meat": 78,
+    "fur": 75,
+    "herb": 70,
+    "tool": 48,
+    "clothes": 41,
+    "ramie": 18,
+    "bone": 17,
+    "ore_silver": 11,
+    "ore_gold": 11,
+    "charcoal": 10,
+    "ore_copper": 8,
+    "ore_lead": 5,
+    "copper": 5,
+    "ore_tin": 4,
+    "salt": 3,
+    "ore_obsidian": 2,
+    "silver": 2,
+    "ore_sulfur": 1,
+    "ore_iron": 1,
+    "tin": 1
+  },
+  "glut": {
+    "stone": 349,
+    "fish": 213,
+    "wood": 192,
+    "hide": 178,
+    "hemp": 177,
+    "herb": 147,
+    "leather": 97,
+    "clothes": 93,
+    "bone": 86,
+    "tool": 69,
+    "fur": 65,
+    "meat": 45,
+    "ramie": 44,
+    "ore_gold": 12,
+    "copper": 10,
+    "charcoal": 10,
+    "silver": 9,
+    "ore_iron": 9,
+    "ore_lead": 5,
+    "ore_silver": 5,
+    "gold": 5,
+    "ore_copper": 4,
+    "tin": 4,
+    "salt": 3,
+    "ore_obsidian": 1,
+    "weapon": 1,
+    "ore_tin": 1
+  },
+  "tool": {
+    "stock": 2495,
+    "q": 3186.8,
+    "short": 48
+  },
+  "preserve": {
+    "stock": 0,
+    "trades": 0,
+    "amt": 0,
+    "each": {
+      "dried_fish": 0,
+      "dried_fruit": 0,
+      "smoked_meat": 0,
+      "pickled_veg": 0
+    }
+  },
+  "msy": {
+    "on": true,
+    "capped": 45,
+    "fishVillages": 15,
+    "fishPop": 1647,
+    "fishers": 122,
+    "fishStock": 30.8,
+    "fishPrice": 34.9486
+  },
+  "fish": {
+    "mode": "legacy",
+    "headroom": 2,
+    "capOn": true,
+    "n": 15,
+    "ratioMin": 0.377,
+    "ratioMed": 2.583,
+    "ratioMax": 54.626,
+    "binding": 3,
+    "rows": [
+      {
+        "name": "광산4",
+        "fishers": 1,
+        "raw": 1.17,
+        "cap": 20.93,
+        "ratio": 17.833
+      },
+      {
+        "name": "어촌1",
+        "fishers": 40,
+        "raw": 76.96,
+        "cap": 29.04,
+        "ratio": 0.377
+      },
+      {
+        "name": "어촌2",
+        "fishers": 6,
+        "raw": 9.12,
+        "cap": 12.44,
+        "ratio": 1.363
+      },
+      {
+        "name": "임업2",
+        "fishers": 5,
+        "raw": 9.27,
+        "cap": 34.88,
+        "ratio": 3.765
+      },
+      {
+        "name": "어촌3",
+        "fishers": 34,
+        "raw": 62.43,
+        "cap": 44.99,
+        "ratio": 0.721
+      },
+      {
+        "name": "농촌2",
+        "fishers": 4,
+        "raw": 8.58,
+        "cap": 27.36,
+        "ratio": 3.189
+      },
+      {
+        "name": "농촌3",
+        "fishers": 1,
+        "raw": 2.13,
+        "cap": 15.08,
+        "ratio": 7.079
+      },
+      {
+        "name": "어촌5",
+        "fishers": 4,
+        "raw": 4.5,
+        "cap": 11.06,
+        "ratio": 2.456
+      },
+      {
+        "name": "어촌9",
+        "fishers": 6,
+        "raw": 6.4,
+        "cap": 10.72,
+        "ratio": 1.676
+      },
+      {
+        "name": "어촌16",
+        "fishers": 1,
+        "raw": 1.96,
+        "cap": 10.76,
+        "ratio": 5.504
+      },
+      {
+        "name": "농촌7",
+        "fishers": 5,
+        "raw": 7.51,
+        "cap": 5.84,
+        "ratio": 0.777
+      },
+      {
+        "name": "농촌14",
+        "fishers": 1,
+        "raw": 0.44,
+        "cap": 5.86,
+        "ratio": 13.34
+      },
+      {
+        "name": "농촌17",
+        "fishers": 1,
+        "raw": 0.4,
+        "cap": 22.11,
+        "ratio": 54.626
+      },
+      {
+        "name": "농촌21",
+        "fishers": 9,
+        "raw": 9.35,
+        "cap": 19.85,
+        "ratio": 2.123
+      },
+      {
+        "name": "농촌22",
+        "fishers": 4,
+        "raw": 8.58,
+        "cap": 22.16,
+        "ratio": 2.583
+      }
+    ]
+  },
+  "salt": {
+    "coastStock": 0,
+    "inlandStock": 0,
+    "coastN": 1,
+    "inlandN": 50,
+    "coastPrice": 1232.3966,
+    "inlandPrice": 1046.261,
+    "gap": 0.849,
+    "trades": 2,
+    "amt": 15
+  }
+}
