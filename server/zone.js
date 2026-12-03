@@ -2071,6 +2071,16 @@ async function _t916BeforeLoad(acct) {
 const T940_LOGIN_FLUSH = process.env.T940_LOGIN_FLUSH !== '0';
 const _t940 = { stat: { asked: 0, reread: 0, fail: 0, served: 0, live: 0 } };
 async function _t940BeforeLoad(acct) {
+  //   ★★[T1579] **같은 존에서 막 끊고 다시 붙은 몸도 그 몸의 마지막 저장이 닿은 뒤에 행을 읽는다.** 아래 다른 존 갈래(`/flush_player`)는 `from === ZONE_ID` 면 빠져나가
+  //   이 존 안의 날아가는 저장(`_t940Last`)을 안 기다렸다 — 끊김 처리(`close` → `savePlayer` 보냄 → `players.delete`)가 새 접속의 행 읽기보다 먼저고 저장 착지가 읽기보다 늦으면
+  //   (서버가 바쁠 때 2~3 ms 차 · 아래 중복 차단 승계는 옛 몸이 이미 `players` 에서 지워져 안 걸린다) 새 몸이 낡은 자리로 태어났다(`test-guest-rejoin` ★② 258 px).
+  //   ⇒ 그 사람의 날아가는 저장이 있으면 그것이 닿기를 기다린 뒤 행을 다시 읽는다(새 손잡이 0 · `T940_LOGIN_FLUSH` 아래 한 자리 · 없으면 기다림 0).
+  const _own = (T940_LOGIN_FLUSH && acct && acct.player_id) ? _t940Last.get(acct.player_id) : null;
+  if (_own) {
+    await _own;
+    const _row = await central.getPlayer(acct.player_id);
+    if (_row) Object.assign(acct, _row);
+  }
   const from = acct && acct.last_zone, z = from && ZONES[from];
   if (!T940_LOGIN_FLUSH || !acct || !acct.player_id || !z || from === ZONE_ID) return acct;
   _t940.stat.asked++;
