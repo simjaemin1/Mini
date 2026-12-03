@@ -1,0 +1,20 @@
+# bad: [a23a76c57fab28c81ea21f1b1eb42c6af31f836a] 판정 106 나 → T1565(S1 · 플레이어 불도 장작을 먹는다) · 못 민 채 카드 끝 금지 · 족보 982
+# good: [0ab6dd0aaaa6f22d4f0976b6ff08065be6ebe4b2] Merge remote-tracking branch 'origin/batch/resume-30-1122' into land1091
+git bisect start '--first-parent' 'a23a76c57' '0ab6dd0aa'
+# good: [f6961ce7d4a98438285a7791d09d7b70c33b34bd] Merge near-now (origin/batch/near-now-1127) into land1097
+git bisect good f6961ce7d4a98438285a7791d09d7b70c33b34bd
+# good: [417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+git bisect good 417110bc659db99fa16fc6753ba8133d755ed643
+# bad: [965ac44b5f2bf445fb0c821f40df6b0efb74f857] T1550 · T1520 덧붙임 여섯 · T1530 덧붙임 하나 — PM 결정 셋 · 족보 975 · 배분표
+git bisect bad 965ac44b5f2bf445fb0c821f40df6b0efb74f857
+# bad: [108d7e5962adbace39e03be2448e3278427bc4d6] Merge farm-five-1130 (refs/remotes/origin/claude/farm-five-1130) into land1100
+git bisect bad 108d7e5962adbace39e03be2448e3278427bc4d6
+# bad: [08cb8a3bc01435c170929f907a513591510aa59c] [land1099 · PM] T1543 · T1539 덧붙임(판정 101) · 임시 폐지로 T1541 → S1 · T1542 → S7 · 족보 968 · 969 · 배분표
+git bisect bad 08cb8a3bc01435c170929f907a513591510aa59c
+# good: [156ffcb05b6ee5fd4b2eee556aca2cc9d996f111] Merge T1527 (claude/practical-dirac-auq9nf) into land1099
+git bisect good 156ffcb05b6ee5fd4b2eee556aca2cc9d996f111
+# bad: [eca6c3f3ef94f9d29d1a6d80ef7b5c283d7f2bbc] Merge long-tick-rank-1129 (origin/batch/long-tick-rank-1129) into land1099
+git bisect bad eca6c3f3ef94f9d29d1a6d80ef7b5c283d7f2bbc
+# bad: [c0499206046028b42425dbdee36c0d313399b71a] Merge T1528 (claude/practical-maxwell-a00a1x) into land1099
+git bisect bad c0499206046028b42425dbdee36c0d313399b71a
+# first bad commit: [c0499206046028b42425dbdee36c0d313399b71a] Merge T1528 (claude/practical-maxwell-a00a1x) into land1099

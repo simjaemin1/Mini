@@ -1,0 +1,18 @@
+# bad: [a23a76c57fab28c81ea21f1b1eb42c6af31f836a] 판정 106 나 → T1565(S1 · 플레이어 불도 장작을 먹는다) · 못 민 채 카드 끝 금지 · 족보 982
+# good: [0ab6dd0aaaa6f22d4f0976b6ff08065be6ebe4b2] Merge remote-tracking branch 'origin/batch/resume-30-1122' into land1091
+git bisect start '--first-parent' 'a23a76c57' '0ab6dd0aa'
+# good: [f6961ce7d4a98438285a7791d09d7b70c33b34bd] Merge near-now (origin/batch/near-now-1127) into land1097
+git bisect good f6961ce7d4a98438285a7791d09d7b70c33b34bd
+# bad: [417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+git bisect bad 417110bc659db99fa16fc6753ba8133d755ed643
+# bad: [5aa30f29490c177e740a430e9232848ae305d3c3] Merge T1493 (origin/batch/road-box-1127) into land1098
+git bisect bad 5aa30f29490c177e740a430e9232848ae305d3c3
+# good: [fce50bab458c74c4b28f33906b8fdb365bf2f689] T1520 — 원한 · 토벌: 선은 남기고 넘은 뒤는 연속(판정 89 나) · 족보 951 · 배분표
+git bisect good fce50bab458c74c4b28f33906b8fdb365bf2f689
+# good: [4ecf75570e8b59cbf385ed483b2c13047bb6c732] Merge T1471 (origin/batch/village-on-mountain-1123) into land1098
+git bisect good 4ecf75570e8b59cbf385ed483b2c13047bb6c732
+# bad: [50d96692dcb8a86ee229cac4580e8334a0f10b5d] Merge T1500 (origin/batch/heap-grow-1127) into land1098
+git bisect bad 50d96692dcb8a86ee229cac4580e8334a0f10b5d
+# good: [0f2233c3e764d6ed9e4667cd95403d9c096e0965] Merge T1502 (origin/claude/farm-reach-1127) into land1098
+git bisect good 0f2233c3e764d6ed9e4667cd95403d9c096e0965
+# first bad commit: [50d96692dcb8a86ee229cac4580e8334a0f10b5d] Merge T1500 (origin/batch/heap-grow-1127) into land1098
