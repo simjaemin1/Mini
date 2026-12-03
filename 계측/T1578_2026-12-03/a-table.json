@@ -1,0 +1,33 @@
+{
+ "1020": {
+  "ticks": 5084,
+  "o33": 20,
+  "o100": 4,
+  "tmax": 6755.6,
+  "days": 3,
+  "rpCalls": 12801,
+  "rbCnt": 1,
+  "boot": [
+   {
+    "d": 0,
+    "ms": 97156.51,
+    "nGet": 1275,
+    "nMiss": 1275,
+    "why": "first",
+    "caller": "ensureRouteField",
+    "ps": 40043.91
+   }
+  ],
+  "rebuilds": [],
+  "maxMiss": {
+   "n": 0
+  },
+  "maxMs": {
+   "ms": 0
+  },
+  "psMax": 0,
+  "psMiss": 0,
+  "psCalls": 4,
+  "big100": 6
+ }
+}
