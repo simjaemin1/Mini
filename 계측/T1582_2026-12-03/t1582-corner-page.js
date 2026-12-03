@@ -21,7 +21,7 @@ module.exports = {
           if (C.on && C.mode === 'respawn' && typeof d === 'string' && d.length < 700) { const m2 = /^\{"type":"(down_wake|player_respawn|player_down_state)"/.exec(d.slice(0, 40)); if (m2) { const j = JSON.parse(d); if (j.pid === myPid) { if (m2[1] === 'player_down_state') { if (j.isDown && !C.tDown) C.tDown = t; } else if (m2[1] === 'down_wake') { if (!C.tWake) { C.tWake = t; C.wake = { x: j.x, y: j.y, wakeInMs: j.wakeInMs, name: j.name }; arm(j.x, j.y); } } else if (m2[1] === 'player_respawn') { if (C.tWake && !C.tNotice) C.tNotice = t; } } } }
           if (C.on && typeof d === 'string' && d.charCodeAt(2) === 116 && d.slice(0, 32).indexOf('"buildings_spawn"') > 0) {
             const m = JSON.parse(d); const off = OFF();
-            C.spawnMsgs++; C.spawnChars += d.length; C.spawnN += (m.buildings || []).length;
+            C.spawnMsgs++; C.spawnChars += d.length; (C.spawnLog || (C.spawnLog = [])).push([t, d.length]); C.spawnN += (m.buildings || []).length;
             for (const b of (m.buildings || [])) { if (C.cam && inRect(b, off, C.cam) && !C.first.has(b.id)) C.first.set(b.id, t); }
           }
         } catch (e) { C.err = String(e && e.message || e); }
@@ -40,7 +40,7 @@ module.exports = {
   MOVE: `
     const C = window.__C, c = conns.get('hanbando'), off = (() => { const mt = c.meta || zonesMeta.hanbando; return { x: mt.worldOffsetX || 0, y: mt.worldOffsetY || 0 }; })();
     const lx = arguments[0], ly = arguments[1]; const dest = { x: off.x + lx, y: off.y + ly }; const cam = w2i(dest.x, dest.y);
-    C.mode = 'tp'; C.gap = []; C.cam = cam; C.dest = dest; C.first = new Map(); C.frames = []; C.sync = null; C.spawnMsgs = 0; C.spawnN = 0; C.spawnChars = 0; C.firstMsg = null; C.tNotice = null;
+    C.mode = 'tp'; C.spawnLog = []; C.gap = []; C.cam = cam; C.dest = dest; C.first = new Map(); C.frames = []; C.sync = null; C.spawnMsgs = 0; C.spawnN = 0; C.spawnChars = 0; C.firstMsg = null; C.tNotice = null;
     const held = []; for (const b of c.buildings.values()) if (window.__inRect(b)) held.push(b.id);
     C.heldBefore = new Set(held); C.heldN = held.length; C.totalBefore = c.buildings.size;
     const rx0 = window.__wkRx.length;
@@ -56,11 +56,12 @@ module.exports = {
     for (const m of rx) { const e = bt[m[1]] || (bt[m[1]] = [0, 0]); e[0]++; e[1] += m[2]; tot += m[2]; }
     const p = window.__getMyAbs();
     return { fin, arr, heldBeforeN: C.heldN, totalBefore: C.totalBefore, totalAfter: c.buildings.size, frames: C.frames.map((x) => Math.round(x - C.tMove)), syncMs: C.sync == null ? null : Math.round(C.sync - C.tMove), bytes: tot, byType: bt,
+      spawnPre: (() => { const L = (C.spawnLog || []).filter((x) => C.tNotice != null && x[0] < C.tNotice); return { msgs: L.length, chars: L.reduce((a, x) => a + x[1], 0) }; })(), spawnPost: (() => { const L = (C.spawnLog || []).filter((x) => C.tNotice == null || x[0] >= C.tNotice); return { msgs: L.length, chars: L.reduce((a, x) => a + x[1], 0) }; })(),
       gap: C.gap.map((g) => [Math.round(g[0] - C.tMove), g[1]]), wake: C.wake || null, tWakeMs: C.tWake == null ? null : Math.round(C.tWake - C.tMove), tDownMs: C.tDown == null ? null : Math.round(C.tDown - C.tMove),
       tNoticeMs: C.tNotice == null ? null : Math.round(C.tNotice - C.tMove), firstMsg: C.firstMsg ? [C.firstMsg[0], Math.round(C.firstMsg[1] - C.tMove)] : null, welcomes: C.welcomes, spawn: { msgs: C.spawnMsgs, n: C.spawnN, chars: C.spawnChars }, me: [Math.round(p.x), Math.round(p.y)], dest: [Math.round(C.dest.x), Math.round(C.dest.y)], err: C.err || null };`,
   // 되살아남 — 쓰러뜨리기 시작(모드 켬 · 기록 비움). 쓰러짐은 C.tDown, 깨어날 자리(down_wake)가 오면 그 자리 화면 상자로 arm
   RSTART: `
-    const C = window.__C; C.mode = 'respawn'; C.on = true; C.first = new Map(); C.frames = []; C.gap = []; C.sync = null; C.spawnMsgs = 0; C.spawnN = 0; C.spawnChars = 0; C.firstMsg = null; C.tNotice = null; C.tDown = null; C.tWake = null; C.wake = null; C.dest = null; C.cam = null; C.heldBefore = new Set(); C.heldN = 0;
+    const C = window.__C; C.mode = 'respawn'; C.spawnLog = []; C.on = true; C.first = new Map(); C.frames = []; C.gap = []; C.sync = null; C.spawnMsgs = 0; C.spawnN = 0; C.spawnChars = 0; C.firstMsg = null; C.tNotice = null; C.tDown = null; C.tWake = null; C.wake = null; C.dest = null; C.cam = null; C.heldBefore = new Set(); C.heldN = 0;
     C.rx0 = window.__wkRx.length; C.tMove = performance.now(); C.welcomes = 0;
     window.__sendPrimary({ type: '__e2e_body', hunger: 0, thirst: 0, hp: 3, quiet: true }); return true;`,
   RSTATE: `const C = window.__C; return { down: C.tDown != null, wake: C.tWake != null, resp: C.tNotice != null };`,
