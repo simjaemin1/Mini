@@ -40,10 +40,14 @@ def metrics(J, P):
 
 out = []
 M = {}
+#   ★[T1536 뒤 절반] 판 폴더가 없는 판(상자가 바뀌며 사라진 앞 11판)은 지난 `표/out36.json` 값을 그대로 쓴다(지어내지 않는다) — 그 파일에 없는 열(끝 인구 · 가장 낮은 인구 · 마을별 죽음)은 None → 표에 "—"
+try: PRIOR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '표', 'out36.json')))
+except Exception: PRIOR = {}
 for s in SEEDS:
     for tag, ko in ARMS:
         x = load(tag, s)
         if x: M[(tag, s)] = metrics(*x)
+        elif f'{tag}_{s}' in PRIOR: M[(tag, s)] = dict(PRIOR[f'{tag}_{s}'], endPop=None, minPop=None, deadV=None, fromJson=1)
 out.append('# T1536 판 표 — 끔 ↔ 이음줄만 ↔ 이음줄 + 추상 노후 걷음 · 흔들림 자 · 시드 1020 · 7 · 42 · 730날(서버 자 · 가상 시계 · 몸 상한 1 · 교역 몸 0 · 집 행위 끔 · `T1438_DECAY` · `T1454_SLOW` 켬)\n')
 out.append('| 시드 · 팔 | 인구(730) · 끔비 | 굶어 죽음 누계 | 빈 마을 | 집(채) | econ 주거 H | 침상 문 min(H, 지은 침상) | 실제 집 침상(6 × 뼈대 × 지붕) | 추상 노후 통나무(닳은 몫 × 1.5) | 집 줄 통나무(econ 증축 · 다시 채움) | 물리 손질 통나무 · 뼈대 손질(번) | 잉여 없어 못 고친 부위-날 | 지붕 · 뼈대 가운데 | 나무꾼(끝 · 둘째 해 평균) | 나무 값(끝 · 둘째 해 평균) | 곳간 통나무 |')
 out.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
@@ -65,6 +69,7 @@ for s in SEEDS:
     for tag, ko in ARMS:
         m = M.get((tag, s))
         if not m or not o: continue
+        if m.get('endPop') is None or o.get('endPop') is None: out.append(f"| {s} · {ko} | — | — | — |"); continue   # 판 파일 없음(out36.json 값만)
         diff = sorted(((m['endPop'][k] - o['endPop'][k], k) for k in m['endPop']))[:3]
         lo = min(m['minPop'].items(), key=lambda kv: kv[1][0])
         n9 = m['minPop'].get('농촌9')
