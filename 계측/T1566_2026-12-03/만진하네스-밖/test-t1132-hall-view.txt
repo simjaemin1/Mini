@@ -1,0 +1,30 @@
+
+=== T1132 — 곳간 재고 보기 문 하나(보기 = 가까이 온 누구나 · 꺼내기 = 촌장 · 기부 = 누구나) ===
+  ✓ 판 오류 0  [[],[]]
+  ✓ 손잡이 — 없음 = 켬 · '0' = 끔(마을 칸 T785 켬 판)
+
+⓪ 끔 — 종전 문(자명 통과 막기)
+  ✓ ⓪ 끔 — 남은 회관 바로 앞에서도 못 본다  이 마을의 관리자가 아니어서 재고를 볼 수 없습니다.
+  ✓ ⓪ 끔 — 회관 200px 밖(230)은 거리로 막힌다  회관에서 너무 멀리 있습니다
+  ✓ ⓪ 끔 — 촌장 · 마을 사람은 패널 그대로(이방인 받기 칸 있음)
+
+① 켬 — 보기는 가까이 온 누구나(마을 화면과 같은 260px 문)
+  ✓ ① 남 · 회관 앞 — 패널 열림 · 읽기 전용 · 이방인 받기 칸 없음 · 기부 칸 있음  {"open":true,"viewOnly":true,"welcome":false,"donate":true,"food":true}
+  ✓ ① 남 · 230 · 250px(회관 200px 밖 · 260px 안) — 열림  [{"open":true,"viewOnly":true,"welcome":false,"donate":true,"food":true},{"open":true,"viewOnly":true,"welcome":false,"donate":true,"food":true}]
+  ✓ ① 남 · 270 · 400px(260px 밖) — 안 열림  마을 한가운데에서 너무 멉니다.
+  ✓ ① 같은 술어 — 거리마다 회관 패널 열림 = `villageNear` = 마을 화면 문(`villageBoard` 머리 · `villageWithdrawGate`)  [{"dx":0,"hall":true,"near":true,"view":true},{"dx":230,"hall":true,"near":true,"view":true},{"dx":250,"hall":true,"near":true,"view":true},{"dx":270,"hall":false,"near":false,"view":false},{"dx":400,"hall":false,"near":false,"view":false}]
+  ✓ ① 촌장 · 마을 사람 — 종전 그대로(읽기 전용 아님 · 이방인 받기 칸)  [{"open":true,"viewOnly":false,"welcome":true,"donate":true,"food":true},{"open":true,"viewOnly":false,"welcome":true,"donate":true,"food":true}]
+
+② 기부 = 누구나(같은 문) · 꺼내기 = 촌장(서버 문)
+  ✓ ② 남 · 230px — 회관 패널 기부 됨(곳간 +3)  {"up":3,"left":0,"note":"랩마을0 곳간에 나무 3을(를) 내놓았습니다. 대가는 없습니다."}
+  ✓ ② 남 · 400px — 기부 안 됨(같은 문 밖)  {"up":0,"left":3,"note":"마을 한가운데에서 너무 멉니다."}
+  ✓ ② 끔 — 230px 기부는 회관 200px 문으로 막힌다(종전)  회관에서 너무 멀리 있습니다
+  ✓ ② 꺼내기 — 남 · 마을 사람(촌장 아님)은 서버가 거절  [{"took":0,"note":"곳간은 촌장만 열 수 있습니다."},{"took":0,"note":"곳간은 촌장만 열 수 있습니다."}]
+  ✓ ② 꺼내기 — 촌장은 됨 · 켬 · 끔 같다(이 손잡이 밖)  [{"took":2,"note":"랩마을0 곳간에서 곡식 2을(를) 꺼냈습니다. 촌장 몫이라 한도가 없습니다."},{"took":2,"note":"랩마을0 곳간에서 곡식 2을(를) 꺼냈습니다. 촌장 몫이라 한도가 없습니다."}]
+
+③ 글자
+  ✓ ③ 손잡이 글자(켬 기본 · `=0` 끔)
+  ✓ ③ 문은 villages.js `_villageNear` 그 함수(존이 거리 수를 따로 안 쥔다)
+  ✓ ③ 화면 — 읽기 전용 줄 · 회관 패널엔 꺼내기 단추가 없다
+
+=== 18건 중 PASS 18 · FAIL 0 ===

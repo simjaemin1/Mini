@@ -18374,13 +18374,13 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       // ★마제석검으로 *병기고*(armory)를 채움 — 전사 실수요(×BUFFER)를 넘어 마을 유사시 대비·교역 재고까지.
       //   ★청동 자격 마을도 마제석검 topup 허용: 대장장이 청동검은 tin(희소)에 묶여 병기고를 다 못 채움 → 석공이 *나머지*를 마제석검으로.
       //   → 청동은 tin 가용분까지만(자연 상한), 병기고 잔여는 석기 → 청동 자격 마을에서도 청동은 소수·석기 다수(주석 병목이 청동 비중을 결정). 홍수 시드서도 청동 폭주 억제.
-      const _armoryTarget = (v.npcs.length || 0) * MELEE_ARMORY_PC;
+      const _armoryTarget = T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : (v.npcs.length || 0) * MELEE_ARMORY_PC;   // ★[T1449] 크기 팔 켬 = 쥘 사람(끔 = 종전 글자)
       const _bronzeArmoryCap = _armoryTarget * T1385_FRAC;   // 청동 병기고 한도(나머지는 석기 몫) · ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로)
       const _meleeUrgent = _bladeUsers > 0 && _swordStock < _bladeUsers * MELEE_COV_BUFFER;   // 전사 무장 결손(긴급)
       // ★청동 우선권 + 비중 상한: 대장장이 청동검은 병기고의 BRONZE_ARMORY_FRAC까지. 그 한도 도달 또는 tin 고갈이면 석공이 *나머지*를 마제석검으로.
       //   → 청동마을도 석기 다수(청동은 한도까지만). 무산지 마을은 항상 석공 마제석검(청동 불가).
       const _t1385Hands = (T1385_ARMORY || T1385_TINGATE) ? (v.counts.smith || 0) > 0 : true;   // ★[T1385] 손 — 붓는 대장장이가 있어야 석공이 비켜선다(끔 = 참 · 종전 글자)
-      const _bronzeNow = _t1385Hands && (T1385_TINGATE || _bronzeCapable(v)) && ((T1344_BRONZE_STOCK && _secF > MELEE_ARMORY_SECF) ? _t1344BronzeStock(v) : _swordStock) < _bronzeArmoryCap && (v.storage.copper || 0) >= 0.3 && (v.storage.tin || 0) >= 0.12;   // 지금 청동 제작 몫 남음(한도·tin) · ★[T1344] 켬 · 잘 먹는 마을 = 청동 몫은 청동 근접검으로 센다(석검 빼고 — 모듈 머리 `T1344_BRONZE_STOCK` · 끔 = 종전 `_swordStock`)
+      const _bronzeNow = _t1385Hands && (T1385_TINGATE || _bronzeCapable(v)) && (T1449_ARMORY_WORTH ? _t1449CastWorth(v) : ((T1344_BRONZE_STOCK && _secF > MELEE_ARMORY_SECF) ? _t1344BronzeStock(v) : _swordStock) < _bronzeArmoryCap) && (v.storage.copper || 0) >= 0.3 && (v.storage.tin || 0) >= 0.12;   // ★[T1449] 켬 = 한도 밑인가 대신 값(제 마을 쓸 값으로 한 번 주조가 남나 · `_t1449CastWorth`)   // 지금 청동 제작 몫 남음(한도·tin) · ★[T1344] 켬 · 잘 먹는 마을 = 청동 몫은 청동 근접검으로 센다(석검 빼고 — 모듈 머리 `T1344_BRONZE_STOCK` · 끔 = 종전 `_swordStock`)
       const _needStoneSword = _meleeUrgent && !_bronzeNow && (v.storage.stone || 0) >= _swCost;   // 긴급 무장인데 청동 몫 없음 → 마제석검(방어 최우선, 식량무관)
       // ★병기고(비긴급 비축)는 *식량 안보(secF 충분)일 때만* — 척박·기근 마을이 병기고 비축에 노동을 돌려 식량생산이 밀려 쇠퇴하는 것 방지(랩 취약 시드 인구 유지).
       const _armoryShort = _secF > MELEE_ARMORY_SECF && _swordStock < _armoryTarget * MELEE_ARMORY_HYST && !_bronzeNow && (v.storage.stone || 0) >= _swCost;   // 병기고 결손 + 청동 몫 없음(한도·tin 고갈) + 식량안보 → 석기 backfill
@@ -18440,7 +18440,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       //   ★식량 안보 게이트: 잘 먹는 마을만 병기고까지 청동 확충, 취약 마을은 전사 실수요(BUFFER)까지만(식량·생존 우선).
       let _smSwordStock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);   // ★[T1344] `let` — 켬 · 잘 먹는 마을 · 오늘 배합이 청동이면 아래(`_melt` 뒤)에서 청동 근접검으로 선다(값은 종전 식 그대로)
       const _bronzeArmoryCap = (_secF > MELEE_ARMORY_SECF || T1385_POOR)   // ★[T1385 ㉱] 켬 = 굶는 마을도 병기고 몫(끔 = 종전 갈래)
-        ? (v.npcs.length || 0) * MELEE_ARMORY_PC * T1385_FRAC   // ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로)
+        ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : (v.npcs.length || 0) * MELEE_ARMORY_PC) * T1385_FRAC   // ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로) · ★[T1449] 크기 팔 켬 = 쥘 사람
         : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 취약 마을 = 전사 커버리지만
       // ★청동 희소성: 청동검은 *청동 경제 자격* 마을(주석 산지·교역 허브)만 + 병기고 청동 한도 미만일 때. 흘러든 트레이스 주석뿐이거나 청동 한도 도달 마을은 석공 마제석검.
       // ★★[재민 확정] 청동검/철검/석검의 **이산 분기 3개를 연속 곡선 하나로** 바꾼다.
@@ -18474,6 +18474,9 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       //   청동이 아닌 배합(순동 · 구리 + 은 — 청동도 0)은 청동 몫을 채우지 못하므로 종전 곳간(근접검 전부)으로 잰다 — 안 그러면 주석 없는 잘 먹는 구리 마을에서
       //   청동 몫이 영영 0 으로 남아 문이 닫히지 않고 순동 · 구리 + 은 검을 끝없이 붓는다(미끼 `anyrecipe`). 끔 = 이 줄 무동작.
       if (T1344_BRONZE_STOCK && _secF > MELEE_ARMORY_SECF && _melt && _melt.bronzeness > 0) _smSwordStock = _t1344BronzeStock(v);
+      //   ★[T1449] 켬 — 아래 문 줄은 글자 그대로(T1333 · T1344 · T1385 가 박은 줄) 두고 왼쪽 항 "병기고 청동 몫 한도 밑인가"를 **값 문**으로 읽는다:
+      //     제 마을 쓸 값으로 한 번 주조가 남으면(`_t1449CastWorth`) 곳간 셈을 −∞(한도 밑 = 참) · 아니면 +∞(거짓). 이 셈은 이 문 말고는 안 읽는다. 끔 = 이 줄 무동작.
+      if (T1449_ARMORY_WORTH && _melt) _smSwordStock = _t1449CastWorth(v) ? -Infinity : Infinity;
       if (_melt && (_smSwordStock < _bronzeArmoryCap || (T1333_EXPORT_CAST && _t1333ExportCast(v)))) {   // ★[T1333 ⓑ] 끔 = 종전 문 그대로(뒤 항이 안 선다)
         for (const m in _melt.take) { v.storage[m] -= _melt.take[m]; _cons(v, m, _melt.take[m]); }
         v._cuWeapUsed = (v._cuWeapUsed || 0) + (_melt.take.copper || 0);   // (계측 전용)
@@ -19015,7 +19018,9 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     } else if (v._swordFrac == null) {
       v._swordFrac = SWORD_FRAC_INIT;
     }
+    if (T1532_CAST_SOLD) _t1532Take(v);   // ★[T1532 ②] 켬 — 그날 사 온 · 노획 근접검과 그 청동을 오늘 칸에 얹는다(섞음 식 무변 · 끔 = 이 줄 무동작)
     if (T1385_BZ) _t1344Mix(v);   // ★[T1344] 청동 몫 곳간 가중 섞음(EMA 갱신 뒤 · 오늘 칸을 돌리기 앞 · 끔 = 이 줄 무동작)
+    if (T1532_CAST_SOLD) _t1532Held(v);   // ★[T1532 ①] 켬 — 못 판 칼을 쥔 날(하루 min(1, U) · 끔 = 이 줄 무동작)
     v._swordMadeToday = 0; v._bowMadeToday = 0;
   }
   v._toolQnum = 0; v._toolQden = 0; v._weapQnum = 0; v._weapQden = 0; v._clothQnum = 0; v._clothQden = 0;
@@ -19636,7 +19641,7 @@ function masonTarget(v) {
     const _swordStock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);
     // ★식량 안보 게이트(produceSpecial 병기고 게이트와 정합): 잘 먹는 마을만 병기고 노동목표, 취약 마을은 전사 실수요만(석공 과충원→식량노동 잠식 방지).
     const _secF = _foodSecF(v);   // ★[T1344] 두 줄(`_foodDays` · ramp)을 이름만 올렸다(`_foodSecF` — 같은 식 · N = v.npcs.length || 1 · 값 무변)
-    const _armoryTarget = (_secF > MELEE_ARMORY_SECF) ? N * MELEE_ARMORY_PC : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);
+    const _armoryTarget = (_secF > MELEE_ARMORY_SECF) ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : N * MELEE_ARMORY_PC) : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // ★[T1449] 크기 팔
     const wDeficit = Math.max(0, _armoryTarget - _swordStock);
     need += wDeficit / (perWeapOut * 50) + _armoryTarget * 0.5 * DECAY_MELEE_MAINT / perWeapOut;   // 병기고 결손 catchup(50일) + 재고 마모 보충
   }
@@ -19775,15 +19780,13 @@ function _t1333ExportCast(v) {
   if (!T1398_BRONZE_BAND) {
   if (!_weaponThin(v)) return false;   // 곳간에 무기가 쌓였으면(인구 × 0.8 위) 수출로 빠져나가야 다시 붓는다 — 종전 수출 대장장이 문의 과잉 방지 그대로(같은 함수)
   }
-  const pw = nef(v, 'weapon') || 0;
+  const pw = (T1532_CAST_SOLD ? t1532Pw(v) : nef(v, 'weapon')) || 0;   // ★[T1532] 켬 = 순수출가 × 그 칼이 팔릴 날까지의 값 깎기(아래 T1532 머리) · 끔 = 종전 그대로
   if (!(pw > 0)) return false;
   const p = _oppPrice(v);
   const best = _meltSearch(v.storage || {}, (k) => (k === 'weapon' ? pw : p(k)));
   if (T1398_BRONZE_BAND) {
-    // 손 값도 같은 기회비용 자로 잰다. 다른 일에서 옮겨 올 가장 싼 손의 하루 값.
-    const costs = (v.npcs || []).filter(n => n.currentJob !== 'smith' && !(n._tradingUntil > (v._world.day || 0)))
-      .map(n => opportunityCost(n, v, p)).filter(Number.isFinite);
-    const labor = costs.length ? Math.min(...costs) : 0;
+    // 손 값도 같은 기회비용 자로 잰다. 다른 일에서 옮겨 올 가장 싼 손의 하루 값(★[T1449] 식은 `_t1449Hand` 하나 — 글자 그대로 옮겼다 · 값 주조가 같은 함수를 부른다 · 값 무변).
+    const labor = _t1449Hand(v, p, false);
     return !!(best && best.score > ((T1407_FOOD_FIRST && _t1085Hungry(v)) ? Math.max(labor, _t1407FoodHand(v, p)) : labor));   // ★[T1407 ㉢] 켬 · 굶는 날 = 옮겨 올 손은 식량 일로 간다(아래 머리) · 끔 = `score > labor` 그대로
   }
   return !!(best && best.score > 0);
@@ -19802,13 +19805,126 @@ function _t1407FoodHand(v, p) {   // 식량 일 한 사람의 하루 값(숙련 
   for (const j in _T1085_FOOD) { if (!hasSlot(v, j, cap, counts)) continue; const c = opportunityCost({ currentJob: j, skills: {} }, v, p); if (c > best) best = c; }
   return best;
 }
+// ★★★[T1449 2026-11-23 · ★재민 11-22 판정 63 "그건 당연히 그래야지" · 판정 64 "그래 그러자" = ㉮ 무기 값만] **청동은 값이 있을 때만 붓는다** — 손잡이 셋(다 `'1'` 만 켬 · **끔 기본** = 종전 바이트 ·
+//   청동 묶음 `T1385_BRONZE_NOCAP`(상한을 걷은 판) 위에서만 뜻이 있다):
+//   `T1449_ARMORY_WORTH` — 붓는 문 둘(석공 비켜섬 `_bronzeNow` · 대장장이 주조 문)과 대장장이 자리(`smithTarget` 청동 몫)가 "청동 몫 한도 밑인가"(병기고 × 몫) 대신 **값**을 읽는다:
+//     값 = 수출 주조(`_t1333ExportCast` · T1398 묶음 줄)와 **같은 한 줄** — 그 배합 한 번 주조의 이윤(`_meltSearch` · 재료 값 = 기회비용 `_oppPrice` = 이웃에 팔 값) >
+//     다른 일에서 옮겨 올 가장 싼 손의 하루 값(`_t1449Hand` — 수출 주조와 같은 함수 · 굶는 날 = 식량 일 한 사람의 값과 큰 쪽 = T1407 ㉢ 그 식 · 값 문은 늘 이 식으로 잰다).
+//     달라지는 것은 칼 한 자루의 값을 **제 마을에서 쓸 값**으로 읽는다는 것 하나 — `t1449SwordWorth(v, 'bronze')`:
+//       쥘 사람 = 전쟁 편성이 청동을 건네는 사람(war-core `champLeft = warrior` · `warChampSlots` — 같은 술어 · 하네스가 맞댄다) · 이미 든 청동 = 곳간 청동 근접검(T1344 장부 — 사 온 · 노획 칼 포함).
+//       쥘 사람이 든 청동보다 많을 때만 값 = 제 마을 무기 값(`_matPrice` 'weapon') × (청동전사 ÷ 석검 싸움 값 − 1) — 청동의 맞수는 석검이다(그 칼이 석검보다 더 주는 몫).
+//       싸움 값 = battle-core 표 hp × atk ÷ cd(청동전사 175 · 46 · 0.65 ↔ 석검 84 · 40 · 0.7 = 2.58 배 · 표를 읽는다 · 새 수 0). 쥘 사람이 없으면 0 — 안 붓는다(석공이 종전대로 석검으로
+//       메운다 · `_armoryShort` · 무장 0 이 되지 않는다). 순동 · 구리 + 은 배합(청동도 0)은 청동 자리를 못 채우므로 값 0. 긴급 무장(`_meleeUrgent`)은 종전 그대로(값 문 밖).
+//     전쟁 편성 쪽(war-core): 켬이면 전사 수를 넘는 청동검을 칼을 찾는 다른 병사가 석검과 같은 급(단검)으로 쥔다(PM 결정 — 있는 칼은 누군가 쥔다 · 그 몫의 값은 0 이라 그 몫을 위해 붓지 않는다).
+//   `T1449_ARMORY_BUY` — 사 모으는 문(v2 되실음 · 묶음이 무기만 걷은 그 자리 둘): 받는 마을의 `t1449SwordWorth(a, 'sword')`(근접검 한 자루의 값 — 제 마을이 칼을 만드는 그 목표가 찰 때까지만)가
+//     0 이면 무기를 안 싣는다(상한 되살림 0 · v2 `_t1449NoBuy`).
+//   `T1449_ARMORY_SIZE` — 병기고 크기 팔: 사람 × `MELEE_ARMORY_PC`(0.72) 대신 쥘 사람(전사 × `MELEE_COV_BUFFER` · 바닥 2 — 이미 있는 취약 마을 · 철만 마을 갈래의 그 식 · 새 수 0).
+//     주석의 경고("0.72 밑에서 취약 시드 19 는 호위 부족 → 교역 붕괴 → 아사")가 지금 세계에서도 서는지 재는 팔 — 값 팔 위에서만 잰다(종전 청동 몫 자리 `_t1344L` 의 0.72 는 안 건드린다).
+const T1449_ARMORY_WORTH = (typeof process !== 'undefined' && process.env && process.env.T1449_ARMORY_WORTH === '1');
+const T1449_ARMORY_BUY = (typeof process !== 'undefined' && process.env && process.env.T1449_ARMORY_BUY === '1');
+const T1449_ARMORY_SIZE = (typeof process !== 'undefined' && process.env && process.env.T1449_ARMORY_SIZE === '1');
+let _T1449_R = null;   // 청동전사 ÷ 석검 싸움 값(battle-core 표 — 읽히면 그 값을 붙든다) · 못 읽으면 null(값 "없음" — 붓지 않는다 · 다음 부름에 다시 읽는다)
+function _t1449R() {
+  if (_T1449_R != null) return _T1449_R;
+  const pick = (BC) => { const U = BC && BC.UNITS, c = U && U.champion, d = U && U.dagger; return (c && d && c.cd > 0 && d.cd > 0 && d.hp > 0 && d.atk > 0) ? (c.hp * c.atk / c.cd) / (d.hp * d.atk / d.cd) : null; };
+  let r = null;
+  try { if (typeof require === 'function') r = pick(require('./battle-core.js')); } catch (e) { r = null; }   // 노드(서버 · 랩 자)
+  if (r == null) { try { r = pick(typeof globalThis !== 'undefined' ? globalThis.BattleCore : null); } catch (e) { r = null; } }   // 브라우저 번들(req 가 {} 를 준다 — 창의 BattleCore)
+  return (_T1449_R = r);
+}
+function t1449ChampSlots(vil) { return Math.round((vil && vil.counts && vil.counts.warrior) || 0); }   // 쥘 사람(청동) — war-core `_warConscriptIndividual` 의 `warrior`(`warChampSlots`)와 같은 식
+function t1449ArmoryTarget(vil) {   // 병기고 목표(근접검) — 끔 = 사람 × 0.72(종전) · 크기 팔 켬 = 쥘 사람(전사 × 1.2 · 바닥 2)
+  return T1449_ARMORY_SIZE ? Math.max(2, ((vil.counts && vil.counts.warrior) || 0) * MELEE_COV_BUFFER) : (vil.npcs.length || 0) * MELEE_ARMORY_PC;
+}
+function t1449SwordWorth(vil, kind) {   // 칼 한 자루가 제 마을에서 주는 값(㉮ 무기 값만) — kind 'bronze' = 석검보다 더 주는 값 · 'sword' = 근접검(석검 급) 한 자루의 값
+  if (kind === 'sword') {   // 제 마을이 칼을 만드는 그 목표(병기고)가 찰 때까지만 값(사 모으는 문)
+    const sw = (vil.storage.weapon || 0) * (vil._swordFrac != null ? vil._swordFrac : SWORD_FRAC_INIT), tgt = t1449ArmoryTarget(vil), unmet = Math.max(0, tgt - sw);
+    const pw = unmet > 0 ? _matPrice(vil)('weapon') : 0;   // 값표는 쓸 때만 읽는다(빈 자리 0 이면 값 0)
+    return { holders: tgt, have: sw, unmet, pw, worth: unmet > 0 ? pw : 0 };
+  }
+  const holders = t1449ChampSlots(vil), have = _t1344BronzeStock(vil), unmet = Math.max(0, holders - have), r = _t1449R();   // 쥘 사람(전사) − 이미 든 청동
+  const pw = (unmet > 0 && r != null && r > 1) ? _matPrice(vil)('weapon') : 0;
+  return { holders, have, unmet, r, pw, worth: pw > 0 ? pw * (r - 1) : 0 };
+}
+function _t1449Hand(v, p, foodFirst) {   // 다른 일에서 옮겨 올 가장 싼 손의 하루 값(수출 주조 · 값 주조가 같이 부른다) · foodFirst · 굶는 날 = 식량 일 한 사람의 값과 큰 쪽
+  const costs = (v.npcs || []).filter(n => n.currentJob !== 'smith' && !(n._tradingUntil > (v._world.day || 0)))
+    .map(n => opportunityCost(n, v, p)).filter(Number.isFinite);
+  const labor = costs.length ? Math.min(...costs) : 0;
+  return (foodFirst && _t1085Hungry(v)) ? Math.max(labor, _t1407FoodHand(v, p)) : labor;
+}
+function _t1449CastWorth(vil) {   // 제 마을 쓸 값으로 한 번 주조가 남나(이윤 > 손 값) — 쥘 사람이 없거나 청동 배합이 아니면 거짓
+  if (!vil || !vil._world) return false;
+  const W = t1449SwordWorth(vil, 'bronze');
+  if (!(W.worth > 0)) return false;
+  const p = _oppPrice(vil);
+  const best = _meltSearch(vil.storage || {}, (k) => (k === 'weapon' ? W.worth : p(k)));
+  if (!best || !(best.bronzeness > 0)) return false;
+  return best.score > _t1449Hand(vil, p, true);   // 굶는 날은 늘 식량 손으로 잰다(값 문은 굶는 날 식량 일보다 못한 주조를 안 한다)
+}
+function t1449SmithSlots(vil, hasBronze) {   // 값 켬 · 대장장이 청동 자리 — 쥘 사람이 남고 제 마을 쓸 값으로 한 번 주조가 남을 때만 그 빈 자리(쥘 사람 − 든 청동)를 종전 노동 식으로
+  if (!hasBronze || !((vil.storage.tin || 0) >= 0.12) || !_t1449CastWorth(vil)) return 0;
+  const W = t1449SwordWorth(vil, 'bronze');
+  return craftLaborTarget(W.have, W.holders, 0.5 * WEAPON_LABOR_MULT, { buffer: 1.0, catchup: 40, decay: DECAY_MELEE_MAINT, minStock: 0 });
+}
 function _t1398ExportSmiths(v) {
   if (!_t1333ExportCast(v)) return 0;
-  const p = _oppPrice(v), pw = v._world.netExportFn(v, 'weapon') || 0;
+  const p = _oppPrice(v), pw = (T1532_CAST_SOLD ? t1532Pw(v) : v._world.netExportFn(v, 'weapon')) || 0;   // ★[T1532] 켬 = 수출 주조 문과 같은 값(아래 머리)
   const melt = _meltSearch(v.storage || {}, k => k === 'weapon' ? pw : p(k));
   if (!melt) return 0;
   const casts = Math.min(...Object.entries(melt.take).map(([k, q]) => (v.storage[k] || 0) / q));
   return Math.max(1, Math.ceil(casts / COPPER_DERIV_DAYS));
+}
+// ★★★[T1532 2026-11-30 · T1449 회부 1 · 2 · 5 · 재민 11-28 연속 원칙 "하고 싶은 마음 = 한 자루 더 부어 얻는 것 ↔ 드는 것 · 문턱 0"] 손잡이 `T1532_CAST_SOLD`('1' 만 켬 · **끔 기본** = 아래 갈래가
+//   한 줄도 안 선다 = 종전 바이트 · 청동 묶음 + T1398 띠(수출 주조가 서는 판 — `T1398_BRONZE_BAND`) 위에서만 뜻이 있다) — **수출 주조는 팔릴 것만 붓는다.**
+//   종전: 수출 주조(`_t1333ExportCast` · 대장장이 자리 `_t1398ExportSmiths`)는 칼 한 자루 값을 순수출가(이웃 값표 · 가는 길의 품 · 사 모으는 문)로 잰다 —
+//     그 칼이 실제로 실려 나가는지는 안 본다 → 시드 42 임업2 부은 청동 674 · 내보낸 무기 0 · 끝에 쥔 청동 290 · 전사 7(T1449 §3 · 회부 2).
+//   ① 켬: 한 자루 더 부을 값 = 순수출가 × e^(−W ÷ `EXPAND_PAYBACK_DAYS`) — W = 그 칼이 팔릴 때까지의 날(그 마을이 겪은 대로):
+//     못 판 칼 U = 그 마을이 오늘 내놓고 못 판 무기(낱개) — 수출 후보의 무기 칸(v2 `_exportCandidatesV2` 그 규칙 = 곳간 − 유보((전사 + 사냥꾼) × 1.3) ·
+//       곳간이 유보 + 사람 × 0.1 을 넘은 날만 · 세계 함수 `t1532OfferFn` = v2 `t1532Offered` · 새 규칙 0). 유보 밑의 칼은 팔려고 내놓은 칼이 아니다(제 마을이 쓴다).
+//     겪은 판 빠르기 λ = 이 마을이 교역으로 판 무기 낱개 누계(`_t1532Sold` — 받는 마을에 닿을 때 · 되사 가는 짐은 값을 받은 때) ÷ 무기를 내놓고 들어온 날 누계
+//       (`_t1532Held` — 날마다 그날을 들어온 몫 = 어제 끝 min(1, U) · 판 날은 곳간이 비어 끝 몫이 0 이 되기 쉬워 들어온 몫으로 센다).
+//       무기 낱개로 세는 까닭: 교역 짐은 무기 한 칸(석검 · 동검 섞음 · 값표 값 하나)이라 그 마을 칼이 팔려 나가는 빠르기 = 그 마을 무기가 실려 나가는 빠르기다.
+//       (진단 — 시드 42 광산5: 청동 몫으로 세거나 · 청동이 남은 날만 세면 첫 300 날 판 누계 0 → 값 몫 0 → 다시는 안 붓고 주석을 안 캔다 —
+//        그 판에서 광산5 는 무기 528 낱개를 팔았다 · 보고 §1.)
+//     W = (U + 1) ÷ λ — 내놓은 무기가 먼저 나가고 이 칼은 그 뒤다. 값 깎기 = 그 날 뒤에 받는 값을 지금 값으로(할인율 역수 365 — 개간 투자가 쓰는 경제 표준 상수 그대로 · 새 수 0).
+//     못 판 무기가 한 자루씩 쌓이면 값이 이어서 준다(계단 0). 무기를 내놓은 날이 있는데 한 자루도 못 팔았으면 λ = 0 → 값 0(못 판 재고가 곧 "안 팔린다"는 증거 —
+//     팔리면 그 빠르기로 다시 붓는다). 무기를 내놓은 날이 아직 없으면 깎지 않는다(증거 0 — 종전 값 · 유보를 채우는 동안은 늘 이렇다).
+//     실어 갈 캐러밴 자리 · 받는 마을이 실제로 사 가는지는 그 빠르기에 들어 있다(자리가 없어 못 실은 날 · 안 사 간 날은 못 판 날로 쌓인다).
+//     한 자루가 팔리면 받을 값은 순수출가 그대로다 — 받는 마을의 사 모으는 문(T1449 `t1449SwordWorth` 'sword' — 같은 값 함수) · 가는 길의 품(운반비 · 도적 · 길 위험).
+//   ② 사 온 칼 · 노획한 칼도 **든 청동**으로 센다(회부 5): 그날 들어온 근접검(받는 마을 셈 — 그 마을 근접검 몫)과 그 안의 청동(보낸 · 진 마을의 근접검 몫 × 청동 몫)을
+//     하루 끝 섞음(`_t1344Mix` — 식 무변)의 오늘 칸에 얹는다. 종전(끔): 들여온 무기는 받는 마을 곳간 몫 그대로(청동 0 마을이면 석검으로 섞였다).
+//     노획은 war-core 무기 들임(`weaponGive` — 같은 문 · 진 마을 칸을 넘긴다)이 같은 두 칸에 얹는다.
+const T1532_CAST_SOLD = T1398_BRONZE_BAND && (typeof process !== 'undefined' && process.env && process.env.T1532_CAST_SOLD === '1');
+function _t1532F(v) { return (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT) * Math.max(0, Math.min(1, v._t1344Q || 0)); }   // 무기 한 낱개 안의 청동 근접검(`_t1344BronzeStock` ÷ 무기 곳간)
+function t1532Unsold(vil) { const fn = vil && vil._world && vil._world.t1532OfferFn; return typeof fn === 'function' ? Math.max(0, +fn(vil) || 0) : 0; }   // 못 판 칼 = 오늘 내놓고 못 판 무기(v2 수출 후보)
+function t1532SellWait(vil) {   // { U · 판 무기 누계 · 내놓은 날 · λ · W · 값 몫 f } — 다음 한 자루가 팔릴 날과 그 값 몫(읽기만)
+  const U = t1532Unsold(vil), sold = vil._t1532Sold || 0, held = vil._t1532Held || 0;
+  if (!(held > 0)) return { U, sold, held, lam: null, W: 0, f: 1 };
+  const lam = sold / held, W = lam > 0 ? (U + 1) / lam : Infinity;
+  return { U, sold, held, lam, W, f: lam > 0 ? Math.exp(-W / EXPAND_PAYBACK_DAYS) : 0 };
+}
+function t1532Pw(v) { const pw = v._world.netExportFn(v, 'weapon') || 0; return pw > 0 ? pw * t1532SellWait(v).f : pw; }   // 수출 주조가 읽는 칼 한 자루 값
+function t1532Sold(seller, res, q) {   // v2 교역이 부른다 — 오늘 판 무기 q 낱개(하루 끝에 판 누계로 · 끔 · 무기 밖 = 무동작)
+  if (!T1532_CAST_SOLD || res !== 'weapon' || !(q > 0) || !seller) return;
+  seller._t1532OutT = (seller._t1532OutT || 0) + q;
+}
+function t1532In(buyer, res, q, from) {   // v2 교역이 부른다 — 받은 무기 q 낱개: 근접검(받는 마을 셈) · 그 안의 청동(보낸 마을 몫)을 오늘 칸에(끔 · 무기 밖 = 무동작)
+  if (!T1532_CAST_SOLD || res !== 'weapon' || !(q > 0) || !buyer || !from) return;
+  buyer._t1532SwIn = (buyer._t1532SwIn || 0) + q * (buyer._swordFrac != null ? buyer._swordFrac : SWORD_FRAC_INIT);
+  buyer._t1532BzIn = (buyer._t1532BzIn || 0) + q * _t1532F(from);
+}
+function t1532Moved(seller, buyer, res, q) { t1532Sold(seller, res, q); t1532In(buyer, res, q, seller); }   // 짐이 받는 마을에 닿았다(판 마을 오늘 판 칸 + 받는 마을 오늘 칸)
+function _t1532Take(v) {   // 하루 끝 섞음 앞 — 그날 들어온 근접검 · 청동을 오늘 칸(`_swordMadeToday` · `_t1344BzT`)에 얹는다(근접검 몫 EMA 뒤라 그 EMA 는 안 바뀐다)
+  const s = v._t1532SwIn || 0, z = v._t1532BzIn || 0;
+  if (s > 0) { v._swordMadeToday = (v._swordMadeToday || 0) + s; v._t1344BzT = (v._t1344BzT || 0) + z; }
+  v._t1532SwIn = 0; v._t1532BzIn = 0;
+}
+function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 오늘 판 무기는 판 누계로 · 무기를 내놓고 들어온 몫(어제 끝 m)만큼 내놓은 날 · 오늘 끝 몫을 내일 몫으로 · 오늘 판 칸은 늘 0
+  const m = v._t1532M || 0, out = v._t1532OutT || 0;
+  if (out > 0) v._t1532Sold = (v._t1532Sold || 0) + out;
+  if (m > 0) v._t1532Held = (v._t1532Held || 0) + m;
+  v._t1532M = Math.min(1, t1532Unsold(v));
+  v._t1532OutT = 0;
 }
 function derivedInputTarget(v, r) {
   // 재료가 없어 작업을 못 해도 도구 결손의 실제 레시피 투입은 수요다(숯 파생수요와 같은 문).
@@ -19940,8 +20056,9 @@ function smithTarget(v) {
   //   병기고 목표(N×MELEE_ARMORY_PC) — 전사 실수요를 넘어 마을 청동검 재고(청동 무기 0.2/명 목표의 공급원). 청동 자격 아니면(철만) 전사 커버리지만.
   const N0 = v.npcs.length || 1;
   const _swordStock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);
-  const _armoryTarget = hasBronze ? N0 * MELEE_ARMORY_PC : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 청동 자격=병기고, 철만=전사 커버리지
-  const local = craftLaborTarget(_swordStock, _armoryTarget, 0.5 * WEAPON_LABOR_MULT, { buffer: 1.0, catchup: 40, decay: DECAY_MELEE_MAINT, minStock: 2 });   // ★S3 무기 노동 3배 → dailyOut≈0.17. 근접검 병기고 기준(활 제외).
+  const _armoryTarget = hasBronze ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : N0 * MELEE_ARMORY_PC) : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 청동 자격=병기고, 철만=전사 커버리지 · ★[T1449] 크기 팔
+  //   ★[T1449] 값 켬 · 청동 자격 — 병기고(근접검 전부)는 석공 몫이다(대장장이 자리 = 아래 값 자리 · 수출 · 제련). 철만 마을 · 끔 = 종전 그대로.
+  const local = (T1449_ARMORY_WORTH && hasBronze) ? 0 : craftLaborTarget(_swordStock, _armoryTarget, 0.5 * WEAPON_LABOR_MULT, { buffer: 1.0, catchup: 40, decay: DECAY_MELEE_MAINT, minStock: 2 });   // ★S3 무기 노동 3배 → dailyOut≈0.17. 근접검 병기고 기준(활 제외).
   // ★S2 비교우위(광산=청동검): 구리 잉여 마을은 대장장이 1명이 청동검을 *수출용*으로 소량 제작 → 교역 특산(광산=청동검).
   //   과잉 방지: 무기 재고가 얇을 때만(수출로 빠져나가야 재개) + 인구 3% 상한. 청동검은 희소 위세 교역재로 유지.
   const N = v.npcs.length || 1;
@@ -19963,7 +20080,8 @@ function smithTarget(v) {
   // ★[T1344] 켬 · 잘 먹는 청동 마을 — 청동 몫(병기고 × 45 %)이 청동 근접검으로 비면 대장장이 자리가 선다(종전 목표와 큰 쪽 · 같은 노동 식 · 같은 두 수).
   //   석검이 병기고를 채워 종전 목표(근접검 전부)가 0 인 마을에서만 갈린다(모듈 머리 `T1344_BRONZE_STOCK`). 끔 = 0(큰 쪽에 0 — 앞 두 항은 0 이상이라 종전 값).
   //   청동을 부을 주석이 있는 마을만(석공 청동 우선권 `_bronzeNow` 의 그 문턱 0.12 — 주석 없는 구리 마을은 청동 몫을 못 채운다 · 주조 문도 그 배합은 종전 곳간으로 잰다)
-  const _t1344L = (T1344_BRONZE_STOCK && hasBronze && (v.storage.tin || 0) >= 0.12 && (T1385_POOR || _foodSecF(v) > MELEE_ARMORY_SECF))   // ★[T1385] ㉱ 켬 = 굶는 마을도 · ㉮ 켬 = 병기고 전체(끔 = 종전 글자)
+  const _t1344L = T1449_ARMORY_WORTH ? t1449SmithSlots(v, hasBronze)   // ★[T1449] 켬 = 청동 자리는 값 자리(아래 `t1449SmithSlots` — 쥘 사람 빈 자리 · 값이 남을 때만) · 끔 = 아래 종전 글자
+    : (T1344_BRONZE_STOCK && hasBronze && (v.storage.tin || 0) >= 0.12 && (T1385_POOR || _foodSecF(v) > MELEE_ARMORY_SECF))   // ★[T1385] ㉱ 켬 = 굶는 마을도 · ㉮ 켬 = 병기고 전체(끔 = 종전 글자)
     ? craftLaborTarget(_t1344BronzeStock(v), N0 * MELEE_ARMORY_PC * T1385_FRAC, 0.5 * WEAPON_LABOR_MULT, { buffer: 1.0, catchup: 40, decay: DECAY_MELEE_MAINT, minStock: 2 }) : 0;
   return Math.max(local, exportSmiths, _t1344L) + smeltTarget(v);
 }
@@ -21622,6 +21740,8 @@ module.exports = { T1545_JOB_SCALE, t1545Stat, t1545Hunger,   // ★[T1545]
   //   _trySmelt·smeltTarget 은 하네스(scripts/test-oremix.js)가 실제 제련을 돌려 보려고 노출한다.
   oreMixOf, foldOreMix, _trySmelt, smeltTarget,
   derivedInputTarget,   // ★[2026-08-02f ①-2] 구리 파생 투입수요 — v2 가 가격 target 에 얹는다(단일 진실)
+  T1449_ARMORY_WORTH, T1449_ARMORY_BUY, T1449_ARMORY_SIZE, t1449SwordWorth, t1449ChampSlots, t1449ArmoryTarget, t1449SmithSlots, _t1449CastWorth, _t1449Hand, _t1449R,   // ★[T1449] 값 주조 · 사 모으는 문 · 병기고 크기(하네스 · 계측 · v2 가 같은 함수를 부른다 · 사본 0)
+  T1532_CAST_SOLD, t1532Unsold, t1532SellWait, t1532Pw, t1532Sold, t1532In, t1532Moved, _t1532F, _t1532Take, _t1532Held,   // ★[T1532] 수출 주조는 팔릴 것만(끔 기본 · 읽기 · v2 교역 훅 · 하네스)
   T1333_ALLOY_ORDER, T1333_EXPORT_CAST, COPPER_DERIV_ON, _t1333ExportCast,   // ★[T1333] 합금 발주 · 수출 주조 손잡이(끔 기본) · 구리 파생 손잡이(읽기) · 수출 주조 판정(하네스가 정본을 직접 부른다)
   T1333_WS_INPUT, t1333WsFree,   // ★[T1333 ④] 생산 투입재 인구 몫 상한 밖(실험 · 끔 기본) — v2 상한 줄이 부른다
   T1344_BRONZE_STOCK, _t1344BronzeStock, _t1344Mix, _foodSecF, _meltSearch, _oppPrice,   // ★[T1344] 청동 몫 곳간(끔 기본) · 하네스 · 관찰기가 정본 함수를 직접 부른다(읽기 · ⑥ 은 뺀 배합)
@@ -23584,6 +23704,7 @@ function _t1136Arrive(world, c, t) {
     if (qs > 0) {
       const g = x.cum[x.sold];
       if (it.res === 'ore' && v1.foldOreMix) v1.foldOreMix(B, B.storage.ore || 0, qs, v1.oreMixOf(A));
+      if (v1.T1532_CAST_SOLD) v1.t1532Moved(A, B, it.res, qs);   // ★[T1532] 바구니 판 몫도 같은 문
       if (_LOTH) { if (qs < x.q - 1e-9 && _LOTH.unloadPart) _LOTH.unloadPart(c, 'b:' + it.res, B, it.res, qs); else _LOTH.unload(c, 'b:' + it.res, B, it.res, qs); }
       B.storage[it.res] = (B.storage[it.res] || 0) + qs;
       if (_LOTH) _LOTH.clearIn(B, it.res);
@@ -23604,6 +23725,7 @@ function _t1136Arrive(world, c, t) {
     _t1157Fund(B, r, n);
     if (_LOTH) _LOTH.capBegin(B, r);
     B.storage[r] = (B.storage[r] || 0) - n;
+    if (v1.T1532_CAST_SOLD) v1.t1532Sold(B, r, n);   // ★[T1532] 바구니 받아 올 짐 — 판 마을(B)은 이때
     if (_LOTH) _LOTH.cargo(c, 'r:' + r, _LOTH.capEnd(B, r));
     B.treasury._cash = (B.treasury._cash || 0) + cost * TAU;
     spent += cost * (1 + TAU); kgRet += n * items[i].kg;
@@ -23941,6 +24063,7 @@ function* tickTradeV2Steps(world, day) {
         if (r === 'weapon') aTarget = Math.max(2, (((a.v.counts && a.v.counts.warrior) || 0) + ((a.v.counts && a.v.counts.hunter) || 0)) * 1.3);
         else if (r === 'armor') aTarget = Math.max(1, ((a.v.counts && a.v.counts.warrior) || 0) * 1.3);
         if (!(v1.T1398_BRONZE_BAND && r === 'weapon') && (a.v.storage[r] || 0) >= aTarget * WEAPON_RETURN_GLUT_MULT) continue;   // ★return-glut-cap: 무기는 사용자×1.3×배수 넘으면 안 실어옴(청동검 소량 수입). 그 외 극단 글럿 차단
+        if (_t1449NoBuy(a.v, r)) continue;   // ★[T1449 사 모으는 문] 켬 · 묶음 = 받는 마을의 칼 값(`t1449SwordWorth`)이 0 이면 안 싣는다(상한 되살림 0 · 끔 = 안 선다)
         const bStock = v1.seedReserveAvail(b.v, r);   // ★[T692] 되사 갈 수 있는 곳간 = 곳간 − 시딩 비축(끔 = 종전)
         const bSubs = (SUBSISTENCE_PER_NPC[r] || 0) * b.v.npcs.length;
         const bTarget = Math.max(bSubs * _t1419Sub(b.v, r, 'depart'), b.v.npcs.length * 0.3 * _orePart(r));
@@ -24317,6 +24440,10 @@ function _caravanArrive(world, c, day) {
     }
     _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pricesFrom, pTo);
 }
+// ★★[T1449 2026-11-23] 사 모으는 문 — 묶음(T1398)이 무기 되실음 상한을 걷은 자리에 **상한을 되살리지 않고** 받는 마을의 같은 값 함수를 읽는다:
+//   `T1449_ARMORY_BUY`(`'1'` 만 · 끔 기본 · 묶음 `T1398_BRONZE_BAND` 켬 위에서만) = 받는 마을의 근접검 한 자루 값(economy-sim `t1449SwordWorth(v, 'sword')` — 제 마을이 칼을 만드는 그 목표가 찰 때까지만 값)이
+//   0 이면 무기를 안 싣는다. 실려 온 칼은 받는 장부에서 석검으로 섞인다(`_t1344Mix` — 오늘 부은 청동 몫만 청동) — 그래서 석검 한 자루의 값으로 잰다.
+function _t1449NoBuy(av, r) { return r === 'weapon' && v1.T1449_ARMORY_BUY && v1.T1398_BRONZE_BAND && !!av && !(v1.t1449SwordWorth(av, 'sword').worth > 0); }
 // ★★[T1136] 귀환 마을 글럿 — 종전 `_caravanTrade` 안 닫개(`_returnGlutted`)를 **이름만 올렸다**(값 무변 · 바구니가 받아 올 짐에 같은 함수를 부른다 · 사본 0).
 function _returnGluttedV2(from, r) {
   const _fromN = from.npcs.length || 1;
@@ -24325,6 +24452,7 @@ function _returnGluttedV2(from, r) {
   // ★무기·갑옷은 자본재 — 목표=사용자(전사+사냥꾼)×1.3(활 포함). 일반칙(N×0.5)은 전사 적은 마을서 과대 → 무기 과잉비축 허용하던 원인.
   if (r === 'weapon') target = Math.max(2, ((from.counts && from.counts.warrior || 0) + (from.counts && from.counts.hunter || 0)) * 1.3);
   else if (r === 'armor') target = Math.max(1, (from.counts && from.counts.warrior || 0) * 1.3);
+  if (_t1449NoBuy(from, r)) return true;   // ★[T1449] 켬 · 묶음 = 받는 마을 칼 값 0 → 안 싣는다(끔 = 안 선다 · 아래 줄 종전 글자 그대로)
   return !(v1.T1398_BRONZE_BAND && r === 'weapon') && (from.storage[r] || 0) >= target * WEAPON_RETURN_GLUT_MULT;
 }
 // ★★[T707] 매도·매수·복귀 — 종전 `_caravanArrive` 의 "평소" 몸통을 **글자 그대로** 이름만 올렸다.
@@ -24338,6 +24466,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     // ★★[2026-08-02b] 원석이면 **출발 마을의 조성**을 함께 싣는다 — 광석은 실어 와도 그 광석이다.
     //   폴드는 재고 가산 **전**에(기존 재고량이 가중치라 순서가 의미를 갖는다).
     if (c.giveRes === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, deliveredGive, v1.oreMixOf(c.from));
+    if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes, deliveredGive);   // ★[T1532] 켬 — 무기면 판 마을 오늘 판 낱개 · 받는 마을 든 청동(끔 = 무동작)
     if (_LOTH) _LOTH.unload(c, 'give', c.to, c.giveRes, deliveredGive);   // ★[T732] 짐 레코드째(끄면 무동작)
     c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;
     if (_LOTH) _LOTH.clearIn(c.to, c.giveRes);
@@ -24350,6 +24479,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       _gross2 = _impactSellV2(c.to, c.giveRes2, _delivered2);
       if (T784_CARGO_AGE) _gross2 *= _t784Arrive(c, c.giveRes2, day);   // ★[T784]
       if (c.giveRes2 === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, _delivered2, v1.oreMixOf(c.from));
+      if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes2, _delivered2);   // ★[T1532] 둘째 화물도 같은 문
       if (_LOTH) _LOTH.unload(c, 'give2', c.to, c.giveRes2, _delivered2);   // ★[T732]
       c.to.storage[c.giveRes2] = (c.to.storage[c.giveRes2] || 0) + _delivered2;
       if (_LOTH) _LOTH.clearIn(c.to, c.giveRes2);
@@ -24441,6 +24571,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));   // ★[T692] 비축은 안 판다(끔 = 0 → 종전)
       if (_LOTH) _LOTH.capBegin(c.to, returnRes);   // ★[T732] 되사 온 레코드를 짐에
       c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;
+      if (v1.T1532_CAST_SOLD) v1.t1532Sold(c.to, returnRes, _buy.qty);   // ★[T1532] 되사 가는 짐 — 판 마을(도착지)은 값을 받은 이때 넘긴 것으로 센다
       if (_LOTH) _LOTH.cargo(c, 'ret', _LOTH.capEnd(c.to, returnRes));
       c.to.treasury._cash = (c.to.treasury._cash || 0) + _buy.cost * TAU;
       c._returningRes = returnRes;
@@ -24493,6 +24624,7 @@ function _t1030Settled(world, c) {
 function _homeDepositV2(c, res, received, slot, unsold) {   // unsold(바구니 · 안 판 짐) = 종전 빈손 귀환(`c._abandoned`)과 같은 뜻 — 세금 · 수입 셈 0(종전 부름은 이 인자가 없다 = 종전 그대로)
   // ★귀환 화물이 원석이면 **매입처(c.to)의 조성**을 싣고 온다(위와 같은 규약)
   if (res === 'ore' && v1.foldOreMix) v1.foldOreMix(c.from, c.from.storage.ore || 0, received, v1.oreMixOf(c.to));
+  if (v1.T1532_CAST_SOLD && !(c._abandoned || unsold)) v1.t1532In(c.from, res, received, c.to);   // ★[T1532] 사 온 짐이 집에 닿았다 — 든 청동(매입처 몫 · 안 판 짐 · 빈손 귀환은 무동작)
   if (_LOTH) _LOTH.unload(c, slot, c.from, res, received);   // ★[T732] 짐 레코드째(약탈로 준 몫은 비율대로)
   c.from.storage[res] = (c.from.storage[res] || 0) + received;
   if (_LOTH) _LOTH.clearIn(c.from, res);
@@ -25048,6 +25180,7 @@ function netExportValue(world, from, res, room) {
     const pTo = (px(b)[res] || 0) * FORWARD_PRICE_MARGIN_NEV;
     if (!(pTo > 0)) continue;
     if (room && !(_t1313Room(b, res) > 0)) continue;   // ★[T1313 ⓑ] 빈자리 갈래 — 다 찬 이웃은 안 산다(끔 · 종전 갈래 = 이 줄 무동작)
+    if (_t1449NoBuy(b, res)) continue;   // ★[T1449 사 모으는 문] 켬 · 묶음 — 칼 값이 0 인 이웃은 안 산다(수출 주조가 읽는 순수출가도 받는 마을의 같은 값 함수 · 끔 = 무동작)
     const banditX0 = world.banditRouteRisk ? (world.banditRouteRisk(from, b) || 0) : 0;
     const raidProb = Math.min(RAID_MAX, RAID_BASE + banditX0 + (dist / 100) * (world.raidPer100 || RAID_PER_100));
     let expectedLossRatio = raidProb * 0.5;
@@ -25070,6 +25203,13 @@ function netExportValue(world, from, res, room) {
 // =============================================================================
 // 7. main
 // =============================================================================
+//   ★[T1532] 그 마을이 오늘 내놓은 무기 낱개(수출 후보 `_exportCandidatesV2` 의 무기 칸 — 곳간 − 유보 · 문턱 밑이면 0 · 읽기만 · 마을 칸 0) — v1 수출 주조의
+//     겪은 날(`_t1532Held`)이 이 함수로 "무기를 내놓은 날"만 센다(세계 함수 `t1532OfferFn` · 켬만 단다 · `_t1333CanExport` 와 같은 부름).
+function t1532Offered(v) {
+  if (!v || !v.npcs || !v.npcs.length) return 0;
+  for (const c of _exportCandidatesV2({ v }, Math.max(1, v.npcs.length))) if (c.res === 'weapon') return c.surplus;
+  return 0;
+}
 //   ★[T1333 ⓐ] 그 마을이 오늘 내보낼 수 있는 재화(수출 후보 `_exportCandidatesV2` — 읽기만 · 마을-날마다 한 번 셈 · 마을 칸 0)
 const _t1333Exp = new WeakMap();
 function _t1333CanExport(v, res) {
@@ -25089,7 +25229,8 @@ function _attachNetExportFnV2(world) {   // ★줄 글자 그대로(test-t1333-a
 function attachWorldFnsV2(world, which) {
   if (!which || which === 'price') _attachPriceFnV2(world);
   if (!which || which === 'netExport') _attachNetExportFnV2(world);
-  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다 · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
+  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다
+  if (!which && v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 되살린 세계에도 — 무기를 내놓은 날(켬만 · 끔 = 칸 없음) · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
   return world;
 }
 function createWorldV2(opts = {}) {
@@ -25105,6 +25246,7 @@ function createWorldV2(opts = {}) {
   //     (랩 날 30: 쥔 마을 셋 대장장이 주조비 0.05 ~ 0.38 → 1.9 ~ 2.8 · 석공 0.3 ~ 0.8). 끔 = 앞 항 거짓 = 종전 함수 그대로.
   attachWorldFnsV2(world, 'netExport');
   if (v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[T1407 ㉡] 켬만 — 수식 세계 광부의 원석 값(쓸 곳 + 팔 곳 · 위 `t1407OreWorth`) · 끔 = 칸 없음(종전)
+  if (v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 켬만 — 수출 주조가 겪은 날로 세는 "무기를 내놓은 날"(위 `t1532Offered`) · 끔 = 칸 없음(종전)
   // 직업 전환 빈도 21일 — 변동 줄여 안정성 ↑. (30일로 늘리니 반응 느려 기근↑→crisis-mode↑ 역효과 확인, 21 유지)
   world.autoSwitchInterval = 21;
   return world;
@@ -25336,6 +25478,7 @@ module.exports = {
   computeShadowPrices,
   t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
+  t1532Offered,   // ★[T1532] 오늘 내놓은 무기(하네스)
   netExportValue, FORWARD_PRICE_MARGIN_NEV,   // ★배합↔교역 통합(2026-08-02c) — 하네스가 산술을 직접 재게 노출
   haulMul, HORSE_HAUL_MUL, TRANSPORT_COST_PER_1000,   // ★말 사역(2026-08-02e ⑥) — 시대 전/후 비트 동일 검증용
   computeVillageStats,

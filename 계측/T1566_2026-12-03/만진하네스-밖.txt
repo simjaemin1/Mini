@@ -1,0 +1,25 @@
+test-cargo-age 0 123s | === 45건 중 PASS 45 · FAIL 0 ===
+test-donate 0 19s | === 42건 중 PASS 42 · FAIL 0 ===
+test-events 0 163s | === 305건 중 PASS 305 · FAIL 0 ===
+test-granary-age 0 37s | === 31건 중 PASS 31 · FAIL 0 ===
+test-granary-item 0 13s | === 42건 중 PASS 42 · FAIL 0 ===
+test-granary-rot 0 12s | === 28건 중 PASS 28 · FAIL 0 ===
+test-hall-units 0 18s | === 23건 중 PASS 23 · FAIL 0 ===
+test-harness-lint 0 102s | === 102건 중 PASS 102 · FAIL 0 ===
+test-lab-diverge-ctl 124 900s | 시한 초과(브랜치 · main 둘 다 900초에 같은 자리 ② 띠 대조 판 셋) — 판정 못 함
+test-lab-stone 0 186s | === T299 둘째 화물 기본 끔(정정) 포함: 통과 133 · 실패
+test-member-open 0 24s | === 55/0 ===
+test-moment-lot 1 57s | === 107건 중 PASS 106 · FAIL 1 === | main 에서도 같은 ✗ 1건(⑨①② 곳간 입구 줄) = 이미 있던 것
+test-onboarding 0 78s | === PASS 38 / FAIL 0 ===  (총 78초)
+test-t1128-kcal-tidy 0 6s | === 24건 중 PASS 24 · FAIL 0 ===
+test-t1132-hall-view 0 11s | === 18건 중 PASS 18 · FAIL 0 ===
+test-t1347-fetch 0 67s | === 30/30 ✓ (미끼 10/10) ===
+test-t1353-onb-on-prep 0 22s | === 15건 중 PASS 15 · FAIL 0 ===
+test-t1416-hunt-body2 0 165s | 13 통과 · 0 실패
+test-t1420-eq 0 17s | 7 통과 · 0 실패
+test-t1426-eq-bind 0 21s | 10 통과 · 0 실패
+test-t1457-no-k-death 0 73s | 12 통과 · 0 실패
+test-t1468-lab-land 0 53s | [T1468] 11/0 · 52초
+test-t1528-body-first 0 5s | PASS 18 FAIL 0
+test-t1545-job-scale 0 113s | 결과: 10 통과 · 0 실패
+test-war-world 0 204s | 결과: 191 통과 / 0 실패

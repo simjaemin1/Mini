@@ -1,0 +1,4 @@
+# 옛 코드 빨강 — 하네스 = 9f04077f3 · 제품(server sim public lab) = 2e3d51230 · 시한 600초
+빨강 ○ | test-cast-sold.js | RC=1 · ✓ 1 · ✗ 21 | ✗ K 손잡이 — '1' 만 켬 {"on":{"sold":false,"band":true,"buy":false},"truth":{"sold":false,"band":true,"buy":false},"zero":{"sold":false,"band":true,"bu
+빨강 ○ | test-armory-worth.js | RC=1 · ✓ 2 · ✗ 26 | ✗ K 손잡이 — '1' 만 켬 {"on":{"worth":false,"buy":false,"size":false,"band":true},"truth":{"worth":false,"buy":false,"size":false,"band":true},"zero":{
+# 합: 빨강 2 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
