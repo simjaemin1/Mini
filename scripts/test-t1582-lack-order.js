@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 // @regress
 // @bait 2
-// === scripts/test-t1582-lack-order.js — 켬(T1529_WELCOME_BOX)의 `lack` 차례 · 청크마다 한 통 · 쪽지 앞 · 깨어날 자리 미리 보냄 · 되돌림 · 끔 [T1582 · S2] ====================
+// === scripts/test-t1582-lack-order.js — 켬(T1529_WELCOME_BOX)의 `lack` 차례 · 이어 붙인 통 · 쪽지 앞 · 깨어날 자리 미리 보냄 · 되돌림 · 끔 [T1582 · S2] ====================
 //
 // ★무엇을 재나 — T1582: 켬에서 둘레 밖 켜진 먼 마을로 한 번에 옮겨지면(되살아남 · 순간 이동) 새 둘레의 `lack` 이 `buildings_spawn` 한 묶음으로 **쪽지 뒤에** 갔다.
 //   이 하네스는 서버 판(ws 클라 · 브라우저 없음 · 마을 켠 한반도 · 임시 DB 에 길 심음)에서 보내는 **차례**를 잰다(받은 쪽지마다 도착 번호 · 시각을 적는다):
-//   Ⓐ 켬(`T1529_WELCOME_BOX=1` · 기본 T1582) — 관측 소켓 둘이 먼 마을 청크를 켜 둔 채 접속한 사람이 그 안으로 `teleport_debug`:
-//      1 `buildings_spawn` 마다 청크 정확히 하나 · 2 그리기 상자(`T1582_NEAR` = 1,900 px 체비쇼프) 안 청크 + 둘레 길이 전부 "🌀 텔레포트" 쪽지 **앞** ·
+//   Ⓐ 켬(`T1529_WELCOME_BOX=1` · 기본 T1582 · 작은 세계라 `T1125_BIG=8192`) — 관측 소켓 둘이 먼 마을 청크를 켜 둔 채 접속한 사람이 그 안으로 `teleport_debug`:
+//      1 이어 붙인 통 — 한 청크가 두 통에 안 갈라지고 · 같은 id 두 번 0 · 통 도착 차례 · 통 안 건물 차례로 청크 차례를 이으면 상자 안 L1 → 상자 밖 L1 · 마지막 두 통(쪽지 앞 마지막 · 밖 마지막)만 빼고 통 글자 ≥ `T1125_BIG` · 2 그리기 상자(`T1582_NEAR` = 1,900 px 체비쇼프) 안 청크 + 둘레 길이 전부 "🌀 텔레포트" 쪽지 **앞** ·
 //      3 상자 안 청크는 L1 거리 차례(같으면 키 차례) · 4 상자 밖 청크는 쪽지 **뒤** · 틱마다 한 통(두 통 사이 `tick` ≥ 1) · L1 차례 ·
 //      5 다 받은 건물 id = 통째 소켓(`t1453full=1`)의 그 청크 건물 id(빠짐 0) · 같은 id 두 번 0.
 //   Ⓑ 같은 서버 · 진짜 죽음 길 — 깨어날 자리의 `lack`(그 마을은 관측 소켓이 켜 둠 · 접속한 몸은 먼 야생): 쓰러짐 → `respawn_choice`(포기) → `down_wake` →
-//      깨어남까지 틱마다 청크 하나씩 **미리** 간다(`player_respawn` 보다 1초 넘게 앞 · 그 뒤로 0).
+//      깨어남까지 틱마다 한 통씩(이어 붙인 통) **미리** 간다(`player_respawn` 보다 1초 넘게 앞 · 그 뒤로 0).
 //   Ⓒ 되돌림(`T1582_LACK_ORDER=0`) — Ⓐ 와 같은 순간 이동: 새 둘레 `lack` 이 쪽지 **뒤** 한 통(T1553 그대로 · 길도 뒤).
 //   Ⓓ 끔(`T1529_WELCOME_BOX` env 없음) — 길은 쪽지 **뒤**(옛 차례 · `_t1582Jump` 무동작) · 쪽지와 사이에 `buildings_spawn` 0.
 //   Ⓔ 글자 약속 — 서버 `T1582_NEAR = 1500 + 400` · 클라 `TILE_RENDER_RADIUS = 1500` · `T1446_BPAD = 400`.
 //   미끼 둘(이 파일 안 · 바꾼 자리 정확히 1 · 사본은 존 아이 프리로드가 컴파일 직전 글자를 바꾼다 — 파일 무변):
 //      ① 끔에서 다른 사본(`T1582_LACK_ORDER` 가 `T1493_ROAD_BOX` 를 봐 끔에서도 켜짐) → Ⓓ "길은 쪽지 뒤" 빨강
 //      ② 미리 보냄을 안 부르는 사본(`_t1453ViewTick` 의 `_t1582Pre` 줄 뺌) → Ⓑ "player_respawn 보다 1초 앞 · 그 뒤 0" 빨강
-// ★자명 통과 금지 — 도착한 `lack` 청크 ≥ 3 · 상자 안 ≥ 2 · 밖 ≥ 1 · 심은 길 > 0 · 미리 보낸 청크 ≥ 3 · 미끼마다 어느 단언이 빨강인지 센다.
+// ★자명 통과 금지 — 도착한 `lack` 청크 ≥ 3 · 상자 안 ≥ 2 · 밖 ≥ 1 · 상자 안 통 ≥ 2 · 밖 통 ≥ 2 · 심은 길 > 0 · 미리 보낸 청크 ≥ 3 · 미끼마다 어느 단언이 빨강인지 센다.
 // 실행: node scripts/test-t1582-lack-order.js   (존 기동 다섯 · 약 8분)
 'use strict';
 if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트(central · hanbando)
@@ -37,6 +37,7 @@ const RSRC = fs.readFileSync(path.join(ROOT, 'public', 'client', '34-m-renderloo
 const CS = +((fs.readFileSync(path.join(ROOT, 'server', 'chunk.js'), 'utf8').match(/const CHUNK_SIZE = (\d+);/) || [])[1] || 0);   // 청크 px(정본 글자)
 const NEAR = +((ZSRC.match(/const T1582_NEAR = (\d+) \+ (\d+);/) || [])[1] || 0) + +((ZSRC.match(/const T1582_NEAR = (\d+) \+ (\d+);/) || [])[2] || 0);   // 상자 반 폭 px(정본 글자)
 const WD = fs.mkdtempSync(path.join(os.tmpdir(), 't1582-'));
+const BIG = 8192;   // 작은 세계(목적지 건물 724채 · 약 140 KB)라 압축 문턱(`T1125_BIG` 기본 65,536)이면 통이 한두 개 — 통이 여럿 나오게 Ⓐ · Ⓑ 판에만 낮춘다
 const NC = CS / 32, W = Math.ceil(Z.zoneWidth / 32), H = Math.ceil(Z.zoneHeight / 32);
 const KNOBS = ['T1448_ROAD_GRID', 'T1493_ROAD_BOX', 'T1529_WELCOME_BOX', 'T1453_VIEW_SEND', 'T1163_WELCOME_SIG', 'T1582_LACK_ORDER'];
 
@@ -111,7 +112,7 @@ function sock(q, ping) {
     const str = String(d); let m; try { m = JSON.parse(str); } catch (e) { return; }
     const e = { i: S.log.length, t: Date.now(), type: m.type };
     if (m.type === 'welcome' && !S.wel) { S.wel = m; S.pid = m.pid || null; S.token = m.guestToken || null; for (const b of m.buildings || []) S.held.add(b.id); e.n = (m.buildings || []).length; }
-    else if (m.type === 'buildings_spawn') { e.cks = new Set(); e.ids = []; for (const b of m.buildings || []) { e.cks.add(bck(b)); e.ids.push(b.id); if (S.held.has(b.id)) S.dup++; S.held.add(b.id); } }
+    else if (m.type === 'buildings_spawn') { e.len = str.length; e.cks = new Set(); e.ids = []; for (const b of m.buildings || []) { e.cks.add(bck(b)); e.ids.push(b.id); if (S.held.has(b.id)) S.dup++; S.held.add(b.id); } }
     else if (m.type === 'road_cells') { e.n = (m.cells || []).length / 3; e.cks = new Set(); const c = m.cells || []; for (let j = 0; j < c.length; j += 3) e.cks.add(Math.floor(c[j] / NC) + '_' + Math.floor(c[j + 1] / NC)); }
     else if (m.type === 'notice') e.text = m.text;
     else if (m.type === 'player_respawn') e.rpid = m.pid;
@@ -151,13 +152,15 @@ async function runTele(env, bait, opts) {
   const [vx, vy] = vpx(FARV.v), O1 = sock(`observer=1&vx=${vx}&vy=${vy}`);
   await O1.ready; await sleep(3500);
   const F1 = sock('name=t1582f1&t1453full=1'); await F1.ready; await sleep(500);
-  const cnt1 = byChunk(F1.wel.buildings || []); F1.close();
+  const cnt1 = byChunk(F1.wel.buildings || []), sz1 = new Map(); for (const b of F1.wel.buildings || []) sz1.set(bck(b), (sz1.get(bck(b)) || 0) + J(b).length + 1); F1.close();
   //   순간 이동 자리 고르기 — 상자(±2)에 든 건물 청크 중 상자 안(≤ 1,900) · 밖(> 1,900)이 같이 있게(청크 모서리에서 10 px · 1,014 px 에 선다)
   let best = null;
   for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) for (const fx of [10, CS - 10]) for (const fy of [10, CS - 10]) {
     const gx = FARV.c[0] + dx, gy = FARV.c[1] + dy, x = gx * CS + fx, y = gy * CS + fy; if (!free9(x, y)) continue;
-    let near = 0, far = 0; for (const k of boxKeys(x, y)) if (cnt1.has(k)) { if (dist(x, y, k).ch <= NEAR) near++; else far++; }
-    const sc = (near >= 2 && far >= 1 ? 1000 : 0) + Math.min(near, 6) * 10 + Math.min(far, 6);
+    const nl = [], fl = []; for (const k of boxKeys(x, y)) if (cnt1.has(k)) { const e = dist(x, y, k); (e.ch <= NEAR ? nl : fl).push(e); }
+    const pack = (l) => { let n = 0, len = 0; for (const e of l.sort(cmp)) { len += sz1.get(e.k); if (len >= BIG) { n++; len = 0; } } return n + (len ? 1 : 0); };   // 서버가 이어 붙이는 같은 셈(통 수)
+    const near = nl.length, far = fl.length, nm = pack(nl), fm = pack(fl);
+    const sc = (near >= 2 && far >= 1 ? 500 : 0) + (nm >= 2 && fm >= 2 ? 500 : 0) + Math.min(near, 6) * 10 + Math.min(far, 6);
     if (!best || sc > best.sc) best = { x, y, gx, gy, sc };
   }
   R.cands = best && best.sc;
@@ -199,20 +202,26 @@ const sortedK = (list) => list.slice().sort(cmp).map((e) => e.k);
 // Ⓐ 단언 모음 — 미끼가 쓰는 같은 판정(아이디 · 통과 · 글)
 function judgeA(R) {
   const J2 = []; const add = (id, c, m, d) => J2.push({ id, c: !!c, m, d });
-  const D = digest(R), nI = D.nIdx;
-  const nearBefore = D.nearA.filter((x) => x.at >= 0 && x.at < nI).length, farAfter = D.farA.filter((x) => x.at > nI).length;
-  add('pre', !R.why && R.arrived && nI >= 0 && R.cWelIn === 0 && D.near.length >= 2 && D.far.length >= 1 && D.exp.length >= 3 && D.roadBefore + D.roadAfter > 0 && R.seeded > 1000,
-    '[전제] 순간 이동이 됐고 · 접속 때 목적지 상자 건물 0(전부 lack) · lack 청크 ≥ 3(상자 안 ≥ 2 · 밖 ≥ 1) · 심은 길이 왔다', R.why || `lack 청크 ${D.exp.length} (안 ${D.near.length} · 밖 ${D.far.length}) · 길 칸 ${D.roadBefore + D.roadAfter} · 접속 때 가진 ${R.cWelIn} · 자리 점수 ${R.cands}`);
-  add('one', D.allOne && D.bs.length >= D.exp.length, 'Ⓐ ★1 `buildings_spawn` 마다 청크 정확히 하나(청크마다 한 통 · 한 묶음 아님)', `통 ${D.bs.length} · 한 청크 통 ${D.bs.filter((m) => m.cks.size === 1).length}`);
-  add('beforeNote', D.near.length >= 2 && nearBefore === D.near.length && D.roadBefore > 0 && D.roadAfter === 0, 'Ⓐ ★2 상자 안(≤ 1,900 px) lack 청크 전부 + 둘레 길이 "텔레포트" 쪽지 앞', `쪽지 앞 안 청크 ${nearBefore}/${D.near.length} · 길 앞 ${D.roadBefore} · 뒤 ${D.roadAfter}`);
-  add('nearOrder', D.near.length >= 2 && J(seqOf(D.nearA.filter((x) => x.at >= 0))) === J(sortedK(D.near)), 'Ⓐ ★3 상자 안 청크는 L1 거리 차례(같으면 키 차례)', `받은 ${seqOf(D.nearA).join(' ')}`);
-  const fa = D.farA.filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
-  let tickOk = fa.length >= 1; for (let j = 1; j < fa.length; j++) if (D.ticksBetween(fa[j - 1].at, fa[j].at) < 1) tickOk = false;
-  add('farAfter', D.far.length >= 1 && farAfter === D.far.length && J(seqOf(D.farA)) === J(sortedK(D.far)) && tickOk, 'Ⓐ ★4 상자 밖 청크는 쪽지 뒤 · 틱마다 한 통(두 통 사이 `tick` ≥ 1) · L1 차례', `쪽지 뒤 밖 청크 ${farAfter}/${D.far.length} · 틱 간격 ${tickOk}`);
+  const D = digest(R), nI = D.nIdx, nT = D.M[nI] ? D.M[nI].i : -1;
+  const nearM = D.bs.filter((m) => m.i < nT), farM = D.bs.filter((m) => m.i > nT);   // 쪽지 앞 통 · 뒤 통(도착 차례)
+  const flat = (ms) => { const o = []; for (const m of ms) for (const k of m.cks) if (!o.includes(k)) o.push(k); return o; };   // 통 도착 차례 · 통 안 건물 차례로 청크가 처음 나온 차례
+  const seen = new Map(); for (const m of D.bs) for (const k of m.cks) seen.set(k, (seen.get(k) || 0) + 1);
+  const split = [...seen.values()].filter((n) => n > 1).length;
+  const lens = (ms) => ms.map((m) => m.len);
+  const big = D.bs.filter((m) => !(m === nearM[nearM.length - 1] || m === farM[farM.length - 1])).every((m) => m.len >= BIG);   // 쪽지 앞 마지막 통 · 밖 마지막 통만 작을 수 있다
+  const nearB = D.near.length >= 2 && D.nearA.every((x) => x.at >= 0 && D.M[x.at].i < nT), farB = D.far.length >= 1 && D.farA.every((x) => x.at >= 0 && D.M[x.at].i > nT);
+  add('pre', !R.why && R.arrived && nI >= 0 && R.cWelIn === 0 && D.near.length >= 2 && D.far.length >= 1 && D.exp.length >= 3 && D.roadBefore + D.roadAfter > 0 && R.seeded > 1000 && nearM.length >= 2 && farM.length >= 2,
+    '[전제] 순간 이동이 됐고 · 접속 때 목적지 상자 건물 0(전부 lack) · lack 청크 ≥ 3(상자 안 ≥ 2 · 밖 ≥ 1) · 심은 길이 왔다 · 상자 안 통 ≥ 2 · 상자 밖 통 ≥ 2(빈 통과 금지)', R.why || `lack 청크 ${D.exp.length} (안 ${D.near.length} · 밖 ${D.far.length}) · 통 안 ${nearM.length} 밖 ${farM.length} · 길 칸 ${D.roadBefore + D.roadAfter} · 접속 때 가진 ${R.cWelIn} · 자리 점수 ${R.cands}`);
+  add('one', D.bs.length > 0 && split === 0 && R.dup === 0 && J(flat(D.bs)) === J(sortedK(D.near).concat(sortedK(D.far))) && big && D.exp.length >= 3,
+    `Ⓐ ★1 이어 붙인 통 — 청크가 두 통에 안 갈라지고(갈라진 ${split}) · 같은 id 두 번 0 · 통 차례대로 이으면 상자 안 L1 → 밖 L1 · 마지막 두 통 빼고 통 글자 ≥ ${BIG}`, `안 통 글자 ${lens(nearM).join('/')} · 밖 통 글자 ${lens(farM).join('/')} · 청크 차례 ${flat(D.bs).join(' ')}`);
+  add('beforeNote', nearB && D.roadBefore > 0 && D.roadAfter === 0, 'Ⓐ ★2 상자 안(≤ 1,900 px) lack 청크 전부 + 둘레 길이 "텔레포트" 쪽지 앞', `쪽지 앞 안 통 ${nearM.length} · 길 앞 ${D.roadBefore} · 뒤 ${D.roadAfter}`);
+  add('nearOrder', nearB && J(flat(nearM)) === J(sortedK(D.near)), 'Ⓐ ★3 상자 안 청크는 (통 도착 차례 · 통 안 건물 차례로) L1 거리 차례(같으면 키 차례)', `받은 ${flat(nearM).join(' ')}`);
+  let tickOk = farM.length >= 2; for (let j = 1; j < farM.length; j++) if (D.ticksBetween(D.M.indexOf(farM[j - 1]), D.M.indexOf(farM[j])) < 1) tickOk = false;
+  add('farAfter', farB && J(flat(farM)) === J(sortedK(D.far)) && tickOk, 'Ⓐ ★4 상자 밖 청크는 쪽지 뒤 · 틱마다 한 통(두 통 사이 `tick` ≥ 1) · L1 차례', `쪽지 뒤 밖 통 ${farM.length} · 틱 간격 ${tickOk}`);
   const want = new Map(); for (const e of D.exp) want.set(e.k, new Set(R.F.cnt.get(e.k)));
   let miss = 0; for (const [, ids] of want) for (const id of ids) if (!R.held.has(id)) miss++;
   add('same', miss === 0 && R.dup === 0 && D.exp.length >= 3, 'Ⓐ ★5 다 받은 건물 = 통째 소켓의 그 청크 건물(빠짐 0) · 같은 id 두 번 0', `빠짐 ${miss} · 겹침 ${R.dup} · 목적지 건물 ${[...want.values()].reduce((s, x) => s + x.size, 0)}`);
-  return { J2, D };
+  return { J2, D, nearM, farM };
 }
 
 // ── Ⓑ 판 — 깨어날 자리 미리 보냄 ────────────────────────────────────────────────────────
@@ -237,7 +246,7 @@ async function runWake(O) {   // O: { sock 이 쓸 서버 환경은 호출 쪽�
   R.wake = wake; if (!wake) { R.why = 'down_wake 없음'; B.close(); O3.close(); return R; }
   let resp = null; for (let k = 0; k < 250 && !resp; k++) { await sleep(100); resp = B.log.slice(mark).find((m) => m.type === 'player_respawn' && m.rpid === B.pid) || null; }
   R.resp = resp; await sleep(1000);
-  R.msgs = B.log.slice(); R.mark = mark; B.close(); O3.close();
+  R.msgs = B.log.slice(); R.mark = mark; R.dup = B.dup; B.close(); O3.close();
   return R;
 }
 function judgeB(R) {
@@ -254,8 +263,10 @@ function judgeB(R) {
   add('all', N.length >= 3 && got1.length === N.length, 'Ⓑ ★깨어날 자리 상자 안 lack 청크가 전부 왔다', `${got1.length}/${N.length}`);
   add('lead', N.length >= 3 && preAfterWake.length === N.length && lead >= 1, 'Ⓑ ★그 청크가 전부 `down_wake` 뒤 · `player_respawn` 보다 1초 넘게 앞서(미리 보냄)', `미리 ${preAfterWake.length}/${N.length} · 마지막이 깨어남보다 ${lead.toFixed(1)}초 앞`);
   add('none', afterResp.length === 0 && N.length >= 3, 'Ⓑ ★`player_respawn` 뒤에 그 청크 0(깨어나며 보낼 건물이 없다)', `뒤 ${afterResp.length}`);
-  add('one', M.filter((m) => m.type === 'buildings_spawn').every((m) => m.cks.size === 1), 'Ⓑ 받은 `buildings_spawn` 마다 청크 하나', '');
-  return { J2, N, lead };
+  const seenB = new Map(); for (const m of M) if (m.type === 'buildings_spawn') for (const k of m.cks) seenB.set(k, (seenB.get(k) || 0) + 1);
+  const splitB = [...seenB.values()].filter((n) => n > 1).length, preMsgs = new Set(preAfterWake.map((x) => x.at));
+  add('one', splitB === 0 && R.dup === 0 && preMsgs.size >= 1, 'Ⓑ 받은 `buildings_spawn` 에서 청크가 두 통에 안 갈라진다 · 같은 id 두 번 0', `갈라진 ${splitB} · 겹침 ${R.dup} · 미리 보낸 통 ${preMsgs.size} (글자 ${[...preMsgs].map((i) => M[i].len).join('/')})`);
+  return { J2, N, lead, nMsgs: preMsgs.size };
 }
 
 // ── Ⓒ · Ⓓ 풀이 ──────────────────────────────────────────────────────────────────────
@@ -279,7 +290,7 @@ function judgeD(R) {
 const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m, x.d); };
 
 (async () => {
-  say('\n=== T1582 — 켬 `lack` 차례 · 청크마다 한 통 · 쪽지 앞 · 깨어날 자리 미리 보냄 · 되돌림 · 끔 ===');
+  say('\n=== T1582 — 켬 `lack` 차례 · 이어 붙인 통 · 쪽지 앞 · 깨어날 자리 미리 보냄 · 되돌림 · 끔 ===');
   const nearN = NEAR; say(`  자: 청크 ${CS} px · 상자 반 폭 ${nearN} px · 먼 마을 ${FARV && FARV.v.name} (청크 ${FARV && FARV.c}) · 야생 자리 ${WILD && [WILD.x, WILD.y]} · 심을 길 ${SEEDROWS.length}칸`);
   ok(CS === 1024 && NEAR === 1900 && FARV && WILD && SEEDROWS.length > 1000, '[전제] 자의 수는 정본 글자에서 · 먼 마을 · 야생 자리 · 심을 길을 골랐다', `${CS} · ${NEAR} · ${!!FARV} · ${!!WILD} · ${SEEDROWS.length}`);
   // Ⓔ 글자 약속
@@ -290,13 +301,13 @@ const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m,
   try {
     // Ⓐ + Ⓑ — 같은 서버
     say('\nⒶ 켬 순간 이동 · Ⓑ 깨어날 자리 미리 보냄 — `T1529_WELCOME_BOX=1`(같은 서버 · 쓰러짐 픽스처 켬)');
-    const envAB = { T1529_WELCOME_BOX: '1', E2E_GIVE: '1', DOWN_WAKE_GAMEMIN: '8', T88_WAKE_DIST: '0', BODY_EXTREME_HP_HUNGER: '600', BODY_EXTREME_HP_THIRST: '600', DOWN_RESCUE_WINDOW_MS: '60000' };
+    const envAB = { T1529_WELCOME_BOX: '1', E2E_GIVE: '1', DOWN_WAKE_GAMEMIN: '8', T88_WAKE_DIST: '0', T1125_BIG: String(BIG), BODY_EXTREME_HP_HUNGER: '600', BODY_EXTREME_HP_THIRST: '600', DOWN_RESCUE_WINDOW_MS: '60000' };
     const t0 = Date.now();
     const A = await runTele(envAB, null, {});
     const JA = judgeA(A); report('A', JA.J2);
-    say(`  · [Ⓐ 수치] lack 청크 ${JA.D.exp.length} = 안 ${JA.D.near.length} + 밖 ${JA.D.far.length} · 쪽지 앞 안 ${JA.D.nearA.filter((x) => x.at >= 0 && x.at < JA.D.nIdx).length}/${JA.D.near.length} · 통 ${JA.D.bs.length}`);
+    say(`  · [Ⓐ 수치] lack 청크 ${JA.D.exp.length} = 안 ${JA.D.near.length} + 밖 ${JA.D.far.length} · 통 안 ${JA.nearM.length} (글자 ${JA.nearM.map((m) => m.len).join('/')}) · 밖 ${JA.farM.length} (글자 ${JA.farM.map((m) => m.len).join('/')})`);
     const Bq = await runWake(null); const JB = judgeB(Bq); report('B', JB.J2);
-    say(`  · [Ⓑ 수치] 미리 보낸 청크 ${JB.N ? JB.N.length : 0} · 마지막이 깨어남보다 ${JB.lead !== undefined ? JB.lead.toFixed(1) : '-'}초 앞  (${((Date.now() - t0) / 1000).toFixed(0)}초)`);
+    say(`  · [Ⓑ 수치] 미리 보낸 청크 ${JB.N ? JB.N.length : 0} · 통 ${JB.nMsgs} · 마지막이 깨어남보다 ${JB.lead !== undefined ? JB.lead.toFixed(1) : '-'}초 앞  (${((Date.now() - t0) / 1000).toFixed(0)}초)`);
     // Ⓒ 되돌림
     say('\nⒸ 되돌림 — `T1529_WELCOME_BOX=1` + `T1582_LACK_ORDER=0`');
     const C = await runTele({ T1529_WELCOME_BOX: '1', T1582_LACK_ORDER: '0' }, null, {}); report('C', judgeC(C).J2);
