@@ -119,6 +119,7 @@ function init(host) {
   if (!ENABLED) { console.log('[onboarding] ONB_ENABLE=0 — 온보딩 층 꺼짐(no-op)'); return false; }
   H = host || {};
   _ensureTable();
+  _arrLoad();   // ★[T1587] 적힌 도착 지점(없으면 빈 표 — 종전처럼 굽는다)
   _ready = true;
   // ★★★[성능 — 여기가 옳은 자리다] **부팅 때, 듣기 전에 굽는다.**
   //   `zone.js` 는 마을 시딩을 마친 **뒤**, `server.listen` **전**에 이 함수를 부른다.
@@ -132,7 +133,7 @@ function init(host) {
     const ta = list ? _terrainAdapter() : null;
     if (list && list.length && ta) {
       const t0 = Date.now();
-      for (const v of list) { if (!_arrCache.has(v.id)) { const a = _arrivalFor(v, list, ta); if (a) _arrCache.set(v.id, a); } }
+      for (const v of list) { if (!_arrCache.has(v.id)) { const a = _arrGet(v, list, ta); if (a) _arrCache.set(v.id, a); } }   // ★[T1587] 적힌 것 먼저
       _arrDone = true;
       const m = _arrCache;
       console.log(`[${H.ZONE_ID || 'zone'}] 🛶 도착 지점 ${m.size}곳 산출(부팅) — ${Date.now() - t0}ms`
@@ -175,7 +176,7 @@ function _warmStep(list, ta, i, t0) {
   }
   const v = list[i];
   const t1 = Date.now();
-  try { if (!_arrCache.has(v.id)) { const a = _arrivalFor(v, list, ta); if (a) _arrCache.set(v.id, a); } } catch (e) {}
+  try { if (!_arrCache.has(v.id)) { const a = _arrGet(v, list, ta); if (a) _arrCache.set(v.id, a); } } catch (e) {}   // ★[T1587] 적힌 것 먼저
   // ★★쓴 시간의 `WARM_DUTY` 배를 쉰다 — 이 배경 작업이 **틱을 굶기지 않게**.
   //   `setImmediate` 로 이어 붙이면 "양보"는 하지만 CPU 는 거의 100% 다(그게 79초 굶주림의 정체다).
   const gap = Math.max(CFG.WARM_MIN_GAP, Math.min(CFG.WARM_MAX_GAP, (Date.now() - t1) * CFG.WARM_DUTY));
@@ -204,6 +205,7 @@ function _ensureTable() {
       updated_at INTEGER
     )`);
   } catch (e) { console.error('[onboarding] 테이블 생성 실패:', e.message); }
+  try { d.exec(`CREATE TABLE IF NOT EXISTS onboarding_arrival (vid INTEGER PRIMARY KEY, a TEXT NOT NULL)`); } catch (e) { console.error('[onboarding] 도착 지점 테이블 생성 실패:', e.message); }   // ★[T1587] 아래 `_arrSaved`
 }
 const _BLANK = () => ({ start_vid: null, first_item: null, first_done: 0, contrib: 0, lot_ok: 0, hooked: 0, day: -1, day_deliv: 0, day_fish: 0, arrived: 0 });
 const _cache = new Map();     // playerId → row (쓰기 즉시 DB 반영 — 대본 상태는 작다)
@@ -252,6 +254,38 @@ function _save(playerId, s) {
 //   ⓕ **마을 중심까지 실제로 걸어갈 수 있는지** BFS 로 확인한다(못 가면 ⓓ의 다음 후보)
 let _arrCache = new Map();    // vid → { cx, cy, x, y, kind, faceX, faceY, gateCx, gateCy } — ★굽는 동안 **부분**일 수 있다
 let _arrDone = false;
+// ★★[T1587 2026-12-03 · 버그 고침 · 새 손잡이 0] **도착 지점은 한 번 구우면 세계의 것이다 — 껐다 켜도 다시 굽지 않는다.**
+//   왜: 도착 지점은 굽는 그 순간의 영토 테두리(`clientVillages` `b`)로 정해진다. 종전엔 메모리에만 있어서 부팅 때마다 **그날의 영토**로 다시
+//   구웠고, 안 끈 세계는 첫 부팅(0날 영토)의 값을 끝까지 쓴다. 그래서 껐다 켠 세계는 도착 지점이 다르고(시드 1020 · 40날에 끊으면 51곳 중 24곳),
+//   쉼터는 도착 지점에서 가까운 칸부터 고르므로(`pickShelterSpot`) 60날 쉼터 백필에서 7마을의 쉼터 자리가 갈렸다(→ 63날 사냥터 · 65날 집 칸).
+//   라이브는 배포할 때마다 이 일을 겪는다. ⇒ 구운 값을 DB(`onboarding_arrival` · vid → 원값 JSON)에 적고, 부팅은 적힌 것을 먼저 쓴다.
+//   · 안 끈 세계: 구울 때 적기만 한다(읽는 일 0 · 값 · 차례 그대로 = 기준선 같음).
+//   · 옛 DB 첫 부팅: 표가 비었다 → 종전처럼 굽고 적는다(그 한 번은 종전과 같은 값).
+//   · 지도가 바뀐 배포: 적힌 칸이 지금 지형에서 막혔으면 그 마을만 다시 굽는다(`_arrOk`). 같은 지도에서 구운 값은 늘 통행 칸이다(ⓓ 나선).
+//   · 마을이 새로 서면(`noteVillage`) 그 한 곳을 굽고 적는다. 사라진 마을의 줄은 남아도 무해하다(목록에 있는 vid 만 묻는다).
+let _arrSaved = null;         // vid → 적힌 원값(부팅 때 한 번 읽는다 · 쓰면 지운다)
+function _arrLoad() {
+  _arrSaved = new Map();
+  const d = _db(); if (!d) return;
+  try { for (const r of d.prepare('SELECT vid, a FROM onboarding_arrival').all()) { try { _arrSaved.set(r.vid | 0, JSON.parse(r.a)); } catch (e) {} } } catch (e) {}
+}
+function _arrOk(a, ta) {
+  if (!a || !Number.isFinite(a.cx) || !Number.isFinite(a.cy)) return false;
+  try { return !(ta && ta.isBlocked && ta.isBlocked(a.cx | 0, a.cy | 0)); } catch (e) { return true; }
+}
+function _arrPut(vid, a) {
+  const d = _db(); if (!d || !a) return;
+  try { d.prepare('INSERT OR REPLACE INTO onboarding_arrival (vid, a) VALUES (?, ?)').run(vid | 0, JSON.stringify(a)); } catch (e) {}
+}
+//   마을 하나 — 적힌 것이 있고 쓸 만하면 그것, 아니면 굽고 적는다(굽는 자리 넷 · init · _warmStep · arrivalOf · noteVillage 가 이 한 문을 부른다).
+function _arrGet(v, list, ta) {
+  const k = v.id | 0;
+  if (_arrSaved && _arrSaved.has(k)) { const s = _arrSaved.get(k); _arrSaved.delete(k); if (_arrOk(s, ta)) { _arrStat.loaded++; return s; } _arrStat.stale++; }
+  const a = _arrivalFor(v, list, ta);
+  if (a) { _arrPut(k, a); _arrStat.baked++; }
+  return a;
+}
+const _arrStat = { loaded: 0, baked: 0, stale: 0 };
 
 function _terrainAdapter() {
   if (H._ta) return H._ta;
@@ -486,7 +520,7 @@ function arrivalOf(vid) {
   if (!list || !ta) return null;
   const v = list.find((x) => x.id === k);
   if (!v) return null;
-  const a = _arrivalFor(v, list, ta);
+  const a = _arrGet(v, list, ta);   // ★[T1587] 적힌 것 먼저
   if (a) _arrCache.set(k, a);
   return a || null;
 }
@@ -505,7 +539,7 @@ function noteVillage(vid) {
   const v = list.find((x) => x.id === k);
   if (!v) return null;                      // 아직 페이로드에 안 올라왔다 — 다음에 부르면 된다
   let a = null;
-  try { a = _arrivalFor(v, list, ta); } catch (e) { a = null; }
+  try { a = _arrGet(v, list, ta); } catch (e) { a = null; }   // ★[T1587] 적힌 것 먼저
   if (a) _arrCache.set(k, a);
   return a;
 }
@@ -1066,6 +1100,7 @@ module.exports = {
   // ★하네스용 — **정본을 그대로 내준다**(하네스가 산출을 다시 짜면 사본이다)
   __probe: { computeArrivals: _computeArrivals, terrainAdapter: _terrainAdapter, boundaryCells: _boundaryCells,
     reaches: _reaches, save: _save, blank: _BLANK, cache: _cache, SZ,
+    arrStat: () => Object.assign({}, _arrStat, { saved: _arrSaved ? _arrSaved.size : null }),   // ★[T1587] 도착 지점 — 읽은 것 · 구운 것 · 지형이 막아 다시 구운 것(하네스 읽기만)
     // ★하네스가 **실지도로 조립한** 도착 지점 표를 그대로 꽂는다 — 그래야 아래 권리·구역 판정이
     //   라이브와 **같은 함수**를 밟는다(하네스가 판정을 다시 짜면 그게 사본이다).
     setArrivals: (m) => { _arrCache = m; _arrDone = true; return _arrCache.size; },
