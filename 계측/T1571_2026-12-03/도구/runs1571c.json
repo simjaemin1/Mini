@@ -1,0 +1,14 @@
+[
+ {
+  "tag": "ON_n100",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1536_DECAY_REST": "2"
+  },
+  "nudge": 100
+ }
+]

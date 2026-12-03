@@ -1,0 +1,3689 @@
+{
+ "spread": {
+  "0": 0,
+  "1": 0,
+  "3": 2,
+  "7": 8,
+  "15": 50,
+  "30": 51,
+  "60": 51,
+  "100": 51,
+  "400": 51
+ },
+ "spreadNoPrice": {
+  "0": 0,
+  "1": 0,
+  "3": 1,
+  "7": 6,
+  "15": 31,
+  "30": 51,
+  "60": 51,
+  "100": 51,
+  "400": 51
+ },
+ "land": {
+  "names_land": [
+   "광산1",
+   "광산2",
+   "광산4",
+   "어촌1",
+   "광산5",
+   "광산6",
+   "광산7",
+   "임업1",
+   "어촌11",
+   "어촌14"
+  ],
+  "names_d0": [],
+  "d0NotLand": [],
+  "landNotD0": [
+   "광산1",
+   "광산2",
+   "광산4",
+   "어촌1",
+   "광산5",
+   "광산6",
+   "광산7",
+   "임업1",
+   "어촌11",
+   "어촌14"
+  ],
+  "rootCount": 10
+ },
+ "firstDiff": {
+  "광산1": {
+   "day": 5,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 5,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "광산2": {
+   "day": 7,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 11,
+   "colsNoPrice": [
+    "나무"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "광산3": {
+   "day": 9,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 10,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "광산4": {
+   "day": 7,
+   "cols": [
+    "구리",
+    "행복",
+    "값표"
+   ],
+   "dayNoPrice": 7,
+   "colsNoPrice": [
+    "구리",
+    "행복"
+   ],
+   "silverGoldPriceDay": 7
+  },
+  "어촌1": {
+   "day": 8,
+   "cols": [
+    "사람",
+    "나무",
+    "주석",
+    "구리",
+    "직업6",
+    "직업칸",
+    "값표",
+    "이주"
+   ],
+   "dayNoPrice": 8,
+   "colsNoPrice": [
+    "사람",
+    "나무",
+    "주석",
+    "구리",
+    "직업6",
+    "직업칸",
+    "이주"
+   ],
+   "silverGoldPriceDay": 8
+  },
+  "광산5": {
+   "day": 8,
+   "cols": [
+    "주석",
+    "구리",
+    "값표"
+   ],
+   "dayNoPrice": 8,
+   "colsNoPrice": [
+    "주석",
+    "구리"
+   ],
+   "silverGoldPriceDay": 8
+  },
+  "광산6": {
+   "day": 10,
+   "cols": [
+    "구리",
+    "근접검",
+    "거둔",
+    "값표",
+    "교역"
+   ],
+   "dayNoPrice": 10,
+   "colsNoPrice": [
+    "구리",
+    "근접검",
+    "거둔",
+    "교역"
+   ],
+   "silverGoldPriceDay": 10
+  },
+  "광산7": {
+   "day": 11,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 11,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 14
+  },
+  "어촌2": {
+   "day": 10,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 12,
+   "colsNoPrice": [
+    "먹을것",
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "임업1": {
+   "day": 9,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 11,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "임업2": {
+   "day": 8,
+   "cols": [
+    "주석",
+    "구리",
+    "값표"
+   ],
+   "dayNoPrice": 8,
+   "colsNoPrice": [
+    "주석",
+    "구리"
+   ],
+   "silverGoldPriceDay": 8
+  },
+  "임업3": {
+   "day": 7,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 7,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌1": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 15,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "임업4": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 12,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "임업5": {
+   "day": 10,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 20,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌3": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 17,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "임업6": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 13,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌2": {
+   "day": 9,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 9,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌3": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 15,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌4": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 17,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌4": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌5": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 13,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌5": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 15,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌6": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 15,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌7": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌8": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 16,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌9": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌10": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 17,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌11": {
+   "day": 2,
+   "cols": [
+    "거둔",
+    "값표"
+   ],
+   "dayNoPrice": 2,
+   "colsNoPrice": [
+    "거둔"
+   ],
+   "silverGoldPriceDay": 6
+  },
+  "어촌12": {
+   "day": 7,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 7,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌13": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 17,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "어촌14": {
+   "day": 3,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 8,
+   "colsNoPrice": [
+    "나무"
+   ],
+   "silverGoldPriceDay": 8
+  },
+  "어촌15": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 17,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌6": {
+   "day": 14,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 14
+  },
+  "어촌16": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 25,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌7": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌8": {
+   "day": 11,
+   "cols": [
+    "값표",
+    "교역"
+   ],
+   "dayNoPrice": 11,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌9": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌10": {
+   "day": 16,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 19,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": null
+  },
+  "농촌11": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 13,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌12": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 13,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌13": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌14": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌15": {
+   "day": 8,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 18,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌16": {
+   "day": 13,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 13,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 14
+  },
+  "농촌17": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 16,
+   "colsNoPrice": [
+    "나무",
+    "행복",
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  },
+  "농촌18": {
+   "day": 12,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 17,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌19": {
+   "day": 7,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 7,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌20": {
+   "day": 13,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 13,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 14
+  },
+  "농촌21": {
+   "day": 9,
+   "cols": [
+    "교역"
+   ],
+   "dayNoPrice": 9,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 12
+  },
+  "농촌22": {
+   "day": 11,
+   "cols": [
+    "값표"
+   ],
+   "dayNoPrice": 15,
+   "colsNoPrice": [
+    "교역"
+   ],
+   "silverGoldPriceDay": 11
+  }
+ },
+ "silver": {
+  "villagesWithSilverGoldDiff": 50,
+  "minDay": 6,
+  "medianDay": 11,
+  "firstDiffIsPriceOnly": 35
+ },
+ "focus": {
+  "농촌11": {
+   "전체(값표 포함)": {
+    "day": 12,
+    "cols": [
+     "값표"
+    ],
+    "vals": {
+     "값표": {
+      "kind": "값 다름",
+      "keys": [
+       [
+        "silver",
+        55.982,
+        58.287
+       ]
+      ]
+     }
+    },
+    "onlyOld": [],
+    "onlyNew": [],
+    "chain": [
+     {
+      "v": "농촌11",
+      "firstDiff": 12,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 9,
+       "u": "어촌12",
+       "desc": "교역 농촌11→어촌12 wheat 13.14 (되받음 meat 6.93)",
+       "run": "both"
+      }
+     },
+     {
+      "v": "어촌12",
+      "firstDiff": 7,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 7,
+       "u": "어촌11",
+       "desc": "교역 어촌12→어촌11 meat 8.12 (되받음 shrimp 8.56)",
+       "run": "옛"
+      }
+     },
+     {
+      "v": "어촌11",
+      "firstDiff": 2,
+      "root": true,
+      "none": false,
+      "via": null
+     }
+    ]
+   },
+   "값표 뺀(실물)": {
+    "day": 13,
+    "cols": [
+     "교역"
+    ],
+    "vals": {},
+    "onlyOld": [
+     "교역 농촌11→어촌12 rice 13.53 p(0.92/734.25) 되받음 shrimp 16.38"
+    ],
+    "onlyNew": [
+     "교역 농촌11→어촌12 rice 13.53 p(0.92/734.25) 되받음 seaweed 10.29"
+    ],
+    "chain": [
+     {
+      "v": "농촌11",
+      "firstDiff": 13,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 9,
+       "u": "어촌12",
+       "desc": "교역 농촌11→어촌12 wheat 13.14 (되받음 meat 6.93)",
+       "run": "both"
+      }
+     },
+     {
+      "v": "어촌12",
+      "firstDiff": 7,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 7,
+       "u": "어촌11",
+       "desc": "교역 어촌12→어촌11 meat 8.12 (되받음 shrimp 8.56)",
+       "run": "옛"
+      }
+     },
+     {
+      "v": "어촌11",
+      "firstDiff": 2,
+      "root": true,
+      "none": false,
+      "via": null
+     }
+    ]
+   }
+  },
+  "농촌21": {
+   "전체(값표 포함)": {
+    "day": 9,
+    "cols": [
+     "교역"
+    ],
+    "vals": {},
+    "onlyOld": [
+     "교역 농촌19→농촌21 fish 57.76 p(0.07/0.55) 되받음 hemp 1.65"
+    ],
+    "onlyNew": [
+     "교역 농촌19→농촌21 fish 57.74 p(0.07/0.55) 되받음 hemp 1.65"
+    ],
+    "chain": [
+     {
+      "v": "농촌21",
+      "firstDiff": 9,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 9,
+       "u": "농촌19",
+       "desc": "교역 농촌19→농촌21 fish 57.76 (되보냄 hemp 1.65)",
+       "run": "옛"
+      }
+     },
+     {
+      "v": "농촌19",
+      "firstDiff": 7,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 7,
+       "u": "어촌11",
+       "desc": "교역 어촌11→농촌19 fish 18.97 (되보냄 rice 0.3)",
+       "run": "옛"
+      }
+     },
+     {
+      "v": "어촌11",
+      "firstDiff": 2,
+      "root": true,
+      "none": false,
+      "via": null
+     }
+    ]
+   },
+   "값표 뺀(실물)": {
+    "day": 9,
+    "cols": [
+     "교역"
+    ],
+    "vals": {},
+    "onlyOld": [
+     "교역 농촌19→농촌21 fish 57.76 p(0.07/0.55) 되받음 hemp 1.65"
+    ],
+    "onlyNew": [
+     "교역 농촌19→농촌21 fish 57.74 p(0.07/0.55) 되받음 hemp 1.65"
+    ],
+    "chain": [
+     {
+      "v": "농촌21",
+      "firstDiff": 9,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 9,
+       "u": "농촌19",
+       "desc": "교역 농촌19→농촌21 fish 57.76 (되보냄 hemp 1.65)",
+       "run": "옛"
+      }
+     },
+     {
+      "v": "농촌19",
+      "firstDiff": 7,
+      "root": false,
+      "none": false,
+      "via": {
+       "day": 7,
+       "u": "어촌11",
+       "desc": "교역 어촌11→농촌19 fish 18.97 (되보냄 rice 0.3)",
+       "run": "옛"
+      }
+     },
+     {
+      "v": "어촌11",
+      "firstDiff": 2,
+      "root": true,
+      "none": false,
+      "via": null
+     }
+    ]
+   }
+  }
+ },
+ "replay": {
+  "old": {
+   "unresolvedVD": 5837,
+   "inconsistentVD": 0
+  },
+  "new": {
+   "unresolvedVD": 5034,
+   "inconsistentVD": 0
+  }
+ },
+ "people": {
+  "농촌11": {
+   "0–30": {
+    "born": [
+     18,
+     18
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     26,
+     26
+    ]
+   },
+   "31–60": {
+    "born": [
+     27,
+     26
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     53,
+     52
+    ]
+   },
+   "61–120": {
+    "born": [
+     6,
+     26
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     59,
+     78
+    ]
+   },
+   "121–180": {
+    "born": [
+     0,
+     25
+    ],
+    "arrived": [
+     0,
+     7
+    ],
+    "arrTop": [
+     "-",
+     "어촌2 4, 임업2 2, 임업6 1"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     6
+    ],
+    "goneNever": [
+     0,
+     6
+    ],
+    "endPop": [
+     59,
+     104
+    ]
+   },
+   "181–270": {
+    "born": [
+     0,
+     11
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     6,
+     13
+    ],
+    "goneNever": [
+     6,
+     13
+    ],
+    "endPop": [
+     53,
+     102
+    ]
+   },
+   "271–400": {
+    "born": [
+     0,
+     36
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     72
+    ],
+    "leaveTop": [
+     "-",
+     "어촌6 36, 광산6 29, 농촌22 4"
+    ],
+    "gone": [
+     0,
+     134
+    ],
+    "goneNever": [
+     0,
+     62
+    ],
+    "endPop": [
+     53,
+     4
+    ]
+   },
+   "topSenders": [
+    {
+     "from": "어촌2",
+     "new": 4,
+     "old": 0
+    },
+    {
+     "from": "임업2",
+     "new": 2,
+     "old": 0
+    },
+    {
+     "from": "임업6",
+     "new": 1,
+     "old": 0
+    }
+   ]
+  },
+  "농촌21": {
+   "0–30": {
+    "born": [
+     16,
+     17
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     24,
+     25
+    ]
+   },
+   "31–60": {
+    "born": [
+     7,
+     16
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     31,
+     41
+    ]
+   },
+   "61–120": {
+    "born": [
+     17,
+     25
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     48,
+     66
+    ]
+   },
+   "121–180": {
+    "born": [
+     0,
+     16
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     48,
+     82
+    ]
+   },
+   "181–270": {
+    "born": [
+     0,
+     10
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     48,
+     92
+    ]
+   },
+   "271–400": {
+    "born": [
+     0,
+     28
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     39
+    ],
+    "leaveTop": [
+     "-",
+     "농촌22 17, 임업3 13, 어촌6 8"
+    ],
+    "gone": [
+     0,
+     76
+    ],
+    "goneNever": [
+     0,
+     37
+    ],
+    "endPop": [
+     48,
+     44
+    ]
+   },
+   "topSenders": []
+  },
+  "광산5": {
+   "0–30": {
+    "born": [
+     13,
+     13
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     21,
+     21
+    ]
+   },
+   "31–60": {
+    "born": [
+     1,
+     0
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     22,
+     21
+    ]
+   },
+   "61–120": {
+    "born": [
+     0,
+     15
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     22,
+     36
+    ]
+   },
+   "121–180": {
+    "born": [
+     2,
+     33
+    ],
+    "arrived": [
+     0,
+     0
+    ],
+    "arrTop": [
+     "-",
+     "-"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     0,
+     0
+    ],
+    "goneNever": [
+     0,
+     0
+    ],
+    "endPop": [
+     24,
+     69
+    ]
+   },
+   "181–270": {
+    "born": [
+     0,
+     4
+    ],
+    "arrived": [
+     0,
+     4
+    ],
+    "arrTop": [
+     "-",
+     "임업2 2, 어촌2 2"
+    ],
+    "left": [
+     0,
+     0
+    ],
+    "leaveTop": [
+     "-",
+     "-"
+    ],
+    "gone": [
+     1,
+     1
+    ],
+    "goneNever": [
+     1,
+     1
+    ],
+    "endPop": [
+     23,
+     76
+    ]
+   },
+   "271–400": {
+    "born": [
+     0,
+     0
+    ],
+    "arrived": [
+     0,
+     6
+    ],
+    "arrTop": [
+     "-",
+     "임업2 6"
+    ],
+    "left": [
+     0,
+     1
+    ],
+    "leaveTop": [
+     "-",
+     "임업2 1"
+    ],
+    "gone": [
+     0,
+     7
+    ],
+    "goneNever": [
+     0,
+     7
+    ],
+    "endPop": [
+     23,
+     74
+    ]
+   },
+   "topSenders": [
+    {
+     "from": "임업2",
+     "new": 8,
+     "old": 0
+    },
+    {
+     "from": "어촌2",
+     "new": 2,
+     "old": 0
+    }
+   ]
+  }
+ },
+ "jobs": {
+  "농촌11": {
+   "byDay": {
+    "0": {
+     "old": {
+      "farmer": 8
+     },
+     "new": {
+      "farmer": 8
+     }
+    },
+    "30": {
+     "old": {
+      "farmer": 13,
+      "mason": 1,
+      "warrior": 1,
+      "lumberjack": 4,
+      "hunter": 3,
+      "fisher": 1,
+      "forager": 2,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 14,
+      "mason": 1,
+      "warrior": 1,
+      "tailor": 1,
+      "hunter": 3,
+      "fisher": 2,
+      "forager": 2,
+      "lumberjack": 2
+     }
+    },
+    "60": {
+     "old": {
+      "farmer": 43,
+      "mason": 1,
+      "warrior": 1,
+      "hunter": 3,
+      "forager": 2,
+      "lumberjack": 2,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 40,
+      "mason": 1,
+      "warrior": 1,
+      "tailor": 1,
+      "fisher": 2,
+      "forager": 3,
+      "hunter": 1,
+      "lumberjack": 3
+     }
+    },
+    "90": {
+     "old": {
+      "mason": 3,
+      "forager": 8,
+      "farmer": 41,
+      "warrior": 1,
+      "hunter": 3,
+      "lumberjack": 2,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 48,
+      "warrior": 1,
+      "tailor": 1,
+      "fisher": 2,
+      "forager": 4,
+      "hunter": 1,
+      "lumberjack": 3,
+      "mason": 3
+     }
+    },
+    "120": {
+     "old": {
+      "mason": 3,
+      "forager": 11,
+      "farmer": 38,
+      "warrior": 1,
+      "hunter": 3,
+      "lumberjack": 2,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 46,
+      "forager": 21,
+      "warrior": 1,
+      "tailor": 1,
+      "fisher": 2,
+      "hunter": 1,
+      "lumberjack": 3,
+      "mason": 3
+     }
+    },
+    "150": {
+     "old": {
+      "mason": 4,
+      "forager": 11,
+      "farmer": 35,
+      "warrior": 1,
+      "hunter": 3,
+      "lumberjack": 2,
+      "tailor": 1,
+      "fisher": 2
+     },
+     "new": {
+      "farmer": 46,
+      "forager": 27,
+      "warrior": 1,
+      "tailor": 1,
+      "fisher": 18,
+      "mason": 5
+     }
+    },
+    "200": {
+     "old": {
+      "farmer": 19,
+      "fisher": 26,
+      "forager": 10,
+      "mason": 3
+     },
+     "new": {
+      "farmer": 55,
+      "warrior": 1,
+      "forager": 23,
+      "fisher": 17,
+      "mason": 6
+     }
+    },
+    "250": {
+     "old": {
+      "fisher": 26,
+      "forager": 14,
+      "mason": 4,
+      "farmer": 9
+     },
+     "new": {
+      "farmer": 52,
+      "forager": 24,
+      "fisher": 23,
+      "mason": 8
+     }
+    },
+    "300": {
+     "old": {
+      "farmer": 44,
+      "fisher": 3,
+      "forager": 2,
+      "mason": 4
+     },
+     "new": {
+      "farmer": 53,
+      "fisher": 14,
+      "mason": 5,
+      "forager": 2
+     }
+    },
+    "400": {
+     "old": {
+      "mason": 4,
+      "forager": 12,
+      "farmer": 37
+     },
+     "new": {
+      "forager": 3,
+      "mason": 1
+     }
+    }
+   },
+   "changes": [
+    {
+     "iv": "0–30",
+     "old": 2,
+     "new": 2
+    },
+    {
+     "iv": "31–60",
+     "old": 3,
+     "new": 3
+    },
+    {
+     "iv": "61–120",
+     "old": 6,
+     "new": 4
+    },
+    {
+     "iv": "121–180",
+     "old": 59,
+     "new": 63
+    },
+    {
+     "iv": "181–270",
+     "old": 139,
+     "new": 180
+    },
+    {
+     "iv": "271–400",
+     "old": 80,
+     "new": 98
+    }
+   ],
+   "arr": {
+    "old": {},
+    "new": {
+     "미상": 2,
+     "farmer": 1,
+     "hunter": 2,
+     "fisher": 2
+    }
+   },
+   "born": {
+    "old": {
+     "mason": 2,
+     "warrior": 1,
+     "tailor": 2,
+     "hunter": 3,
+     "fisher": 1,
+     "lumberjack": 3,
+     "forager": 6,
+     "cook": 1,
+     "farmer": 32
+    },
+    "new": {
+     "mason": 10,
+     "warrior": 1,
+     "tailor": 1,
+     "hunter": 3,
+     "fisher": 19,
+     "lumberjack": 5,
+     "forager": 32,
+     "cook": 1,
+     "farmer": 70
+    }
+   }
+  },
+  "농촌21": {
+   "byDay": {
+    "0": {
+     "old": {
+      "hunter": 7
+     },
+     "new": {
+      "hunter": 7
+     }
+    },
+    "30": {
+     "old": {
+      "farmer": 12,
+      "mason": 1,
+      "warrior": 1,
+      "lumberjack": 2,
+      "hunter": 4,
+      "forager": 2,
+      "fisher": 1,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 13,
+      "mason": 1,
+      "warrior": 1,
+      "lumberjack": 2,
+      "hunter": 3,
+      "forager": 2,
+      "fisher": 2,
+      "tailor": 1
+     }
+    },
+    "60": {
+     "old": {
+      "farmer": 18,
+      "mason": 1,
+      "warrior": 1,
+      "lumberjack": 2,
+      "hunter": 4,
+      "forager": 3,
+      "tailor": 1,
+      "armorsmith": 1
+     },
+     "new": {
+      "farmer": 21,
+      "mason": 2,
+      "warrior": 1,
+      "lumberjack": 7,
+      "hunter": 3,
+      "forager": 4,
+      "tailor": 1,
+      "fisher": 1,
+      "armorsmith": 1
+     }
+    },
+    "90": {
+     "old": {
+      "lumberjack": 7,
+      "farmer": 17,
+      "mason": 1,
+      "warrior": 1,
+      "hunter": 4,
+      "forager": 5,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 28,
+      "mason": 2,
+      "warrior": 1,
+      "lumberjack": 13,
+      "forager": 9,
+      "hunter": 2,
+      "tailor": 2
+     }
+    },
+    "120": {
+     "old": {
+      "lumberjack": 7,
+      "farmer": 18,
+      "mason": 1,
+      "warrior": 1,
+      "fisher": 8,
+      "hunter": 3,
+      "forager": 9,
+      "tailor": 1
+     },
+     "new": {
+      "farmer": 27,
+      "mason": 3,
+      "warrior": 1,
+      "lumberjack": 12,
+      "forager": 17,
+      "fisher": 3,
+      "hunter": 1,
+      "tailor": 2
+     }
+    },
+    "150": {
+     "old": {
+      "lumberjack": 7,
+      "farmer": 17,
+      "mason": 3,
+      "warrior": 1,
+      "hunter": 3,
+      "forager": 9,
+      "tailor": 1,
+      "fisher": 7
+     },
+     "new": {
+      "farmer": 27,
+      "fisher": 10,
+      "warrior": 1,
+      "forager": 19,
+      "hunter": 1,
+      "lumberjack": 10,
+      "tailor": 2,
+      "mason": 4
+     }
+    },
+    "200": {
+     "old": {
+      "fisher": 24,
+      "forager": 8,
+      "mason": 3,
+      "farmer": 13
+     },
+     "new": {
+      "fisher": 35,
+      "farmer": 28,
+      "forager": 19,
+      "warrior": 1,
+      "mason": 4,
+      "tailor": 2
+     }
+    },
+    "250": {
+     "old": {
+      "fisher": 16,
+      "farmer": 17,
+      "mason": 4,
+      "forager": 11
+     },
+     "new": {
+      "fisher": 31,
+      "forager": 23,
+      "farmer": 32,
+      "mason": 6
+     }
+    },
+    "300": {
+     "old": {
+      "farmer": 29,
+      "forager": 2,
+      "fisher": 16,
+      "mason": 1
+     },
+     "new": {
+      "fisher": 29,
+      "farmer": 55,
+      "hunter": 4,
+      "forager": 2,
+      "mason": 2
+     }
+    },
+    "400": {
+     "old": {
+      "farmer": 37,
+      "forager": 8,
+      "mason": 3
+     },
+     "new": {
+      "farmer": 33,
+      "mason": 2,
+      "forager": 9
+     }
+    }
+   },
+   "changes": [
+    {
+     "iv": "0–30",
+     "old": 2,
+     "new": 2
+    },
+    {
+     "iv": "31–60",
+     "old": 1,
+     "new": 1
+    },
+    {
+     "iv": "61–120",
+     "old": 5,
+     "new": 6
+    },
+    {
+     "iv": "121–180",
+     "old": 44,
+     "new": 27
+    },
+    {
+     "iv": "181–270",
+     "old": 120,
+     "new": 180
+    },
+    {
+     "iv": "271–400",
+     "old": 92,
+     "new": 212
+    }
+   ],
+   "arr": {
+    "old": {},
+    "new": {}
+   },
+   "born": {
+    "old": {
+     "mason": 1,
+     "warrior": 1,
+     "tailor": 2,
+     "hunter": 4,
+     "forager": 9,
+     "farmer": 9,
+     "fisher": 8,
+     "cook": 1,
+     "lumberjack": 4,
+     "armorsmith": 1
+    },
+    "new": {
+     "mason": 9,
+     "warrior": 1,
+     "tailor": 3,
+     "hunter": 3,
+     "forager": 30,
+     "farmer": 39,
+     "fisher": 13,
+     "cook": 1,
+     "lumberjack": 12,
+     "armorsmith": 1
+    }
+   }
+  }
+ },
+ "store": {
+  "농촌11": {
+   "harvest150": {
+    "old": {
+     "got": 9715.210000000003,
+     "ate": 7429.960000000002,
+     "ratio": 1.3075723153287502
+    },
+    "new": {
+     "got": 12155.419999999995,
+     "ate": 8894.280000000002,
+     "ratio": 1.3666558732128955
+    }
+   },
+   "firstYear": {
+    "old": -3867.7600000000057,
+    "new": -1560.0599999999722
+   },
+   "floor옛": 183,
+   "zero옛": null,
+   "after옛": [
+    [
+     183,
+     "0",
+     59,
+     0,
+     0,
+     0
+    ],
+    [
+     193,
+     "0",
+     58,
+     0,
+     0,
+     1
+    ],
+    [
+     213,
+     "84",
+     58,
+     0,
+     0,
+     1
+    ],
+    [
+     243,
+     "496.7",
+     53,
+     5,
+     0,
+     1
+    ],
+    [
+     273,
+     "27.9",
+     53,
+     5,
+     0,
+     1
+    ],
+    [
+     333,
+     "1174.9",
+     53,
+     5,
+     0,
+     1
+    ],
+    [
+     400,
+     "611.9",
+     53,
+     5,
+     0,
+     1
+    ]
+   ],
+   "floor새": 184,
+   "zero새": null,
+   "after새": [
+    [
+     184,
+     "0",
+     103,
+     0,
+     0,
+     0
+    ],
+    [
+     194,
+     "0.1",
+     101,
+     0,
+     0,
+     0
+    ],
+    [
+     214,
+     "0",
+     104,
+     0,
+     0,
+     0
+    ],
+    [
+     244,
+     "0",
+     109,
+     0,
+     0,
+     0
+    ],
+    [
+     274,
+     "0",
+     101,
+     8,
+     0,
+     0
+    ],
+    [
+     334,
+     "0",
+     58,
+     12,
+     65,
+     0
+    ],
+    [
+     400,
+     "0",
+     4,
+     50,
+     112,
+     0
+    ]
+   ]
+  },
+  "농촌21": {
+   "harvest150": {
+    "old": {
+     "got": 7204.600000000003,
+     "ate": 5489.340000000005,
+     "ratio": 1.3124710803120223
+    },
+    "new": {
+     "got": 7989.68,
+     "ate": 7635.890000000003,
+     "ratio": 1.0463325165763253
+    }
+   },
+   "firstYear": {
+    "old": -1696.659999999989,
+    "new": -6306.639999999967
+   },
+   "floor옛": 186,
+   "zero옛": null,
+   "after옛": [
+    [
+     186,
+     "0",
+     48,
+     0,
+     0,
+     0
+    ],
+    [
+     196,
+     "0",
+     48,
+     0,
+     0,
+     0
+    ],
+    [
+     216,
+     "0",
+     48,
+     0,
+     0,
+     0
+    ],
+    [
+     246,
+     "62.2",
+     48,
+     0,
+     0,
+     0
+    ],
+    [
+     276,
+     "283.1",
+     48,
+     0,
+     0,
+     0
+    ],
+    [
+     336,
+     "610",
+     48,
+     0,
+     0,
+     0
+    ],
+    [
+     400,
+     "271.4",
+     48,
+     0,
+     0,
+     0
+    ]
+   ],
+   "floor새": 207,
+   "zero새": null,
+   "after새": [
+    [
+     207,
+     "0",
+     90,
+     0,
+     0,
+     0
+    ],
+    [
+     217,
+     "0",
+     92,
+     0,
+     0,
+     0
+    ],
+    [
+     237,
+     "0",
+     92,
+     0,
+     0,
+     0
+    ],
+    [
+     267,
+     "411.2",
+     92,
+     0,
+     0,
+     0
+    ],
+    [
+     297,
+     "197.9",
+     92,
+     0,
+     0,
+     0
+    ],
+    [
+     357,
+     "0",
+     81,
+     10,
+     0,
+     0
+    ],
+    [
+     400,
+     "0",
+     44,
+     28,
+     56,
+     0
+    ]
+   ]
+  }
+ },
+ "trade": {
+  "농촌11": {
+   "big": [
+    {
+     "key": "받음|bought|농촌12|food",
+     "old": 2492.78,
+     "new": 912.92
+    },
+    {
+     "key": "받음|bought|농촌1|meat",
+     "old": 1435.3300000000002,
+     "new": 0
+    },
+    {
+     "key": "받음|sent|농촌2|wood",
+     "old": 57.59,
+     "new": 1381.8199999999997
+    },
+    {
+     "key": "받음|bought|농촌20|food",
+     "old": 819.98,
+     "new": 0.08
+    },
+    {
+     "key": "받음|sent|광산6|stone",
+     "old": 1528.69,
+     "new": 711.81
+    },
+    {
+     "key": "받음|sent|농촌2|herb",
+     "old": 226.17000000000002,
+     "new": 964.63
+    },
+    {
+     "key": "받음|bought|어촌5|food",
+     "old": 0.1,
+     "new": 688.19
+    },
+    {
+     "key": "받음|sent|어촌13|herb",
+     "old": 119.35,
+     "new": 793.12
+    },
+    {
+     "key": "받음|sent|어촌13|hide",
+     "old": 0,
+     "new": 588.53
+    },
+    {
+     "key": "보냄|sent|농촌2|herb",
+     "old": 107.12,
+     "new": 685.35
+    }
+   ]
+  },
+  "농촌21": {
+   "big": [
+    {
+     "key": "받음|sent|농촌12|wheat",
+     "old": 897.25,
+     "new": 2961.5
+    },
+    {
+     "key": "받음|bought|농촌12|food",
+     "old": 247.65,
+     "new": 1954.0300000000002
+    },
+    {
+     "key": "받음|sent|농촌12|rice",
+     "old": 1271.04,
+     "new": 2742.2300000000005
+    },
+    {
+     "key": "받음|sent|임업1|wood",
+     "old": 0,
+     "new": 1440.72
+    },
+    {
+     "key": "받음|bought|임업1|meat",
+     "old": 8.68,
+     "new": 1106.95
+    },
+    {
+     "key": "받음|sent|농촌2|wood",
+     "old": 0,
+     "new": 794.1
+    },
+    {
+     "key": "받음|sent|임업1|leather",
+     "old": 239.74,
+     "new": 1001.79
+    },
+    {
+     "key": "받음|sent|어촌13|leather",
+     "old": 69.47,
+     "new": 791.98
+    },
+    {
+     "key": "받음|bought|어촌13|food",
+     "old": 28.09,
+     "new": 738.51
+    },
+    {
+     "key": "보냄|sent|어촌11|leather",
+     "old": 0,
+     "new": 693.6199999999999
+    }
+   ]
+  },
+  "광산5": {
+   "big": [
+    {
+     "key": "받음|bought|임업1|meat",
+     "old": 170.74,
+     "new": 1877.9
+    },
+    {
+     "key": "받음|sent|어촌3|wheat",
+     "old": 330.14,
+     "new": 1729.12
+    },
+    {
+     "key": "보냄|bought|어촌3|meat",
+     "old": 44.71,
+     "new": 1285.1399999999999
+    },
+    {
+     "key": "받음|sent|어촌3|rice",
+     "old": 523.11,
+     "new": 1698.7399999999998
+    },
+    {
+     "key": "보냄|sent|어촌11|hide",
+     "old": 0,
+     "new": 842.03
+    },
+    {
+     "key": "받음|bought|농촌5|food",
+     "old": 889.0300000000001,
+     "new": 53.64
+    },
+    {
+     "key": "받음|sent|어촌3|food",
+     "old": 0,
+     "new": 800
+    },
+    {
+     "key": "받음|bought|농촌20|food",
+     "old": 53.410000000000004,
+     "new": 766.94
+    },
+    {
+     "key": "받음|bought|어촌11|food",
+     "old": 0,
+     "new": 598.73
+    },
+    {
+     "key": "받음|bought|어촌3|wheat",
+     "old": 0,
+     "new": 561.28
+    }
+   ]
+  },
+  "global": [
+   {
+    "key": "어촌12→어촌13|food",
+    "old": 0,
+    "new": 2500
+   },
+   {
+    "key": "농촌4→농촌6|rice",
+    "old": 2465.29,
+    "new": 62.040000000000006
+   },
+   {
+    "key": "임업3→농촌22|wheat",
+    "old": 2403.23,
+    "new": 0
+   },
+   {
+    "key": "임업3→농촌5|wheat",
+    "old": 0,
+    "new": 2327.49
+   },
+   {
+    "key": "임업3→농촌22|rice",
+    "old": 2256.07,
+    "new": 0
+   },
+   {
+    "key": "농촌12→농촌21|wheat",
+    "old": 897.25,
+    "new": 2961.5
+   },
+   {
+    "key": "어촌6→농촌3|salmon",
+    "old": 1988.6299999999999,
+    "new": 0
+   },
+   {
+    "key": "임업5→어촌9|hide",
+    "old": 1945.3199999999997,
+    "new": 14.95
+   },
+   {
+    "key": "농촌4→농촌6|wheat",
+    "old": 1960.33,
+    "new": 78.01
+   },
+   {
+    "key": "광산1→농촌22|food",
+    "old": 1800,
+    "new": 0
+   },
+   {
+    "key": "광산3→어촌2|food",
+    "old": 400,
+    "new": 2200
+   },
+   {
+    "key": "광산2→어촌2|wheat",
+    "old": 1867.4799999999998,
+    "new": 131.47
+   }
+  ],
+  "rows": {
+   "old": 9091,
+   "new": 9181,
+   "abandoned": [
+    70,
+    79
+   ],
+   "raided": [
+    0,
+    0
+   ]
+  }
+ },
+ "price": {
+  "농촌11": {
+   "wood": {
+    "1": [
+     0.217,
+     0.217
+    ],
+    "30": [
+     15.614,
+     3.433
+    ],
+    "60": [
+     26.751,
+     3.911
+    ],
+    "90": [
+     749.834,
+     4.214
+    ],
+    "120": [
+     749.834,
+     4.855
+    ],
+    "150": [
+     749.834,
+     18.727
+    ],
+    "200": [
+     738.387,
+     3.652
+    ],
+    "250": [
+     680.843,
+     1053.699
+    ],
+    "300": [
+     680.843,
+     919.406
+    ],
+    "400": [
+     680.843,
+     66.535
+    ]
+   },
+   "food": {
+    "1": [
+     0.596,
+     0.596
+    ],
+    "30": [
+     1.278,
+     1.27
+    ],
+    "60": [
+     1.199,
+     1.181
+    ],
+    "90": [
+     1.182,
+     1.167
+    ],
+    "120": [
+     2.14,
+     1.127
+    ],
+    "150": [
+     6.548,
+     10.577
+    ],
+    "200": [
+     1000,
+     1000
+    ],
+    "250": [
+     1000,
+     1000
+    ],
+    "300": [
+     1000,
+     1000
+    ],
+    "400": [
+     5.546,
+     1000
+    ]
+   },
+   "fish": {
+    "1": [
+     130.137,
+     130.137
+    ],
+    "30": [
+     0.013,
+     6.638
+    ],
+    "60": [
+     198.112,
+     2.791
+    ],
+    "90": [
+     198.112,
+     53.365
+    ],
+    "120": [
+     0.013,
+     45.115
+    ],
+    "150": [
+     0.013,
+     0.397
+    ],
+    "200": [
+     0.013,
+     0.052
+    ],
+    "250": [
+     0.013,
+     0.013
+    ],
+    "300": [
+     0.013,
+     0.013
+    ],
+    "400": [
+     0.013,
+     0.013
+    ]
+   },
+   "meat": {
+    "1": [
+     222.794,
+     222.794
+    ],
+    "30": [
+     50.861,
+     0.021
+    ],
+    "60": [
+     11.655,
+     339.167
+    ],
+    "90": [
+     62.069,
+     0.43
+    ],
+    "120": [
+     1.307,
+     9.053
+    ],
+    "150": [
+     0.386,
+     0.021
+    ],
+    "200": [
+     0.05,
+     0.021
+    ],
+    "250": [
+     0.021,
+     0.021
+    ],
+    "300": [
+     0.021,
+     0.021
+    ],
+    "400": [
+     0.021,
+     0.021
+    ]
+   },
+   "cooked_food": {
+    "1": [
+     126.191,
+     126.191
+    ],
+    "30": [
+     126.191,
+     126.191
+    ],
+    "60": [
+     126.191,
+     126.191
+    ],
+    "90": [
+     126.191,
+     126.191
+    ],
+    "120": [
+     126.191,
+     126.191
+    ],
+    "150": [
+     126.191,
+     126.191
+    ],
+    "200": [
+     126.191,
+     126.191
+    ],
+    "250": [
+     126.191,
+     126.191
+    ],
+    "300": [
+     126.191,
+     126.191
+    ],
+    "400": [
+     126.191,
+     126.191
+    ]
+   },
+   "tin": {
+    "1": [
+     0.04,
+     0.04
+    ],
+    "30": [
+     0.04,
+     0.04
+    ],
+    "60": [
+     0.04,
+     0.04
+    ],
+    "90": [
+     0.04,
+     0.04
+    ],
+    "120": [
+     0.04,
+     0.04
+    ],
+    "150": [
+     0.04,
+     0.04
+    ],
+    "200": [
+     0.04,
+     0.04
+    ],
+    "250": [
+     0.04,
+     0.04
+    ],
+    "300": [
+     0.04,
+     0.04
+    ],
+    "400": [
+     0.04,
+     0.04
+    ]
+   },
+   "copper": {
+    "1": [
+     0.04,
+     0.04
+    ],
+    "30": [
+     0.04,
+     0.04
+    ],
+    "60": [
+     0.04,
+     0.04
+    ],
+    "90": [
+     0.04,
+     0.04
+    ],
+    "120": [
+     0.04,
+     0.04
+    ],
+    "150": [
+     0.04,
+     0.04
+    ],
+    "200": [
+     0.04,
+     0.04
+    ],
+    "250": [
+     0.04,
+     0.04
+    ],
+    "300": [
+     0.04,
+     0.04
+    ],
+    "400": [
+     0.04,
+     0.04
+    ]
+   },
+   "ore_tin": {
+    "1": [
+     0.01,
+     0.01
+    ],
+    "30": [
+     0.01,
+     0.01
+    ],
+    "60": [
+     0.01,
+     0.01
+    ],
+    "90": [
+     0.01,
+     0.01
+    ],
+    "120": [
+     0.01,
+     0.01
+    ],
+    "150": [
+     0.01,
+     0.01
+    ],
+    "200": [
+     0.01,
+     0.01
+    ],
+    "250": [
+     0.01,
+     0.01
+    ],
+    "300": [
+     0.01,
+     0.01
+    ],
+    "400": [
+     0.01,
+     0.01
+    ]
+   },
+   "ore_copper": {
+    "1": [
+     0.01,
+     0.01
+    ],
+    "30": [
+     0.01,
+     0.01
+    ],
+    "60": [
+     0.01,
+     0.01
+    ],
+    "90": [
+     0.01,
+     0.01
+    ],
+    "120": [
+     0.01,
+     0.01
+    ],
+    "150": [
+     0.01,
+     0.01
+    ],
+    "200": [
+     0.01,
+     0.01
+    ],
+    "250": [
+     0.01,
+     0.01
+    ],
+    "300": [
+     0.01,
+     0.01
+    ],
+    "400": [
+     0.01,
+     0.01
+    ]
+   },
+   "bronze_tool": {
+    "1": [
+     0.735,
+     0.735
+    ],
+    "30": [
+     1.614,
+     1.614
+    ],
+    "60": [
+     3.636,
+     3.562
+    ],
+    "90": [
+     4.581,
+     3.587
+    ],
+    "120": [
+     6.292,
+     10.903
+    ],
+    "150": [
+     13.668,
+     6.399
+    ],
+    "200": [
+     3.955,
+     5.103
+    ],
+    "250": [
+     5.15,
+     11.882
+    ],
+    "300": [
+     7.433,
+     4.819
+    ],
+    "400": [
+     8.611,
+     2.989
+    ]
+   },
+   "weapon": {
+    "1": [
+     10.191,
+     10.191
+    ],
+    "30": [
+     5.36,
+     5.294
+    ],
+    "60": [
+     4.373,
+     4.664
+    ],
+    "90": [
+     4.54,
+     4.902
+    ],
+    "120": [
+     4.438,
+     5.172
+    ],
+    "150": [
+     4.405,
+     5.378
+    ],
+    "200": [
+     17.708,
+     5.543
+    ],
+    "250": [
+     17.815,
+     45.256
+    ],
+    "300": [
+     45.256,
+     45.256
+    ],
+    "400": [
+     45.256,
+     45.256
+    ]
+   },
+   "armor": {
+    "1": [
+     29.858,
+     29.858
+    ],
+    "30": [
+     29.858,
+     29.858
+    ],
+    "60": [
+     29.858,
+     29.858
+    ],
+    "90": [
+     29.858,
+     29.858
+    ],
+    "120": [
+     29.858,
+     5.729
+    ],
+    "150": [
+     29.858,
+     6.535
+    ],
+    "200": [
+     29.858,
+     8.927
+    ],
+    "250": [
+     29.858,
+     12.94
+    ],
+    "300": [
+     29.858,
+     13.018
+    ],
+    "400": [
+     29.858,
+     13.175
+    ]
+   },
+   "tool": {
+    "1": [
+     0.735,
+     0.735
+    ],
+    "30": [
+     1.614,
+     1.614
+    ],
+    "60": [
+     3.636,
+     3.562
+    ],
+    "90": [
+     4.581,
+     3.587
+    ],
+    "120": [
+     6.292,
+     10.903
+    ],
+    "150": [
+     13.668,
+     6.399
+    ],
+    "200": [
+     3.955,
+     5.103
+    ],
+    "250": [
+     5.15,
+     11.882
+    ],
+    "300": [
+     7.433,
+     4.819
+    ],
+    "400": [
+     8.611,
+     2.989
+    ]
+   },
+   "iron_tool": {
+    "1": [
+     0.735,
+     0.735
+    ],
+    "30": [
+     1.614,
+     1.614
+    ],
+    "60": [
+     3.636,
+     3.562
+    ],
+    "90": [
+     4.581,
+     3.587
+    ],
+    "120": [
+     6.292,
+     10.903
+    ],
+    "150": [
+     13.668,
+     6.399
+    ],
+    "200": [
+     3.955,
+     5.103
+    ],
+    "250": [
+     5.15,
+     11.882
+    ],
+    "300": [
+     7.433,
+     4.819
+    ],
+    "400": [
+     8.611,
+     2.989
+    ]
+   }
+  },
+  "농촌21": {
+   "wood": {
+    "1": [
+     0.191,
+     0.191
+    ],
+    "30": [
+     333.725,
+     1.061
+    ],
+    "60": [
+     6.985,
+     540.386
+    ],
+    "90": [
+     480.696,
+     726.919
+    ],
+    "120": [
+     622.753,
+     829.446
+    ],
+    "150": [
+     622.753,
+     6.094
+    ],
+    "200": [
+     622.753,
+     6.516
+    ],
+    "250": [
+     622.753,
+     3.116
+    ],
+    "300": [
+     622.753,
+     1053.699
+    ],
+    "400": [
+     622.753,
+     575.846
+    ]
+   },
+   "food": {
+    "1": [
+     0.598,
+     0.598
+    ],
+    "30": [
+     1.207,
+     1.3
+    ],
+    "60": [
+     0.93,
+     1.11
+    ],
+    "90": [
+     0.86,
+     1.461
+    ],
+    "120": [
+     1.73,
+     4.21
+    ],
+    "150": [
+     3.527,
+     5.786
+    ],
+    "200": [
+     1000,
+     1000
+    ],
+    "250": [
+     1000,
+     1000
+    ],
+    "300": [
+     10.717,
+     1000
+    ],
+    "400": [
+     7.707,
+     1000
+    ]
+   },
+   "fish": {
+    "1": [
+     130.137,
+     130.137
+    ],
+    "30": [
+     0.013,
+     0.013
+    ],
+    "60": [
+     198.112,
+     27.629
+    ],
+    "90": [
+     198.112,
+     0.013
+    ],
+    "120": [
+     0.013,
+     0.013
+    ],
+    "150": [
+     0.013,
+     0.013
+    ],
+    "200": [
+     0.013,
+     0.013
+    ],
+    "250": [
+     0.013,
+     0.013
+    ],
+    "300": [
+     0.013,
+     0.013
+    ],
+    "400": [
+     0.013,
+     0.013
+    ]
+   },
+   "meat": {
+    "1": [
+     222.794,
+     222.794
+    ],
+    "30": [
+     0.021,
+     1.397
+    ],
+    "60": [
+     0.266,
+     28.241
+    ],
+    "90": [
+     339.167,
+     7.812
+    ],
+    "120": [
+     0.021,
+     0.021
+    ],
+    "150": [
+     0.021,
+     0.68
+    ],
+    "200": [
+     0.021,
+     0.089
+    ],
+    "250": [
+     0.021,
+     0.021
+    ],
+    "300": [
+     0.021,
+     0.021
+    ],
+    "400": [
+     0.021,
+     0.021
+    ]
+   },
+   "cooked_food": {
+    "1": [
+     126.191,
+     126.191
+    ],
+    "30": [
+     100.717,
+     126.191
+    ],
+    "60": [
+     126.191,
+     126.191
+    ],
+    "90": [
+     126.191,
+     126.191
+    ],
+    "120": [
+     126.191,
+     126.191
+    ],
+    "150": [
+     126.191,
+     126.191
+    ],
+    "200": [
+     126.191,
+     126.191
+    ],
+    "250": [
+     126.191,
+     126.191
+    ],
+    "300": [
+     126.191,
+     126.191
+    ],
+    "400": [
+     126.191,
+     126.191
+    ]
+   },
+   "tin": {
+    "1": [
+     0.04,
+     0.04
+    ],
+    "30": [
+     0.04,
+     0.04
+    ],
+    "60": [
+     0.04,
+     0.04
+    ],
+    "90": [
+     0.04,
+     0.04
+    ],
+    "120": [
+     0.04,
+     0.04
+    ],
+    "150": [
+     0.04,
+     0.04
+    ],
+    "200": [
+     0.04,
+     0.04
+    ],
+    "250": [
+     0.04,
+     0.04
+    ],
+    "300": [
+     0.04,
+     0.04
+    ],
+    "400": [
+     0.04,
+     0.04
+    ]
+   },
+   "copper": {
+    "1": [
+     0.04,
+     0.04
+    ],
+    "30": [
+     0.04,
+     0.04
+    ],
+    "60": [
+     0.04,
+     0.04
+    ],
+    "90": [
+     0.04,
+     0.04
+    ],
+    "120": [
+     0.04,
+     0.04
+    ],
+    "150": [
+     0.04,
+     0.04
+    ],
+    "200": [
+     0.04,
+     0.04
+    ],
+    "250": [
+     0.04,
+     0.04
+    ],
+    "300": [
+     0.04,
+     0.04
+    ],
+    "400": [
+     0.04,
+     0.04
+    ]
+   },
+   "ore_tin": {
+    "1": [
+     0.01,
+     0.01
+    ],
+    "30": [
+     0.01,
+     0.01
+    ],
+    "60": [
+     0.01,
+     0.01
+    ],
+    "90": [
+     0.01,
+     0.01
+    ],
+    "120": [
+     0.01,
+     0.01
+    ],
+    "150": [
+     0.01,
+     0.01
+    ],
+    "200": [
+     0.01,
+     0.01
+    ],
+    "250": [
+     0.01,
+     0.01
+    ],
+    "300": [
+     0.01,
+     0.01
+    ],
+    "400": [
+     0.01,
+     0.01
+    ]
+   },
+   "ore_copper": {
+    "1": [
+     0.01,
+     0.01
+    ],
+    "30": [
+     0.01,
+     0.01
+    ],
+    "60": [
+     0.01,
+     0.01
+    ],
+    "90": [
+     0.01,
+     0.01
+    ],
+    "120": [
+     0.01,
+     0.01
+    ],
+    "150": [
+     0.01,
+     0.01
+    ],
+    "200": [
+     0.01,
+     0.01
+    ],
+    "250": [
+     0.01,
+     0.01
+    ],
+    "300": [
+     0.01,
+     0.01
+    ],
+    "400": [
+     0.01,
+     0.01
+    ]
+   },
+   "bronze_tool": {
+    "1": [
+     0.735,
+     0.735
+    ],
+    "30": [
+     1.509,
+     1.569
+    ],
+    "60": [
+     2.021,
+     2.497
+    ],
+    "90": [
+     2.658,
+     4.084
+    ],
+    "120": [
+     3.633,
+     5.251
+    ],
+    "150": [
+     5.028,
+     4.912
+    ],
+    "200": [
+     4.203,
+     4.847
+    ],
+    "250": [
+     8.482,
+     9.658
+    ],
+    "300": [
+     5.901,
+     5.653
+    ],
+    "400": [
+     4.105,
+     4.843
+    ]
+   },
+   "weapon": {
+    "1": [
+     10.191,
+     10.191
+    ],
+    "30": [
+     4.927,
+     5.086
+    ],
+    "60": [
+     3.801,
+     4.397
+    ],
+    "90": [
+     3.805,
+     4.697
+    ],
+    "120": [
+     4.028,
+     4.945
+    ],
+    "150": [
+     4.405,
+     5.21
+    ],
+    "200": [
+     38.191,
+     5.642
+    ],
+    "250": [
+     38.421,
+     45.256
+    ],
+    "300": [
+     7.518,
+     5.054
+    ],
+    "400": [
+     45.256,
+     9.547
+    ]
+   },
+   "armor": {
+    "1": [
+     29.858,
+     29.858
+    ],
+    "30": [
+     29.858,
+     29.858
+    ],
+    "60": [
+     14.901,
+     7.653
+    ],
+    "90": [
+     2.731,
+     6.348
+    ],
+    "120": [
+     2.837,
+     7.441
+    ],
+    "150": [
+     2.955,
+     9.225
+    ],
+    "200": [
+     3.043,
+     19.484
+    ],
+    "250": [
+     29.858,
+     29.858
+    ],
+    "300": [
+     29.858,
+     29.858
+    ],
+    "400": [
+     29.858,
+     29.858
+    ]
+   },
+   "tool": {
+    "1": [
+     0.735,
+     0.735
+    ],
+    "30": [
+     1.509,
+     1.569
+    ],
+    "60": [
+     2.021,
+     2.497
+    ],
+    "90": [
+     2.658,
+     4.084
+    ],
+    "120": [
+     3.633,
+     5.251
+    ],
+    "150": [
+     5.028,
+     4.912
+    ],
+    "200": [
+     4.203,
+     4.847
+    ],
+    "250": [
+     8.482,
+     9.658
+    ],
+    "300": [
+     5.901,
+     5.653
+    ],
+    "400": [
+     4.105,
+     4.843
+    ]
+   },
+   "iron_tool": {
+    "1": [
+     0.735,
+     0.735
+    ],
+    "30": [
+     1.509,
+     1.569
+    ],
+    "60": [
+     2.021,
+     2.497
+    ],
+    "90": [
+     2.658,
+     4.084
+    ],
+    "120": [
+     3.633,
+     5.251
+    ],
+    "150": [
+     5.028,
+     4.912
+    ],
+    "200": [
+     4.203,
+     4.847
+    ],
+    "250": [
+     8.482,
+     9.658
+    ],
+    "300": [
+     5.901,
+     5.653
+    ],
+    "400": [
+     4.105,
+     4.843
+    ]
+   }
+  }
+ }
+}

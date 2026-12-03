@@ -1,0 +1,1 @@
+[hanbando] 🛏️ T1498 줄 셈 {"set":1841,"del":747,"clr":0,"rebuild":1,"list":1,"at":16,"vchk":856427,"vbad":0,"vwhy":{},"vex":[],"zfast":855921,"zfull":506,"zskip":479213974,"zwake":163666012,"zdrain":163683937,"sfast":856427,"sskip":450864209,"zv":856427,"zvbad":0,"bskip":855276,"bfull":1151,"bv":855276}

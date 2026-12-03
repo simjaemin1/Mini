@@ -1,0 +1,58 @@
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+Bisecting: 45 revisions left to test after this (roughly 6 steps)
+[417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+Bisecting: 22 revisions left to test after this (roughly 5 steps)
+[5aa30f29490c177e740a430e9232848ae305d3c3] Merge T1493 (origin/batch/road-box-1127) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+Bisecting: 11 revisions left to test after this (roughly 4 steps)
+[fce50bab458c74c4b28f33906b8fdb365bf2f689] T1520 — 원한 · 토벌: 선은 남기고 넘은 뒤는 연속(판정 89 나) · 족보 951 · 배분표
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+Bisecting: 5 revisions left to test after this (roughly 3 steps)
+[4ecf75570e8b59cbf385ed483b2c13047bb6c732] Merge T1471 (origin/batch/village-on-mountain-1123) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+Bisecting: 2 revisions left to test after this (roughly 2 steps)
+[9c7a5ef1f77d11c98d82d25a07b7843457b9cd37] Merge T1450 (origin/batch/hand-targets-1122) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[1c30024ff798340d0636377fdc7c74995f002eba] Merge T1501 (origin/batch/red-ten-1127) into land1098
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-t1399-tok'
+4ecf75570e8b59cbf385ed483b2c13047bb6c732 is the first bad commit
+commit 4ecf75570e8b59cbf385ed483b2c13047bb6c732
+Merge: 1c30024ff ef50018b7
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 18:14:13 2026 +0000
+
+    Merge T1471 (origin/batch/village-on-mountain-1123) into land1098
+
+ .github/workflows/regress-unit.yml                 |  335 +-
+ scripts/ci-class.json                              |  137 +-
+ scripts/t1471-fit-probe.js                         |   21 +-
+ scripts/t1471-land-snap.js                         |   33 +
+ scripts/t1471-live-days.js                         |   81 +
+ scripts/test-t1471-land-fit.js                     |   92 +-
+ scripts/test-t1471-map-gate.js                     |   84 +
+ server/villages.js                                 |  227 +-
+ .../\353\202\240\355\214\22060_h0.json"            |  325 ++
+ .../\353\202\240\355\214\22060_h1.json"            |  325 ++
+ .../\353\202\240\355\214\22060_n0.json"            |  813 +++++
+ .../\353\202\240\355\214\22060_n1.json"            |  821 +++++
+ ...112_\354\230\256\352\271\200_\353\201\224.json" | 3745 +++++++++++++++++++
+ ...112_\354\230\256\352\271\200_\354\274\254.json" | 3758 ++++++++++++++++++++
+ .../hanbando_20261103.json.gz"                     |  Bin 0 -> 25978 bytes
+ .../nippon_20261112.json.gz"                       |  Bin 0 -> 19779 bytes
+ ...215\247\353\266\231\354\236\204\354\205\213.md" |  106 +
+ 17 files changed, 10610 insertions(+), 293 deletions(-)
+ create mode 100644 scripts/t1471-land-snap.js
+ create mode 100644 scripts/t1471-live-days.js
+ create mode 100644 scripts/test-t1471-map-gate.js
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-28/\353\202\240\355\214\22060_h0.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-28/\353\202\240\355\214\22060_h1.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-28/\353\202\240\355\214\22060_n0.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-28/\353\202\240\355\214\22060_n1.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-28/\353\235\274\354\235\264\353\270\214\353\213\233\355\217\2601112_\354\230\256\352\271\200_\353\201\224.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-28/\353\235\274\354\235\264\353\270\214\353\213\233\355\217\2601112_\354\230\256\352\271\200_\354\274\254.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_\353\247\210\354\235\204\353\225\205/hanbando_20261103.json.gz"
+ create mode 100644 "\352\263\204\354\270\241/T1471_\353\247\210\354\235\204\353\225\205/nippon_20261112.json.gz"
+ create mode 100644 "\353\263\264\352\263\240/T1471_2026-11-28_\353\215\247\353\266\231\354\236\204\354\205\213.md"
+bisect found first bad commit

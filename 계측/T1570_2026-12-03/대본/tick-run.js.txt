@@ -1,0 +1,56 @@
+'use strict';
+// (T1570) 한 팔: 옛 DB 사본으로 존을 실시계(하루 24분)로 띄우고 봇 20 을 붙여 워밍업 뒤 하루(24분)를 잰다.
+// 쓰는 법: node tick-run.js <arm: off|pre|on> <phaseHour> [warmSec=120] [measSec=1440]
+const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
+const ROOT = '/home/claude/mini';
+const S = '/tmp/claude-0/-home-claude/1c7148ee-576a-4494-bb86-431e9323c4e3/scratchpad/t1570';
+const W = S + '/tick';
+const [ARM, PH, WARM_, MEAS_] = process.argv.slice(2);
+const WARM = +(WARM_ || 120), MEAS = +(MEAS_ || 1440);
+const PRE = 'T1243_FARM_ON=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1432_NPC_DEATH=1';
+const ON = PRE + ',T1461_BEAST_UNSEEN=1,T1495_BEAST_LEAN=1,T1534_BEAST_SPARSE=1';
+const KN = { off: '', pre: PRE, on: ON }[ARM];
+if (KN == null) { console.error('arm?'); process.exit(2); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const db = `${W}/${ARM}.db`, logf = `${W}/${ARM}.log`, pj = `${W}/${ARM}.probe.json`, bj = `${W}/${ARM}.bots.json`, mj = `${W}/${ARM}.meta.json`;
+  for (const f of [db, db + '-wal', db + '-shm', pj, bj, mj, `${W}/${ARM}.done`, `${W}/${ARM}.perf.jsonl`]) { try { fs.unlinkSync(f); } catch (e) {} }
+  fs.copyFileSync(`${S}/plates/keep/${ARM}.db`, db);
+  const port = await new Promise((res) => { const s = require('net').createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+  const env = Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', CENTRAL_URL: 'http://localhost:1',
+    TICK_PROBE_OUT: pj, TICK_PHASE_HOUR: PH, NODE_OPTIONS: `--max-old-space-size=4096 --require ${W}/tick-probe.js` });
+  for (const kv of KN.split(',').filter(Boolean)) { const i = kv.indexOf('='); env[kv.slice(0, i)] = kv.slice(i + 1); }
+  for (const k of ['VILLAGE_DAY_MS', 'T745_VCLOCK', 'VILLAGE_CARAVAN_MAX']) delete env[k];   // 운영 기본(하루 24분 · 실시계 · 캐러밴 기본)
+  const meta = { arm: ARM, knobs: KN, port, phaseHour: PH, warmSec: WARM, measSec: MEAS, bootAt: Date.now() };
+  const child = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const lf = fs.createWriteStream(logf); child.stdout.pipe(lf); child.stderr.pipe(lf);
+  let exited = false; child.on('exit', (c) => { exited = true; meta.exitCode = c; });
+  // 건강 대기
+  let ok = false;
+  for (let i = 0; i < 600 && !ok && !exited; i++) { try { const r = await fetch(`http://localhost:${port}/health`, { signal: AbortSignal.timeout(3000) }); ok = r.ok; } catch (e) {} if (!ok) await sleep(1000); }
+  meta.healthAt = Date.now();
+  if (!ok) { meta.err = 'health 안 뜸'; fs.writeFileSync(mj, JSON.stringify(meta)); fs.writeFileSync(`${W}/${ARM}.done`, 'FAIL\n'); try { child.kill('SIGKILL'); } catch (e) {} process.exit(1); }
+  const benv = Object.assign({}, process.env); delete benv.NODE_OPTIONS;
+  const bots = spawn(process.execPath, [`${W}/tick-bots.js`, String(port), '20', bj], { stdio: 'ignore', env: benv });
+  // 봇 20 접속(약 8초 + welcome) 대기
+  for (let i = 0; i < 180; i++) { await sleep(2000); try { const b = JSON.parse(fs.readFileSync(bj, 'utf8')); if (b.welcomed >= 20) break; } catch (e) {} }
+  meta.botsAt = Date.now();
+  await sleep(WARM * 1000);
+  meta.winStart = Date.now(); meta.winStartRel = null;
+  // 창 동안 60초마다 /perf 를 적는다
+  const end = meta.winStart + MEAS * 1000;
+  while (Date.now() < end && !exited) {
+    try { const r = await fetch(`http://localhost:${port}/perf`, { signal: AbortSignal.timeout(5000) }); const j = await r.json(); fs.appendFileSync(`${W}/${ARM}.perf.jsonl`, JSON.stringify({ at: Date.now(), tick: j.tick, loop: j.loop, tickd: j.tickDebt || j.tick_debt }) + '\n'); } catch (e) {}
+    await sleep(Math.min(60000, Math.max(0, end - Date.now())));
+  }
+  meta.winEnd = Date.now();
+  try { meta.botsEnd = JSON.parse(fs.readFileSync(bj, 'utf8')); } catch (e) {}
+  try { bots.kill(); } catch (e) {}
+  fs.writeFileSync(mj, JSON.stringify(meta));
+  child.kill('SIGTERM');
+  for (let i = 0; i < 120 && !exited; i++) await sleep(1000);
+  if (!exited) child.kill('SIGKILL');
+  meta.endAt = Date.now(); fs.writeFileSync(mj, JSON.stringify(meta));
+  fs.writeFileSync(`${W}/${ARM}.done`, JSON.stringify({ code: meta.exitCode, sec: ((Date.now() - meta.bootAt) / 1000).toFixed(0) }) + '\n');
+  process.exit(0);
+})();
