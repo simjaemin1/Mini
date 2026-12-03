@@ -147,7 +147,7 @@ if (process.argv[2] === '--child') {
   const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1145_XY_COLS = BC.ON;
   const T1554_Z = mode === 'new' && T1498_AW1 && AW.LEVEL >= 3;   // ★[T1584] zone 의 지금 식과 같다 — `!T1145_XY_COLS` 는 뺐다(`bindMap` 이 PMap 문을 지난다 · T1554 회부 2)
   const ctx = { players, npcs, mobs: new Map(), SS, AW, BC, Quadtree, QuadtreeInc, process, console, Math, Object, Float64Array, Number, Infinity,
-    T1145_XY_COLS, T1554_W: mode === 'new' ? BC.DOOR : false, T1554_Z, T1554_ZV: T1554_Z && AW.VERIFY, T1584_B: false, T1584_BV: false, _CK: { bver: () => 1 }, T1498_AW2: T1498_AW1 && AW.LEVEL >= 2, T676_STAMP: true, T1322_PF: false, _t1322Touch: () => {},
+    T1145_XY_COLS, T1554_W: mode === 'new' ? BC.DOOR : false, T1554_Z, T1554_ZV: T1554_Z && AW.VERIFY, T1584_B: false, T1584_BV: false, T1599_Q: false, T1599_QV: false, _CK: { bver: () => 1 }, T1498_AW2: T1498_AW1 && AW.LEVEL >= 2, T676_STAMP: true, T1322_PF: false, _t1322Touch: () => {},
     COLL_TYPES: new Set(), chunkManager: { chunkSize: CS, keyOf: (cx, cy) => cx + '_' + cy, chunks: new Map() },
     isTerrainBlockedLocal: (x, y) => Math.floor(x / 10) % 13 === 5 && Math.floor(y / 10) % 3 === 0,
     isBlockedByWall: (x, y, ox, oy) => Math.floor(x / 25) === 17 && Math.floor(ox / 25) !== 17 };
