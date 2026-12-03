@@ -279,7 +279,8 @@ function run(flag, bait) {
   let o = null; try { const s = r.stdout || '', i = s.lastIndexOf('@@T1565@@'); o = i >= 0 ? JSON.parse(s.slice(i + 9)) : null; } catch (e) { o = null; }
   return { o, stderr: r.stderr || '', status: r.status };
 }
-const F = require('../server/fire-fuel'), Items = require('../server/fire-items'), W = require('../server/weights');
+let F = null, Items = null, W = null, LOAD_ERR = '';   // 옛 제품엔 새 모듈이 없다 — 그래도 하네스는 죽지 않고 줄마다 빨강으로 남는다(옛 코드 빨강 자)
+try { F = require('../server/fire-fuel'); Items = require('../server/fire-items'); W = require('../server/weights'); } catch (e) { LOAD_ERR = String(e && e.message); }
 const Ek = (k) => W.kgOf(k) * Items.BASE[k].q;
 const near = (a, b, tol, msg) => assert(Math.abs(a - b) <= tol, `${msg} — ${a} vs ${b} (허용 ${tol})`);
 // 단언 묶음 — 켬 판 결과(on) · 끔 판 결과(off). 미끼는 이 묶음을 그대로 다시 돌려 "그 이름"이 빨강인지 본다.
@@ -393,6 +394,7 @@ const A = {
     assert.strictEqual(off.hot, 0.05); assert(off.noFire > 0.2);
   },
 };
+check('제품 모듈(fire-fuel · fire-items)이 있다', () => assert(!LOAD_ERR, LOAD_ERR));
 const ON = run('1'), OFF = run(null);
 check('일꾼 둘 rc 0', () => { assert(ON.o && OFF.o, 'worker 출력: ' + (ON.stderr + OFF.stderr).slice(-600)); assert.strictEqual(ON.o.on, true); });
 if (ON.o && OFF.o) for (const k of Object.keys(A)) check(k, () => A[k](ON.o, OFF.o));
