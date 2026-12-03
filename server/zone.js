@@ -127,6 +127,9 @@ const Decay = require('./decay');
 const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `Bandits.init()` 복원이 청크 건물 올리기에서 읽는다 · 종전 자리는 아래 T1438 절 · T1498 회부 1)
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
+const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
+let _t1536Gen = 0;   // ★[T1536] 바닥 · 계단 걸음 배율 세대(값이 바뀌거나 바닥 · 계단이 서고 걷히면 +1 — 걸음 배율 칸 기억이 다시 묻는다)
+const _t1536S = { walkUpd: 0, walkSent: 0, walkAsk: 0, hearth: 0, hearthMultSum: 0 };
 // ★★[작물 층 2026-08-31] 작물 정본 — 재민의 `한국작물_카탈로그.xlsx` 34종이 여기로 들어온다.
 //   보관일·포만감·무게·성장일·파종철·수확량이 전부 그 표에서 파생된다(이 파일에 표를 안 적는다).
 const Crops = require('./crops');
@@ -2509,6 +2512,7 @@ function _streamCost(x, y) { return Streams.isStreamLocal(ZONE_ID, x, y) ? 1 / S
 // ★★[T585] 걸음 배율 — 사람 몸(플레이어·마을 NPC)이 개울 칸 위면 ×`STREAM_SLOW0`(0.5). 몹은 이 문을 안 탄다 · 도적(`simJob 'bandit'`)은 그대로(T571 회부 6 · 카드 ③).
 //   칸이 바뀔 때만 다시 묻는다(답압 길 `_rdMul` 과 같은 문법) · 개울 끔이면 늘 1.
 function _streamWalkMul(p) {
+  if (T1536_REST) return _t1536WalkMul(p);   // ★[T1536] 켬 = 개울 × 다리 × 바닥 · 계단(아래 T1536 절 · 같은 칸 기억에 층 · 세대를 더한다)
   if (T1455_BRIDGE_DECAY && _t1455Cell.size) {   // ★[T1455] 켬 · 마을 다리가 있을 때만 — 같은 칸 기억에 다리 값 세대를 더한다(개울 × 다리 · 칸이 바뀌거나 그날 값이 바뀌면 다시)
     const cx = Math.floor(p.x / 32), cy = Math.floor(p.y / 32);
     if (p._stCx === cx && p._stCy === cy && p._t1455G === _t1455Gen) return p._stMul;
@@ -4974,6 +4978,7 @@ function _pfRadius(isVil) { return isVil ? 64 : 24; }
 const _collGen = new Map();   // 청크 키 → 콜라이더 세대(COLL_TYPES 건물이 서고·헐리고·문 여닫힘·부서짐)
 function _collBump(b) {
   if (!b || !COLL_TYPES.has(b.type)) return;
+  if (T1536_REST && (b.type === 'floor' || b.type === 'stair')) _t1536Gen++;   // ★[T1536] 바닥 · 계단이 서고 걷히고 부서지고 고쳐졌다 — 걸음 배율 칸 기억을 다시(값은 `_t1536WalkOf`)
   const cs = chunkManager.chunkSize, k = chunkManager.keyOf(Math.floor(b.x / cs), Math.floor(b.y / cs));
   _collGen.set(k, (_collGen.get(k) | 0) + 1); _collGenAll++;
 }
@@ -14043,6 +14048,7 @@ function _t1438Eval(b, now, why) {
   if (why === 'day') { _t1438S.evalT[b.type] = (_t1438S.evalT[b.type] | 0) + 1; const o = String(b.ownerId || '').startsWith('npc_') ? 'npc' : (b.ownerId ? 'player' : 'none'); _t1438S.evalO[o] = (_t1438S.evalO[o] | 0) + 1; }   // 이번 바퀴의 종류 · 주인 셈(계측 — 바퀴가 돌면 lapT · lapO 로 넘긴다)
   if (why === 'load') _t1438S.loadEval++;
   if (k.multi) { const P = _t1438Parts(b, now); if (P && P.v.frame <= 0) _t1438Collapse(b, P, now, why); else if (P) _t1438Wear(b, P.v); return; }
+  if (T1536_REST && (b.type === 'floor' || b.type === 'stair')) _t1536WalkUpd(b, now);   // ★[T1536] 바닥 · 계단 걸음 — 하루 조각(그날 한 번) · 깨어 적재될 때 다시 읽는다
   if (b.data && b.data.damaged) return;   // 이미 부서진 것(공격 0 · 낡음 0) — 고칠 때까지 그대로
   const H = _t1438Hp(b, now); if (!H || H.hp > 0) return;
   _t1438Break(b, now);
@@ -14050,6 +14056,7 @@ function _t1438Eval(b, now, why) {
 function _t1438Break(b, now) {   // 한 값 0 — 종전 공격 0 과 같은 상태
   b.data = b.data || {}; b.data.hp = 0; b.data.dkT = now; b.data.damaged = true;
   _collBump(b); _t1438Write(b);
+  if (T1536_REST && (b.type === 'floor' || b.type === 'stair')) _t1536WalkUpd(b, now);   // ★[T1536] 0 = 가장 느린 값(0 바로 위와 이어진다 · 부서짐 표지는 종전 그대로)
   try { broadcast({ type: 'building_damaged', id: b.id, hp: 0, maxHp: (_t1438Kind(b) || {}).maxHp || 50, damaged: true, decay: 1 }); } catch (e) {}
   try { roomsTouchBuilding(b); } catch (e) {}
   if (b.type === 'wall' || b.type === 'fence') { try { SimVillages.invalidateTradeDistances(Math.floor(b.x / BUILDING_SIZE), Math.floor(b.y / BUILDING_SIZE)); } catch (e) {} }
@@ -14229,6 +14236,11 @@ function _t1454X(b) {   // 남은 몫(0..1) = 한 값 ÷ 최대 — 0 이면 고
 }
 function _t1454Slow(b, peek) {   // → { mult, x } · 고장이면 { broken, x: 0, err } (끔이면 null — 부르는 쪽이 종전 그대로) · peek = 우클릭 보기(셈 칸 안 셈)
   if (!T1454_SLOW) return null;
+  if (T1536_REST && b && b.hearth && b.carrier) {   // ★[T1536 ②] 움집 화덕 — 그 움집 지붕 몫(아래 T1536 절 · 0 = 5배 · 고장 아님)
+    const r = _t1536HearthRoof(b), m = Decay.t1536Mult(r);
+    if (!peek) { _t1536S.hearth++; _t1536S.hearthMultSum += m; }
+    return { mult: m, x: r, roof: true };
+  }
   const x = _t1454X(b);
   if (!(x > 0)) { if (!peek) _t1454S.broken++; return { broken: true, x: 0, err: `${_t1438Name(b.type)}이(가) 고장 났습니다 — 고쳐야 쓸 수 있습니다(우클릭 "손질…").` }; }
   const m = Decay.t1454Slow(x);
@@ -14272,7 +14284,7 @@ function _t1454Back(player) {
 }
 //   제작 창 머리 "한 개 ○초" — 켬이면 지금 배수를 곱해 보인다(서버 셈 · 클라 사본 0) · 고장이면 창에 한 줄
 function _t1454CraftMs(b, ms) { const sl = _t1454Slow(b, true); return sl && !sl.broken ? Math.round(ms * sl.mult) : ms; }
-function _t1454Panel(b) { const sl = _t1454Slow(b, true); return sl ? { slow: sl.broken ? { broken: true } : { x: +sl.x.toFixed(3), mult: +sl.mult.toFixed(3) } } : {}; }
+function _t1454Panel(b) { const sl = _t1454Slow(b, true); return sl ? { slow: sl.broken ? { broken: true } : Object.assign({ x: +sl.x.toFixed(3), mult: +sl.mult.toFixed(3) }, sl.roof ? { roof: 1 } : null) } : {}; }   // ★[T1536] 움집 화덕 = 지붕 몫(`roof` — 창 머리 글자가 "지붕"으로 읽는다)
 //   헐 때 돌아오는 것(켬) — 남은 몫 x < 1 이면 { items: 재료 × x(낱개 내림), x } · 새것 · 낡지 않는 것 · 표에 재료가 없는 것 = null(종전 물건 하나)
 function _t1454RazeBack(b) {
   const x = _t1454X(b); if (!(x < 1)) return null;
@@ -14288,6 +14300,54 @@ function _t1438Name(type) {
   if (r && r.label) return String(r.label).replace(/\s*\(.*$/, '');
   return ITEM_LABEL_SERVER[type] || _T1438_KO[type] || type;
 }
+// ═══ ★★[T1536 2026-11-30 · ★재민 판정 38 · 100 · T1454 회부 2 · 11] 낡으면 제 기능을 덜 한다(나머지) — 존 쪽 ═══
+//   손잡이 `T1536_DECAY_REST`(`T1438_DECAY` · `T1454_SLOW` 켬 안에서만 · ★끔 기본 — 끔이면 아래 함수가 하나도 안 불린다 = 종전 바이트).
+//   ① 바닥 · 계단 — 그 칸을 걷는 빠르기 × `Decay.t1536Walk(x)`(x = 한 값 ÷ 최대 · 새것 1 · 절반 0.6 · 넷에 하나 0.4 · 0 = 0.2 = 다 낡으면 5배 느림).
+//      걸음 배율 한 자리(`_streamWalkMul` — 플레이어 이동 모델 · NPC 걸음 · 커널이 다 부른다)가 몸이 선 칸의 계단(오르내림 술어 `findStairBuildingForCell` 그대로)
+//      · 아니면 그 층 바닥(`findFloorTile`)을 읽는다. 0 의 부서짐 표지는 T1438 그대로(새 규칙 0) · 걸음은 0 바로 위 값에서 이어진다(튀는 자리 0).
+//      움집 · 마을 집 바닥(태그 `hut` · `bld`)은 그 집의 몸(땅 — 터파기 · 재료 0 · T1438 표 밖)이라 안 느려진다.
+//      값은 하루 조각(그날 한 번) · 깨어 적재 · 손질 · 부서짐 때 다시 읽어 건물 칸 `walk` 에 싣는다(청크와 함께 간다 · 저장 안 함) ·
+//      바뀌면 `t1536_walk` 알림 — 클라 걸음 예측(`31-m-move`)이 같은 칸의 같은 수를 곱한다(클라 셈 0).
+//   ② 움집 화덕 — 그 화덕 요리 시간 × `Decay.t1536Mult(그 움집 지붕 몫)`(시설 배수 한 자리 `_t1454Slow` — 플레이어 대기열 · 제작 창 · 장인 몸이 같은 함수).
+//      지붕 0 = 5배(비 맞는 불 — 화덕은 부서지지 않았다 · 고장 아님). 지붕을 모르는 화덕(공용 쉼터 — 낡지 않음)은 1.
+function _t1536WalkOf(b) {   // 그 바닥 · 계단의 걸음 배율(칸 `walk` — 없으면 지금 읽어 싣는다)
+  if (!b) return 1;
+  if (typeof b.walk === 'number') return b.walk;
+  return _t1536WalkUpd(b);
+}
+function _t1536WalkUpd(b, now) {   // 다시 읽는다 — 낡지 않는 것(움집 · 마을 바닥)은 칸을 안 싣고 1 · 바뀌면 세대 · 알림
+  const H = (b.type === 'floor' || b.type === 'stair') ? _t1438Hp(b, now) : null;
+  if (!H || !(H.max > 0)) return 1;
+  _t1536S.walkUpd++;
+  const w = Decay.t1536Walk(H.hp / H.max), prev = typeof b.walk === 'number' ? b.walk : 1;
+  b.walk = w;
+  if (w !== prev) { _t1536Gen++; _t1536S.walkSent++; try { broadcast({ type: 't1536_walk', id: b.id, walk: w }); } catch (e) {} }
+  return w;
+}
+function _t1536FloorWalk(cx, cy, fl) {   // 몸이 선 칸 · 층 — 계단 칸이면 그 계단(오르내림과 같은 술어) · 아니면 그 층 바닥 · 없으면 1
+  const s = findStairBuildingForCell(cx, cy);
+  if (s) return _t1536WalkOf(s.stair);
+  const f = findFloorTile(cx, cy, fl);
+  return f ? _t1536WalkOf(f) : 1;
+}
+//   걸음 배율(켬) — 개울 × 다리(T1455 그 셈) × 바닥 · 계단. 칸 기억 = 칸 · (세대 × 8 + 층) · 다리 세대가 같으면 다시 안 묻는다.
+function _t1536WalkMul(p) {
+  const cx = Math.floor(p.x / 32), cy = Math.floor(p.y / 32), k = _t1536Gen * 8 + ((p.floor || 0) & 7);
+  if (p._stCx === cx && p._stCy === cy && p._t1536K === k && p._t1455G === _t1455Gen) return p._stMul;
+  p._stCx = cx; p._stCy = cy; p._t1536K = k; p._t1455G = _t1455Gen;
+  const st = (!Streams.ON || (p.isNpc && p.simJob === 'bandit')) ? 1 : (Streams.isStreamCell(ZONE_ID, cx, cy) ? Streams.STREAM_SLOW0 : 1);
+  const br = (T1455_BRIDGE_DECAY && _t1455Cell.size) ? _t1455WalkAt(p, cx, cy) : 1;
+  p._stMul = st * br * _t1536FloorWalk(cx, cy, p.floor || 0);
+  _t1536S.walkAsk++;
+  return p._stMul;
+}
+//   움집 화덕 — 그 화덕이 선 움집(캐리어 바닥 행 `data.hut` 발자국)의 지붕 몫(플레이어 움집 = 앵커 · 마을 집 = 마을 줄 · 모르면 1)
+function _t1536HearthRoof(b) {
+  const R = b && b.carrier && b.carrier.data && b.carrier.data.hut;
+  const v = Array.isArray(R) ? _t1438RoofOfTag(R) : null;
+  return v == null ? 1 : v;
+}
+function _t1536Stat() { return Object.assign({ on: T1536_REST, step: Decay.REST_STEP, gen: _t1536Gen }, _t1536S); }
 function _t1438Peek(player, id) {
   const b = buildings.get(id); if (!b) return;
   const T = _t1438Target(b, _t1438Now());
@@ -14351,6 +14411,7 @@ function _t1438Repair(player, msg) {
     _t1438Write(b);
     broadcast({ type: 'building_damaged', id: b.id, hp: b.data.hp, maxHp: max, damaged: !!b.data.damaged });
     roomsTouchBuilding(b);
+    if (T1536_REST && (b.type === 'floor' || b.type === 'stair')) _t1536WalkUpd(b, now);   // ★[T1536] 고친 만큼 걸음이 돌아온다(그 자리에서 — 하루를 안 기다린다)
   } else if (T.kind === 'hut') {
     const v = {}; for (const e of T.parts) v[e.p.k] = e === use ? v1 : e.cur;
     T.b.data = T.b.data || {}; T.b.data.dk = { t: now, v }; _t1438Write(T.b); _t1438Wear(T.b, v);
@@ -18449,6 +18510,7 @@ function __testBind() {
     T1440_ROAD_RULE, RoadRule, _t1440Zs, _t1440Row, _t1440Mk, _t1440Q, _t1440Jc, _t1440Gate, _t1440Build, _t1440Done, _t1440MarkHit, _t1440Break, _t1440Tick, _t1440PeekMsg, _t1440Piece, _t1440Sig, _t1440PassClaim, _t1440FreeToBreak, _t1440VilLand, _t1440VilOf, _t1440Member, _t1440Reclass, _t1440ClaimP, _t1440ClaimChanged, _t1440Info, _t1440VBreak, _t1440VJ, _t1440CPv, handlePlayerInput, isRockTileLocal, tryBuildGuildGranary, findEdgeWall,
     // ★[T1438] 구조물 낡음 존 몫 — 하네스(`test-t1438-decay`)가 정본 함수를 그대로 부른다
     T1454_SLOW, Facility, _facilityNearDep, _t1454X, _t1454Slow, _t1454RazeBack, _t1454Back, _t1454CraftMs, _t1454S, doDismantleBuilding,   // ★[T1454]
+    T1536_REST, _t1536WalkOf, _t1536WalkUpd, _t1536FloorWalk, _t1536WalkMul, _t1536HearthRoof, _t1536Stat, _t1536Gen: () => _t1536Gen, _t1454Panel, findFloorTile, findStairBuildingForCell, _facilities,   // ★[T1536] 하네스(`test-t1536-decay-rest`)가 정본 함수를 그대로 부른다
     T1438_DECAY, Decay, _t1438Boot, _t1438Now, _t1438Up, _t1438T0, _t1438Hp, _t1438Parts, _t1438Eval, _t1438Slice, _t1438OnHit, _t1438Repair, _t1438Target, _t1438Roof,
     _t1438PlaceFields, _t1438AnchorOf, _t1438RemoveTag, _t1438Collapse, _t1438Stat, _t1438Ruin, _t1438Clear, _t1438ClearRuinsIn, _t1438Wear, _rowToBuilding, _t1438Peek, _t1438DayMs, _t1438Meta: () => _t1438Meta, BUILDING_MAX_HP, BUILDING_COST, tryHutAdvance, isIndoorAt, consumeItem,
     weatherFor, _placeKeyOfBuilding,

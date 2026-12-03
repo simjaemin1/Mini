@@ -15067,6 +15067,13 @@ function t1148Cold(v) {
 //   ⓑ 노후로 닳은 몫(`v._t1054Wear` — 날마다 그날 노후분을 더하고 틈을 넘지 않게 묶는다). 오늘 오르는 몫은 ⓐ 를 먼저 채우고,
 //   ⓑ 를 채우는 몫(수리)은 곳간 목재가 있는 만큼만 오르고 econ 단가(`houseCostPerCap('wood')` — 크루 한 채 목재 ÷ 정원 · 랩 econ 이 쓰는 그 값)로 뺀다(새 수 0).
 //   T958 밖 마을(랩 종전 · 서버 기준선 자 `T400_BUILD_ACT=0`)은 한 글자도 안 닿는다(그 마을은 이미 노후 메움에 목재를 낸다).
+// ★★[T1536 2026-11-30 · ★재민 판정 38 · 100 · T1454 회부 12 · 09-23 추상 없애기] **집 노후는 한 장부(실제 집)** — 손잡이 `T1536_DECAY_REST`('1' · '2' · 그 밖 = 끔 = 종전 바이트).
+//   서버(`villages.js` T1536 절)가 그 마을의 지은 침상(`_mapBeds`)을 집마다 침상 × 뼈대 몫 × 지붕 몫으로 적고 표지 `_t1536` 에 그 값(1 · 2)을 적은 마을만 탄다
+//   (랩 · 브라우저 shim 빈 env · 표지 없는 마을 = 한 글자도 안 닿는다 — 랩엔 지붕 · 뼈대가 없다).
+//   ① 주거가 지은 침상에 묶인 마을(T958)은 주거를 그 칸 밑으로 내린다(낡아 준 침상만큼 — 다시 채움은 종전대로 크루 몫 · econ 목재 0).
+//   ② '2' = 추상 노후(`HOUSE_DECAY` — 주거 · 계획 주거 · T1054 닳은 몫 셋이 같은 한 값)를 0 으로 — 닳음은 실제 집 하나에서만(T1438 지붕 · 뼈대).
+//      걷은 통나무를 다른 수로 메우지 않는다(목재 수요가 그만큼 준다 — 이 카드가 재는 것).
+const T1536_STEP = (() => { const s = (typeof process !== 'undefined' && process.env) ? process.env.T1536_DECAY_REST : ''; return s === '1' ? 1 : (s === '2' ? 2 : 0); })();
 const T1054_DECAY_WOOD = (typeof process !== 'undefined' && process.env && process.env.T1054_DECAY_WOOD === '1');   // ★[T1054 판] 끔 기본(켜는 값 '1' · 끔 = 종전 바이트) — 켠 판 띠에서 첫해 기근이 커지고 인구 90 · 365 띠가 아래로 빠졌다(보고 T1054 ③ · 회부 1)
 // ★[T932 · 계측 전용 · 행동 무관 · 저장 0] 그 갈래가 선 날을 센다 — 모듈 칸(마을 객체에 안 붙인다 — 저장 줄 무변). 관찰기 `scripts/t932-smelt-probe.js` 가 판 끝에 적는다.
 //   days = 선 마을-날(같은 날 둘째 대장장이는 안 센다) · smiths = 선 대장장이-날 · left = 그 대장장이 뒤 차례 주민 · idle = 그중 교역 원정 · 징발이 아닌 사람(끔이면 그날 일을 못 한 사람)
@@ -19148,16 +19155,19 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   // ★주거 증축: 집이 인구보다 모자라면 목재(필수)·석재(있으면)로 지음. 노후화로 지속 보수.
   if (v.housing === undefined) v.housing = _homeN;
   const _h0 = v.housing;   // ★[T1054] 노후 앞 주거(그날 닳은 몫 = 이 값 × `HOUSE_DECAY` · 끔이면 안 읽는다)
-  v.housing *= (1 - HOUSE_DECAY);   // 노후화
+  const _t1536 = T1536_STEP > 0 && v._t1536 === T1536_STEP;   // ★[T1536] 서버가 지은 침상을 실제 집으로 적은 마을(위 머리말)
+  const _hd = (_t1536 && T1536_STEP === 2) ? 0 : HOUSE_DECAY;   // ★[T1536 ②] 추상 노후 한 값(끔 = `HOUSE_DECAY` 그대로 — 같은 연산 · 비트 동일)
+  v.housing *= (1 - _hd);   // 노후화
   const houseTarget = _homeN * HOUSE_BUFFER;
   const _t958 = T958_HOUSE_REAL && buildActOn(v) && v._mapBeds !== undefined;   // ★[T958] 집 행위 마을 · 지은 침상을 아는 판만(끔 · 그 밖 = 종전)
+  if (_t958 && _t1536 && v.housing > v._mapBeds) v.housing = v._mapBeds;   // ★[T1536 ①] 낡아 준 침상만큼 주거도 준다(주거 ≤ 지은 침상 × 몫)
   if (_t958) v._t958Want = 0;
   const _t1054 = _t958 && T1054_DECAY_WOOD;   // ★[T1054] 닳은 몫 = 어제까지 못 고친 몫 + 오늘 노후분 · 침상과 주거의 틈을 넘지 않는다
-  if (_t1054) v._t1054Wear = Math.min((v._t1054Wear || 0) + _h0 * HOUSE_DECAY, Math.max(0, v._mapBeds - v.housing));
+  if (_t1054) v._t1054Wear = Math.min((v._t1054Wear || 0) + _h0 * _hd, Math.max(0, v._mapBeds - v.housing));
   //   ★[T966] 켬이면 econ 이 **계획 주거**도 한 칸에 따로 쥔다(`v._t958Plan`) — 끔 세계의 주거 그 궤적이다(같은 노후 · 같은 `houseDayBuild` · 목재 상한 `Infinity` 그대로 — 새 수 0).
   //     econ 주거(`housing`)는 지은 침상까지만 오르니, 주거를 "앞으로 지을 집"으로 읽던 두 자리 — 나무꾼 안전망(아래 `pickJob` 줄) · 영토 목표(`villages.js` `territoryTarget`) — 는
   //     이 칸을 읽는다(보고 T966 ② — 지은 침상을 읽으면 그 둘이 계획과 다른 세계를 만든다).
-  if (_t958) { const _p = (v._t958Plan !== undefined ? v._t958Plan : v.housing / (1 - HOUSE_DECAY)) * (1 - HOUSE_DECAY); v._t958Plan = _p + houseDayBuild({ housing: _p }, _homeN, totalFoodEquivalent(v)); }
+  if (_t958) { const _p = (v._t958Plan !== undefined ? v._t958Plan : v.housing / (1 - _hd)) * (1 - _hd); v._t958Plan = _p + houseDayBuild({ housing: _p }, _homeN, totalFoodEquivalent(v)); }   // ★[T1536 ②] 계획 주거도 같은 한 값
   if (T1283_WOOD_DEMAND) { v._t1283House = 0; v._t1283HouseShort = 0; }   // ★[T1283] 집이 다 찬 날 = 0
   if (v.housing < houseTarget) {
     // ★노동기반 건설: "시간 남는 NPC가 집을 짓는다" — 여유노동이 건설속도를 결정.
@@ -21678,6 +21688,7 @@ module.exports = { T1545_JOB_SCALE, t1545Stat, t1545Hunger,   // ★[T1545]
 
   _LEGACY_CONTRIBUTES: LEGACY_CONTRIBUTES,
   T958_HOUSE_REAL,   // ★[T958] 집 행위 마을 econ 주거 = 지은 침상까지(★[T974] 켬 기본 · `=0` 되돌림 · ★[T966] 끔 기본이던 글자) — 방아쇠(서버 `villages.js`)가 읽는다
+  T1536_STEP, HOUSE_DECAY,   // ★[T1536] 집 노후 한 장부(손잡이 글자 · 추상 노후 한 값 — 하네스 · 계측이 옮겨 적지 않게)
   T1156_SPECIALTY_JOB, setT1156Quote,
   T1157_EAT_VAULT, t1157Food,
   T1283_WOOD_DEMAND, t1283Wood,   // ★[T1283] 나무 모자람 → 직업 고르기(끔 기본 · `'1'` 켬)

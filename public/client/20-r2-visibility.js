@@ -612,14 +612,17 @@
   // 전역 abs cell key → { stairRef, step }. building 추가/제거 시 dirty 마킹.
   const clStairCellCache = new Map();
   let clStairCacheBuildAt = 0;
+  const clT1536Floor = new Map();   // ★[T1536] "절대 cx_cy_층" → 바닥 건물(`walk` 칸이 실린 것만 — 계단 캐시와 같이 0.5초마다 다시 굽는다)
   function clRebuildStairCellCache() {
     clStairCellCache.clear();
+    clT1536Floor.clear();   // ★[T1536]
     for (const [zid, c] of conns) {
       const zm = c.meta || zonesMeta[zid];
       if (!zm) continue;
       const oxCells = Math.floor((zm.worldOffsetX || 0) / CL_BUILDING_SIZE);
       const oyCells = Math.floor((zm.worldOffsetY || 0) / CL_BUILDING_SIZE);
       for (const b of c.buildings.values()) {
+        if (b.type === 'floor' && typeof b.walk === 'number') { clT1536Floor.set(`${oxCells + Math.floor(b.x / CL_BUILDING_SIZE)}_${oyCells + Math.floor(b.y / CL_BUILDING_SIZE)}_${b.floor || 0}`, b); continue; }   // ★[T1536] 걸음 배율이 실린 바닥(서버 칸 `walk` — 끔이면 안 온다)
         if (b.type !== 'stair') continue;
         const dir = b.data?.dir || 'N';
         const dv = clDirVec(dir);
@@ -638,6 +641,16 @@
     // 0.5초마다 lazy rebuild (building add/remove broadcast가 자주 안 옴)
     if (performance.now() - clStairCacheBuildAt > 500) clRebuildStairCellCache();
     return clStairCellCache.get(`${cx}_${cy}`) || null;
+  }
+  // ★★[T1536] 낡은 바닥 · 계단의 걸음 배율 — 서버 걸음 배율 한 자리(`_t1536FloorWalk`)의 미러: 같은 칸(계단 칸이면 그 계단 · 아니면 내 층 바닥) · 같은 수
+  //   (서버가 건물 칸 `walk` 에 실어 보내고 `t1536_walk` 로 고친다 · 클라 셈 0). 칸이 없으면 1 — 끔이면 서버가 칸을 안 보내 종전 예측 그대로.
+  function t1536WalkMultAt(x, y) {
+    const cx = Math.floor(x / CL_BUILDING_SIZE), cy = Math.floor(y / CL_BUILDING_SIZE);
+    const s = clFindStairForCell(cx, cy);
+    if (s) return typeof s.stair.walk === 'number' ? s.stair.walk : 1;
+    if (!clT1536Floor.size) return 1;
+    const f = clT1536Floor.get(`${cx}_${cy}_${myFloor || 0}`);
+    return f && typeof f.walk === 'number' ? f.walk : 1;
   }
   // 나무 콜라이더 — 서버 zone.js isBlockedByTree 미러. (resources는 zone-local 좌표 → abs로 변환)
   const PLAYER_BODY_R = 6;  // 서버와 동일

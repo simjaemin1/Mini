@@ -1449,7 +1449,7 @@
     },
     {
      "rc": 0,
-     "secs": 6.0,
+     "secs": 6,
      "green": true,
      "fails": []
     },
@@ -1467,7 +1467,7 @@
     },
     {
      "rc": 0,
-     "secs": 7.0,
+     "secs": 7,
      "green": true,
      "fails": []
     }
@@ -20211,6 +20211,52 @@
     "spawn node",
     "spawn chrome"
    ]
+  },
+  "test-t1536-decay-rest.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 11,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 9.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "srv": true
   }
  },
  "at": "2026-12-01"
