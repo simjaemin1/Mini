@@ -1,0 +1,13 @@
+walk webkit off run1 371s
+walk webkit on run1 366s
+walk chrome off run1 369s
+walk chrome on run1 365s
+walk webkit off run2 371s
+walk webkit on run2 367s
+walk chrome off run2 370s
+walk chrome on run2 365s
+ghost chrome off rule0 84s
+ghost chrome on rule0 82s
+ghost chrome off rule1 103s
+ghost chrome on rule1 106s
+ALLDONE

@@ -1,0 +1,141 @@
+{
+ "mode": "walk",
+ "engine": "webkit",
+ "arm": "on",
+ "run": 1,
+ "env": {
+  "T1529_WELCOME_BOX": "1"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-03T02:30:51.728Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1474ms)",
+ "ua": "2.52.6",
+ "lobbyHf": true,
+ "entered": true,
+ "enterMs": 7097,
+ "hf": {
+  "hfHit": true,
+  "ht": false,
+  "chars": 1485034
+ },
+ "lagText": "렉 보고를 못 냈습니다(캡처가 이미 도는 중) · 그림판(T1193): 손잡이 끔(서버) · 화면 배율 1 → 뒤판 ×1 · 본 판 1580×752(1.19M화소) · 산 흐림 겹 0M화소 · 확대 1 · 살아 있는 캔버스 12장 2.4M화소\n복사닫기",
+ "lagWaitSec": 0,
+ "walkStartHeld": {
+  "mobs": 0,
+  "rivers": 52,
+  "byType": {
+   "tick": [
+    4,
+    18647
+   ],
+   "buildings_spawn": [
+    5,
+    119957
+   ],
+   "resources_spawn": [
+    21,
+    9288
+   ],
+   "conn_hello": [
+    1,
+    76
+   ],
+   "welcome_head": [
+    1,
+    54
+   ],
+   "gauges": [
+    1,
+    635
+   ],
+   "pong": [
+    1,
+    43
+   ],
+   "welcome": [
+    1,
+    1485034
+   ],
+   "deeds_meter": [
+    1,
+    205
+   ]
+  },
+  "buildings": 5806,
+  "wel": {
+   "hfHit": true,
+   "ht": false,
+   "chars": 1485034
+  },
+  "roads": 135,
+  "resources": 48,
+  "riverPts": 4036,
+  "lakes": 14,
+  "simVillages": 51
+ },
+ "walkTotPx": 24347,
+ "walkState": {
+  "sent": 2604,
+  "x": 452964,
+  "sec": 302,
+  "frames": 2426,
+  "px": 19213,
+  "done": true,
+  "y": 120640,
+  "miss": 111
+ },
+ "walkRealSec": 302,
+ "T": {
+  "sumMiss": 111,
+  "curRun": 134,
+  "sent": 2604,
+  "walkMs": 302090,
+  "px": 19213,
+  "lastTs": 309854,
+  "on": false,
+  "frames": 2426,
+  "maxMiss": 11,
+  "noTerr": 0,
+  "bldAdded": 0,
+  "held": {
+   "roads": 15,
+   "blds": 499
+  },
+  "lateBld": 0,
+  "errsT": null,
+  "bldMsgs": 189,
+  "runs": 7,
+  "framesMiss": 19,
+  "maxRunMs": 1889,
+  "tilesSeen": 38885,
+  "sumMt": 0,
+  "logTail": [
+   [
+    "f",
+    600,
+    82644,
+    36
+   ],
+   [
+    "f",
+    1200,
+    165452,
+    36
+   ],
+   [
+    "f",
+    1800,
+    236768,
+    54
+   ],
+   [
+    "f",
+    2400,
+    306079,
+    108
+   ]
+  ],
+  "sumNat": 5424
+ },
+ "totalSec": 366
+}

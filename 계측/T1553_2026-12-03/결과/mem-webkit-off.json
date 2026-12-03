@@ -1,0 +1,183 @@
+{
+ "engine": "webkit",
+ "arm": "off",
+ "env": {},
+ "dist": 230400,
+ "at": "2026-12-03T01:21:09.130Z",
+ "pts": [
+  {
+   "label": "들어감",
+   "done": 0,
+   "atSec": 69,
+   "heap": null,
+   "rss": {
+    "web": 680.5,
+    "net": 59.8,
+    "ui": 166.8,
+    "n": 1
+   },
+   "roads": 80,
+   "rivers": 52,
+   "blds": 5806
+  },
+  {
+   "label": "10%",
+   "done": 0.101,
+   "atSec": 174,
+   "heap": null,
+   "rss": {
+    "web": 1071.6,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 126,
+   "rivers": 52,
+   "blds": 2580
+  },
+  {
+   "label": "20%",
+   "done": 0.201,
+   "atSec": 282,
+   "heap": null,
+   "rss": {
+    "web": 1149.1,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 84,
+   "rivers": 52,
+   "blds": 1013
+  },
+  {
+   "label": "30%",
+   "done": 0.3,
+   "atSec": 385,
+   "heap": null,
+   "rss": {
+    "web": 1323.4,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 0,
+   "rivers": 52,
+   "blds": 1
+  },
+  {
+   "label": "40%",
+   "done": 0.401,
+   "atSec": 501,
+   "heap": null,
+   "rss": {
+    "web": 1134.6,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 0,
+   "rivers": 52,
+   "blds": 1
+  },
+  {
+   "label": "50%",
+   "done": 0.5,
+   "atSec": 595,
+   "heap": null,
+   "rss": {
+    "web": 1273.2,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 0,
+   "rivers": 52,
+   "blds": 1
+  },
+  {
+   "label": "60%",
+   "done": 0.601,
+   "atSec": 699,
+   "heap": null,
+   "rss": {
+    "web": 1377.6,
+    "net": 59.8,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 68,
+   "rivers": 52,
+   "blds": 149
+  },
+  {
+   "label": "70%",
+   "done": 0.702,
+   "atSec": 804,
+   "heap": null,
+   "rss": {
+    "web": 1333.5,
+    "net": 59.9,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 1821,
+   "rivers": 52,
+   "blds": 4012
+  },
+  {
+   "label": "80%",
+   "done": 0.801,
+   "atSec": 911,
+   "heap": null,
+   "rss": {
+    "web": 1254,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 228,
+   "rivers": 52,
+   "blds": 1065
+  },
+  {
+   "label": "90%",
+   "done": 0.901,
+   "atSec": 1046,
+   "heap": null,
+   "rss": {
+    "web": 1382.4,
+    "net": 59.8,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 4126,
+   "rivers": 52,
+   "blds": 6403
+  },
+  {
+   "label": "100%",
+   "done": 1,
+   "atSec": 1188,
+   "heap": null,
+   "rss": {
+    "web": 1372.2,
+    "net": 59.7,
+    "ui": 166.9,
+    "n": 1
+   },
+   "roads": 664,
+   "rivers": 52,
+   "blds": 1454
+  }
+ ],
+ "ua": "2.52.6",
+ "route": {
+  "steps": 7212,
+  "dist": 230423,
+  "vils": 52
+ },
+ "walkSec": 1118,
+ "errs": 0,
+ "totalSec": 1188
+}
