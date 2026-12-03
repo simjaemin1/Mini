@@ -157,8 +157,8 @@ async function waitWelcome(s, ms = 15000) {
 //   왜: ★② 는 조용한 상자에서 늘 초록이었고 CPU 를 바쁘게 하면 20판 중 1·4·6 번 빨강(고리 1·2·3)이었다 — 같은 순서가 우연히 나왔을 때만. 빨간 판의 차례(서버 로그):
 //       끊김 `close(A)`(저장 보냄) → 새 접속의 행 읽기(낡은 자리) → 중복 검사에 A 가 이미 없다(승계 안 걸림) → 저장 착지 — 저장이 읽기보다 2~3 ms 늦었다.
 //     제품이 옛 저장 위에서 새 몸을 세운 것이지 하네스가 덜 기다린 것이 아니다(하네스는 닫자마자 열도록 짠 것이 **클라의 실제 순서**다).
-//   어떻게: zone ↔ central 사이에 **저장(POST /player)만 늦추는 얇은 중계**를 끼운다(새 손잡이 0 · 제품 무변). 끊김 처리가 **끝났다는 서버 줄**(`- 이름 (pid) total=`)을 본 뒤에야
-//     두 번째 소켓을 연다 — 그러면 "A 는 이미 메모리에 없고 저장은 아직 안 닿았다"가 날마다 그 순서다(기다림은 사건에 묶였다 · 박은 ms 는 늦춤 입력 하나뿐).
+//   어떻게: zone ↔ central 사이에 **저장(POST /player)만 붙드는 얇은 중계**를 끼운다(새 접속의 행 읽기 `POST /guest` 가 끝나면 푼다 — 늦춤을 ms 로 박으면 부하가 큰 날 저장이 먼저 닿아 미끼가 초록이 됐다: 20판 중 1판)(새 손잡이 0 · 제품 무변). 끊김 처리가 **끝났다는 서버 줄**(`- 이름 (pid) total=`)을 본 뒤에야
+//     두 번째 소켓을 연다 — 그러면 "A 는 이미 메모리에 없고 저장은 아직 안 닿았다"가 날마다 그 순서다(붙듦도 풀림도 사건에 묶였다 · 박은 ms 0).
 //   미끼 둘(같은 판을 제품 사본에 돌린다 — 사본은 `server/` 안에 짓고 끝나면 지운다 · 바꾼 자리를 센다):
 //     ① 기다림을 뺀 사본(`await _own;` 한 줄만 뺌 = 행을 다시 읽되 저장을 안 기다린다 — 고침을 흉내만 낸 꼴) ② 고침의 핵(`if (_own) { … }` 덩이)을 되돌린 사본(= 고치기 전 제품)
 //     둘 다 ★②′ 가 빨강이어야 한다.
@@ -181,8 +181,10 @@ async function slowSaveRun(key, zoneFile) {
   for (const f of [cdb, zdb, cdb + '-wal', zdb + '-wal', cdb + '-shm', zdb + '-shm']) { try { fs.unlinkSync(f); } catch (e) {} }
   const mine = [];
   const kill = () => { for (const p of mine) { try { p.kill('SIGKILL'); } catch (e) {} } try { px.close(); } catch (e) {} };
-  // 저장만 늦추는 중계 — 늦춤은 무장하기 전에는 0 이다. `landed` = 착지(응답이 돌아간) 저장 수.
-  const st = { delay: 0, landed: 0 };
+  // 저장만 붙드는 중계 — 붙듦은 무장하기 전에는 없다. 붙든 저장은 **새 접속의 다시 읽기(`GET /player/*`)가 끝난 사건**에 풀린다(고친 제품은 읽기 전에 저장을 기다리므로 `POST /guest` 뒤 안전망으로 푼다 — 사건이 순서를 정한다).
+  //   `landed` = 착지(응답이 돌아간) 저장 수.
+  const st = { hold: false, held: [], landed: 0, net: null };
+  const release = () => { st.hold = false; clearTimeout(st.net); const q = st.held; st.held = []; for (const g of q) g(); };
   const px = http.createServer((rq, rs) => {
     const chunks = [];
     rq.on('data', (c) => chunks.push(c));
@@ -190,12 +192,16 @@ async function slowSaveRun(key, zoneFile) {
       const go = () => {
         const u = http.request({ host: '127.0.0.1', port: cP, path: rq.url, method: rq.method, headers: rq.headers }, (r2) => {
           rs.writeHead(r2.statusCode, r2.headers); r2.pipe(rs);
-          r2.on('end', () => { if (rq.method === 'POST' && /^\/player\//.test(rq.url)) st.landed++; });
+          r2.on('end', () => {
+            if (rq.method === 'POST' && /^\/player\//.test(rq.url)) st.landed++;
+            if (st.hold && st.net && rq.method === 'GET' && /^\/player\//.test(rq.url)) release();   // 다시 읽기가 끝났다 — 이제 붙든 저장이 닿는다(저장을 안 기다린 사본은 여기서 낡은 행을 읽은 뒤다)
+            if (st.hold && rq.method === 'POST' && rq.url === '/guest' && !st.net) st.net = setTimeout(release, 1500);   // 안전망 — 저장을 기다리는 쪽(고친 제품)은 읽기를 못 하니 이 사건 뒤에 풀어 준다(늦어도 결과는 같다)
+          });
         });
         u.on('error', () => { try { rs.writeHead(502); rs.end(); } catch (e) {} });
         u.end(Buffer.concat(chunks));
       };
-      if (rq.method === 'POST' && /^\/player\//.test(rq.url) && st.delay > 0) setTimeout(go, st.delay); else go();
+      if (rq.method === 'POST' && /^\/player\//.test(rq.url) && st.hold) st.held.push(go); else go();
     });
   });
   await new Promise((r) => px.listen(pP, '127.0.0.1', r));
@@ -216,6 +222,7 @@ async function slowSaveRun(key, zoneFile) {
   A.send({ type: '__e2e_give', items: { berry: 41 } });
   await until(() => (A.inv || {}).berry === 41 && st.landed > n0);   // 물건이 오고 그 저장이 central 에 닿았다(사건)
   const sb = await saved(A.playerId);
+  st.hold = true;                                           // 이제부터 저장은 붙든다 — 걷는 동안의 주기 저장이 central 행을 앞서 새로 쓰지 않게(저장 좌표 = 걷기 전 자리로 고정, 입력)
   let moved = { ...A.pos }, drift = 0;
   for (let round = 0; round < 6 && sb; round++) {
     await walk(A, 4, 1, 0.35);
@@ -224,7 +231,6 @@ async function slowSaveRun(key, zoneFile) {
   }
   out.pre = !!sb && drift > 200;   // 전제 — 미저장 드리프트가 있어야 이 판이 뜻이 있다
   const token = A.guestToken;
-  st.delay = 600;                                           // 이제부터 저장은 늦게 닿는다(입력)
   const done = new Promise((r) => { closeLogged = r; });
   A.close();
   await Promise.race([done, sleep(10000)]);                 // 끊김 처리가 끝난 뒤에야 둘째 소켓(사건 — 시한은 안전망일 뿐)
@@ -233,7 +239,7 @@ async function slowSaveRun(key, zoneFile) {
   if (w) { out.dB = Math.hypot(B.pos.x - moved.x, B.pos.y - moved.y); out.dSaved = Math.hypot(B.pos.x - sb.x, B.pos.y - sb.y); }
   out.held = out.dB < 64;
   out.why = `걷던 자리와 ${Math.round(out.dB)}px · 낡은 저장 좌표와 ${Math.round(out.dSaved)}px`;
-  B.close(); kill();
+  B.close(); release(); kill();
   for (const f of [cdb, zdb, cdb + '-wal', zdb + '-wal', cdb + '-shm', zdb + '-shm']) { try { fs.unlinkSync(f); } catch (e) {} }
   return out;
 }
