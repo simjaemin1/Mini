@@ -1385,6 +1385,68 @@ if (process.env.T1493_ROAD_BOX === '1' && !Roads.T1448) console.warn('[zone] �
 const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX; // ★[T1553] 켬 기본 보류 — 둘레 밖 켜진 먼 마을로 옮겨지면 화면 안 건물이 1.4 ~ 3.2초 늦게 든다(느린 망 · 보고/T1553 §2 · 회부 1)
 if (process.env.T1529_WELCOME_BOX === '1' && !T1493_ROAD_BOX) console.warn('[zone] 🛤️ [T1529] T1529_WELCOME_BOX=1 이지만 T1493_ROAD_BOX 가 꺼져 있다 — 무동작(길 둘레 켬 위에서만)');
 function _t1529On(url) { return T1529_WELCOME_BOX && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
+// ★★★[T1582 2026-12-03 · 지시 T1582 · T1553 회부 1] **켬(`T1529_WELCOME_BOX`)의 `lack` 은 가까운 청크부터 · 청크마다 한 묶음 · 화면에 들 몫은 "옮겨졌다" 쪽지보다 먼저** —
+//   까닭(보고/T1553 §2 코너 판): 둘레 밖 켜진 먼 마을로 한 번에 옮겨지면(되살아남) 새 둘레 5 × 5 의 `lack` 이 `buildings_spawn` **한 묶음**(5,333 ~ 9,077채 · 글자 1.0 ~ 1.8 MB ·
+//   화면 안은 그중 973 ~ 1,364채)으로 **쪽지 뒤에** 갔다 — `_wakeUp` 의 `player_respawn` 은 틱 끝(`tickDowned`)에 가고 둘레 몫(`_t1453ViewTick`)은 다음 틱 머리라서.
+//   느린 망(42.5 KB/s)에서 클라가 새 자리를 그린 뒤 화면 안 건물이 1.4 ~ 3.2초 늦게 들었다(끔은 접속 때 다 받아 0).
+//   켬 — 셋(되돌림 `T1582_LACK_ORDER=0` = 켬 안에서 T1553 그대로 · 끔 = 종전 글자 그대로 — 이 절 무동작):
+//   ⓐ **차례 · 묶음** — 둘레에 새로 든 `lack` 청크를 자리에서 그 청크 사각까지의 L1 거리(|dx| + |dy| — 아이소 화면은 월드에서 마름모라 화면에 먼저 드는 차례) 가까운 것부터
+//      **청크 하나에 `buildings_spawn` 한 통**으로 보낸다. 클라가 건물을 그릴 수 있는 상자(`T1582_NEAR` — 그 밖 건물은 클라가 안 그린다) 안의 청크는 **지금**,
+//      밖의 청크(5 × 5 둘레의 가장자리 — 걸어서 닿으려면 30초 넘게 남는다)는 소켓 줄 `V.q` 에 넣어 **틱마다 하나씩**(같은 차례) — 화면 밖 몫 1 MB 가 틱 쪽지를 막지 않는다.
+//   ⓑ **옮김** — `_wakeUp`(되살아남 · 이송 · 구조) · `teleport_debug` 는 자리를 쓴 **바로 뒤 · 쪽지(`player_respawn` · notice) 앞**에 그 소켓 둘레 몫(`_t1453ViewOne` — 길 · ⓐ)을 낸다
+//      ⇒ 같은 소켓 · 같은 차례라 클라가 새 자리로 가는 순간 화면 상자 안 건물 · 길이 이미 들어 있다(망이 느리면 쪽지가 그만큼 늦다 — ⓒ 가 그 몫을 앞당긴다).
+//   ⓒ **미리 보냄** — 깨어날 자리가 정해지면(`resolveDowned` 가 `_deadUntil` · `_wakeSpot` 을 쓴 뒤 — 깨어나기까지 2분 넘게 남는다 · `DOWN_WAKE_GAMEMIN` + 거리 ÷ 이속)
+//      그 자리 화면 상자 안의 `lack` 청크를 **틱마다 하나씩**(그 자리에서 가까운 것부터) 미리 보낸다 ⇒ 깨어나는 순간 ⓑ 가 보낼 건물이 없다(쪽지도 안 늦는다).
+//      몸 상태에서 바로 읽는다(새 장부 0) — 구조되면(`_wakeUp` 이 `_deadUntil` 을 지운다) 그친다 · 보낸 청크는 `lack` 에서 빠지니 두 번 안 간다(꺼지면 종전 `_t1453Forget` 그대로).
+//   `T1582_NEAR` = 클라 건물 그리기 상자 반 폭 = `34-m-renderloop` `VIEW_RADIUS`(= `TILE_RENDER_RADIUS` 1,500) + `00-const` `T1446_BPAD`(400) — 화면 크기 · 배율(ZOOM ≥ 1)과 무관한 상한이라
+//   어떤 화면이든 그 상자 안만 그린다(서버는 화면 크기를 모른다). 클라 두 수가 바뀌면 이 수도 같이(하네스 `test-t1582-lack-order` 가 글자로 문다).
+const T1582_LACK_ORDER = T1529_WELCOME_BOX && process.env.T1582_LACK_ORDER !== '0';
+const T1582_NEAR = 1500 + 400;
+const _t1582St = { now: 0, q: 0, pre: 0, jump: 0, n: 0 };   // 보낸 청크 누계(지금 · 줄 · 미리 · 옮김 때) · 건물 수 — 하네스 · 판 자
+function _t1582E(x, y, k, cx, cy) {   // 청크 하나의 거리 — 자리에서 청크 사각까지 L1(차례) · 체비쇼프(그리기 상자 안인가)
+  const S = chunkManager.chunkSize, x0 = cx * S, y0 = cy * S;
+  const dx = x < x0 ? x0 - x : (x > x0 + S ? x - x0 - S : 0), dy = y < y0 ? y0 - y : (y > y0 + S ? y - y0 - S : 0);
+  return { k, l1: dx + dy, ch: dx > dy ? dx : dy };
+}
+function _t1582Cmp(a, b) { return a.l1 - b.l1 || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0); }   // 가까운 것부터 · 같으면 키 차례(결정론)
+function _t1582One(ws, V, k) {   // 청크 하나 — `lack` 에서 빼고 그 건물을 한 통으로(그 사이 꺼졌거나 이미 갔으면 아무것도 안 함)
+  if (!V.lack.has(k)) return false;
+  V.lack.delete(k);
+  const c = chunkManager.chunks.get(k); if (!c || !c.buildings.size) return false;
+  const blds = []; for (const b of c.buildings.values()) blds.push(b);
+  send(ws, { type: 'buildings_spawn', buildings: blds });
+  _t1582St.n += blds.length;
+  return true;
+}
+function _t1582Send(ws, V, L, x, y) {   // ⓐ 둘레에 새로 든 `lack` 청크 — 그리기 상자 안은 지금(가까운 것부터 · 청크마다 한 통) · 밖은 줄
+  const E = []; for (const [k, cx, cy] of L) E.push(_t1582E(x, y, k, cx, cy));
+  E.sort(_t1582Cmp);
+  let q = null;
+  for (const e of E) {
+    if (e.ch <= T1582_NEAR) { if (_t1582One(ws, V, e.k)) _t1582St.now++; }
+    else (q || (q = [])).push(e.k);
+  }
+  V.q = q;   // 앞 줄은 갈음한다 — 새 둘레에 든 청크는 위 L 에 다 들었고, 둘레 밖으로 나간 것은 `lack` 그대로(다시 둘레에 들면 그때 간다)
+}
+function _t1582Drain(ws, V) {   // ⓐ 줄 — 틱마다 한 청크(가까운 것부터) · 다 비면 줄을 지운다
+  const q = V.q;
+  while (q.length) { if (_t1582One(ws, V, q.shift())) { _t1582St.q++; break; } }
+  if (!q.length) V.q = null;
+}
+function _t1582Pre(ws, V, sx, sy) {   // ⓒ 깨어날 자리 그리기 상자 안의 `lack` 청크 하나(그 자리에서 가까운 것부터)
+  if (!V.lack.size) return;
+  let best = null;
+  for (const [k, cx, cy] of _t1453Keys(sx, sy)) {
+    if (!V.lack.has(k)) continue;
+    const e = _t1582E(sx, sy, k, cx, cy);
+    if (e.ch <= T1582_NEAR && (!best || _t1582Cmp(e, best) < 0)) best = e;
+  }
+  if (best && _t1582One(ws, V, best.k)) _t1582St.pre++;
+}
+function _t1582Jump(p) {   // ⓑ 옮김 — 자리를 쓴 바로 뒤 · 쪽지 앞에 그 소켓 둘레 몫(길 · 그리기 상자 안 건물 — 나머지는 줄)
+  if (!T1582_LACK_ORDER || !p || p.isNpc || !p.ws || !p.ws._t1453 || p.handingOff) return;
+  const n0 = _t1582St.now; _t1453ViewOne(p.ws, p.x, p.y); _t1582St.jump += _t1582St.now - n0;
+}
 function _t1493RoadsOn(url) { return (T1453_VIEW_SEND || T1493_ROAD_BOX) && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
 const _t1493St = { casts: 0, cells: 0, sent: 0, sockets: 0, full: 0 };   // 하루 방송 거르기 누계(칸 · 보낸 칸 · 받은 소켓 · 통째 소켓)
 function _t1493Cast(obj) {   // Roads.init 방송 — `road_cells` 만 소켓마다 거른다(그 밖 꼴은 종전 `broadcast`)
@@ -1439,17 +1501,19 @@ function _t1453WelBlds(ws) {   // welcome 건물 — 켜진 청크(종전 차례
 function _t1453ViewOne(ws, x, y) {   // 소켓 하나 — 청크가 바뀐 판에만 둘레에 새로 든 청크 몫(길 · 안 보낸 건물)을 보낸다
   const V = ws && ws._t1453; if (!V) return;
   const c0 = chunkManager.chunkXY(x, y), ck = c0.cx + '_' + c0.cy;
-  if (V.ck === ck) return;
+  if (V.ck === ck) { if (V.q) _t1582Drain(ws, V); return; }   // ★[T1582 ⓐ] 켬 — 청크가 그대로면 줄에서 하나(끔 · 되돌림은 `V.q` 가 안 서서 종전 그대로)
   V.ck = ck;
   const roads = [], blds = [], keys = _t1453Keys(x, y), rs = Roads.rollSeq ? Roads.rollSeq() : 0;
   const drop = T1493_ROAD_BOX ? _t1529Drop(V, keys) : null;   // ★[T1529 ⓓ] 켬 — 둘레 밖으로 나간 청크(적바림에서 뺀다 · 다시 들면 아래 줄이 다시 보낸다)
+  const L = T1582_LACK_ORDER ? [] : null;   // ★[T1582 ⓐ] 켬 — 새로 든 `lack` 청크는 모아서 아래 길 뒤에 차례대로(한 묶음 대신)
   for (const [k, cx, cy] of keys) {
     if (!V.r.has(k)) { V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }
-    if (V.lack.has(k)) { V.lack.delete(k); const c = chunkManager.chunks.get(k); if (c) for (const b of c.buildings.values()) blds.push(b); }
+    if (V.lack.has(k)) { if (L) { L.push([k, cx, cy]); continue; } V.lack.delete(k); const c = chunkManager.chunks.get(k); if (c) for (const b of c.buildings.values()) blds.push(b); }
   }
   if (drop) { send(ws, { type: 'road_drop', n: chunkManager.chunkSize / 32, ch: drop }); _t1529St.drops++; _t1529St.chunks += drop.length / 2; }   // ★[T1529 ⓓ] 버림이 새로 든 청크 몫보다 먼저(같은 소켓 · 같은 차례)
   if (roads.length) send(ws, { type: 'road_cells', cells: roads });
   if (blds.length) send(ws, { type: 'buildings_spawn', buildings: blds });
+  if (L) _t1582Send(ws, V, L, x, y);   // ★[T1582 ⓐ] 가까운 것부터 · 청크마다 한 통 · 그리기 상자 밖은 줄(L 이 비어도 앞 줄을 갈음한다)
 }
 // ★[T1529 ⓓ] 적바림에서 둘레(keys — `_t1453Keys` 그 둘레) 밖 청크를 빼고 그 자리 [cx, cy, …] 를 돌려준다(없으면 null)
 const _t1529St = { drops: 0, chunks: 0 };   // 버림 누계(쪽지 · 청크 — 하네스 · 판 자)
@@ -1466,7 +1530,11 @@ function _t1529Drop(V, keys) {
 // ★[T1529 ⓒ] welcome 짐승 — 첫 틱이 보낼 그 원(`visibleMobs` 와 같은 물음 · 같은 반지름) · 격자가 아직 없으면(첫 틱 전) 종전 존 전체
 function _t1529Mobs(x, y) { return qtMobs ? qtMobs.queryCircle(x, y, AOI_RADIUS) : Array.from(mobs.values()); }
 function _t1453ViewTick() {   // 틱 쪽지 앞 — 사람(넘기는 중 뺌) · 관측 소켓
-  for (const p of players.values()) { if (p.isNpc || !p.ws || p.handingOff) continue; _t1453ViewOne(p.ws, p.x, p.y); }
+  for (const p of players.values()) {
+    if (p.isNpc || !p.ws || p.handingOff) continue;
+    _t1453ViewOne(p.ws, p.x, p.y);
+    if (T1582_LACK_ORDER && p._deadUntil && p._wakeSpot && p.ws._t1453) _t1582Pre(p.ws, p.ws._t1453, p._wakeSpot.x, p._wakeSpot.y);   // ★[T1582 ⓒ] 깨어날 자리가 정해졌으면 그 자리 몫을 하나 미리
+  }
   for (const [ws, d] of observers) _t1453ViewOne(ws, d.viewerX, d.viewerY);
 }
 function _t1453Forget(cx, cy) {   // 청크가 꺼짐 — 켜졌는데 안 보낸 청크 적바림에서 뺀다(다시 켜지면 종전 켜짐 방송이 간다)
@@ -9610,6 +9678,7 @@ function handlePlayerInput(player, raw) {
     }
     player.vx = 0; player.vy = 0;
     player.dirty = true;
+    _t1582Jump(player);   // ★[T1582 ⓑ] 켬 — 새 자리 둘레 몫을 쪽지 앞에(`_wakeUp` 과 같은 차례 — 코너 판의 대용이 되살아남과 같은 길을 탄다)
     console.log(`[${ZONE_ID}] 🌀 teleport ${player.name} → (${tx},${ty})`);
     send(ws, { type: 'notice', text: `🌀 텔레포트 → (${tx},${ty})` });
   }
@@ -19731,6 +19800,7 @@ function _wakeUp(p, x, y, hpFrac, msg) {
   if (Number.isFinite(x) && Number.isFinite(y)) { if (T1554_W) BC.w(p, x, y); else { p.x = x; p.y = y; } }   // ★[T1145] 켬 = 쓰기 길
   p.vx = 0; p.vy = 0;
   p.lastDamagedAt = Date.now();
+  _t1582Jump(p);   // ★[T1582 ⓑ] 켬 — 새 자리 둘레 몫(길 · 그리기 상자 안 건물)을 쪽지 앞에(끔 · 되돌림 = 무동작)
   broadcast({ type: 'player_respawn', pid: p.pid, hp: p.hp, x: p.x, y: p.y });
   broadcast({ type: 'player_down_state', pid: p.pid, isDown: false });
   if (msg) send(p.ws, { type: 'notice', text: msg });
