@@ -138,7 +138,8 @@ function init(host) {
       const m = _arrCache;
       console.log(`[${H.ZONE_ID || 'zone'}] 🛶 도착 지점 ${m.size}곳 산출(부팅) — ${Date.now() - t0}ms`
         + ` (나루터 ${[...m.values()].filter(a => a.kind === 'dock').length} · 길목 ${[...m.values()].filter(a => a.kind === 'road').length}`
-        + ` · 들 ${[...m.values()].filter(a => a.kind === 'field').length} · 어귀 ${[...m.values()].filter(a => a.kind === 'gate').length})`);
+        + ` · 들 ${[...m.values()].filter(a => a.kind === 'field').length} · 어귀 ${[...m.values()].filter(a => a.kind === 'gate').length})`
+        + ` · [T1587] 적힌 것 ${_arrStat.loaded} · 새로 구움 ${_arrStat.baked} · 지형이 막아 다시 ${_arrStat.stale}`);
       return true;
     }
   } catch (e) { console.error('[onboarding] 부팅 산출 실패 — 배경으로 넘긴다:', e.message); }
