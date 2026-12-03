@@ -1,0 +1,360 @@
+[
+ {
+  "run": "r1",
+  "day": 1592,
+  "ms": 515.21,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 87.51,
+   "bandits.onGameTick": 0.06,
+   "roads.onGameTick": 0.05,
+   "soil.onGameTick": 0.07,
+   "villages.deferLate": 0.05,
+   "wildlife.tick": 1.42,
+   "villages.t1005Flush": 0.08,
+   "villages.t1034Flush": 88.62
+  },
+  "jobs": null,
+  "gcMs": 52,
+  "gcN": 9,
+  "roads": []
+ },
+ {
+  "run": "r1",
+  "day": 1592,
+  "ms": 119.29,
+  "owner": "http:/startinfo",
+  "sec": null,
+  "jobs": null,
+  "gcMs": 1.2,
+  "gcN": 1,
+  "roads": []
+ },
+ {
+  "run": "r1",
+  "day": 1593,
+  "ms": 1183.33,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 1156.31,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0.18,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 0.01,
+   "wildlife.tick": 4.5,
+   "villages.t1005Flush": 0.01,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "roads",
+    1156.16
+   ]
+  ],
+  "gcMs": 19.9,
+  "gcN": 11,
+  "roads": []
+ },
+ {
+  "run": "r1",
+  "day": 1595,
+  "ms": 104.97,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 0.05,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 99.73,
+   "wildlife.tick": 0.01,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "econ:trade",
+    99.63
+   ],
+   [
+    "life:쉼표",
+    0.04
+   ]
+  ],
+  "gcMs": 4.3,
+  "gcN": 1,
+  "roads": []
+ },
+ {
+  "run": "r1",
+  "day": 1595,
+  "ms": 155.87,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 152.48,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 0,
+   "wildlife.tick": 0.01,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "econ:caravan",
+    152.38
+   ]
+  ],
+  "gcMs": 3,
+  "gcN": 1,
+  "roads": []
+ },
+ {
+  "run": "r1",
+  "day": 1595,
+  "ms": 1670.34,
+  "owner": "villages.js:25793",
+  "sec": null,
+  "jobs": null,
+  "gcMs": 123,
+  "gcN": 44,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1592,
+  "ms": 529.4,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 128.23,
+   "bandits.onGameTick": 0.06,
+   "roads.onGameTick": 0.05,
+   "soil.onGameTick": 0.05,
+   "villages.deferLate": 0.04,
+   "wildlife.tick": 0.98,
+   "villages.t1005Flush": 0.08,
+   "villages.t1034Flush": 105.89
+  },
+  "jobs": null,
+  "gcMs": 77.1,
+  "gcN": 8,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1592,
+  "ms": 154.34,
+  "owner": "http:/startinfo",
+  "sec": null,
+  "jobs": null,
+  "gcMs": 1.3,
+  "gcN": 1,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1592,
+  "ms": 161.33,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 1.28,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 0.01,
+   "wildlife.tick": 139.4,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0
+  },
+  "jobs": null,
+  "gcMs": 0,
+  "gcN": 0,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1593,
+  "ms": 659.89,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 656.67,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0.09,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 0,
+   "wildlife.tick": 0,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "roads",
+    656.6
+   ]
+  ],
+  "gcMs": 27.2,
+  "gcN": 10,
+  "roads": [
+   {
+    "w": 1767321163209,
+    "ms": 655.77,
+    "n": "_t688Rebuild(roads.js:341)→_rebuildCoarseInc",
+    "x": {
+     "last": {
+      "t": 29455353,
+      "ms": 655.49,
+      "dueN": 39160,
+      "dueMs": 41.75,
+      "tgN": 12945,
+      "tgMs": 2.31,
+      "lowN": 14679,
+      "relN": 14679,
+      "pavedMs": 9.75,
+      "onUnpavedMs": 601.68
+     },
+     "lvl": 85,
+     "sched": 85,
+     "dueDays": 12,
+     "paved": 0,
+     "coarse": 27
+    }
+   },
+   {
+    "w": 1767321163209,
+    "ms": 656.35,
+    "n": "_dayRoll(roads.js:716)",
+    "x": {
+     "day": 29455353,
+     "cells": 278749
+    }
+   }
+  ]
+ },
+ {
+  "run": "r2",
+  "day": 1593,
+  "ms": 142.75,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 0.04,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0.01,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 139.27,
+   "wildlife.tick": 0,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "econ:trade",
+    127.63
+   ],
+   [
+    "life:쉼표",
+    11.58
+   ]
+  ],
+  "gcMs": 2.2,
+  "gcN": 1,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1594,
+  "ms": 104.84,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 2.82,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 97.11,
+   "wildlife.tick": 0,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "events",
+    97.07
+   ]
+  ],
+  "gcMs": 5.2,
+  "gcN": 2,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1595,
+  "ms": 105.08,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 0.06,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 100.67,
+   "wildlife.tick": 0,
+   "villages.t1005Flush": 0.01,
+   "villages.t1034Flush": 0
+  },
+  "jobs": [
+   [
+    "econ:trade",
+    96.63
+   ],
+   [
+    "life:쉼표",
+    2.5
+   ],
+   [
+    "econ:vil",
+    1.4
+   ],
+   [
+    "pop",
+    0.06
+   ]
+  ],
+  "gcMs": 3.1,
+  "gcN": 1,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1595,
+  "ms": 164.45,
+  "owner": "zone.js:20792",
+  "sec": {
+   "villages.onGameTick": 0.08,
+   "bandits.onGameTick": 0,
+   "roads.onGameTick": 0,
+   "soil.onGameTick": 0,
+   "villages.deferLate": 147.91,
+   "wildlife.tick": 0.01,
+   "villages.t1005Flush": 0,
+   "villages.t1034Flush": 0.03
+  },
+  "jobs": [
+   [
+    "econ:caravan",
+    147.87
+   ]
+  ],
+  "gcMs": 3.8,
+  "gcN": 2,
+  "roads": []
+ },
+ {
+  "run": "r2",
+  "day": 1595,
+  "ms": 1739.42,
+  "owner": "villages.js:25793",
+  "sec": null,
+  "jobs": null,
+  "gcMs": 175.6,
+  "gcN": 33,
+  "roads": []
+ }
+]
