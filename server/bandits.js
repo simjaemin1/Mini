@@ -211,7 +211,7 @@ const T1459_POS = T1459_LOOT_GROUND || T1459_LIVE;
 //     부팅: 마을 몸 pid 차례에 끼워 그 pid 로 낳고(`_t1382PreSpawn`) · 아니면 복원이 같은 문으로 · 단 → 몸 줄을 그대로 잇는다 · 부팅 실체화는 그 몸만(새 몸 0) ·
 //     길에 나가 있던 장부를 접지 않는다(`_t1104Boot` 걷기 — 몸이 그 길 그 자리에 있다). 옛 저장(칸 없음) = 종전 길.
 const T1544_BANDIT_SAVE = !!process.env && process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔)   // 만난 자리를 적는다(더미 · 존 판)
-function _t1459() { return S.t1459 || (S.t1459 = { piles: new Map(), seq: 0, gi: new Map() }); }   // 비영속(T1104 걸음과 같이 — 다시 뜨면 길 위 더미는 땅 꾸러미로 남는다 · 회부)
+function _t1459() { return S.t1459 || (S.t1459 = { piles: new Map(), seq: 0, gi: new Map() }); }   // ★[T1572] 더미(`piles` · `seq`)는 T1544 켬에서 몸 줄 칸 `t1544.piles` 로 싣는다(`_t1544Dump` · `_t1544Load`) · 땅 꾸러미 살핌 `gi` 는 비영속(셈만 — 세계에 안 닿는다)
 function _t1459St() { return S.stats.t1459 || (S.stats.t1459 = { piles: 0, kg: 0, pickKg: 0, leftKg: 0, leftItems: 0, dust: 0, goneOther: 0, goneOtherKg: 0, goneClean: 0, goneCleanKg: 0, ledger: 0, walk: 0, late: 0, fenceFood: 0, fenceArms: 0 }); }
 function _t1459Kg(res, q) { const W = _wts(); return q * (W && W.kgOfOrDefault ? W.kgOfOrDefault(res) : 1); }
 let _wtsM = null; function _wts() { if (_wtsM === null) { try { _wtsM = require('./weights'); } catch (e) { _wtsM = false; } } return _wtsM || null; }
@@ -2360,12 +2360,14 @@ function _t1544Dump() {   // 저장 줄 칸 — 몸 줄(pid 차례) · 단 → �
   const vp = H.t1544VilPids ? H.t1544VilPids() : new Set(), bodies = [];
   for (const p of H.players.values()) if (p && p.isNpc && p.simJob === 'bandit' && !vp.has(p.pid)) bodies.push(H.t1544Pack(p));
   const map = S.bodies ? [...S.bodies].map(([gid, pids]) => [gid, pids.slice()]) : [];
-  return { bodies, map };
+  const Z = S.t1459, piles = Z && Z.piles.size ? [...Z.piles.values()].map((P) => JSON.parse(JSON.stringify(P))) : null;   // ★[T1572] 길 위 더미(만난 자리 · 단이 걸어가 실을 짐) — 있을 때만 칸이 선다(없음 = T1552 바이트)
+  return piles ? { bodies, map, piles, pileSeq: Z.seq } : { bodies, map };
 }
 function _t1544Load(T) {
   const H = S.host; if (!H || !H.t1544Spawn || !T || !Array.isArray(T.bodies)) return;
   let n = 0; for (const r of T.bodies) if (H.t1544Spawn(r)) n++;
   S.bodies = new Map((Array.isArray(T.map) ? T.map : []).map(([gid, pids]) => [gid, (pids || []).filter((pid) => H.players.has(pid))]));
+  if (Array.isArray(T.piles)) { const Z = _t1459(); for (const P of T.piles) if (P && P.id != null) Z.piles.set(P.id, P); if (Number.isFinite(T.pileSeq) && T.pileSeq > Z.seq) Z.seq = T.pileSeq; }   // ★[T1572] 더미도 그 자리에(걷던 단 `st:'pick'` 이 닿을 곳 — 종전엔 비어 빈 몸으로 돌아갔다)
   S._t1544R = true;
   const st = S.stats.t1544 || (S.stats.t1544 = { loads: 0, bodies: 0 }); st.loads++; st.bodies = n;
   console.log(`[${S.zoneId}] 🏴 [T1544] 도적 몸 되살림 — 몸 ${n}/${T.bodies.length} · 단 ${S.bodies.size}`);
