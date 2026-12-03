@@ -1650,6 +1650,16 @@ function _zVerify(S) {   // 종전 길(players 전부 · 술어)로 다시 셈 �
   if (i !== S.ref.length) bad('n', null);
   if (j !== S.pl.length) bad('qtN', null);
 }
+// ★[T1584] 건물 훑기를 건넌 판 — 종전 훑기로 다시 셈해 "지켰을까"를 견준다(값 `4v`)
+const _bS = { ok: false, v: 0 };
+function _bVerify(S) {
+  AW.st.bv++; let j = 0;
+  for (const k of activeChunkKeys) { const c = chunkManager.chunks.get(k); if (!c) continue;
+    for (const b of c.buildings.values()) { const e = S.bld[j];
+      if (!e || e.ref !== b || !Object.is(e.x, b.x) || !Object.is(e.y, b.y)) { AW.st.zvbad++; AW._vbad('bld', (b && b.id) + ' @' + j); return; }
+      j++; } }
+  if (j !== S.bld.length) { AW.st.zvbad++; AW._vbad('bldN', j + '/' + S.bld.length); }
+}
 function _zSepV(pid) {   // 밀기에서 건넌 몸 — 종전 글자도 건넜을까
   const p = players.get(pid);
   if (!p || p.hp <= 0 || p.handingOff) return;
@@ -1734,6 +1744,15 @@ function _rebuildSpatialInc(nowIT, W, H) {
     S.rebuilt.mob++;
   } else S.kept.mob++;
   // ── 건물 — 활성 청크 건물(종전 그대로 · 청크 차례 → 청크 안 차례)
+  // ★★[T1584 깬 몸 줄 값 4] 활성 집합이 순서까지 같고(`keysSame`) · 청크 건물 지도의 쓰기 판(`chunk.js bver` — set · delete · clear 마다 오름)이 지난 판과 같으면
+  //   아래 훑기는 몸마다 "같은 항목 · 같은 자리"만 보고 지킨다(건물은 안 움직인다 — 자리를 바꾸려면 빼고 다시 넣는다 = 판이 오른다) ⇒ 훑지 않고 지킨다(같은 답 · 같은 셈 `kept`).
+  //   값 `4v` 는 그래도 종전 길로 훑어 견준다(어긋남 = zvbad 'bld').
+  if (T1584_B && keysSame && _bS.ok && _bS.v === _CK.bver() && qtBuildings instanceof QuadtreeInc) {
+    S.kept.bld++; AW.st.bskip++;
+    if (T1584_BV) _bVerify(S);
+    return;
+  }
+  if (T1584_B) { _bS.ok = true; _bS.v = _CK.bver(); AW.st.bfull++; }   // 이 판이 훑어 선 건물 판(훑는 동안 쓰기 0)
   ok = qtBuildings instanceof QuadtreeInc; j = 0;
   outer: for (const k of activeChunkKeys) { const c = chunkManager.chunks.get(k); if (!c) continue;
     for (const b of c.buildings.values()) { if (ok && !_spKeep(qtBuildings, S.bld, j, b, b.x, b.y)) { ok = false; break outer; } j++; } }
@@ -22242,8 +22261,11 @@ const _saveStats = { saved: 0, skippedClean: 0, skippedSuperseded: 0, ms: 0 };
 const AW = require('./awake-list');
 const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1498_AW2 = SS.AW_ON && AW.LEVEL >= 2, T1498_AWV = T1498_AW1 && AW.VERIFY;
 // ★★[T1554 ② 본체] 값 3 = ① + ② + 잠든 몸 거름(공간 색인 · 밀기) — 깨움 = 자리 쓰기 문 하나(`body-cols` `w` · `wx` · `wy` · `BC.DOOR`) + players 쓰기 판 + 활성 집합 바뀜.
-//   ⚠T1145 켬(`bindMap`)은 players 쓰기를 PMap 문 밖으로 돌린다(종전부터 — 보고 T1554 회부) ⇒ 같이 켜지 않는다(켜면 ③ 은 안 선다).
-const T1554_Z = T1498_AW1 && AW.LEVEL >= 3 && !T1145_XY_COLS, T1554_ZV = T1554_Z && AW.VERIFY;
+//   ★[T1584] T1145 켬(`bindMap`)도 이제 PMap 문을 지난다(`body-cols.js bindMap` — 지도 제 꼴의 쓰기) ⇒ 같이 켜도 ③ 이 선다.
+const T1554_Z = T1498_AW1 && AW.LEVEL >= 3, T1554_ZV = T1554_Z && AW.VERIFY;   // ★[T1584] T1145 켬도 선다 — `bindMap` 이 PMap 문을 지난다(T1554 회부 2 막음)
+// ★★[T1584] 값 4 = ③ + 건물 훑기 건넘(청크 건물 지도 쓰기 판 · `chunk.js` 머리) — 판정 · 까닭은 `_rebuildSpatialInc` 건물 문 머리
+const _CK = require('./chunk');
+const T1584_B = T1498_AW1 && AW.LEVEL >= 4 && _CK.BV_ON, T1584_BV = T1584_B && AW.VERIFY;
 if (T1554_Z) { AW.bindSleep(SS.slot, SS.own); BC.onWrite(AW.wake); }   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)
 if (T1498_AW1) console.log(`[${ZONE_ID}] 🛏️ T1498 깬 몸 줄 켬 — 바퀴 ${AW.LEVEL}${AW.VERIFY ? ' · verify' : ''}`);
 if (T1498_AW1) process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🛏️ T1498 줄 셈 ${JSON.stringify(AW.st)}`); } catch (e) {} });

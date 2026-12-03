@@ -1,0 +1,10 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 a1ffa9fbf)
+· 바뀐 코드 파일 5 · 이름 12(물린 것 11 · 흔한 이름 뺌 0) · 바뀐 하네스 2 · 규약 다섯 · **돌릴 하네스 40**(@regress 아님 2: e2e-xzone-caravan.js test-physical-stone-cycle.js)
+  scripts/t1584-wheel-hook.cjs: t1584-wheel-hook
+  server/awake-list.js: (이름 없음)
+  server/body-cols.js: bindMap
+  server/chunk.js: CHUNK_SIZE T1498_AWAKE _BV_ON _bver bver
+  server/zone.js: T1554_Z T1584_B _bVerify _rebuildSpatialInc _zVerify
+· 이름 → 하네스 수: CHUNK_SIZE 30 · T1498_AWAKE 3 · T1554_Z 5 · T1584_B 2 · _BV_ON 1 · _bVerify 1 · _bver 1 · _rebuildSpatialInc 5 · _zVerify 2 · bindMap 2 · bver 2
+· 바뀐 하네스: test-t1554-door.js test-t1584-bld.js
+· 돌릴 하네스: e2e-charsprite.js e2e-forage-village.js e2e-handoff-proto.js e2e-move.js e2e-nature.js e2e-t1160-promote-key.js e2e-xzone-caravan.js e2e-zone-cross.js test-body-chunks.js test-body-fields.js test-coll-grid.js test-far-trees.js test-forage-act.js test-harness-lint.js test-hp-src.js test-imsu.js test-lab-stone.js test-lon-day.js test-move-soa.js test-physical-stone-cycle.js test-recut.js test-regrow-block.js test-regrow.js test-resource-index.js test-road-tail.js test-seam.js test-t1065-tool-gate.js test-t1120-next-tool.js test-t1126-rock-yield.js test-t1146-stone-rule.js test-t1186-blade-wear.js test-t1493-road-box.js test-t1498-awake.js test-t1500-heap-trim.js test-t1529-road-drop.js test-t1553-welcome-box.js test-t1554-door.js test-t1584-bld.js test-war-world.js test-wood-act.js

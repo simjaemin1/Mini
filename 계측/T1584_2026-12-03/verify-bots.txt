@@ -1,0 +1,1 @@
+[hanbando] 🛏️ T1498 verify {"set":1728,"del":0,"clr":0,"rebuild":1,"list":21,"at":21,"vchk":12388,"vbad":0,"vwhy":{},"vex":[],"zfast":12076,"zfull":312,"zskip":8556200,"zwake":2794935,"zdrain":8180553,"sfast":12388,"sskip":8771945,"zv":12388,"zvbad":0,"bskip":12095,"bfull":293,"bv":12095}
