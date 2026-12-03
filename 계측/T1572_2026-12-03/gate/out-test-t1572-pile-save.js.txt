@@ -1,0 +1,11 @@
+
+=== T1572 — 약탈 싸움 직후 껐다 켜도 버린 짐 더미가 남는다(도적 저장 칸 `t1544.piles`) ===
+  ✓ ① 몸 전투 · 더미로 걷는 중(틱 1202)에 껐다 켜도 더미가 그 자리 · 그 kg 으로 남고 뒤 20날 · 900틱이 안 끈 세계와 같다 — {"at":{"tick":1202,"day":404,"piles":[[1,"walk",40,10864.780487804877,8195.512195121952]],"hasCol":true,"hasPilesKey":true,"rowPiles":1,"pilesAfter":[[1,"walk",40,10864.780487804877,8195.512195121952]],"bodiesSame":true},"cmp":{"n":20,"same":20,"first":null,"ticks":900,"firstTick":null}}
+  ✓ ② 몸 전투 · 만나기 전(틱 1101)에 끊으면 저장 줄에 더미 칸이 없다(T1552 바이트) · 뒤 20날 같다 — {"at":{"tick":1101,"day":403,"piles":[],"hasCol":true,"hasPilesKey":false,"rowPiles":null,"pilesAfter":[],"bodiesSame":true},"cmp":{"n":20,"same":20,"first":null,"ticks":900,"firstTick":null}}
+  ✓ ③ 그냥 약탈(몸 전투 끔 = 기본) · 같은 틱(1202)에 끊으면 더미 칸이 없고 뒤 20날 같다 — {"at":{"tick":1202,"day":404,"piles":[],"hasCol":true,"hasPilesKey":false,"rowPiles":null,"pilesAfter":[],"bodiesSame":true},"cmp":{"n":20,"same":20,"first":null,"ticks":900,"firstTick":null}}
+
+  ── 미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언)
+  ✓ 미끼 — 되살릴 때 더미를 안 놓는 사본 → 빨강 줄이 꼭 {①} — 바꾼 자리 1 · 빨강 {①}
+  ✓ 미끼 — 더미가 없어도 칸을 싣는 사본 → 빨강 줄이 꼭 {②, ③} — 바꾼 자리 1 · 빨강 {②, ③}
+
+=== 5/5 통과 ===
