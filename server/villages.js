@@ -2126,7 +2126,12 @@ function _t1382PreSpawn() {
   if (np != null && state.deps.t1372Pid) { state.deps.t1372Pid.set(np); _t1382Stat.np = np; }
   const num = (s) => +String(s).replace(/^p/, '');
   L.sort((a, b) => num(a.pid) - num(b.pid));
-  const cap = (vil) => Math.min(vil.econ.npcs.length, NPC_CAP_PER_VILLAGE);
+  //   ★★[T1587 2026-12-03 · 버그 고침 · 새 손잡이 0] 저장에 있는 몸은 **상한을 넘어도** 되살린다 — 목표 = max(종전 목표, 그 마을 저장 몸 수).
+  //   왜: 전쟁 중엔 상한이 풀려(`syncVillagePop` `_t1041W`) 몸이 econ 인구만큼 서고, 전쟁이 끝나면 남은 몸이 하루 `POP_SYNC_PER_DAY` 씩만 줄어든다.
+  //   종전은 되살릴 때 상한(`VILLAGE_NPC_CAP` · 판 자 1)에서 잘라 그 몸들이 부팅 순간 사라졌다(시드 1020 · 45날 어디서 끊어도 농촌4 23 · 어촌16 6 몸 →
+  //   다음 날부터 두 마을 개간 · 파종 · 사냥 칸이 갈렸다). 안 끈 세계는 그 몸들이 열흘 넘게 일한다 — 되살린 세계도 같은 몸으로 같은 줄을 잇는다.
+  //   상한 무한(제품 기본)에선 종전 목표가 이미 저장 몸 수 이상이라 바뀌는 것 0 · 저장 pid 없는 옛 저장은 이 줄에 안 온다(종전 길).
+  const cap = (vil) => Math.max(Math.min(vil.econ.npcs.length, NPC_CAP_PER_VILLAGE), (vil.econ._t747Body && vil.econ._t747Body.rows ? vil.econ._t747Body.rows.length : 0));
   for (const x of L) {
     if (x.bandit) { _t1544Spawn(x.bandit); continue; }   // ★[T1544] 도적 몸 — 저장 pid · 저장 칸 그대로
     if (x.vil.npcPids.length !== x.i || x.vil.npcPids.length >= cap(x.vil)) { _t1382Stat.skip++; continue; }   // 자리 차례가 어긋났거나 목표를 넘는다 — 그 몸은 종전 줄이 낳는다
