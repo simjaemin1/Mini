@@ -115,7 +115,7 @@ function checks(bait) {
   L.push(['①', !S.err && S.decl > 0 && S.decl < S.init && !S.hit && !!S.old,
     '① 정적 — `T1438_DECAY` 선언이 부팅 `Bandits.init()` 줄보다 앞 · 자 `t1544-tdz-scan` 이 후보로 안 든다(종전 꼴 글자를 주면 든다 — 자가 산다)', short({ decl: S.decl, init: S.init, hit: S.hit, old: S.old && S.old.chain.slice(0, 3), err: S.err })]);
   const bk = bait && bait.f === BF ? Object.keys(BAITS).find((k) => BAITS[k] === bait) : null;
-  const on = child({ T1544_BANDIT_SAVE: '1' }, bk), off = child({ T1544_BANDIT_SAVE: '0' }, bk)   // ★[T1552] 켬 기본 — 끔은 `'0'` 을 박아야 한다(env 없음 = 켬), old = child({ T1544_BANDIT_SAVE: '1', T1544H_OLD: '1' }, bk), base = child({ T1544_BANDIT_SAVE: '1', T1544H_NOREBOOT: '1' }, bk);
+  const on = child({ T1544_BANDIT_SAVE: '1' }, bk), off = child({ T1544_BANDIT_SAVE: '0' }, bk), old = child({ T1544_BANDIT_SAVE: '1', T1544H_OLD: '1' }, bk), base = child({ T1544_BANDIT_SAVE: '1', T1544H_NOREBOOT: '1' }, bk);   // ★[T1552] 켬 기본 — 끔은 `'0'` 을 박아야 한다(env 없음 = 켬)
   const bad = [on, off, old].find((x) => x.err || !x.R || !x.R.before) || (base.err ? base : null);
   if (bad) { L.push(['0', false, '[전제] 아이 판이 돌았다', short(bad.err || bad)]); return L; }
   const R = on.R, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
