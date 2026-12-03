@@ -1,0 +1,3 @@
+boff1 e3c2f4dc3 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"8","T1498_WHEEL_OUT":"/tmp/t1554r/wh-boff.jsonl","T1498_BOTS_LOG":"/tmp/t1554r/bots-boff.log"} rc=0 485초 2026-12-03T03:03:00.278Z
+bone1 e3c2f4dc3 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"8","T1498_WHEEL_OUT":"/tmp/t1554r/wh-bone.jsonl","T1498_BOTS_LOG":"/tmp/t1554r/bots-bone.log","T1498_AWAKE":"1"} rc=0 488초 2026-12-03T03:11:08.379Z
+bthree1 e3c2f4dc3 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"8","T1498_WHEEL_OUT":"/tmp/t1554r/wh-bthree.jsonl","T1498_BOTS_LOG":"/tmp/t1554r/bots-bthree.log","T1498_AWAKE":"3"} rc=0 486초 2026-12-03T03:19:14.001Z
