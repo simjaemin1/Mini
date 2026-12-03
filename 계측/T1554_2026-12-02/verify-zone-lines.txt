@@ -1,0 +1,2 @@
+[hanbando] 🛏️ T1498 verify {"set":2154,"del":855,"clr":0,"rebuild":1,"list":1,"at":20,"vchk":1027802,"vbad":0,"vwhy":{},"vex":[],"zfast":1027195,"zfull":607,"zskip":625811650,"zwake":221361536,"zdrain":221384666,"sfast":1027802,"sskip":591088247,"zv":1027802,"zvbad":0}
+[hanbando] 🛏️ T1498 줄 셈 {"set":2177,"del":947,"clr":0,"rebuild":1,"list":1,"at":20,"vchk":1029227,"vbad":0,"vwhy":{},"vex":[],"zfast":1028612,"zfull":615,"zskip":627649857,"zwake":221371031,"zdrain":221394161,"sfast":1029227,"sskip":592660441,"zv":1029227,"zvbad":0}
