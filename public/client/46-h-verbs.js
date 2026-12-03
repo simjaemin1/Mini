@@ -418,12 +418,20 @@
       }
       if (t1438On() && t1438Decays(b)) out.push({ label: '손질…', send: () => t1438Peek(b) });   // ★[T1438]
     }
-    if (t.kind === 'fire') {   // ★[T1565] 불 — 남은 땔감 줄(꺼졌으면 그 말) + 땔감 넣기(통나무 한 개 · 한 번에)
+    if (t.kind === 'fire') {   // ★[T1565] 불 — 타는 덩이 줄(꺼졌으면 그 말) + "땔감 넣기 ▸ 품목(개수)"(가진 타는 품목마다 한 줄 · 한 번에 한 개) — 넣을 수 있는 품목 표는 서버 것(`uiCfg.fire.items`)
       const f = (t.obj && t.obj.data && t.obj.data.fire) || {};
+      const lumps = {}; for (const l of (f.lumps || [])) lumps[l[0]] = (lumps[l[0]] || 0) + 1;
+      const burning = Object.keys(lumps).map((k) => `${itemKo(k)} ${lumps[k]}`).join(' · ');
       out.push(f.lit === false
-        ? { label: '꺼진 모닥불 — 통나무를 넣으면 붙습니다', send: () => showNotice('불이 꺼져 있습니다. 통나무를 넣으면 다시 붙습니다.') }
-        : { label: `남은 땔감 ${(+f.fuel || 0).toFixed(2)} · 꺼질 때까지 약 ${Math.round((+f.hrs || 0) * 10) / 10}시간`, send: () => showNotice('넣을 때 · 켤 때 센 값입니다 — 불 창(불 곁에 서면 뜸)에 지금 값이 있습니다.') });
-      out.push({ label: '땔감 넣기', send: () => sendPrimary({ type: 'fire_feed', id: t.id }) });
+        ? { label: '꺼진 모닥불 — 땔감을 넣으면 붙습니다', send: () => showNotice('불이 꺼져 있습니다. 땔감을 넣으면 다시 붙습니다.') }
+        : { label: `타는 것 ${burning || '—'} · 꺼질 때까지 약 ${Math.round((+f.hrs || 0) * 10) / 10}시간 · 세기 ${(+f.s || 0).toFixed(2)}`, send: () => showNotice('넣을 때 · 켤 때 센 값입니다 — 불 창(불 곁에 서면 뜸)에 지금 값이 있습니다.') });
+      const feedable = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire && uiCfg.fire.items) || ['wood'];
+      let any = false;
+      for (const k of feedable) {
+        const have = (typeof inventory !== 'undefined' && inventory && inventory[k]) | 0;
+        if (have > 0) { any = true; out.push({ label: `땔감 넣기 ▸ ${itemKo(k)} (${have})`, send: () => sendPrimary({ type: 'fire_feed', id: t.id, item: k }) }); }
+      }
+      if (!any) out.push({ label: '땔감 넣기 — 넣을 수 있는 것이 없습니다', send: () => showNotice('통나무 · 잔가지 · 판자 · 숯 · 풀 같은 타는 것을 가지고 와서 넣으십시오.') });
       return out;
     }
     if (t.kind === 'home') {   // ★[T1402 판정 22 · 23] 본거지 — 지금 본거지면 표지 한 줄 · 아니면 삼기(뜸 · 땅 문은 서버가 본다)
