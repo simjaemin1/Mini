@@ -1,0 +1,9 @@
+# T1590 a — 쓴 명령 (RAW=/var/tmp/t1590a · 새 스크립트 scripts/t1590a-{run.sh,drive.sh,table.js,hash.js})
+export RAW=/var/tmp/t1590a
+bash scripts/t1578b-mk.sh 31                       # 저장본 d31 (하루 60000ms 가상 시계)
+nohup bash scripts/t1590a-drive.sh &               # = 아래 둘을 차례로 · 끝 표시 $RAW/drive.done  (ND 기본 80)
+  bash scripts/t1590a-run.sh t696-0 on src=31 day=60000 jump=1562 fence=1 ndays=80 cap=5400 keep=a0 T1551_DONE_PLUS=100000 T696_ROAD_TAIL=0
+  bash scripts/t1590a-run.sh t696-1 on src=31 day=60000 jump=1562 fence=1 ndays=80 cap=5400 keep=a1 T1551_DONE_PLUS=100000 T696_ROAD_TAIL=1
+node scripts/t1590a-table.js $RAW/raw/t696-0 $RAW/raw/t696-1     # → a-table.md / a-table.json
+node scripts/t1590a-hash.js $RAW/save/da0/ck/w.db $RAW/save/da1/ck/w.db > a-dbhash.txt
+# t1590a-run.sh = t1578b-run.sh 사본(RAW 기본 · timeout 을 TMO 로 · 기본 150m). T1551_DONE_PLUS=100000 은 '쌍 다 섬' 뒤 조기 종료를 막는다.
