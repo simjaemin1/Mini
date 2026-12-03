@@ -7616,11 +7616,98 @@ function _t1545Ranked(v, world, counts, forageLandMean, cap, h) {
     const _alt = world.allocFn(v, world, candidates, { period, cap, counts, forageLandMean, w, forageYields: () => foragerYieldsFor(v), JOBS });
     if (Array.isArray(_alt) && _alt.length > 0) _cands = _alt;
   }
-  _cands = _cands.map((c) => (_T1085_FOOD[c[0]] ? [c[0], c[1] * h].concat(c.slice(2)) : c));
+  // ★[T1580 ① ②] 채집꾼 = 채소 몫에만 h + 돌 몫 프리미엄(위 머리말) · 석공 후보(도구 결손 몫 × G × h) — 다른 식량 일은 종전(× h)
+  _cands = _cands.map((c) => {
+    if (c[0] === 'forager') {
+      const p = _t1580ForageParts(v, w), tot = p.veg + p.herb + p.stone, ff = tot > 0 ? p.veg / tot : 1;
+      const prem = _t1580StonePrem(v, w, h, counts.forager || 0);
+      if (prem > 0) _t1580Stat.stonePrem++;
+      return [c[0], c[1] * (ff * h + 1 - ff) + prem * period].concat(c.slice(2));
+    }
+    return _T1085_FOOD[c[0]] ? [c[0], c[1] * h].concat(c.slice(2)) : c;
+  });
+  if (hasSlot(v, 'mason', cap, counts)) {
+    const mv = t1580Val(v, 'mason', w, h, counts.mason || 0, 1) * period;
+    if (mv > 0) { _cands.push(['mason', mv]); _t1580Stat.masonCand++; }
+  }
   _cands.sort((a, b) => b[1] - a[1]);
   return _cands;
 }
-function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat); }
+function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat, { t1580: Object.assign({}, _t1580Stat) }); }
+// ★★[T1580 2026-12-03 · S5 · T1569 고침 후보 1 · 2 · 4 · 재민 11-28 연속 원칙 · "식은 경제학적으로 올바르게"] 손잡이 `T1545_JOB_SCALE`('1' · '2' 안 · 끔 = 아래 함수를 안 부른다 · 새 손잡이 0)
+//   T1569: 굶는 농촌10 의 농부 23 → 7 은 전직이었다 — ① 돌 그물(STONE_NET)이 저울 앞 return 으로 need 를 채집꾼으로 정하고 ② 전환 문이 얻는 쪽(`_needValueOf` × h)과
+//   잃는 쪽(`opportunityCost` · h 없음)을 다른 자로 재고 ③ h 박자가 하루 ~120번 돌아도 채집 값이 사람 수를 안 봐서 이틀에 16명이 갔다.
+//   켬 — 한 저울 · 한 자:
+//   ① 돌 · 도구는 값으로: 도구 한 자루가 제 수명 동안 더 내는 먹을 것 G = 수명(1 ÷ 농부 마모 0.02 = 50날) × 농부 하루 산출(표 비옥 × 0.4) × (1 − 맨손 0.25 ÷ 석기 품질 `_toolQ`).
+//      돌 한 단 → G ÷ 한 자루 재료 · 석공 한 사람 → 하루 0.5 자루(석공 목표의 그 수) × G. 먹을 것으로 잰 값이라 h 를 곱한다(굶을수록 도구가 내는 먹을 것도 h 배).
+//      **결손 몫만 센다**: 도구 결손 = 도구 쓰는 일꾼 − 곳간 도구(커버리지 1 에서 이득이 포화 — `toolBoostShared`) · 평가 창 P = 100날(`_ratCandsOf` 의 그 창) 안에
+//      이미 있는 채집꾼 · 석공이 메울 몫을 빼고 남은 몫만(한 사람 산출이 상한) — 결손이 0 이면 프리미엄 0(돌은 시장 값 그대로). 문턱 0 · min/max 뿐이라 이어진다.
+//      피커의 앞 return 둘(도구 바닥 → 석공 · STONE_NET → 채집꾼)을 켬에선 안 탄다 — 채집꾼에 돌 몫 프리미엄 · 석공 후보를 저울(`_t1545Ranked`)에 얹는다.
+//   ② 전환 문: 얻는 쪽 · 잃는 쪽 다 `opportunityCost` 의 표(산출 × 값 × 솜씨 — 새 일은 솜씨 0) · 먹을 것 몫에만 h(채집꾼은 채소 몫만 — 약초 · 돌은 시장 값).
+//      옮길 사람도 같은 자(h 포함)로 가장 싼 사람 — 굶는 날엔 식량 일꾼이 아니라 다른 일꾼이 먼저 옮긴다. 장인(석공 밖) · 상인 · 전사는 종전 표(노동목표 값 — 회부).
+//   ④ 한 사람 더의 몫: 채집 먹을 것 = 임연부 지속량(`forageSustain`)에서 이미 있는 채집꾼 몫을 뺀 나머지(0 ~ 한 사람치 — `_forageScale` 의 한계판) ·
+//      돌 · 석공 몫 = 위 결손 몫. 같은 날 h 박자로 여러 번 돌아도 한 사람 옮길 때마다 `v.counts` 가 바뀌어 다음 값이 준다.
+//   새 수 0 — 0.02 · 0.4 · 0.25 · 1.4 · 0.5 · 0.9 · 0.6 · 100 · 재료 0.2(`STONE_NET_STOCK`) 는 다 있던 값이다.
+const _t1580Stat = { stonePrem: 0, masonCand: 0, masonTop: 0, gate: 0 };
+const _T1580_P = 100;   // `_ratCandsOf` 평가 창(그 수)
+function _t1580PerTool() { const r = stoneRealOn() ? stoneRealPer('tool') : null; return (r && r.stone > 0) ? r.stone : STONE_NET_STOCK; }   // 석기 한 자루 재료 돌
+function _t1580ToolGain(v) {   // G — 도구 한 자루가 제 수명 동안 더 내는 먹을 것(식량 단위)
+  const q = (v._toolQ != null) ? v._toolQ : 1.4;
+  return (1 / DAILY_TOOL_WEAR_PER_FARMER) * (v.land.fertility || 0) * 0.4 * Math.max(0, 1 - 0.25 / q);
+}
+function _t1580ToolGap(v) {   // 도구 결손(자루) — 도구 쓰는 일꾼 − 곳간 도구
+  return Math.max(0, toolDepCount(v) - ((v.storage.tool || 0) + (v.storage.bronze_tool || 0) + (v.storage.iron_tool || 0)));
+}
+function _t1580StoneUse(v, nForager) {   // 채집꾼 n 명이 있을 때 한 사람 더의 돌 가운데 도구 결손을 메우는 몫(하루 평균 · 돌)
+  const s = (v.land.stone || 0) * 0.9, P = _T1580_P;
+  if (!(s > 0)) return 0;
+  const left = _t1580ToolGap(v) * _t1580PerTool() - (v.storage.stone || 0) - nForager * s * P;
+  return Math.max(0, Math.min(s * P, left)) / P;
+}
+function _t1580MasonUse(v, nMason) {   // 석공 n 명이 있을 때 한 사람 더가 메우는 도구 결손(하루 평균 · 자루) — 창 안에 쪼을 돌(곳간 + 채집꾼 돌)이 상한
+  const out = 0.5, P = _T1580_P;   // 석공 1인 하루 석기(`masonTarget` 의 perMasonOut 그 수)
+  const canTools = ((v.storage.stone || 0) + (v.counts.forager || 0) * (v.land.stone || 0) * 0.9 * P) / _t1580PerTool();
+  const left = Math.min(_t1580ToolGap(v), canTools) - nMason * out * P;
+  return Math.max(0, Math.min(out * P, left)) / P;
+}
+function _t1580ForageMF(v, n) {   // 채집꾼 n 명이 있을 때 한 사람 더의 먹을 것 몫(0 ~ 1 · 지속량 − 이미 캐는 양)
+  const per = JOBS.forager.base * JOBS.forager.landBoost(v);
+  if (v.land.forageSustain == null || !(per > 0)) return (v._forageScale != null ? v._forageScale : 1);
+  return Math.max(0, Math.min(1, (v.land.forageSustain - n * per) / per));
+}
+function _t1580ForageParts(v, w) {   // 채집 표(`opportunityCost` · `_ratCandsOf` 의 그 식)를 먹을 것 · 약초 · 돌로 나눔(사람 하루 · 솜씨 · 포화 전)
+  const L = v.land, flm = Math.max(0.3, ((L.fertility || 0) + (L.wood || 0) + (L.stone || 0)) / 3);
+  return { veg: flm * 0.25 * w('vegetable'), herb: flm * 0.25 * 0.6 * w('herb'), stone: (L.stone || 0) * 0.9 * w('stone') };
+}
+function _t1580StonePrem(v, w, h, nForager) {   // 돌 몫 프리미엄(하루 · 값) — 결손 몫 × (도구로 잰 돌 값 − 시장 돌 값)⁺
+  const u = _t1580StoneUse(v, nForager);
+  if (!(u > 0)) return 0;
+  return u * Math.max(0, _t1580ToolGain(v) / _t1580PerTool() * w('food') * h - w('stone'));
+}
+//   한 사람(솜씨 sk)이 그 일을 할 때의 하루 값 — n = 그 일에 이미 있는 다른 사람 수(한 자 · 먹을 것 몫에 h)
+function t1580Val(v, job, w, h, n, sk) {
+  if (job === 'forager') {
+    const p = _t1580ForageParts(v, w), mf = _t1580ForageMF(v, n);
+    return ((p.veg * h + p.herb) * mf + p.stone + _t1580StonePrem(v, w, h, n)) * sk;
+  }
+  if (job === 'mason') return _t1580MasonUse(v, n) * _t1580ToolGain(v) * w('food') * h * sk;
+  return opportunityCost({ currentJob: job, skills: {} }, v, w) * sk * (_T1085_FOOD[job] ? h : 1);
+}
+const _T1580_OUT = { farmer: 1, fisher: 1, hunter: 1, lumberjack: 1, miner: 1, forager: 1 };   // 산출로 값을 매기는 일(`opportunityCost` 의 산출 줄)
+function _t1580Gain(v, need, w, h, counts) {   // 전환 문 얻는 쪽 — 새 일은 솜씨 0
+  if (_T1580_OUT[need]) return t1580Val(v, need, w, h, counts[need] || 0, 1);
+  if (need === 'mason') return Math.max(_needValueOf(v, need, w), t1580Val(v, 'mason', w, h, counts.mason || 0, 1));
+  return _needValueOf(v, need, w) * (_T1085_FOOD[need] ? h : 1);   // 장인 · 상인 · 전사 — 종전 표(회부)
+}
+function _t1580Cost(p, v, w, h, counts) {   // 전환 문 잃는 쪽 — 그 사람(솜씨 몫 포함) · 같은 자
+  const j = p.currentJob;
+  if (j === 'forager' || j === 'mason') {
+    const sk = 1 + (p.skills[npcField(p)] || 0) * 0.05;
+    const own = t1580Val(v, j, w, h, Math.max(0, (counts[j] || 0) - 1), sk);
+    return j === 'mason' ? Math.max(opportunityCost(p, v, w), own) : own;
+  }
+  return opportunityCost(p, v, w) * (_T1085_FOOD[j] ? h : 1);
+}
 function pickDeficitJob_rational(v, world) {
   const N = v.npcs.length || 1;
   const cap = jobCapacity(v);
@@ -7638,7 +7725,7 @@ function pickDeficitJob_rational(v, world) {
     const _toolCrit = t1363ToolCrit(v);   // 치명적 도구부족(커버리지<0.7) — ★[T1363] 식을 이름으로 올렸다(값 · 차례 무변 · 전환 문 `autoSwitchJob` 이 같은 함수를 부른다)
     if (N >= (TOOLBOOT_ON ? 1 : 6) && t1363StoneReady(v)) {   // 석기 재료비(0.2/tool)에 맞춘 문턱 — ★[T1363] 식을 이름으로 올렸다(값 무변 · 전환 문이 같은 함수를 부른다)
       // 치명적 도구부족이고 석공이 노동목표 미달이면 기근보다 먼저 석공.
-      if (_toolCrit && (counts.mason || 0) < masonTarget(v)) return 'mason';
+      if (!T1545_JOB_SCALE && _toolCrit && (counts.mason || 0) < masonTarget(v)) return 'mason';   // ★[T1580 ①] 켬 = 이 return 을 안 탄다(석공은 저울 후보 — 도구 결손 몫 값)
     }
     // ★★[2026-08-02c STONE_NET] **재료가 없으면 재료부터 — 이것도 기근보다 앞이다.**
     //   바로 위 블록의 가정("재료 없으면 아래 식량직(forage가 돌도 가져옴)으로 자연 회복")이
@@ -7649,7 +7736,7 @@ function pickDeficitJob_rational(v, world) {
     //   석재 189 → 0 → 도구 0 → 생산 ×0.25 → 만성 기근 → 기근 게이트가 영구 점유 → 석재 영영 0.
     //   ⇒ 도구가 치명적으로 부족한데 **재료조차 없으면** 채집꾼을 기근보다 먼저 부른다.
     //     (도구가 멀쩡하면 발동 안 함 = 평시 노동 잠식 없음. 채집은 식량도 같이 가져오므로 기근 대응이기도 하다.)
-    if (STONE_NET_ON && _toolCrit && (v.land.stone || 0) >= 0.25 && (v.storage.stone || 0) < stoneWorkStock(v)
+    if (!T1545_JOB_SCALE && STONE_NET_ON && _toolCrit && (v.land.stone || 0) >= 0.25 && (v.storage.stone || 0) < stoneWorkStock(v)   // ★[T1580 ①] 켬 = 이 return 을 안 탄다(채집꾼 돌 몫 프리미엄이 저울 안)
         && hasSlot(v, 'forager', cap, counts)) return 'forager';
   }
 
@@ -7658,6 +7745,7 @@ function pickDeficitJob_rational(v, world) {
     const _r = _t1545R = _t1545Ranked(v, world, counts, forageLandMean, cap, t1545Hunger(v, foodEquiv));
     _t1545Stat.picks++;
     if (_r.length > 0 && _T1085_FOOD[_r[0][0]]) { _t1545Stat.foodPicks++; return _r[0][0]; }
+    if (_r.length > 0 && _r[0][0] === 'mason') { _t1580Stat.masonTop++; return 'mason'; }   // ★[T1580 ①] 석공 후보가 1위(도구 결손 몫 × G × h)
     _t1545Stat.fall++;
   }
   // ★★[T1283] 나무 모자람 — 위 `T1283_WOOD_DEMAND` 머리말(끔 = 이 줄 무동작). T1148 문 바로 앞(둘 다 나무꾼을 낸다 — 차례는 결과를 안 바꾼다) · 같은 하드 플로어(6일치) · 같은 벨 나무 조건.
@@ -8039,6 +8127,7 @@ function autoSwitchJob(v, day, world) {
   const _t63Mason = _t63 && (_t63Stone || t1363StoneReady(v));   // 석공은 쪼을 돌이 있거나 돌을 주워 오는 중일 때만 남긴다
   //   ★[T1085 ②] 굶는 날의 식량직 전환은 촌장 지정 쿨다운을 넘는다(지정 표지가 마지막 전환일 때만 — 표지 없는 세계 = 종전 비트).
   let _t1085Hunger = null;
+  const _h80 = T1545_JOB_SCALE ? t1545Hunger(v) : 1;   // ★[T1580 ②] 켬 = 옮길 사람도 같은 자(h 포함)로 고른다
   for (let i = 0; i < v.npcs.length; i++) {
     const n = v.npcs[i];
     if (n.currentJob === need) continue;
@@ -8048,7 +8137,7 @@ function autoSwitchJob(v, day, world) {
       if (!(n._chiefAssignDay != null && n._chiefAssignDay === n.lastJobChangeDay && _T1085_FOOD[need]
         && (_t1085Hunger === null ? (_t1085Hunger = _t1085Hungry(v)) : _t1085Hunger))) continue;
     }
-    const cost = opportunityCost(n, v, w);
+    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts) : opportunityCost(n, v, w);   // ★[T1580 ②] 켬 = 한 자(먹을 것 몫에 h)
     if (cost < bestCost) { bestCost = cost; bestIdx = i; }
   }
   if (bestIdx >= 0) {
@@ -8058,7 +8147,7 @@ function autoSwitchJob(v, day, world) {
     //    시드7 농업촌 N=21 고착: 목재 0→주거게이트 dP=0 영구. 부족 재화의 그림자가격이 needValue를 키워 스스로 뚫는다.)
     if (T1545_JOB_SCALE) {   // ★[T1545 ②] 켬 = 얻는 것(모자란 일 값 × 식량이면 h) > 잃는 것(그 사람 지금 일 값 · 솜씨 몫 포함)일 때만(0.15 · × 1.3 · 30일치 문 없음 · 끔 = 이 줄 무동작)
       _t1545Stat.looks++;
-      const gain = _needValueOf(v, need, w) * (_T1085_FOOD[need] ? t1545Hunger(v) : 1);
+      const gain = _t1580Gain(v, need, w, _h80, counts);   // ★[T1580 ②] 한 자 — 산출 일은 `opportunityCost` 표(새 일 솜씨 0 · 먹을 것 몫에 h · 한 사람 더의 몫)
       if (!(gain > bestCost)) { _t1545Stat.holds++; v._dbgSwitch.did = 'hold545(' + gain.toFixed(2) + '<=' + bestCost.toFixed(2) + ')'; return; }
       _t1545Stat.switches++;
       switchNPCJob(v.npcs[bestIdx], need, day, v);
