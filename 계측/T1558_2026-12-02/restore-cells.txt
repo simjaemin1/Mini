@@ -1,0 +1,6 @@
+{"pair":"K100","diff":1062933,"banditU":15,"banditC":15,"carry":"0/0","t435":"0/0","war":"0/5193","bandit":"0/167","npcPids":"0/102"} 
+{"pair":"K200","diff":1594645,"banditU":27,"banditC":27,"carry":"0/0","t435":"0/0","war":"0/4966","bandit":"1/161","npcPids":"0/102"} 
+{"pair":"K300","diff":1844395,"banditU":28,"banditC":28,"carry":"0/0","t435":"30/30","war":"0/4684","bandit":"1/167","npcPids":"0/102"} 
+{"pair":"D100","diff":1064269,"banditU":15,"banditC":15,"carry":"0/0","t435":"0/0","war":"0/5193","bandit":"30/167","npcPids":"0/102"} 
+{"pair":"D200","diff":1596686,"banditU":27,"banditC":16,"carry":"0/0","t435":"0/0","war":"0/4966","bandit":"44/161","npcPids":"0/102"} 
+{"pair":"D300","diff":1845683,"banditU":28,"banditC":5,"carry":"0/0","t435":"30/30","war":"0/4684","bandit":"24/167","npcPids":"0/102"} 
