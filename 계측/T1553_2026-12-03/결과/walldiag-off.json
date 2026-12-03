@@ -1,0 +1,54 @@
+{
+ "arm": "off",
+ "samples": [
+  {
+   "sec": 6,
+   "size": 5806,
+   "walls": 604,
+   "wallsNear700": 129,
+   "getAll": 604,
+   "types": {
+    "wall": 604,
+    "floor": 823,
+    "vtile": 3252,
+    "farmland": 1127
+   },
+   "wallMapBuiltAt": 5035,
+   "now": 9172,
+   "cellMap": 604
+  },
+  {
+   "sec": 20,
+   "size": 5806,
+   "walls": 604,
+   "wallsNear700": 129,
+   "getAll": 604,
+   "types": {
+    "wall": 604,
+    "floor": 823,
+    "vtile": 3252,
+    "farmland": 1127
+   },
+   "wallMapBuiltAt": 20252,
+   "now": 23265,
+   "cellMap": 604
+  },
+  {
+   "sec": 60,
+   "size": 5806,
+   "walls": 604,
+   "wallsNear700": 129,
+   "getAll": 604,
+   "types": {
+    "wall": 604,
+    "floor": 823,
+    "vtile": 3252,
+    "farmland": 1127
+   },
+   "wallMapBuiltAt": 60509,
+   "now": 63296,
+   "cellMap": 604
+  }
+ ],
+ "red": 6017
+}

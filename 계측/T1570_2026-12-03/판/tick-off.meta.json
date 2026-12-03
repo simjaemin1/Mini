@@ -1,0 +1,1 @@
+{"arm":"off","knobs":"","port":36289,"phaseHour":"9.25","warmSec":120,"measSec":1440,"bootAt":1796285079031,"healthAt":1796285115160,"botsAt":1796285125163,"winStart":1796285245164,"winStartRel":null,"winEnd":1796286685168,"botsEnd":{"port":36289,"want":20,"opened":20,"welcomed":20,"closed":0,"closeCodes":[],"villages":51,"t":1796285115208},"exitCode":0,"endAt":1796286690177}

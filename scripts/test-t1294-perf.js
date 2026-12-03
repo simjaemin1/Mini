@@ -31,7 +31,7 @@ const a = Z.indexOf('  const needPath = !npc.path'), b = Z.indexOf('  const arri
 const seg = Z.slice(a, b) + '  const arrived = followNpcPath(npc, speedMult);\n  return arrived;\n';
 ok(/\|\| \(T1294_ARRIVED_PATH && needPath && _t1294Arrived\(npc, targetKey\)\);/.test(seg) && /  if \(needPath && !_skip\) \{\n    const p = computeNpcPath\(npc, now\);/.test(seg) && /npc\._pathAt = now;/.test(seg), '길 토막 글자를 떴다(`_skip` 끝 손잡이 항 · 묻는 문 글자 그대로(계측기 닻) · 종전 쓰기 넷)');
 const mk = (src, knob, arrSrc) => {
-  const ctx = { Math, Object, SimVillages: {}, T370_PATH_REUSE: false, T1294_ARRIVED_PATH: knob, T791_PATH_MIR: true, T1145_XY_COLS: false, T738_SOA_XY: false, MOVE_SPEED: 64, NPC_WALK_MULT: 1, GEN: 0, _t1294Stat: { strict: 0, knob: 0 } };
+  const ctx = { Math, Object, SimVillages: {}, T370_PATH_REUSE: false, T1294_ARRIVED_PATH: knob, T791_PATH_MIR: true, T1145_XY_COLS: false, T1554_W: false, T738_SOA_XY: false, MOVE_SPEED: 64, NPC_WALK_MULT: 1, GEN: 0, _t1294Stat: { strict: 0, knob: 0 } };
   vm.createContext(ctx);
   vm.runInContext(fLt.replace(/^function /, 'function ') + fStale + fMir + fFol + fCmp + (arrSrc || fArr) + 'function _t1294Gen() { return GEN; }\n' +
     'function step(npc, now, targetKey, speedMult) {\n' + src + '}\n', ctx);

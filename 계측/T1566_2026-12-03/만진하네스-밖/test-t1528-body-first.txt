@@ -1,0 +1,19 @@
+PASS 끔 무동작 undefined
+PASS 끔 무동작 ""
+PASS 끔 무동작 "0"
+PASS 켬 파싱 — 한 직업만
+PASS 구조 — 다섯 직업 한 함수 · 한 표
+PASS 문 — 몸 먼저 · 일괄 = D − 몸 − 손(어부 · 나무꾼 · 실제 곳간 입구)
+PASS 어부 일괄 — 끔 = 하루 시작
+PASS 어부 일괄 — 켬 = 하루 끝
+PASS 사냥 — 켬 = 몸 ① 먼저 · 일괄 ② 0
+PASS 사냥 — 끔 = 종전 차례(일괄이 앞질러 받는다 · 회부 표의 "두 번" 자리)
+PASS 나무꾼 = T1516 같은 답(flow · held · heldFull · noBodies · boundary · fractional)
+PASS 채집 켬 첫날 — 계측 칸을 먼저 세운다(그 뒤 .grow 를 쓴다)
+PASS 탐침 접기 — 두 번 센 양 · 몸 깎임 · 몸 없는 날
+PASS 미끼 double — 바꾼 자리 1곳: 두 번 넣음(일괄이 몸 몫을 안 뺌) → 빨강
+PASS 미끼 early — 바꾼 자리 1곳: 일괄 먼저(하루 시작 어부 일괄) → 빨강
+PASS 미끼 cut — 바꾼 자리 1곳: 몸 몫 깎임(사냥 차례 되돌림) → 빨강
+PASS 미끼 diff — 바꾼 자리 1곳: 직업마다 다른 함수(어부 문 직접) → 빨강
+PASS 미끼 offdiff — 바꾼 자리 1곳: 끈 판이 다름(빈 값 = 켬) → 빨강
+PASS 18 FAIL 0

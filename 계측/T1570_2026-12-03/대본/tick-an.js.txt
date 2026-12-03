@@ -1,0 +1,44 @@
+'use strict';
+// (T1570) 한 팔의 틱 표 — node tick-an.js <arm> [out.json]. 창 = meta.winStart ~ winEnd(실시계). 본 틱 = 본문 합이 가장 큰 30Hz 고리.
+const fs = require('fs');
+const W = '/tmp/claude-0/-home-claude/1c7148ee-576a-4494-bb86-431e9323c4e3/scratchpad/t1570/tick';
+const ARM = process.argv[2], OUTJ = process.argv[3];
+const p = JSON.parse(fs.readFileSync(`${W}/${ARM}.probe.json`, 'utf8')), meta = JSON.parse(fs.readFileSync(`${W}/${ARM}.meta.json`, 'utf8'));
+const BUDGET = 1000 / 30;
+const off = p.phase ? p.phase.off : 0;
+const t0Real = p.t0Wall - off;                       // 프리로드 시각(실제 벽시계)
+const ws = meta.winStart - t0Real, we = meta.winEnd - t0Real;
+const loops = p.loops.slice().sort((a, b) => b.sum - a.sum), L = loops[0];
+const q = (a, f) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * f))] : null;
+const r = (x, d = 2) => x == null ? null : +x.toFixed(d);
+const idx = []; for (let i = 0; i < L.n; i++) if (L.t[i] >= ws && L.t[i] < we) idx.push(i);
+const b = idx.map((i) => L.b[i]), s = b.slice().sort((x, y) => x - y);
+const sum = b.reduce((x, y) => x + y, 0), measSec = (we - ws) / 1000;
+// 하루 마감 표(econ 날 경계 = scanDay 첫 호출) — 창 안
+const marks = p.dayAt.filter(([t]) => t >= ws && t < we);
+const day = marks.map(([t, d]) => {
+  const near = idx.filter((i) => L.t[i] >= t - 3000 && L.t[i] <= t + 3000).map((i) => L.b[i]);
+  const flagged = idx.filter((i) => L.j[i] && L.t[i] >= t - 10000 && L.t[i] <= t + 180000);
+  const fb = flagged.map((i) => L.b[i]);
+  return { day: d, atSecInWin: r((t - ws) / 1000, 1), maxTickWithin3s: r(Math.max(0, ...near)), flaggedTicks: flagged.length, flaggedSumMs: r(fb.reduce((x, y) => x + y, 0)), flaggedMaxMs: r(Math.max(0, ...fb)),
+    flaggedSpanSec: flagged.length ? r((L.t[flagged[flagged.length - 1]] - L.t[flagged[0]]) / 1000, 1) : 0 };
+});
+const allFlag = idx.filter((i) => L.j[i]).map((i) => L.b[i]);
+const med = q(s, 0.5);
+const fl = idx.filter((i) => L.j[i]); const clusters = []; for (const i of fl) { const c = clusters[clusters.length - 1]; if (c && L.t[i] - c.last < 10000) { c.n++; c.sum += L.b[i]; c.last = L.t[i]; if (L.b[i] > c.max) c.max = L.b[i]; } else clusters.push({ at: L.t[i], last: L.t[i], n: 1, sum: L.b[i], max: L.b[i] }); }
+const cl = clusters.map((c) => ({ atSecInWin: r((c.at - ws) / 1000, 1), spanSec: r((c.last - c.at) / 1000, 1), ticks: c.n, sumMs: r(c.sum), extraOverMedianMs: r(c.sum - c.n * med), maxMs: r(c.max), nearDayMark: marks.some(([t]) => Math.abs(t - c.at) < 15000) }));
+const longestI = idx.reduce((m, i) => (L.b[i] > (m < 0 ? -1 : L.b[m]) ? i : m), -1);
+const minute = []; for (let m = 0; m < Math.ceil(measSec / 60); m++) { const a = idx.filter((i) => L.t[i] >= ws + m * 60000 && L.t[i] < ws + (m + 1) * 60000).map((i) => L.b[i]); minute.push({ m, n: a.length, mean: r(a.reduce((x, y) => x + y, 0) / (a.length || 1)), max: r(Math.max(0, ...a)) }); }
+const elu = p.elu.filter((e) => e.t > ws && e.t <= we + 60000);
+const eluIn = p.elu.filter((e) => e.t > ws + 30000 && e.t <= we + 1000);
+const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const out = { arm: ARM, knobs: meta.knobs, budgetMs: r(BUDGET, 3), botsWelcomed: meta.botsEnd && meta.botsEnd.welcomed, botsClosed: meta.botsEnd && meta.botsEnd.closed, windowSec: r(measSec, 1),
+  loops30: p.loops.length, mainLoop: L.id, ticks: b.length, achievedHz: r(b.length / measSec), expectedTicks: Math.round(measSec * 30),
+  meanMs: r(sum / b.length), sharePct: r(100 * (sum / b.length) / BUDGET, 1), p50: r(q(s, 0.5)), p95: r(q(s, 0.95)), p99: r(q(s, 0.99)), p999: r(q(s, 0.999)), maxMs: r(s[s.length - 1]),
+  longestAtSecInWin: longestI >= 0 ? r((L.t[longestI] - ws) / 1000, 1) : null, over33: b.filter((x) => x > BUDGET).length, over50: b.filter((x) => x > 50).length, over100: b.filter((x) => x > 100).length,
+  allLoopsBodyShareOfWallPct: r(100 * loops.reduce((acc, l) => acc + l.b.filter((_, i) => l.t[i] >= ws && l.t[i] < we).reduce((x, y) => x + y, 0), 0) / (we - ws), 1),
+  dayClose: day, flagClusters: cl, dayCloseExtraMsTotal: r(cl.reduce((x, c) => x + c.extraOverMedianMs, 0)), dayCloseSpanSec: cl.length ? r(cl[cl.length - 1].atSecInWin + cl[cl.length - 1].spanSec - cl[0].atSecInWin, 1) : 0, flaggedAll: { ticks: allFlag.length, sumMs: r(allFlag.reduce((x, y) => x + y, 0)), maxMs: r(Math.max(0, ...allFlag)) },
+  eluMean: r(mean(eluIn.map((e) => e.elu)), 3), cpuMsPerSec: r(mean(eluIn.map((e) => (e.cpuUserMs + e.cpuSysMs) / 60))), eldP99MeanMs: r(mean(eluIn.map((e) => e.eldP99))), eldMaxMs: Math.max(0, ...eluIn.map((e) => e.eldMax)), rssMB: Math.round(Math.max(0, ...p.elu.map((e) => e.rss)) / 1048576),
+  medianTick: r(med), minute };
+if (OUTJ) fs.writeFileSync(OUTJ, JSON.stringify(out, null, 1));
+const o2 = Object.assign({}, out); delete o2.minute; console.log(JSON.stringify(o2, null, 1)); console.log(minute.map((m) => m.mean).join(' '));

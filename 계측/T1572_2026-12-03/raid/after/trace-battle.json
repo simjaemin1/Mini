@@ -1,0 +1,173 @@
+{
+ "trace": [
+  {
+   "tick": 1,
+   "gangs": [],
+   "piles": [],
+   "n": 0,
+   "hp": [],
+   "down": 0,
+   "walking": 0,
+   "onTrip": 0
+  },
+  {
+   "tick": 301,
+   "gangs": [
+    [
+     1,
+     5,
+     "lurk",
+     null,
+     null
+    ]
+   ],
+   "piles": [],
+   "n": 5,
+   "hp": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "down": 0,
+   "walking": 0,
+   "onTrip": 0
+  },
+  {
+   "tick": 601,
+   "gangs": [
+    [
+     1,
+     5,
+     "lurk",
+     null,
+     null
+    ]
+   ],
+   "piles": [],
+   "n": 5,
+   "hp": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "down": 0,
+   "walking": 5,
+   "onTrip": 5
+  },
+  {
+   "tick": 1201,
+   "gangs": [
+    [
+     1,
+     5,
+     "pick",
+     403,
+     1
+    ]
+   ],
+   "piles": [
+    [
+     1,
+     "walk",
+     40
+    ]
+   ],
+   "n": 5,
+   "hp": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "down": 0,
+   "walking": 5,
+   "onTrip": 5
+  },
+  {
+   "tick": 1501,
+   "gangs": [
+    [
+     1,
+     5,
+     "back",
+     null,
+     null
+    ]
+   ],
+   "piles": [],
+   "n": 5,
+   "hp": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "down": 0,
+   "walking": 5,
+   "onTrip": 5
+  },
+  {
+   "tick": 1801,
+   "gangs": [
+    [
+     1,
+     5,
+     "lurk",
+     null,
+     null
+    ]
+   ],
+   "piles": [],
+   "n": 5,
+   "hp": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "down": 0,
+   "walking": 5,
+   "onTrip": 5
+  }
+ ],
+ "raids": [
+  {
+   "day": 403,
+   "id": 77,
+   "at": "meet",
+   "leg": "outbound",
+   "n0": 5,
+   "n1": 5,
+   "done": false,
+   "loss": {
+    "outbound": 1
+   }
+  }
+ ],
+ "t1431": {
+  "n": 1,
+  "fled": 0,
+  "fight": 1,
+  "repel": 0,
+  "lost": 1,
+  "draw": 0,
+  "traderDead": 0,
+  "traderDeadWon": 0,
+  "escDead": 2,
+  "banditDead": 0,
+  "esc0": 0,
+  "secs": 24.3,
+  "ms": 21.350905,
+  "happySum": 1,
+  "outmatched": 1,
+  "low": 0
+ },
+ "ticks": 7200
+}

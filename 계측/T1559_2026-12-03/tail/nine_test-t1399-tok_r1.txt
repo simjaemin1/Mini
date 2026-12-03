@@ -1,0 +1,14 @@
+##### test-t1399-tok.js #####
+  ✗ ④ 마을 바뀜 도장 — 판정이 읽는 마을 문 칸을 쓰는 줄마다 같은 줄에 `t1399Bump`  쓰는 줄 60 · 도장 없는 줄 3 · 8440: if (m.type === 'farmland' || m.type === 'dryfield') { vil._farmSet.delete(k0); vil._farmSe | 8444: if (m.type === 'farmland') { vil._farmSet.delete(k0); vil._farmN = Math.max(0, vil._farmN  | 8445: if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = 
+  ✗ 미끼 ⓒ 글자 — 명부에 몸을 넣는 줄의 도장을 뺀 생활층 글자 → ④ 도장 없는 줄 1 빨강  바꾼 자리 1 · 도장 없는 줄 4
+=== T1399 일터 깨움 표 6 통과 · 2 실패 ===
+=== T1399 일터 깨움 표 6 통과 · 2 실패 ===
+  [소요] 658초
+  ✗ RC=1 · 결과줄 9개 → **실패로 센다**
+
+=== 러너 요약 ===
+  통과 0: 없음
+  실패 1: test-t1399-tok.js(rc=1)
+  걸린 시간 상위(초): test-t1399-tok.js 658
+  걸린 시간 합: 하네스 658초 · 러너 전체 666초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 1번(앞 판이 남긴 아이 없음)

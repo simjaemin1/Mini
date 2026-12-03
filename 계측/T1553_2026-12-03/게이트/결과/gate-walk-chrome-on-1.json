@@ -1,0 +1,149 @@
+{
+ "mode": "walk",
+ "engine": "chrome",
+ "arm": "on",
+ "run": 1,
+ "env": {
+  "T1529_WELCOME_BOX": "1"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-03T02:43:12.691Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1586ms)",
+ "ua": "158.0.8127.36",
+ "lobbyHf": true,
+ "entered": true,
+ "enterMs": 5843,
+ "hf": {
+  "chars": 1489770,
+  "hfHit": true,
+  "ht": false
+ },
+ "lagText": "렉 보고를 못 냈습니다(캡처가 이미 도는 중) · 그림판(T1193): 손잡이 끔(서버) · 화면 배율 1 → 뒤판 ×1 · 본 판 1580×790(1.25M화소) · 산 흐림 겹 0M화소 · 확대 1 · 살아 있는 캔버스 15장 2.4M화소\n복사닫기",
+ "lagWaitSec": 0,
+ "walkStartHeld": {
+  "rivers": 52,
+  "riverPts": 4036,
+  "lakes": 14,
+  "buildings": 5806,
+  "roads": 567,
+  "simVillages": 51,
+  "mobs": 0,
+  "resources": 48,
+  "wel": {
+   "chars": 1489770,
+   "hfHit": true,
+   "ht": false
+  },
+  "byType": {
+   "conn_hello": [
+    1,
+    76
+   ],
+   "deeds_meter": [
+    1,
+    205
+   ],
+   "resources_spawn": [
+    21,
+    9288
+   ],
+   "buildings_spawn": [
+    4,
+    95885
+   ],
+   "welcome_head": [
+    1,
+    54
+   ],
+   "welcome": [
+    1,
+    1489770
+   ],
+   "gauges": [
+    1,
+    634
+   ],
+   "tick": [
+    3,
+    18801
+   ]
+  }
+ },
+ "walkTotPx": 24347,
+ "walkState": {
+  "done": true,
+  "sent": 2690,
+  "px": 19203,
+  "sec": 301,
+  "x": 453586,
+  "y": 118590,
+  "frames": 6095,
+  "miss": 94
+ },
+ "walkRealSec": 301,
+ "T": {
+  "on": false,
+  "frames": 6095,
+  "sumMiss": 94,
+  "framesMiss": 16,
+  "curRun": 0,
+  "maxRunMs": 416.6999999999971,
+  "runs": 6,
+  "sumMt": 0,
+  "sumNat": 3687,
+  "maxMiss": 11,
+  "noTerr": 0,
+  "tilesSeen": 101385,
+  "lastTs": 308965.1,
+  "lateBld": 0,
+  "bldMsgs": 147,
+  "bldAdded": 0,
+  "logTail": [
+   [
+    "f",
+    3000,
+    141072,
+    58
+   ],
+   [
+    "f",
+    3600,
+    165171,
+    58
+   ],
+   [
+    "f",
+    4200,
+    188670,
+    58
+   ],
+   [
+    "f",
+    4800,
+    221102,
+    58
+   ],
+   [
+    "f",
+    5400,
+    263817,
+    94
+   ],
+   [
+    "f",
+    6000,
+    303199,
+    94
+   ]
+  ],
+  "walkMs": 301354,
+  "sent": 2690,
+  "px": 19203,
+  "errsT": null,
+  "held": {
+   "blds": 4310,
+   "roads": 0
+  }
+ },
+ "totalSec": 365
+}

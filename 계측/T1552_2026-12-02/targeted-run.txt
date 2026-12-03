@@ -1,0 +1,41 @@
+##### test-bandit-all.js #####
+결과: PASS (32 통과 · 0 실패)
+결과: PASS (32 통과 · 0 실패)
+  [소요] 2초
+  ✓ RC=0
+##### test-bandit-body.js #####
+결과: PASS (65 통과 · 0 실패)
+결과: PASS (65 통과 · 0 실패)
+  [소요] 3초
+  ✓ RC=0
+##### test-bandit-camp.js #####
+결과: PASS (35 통과 · 0 실패)
+결과: PASS (35 통과 · 0 실패)
+  [소요] 3초
+  ✓ RC=0
+##### test-bandit-walk.js #####
+결과: PASS (37 통과 · 0 실패)
+결과: PASS (37 통과 · 0 실패)
+  [소요] 3초
+  ✓ RC=0
+##### test-ci-list.js #####
+=== test-ci-list 결과: 16 통과 / 0 실패 ===
+  ✓ ① [전제] 분류표 core 가 실제로 여럿이다(0 이면 아래가 자명 통과다)  354종 · 표 517줄
+  ✓ ⑤ [전제] yml 에 서버 잡 블록(표지 사이)이 있고 표의 srv 가 실제로 여럿이다(0 이면 아래가 자명 통과다)  yml 55종 · 표 55종
+=== test-ci-list 결과: 16 통과 / 0 실패 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 34초
+  ✓ RC=0
+##### test-t1372-resume.js #####
+=== T1372 결과: 7 통과 · 0 실패 ===
+  ✓ [전제] 그 순간 길 위 캐러밴이 있고 첫 거름 표를 든 마을 몸이 있다(0 이면 아래가 자명 통과다)  캐러밴 78 · 표 든 몸 47
+=== T1372 결과: 7 통과 · 0 실패 ===
+  [소요] 419초
+  ✓ RC=0
+##### test-t1382-resume-body.js #####

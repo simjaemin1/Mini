@@ -1,0 +1,56 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 a23a76c57)
+· 바뀐 코드 파일 1 · 이름 9(물린 것 5 · 흔한 이름 뺌 0) · 바뀐 하네스 2 · 규약 다섯 · **돌릴 하네스 7**
+  server/wildlife.js: _T1564_RH _t1393MobStep _t1534Catch _t1534Herds _t1534Ok _t1534Reach _t1534Run _t1534St _t1564H
+· 이름 → 하네스 수: _T1564_RH 1 · _t1393MobStep 2 · _t1534Herds 2 · _t1534Ok 1 · _t1534Run 2
+· 바뀐 하네스: test-t1534-beast-sparse.js test-t1564-hunter-sparse.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1534-beast-sparse.js test-t1564-hunter-sparse.js
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23300 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 507 · 걸음 문 안 281 · 문 밖 226(표 내림 91 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 13초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 47초
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1487105 · net 113277 · wildlife 151030
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1886716
+=== 54 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-t1534-beast-sparse.js #####
+22 통과 · 0 실패
+22 통과 · 0 실패
+  [소요] 18초
+  ✓ RC=0
+##### test-t1564-hunter-sparse.js #####
+15 통과 · 0 실패
+15 통과 · 0 실패
+  [소요] 124초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 7: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1534-beast-sparse.js test-t1564-hunter-sparse.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-t1564-hunter-sparse.js 124 · test-harness-lint.js 47 · test-t1534-beast-sparse.js 18 · test-coll-grid.js 13 · test-hp-src.js 2 · test-body-fields.js 1 · test-lon-day.js 1
+  걸린 시간 합: 하네스 206초 · 러너 전체 214초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 7번(앞 판이 남긴 아이 없음)

@@ -1,0 +1,20 @@
+{
+ "scope": "Four card source files only; exact identifier occurrences, not a lab/runtime result.",
+ "occurrences": {
+  "IRON_WEAPON_MIN_PC": [
+   {
+    "file": "sim/economy-sim.js",
+    "line": 1132,
+    "source": "const IRON_WEAPON_MIN_PC = 1.5;        // 철검 자격 문턱(1인당 철 재고) — 청동보다 높게(철=최희소). 이 이상이라야 철검 상비."
+   }
+  ],
+  "IRON_WEAPON_MIN_ABS": [
+   {
+    "file": "sim/economy-sim.js",
+    "line": 1133,
+    "source": "const IRON_WEAPON_MIN_ABS = 20;        // 절대 하한(소형 마을 보호)"
+   }
+  ]
+ },
+ "worldsLaunched": 0
+}

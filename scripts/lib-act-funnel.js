@@ -23,7 +23,7 @@ const path = require('path'), fs = require('fs');
 const JOBS = ['farmer', 'forager', 'lumberjack', 'fisher', 'hunter'];
 const STAGES = ['bd', 'tick', 'out', 'reach', 'work', 'harv', 'carry', 'gran'];
 const STAGE_KO = { bd: '몸-날', tick: '틱 받음', out: '나섬', reach: '일터 닿음', work: '일함', harv: '거둠', carry: '들고 옴', gran: '곳간 듦' };
-const REACH_R = { farmer: 44, forager: 240, lumberjack: 240, fisher: 130, miner: 240 };   // 생활층 도착 반경 그대로(villages.js npcLifeTick 갈래마다 · 새 수 아님 — 읽어 온 값)
+const REACH_R = { farmer: 44, forager: 240, lumberjack: 240, fisher: 130, miner: 240, hunter: 300 };   // 생활층 도착 반경 그대로(villages.js npcLifeTick 갈래마다 · 새 수 아님 — 읽어 온 값 · hunter 300 = `_t1195At` 현장 반경 · T1567 탐침 고침 = T1542 새 탐침 자)
 
 function newRow() {
   const r = { stepN: 0, lifeN: 0, workN: 0, harvU: 0, carryU: 0, granU: 0, granX: 0, granFE: 0, walkPx: 0, d0Sum: 0, d0N: 0, walkOutPx: 0, harvNoReach: 0,
@@ -154,7 +154,7 @@ function siteOf(npc, J) {
   }
   if (J === 'lumberjack' && npc._t325Site && !npc._t325Site.none && npc._t325Site.x != null) return [npc._t325Site.x, npc._t325Site.y, 44];
   if (J === 'forager' && npc._t1502F && npc._t1502F.site) return [npc._t1502F.site.x, npc._t1502F.site.y, 44];   // T1502_ACT_FIX 켬 — 채집 색인 셀(몸 절의 44 px)
-  if (J === 'hunter') return null;
+  // [T1567 탐침 고침 — T1542 회부 7] 사냥꾼도 `_workSite`(생활층 사냥꾼 갈래가 잡은 일터) — 옛 줄 `if (J === 'hunter') return null;` 이 사냥꾼 몸-날을 모두 '일터없음'으로 떨궜다
   const ws = npc._workSite; if (ws && ws.x != null) return [ws.x, ws.y, REACH_R[J] || 240];
   return null;
 }
@@ -190,6 +190,7 @@ function observe(npc, J, b) {
     if (ds < b.dmin) b.dmin = ds;
     if (ds <= s[2]) b.reach = 1;
   }
+  if (J === 'hunter' && npc._t1393Own) { b.reach = 1; if (!b.out) b.out = 1; }   // 사냥판(T1393)이 쥔 몸 = 사냥터에 있다(T1542 새 탐침 자 그대로)
   if (J !== 'farmer' && J !== 'hunter') {   // 손 칸 차 — 늘면 거뒀다(곳간 다리 껍질이 뺀 만큼은 `lh` 를 다시 잡는다)
     const h = H.hand(npc, J);
     if (b.lh != null && h > b.lh + 1e-9) addHarv(b, h - b.lh);

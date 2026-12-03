@@ -1280,7 +1280,9 @@ function itemKo(k) {
     let h = `<div class="hint" style="margin-bottom:8px"><b>${F.near.ko}</b> — 여기서 만들 수 있는 것만 보입니다 · 한 개 ${secs}초</div>`;
     //   ★[T1454] 낡은 시설 — 걸리는 시간 배수(서버가 셈) · 고장이면 왜 못 쓰는지
     if (F.near.slow && F.near.slow.broken) h += `<div class="hint" style="margin-bottom:8px">${F.near.ko}이(가) 고장 났습니다 — 우클릭 "손질…"로 고쳐야 씁니다.</div>`;
-    else if (F.near.slow && F.near.slow.mult > 1.0005) h += `<div class="hint" style="margin-bottom:8px">낡음 ${Math.round((1 - F.near.slow.x) * 100)}% — 걸리는 시간 ${F.near.slow.mult.toFixed(2)}배(나오는 양은 같습니다)</div>`;
+    else if (F.near.slow && F.near.slow.mult > 1.0005) h += F.near.slow.roof   // ★[T1536] 움집 화덕 — 그 움집 지붕 몫(서버 셈 · 클라 셈 0)
+      ? `<div class="hint" style="margin-bottom:8px">지붕 ${Math.round(F.near.slow.x * 100)}% — 불이 비를 맞아 걸리는 시간 ${F.near.slow.mult.toFixed(2)}배(나오는 양은 같습니다)</div>`
+      : `<div class="hint" style="margin-bottom:8px">낡음 ${Math.round((1 - F.near.slow.x) * 100)}% — 걸리는 시간 ${F.near.slow.mult.toFixed(2)}배(나오는 양은 같습니다)</div>`;
     //   ★[T1565] 불 창 줄 — 남은 땔감 · 꺼질 때까지(게임 시) · 땔감 넣기(서버가 `near.fire` 를 준 불만)
     if (F.near.fire) {
       const fr = F.near.fire;

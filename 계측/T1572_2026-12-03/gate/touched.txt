@@ -1,0 +1,15 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 34f66246a)
+· 바뀐 코드 파일 10 · 이름 11(물린 것 4 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 10**
+  server/bandits.js: _t1459 _t1544Dump _t1544Load
+  계측/T1572_2026-12-03/q3/q3-pairs.js: q3-pairs
+  계측/T1572_2026-12-03/q3/q3-rig.js: q3-rig
+  계측/T1572_2026-12-03/q3/q3-table.js: q3-table
+  계측/T1572_2026-12-03/raid/tick-cut.js: tick-cut
+  계측/T1572_2026-12-03/shelter/cmp-ear.js: cmp-ear
+  계측/T1572_2026-12-03/shelter/shelter-ear.js: shelter-ear
+  계측/T1572_2026-12-03/war/cmp.js: (이름 없음)
+  계측/T1572_2026-12-03/war/midcut-hook.js: midcut-hook
+  계측/T1572_2026-12-03/war/vdiff.js: vdiff
+· 이름 → 하네스 수: _t1459 2 · _t1544Dump 1 · _t1544Load 2 · vdiff 1
+· 바뀐 하네스: test-t1572-pile-save.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-move-soa.js test-t1459-raid-ground.js test-t1544-bandit-restore.js test-t1552-save-on.js test-t1572-pile-save.js

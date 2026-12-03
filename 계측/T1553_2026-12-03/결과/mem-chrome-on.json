@@ -1,0 +1,163 @@
+{
+ "engine": "chrome",
+ "arm": "on",
+ "env": {
+  "T1529_WELCOME_BOX": "1"
+ },
+ "dist": 230400,
+ "at": "2026-12-03T01:03:08.261Z",
+ "pts": [
+  {
+   "label": "들어감",
+   "done": 0,
+   "atSec": 69,
+   "heap": {
+    "usedMB": 13.8,
+    "totalMB": 16.3
+   },
+   "rss": null,
+   "roads": 70,
+   "blds": 5806,
+   "rivers": 52
+  },
+  {
+   "label": "10%",
+   "done": 0.1,
+   "atSec": 173,
+   "heap": {
+    "usedMB": 17.7,
+    "totalMB": 20
+   },
+   "rss": null,
+   "roads": 203,
+   "blds": 2580,
+   "rivers": 52
+  },
+  {
+   "label": "20%",
+   "done": 0.201,
+   "atSec": 304,
+   "heap": {
+    "usedMB": 19,
+    "totalMB": 21
+   },
+   "rss": null,
+   "roads": 153,
+   "blds": 1161,
+   "rivers": 52
+  },
+  {
+   "label": "30%",
+   "done": 0.302,
+   "atSec": 402,
+   "heap": {
+    "usedMB": 19.8,
+    "totalMB": 22.7
+   },
+   "rss": null,
+   "roads": 160,
+   "blds": 901,
+   "rivers": 52
+  },
+  {
+   "label": "40%",
+   "done": 0.4,
+   "atSec": 495,
+   "heap": {
+    "usedMB": 21.7,
+    "totalMB": 24
+   },
+   "rss": null,
+   "roads": 0,
+   "blds": 149,
+   "rivers": 52
+  },
+  {
+   "label": "50%",
+   "done": 0.502,
+   "atSec": 557,
+   "heap": {
+    "usedMB": 22.8,
+    "totalMB": 26.4
+   },
+   "rss": null,
+   "roads": 0,
+   "blds": 149,
+   "rivers": 52
+  },
+  {
+   "label": "60%",
+   "done": 0.601,
+   "atSec": 653,
+   "heap": {
+    "usedMB": 22.7,
+    "totalMB": 25.6
+   },
+   "rss": null,
+   "roads": 105,
+   "blds": 149,
+   "rivers": 52
+  },
+  {
+   "label": "70%",
+   "done": 0.702,
+   "atSec": 778,
+   "heap": {
+    "usedMB": 28.4,
+    "totalMB": 30.7
+   },
+   "rss": null,
+   "roads": 2654,
+   "blds": 4451,
+   "rivers": 52
+  },
+  {
+   "label": "80%",
+   "done": 0.801,
+   "atSec": 883,
+   "heap": {
+    "usedMB": 28.3,
+    "totalMB": 30.7
+   },
+   "rss": null,
+   "roads": 229,
+   "blds": 1065,
+   "rivers": 52
+  },
+  {
+   "label": "90%",
+   "done": 0.901,
+   "atSec": 981,
+   "heap": {
+    "usedMB": 32.7,
+    "totalMB": 37
+   },
+   "rss": null,
+   "roads": 4587,
+   "blds": 6403,
+   "rivers": 52
+  },
+  {
+   "label": "100%",
+   "done": 1,
+   "atSec": 1077,
+   "heap": {
+    "usedMB": 30,
+    "totalMB": 32.5
+   },
+   "rss": null,
+   "roads": 776,
+   "blds": 1454,
+   "rivers": 52
+  }
+ ],
+ "ua": "158.0.8127.36",
+ "route": {
+  "steps": 7212,
+  "dist": 230423,
+  "vils": 52
+ },
+ "walkSec": 1009,
+ "errs": 0,
+ "totalSec": 1077
+}

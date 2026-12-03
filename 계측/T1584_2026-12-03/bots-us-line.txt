@@ -1,0 +1,10 @@
+three1 c5758f8d0 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"20","T1498_WHEEL_OUT":"/tmp/t1584b/wh-three.jsonl","T1498_BOTS_LOG":"/tmp/t1584b/bots-three.log","T1498_AWAKE":"3"} rc=0 488초 2026-12-03T12:43:33.843Z
+four1 c5758f8d0 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"20","T1498_WHEEL_OUT":"/tmp/t1584b/wh-four.jsonl","T1498_BOTS_LOG":"/tmp/t1584b/bots-four.log","T1498_AWAKE":"4"} rc=0 490초 2026-12-03T12:51:44.009Z
+three2 c5758f8d0 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"20","T1498_WHEEL_OUT":"/tmp/t1584b/wh-three.jsonl","T1498_BOTS_LOG":"/tmp/t1584b/bots-three.log","T1498_AWAKE":"3"} rc=0 490초 2026-12-03T12:59:53.515Z
+four2 c5758f8d0 {"T646_PRELOAD":"/home/claude/durango-mini/scripts/t1498-wheel-hook.cjs","T1498_BOTS":"20","T1498_WHEEL_OUT":"/tmp/t1584b/wh-four.jsonl","T1498_BOTS_LOG":"/tmp/t1584b/bots-four.log","T1498_AWAKE":"4"} rc=0 487초 2026-12-03T13:08:00.994Z
+three 틱 µs/사람 낮 10.039 [9.734 ~ 10.344] · 밤 — · 최악 23.126(p99 틱 ÷ 사람 · 낮) · 몸 1708 · 표본기 끔 · n2
+  둘째 줄(옛 걸음 µs — 지난 판과 견줌용) three n2 · 낮 — · 밤 닫힘 앞 — · 밤 창 — · 결정 순회 낮 1.418 [1.387 ~ 1.450] · 밤 닫힘 앞 — · 밤 창 — · 틱 p50 낮 16.278
+  셋째 줄(틱 ms) three 틱 · 낮 17.147 ms [16.626 ~ 17.668] = 10.039 µs × 1708 몸 · 몸 µs 3.799 · p50 16.228 · p95 24.215 · p99 39.499 · 최대 199.818 · gc µs 0.623 ‖ 밤 — ms [— ~ —] = — µs · 몸 µs — · p50 — · p95 — · p99 — · 최대 0.000
+four 틱 µs/사람 낮 8.968 [8.899 ~ 9.038] · 밤 — · 최악 23.217(p99 틱 ÷ 사람 · 낮) · 몸 1708 · 표본기 끔 · n2
+  둘째 줄(옛 걸음 µs — 지난 판과 견줌용) four n2 · 낮 — · 밤 닫힘 앞 — · 밤 창 — · 결정 순회 낮 1.407 [1.407 ~ 1.407] · 밤 닫힘 앞 — · 밤 창 — · 틱 p50 낮 14.494
+  셋째 줄(틱 ms) four 틱 · 낮 15.318 ms [15.199 ~ 15.437] = 8.968 µs × 1708 몸 · 몸 µs 3.785 · p50 14.484 · p95 22.325 · p99 39.654 · 최대 249.835 · gc µs 0.597 ‖ 밤 — ms [— ~ —] = — µs · 몸 µs — · p50 — · p95 — · p99 — · 최대 0.000

@@ -1,0 +1,60 @@
+[
+ {
+  "cut": 402,
+  "battle": false,
+  "atCut": {
+   "bodies": 5,
+   "walking": 5,
+   "onTrip": 5,
+   "hasCol": true,
+   "rowBodies": 5,
+   "trips": 1
+  },
+  "reboot": {
+   "n": 5,
+   "same": true
+  },
+  "daysCompared": 20,
+  "daysSame": 20,
+  "firstDiff": null,
+  "raidsSame": true,
+  "raids": [
+   [
+    403,
+    "meet",
+    "outbound",
+    5,
+    4
+   ]
+  ]
+ },
+ {
+  "cut": 403,
+  "battle": false,
+  "atCut": {
+   "bodies": 5,
+   "walking": 5,
+   "onTrip": 5,
+   "hasCol": true,
+   "rowBodies": 5,
+   "trips": 1
+  },
+  "reboot": {
+   "n": 5,
+   "same": true
+  },
+  "daysCompared": 20,
+  "daysSame": 20,
+  "firstDiff": null,
+  "raidsSame": true,
+  "raids": [
+   [
+    403,
+    "meet",
+    "outbound",
+    5,
+    4
+   ]
+  ]
+ }
+]

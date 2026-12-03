@@ -1,0 +1,1001 @@
+{
+ "battle": false,
+ "runs": 9,
+ "cuts": [
+  {
+   "cut": 1100,
+   "atCut": {
+    "tick": 1100,
+    "day": 403,
+    "gangs": [
+     [
+      1,
+      5,
+      "lurk",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 500,
+    "hpMin": 100,
+    "down": 0,
+    "bodyList": [
+     [
+      "n76",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10864.780487804877,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 1484.532418296745,
+     "bxL": 1484.532418296745,
+     "bxPts": 2
+    },
+    "rowsBefore": 3,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 403
+    },
+    "rowsAfter": 4,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10864.780487804877,
+     "y": 8195.512195121952,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-21},\"pts\":[{\"x\":10230.805574293352,\"y\":9537.86546830008},{\"x\":10864.780487804877,\"y\":8195.512195121952}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1484.532418296745]},\"len\":1484.532418296745,\"prog\":1484.532418296745,\"segIdx\":0,\"d0\":402,\"L\":1484.532418296745,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10864.78,
+      8195.51
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      5,
+      [
+       "lurk",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       5,
+       "lurk",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1199,
+   "atCut": {
+    "tick": 1199,
+    "day": 403,
+    "gangs": [
+     [
+      1,
+      5,
+      "lurk",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 500,
+    "hpMin": 100,
+    "down": 0,
+    "bodyList": [
+     [
+      "n76",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10864.780487804877,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 1484.532418296745,
+     "bxL": 1484.532418296745,
+     "bxPts": 2
+    },
+    "rowsBefore": 3,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 403
+    },
+    "rowsAfter": 4,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10864.780487804877,
+     "y": 8195.512195121952,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-20},\"pts\":[{\"x\":10230.805574293352,\"y\":9537.86546830008},{\"x\":10864.780487804877,\"y\":8195.512195121952}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1484.532418296745]},\"len\":1484.532418296745,\"prog\":1484.532418296745,\"segIdx\":0,\"d0\":402,\"L\":1484.532418296745,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10864.78,
+      8195.51
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      5,
+      [
+       "lurk",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       5,
+       "lurk",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1200,
+   "atCut": {
+    "tick": 1200,
+    "day": 403,
+    "gangs": [
+     [
+      1,
+      5,
+      "lurk",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 500,
+    "hpMin": 100,
+    "down": 0,
+    "bodyList": [
+     [
+      "n76",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10864.780487804877,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 1484.532418296745,
+     "bxL": 1484.532418296745,
+     "bxPts": 2
+    },
+    "rowsBefore": 3,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 403
+    },
+    "rowsAfter": 4,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10864.780487804877,
+     "y": 8195.512195121952,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-22},\"pts\":[{\"x\":10230.805574293352,\"y\":9537.86546830008},{\"x\":10864.780487804877,\"y\":8195.512195121952}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1484.532418296745]},\"len\":1484.532418296745,\"prog\":1484.532418296745,\"segIdx\":0,\"d0\":402,\"L\":1484.532418296745,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10864.78,
+      8195.51
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      5,
+      [
+       "lurk",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       5,
+       "lurk",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1201,
+   "atCut": {
+    "tick": 1201,
+    "day": 404,
+    "gangs": [
+     [
+      1,
+      4,
+      "back",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 400,
+    "hpMin": 0,
+    "down": 1,
+    "bodyList": [
+     [
+      "n76",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10864.78,
+      8195.51,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      0,
+      1,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10864.780487804877,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 0,
+     "bxL": 0,
+     "bxPts": 2
+    },
+    "rowsBefore": 4,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 404
+    },
+    "rowsAfter": 5,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10864.780487804877,
+     "y": 8195.512195121952,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-2},\"pts\":[{\"x\":10864.780487804877,\"y\":8195.512195121952},{\"x\":10256,\"y\":9616}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1545.4446887996999]},\"len\":1545.4446887996999,\"prog\":0,\"segIdx\":0,\"d0\":404,\"L\":0,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10864.78,
+      8195.51
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      4,
+      [
+       "back",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       4,
+       "back",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1202,
+   "atCut": {
+    "tick": 1202,
+    "day": 404,
+    "gangs": [
+     [
+      1,
+      4,
+      "back",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 400,
+    "hpMin": 0,
+    "down": 1,
+    "bodyList": [
+     [
+      "n76",
+      10743.77,
+      8477.87,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10743.77,
+      8477.87,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10743.77,
+      8477.87,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10743.77,
+      8477.87,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      0,
+      1,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10743.768479281358,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 307.2,
+     "bxL": 0,
+     "bxPts": 2
+    },
+    "rowsBefore": 4,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 404
+    },
+    "rowsAfter": 5,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10743.768479281358,
+     "y": 8477.8735483435,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-2},\"pts\":[{\"x\":10864.780487804877,\"y\":8195.512195121952},{\"x\":10256,\"y\":9616}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1545.4446887996999]},\"len\":1545.4446887996999,\"prog\":307.2,\"segIdx\":0,\"d0\":404,\"L\":0,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10743.77,
+      8477.87
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      4,
+      [
+       "back",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       4,
+       "back",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1210,
+   "atCut": {
+    "tick": 1210,
+    "day": 404,
+    "gangs": [
+     [
+      1,
+      4,
+      "back",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 400,
+    "hpMin": 0,
+    "down": 1,
+    "bodyList": [
+     [
+      "n76",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      0,
+      1,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10256,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 1545.4446887996999,
+     "bxL": 0,
+     "bxPts": 2
+    },
+    "rowsBefore": 4,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 404
+    },
+    "rowsAfter": 5,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10256,
+     "y": 9616,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-2},\"pts\":[{\"x\":10864.780487804877,\"y\":8195.512195121952},{\"x\":10256,\"y\":9616}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1545.4446887996999]},\"len\":1545.4446887996999,\"prog\":1545.4446887996999,\"segIdx\":0,\"d0\":404,\"L\":0,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10256,
+      9616
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      4,
+      [
+       "back",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       4,
+       "back",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1350,
+   "atCut": {
+    "tick": 1350,
+    "day": 404,
+    "gangs": [
+     [
+      1,
+      4,
+      "back",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 400,
+    "hpMin": 0,
+    "down": 1,
+    "bodyList": [
+     [
+      "n76",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      0,
+      1,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10256,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 1545.4446887996999,
+     "bxL": 0,
+     "bxPts": 2
+    },
+    "rowsBefore": 4,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 404
+    },
+    "rowsAfter": 5,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10256,
+     "y": 9616,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-8},\"pts\":[{\"x\":10864.780487804877,\"y\":8195.512195121952},{\"x\":10256,\"y\":9616}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1545.4446887996999]},\"len\":1545.4446887996999,\"prog\":1545.4446887996999,\"segIdx\":0,\"d0\":404,\"L\":0,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10256,
+      9616
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      4,
+      [
+       "back",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       4,
+       "back",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  },
+  {
+   "cut": 1500,
+   "atCut": {
+    "tick": 1500,
+    "day": 404,
+    "gangs": [
+     [
+      1,
+      4,
+      "back",
+      null,
+      null
+     ]
+    ],
+    "piles": [],
+    "bodies": 5,
+    "walking": 5,
+    "hpSum": 400,
+    "hpMin": 0,
+    "down": 1,
+    "bodyList": [
+     [
+      "n76",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n77",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n78",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n79",
+      10256,
+      9616,
+      100,
+      0,
+      1
+     ],
+     [
+      "n80",
+      10864.78,
+      8195.51,
+      0,
+      1,
+      1
+     ]
+    ],
+    "dbg": {
+     "liveX": 10256,
+     "packX": null,
+     "packAllX": null,
+     "bxProg": 1545.4446887996999,
+     "bxL": 0,
+     "bxPts": 2
+    },
+    "rowsBefore": 4,
+    "cond": {
+     "on": true,
+     "host": true,
+     "world": true,
+     "wday": 404
+    },
+    "rowsAfter": 5,
+    "hasCol": true,
+    "rowBodies": 5,
+    "savedBody0": {
+     "x": 10256,
+     "y": 9616,
+     "bx": "{\"pid\":\"n76\",\"vid\":null,\"k\":\"move\",\"cat\":\"walk\",\"t0\":{\"$t\":-17},\"pts\":[{\"x\":10864.780487804877,\"y\":8195.512195121952},{\"x\":10256,\"y\":9616}],\"cum\":{\"$A\":\"Float64Array\",\"v\":[0,1545.4446887996999]},\"len\":1545.4446887996999,\"prog\":1545.4446887996999,\"segIdx\":0,\"d0\":404,\"L\":0,\"ppd\":92160,\"t1104\":1,\"t1104k\":\"g\"}",
+     "liveXY": [
+      10256,
+      9616
+     ]
+    },
+    "savedGangT": [
+     [
+      1,
+      4,
+      [
+       "back",
+       null,
+       null
+      ]
+     ]
+    ],
+    "after": {
+     "n": 5,
+     "same": true,
+     "gangs": [
+      [
+       1,
+       4,
+       "back",
+       null,
+       null
+      ]
+     ],
+     "piles": []
+    }
+   },
+   "tickWinCompared": 900,
+   "firstTickDiff": null,
+   "daysCompared": 20,
+   "daysSame": 20,
+   "firstDayDiff": null,
+   "diffKeysByDay": {},
+   "raidsSame": true
+  }
+ ],
+ "raids": [
+  [
+   403,
+   "meet",
+   "outbound",
+   5,
+   4,
+   true
+  ]
+ ],
+ "ms": 3270
+}

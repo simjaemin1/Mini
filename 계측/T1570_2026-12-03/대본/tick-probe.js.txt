@@ -1,0 +1,47 @@
+'use strict';
+// (T1570 틱 여유 계측 · 제품 무변 · --require 프리로드 · 읽기만) 존 프로세스에서만 선다.
+// 30Hz 고리(setInterval ≈33.3ms)마다 콜백 본문 길이 · 간격 · 하루 마감 일감(state.tickJobs) 여부를 적고, 마감(scanDay) 시각을 찍고,
+// 60초마다 + 종료 때 TICK_PROBE_OUT 에 JSON 한 장을 쓴다. 벽시계 위상 고정: TICK_PHASE_HOUR(게임 시) 있으면 lib-phase.pin.
+const path = require('path'), fs = require('fs');
+const { performance, monitorEventLoopDelay } = require('perf_hooks');
+if (!process.env.TICK_PROBE_OUT || !/server[\\/]zone\.js$/.test(process.argv[1] || '')) return;
+const ROOT = path.dirname(path.dirname(path.resolve(process.argv[1])));
+const OUT = process.env.TICK_PROBE_OUT;
+if (process.env.TICK_PHASE_HOUR) require(path.join(ROOT, 'scripts', 'lib-phase')).pin(+process.env.TICK_PHASE_HOUR);
+const T0w = Date.now(), T0 = performance.now();
+const VILL = path.join(ROOT, 'server', 'villages.js');
+const T30 = (ms) => Math.abs(+ms - 1000 / 30) < 2;
+const loops = [];
+const jobsOn = () => { try { const m = require.cache[VILL]; const st = m && m.exports && m.exports.__t740 ? m.exports.__t740() : null; return st && st.tickJobs ? 1 : 0; } catch (e) { return 0; } };
+{
+  const si = global.setInterval;
+  global.setInterval = function (fn, ms, ...a) {
+    if (typeof fn !== 'function' || !T30(ms)) return si.apply(this, arguments);
+    const L = { id: loops.length, t: [], b: [], j: [], sum: 0, max: 0, n: 0 };
+    loops.push(L);
+    return si.call(this, function () {
+      const t0 = performance.now(), j0 = jobsOn();
+      try { return fn.apply(this, arguments); } finally {
+        const d = performance.now() - t0, j1 = jobsOn();
+        L.t.push(Math.round(t0 - T0)); L.b.push(+d.toFixed(3)); L.j.push(j0 | (j1 << 1)); L.sum += d; L.n++; if (d > L.max) L.max = d;
+      }
+    }, ms, ...a);
+  };
+}
+const dayAt = [];
+try {
+  const Ev = require(path.join(ROOT, 'server', 'events'));
+  const mk = Ev.createLedger;
+  Ev.createLedger = function () {
+    const L = mk.apply(this, arguments); const sd = L.scanDay; let last = -1;
+    L.scanDay = function (world, day) { try { if ((day | 0) !== last) { last = day | 0; dayAt.push([Math.round(performance.now() - T0), day | 0]); } } catch (e) {} return sd.apply(this, arguments); };
+    return L;
+  };
+} catch (e) {}
+const eld = monitorEventLoopDelay({ resolution: 5 }); eld.enable();
+const elu = []; let eluPrev = performance.eventLoopUtilization(), cpuPrev = process.cpuUsage();
+const sample = () => { const e = performance.eventLoopUtilization(eluPrev); eluPrev = performance.eventLoopUtilization(); const c = process.cpuUsage(cpuPrev); cpuPrev = process.cpuUsage();
+  elu.push({ t: Math.round(performance.now() - T0), elu: +e.utilization.toFixed(4), cpuUserMs: Math.round(c.user / 1000), cpuSysMs: Math.round(c.system / 1000), rss: process.memoryUsage().rss, eldMax: +(eld.max / 1e6).toFixed(1), eldP99: +(eld.percentile(99) / 1e6).toFixed(2) }); eld.reset(); };
+const save = () => { try { sample(); fs.writeFileSync(OUT + '.tmp', JSON.stringify({ t0Wall: T0w, phaseHour: process.env.TICK_PHASE_HOUR || null, phase: global.__t1299Phase || null, dayAt, elu, loops: loops.map((L) => ({ id: L.id, n: L.n, sum: +L.sum.toFixed(1), max: +L.max.toFixed(2), t: L.t, b: L.b, j: L.j })) })); fs.renameSync(OUT + '.tmp', OUT); } catch (e) {} };
+setInterval(save, 60000).unref();
+process.on('exit', save);

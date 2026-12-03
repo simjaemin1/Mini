@@ -1,0 +1,10 @@
+#!/bin/bash
+# T1564 값 판(T1534 runc.sh 와 같은 벌): runc.sh TAG REPO SEED DAYS EXTRA
+TAG=$1; R=$2; SEED=$3; DAYS=$4; XE=$5
+O=/tmp/claude-0/-home-claude/a3c4df20-bee6-5c48-98e8-fae46891cdf8/scratchpad/run2
+FW="T1243_FARM_ON=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,VILLAGE_NPC_CAP=Infinity,T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1432_NPC_DEATH=1"
+[ "$XE" != "-" ] && FW="$FW,$XE"
+cd $R && env S34_OUT=$O/$TAG.s34.json T1495_CPU_OUT=$O/$TAG.cpu.json T1495_PROBE_OUT=$O/$TAG.why.jsonl T1461_PROBE_OUT=$O/$TAG.probe.json T1432_HITS_OUT=$O/$TAG.hits.json NODE_OPTIONS="--max-old-space-size=4096 --require $O/hits.js --require $R/scripts/t1461-beast-probe.js --require $R/scripts/t1495-why-probe.js --require $R/scripts/t1495-cpu-split.js --require $O/s34dump.js" node scripts/t1331-run.js $O $TAG hanbando $SEED $DAYS --env "$FW" > $O/$TAG.out 2>&1
+rm -f $O/$TAG.db $O/$TAG.db-wal $O/$TAG.db-shm
+gzip -f $O/$TAG.why.jsonl 2>/dev/null
+echo "$TAG $(date +%H:%M:%S)" >> $O/done.txt

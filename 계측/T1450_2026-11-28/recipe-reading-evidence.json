@@ -1,0 +1,1813 @@
+{
+ "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
+ "worldsLaunched": 0,
+ "scope": "부분 경로의 정적 읽기만. 원래 83줄의 최종 C/V 판정·구현·실험을 완료한 자료가 아니다.",
+ "sourceFiles": {
+  "sim/economy-sim.js": "177576961feddeaef03acec9ff675849eabc4a2a0e6b72d1307fd330bbf0e94d",
+  "sim/war-core.js": "702bb949fb9c76c21c0101e99d9f70b5c7d0dddcf961abb7fc82c6e17653877a",
+  "lab/전쟁실험실.html": "e5485624cfe809275781f00334f810cb042d4279380d8faa81d8c0aec5d7db76",
+  "server/stone-uses.js": "82d4be26deb7914143db1d33956845de60e103998945e8dc2a303c0375768548",
+  "sim/economy-sim-v2.js": "b4c98a37dd418138357e6f0df3d28523b733f59f35d0789b76d829d04712c074",
+  "server/villages.js": "4e4adabd061eb8f5e3c7c10d8f8fedf1bce01b920e33174392e75ac0cf81d39a"
+ },
+ "functions": {
+  "foragerYieldsFor": {
+   "file": "sim/economy-sim.js",
+   "name": "foragerYieldsFor",
+   "line": 437,
+   "endLine": 461,
+   "sourceSha256": "10caa971e0cef36dc0901883a8ea8a4f6cc261025ac901944056d36244d3af86"
+  },
+  "_preserveSurplus": {
+   "file": "sim/economy-sim.js",
+   "name": "_preserveSurplus",
+   "line": 525,
+   "endLine": 543,
+   "sourceSha256": "80ade1ccf9a91899af683acd4f7beb9a76c9d41713b8383e979a289098c7aa3d"
+  },
+  "_t1192Preserve": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1192Preserve",
+   "line": 573,
+   "endLine": 593,
+   "sourceSha256": "9cddf86d8290dedf5ba8129d1da61eb5c98c8a1c457087cff041cd4bf28a7e28"
+  },
+  "_t860Begin": {
+   "file": "sim/economy-sim.js",
+   "name": "_t860Begin",
+   "line": 594,
+   "endLine": 597,
+   "sourceSha256": "eac6488f00a219fe5c5ca9387d21773fc3304febd9cc88acabb9c8d85e345152"
+  },
+  "_t860Dry": {
+   "file": "sim/economy-sim.js",
+   "name": "_t860Dry",
+   "line": 598,
+   "endLine": 607,
+   "sourceSha256": "debd42c200a7ae0aaa531eea764db2d63f10318050e78afbf4746c1b7afe7807"
+  },
+  "_t635ShellItem": {
+   "file": "sim/economy-sim.js",
+   "name": "_t635ShellItem",
+   "line": 1332,
+   "endLine": 1335,
+   "sourceSha256": "0890ec1fa677fcd4378885265117e0f85ad13e76a8c8bef4ddcb5fcc72ebbe08"
+  },
+  "_t635Init": {
+   "file": "sim/economy-sim.js",
+   "name": "_t635Init",
+   "line": 1337,
+   "endLine": 1343,
+   "sourceSha256": "17bb8d619aa0d04d9607f6b76463f367043892bb6be44fc702e4f4f2741a7d90"
+  },
+  "_t1260CookStaple": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1260CookStaple",
+   "line": 1469,
+   "endLine": 1475,
+   "sourceSha256": "d64cdccf3aee97c30e3f15ad8bad1e1a6c9d2ab252edfc23a7a8ed777e1dedec"
+  },
+  "productionFormulaOff": {
+   "file": "sim/economy-sim.js",
+   "name": "productionFormulaOff",
+   "line": 1517,
+   "endLine": 1520,
+   "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+  },
+  "huntActOn": {
+   "file": "sim/economy-sim.js",
+   "name": "huntActOn",
+   "line": 1521,
+   "endLine": 1521,
+   "sourceSha256": "51a4bf0d6d17dc8f2fbf51ca8c613fa6c03d518d21a0f778952673563a719282"
+  },
+  "_econOnly": {
+   "file": "sim/economy-sim.js",
+   "name": "_econOnly",
+   "line": 2209,
+   "endLine": 2209,
+   "sourceSha256": "ba61f5680d30b0b2ab8594825cb44de54f6006f0a2eeef36d68badc25034af15"
+  },
+  "hutEconMaterials": {
+   "file": "sim/economy-sim.js",
+   "name": "hutEconMaterials",
+   "line": 2229,
+   "endLine": 2235,
+   "sourceSha256": "ef4f1f9adf3278faa663b7a206a769f2d44e91f6e7b9528249de68c953d515ac"
+  },
+  "hutEconStage": {
+   "file": "sim/economy-sim.js",
+   "name": "hutEconStage",
+   "line": 2236,
+   "endLine": 2240,
+   "sourceSha256": "aca023c08c4fa88ac280979be377911d4507ac566a41a884f5a103c81685d596"
+  },
+  "houseCostPerCap": {
+   "file": "sim/economy-sim.js",
+   "name": "houseCostPerCap",
+   "line": 2244,
+   "endLine": 2250,
+   "sourceSha256": "e04cc48c1022233ea0aeeaea7e8823fbd1e24a8fef1d3187e340182c3ff58322"
+  },
+  "houseDayBuild": {
+   "file": "sim/economy-sim.js",
+   "name": "houseDayBuild",
+   "line": 2255,
+   "endLine": 2262,
+   "sourceSha256": "ac690954064c8d8e0a7f91203f6d3df0984ec8f7165b660ad148c44d8ec214cb"
+  },
+  "stoneRealPer": {
+   "file": "sim/economy-sim.js",
+   "name": "stoneRealPer",
+   "line": 2323,
+   "endLine": 2327,
+   "sourceSha256": "fae481074d4cd1e189a275ae0bbc7e370ce78fa920e1da58426147b10770936a"
+  },
+  "stoneRealOn": {
+   "file": "sim/economy-sim.js",
+   "name": "stoneRealOn",
+   "line": 2328,
+   "endLine": 2328,
+   "sourceSha256": "15f945767ad4c2bde2a47f7d9c7742b22be08cd25d2db1883fb15173b425de1b"
+  },
+  "granaryEconMaterials": {
+   "file": "sim/economy-sim.js",
+   "name": "granaryEconMaterials",
+   "line": 2342,
+   "endLine": 2342,
+   "sourceSha256": "387a63a27b6ab3ebc56aec0d7651ce16449d25224601a452467b7bbbede43eeb"
+  },
+  "houseCrewDay": {
+   "file": "sim/economy-sim.js",
+   "name": "houseCrewDay",
+   "line": 2383,
+   "endLine": 2417,
+   "sourceSha256": "3558680d7c5ab3f69f7af236c64e7c21b70177430e0304e200071656257cabdd"
+  },
+  "farmLandBoost": {
+   "file": "sim/economy-sim.js",
+   "name": "farmLandBoost",
+   "line": 3154,
+   "endLine": 3156,
+   "sourceSha256": "7da6757841f579ad4fa72351016b725ffab276d6018cc15ae5dc6a073452a9e1"
+  },
+  "t100EvenRelease": {
+   "file": "sim/economy-sim.js",
+   "name": "t100EvenRelease",
+   "line": 3223,
+   "endLine": 3234,
+   "sourceSha256": "b8b36de4eedd693c63c8eac4100a7431ce13f944d1e8be92e67ee5f3e65107fd"
+  },
+  "t368EvenRelease": {
+   "file": "sim/economy-sim.js",
+   "name": "t368EvenRelease",
+   "line": 3255,
+   "endLine": 3269,
+   "sourceSha256": "f6e2b64b49f987fb2d225ed2f4a74514eb7c993c2bc9a4324e1ff4eee22a61c7"
+  },
+  "woodActOn": {
+   "file": "sim/economy-sim.js",
+   "name": "woodActOn",
+   "line": 3408,
+   "endLine": 3408,
+   "sourceSha256": "58f5ace2dd9d8af726bdc30d0d0283ed825fb2ab1c6ba28f24aca0d1f81d0084"
+  },
+  "woodFormulaOff": {
+   "file": "sim/economy-sim.js",
+   "name": "woodFormulaOff",
+   "line": 3410,
+   "endLine": 3410,
+   "sourceSha256": "a65f2760c1c35008e352c17978f41d5b5acf68e1bbdc34006541c7970334dfce"
+  },
+  "mineActOn": {
+   "file": "sim/economy-sim.js",
+   "name": "mineActOn",
+   "line": 3458,
+   "endLine": 3458,
+   "sourceSha256": "b473143a012e4d0dc816ac5db33aaf71d0fefc5f7b57cca3cce22b558f9da4bd"
+  },
+  "_t1196Begin": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1196Begin",
+   "line": 3482,
+   "endLine": 3487,
+   "sourceSha256": "d40c184f9bfa998527f0e41577e128a5f00e9f2c357b197a8d1e52f0f8359d68"
+  },
+  "_t1196End": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1196End",
+   "line": 3489,
+   "endLine": 3510,
+   "sourceSha256": "607392eae30e4d95757fc6d3c17720c894c3957e2831576b411c7500f9c6ce1a"
+  },
+  "forageActItemsOf": {
+   "file": "sim/economy-sim.js",
+   "name": "forageActItemsOf",
+   "line": 3604,
+   "endLine": 3611,
+   "sourceSha256": "7e09818bd61755fc45c34e3b3c369caa85474a841b0f90f6047fbac559077151"
+  },
+  "fishActOn": {
+   "file": "sim/economy-sim.js",
+   "name": "fishActOn",
+   "line": 3662,
+   "endLine": 3662,
+   "sourceSha256": "d003c238448fd7750132ba83c7ef687750e6439c2babaa71ec72d85823ba1621"
+  },
+  "jobCapacity": {
+   "file": "sim/economy-sim.js",
+   "name": "jobCapacity",
+   "line": 4143,
+   "endLine": 4172,
+   "sourceSha256": "ce5531b71decc3d484dd1ee376f417db25807365a39741fdb94674835494d7e9"
+  },
+  "opportunityCost": {
+   "file": "sim/economy-sim.js",
+   "name": "opportunityCost",
+   "line": 4462,
+   "endLine": 4511,
+   "sourceSha256": "d5669404569132f715f62899e7024bbe38b09608e4df2afc16909b4c7aee03fd"
+  },
+  "smeltFuelTake": {
+   "file": "sim/economy-sim.js",
+   "name": "smeltFuelTake",
+   "line": 4638,
+   "endLine": 4651,
+   "sourceSha256": "643d790b53cc673f4f7d98ccf1bb90998dda2f65c7a721eb1d79e155e0e6b8be"
+  },
+  "kilnWant": {
+   "file": "sim/economy-sim.js",
+   "name": "kilnWant",
+   "line": 4662,
+   "endLine": 4665,
+   "sourceSha256": "6a91c39bae37c80d40d0c36ebf0622c7bf98d33ad2b0efa361698330eb005bfc"
+  },
+  "furnaceCharcoalTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "furnaceCharcoalTarget",
+   "line": 4667,
+   "endLine": 4671,
+   "sourceSha256": "13cbf848ca2a8301fba3989d59204541f2f4b2fe70d74784618f92cb1d08b32c"
+  },
+  "kilnDay": {
+   "file": "sim/economy-sim.js",
+   "name": "kilnDay",
+   "line": 4672,
+   "endLine": 4694,
+   "sourceSha256": "806e8b75334ff787f907c36c7596dd657a6ba856e1134cfd140109c522885f0e"
+  },
+  "_typedSmeltCandidates": {
+   "file": "sim/economy-sim.js",
+   "name": "_typedSmeltCandidates",
+   "line": 4695,
+   "endLine": 4702,
+   "sourceSha256": "e0e9b3793f8443bd12ef74b34afe94b756575b56c0eaa157a90fc43f61bbbd3e"
+  },
+  "_tryTypedSmelt": {
+   "file": "sim/economy-sim.js",
+   "name": "_tryTypedSmelt",
+   "line": 4703,
+   "endLine": 4711,
+   "sourceSha256": "e9417cb1e606a26643cf01a29b2e3fdf0f1498b8b72e2d11fcf79fe599ef5de5"
+  },
+  "_trySmelt": {
+   "file": "sim/economy-sim.js",
+   "name": "_trySmelt",
+   "line": 4712,
+   "endLine": 4764,
+   "sourceSha256": "f58ef99ba570793f5ac4d319aed128a8f56863bd2ee57d789312d63601f39082"
+  },
+  "_meltSearch": {
+   "file": "sim/economy-sim.js",
+   "name": "_meltSearch",
+   "line": 4774,
+   "endLine": 4838,
+   "sourceSha256": "f7dbea4d2deed143054fd7e9abfad0e08483cdff1e036f576cbd811771bc22ef"
+  },
+  "_alloyMelt": {
+   "file": "sim/economy-sim.js",
+   "name": "_alloyMelt",
+   "line": 4839,
+   "endLine": 4843,
+   "sourceSha256": "7d8f83ad66ce201bcc921d1a1453d7fd9c6fbf286516370f347850ddad0e4a26"
+  },
+  "_bronzeCapable": {
+   "file": "sim/economy-sim.js",
+   "name": "_bronzeCapable",
+   "line": 4844,
+   "endLine": 4848,
+   "sourceSha256": "b21d05dcdb1ee9c40a42d42e02690dd3cdf48dc154727a4e5045a8dae823a423"
+  },
+  "_ironWeaponCapable": {
+   "file": "sim/economy-sim.js",
+   "name": "_ironWeaponCapable",
+   "line": 4850,
+   "endLine": 4858,
+   "sourceSha256": "5783cdcad5c59d86df5465a4c5d6442e218cbf899d85eb8365e51a2d6fded526"
+  },
+  "craftLaborTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "craftLaborTarget",
+   "line": 6668,
+   "endLine": 6679,
+   "sourceSha256": "ec4dbd81bb0d27cb614dd492c7ed69844188ffb54a031d822cb285a2abb58800"
+  },
+  "toolDepCount": {
+   "file": "sim/economy-sim.js",
+   "name": "toolDepCount",
+   "line": 6680,
+   "endLine": 6683,
+   "sourceSha256": "4f1e98fd53be9aada7156e6e20ce303528f8b2bcea5ef1dbf352b82f2c31a902"
+  },
+  "masonTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "masonTarget",
+   "line": 6689,
+   "endLine": 6719,
+   "sourceSha256": "2b3b7ee073e6bee896b3ba348a75bb76a83265a3ebca43f7a4ac670231fa3beb"
+  },
+  "_oppPrice": {
+   "file": "sim/economy-sim.js",
+   "name": "_oppPrice",
+   "line": 6770,
+   "endLine": 6779,
+   "sourceSha256": "44c93f1c3f68c538a90b3ddab408cf7c4f2a579a0453e74b2fd6c077ec1b1923"
+  },
+  "_masonWeaponCost": {
+   "file": "sim/economy-sim.js",
+   "name": "_masonWeaponCost",
+   "line": 6780,
+   "endLine": 6780,
+   "sourceSha256": "92b6105628dd0ecc06569575f19649102a00fcc14af2470639c2d73012056f01"
+  },
+  "_smithWeaponCost": {
+   "file": "sim/economy-sim.js",
+   "name": "_smithWeaponCost",
+   "line": 6781,
+   "endLine": 6786,
+   "sourceSha256": "3c0f64cc261a693c1b1f2039fc06489abfccafc2302c461f3f460bd41b33bb4d"
+  },
+  "_smithBeatsMason": {
+   "file": "sim/economy-sim.js",
+   "name": "_smithBeatsMason",
+   "line": 6787,
+   "endLine": 6791,
+   "sourceSha256": "447c6207ef7a85304e9b3e768d4f39070243658b5fc763ce6a91e5231a96247d"
+  },
+  "_t1333ExportCast": {
+   "file": "sim/economy-sim.js",
+   "name": "_t1333ExportCast",
+   "line": 6845,
+   "endLine": 6863,
+   "sourceSha256": "038a83583febd6e8b7221bc2c3c33be56f224e9d339a26f89c6dc392705bb1d4"
+  },
+  "derivedInputTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "derivedInputTarget",
+   "line": 6886,
+   "endLine": 6930,
+   "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3"
+  },
+  "smeltTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "smeltTarget",
+   "line": 6967,
+   "endLine": 7004,
+   "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c"
+  },
+  "weaponsmithTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "weaponsmithTarget",
+   "line": 7064,
+   "endLine": 7066,
+   "sourceSha256": "a6481eda163a14bdf53f4da98f0de8012a9c64708d2fb78df03f57446e207246"
+  },
+  "armorsmithTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "armorsmithTarget",
+   "line": 7067,
+   "endLine": 7069,
+   "sourceSha256": "1fcabe78a442a07e2725d89f55b9b39a37aa4c217f2c783d3baab7c4c68e8f74"
+  },
+  "tailorTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "tailorTarget",
+   "line": 7072,
+   "endLine": 7076,
+   "sourceSha256": "b7ee1e5ca0392d304fb971973d64d2c169333200fb175a09fd3306ffa79eb6b5"
+  },
+  "cookTarget": {
+   "file": "sim/economy-sim.js",
+   "name": "cookTarget",
+   "line": 7081,
+   "endLine": 7090,
+   "sourceSha256": "9d02f83c96c4834a0779415b796bee5714084e253186e9ed06611aa67fc064f3"
+  },
+  "_ratCandsOf": {
+   "file": "sim/economy-sim.js",
+   "name": "_ratCandsOf",
+   "line": 7314,
+   "endLine": 7383,
+   "sourceSha256": "44c1463cb35887ca738ba13bb2f9f7ff7d9b14d667a6df36ae8383095ad08bd5"
+  },
+  "pickDeficitJob_rational": {
+   "file": "sim/economy-sim.js",
+   "name": "pickDeficitJob_rational",
+   "line": 7407,
+   "endLine": 7589,
+   "sourceSha256": "c5e7d22c2c44dd4b1de9ad085fee02362bbc03584f278c1c3aa8c87aa1af3bae"
+  },
+  "server._t400BuildDay": {
+   "file": "server/villages.js",
+   "name": "_t400BuildDay",
+   "line": 18617,
+   "endLine": 18649,
+   "sourceSha256": "72685e4b338779ff60f086a188744df70721d7ac84c81d2c7923c27044ed289b"
+  },
+  "server._t435GranaryDay": {
+   "file": "server/villages.js",
+   "name": "_t435GranaryDay",
+   "line": 19294,
+   "endLine": 19338,
+   "sourceSha256": "6c70099e51f57f73203084250a187b73b577e380c0983f3fac883fe286f1bc13"
+  },
+  "server._t1213BridgeNeed": {
+   "file": "server/villages.js",
+   "name": "_t1213BridgeNeed",
+   "line": 19370,
+   "endLine": 19379,
+   "sourceSha256": "24d9cf2155f27c818d8053d089109753cf382c7c93a23116ecf933d496ab4a05"
+  },
+  "server._t527BridgeDay": {
+   "file": "server/villages.js",
+   "name": "_t527BridgeDay",
+   "line": 19595,
+   "endLine": 19656,
+   "sourceSha256": "05dbfbc3120b5518d0eebf448fc3d0b0575968942d5fddda23f65fd74fc3c314"
+  },
+  "server._t1181Task": {
+   "file": "server/villages.js",
+   "name": "_t1181Task",
+   "line": 20075,
+   "endLine": 20100,
+   "sourceSha256": "32efd4fc9a0b32bd9a89eed290b3f7b9029b7708dcaedb91ec5f15ddc256a819"
+  },
+  "server._t1181Step": {
+   "file": "server/villages.js",
+   "name": "_t1181Step",
+   "line": 20101,
+   "endLine": 20139,
+   "sourceSha256": "169044a7cf9dcf5b5e11e2cda5d924c034d17197f45db95533ac72b819254306"
+  },
+  "server._lifeGranAdd": {
+   "file": "server/villages.js",
+   "name": "_lifeGranAdd",
+   "line": 20141,
+   "endLine": 20171,
+   "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+  },
+  "war.daily": {
+   "file": "sim/war-core.js",
+   "name": "daily",
+   "line": 1272,
+   "endLine": 1373,
+   "sourceSha256": "925c65792fcee8e07f28e1101fcbe623c38dce471948479479a0e05a7bec3b3e"
+  }
+ },
+ "rows": [
+  {
+   "id": "E01",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "productionFormulaOff",
+    "opportunityCost",
+    "_ratCandsOf",
+    "farmLandBoost",
+    "t100EvenRelease",
+    "t368EvenRelease",
+    "fishActOn",
+    "huntActOn",
+    "woodActOn",
+    "woodFormulaOff"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5658,
+    "endLine": 5731,
+    "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+   },
+   "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 농사 식량은 T100_FIELD_YIELD일 때 일반 지급에서 빠지지만 이 조건만으로 모든 부산물이 사라지는 것은 아니다. T368 품목/분할 지급과 T1374 곡물 부산물 제외는 다른 경로다.",
+   "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 221,
+     "endLine": 258,
+     "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5280,
+     "endLine": 5289,
+     "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5306,
+     "endLine": 5320,
+     "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5752,
+     "endLine": 5805,
+     "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1476,
+     "endLine": 1476,
+     "sourceSha256": "791cd9c647bc91cec22006764c99e054049cacbaa5792973662e5a86805c862b"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 2524,
+     "endLine": 2524,
+     "sourceSha256": "c85647785b3d42f8552807fad93fe83b8556b8f0fa293ad7794fc9813077115b"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5831,
+     "endLine": 5840,
+     "sourceSha256": "06cf554cde6a7749e7e1b36e86745e8f9cf04549794ddcf0d378dc38f6914cd2"
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "productionFormulaOff",
+    "opportunityCost",
+    "_ratCandsOf",
+    "farmLandBoost",
+    "t100EvenRelease",
+    "t368EvenRelease",
+    "fishActOn",
+    "huntActOn",
+    "woodActOn",
+    "woodFormulaOff"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5658,
+    "endLine": 5731,
+    "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+   },
+   "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 어부는 fishActOn의 현지 칸 조건과 productionFormulaOff의 호스트 조건이 다르며 어종/해안 소금 부산물 선택도 별도다.",
+   "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 221,
+     "endLine": 258,
+     "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5280,
+     "endLine": 5289,
+     "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5306,
+     "endLine": 5320,
+     "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5752,
+     "endLine": 5805,
+     "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "productionFormulaOff",
+    "opportunityCost",
+    "_ratCandsOf",
+    "farmLandBoost",
+    "t100EvenRelease",
+    "t368EvenRelease",
+    "fishActOn",
+    "huntActOn",
+    "woodActOn",
+    "woodFormulaOff"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5658,
+    "endLine": 5731,
+    "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+   },
+   "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 사냥은 huntIncomeFn 반환값이 baseAmt를 바꿀 수 있고 T1195 몸 생산 호스트 연결은 수식 지급을 대체한다.",
+   "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 221,
+     "endLine": 258,
+     "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5280,
+     "endLine": 5289,
+     "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5306,
+     "endLine": 5320,
+     "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5752,
+     "endLine": 5805,
+     "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "productionFormulaOff",
+    "opportunityCost",
+    "_ratCandsOf",
+    "farmLandBoost",
+    "t100EvenRelease",
+    "t368EvenRelease",
+    "fishActOn",
+    "huntActOn",
+    "woodActOn",
+    "woodFormulaOff"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5658,
+    "endLine": 5731,
+    "sourceSha256": "d6a3aa75230da7f1cb0fa416c2432360d0fb70cf1e629c27c28b5dde0af5f2de"
+   },
+   "directGateObservation": "일반 산출 분기는 실제 투입/보조 투입을 처리하고 직업 산출·부산물을 addProduce로 보낸다. 이 직접 분기는 직업 원재료·손의 값과 산출 쓰임을 비교하지 않으며, 산출 콜백의 가격 감산과 상류 일자리 값은 별도다. 벌목은 woodIncomeFn이 baseAmt를 바꿀 수 있으며 woodFormulaOff의 현지 칸/연료 손잡이와 productionFormulaOff의 호스트 조건을 따로 읽는다. T1516 몸 먼저 손잡이의 서버 동작을 이 식만으로 검증하지 않음.",
+   "remaining": "작물/어로/사냥/벌목의 실제 몸 호스트와 생산 대체·상류 일자리 선택 전체의 최종 C/V/실험은 미확정이다. T718 당시의 산출 비율을 지금 실물 수확량으로 쓰지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 221,
+     "endLine": 258,
+     "sourceSha256": "4afb0f3b2adea7d3a5650a2ad8902ee3933357e0528024b66de2d7d10b182b65"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5280,
+     "endLine": 5289,
+     "sourceSha256": "bb1100e83f971734e5f5f536c9d9609a1a450b65fa54badb77d78bda2ecbc925"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5306,
+     "endLine": 5320,
+     "sourceSha256": "15a4ac509971204161ddce4d26f5afbdb77c75e3377bc561aa67fd069712db88"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5752,
+     "endLine": 5805,
+     "sourceSha256": "86c689af627d1a964fa34da833600808b25c87d0f830ad2a3f34e082c943dc57"
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "productionFormulaOff",
+    "mineActOn",
+    "opportunityCost",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5605,
+    "endLine": 5657,
+    "sourceSha256": "fcfd683074c892d472aec16fc7a13d53a44ac52b63e79e48c2c96718f5f7d516"
+   },
+   "directGateObservation": "광부 직접 분기는 산지·숙련·도구·품위/거리와 구리/흑요석/옥 글럿을 읽어 수식 산출을 정한다. 실제 채굴 연결이면 원석 수식 지급을 건너뛰며 원석 쪼개기 끔·조성 없음일 때만 옛 금속 부산물을 낸다. 이 분기 안에 광석값과 도구/손 비용의 직접 손익 비교는 없다.",
+   "remaining": "실제 광맥/몸 생산 호스트·광부 가치/파생수요의 상류 전체·시장 산출 감산의 최종 C/V와 실험은 미확정이다. 기본 켬 원석 쪼개기와 몸 호스트 연결을 별도로 봐야 한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5172,
+     "endLine": 5173,
+     "sourceSha256": "fb391187fea2f752bfb82bef02c24ddb2beffedc1cb44796df1fb0191c263124"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 3458,
+     "endLine": 3458,
+     "sourceSha256": "b473143a012e4d0dc816ac5db33aaf71d0fefc5f7b57cca3cce22b558f9da4bd"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1517,
+     "endLine": 1520,
+     "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+    }
+   ],
+   "sourceCommentCaution": "옛 금속 글럿 주석은 금속 부산물만이라고 쓰지만 현행5618의 원석 oAmt에도 (1-_metalGlut)가 곱해진다. 주석을 현재 지급 경계로 쓰지 않음."
+  },
+  {
+   "id": "E06",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "foragerYieldsFor",
+    "forageActItemsOf",
+    "productionFormulaOff",
+    "stoneRealOn"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5350,
+    "endLine": 5411,
+    "sourceSha256": "25957552f2d94a217b8997061e54c0fa59bbdb074ea25e59cfd5f5e1f3ef66d4"
+   },
+   "directGateObservation": "채집 직접 분기는 토지 성분으로 만든 품목 가중치를 정규화하며 품목 가격으로 믹스를 고르지 않는다. 실제 채집 대체 목록과 몸 행위 목록을 각각 수식 지급에서 빼고, 채석량은 별도 산지/예산 함수로 만든다. 산출 콜백의 가격 감산과 이 품목 선택은 다른 범위다.",
+   "remaining": "forageTakeFn·stoneBudgetFn·몸 행위/시장·상류 직업 배치 전체의 최종 C/V와 실험은 미확정이다. 기본 손잡이/주입 목록을 실제 팔에서 확인해야 하며 목록만으로 세계 전체 지급0을 주장하지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5347,
+     "sourceSha256": "3f21a636bb81be64cb538898d616f41134d70520ee94bf67c1b701d585090d7a"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 3604,
+     "endLine": 3611,
+     "sourceSha256": "7e09818bd61755fc45c34e3b3c369caa85474a841b0f90f6047fbac559077151"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1517,
+     "endLine": 1520,
+     "sourceSha256": "e8b95917afb3bfb3e31a5edc79b2c4fcfa30608b9f749572872d03320d71207c"
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "stoneRealOn",
+    "stoneRealPer",
+    "masonTarget",
+    "craftLaborTarget",
+    "opportunityCost",
+    "_t1196Begin",
+    "_t1196End",
+    "_oppPrice",
+    "_masonWeaponCost",
+    "_smithWeaponCost",
+    "_smithBeatsMason",
+    "_bronzeCapable"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5474,
+    "endLine": 5481,
+    "sourceSha256": "4e83767d82cb9d6cb14f49b2bc20a3e6a7906cc79bc96207bfbfa81b9e64e4d2"
+   },
+   "directGateObservation": "전문 간석기는 도구 비축 감산·실제 돌·무기 긴급 몫과의 차례를 본다. 이 직접 도구 분기는 산출값과 돌/손 비용을 견주지 않으며 일반 addProduce와 표준 T1196 포착을 탄다.",
+   "remaining": "상류 장인 목표·무기 우선 차례·모든 몸/시장 사슬의 최종 C/V와 실험은 미확정. 무기 해제는 S3 소관이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "actorAllocationReview": {
+    "upstreamMaterialValue": "_smithBeatsMason은 대장장이/석공의 재료 기회비용÷품질을 견준다. _oppPrice는 연결된 순수출가와 현지가 중 큰 값을 읽을 수 있다.",
+    "scope": "직접 도구/석검 제작 분기와 이 상류 부분 비용 비교를 구분. 재료비/품질 비교가 전체 연료·손 비용을 뺀 제조 순이익이나 모든 레시피 V 완료는 아님.",
+    "experiment": "무기 해제는 S3 소관. 이 정적 읽기의 새 실험0."
+   }
+  },
+  {
+   "id": "E08",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "stoneRealOn",
+    "stoneRealPer",
+    "masonTarget",
+    "opportunityCost",
+    "_oppPrice",
+    "_masonWeaponCost",
+    "_smithWeaponCost",
+    "_smithBeatsMason",
+    "_bronzeCapable"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5445,
+    "endLine": 5508,
+    "sourceSha256": "491130dad87ae70c1accc77e855eda3eaffe0f0ef462929be0b561a1b29742e3"
+   },
+   "directGateObservation": "마제석검은 전사 긴급 수요·병기고 부족·청동 가용·돌 재료·도구 제작 뒤 여유로 갈라진다. 직접 제작 분기는 명목 재료값/노동값의 순이익을 견주지 않는다.",
+   "remaining": "상류 _smithBeatsMason 등 가격/품질 비교와 전체 무기 사슬은 최종 미확정. 걷기 실험은 S3 T1449 소관이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "liftOwner": "S3 T1449",
+   "actorAllocationReview": {
+    "upstreamMaterialValue": "_smithBeatsMason은 대장장이/석공의 재료 기회비용÷품질을 견준다. _oppPrice는 연결된 순수출가와 현지가 중 큰 값을 읽을 수 있다.",
+    "scope": "직접 도구/석검 제작 분기와 이 상류 부분 비용 비교를 구분. 재료비/품질 비교가 전체 연료·손 비용을 뺀 제조 순이익이나 모든 레시피 V 완료는 아님.",
+    "experiment": "무기 해제는 S3 소관. 이 정적 읽기의 새 실험0."
+   }
+  },
+  {
+   "id": "E13",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "tailorTarget",
+    "craftLaborTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf",
+    "_t1196Begin",
+    "_t1196End"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5584,
+    "endLine": 5604,
+    "sourceSha256": "acdf57ad89f4b292c09124e2e4dbf86c06e247632f7734b08363a2572b875627"
+   },
+   "directGateObservation": "재봉은 보온 환산 재료를 재고 비례로 소비하며 가장 싼 옷감을 고르지 않는다. 채용 준비량1과 생산 최소 절반은 별도 문이다. 이 직접 제작 분기는 옷값과 옷감/손 비용을 견주지 않는다.",
+   "remaining": "일반 산출 콜백·몸 작업표·상류 배치와 전체 가치 사슬/실험의 최종 판정은 미확정. 실제 보온 재료량·품질·마모는 유지한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "materialGateRelation": {
+    "jobBase": 0.5,
+    "warmthPerCloth": 3,
+    "exampleSkillMultiplier": 1,
+    "exampleProductionThreshold": 0.75,
+    "hiringThreshold": 1,
+    "scope": "소스 수식에서 유도한 예시. 새 모델 상수·실제 판 측정값이 아님. 두 문턱을 같은 물리 최소 재료로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 303,
+     "endLine": 307,
+     "sourceSha256": "a982020830b77511f32e24a3c9c54a398b2a608e80cdd77db35d6a8e2b41159b"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 3944,
+     "endLine": 3944,
+     "sourceSha256": "2d8bec5cbf0dd0cefa15c80362b5ddca3615305fcc148af7e9058dbef949b23f"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 3969,
+     "endLine": 3969,
+     "sourceSha256": "72cb47eeab393c1ee77bc5e85903f725040f3ca12935f6414498e188b7d8807c"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 7072,
+     "endLine": 7076,
+     "sourceSha256": "b7ee1e5ca0392d304fb971973d64d2c169333200fb175a09fd3306ffa79eb6b5"
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_typedSmeltCandidates",
+    "_tryTypedSmelt",
+    "_trySmelt",
+    "smeltFuelTake",
+    "smeltTarget"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5538,
+    "endLine": 5547,
+    "sourceSha256": "2da9abd0d22f33773678a9e7715e847c0ff86712404e82909e6bdbf8569f61b5"
+   },
+   "directGateObservation": "제련 본체는 재료·시대·산출 비축 4배·최소 원석·노동·연료 문이다. 채용 smeltTarget에는 금속 수율 기준값−원석 기준값>0 문이 있다. 이 식은 연료·노동 비용이나 시장 쓰임을 빼지는 않는다. 채용 때의 기준가 차익과 매 배치 순이익 문을 구분한다.",
+   "remaining": "직업 선택·가격 감산·몸 작업표·호출자 전체를 포함한 레시피 최종 C/V 판정은 남았다. 원석 쪼개기 켬/끔을 별도 대조한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E10",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_meltSearch",
+    "_alloyMelt",
+    "_oppPrice",
+    "_t1333ExportCast",
+    "_smithBeatsMason",
+    "_trySmelt"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5512,
+    "endLine": 5566,
+    "sourceSha256": "4857fa06b5dc51c37d9573522dbeb44538abea2caac0dd3352014162ef60b182"
+   },
+   "directGateObservation": "주조는 제련에 쓴 노동을 뺀 뒤 배합을 고르고 병기고 또는 선택 수출 주조 문에서 생산한다. 배합 score는 품질/주조성을 반영한 무기값에서 금속 기회비용을 뺀 순위지만 음수 최고점도 반환한다. 기본 병기고 경로와 T1333/T1398 수출 경로의 양수/손 값 조건을 구분한다.",
+   "remaining": "현재 하루 실제 산출·제련 뒤 남은 노동·시장/몸 작업표 전체의 최종 C/V는 미확정이다. 읽기만 하며 걷기는 S3 T1449 소관이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "liftOwner": "S3 T1449",
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 4774,
+     "endLine": 4858,
+     "sourceSha256": "d27ab9233a2f3746493316d5cdda77ef1ad32f07644a442d3175b57f85c1a9e7"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6841,
+     "endLine": 6863,
+     "sourceSha256": "73dc1312e5ba54aa8667e9950fad6b9e012ab526eacdafbda7d1237eb6b63410"
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_ironWeaponCapable",
+    "_alloyMelt",
+    "_oppPrice",
+    "_t1196Begin",
+    "_t1196End"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5567,
+    "endLine": 5578,
+    "sourceSha256": "9051f07a5a8221b581905022e8f903e08c335b224c87404baa8b91072b57ee3a"
+   },
+   "directGateObservation": "철검은 앞선 합금 주조 if가 선택되지 않은 때 시대가 철을 알고 철0.4·선택 돌0.2가 있어야 만든다. 직접 철검 분기는 철/손 비용과 무기값을 견주지 않는다. IRON_WEAPON_MIN_PC/ABS의 옛 인당/절대 자격은 현행 함수가 읽지 않는다.",
+   "remaining": "상류 직업/무기 쓰임·합금과 철 선택의 전체 C/V/실제 몸 판은 미확정이다. 무기 해제 실험은 S3 소관이며 물리 재료를 걷지 않는다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "liftOwner": "S3 T1449"
+  },
+  {
+   "id": "E12",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "armorsmithTarget",
+    "craftLaborTarget",
+    "opportunityCost",
+    "_t1196Begin",
+    "_t1196End"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5658,
+    "endLine": 5690,
+    "sourceSha256": "5a3b7b4463c3f67ea1aa92fd3d380a58db0d8d184bff974b1f8621b027be3f8c"
+   },
+   "directGateObservation": "갑옷은 일반 산출 분기 앞의 jdef.stockCap을 읽는 유일한 현재 직업 정의다. 상한은 max(2,전사×1.3)+인구×0.1이며 도달하면 투입/보조 투입과 산출을 모두 건너뛴다. 채용 craft 목표는 전사×1.0·60날 보충이라 이 생산 상한과 다른 자리다.",
+   "remaining": "보조재/갑옷 품질·마모·몸 작업표와 상류 직업 가치 전체의 최종 C/V는 미확정이다. 갑옷 재료/실제 수율은 유지하며 해제는 S3 소관이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "liftOwner": "S3 T1449",
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 289,
+     "endLine": 302,
+     "sourceSha256": "d0aa372a49f7cb8a315f17c5d1b7ecf05096fb867cdb30b9b6f40d1fdf3c2a62"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 7067,
+     "endLine": 7069,
+     "sourceSha256": "1fcabe78a442a07e2725d89f55b9b39a37aa4c217f2c783d3baab7c4c68e8f74"
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_t1260CookStaple",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5412,
+    "endLine": 5426,
+    "sourceSha256": "14e7e19cf861e16c843c915ab79d2b18ce34d3d3282c67fd2d4ccdc7e968c54c"
+   },
+   "directGateObservation": "전문 조리는 본재료와 있는 곁재료를 정한 양으로 쓰며 직접 제조 순이익을 견주지 않는다. 대체 곡물은 값이 싼 순서가 아니라 보유 식량등가가 가장 큰 칸을 고른다. 일반 산출 콜백의 가격 반응과 제조 전 비용/쓰임 문은 다르다.",
+   "remaining": "T1279/T1286 대체 경로·몸 작업표·전체 직업/시장 사슬과 실제 실험의 최종 판정은 남았다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
+  },
+  {
+   "id": "E15",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860_CATCH_DRY는 문자열1만 켬인 별도 기본끔 경로. 요리사 갈무리 전체가 꺼졌다는 뜻이 아님.",
+    "fishVariant": "T1192의 fish/인식 어종은 실제 소금 여유만으로 말림/절임을 고른다. 두 산출의 상대값·소금 기회비용은 직접 견주지 않음. exactPreserve=true는 일반 satMul·건강·세금 등의 경로 앞에서 정량 보존량을 더하고 돌아간다."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
+  },
+  {
+   "id": "E16",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860의 CATCH_FROM은 어부/사냥꾼만이며 이 과실/남새 행의 호출자로 세지 않음.",
+    "outputVariant": "비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
+  },
+  {
+   "id": "E17",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860_CATCH_DRY는 문자열1만 켬인 별도 기본끔 경로. 요리사 갈무리 전체가 꺼졌다는 뜻이 아님.",
+    "outputVariant": "비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
+  },
+  {
+   "id": "E18",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_preserveSurplus",
+    "_t860Begin",
+    "_t860Dry",
+    "_t1192Preserve",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "_t860Begin",
+    "_t860Dry",
+    "cookTarget",
+    "opportunityCost",
+    "pickDeficitJob_rational",
+    "_ratCandsOf"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5438,
+    "endLine": 5438,
+    "sourceSha256": "cc8e822441d5f60db7b49c9da2141690affe696deb0183a95dd4511ca6a68d31"
+   },
+   "directGateObservation": "갈무리는 식량 환산 비축일 문 뒤 재료 하루분을 남기고 노동 예산만큼 정해진 수율로 바꾼다. 이 함수에는 가공 산출 가치와 원물·노동 비용을 견주는 문이 없다. 네 T718 정체성은 같은 함수라도 보존한다.",
+   "remaining": "직접 분기의 C/V 부재는 확인했으나 로트·열량 정본 내부/전이 호출 전체와 직업 가치 사슬의 최종 판정·실제 실험은 남았다. T1419 식량 문은 기존 표를 인용한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "직접 갈무리 재료/예산/변환 선택만. 전체 가치 사슬·실험 판정이 아님.",
+    "sharedGate": "식량 비축·오늘 먹을 원물·처리 예산을 보며 재료/연료/손 값과 산출값의 직접 비교는 없음.",
+    "catchDryVariant": "T860의 CATCH_FROM은 어부/사냥꾼만이며 이 과실/남새 행의 호출자로 세지 않음.",
+    "outputVariant": "비생선 과실·고기·남새는 일반 addProduce 콜백을 탄다. 이 산출 콜백의 가격 감산을 제조 전 C/V 문과 같은 것으로 세지 않음."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 553,
+     "endLine": 554,
+     "sourceSha256": "6567e4abe7fd062d73e061c296e62214435705708027ea96486a61861a3a9e39"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5327,
+     "endLine": 5338,
+     "sourceSha256": "3b8788cd48bb59569da0b2b3f764a9ec3e822e12586f0113ca7012ce12b86680"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5663,
+     "endLine": 5663,
+     "sourceSha256": "1ca48d8ff9bd2c3c5393f14c60fe9214280cf97aa016969635ebdac0d75131f9"
+    }
+   ],
+   "actorAllocationReview": {
+    "forcedTarget": "7533의 cookTarget 우선 반환은7562의 일반 시장 후보 읽기 앞이다. 앞선 우선 분기들을 통과한 때만 여기 온다.",
+    "opportunityValue": "opportunityCost의 요리사는 목표 초과0.005, 아니면0.4×조리식 값×숙련이다. 보존식 순가치나 원료/연료/손 비용을 뺀 값은 아님.",
+    "baseCandidateSet": "기본 _ratCandsOf는 여덟 직업이며 cook/tailor가 없다. 후속 allocReal/allocFn 대체까지 없다고 단정하지 않음.",
+    "scope": "정적 직접/상위 배치 읽기만. 실제 배치 결과·전이 경로 전수·가치 사슬/실험 완료가 아님."
+   }
+  },
+  {
+   "id": "E19",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "opportunityCost"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5872,
+    "endLine": 5907,
+    "sourceSha256": "0a87925da391d7cca5714f88af353309d11963d79cd05c57490e08aa62b54a32"
+   },
+   "directGateObservation": "활 자급은 사냥꾼 수·활 커버리지1.2·목재0.6 준비 문 뒤 저율0.04로 직접 무기 재고를 늘린다. addProduce와 표준 T1196 포착 구간 밖이며 직접 제조 손익을 견주지 않는다. 뼈/흑요석/깃/수지/삼은 별도 선택 투입이다.",
+   "remaining": "상류 사냥/활 쓰임과 품질/마모 전체의 C/V는 미확정이다. 무기 행의 걷기 실험은 S3 T1449 소관이며 여기서 적용하지 않는다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "liftOwner": "S3 T1449",
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1108,
+     "endLine": 1110,
+     "sourceSha256": "d4f554ddbac5d4b9b477419c08801438d3f89eafaaf30a678054e2d0b5712601"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5732,
+     "endLine": 5733,
+     "sourceSha256": "a40551c1c4aff2eec60d2d01b2f50c6435e65884338abceab5b5cc4c6b924696"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6031,
+     "endLine": 6039,
+     "sourceSha256": "d405c317152d23f020524d46eb495a49d2895980d2cc09087ed60cb6e2bbed54"
+    }
+   ],
+   "materialGateCaution": "SELF_BOW_WOOD0.6은 실제 자루당 투입이면서 시작 때 한 자루분 준비 문에도 쓰인다. 사냥꾼1명의 일일0.04×0.6=0.024보다 준비량이 크다는 수식 예시이며 실제 판 측정/새 모델 수가 아니다. 전역0 치환은 물리와 나눗셈을 바꾸므로 금지."
+  },
+  {
+   "id": "E20",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "kilnWant",
+    "kilnDay",
+    "furnaceCharcoalTarget"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6275,
+    "endLine": 6275,
+    "sourceSha256": "c8e77baf4e34f51d0710ea1873971cd4cbe9e2e84fb1ecfe5f908384a4ddf067"
+   },
+   "directGateObservation": "숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.",
+   "remaining": "공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E22",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "kilnWant",
+    "kilnDay",
+    "furnaceCharcoalTarget"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6275,
+    "endLine": 6275,
+    "sourceSha256": "c8e77baf4e34f51d0710ea1873971cd4cbe9e2e84fb1ecfe5f908384a4ddf067"
+   },
+   "directGateObservation": "숯가마 건설은 나무꾼·목재 비축 초과·물리 건설 재료를 본다. 굽기는 집·영토 몫 뒤 잉여 목재와 원석 기반 숯 목표·실제 조업 배치를 본다. 건설/굽기 함수 안에 순이익 문은 없다.",
+   "remaining": "공유 woodSpareAfterLand의 상류 목표·서버 물리 가마·전이 정본을 모두 판정한 것은 아니다. 건설(E22)과 굽기(E20)는 별개 행이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E21",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "smeltFuelTake"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "숯이 모자라면 실제 목재를 정본의 목재/숯 환산으로 대신 소비하며 가능한 원석량을 줄인다. 이 함수 안에는 두 연료의 시장 가격을 견주는 선택 문이 없다.",
+   "remaining": "T443 켬·정본 모듈 존재 때의 범위다. 호출 제련의 최종 C/V 판정을 대신하지 않는다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  },
+  {
+   "id": "E23",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "houseDayBuild",
+    "houseCostPerCap",
+    "hutEconMaterials",
+    "hutEconStage",
+    "houseCrewDay",
+    "server._t400BuildDay"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6221,
+    "endLine": 6274,
+    "sourceSha256": "99b0250e6b40e8609228f725e0bb46d80f00df36b313063dbd2e4d60ea72766f"
+   },
+   "directGateObservation": "NPC 주거 수식은 주거 결손·식량 여유·일일 상한·재료/침상 한도를 읽으며 직접 주거 편익과 재료/손 가격의 순이익을 견주지 않는다. T400 크루는 정본 단계 재료와 운반/노동 예산을 읽는다. S50의 NPC 혼합 경로만 같이 읽었으며 플레이어 선택 전체를 완료한 판정은 아니다.",
+   "remaining": "집터 선택·현재 실물/생활층 연결·정본 건축 단계의 모든 입력·플레이어 경로 전체 C/V/실험은 미확정이다. 옛 인당 수식과 실제 집 한 채의 정본 단가를 같은 지급 경로로 세지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 18617,
+     "endLine": 18649,
+     "sourceSha256": "72685e4b338779ff60f086a188744df70721d7ac84c81d2c7923c27044ed289b"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21809,
+     "endLine": 21809,
+     "sourceSha256": "24b50336b35bbfac5633c371f7dd354ee45c244264e92b5d6f4d98802a517e7f"
+    }
+   ]
+  },
+  {
+   "id": "S50",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "houseDayBuild",
+    "houseCostPerCap",
+    "hutEconMaterials",
+    "hutEconStage",
+    "houseCrewDay",
+    "server._t400BuildDay"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 6221,
+    "endLine": 6274,
+    "sourceSha256": "99b0250e6b40e8609228f725e0bb46d80f00df36b313063dbd2e4d60ea72766f"
+   },
+   "directGateObservation": "NPC 주거 수식은 주거 결손·식량 여유·일일 상한·재료/침상 한도를 읽으며 직접 주거 편익과 재료/손 가격의 순이익을 견주지 않는다. T400 크루는 정본 단계 재료와 운반/노동 예산을 읽는다. S50의 NPC 혼합 경로만 같이 읽었으며 플레이어 선택 전체를 완료한 판정은 아니다.",
+   "remaining": "집터 선택·현재 실물/생활층 연결·정본 건축 단계의 모든 입력·플레이어 경로 전체 C/V/실험은 미확정이다. 옛 인당 수식과 실제 집 한 채의 정본 단가를 같은 지급 경로로 세지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 18617,
+     "endLine": 18649,
+     "sourceSha256": "72685e4b338779ff60f086a188744df70721d7ac84c81d2c7923c27044ed289b"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21809,
+     "endLine": 21809,
+     "sourceSha256": "24b50336b35bbfac5633c371f7dd354ee45c244264e92b5d6f4d98802a517e7f"
+    }
+   ]
+  },
+  {
+   "id": "E24",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "granaryEconMaterials",
+    "server._lifeGranAdd",
+    "server._t435GranaryDay",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.",
+   "remaining": "PM 11-30 답에 따라 한 채 수용2500은 물리로 유지하고 건설 동수 환산은 별도 목표 문으로 분리했다. 플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19294,
+     "endLine": 19338,
+     "sourceSha256": "6c70099e51f57f73203084250a187b73b577e380c0983f3fac883fe286f1bc13"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20141,
+     "endLine": 20171,
+     "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+    }
+   ]
+  },
+  {
+   "id": "S51",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "granaryEconMaterials",
+    "server._lifeGranAdd",
+    "server._t435GranaryDay",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "NPC 곳간 증설은 식량/G_CAP을 올림하고 최소1·최대G_MAX로 동수를 정한 뒤 자리/대기/완공 재료를 확인한다. productionActsBound면 옛 하루 가상 운반은 빠지고 T1181 몸 작업이 재료를 놓는다. 읽은 직접 건설/운반 결정은 곳간 편익과 재료/손 가격을 견주지 않는다.",
+   "remaining": "PM 11-30 답에 따라 한 채 수용2500은 물리로 유지하고 건설 동수 환산은 별도 목표 문으로 분리했다. 플레이어 S51 혼합 경로·정본 단계/몸 운반 모듈 전체의 C/V와 실제 판은 미확정이다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19294,
+     "endLine": 19338,
+     "sourceSha256": "6c70099e51f57f73203084250a187b73b577e380c0983f3fac883fe286f1bc13"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20141,
+     "endLine": 20171,
+     "sourceSha256": "89522669540cea363a092beee1871eb1222f8cc70f3abc7056f3e415ad945aeb"
+    }
+   ]
+  },
+  {
+   "id": "E25",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "server._t527BridgeDay",
+    "server._t1213BridgeNeed",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "다리는 미완성 연결 공사에서 정본 단계 재료·여유 크루·운반/노동과 집/영토 뒤 목재 여유를 본다. productionActsBound면 옛 하루 진척을 건너뛰고 몸 도착과 현장 작업 시간이 단계를 올린다. 이 직접 진행 분기의 재료 여유는 공사 순이익 비교와 다르다.",
+   "remaining": "공사를 처음 선택하는 지름길/관문/다리 유지 편익·플레이어/정본 단계·운반 모듈 전체의 C/V와 실제 실험은 미확정이다. 진행 문만 읽고 다리 선택 전체에 값 문이 없다고 판정하지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19370,
+     "endLine": 19379,
+     "sourceSha256": "24d9cf2155f27c818d8053d089109753cf382c7c93a23116ecf933d496ab4a05"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 19595,
+     "endLine": 19656,
+     "sourceSha256": "05dbfbc3120b5518d0eebf448fc3d0b0575968942d5fddda23f65fd74fc3c314"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21811,
+     "endLine": 21811,
+     "sourceSha256": "3fd8d4a4a1064155fcc802475dd6eef38b9f9a63d2a5c30ae00b31a869dd4acd"
+    }
+   ]
+  },
+  {
+   "id": "S54",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "server._t527BridgeDay",
+    "server._t1213BridgeNeed",
+    "server._t1181Task",
+    "server._t1181Step"
+   ],
+   "sourceRange": null,
+   "directGateObservation": "다리는 미완성 연결 공사에서 정본 단계 재료·여유 크루·운반/노동과 집/영토 뒤 목재 여유를 본다. productionActsBound면 옛 하루 진척을 건너뛰고 몸 도착과 현장 작업 시간이 단계를 올린다. 이 직접 진행 분기의 재료 여유는 공사 순이익 비교와 다르다.",
+   "remaining": "공사를 처음 선택하는 지름길/관문/다리 유지 편익·플레이어/정본 단계·운반 모듈 전체의 C/V와 실제 실험은 미확정이다. 진행 문만 읽고 다리 선택 전체에 값 문이 없다고 판정하지 않음.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "relatedSourceRanges": [
+    {
+     "file": "server/villages.js",
+     "line": 19370,
+     "endLine": 19379,
+     "sourceSha256": "24d9cf2155f27c818d8053d089109753cf382c7c93a23116ecf933d496ab4a05"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 19595,
+     "endLine": 19656,
+     "sourceSha256": "05dbfbc3120b5518d0eebf448fc3d0b0575968942d5fddda23f65fd74fc3c314"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 20075,
+     "endLine": 20139,
+     "sourceSha256": "e87cd2b657b450321586304b56954d1d1e0665f1da1749ba7feb808c1ab1ef59"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 21811,
+     "endLine": 21811,
+     "sourceSha256": "3fd8d4a4a1064155fcc802475dd6eef38b9f9a63d2a5c30ae00b31a869dd4acd"
+    }
+   ]
+  },
+  {
+   "id": "E26",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "stoneRealOn",
+    "stoneRealPer",
+    "derivedInputTarget",
+    "toolDepCount",
+    "_econOnly",
+    "_t1196Begin",
+    "_t1196End"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5843,
+    "endLine": 5867,
+    "sourceSha256": "4534c33710dfb3316dd85e0ee421ec8bacdd0afe8276f2405257660e7701373b"
+   },
+   "directGateObservation": "막석기 자급은 도구 쓰는 사람의 커버리지 SELF_TOOL_COV=0.5 미만과 실제 재료를 본다. T419 켬은 정본 조잡한 석기 투입으로 양을 자르고, 끔은 옛 돌 투입이다. 이 분기는 addProduce를 거치지 않고 tool 재고를 직접 늘리며 공정 손익이나 산출 쓰임 가격을 직접 견주지 않는다. 같은0.5는 derivedInputTarget에서 자급 재료 수요에도 쓰인다.",
+   "remaining": "직접 분기의 C/V 부재와 표준 T1196 작업표 밖임은 아래 범위로 확인했다. 상류 직업·도구 효용·시장 전체 사슬의 최종 판정과 실제 해제 실험은 남았다.0.5의 제조 허용과 재료 수요를 별도 사용처로 나눴고 일일 수율0.02·품질1.1·실제 재료는 유지한다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "directDecisionReview": {
+    "costComparison": false,
+    "useValueComparison": false,
+    "scope": "현재 직접 자급 분기만. 전체 레시피 가치 사슬·실험 완료 수가 아님.",
+    "actorCounting": "직접 자급의 toolDeps는 NPC 실제 직업을 센다. 재료 파생수요의 toolDepCount는 v.counts를 읽어 서로 같은 저장값이라고 전제하지 않음.",
+    "bodyPath": "NPC별 T1196 포착은5348에서 시작해5732에서 끝난다. 자급은5844 이후라 이 작업표 포착 구간 밖이며 addProduce도 거치지 않음.",
+    "materialPath": "T419는 고정 stone-uses의 세 조잡한 석기 평균 재료를 RESOURCES로 투영한다. 이 재료 선택은 가격 비교가 아님."
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5131,
+     "endLine": 5133,
+     "sourceSha256": "acf68c89552068109ebbb63a4d3ff2f2620ad696c3afe7d6d2cf9faebb1475e0"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5348,
+     "endLine": 5348,
+     "sourceSha256": "73ffffff42c7117791e8cc01f29386838a3af54195c8b758a4b9b063f03e7b9b"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 5732,
+     "endLine": 5733,
+     "sourceSha256": "a40551c1c4aff2eec60d2d01b2f50c6435e65884338abceab5b5cc4c6b924696"
+    }
+   ],
+   "canonicalRecipeRange": {
+    "file": "server/stone-uses.js",
+    "line": 25,
+    "endLine": 41,
+    "sourceSha256": "397c00de3e925b832b118c8fa73c5e961933a6df07a6fdcc6d8efba6342030d2"
+   }
+  },
+  {
+   "id": "E27",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "_t635ShellItem",
+    "_t635Init"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5726,
+    "endLine": 5726,
+    "sourceSha256": "627e9b35aa14e6ab12841e6980c6f9c104d8a6f085aa4d303587a3f8e8e85cf0"
+   },
+   "directGateObservation": "T635_SHELL_ORNAMENT는 엄격히 문자열1을 선택할 때만 켜지므로 빈env기본끔이다. 선택했을 때도 실제 품목 존재·어부·산지 단계가 있어야 부산물로 낸다. 초기화는 v1 비축/위신/봉헌/기준값과 v2 탄력/효용/위신/부패 사본에 옥의 칸을 복사한다. 이미 기본끔인 레시피를 활성 C/V 누락이나 폐지 제조로 세지 않는다.",
+   "remaining": "옵션을 켠 몸 어로 경로·가격/쓰임 전체 사슬과 실제 실험 판정은 남았다. sourceDefaultLiftEligibility는 기본 조건에서의 추가 해제 제외만 뜻하며 실제 라이브 설정이나 구조적 사망 판정이 아니다.",
+   "fullRecipeVerdict": null,
+   "experiment": null,
+   "sourceDefaultLiftEligibility": {
+    "excludeAlreadyInactive": true,
+    "appliesIf": "T635_SHELL_ORNAMENT is absent or not the string '1'",
+    "actualRuntimeObserved": false
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 712,
+     "endLine": 712,
+     "sourceSha256": "12ccea2d14909dcdb4daa74ff7718e898ad25862c5117310250312ab81de21c7"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 1332,
+     "endLine": 1343,
+     "sourceSha256": "1246b1eb0c33a092b68d4941e9f2e392226e2bf600bf0d11b18751b0e27b9f45"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 4860,
+     "endLine": 4860,
+     "sourceSha256": "34bab643980e5f961ee30c419f2dfe9b2a354d2ab8dbcd02acbe4388563cf2d6"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 4908,
+     "endLine": 4910,
+     "sourceSha256": "e88b2e2490cdef0390d90b787535087483abf1367e9cfdf5a45f6c8b0c66d63b"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 255,
+     "endLine": 260,
+     "sourceSha256": "f1b20a6e66b4364ca3cc50b1a4f729f772c883ef9af4dcebbf784b26417ea8ef"
+    },
+    {
+     "file": "server/villages.js",
+     "line": 1244,
+     "endLine": 1261,
+     "sourceSha256": "1882599132e24dc3cd43d763604d0e28db05610022099265527a5c390770ddff"
+    }
+   ]
+  },
+  {
+   "id": "E28",
+   "reviewKind": "retired-new-production-path-reviewed",
+   "reviewedFunctions": [
+    "jobCapacity",
+    "weaponsmithTarget",
+    "opportunityCost"
+   ],
+   "sourceRange": {
+    "file": "sim/economy-sim.js",
+    "line": 5579,
+    "endLine": 5583,
+    "sourceSha256": "f7fdbb194486da0fb5f3563994e6205ab88e379e36c5005536154eb0b2e09708"
+   },
+   "directGateObservation": "현행 weaponsmith는 의도적으로 빈 분기다. 폐지된 직업이 일반 output 갈래로 떨어져 무재료 무기를 내지 않게 남겼다. 옛 T718 생산 레시피가 현행에도 돈다고 세지 않는다.",
+   "remaining": "현행 신규 제작 분기의 판정이다. 옛 저장의 미결 작업표 재생·다른 직업으로 전환한 뒤의 생산까지0이라고 주장하지 않는다. 무기 해제 실험은 S3 범위다.",
+   "fullRecipeVerdict": "retired-not-producing-new-recipe",
+   "experiment": null
+  },
+  {
+   "id": "L01",
+   "reviewKind": "partial-static-path-reading",
+   "reviewedFunctions": [
+    "war.daily"
+   ],
+   "sourceRange": {
+    "file": "sim/war-core.js",
+    "line": 1284,
+    "endLine": 1284,
+    "sourceSha256": "b838cdc1de5cdd18f064332063a7bbe032b42367ec9cbdd4c60b53160a4c482d"
+   },
+   "relatedSourceRanges": [
+    {
+     "file": "lab/전쟁실험실.html",
+     "line": 28804,
+     "endLine": 28804,
+     "sourceSha256": "adce7018bc970d4141dbfad65bca48484a93864285f21e3c4661cbc169d6c334"
+    }
+   ],
+   "directGateObservation": "목책 투자는 현행 war-core.daily에도 있다. 위협/원한>0.35·목재>40·방어<0.35를 보고 목재40을 빼 방어를0.12 올려0.35에서 자른다. 읽은 투자 문에는 방어 편익과 목재 시장값·노동을 견주는 식이 없다. 랩은 vil._palisade, 서버 공용 코어는 econ._palisade를 쓴다.",
+   "remaining": "위협/상한의 정책·물리 해석, 랩의 이 분기 실제 사용 여부와 세 사본·목책 실체·연결된 방어 효과까지의 최종 C/V 판정은 남았다. L01을 랩에만 있던 옛 레시피로 지우지 않는다.",
+   "fullRecipeVerdict": null,
+   "experiment": null
+  }
+ ]
+}

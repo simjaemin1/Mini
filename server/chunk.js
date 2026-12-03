@@ -14,12 +14,26 @@
 // 1024 px = 32 cells. zone 110K × 50K → 5,243 청크 (이전 256px면 84K, 무리).
 const CHUNK_SIZE = 1024;
 
+// ★★[T1584 2026-12-03 · S4] 건물 쓰기 판 — 깬 몸 줄 값 4(`T1498_AWAKE=4` · 끔 기본)면 청크의 건물 지도가 쓰기(`set` · `delete` · `clear`)마다 판 하나를 올린다.
+//   공간 색인(zone `_rebuildSpatialInc`)의 건물 나무는 틱마다 활성 청크 건물 **전부**를 훑어 "그대로인가"를 본다(봇 20 판 1.5 ms/틱 — 보고 T1584 §1).
+//   건물은 움직이지 않는다(아래 "이동 안 함" — 자리는 넣을 때 정해지고 옮기려면 빼고 다시 넣는다) ⇒ 활성 집합이 같고 이 판이 같으면 훑은 답 = 지난 답.
+//   쓰는 곳이 어디든(이 파일 `insertBuilding` · `removeBuilding` · villages.js 직접 지움) 지도의 쓰기 문 하나가 센다 — 부르는 자리를 세지 않는다.
+//   끔 = 맨 Map(종전 바이트). verify(`4v`)는 존이 틱마다 종전 훑기로 다시 셈해 견준다(어긋남 = zvbad 'bld').
+const _BV_ON = /^[4-9]v?$/.test((typeof process !== 'undefined' && process.env && process.env.T1498_AWAKE || '').trim());
+let _bver = 1;
+class BMap extends Map {
+  set(k, v) { _bver++; return super.set(k, v); }
+  delete(k) { _bver++; return super.delete(k); }
+  clear() { _bver++; return super.clear(); }
+}
+function bver() { return _bver; }
+
 class Chunk {
   constructor(cx, cy) {
     this.cx = cx; this.cy = cy;
     this.resources = new Map();
     this.mobs = new Map();
-    this.buildings = new Map();
+    this.buildings = _BV_ON ? new BMap() : new Map();
   }
   isEmpty() {
     return this.resources.size === 0 && this.mobs.size === 0 && this.buildings.size === 0;
@@ -1447,4 +1461,4 @@ function generateCoastlineWaterTiles(zone, tileSize, findZoneAtFn, oceanRects) {
 
 // ★[T108 2026-09-05] `RESOURCE_HP_TABLE` 을 **내준다** — `zone.js` 가 같은 표를 한 벌 더
 //   들고 있었고(운석이 빠져 3대에 깨졌다 · T90 회부), 그걸 지우려면 정본이 나가야 한다.
-module.exports = { Chunk, ChunkManager, CHUNK_SIZE, generateChunkResources, resourceAt, resourcesAtCell, cellChunksOf, treeBlockerAt, overflowInto, seedGenChunkOf, regrowStageOf, REGROW, GROVE, WILD, WILD_HAB, _wildClass, FORAGE_RING, forageKinds, seedRand, forestSpacing, forestTreesPerCell, forestTreesPerCellMean, oreNodesPerCell, scatterTreesPerCell, treeShareOf, scatterRocksPerCell, rockShareOf, FOREST_MIN_COV, RESOURCES_PER_CHUNK, generateVillagesForZone, makeVillageName, generateCoastlineWaterTiles, RESOURCE_HP_TABLE, GROVE_KINDS };
+module.exports = { Chunk, ChunkManager, CHUNK_SIZE, bver, BV_ON: _BV_ON, generateChunkResources, resourceAt, resourcesAtCell, cellChunksOf, treeBlockerAt, overflowInto, seedGenChunkOf, regrowStageOf, REGROW, GROVE, WILD, WILD_HAB, _wildClass, FORAGE_RING, forageKinds, seedRand, forestSpacing, forestTreesPerCell, forestTreesPerCellMean, oreNodesPerCell, scatterTreesPerCell, treeShareOf, scatterRocksPerCell, rockShareOf, FOREST_MIN_COV, RESOURCES_PER_CHUNK, generateVillagesForZone, makeVillageName, generateCoastlineWaterTiles, RESOURCE_HP_TABLE, GROVE_KINDS };

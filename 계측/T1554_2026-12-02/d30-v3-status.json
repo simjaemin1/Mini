@@ -1,0 +1,21 @@
+{
+  "valid": true,
+  "exit": 0,
+  "days": 24,
+  "clock": {
+    "V": 1767259907516.2412,
+    "V0": 1767225600000,
+    "fired": 1438345,
+    "timers": 25282,
+    "intervals": 18,
+    "started": true,
+    "startAt": 1767225600000,
+    "paused": false,
+    "yields": 3595,
+    "maxQ": 24,
+    "errs": 0,
+    "q": 18
+  },
+  "cpuSeconds": 1034.397373,
+  "wallSeconds": 1013.269946446
+}

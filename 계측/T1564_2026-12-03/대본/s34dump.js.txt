@@ -1,0 +1,5 @@
+// 판 끝에 T1534 셈만 적는다(제품 무변 · 존 아이에서만)
+if (process.env.S34_OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
+  const fs = require('fs'), path = require('path');
+  process.on('exit', () => { try { const W = require(path.join(process.cwd(), 'server', 'wildlife.js')); fs.writeFileSync(process.env.S34_OUT, JSON.stringify(W.t1534Stat ? W.t1534Stat() : null)); } catch (e) { try { fs.writeFileSync(process.env.S34_OUT, JSON.stringify({ err: String(e) })); } catch (e2) {} } });
+}

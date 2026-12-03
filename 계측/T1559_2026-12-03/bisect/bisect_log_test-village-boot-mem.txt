@@ -1,0 +1,20 @@
+# bad: [a23a76c57fab28c81ea21f1b1eb42c6af31f836a] 판정 106 나 → T1565(S1 · 플레이어 불도 장작을 먹는다) · 못 민 채 카드 끝 금지 · 족보 982
+# good: [0ab6dd0aaaa6f22d4f0976b6ff08065be6ebe4b2] Merge remote-tracking branch 'origin/batch/resume-30-1122' into land1091
+git bisect start '--first-parent' 'a23a76c57' '0ab6dd0aa'
+# good: [f6961ce7d4a98438285a7791d09d7b70c33b34bd] Merge near-now (origin/batch/near-now-1127) into land1097
+git bisect good f6961ce7d4a98438285a7791d09d7b70c33b34bd
+# good: [417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+git bisect good 417110bc659db99fa16fc6753ba8133d755ed643
+# bad: [965ac44b5f2bf445fb0c821f40df6b0efb74f857] T1550 · T1520 덧붙임 여섯 · T1530 덧붙임 하나 — PM 결정 셋 · 족보 975 · 배분표
+git bisect bad 965ac44b5f2bf445fb0c821f40df6b0efb74f857
+# good: [108d7e5962adbace39e03be2448e3278427bc4d6] Merge farm-five-1130 (refs/remotes/origin/claude/farm-five-1130) into land1100
+git bisect good 108d7e5962adbace39e03be2448e3278427bc4d6
+# bad: [7ed8e0d595cdd185d8b42fc2fd9d4eae3558f115] Merge blissful-allen-gh05pn T1518 (refs/remotes/origin/claude/blissful-allen-gh05pn) into land1100
+git bisect bad 7ed8e0d595cdd185d8b42fc2fd9d4eae3558f115
+# bad: [663412faa3fbf2f39e10c85e19dd772db43384de] Merge morale-1123 (refs/remotes/origin/batch/morale-1123) into land1100
+git bisect bad 663412faa3fbf2f39e10c85e19dd772db43384de
+# bad: [0d2febc7ee12e631e9ae56c3f246707780f9856a] Merge land-fit-on-1129 (refs/remotes/origin/batch/land-fit-on-1129) into land1100
+git bisect bad 0d2febc7ee12e631e9ae56c3f246707780f9856a
+# good: [f1de9d7eb3d707d2d6a51a495419df0c75dbd6fc] Merge save-drift-1130 (refs/remotes/origin/batch/save-drift-1130) into land1100
+git bisect good f1de9d7eb3d707d2d6a51a495419df0c75dbd6fc
+# first bad commit: [0d2febc7ee12e631e9ae56c3f246707780f9856a] Merge land-fit-on-1129 (refs/remotes/origin/batch/land-fit-on-1129) into land1100

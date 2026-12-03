@@ -74,6 +74,7 @@ const preload = (K, zone) => {
   const a = [];
   if (K) a.push(`--require ${path.join(ROOT, 'scripts', 't1503-shift.js')}`);
   if (zone && PROBE) a.push(`--require ${path.join(ROOT, 'scripts', 't1503-probe.js')}`);
+  if (zone && E.T1541_RIG) a.push(`--require ${path.join(ROOT, 'scripts', 't1541-probe.js')}`);   // ★[T1541] 길 낡음 귀(덧붙임 · 판 값 무변 · 맨 앞 귀 뒤)
   return a.join(' ');
 };
 const PRESET_LR = { T1243_FARM_ON: '1', T1316_BODY_CLOCK: '1', T1316_SUBSTEP: '1', T1326_HUNT_CLOCK: '1', T1351_MINE_CLOCK: '1', VILLAGE_NPC_CAP: 'Infinity', T1195_HUNT_REAL: '1', VILLAGE_CARAVAN_MAX: '0' };
@@ -91,7 +92,8 @@ async function bootWorld(zids, K) {
       ENABLE_BANDITS: '0', ENABLE_ROADS: '0', E2E_GIVE: '1', ONB_ENABLE: '1', MEMBER_N: '3' }, E.T1503_PRESET === 'lr' ? PRESET_LR : {});
     zenv.NODE_OPTIONS = preload(K, true);
     if (K) zenv.T1503_SHIFT_MS = String(K);
-    if (PROBE) { zenv.T1503_EAR = path.join(OUT, `p-${z}`); zenv.T1503_OUT = path.join(OUT, `j-${z}`); }   // 귀 — 마감 한 줄 · 줄 선 요청 · 조각 CPU
+    if (PROBE) { zenv.T1503_EAR = path.join(OUT, `p-${z}`); zenv.T1503_OUT = path.join(OUT, `j-${z}`); }
+    if (E.T1541_RIG) zenv.T1541_FP = path.join(OUT, `ap-${z}`);   // ★[T1541]   // 귀 — 마감 한 줄 · 줄 선 요청 · 조각 CPU
     R.zones[z] = { p: null, spawn: now() };
     const p = boot(z, 'zone.js', zenv); R.zones[z].p = p;
     R.zones[z].wSim = waitLine(p, /마을 시뮬 준비/, 900000);

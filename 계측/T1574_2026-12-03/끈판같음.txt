@@ -1,0 +1,6 @@
+T1574 끈 판 같음 — old 트리(origin/main) · 30날 · 시드 1020 · 판틀과 같은 env
+(가) T745 vclock 만            -> /root/t1574runs/ctl-a/run-1020.json
+(나) vclock + t1449 + t1574    -> /root/t1574runs/ctl-b/run-1020.json
+견준 것: t577 판 JSON(run-1020.json: 인구 · eight · 해체 · 빈 마을 · rows 전부) 바이트 비교 cmp = 같음 · run-1020.fd-deaths.json cmp = 같음 · 로그는 pid · 경로 두 줄만 다름.
+(나) 관찰기 출력: day0Src=createWorldV2 · 마을 51 · 30날 · 옮김 1594 · 직업 바꿈 105 · 교역 행 635.
+결론: 같음.

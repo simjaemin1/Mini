@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = 20fc7f8c · 제품(server sim public lab) = 41041c8d · 시한 600초
+빨강 ○ | test-t1552-save-on.js | RC=1 · ✓ 1 · ✗ 4 |   ✗ ① 정적 — 다섯 술어가 `process.env.X !== '0'`(켬 기본) 꼴이고 종전 `=== '1'` 꼴이 0  [["bandits.js","T1544_BANDIT_SAVE",false,true],["
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
