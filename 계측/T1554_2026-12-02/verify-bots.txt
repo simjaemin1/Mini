@@ -1,0 +1,2 @@
+[hanbando] 🛏️ T1498 verify {"set":1716,"del":0,"clr":0,"rebuild":1,"list":9,"at":9,"vchk":10808,"vbad":0,"vwhy":{},"vex":[],"zfast":10674,"zfull":134,"zskip":12075230,"zwake":3118994,"zdrain":5082795,"sfast":10808,"sskip":12219123,"zv":10808,"zvbad":0}
+[hanbando] 🛏️ T1498 verify {"set":1716,"del":0,"clr":0,"rebuild":1,"list":9,"at":9,"vchk":12617,"vbad":0,"vwhy":{},"vex":[],"zfast":12463,"zfull":154,"zskip":13756825,"zwake":3982002,"zdrain":6295876,"sfast":12617,"sskip":13919487,"zv":12617,"zvbad":0}

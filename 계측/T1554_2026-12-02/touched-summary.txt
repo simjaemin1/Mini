@@ -1,0 +1,8 @@
+만진 하네스(touched-harness origin/main · 258종 = test 180 + e2e 78) 판 요약 — T1554 · 같은 상자 2코어
+test 180: 만진 코드 글자를 무는 하네스. 돈 것 = core(<=60초) 95 · srv 26 · 야간/긴 판 50(+test-t1322-verify-night 는 홀로 35분 판이라 안 돎)
+  초록: core 94 · srv 26 · 야간 46 (+ 고친 뒤 test-coll-grid 20/0 · test-move-soa 287/0)
+  빨강 → 하네스 쪽 이름 하나(이 카드 탓 · 고침): test-coll-grid(ReferenceError T1554_Z) · test-move-soa(⑭ 판 머리 T1554_Z)
+  빨강 → origin/main 에서도 같은 줄 빨강(이 카드 무관): test-t1243-farm-on ⑩(84/1) · test-t1399-tok ④ + 미끼 ⓒ(6/2) · test-t1415-wakeq(21/1 — T1498 보고 회부 4)
+  빨강 → 판 부하 탓(홀로 돌리면 초록): test-t1453-load(-j 2 에서 30/2 · 홀로 32/0 · origin/main 도 부하에서 31/1)
+e2e 78: 23종만 돎(너무 느림 — 판당 1~2분 · 2코어) — 21 초록 · e2e-assign-job(부하 탓 · 홀로 초록) · e2e-blizzard(프레임 계기 유보 — 두 가지 모두에서 들쭉날쭉: 가지 2/6 · main 1/4 빨강)
+  안 돈 e2e 55종과 test-t1322-verify-night 는 안 돎(보고에 적을 것)

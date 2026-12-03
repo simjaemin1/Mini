@@ -24,19 +24,20 @@ const H = new Map();          // pid → 사람일 수 있는 몸(players 차례
 let src = null, bad = true;   // bad = 줄 차례를 모른다(다시 지음)
 let hv = 1, pv = 1;           // 줄 판(사람 줄이 바뀜) · 번호 판(어느 몸이든 빠짐 · 사람 듦)
 let Lv = 0, IPv = 0;
+let wv = 1;                   // ★[T1554] players 쓰기 판(어느 쓰기든 — 차례 · 몸이 바뀌었을 수 있다 → 잠든 몸 거름은 다시 다 본다)
 const L = [], IP = [], IE = [], II = [];
 const st = { set: 0, del: 0, clr: 0, rebuild: 0, list: 0, at: 0, vchk: 0, vbad: 0, vwhy: {}, vex: [] };
 function attach(m) { src = m; bad = true; hv++; pv++; }
 // PMap 쓰기 문(쓰기 **뒤** — had = 쓰기 앞에 그 열쇠가 있었나)
 function onSet(k, v, had) {
-  st.set++;
+  st.set++; wv++;
   const may = !(v && v.isNpc === true);
   if (!had) { if (may) { H.set(k, v); hv++; pv++; } return; }   // ⓐ 새 열쇠 = 끝에 붙음(players 와 같은 차례) · 마을 몸이 끝에 붙으면 앞 번호는 그대로
   if (H.has(k)) { if (may) H.set(k, v); else H.delete(k); hv++; pv++; return; }   // ⓒ 있던 열쇠 · 자리 그대로
   if (may) { bad = true; hv++; pv++; }   // 있던 열쇠(마을 몸 자리)에 사람이 섬 — 그 자리 차례를 줄이 모른다 → 다시 지음
 }
-function onDel(k, r) { if (!r) return; st.del++; pv++; if (H.delete(k)) hv++; }   // ⓑ 어느 몸이든 빠지면 뒤 번호가 밀린다
-function onClear() { st.clr++; H.clear(); bad = false; hv++; pv++; }
+function onDel(k, r) { if (!r) return; st.del++; pv++; wv++; if (H.delete(k)) hv++; }   // ⓑ 어느 몸이든 빠지면 뒤 번호가 밀린다
+function onClear() { st.clr++; wv++; H.clear(); bad = false; hv++; pv++; }
 function _rebuild() { H.clear(); for (const [k, v] of src) if (!(v && v.isNpc === true)) H.set(k, v); bad = false; st.rebuild++; }
 function list() {
   if (bad) { _rebuild(); hv++; }
@@ -63,4 +64,26 @@ function verify() {
   if (l.length !== j) _vbad('listN', l.length + '/' + j);
   if (a.P.length !== j) _vbad('atN', a.P.length + '/' + j);
 }
-module.exports = { RAW, LEVEL, ON, VERIFY, attach, onSet, onDel, onClear, list, at, verify, st, H };
+// ★★[T1554 2026-12-03 · S4] 바퀴 ② 본체 — 잠든 몸(활성 밖 주민)을 공간 색인 · 서로 비키기(밀기)에서 건넌다(`LEVEL` ≥ 3).
+//   잠 = 그 몸이 지난 공간 색인에서 "주민 · 마을 몸 아님 · 활성 밖"이었다(색인이 `Z[칸]` 에 적는다 · 칸 = `stand-skip` 몸 칸 — 다시 안 쓰는 번호).
+//   그 답이 바뀔 수 있는 까닭과 깨움(정본 목록 — 보고 T1554 §2):
+//     ⓐ 몸 자리가 바뀜(x · y 쓰기) → 쓰기 문(`body-cols` `w` · `wx` · `wy`)이 `wake(몸)` 를 부른다 → 다음 거름 머리(`drain`)에서 그 칸을 깨운다
+//     ⓑ 활성 청크 집합이 바뀜 → 색인은 집합 글자가 다르면 몸 전부를 본다(종전 `keysSame`) · 밀기는 색인 때의 집합 객체가 아니면 다 본다
+//     ⓒ players 차례 · 몸이 바뀜(어느 쓰기든 `wv` 가 오른다) → 색인은 몸 전부를 본다
+//     ⓓ 몸이 칸을 새로 받음(`install` — 새 번호) → 새 칸은 0(깬 몸)
+//   그 밖(체력 · 넘겨줌 · 결정 칸)은 두 거름의 답을 안 바꾼다 — 활성 밖 주민은 체력 · 넘겨줌과 상관없이 두 문에서 건넌다(종전 글자 `continue` 셋이 같은 갈래).
+//   ⚠`isNpc` · `canadiaVillage` 는 몸을 낳을 때 서고 안 바뀐다고 본다 — verify(`3v`)가 틱마다 그것까지 견준다.
+const Z = { a: new Uint8Array(1024), W: [], src: null, slot: null, own: null };
+function _zg(s) { let c = Z.a.length; while (c <= s) c *= 2; const B = new Uint8Array(c); B.set(Z.a); Z.a = B; }
+function bindSleep(slotFn, own) { Z.slot = slotFn; Z.own = own; }
+function sleep(s, v) { if (s >= Z.a.length) _zg(s); Z.a[s] = v; }
+function wake(p) { Z.W.push(p); }   // 쓰기 문(쓰기 뒤) — 칸 찾기는 거름 머리에서(쓰는 길에 Map 0)
+let _drN = 0;
+function drain(BC) {
+  const W = Z.W; if (!W.length) return;
+  for (let i = 0; i < W.length; i++) { const p = W[i]; if (!p || !p.isNpc) continue; const s = Z.slot(p.pid); if (s >= 0 && s < Z.a.length && Z.own[s] === p) { if (Z.a[s]) st.zwake++; Z.a[s] = 0; } }
+  st.zdrain += W.length; W.length = 0; if (BC) BC.wakeReset();
+}
+Object.assign(st, { zfast: 0, zfull: 0, zskip: 0, zwake: 0, zdrain: 0, sfast: 0, sskip: 0, zv: 0, zvbad: 0 });
+function wver() { return wv; }
+module.exports = { RAW, LEVEL, ON, VERIFY, attach, onSet, onDel, onClear, list, at, verify, st, H, Z, bindSleep, sleep, wake, drain, wver, _vbad };

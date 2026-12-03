@@ -151,6 +151,7 @@ const VillageKin = require('./village-kin');
 const T785 = VillageKin.ON;
 const BC = require('./body-cols');   // ★[T1145] 몸 x · y 열 정본(손잡이 `T1145_XY_COLS` · 끔 = 아래 쓰기 자리가 종전 글자 그대로) — 이 파일의 몸 x · y 쓰기 자리 전부가 켬이면 쓰기 길(`BC.w`)로
 const T1145_XY_COLS = BC.ON;
+const T1554_W = BC.DOOR;   // ★[T1554] 자리 쓰기 문 — 아래 몸 x · y 쓰기 자리는 `BC.DOOR`(T1145 켬 또는 깬 몸 줄 ③)이면 쓰기 길(`BC.w` — 깨움 문) · 끔 = 종전 글자
 const TB = require('./tick-budget');   // ★[T687] 한 틱 공용 예산(손잡이 `T687_SHARED_BUDGET` · 끔 = 문마다 제 예산 그대로)
 //   ★[T687 ②] 같은 손잡이로 하루 마감 통짜를 더 잘게 — 생활층 한 마을의 갈래 경계 쉼표 · 사냥 밴드 짓기 뒤 · 인구 재동기 마을 하나씩(차례 그대로 · 끔 = 종전 글자)
 const T687_ON = TB.ON;
@@ -1854,7 +1855,7 @@ function _t747Restore() {
       if (S._lots && T1166_LOT) { if (_t1166LotLoad(b, S._lots, false) < 0 && _T732_ON) { _t1166Pend.push({ b, lots: S._lots, spill: false }); _t1166Stat.deferred++; } }   // ★[T1166] 같은 자리 몸에 손 로트 줄(시계 전이면 미룬다)
       _t1323Touch(b);   // ★[T1323]
   if (S.simJob != null && b.simJob !== S.simJob) { R.jobMiss++; b.simJob = S.simJob; }   // 같은 자리 = 같은 몸(직업도 그 몸의 것)
-      if (Number.isFinite(S.x) && Number.isFinite(S.y)) { if (T1145_XY_COLS) BC.w(b, S.x, S.y); else { b.x = S.x; b.y = S.y; } b.targetX = S.x; b.targetY = S.y; b.vx = 0; b.vy = 0; R.moved++; }
+      if (Number.isFinite(S.x) && Number.isFinite(S.y)) { if (T1554_W) BC.w(b, S.x, S.y); else { b.x = S.x; b.y = S.y; } b.targetX = S.x; b.targetY = S.y; b.vx = 0; b.vy = 0; R.moved++; }
       if (Number.isFinite(S.hp) && S.hp > 0) { _setHp(b, Math.min(S.hp, b.maxHp || S.hp), 'restore'); if (b.hp < (b.maxHp || 100)) R.hpLow++; }   // ★[T942] 문으로
       if (S._rest != null) b._rest = S._rest;
       if (S.inventory && typeof S.inventory === 'object') { b.inventory = S.inventory; let any = false; for (const k in S.inventory) if (S.inventory[k] > 0 && k !== 'seed_berry') any = true; if (any) R.hands++; }
@@ -2166,7 +2167,7 @@ function _t1544Spawn(row) {   // 저장 줄 → 그 pid 로 몸을 낳고 그 �
     _t1544Stat.spawned++; if (p.pid === row.$p) _t1544Stat.pidSame++;
   }
   const S = _t740Dec(row), C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now()));
-  if (Number.isFinite(S.x) && Number.isFinite(S.y)) { if (T1145_XY_COLS) BC.w(p, S.x, S.y); else { p.x = S.x; p.y = S.y; } p.targetX = S.x; p.targetY = S.y; p.vx = 0; p.vy = 0; }
+  if (Number.isFinite(S.x) && Number.isFinite(S.y)) { if (T1554_W) BC.w(p, S.x, S.y); else { p.x = S.x; p.y = S.y; } p.targetX = S.x; p.targetY = S.y; p.vx = 0; p.vy = 0; }
   if (Number.isFinite(S.hp)) _setHp(p, Math.min(S.hp, p.maxHp || S.hp), 'restore');
   if (S.inventory && typeof S.inventory === 'object') p.inventory = S.inventory;
   if (row.$all) _t1340UnpackObj(p, row.$all, C);
@@ -2592,7 +2593,7 @@ function _t1198Sync(vil, cap) {
       if (pa && !pa._bxExit) {
         const x = pa.x + SZ / 2, y = pa.y;
         _t1323Touch(p);   // ★[T1323]
-        if (T1145_XY_COLS) BC.w(p, x, y); else { p.x = x; p.y = y; }
+        if (T1554_W) BC.w(p, x, y); else { p.x = x; p.y = y; }
         p.npcHomeX = pa.npcHomeX; p.npcHomeY = pa.npcHomeY; p.npcBedX = pa.npcBedX; p.npcBedY = pa.npcBedY;
         _t1198Stat.bornBeside++;
       } else _t1198Stat.bornHome++;
@@ -2713,7 +2714,7 @@ function tickBodyExits(now) {
     const next = caravanPointAt(r, r.prog + step);
     r.prog += step;
     p.vx = (next.x - p.x) / moveMs * 1000; p.vy = (next.y - p.y) / moveMs * 1000;
-    if (T1145_XY_COLS) BC.w(p, next.x, next.y); else { p.x = next.x; p.y = next.y; }   // ★[T1145] 켬 = 쓰기 길
+    if (T1554_W) BC.w(p, next.x, next.y); else { p.x = next.x; p.y = next.y; }   // ★[T1145] 켬 = 쓰기 길
   }
 }
 function bodyExitStats() {
@@ -6398,11 +6399,11 @@ function _t775Put(body, p, path, at) {
   body.prog = at;
   const players = state.deps.players;
   const pt = caravanPointAt(path, at, { segIdx: 0 });
-  if (p) { if (T1145_XY_COLS) BC.w(p, pt.x, pt.y); else { p.x = pt.x; p.y = pt.y; } p.vx = 0; p.vy = 0; }   // ★[T1145] 켬 = 쓰기 길
+  if (p) { if (T1554_W) BC.w(p, pt.x, pt.y); else { p.x = pt.x; p.y = pt.y; } p.vx = 0; p.vy = 0; }   // ★[T1145] 켬 = 쓰기 길
   if (body.escorts) for (let i = 0; i < body.escorts.length; i++) {
     const e = players.get(body.escorts[i].pid); if (!e) continue;
     const q = caravanPointAt(path, Math.max(0, at - 20 * (i + 1)), { segIdx: 0 });
-    if (T1145_XY_COLS) BC.w(e, q.x, q.y); else { e.x = q.x; e.y = q.y; } e.vx = 0; e.vy = 0;
+    if (T1554_W) BC.w(e, q.x, q.y); else { e.x = q.x; e.y = q.y; } e.vx = 0; e.vy = 0;
   }
 }
 // ★★[T1034 2026-11-01 · T1025 §0 회부 5 · 재민 캐논 "보이는 것 = 일어난 것"] **캐러밴 몸 칸을 메타 행에 싣는다** — 손잡이 `T1034_CARAVAN_KEEP`(켬 기본 후보 · 되돌림 `=0`).
@@ -6475,7 +6476,7 @@ function _t1034Apply(body, now) {
   if(body._t1182 && S.act) {
     body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계
     body.lingerUntil=S.lg;body.departAt=S.da;body.arriveAt=S.aa;body.pxPerDay=S.ppd;body.nomPxMs=S.nom;
-    const put=(p,q)=>{if(!p||!q)return;_t1323Touch(p);if(T1145_XY_COLS)BC.w(p,q[0],q[1]);else{p.x=q[0];p.y=q[1];}if(Number.isFinite(q[2]))_setHp(p,q[2],'restore');p.vx=0;p.vy=0;};   // ★[T1203] 몸 hp 는 문으로(T1076 캐논 · `restore` — 다시 뜬 판 복원 낱말 · 마을 몸은 소켓 0 이라 방송 0 · 값 = [0, 최대] 안의 그 값)
+    const put=(p,q)=>{if(!p||!q)return;_t1323Touch(p);if(T1554_W)BC.w(p,q[0],q[1]);else{p.x=q[0];p.y=q[1];}if(Number.isFinite(q[2]))_setHp(p,q[2],'restore');p.vx=0;p.vy=0;};   // ★[T1203] 몸 hp 는 문으로(T1076 캐논 · `restore` — 다시 뜬 판 복원 낱말 · 마을 몸은 소켓 0 이라 방송 0 · 값 = [0, 최대] 안의 그 값)
     put(state.deps.players.get(body.pid),A.p);
     for(let i=0;i<(body.escorts||[]).length;i++){const e=body.escorts[i],r=(A.escorts||[])[i];if(!r)continue;put(state.deps.players.get(e.pid),r.p);if(r.pts){e._actPath=_t661Path(r.pts.map(q=>({x:q[0],y:q[1]})));e._actPath.prog=r.pg;e._actPrefix=r.prefix;e._actSource=body.pts;}}
     const savedT=S.T, samePath=body.phase!=='linger';
@@ -6725,7 +6726,7 @@ function _t1372CarRestore() {
     const R = X.cars[id], c = byId.get(id); if (!R || !c || !R.p || !made.has(R.p.pid) || B.has(c.id)) continue;
     if ((R.esc || []).some((e) => e.p && !made.has(e.p.pid))) continue;   // 호위 하나라도 못 섰으면 종전 길(T775)
     const T = new Map();
-    const put = (w) => { const { p } = made.get(w.pid); for (const k of Object.keys(w.o)) p[k] = _t1372Dec(w.o[k], C, T); _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, w.x, w.y); else { p.x = w.x; p.y = w.y; } return p; };
+    const put = (w) => { const { p } = made.get(w.pid); for (const k of Object.keys(w.o)) p[k] = _t1372Dec(w.o[k], C, T); _t1323Touch(p); if (T1554_W) BC.w(p, w.x, w.y); else { p.x = w.x; p.y = w.y; } return p; };
     //   몸 객체를 칸 차례 그대로 세운다(열쇠 표가 같은 차례로 차야 `$ref` 가 풀린다 — 싣던 차례: 몸 칸 → 호위 기록 · 몸 → 상인 몸)
     const body = {}; for (const k of R.k) body[k] = undefined;
     for (const k of Object.keys(R.b)) body[k] = _t1372Dec(R.b[k], C, T);
@@ -6821,7 +6822,7 @@ function spawnCaravanBody(c, now, budgetMs) {
   body.escorts = N.escorts;   // ★[convoy 물리 행군] 호위 전사 실체(위 `_caravanNpcs` 가 상인 뒤에 세웠다 — 주석은 그 자리에)
   if (T661_ON) _t661Anchor(body, pts, body.phase);   // ★[T661] 장부는 오늘(econ 날)부터 — 세운 날은 안 움직인다
   if (T775_RESUME && T661_ON && !_t707Mk) _t775Place(body, c, outbound, p, now);   // ★[T775] 오늘 앞에 시작한 구간 = 장부 자리에 선다(끔 = 이 줄 무동작)
-  if (_t707Mk) { const vil = state.byEcon.get(c.to), rec = vil && vil._mkt; body.phase = 'linger'; body.lingerUntil = (rec && rec.cars.has(c.id)) ? rec.end : (T1253_CLOCK_FIX ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC; if (T1145_XY_COLS) BC.w(p, pts[0].x, pts[0].y); else { p.x = pts[0].x; p.y = pts[0].y; } _t707Stat.spawnLinger++; }
+  if (_t707Mk) { const vil = state.byEcon.get(c.to), rec = vil && vil._mkt; body.phase = 'linger'; body.lingerUntil = (rec && rec.cars.has(c.id)) ? rec.end : (T1253_CLOCK_FIX ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC; if (T1554_W) BC.w(p, pts[0].x, pts[0].y); else { p.x = pts[0].x; p.y = pts[0].y; } _t707Stat.spawnLinger++; }
   //   ★[T782 · T775 갈래] 장 마당 몸인데 **장이 이미 끝났다**(다시 뜬 판 · 늦게 선 몸 — `lingerUntil` ≤ 지금) — 종전엔 마당(길 머리)에 섰다가 다음 틱에 귀환을 열어
   //     길 전체를 따라잡았다(끔 = 명목 ×4 질주 · T772 켬 = 몸 걸음이라 집 도착에 길 위 = 늦음). 귀환을 여기서 열고 **장부 자리**(`_t775Place` · `_t661Vis` 같은 식)에 세운다(T775 계약 그대로 · 새 수 0).
   if (T775_RESUME && T661_ON && _t707Mk && Number.isFinite(body.lingerUntil) && body.lingerUntil <= (T1253_CLOCK_FIX ? _t1253Now() : now)) { startReturnLeg(body, now); _t775Place(body, c, false, p, now); _probe.t782MktLate = (_probe.t782MktLate || 0) + 1; }   // ★[T1253] 켬 = 장 끝과 같은 시계(econ 날 시계)로 견준다
@@ -7102,7 +7103,7 @@ function _t661Day(body, now) {
     const p = state.deps.players.get(body.pid);
     if (p) {
       body.prog = T.L; caravanPointAt(body, T.L);
-      _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, blockedAt.x, blockedAt.y); else { p.x = blockedAt.x; p.y = blockedAt.y; }   // ★[T1145] 켬 = 쓰기 길
+      _t1323Touch(p); if (T1554_W) BC.w(p, blockedAt.x, blockedAt.y); else { p.x = blockedAt.x; p.y = blockedAt.y; }   // ★[T1145] 켬 = 쓰기 길
       const before = body.pts;
       caravanBlockedResponse(body, p, now);
       if (body.pts !== before && body._t661 === T) _t661Anchor(body, body.pts, body.phase === 'inbound' ? 'inbound' : 'outbound');   // 재경로(같은 구간) · 고립 귀환(돌아서는 구간)
@@ -7244,7 +7245,7 @@ function _t1182Walk(path,p,want,dtMs) {
     if(state.roads)state.roads.stampEntityPx(p,next.x,next.y);
   }
   path.prog=at;_t1323Touch(p);p.vx=(prev.x-p.x)/dtMs*1000;p.vy=(prev.y-p.y)/dtMs*1000;
-  if(T1145_XY_COLS)BC.w(p,prev.x,prev.y);else{p.x=prev.x;p.y=prev.y;}
+  if(T1554_W)BC.w(p,prev.x,prev.y);else{p.x=prev.x;p.y=prev.y;}
   return blocked;
 }
 function _t1182Move(body,p,now,dtMs) {
@@ -7353,7 +7354,7 @@ function tickCaravanBodies(now) {
       if (isPositionActive && isPositionActive(p.x, p.y) && isBlockedByWall && isBlockedByWall(next.x, next.y, p.x, p.y, 0)) { p.vx = 0; p.vy = 0; continue; }   // 벽 앞에선 선다(재경로는 장부가)
       body.prog += step;
       p.vx = (next.x - p.x) / dtMs * 1000; p.vy = (next.y - p.y) / dtMs * 1000;
-      if (T1145_XY_COLS) BC.w(p, next.x, next.y); else { p.x = next.x; p.y = next.y; }   // ★[T1145] 켬 = 쓰기 길
+      if (T1554_W) BC.w(p, next.x, next.y); else { p.x = next.x; p.y = next.y; }   // ★[T1145] 켬 = 쓰기 길
       _escortMarch(body, dtMs, players);
       continue;
     }
@@ -7377,7 +7378,7 @@ function tickCaravanBodies(now) {
     }
     body.prog += step;
     p.vx = (next.x - p.x) / dtMs * 1000; p.vy = (next.y - p.y) / dtMs * 1000; // 걷기 모션용(클라 facing)
-    if (T1145_XY_COLS) BC.w(p, next.x, next.y); else { p.x = next.x; p.y = next.y; } // ★[T1145] 켬 = 쓰기 길 · 경로가 위치의 진실 — 외부 이탈(부활 등)도 다음 틱에 스냅 복귀
+    if (T1554_W) BC.w(p, next.x, next.y); else { p.x = next.x; p.y = next.y; } // ★[T1145] 켬 = 쓰기 길 · 경로가 위치의 진실 — 외부 이탈(부활 등)도 다음 틱에 스냅 복귀
     if (state.roads) state.roads.stampEntityPx(p, p.x, p.y);   // §16 답압(캐러밴 — 셀 변경 시만. 교역로가 길이 된다)
     _escortMarch(body, dtMs, players);   // ★[convoy] 호위 종대 갱신(상단 진행도 기준 후미 추종)
     }   // ★[T1253] 알갱이 고리 끝
@@ -7400,7 +7401,7 @@ function _escortMarch(body, dtMs, players) {
     const tp = caravanPointAt(body, Math.max(0, body.prog - 20 * (i + 1)), e);
     _t1323Touch(ep);   // ★[T1323]
     ep.vx = (tp.x - ep.x) / dtMs * 1000; ep.vy = (tp.y - ep.y) / dtMs * 1000;   // 걷기 모션(클라 facing)
-    if (T1145_XY_COLS) BC.w(ep, tp.x, tp.y); else { ep.x = tp.x; ep.y = tp.y; }   // ★[T1145] 켬 = 쓰기 길
+    if (T1554_W) BC.w(ep, tp.x, tp.y); else { ep.x = tp.x; ep.y = tp.y; }   // ★[T1145] 켬 = 쓰기 길
     if (state.roads && !(T661_ON && body._t661)) state.roads.stampEntityPx(ep, ep.x, ep.y);   // ★[T661] 켬이면 호위 답압도 하루 경계 장부가(`_t661Stamp`) · §16 답압(★호위도 길을 밟는다 — 상인 동형. 대열 5명이면 답압 5배 = 교역로가 더 빨리 길이 됨)
   }
 }
@@ -7441,7 +7442,7 @@ function _caravanSyncOne(now, c, S, budgetMs) {
       // econ 도착 확정(매도 or 빈손 손절) — 실체는 종점 스냅 + 1게임시간 머묾 후 귀환(§5.5b 연출)
       const p = players.get(body.pid);
       const end = caravanPointAt(body, body.len);
-      if (p) { if (T1145_XY_COLS) BC.w(p, end.x, end.y); else { p.x = end.x; p.y = end.y; } p.vx = 0; p.vy = 0; }   // ★[T1145] 켬 = 쓰기 길
+      if (p) { if (T1554_W) BC.w(p, end.x, end.y); else { p.x = end.x; p.y = end.y; } p.vx = 0; p.vy = 0; }   // ★[T1145] 켬 = 쓰기 길
       body.prog = body.len;
       body.phase = 'linger';
       body.lingerUntil = ((T1253_CLOCK_FIX && body._t1182) ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC;   // ★[T1253] 켬 = T1182 몸 머묾 끝은 econ 날 시계
@@ -7476,7 +7477,7 @@ function _caravanSyncOne(now, c, S, budgetMs) {
       else { despawnCaravanNpc(body); bodies.delete(c.id); S.removed++; return; } // 대상 마을 미상(방어) — 실체 생략, econ은 계속
       if (_t762End && body._t661.L < body._t661.path.len) { _t661Stamp(body, body._t661.L, body._t661.path.len); body._t661.L = body._t661.path.len; }   // ★[T762 ②] 옛 길 남은 구간 답압(집에 닿은 날 쓸기와 같은 꼴) — 길이 다 파인 뒤라 재진입 0
       setBodyPts(body, pts);
-      if (T661_ON && body._t661) { _t661Anchor(body, pts, 'outbound'); if (p) { if (T1145_XY_COLS) BC.w(p, pos.x, pos.y); else { p.x = pos.x; p.y = pos.y; } } }   // ★[T661] 새 길에 장부를 다시 건다 · 몸은 장부 자리에서 다시 떠난다
+      if (T661_ON && body._t661) { _t661Anchor(body, pts, 'outbound'); if (p) { if (T1554_W) BC.w(p, pos.x, pos.y); else { p.x = pos.x; p.y = pos.y; } } }   // ★[T661] 새 길에 장부를 다시 건다 · 몸은 장부 자리에서 다시 떠난다
       body.toV = c.to;
       const legDays = Math.max(1, c.arriveDay - world.day);
       body.departAt = now;
@@ -7549,7 +7550,7 @@ function _t1136BodyEvent(e, now) {
 function _t1136Turn(body, now) {
   const c = body.c, p = state.deps.players.get(body.pid);
   const end = caravanPointAt(body, body.len);
-  if (p) { p.x = end.x; p.y = end.y; p.vx = 0; p.vy = 0; }
+  if (p) { if (T1554_W) BC.w(p, end.x, end.y); else { p.x = end.x; p.y = end.y; } p.vx = 0; p.vy = 0; }   // ★[T1554] T1145 쓰기 길 목록이 빠뜨린 자리(캐러밴 종점 돌아섬 `_t1136Turn`) — 문으로
   body.prog = body.len;
   if (T661_ON && body._t661) { _t661Anchor(body, _t661ReturnPts(body), 'inbound'); body._t661.L = 0; }
   body.phase = 'linger'; body.lingerUntil = now;
@@ -7619,8 +7620,8 @@ function _xzMakeBody(key, c, pts, phase, now, arriveAt, toV, who) {
   body.escorts = N.escorts;
   state.caravanBodies.set(key, body);
   //   spawnNpc 는 존 가장자리에서 안쪽으로 당겨 세운다(클레임 크기) — 길이 위치의 진실이라 첫 점으로 되돌린다(다음 틱 스냅과 같은 뜻 · 한 틱 앞당김).
-  if (T1145_XY_COLS) BC.w(N.p, pts[0].x, pts[0].y); else { N.p.x = pts[0].x; N.p.y = pts[0].y; }   // ★[T1145] 켬 = 쓰기 길(호위도)
-  for (const e of N.escorts) { const E = state.deps.players.get(e.pid); if (E) { if (T1145_XY_COLS) BC.w(E, pts[0].x, pts[0].y); else { E.x = pts[0].x; E.y = pts[0].y; } } }
+  if (T1554_W) BC.w(N.p, pts[0].x, pts[0].y); else { N.p.x = pts[0].x; N.p.y = pts[0].y; }   // ★[T1145] 켬 = 쓰기 길(호위도)
+  for (const e of N.escorts) { const E = state.deps.players.get(e.pid); if (E) { if (T1554_W) BC.w(E, pts[0].x, pts[0].y); else { E.x = pts[0].x; E.y = pts[0].y; } } }
   return body;
 }
 // 집 존 출발 — 스텁이 목적지인 캐러밴은 합친 길의 **제 존 몫**만 걷는다(경계 칸에 서는 날 = econ `_xzCross.day`).
@@ -8790,7 +8791,7 @@ function _t1471Bodies() {
       let x = b.npcHomeX, y = b.npcHomeY;
       if (!Number.isFinite(x) || bad(x, y)) { x = vil.ccx * SZ + SZ / 2; y = (vil.ccy + 6) * SZ + SZ / 2; }
       _t1323Touch(b);
-      if (T1145_XY_COLS) BC.w(b, x, y); else { b.x = x; b.y = y; }
+      if (T1554_W) BC.w(b, x, y); else { b.x = x; b.y = y; }
       b.targetX = x; b.targetY = y; b.vx = 0; b.vy = 0;   // 일(`_lifeTask`)은 그대로 — 대상 칸이 걷혔으면 몸이 다음 걸음에 스스로 놓는다(클레임 · 크루 셈도 그 길이 푼다)
       k++;
     }
@@ -9413,7 +9414,7 @@ function _t1423Day(now) {
       if (!alive.every((pid) => _t1423Arrived(state.bodyExits && state.bodyExits.get(pid)))) continue;
       job.arriveDay = d; S.arrive++; job.hit = []; job.walked = [];
       for (const pid of alive) { const r = state.bodyExits && state.bodyExits.get(pid), p = players.get(pid); if (!r || !p) continue; const at = T681_ON ? r.L : r.prog, q = caravanPointAt(r, at, { segIdx: 0 }); job.walked.push([Math.round(at), Math.round(r.len), r.d0]);
-        _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; } }   // 장부 자리 = 몸이 걸어 닿은 그 자리(틱이 그리던 몸 · 하루 경계에 맞춘다 · 표를 먼저 내린다 — T1323)
+        _t1323Touch(p); if (T1554_W) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; } }   // 장부 자리 = 몸이 걸어 닿은 그 자리(틱이 그리던 몸 · 하루 경계에 맞춘다 · 표를 먼저 내린다 — T1323)
       const _o20 = (T1520_FLOW && T1447_GRUDGE) ? _t1520Owners(job, infoOf) : null;   // ★[T1520] 치기 전 — 물건마다 주인 · 사유지 위인가(품을 그 주인에게)
       let i = 0;
       for (const id of job.ids) {
@@ -9422,7 +9423,7 @@ function _t1423Day(now) {
         //   그 물건 앞(집 쪽 · 한 칸 안)까지 걸어 붙는다 — 선 자리에서 물건까지 곧장(같은 길목 · 몇 칸)
         const dx = job.stand.x - info.px, dy = job.stand.y - info.py, L = Math.hypot(dx, dy) || 1, ax = info.px + dx / L * Math.min(L, 24), ay = info.py + dy / L * Math.min(L, 24);
         const step = Math.hypot(ax - p.x, ay - p.y); S.walkPx += step;
-        _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, ax, ay); else { p.x = ax; p.y = ay; }
+        _t1323Touch(p); if (T1554_W) BC.w(p, ax, ay); else { p.x = ax; p.y = ay; }
         const r = breakOf(job)(id, p);
         if (r && !r.gone) { S.breaks++; S.hits += r.hits; }
         job.hit.push({ id, by: p.pid, at: [Math.round(p.x), Math.round(p.y)], reach: +Math.hypot(p.x - info.px, p.y - info.py).toFixed(1), step: Math.round(step), ...(r || {}) });
@@ -10198,7 +10199,7 @@ function _t1447Day(now) {
       if (T1520_FLOW && job.t1520 && job.t1520.by === 'npc' && vil && vil.econ && Grudge.landV(vil.econ, job.pid) < Grudge.TH) { _t1520Calm(job, vil, alive, d); continue; }   // ★[T1520 코너] 원정 중 땅 원한이 선 아래로 — 적으로 안 본다: 치지 않고 그 자리에서 걸어서 돌아온다
       if (!alive.every((pid) => _t1423Arrived(state.bodyExits && state.bodyExits.get(pid)))) continue;
       job.arriveDay = d; S.arrive++;
-      for (const pid of alive) { const r = state.bodyExits && state.bodyExits.get(pid), p = players.get(pid); if (!r || !p) continue; const q = caravanPointAt(r, T681_ON ? r.L : r.prog, { segIdx: 0 }); _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; } }
+      for (const pid of alive) { const r = state.bodyExits && state.bodyExits.get(pid), p = players.get(pid); if (!r || !p) continue; const q = caravanPointAt(r, T681_ON ? r.L : r.prog, { segIdx: 0 }); _t1323Touch(p); if (T1554_W) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; } }
       //   닿은 날 다시 센다 — 그 사이 주인이 그 마을에 들었거나(덮인다) 사유지를 옮겨 명분이 사라졌으면 치지 않고 돌아간다(코너 케이스 · 판정 59 "누르는 순간 다시 센다"와 같은 술어)
       if (dp.t1447ClaimIdx) dp.t1447ClaimIdx();
       const _o = job.cells.map((k) => { const i = k.indexOf(','); return Grudge.ciAt(+k.slice(0, i), +k.slice(i + 1)); }).find((o) => o && o.pid === String(job.pid));
@@ -10478,7 +10479,7 @@ function _t1520Calm(job, vil, alive, d) {
   for (const pid of alive) {
     const r = state.bodyExits && state.bodyExits.get(pid), p = players.get(pid); if (!r || !p) continue;
     const at = T681_ON ? (r.L || 0) : (r.prog || 0), q = caravanPointAt(r, at, { segIdx: 0 });
-    _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; }
+    _t1323Touch(p); if (T1554_W) BC.w(p, q.x, q.y); else { p.x = q.x; p.y = q.y; }
     if (r.len > 0) { fr += Math.min(1, at / r.len); nf++; }
   }
   R.wFrac = nf ? fr / nf : 1; R.calmDay = d;
@@ -20853,7 +20854,7 @@ function _t707Linger(body, c, p) {   // 상인 머묾 = 장 끝 · 남문 앞 �
   const vil = state.byEcon && state.byEcon.get(c.to), rec = vil && vil._mkt;
   if (rec && rec.cars.has(c.id)) body.lingerUntil = rec.end;
   const rp = (T661_ON && body._t661) ? body._t661.path.pts : _t661ReturnPts(body);
-  if (!body._t1182 && rp && rp.length) { setBodyPts(body, rp); if (p) { _t1323Touch(p); if (T1145_XY_COLS) BC.w(p, rp[0].x, rp[0].y); else { p.x = rp[0].x; p.y = rp[0].y; } } }
+  if (!body._t1182 && rp && rp.length) { setBodyPts(body, rp); if (p) { _t1323Touch(p); if (T1554_W) BC.w(p, rp[0].x, rp[0].y); else { p.x = rp[0].x; p.y = rp[0].y; } } }
   _t707Stat.linger++;
 }
 function _t707Walk(vil, npc, k) {   // 장 명부의 몸 — 제 자리로 걷고 선다(목표만 · 길은 존 걸음 · 사냥꾼은 두뇌 주도권을 내려놓는다 — `_lifeGoHome` 꼴)
