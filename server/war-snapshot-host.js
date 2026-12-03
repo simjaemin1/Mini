@@ -37,10 +37,10 @@ function validateBodyManifest(root) {
     seen.add(pair[0]); ids.add(pair[1]);
   }
 }
-function pack(state, bindings, now) {
+function pack(state, bindings, now, checkpoint) {
   if (!state.war || (!state.war.WARS.length && !(state.warBodies && state.warBodies.size) && !require('./bandits').t1544NeedsCheckpoint())) return null;
   if (bindings.busy()) Graph.fail('save inside unfinished war host step');
-  const t1544 = require('./bandits').t1544Checkpoint();
+  const bandits = require('./bandits').t1544Checkpoint(checkpoint), t1544 = bandits ? { ...bandits } : null;
   const idx = index(state), banditNodes = new Set(), pidMaps = new Set(), pidArrays = new Set(), special = new Map();
   if (idx.people.some(([key]) => key.startsWith('t1544:')) && !t1544) Graph.fail('missing bandit owner checkpoint');
   for (const id of state.deps.npcs) if (!idx.tokens.has(id)) Graph.fail('unsupported non-village NPC ' + id);

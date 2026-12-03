@@ -5,10 +5,10 @@
 //
 // ★왜 [지시 T1552 · T1544 회부 1 · 2 · 4 · T1548 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다"]
 //   서버를 껐다 켜면 싸우던 도적 · 교전하던 군대가 새 자리 · 새 번호로 다시 섰다(손잡이가 끔 기본). 이제 손잡이 없음 = 켬 — 껐다 켜도 그 자리에서 계속 싸운다.
-//   `'0'` 만 종전(끔 = 종전 바이트). 다섯 술어가 한 답을 내야 한다: `server/bandits.js` · `server/villages.js`(둘) · `server/war-live.js` · `sim/path-core.js`.
+//   `'0'` 만 종전(끔 = 종전 바이트). 여섯 술어가 한 답을 내야 한다: `server/bandits.js` · `server/villages.js`(둘) · `server/war-live.js` · `sim/path-core.js`.
 // 지키는 것:
-//   ① 다섯 술어 — 손잡이 없음 = 켬 · `''` = 켬 · `'0'` = 끔(정적: 술어가 `!== '0'` 꼴 · `=== '1'` 꼴 0 · 실제 require: 네 env 갈래 각각 아이 프로세스로 다섯을 읽는다)
-//   ② `'0'` = 옛 코드 — 저장 줄 바이트가 같다(옛 코드 = 이 파일 안에서 다섯 술어만 종전 꼴 `=== '1'` 로 되돌려 env 없이 돌린 사본 · 날짜 · ref 에 안 기댄다):
+//   ① 여섯 술어 — 손잡이 없음 = 켬 · `''` = 켬 · `'0'` = 끔(정적: 술어가 `!== '0'` 꼴 · `=== '1'` 꼴 0 · 실제 require: 네 env 갈래 각각 아이 프로세스로 여섯을 읽는다)
+//   ② `'0'` = 옛 코드 — 저장 줄 바이트가 같다(옛 코드 = 이 파일 안에서 여섯 술어만 종전 꼴 `=== '1'` 로 되돌려 env 없이 돌린 사본 · 날짜 · ref 에 안 기댄다):
 //        전쟁 저장(교전 한가운데 저장 줄 meta) · 도적 층 저장(T1404 꾸민 세계 날마다 저장 줄 전부) · 켬은 그 바이트와 다르다(자가 산다)
 //   ③ 기본(켬)에서 껐다 켠 도적 몸이 같은 pid · 같은 칸(자리 · HP · 짐 · 단 결속 · 걷던 길 · 결정 차례) — T1544 하네스 ②a 꼴 · `_t1544Probe` 운영 복원 그대로
 //   미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언): 켬인데 도적 몸을 다시 세우는 사본 → ③ · `'0'` 에서 전쟁 저장을 싣는(옛 바이트와 다른) 사본 → ②
@@ -22,8 +22,9 @@ const ROOT = path.join(__dirname, '..');
 const BF = path.join(ROOT, 'server', 'bandits.js'), VF = path.join(ROOT, 'server', 'villages.js'), WF = path.join(ROOT, 'server', 'war-live.js'), PF = path.join(ROOT, 'sim', 'path-core.js');
 const short = (x) => JSON.stringify(x).slice(0, 420);
 const sha = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
-// 옛 코드 = 다섯 술어만 종전 꼴(`=== '1'`)로 되돌린 사본(자리 꼭 한 번씩)
+// 옛 코드 = 여섯 술어만 종전 꼴(`=== '1'`)로 되돌린 사본(자리 꼭 한 번씩)
 const OLD = [
+  { f: BF, at: ["process.env.T1517_WAR_SNAP !== '0' && S.ready", "process.env.T1517_WAR_SNAP === '1' && S.ready"] },
   { f: BF, at: ["process.env.T1544_BANDIT_SAVE !== '0';", "process.env.T1544_BANDIT_SAVE === '1';"] },
   { f: VF, at: ["const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE !== '0';", "const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE === '1';"] },
   { f: VF, at: ["const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP !== '0';", "const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP === '1';"] },
@@ -91,7 +92,7 @@ function child(kind, knobs, patch, out) {   // knobs: 손잡이 env(없으면 �
 const tmp = require('./lib-tmp').dir('t1552');
 process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* 임시 폴더 */ } });
 function staticCheck() {
-  const rows = [[BF, 'T1544_BANDIT_SAVE'], [VF, 'T1544_BANDIT_SAVE'], [VF, 'T1517_WAR_SNAP'], [WF, 'T1517_WAR_SNAP'], [PF, 'T1517_WAR_SNAP']];
+  const rows = [[BF, 'T1517_WAR_SNAP'], [BF, 'T1544_BANDIT_SAVE'], [VF, 'T1544_BANDIT_SAVE'], [VF, 'T1517_WAR_SNAP'], [WF, 'T1517_WAR_SNAP'], [PF, 'T1517_WAR_SNAP']];
   return rows.map(([f, name]) => {
     const src = fs.readFileSync(f, 'utf8').split('\n').map((l) => l.replace(/\s\/\/.*$/, '')).join('\n');   // 주석 뺀 글자
     const off = new RegExp(`process\\.env\\.${name} !== '0'`).test(src), old = new RegExp(`process\\.env\\.${name} === '1'`).test(src);
@@ -103,13 +104,13 @@ function checks(bait) {
   const L = [];
   if (!bait) {
     const S = staticCheck();
-    L.push(['①a', S.length === 5 && S.every((s) => s.off && !s.old), '① 정적 — 다섯 술어가 `process.env.X !== \'0\'`(켬 기본) 꼴이고 종전 `=== \'1\'` 꼴이 0', short(S.map((s) => [s.f, s.name, s.off, s.old]))]);
+    L.push(['①a', S.length === 6 && S.every((s) => s.off && !s.old), '① 정적 — 여섯 술어가 `process.env.X !== \'0\'`(켬 기본) 꼴이고 종전 `=== \'1\'` 꼴이 0', short(S.map((s) => [s.f, s.name, s.off, s.old]))]);
     const P = { unset: child('probe', {}), empty: child('probe', { T1544_BANDIT_SAVE: '', T1517_WAR_SNAP: '' }), zero: child('probe', { T1544_BANDIT_SAVE: '0', T1517_WAR_SNAP: '0' }), one: child('probe', { T1544_BANDIT_SAVE: '1', T1517_WAR_SNAP: '1' }) };
     const bad = Object.entries(P).find(([, v]) => v.err);
     if (bad) { L.push(['0', false, '[전제] 읽기 아이 판이 돌았다', short(bad)]); return L; }
     const all = (o, v) => ['bandits', 'villagesBandit', 'villagesWar', 'warLive', 'pathCore'].every((k) => o[k] === v);
     L.push(['①b', all(P.unset, true) && all(P.empty, true) && all(P.one, true) && all(P.zero, false),
-      '① 실제 require — 손잡이 없음 · `\'\'` · `\'1\'` = 다섯 다 켬 · `\'0\'` = 다섯 다 끔(도적 층 · 마을 도적 문 · 마을 전쟁 저장 · 전쟁 판 걸음 · 길 찾기 저장 자리)', short(P)]);
+      '① 실제 require — 손잡이 없음 · `\'\'` · `\'1\'` = 여섯 술어 다 켬 · `\'0\'` = 여섯 술어 다 끔(도적 층 · 마을 도적 문 · 마을 전쟁 저장 · 전쟁 판 걸음 · 길 찾기 저장 자리)', short(P)]);
   }
   // ② `'0'` = 옛 코드 바이트
   if (!bait) {
