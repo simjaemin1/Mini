@@ -2,6 +2,7 @@
 // @regress
 // @bait 2
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게
 // === scripts/test-t1565-fire-fuel.js — T1565 플레이어의 불도 땔감을 먹는다: 넣은 만큼 타고 다 타면 꺼진다 · 불 곁 따뜻함은 거리에 따라 이어서 ===
 //   손잡이 `T1565_FIRE_FUEL`(끔 기본 · `'1'` 만 켬). 판(일꾼)마다 새 모듈 캐시 · 손잡이 · 미끼는 자식 프로세스 env 로(규약 ⑨). 날짜 · 벽시계는 박지 않는다(게임 날은 일꾼이 주입).
 //   ⓐ 넣은 만큼 타고 꺼진다 — 꺼지는 때 = 하루치 시드 + 넣은 통나무 한 개를 그날그날 식(econ `t1518FuelPC` × 한랭 `coldStressAt`)으로 곧게 태운 때(독립 적분과 같다)
