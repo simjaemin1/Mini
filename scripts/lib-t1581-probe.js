@@ -113,7 +113,7 @@ H.life = (npc) => {
 };
 function discKeys(F, cx, cy) {
   const R = F.CFG.DRAW_R, out = [];
-  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx * dx + dy * dy <= R * R) out.push((cx + dx) + '_' + (cy + dy));
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx * dx + dy * dy <= R * R) { if (F.T1596_FISH_DAY && F._t1596W && !F._t1596W(cx + dx, cy + dy)) continue; out.push((cx + dx) + '_' + (cy + dy)); }   // ★[T1596] 켬 = 물 칸만(제품이 세는 원판과 같게)
   return out;
 }
 const sOf = (cells, k, K) => { const r = cells.get(k); return r ? r.s : K; };

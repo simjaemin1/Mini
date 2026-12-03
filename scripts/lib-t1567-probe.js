@@ -35,7 +35,7 @@ H.life = (npc) => {
 };
 function discAt(F, x, y) {
   const R = F.CFG.DRAW_R, K = F.CFG.CELL_K, cells = F.fishCells, cx = Math.floor(x / 32), cy = Math.floor(y / 32); let s = 0, n = 0;
-  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > R * R) continue; const r = cells.get((cx + dx) + '_' + (cy + dy)); s += r ? r.s : K; n++; }
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > R * R) continue; if (F.T1596_FISH_DAY && F._t1596W && !F._t1596W(cx + dx, cy + dy)) continue; const r = cells.get((cx + dx) + '_' + (cy + dy)); s += r ? r.s : K; n++; }
   return n ? s / n / K : 1;
 }
 function sample(day) {

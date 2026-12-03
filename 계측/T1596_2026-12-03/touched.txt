@@ -1,0 +1,122 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 55fbc2eaa)
+· 바뀐 코드 파일 6 · 이름 20(물린 것 10 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 17**
+  scripts/lib-t1567-probe.js: discAt lib-t1567-probe
+  scripts/lib-t1581-probe.js: discKeys finalize lib-t1581-probe
+  scripts/lib-t1596-live.js: lib-t1596-live
+  scripts/t1596-table.js: t1596-table
+  server/fishing.js: T1596_FISH_DAY _stockRatioAt0 _t1219Disc _t1219DiscKeys _t1596W _t1596Water diffuse drawStock drawWholeFish drawWholeStock setWaterFn
+  server/zone.js: FISH_TICK_MS T1596_FISH_DAY _t1596GameAt
+· 이름 → 하네스 수: FISH_TICK_MS 7 · T1596_FISH_DAY 1 · _t1219DiscKeys 1 · _t1596W 1 · _t1596Water 1 · diffuse 3 · drawStock 2 · drawWholeFish 2 · drawWholeStock 4 · setWaterFn 1
+· 바뀐 하네스: test-t1596-fish-day.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-fishing.js test-harness-lint.js test-hp-src.js test-lon-day.js test-msy.js test-t1065-tool-gate.js test-t1120-next-tool.js test-t1126-rock-yield.js test-t1146-stone-rule.js test-t1180-produce-defaults.js test-t1186-blade-wear.js test-t1217-margin.js test-t1219-step-fast.js test-t1567-fish-spot.js test-t1596-fish-day.js
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23479 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 507 · 걸음 문 안 281 · 문 밖 226(표 내림 91 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 15초
+  ✓ RC=0
+##### test-fishing.js #####
+  ✓ ★전제 — **마을 노동권 안의 물**을 실제로 찾았다(없으면 이 절이 자명 통과다)  42곳 · 첫 마을 농촌1
+  ✓ ★전제 — 실지도에 뭍과 맞닿은 바다 칸이 충분하다(자명 통과 금지)  300곳
+  ✓ ⑧ⓖ 여름 풀이 겨울 풀보다 넓다(철이 실제로 거른다 — 자명 통과 금지)  여름 7 · 겨울 1
+=== 120건 중 PASS 120 · FAIL 0 ===
+  [소요] 56초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 53초
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1499936 · net 113491 · wildlife 151030
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1919894
+=== 54 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-msy.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ① [자명 통과 금지] 물이 있는 표본이다  물 6400셀 → 80
+  ✓ ③ [자명 통과 금지] 두 판 다 물을 실제로 셌다  legacy 2520 · lab 10085
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 0초
+  ✓ RC=0
+##### test-t1065-tool-gate.js #####
+  ✓ ★[자명 통과 금지] 끔 — 맨손 낚시가 던져진다(종전)  낚싯줄을 던졌습니다. 찌가 흔들리면 Shift+F를 누르십시오.
+  ✓ ★★[자명 통과 금지] 끔 — 같은 자리 맨손 E 는 그 나무를 벤다(나무가 손 닿는 곳에 있다 — 켬의 잔가지 줍기가 건너뛴 결과다)  나무 3→2 · {}
+  ✓ ★★[자명 통과 금지] 끔 — 같은 자리 맨손 E 는 바위를 캔다(자갈 줍기 ③′ 는 켬 판에만)  바위 232→231 · 깎인 0 kg · {"stone":1}
+=== T1065: 통과 43 · 실패 0 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-t1120-next-tool.js #####
+  ✓ ② 한 번 = 문이 열릴 때까지(`_t1065Gate` 통과 갈래가 비운다)
+  ✓ ★★[자명 통과 금지] 끔 — 바위 곁 맨손 E 는 줍기 한 줄뿐(종전 · 이유 0) · 자갈은 같다  1통 · 자갈 1/2
+⑨ 돌연변이 — 고침의 뼈를 걷어 낸 글자면 위 판정이 빨갛다(자명 통과 금지)
+=== T1120: 85건 중 PASS 85 · FAIL 0 ===
+  [소요] 6초
+  ✓ RC=0
+##### test-t1126-rock-yield.js #####
+=== T1126: 52건 중 PASS 52 · FAIL 0 ===
+  [소요] 9초
+  ✓ RC=0
+##### test-t1146-stone-rule.js #####
+=== T1146: 45건 중 PASS 45 · FAIL 0 ===
+  [소요] 7초
+  ✓ RC=0
+##### test-t1180-produce-defaults.js #####
+PASS mutant removing arrival check is caught
+PASS mutant restoring formula production is caught
+PASS mutant restoring per-cell fish fractions is caught
+PASS 23 / FAIL 0
+  [소요] 3초
+  ✓ RC=0
+##### test-t1186-blade-wear.js #####
+=== T1186: 40건 중 PASS 40 · FAIL 0 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-t1217-margin.js #####
+PASS mutant nostop is caught
+PASS mutant nocpue is caught
+PASS mutant norest is caught
+PASS 26 / FAIL 0
+  [소요] 3초
+  ✓ RC=0
+##### test-t1219-step-fast.js #####
+  [소요] 0초
+  ✓ RC=0
+##### test-t1567-fish-spot.js #####
+PASS ⓒ 켬은 자취가 다르다(같은 세계 · 자명 통과 아님)
+PASS 미끼 ① 끔에서 새 갈래를 타는 사본 → "끔 = 종전 줄 그대로(자취)" 빨강
+PASS 미끼 ② 저울에서 걷는 값을 뺀 사본 → "ⓑ 찬 물이 너무 멀면 안 옮긴다" 빨강
+PASS 11 FAIL 0
+  [소요] 2초
+  ✓ RC=0
+##### test-t1596-fish-day.js #####
+PASS 끔 env '' 도 끔
+PASS 미끼 ① 깎기가 물 술어를 안 보는 사본 → "ⓑ①" 만 빨강
+PASS 미끼 ② 번짐 주기를 벽시계 60초로 되돌린 사본 → "ⓐ" · "ⓓ" 빨강
+PASS 13 FAIL 0
+  [소요] 1초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 17: test-body-fields.js test-coll-grid.js test-fishing.js test-harness-lint.js test-hp-src.js test-lon-day.js test-msy.js test-t1065-tool-gate.js test-t1120-next-tool.js test-t1126-rock-yield.js test-t1146-stone-rule.js test-t1180-produce-defaults.js test-t1186-blade-wear.js test-t1217-margin.js test-t1219-step-fast.js test-t1567-fish-spot.js test-t1596-fish-day.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-fishing.js 56 · test-harness-lint.js 53 · test-coll-grid.js 15 · test-t1126-rock-yield.js 9 · test-t1146-stone-rule.js 7 · test-t1120-next-tool.js 6 · test-t1065-tool-gate.js 4 · test-t1186-blade-wear.js 4 · test-t1180-produce-defaults.js 3 · test-t1217-margin.js 3
+  걸린 시간 합: 하네스 166초 · 러너 전체 177초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 17번(앞 판이 남긴 아이 없음)
