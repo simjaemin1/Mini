@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = ff61a02ab · 제품(server sim public lab) = 23afefcde · 시한 600초
+빨강 ○ | test-t1567-fish-spot.js | RC=1 · ✓ 1 · ✗ 11 | FAIL ⓑ 순수 저울 — 가까우면 옮김 · 멀면 0 · 1 px 튀는 자리 0 · 부호 · 단위 무관: /tmp/ocr.772NSB/w/scripts/test-t1567-fish-spot.js
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
