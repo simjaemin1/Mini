@@ -1,0 +1,7 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 23afefcde)
+· 바뀐 코드 파일 2 · 이름 11(물린 것 6 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 27**(@regress 아님 1: test-physical-stone-cycle.js)
+  scripts/lib-act-funnel.js: REACH_R lib-act-funnel observe siteOf
+  server/villages.js: T1567_FISH_SPOT _bodyFirstOn _rngU01 _t1567Pick _t1567Scale _t1567Stat npcLifeTick
+· 이름 → 하네스 수: T1567_FISH_SPOT 1 · _bodyFirstOn 4 · _t1567Pick 1 · lib-act-funnel 1 · npcLifeTick 17 · observe 2
+· 바뀐 하네스: test-t1567-fish-spot.js
+· 돌릴 하네스: test-bandit-all.js test-body-exit.js test-body-fields.js test-build-act.js test-coll-grid.js test-day-deaths.js test-forage-act.js test-harness-lint.js test-headless-parity.js test-hp-src.js test-lon-day.js test-move-soa.js test-physical-stone-cycle.js test-server-market.js test-t1202-produce-live.js test-t1337-wake.js test-t1422-side-work.js test-t1439-call-carry.js test-t1451-farm-side-wood.js test-t1502-funnel.js test-t1503-day-close.js test-t1516-body-first.js test-t1528-body-first.js test-t1567-fish-spot.js test-terr-backfill.js test-villager-stuck.js test-wood-act.js

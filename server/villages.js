@@ -15731,6 +15731,56 @@ function _t1499Hit(W) {
   return (W - 500) / 1000 + W / 1000 * Math.log(1500 / W);
 }
 function _rngU01(npc, c) { return _t340Rng(_pidHash(npc.pid) ^ Math.imul((c.castAt | 0) ^ (c.cx * 73856093) ^ (c.cy * 19349663), 0x9e3779b9))(); }
+// ★★[T1567 · 손잡이 `T1567_FISH_SPOT` 켬만 — 머리 `_t1567Scale`] **어부 몸의 자리 고르기 = 저울.** 생활 틱 어부 갈래가 자리 머묾(`_fishT`)이 끝날 때 부른다.
+//   ⓐ 여기 = 일터(몸이 서서 던지는 물가 · 켬은 자리 = 일터)에서 던질 물 칸(`t312FishTargetAt` — `_t340Try` 가 던질 때 묻는 그 술어) · 그 칸 원판 재고(`_t340Try` 와 같은 갈래 — T1217 켬이면 버킷 곱)
+//      → 입질 기댓값 `F.expectedWaitMs`(플레이어 손맛과 같은 재고 식). 물 칸이 없으면 여기서는 아무것도 안 문다(W_h = ∞).
+//   ⓑ 저기 = 마을 물가 목록(`_lifeJobSites().fisher` · 영토 · 4방에 물 · ≤ 200)의 칸마다 같은 셈 · 걸음 = 일터에서 그 칸까지 곧은 거리 ÷ 존 걸음(`deps.moveSpeed` px/s).
+//      거리 차례로 보고, 걸음 + 가장 짧은 입질(`WAIT_MIN_MS`)이 이미 가장 좋은 값을 넘으면 그 뒤는 안 본다(답 무변 · 셈만 준다).
+//   ⓒ 닿음 = T427 술어(`_t427Reach` — 집에서 닿는 물가 · 길 · 벽 · 사유지 규칙은 그 술어의 것) · 아직(예산)이면 이번엔 머문다(종전 `_pend` 와 같은 결).
+//   ⓓ 옮길 마음 p 를 몸 · 날 · 그 순간 씨 굴림 하나로(`_t340Rng` — 이 갈래 안에서만 · p = 0 이면 안 굴린다). 옮기면 일터(`_workSite`)도 그 칸으로 —
+//      130 px 출근 문이 몸을 옛 앵커로 끌어가지 않게(일터 = 몸이 일하는 그 물가). 머물면 그 자리 그대로(종전처럼 이웃 칸을 돌지 않는다).
+//   ⚠자리 머묾 길이(9 ~ 17초 · 판 자 ÷ t1295S)는 종전 줄 그대로 — 다시 저울에 올리는 박자다.
+function _t1567Pick(vil, npc, sites, ws, h, day, now) {
+  _t1567Stat.q++;
+  const F = _fishingMod(), dp = state.deps;
+  const stay = () => { npc._fishSpotX = ws.x; npc._fishSpotY = ws.y; _t1567Stat.stay++; };   // 켬 = 자리 = 일터(옮길 때 둘을 같이 옮긴다)
+  if (!F || !dp || typeof dp.t312FishTargetAt !== 'function') { stay(); return; }
+  const spotFn = T677_LIFE_SCAN ? (x, y) => _t677Spot(F, Math.floor(x / SZ), Math.floor(y / SZ)) : undefined;
+  const waitAt = (tg) => {
+    if (!tg || !tg.sp || !tg.sp.water) return Infinity;
+    const cx = Math.floor(tg.x / SZ), cy = Math.floor(tg.y / SZ);
+    let s01 = 1;
+    try { s01 = _t1217On() ? _t1217Stock01(F, cx, cy, now) : F.stockRatioAt(cx, cy, now); } catch (e) { s01 = 1; }
+    return F.expectedWaitMs(tg.sp, s01);
+  };
+  let M = vil._t1567T; if (!M || M.day !== day) M = vil._t1567T = { day, m: new Map() };   // 물가 칸 → 던질 물 칸(지형만의 함수 · 하루 기억)
+  const tgOf = (x, y) => { const k = Math.floor(x / SZ) * 65536 + Math.floor(y / SZ); let tg = M.m.get(k); if (tg === undefined) { tg = dp.t312FishTargetAt({ x, y }, spotFn) || null; M.m.set(k, tg); } return tg; };
+  const wHere = waitAt(tgOf(ws.x, ws.y));   // 여기 = 일터(몸이 서서 던지는 물가)
+  const v = (+dp.moveSpeed || 0) / 1000;   // px/ms — 몸 배회 = 플레이어 걸음(T888 켬 기본) · 판 자 배율(t1295S)은 걸음과 기다림을 같이 나눠 저울에서 지워진다
+  const wMin = (F.CFG && F.CFG.WAIT_MIN_MS) || 0;
+  if (!(v > 0) || !(wHere > wMin)) { stay(); return; }
+  const ord = [];
+  for (const q of (sites || [])) { const d = Math.hypot(q.x - ws.x, q.y - ws.y); if (d / v + wMin < wHere) ord.push({ q, d }); }
+  ord.sort((a, b) => a.d - b.d);
+  //   거리 차례로 — 지금까지 가장 좋은 닿는 후보(bt)보다 나은 칸만 닿음을 묻는다(같은 값이면 가까운 쪽 · 묻는 칸은 하루 기억이라 되묻기 0)
+  let bt = Infinity, pick = null;
+  for (const o of ord) {
+    if (o.d / v + wMin >= Math.min(bt, wHere)) break;
+    const w = waitAt(tgOf(o.q.x, o.q.y)); if (w === Infinity) continue;
+    const t = o.d / v + w; if (!(t < wHere) || !(t < bt)) continue;
+    _t1567Stat.cand++;
+    if (_t427On()) { const r = _t427Reach(vil, npc, o.q.x, o.q.y, day, dp.decBudgetOver); if (r === null) { _t1567Stat.pend++; stay(); return; } if (!r) continue; }
+    bt = t; pick = { q: o.q, d: o.d, w };
+  }
+  const sc = pick ? _t1567Scale(wHere, [pick], v) : { p: 0, j: -1 };
+  if (!(sc.p > 0)) { stay(); return; }
+  const u = _t340Rng(h ^ Math.imul(day, 0x85ebca6b) ^ Math.imul((now / 1000) | 0, 0x9e3779b9))();
+  if (!(u < sc.p)) { stay(); return; }
+  npc._fishSpotX = pick.q.x; npc._fishSpotY = pick.q.y;
+  npc._workSite = { x: pick.q.x, y: pick.q.y, day };
+  npc._t340 = null;   // 자리를 옮겼다 = 걸린 던짐은 안 물린다(`_t340Try` 의 자리 문과 같은 뜻 · 다음 던짐은 새 자리에서)
+  _t1567Stat.move++;
+}
 // ★★[T316] **관측 창구** — `/perf` 가 그대로 내준다(회계 아님 · 손잡이가 꺼져 있으면 null).
 //   이 자가 없으면 §3(세계 위 자)이 "걷는 어부가 몇이냐 · 첫날 합이 수식과 같으냐"를 **소스에만** 물을 수 있다.
 //   T284 문법 그대로 — 하네스는 세계에 묻는다.
@@ -15906,6 +15956,23 @@ function _t1528Parse(s) {
   return Object.keys(o).length ? o : null;
 }
 function _bodyFirstOn(job) { return (job === 'lumberjack' && T1516_BODY_FIRST) || !!(T1528_BODY_FIRST && T1528_BODY_FIRST[job]); }
+// T1567 (OFF by default · `T1567_FISH_SPOT=1` only): a fisher body chooses where to stand by weighing, not by the 128 px fence.
+//   One more cast here costs W_h (expected wait to a bite, ms) · going to bank j costs T_j + W_j (walk ms + wait there).
+//   Bite expectation = `fishing.expectedWaitMs(spot, stock ratio)` — the player's own stock rule (CPUE ∝ stock) · walk value = this body's
+//   fishing earnings at this moment (1 / W_h fish per ms — the opportunity cost of walking time). Move mind p = max(0, 1 − (T_j + W_j) / W_h)
+//   = the share of j's catch left after paying the walk · continuous in distance · no new numbers · design `설계/설계_T1567_어부자리저울.md`.
+//   OFF = the old rotate-among-near lines run unchanged (no RNG draw · no new field).
+const T1567_FISH_SPOT = process.env.T1567_FISH_SPOT === '1';
+const _t1567Stat = { q: 0, move: 0, stay: 0, pend: 0, cand: 0 };   // 계측 전용
+//   순수 저울(하네스가 부른다): wHere = 여기 입질 기댓값(ms · 물 없음 = Infinity) · cands = [{ d: 걸음 거리, w: 그 자리 입질 기댓값 }] · v = 걸음 빠르기(거리 ÷ 시간 — d 와 같은 자)
+//   → { p: 옮길 마음(0 ~ 1), j: 가장 빨리 다음 한 마리에 닿는 후보(같으면 앞 차례) · 옮길 것 없으면 -1 }
+function _t1567Scale(wHere, cands, v) {
+  if (!(v > 0) || !(wHere > 0)) return { p: 0, j: -1 };
+  let j = -1, bt = Infinity;
+  for (let i = 0; i < cands.length; i++) { const c = cands[i], t = c.d / v + c.w; if (t < bt) { bt = t; j = i; } }
+  const p = j < 0 || !(bt < wHere) ? 0 : (wHere === Infinity ? 1 : 1 - bt / wHere);
+  return { p, j: p > 0 ? j : -1 };
+}
 function _t1528FishHeld(vil) {
   const _pl = state.deps.players; let u = 0;
   if (_pl) for (const pid of (vil.npcPids || [])) { const p = _pl.get(pid); if (p && p._t312U > 0) u += p._t312U; }
@@ -24169,7 +24236,10 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     //     ⇒ 자리는 **물가 셀 목록(bank)** 에서만 고른다. bank 는 영토 셀이라 정의상 뭍이다.
     //   ★체류는 **시간만** 센다 — 1차 수리에서 "도착하면 다시 뽑기"를 넣었더니 도착 즉시 새 자리를 골라
     //     3초 간격 표본에서 목표가 48% 나 바뀌었다(원래 100%). 낚시는 드리우고 **기다리는** 일이다.
-    if (npc._fishSpotX == null || !npc._fishT || now >= npc._fishT) {
+    if (T1567_FISH_SPOT && _lifeEcon().fishActOn(vil.econ) && (npc._fishSpotX == null || !npc._fishT || now >= npc._fishT)) {   // ★[T1567] 켬 = 저울(`_t1567Pick`) · 끔 = 아래 종전 줄 그대로
+      _t1567Pick(vil, npc, sites, ws, h, day, now);
+      npc._fishT = now + (9000 + (h % 5) * 2000) / t1295S(npc);   // 종전 머묾 박자 그대로(다시 저울에 올리는 때)
+    } else if (npc._fishSpotX == null || !npc._fishT || now >= npc._fishT) {
       // 앵커 주변 4셀(128px) 안의 물가 셀 중 하나 — 없으면 앵커 그 자리(물가 셀 중심이라 항상 뭍)
       const near = [];
       for (const s of sites) { if (Math.abs(s.x - ws.x) <= 128 && Math.abs(s.y - ws.y) <= 128) near.push(s); if (near.length >= 12) break; }
@@ -26040,6 +26110,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
       buildDay: (vil) => _t400BuildDay(vil), headlessDay: (vil) => _lifeHeadlessDay(vil), advance: (vil) => _lifeAdvanceSite(vil),
       perLoad: (it) => _t400PerLoad(it), treesPerLoad: (u) => _t341TreesPerLoad(u), tripsPerDay: (vil, d) => _t341TripsPerDay(vil, d, 1),
       get LIFE_CREW() { return LIFE_CREW; }, get LIFE_STAGE_PDAY() { return LIFE_STAGE_PDAY; } },
+    _t1567Probe: { scale: _t1567Scale, pick: (vil, npc, sites, ws, h, day, now) => _t1567Pick(vil, npc, sites, ws, h, day, now), stat: () => Object.assign({ on: T1567_FISH_SPOT }, _t1567Stat) },   // ★[T1567] 어부 자리 저울 — 하네스가 그 함수를 부른다(사본 0)
     _t374Probe: { setDeps: (d) => { const k = state.deps; state.deps = d; return k; }, done: (vil, job) => _t374Done(vil, job), held: (vil, items) => _t374Held(vil, items) },
     // ★[T475] 마을별 걷는 목록 · 두 시계 한 줄 — 같은 규약(최소 주입구 하나 · 정본 함수를 그대로 부른다 · 하네스가 목록을 다시 짜면 그게 사본이다).
     _t475Probe: { setDeps: (d) => { const k = state.deps; state.deps = d; return k; }, scan: (vil, day) => _t347Scan(vil, day), plant: (vil) => _t347PlantList(vil),
