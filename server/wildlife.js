@@ -1425,7 +1425,7 @@ function _t1393Tick(now) {
     // 보는 사람 활성 청크 안의 깬 몸 = 존 몹 그림자(종전 블록 판 동기 그대로)
     if (act.size) { const liveSet = new Set(); for (const lm of s.mobs) { if (lm.st === 'dead' && !lm._shadow) continue; if (on(lm.px * 32, lm.py * 32)) _syncLab(lm, liveSet, s.mobs); else if (lm._shadow) _dropShadow(lm); } }
     // 사냥꾼 몸에 자리 · 배속 · 라벨 · 다침
-    for (const a of ags) {
+    for (const a of (T1594 ? [...F.ag] : ags)) {   // ★[T1594] 판에서 죽은 대리는 랩 `reapDead` 가 이 걸음에 `s.agents` 에서 이미 뺐다 — 판 명부(F.ag)로 돌아야 치사타가 몸(`damagePlayer`)에 닿는다(끔 = 종전 줄 — 그래서 HP 10 에서 멈췄다)
       const rp = a._real; if (!rp) continue;
       if (a.state === 'work' && a._own) { own++; if (H.t1393Put) { H.t1393Put(rp, a.px * 32, a.py * 32); _t1393St.put++; } rp._huntSpd = a._hold ? 0.02 : (a.sneak ? 0.5 : ((a.action === '추적' || a.action === '회수') ? 2 : 1.25)); if (a.action && rp._lifeAct !== a.action) { rp._lifeAct = a.action; rp._lifeActAt = Date.now(); } }
       const d = a._hp0 - a.hp;
