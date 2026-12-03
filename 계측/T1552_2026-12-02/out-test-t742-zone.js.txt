@@ -1,0 +1,33 @@
+
+=== T742 존 · 모듈 메모리 영속 ===
+  ✓ ① 끔(`=0`) — 거는 문 무동작 · 이름 0  [false,0,false]
+  ✓ ② 켬 — 도적 주사위 차례가 걸린다  vil.t1382Rt,vil.t719,world.warSeq,world.warStats,villages.fertBox,villages.wfBox,bandits.bTick
+  ✓ ② 메타 이름표 칸에 둘 다 실린다  vil.t1382Rt,vil.t719,world.warSeq,world.warStats,villages.fertBox,villages.wfBox,bandits.bTick,t.fruit
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — vil.t1382Rt
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — vil.t719
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — world.warSeq
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — world.warStats
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — villages.fertBox
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — villages.wfBox
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — bandits.bTick
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — t.fruit
+  ✓ ② 되돌림 — Map 차례 · 값 그대로(재기동 = 딴 열매가 다시 달리지 않는다)
+  ✓ ③ 아직 안 걸린 이름은 저장이 와도 읽은 그대로 다시 싣는다
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — t.late
+  ✓ ③ 걸리는 순간 넣고 기다림에서 지운다
+  ✓ ④ 켬 — 비옥도 상자 · 물거리 상자가 걸린다
+  ✓ ④ 메타 이름표 칸에 상자가 실린다(EDT 값은 안 싣는다)  [[964,1864,62],{"77":[0,0,20,20]}]
+  ✓ ④ 상자 표는 안 세는 칸(마을 칸 해시 무변)
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — vil.t1382Rt
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — vil.t719
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — world.warSeq
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — world.warStats
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — villages.fertBox
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — villages.wfBox
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — bandits.bTick
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — t.fruit
+[null] 🏘️ [T742] 모듈 메모리 되돌림 — t.late
+  ✓ ④ 되돌림 — 비옥도 장을 같은 상자로 다시 깐다  [[964,1864,62]]
+  ✓ ④ 되돌림 — 물거리 EDT 를 묵은 상자로 다시 만든다(칸 10201 다 같음)
+
+=== 11건 중 PASS 11 · FAIL 0 ===

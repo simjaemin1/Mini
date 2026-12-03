@@ -1,0 +1,74 @@
+##### test-t1382-resume-body.js #####
+  ✓ [미끼] 바꾼 자리 1 — 길 닳음 줄(zone.t1382Roads)을 뺀 사본은 ⓑ 의 길만 빨강(몹 · ⓐ 의 pid 초록)  뺀 자리 1 · 길 칸 A 63874 · B 72788 · 갈림 17858 · A 에만 1108 · B 에만 10022 · 길 빨강 · 몹 초록 · pid 초록
+
+=== T1382 결과: 6 통과 · 0 실패 ===
+  RC=0
+##### test-t1404-bandit-live.js #####
+  ✓ 미끼 ㉢ — 몸 없는 단원도 몸으로 세는 사본(T1184 그대로) → 빨강 줄이 꼭 {①c}  바꾼 자리 1 · 빨강 {①c}
+
+=== 20/20 통과 ===
+  RC=0
+##### test-t1431-raid-battle.js #####
+  ✓ 미끼 — 버린 짐이 사라지는 사본 → 빨강 줄이 꼭 {②a, ②d}  바꾼 자리 1 · 빨강 {②a, ②d}
+
+=== 18/18 통과 ===
+  RC=0
+##### test-t1438-decay.js #####
+  ✓ 미끼 ㉤ NPC 집만 안 낡는 사본 → ③a 빨강 · 30날 지붕 1 — 바꾼 자리 1 · {"house":{"roof":1,"frame":1},"gran":{"body":0.9948889144698976}}
+
+결과: 24 통과 · 0 실패
+  RC=0
+##### test-t1454-slow.js #####
+  ✓ 미끼 무너진 움집을 안 세는 사본 → ②h4 빨강 — 바꾼 자리 1
+
+결과: 28 통과 · 0 실패
+  RC=0
+##### test-t1459-raid-ground.js #####
+  ✓ 미끼 — 죽은 사람의 짐이 사라지는 사본 → 빨강 줄이 꼭 {④}  바꾼 자리 1 · 빨강 {④}
+
+=== 20/20 통과 ===
+  RC=0
+##### test-t1544-bandit-restore.js #####
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.5
+  RC=1
+##### test-t1552-save-on.js #####
+  ✓ 미끼 — `'0'` 인데 전쟁 저장 칸이 실려 옛 바이트와 다른 사본 → 빨강 줄이 꼭 {②a}  바꾼 자리 1 · 빨강 {②a}
+
+=== 8/8 통과 ===
+  RC=0
+##### test-t742-zone.js #####
+  ✓ ④ 되돌림 — 물거리 EDT 를 묵은 상자로 다시 만든다(칸 10201 다 같음)
+
+=== 11건 중 PASS 11 · FAIL 0 ===
+  RC=0
+##### test-war-nosnap.js #####
+  ✓ ⓖ 끔 + 손잡이 — 마감 시간 예산이 걸음마다 끊어도 그날 걸음 수가 같다(남은 몫은 몸에 남는다)  틱 10 · 끊김 290 · 걸음 300
+
+=== 결과: 62 PASS / 0 FAIL ===
+  RC=0
+##### test-war-snapshot-contract.js #####
+T1517 formal contracts 13/13
+(node:2431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  RC=0
+##### test-war-snapshot-corners.js #####
+✓ detached corpse body is restored with its exit and WeakMap records
+✓ 미끼 · 바꾼 자리: unregistered human/den/cross-zone callbacks must be rejected
+WAR_SNAP corners 4/4
+  RC=0
+##### test-war-snapshot-data.js #####
+✓ normal donation row-save advances the same complete war checkpoint
+✓ cold boot reconstructs every saved body above the visibility cap without spawn/RNG draws
+WAR_SNAP data contracts 15/15
+  RC=0
+##### test-war-snapshot.js #####
+✓ WAR_SNAP native phase matrix 24/24; immediate and 10 daily fingerprints equal. /tmp/dmh-war_snapshot-2611-RVD6W5
+  RC=0
+##### test-war-world.js #####
+  ✓ ⓖ 교전 훅 오류 0(war-core 정산 폴백 0)  engageErr=0
+
+결과: 191 통과 / 0 실패
+  RC=0
+done

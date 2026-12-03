@@ -1,0 +1,200 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 41041c8d1)
+· 바뀐 코드 파일 4 · 이름 4(물린 것 3 · 흔한 이름 뺌 0) · 바뀐 하네스 0 · 규약 다섯 · **돌릴 하네스 300**(@regress 아님 6: e2e-first30.js e2e-xzone-caravan.js test-physical-stone-cycle.js test-physical-stone-return.js test-sbc-blind.js test-t1245-seeds.js)
+  server/bandits.js: T1544_BANDIT_SAVE
+  server/villages.js: T1517_WAR_SNAP T1544_BANDIT_SAVE
+  server/war-live.js: T1517_WAR_SNAP createWarLive
+  sim/path-core.js: T1517_WAR_SNAP _snapshotOn
+· 이름 → 하네스 수: T1517_WAR_SNAP 5 · T1544_BANDIT_SAVE 1 · createWarLive 17
+· ★기본값을 뒤집은 손잡이 → 그 파일을 싣고 손잡이를 안 주는 하네스: T1544_BANDIT_SAVE(bandits.js) 25 · T1544_BANDIT_SAVE(villages.js) 291 · T1517_WAR_SNAP(villages.js) 287 · T1517_WAR_SNAP(war-live.js) 18 · T1517_WAR_SNAP(path-core.js) 10
+· 돌릴 하네스: e2e-first30.js e2e-onboarding.js e2e-rooms.js e2e-xzone-caravan.js test-alloy.js test-arms-body.js test-assault-miss.js test-audio.js test-bandit-all.js test-bandit-body.js test-bandit-camp.js test-bandit-walk.js test-battle-fast.js test-body-exit.js test-body-fields.js test-body-seed-other.js test-body-seed-restart.js test-bridge-act.js test-build-act.js test-building-anchor.js test-calendar.js test-cand-walk.js test-car-fast.js test-cell-memo.js test-coll-grid.js test-craft.js test-crop-cal.js test-crops.js test-deforest-game.js test-distmatrix.js test-ditch.js test-doors.js test-drop-kg.js test-dusk-stamp.js test-econ-fast.js test-econ-fieldyield.js test-events.js test-farm-act.js test-farm-life.js test-farm-metrics.js test-fell-loot.js test-fish-act.js test-fishing.js test-food-sick.js test-forage-act.js test-frontier-iron.js test-game-meat.js test-gap-ruler.js test-granary-add.js test-granary-age.js test-granary-haul.js test-granary-rot.js test-guest-identity.js test-harness-lint.js test-headless-parity.js test-hp-src.js test-hunt-port.js test-hunt-vis.js test-icons.js test-lab-army-morale.js test-lab-happywork.js test-lab-hunt.js test-lab-psite.js test-lab-stone.js test-land-elev.js test-local-midnight-window.js test-local-midnight.js test-lon-day.js test-loot-body.js test-membership.js test-moment-lot.js test-move-soa.js test-msy.js test-newcomers.js test-nippon-boot.js test-npc-clothes.js test-npc-hp-door.js test-onboarding.js test-one-clock.js test-one-decay.js test-oremix.js test-path-core.js test-physical-stone-cycle.js test-physical-stone-return.js test-psite-server.js test-recut.js test-redeploy.js test-region-profiles.js test-regrow-block.js test-regrow.js test-relic.js test-resume-one.js test-return-resume.js test-road-day.js test-route-persist.js test-route-sig.js test-salt.js test-sbc-blind.js test-seam-walk.js test-server-market.js test-shelter.js test-site-memo.js test-sortie-miss.js test-streams.js test-t1001-econ-day.js test-t1013-band-day.js test-t1019-untrap.js test-t1034-caravan-keep.js test-t1043-gate-house.js test-t1044-scram-walk.js test-t1060-scram-hold.js test-t1063-terr-draw.js test-t1080-road-life.js test-t1085-assign-job.js test-t1087-crew-cap.js test-t1089-ret-walk.js test-t1093-shelter-roof.js test-t1094-arms-trip.js test-t1094-carry-cap.js test-t1095-mine-demand.js test-t1107-regrow.js test-t1113-low-happy.js test-t1126-rock-yield.js test-t1128-kcal-tidy.js test-t1132-hall-view.js test-t1133-bag-persist.js test-t1135-fuel-eq.js test-t1143-no-dissolve.js test-t1144-life-event.js test-t1146-stone-rule.js test-t1147-emig-pick.js test-t1148-fuel-job.js test-t1159-home-n.js test-t1161-two-prices.js test-t1166-npc-lot-persist.js test-t1167-war-persist.js test-t1168-sortie-ammo.js test-t1170-route-audit.js test-t1179-crop-season.js test-t1180-produce-defaults.js test-t1181-build-defaults.js test-t1182-caravan-body.js test-t1183-physical-war.js test-t1183-surrender-loss.js test-t1184-war-owner.js test-t1187-names.js test-t1188-ore-split.js test-t1192-fish-species.js test-t1195-hunt-real.js test-t1196-artisan.js test-t1197-meal-body.js test-t1198-birth-body.js test-t1202-produce-live.js test-t1205-happy.js test-t1207-terr-real.js test-t1212-farm-clock.js test-t1213-terr-supply.js test-t1214-step-fast.js test-t1215-field-area.js test-t1217-margin.js test-t1218-fish-canon.js test-t1219-step-fast.js test-t1221-farm-labor.js test-t1224-econ-farm.js test-t1225-fish-capital.js test-t1226-job-flex.js test-t1229-field-grow.js test-t1238-terr-v2.js test-t1243-farm-on.js test-t1245-seeds.js test-t1257-seed-handoff.js test-t1259-wood-cap.js test-t1260-food-reads.js test-t1266-ore-body.js test-t1268-econ-clock.js test-t1273-clock-rest.js test-t1278-perf.js test-t1290-perf.js test-t1292-t952-axis.js test-t1292-xz-esc.js test-t1292-xz-hide.js test-t1306-migrate-food.js test-t1315-war-corpse.js test-t1321-xz-keep.js test-t1322-prefilter.js test-t1324-xz-migrate.js test-t1330-war-path.js test-t1331-beast-body.js test-t1334-bundle.js test-t1336-crop-eq.js test-t1337-wake.js test-t1338-war-tick.js test-t1341-own-house.js test-t1342-gate-home.js test-t1345-body-day.js test-t1349-war-stall.js test-t1351-mine-clock.js test-t1352-xz-news.js test-t1353-onb-on-prep.js test-t1358-terr-stake.js test-t1359-hunt-body.js test-t1365-work.js test-t1368-onb-newbie.js test-t1376-tick-fail.js test-t1381-walk-heap.js test-t1388-farm-gap.js test-t1391-unhappy-bandit.js test-t1393-hunt-chase.js test-t1399-tok.js test-t1401-walk-map.js test-t1404-bandit-live.js test-t1405-leave-rare.js test-t1408-farm-4000.js test-t1415-wakeq.js test-t1416-hunt-body2.js test-t1419-food-need.js test-t1422-side-work.js test-t1423-block-react.js test-t1429-hunt-body3.js test-t1431-raid-battle.js test-t1432-npc-death.js test-t1433-terr-rows.js test-t1437-food-buffer.js test-t1438-decay.js test-t1439-call-carry.js test-t1440-road-rule.js test-t1441-passage.js test-t1441-village-rules.js test-t1444-side-rest.js test-t1445-boot-flood.js test-t1447-grudge.js test-t1448-road-grid.js test-t1451-farm-side-wood.js test-t1452-food-ahead.js test-t1455-bridge-decay.js test-t1459-raid-ground.js test-t1460-den-land.js test-t1461-beast-unseen.js test-t1466-road-fast.js test-t1468-lab-land.js test-t1469-den-move.js test-t1470-road-pin.js test-t1471-land-fit.js test-t1471-map-gate.js test-t1490-near-now.js test-t1492-road-slice.js test-t1494-grudge-ui.js test-t1495-beast-why.js test-t1497-lab-map.js test-t1502-funnel.js test-t1503-day-close.js test-t1516-body-first.js test-t1518-fuel-cold.js test-t1519-bridge-share.js test-t1520-anyone.js test-t1520-punish-flow.js test-t1527-route-keep.js test-t1528-body-first.js test-t1529-road-drop.js test-t1533-loot-tools.js test-t1535-trace.js test-t1544-bandit-restore.js test-t740-side.js test-t742-zone.js test-t762-sync.js test-t766-dissolve.js test-t772-leg.js test-t807-quote-exec.js test-t835-quote-weight.js test-t860-catch-dry.js test-t877-dry-fix.js test-t941-ruler.js test-t958-house-real.js test-t965-want-start.js test-t976-want-capped.js test-t986-bandit-day.js test-t988-trade-words.js test-t995-dry-dance.js test-t999-trade-cap.js test-terr-backfill.js test-terr-overlap.js test-terr-persist.js test-terrain-memo.js test-trade.js test-trees.js test-vil-fast.js test-village-boot-mem.js test-village-found.js test-village-label.js test-villager-stuck.js test-war-nosnap.js test-war-snapshot-contract.js test-war-snapshot-corners.js test-war-snapshot-data.js test-war-snapshot.js test-war-world.js test-wild-door.js test-winter.js test-wood-act.js test-wood-step1.js
+  [나란히] -j 2 · 300개 · 혼자 돌 것 2개 먼저 차례로 · 고정 포트 쥔 하네스는 같은 포트끼리 차례로
+##### test-resume-one.js #####
+=== 12 통과 / 0 실패 ===
+  ✓ [상황 · 자명 통과 금지] 끔: 빈 쌍이 둘 이상 줄에 서서 교역로 일을 서로 버렸다  첫 기다림 53 · 버림 48495 · 일 시작 48495
+  ✓ 켬: 몸을 세웠고(자리 잡음) 빈 쌍을 실제로 미뤘다(자명 통과 금지 — 켬 줄이 돈다)  자리 59 · 잃음 0 · 미룸 16912
+=== 12 통과 / 0 실패 ===
+  [소요] 198초
+  ✓ RC=0
+##### test-route-persist.js #####
+=== 59 통과 / 0 실패 ===
+  ✓ ⑦ [상황] 데우는 동안 A* 가 실제로 돌았다(자명 통과 금지)  한 걸음 최대 347ms
+  ✓ ⑧ [상황] 예산 1노드가 실제로 잘게 쪼갰다 — 한 번에 끝났으면 자명 통과다  한 쌍 최대 293922조각 · 합 25055521조각
+  ✓ ⑨ [상황] 재개형으로 판 길이 실제로 있다(자명 통과 금지)  1247쌍
+=== 59 통과 / 0 실패 ===
+  [소요] 490초
+  ✓ RC=0
+##### test-alloy.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-arms-body.js #####
+=== 결과: 29 PASS / 0 FAIL ===
+=== 결과: 29 PASS / 0 FAIL ===
+  [소요] 1초
+  ✓ RC=0
+##### test-assault-miss.js #####
+=== 결과: 21 PASS / 0 FAIL ===
+=== 결과: 21 PASS / 0 FAIL ===
+  [소요] 0초
+  ✓ RC=0
+##### test-audio.js #####
+⑥ ★이 하네스가 실패할 줄 아는가 — 픽스처로 일부러 깨뜨린다
+  ✓ ⑮g2 자명 통과 금지 — 같은 자가 박힌 이름(`fish_state`)은 잡는다
+  ✓ ⑱a2 자명 통과 금지 — 같은 술어에 `axe` 반경 0(종전 표)을 먹이면 **그 키 하나**를 잡는다  axe
+  ✓ ⑱a4 자명 통과 금지 — 종전 `downed_b` 반경 0 을 먹이면 ⑱a3 은 **그 하나**를 잡고 ⑱a(자리 표만)는 못 잡는다  downed_b
+=== PASS 208 / FAIL 0 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-bandit-all.js #####
+  ✗ ⓐ 명시적 `'0'` = 종전 끔 — 판 결과 JSON 바이트 같음(몸 · 저장 줄 · 로그)  4119B
+결과: FAIL (31 통과 · 1 실패)
+결과: FAIL (31 통과 · 1 실패)
+  [소요] 2초
+  ✗ RC=1 · 결과줄 35개 → **실패로 센다**
+##### test-bandit-body.js #####
+결과: PASS (65 통과 · 0 실패)
+결과: PASS (65 통과 · 0 실패)
+  [소요] 3초
+  ✓ RC=0
+##### test-bandit-camp.js #####
+결과: PASS (35 통과 · 0 실패)
+결과: PASS (35 통과 · 0 실패)
+  [소요] 3초
+  ✓ RC=0
+##### test-bandit-walk.js #####
+결과: PASS (37 통과 · 0 실패)
+결과: PASS (37 통과 · 0 실패)
+  [소요] 4초
+  ✓ RC=0
+##### test-battle-fast.js #####
+=== 결과: 25 PASS / 0 FAIL ===
+  ✓ [자명 통과 금지] 끔 — 핸들 · 교전 병사 6 이 다 사전 모드 · 대형 병사는 둘째부터 사전(첫 몸만 새 길을 낸다 — `TransitionToDifferentAccessor`)  빠른 꼴 0 · 0/6 · 1/6
+=== 결과: 25 PASS / 0 FAIL ===
+  [소요] 1초
+  ✓ RC=0
+##### test-body-exit.js #####
+=== 49건 중 PASS 49 · FAIL 0 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23300 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 507 · 걸음 문 안 281 · 문 밖 226(표 내림 91 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-body-seed-other.js #####
+=== 결과: 11 PASS / 0 FAIL ===
+=== 결과: 11 PASS / 0 FAIL ===
+  [소요] 0초
+  ✓ RC=0
+##### test-body-seed-restart.js #####
+=== 16 통과 / 0 실패 ===
+  ✓ ④ ★자명 통과 아님 — 같은 판을 T822 열쇠(`pid`)로 셌다면 겹쳤을 짝(같은 마을 · 되살린 몸의 옛 번호 = 새 몸 번호)  5 짝
+=== 16 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-bridge-act.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 5개 지움(6 MB)
+  [소요] 6초
+  ✓ RC=0
+##### test-build-act.js #####
+  ✓ ④ [전제] 판 안에서 집이 실제로 선다(0 이면 아래가 자명 통과다)  집 3·0·6
+  [소요] 3초
+  ✓ RC=0
+##### test-building-anchor.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-calendar.js #####
+  ✓ (상황) 경계를 실제로 찾았다 — 0개면 아래가 자명 통과다  7개
+=== 48건 중 PASS 48 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-cand-walk.js #####
+=== 46건 중 PASS 46 · FAIL 0 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-car-fast.js #####
+=== 11 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — 끔 판 캐러밴은 부팅 복원 직후 전부 사전 모드(종전)  59/59
+=== 11 통과 / 0 실패 ===
+  [소요] 140초
+  ✓ RC=0
+##### test-cell-memo.js #####
+=== 6 통과 / 0 실패 ===
+  ✓ ★미끼 — 날을 열쇠에서 뺀 사본은 끔과 갈린다(위 같음은 자명 통과가 아니다)  52cbe8c9a5bc2e17 / 6fa587a603a0a3c5
+=== 6 통과 / 0 실패 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 10초
+  ✓ RC=0
+##### test-craft.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 2개 지움(3 MB)
+[hanbando] central save 실패 (tc_a): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_a): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_b): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_b): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_c): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_c): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+  ✓ ★★② **대조 — 좋은 재료가 더 좋은 물건을 낸다**(자명 통과 금지)  돌 0.24 < 청동 0.4 (등급 0.6 vs 1)
+  ✓ ★⑦ 자명 통과 금지 — 그 도장은 **올린 때가 아니다**(적어도 굽는 시간만큼 뒤다 · 문턱은 조리법의 수)  652ms ≥ 조리 400ms
+=== 38건 중 PASS 38 · FAIL 0 ===
+  [소요] 8초
+  ✓ RC=0
+##### test-crop-cal.js #####
+=== 결과: 86 PASS / 0 FAIL ===
+  ✓ ⑪ⓖ 전쟁실험실.html: [자명 통과 금지] 세 자리 문을 뺀 사본 — 보리 겨울 일감 3 · 감점 0.00 · 병 1 ⇒ ⓑ 가 빨개진다
+  ✓ ⑪ⓚ+ 전쟁실험실.html: [추가안] 하루 메모 — 같은 날 다섯 칸 섞어 두 번씩 2600번 물어도 서버 셈 그대로 · [자명 통과 금지] 열쇠에서 파종일을 뺀 사본은 278번 갈린다
+  ✓ ⑪ⓜ 전쟁실험실.html: [자명 통과 금지] 세 자리를 종전 비율로 되돌린 사본 — 밀 가을 일감 1 · 봄 둘째 날 일감 1 · 감점 0.05 ⇒ ⓘ · ⓙ 가 빨개진다
+=== 결과: 86 PASS / 0 FAIL ===
+  [소요] 1초
+  ✓ RC=0
+##### test-crops.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 2개 지움(3 MB)
+=== 결과: 170 PASS / 0 FAIL ===
+  · [상황] T91 이 내던 마늘 수확일은 겨울 문턱(11월 말)이었다(자명 통과 금지)  게임일 285 · 12월
+  ✓ ★⑬ⓑ 그리고 하루 뒤엔 안 익어 있다(자명 통과 금지)
+  ✓ ★⑬ⓒ 중간은 1~2 (자명 통과 금지)  단계 1
+=== 결과: 170 PASS / 0 FAIL ===
+  [소요] 2초
+  ✓ RC=0
+##### test-deforest-game.js #####
+  ✓ [상황] 장부를 다 지었다 · 끔 판 개발 자리 둘레에 장부 셀이 있다(집 · 집터 · 곳간 · 곳간 착공 · 밭 셋) — 아래가 자명 통과가 아니다  끔 {"house":65,"site":65,"gran":9,"granPend":9} · 밭 true/true/true
+=== 17건 중 PASS 17 · FAIL 0 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-distmatrix.js #####
+=== 거리행렬 하네스: 47 통과 / 0 실패 ✅ ===
+  ✓ ★유한 거리 쌍이 실재한다 — 7/28 (전부 Infinity 면 이 검사가 자명하게 통과한다)
+=== 거리행렬 하네스: 47 통과 / 0 실패 ✅ ===
+  [소요] 204초
+  ✓ RC=0
+##### test-ditch.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-doors.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+=== 문 전수 하네스: 45 통과 / 0 실패 ✅ ===
+  ✓ ⓔ3 전제: `_devAsGate` 를 소스에서 그대로 떠 왔다(못 뜨면 아래가 자명 통과다)
+  ✓ ⓔ6b ★자명 통과 금지 — 두 팔이 **실제로 다른 값**을 낸다(손잡이가 부를 때 읽힌다) · /startinfo?as=%EC%9E%AC%EB%AF%BC vs /startinfo
+  ✓ ⓖ3 자명 통과 금지 — 없는 이름엔 `false` 다(늘 true 면 위가 뜻이 없다) · {"taken":false}
+=== 문 전수 하네스: 45 통과 / 0 실패 ✅ ===
+  [소요] 4초
+  ✓ RC=0
+##### test-drop-kg.js #####
+  · [상황] 되돌림 — 사슴을 도살하면 고기 3(카탈로그 · 이게 아니면 아래가 자명 통과)  {"meat_game":3,"leather":2,"horn":1}
+=== 56건 중 PASS 56 · FAIL 0 ===
+  [소요] 5초
+  ✓ RC=0
+##### test-dusk-stamp.js #####
+=== 결과: 21 PASS / 0 FAIL ===
+=== 결과: 21 PASS / 0 FAIL ===
+  [소요] 2초
+  ✓ RC=0
