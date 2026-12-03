@@ -1,0 +1,83 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 55fbc2eaa)
+· 바뀐 코드 파일 7 · 이름 11(물린 것 7 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 11**
+  scripts/lib-t1589-probe.js: lib-t1589-probe
+  scripts/t1589-table.js: t1589-table
+  server/villages.js: t1461Out t1594Out
+  server/wildlife.js: T1432_NPC_DEATH T1594 T1594_BEAST_KILL _t1393Tick _t1594St t1594Stat
+  server/zone.js: T1594_BEAST_KILL
+  계측/T1589_2026-12-03/bins.js: bins
+  계측/T1589_2026-12-03/밭끔_잡음0/bins.js: bins
+· 이름 → 하네스 수: T1432_NPC_DEATH 6 · T1594 1 · T1594_BEAST_KILL 1 · _t1594St 1 · t1461Out 4 · t1594Out 1 · t1594Stat 1
+· 바뀐 하네스: test-t1594-beast-kill.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1432-npc-death.js test-t1461-beast-unseen.js test-t1495-beast-why.js test-t1534-beast-sparse.js test-t1564-hunter-sparse.js test-t1594-beast-kill.js
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23467 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 507 · 걸음 문 안 281 · 문 밖 226(표 내림 91 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 10초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 39초
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1498817 · net 113491 · wildlife 152690
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1920494
+=== 54 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-t1432-npc-death.js #####
+=== 18건 중 PASS 18 · FAIL 0 ===
+  [소요] 111초
+  ✓ RC=0
+##### test-t1461-beast-unseen.js #####
+=== 23건 중 PASS 23 · FAIL 0 ===
+  [소요] 156초
+  ✓ RC=0
+##### test-t1495-beast-why.js #####
+17 통과 · 0 실패
+17 통과 · 0 실패
+  [소요] 6초
+  ✓ RC=0
+##### test-t1534-beast-sparse.js #####
+22 통과 · 0 실패
+22 통과 · 0 실패
+  [소요] 17초
+  ✓ RC=0
+##### test-t1564-hunter-sparse.js #####
+15 통과 · 0 실패
+15 통과 · 0 실패
+  [소요] 104초
+  ✓ RC=0
+##### test-t1594-beast-kill.js #####
+  ✗ ★② 켬 · 치사타 — 몸 HP 30 에 돌진 30 이 닿으면 `damagePlayer` 가 불려 몸 HP 0 · 몸이 존 표에서 빠진다(= T1432 죽음 길의 문)  {"hits":[],"hp":30,"died":0}
+  ✗ ★② 켬 · 두 대째 죽음 — 시작 59: 한 대(→ 29) 뒤 요양에서도 판에 남아 둘째 대에 쓰러진다  {"hits":[[59,30]],"hp":29,"died":0}
+  ✗ ★⑤ 끝 HP = max(0, 시작 − 60) — 문턱(30 · 60)에서 계단 0 · 한 걸음 0 또는 1  {"hs":[57,58,59,60,61,62,63,64],"ends":[27,28,29,30,1,2,3,4],"steps":[1,1,1,-29,1,1,1]}
+10 통과 · 3 실패
+10 통과 · 3 실패
+  [소요] 6초
+  ✗ RC=1 · 결과줄 14개 → **실패로 센다**
+
+=== 러너 요약 ===
+  통과 10: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1432-npc-death.js test-t1461-beast-unseen.js test-t1495-beast-why.js test-t1534-beast-sparse.js test-t1564-hunter-sparse.js
+  실패 1: test-t1594-beast-kill.js(rc=1)
+  걸린 시간 상위(초): test-t1461-beast-unseen.js 156 · test-t1432-npc-death.js 111 · test-t1564-hunter-sparse.js 104 · test-harness-lint.js 39 · test-t1534-beast-sparse.js 17 · test-coll-grid.js 10 · test-t1495-beast-why.js 6 · test-t1594-beast-kill.js 6 · test-body-fields.js 1 · test-hp-src.js 1
+  걸린 시간 합: 하네스 452초 · 러너 전체 463초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 11번(앞 판이 남긴 아이 없음)
