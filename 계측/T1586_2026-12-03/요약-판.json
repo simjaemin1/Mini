@@ -1,5 +1,5 @@
 {
- "n": 32,
+ "n": 42,
  "runs": [
   "new-1020-off-base",
   "new-1020-on-base",
@@ -7,46 +7,56 @@
   "new-1020-on-v02",
   "new-1020-on-v03",
   "new-1020-on-v04",
+  "new-1020-on-v05",
   "new-42-off-base",
   "new-42-on-base",
   "new-42-on-v01",
   "new-42-on-v02",
   "new-42-on-v03",
+  "new-42-on-v04",
+  "new-42-on-v05",
   "new-7-off-base",
   "new-7-on-base",
   "new-7-on-v01",
   "new-7-on-v02",
   "new-7-on-v03",
+  "new-7-on-v04",
+  "new-7-on-v05",
   "old-1020-off-base",
   "old-1020-on-base",
   "old-1020-on-v01",
   "old-1020-on-v02",
   "old-1020-on-v03",
   "old-1020-on-v04",
+  "old-1020-on-v05",
   "old-42-off-base",
   "old-42-on-base",
   "old-42-on-v01",
   "old-42-on-v02",
   "old-42-on-v03",
+  "old-42-on-v04",
+  "old-42-on-v05",
   "old-7-off-base",
   "old-7-on-base",
   "old-7-on-v01",
   "old-7-on-v02",
-  "old-7-on-v03"
+  "old-7-on-v03",
+  "old-7-on-v04",
+  "old-7-on-v05"
  ],
  "a": {
   "on-old": {
-   "n": 13,
-   "pop400Mean": 3589.846153846154,
-   "emptyAnyMean": 1.9230769230769231,
-   "any3": 2,
+   "n": 18,
+   "pop400Mean": 3569.0555555555557,
+   "emptyAnyMean": 1.7222222222222223,
+   "any3": 3,
    "농촌11": {
     "any": 0,
     "end": 0
    },
    "농촌20": {
-    "any": 2,
-    "end": 2
+    "any": 3,
+    "end": 3
    },
    "농촌21": {
     "any": 0,
@@ -54,9 +64,9 @@
    }
   },
   "on-new": {
-   "n": 13,
-   "pop400Mean": 3436.6153846153848,
-   "emptyAnyMean": 2.230769230769231,
+   "n": 18,
+   "pop400Mean": 3468.6111111111113,
+   "emptyAnyMean": 2,
    "any3": 3,
    "농촌11": {
     "any": 2,
@@ -196,7 +206,7 @@
  ],
  "c": {
   "on-all": {
-   "pairs": 13,
+   "pairs": 18,
    "농촌11": {
     "b": 2,
     "c": 0,
@@ -219,13 +229,13 @@
    },
    "농촌20": {
     "b": 1,
-    "c": 1,
+    "c": 2,
     "both": 1,
     "p": 1,
     "perSeed": {
      "7": [
       0,
-      0
+      1
      ],
      "42": [
       1,
@@ -259,13 +269,13 @@
    },
    "셋 중 하나": {
     "b": 2,
-    "c": 1,
+    "c": 2,
     "both": 1,
     "p": 1,
     "perSeed": {
      "7": [
       0,
-      0
+      1
      ],
      "42": [
       2,
