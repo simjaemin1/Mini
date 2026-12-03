@@ -45,10 +45,11 @@ const E = require(path.join(ROOT, 'sim', 'economy-sim'));
 const TAGS = ['body', 'batch', 'player', 'other'];
 const mk = () => ({ draw: { body: 0, batch: 0, player: 0, other: 0 }, drawN: { body: 0, batch: 0, player: 0, other: 0 },
   regen: { diff: 0, defb: 0, lazy: 0 }, regenN: { diff: 0, defb: 0, lazy: 0 },
-  diff: { calls: 0, dt: 0, moved: 0, regen: 0, newRecs: 0, newLand: 0, newUnk: 0 }, created: 0, pruned: 0, bucket: 0, vd: {} });
+  diff: { calls: 0, dt: 0, moved: 0, regen: 0, newRecs: 0, newLand: 0, newUnk: 0 }, created: 0, pruned: 0, bucket: 0, vd: {}, bodyLand: 0, bodyWater: 0, bodyUnk: 0 });   // ★[T1596] bodyLand/Water/Unk = 몸이 깎은 양 중 뭍/물 칸 몫
 let cur = mk();
 const meta = { seed: +SEED, arm: ARM, otherSamples: [], otherSeen: 0, cnt: { draw: 0, regen: 0, diffuse: 0, bucket: 0 }, landSamples: [], waterFn: null };
 const SZ = 32;
+const WC = new Map();   // ★[T1596] 칸 키 → 물 판정(1 물 · 0 뭍 · -1 못 잼)
 let prevPost = null, createdSince = 0;
 let VIL = null, VILN = -1; const NEAR = new Map();
 function vils() {
@@ -74,6 +75,10 @@ H.draw = (cx, cy, stock, took, created, lg) => {
   const tag = tagOf(stack);
   if (tag === 'other') { meta.otherSeen++; if (meta.otherSamples.length < 5) meta.otherSamples.push(stack.split('\n').slice(2, 4).map((s) => s.trim()).join(' <- ')); }
   cur.draw[tag] += took; cur.drawN[tag]++;
+  if (tag === 'body' && lg) { const cells = H.F.fishCells, K = H.F.CFG.CELL_K;   // ★[T1596] 몸이 깎은 양을 칸별로 뭍/물에 나눈다(칸 물 판정은 캐시)
+    for (let i = 0; i < lg.length; i += 2) { const r = cells.get(lg[i]); const tk = lg[i + 1] - (r ? r.s : K); if (!(tk > 0)) continue;
+      let w = WC.get(lg[i]); if (w === undefined) { const j = lg[i].indexOf('_'); w = isWater(+lg[i].slice(0, j), +lg[i].slice(j + 1)); WC.set(lg[i], w); }
+      if (w === 0) cur.bodyLand += tk; else if (w === 1) cur.bodyWater += tk; else cur.bodyUnk += tk; } }
   const vid = nearest(cx, cy); if (vid == null) return;
   const d = cur.vd[vid] || (cur.vd[vid] = { all: { body: 0, batch: 0, player: 0, other: 0 }, u: { body: 0, batch: 0, player: 0, other: 0 } });
   d.all[tag] += took;
@@ -121,7 +126,7 @@ function finalize(day, partial) {
   const nowW = Date.now(), nowR = Number(process.hrtime.bigint() / 1000000n);
   let def = 0; for (const [, r] of cells) def += Math.max(0, K - r.s);
   const o = { day, partial: !!partial, wallMs: lastWall == null ? null : nowW - lastWall, realMs: lastReal == null ? null : nowR - lastReal, dayMsCfg: F.DAY_MS,
-    size: cells.size, deficit: +def.toFixed(5), draw: cur.draw, drawN: cur.drawN, regen: cur.regen, regenN: cur.regenN, diff: cur.diff, created: cur.created, pruned: Math.max(0, cur.pruned), bucket: cur.bucket, vil: {} };
+    size: cells.size, deficit: +def.toFixed(5), draw: cur.draw, drawN: cur.drawN, regen: cur.regen, regenN: cur.regenN, diff: cur.diff, created: cur.created, pruned: Math.max(0, cur.pruned), bucket: cur.bucket, bodyLand: +cur.bodyLand.toFixed(5), bodyWater: +cur.bodyWater.toFixed(5), bodyUnk: +cur.bodyUnk.toFixed(5), vil: {} };
   lastWall = nowW; lastReal = nowR;
   { const h = { zero: 0, lt01: 0, lt1: 0, lt5: 0, lt_full: 0 }; for (const [, r] of cells) { const v = r.s; if (v <= 1e-9) h.zero++; else if (v < 0.01) h.lt01++; else if (v < 0.1) h.lt1++; else if (v < 0.5) h.lt5++; else h.lt_full++; } o.hist = h; }
   if (day % 10 === 0 || partial) { let land = 0, wat = 0, unk = 0; for (const k of cells.keys()) { const j = k.indexOf('_'); const w = isWater(+k.slice(0, j), +k.slice(j + 1)); if (w === 1) wat++; else if (w === 0) land++; else unk++; } o.recLand = { land, water: wat, unk }; }
@@ -150,6 +155,7 @@ function finalize(day, partial) {
   days.push(o); cur = mk();
 }
 function save() {
+  try { if (H.F && H.F.t1596Stat) meta.t1596 = Object.assign({ on: !!H.F.T1596_FISH_DAY }, H.F.t1596Stat); } catch (e) {}   // ★[T1596] 존 틱 계측
   rec.dbg = { vhit: H.vhit || 0, fhit: H.fhit || 0, hasF: !!H.F, hasState: !!H.state, bodyVillages: bodySites.size };
   try { fs.writeFileSync(OUT, JSON.stringify({ meta, err: rec.err, dbg: rec.dbg, days })); } catch (e) {}
 }
@@ -164,3 +170,4 @@ E.tickVillage = function (v, day) {
   return _t.apply(this, arguments);
 };
 process.on('exit', () => { try { if (last > 0) finalize(last, true); } catch (e) { H.err(e); } save(); });
+process.on('SIGTERM', () => process.exit(0));   // ★[T1596] 라이브 꼴 판은 시한 TERM 으로 끊는다 — exit 길로 저장이 돈다
