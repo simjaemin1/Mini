@@ -1529,7 +1529,7 @@ function _t1453ViewOne(ws, x, y) {   // 소켓 하나 — 청크가 바뀐 판�
   if (drop) { send(ws, { type: 'road_drop', n: chunkManager.chunkSize / 32, ch: drop }); _t1529St.drops++; _t1529St.chunks += drop.length / 2; }   // ★[T1529 ⓓ] 버림이 새로 든 청크 몫보다 먼저(같은 소켓 · 같은 차례)
   if (roads.length) send(ws, { type: 'road_cells', cells: roads });
   if (blds.length) send(ws, { type: 'buildings_spawn', buildings: blds });
-  if (L) _t1582Send(ws, V, L, x, y);   // ★[T1582 ⓐ] 가까운 것부터 · 청크마다 한 통 · 그리기 상자 밖은 줄(L 이 비어도 앞 줄을 갈음한다)
+  if (L) _t1582Send(ws, V, L, x, y);   // ★[T1582 ⓐ ⓓ] 가까운 것부터 · 이어 붙여 압축 문턱 이상 한 통씩 · 그리기 상자 밖은 줄(L 이 비어도 앞 줄을 갈음한다)
 }
 // ★[T1529 ⓓ] 적바림에서 둘레(keys — `_t1453Keys` 그 둘레) 밖 청크를 빼고 그 자리 [cx, cy, …] 를 돌려준다(없으면 null)
 const _t1529St = { drops: 0, chunks: 0 };   // 버림 누계(쪽지 · 청크 — 하네스 · 판 자)
