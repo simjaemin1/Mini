@@ -31,6 +31,7 @@ const ALLOW = [
   /for \(const b of \(?vil\._bRows \|\| \[\]\)?\)/,            // 읽기 — 없으면 빈 줄
   /if \(vil\._bRows && state\.db/,                           // 읽기 — 참거짓
   /if \(vil\._bRows\) vil\._bRows\.push\(/,                  // 읽기 — 참거짓
+  /if \(vil\._bRows\) \{ const fresh = state\.db\.getVillageStructAll/,  // 읽기 — 참거짓(T1471 옮김 뒤 새 자리 행 · land1098 · T1591)
   /materializeVillageStructures\(db, vil, vil\._bRows\)/,    // 부팅 실물화(지우기 앞)
   /for \(const vil of state\.villages\) vil\._bRows = null;/,  // 켬
   /for \(const vil of state\.villages\) delete vil\._bRows;/,  // 끔(종전)
