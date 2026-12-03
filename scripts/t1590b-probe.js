@@ -1,5 +1,6 @@
 'use strict';
 // (@regress 없음 — 러너 밖 · T1590 판 귀 · 제품 파일 무변 · 읽기만) t1578-probe 사본 + 마감 조각 안 함수 감싸개(villages.js · events.js 메모리 안 사본 글자). 마을 하루 마감 조각 안 한 단계 아래를 호출마다 잰다(ms = process.uptime 축 · 일 양 = 마을 · 칸 · 건).
+if (require.main === module) require('./lib-port').noCentral();   // 규약 ⑯d — 귀(--require)로만 쓰여 존을 띄우지 않지만 린트 꼴에 맞춘 머리 줄(t1466-judge-probe 와 같은 꼴)
 // (@regress 없음 — 러너 밖 · T1526 판 귀 · 제품 파일 무변 · 읽기만)
 // =============================================================================
 // scripts/t1590b-probe.js — [T1578 · 계측 카드] t1526-probe(큰 일 · 마감 조각 · 날 귀)를 베껴 더한 것: 도적 `routePts` · `pairSync` 한 번마다 한 줄.
