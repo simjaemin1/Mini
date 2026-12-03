@@ -1,0 +1,4 @@
+test-harness-lint: === 102건 중 PASS 102 · FAIL 0 ===
+test-ci-list rc=1: === test-ci-list 결과: 14 통과 / 2 실패 ===
+lab-wiring-check rc=0: === 배선 검사: 실패 0 · 경고 2 ===
+test-ci-list main(2e3d51230): 16 통과 / 0 실패 → 브랜치 ③⑤ 실패는 우리 몫(새 하네스 2종이 잡 시간합 > 420초 · ci-class 표 갱신 필요)
