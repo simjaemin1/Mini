@@ -7,7 +7,7 @@ const FB = require(path.join(ROOT, 'scripts', 'fixture-boot'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const procs = [];
 function sp(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] }); p._o = ''; p.stdout.on('data', (b) => { if (p._o.length < 4e6) p._o += b; }); p.stderr.on('data', (b) => { if (p._o.length < 4e6) p._o += b; }); procs.push(p); return p; }
-const NET = { down: 0, conns: 0 };
+const NET = { down: 0, sent: 0, conns: 0 };
 function slowProxy(listen, target, kbps) {
   const per = kbps > 0 ? Math.max(1, Math.floor(kbps * 1024 / 100)) : 0;
   const srv = net.createServer((c) => {
@@ -17,7 +17,7 @@ function slowProxy(listen, target, kbps) {
     t.on('data', (b) => { NET.down += b.length; if (!per) { c.write(b); return; } q.push(b); qn += b.length; if (qn > (8 << 20)) t.pause(); });
     const iv = per ? setInterval(() => {
       let budget = per;
-      while (budget > 0 && q.length) { const b = q[0]; if (b.length <= budget) { c.write(b); budget -= b.length; qn -= b.length; q.shift(); } else { c.write(b.subarray(0, budget)); q[0] = b.subarray(budget); qn -= budget; budget = 0; } }
+      while (budget > 0 && q.length) { const b = q[0]; if (b.length <= budget) { c.write(b); NET.sent += b.length; budget -= b.length; qn -= b.length; q.shift(); } else { NET.sent += budget; c.write(b.subarray(0, budget)); q[0] = b.subarray(budget); qn -= budget; budget = 0; } }
       if (qn < (2 << 20)) t.resume();
       if (tEnd && !q.length) { clearInterval(iv); c.end(); }
     }, 10) : null;
