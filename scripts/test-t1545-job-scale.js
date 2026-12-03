@@ -121,7 +121,7 @@ b = child('shape', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['  _cands.
 { const f = b.food || []; ok(b.mut === 1 && f.length && f[f.length - 1] !== true, `⑤ 미끼 굶을 때 식량 일을 빼는 사본 — 문다(바꾼 자리 ${b.mut})`, `바닥에서 고른 일 ${JSON.stringify((b.seq || []).slice(-1)[0])} · 바른 판 ${JSON.stringify(lastPick)}`); }
 b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['      if (!(gain > bestCost)) {', '      if (false) {']) });
 ok(b.mut === 1 && b.flip > C.flip && b.sw > C.sw, `⑤ 미끼 날마다 뒤집히는 사본(전환 문이 늘 옮긴다) — 문다(바꾼 자리 ${b.mut})`, `떨림 ${b.flip} · 전환 ${b.sw} · 바른 판 ${C.flip} · ${C.sw}`);
-b = child('run', { T1545_MUT: JSON.stringify(["const T1545_JOB_SCALE = (typeof process !== 'undefined' && process.env && process.env.T1545_JOB_SCALE === '1');", 'const T1545_JOB_SCALE = true;']) });
+b = child('run', { T1545_MUT: JSON.stringify(["const T1545_JOB_SCALE = (_T1545_ENV === '1' || _T1545_ENV === '2');", 'const T1545_JOB_SCALE = true;']) });
 ok(b.mut === 1 && b.print !== M.print, `⑤ 미끼 끔에서도 도는 사본 — 문다(바꾼 자리 ${b.mut} · main 지문과 다르다)`);
 
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);

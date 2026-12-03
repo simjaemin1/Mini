@@ -19196,9 +19196,13 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   const _hcap = t1373Hcap(v);   // ★완공 계약: 맵 완공 침대(_mapBeds)가 상한(3사본 동기화) · ★[T1373 ⓑ] 켬 = 집터 수 × 가구원도(위 머리말 · 끔 = 종전 두 칸 min 그대로)
   const _gated = (dP > 0 && _hcap !== Infinity && _homeN >= _hcap);
   if (_gated) dP = 0;
+  if (T1555_BIRTH_SCALE && dP > 0) { const _h = t1545Hunger(v); v._t1555H = _h; dP = dP / _h; }   // ★[T1555] 출생도 같은 저울 — 늘림 ÷ h(T1545 머리말 아래 · 끔 = 이 줄 무동작)
   // ★[T1149 ⓑ] 출생에 곳간 문 — 곳간이 다가오는 겨울을 한 사람 더 먹일 만큼일 때만(위 `T1149` 주석) · 막힌 날 표지 `_t1149Gate`(표 기계가 센다)
   if (T1149.birth) { v._t1149Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1149WinterDays(day)) { dP = 0; v._t1149Gate = 1; } }
+  _t1555Skip: {   // ★[T1555] 켬 = T1297 곳간 문턱 줄을 안 탄다(아래 줄 글자 그대로 · h 가 그 자리 — 위 머리말 · 끔 = 이 블록 무동작)
+    if (T1555_BIRTH_SCALE && T1297_BIRTH_FOOD) { v._t1297Gate = 0; break _t1555Skip; }
   if (T1297_BIRTH_FOOD) { v._t1297Gate = 0; if (T1306_BIRTH_GRADE) dP = t1306GradeDP(v, dP, _homeN, day); else if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1297NeedDays(day, v)) { dP = 0; v._t1297Gate = 1; } }   // ★[T1297] 출생 곳간 문(위 머리말 · 끔 = 이 줄 무동작 · 칸 0)
+  }
   if (T1374_BIRTH_HARV) { v._t1374Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1374NeedDays(v, day)) { dP = 0; v._t1374Gate = 1; } }   // ★[T1374 ②] 다음 거둠까지(밭 세계 · 끔 = 이 줄 무동작)
   if (T1421_BIRTH_YEAR) { v._t1421Gate = 0; if (dP > 0 && t1421YearFood(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION) { dP = 0; v._t1421Gate = 1; } }   // ★[T1421 ③] 한 해를 내다보는 출생 문(끔 = 이 줄 무동작)
   if (T1346_BIRTH_FLOW) { v._t1346Gate = 0; if (dP > 0 && t1346FlowShort(v)) { dP = 0; v._t1346Gate = 1; } }   // ★[T1346 ⓑ] 흐름 문(위 머리말 · 끔 = 이 줄 무동작)
@@ -20371,7 +20375,15 @@ function t1363StoneShort(v) {   // 돌 모자람 — STONE_NET 켬 ∧ 땅 돌 �
 //   ③ 전환 빠르기: 박자 대신 **하루 h ÷ (평소 박자 7) 번** 피커를 돈다(쌓아 1 이 넘으면 한 번) — 평시 7일 한 번 · d = D 면 3.5일 · d = D ÷ 10 이면 하루 1.6번. 새 수 0.
 //   ④ 주거 안전망 줄을 안 탄다 — 나무꾼은 한계가치 후보(통나무 값)로만.
 //   남긴 문턱(이 카드 밖 · 보고 §1 표): 도구 바닥 석공 · 돌 그물 · 추위 빚(T1148) · 장인 노동목표 · 전사 40일치 · 두 사람 마을 구조(식량 일꾼 0 일 때 한 명).
-const T1545_JOB_SCALE = (typeof process !== 'undefined' && process.env && process.env.T1545_JOB_SCALE === '1');
+// ★★[T1555 2026-12-03 · S5 · T1545 회부 1 · 재민 11-22 판정 73 "인구는 덜 태어나서 멎는다" · 11-28 연속 원칙] `T1545_JOB_SCALE='2'` = 직업 저울('1' 과 같음) + **출생도 같은 저울**.
+//   왜: '1' 만 켜면 나무꾼이 서서 집이 늘고, 출생 식(로지스틱 · 자연사 채움 — K 는 일자리 · 흐름 용량)은 곳간을 안 봐서 그 집을 채운다 → 땅 · 밭이 받칠 수를 넘은 마을이 무너진다(서버 빈 마을 2).
+//   식(설계/T1555_출생_저울.md): 그날 늘림 dP > 0 이면 dP ÷ h(h = `t1545Hunger` — 직업 저울과 같은 함수 · 먹을 것 한 날치 값의 배수).
+//     아이에게 쓰는 몫(식량으로 잰 마음)이 그대로일 때 아이 한 명 값이 h 배면 아이는 1/h 배(값에 대한 탄력 1 — 새 수 0).
+//     곳간 d 가 넉넉하면 h → 1(종전과 같음) · d = D(30일치)면 반 · d 가 0 으로 가면 0 으로 — 문턱 0 · 이어진다. 줄임(dP ≤ 0)은 안 건드린다(죽이지 않는다 — 덜 낳을 뿐).
+//   T1297 곳간 문(30일치 · T1306 단계 — 끔 기본)이 켜져 있으면 켬에선 그 줄을 안 탄다(h 가 그 자리 · 아래 `_t1555Skip`). 다른 출생 문(T1149 · T1374 · T1421 · T1346 · 주거)은 그대로.
+const _T1545_ENV = (typeof process !== 'undefined' && process.env) ? process.env.T1545_JOB_SCALE : undefined;
+const T1545_JOB_SCALE = (_T1545_ENV === '1' || _T1545_ENV === '2');
+const T1555_BIRTH_SCALE = _T1545_ENV === '2';   // ★[T1555] 출생 저울(위 머리말 · '2' 만)
 const _t1545Stat = { picks: 0, foodPicks: 0, fall: 0, looks: 0, switches: 0, holds: 0 };
 function t1545Hunger(v, foodEquiv) {   // h = 1 + D ÷ d(위 머리말)
   const N = v.npcs.length || 1;
@@ -21557,7 +21569,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, t1545Stat, t1545Hunger,   // ★[T1545]
+module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
