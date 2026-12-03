@@ -38,7 +38,9 @@ function one(dir) {
   let unsoldCast = 0; for (const [n, e] of Object.entries(end)) if ((cast[n] || 0) > 0) unsoldCast += e.U;   // 부은 마을이 쥔 것만(사 온 마을이 쥔 청동은 뺀다 — ② 켬이면 사 온 칼도 청동으로 센다)
   const names = Array.from(new Set([...Object.keys(cast), ...Object.keys(sold)]));
   const per = names.map((n) => ({ n, cast: cast[n] || 0, sold: sold[n] || 0, end: end[n] || null })).sort((a, b) => b.cast - a.cast);
-  return { day: dN, castSum: per.reduce((a, x) => a + x.cast, 0), soldSum: per.reduce((a, x) => a + x.sold, 0), unsold, unsoldCast, per };
+  // T1566(PM 결정 — T1532 회부 1): 과녁 "청동 몫 절반 넘는 마을 0"은 붓는 마을(주조가 한 번이라도 선 마을) 밖으로 센다 — 정의는 T1449 표(`b > s / 2` · s = 근접검 · b = 청동 근접검)
+  const halfNames = Object.entries(end).filter(([, e]) => e.S > 0 && e.B > e.S / 2).map(([n, e]) => ({ n, B: e.B, S: e.S, cast: (cast[n] || 0) > 0 }));
+  return { day: dN, castSum: per.reduce((a, x) => a + x.cast, 0), soldSum: per.reduce((a, x) => a + x.sold, 0), unsold, unsoldCast, per, halfAll: halfNames.length, halfOut: halfNames.filter((h) => !h.cast).length, halfNames };
 }
 const out = {};
 for (const r of roots) {
@@ -59,5 +61,14 @@ for (const [root, arms] of Object.entries(out)) {
   }
   L.push('');
 }
+L.push('#### 붓는 마을 밖 절반 넘는 마을(T1566 · 판 끝 · t1449 관찰기 · ★ = 붓는 마을)');
+L.push('');
+L.push('| 뿌리 · 팔 · 시드 | 절반 넘는 마을(세계) | 붓는 마을 밖 | 이름(청동 근접검 / 근접검) |');
+L.push('|---|---|---|---|');
+for (const [root, arms] of Object.entries(out)) for (const arm of Object.keys(arms).sort()) for (const seed of ['1020', '7', '42']) {
+  const x = arms[arm][seed]; if (!x) continue;
+  L.push(`| ${root} · ${arm} · ${seed} | ${x.halfAll} | ${x.halfOut} | ${x.halfNames.map((h) => `${h.cast ? '★' : ''}${h.n} ${f0(h.B)}/${f0(h.S)}`).join(' · ') || '—'} |`);
+}
+L.push('');
 const md = L.join('\n'); console.log(md);
 if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v)) + '\n');   // 작게 — 수는 0.1 까지
