@@ -1,6 +1,6 @@
 {
  "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
- "scope": "직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S53 마을 창설, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.",
+ "scope": "직접 플레이어 진입 함수의 읽기 판정만. 전이 호출 전수·NPC 자동 생산·켜진 라이브 설정의 증명이 아님. S50/S51 혼합 행, S54 NPC 다리, 경제층 28줄·랩 1줄은 별도 검토 중.",
  "sourceFiles": {
   "server/zone.js": "0eaefaecdc90a67ba1b692c9a0812f166548925d9ecf003bc7cea1c376128dc5"
  },
@@ -109,6 +109,20 @@
    "line": 16834,
    "endLine": 16839,
    "sourceSha256": "ab11f3bb058c9feeb51bafd1c4f4599296f048c2ad6416c972b31a7bb97531f7"
+  },
+  "tryVillageStart": {
+   "file": "server/zone.js",
+   "name": "tryVillageStart",
+   "line": 16979,
+   "endLine": 16987,
+   "sourceSha256": "3d5dd087cb831b7b1602cfba807165a59c97b735ddc476f1aeb8c201b24df1f5"
+  },
+  "tryVillageAdvance": {
+   "file": "server/zone.js",
+   "name": "tryVillageAdvance",
+   "line": 16988,
+   "endLine": 16992,
+   "sourceSha256": "83c47f55f3a8df25d05f1758ed5b83b345a2437e8e387f31d9ca34de2dc20682"
   },
   "tryKilnBurn": {
    "file": "server/zone.js",
@@ -737,6 +751,21 @@
     "_siteAdvance"
    ],
    "note": "플레이어가 우물 위치를 고름. T509 손잡이·부지·도구·단계 자재를 확인."
+  },
+  {
+   "id": "S53",
+   "currentStatus": "manual-entry-reviewed",
+   "actorKind": "player",
+   "directCostGate": false,
+   "directUseGate": false,
+   "jobValueComparison": "not-applicable-player-choice",
+   "functions": [
+    "tryVillageStart",
+    "tryVillageAdvance",
+    "_siteStart",
+    "_siteAdvance"
+   ],
+   "note": "플레이어가 마을 위치를 고름. 착공 전 foundPlayerVillage(dryRun)으로 서버·창설자·마을 개수·이격·땅 가능 여부를 확인한 뒤 단계 도구·재료를 낸다. 제조 순이익으로 마을 창설을 스스로 고르는 NPC 문이 아님. 등록 뒤 NPC 자동 목표는 별도 조사 대상."
   }
  ]
 }
