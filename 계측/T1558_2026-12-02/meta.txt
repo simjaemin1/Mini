@@ -1,0 +1,5 @@
+2026-12-02T23:34:45Z launch.sh head a23a76c57 lanes: /home/user/t1558-out/lane-A.pid /home/user/t1558-out/lane-B.pid /home/user/t1558-out/lane-C.pid /home/user/t1558-out/lane-D.pid 
+2026-12-03T00:24:42Z 상자 재시작으로 270날쯤 끊김(ck 0) — runs 비우고 처음부터
+2026-12-03T00:24:44Z launch.sh head 07f8a92c3 lanes: /home/user/t1558-out/lane-A.pid /home/user/t1558-out/lane-B.pid /home/user/t1558-out/lane-C.pid /home/user/t1558-out/lane-D.pid 
+2026-12-03T03:41:08Z 상자 재시작(00:30Z쯤 · 35날) — runs 비우고 처음부터(3번째)
+2026-12-03T03:41:10Z launch.sh head ba5499488 lanes: /home/user/t1558-out/lane-A.pid /home/user/t1558-out/lane-B.pid /home/user/t1558-out/lane-C.pid /home/user/t1558-out/lane-D.pid 
