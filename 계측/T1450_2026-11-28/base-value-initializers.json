@@ -1,0 +1,900 @@
+{
+ "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
+ "scope": "초기 숫자 리터럴과 직접 대입 자리만. 이후 실행·품목표 확장·별명 쓰기·실제 세계의 최종 값·C/V 완성 여부를 증명하지 않는다.",
+ "worldsLaunched": 0,
+ "maps": [
+  {
+   "file": "sim/economy-sim.js",
+   "name": "BASE_VALUE",
+   "line": 359,
+   "sourceSha256": "177576961feddeaef03acec9ff675849eabc4a2a0e6b72d1307fd330bbf0e94d",
+   "initializerSha256": "dbbce3069944d2e82bfad83fe11fa59b9f3b63042f6488f0e874459ac0bdaaa7",
+   "entries": {
+    "food": {
+     "value": 1,
+     "line": 360,
+     "expression": "food:        1.0",
+     "sourceSha256": "993f8768ce59d2d7ee440b62b1be691a03e7d65771e5c36e236a591e57a932be"
+    },
+    "fish": {
+     "value": 1.25,
+     "line": 361,
+     "expression": "fish:        1.25",
+     "sourceSha256": "491003b99465a1e9b3e6e796c2c36d8333613670b35d76e8cd310d37312de6c7"
+    },
+    "meat": {
+     "value": 2.14,
+     "line": 362,
+     "expression": "meat:        2.14",
+     "sourceSha256": "203aa2ed31636dcf4be51cc00b9b7b2561f8748a438e35b78591f07438dbc706"
+    },
+    "cooked_food": {
+     "value": 2,
+     "line": 363,
+     "expression": "cooked_food: 2.0",
+     "sourceSha256": "2654b88cb6479f2b8c4c4a38ca015cb3c22a3645fe15861b85ce9c9071b8ec3c"
+    },
+    "hide": {
+     "value": 2.5,
+     "line": 364,
+     "expression": "hide:        2.5",
+     "sourceSha256": "2c9226448c2bd9a208cbee3cc64c40accf67dd4088d61b72d5df52ce2003612e"
+    },
+    "herb": {
+     "value": 4,
+     "line": 365,
+     "expression": "herb:        4.0",
+     "sourceSha256": "4b5e58135582907852f77c96f64cb76204198e559e891d60d2d315e50dbb84bc"
+    },
+    "bone": {
+     "value": 1.5,
+     "line": 366,
+     "expression": "bone:        1.5",
+     "sourceSha256": "2fba7da24e92a91666457f1be876286cb647c0cde2038015a87d392c353b01a4"
+    },
+    "tigerhide": {
+     "value": 40,
+     "line": 367,
+     "expression": "tigerhide:   40",
+     "sourceSha256": "9db8d7956cdf827b2a105c101ce9eb73a757bbbbb4dbb2ecd26616a6dc28bf7a"
+    },
+    "wood": {
+     "value": 1.67,
+     "line": 368,
+     "expression": "wood:        1.67",
+     "sourceSha256": "05c1bc8cf1ad165b95d992418935ed1b5a97e48e44ebe7e14a1e8b6e991071c7"
+    },
+    "stone": {
+     "value": 1.67,
+     "line": 379,
+     "expression": "stone:       1.67",
+     "sourceSha256": "f2d207736cf082a83f6042ddcff4cf4b3f12af017c45abd043fbf2f16b9e8784"
+    },
+    "ore": {
+     "value": 1,
+     "line": 380,
+     "expression": "ore:         1.0",
+     "sourceSha256": "7ed8aa101d59b770b02b344c3286386b57db1e4fa9efdfdefc633550d69e1759"
+    },
+    "tool": {
+     "value": 5,
+     "line": 381,
+     "expression": "tool:        5.0",
+     "sourceSha256": "810544425cdf72cca210a653bec6a825a96c467a04942b8de450f00ec1e45134"
+    },
+    "weapon": {
+     "value": 12,
+     "line": 394,
+     "expression": "weapon:      12.0",
+     "sourceSha256": "1bec387ec86d1a93aaf3487ec8df6d3733a745400717fe817ebd3bddf7e08a6f"
+    },
+    "armor": {
+     "value": 12,
+     "line": 395,
+     "expression": "armor:       12.0",
+     "sourceSha256": "8c46869bebcb34c9329bcade204626522da92a8b0add79575bb7bb43fce07076"
+    },
+    "fruit": {
+     "value": 1.5,
+     "line": 396,
+     "expression": "fruit:       1.5",
+     "sourceSha256": "c36a71aadd4d0a9d9f9206cd9a671bf7dd7de9095e345394cfd4a5619cb12fb6"
+    },
+    "vegetable": {
+     "value": 1.5,
+     "line": 397,
+     "expression": "vegetable:   1.5",
+     "sourceSha256": "26a5324f4c49a14bf7bfc641c5c96f98624d8497af4a6f3e59bb9959632463ef"
+    },
+    "mushroom": {
+     "value": 1.5,
+     "line": 398,
+     "expression": "mushroom:    1.5",
+     "sourceSha256": "9784404812741d7af49287ac89440d8335da5769a0e00bf72929b0e2fa5e758f"
+    },
+    "twig": {
+     "value": 1,
+     "line": 399,
+     "expression": "twig:        1.0",
+     "sourceSha256": "771422f563f8691d2c0b5f83f6971f01ce8987b49253021497fcbfe9b343699b"
+    },
+    "pebble": {
+     "value": 1,
+     "line": 400,
+     "expression": "pebble:      1.0",
+     "sourceSha256": "7168fdff12755aa999fb7d661cd7a4b26fb8b111ba220e7fd11267d22af0cbcb"
+    },
+    "copper": {
+     "value": 4,
+     "line": 410,
+     "expression": "copper: 4",
+     "sourceSha256": "793bec46939aa864a3ac40623bd6c0ae75a36ffc79e010b73e6c10bdee98fff8"
+    },
+    "tin": {
+     "value": 4,
+     "line": 410,
+     "expression": "tin: 4",
+     "sourceSha256": "ecaa1176be26a95e614e01276feb3047eb53ccfbea536f26845bd5c8620f2f96"
+    },
+    "iron": {
+     "value": 4,
+     "line": 410,
+     "expression": "iron: 4",
+     "sourceSha256": "1931dfc515d18ee903ae1ad5d114844beb54409c23675bf8a42a7c32ca1ee19a"
+    },
+    "lead": {
+     "value": 4,
+     "line": 410,
+     "expression": "lead: 4",
+     "sourceSha256": "5fb12a492e578aa88afa8dd8421ca43adb41f6f3d85ccd2ab51e20da599b6c25"
+    },
+    "silver": {
+     "value": 30,
+     "line": 410,
+     "expression": "silver: 30",
+     "sourceSha256": "4490b988d8d3892c4c894f7ec12e6f88202a309ecd479422d3d69a56efdb6ae1"
+    },
+    "gold": {
+     "value": 100,
+     "line": 410,
+     "expression": "gold: 100",
+     "sourceSha256": "7037e25edac099ed26212c83cb51d9f53ceb403b21563eb8ba55c3f362a19c54"
+    },
+    "jade": {
+     "value": 80,
+     "line": 411,
+     "expression": "jade: 80",
+     "sourceSha256": "62d8e51cd0667318dcb59bb4b7ce4e7aba06b09ad7861abab91201774f3fc983"
+    },
+    "obsidian": {
+     "value": 15,
+     "line": 411,
+     "expression": "obsidian: 15",
+     "sourceSha256": "769f5efd164fee718bd7770bb04507f0580d4951a2ddfc7f41c0ec607c41557b"
+    },
+    "bronze": {
+     "value": 12,
+     "line": 411,
+     "expression": "bronze: 12",
+     "sourceSha256": "43ee3bca3b5d54b82af1ef335f11966d9b91bf90b7cd0391aca4dfef9a49b999"
+    },
+    "gem": {
+     "value": 60,
+     "line": 411,
+     "expression": "gem: 60",
+     "sourceSha256": "83950162f7c4e9b6edffb10b01530049ee0f27c7244efb51e0c5fef371967552"
+    }
+   }
+  },
+  {
+   "file": "sim/economy-sim-v2.js",
+   "name": "BASE_VALUE_V2",
+   "line": 105,
+   "sourceSha256": "b4c98a37dd418138357e6f0df3d28523b733f59f35d0789b76d829d04712c074",
+   "initializerSha256": "e477962fda78a5ede84e40d5860b61d014cfc7d93aa35746adb4b8ebdc6c57ce",
+   "entries": {
+    "food": {
+     "value": 1,
+     "line": 106,
+     "expression": "food: 1.0",
+     "sourceSha256": "91784f029356d2bb3ae444f9a168d550e65dcbc276e537287eb4c922efd84400"
+    },
+    "fish": {
+     "value": 1.25,
+     "line": 106,
+     "expression": "fish: 1.25",
+     "sourceSha256": "2fa698516d4e6cd0983a4ad0d0b02073e3f064885112e492bfcd3c13089d80a0"
+    },
+    "meat": {
+     "value": 2.14,
+     "line": 106,
+     "expression": "meat: 2.14",
+     "sourceSha256": "4e2368622c2bb3cf02f48ea01a8f942b8ea525ec4e0f04249df4b225dad07a26"
+    },
+    "cooked_food": {
+     "value": 2,
+     "line": 106,
+     "expression": "cooked_food: 2.0",
+     "sourceSha256": "2654b88cb6479f2b8c4c4a38ca015cb3c22a3645fe15861b85ce9c9071b8ec3c"
+    },
+    "hide": {
+     "value": 2,
+     "line": 106,
+     "expression": "hide: 2.0",
+     "sourceSha256": "63c65922b124cdad840855e6dc6000090edb98cfb26f69ca663e8d2b658ca107"
+    },
+    "herb": {
+     "value": 4,
+     "line": 107,
+     "expression": "herb: 4.0",
+     "sourceSha256": "865e4ce59599eb6be482c73634bbce8e3a0eeec95751f3d681bb0b11f29a279f"
+    },
+    "bone": {
+     "value": 1.5,
+     "line": 108,
+     "expression": "bone: 1.5",
+     "sourceSha256": "3455235481ee2ce8f1314986d4594a4bc37af33e9658a21d92bd2029d2118a2f"
+    },
+    "tigerhide": {
+     "value": 40,
+     "line": 108,
+     "expression": "tigerhide: 40",
+     "sourceSha256": "8a9186f44698c90d40d291084ddef1e45d24a293f9674ec697ede1ec173211e2"
+    },
+    "ramie": {
+     "value": 6,
+     "line": 109,
+     "expression": "ramie: 6",
+     "sourceSha256": "9d561c432e3ed9c19a9f4feeefef5940e6b33e557a68392a08c5e59a7d004512"
+    },
+    "wood": {
+     "value": 1.67,
+     "line": 112,
+     "expression": "wood: 1.67",
+     "sourceSha256": "f076fd9c522415a92198f11116b3bce3ba8abfb9bb6423208d9317645cb4af25"
+    },
+    "stone": {
+     "value": 1.67,
+     "line": 112,
+     "expression": "stone: 1.67",
+     "sourceSha256": "1bbc4e99eaaa3e01cd86db660cdf1e516b321d2274576beb79db5a401e5ee5bf"
+    },
+    "ore": {
+     "value": 1,
+     "line": 112,
+     "expression": "ore: 1.0",
+     "sourceSha256": "2ec0a66e71d263b4d6c116c02b4c5c4c49ff732fcfddfb59d5d1619c132256d6"
+    },
+    "tool": {
+     "value": 3,
+     "line": 113,
+     "expression": "tool: 3.0",
+     "sourceSha256": "b76c7a9c10bae97f3305b029a8707731f5441c2469b50d6478eb662376d868a3"
+    },
+    "weapon": {
+     "value": 7.5,
+     "line": 113,
+     "expression": "weapon: 7.5",
+     "sourceSha256": "da2622755e207e4200d186125b24285df10d13a71a26c5f73114c859dc76b1d3"
+    },
+    "armor": {
+     "value": 7.5,
+     "line": 113,
+     "expression": "armor: 7.5",
+     "sourceSha256": "17c55ccd6a525de61bc1abb278e6042e676026d668676b33212ffabe71970b81"
+    },
+    "bronze_tool": {
+     "value": 3,
+     "line": 114,
+     "expression": "bronze_tool: 3.0",
+     "sourceSha256": "92692a694f1b8950f5ef6e5949066268b21bed34bf4b2aa2898009bfbb12f0ef"
+    },
+    "iron_tool": {
+     "value": 3,
+     "line": 114,
+     "expression": "iron_tool: 3.0",
+     "sourceSha256": "b1a792d71f30775c7214d9ef56171ba20a00556726e1c378a7419de5eb891d10"
+    },
+    "fruit": {
+     "value": 1.5,
+     "line": 115,
+     "expression": "fruit: 1.5",
+     "sourceSha256": "fc0b1d9f302f4a111202528dcd05bd77ae27f02ec32c135ae7e79a620ef17a05"
+    },
+    "vegetable": {
+     "value": 1.5,
+     "line": 115,
+     "expression": "vegetable: 1.5",
+     "sourceSha256": "27ed79ad83260ddcf7853e1fa9ecfb563fea55aa7de87ef0a62c14db34f0fd24"
+    },
+    "mushroom": {
+     "value": 1.5,
+     "line": 115,
+     "expression": "mushroom: 1.5",
+     "sourceSha256": "ee8ce6fe3d6c023d81882321b01db970b143d1e292de90852cbbfe79fdca3b76"
+    },
+    "twig": {
+     "value": 1,
+     "line": 115,
+     "expression": "twig: 1.0",
+     "sourceSha256": "be233bfdb16fdc974d5f621ac1846d857ba2c4260737c24a024b07b2176a1a61"
+    },
+    "pebble": {
+     "value": 1,
+     "line": 115,
+     "expression": "pebble: 1.0",
+     "sourceSha256": "988a9e52fd8b8bf61be6d1e559242b9160196d86839d39c123b989613c7457b6"
+    },
+    "obsidian": {
+     "value": 15,
+     "line": 116,
+     "expression": "obsidian: 15",
+     "sourceSha256": "769f5efd164fee718bd7770bb04507f0580d4951a2ddfc7f41c0ec607c41557b"
+    },
+    "jade": {
+     "value": 80,
+     "line": 116,
+     "expression": "jade: 80",
+     "sourceSha256": "62d8e51cd0667318dcb59bb4b7ce4e7aba06b09ad7861abab91201774f3fc983"
+    }
+   }
+  }
+ ],
+ "rows": [
+  {
+   "item": "armor",
+   "v1": {
+    "value": 12,
+    "line": 395,
+    "expression": "armor:       12.0",
+    "sourceSha256": "8c46869bebcb34c9329bcade204626522da92a8b0add79575bb7bb43fce07076"
+   },
+   "v2": {
+    "value": 7.5,
+    "line": 113,
+    "expression": "armor: 7.5",
+    "sourceSha256": "17c55ccd6a525de61bc1abb278e6042e676026d668676b33212ffabe71970b81"
+   },
+   "status": "different-literal",
+   "v2OverV1": 0.625
+  },
+  {
+   "item": "bone",
+   "v1": {
+    "value": 1.5,
+    "line": 366,
+    "expression": "bone:        1.5",
+    "sourceSha256": "2fba7da24e92a91666457f1be876286cb647c0cde2038015a87d392c353b01a4"
+   },
+   "v2": {
+    "value": 1.5,
+    "line": 108,
+    "expression": "bone: 1.5",
+    "sourceSha256": "3455235481ee2ce8f1314986d4594a4bc37af33e9658a21d92bd2029d2118a2f"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "bronze",
+   "v1": {
+    "value": 12,
+    "line": 411,
+    "expression": "bronze: 12",
+    "sourceSha256": "43ee3bca3b5d54b82af1ef335f11966d9b91bf90b7cd0391aca4dfef9a49b999"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "bronze_tool",
+   "v1": null,
+   "v2": {
+    "value": 3,
+    "line": 114,
+    "expression": "bronze_tool: 3.0",
+    "sourceSha256": "92692a694f1b8950f5ef6e5949066268b21bed34bf4b2aa2898009bfbb12f0ef"
+   },
+   "status": "only-v2-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "cooked_food",
+   "v1": {
+    "value": 2,
+    "line": 363,
+    "expression": "cooked_food: 2.0",
+    "sourceSha256": "2654b88cb6479f2b8c4c4a38ca015cb3c22a3645fe15861b85ce9c9071b8ec3c"
+   },
+   "v2": {
+    "value": 2,
+    "line": 106,
+    "expression": "cooked_food: 2.0",
+    "sourceSha256": "2654b88cb6479f2b8c4c4a38ca015cb3c22a3645fe15861b85ce9c9071b8ec3c"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "copper",
+   "v1": {
+    "value": 4,
+    "line": 410,
+    "expression": "copper: 4",
+    "sourceSha256": "793bec46939aa864a3ac40623bd6c0ae75a36ffc79e010b73e6c10bdee98fff8"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "fish",
+   "v1": {
+    "value": 1.25,
+    "line": 361,
+    "expression": "fish:        1.25",
+    "sourceSha256": "491003b99465a1e9b3e6e796c2c36d8333613670b35d76e8cd310d37312de6c7"
+   },
+   "v2": {
+    "value": 1.25,
+    "line": 106,
+    "expression": "fish: 1.25",
+    "sourceSha256": "2fa698516d4e6cd0983a4ad0d0b02073e3f064885112e492bfcd3c13089d80a0"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "food",
+   "v1": {
+    "value": 1,
+    "line": 360,
+    "expression": "food:        1.0",
+    "sourceSha256": "993f8768ce59d2d7ee440b62b1be691a03e7d65771e5c36e236a591e57a932be"
+   },
+   "v2": {
+    "value": 1,
+    "line": 106,
+    "expression": "food: 1.0",
+    "sourceSha256": "91784f029356d2bb3ae444f9a168d550e65dcbc276e537287eb4c922efd84400"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "fruit",
+   "v1": {
+    "value": 1.5,
+    "line": 396,
+    "expression": "fruit:       1.5",
+    "sourceSha256": "c36a71aadd4d0a9d9f9206cd9a671bf7dd7de9095e345394cfd4a5619cb12fb6"
+   },
+   "v2": {
+    "value": 1.5,
+    "line": 115,
+    "expression": "fruit: 1.5",
+    "sourceSha256": "fc0b1d9f302f4a111202528dcd05bd77ae27f02ec32c135ae7e79a620ef17a05"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "gem",
+   "v1": {
+    "value": 60,
+    "line": 411,
+    "expression": "gem: 60",
+    "sourceSha256": "83950162f7c4e9b6edffb10b01530049ee0f27c7244efb51e0c5fef371967552"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "gold",
+   "v1": {
+    "value": 100,
+    "line": 410,
+    "expression": "gold: 100",
+    "sourceSha256": "7037e25edac099ed26212c83cb51d9f53ceb403b21563eb8ba55c3f362a19c54"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "herb",
+   "v1": {
+    "value": 4,
+    "line": 365,
+    "expression": "herb:        4.0",
+    "sourceSha256": "4b5e58135582907852f77c96f64cb76204198e559e891d60d2d315e50dbb84bc"
+   },
+   "v2": {
+    "value": 4,
+    "line": 107,
+    "expression": "herb: 4.0",
+    "sourceSha256": "865e4ce59599eb6be482c73634bbce8e3a0eeec95751f3d681bb0b11f29a279f"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "hide",
+   "v1": {
+    "value": 2.5,
+    "line": 364,
+    "expression": "hide:        2.5",
+    "sourceSha256": "2c9226448c2bd9a208cbee3cc64c40accf67dd4088d61b72d5df52ce2003612e"
+   },
+   "v2": {
+    "value": 2,
+    "line": 106,
+    "expression": "hide: 2.0",
+    "sourceSha256": "63c65922b124cdad840855e6dc6000090edb98cfb26f69ca663e8d2b658ca107"
+   },
+   "status": "different-literal",
+   "v2OverV1": 0.8
+  },
+  {
+   "item": "iron",
+   "v1": {
+    "value": 4,
+    "line": 410,
+    "expression": "iron: 4",
+    "sourceSha256": "1931dfc515d18ee903ae1ad5d114844beb54409c23675bf8a42a7c32ca1ee19a"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "iron_tool",
+   "v1": null,
+   "v2": {
+    "value": 3,
+    "line": 114,
+    "expression": "iron_tool: 3.0",
+    "sourceSha256": "b1a792d71f30775c7214d9ef56171ba20a00556726e1c378a7419de5eb891d10"
+   },
+   "status": "only-v2-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "jade",
+   "v1": {
+    "value": 80,
+    "line": 411,
+    "expression": "jade: 80",
+    "sourceSha256": "62d8e51cd0667318dcb59bb4b7ce4e7aba06b09ad7861abab91201774f3fc983"
+   },
+   "v2": {
+    "value": 80,
+    "line": 116,
+    "expression": "jade: 80",
+    "sourceSha256": "62d8e51cd0667318dcb59bb4b7ce4e7aba06b09ad7861abab91201774f3fc983"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "lead",
+   "v1": {
+    "value": 4,
+    "line": 410,
+    "expression": "lead: 4",
+    "sourceSha256": "5fb12a492e578aa88afa8dd8421ca43adb41f6f3d85ccd2ab51e20da599b6c25"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "meat",
+   "v1": {
+    "value": 2.14,
+    "line": 362,
+    "expression": "meat:        2.14",
+    "sourceSha256": "203aa2ed31636dcf4be51cc00b9b7b2561f8748a438e35b78591f07438dbc706"
+   },
+   "v2": {
+    "value": 2.14,
+    "line": 106,
+    "expression": "meat: 2.14",
+    "sourceSha256": "4e2368622c2bb3cf02f48ea01a8f942b8ea525ec4e0f04249df4b225dad07a26"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "mushroom",
+   "v1": {
+    "value": 1.5,
+    "line": 398,
+    "expression": "mushroom:    1.5",
+    "sourceSha256": "9784404812741d7af49287ac89440d8335da5769a0e00bf72929b0e2fa5e758f"
+   },
+   "v2": {
+    "value": 1.5,
+    "line": 115,
+    "expression": "mushroom: 1.5",
+    "sourceSha256": "ee8ce6fe3d6c023d81882321b01db970b143d1e292de90852cbbfe79fdca3b76"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "obsidian",
+   "v1": {
+    "value": 15,
+    "line": 411,
+    "expression": "obsidian: 15",
+    "sourceSha256": "769f5efd164fee718bd7770bb04507f0580d4951a2ddfc7f41c0ec607c41557b"
+   },
+   "v2": {
+    "value": 15,
+    "line": 116,
+    "expression": "obsidian: 15",
+    "sourceSha256": "769f5efd164fee718bd7770bb04507f0580d4951a2ddfc7f41c0ec607c41557b"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "ore",
+   "v1": {
+    "value": 1,
+    "line": 380,
+    "expression": "ore:         1.0",
+    "sourceSha256": "7ed8aa101d59b770b02b344c3286386b57db1e4fa9efdfdefc633550d69e1759"
+   },
+   "v2": {
+    "value": 1,
+    "line": 112,
+    "expression": "ore: 1.0",
+    "sourceSha256": "2ec0a66e71d263b4d6c116c02b4c5c4c49ff732fcfddfb59d5d1619c132256d6"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "pebble",
+   "v1": {
+    "value": 1,
+    "line": 400,
+    "expression": "pebble:      1.0",
+    "sourceSha256": "7168fdff12755aa999fb7d661cd7a4b26fb8b111ba220e7fd11267d22af0cbcb"
+   },
+   "v2": {
+    "value": 1,
+    "line": 115,
+    "expression": "pebble: 1.0",
+    "sourceSha256": "988a9e52fd8b8bf61be6d1e559242b9160196d86839d39c123b989613c7457b6"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "ramie",
+   "v1": null,
+   "v2": {
+    "value": 6,
+    "line": 109,
+    "expression": "ramie: 6",
+    "sourceSha256": "9d561c432e3ed9c19a9f4feeefef5940e6b33e557a68392a08c5e59a7d004512"
+   },
+   "status": "only-v2-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "silver",
+   "v1": {
+    "value": 30,
+    "line": 410,
+    "expression": "silver: 30",
+    "sourceSha256": "4490b988d8d3892c4c894f7ec12e6f88202a309ecd479422d3d69a56efdb6ae1"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "stone",
+   "v1": {
+    "value": 1.67,
+    "line": 379,
+    "expression": "stone:       1.67",
+    "sourceSha256": "f2d207736cf082a83f6042ddcff4cf4b3f12af017c45abd043fbf2f16b9e8784"
+   },
+   "v2": {
+    "value": 1.67,
+    "line": 112,
+    "expression": "stone: 1.67",
+    "sourceSha256": "1bbc4e99eaaa3e01cd86db660cdf1e516b321d2274576beb79db5a401e5ee5bf"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "tigerhide",
+   "v1": {
+    "value": 40,
+    "line": 367,
+    "expression": "tigerhide:   40",
+    "sourceSha256": "9db8d7956cdf827b2a105c101ce9eb73a757bbbbb4dbb2ecd26616a6dc28bf7a"
+   },
+   "v2": {
+    "value": 40,
+    "line": 108,
+    "expression": "tigerhide: 40",
+    "sourceSha256": "8a9186f44698c90d40d291084ddef1e45d24a293f9674ec697ede1ec173211e2"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "tin",
+   "v1": {
+    "value": 4,
+    "line": 410,
+    "expression": "tin: 4",
+    "sourceSha256": "ecaa1176be26a95e614e01276feb3047eb53ccfbea536f26845bd5c8620f2f96"
+   },
+   "v2": null,
+   "status": "only-v1-initializer",
+   "v2OverV1": null
+  },
+  {
+   "item": "tool",
+   "v1": {
+    "value": 5,
+    "line": 381,
+    "expression": "tool:        5.0",
+    "sourceSha256": "810544425cdf72cca210a653bec6a825a96c467a04942b8de450f00ec1e45134"
+   },
+   "v2": {
+    "value": 3,
+    "line": 113,
+    "expression": "tool: 3.0",
+    "sourceSha256": "b76c7a9c10bae97f3305b029a8707731f5441c2469b50d6478eb662376d868a3"
+   },
+   "status": "different-literal",
+   "v2OverV1": 0.6
+  },
+  {
+   "item": "twig",
+   "v1": {
+    "value": 1,
+    "line": 399,
+    "expression": "twig:        1.0",
+    "sourceSha256": "771422f563f8691d2c0b5f83f6971f01ce8987b49253021497fcbfe9b343699b"
+   },
+   "v2": {
+    "value": 1,
+    "line": 115,
+    "expression": "twig: 1.0",
+    "sourceSha256": "be233bfdb16fdc974d5f621ac1846d857ba2c4260737c24a024b07b2176a1a61"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "vegetable",
+   "v1": {
+    "value": 1.5,
+    "line": 397,
+    "expression": "vegetable:   1.5",
+    "sourceSha256": "26a5324f4c49a14bf7bfc641c5c96f98624d8497af4a6f3e59bb9959632463ef"
+   },
+   "v2": {
+    "value": 1.5,
+    "line": 115,
+    "expression": "vegetable: 1.5",
+    "sourceSha256": "27ed79ad83260ddcf7853e1fa9ecfb563fea55aa7de87ef0a62c14db34f0fd24"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  },
+  {
+   "item": "weapon",
+   "v1": {
+    "value": 12,
+    "line": 394,
+    "expression": "weapon:      12.0",
+    "sourceSha256": "1bec387ec86d1a93aaf3487ec8df6d3733a745400717fe817ebd3bddf7e08a6f"
+   },
+   "v2": {
+    "value": 7.5,
+    "line": 113,
+    "expression": "weapon: 7.5",
+    "sourceSha256": "da2622755e207e4200d186125b24285df10d13a71a26c5f73114c859dc76b1d3"
+   },
+   "status": "different-literal",
+   "v2OverV1": 0.625
+  },
+  {
+   "item": "wood",
+   "v1": {
+    "value": 1.67,
+    "line": 368,
+    "expression": "wood:        1.67",
+    "sourceSha256": "05c1bc8cf1ad165b95d992418935ed1b5a97e48e44ebe7e14a1e8b6e991071c7"
+   },
+   "v2": {
+    "value": 1.67,
+    "line": 112,
+    "expression": "wood: 1.67",
+    "sourceSha256": "f076fd9c522415a92198f11116b3bce3ba8abfb9bb6423208d9317645cb4af25"
+   },
+   "status": "same-literal",
+   "v2OverV1": 1
+  }
+ ],
+ "writes": [
+  {
+   "file": "sim/economy-sim.js",
+   "name": "BASE_VALUE",
+   "line": 414,
+   "expression": "BASE_VALUE[id]=BASE_VALUE.ore",
+   "sourceSha256": "a7824aba3479f229a75a3068d9358bfc4d5923b381baf1120ee6e2c861ec12c0",
+   "enclosingConditions": [
+    "T1188_ORE_SPLIT"
+   ]
+  },
+  {
+   "file": "sim/economy-sim.js",
+   "name": "BASE_VALUE",
+   "line": 568,
+   "expression": "BASE_VALUE[id]=require('../server/specialty').RESOURCES[it.kind==='dry'?'dried_fish':'pickled_veg'].baseValue*f/PRESERVE_FOOD_FACTOR",
+   "sourceSha256": "66a81929097dfa8e54912f57c26f1840a8b5b8905fbdfad4b6b071f72e2358e6",
+   "enclosingConditions": [
+    "T1192_FISH_SPECIES"
+   ]
+  },
+  {
+   "file": "sim/economy-sim.js",
+   "name": "BASE_VALUE",
+   "line": 1342,
+   "expression": "BASE_VALUE.shell_bangle = SP.shell_bangle.baseValue",
+   "sourceSha256": "d9633e131c2ea4c1f111d1a20e466e0b1b741f64762c892bb9bc99a8b1d492d4",
+   "enclosingConditions": []
+  },
+  {
+   "file": "sim/economy-sim-v2.js",
+   "name": "BASE_VALUE_V2",
+   "line": 241,
+   "expression": "BASE_VALUE_V2[id] = r.baseValue || 1",
+   "sourceSha256": "7767ea37348b306a5ff8ce7d5a9d7d8490ad2abe78d6652a95c30c3ea26aadc6",
+   "enclosingConditions": [
+    "!(id in BASE_VALUE_V2)"
+   ]
+  },
+  {
+   "file": "sim/economy-sim-v2.js",
+   "name": "BASE_VALUE_V2",
+   "line": 267,
+   "expression": "BASE_VALUE_V2[id]=BASE_VALUE_V2.ore",
+   "sourceSha256": "8ace3a2d65d23aa24fd33e4ced4c682e1fa9adbaf7e6a502c9fb5fa96fb4daab",
+   "enclosingConditions": [
+    "T1188_ORE_SPLIT"
+   ]
+  },
+  {
+   "file": "sim/economy-sim-v2.js",
+   "name": "BASE_VALUE_V2",
+   "line": 3643,
+   "expression": "BASE_VALUE_V2[id]=v1.BASE_VALUE[id]",
+   "sourceSha256": "b91d23f9fcaa19eadbc629bf859bf81e832f11f13eb34133169b5fb51935e2d1",
+   "enclosingConditions": [
+    "v1.T1192_FISH_SPECIES"
+   ]
+  }
+ ],
+ "counts": {
+  "different-literal": 4,
+  "same-literal": 17,
+  "only-v1-initializer": 8,
+  "only-v2-initializer": 3
+ }
+}

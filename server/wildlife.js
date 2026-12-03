@@ -910,15 +910,27 @@ const _T1534_R = 60;                  // 블록 `_r2>3600` 의 √(하네스가 
 const _T1534_DT = 8;                  // 블록 `dt=Math.min(8,step||1)`(하네스가 같은 글자인지 본다)
 const _T1534_VM = [2.6, 2.75, 3.2];   // 블록 가장 빠른 걸음 배수 — pred 0 초식 질주 · 1 늑대 추격 · 2 범 추격(하네스가 같은 글자인지 본다)
 const _T1534_FIGHT = new Set(['flee', 'charge', 'huff', 'chase', 'stalk', 'feed']);
+const _T1564_RH = 216;                // ★[T1564] 블록 사냥꾼 포착 상한 `calm3 ? 216`(`_hunterBrain` 반경 게이트의 가장 큰 값 · 숲 감쇠 앞 — 하네스가 같은 글자인지 본다)
 const _T1534_NOAG = Object.freeze([]);   // 간격 걸음의 대리 자리(빈 줄)
-const _t1534St = { fields: 0, sparse: 0, min: 0, wait: 0, catch: 0, ms: 0, ms0: 0 };   // 성길 수 있는 판-틱 · 성긴 걸음 · 그 분 · 기다린 무리-판분 · 밀린 무리 따라잡기 · 걸은 몸-걸음 · 판 분마다였다면 몸-걸음
+const _t1534St = { fields: 0, sparse: 0, min: 0, wait: 0, catch: 0, ms: 0, ms0: 0, hfields: 0, hms: 0, hms0: 0, hforce: 0 };   // ★[T1564] h* = 일하는 사냥꾼이 든 판 몫(판-틱 · 걸은 몸-걸음 · 판 분마다였다면 · 사냥꾼 셈을 돌리려 당겨 걸린 무리)
+let _t1564H = false;   // ★[T1564] 지금 걷는 판에 일하는 사냥꾼이 있나(계측 칸만 — 값 무관)   // 성길 수 있는 판-틱 · 성긴 걸음 · 그 분 · 기다린 무리-판분 · 밀린 무리 따라잡기 · 걸은 몸-걸음 · 판 분마다였다면 몸-걸음
 let _t1534P0 = null, _t1534B0 = null;   // 성긴 걸음 동안 덮어 둔 지난 칸 문(걸음이 끝나면 되돌린다)
 function _t1534Hit(cx, cy) { return !inG(cx, cy) || (_t1416Blk0 || TR.terrain.isBlocked)(cx, cy) || !!(_t1534B0 && _t1534B0(cx, cy)); }   // 막힘 술어 하나(벽 켬이면 그 집채 칸도) — 재귀 0(벽 켬 술어는 `_t1416Bld` 를 부르므로 원래 술어 · 집채를 따로 본다)
 function _t1534V(type) { const D = MOB_DEF[type]; return D ? D.spd * _T1534_VM[D.pred | 0] + MOB_SEP_F : Infinity; }
 function _t1534Reach(m, agents) {   // 깬 몸 m 이 사람 대리들 가운데 하나에 닿기까지 걸릴 시간(분) — 대리 0 이면 Infinity · 굴속 토끼는 굴 자리(다시 나올 자리)에서
+  //   ★[T1564] 일하는 사냥꾼(`state 'work'` — 판 걸음이 `_hunterBrain` 을 부르는 몸)은 짐승을 블록 포착 상한 `_T1564_RH`(216 m) 밖에서부터 본다 → 그 몸과의 닿음 반경은 216 ·
+  //   그 사냥꾼이 쥔 몸(전담 `_cm` · 노림 `_bm` · 표적 `_tgt` · 물러설 상대 `_bm2` · 돌진 피할 상대 `_dvM` · 사체 `_carc`)은 거리와 무관하게 자리를 읽으므로 0(판 분마다).
+  //   다른 대리(마을 사람 · 가는 길의 몸)는 종전 60 m(짐승이 사람을 보는 상한) — 사냥꾼 없는 판은 종전과 같은 답(곧은 거리에 단조 · 같은 셈 차례).
   const x = (m.st === 'hide' && m._den) ? m._den.x : m.px, y = (m.st === 'hide' && m._den) ? m._den.y : m.py;
-  let d2 = Infinity; for (const a of agents) { if (a.state === 'home') continue; const dx = a.px - x, dy = a.py - y, q = dx * dx + dy * dy; if (q < d2) d2 = q; }
-  return d2 === Infinity ? Infinity : (Math.sqrt(d2) - _T1534_R) / (_t1534V(m.type) + L_WALK * H.SPRINT_MULT);
+  const v = _t1534V(m.type) + L_WALK * H.SPRINT_MULT;
+  let t = Infinity;
+  for (const a of agents) {
+    if (a.state === 'home') continue;
+    let R = _T1534_R;
+    if (a.state === 'work') { if (a._cm === m || a._bm === m || a._tgt === m || a._bm2 === m || a._dvM === m || a._carc === m) return 0; R = _T1564_RH; }
+    const dx = a.px - x, dy = a.py - y, r = (Math.sqrt(dx * dx + dy * dy) - R) / v; if (r < t) t = r;
+  }
+  return t;
 }
 function _t1534Gap(mobs, agents) {   // 무리의 다음 걸음까지 간격(분) — 그 무리 깬 몸 가운데 가장 이른 닿음 · 싸움 · 노림 · 달아남이면 0
   let g = Infinity;
@@ -940,16 +952,27 @@ function _t1534Herds(B, F, s, st, last) {
   const hc = F._hc || (F._hc = new Map()), all2 = s.mobs, grp = new Map(), dense = [];
   for (const m of all2) { if (m.st === 'dead') { dense.push(m); continue; } const k = pred ? 0 : m.gid, l = grp.get(k); l ? l.push(m) : grp.set(k, [m]); }
   for (const k of hc.keys()) if (!grp.has(k)) hc.delete(k);   // 다 잠든 무리
-  const pre = [], late = [];
+  const pre = [], late = [], dec = [];
+  let hw = false; for (const a of s.agents) if (a.state === 'work') { hw = true; break; }   // ★[T1564] 일하는 사냥꾼이 든 판
+  _t1564H = hw; if (hw) _t1534St.hfields++;
   for (const [k, ms] of grp) {
-    _t1534St.ms0 += ms.length;
+    _t1534St.ms0 += ms.length; if (hw) _t1534St.hms0 += ms.length;
     let h = hc.get(k); if (!h) { h = { t: t0, g: 0, at: -1 }; hc.set(k, h); }
     if (h.t > t0 || h.t < t0 - _T1534_DT) h.t = t0;   // 새 무리 · 판 시계가 다시 선 판(종전 `F.gm` 다시 세우기 — 하루 넘게 밀림)
-    if (h.at !== _t1393St.ticks) { h.g = Math.min(_T1534_DT, _t1534Gap(ms, s.agents)); h.at = _t1393St.ticks; }   // 같은 틱 안에선 대리 · 기다리는 무리가 안 움직인다 — 걸으면 다시 셈
+    if (h.at !== _t1393St.ticks) { h.g = Math.min(_T1534_DT, _t1534Gap(ms, s.agents)); h.at = _t1393St.ticks; }   // 간격은 셈한 때(틱 머리)부터 사람이 가장 빨리 다가와도 닿지 않는 몫 — 틱 안에서 사냥꾼이 걸어도 그 몫 안은 맞다 · 걸으면 다시 셈
     const lag = t1 - h.t;
-    if (h.g <= st + 1e-9) { if (lag - st > 1e-9) pre.push([ms, lag - st, t0]); for (const m of ms) dense.push(m); h.t = t1; h.at = -1; }
-    else if (lag >= h.g - 1e-9) { late.push([ms, h.g, h.t + h.g]); h.t += h.g; h.at = -1; }
-    else if (last) { late.push([ms, lag, t1]); h.t = t1; h.at = -1; }
+    dec.push([ms, h, lag, h.g <= st + 1e-9 ? 0 : (lag >= h.g - 1e-9 ? 1 : (last ? 2 : 3))]);
+  }
+  //   ★[T1564] 사냥꾼의 블록 셈(겨눔 · 쿨다운 · 붙듦 `_hold` 풀기 · 물러남 · 모임 — 블록 `updateMobs` 의 사냥꾼 고리)은 깬 몸이 하나라도 든 부름에서만 돈다(블록 `if(!s.mobs.length)return`).
+  //   사냥꾼이 든 판에서 이 분 촘촘한 산 몸이 0 이면 다음 걸음이 가장 이른 무리 하나를 이 분 촘촘하게 당겨 건다(더 자주 걷는 것 = 끔과 같은 걸음 · 새 수 0) — 사냥꾼 셈이 판 분마다 그대로 돈다.
+  if (hw && dec.length && !dec.some((d) => d[3] === 0) && !dense.some((m) => m.st !== 'dead')) {
+    let b = null; for (const d of dec) if (!b || d[1].t + d[1].g < b[1].t + b[1].g) b = d;
+    b[3] = 0; _t1534St.hforce++;
+  }
+  for (const [ms, h, lag, kd] of dec) {
+    if (kd === 0) { if (lag - st > 1e-9) pre.push([ms, lag - st, t0]); for (const m of ms) dense.push(m); h.t = t1; h.at = -1; }
+    else if (kd === 1) { late.push([ms, h.g, h.t + h.g]); h.t += h.g; h.at = -1; }
+    else if (kd === 2) { late.push([ms, lag, t1]); h.t = t1; h.at = -1; }
     else _t1534St.wait++;
   }
   for (const [ms, dt, te] of pre) _t1534Run(B, F, s, all2, ms, dt, te, 2);
@@ -960,12 +983,13 @@ function _t1534Herds(B, F, s, st, last) {
 function _t1534Run(B, F, s, all, ms, dt, te, gap) {   // 무리 하나(몸 몇) 한 걸음 — 블록 시계(`lifeGM`)는 그 걸음 끝 분
   //   gap = 간격이 닿음 0 을 셈해 둔 걸음(1 기다렸다 걷기 · 2 밀린 분 따라잡기) — 그 분 동안엔 사람이 인지 반경 밖이었다(셈이 그렇게 골랐다) → 대리 없이 걷는다
   //   (블록은 60 m 밖 사람을 안 본다 = 같은 걸음 · 밀린 분을 지금 막 다가온 사람 자리로 거꾸로 걷지 않는다)
-  const gm = lifeGM, ag = s.agents; s.mobs = ms; lifeGM = te; if (gap) s.agents = _T1534_NOAG; _t1534St.ms += ms.length;
+  const gm = lifeGM, ag = s.agents; s.mobs = ms; lifeGM = te; if (gap) s.agents = _T1534_NOAG; _t1534St.ms += ms.length; if (_t1564H) _t1534St.hms += ms.length;
   _t1393MobStep(B, F, s, dt, dt > 1 + 1e-9);
   s.mobs = all; s.agents = ag; lifeGM = gm;
 }
 function _t1534Catch(B, F, s, te) {   // 밀린 무리 다 판 시계(te)까지 — 판이 촘촘해질 때 · 맹수가 막 들 때 · 깨움 틱 끝
   const hc = F._hc; F._hc = null; if (!hc) return;
+  _t1564H = false; for (const a of s.agents) if (a.state === 'work') { _t1564H = true; break; }   // ★[T1564] 계측 칸만
   const all = s.mobs;
   for (const [k, h] of hc) { const dt = te - h.t; if (!(dt > 1e-9) || dt > _T1534_DT + 1) continue; const ms = all.filter((m) => m.st !== 'dead' && (k === 0 || m.gid === k)); if (ms.length) { _t1534St.catch++; _t1534Run(B, F, s, all, ms, dt, te, 2); } }
   s.mobs = all.filter((m) => m.rot !== -1);
@@ -984,8 +1008,9 @@ function _t1393MobStep(B, F, s, st, sp) {
   if (sp) { _t1416Path = _t1534P0; _t1416Bld = _t1534B0; _t1534P0 = _t1534B0 = null; for (const lm of s.mobs) if (lm._vx || lm._vy) { lm._vx = (lm._vx || 0) / st; lm._vy = (lm._vy || 0) / st; } }   // ★[T1534] 지난 칸 문 되돌림 · 걸음 속도 = 1분 몫
   for (const lm of s.mobs) if (lm._b != null) { if (lm.st === 'dead') _t1393Dead(B, F, lm); else if (lm.st !== 'hide') { lm._bx = lm.px; lm._by = lm.py; } }
 }
-function _t1534Ok(s, act, on) {   // 성길 수 있는 판 — 사냥꾼의 사냥판 · 플레이어 대리 · 보는 사람의 켜진 청크는 판 분마다 그대로
-  for (const a of s.agents) if (a.state === 'work' || (a._real && !a._real.isNpc)) return false;
+function _t1534Ok(s, act, on) {   // 성길 수 있는 판 — 플레이어 대리 · 보는 사람의 켜진 청크는 판 분마다 그대로
+  //   ★[T1564 · T1534 회부 1 (가)] 사냥꾼의 사냥판도 성길 수 있다 — "사냥꾼 판이면 매분"이라는 판 단위 스위치를 걷고 그 판의 사냥꾼을 닿음 셈의 사람으로 센다(`_t1534Reach` — 포착 216 m · 쥔 몸 0).
+  for (const a of s.agents) if (a._real && !a._real.isNpc) return false;
   return !_t1416Obs(s, act, on);
 }
 const _t1461St = { farSkip: 0, ticks: 0, wakers: 0, wakerPeak: 0, byKind: { hunter: 0, out: 0, car: 0, lone: 0 }, hits: 0, dmg: 0, outHits: 0 };

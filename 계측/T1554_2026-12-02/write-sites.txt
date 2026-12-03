@@ -1,0 +1,221 @@
+파일:줄	함수	갈래	받는 이 · 칸	까닭
+zone.js:1521	_spKeep	몸 아님	e.x	공간 색인 항목(`_spKeep`)
+zone.js:1521	_spKeep	몸 아님	e.y	공간 색인 항목(`_spKeep`)
+zone.js:2405	t1455Apply	몸 아님	r.x	터 기록(`_t1455` 자리 표)
+zone.js:2406	t1455Apply	몸 아님	r.x	터 기록(`_t1455` 자리 표)
+zone.js:4178	_t1321Chunk	몸 아님	m.x	짐승(mob) · 던짐 표
+zone.js:4178	_t1321Chunk	몸 아님	m.y	짐승(mob) · 던짐 표
+zone.js:4180	_t1321Chunk	몸 아님	m.x	짐승(mob) · 던짐 표
+zone.js:4180	_t1321Chunk	몸 아님	m.y	짐승(mob) · 던짐 표
+zone.js:5423	_t670Stuck	몸 아님	S.x	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:5423	_t670Stuck	몸 아님	S.y	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:5477	_t1145Stuck	몸 아님	S.x	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:5477	_t1145Stuck	몸 아님	S.y	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:5617	gkey	문(켬 갈래)	wx	
+zone.js:5617	gkey	종전 갈래(끔)	p.x	
+zone.js:5618	gkey	문(켬 갈래)	wy	
+zone.js:5618	gkey	종전 갈래(끔)	p.y	
+zone.js:5791	_desPut	문(켬 갈래)	w	
+zone.js:5791	_desPut	종전 갈래(끔)	npc.x	
+zone.js:5791	_desPut	종전 갈래(끔)	npc.y	
+zone.js:6170	_t1322Wake	몸 아님	S.x	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:6170	_t1322Wake	몸 아님	S.y	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:6175	_t1322Wake	몸 아님	S.x	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:6175	_t1322Wake	몸 아님	S.y	막힘 자리 기록(`_stuckPos` · 몸 자리가 아니라 지난 자리 장부)
+zone.js:9154	(위)	문(켬 갈래)	w	
+zone.js:9154	(위)	종전 갈래(끔)	player.x	
+zone.js:9154	(위)	종전 갈래(끔)	player.y	
+zone.js:9601	handlePlayerInput	문(켬 갈래)	w	
+zone.js:9603	handlePlayerInput	종전 갈래(끔)	player.x	
+zone.js:9604	handlePlayerInput	종전 갈래(끔)	player.y	
+zone.js:12308	_t1294Cast	몸 아님	m.x	짐승(mob) · 던짐 표
+zone.js:12308	_t1294Cast	몸 아님	m.y	짐승(mob) · 던짐 표
+zone.js:15298	tryBuild	문(켬 갈래)	w	
+zone.js:15298	tryBuild	종전 갈래(끔)	player.x	
+zone.js:15298	tryBuild	종전 갈래(끔)	player.y	
+zone.js:15300	tryBuild	문(켬 갈래)	w	
+zone.js:15300	tryBuild	종전 갈래(끔)	player.x	
+zone.js:15300	tryBuild	종전 갈래(끔)	player.y	
+zone.js:16380	_tryBuildAt	문(켬 갈래)	w	
+zone.js:16380	_tryBuildAt	종전 갈래(끔)	player.x	
+zone.js:16380	_tryBuildAt	종전 갈래(끔)	player.y	
+zone.js:16382	_tryBuildAt	문(켬 갈래)	w	
+zone.js:16382	_tryBuildAt	종전 갈래(끔)	player.x	
+zone.js:16382	_tryBuildAt	종전 갈래(끔)	player.y	
+zone.js:18855	stepArrows	몸 아님	a.x	화살(arrow)
+zone.js:18855	stepArrows	몸 아님	a.y	화살(arrow)
+zone.js:19252	damagePlayer	문(켬 갈래)	w	
+zone.js:19252	damagePlayer	종전 갈래(끔)	p.x	
+zone.js:19252	damagePlayer	종전 갈래(끔)	p.y	
+zone.js:19426	nearestVillageWake	몸 아님	best.x	회피 목표 점(객체 리터럴)
+zone.js:19426	nearestVillageWake	몸 아님	best.y	회피 목표 점(객체 리터럴)
+zone.js:19429	nearestVillageWake	몸 아님	best.x	회피 목표 점(객체 리터럴)
+zone.js:19429	nearestVillageWake	몸 아님	best.y	회피 목표 점(객체 리터럴)
+zone.js:19437	nearestVillageWake	몸 아님	best.x	회피 목표 점(객체 리터럴)
+zone.js:19437	nearestVillageWake	몸 아님	best.y	회피 목표 점(객체 리터럴)
+zone.js:19669	_wakeUp	문(켬 갈래)	w	
+zone.js:19669	_wakeUp	종전 갈래(끔)	p.x	
+zone.js:19669	_wakeUp	종전 갈래(끔)	p.y	
+zone.js:19933	tickDowned	문(켬 갈래)	w	
+zone.js:19933	tickDowned	종전 갈래(끔)	p.x	
+zone.js:19933	tickDowned	종전 갈래(끔)	p.y	
+zone.js:20484	_wwPost	문(켬 갈래)	w	
+zone.js:20484	_wwPost	종전 갈래(끔)	p.x	
+zone.js:20484	_wwPost	종전 갈래(끔)	p.y	
+zone.js:21052	movePlayerStep	문(켬 갈래)	w	
+zone.js:21054	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21055	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21168	movePlayerStep	문(켬 갈래)	w	
+zone.js:21168	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21168	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21172	movePlayerStep	문(켬 갈래)	w	
+zone.js:21174	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21175	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21188	movePlayerStep	문(켬 갈래)	w	
+zone.js:21190	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21191	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21195	movePlayerStep	문(켬 갈래)	w	
+zone.js:21195	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21195	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21202	movePlayerStep	문(켬 갈래)	w	
+zone.js:21202	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21202	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21206	movePlayerStep	문(켬 갈래)	w	
+zone.js:21208	movePlayerStep	종전 갈래(끔)	p.x	
+zone.js:21209	movePlayerStep	종전 갈래(끔)	p.y	
+zone.js:21755	_sweepOne	몸 아님	m.x	짐승(mob) · 던짐 표
+zone.js:21755	_sweepOne	몸 아님	m.y	짐승(mob) · 던짐 표
+zone.js:21884	_sweepOne	몸 아님	m.x	짐승(mob) · 던짐 표
+zone.js:21884	_sweepOne	몸 아님	m.y	짐승(mob) · 던짐 표
+zone.js:22174	fireHandoff	문(켬 갈래)	w	
+zone.js:22176	fireHandoff	종전 갈래(끔)	player.x	
+zone.js:22177	fireHandoff	종전 갈래(끔)	player.y	
+zone.js:22299	_t564Hold	문(켬 갈래)	w	
+zone.js:22299	_t564Hold	종전 갈래(끔)	player.x	
+zone.js:22299	_t564Hold	종전 갈래(끔)	player.y	
+zone.js:23186	assignCanadiaWorkArea	몸 아님	target.x	일터 목표 점(지형 군집 좌표)
+zone.js:23187	assignCanadiaWorkArea	몸 아님	target.y	일터 목표 점(지형 군집 좌표)
+villages.js:1858	_t747Restore	문(켬 갈래)	w	
+villages.js:1858	_t747Restore	종전 갈래(끔)	b.x	
+villages.js:1858	_t747Restore	종전 갈래(끔)	b.y	
+villages.js:2170	_t1544Spawn	문(켬 갈래)	w	
+villages.js:2170	_t1544Spawn	종전 갈래(끔)	p.x	
+villages.js:2170	_t1544Spawn	종전 갈래(끔)	p.y	
+villages.js:2596	_t1198Sync	문(켬 갈래)	w	
+villages.js:2596	_t1198Sync	종전 갈래(끔)	p.x	
+villages.js:2596	_t1198Sync	종전 갈래(끔)	p.y	
+villages.js:2717	tickBodyExits	문(켬 갈래)	w	
+villages.js:2717	tickBodyExits	종전 갈래(끔)	p.x	
+villages.js:2717	tickBodyExits	종전 갈래(끔)	p.y	
+villages.js:5209	_t1503FencePost	몸 아님	F.x	합계 객체
+villages.js:6081	_t775Put	문(켬 갈래)	w	
+villages.js:6081	_t775Put	종전 갈래(끔)	p.x	
+villages.js:6081	_t775Put	종전 갈래(끔)	p.y	
+villages.js:6085	_t775Put	문(켬 갈래)	w	
+villages.js:6085	_t775Put	종전 갈래(끔)	e.x	
+villages.js:6085	_t775Put	종전 갈래(끔)	e.y	
+villages.js:6158	put	문(켬 갈래)	w	
+villages.js:6158	put	종전 갈래(끔)	p.x	
+villages.js:6158	put	종전 갈래(끔)	p.y	
+villages.js:6408	put	문(켬 갈래)	w	
+villages.js:6408	put	종전 갈래(끔)	p.x	
+villages.js:6408	put	종전 갈래(끔)	p.y	
+villages.js:6504	spawnCaravanBody	문(켬 갈래)	w	
+villages.js:6504	spawnCaravanBody	종전 갈래(끔)	p.x	
+villages.js:6504	spawnCaravanBody	종전 갈래(끔)	p.y	
+villages.js:6785	_t661Day	문(켬 갈래)	w	
+villages.js:6785	_t661Day	종전 갈래(끔)	p.x	
+villages.js:6785	_t661Day	종전 갈래(끔)	p.y	
+villages.js:6927	_t1182Walk	문(켬 갈래)	w	
+villages.js:6927	_t1182Walk	종전 갈래(끔)	p.x	
+villages.js:6927	_t1182Walk	종전 갈래(끔)	p.y	
+villages.js:7036	tickCaravanBodies	문(켬 갈래)	w	
+villages.js:7036	tickCaravanBodies	종전 갈래(끔)	p.x	
+villages.js:7036	tickCaravanBodies	종전 갈래(끔)	p.y	
+villages.js:7060	tickCaravanBodies	문(켬 갈래)	w	
+villages.js:7060	tickCaravanBodies	종전 갈래(끔)	p.x	
+villages.js:7060	tickCaravanBodies	종전 갈래(끔)	p.y	
+villages.js:7083	_escortMarch	문(켬 갈래)	w	
+villages.js:7083	_escortMarch	종전 갈래(끔)	ep.x	
+villages.js:7083	_escortMarch	종전 갈래(끔)	ep.y	
+villages.js:7124	_caravanSyncOne	문(켬 갈래)	w	
+villages.js:7124	_caravanSyncOne	종전 갈래(끔)	p.x	
+villages.js:7124	_caravanSyncOne	종전 갈래(끔)	p.y	
+villages.js:7159	_caravanSyncOne	문(켬 갈래)	w	
+villages.js:7159	_caravanSyncOne	종전 갈래(끔)	p.x	
+villages.js:7159	_caravanSyncOne	종전 갈래(끔)	p.y	
+villages.js:7232	_t1136Turn	문(켬 갈래)	w	
+villages.js:7232	_t1136Turn	종전 갈래(끔)	p.x	
+villages.js:7232	_t1136Turn	종전 갈래(끔)	p.y	
+villages.js:7302	_xzMakeBody	문(켬 갈래)	w	
+villages.js:7302	_xzMakeBody	종전 갈래(끔)	N.p.x	
+villages.js:7302	_xzMakeBody	종전 갈래(끔)	N.p.y	
+villages.js:7303	_xzMakeBody	문(켬 갈래)	w	
+villages.js:7303	_xzMakeBody	종전 갈래(끔)	E.x	
+villages.js:7303	_xzMakeBody	종전 갈래(끔)	E.y	
+villages.js:8473	bad	문(켬 갈래)	w	
+villages.js:8473	bad	종전 갈래(끔)	b.x	
+villages.js:8473	bad	종전 갈래(끔)	b.y	
+villages.js:9096	infoOf	문(켬 갈래)	w	
+villages.js:9096	infoOf	종전 갈래(끔)	p.x	
+villages.js:9096	infoOf	종전 갈래(끔)	p.y	
+villages.js:9105	infoOf	문(켬 갈래)	w	
+villages.js:9105	infoOf	종전 갈래(끔)	p.x	
+villages.js:9105	infoOf	종전 갈래(끔)	p.y	
+villages.js:9881	_t1447Day	문(켬 갈래)	w	
+villages.js:9881	_t1447Day	종전 갈래(끔)	p.x	
+villages.js:9881	_t1447Day	종전 갈래(끔)	p.y	
+villages.js:10161	_t1520Calm	문(켬 갈래)	w	
+villages.js:10161	_t1520Calm	종전 갈래(끔)	p.x	
+villages.js:10161	_t1520Calm	종전 갈래(끔)	p.y	
+villages.js:11871	_warSnapToSlots	몸 아님	u.x	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:11871	_warSnapToSlots	몸 아님	u.y	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:11872	_warSnapToSlots	몸 아님	u.x	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:11872	_warSnapToSlots	몸 아님	u.y	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:11873	_warSnapToSlots	몸 아님	u.x	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:11873	_warSnapToSlots	몸 아님	u.y	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:12194	_t804WalkOut	몸 아님	u.x	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:12194	_t804WalkOut	몸 아님	u.y	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:12715	_warWalkGroupTo	몸 아님	o.x	일반 객체(`_t804o`)
+villages.js:12715	_warWalkGroupTo	몸 아님	o.y	일반 객체(`_t804o`)
+villages.js:13850	_warReleaseAdv	몸 아님	u.x	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:13850	_warReleaseAdv	몸 아님	u.y	전쟁 병사(`g.units` — 몸에 묶인 병사는 war-live 접근자(`T1554_W` 켬 = `BC.wx`)가 받는다)
+villages.js:18729	_lifeJobSites	몸 아님	e.x	합계 객체
+villages.js:18729	_lifeJobSites	몸 아님	e.y	합계 객체
+villages.js:20508	_t707Linger	문(켬 갈래)	w	
+villages.js:20508	_t707Linger	종전 갈래(끔)	p.x	
+villages.js:20508	_t707Linger	종전 갈래(끔)	p.y	
+war-live.js:68	_t1145Bind	문(켬 갈래)	wx	
+war-live.js:69	_t1145Bind	문(켬 갈래)	wy	
+war-live.js:71	_t1145Bind	문(켬 갈래)	wx	
+war-live.js:72	_t1145Bind	문(켬 갈래)	wy	
+war-live.js:82	_t1145Bind	몸 아님	this.#p.x	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:83	_t1145Bind	몸 아님	this.#p.y	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:84	_t1145Bind	몸 아님	this.#p.x	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:85	_t1145Bind	몸 아님	this.#p.y	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:91	_t1145Bind	문(켬 갈래)	wx	
+war-live.js:92	_t1145Bind	문(켬 갈래)	wy	
+war-live.js:93	_t1145Bind	문(켬 갈래)	wx	
+war-live.js:94	_t1145Bind	문(켬 갈래)	wy	
+war-live.js:252	_muSeparate	몸 아님	a.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:252	_muSeparate	몸 아님	a.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:266	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:266	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:279	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:279	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:280	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:281	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:287	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:287	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:289	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:289	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:290	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:291	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:294	_muStepFollow	몸 아님	u.x	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:294	_muStepFollow	몸 아님	u.y	전쟁 병사(`u` · `a`) — 몸에 묶인 병사는 아래 접근자(`T1554_W` 켬 = 쓰기 문)가 받는다
+war-live.js:399	enlist	몸 아님	p.x	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:400	enlist	몸 아님	p.y	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:413	bindGroupUnit	몸 아님	p.x	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-live.js:414	bindGroupUnit	몸 아님	p.y	종전 접근자(끔 갈래) — `T1554_W` 켬이면 `d1145()` · `_t1145Bind` 가 같은 칸을 쓰기 문으로 덮는다
+war-snapshot-host.js:122	resolve	문(무조건)	w	
+war-snapshot-host.js:185	resolve	문(무조건)	w	

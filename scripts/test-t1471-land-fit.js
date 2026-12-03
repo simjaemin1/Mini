@@ -186,11 +186,11 @@ function diff(A, B, skip) {
   //   몸 심기: 걷기 함수 머리에서 그 마을 첫 몸 셋을 산 칸 가운데로 옮겨 둔다(저장 자리가 산 속인 판과 같은 꼴 · 사본 안에서만)
   const RK = rock.slice(30, 33).map(([x, y]) => [x * 32 + 16, y * 32 + 16]);
   const PLANT_B = ['server/villages.js', 'function _t1471Bodies() {\n  const ta = state.ta, P = state.deps && state.deps.players; if (!ta || !P) return;',
-    `function _t1471Bodies() {\n  const ta = state.ta, P = state.deps && state.deps.players; if (!ta || !P) return;\n  { const v = state.byDbId.get(${V.id}), RK = ${JSON.stringify(RK)}; for (let i = 0; i < 3; i++) { const b = P.get(v.npcPids[i]); if (b) { if (T1145_XY_COLS) BC.w(b, RK[i][0], RK[i][1]); else { b.x = RK[i][0]; b.y = RK[i][1]; } } } }`];
+    `function _t1471Bodies() {\n  const ta = state.ta, P = state.deps && state.deps.players; if (!ta || !P) return;\n  { const v = state.byDbId.get(${V.id}), RK = ${JSON.stringify(RK)}; for (let i = 0; i < 3; i++) { const b = P.get(v.npcPids[i]); if (b) { if (T1554_W) BC.w(b, RK[i][0], RK[i][1]); else { b.x = RK[i][0]; b.y = RK[i][1]; } } } }`];
   const E = await boot(ROOT, KEEP, { T1471_LAND_FIT: '1', T1471_FIT_BODY: V.name, T1471_FIT_MUT: JSON.stringify([PLANT_B]) }, 'body');
   const eb = E.R.body || {};
   ok(E.R.mut && E.R.mut.n === 1 && E.R.lines.some((l) => /주민 3명을 집 앞으로/.test(l)) && eb.bodyBad === 0 && eb.homeBad === 0, '⑥ 켬 — 산 칸에 서 있던 몸 셋이 집 앞으로 옮겨진다(몸 · 집 자리 산 칸 0)', `${E.R.lines.filter((l) => /주민/.test(l)).join(' / ')} · ${JSON.stringify({ n: eb.n, bodyBad: eb.bodyBad, homeBad: eb.homeBad })}`);
-  const F = await boot(ROOT, KEEP, { T1471_LAND_FIT: '1', T1471_FIT_BODY: V.name, T1471_FIT_MUT: JSON.stringify([PLANT_B, ['server/villages.js', 'if (T1145_XY_COLS) BC.w(b, x, y); else { b.x = x; b.y = y; }\n      b.targetX = x;', 'b.targetX = x;']]) }, 'body-bait');
+  const F = await boot(ROOT, KEEP, { T1471_LAND_FIT: '1', T1471_FIT_BODY: V.name, T1471_FIT_MUT: JSON.stringify([PLANT_B, ['server/villages.js', 'if (T1554_W) BC.w(b, x, y); else { b.x = x; b.y = y; }\n      b.targetX = x;', 'b.targetX = x;']]) }, 'body-bait');
   ok(F.R.mut && F.R.mut.n === 2 && (F.R.body || {}).bodyBad === 3, `⑤ 미끼 안-옮김(몸 자리를 안 옮기는 사본) — 문다(바꾼 자리 ${F.R.mut ? F.R.mut.n : 0} · 산 칸 몸 ${(F.R.body || {}).bodyBad})`);
   console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
   if (!process.env.T1471_MAIN) { try { execFileSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', MAIN], { stdio: 'ignore' }); } catch (e) {} }

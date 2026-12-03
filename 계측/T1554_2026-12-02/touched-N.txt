@@ -1,0 +1,319 @@
+  [나란히] -j 2 · 51개 · 혼자 돌 것 0개 먼저 차례로 · 고정 포트 쥔 하네스는 같은 포트끼리 차례로
+##### test-car-fast.js #####
+=== 11 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — 끔 판 캐러밴은 부팅 복원 직후 전부 사전 모드(종전)  84/84
+=== 11 통과 / 0 실패 ===
+  [소요] 179초
+  ✓ RC=0
+##### test-handoff-body.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+=== 94 통과 / 0 실패 ===
+  ✓ ★[상황 · T890 켬] 같은 손님 토큰으로 새 소켓 → 옛 세션 승계(옛 소켓 kicked · 같은 playerId · 사람 하나) · 행이 산 몸의 장부 · 신체 · HP 를 아직 안 가졌다(자명 통과 0)  시도 1 · kicked true · 사람 1 · 행 신체 {"cold":0.0004,"fatigue":0,"injury":0,"morale":0} · 산 신체 {"cold":0.7979,"fatigue":0.5992,"injury":0.3998,"morale":0.2988}
+  ✓ ★[상황 · T916 켬] central 을 내린 채 산 몸을 바꾸고 끊었다 → central 다시 뜸 · 다시 붙기 전 행은 바꾼 값을 아직 안 가졌다(줄이 존에 있다 · 자명 통과 0) · 같은 playerId  central true · 시도 1 · 행 신체 {"cold":0.0003,"fatigue":0,"injury":0,"morale":0} · 산 신체 {"cold":0.7979,"fatigue":0.5992,"injury":0.3998,"morale":0.2988}
+  ✓ ★[상황 · T927 켬] 존이 저장한 행에 몸 버전이 있다(0 이 아니다 — 아래가 자명 통과가 아니다)  행 몸 버전 2
+=== 94 통과 / 0 실패 ===
+  [소요] 329초
+  ✓ RC=0
+##### test-onb-blackbox.js #####
+=== 23건 중 PASS 23 · FAIL 0 ===
+  [소요] 359초
+  ✓ RC=0
+##### test-resume-slice.js #####
+=== 결과: 6 통과 / 0 실패 ===
+  ✓ ③ ★★자명 통과 금지 — 되살림 줄이 **이 틱 몫을 실제로 다 썼다**(바닥나 다음 틱으로 미룬 캐러밴 ≥ 1 — 안 바닥났으면 아래 "0"은 공짜다)  4대
+=== 결과: 6 통과 / 0 실패 ===
+  [소요] 93초
+  ✓ RC=0
+##### test-deeds-blackbox.js #####
+=== 23건 중 PASS 23 · FAIL 0 ===
+  [소요] 652초
+  ✓ RC=0
+##### test-save-periodic.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+=== 20건 중 PASS 20 · FAIL 0 ===
+  [소요] 70초
+  ✓ RC=0
+##### test-downed.js #####
+[hanbando] central save 실패 (td_down_a): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_starve): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_villager): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_villager): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_villager): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_wildman): connect ECONNREFUSED 127.0.0.1:1 — ★[T916] 줄에 남김
+  ✓ ★★⑳ⓐ 전제 — 그 움집은 지금 **메모리에 한 행도 없다**(있으면 아래가 자명 통과다)  2129,2103,2134,2106
+  ✓ ★⑳ⓑ4 자명 통과 금지 — 그 남벽 행에 **벽이 실제로 서 있다**(전부 비었으면 아무 칸이나 문이 된다)  벽 17칸
+  ✓ ★★⑳ⓖ 전제 — DB 갈래가 **실제로 행을 더 싣는다**(안 실으면 위가 자명 통과다)  메모리 2827 → 합쳐 2869 (+42)
+=== 180건 중 PASS 180 · FAIL 0 ===
+  [소요] 338초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 41초
+  ✓ RC=0
+##### test-local-midnight-window.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+⑥ 자명 통과 금지 — 꼴을 깬 증인은 빨강
+  ✓ [전제] 바른 꼴은 통과  []
+=== 12건 중 PASS 12 · FAIL 0 ===
+  [소요] 140초
+  ✓ RC=0
+##### test-move-soa.js #####
+  ✓ ② ★적중·실패 수까지 같다(메모가 같은 순서로 같은 칸을 채운다)  miss 39923/39923 = 39923/39923
+  ✓ ⑫ [상황] 모의 강 위로 뛰는 도약이 **넉넉하다**(0 이면 자명 통과)  2179/6000
+  ✓ ★⑫ 자명 통과 금지 — 술어가 늘 거짓이면(= 안 보면) 막힌 도약이 **그대로 남는다**
+  ✓ ★⑬ 자명 통과 금지 — 켬의 예산을 1,500 으로 비틀면 그 우회를 **다시 못 찾는다**
+ReferenceError: T1554_Z is not defined
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Module._compile (node:internal/modules/cjs/loader:1781:14)
+  [까닭] │     at Object..js (node:internal/modules/cjs/loader:1913:10)
+  [까닭] │     at Module.load (node:internal/modules/cjs/loader:1505:32)
+  [까닭] │     at Function._load (node:internal/modules/cjs/loader:1309:12)
+  [까닭] │     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+  [까닭] │ Node.js v22.23.5
+  [소요] 16초
+  ✗ RC=1 · 결과줄 192개 → **실패로 센다**
+##### test-site-memo.js #####
+=== 21 통과 / 0 실패 ===
+  ✓ ② ★★건너뛴 셀 중 **지금은 통과할 자리가 하나도 없다**(단조성 성립)  위반 0 / 65858
+  ✓ ② [전제] 두 팔이 둘 다 산 날이 있다(0이면 아래가 자명 통과다)  공통 9일 (종전 9일 · 채택 9일)
+=== 21 통과 / 0 실패 ===
+  [소요] 537초
+  ✓ RC=0
+##### test-nippon-boot.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  ✓ ⓚ3 전제: 닛폰에 **설 자리가 없는 후보가 실제로 있다**(0이면 위가 자명 통과다)  1곳 — ⓚ미끼(합성 · 셀 30,30)
+  ✓ ⓕ1 전제: 마을 쌍이 실제로 있다(1마을이면 아래가 자명 통과다)  630쌍
+  ✓ ⓖ0 전제: 시딩 줄에서 땅 파라미터를 실제로 읽었다(0이면 아래가 자명 통과다)  36곳
+=== 43건 중 PASS 43 · FAIL 0 ===
+  [소요] 72초
+  ✓ RC=0
+##### test-slot-keep.js #####
+=== 결과: 9 통과 / 0 실패 ===
+  ✓ ③ ★★자명 통과 금지 — 되살림 줄과 선계산이 **실제로 다퉜다**(서로를 기다렸다 — 안 다퉜으면 아래 "버림 0"은 공짜다)  기다림 되살림 줄 152 · 선계산 6
+=== 결과: 9 통과 / 0 실패 ===
+  [소요] 130초
+  ✓ RC=0
+##### test-recut.js #####
+=== 결과: 24 PASS / 0 FAIL ===
+=== 결과: 24 PASS / 0 FAIL ===
+  [소요] 93초
+  ✓ RC=0
+##### test-t1092-handoff-back.js #####
+=== 넘기에 실패해도 말없이 멈추지 않는다 — 옛 존에 머물고 까닭 한 줄 (T1092) ===
+  ✓ ⓢ T843 술어 부르는 곳 그대로(정의 · 저장 머리 · 시한 = 3) · 몸 되돌림 한 자리(`_t564Hold` — T564 준비 실패 · T1092 둘)
+=== 32건 중 PASS 32 · FAIL 0 ===
+  [소요] 115초
+  ✓ RC=0
+##### test-return-resume.js #####
+=== 11 통과 / 0 실패 ===
+  ✓ [상황 · 자명 통과 금지] 끔: 도착 경계에서 귀환 길을 **새로 판** 도착이 있다(종전 동기 A*)  16번 · 그 줄 최대 376ms
+=== 11 통과 / 0 실패 ===
+  [소요] 151초
+  ✓ RC=0
+##### test-t1130-hosted.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  ✓ ★서버 없는 존 몫 콘솔 오류 줄 · 실패한 요청 0  0 · (참고) 콘솔 오류 전체 2
+  ✓ 큰 지도 — 서버 없는 뭍 존은 주소 없음(`no-url` · 종전 실패 꼴 그대로 그린다)  no-url 18 · 지도 존 19 · 뭍 19
+  ✓ 전제(자명 통과 금지): 한반도 개울 · 큰 지도 그림은 물었다 — 묻는 길이 돌았다  streams 1(ok) · bigmap 1(ok)
+=== 28건 중 PASS 28 · FAIL 0 ===
+  [소요] 71초
+  ✓ RC=0
+##### test-t1446-view-index.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 6개 지움(9 MB)
+결과: PASS 23 / FAIL 0
+  [소요] 105초
+  ✓ RC=0
+##### test-route-sig.js #####
+=== 10 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — 같이 쓰는 객체는 지형을 물은 뒤 서명이 바뀐다(런타임 칸 · 끔 갈래가 실제로 흔들린다)  938887567cebe4a89f3b → 1f7cd6ae49684ab5f08e
+  ✓ ★자명 통과 금지 — 끔: 첫 재기동이 교역로를 통째로 버린다(종전)  교역로 캐시: 세계 서명이 달라 1275행 폐기(지형·존 설정이 바뀌었다)
+=== 10 통과 / 0 실패 ===
+  [소요] 378초
+  ✓ RC=0
+##### test-seed-hp.js #####
+=== 통과 16 · 실패 0 ===
+  [소요] 108초
+  ✓ RC=0
+##### test-t1000-chunk-restart.js #####
+=== 통과 6 · 실패 0 ===
+  [소요] 110초
+  ✓ RC=0
+##### test-t1453-load.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 6개 지움(139 MB)
+  ✗ Ⓑ3 떠났다 돌아옴 — 이미 받은 청크 길은 다시 안 온다(길 짐 0) · 그린 것 같음  돌아올 때 길 짐(둘레 몫) 20.8 kB · 그날 끝 방송 0 kB · 건물 짐 34.7 kB · 길 3622/3622
+  ✗ Ⓑ5 켜졌는데 안 실은 청크(몸이 켜 둔 다른 마을) — 그 건물이 B 소켓 몫으로 와서(B 짐 > A 켜짐 방송 짐) 그린 건물 같음  광산7 가운데(몸이 켜 둔 다른 마을 · A 건물 901) · 건물 870/870 · B 건물 짐 176.9 kB · A 건물 짐 4.5 kB · B 길 짐 70.8 kB · 첫 다름 #2387 road|475312|149360|311386|2|||| ≠ road|475280|149392|311386|1||||
+결과: PASS 30 / FAIL 2
+결과: PASS 30 / FAIL 2
+  [소요] 569초
+  ✗ RC=1 · 결과줄 33개 → **실패로 센다**
+##### test-t1493-road-box.js #####
+=== T1493: 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 176초
+  ✓ RC=0
+##### test-t1529-road-drop.js #####
+=== T1529: 36건 중 PASS 36 · FAIL 0 ===
+  [소요] 259초
+  ✓ RC=0
+##### test-village-only.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 9개 지움(27 MB)
+=== 결과: 106 통과 · 0 실패 ===
+  ✓ ⑩ [상황] 두 번째 켬 부팅의 이행이 돌았다(존 로그 `[T785] 마을 칸 이행` — 아니면 ⑩b 물은 수 0 은 자명 통과)  0ms · 옮김 0 · 못 물음 0
+  ✓ ⑬a 자명 통과 금지 — 문자열 속 "길드"는 물고 주석 속은 안 문다  ["2: send(ws, { type: 'notice', text: '길드 곳간이 섰다' });"]
+=== 결과: 106 통과 · 0 실패 ===
+  [소요] 82초
+  ✓ RC=0
+##### test-t1144-life-event.js #####
+=== 13건 중 PASS 13 · FAIL 0 ===
+  [소요] 129초
+  ✓ RC=0
+##### test-t1034-caravan-keep.js #####
+  ✓ 표 자리 다섯 — 귀환 출발 둘(장부 켬 · 끔 갈래) · 고립 · 재경로 실패 · 지연
+  ✓ ★★[자명 통과 금지] 끔 — 같은 판에서 장부가 가는 길로 되돌아간다(종전 · 메타 행이 아침 것)  inbound/4 → outbound/11
+=== T1034: 통과 27 · 실패 0 ===
+  [소요] 796초
+  ✓ RC=0
+##### test-t1306-migrate-food.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 18개 지움(565 MB)
+  ✓ ⑦ 겨울 — 날 276 줄을 듣는 날(276 + 1)의 출생 문 날 수 88일치(봄까지 남은 날 · 같은 자) — 60일치 막힘 · 100일치 통과  {"need":88,"w60":false,"w100":true}
+  ✓ ★미끼 — 들은 줄 대신 지금 곳간을 읽는 사본은 ④ 의 얇다는 소식을 놓친다(빨강 · 사본 통과)  {"real":false,"bait":true}
+=== T1306 이주 문 + T1312 무리 절 + T1319 절: 통과 30 · 실패 0 ===
+  [소요] 205초
+  ✓ RC=0
+##### test-t1338-war-tick.js #####
+=== T1338 큰 전투 무거운 틱: 12 통과 / 0 실패 ===
+=== T1338 큰 전투 무거운 틱: 12 통과 / 0 실패 ===
+  [소요] 6초
+  ✓ RC=0
+##### test-t1342-gate-home.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 9개 지움(283 MB)
+=== T1342 문 앞에서 집으로: 통과 15 · 실패 0 ===
+  [소요] 111초
+  ✓ RC=0
+##### test-t1348-loop.js #####
+=== T1348 고리 거울 · 걷는 몸 커널 20 통과 · 0 실패 ===
+=== T1348 고리 거울 · 걷는 몸 커널 20 통과 · 0 실패 ===
+  [소요] 82초
+  ✓ RC=0
+##### test-t1349-war-stall.js #####
+=== T1349 긴 판 멈춤: 8 통과 / 0 실패 ===
+=== T1349 긴 판 멈춤: 8 통과 / 0 실패 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-t1365-work.js #####
+=== T1365 일터 깨움 7 통과 · 0 실패 ===
+=== T1365 일터 깨움 7 통과 · 0 실패 ===
+  [소요] 525초
+  ✓ RC=0
+##### test-t1381-walk-heap.js #####
+=== T1381 걸음 탐색 힙: 9 통과 / 0 실패 ===
+=== T1381 걸음 탐색 힙: 9 통과 / 0 실패 ===
+  [소요] 39초
+  ✓ RC=0
+##### test-t1392-first-lot.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 63초
+  ✓ RC=0
+##### test-t1243-farm-on.js #####
+  ✗ ⑩ T1295 — 존 다섯 자리(결정 박자 · A* 간격 · 길 묵음 둘 · 밤 귀가 해 몫 · 이동 문)가 같은 배율 하나를 읽는다(같은 굴림 · 배율 1 = 종전 값)
+84 통과 · 1 실패
+  ✓ ② ★자명 통과 금지 — 끈 묶음 + 밭 산출만 켠 판의 작물 없는 수확 = `T100_K` 그대로  5.342 = K 5.342
+84 통과 · 1 실패
+  [소요] 1485초
+  ✗ RC=1 · 결과줄 87개 → **실패로 센다**
+##### test-t1402-deeds-split.js #####
+=== T1402 땅 갈라짐 · 본거지: 14 통과 / 0 실패 ===
+=== T1402 땅 갈라짐 · 본거지: 14 통과 / 0 실패 ===
+  [소요] 16초
+  ✓ RC=0
+##### test-t1402-deeds-uptime.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 9개 지움(826 MB)
+=== T1402 사유지 판정 둘: 8 통과 / 0 실패 ===
+  ✓ ⓐ 서 있기 0점 — 내 땅덩이에 하루 서 있어도 들어온 점수 0(되돌림 손잡이 0.25 면 그 초당 점수 — 자명 통과 금지)  기본 0.00점 / 되돌림 21596점(하루)
+=== T1402 사유지 판정 둘: 8 통과 / 0 실패 ===
+  [소요] 37초
+  ✓ RC=0
+##### test-t1402-deeds-work.js #####
+=== T1402 사유지 일: 9 통과 / 0 실패 ===
+=== T1402 사유지 일: 9 통과 / 0 실패 ===
+  [소요] 9초
+  ✓ RC=0
+##### test-t1403-small-hut.js #####
+=== 19건 중 PASS 19 · FAIL 0 ===
+  [소요] 102초
+  ✓ RC=0
+##### test-t1403-walk-arrow.js #####
+=== 21건 중 PASS 21 · FAIL 0 ===
+  [소요] 90초
+  ✓ RC=0
+##### test-t1399-tok.js #####
+  ✗ ④ 마을 바뀜 도장 — 판정이 읽는 마을 문 칸을 쓰는 줄마다 같은 줄에 `t1399Bump`  쓰는 줄 60 · 도장 없는 줄 3 · 8441: if (m.type === 'farmland' || m.type === 'dryfield') { vil._farmSet.delete(k0); vil._farmSe | 8445: if (m.type === 'farmland') { vil._farmSet.delete(k0); vil._farmN = Math.max(0, vil._farmN  | 8446: if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = 
+  ✗ 미끼 ⓒ 글자 — 명부에 몸을 넣는 줄의 도장을 뺀 생활층 글자 → ④ 도장 없는 줄 1 빨강  바꾼 자리 1 · 도장 없는 줄 4
+=== T1399 일터 깨움 표 6 통과 · 2 실패 ===
+=== T1399 일터 깨움 표 6 통과 · 2 실패 ===
+  [소요] 727초
+  ✗ RC=1 · 결과줄 9개 → **실패로 센다**
+##### test-t1416-hunt-body2.js #####
+13 통과 · 0 실패
+13 통과 · 0 실패
+  [소요] 154초
+  ✓ RC=0
+##### test-t1428-deeds-home.js #####
+=== T1428 사유지 마무리: 8 통과 / 0 실패 ===
+=== T1428 사유지 마무리: 8 통과 / 0 실패 ===
+  [소요] 12초
+  ✓ RC=0
+##### test-t1432-npc-death.js #####
+=== 18건 중 PASS 18 · FAIL 0 ===
+  [소요] 127초
+  ✓ RC=0
+##### test-t1415-wakeq.js #####
+  ✗ `_t1322Wake` 부르는 함수 = 결정 문(일터) · 밀기 문 · 몰아 내림 · 첫 거름  {"_t1500Sweep":1,"_t1348Dec":1,"_t1322Touch":1,"_t1322FlushAll":1,"_t1322Skip":2}
+=== 21 통과 · 1 실패 ===
+=== 21 통과 · 1 실패 ===
+  [소요] 430초
+  ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+##### test-t1461-beast-unseen.js #####
+=== 23건 중 PASS 23 · FAIL 0 ===
+  [소요] 165초
+  ✓ RC=0
+##### test-t1471-land-fit.js #####
+결과: 28 통과 · 0 실패
+결과: 28 통과 · 0 실패
+  [소요] 390초
+  ✓ RC=0
+##### test-update-live-status.js #####
+10 통과 · 0 실패
+10 통과 · 0 실패
+  [소요] 48초
+  ✓ RC=0
+##### test-terr-persist.js #####
+  ✓ ⓞ 끄는 문은 명시 `T230_TERR_HOUSING=0` 하나 — [자명 통과 금지] 그 판에 위 주장을 대면 거짓이다  =0 판 false
+=== PASS ===
+  [소요] 348초
+  ✓ RC=0
+##### test-war-world.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 6개 지움(42 MB)
+[test] 🐂 교역로 A* 실패: 공격A↔방어B — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 소굴#9↔공격A — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 공격A↔소굴#9 — 실체 생략(econ은 그대로 진행)
+결과: 191 통과 / 0 실패
+  ✓ ⓑ 대조 — 옛 모양 문자열엔 같은 검사가 문다(자명 통과 아님)
+  ✓ ⓤ ★미끼① — 날을 바꾸면 자리가 바뀐다(씨가 실제로 날을 본다 · 위 칸은 자명 통과가 아니다)  날 400 hash 2902772331 · 날 451 hash 23927852
+  ✓ ⓤ ★미끼③ — 끝나기 전에 자르면 "끝났다"가 안 선다(판정이 상태를 본다 · 자명 통과 0)  300틱: 끝 undefined · 교전 0틱
+결과: 191 통과 / 0 실패
+  [소요] 185초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 46: test-car-fast.js test-handoff-body.js test-onb-blackbox.js test-resume-slice.js test-deeds-blackbox.js test-save-periodic.js test-downed.js test-harness-lint.js test-local-midnight-window.js test-site-memo.js test-nippon-boot.js test-slot-keep.js test-recut.js test-t1092-handoff-back.js test-return-resume.js test-t1130-hosted.js test-t1446-view-index.js test-route-sig.js test-seed-hp.js test-t1000-chunk-restart.js test-t1493-road-box.js test-t1529-road-drop.js test-village-only.js test-t1144-life-event.js test-t1034-caravan-keep.js test-t1306-migrate-food.js test-t1338-war-tick.js test-t1342-gate-home.js test-t1348-loop.js test-t1349-war-stall.js test-t1365-work.js test-t1381-walk-heap.js test-t1392-first-lot.js test-t1402-deeds-split.js test-t1402-deeds-uptime.js test-t1402-deeds-work.js test-t1403-small-hut.js test-t1403-walk-arrow.js test-t1416-hunt-body2.js test-t1428-deeds-home.js test-t1432-npc-death.js test-t1461-beast-unseen.js test-t1471-land-fit.js test-update-live-status.js test-terr-persist.js test-war-world.js
+  실패 5: test-move-soa.js(rc=1) test-t1453-load.js(rc=1) test-t1243-farm-on.js(rc=1) test-t1399-tok.js(rc=1) test-t1415-wakeq.js(rc=1)
+  걸린 시간 상위(초): test-t1243-farm-on.js 1485 · test-t1034-caravan-keep.js 796 · test-t1399-tok.js 727 · test-deeds-blackbox.js 652 · test-t1453-load.js 569 · test-site-memo.js 537 · test-t1365-work.js 525 · test-t1415-wakeq.js 430 · test-t1471-land-fit.js 390 · test-route-sig.js 378
+  걸린 시간 합: 하네스 11458초 · 러너 전체 5820초(그 사이 = 배수 · 정리 기다림 · 머리)
+  나란히(T1288): -j 2 · 배수 쉼 없음(남은 포트는 lib-port 가 피한다)
+  배수(T1161): 쉼 0번 × 8초 · 건넘 0번(앞 판이 남긴 아이 없음)

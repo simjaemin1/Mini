@@ -1,0 +1,56 @@
+const fs=require('fs');const d=require('./raw.json');
+const L=(t)=>t.replace('L7646','L7653').replace('L7640','L7641');
+let o=[];const P=(s='')=>o.push(s);
+const by=(a,f)=>{const m={};for(const x of a){const k=f(x);m[k]=(m[k]||0)+1;}return m;};
+const fmt=(m)=>Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(' · ')||'-';
+function summ(V,lo,hi){ const sw=d.sw.filter(e=>e.v===V&&e.day>=lo&&e.day<=hi), de=d.deaths.filter(e=>e.v===V&&e.day>=lo&&e.day<=hi), bi=d.births.filter(e=>e.v===V&&e.day>=lo&&e.day<=hi);
+ P(`- 구간 ${lo}~${hi}날, ${V}`);
+ P(`  - 농부 잃음 — 죽음: ${de.filter(e=>e.job==='farmer').length} (${fmt(by(de.filter(e=>e.job==='farmer'),e=>e.cause))}) · 전직: ${sw.filter(e=>e.from==='farmer').length} (→ ${fmt(by(sw.filter(e=>e.from==='farmer'),e=>e.to))})`);
+ P(`  - 농부 얻음 — 전직: ${sw.filter(e=>e.to==='farmer').length} (← ${fmt(by(sw.filter(e=>e.to==='farmer'),e=>e.from))}) · 태어나 농부: ${bi.filter(e=>e.job==='farmer').length}`);
+ P(`  - 전체 죽음 ${de.length}: ${fmt(by(de,e=>e.job+'/'+e.cause))} · 전직 전체 ${sw.length}`);
+}
+const V='농촌10';
+P('# T1569 표 — 농촌10 농부 23 → 7 (시드 1020 · T1545_JOB_SCALE=2 · 400날 · 재는 자 trace-jobs.js)\n');
+P('날 = 마을 틱 머리(죽음·출생 뒤, 전직 앞) 값. 전직 수는 그날 그 뒤에 일어난 것. 곳간/사람 = totalFoodEquivalent ÷ N.\n');
+P('## (a) 농촌10 날마다 130~200 (이어서 5날마다 ~340)\n');
+P('| 날 | N | 곳간/人 | h | 농부 | 채집꾼 | 석공 | 나무꾼 | 그 밖 | 죽음(농부) | 출생(농부) | 그날 전직(농부 나감→) |');P('|---|---|---|---|---|---|---|---|---|---|---|---|');
+const rows=d.days.filter(x=>x.v===V);
+for(const r of rows){ if(!((r.day>=130&&r.day<=200)||(r.day>200&&r.day%5===0)))continue;
+ const j=r.jobs, oth=Object.entries(j).filter(([k])=>!['farmer','forager','mason','lumberjack'].includes(k)).map(([k,v])=>k+v).join(',');
+ const de=d.deaths.filter(e=>e.v===V&&e.day===r.day), bi=d.births.filter(e=>e.v===V&&e.day===r.day), sw=d.sw.filter(e=>e.v===V&&e.day===r.day&&e.from==='farmer');
+ P(`| ${r.day} | ${r.N} | ${r.gN} | ${r.h} | ${j.farmer||0} | ${j.forager||0} | ${j.mason||0} | ${j.lumberjack||0} | ${oth||'-'} | ${de.length}(${de.filter(e=>e.job==='farmer').length}) | ${bi.length}(${bi.filter(e=>e.job==='farmer').length}) | ${sw.length?sw.length+'→'+fmt(by(sw,e=>e.to)):'-'} |`);}
+P('\n## (b) 농부가 빠진 사건 140~200날 (죽음 + 전직 전부)\n');
+P('| 날 | 사람 | 사건 | 원인/가지 | 옛 일 값(잃는 것) | 새 일 값(얻는 것) | h | 곳간/人 | 마지막 전환 뒤 날 | 농사 값(저울 차례) | 기근 블록 30일치 | 보류 문 0.15 | 박자 | 일 고른 길 |');P('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+const ev=[];
+for(const s of d.sw)if(s.v===V&&s.from==='farmer'&&s.day>=140&&s.day<=200)ev.push({day:s.day,npc:s.npc,ev:'전직 농부→'+s.to,s});
+for(const e of d.deaths)if(e.v===V&&e.job==='farmer'&&e.day>=140&&e.day<=200)ev.push({day:e.day,npc:e.npc,ev:'죽음(농부)',e});
+ev.sort((a,b)=>a.day-b.day);
+for(const x of ev){ if(x.s){const c=x.s.ctx||{};P(`| ${x.day} | ${x.npc} | ${x.ev} | ${x.s.branch} | ${c.oldValue} | ${c.gain} (필요 ${c.need}) | ${c.h} | ${c.feN} | ${c.sinceLast} | ${c.rk&&c.rk.farmer!=null?c.rk.farmer:'(저울 안 거침)'} | 블록 안 탐(T1545 켬 → 7693 우회) · 곳간<30일치 ${c.famineBlock30} | 안 씀(8062 gain>cost 로 대체) | 누적 ${c.acc} | ${c.early?L(c.early.tag):'저울 차례'} |`);} else P(`| ${x.day} | ${x.npc} | ${x.ev} | ${x.e.cause} | - | - | - | - | - | - | - | - | - | - |`);}
+P('\n## (c) 합계 — 농촌10\n');summ(V,0,400);summ(V,140,200);summ(V,150,180);
+P('\n전직 가지 · 일 고른 길 (농촌10 · 140~200):');
+const sw10=d.sw.filter(e=>e.v===V&&e.day>=140&&e.day<=200);
+P('- '+fmt(by(sw10,e=>e.branch+' / '+((e.ctx&&e.ctx.early)?L(e.ctx.early.tag):'저울 차례(7658)'))));
+P('- 간 직업 쌍: '+fmt(by(sw10,e=>e.from+'→'+e.to)));
+const sf=sw10.filter(e=>e.from==='farmer'&&e.to==='forager'&&e.ctx);
+const med=(a)=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+P(`- 농부→채집꾼 ${sf.length}건: 옛 일 값 중앙 ${med(sf.map(e=>e.ctx.oldValue))} · 새 일 값(×h) 중앙 ${med(sf.map(e=>e.ctx.gain))} · h 중앙 ${med(sf.map(e=>e.ctx.h))} · 새÷옛 최소 ${Math.min(...sf.map(e=>e.ctx.gain/e.ctx.oldValue)).toFixed(0)}배`);
+P('\n## (d) 합계 — 견줌 마을 농촌14 (곳간 한 번도 0 아님 · N 28~36)\n');summ('농촌14',0,400);summ('농촌14',140,200);
+const r14=d.days.filter(x=>x.v==='농촌14'); P(`- 농촌14 곳간/人 최저 ${Math.min(...r14.map(x=>x.gN))} · h 최대 ${Math.max(...r14.map(x=>x.h))} · 농부 ${Math.min(...r14.filter(x=>x.day>50).map(x=>x.jobs.farmer||0))}~${Math.max(...r14.map(x=>x.jobs.farmer||0))}`);
+P('\n농촌14 140~200날 전직 전부:');
+for(const s of d.sw.filter(e=>e.v==='농촌14'&&e.day>=140&&e.day<=200)) P(`- ${s.day} ${s.from}→${s.to} ${s.branch} old=${s.ctx&&s.ctx.oldValue} gain=${s.ctx&&s.ctx.gain} h=${s.ctx&&s.ctx.h}`);
+P('\n## 다른 곳간 0 마을(참고) — 같은 일이 있나\n');
+for(const n of ['농촌8','농촌9','농촌12','농촌18']){const dd=d.deaths.filter(e=>e.v===n&&e.job==='farmer').length;const f=d.sw.filter(e=>e.v===n&&e.from==='farmer');P(`- ${n}: 농부 전직 ${f.length} (→ ${fmt(by(f,e=>e.to))}) · 농부 죽음 ${dd} · 곳간0 날 ${d.days.filter(x=>x.v===n&&x.g<1&&x.day>50).length}`);}
+P('\n## (e) 전직 길의 문턱 · 블록 · 문 — 파일:줄 (sim/economy-sim.js) 와 농촌10 140~200 전직날 켜짐\n');
+const early=sw10.filter(e=>e.ctx&&e.ctx.early).length;
+P('| 문 | 줄 | 하는 일 | 농촌10 전직날 |');P('|---|---|---|---|');
+P(`| 박자 · 하루 h÷7 번 | 6567-6572 | T1545 켬: 누적 acc += h/7, ≥1 이면 autoSwitchJob 한 번 · 옮긴 사람 있으면 또 (while) · 끔 판 박자 10(6568)·1×2명(6567)은 안 탐 | h=841 이면 하루 120번 · 전직 ${sw10.length}건 중 같은 날 여럿(164날 12명) |`);
+P(`| 자리 없음/두 사람 마을 | 7993 | N<2 면 조기 반환 | 안 걸림 |`);
+P(`| 도구 바닥 → 석공 | 7641 | toolCrit ∧ 석공<목표 → need='mason' (T1545 저울 앞) | ${sw10.filter(e=>e.ctx&&e.ctx.early&&/mason/.test(e.ctx.early.tag)).length}건 |`);
+P(`| 돌 그물 → 채집꾼 | 7653 | STONE_NET ∧ toolCrit ∧ 돌밭 ≥0.25 ∧ 돌재고<작업재고 ∧ 채집 자리 → need='forager' (T1545 저울 앞) | ${sw10.filter(e=>e.ctx&&e.ctx.early&&/forager/.test(e.ctx.early.tag)).length}건 |`);
+P(`| 저울 차례 h×식량 일 | 7657-7661 | 식량 일 값×h 가 1위면 그 일 | ${sw10.filter(e=>e.ctx&&!e.ctx.early).length}건 (농부 쪽으로) |`);
+P(`| 기근 블록 30일치 | 7680-7693 | T1545 켬이면 \`break _t1545Skip\` 로 안 탐 | 안 탐(켬) |`);
+P(`| 개인 쿨다운 30일 | 4421 · 8047 | 마지막 전환 30일 안이면 제외 | 켜짐 — 전환자 sinceLast 최소 ${Math.min(...sw10.filter(e=>e.ctx).map(e=>e.ctx.sinceLast))} (30 이상만 뽑힘) |`);
+P(`| victim = 옛 일 값 최소 | 8051 · 4505 | opportunityCost 최소 한 명(농부 = 비옥×0.4×w(food)×솜씨) | 농부 옛 값 ≈ 33.6 · 장인 50 · 목표 초과 장인 0.005 |`);
+P(`| 전환 문 gain > cost | 8061-8062 | gain = needValue × (식량이면 h) · 보류 0.15 · ×1.3 문(8068-8069)은 T1545 켬에서 안 탐 | 보류 ${d.looks.filter(l=>l.v===V&&l.day>=140&&l.day<=200).length}건(그날들) · 통과 ${sw10.length}건 |`);
+P(`| h 정의 | 7602-7606 | h=1+D/d, D=t1419Days(…30,'famine')=30(T1419 끔), d=max(fe,1)/N | 곳간 0 이면 d=1/N → h=1+30N=841(N=28) |`);
+fs.writeFileSync('표.md',o.join('\n')+'\n');console.log(o.join('\n').slice(0,200));

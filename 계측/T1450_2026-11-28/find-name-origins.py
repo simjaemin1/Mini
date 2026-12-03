@@ -28,7 +28,7 @@ for raw in process.stdout:
     elif line.startswith('+') and not line.startswith('+++') and file in wanted:
         added=line[1:]
         if not re.match(r'^\s*(?:const|let|var)\s+',added):continue
-        for name in wanted[file]:
+        for name in sorted(wanted[file]):
             key=file+'#'+name
             if key not in found and re.search(r'(?:\b(?:const|let|var)\s+|,\s*)'+re.escape(name)+r'\s*=',added):
                 found[key]=dict(file=file,name=name,commit=commit,authorISO=stamp,

@@ -13,6 +13,7 @@ const refs=s=>[...new Set([...s.matchAll(match)].map(m=>m[0]))].sort();
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const files=fs.readFileSync(path.join(__dirname,'harness-files.txt'),'utf8').trim().split('\n').sort();
 if(new Set(files).size!==files.length||files.some(f=>!/^scripts\/test-[^/]+\.(?:js|cjs|mjs)$/.test(f)))throw Error('invalid tracked harness manifest');
+require('./fixed-base.cjs').assertFiles(files,catalog.base);
 const mentions=[],calls=[],parseErrors=[];
 for(const file of files){
  const source=fs.readFileSync(path.join(ROOT,file),'utf8'),found=refs(source);

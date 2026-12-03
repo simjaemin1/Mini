@@ -1,0 +1,617 @@
+{
+ "engine": "webkit",
+ "arm": "on",
+ "env": {
+  "T1529_WELCOME_BOX": "1"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-03T00:20:34.923Z",
+ "runs": [
+  {
+   "run": 0,
+   "ua": "2.52.6",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 7081,
+   "load": {
+    "at": {
+     "welcomeDone": 6340,
+     "open": 1161,
+     "click": 1059,
+     "frame1": 7790,
+     "input": 8277.000000000002,
+     "settle": 26626,
+     "ws": 1059,
+     "welcomeRx": 6224
+    },
+    "welcome": {
+     "parseMs": 21,
+     "chars": 1489683
+    },
+    "total": 7218
+   },
+   "welcome": {
+    "chars": 1489683,
+    "wireDownKB": 4078.8
+   },
+   "sec": {
+    "welcome": 5.17,
+    "frame1": 6.73,
+    "input": 7.22
+   },
+   "held": {
+    "mobs": 0,
+    "rivers": 52,
+    "byType": {
+     "tick": [
+      25,
+      119375
+     ],
+     "buildings_spawn": [
+      27,
+      648705
+     ],
+     "resources_spawn": [
+      36,
+      14748
+     ],
+     "conn_hello": [
+      2,
+      152
+     ],
+     "welcome_head": [
+      1,
+      54
+     ],
+     "gauges": [
+      2,
+      1266
+     ],
+     "pong": [
+      2,
+      86
+     ],
+     "welcome": [
+      1,
+      1489683
+     ],
+     "deeds_meter": [
+      2,
+      410
+     ],
+     "facility": [
+      2,
+      110
+     ],
+     "onboarding_state": [
+      1,
+      230
+     ]
+    },
+    "buildings": 0,
+    "wel": {
+     "hfHit": true,
+     "ht": false,
+     "chars": 1489683
+    },
+    "roads": -1,
+    "resources": 29,
+    "riverPts": 4036,
+    "lakes": 14,
+    "simVillages": -1
+   },
+   "bldInfo": {
+    "GT_W": 512,
+    "my": {
+     "x": 440848,
+     "y": 109872
+    },
+    "n": 5806,
+    "W": 1580,
+    "off": [
+     409984,
+     49984
+    ],
+    "H": 752,
+    "hasMt3": "object",
+    "camIso": {
+     "x": 330976,
+     "y": 275360
+    },
+    "vb": 1141,
+    "sample": [
+     "id",
+     "dbId",
+     "type",
+     "ownerId",
+     "ownerName",
+     "x",
+     "y",
+     "data",
+     "floor",
+     "_chunkKey",
+     "{\"id\":\"b131640863\",\"dbId\":131640863,\"type\":\"wall\",\"ownerId\":\"npc_simvil_51\",\"ownerName\":\"농촌22 움집\",\"x\":29120,\"y\":58208,\"data\":{\"side\":\"E\",\"floor\":0,\"hut\":[911,1819,916,1822]},\"floor\":0,\"_chunkKey\":\"28_"
+    ],
+    "metaNull": false,
+    "nat": "number",
+    "GT_H": 256,
+    "gdbg": {
+     "tiles": 5,
+     "cached": 5
+    }
+   },
+   "probe": {
+    "bigOpen": {
+     "zoom": 0.004861247846418903,
+     "w": 1372,
+     "visible": true,
+     "h": 687
+    },
+    "bigFit": {
+     "zoom": 0.004861247846418903,
+     "ground": {
+      "hanbando": {
+       "err": null,
+       "w": 547,
+       "ver": "4d2faeeb8fd1",
+       "h": 1016,
+       "st": "ok"
+      },
+      "readsClient": "서버 /bigmap.png 한 장(클라 자료 0)",
+      "zonesOk": 1,
+      "zonesAsked": 1
+     },
+     "buildings": {
+      "readsClient": "안 읽음(줌인 벽선 __getAllWalls 만)",
+      "held": 5806,
+      "drawn": 0
+     },
+     "live": {
+      "pts": 0,
+      "live": {}
+     },
+     "territory": {
+      "readsClient": "안 읽음",
+      "heldSimVillages": 51,
+      "drawn": 0
+     },
+     "canvas": [
+      1372,
+      687
+     ],
+     "nonBgPx": 218150,
+     "rivers": {
+      "pts": 4036,
+      "lines": 52,
+      "readsClient": "Terrain.ZONE_TERRAIN.hanbando.rivers"
+     },
+     "forestDots": {
+      "readsClient": "_farStore(서버 원경 청크)",
+      "dots": 0,
+      "chunks": 0
+     },
+     "villages": {
+      "readsClient": "zonesMeta.*.villages(central)",
+      "hanbandoPts": 0,
+      "allZonesPts": 0
+     },
+     "roads": {
+      "readsClient": "안 읽음",
+      "held": 980,
+      "drawn": 0
+     },
+     "tiles": 0,
+     "tilesOk": 0
+    },
+    "bigZoomTiles": 4,
+    "bigIn": {
+     "zoom": 0.5,
+     "ground": {
+      "hanbando": {
+       "err": null,
+       "w": 547,
+       "ver": "4d2faeeb8fd1",
+       "h": 1016,
+       "st": "ok"
+      },
+      "readsClient": "서버 /bigmap.png 한 장(클라 자료 0)",
+      "zonesOk": 1,
+      "zonesAsked": 1
+     },
+     "buildings": {
+      "readsClient": "안 읽음(줌인 벽선 __getAllWalls 만)",
+      "held": 5806,
+      "drawn": 0
+     },
+     "live": {
+      "pts": 0,
+      "live": {}
+     },
+     "territory": {
+      "readsClient": "안 읽음",
+      "heldSimVillages": 51,
+      "drawn": 0
+     },
+     "canvas": [
+      1372,
+      687
+     ],
+     "nonBgPx": 942564,
+     "rivers": {
+      "pts": 4036,
+      "lines": 52,
+      "readsClient": "Terrain.ZONE_TERRAIN.hanbando.rivers"
+     },
+     "forestDots": {
+      "readsClient": "_farStore(서버 원경 청크)",
+      "dots": 0,
+      "chunks": 0
+     },
+     "villages": {
+      "readsClient": "zonesMeta.*.villages(central)",
+      "hanbandoPts": 0,
+      "allZonesPts": 0
+     },
+     "roads": {
+      "readsClient": "안 읽음",
+      "held": 980,
+      "drawn": 0
+     },
+     "tiles": 4,
+     "tilesOk": 4
+    },
+    "bigClosed": false,
+    "mini": {
+     "rect": [
+      1237,
+      21,
+      320,
+      200
+     ],
+     "labeled": 1,
+     "active": 1,
+     "zoneCells": 1,
+     "dot": [
+      "293.898667px",
+      "122.08px"
+     ],
+     "isCanvas": false,
+     "withColor": 1,
+     "canvases": 0
+    },
+    "peek": {
+     "probes": [
+      {
+       "answer": null,
+       "dist": 190,
+       "ms": 7171,
+       "cell": [
+        13781,
+        3436
+       ],
+       "lab": "가까운(둘레 안)",
+       "village": null
+      },
+      {
+       "none": true,
+       "lab": "중간"
+      },
+      {
+       "none": true,
+       "lab": "먼(다른 마을)"
+      }
+     ],
+     "on": false
+    }
+   },
+   "routeN": 14,
+   "calib": {
+    "dirs": {
+     "w": [
+      -0.7071067811865476,
+      -0.7071067811865476,
+      0
+     ],
+     "s": [
+      0.7071067811865476,
+      0.7071067811865476,
+      0
+     ],
+     "a": [
+      -0.7071067811865476,
+      0.7071067811865476,
+      0
+     ],
+     "d": [
+      0.7071067811865476,
+      -0.7071067811865476,
+      0
+     ]
+    }
+   },
+   "walkState": {
+    "skipped": 3,
+    "x": 446573,
+    "wp": 3,
+    "sec": 301,
+    "frames": 2758,
+    "dist": 11400,
+    "bumps": 25,
+    "done": true,
+    "y": 115693,
+    "miss": 120
+   },
+   "walkSecReal": 301,
+   "walk": {
+    "sumMiss": 120,
+    "curRun": 0,
+    "lastTs": 436110,
+    "on": false,
+    "frames": 2758,
+    "maxMiss": 15,
+    "noTerr": 0,
+    "bldAdded": 0,
+    "lateBld": 0,
+    "bldMsgs": 226,
+    "runs": 7,
+    "walk": {
+     "skipped": 3,
+     "dist": 11400,
+     "bumps": 25,
+     "wp": 3,
+     "dirs": {
+      "w": [
+       -0.7071067811865476,
+       -0.7071067811865476,
+       0
+      ],
+      "s": [
+       0.7071067811865476,
+       0.7071067811865476,
+       0
+      ],
+      "a": [
+       -0.7071067811865476,
+       0.7071067811865476,
+       0
+      ],
+      "d": [
+       0.7071067811865476,
+       -0.7071067811865476,
+       0
+      ]
+     }
+    },
+    "framesMiss": 19,
+    "maxRunMs": 2104,
+    "tilesSeen": 43385,
+    "sumMt": 0,
+    "posLog": [
+     [
+      0,
+      440848,
+      109872
+     ],
+     [
+      15,
+      440833,
+      109857
+     ],
+     [
+      30,
+      440840,
+      109864
+     ],
+     [
+      45,
+      441001,
+      109930
+     ],
+     [
+      60,
+      441054,
+      109983
+     ],
+     [
+      75,
+      441249,
+      110209
+     ],
+     [
+      90,
+      441270,
+      110262
+     ],
+     [
+      105,
+      441564,
+      110564
+     ],
+     [
+      120,
+      441584,
+      110646
+     ],
+     [
+      135,
+      441555,
+      110619
+     ],
+     [
+      150,
+      441809,
+      110929
+     ],
+     [
+      165,
+      441779,
+      110899
+     ],
+     [
+      180,
+      442217,
+      111337
+     ],
+     [
+      195,
+      442602,
+      111722
+     ],
+     [
+      210,
+      443151,
+      112271
+     ],
+     [
+      225,
+      443720,
+      112840
+     ],
+     [
+      240,
+      444292,
+      113412
+     ],
+     [
+      255,
+      444862,
+      113982
+     ],
+     [
+      270,
+      445421,
+      114541
+     ],
+     [
+      285,
+      445995,
+      115115
+     ],
+     [
+      300,
+      446555,
+      115675
+     ]
+    ],
+    "logTail": [
+     [
+      "f",
+      600,
+      197073,
+      27
+     ],
+     [
+      "f",
+      1200,
+      253029,
+      84
+     ],
+     [
+      "f",
+      1800,
+      327629,
+      120
+     ],
+     [
+      "f",
+      2400,
+      396822,
+      120
+     ]
+    ],
+    "sumNat": 545
+   },
+   "runSec": 438
+  },
+  {
+   "run": 1,
+   "ua": "2.52.6",
+   "lobbyHf": true,
+   "entered": true,
+   "enterMs": 6701,
+   "load": {
+    "at": {
+     "welcomeDone": 6140.000000000001,
+     "open": 1231,
+     "click": 1074,
+     "frame1": 7347,
+     "input": 7958,
+     "settle": 18705.000000000004,
+     "ws": 1081,
+     "welcomeRx": 5911.000000000001
+    },
+    "welcome": {
+     "parseMs": 22,
+     "chars": 1507896
+    },
+    "total": 6884
+   },
+   "welcome": {
+    "chars": 1507896,
+    "wireDownKB": 4055.6
+   },
+   "sec": {
+    "welcome": 4.84,
+    "frame1": 6.27,
+    "input": 6.88
+   },
+   "held": {
+    "mobs": 0,
+    "rivers": 52,
+    "byType": {
+     "tick": [
+      15,
+      76498
+     ],
+     "buildings_spawn": [
+      16,
+      383700
+     ],
+     "resources_spawn": [
+      36,
+      15894
+     ],
+     "conn_hello": [
+      2,
+      154
+     ],
+     "welcome_head": [
+      1,
+      54
+     ],
+     "gauges": [
+      1,
+      635
+     ],
+     "pong": [
+      1,
+      43
+     ],
+     "welcome": [
+      1,
+      1507896
+     ],
+     "deeds_meter": [
+      2,
+      410
+     ]
+    },
+    "buildings": 0,
+    "wel": {
+     "hfHit": true,
+     "ht": false,
+     "chars": 1507896
+    },
+    "roads": -1,
+    "resources": 41,
+    "riverPts": 4036,
+    "lakes": 14,
+    "simVillages": -1
+   },
+   "runSec": 105
+  }
+ ],
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1670ms)",
+ "bootMs": 35808,
+ "totalSec": 602
+}

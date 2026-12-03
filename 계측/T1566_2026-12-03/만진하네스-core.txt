@@ -1,0 +1,96 @@
+# 만진 함수 하네스 — CI core 안 94종 · 이 나무(9f04077f3 + 계측)에서 지역으로(xargs -P2 · 하나마다 시한 300초) — gh 가 이 세션에서 403 이라 CI 를 못 봐서
+test-armory-worth 0 8s | T1449 27/27 PASS · 미끼 10
+test-arms-body 0 1s | === 결과: 29 PASS / 0 FAIL ===
+test-arms-keep 0 0s | === 결과: 17 PASS / 0 FAIL ===
+test-assault-miss 0 1s | === 결과: 21 PASS / 0 FAIL ===
+test-body-exit 0 0s | === 49건 중 PASS 49 · FAIL 0 ===
+test-body-fields 0 1s | === 14 통과 / 0 실패 ===
+test-cast-sold 0 6s | T1532 21/21 PASS · 미끼 8
+test-coll-grid 0 17s | === 결과: 20 PASS / 0 FAIL ===
+test-econ-fieldyield 0 30s | === 결과: 206 PASS / 0 FAIL ===
+test-farm-act 0 14s | === 결과: 78 PASS / 0 FAIL ===
+test-floor-stone 0 22s | === 10건 중 PASS 10 · FAIL 0 ===
+test-food-floor 0 7s | === 8건 중 PASS 8 · FAIL 0 ===
+test-food-hunger 0 8s | === 8건 중 PASS 8 · FAIL 0 ===
+test-food-keep 0 12s | === 10건 중 PASS 10 · FAIL 0 ===
+test-hp-src 0 2s | === 54 통과 / 0 실패 ===
+test-lab-happywork 0 30s | === 결과: 59 PASS / 0 FAIL ===
+test-local-clocks 0 24s | === 21건 중 PASS 21 · FAIL 0 ===
+test-local-midnight 0 7s | === 14건 중 PASS 14 · FAIL 0 ===
+test-lon-day 0 0s | === 22건 중 PASS 22 · FAIL 0 ===
+test-loot-body 0 1s | === 결과: 13 PASS / 0 FAIL ===
+test-membership 0 6s | === PASS 90 / FAIL 0 ===
+test-one-target 0 15s | === 결과: 24 PASS / 0 FAIL ===
+test-physical-forage-plan 0 0s | PASS physical forage plan survives without formula production
+test-seed-reserve 0 7s | === 결과: 27 PASS / 0 FAIL ===
+test-server-market 0 5s | === 28건 중 PASS 28 · FAIL 0 ===
+test-sortie-miss 0 1s | === 결과: 18 PASS / 0 FAIL ===
+test-stone-consumption-flow 0 0s | PASS actual material consumption and recipe-based planning
+test-stone-independent-budget 0 0s | PASS independent mineral budget and body-only host
+test-stone-planning 0 1s | PASS raw stone demand follows actual missing tools, including when production is blocked
+test-stone-real 0 12s | === 67/67 ✓ ===
+test-t1044-scram-walk 0 4s | === 결과: 18 PASS / 0 FAIL ===
+test-t1060-scram-hold 0 7s | === 결과: 16 PASS / 0 FAIL ===
+test-t1080-road-life 0 1s | === 32건 중 PASS 32 · FAIL 0 ===
+test-t1089-ret-walk 0 6s | === 결과: 19 PASS / 0 FAIL ===
+test-t1094-arms-trip 0 5s | === 결과: 13 PASS / 0 FAIL ===
+test-t1094-carry-cap 0 2s | === 결과: 15 PASS / 0 FAIL ===
+test-t1133-bag-persist 0 2s | === PASS 9 / FAIL 0 ===
+test-t1136-basket 0 9s | === 40건 중 PASS 40 · FAIL 0 ===
+test-t1152-market 0 6s | === 32건 중 PASS 32 · FAIL 0 ===
+test-t1156-specialty-job 0 1s | === 결과: 6 PASS / 0 FAIL ===
+test-t1157-pay-power 0 0s | === 결과: 갈래 5(off · settle · eat · release · all) PASS / 0 FAIL ===
+test-t1161-two-prices 0 44s | 10/10 통과
+test-t1167-war-persist 0 1s | === PASS 14 / FAIL 0 ===
+test-t1168-sortie-ammo 0 0s | === 결과: 22 PASS / 0 FAIL ===
+test-t1180-produce-defaults 0 4s | PASS 23 / FAIL 0
+test-t1182-caravan-body 0 1s | PASS 40 / FAIL 0
+test-t1188-ore-split 0 2s | PASS 29 / FAIL 0
+test-t1195-hunt-real 0 2s | PASS 17 / FAIL 0
+test-t1196-artisan 0 20s | === PASS 24 / FAIL 0 ===
+test-t1202-produce-live 0 4s | PASS 16 / FAIL 0
+test-t1217-margin 0 3s | PASS 26 / FAIL 0
+test-t1218-fish-canon 0 2s | PASS 18 / FAIL 0
+test-t1226-job-flex 0 2s | 결과: 59 통과 / 0 실패
+test-t1249-ore-fix 0 2s | 결과: 7 통과 / 0 실패
+test-t1266-ore-body 0 7s | === 63 통과 / 0 실패 ===
+test-t1268-econ-clock 0 6s | === PASS 32 / FAIL 0 ===
+test-t1273-clock-rest 0 63s | === PASS 104 / FAIL 0 ===
+test-t1278-perf 0 0s | === T1278 성능 자리 8 통과 · 0 실패 ===
+test-t1292-t952-axis 0 1s | === PASS 12 / FAIL 0 ===
+test-t1292-xz-esc 0 2s | === PASS 16 / FAIL 0 ===
+test-t1292-xz-hide 0 1s | === PASS 16 / FAIL 0 ===
+test-t1321-xz-keep 0 1s | === PASS 14 / FAIL 0 ===
+test-t1324-xz-migrate 0 4s | === PASS 33 / FAIL 0 ===
+test-t1325-one-rot 0 1s | ✓ test-t1325-one-rot 13/0
+test-t1328-ore-zero 0 8s | === test-t1328-ore-zero 결과: 9 통과 / 0 실패 ===
+test-t1333-alloy-order 0 9s | === 69/69 ✓ (미끼 8/8) ===
+test-t1336-crop-eq 0 0s | ✓ test-t1336-crop-eq 11/0
+test-t1344-bronze-mix 0 31s | === 37/37 ✓ (미끼 7/7) ===
+test-t1352-xz-news 0 2s |   합: 79 통과 · 0 실패
+test-t1363-famine-tools 0 0s | ✓ test-t1363-famine-tools 18/18
+test-t1368-onb-newbie 0 12s | === 15건 중 PASS 15 · FAIL 0 ===
+test-t1376-xz-market 0 9s | === 7/7 통과 ===
+test-t1384-mine-food 0 5s | 통과 55/55
+test-t1385-bronze-nocap 0 3s | === 15/15 ✓ (미끼 5/5) ===
+test-t1393-hunt-chase 0 4s | 10 통과 · 0 실패
+test-t1398-bronze-band 0 2s | T1398 19/19 PASS · 미끼 8
+test-t1407-tin-world 0 5s | 결과: 59 통과 · 0 실패
+test-t1419-food-need 0 12s | 결과: 20 통과 / 0 실패
+test-t1437-food-buffer 0 17s | 결과: 28 통과 / 0 실패
+test-t1452-food-ahead 0 12s | 결과: 38 통과 / 0 실패
+test-t1490-near-now 0 1s | 통과 T1490 handler · 코너 · 판정 동일 8 · OFF 바이트 40 · 미끼 4/4 (crash 0)
+test-t1516-body-first 0 3s | PASS 18 FAIL 0
+test-t1537-ore-fix-on 0 4s | 결과: 11 통과 / 0 실패
+test-t807-quote-exec 0 43s | === 24건 중 PASS 24 · FAIL 0 ===
+test-t835-quote-weight 0 25s | === 16건 중 PASS 16 · FAIL 0 ===
+test-t860-catch-dry 0 27s | === 25/25 통과 ===
+test-t877-dry-fix 0 25s | === 28/28 통과 ===
+test-t965-want-start 0 7s | === 15건 중 PASS 15 · FAIL 0 ===
+test-t976-want-capped 0 4s | === 27건 중 PASS 27 · FAIL 0 ===
+test-t988-trade-words 0 52s | === 35건 중 PASS 35 · FAIL 0 ===
+test-t999-trade-cap 0 38s | === 22건 중 PASS 22 · FAIL 0 ===
+test-valuechain 0 1s | 결과: PASS
+test-village-found 0 4s | === 마을 건립 하네스: 51 통과 / 0 실패 ✅ ===
+test-winter 0 21s | === 46건 중 PASS 46 · FAIL 0 ===
+# 합: 94종 · rc 0 = 94 · 걸린 시간 합 840초

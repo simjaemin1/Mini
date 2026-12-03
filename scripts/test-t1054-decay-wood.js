@@ -63,7 +63,8 @@ ok(/const T1054_DECAY_WOOD = \(typeof process !== 'undefined' && process\.env &&
 ok((SRC.match(/process\.env\.T1054_DECAY_WOOD/g) || []).length === 1, 'env 를 읽는 자리 하나(econ 모듈 머리)');
 ok(/^\s+T400_BUILD_ACT, T1054_DECAY_WOOD,/m.test(SRC), 'econ 이 내보낸다');
 ok(/const _t1054 = _t958 && T1054_DECAY_WOOD;/.test(SRC), '닿는 마을 = T958 마을(집 행위 ∧ 지은 침상) 뿐');
-ok(/v\._t1054Wear = Math\.min\(\(v\._t1054Wear \|\| 0\) \+ _h0 \* HOUSE_DECAY, Math\.max\(0, v\._mapBeds - v\.housing\)\);/.test(SRC), '닳은 몫 = 어제 몫 + 그날 노후분(`HOUSE_DECAY`) · 틈을 넘지 않는다 — 새 수 0');
+// ★[PM land1103] T1536 이 그날 노후분을 `_hd` 한 값으로 묶었다(끔 = `HOUSE_DECAY` 그대로 · `T1536_DECAY_REST='2'` 표지 마을만 0) — 글자 검사를 그 꼴에 맞춘다.
+ok(/v\._t1054Wear = Math\.min\(\(v\._t1054Wear \|\| 0\) \+ _h0 \* _hd, Math\.max\(0, v\._mapBeds - v\.housing\)\);/.test(SRC) && /const _hd = \(_t1536 && T1536_STEP === 2\) \? 0 : HOUSE_DECAY;/.test(SRC), '닳은 몫 = 어제 몫 + 그날 노후분(`_hd` — 끔 = `HOUSE_DECAY`) · 틈을 넘지 않는다 — 새 수 0');
 ok(/const _rep = Math\.max\(0, built - _t1054Free\);/.test(SRC) && /_rep \* _HW/.test(SRC), '수리 단가 = `_HW`(econ 주거 단가 `houseCostPerCap(\'wood\')` — 랩 econ 이 쓰는 그 값)');
 
 const sub = (env) => { const E = { ...process.env, T1054_SUB: '1' }; delete E.T1054_DECAY_WOOD; Object.assign(E, env);

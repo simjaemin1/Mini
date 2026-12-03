@@ -1,0 +1,16 @@
+start smoke 01:12:45
+done smoke rc=0 01:15:11
+start off-1020 01:16:51
+start aw3-1020 01:16:51
+done aw3-1020 rc=0 01:38:27
+done off-1020 rc=0 01:39:46
+== aw3 1020
+pos-days.jsonl: 30/30 같음 · 다름 [] · 한쪽에만 0
+world-days.jsonl: 30/30 같음 · 다름 [] · 한쪽에만 0
+body: 0/1 같음 · 다름 ['body.1020.jsonl'] · 한쪽에만 0
+start v3-1020 01:46:12
+done v3-1020 rc=0 02:03:05
+== v3 vs off (공통 날)
+pos-days.jsonl: 24/24 같음 · 다름 [] · 한쪽에만 6
+world-days.jsonl: 24/24 같음 · 다름 [] · 한쪽에만 6
+body(시계 칸 뺌): 0/1 같음 · 다름 ['body.1020.jsonl'] · 한쪽에만 0

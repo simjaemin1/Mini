@@ -1899,6 +1899,7 @@ function _t1136Arrive(world, c, t) {
     if (qs > 0) {
       const g = x.cum[x.sold];
       if (it.res === 'ore' && v1.foldOreMix) v1.foldOreMix(B, B.storage.ore || 0, qs, v1.oreMixOf(A));
+      if (v1.T1532_CAST_SOLD) v1.t1532Moved(A, B, it.res, qs);   // ★[T1532] 바구니 판 몫도 같은 문
       if (_LOTH) { if (qs < x.q - 1e-9 && _LOTH.unloadPart) _LOTH.unloadPart(c, 'b:' + it.res, B, it.res, qs); else _LOTH.unload(c, 'b:' + it.res, B, it.res, qs); }
       B.storage[it.res] = (B.storage[it.res] || 0) + qs;
       if (_LOTH) _LOTH.clearIn(B, it.res);
@@ -1919,6 +1920,7 @@ function _t1136Arrive(world, c, t) {
     _t1157Fund(B, r, n);
     if (_LOTH) _LOTH.capBegin(B, r);
     B.storage[r] = (B.storage[r] || 0) - n;
+    if (v1.T1532_CAST_SOLD) v1.t1532Sold(B, r, n);   // ★[T1532] 바구니 받아 올 짐 — 판 마을(B)은 이때
     if (_LOTH) _LOTH.cargo(c, 'r:' + r, _LOTH.capEnd(B, r));
     B.treasury._cash = (B.treasury._cash || 0) + cost * TAU;
     spent += cost * (1 + TAU); kgRet += n * items[i].kg;
@@ -2256,6 +2258,7 @@ function* tickTradeV2Steps(world, day) {
         if (r === 'weapon') aTarget = Math.max(2, (((a.v.counts && a.v.counts.warrior) || 0) + ((a.v.counts && a.v.counts.hunter) || 0)) * 1.3);
         else if (r === 'armor') aTarget = Math.max(1, ((a.v.counts && a.v.counts.warrior) || 0) * 1.3);
         if (!(v1.T1398_BRONZE_BAND && r === 'weapon') && (a.v.storage[r] || 0) >= aTarget * WEAPON_RETURN_GLUT_MULT) continue;   // ★return-glut-cap: 무기는 사용자×1.3×배수 넘으면 안 실어옴(청동검 소량 수입). 그 외 극단 글럿 차단
+        if (_t1449NoBuy(a.v, r)) continue;   // ★[T1449 사 모으는 문] 켬 · 묶음 = 받는 마을의 칼 값(`t1449SwordWorth`)이 0 이면 안 싣는다(상한 되살림 0 · 끔 = 안 선다)
         const bStock = v1.seedReserveAvail(b.v, r);   // ★[T692] 되사 갈 수 있는 곳간 = 곳간 − 시딩 비축(끔 = 종전)
         const bSubs = (SUBSISTENCE_PER_NPC[r] || 0) * b.v.npcs.length;
         const bTarget = Math.max(bSubs * _t1419Sub(b.v, r, 'depart'), b.v.npcs.length * 0.3 * _orePart(r));
@@ -2632,6 +2635,10 @@ function _caravanArrive(world, c, day) {
     }
     _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pricesFrom, pTo);
 }
+// ★★[T1449 2026-11-23] 사 모으는 문 — 묶음(T1398)이 무기 되실음 상한을 걷은 자리에 **상한을 되살리지 않고** 받는 마을의 같은 값 함수를 읽는다:
+//   `T1449_ARMORY_BUY`(`'1'` 만 · 끔 기본 · 묶음 `T1398_BRONZE_BAND` 켬 위에서만) = 받는 마을의 근접검 한 자루 값(economy-sim `t1449SwordWorth(v, 'sword')` — 제 마을이 칼을 만드는 그 목표가 찰 때까지만 값)이
+//   0 이면 무기를 안 싣는다. 실려 온 칼은 받는 장부에서 석검으로 섞인다(`_t1344Mix` — 오늘 부은 청동 몫만 청동) — 그래서 석검 한 자루의 값으로 잰다.
+function _t1449NoBuy(av, r) { return r === 'weapon' && v1.T1449_ARMORY_BUY && v1.T1398_BRONZE_BAND && !!av && !(v1.t1449SwordWorth(av, 'sword').worth > 0); }
 // ★★[T1136] 귀환 마을 글럿 — 종전 `_caravanTrade` 안 닫개(`_returnGlutted`)를 **이름만 올렸다**(값 무변 · 바구니가 받아 올 짐에 같은 함수를 부른다 · 사본 0).
 function _returnGluttedV2(from, r) {
   const _fromN = from.npcs.length || 1;
@@ -2640,6 +2647,7 @@ function _returnGluttedV2(from, r) {
   // ★무기·갑옷은 자본재 — 목표=사용자(전사+사냥꾼)×1.3(활 포함). 일반칙(N×0.5)은 전사 적은 마을서 과대 → 무기 과잉비축 허용하던 원인.
   if (r === 'weapon') target = Math.max(2, ((from.counts && from.counts.warrior || 0) + (from.counts && from.counts.hunter || 0)) * 1.3);
   else if (r === 'armor') target = Math.max(1, (from.counts && from.counts.warrior || 0) * 1.3);
+  if (_t1449NoBuy(from, r)) return true;   // ★[T1449] 켬 · 묶음 = 받는 마을 칼 값 0 → 안 싣는다(끔 = 안 선다 · 아래 줄 종전 글자 그대로)
   return !(v1.T1398_BRONZE_BAND && r === 'weapon') && (from.storage[r] || 0) >= target * WEAPON_RETURN_GLUT_MULT;
 }
 // ★★[T707] 매도·매수·복귀 — 종전 `_caravanArrive` 의 "평소" 몸통을 **글자 그대로** 이름만 올렸다.
@@ -2653,6 +2661,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     // ★★[2026-08-02b] 원석이면 **출발 마을의 조성**을 함께 싣는다 — 광석은 실어 와도 그 광석이다.
     //   폴드는 재고 가산 **전**에(기존 재고량이 가중치라 순서가 의미를 갖는다).
     if (c.giveRes === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, deliveredGive, v1.oreMixOf(c.from));
+    if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes, deliveredGive);   // ★[T1532] 켬 — 무기면 판 마을 오늘 판 낱개 · 받는 마을 든 청동(끔 = 무동작)
     if (_LOTH) _LOTH.unload(c, 'give', c.to, c.giveRes, deliveredGive);   // ★[T732] 짐 레코드째(끄면 무동작)
     c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;
     if (_LOTH) _LOTH.clearIn(c.to, c.giveRes);
@@ -2665,6 +2674,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       _gross2 = _impactSellV2(c.to, c.giveRes2, _delivered2);
       if (T784_CARGO_AGE) _gross2 *= _t784Arrive(c, c.giveRes2, day);   // ★[T784]
       if (c.giveRes2 === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, _delivered2, v1.oreMixOf(c.from));
+      if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes2, _delivered2);   // ★[T1532] 둘째 화물도 같은 문
       if (_LOTH) _LOTH.unload(c, 'give2', c.to, c.giveRes2, _delivered2);   // ★[T732]
       c.to.storage[c.giveRes2] = (c.to.storage[c.giveRes2] || 0) + _delivered2;
       if (_LOTH) _LOTH.clearIn(c.to, c.giveRes2);
@@ -2756,6 +2766,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));   // ★[T692] 비축은 안 판다(끔 = 0 → 종전)
       if (_LOTH) _LOTH.capBegin(c.to, returnRes);   // ★[T732] 되사 온 레코드를 짐에
       c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;
+      if (v1.T1532_CAST_SOLD) v1.t1532Sold(c.to, returnRes, _buy.qty);   // ★[T1532] 되사 가는 짐 — 판 마을(도착지)은 값을 받은 이때 넘긴 것으로 센다
       if (_LOTH) _LOTH.cargo(c, 'ret', _LOTH.capEnd(c.to, returnRes));
       c.to.treasury._cash = (c.to.treasury._cash || 0) + _buy.cost * TAU;
       c._returningRes = returnRes;
@@ -2808,6 +2819,7 @@ function _t1030Settled(world, c) {
 function _homeDepositV2(c, res, received, slot, unsold) {   // unsold(바구니 · 안 판 짐) = 종전 빈손 귀환(`c._abandoned`)과 같은 뜻 — 세금 · 수입 셈 0(종전 부름은 이 인자가 없다 = 종전 그대로)
   // ★귀환 화물이 원석이면 **매입처(c.to)의 조성**을 싣고 온다(위와 같은 규약)
   if (res === 'ore' && v1.foldOreMix) v1.foldOreMix(c.from, c.from.storage.ore || 0, received, v1.oreMixOf(c.to));
+  if (v1.T1532_CAST_SOLD && !(c._abandoned || unsold)) v1.t1532In(c.from, res, received, c.to);   // ★[T1532] 사 온 짐이 집에 닿았다 — 든 청동(매입처 몫 · 안 판 짐 · 빈손 귀환은 무동작)
   if (_LOTH) _LOTH.unload(c, slot, c.from, res, received);   // ★[T732] 짐 레코드째(약탈로 준 몫은 비율대로)
   c.from.storage[res] = (c.from.storage[res] || 0) + received;
   if (_LOTH) _LOTH.clearIn(c.from, res);
@@ -3363,6 +3375,7 @@ function netExportValue(world, from, res, room) {
     const pTo = (px(b)[res] || 0) * FORWARD_PRICE_MARGIN_NEV;
     if (!(pTo > 0)) continue;
     if (room && !(_t1313Room(b, res) > 0)) continue;   // ★[T1313 ⓑ] 빈자리 갈래 — 다 찬 이웃은 안 산다(끔 · 종전 갈래 = 이 줄 무동작)
+    if (_t1449NoBuy(b, res)) continue;   // ★[T1449 사 모으는 문] 켬 · 묶음 — 칼 값이 0 인 이웃은 안 산다(수출 주조가 읽는 순수출가도 받는 마을의 같은 값 함수 · 끔 = 무동작)
     const banditX0 = world.banditRouteRisk ? (world.banditRouteRisk(from, b) || 0) : 0;
     const raidProb = Math.min(RAID_MAX, RAID_BASE + banditX0 + (dist / 100) * (world.raidPer100 || RAID_PER_100));
     let expectedLossRatio = raidProb * 0.5;
@@ -3385,6 +3398,13 @@ function netExportValue(world, from, res, room) {
 // =============================================================================
 // 7. main
 // =============================================================================
+//   ★[T1532] 그 마을이 오늘 내놓은 무기 낱개(수출 후보 `_exportCandidatesV2` 의 무기 칸 — 곳간 − 유보 · 문턱 밑이면 0 · 읽기만 · 마을 칸 0) — v1 수출 주조의
+//     겪은 날(`_t1532Held`)이 이 함수로 "무기를 내놓은 날"만 센다(세계 함수 `t1532OfferFn` · 켬만 단다 · `_t1333CanExport` 와 같은 부름).
+function t1532Offered(v) {
+  if (!v || !v.npcs || !v.npcs.length) return 0;
+  for (const c of _exportCandidatesV2({ v }, Math.max(1, v.npcs.length))) if (c.res === 'weapon') return c.surplus;
+  return 0;
+}
 //   ★[T1333 ⓐ] 그 마을이 오늘 내보낼 수 있는 재화(수출 후보 `_exportCandidatesV2` — 읽기만 · 마을-날마다 한 번 셈 · 마을 칸 0)
 const _t1333Exp = new WeakMap();
 function _t1333CanExport(v, res) {
@@ -3404,7 +3424,8 @@ function _attachNetExportFnV2(world) {   // ★줄 글자 그대로(test-t1333-a
 function attachWorldFnsV2(world, which) {
   if (!which || which === 'price') _attachPriceFnV2(world);
   if (!which || which === 'netExport') _attachNetExportFnV2(world);
-  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다 · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
+  if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다
+  if (!which && v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 되살린 세계에도 — 무기를 내놓은 날(켬만 · 끔 = 칸 없음) · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
   return world;
 }
 function createWorldV2(opts = {}) {
@@ -3420,6 +3441,7 @@ function createWorldV2(opts = {}) {
   //     (랩 날 30: 쥔 마을 셋 대장장이 주조비 0.05 ~ 0.38 → 1.9 ~ 2.8 · 석공 0.3 ~ 0.8). 끔 = 앞 항 거짓 = 종전 함수 그대로.
   attachWorldFnsV2(world, 'netExport');
   if (v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[T1407 ㉡] 켬만 — 수식 세계 광부의 원석 값(쓸 곳 + 팔 곳 · 위 `t1407OreWorth`) · 끔 = 칸 없음(종전)
+  if (v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 켬만 — 수출 주조가 겪은 날로 세는 "무기를 내놓은 날"(위 `t1532Offered`) · 끔 = 칸 없음(종전)
   // 직업 전환 빈도 21일 — 변동 줄여 안정성 ↑. (30일로 늘리니 반응 느려 기근↑→crisis-mode↑ 역효과 확인, 21 유지)
   world.autoSwitchInterval = 21;
   return world;
@@ -3651,6 +3673,7 @@ module.exports = {
   computeShadowPrices,
   t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
+  t1532Offered,   // ★[T1532] 오늘 내놓은 무기(하네스)
   netExportValue, FORWARD_PRICE_MARGIN_NEV,   // ★배합↔교역 통합(2026-08-02c) — 하네스가 산술을 직접 재게 노출
   haulMul, HORSE_HAUL_MUL, TRANSPORT_COST_PER_1000,   // ★말 사역(2026-08-02e ⑥) — 시대 전/후 비트 동일 검증용
   computeVillageStats,

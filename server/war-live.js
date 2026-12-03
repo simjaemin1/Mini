@@ -62,6 +62,7 @@ const T1019_UNTRAP = typeof process !== 'undefined' && !!process.env && process.
 //   묶은 뒤 같은 칸에 **같은 읽기 식 · 같은 쓰기 식**의 접근자를 한 번 더 덮어 쓰기만 쓰기 길(`server/body-cols.js` `wx` · `wy` — 열 · 몸 칸)로 보낸다(종전 줄 글자 무변 · 브라우저엔 `require` 가 없어 늘 끔).
 const _BC = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./body-cols.js') : null;
 const T1145_XY_COLS = !!(_BC && _BC.ON);
+const T1554_W = !!(_BC && _BC.DOOR);   // ★[T1554] 자리 쓰기 문 — 병사 · 대형 병사 x · y 쓰기를 쓰기 길로(T1145 켬 또는 깬 몸 줄 ③ · 끔 = 종전 글자)
 function _t1145Bind(o, p, k, m) {   // 읽기 = 종전 식(`p.x / k` · `/ m`) · 쓰기 = 종전 식의 수를 쓰기 길로(`v * k` · `v * m * k` — 같은 연산 · 같은 차례)
   if (m === 1) {
     Object.defineProperty(o, 'x', { get() { return p.x / k; }, set(v) { _BC.wx(p, v * k); }, enumerable: true, configurable: true });
@@ -94,7 +95,7 @@ const _T874 = (function () {
       };
     }
   }
-  return { D: T1145_XY_COLS ? B.d1145() : B.d(), stamp(o, p, k, m) { new B(o, p, k, m); return o; } };   // ★[T1145] 켬 = 쓰기 길 넷(끔 = 종전 넷)
+  return { D: T1554_W ? B.d1145() : B.d(), stamp(o, p, k, m) { new B(o, p, k, m); return o; } };   // ★[T1145] 켬 = 쓰기 길 넷(끔 = 종전 넷)
 })();
 // battle-core spawn 리터럴 17칸 + addUnits 가 다는 칸(품질 `atk` · `agent`)만 아는 꼴이다 — 그 밖이면 null(종전 길).
 const _T874_UK = 'id,side,type,x,y,hp,maxHp,shp,shMax,tgt,st,cd,face,_rt,mrl,routing,form';
@@ -399,7 +400,7 @@ function createWarLive(opts) {
       Object.defineProperty(u, 'x', { get() { return p.x / PX_PER_M; }, set(v) { p.x = v * PX_PER_M; }, enumerable: true, configurable: true });
       Object.defineProperty(u, 'y', { get() { return p.y / PX_PER_M; }, set(v) { p.y = v * PX_PER_M; }, enumerable: true, configurable: true });
     }
-    if (T1145_XY_COLS && !uf) _t1145Bind(u, p, PX_PER_M, 1);   // ★[T1145] 켬 · 종전 갈래 — 같은 식 · 쓰기만 쓰기 길로(빠른 꼴은 위 `_T874.D` 가 이미 쓰기 길 · 끔 = 무동작)
+    if (T1554_W && !uf) _t1145Bind(u, p, PX_PER_M, 1);   // ★[T1145] 켬 · 종전 갈래 — 같은 식 · 쓰기만 쓰기 길로(빠른 꼴은 위 `_T874.D` 가 이미 쓰기 길 · 끔 = 무동작)
     u.face = side === 'A' ? (f.w._heading || 0) : (f.w._heading || 0) + Math.PI;
     u.ctl = true;            // 처음엔 대형이 몬다
     u.gu = gu; gu.bu = u;    // 대형 병사 ↔ 전투 병사(같은 몸 — 위치는 p 하나)
@@ -414,7 +415,7 @@ function createWarLive(opts) {
     Object.defineProperty(gu, 'y', { get() { return p.y / PX_PER_M / M_PER_CELL; }, set(v) { p.y = v * M_PER_CELL * PX_PER_M; }, enumerable: true, configurable: true });
     gu._bound = true;
   }
-  if (T1145_XY_COLS) {   // ★[T1145] 켬 — 종전 갈래로 묶였으면 같은 식의 접근자를 덮어 쓰기만 쓰기 길로(끔 = 이 덮기 무동작 · 위 글자 무변)
+  if (T1554_W) {   // ★[T1145] 켬 — 종전 갈래로 묶였으면 같은 식의 접근자를 덮어 쓰기만 쓰기 길로(끔 = 이 덮기 무동작 · 위 글자 무변)
     const _b0 = bindGroupUnit;
     bindGroupUnit = function (gu, p) { const was = !gu || !p || gu._bound; _b0(gu, p);
       if (!was && gu._bound && Object.getOwnPropertyDescriptor(gu, 'x').set !== _T874.D.gx.set) _t1145Bind(gu, p, PX_PER_M, M_PER_CELL); };   // 빠른 꼴(T874)은 이미 쓰기 길
@@ -545,7 +546,7 @@ function createWarLive(opts) {
     Object.defineProperty(u, 'y', group ? _T874.D.gy : _T874.D.uy);
   }
   let snapshotStepping = 0;
-  const snapshotOn = typeof process !== 'undefined' && process.env.T1517_WAR_SNAP === '1';
+  const snapshotOn = typeof process !== 'undefined' && process.env.T1517_WAR_SNAP !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔 — villages.js 와 같은 술어)
   const snapshotStep = (f) => { snapshotStepping++; try { return stepFight(f); } finally { snapshotStepping--; } };
   function snapshotRuntime(value) {
     if (snapshotStepping) throw new Error('WAR_SNAP: save inside unfinished battle step');

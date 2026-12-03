@@ -1,0 +1,464 @@
+{
+ "base": "0e2ae3916acdb7380b7eb615a0f3c85d2b41f61d",
+ "reference": "설계/조사_가치사슬_T718.md",
+ "referenceSha256": "8cc6c12dcf303e11b80c44c5e0f3495f3fc7eca56f28d287defc47b789c90b8d",
+ "sourceFiles": {
+  "sim/economy-sim.js": "177576961feddeaef03acec9ff675849eabc4a2a0e6b72d1307fd330bbf0e94d",
+  "sim/economy-sim-v2.js": "b4c98a37dd418138357e6f0df3d28523b733f59f35d0789b76d829d04712c074"
+ },
+ "functions": {
+  "sim/economy-sim.js#t1419Days": {
+   "file": "sim/economy-sim.js",
+   "line": 2859,
+   "endLine": 2872,
+   "sourceSha256": "3757b6a3c9c30940c334c6d0df1dac388256dab10d685965ba2742f39c36c604",
+   "name": "t1419Days"
+  },
+  "sim/economy-sim.js#_meltSearch": {
+   "file": "sim/economy-sim.js",
+   "line": 4774,
+   "endLine": 4838,
+   "sourceSha256": "f7dbea4d2deed143054fd7e9abfad0e08483cdff1e036f576cbd811771bc22ef",
+   "name": "_meltSearch"
+  },
+  "sim/economy-sim.js#_oppPrice": {
+   "file": "sim/economy-sim.js",
+   "line": 6770,
+   "endLine": 6779,
+   "sourceSha256": "44c93f1c3f68c538a90b3ddab408cf7c4f2a579a0453e74b2fd6c077ec1b1923",
+   "name": "_oppPrice"
+  },
+  "sim/economy-sim.js#_t1333ExportCast": {
+   "file": "sim/economy-sim.js",
+   "line": 6845,
+   "endLine": 6863,
+   "sourceSha256": "038a83583febd6e8b7221bc2c3c33be56f224e9d339a26f89c6dc392705bb1d4",
+   "name": "_t1333ExportCast"
+  },
+  "sim/economy-sim.js#_t1407FoodHand": {
+   "file": "sim/economy-sim.js",
+   "line": 6872,
+   "endLine": 6877,
+   "sourceSha256": "0146fb95990a91f477b00a31c226bc0403484cc9181e6cc3cdaeeac7b09084c0",
+   "name": "_t1407FoodHand"
+  },
+  "sim/economy-sim.js#derivedInputTarget": {
+   "file": "sim/economy-sim.js",
+   "line": 6886,
+   "endLine": 6930,
+   "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3",
+   "name": "derivedInputTarget"
+  },
+  "sim/economy-sim.js#_alloyDeriv": {
+   "file": "sim/economy-sim.js",
+   "line": 6932,
+   "endLine": 6966,
+   "sourceSha256": "76b993e41b7cd3ba7f3e9af3cc5f88e1e41d95e3efcd05960e0be7ca1051468b",
+   "name": "_alloyDeriv"
+  },
+  "sim/economy-sim.js#smeltTarget": {
+   "file": "sim/economy-sim.js",
+   "line": 6967,
+   "endLine": 7004,
+   "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c",
+   "name": "smeltTarget"
+  },
+  "sim/economy-sim-v2.js#_t1152Food": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 815,
+   "endLine": 822,
+   "sourceSha256": "52c7ab7dab3356107437f05361d03cd50b88374bcd8b3c788a53baf7b29a0d12",
+   "name": "_t1152Food"
+  },
+  "sim/economy-sim-v2.js#_t1152Own": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 824,
+   "endLine": 824,
+   "sourceSha256": "b2fc6b3ac88b35cc400271a65760ca8a44c4615be7f7738d656517ab156c8007",
+   "name": "_t1152Own"
+  },
+  "sim/economy-sim-v2.js#_t1152CalParams": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 828,
+   "endLine": 839,
+   "sourceSha256": "5997e8f38d4222f434bd3089b72ab2a26cace2f0000acc51564f105e47d682be",
+   "name": "_t1152CalParams"
+  },
+  "sim/economy-sim-v2.js#_targetCtxV2": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 850,
+   "endLine": 868,
+   "sourceSha256": "004f67cd08e816d35899b18653dae98e49d7ccf58b9854d094b8e7ac16628c41",
+   "name": "_targetCtxV2"
+  },
+  "sim/economy-sim-v2.js#_targetV2": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 879,
+   "endLine": 962,
+   "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e",
+   "name": "_targetV2"
+  },
+  "sim/economy-sim-v2.js#_oreCapV2": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 973,
+   "endLine": 985,
+   "sourceSha256": "34b71666071d3f088116f72efaab2dc9c7c305a8d3a9c592ea4ea3fe972ac3e1",
+   "name": "_oreCapV2"
+  },
+  "sim/economy-sim-v2.js#_priceNowV2": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 989,
+   "endLine": 994,
+   "sourceSha256": "510b91697e18ee10130dcd7aed4e8c3de9c8b6b75824bfb8059edd5201723fef",
+   "name": "_priceNowV2"
+  },
+  "sim/economy-sim-v2.js#computeShadowPrices": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 995,
+   "endLine": 1006,
+   "sourceSha256": "0f3819746f5d9886f2774142ca0b5ebdb78803a1da8d963101fa5e9df3133d60",
+   "name": "computeShadowPrices"
+  },
+  "sim/economy-sim-v2.js#_priceParamsV2": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 1149,
+   "endLine": 1181,
+   "sourceSha256": "e38f25f9686fa29913ae403345c26ef75aacfa653df01fdc63e60e01538c0140",
+   "name": "_priceParamsV2"
+  },
+  "sim/economy-sim-v2.js#_settleParamsV2": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 1186,
+   "endLine": 1195,
+   "sourceSha256": "9f5837ceac7548e3ed1d40dc72856b2ec9976ed14283fbe4ce3de20da3573573",
+   "name": "_settleParamsV2"
+  },
+  "sim/economy-sim-v2.js#tickTradeV2Steps": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 1989,
+   "endLine": 2342,
+   "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c",
+   "name": "tickTradeV2Steps"
+  },
+  "sim/economy-sim-v2.js#tickDecay": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 3062,
+   "endLine": 3114,
+   "sourceSha256": "9b0a0609d33322652ad3e3b2387eb9c5f2bacce6076a6266016605cdadd9986c",
+   "name": "tickDecay"
+  }
+ },
+ "declarations": {
+  "sim/economy-sim.js#T1419_FOOD_NEED": {
+   "file": "sim/economy-sim.js",
+   "line": 2788,
+   "endLine": 2788,
+   "sourceSha256": "81446273baad6f69a7a5cb82d51e1fde47795317ca8bf65e9f3cf5b86acdd976",
+   "name": "T1419_FOOD_NEED",
+   "expression": "(() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1419_FOOD_NEED : undefined; return x === 'harv' || x === 'flow' || x === 'seen' || x === 'ahead' ? x : ''; })()"
+  },
+  "sim/economy-sim.js#COPPER_DERIV_ON": {
+   "file": "sim/economy-sim.js",
+   "line": 6818,
+   "endLine": 6818,
+   "sourceSha256": "739384bd829072f97e1f23e8a4e5861b4cd623e9c6c8e9afd4f637c5f2ac25af",
+   "name": "COPPER_DERIV_ON",
+   "expression": "typeof process !== 'undefined' && process.env && process.env.COPPER_DERIV === '1'"
+  },
+  "sim/economy-sim.js#T1333_ALLOY_ORDER": {
+   "file": "sim/economy-sim.js",
+   "line": 6841,
+   "endLine": 6841,
+   "sourceSha256": "59f010038abd074ff3f60328f3532d7eccbdcc66a30e51abcca8ee067b673364",
+   "name": "T1333_ALLOY_ORDER",
+   "expression": "typeof process !== 'undefined' && process.env && process.env.T1333_ALLOY_ORDER === '1'"
+  },
+  "sim/economy-sim.js#T1333_EXPORT_CAST": {
+   "file": "sim/economy-sim.js",
+   "line": 6842,
+   "endLine": 6842,
+   "sourceSha256": "775b65d61d6b08cbaa61514268fde25df221ec6e0e276e514526d5068ed3fb35",
+   "name": "T1333_EXPORT_CAST",
+   "expression": "(typeof process !== 'undefined' && process.env && process.env.T1333_EXPORT_CAST === '1') || T1398_BRONZE_BAND"
+  },
+  "sim/economy-sim.js#T1407_FOOD_FIRST": {
+   "file": "sim/economy-sim.js",
+   "line": 6871,
+   "endLine": 6871,
+   "sourceSha256": "d3d6ccd34c0ffa5fc0bd843e49c3a9d8be784fa880a2cd790d258f9f556fd376",
+   "name": "T1407_FOOD_FIRST",
+   "expression": "typeof process !== 'undefined' && process.env && process.env.T1407_FOOD_FIRST === '1'"
+  },
+  "sim/economy-sim-v2.js#T726_ONE_TARGET": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 639,
+   "endLine": 639,
+   "sourceSha256": "85b3ffec7c02cf5b3010b19b2a61430d80a0671b93a6b4198ca5e5f211afc1d7",
+   "name": "T726_ONE_TARGET",
+   "expression": "typeof process !== 'undefined' && process.env && process.env.T726_ONE_TARGET === '1'"
+  },
+  "sim/economy-sim-v2.js#T1152_MARKET": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 733,
+   "endLine": 733,
+   "sourceSha256": "91d5dc72e8e44dfd5010bb09e26929853459c772d32736f1f026d389e7c21eae",
+   "name": "T1152_MARKET",
+   "expression": "typeof process !== 'undefined' && process.env && process.env.T1152_MARKET === '1'"
+  },
+  "sim/economy-sim-v2.js#T1152_CAL": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 735,
+   "endLine": 735,
+   "sourceSha256": "eee438b731f36ff014a45d71c10e97ad33cef269e6a07bb37e9cbb614399fc6d",
+   "name": "T1152_CAL",
+   "expression": "T1152_MARKET && _T1152_ENV.T1152_ONLY !== 'tc'"
+  },
+  "sim/economy-sim-v2.js#T1152_POOL": {
+   "file": "sim/economy-sim-v2.js",
+   "line": 737,
+   "endLine": 737,
+   "sourceSha256": "0dcab631b97aff214b8b730c75ce2fbcb2c7e4d69ab7ac02f373b747b63a6be7",
+   "name": "T1152_POOL",
+   "expression": "T1152_CAL && _T1152_ENV.T1152_POOL === '1'"
+  }
+ },
+ "rows": [
+  {
+   "stage": "⓪",
+   "original": "목표 식 넷 맞춤",
+   "functions": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 879,
+     "endLine": 962,
+     "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e",
+     "name": "_targetV2"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 1149,
+     "endLine": 1181,
+     "sourceSha256": "e38f25f9686fa29913ae403345c26ef75aacfa653df01fdc63e60e01538c0140",
+     "name": "_priceParamsV2"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 1186,
+     "endLine": 1195,
+     "sourceSha256": "9f5837ceac7548e3ed1d40dc72856b2ec9976ed14283fbe4ce3de20da3573573",
+     "name": "_settleParamsV2"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 3062,
+     "endLine": 3114,
+     "sourceSha256": "9b0a0609d33322652ad3e3b2387eb9c5f2bacce6076a6266016605cdadd9986c",
+     "name": "tickDecay"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 1989,
+     "endLine": 2342,
+     "sourceSha256": "6f4321545e3a8921184f000b777f0b7ba7541f0f0b94f743fe25a181ebec470c",
+     "name": "tickTradeV2Steps"
+    }
+   ],
+   "observed": "T726_ONE_TARGET 구현은 있으나 현행 선언 기본은 문자열1만 켬이다. T1152의 자체 품목 정산/출발 연결과 T1419 식량 날 수 변경은 다른 범위다.",
+   "remaining": "빈 env 기본·선택 손잡이·실제 라이브 채택을 구분. T726 존재를 기본 네 식 통일 완료로 세지 않음.",
+   "reviewKind": "partial-static-stage-crosswalk",
+   "fullStageVerdict": null,
+   "actualRuntimeObserved": false,
+   "experiment": null
+  },
+  {
+   "stage": "①",
+   "original": "일반 쓰임 상한 Y",
+   "functions": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 995,
+     "endLine": 1006,
+     "sourceSha256": "0f3819746f5d9886f2774142ca0b5ebdb78803a1da8d963101fa5e9df3133d60",
+     "name": "computeShadowPrices"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 973,
+     "endLine": 985,
+     "sourceSha256": "34b71666071d3f088116f72efaab2dc9c7c305a8d3a9c592ea4ea3fe972ac3e1",
+     "name": "_oreCapV2"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 879,
+     "endLine": 962,
+     "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e",
+     "name": "_targetV2"
+    }
+   ],
+   "observed": "읽은 결정값 본체의 명시 상한은 원석/쪼갠 원석의 제련수율×알려진 금속값이다. 이는 모든 중간재·가능 레시피의 max Y 순회와 다르다.",
+   "remaining": "입력/외부 정본/정산 등 전체 사본의 일반화 완료와 실제 팔은 미확정. 원석 한 레시피의 기존 구현을 전품목 Y 완료로 올리지 않음.",
+   "reviewKind": "partial-static-stage-crosswalk",
+   "fullStageVerdict": null,
+   "actualRuntimeObserved": false,
+   "experiment": null
+  },
+  {
+   "stage": "②",
+   "original": "Y에서 다른 투입/연료를 뺀 R",
+   "functions": [
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 973,
+     "endLine": 985,
+     "sourceSha256": "34b71666071d3f088116f72efaab2dc9c7c305a8d3a9c592ea4ea3fe972ac3e1",
+     "name": "_oreCapV2"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 4774,
+     "endLine": 4838,
+     "sourceSha256": "f7dbea4d2deed143054fd7e9abfad0e08483cdff1e036f576cbd811771bc22ef",
+     "name": "_meltSearch"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6770,
+     "endLine": 6779,
+     "sourceSha256": "44c93f1c3f68c538a90b3ddab408cf7c4f2a579a0453e74b2fd6c077ec1b1923",
+     "name": "_oppPrice"
+    }
+   ],
+   "observed": "원석 상한 본체는 다른 연료/노동 비용을 빼지 않는다. 배합 score의 재료 기회비용 차감은 생산 배합 선택으로, 모든 중간재 가격에 R 상한을 거는 것과 다르다.",
+   "remaining": "전체 전이 경로/가격 주입의 판정은 미완. 국소 비용식 존재와 T718 R 일반화를 같은 완료로 세지 않음.",
+   "reviewKind": "partial-static-stage-crosswalk",
+   "fullStageVerdict": null,
+   "actualRuntimeObserved": false,
+   "experiment": null
+  },
+  {
+   "stage": "③",
+   "original": "산출 부족에서 파생수요 일반화",
+   "functions": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6886,
+     "endLine": 6930,
+     "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3",
+     "name": "derivedInputTarget"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 879,
+     "endLine": 962,
+     "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e",
+     "name": "_targetV2"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 2859,
+     "endLine": 2872,
+     "sourceSha256": "3757b6a3c9c30940c334c6d0df1dac388256dab10d685965ba2742f39c36c604",
+     "name": "t1419Days"
+    }
+   ],
+   "observed": "현재 돌 도구 부족·자급 도구 재료·말뚝·숯·선택 합금 발주가 파생수요로 들어간다. 특히 T1333은 구리/주석 선택 갈래이며 기본 모든 옷감/보존 원물을 같은 레시피 부족식으로 도는 것은 이 함수 본체에 없다.",
+   "remaining": "호출자/외부 재료표와 시장/몸 전체 사슬은 미확정. T1419의 식량 기준/정책 문 변경을 중간재 파생수요 전수 구현으로 세지 않음.",
+   "reviewKind": "partial-static-stage-crosswalk",
+   "fullStageVerdict": null,
+   "actualRuntimeObserved": false,
+   "experiment": null
+  },
+  {
+   "stage": "④",
+   "original": "구리 식을 모든 중간재로 넓힘",
+   "functions": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6886,
+     "endLine": 6930,
+     "sourceSha256": "59e4b239932140170b9987eb7a5809032dc2a84b6f3b4bf49c44adadf6db79a3",
+     "name": "derivedInputTarget"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6932,
+     "endLine": 6966,
+     "sourceSha256": "76b993e41b7cd3ba7f3e9af3cc5f88e1e41d95e3efcd05960e0be7ca1051468b",
+     "name": "_alloyDeriv"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6845,
+     "endLine": 6863,
+     "sourceSha256": "038a83583febd6e8b7221bc2c3c33be56f224e9d339a26f89c6dc392705bb1d4",
+     "name": "_t1333ExportCast"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6872,
+     "endLine": 6877,
+     "sourceSha256": "0146fb95990a91f477b00a31c226bc0403484cc9181e6cc3cdaeeac7b09084c0",
+     "name": "_t1407FoodHand"
+    }
+   ],
+   "observed": "옛 구리와 선택 청동 구리/주석 발주·수출 제조가 있고, 선택 T1407은 식량 쪽 손 값을 수출 주조의 기회비용과 견준다. 공정별 발주/수출 문이며 모든 중간재의 같은 구리 식 일반화와 구분한다.",
+   "remaining": "새 카드의 다른 꼴로 한 부분과 전체 완료를 구분. 기본/선택/실측 판정·전이 호출 전수는 계속 미확정.",
+   "reviewKind": "partial-static-stage-crosswalk",
+   "fullStageVerdict": null,
+   "actualRuntimeObserved": false,
+   "experiment": null
+  },
+  {
+   "stage": "⑤",
+   "original": "레시피에서 기준값 유도",
+   "functions": [
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6967,
+     "endLine": 7004,
+     "sourceSha256": "3334f023349adb0180f6c359e83292dbb76ddfe40dd7fa89c147e5c15bf78f0c",
+     "name": "smeltTarget"
+    },
+    {
+     "file": "sim/economy-sim.js",
+     "line": 6770,
+     "endLine": 6779,
+     "sourceSha256": "44c93f1c3f68c538a90b3ddab408cf7c4f2a579a0453e74b2fd6c077ec1b1923",
+     "name": "_oppPrice"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 879,
+     "endLine": 962,
+     "sourceSha256": "728cec28d042b8935fe1724876e4aaef930cf5d84f683b54257bb10e35201a0e",
+     "name": "_targetV2"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 824,
+     "endLine": 824,
+     "sourceSha256": "b2fc6b3ac88b35cc400271a65760ca8a44c4615be7f7738d656517ab156c8007",
+     "name": "_t1152Own"
+    },
+    {
+     "file": "sim/economy-sim-v2.js",
+     "line": 828,
+     "endLine": 839,
+     "sourceSha256": "5997e8f38d4222f434bd3089b72ab2a26cace2f0000acc51564f105e47d682be",
+     "name": "_t1152CalParams"
+    }
+   ],
+   "observed": "기존 별도 비교에서 v1/v2 초기 기준값29/24, 공통21 중17같음/4다름을 확인했다. T1152 선택 칼로리 가격은 food/선택 식량 풀의 범위로, 모든 가공품의 연료/노동 비용에서 v1/v2 초기표를 유도하는 것과 다르다.",
+   "remaining": "조건부 후속 대입·모든 원물/부산물 배분·호스트까지의 최종 유도 상태는 미확정. 초기식/부분 가격 보정만으로 전품목 비용 유도나 6단계 완료 수를 쓰지 않음.",
+   "reviewKind": "partial-static-stage-crosswalk",
+   "fullStageVerdict": null,
+   "actualRuntimeObserved": false,
+   "experiment": null
+  }
+ ],
+ "worldsLaunched": 0,
+ "productFilesChanged": 0,
+ "completedStageCount": null,
+ "scope": "T718 §8-3와 읽은 현행 본체/선언의 한정 대조. 전체 전이 경로·기본 채택·라이브 설정·실험 완료 판정 아님."
+}

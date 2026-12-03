@@ -54,7 +54,7 @@ const VFILE = path.join(ROOT, 'server', 'villages.js');
 //   판 'car' · 'xz' · 'mk' = 흔들림 A ↔ B 갈림 · 'tf' = 독 판(독 없음 ↔ 독) 갈림
 const BAITS = [
   ['S1 몸 세우기 걸음 원점 econ → 인수 now', 'car', '_t1182: T762_CARAVAN_BODY, _t1182At: T1253_CLOCK_FIX ? _t1253Now() : now, pinHunger: p.hunger', '_t1182: T762_CARAVAN_BODY, _t1182At: T1253_CLOCK_FIX ? now : now, pinHunger: p.hunger'],
-  ['S2 장 마당 몸 머묾 끝 econ → 인수 now', 'car', ': (T1253_CLOCK_FIX ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC; if (T1145_XY_COLS) BC.w(p, pts[0].x', ': (T1253_CLOCK_FIX ? now : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC; if (T1145_XY_COLS) BC.w(p, pts[0].x'],
+  ['S2 장 마당 몸 머묾 끝 econ → 인수 now', 'car', ': (T1253_CLOCK_FIX ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC; if (T1554_W) BC.w(p, pts[0].x', ': (T1253_CLOCK_FIX ? now : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC; if (T1554_W) BC.w(p, pts[0].x'],
   ['S3 늦은 장 견줌(T775) econ → 인수 now', 'car', 'body.lingerUntil <= (T1253_CLOCK_FIX ? _t1253Now() : now)) { startReturnLeg(body, now);', 'body.lingerUntil <= (T1253_CLOCK_FIX ? now : now)) { startReturnLeg(body, now);'],
   ['S4 도착 동기 머묾 끝 econ → 인수 now', 'car', 'body.lingerUntil = ((T1253_CLOCK_FIX && body._t1182) ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC;', 'body.lingerUntil = ((T1253_CLOCK_FIX && body._t1182) ? now : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC;'],
   ['S5 이웃 존 몸 걸음 원점 econ → 인수 now', 'xz', '_t1182: T762_CARAVAN_BODY, _t1182At: T1253_CLOCK_FIX ? _t1253Now() : now, pinHunger: N.p.hunger', '_t1182: T762_CARAVAN_BODY, _t1182At: T1253_CLOCK_FIX ? now : now, pinHunger: N.p.hunger'],
