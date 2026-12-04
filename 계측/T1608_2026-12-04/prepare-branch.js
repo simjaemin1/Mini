@@ -9,9 +9,19 @@ const hashes={};for(const f of fs.readdirSync(source)){if(!fs.statSync(path.join
 fs.writeFileSync(path.join(dest,'branch-source.json'),JSON.stringify({source,hashes,copiedByteExact:true},null,2));
 P.tag=tag;P.dir=dest;P.days=+end;P.ck=45;P.done=false;P.cuts=cutArg.split(',').map(Number);P.segs=P.segs.filter(s=>s.to<=45);delete P.ended;
 for(const k of Object.keys(P.env||{}))if(typeof P.env[k]==='string')P.env[k]=P.env[k].split(src).join(dest);
-const hook=path.resolve(__dirname,'midcut-resume-hook.js');
+let phaseOffset=0;
+if(rule.startsWith('phase:45:')){
+ const audit=fs.readFileSync(path.join(src,'audit.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+ const stop=audit.find(r=>r.stage==='pre-shutdown'&&r.day===45&&!r.resumed);
+ const probe=fs.readFileSync(path.join(src,'probe.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+ const first=probe.find(r=>r.G===1&&r.res===0&&r.day===45&&r.df===0);
+ assert(stop&&first,'source absolute phase witnesses required');
+ phaseOffset=stop.frames+1-first.f;
+ fs.writeFileSync(path.join(dest,'phase-offset.json'),JSON.stringify({stopFrames:stop.frames,dayFirstFrame:first.f,nextFrame:stop.frames+1,phaseOffset}));
+}
+const hook=path.resolve(__dirname,rule.startsWith('phase:')?'midcut-phase-hook.js':'midcut-resume-hook.js');
 P.env.NODE_OPTIONS=P.env.NODE_OPTIONS.replace(/\S*\/war\/midcut-hook\.js/,hook);
-Object.assign(P.env,{T1548_TAG:tag,T1548_OBS:path.join(dest,'obs'),T1548_DUMP:'99999',T1548_DUMP_FIRST:'0',T1572_CUT:rule==='-'?'':rule,T1572_LOG:path.join(dest,'midcut.jsonl'),T1608_AUDIT:path.join(dest,'audit.jsonl'),T1587_LOG:path.join(dest,'probe.jsonl'),T1608_KEEP_CHECKPOINT:'0',T1608_CUT_RESUMED:'1',T1608_CUT_MARK:path.join(dest,'cut-once.json'),TMPDIR:path.join(dest,'tmp')});
+Object.assign(P.env,{T1548_TAG:tag,T1548_OBS:path.join(dest,'obs'),T1548_DUMP:P.env.T1548_DUMP||'45,46,60,66',T1548_DUMP_FIRST:'1',T1572_CUT:rule==='-'?'':rule,T1572_LOG:path.join(dest,'midcut.jsonl'),T1608_AUDIT:path.join(dest,'audit.jsonl'),T1587_LOG:path.join(dest,'probe.jsonl'),T1608_PHASE_OFFSET:String(phaseOffset),T1608_KEEP_CHECKPOINT:'0',T1608_CUT_RESUMED:'1',T1608_CUT_MARK:path.join(dest,'cut-once.json'),TMPDIR:path.join(dest,'tmp')});
 fs.writeFileSync(path.join(dest,'progress.json'),JSON.stringify(P,null,1));
 const old=fs.readFileSync(path.join(src,'obs/day-1020.jsonl'),'utf8').split('\n').filter(l=>{try{return JSON.parse(l).day<=45;}catch(e){return false;}});fs.writeFileSync(path.join(dest,'obs/day-1020.jsonl'),old.join('\n')+'\n');
 console.log(JSON.stringify({tag,days:P.days,from:45,rule,cuts:P.cuts,sourceCopied:true}));

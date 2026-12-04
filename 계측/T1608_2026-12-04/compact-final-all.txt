@@ -1,0 +1,3 @@
+018bd6989b6a35e4e1bf4b343e4d3205fe663494c1ceae481ac3d3fd38eddf7d  /workspace/scratch/t1608-final-all-full.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.9G  94% /

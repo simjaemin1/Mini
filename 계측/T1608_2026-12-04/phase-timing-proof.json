@@ -1,0 +1,44 @@
+[
+  {
+    "tag": "midday",
+    "worldDay": 45,
+    "absoluteDayFrame": 4,
+    "cutV": 1767225611333.3057,
+    "dayMs": 250,
+    "epoch": 0,
+    "east": {
+      "id": 1,
+      "lambda": 0.2833648095687755
+    },
+    "dayAnchor": 1767225611179.1587,
+    "nextOpen": 1767225611429.1587,
+    "elapsedMs": 154.14697265625,
+    "fraction": 0.616587890625,
+    "nextOpenInMs": 95.85302734375,
+    "frameMs": 33.333333,
+    "nextFrameAt": 1767225611366.639,
+    "lastIdleFrame": false,
+    "cutGuard": "CUT is emitted only after S.tickJobs and S._t731 are both false; otherwise busy-skip returns before the CUT writer"
+  },
+  {
+    "tag": "lastframe",
+    "worldDay": 45,
+    "absoluteDayFrame": 6,
+    "cutV": 1767225611399.9722,
+    "dayMs": 250,
+    "epoch": 0,
+    "east": {
+      "id": 1,
+      "lambda": 0.2833648095687755
+    },
+    "dayAnchor": 1767225611179.1587,
+    "nextOpen": 1767225611429.1587,
+    "elapsedMs": 220.8134765625,
+    "fraction": 0.88325390625,
+    "nextOpenInMs": 29.1865234375,
+    "frameMs": 33.333333,
+    "nextFrameAt": 1767225611433.3054,
+    "lastIdleFrame": true,
+    "cutGuard": "CUT is emitted only after S.tickJobs and S._t731 are both false; otherwise busy-skip returns before the CUT writer"
+  }
+]

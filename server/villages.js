@@ -1593,6 +1593,9 @@ function _t740Pack(vil, checkpoint) {
   const _t1340StatOut = checkpoint ? structuredClone(_t1340Stat) : _t1340Stat;
   const o = {};
   for (const k of _T740_KEYS) if (k in vil) o[k] = _t740Enc(vil[k]);
+  // [T1608] _jobSites retains the exact array returned by _t325Scan.
+  // Preserve this nested alias; equal-but-distinct source lists stay distinct.
+  if (T1340_EXACT && (checkpoint || state._t1340Shut) && vil._jobSites && typeof vil._jobSites === 'object' && vil._t325Trees && typeof vil._t325Trees === 'object' && Array.isArray(vil._jobSites.t325Trees) && vil._jobSites.t325Trees === vil._t325Trees.list) o.t325ListAlias = true;
   if (vil._site) { o.site = { cx: vil._site.cx, cy: vil._site.cy, stage: vil._site.stage }; if (vil._site.mat) o.site.mat = _t740Enc(vil._site.mat); if (vil._site.bo && Number.isFinite(vil._site.bo.dbId)) o.site.bo = vil._site.bo.dbId; }   // ★T400 — 곳간에서 꺼내 집터에 놓은 자재(종전: 재기동에 사라졌다 — 소멸)
   if (vil._psite) o.psite = { cx: vil._psite.cx, cy: vil._psite.cy, stage: vil._psite.stage, bo: vil._psite.bo ? vil._psite.bo.dbId : null };
   if (T1329_TERR_CREW && vil._t1207Pend && vil._t1207Pend.length) o.t1329Pend = vil._t1207Pend.map((j) => { const q = Object.assign({}, j); delete q._t1329By; return q; });   // ★[T1329 ③] 일감 줄(맡은 몸은 다시 뜨면 다시 맡는다 · 몸 id 는 새로 선다)
@@ -1920,6 +1923,7 @@ function _t740Restore() {
     R.villages++;
     for (const k of _T740_KEYS) if (k in S) { vil[k] = _t740Dec(S[k]); R.keys[k] = (R.keys[k] || 0) + 1; }
     if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.vilKeys += _t1340UnpackObj(vil, S.$all, C); }   // ★[T1340 ③]
+    if (T1340_EXACT && S.$all && S.t325ListAlias === true && vil._jobSites && typeof vil._jobSites === 'object' && vil._t325Trees && typeof vil._t325Trees === 'object' && Array.isArray(vil._jobSites.t325Trees) && Array.isArray(vil._t325Trees.list)) vil._t325Trees.list = vil._jobSites.t325Trees;
     if (T1340_EXACT && S.$all) state._t1340Restamp = true;   // ★[T1340 ③] 닿음 기억(`_t427R` · `_t719N`)의 도장은 첫 틱에 지금 벽 세대로(아래 `_t1340RestampNow`)
     if (vil._crop instanceof Map) R.crop += vil._crop.size;
     if (vil._mkt) R.mkt++;

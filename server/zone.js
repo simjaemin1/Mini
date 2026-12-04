@@ -4578,7 +4578,9 @@ let _t1608NpcRebuild = null;
   try {
     const npcClaimRes = db.db.prepare("DELETE FROM claims WHERE owner_id LIKE 'npc_%'").run();
     if (npcClaimRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: NPC 사유지 ${npcClaimRes.changes}개`);
-    const npcBldRes = _t1608NpcRebuild = require('./village-site-rows').beginNpcRebuild(db);
+    const npcBldRes = _t1608NpcRebuild = require('./village-site-rows').beginNpcRebuild(db, (id) => {
+      const bo = buildings.get(`b${id}`); if (bo) { buildings.delete(bo.id); chunkManager.removeBuilding(bo); }
+    });
     if (npcBldRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: NPC 건축물 ${npcBldRes.changes}개`);
     const dbgRes = db.db.prepare("DELETE FROM buildings WHERE owner_id = 'debug_test'").run();
     if (dbgRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: 디버그 wall ${dbgRes.changes}개`);
@@ -7641,7 +7643,7 @@ if (ZONE_ID === 'hanbando') {
 // Discard unused identities before any live building can be created.
 if (_t1608NpcRebuild) {
   const r = _t1608NpcRebuild.finish(); _t1608NpcRebuild = null;
-  console.log(`[${ZONE_ID}] [T1608] 정본 건물 id 잇기 ${r.reused} · 새 행 ${r.fresh} · 안 쓰인 옛 행 ${r.unused}`);
+  console.log(`[${ZONE_ID}] [T1608] 정본 건물 id 잇기 ${r.reused} · 새 행 ${r.fresh} · 안 쓰인 옛 행 ${r.unused} · 고아 집터 ${r.staleSites.length}`);
 }
 
 
@@ -7983,6 +7985,14 @@ function _shelterBackfill() {
 //   ★[T974 2026-10-28] 켬 기본(PM · 열일곱째 판 — 벽시계 판 = 가상 시계 판) · 되돌림 `T969_SHELTER_DAY=0`(= 종전 글자 · 위 init `dayShelter` 줄도 같은 글자).
 const T969_SHELTER_DAY = process.env.T969_SHELTER_DAY !== '0';   // ★[T974 10-28] 켬 기본 · 되돌림 `=0`
 const _t969Sh = { next: null };
+// [T1608] A restart must not retry a completed/parked backfill on the next
+// day. Bind after both counters exist: t742Bind may restore pending data now.
+SimVillages.t742Bind('zone.t1608Shelter',
+  () => ({ next: _t969Sh.next, tries: _shBackfillTries }),
+  (v) => {
+    if (!v || !(v.next === null || (Number.isSafeInteger(v.next) && v.next >= -1)) || !Number.isSafeInteger(v.tries) || v.tries < 0) return;
+    _t969Sh.next = v.next; _shBackfillTries = v.tries;
+  });
 function _t969ShelterDay(day) {
   const dms = parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs;
   if (_t969Sh.next === null) _t969Sh.next = Math.ceil(Math.max(3000, Math.round(SHELTER_BACKFILL_MS / 4)) / dms);

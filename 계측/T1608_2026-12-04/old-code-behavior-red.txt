@@ -1,6 +1,3 @@
-5de9535f17baebb3a4ebbc1a03b1162286e6badf
-fd491bb4a1edc2d0d83089aedfafc7afd897d42db38fdfead492f1a22a018f63  -
-fd491bb4a1edc2d0d83089aedfafc7afd897d42db38fdfead492f1a22a018f63  /workspace/scratch/t1608-old-code/server/villages.js
 === T1587/T1608 nocap: local roster order, pid, body and cargo ===
 ✗ roster
 ✗ bodyCargo
@@ -11,4 +8,4 @@ fd491bb4a1edc2d0d83089aedfafc7afd897d42db38fdfead492f1a22a018f63  /workspace/scr
 ✗ savedSeedState
 ✗ teamCache
 ✗ frameDerived
-=== 0/13 ===
+=== 3/19 ===

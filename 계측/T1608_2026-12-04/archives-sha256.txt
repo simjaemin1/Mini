@@ -1,0 +1,4 @@
+277a7eaa9e8a4ea0800a00ac375747514f4bdedda8761e436e158a74e234608b  /workspace/scratch/t1608-diag2.tar.zst
+c203a414d0aeb06e07cdb4e2f4d76eef453cb8277237f617e82bdcee7fbd5007  /workspace/scratch/t1608-final66-full.tar.zst
+6bc36d82711b4997815bc27ef2b7146744f884000b8f07c6a82fbf545d6287c3  /workspace/scratch/t1608-verify-first.tar.zst
+d2b49bc4f5e2d847f90de3e127718f7196f06ec9c551170c72beef7fd6803816  /workspace/scratch/t1608-verify-second.tar.zst

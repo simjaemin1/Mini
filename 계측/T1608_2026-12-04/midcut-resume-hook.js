@@ -14,6 +14,7 @@ if (!process.env.T577_SEED || !/server[\/\\]zone\.js$/.test(process.argv[1] || '
 if (process.env.T577_RESUMED === '1') { /* 다시 뜬 쪽은 읽기만 */ }
 const ROOT = path.resolve(path.dirname(process.argv[1]), '..');
 const LOG = process.env.T1572_LOG || '';
+const _t1608CarPrev=new Map();
 const CUT = ((process.env.T577_RESUMED === '1' && process.env.T1608_CUT_RESUMED !== '1') || (process.env.T1608_CUT_MARK && fs.existsSync(process.env.T1608_CUT_MARK))) ? '' : (process.env.T1572_CUT || '');
 const SKIP = parseInt(process.env.T1572_SKIP || '0', 10) || 0;
 let V = null;
@@ -49,8 +50,8 @@ V.onGameTick = function () {
     if (CUT && !fired) {
       let hit = false;
       if (CUT === 'fight') hit = sc.fights > 0 && seenSince > SKIP;
-      else if (CUT === 'bandit') hit = [...S.deps.players.values()].some(p=>p.simJob==='bandit');
-      else if (CUT === 'caravan') hit = !!(S.caravanBodies && S.caravanBodies.size);
+      else if (CUT === 'bandit') { const bs=[...S.deps.players.values()].filter(p=>p.simJob==='bandit'); hit=bs.length>0; sc.t1608Bandits=bs.length; sc.t1608BanditPids=bs.map(p=>p.pid); }
+      else if (CUT === 'caravan') { const moving=[]; for(const body of (S.caravanBodies||new Map()).values()){const p=S.deps.players.get(body.pid);if(!p)continue;const prev=_t1608CarPrev.get(p.pid);if(prev&&(p.x!==prev.x||p.y!==prev.y)&&(body.phase==='outbound'||body.phase==='inbound'))moving.push({pid:p.pid,phase:body.phase,dx:p.x-prev.x,dy:p.y-prev.y,prog:body.prog,len:body.len});_t1608CarPrev.set(p.pid,{x:p.x,y:p.y});}hit=moving.length>0;sc.t1608Moving=moving; }
       else if (CUT.startsWith('phase:')) { const [, D, F] = CUT.split(':'); hit = d === +D && dayFrame === +F; }
       if (hit) {
         if (S.tickJobs || (S._t731)) { out({ note: 'busy-skip', frame, tickJobs: !!S.tickJobs, t731: !!S._t731 }); return r; }   // 마감 중이면 다음 프레임으로(저장 문이 마감을 기다리면 날이 넘어간다)

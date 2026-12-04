@@ -1,0 +1,3 @@
+bf58526e66bf5862d654f31f31ad21ebfffc8579cd865d2dd633a873d8d6d316  /workspace/scratch/t1608-double-d60-before.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   28G  2.3G  93% /
