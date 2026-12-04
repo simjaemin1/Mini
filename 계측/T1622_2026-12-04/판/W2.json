@@ -1,0 +1,29 @@
+[
+ {
+  "tag": "W_off_7",
+  "seed": 7,
+  "days": 600,
+  "env": {},
+  "kind": "war",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "W_rec_7",
+  "seed": 7,
+  "days": 600,
+  "env": {
+   "T1462_MORALE": "self,nodesp,wound,nocommit,instant,breaknow",
+   "T1549_FIGHT_LEN": "k=0.45"
+  },
+  "kind": "war",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "W_off_42",
+  "seed": 42,
+  "days": 600,
+  "env": {},
+  "kind": "war",
+  "root": "/home/claude/durango-mini"
+ }
+]
