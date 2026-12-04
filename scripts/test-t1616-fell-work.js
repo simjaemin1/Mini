@@ -197,6 +197,8 @@ function pureChecks(M) {
   add('마지막 타는 남은 몫만 깎는다 · 넘친 몫은 버린다(20 = 8 + 8 + 4)', !s0.done && !s1.done && s2.done && s2.took === 4 && s2.cut === 20 && M.hitsToFell(20, 8, 0) === 3 && M.hitsToFell(7, 8, 0) === 1);
   add('재질 읽기 — 만든 재료에 쇠 → 쇠 · 구리 · 주석 · 청동 → 청동 · 그 밖 → 돌', M.bandOfCost({ wood: 5, stone: 2 }) === 'stone' && M.bandOfCost({ pebble: 2, twig: 1, fiber: 2 }) === 'stone' && M.bandOfCost({ wood: 5, copper: 2 }) === 'bronze' && M.bandOfCost({ bronze: 1 }) === 'bronze' && M.bandOfCost({ iron: 1, copper: 1 }) === 'iron' && M.bandOfCost(null) === 'stone');
   add('숙련비 = 수치 / 그 체계의 최대(0~1 로 자름)', M.skillRatio(5, 10) === 0.5 && M.skillRatio(30, 10) === 1 && M.skillRatio(-1, 10) === 0 && M.skillRatio(3, 0) === 0);
+  const m25 = Math.exp(-2.0127 + 2.4342 * Math.log(25));   // 고증 점검 — T1600 표 2: 참나무 지름 25 cm 를 돌 초보(8 cm²/타)로 ≈ 61타(실험 EXARC · Chalain)
+  add('고증 — 참나무 25 cm 돌 초보 ≈ 61~62타(ceil) · 숙련(24)이면 21타 · 청동 16타(미확인 띠)', Math.abs(M.diameterCm(m25, false) - 25) < 1e-6 && M.hitsToFell(M.sectionOf(25), M.perHit('stone', 0), 0) >= 61 && M.hitsToFell(M.sectionOf(25), M.perHit('stone', 0), 0) <= 62 && M.hitsToFell(M.sectionOf(25), M.perHit('stone', 1), 0) === 21 && M.hitsToFell(M.sectionOf(25), M.perHit('bronze', 0), 0) === 16, `S ${M.sectionOf(25).toFixed(1)} cm² · 돌 초보 ${M.hitsToFell(M.sectionOf(25), 8, 0)} · 숙련 ${M.hitsToFell(M.sectionOf(25), 24, 0)} · 청동 ${M.hitsToFell(M.sectionOf(25), 32, 0)}`);
   add('F(`T1135_FUEL_EQ` 배수)가 크면 같은 그루가 더 굵다(지름 · 타 수)', M.sectionCm2(12, 'tree', 'oak', 2.2034, 3) > M.sectionCm2(12, 'tree', 'oak', 1, 3) && M.hitsToFell(M.sectionCm2(12, 'tree', 'oak', 2.2034, 3), 8, 0) > M.hitsToFell(M.sectionCm2(12, 'tree', 'oak', 1, 3), 8, 0));
   return R;
 }
