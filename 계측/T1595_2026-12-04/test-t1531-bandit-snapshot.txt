@@ -1,0 +1,18 @@
+[war-snap-fixture] 🏴 [도적] 복원: 소굴 1곳(생존 1) · 도적단 2(총원 8) · 저장 day 400
+[war-snap-fixture] 🏴 [T1551] day 400 길목 표 — 길 없는 쌍 1쌍 데우기 줄에(어제 값 0 · 건너뜀 1 누계)
+[war-snap-fixture] 🏴 [도적] 배회 실체 8명(단 2곳 — 연출 전용·econ 무접촉)
+[war-snap-fixture] 🏴 도적 시뮬 준비(§11 1파: 경제·수명주기): 소굴 1곳 · 도적단 2 · econ 훅(banditRouteRisk/onBanditLoot) 설치 · day 400
+[war-snap-fixture] 🐂 교역로 A* 실패: snap1↔snap2 — 실체 생략(econ은 그대로 진행)
+[war-snap-fixture] 🏴 [도적] D400 snap2 불행 이탈 1명 → snap1(160셀) [T1075] — 몸 1 · 길 160셀 · 길 위 장부
+[war-snap-fixture] 🏴 [도적] D400 snap1 T1531 native movement fixture → 도적단#17 3명 은거지(166,100)로 떠남 — 몸 3 · 길 71셀 · 닿는 날 D477 [T1039 walk]
+[war-snap-fixture] 🏴 [도적] D400 소굴#1 재결성 카운트다운 — D449 예정(NaN대)
+[war-snap-fixture] 🏴 [도적] D400 snap1 토벌대 8명 파견 → 도적단#15(거리 206셀) — 걸어서(몸 8 · 길 206셀 · 닿는 날 D405) [T1104]
+[war-snap-fixture] 🏴 [도적] D400 snap2 토벌대 8명 파견 → 도적단#16(거리 223셀) — 걸어서(몸 8 · 길 224셀 · 닿는 날 D405) [T1104]
+[war-snap-fixture] 🏴 [T1551] day 400 길목 표 — 기다리던 쌍 다 섬(누계 1)
+PASS native cold ROAD/WALK/SUPS {"road":1,"roadBodies":3,"walk":1,"walkBodies":1,"sups":2,"supBodies":16,"progress":20,"polylines":20,"callbacks":{"loot":"function","meet":"function"},"ownerReady":true}
+[war-snap-fixture] 🏴 [도적] D401 도적단#15 해산(0명 잔존 — 흩어짐)
+[war-snap-fixture] 🏴 [도적] D401 도적단#15 짐 더미가 은거지(150,300)에 남았다 — 식량 150.5 · 무기 짐 weapon 7.00 [T1079]
+[war-snap-fixture] 🏴 [T1551] day 401 길목 표 — 길 없는 쌍 1쌍 데우기 줄에(어제 값 0 · 건너뜀 2 누계)
+✓ T1531 eight bandit bodies, registry, whole graph, canonical pile/proxy, stamped boot and next sync
+✓ 미끼 · 바꾼 자리: omitted bandit body rejected by identity manifest
+T1531 bandit snapshot 2/2 PASS

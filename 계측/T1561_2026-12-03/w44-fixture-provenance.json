@@ -1,0 +1,25 @@
+{
+  "source": "/workspace/scratch/t1531-four-year/off/mature/saved-latest-870.json.gz",
+  "sourceSha256": "8b40ccfb8a76d78e72dd7ff1956cbd0818073e5c1ff17d91f4c5d1cad365ea3b",
+  "cardSource": "d02c337e2024b3abbf66e5301abb5bbd68d6b60c",
+  "battleId": 44,
+  "born": 867,
+  "day": 870,
+  "battleBodies": 190,
+  "allPlayers": 1883,
+  "causeFixture": {
+    "defense": "slot-follow only",
+    "formFlag": "OFF/ON",
+    "purpose": "isolate permanent commander walk cancellation at fixed open target"
+  },
+  "effectFixture": {
+    "defense": "native _muDefHold with actual A centroid",
+    "standing": "canonical saved stand memo + actual zone _standCellNear",
+    "geometry": "saved rect/terrain/tree memo; uncached terrain/water open in this synthetic reduction",
+    "formFlag": "0",
+    "holdFlag": "0/1",
+    "ticks": 43200,
+    "purpose": "one deliberately exposed battle-day; full world/econ not simulated"
+  },
+  "originalSaveModified": false
+}

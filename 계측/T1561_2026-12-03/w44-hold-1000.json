@@ -1,0 +1,40 @@
+{
+  "off": {
+    "flag": "0",
+    "formFlag": "0",
+    "ticks": 1000,
+    "secs": 4.464210798,
+    "work": {
+      "stand": 11285,
+      "spirals": 6434,
+      "candidates": 899615,
+      "predicates": 906049,
+      "hold": 145
+    },
+    "formed": -1,
+    "contact": 144,
+    "end": -1,
+    "fingerprint": "e2402cbf1a65070f3c7b857a67ddce4448d6e63cf31fae93e8d132fbc756b713",
+    "kind": "W44-only frozen 870 geometry/cache replay, not a fresh natural world or whole-world daily replay"
+  },
+  "on": {
+    "flag": "1",
+    "formFlag": "0",
+    "ticks": 1000,
+    "secs": 4.146618774,
+    "work": {
+      "stand": 6821,
+      "spirals": 6434,
+      "candidates": 899615,
+      "predicates": 13458,
+      "hold": 145
+    },
+    "formed": -1,
+    "contact": 144,
+    "end": -1,
+    "fingerprint": "e2402cbf1a65070f3c7b857a67ddce4448d6e63cf31fae93e8d132fbc756b713",
+    "kind": "W44-only frozen 870 geometry/cache replay, not a fresh natural world or whole-world daily replay"
+  },
+  "fingerprintSame": true,
+  "candidateVisitsSame": true
+}

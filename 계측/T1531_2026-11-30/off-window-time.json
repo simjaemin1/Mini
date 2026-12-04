@@ -1,0 +1,135 @@
+{
+  "timingBoundary": "end boundary day N covers war work while world.day=N-1",
+  "rows": [
+    {
+      "day": 869,
+      "fp": "d421734b1ae8d4a518c331a80cea5746e530ac3471705259655d2600fd811605",
+      "parts": {
+        "world": "f5f77d9269af5efdb4671de4d85772fc781c1700e69228b3247e0138ab082f34",
+        "econ": "a9789154764ff3626f2ca1a44acb802b16a8e8318c4a62967e350d0e86beb949",
+        "completeHost": "5132ba1f06a912153dc3b52aefe67928da7f54f8e1392c93fefad008b2f15590",
+        "identity": "5d730bd36aabb5750f8899c04ddc5f2ee5a39cb03666ca209f379865f56258a7"
+      },
+      "actors": 2293,
+      "npcs": 719,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 71505,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 251.061929,
+      "wallSeconds": 239.9251385509997,
+      "rss": 3777056768,
+      "heap": 2756567272
+    },
+    {
+      "day": 870,
+      "fp": "4eb7c52384af17f6cb479f14751edbc2ff1f7229b983abd12304ecbaa14891e3",
+      "parts": {
+        "world": "32fc5944e4f31ad84863fe70568712edc41983c55667786bb1195d61884b3941",
+        "econ": "cdd60ea1fa312835bb8f719b4a6297d10a1c238328ea4c5b1dc69b27f4e91b4a",
+        "completeHost": "4cd949949bb9c420c8c12c9ae3c2dd97b86cecc8508da773084d290937ce877e",
+        "identity": "e8aa4eccf3b7d31ecb166d04e761be251e7504668e0877d0b1019c48e336da65"
+      },
+      "actors": 2269,
+      "npcs": 710,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 71624,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 271.024006,
+      "wallSeconds": 248.296637894,
+      "rss": 3785027584,
+      "heap": 2758270456
+    },
+    {
+      "day": 871,
+      "fp": "ac077e22dd0489f9453050646e05ba7aea2f1efb1da3c8e6bc9d346e5d2ca8d0",
+      "parts": {
+        "world": "3189eb1dd994080b359c3dbe4c8c81d8eb0e1c333169f5cddb99efe245e2f767",
+        "econ": "99a96225161d37d9775c06d33e2669f4d4105a81013ed878c4e0d77f4f1ed762",
+        "completeHost": "b291ab71213fda57bc67c26283024e12d4e703ef79771d86d5028227877fc0f5",
+        "identity": "cb04c2c6d20e3c7edbfec649e7ca188b42b999af0c4d605373e64c4f9193372c"
+      },
+      "actors": 2270,
+      "npcs": 702,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 71753,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 272.890593,
+      "wallSeconds": 251.43783729200004,
+      "rss": 3792576512,
+      "heap": 2752777024
+    },
+    {
+      "day": 872,
+      "fp": "1cdefce572fe9d42f2e8c9bb645334e0fac7bf2bbc8fac15208a5ff68b053ae1",
+      "parts": {
+        "world": "96c3a4659b7bd1c4f7c9a040aa9bccc3a369f57262614d62d9e209a464266da9",
+        "econ": "573197ccf576b10c58c6d72a0e8dcff35c5b9f844c2209896c8c30d860fba105",
+        "completeHost": "462967ab787a541dc0cfea18ebb4976b620f91638da6dab420f0e12cd96c6a28",
+        "identity": "49ce8a69c940878f458baccec7ee551c2cc1b71b5f90f6af4d0845ee94421f07"
+      },
+      "actors": 2243,
+      "npcs": 694,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 71875,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 254.898206,
+      "wallSeconds": 242.07031552399712,
+      "rss": 3896463360,
+      "heap": 2761655048
+    },
+    {
+      "day": 873,
+      "fp": "567994263efa9f2a0ce5a551a27f1a22c3f01675510a306cb5e366685826b1bf",
+      "parts": {
+        "world": "71ee86d3bb918e59695e6bc87d4f7a7b80f6eff178d101eec74c78e7553360a4",
+        "econ": "96973f68c5840743c6b37d29234135c1d55954408d423871579b6df626445e4f",
+        "completeHost": "ee6d81352ad5d8ce83ea7512d6a1122c8bf8e6fb923db040d9d27ae5ddcbedc0",
+        "identity": "f6bac2a84ee38b35c783614914f924b69e50d6fbddd2d0dd477b77d75aa81251"
+      },
+      "actors": 2241,
+      "npcs": 686,
+      "rng": {
+        "seed": 2250449369,
+        "npc": 829,
+        "vil": 103,
+        "s0": 42
+      },
+      "next": 72002,
+      "warCount": 1,
+      "ctx": 1,
+      "cpuSeconds": 254.651631,
+      "wallSeconds": 242.9200317370014,
+      "rss": 4201713664,
+      "heap": 3391816200
+    }
+  ],
+  "meanWall": 244.92999219959967,
+  "meanCPU": 260.905273,
+  "minWall": 239.9251385509997,
+  "maxWall": 251.43783729200004,
+  "limitation": "external actual-work instrumentation enabled; not the uninstrumented remainder"
+}

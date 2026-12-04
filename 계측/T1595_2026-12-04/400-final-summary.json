@@ -1,0 +1,45 @@
+{
+  "result": "success",
+  "rc": 0,
+  "seconds": 1754,
+  "duration": "29분14초",
+  "same": "1/1",
+  "econDays": "400/400",
+  "sideDays": "400/400",
+  "population": 3345,
+  "eight": {
+    "pop": 3345,
+    "dead": 0,
+    "ever": 51,
+    "weapQ": 165,
+    "expand": 513,
+    "board": 1798,
+    "toolQ": 3183.4,
+    "preserve": 0,
+    "grain": 10377
+  },
+  "source": "54ee077a9747f2aae7732763adbf553d3e539863",
+  "startUTC": "2026-12-03T16:40:32",
+  "endUTC": "2026-12-03T17:09:47",
+  "productHashesEqual": true,
+  "liveChildren": [],
+  "directory": "/tmp/sbc-mXctiF",
+  "prior400Attempts": [
+    {
+      "cap": 1740,
+      "result": "incomplete",
+      "checkpointDay": 376
+    },
+    {
+      "cap": 1740,
+      "rc": 124,
+      "result": "incomplete",
+      "checkpointDay": 399
+    }
+  ],
+  "finalLimit": {
+    "timeout": 1790,
+    "killAfter": 5,
+    "maxSeconds": 1795
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "day": 870,
+  "stampVersion": 1,
+  "stampSHA256": "8caa5eb31c958a917f9867b24efdb166254d37b5fc94cfe31490848b23311e59",
+  "graphNodes": 55266,
+  "bodyScope": "village-exits-bandits",
+  "records": 1883,
+  "bodies": [
+    {
+      "id": 44,
+      "fightUnits": 190
+    }
+  ],
+  "ctxUnits": 190,
+  "ctxSaved": true,
+  "villageTables": [
+    {
+      "name": "villages"
+    },
+    {
+      "name": "village_buildings"
+    },
+    {
+      "name": "village_bridges"
+    },
+    {
+      "name": "village_events"
+    },
+    {
+      "name": "village_requests"
+    },
+    {
+      "name": "village_chronicle"
+    }
+  ],
+  "format": "actual DB/WAL/SHM plus phase restored from verified lossless CAS; not summary-only",
+  "villageRows": 51,
+  "commanderNeighborhood": [
+    {
+      "x": 1165,
+      "y": 2983,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1166,
+      "y": 2983,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1167,
+      "y": 2983,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1168,
+      "y": 2983,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1165,
+      "y": 2984,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1166,
+      "y": 2984,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1167,
+      "y": 2984,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1168,
+      "y": 2984,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1165,
+      "y": 2985,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1166,
+      "y": 2985,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1167,
+      "y": 2985,
+      "rect": false,
+      "terrain": 0,
+      "tree": 1
+    },
+    {
+      "x": 1168,
+      "y": 2985,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1165,
+      "y": 2986,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1166,
+      "y": 2986,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1167,
+      "y": 2986,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1168,
+      "y": 2986,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1165,
+      "y": 2987,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1166,
+      "y": 2987,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1167,
+      "y": 2987,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1168,
+      "y": 2987,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1165,
+      "y": 2988,
+      "rect": false,
+      "terrain": 0,
+      "tree": 1
+    },
+    {
+      "x": 1166,
+      "y": 2988,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    },
+    {
+      "x": 1167,
+      "y": 2988,
+      "rect": false,
+      "terrain": 0,
+      "tree": 1
+    },
+    {
+      "x": 1168,
+      "y": 2988,
+      "rect": false,
+      "terrain": 0,
+      "tree": 0
+    }
+  ]
+}

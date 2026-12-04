@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = daa4b8886 · 제품(server sim public lab) = 6b441f743 · 시한 600초
+빨강 ○ | test-t1595-save-readonly.js | RC=1 · ✓ 1 · ✗ 6 |   ✗ ① native next delegation retains order, edits, clear/reinsert, repeated saves and permanent done
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0

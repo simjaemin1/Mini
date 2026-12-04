@@ -1,0 +1,359 @@
+{
+  "records": 59,
+  "differences": [
+    {
+      "key": "p:1:0",
+      "field": "playerId",
+      "off": "npc_hanbando_1_koj4",
+      "on": "npc_hanbando_1_cvy8"
+    },
+    {
+      "key": "p:2:0",
+      "field": "playerId",
+      "off": "npc_hanbando_2_xohy",
+      "on": "npc_hanbando_2_g2q9"
+    },
+    {
+      "key": "p:3:0",
+      "field": "playerId",
+      "off": "npc_hanbando_3_5i74",
+      "on": "npc_hanbando_3_muzy"
+    },
+    {
+      "key": "p:4:0",
+      "field": "playerId",
+      "off": "npc_hanbando_4_awq8",
+      "on": "npc_hanbando_4_5xtu"
+    },
+    {
+      "key": "p:5:0",
+      "field": "playerId",
+      "off": "npc_hanbando_5_j5e9",
+      "on": "npc_hanbando_5_ciii"
+    },
+    {
+      "key": "p:6:0",
+      "field": "playerId",
+      "off": "npc_hanbando_6_fn3v",
+      "on": "npc_hanbando_6_twk6"
+    },
+    {
+      "key": "p:7:0",
+      "field": "playerId",
+      "off": "npc_hanbando_7_izpa",
+      "on": "npc_hanbando_7_gwys"
+    },
+    {
+      "key": "p:8:0",
+      "field": "playerId",
+      "off": "npc_hanbando_8_qh8q",
+      "on": "npc_hanbando_8_dzpq"
+    },
+    {
+      "key": "p:9:0",
+      "field": "playerId",
+      "off": "npc_hanbando_9_csu9",
+      "on": "npc_hanbando_9_heyc"
+    },
+    {
+      "key": "p:10:0",
+      "field": "playerId",
+      "off": "npc_hanbando_10_wxez",
+      "on": "npc_hanbando_10_sdqj"
+    },
+    {
+      "key": "p:11:0",
+      "field": "playerId",
+      "off": "npc_hanbando_11_4988",
+      "on": "npc_hanbando_11_s4gd"
+    },
+    {
+      "key": "p:12:0",
+      "field": "playerId",
+      "off": "npc_hanbando_12_zy3g",
+      "on": "npc_hanbando_12_9q7y"
+    },
+    {
+      "key": "p:13:0",
+      "field": "playerId",
+      "off": "npc_hanbando_13_5sdt",
+      "on": "npc_hanbando_13_qqll"
+    },
+    {
+      "key": "p:14:0",
+      "field": "playerId",
+      "off": "npc_hanbando_14_cywp",
+      "on": "npc_hanbando_14_dx63"
+    },
+    {
+      "key": "p:15:0",
+      "field": "playerId",
+      "off": "npc_hanbando_15_r6nx",
+      "on": "npc_hanbando_15_8y8k"
+    },
+    {
+      "key": "p:16:0",
+      "field": "playerId",
+      "off": "npc_hanbando_16_664u",
+      "on": "npc_hanbando_16_xo9a"
+    },
+    {
+      "key": "p:17:0",
+      "field": "playerId",
+      "off": "npc_hanbando_17_kbth",
+      "on": "npc_hanbando_17_1aba"
+    },
+    {
+      "key": "p:18:0",
+      "field": "playerId",
+      "off": "npc_hanbando_18_90u3",
+      "on": "npc_hanbando_18_1ayk"
+    },
+    {
+      "key": "p:19:0",
+      "field": "playerId",
+      "off": "npc_hanbando_19_c1l5",
+      "on": "npc_hanbando_19_9lzn"
+    },
+    {
+      "key": "p:20:0",
+      "field": "playerId",
+      "off": "npc_hanbando_20_nomz",
+      "on": "npc_hanbando_20_ze6y"
+    },
+    {
+      "key": "p:21:0",
+      "field": "playerId",
+      "off": "npc_hanbando_21_zpal",
+      "on": "npc_hanbando_21_b0ok"
+    },
+    {
+      "key": "p:22:0",
+      "field": "playerId",
+      "off": "npc_hanbando_22_gpgj",
+      "on": "npc_hanbando_22_811z"
+    },
+    {
+      "key": "p:23:0",
+      "field": "playerId",
+      "off": "npc_hanbando_23_zuat",
+      "on": "npc_hanbando_23_bian"
+    },
+    {
+      "key": "p:24:0",
+      "field": "playerId",
+      "off": "npc_hanbando_24_2bao",
+      "on": "npc_hanbando_24_fstu"
+    },
+    {
+      "key": "p:25:0",
+      "field": "playerId",
+      "off": "npc_hanbando_25_9dfd",
+      "on": "npc_hanbando_25_g9co"
+    },
+    {
+      "key": "p:26:0",
+      "field": "playerId",
+      "off": "npc_hanbando_26_6st0",
+      "on": "npc_hanbando_26_1ygn"
+    },
+    {
+      "key": "p:27:0",
+      "field": "playerId",
+      "off": "npc_hanbando_27_kdao",
+      "on": "npc_hanbando_27_kxll"
+    },
+    {
+      "key": "p:28:0",
+      "field": "playerId",
+      "off": "npc_hanbando_28_lgso",
+      "on": "npc_hanbando_28_dlg9"
+    },
+    {
+      "key": "p:29:0",
+      "field": "playerId",
+      "off": "npc_hanbando_29_zk12",
+      "on": "npc_hanbando_29_z3ts"
+    },
+    {
+      "key": "p:30:0",
+      "field": "playerId",
+      "off": "npc_hanbando_30_pm4h",
+      "on": "npc_hanbando_30_45m2"
+    },
+    {
+      "key": "p:31:0",
+      "field": "playerId",
+      "off": "npc_hanbando_31_3bs9",
+      "on": "npc_hanbando_31_ditn"
+    },
+    {
+      "key": "p:32:0",
+      "field": "playerId",
+      "off": "npc_hanbando_32_cnbn",
+      "on": "npc_hanbando_32_0br6"
+    },
+    {
+      "key": "p:33:0",
+      "field": "playerId",
+      "off": "npc_hanbando_33_kj63",
+      "on": "npc_hanbando_33_rzas"
+    },
+    {
+      "key": "p:34:0",
+      "field": "playerId",
+      "off": "npc_hanbando_34_ue7u",
+      "on": "npc_hanbando_34_uhqu"
+    },
+    {
+      "key": "p:35:0",
+      "field": "playerId",
+      "off": "npc_hanbando_35_fkux",
+      "on": "npc_hanbando_35_0ica"
+    },
+    {
+      "key": "p:36:0",
+      "field": "playerId",
+      "off": "npc_hanbando_36_8hux",
+      "on": "npc_hanbando_36_zqzt"
+    },
+    {
+      "key": "p:37:0",
+      "field": "playerId",
+      "off": "npc_hanbando_37_35fk",
+      "on": "npc_hanbando_37_69f5"
+    },
+    {
+      "key": "p:38:0",
+      "field": "playerId",
+      "off": "npc_hanbando_38_alkp",
+      "on": "npc_hanbando_38_bidp"
+    },
+    {
+      "key": "p:39:0",
+      "field": "playerId",
+      "off": "npc_hanbando_39_g1fo",
+      "on": "npc_hanbando_39_eo41"
+    },
+    {
+      "key": "p:40:0",
+      "field": "playerId",
+      "off": "npc_hanbando_40_6mxw",
+      "on": "npc_hanbando_40_r9pj"
+    },
+    {
+      "key": "p:41:0",
+      "field": "playerId",
+      "off": "npc_hanbando_41_8842",
+      "on": "npc_hanbando_41_t4qr"
+    },
+    {
+      "key": "p:42:0",
+      "field": "playerId",
+      "off": "npc_hanbando_42_i6td",
+      "on": "npc_hanbando_42_2cy2"
+    },
+    {
+      "key": "p:43:0",
+      "field": "playerId",
+      "off": "npc_hanbando_43_agpz",
+      "on": "npc_hanbando_43_lmhk"
+    },
+    {
+      "key": "p:44:0",
+      "field": "playerId",
+      "off": "npc_hanbando_44_36f5",
+      "on": "npc_hanbando_44_ttwz"
+    },
+    {
+      "key": "p:45:0",
+      "field": "playerId",
+      "off": "npc_hanbando_45_40em",
+      "on": "npc_hanbando_45_hiqo"
+    },
+    {
+      "key": "p:46:0",
+      "field": "playerId",
+      "off": "npc_hanbando_46_dvok",
+      "on": "npc_hanbando_46_e5to"
+    },
+    {
+      "key": "p:47:0",
+      "field": "playerId",
+      "off": "npc_hanbando_47_ic7d",
+      "on": "npc_hanbando_47_g14r"
+    },
+    {
+      "key": "p:48:0",
+      "field": "playerId",
+      "off": "npc_hanbando_48_1wbj",
+      "on": "npc_hanbando_48_mcr5"
+    },
+    {
+      "key": "p:49:0",
+      "field": "playerId",
+      "off": "npc_hanbando_49_4ygo",
+      "on": "npc_hanbando_49_adrm"
+    },
+    {
+      "key": "p:50:0",
+      "field": "playerId",
+      "off": "npc_hanbando_50_7h7d",
+      "on": "npc_hanbando_50_84e0"
+    },
+    {
+      "key": "p:51:0",
+      "field": "playerId",
+      "off": "npc_hanbando_51_gj0f",
+      "on": "npc_hanbando_51_dxth"
+    },
+    {
+      "key": "b:p52",
+      "field": "playerId",
+      "off": "npc_hanbando_52_dt6k",
+      "on": "npc_hanbando_52_r54s"
+    },
+    {
+      "key": "b:p53",
+      "field": "playerId",
+      "off": "npc_hanbando_53_gn0h",
+      "on": "npc_hanbando_53_ve6g"
+    },
+    {
+      "key": "b:p54",
+      "field": "playerId",
+      "off": "npc_hanbando_54_9pua",
+      "on": "npc_hanbando_54_9uur"
+    },
+    {
+      "key": "b:p55",
+      "field": "playerId",
+      "off": "npc_hanbando_55_q3e6",
+      "on": "npc_hanbando_55_wy9s"
+    },
+    {
+      "key": "b:p56",
+      "field": "playerId",
+      "off": "npc_hanbando_56_unp6",
+      "on": "npc_hanbando_56_17iw"
+    },
+    {
+      "key": "b:p57",
+      "field": "playerId",
+      "off": "npc_hanbando_57_33ay",
+      "on": "npc_hanbando_57_pddm"
+    },
+    {
+      "key": "b:p58",
+      "field": "playerId",
+      "off": "npc_hanbando_58_sfsn",
+      "on": "npc_hanbando_58_6vv0"
+    },
+    {
+      "key": "b:p59",
+      "field": "playerId",
+      "off": "npc_hanbando_59_mlty",
+      "on": "npc_hanbando_59_9xr8"
+    }
+  ]
+}

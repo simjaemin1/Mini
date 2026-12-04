@@ -1,0 +1,23 @@
+{
+  "day": 400,
+  "standScalarState": [
+    [
+      "hit",
+      309926
+    ],
+    [
+      "miss",
+      97863
+    ]
+  ],
+  "warLogThrough": 447,
+  "profile": {
+    "rawSeedpop": null,
+    "derivedInitialPop": 8,
+    "villages": 51,
+    "initialPopulation": 408,
+    "initialActors": 51,
+    "fixture": false
+  },
+  "limitation": "actual external function counters are enabled only in mandated 866..872 window; OFF canonical stand hit/miss are exposure evidence only and are not ON savings measurements"
+}

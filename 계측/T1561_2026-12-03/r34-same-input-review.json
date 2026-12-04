@@ -1,0 +1,16 @@
+{
+  "row": "R34",
+  "previousHash": "bceeba3a0ddf3e4bcd65fe9e76c6ad1808955f7f160728bdc1b0150d3ffafb52",
+  "newHash": "480ec069a0de1ef602e6bb7013ea07a32b356bab98161dba226583caa1effd2d",
+  "originalDisposition": "refer",
+  "originalReason": "랩 UI 프레임 예산과 게임시간 종료 상한을 서버 진행/종료 규칙에 어떻게 대응시킬지 명시 판정이 없음.",
+  "off": "test-t1561-form-wait default/0/nonliteral and origin/main bytes equal",
+  "on": "same two bodies, fixed dt/speeds/0.35; LOS blocked form convergence + actual rout, clear and mixed sight still fire",
+  "cause": "range-only guard lends control to a battle step with no visible target, so native advance reverses native formation walk",
+  "changed": "only optional LOS filter; all battle kernel, scheduler budget and settlement formulas unchanged",
+  "evidence": [
+    "form-wait.json",
+    "w44-off.json",
+    "w44-on-30000.json"
+  ]
+}
