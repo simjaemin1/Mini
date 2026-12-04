@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/Mini-T1531/계측/T1621_2026-12-04/continue-after400.py", line 37, in <module>
+    assert (out/'400.exit').read_text().strip()=='0','400 strict proposal comparison failed; STOP without any later arm'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 strict proposal comparison failed; STOP without any later arm

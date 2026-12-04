@@ -1,0 +1,17 @@
+{
+  "sourceSHA256Unchanged": true,
+  "sources": {
+    "server/villages.js": "807cff31f2b831b852a659cea47595f8d2ed128310b6099c0989ad79a5918b3d",
+    "server/zone.js": "8d030d4d8a5fe78fb54d46302d216f1764cdd89ee12ee431a9731b9e681ed6fb",
+    "server/bandits.js": "3c19bcf38ba138834705b4930905eeb7206c23de1434d2048717f9eeaf7e6c61",
+    "server/war-snapshot-host.js": "766b8207b4bf627dfd55dae90da7bfeeae7a8070de778363eebe7be911d2a496",
+    "server/village-site-rows.js": "10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61",
+    "server/zone-local-db.js": "401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81"
+  },
+  "childrenBeforeCleanup": [],
+  "childrenAfterCleanup": [],
+  "outerShellLost": true,
+  "simulationRestarted": false,
+  "monitor": "kernel pidfd on original setsid supervisor",
+  "endUTC": "2026-12-04T12:09:01Z"
+}

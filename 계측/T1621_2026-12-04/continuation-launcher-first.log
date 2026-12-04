@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/Mini-T1531/계측/T1621_2026-12-04/continue-after400.py", line 13, in <module>
+    assert (out/'400.verified').exists(),'outer wrapper did not complete verification'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: outer wrapper did not complete verification

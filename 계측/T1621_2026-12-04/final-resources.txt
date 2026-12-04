@@ -1,0 +1,17 @@
+2026-12-04T12:19:07Z
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.6G  95% /
+655175680
+usage_usec 39698262141
+user_usec 35345754332
+system_usec 4352507809
+nice_usec 15034518439
+nr_periods 455978
+nr_throttled 7193
+throttled_usec 278569860
+nr_bursts 0
+burst_usec 0
+807cff31f2b831b852a659cea47595f8d2ed128310b6099c0989ad79a5918b3d  server/villages.js
+867d79093460cfe3f590027940bd1b072c94a5144d7cc70a9b34148fe1de965a  sim/economy-sim.js
+8c30f5dcbd4107ed72e905c9a334a032e33b5db2d68cf1e0e355ac28b73bbfed  sim/economy-sim-v2.js
+9692c15634a4bb489d43c77ac94b88c8a645b31444f70221db5261037caa5055  sim/war-core.js

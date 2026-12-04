@@ -1,0 +1,5 @@
+✓ current roster is shared by sync target and published pop; body cap retained; quality and zero correct
+✓ 미끼 sync — 바꾼 자리 1곳; expected assertion red
+✓ 미끼 quality — 바꾼 자리 1곳; expected assertion red
+(node:71835) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

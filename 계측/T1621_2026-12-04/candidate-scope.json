@@ -1,0 +1,12 @@
+{
+  "status": "UNAPPROVED_CURRENT_RUN_FAILS",
+  "canonicalUnchangedSHA256": "ef5b86261fd895981ec23579745d856fb06ebfd4fcaf6174cbb8e6b16a8a1dd3",
+  "candidateSHA256": "1fc0981e6cba7745f5251bdd2f518cd393ff54bac83a87a321f88250e37f9314",
+  "changedLeaves": 800,
+  "outsidePopOrDependentHashLeaves": 0,
+  "seed1020PopChangedDays": 400,
+  "seed7and42": "untouched and not run in T1621",
+  "actual400DifferentPopDays": 3,
+  "actual400OtherField": "_dryN",
+  "actual400DifferentVillageFieldCells": 3091
+}

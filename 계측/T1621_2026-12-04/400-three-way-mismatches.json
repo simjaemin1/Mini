@@ -1,0 +1,30 @@
+[
+  {
+    "day": 350,
+    "name": "어촌8",
+    "pop": 4,
+    "economicOutput": 5,
+    "actualRosterLength": 5
+  },
+  {
+    "day": 389,
+    "name": "어촌2",
+    "pop": 158,
+    "economicOutput": 157,
+    "actualRosterLength": 157
+  },
+  {
+    "day": 389,
+    "name": "어촌7",
+    "pop": 121,
+    "economicOutput": 122,
+    "actualRosterLength": 122
+  },
+  {
+    "day": 400,
+    "name": "어촌14",
+    "pop": 4,
+    "economicOutput": 5,
+    "actualRosterLength": 5
+  }
+]

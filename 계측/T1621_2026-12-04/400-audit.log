@@ -1,0 +1,110 @@
+{
+  "status": "STOP_REQUIRED_NON_POP_DIFFERENCE",
+  "seed": 1020,
+  "days": 400,
+  "wallSec": 1698,
+  "actualExitCode": 1,
+  "canonicalSHA256": "ef5b86261fd895981ec23579745d856fb06ebfd4fcaf6174cbb8e6b16a8a1dd3",
+  "candidateSHA256": "1fc0981e6cba7745f5251bdd2f518cd393ff54bac83a87a321f88250e37f9314",
+  "completeness": {
+    "economyFP": {
+      "rows": 400,
+      "uniqueDays": 400,
+      "first": 1,
+      "last": 400
+    },
+    "side": {
+      "rows": 400,
+      "uniqueDays": 400,
+      "first": 1,
+      "last": 400
+    },
+    "popObservation": {
+      "rows": 400,
+      "uniqueDays": 400,
+      "first": 1,
+      "last": 400
+    },
+    "economicOutput": {
+      "rows": 400,
+      "uniqueDays": 400,
+      "first": 1,
+      "last": 400
+    }
+  },
+  "economicFingerprintsSameDays": 400,
+  "endEightSame": true,
+  "endRunHashSame": true,
+  "threeWayCells": 20400,
+  "threeWayMismatches": 4,
+  "threeWay": [
+    {
+      "day": 350,
+      "name": "어촌8",
+      "pop": 4,
+      "economicOutput": 5,
+      "actualRosterLength": 5
+    },
+    {
+      "day": 389,
+      "name": "어촌2",
+      "pop": 158,
+      "economicOutput": 157,
+      "actualRosterLength": 157
+    },
+    {
+      "day": 389,
+      "name": "어촌7",
+      "pop": 121,
+      "economicOutput": 122,
+      "actualRosterLength": 122
+    },
+    {
+      "day": 400,
+      "name": "어촌14",
+      "pop": 4,
+      "economicOutput": 5,
+      "actualRosterLength": 5
+    }
+  ],
+  "bodyDifferentCells": 20379,
+  "popCandidateDifferentDays": 3,
+  "nonPopDifferentDayFieldCells": 368,
+  "nonPopDifferentDays": 368,
+  "nonPopDifferentVillageCells": 3091,
+  "nonPopDifferentVillages": 11,
+  "nonPopFields": [
+    "_dryN"
+  ],
+  "nonPopExceptDryNDifferences": 0,
+  "first": {
+    "day": 33,
+    "field": "_dryN",
+    "name": "광산1",
+    "expectedHash6": "f6b9b6",
+    "actualHash6": "6e21fc",
+    "expectedValue": 315,
+    "actualValue": 314
+  },
+  "last": {
+    "day": 400,
+    "field": "_dryN",
+    "name": "어촌14",
+    "expectedHash6": "acfdd1",
+    "actualHash6": "4afa8f",
+    "expectedValue": 209,
+    "actualValue": 206
+  },
+  "followupRuns": {
+    "seed7": 0,
+    "seed42": 0,
+    "slicer": 0
+  },
+  "nextStepNotImplemented": "Separate current-pop return from dry recount, preserving the previous dry update boundary; no further changes or runs in this card.",
+  "files": {
+    "/tmp/sbc-5Cysj2/sbc-1020.json": "4ce482665065b0e69db68ef42ac6fef824481fdad0cba1a4861575db93675a27",
+    "/tmp/sbc-5Cysj2/sbc-1020.json.sbc.json": "105cca6ce3d0e7864a5dc250a52c35f7750e3313d8a31e925b3291b60c3beb7a",
+    "/tmp/sbc-5Cysj2/sbc-1020.json.t740.json": "74a769c8ff7a6ab69d2599807784d97f5b3fdb9801399c82088483c428439f0a",
+    "/workspace/Mini-T1531/계측/T1621_2026-12-04/400-pop.json": "c1ee2f4f7af616426912366893f6058252eaecbcc466c2a3ec4240ef8acb2173"
+  }
+}
