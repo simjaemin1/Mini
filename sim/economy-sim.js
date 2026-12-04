@@ -5359,8 +5359,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   //   T60 이 어부에 남긴 `_fishRawLast`/`_fishOutLast` 와 **같은 꼴**이고 같은 항들이다
   //   (자리 수 × `JOBS` base × `land` × 공유 도구 배수 · 벌목은 `jobScale === 1` 이라 스케일 항이 없다).
   //   ⚠읽는 쪽이 손잡이 뒤(`woodRegrowR` — T341 이 이 수를 **재생률의 분자**로 쓴다)라 끈 팔은 이 수를 안 본다(관측 칸).
-  v._woodOutLast = (T1617_WOOD_DAY && v._t1617Mix) ? (v.counts.lumberjack || 0) * t1617DayUnits(v, t1617MeanSkill(v)) * (v.land.wood || 0)   // ★[T1617] 켬 = 같은 식(나무꾼 평균 숙련 · 끔 = 아래 종전 줄)
-    : (v.counts.lumberjack || 0) * JOBS.lumberjack.base * (v.land.wood || 0) * toolBoostShared;
+  v._woodOutLast = (v.counts.lumberjack || 0) * JOBS.lumberjack.base * (v.land.wood || 0) * toolBoostShared;
+  if (T1617_WOOD_DAY && v._t1617Mix) v._woodOutLast = (v.counts.lumberjack || 0) * t1617DayUnits(v, t1617MeanSkill(v)) * (v.land.wood || 0);   // ★[T1617] 켬 = 같은 식(나무꾼 평균 숙련 · 끔 = 위 종전 줄 그대로)
   const _forageRaw = (v.counts.forager || 0) * JOBS.forager.base * JOBS.forager.landBoost(v);
   const _forageScale = (v.land.forageSustain != null && _forageRaw > 0) ? Math.min(1, v.land.forageSustain / _forageRaw) : 1;
   // ★[T347 · 계측 전용 · 행동 무관] 그 마을이 **지금 수식으로** 하루에 내는 채집 합(econ 단위 · 믹스 전체).
@@ -5399,9 +5399,10 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     const skillMul = 1 + skillLvl * 0.05;
     const jobScale = npc.currentJob === 'fisher' ? _fishScale : (npc.currentJob === 'forager' ? _forageScale : 1);   // ★어장/임연부 지속수확 상한(위 precompute) — 어부·채집만 스케일, 그 외 1
     const _t1617Own = !!(T1617_WOOD_DAY && npc.currentJob === 'lumberjack' && v._t1617Mix);   // ★[T1617] 켬 · 나무꾼 = 하루 몫을 T1616 식에서(끔 = 늘 거짓 · 아래 종전 식 그대로)
-    let _t1617Old = _t1617Own ? jdef.base * landBoost * skillMul * toolBoost * inputMult * jobScale : null;   // 부산물은 종전 몫으로(⑦)
-    let baseAmt = _t1617Own ? t1617DayUnits(v, skillLvl / 10) * landBoost * inputMult * jobScale : jdef.base * landBoost * skillMul * toolBoost * inputMult * jobScale
+    let _t1617Old = null;
+    let baseAmt = jdef.base * landBoost * skillMul * toolBoost * inputMult * jobScale
       * (f === 'farming' ? _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1) : 1);   // ★농사엔 논 프리미엄 × 개간완료율(공간 브리지) — 개간 안 된 밭은 소출 없음. 인구↑→개간목표↑→완료율 일시↓→소출·prodK 눌림→개간이 따라잡으면 회복 = 보즈럽 시차가 K에 실시간 반영(잠재 기준 slotK는 그대로 → 데드락 없음)
+    if (_t1617Own) { _t1617Old = baseAmt; baseAmt = t1617DayUnits(v, skillLvl / 10) * landBoost * inputMult * jobScale; }   // ★[T1617] 켬 · 나무꾼 = 하루 몫을 T1616 식에서 · 종전 몫은 부산물용으로 남긴다(끔 = 무동작)
     // ★★[T154 2026-09-07] **사냥 소득 주입 문** — 고기는 장부가 잡은 만큼만.
     //   여태 사냥 산출은 `base 0.7 × land.game` 이라는 **추상**이었다(밭은 T100 4판에서, 채집은 T135 에서
     //   이미 실물이 됐는데 사냥만 남아 있었다). T146 이 서버에 개체 장부를 올렸으니 이제 그 장부가
@@ -5432,11 +5433,12 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       const _mul = skillMul * toolBoost * inputMult;         // ★[T172] 위 사냥 문과 같은 규약
       npc._t172mul = _mul;
       const _wi = v._world.woodIncomeFn(v, npc, baseAmt, _mul);
-      if (typeof _wi === 'number' && _wi >= 0) { baseAmt = _wi; _t1617Old = null; }   // ★[T1617] 몸이 낸 몫이면 그 몫이 부산물도 이끈다(종전)
+      if (typeof _wi === 'number' && _wi >= 0) _t1617Old = null;   // ★[T1617] 몸이 낸 몫이면 그 몫이 부산물도 이끈다(종전)
+      if (typeof _wi === 'number' && _wi >= 0) baseAmt = _wi;
     }
     // ★[포로 노동 훅] 포로(npc.captive — 전쟁 레이어 부착)는 생산 기여 ×0.6. 미설치=×1(IEEE x*1===x — 궤적 바이트 보존).
     const _capM = npc.captive ? CAPTIVE_WORK_MUL : 1;
-    if (npc._t1422F) { baseAmt *= npc._t1422F; if (_t1617Old != null) _t1617Old *= npc._t1422F; }   // ★[T1422] 남는 시간 몫(하루 중 일한 몫 · 끔 = 이 칸 없음)
+    if (npc._t1422F) baseAmt *= npc._t1422F;   // ★[T1422] 남는 시간 몫(하루 중 일한 몫 · 끔 = 이 칸 없음)
 
     // produceSpecial 분기 — 각 산출에 대해 세금 떼고 storage로
     const addProduce = (r, amt, exactPreserve=false) => {
@@ -5821,7 +5823,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       // ★[T325] 나무꾼도 같은 자리에서 제 배율을 남긴다 — 실체 쪽(생활층 벌목)이 이걸 읽는다(T172 규약 · 사본 0).
       //   ⚠T166 `woodIncomeFn` 문이 심는 자리와 **같은 필드**다(정본 하나). 서버는 그 문을 안 주므로 겹치지 않는다.
       if (npc.currentJob === 'lumberjack' && woodActOn(v)) npc._t172mul = skillMul * toolBoost * inputMult;
-      if (_t1617Old != null) baseAmt = _t1617Old;   // ★[T1617] 켬 · 나무꾼 = 부산물은 종전 몫으로(목재는 위에서 이미 냈다 · 끔 = 무동작)
+      if (_t1617Old != null) baseAmt = _t1617Old * (npc._t1422F || 1);   // ★[T1617] 켬 · 나무꾼 = 부산물은 종전 몫으로(목재는 위에서 이미 냈다 · 끔 = 무동작)
       if (jdef.byproduct) {
         for (const [r, rate] of Object.entries(jdef.byproduct)) {
           // ★모시(ramie) 수요-캡 공급(2026-07-13, 사용자 결정 — 교역 무교란): 재고가 수요(flowT=소비EMA×30, +부트스트랩 floor N×RAMIE_BOOT_PC) 이상이면 산출 스킵.
