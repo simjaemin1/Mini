@@ -5,8 +5,8 @@
 //
 // ★지키는 것(존을 부팅하지 않는다 — econ 정본 함수 · 꾸민 마을(사람 30 · 420날 · 정본 장부 함수 `t1452Day` · `t1452Rot` · `t1452Eat`) · 날짜 상수 0):
 //   ① 손잡이 — `'1'` 만 켬(T1297 켬 안에서만) · 켬이면 장부(`T1452_LEDGER`) 같이 선다 · 끔이면 장부 0(재는 판 · `T1419_FOOD_NEED` 가 따로 켜지 않는 한) · T1297 끔 = 손잡이 끔
-//   ② 끔 = 종전 — 끔이면 `t1297NeedFood(v, 사람, 날)` = 종전 식 `(사람 + 1) × 하루치 × t1297NeedDays` 와 글자 그대로 같다(가을 · 겨울 들머리 · 겨울 · 사람 여럿) ·
-//      출생 문 줄 둘이 한 함수를 부른다(글자) · v2 철 배수 줄이 손잡이를 읽는다(글자)
+//   ② 끔 = 종전 — 끔이면 `t1297NeedDays` = 종전 `max(30, 겨울에 남은 날)` 그대로(출생 · 이주 · 마을 없음) · 켬이면 출생 자리만 바뀌고 `'mig'` 는 종전 ·
+//      두 문 줄 글자가 main 과 같다 · `t1297NeedDays` 안 T1619 갈래 한 곳 · 문턱 곳간 `(집 사람 + 1) × 하루치 × t1297NeedDays` = `t1619NeedFood` · v2 철 배수 줄이 손잡이를 읽는다(글자)
 //   ③ 이어짐 — 날마다 (문턱 − 곳간)이 뛰지 않는다(종전은 겨울 들머리에 30 → 90날 계단) · 여유분 몫 `w` 가 이력 한 해 되는 날 계단을 안 탄다(장부 `_t1452Buf` 는 탄다)
 //   ④ 부호 — 곳간이 많을수록 문 몫 줄지 않음 · 들어온 이력이 많을수록 문턱 낮음 · 뜻밖의 차 이력이 클수록 문턱 높음 · 입 하나 더 = 안 센 것보다 높음
 //   ⑤ 따로 걷기 — 이 파일이 같은 식을 장부 칸과 달력만 읽고 따로 걷는다(이력 없는 날 · 한 해 안 된 날 · 둘째 해) = 정본 함수와 1e-6 안
@@ -64,7 +64,9 @@ if (ARM) {
       const Cal = require(path.join(ROOT, 'server/calendar'));
       const DAILY = E.DAILY_FOOD_CONSUMPTION;
       const ix = (d) => ((d % 366) + 366) % 366;
-      const legacy = (v, homeN, d) => (homeN + 1) * DAILY * E.t1297NeedDays(d, v);
+      const legacyDays = (d) => Math.max(E.T1297_FAMINE_DAYS || 30, E.t1297WinterLeft(d));   // 종전 날 수(T1319 · T1346 끔)
+      const legacy = (v, homeN, d) => (homeN + 1) * DAILY * legacyDays(d);
+      const gate = (v, d) => (E.t1159HomeN(v) + 1) * DAILY * E.t1297NeedDays(d, v);   // 두 문 줄이 읽는 문턱 곳간(글자 = main)
       const mk = (o) => {
         o = o || {};
         if (E.setSeed) E.setSeed(1);
@@ -85,7 +87,10 @@ if (ARM) {
         let F = null;
         if (R.hL < Y) {
           F = E._t1419Parts(v, d0);
-          if (F && R.hL > 0) { let a = 0; const L = Math.min(R.hL, Y); for (let j = 1; j <= L; j++) a += R.hI[ix(d0 - j)]; F = Object.assign({}, F, { P: Math.max(0, a / L), I: 0 }); }
+          if (F && R.hL > 0) {   // 바닥 흐름 = 이력 평균 ÷ 이력 날들의 철 모양 합 · 그날 흐름 = 바닥 × 그 철 모양
+            const L = Math.min(R.hL, Y), F1 = Object.assign({}, F, { P: 1, I: 0 }); let a = 0, gs = 0;
+            for (let j = 1; j <= L; j++) { a += R.hI[ix(d0 - j)]; gs += E._t1419FlowAt(F1, Cal.seasonOf(d0 - j)); }
+            F = Object.assign({}, F, { P: Math.max(0, gs > 0 ? a / gs : a / L), I: 0 }); }
         }
         const nf = (d, s) => { const b = d - Y; if (b >= d0 - R.hL && b <= d0 - 1) return R.hI[ix(b)]; if (b === d0 && R.hL >= Y) return R.hI[ix(d0 - 1)]; return F ? E._t1419FlowAt(F, s) : 0; };
         let x = R.S, minW = x;
@@ -110,15 +115,15 @@ if (ARM) {
       if (ARM === 'off') {   // 끔 — 장부 없음 · 종전 식과 한 함수의 답 · 날 · 사람 여럿
         const v = mk(), days = [1, 50, 100, 200, 250, 270, 274, 275, 276, 300, 330, 364, 365, 366, 400, 420, 500, 640], hs = [0, 1, 5, 30, 100];
         const eq = [], bad = [];
-        for (const d of days) for (const h of hs) { const a = E.t1297NeedFood(v, h, d), b = legacy(v, h, d); eq.push(a === b); if (a !== b) bad.push([d, h, a, b]); }
-        out.leg = { n: eq.length, bad: bad.slice(0, 3), nullEq: E.t1297NeedFood(null, 30, 275) === legacy(null, 30, 275), ledgerKeyed: '_t1452' in v && !!v._t1452,
-          series: Array.from({ length: DS }, (_, i) => E.t1297NeedFood(v, N0, i + 1)) };
+        for (const d of days) for (const h of hs) { const a = (h + 1) * DAILY * E.t1297NeedDays(d, v), b = legacy(v, h, d), c = E.t1297NeedDays(d, v, 'mig') === legacyDays(d) && E.t1297NeedDays(d, null) === legacyDays(d) && E.t1297NeedDays(d, v, 'birth') === legacyDays(d); eq.push(a === b && c); if (a !== b || !c) bad.push([d, h, a, b]); }
+        out.leg = { n: eq.length, bad: bad.slice(0, 3), nullEq: E.t1297NeedDays(275, null) === legacyDays(275), ledgerKeyed: '_t1452' in v && !!v._t1452,
+          series: Array.from({ length: DS }, (_, i) => legacy(v, N0, i + 1) === (N0 + 1) * DAILY * E.t1297NeedDays(i + 1, v) ? legacy(v, N0, i + 1) : -1) };
       }
       if (ARM === 'on' || ARM.startsWith('k:') || ARM === 'nobirth' || ARM === 'shadow' || ARM === 'fneed') {
         const v0 = mk();
         out.leg = out.leg || {};
-        out.leg.noLedger = [1, 100, 275, 300, 420].map((d) => E.t1297NeedFood(v0, N0, d) === legacy(v0, N0, d));
-        out.leg.nullEq = E.t1297NeedFood(null, 30, 275) === legacy(null, 30, 275);
+        out.leg.noLedger = [1, 100, 275, 300, 420].map((d) => E.t1297NeedDays(d, v0) === legacyDays(d) && E.t1297NeedDays(d, v0, 'mig') === legacyDays(d));
+        out.leg.nullEq = E.t1297NeedDays(275, null) === legacyDays(275);
       }
       if (ARM === 'on') {
         const S = out.syn = {};
@@ -130,13 +135,14 @@ if (ARM) {
         for (let d = 1; d <= DS; d++) {
           v._world.day = d; E.t1452Day(v, d);
           const R = v._t1452, q = E.t1619NeedFood(v);
-          ser.d.push(d); ser.q.push(q); ser.S.push(R.S); ser.buf.push(R.t19.buf); ser.hL.push(R.hL); ser.leg.push(legacy(v, N0, d)); ser.need.push(E.t1297NeedFood(v, N0, d));
+          ser.d.push(d); ser.q.push(q); ser.S.push(R.S); ser.buf.push(R.t19.buf); ser.hL.push(R.hL); ser.leg.push(legacy(v, N0, d)); ser.need.push(gate(v, d));
           if (R.S < minStock) minStock = R.S;
           if (REFD[d]) S.refs.push({ d, hL: R.hL, q, ref: ref(v, 1) });
           if (d === DS) break;
           stepDay(v, d);
         }
         S.ser = ser; S.minStock = minStock; S.maxF = Math.max(...ser.d.map((d) => flowAt(d, C))); S.C1 = C + DAILY; S.dr = E.t1437DroughtDays();
+        { const Rr = v._t1452; S.mig = { mig: E.t1297NeedDays(DS, v, 'mig') === legacyDays(DS), birth: E.t1297NeedDays(DS, v) !== legacyDays(DS), tagBirth: E.t1297NeedDays(DS, v, 'birth') === E.t1297NeedDays(DS, v), at: Rr.d }; }
         S.cross = ser.hL.findIndex((h, i) => h >= YR(ser.d[i]));
         // 부호 — 날 DS 에서 하나씩 바꿔 다시 잰다(같은 날 캐시 `t19` 는 지운다)
         const R = v._t1452, S0 = R.S, q0 = E.t1619NeedFood(v);
@@ -163,7 +169,7 @@ if (ARM) {
         // ⑥ 빈 마을 — 사람 0
         { const e = mk(); for (let d = 1; d <= 5; d++) { e._world.day = d; E.t1452Day(e, d); stepDay(e, d); }
           const keep = e.npcs; e.npcs = [];
-          S.empty = { q: E.t1619NeedFood(e), fall: E.t1297NeedFood(e, 0, 5) === legacy(e, 0, 5) };
+          S.empty = { q: E.t1619NeedFood(e), fall: E.t1297NeedDays(5, e) === legacyDays(5) };
           e.npcs = keep; const nl = mk(); S.empty.noLedger = E.t1619NeedFood(nl) === null; }
       }
     });
@@ -210,21 +216,25 @@ ok(A.off.knob === false && A.off.ledger === false && K.every((x) => x.knob === f
 ok(A.nobirth.birth === false && A.nobirth.knob === false && A.nobirth.ledger === false, '★① T1297 끔이면 손잡이 `1` 이어도 끔 · 장부 0', J([A.nobirth.birth, A.nobirth.knob, A.nobirth.ledger]));
 ok(A.shadow.knob === false && A.shadow.ledger === true && A.fneed.knob === false && A.fneed.ledger === true, '① 장부는 재는 판(`T1452_SHADOW`) · 앞날 판(`T1419_FOOD_NEED=ahead`)이 따로 켜면 서지만 이 손잡이는 끔 그대로', J([A.shadow.knob, A.shadow.ledger, A.fneed.knob, A.fneed.ledger]));
 
+const S = A.on.syn || {}, S0 = S;
 console.log('\n② 끔 = 종전');
 {
   const L = A.off.leg || {};
   ok(!A.off.loadErr && L.n >= 80 && Array.isArray(L.series) && L.series.length === DS, '② [전제] 끔 아이가 돌았다 · 날 18 × 사람 5 = 90 쌍을 쟀다(0 이면 아래가 자명 통과다)', J({ err: A.off.loadErr, n: L.n }));
-  ok(L.bad && L.bad.length === 0 && L.nullEq === true && L.ledgerKeyed === false, '★② 끔 — `t1297NeedFood(v, 사람, 날)` = `(사람 + 1) × 하루치 × t1297NeedDays` 글자 그대로(가을 · 겨울 들머리 275 · 겨울 · 사람 0 ~ 100 · 마을 없음) · 장부 칸 0', J({ bad: L.bad, nullEq: L.nullEq, keyed: L.ledgerKeyed }));
+  ok(L.bad && L.bad.length === 0 && L.nullEq === true && L.ledgerKeyed === false, '★② 끔 — `t1297NeedDays` = 종전 `max(30, 겨울에 남은 날)` 그대로(출생 · 이주 · 마을 없음 · 가을 · 겨울 들머리 275 · 겨울 · 사람 0 ~ 100 · 마을 없음) · 장부 칸 0', J({ bad: L.bad, nullEq: L.nullEq, keyed: L.ledgerKeyed }));
   const N = (A.on.leg || {}).noLedger;
   ok(Array.isArray(N) && N.every((x) => x === true) && (A.on.leg || {}).nullEq === true, '★② 켬이어도 장부 없는 마을 · 마을 없음 = 종전 식으로 돌아간다(문 몫 · 계단 문이 빈 장부에 안 막힌다)', J(A.on.leg));
-  ok(cnt(V1F, 't1297NeedFood(') - cnt(V1F, 'function t1297NeedFood(') === 2
-    && cnt(V1F, '  const need = t1297NeedFood(v, homeN, day), fe = totalFoodEquivalent(v);') === 1
-    && cnt(V1F, 'totalFoodEquivalent(v) < t1297NeedFood(v, _homeN, day)) { dP = 0; v._t1297Gate = 1; }') === 1,
-  '② 글자 — 출생 문 둘(단계 문 · 계단 문)이 문턱 한 함수를 부른다(함수 밖에서 두 곳 · 종전 식을 다시 적은 곳 0)');
+  ok(cnt(V1F, '  const need = (homeN + 1) * DAILY_FOOD_CONSUMPTION * t1297NeedDays(day, v), fe = totalFoodEquivalent(v);') === 1
+    && cnt(V1F, 'totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1297NeedDays(day, v)) { dP = 0; v._t1297Gate = 1; }') === 1
+    && cnt(V1F, 't1297NeedFood') === 0,
+  '★② 글자 — 두 문 줄(단계 문 · 계단 문)이 main 과 글자 그대로(`(집 사람 + 1) × 하루치 × t1297NeedDays`) · 옛 문턱 함수 이름 0');
+  ok(cnt(V1F, "if (T1619_BIRTH_AHEAD && v && (tag || 'birth') === 'birth') { const q = t1619NeedFood(v); if (q != null) return q / ((t1159HomeN(v) + 1) * DAILY_FOOD_CONSUMPTION); }") === 1,
+  '② 글자 — `t1297NeedDays` 안 T1619 갈래 한 곳(출생 자리만 · 장부 없음 = 종전 식으로 흘러감)');
+  { const M = S0.mig || {};
+    ok(M.mig === true && M.birth === true && M.tagBirth === true, '★② 켬 — 출생 자리(태그 없음 · `birth`)만 바뀌고 `mig` 는 종전 날 수 그대로', J(M)); }
   ok(cnt(V2F, 'if (v1.T1419_FOOD_NEED || v1.T1619_BIRTH_AHEAD) v1.t1419Season(SEASON_MULT);') === 1, '② 글자 — v2 철 배수 줄이 손잡이를 읽는다(켬이면 첫 해 흐름이 철 모양을 본다 · 끔 = 무동작)');
 }
 
-const S = A.on.syn || {};
 console.log('\n③ 이어짐 — 꾸민 마을 420날(철 따라 흐르는 흐름 · 사람 30)');
 ok(!A.on.loadErr && !S.err && S.ser && S.ser.q.length === DS && S.ser.q.every((q) => isFinite(q)) && S.minStock > 0 && S.dr > 0 && S.cross > 300, '③ [전제] 420날이 돌았다 · 문턱 날마다 유한 · 곳간 0 밑으로 안 갔다 · 가뭄 날 > 0 · 이력이 한 해 되는 날이 있다', J({ err: A.on.loadErr || S.err, min: S.minStock, dr: S.dr, cross: S.cross }));
 {
@@ -237,7 +247,7 @@ ok(!A.on.loadErr && !S.err && S.ser && S.ser.q.length === DS && S.ser.q.every((q
   const R = S.ser ? bufOk(S) : { ok: false };
   ok(R.ok, '★③ 여유분 — 이력이 한 해 되는 날 앞뒤로 하루 변화 ≤ (가뭄 + 겪은 낙폭) ÷ 한 해 + 오차(장부 `_t1452Buf` 의 가뭄 → 이력 계단을 이 문은 안 탄다) [여유분 줄]', J(R));
 }
-ok(S.ser && S.ser.need.every((x, i) => x === S.ser.q[i]), '③ 켬 — `t1297NeedFood` 가 장부가 선 날마다 문턱 `t1619NeedFood` 를 그대로 돌려준다(사람 인자 무시 — 한 사람 더는 식 안에)', J(S.ser ? S.ser.need.findIndex((x, i) => x !== S.ser.q[i]) : null));
+ok(S.ser && S.ser.need.every((x, i) => Math.abs(x - S.ser.q[i]) <= 1e-9 * Math.max(1, S.ser.q[i])), '★③ 켬 — 두 문 줄이 읽는 문턱 곳간 `(t1159HomeN + 1) × 하루치 × t1297NeedDays` = 장부가 선 날마다 `t1619NeedFood`(1e-9 상대)', J(S.ser ? S.ser.need.findIndex((x, i) => Math.abs(x - S.ser.q[i]) > 1e-9 * Math.max(1, S.ser.q[i])) : null));
 
 console.log('\n④ 부호');
 {
@@ -264,7 +274,7 @@ console.log('\n⑥ 모서리');
   ok(C.q1 < C.q0 && near(C.q1, C.ref, 1e-6), '⑥ 길 위 식량 짐(열흘 뒤 100날치) — 문턱 더 낮다 · 짐을 넣고 따로 걸은 값과 같다', J(C));
   const N = S.fresh || {};
   ok(N.hL === 0 && N.q != null && isFinite(N.q) && N.q >= N.buf * (N0 * 1.0) - 1e-9 && near(N.q, (S.refs || [])[0] && S.refs[0].ref, 1e-6), '⑥ 갓 선 마을(이력 0 · (가) 길) — 문턱 유한 · ≥ 여유분 × 사람 하루치 · 따로 걸은 값과 같다', J(N));
-  ok(S.empty && S.empty.q === null && S.empty.fall === true && S.empty.noLedger === true, '⑥ 빈 마을(사람 0) = `null` · `t1297NeedFood` 는 종전 식으로 · 장부 없는 마을도 `null`', J(S.empty));
+  ok(S.empty && S.empty.q === null && S.empty.fall === true && S.empty.noLedger === true, '⑥ 빈 마을(사람 0) = `null` · `t1297NeedDays` 는 종전 날 수로 · 장부 없는 마을도 `null`', J(S.empty));
   const B = S.bad || {};
   ok(B.minStock > 0 && B.q > S.q0 + 1, '⑥ 지난해 나쁜 거둠(날 100 ~ 189 흐름 반토막) — 다음 해 문턱 더 높다', J({ bad: B.q, ok: S.q0, minStock: B.minStock }));
   const O = A.off.leg || {}, On = S.ser || {};
