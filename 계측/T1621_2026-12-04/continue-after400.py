@@ -1,16 +1,39 @@
 #!/usr/bin/env python3
 # Kernel exit notification, not polling a long simulation. Sequential local arms only.
-import os,sys,selectors,subprocess,json,re,time
+import os,sys,selectors,subprocess,json,re,time,hashlib,signal
 from pathlib import Path
 out=Path(__file__).resolve().parent;root=out.parents[1]
 env=os.environ.copy();env['PATH']='/workspace/scratch/node-v22.23.4-linux-x64/bin:'+env['PATH']
-# Supervisor evidence records the outer wrapper as its PPID.
-line=(out/'400-supervisor-process.txt').read_text().splitlines()[1].split();outer=int(line[1])
+# The launch shell was reaped by execution-host group cleanup; the setsid supervisor survives.
+# Wait directly for its kernel exit notification, preserving the original running simulation.
+outer=int((out/'400-supervisor.pid').read_text())
 try:
  fd=os.pidfd_open(outer);sel=selectors.DefaultSelector();sel.register(fd,selectors.EVENT_READ);sel.select();sel.close();os.close(fd)
 except ProcessLookupError:pass
 try:
- assert (out/'400.verified').exists(),'outer wrapper did not complete verification'
+ # Recover the missing outer-shell bookkeeping without restarting or editing the frozen run.
+ sid=int((out/'400-supervisor.sid').read_text());pgid=int((out/'400-timeout.pgid').read_text())
+ def owned400():
+  records=subprocess.check_output(['ps','-eo','pid,pgid,sid,stat,args'],text=True).splitlines()[1:]
+  return [r for r in records if len(r.split(None,4))>=4 and r.split(None,4)[1:3]==[str(pgid),str(sid)]]
+ children=owned400()
+ if any('Z' not in r.split(None,4)[3] for r in children):
+  try:os.killpg(pgid,signal.SIGTERM)
+  except ProcessLookupError:pass
+  time.sleep(1)
+  if any('Z' not in r.split(None,4)[3] for r in owned400()):
+   try:os.killpg(pgid,signal.SIGKILL)
+   except ProcessLookupError:pass
+ before={}
+ for line in (out/'400-start.txt').read_text().splitlines():
+  m=re.match(r'^([0-9a-f]{64})  (server/.*)$',line)
+  if m:before[m[2]]=m[1]
+ after={n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in before}
+ result={'sourceSHA256Unchanged':before==after,'sources':after,'childrenBeforeCleanup':children,'childrenAfterCleanup':owned400(),'outerShellLost':True,'simulationRestarted':False,'monitor':'kernel pidfd on original setsid supervisor','endUTC':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}
+ (out/'400-monitor-verification.json').write_text(json.dumps(result,indent=2)+'\n')
+ assert result['sourceSHA256Unchanged'],'400 source changed'
+ assert not any('Z' not in r.split(None,4)[3] for r in result['childrenAfterCleanup']),'400 live children remain'
+ (out/'400.verified').write_text('verified by independent monitor; outer launch shell reaped, simulation never restarted\n')
  assert (out/'400.exit').read_text().strip()=='0','400 strict proposal comparison failed; STOP without any later arm'
  def folder(label):
   text=(out/(label+'.log')).read_text();m=re.search(r'판 (/tmp/sbc-[^\s]+)',text);assert m,label+' output directory absent';return m[1]

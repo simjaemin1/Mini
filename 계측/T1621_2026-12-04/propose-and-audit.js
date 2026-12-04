@@ -12,6 +12,7 @@ const runs=read(out+'/run-index.json');
 for(const {seed,days,dir,popFile} of runs){
  const b=baseline.byseed[String(seed)],run=read(dir+`/sbc-${seed}.json`),fp=read(dir+`/sbc-${seed}.json.sbc.json`),raw=read(dir+`/sbc-${seed}.json.t740.json`),observed=read(popFile);
  assert.strictEqual(fp.days.length,days);assert.strictEqual(raw.days.length,days);assert.strictEqual(observed.length,days);
+ for(const seq of [fp.days.map(r=>r[0]),raw.days.map(r=>r.d),observed.map(r=>r.day),run.rows.map(r=>r[0])]){assert.strictEqual(seq.length,days);assert.strictEqual(new Set(seq).size,days);assert.strictEqual(seq[0],1);assert.strictEqual(seq[seq.length-1],days);}
  assert.strictEqual(JSON.stringify(fp.days),JSON.stringify(b.days.slice(0,days)),'every economic fingerprint is canonical');
  assert.deepStrictEqual(raw.names,b.side.names);
  const vectors=new Map(run.rows.map(r=>[r[0],r[1]])),snapshots=new Map(observed.map(r=>[r.day,r]));let cells=0,bodyDifferent=0;const mismatches=[];
