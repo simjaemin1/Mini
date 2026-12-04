@@ -24978,6 +24978,19 @@ function _villageNear(vid, px, py) {
   return { vil };
 }
 
+// ★[T1604] 몸이 선 자리에서 가장 가까운 마을을 근접 정본(`_villageNear`)에 묻는다 — 목록 사본(clientPayload)에 기대지 않는다.
+//   `/인출` 등 채팅 명령이 요청 순간 부른다. 못 미치면 `{err}`(같은 문장), 닿으면 `{vil}`.
+function villageNearestGate(px, py) {
+  if (!state.ledger) return { err: '아직 장부가 없습니다.' };
+  let best = null, bd = Infinity;
+  if (state.byDbId) for (const vil of state.byDbId.values()) {
+    const a = villageAnchorPx(vil); const d = Math.hypot(a.x - px, a.y - py);
+    if (d < bd) { bd = d; best = vil; }
+  }
+  if (!best) return { err: '그런 마을이 없습니다.' };
+  return _villageNear(best.dbId | 0, px, py);
+}
+
 // ★촌장 브리핑 — **이 마을이 들은 것만**. 전 서버 브로드캐스트 금지(소식의 물리 전파 원칙).
 // ★★[T7 2026-09-01] 이웃 마을 소식도 이제 들린다 — 단 **캐러밴이 걸어온 뒤에** 들린다.
 //   무엇이 보이는가는 여기서 정하지 않는다. `ledger.visibleEvents` 술어 하나가 정한다(사본 금지).
@@ -26092,7 +26105,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   routeWorldSig,   // ★[T619 ②] 세계 서명(교역로 입력 내용 해시) — 하네스가 '다른 칸은 안 바꾼다'를 순수 함수로 잰다
   tickSliceMs: () => TICK_SLICE_MS,   // ★[T1] `/perf` 가 '지금 어떤 예산으로 도는가'를 그대로 말하게(대조군 판별)
   // Stage 4A — zone.js 소비: 농지 lazy 실물화 / welcome 영토 페이로드 / 레거시 디듀프 판정
-  farmTilesInRect, clientVillages, isLegacyVillageClaimed,
+  farmTilesInRect, clientVillages, isLegacyVillageClaimed, villageNearestGate,
   // ★[T146] 사냥 개체군 — 정본을 그대로 내준다(하네스·wildlife·zone 이 이것을 부른다 · 사본 0)
   T1408_HARV_AXIS, T1408_SEED_NEXT, t1408Stat: () => JSON.parse(JSON.stringify(_t1408Stat)), _t1408Probe: { next: (vil) => { _t1374Next(vil); return vil && vil.econ ? vil.econ._t1374Next : null; }, seed: (vil, id) => _t1408SeedNext(vil, id) }, T1331_BEAST_BODY, T1359_HUNT_BODY, T1393_HUNT_CHASE, t1393On: () => _t1393On(), T1388_FARMER_CELLS, T1388_FIELD_SHARE, t1388Target: (vil) => _t1388Target(vil, vil.econ), t1331Stat, _t1331Probe: { w: () => _t1331W, day: (vil, day) => _t1331DaySteps(vil, day), save: () => _t1331Save(), boot: () => _t1331Boot(), reset: () => { _t1331W = null; for (const k of Object.keys(_t1331Stat)) _t1331Stat[k] = typeof _t1331Stat[k] === 'number' ? 0 : ''; } },   // ★[T1331] 짐승 몸(하네스 `test-t1331-beast-body` · 탐침 · 내보내기만)
   gameRichAt, gameRichSize, huntKillAt, huntTake, huntTakeAt, huntHunters, huntVisLeft, _t158, huntDeforest, _t1195HuntIn, t1195Stat: () => JSON.parse(JSON.stringify(_t1195Stat)), t1416Foot, _t1416Deliver, T1416_CARRY_HOME, t1416Stat: () => JSON.parse(JSON.stringify(Object.assign({ on: T1416_CARRY_HOME }, _t1416Stat))),   // ★[T1416] 짐승 걸음 막는 집채 칸 · 사냥꾼 손 넣기 · 셈
