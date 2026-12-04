@@ -360,6 +360,7 @@
       const im = _speciesImg(sp, _treeHash(sx, sy), !!fruitNow);
       return im ? String(im.src).replace(/[?#].*$/, '').replace(/^.*\//, '').replace(/\.(png|webp)$/, '') : null;   // ★[T1131] 주소는 매니페스트가 정한다(webp 쌍둥이 · `?v=`) — 어간이 곧 그림 이름
     };
+    window.__leafHold = () => ({ held: _t1629HeldN, done: _t1629HoldDone, ms: _t1629HoldAt ? Math.round(performance.now() - _t1629HoldAt) : 0 });   // ★[T1629 첫 프레임] 읽기 전용
     window.__treeSpeciesTable = () => (TREE_SPECIES.ok ? Object.keys(TREE_SPECIES.byId) : null);
     // ★★[T1629] 하네스 훅(읽기 전용 · 아래 "잎 철" 절) — 최상위 실행문을 늘리지 않으려고 여기(첫 그리기)서 단다.
     //   `__leafPlates(cals, list?)` — 달력 한 장(서버 달력 정본 `server/events.js calendarOf` 의 꼴)마다 나무마다 **고르는** 판 이름
@@ -391,6 +392,8 @@
           if (e.sapling) _sprite(e.sapling);
         }
         try { _mt3Chunk.clear(); _mt3Sig = ''; } catch (err) {}
+        // ★[T1629 첫 프레임] 표가 섰고 달력이 이미 있으면 철 판 받기를 **지금** 시작한다(첫 나무 그리기를 기다리지 않는다) — 끔 = `_t1629Days() = 0` = 무동작
+        try { const W = _t1629Days(); if (W > 0 && typeof myCalendar !== 'undefined' && myCalendar) _t1629Preload(myCalendar, W); } catch (err) {}
       }).catch(() => {});
     } catch (e) {}
   }
@@ -437,6 +440,35 @@
       _t1629PreSlot.add(k);
       for (const x of Object.values(TREE_SPECIES.byId)) for (const nm of (x[k] || [])) _sprite(nm);
     }
+  }
+  // ★★[T1629 첫 프레임 · 맞물림 ⑥] 접속 직후 철 판이 빠진 채(성목판 = 여름 잎) 그려지는 프레임을 없앤다 — 가을 · 겨울에 냉캐시로 접속하면 크롬 9 ~ 13 프레임(1.0 ~ 1.7 초).
+  //   길: 세계 첫 그림(`render()` 머리)을 **지금 철 판 그림이 다 올 때까지** 미룬다(이 게임의 "welcome 뒤 첫 그림 전에 준비를 마친다" 꼴 — 마을 그림 `_vilFinish` · 게임 그림 문과 같은 규약).
+  //   ★위 끝 시한 `T1629_HOLD_MS`(3초) — 넘으면 종전처럼 그리고(성목판 대체) 콘솔 한 줄. 끔(`_t1629Days() = 0`) · 달력 없음 · 지금 철에 철 판이 없음(봄 · 여름) = 기다림 0.
+  //   기다리는 것 = 종 표 + 지금 철(넘어가기 이틀 앞이면 다음 철도)의 철 판 그림 전부(`_t1629Preload` 가 받기 시작한 그 그림 — 새 요청 0).
+  //   세계 첫 그림 한 번만 — 그 뒤(재접속 · 존 넘김)는 그림이 캐시에 있어 이 문이 안 선다.
+  const T1629_HOLD_MS = 3000;
+  let _t1629HoldAt = 0, _t1629HoldDone = false, _t1629HeldN = 0;   // _t1629HeldN = 미룬 판 수(하네스 훅 `__leafHold` — 읽기 전용)
+  function _t1629Hold() {
+    if (_t1629HoldDone) return false;
+    const W = _t1629Days(), C = (typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar : null;
+    if (!(W > 0) || !C || !C.season) return false;                  // 끔 · 달력 아직 없음(관측 welcome 등) — 기다림 0
+    const r = (C.seasonDays | 0) - (C.dayOfSeason | 0) + 1, ss = r <= W + 1 ? [C.season, _T1629_NEXT[C.season]] : [C.season];
+    const ks = ss.map((s) => _T487_SEASON_SLOT[s]).filter(Boolean);
+    const now = performance.now();
+    if (!ks.length) { _t1629HoldDone = true; return false; }         // 봄 · 여름 — 받을 철 판이 없다
+    _ensureSpecies();                                                // 표 적재는 첫 나무 그리기가 시작하는데 그리기를 미루니 여기서 시작한다(한 번만 · 게으른 초기화)
+    if (!_t1629HoldAt) _t1629HoldAt = now;
+    const waited = Math.round(now - _t1629HoldAt);
+    let why = null;
+    if (!TREE_SPECIES.ok) why = '종 표';
+    else {
+      _t1629Preload(C, W);
+      for (const x of Object.values(TREE_SPECIES.byId)) { for (const k of ks) for (const nm of (x[k] || [])) { const im = _sprite(nm); if (!im.src || !im.complete) { why = '철 판 그림'; break; } } if (why) break; }
+    }
+    if (!why) { _t1629HoldDone = true; console.log(`[T1629] 첫 그림 전 철 판 기다림 ${waited}ms`); return false; }
+    if (waited > T1629_HOLD_MS) { _t1629HoldDone = true; console.warn(`[T1629] 철 판 기다림 시한(${T1629_HOLD_MS}ms) 넘음(${why} 아직) — 종전처럼 그린다`); return false; }
+    _t1629HeldN++;
+    return true;
   }
   // 이 클라가 아는 나무 전부 — [종, 절대 x, 절대 y, h](그리는 자리 · 34-m-renderloop `ax = ox + r.x` 와 같은 식 · h = 그리는 높이의 재료) · 하네스 훅 `__leafPlates` 의 기본 목록
   function _t1629Trees() {

@@ -84,6 +84,7 @@ let D_COLD = ANC.winter; while (FX.expectAt(D_COLD, true).tempC >= 0 && D_COLD <
 //   화면(1400×900 · 배율 1) 한 장에 든 나무: 가을 판 활엽 ≥ 20 · 버들(겨울 판만) ≥ 2 · 침엽 ≥ 4 · 다 합쳐 45 ~ 90(빽빽하면 상자가 다 겹친다).
 const Z = ZC.ZONES.hanbando, CS = CH.CHUNK_SIZE;
 const kindOf = (sp) => { const e = TBL[sp]; return !e ? null : e.sprites_autumn ? 'aut' : e.sprites_winter ? 'win' : 'con'; };
+const SEASON_NAMES = [...new Set(Object.values(TBL).flatMap((e) => [].concat(e.sprites_autumn || [], e.sprites_winter || [])))];   // 철 판 그림 이름 전부(표가 정본 — "철 판이 그려졌나"의 증인)
 function pickSite() {
   const cache = new Map();
   const trees = (cx, cy) => { const k = cx + ',' + cy; if (!cache.has(k)) { let r = []; try { r = CH.generateChunkResources('hanbando', Z.biome, cx, cy, CS, new Set(), 0) || []; } catch (e) { r = []; } cache.set(k, r.filter((t) => t.type === 'tree' && t.sp)); } return cache.get(k); };
@@ -206,6 +207,45 @@ async function enter(browser, route) {
   await page.evaluate(() => { if (typeof window.__rainForce === 'function') window.__rainForce({ precip: 0 }); }).catch(() => {});
   await page.waitForFunction(() => !!(window.__treeSpeciesTable && window.__treeSpeciesTable()), { timeout: 60000 }).catch(() => {});
   return { ctx, page, inWorld: w.ok };
+}
+// (바) 접속 직후 첫 프레임 — **냉캐시**(새 창 = 빈 HTTP 캐시)가 접속 단추를 누른 순간부터 프레임마다 (고른 철 판 ↔ 그린 판)을 센다.
+//   서버 시계를 그 철 한가운데에 세운 창(E)을 두고 새 창이 접속한다(날은 `fixture-clock` 이 주입 — 날짜를 박지 않는다).
+//   분류(그린 나무가 있는 프레임만 · 세계 첫 그림을 미룬 판 `__leafHold` 는 아무것도 안 그렸으니 안 센다):
+//     noTable = 종 표 전에 그려짐(옛 열두 장 해시 · 성목판) · miss = 표는 있고 고른 철 판 그림을 아직 못 받아 성목판으로 그려짐 · ok = 고른 철 판이 다 그려짐.
+//   ★틀린 철 판으로 그려진 프레임 = noTable + miss(가을 · 겨울 접속에서 0 이어야 한다). 끔은 철 판을 안 고르니 종전 그대로(미룸 0 · 철 판 0).
+const FF_HOOK = (names) => {
+  const S = new Set(names); window.__ff = [];
+  const o = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (cb) => o((ts) => { cb(ts); try {
+    const g = document.getElementById('game'); if (!(g && !g.classList.contains('hidden'))) return;
+    const f = { t: performance.now(), w: !!(window.__inWorld && window.__inWorld()), tbl: !!(window.__treeSpeciesTable && window.__treeSpeciesTable()), ls: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.leafSeason) ? 1 : 0, n: 0, picked: 0, drawn: 0, h: 0 };
+    const H = window.__leafHold ? window.__leafHold() : null; if (H && H.held > 0 && !H.done) f.h = 1;
+    if (f.tbl && window.__leafPlates && typeof myCalendar !== 'undefined' && myCalendar) { const P = window.__leafPlates([myCalendar]); if (P) { f.n = P.trees.length; P.trees.forEach((t, i) => { const p = P.dict[P.rows[i].charCodeAt(0) - 48], d = window.__treeSpriteFor(t[0], t[1], t[2], false) || ''; if (S.has(p)) f.picked++; if (S.has(d)) f.drawn++; }); } }
+    else { let n = 0; for (const c of conns.values()) if (c.resources) for (const r of c.resources.values()) if (r.type === 'tree') n++; f.n = n; }
+    window.__ff.push(f);
+  } catch (e) { } });
+};
+async function firstFrames(browser, E, day) {
+  const fx = await FX.setClock(E.page, { day, night: false });
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await ctx.addInitScript(FF_HOOK, SEASON_NAMES);
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => say('  [클라 오류] ' + String(e.message).slice(0, 160)));
+  await page.goto(`http://localhost:${CPORT}/`);
+  await page.waitForFunction(() => { const b = document.getElementById('enter'); return !!(b && b.onclick && !b.disabled); }, { timeout: 90000 }).catch(() => {});
+  const t0 = await page.evaluate(() => { const b = document.getElementById('enter'); const t = performance.now(); if (b) b.click(); return t; }).catch(() => null);
+  let fr = [];
+  for (let k = 0; k < 80; k++) {   // 철 판이 다 그려진 프레임이 20 개 쌓일 때까지(끔은 그린 나무가 있는 프레임 20 개) · 위 끝 40초
+    await sleep(500);
+    fr = await page.evaluate(() => window.__ff || []).catch(() => fr);
+    if (fr.filter((f) => f.w && !f.h && f.n > 0 && (f.picked > 0 ? f.drawn >= f.picked : f.tbl && f.ls === 0)).length >= 20) break;
+  }
+  await ctx.close().catch(() => {});
+  const T = fr.filter((f) => f.w && !f.h && f.n > 0), held = fr.filter((f) => f.w && f.h);
+  const noTable = T.filter((f) => !f.tbl).length, miss = T.filter((f) => f.tbl && f.picked > 0 && f.drawn < f.picked).length;
+  const okN = T.filter((f) => f.tbl && f.picked > 0 && f.drawn >= f.picked).length, firstOk = T.find((f) => f.tbl && f.picked > 0 && f.drawn >= f.picked);
+  return { clock: fx.ok, drawn: T.length, held: held.length, heldMs: held.length ? Math.round(held[held.length - 1].t - held[0].t) : 0, noTable, miss, ok: okN,
+    ls: T.filter((f) => f.ls).length, pickedAny: T.filter((f) => f.picked > 0).length, firstDrawnMs: T[0] && t0 != null ? Math.round(T[0].t - t0) : null, firstOkMs: firstOk && t0 != null ? Math.round(firstOk.t - t0) : null, maxPicked: Math.max(0, ...T.map((f) => f.picked)) };
 }
 // 자리로 옮기고 카메라가 설 때까지(서버 권위 자리가 그 칸에 닿을 때까지 · 그 뒤 화면이 설 때까지)
 async function warp(page, SPOT) {
@@ -351,6 +391,13 @@ require(path.join(ROOT,'server','zone.js'));`);
   const fxA = await FX.setClock(E.page, { day: D_COLD, night: true });
   R.gOff = await gates(E.page);
   ok(fxA.ok && !!R.gOff, `전제: 끔 판 — 서버 시계를 한겨울 영하 밤에 세우고 문을 읽었다 (day ${D_COLD} · ${fxA.got && fxA.got.tempC}℃)`, JSON.stringify(R.gOff));
+  // (바) 접속 직후 첫 프레임 — 끔: 철 판을 안 고르니 종전 그대로(세계 첫 그림을 미루지 않는다 · 철 판 0 · 달력 철에 상관없이)
+  for (const [nm, dd] of [['가을', A_MID], ['겨울', W_MID]]) {
+    const ff = await firstFrames(browser, E, dd);
+    ok(ff.clock && ff.held === 0 && ff.ls === 0 && ff.pickedAny === 0 && ff.drawn >= 20,
+      `★(바)ⓐ 끔 · ${nm} 접속 첫 프레임 — 그리기를 미루지 않고(미룬 판 0) 철 판을 안 고른다(종전 그대로)`, `그린 판 ${ff.drawn} · 미룬 판 ${ff.held} · 철 판 칸 ${ff.ls} · 철 판 고른 판 ${ff.pickedAny} · 첫 그린 ${ff.firstDrawnMs}ms`);
+    R['ffOff' + dd] = ff;
+  }
   await E.ctx.close().catch(() => {});
   await stop(z);
 
@@ -500,6 +547,13 @@ require(path.join(ROOT,'server','zone.js'));`);
     && R.gOn.breath && R.gOn.breath.on === false && R.gOn.breath.n === 0 && R.gOn.amb === false,
     '★★(나)ⓒ 한겨울 영하 밤 · 억지 눈발 — 스냅 칸 · 적설 · 서리 · 입김 · 눈발(종류 · 기울기) · 계절 소리 문이 **끔 판과 같다**(다 끔)', JSON.stringify(R.gOn));
 
+  // (바) 접속 직후 첫 프레임 — 켬 · 가을 · 겨울 냉캐시 접속: **틀린 철 판(성목판 = 여름 잎)으로 그려진 활엽 수관 프레임 0**
+  for (const [nm, dd] of [['가을', A_MID], ['겨울', W_MID]]) {
+    const ff = await firstFrames(browser, E, dd), fo = R['ffOff' + dd];
+    ok(ff.clock && ff.ls > 0 && ff.maxPicked >= 100 && ff.ok >= 20 && ff.noTable === 0 && ff.miss === 0,
+      `★★(바)ⓑ 켬 · ${nm} 냉캐시 접속 — 틀린 철 판으로 그려진 프레임(표 전 + 철 판 못 받음) **0** · 고른 철 판이 다 그려진 프레임 ≥ 20(활엽 ≥ 100그루)`,
+      `표 전 ${ff.noTable} · 못 받음 ${ff.miss} · 그린 철 판 ${ff.ok} · 활엽 ${ff.maxPicked}그루 · 미룬 판 ${ff.held}(${ff.heldMs}ms) · 첫 그린 ${ff.firstDrawnMs}ms(끔 ${fo ? fo.firstDrawnMs : '-'}) · 첫 맞는 판 ${ff.firstOkMs}ms`);
+  }
   await E.ctx.close().catch(() => {});
 
   // ══ 미끼 둘 — 클라 사본을 `route` 로 싣는다(파일 무접촉) ═══════════════════════════════

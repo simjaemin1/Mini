@@ -4,6 +4,7 @@
     if (!primaryZoneId) return;
     const pConn = conns.get(primaryZoneId);
     if (!pConn || !pConn.meta) return;
+    if (_t1629Hold()) return;   // ★[T1629 첫 프레임] 가을 · 겨울 접속 — 철 판 그림이 올 때까지(≤3초) 세계 첫 그림을 미룬다(40-r2-sprites · 끔 = 무동작)
     // 14.51: 진행 중 build/dismantle 작업 갱신 (3초 timer)
     updateBuildAction();
 

@@ -21,7 +21,8 @@ const HOOK = (names) => {
   const o = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => o((ts) => { cb(ts); try {
     const g = document.getElementById('game'); if (!(g && !g.classList.contains('hidden'))) return;
-    const f = { t: performance.now(), w: !!(window.__inWorld && window.__inWorld()), tbl: !!(window.__treeSpeciesTable && window.__treeSpeciesTable()), cal: (typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar.season : null, ls: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.leafSeason) ? 1 : 0, n: 0, picked: 0, drawn: 0 };
+    const f = { t: performance.now(), w: !!(window.__inWorld && window.__inWorld()), tbl: !!(window.__treeSpeciesTable && window.__treeSpeciesTable()), cal: (typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar.season : null, ls: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.leafSeason) ? 1 : 0, n: 0, picked: 0, drawn: 0, h: 0 };
+    try { const H = window.__leafHold ? window.__leafHold() : null; if (H && H.held > 0 && !H.done) f.h = 1; } catch (e) { }   // [첫 프레임 고침] 세계 첫 그림을 미룬 판 — 아무것도 안 그렸다(틀린 철 판이 그려진 판이 아니다)
     if (f.tbl && window.__leafPlates && f.cal) { const P = window.__leafPlates([myCalendar]); if (P) { f.n = P.trees.length; P.trees.forEach((t, i) => { const p = P.dict[P.rows[i].charCodeAt(0) - 48], d = window.__treeSpriteFor(t[0], t[1], t[2], false) || ''; if (S.has(p)) f.picked++; if (S.has(d)) f.drawn++; }); } }
     else { try { let n = 0; for (const c of conns.values()) if (c.resources) for (const r of c.resources.values()) if (r.type === 'tree') n++; f.n = n; } catch (e) { } }
     window.__ff.push(f);
@@ -48,7 +49,8 @@ const HOOK = (names) => {
   if (mode === 'warm') { r = await run(); }   // 같은 브라우저 · 캐시가 데워진 두 번째 접속(같은 서버 시계)
   const fr = r.fr, t0 = r.t0;
   const worldFr = fr.filter((f) => f.w);
-  const withTrees = worldFr.filter((f) => f.n > 0);
+  const heldFr = worldFr.filter((f) => f.h);   // 미룬 판(그림 0)은 "틀린 판으로 그려진 프레임"에 안 센다
+  const withTrees = worldFr.filter((f) => f.n > 0 && !f.h);
   const cat = (f) => !f.tbl ? 'noTable' : !f.cal ? 'noCalendar' : !f.ls ? 'noLeafCfg' : (f.picked > 0 && f.drawn < f.picked) ? 'missPlate' : f.picked > 0 ? 'ok' : 'noSeasonPick';
   const counts = {}; for (const f of withTrees) { const c = cat(f); counts[c] = (counts[c] || 0) + 1; }
   const firstTree = withTrees[0], firstOk = withTrees.find((f) => cat(f) === 'ok');
@@ -56,7 +58,7 @@ const HOOK = (names) => {
   const last = withTrees[withTrees.length - 1];
   const out = {
     browser: Dv.version || kind, day: DAY, clientCalendarDay: r.day, welcomeDayIsWanted: r.day === DAY, which, mode, serverClockOk: ck.ok, loadPre, loadPost: load(), at: new Date().toISOString(),
-    framesAll: fr.length, framesInWorld: worldFr.length, framesInWorldWithTrees: withTrees.length,
+    framesAll: fr.length, framesInWorld: worldFr.length, heldFrames: heldFr.length, heldSpanMs: heldFr.length ? Math.round(heldFr[heldFr.length - 1].t - heldFr[0].t) : 0, firstDrawnFrameMs: withTrees[0] ? Math.round(withTrees[0].t - t0) : null, framesInWorldWithTrees: withTrees.length,
     firstWorldFrameMs: worldFr[0] ? Math.round(worldFr[0].t - t0) : null, firstTreeFrameMs: firstTree ? Math.round(firstTree.t - t0) : null, firstOkFrameMs: firstOk ? Math.round(firstOk.t - t0) : null,
     lastNotOkFrameMs: lastBad ? Math.round(lastBad.t - t0) : null,
     badFramesAfterFirstTree: withTrees.filter((f) => cat(f) !== 'ok').length, byCategory: counts,

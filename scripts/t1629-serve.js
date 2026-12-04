@@ -5,7 +5,7 @@
 'use strict';
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-require('./lib-port').hold(3010, 3021);
+require('./lib-port').hold(3010, 3020, 3021);
 const FB = require('./fixture-boot');
 const CH = require(path.join(ROOT, 'server', 'chunk.js'));
 const ZC = require(path.join(ROOT, 'server', 'zone-config.js'));
