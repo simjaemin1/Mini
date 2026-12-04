@@ -215,11 +215,15 @@ const redReal = evaluate(real.o);
 for (const name of Object.keys(A)) { const r = redReal.find((x) => x[0] === name); if (r) { fail++; console.log('  ✗ ' + name + ' — ' + r[1]); } else { pass++; console.log('  ✓ ' + name); } }
 
 console.log('\n⑦ 미끼 둘 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
-for (const bait of Object.keys(BAITS)) {
+const judge = (bait) => {
   const g = gather(bait), sites = g.runs.every((r) => /T1617_BAIT_SITES=1/.test(r.stderr));
   const red = g.o.arm1 && g.o.arm2 && g.o.off ? evaluate(g.o).map((x) => x[0]) : ['(판 죽음)'];
-  const want = BAIT_NAMES[bait], hit = want.every((w) => red.some((n) => n.startsWith(w)));
-  if (sites && hit) { pass++; console.log(`  ✓ 미끼 ${bait} — 바꾼 자리 1곳 · 빨강 ${red.length}줄 · 포함: ${want.join(' · ')}`); } else { fail++; console.log(`  ✗ 미끼 ${bait} — 바꾼 자리 ${sites ? 1 : '?'} · 빨강 ${red.length}줄 · 기대 ${want.join(' · ')} · 실제 ${red.join(' | ')}`); }
-}
+  const want = BAIT_NAMES[bait];
+  return { sites, red, want, hit: sites && want.every((w) => red.some((n) => n.startsWith(w))) };
+};
+const ok = (c, msg) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg); } };
+const J1 = judge('mat'), J2 = judge('walk');
+ok(J1.hit, '미끼 (가) 도구 재질을 안 읽음(한 타 몫이 늘 돌 띠) — 바꾼 자리 ' + (J1.sites ? 1 : '?') + ' · 빨강 ' + J1.red.length + '줄 · 포함: ' + J1.want.join(' · '));
+ok(J2.hit, '미끼 (나) 걷기 몫 f 를 빼먹음(온 하루가 침) — 바꾼 자리 ' + (J2.sites ? 1 : '?') + ' · 빨강 ' + J2.red.length + '줄 · 포함: ' + J2.want.join(' · '));
 console.log(`\n=== T1617: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
