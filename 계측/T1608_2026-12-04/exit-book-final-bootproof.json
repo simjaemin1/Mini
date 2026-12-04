@@ -1,0 +1,27 @@
+{
+  "bodyCount": 1610,
+  "bodyGraphExact": true,
+  "auditKeys": [
+    "stage",
+    "resumed",
+    "frames",
+    "day",
+    "issues",
+    "bad",
+    "bodyGraph",
+    "bandits",
+    "caravans",
+    "warBodies",
+    "siteObjects",
+    "playerOrder",
+    "npcOrder",
+    "rosters",
+    "sites"
+  ],
+  "issues": [],
+  "source6SHAEqual": true,
+  "playerOrderExact": true,
+  "npcOrderExact": true,
+  "rostersExact": true,
+  "siteObjectsExact": true
+}

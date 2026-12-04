@@ -18,3 +18,12 @@ Parent separately reclaimed 676MB of regenerable npm/npx cache after confirming 
 3ebe79fb842a56db3124767303a06305a5a58d2e8ab60ee445be05025665f5cc  /workspace/scratch/t1608-travel-cuts.tar.zst
 487e2a5c151c7f395219baa3af196918f7b48c1540fbeb71cd74647a7f5c93a4  /workspace/scratch/t1608-travel-cuts.long.tar.zst
 c0129c38bb515ea9546ae48d85d04617a9def93eb17ef8c245d382e82fd3e796  -
+c203a414d0aeb06e07cdb4e2f4d76eef453cb8277237f617e82bdcee7fbd5007  /workspace/scratch/t1608-final66-full.tar.zst
+c7ff25ad1d4aac3509e0047d91124d6792d62f06fb77c1265effd9f8f6d7abba  /workspace/scratch/t1608-final66-full.long.tar.zst
+3109d62a68280c5a85f9dfbe932e41f9717fcbeaa513750e3052eb1bd6f17f67  -
+018bd6989b6a35e4e1bf4b343e4d3205fe663494c1ceae481ac3d3fd38eddf7d  /workspace/scratch/t1608-final-all-full.tar.zst
+40e63d7acddac2bbcf107d7ba8574162eaee47ba56fc4d49ffaf2258e4707ce0  /workspace/scratch/t1608-final-all-full.long.tar.zst
+4fffbc511f35c65c8277f90df808977ffbb0a6c5655333ce60341c19a0dba2fa  -
+fdd70f658b7ddaea1a1d34b6a9e9e7c2c6a79a37b02a808d35ecbcaa85e2adc3  /workspace/scratch/t1608-phase-diagnostic.tar.zst
+e61abc74ff83d61915fb15c8bf4240793b30bb32623f3ad94b7e876b7f330f58  /workspace/scratch/t1608-phase-diagnostic.long.tar.zst
+fe2e6786e9d81d0366b6cbf5aef1d672522d8bd7d6e53e7ff9c5fa15c6fbb702  -

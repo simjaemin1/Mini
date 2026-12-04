@@ -1,0 +1,3 @@
+b4602e808045d92cbc1a23d75aae1178b1729811067b6a0b70bfdd0edb161f0a  /workspace/scratch/t1608-exit-book-double.long.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.7G  95% /

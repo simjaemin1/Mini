@@ -1,0 +1,142 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 5de9535f1)
+· 바뀐 코드 파일 8 · 이름 14(물린 것 6 · 흔한 이름 뺌 0) · 바뀐 하네스 2 · 규약 다섯 · **돌릴 하네스 19**
+  server/villages.js: _siteRise _t1382PreSpawn _t1608Recount _t740Pack _t740Restore onGameTick tickPerf
+  server/zone.js: NPC_PER_VILLAGE
+  server/village-site-rows.js: village-site-rows
+  계측/T1608_2026-12-04/bots3.js: bots3
+  계측/T1608_2026-12-04/db-diagnose.js: db-diagnose
+  계측/T1608_2026-12-04/diagnose.js: diagnose
+  계측/T1608_2026-12-04/frame-audit.js: frame-audit
+  계측/T1608_2026-12-04/harness-body-draft.js: harness-body-draft
+· 이름 → 하네스 수: _t1382PreSpawn 1 · _t740Pack 1 · _t740Restore 1 · onGameTick 10 · tickPerf 2 · village-site-rows 1
+· 바뀐 하네스: test-t1587-midday-resume.js test-t1587-nocap-resume.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-regrow-block.js test-road-day.js test-road-tail.js test-t1001-econ-day.js test-t1238-terr-v2.js test-t1266-ore-body.js test-t1273-clock-rest.js test-t1448-road-grid.js test-t1529-road-drop.js test-t1587-midday-resume.js test-t1587-nocap-resume.js test-t772-leg.js test-tick-slicer.js test-war-world.js
+##### test-body-fields.js #####
+  ✗ ⑳ 문 밖 판정 칸 쓰기 = 표 내림 또는 까닭 표  village-site-rows.js:wipeNpcBuildings(2)
+=== 13 통과 / 1 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23472 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 509 · 걸음 문 안 281 · 문 밖 228(표 내림 91 · 까닭 135)
+=== 13 통과 / 1 실패 ===
+  [소요] 1초
+  ✗ RC=1 · 결과줄 19개 → **실패로 센다**
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 14초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✗ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  test-t1587-nocap-resume.js(count 0/2)
+=== 102건 중 PASS 101 · FAIL 1 ===
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 101 · FAIL 1 ===
+  [소요] 45초
+  ✗ RC=1 · 결과줄 142개 → **실패로 센다**
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1499078 · net 113491 · wildlife 152853
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1931025
+=== 54 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-regrow-block.js #####
+=== 결과: 24 PASS / 0 FAIL ===
+  ✓ ★ⓕ 미끼 — 간격을 30px 로 조이면 같은 식이 **빨갛다**(자명 통과 아님)  30 − 2·12 = 6px < 16px
+=== 결과: 24 PASS / 0 FAIL ===
+  [소요] 2초
+  ✓ RC=0
+##### test-road-day.js #####
+  ✓ ⑦ ★묶음 실패(들어간 묶음 30 개 넘고 그 안에 바뀐 셀이 있을 때 · 묶음 3행) — 끔 = 켬: 방송 · `S.sent` · 표 같다(그날 끝 없음)  어긋남 0 · 실패 1/1(날 23 · 묶음 30 뒤 · 들어간 묶음 속 바뀐 셀 6/6) · 방송 37/37
+  ✓ ⑦ 미끼: 묶음 때 `S.sent` 를 고치면 실패 판에서 **문다**  어긋남 1 · 처음 ff1_5 방송(37/37) · S.sent 같음 true
+=== 결과: 34 PASS / 0 FAIL ===
+⑤ 자명 통과 금지
+=== 결과: 34 PASS / 0 FAIL ===
+  [소요] 30초
+  ✓ RC=0
+##### test-road-tail.js #####
+=== 결과: 7 PASS / 0 FAIL ===
+⑤ 자명 통과 금지
+=== 결과: 7 PASS / 0 FAIL ===
+  [소요] 6초
+  ✓ RC=0
+##### test-t1001-econ-day.js #####
+=== PASS 4 / FAIL 0 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-t1238-terr-v2.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 9개 지움(146 MB)
+  ✓ ★켬 = 부서진 울타리는 콜라이더 통과(종전엔 부서져도 막았다 — 회부)
+=== T1238: 117건 중 PASS 117 · FAIL 0 ===
+  [소요] 7초
+  ✓ RC=0
+##### test-t1266-ore-body.js #####
+=== 63 통과 / 0 실패 ===
+=== 63 통과 / 0 실패 ===
+  [소요] 7초
+  ✓ RC=0
+##### test-t1273-clock-rest.js #####
+  ✓ ⑨ [T1300] T1289 글자 사본은 옛 저장 → 끔 판에서 축 섞인 몸이 0 이 아니다(자명 통과 금지 · 회부 4)  2 + 0
+  ✓ ⑨ 고치기 전 사본은 축 섞인 몸이 0 이 아니다(자명 통과 금지)  9
+  ✓ ⑪ [자명 통과 금지] T1289 거리 규칙은 보통 판은 맞고 큰 판에서 틀린다(econ 값 > 저장 순간 벽시계의 반) — 새 경계가 그 판을 맞춘다  보통 0 · 큰 2
+=== PASS 104 / FAIL 0 ===
+  [소요] 51초
+  ✓ RC=0
+##### test-t1448-road-grid.js #####
+  ✅ 켬 묶음 실패(날 10 을 닫는 저장 셋째 쓰기) — 그날 끝 없음(방송 0) · 다음 날 저장이 DB 를 그날 경계 값으로 되돌린다 · 세계 값 = 실패 없는 판
+  ✅ [표 · 종전 갈래] 끔 묶음 실패 — 던진 그 키 하나가 다음 날 다시 안 쓰여 DB 가 경계 값과 다른 날 2/9(그 칸이 다시 바뀌는 날까지) · 켬 0/9 — 회부
+=== 40 통과 / 0 실패 ===
+=== 40 통과 / 0 실패 ===
+  [소요] 16초
+  ✓ RC=0
+##### test-t1529-road-drop.js #####
+=== T1529: 36건 중 PASS 36 · FAIL 0 ===
+  [소요] 264초
+  ✓ RC=0
+##### test-t1587-midday-resume.js #####
+=== 11/11 통과 · 1.9초 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-t1587-nocap-resume.js #####
+  [소요] 1초
+  ✓ RC=0
+##### test-t772-leg.js #####
+=== 24건 중 PASS 24 · FAIL 0 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-tick-slicer.js #####
+  ✗ ⑥ 전제 — 자가 믿을 만하다(같은 조건 두 번이 3배 안)  잡음비 5.671
+=== 36 통과 / 1 실패 ===
+  ✓ ⑧ [전제] **같은 날끼리** 대조할 마을이 충분하다(자명 통과 금지)  A/A 51곳(건너뜀 0) · A/B 51곳(건너뜀 0)
+  ✓ ⑧ [전제] 잴 만큼 큰 경제다(자명 통과 금지)  51곳 · 인구 539
+  ✓ ⑨ [켬 창] ★미끼 — 마을 수를 하나 늘린 판정은 빨강(자명 통과 금지)
+=== 36 통과 / 1 실패 ===
+  [소요] 434초
+  ✗ RC=1 · 결과줄 42개 → **실패로 센다**
+##### test-war-world.js #####
+  [남은 아이] 있음 — 내려 보내고 다음 판 앞에서 8초 쉰다
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 12개 지움(168 MB)
+[test] 🐂 교역로 A* 실패: 공격A↔방어B — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 소굴#9↔공격A — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 공격A↔소굴#9 — 실체 생략(econ은 그대로 진행)
+결과: 191 통과 / 0 실패
+  ✓ ⓑ 대조 — 옛 모양 문자열엔 같은 검사가 문다(자명 통과 아님)
+  ✓ ⓤ ★미끼① — 날을 바꾸면 자리가 바뀐다(씨가 실제로 날을 본다 · 위 칸은 자명 통과가 아니다)  날 400 hash 2902772331 · 날 451 hash 23927852
+  ✓ ⓤ ★미끼③ — 끝나기 전에 자르면 "끝났다"가 안 선다(판정이 상태를 본다 · 자명 통과 0)  300틱: 끝 undefined · 교전 0틱
+결과: 191 통과 / 0 실패
+  [소요] 171초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 16: test-coll-grid.js test-hp-src.js test-lon-day.js test-regrow-block.js test-road-day.js test-road-tail.js test-t1001-econ-day.js test-t1238-terr-v2.js test-t1266-ore-body.js test-t1273-clock-rest.js test-t1448-road-grid.js test-t1529-road-drop.js test-t1587-midday-resume.js test-t1587-nocap-resume.js test-t772-leg.js test-war-world.js
+  실패 3: test-body-fields.js(rc=1) test-harness-lint.js(rc=1) test-tick-slicer.js(rc=1)
+  걸린 시간 상위(초): test-tick-slicer.js 434 · test-t1529-road-drop.js 264 · test-war-world.js 171 · test-t1273-clock-rest.js 51 · test-harness-lint.js 45 · test-road-day.js 30 · test-t1448-road-grid.js 16 · test-coll-grid.js 14 · test-t1238-terr-v2.js 7 · test-t1266-ore-body.js 7
+  걸린 시간 합: 하네스 1058초 · 러너 전체 1075초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 2번 × 8초 · 건넘 18번(앞 판이 남긴 아이 없음)

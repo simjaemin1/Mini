@@ -1,0 +1,48 @@
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	﻿2026-12-04T02:31:55.1097947Z ##[group]Run bash scripts/run-regress.sh test-harness-lint.js
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:55.1098489Z [36;1mbash scripts/run-regress.sh test-harness-lint.js[0m
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:55.1132162Z shell: /usr/bin/bash -e {0}
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:55.1132429Z env:
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:55.1132621Z   DRAIN_SEC: 1
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:55.1132827Z   TIMEOUT_SEC: 180
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:55.1133077Z ##[endgroup]
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:31:56.1666117Z ##### test-harness-lint.js #####
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5083488Z   ✗ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  test-t1587-nocap-resume.js(count 0/2)
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5149083Z === 102건 중 PASS 101 · FAIL 1 ===
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5150237Z   ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5151458Z   ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5152875Z   ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5154339Z === 102건 중 PASS 101 · FAIL 1 ===
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5216164Z   [소요] 79초
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5216740Z   ✗ RC=1 · 결과줄 142개 → **실패로 센다**
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5217070Z 
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5217493Z === 러너 요약 ===
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5218125Z   통과 0: 없음
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5218786Z   실패 1: test-harness-lint.js(rc=1)
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5266353Z   걸린 시간 상위(초): test-harness-lint.js 79
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5267298Z   걸린 시간 합: 하네스 79초 · 러너 전체 80초(그 사이 = 배수 · 정리 기다림 · 머리)
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5267878Z   배수(T1161): 쉼 1번 × 1초 · 건넘 1번(앞 판이 남긴 아이 없음)
+러너 자가 검사 · 게이트 셋 · 하네스 규약	하네스 규약 (test-harness-lint)	2026-12-04T02:33:15.5283459Z ##[error]Process completed with exit code 1.
+CI 문 (필수 체크 하나)	잡 결과 모으기	﻿2026-12-04T02:36:06.2052197Z ##[group]Run echo "changes=$R_CH code=$CODE gates=$R_GATES core=$R_CORE server=$R_SERVER old-code-red=$R_OLD long=$R_LONG"
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2053617Z [36;1mecho "changes=$R_CH code=$CODE gates=$R_GATES core=$R_CORE server=$R_SERVER old-code-red=$R_OLD long=$R_LONG"[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2054591Z [36;1m[ "$R_CH" = success ] || { echo "빨강 — 바뀐 자리 잡 = $R_CH"; exit 1; }[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2055218Z [36;1mif [ "$CODE" = false ]; then[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2056134Z [36;1m  [ "$R_GATES" = skipped ] && [ "$R_CORE" = skipped ] && [ "$R_SERVER" = skipped ] && [ "$R_OLD" = skipped ] && [ "$R_LONG" = skipped ] || { echo "빨강 — 문서만 판인데 무거운 잡이 돌았다(조건 어긋남)"; exit 1; }[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2057077Z [36;1m  echo "초록 — CI 문(문서만 · 하네스 잡 건너뜀)"; exit 0[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2057582Z [36;1mfi[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2058207Z [36;1m[ "$R_GATES" = success ] && [ "$R_CORE" = success ] && [ "$R_SERVER" = success ] || { echo "빨강 — 반드시 초록인 잡이 초록이 아니다"; exit 1; }[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2059119Z [36;1mcase "$R_OLD" in success|skipped) ;; *) echo "빨강 — 옛 코드 빨강 잡 = $R_OLD"; exit 1 ;; esac[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2060082Z [36;1mcase "$R_LONG" in success|skipped) ;; *) echo "빨강 — 긴 판 잡 = $R_LONG"; exit 1 ;; esac   # ★[T1400] main push 면 skipped[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:06.2060841Z [36;1mecho "초록 — CI 문"[0m
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6207383Z shell: /usr/bin/bash -e {0}
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6208000Z env:
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6208286Z   R_GATES: failure
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6208558Z   R_CORE: failure
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6208827Z   R_SERVER: success
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6209085Z   R_OLD: success
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6209342Z   R_LONG: success
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6209625Z   R_CH: success
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6209861Z   CODE: true
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6210127Z ##[endgroup]
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6330217Z changes=success code=true gates=failure core=failure server=success old-code-red=success long=success
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6681667Z 빨강 — 반드시 초록인 잡이 초록이 아니다
+CI 문 (필수 체크 하나)	잡 결과 모으기	2026-12-04T02:36:07.6693168Z ##[error]Process completed with exit code 1.

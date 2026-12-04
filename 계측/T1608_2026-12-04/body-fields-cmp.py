@@ -4,7 +4,9 @@ for day in map(int,sys.argv[3].split(',')):
  ap=root/'u'/f'obs/dump-1020-d{day}-u.json'
  if ap.exists():a=json.loads(ap.read_text())
  else:
-  proc=subprocess.Popen(['tar','-I','zstd -d','-xOf','/workspace/scratch/t1608-corpse-final-full.tar.zst',f't1608-corpse-final/runs/u/obs/dump-1020-d{day}-u.json'],stdout=subprocess.PIPE);a=json.load(proc.stdout);assert proc.wait()==0
+  archive=sys.argv[4] if len(sys.argv)>4 else '/workspace/scratch/t1608-corpse-final-full.tar.zst'
+  member=str(ap.resolve().relative_to('/workspace/scratch'));decoder='zstd --long=29 -d' if '.long.' in archive else 'zstd -d'
+  proc=subprocess.Popen(['tar','-I',decoder,'-xOf',archive,member],stdout=subprocess.PIPE);a=json.load(proc.stdout);assert proc.wait()==0
  b=json.loads((root/tag/f'obs/dump-1020-d{day}-{tag}.json').read_text());keys={k for k in a.keys()|b.keys() if k.startswith('P[')}
  ds=[(k,a.get(k),b.get(k)) for k in keys if a.get(k)!=b.get(k)]
  scalar=[r for r in ds if not re.fullmatch(r'P\[[^]]+\]',r[0])]

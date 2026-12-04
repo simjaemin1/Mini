@@ -1,0 +1,29 @@
+{
+  "source": "9c2200ccabdee502df45448558204980cc09ade5",
+  "started": "2026-12-04T07:08:55Z",
+  "done": "rc=1\n2026-12-04T07:16:08Z",
+  "standaloneRetryInvocations": 1,
+  "passed": 36,
+  "failed": 1,
+  "failedPredicate": "⑥ same-code control loop-max noise <3",
+  "controlLoopMaxMs": [
+    10955.52,
+    2193.62
+  ],
+  "noiseRatio": 4.994,
+  "unchangedNoiseLimit": 3,
+  "frameControlNoise": 1.069,
+  "frameMedianControlMs": 1023,
+  "frameSlicedMaxMs": 61,
+  "frameEffect": 16.77,
+  "totalWorkRatio": 1.59,
+  "population": [
+    539,
+    539
+  ],
+  "storageFoodDifferencePct": 1.47,
+  "existingWorldMassPredicate": "pass within existing2B; not byte equality",
+  "otherLocalTestCompressionClassificationJobs": [],
+  "sourceSHAEqual": true,
+  "judgment": "Timing effect unjudged because identical-control repeat noise failed. Refer1 to PM. No source/threshold changes and no more retries. CPU/GC/IO cause unconfirmed."
+}

@@ -1,0 +1,16 @@
+=== T1587/T1608 nocap: local roster order, pid, body and cargo ===
+✓ roster
+✓ bodyCargo
+✓ twice
+✓ nextDay
+✓ bait index: one site; roster/bodyCargo red (roster,bodyCargo)
+✓ bait order: one site; roster/bodyCargo red (roster,bodyCargo)
+=== 6/6 ===
+(node:49238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

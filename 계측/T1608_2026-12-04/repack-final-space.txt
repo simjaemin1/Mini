@@ -1,0 +1,5 @@
+verified lossless bytes t1608-final66-full.tar.zst 174348871 47354959
+verified lossless bytes t1608-final-all-full.tar.zst 174299433 46845313
+verified lossless bytes t1608-phase-diagnostic.tar.zst 140094941 34201627
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.6G  95% /

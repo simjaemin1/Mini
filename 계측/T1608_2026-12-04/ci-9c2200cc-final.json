@@ -1,0 +1,97 @@
+{
+  "source": "9c2200ccabdee502df45448558204980cc09ade5",
+  "runId": 47281646468,
+  "jobs": [
+    {
+      "id": 144868446797,
+      "name": "바뀐 자리 (문서만이면 아래 잡 건너뜀)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868728860,
+      "name": "지켜보는 하나 (배지 안 깸)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868728892,
+      "name": "긴 판 (만진 것만 · 차례로)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868728947,
+      "name": "러너 자가 검사 · 게이트 셋 · 하네스 규약",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868728950,
+      "name": "옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868728984,
+      "name": "서버 하네스 2/3 (차례로 · 반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729003,
+      "name": "단위 회귀 4/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729005,
+      "name": "서버 하네스 3/3 (차례로 · 반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729016,
+      "name": "단위 회귀 2/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729027,
+      "name": "서버 하네스 1/3 (차례로 · 반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729097,
+      "name": "단위 회귀 5/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729142,
+      "name": "단위 회귀 1/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729191,
+      "name": "단위 회귀 3/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144868729197,
+      "name": "단위 회귀 6/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144871498825,
+      "name": "CI 문 (필수 체크 하나)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "total": 15
+}

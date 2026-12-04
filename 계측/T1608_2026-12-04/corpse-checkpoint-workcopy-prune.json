@@ -1,0 +1,46 @@
+{
+  "path": "/workspace/scratch/t1608-corpse-final/runs/d45/checkpoint-45",
+  "preservedArchive": "/workspace/scratch/t1608-corpse-final-full.tar.zst",
+  "files": [
+    {
+      "name": "phase-45.json",
+      "bytes": 431,
+      "sha256": "dba19ff97a151d194d827ae72155aa15827247b164dc79510a8086737d52d6f7"
+    },
+    {
+      "name": "stop-45.json",
+      "bytes": 21501773,
+      "sha256": "8b6fc3e470c5b8c11354e1f92979ee5b3839b8a14f9c0d445eb2605dba763846"
+    },
+    {
+      "name": "day",
+      "bytes": 2,
+      "sha256": "811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c"
+    },
+    {
+      "name": "w.db",
+      "bytes": 118140928,
+      "sha256": "238006d1cda34ed536d5de742098df4f03d8e9890b6b2d433d8c6522d925e477"
+    },
+    {
+      "name": "w.db-shm",
+      "bytes": 32768,
+      "sha256": "e4ae08353b0ac797deb6e6f33b20ad0b723bba0f5a39cf5b01962cf381df2d9f"
+    },
+    {
+      "name": "state.json",
+      "bytes": 21894,
+      "sha256": "e30f666f7b3b77515e9adaa151d4c486eedc0552aeadd6a954fea3456d7321e2"
+    },
+    {
+      "name": "w.db-wal",
+      "bytes": 65326752,
+      "sha256": "74794e875880c30da307123593c459905ccd4fe0a9f67e39fa6975e95e8aee3c"
+    },
+    {
+      "name": "keep-45.json",
+      "bytes": 13302,
+      "sha256": "cea8309a1519729276104c20bee3b278f302dbe757ae6a4a8a1e4f3f634501fb"
+    }
+  ]
+}

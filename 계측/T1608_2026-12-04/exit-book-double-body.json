@@ -1,0 +1,24 @@
+[
+  {
+    "tag": "double",
+    "day": 60,
+    "rawPdifferences": 5250,
+    "scalarGroups": {
+      "_t1145S": 1478,
+      "playerId": 1886
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  },
+  {
+    "tag": "double",
+    "day": 66,
+    "rawPdifferences": 5530,
+    "scalarGroups": {
+      "_t1145S": 1478,
+      "playerId": 2026
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  }
+]

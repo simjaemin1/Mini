@@ -1,0 +1,1477 @@
+
+##### test-downed.js
+
+=== 쓰러짐·구조·업기·사망 (T43 · §12) ===
+
+⓪ 전제 — 손잡이와 채택값
+  ✓ ★⓪ 구조 창이 **env 손잡이**다(하네스가 줄여 쓸 수 있다)  3000ms
+  ✓ ★★⓪ 채택값 **3분**(§12) — 종전 10초는 근거가 없었고 지금은 주석에 근거가 있다
+  ✓ ★⓪ 업는 무게 **60kg**(고증표 성인)
+
+① 쓰러짐 — HP 0 하나 · 원인 표지 없음
+[hanbando] ☠️ fall1(p_1_fall1) 사망 — by fall @ (30848,59872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ fall1 다운 (by fall) — 부활 선택 대기
+  ✓ ★★① 정본 피해로 HP 0 → **쓰러진다**  hp 0 · isDown true
+  ✓ ★① 본인에게 `player_downed` 가 한 번 간다  1건
+  ✓ ★★① **원인 표지를 몸에 안 남긴다**(§12 — 원인은 몸 상태다)
+  ✓ ★① 쓰러진 사람은 **더 안 맞는다**(종전 계약 유지)  0 → 0
+
+② 깨어날 자리 사다리 — 빈 배열 금지
+  · [상황] 진짜로 아무것도 없는 몸이다(사유지·길드·귀향점 전무) — 아니면 아래가 자명하다  tribe null · home null
+  · [상황] 사유지도 0곳이다  0곳
+  ✓ ★★② **옵션이 절대 안 빈다** — 마지막 보루(가장 가까운 마을 도착 지점)가 코드에 있다  1개 · shelter
+  ✓ ★② 그 보루가 **마을 쉼터**다  {"claimId":"__shelter__","kind":"shelter","x":30782.86291501015,"y":58654.862915010155,"vid":51,"vname":"농촌22"}
+  ✓ ★② 쉼터 좌표를 **마을 정본**에서 얻는다(지어내지 않는다)  농촌22 (30783,58655)
+  ✓ ★★② 그 자리가 **설 수 있는 자리**다(물·바위가 아니다 — 온보딩 도착 지점 재사용)
+
+③ 구조 — 업기 = 붙들기 · 자격은 소속이 아니다
+[hanbando] ☠️ down_a(p_3_down_a) 사망 — by fall @ (30848,59872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ down_a 다운 (by fall) — 부활 선택 대기
+  · [상황] 쓰러졌다
+  ✓ ★★③ **낯선 사람도 업는다** — 같은 길드 제한이 사라졌다(§12 "다른 플레이어")
+  ✓ ★★③ 구조자가 **왜 쓰러졌는지** 본다(§12: 원인은 몸 상태다 · 새 UI 0)  []
+  ✓ ★★③ 업으면 **짐이 된다** — 60kg 이 적재에 더해지고 과적 곡선이 그대로 걸린다  60kg / 25kg = 2.4 · 이속 ×0.52
+(node:68828) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[hanbando] 🌏 zone server up on :28548  latency=0ms (RTT≈0ms)  [netcode=K19 입력1개=1스텝]
+        biome=forest  rect=(409984,49984,70016x130016)  neighbors=W:✓ E:✓ N:✓ S:✓
+[hanbando] 🏘️ [T785] 마을 칸 이행 — 옮김 0 · 못 물음 0
+(node:68828) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[hanbando] ⛏ [T735] 광맥 장부 부팅 로드 — T 1796366890535 · 셀 0 · 지문 da39a3ee5e6b
+[hanbando] ⚠️ GC 정지 32ms (kind=1)
+[hanbando] ⏱ [T687] 한 틱 공용 예산 켬 — 16ms(문들이 차례로 남은 몫을 쓴다)
+[hanbando] 🧺 [T732] 곳간 로트 장부 — 마을 51곳(저장된 장부 0) · 캐러밴 · 군량 짐 훅 · [T748] 대기 칸 · 갱 비축
+[hanbando] ★[T122] 벤 날 없는 옛 행 6142개를 게임일 0로 승격 — DB 6142행 기록
+  · [상황] 아직 업힌 채다(붙들기가 첫 틱에 안 끝났다) — 아니면 아래는 일어난 뒤의 몸을 잰다  hold 2005ms
+  ✓ ★★③ 업힌 사람은 **따라 움직인다**  (31388,60172)
+  ✓ ★★③ 업힌 동안 **게이지가 멎는다**(§12)  100/100 → 100/100
+[hanbando] 🗺️ 큰 지도 굽기 — 547×1016(4×4셀 표본) · CPU 491ms · 벽시계 1954ms · PNG 21.3KB · 버전 4d2faeeb8fd1
+[hanbando] 🤝 resc_b → down_a 구조 성공(4초 붙들기)
+[hanbando] central save 실패 (td_down_a):  — ★[T916] 줄에 남김
+  ✓ ★★③ **N초 붙들면 일어난다 — HP 는 소폭**(§12)  hp 20 (0.2)
+  ✓ ★③ 일으키면 등이 비고 무게도 빠진다  0kg
+[hanbando] ☠️ gone_a(p_5_gone_a) 사망 — by fall @ (30848,59872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ gone_a 다운 (by fall) — 부활 선택 대기
+  · [상황] 업은 채다  60kg
+  ✓ ★★③ 업고 있던 사람이 사라지면 **등이 빈다** — 60kg 이 남아 평생 비틀거리지 않는다  0kg
+
+④ 일어나도 극단이 남았으면 다시 눕는다 — 새 규칙 0
+  · [상황] 진짜로 극단이다 — 아니면 아래가 자명하다  0.06944 HP/게임분
+[hanbando] ☠️ starve(p_7_starve) 사망 — by extreme:hunger+thirst @ (30848,59872) hp0 배고픔 0 목마름 0
+[hanbando] ☠️ starve 다운 (by extreme:hunger+thirst) — 부활 선택 대기
+[hanbando] 🚪 문 그래프 표 미리 굽기 — 마을 51곳 · 청크 1268 · 4737ms · 걸음 407(최대 13.2ms) · 그 사이 표 기다림 0 · 칸 A* 0(기동 뒤 배경)
+[hanbando] 🤝 helper → starve 구조 성공(4초 붙들기)
+[hanbando] central save 실패 (td_starve):  — ★[T916] 줄에 남김
+  ✓ ★④ 일단은 일어났다  hp 20
+  ✓ ★★④ 그런데 **극단은 그대로다** — 먹여 주지 않았으니 당연하다(§12 의 요점)  0.06944 HP/게임분 · 남은 시간 288초
+  ✓ ★★④ **다시 눕히는 새 규칙이 코드에 없다** — T44 의 같은 식이 알아서 한다(§12)
+
+⑤ 마을 안 불사 — 죽음은 야생에서만
+  · [상황] 마을 한복판을 찾았다  광산1 (67856,67760)
+[hanbando] ☠️ villager(p_9_villager) 사망 — by fall @ (67856,67760) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ villager 다운 (by fall) — 부활 선택 대기
+[hanbando] diag tick_avg=16.6ms tick_max=54ms sendBuf=0KB | bld=45 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🏘️ villager 마을 안 구제 — 쉼터 이송 대기 · 곳간 한 끼(food 1 · 남은 359)
+[hanbando] central save 실패 (td_villager):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_villager):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_villager):  — ★[T916] 줄에 남김
+  ✓ ★★⑤ **마을 안에선 창이 끝나도 죽지 않는다** — 깨어난다  hp 20
+  ✓ ★★⑤ **짐도 그대로다** — 마을에선 잃지 않는다  wood 5
+  ✓ ★★⑤ 후유증도 없다 — 죽은 게 아니다
+  ✓ ★⑤ 화면이 "마을 사람들이 옮겼다"고 말한다  ["마을 사람들이 당신을 쉼터로 옮겼습니다. 광산1에서 깨어났습니다. 마을 사람이 죽 한 그릇을 먹여 주었습니다."]
+  ✓ ★★⑤ 짐꾸러미가 **안 생긴다**(자명 통과 금지 — 아래 ⑥과 대조군이다)  0개
+  · [상황] [T62] 그 마을에 쉼터가 실제로 서 있다(없으면 아래는 아무것도 안 잰다)  (2094,2094)
+  ✓ ★★⑤-b [T62] **깨어난 자리가 그 마을 쉼터 앞이다** — 문장이 좌표와 맞는다  깨어난 (66928,66992) vs 쉼터 (66928,66992)
+  ✓ ★⑤-b 사다리가 스스로 "쉼터"라고 말한다(도착 지점 폴백이 아니다)  shelter
+
+⑥ 야생 사망 — 짐은 그 자리에, 이력서는 그대로
+  · [상황] 야생 자리를 찾았다(마을 완충 0)  (33848,62872)
+[hanbando] ☠️ wildman(p_10_wildman) 사망 — by mob:wolf @ (33848,62872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ wildman 다운 (by mob:wolf) — 부활 선택 대기
+[hanbando] ⚰️ wildman 사망 @ (33848,62872) — 짐 낙하 · 후유증
+[hanbando] diag tick_avg=16.6ms tick_max=109ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] mob 상태 저장 1건 (txn)
+[hanbando] ⚠️ GC 정지 53ms (kind=1)
+[hanbando] 🗺️ 지형 미리 굽기 — 마을 51곳 · 227229칸 · 10199줄 · 26887ms(기동 뒤 배경 · 한 번에 한 줄)
+[hanbando] 🐂 교역로 A*: 광산1↔임업3 91정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌11 208정점 61ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔농촌5 194정점 16ms (캐시)
+[hanbando] diag tick_avg=11.5ms tick_max=29ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 광산1↔어촌1 297정점 77ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔광산7 389정점 128ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔광산4 644정점 682ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔농촌22 298정점 51ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔광산5 365정점 116ms (캐시)
+[hanbando] ⛏ 광맥 셀 미리 굽기 — 마을 51곳 · 15024줄 · 33422ms(기동 뒤 배경 · 한 번에 한 줄)
+[hanbando] 🐂 교역로 A*: 광산1↔임업2 371정점 51ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔농촌3 436정점 105ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔광산3 742정점 458ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌14 809정점 123ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌3 515정점 168ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔임업6 762정점 136ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔농촌17 438정점 44ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔농촌1 542정점 120ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔농촌16 451정점 32ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌10 648정점 132ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌12 482정점 109ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌2 810정점 147ms (캐시)
+[hanbando] diag tick_avg=9.5ms tick_max=18ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 광산2↔어촌2 126정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌14 138정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌7 133정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔임업6 171정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔광산3 231정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔임업5 266정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌9 313정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔광산4 429정점 45ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌10 349정점 28ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌4 360정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔농촌13 405정점 34ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔농촌14 406정점 26ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔임업3 842정점 274ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔농촌15 420정점 27ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌15 439정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔어촌16 459정점 52ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔농촌6 474정점 54ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔광산2 930정점 152ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔농촌4 491정점 47ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산2↔농촌22 638정점 96ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔임업6 63정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌14 104정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔임업5 121정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌2 111정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔광산4 241정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌10 161정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌7 159정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌9 181정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌4 207정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌15 272정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌14 274정점 9ms (캐시)
+[hanbando] diag tick_avg=4.1ms tick_max=17ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 광산3↔어촌15 295정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌13 273정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌22 450정점 43ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔임업3 654정점 139ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔임업4 305정점 26ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔어촌16 327정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌7 339정점 39ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌5 557정점 65ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌10 147정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌22 358정점 30ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔임업5 234정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌5 459정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔임업3 556정점 75ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔임업6 261정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌4 201정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌14 308정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌16 228정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌9 236정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌15 217정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔임업4 243정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌2 309정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌1 510정점 52ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌15 253정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌17 299정점 29ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌14 275정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌8 295정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌5 109정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔어촌11 131정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔광산5 147정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌22 161정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔임업3 209정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔임업2 194정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔어촌3 221정점 11ms (캐시)
+[hanbando] diag tick_avg=3.1ms tick_max=17ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌1 408정점 107ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌17 304정점 42ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌18 488정점 143ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔광산7 295정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔어촌12 280정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌16 317정점 35ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔어촌5 361정점 91ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌9 396정점 60ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌19 359정점 30ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌10 482정점 110ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔임업1 298정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔임업2 50정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔어촌12 136정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔어촌3 140정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔어촌11 165정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔임업1 154정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌18 338정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌19 215정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌2 166정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔어촌13 221정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌1 365정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌5 253정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌20 215정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔광산6 265정점 25ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔광산7 262정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌10 338정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌22 305정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌9 353정점 40ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌17 275정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌3 262정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌19 65정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔어촌13 113정점 2ms (캐시)
+[hanbando] diag tick_avg=3.9ms tick_max=38ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 광산6↔농촌10 83정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌18 83정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌11 108정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌20 124정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌2 179정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔어촌12 132정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔어촌3 414정점 85ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌1 163정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌9 175정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌12 195정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌21 194정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔임업1 190정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔어촌5 242정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔임업2 243정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌17 271정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔광산6 409정점 42ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔어촌8 325정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔어촌11 184정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌3 122정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔어촌6 211정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔임업2 225정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌5 379정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔임업3 392정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔임업1 326정점 42ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔어촌12 336정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌2 366정점 28ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔어촌3 397정점 24ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌19 415정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌22 453정점 50ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌18 538정점 48ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔어촌13 421정점 24ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌20 415정점 48ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산7↔농촌1 618정점 129ms (캐시)
+[hanbando] diag tick_avg=2.9ms tick_max=19ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 광산7↔농촌21 416정점 116ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔임업6 51정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌7 54정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌14 77정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔임업5 189정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌9 230정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌10 229정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌4 275정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔농촌13 322정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔농촌14 323정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔농촌15 340정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌15 363정점 45ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔어촌16 376정점 39ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔농촌6 391정점 26ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔임업3 722정점 134ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔농촌4 408정점 47ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔농촌7 407정점 49ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌2↔임업4 373정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌2 70정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔어촌12 63정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌20 119정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔임업2 107정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔어촌13 134정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌21 120정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌19 140정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌11 186정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌12 187정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌18 263정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔어촌3 289정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌10 263정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌3 325정점 24ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔어촌11 267정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔농촌1 343정점 25ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업1↔어촌6 365정점 52ms (캐시)
+[hanbando] diag tick_avg=3.0ms tick_max=18ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 임업2↔어촌12 114정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔어촌11 166정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌2 144정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌19 193정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔어촌3 185정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔어촌13 199정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌18 316정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌20 193정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌3 224정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌1 396정점 37ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌5 300정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌21 194정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌10 316정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌11 260정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔어촌6 259정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔농촌5 106정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔농촌22 210정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔어촌11 211정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔임업3 353정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔어촌14 721정점 104ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔임업3 374정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔농촌17 350정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔어촌10 560정점 103ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔임업6 674정점 120ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔농촌16 363정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔어촌3 427정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔농촌1 454정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔임업5 647정점 206ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔임업4 454정점 57ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔어촌3 254정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌9 73정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌18 83정점 1ms (캐시)
+[hanbando] diag tick_avg=3.4ms tick_max=53ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 농촌1↔어촌5 82정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌17 111정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌10 83정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌19 218정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔어촌8 165정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌16 208정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌22 250정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌8 216정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔어촌13 266정점 6ms (캐시)
+[hanbando] central save 실패 (td_wildman):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_wildman):  — ★[T916] 줄에 남김
+[hanbando] 🐂 교역로 A*: 농촌1↔어촌12 287정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌5 357정점 25ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌2 334정점 28ms (캐시)
+  ✓ ★⑥ 창 소진 → 사망 → **게임 시간이 흐른 뒤 깨어난다**  hp 20
+  ✓ ★★⑥ 깨어난 자리는 **죽은 자리가 아니다**(옮겨졌다)  5213px 이동
+  ✓ ★★⑥ **짐이 그 자리에 떨어졌다**  1덩이
+  ✓ ★★⑥ 그리고 **죽은 그 자리**다 — 찾으러 가야 한다  stone
+  ✓ ★★⑥ [T83] 그런데 **몸에도 남았다** — "일부"가 캐논이다(전부가 아니다)  wood 4 · stone 0 · 도구 1개
+  ✓ ★★⑥ [T83] **무거운 것부터** 떨어졌다(남은 것 중 가장 무거운 것 ≤ 떨어진 것 중 가장 가벼운 것)  떨어진 최소 4kg · 남은 최대 3kg
+  ✓ ★★⑥ 짐꾸러미는 **안 사라진다**(§12 디스폰 금지 — `keep` 표)
+  ✓ ★★⑥ **경험치·스킬은 한 톨도 안 잃는다**(§6 "부재해도 안 썩는 것")  {"toolmaking":12.5}
+  ✓ ★★⑥ **후유증 — 며칠은 숨이 덜 붙는다**(스태미나 상한만 눌린다)  남은 3.00일 · 상한 0.55
+  ✓ ★⑥ 그리고 며칠 뒤엔 **완전히 낫는다**
+  ✓ ★★⑥ 후유증 회복이 **연속**이다 — 0.05일 최대 도약 0.0075(계단 금지 §8.3)
+
+⑦ 로그아웃 ≠ 부활
+[hanbando] ☠️ logout(p_11_logout) 사망 — by fall @ (30848,59872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ logout 다운 (by fall) — 부활 선택 대기
+  · [상황] 쓰러진 채다
+  ✓ ★★⑦ **저장본에 쓰러짐이 실린다**(`serializeBody.vital` — T47 이 이미 실어 뒀다)  {"hp":0,"maxHp":100,"isDown":true,"downedAt":1796366993769}
+  ✓ ★★⑦ 그리고 **복원이 그걸 돌려준다** — 다시 들어와도 여전히 쓰러져 있다
+  ✓ ★★⑦ **부수 효과를 숨기지 않는다** — 안 쓰러진 몸도 HP 가 보존된다(공짜 풀피가 사라졌다)  hp 70
+  ✓ ★★⑦ 코드에 `vitals:false` 로 몸을 읽는 자리가 **한 곳도 없다**  0곳
+
+⑧ HP 0 의 뜻이 하나 — 음식(배탈)도 정본 경로로
+  · [상황] 날고기 줄엔 즉시 HP 칸이 없다(켬 세계 — 해는 배탈 지수로)  {"thirst":0,"hunger":30.61}
+  · [상황] 먹을 고기가 정말 상했다(f = 0 — 시든 것이면 독이 줄어 아래가 느려진다)
+  ✓ ★⑧ 먹는 자리에선 안 깎인다 — 잠복(몸에 배탈 지수 P 만 선다)  hp 2 · P 200
+[hanbando] central save 실패 (td_eater):  — ★[T916] 줄에 남김
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌20 284정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌16 94정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌15 94정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌8 94정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌7 96정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌15 134정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌8 128정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌10 155정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌4 155정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌16 178정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌14 184정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌17 191정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌4 210정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌5 209정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌22 250정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌9 197정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔임업5 257정점 35ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌9 276정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌13 276정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌6 278정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌9 63정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌10 154정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌4 110정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔농촌14 156정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔임업6 141정점 3ms (캐시)
+[hanbando] diag tick_avg=1.7ms tick_max=17ms sendBuf=0KB | bld=727 res=96 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 임업5↔농촌15 170정점 22ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌15 189정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔농촌13 155정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌7 136정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌16 209정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔어촌14 206정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔농촌7 237정점 26ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔농촌4 241정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔농촌6 224정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업5↔농촌16 319정점 62ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌18 334정점 34ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌10 334정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌9 242정점 28ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌19 349정점 51ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌17 164정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔어촌5 207정점 24ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔어촌12 270정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔어촌13 355정점 50ms (캐시)
+[hanbando] ☠️ eater(p_13_eater) 사망 — by extreme:sick @ (30848,59872) hp0 배고픔 99 목마름 97
+[hanbando] ☠️ eater 다운 (by extreme:sick) — 부활 선택 대기
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌2 300정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌22 285정점 19ms (캐시)
+  ✓ ★★⑧ 상한 고기를 먹은 몸은 잠복 뒤 **쓰러진다** — 존 틱의 극단 합산기 → 정본 피해 경로(why extreme)  hp 0 · isDown true · 12.6초 · 마지막 why extreme
+  ✓ ★⑧ 자명 통과 금지 — 갓 잡은 날고기는 독 0(즉시 −3 도 · 배탈 칸도 없다)  hp 100 · sick null
+  ✓ ★⑧ 플레이어 HP 에 쓰는 자리가 손에 꼽는다(정본 경로 밖으로 새지 않았다)  1곳
+
+⑨ 구조 게이트 — 창 · 거리
+[hanbando] ☠️ g_a(p_15_g_a) 사망 — by fall @ (30848,59872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ g_a 다운 (by fall) — 부활 선택 대기
+  ✓ ★⑨ **멀면 못 업는다** — 거절 사유가 거리라고 말한다  ["400px 떨어져 있습니다. 80px 안에서 R을 누르십시오."]
+  ✓ ★⑨ 가까우면 업힌다
+  ✓ ★★⑨ **같은 키가 내려놓기다**(상태 토글 · 새 동사 0)
+  ✓ ★★⑨ **창이 지나면 못 업는다**  ["구조 가능 시간이 지났습니다"]
+
+⑩ "고르는 부활"은 없다 — 포기도 값을 치른다
+[hanbando] ☠️ quitter(p_17_quitter) 사망 — by fall @ (33848,62872) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ quitter 다운 (by fall) — 부활 선택 대기
+[hanbando] ⚰️ quitter 사망 @ (33848,62872) — 짐 낙하 · 후유증
+  ✓ ★★⑩ 포기해도 **즉시 부활이 아니다** — 값을 치르고 시간이 흐른다
+  ✓ ★★⑩ 야생에서 포기하면 **짐도 떨어진다**(창 소진과 같은 값)  1덩이 · 몸에 2개 남음
+[hanbando] central save 실패 (td_eater2):  — ★[T916] 줄에 남김
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌20 349정점 58ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌16 261정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌5 326정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔어촌8 266정점 27ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔어촌14 68정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔어촌7 99정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔어촌9 201정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔어촌10 181정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔어촌4 227정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌14 294정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌13 293정점 32ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌15 292정점 27ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔어촌15 315정점 30ms (캐시)
+[hanbando] diag tick_avg=3.5ms tick_max=18ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 임업6↔어촌16 347정점 35ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔임업6 325정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌6 362정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌7 359정점 22ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌22 470정점 38ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌20 58정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔어촌12 44정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔어촌13 73정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌19 120정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌21 104정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌11 125정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌12 126정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌18 254정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌10 254정점 24ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌9 346정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌2 310정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔어촌11 307정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔어촌5 413정점 40ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔농촌3 365정점 29ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔어촌6 92정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔어촌11 231정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔어촌12 335정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌3 342정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌20 414정점 44ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌21 415정점 44ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌5 426정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔어촌13 420정점 42ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌19 414정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔농촌3 439정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌3 396정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌18 537정점 69ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌11 481정점 52ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔농촌3 464정점 49ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌9 50정점 1ms (캐시)
+[hanbando] diag tick_avg=3.0ms tick_max=17ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌10 57정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌14 89정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌15 68정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌15 91정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌16 125정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌7 135정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌13 133정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌4 157정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌6 157정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌16 246정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌7 230정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌8 246정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌14 292정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔어촌16 36정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌6 80정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌14 88정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔어촌15 79정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌7 127정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌13 94정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌15 119정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔어촌9 181정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔어촌10 216정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌8 295정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌16 301정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔어촌8 329정점 48ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌4 359정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업6↔농촌4 379정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌4 329정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔어촌7 361정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌4↔농촌17 398정점 37ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔농촌22 113정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔어촌11 198정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔농촌17 253정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔농촌16 266정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔농촌18 437정점 34ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔어촌5 310정점 21ms (캐시)
+[hanbando] diag tick_avg=1.7ms tick_max=17ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 농촌5↔농촌9 345정점 32ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔농촌8 320정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔어촌10 463정점 67ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔농촌5 357정점 28ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌17 64정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌9 70정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔어촌8 86정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌8 137정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌16 140정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌10 162정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌18 162정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌22 203정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌19 297정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌7 302정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌15 300정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔어촌5 318정점 27ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔어촌13 345정점 24ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔어촌12 365정점 26ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔어촌11 320정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔어촌6 297정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔어촌12 373정점 36ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌2↔어촌6 406정점 44ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔농촌21 461정점 55ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔농촌20 456정점 52ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔어촌6 431정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔어촌13 460정점 54ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔농촌19 452정점 49ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산1↔어촌6 525정점 73ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔농촌12 528정점 54ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌6↔농촌11 524정점 69ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔어촌6 515정점 27ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔어촌6 431정점 22ms (캐시)
+[hanbando] diag tick_avg=3.4ms tick_max=17ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 어촌6↔농촌18 572정점 76ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산6↔어촌6 502정점 70ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔어촌14 125정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔어촌9 183정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔어촌10 254정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔농촌13 275정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔농촌14 276정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌7 334정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔어촌15 309정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔농촌15 290정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔농촌6 344정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔어촌16 329정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌7↔농촌7 357정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌7 377정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업3↔어촌7 747정점 134ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌8 46정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌16 98정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌17 105정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌9 153정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌7 220정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌22 241정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌15 219정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌10 245정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌18 245정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔어촌15 259정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔어촌16 303정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔어촌10 280정점 23ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔어촌8 280정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌14 309정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔어촌10 92정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔농촌14 96정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔농촌13 95정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔어촌15 129정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔농촌15 110정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔어촌16 149정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔농촌6 164정점 0ms (캐시)
+[hanbando] diag tick_avg=2.1ms tick_max=16ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 어촌9↔농촌7 177정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔어촌14 266정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌9↔농촌16 288정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌15 122정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔어촌15 145정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌14 131정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌7 189정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔어촌16 184정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌13 175정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌16 232정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌22 356정점 40ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔어촌14 246정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌6 199정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔어촌12 277정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔어촌11 295정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔농촌22 302정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔농촌18 479정점 42ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔어촌11 520정점 94ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔농촌19 356정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔어촌13 362정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔농촌17 431정점 71ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌11 648정점 117ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔어촌13 88정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌19 82정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌20 99정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌18 205정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌11 152정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌21 145정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌10 205정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌12 167정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌9 297정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌12↔농촌17 396정점 64ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌20 49정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌19 51정점 0ms (캐시)
+[hanbando] diag tick_avg=2.8ms tick_max=17ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌11 76정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌21 138정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌18 186정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌12 139정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌10 186정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌9 278정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌13↔농촌17 374정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔어촌13 365정점 22ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌14↔농촌14 359정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌14↔농촌15 357정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌14↔농촌13 358정점 22ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌14↔어촌15 380정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌14↔농촌22 517정점 54ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌5↔어촌14 624정점 85ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌14↔어촌16 412정점 12ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업4↔어촌14 390정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌15 43정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔어촌16 47정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌14 53정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌7 77정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌13 145정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌6 147정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌16 225정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌8 225정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌22 381정점 40ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌15↔농촌17 322정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔농촌13 77정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔어촌16 104정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔농촌14 97정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔농촌7 203정점 11ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔농촌15 187정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산3↔농촌6 342정점 25ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔농촌8 371정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌6↔농촌16 369정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌6 405정점 16ms (캐시)
+[hanbando] diag tick_avg=2.0ms tick_max=16ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 광산4↔농촌6 343정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌14 56정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌7 121정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌15 87정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌13 102정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌8 269정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌16 269정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔어촌16 297정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌16↔농촌17 366정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌15 70정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌14 127정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌8 187정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌13 219정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌16 187정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌17 284정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌7 284정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌7↔농촌22 343정점 35ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌16 70정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌17 119정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌9 204정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌15 185정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌22 213정점 16ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌8 280정점 29ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌8 246정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌10 296정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌14 275정점 13ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌18 296정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌10 95정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌17 99정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌18 95정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌16 207정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌19 230정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌22 238정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌11 280정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌20 296정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌18 70정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌19 138정점 6ms (캐시)
+[hanbando] diag tick_avg=1.7ms tick_max=20ms sendBuf=0KB | bld=3 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌11 188정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌17 191정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌20 204정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌12 275정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌10↔농촌21 274정점 6ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌11↔농촌20 70정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌11↔농촌12 90정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌11↔농촌21 89정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌11↔농촌19 122정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌11↔농촌18 188정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌11 416정점 61ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌11 268정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌11 282정점 19ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌11 347정점 3ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌11↔농촌17 376정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌11 426정점 41ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌8↔농촌11 430정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌12↔농촌21 70정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌12↔농촌20 93정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌12↔농촌19 185정점 5ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌12↔농촌18 275정점 17ms (캐시)
+[hanbando] 🐂 교역로 A*: 임업2↔농촌12 261정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌12 417정점 71ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌12 283정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌12 355정점 18ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌12 367정점 9ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌12 434정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌12↔농촌17 463정점 33ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌12 427정점 31ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌3↔농촌12 482정점 52ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌13↔농촌14 95정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌13↔농촌15 185정점 4ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산4↔농촌13 319정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌13↔농촌16 367정점 5ms (캐시)
+[hanbando] central save 실패 (td_quitter):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_quitter):  — ★[T916] 줄에 남김
+[hanbando] 🐂 교역로 A*: 농촌8↔농촌13 367정점 13ms (캐시)
+  ✓ ★⑩ 그리고 깨어난다  hp 20
+
+⑫ 외침 — 야생에서만 · 반경 · 주기 · 결정론
+  · [상황] 야생 자리를 찾았다(완충 0 **그리고** 마을 중심에서 먼 곳 — 두 증인)  (4000,4000) · 안전거리 2515px
+  ✓ ★★⑫-T110 반경 = `MOVE_SPEED × RESCUE_WINDOW × HEAR_FRAC` (새 수는 HEAR_FRAC 하나)  48px = 64 × 3 × 0.25
+  ✓ ★★⑫-T110 ★창을 3초로 줄인 이 하네스에선 반경도 48px 이다 — **창을 줄이면 소리도 준다**  창 3000ms → 48px
+  ✓ ★★⑫-T110 ★`HEAR_FRAC` 를 반으로 하면 반경이 반이다 — 반경이 **식에서 나온다**(T56 은 손으로 적은 수였다)  48 → 24 → 48
+  ✓ ★⑫-T110 되돌림 — `DOWN_SHOUT_RANGE_PX=9600` 이면 T56 판(300걸음)이 그대로 선다  9600 → 48
+[hanbando] ☠️ shout_a(p_18_shout_a) 사망 — by fall @ (4000,4000) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ shout_a 다운 (by fall) — 부활 선택 대기
+  · [상황] 쓰러졌다
+  ✓ ★★⑫ 쓰러진 **그 순간** 반경 안 사람이 듣는다 — `damagePlayer` 가 부른다(훅 검사)  ["shout_a이(가) 쓰러졌습니다. 해 지는 쪽 45걸음 거리입니다."]
+  ✓ ★★⑫ 반경 밖은 **못 듣는다** — 소리에는 끝이 있다  2880px 밖 · 0건
+  ✓ ★★⑫ 거리는 **걸음으로** 말한다(§60 · 화면에 px 를 흘리지 않는다)  shout_a이(가) 쓰러졌습니다. 해 지는 쪽 45걸음 거리입니다.
+  ✓ ★★⑫ 방위는 **촌장과 같은 어휘**다(온보딩 `dirWord` 정본 · 사본 0)  shout_a이(가) 쓰러졌습니다. 해 지는 쪽 45걸음 거리입니다.
+  ✓ ★★⑫ **주사위 0** — 같은 자리·같은 사람이면 글자까지 같다  1명 · "shout_a이(가) 쓰러졌습니다. 해 지는 쪽 45걸음 거리입니다."
+  ✓ ★⑫ 1걸음 = 1셀 = 32px — 새 환산을 안 만들었다  7걸음
+  ✓ ★★⑫ 돌연변이 — 반경 0 이면 **아무도 못 듣는다**(판정이 ✗ 를 낼 수 있다)  0명
+  · [상황] 마을 한복판을 찾았다  광산1
+[hanbando] ☠️ v_down(p_21_v_down) 사망 — by fall @ (67856,67760) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ v_down 다운 (by fall) — 부활 선택 대기
+  · [상황] 마을 안에서 쓰러졌다
+  ✓ ★★⑫ **마을 안에서는 안 외친다** — 마을 사람이 옮기는 자리다(§12)
+[hanbando] ☠️ v_down(p_21_v_down) 사망 — by fall @ (4000,4000) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ v_down 다운 (by fall) — 부활 선택 대기
+  ✓ ★★⑫ 자명 통과 금지 — **같은 두 사람이 야생에 서면 들린다**
+
+⑬ 구조 동사 둘 — /먹이기 · /물
+[hanbando] ☠️ eat_a(p_23_eat_a) 사망 — by extreme:hunger @ (30848,59872) hp0 배고픔 0 목마름 50
+[hanbando] ☠️ eat_a 다운 (by extreme:hunger) — 부활 선택 대기
+  · [상황] 쓰러졌다
+  · [상황] 산딸기가 정말 허기를 채우는 표다  +5.1
+  ✓ ★⑬ `/먹이기` 는 채팅 명령이다 — 클라 코드 0(T11 선례)
+  ✓ ★★⑬ **받는 사람의 허기가 찬다**  0 → 5
+  ✓ ★★⑬ **주는 사람은 안 먹는다** — 대상 인자가 실제로 갈린다  100
+  ✓ ★★⑬ **주는 사람 인벤에서 빠진다**(원장 정합)  berry 2
+  ✓ ★⑬ 받는 사람 인벤은 안 늘어난다(먹인 것이지 준 것이 아니다)
+  ✓ ★⑬ "섭취했다"는 **받는 사람**의 말이다  ["베리을(를) 먹었습니다(허기 +5)"]
+  ✓ ★⑬ 먹여 준 쪽은 제 문장을 듣는다  ["eat_a에게 베리을(를) 먹였습니다(배고픔 0에서 5)."]
+  ✓ ★★⑬ 돌연변이 — 대상 인자를 빼면 **먹는 사람이 바뀐다**(판정이 자명 통과가 아니다)  주는이 50→55 · 받는이 5 그대로
+  ✓ ★⑬ 멀면 못 먹인다 — 거절 사유를 말한다  곁에 쓰러진 사람이 없습니다. 쓰러진 사람 바로 옆에서 하십시오.
+  · [상황] 민물 옆자리를 찾았다  (2000,19500)
+  · [상황] 바다만 옆에 있는 자리를 찾았다  (2000,126500)
+[hanbando] ☠️ thirst_a(p_26_thirst_a) 사망 — by extreme:thirst @ (2040,19500) hp0 배고픔 100 목마름 5
+[hanbando] ☠️ thirst_a 다운 (by extreme:thirst) — 부활 선택 대기
+  · [상황] 쓰러졌다
+  ✓ ★★⑬ 그릇이 없으면 물가에서 **손으로 떠 먹인다**  5 → 40
+  ✓ ★⑬ 손으로 뜬 회복량은 **정본 한 모금**이다(새 수를 안 만들었다)  +35
+  · [상황] 물가가 **아닌** 자리다(그릇 갈래만 남는다)
+[hanbando] ☠️ carry_a(p_27_carry_a) 사망 — by extreme:thirst @ (30848,59872) hp0 배고픔 100 목마름 5
+[hanbando] ☠️ carry_a 다운 (by extreme:thirst) — 부활 선택 대기
+  · [상황] 쓰러졌다
+  ✓ ★★⑬ **들고 온 민물로 먹인다** — 물가가 아니어도 된다(T54 그릇 일반화)  5 → 35
+  ✓ ★★⑬ 물은 **준 사람 인벤에서** 빠진다  민물 1
+  ✓ ★★⑬ 그리고 **빈 병은 준 사람 손에 남는다** — 먹인 것이지 준 게 아니다(T54 `returns` 계약)  준이 1 · 받은이 0
+[hanbando] ☠️ salt_a(p_30_salt_a) 사망 — by extreme:thirst @ (2040,126500) hp0 배고픔 100 목마름 5
+[hanbando] ☠️ salt_a 다운 (by extreme:thirst) — 부활 선택 대기
+  · [상황] 바닷가에서 쓰러졌다
+  ✓ ★★⑬ **짠물은 못 먹인다** — T4 의 그 판정을 다시 부른다  목마름 5 그대로
+  ✓ ★⑬ 그리고 **왜 안 되는지** 말한다("물이 없다"가 아니라 "짠물이다")  짠물입니다. 먹이면 목이 더 마를 뿐입니다. 강이나 호수, 샘으로 업고 가십시오.
+  ✓ ★★⑬ 물이냐 짠물이냐는 **정본 술어 둘**이 가른다(표를 새로 안 들었다)
+
+⑬-나 먹이고 일으키면 유지 · 안 먹이면 재도 (T43 ④의 짝)
+[hanbando] ☠️ fed_a(p_31_fed_a) 사망 — by extreme:hunger+thirst @ (30848,59872) hp0 배고픔 0 목마름 0
+[hanbando] ☠️ fed_a 다운 (by extreme:hunger+thirst) — 부활 선택 대기
+  · [상황] 먹인 갈래 — 쓰러졌다
+  · [상황] 먹여서 극단을 벗어났다  허기 20 · 목마름 16
+[hanbando] diag tick_avg=2.2ms tick_max=17ms sendBuf=0KB | bld=727 res=96 npc=408/act0 mob=299 claims=0
+[hanbando] central save 실패 (td_give_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_eat_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_give_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_thirst_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_carry_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_carry_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_a):  — ★[T916] 줄에 남김
+[hanbando] 🐂 교역로 A*: 농촌14↔농촌15 93정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌14↔농촌16 275정점 2ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌15↔농촌16 185정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌15↔농촌22 341정점 34ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌15↔농촌17 282정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌16↔농촌17 100정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌16↔농촌22 159정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌16↔농촌18 288정점 8ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌17↔농촌22 146정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌17↔농촌18 191정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌17↔농촌19 326정점 38ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌10↔농촌17 297정점 10ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌18↔농촌19 138정점 7ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌18↔농촌20 204정점 10ms (캐시)
+[hanbando] 🤝 fed_b → fed_a 구조 성공(4초 붙들기)
+[hanbando] central save 실패 (td_fed_a):  — ★[T916] 줄에 남김
+[hanbando] 🐂 교역로 A*: 농촌18↔농촌22 330정점 20ms (캐시)
+  · [상황] 일으켰다  hp 20
+[hanbando] 🐂 교역로 A*: 농촌18↔농촌21 274정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌19↔농촌20 96정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌19↔농촌21 185정점 1ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌20↔농촌21 92정점 0ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌5↔농촌20 363정점 33ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌20 359정점 21ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌17↔농촌20 392정점 34ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔농촌20 356정점 27ms (캐시)
+[hanbando] 🐂 교역로 A*: 광산5↔농촌21 236정점 14ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌3↔농촌21 370정점 70ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌1↔농촌21 354정점 20ms (캐시)
+[hanbando] 🐂 교역로 A*: 농촌9↔농촌21 366정점 15ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌11↔농촌21 357정점 28ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌1↔농촌21 380정점 26ms (캐시)
+[hanbando] 🐂 교역로 A*: 어촌4↔농촌22 402정점 53ms (캐시)
+[hanbando] 🐂 교역로 선계산 완료 — 594쌍(경계에서 팔 길이 그만큼 줄었다)
+[hanbando] diag tick_avg=2.6ms tick_max=17ms sendBuf=0KB | bld=727 res=96 npc=408/act0 mob=299 claims=0
+[hanbando] central save 실패 (td_fed_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_fed_a):  — ★[T916] 줄에 남김
+[hanbando] diag tick_avg=0.9ms tick_max=27ms sendBuf=0KB | bld=727 res=96 npc=408/act0 mob=299 claims=0
+  ✓ ★★⑬ **먹이고 일으키면 안 눕는다** — 감소율 0 이고 HP 는 오히려 찬다  rate 0 · HP 20 → 45
+[hanbando] ☠️ unfed_a(p_33_unfed_a) 사망 — by extreme:hunger+thirst @ (30848,59872) hp0 배고픔 0 목마름 0
+[hanbando] ☠️ unfed_a 다운 (by extreme:hunger+thirst) — 부활 선택 대기
+  · [상황] 안 먹인 갈래 — 쓰러졌다
+[hanbando] 🤝 unfed_b → unfed_a 구조 성공(4초 붙들기)
+[hanbando] central save 실패 (td_unfed_a):  — ★[T916] 줄에 남김
+  · [상황] 일으켰다  hp 20
+[hanbando] diag tick_avg=0.9ms tick_max=4ms sendBuf=0KB | bld=727 res=96 npc=408/act0 mob=299 claims=0
+[hanbando] central save 실패 (td_unfed_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_unfed_b):  — ★[T916] 줄에 남김
+[hanbando] diag tick_avg=0.9ms tick_max=5ms sendBuf=0KB | bld=727 res=96 npc=408/act0 mob=299 claims=0
+  ✓ ★★⑬ **안 먹이고 일으키면 도로 깎인다** — 대조군(새 규칙 0 · T44 식이 한다)  rate 0.06944 HP/게임분 · HP 20 → 19.00 (14초에 1HP · 남은 시간 5분)
+  ✓ ★⑬ 후유증이 없으면 **null 이다**(0 을 보내면 없는 말을 하게 된다)
+  ✓ ★★⑬ 죽고 나면 **화면 재료에 실린다** — 값은 몸의 정본과 같은 수다(사본 0)  {"days":3,"cap":0.55}
+
+⑪ 대리 지표 — 시나리오별 시간
+     극단 → HP 0 → 창 → 사망까지(실시간 · 채택값 기준):
+       갈증만          HP0 까지 36.0분 + 구조 창 3분 + 깨어남 2분  ⇒ 쓰러짐부터 깨어남까지 5분
+       허기+갈증        HP0 까지 24.0분 + 구조 창 3분 + 깨어남 2분  ⇒ 쓰러짐부터 깨어남까지 5분
+       한겨울 밤 셋      HP0 까지 4.8분 + 구조 창 3분 + 깨어남 2분  ⇒ 쓰러짐부터 깨어남까지 5분
+     후유증 회복 — 죽은 날 상한 0.55 → 3 게임일에 걸쳐 1 로(연속)
+
+⑭ [T83] 짐은 **절반**만 떨어진다 — kg 기준 · 무거운 것부터
+     | 표본 | 개체 | 총 kg | frac 0 | frac 0.5 | frac 1 | 첫 낙하 |
+     |---|---|---|---|---|---|---|
+     | 빈손 | 0 | 0 | 0개 | **0개 · 0kg** | 0개 | — |
+     | 중간 | 21 | 40.2 | 0개 | **6개 · 22kg** | 21개 | wood(3kg) |
+     | 과적 | 89 | 145.9 | 0개 | **21개 · 75kg** | 89개 | wood(3kg) |
+  ✓ ★★⑭ⓐ 떨어진 kg 이 **절반에 닿되 한 개 이상 넘지 않는다**(개체 단위 — 반 개는 없다)
+  ✓ ★★⑭ⓐ **무거운 것부터** — 고른 것의 최소 kg ≥ 안 고른 것의 최대 kg
+  ✓ ★★⑭ⓐ 손잡이가 **양 끝에서 정확하다** — 0 이면 0개 · 1 이면 전부(= 종전 · 대조군)
+  ✓ ★★자명 통과 금지 — 절반이 **0도 전부도 아니다**(양 끝이면 위 검사들이 공짜다)  6/21개
+  ✓ ★★⑭ⓓ **선별을 "전부"로 바꾸면 ⓐ 가 빨강이다** — 절반 판정이 실제로 무언가를 지키고 있다  전부 40.2kg vs 절반 상한 24.1kg
+  ✓ ★★⑭ 도구는 **내구도까지** 실려 떨어진다(정본 낙하 경로 무변)  내구 37/60
+  ✓ ★⑭ 그리고 몸에서 빠졌다(도구 하나뿐이면 그 하나가 절반이다)
+  ✓ ★★⑭ 개체 kg 원장이 실린다(줍고 나면 같은 무게로 돌아온다)  [{"kg":5.5,"d":0}]
+  ✓ ★★⑭ 그리고 떨어진 것이 **무거운 그 개체**다(5.5kg — 3kg 표준이 아니다)  5.5
+  ✓ ★⑭ 가벼운 한 개는 몸에 남았다  wood 1
+  ✓ ★★⑭ **지게는 후보에 아예 없다** — `equipSlots.back` 의 입은 장비다(바닥템이 장비 인스턴스를 못 싣는다 · T43 회부)  후보 4개 · 전부 stone
+  ✓ ★전제 — 지게를 실제로 지고 있다(안 지고 있으면 위가 자명하다)  상한 42kg
+
+⑮ [T83] 순서 — 길드 > 개인 > 처음 고른 마을
+[hanbando] 🛖 공용 쉼터 백필 — 50곳에 세웠다 (남은 후보 0)
+  · [상황] [켬] 마을 하나의 사람으로 앉아 그 마을 땅에 개인 사유지를 세웠다  광산1
+  · [상황] 길드와 개인이 **둘 다 목록에 있다**(하나만 있으면 순서 검사가 자명하다)  guild,personal,personal,personal,personal,personal,personal,personal,personal,personal
+  ✓ ★★⑮ⓑ 둘 다 있으면 **길드가 먼저**다(캐논: 길드 사유지 또는 개인 사유지)  guild,personal,personal,personal,personal,personal,personal,personal,personal,personal
+  ✓ ★★⑮ⓓ **옛 순서(개인 먼저)로 정렬하면 첫 자리가 달라진다** — 이 검사가 순서를 실제로 지킨다  옛 첫 자리 personal vs 지금 guild
+  · [상황] [켬] 개인 사유지를 세웠다(그 마을 땅)  광산1
+  · [상황] 길드 사유지가 목록에 없다  personal,personal,personal,personal,personal,personal,personal,personal,personal
+  ✓ ★★⑮ⓑ 개인만 있으면 **개인**이다  personal,personal,personal,personal,personal,personal,personal,personal,personal
+  · [상황] 쉼터가 선 마을이 둘 이상이다  51/51곳
+  · [상황] 먼 마을을 골랐다  광산1 ↔ 농촌6 (2745셀)
+  · [상황] 온보딩 정본이 "처음 고른 마을"을 안다  start_vid=34
+  ✓ ★★⑮ⓑ 사유지가 없으면 **처음 고른 마을**이다  start vid=34 (농촌6)
+  ✓ ★★자명 통과 금지 — **가장 가까운 마을은 다른 곳이다**(같으면 위 검사가 공짜다)  가장 가까운 1 vs 처음 고른 34
+  ✓ ★★⑮ⓒ 그 자리는 **그 마을 쉼터의 문간**이다(좌표를 짓지 않고 `shelterOf` 를 부른다)  (5488,6960)
+
+⑯ [T83] 칸 — 벽 안이나 물 위에서 눈뜨지 않는다
+  · [상황] 움집 **행이 메모리에 있는** 쉼터가 있다(청크가 꺼져 있으면 문간 대신 근처 칸으로 내려간다 — 안전한 축소)  광산2 · 메모리 렉트 52개
+  ✓ ★★⑯ⓒ 문간 문법이 **`villages.shelterOf` 와 같은 칸**을 낸다(문 자리를 상수로 안 적었다)  (63216,7280) vs 정본 (63216,7280)
+  ✓ ★⑯ⓒ 그리고 그 칸은 **설 수 있다**
+  ✓ ★★⑯ⓒ 움집이 있으면 `wakeCellOf` 가 **문간**을 고른다  door (63216,7280)
+  · [상황] 중심이 **실제로 막힌** 자리를 찾았다(물이나 바위)  (28848,59872)
+  ✓ ★전제 — 게임이 그 자리를 "막혔다"고 답한다
+  ✓ ★★⑯ⓒ 움집이 없고 중심이 막혔으면 **가장 가까운 설 수 있는 칸**으로 내린다  near (29045,60034) — 256px
+  ✓ ★⑯ⓒ 실제로 **움직였다**(막힌 자리를 그대로 주지 않는다)
+  ✓ ★★⑯ 마을 안 이송(shelter·arrive·center)은 **한 글자도 안 바뀐다**(T83 규칙 셋 밖)
+
+⑰ [T88] 멀리서 죽으면 오래 걸린다 — 지연 = 종전 + 걷는 시간
+  · [상황] 스위치가 켜져 있다(꺼져 있으면 아래가 전부 종전 값이다)  true
+  ✓ ★★⑰ 거리 0 이면 **종전 그대로**다(하한이 공짜로 선다 · 하위 호환)  2 = 2
+  ✓ ★★⑰ 가까이(200px)서 죽으면 **붙는 몫이 걷는 시간뿐**이다 — 운영값 120 게임분 기준 +2.6%  +3.1 게임분 (T83 표 최소 거리 344px = +5.4)
+  ✓ ★★⑰ 먼 곳(5,000px)에서 죽으면 지연이 **걷는 시간보다 길다** — 죽어서 가는 게 이득이 아니다  지연 80.1 > 걷기 78.1 게임분
+  ✓ ★⑰ 식이 **종전 + 거리÷MOVE_SPEED** 하나다(새 계수 0 — 두 항 다 정본이다)  2 + 78.1 = 80.1
+  ✓ ★★자명 통과 금지 — 거리가 실제로 지연을 움직인다  5.1 → 80.1
+  ✓ ★★⑰ 200~12,000px 전 구간에서 **죽는 게 빠른 자리가 없다**  119개 중 0개
+  ✓ ★⑰ 자리를 모르면 종전 고정으로 떨어진다(지어내지 않는다)
+
+⑱ [T88] 마을 사람이 곳간에서 한 끼를 먹인다 — 반복이 끊긴다
+  · [상황] 스위치가 켜져 있다  true
+  · [상황] 쉼터가 선 마을이 둘 이상이다  51곳
+     극단 문턱(T44 표에서 유도): 허기 > 11.0 · 갈증 > 12.2
+  · [상황] 그 마을 곳간에 food 가 있다  359.0단위
+  · [상황] ★검사 상황 — 이 몸은 실제로 극단이다(안 그러면 아래가 자명하다)  0.06944 HP/게임분 ⇒ HP 20 에서 4.8분 뒤 재쓰러짐(T83 §4 의 그 수)
+[hanbando] ☠️ starving(p_46_starving) 사망 — by extreme:hunger+thirst @ (66928,66992) hp0 배고픔 0 목마름 0
+[hanbando] ☠️ starving 다운 (by extreme:hunger+thirst) — 부활 선택 대기
+[hanbando] 🏘️ starving 마을 안 구제 — 쉼터 이송 대기 · 곳간 한 끼(food 1 · 남은 358)
+  ✓ ★★⑱ 곳간에서 **정확히 1단위**가 나갔다(원장 대조 — 인출 정본이 실제로 돌았다)  359.000 → 358.000 (차 1.0000)
+  ✓ ★★⑱ 그리고 **먹었다** — 인벤에 남지 않았다(꺼내 놓기만 한 게 아니다)  food 0
+  ✓ ★★⑱ 깨어날 몸의 허기·갈증이 **극단 밖**이다(문턱은 T44 표에서 유도 — 리터럴 0)  허기 49.963800000000006 · 갈증 13
+  ✓ ★★★⑱ **반복이 끊겼다** — 극단 감소율이 0 이다(T83 §4 의 "4.8분 뒤 재쓰러짐"이 사라졌다)  0.06944 → 0.00000 HP/게임분
+  ✓ ★⑱ 여전히 **마을 안 구제**다(죽음이 아니다)
+  ✓ ★★⑱ 마을 안 이송 지연은 **종전 고정**이다(옮겨 주는 것이지 걸어가는 게 아니다 · T88 ① 밖)  2 ≈ 2 게임분
+  ✓ ★⑱ 화면이 무슨 일이 났는지 말한다  났습니다. 마을 사람이 죽 한 그릇을 먹여 주었습니다.
+  ✓ ★★⑱ⓓ **인출 줄을 빼면 곳간이 안 줄고 → 위 검사가 빨강이다**(먹임만으로는 통과 못 한다)  곳간 360.000 → 360.000 (차 0 · 위 검사는 1 을 요구한다)
+  ✓ ★전제 — 그런데 먹기는 먹었다(몸만 보면 구별이 안 된다 — 그래서 곳간을 본다)  허기 50
+  · [상황] 그 마을 곳간이 **정말로** 비었다(식량 등가 0 — econ 정본이 그렇게 답한다)  0
+[hanbando] ☠️ nofood(p_48_nofood) 사망 — by extreme:hunger+thirst @ (45552,24368) hp0 배고픔 0 목마름 0
+[hanbando] ☠️ nofood 다운 (by extreme:hunger+thirst) — 부활 선택 대기
+[hanbando] 🏘️→⚰️ nofood 마을 곳간 비어 구제 실패 — 야생과 같은 값
+[hanbando] ⚰️ nofood 사망 @ (45552,24368) — 짐 낙하 · 후유증
+  ✓ ★★⑱ 곳간이 비면 마을 안이어도 **죽음이다**(굶는 마을은 사람을 못 살린다 · 캐논 정합)
+  ✓ ★★⑱ 그리고 **야생과 같은 값**을 치른다 — 짐이 떨어졌다  2덩이
+  ✓ ★⑱ 후유증도 같이 온다(사망 갈래를 그대로 탄다)
+
+⑲ [T88] 스위치를 끄면 **T83 판**으로 돌아간다
+  ✓ ★★⑲ `T88_WAKE_DIST=0` → 5,000px 에서도 **종전 고정 지연**이다(T83 판)  2 = 2
+  ✓ ★★⑲ 그리고 **되돌아온다** — 끄고 켠 뒤에도 켠 판의 수가 그대로다  80.125 → 2 → 80.125
+[hanbando] ☠️ offmeal(p_49_offmeal) 사망 — by extreme:hunger+thirst @ (41136,41776) hp0 배고픔 0 목마름 0
+[hanbando] ☠️ offmeal 다운 (by extreme:hunger+thirst) — 부활 선택 대기
+[hanbando] 🏘️ offmeal 마을 안 구제 — 쉼터 이송 대기
+  ✓ ★★⑲ `T88_MEAL=0` → 곳간이 **한 톨도 안 줄었다**(인출이 아예 안 돈다)  360.000 → 360.000
+  ✓ ★★⑲ 그리고 몸도 **종전 그대로** — 극단인 채로 구제된다(= T83 §4 가 재현한 그 반복)  허기 0 · 갈증 0 · 감소율 0.06944
+  ✓ ★⑲ 그래도 마을 안 구제 자체는 종전대로 선다(스위치가 사슬을 안 끊는다)
+  ✓ ★전제 — 스위치를 도로 켜 두었다(뒤 검사가 끈 판에서 돌면 안 된다)
+
+⑳ [T121] 꺼진 청크의 문간 — 멀리서 죽어도 내 문 앞
+  · [상황] **DB 엔 있는데 메모리엔 없는** 움집이 있다(= 꺼진 청크 · 이게 이 카드의 상황이다)  꺼진 움집 101개 / DB 전체 153 · 메모리 52
+  · [상황] 메모리에 **있는** 움집도 하나 있다(활성 대조군)  965,1875,970,1878
+  ✓ ★★⑳ⓐ 전제 — 그 움집은 지금 **메모리에 한 행도 없다**(있으면 아래가 자명 통과다)  2129,2103,2134,2106
+  ✓ ★★⑳ⓑ **대조군(옛 코드 = 메모리 행만)은 문을 못 찾는다** — T83 판이 조용히 축소되던 그 자리  null
+  ✓ ★★⑳ⓑ2 **지금은 그 움집의 문간을 찾는다** — DB 정본이 답한다(청크는 안 켠다)  (68208,67440) 렉트 2129,2103,2134,2106
+  ✓ ★★⑳ⓑ3 그 칸은 **남벽 행에서 벽이 빠진 칸**이다(문법이 아니라 그 움집의 제 행으로 확인)  칸 (2131,2107) · 그 움집 벽 17칸
+  ✓ ★⑳ⓑ4 자명 통과 금지 — 그 남벽 행에 **벽이 실제로 서 있다**(전부 비었으면 아무 칸이나 문이 된다)  벽 17칸
+  ✓ ★★⑳ⓑ5 그래서 `wakeCellOf` 의 `cellKind` 가 **`door`** 다(옛: `near`/`center`)  door (68208,67440)
+  ✓ ★★⑳ⓑ6 **메모리에 있는 움집은 답이 안 바뀐다**(메모리가 이긴다 · 판정 함수가 하나라서)  (30960,60144) = (30960,60144)
+  ✓ ★★⑳ⓒ 문간을 물어도 **청크가 안 켜진다**(메모리 건물 수 불변 · 그 움집은 여전히 메모리 밖)  2827 → 2827
+  ✓ ⑳ⓒ2 전제 — `_hutDoorRows` 본문을 통째로 집었다  19줄
+  ✓ ★★⑳ⓒ3 그 함수는 **청크를 켜는 문을 아예 안 부른다**(소스 계약)
+  ✓ ★★⑳ⓒ4 DB 문은 **실체화가 쓰는 그것**이다(`db.getBuildingsInRect` · 사본 0)
+  ✓ ★⑳ⓒ5 밭 승격은 **안 부른다** — 그건 DB 쓰기를 하는 문이고 문간과 무관하다
+  ✓ ★★⑳ⓒ6 판정은 **하나**다 — `_hutDoorNear` 가 행을 모아 그 함수 하나에 넘긴다(사본 0)
+  · [상황] 움집이 **하나도 없는** 빈 자리를 찾았다(그래야 사다리 아래 칸을 잰다)  (71224,64360)
+  ✓ ★★⑳ⓓ 움집이 없으면 **종전 ②/③ 그대로**다(사다리 순서 무변)  center
+  ✓ ★★⑳ⓔ `nearestVillageWake` 갈래(shelter·arrive·center)는 **한 글자도 안 바뀐다**
+  ✓ ★⑳ⓕ 렉트 질의 1건이 싸다(동기 sqlite · 부활은 드문 일이다)  0.096ms · 행 84개
+  ✓ ★⑳ⓕ2 문간 한 번 전체(메모리 훑기 + DB 질의)  0.81ms · 메모리 2827행
+  ✓ ★★⑳ⓖ 전제 — DB 갈래가 **실제로 행을 더 싣는다**(안 실으면 위가 자명 통과다)  메모리 2827 → 합쳐 2869 (+42)
+  ✓ ★⑳ⓖ2 DB 에서 실은 행은 **문 판정에 쓰는 것만**이다(정규화 한 줄 · `data` 는 파싱된 객체)  42행 · 예 {"type":"wall","x":68096,"hut":[2129,2103,2134,2106]}
+  ✓ ★★⑳ⓖ3 돌연변이 — DB 갈래를 **빼면 문을 못 찾는다**(= 옛 축소 · 이 절이 ✗ 를 낼 수 있다)  옛 null → 지금 (68208,67440)
+  ✓ ★★⑳ⓖ4 (전제) 손잡이가 **부를 때** 읽힌다 — 껐다 켠 것이 그 자리에서 먹었다  끈 판 0 → 되돌린 판 1
+  ✓ ★★⑳ⓖ5 끈 판은 **메모리 행만** 돌려준다(DB 갈래가 통째로 빠진다)  2827 = 2827
+  ✓ ★★⑳ⓖ6 **되돌림 `T121_DOORDB=0` 이 옛 축소를 정확히 재현한다**(문 못 찾음 → `near`/`center`)  null · cellKind center
+  ✓ ★⑳ⓖ7 도로 켜면 **같은 문간**이 다시 나온다(스위치가 상태를 안 남긴다)  (68208,67440)
+  ✓ ★⑳ⓖ8 그리고 그 손잡이는 **함수 하나**다(모듈 상수 사본 0 · 소스 계약)
+
+㉑ [T520] 쉼터 안 도착 — 문간 안쪽 한 칸(같은 함수 · 새 규약 0)
+  · [상황] 행이 메모리에 선 쉼터가 있다(문을 읽을 수 있다)  50곳
+  ✓ ★★㉑ⓐ `shelterOf` 의 안쪽 칸(`ix`·`iy`)은 **문 바로 안쪽 · 벽 없는 · 집채 안** 한 칸이다(전수)  50/50곳
+    관측: 쉼터 안쪽 칸이 몸에게 실내인 곳 0/50
+  ✓ ★★㉑ⓒ [T526] 쉼터 안쪽 칸은 **지붕 아래**(`Rooms.villageRoofOf` — 실제 바닥 행 · 발자국 렉트) · 문 칸은 바깥 — 켜면 몸의 실내가 된다(끔 관측 위 줄 그대로)  지붕 아래 50/50 · 문 칸 바깥 50/50 · 켬(기본) 몸 실내 — 활성 청크만 0/50
+  ✓ ★㉑ⓓ [T526] 손잡이는 **한 곳**(`isIndoorAt`) · 끄면 종전 줄(`Rooms.roomAt`) 글자 그대로
+  ✓ ★㉑ⓑ 손잡이 `T520_ARRIVE_INDOOR` 는 **한 곳 · 부를 때 읽는다** · 켜면 도착이 `shelterOf` 의 안쪽 칸이다(끄면 그 줄은 아무것도 안 한다)
+
+㉒ [T563] 부활 버튼 — 누르면 깨어난다 · 두 번째 누름은 무효 · 몇 초 뒤·어디서를 말한다
+  · [상황] 쉼터 선 마을 곁의 야생 자리(두 증인)  (70771,67760) · 처음 고른 마을 광산1
+[hanbando] ☠️ t563(p_50_t563) 사망 — by fall @ (70771,67760) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ t563 다운 (by fall) — 부활 선택 대기
+  · [상황] 정본 피해로 쓰러졌다
+  ✓ ★★㉒ⓞ 0 후보(사유지·길드·귀향점 없음)의 버튼은 **하나 — 처음 고른 마을의 쉼터 문간**  ["start:광산1(66928,66992)"]
+[hanbando] ⚰️ t563 사망 @ (70771,67760) — 짐 낙하 · 후유증
+  ✓ ★★㉒ⓐ 누르면 **깨어날 시각이 정해진다**(포기 = 창 소진과 같은 값 · T43)  63.2초 뒤
+  ✓ ★★㉒ⓐ 서버가 **몇 초 뒤 · 어디서** 깨어나는지 말한다(침묵 금지 · 자리 이름 = 처음 고른 마을)  ["구조를 기다리지 않기로 했습니다.","정신을 잃었습니다.","약 64초 뒤 광산1에서 깨어납니다."]
+  ✓ ★㉒ⓐ 패널이 셀 재료(`down_wake` — 남은 ms · 자리)가 본인에게 한 번 간다  63234.199462890625ms · 광산1
+  · [상황] 야생 포기 — 짐 절반이 떨어졌다(창 소진과 같은 값)  몸 8/12 · 꾸러미 1
+[hanbando] central save 실패 (td_both):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_solo):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_starving):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_mutant):  — ★[T916] 줄에 남김
+  ✓ ★★㉒ⓑ 두 번째 누름이 **시계를 되감지 않는다**(깨어날 시각 그대로)  1796367196601.1995 → 1796367196601.1995
+  ✓ ★★㉒ⓑ 두 번째 누름이 **짐을 또 떨구지 않는다**(값은 한 번)  몸 8 → 8 · 꾸러미 1 → 1
+  ✓ ★㉒ⓑ 대신 **남은 초**를 다시 말한다(다시 죽지 않는다)  ["이미 정해졌습니다. 다시 눌러도 앞당겨지지 않습니다. 약 63초 뒤 광산1에서 깨어납니다.","이미 정해졌습니다. 다시 눌러도 앞당겨지지 않습니다. 약 63초 뒤 광산1에서 깨어납니다."]
+[hanbando] ☠️ t563q(p_51_t563q) 사망 — by fall @ (70835,67760) hp0 배고픔 100 목마름 100
+[hanbando] ☠️ t563q 다운 (by fall) — 부활 선택 대기
+[hanbando] ⚰️ t563q 사망 @ (70835,67760) — 짐 낙하 · 후유증
+[hanbando] diag tick_avg=0.7ms tick_max=7ms sendBuf=0KB | bld=2061 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] diag tick_avg=0.7ms tick_max=21ms sendBuf=0KB | bld=2061 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] diag tick_avg=0.7ms tick_max=13ms sendBuf=0KB | bld=2061 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] 💀 좀비 player t563q (p_51_t563q) 강제 종료 (lastSeen 31초 전)
+[hanbando] 좀비 ws 1개 정리
+[hanbando] diag tick_avg=0.7ms tick_max=13ms sendBuf=0KB | bld=2061 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] diag tick_avg=0.5ms tick_max=7ms sendBuf=0KB | bld=2061 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] diag tick_avg=0.5ms tick_max=1ms sendBuf=0KB | bld=2061 res=0 npc=408/act0 mob=299 claims=0
+[hanbando] central save 실패 (td_t563):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (td_t563):  — ★[T916] 줄에 남김
+  ✓ ★㉒ⓒ 안 누르고 창이 끝나 정해져도 **몇 초 뒤 · 어디서**를 말한다  약 65초 뒤 광산1에서 깨어납니다
+  ✓ ★★㉒ⓓ 그리고 **깨어난다**(`player_respawn`)  hp 20 · player_respawn ○
+  ✓ ★㉒ⓓ 정해진 시각에 깨어난다(틱 1초 · 하네스 1초 걸음 여유)  정함 뒤 0.9초
+  ✓ ★★㉒ⓓ 몸이 **고른 자리**(처음 고른 마을의 쉼터 문간)에 선다  (66928,66992) vs (66928,66992)
+  ✓ ★㉒ⓔ 깨어난 뒤 누름은 종전 그대로 무효(말 한 줄)
+
+=== 180건 중 PASS 180 · FAIL 0 ===
+
+
+##### test-handoff-body.js
+
+=== 존 핸드오프 — 몸이 새지 않는다 (2존 실서버) ===
+  ✓ ① 저장이 `serializeBody` 를 쓴다
+  ✓ ① 핸드오프 페이로드가 **같은 함수**를 쓴다
+  ✓ ① 복원이 `parseBody` 한 곳에서 온다(정의 + 접속 + 핸드오프)  9회
+  ✓ ① 저장 경로에 **손으로 쓴 두 번째 직렬화가 없다**
+  ✓ ① ★★[T868] 두 갈래(토큰 · 승격)가 같은 몸 한 자리(`_handoffBody` — 페이로드 → central 행 · `parseBody`)를 부른다 · 손잡이 한 자리(`!== '0'` · 켬 기본)
+  ✓ ① ★[T868] 미끼 — 몸 잇는 두 줄을 뺀 승격 갈래(스칼라만 쓰는 사본 · main 의 그 꼴)에는 위 검사가 문다(자명 통과 0)  바꾼 자리 1+1 · 승격 갈래 6632자
+  ✓ ① ★[T802] 픽스처가 떠난 몸(껍데기)에는 안 쓴다 — ② 기준점 = 찍힌 값
+  ✓ ① ★[T823 · T831 켬 기본] 손잡이 한 자리(`!== '0'` — 되돌림 `=0`) · 떠난 몸 껍데기를 입력 · 게이지 · 회복 · 게이지 전송 · 낚시 걸음이 거른다(이미 있는 칸 `handingOff`)
+  ✓ ① ★[T831] 넘긴 몸 껍데기의 저장(닫힐 때 · 주기 · 종료 flush · 맨 저장)은 이 존의 자리 칸(`last_zone · last_x · last_y`)을 안 쓴다 — `savePlayer` 한 자리 · 켬 갈래
+  ✓ ① ★[T843] 받는 존이 몸을 받은 뒤의 껍데기 저장은 몸 칸도 안 쓴다(통째로 안 나감) — `savePlayer` 머리 · 갈래 판단은 이미 있는 칸 둘(`outgoingHandoffs` · `players`)
+  ✓ ① ★[T867] T498 ACK 시한의 쥔 행도 T843 술어 한 자리(`_t843Skip`)를 지난다 — 부르는 곳 둘(`savePlayer` 머리 · 시한) · 정의 하나
+  ✓ ★[상황] 왕복이 실제로 존 경계를 넘었다(아니면 아래는 아무것도 안 잰다)
+  ✓ ★[상황] 출발 몸에 잴 것이 실제로 있다(도구 2 · kg원장 3)  도구 2 · kg [{"id":1,"kg":2,"d":1247477},{"id":2,"kg
+  ✓ ★[상황] kg 원장이 비어 있지 않다
+  ✓ ★[상황·T11] 출발 몸에 마을 소속이 앉아 있다  {"zone":"hanbando","vid":7,"name":"검사마을","since":33,"wdDay":33,"wdUsed":2}
+  ✓ ★[상황·T778] 출발 몸에 로트가 있고 얻은 순간 `k` 가 앉았다(순간 로트 켬 기본)  1개 · {"d":1247477,"k":1796367200438,"n":3,"e":0.000009,"t":1247477.2225319445,"m":1,"w":0}
+  ✓ ② ★★도착한 몸의 **내구 부분이 비트 동일**(도구·장비·숙련·원장·로트 `d·k·n·m·w`)
+  ✓ ② ★[T778] 로트 정산 칸(`e·t`)이 존을 넘어 **이어진다** — 흐른 시간만큼만 늙었다(제품 속도 클램프 안 · 0 으로 안 튄다)  1개 · Δe 최대 0.015254
+  ✓ ★[상황] 넘는 순간 추위를 0.8 로 세워 뒀다(0 이면 자명 통과)  {"cold":0.7983,"fatigue":0,"injury":0}
+  ✓ ② 신체 상태(추위·피로·부상)가 **이어진다**(0 으로 안 튄다)  {"cold":0.7983,"fatigue":0,"injury":0} → {"cold":0.7914,"fatigue":0,"injury":0}
+  ✓ ② welcome 도 도구를 싣고 온다(화면이 아는가)  2개
+  ✓ ② ★[T11] 마을 소속이 존을 넘어 그대로 온다  {"zone":"hanbando","vid":7,"name":"검사마을","since":33,"wdDay":33,"wdUsed":2}
+  ✓ ★[상황] 넘는 순간 HP 가 깎여 있다(100 이면 회복인지 보존인지 못 가른다)  45.33000000000002
+  ✓ ②a 자연 회복률을 제품 식에서 읽었다(`setHp(p, p.hp + 2 * dt * 5 * _rm, 'regen')`)  10/초
+  ✓ ② ★★HP 가 존을 넘어 **이어진다**(풀피로 안 튄다)  45.33000000000002 → 57.17000000000001 · 넘는 시간 1186ms × 10/초 + 1 = 허용 12.9
+  ✓ ②b ★풀피(100)가 아니다 — 허용치가 100 에 닿지 않는 한  57.17000000000001
+  ✓ ★[상황·T802] 도착 존이 받은 HP 를 읽었다(welcome — 도착 존의 첫 회복 틱 전)  45.33000000000002
+  ✓ ② ★★[T802] 넘긴 몫 — 도착 존이 받은 HP 가 넘는 순간의 몸을 안 넘는다(도착에서 생긴 HP 0 · 깎인 HP 0)  세운 42 ≤ 받은 45.33000000000002 ≤ 넘는 순간 45.33000000000002
+  ✓ ② ★★[T802] 회복 몫 — 도착 존에서 오른 HP 가 넘는 순간 뒤 흐른 시간 × 자연 회복률 안(넘긴 몫을 뺀 자리에서)  45.33000000000002 → 57.17000000000001 · 1186ms × 10/초 + 1 = 허용 12.9
+  ✓ ④ ★★재접속도 **풀피가 아니다** — 로그아웃이 부활이 아니다(T43 · §12)  83.10999999999997
+  ✓ ④ ★★재접속한 몸의 내구 부분도 **비트 동일**(영구 소실이 없다)
+  ✓ ④ ★[T778] 재접속한 몸의 로트 정산 칸도 **이어진다**(흐른 시간만큼만 · 0 으로 안 튄다)  1개 · Δe 최대 0.020457
+  ✓ ④ ★[T11] 재접속해도 마을 소속이 그대로다  {"zone":"hanbando","vid":7,"name":"검사마을","since":33,"wdDay":33,"wdUsed":2}
+  ✓ ③ [픽스처] 왕복이 경계를 넘었다
+  ✓ ③ ★★몸 없는 페이로드에서도 **central 행 폴백**이 몸을 살린다
+  ✓ ③ [픽스처] 재접속도 동일
+  ✓ ③ ★[T778] [픽스처] central 행 폴백도 로트 정산 칸을 **잇는다**(흐른 시간만큼만)  1개 · Δe 최대 0.015401
+  ✓ ★[T778 끔 탐침 '0'] 날 로트 세계 — 도착한 몸이 로트 **통째(`e·t` 까지)** 비트 동일 · 레코드에 `k` 없음(종전 단언 그대로)  1개 · 시도 1 · 게임일(H/N) 1247477/1247477
+  ✓ ★[상황 · T823 켬] 넘었고 껍데기를 두 번 읽었다(ACK 전)  생선 3 · HP 45.629999999999995
+  ✓ ★★[T823 켬] 떠난 몸 껍데기가 **언다** — 넘긴 뒤 600ms · 사람 문(내려놓기) 하나에도 몸이 비트 같다(HP · 게이지 · 생선 장부 · 로트)  HP 45.629999999999995 · 생선 3
+  ✓ ★[T823 켬] 도착 존이 받은 HP = 껍데기 HP(세운 순간 = 직렬화 = 껍데기 — 그 사이 안 변했다)  받은 45.629999999999995 · 껍데기 45.629999999999995
+  ✓ ★[T823 켬] 도착 몸의 내구 부분 = 출발(생선 그대로 — 껍데기 내려놓기가 없었으니 복제 0)  생선 3
+  ✓ [상황 · T823 끔 탐침] 넘었고 껍데기를 두 번 읽었다  생선 3
+  ✓ ★[T823 끔 탐침] 같은 탐침이 껍데기를 바꾼다 — 넘긴 뒤에도 아물고(HP ↑) · 내려놓기가 껍데기에 닿는다(생선 −1 · 도착 몸엔 그대로 — 종전 그대로의 구멍)  HP 46.96000000000001 → 53.23 · 생선 3 → 2 · 도착 3
+  ✓ ⑦ P ★★[T873] 몸을 사람에 얹는 함수는 하나(`_bodyInto`) — 일반 접속 리터럴 · 승격이 같은 칸 목록을 부른다 · 미끼(한 쪽에만 칸 더한 사본) 넷 다 문다 · 옳은 사본(새 칸을 `_bodyInto` 에만)은 지난다  몸 칸 16(생명값 → 4) · 미끼 4/4 · 바꾼 자리 1+1 · 리터럴 1361자
+  ✓ ⑦ P ★[T930] 몸 얹기의 hp 는 문(`setHp(p, …)`)으로 — 옛 직접 대입 사본(`p.hp = …`)은 문다  직접 대입 사본 만듦 · 문다 true
+  ✓ ★[상황 · T868 켬] 관측 소켓을 승격해 넘었다(넘기 메시지 · 승격 welcome)  승격 welcome true
+  ✓ ★[상황 · T868] 출발 몸의 칸마다 빈 칸이 아닌 값이 앉았다(도구 2 · 장비 2 · 슬롯 · 숙련 · 원석장부 · 어획 · kg 원장 3 · 소속) — 빈 칸끼리 같음은 자명 통과  도구 2 · 장비 2 · 슬롯 ["back","clothes"] · 숙련 {"toolmaking":7,"mining":3}
+  ✓ ★★[T868 켬] 승격으로 넘은 몸의 내구 부분이 비트 같다 — 도구 · 장비 · 슬롯 · 숙련 · 제작이력 · 원석장부 · 이월 · 어획 · kg 원장 · 로트(`d·k·n·m·w`) · 소속
+  ✓ ★[T868 켬] 승격 welcome 도 도구를 싣는다(화면이 아는가)  2개
+  ✓ ★[T868 켬] 신체(추위 · 피로 · 부상)가 이어진다(넘는 순간 추위를 세워 뒀다 · 0 으로 안 튄다)  {"cold":0.7998,"fatigue":0,"injury":0} → {"cold":0.7935,"fatigue":0,"injury":0}
+  ✓ ★[T868 켬] 받은 HP = 넘는 순간 껍데기 HP(최대로 안 튄다 · 깎인 채 이어진다)  받은 42.34 · 넘는 순간 42.34
+  ✓ ★[T868 켬] 로트 정산 칸(`e·t`)도 이어진다(흐른 시간만큼만)  1개 · Δe 최대 0.013997
+  ✓ ★★[T868 켬] 클라가 끊긴 판 — 도착 존이 닫힐 때 쓴 central 행의 몸이 넘기 전과 비트 같다(도구 그대로 · 영구 소실 0)  행 도구 2
+  ✓ ★[T868 켬] 다시 접속한 몸도 넘기 전과 같다  도구 2
+  ✓ ★[상황 · T890 켬] 같은 손님 토큰으로 새 소켓 → 옛 세션 승계(옛 소켓 kicked · 같은 playerId · 사람 하나) · 행이 산 몸의 장부 · 신체 · HP 를 아직 안 가졌다(자명 통과 0)  시도 1 · kicked true · 사람 1 · 행 신체 {"cold":0.0001,"fatigue":0,"injury":0,"morale":0} · 산 신체 {"cold":0.7964,"fatigue":0.5992,"injury":0.3998,"morale":0.2988}
+  ✓ ★★[T890 켬] 승계한 몸이 산 몸을 잇는다 — 숙련 · 제작이력 · 원석장부 · 이월 · 어획 · 소속 비트 같음 · 신체 넷 이어짐 · HP 저장본으로 안 돌아감 · 도구  잃은 칸 [] · 신체 {"cold":0.7964,"fatigue":0.5992,"injury":0.3998,"morale":0.2988} → {"cold":0.7914,"fatigue":0.5981,"injury":0.3995,"morale":0.2972} · HP 산 48.96999999999999 → 58.71999999999996(행 100)
+  ✓ ★★[T890 켬] 새 소켓이 닫힌 뒤 행도 산 몸 그대로(영구 소실 0)  행 잃은 칸 [] · 행 신체 {"cold":0.7914,"fatigue":0.5981,"injury":0.3995,"morale":0.2972}
+  ✓ ★[상황 · T916 켬] central 을 내린 채 산 몸을 바꾸고 끊었다 → central 다시 뜸 · 다시 붙기 전 행은 바꾼 값을 아직 안 가졌다(줄이 존에 있다 · 자명 통과 0) · 같은 playerId  central true · 시도 1 · 행 신체 {"cold":0.0001,"fatigue":0,"injury":0,"morale":0} · 산 신체 {"cold":0.7964,"fatigue":0.5992,"injury":0.3998,"morale":0.2988}
+  ✓ ★★[T916 켬] 다시 붙은 몸이 central 이 없던 동안의 몸을 잇는다 — 숙련 · 제작이력 · 원석장부 · 이월 · 어획 · 소속 비트 같음 · 신체 넷 이어짐 · HP 저장본으로 안 돌아감  잃은 칸 [] · 신체 {"cold":0.7964,"fatigue":0.5992,"injury":0.3998,"morale":0.2988} → {"cold":0.7914,"fatigue":0.5981,"injury":0.3995,"morale":0.2972} · HP 100 → 58.7
+  ✓ ★★[T916 켬] 끊은 뒤 행도 그 몸(영구 소실 0)  행 잃은 칸 []
+  ✓ ⑨ ★[T927] 글자 — 저장마다 몸 버전 하나 올림(`_savePatch`) · 몸이 싣는다(`serializeBody`) · 읽는다(`parseBody`) · 사람에 얹는다(`_bodyInto`) · central 은 몸을 받은 뒤 행을 다시 읽어 작은 버전을 안 쓴다
+  ✓ ⑨ ★[T927 켬] 넘긴 판(A) — 도착 몸 버전이 넘는 순간 몸 버전 위에서 잇는다 · 다시 접속한 몸은 그 위(도착 존 저장 · 행에서 읽음)  넘는 순간 6 → 도착 7 → 다시 접속 9
+  ✓ ★[상황 · T927 켬] 존이 저장한 행에 몸 버전이 있다(0 이 아니다 — 아래가 자명 통과가 아니다)  행 몸 버전 2
+  ✓ ★★⑨ [T927 켬] 옛 몸 버전(행 − 1)의 저장은 central 이 안 쓴다 — 몸 칸 · 짐 · `last_seen` 그대로(`stale`)  응답 {"ok":false,"reason":"stale","sv":2} · 나무 0 → 0
+  ✓ ⑨ [T927 켬] 같은 몸 버전의 저장은 종전대로 쓴다(같으면 쓴다 — 버리는 것은 작은 것뿐)  응답 {"ok":true} · 나무 7
+  ✓ ⑨ [T927 켬] 끊으면 존의 닫힐 때 저장이 그 위 차례로 쓰인다(존은 막히지 않는다)  몸 버전 2 → 3
+  ✓ [상황 · T868 끔 탐침] 관측 소켓을 승격해 넘었다  승격 welcome true
+  ✓ ★[T868 끔 탐침] 끔이면 승격 몸이 비고 클라가 끊긴 판 행도 비어 영구 소실이다(도구 2 → 0 → 행 0 — 종전 그대로의 결함 · 켬 P 의 "같다"가 자명하지 않다는 증인)  도구 2 → 0 → 행 0 · 받은 HP 100
+  ✓ [상황 · T890 끔 탐침] 승계했고 · 행이 산 몸의 값을 아직 안 가졌다  시도 1
+  ✓ ★[T890 끔 탐침] 끔이면 승계가 제작이력 · 어획 · 신체를 저장본으로 되돌리고 새 소켓이 닫힐 때 행까지 덮는다(종전 그대로의 결함 · 켬 R 의 증인)  잃은 칸 ["craftLog","fishStats"] · 신체 {"cold":0.7963,"fatigue":0.5992,"injury":0.3998,"morale":0.2988} → {"cold":0.0013,"fatigue":0,"injury":0,"morale":0} · 행 잃은 칸 ["craftLog","fishStats"]
+  ✓ [상황 · T916 끔 탐침] central 을 내린 채 바꾸고 끊었다 · 다시 붙기 전 행은 바꾼 값을 안 가졌다  central true · 시도 1
+  ✓ ★[T916 끔 탐침] 끔이면 central 이 없던 동안의 몸이 사라진다(숙련 · 어획 · 신체 · 행까지 — T894 회부 1 그대로의 결함 · 켬 U 의 증인)  잃은 칸 ["craftSkill","craftLog","oreLedger","oreCarry","fishStats","member"] · 행 잃은 칸 ["craftSkill","craftLog","oreLedger","oreCarry","fishStats","member"]
+  ✓ ★[상황 · T831 켬] 넘었고 · 토큰으로 도착 존에 붙어 그 존에 몸이 산다 · 행을 두 번 읽었다  도착 존 생선 2
+  ✓ ★[상황 · T831 켬] ACK 를 잃었다 — 첫 읽음 때 껍데기 소켓이 열려 있었고 · 출발 존이 ACK 시한에 스스로 닫았다(닫힐 때 저장이 도착 존 접속 저장보다 늦다 — 순서 강제)  넘기 메시지 → 도착 존 붙음 344ms · 첫 읽음 1803ms · 껍데기 닫힘 3003ms
+  ✓ ★[T843 켬] 껍데기가 닫힌 뒤(ACK 시한) 행이 안 쓰였다 — 받는 존이 몸을 받은 뒤의 껍데기 저장은 통째로 안 나간다(`last_seen` 그대로)  last_seen Δ 0ms
+  ✓ ★★[T831 켬] 넘긴 몸 껍데기의 저장(주기 · 닫힐 때)이 행의 자리를 안 쓴다 — 행은 도착 존 · 도착 존이 쓴 그 자리 그대로  nippon(256,8180) → nippon(256,8180)
+  ✓ ★★[T831 켬] 다시 접속(로비 `/auth` → `last_zone` 자동 라우팅)이 도착 존으로 간다  nippon
+  ✓ ★★[T843 켬] 몸 칸이 안 되돌아간다 — 도착 존 내려놓기(행동 저장)의 몸이 껍데기 주기 저장 창(1초)에도 · 닫힌 뒤에도 행에 그대로(되돌림 0 · 산 몸 = 행)  행 생선 2 → 2 · 도착 존 산 몸 2
+  ✓ [상황 · T831 끔 탐침] 넘었고 · 토큰으로 도착 존에 붙어 그 존에 몸이 산다 · 행을 두 번 읽었다  도착 존 생선 2
+  ✓ [상황 · T831 끔 탐침] ACK 를 잃었다 — 껍데기 소켓은 출발 존이 ACK 시한에 닫았다(같은 순서 강제)  넘기 메시지 → 도착 존 붙음 314ms · 첫 읽음 1804ms · 껍데기 닫힘 3002ms
+  ✓ [상황 · T831 끔 탐침] 첫 읽음(껍데기 닫히기 전) 행 = 도착 존 — 도착 존 접속 저장이 먼저 닿았다(순서의 바닥)  nippon(256,8180)
+  ✓ ★[T831 끔 탐침] 닫힐 때 저장이 그 뒤에 닿아 행을 출발 존 · 껍데기 자리로 되돌린다 — 다시 접속이 출발 존으로(종전 그대로의 결함 · 켬 판의 "도착 존 그대로"가 자명하지 않다는 증인)  nippon(256,8180) → hanbando(70016,8180) · 로비 hanbando · 출발 존 폭 70016
+  ✓ ★[T843 끔 탐침] 같은 순서에서 껍데기의 늦은 저장이 몸 칸을 넘긴 순간으로 되돌린다(행 생선 2 → 3 · 산 몸 2 — 종전 그대로의 결함 · 켬 판의 "되돌림 0"이 자명하지 않다는 증인)  행 생선 2 → 3 · 도착 존 산 몸 2 · last_seen +2683ms
+  ✓ [상황 · T831 끔 탐침 H] 넘었고 · 도착 존에 붙었고 · 껍데기가 열린 채 첫 행을 읽었다  붙음 294ms · 첫 읽음 1802ms
+  · [정보 · T831] 주기 저장 문 — 끔 판 첫 읽음(껍데기 닫히기 전) 행 = hanbando(70016,8180) ← 껍데기 주기 저장이 도착 존 접속 저장 뒤에 출발 존을 썼다 · 닫힌 뒤 hanbando(70016,8180)
+  · [정보 · T843] 끔 판 몸 칸 — 행 생선 3 → 3 · 도착 존 산 몸 2
+  ✓ ★[상황 · T843 (나)] 받는 존을 세워 둔 채 넘기기를 시작했다 — 넘기기 전 저장(행 = nippon 입구)이 닿았고 · 준비 응답 전에 출발 소켓을 닫았다  넘기기 전 저장 nippon(256,8180) · 닫음 +0ms
+  ✓ ★★[T843 (나)] 받는 존이 몸을 안 받은 판(준비 응답 전 닫힘)은 껍데기의 닫힐 때 저장이 종전대로 나간다 — 행이 또 쓰였고(몸 칸) · 자리는 T831 대로 넘기기 전 저장 그대로  nippon(256,8180) → nippon(256,8180) · last_seen +117ms · 행 생선 3
+  ✓ ★[상황 · T867 T498 켬] 넘었고 · 도착 존에 붙어 몸이 산다 · 넘기 메시지 때 행 = 출발 존(넘기기 전 저장 없음 — T498 켬이 먹었다)  넘기 메시지 때 hanbando(70247,8180) · 도착 존 생선 2
+  ✓ ★[상황 · T867] ACK 를 잃었다 — 출발 존이 ACK 시한에 껍데기를 닫았다(쥔 행을 보내는 그 시각)  붙음 276ms · 첫 읽음 1801ms · 껍데기 닫힘 3005ms
+  ✓ ★★[T867 T498 켬 · T823 켬] ACK 시한의 쥔 행도 안 나간다 — 시한 뒤 행이 안 쓰였고(`last_seen` 그대로) 몸 칸이 안 되돌아간다(행 생선 2 = 산 몸 2)  행 생선 2 → 2 · 산 몸 2 · last_seen Δ 0ms
+  ✓ ★[T867 T498 켬] 자리도 도착 존 접속 저장 그대로 · 다시 접속(로비)이 도착 존으로  nippon(256,8180) → nippon(256,8180) · 로비 nippon
+  ✓ [상황 · T867 T498 켬 · T823 끔 탐침] 넘었고 · 도착 존에 붙었고 · 넘기 메시지 때 행 = 출발 존(T498 켬)  넘기 메시지 때 hanbando(69988,8190)
+  ✓ [상황 · T867 끔 탐침] ACK 를 잃었다 — 출발 존이 ACK 시한에 껍데기를 닫았다  붙음 367ms · 껍데기 닫힘 3003ms
+  ✓ ★[T867 끔 탐침] T823 끔이면 ACK 시한의 쥔 행 · 닫힐 때 저장이 종전대로 몸 칸을 되돌린다(행 생선 2 → 3 · 산 몸 2 — 켬 J 의 "0"이 자명하지 않다는 증인)  행 생선 2 → 3 · 산 몸 2 · nippon(256,8180) → hanbando(70016,8180) · last_seen +2631ms
+
+=== 94 통과 / 0 실패 ===
+
+
+##### test-t1529-road-drop.js
+
+=== T1529 — 길 둘레 켬 기본 · 버림 · 닳아 내린 길 · 접속 첫 묶음 · 끔 = 종전 바이트 ===
+  자: 청크 1024 px(32칸) · 둘레 반지름 2청크 · 화면 길 창 ±1540 px · 짐승 원 800 px · 심은 칸 36,582 · 닳는 칸 80
+  ✓ [전제] 자의 수 · 칸 행 읽기 글자는 정본 글자에서  1024 · 2 · 1540 · 800 · SELECT cell_key, v, d FROM roads WHERE zone = ?
+  ✓ [전제] 시험 자리를 다 골랐다(걷기 · 왔다 갔다 경계 · 순간 이동 · 모서리 · 관측 길 · 닳는 칸 X(광장 둘레 안) · Y(둘레 밖))  {"walk":true,"ping":{"bx":31744,"by":59872},"spots":{"far1":[41,63],"far2":[22,71],"corner":[42,50],"obs":[35,79],"ycell":[38,58]},"decay":80}
+  ✓ ⓢ 손잡이 셋 — T1448 · T1493 켬 기본(`=0` 만 끔 · 빈 값 = 켬) · T1529 끔 기본(T1493 켬 위에서만) · 길 문턱 · 감쇠 글자 = 이 하네스의 수
+  ✓ ⓢ 버림 한 자리(둘레 = `_t1453Keys` 그 둘레) · 클라 받는 자리 · 닳음 방송 deps · 하루 경계 번호 거르기
+
+ⓤ 길 모듈 하나(존 없이 · 날 100 → 106)
+  ✓ ⓤ ★켬 — 날 104 끝 방송 하나: 그날 바뀐 칸(e 2 · f 1) 뒤에 닳아 내린 칸(a 0 · b 1 · e 1) · 경계 번호 4(네 번째 경계)  {"n":1,"seq":4,"cells":[[12,10,2],[13,10,1],[10,10,0],[11,10,1],[12,10,1]]}
+  ✓ ⓤ ★같은 칸(e)은 뒤가 이긴다 — 클라 차례 · `S.sent`(다음 견줌)도 오늘 값  {"e":[2,1],"sentE":1,"sentA":0,"sentB":1}
+  ✓ ⓤ ★그날 바뀐 칸이 없는 날(106)은 경계에서 바로 — 닳은 칸(g 0) · 번호 6 · 바뀐 것 없는 날(105) 방송 0  {"d105":0,"d106":[{"type":"road_cells","cells":[14,10,0],"seq":6}]}
+  ✓ ⓤ ★끔(deps 없음) = 종전 방송 글자 그대로 — 그날 바뀐 칸만 · 닳음 0 · 번호 0  {"d104":["{\"type\":\"road_cells\",\"cells\":[12,10,2,13,10,1]}"],"d106":[],"seq":0}
+
+Ⓐ 끔(`T1448_ROAD_GRID=0` · `T1493_ROAD_BOX=0`) = 종전 바이트
+(node:69450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓ [전제] 존 기동 · 칸 행 심음 · 끔 부팅은 행 그대로  행 36603/36603 · 등급 칸 36582
+  ✓ Ⓐ ★welcome 길 = DB 칸 행(읽기 차례 그대로)의 등급 칸 — 글자 같음(통째 · 둘레 소켓 둘 다) · 구역 행 0  36582칸 · 416 KB · 구역 행 0
+  ✓ Ⓐ 걸어도 청크 몫 0 · `road_drop` 0  road_cells 0 · road_drop 0
+  ✓ Ⓐ ★그날 끝 방송(밟은 줄) = 둘에게 같은 글자(`seq` 없음) · 그 뒤 DB = 칸 행(구역 행 0)  방송 1통 · 줄 칸 실림 true · 구역 행 0 · 칸 행 36603
+
+Ⓑ ~ Ⓔ 켬 기본(손잡이 env 없음) — 버림 · 빈 틈 0 · 닳아 내린 길 · 값 같음
+  ✓ [전제] 켬 기본 존 기동 — 옛 DB(칸 행)를 첫 부팅이 구역 행으로 옮겼다(env 없이)  [T1448] 칸 행 36683 → 구역 행 1574(한 거래 · 앞서 있던 구역 행 0 · 25ms)
+  ✓ [전제] 걷기가 실제로 일었다 · 둘레 밖으로 나간 청크가 있다  {"walkOk":true,"drops":3,"dropped":15,"goneN":15,"goneDropped":15,"heldOut":0,"cellsNow":2368}
+  ✓ Ⓑ ★버림 — 둘레 밖으로 나간 청크마다 `road_drop` · 클라 장부에 둘레 밖 청크 0  나간 15 · 버림 받은 15 · 남은 0 · 쥔 칸 2368
+  ✓ Ⓑ ★버린 청크로 돌아오면 그때 값으로 다시 — 빠짐 0  돌아온 청크 칸 1395/1395 · 둘레 빠짐 0
+  ✓ Ⓒ ★걷기 · 돌아오기 — 틱마다 창 · 둘레 다 들었다 · 둘레 밖 남은 청크 0  틱 473 · 청크 4 · 견준 칸 395836 · 창 빈 0 · 둘레 늦은 0 · 남은 0
+  ✓ Ⓑ ★경계 왔다 갔다 여섯 번 — 넘을 때마다 버림 · 다시 받음 · 빈 틈 0  버림 12 · 길 묶음 12 · 바이트 63.9 KB(넘기 12번 — 한 번 5.3 KB) · 틱 62
+  ✓ Ⓒ ★먼 순간 이동 둘 · 청크 넷 모서리 넘나들기 — 빈 틈 0 · 남은 청크 0  틱 72 · 청크 4 · 창 빈 0 · 둘레 늦은 0 · 남은 0
+  ✓ [전제] 닳는 칸이 실제로 닳았다(부팅 날 + 3) · D · E 는 X 청크를, C 는 Y 청크만 받는다  {"dHoldsX":true,"cHoldsY":true,"cHoldsX":false} · 옴 true
+  ✓ Ⓓ ★닳아 내린 길 — 그 청크를 지금 받는 소켓(둘 다)에 그날 끝 방송으로 · 클라 장부에서 지워졌다(1 → 0) · 내려갔다(2 → 1)  D X 40/40 · E X 40/40 · C Y 40/40
+  ✓ Ⓓ ★안 받는 소켓 0(온 존 방송 0) · 통째 소켓은 다  D Y 0 · E Y 0 · C X 0 · F 40+40
+  ✓ Ⓓ 사라짐 — 날 경계 → 받기(그날 끝 방송 · 틱 하나 남짓)  9 ms
+  ✓ Ⓔ ★값 같음 — 둘레 소켓이 든 청크 칸 · 등급 = 통째 소켓(닳음 · 버림 · 다시 받음 뒤)  청크 25 · 칸 2327 · 다름 0
+  · (기록) 받은 길 바이트 — 둘레 소켓(버림 포함) 212 KB · 쥔 칸 2327 ↔ 통째 418 KB · 36622칸
+  ✓ Ⓒ ★다시 접속 직후 — welcome 둘레 다 · 순간 이동까지 빈 틈 0  welcome 둘레 2325칸 빠짐 0 · 틱 14
+  ✓ Ⓒ ★관측 소켓(이웃 존 보기) — 보는 자리로 청크 넷: 빈 틈 0 · 버림도 보는 자리를 따른다  틱 193 · 청크 5 · 버림 4 · 남은 0
+  ✓ Ⓒ ★존 넘어옴(관측 소켓 승격 — 승격 welcome 엔 길이 없다) — 승격 자리 둘레 다 · 그 뒤 버림 · 받기가 몸을 따른다  승격 true · 둘레 빠짐 0 · 틱 40 · 남은 0
+
+Ⓖ `T1529_WELCOME_BOX=1` — 접속 첫 묶음은 보이는 구역 · 클라가 아직 없는 것만
+  ✓ [전제] 마을 · 짐승 켠 존 기동 · 먼 마을에 선 사람(P)이 둘레 밖 청크를 켰다 · 짐승 많은 자리에서 다시 들어왔다  {"p":[43,65,"농촌5"],"bld":{"fN":1534,"wN":767,"out":0,"same":true,"fOutCk":6},"mob":{"fN":449,"wN":4,"far":0,"mTp":true,"at":[38685,117279],"pos":[38685,117279],"tickHas":4,"tickN":4}}
+  ✓ Ⓖ ★지형 — 서명 같으면 뺌(`hfHit`) · 없거나 다르면 통째(글자 같음 · 강 줄 그대로 — 큰 지도가 안 빈다)  강 F 52 · 서명 없음 52 · welcome 서명 같음 368 KB ↔ 없음 1185 KB ↔ 통째 1786 KB
+  ✓ Ⓖ ★건물 — 둘레 청크 건물만(통째 소켓의 그 청크 건물과 id 같음)  {"fN":1534,"wN":767,"out":0,"same":true,"fOutCk":6}
+  ✓ Ⓖ ★둘레 밖 켜진 청크로 가면 그 건물이 그 소켓에 온다(T1453 문)  {"t":true,"want":517,"got":517}
+  ✓ Ⓖ ★짐승 — 첫 틱 원 안만(밖 0 · 첫 틱이 보낸 짐승과 같은 무리)  {"fN":449,"wN":4,"far":0,"mTp":true,"at":[38685,117279],"pos":[38685,117279],"tickHas":4,"tickN":4}
+
+미끼 넷(존 아이 프리로드 — 파일 무변 · 바꾼 자리 1)
+  ✓ 미끼 ① 버린 청크를 적바림에서 안 빼는 사본(돌아와도 길이 안 온다) → Ⓑ 빨강  바꾼 자리 1 · 돌아온 청크 칸 0/1395 · 창 빈 틱 161
+  ✓ 미끼 ② 닳은 길을 온 존에 방송하는 사본 → Ⓓ "안 받는 소켓 0" 빨강  바꾼 자리 1 · C 가 받은 X 40 · D 가 받은 Y 40
+  ✓ 미끼 ③ 지형을 줄였더니 큰 지도가 비는 사본(서명 없는 클라에게도 지형을 뺀다) → Ⓖ 빨강  바꾼 자리 1 · 서명 없음 강 0/52
+  ✓ 미끼 ④ `'0'` 에서 옛 바이트와 다른 사본(`'0'` 이 칸 배열을 안 끈다) → Ⓐ 빨강  바꾼 자리 1 · welcome 글자 같음 false · 구역 행 1572/1572
+
+=== T1529: 36건 중 PASS 36 · FAIL 0 ===
+
+##### test-war-world.js
+
+=== T284 실체 전쟁 — 좌표계 하나 · 장애물은 존의 것 · 연속 전투 ===
+
+[ⓑ·ⓕ] 정적 — 가짜 지형·미러·로컬 전장·서브루프 심볼
+  ✓ ⓑ battle-core 에 가짜 지형 심볼 0 (ctx.buildings · genForest · ctx.trees)  0
+  ✓ ⓑ 대조 — 옛 모양 문자열엔 같은 검사가 문다(자명 통과 아님)
+  ✓ ⓕ 미러·로컬 전장·서브루프·LOD 심볼 0 (서버·코어)  0
+  ✓ ⓕ 전쟁 절이 관측자 술어를 읽지 않는다
+
+[ⓐ] 교전 중 병사가 건물·물·바위 셀 안에 있는 틱
+[test] 🐂 교역로 A* 실패: 공격A↔방어B — 실체 생략(econ은 그대로 진행)
+  ✓ ⓐ 전제 — 스폰 자리가 장애물 밖  bad=0
+  ✓ ⓐ 전제 — 교전 틱이 있었다  fight 961틱 · 끝 {"why":"rout","winner":"B"}
+  ✓ ⓐ 콜라이더 켬: 장애물 안 틱 0  0/961
+  ✓ ⓐ ★대조 — 콜라이더 끔: 장애물 안 틱 > 0 (돌격로 위 집·바위가 실제로 길을 막는다)  1032/1032
+
+[ⓔ] 궤주 · 항복 · 철수 — 정산 정확히 한 번
+  ✓ ⓔ 궤주 판이 궤주로 끝났다  {"why":"rout","winner":"B"}
+  ✓ ⓔ 궤주 → warResolveBattle 1회 · 항복 0  {"resolve":1,"surrender":0,"battle":1}
+  ✓ ⓔ 항복 판이 항복으로 끝났다  {"why":"surrender","winner":"A"} · stat {"engage":0,"standoff":0,"rout":0,"withdraw":0,"withdrawQuiet":0,"surrender":1,"walkover":0,"noArmy":0,"engageErr":0}
+  ✓ ⓔ 항복 → war-core 항복 정산 1회 · 전투 정산 0  {"resolve":0,"surrender":1,"battle":0}
+  ✓ ⓔ 철수 판(교전 뒤 군량 0)이 철수로 끝났다  {"why":"withdraw","winner":"B"} · stat {"engage":2,"standoff":2,"rout":0,"withdraw":1,"withdrawQuiet":0,"surrender":0,"walkover":0,"noArmy":0,"engageErr":0}
+  ✓ ⓔ 철수 → warResolveBattle 1회(교전분 정산)  {"resolve":1,"surrender":0,"battle":1}
+  ✓ ⓔ(곁) 출격 — 방어가 행군로로 나가 교전하고 정산 1회  {"why":"rout","winner":"B"} · {"resolve":1,"surrender":0,"battle":1}
+
+[ⓒ] 치고 빠지기 — 접촉 → 후퇴 → 대치 → 재교전
+  ✓ ⓒ 첫 접촉  t=2244
+  ✓ ⓒ 후퇴 뒤 대치로 떨어졌다(w.phase=march · op=camp)  t=2553 · n=9.29초
+  ✓ ⓒ 대치까지 정산 0(판·강제결판 없음)  resolve=0
+  ✓ ⓒ 대치 20초 뒤 방어군이 포진점에 있다(대형 · 추격 없음)  gap=0.00셀 · ctl=true
+  ✓ ⓒ 다시 돌격하자 다시 교전  t=4051
+  ✓ ⓒ 재교전 시점까지도 정산 0  resolve=0
+  ✓ ⓒ 전이 기록 — 교전 ≥2 · 대치 ≥1  {"engage":2,"standoff":2,"rout":0,"withdraw":1,"withdrawQuiet":0,"surrender":0,"walkover":0,"noArmy":0,"engageErr":0}
+
+[ⓓ] 관측자 유무 무관 — 같은 씨 · 켬/끔 결과 동일 (시드 셋)
+     seed 21: rout/B · A 16 B 12 · hash 2555965392/2555965392
+     seed 22: rout/B · A 15 B 12 · hash 2956828975/2956828975
+     seed 23: rout/B · A 15 B 14 · hash 2516902008/2516902008
+  ✓ ⓓ 관측자 켬/끔 세 시드 모두 한 글자 동일  3/3
+  ✓ ⓓ 같은 판 두 번 = 동일(결정론)
+  ✓ ⓓ ★대조① — **전쟁 씨**(`warId`)가 다르면 결과가 다르다(해시가 뭔가를 보고 있다)
+  ✓ ⓓ ★★대조② [T350] — **전역 `Math.random` 을 갈아도 결과가 같다**(존 세계 자리 주사위 0)
+
+[ⓗ] 징발자는 생산에서 빠진다 — 자리 비움 · 복귀 재개
+  ✓ ⓗ 전제 — 징발 전 직업 장부 합 = 인구  30/30
+  ✓ ⓗ 동원 — 징발 마크가 붙었다  병력 9 · 징발 9
+  ✓ ⓗ 징발자 수 = 마크 수  9
+  ✓ ⓗ **직업 자리 비움** — 장부 합이 징발자만큼 줄었다  21 = 30 − 9
+  ✓ ⓗ 징발 중에도 그 사람은 마을 명부에 남아 있다(죽은 게 아니다)
+  ✓ ⓗ 직업은 그대로다 — 복귀하면 그 자리로 돌아간다  farmer
+  ✓ ⓗ ★대조 — 결속 켬이 끔보다 적게 생산한다(대가가 실제로 걸린다)  켬 34.7 < 끔 56.5
+  ✓ ⓗ 복귀 — 마크가 전부 풀렸다  9/9
+  ✓ ⓗ 복귀 뒤 장부 합 = 인구(이중 계상 0)
+  ✓ ⓗ 복귀 뒤 생산 재개  징발 중 34.7 → 복귀 56.1
+
+[ⓘ] 군량 — 한 적재 · 환급 한 곳(궤주·항복·철수·무저항) · 전사자 몫 제외
+  ✓ ⓘ 환급 합 = 적재 × 잔량비 × 생존비 — 넷 다(이중 환급 0)  rout 적재 126 → 환급 55(기대 55) · surrender 적재 126 → 환급 99(기대 99) · withdraw 적재 126 → 환급 99(기대 99) · walkover 적재 126 → 환급 99(기대 99)
+  ✓ ⓘ `food` 0 이어도 팩이 찬다(곳간 품목으로)  팩 14.0일 · 뗀 품목 {"fish":126}
+  ✓ ⓘ 환급은 **뗀 품목 그대로**(생선으로 갚는다 — 곡물로 둔갑 안 함)  생선 274→400 · 곡물 0
+
+[ⓙ] 품목은 마을이 먹는 그 함수가 고른다 — 사본 0
+  ✓ ⓙ war-core 는 주입받은 `consumeFood` 만 부른다(순서표 복제 0)
+  ✓ ⓙ war-core 안에 식사 사다리(품목 순서)를 베낀 자리가 없다
+  ✓ ⓙ 서버가 econ 정본 함수를 그대로 주입한다
+  ✓ ⓙ 군량이 뗀 품목·양 = 섭식 정본이 고른 그것(같은 함수)  먹은 cooked_food,fish · 군량 cooked_food,fish · 양 126.0
+  ✓ ⓙ 미주입 팔은 종전대로 `food` 한 칸만 본다(랩 비트 보존)  생선 300→300
+
+[ⓚ] `_laborMul` — 동원 항은 지웠고 부상 노동력만 남는다(정적)
+  ✓ ⓚ war-core 의 `_laborMul` 쓰기 0(=_recomputeLabor 제거)  0
+  ✓ ⓚ `_recomputeLabor` 심볼 0
+  ✓ ⓚ 생활층 쓰기는 한 줄뿐(부상 노동력 — 표에 남긴 예외)  1
+  ✓ ⓚ 그 한 줄에 동원 항(`_warMobFrac`)이 없다
+  ✓ ⓚ ★대조 — 생산 식이 `_laborMul` 을 읽는다(미소비가 아니었다 · T284 회부 정정)
+  ✓ ⓚ 생산 제외는 엔진 한 줄(`_warDraft`)이다
+
+[ⓛ] 나무 — 전쟁이 존 나무를 본다(관측자 무관 색인 · 메모는 지형과 같은 자리)
+  ✓ ⓛ 전제 — 두 팔 다 교전이 있었다  켬 1017틱 · 끔 1288틱
+  ✓ ⓛ 숲에서도 판이 끝난다(행위 정산 — 숲은 판을 늘릴 뿐)  끝 {"why":"rout","winner":"B"} · 교전 1017틱(빈 들판 1288)
+  ✓ ⓛ 나무 술어 켬: 병사가 나무 셀 안에 선 틱 0  0/1017
+  ✓ ⓛ ★대조 — 술어 끔(미주입): 나무 셀 안 틱 > 0 (숲 띠가 실제로 돌격로 위에 있다)  844/1288
+     seed 51: rout/B · hash 841646007/841646007 · 나무틱 0/0
+     seed 52: rout/B · hash 3021720644/3021720644 · 나무틱 0/0
+     seed 53: rout/B · hash 407231659/407231659 · 나무틱 0/0
+  ✓ ⓛ 나무를 보면서도 관측자 켬/끔 세 시드 한 글자 동일  3/3
+  ✓ ⓛ 나무 메모를 비우는 줄이 지형 메모 옆에 있다(한 군데)
+  ✓ ⓛ 생활층이 청크를 직접 안 부른다 — 술어는 존이 주입(deps.treeCellBlocked)
+  ✓ ⓛ 존 술어가 **청크가 켜질 때 쓰는 그 함수·그 인자**로 낳는다(벤 나무 장부 포함)
+  ✓ ⓛ ★대조 — 청크 색인 = 칸마다 묻는 길(전수 1,000칸 · 나무 있는 칸 > 0)  다른 칸 0/1000 · 나무 칸 152
+
+[ⓤ] ⓛ 간헐 빨강 — 씨는 판의 날(벽시계 무관) · 끝은 몸의 기록(전멸 판 포함) · 미끼 셋
+  ✓ ⓤ 벽시계를 사흘 밀어도 한 글자 같은 판 — 태어나는 자리의 씨는 판의 날(`world.day`)  hash 2902772331/2902772331 · 교전 1017/1017틱
+  ✓ ⓤ ★미끼① — 날을 바꾸면 자리가 바뀐다(씨가 실제로 날을 본다 · 위 칸은 자명 통과가 아니다)  날 400 hash 2902772331 · 날 451 hash 23927852
+  ✓ ⓤ 전멸 판(날 451 — 공격 표본 생존 0)도 끝난다 — 몸이 같은 틱에 치워져도 그 몸의 기록으로 읽는다  끝 {"why":"rout","winner":"B"} · 몸 치움 true · 궤주 1 · w.phase return
+  ✓ ⓤ ★미끼② — 옛 규칙(살아 있는 몸에서만 읽기)은 이 판을 **못 본다**(ⓛ 간헐 빨강의 재현 · 뿌리 둘째)  옛 규칙 끝 undefined
+  ✓ ⓤ ★미끼③ — 끝나기 전에 자르면 "끝났다"가 안 선다(판정이 상태를 본다 · 자명 통과 0)  300틱: 끝 undefined · 교전 0틱
+  ✓ ⓤ 시계는 스폰 순간에만 판의 날에 맞춘다(한 자리 · 되돌림 finally) — 운영 코드 무변  고정 자리 1
+
+[ⓜ] 위협 T — 거리·접근·병력비 · 연속
+  ✓ ⓜ 전제 — 군대가 다가오는 동안 T 를 여러 번 쟀다  표본 14
+  ✓ ⓜ 경보 거리 밖에서는 T = 0  먼 자리 T 0
+  ✓ ⓜ 가까워지면 T 가 오른다(단조)  d252→T0 d234→T0 d216→T0 d198→T0
+  ✓ ⓜ 멀어지면 T 가 내린다  d4→T0.5914 d22→T0.5309 d40→T0.4705 d58→T0.41
+  ✓ ⓜ 병력비 — 병력이 많을수록 T 가 크다(같은 자리·같은 속도)  약군 0.338 < 대군 0.463
+  ✓ ⓜ T ∈ [0,1]  min 0.000 · max 0.591
+
+[ⓝ] R_out = 영토 × (1−T) — 연속(칼로 나뉘는 값 0)
+  ✓ ⓝ 전제 — T 열한 칸(0.0~1.0)을 훑었다  11칸
+  ✓ ⓝ R_out 배수 = 1−T (정확)  0→1 0.1→0.9 0.2→0.8 0.3→0.7 0.4→0.6 0.5→0.5 0.6→0.4 0.7→0.3 0.8→0.2 0.9→0.1 1→0
+  ✓ ⓝ 연속 — 이웃한 두 T 사이 현장 수 차이가 그 T 차이에 비례(칼로 나뉘는 값 0)  평시 현장 42 · 이웃 칸 최대 차 17(T=1) · 칸별 42,42,42,42,42,39,34,30,25,17,0
+  ✓ ⓝ T=0 이면 현장 목록이 **평시와 한 글자도 안 다르다**(곱이 항등)  T=0 현장 42 = 평시 42
+  ✓ ⓝ T=1 이면 마을 밖 현장이 0(마을 안에서만 — 상태가 아니라 반경이 0)  T=1 현장 0
+
+[ⓞ] 봉쇄 상태·배수 — 심볼 0(정적)
+  ✓ ⓞ war-core 에 봉쇄 상태·배수 심볼 0  0
+  ✓ ⓞ economy-sim 에 봉쇄 상태·배수 심볼 0  0
+  ✓ ⓞ economy-sim-v2 에 봉쇄 상태·배수 심볼 0  0
+  ✓ ⓞ `WAR_OPS` 손잡이 0(폴백 세계가 없다)
+  ✓ ⓞ 캐러밴이 **같은 T** 를 읽는다(econ v2 기대손실)
+
+[ⓟ] 포로 몸값 — 곳간 품목(섭식 정본 순서)
+  ✓ ⓟ 몸값이 `storage.food` 한 칸이 아니라 품목 이동 함수를 쓴다
+  ✓ ⓟ 옛 한 칸 차감 줄 0
+  ✓ ⓟ 곳간→곳간 식량 이동이 한 함수(`_warFoodMove`)로 모였다  호출 4곳(약탈·공납·조공·몸값)
+  ✓ ⓟ `food` 0 마을의 공납이 생선으로 건너간다(곡물로 둔갑 0)  공격 생선 0 → 75 · 방어 425
+
+[ⓠ] 옆 마을 — 목표가 아니어도 경보 거리 안이면 본다 · 지나가면 잔류 0
+  ✓ ⓠ 전제 — 군대가 옆 마을 곁을 지나는 동안 여러 번 쟀다  표본 21
+  ✓ ⓠ **목표가 아닌 마을**의 T 가 0 보다 커진다(지나가는 군대를 본다)  옆 마을 T 최대 0.399 · 그때 R_out 배수 0.601
+  ✓ ⓠ T > 0 이 된 비목표 마을 수  1곳 · 목표 포함 2곳
+  ✓ ⓠ 군대가 지나간 뒤 그 마을 T 는 **0 으로 돌아온다**(잔류 0)  떠난 뒤 옆 0 · 목표 0
+  ✓ ⓠ 목표 마을도 그대로 본다(옛 규칙을 잃지 않았다)  목표 T 0.605
+  ✓ ⓠ 부하 — 거리 술어로 거른다(전쟁 × 마을 hypot 한 번)  마을 4곳 × 21틱 = 거리 술어 84회 · 0ms
+
+[ⓡ] 행군로 — 숲을 보고 돌아간다(같은 탐색 · 새 코스트 0)
+  ✓ ⓡ 전제 — 행군로 세 판(마을쌍 셋)을 전/후로 쟀다  165.7셀 → 182.2셀(+16.5) · 165.7셀 → 182.2셀(+16.5) · 172.3셀 → 178.9셀(+6.6)
+  ✓ ⓡ 숲을 보면 길이 **길어진다**(돌아간다 · 세 판 다)  165.7셀 → 182.2셀(+16.5) · 165.7셀 → 182.2셀(+16.5) · 172.3셀 → 178.9셀(+6.6)
+  ✓ ⓡ ★대조 — 나무 술어 미주입이면 **옛 길 그대로**(한 점도 안 다르다)  술어 미주입 판을 두 번 뽑아 대조
+  ✓ ⓡ 숲을 보는 길은 나무 칸을 **덜 지난다**  나무 칸 37 → 0 · 나무 칸 37 → 0 · 나무 칸 37 → 0
+  ✓ ⓡ 탐색은 **같은 함수**다 — 술어 하나만 더 받는다(사본 0)
+  ✓ ⓡ 전쟁 몸이 교역 캐시를 안 쓴다(캐러밴 길 무접촉)
+
+[ⓢ] 소집 = 곳간에서 꺼낸다 — n = min(병력, floor 재고) · 모자라면 민병 · 방어 소집은 안 건다
+  ✓ ⓢ ★대조 — 끔이면 동원해도 곳간 무기 무변 · 짐 필드 0  재고 40→40 · _arms null
+  ✓ ⓢ 켬 — 곳간 −n(n = 병력 · 재고 넉넉) · 민병 0  병력 9 · 반출 9 · 곳간 40→31
+  ✓ ⓢ 재고 부족 — 있는 만큼(한 사람 한 자루 · floor) · 나머지는 민병 수로 적는다  병력 11 · 반출 5 · 민병 6 · 곳간 5.6→0.6
+  ✓ ⓢ 방어 소집은 곳간을 안 건드린다(같은 날 들고 내려놓는다)  40→40
+  ✓ ⓢ 편성·병력 무변 — 장부만 옮긴다(끔/켬 병력 같다)  9 / 9
+
+[ⓣ] 복귀 = 내려놓는다 — 잃은 몫은 결판 규칙(드랍·투기)이 짐에서 · 귀환 뒤 곳간 = 끔 · 이중 반납 0
+  ✓ ⓣ 결판 없는 귀환 — 반출분 전부 반납(곳간 원상)  반출 9 · 반납 9 · 곳간 40
+  ✓ ⓣ 두 번 부르면 0 — 이중 반납 없다  둘째 0
+  ✓ ⓣ 전제 — 두 팔 다 방어 승(같은 씨 · 같은 결판)  끔 false · 켬 false
+  ✓ ⓣ 공격 패 — 잃은 무기는 **짐에서** 빠진다(원정 중 곳간은 반출 뒤 그대로)  반출 9 · 반납 0.38 · 결판 직후 곳간 31
+  ✓ ⓣ ★대조 — 귀환 뒤 공격·방어 곳간 = 끔과 같다(재고 ≥ 병력 · 다른 것은 원정 **동안**뿐)  공 31.376 / 31.376 · 방 45.912 / 45.912
+  ✓ ⓣ ★대조 — 끔은 결판에서 **집 곳간**이 깎이고 켬은 반출 순간 깎인다(원정 동안의 차이)  결판 직후 곳간 끔 31.38 · 켬 31
+  ✓ ⓣ 공격 승 — 반출분 전부 반납 · 귀환 뒤 곳간 = 끔  반출 6 · 반납 6 · 곳간 끔 62.864 / 켬 62.864
+  ✓ ⓣ `warWeaponFlow` — 패자 몫을 빼는 자리 하나(곳간 또는 짐) · 회수 규칙(0.7/0.5) 그대로
+
+[ⓥ] 짐이 먹는다 — 팩은 몸의 짐 · 하루 경계에 몸이 먹는다 · 거울 = 장부 · 항등 · 결판 무변 · 이중 0
+  ✓ ⓥ ★대조 — 끔이면 몸에 안 싣는다 · 켬이면 팩 전부가 몸의 짐(싣기 = 짐 합)  짐꾼 8 · 적재 144 = 몸에 144
+  ✓ ⓥ ★[T861] 켬 기본 — env 없음 = `1`(같은 씨 · 짐 장부 · 끝 · 해시 한 글자 같다) · 끈 판은 명시 `=0`  짐꾼 8 · 적재 144
+  ✓ ⓥ 하루 경계마다 몸이 먹는다 — 짐꾼 합 = 병력 × 하루치(몸당 = 병력 ÷ 짐꾼)  401:12(8몸) · 402:12(8몸)
+  ✓ ⓥ `_packRem` 은 짐의 거울 — 교전 아닌 날은 장부와 같은 수(결단이 보는 수 무변) · ★[T886] 교전 날은 그날 짐의 거울  포위 11,10,0 · 돌격 11,2.5,0 · 굶주림 0.5,0 · 장부 돌격 11,11,0
+  ✓ ⓥ ★[T886] 교전 날에도 짐이 먹는다(같은 하루 경계 · 몸 수만큼) · ★대조 끔(장부)은 교전 중 시계가 선다  교전 날 2 · 먹은 날 1 · 짐꾼-날 2 · 먹음 3.00 · 장부 11,11
+  ✓ ⓥ ★[T886] 짐이 바닥이면 못 먹은 몫을 센다(먹음 + 못 먹음 = 짐꾼-날 × 몸당 몫 · 마을 밥상으로 안 돌아간다 — 아래 이중 0 대조)  먹음 6.00 + 못 먹은 6.00 = 짐꾼-날 몫 12.00 · 굶은 짐꾼-날 8
+  ✓ ⓥ 항등 — 곳간에서 나간 = 몸이 먹음 + 내려놓음 + 드랍(+ 아직 짐) · 세 판  144 = 24+120+0+0 · 144 = 15+15+114+0 · 18 = 12+6+0+0
+  ✓ ⓥ 결판 무변 — 같은 씨 끔/켬 끝·해시·전이·정산 한 글자 같다(사기 손잡이 끔)  surrender · rout · withdrawQuiet
+  ✓ ⓥ 전사자의 짐은 몸과 함께 떨어진다(드랍 — 곳간으로 안 돌아온다)  드랍 114 · 살아 돌아온 짐 15
+  ✓ ⓥ 사기 곡선 — 오늘 몫이 짐에 있나(0~1)를 **매일** 다시 적는다 · 짐이 모자라면 1 아래 · 결단(철수)은 장부와 같다  ration 0,0 · 끝 withdrawQuiet
+
+[ⓥ·T906 걷음] 원정 굶음 판 손잡이가 없다 · 남은 몸 굶주림 하루(`_t906Day` — T1080 길 위 하루가 쓴다)는 Body 정본 함수 그대로
+  ✓ ⓥ·T906 걷음 — 손잡이 글자 0(코드) · 판 함수(Mode · Step · Sat · Die · Live · Wipe · war-core warDraftKillPid) 0 · 남은 하루(`_t906Day`)는 Body 정본(`decayStep` · `extremeHpRate`)
+  ✓ ⓥ 이중 0 — 켬이면 원정군이 마을 식사 명부에서 빠진다(1인 하루 2단위 → 1) · ★대조 끔은 전원  끔 먹음 30/30명 · 켬 먹음 21 = 30 − 병력 9
+  ✓ ⓥ 되돌림 — 몸이 없는 전쟁(훅 없음)은 종전 장부로 하루 1일분  짐꾼 0 · 하루 1
+  ✓ ⓥ 정적 — 명부에서 빼는 표식은 공격 징발(`warDraftFill`)에만 · 손잡이 켤 때만(방어 소집은 제 곳간을 먹는다)
+
+[ⓦ] 길에서 채집한다 — 그날 지난 길 둘레 군락을 채집 문으로 · 시간 = 낮 − 걸음 · 짐 상한 · 항등 · 결판 무변
+  ✓ ⓦ ★대조 — 손잡이 끔(또는 채집이 행위가 아닌 세계)이면 T423 과 한 글자 같다  끔 따기 0 · T347 끔 따기 0(아이 판 · econ 끔 true · 한 글자 true)
+  ✓ ⓦ 켬 — 행군 날 지난 길 둘레 군락을 딴다(채집 문 · 걷는 목록만 짐에)  첫날 지난 칸 66 · 군락 셀 15 · 15포기 · 40단위({"fiber":10} 는 손에)
+  ✓ ⓦ 시간 — 딸 시간 = 낮의 실초 − 그날 걸은 길 ÷ 걸음(채집꾼 하루 한도와 같은 식) · 쓴 시간 ≤ 짐꾼 × 그 시간  낮 1007.9999999999999초 · 첫날 딸 시간 975.5초/몸 · 쓴 108.9초
+  ✓ ⓦ 항등(낱개) — 짐에 든 것 + 길에서 딴 = 내려놓음 + 드랍 + 아직 짐 + 먹음(★T458 열매는 먹힌다)  0 + 40 = 28.5 + 0 + 0 + 11.5
+  ✓ ⓦ 결판 무변 — 끝·해시·전이·정산 T423 과 같다 · 식량등가 항등: 곳간에서 나간 + 길에서 딴(식량등가) = 먹음 + 내려놓음 + 드랍 + 짐  144 + 8 = 152
+  ✓ ⓦ 딴 군락은 그 마을의 되돌림 목록으로(T347 재생) · 딴 것은 귀환 내려놓기로만 곳간에  되돌림 13 · herb 곳간 11 → 21
+  ✓ ⓦ ★T458 열매는 식량이다 — 덤불 berry 는 econ fruit 로 짐에(날것 칸에 berry 0) · 먹은 몫 무변(하루치) · 딴 식량등가만큼 더 돌아온다  먹음 24 · 딴 식량등가 8 · 내려놓음 120 → 128 · 날것 {"fiber":10}
+  ✓ ⓦ 길이 먹힌다 — 되돌려 놓지 않은 같은 길의 두 번째 원정은 덜 딴다  첫 15포기 → 둘째 0포기 · 남은 개체 5
+  ✓ ⓦ 돌격 판 — 결판 무변 · 전사자의 딴 것도 드랍(항등 낱개)  따기 15 · 드랍 32.5 · 내려놓음 0
+  ✓ ⓦ 정적 — 따기는 채집 문(`t347PickAt`)·걷는 목록·반경 그대로 · 곳간 입구(`forageToGranary`) 안 부른다 · 하네스 전리품 = 존 표
+
+[ⓧ] 덤불 열매는 열매다 — 등가 한 줄(대응 정본 ∧ 열량 정본) · 짐의 열매를 먹는다(부패 순서) · 철수 날 · 화살 한 메시지
+  ✓ ⓧ① 등가 표 — 대응 정본의 이름이 다른 줄 중(T1145 물고기 건어·절임 대응이 늘어 개수는 고정하지 않는다 · 10 이상) **같은 물건 2**(kg당 열량이 같다) · 가공·제련 대응 5 와 사냥 고기 셋(T694 — 곰고기 1,610 ≠ 1,200 · 익힌 둘)은 "바꿔 받는 물건"이라 빠진다  berry=fruit(500) · meat_raw=meat(1500) · 빠짐 fish_cooked→cooked_food meat_cooked→cooked_food berry_jam→cooked_food iron_ore→iron food_cooked→cooked_food meat_bear→meat_game meat_game_cooked→cooked_food meat_bear_cooked→cooked_food
+  ✓ ⓧ① 군락 전리품 넷 — berry → fruit(같은 물건) · twig·herb 는 이름이 같다 · fiber 는 econ 재화가 아니다(대응 없음)  berry 500 = fruit 500 kcal/kg
+  ✓ ⓧ① 정적 — 정본 자리 하나(`PV_DEPOSIT_MAP` 의 그 줄 · 사본 0) · 판정은 `kcal.js` 값 · 손잡이 0(등가는 세계의 사실)
+  ✓ ⓧ② 짐은 **먼저 상하는 것부터** 먹는다(`spoil.shelfOf` 생선 2.5 < 열매 6 < 곡물 180 · 새 수 0) · 품목마다 같은 문(섭식 정본) · 식량 아닌 것은 0  먹음 2.5 = 생선 1 + 열매 3.75×0.4 · 곡물 0 · 잔가지 그대로 3
+  ✓ ⓧ② ★철수 날 — 딴 열매 식량등가 8 = 0.67일(병력 12) · 거울이 그만큼 올라 결단이 하루 늦다(날 경계로 양자화 · +1일)  철수 D401 → D402 · 첫날 거울 3.5 → 4.166667
+  ✓ ⓧ② 항등 — 식량등가(곳간에서 나간 + 딴 = 먹음 + 내려놓음 + 드랍 + 짐) · 낱개(짐에 든 + 딴 = 내려놓음 + 드랍 + 짐 + 먹음) · 결판 같은 꼴  54+8 = 62 · 40 = 40 · 끝 withdrawQuiet/withdrawQuiet
+  ✓ ⓧ② 모자란 판(팩 18) — 철수 날은 같고 **오늘 몫이 짐에 있나**가 오른다(열매가 곡물 모자람을 메운다 · 사기 손잡이 끔이라 결판 무변)  철수 D401 = D401 · ration 0.5 → 1
+  ✓ ⓧ③ ★발사 n = 메시지 n(궁수 · 투석은 화살이 아니다) · 보낸 화살은 정확히 한 번 닫힌다(맞음·땅·정산 흘림)  발사 100(투석 30) → spawn 70 · removed 70(맞음 20 · 땅 50 · 흘림 0)
+  ✓ ⓧ③ ★관측자 0 이면 0 — 같은 판·같은 발사 수인데 메시지 0(관측자 반경 = 존 `anyViewerNear` · AOI 800px)  발사 100 · 멀어서 안 보냄 70 · 메시지 0
+  ✓ ⓧ③ 결판 무변 — 보내든 안 보내든 같은 판(훅은 보기만 · rng 무소비)  끝 rout · 해시 3278291839
+  ✓ ⓧ③ 필드 — 있는 모양 그대로(`arrow_spawn` aid·x·y·vx·vy·ownerPid · `arrow_removed` aid) + **새 필드 1**(`hit` = 맞은 몸 pid · 땅이면 없음)  aid,hit,ownerPid,type,vx,vy,x,y
+  ✓ ⓧ③ 초당 수 — 교전 30분(궁수 6 · 투석 2 · 단검 4 · 씨 여럿) · 봉우리 ≤ 궁수 × 2(쏘기 한 번 + 닫기 한 번)  16판 1875초 · 메시지 2240(1.19/s · 봉우리 10/s) · 109 B/s(수신자 1) · war_battle 332 B/s · 화살 1120 맞음 320
+  ✓ ⓧ③ 정적 — 운영이 하네스와 같은 두 손을 건다(있는 `broadcast` · 존 `anyViewerNear` AOI 800) · battle-core 훅 둘(발사·끝 — 보기만)
+
+[ⓨ] 약탈은 몸이 옮긴다 — 곳간 몫(정산 수 그대로) + 전장 더미 → 이긴 몸의 짐(25kg) → 걸어 귀가 → 내려놓기 문 · 항등 · 결판 무변
+  ✓ ⓨ ★끔 동일 — 손잡이 끔이면 훅이 있어도 안 불린다(훅 없는 판과 한 글자) · 짐이 몸에 없는 세계(T423 끔)는 켜도 종전 즉시 정산  A 곳간 1258 = 1258 · T423 끔 켬/끔 1258/1258
+  ✓ ⓨ① 노획 — 곳간 몫은 **정산 수 그대로** 뗀다 · 실은 것 + 남긴 것 = 정산 수 · 남긴 것은 그 곳간에 그대로 · 즉시 정산 대비 곳간 차 = 남김(+ 주운 더미)  정산 324 = 실음 197.714286 + 남김 126.285714 · 곳간 차 A -126.286 · B +126.286
+  ✓ ⓨ① 상한 25kg(`carry.js CAP_KG` · 몸 기준 — 있는 짐 문법) — 넘치면 남긴다(이 판은 넘친다 = 발견: 몸이 옮긴 양 < 정산 수)  실음 138.4kg ≤ 25 × 8몸(팩 먼저 차 있다) · 돌아온 61.0%
+  ✓ ⓨ② 항등 — 곳간에서 나간 + 딴 + 노획(곳간 몫 + 주운 더미) = 장부 + 먹음 + 내려놓음 + 드랍 + 짐 · 더미: 드랍 = 이긴 쪽이 주운 것 + 버린 것  A승 341.71 = 341.71 · 항복 183.60 = 183.60 · B승 144.00 = 144.00
+  ✓ ⓨ② 결판 무변 — 네 판 끔/켬 끝·해시·전이·정산 한 글자 같다  surrender/A · rout/A · rout/B · withdrawQuiet/B
+  ✓ ⓨ② 운반·귀가 — 항복 몫은 다 실린다(곡물 밖 식량 · 짐이 가볍다) · 걸어서 하루(행군 그 걸음) 뒤 내려놓기 문 · 끝 곳간은 즉시 정산과 같다  항복 39.6/39.6 · 1일 · A승 0.027일
+  ✓ ⓨ② 수비가 이기면 — 전장 더미(공격 전사자의 짐)를 수비 몸이 주워 제 곳간에(제 마을 안 = 귀가) · 공격 곳간 무변  주움 114(79.8kg · 11몸) · 버림 0
+  ✓ ⓨ② 굶주림 판(철수 · 싸움 0) — 노획 0 · 끄나 켜나 같다  곳간 A 6 · 끝 withdrawQuiet
+  ✓ ⓨ③ 길 채집과 함께(T441) — 딴 짐은 산 몸이면 노획 자리를 먹고, 쓰러진 몸이면 더미로 간다 · 낱개 항등(+ 노획 낱개) · 결판 무변  딴 것 산 몸 0kg · 쓰러진 몸과 함께 37.5낱개(더미로) · 노획 곳간 197.7 → 197.7 · 버림 44.0 → 52.0 · 따기 15포기
+  ✓ ⓨ 정적 — 정산 수를 같은 문(`_warFoodTake`)으로 떼고 되돌림·내려놓기도 같은 문(`_warFoodGive`) · 헤드리스 결판(몸 없음)은 종전 즉시(★T476: 몸이 선 헤드리스 = 소굴 토벌만 몸 표식) · 손잡이 하나
+      포위(항복): 정산 39.6 · 실은 곳간 39.6(남김 0.0) · 전장 A 0.0/B 0.0/버림 0.0 · 41.3kg/8몸 · 돌아온 100.0% · 1일 · 드랍 0.0 · 곳간 차 A 0.0 B 0.0
+      돌격 A승: 정산 324.0 · 실은 곳간 197.7(남김 126.3) · 전장 A 0.0/B 0.0/버림 44.0 · 138.4kg/8몸 · 돌아온 61.0% · 0.027일 · 드랍 44.0 · 곳간 차 A -126.3 B 126.3
+      돌격 B승: 정산 0.0 · 실은 곳간 0.0(남김 0.0) · 전장 A 0.0/B 114.0/버림 0.0 · 79.8kg/11몸 · 돌아온 -% · 0.932일 · 드랍 114.0 · 곳간 차 A 0.0 B 114.0
+      굶주림(철수): 정산 0.0 · 실은 곳간 0.0(남김 0.0) · 전장 A 0.0/B 0.0/버림 0.0 · 0.0kg/0몸 · 돌아온 -% · null일 · 드랍 0.0 · 곳간 차 A 0.0 B 0.0
+      길 채집 켬(하루 24분): 정산 324.0 · 실은 곳간 197.7(끔 197.7) · 딴 것 0kg · 0.98일
+
+[ⓩ] 토벌도 원정이다 — 아는 약탈(장부) → 털린 양 ≥ 팩 비용 → war-core 동원(목표 = 소굴) → 짐·노획 사슬 그대로 → 갱에 되비춤
+[test] 🐂 교역로 A* 실패: 소굴#9↔공격A — 실체 생략(econ은 그대로 진행)
+[test] 🐂 교역로 A* 실패: 공격A↔소굴#9 — 실체 생략(econ은 그대로 진행)
+  ✓ ⓩ ★끔 동일 — 손잡이 끔이면 결단이 한 줄도 안 돈다(원정 0 · 결단 장부조차 안 생긴다)  {}
+  ✓ ⓩ① 문턱 — 털린 양 ≥ 원정 팩 비용(= war-core 가 **싣게 될 그 수**: 병력 × (왕복 + 공성분) × WAR_RATION · 새 수 0) · 모자라면 안 간다  털린 400 ≥ 비용 224(= 적재 224) → 간다 · 털린 100 < 224 → 안 간다(모자람 1 · 출발 0)
+  ✓ ⓩ① 승산 — 마을 대 마을과 같은 동원 계획(`_warNpcMobPlan` · 목표만 소굴)이 승산 모자람을 거절한다(자살 행군 0)  갱 9 → {"seen":0,"known":1,"noDen":0,"plan":1,"short":0,"go":0,"rows":[]}
+  ✓ ⓩ② 사슬 — 결단 → 행군 → 소굴 전투(war-core 그 판) → 이기면 소굴 비축을 정산 수(J 1 · 40%)대로 짐에(T466 문) → 갱은 사상·약탈만큼 줄어든다  D400 결단 → D402 전투(원정 2 · 도적 4) → 노획 48+더미 24(50.4kg) → 갱 5→1 · 비축 120→72
+  ✓ ⓩ② 항등 — 적재 + 노획 = 장부 + 먹음 + 내려놓음 + 드랍 + 짐 · 원정 전사자의 짐(표본 몸 비율)은 더미로 떨어져 이긴 몸이 줍는다  296 = 296 · 드랍 24 = 주움 24
+  ✓ ⓩ② 결판 무변 — 사슬(짐·노획)을 끄든 켜든 같은 결단 · 같은 전투 · 같은 끝(사슬은 옮김만 몸)  rout/A · 사상 2/4 · 사슬 끔 곳간 A 996 · 켬 1006
+  ✓ ⓩ② 싸우는 순간의 갱 — 원정 중 갱이 불면(합류) 그 수로 싸운다(결단 때 사진이 아니다)  갱 5 → 16 · 도적 사상 10 · 남음 6
+  ✓ ⓩ② 격멸 표식 — 토벌이 3명 미만으로 깎으면 bandits 가 다음 경계에 소굴을 영구 철거한다(있는 규칙 · 표식만 둔다)  갱 1명 · _supKill 1
+  ✓ ⓩ 정적 — 입력은 `visibleEvents` 하나 · 동원은 war-core 그 계획·그 동원(사본 0) · 문턱은 WAR_SIEGE_PACK·WAR_RATION · 손잡이 하나 · war-core 는 목표 표식(`_den`) 자리만
+      판: 결단 D400(약탈 1 · 털린 400 ≥ 224) · 병력 16 · 행군 → 전투 D402 · 귀가 D403 · 노획 72.0(50.4kg) · 곳간 차(사슬 켬−끔) 10.0
+
+[ⓩ'] 토벌 승산 해부 — 어느 항이 갱을 부풀리나 · 팔 `T502_ODDS_REAL`(갱 = 몸 n · 직업 bandit · 무기 0 · 비축)
+      T476(전원 전사 · 한 사람 한 무기): 갱 3 → 간다 병력 17 승산 53% · 갱 5 → 간다 병력 22 승산 47% · 갱 9 → 안 간다 병력 22 승산 33%
+      무기만 0: 갱 3 → 간다 병력 9 승산 52% · 갱 5 → 간다 병력 15 승산 52% · 갱 9 → 간다 병력 22 승산 47%
+      직업만 bandit: 갱 3 → 간다 병력 6 승산 55% · 갱 5 → 간다 병력 6 승산 55% · 갱 9 → 간다 병력 6 승산 55%
+      팔(bandit · 무기 0): 갱 3 → 간다 병력 2 승산 59% · 갱 5 → 간다 병력 2 승산 59% · 갱 9 → 간다 병력 2 승산 59%
+  ✓ ⓩ'① 해부 — 무기(한 사람 한 무기 ×1.83)와 수(전원 전사 가중 1 · 마을 민병 0.25 = 머리당 ×4)가 갱을 부풀린다 · 둘 다 걷으면 승산이 오르고 병력(= 팩 비용)이 준다  갱 5: T476 47%/22명 → 무기 0 52%/15 → 팔 59%/2 · 갱 9: T476 안 간다(33%)
+  ✓ ⓩ'① 해부 — 전사가 아닌 갱은 **크기가 안 보인다**(방어 교전수 = 전사 + 사냥꾼 + 나머지 25% · 효과 바닥 max(1, …)) — 3·5·9 명이 같은 승산  팔 59%/59%/59% · 직업만 55%/55%/55%
+  ✓ ⓩ'② ★끔 동일 — 팔 끔이면 T476 판 그대로(결단 · 병력 · 전투 사상 2/4 · 갱 1명 남음)  승산 39% · 병력 16
+  ✓ ⓩ'② 켬 — 같은 갱에 승산이 오르고(옛 비춤 승산도 같은 줄에) 병력·팩이 준다 · 이긴다  승산 39% → 60% · 팩 224 → 28 · 사상 원정 0 · 도적 3 · 갱 2명 남음
+  ✓ ⓩ'② 켬 — T476 이 승산으로 거절하던 9명 갱에도 간다  끔 {"seen":0,"known":1,"noDen":0,"plan":1," · 켬 A승 · 사상 0/3 · 갱 6명 남음
+  ✓ ⓩ' 정적 — 팔 하나(villages 소굴 어댑터 자리) · war-core 식 무접촉(해부는 입력만 바꾼다)
+
+[ⓩ''] 갱의 무기는 노획한 실물 — 팔 `T521_GANG_ARMS`(턴 무기·갑옷·도구는 장물아비를 안 거치고 단의 짐 · 손 = 한 사람 한 무기) · 승산은 그 실물에서
+  ✓ ⓩ''① 손 = min(인원, 무기 짐) · 실물로 드는 품목 = econ 이름 그대로(weapon·armor·tool·iron_tool·bronze_tool)  5명·3자루 → 3 · 2명·7.5자루 → 2 · 무기 없음 → 0
+  ✓ ⓩ''② ★끔 동일 / 무기 짐 0 이면 T502 그대로 — 팔 끔이면 단이 든 무기(5)를 안 본다 · 켬이라도 약탈한 무기가 없으면 같은 판  T502 승산 60% · 사상 0/3
+      갱 5 · 무기 짐 → 0자루: 승산 60% · 병력 2 · A승 · 사상 0/3 · 무기 짐 0→0 | 1자루: 승산 55% · 병력 6 · A승 · 사상 0/3 · 무기 짐 1→0.095725 | 3자루: 승산 55% · 병력 6 · A승 · 사상 0/3 · 무기 짐 3→0.287175 | 5자루: 승산 55% · 병력 6 · A승 · 사상 0/3 · 무기 짐 5→1.3829
+  ✓ ⓩ''③ 승산은 든 실물에서 — 약탈한 무기가 늘수록 승산이 내려간다(0 → 5자루 · 같은 5명)  60% → 55% → 55% → 55%
+      (T476 비춤 + 실물) 갱 5 · 무기 짐 → 0자루: 승산 52% · 병력 15 · A승 · 사상 0/4 | 1자루: 승산 49% · 병력 16 · A승 · 사상 0/4 | 3자루: 승산 42% · 병력 16 · A승 · 사상 0/4 | 5자루: 승산 39% · 병력 16 · A승 · 사상 2/4
+  ✓ ⓩ''③ 전원 전사로 비추면(T502 끔) 무기 한 자루마다 승산이 내려간다 — 무장률이 곧 승산 항이다(T502 직업 팔 위에선 교전수 1이라 한 자루에 포화)  52% → 49% → 42% → 39%
+  ✓ ⓩ''③ 싸운 뒤 — 쓰러지고 달아난 도적의 무기만 흘러(war-core `warWeaponFlow`) 이긴 마을이 줍는다 · 남은 실물은 단의 짐으로 되비춘다  무기 짐 5 → 1.3829 · 마을 무기 20 → 22.40855
+  ✓ ⓩ'' 정적 — 팔 하나(bandits 약탈 훅 + villages 소굴 어댑터 · 같은 이름) · 식량·잡화 환산은 그대로 · war-core 무접촉
+
+[ⓩ'''] 원정군이 목표 앞에서 멈춘다 — 막힌 슬롯에 남은 한 명(설 수 있는 가장 가까운 칸) · 막힌 곧은 걸음(걸음 경로) · 시한 0
+  ✓ ⓩ'''① 막힌 슬롯 → 설 수 있는 가장 가까운 칸(존 나선 정본) · ★미끼: 나선이 없으면(종전) 그 병사는 제자리 = 수백 칸 뒤 제 집  슬롯 101.5,50.5 막힘 → 99.7,51.3(2.0칸) · 종전 401,402(집)
+  ✓ ⓩ'''② 곧은 줄이 벽에 막힌 병사 — path-core 걸음(4방 · 술어 `_warBlockedCell`)으로 돌아 목표 칸에 닿는다 · ★미끼: 곧은 걸음 + 축 미끄럼은 벽 앞에 선다  걸음 경로 16걸음 → 108.5,50.5(막힌 칸 0) · 곧은 걸음 400걸음 → 99.5,50.5
+  ✓ ⓩ'''② 목표 칸이 막혔으면(벽 안) 그 옆 설 수 있는 가장 가까운 칸까지 — ①과 같은 술어  → 105.5,50.5
+  ✓ ⓩ'''②' 대형 추종 — 슬롯까지 곧은 줄이 막혔으면(`detour.clear`) 곧게 안 가고 우회(행군로 → 막혔으면 걸음 경로)를 따라 벽 끝을 돌아 슬롯에 붙는다 · ★미끼: 우회 없이 한 걸음씩 곧게 + 미끄럼이면 벽 앞에 선다  우회 → 슬롯까지 0.0칸(107.0,50.5) · 미끄럼만 → 9.5칸(97.5,50.5)
+  ✓ ⓩ'''①' 풀어 줄 때 막힌 칸 안에 선 병사는 설 수 있는 가장 가까운 칸으로 내려선다(battle-core 몸 클램프는 '이전 자리도 막힘' 이면 제자리 — 그 칸에 영원히 갇힌다) · 열린 칸의 병사는 그대로  벽 안 102.5,50.5 → 105.5,50.5 · 열린 칸 97.5 그대로
+  ✓ ⓩ'''③ 풀린 병사(battle-core 어댑터 그대로) — 길 점까지 곧은 줄이 벽에 막혔으면 벽 끝을 돌아 행군로에 닿는다 · 막힌 걸음 0(벽 모서리를 스치는 곧은 줄도 막힘으로 본다)  첫 걸음 (0.55,-0.83) · 도착 107.6,7.1 · 막힌 걸음 0
+  ✓ ⓩ''' 정적 — 존이 나선 정본을 넘긴다 · 새 팔 0 · 시한(타이머) 0 · 걸음은 path-core `localPath`
+
+[ⓖ] 서버 — 존 틱 위의 실체 전쟁(WAR_FIXTURE=assault · 관측자 하나)
+  ✓ ⓕ central 기동  216ms · 아이가 제 입으로 말했다
+  ✓ ⓖ 존 기동
+  ✓ ⓖ 존 틱에서 교전이 열렸다(war-core 돌격 결단 → 실체 전진)  {"engage":1,"standoff":0,"rout":1,"withdraw":0,"withdrawQuiet":0,"surrender":0,"walkover":0,"noArmy":0,"engageErr":0,"t811":{"load":1,"sync":1,"fall":3,"pickA":0,"pickB":3,"pickKg":4.5,"ground":0,"groundItems":0,"back":0,"gap":0}}
+  ✓ ⓖ 존 틱에서 정산까지 갔다(행위 계기)  병사 최대 11 · 전쟁틱 p95 0.355ms
+  ✓ ⓖ 틱 빚 drop 0  dropN 0 · 틱 p95 15.746ms
+  ✓ ⓖ 교전 훅 오류 0(war-core 정산 폴백 0)  engageErr=0
+
+결과: 191 통과 / 0 실패

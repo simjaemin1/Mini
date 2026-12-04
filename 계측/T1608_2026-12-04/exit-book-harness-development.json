@@ -1,0 +1,6 @@
+{
+  "existing35AfterProductPatch": "35/35",
+  "new36FirstDraft": "35/36: test read bodyExit from _t740Probe.pack(v,ctx), but existing probe ignores second argument; TypeError queue of undefined. Product did not change. Shell tail masked Node status, counts were inspected immediately.",
+  "correction": "Use real serializeEcon(econ,checkpoint)._t740Side.bodyExit to test complete checkpoint.",
+  "final": "36/36; independently captured Node exit0 in nocap-exit-book.exit; two original baits unchanged."
+}
