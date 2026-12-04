@@ -20,9 +20,11 @@ case $TAG in
   noclk) ON=${ALL/T1316_BODY_CLOCK/}; ON=${ON/T1316_SUBSTEP/}; ON=${ON/T1326_HUNT_CLOCK/}; ON=${ON/T1351_MINE_CLOCK/};;
   only1195) ON="T1195_HUNT_REAL";;
   only1243) ON="T1243_FARM_ON";;
+  base) ON="";;   # 대조: BASE 만(손잡이 0) — VILLAGE_NPC_CAP=Infinity 가 parseInt→NaN→40 으로 읽히는지
+  all9nocap) ON="$ALL"; BASE="T1331_BEAST_SCALE=5000";;   # 대조: 아홉 다 켬 · 몸 상한 미설정(=진짜 무제한)
   *) echo "모르는 판 $TAG" >&2; exit 2;;
 esac
-FW=""; [ -n "$(echo $ON)" ] && { FW="$BASE"; for k in $ON; do FW="$FW,$k=1"; done; }
+FW=""; [ "$TAG" = base ] && FW="$BASE"; [ -n "$(echo $ON)" ] && { FW="$BASE"; for k in $ON; do FW="$FW,$k=1"; done; }
 export VILLAGE_CARAVAN_MAX=60
 PROBES="--require $HERE/대본/farm-probe.js --require $R/scripts/t1495-why-probe.js"
 ENVARG=(); [ -n "$FW" ] && ENVARG=(--env "$FW")

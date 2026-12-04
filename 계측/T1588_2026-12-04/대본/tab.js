@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const P = process.argv[2] || path.join(__dirname, '..', '판');
-const TAGS = ['off', 'all9', 'no1195', 'no1243', 'no1432', 'no1393', 'no1331', 'noclk', 'only1195', 'only1243'];
+const TAGS = ['off', 'all9', 'no1195', 'no1243', 'no1432', 'no1393', 'no1331', 'noclk', 'only1195', 'only1243', 'base', 'all9nocap'];
 const out = {}, rows = [];
 const n = (x) => (x == null ? '-' : Number(x).toLocaleString('en-US', { maximumFractionDigits: 0 }));
 for (const t of TAGS) {
