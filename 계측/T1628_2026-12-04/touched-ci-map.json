@@ -1,0 +1,92 @@
+{
+  "test-body-fields.js": {
+    "core": true,
+    "cls": "가",
+    "secs": 0.7
+  },
+  "test-coll-grid.js": {
+    "core": true,
+    "cls": "가",
+    "secs": 10.7
+  },
+  "test-harness-lint.js": {
+    "core": false,
+    "cls": "나",
+    "secs": 60.9
+  },
+  "test-hp-src.js": {
+    "core": true,
+    "cls": "가",
+    "secs": 1.6
+  },
+  "test-lon-day.js": {
+    "core": true,
+    "cls": "나",
+    "secs": 0.6
+  },
+  "test-regrow-block.js": {
+    "core": true,
+    "cls": "나",
+    "secs": 2
+  },
+  "test-road-day.js": {
+    "core": true,
+    "cls": "가",
+    "secs": 26.7
+  },
+  "test-road-tail.js": {
+    "core": true,
+    "cls": "나",
+    "secs": 6
+  },
+  "test-t1001-econ-day.js": {
+    "core": true,
+    "cls": "가",
+    "secs": 0.7
+  },
+  "test-t1238-terr-v2.js": {
+    "core": false,
+    "cls": "다",
+    "secs": 7.3
+  },
+  "test-t1273-clock-rest.js": {
+    "core": true,
+    "cls": "나",
+    "secs": 55.9
+  },
+  "test-t1448-road-grid.js": {
+    "core": true,
+    "cls": "나",
+    "secs": 47.3
+  },
+  "test-t1529-road-drop.js": {
+    "core": false,
+    "cls": "다",
+    "secs": 120.1
+  },
+  "test-t1587-nocap-resume.js": {
+    "core": true,
+    "cls": "가",
+    "secs": 2.1
+  },
+  "test-t1621-current-pop.js": {
+    "core": false,
+    "cls": "다",
+    "secs": null
+  },
+  "test-t1628-pop-tail.js": {
+    "core": true,
+    "cls": "나",
+    "secs": 0.6
+  },
+  "test-tick-slicer.js": {
+    "core": false,
+    "cls": "다",
+    "secs": null
+  },
+  "test-war-world.js": {
+    "core": false,
+    "cls": "다",
+    "secs": null
+  }
+}

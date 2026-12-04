@@ -1,0 +1,69 @@
+[
+  {
+    "day": 350,
+    "name": "어촌8",
+    "actor": "n825",
+    "finalPop": 5,
+    "finalRoster": 5,
+    "writer": "tickRecovery sim/economy-sim-v2.js:3497",
+    "directMutationStack": true,
+    "tick": 2624,
+    "added": [
+      {
+        "id": "nv77.145",
+        "age": 21.002739726027396,
+        "currentJob": "fisher"
+      },
+      {
+        "id": "n825",
+        "age": 33,
+        "currentJob": "fisher"
+      }
+    ]
+  },
+  {
+    "day": 389,
+    "name": "어촌2",
+    "actor": "nv76.38",
+    "finalPop": 157,
+    "finalRoster": 157,
+    "writer": "_capComplete sim/war-core.js:426/428",
+    "directMutationStack": true,
+    "tick": 2917,
+    "added": []
+  },
+  {
+    "day": 389,
+    "name": "어촌7",
+    "actor": "nv76.38",
+    "finalPop": 122,
+    "finalRoster": 122,
+    "writer": "_capComplete sim/war-core.js:426/428",
+    "directMutationStack": true,
+    "tick": 2917,
+    "added": [
+      {
+        "id": "nv76.38",
+        "age": 18.627397260273792,
+        "currentJob": "fisher"
+      }
+    ]
+  },
+  {
+    "day": 400,
+    "name": "어촌14",
+    "actor": "n826",
+    "finalPop": 5,
+    "finalRoster": 5,
+    "writer": "tickRecovery sim/economy-sim-v2.js:3497",
+    "directMutationStack": false,
+    "tick": null,
+    "added": [
+      {
+        "id": "n826",
+        "age": 34,
+        "currentJob": "fisher"
+      }
+    ]
+  }
+]

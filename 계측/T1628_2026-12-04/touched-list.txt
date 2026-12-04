@@ -1,0 +1,11 @@
+# 만진 함수 → 하네스 (touched-harness · base b45c5f72b · 갈림점 b45c5f72b)
+· 바뀐 코드 파일 6 · 이름 10(물린 것 5 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 18**
+  server/villages.js: _econDayAfter _t1608Recount _t1628RecountCells _t740Restore onGameTick
+  계측/T1628_2026-12-04/pop-hook.js: pop-hook
+  계측/T1628_2026-12-04/propose-and-audit.js: propose-and-audit
+  계측/T1628_2026-12-04/trace-hook.js: trace-hook
+  계측/T1628_2026-12-04/diagnose400.js: diagnose400
+  계측/T1628_2026-12-04/old-product-loader.js: old-product-loader
+· 이름 → 하네스 수: _econDayAfter 1 · _t1608Recount 2 · _t1628RecountCells 1 · _t740Restore 1 · onGameTick 12
+· 바뀐 하네스: test-t1628-pop-tail.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-regrow-block.js test-road-day.js test-road-tail.js test-t1001-econ-day.js test-t1238-terr-v2.js test-t1273-clock-rest.js test-t1448-road-grid.js test-t1529-road-drop.js test-t1587-nocap-resume.js test-t1621-current-pop.js test-t1628-pop-tail.js test-tick-slicer.js test-war-world.js

@@ -1,0 +1,56 @@
+[
+  {
+    "original": "/workspace/Mini-T1531/계측/T1628_2026-12-04/diagnostic-trace.json",
+    "archive": "diagnostic389-raw-diagnostic-trace.json.gz",
+    "bytes": 11941306,
+    "compressedBytes": 2215398,
+    "sha256": "eabe2fc8510606b58751cdc1b52da429a7fee026d11c4ae5c4654c0bdcf2d2fd",
+    "compressedSHA256": "6236d684dd1d2cb2f922f0e37933101562bc9a7856db5b21ea4e3d7abaf38898",
+    "lossless": true
+  },
+  {
+    "original": "/tmp/sbc-Ro9zQB/sbc-1020.json",
+    "archive": "diagnostic389-raw-sbc-1020.json.gz",
+    "bytes": 197311,
+    "compressedBytes": 14530,
+    "sha256": "e4131390f45548db21e8d0613a20f062cf330fcb5e55455fadc97bc410eae233",
+    "compressedSHA256": "3183cf5dff82e8e0e195e4b73c10246fa767cccb5227897a5bdabd250fe0ac74",
+    "lossless": true
+  },
+  {
+    "original": "/tmp/sbc-Ro9zQB/sbc-1020.json.sbc.json",
+    "archive": "diagnostic389-raw-sbc-1020.json.sbc.json.gz",
+    "bytes": 387957,
+    "compressedBytes": 209750,
+    "sha256": "2154bbfe3539ccf6b46b722d0b4855d2214a3163fc49322d39f63135b164c24e",
+    "compressedSHA256": "a475501153a90acdfc47e0f4da7514e95dc76dac509710c50da08d67e3db0c89",
+    "lossless": true
+  },
+  {
+    "original": "/tmp/sbc-Ro9zQB/sbc-1020.json.t740.json",
+    "archive": "diagnostic389-raw-sbc-1020.json.t740.json.gz",
+    "bytes": 10100682,
+    "compressedBytes": 466126,
+    "sha256": "fe2bed07ff25d72505889307f2f2ac5bcc9a804a5b49f111cd7ce46249e9d934",
+    "compressedSHA256": "40d381beb5450d6b978140e308bc9ae07704bc3f7f4c50bf0e944900861e685b",
+    "lossless": true
+  },
+  {
+    "original": "/tmp/sbc-Ro9zQB/sbc-1020.log",
+    "archive": "diagnostic389-raw-sbc-1020.log.gz",
+    "bytes": 5267871,
+    "compressedBytes": 467436,
+    "sha256": "3e999473e6270ca4f949d07245b9ee59e7f92c7442352699fa00bbb77d55b5af",
+    "compressedSHA256": "562c77e7c668b9e9d30119bd012e27d00ec6aebbea8ddb89176ea714ca832145",
+    "lossless": true
+  },
+  {
+    "original": "/tmp/sbc-Ro9zQB/check.json",
+    "archive": "diagnostic389-raw-check.json.gz",
+    "bytes": 445,
+    "compressedBytes": 255,
+    "sha256": "218e82e126cc342626755423bf5a5784683aa7a3a443408e815220757efb74cf",
+    "compressedSHA256": "d84024d28f3e379b1129d4faf07fad2b5d851ab115132bc4a5fb4e412451567b",
+    "lossless": true
+  }
+]

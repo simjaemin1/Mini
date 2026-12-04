@@ -1,0 +1,18 @@
+[
+  {
+    "source": "ci-failed-unit.log",
+    "bytes": 250473,
+    "sha256": "62b85dcfea4b9181a73ad8717ecbc4f707a01c1c5b2e220ccc1c8425f4a1a51c",
+    "archive": "ci-failed-unit.log.gz",
+    "compressedSHA256": "c12696e415f67956eb71bfa2e63df1852be021bf8514ef8f50c4ba130824ce8f",
+    "lossless": true
+  },
+  {
+    "source": "ci-old-red.log",
+    "bytes": 206188,
+    "sha256": "22e4c0d5ebf6f4a8d5e0e1896a2e248251237f2c9a143c9a503047920803d95e",
+    "archive": "ci-old-red.log.gz",
+    "compressedSHA256": "fb5efbd1659ada3f4d383a8a7598c4f079ec6b5766d4e3f626580a6cee6ff99b",
+    "lossless": true
+  }
+]

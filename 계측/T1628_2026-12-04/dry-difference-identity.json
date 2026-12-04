@@ -1,0 +1,5 @@
+{
+  "T1621AndT1628NonPopDifferenceArraysStrictEqual": true,
+  "cells": 3091,
+  "meaning": "same dates/villages/expected and actual hashes and decoded values, not merely equal counts"
+}

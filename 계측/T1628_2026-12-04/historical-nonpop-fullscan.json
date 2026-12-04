@@ -1,0 +1,826 @@
+[
+  {
+    "label": "T1608-final60",
+    "source": "/tmp/sbc-aHoweP/sbc-1020.json.t740.json",
+    "sha256": "7f94f04b2e9b8a5def63c72fac859c6806140621a9caeb5764935f734005e8b0",
+    "days": 60,
+    "nonPopCells": 107,
+    "nonPopDays": 28,
+    "fields": [
+      "_dryN"
+    ],
+    "first": [
+      {
+        "day": 33,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "f6b9b6",
+        "actualHash6": "6e21fc"
+      }
+    ],
+    "diff": [
+      {
+        "day": 33,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "f6b9b6",
+        "actualHash6": "6e21fc"
+      },
+      {
+        "day": 34,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "154a31",
+        "actualHash6": "f44a28"
+      },
+      {
+        "day": 34,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "98fbc4",
+        "actualHash6": "0286dd"
+      },
+      {
+        "day": 35,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "5f6955",
+        "actualHash6": "7fdec8"
+      },
+      {
+        "day": 35,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "8ee51c",
+        "actualHash6": "4cd66d"
+      },
+      {
+        "day": 35,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "827bfc",
+        "actualHash6": "fe2ef4"
+      },
+      {
+        "day": 36,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "914127",
+        "actualHash6": "cb4dd5"
+      },
+      {
+        "day": 36,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "8ee51c",
+        "actualHash6": "4cd66d"
+      },
+      {
+        "day": 36,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "827bfc",
+        "actualHash6": "fe2ef4"
+      },
+      {
+        "day": 37,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "076e5a",
+        "actualHash6": "4296ab"
+      },
+      {
+        "day": 37,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "215bb4",
+        "actualHash6": "08a352"
+      },
+      {
+        "day": 37,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "64e095",
+        "actualHash6": "827bfc"
+      },
+      {
+        "day": 38,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "a609bb",
+        "actualHash6": "8d396f"
+      },
+      {
+        "day": 38,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "8e63fd",
+        "actualHash6": "215bb4"
+      },
+      {
+        "day": 38,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b7eb6c",
+        "actualHash6": "e1822d"
+      },
+      {
+        "day": 39,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "fffb8e",
+        "actualHash6": "438143"
+      },
+      {
+        "day": 39,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "812ed4",
+        "actualHash6": "6fb84a"
+      },
+      {
+        "day": 39,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "c5b76d",
+        "actualHash6": "a93349"
+      },
+      {
+        "day": 40,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "0588f5",
+        "actualHash6": "9c882d"
+      },
+      {
+        "day": 40,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "dbc0f0",
+        "actualHash6": "9a79be"
+      },
+      {
+        "day": 40,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "8effee",
+        "actualHash6": "80e28a"
+      },
+      {
+        "day": 41,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "3e6bf6",
+        "actualHash6": "6c4110"
+      },
+      {
+        "day": 41,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "c8306a",
+        "actualHash6": "310b86"
+      },
+      {
+        "day": 41,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "667be5",
+        "actualHash6": "9109c8"
+      },
+      {
+        "day": 42,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "25a5e3",
+        "actualHash6": "c41550"
+      },
+      {
+        "day": 42,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "934385",
+        "actualHash6": "dbc0f0"
+      },
+      {
+        "day": 42,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "5a5b0f",
+        "actualHash6": "667be5"
+      },
+      {
+        "day": 43,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "41f448",
+        "actualHash6": "35139e"
+      },
+      {
+        "day": 43,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "7224f9",
+        "actualHash6": "78a8ef"
+      },
+      {
+        "day": 43,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "511a41",
+        "actualHash6": "6c1e67"
+      },
+      {
+        "day": 44,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "3341b1",
+        "actualHash6": "cfd179"
+      },
+      {
+        "day": 44,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "17503a",
+        "actualHash6": "7224f9"
+      },
+      {
+        "day": 44,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "a17554",
+        "actualHash6": "511a41"
+      },
+      {
+        "day": 45,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "8ada66",
+        "actualHash6": "efbc08"
+      },
+      {
+        "day": 45,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "5e796e",
+        "actualHash6": "17503a"
+      },
+      {
+        "day": 45,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "2a4593",
+        "actualHash6": "c66c65"
+      },
+      {
+        "day": 46,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "d20016",
+        "actualHash6": "90af7e"
+      },
+      {
+        "day": 46,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "6216f8",
+        "actualHash6": "a1422e"
+      },
+      {
+        "day": 46,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "8ee51c",
+        "actualHash6": "4cd66d"
+      },
+      {
+        "day": 46,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "2a4593",
+        "actualHash6": "c66c65"
+      },
+      {
+        "day": 47,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "2a5ac5",
+        "actualHash6": "abf749"
+      },
+      {
+        "day": 47,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "efa6e4",
+        "actualHash6": "e99321"
+      },
+      {
+        "day": 47,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "8e63fd",
+        "actualHash6": "215bb4"
+      },
+      {
+        "day": 47,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "2a4593",
+        "actualHash6": "c66c65"
+      },
+      {
+        "day": 48,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "8d6f91",
+        "actualHash6": "b6e7a2"
+      },
+      {
+        "day": 48,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "12f0de",
+        "actualHash6": "683e72"
+      },
+      {
+        "day": 48,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "812ed4",
+        "actualHash6": "6fb84a"
+      },
+      {
+        "day": 48,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "2a4593",
+        "actualHash6": "c66c65"
+      },
+      {
+        "day": 49,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "a0d043",
+        "actualHash6": "56e43a"
+      },
+      {
+        "day": 49,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "a2e33d",
+        "actualHash6": "d0e2db"
+      },
+      {
+        "day": 49,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "310b86",
+        "actualHash6": "9a79be"
+      },
+      {
+        "day": 49,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 50,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "9aaa0b",
+        "actualHash6": "f09093"
+      },
+      {
+        "day": 50,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "775bc5",
+        "actualHash6": "12f0de"
+      },
+      {
+        "day": 50,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "dbc0f0",
+        "actualHash6": "310b86"
+      },
+      {
+        "day": 50,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 50,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 51,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "3554dc",
+        "actualHash6": "97705a"
+      },
+      {
+        "day": 51,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "40bd00",
+        "actualHash6": "8bd795"
+      },
+      {
+        "day": 51,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "934385",
+        "actualHash6": "c8306a"
+      },
+      {
+        "day": 51,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 51,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 52,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "348763",
+        "actualHash6": "a51332"
+      },
+      {
+        "day": 52,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "f38cfe",
+        "actualHash6": "05a8ea"
+      },
+      {
+        "day": 52,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "524e05",
+        "actualHash6": "7224f9"
+      },
+      {
+        "day": 52,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 52,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 53,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "0d990f",
+        "actualHash6": "b6e2ef"
+      },
+      {
+        "day": 53,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "114d4e",
+        "actualHash6": "f38cfe"
+      },
+      {
+        "day": 53,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "17503a",
+        "actualHash6": "7224f9"
+      },
+      {
+        "day": 53,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 53,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 54,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "00f7ee",
+        "actualHash6": "c829eb"
+      },
+      {
+        "day": 54,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "008451",
+        "actualHash6": "0ca927"
+      },
+      {
+        "day": 54,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "5e796e",
+        "actualHash6": "17503a"
+      },
+      {
+        "day": 54,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 54,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 55,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "b741f2",
+        "actualHash6": "d0226f"
+      },
+      {
+        "day": 55,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "2a7541",
+        "actualHash6": "b4182b"
+      },
+      {
+        "day": 55,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "601ca9",
+        "actualHash6": "5e796e"
+      },
+      {
+        "day": 55,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "b4c96d",
+        "actualHash6": "4d89d2"
+      },
+      {
+        "day": 55,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 56,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "f7e191",
+        "actualHash6": "855679"
+      },
+      {
+        "day": 56,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "d30f79",
+        "actualHash6": "e794a8"
+      },
+      {
+        "day": 56,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "e99321",
+        "actualHash6": "6216f8"
+      },
+      {
+        "day": 56,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "d02560",
+        "actualHash6": "b7103c"
+      },
+      {
+        "day": 56,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 57,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "f369b4",
+        "actualHash6": "113077"
+      },
+      {
+        "day": 57,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "40f7c0",
+        "actualHash6": "91dfde"
+      },
+      {
+        "day": 57,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "ecb793",
+        "actualHash6": "601ca9"
+      },
+      {
+        "day": 57,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "35e995",
+        "actualHash6": "c09763"
+      },
+      {
+        "day": 57,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 58,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "b0c689",
+        "actualHash6": "4c629c"
+      },
+      {
+        "day": 58,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "56ad4d",
+        "actualHash6": "40f7c0"
+      },
+      {
+        "day": 58,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "683e72",
+        "actualHash6": "ecb793"
+      },
+      {
+        "day": 58,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "1f1362",
+        "actualHash6": "35e995"
+      },
+      {
+        "day": 58,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 59,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "2bc4a9",
+        "actualHash6": "bc6230"
+      },
+      {
+        "day": 59,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "fa7557",
+        "actualHash6": "9e071a"
+      },
+      {
+        "day": 59,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "12f0de",
+        "actualHash6": "683e72"
+      },
+      {
+        "day": 59,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "450dde",
+        "actualHash6": "1f1362"
+      },
+      {
+        "day": 59,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      },
+      {
+        "day": 60,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "ab7f7b",
+        "actualHash6": "10309c"
+      },
+      {
+        "day": 60,
+        "field": "_dryN",
+        "name": "어촌2",
+        "expectedHash6": "2a2b47",
+        "actualHash6": "fa7557"
+      },
+      {
+        "day": 60,
+        "field": "_dryN",
+        "name": "농촌3",
+        "expectedHash6": "775bc5",
+        "actualHash6": "12f0de"
+      },
+      {
+        "day": 60,
+        "field": "_dryN",
+        "name": "어촌6",
+        "expectedHash6": "d321d6",
+        "actualHash6": "d54ad0"
+      },
+      {
+        "day": 60,
+        "field": "_dryN",
+        "name": "어촌14",
+        "expectedHash6": "3c26df",
+        "actualHash6": "135224"
+      }
+    ]
+  },
+  {
+    "label": "T1608-old60",
+    "source": "/tmp/sbc-PAb7Rq/sbc-1020.json.t740.json",
+    "sha256": "d8572b6db20e6f40edb683cd2d47548d2b3e42f2d511a3db5dd6d777f7438d9f",
+    "days": 60,
+    "nonPopCells": 0,
+    "nonPopDays": 0,
+    "fields": [],
+    "first": [],
+    "diff": []
+  },
+  {
+    "label": "T1621-400",
+    "source": "/tmp/sbc-5Cysj2/sbc-1020.json.t740.json",
+    "sha256": "74a769c8ff7a6ab69d2599807784d97f5b3fdb9801399c82088483c428439f0a",
+    "days": 400,
+    "nonPopCells": 3091,
+    "nonPopDays": 368,
+    "fields": [
+      "_dryN"
+    ],
+    "first": [
+      {
+        "day": 33,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "f6b9b6",
+        "actualHash6": "6e21fc"
+      }
+    ],
+    "diff": []
+  },
+  {
+    "label": "T1628-400",
+    "source": "/tmp/sbc-qUJsL5/sbc-1020.json.t740.json",
+    "sha256": "599a1b316d197518778ef32882533032b26a46036b1d4228d3a467f7dc1cbe12",
+    "days": 400,
+    "nonPopCells": 3091,
+    "nonPopDays": 368,
+    "fields": [
+      "_dryN"
+    ],
+    "first": [
+      {
+        "day": 33,
+        "field": "_dryN",
+        "name": "광산1",
+        "expectedHash6": "f6b9b6",
+        "actualHash6": "6e21fc"
+      }
+    ],
+    "diff": []
+  }
+]

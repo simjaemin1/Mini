@@ -1,0 +1,9 @@
+{
+  "method": "exact old product via Module._extensions, current unmodified harness; all other products git-diff identical",
+  "base": "b45c5f72b",
+  "rc": 1,
+  "assertionRed": true,
+  "assertion": "sync preserves previous dry-cell observation boundary",
+  "crash": false,
+  "oldProductSHA256": "807cff31f2b831b852a659cea47595f8d2ed128310b6099c0989ad79a5918b3d"
+}

@@ -1,0 +1,14 @@
+T1628_EXACT_OLD_PRODUCT=b45c5f72b
+✗ pop-tail: AssertionError [ERR_ASSERTION]: sync preserves previous dry-cell observation boundary
+
+2 !== 99
+
+    at Object.<anonymous> (/workspace/Mini-T1531/scripts/test-t1628-pop-tail.js:16:8)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1781:14)
+    at node:internal/modules/cjs/loader:1913:10
+    at Module._extensions..js (/workspace/Mini-T1531/계측/T1628_2026-12-04/old-product-loader.js:8:183)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49

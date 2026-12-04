@@ -1,0 +1,77 @@
+sim/war-core.js:98://   노동은 econ v1 훅(captive ×0.6·전사/사냥꾼 금지 — 기도달·미설치=무해)이 즉시 반응. WAR_CAPTIVES=0 게이트.
+sim/war-core.js:101:const WAR_CAP_ASSIM = 1080;      // 동화(3년) — since+1080일 경과 시 captive 해제(정식 주민)
+sim/war-core.js:223:  const pool = e.npcs.filter(n => !n.captive);
+sim/war-core.js:383:// warCapture — 포로화 1/2: 후보 산정→상한→npc 객체를 패자 econ에서 splice(+captive 부착·무기직 박탈).
+sim/war-core.js:399:      npc.captive = { home: (loserVil.name || '?'), since: day };
+sim/war-core.js:407:    if (roster) for (const it of roster) { if (out.take.length >= cap) break; const n = it && it.npc; if (!n || !inE.has(n) || n.captive) continue; takeOne(n); }   // 참전 로스터(실제 싸운 이) 우선
+sim/war-core.js:410:    while (out.take.length < cap && le.npcs.length > 1 && guard++ < 200) { const j = (rng() * le.npcs.length) | 0; const n = le.npcs[j]; if (!n || n.captive) continue; takeOne(n); }
+sim/war-core.js:421:// _capComplete — 포로 귀향 확정(econ): npc 객체를 승자 econ→고향 econ으로 splice 복귀 + captive 해제.
+sim/war-core.js:427:  fe._capOutTot = (fe._capOutTot || 0) + 1;   // ★[T1315] 억류 마을에서 귀향으로 빠진 포로도 같은 칸(그 마을에서 포로로 빠진 사람 — 서버 몸 꼬리표 `captive`)
+sim/war-core.js:429:  delete npc.captive;
+sim/war-core.js:622:    if (n._warDraft || n.captive) continue;
+sim/war-core.js:1153:      let caps = null; for (const n of e.npcs) { if (n && n.captive) (caps || (caps = [])).push(n); }
+sim/war-core.js:1157:        const cv = npc.captive; if (!cv) continue;
+sim/war-core.js:1163:          delete npc.captive; st.assimilated = (st.assimilated || 0) + 1;
+sim/war-core.js:1167:        if (!home) continue;   // 고향 소멸 → 잔류(captive 유지·동화 대기 — 도적 합류 후보 아님)
+sim/war-core.js:1179:        for (const npc of caps) { const cv = npc.captive; if (!cv || cv.esc != null) continue; if (!byHome.has(cv.home)) byHome.set(cv.home, []); byHome.get(cv.home).push(npc); }
+sim/war-core.js:1191:          for (let k = 0; k < m; k++) { const npc = list[k]; npc.captive.esc = day; st.ransomed = (st.ransomed || 0) + 1; TQ.push({ npc, from: hv, to: home, eta: day + Math.max(1, Math.ceil(dist / WAR_MARCH)) }); }
+sim/_captive-probe.js:2:// _captive-probe.js — 포로 시스템(기절→포로·엔티티 연속 호송·저효율 노동·탈출·동화·몸값) 실측 프로브.
+sim/_captive-probe.js:8://     b — 엔티티 연속 호송: 실전투(강제 전쟁→돌격→LiveBattle 결판) — 포로 agent가 승자 RET 행군에 captive 유닛으로 동반,
+sim/_captive-probe.js:10://     c — 포로 노동 ×0.6 실측(econ 번들 직접): 같은 시드 2월드 — day151 전 주민 captive 부착 시 dailyProduction == 0.6×기준(수치 일치)
+sim/_captive-probe.js:11://         + 300일 직업 게이트: captive가 warrior/hunter로 전환된 사례 0.
+sim/_captive-probe.js:13://     e — 동화: since를 3년 전으로 빨리감기 → warCaptiveDaily 1회에 captive 해제 + assimilated 계수.
+sim/_captive-probe.js:17://   실행: node sim/_captive-probe.js <a|b|c|d|e|f> [seed=7] [nvil=8]
+sim/_captive-probe.js:96:  for (const n of V2.npcs) n.captive = { home: 'X', since: 150 };   // 마을'나' 전 주민 포로화(다른 마을 무개입)
+sim/_captive-probe.js:107:  // 직업 게이트: 300일 진행 — captive가 warrior/hunter로 '전환된' 사례 0 (기존 직업 유지는 허용 — 게이트는 신규 배정 차단)
+sim/_captive-probe.js:110:    for (const n of V2.npcs) { if (!n.captive) continue; const w0 = wasJob.get(n);
+sim/_captive-probe.js:113:  ok(gateViol === 0, `300일 직업 게이트 — captive의 warrior/hunter 신규 전환 ${gateViol}건(=0)`);
+sim/_captive-probe.js:180:    // ★같은 객체 증명: 승자 econ의 신규 captive npc가 전부 '전투 전 패자 npcs 집합의 그 객체'(===) — age·skills 참조 보존, createNPC 흔적 0
+sim/_captive-probe.js:181:    const caps = W.npcs.filter(n => n.captive && n.captive.since === dayNow());
+sim/_captive-probe.js:186:    for (const n of caps) { n.captive.since = -9999; }   // 다음 케이스와 구분(since 태그 소거)
+sim/_captive-probe.js:227:      for (const u of g.units) { if (!u.captive || !u.agent) continue;
+sim/_captive-probe.js:238:          pairOK: !!(a._capNpc && wv && wv.econ.npcs.indexOf(a._capNpc) >= 0 && a._capNpc.captive) }; }
+sim/_captive-probe.js:243:  ok(capUnitSeen >= 1, `승자 귀환 행군에 captive 유닛 동반 — ${capUnitSeen}명 추적`);
+sim/_captive-probe.js:255:  ok(econPair === relN, `npc-agent 짝 정합 — ${econPair}/${relN} (도착 시점: npc는 승자 econ.npcs·captive 유지)`);
+sim/_captive-probe.js:260:  const capsNow = winnerVil ? winnerVil.econ.npcs.filter(n => n.captive).length : 0;
+sim/_captive-probe.js:275:  let HV = null; for (const v of VILS) if (v.econ && v.econ.npcs.some(n => n.captive)) { HV = v; break; }
+sim/_captive-probe.js:277:  const caps = HV.econ.npcs.filter(n => n.captive);
+sim/_captive-probe.js:278:  const homeName = caps[0].captive.home; const HOME = VILS.find(v => v.name === homeName);
+sim/_captive-probe.js:286:    const npc = caps[0]; npc.captive.since = dayNow() - 1081;
+sim/_captive-probe.js:289:    ok(!npc.captive, `since−1081일 → captive 필드 삭제(동화)`);
+sim/_captive-probe.js:291:    let agFlag = 0; for (const a of HV.agents) if (a._capNpc === npc || (a._captive && a._capNpc === npc)) agFlag++;
+sim/_captive-probe.js:319:      const backHome = HOME.econ.npcs.filter(n => n.captive == null && caps.indexOf(n) >= 0).length;
+sim/_captive-probe.js:333:    if ((st.escaped || 0) > es0) { escDay = day; escNpc = caps.find(n => n.captive && n.captive.esc === day) || null; } }
+sim/_captive-probe.js:340:  for (const a of HV.agents) { if (a._capNpc && a._capNpc.captive && a._capNpc.captive.esc == null && !a._muster) { escAgent = a; escNpc2 = a._capNpc; break; } }
+sim/_captive-probe.js:343:    escNpc2.captive.esc = day;
+sim/_captive-probe.js:356:    ok(!escNpc2.captive, `captive 필드 해제`);
+sim/_captive-probe.js:357:    ok(HOME.agents.indexOf(escAgent) >= 0 && !escAgent._captive, `agent 고향 명부 복귀 + 표식 해제(같은 객체 — 도보로 옴)`);
+server/zone.js:18166:  captive: () => '포로에게는 무기를 드는 일을 맡길 수 없습니다.',
+server/villages.js:2281:const BX_CAT = { starve: 'died', old: 'died', bandit: 'walk', desert: 'walk', move: 'walk', expedition: 'other', road: 'other', war: 'other', captive: 'other', wild: 'other', cap: 'other', unknown: 'other' };   // ★[T1315] `cap` = 몸 상한 줄임(전쟁 끝 — 사람은 안 빠졌다 · `_bxTake`)   // ★[T1315] `captive` · `wild` = 그 밖(종전 `unknown` 이 서던 자리 · 몸 길 같음 — `_bxObserve` 머리글)   // ★[T1307] `war` = 그 밖(집 밖에서 잃은 사람 — 원정 · 행상과 같은 갈래 · 아래 `_bxObserve` 머리글)
+server/villages.js:2282:const _bx = { died: { starve: 0, old: 0, war: 0 }, walk: { bandit: 0, desert: 0, move: 0 }, other: { expedition: 0, road: 0, war: 0, captive: 0, wild: 0, cap: 0, unknown: 0 },
+server/villages.js:2324://       나머지(econ 포로 − 끌려간 몸)가 빈 줄 자리를 받는다(`other.captive`). 귀향한 포로는 억류 마을의 그 몸이 마을 밖으로 걸어 나간다(종전 `unknown` 과 같은 문).
+server/villages.js:2330:const _bxCapField = new WeakMap(), _bxOtherDue = new WeakMap();   // ★[T1315] 마을 → 끌려간 몸 수 · {captive, wild} 빈 줄 자리 몫   // ★[T1307] 마을 → 전장에서 거둔 표본 몸 수 · 몸이 아직 안 받은 전사 몫
+server/villages.js:2344:  if (!o || o.version !== 1 || !counters(o.seen, ['dead', 'kill']) || !counters(o.why, ['fd', 'nat', 'war', 'cap', 'wild']) || !counters(o.otherDue, ['captive', 'wild'])) return false;
+server/villages.js:2358:function _bxWarClear(vil) { const d = _bxWarDue.get(vil) || 0; if (d > 0) { _bx.trimmed += d; _bxWarDue.delete(vil); } const o = _bxOtherDue.get(vil); if (o) { _bx.trimmed += (o.captive || 0) + (o.wild || 0); _bxOtherDue.delete(vil); } }   // ★[T1315] 포로 · 야생 몫도 같이
+server/villages.js:2377:    const rc = dc - m, o = _bxOtherDue.get(vil) || { captive: 0, wild: 0 };
+server/villages.js:2378:    if (rc > 0 || dwi > 0) { o.captive += rc; o.wild += dwi; _bxOtherDue.set(vil, o); _bx.noted += rc + dwi; }
+server/villages.js:2695:    if (o) { const k = o.captive > 0 ? 'captive' : (o.wild > 0 ? 'wild' : null); if (k) { o[k]--; if (!(o.captive > 0) && !(o.wild > 0)) _bxOtherDue.delete(vil); return { k }; } _bxOtherDue.delete(vil); }
+server/villages.js:13200:      p.simCaptive = 1; p._brout = false; _setHp(p, Math.max(1, Math.round((p.maxHp || 100) * 0.4)), 'captive');   // ★[T942] 문으로
+sim/economy-engine.browser.js:13122:// ★[포로 노동 훅] 호스트(전쟁 레이어)가 npc.captive={home,since}를 부착하면 그 NPC의 생산 기여만 ×0.6(저효율 강제노동).
+sim/economy-engine.browser.js:13123://   전사·사냥꾼 배정 금지 게이트(autoSwitchJob)와 세트. 훅 미설치(captive 없음)=곱 1·게이트 항상 통과 → 경로 무변(마을실험실 궤적 보존 계약).
+sim/economy-engine.browser.js:17222:  if (npc.captive && CAPTIVE_JOB_BAN[job]) return { ok: false, why: 'captive' };
+sim/economy-engine.browser.js:18155:    // ★[포로 노동 훅] 포로(npc.captive — 전쟁 레이어 부착)는 생산 기여 ×0.6. 미설치=×1(IEEE x*1===x — 궤적 바이트 보존).
+sim/economy-engine.browser.js:18156:    const _capM = npc.captive ? CAPTIVE_WORK_MUL : 1;
+sim/economy-engine.browser.js:18170:      if (_t1113LQ !== 1 && !t1113IsFood(v, r)) amt *= _t1113LQ;   // ★[T1113 ③] 식량 외만(끔 = 이 줄 무동작)   // ★건강→작업량(±10%) × **행복→작업량(T157 · 주입 없으면 1)** × production stat × 포만 × 부상노동력(요양=일손 X·부상=효율↓ — 생활층서 계산) × 포로 노동(captive만 0.6, 미설치=1) ★[T329] 포위 배수 제거(반경으로 간다)
+sim/economy-engine.browser.js:20731:      if (t === c || (p.captive && CAPTIVE_JOB_BAN[t])) return;
+sim/economy-engine.browser.js:20794:      const _n0 = v.npcs.find(n => !n.captive) || v.npcs[0];   // ★[포로 게이트] 강제 식량직 전환도 자유민 우선(hunter=무기 직 가능성) — captive 없으면 npcs[0] 그대로(무해)
+sim/economy-engine.browser.js:20840:    if (n.captive && CAPTIVE_JOB_BAN[need]) continue;   // ★[포로 게이트] 포로에게 전사·사냥꾼(무기 직) 배정 금지 — captive 없으면 무해(항상 통과)
+sim/economy-engine.browser.js: WARNING: stopped searching binary file after match (found "\0" byte around offset 2384138)
+sim/economy-sim.js:336:// ★[포로 노동 훅] 호스트(전쟁 레이어)가 npc.captive={home,since}를 부착하면 그 NPC의 생산 기여만 ×0.6(저효율 강제노동).
+sim/economy-sim.js:337://   전사·사냥꾼 배정 금지 게이트(autoSwitchJob)와 세트. 훅 미설치(captive 없음)=곱 1·게이트 항상 통과 → 경로 무변(마을실험실 궤적 보존 계약).
+sim/economy-sim.js:4436:  if (npc.captive && CAPTIVE_JOB_BAN[job]) return { ok: false, why: 'captive' };
+sim/economy-sim.js:5369:    // ★[포로 노동 훅] 포로(npc.captive — 전쟁 레이어 부착)는 생산 기여 ×0.6. 미설치=×1(IEEE x*1===x — 궤적 바이트 보존).
+sim/economy-sim.js:5370:    const _capM = npc.captive ? CAPTIVE_WORK_MUL : 1;
+sim/economy-sim.js:5384:      if (_t1113LQ !== 1 && !t1113IsFood(v, r)) amt *= _t1113LQ;   // ★[T1113 ③] 식량 외만(끔 = 이 줄 무동작)   // ★건강→작업량(±10%) × **행복→작업량(T157 · 주입 없으면 1)** × production stat × 포만 × 부상노동력(요양=일손 X·부상=효율↓ — 생활층서 계산) × 포로 노동(captive만 0.6, 미설치=1) ★[T329] 포위 배수 제거(반경으로 간다)
+sim/economy-sim.js:7945:      if (t === c || (p.captive && CAPTIVE_JOB_BAN[t])) return;
+sim/economy-sim.js:8008:      const _n0 = v.npcs.find(n => !n.captive) || v.npcs[0];   // ★[포로 게이트] 강제 식량직 전환도 자유민 우선(hunter=무기 직 가능성) — captive 없으면 npcs[0] 그대로(무해)
+sim/economy-sim.js:8054:    if (n.captive && CAPTIVE_JOB_BAN[need]) continue;   // ★[포로 게이트] 포로에게 전사·사냥꾼(무기 직) 배정 금지 — captive 없으면 무해(항상 통과)

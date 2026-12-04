@@ -1,0 +1,21 @@
+{
+  "status": "STOP_REQUIRED_NON_POP_DIFFERENCE",
+  "noFurtherProductChangesOrGames": true,
+  "candidateBakes": 0,
+  "slicerRuns": 0,
+  "unresolved": "Set.size normalization was already different before T1621. Which cells/counter semantics differ remains unresolved.",
+  "observerCompleteness": {
+    "diagnostic389": {
+      "rows": 389,
+      "uniqueDays": 389,
+      "first": 1,
+      "last": 389
+    },
+    "final400": {
+      "rows": 400,
+      "uniqueDays": 400,
+      "first": 1,
+      "last": 400
+    }
+  }
+}
