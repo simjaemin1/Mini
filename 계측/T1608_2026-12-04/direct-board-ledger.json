@@ -1093,7 +1093,17 @@
       "sec": 210.966540482
     },
     {
-      "number": 51,
+      "name": "profile5-cpu-sampling",
+      "plan": "1020:5",
+      "status": "execution_complete",
+      "gameProcessRC": 0,
+      "comparisonRC": 1,
+      "sec": 54.417882318,
+      "note": "One approved sampling diagnostic; official game FP matches current60 prefix strictly5/5. Canonical comparison only knownpop differs. Launcher preparation127 never reached game, excluded.",
+      "number": 51
+    },
+    {
+      "number": 52,
       "name": "baseline400",
       "plan": "1020:400",
       "status": "planned",
@@ -1129,5 +1139,14 @@
     "botZoneBoots": 4,
     "botCentralBoots": 2,
     "newNocapHarnessLatest": "36/36; two original baits; no server fixture"
+  },
+  "actualTotals": {
+    "listedIncludingUnstarted400": 52,
+    "actualLaunchedArms": 51,
+    "executionCompleteArms": 43,
+    "initialIncompleteArms": 2,
+    "unstarted400Invocations": 0,
+    "gc64Invocations": 0,
+    "tokenCommandInvocations": 0
   }
 }

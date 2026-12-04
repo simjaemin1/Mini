@@ -1,0 +1,8 @@
+{
+  "failedPreparationRC": 127,
+  "cause": "Unbounded textual60 replacement changed T1608 directory to T1profile58; supervisor file was not reached.",
+  "actualServerRunsInFailedPreparation": 0,
+  "actualProfileRunsInFailedPreparation": 0,
+  "correction": "Digit-boundary replacement preserving T1608; explicit output directory and supervisor existence assertions.",
+  "profilerSelfcheck": "synchronous stop callback true on canonical22"
+}

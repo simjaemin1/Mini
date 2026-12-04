@@ -1,0 +1,189 @@
+{
+  "samples": 48553,
+  "elapsedSeconds": 54.417882318,
+  "gameProcessRC": 0,
+  "comparisonRC": 1,
+  "runtimeErrorCount": 0,
+  "current60Prefix": {
+    "economicStrictSame": true,
+    "sideCompare": {
+      "same": true,
+      "cmpd": 5
+    },
+    "coverage": {
+      "econ": [
+        5,
+        5
+      ],
+      "side": [
+        5,
+        5
+      ],
+      "short": false
+    }
+  },
+  "originalCanonical": {
+    "economicStrictSame": true,
+    "sideCompare": {
+      "day": 1,
+      "fields": [
+        "pop"
+      ],
+      "cmpd": 1
+    }
+  },
+  "topSelf": [
+    {
+      "frame": "_distMatrixGen|file:///workspace/Mini-T1531/server/villages.js|4621",
+      "milliseconds": 8161.63,
+      "samplePct": 15.086819692131373
+    },
+    {
+      "frame": "_isPointInRiver|file:///workspace/Mini-T1531/server/terrain.js|305",
+      "milliseconds": 5993.625,
+      "samplePct": 11.079250061231752
+    },
+    {
+      "frame": "isWaterCellLocal|file:///workspace/Mini-T1531/server/terrain.js|353",
+      "milliseconds": 5642.044,
+      "samplePct": 10.42935057372996
+    },
+    {
+      "frame": "_t598EdgeOk|file:///workspace/Mini-T1531/server/villages.js|4397",
+      "milliseconds": 4570.786,
+      "samplePct": 8.449124039354686
+    },
+    {
+      "frame": "(garbage collector)||0",
+      "milliseconds": 2773.494,
+      "samplePct": 5.126819507280802
+    },
+    {
+      "frame": "isTerrainBlockedLocal|file:///workspace/Mini-T1531/server/zone.js|2763",
+      "milliseconds": 2183.467,
+      "samplePct": 4.036151226252478
+    },
+    {
+      "frame": "isRockCellLocal|file:///workspace/Mini-T1531/server/terrain.js|376",
+      "milliseconds": 1940.055,
+      "samplePct": 3.5862027533492613
+    },
+    {
+      "frame": "getForestMultiplier|file:///workspace/Mini-T1531/server/terrain.js|433",
+      "milliseconds": 1932.835,
+      "samplePct": 3.5728565420927856
+    },
+    {
+      "frame": "_isPointInLake|file:///workspace/Mini-T1531/server/terrain.js|275",
+      "milliseconds": 1351.081,
+      "samplePct": 2.497480948837983
+    },
+    {
+      "frame": "_t728Meta|file:///workspace/Mini-T1531/server/villages.js|25848",
+      "milliseconds": 1082.14,
+      "samplePct": 2.0003419735571257
+    }
+  ],
+  "selectedInclusive": [
+    {
+      "frame": "_warSnapAtomicSave|file:///workspace/Mini-T1531/server/villages.js|25729",
+      "milliseconds": 3419.192,
+      "samplePct": 6.32039594992398
+    },
+    {
+      "frame": "(garbage collector)||0",
+      "milliseconds": 2773.494,
+      "samplePct": 5.126819507280802
+    },
+    {
+      "frame": "serializeEcon|file:///workspace/Mini-T1531/server/villages.js|1958",
+      "milliseconds": 562.973,
+      "samplePct": 1.0406588074365384
+    },
+    {
+      "frame": "_t740Pack|file:///workspace/Mini-T1531/server/villages.js|1592",
+      "milliseconds": 191.345,
+      "samplePct": 0.35370232588231487
+    },
+    {
+      "frame": "_t1340Enc|file:///workspace/Mini-T1531/server/villages.js|1643",
+      "milliseconds": 179.82,
+      "samplePct": 0.33239829752623723
+    },
+    {
+      "frame": "_warSnapPack|file:///workspace/Mini-T1531/server/villages.js|25707",
+      "milliseconds": 150.954,
+      "samplePct": 0.2790393315803337
+    },
+    {
+      "frame": "pack|file:///workspace/Mini-T1531/server/war-snapshot-host.js|46",
+      "milliseconds": 147.698,
+      "samplePct": 0.2730205969749204
+    },
+    {
+      "frame": "pack|file:///workspace/Mini-T1531/server/war-snapshot.js|7",
+      "milliseconds": 128.329,
+      "samplePct": 0.23721688979671057
+    },
+    {
+      "frame": "digest|file:///workspace/Mini-T1531/server/war-snapshot.js|5",
+      "milliseconds": 110.456,
+      "samplePct": 0.20417854716693393
+    },
+    {
+      "frame": "_t747Pack|file:///workspace/Mini-T1531/server/villages.js|1821",
+      "milliseconds": 24.263,
+      "samplePct": 0.04485029414347177
+    },
+    {
+      "frame": "put|file:///workspace/Mini-T1531/server/war-snapshot.js|9",
+      "milliseconds": 17.873,
+      "samplePct": 0.03303834262977665
+    },
+    {
+      "frame": "(anonymous)|file:///workspace/Mini-T1531/server/war-snapshot.js|30",
+      "milliseconds": 15.148,
+      "samplePct": 0.028001164558599943
+    },
+    {
+      "frame": "(anonymous)|file:///workspace/Mini-T1531/server/war-snapshot-host.js|88",
+      "milliseconds": 9.56,
+      "samplePct": 0.017671714627687844
+    },
+    {
+      "frame": "atom|file:///workspace/Mini-T1531/server/war-snapshot-host.js|100",
+      "milliseconds": 3.78,
+      "samplePct": 0.006987351599650632
+    },
+    {
+      "frame": "add|file:///workspace/Mini-T1531/server/war-snapshot-host.js|18",
+      "milliseconds": 3.226,
+      "samplePct": 0.00596327943398755
+    },
+    {
+      "frame": "index|file:///workspace/Mini-T1531/server/war-snapshot-host.js|16",
+      "milliseconds": 3.226,
+      "samplePct": 0.00596327943398755
+    },
+    {
+      "frame": "(anonymous)|file:///workspace/Mini-T1531/server/war-snapshot-host.js|89",
+      "milliseconds": 2.199,
+      "samplePct": 0.004064864065511042
+    },
+    {
+      "frame": "_t1544Dump|file:///workspace/Mini-T1531/server/bandits.js|2418",
+      "milliseconds": 2.182,
+      "samplePct": 0.004033439468369757
+    },
+    {
+      "frame": "_t1340Ctx|file:///workspace/Mini-T1531/server/villages.js|1636",
+      "milliseconds": 1.1,
+      "samplePct": 0.002033356285612618
+    },
+    {
+      "frame": "(anonymous)|file:///workspace/Mini-T1531/server/war-snapshot-host.js|1",
+      "milliseconds": 0.961,
+      "samplePct": 0.0017764139913397506
+    }
+  ]
+}

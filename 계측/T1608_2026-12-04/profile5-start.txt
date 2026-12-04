@@ -1,0 +1,32 @@
+2026-12-04T07:43:22Z
+v22.23.4
+2a0b1adc17236d5c1d279a80c87d1a850ff6f9ee
+93064132d3b6ea91e38c590def15b9aad375752bceb321171295fcc10b5bbbfa  server/villages.js
+8d030d4d8a5fe78fb54d46302d216f1764cdd89ee12ee431a9731b9e681ed6fb  server/zone.js
+3c19bcf38ba138834705b4930905eeb7206c23de1434d2048717f9eeaf7e6c61  server/bandits.js
+766b8207b4bf627dfd55dae90da7bfeeae7a8070de778363eebe7be911d2a496  server/war-snapshot-host.js
+10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61  server/village-site-rows.js
+401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81  server/zone-local-db.js
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.6G  95% /
+400000 100000
+17179869184
+usage_usec 37466215185
+user_usec 33428505308
+system_usec 4037709877
+nice_usec 15034518439
+nr_periods 413997
+nr_throttled 7056
+throttled_usec 273358711
+nr_bursts 0
+burst_usec 0
+    PID    PPID    PGID STAT %CPU     ELAPSED COMMAND
+  70532    9432   70532 Ss   10.0       00:00 bash 계측/T1608_2026-12-04/run-profile5-solo.sh
+  45596       1   45581 Z     3.6    15:34:12 [node] <defunct>
+  15373       1   15337 Z     3.3    16:05:16 [node] <defunct>
+  69742       1   69712 Z     2.0       39:46 [node] <defunct>
+  48633       1   48609 ZN    0.4    05:45:46 [node] <defunct>
+  48634       1   48609 ZN    0.4    05:45:46 [node] <defunct>
+  53762       1   53697 Z     0.2    05:11:05 [node] <defunct>
+  69420       1   68890 Z     0.2       45:00 [node] <defunct>
+  69419       1   68890 Z     0.1       45:00 [node] <defunct>

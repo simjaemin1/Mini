@@ -1,0 +1,2 @@
+    PID    PPID    PGID     SID STAT COMMAND
+  70550   70532   70550   70550 Ss   bash /workspace/Mini-T1531/계측/T1608_2026-12-04/profile5-supervisor.sh /workspace/Mini-T1531/계측/T1608_2026-12-04
