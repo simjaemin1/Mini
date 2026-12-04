@@ -1,0 +1,9 @@
+만진 하네스(touched-harness origin/main · 갈림점 a1ffa9fbf · 머리 b1029d8bb) 판 요약 — T1584 · 같은 상자 2코어 · -j 1
+목록 40 = test 32 + e2e 8 (바뀐 하네스 test-t1554-door · test-t1584-bld 는 목록 안)
+test 32: 전부 돌았다 — 러너 1615초. 첫 판 초록 30 · 빨강 2 → 고친 뒤 재돌림 2/2 초록 ⇒ 최종 초록 32 · 빨강 0
+  빨강 → 하네스 쪽 이름 하나(이 카드 탓 · 고침): test-coll-grid(ReferenceError T1584_B · 20/0 으로) · test-move-soa(같은 이름 · 판 머리 둘 · 287/0 으로)
+         고침 = 제품 글자를 뜬 ctx/머리에 `T1584_B: false, T1584_BV: false` 이름만 넣음(값 3 판 · 단언 그대로)
+  빨강 → 부하 탓: 없음 · 빨강 → main 도 빨강: 없음 · 남은 진짜 갈림: 없음
+e2e 8: 안 돎(브라우저 · PM 착지 게이트 몫): e2e-charsprite e2e-forage-village e2e-handoff-proto e2e-move e2e-nature e2e-t1160-promote-key e2e-xzone-caravan e2e-zone-cross
+안 돈 test: 없음(목록에 test-t1322-verify-night 는 없었다)
+참고: --run 은 e2e 도 같이 돌리므로 test 32 만 `scripts/run-regress.sh -j 1 <32종>` 으로 직접 넘겼다(touched-harness --run 이 넘기는 것과 같은 호출)

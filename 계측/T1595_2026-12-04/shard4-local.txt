@@ -1,0 +1,100 @@
+  [나란히] -j 4 · 61개 · 혼자 돌 것 0개 먼저 차례로 · 고정 포트 쥔 하네스는 같은 포트끼리 차례로
+##### test-bridge-sprite.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-ci-changes.js #####
+=== test-ci-changes 결과: 9 통과 / 0 실패 ===
+=== test-ci-changes 결과: 9 통과 / 0 실패 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-bandit-camp.js #####
+결과: PASS (35 통과 · 0 실패)
+결과: PASS (35 통과 · 0 실패)
+  [소요] 10초
+  ✓ RC=0
+##### test-crop-memo.js #####
+  ✓ ★★자명 통과 금지 — 끔 판 답이 고르게 갈린다(자라는 중 · 다 자람 · 0 · 휴면 참/거짓 · 계절 넷)  칸 35224 · 자라는 중 11337 · 다 자람 19372 · 0 4515 · 휴면 1694 · 계절 winter/spring/summer/autumn
+=== 13건 중 PASS 13 · FAIL 0 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-deforest-game.js #####
+  ✓ [상황] 장부를 다 지었다 · 끔 판 개발 자리 둘레에 장부 셀이 있다(집 · 집터 · 곳간 · 곳간 착공 · 밭 셋) — 아래가 자명 통과가 아니다  끔 {"house":65,"site":65,"gran":9,"granPend":9} · 밭 true/true/true
+=== 17건 중 PASS 17 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-craft.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 2개 지움(3 MB)
+[hanbando] central save 실패 (tc_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_a):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_b):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_c):  — ★[T916] 줄에 남김
+[hanbando] central save 실패 (tc_c):  — ★[T916] 줄에 남김
+  ✓ ★★② **대조 — 좋은 재료가 더 좋은 물건을 낸다**(자명 통과 금지)  돌 0.24 < 청동 0.4 (등급 0.6 vs 1)
+  ✓ ★⑦ 자명 통과 금지 — 그 도장은 **올린 때가 아니다**(적어도 굽는 시간만큼 뒤다 · 문턱은 조리법의 수)  663ms ≥ 조리 400ms
+=== 38건 중 PASS 38 · FAIL 0 ===
+  [소요] 10초
+  ✓ RC=0
+##### test-e2e-src.js #####
+=== 76 통과 / 0 실패 ===
+  ✓ ★⑤-c 자명 통과 금지 — 이모지 한 줄을 되살린 소스는 잡힌다
+  ✓ ★⑤-c 자명 통과 금지 — 인라인 hex 한 줄을 되살리면 잡힌다
+  ✓ ★⑩ 자명 통과 금지 — 훅을 되살린 소스는 잡힌다
+=== 76 통과 / 0 실패 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-armory-worth.js #####
+T1449 27/27 PASS · 미끼 10
+  [소요] 24초
+  ✓ RC=0
+##### test-granary-add.js #####
+결과: PASS (전 항목)
+  [소요] 1초
+  ✓ RC=0
+##### test-granary-haul.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-indoor-on.js #####
+  ✓ ①c′ (자명 통과 금지) 옛 식(`=== '1'` · T526 기본 끔)을 같은 표에 넣으면 **다르게** 나온다 — 위 판정이 승격을 실제로 잰다  옛 식 → 끔 끔 켬 끔 끔
+  ✓ ②d′ (자명 통과 금지) T536 전 층은 같은 움집 안(서버 참 · 클라 방 아님)에서 **비를 그렸다** — ②a 가 실제 차이를 잰다  {"n":1000,"indoor":false,"on":true,"sfxIndoor":false,"sfxN":1}
+=== 17건 중 PASS 17 · FAIL 0 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-lab-hunt.js #####
+  PASS  ★★⑬ `reapDead` 가 **덜어낸 사람을 잡는다**(누구를 뺐는지 모르면 어느 칸을 줄일지 모른다)
+  PASS  ★★⑬ 그리고 **그 직업 칸**을 내린다 — 같은 랩의 다른 자리들이 쓰는 `Math.max(0, …-1)` 밑짝 그대로(새 규약 0)
+  PASS  ★⑬ ★소득 함수(`huntIncomeReal`)는 **한 글자도 안 변했다** — 고친 것은 분모를 적는 자리다
+=== 62건 중 PASS 62 · FAIL 0 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-loot-body.js #####
+=== 결과: 13 PASS / 0 FAIL ===
+=== 결과: 13 PASS / 0 FAIL ===
+  [소요] 2초
+  ✓ RC=0
+##### test-fell-loot.js #####
+=== 결과: 31 PASS / 0 FAIL ===
+=== 결과: 31 PASS / 0 FAIL ===
+  [소요] 12초
+  ✓ RC=0
+##### test-notice-mark.js #####
+=== test-notice-mark 결과: 12 통과 / 0 실패 ===
+  ✓ ① [전제] e2e 를 실제로 읽었고 표지 자를 쓰는 e2e 가 여럿이다(0 이면 아래가 자명 통과다)  e2e 80 · 표지 자 19
+=== test-notice-mark 결과: 12 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-npc-clothes.js #####
+=== test-npc-clothes 결과: 통과 18 · 실패 0 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-physical-forage-plan.js #####
+PASS physical forage plan survives without formula production
+  [소요] 0초
+  ✓ RC=0
+##### test-one-decay.js #####
+=== 17 통과 / 0 실패 ===
+=== 17 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0

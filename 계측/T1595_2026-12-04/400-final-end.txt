@@ -1,0 +1,13 @@
+2026-12-03T17:09:47
+f631392694cd5edf9017c49703854514e7fba0cac14b98f4665d7f6dad5d60a1  server/villages.js
+2f9b8ef1d7d268d4ef1ee6d60cf2426556f4254af791ee6879414e2a609d8f8a  server/bandits.js
+2ee9b4cbce4a3b9d2736a3b870513ca06c8870755eab9e35301ceaac97adc332  server/war-snapshot-host.js
+usage_usec 11244976075
+user_usec 10014721014
+system_usec 1230255060
+nice_usec 0
+nr_periods 211326
+nr_throttled 3044
+throttled_usec 150440779
+nr_bursts 0
+burst_usec 0

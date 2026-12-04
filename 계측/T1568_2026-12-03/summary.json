@@ -1,0 +1,115 @@
+{
+  "source": "7578d8fa4df889583f70382733d28054a47a90b7",
+  "node": "v22.23.4",
+  "plan": "1020:60",
+  "start": "2026-12-03T11:14Z",
+  "product_changes_after_merge": 0,
+  "runs": {
+    "merged60": {
+      "sec": 152,
+      "days": 60,
+      "same_side_days_as_original": true,
+      "first_difference": {
+        "day": 52,
+        "field": "_t719N"
+      },
+      "sha256_side": "354351b9ce6d6b4d85d43fed706851281dce2971283455f1a88b8d6e3c3ddb04"
+    },
+    "observe60": {
+      "sec": 164,
+      "days": 60,
+      "same_side_days_as_original": true,
+      "first_difference": {
+        "day": 52,
+        "field": "_t719N"
+      },
+      "sha256_side": "354351b9ce6d6b4d85d43fed706851281dce2971283455f1a88b8d6e3c3ddb04",
+      "first_atomic": {
+        "kind": "atomic-enter",
+        "day": 46,
+        "wars": 0,
+        "warBodies": 0,
+        "bandits": true,
+        "taken": false,
+        "it": false,
+        "np": true,
+        "stack": [
+          "    at _warSnapAtomicSave (/workspace/Mini-T1531/server/villages.js:25592:223)",
+          "    at _warSnapRequest (/workspace/Mini-T1531/server/villages.js:25590:17)",
+          "    at _vilRowSave (/workspace/Mini-T1531/server/villages.js:19968:21)",
+          "    at Object.t1005Flush (/workspace/Mini-T1531/server/villages.js:19994:10)"
+        ]
+      },
+      "iterator_takes": [
+        {
+          "kind": "t719-take",
+          "day": 46,
+          "taken": {
+            "vi": 32,
+            "it": null,
+            "np": 56,
+            "cur": null,
+            "g": 6342,
+            "s0": 20,
+            "idle": false,
+            "pass": 1,
+            "work": 0,
+            "sets": 20,
+            "pend": 0
+          },
+          "it": false,
+          "np": true,
+          "shut": true
+        }
+      ]
+    },
+    "predicate-only60": {
+      "sec": 163,
+      "days": 60,
+      "same_side_days_as_original": true,
+      "first_difference": {
+        "day": 52,
+        "field": "_t719N"
+      },
+      "sha256_side": "354351b9ce6d6b4d85d43fed706851281dce2971283455f1a88b8d6e3c3ddb04",
+      "first_atomic": {
+        "kind": "atomic-enter",
+        "day": 46,
+        "wars": 0,
+        "warBodies": 0,
+        "bandits": true,
+        "taken": false,
+        "it": false,
+        "np": true,
+        "stack": [
+          "    at _warSnapAtomicSave (/workspace/Mini-T1531/server/villages.js:25592:223)",
+          "    at _warSnapRequest (/workspace/Mini-T1531/server/villages.js:25590:17)",
+          "    at _vilRowSave (/workspace/Mini-T1531/server/villages.js:19968:21)",
+          "    at Object.t1005Flush (/workspace/Mini-T1531/server/villages.js:19994:10)"
+        ]
+      },
+      "iterator_takes": [
+        {
+          "kind": "t719-take",
+          "day": 46,
+          "taken": {
+            "vi": 32,
+            "it": null,
+            "np": 56,
+            "cur": null,
+            "g": 6342,
+            "s0": 20,
+            "idle": false,
+            "pass": 1,
+            "work": 0,
+            "sets": 20,
+            "pend": 0
+          },
+          "it": false,
+          "np": true,
+          "shut": true
+        }
+      ]
+    }
+  }
+}

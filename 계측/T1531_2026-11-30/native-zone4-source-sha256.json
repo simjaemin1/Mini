@@ -1,0 +1,10 @@
+{
+  "server/bandits.js": "ea7760e50fb2126e0d47133609e6f8289387bfb5b1a3cfb3cf2b752b3d42565d",
+  "server/granary-lots.js": "bb0403c870b1e23128800d44bc71744a89ec12dcdad49c28721893928ecfdc4e",
+  "server/villages.js": "5963fcae81d78062745cf34019e95ea9f8c1429c1357edcc151e6630c4820b51",
+  "server/war-live.js": "a7b3ea86bef378c32dca718fb91a23466a1af9bc1ef7d417173c7d49ed916dcf",
+  "server/war-snapshot-host.js": "2b230aca59e21cdf43a8bb8b2f48e4ffe12266ec86d1c8da6343d75747718689",
+  "server/war-hold-fast.js": "4716ad9f6529a95bd9cece3d472e69a1569ee504655abcf17dcb867ce1f29e3a",
+  "server/zone.js": "7e646aafda13fb08780c90c7a6f9a1b6e6a98a195fe9a7e3a587532df2cdead3",
+  "scripts/t1531-zone-hook.cjs": "b87455943855fef506c7eac09951a4e1bd408d36822f8d96b5780e72027defe0"
+}

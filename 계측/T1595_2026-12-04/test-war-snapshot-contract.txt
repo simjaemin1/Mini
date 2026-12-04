@@ -1,0 +1,60 @@
+✓ 미끼 · 바꾼 자리1: 전쟁 몸/명부
+✓ 미끼 · 바꾼 자리2: 대형/포진
+✓ 미끼 · 바꾼 자리3: 걸음/탐색
+✓ 미끼 · 바꾼 자리4: battle units
+✓ 미끼 · 바꾼 자리5: ctx 탄/적용상태
+✓ 미끼 · 바꾼 자리6: 비행탄
+✓ 미끼 · 바꾼 자리7: RNG 현재값
+✓ 미끼 · 바꾼 자리8: fight 제어/시각
+✓ 미끼 · 바꾼 자리9: 도장없는 옛 저장을 통째 저장으로 오독
+✗ 미끼 · 바꾼 자리10: OFF 한 칸 변조
+/workspace/Mini-T1531/scripts/test-war-snapshot-contract.js:9
+let pass=0;function check(name,fn){try{fn();}catch(e){console.error('✗ '+name);throw e;}pass++;console.log('✓ '+name);}
+                                                                               ^
+
+AssertionError [ERR_ASSERTION]: [war-snap-fixture] 🐂 교역로 A* 실패: snap1↔snap2 — 실체 생략(econ은 그대로 진행)
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(source.includes(name))
+
+    at Object.<anonymous> (/workspace/Mini-T1531/scripts/war-snapshot-policy-child.js:11:82)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.4
+
+    at mutant (/workspace/Mini-T1531/scripts/test-war-snapshot-contract.js:11:298)
+    at /workspace/Mini-T1531/scripts/test-war-snapshot-contract.js:22:39
+    at check (/workspace/Mini-T1531/scripts/test-war-snapshot-contract.js:9:40)
+    at Object.<anonymous> (/workspace/Mini-T1531/scripts/test-war-snapshot-contract.js:22:2)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.4

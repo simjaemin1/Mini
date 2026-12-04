@@ -1,0 +1,14 @@
+start off-1020 11:41:38
+start aw4-1020 11:41:38
+done aw4-1020 rc=0 12:18:38
+done off-1020 rc=0 12:20:38
+== aw4 1020
+pos-days.jsonl: 30/30 같음 · 다름 [] · 한쪽에만 0
+world-days.jsonl: 30/30 같음 · 다름 [] · 한쪽에만 0
+body(시계 칸 뺌): 1/1 같음 · 다름 [] · 한쪽에만 0
+start v4-1020 12:20:38
+done v4-1020 rc=0 12:35:18
+== v4 vs off (공통 날)
+pos-days.jsonl: 20/20 같음 · 다름 [] · 한쪽에만 10
+world-days.jsonl: 20/20 같음 · 다름 [] · 한쪽에만 10
+body(시계 칸 뺌): 0/1 같음 · 다름 ['body.1020.jsonl'] · 한쪽에만 0

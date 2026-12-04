@@ -1,0 +1,10 @@
+  ✓ ① native next delegation retains order, edits, clear/reinsert, repeated saves and permanent done
+  ✓ ② cursor — running save = unsaved small world; exact checkpoint / true shutdown
+  ✓ ② stats — running save = unsaved small world; exact checkpoint / true shutdown
+  ✓ ② cache — running save = unsaved small world; exact checkpoint / true shutdown
+  ✓ ② saved — running save = unsaved small world; exact checkpoint / true shutdown
+  ✓ ② world — running save = unsaved small world; exact checkpoint / true shutdown
+  ✓ ② shutdown — running save = unsaved small world; exact checkpoint / true shutdown
+  ✓ 미끼 consume — 바꾼 자리 1 · 빨강 {cursor,world}
+  ✓ 미끼 cache — 바꾼 자리 1 · 빨강 {cache}
+T1595 9/9 PASS

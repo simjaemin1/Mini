@@ -1,0 +1,678 @@
+{
+  "runs": [
+    {
+      "i": 0,
+      "flag": "0",
+      "sec": 0.042017439999999996,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 0,
+      "flag": "1",
+      "sec": 0.03382979999999998,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 1,
+      "flag": "1",
+      "sec": 0.024460315000000007,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 1,
+      "flag": "0",
+      "sec": 0.023621963999999992,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 2,
+      "flag": "0",
+      "sec": 0.023389615999999988,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 2,
+      "flag": "1",
+      "sec": 0.039896017,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 3,
+      "flag": "1",
+      "sec": 0.03556500199999999,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 3,
+      "flag": "0",
+      "sec": 0.033779786,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 4,
+      "flag": "0",
+      "sec": 0.025346260000000002,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 4,
+      "flag": "1",
+      "sec": 0.04167699700000003,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 5,
+      "flag": "1",
+      "sec": 0.030157534999999996,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 5,
+      "flag": "0",
+      "sec": 0.029582746000000014,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 6,
+      "flag": "0",
+      "sec": 0.051185728000000014,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 6,
+      "flag": "1",
+      "sec": 0.03827567900000003,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 7,
+      "flag": "1",
+      "sec": 0.05191099,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 7,
+      "flag": "0",
+      "sec": 0.03671412600000002,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 8,
+      "flag": "0",
+      "sec": 0.03881046699999999,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 8,
+      "flag": "1",
+      "sec": 0.05253972900000002,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 9,
+      "flag": "1",
+      "sec": 0.03626812999999998,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 9,
+      "flag": "0",
+      "sec": 0.03336291,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 10,
+      "flag": "0",
+      "sec": 0.040589241999999984,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 10,
+      "flag": "1",
+      "sec": 0.03131707399999999,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 11,
+      "flag": "1",
+      "sec": 0.050700384000000015,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 11,
+      "flag": "0",
+      "sec": 0.039525038,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 12,
+      "flag": "0",
+      "sec": 0.030090111000000006,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 12,
+      "flag": "1",
+      "sec": 0.027099119,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 13,
+      "flag": "1",
+      "sec": 0.028037075000000015,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 13,
+      "flag": "0",
+      "sec": 0.030221306999999996,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 14,
+      "flag": "0",
+      "sec": 0.03630067299999999,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 14,
+      "flag": "1",
+      "sec": 0.039293297,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 15,
+      "flag": "1",
+      "sec": 0.023177407000000018,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 15,
+      "flag": "0",
+      "sec": 0.028333587999999993,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 16,
+      "flag": "0",
+      "sec": 0.025219127000000015,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 16,
+      "flag": "1",
+      "sec": 0.025169010999999984,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 17,
+      "flag": "1",
+      "sec": 0.02863354600000001,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 17,
+      "flag": "0",
+      "sec": 0.02934844400000003,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 18,
+      "flag": "0",
+      "sec": 0.02318494800000002,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 18,
+      "flag": "1",
+      "sec": 0.027468446,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 19,
+      "flag": "1",
+      "sec": 0.028108562000000007,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    },
+    {
+      "i": 19,
+      "flag": "0",
+      "sec": 0.02648173299999999,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ],
+      "ended": 383
+    }
+  ],
+  "bytesSame": true,
+  "kind": "20 alternating pairs; one explicit two-body battle per native day; elapsed is child in-process simulation+day serialization, excluding process boot",
+  "byFlag": {
+    "0": {
+      "n": 20,
+      "mean": 0.0323552627,
+      "median": 0.030155709000000003,
+      "work": {
+        "stand": 143,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ]
+    },
+    "1": {
+      "n": 20,
+      "mean": 0.034679205750000004,
+      "median": 0.03257343699999998,
+      "work": {
+        "stand": 4,
+        "spirals": 1,
+        "candidates": 1,
+        "predicates": 2,
+        "hold": 140
+      },
+      "fp": [
+        "b6c5c4850acf0a801bfc2d3775852409f02e32d8d027d6c6a0bdd7b3ffc59932"
+      ]
+    }
+  }
+}

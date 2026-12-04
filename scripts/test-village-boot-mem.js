@@ -132,7 +132,7 @@ function boot(dbPath, tag) {
   const out = `/tmp/tvbm-${tag}.json`;
   try { fs.unlinkSync(out); } catch (e) {}
   execFileSync(process.execPath, [path.join(__dirname, 't538-boot-mem.js'), '--boot', dbPath, String(HEAP_LIMIT), out],
-    { cwd: ROOT, stdio: 'ignore', env: Object.assign({}, process.env, { T538_DUMP: '1', T538_PORT: process.env.TVBM_PORT || '4930', T538_AFTER_MS: '3000' }), timeout: 30 * 60 * 1000 });
+    { cwd: ROOT, stdio: 'ignore', env: Object.assign({}, process.env, { T1471_LAND_FIT: '0' /* land1100 땅 맞춤 켬 · T1591 — 약속은 부팅 = 종전 로드(땅 맞춤 이전); 땅 맞춤은 T1471 하네스가 잰다 */, T538_DUMP: '1', T538_PORT: process.env.TVBM_PORT || '4930', T538_AFTER_MS: '3000' }), timeout: 30 * 60 * 1000 });
   return JSON.parse(fs.readFileSync(out, 'utf8'));
 }
 // 종전 로드가 쥐는 힙 — 50마을 `SELECT *` 행을 실물화 끝까지 쥐던 그 꼴(자식 · 넉넉한 힙 · gc 뒤 heapUsed)

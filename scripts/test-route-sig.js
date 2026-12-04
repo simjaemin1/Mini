@@ -27,7 +27,7 @@ console.log('\n=== T910 ② 같은 세계면 같은 교역로 서명 ===');
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
 ok(/const T910_SIG_PURE = process\.env\.T910_SIG_PURE !== '0';/.test(V), "손잡이 — 켬 기본 · `=0` 만 끔(PM 10-24d)");
-ok(V.includes("  if (T910_SIG_PURE) terr = _t910PureTerrain();   // ★[T910] 켬 = 파일 그대로\n  else try { terr = require('./hanbando-terrain.json'); } catch (e) {}"), '끔 갈래 = 종전 줄(같이 쓰는 객체) 그대로 · 켬 = 파일 사본');
+ok(V.includes("  if (T910_SIG_PURE) terr = _t910PureTerrain(checkpoint);   // ★[T910] 켬 = 파일 그대로\n  else try { terr = require('./hanbando-terrain.json'); } catch (e) {}"), '끔 갈래 = 종전 줄(같이 쓰는 객체) 그대로 · 켬 = 파일 사본');
 ok(/_t910Terr = JSON\.parse\(require\('fs'\)\.readFileSync\(require\.resolve\('\.\/hanbando-terrain\.json'\), 'utf8'\)\);/.test(V), '켬 사본 = 같은 파일을 그대로 읽는다(칸을 빼는 거르개 0)');
 
 console.log('\n② 순수 함수(`routeWorldSig`)');

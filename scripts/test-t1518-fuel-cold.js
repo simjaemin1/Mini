@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 5
+// @bait 6
 'use strict';
 // === scripts/test-t1518-fuel-cold.js — T1518 땔감 → 집 화덕 → 집 안 몸의 추위 · 땔감이 모자라면 나무꾼을 두고 싶은 마음(연속) ===
 //   손잡이 `T1518_FUEL_COLD`(끔 기본 · `'1'` 만 켬). 판(일꾼)마다 새 모듈 캐시 · 손잡이 · 미끼는 자식 프로세스 env 로(규약 ⑨).
@@ -10,12 +10,15 @@
 //   ③ econ: 통나무 한 단의 땔감 몫(사람-날) 부호(충당률 ↑ → ↓ · 추위 ↑ → ↓) · 연속 · 값 단위를 바꿔도 같은 답 ·
 //      켬 — 땔감이 모자란 기근 마을의 전환 문이 나무꾼을 안 빼낸다 · 기근 블록이 나무꾼을 고른다 · 충당률 1 이면 끈 판과 같은 답.
 //   ④ 끔 — 세 저울(기회비용 · 후보 · 보류 문)과 기근 블록이 종전 식 그대로(손잡이 칸이 한 칸도 안 닿는다).
-//   미끼 다섯(제품 한 곳씩 · 바뀐 자리 1곳을 센다 · 어느 단언이 빨강인지 못 박는다):
+//   ⑤ [덧붙임 둘 · 12-01 PM] 맞바꿈 비 ρ = FUEL_HEALTH_W × HEALTH_POP_W × r × 죽기까지 날 = 0.4 × 0.4 × 0.04 × 14 = 0.0896(끔) —
+//      굶는 마을(식량 0 · 밭 자리 열림 · 충당률 0 = 땔감 한 줌 없음)에서 식량(농부)이 나무꾼을 이긴다(나무꾼 후보 값 = 숲 × 나무꾼 하루 × 땔감 몫 × ρ).
+//   미끼 여섯(제품 한 곳씩 · 바뀐 자리 1곳을 센다 · 어느 단언이 빨강인지 못 박는다):
 //     warm0  땔감 0 인 집이 따뜻한 사본(마을 몸 화덕 세기를 1 로)          → ② "땔감 0 인 집은 불 없는 집 값"
 //     stock  땔감이 화덕을 안 거치고 몸을 덥히는 사본(화덕 세기 = 곳간 통나무 있음/없음) → ② "곳간 통나무가 있어도 안 탄 화덕은 안 덥힌다"
 //     pull   땔감이 모자란데 나무꾼을 빼내는 사본(기회비용에서 땔감 몫을 뺀다) → ③ "전환 문이 나무꾼을 안 빼낸다"
 //     offdiff 끔에서 한 칸이라도 다른 사본(손잡이를 늘 켠다)                 → ④ "끔 = 종전 식"
 //     step   문턱 사본(화덕 세기 0.5 에서 꺼짐 · 켜짐)                      → ① "작은 Δf → 작은 Δt"
+//     ratio1 맞바꿈 비를 1 로(옛 "덥힌 하루 = 먹인 하루")                   → ⑤ "ρ = 0.0896 · 굶는 마을은 식량이 이긴다"
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +30,7 @@ const BAITS = {
   stock: { file: 'server/villages.js', from: "return _lifeEcon().t1518HearthF(vil.econ);", to: "return ((vil.econ.storage && vil.econ.storage.wood) || 0) > 0 ? 1 : 0;" },
   pull: { file: 'sim/economy-sim.js', from: "return (L.wood || 0) * 0.3 * t1518WoodW(v, w) * sk;", to: "return (L.wood || 0) * 0.3 * w('wood') * sk;" },
   offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1518_FUEL_COLD === '1');", to: "true);" },
+  ratio1: { file: 'sim/economy-sim.js', from: "return FUEL_HEALTH_W * HEALTH_POP_W * POP_GROWTH_RATE * t1197DieDays();", to: "return 1;" },
   step: { file: 'server/body.js', from: "t = t + _f * (Math.min(t, CFG.COLD_FIRE_TARGET) - t);", to: "t = _f >= 0.5 ? Math.min(t, CFG.COLD_FIRE_TARGET) : t;" },
 };
 
@@ -70,7 +74,7 @@ if (process.argv.includes('--worker')) {
   const mk = (fc, cs, nLJ) => {
     const v = E.createVillage({ name: 't1518', fertility: 0.5, wood: 0.6, water: 0.2, game: 0.2, stone: 0.3, ore: 0, size: 20 });
     for (const k in v.storage) if (k !== 'wood' && k !== 'tool') v.storage[k] = 0;
-    const jobs = nLJ === 3 ? ['farmer', 'farmer', 'farmer', 'farmer', 'lumberjack', 'lumberjack', 'fisher', 'lumberjack'] : ['farmer', 'farmer', 'farmer', 'farmer', 'lumberjack', 'lumberjack', 'fisher', 'farmer'];
+    const jobs = nLJ === 'open' ? ['farmer', 'lumberjack', 'lumberjack', 'fisher', 'forager', 'forager', 'hunter', 'hunter'] : nLJ === 3 ? ['farmer', 'farmer', 'farmer', 'farmer', 'lumberjack', 'lumberjack', 'fisher', 'lumberjack'] : ['farmer', 'farmer', 'farmer', 'farmer', 'lumberjack', 'lumberjack', 'fisher', 'farmer'];
     v.npcs.forEach((n, i) => { n.currentJob = jobs[i]; n.lastJobChangeDay = -999; n.skills = {}; });
     v.counts = {}; for (const n of v.npcs) v.counts[n.currentJob] = (v.counts[n.currentJob] || 0) + 1;
     v._fuelCov = fc; v._coldStress = cs; return v;
@@ -93,6 +97,10 @@ if (process.argv.includes('--worker')) {
     const moved = []; v.npcs.forEach((n, i) => { if (n.currentJob !== before[i]) moved.push(before[i] + '>' + n.currentJob); });
     out.sw[fc] = moved; out.swNeed = out.swNeed || {}; out.swNeed[fc] = v._dbgSwitch && v._dbgSwitch.need;
   }
+  // ── ⑤ ρ · 굶는 마을 식량이 이긴다(밭 자리 열림 · 충당률 0)
+  out.rho = E.t1518Rho();
+  { const v = mk(0, 0.5, 'open'); out.fam = { pick0: E._pickDeficitJobRationalForTest(v, undefined), farmerVal: v.land.fertility * 1.5,
+      ljVal: E.JOBS.lumberjack.base * (v.land.wood || 0) * E.t1518WarmFood(v) * E.DAILY_FOOD_CONSUMPTION, warmFood: E.t1518WarmFood(v), fpw: E.t1518FuelPerWood(v) }; }
   out.on = E.T1518_FUEL_COLD;
   process.stdout.write('\n@@T1518@@' + JSON.stringify(out));
   process.exit(0);
@@ -142,7 +150,7 @@ const A = {
   },
   '③ 켬 — 땔감이 모자라면 나무꾼이 덜 빠진다 · 값 단위를 바꿔도 같은 답': (on) => {
     const a = on.oc['0.2|1'], b = on.oc['0.2|10'];
-    assert(a.lj > a.farmer && a.lj > a.fisher, `모자란 마을 나무꾼 값 ${a.lj} > 농부 ${a.farmer} · 어부 ${a.fisher}`);
+    assert(a.lj > a.farmer && a.lj > 0.6 * 0.3 * 1.5 + 1e-9, `모자란 마을 나무꾼 값 ${a.lj} > 농부 ${a.farmer} · 끈 값 0.27(ρ 로 낮춰도 끈 값보다는 높다 — 어부 ${a.fisher} 는 이제 못 이긴다)`);
     assert(Math.abs(b.lj / b.farmer - a.lj / a.farmer) < 1e-9, '값 ×10 에도 비 같음');
     assert(on.need['0.2'] > on.need['1'], '보류 문 값도 오른다');
     assert(on.sw['0.2'].length === 1 && !/^lumberjack>/.test(on.sw['0.2'][0]), '기근 전환 문이 나무꾼을 안 빼낸다: ' + JSON.stringify(on.sw['0.2']));
@@ -152,6 +160,14 @@ const A = {
     assert.strictEqual(on.pick['1'], off.pick['1'], '충당률 1 = 끔과 같은 고르기');
     assert.strictEqual(on.oc['1|1'].lj, off.oc['1|1'].lj, '충당률 1 = 끔과 같은 기회비용');
     assert.deepStrictEqual(on.sw['1'], off.sw['1'], '충당률 1 = 끔과 같은 전환');
+  },
+  '⑤ ρ = FUEL_HEALTH_W × HEALTH_POP_W × r × 죽기까지 날 = 0.0896 · 굶는 마을(충당률 0)에서도 식량이 나무꾼을 이긴다': (on, off) => {
+    assert(Math.abs(on.rho - 0.4 * 0.4 * 0.04 * 14) < 1e-12, 'ρ = ' + on.rho + ' ≈ 0.0896');
+    assert(Math.abs(on.rho - 0.0896) < 1e-12);
+    assert(Math.abs(on.fam.warmFood - on.fam.fpw * on.rho) < 1e-12, '먹인 사람-날 = 땔감 몫 × ρ');
+    assert(on.fam.farmerVal > on.fam.ljVal, `식량(농부) ${on.fam.farmerVal} > 나무꾼 ${on.fam.ljVal} (충당률 0)`);
+    assert.strictEqual(on.fam.pick0, 'farmer', '기근 블록이 농부를 고른다: ' + on.fam.pick0);
+    assert.strictEqual(off.fam.pick0, 'farmer', '끔도 농부');
   },
   '④ 끔 — 손잡이 거짓 · 저울 셋 종전 식 · 기근 블록에 나무꾼 없음 · 전환 문 종전(나무꾼부터 빠진다)': (on, off) => {
     assert.strictEqual(off.on, false);
@@ -171,6 +187,7 @@ const BAIT_EXPECT = {
   stock: '② 곳간 통나무가 있어도 안 탄 화덕은 안 덥힌다(길은 화덕 하나)',
   pull: '③ 켬 — 땔감이 모자라면 나무꾼이 덜 빠진다 · 값 단위를 바꿔도 같은 답',
   offdiff: '④ 끔 — 손잡이 거짓 · 저울 셋 종전 식 · 기근 블록에 나무꾼 없음 · 전환 문 종전(나무꾼부터 빠진다)',
+  ratio1: '⑤ ρ = FUEL_HEALTH_W × HEALTH_POP_W × r × 죽기까지 날 = 0.0896 · 굶는 마을(충당률 0)에서도 식량이 나무꾼을 이긴다',
   step: '① 단조(f ↑ → 추위 ↓) · 작은 Δf → 작은 Δt(문턱 0)',
 };
 function baitRed(bait) {
@@ -185,5 +202,6 @@ check('미끼 stock — 바꾼 자리 1곳(화덕 세기 = 곳간 통나무 있�
 check('미끼 pull — 바꾼 자리 1곳(기회비용 땔감 몫 뺌): "나무꾼이 덜 빠진다" 빨강', () => baitRed('pull'));
 check('미끼 offdiff — 바꾼 자리 1곳(손잡이 늘 켬): "끔 = 종전 식" 빨강', () => baitRed('offdiff'));
 check('미끼 step — 바꾼 자리 1곳(화덕 세기 0.5 문턱): "작은 Δf → 작은 Δt" 빨강', () => baitRed('step'));
+check('미끼 ratio1 — 바꾼 자리 1곳(맞바꿈 비 ρ 를 1 로): "ρ = 0.0896 · 굶는 마을은 식량이 이긴다" 빨강', () => baitRed('ratio1'));
 console.log(`\n=== test-t1518-fuel-cold: ${pass} 통과 / ${fail} 실패 ===`);
 process.exit(fail ? 1 : 0);

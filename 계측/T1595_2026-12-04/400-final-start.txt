@@ -1,0 +1,26 @@
+2026-12-03T16:40:32
+v22.23.4
+88616b229c95110ff944e18ed0cf60307c794dcb
+f631392694cd5edf9017c49703854514e7fba0cac14b98f4665d7f6dad5d60a1  server/villages.js
+2f9b8ef1d7d268d4ef1ee6d60cf2426556f4254af791ee6879414e2a609d8f8a  server/bandits.js
+2ee9b4cbce4a3b9d2736a3b870513ca06c8870755eab9e35301ceaac97adc332  server/war-snapshot-host.js
+400000 100000
+usage_usec 9151749570
+user_usec 8214280304
+system_usec 937469265
+nice_usec 0
+nr_periods 193784
+nr_throttled 2899
+throttled_usec 145251865
+nr_bursts 0
+burst_usec 0
+    PID    PPID    PGID STAT %CPU     ELAPSED COMMAND
+  45596       1   45581 Z     110       31:23 [node] <defunct>
+  15373       1   15337 Z    52.4    01:02:26 [node] <defunct>
+  43786       1   18479 Z     1.1       46:04 [node] <defunct>
+  16993       1   16993 Zs    0.6    01:00:54 [node] <defunct>
+  45589       1   45581 Z     0.1       31:23 [node] <defunct>
+  41577       1   39318 Z     0.0       46:20 [node] <defunct>
+  15365       1   15337 Z     0.0    01:02:27 [node] <defunct>
+    217     195     217 Ssl   0.0  1-01:32:51 /usr/local/bin/containerd --config /run/codex-docker/daemon/exec-BJ2QAK/docker/containerd/containerd.toml
+  42599       1   42495 Z     0.0       46:17 [node] <defunct>

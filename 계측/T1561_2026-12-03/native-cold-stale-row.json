@@ -1,0 +1,47 @@
+{
+  "day": 1,
+  "staleRowDay": -99,
+  "staleSentinelPresent": false,
+  "gangs": [
+    15,
+    16
+  ],
+  "ready": true,
+  "different": [],
+  "players": 141,
+  "source": "ca6b9eaa426a11a5346d58d8ac5c9e405d59a0cc",
+  "sourceNote": "HEAD labels the preceding review commit; exact executed dirty source bytes below include the ready-before-host canonical spawn correction.",
+  "productSha256": {
+    "server/villages.js": "c8a72dd810bac7b4cff1c82c6220646aa06a9d9f80869e0c6890792afa311ed9",
+    "server/bandits.js": "e020c04e6c2f80858d0df8757c6025f018560f5dca200b6a83f4dda82481f343",
+    "server/war-snapshot-host.js": "549a055409681f2aec619fef56ef6baad7e725ae714b08c79fbdd71c1ae8216c",
+    "server/war-live.js": "1c2c87c71c447be8edb94cee54d7dbc42b6f8a469a37bfc4f6fecc63c160acc3",
+    "server/zone.js": "0ea829ede4fd28724873d26484b0bb62030f4f069beb5af1f65467a25933f549"
+  },
+  "rebind": {
+    "restored": true,
+    "before": {
+      "spawnCalls": 34,
+      "next": 142,
+      "rng": {
+        "seed": 1621562505,
+        "npc": 1645,
+        "vil": 103,
+        "s0": 42
+      },
+      "players": 141
+    },
+    "after": {
+      "spawnCalls": 34,
+      "next": 142,
+      "rng": {
+        "seed": 1621562505,
+        "npc": 1645,
+        "vil": 103,
+        "s0": 42
+      },
+      "players": 141
+    },
+    "ready": true
+  }
+}

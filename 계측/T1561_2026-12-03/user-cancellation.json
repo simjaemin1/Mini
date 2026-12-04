@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-02T23:37:06.152073+00:00",
+  "reason": "user T1561 explicitly replaces T1531 long-run completion; orderly stop and preserve only",
+  "controller": 2350,
+  "driver": 2352,
+  "child": 2359,
+  "signal": "SIGTERM",
+  "sourceChanges": 0,
+  "restartAllowed": false
+}

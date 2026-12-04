@@ -1,0 +1,13 @@
+{
+  "result": "incomplete",
+  "returnCode": 124,
+  "checkpointDays": [
+    399,
+    399
+  ],
+  "sideDays": 375,
+  "lastSideDay": 375,
+  "database": "/tmp/sbc-yPgAkE/sbc-1020.db",
+  "timeoutSeconds": 1740,
+  "productHashUnchanged": true
+}

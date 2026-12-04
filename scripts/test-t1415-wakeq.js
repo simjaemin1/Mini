@@ -162,7 +162,8 @@ function lane(name, port, extra) {
   const wk = calls(Z, '(?<!function )_t1322Wake\\(s\\)').filter((f) => f !== '?');
   const wkC = wk.reduce((o, f) => ((o[f] = (o[f] || 0) + 1), o), {});
   ok(Z.includes('function _t1322Wake(s) {\n  if (SS.WQ_ON) SS.qWake(s);'), '`_t1322Wake` 머리 = 주차 몸 꺼냄(밀기 · 체력 문 · 대피 · 종료 저장 · 결정 문 · 첫 거름이 다 이 문)');
-  ok(JSON.stringify(Object.keys(wkC).sort().map((k) => k + ':' + wkC[k])) === JSON.stringify(['_t1322FlushAll:1', '_t1322Skip:2', '_t1322Touch:1', '_t1348Dec:1']),
+  // T1500 · land1098 · T1591 — `_t1500Sweep` 이 `players` 에서 빠진 몸의 칸을 비우기 전, 미룬 도장이 있으면 종전 `_t1322FlushAll` 이 할 그 일로 깨운다
+  ok(JSON.stringify(Object.keys(wkC).sort().map((k) => k + ':' + wkC[k])) === JSON.stringify(['_t1322FlushAll:1', '_t1322Skip:2', '_t1322Touch:1', '_t1348Dec:1', '_t1500Sweep:1']),
     '`_t1322Wake` 부르는 함수 = 결정 문(일터) · 밀기 문 · 몰아 내림 · 첫 거름', JSON.stringify(wkC));
   const tz = calls(Z, '_t1322Touch\\(p\\)').length, tzv = (V.match(/state\.deps\.t1322Touch|const _t22 = state\.deps\.t1322Touch/g) || []).length;
   ok(tz === 7 && tzv === 4, '`_t1322Touch` 자리 — 존 7(옮김 · 체력 문 둘 · 걸음 뒷일 · 밀기 둘 · 정의 몸통) · 생활층 deps 4(몸 칸 문 · 직업 칸 둘 · 대피)', `존 ${tz} · 생활층 ${tzv}`);

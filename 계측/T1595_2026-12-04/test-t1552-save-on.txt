@@ -1,0 +1,14 @@
+
+=== T1552 — 저장 손잡이 둘 켬 기본(`T1544_BANDIT_SAVE` · `T1517_WAR_SNAP` · `'0'` 만 끔) ===
+  ✓ ① 정적 — 여섯 술어가 `process.env.X !== '0'`(켬 기본) 꼴이고 종전 `=== '1'` 꼴이 0  [["bandits.js","T1517_WAR_SNAP",true,false],["bandits.js","T1544_BANDIT_SAVE",true,false],["villages.js","T1544_BANDIT_SAVE",true,false],["villages.js","T1517_WAR_SNAP",true,false],["war-live.js","T1517_WAR_SNAP",true,false],["path-core.js","T1517_WAR_SNAP",true,false]]
+  ✓ ① 실제 require — 손잡이 없음 · `''` · `'1'` = 여섯 술어 다 켬 · `'0'` = 여섯 술어 다 끔(도적 층 · 마을 도적 문 · 마을 전쟁 저장 · 전쟁 판 걸음 · 길 찾기 저장 자리)  {"unset":{"bandits":true,"villagesBandit":true,"villagesWar":true,"warLive":true,"pathCore":true,"V":true},"empty":{"bandits":true,"villagesBandit":true,"villagesWar":true,"warLive":true,"pathCore":true,"V":true},"zero":{"bandits":false,"villagesBandit":false,"villagesWar":false,"warLive":false,"pathCore":false,"V":true},"one":{"bandits":true,"villagesBandit":true,"villagesWar":true,"warLive":true,"pathCore":true,"V"
+  ✓ ② `'0'` 이면 교전 한가운데 저장 줄이 옛 코드와 바이트 같다(전쟁 저장 칸 0)  {"old":{"sha":"9c4939588cbe","n":57146,"war":false},"zero":{"sha":"9c4939588cbe","n":57146,"war":false}}
+  ✓ ② `'0'` 이면 도적 층 저장 줄(날마다 전부)이 옛 코드와 바이트 같다 · 되살림 결과도 같다(도적 몸 칸 0)  {"old":{"n":15,"sha":"345c26c0840d","t1544":0},"zero":{"n":15,"sha":"345c26c0840d","t1544":0}}
+  ✓ ② 자가 산다 — 켬(손잡이 없음)은 같은 교전에서 `'0'` 과 바이트가 다르다(전쟁 저장 칸이 실린다)  {"on":{"sha":"d6bbd0c318c7","n":132092,"war":true},"zero":{"sha":"9c4939588cbe","n":57146,"war":false}}
+  ✓ ③ 기본(손잡이 없음) — 걸어가는 도적이 서버를 껐다 켜도 같은 사람 · 같은 자리: pid · 자리 · HP · 짐 · 단 결속 · 걷던 길 · 결정 차례가 그대로  {"n":5,"walking":5,"pidsSame":true,"same":true,"loads":{"loads":1,"bodies":5},"b0":{"pid":"n76","x":10230.806,"y":9537.865,"hp":100,"inv":"{}","gid":1,"w":1,"npc":false,"bx":{"k":"move","cat":"walk","n":2}},"a0":{"pid":"n76","x":10230.806,"y":9537.865,"hp":100,"inv":"{}","gid":1,"w":1,"npc":false,"bx":{"k":"move","cat":"walk","n":2}}}
+
+  ── 미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언)
+  ✓ 미끼 — 켬인데 도적 몸을 다시 세우는 사본(저장된 몸을 안 씀) → 빨강 줄이 꼭 {③}  바꾼 자리 1 · 빨강 {③}
+  ✓ 미끼 — `'0'` 인데 전쟁 저장 칸이 실려 옛 바이트와 다른 사본 → 빨강 줄이 꼭 {②a}  바꾼 자리 1 · 빨강 {②a}
+
+=== 8/8 통과 ===

@@ -1326,7 +1326,7 @@ console.log('\n⑭ T421_SPATIAL_INC 격자 증분 — 조회 결과 비트 동�
     if (twist === 'nokeys') src = src.replace('if (keysSame && S.ref[i] === p', 'if (S.ref[i] === p');
     if (twist && src === SRC.join('\n')) throw new Error('미끼를 못 만들었다: ' + twist);
     const env = { players: w.players, mobs: w.mobs, resources: w.resources, chunkManager: w.chunkManager, Quadtree, QuadtreeInc,
-      ZONE: { zoneWidth: W, zoneHeight: H }, T421_SPATIAL_INC: on, T774_ACTIVE_COL: false, T1554_Z: false, T1554_ZV: false };   // ★[T774] 색인이 활성 열을 같이 적는 손잡이 — 이 판은 끔 갈래 · ★[T1554] 잠든 몸 거름 이름(제품 기본 끔)
+      ZONE: { zoneWidth: W, zoneHeight: H }, T421_SPATIAL_INC: on, T774_ACTIVE_COL: false, T1554_Z: false, T1554_ZV: false, T1584_B: false, T1584_BV: false };   // ★[T774] 색인이 활성 열을 같이 적는 손잡이 — 이 판은 끔 갈래 · ★[T1554] 잠든 몸 거름 이름(제품 기본 끔)
     const keys = Object.keys(env);
     return new Function(...keys,
       'let activeChunkKeys = new Set(), qtPlayers = null, qtMobs = null, qtBuildings = null, qtResources = null, qtColl = null, resourcesDirty = true, _lastResRebuild = 0, _WW = null, _wwRes = null;\n' +   // ★[T461] 자원 문이 커널 목록을 적는다(끔 = null)
@@ -1616,7 +1616,7 @@ console.log('\n⑮ T427 ① — 닿는 현장만(배정 순간 집 → 후보 ·
     // ★[T719 ③] 미리 넓히기(손잡이 `T719_REACH_PRE` · 기본 끔) — 도장이 바뀐 집을 틱 꼬리에서 미리 넓혀 두면 `_t427Set` 이 **그것을 물려받는다**(같은 시작 점 · 같은 도장)
     //   · 미리 넓힌 뒤 도장이 또 바뀌면 안 받는다(종전처럼 새로 넓힌다) · 끄면 꼬리 문은 0 을 돌려주고 아무것도 안 만진다. 제품 글자 그대로(`t719ReachPre` · `_t427Set`).
     {
-      const preSrc = bodyV('t719ReachPre') + '\n' + bodyV('_t719NewHomes') + '\n' + homeSrc + "\nconst _T719_JOBS = new Set(['lumberjack', 'miner', 'forager', 'fisher', 'hunter']); let _t719NpcIt = null, _t719Cur = null;";
+      const preSrc = bodyV('_t719Cursor') + '\n' + bodyV('t719ReachPre') + '\n' + bodyV('_t719NewHomes') + '\n' + homeSrc + "\nconst _T719_JOBS = new Set(['lumberjack', 'miner', 'forager', 'fisher', 'hunter']); let _t719NpcIt = null, _t719Cur = null;";
       const mk7 = (on) => { const vilX = { ccx: 100, ccy: 100 }, st = { deps: X, villages: [vilX] };
         const src7 = t562Src.replace("const T719_REACH_PRE = process.env.T719_REACH_PRE === '1';", 'const T719_REACH_PRE = ' + on + ';') + '\nlet _t719Vi = 0, _t719It = null, _t719G = NaN, _t719S0 = -1, _t719Idle = false, _t719Pass = 0, _t719Work = 0;\n' + preSrc + '\nreturn { _t427Set, t719ReachPre, _t719Stat };';
         return Object.assign(new Function('state', 'SZ', src7)(st, SZ), { vilX }); };
@@ -2310,7 +2310,7 @@ console.log('\n㉒ T676 활성 판정 비트 · 서로 비키기 버킷 다시 �
   // ── ③ 서로 비키기: 제품 글자(`sepNpcs` · `_sepPut`) 두 벌 — 켬(버킷 다시 쓰기) · 끔 — 같은 몸들을 300틱 돌려 좌표를 비트로 견준다
   //   ★[T1498] 판 머리 `T1498_AW2 = false, AW = null` — 밀기 사람 줄 손잡이(제품 기본 끔 그대로 · 몸통이 읽는 이름)
   const mkSep = (on, put) => new Function('npcs', 'players', 'isPositionActive', 'isTerrainBlockedLocal', 'isBlockedByWall', 'T676_STAMP',
-    T1145P + 'const T1498_AW2 = false, AW = null, T1554_Z = false;\nconst SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64; const _sepG = new Map(), _sepUsed = [], _sepMovers = [];\n' + (put || body('_sepPut')) + '\n' + body('sepNpcs') + '\nreturn sepNpcs;');
+    T1145P + 'const T1498_AW2 = false, AW = null, T1554_Z = false, T1584_B = false, T1584_BV = false;\nconst SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64; const _sepG = new Map(), _sepUsed = [], _sepMovers = [];\n' + (put || body('_sepPut')) + '\n' + body('sepNpcs') + '\nreturn sepNpcs;');
   const world = (seed) => { rs = seed; const P = new Map(), N = new Set();
     for (let i = 0; i < 700; i++) { const v = i % 7; const p = { pid: 'q' + i, isNpc: true, hp: v === 6 ? 0 : 10, handingOff: false, floor: i % 13 === 0 ? 1 : 0,
       x: 3000 + rnd() * 900 + (v === 5 ? 20000 : 0), y: 3000 + rnd() * 900, simCaravan: i % 17 === 0, simWar: false, canadiaVillage: null };

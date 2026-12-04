@@ -1,0 +1,18 @@
+{
+  "base": "a1ffa9fbf1bb34c71345e62949a16f4473b6ff31",
+  "selection": "ci-class --long intersect touched-harness origin/main --list; test-harness-lint.js excluded per workflow",
+  "manual_execution": false,
+  "selected": [
+    {
+      "name": "test-t1342-gate-home.js",
+      "classificationMaxSec": 61.8
+    },
+    {
+      "name": "test-t1351-mine-clock.js",
+      "classificationMaxSec": 651.8
+    }
+  ],
+  "workflow": "47094867117",
+  "job": 144213497201,
+  "perProcessTimeoutSec": 1500
+}

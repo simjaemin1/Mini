@@ -41,6 +41,8 @@ const OKFORM = [
   /_t862Has\((e|v\.econ), '_t\w+'\)/g,                                    // `in` 문(켬이면 `undefined` 칸 = 없는 칸)
   /\bout\._t\w+ = /g,                                                     // 저장 줄 곁 칸 쓰기(새 객체 `out`)
   /new Set\(\[('_\w+'(, )?)+\]\)/g,                                       // `_T862_SIDE` 표
+  /\(vil\.econ\._t747Body && vil\.econ\._t747Body\.rows \? vil\.econ\._t747Body\.rows\.length : 0\)/g,   // ★[T1587 · land1108] 참거짓 — 저장 몸 줄 수 읽기(`undefined` 칸 = 0)
+  /vil\.econ && _t862Has\(vil\.econ, '_t747Body'\) \? vil\.econ\._t747Body : null/g,                     // ★[T1587 · land1108] `_t862Has` 뒤 값 꺼내기
   /const (B|S) = e\.(_t747Body|_t740Side);/g,                             // 복원 문 — `_t862Has` 뒤 값 꺼내기
   /const S = vil\.econ && vil\.econ\._t740Side, P = S && S\.psite;/g,     // 참거짓
   /if \(e\._t728BaseOre != null\) vil\._baseOre = e\._t728BaseOre;/g,     // `!= null`
