@@ -17951,7 +17951,53 @@
    "maxSec": 0.8,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "child_process"
+  },
+  "test-t1610-fish-once.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 1.7,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -20447,5 +20493,5 @@
    "srv": true
   }
  },
- "at": "2026-12-03"
+ "at": "2026-12-04"
 }
