@@ -16391,6 +16391,14 @@ function _t325EconNpc(vil, npc) {
   for (let i = 0; i < e.npcs.length; i++) if (e.npcs[i].currentJob === 'lumberjack') { npc._t325Ei = i; return e.npcs[i]; }
   return null;
 }
+// ★★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비 — 식은 `server/fell-work.js`(플레이어 몸과 같은 함수). 손잡이 `T1616_FELL_WORK`(zone.js 가 읽는다 · 끔 = `state.deps.t1616HitsOf` 가 null = 이 두 함수를 아무도 안 부른다).
+//   띠 = econ 장부의 도구 순서(철 › 청동 › 석기 › 맨손 — `economy-sim.js` toolBoostShared)에서 곳간에 있는 가장 높은 것 · 맨손(도구 0)은 종전 몸이 도끼를 안 가정하므로 돌 초보 띠.
+//   숙련비 = econ 나무꾼의 직업 숙련(`skills[JOBS.lumberjack.field]` · 만렙 10) ÷ 10 → 0~1.
+function _t1616Band(vil) { const st = (vil && vil.econ && vil.econ.storage) || {}; return (st.iron_tool > 0) ? 'iron' : (st.bronze_tool > 0) ? 'bronze' : 'stone'; }
+function _t1616Skill(ec) {
+  let f = 'woodworking'; try { const j = _lifeEcon().JOBS; if (j && j.lumberjack && j.lumberjack.field) f = j.lumberjack.field; } catch (e) {}
+  return Math.max(0, Math.min(1, ((ec && ec.skills && ec.skills[f]) || 0) / 10));
+}
 // ★랩 JOBACT 대상 직업 = 현장(논밭·물·숲·산) 직업. 이 집합 밖은 랩 'villager' 버킷(회관 내부 앵커 + 역할 라벨).
 const LIFE_FIELD_JOBS = new Set(['farmer', 'fisher', 'hunter', 'lumberjack', 'miner', 'forager']);
 let _vgStuckN = 0;           // ★기타직 정체 가드 발동 누계(부팅 이후) — lifedbg가 노출
@@ -24186,6 +24194,9 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     if (!_peek || !_peek.length) { npc._t325Site = null; return true; }   // 다 벴다 — 다음 결정 때 다른 셀로
     const _ec = _t325EconNpc(vil, npc);
     const _mul = (_ec && typeof _ec._t172mul === 'number' && _ec._t172mul > 0) ? _ec._t172mul : 1;
+    //   ★[T1616] 켬 = 이 그루에 들 타 수 N(굵기 ÷ 한 타 몫 — 플레이어 몸과 같은 함수) × 한 타(실 1초 = 게임 1분)가 이 스윙의 길이다(끔 = 위 6~10 실초 줄 그대로).
+    //     도끼 = 곳간 도구 순서 철 › 청동 › 석기(그 밖 · 맨손 = 종전 코드가 도끼를 아예 안 가정한다 → 돌 초보 띠) · 숙련 = 그 나무꾼의 woodworking 숙련 ÷ 10.
+    if (state.deps.t1616HitsOf) { try { const _n = state.deps.t1616HitsOf(_peek[0], _t1616Band(vil), _t1616Skill(_ec)); if (_n > 0) npc._jobT = now + _n * 1000 / t1295S(npc); } catch (e) {} }
     //      한 그루의 목재 낱개 = 단위(환산식 0). 배율(숙련·도구)은 econ 이 남겨 둔 `_t172mul` 그대로(T172 규약).
     const _units = +(((_lifeLootWood(_peek[0]) || 0) * _mul).toFixed(6));
     if (_units > 0) {
