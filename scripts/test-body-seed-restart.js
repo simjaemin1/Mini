@@ -215,7 +215,8 @@ T.H._t833Boot();                                                // init — 되�
   }
   ok(sites.length >= 8 && bare.length === 0, '⑥ 명부를 바꾸는 줄마다 `_t822Rekey`(같은 줄 · 다음 줄)', `자리 ${sites.length} · 빠진 줄 ${bare.join(',') || '0'}`);
   const iR = src.findIndex((l) => /if \(T747_BODY\) \{ try \{ _t747Restore\(\);/.test(l)), iB = src.findIndex((l) => /_t833Boot\(\);/.test(l) && /T822_BODY_SEED/.test(l));
-  const iS = src.findIndex((l) => /syncVillagePop\(vil, Infinity\);/.test(l));
+  // ★[land1108] 부팅 출생 동기 줄을 그 줄의 머리(`if (!_warSnapPending) syncVillagePop(vil, `)로 짚는다 — T1587 이 둘째 인자를 `_t1587Kept.has(vil) ? 0 : Infinity` 로 바꿔 옛 글자(`vil, Infinity`)가 주석 · 전쟁 소집 줄에만 남았다(차례는 그대로).
+  const iS = src.findIndex((l) => /^\s*if \(!_warSnapPending\) syncVillagePop\(vil, /.test(l));
   ok(iS > 0 && iR > iS && iB > iR, '⑥ init 차례 = 부팅 출생 동기 → T747 되살림 → `_t833Boot`(하네스 ③ 이 따른 그 차례)', `${iS + 1} → ${iR + 1} → ${iB + 1}`);
 }
 

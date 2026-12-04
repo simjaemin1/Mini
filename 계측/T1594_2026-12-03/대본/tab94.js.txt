@@ -1,0 +1,21 @@
+// T1594 판 표 — node tab94.js <판 폴더> 태그… (<태그>.why.jsonl(.gz) · .hits.json · .deaths.json · .s94.json · .done)
+'use strict';
+const fs = require('fs'), zlib = require('zlib'), path = require('path');
+const { flows, sum } = require('./an.js');
+const dir = process.argv[2], tags = process.argv.slice(3);
+const J = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { return null; } };
+const rdL = (t) => { const p = path.join(dir, t + '.why.jsonl'); const txt = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : zlib.gunzipSync(fs.readFileSync(p + '.gz')).toString('utf8'); return txt.trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.d != null); };
+const ROLE = { forager: '채집꾼', lumberjack: '나무꾼', hunter: '사냥꾼', farmer: '농부', miner: '광부', fisher: '어부' };
+const out = {};
+for (const t of tags) {
+  const L = rdL(t), z = flows(L, 1, 200), last = L[L.length - 1], H = J(t + '.hits.json') || {}, D = J(t + '.deaths.json') || { deaths: [], forest: {}, kids: {} }, Dn = J(t + '.done') || {}, S = J(t + '.s94.json');
+  const beast = D.deaths.filter((x) => /^wild:/.test(x.src || '') || /^wild:/.test(x.src || ''));
+  const byRole = {}; for (const x of beast) { const r = x.car ? '캐러밴' : (ROLE[x.job] || x.job || '기타'); byRole[r] = (byRole[r] || 0) + 1; }
+  const F = Object.values(D.forest || {}); const fs_ = (k) => F.reduce((a, x) => a + (+x[k] || 0), 0);
+  const kids = {}; for (const k of ['child', 'old']) kids[k] = D.kids && D.kids[k] ? { n: D.kids[k].pids.length, job: D.kids[k].job } : { n: 0, job: {} };
+  out[t] = { day: last.d, popEnd: sum(last.pop), popMean: z.popMean, nVil: last.pop.length, empty: last.pop.filter((x) => !x).length, hitsNpc: H.npcHits || 0, dmg: H.dmg || 0, lethal: H.lethal || 0, minHp: H.minHp == null ? null : +(+H.minHp).toFixed(1),
+    slain: D.deaths.length, beastDeaths: beast.length, byRole, who: beast.map((x) => ({ d: x.d, job: x.job, car: x.car, vil: x.vil, season: x.season, beast: x.beast, load: x.load, age: x.age })), forestDays: { all: fs_('all'), lj: fs_('lj'), fg: fs_('fg'), days: F.length, samples: D.samples }, kids,
+    dead: z.dead, fd: z.fd, nat: z.nat, born: z.born, st94: S, sec: +Dn.sec || null };
+}
+console.log(JSON.stringify(out, null, 1));
+fs.writeFileSync(path.join(__dirname, 'tab94.json'), JSON.stringify(out, null, 1));

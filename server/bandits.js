@@ -561,7 +561,7 @@ function armsHeld(g) { const w = (g && g.arms && g.arms.weapon) || 0; return Mat
 //   토벌(T476)의 소굴 어댑터가 이 줄을 곳간처럼 뗀다(노획 레코드째 · 소굴 토벌 노획이 레코드 없는 줌이던 길 · T732 §2 끝 표).
 const _T748_ON = (typeof process !== 'undefined' && !!process.env && process.env.T732_MOMENT_LOT !== '0');   // ★[T778] 켬 기본 · 되돌림 `=0`
 let _glM = null;
-function _gl() { if (!_T748_ON) return null; if (_glM === null) { try { _glM = { G: require('./granary-lots'), L: require('./lots') }; } catch (e) { _glM = false; } } return (_glM && _glM.L.momentOn()) ? _glM.G : null; }
+function _gl(checkpoint) { if (checkpoint) { if (!_T748_ON) return null; let M; try { M = { G: require("./granary-lots"), L: require("./lots") }; } catch (e) { return null; } return M.L.momentOn() ? M.G : null; } if (!_T748_ON) return null; if (_glM === null) { try { _glM = { G: require('./granary-lots'), L: require('./lots') }; } catch (e) { _glM = false; } } return (_glM && _glM.L.momentOn()) ? _glM.G : null; }
 // 부팅 — 복원한 갱의 줄을 꽂는다(저장 칸을 떼어 갱 줄로) · 줄이 없는 갱은 지금 비축을 씨앗 하나로(나이 모름 — 끔에서 켬으로)
 function lotsBoot(G) { if (!G) return 0; let n = 0; for (const g of S.GANGS) { if (g._t748Lots) { G.gangLoad(g, g._t748Lots); delete g._t748Lots; n++; } else if (!G.gangOf(g) && (g.food || 0) > 0) G.gangIn(g, g.food, true); } return n; }
 
@@ -1208,6 +1208,7 @@ function _walkRow(w) {   // 길 위 장부 한 줄의 영속 칸 — 저장 · �
   return o;
 }
 function save(day) {
+  if (process.env.T1517_WAR_SNAP !== '0' && S.ready) return; // T1561: t1544 is packed once in the atomic world graph.
   try {
     const gangs = S.GANGS.map(_gSave);
     { const _G = _gl(); if (_G) for (let i = 0; i < gangs.length; i++) { const L = _G.gangDump(S.GANGS[i]); if (L) gangs[i]._t748Lots = L; } }   // ★[T748] 갱 비축 줄(켬만 칸이 선다)
@@ -2354,11 +2355,72 @@ function t1459() { return { on: T1459_LOOT_GROUND, st: S.stats.t1459 ? Object.as
 // =============================================================================
 // init / onGameTick — zone.js 배선 2줄(부팅 init + gameLoop 훅, villages 옆).
 // =============================================================================
+// T1531: exact data checkpoint. Legacy boot and body reconstitution remain unchanged
+// unless a stamped T1517 checkpoint supplied this owner state.
+let _warSnapPending = null;
+const _warOwnerKeys = Object.keys(S).filter(k => k !== 'host' && k !== 'db' && k !== 'bodies');
+function t1544Checkpoint(checkpoint) { return _warSnapPending ? _warSnapPending.snapshot : (S.ready ? _t1544Dump(true, checkpoint) : null); }
+function t1544NeedsCheckpoint() {
+  if (_warSnapPending) return true;
+  if (S.ready && (S.GANGS.length || S.ROAD.length || S.WALK.length || S.SUPS && S.SUPS.length || S.t1079P && S.t1079P.size || S.t1079C && S.t1079C.size || S.t1459 && (S.t1459.piles.size || S.t1459.gi.size))) return true;
+  if (S.host && S.host.players) for (const p of S.host.players.values()) if (p.isNpc && p.simJob === 'bandit') return true;
+  return false;
+}
+function t1544Stage(snapshot, external) {
+  const uint = v => Number.isInteger(v) && v >= 0 && v <= 0xffffffff;
+  if (!snapshot || !snapshot.state || !snapshot.state.ready || _warOwnerKeys.some(k => !Object.prototype.hasOwnProperty.call(snapshot.state, k)) || !['DENS','GANGS','ROAD','WALK'].every(k => Array.isArray(snapshot.state[k])) || !(snapshot.map instanceof Map) || !(snapshot.state.pairs instanceof Map) || !snapshot.state.stats || !Array.isArray(snapshot.links) || !Array.isArray(snapshot.lots) || !uint(snapshot.dice) || !uint(snapshot.tick) || !(snapshot.keep === null || uint(snapshot.keep))) require('./war-snapshot').fail('invalid bandit owner state');
+  _warSnapPending = { snapshot, external };
+}
+function t1544Finish() {
+  if (!_warSnapPending) return false;
+  const { snapshot: R, external } = _warSnapPending;
+  const host = require('./villages').banditHost();
+  if (!host || !host.warBuilding) require('./war-snapshot').fail('missing canonical bandit host');
+  const replacements = new Map();
+  const camps = new Set(R.state.t1079P instanceof Map ? R.state.t1079P.values() : []);
+  for (const [, P] of R.links) camps.add(P);
+  // A disbanded gang leaves its camp in the owner registry. Rebind those piles
+  // too: their objects still participate in flushing, looting and reuse.
+  for (const P of camps) for (const k of ['pile', 'fire']) if (P[k]) {
+    const saved = P[k], current = host.warBuilding && host.warBuilding(saved);
+    if (!current || current.id !== saved.id) require('./war-snapshot').fail('missing canonical bandit camp');
+    for (const key of Object.keys(current)) if (!(key in saved)) delete current[key];
+    Object.assign(current, saved); replacements.set(saved, current);
+  }
+  // Rewrite only checkpoint-owned nodes; village/world/body external references
+  // are already canonical and must never be recursively edited here.
+  const seen = new Set();
+  const relink = o => {
+    if (!o || typeof o !== 'object') return o;
+    if (replacements.has(o)) return replacements.get(o);
+    if (external.has(o) || seen.has(o) || o instanceof ArrayBuffer || ArrayBuffer.isView(o)) return o;
+    seen.add(o);
+    if (o instanceof Map) { const a = [...o]; o.clear(); for (const [k,v] of a) o.set(relink(k), relink(v)); }
+    else if (o instanceof Set) { const a = [...o]; o.clear(); for (const v of a) o.add(relink(v)); }
+    else for (const k of Object.keys(o)) o[k] = relink(o[k]);
+    return o;
+  };
+  relink(R);
+  for (const k of Object.keys(S)) if (k !== 'host' && k !== 'db' && k !== 'bodies') delete S[k];
+  Object.assign(S, R.state); S.bodies = R.map; S.host = host; S.db = require('./zone-local-db');
+  _bTick = R.tick; _bTickKeep = R.keep; _diceB.state = R.dice;
+  for (const [g, P] of R.links) _t1079Bind(g, P);
+  const G = _gl(); if (G) for (const [g, lots] of R.lots) G.restoreGangSnapshot(g, lots);
+  installHooks();
+  if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && host.world) host.world.t1075Emigrate = _t1075Leave;
+  _warSnapPending = null;
+  return true;
+}
 // ── ★[T1544] 도적 몸 저장 · 되살림(손잡이 `T1544_BANDIT_SAVE` — 머리글) ──
-function _t1544Dump() {   // 저장 줄 칸 — 몸 줄(pid 차례) · 단 → 몸 pid 줄
+function _t1544Dump(exact = false, checkpoint) {   // 저장 줄 칸 — 몸 줄(pid 차례) · 단 → 몸 pid 줄
   const H = S.host; if (!H || !H.t1544Pack || !H.players) return null;
   const vp = H.t1544VilPids ? H.t1544VilPids() : new Set(), bodies = [];
-  for (const p of H.players.values()) if (p && p.isNpc && p.simJob === 'bandit' && !vp.has(p.pid)) bodies.push(H.t1544Pack(p));
+  for (const p of H.players.values()) if (p && p.isNpc && p.simJob === 'bandit' && !vp.has(p.pid)) bodies.push(H.t1544Pack(p, exact));
+  if (exact) {
+    if (S._boot) require('./war-snapshot').fail('unfinished bandit boot');
+    const G = _gl(checkpoint), gangs = [...S.GANGS, ...S.ROAD.map(r => r.g)];
+    return { bodies, map: S.bodies, state: Object.fromEntries(Object.entries(S).filter(([k]) => k !== 'host' && k !== 'db' && k !== 'bodies')), tick: _bTick, keep: _bTickKeep, dice: _diceB.state, links: gangs.filter(g=>g._t1079).map(g=>[g,g._t1079]), lots: G ? gangs.map(g=>[g,G.snapshotGang(g)]) : [] };
+  }
   const map = S.bodies ? [...S.bodies].map(([gid, pids]) => [gid, pids.slice()]) : [];
   const Z = S.t1459, piles = Z && Z.piles.size ? [...Z.piles.values()].map((P) => JSON.parse(JSON.stringify(P))) : null;   // ★[T1572] 길 위 더미(만난 자리 · 단이 걸어가 실을 짐) — 있을 때만 칸이 선다(없음 = T1552 바이트)
   return piles ? { bodies, map, piles, pileSeq: Z.seq } : { bodies, map };
@@ -2380,6 +2442,8 @@ function t1544Rows(zoneId) {   // 부팅 앞(마을 몸 pid 차례) — 저장 �
 }
 function t1544Save() { if (T1544_BANDIT_SAVE && S.ready && S.host && S.host.world) save(S.host.world.day); }   // 종료 경계 저장(마을 종료 저장과 같은 자리 — `villages.t728Shutdown`)
 function bindHost() {
+  if (_warSnapPending) return true; // T1531: canonical zone bindings are ready at file-evaluation end.
+
   const Villages = require('./villages'); // require 캐시 — 순환 없음(villages는 bandits를 모름)
   const host = Villages.banditHost && Villages.banditHost();
   if (!host || !host.ta) return false;
@@ -2535,7 +2599,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Checkpoint, t1544NeedsCheckpoint, t1544Stage, t1544Finish, t1544Ready: () => S.ready && !_warSnapPending, t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,

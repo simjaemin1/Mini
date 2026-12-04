@@ -1,0 +1,2 @@
+[1/2] test-t1595-save-readonly.js 나 초1.7 초1.4 초1.3 초1.3 초1.5 → core
+[2/2] test-t1552-save-on.js 나 초4 초3.9 초4.1 초4.2 초3.3 → core

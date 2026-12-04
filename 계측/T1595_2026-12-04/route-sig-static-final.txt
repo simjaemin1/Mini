@@ -1,0 +1,2 @@
+✓ 끔 갈래 = 종전 줄(같이 쓰는 객체) 그대로 · 켬 = 파일 사본
+T1595 route-sig changed static assertion 1/1 PASS; prior live behavioral assertions 9/9 unchanged
