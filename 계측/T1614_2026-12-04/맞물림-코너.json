@@ -1,0 +1,952 @@
+{
+ "first-welcome-on": {
+  "snowy": {
+   "mode": "snowy",
+   "clockOk": true,
+   "frames": 103,
+   "drawnFrames": 97,
+   "firstDrawnAtMs": 580,
+   "firstInWorldAtMs": 580,
+   "settled": {
+    "snow": 0.2508,
+    "frost": 0,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 90.4
+   },
+   "firstDrawn": {
+    "sn": 0.2508,
+    "fr": 0,
+    "L": 81.9,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2508,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 81.9
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-on-snowy.jpg"
+  },
+  "frost": {
+   "mode": "frost",
+   "clockOk": true,
+   "frames": 97,
+   "drawnFrames": 92,
+   "firstDrawnAtMs": 675,
+   "firstInWorldAtMs": 675,
+   "settled": {
+    "snow": 0,
+    "frost": 0.2671,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 91.9
+   },
+   "firstDrawn": {
+    "sn": 0,
+    "fr": 0.2671,
+    "L": 83.1,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0,
+    "fr": 0.2671,
+    "rn": 0,
+    "rk": null,
+    "L": 83.1
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-on-frost.jpg"
+  },
+  "night": {
+   "mode": "night",
+   "clockOk": true,
+   "frames": 99,
+   "drawnFrames": 93,
+   "firstDrawnAtMs": 824,
+   "firstInWorldAtMs": 824,
+   "settled": {
+    "snow": 0.2871,
+    "frost": 0,
+    "precip": 0.0626,
+    "rain": 113,
+    "rainKind": "snow",
+    "L": 48.3
+   },
+   "firstDrawn": {
+    "sn": 0.2871,
+    "fr": 0,
+    "L": 47.5,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2871,
+    "fr": 0,
+    "rn": 113,
+    "rk": "snow",
+    "L": 47.5
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": 824,
+   "firstRainAtMs": 824,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-on-night.jpg"
+  }
+ },
+ "3-beast": {
+  "cellGroundDelta": {
+   "cell": [
+    449,
+    2460
+   ],
+   "d": 32.7
+  },
+  "scene": "day655 · 자연 적설 0.2508 ↔ 눈 0",
+  "beast": "water_deer(고라니 · 모델 시트 · 길든 = 제자리)",
+  "best": {
+   "mask": 251,
+   "maskSnowDiffFrac": 0.263,
+   "body": 84,
+   "bodyChangedFrac": 0.012,
+   "maskMeanDelta": 4.82,
+   "bg": 14049,
+   "bgChangedFrac": 0.964,
+   "bgMeanDelta": 29.47,
+   "moved": 0,
+   "movedFrac": 0,
+   "mobDriftPx": 0
+  },
+  "errs": 0,
+  "pic": "계측/T1614_2026-12-04/맞물림/beast-snow0-vs-natural.jpg",
+  "tries": [
+   {
+    "mask": 251,
+    "maskSnowDiffFrac": 0.263,
+    "body": 84,
+    "bodyChangedFrac": 0.012,
+    "maskMeanDelta": 4.82,
+    "bg": 14049,
+    "bgChangedFrac": 0.964,
+    "bgMeanDelta": 29.47,
+    "moved": 0,
+    "movedFrac": 0,
+    "mobDriftPx": 0
+   }
+  ],
+  "cfg": {
+   "waterDeer": true,
+   "modelSprites": false
+  },
+  "mobsBefore": 5
+ },
+ "4-8-furn-fire": {
+  "items": [
+   {
+    "type": "item_chest",
+    "cell": [
+     481,
+     2453
+    ],
+    "placedOk": true,
+    "screen": [
+     648,
+     324
+    ],
+    "stats": {
+     "mask": 740,
+     "maskSnowDiffFrac": 0.008,
+     "body": 312,
+     "bodyChangedFrac": 0,
+     "maskMeanDelta": 0.59,
+     "bg": 3356,
+     "bgChangedFrac": 0.305,
+     "bgMeanDelta": 6.86,
+     "moved": 0,
+     "movedFrac": 0
+    }
+   },
+   {
+    "type": "item_workbench",
+    "cell": [
+     483,
+     2453
+    ],
+    "placedOk": true,
+    "screen": [
+     712,
+     356
+    ],
+    "stats": {
+     "mask": 34,
+     "maskSnowDiffFrac": 0,
+     "body": 0,
+     "bodyChangedFrac": null,
+     "maskMeanDelta": 0.58,
+     "bg": 4062,
+     "bgChangedFrac": 0.068,
+     "bgMeanDelta": 1.95,
+     "moved": 0,
+     "movedFrac": 0
+    }
+   },
+   {
+    "type": "item_drying_rack",
+    "cell": [
+     481,
+     2455
+    ],
+    "placedOk": true,
+    "screen": [
+     584,
+     356
+    ],
+    "stats": {
+     "mask": 347,
+     "maskSnowDiffFrac": 0.104,
+     "body": 164,
+     "bodyChangedFrac": 0,
+     "maskMeanDelta": 2.75,
+     "bg": 3749,
+     "bgChangedFrac": 0.708,
+     "bgMeanDelta": 16.13,
+     "moved": 0,
+     "movedFrac": 0
+    }
+   },
+   {
+    "type": "item_chest",
+    "cell": [
+     483,
+     2455
+    ],
+    "placedOk": true,
+    "screen": [
+     648,
+     388
+    ],
+    "stats": {
+     "mask": 1015,
+     "maskSnowDiffFrac": 0.023,
+     "body": 286,
+     "bodyChangedFrac": 0,
+     "maskMeanDelta": 0.69,
+     "bg": 3081,
+     "bgChangedFrac": 0.604,
+     "bgMeanDelta": 13.51,
+     "moved": 0,
+     "movedFrac": 0
+    }
+   }
+  ],
+  "claimTries": [
+   [
+    44,
+    9,
+    18
+   ]
+  ],
+  "ground": 10.2,
+  "claimBefore": 9,
+  "claimAfter": 18,
+  "buildingsInView": [
+   [
+    "chest",
+    481,
+    2453
+   ],
+   [
+    "workbench",
+    483,
+    2453
+   ],
+   [
+    "drying_rack",
+    481,
+    2455
+   ],
+   [
+    "chest",
+    483,
+    2455
+   ]
+  ],
+  "pic": "계측/T1614_2026-12-04/맞물림/furn-claim-snow0-vs-natural.jpg",
+  "fire": {
+   "placed": true,
+   "campfiresInView": 2,
+   "cell": [
+    512,
+    2453
+   ],
+   "ringDeltaNear": {
+    "r0": 0,
+    "r1": 12.34,
+    "r2": 15.06,
+    "r3": 15.31
+   },
+   "ringDeltaFar": {
+    "r1": 20.16,
+    "r2": 22.7,
+    "r3": 21.73
+   },
+   "pic": "계측/T1614_2026-12-04/맞물림/fire-snow0-vs-natural.jpg"
+  },
+  "snow": 0.2508,
+  "errs": 0
+ },
+ "5-road": {
+  "realRoadCellsInView": [
+   0,
+   0
+  ],
+  "fed": [
+   [
+    529,
+    2457,
+    1
+   ],
+   [
+    529,
+    2461,
+    2
+   ],
+   [
+    535,
+    2451,
+    3
+   ]
+  ],
+  "readBack": [
+   1,
+   2,
+   3
+  ],
+  "snow": 0.2508,
+  "grades": [
+   {
+    "grade": 1,
+    "cell": [
+     529,
+     2457
+    ],
+    "groundSnowDeltaBeforeRoad": 31.1,
+    "roadCellSnowDelta": 0,
+    "roadPaintDelta": 14.24
+   },
+   {
+    "grade": 2,
+    "cell": [
+     529,
+     2461
+    ],
+    "groundSnowDeltaBeforeRoad": 30.9,
+    "roadCellSnowDelta": 0,
+    "roadPaintDelta": 26.65
+   },
+   {
+    "grade": 3,
+    "cell": [
+     535,
+     2451
+    ],
+    "groundSnowDeltaBeforeRoad": 30.9,
+    "roadCellSnowDelta": 0,
+    "roadPaintDelta": 13.69
+   }
+  ],
+  "pic": "계측/T1614_2026-12-04/맞물림/road-snow0-vs-natural.jpg",
+  "errs": 0
+ },
+ "6-farm": {
+  "farmCellsInView": 26,
+  "farmlandNear": 26,
+  "nearestStage": 0,
+  "tileState": {
+   "kind": "land",
+   "road": 0
+  },
+  "snow": 0.2508,
+  "farmDelta": 0,
+  "grassDelta": null,
+  "pic": "계측/T1614_2026-12-04/맞물림/farm-snow0-vs-natural.jpg",
+  "full": "계측/T1614_2026-12-04/맞물림/farm-full-natural.jpg",
+  "errs": 0
+ },
+ "7-bridge": {
+  "bridgeCell": [
+   288,
+   1729
+  ],
+  "tile": {
+   "kind": "water",
+   "road": 0
+  },
+  "clientHasBridge": true,
+  "standing": {
+   "abs": [
+    419216,
+    105344
+   ],
+   "srv": [
+    419216,
+    105344
+   ]
+  },
+  "snow": 0.2508,
+  "deckDeltas": [
+   0.51,
+   0.45,
+   0,
+   0.01,
+   -0.01,
+   0,
+   0,
+   0.01,
+   -0.02,
+   -0.02,
+   0.01,
+   0.04
+  ],
+  "controlGroundCell": [
+   287,
+   1732
+  ],
+  "controlGroundDelta": 26.64,
+  "pic": "계측/T1614_2026-12-04/맞물림/bridge-snow0-vs-natural.jpg",
+  "errs": 0
+ },
+ "c5-water": {
+  "dy": 200,
+  "snow": 0.2508,
+  "tempC": 5.7,
+  "water": [
+   {
+    "cell": [
+     1651,
+     385
+    ],
+    "kind": "water",
+    "delta": 0.44
+   },
+   {
+    "cell": [
+     1654,
+     385
+    ],
+    "kind": "water",
+    "delta": -3.2
+   },
+   {
+    "cell": [
+     1657,
+     385
+    ],
+    "kind": "water",
+    "delta": 3.43
+   },
+   {
+    "cell": [
+     1660,
+     385
+    ],
+    "kind": "water",
+    "delta": 1.19
+   },
+   {
+    "cell": [
+     1648,
+     385
+    ],
+    "kind": "water",
+    "delta": -0.53
+   },
+   {
+    "cell": [
+     1648,
+     388
+    ],
+    "kind": "water",
+    "delta": -0.02
+   },
+   {
+    "cell": [
+     1651,
+     388
+    ],
+    "kind": "water",
+    "delta": -0.74
+   },
+   {
+    "cell": [
+     1654,
+     388
+    ],
+    "kind": "water",
+    "delta": -0.34
+   }
+  ],
+  "land": {
+   "cell": [
+    1670,
+    383
+   ],
+   "delta": 30.5
+  },
+  "pic": "계측/T1614_2026-12-04/맞물림/c5-water-snow0-vs-natural.jpg",
+  "errs": 0
+ },
+ "c6-summer": {
+  "day": 133,
+  "calendar": "겨울",
+  "wxNatural": {
+   "snow": 0,
+   "frost": 0,
+   "tempC": 26.7
+  },
+  "wxZero": 0,
+  "cells": [
+   {
+    "cell": [
+     532,
+     2458
+    ],
+    "d": 126.6
+   },
+   {
+    "cell": [
+     532,
+     2464
+    ],
+    "d": 126.4
+   },
+   {
+    "cell": [
+     526,
+     2456
+    ],
+    "d": 126.3
+   }
+  ],
+  "naturalMinusZeroDelta": [
+   0,
+   0,
+   0
+  ],
+  "testSnow1Value": 1,
+  "testSnow1MinusZeroDelta": [
+   123.93,
+   127.39,
+   125.29
+  ],
+  "pic": "계측/T1614_2026-12-04/맞물림/c6-summer-natural-vs-testsnow1.jpg",
+  "errs": 0
+ },
+ "c3-roof": {
+  "day": 1022,
+  "outside": {
+   "rain": {
+    "on": true,
+    "kind": "snow",
+    "n": 113,
+    "tilt": 8,
+    "indoor": false,
+    "precip": 0.0626,
+    "blizzard": true
+   },
+   "indoor": false,
+   "snow": 0.2871,
+   "precip": 0.0626,
+   "tempC": -5.3,
+   "pin": false
+  },
+  "outsideAbs": {
+   "x": 424016,
+   "y": 128216
+  },
+  "floors": 127,
+  "tried": 1,
+  "inside": {
+   "rain": {
+    "on": false,
+    "kind": null,
+    "n": 0,
+    "tilt": 0,
+    "indoor": true,
+    "precip": 0.0626
+   },
+   "indoor": true,
+   "snow": 0.2871,
+   "precip": 0.0626,
+   "tempC": -5.3,
+   "pin": false
+  },
+  "insideCell": [
+   438,
+   2441
+  ],
+  "pic": "계측/T1614_2026-12-04/맞물림/c3-indoor-night.jpg",
+  "errs": 0,
+  "outside2": {
+   "rain": {
+    "on": true,
+    "kind": "snow",
+    "n": 113,
+    "tilt": 8,
+    "indoor": false,
+    "precip": 0.0626,
+    "blizzard": true
+   },
+   "indoor": false,
+   "snow": 0.2871,
+   "precip": 0.0626,
+   "tempC": -5.3,
+   "pin": false
+  }
+ },
+ "first-welcome-off": {
+  "snowy": {
+   "mode": "snowy",
+   "clockOk": true,
+   "frames": 110,
+   "drawnFrames": 101,
+   "firstDrawnAtMs": 873,
+   "firstInWorldAtMs": 873,
+   "settled": {
+    "snow": 0.2508,
+    "frost": 0,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 90.5
+   },
+   "firstDrawn": {
+    "sn": 0.2508,
+    "fr": 0,
+    "L": 81.7,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2508,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 81.7
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-off-snowy.jpg"
+  },
+  "frost": {
+   "mode": "frost",
+   "clockOk": true,
+   "frames": 104,
+   "drawnFrames": 97,
+   "firstDrawnAtMs": 814,
+   "firstInWorldAtMs": 814,
+   "settled": {
+    "snow": 0,
+    "frost": 0.2671,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 92
+   },
+   "firstDrawn": {
+    "sn": 0,
+    "fr": 0.2671,
+    "L": 82.8,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0,
+    "fr": 0.2671,
+    "rn": 0,
+    "rk": null,
+    "L": 82.8
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-off-frost.jpg"
+  },
+  "night": {
+   "mode": "night",
+   "clockOk": true,
+   "frames": 107,
+   "drawnFrames": 101,
+   "firstDrawnAtMs": 697,
+   "firstInWorldAtMs": 697,
+   "settled": {
+    "snow": 0.2871,
+    "frost": 0,
+    "precip": 0.0626,
+    "rain": 113,
+    "rainKind": "snow",
+    "L": 48.2
+   },
+   "firstDrawn": {
+    "sn": 0.2871,
+    "fr": 0,
+    "L": 47.3,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2871,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 47.3
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": 1024,
+   "firstRainAtMs": 1024,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-off-night.jpg"
+  }
+ },
+ "first-welcome-off-webkit": {
+  "snowy": {
+   "mode": "snowy",
+   "clockOk": true,
+   "frames": 118,
+   "drawnFrames": 112,
+   "firstDrawnAtMs": 908,
+   "firstInWorldAtMs": 908,
+   "settled": {
+    "snow": 0.2508,
+    "frost": 0,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 90.5
+   },
+   "firstDrawn": {
+    "sn": 0.2508,
+    "fr": 0,
+    "L": 81.7,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2508,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 81.7
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-off-snowy-wk.jpg"
+  },
+  "frost": {
+   "mode": "frost",
+   "clockOk": true,
+   "frames": 101,
+   "drawnFrames": 99,
+   "firstDrawnAtMs": 847,
+   "firstInWorldAtMs": 847,
+   "settled": {
+    "snow": 0,
+    "frost": 0.2671,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 92
+   },
+   "firstDrawn": {
+    "sn": 0,
+    "fr": 0.2671,
+    "L": 83,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0,
+    "fr": 0.2671,
+    "rn": 0,
+    "rk": null,
+    "L": 83
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-off-frost-wk.jpg"
+  },
+  "night": {
+   "mode": "night",
+   "clockOk": true,
+   "frames": 102,
+   "drawnFrames": 100,
+   "firstDrawnAtMs": 831,
+   "firstInWorldAtMs": 831,
+   "settled": {
+    "snow": 0.2871,
+    "frost": 0,
+    "precip": 0.0626,
+    "rain": 113,
+    "rainKind": "snow",
+    "L": 48.3
+   },
+   "firstDrawn": {
+    "sn": 0.2871,
+    "fr": 0,
+    "L": 47.6,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2871,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 47.6
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": 1144,
+   "firstRainAtMs": 1144,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-off-night-wk.jpg"
+  }
+ },
+ "first-welcome-on-webkit": {
+  "snowy": {
+   "mode": "snowy",
+   "clockOk": true,
+   "frames": 108,
+   "drawnFrames": 106,
+   "firstDrawnAtMs": 811,
+   "firstInWorldAtMs": 811,
+   "settled": {
+    "snow": 0.2508,
+    "frost": 0,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 90.5
+   },
+   "firstDrawn": {
+    "sn": 0.2508,
+    "fr": 0,
+    "L": 81.8,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2508,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 81.8
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-on-snowy-wk.jpg"
+  },
+  "frost": {
+   "mode": "frost",
+   "clockOk": true,
+   "frames": 106,
+   "drawnFrames": 104,
+   "firstDrawnAtMs": 925,
+   "firstInWorldAtMs": 925,
+   "settled": {
+    "snow": 0,
+    "frost": 0.2671,
+    "precip": 0,
+    "rain": 0,
+    "rainKind": null,
+    "L": 91.9
+   },
+   "firstDrawn": {
+    "sn": 0,
+    "fr": 0.2671,
+    "L": 83,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0,
+    "fr": 0.2671,
+    "rn": 0,
+    "rk": null,
+    "L": 83
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": null,
+   "firstRainAtMs": null,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-on-frost-wk.jpg"
+  },
+  "night": {
+   "mode": "night",
+   "clockOk": true,
+   "frames": 101,
+   "drawnFrames": 99,
+   "firstDrawnAtMs": 927,
+   "firstInWorldAtMs": 927,
+   "settled": {
+    "snow": 0.2871,
+    "frost": 0,
+    "precip": 0.0626,
+    "rain": 113,
+    "rainKind": "snow",
+    "L": 48.5
+   },
+   "firstDrawn": {
+    "sn": 0.2871,
+    "fr": 0,
+    "L": 47.6,
+    "w": true
+   },
+   "firstInWorld": {
+    "sn": 0.2871,
+    "fr": 0,
+    "rn": 0,
+    "rk": null,
+    "L": 47.6
+   },
+   "missingFrames": 0,
+   "missingRainFrames": 0,
+   "firstPrecipAtMs": 1206,
+   "firstRainAtMs": 1206,
+   "missingRainSample": [],
+   "errs": 0,
+   "pic": "계측/T1614_2026-12-04/맞물림/first-welcome-on-night-wk.jpg"
+  }
+ }
+}
