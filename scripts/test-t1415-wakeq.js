@@ -166,7 +166,7 @@ function lane(name, port, extra) {
   ok(JSON.stringify(Object.keys(wkC).sort().map((k) => k + ':' + wkC[k])) === JSON.stringify(['_t1322FlushAll:1', '_t1322Skip:2', '_t1322Touch:1', '_t1348Dec:1', '_t1500Sweep:1']),
     '`_t1322Wake` 부르는 함수 = 결정 문(일터) · 밀기 문 · 몰아 내림 · 첫 거름', JSON.stringify(wkC));
   const tz = calls(Z, '_t1322Touch\\(p\\)').length, tzv = (V.match(/state\.deps\.t1322Touch|const _t22 = state\.deps\.t1322Touch/g) || []).length;
-  ok(tz === 7 && tzv === 4, '`_t1322Touch` 자리 — 존 7(옮김 · 체력 문 둘 · 걸음 뒷일 · 밀기 둘 · 정의 몸통) · 생활층 deps 4(몸 칸 문 · 직업 칸 둘 · 대피)', `존 ${tz} · 생활층 ${tzv}`);
+  ok(tz === 8 && tzv === 4, '`_t1322Touch` 자리 — 존 8(옮김 · 체력 문 둘 · 걸음 뒷일 · 밀기 셋[셋째 = T1599 `_sepNpcs5` 사본 · land1109] · 정의 몸통) · 생활층 deps 4(몸 칸 문 · 직업 칸 둘 · 대피)', `존 ${tz} · 생활층 ${tzv}`);
   const tk0 = calls(Z, 'A\\.TK\\[s\\] = 0').reduce((o, f) => ((o[f] = (o[f] || 0) + 1), o), {});
   ok(JSON.stringify(Object.keys(tk0).sort()) === JSON.stringify(['_t1322Grant', '_t1322Wake']), '표 종류 0 쓰기 = 표 주기(그 몸 차례) · 깨움 문뿐', JSON.stringify(tk0));
   const S = SS_SRC;

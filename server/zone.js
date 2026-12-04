@@ -22480,7 +22480,7 @@ const T1584_B = T1498_AW1 && AW.LEVEL >= 4 && _CK.BV_ON, T1584_BV = T1584_B && A
 const T1599_Q = T1498_AW1 && AW.LEVEL >= 5, T1599_QV = T1599_Q && AW.VERIFY;
 if (T1554_Z) { AW.bindSleep(SS.slot, SS.own); BC.onWrite(AW.wake); }   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)
 if (T1498_AW1) console.log(`[${ZONE_ID}] 🛏️ T1498 깬 몸 줄 켬 — 바퀴 ${AW.LEVEL}${AW.VERIFY ? ' · verify' : ''}`);
-if (T1498_AW1) process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🛏️ T1498 줄 셈 ${JSON.stringify(AW.st)}`); } catch (e) {} });
+if (T1498_AW1) process.on('exit', () => { try { console.error(`[${ZONE_ID}] 🛏️ T1498 줄 셈 ${JSON.stringify(AW.st)}`); } catch (e) {} });   // ★[land1109] stderr 로 — T1603 이 켬 기본으로 올린 뒤 이 끝 줄이 stdout 마지막에 붙어, 아이 판의 stdout 끝 줄을 JSON 으로 읽는 하네스 열넷이 죽었다(셈표는 그대로 찍힌다)
 if (T1498_AWV) setInterval(() => { console.log(`[${ZONE_ID}] 🛏️ T1498 verify ${JSON.stringify(AW.st)}`); }, 60000).unref();   // verify 판만 — 1분마다 견줌 셈(SIGKILL 로 끝나는 판도 남게)
 function _periodicSave(now) {
   if (!players.size) return;
