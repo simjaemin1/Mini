@@ -1,0 +1,11 @@
+{
+  "generatorByteStable": true,
+  "coreShards": 6,
+  "serverShards": 3,
+  "added": [
+    "test-t1628-pop-tail.js"
+  ],
+  "removed": [],
+  "existingClassificationRowsChanged": [],
+  "workflowSHA256": "9cf6287d431341a72c2c03699cd36c0cd187b72bc58d33fa7fe6a3d2fad9ee3f"
+}

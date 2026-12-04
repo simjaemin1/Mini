@@ -3,6 +3,7 @@
 // @bait 2
 'use strict';
 if(require.main===module)require('./lib-port').noCentral();
+process.on('uncaughtException',e=>{console.error('✗ pop-tail: '+e.stack);process.exit(1);});
 const assert=require('assert'),path=require('path'),Module=require('module'),cp=require('child_process');
 const file=path.resolve(__dirname,'../server/villages.js');let sites=0;
 const mutations={dry:['function _t1608Recount(vil) {','function _t1608Recount(vil) { _t1628RecountCells(vil);'],tail:['for (const vil of state.villages) _t1608Recount(vil); // current econ-tail roster','; // missing current econ-tail roster']};
