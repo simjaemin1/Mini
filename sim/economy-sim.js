@@ -7412,6 +7412,23 @@ function allocBasketOf(job, ctx, world) {
 // 후보 목록 `[[job, gain], …]` 을 받아 **다시 쓴 목록**을 돌려준다.
 //   폴백이 곧 종전이다: 첫 정산 전 · 생산 없는 직업(상인·전사) · 실현이 아직 0 이면 **받은 값 그대로**.
 //   ★새 수 0 — 창 길이는 엔진이 이미 쓰는 `period`(한계효용 평가 윈도우)다.
+// ★★[T1602 2026-12-04 · S5 · T1580 다음] 손잡이 `T1545_JOB_SCALE`('1' · '2' 안 · 새 손잡이 0 · 끔 = 아래 세 줄 무동작 · 종전 바이트)
+//   **저울이 직업 값을 그 마을에서 실제로 난 것의 쓸모로 읽는다.** 잰 것(계측/T1602_2026-12-04/표.md · 시드 1020 · 250날 · 150 ~ 250날):
+//     굶는 마을(농촌13 · 4 · 18 · 광산7)에서 피커가 매긴 채집 값 ÷ 실현 = 0.07 · 농부 0.43 — 채집이 여섯 배 눌려 채집꾼이 밭으로 빠졌다(답 ㉠).
+//     까닭: 2판 항의 채집 값식이 `w('vegetable') + 0.6 w('herb')` 다 — 채집한 열매 · 나물은 곳간에 식량 등가(`FORAGE_FOOD_FACTOR`)로 들어가 **먹히는데**
+//     값은 채소 시세(굶는 마을에서도 1 근처)로 쟀다. 같은 때 식량 값 `w('food')` 는 154 ~ 200 — 농부 몫만 그 값으로 잰다.
+//   ① 품목마다 쓸모 값 = max(먹으면: 열량 등가 `storageFoodPer` × 식량 값 · 팔면: 시세) — 재화는 가장 나은 쓰임의 값이다(연속 · 문턱 0).
+//      채집 믹스는 품목마다(약초 · 버섯 · 열매 각자 — 종전의 "0.6 = 약초 비중" 박은 수 대신 실제로 난 양) · 한 품목 항(곡식 · 생선 · 고기 · 나무 · 광석)은 종전 값식과 먹는 값 가운데 큰 쪽.
+//      직업을 가리지 않는다(어부 · 사냥꾼도 같은 식 — 고기 · 생선도 먹힌다).
+//   ② 실현과 땅 식(사람 0 일 때의 종전 폴백)을 표본 수로 잇는다: s = m ÷ (m + 1)(m = 그 일 사람 수 — T1226 켬이면 접은 일꾼 수) · 값 = s × 실현 + (1 − s) × 땅 식.
+//      땅 식을 "새로 올 한 사람의 몫" 하나로 센다 — 첫 사람이 생기는 날 값이 실현으로 뚝 바뀌지 않는다(작은 마을에서 한 사람의 운이 표를 다 흔들지 않는다).
+//   ③ 땅 식(폴백)의 채집 먹을 것도 식량 값으로(T1580 `_t1580ForageParts` 와 같은 자) — ② 가 잇는 두 값이 같은 축이어야 한다.
+//   ⚠거둠 철(`T1179_CROP_SEASON`)이 켜진 세계의 농사 창(한 해 기대값)은 이 카드 밖 — 기본 세계는 거둠 철이 꺼져 농부 산출이 날마다 든다(잰 판 101날 중 0인 날 0 ~ 1).
+function _t1602ItemVal(v, W, r, oldFn) {   // 품목 한 단위의 쓸모 값 — 먹는 값과 파는 값 가운데 큰 쪽(oldFn = 한 품목 항의 종전 값식 · 믹스는 그 품목 시세)
+  const eat = storageFoodPer(v, r) * W('food');
+  const sell = oldFn ? oldFn() : W(r);
+  return eat > sell ? eat : sell;
+}
 function allocRealCandidates(v, world, cands, ctx) {
   const day = (world && world.day) || 0;
   const e = v._allocEma || (v._allocEma = {});
@@ -7458,6 +7475,12 @@ function allocRealCandidates(v, world, cands, ctx) {
       for (let t = 0; t < terms.length; t++) {
         const keys = terms[t][0];
         let q = 0;
+        if (T1545_JOB_SCALE) {   // ★[T1602 ①] 켬 = 품목마다 (실현 양) × (그 품목의 쓸모 값 — 먹으면 열량 × 식량 값 · 팔면 시세 · 큰 쪽) — 아래 머리말
+          let qv = 0;
+          for (let k = 0; k < keys.length; k++) { const x = e[keys[k]] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, keys[k], keys.length > 1 ? null : terms[t][1]); } }
+          if (q > 0) { g += (qv / (_ne ? Math.max(1, _ne[job] || 0) : n)) * ctx.period; any = true; }
+          continue;
+        }
         for (let k = 0; k < keys.length; k++) q += (e[keys[k]] || 0);
         if (q > 0) { g += (q / (_ne ? Math.max(1, _ne[job] || 0) : n)) * terms[t][1]() * ctx.period; any = true; }   // ★[T1226] 켬 = 접은 일꾼 수로(위 · 끔 = 종전 글자)
       }
@@ -7466,6 +7489,7 @@ function allocRealCandidates(v, world, cands, ctx) {
 
     // ★사냥 위험 프리미엄은 생산이 아니라 **기회비용**이라 실현 산출에 안 들어 있다 — 종전식 그대로 곱한다.
     if (job === 'hunter' && v._huntRisk != null) g *= (1 - Math.min(1, Math.max(0, v._huntRisk)));
+    if (T1545_JOB_SCALE) { const m = _ne ? Math.max(0, _ne[job] || 0) : n; const s = m / (m + 1); g = s * g + (1 - s) * gain; }   // ★[T1602 ②] 켬 = 실현과 땅 식을 표본 수로 잇는다(아래 머리말)
     // ★채집 MSY 포화도 종전식에 있던 항이다 — 실현 양엔 이미 들어 있으니 **두 번 곱하지 않는다**(주석으로 남긴다).
     out.push([job, g]);
     if (gain > 0) { _fbRatio.push(g / gain); }                 // ★[T189] 이 호출의 축 배율 표본
@@ -7539,7 +7563,7 @@ function _ratCandsOf(v, world, counts, forageLandMean, slot) {
     candidates.push(['hunter',     v.land.game * 0.7 * period * (w('meat') + 0.3 * w('hide')) * (1 - _hr)]);
   }
   if (slot('forager'))   // ★약재(§9 2차): 채집꾼 한계가치 — 약초 그림자가격이 채집 노동을 끌어당김(hide 패턴 복제). 0.6 = herb 산출비중 15% / 식량계수 0.25. ★S1: +돌 채집 가치(돌밭 마을 채집꾼 매력·석재 조달).
-    candidates.push(['forager',    (forageLandMean * 0.25 * (w('vegetable') + 0.6 * w('herb')) + (v.land.stone || 0) * 0.9 * w('stone')) * period * (v._forageScale != null ? v._forageScale : 1)]);   // ×MSY 포화 — 임연부가 차면(CPUE↓) 한계가치도 함께 하락 → 채집 과잉고용 차단
+    candidates.push(['forager',    (forageLandMean * 0.25 * ((T1545_JOB_SCALE ? w('food') : w('vegetable')) + 0.6 * w('herb')) + (v.land.stone || 0) * 0.9 * w('stone')) * period * (v._forageScale != null ? v._forageScale : 1)]);   // ★[T1602 ③] 켬 = 채집 먹을 것은 식량 값으로(T1580 `_t1580ForageParts` 와 같은 자 · 0.25 = 식량 계수) · 끔 = 종전 글자 · ×MSY 포화 — 임연부가 차면(CPUE↓) 한계가치도 함께 하락 → 채집 과잉고용 차단
   if (slot('merchant') && nearbyFoodCapacity > 0)
     candidates.push(['merchant', merchantGain]);
   // warrior — 약탈 자주 일어나는 마을에서만 의미. 추가로 weapon/armor 가용성이 호위 효과 결정.
