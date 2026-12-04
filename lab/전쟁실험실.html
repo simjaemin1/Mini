@@ -18710,6 +18710,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       // ★[T325] 나무꾼도 같은 자리에서 제 배율을 남긴다 — 실체 쪽(생활층 벌목)이 이걸 읽는다(T172 규약 · 사본 0).
       //   ⚠T166 `woodIncomeFn` 문이 심는 자리와 **같은 필드**다(정본 하나). 서버는 그 문을 안 주므로 겹치지 않는다.
       if (npc.currentJob === 'lumberjack' && woodActOn(v)) npc._t172mul = skillMul * toolBoost * inputMult;
+      if (_t1617Old != null) baseAmt = _t1617Old;   // ★[T1617] 켬 · 나무꾼 = 부산물은 종전 몫으로(목재는 위에서 이미 냈다 · 끔 = 무동작)
       if (jdef.byproduct) {
         for (const [r, rate] of Object.entries(jdef.byproduct)) {
           // ★모시(ramie) 수요-캡 공급(2026-07-13, 사용자 결정 — 교역 무교란): 재고가 수요(flowT=소비EMA×30, +부트스트랩 floor N×RAMIE_BOOT_PC) 이상이면 산출 스킵.
@@ -18727,7 +18728,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
             if (v.npcs.length < RAMIE_MIN_POP) continue;   // 미성숙 마을(개척기) 모시 안 짬 — 콜로니 취약 궤적 무교란
             if ((v.storage.ramie || 0) >= Math.max(v.npcs.length * RAMIE_BOOT_PC, ((v._consEMA || {}).ramie || 0) * 30)) continue;   // 수요 충족 → 스킵(잉여 0)
           }
-          addProduce(r, (_t1617Old != null ? _t1617Old : baseAmt) * rate);   // ★[T1617] 켬 · 나무꾼 = 종전 몫(끔 = baseAmt 그대로)
+          addProduce(r, baseAmt * rate);
         }
         // ★[T635 ①] 조개 팔찌감 — 어부 부산물(조개 칸 `oyster` 율 그대로) × 이 마을의 산지 단계(`land.shellBangle` · 켠 판의 바다 마을만)
         if (T635_SHELL_ORNAMENT && npc.currentJob === 'fisher' && v.land && v.land.shellBangle > 0 && _t635ShellItem()) addProduce('shell_bangle', baseAmt * (jdef.byproduct.oyster || 0) * v.land.shellBangle);

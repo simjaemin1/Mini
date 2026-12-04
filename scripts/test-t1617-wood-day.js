@@ -190,7 +190,7 @@ const A = {
     assert(a > 0 && b > a && e > b, '장부 블록 표지'); const block = P.econSrc.slice(a, e);
     assert(block.length > 2000, '블록 길이');
     for (const [n, src] of Object.entries(P.copies)) assert(src.indexOf(block) >= 0, `${n} 에 장부 블록이 같은 글자로 있다(다시 굽기: node sim/build-econ-bundle.js && node sim/inline-engine.js)`);
-    for (const [n, src] of Object.entries(P.copies)) { assert(src.indexOf('if (T1617_WOOD_DAY) v._t1617Mix = [ni, nb, ns, nn];') >= 0 && src.indexOf('addProduce(r, (_t1617Old != null ? _t1617Old : baseAmt) * rate);') >= 0 && src.indexOf('t1617DayUnits(v, skillLvl / 10) * landBoost * inputMult * jobScale') >= 0, `${n} 에 접점 셋`); }
+    for (const [n, src] of Object.entries(P.copies)) { assert(src.indexOf('if (T1617_WOOD_DAY) v._t1617Mix = [ni, nb, ns, nn];') >= 0 && src.indexOf('if (_t1617Old != null) baseAmt = _t1617Old;') >= 0 && src.indexOf('t1617DayUnits(v, skillLvl / 10) * landBoost * inputMult * jobScale') >= 0, `${n} 에 접점 셋`); }
   },
   '⑥ 100명 마을 나무꾼 수 어림(땔감 0.84 kg/인/일 × 100 ÷ 하루 몫) — 끔 22.2 · 켬 0.05 ~ 0.3': (o) => {
     const need = 0.84 * 100, off = need / (o.off.tool.stone.wood * U), on1 = need / (o.arm1.tool.stone.wood * U), on2 = need / (o.arm2.tool.stone.wood * U);
