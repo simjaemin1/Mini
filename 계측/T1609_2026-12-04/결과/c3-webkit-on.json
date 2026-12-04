@@ -1,0 +1,124 @@
+{
+ "corner": 3,
+ "engine": "webkit",
+ "arm": "on",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-04T01:45:40.053Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1433ms)",
+ "bootMs": 33011,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "2.52.6",
+ "enterMs": 7777,
+ "load": {
+  "at": {
+   "welcomeDone": 7090,
+   "open": 1308,
+   "click": 1080,
+   "frame1": 8363,
+   "input": 8921,
+   "settle": 27994,
+   "ws": 1081,
+   "welcomeRx": 7008
+  },
+  "welcome": {
+   "parseMs": 28,
+   "chars": 1656788
+  },
+  "total": 7841
+ },
+ "sec": {
+  "welcome": 5.93,
+  "frame1": 7.28,
+  "input": 7.84
+ },
+ "pos0": {
+  "nWelcomes": 1,
+  "abs": [
+   440848,
+   109872
+  ],
+  "local": [
+   30864,
+   59888
+  ],
+  "blds": 0
+ },
+ "settleSec": 13,
+ "a0": {
+  "my": {
+   "x": 440848,
+   "y": 109872
+  },
+  "hfHit": true,
+  "dups": 3240,
+  "nWelcomes": 2,
+  "missFrames": 0,
+  "welcomeChars": 1656788,
+  "errs": [],
+  "local": [
+   30864,
+   59888
+  ],
+  "totalHeld": 5806,
+  "late": 0,
+  "viewInWelcome": 1141,
+  "spawnMsgs": 27,
+  "framesAfter3s": 3,
+  "lightN": 0,
+  "never": 0,
+  "allMs": 0,
+  "viewN": 1141,
+  "terrainInWelcome": false,
+  "lightMissFrames": 0,
+  "lightAllMs": 0,
+  "byType": {
+   "vtile": 488,
+   "wall": 119,
+   "floor": 175,
+   "farmland": 359
+  },
+  "k": 0,
+  "welcomeBuildings": 5806,
+  "rafFrames": 492,
+  "spawnN": 3240,
+  "dupsRef": 893,
+  "gap10": 18,
+  "spawnChars": 648866
+ },
+ "onb": {
+  "quest": false,
+  "greet": false,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": "",
+  "state": true,
+  "greetLines": 0
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자MwPv (anon_GbKc7ZAlMwPv) tribe=없음 spawn=(30848,59872)",
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자MwPv (anon_GbKc7ZAlMwPv) tribe=없음 spawn=(30864,59888)"
+  ],
+  "central": [
+   "[central/db] guest_token 컬럼 추가됨",
+   "[central] 게스트 신원 발급: anon_GbKc7ZAlMwPv"
+  ]
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 101
+}

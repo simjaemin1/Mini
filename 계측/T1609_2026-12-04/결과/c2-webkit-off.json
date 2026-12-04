@@ -1,0 +1,122 @@
+{
+ "corner": 2,
+ "engine": "webkit",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T01:40:03.773Z",
+ "spot": [
+  752,
+  58400
+ ],
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1408ms)",
+ "bootMs": 31666,
+ "ua": "2.52.6",
+ "enterMs": 9929,
+ "load": {
+  "at": {
+   "welcomeDone": 8700.000000000002,
+   "open": 972,
+   "click": 880,
+   "frame1": 10533,
+   "input": 10901,
+   "settle": 40541.00000000001,
+   "ws": 881,
+   "welcomeRx": 8560
+  },
+  "welcome": {
+   "parseMs": 38,
+   "chars": 1934973
+  },
+  "total": 10021
+ },
+ "sec": {
+  "welcome": 7.68,
+  "frame1": 9.65,
+  "input": 10.02
+ },
+ "pos0": {
+  "nWelcomes": 1,
+  "abs": [
+   410736,
+   108400
+  ],
+  "local": [
+   752,
+   58416
+  ],
+  "blds": 3676
+ },
+ "settleSec": 12,
+ "a0": {
+  "my": {
+   "x": 410736,
+   "y": 108400
+  },
+  "hfHit": false,
+  "dups": 3556,
+  "nWelcomes": 1,
+  "missFrames": 0,
+  "welcomeChars": 1934973,
+  "errs": [],
+  "local": [
+   752,
+   58416
+  ],
+  "totalHeld": 3676,
+  "late": 0,
+  "viewInWelcome": 430,
+  "spawnMsgs": 30,
+  "framesAfter3s": 3,
+  "lightN": 0,
+  "never": 0,
+  "allMs": 0,
+  "viewN": 430,
+  "terrainInWelcome": true,
+  "lightMissFrames": 0,
+  "lightAllMs": 0,
+  "byType": {
+   "vtile": 271,
+   "wall": 67,
+   "floor": 92
+  },
+  "k": 0,
+  "welcomeBuildings": 3676,
+  "rafFrames": 676,
+  "spawnN": 3556,
+  "dupsRef": 341,
+  "gap10": 30,
+  "spawnChars": 698928
+ },
+ "cmp": {
+  "fullChars": 2288004,
+  "fullBuildings": 3676,
+  "fullInRing": 3676,
+  "browserWelcomeBuildings": 3676,
+  "missingInBrowser": 0,
+  "extraInBrowserNotInRing": 0,
+  "sameAsRing": true,
+  "spotChunk": [
+   0,
+   57
+  ],
+  "ringChunksOutsideZone": 10,
+  "fullPos": [
+   null,
+   null
+  ],
+  "fullHasHfHit": false
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: t1609me (anon_T1609me) tribe=없음 spawn=(752,58400)",
+   "[hanbando] 게스트 접속 [영속 신원]: t1609full (anon_T1609full) tribe=없음 spawn=(752,58400)"
+  ],
+  "central": []
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 109
+}

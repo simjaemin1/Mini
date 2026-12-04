@@ -64,7 +64,7 @@ const SPEC = CORNER === 4 ? FURN : LIGHT;   // 분석이 따로 세는 종류(�
       const ZC = require(path.join(L.ROOT, 'server', 'zone-config')); const Z = ZC.ZONES.hanbando; const spot = [13776, 65104]; out.spot = spot;
       opts.zoneDbPrep = (dbp) => { const db = new DatabaseSync(dbp); const now = Date.now(); const ins = db.prepare('INSERT INTO buildings (type, owner_id, owner_name, x, y, data, created_at, village_id) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)'); let n = 0;
         for (const [dx, dy] of [[-320, -96], [-192, 160], [-64, -288], [160, -224], [288, 64], [352, 224], [-352, 192], [96, 288]]) { ins.run('campfire', 'public', '공용 모닥불', spot[0] + dx, spot[1] + dy, '{"floor":0}', now); n++; } out.campfiresAdded = n; db.close(); };
-      const xAbs = (Z.worldOffsetX || 0) + spot[0]; const target = 0.85; const dayMs = ZC.WORLD.dayLengthMs;
+      const xAbs = (Z.worldOffsetX || 0) + spot[0]; const target = 0.76; const dayMs = ZC.WORLD.dayLengthMs;
       const ph = ZC.localPhase(xAbs, Date.now()); let d = ((target - ph) % 1 + 1) % 1; if (d > 0.5) d -= 1;   // 가장 가까운 쪽으로 밀기(하루 몫)
       out.shiftMs = Math.round(d * dayMs); out.phaseNow = +ph.toFixed(3); out.offX = Z.worldOffsetX;
       opts.env = Object.assign({}, ENV, { T1609_SHIFT_MS: String(out.shiftMs) }); opts.pre = path.join(__dirname, 't1609-clock.js');
@@ -116,7 +116,7 @@ const SPEC = CORNER === 4 ? FURN : LIGHT;   // 분석이 따로 세는 종류(�
       out.settleSec = await settle(E, 12, 120);
       out.a0 = await E.exA(CP.ANALYZE, [0, SPEC]);
     }
-    if (CORNER === 3) { out.onb = await E.exA(CP.ONB); }
+    if (CORNER === 3) { const t1 = Date.now(); for (let k = 0; k < 30; k++) { out.onb = await E.exA(CP.ONB); if (out.onb.greet) break; await sleep(2000); } out.onbWaitedSec = Math.round((Date.now() - t1) / 1000); }
     if (CORNER === 4) {   // 로그아웃(새로고침 = 소켓 닫힘) → 같은 열쇠로 다시 접속 — 재는 것은 두 번째 접속
       out.first = out.a0; await E.goto('about:blank'); await sleep(4000);
       out.enter2Ms = await enter(E, null); await sleep(6000); await sectionFirst(E, out); out.pos1 = await E.exA(CP.POS);

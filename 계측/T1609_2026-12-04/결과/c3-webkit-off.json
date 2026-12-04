@@ -1,0 +1,125 @@
+{
+ "corner": 3,
+ "engine": "webkit",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T01:43:39.690Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1478ms)",
+ "bootMs": 32177,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "2.52.6",
+ "enterMs": 17110,
+ "load": {
+  "at": {
+   "welcomeDone": 15819,
+   "open": 1532,
+   "click": 1406.0000000000002,
+   "frame1": 18049,
+   "input": 18623,
+   "settle": 48252,
+   "ws": 1412,
+   "welcomeRx": 15467
+  },
+  "welcome": {
+   "parseMs": 86,
+   "chars": 6496323
+  },
+  "total": 17217
+ },
+ "sec": {
+  "welcome": 14.06,
+  "frame1": 16.64,
+  "input": 17.22
+ },
+ "pos0": {
+  "nWelcomes": 1,
+  "abs": [
+   440848,
+   109872
+  ],
+  "local": [
+   30864,
+   59888
+  ],
+  "blds": 25604
+ },
+ "settleSec": 12,
+ "a0": {
+  "my": {
+   "x": 440848,
+   "y": 109872
+  },
+  "hfHit": false,
+  "dups": 2924,
+  "nWelcomes": 1,
+  "missFrames": 0,
+  "welcomeChars": 6496323,
+  "errs": [],
+  "local": [
+   30864,
+   59888
+  ],
+  "totalHeld": 25604,
+  "late": 0,
+  "viewInWelcome": 1141,
+  "spawnMsgs": 25,
+  "framesAfter3s": 2,
+  "lightN": 0,
+  "never": 0,
+  "allMs": 0,
+  "viewN": 1141,
+  "terrainInWelcome": true,
+  "lightMissFrames": 0,
+  "lightAllMs": 0,
+  "byType": {
+   "vtile": 488,
+   "wall": 119,
+   "floor": 175,
+   "farmland": 359
+  },
+  "k": 0,
+  "welcomeBuildings": 25604,
+  "rafFrames": 835,
+  "spawnN": 2924,
+  "dupsRef": 606,
+  "gap10": 18,
+  "spawnChars": 585737
+ },
+ "onb": {
+  "quest": false,
+  "greet": false,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": "",
+  "state": true,
+  "greetLines": 0
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자GgcH (anon_bfqMuxYSGgcH) tribe=없음 spawn=(30848,59872)"
+  ],
+  "central": [
+   "[central/db] guest_token 컬럼 추가됨",
+   "[central] 게스트 신원 발급: anon_bfqMuxYSGgcH"
+  ]
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 120
+}
