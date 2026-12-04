@@ -37,7 +37,7 @@ ln('빠진 사람 합', ca.rm, cb.rm);
 ln('죽음 deadTot(econ 누계)', ca.dead, cb.dead); ln('판 JSON deadTot', a.r.j.deadTot, b.r.j.deadTot);
 ln('  굶어 죽음(`_fdDeadTot`)', ca.fd, cb.fd); ln('  늙음(`_natDeadTot`)', ca.nat, cb.nat); ln('  인구식 기근 고리(deadTot − 둘)', ca.dead - ca.fd - ca.nat, cb.dead - cb.fd - cb.nat);
 ln('전사(`_warDeadTot` — deadTot 밖)', ca.war, cb.war); ln('마을 떠남(`_emigTot`)', ca.emig, cb.emig);
-ln('그 밖 나감(= 빠진 합 − deadTot − 전사 − 떠남 : 도적 전환 · 포로 · 원정 · 이주 등)', ca.rm - ca.dead - ca.war - ca.emig, cb.rm - cb.dead - cb.war - cb.emig);
+ln('그 밖 나감(= 빠진 합 − deadTot − 전사 − 떠남 · 음수 = 떠난 사람이 같은 날 다른 마을에 들어 명부 차에 안 보인 몫 · 도적 전환 conv/exo 는 둘 다 0)', ca.rm - ca.dead - ca.war - ca.emig, cb.rm - cb.dead - cb.war - cb.emig);
 const bs = (x) => x.r.h.bstats || {};
 for (const k of ['conv', 'exo', 'loot', 'starve', 'disband', 'supDead', 'peak', 'dens', 'denForm']) ln('도적 stats.' + k + (k === 'loot' ? ' (약탈 = raids)' : ''), bs(a)[k] | 0, bs(b)[k] | 0);
 ln('판 JSON 도적 loot', (a.r.j.bandit || {}).loot | 0, (b.r.j.bandit || {}).loot | 0);
