@@ -1,0 +1,92 @@
+[
+ {
+  "tag": "B_off_1020",
+  "seed": 1020,
+  "days": 730,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1431_RAID_BATTLE": "1"
+  },
+  "kind": "sbc",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "B_rec_1020",
+  "seed": 1020,
+  "days": 730,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1431_RAID_BATTLE": "1",
+   "T1462_MORALE": "self,nodesp,wound,nocommit,instant,breaknow",
+   "T1549_FIGHT_LEN": "k=0.45"
+  },
+  "kind": "sbc",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "B_off_7",
+  "seed": 7,
+  "days": 730,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1431_RAID_BATTLE": "1"
+  },
+  "kind": "sbc",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "B_rec_7",
+  "seed": 7,
+  "days": 730,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1431_RAID_BATTLE": "1",
+   "T1462_MORALE": "self,nodesp,wound,nocommit,instant,breaknow",
+   "T1549_FIGHT_LEN": "k=0.45"
+  },
+  "kind": "sbc",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "B_off_42",
+  "seed": 42,
+  "days": 730,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1431_RAID_BATTLE": "1"
+  },
+  "kind": "sbc",
+  "root": "/home/claude/durango-mini"
+ },
+ {
+  "tag": "B_rec_42",
+  "seed": 42,
+  "days": 730,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1431_RAID_BATTLE": "1",
+   "T1462_MORALE": "self,nodesp,wound,nocommit,instant,breaknow",
+   "T1549_FIGHT_LEN": "k=0.45"
+  },
+  "kind": "sbc",
+  "root": "/home/claude/durango-mini"
+ }
+]
