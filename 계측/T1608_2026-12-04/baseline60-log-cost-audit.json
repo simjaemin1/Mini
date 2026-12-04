@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/tmp/sbc-aHoweP",
+    "sec": 211,
+    "logBytes": 893830,
+    "lines": 9382,
+    "errorCount": 0,
+    "errorSamples": [],
+    "sideSnapMsTot": 0
+  },
+  {
+    "path": "/tmp/sbc-PAb7Rq",
+    "sec": 158,
+    "logBytes": 893358,
+    "lines": 9374,
+    "errorCount": 0,
+    "errorSamples": [],
+    "sideSnapMsTot": 0
+  }
+]

@@ -1,0 +1,144 @@
+[
+  {
+    "path": "/tmp/sbc-Ye6s9i/check.json",
+    "sec": 164,
+    "res": {
+      "1020": {
+        "same": false,
+        "sideDay": 52,
+        "sideFields": [
+          "_t719N"
+        ],
+        "econDay": null,
+        "cov": {
+          "econ": [
+            60,
+            60
+          ],
+          "side": [
+            60,
+            60
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-btPlqf/check.json",
+    "sec": 155,
+    "res": {
+      "1020": {
+        "same": true,
+        "days": 60,
+        "cov": {
+          "econ": [
+            60,
+            60
+          ],
+          "side": [
+            60,
+            60
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-aHoweP/check.json",
+    "sec": 211,
+    "res": {
+      "1020": {
+        "same": false,
+        "sideDay": 1,
+        "sideFields": [
+          "pop"
+        ],
+        "econDay": null,
+        "cov": {
+          "econ": [
+            60,
+            60
+          ],
+          "side": [
+            60,
+            60
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-PAb7Rq/check.json",
+    "sec": 158,
+    "res": {
+      "1020": {
+        "same": true,
+        "days": 60,
+        "cov": {
+          "econ": [
+            60,
+            60
+          ],
+          "side": [
+            60,
+            60
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-zZosSZ/check.json",
+    "sec": 163,
+    "res": {
+      "1020": {
+        "same": false,
+        "sideDay": 52,
+        "sideFields": [
+          "_t719N"
+        ],
+        "econDay": null,
+        "cov": {
+          "econ": [
+            60,
+            60
+          ],
+          "side": [
+            60,
+            60
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-gsTQI5/check.json",
+    "sec": 152,
+    "res": {
+      "1020": {
+        "same": false,
+        "sideDay": 52,
+        "sideFields": [
+          "_t719N"
+        ],
+        "econDay": null,
+        "cov": {
+          "econ": [
+            60,
+            60
+          ],
+          "side": [
+            60,
+            60
+          ],
+          "short": false
+        }
+      }
+    }
+  }
+]

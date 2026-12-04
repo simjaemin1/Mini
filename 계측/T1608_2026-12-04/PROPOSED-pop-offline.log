@@ -1,0 +1,59 @@
+{
+  "proposalOnly": true,
+  "canonicalUnchanged": "ef5b86261fd895981ec23579745d856fb06ebfd4fcaf6174cbb8e6b16a8a1dd3",
+  "candidateSHA256": "1fc0981e6cba7745f5251bdd2f518cd393ff54bac83a87a321f88250e37f9314",
+  "changedSeeds": [
+    1020
+  ],
+  "otherSeedsUntouched": [
+    7,
+    42
+  ],
+  "allowedChangedPaths": "Only seed1020 side.days[*][1] dependent aggregate and side.days[*][2][83] pop column",
+  "changes": 800,
+  "popColumnChanges": 400,
+  "aggregateChanges": 400,
+  "independentSource": {
+    "path": "/tmp/sbc-mXctiF",
+    "sec": 1754,
+    "same400": true,
+    "economicVectorSource": "old canonical-matching sbc-1020.json rows[day][1]",
+    "files": {
+      "check.json": "a369d6695be559ac341711d3d54eee244fcc377445bb19173bd491f3898c06d0",
+      "sbc-1020.json": "4ce482665065b0e69db68ef42ac6fef824481fdad0cba1a4861575db93675a27",
+      "sbc-1020.json.sbc.json": "105cca6ce3d0e7864a5dc250a52c35f7750e3313d8a31e925b3291b60c3beb7a",
+      "sbc-1020.json.t740.json": "614a5402eb254e2969968c04e0f651c00bea753995ae098fb3f98b71b781ac0c"
+    }
+  },
+  "allOtherValuesUnchanged": true,
+  "officialFunctionSHA256": {
+    "hash": "3c68aaddb99eaeda088ab9a7c3091dc83e0827e6c56b0b824f47c4bbcadd5b0d",
+    "hash6": "d66b964b9f195c912340178db42643f86120ad14ffb47127353d46d449a6db4e",
+    "sideSnap": "835c54aa1eb947731991356d533d5c80ec29b8b81ca5f6e05a239fa7cbfa19a6",
+    "condenseCompare": "32eadf0cef2db85920d0100dbbf98febec90298bf0e043e8637a951e7e7a914d",
+    "coverage": "b8d31eb85e42a631d4b8abffc1419e8833d80d70001af15cd370a6e9b38d3f86"
+  },
+  "offlineCurrent60": {
+    "path": "/tmp/sbc-aHoweP",
+    "sideCompare": {
+      "day": 3,
+      "fields": [
+        "pop"
+      ],
+      "cmpd": 3
+    },
+    "coverage": {
+      "econ": [
+        60,
+        60
+      ],
+      "side": [
+        60,
+        60
+      ],
+      "short": false
+    },
+    "economicDaysStrictSame": true,
+    "note": "This is offline evidence for a proposed semantic migration, not an approved golden pass and not a new simulation."
+  }
+}

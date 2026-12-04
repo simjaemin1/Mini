@@ -1,0 +1,90 @@
+[
+  {
+    "path": "/tmp/sbc-mXctiF/check.json",
+    "sec": 1754,
+    "per": {
+      "1020": {
+        "seed": 1020,
+        "code": 0,
+        "sec": 1754
+      }
+    },
+    "res": {
+      "1020": {
+        "same": true,
+        "days": 400,
+        "cov": {
+          "econ": [
+            400,
+            400
+          ],
+          "side": [
+            400,
+            400
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-lPQ1XY/check.json",
+    "sec": 496,
+    "per": {
+      "1020": {
+        "seed": 1020,
+        "code": 0,
+        "sec": 496
+      }
+    },
+    "res": {
+      "1020": {
+        "same": false,
+        "sideDay": 1,
+        "sideFields": [
+          "_oreCells"
+        ],
+        "econDay": 226,
+        "cov": {
+          "econ": [
+            400,
+            400
+          ],
+          "side": [
+            400,
+            400
+          ],
+          "short": false
+        }
+      }
+    }
+  },
+  {
+    "path": "/tmp/sbc-yEO7l3/check.json",
+    "sec": 523,
+    "per": {
+      "1020": {
+        "seed": 1020,
+        "code": 0,
+        "sec": 523
+      }
+    },
+    "res": {
+      "1020": {
+        "same": true,
+        "days": 400,
+        "cov": {
+          "econ": [
+            400,
+            400
+          ],
+          "side": [
+            400,
+            400
+          ],
+          "short": false
+        }
+      }
+    }
+  }
+]

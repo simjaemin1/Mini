@@ -1,0 +1,68 @@
+[
+  {
+    "path": "/tmp/sbc-PAb7Rq",
+    "env": {
+      "T315_MAPBEDS": "0",
+      "T627_TRIP_DAY": null,
+      "VILLAGE_DAY_MS": "250",
+      "VILLAGE_NPC_CAP": "1",
+      "ENABLE_BANDITS": null,
+      "cand": {
+        "VILLAGE_CARAVAN_MAX": "0"
+      }
+    },
+    "bandit": {
+      "conv": 0,
+      "exo": 0,
+      "starve": 0,
+      "disband": 0,
+      "denForm": 3,
+      "loot": 0,
+      "peak": 3
+    },
+    "gcCount": 0,
+    "gcLoggedMsSum": 0,
+    "gcMs": [],
+    "bootAndShutdownLog": [
+      "[hanbando] 🏘️ [T728] 재기동 영속 — 마을 곁 칸 0 · 메타 행 없음(첫 부팅 · 끔에서 켬으로)",
+      "[hanbando] 🏘️ 마을 시뮬 준비: 마을 51, econ 인구 408, 스폰 NPC 51, econ day 0, 게임일 0.25s (VILLAGE_DAY_MS 테스트 오버라이드)"
+    ]
+  },
+  {
+    "path": "/tmp/sbc-aHoweP",
+    "env": {
+      "T315_MAPBEDS": "0",
+      "T627_TRIP_DAY": null,
+      "VILLAGE_DAY_MS": "250",
+      "VILLAGE_NPC_CAP": "1",
+      "ENABLE_BANDITS": null,
+      "cand": {
+        "VILLAGE_CARAVAN_MAX": "0"
+      }
+    },
+    "bandit": {
+      "conv": 0,
+      "exo": 0,
+      "starve": 0,
+      "disband": 0,
+      "denForm": 3,
+      "loot": 0,
+      "peak": 3
+    },
+    "gcCount": 7,
+    "gcLoggedMsSum": 260,
+    "gcMs": [
+      38,
+      49,
+      34,
+      31,
+      41,
+      30,
+      37
+    ],
+    "bootAndShutdownLog": [
+      "[hanbando] 🏘️ [T728] 재기동 영속 — 마을 곁 칸 0 · 메타 행 없음(첫 부팅 · 끔에서 켬으로)",
+      "[hanbando] 🏘️ 마을 시뮬 준비: 마을 51, econ 인구 408, 스폰 NPC 51, econ day 0, 게임일 0.25s (VILLAGE_DAY_MS 테스트 오버라이드)"
+    ]
+  }
+]

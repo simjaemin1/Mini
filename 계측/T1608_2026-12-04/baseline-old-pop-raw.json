@@ -1,0 +1,543 @@
+{
+  "source": "prior unchanged /tmp/sbc-mXctiF; same400/400 econ+side,1754sec",
+  "baseline1020PopAbsentDays": [
+    1,
+    366
+  ],
+  "originalRawByDay": [
+    {
+      "day": 1,
+      "popFieldPresent": false,
+      "popOwners": []
+    },
+    {
+      "day": 60,
+      "popFieldPresent": false,
+      "popOwners": []
+    },
+    {
+      "day": 366,
+      "popFieldPresent": false,
+      "popOwners": []
+    },
+    {
+      "day": 367,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 135,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 368,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 136,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 372,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 139,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 373,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 140,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 374,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 141,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 382,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 148,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 383,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌2",
+          "hash6": "a3d125",
+          "uniqueCandidates": [
+            158,
+            17432
+          ],
+          "econCount": 158,
+          "isCurrent": true
+        },
+        {
+          "name": "임업1",
+          "hash6": "b1d578",
+          "uniqueCandidates": [
+            10
+          ],
+          "econCount": 11,
+          "isCurrent": false
+        },
+        {
+          "name": "임업2",
+          "hash6": "683e72",
+          "uniqueCandidates": [
+            116
+          ],
+          "econCount": 116,
+          "isCurrent": true
+        },
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 149,
+          "isCurrent": false
+        },
+        {
+          "name": "어촌7",
+          "hash6": "8bd795",
+          "uniqueCandidates": [
+            121
+          ],
+          "econCount": 120,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 384,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌2",
+          "hash6": "a3d125",
+          "uniqueCandidates": [
+            158,
+            17432
+          ],
+          "econCount": 158,
+          "isCurrent": true
+        },
+        {
+          "name": "임업1",
+          "hash6": "b1d578",
+          "uniqueCandidates": [
+            10
+          ],
+          "econCount": 12,
+          "isCurrent": false
+        },
+        {
+          "name": "임업2",
+          "hash6": "683e72",
+          "uniqueCandidates": [
+            116
+          ],
+          "econCount": 116,
+          "isCurrent": true
+        },
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 150,
+          "isCurrent": false
+        },
+        {
+          "name": "어촌7",
+          "hash6": "8bd795",
+          "uniqueCandidates": [
+            121
+          ],
+          "econCount": 120,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 399,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌2",
+          "hash6": "a3d125",
+          "uniqueCandidates": [
+            158,
+            17432
+          ],
+          "econCount": 155,
+          "isCurrent": false
+        },
+        {
+          "name": "임업1",
+          "hash6": "b1d578",
+          "uniqueCandidates": [
+            10
+          ],
+          "econCount": 35,
+          "isCurrent": false
+        },
+        {
+          "name": "임업2",
+          "hash6": "683e72",
+          "uniqueCandidates": [
+            116
+          ],
+          "econCount": 116,
+          "isCurrent": true
+        },
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 155,
+          "isCurrent": false
+        },
+        {
+          "name": "어촌7",
+          "hash6": "8bd795",
+          "uniqueCandidates": [
+            121
+          ],
+          "econCount": 123,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    },
+    {
+      "day": 400,
+      "popFieldPresent": true,
+      "popOwners": [
+        {
+          "name": "어촌2",
+          "hash6": "a3d125",
+          "uniqueCandidates": [
+            158,
+            17432
+          ],
+          "econCount": 154,
+          "isCurrent": false
+        },
+        {
+          "name": "임업1",
+          "hash6": "b1d578",
+          "uniqueCandidates": [
+            10
+          ],
+          "econCount": 37,
+          "isCurrent": false
+        },
+        {
+          "name": "임업2",
+          "hash6": "683e72",
+          "uniqueCandidates": [
+            116
+          ],
+          "econCount": 116,
+          "isCurrent": true
+        },
+        {
+          "name": "어촌3",
+          "hash6": "40f7c0",
+          "uniqueCandidates": [
+            135
+          ],
+          "econCount": 155,
+          "isCurrent": false
+        },
+        {
+          "name": "어촌7",
+          "hash6": "8bd795",
+          "uniqueCandidates": [
+            121
+          ],
+          "econCount": 123,
+          "isCurrent": false
+        },
+        {
+          "name": "농촌7",
+          "hash6": "2e01e1",
+          "uniqueCandidates": [
+            49
+          ],
+          "econCount": 49,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌14",
+          "hash6": "fa35e1",
+          "uniqueCandidates": [
+            14
+          ],
+          "econCount": 14,
+          "isCurrent": true
+        },
+        {
+          "name": "농촌18",
+          "hash6": "472b07",
+          "uniqueCandidates": [
+            21
+          ],
+          "econCount": 21,
+          "isCurrent": true
+        }
+      ]
+    }
+  ],
+  "candidateRange": [
+    0,
+    100000
+  ],
+  "method": "Read-only hash6 identification; candidates are reported explicitly, not used to alter any comparison."
+}

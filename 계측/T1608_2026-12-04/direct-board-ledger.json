@@ -1084,10 +1084,13 @@
     {
       "name": "baseline60-final-preflight",
       "plan": "1020:60",
-      "status": "planned",
-      "invocationsSoFar": 0,
-      "note": "Parent requested one canonical cap1 solo short preflight after all other local tests, before the sole400.",
-      "number": 50
+      "status": "execution_complete",
+      "invocationsSoFar": 1,
+      "note": "econ60/60 and all non-pop side fields same; pop semantics differs. Not a golden pass.",
+      "number": 50,
+      "gameProcessRC": 0,
+      "comparisonRC": 1,
+      "sec": 210.966540482
     },
     {
       "number": 51,

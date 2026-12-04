@@ -1,0 +1,2 @@
+    PID    PPID    PGID     SID STAT COMMAND
+  70159   70154   70159   70154 S    timeout -k 5 1790 node scripts/server-baseline-check.js 계측/서버기준선_2026-11-18.json --vclock --plan 1020:60

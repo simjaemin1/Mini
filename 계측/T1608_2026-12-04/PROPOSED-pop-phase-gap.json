@@ -1,0 +1,2666 @@
+{
+  "firstDifference": {
+    "day": 3,
+    "differentVillages": 25,
+    "samples": [
+      {
+        "name": "광산6",
+        "expectedCanonicalEcon": 9,
+        "actualHash6": "fe5dbb",
+        "actualCandidates0to1000": [
+          8
+        ]
+      },
+      {
+        "name": "농촌1",
+        "expectedCanonicalEcon": 9,
+        "actualHash6": "fe5dbb",
+        "actualCandidates0to1000": [
+          8
+        ]
+      },
+      {
+        "name": "임업4",
+        "expectedCanonicalEcon": 9,
+        "actualHash6": "fe5dbb",
+        "actualCandidates0to1000": [
+          8
+        ]
+      },
+      {
+        "name": "농촌4",
+        "expectedCanonicalEcon": 9,
+        "actualHash6": "fe5dbb",
+        "actualCandidates0to1000": [
+          8
+        ]
+      },
+      {
+        "name": "어촌5",
+        "expectedCanonicalEcon": 9,
+        "actualHash6": "fe5dbb",
+        "actualCandidates0to1000": [
+          8
+        ]
+      }
+    ]
+  },
+  "differentDays": 57,
+  "days": [
+    {
+      "day": 3,
+      "differentVillages": 25,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 9,
+          "actualHash6": "fe5dbb",
+          "actualCandidates0to1000": [
+            8
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 9,
+          "actualHash6": "fe5dbb",
+          "actualCandidates0to1000": [
+            8
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 9,
+          "actualHash6": "fe5dbb",
+          "actualCandidates0to1000": [
+            8
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 9,
+          "actualHash6": "fe5dbb",
+          "actualCandidates0to1000": [
+            8
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 9,
+          "actualHash6": "fe5dbb",
+          "actualCandidates0to1000": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "differentVillages": 9,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "differentVillages": 21,
+      "samples": [
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        },
+        {
+          "name": "임업5",
+          "expectedCanonicalEcon": 10,
+          "actualHash6": "0ade7c",
+          "actualCandidates0to1000": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "differentVillages": 9,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "differentVillages": 21,
+      "samples": [
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 11,
+          "actualHash6": "b1d578",
+          "actualCandidates0to1000": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "differentVillages": 11,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "day": 10,
+      "differentVillages": 31,
+      "samples": [
+        {
+          "name": "광산4",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 12,
+          "actualHash6": "17ba07",
+          "actualCandidates0to1000": [
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "day": 11,
+      "differentVillages": 11,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "어촌13",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "day": 12,
+      "differentVillages": 26,
+      "samples": [
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "임업1",
+          "expectedCanonicalEcon": 14,
+          "actualHash6": "bd307a",
+          "actualCandidates0to1000": [
+            13
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 13,
+          "actualHash6": "7b5200",
+          "actualCandidates0to1000": [
+            12
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 14,
+          "actualHash6": "bd307a",
+          "actualCandidates0to1000": [
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "day": 13,
+      "differentVillages": 14,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 14,
+          "actualHash6": "bd307a",
+          "actualCandidates0to1000": [
+            13
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 14,
+          "actualHash6": "bd307a",
+          "actualCandidates0to1000": [
+            13
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 15,
+          "actualHash6": "fa35e1",
+          "actualCandidates0to1000": [
+            14
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 15,
+          "actualHash6": "fa35e1",
+          "actualCandidates0to1000": [
+            14
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 14,
+          "actualHash6": "bd307a",
+          "actualCandidates0to1000": [
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "day": 14,
+      "differentVillages": 39,
+      "samples": [
+        {
+          "name": "광산3",
+          "expectedCanonicalEcon": 15,
+          "actualHash6": "fa35e1",
+          "actualCandidates0to1000": [
+            14
+          ]
+        },
+        {
+          "name": "광산4",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        },
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 14,
+          "actualHash6": "bd307a",
+          "actualCandidates0to1000": [
+            13
+          ]
+        },
+        {
+          "name": "임업1",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "day": 15,
+      "differentVillages": 14,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 15,
+          "actualHash6": "fa35e1",
+          "actualCandidates0to1000": [
+            14
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 17,
+          "actualHash6": "1574bd",
+          "actualCandidates0to1000": [
+            16
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "day": 16,
+      "differentVillages": 35,
+      "samples": [
+        {
+          "name": "광산3",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        },
+        {
+          "name": "광산4",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 16,
+          "actualHash6": "f1abd6",
+          "actualCandidates0to1000": [
+            15
+          ]
+        },
+        {
+          "name": "임업1",
+          "expectedCanonicalEcon": 17,
+          "actualHash6": "1574bd",
+          "actualCandidates0to1000": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "day": 17,
+      "differentVillages": 20,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 17,
+          "actualHash6": "1574bd",
+          "actualCandidates0to1000": [
+            16
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 19,
+          "actualHash6": "9e6a55",
+          "actualCandidates0to1000": [
+            18
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 17,
+          "actualHash6": "1574bd",
+          "actualCandidates0to1000": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "day": 18,
+      "differentVillages": 36,
+      "samples": [
+        {
+          "name": "광산3",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "광산4",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 17,
+          "actualHash6": "1574bd",
+          "actualCandidates0to1000": [
+            16
+          ]
+        },
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 17,
+          "actualHash6": "1574bd",
+          "actualCandidates0to1000": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "day": 19,
+      "differentVillages": 18,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 19,
+          "actualHash6": "9e6a55",
+          "actualCandidates0to1000": [
+            18
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "어촌13",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "day": 20,
+      "differentVillages": 35,
+      "samples": [
+        {
+          "name": "광산3",
+          "expectedCanonicalEcon": 19,
+          "actualHash6": "9e6a55",
+          "actualCandidates0to1000": [
+            18
+          ]
+        },
+        {
+          "name": "광산4",
+          "expectedCanonicalEcon": 21,
+          "actualHash6": "91032a",
+          "actualCandidates0to1000": [
+            20
+          ]
+        },
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 18,
+          "actualHash6": "0716d9",
+          "actualCandidates0to1000": [
+            17
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 19,
+          "actualHash6": "9e6a55",
+          "actualCandidates0to1000": [
+            18
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 19,
+          "actualHash6": "9e6a55",
+          "actualCandidates0to1000": [
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "day": 21,
+      "differentVillages": 16,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 19,
+          "actualHash6": "9e6a55",
+          "actualCandidates0to1000": [
+            18
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "어촌13",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "day": 22,
+      "differentVillages": 28,
+      "samples": [
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 21,
+          "actualHash6": "91032a",
+          "actualCandidates0to1000": [
+            20
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "day": 23,
+      "differentVillages": 15,
+      "samples": [
+        {
+          "name": "광산6",
+          "expectedCanonicalEcon": 21,
+          "actualHash6": "91032a",
+          "actualCandidates0to1000": [
+            20
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 21,
+          "actualHash6": "91032a",
+          "actualCandidates0to1000": [
+            20
+          ]
+        },
+        {
+          "name": "농촌6",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "day": 24,
+      "differentVillages": 19,
+      "samples": [
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 25,
+          "actualHash6": "4d134b",
+          "actualCandidates0to1000": [
+            24
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "day": 25,
+      "differentVillages": 6,
+      "samples": [
+        {
+          "name": "농촌9",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "농촌10",
+          "expectedCanonicalEcon": 20,
+          "actualHash6": "b3f0c7",
+          "actualCandidates0to1000": [
+            19
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "농촌12",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "농촌16",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "day": 26,
+      "differentVillages": 13,
+      "samples": [
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 21,
+          "actualHash6": "91032a",
+          "actualCandidates0to1000": [
+            20
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "임업3",
+          "expectedCanonicalEcon": 25,
+          "actualHash6": "4d134b",
+          "actualCandidates0to1000": [
+            24
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "day": 27,
+      "differentVillages": 7,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌17",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "day": 28,
+      "differentVillages": 12,
+      "samples": [
+        {
+          "name": "임업3",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "임업5",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 25,
+          "actualHash6": "4d134b",
+          "actualCandidates0to1000": [
+            24
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "day": 29,
+      "differentVillages": 6,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌16",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌17",
+          "expectedCanonicalEcon": 25,
+          "actualHash6": "4d134b",
+          "actualCandidates0to1000": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "day": 30,
+      "differentVillages": 11,
+      "samples": [
+        {
+          "name": "광산4",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "day": 31,
+      "differentVillages": 5,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "농촌16",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "day": 32,
+      "differentVillages": 11,
+      "samples": [
+        {
+          "name": "광산5",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 28,
+          "actualHash6": "bc33ea",
+          "actualCandidates0to1000": [
+            27
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 28,
+          "actualHash6": "bc33ea",
+          "actualCandidates0to1000": [
+            27
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "day": 33,
+      "differentVillages": 6,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "농촌16",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "농촌17",
+          "expectedCanonicalEcon": 28,
+          "actualHash6": "bc33ea",
+          "actualCandidates0to1000": [
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "day": 34,
+      "differentVillages": 7,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 31,
+          "actualHash6": "22d200",
+          "actualCandidates0to1000": [
+            30
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "어촌11",
+          "expectedCanonicalEcon": 28,
+          "actualHash6": "bc33ea",
+          "actualCandidates0to1000": [
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "day": 35,
+      "differentVillages": 8,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 32,
+          "actualHash6": "22d200",
+          "actualCandidates0to1000": [
+            30
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "day": 36,
+      "differentVillages": 16,
+      "samples": [
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 32,
+          "actualHash6": "632667",
+          "actualCandidates0to1000": [
+            31
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 32,
+          "actualHash6": "632667",
+          "actualCandidates0to1000": [
+            31
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "day": 37,
+      "differentVillages": 6,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 32,
+          "actualHash6": "632667",
+          "actualCandidates0to1000": [
+            31
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        },
+        {
+          "name": "농촌12",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "농촌16",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "day": 38,
+      "differentVillages": 15,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        },
+        {
+          "name": "임업3",
+          "expectedCanonicalEcon": 28,
+          "actualHash6": "bc33ea",
+          "actualCandidates0to1000": [
+            27
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 35,
+          "actualHash6": "f1f836",
+          "actualCandidates0to1000": [
+            34
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 33,
+          "actualHash6": "cb4e52",
+          "actualCandidates0to1000": [
+            32
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "day": 39,
+      "differentVillages": 7,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 36,
+          "actualHash6": "972a67",
+          "actualCandidates0to1000": [
+            35
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 33,
+          "actualHash6": "cb4e52",
+          "actualCandidates0to1000": [
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "day": 40,
+      "differentVillages": 17,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 36,
+          "actualHash6": "972a67",
+          "actualCandidates0to1000": [
+            35
+          ]
+        },
+        {
+          "name": "임업1",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 35,
+          "actualHash6": "f1f836",
+          "actualCandidates0to1000": [
+            34
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 37,
+          "actualHash6": "fc074d",
+          "actualCandidates0to1000": [
+            36
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 35,
+          "actualHash6": "f1f836",
+          "actualCandidates0to1000": [
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "day": 41,
+      "differentVillages": 7,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 36,
+          "actualHash6": "972a67",
+          "actualCandidates0to1000": [
+            35
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 32,
+          "actualHash6": "632667",
+          "actualCandidates0to1000": [
+            31
+          ]
+        },
+        {
+          "name": "농촌7",
+          "expectedCanonicalEcon": 21,
+          "actualHash6": "91032a",
+          "actualCandidates0to1000": [
+            20
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 38,
+          "actualHash6": "cb7a1d",
+          "actualCandidates0to1000": [
+            37
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "day": 42,
+      "differentVillages": 15,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 38,
+          "actualHash6": "cb7a1d",
+          "actualCandidates0to1000": [
+            37
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 37,
+          "actualHash6": "fc074d",
+          "actualCandidates0to1000": [
+            36
+          ]
+        },
+        {
+          "name": "임업3",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 39,
+          "actualHash6": "5b384c",
+          "actualCandidates0to1000": [
+            38
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 37,
+          "actualHash6": "fc074d",
+          "actualCandidates0to1000": [
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "day": 43,
+      "differentVillages": 6,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 38,
+          "actualHash6": "cb7a1d",
+          "actualCandidates0to1000": [
+            37
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 33,
+          "actualHash6": "cb4e52",
+          "actualCandidates0to1000": [
+            32
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 40,
+          "actualHash6": "ca3512",
+          "actualCandidates0to1000": [
+            39
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 36,
+          "actualHash6": "972a67",
+          "actualCandidates0to1000": [
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "day": 44,
+      "differentVillages": 13,
+      "samples": [
+        {
+          "name": "어촌1",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 40,
+          "actualHash6": "ca3512",
+          "actualCandidates0to1000": [
+            39
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 40,
+          "actualHash6": "5b384c",
+          "actualCandidates0to1000": [
+            38
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 41,
+          "actualHash6": "af3e13",
+          "actualCandidates0to1000": [
+            40
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 39,
+          "actualHash6": "5b384c",
+          "actualCandidates0to1000": [
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "day": 45,
+      "differentVillages": 4,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 25,
+          "actualHash6": "4d134b",
+          "actualCandidates0to1000": [
+            24
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 34,
+          "actualHash6": "b6692e",
+          "actualCandidates0to1000": [
+            33
+          ]
+        },
+        {
+          "name": "농촌6",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 41,
+          "actualHash6": "af3e13",
+          "actualCandidates0to1000": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "day": 46,
+      "differentVillages": 16,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 42,
+          "actualHash6": "761f22",
+          "actualCandidates0to1000": [
+            41
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 41,
+          "actualHash6": "af3e13",
+          "actualCandidates0to1000": [
+            40
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "임업5",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 44,
+          "actualHash6": "92cfce",
+          "actualCandidates0to1000": [
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "day": 47,
+      "differentVillages": 7,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 41,
+          "actualHash6": "af3e13",
+          "actualCandidates0to1000": [
+            40
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 36,
+          "actualHash6": "972a67",
+          "actualCandidates0to1000": [
+            35
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 36,
+          "actualHash6": "972a67",
+          "actualCandidates0to1000": [
+            35
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 44,
+          "actualHash6": "0286dd",
+          "actualCandidates0to1000": [
+            43
+          ]
+        }
+      ]
+    },
+    {
+      "day": 48,
+      "differentVillages": 14,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 45,
+          "actualHash6": "98fbc4",
+          "actualCandidates0to1000": [
+            44
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 43,
+          "actualHash6": "92cfce",
+          "actualCandidates0to1000": [
+            42
+          ]
+        },
+        {
+          "name": "임업3",
+          "expectedCanonicalEcon": 30,
+          "actualHash6": "7719a1",
+          "actualCandidates0to1000": [
+            29
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 46,
+          "actualHash6": "fb6443",
+          "actualCandidates0to1000": [
+            45
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 44,
+          "actualHash6": "0286dd",
+          "actualCandidates0to1000": [
+            43
+          ]
+        }
+      ]
+    },
+    {
+      "day": 49,
+      "differentVillages": 8,
+      "samples": [
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 28,
+          "actualHash6": "bc33ea",
+          "actualCandidates0to1000": [
+            27
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 42,
+          "actualHash6": "761f22",
+          "actualCandidates0to1000": [
+            41
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 38,
+          "actualHash6": "cb7a1d",
+          "actualCandidates0to1000": [
+            37
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 38,
+          "actualHash6": "cb7a1d",
+          "actualCandidates0to1000": [
+            37
+          ]
+        },
+        {
+          "name": "농촌6",
+          "expectedCanonicalEcon": 25,
+          "actualHash6": "4d134b",
+          "actualCandidates0to1000": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "day": 50,
+      "differentVillages": 13,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 47,
+          "actualHash6": "fe2ef4",
+          "actualCandidates0to1000": [
+            46
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 48,
+          "actualHash6": "827bfc",
+          "actualCandidates0to1000": [
+            47
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 45,
+          "actualHash6": "98fbc4",
+          "actualCandidates0to1000": [
+            44
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 48,
+          "actualHash6": "fe2ef4",
+          "actualCandidates0to1000": [
+            46
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 43,
+          "actualHash6": "92cfce",
+          "actualCandidates0to1000": [
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "day": 51,
+      "differentVillages": 5,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 44,
+          "actualHash6": "0286dd",
+          "actualCandidates0to1000": [
+            43
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 41,
+          "actualHash6": "ca3512",
+          "actualCandidates0to1000": [
+            39
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 40,
+          "actualHash6": "ca3512",
+          "actualCandidates0to1000": [
+            39
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 49,
+          "actualHash6": "64e095",
+          "actualCandidates0to1000": [
+            48
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 41,
+          "actualHash6": "af3e13",
+          "actualCandidates0to1000": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "day": 52,
+      "differentVillages": 14,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 50,
+          "actualHash6": "2e01e1",
+          "actualCandidates0to1000": [
+            49
+          ]
+        },
+        {
+          "name": "임업1",
+          "expectedCanonicalEcon": 27,
+          "actualHash6": "887309",
+          "actualCandidates0to1000": [
+            26
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 45,
+          "actualHash6": "98fbc4",
+          "actualCandidates0to1000": [
+            44
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 51,
+          "actualHash6": "2e01e1",
+          "actualCandidates0to1000": [
+            49
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 48,
+          "actualHash6": "827bfc",
+          "actualCandidates0to1000": [
+            47
+          ]
+        }
+      ]
+    },
+    {
+      "day": 53,
+      "differentVillages": 5,
+      "samples": [
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 45,
+          "actualHash6": "98fbc4",
+          "actualCandidates0to1000": [
+            44
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 43,
+          "actualHash6": "92cfce",
+          "actualCandidates0to1000": [
+            42
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 42,
+          "actualHash6": "761f22",
+          "actualCandidates0to1000": [
+            41
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 44,
+          "actualHash6": "92cfce",
+          "actualCandidates0to1000": [
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "day": 54,
+      "differentVillages": 14,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 53,
+          "actualHash6": "a93349",
+          "actualCandidates0to1000": [
+            52
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 46,
+          "actualHash6": "fb6443",
+          "actualCandidates0to1000": [
+            45
+          ]
+        },
+        {
+          "name": "농촌1",
+          "expectedCanonicalEcon": 29,
+          "actualHash6": "0a57cb",
+          "actualCandidates0to1000": [
+            28
+          ]
+        },
+        {
+          "name": "임업4",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 54,
+          "actualHash6": "a93349",
+          "actualCandidates0to1000": [
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "day": 55,
+      "differentVillages": 7,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 46,
+          "actualHash6": "fb6443",
+          "actualCandidates0to1000": [
+            45
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 45,
+          "actualHash6": "98fbc4",
+          "actualCandidates0to1000": [
+            44
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 43,
+          "actualHash6": "92cfce",
+          "actualCandidates0to1000": [
+            42
+          ]
+        },
+        {
+          "name": "농촌7",
+          "expectedCanonicalEcon": 23,
+          "actualHash6": "12c6fc",
+          "actualCandidates0to1000": [
+            22
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 53,
+          "actualHash6": "b7eb6c",
+          "actualCandidates0to1000": [
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "day": 56,
+      "differentVillages": 13,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 56,
+          "actualHash6": "8effee",
+          "actualCandidates0to1000": [
+            55
+          ]
+        },
+        {
+          "name": "임업3",
+          "expectedCanonicalEcon": 31,
+          "actualHash6": "22d200",
+          "actualCandidates0to1000": [
+            30
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 57,
+          "actualHash6": "8effee",
+          "actualCandidates0to1000": [
+            55
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 54,
+          "actualHash6": "a93349",
+          "actualCandidates0to1000": [
+            52
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 56,
+          "actualHash6": "8effee",
+          "actualCandidates0to1000": [
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "day": 57,
+      "differentVillages": 6,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 49,
+          "actualHash6": "64e095",
+          "actualCandidates0to1000": [
+            48
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 47,
+          "actualHash6": "fb6443",
+          "actualCandidates0to1000": [
+            45
+          ]
+        },
+        {
+          "name": "농촌6",
+          "expectedCanonicalEcon": 26,
+          "actualHash6": "f6e112",
+          "actualCandidates0to1000": [
+            25
+          ]
+        },
+        {
+          "name": "농촌8",
+          "expectedCanonicalEcon": 56,
+          "actualHash6": "80e28a",
+          "actualCandidates0to1000": [
+            54
+          ]
+        },
+        {
+          "name": "농촌11",
+          "expectedCanonicalEcon": 49,
+          "actualHash6": "827bfc",
+          "actualCandidates0to1000": [
+            47
+          ]
+        }
+      ]
+    },
+    {
+      "day": 58,
+      "differentVillages": 15,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 59,
+          "actualHash6": "667be5",
+          "actualCandidates0to1000": [
+            58
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 50,
+          "actualHash6": "64e095",
+          "actualCandidates0to1000": [
+            48
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 60,
+          "actualHash6": "667be5",
+          "actualCandidates0to1000": [
+            58
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 57,
+          "actualHash6": "8effee",
+          "actualCandidates0to1000": [
+            55
+          ]
+        },
+        {
+          "name": "농촌2",
+          "expectedCanonicalEcon": 60,
+          "actualHash6": "667be5",
+          "actualCandidates0to1000": [
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "day": 59,
+      "differentVillages": 10,
+      "samples": [
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 50,
+          "actualHash6": "2e01e1",
+          "actualCandidates0to1000": [
+            49
+          ]
+        },
+        {
+          "name": "어촌5",
+          "expectedCanonicalEcon": 49,
+          "actualHash6": "64e095",
+          "actualCandidates0to1000": [
+            48
+          ]
+        },
+        {
+          "name": "어촌8",
+          "expectedCanonicalEcon": 46,
+          "actualHash6": "98fbc4",
+          "actualCandidates0to1000": [
+            44
+          ]
+        },
+        {
+          "name": "어촌13",
+          "expectedCanonicalEcon": 22,
+          "actualHash6": "472b07",
+          "actualCandidates0to1000": [
+            21
+          ]
+        },
+        {
+          "name": "농촌7",
+          "expectedCanonicalEcon": 24,
+          "actualHash6": "d435a6",
+          "actualCandidates0to1000": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "day": 60,
+      "differentVillages": 16,
+      "samples": [
+        {
+          "name": "어촌2",
+          "expectedCanonicalEcon": 63,
+          "actualHash6": "6c1e67",
+          "actualCandidates0to1000": [
+            61
+          ]
+        },
+        {
+          "name": "임업2",
+          "expectedCanonicalEcon": 53,
+          "actualHash6": "b7eb6c",
+          "actualCandidates0to1000": [
+            51
+          ]
+        },
+        {
+          "name": "어촌3",
+          "expectedCanonicalEcon": 63,
+          "actualHash6": "511a41",
+          "actualCandidates0to1000": [
+            62
+          ]
+        },
+        {
+          "name": "임업6",
+          "expectedCanonicalEcon": 60,
+          "actualHash6": "667be5",
+          "actualCandidates0to1000": [
+            58
+          ]
+        },
+        {
+          "name": "농촌4",
+          "expectedCanonicalEcon": 51,
+          "actualHash6": "e1822d",
+          "actualCandidates0to1000": [
+            50
+          ]
+        }
+      ]
+    }
+  ],
+  "interpretation": "Current per-frame finally is reached after in-frame ledger observer; no comparison was changed."
+}
