@@ -26,10 +26,12 @@ function cycle(source,bait){
  const M=H.loadV(null,null);active=null;
  const econs=saved.map(s=>M.V.__p3Bind({}).restoreEcon(s,M.econ));
  const target=H.world(M,econs);
+ const diceBefore=J(M.econ.rngState());
  H.quiet(()=>M.V.__h1587.boot());
  H.quiet(()=>M.V.__labProbe._t740Probe.restore());
  H.quiet(()=>M.V.__h1587.restore());
- return {target,hits,M};
+ M.V.__h1587.seedBoot();
+ return {target,hits,M,noDraw:diceBefore===J(M.econ.rngState())};
 }
 function fixture(){
  const M=H.loadV(null,null),T=H.world(M);
@@ -38,6 +40,9 @@ function fixture(){
  const from=T.vils[0],to=T.vils[1],pid=from.npcPids.shift(),person=from.econ.npcs.shift();
  to.econ.npcs.push(person);T.H.state.bodyExits.set(pid,{pid,t765:1});
  if(!T.H._t765Join(pid,to,person))throw Error('arrival premise failed');
+ M.V.__h1587.seedBoot();
+ for(const p of T.players.values())p._hd=Number(p.pid.slice(1))+17;
+ for(const v of T.vils)v._t724R={day:399,ids:v.npcPids.slice(0,2)};
  for(const p of T.players.values())p.inventory={barley:Number(p.pid.slice(1))+1};
  return T;
 }
@@ -51,6 +56,10 @@ function checks(bait){
   for(const T of [a,b,c])for(const v of T.vils)T.H.syncVillagePop(v,2);
   pass.push(['nextDay',J(signature(a))===J(signature(b))&&J(signature(a))===J(signature(c))]);
   pass.push(['bootPop',b.vils.every(v=>v.pop===v.econ.npcs.length)]);
+  pass.push(['mapOrder',J([...a.players.keys()])===J([...b.players.keys()])]);
+  const diceSig=T=>[...T.players.values()].map(p=>[p.pid,p._sh,p._hd]);
+  pass.push(['savedSeedState',r.noDraw&&J(diceSig(a))===J(diceSig(b))]);
+  pass.push(['teamCache',J(a.vils.map(v=>v._t724R))===J(b.vils.map(v=>v._t724R))]);
   // Actual public frame door and its early-return contract: recount also runs
   // when shutdown has frozen the simulation. It never advances the world.
   const day=b.H.state.world.day;
@@ -93,12 +102,39 @@ function siteChecks(){
  db.close();return L;
 }
 
+function rebuildChecks(){
+ const file=path.join(__dirname,'../server/zone-local-db.js');
+ const old=process.env.DB_PATH;process.env.DB_PATH=':memory:';delete require.cache[require.resolve(file)];
+ let db;try{db=require(file);}finally{if(old==null)delete process.env.DB_PATH;else process.env.DB_PATH=old;}
+ const B=(side,floor,x=32,owner='npc_simvil_1',hp=7)=>({type:'wall',owner_id:owner,owner_name:'v',x,y:64,data:J({side,floor,hut:[0,0,4,4],hp})});
+ const a=db.insertBuilding(B('N',0)),b=db.insertBuilding(B('E',0)),c=db.insertBuilding(B('N',1)),player=db.insertBuilding(B('N',0,32,'human')),orphan=db.insertBuilding(B('N',0,320));
+ const seq=()=>db.db.prepare("SELECT seq FROM sqlite_sequence WHERE name='buildings'").get().seq;
+ const publicId=db.insertBuilding({type:'chest',owner_id:'public',owner_name:'public',x:96,y:96,data:J({wood:7,floor:0})});
+ const other=db.insertBuilding({type:'chest',owner_id:'human',owner_name:'human',x:96,y:96,data:J({wood:9,floor:0})});
+ const before=seq(),{beginNpcRebuild}=require('../server/village-site-rows'),boot=beginNpcRebuild(db);
+ const rb=db.insertBuilding(B('E',0)),ra=db.insertBuilding(B('N',0,32,'npc_simvil_1',100)),rc=db.insertBuilding(B('N',1));
+ const sameSeq=seq()===before;
+ const fresh=db.insertBuilding(B('N',2));
+ db.db.prepare("DELETE FROM buildings WHERE type='chest' AND owner_id='public'").run();
+ const resetId=db.insertBuilding({type:'chest',owner_id:'public',owner_name:'public',x:96,y:96,data:J({wood:50,floor:0})});
+ const stat=boot.finish();
+ const live=db.insertBuilding(B('N',0,320));
+ const row=db.db.prepare('SELECT data FROM buildings WHERE id=?').get(ra);
+ const L=[['rebuildIdentity',rb===b&&ra===a&&rc===c&&sameSeq],['rebuildData',JSON.parse(row.data).hp===100],['rebuildFresh',fresh===before+1&&live===before+2&&live!==orphan],['rebuildPlayer',!!db.db.prepare('SELECT id FROM buildings WHERE id=?').get(player)],['rebuildPublic',resetId===publicId&&JSON.parse(db.db.prepare('SELECT data FROM buildings WHERE id=?').get(resetId).data).wood===50&&!!db.db.prepare('SELECT id FROM buildings WHERE id=?').get(other)],['rebuildCleared',stat.reused===4&&stat.fresh===1&&stat.unused===1]];
+ db.db.close();return L;
+}
+
 let pass=0,fail=0;const ok=(x,m)=>{x?pass++:fail++;console.log(`${x?'✓':'✗'} ${m}`);};
 console.log('=== T1587/T1608 nocap: local roster order, pid, body and cargo ===');
 try{for(const [k,v]of checks(null).pass)ok(v,k);}catch(e){ok(false,String(e.stack));}
 try{for(const [k,v]of siteChecks())ok(v,k);}catch(e){ok(false,String(e.stack));}
-for(const bait of Object.keys(mutations)){
- try{const r=checks(bait),red=r.pass.filter(x=>!x[1]).map(x=>x[0]);ok(r.hits===1&&J(red)===J(['roster','bodyCargo']),`bait ${bait}: one site; roster/bodyCargo red (${red})`);}
- catch(e){ok(false,`bait ${bait}: runtime failure ${e.message}`);}
+try{for(const [k,v]of rebuildChecks())ok(v,k);}catch(e){ok(false,String(e.stack));}
+function baitResult(bait){
+ try{const r=checks(bait),red=r.pass.filter(x=>!x[1]).map(x=>x[0]);return {ok:r.hits===1&&J(red)===J(['roster','bodyCargo']),detail:`${bait}: ${red}`};}
+ catch(e){return {ok:false,detail:`${bait}: runtime failure ${e.message}`};}
 }
+const baitIndex=baitResult('index');
+ok(baitIndex.ok,`미끼 index — 바꾼 자리 1곳; 명부/짐만 빨강 (${baitIndex.detail})`);
+const baitOrder=baitResult('order');
+ok(baitOrder.ok,`미끼 order — 바꾼 자리 1곳; 명부/짐만 빨강 (${baitOrder.detail})`);
 console.log(`=== ${pass}/${pass+fail} ===`);process.exitCode=fail?1:0;

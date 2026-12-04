@@ -4573,11 +4573,12 @@ function spawnNpc(opts = {}) {
 // 마을당 NPC 수 — 존 총량 나누기(옛 방식, 마을 늘리면 작아짐) → 마을당 고정 크기. 총량 = 마을수 × 이값.
 // dormant NPC는 spatial·이동·AI에서 스킵(active-only)이라 총 1000명도 안전 (근처 active만 비용).
 const NPC_PER_VILLAGE = ZONE.npcPerVillage || 12;
+let _t1608NpcRebuild = null;
 {
   try {
     const npcClaimRes = db.db.prepare("DELETE FROM claims WHERE owner_id LIKE 'npc_%'").run();
     if (npcClaimRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: NPC 사유지 ${npcClaimRes.changes}개`);
-    const npcBldRes = require('./village-site-rows').wipeNpcBuildings(db.db);
+    const npcBldRes = _t1608NpcRebuild = require('./village-site-rows').beginNpcRebuild(db);
     if (npcBldRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: NPC 건축물 ${npcBldRes.changes}개`);
     const dbgRes = db.db.prepare("DELETE FROM buildings WHERE owner_id = 'debug_test'").run();
     if (dbgRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: 디버그 wall ${dbgRes.changes}개`);
@@ -7636,6 +7637,13 @@ if (ZONE_ID === 'hanbando') {
   }
   console.log(`[${ZONE_ID}] 📦 디버그 public chest 3개 @ (5120,5120) 옆`);
 }
+// Village, bandit and the three public reset chests have been regenerated.
+// Discard unused identities before any live building can be created.
+if (_t1608NpcRebuild) {
+  const r = _t1608NpcRebuild.finish(); _t1608NpcRebuild = null;
+  console.log(`[${ZONE_ID}] [T1608] 정본 건물 id 잇기 ${r.reused} · 새 행 ${r.fresh} · 안 쓰인 옛 행 ${r.unused}`);
+}
+
 
 // ★[온보딩 v2] 도착 지점·대본 상태 — 정본은 `server/onboarding.js`. 여기서는 **이미 있는 것만 넘긴다**(사본 금지).
 Onboarding.init({ SimVillages, terrain: _terrain, ZONE, ZONE_ID, db: db.db, send, players, Events: require('./events'),
@@ -8799,6 +8807,7 @@ async function _acceptConnection(ws, req, C) {
   //   하네스가 '재료 있음/없음' 두 경로를 실제 서버에서 재현하기 위한 유일한 통로.
   const _testInv = {};
   if (process.env.ZONE_TEST_INV) for (const kv of process.env.ZONE_TEST_INV.split(',')) { const [k, v] = kv.split(':'); if (k && +v > 0) _testInv[k.trim()] = +v; }
+  let _t1608ResumeXY = false;
   let playerId, name, sx, sy, ivx = 0, ivy = 0, inventory = { wood: 0, stone: 0, ..._testInv }, color = '#5a9ae0';
   let equipped = null;
   // ★★[T873] 몸 복원 버퍼 **하나** — `parseBody` 의 꼴 그대로(도구 · 1번 슬롯 · 장비 · 슬롯 · 숙련 · 제작이력 · 원석장부 · 이월 · 어획 · 신체 · kg원장 ·
@@ -9052,8 +9061,8 @@ async function _acceptConnection(ws, req, C) {
       //  3) 외 → 폴백(등록 계정은 zone center · 게스트는 마을광장 — 각자 종전 그대로)
       const p = acct;
       const _fbMain = ZONE.mainSquare || { x: ZONE.zoneWidth / 2, y: ZONE.zoneHeight / 2 };
-      if (p.last_zone === ZONE_ID && typeof p.last_x === 'number' && typeof p.last_y === 'number') {
-        sx = p.last_x; sy = p.last_y;
+      if (p.last_zone === ZONE_ID && Number.isFinite(p.last_x) && Number.isFinite(p.last_y)) {
+        sx = p.last_x; sy = p.last_y; _t1608ResumeXY = true;
       } else if (p.home_zone === ZONE_ID && typeof p.home_x === 'number' && typeof p.home_y === 'number') {
         sx = p.home_x; sy = p.home_y;
       } else if (inUsername && inPassword) {
@@ -9111,7 +9120,7 @@ async function _acceptConnection(ws, req, C) {
     //   ★[T203] 다섯째 인자 = **세계를 본 적이 있는 날**(T7 정본 · 이 접속이 복원한 그 값).
     //     좌표만으로는 등록 계정의 생애 첫 접속이 '이어하기'로 분류된다(T199 §0-ⓐ #4·#5).
     const _onbArr = Onboarding.arriveFor(url.searchParams.get('start_vid'), acct, ZONE_ID, playerId, _B.lastSeenDay);
-    if (_onbArr) { sx = _onbArr.x; sy = _onbArr.y; const _g = Onboarding.startGauges(); initHunger = _g.hunger; initThirst = _g.thirst; }
+    if (_onbArr) { _t1608ResumeXY = false; sx = _onbArr.x; sy = _onbArr.y; const _g = Onboarding.startGauges(); initHunger = _g.hunger; initThirst = _g.thirst; }
     if (_onbArr) _t529Vid = _onbArr.vid;
     // ★★[T520] 손잡이 `T520_ARRIVE_INDOOR`(기본 끔 · 부를 때 읽는다) — 켜면 도착은 그 마을 **공용 쉼터 안**(문간 안쪽 한 칸)이다.
     //   자리는 죽음 캐논의 "마을 쉼터 문간"이 쓰는 **그 함수**(`SimVillages.shelterOf`)가 낸다 — 새 규약 0 · 좌표를 짓지 않는다.
@@ -9122,8 +9131,10 @@ async function _acceptConnection(ws, req, C) {
     }
     // Phase 5-G: spawn 좌표를 cell center에 정확히 snap (시각 NE 16px 치우침 fix)
     // cell center = cellTile * 32 + 16. 모든 entity가 cell 격자에 align되어 보임.
-    sx = Math.floor(sx / 32) * 32 + 16;
-    sy = Math.floor(sy / 32) * 32 + 16;
+    if (!_t1608ResumeXY) {
+      sx = Math.floor(sx / 32) * 32 + 16;
+      sy = Math.floor(sy / 32) * 32 + 16;
+    }
   }
 
   // ★[T47 · N.8 수리] `ZONE_TEST_INV` 가 **central 이 살아 있으면 무력화**되던 것.

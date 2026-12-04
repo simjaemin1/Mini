@@ -20761,13 +20761,19 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 1.6,
+     "secs": 0.6,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.8,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
      "green": true,
      "fails": []
     },
@@ -20779,20 +20785,14 @@
     },
     {
      "rc": 0,
-     "secs": 0.8,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.8,
+     "secs": 0.6,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 1.6,
+   "maxSec": 0.7,
    "same5": true,
    "core": true,
    "why": "core"

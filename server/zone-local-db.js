@@ -197,13 +197,16 @@ const stmtGetBuildingsInRect = db.prepare(
 const stmtInsertBuilding = db.prepare(
   'INSERT INTO buildings (type, owner_id, owner_name, x, y, data, created_at, village_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
 );
+const stmtInsertBuildingId = db.prepare('INSERT INTO buildings (id, type, owner_id, owner_name, x, y, data, created_at, village_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const stmtUpdateBuildingData = db.prepare('UPDATE buildings SET data = ? WHERE id = ?');
 const stmtDeleteBuilding = db.prepare('DELETE FROM buildings WHERE id = ?');
 
 function getBuildings() { return stmtGetBuildings.all(); }
 function getBuildingsInRect(x0, y0, x1, y1) { return stmtGetBuildingsInRect.all(x0, x1, y0, y1); }
-function insertBuilding(b) {
-  const result = stmtInsertBuilding.run(b.type, b.owner_id, b.owner_name, b.x, b.y, b.data || null, Date.now(), b.village_id != null ? b.village_id : null);
+function insertBuilding(b, id) {
+  if (id != null && !Number.isSafeInteger(id)) throw new Error('building id must be a safe integer');
+  const args = [b.type, b.owner_id, b.owner_name, b.x, b.y, b.data || null, Date.now(), b.village_id != null ? b.village_id : null];
+  const result = id == null ? stmtInsertBuilding.run(...args) : stmtInsertBuildingId.run(id, ...args);
   return result.lastInsertRowid;
 }
 function updateBuildingData(id, dataJson) { stmtUpdateBuildingData.run(dataJson, id); }

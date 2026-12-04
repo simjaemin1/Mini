@@ -1686,7 +1686,7 @@ function _t1340UnpackObj(obj, o, C) {
 const _T1340_BODY_DENY = new Set(['ws', 'pid', '_bag', '_lots', 'x', 'y', '_lifeTask']);
 //   서버 마을: 재기동이 잃는다고 잰 칸(보고 T1340 §1 표 — 부팅이 DB 행에서 다시 세우는 칸은 싣지 않는다)
 const _T1340_VKEYS = ['_otIdx', '_otIdxDay',   // ★[T1382] 기타직 순번 그날 캐시(pid 열쇠 — 마을 몸 pid 가 같게 되살아난 뒤라야 뜻이 같다)
-  '_frontDay', '_gameScan', '_jobSites', '_oreCells', '_oreScan', '_t449', '_t569R', '_t569RN', '_t724CutLast', '_t719N', '_farmArr', '_frontier', '_t427R', '_t325Trees',
+  '_frontDay', '_gameScan', '_jobSites', '_oreCells', '_oreScan', '_t449', '_t569R', '_t569RN', '_t724CutLast', '_t724R', '_t719N', '_farmArr', '_frontier', '_t427R', '_t325Trees',
   '_ditchSet', '_claim', '_clearCrew', '_buildCrew', '_psiteCrew', '_cropClaim', '_t731Day', '_t1302Crew',
   //   몸 세계 판(T1302 켬 · 나무꾼 몸)에서 더 잰 칸 — 영토 일감 줄(진척 `workMs` · 놓인 말뚝) · 그 계측 · 나무 훑기 · 숲 재생 셈 · 땅 쓰임 기억 · 잔가지 · 짐 넘친 몫
   '_t1207', '_t1207Pend', '_t1207Sum', '_t325Dbg', '_t325PreWalked', '_t341Back', '_t341Grow', '_t341K', '_t341KAt', '_t341R', '_t341WBar', '_t398Box', '_t398C', '_t743G',
@@ -2154,6 +2154,7 @@ function _t1382PreSpawn() {
     const stood = new Set(vil.npcPids);
     if (B && Array.isArray(B.rows) && B.rows.length && stood.size === B.rows.length && B.rows.every((r) => r && stood.has(r.$p))) {
       vil.npcPids.splice(0, vil.npcPids.length, ...B.rows.map((r) => r.$p));
+      if (T822_BODY_SEED) _t822Rekey(vil, 0);   // slot-derived seed first; exact saved RNG state is restored below
       _t1587Kept.add(vil);
     }
   }

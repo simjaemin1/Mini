@@ -1,0 +1,3 @@
+scripts/test-guest-rejoin.js:136:    return (typeof p.last_x === 'number') ? { x: p.last_x, y: p.last_y, zone: p.last_zone } : null;
+scripts/test-resource-index.js:96:      const sx = Math.floor((a * CS + (t * 97) % CS) / 32), sy = Math.floor((b * CS + (t * 137) % CS) / 32);
+scripts/test-save-periodic.js:93:    return (typeof p.last_x === 'number') ? { x: p.last_x, y: p.last_y } : null;

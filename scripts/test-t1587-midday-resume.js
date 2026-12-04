@@ -48,7 +48,7 @@ Module.prototype._compile = function (content, filename) {
     if (i < 0 || j < 0 || content.indexOf(S2_BEG, i + 1) >= 0) { sites.err = 'Stage 2 조각 자리 없음'; }
     else {
       const frag = content.slice(i, j + S2_END.length);
-      content += `\n;module.exports.__h1587 = { boot: function () { const ZONE_ID = 'h1587'; ${frag}; return npcTotal; }, kept: _t1587Kept, restore: _t747Restore };\n`;
+      content += `\n;module.exports.__h1587 = { boot: function () { const ZONE_ID = 'h1587'; ${frag}; return npcTotal; }, kept: _t1587Kept, restore: _t747Restore, seedBoot: _t833Boot };\n`;
     }
   }
   if (filename === ONB && ACTIVE === 'noSaved') { const b = BAITS.noSaved, n = content.split(b.at[0]).length - 1; sites.n += n; if (n !== 1) sites.err = '미끼 자리 ' + n + '번'; content = content.replace(b.at[0], b.at[1]); }

@@ -1,0 +1,13 @@
+2026-12-04T02:45:35Z
+    PID    PPID    PGID STAT   RSS %CPU COMMAND
+  56274   56261   56254 RNl  1011444 115 /workspace/scratch/node-v22.23.4-linux-x64/bin/node -r /workspace/Mini-T1531/scripts/t577-server-hook.js /workspace/Mini-T1531/server/zone.js
+  56275   56260   56255 RNl  968728 115 /workspace/scratch/node-v22.23.4-linux-x64/bin/node -r /workspace/Mini-T1531/scripts/t577-server-hook.js /workspace/Mini-T1531/server/zone.js
+  56354   56353   56353 Rl   177684 95.6 node scripts/test-downed.js
+  56343   56340   56340 Rl   126328 128 node scripts/test-harness-lint.js
+  56261   56257   56254 SNl  59260  0.3 node scripts/t1308-long-run.js 66 1020 --every 66 --dir /workspace/scratch/t1608-final66/runs/u --tag u
+  56260   56256   56255 SNl  58884  0.3 node scripts/t1308-long-run.js 66 1020 --cuts 45 --dir /workspace/scratch/t1608-final66/runs/d45 --tag d45
+    195     162     122 Sl   41816  0.0 dockerd --rootless --host=unix:///run/codex-docker/docker.sock --group=agent --exec-opt native.cgroupdriver=cgroupfs --pidfile=/run/codex-docker/daemon/dockerd.pid --storage-driver=vfs --data-root=/home/dockerd/.local/share/docker --exec-root=/run/codex-docker/daemon/exec-BJ2QAK/docker
+   9432       0    9432 Ssl  36608  0.0 /opt/codex/bin/codex exec-server --remote https://codex-cloud-environments.chatgpt.com/api --environment-id ccarenv_b64_Y2NhcmVudl9kODE0NzJhMmUxOWM4MWMyOGY0NjM0YzEyOTY0ZGM5Ng --linux-sandbox-pid-namespace=inherit
+5528276992
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   28G  1.9G  94% /

@@ -1,0 +1,20 @@
+2026-12-04T02:41:58Z
+v22.23.4
+f9af851c98b5aeb30ad0007c2f44de88bb6284e031fd7c1e052b58d6ba29bfc0  server/villages.js
+fbdb99250f159386138ee06c21fe21a8fb7f1cdbb8e79644fb68ddff2cc0dce3  server/zone.js
+401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81  server/zone-local-db.js
+437a3935982714332a67ee5af59ee343fdb313789ef1d396ad4a221ebca2a7a2  server/village-site-rows.js
+2026-12-04T02:49:29Z
+f9af851c98b5aeb30ad0007c2f44de88bb6284e031fd7c1e052b58d6ba29bfc0  server/villages.js
+fbdb99250f159386138ee06c21fe21a8fb7f1cdbb8e79644fb68ddff2cc0dce3  server/zone.js
+401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81  server/zone-local-db.js
+437a3935982714332a67ee5af59ee343fdb313789ef1d396ad4a221ebca2a7a2  server/village-site-rows.js
+u_rc=0
+d45_rc=0
+
+u audit [{"stage": "boot", "resumed": false, "day": 0, "frames": 0, "bad": 0, "issues": []}, {"stage": "exit", "resumed": false, "day": 66, "frames": 493, "bad": 15, "issues": [[9, "pop", 69, 71], [11, "pop", 73, 75], [17, "pop", 62, 64], [18, "pop", 61, 62], [20, "pop", 41, 42], [21, "pop", 49, 50], [23, "pop", 60, 61], [25, "pop", 33, 34], [29, "pop", 63, 65], [31, "pop", 42, 43], [37, "pop", 43, 44], [46, "pop", 51, 52], [48, "pop", 45, 46], [50, "pop", 54, 56], [51, "pop", 58, 59]]}]
+
+d45 audit [{"stage": "boot", "resumed": false, "day": 0, "frames": 0, "bad": 0, "issues": []}, {"stage": "pre-shutdown", "resumed": false, "day": 45, "frames": 337, "bad": 0, "issues": []}, {"stage": "exit", "resumed": false, "day": 45, "frames": 343, "bad": 0, "issues": []}, {"stage": "boot", "resumed": true, "day": 45, "frames": 0, "bad": 0, "issues": []}, {"stage": "exit", "resumed": true, "day": 66, "frames": 156, "bad": 15, "issues": [[9, "pop", 69, 71], [11, "pop", 73, 75], [17, "pop", 62, 64], [18, "pop", 61, 62], [20, "pop", 41, 42], [21, "pop", 49, 50], [23, "pop", 60, 61], [25, "pop", 33, 34], [29, "pop", 63, 65], [31, "pop", 42, 43], [37, "pop", 43, 44], [46, "pop", 51, 52], [48, "pop", 45, 46], [50, "pop", 54, 56], [51, "pop", 58, 59]]}]
+D45 bodyGraph SHA256 e45418836827f5003fc7e8aa45939a253562f7556626115e025668194d11238f count 1608
+[hanbando] 🏘️ [T1382] 마을 몸 저장 pid 로 — 마을 51 · 몸 1452(pid 같음 1452) · 건넘 0 · 몸 번호 3249
+[hanbando] [T1608] 정본 건물 id 잇기 17183 · 새 행 0 · 안 쓰인 옛 행 0

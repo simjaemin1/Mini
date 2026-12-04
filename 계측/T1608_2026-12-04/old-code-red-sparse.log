@@ -1,0 +1,47 @@
+=== T1587/T1608 nocap: local roster order, pid, body and cargo ===
+✗ roster
+✗ bodyCargo
+✗ twice
+✗ nextDay
+✗ bootPop
+✗ mapOrder
+✗ savedSeedState
+✗ teamCache
+✗ frameDerived
+✗ Error: Cannot find module '../server/village-site-rows'
+Require stack:
+- /workspace/scratch/t1608-old-code/scripts/test-t1587-nocap-resume.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at siteChecks (/workspace/scratch/t1608-old-code/scripts/test-t1587-nocap-resume.js:75:65)
+    at Object.<anonymous> (/workspace/scratch/t1608-old-code/scripts/test-t1587-nocap-resume.js:130:23)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1781:14)
+[hanbando/db] buildings.village_id 컬럼 추가됨 (§4-4 Stage 4A)
+[hanbando/db] 로컬 zone DB 준비됨: :memory:
+✗ Error: Cannot find module '../server/village-site-rows'
+Require stack:
+- /workspace/scratch/t1608-old-code/scripts/test-t1587-nocap-resume.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at rebuildChecks (/workspace/scratch/t1608-old-code/scripts/test-t1587-nocap-resume.js:114:39)
+    at Object.<anonymous> (/workspace/scratch/t1608-old-code/scripts/test-t1587-nocap-resume.js:131:23)
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1781:14)
+✗ 미끼 index — 바꾼 자리 1곳; 명부/짐만 빨강 (index: runtime failure bait site count 0)
+✗ 미끼 order — 바꾼 자리 1곳; 명부/짐만 빨강 (order: runtime failure bait site count 0)
+=== 0/13 ===
+(node:56629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
