@@ -4,9 +4,9 @@
  "arm": "on",
  "env": {},
  "kbps": 42.5,
- "at": "2026-12-04T02:18:54.236Z",
- "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1387ms)",
- "bootMs": 31926,
+ "at": "2026-12-04T10:16:22.542Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1638ms)",
+ "bootMs": 37790,
  "holders": [
   "농촌5",
   "농촌17",
@@ -14,28 +14,28 @@
   "입장자리"
  ],
  "ua": "158.0.8127.36",
- "enterMs": 6806,
+ "enterMs": 7239,
  "load": {
   "welcome": {
-   "chars": 1658977,
-   "parseMs": 3.3
+   "chars": 1658757,
+   "parseMs": 4.6
   },
-  "total": 6739,
+  "total": 6873,
   "at": {
-   "click": 1082.5,
-   "ws": 1083.5999999996275,
-   "open": 1238,
-   "welcomeRx": 6978.799999999814,
-   "welcomeDone": 7007.399999999441,
-   "frame1": 7636.0999999996275,
-   "input": 7821.899999999441,
-   "settle": 37687.09999999963
+   "click": 1379.2999999998137,
+   "ws": 1380.7999999998137,
+   "open": 1619,
+   "welcomeRx": 7213.199999999721,
+   "welcomeDone": 7278.699999999721,
+   "frame1": 7941.5,
+   "input": 8252.099999999627,
+   "settle": 25534.099999999627
   }
  },
  "sec": {
-  "welcome": 5.9,
-  "frame1": 6.55,
-  "input": 6.74
+  "welcome": 5.83,
+  "frame1": 6.56,
+  "input": 6.87
  },
  "pos0": {
   "abs": [
@@ -46,13 +46,13 @@
    30864,
    59888
   ],
-  "blds": 5806,
+  "blds": 0,
   "nWelcomes": 1
  },
  "settleSec": 12,
  "a0": {
   "k": 0,
-  "welcomeChars": 1658977,
+  "welcomeChars": 1658757,
   "hfHit": true,
   "terrainInWelcome": false,
   "welcomeBuildings": 5806,
@@ -70,7 +70,7 @@
   "never": 0,
   "allMs": 0,
   "missFrames": 0,
-  "framesAfter3s": 15,
+  "framesAfter3s": 11,
   "lightN": 0,
   "lightAllMs": 0,
   "lightMissFrames": 0,
@@ -80,22 +80,23 @@
    "floor": 178,
    "farmland": 377
   },
-  "dups": 5684,
-  "dupsRef": 1170,
-  "spawnMsgs": 48,
-  "spawnN": 5684,
-  "spawnChars": 1137833,
+  "dups": 2640,
+  "dupsRef": 760,
+  "bidsN": 5806,
+  "spawnMsgs": 21,
+  "spawnN": 2520,
+  "spawnChars": 504365,
   "totalHeld": 5806,
   "gap10": 7,
   "errs": [],
-  "nWelcomes": 1,
-  "rafFrames": 879
+  "nWelcomes": 2,
+  "rafFrames": 898
  },
  "onb": {
   "state": true,
-  "quest": true,
-  "greet": true,
-  "greetLines": 3,
+  "quest": false,
+  "greet": false,
+  "greetLines": 0,
   "stateKeys": [
    "vid",
    "firstItem",
@@ -108,17 +109,18 @@
   ],
   "hudText": ""
  },
- "onbWaitedSec": 0,
+ "onbWaitedSec": 62,
  "logs": {
   "zone": [
-   "[hanbando] 게스트 접속 [영속 신원]: 여행자NOmQ (anon_QmTg2a8UNOmQ) tribe=없음 spawn=(30848,59872)"
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자0lKc (anon_CaNH2zn80lKc) tribe=없음 spawn=(30848,59872)",
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자0lKc (anon_CaNH2zn80lKc) tribe=없음 spawn=(30864,59888)"
   ],
   "central": [
    "[central/db] guest_token 컬럼 추가됨",
-   "[central] 게스트 신원 발급: anon_QmTg2a8UNOmQ"
+   "[central] 게스트 신원 발급: anon_CaNH2zn80lKc"
   ]
  },
  "zoneErr": [],
  "clientErrs": [],
- "totalSec": 109
+ "totalSec": 165
 }

@@ -6,40 +6,40 @@
   "T1529_WELCOME_BOX": "0"
  },
  "kbps": 42.5,
- "at": "2026-12-04T02:26:12.541Z",
+ "at": "2026-12-04T10:25:10.897Z",
  "spot": [
   13776,
   65104
  ],
- "shiftMs": -398522,
- "phaseNow": 0.037,
+ "shiftMs": -336877,
+ "phaseNow": 0.994,
  "offX": 409984,
  "campfiresAdded": 8,
- "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1689ms)",
- "bootMs": 30685,
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1609ms)",
+ "bootMs": 39280,
  "ua": "158.0.8127.36",
- "enterMs": 8147,
+ "enterMs": 8957,
  "load": {
   "welcome": {
-   "chars": 2283935,
-   "parseMs": 4.9
+   "chars": 2283896,
+   "parseMs": 9
   },
-  "total": 8110,
+  "total": 8694,
   "at": {
-   "click": 1225.5,
-   "ws": 1226.5,
-   "open": 1296.5999999996275,
-   "welcomeRx": 8623,
-   "welcomeDone": 8687,
-   "frame1": 9230.799999999814,
-   "input": 9335.299999999814,
-   "settle": 10964.899999999441
+   "click": 909.3999999999069,
+   "ws": 912.1999999997206,
+   "open": 1021.2999999998137,
+   "welcomeRx": 8733.69999999972,
+   "welcomeDone": 8790.299999999814,
+   "frame1": 9387.100000000093,
+   "input": 9603.399999999907,
+   "settle": 20358.899999999907
   }
  },
  "sec": {
-  "welcome": 7.4,
-  "frame1": 8.01,
-  "input": 8.11
+  "welcome": 7.82,
+  "frame1": 8.48,
+  "input": 8.69
  },
  "pos0": {
   "abs": [
@@ -53,10 +53,10 @@
   "blds": 5341,
   "nWelcomes": 1
  },
- "settleSec": 37,
+ "settleSec": 31,
  "a0": {
   "k": 0,
-  "welcomeChars": 2283935,
+  "welcomeChars": 2283896,
   "hfHit": false,
   "terrainInWelcome": true,
   "welcomeBuildings": 5341,
@@ -74,7 +74,7 @@
   "never": 0,
   "allMs": 0,
   "missFrames": 0,
-  "framesAfter3s": 25,
+  "framesAfter3s": 20,
   "lightN": 8,
   "lightAllMs": 0,
   "lightMissFrames": 0,
@@ -85,27 +85,28 @@
    "campfire": 8,
    "vtile": 459
   },
-  "dups": 5221,
+  "dups": 5341,
   "dupsRef": 1318,
+  "bidsN": 5341,
   "spawnMsgs": 44,
   "spawnN": 5221,
-  "spawnChars": 1044734,
+  "spawnChars": 1044782,
   "totalHeld": 5341,
   "gap10": 7,
   "errs": [],
   "nWelcomes": 1,
-  "rafFrames": 1155
+  "rafFrames": 1073
  },
  "night": {
   "dk": 1,
   "isNight": true,
-  "phase": 0.893,
+  "phase": 0.9,
   "shadowMask": true,
   "maskSize": [
    1708,
    918
   ],
-  "hudTime": " 03:25 (밤)"
+  "hudTime": " 03:35 (밤)"
  },
  "logs": {
   "zone": [
@@ -115,5 +116,5 @@
  },
  "zoneErr": [],
  "clientErrs": [],
- "totalSec": 108
+ "totalSec": 116
 }

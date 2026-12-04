@@ -4,9 +4,9 @@
  "arm": "on",
  "env": {},
  "kbps": 42.5,
- "at": "2026-12-04T02:11:34.080Z",
- "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1217ms)",
- "bootMs": 30913,
+ "at": "2026-12-04T10:05:13.406Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1675ms)",
+ "bootMs": 39187,
  "holders": [
   "농촌5",
   "농촌17",
@@ -14,28 +14,28 @@
   "입장자리"
  ],
  "ua": "158.0.8127.36",
- "enterMs": 6025,
+ "enterMs": 7084,
  "load": {
   "welcome": {
-   "chars": 1563010,
-   "parseMs": 3.2
+   "chars": 1564626,
+   "parseMs": 16
   },
-  "total": 6018,
+  "total": 6541,
   "at": {
-   "click": 1164.2999999998137,
-   "ws": 1166.8999999994412,
-   "open": 1225.5,
-   "welcomeRx": 6728.5999999996275,
-   "welcomeDone": 6780.899999999441,
-   "frame1": 7112.899999999441,
-   "input": 7182.0999999996275,
-   "settle": 10431.200000000186
+   "click": 1455.6000000000931,
+   "ws": 1456.7000000001863,
+   "open": 1551.6000000000931,
+   "welcomeRx": 6988.200000000186,
+   "welcomeDone": 7097.100000000093,
+   "frame1": 7543.4000000003725,
+   "input": 7996.700000000186,
+   "settle": 14968.5
   }
  },
  "sec": {
-  "welcome": 5.56,
-  "frame1": 5.95,
-  "input": 6.02
+  "welcome": 5.53,
+  "frame1": 6.09,
+  "input": 6.54
  },
  "pos0": {
   "abs": [
@@ -46,13 +46,13 @@
    13712,
    65040
   ],
-  "blds": 6293,
+  "blds": 6653,
   "nWelcomes": 1
  },
- "settleSec": 23,
+ "settleSec": 19,
  "a0": {
   "k": 0,
-  "welcomeChars": 1563010,
+  "welcomeChars": 1564626,
   "hfHit": true,
   "terrainInWelcome": false,
   "welcomeBuildings": 5333,
@@ -70,7 +70,7 @@
   "never": 0,
   "allMs": 0,
   "missFrames": 0,
-  "framesAfter3s": 24,
+  "framesAfter3s": 13,
   "lightN": 0,
   "lightAllMs": 0,
   "lightMissFrames": 0,
@@ -82,14 +82,15 @@
   },
   "dups": 0,
   "dupsRef": 0,
-  "spawnMsgs": 25,
-  "spawnN": 2924,
-  "spawnChars": 585737,
-  "totalHeld": 8257,
+  "bidsN": 5333,
+  "spawnMsgs": 24,
+  "spawnN": 2804,
+  "spawnChars": 561242,
+  "totalHeld": 8137,
   "gap10": 7,
   "errs": [],
   "nWelcomes": 1,
-  "rafFrames": 779
+  "rafFrames": 666
  },
  "pos1": {
   "abs": [
@@ -100,16 +101,16 @@
    13824,
    64897
   ],
-  "blds": 8257,
+  "blds": 8137,
   "nWelcomes": 1
  },
  "cs": "closed",
- "reconnectMs": 6216,
+ "reconnectMs": 6304,
  "autoReconnect": true,
  "settleSec2": 12,
  "a1": {
   "k": 1,
-  "welcomeChars": 1566056,
+  "welcomeChars": 1564215,
   "hfHit": true,
   "terrainInWelcome": false,
   "welcomeBuildings": 5333,
@@ -127,7 +128,7 @@
   "never": 0,
   "allMs": 0,
   "missFrames": 0,
-  "framesAfter3s": 46,
+  "framesAfter3s": 34,
   "lightN": 0,
   "lightAllMs": 0,
   "lightMissFrames": 0,
@@ -139,6 +140,7 @@
   },
   "dups": 0,
   "dupsRef": 0,
+  "bidsN": 5333,
   "spawnMsgs": 0,
   "spawnN": 0,
   "spawnChars": 0,
@@ -146,7 +148,7 @@
   "gap10": 7,
   "errs": [],
   "nWelcomes": 2,
-  "rafFrames": 1386
+  "rafFrames": 1223
  },
  "pos2": {
   "abs": [
@@ -174,5 +176,5 @@
  },
  "zoneErr": [],
  "clientErrs": [],
- "totalSec": 120
+ "totalSec": 127
 }

@@ -4,40 +4,40 @@
  "arm": "on",
  "env": {},
  "kbps": 42.5,
- "at": "2026-12-04T01:55:24.243Z",
+ "at": "2026-12-04T09:54:32.546Z",
  "spot": [
   13776,
   65104
  ],
- "shiftMs": 139377,
- "phaseNow": 0.753,
+ "shiftMs": 61473,
+ "phaseNow": 0.717,
  "offX": 409984,
  "campfiresAdded": 8,
- "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1238ms)",
- "bootMs": 30104,
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1806ms)",
+ "bootMs": 35878,
  "ua": "2.52.6",
- "enterMs": 6666,
+ "enterMs": 7067,
  "load": {
   "at": {
-   "welcomeDone": 5874.000000000001,
-   "open": 984,
-   "click": 877,
-   "frame1": 7198,
-   "input": 7600.000000000001,
-   "settle": 37260,
-   "ws": 878,
-   "welcomeRx": 5799
+   "welcomeDone": 6029,
+   "open": 1094,
+   "click": 932,
+   "frame1": 7586,
+   "input": 8109,
+   "settle": 37646,
+   "ws": 934,
+   "welcomeRx": 5861
   },
   "welcome": {
-   "parseMs": 13,
-   "chars": 1393409
+   "parseMs": 47,
+   "chars": 1393362
   },
-  "total": 6723
+  "total": 7177
  },
  "sec": {
-  "welcome": 4.92,
-  "frame1": 6.32,
-  "input": 6.72
+  "welcome": 4.93,
+  "frame1": 6.65,
+  "input": 7.18
  },
  "pos0": {
   "nWelcomes": 1,
@@ -58,20 +58,21 @@
    "y": 115088
   },
   "hfHit": true,
-  "dups": 5221,
+  "dups": 5341,
   "nWelcomes": 1,
   "missFrames": 0,
-  "welcomeChars": 1393409,
+  "welcomeChars": 1393362,
   "errs": [],
   "local": [
    13776,
    65104
   ],
+  "bidsN": 5341,
   "totalHeld": 5341,
   "late": 0,
   "viewInWelcome": 1290,
   "spawnMsgs": 44,
-  "framesAfter3s": 5,
+  "framesAfter3s": 3,
   "lightN": 8,
   "never": 0,
   "allMs": 0,
@@ -88,18 +89,18 @@
   },
   "k": 0,
   "welcomeBuildings": 5341,
-  "rafFrames": 531,
+  "rafFrames": 472,
   "spawnN": 5221,
   "dupsRef": 1290,
   "gap10": 18,
   "spawnChars": 1045062
  },
  "night": {
-  "dk": 0.3141774197643721,
-  "phase": 0.984,
+  "dk": 1,
+  "phase": 0.898,
   "shadowMask": true,
   "isNight": true,
-  "hudTime": " 05:37 (밤)",
+  "hudTime": " 03:33 (밤)",
   "maskSize": [
    1708,
    880
@@ -113,5 +114,5 @@
  },
  "zoneErr": [],
  "clientErrs": [],
- "totalSec": 105
+ "totalSec": 111
 }

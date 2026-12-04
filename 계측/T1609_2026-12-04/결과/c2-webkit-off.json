@@ -6,36 +6,36 @@
   "T1529_WELCOME_BOX": "0"
  },
  "kbps": 42.5,
- "at": "2026-12-04T01:40:03.773Z",
+ "at": "2026-12-04T09:37:54.039Z",
  "spot": [
   752,
   58400
  ],
- "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1408ms)",
- "bootMs": 31666,
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1512ms)",
+ "bootMs": 35620,
  "ua": "2.52.6",
- "enterMs": 9929,
+ "enterMs": 9848,
  "load": {
   "at": {
-   "welcomeDone": 8700.000000000002,
-   "open": 972,
-   "click": 880,
-   "frame1": 10533,
-   "input": 10901,
-   "settle": 40541.00000000001,
-   "ws": 881,
-   "welcomeRx": 8560
+   "welcomeDone": 8932,
+   "open": 1421,
+   "click": 1283,
+   "frame1": 10276,
+   "input": 11213.000000000002,
+   "settle": 40301,
+   "ws": 1294,
+   "welcomeRx": 8858
   },
   "welcome": {
-   "parseMs": 38,
-   "chars": 1934973
+   "parseMs": 17,
+   "chars": 1935939
   },
-  "total": 10021
+  "total": 9930
  },
  "sec": {
-  "welcome": 7.68,
-  "frame1": 9.65,
-  "input": 10.02
+  "welcome": 7.58,
+  "frame1": 8.99,
+  "input": 9.93
  },
  "pos0": {
   "nWelcomes": 1,
@@ -56,20 +56,21 @@
    "y": 108400
   },
   "hfHit": false,
-  "dups": 3556,
+  "dups": 3676,
   "nWelcomes": 1,
   "missFrames": 0,
-  "welcomeChars": 1934973,
+  "welcomeChars": 1935939,
   "errs": [],
   "local": [
    752,
    58416
   ],
+  "bidsN": 3676,
   "totalHeld": 3676,
   "late": 0,
   "viewInWelcome": 430,
   "spawnMsgs": 30,
-  "framesAfter3s": 3,
+  "framesAfter3s": 2,
   "lightN": 0,
   "never": 0,
   "allMs": 0,
@@ -84,14 +85,14 @@
   },
   "k": 0,
   "welcomeBuildings": 3676,
-  "rafFrames": 676,
+  "rafFrames": 565,
   "spawnN": 3556,
-  "dupsRef": 341,
+  "dupsRef": 430,
   "gap10": 30,
   "spawnChars": 698928
  },
  "cmp": {
-  "fullChars": 2288004,
+  "fullChars": 2361394,
   "fullBuildings": 3676,
   "fullInRing": 3676,
   "browserWelcomeBuildings": 3676,
@@ -118,5 +119,5 @@
  },
  "zoneErr": [],
  "clientErrs": [],
- "totalSec": 109
+ "totalSec": 131
 }

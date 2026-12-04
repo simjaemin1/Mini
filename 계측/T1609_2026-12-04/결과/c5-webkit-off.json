@@ -6,40 +6,40 @@
   "T1529_WELCOME_BOX": "0"
  },
  "kbps": 42.5,
- "at": "2026-12-04T01:53:36.117Z",
+ "at": "2026-12-04T09:52:38.424Z",
  "spot": [
   13776,
   65104
  ],
- "shiftMs": 247502,
- "phaseNow": 0.678,
+ "shiftMs": 175595,
+ "phaseNow": 0.638,
  "offX": 409984,
  "campfiresAdded": 8,
- "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1380ms)",
- "bootMs": 30614,
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1566ms)",
+ "bootMs": 35565,
  "ua": "2.52.6",
- "enterMs": 9703,
+ "enterMs": 10313,
  "load": {
   "at": {
-   "welcomeDone": 8821,
-   "open": 1096,
-   "click": 1012,
-   "frame1": 10215,
-   "input": 10857.000000000002,
-   "settle": 40225,
-   "ws": 1013.0000000000001,
-   "welcomeRx": 8751
+   "welcomeDone": 9278,
+   "open": 1109,
+   "click": 950.0000000000001,
+   "frame1": 10817,
+   "input": 11409,
+   "settle": 40874,
+   "ws": 957.0000000000001,
+   "welcomeRx": 9145
   },
   "welcome": {
-   "parseMs": 12,
-   "chars": 2283965
+   "parseMs": 35,
+   "chars": 2283896
   },
-  "total": 9845
+  "total": 10459
  },
  "sec": {
-  "welcome": 7.74,
-  "frame1": 9.2,
-  "input": 9.85
+  "welcome": 8.2,
+  "frame1": 9.87,
+  "input": 10.46
  },
  "pos0": {
   "nWelcomes": 1,
@@ -60,20 +60,21 @@
    "y": 115088
   },
   "hfHit": false,
-  "dups": 5221,
+  "dups": 5341,
   "nWelcomes": 1,
   "missFrames": 0,
-  "welcomeChars": 2283965,
+  "welcomeChars": 2283896,
   "errs": [],
   "local": [
    13776,
    65104
   ],
+  "bidsN": 5341,
   "totalHeld": 5341,
   "late": 0,
   "viewInWelcome": 1290,
   "spawnMsgs": 44,
-  "framesAfter3s": 4,
+  "framesAfter3s": 3,
   "lightN": 8,
   "never": 0,
   "allMs": 0,
@@ -90,18 +91,18 @@
   },
   "k": 0,
   "welcomeBuildings": 5341,
-  "rafFrames": 665,
+  "rafFrames": 620,
   "spawnN": 5221,
   "dupsRef": 1290,
   "gap10": 18,
-  "spawnChars": 1045062
+  "spawnChars": 1044996
  },
  "night": {
-  "dk": 0.2962746419865936,
-  "phase": 0.985,
+  "dk": 1,
+  "phase": 0.896,
   "shadowMask": true,
   "isNight": true,
-  "hudTime": " 05:38 (밤)",
+  "hudTime": " 03:30 (밤)",
   "maskSize": [
    1708,
    880
@@ -115,5 +116,5 @@
  },
  "zoneErr": [],
  "clientErrs": [],
- "totalSec": 108
+ "totalSec": 114
 }
