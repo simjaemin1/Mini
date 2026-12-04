@@ -361,6 +361,25 @@
       return im ? String(im.src).replace(/[?#].*$/, '').replace(/^.*\//, '').replace(/\.(png|webp)$/, '') : null;   // ★[T1131] 주소는 매니페스트가 정한다(webp 쌍둥이 · `?v=`) — 어간이 곧 그림 이름
     };
     window.__treeSpeciesTable = () => (TREE_SPECIES.ok ? Object.keys(TREE_SPECIES.byId) : null);
+    // ★★[T1629] 하네스 훅(읽기 전용 · 아래 "잎 철" 절) — 최상위 실행문을 늘리지 않으려고 여기(첫 그리기)서 단다.
+    //   `__leafPlates(cals, list?)` — 달력 한 장(서버 달력 정본 `server/events.js calendarOf` 의 꼴)마다 나무마다 **고르는** 판 이름
+    //   (그리는 `_speciesPick` 그대로 · 열매 비트 0 · 그림을 받았나와 무관 · 미리 받기 0 · 지금 달력 무변).
+    //   list = [[종, 절대 x, 절대 y], …] · 없으면 이 클라가 아는 나무 전부(`_t1629Trees`).
+    //   낸다 { on: days(0 = 끔) · trees · dict: [판 이름…] · rows: 나무마다 글자 한 줄(달력 하나에 한 자 = dict 번호 + 48) }.
+    window.__leafPlates = (cals, list) => {
+      if (!TREE_SPECIES.ok) return null;
+      const T = Array.isArray(list) ? list : _t1629Trees(), dict = [], at = new Map(), rows = [];
+      for (const t of T) {
+        const h = _treeHash(t[1], t[2]); let s = '';
+        for (const C of (cals || [])) {
+          const nm = _speciesPick(t[0], h, false, C) || '';
+          let j = at.get(nm); if (j === undefined) { j = dict.length; dict.push(nm); at.set(nm, j); }
+          s += String.fromCharCode(48 + j);
+        }
+        rows.push(s);
+      }
+      return { on: _t1629Days(), trees: T, dict, rows };
+    };
     try {
       _gfetch('/assets/trees/tree_species.json').then((r) => r.json()).then((j) => {
         if (!j || !j.species) return;
@@ -380,33 +399,100 @@
   //   ★종 목록·접미를 클라에 적지 않는다(T148-B) — 표의 칸 `sprites_autumn`·`sprites_winter` 가 **있는 종만** 바뀐다.
   //     침엽(소나무·잣)은 표에 그 칸이 없다 = 사철 그대로. 칸의 줄 순서는 `sprites` 와 같다(같은 자리 해시 = 같은 그루).
   //   ★철은 달력 정본(`myCalendar.season` — 밭 그림 `cropSeasonNow` 와 같은 자리)에서 읽는다(날짜→철 매핑 사본 0).
-  //   ★켬 = 서버가 적설 칸을 보낼 때(`myWeather.snow` 가 **있다** · 손잡이는 `T487_SNOW` 하나) — 끔이면 종전 길 그대로.
+  //   ★[T1629 전] 켬 = 서버가 적설 칸을 보낼 때(`myWeather.snow` 가 **있다** · 손잡이는 `T487_SNOW` 하나) — 이제는 `T1629_LEAF_SEASON=0` 일 때의 길(아래 `_seasonList` 끔 갈래 · 종전 그대로).
   //   ★열매가 달렸으면 **열매판이 먼저**다(가을 잎 + 열매 = 종전 `_a`) — 철 판은 열매 없는 가을·겨울만 맡는다.
+  // ★★[T1629 2026-12-04 · ★재민 판정 114 = 나 "단풍과 겨울 빈 가지만 먼저 켜고 눈은 손본 뒤"] **잎 철을 눈에서 가른다** — 손잡이 `T1629_LEAF_SEASON`
+  //   (서버 env → welcome `uiCfg.leafSeason = { days }` · **켬 기본** · 되돌림 `=0` 이면 칸이 없다 = 옛 welcome 바이트 · 수관은 아래 끔 갈래 = 종전 T487 길 그대로).
+  //   켬: 철 판은 **달력**(`myCalendar` — 서버가 이미 보내는 칸 · T492 계절 소리가 읽는 그 정본)에서만 읽는다 — 적설 칸을 안 본다(눈 · 서리 · 눈보라 · 입김 · 계절 소리는 제 손잡이 그대로).
+  //   ★이어짐(연속 원칙 — 철 바뀌는 날 한 번에 바꾸지 않는다): 다음 철 첫날까지 남은 날 r(`seasonDays − dayOfSeason + 1` · 1 = 내일)이 `days` 안으로 들면
+  //     나무마다 차례 k(0 … days−1)의 날(r ≤ days − 1 − k)에 다음 철 모습으로 넘어간다 ⇒ 하루에 약 1/days 씩 · 다음 철 첫날엔 다 넘어가 있다.
+  //     그래서 철 안의 모습은 종전 T487 과 같고(달력 글자 "가을"과 수관이 첫날부터 맞는다) 넘어가는 날들은 앞 철의 끝 `days` 날이다 — 새 세계 0일(봄 첫날)은 그대로 다 푸르다.
+  //     차례 k 는 **나무 자리**가 정한다 — 판 번호를 고르는 그 자리 해시의 판 안 몫(`hsh·n` 의 소수부 — 판 번호와 따로 논다: 같은 판끼리 한꺼번에 안 넘어간다) ·
+  //     새 주사위 0 · 벽시계 0 ⇒ 같은 나무는 누구 화면에서나(가까운 판 · 먼 나무 띠 `38-r1-fartree` 도 이 함수) 같은 날 같은 판이다.
+  //   ★종별 단풍 · 낙엽 철의 고증은 `설계/고증_*` 에 없다(미확인) — 그래서 모든 종이 같은 철 경계(지금 값)를 쓴다. 칸이 없는 종(침엽 · 버들 가을)은 그 철에도 성목판.
   const _T487_SEASON_SLOT = { autumn: 'sprites_autumn', winter: 'sprites_winter' };
   let _t487Preloaded = false;
-  function _seasonList(e) {
+  const _T1629_NEXT = { spring: 'summer', summer: 'autumn', autumn: 'winter', winter: 'spring' };   // 철의 차례(날짜→철 매핑이 아니다 — 어느 날이 무슨 철인지는 서버 달력이 말한다)
+  let _t1629PreCal = null;                // 켬 — 판을 미리 받은 달력(같은 달력 한 장이면 다시 안 본다 · 나무마다 불린다)
+  const _t1629PreSlot = new Set();        // 켬 — 미리 받은 철 칸
+  function _t1629Days() {                 // 켬이면 넘어가는 날 수(서버 `uiCfg.leafSeason.days`) · 0 = 끔(칸 없음)
+    const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null;
+    return (L && L.days > 0) ? Math.floor(L.days) : 0;
+  }
+  // 켬 — 그 나무의 그날 철(넘어갔으면 다음 철). C = 서버 달력 한 장 · hsh = 자리 해시(0~1) · n = 그 종 성목판 수 · W = days
+  function _t1629Season(C, hsh, n, W) {
+    const L = C.seasonDays | 0, r = L - (C.dayOfSeason | 0) + 1;     // r = 다음 철 첫날까지 남은 날
+    const w = Math.max(1, Math.min(W, L - 1));
+    const k = Math.min(w - 1, (((hsh * n) % 1) * w) | 0);             // 이 나무의 차례(0 = 맨 먼저)
+    return (r <= w - 1 - k) ? _T1629_NEXT[C.season] : C.season;
+  }
+  // 켬 — 지금 철 판 + (첫 그루가 넘어가기 이틀 앞부터) 다음 철 판만 받는다(여름 한가운데 첫 접속엔 철 판을 안 받는다 · 넘어가는 날 성목판 번쩍임 0)
+  function _t1629Preload(C, W) {
+    if (C === _t1629PreCal || !TREE_SPECIES.ok) return;
+    _t1629PreCal = C;
+    const r = (C.seasonDays | 0) - (C.dayOfSeason | 0) + 1;
+    for (const s of (r <= W + 1 ? [C.season, _T1629_NEXT[C.season]] : [C.season])) {
+      const k = _T487_SEASON_SLOT[s];
+      if (!k || _t1629PreSlot.has(k)) continue;
+      _t1629PreSlot.add(k);
+      for (const x of Object.values(TREE_SPECIES.byId)) for (const nm of (x[k] || [])) _sprite(nm);
+    }
+  }
+  // 이 클라가 아는 나무 전부 — [종, 절대 x, 절대 y, h](그리는 자리 · 34-m-renderloop `ax = ox + r.x` 와 같은 식 · h = 그리는 높이의 재료) · 하네스 훅 `__leafPlates` 의 기본 목록
+  function _t1629Trees() {
+    const out = [];
+    try {
+      for (const c of conns.values()) {
+        if (!c.meta || !c.resources) continue;
+        const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+        for (const r of c.resources.values()) if (r.type === 'tree' && r.sp) out.push([r.sp, ox + r.x, oy + r.y, r.h || 60]);
+      }
+    } catch (e) {}
+    return out;
+  }
+  // 그날의 철 판 목록(없으면 null = 성목판). cal = 하네스 물음(달력 한 장 · 미리 받기 0) · 없으면 지금 달력.
+  function _seasonList(e, hsh, cal) {
+    const W = _t1629Days();
+    if (W > 0) {   // ★[T1629] 켬 — 달력에서(적설 칸 무관)
+      const C = cal || ((typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar : null);
+      if (!C || !C.season) return null;
+      if (!cal) _t1629Preload(C, W);
+      const k = _T487_SEASON_SLOT[_t1629Season(C, hsh, (e.sprites || []).length || 1, W)];
+      return (k && Array.isArray(e[k]) && e[k].length) ? e[k] : null;
+    }
+    // 끔(`T1629_LEAF_SEASON=0`) — 종전 T487 길 그대로(적설 칸이 있을 때만 · 철 경계에서 한 번에)
     if (typeof myWeather === 'undefined' || !myWeather || myWeather.snow === undefined) return null;   // 끔 = 종전 그대로
     if (!_t487Preloaded && TREE_SPECIES.ok) {        // 켠 뒤 첫 물음에 한 번 — 철이 바뀌는 날 빈 칸이 번쩍이지 않게
       _t487Preloaded = true;
       for (const x of Object.values(TREE_SPECIES.byId)) for (const k of Object.values(_T487_SEASON_SLOT)) for (const n of (x[k] || [])) _sprite(n);
     }
-    const s = (typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar.season : null;
+    const s = cal ? cal.season : ((typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar.season : null);
     const k = s ? _T487_SEASON_SLOT[s] : null;
     return (k && Array.isArray(e[k]) && e[k].length) ? e[k] : null;
   }
-  // 그 종의 **지금 판** — 열매가 달렸으면 열매판, 아니면 (켬이면) 철 판, 아니면 성목판. 판 번호는 자리 해시(종전 그대로).
-  function _speciesImg(sp, hsh, fruitNow) {
+  // 그 종의 **지금 판 이름** — 열매가 달렸으면 열매판, 아니면 (켬이면) 철 판, 아니면 성목판. 판 번호는 자리 해시(종전 그대로).
+  //   ★[T1629] 고르기(이름)와 그리기(그림을 받았나)를 가른다 — 하네스가 "그날 무엇을 고르나"를 그리는 이 함수에 묻는다(`__leafPlates`).
+  let _pkGrown = null, _pkSeason = false;   // `_speciesPick` 의 곁 값 — 프레임마다 나무 수만큼 불린다(개체를 안 만든다)
+  function _speciesPick(sp, hsh, fruitNow, cal) {
+    _pkGrown = null; _pkSeason = false;
     if (!TREE_SPECIES.ok || !sp) return null;
     const e = TREE_SPECIES.byId[sp];
     if (!e) return null;                              // 표에 없는 종 = 옛 저장 ⇒ 종전 길로 떨어진다
     const grown = e.sprites || [];
     if (!grown.length) return null;
     const i = Math.min(grown.length - 1, (hsh * grown.length) | 0);
-    if (fruitNow) { const fl = _fruitList(e); if (fl && fl[i]) return _sprite(fl[i]); }
-    // ★[T487] 철 판(켬 · 칸이 있는 종만). 아직 안 받은 그림이면 이번 프레임은 성목판(빈 칸 번쩍임 0).
-    const sl = _seasonList(e);
-    if (sl && sl[i]) { const im = _sprite(sl[i]); if (im.complete && im.naturalHeight) return im; }
-    return _sprite(grown[i]);
+    _pkGrown = grown[i];
+    if (fruitNow) { const fl = _fruitList(e); if (fl && fl[i]) return fl[i]; }
+    const sl = _seasonList(e, hsh, cal);              // ★[T487 · T1629] 철 판(칸이 있는 종만)
+    if (sl && sl[i]) { _pkSeason = true; return sl[i]; }
+    return grown[i];
+  }
+  function _speciesImg(sp, hsh, fruitNow) {
+    const nm = _speciesPick(sp, hsh, fruitNow);
+    if (!nm) return null;
+    // ★[T487] 철 판인데 아직 안 받은 그림이면 이번 프레임은 성목판(빈 칸 번쩍임 0).
+    if (_pkSeason) { const im = _sprite(nm); if (im.complete && im.naturalHeight) return im; return _sprite(_pkGrown); }
+    return _sprite(nm);
   }
 
   // ★★[T122 2026-09-05] **벤 자리의 두 단계** — 그루터기·묘목. 그림은 **T129 가 이미 구웠다**

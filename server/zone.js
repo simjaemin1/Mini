@@ -9507,6 +9507,7 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1424_DEER_SHEET === '1' ? { deerSheet: true } : {}),   // [T1424] 사슴을 VARCO 그림판으로(`/assets/animals/deer/`) — 끔 기본 · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 사슴 값(속도 · hp · 드롭)은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
+      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
       ...(_t507On() ? { t507Verbs: true } : {}),
       ...(SimVillages.T1207_TERR_REAL ? { t1207: true } : {}),   // [T1207] 땅 우클릭에 '영토 넓히기'(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1238_ON ? { t1238: true } : {}),   // [T1238] 끌어 고르기 · 칸 진척 · 취소 · 뽑기 · 빠지는 칸 · 남의 작물 확인(끔이면 칸이 없다 · welcome 바이트 동일)
@@ -11882,6 +11883,16 @@ function _frostNow(now) {
   const p = night ? 0 : Math.min(worldPhase(now), WORLD.dayPhaseRatio);
   try { return require('./snow').frostAt(day, night, p); } catch (e) { return 0; }
 }
+// ★★[T1629 2026-12-04 · ★재민 판정 114 = 나 "단풍과 겨울 빈 가지만 먼저 켜고 눈은 손본 뒤"] **잎 철 손잡이 — 수관 철 판을 적설 칸에서 가른다.**
+//   손잡이 `T1629_LEAF_SEASON` · **켬 기본**(`'0'` 만 끔) · 읽는 곳은 **서버 env 하나**(클라 상수 0 — `uiCfg` 규약) → welcome `uiCfg.leafSeason = { days }`.
+//   끔이면 칸이 없다 ⇒ welcome 바이트 = 종전 · 클라 수관은 종전 T487 길(서버가 적설 칸 `snow` 를 보낼 때만 철 판) 그대로.
+//   서버는 그날의 판을 셈하지 않는다(화면만) — 클라가 서버 달력(`calendar` · welcome 과 `sim_village_day` 에 이미 실린다 · 새 칸 0)과
+//     나무 자리로 그날의 판을 고른다(`public/client/40-r2-sprites.js` `_t1629Season`). 같은 나무는 누구 화면에서나 같은 날 같은 판이다.
+//   `days` = 철 경계 앞 몇 날에 걸쳐 나무마다 차례로 넘어가나(연속 원칙 — 철 바뀌는 날 한 번에 바꾸지 않는다 · 하루에 약 1/days).
+//     값 10 = 카드의 "물드는 열흘". 종별 단풍 · 낙엽 철의 고증은 `설계/고증_*` 에 없다(미확인) ⇒ 모든 종이 같은 철 경계(지금 값)와 같은 `days` 를 쓴다.
+//   ⚠접속 첫 묶음 줄이기(`T1529_WELCOME_BOX`)는 건물 · 지형 · 짐승 칸만 다룬다 — `uiCfg` · `calendar` 는 켬 · 끔 어느 쪽에서도 그대로 실린다(맞물림 0).
+const T1629_LEAF = process.env.T1629_LEAF_SEASON !== '0';
+const T1629_LEAF_DAYS = 10;
 function weatherNow() {
   const now = Date.now();
   if (_wxHint.v && now - _wxHint.at < 1000) return _wxHint.v;
