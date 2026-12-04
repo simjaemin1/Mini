@@ -14,7 +14,7 @@
 //      돌 0 이면 문이 채집꾼으로 몇 명 보내되 몫이 차면 멈춘다 · 도구 재고 ↑ → 돌 프리미엄 ↓ · 석공 값 ↓.
 //   ⓒ 끔 = 바이트 같음 — 5마을 300날 econ 지문이 갈라진 main(`git merge-base HEAD origin/main` 워크트리)과 같다.
 //   미끼 둘: (1) 돌 그물 앞 return 을 켬에서도 타는 사본 → ⓐ · (2) 전환 문 얻는 쪽을 옛 자(`_needValueOf` × h)로 잰 사본 → ⓐ
-//   미끼 셋째(T1602): (3) `_t1602ItemVal` 의 먹는 값을 되돌린 사본(`const eat = storageFoodPer(v, r) * W('food');` → `const eat = 0;`) → ⓓ 가 빨강 · ⓕ(어부 · 사냥은 ① 을 안 탄다)는 초록.
+//   미끼 셋째(T1602 · T1624 에서 ⓕ 도 같이 문다): (3) `_t1602ItemVal` 의 먹는 값을 되돌린 사본(`const eat = storageFoodPer(v, r) * W('food');` → `const eat = 0;`) → ⓓ 가 빨강 · ⓕ(어부 · 사냥은 ① 을 안 탄다)는 초록.
 //
 // ★[T1602 2026-12-04 · S5] 켬('1' · '2')에서만 — 저울이 직업 값을 그 마을에서 실제로 난 것의 쓸모로 읽는다(`sim/economy-sim.js` allocRealCandidates 위 머리말).
 //   ① 채집 · 농부의 실현 값 = 품목마다 max(먹는 값 `storageFoodPer × W('food')`, 그 항의 종전 값식) · 농부 항에 낟알 셋  ② 실현과 땅 식(폴백 gain)을 s = m ÷ (m + 1) 로 잇기
@@ -24,8 +24,14 @@
 //      (땅 식 gain 은 종전 자(채소 시세)로 실현의 0.07 배를 넣는다 — 그 식이 ② 로 섞여도 값이 실현 쪽에 붙어야 한다). '1' · '2' 둘 다.
 //   ⓔ 이어짐 — 채집꾼 수 0 → 1 → 2(T1226 꺼짐 = m = n)에서 값이 s 로 이어진다(n=0 은 gain 그대로 · n=1 은 (실현 + gain) ÷ 2 · n=2 는 (2 실현 + gain) ÷ 3 — 실현은 하네스가 낟알 · 열매 값을 직접 셈) ·
 //      W('food') 를 1 % 걸음으로 훑으면(gain 은 ③ 처럼 W('food') 에 비례) 채집 값이 단조 비감소 · 걸음당 튐 < 5 %.
-//   ⓕ 어부 · 사냥꾼은 ① 을 안 탄다(`_T1602_JOBS`) — 같은 입력에서 값 = s × (q ÷ n × 종전 값식 × period) + (1 − s) × gain(하네스가 직접 셈 · ② 는 모든 직업에 걸리니 s 로 섞는다) ·
-//      그 입력은 ① 을 걸면 값이 갈리게(먹는 값 > 시장 값) 잡았다 — 거짓으로 `_T1602_JOBS` 를 바꾼 사본이 아니라 종전 식을 하네스가 센다.
+//   ⓕ [T1624 로 바뀜] 어부 · 사냥꾼도 ① 을 탄다(`_T1602_JOBS` 에 fisher · hunter) — 하네스가 직접 센 값 = s × (품목 실현 × max(먹는 값, 시장 값) ÷ n × period × mf ÷ sc) + (1 − s) × gain × mf
+//      (어부 = 사냥 항은 max(먹는 값, 고기) + 0.3 가죽 · mf · sc 는 어장 지속량 `land.fishSustain` 에서 하네스가 직접 센다 · 사냥은 mf = sc = 1). 먹는 값 > 시장 값 인 입력(① 이 갈리는 입력) · mf = 1 · 0 < mf < 1 두 자리.
+//   ⓖ [T1624] 연속 — 어장 지속량을 (n+1) × 1인 잠재 → n × 1인 잠재 → 그 밑으로 조금씩 줄이면 어부 값은 단조 비증가 · 걸음당 튐 ≤ 전체 폭의 2 % · 지속량 ≥ (n+1) × 1인 잠재 에선 값이 같다(mf = 1) ·
+//      지속량 ≤ n × 1인 잠재 에선 값 0(넘는 입력에서 0 으로 이어진다).
+//   ⓐ′ [T1624 가 문 사본을 바꿈] 피커 — 채집꾼 몫이 찬 마을(채집꾼 10 · 돌 0 · 도구 0)에서 피커가 'forager' 를 못 박지 않는다(돌 그물 return 은 몫을 안 본다 · 켬 = 저울 → 석공).
+//   ⚠[T1624] 미끼 (1) 돌 그물 return 복원은 이제 ⓐ(농부 → 채집꾼)를 안 문다 — 전환 문이 피커와 같은 실현 값을 읽어, return 이 need 를 채집꾼으로 못 박아도 문이 농부를 안 내보낸다
+//      (복원 사본 판: 변동 {나무꾼 −1 · 채집꾼 +1} — 가장 싼 사람 = 나무꾼 1 명만 가고 농부 → 채집꾼 0). 같은 뜻(return 이 저울을 건너뜀)은 피커의 첫 고름이 드러내므로 ⓐ′ 로 문다.
+//   ⚠[T1624] 미끼 (2) 는 문 잃는 쪽 글자가 `_t1580Cost(n, v, w, _h80, counts, _g24)` 로 바뀌어 그 글자에 건다 — 같은 뜻(잃는 쪽이 h 를 안 읽는 옛 자).
 //   ⚠[T1602 가 켬 '1' 도 바꾼다는 카드 약속] t1545 · t1555 하네스를 새 약속에 맞춘 자리는 그 파일 머리에 적었다.
 //
 // 실행: node scripts/test-t1580-stone-ruler.js     env: T1580_MAIN(대조 나무 · 기본 = merge-base 워크트리)
@@ -63,6 +69,7 @@ if (process.env.T1580_CHILD) {
   const W = (v) => ({ picker: 'rational', day: 100, villages: [v] });
   if (mode === 'door') {
     const v = mkV(+(process.env.T1580_STONE || 0)), w = W(v), c0 = Object.assign({}, v.counts);
+    out.pick = E._pickDeficitJobRationalForTest(v, w);   // [T1624 ⓐ′] 문 돌리기 전 피커의 첫 고름
     out.c0 = { farmer: c0.farmer, forager: c0.forager }; out.gap = Math.max(0, E.toolDepCount ? 0 : 0);
     let moved = 0, toForager = 0, minForager = c0.forager;
     for (let k = 0; k < 120; k++) {
@@ -152,21 +159,39 @@ if (process.env.T1580_CHILD) {
       // 훑기 — f 20 → 400 을 1 % 걸음(G 는 ③ 처럼 f 에 비례)
       const S = []; for (let f = 20; f < 400; f *= 1.01) S.push(f);
       out.sw = S.map((f) => [f, run(10, f, 20 * (f + 0.6))]);
-    } else {
-      const v = mk2(4, 9, 14), n = 9;
-      const q = { fish: 3.3, meat: 4.1 }; const G = { fisher: 5000, hunter: 7000 };
-      const out2 = {};
-      for (const job of ['fisher', 'hunter']) {
+    } else {   // ★[T1624 ⓕ ⓖ] 어부 · 사냥 — 하네스가 직접 센다(제품의 `_t1624MF` · `_t1624Scale` 을 부르지 않는다 — 같은 식을 land · 도구 칸에서 따로 센다)
+      const n = 9, q = { fish: 3.3, meat: 4.1 }; const G = { fisher: 5000, hunter: 7000 };
+      const per = (t) => {   // 어부 1인 잠재 = base × 물 × 도구 평균(석기 품질 q · 곳간 도구 0 → 도구 일꾼 모두 맨손 0.25 ÷ q) × q  (산출 줄 `_fishRaw` ÷ 사람)
+        const Q = (t._toolQ != null) ? t._toolQ : 1.4; let td = 0; for (const j of Object.keys(E.JOBS)) if (E.JOBS[j].toolDependent) td += (t.counts[j] || 0);
+        const stock = (t.storage.tool || 0) + (t.storage.bronze_tool || 0) + (t.storage.iron_tool || 0), T = Math.min(td, stock);
+        const rel = td > 0 ? (T * Q + (td - T) * 0.25) / (td * Q) : 1;
+        return E.JOBS.fisher.base * (t.land.water || 0) * Q * rel;
+      };
+      const run = (job, S) => {   // 어부 n 명(또는 사냥 n 명) · 1인 실현 q · 땅 식 G · 지속량 S(어부만) → [값, 하네스가 센 값, ① 이 없으면 값, mf, sc]
         const t = mk2(4, 9, 14); const res = job === 'fisher' ? 'fish' : 'meat';
         t._allocEma = { [res]: q[res] }; t.dailyProductionBuf = { [res]: q[res] }; t._allocDay = 90;
+        if (job === 'fisher') t.land.fishSustain = S;
         const cnt = Object.assign({}, t.counts, { [job]: n });
         const o = E.allocRealCandidates(t, { day: 100, villages: [t] }, [[job, G[job]]], { period: 100, counts: cnt, w: (r) => PR[r] || 1, forageYields: () => E.foragerYieldsFor(t), JOBS: E.JOBS });
-        const sOld = n / (n + 1);
-        const oldForm = (q[res] / n) * (job === 'fisher' ? PR.fish : PR.meat + 0.3 * PR.hide) * 100;   // 종전 식(q ÷ n × 값식 × period · 사냥 위험 칸 없음)
-        const withT1602 = (q[res] / n) * (E.storageFoodPer(t, res) * PR.food) * 100;                 // ① 을 걸었다면(먹는 값이 이긴다)
-        out2[job] = { got: o && o[0] ? o[0][1] : null, want: sOld * oldForm + (1 - sOld) * G[job], alt: sOld * withT1602 + (1 - sOld) * G[job] };
-      }
-      out.jobs = out2;
+        const P = job === 'fisher' ? per(t) : 0, K = job === 'fisher' ? S : 0;
+        const mf = job === 'fisher' ? Math.max(0, Math.min(1, (K - n * P) / P)) : 1, sc = job === 'fisher' ? Math.max(0, Math.min(1, K / (n * P))) : 1;
+        const eat = E.storageFoodPer(t, res) * PR.food, sell = job === 'fisher' ? PR.fish : PR.meat;
+        const useful = job === 'fisher' ? Math.max(eat, sell) : Math.max(eat, sell) + 0.3 * PR.hide;   // 품목 한 단위의 쓸모 값(먹는 값 · 시장 값 큰 쪽 · 사냥은 가죽 0.3 더)
+        const oldUse = job === 'fisher' ? sell : sell + 0.3 * PR.hide;                              // ① 이 없는 종전 값식
+        const s = n / (n + 1);
+        const want = s * (sc > 0 ? (q[res] / n) * useful * 100 * mf / sc : 0) + (1 - s) * G[job] * mf;
+        const noOne = s * (sc > 0 ? (q[res] / n) * oldUse * 100 * mf / sc : 0) + (1 - s) * G[job] * mf;
+        return { got: o && o[0] ? o[0][1] : null, want, noOne, mf, sc, P, eat, sell };
+      };
+      const out2 = {};
+      out2.hunter = run('hunter', 0);
+      const P0 = per(mk2(4, 9, 14)); out2.per = P0;
+      out2.full = run('fisher', (n + 1) * P0 * 1.5);            // 지속량이 넉넉 — mf = sc = 1
+      out2.mid = run('fisher', (n + 0.4) * P0);                 // 0 < mf = 0.4 < 1 · sc = 1
+      out2.over = run('fisher', 0.7 * n * P0);                  // 지속량을 넘는 입력 — mf = 0
+      // ⓖ 훑기 — S 를 1인 잠재의 1 % 걸음으로 (n + 2) → (n − 1) 1인 잠재로 줄인다(전환 어귀를 가운데에)
+      const sw = []; for (let k = (n + 2) * 100; k >= (n - 1) * 100; k--) sw.push([k / 100, run('fisher', k / 100 * P0).got]);
+      out2.sw = sw; out.jobs = out2;
     }
   }
   process.stdout.write('\n@@' + JSON.stringify(out));
@@ -230,13 +255,33 @@ for (const k of KN) {
   const q = eSweep(d);
   ok(q.n > 300 && q.mono && q.jump < 0.05, `ⓔ 손잡이 ${k} — W('food') 1 % 걸음으로 훑으면 채집 값 단조 비감소 · 걸음당 튐 < 5 %`, `${q.n}점 · 가장 큰 걸음 ${(q.jump * 100).toFixed(2)} %`);
 }
-// ⓕ 어부 · 사냥은 종전 길(① 을 안 탄다) — 직접 센 값 = s × 종전 식 + (1 − s) × gain · 그 입력은 ① 을 걸면 갈린다
-const fOK = (d) => { if (!d.jobs) return false; for (const j of ['fisher', 'hunter']) { const x = d.jobs[j]; if (!(x && x.got != null && Math.abs(x.got - x.want) <= 1e-9 * Math.max(1, x.want) && Math.abs(x.alt - x.want) > 0.1 * x.want)) return false; } return true; };
+// ⓕ ⓖ [T1624] 어부 · 사냥도 ① 을 탄다 — 하네스가 직접 센 값(s × 실현 × 쓸모 값 ÷ n × period × mf ÷ sc + (1 − s) × gain × mf) · ① 이 갈리는 입력 · 지속량 훑기는 이어진다
+const near = (a, b) => a != null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+const fOne = (x) => x && near(x.got, x.want) && Math.abs(x.noOne - x.want) > 0.1 * Math.max(1, x.want);   // ① 을 안 걸었다면 값이 갈리는 입력(먹는 값 > 시장 값)에서 같다
+const fOK = (d) => { const J = d.jobs; return !!J && fOne(J.hunter) && fOne(J.full) && fOne(J.mid) && J.full.mf === 1 && J.mid.mf > 0.3 && J.mid.mf < 0.5 && J.over.mf === 0; };
+const gStat = (d) => {
+  const J = d.jobs || {}, sw = J.sw || [], V = sw.map((x) => x[1]); let mono = true, jump = 0;
+  for (let i = 1; i < V.length; i++) { if (V[i] > V[i - 1] + 1e-9) mono = false; jump = Math.max(jump, Math.abs(V[i] - V[i - 1])); }
+  const range = V.length ? V[0] - V[V.length - 1] : 0, n = 9;
+  const plateau = sw.filter((x) => x[0] >= n + 1).every((x) => near(x[1], J.full ? J.full.want : NaN)) && sw.some((x) => x[0] >= n + 1);
+  const zero = sw.filter((x) => x[0] <= n).every((x) => x[1] === 0) && sw.some((x) => x[0] <= n);
+  return { n: V.length, mono, jump: range > 0 ? jump / range : 1, range, plateau, zero, top: V[0], bot: V[V.length - 1] };
+};
+const gOK = (g) => g.n > 300 && g.mono && g.range > 0 && g.jump <= 0.02 && g.plateau && g.zero;
 for (const k of KN) {
   const d = child('oldjobs', Object.assign({ T1545_JOB_SCALE: k }, T26));
   const J = d.jobs || {};
-  ok(d.mut === 0 && fOK(d), `ⓕ 손잡이 ${k} — 어부 · 사냥꾼은 ① 을 안 탄 종전 값(q ÷ n × 값식 × period 를 s 로 땅 식에 이은 것)과 같다(① 을 걸면 갈리는 입력)`,
-    d.err ? d.err : ['fisher', 'hunter'].map((j) => J[j] ? `${j} ${J[j].got != null ? J[j].got.toFixed(2) : '?'} = ${J[j].want.toFixed(2)} (① 걸면 ${J[j].alt.toFixed(0)})` : j).join(' · '));
+  ok(d.mut === 0 && fOK(d), `ⓕ 손잡이 ${k} — 어부 · 사냥도 ① 을 탄다 — 값 = s × (품목 실현 × 먹는/시장 큰 값 ÷ n × period × mf/sc) + (1−s) × gain × mf (① 이 갈리는 입력 · mf 1 · 0.4)`,
+    d.err ? d.err : ['hunter', 'full', 'mid'].map((j) => J[j] ? `${j} ${J[j].got != null ? J[j].got.toFixed(2) : '?'} = ${J[j].want.toFixed(2)} (① 없으면 ${J[j].noOne.toFixed(0)} · mf ${J[j].mf.toFixed(2)})` : j).join(' · ') + ` · 지속량 초과 mf ${J.over ? J.over.mf : '?'} 값 ${J.over && J.over.got != null ? J.over.got.toFixed(2) : '?'}`);
+  const g = gStat(d);
+  ok(d.mut === 0 && gOK(g), `ⓖ 손잡이 ${k} — 어장 지속량을 (n+1) → n × 1인 잠재 밑으로 1 % 걸음으로 줄이면 어부 값 단조 비증가 · 걸음당 튐 ≤ 폭의 2 % · (n+1) 이상 mf = 1 같은 값 · n 이하 값 0`,
+    d.err ? d.err : `${g.n}점 · ${(g.top || 0).toFixed(0)} → ${(g.bot || 0).toFixed(0)} · 가장 큰 걸음 ${(g.jump * 100).toFixed(2)} % · 위 판판 ${g.plateau} · 밑 0 ${g.zero}`);
+}
+// ⓐ′ [T1624] 피커 첫 고름 — 채집꾼 몫이 찬 마을에서 돌 그물 return 이 채집꾼을 못 박지 않는다
+const pOK = (d) => d.pick != null && d.pick !== 'forager';
+for (const k of KN) {
+  const d = child('door', { T1545_JOB_SCALE: k, T1580_FOOD: '0' });
+  ok(d.mut === 0 && pOK(d), `ⓐ′ 손잡이 ${k} — 채집꾼 10 · 돌 0 · 도구 0 인 굶는 마을에서 피커의 첫 고름이 채집꾼이 아니다(돌 그물 return 은 몫을 안 본다 · 켬 = 저울)`, d.err ? d.err : `첫 고름 ${d.pick}`);
 }
 // ⓒ 끔 = main
 let MAIN = process.env.T1580_MAIN;
@@ -250,15 +295,15 @@ const A = child('run', {}), M = child('run', {}, MAIN);
 ok(A.print && A.print === M.print, 'ⓒ 끔 = 갈라진 main — 5마을 300날 세계 지문(사람 · 직업 수 · 곳간)이 같다', A.print === M.print ? `사람 ${A.pop}` : `${(A.print || A.err || '').slice(0, 120)} ≠ ${(M.print || M.err || '').slice(0, 120)}`);
 // 미끼(자명 통과 금지 · 바꾼 자리가 정확히 1)
 const BA = ['if (!T1545_JOB_SCALE && STONE_NET_ON', 'if (STONE_NET_ON'];   // 돌 그물 앞 return 복원
-const BB = ['const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts) : opportunityCost(n, v, w);', 'const cost = opportunityCost(n, v, w);'];   // 전환 문 잃는 쪽을 옛 자(h 없음)로
+const BB = ['const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);', 'const cost = opportunityCost(n, v, w);'];   // 전환 문 잃는 쪽을 옛 자(h 없음)로
 { const b = child('door', { T1545_JOB_SCALE: '1', T1580_FOOD: '0', T1580_MUT: JSON.stringify(BA) });
-  ok(b.mut === 1 && !aOK(b), `미끼 돌 그물 앞 return 복원 — ⓐ 가 문다(바꾼 자리 ${b.mut})`, `농부→채집꾼 ${b.toForager} · 이탈 ${b.fromForager}`); }
+  ok(b.mut === 1 && !pOK(b), `미끼 돌 그물 앞 return 복원 — ⓐ′ 가 문다(바꾼 자리 ${b.mut} · ⓐ 는 [T1624] 뒤 안 문다 — 머리말)`, `첫 고름 ${b.pick} · 농부→채집꾼 ${b.toForager} · 이탈 ${b.fromForager}`); }
 { const b = child('door', { T1545_JOB_SCALE: '1', T1580_FOOD: '0', T1580_MUT: JSON.stringify(BB) });
   ok(b.mut === 1 && !aOK(b), `미끼 전환 문 잃는 쪽 옛 자(h 없음) — ⓐ 가 문다(바꾼 자리 ${b.mut})`, `농부→채집꾼 ${b.toForager} · 이탈 ${b.fromForager}`); }
 const BC = ["const eat = storageFoodPer(v, r) * W('food');", 'const eat = 0;'];   // [T1602] ① 의 먹는 값을 되돌린 사본(품목 쓸모 값이 시장 값뿐)
 { const b = child('starve', Object.assign({ T1545_JOB_SCALE: '1', T1580_MUT: JSON.stringify(BC) }, T26)), f = child('oldjobs', Object.assign({ T1545_JOB_SCALE: '1', T1580_MUT: JSON.stringify(BC) }, T26));
   ok(b.mut === 1 && !dOK(b), `미끼 ① 먹는 값 되돌림(eat = 0) — ⓓ 가 문다(바꾼 자리 ${b.mut})`, `값 비 ${(b.ratio || 0).toFixed(3)} · 저울 채집 ÷ 농부 ${(b.rankF / b.rankFarm).toFixed(2)}`);
-  ok(f.mut === 1 && fOK(f), `같은 사본(① 먹는 값 되돌림 · 변경 ${f.mut}곳)에서 ⓕ(어부 · 사냥은 ① 을 안 탄다)는 초록 그대로 — 빨강은 ⓓ 한 줄`, ''); }
+  ok(f.mut === 1 && !fOK(f), `같은 사본(① 먹는 값 되돌림 · 변경 ${f.mut}곳)에서 ⓕ(어부 · 사냥도 ① 을 탄다)도 빨강 — [T1624] 어부 · 사냥이 ① 길로 와 ⓓ · ⓕ 둘이 문다`, ''); }
 
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 if (!process.env.T1580_MAIN) { try { execFileSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', MAIN], { stdio: 'ignore' }); } catch (e) {} }

@@ -120,8 +120,9 @@ b = child('shape', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['  return 
 b = child('shape', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['  _cands.sort((a, b) => b[1] - a[1]);\n  return _cands;', '  if (h > 2) _cands = _cands.filter((c) => !_T1085_FOOD[c[0]]);\n  _cands.sort((a, b) => b[1] - a[1]);\n  return _cands;']) });
 { const f = b.food || []; ok(b.mut === 1 && f.length && f[f.length - 1] !== true, `⑤ 미끼 굶을 때 식량 일을 빼는 사본 — 문다(바꾼 자리 ${b.mut})`, `바닥에서 고른 일 ${JSON.stringify((b.seq || []).slice(-1)[0])} · 바른 판 ${JSON.stringify(lastPick)}`); }
 // ★[T1602 · ㉮ 전제가 바뀜] 옛 사본(`if (!(gain > bestCost))` → `if (false)` = 얻는 쪽 문을 늘 통과)은 T1602 뒤 안 문다: 문이 막은 날이 101번 중 4(T1602 앞 8)뿐이라 문을 없애도 떨림 2 · 전환 99(바른 판 3 · 96) — 문이 거의 안 조이는 세계가 됐다(저울이 채집을 제 값으로 재서 피커가 안 흔들린다).
+// ★[T1624 · 전제가 바뀜] 잃는 쪽 글자가 `_t1580Cost(n, v, w, _h80, counts)` → `_t1580Cost(n, v, w, _h80, counts, _g24)` 로 바뀌었다(문이 피커와 같은 실현 값 표 `_g24` 를 읽는다) — 위 ⑤ 미끼의 바꿀 글자를 새 글자에 맞췄다(같은 뜻 · 잃는 쪽 0).
 //   그래서 같은 문을 무는 더 센 사본으로 갈았다 — 잃는 쪽 값을 0 으로(`cost = 0` → 얻는 쪽이 늘 이겨 문이 늘 옮기고 · 옮길 사람도 맨 앞 사람) · 떨림 몫이 ④ 의 5 % 를 넘어야 문다(④ 가 이 사본을 정말 잡는지까지 잰다).
-b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts) : opportunityCost(n, v, w);', '    const cost = 0;']) });
+b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);', '    const cost = 0;']) });
 ok(b.mut === 1 && b.flip > C.flip && b.sw > C.sw && b.flip / b.sw > 0.05, `⑤ 미끼 날마다 뒤집히는 사본(잃는 쪽 값 0 — 전환 문이 늘 옮긴다 · 떨림 몫 > 5 %) — 문다(바꾼 자리 ${b.mut})`, `떨림 ${b.flip} · 전환 ${b.sw} · 바른 판 ${C.flip} · ${C.sw}`);
 b = child('run', { T1545_MUT: JSON.stringify(["const T1545_JOB_SCALE = (_T1545_ENV === '1' || _T1545_ENV === '2');", 'const T1545_JOB_SCALE = true;']) });
 ok(b.mut === 1 && b.print !== M.print, `⑤ 미끼 끔에서도 도는 사본 — 문다(바꾼 자리 ${b.mut} · main 지문과 다르다)`);
