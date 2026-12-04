@@ -1,0 +1,3 @@
+86f0a26c7d5cdc4a640c2b5377b3e058f8b6681c77c33440df18030bd5143355  /workspace/scratch/t1608-travel-ref.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.8G  95% /

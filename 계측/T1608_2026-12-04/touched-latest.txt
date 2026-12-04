@@ -1,0 +1,26 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 5de9535f1)
+· 바뀐 코드 파일 21 · 이름 35(물린 것 13 · 흔한 이름 뺌 0) · 바뀐 하네스 2 · 규약 다섯 · **돌릴 하네스 51**
+  server/bandits.js: t1544NeedsCheckpoint
+  server/village-site-rows.js: village-site-rows
+  server/villages.js: _T1340_VKEYS _siteRise _t1382PreSpawn _t1608Recount _t740Pack _t740Restore onGameTick tickPerf
+  server/war-snapshot-host.js: PID_KEYS ensureBodySlot restore
+  server/zone-local-db.js: getBuildingsInRect insertBuilding stmtInsertBuildingId
+  server/zone.js: NPC_PER_VILLAGE _acceptConnection _t1608NpcRebuild _t969Sh
+  계측/T1608_2026-12-04/bots3.js: bots3
+  계측/T1608_2026-12-04/db-diagnose.js: db-diagnose
+  계측/T1608_2026-12-04/diagnose.js: diagnose
+  계측/T1608_2026-12-04/frame-audit.js: frame-audit
+  계측/T1608_2026-12-04/harness-body-draft.js: harness-body-draft
+  계측/T1608_2026-12-04/midcut-phase-hook.js: midcut-phase-hook
+  계측/T1608_2026-12-04/midcut-resume-hook.js: midcut-resume-hook
+  계측/T1608_2026-12-04/phase-timing-proof.js: phase-timing-proof
+  계측/T1608_2026-12-04/prepare-branch.js: prepare-branch
+  계측/T1608_2026-12-04/same-phase-cmp.js: same-phase-cmp
+  계측/T1608_2026-12-04/site-cmp.js: site-cmp
+  계측/T1608_2026-12-04/site-fold-cmp.js: site-fold-cmp
+  계측/T1608_2026-12-04/zone-phase-probe.js: zone-phase-probe
+  계측/T1608_2026-12-04/war-memory-probe.js: war-memory-probe
+  계측/T1608_2026-12-04/war-trace-hook.js: war-trace-hook
+· 이름 → 하네스 수: _acceptConnection 1 · _t1382PreSpawn 1 · _t740Pack 1 · _t740Restore 1 · _t969Sh 1 · ensureBodySlot 1 · getBuildingsInRect 2 · insertBuilding 4 · onGameTick 10 · restore 29 · t1544NeedsCheckpoint 2 · tickPerf 2 · village-site-rows 1
+· 바뀐 하네스: test-t1587-midday-resume.js test-t1587-nocap-resume.js
+· 돌릴 하네스: e2e-breath.js test-bandit-camp.js test-bandit-walk.js test-body-fields.js test-cand-walk.js test-coll-grid.js test-downed.js test-handoff-body.js test-harness-lint.js test-hp-src.js test-indoor-on.js test-lon-day.js test-regrow-block.js test-road-day.js test-road-tail.js test-t1001-econ-day.js test-t1080-road-life.js test-t1126-rock-yield.js test-t1133-bag-persist.js test-t1166-npc-lot-persist.js test-t1167-war-persist.js test-t1181-build-defaults.js test-t1182-caravan-body.js test-t1192-fish-species.js test-t1238-terr-v2.js test-t1257-seed-handoff.js test-t1266-ore-body.js test-t1268-econ-clock.js test-t1273-clock-rest.js test-t1321-xz-keep.js test-t1324-xz-migrate.js test-t1342-gate-home.js test-t1358-terr-stake.js test-t1438-decay.js test-t1440-road-rule.js test-t1448-road-grid.js test-t1492-road-slice.js test-t1529-road-drop.js test-t1531-bandit-snapshot.js test-t1544-bandit-restore.js test-t1584-bld.js test-t1587-midday-resume.js test-t1587-nocap-resume.js test-t740-side.js test-t772-leg.js test-t965-want-start.js test-t976-want-capped.js test-t988-trade-words.js test-t999-trade-cap.js test-tick-slicer.js test-war-world.js

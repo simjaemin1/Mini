@@ -20761,24 +20761,6 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 0.9,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.9,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.9,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
      "secs": 1,
      "green": true,
      "fails": []
@@ -20786,6 +20768,24 @@
     {
      "rc": 0,
      "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
      "green": true,
      "fails": []
     }
@@ -20798,5 +20798,5 @@
    "why": "core"
   }
  },
- "at": "2026-12-03"
+ "at": "2026-12-04"
 }

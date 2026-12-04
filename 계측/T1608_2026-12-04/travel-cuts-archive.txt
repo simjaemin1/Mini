@@ -1,0 +1,3 @@
+3ebe79fb842a56db3124767303a06305a5a58d2e8ab60ee445be05025665f5cc  /workspace/scratch/t1608-travel-cuts.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.5G  96% /

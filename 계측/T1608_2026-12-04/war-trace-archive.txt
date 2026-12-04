@@ -1,0 +1,3 @@
+dd0ef19163d346e36fdc73f01700471bfc133161ddd46f4538c9d67c8cd129cd  /workspace/scratch/t1608-war-trace.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.4G  96% /

@@ -187,4 +187,50 @@ const baitIndex=baitResult('index');
 ok(baitIndex.ok,`미끼 index — 바꾼 자리 1곳; 명부/짐만 빨강 (${baitIndex.detail})`);
 const baitOrder=baitResult('order');
 ok(baitOrder.ok,`미끼 order — 바꾼 자리 1곳; 명부/짐만 빨강 (${baitOrder.detail})`);
+function emptyDenCheck(){
+ const assert=require('assert');
+ H.loadV(null,null);
+ const bf=require.resolve('../server/bandits'),df=require.resolve('../server/zone-local-db'),wf=require.resolve('../server/war-snapshot-host');
+ const oldDb=require.cache[df],compile=Module.prototype._compile;
+ Module.prototype._compile=function(s,f){if(f===bf)s+='\nmodule.exports.__h1608DenState=S;';if(f===wf)s+='\nmodule.exports.__h1608Slot=ensureBodySlot;';return compile.call(this,s,f);};
+ let B,WH;
+ try{B=require(bf);WH=require(wf);}finally{Module.prototype._compile=compile;}
+ const F=require('./lib-war-snap-fixture'),V=require('../server/villages'),E=require('../sim/economy-sim');
+ const a=F.create(42),S=B.__h1608DenState;
+ const stub={getBanditState:()=>null,upsertBanditState(){throw Error('exact owner must use atomic graph');}};
+ require.cache[df]={id:df,filename:df,loaded:true,exports:stub};
+ try{
+  a.world.day=1;S.ready=true;S.host=V.banditHost();S.db=stub;S.zoneId='empty-den';S.denSeed=42;S.lastDay=1;
+  S.DENS=[{id:1,cx:300,cy:300,next:46,gen:0,cleared:false}];S.GANGS=[];S.ROAD=[];S.WALK=[];S.bodies=new Map();
+  S.stats.fixtureDen=S.DENS[0];
+  assert(B.t1544NeedsCheckpoint(),'DENS-only owner must not fall between suppressed legacy save and atomic gate');
+  assert(a.H._warSnapNeedsAtomic(),'real world save gate retains a body-free den owner');
+  const dice=J(E.rngState()),snap=a.at(()=>a.H._warSnapPack()),bytes=J(snap),warm=B.t1544Checkpoint();
+  assert.strictEqual(warm.bodies.length,0);assert.strictEqual(warm.map.size,0);assert.strictEqual(J(E.rngState()),dice);
+  const b=F.create(42,{saved:{day:1,now:a.now(),econs:a.villages.map(v=>a.H.serializeEcon(v.econ))}});
+  const SS=require('../server/stand-skip');b.deps.players=SS.newPlayers();b.deps.npcs=SS.newNpcs();for(const v of b.villages)v.npcPids=[];
+  b.at(()=>require('../server/war-snapshot-host').prepareBodies(snap,b.H.state));
+  b.at(()=>b.H._warSnapRestore(snap));
+  const count=b.deps.players.size,counter=b.deps.t1372Pid.get(),rng=J(E.rngState());
+  B.init();assert(B.t1544Finish());
+  const cold=B.t1544Checkpoint();
+  assert.strictEqual(cold.state.lastDay,1);assert.strictEqual(cold.state.denSeed,42);
+  assert.deepStrictEqual(cold.state.DENS,warm.state.DENS);assert.strictEqual(cold.state.stats.fixtureDen,cold.state.DENS[0]);
+  assert.strictEqual(cold.bodies.length,0);assert.strictEqual(cold.map.size,0);
+  assert.strictEqual(cold.tick,warm.tick);assert.strictEqual(cold.keep,warm.keep);assert.strictEqual(cold.dice,warm.dice);
+  assert.strictEqual(b.deps.players.size,count);assert.strictEqual(b.deps.t1372Pid.get(),counter);assert.strictEqual(J(E.rngState()),rng);
+  for(const p of b.deps.players.values()){const s=SS.slot(p.pid);assert(s>=0);assert.strictEqual(SS.own[s],p);assert.strictEqual(SS.A.GN[s],0,'PMap.set follows slot registration');}
+  const p={pid:'h1608-slot'},on=SS.ON;
+  try{
+   SS.ON=false;WH.__h1608Slot(p);assert.strictEqual(SS.slot(p.pid),-1,'off mode installs nothing');
+   SS.ON=on;WH.__h1608Slot(p);const s=SS.slot(p.pid),installed=SS.stat.installed;SS.A.TK[s]=2;
+   WH.__h1608Slot(p);assert.strictEqual(SS.slot(p.pid),s);assert.strictEqual(SS.stat.installed,installed);assert.strictEqual(SS.A.TK[s],2,'idempotence retains a live table');
+   const replacement={pid:p.pid};WH.__h1608Slot(replacement);assert.strictEqual(SS.own[s],null);assert.strictEqual(SS.own[SS.slot(p.pid)],replacement);
+  }finally{SS.ON=on;}
+  assert.strictEqual(b.deps.t1372Pid.get(),counter);assert.strictEqual(J(E.rngState()),rng);
+  assert.strictEqual(J(snap),bytes,'source checkpoint remains immutable');
+  return true;
+ }finally{if(oldDb)require.cache[df]=oldDb;else delete require.cache[df];}
+}
+try{ok(H.quiet(emptyDenCheck),'DENS-only exact save gate and cold owner retain countdown/alias/RNG without spawning');}catch(e){ok(false,String(e.stack));}
 console.log(`=== ${pass}/${pass+fail} ===`);process.exitCode=fail?1:0;

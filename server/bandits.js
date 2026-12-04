@@ -2362,6 +2362,9 @@ const _warOwnerKeys = Object.keys(S).filter(k => k !== 'host' && k !== 'db' && k
 function t1544Checkpoint(checkpoint) { return _warSnapPending ? _warSnapPending.snapshot : (S.ready ? _t1544Dump(true, checkpoint) : null); }
 function t1544NeedsCheckpoint() {
   if (_warSnapPending) return true;
+  // Empty dens still own their countdown and last completed day. Legacy save
+  // is suppressed for a ready exact owner, so retain this phase in its graph.
+  if (S.ready && S.DENS.length) return true;
   if (S.ready && (S.GANGS.length || S.ROAD.length || S.WALK.length || S.SUPS && S.SUPS.length || S.t1079P && S.t1079P.size || S.t1079C && S.t1079C.size || S.t1459 && (S.t1459.piles.size || S.t1459.gi.size))) return true;
   if (S.host && S.host.players) for (const p of S.host.players.values()) if (p.isNpc && p.simJob === 'bandit') return true;
   return false;
