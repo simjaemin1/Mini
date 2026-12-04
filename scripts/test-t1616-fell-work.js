@@ -163,6 +163,7 @@ const child = (env) => {
   if (!line) { console.log(`  (아이 ${JSON.stringify(env)} 끝 코드 ${r.status} · ${(r.stderr || '').slice(-400)})`); return null; }
   return JSON.parse(line.slice(8));
 };
+if (process.env.T1616_CHILD !== '1' && !fs.existsSync(path.join(ROOT, FW_REL))) { console.log('  ✗ 식 모듈(`server/fell-work.js`)이 없다 — 옛 제품에는 이 카드의 식이 없다'); console.log('=== T1616: 통과 0 · 실패 1 ==='); process.exit(1); }
 const FWSRC = fs.readFileSync(path.join(ROOT, FW_REL), 'utf8');
 const FW0 = loadFW(FWSRC);
 const near1 = (a, b, tol) => Math.abs(a - b) <= tol;
