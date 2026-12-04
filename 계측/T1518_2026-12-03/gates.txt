@@ -1,0 +1,88 @@
+## build-econ-bundle
+[build] economy-engine.browser.js 생성: 1752 KB
+## inline-engine (labs)
+//   이 스크립트는 대상이 마을실험실.html 로 **하드코딩**돼 있었다. 그래서 전쟁실험실.html 은
+//   node sim/inline-engine.js a.html b.html   → 지정 파일만
+// ★[T123 2026-09-05] 랩이 **레포 안으로 들어왔다**(PM c7778a49 · `lab/`). 종전 기본값은 저장소 **밖**
+//   (`../../마을실험실.html`)이라 컨테이너에선 언제나 '없음 — 건너뜀'이었다. 건너뜀은 검사가 아니다.
+const DEFAULT_LABS = ['마을실험실.html', '전쟁실험실.html'];
+
+## inline-engine
+[inline] 마을실험실.html: 기존 엔진 블록 교체
+[inline] 완료: /home/user/Mini/lab/마을실험실.html (2829159 bytes)
+[inline] 전쟁실험실.html: 기존 엔진 블록 교체
+[inline] 완료: /home/user/Mini/lab/전쟁실험실.html (3245651 bytes)
+## inline-engine --check
+[inline] 마을실험실.html: 최신 ✅
+[inline] 전쟁실험실.html: 최신 ✅
+rc=0
+## build-econ-bundle --check
+  ⛈️폭풍 Day 348: 나 (5일)
+  🌈풍요 Day 378: 가 (7일)
+  🌵가뭄 Day 392: 라 (12일)
+[check] 회귀검증 16 일치 / 0 불일치 ✅
+## lab-wiring-check
+  ✅ D5-SIEGE_RING_PAD 포위 링 덧칸(랩 +15 · 서버 0) — 판정 회부·기본 보존(랩 15 · 서버 WL.WAR_ENGAGE_R+WL.WAR_DEF_STANDOFF · T1409 서른네줄-이력/같은입력-측정)
+  ✅ D6-V-WAR_RAID_MIN 마을랩 최소 출정 인원 — 손잡이 뒤(랩 3 · 서버 2 · T1409_VIL_RAID_MIN 끔 기본 · T1409 역사 대조)
+  ✅ D6-H-MOB_WOLF_P 원본 사냥랩 맹수 자동 출현 MOB_WOLF_P — 사유 있는 시나리오/입출력(랩 0 · 서버 0.0012 · 족보889 · 원본 과녁 패치)
+  ✅ D6-H-MOB_TIG_P 원본 사냥랩 맹수 자동 출현 MOB_TIG_P — 사유 있는 시나리오/입출력(랩 0 · 서버 0.00018 · 족보889 · 원본 과녁 패치)
+  ✅ D7-V-WAR_MARCH 마을랩 행군 일일 거리 — 손잡이 뒤(랩 240 · 서버 1440 · T1409_VIL_MARCH 끔 기본 · T1409 역사 대조)
+  ⚠ T1409 값 선택 회부 17줄(허락과 구분) · 수종 표 R27은 생성 카탈로그 일치 확인
+
+=== 배선 검사: 실패 0 · 경고 2 ===
+rc=0
+
+## pm-old-code-red
+# 옛 코드 빨강 — 하네스 = a23a76c57 · 제품(server sim public lab) = a23a76c57 · 시한 600초
+빨강(크래시) △ | scripts/test-t1518-fuel-cold.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '/tmp/ocr.e7VBkj/w/scripts/scripts/test-t1518-fuel-cold.js'
+# 합: 빨강 0 · 크래시 1 · 초록 0 · 모름 0 · 제품 무관 0
+
+## touched-harness
+##### test-t1518-fuel-cold.js #####
+=== test-t1518-fuel-cold: 17 통과 / 0 실패 ===
+=== test-t1518-fuel-cold: 17 통과 / 0 실패 ===
+  [소요] 3초
+  ✓ RC=0
+##### test-t1528-body-first.js #####
+PASS 미끼 cut — 바꾼 자리 1곳: 몸 몫 깎임(사냥 차례 되돌림) → 빨강
+PASS 미끼 diff — 바꾼 자리 1곳: 직업마다 다른 함수(어부 문 직접) → 빨강
+PASS 미끼 offdiff — 바꾼 자리 1곳: 끈 판이 다름(빈 값 = 켬) → 빨강
+PASS 18 FAIL 0
+  [소요] 5초
+  ✓ RC=0
+##### test-t1529-road-drop.js #####
+=== T1529: 36건 중 PASS 36 · FAIL 0 ===
+  [소요] 270초
+  ✓ RC=0
+##### test-update-live-status.js #####
+10 통과 · 0 실패
+10 통과 · 0 실패
+  [소요] 76초
+  ✓ RC=0
+##### test-winter.js #####
+  ✓ ⑤c (자명 통과 방지) 같은 낱말 검사가 옛 판정 줄에선 **걸린다**
+  ✓ ⑦ 전제: 곡식 칸은 **비어 있다**(아래가 자명 통과가 아니다)  food 0
+  ✓ ⑦e ★자명 통과 금지 — 돌은 식량이 아니다
+=== 46건 중 PASS 46 · FAIL 0 ===
+  [소요] 24초
+  ✓ RC=0
+##### test-wood-step1.js #####
+=== 결과: 25 PASS / 0 FAIL ===
+=== 결과: 25 PASS / 0 FAIL ===
+  [소요] 2초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 35: test-backup-live.js test-body-fields.js test-coll-grid.js test-farm-metrics.js test-forage-act.js test-harness-lint.js test-hp-src.js test-indoor-on.js test-lab-alloc.js test-live-lag-net.js test-lon-day.js test-mob-respawn.js test-picker-tables.js test-road-day.js test-seed-hp.js test-t1046-wood-share.js test-t1126-rock-yield.js test-t1128-kcal-tidy.js test-t1192-fish-species.js test-t1198-birth-body.js test-t1217-margin.js test-t1246-food-price.js test-t1325-one-rot.js test-t1336-crop-eq.js test-t1425-ruler.js test-t1437-food-buffer.js test-t1448-road-grid.js test-t1467-us-all.js test-t1495-beast-why.js test-t1518-fuel-cold.js test-t1528-body-first.js test-t1529-road-drop.js test-update-live-status.js test-winter.js test-wood-step1.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-t1529-road-drop.js 270 · test-lab-alloc.js 86 · test-harness-lint.js 81 · test-update-live-status.js 76 · test-farm-metrics.js 63 · test-seed-hp.js 56 · test-live-lag-net.js 51 · test-winter.js 24 · test-road-day.js 23 · test-t1448-road-grid.js 17
+  걸린 시간 합: 하네스 847초 · 러너 전체 855초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 35번(앞 판이 남긴 아이 없음)
+rc=0
+
+## pm-old-code-red (재실행 · 이름 꼴 · 커밋한 하네스 625b54e13)
+# 옛 코드 빨강 — 하네스 = 625b54e13 · 제품(server sim public lab) = a23a76c57 · 시한 600초
+빨강 ○ | test-t1518-fuel-cold.js | RC=1 · ✓ 0 · ✗ 7 |   ✗ 일꾼 둘 rc 0 — worker 출력: bject..js (node:internal/modules/cjs/loader:1913:10)
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
+
+## 끔 byte-identical: server-baseline-check --make --days 60 --seeds 1020 --vclock · T1518_FUEL_COLD 없음 · origin/main(a23a76c5) vs 625b54e1 → 날 지문 JSON 은 head/how 메타 두 칸 말고 모두 같음(바이트 비교 · 메타 제외)

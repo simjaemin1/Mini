@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // @regress
-// @bait 3
+// @bait 4
 // === scripts/test-t1399-tok.js — 일터 깨움 표 한 번 판정(T1399 ⓐ) · 던짐 대본 어부 기다림(T1399 ⓒ) = 판정 = 결정 문 · 서버 판 ===
 //   몸 전부 판(`scripts/t1294/run.cjs` · 가상 시계 · 시드 1020 · 2날)을 두 줄로 돈다(던짐 대본 `T312_FISH_ACT=1` · 일터 깨움 나머지 `T1365_WORK` 켬 · `T1399_FISH=1`):
 //     ㄱ `T1399_TOK=verify` — 표가 산다고 본 결정마다 판정(`t1348Farm` · `t1365Work`)을 실제로 다시 해 같은 답인가를 센다(행동은 판정 답 = 종전).
@@ -10,10 +10,11 @@
 //   ① 판 넷이 끝까지 돌았다  ② ㄱ 표로 건넌 결정 > 0 · 표 ↔ 판정 어긋남 0 · 직업마다(농부 · 어부 · 사냥꾼) 표를 적었다  ③ ㄴ 판정 ↔ 결정 문 어긋남 0 · 어부 판정 3(던짐 대본 기다림)이 탔다
 //   ④ 마을 바뀜 도장 자리 — 생활층이 판정이 읽는 마을 문(크루 · 집터 · 의뢰 집터 · 장 · 촌장 줄 · 밭 · 영토 · 곳간 터 · 곳간 줄 · 명부 · 영토 일감 줄)을 쓰는 줄마다 `t1399Bump` 가 같은 줄(또는 바로 윗줄 도장 한 줄)에 있다(글자)
 //   ⑤ 손잡이 — `T1399_TOK` 끔 기본 · `1` 켬 · `verify` 켬 + 견줌 · 첫 거름 끔이면 무동작
-//   ★미끼 셋 [T1356 규약]:
+//   ★미끼 넷 [T1356 규약]:
 //     ⓐ 생활층 사본(프리로드로 `server/villages.js` 를 읽을 때만 바꾼다 · 프로세스마다 바꾼 자리 수를 로그 한 줄) — 표가 시각 문턱(머묾 끝 · 입질 …)을 안 본다(묵은 표로 걷는 몸) → ② 어긋남 > 0
 //     ⓑ 같은 꼴 — 던짐 대본 기다림이 입질 끝을 1.5초 늦게 본다 → ③ 어긋남 > 0
 //     ⓒ 글자 미끼 — ④ 가 읽는 생활층 글자에서 도장 한 줄(명부에 몸을 넣는 줄)을 뺀 사본 → ④ 도장 없는 줄 > 0
+//     ⓓ 글자 미끼 — 같은 꼴 · T1471 언덕 마을 옮김 줄(밭 칸 옮김)의 도장을 뺀 사본 → ④ 도장 없는 줄 1
 //   ⚠이 2날 판 세계는 낮 가운데 마을 문을 쓰는 일이 없다(도장 셈 훅: 부팅 · 마을 하루 문만 — 날 칸이 이미 표를 내린다) — 도장 자리의 판 증거는 30날 × 3시드 · 400날 끈 판(켬)이다(보고 §4).
 //   판 넷은 차례로(본 판 둘 · 2날 · 미끼 판 둘 · 하루씩). 날짜 · 벽시계를 안 쓴다(가상 시계 판 · 날 번호만).
 if (require.main !== module) {   // 프리로드로 실렸을 때 — 미끼 갈아 끼우기만(판을 안 돈다)
@@ -88,6 +89,8 @@ function stampSites(src) {
   ok(SP.n >= 40 && SP.miss.length === 0, '④ 마을 바뀜 도장 — 판정이 읽는 마을 문 칸을 쓰는 줄마다 같은 줄에 `t1399Bump`', `쓰는 줄 ${SP.n} · 도장 없는 줄 ${SP.miss.length}${SP.miss.length ? ' · ' + SP.miss.slice(0, 4).join(' | ') : ''}`);
   { const src = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'), mark = 'vil.npcPids.push(p.pid); t1399Bump(vil);', hit = src.split(mark).length - 1, B3 = stampSites(src.replace(mark, 'vil.npcPids.push(p.pid);'));
     ok(hit === 1 && B3.miss.length === 1, '미끼 ⓒ 글자 — 명부에 몸을 넣는 줄의 도장을 뺀 생활층 글자 → ④ 도장 없는 줄 1 빨강', `바꾼 자리 ${hit} · 도장 없는 줄 ${B3.miss.length}`); }
+  { const src = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'), mark = 'vil._drySet.add(k1); } t1399Bump(vil); }', hit = src.split(mark).length - 1, B4 = stampSites(src.replace(mark, 'vil._drySet.add(k1); } }'));
+    ok(hit === 1 && B4.miss.length === 1, '미끼 ⓓ 글자 — 언덕 마을 옮김(T1471) 줄의 도장을 뺀 생활층 글자 → ④ 도장 없는 줄 1 빨강', `바꾼 자리 ${hit} · 도장 없는 줄 ${B4.miss.length}`); }
   const baitEnv = (b) => ({ __T1399_BAIT: b, __T1399_BAIT_LOG: path.join(out, `bait-${b}.log`), T1294_PRELOAD: __filename });
   const BD = +(process.env.T1399_BAIT_DAYS || 1);   // 미끼 판은 하루 · 판은 차례로(짐이 많은 상자에서 가상 시계가 밀리지 않게)
   const TV = { T1399_TOK: 'verify' }, WV = { T1348_WORK: 'verify', T1365_WORK: 'verify' };
