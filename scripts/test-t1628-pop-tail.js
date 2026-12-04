@@ -41,6 +41,6 @@ v.econ.npcs.length=0;H.quiet(()=>M.V.__t1628.after());assert.strictEqual(v.pop,0
 if(process.env.T1628_BAIT){assert.strictEqual(sites,1);process.exit(0);}
 console.log('✓ native recovery/captive return publish current population; dry cells retain original tick boundary; zero retained');
 function bait(name,expected){const r=cp.spawnSync(process.execPath,[__filename],{env:{...process.env,T1628_BAIT:name},encoding:'utf8'});return r.status===1&&/AssertionError/.test(r.stderr)&&r.stderr.includes(expected)&&(r.stderr.match(/T1628_BAIT_SITE=1/g)||[]).length===1&&!/TypeError|ReferenceError|SyntaxError/.test(r.stderr);}
-assert(bait('dry','sync preserves previous dry-cell observation boundary'),'미끼 dry — one site, original dry timing assertion red');
-assert(bait('tail','econ tail publishes native recovery before tick finally'),'미끼 tail — one site, actual recovery publication assertion red');
+assert(bait('dry','sync preserves previous dry-cell observation boundary'),'미끼 dry — 바꾼 자리 1곳, original dry timing assertion red');
+assert(bait('tail','econ tail publishes native recovery before tick finally'),'미끼 tail — 바꾼 자리 1곳, actual recovery publication assertion red');
 console.log('✓ two single-site baits fail the intended assertions');
