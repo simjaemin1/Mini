@@ -7428,11 +7428,40 @@ function allocBasketOf(job, ctx, world) {
 //      땅 식을 "새로 올 한 사람의 몫" 하나로 센다 — 첫 사람이 생기는 날 값이 실현으로 뚝 바뀌지 않는다(작은 마을에서 한 사람의 운이 표를 다 흔들지 않는다).
 //   ③ 땅 식(폴백)의 채집 먹을 것도 식량 값으로(T1580 `_t1580ForageParts` 와 같은 자) — ② 가 잇는 두 값이 같은 축이어야 한다.
 //   ⚠거둠 철(`T1179_CROP_SEASON`)이 켜진 세계의 농사 창(한 해 기대값)은 이 카드 밖 — 기본 세계는 거둠 철이 꺼져 농부 산출이 날마다 든다(잰 판 101날 중 0인 날 0 ~ 1).
-const _T1602_JOBS = { forager: 1, farmer: 1 };   // ① 을 거는 일(위 머리말 — 어부 · 사냥은 회부)
+const _T1602_JOBS = { forager: 1, farmer: 1, fisher: 1, hunter: 1 };   // ① 을 거는 일(위 머리말) — ★[T1624] 어부 · 사냥꾼도(아래 머리말 · 한 사람 더의 몫과 함께)
 function _t1602ItemVal(v, W, r, oldFn) {   // 품목 한 단위의 쓸모 값 — 먹는 값과 그 항의 종전 값식(시장 축) 가운데 큰 쪽 · oldFn 없음 = 먹는 값만
   const eat = storageFoodPer(v, r) * W('food');
   const sell = oldFn ? oldFn() : 0;
   return eat > sell ? eat : sell;
+}
+// ★★[T1624 2026-12-04 · S5 · T1602 회부 ① ②] 손잡이 `T1545_JOB_SCALE`('1' · '2' 안 · 새 손잡이 0 · 끔 = 아래 함수를 안 부른다 · 종전 바이트)
+//   T1602 셋째 꼴은 채집 · 농부만 먹는 값(× 굶을수록 커지는 W('food'))으로 쟀다 — 어부 · 사냥은 시장 값식이라 굶는 마을일수록 두 축이 벌어져
+//   물고기 · 고기를 잡던 사람이 채집으로 빠졌다(400날 굶어 죽음 476). 어부 · 사냥을 같은 축에 **1인 평균**으로 넣은 둘째 꼴은 반대로 사람을 다 끌어갔다
+//   (어부 122 → 592 — 어장이 차면 한 사람 더는 0 을 잡는데 평균은 S ÷ n 이 남는다).
+//   ⇒ 넷 다 같은 축(①) · 그리고 값은 **한 사람 더의 몫**: 실현 평균 × (한 사람 더의 산출 ÷ 지금 1인 평균) — 그 비는 세계에 이미 있는 상한에서 읽는다(새 수 0):
+//     어부 = 어장 지속량 `land.fishSustain`(어부 산출 = min(n × 1인 잠재 · 지속량) — `_fishScale` 그 식) ·
+//     채집 = 임연부 지속량 `land.forageSustain`(`_forageScale` 그 식 · 한 사람 더 = T1580 `_t1580ForageMF`) ·
+//     사냥 · 농부 = 1 — 기본 세계(사냥판 `T1195_HUNT_REAL` 끔)의 econ 사냥 산출은 사람 × `JOBS.hunter.base` × `land.game` × 도구 × 솜씨이고
+//       `land.game` 을 깎는 줄이 econ 에 없다(산출 루프 `jobScale` 은 어부 · 채집만 — 포화가 없다 · 판에서 잰 것은 보고 T1624 §1).
+//   비 = MF(k) ÷ scale(n) — MF(k) = k 명이 있을 때 한 사람 더가 잡는 몫(0 ~ 1 사람치 · 지속량 − k × 1인 잠재 를 1인 잠재로) · scale(n) = 지금 n 명의 평균 몫(min(1, 지속량 ÷ n × 1인 잠재)).
+//     MF > 0 이면 scale = 1 이라 비 = MF · 지속량을 넘으면 0 — 경계에서 둘 다 0 으로 만나 이어진다(문턱 0).
+//     피커(들어올 사람) k = n · 전환 문 잃는 쪽(나갈 사람) k = n − 1.
+//   1인 잠재 = 그 일 base × 땅 × (어부만) 도구 평균(`toolBoostShared` 꼴 — 석기 품질 하나로 `_t1580Q` × `_t1580ToolAvgRel`) — 산출 줄의 `_fishRaw` ÷ 사람 그 식.
+function _t1624Per(v, job) {
+  if (job === 'fisher') return JOBS.fisher.base * (v.land.water || 0) * _t1580Q(v) * _t1580ToolAvgRel(v);
+  if (job === 'forager') return JOBS.forager.base * JOBS.forager.landBoost(v);
+  return 0;
+}
+function _t1624Sus(v, job) { return job === 'fisher' ? v.land.fishSustain : job === 'forager' ? v.land.forageSustain : null; }
+function _t1624MF(v, job, k) {   // k 명이 있을 때 한 사람 더의 몫(1인 잠재 대비 0 ~ 1)
+  const S = _t1624Sus(v, job), per = _t1624Per(v, job);
+  if (S == null || !(per > 0)) return 1;
+  return Math.max(0, Math.min(1, (S - k * per) / per));
+}
+function _t1624Scale(v, job, n) {   // n 명의 평균 몫(산출 줄 `_fishScale` · `_forageScale` 그 식)
+  const S = _t1624Sus(v, job), per = _t1624Per(v, job);
+  if (S == null || !(per > 0) || !(n > 0)) return 1;
+  return Math.max(0, Math.min(1, S / (n * per)));
 }
 function allocRealCandidates(v, world, cands, ctx) {
   const day = (world && world.day) || 0;
@@ -7447,11 +7476,11 @@ function allocRealCandidates(v, world, cands, ctx) {
   const _t26 = t1226On();
   const dp = (_t26 && v._t1226Pot) || v.dailyProductionBuf || {};
   const _sp = T1422_SIDE_WORK ? v._t1422SP : null;   // ★[T1422] 남는 시간 산출은 본업 1인 산출이 아니다(끔 = null)
-  if (!(_t26 && prev === day)) for (const r in dp) { const x = _sp && _sp[r] ? Math.max(0, (dp[r] || 0) - _sp[r]) : (dp[r] || 0); e[r] = (e[r] === undefined) ? x : (1 - a) * e[r] + a * x; }
+  if (!(_t26 && prev === day) && !ctx.noFold) for (const r in dp) { const x = _sp && _sp[r] ? Math.max(0, (dp[r] || 0) - _sp[r]) : (dp[r] || 0); e[r] = (e[r] === undefined) ? x : (1 - a) * e[r] + a * x; }
   //   ★[T1226] 켬 = 일꾼 수도 같은 창으로 접는다 — 1인당 = 접은 산출 ÷ 접은 일꾼(그 산출을 낸 사람 수 · 막 옮긴 사람으로 나누면 옛 일은 부풀고 새 일은 눌려 되돌아온다).
   const _ne = _t26 ? (v._t1226NE || (v._t1226NE = {})) : null;
-  if (_ne && prev !== day) { const cc = ctx.counts || {}; for (const j of new Set([...Object.keys(_ne), ...Object.keys(cc)])) { const x = cc[j] || 0; _ne[j] = (_ne[j] === undefined) ? x : (1 - a) * _ne[j] + a * x; } }
-  v._allocDay = day;
+  if (_ne && prev !== day && !ctx.noFold) { const cc = ctx.counts || {}; for (const j of new Set([...Object.keys(_ne), ...Object.keys(cc)])) { const x = cc[j] || 0; _ne[j] = (_ne[j] === undefined) ? x : (1 - a) * _ne[j] + a * x; } }
+  if (!ctx.noFold) v._allocDay = day;   // ★[T1624] noFold = 읽기만(전환 문이 피커와 같은 값을 읽는다 · 켬에서만 넘긴다 — 끔 = 늘 거짓)
   if (prev === null) return null;                   // ★첫 정산 전 — 종전 그대로(폴백)
 
   const B1 = allocBasketMode();                     // 되돌림 — 1판(바구니 전체 소득)
@@ -7462,7 +7491,7 @@ function allocRealCandidates(v, world, cands, ctx) {
     const n = (ctx.counts && ctx.counts[job]) || 0;
     if (T1421_FARM_PRICE && job === 'farmer' && n > 0) { out.push([job, (T1421_FARM_PRICE === 'mix' || T1421_FARM_DIV ? t1421FarmVal(v, n, ctx.w) : t1276FieldFlow(v) / n * t1421FoodPrice(v, ctx.w, T1421_FARM_PRICE)) * ctx.period]); continue; }   // ★[T1421 ①] 켬 = 밭 흐름 ÷ 농부 × 하루치 값(㉮ 작물 시세 · ㉯ 다른 식량 일의 열량 값)
     if (T1408_FARM_VALUE && job === 'farmer' && n > 0) { out.push([job, t1276FieldFlow(v) / n * ctx.w('food') * ctx.period]); continue; }   // ★[T1408 ㉡] 켬 = 밭 흐름 ÷ 농부(아래 머리말 · 끔 = 이 줄 무동작)
-    if (n <= 0) { _fb.push(out.length); out.push([job, gain]); continue; }           // 폴백 — 아직 그 일을 하는 사람이 없다
+    if (n <= 0) { _fb.push(out.length); out.push([job, T1545_JOB_SCALE ? gain * _t1624MF(v, job, ctx.t1624K ? ctx.t1624K(job, 0) : 0) : gain]); continue; }           // 폴백 — 아직 그 일을 하는 사람이 없다 · ★[T1624] 켬 = 땅 식(1인 잠재)에 한 사람 더의 몫
     let g = 0, any = false;
 
     if (B1) {
@@ -7482,7 +7511,8 @@ function allocRealCandidates(v, world, cands, ctx) {
         let q = 0;
         if (T1545_JOB_SCALE && _T1602_JOBS[job]) {   // ★[T1602 ①] 켬 = 품목마다 (실현 양) × (쓸모 값 — 먹는 값 · 종전 값식 큰 쪽) — 위 머리말 · 채집 · 농부만
           let qv = 0;
-          for (let k = 0; k < keys.length; k++) { const x = e[keys[k]] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, keys[k], terms[t][1]); } }
+          if (job === 'hunter') { const x = e.meat || 0; if (x > 0) { q += x; qv += x * (_t1602ItemVal(v, ctx.w, 'meat', () => ctx.w('meat')) + 0.3 * ctx.w('hide')); } }   // ★[T1624] 사냥 항 = 고기(먹거나 팔거나 큰 쪽) + 가죽 0.3(종전 값식의 그 몫 — 먹는 값이 이겨도 가죽은 따로 난다)
+          else for (let k = 0; k < keys.length; k++) { const x = e[keys[k]] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, keys[k], terms[t][1]); } }
           if (job === 'farmer' && t === 0) for (const r of RAW_GRAINS) { const x = e[r] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, r, null); } }   // 농부의 낟알(부산물 표 `JOBS.farmer.byproduct` 의 곡식 셋)도 농부가 낸 먹을 것 — 먹는 값만
           if (q > 0) { g += (qv / (_ne ? Math.max(1, _ne[job] || 0) : n)) * ctx.period; any = true; }
           continue;
@@ -7495,7 +7525,11 @@ function allocRealCandidates(v, world, cands, ctx) {
 
     // ★사냥 위험 프리미엄은 생산이 아니라 **기회비용**이라 실현 산출에 안 들어 있다 — 종전식 그대로 곱한다.
     if (job === 'hunter' && v._huntRisk != null) g *= (1 - Math.min(1, Math.max(0, v._huntRisk)));
-    if (T1545_JOB_SCALE) { const m = _ne ? Math.max(0, _ne[job] || 0) : n; const s = m / (m + 1); g = s * g + (1 - s) * gain; }   // ★[T1602 ②] 켬 = 실현과 땅 식을 표본 수로 잇는다(아래 머리말)
+    if (T1545_JOB_SCALE) {   // ★[T1602 ②] 켬 = 실현과 땅 식을 표본 수로 잇는다(아래 머리말)
+      const m = _ne ? Math.max(0, _ne[job] || 0) : n; const s = m / (m + 1);
+      const mf = _t1624MF(v, job, ctx.t1624K ? ctx.t1624K(job, n) : n), sc = _t1624Scale(v, job, n);   // ★[T1624] 한 사람 더 — 실현(평균)은 MF ÷ scale · 땅 식(1인 잠재)은 MF(위 `_t1624MF` 머리말)
+      g = s * (sc > 0 ? g * mf / sc : 0) + (1 - s) * (job === 'forager' ? (sc > 0 ? gain * mf / sc : 0) : gain * mf);   // 채집 땅 식은 이미 평균 몫(`_forageScale`)을 곱했다 — 그것을 한 사람 더로 바꾼다
+    }
     // ★채집 MSY 포화도 종전식에 있던 항이다 — 실현 양엔 이미 들어 있으니 **두 번 곱하지 않는다**(주석으로 남긴다).
     out.push([job, g]);
     if (gain > 0) { _fbRatio.push(g / gain); }                 // ★[T189] 이 호출의 축 배율 표본
@@ -7563,10 +7597,10 @@ function _ratCandsOf(v, world, counts, forageLandMean, slot) {
   if (slot('miner'))      candidates.push(['miner',      minerGain]);
   if (T1518_FUEL_COLD) { if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * t1518WoodW(v, w)]); }   // ★[T1518 ③] 켬 = 땔감 몫 값(끔 = 아래 종전 줄 그대로)
   else if (slot('lumberjack')) candidates.push(['lumberjack', v.land.wood * 0.3 * period * w('wood')]);
-  if (slot('fisher'))     candidates.push(['fisher',     v.land.water * 1.2 * period * w('fish')]);
+  if (slot('fisher'))     candidates.push(['fisher',     v.land.water * 1.2 * period * (T1545_JOB_SCALE ? _t1602ItemVal(v, w, 'fish', () => w('fish')) : w('fish'))]);   // ★[T1624] 켬 = 물고기도 먹는 값 · 시장 값 큰 쪽(T1602 ③ 채집과 같은 자 · ② 가 잇는 두 값이 같은 축) · 끔 = 종전 글자
   if (slot('hunter')) {   // ★사냥 위험 프리미엄(기회비용): 생활층이 관측한 부상·호환 사망으로 학습한 v._huntRisk(0~0.6, 미공급 기본 8%)만큼 기대소득 할인 — 위험한 숲은 사냥꾼 배분↓. (위 기근 게이트의 사냥은 무할인 — 절박하면 위험 감수)
     const _hr = Math.min(0.6, Math.max(0, v._huntRisk !== undefined ? v._huntRisk : 0.08));
-    candidates.push(['hunter',     v.land.game * 0.7 * period * (w('meat') + 0.3 * w('hide')) * (1 - _hr)]);
+    candidates.push(['hunter',     v.land.game * 0.7 * period * ((T1545_JOB_SCALE ? _t1602ItemVal(v, w, 'meat', () => w('meat')) : w('meat')) + 0.3 * w('hide')) * (1 - _hr)]);   // ★[T1624] 켬 = 고기도 먹는 값 · 시장 값 큰 쪽(위 어부 줄과 같음) · 끔 = 종전 글자
   }
   if (slot('forager'))   // ★약재(§9 2차): 채집꾼 한계가치 — 약초 그림자가격이 채집 노동을 끌어당김(hide 패턴 복제). 0.6 = herb 산출비중 15% / 식량계수 0.25. ★S1: +돌 채집 가치(돌밭 마을 채집꾼 매력·석재 조달).
     candidates.push(['forager',    (forageLandMean * 0.25 * ((T1545_JOB_SCALE ? w('food') : w('vegetable')) + 0.6 * w('herb')) + (v.land.stone || 0) * 0.9 * w('stone')) * period * (v._forageScale != null ? v._forageScale : 1)]);   // ★[T1602 ③] 켬 = 채집 먹을 것은 식량 값으로(T1580 `_t1580ForageParts` 와 같은 자 · 0.25 = 식량 계수) · 끔 = 종전 글자 · ×MSY 포화 — 임연부가 차면(CPUE↓) 한계가치도 함께 하락 → 채집 과잉고용 차단
@@ -7655,22 +7689,45 @@ function _t1545Ranked(v, world, counts, forageLandMean, cap, h) {
     if (Array.isArray(_alt) && _alt.length > 0) _cands = _alt;
   }
   // ★[T1580 ① ②] 채집꾼 = 채소 몫에만 h + 돌 몫 프리미엄(위 머리말) · 석공 후보(도구 결손 몫 × G × h) — 다른 식량 일은 종전(× h)
-  _cands = _cands.map((c) => {
-    if (c[0] === 'forager') {   // 실현 값에서 돌 시장 몫만 h 밖으로(먹을 것 · 약초는 × h — 종전) + 돌 몫 프리미엄
-      const stoneMkt = _t1580ForageParts(v, w).stone * period * (v._forageScale != null ? v._forageScale : 1);
-      const prem = _t1580StonePrem(v, w, h, counts.forager || 0);
-      if (prem > 0) _t1580Stat.stonePrem++;
-      return [c[0], Math.max(0, c[1] - stoneMkt) * h + Math.min(c[1], stoneMkt) + prem * period].concat(c.slice(2));
-    }
-    const tr = (JOBS[c[0]] && JOBS[c[0]].toolDependent) ? _t1580ToolRel(v, toolDepCount(v)) / _t1580ToolAvgRel(v) : 1;   // 한 사람 더 ÷ 1인 평균(도구)
-    return [c[0], c[1] * (_T1085_FOOD[c[0]] ? h : 1) * tr].concat(c.slice(2));
-  });
+  _cands = _cands.map((c) => [c[0], _t1624Tf(v, c[0], c[1], w, h, period, toolDepCount(v), counts.forager || 0, true)].concat(c.slice(2)));   // ★[T1624] 줄을 함수로 옮김(전환 문이 같은 함수를 부른다 · 값 · 차례 그대로)
   if (hasSlot(v, 'mason', cap, counts)) {
     const mv = t1580Val(v, 'mason', w, h, counts.mason || 0, 1) * period;
     if (mv > 0) { _cands.push(['mason', mv]); _t1580Stat.masonCand++; }
   }
   _cands.sort((a, b) => b[1] - a[1]);
   return _cands;
+}
+// ★[T1580 ① ②] 피커 값 줄(실현 배분 값 c → 저울 값) — 채집꾼 = 채소 몫에만 h + 돌 몫 프리미엄 · 다른 식량 일 × h · 도구 일 = 한 사람 더 ÷ 1인 평균(도구).
+//   ★[T1624 ③] 전환 문도 이 함수를 부른다(한 자) — 들어올 사람 td = 지금 도구 일꾼(옮기는 사람이 도구 일에서 오면 하나 뺀다) · 나갈 사람 td = 하나 뺀 수 · nF = 채집꾼 수(나갈 채집꾼은 하나 뺀 수).
+function _t1624Tf(v, job, c, w, h, period, td, nF, stat) {
+  if (job === 'forager') {   // 실현 값에서 돌 시장 몫만 h 밖으로(먹을 것 · 약초는 × h — 종전) + 돌 몫 프리미엄
+    const stoneMkt = _t1580ForageParts(v, w).stone * period * (v._forageScale != null ? v._forageScale : 1);
+    const prem = _t1580StonePrem(v, w, h, nF);
+    if (stat && prem > 0) _t1580Stat.stonePrem++;
+    return Math.max(0, c - stoneMkt) * h + Math.min(c, stoneMkt) + prem * period;
+  }
+  const tr = (JOBS[job] && JOBS[job].toolDependent) ? _t1580ToolRel(v, td) / _t1580ToolAvgRel(v) : 1;   // 한 사람 더 ÷ 1인 평균(도구)
+  return c * (_T1085_FOOD[job] ? h : 1) * tr;
+}
+// ★[T1624 ③] 전환 문의 값 표 — 피커와 같은 실현 배분(`allocRealCandidates`)을 **읽기만**(noFold — EMA · 날 칸을 안 접는다) · k = 한 사람 더의 몫을 볼 사람 수.
+//   잰 것(보고 T1602 §1): 문은 농부를 실현의 0.09배로 쟀다 — 문은 땅 표(`opportunityCost` = 비옥 × 0.4)를, 피커는 실현 배분을 읽었다(T1580 의 "한 자"는 문의 두 쪽만 맞췄다).
+//   돌려주는 것: 직업 → 하루 1인 값(저울 값 · `_t1624Tf` 전 — 값 ÷ 창) · 표에 없는 직업(장인 · 상인 · 전사)은 없다(종전 길).
+function _t1624GateVals(v, counts, w, kOut) {
+  const world = v._world, flm = Math.max(0.3, (v.land.fertility + v.land.wood + v.land.stone) / 3);
+  const { candidates, period } = _ratCandsOf(v, world, counts, flm, () => true);
+  let c = candidates;
+  if (allocRealOn()) {
+    const alt = allocRealCandidates(v, world, candidates, { period, counts, w, forageYields: () => foragerYieldsFor(v), JOBS, noFold: true, t1624K: kOut ? ((j, n) => Math.max(0, n - 1)) : null });
+    if (Array.isArray(alt) && alt.length > 0) c = alt;
+  }
+  const m = { _period: period };
+  for (const x of c) if (_T1580_OUT[x[0]]) m[x[0]] = x[1];
+  return m;
+}
+function _t1624SkAvg(v, job) {   // 그 일 사람들의 솜씨 몫 평균(`opportunityCost` 의 sk 그 식) — 실현 평균에 든 솜씨
+  let s = 0, n = 0;
+  for (const p of v.npcs) if (p.currentJob === job) { const k = job === 'hunter' ? ((p.skills.hunting || 0) + (p.skills.archery || 0)) / 2 : (p.skills[npcField(p)] || 0); s += 1 + k * 0.05; n++; }
+  return n > 0 ? s / n : 1;
 }
 function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat, { t1580: Object.assign({}, _t1580Stat) }); }
 // ★★[T1580 2026-12-03 · S5 · T1569 고침 후보 1 · 2 · 4 · 재민 11-28 연속 원칙 · "식은 경제학적으로 올바르게"] 손잡이 `T1545_JOB_SCALE`('1' · '2' 안 · 끔 = 아래 함수를 안 부른다 · 새 손잡이 0)
@@ -7749,14 +7806,19 @@ function t1580Val(v, job, w, h, n, sk, tdOthers) {   // tdOthers = 그 사람 �
   return opportunityCost({ currentJob: job, skills: {} }, v, w) * sk * (_T1085_FOOD[job] ? h : 1) * rel;
 }
 const _T1580_OUT = { farmer: 1, fisher: 1, hunter: 1, lumberjack: 1, miner: 1, forager: 1 };   // 산출로 값을 매기는 일(`opportunityCost` 의 산출 줄)
-function _t1580Gain(v, need, w, h, counts, mover) {   // 전환 문 얻는 쪽 — 새 일은 솜씨 0 · 옮기는 사람이 도구 일에서 오면 제 도구를 들고 온다
+function _t1580Gain(v, need, w, h, counts, mover, G) {   // 전환 문 얻는 쪽 — 새 일은 솜씨 0 · 옮기는 사람이 도구 일에서 오면 제 도구를 들고 온다
   const tdO = toolDepCount(v) - ((mover && JOBS[mover.currentJob] && JOBS[mover.currentJob].toolDependent) ? 1 : 0);
+  if (G && G.inn[need] != null) { const P = G.inn._period; return _t1624Tf(v, need, G.inn[need], w, h, P, tdO, counts.forager || 0, false) / P / _t1624SkAvg(v, need); }   // ★[T1624 ③] 켬 = 피커와 같은 값(실현 배분 · 한 사람 더) · 새 사람 솜씨 0 = 평균 솜씨로 나눈다
   if (_T1580_OUT[need]) return t1580Val(v, need, w, h, counts[need] || 0, 1, tdO);
   if (need === 'mason') return Math.max(_needValueOf(v, need, w), t1580Val(v, 'mason', w, h, counts.mason || 0, 1));
   return _needValueOf(v, need, w) * (_T1085_FOOD[need] ? h : 1);   // 장인 · 상인 · 전사 — 종전 표(회부)
 }
-function _t1580Cost(p, v, w, h, counts) {   // 전환 문 잃는 쪽 — 그 사람(솜씨 몫 포함) · 같은 자
+function _t1580Cost(p, v, w, h, counts, G) {   // 전환 문 잃는 쪽 — 그 사람(솜씨 몫 포함) · 같은 자
   const j = p.currentJob;
+  if (G && G.out[j] != null) {   // ★[T1624 ③] 켬 = 피커와 같은 값 · 나갈 사람 = 마지막 한 사람의 몫(k = n − 1 · 도구 td − 1 · 채집 돌 몫 nF − 1) × 그 사람 솜씨 ÷ 평균 솜씨
+    const P = G.out._period, sk = 1 + ((j === 'hunter' ? ((p.skills.hunting || 0) + (p.skills.archery || 0)) / 2 : (p.skills[npcField(p)] || 0))) * 0.05;
+    return _t1624Tf(v, j, G.out[j], w, h, P, toolDepCount(v) - ((JOBS[j] && JOBS[j].toolDependent) ? 1 : 0), Math.max(0, (counts.forager || 0) - 1), false) / P * sk / _t1624SkAvg(v, j);
+  }
   if (j === 'forager' || j === 'mason') {
     const sk = 1 + (p.skills[npcField(p)] || 0) * 0.05;
     const own = t1580Val(v, j, w, h, Math.max(0, (counts[j] || 0) - 1), sk);
@@ -8184,6 +8246,7 @@ function autoSwitchJob(v, day, world) {
   //   ★[T1085 ②] 굶는 날의 식량직 전환은 촌장 지정 쿨다운을 넘는다(지정 표지가 마지막 전환일 때만 — 표지 없는 세계 = 종전 비트).
   let _t1085Hunger = null;
   const _h80 = T1545_JOB_SCALE ? t1545Hunger(v) : 1;   // ★[T1580 ②] 켬 = 옮길 사람도 같은 자(h 포함)로 고른다
+  const _g24 = T1545_JOB_SCALE ? { inn: _t1624GateVals(v, counts, w, false), out: _t1624GateVals(v, counts, w, true) } : null;   // ★[T1624 ③] 켬 = 문 두 쪽이 피커의 값 표를 읽는다(읽기만 · 끔 = null)
   for (let i = 0; i < v.npcs.length; i++) {
     const n = v.npcs[i];
     if (n.currentJob === need) continue;
@@ -8193,7 +8256,7 @@ function autoSwitchJob(v, day, world) {
       if (!(n._chiefAssignDay != null && n._chiefAssignDay === n.lastJobChangeDay && _T1085_FOOD[need]
         && (_t1085Hunger === null ? (_t1085Hunger = _t1085Hungry(v)) : _t1085Hunger))) continue;
     }
-    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts) : opportunityCost(n, v, w);   // ★[T1580 ②] 켬 = 한 자(먹을 것 몫에 h)
+    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);   // ★[T1580 ②] 켬 = 한 자(먹을 것 몫에 h)
     if (cost < bestCost) { bestCost = cost; bestIdx = i; }
   }
   if (bestIdx >= 0) {
@@ -8203,7 +8266,7 @@ function autoSwitchJob(v, day, world) {
     //    시드7 농업촌 N=21 고착: 목재 0→주거게이트 dP=0 영구. 부족 재화의 그림자가격이 needValue를 키워 스스로 뚫는다.)
     if (T1545_JOB_SCALE) {   // ★[T1545 ②] 켬 = 얻는 것(모자란 일 값 × 식량이면 h) > 잃는 것(그 사람 지금 일 값 · 솜씨 몫 포함)일 때만(0.15 · × 1.3 · 30일치 문 없음 · 끔 = 이 줄 무동작)
       _t1545Stat.looks++;
-      const gain = _t1580Gain(v, need, w, _h80, counts, v.npcs[bestIdx]);   // ★[T1580 ②] 한 자 — 산출 일은 `opportunityCost` 표(새 일 솜씨 0 · 먹을 것 몫에 h · 한 사람 더의 몫)
+      const gain = _t1580Gain(v, need, w, _h80, counts, v.npcs[bestIdx], _g24);   // ★[T1580 ②] 한 자 — 산출 일은 `opportunityCost` 표(새 일 솜씨 0 · 먹을 것 몫에 h · 한 사람 더의 몫)
       if (!(gain > bestCost)) { _t1545Stat.holds++; v._dbgSwitch.did = 'hold545(' + gain.toFixed(2) + '<=' + bestCost.toFixed(2) + ')'; return; }
       _t1545Stat.switches++;
       switchNPCJob(v.npcs[bestIdx], need, day, v);
