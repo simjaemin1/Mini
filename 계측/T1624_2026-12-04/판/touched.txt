@@ -1,0 +1,90 @@
+# 만진 함수 → 하네스 (touched-harness · base 3f1a05d5 · 갈림점 3f1a05d5b)
+· 바뀐 코드 파일 84 · 이름 268(물린 것 146 · 흔한 이름 뺌 0) · 바뀐 하네스 37 · 규약 다섯 · **돌릴 하네스 266**(@regress 아님 4: e2e-xzone-caravan.js test-physical-stone-cycle.js test-physical-stone-return.js test-t1245-seeds.js)
+  public/client/36-r2-building.js: (이름 없음)
+  public/client/40-r2-sprites.js: modelSpriteOn
+  public/client/46-h-verbs.js: (이름 없음)
+  public/client/50-i-panel.js: itemKo
+  scripts/lib-t1589-probe.js: lib-t1589-probe
+  scripts/lib-t1605-probe.js: lib-t1605-probe
+  scripts/lib-t1606-obs.js: lib-t1606-obs
+  scripts/lib-t1607-meat.js: lib-t1607-meat
+  scripts/lib-t1607-probe.js: lib-t1607-probe
+  scripts/lib-t1618-probe.js: lib-t1618-probe
+  scripts/shot-model-preview.js: KNOB
+  scripts/t1531-hold-off-child.cjs: t1531-hold-off-child
+  scripts/t1531-long-observe.cjs: t1531-long-observe
+  scripts/t1531-real-clock.cjs: t1531-real-clock
+  scripts/t1531-zone-hook.cjs: t1531-zone-hook
+  scripts/t1561-form-child.cjs: t1561-form-child
+  scripts/t1586-table.js: t1586-table
+  scripts/t1589-table.js: t1589-table
+  scripts/t1590a-hash.js: t1590a-hash
+  scripts/t1590a-table.js: t1590a-table
+  scripts/t1590b-probe.js: t1590b-probe
+  scripts/t1590b-table.js: t1590b-table
+  scripts/t1603-vbots.cjs: t1603-vbots
+  scripts/t1604-arrive-probe.js: t1604-arrive-probe
+  scripts/t1605-actual-table.js: t1605-actual-table
+  scripts/t1605-clock-matrix.js: t1605-clock-matrix
+  scripts/t1607-arms-table.js: t1607-arms-table
+  scripts/t1607-table.js: t1607-table
+  scripts/t1607-ten.js: t1607-ten
+  scripts/t1618-table.js: t1618-table
+  scripts/war-snapshot-policy-child.js: _t728Meta
+  server/awake-list.js: LEVEL T1498_AWAKE
+  server/awake-raw.js: awake-raw
+  server/bandits.js: T1517_WAR_SNAP _t1544Dump _warOwnerKeys _warSnapPending bindHost t1459 t1544Checkpoint t1544Finish t1544NeedsCheckpoint t1544Stage
+  server/body-cols.js: DOOR T1498_AWAKE _AWR
+  server/body.js: _dryFactor
+  server/chunk.js: T1498_AWAKE _BV_ON
+  server/fire-fuel.js: fire-fuel
+  server/fire-items.js: fire-items
+  server/granary-lots.js: restoreGangSnapshot snapshotGang
+  server/membership.js: T1490_NEAR_NOW _nearVil
+  server/onboarding.js: _arrDone _arrGet _arrLoad _arrOk _arrPut _arrSaved _arrStat _ensureTable _warmStep arrStat arrivalOf noteVillage
+  server/seed-rand.js: makeStream
+  server/stand-skip.js: T1498_AWAKE
+  server/villages.js: T1531_HOLD_FAST T1606_CLEAR_SMOOTH T1606_GLUT_DAYS __p3Bind _routeSig _t1025Pack _t1025Took _t1034Pack _t1133Sizes _t1167Pack _t1167SlotMap _t1340EconPack _t1340RestampNow _t1372CarPack _t1372Dec _t1372PackObj _t1382DsKeep _t1382PreSpawn _t1382RtTake _t1494JS _t1494JobsOut _t1531Hold _t1544Pack _t1544Rows _t1544Spawn _t1560Vals _t1587Kept _t1606Gain _t1606Need _t1606Stat _t719Cursor _t719NewHomes _t719Pend _t719Resume _t719Snapshot _t728Meta _t732Gran _t732GranMod _t732Lots _t740Dec _t740Pack _t742MetaIn _t742MetaOut _t747Pack _t748G _t910PureTerrain _villageNear _warDetourFor _warSnapAtomicSave _warSnapNeedsAtomic _warSnapPack _warStandNear banditHost npcLifeTick position serializeEcon t1034Flush t1167Stat t1348Farm t1461Out t1594Out t719ReachPre villageNearestGate warBuilding
+  server/war-hold-fast.js: war-hold-fast
+  server/war-live.js: T1561_FORM_WAIT _enemyWithin createWarLive
+  server/war-snapshot-host.js: banditNode pack prepareBodies records restore validateBodyManifest
+  server/wildlife.js: T1432_NPC_DEATH T1594 T1594_BEAST_KILL _t1393Tick _t1594St t1594Stat
+  server/zone.js: FireFuel FireItems T1424_DEER_SHEET T1565_FIRE_FUEL T1594_BEAST_KILL T1599_Q _FF_SWEEP_MS __t1565Bind _acceptConnection _ffAdvance _ffCommit _ffEcon _ffEnv _ffExpire _ffForecastH _ffLit _ffManaged _ffN _ffNear _ffNoFireText _ffNowFn _ffPC _ffPCMemo _ffPlayersFn _ffRoofFn _ffSave _ffSet _ffStat _ffSweep _ffSweepIf _ffSweptAt _ffT _ffTFn _ffTouch _ffUnlitNear _ffView _q5Cut _q5G _q5MB _q5Put _q5Sum _q5Used _rowToBuilding _sepNpcs5 _sepPut _standCellNear _t1518NpcCold _t1565Phi _t940BeforeLoad _tryBuildAt doBoilSalt doCook doFireFeed doPreserve facilityFor handlePlayerInput isNearCampfire sendFacility sepNpcs
+  sim/battle-core.js: BattleCore T1549_ARC T1549_PARRY T1549_ST_REC T1549_WIND _t1549Ang _t1549Arms _t1549Beta _t1549BlockArc _t1549Eff _t1549Face _t1549InFan _t1549Jit _t1549Player _t1549Pre _t1549Rt _t1549Skill _t1549Start _t1549Strike _t1549View buildArmies hurt stepBattle updateMorale
+  sim/economy-engine.browser.js: _dryFactor coldStressAt coldStressOfNight tickWorldV2Parts
+  sim/economy-sim-v2.js: coldStressAt coldStressOfNight tickWorldV2Parts
+  sim/economy-sim.js: _T1602_JOBS _ratCandsOf _t1545Ranked _t1580Cost _t1580Gain _t1602ItemVal _t1624GateVals _t1624MF _t1624Per _t1624Scale _t1624SkAvg _t1624Sus _t1624Tf allocRealCandidates autoSwitchJob
+  계측/T1531_2026-11-30/checks/r33-review.cjs: r33-review
+  계측/T1531_2026-11-30/checks/run-arm.cjs: run-arm
+  계측/T1531_2026-11-30/checks/validate-native.cjs: validate-native
+  계측/T1549_2026-12-04/lib.js: (이름 없음)
+  계측/T1549_2026-12-04/봇.js: (이름 없음)
+  계측/T1549_2026-12-04/요약.js: (이름 없음)
+  계측/T1549_2026-12-04/진단.js: (이름 없음)
+  계측/T1549_2026-12-04/판.js: (이름 없음)
+  계측/T1561_2026-12-03/checks/diagnose.cjs: diagnose
+  계측/T1561_2026-12-03/checks/t1561-cold-observe.cjs: t1561-cold-observe
+  계측/T1561_2026-12-03/checks/t1561-native-cold.cjs: t1561-native-cold
+  계측/T1561_2026-12-03/checks/t1561-perf-repeat.cjs: t1561-perf-repeat
+  계측/T1561_2026-12-03/checks/t1561-w44-day.cjs: t1561-w44-day
+  계측/T1561_2026-12-03/checks/w44-hold-perf.cjs: w44-hold-perf
+  계측/T1561_2026-12-03/checks/w44-replay.cjs: w44-replay
+  계측/T1568_2026-12-03/observe.cjs: observe
+  계측/T1585_2026-12-03/도구/chain.js: chain
+  계측/T1585_2026-12-03/도구/t1585-probe.js: t1585-probe
+  계측/T1587_2026-12-03/diag/probe-hook.js: probe-hook
+  계측/T1587_2026-12-03/diag/skip-probe.js: skip-probe
+  계측/T1589_2026-12-03/bins.js: bins
+  계측/T1589_2026-12-03/밭끔_잡음0/bins.js: bins
+  계측/T1595_2026-12-04/audit.cjs: audit
+  계측/T1595_2026-12-04/no-save.cjs: no-save
+  계측/T1606_2026-12-04/noop.js: noop
+  계측/T1606_2026-12-04/table-t1606.js: table-t1606
+  계측/T1624_2026-12-04/fork.js: fork
+  계측/T1624_2026-12-04/mk_fork.js: mk_fork
+  계측/T1624_2026-12-04/mk_gate.js: mk_gate
+  계측/T1624_2026-12-04/trace-jobs.js: trace-jobs
+· 이름 → 하네스 수: BattleCore 2 · DOOR 7 · KNOB 7 · LEVEL 4 · T1424_DEER_SHEET 1 · T1432_NPC_DEATH 6 · T1490_NEAR_NOW 2 · T1498_AWAKE 5 · T1517_WAR_SNAP 9 · T1531_HOLD_FAST 1 · T1549_PARRY 1 · T1561_FORM_WAIT 1 · T1565_FIRE_FUEL 2 · T1594 1 · T1594_BEAST_KILL 1 · T1599_Q 4 · T1606_CLEAR_SMOOTH 1 · T1606_GLUT_DAYS 1 · _AWR 1 · _BV_ON 1 · _T1602_JOBS 1 · __p3Bind 112 · __t1565Bind 1 · _acceptConnection 1 · _arrDone 1 · _arrGet 1 · _arrOk 1 · _arrPut 1 · _arrSaved 1 · _dryFactor 1 · _enemyWithin 1 · _ffEnv 1 · _ffLit 1 · _ffManaged 1 · _ffN 1 · _ffRoofFn 1 · _ffSet 1 · _ffStat 1 · _ffSweep 1 · _ffTouch 1 · _ffUnlitNear 1 · _ffView 1 · _nearVil 1 · _q5Put 1 · _ratCandsOf 1 · _routeSig 2 · _rowToBuilding 1 · _sepNpcs5 2 · _sepPut 2 · _standCellNear 13 · _t1034Pack 3 · _t1167Pack 1 · _t1382PreSpawn 1 · _t1518NpcCold 1 · _t1544Dump 1 · _t1544Pack 1 · _t1544Spawn 1 · _t1545Ranked 1 · _t1549Arms 1 · _t1549Beta 1 · _t1549BlockArc 1 · _t1549Eff 1 · _t1549Pre 1 · _t1549Rt 1 · _t1549Start 1 · _t1549Strike 1 · _t1560Vals 1 · _t1565Phi 2 · _t1580Cost 2 · _t1580Gain 1 · _t1587Kept 2 · _t1594St 1 · _t1602ItemVal 1 · _t1606Gain 1 · _t1624MF 1 · _t1624Scale 1 · _t719Cursor 2 · _t719NewHomes 1 · _t719Snapshot 1 · _t728Meta 1 · _t732Lots 3 · _t740Pack 1 · _t747Pack 6 · _t910PureTerrain 1 · _tryBuildAt 4 · _villageNear 5 · _warDetourFor 5 · _warSnapAtomicSave 3 · _warSnapNeedsAtomic 3 · _warSnapPack 6 · _warSnapPending 2 · _warStandNear 4 · allocRealCandidates 6 · arrStat 1 · arrivalOf 4 · audit 12 · autoSwitchJob 4 · awake-raw 7 · banditHost 16 · buildArmies 1 · chain 5 · coldStressAt 1 · createWarLive 18 · doBoilSalt 1 · doCook 7 · doFireFeed 1 · doPreserve 5 · facilityFor 3 · fire-fuel 1 · fire-items 1 · fork 5 · handlePlayerInput 17 · hurt 10 · isNearCampfire 4 · itemKo 14 · makeStream 5 · modelSpriteOn 2 · noteVillage 1 · npcLifeTick 19 · observe 2 · pack 26 · position 5 · prepareBodies 3 · records 4 · restore 27 · sendFacility 3 · sepNpcs 5 · serializeEcon 16 · stepBattle 2 · t1034Flush 1 · t1167Stat 1 · t1348Farm 3 · t1459 2 · t1461Out 4 · t1531-hold-off-child 1 · t1544Checkpoint 1 · t1544Finish 1 · t1544NeedsCheckpoint 1 · t1561-form-child 1 · t1594Out 1 · t1594Stat 1 · t719ReachPre 1 · tickWorldV2Parts 12 · villageNearestGate 1 · war-hold-fast 1 · warBuilding 1
+· ★기본값을 뒤집은 손잡이 → 그 파일을 싣고 손잡이를 안 주는 하네스: T1490_NEAR_NOW(membership.js) 10
+· 바뀐 하네스: e2e-membership.js test-body-seed-restart.js test-econ-fast.js test-guest-rejoin.js test-model-intake.js test-moment-lot.js test-move-soa.js test-route-sig.js test-t1034-caravan-keep.js test-t1133-bag-persist.js test-t1166-npc-lot-persist.js test-t1322-prefilter.js test-t1337-wake.js test-t1348-loop.js test-t1365-work.js test-t1399-tok.js test-t1415-wakeq.js test-t1424-deer.js test-t1490-near-now.js test-t1498-awake.js test-t1531-bandit-snapshot.js test-t1531-hold-fast.js test-t1531-off.js test-t1545-job-scale.js test-t1549-fight-len.js test-t1552-save-on.js test-t1554-door.js test-t1560-clear-smooth.js test-t1561-form-wait.js test-t1565-fire-fuel.js test-t1580-stone-ruler.js test-t1587-midday-resume.js test-t1594-beast-kill.js test-t1595-save-readonly.js test-t1599-sep.js test-t1604-arrive-corners.js test-village-boot-mem.js
+· 돌릴 하네스: e2e-audio-probe.js e2e-breath.js e2e-char3d.js e2e-fishing.js e2e-guild.js e2e-inv.js e2e-membership.js e2e-onboarding.js e2e-rooms.js e2e-ui.js e2e-verbs.js e2e-village.js e2e-xzone-caravan.js test-arms-body.js test-arms-keep.js test-assault-miss.js test-audio.js test-bandit-all.js test-bandit-body.js test-bandit-camp.js test-bandit-walk.js test-battle-fast.js test-body-exit.js test-body-fields.js test-body-seed-other.js test-body-seed-restart.js test-body.js test-build-act.js test-cand-walk.js test-car-fast.js test-claim-v2.js test-client-globals.js test-coll-grid.js test-craft.js test-crop-cal.js test-day-deaths.js test-deeds-blackbox.js test-donate.js test-downed.js test-drop-kg.js test-dusk-stamp.js test-econ-fast.js test-events.js test-food-keep.js test-food-sick.js test-forage-act.js test-game-meat.js test-ghost-tree.js test-granary-age.js test-granary-item.js test-guest-rejoin.js test-handoff-body.js test-harness-lint.js test-headless-parity.js test-hp-src.js test-indoor-on.js test-kcal.js test-lab-alloc.js test-lab-army-morale.js test-lab-stone.js test-land-elev.js test-local-clocks.js test-local-midnight.js test-lon-day.js test-loot-body.js test-membership.js test-model-intake.js test-moment-lot.js test-move-soa.js test-newcomers.js test-npc-hp-door.js test-onb-blackbox.js test-one-clock.js test-oremix.js test-physical-stone-cycle.js test-physical-stone-return.js test-preserve-carry.js test-preserve.js test-psite-server.js test-recut.js test-regrow-block.js test-return-resume.js test-route-persist.js test-route-sig.js test-salt.js test-seam-walk.js test-seed-reserve.js test-server-market.js test-shelter.js test-sortie-miss.js test-t1019-untrap.js test-t1034-caravan-keep.js test-t1044-scram-walk.js test-t1059-pick-top.js test-t1060-scram-hold.js test-t1063-terr-draw.js test-t1064-next-step.js test-t1066-village-fire.js test-t1080-road-life.js test-t1086-first-join.js test-t1089-ret-walk.js test-t1093-shelter-roof.js test-t1094-arms-trip.js test-t1094-carry-cap.js test-t1095-mine-demand.js test-t1118-rack-age.js test-t1120-next-tool.js test-t1126-rock-yield.js test-t1132-hall-view.js test-t1133-bag-persist.js test-t1136-basket.js test-t1159-home-n.js test-t1166-npc-lot-persist.js test-t1167-war-persist.js test-t1168-sortie-ammo.js test-t1180-produce-defaults.js test-t1181-build-defaults.js test-t1182-caravan-body.js test-t1183-physical-war.js test-t1183-surrender-loss.js test-t1184-war-owner.js test-t1188-ore-split.js test-t1192-fish-species.js test-t1195-hunt-real.js test-t1196-artisan.js test-t1197-meal-body.js test-t1198-birth-body.js test-t1202-produce-live.js test-t1204-now-words.js test-t1212-farm-clock.js test-t1214-step-fast.js test-t1217-margin.js test-t1218-fish-canon.js test-t1219-step-fast.js test-t1221-farm-labor.js test-t1224-econ-farm.js test-t1226-job-flex.js test-t1229-field-grow.js test-t1235-nearest.js test-t1237-water-deer.js test-t1238-terr-v2.js test-t1243-farm-on.js test-t1245-seeds.js test-t1257-seed-handoff.js test-t1259-wood-cap.js test-t1266-ore-body.js test-t1268-econ-clock.js test-t1273-clock-rest.js test-t1278-perf.js test-t1290-perf.js test-t1292-t952-axis.js test-t1292-xz-esc.js test-t1292-xz-hide.js test-t1315-war-corpse.js test-t1321-xz-beast.js test-t1321-xz-keep.js test-t1322-prefilter.js test-t1324-xz-migrate.js test-t1325-one-rot.js test-t1330-war-path.js test-t1331-beast-body.js test-t1337-wake.js test-t1338-war-tick.js test-t1341-own-house.js test-t1342-gate-home.js test-t1347-fetch.js test-t1348-loop.js test-t1349-war-stall.js test-t1351-mine-clock.js test-t1352-xz-news.js test-t1358-terr-stake.js test-t1363-famine-tools.js test-t1365-work.js test-t1377-onb-guide.js test-t1381-walk-heap.js test-t1384-mine-food.js test-t1391-unhappy-bandit.js test-t1392-first-lot.js test-t1393-hunt-chase.js test-t1399-tok.js test-t1401-walk-map.js test-t1402-deeds-split.js test-t1402-deeds-uptime.js test-t1402-deeds-work.js test-t1403-small-hut.js test-t1404-bandit-live.js test-t1408-farm-4000.js test-t1415-wakeq.js test-t1416-hunt-body2.js test-t1421-farm-4000b.js test-t1422-side-work.js test-t1423-block-react.js test-t1424-deer.js test-t1428-deeds-home.js test-t1429-hunt-body3.js test-t1432-npc-death.js test-t1437-food-buffer.js test-t1438-decay.js test-t1439-call-carry.js test-t1440-road-rule.js test-t1441-village-rules.js test-t1444-side-rest.js test-t1451-farm-side-wood.js test-t1452-food-ahead.js test-t1454-slow.js test-t1459-raid-ground.js test-t1460-den-land.js test-t1461-beast-unseen.js test-t1469-den-move.js test-t1490-near-now.js test-t1492-road-slice.js test-t1495-beast-why.js test-t1497-lab-map.js test-t1498-awake.js test-t1500-heap-trim.js test-t1503-day-close.js test-t1516-body-first.js test-t1531-bandit-snapshot.js test-t1531-hold-fast.js test-t1531-off.js test-t1533-loot-tools.js test-t1534-beast-sparse.js test-t1544-bandit-restore.js test-t1545-job-scale.js test-t1549-fight-len.js test-t1552-save-on.js test-t1554-door.js test-t1556-loot-split.js test-t1560-clear-smooth.js test-t1560-clear-when.js test-t1561-form-wait.js test-t1564-hunter-sparse.js test-t1565-fire-fuel.js test-t1567-fish-spot.js test-t1572-pile-save.js test-t1580-stone-ruler.js test-t1584-bld.js test-t1587-midday-resume.js test-t1594-beast-kill.js test-t1595-save-readonly.js test-t1599-sep.js test-t1604-arrive-corners.js test-t740-side.js test-t772-leg.js test-t965-want-start.js test-t976-want-capped.js test-t988-trade-words.js test-t989-chunk-save.js test-t995-dry-dance.js test-t999-trade-cap.js test-terr-backfill.js test-tick-slicer.js test-tidal.js test-trade.js test-vil-fast.js test-village-boot-mem.js test-village-view.js test-villager-stuck.js test-war-nosnap.js test-war-snapshot-contract.js test-war-snapshot-corners.js test-war-snapshot-data.js test-war-snapshot.js test-war-world.js test-winter.js test-wood-act.js
