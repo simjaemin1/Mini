@@ -15552,7 +15552,7 @@ function _t1319InAutumn(day) {   // 가을 안인가 — 달력 정본(9 · 10 �
   return m >= 9 && m <= 11;
 }
 function t1319AutumnLeft(day) { return _t1319InAutumn(day) ? t1149LeanDays(day) : 0; }   // 가을이면 다가오는 겨울 끝까지 남은 날(가을 밖 0)
-function t1297NeedDays(day, v, tag) { if (T1419_FOOD_NEED && v) return t1419Days(v, day, null, tag || 'birth'); return Math.max(T1297_FAMINE_DAYS, t1297WinterLeft(day), T1319_AUTUMN_LOOK ? t1319AutumnLeft(day) : 0, T1346_BIRTH_FLOW ? t1319AutumnLeft(day) : 0); }   // 출생 문턱 날 수 · ★[T1319] `'1'` = 가을도 겨울 끝까지 · ★[T1346 ⓐ] 켬 = 같은 가을 항(아래 머리말)
+function t1297NeedDays(day, v, tag) { if (T1419_FOOD_NEED && v) return t1419Days(v, day, null, tag || 'birth'); if (T1619_BIRTH_AHEAD && v && (tag || 'birth') === 'birth') { const q = t1619NeedFood(v); if (q != null) return q / ((t1159HomeN(v) + 1) * DAILY_FOOD_CONSUMPTION); } return Math.max(T1297_FAMINE_DAYS, t1297WinterLeft(day), T1319_AUTUMN_LOOK ? t1319AutumnLeft(day) : 0, T1346_BIRTH_FLOW ? t1319AutumnLeft(day) : 0); }   // 출생 문턱 날 수 · ★[T1319] `'1'` = 가을도 겨울 끝까지 · ★[T1346 ⓐ] 켬 = 같은 가을 항(아래 머리말)
 function t1319MigNeedDays(day, v) { if (T1419_FOOD_NEED && v) return t1419Days(v, day, null, 'mig'); return Math.max(T1297_FAMINE_DAYS, t1297WinterLeft(day), T1319_AUTUMN_MIG ? t1319AutumnLeft(day) : 0); }   // ★[T1319] 이주 문 날 수 — `'1'` · `'mig'` = 가을도 겨울 끝까지 · 끔 = 출생 문 날 수와 같다
 // ★★★[T1306 2026-11-14 · T1297 회부 1 · 2] 손잡이 `T1306_BIRTH_GRADE`(T1297 켬 안 · `'1'` 만 켬 · 끔 = T1297 그대로 · 세계 갈래 0) — **출생 문을 단계로.**
 //   T1297 은 둘 중 하나였다 — 곳간 < (사람 + 1) × 하루치 × 문턱 날 수이면 그날 늘림 0. 판을 열면 곳간이 47일치에서 보름 만에 30일치 밑으로 내려오고
@@ -15566,7 +15566,7 @@ function t1306Ratio(fe, need) { return need > 0 ? Math.max(0, Math.min(1, fe / n
 function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지 `_t1297Gate`(문턱 밑이면 1 · T1297 과 같은 칸) · 비율 `_t1306R`(그날 늘림에 곱한 몫)
   v._t1306R = 1;
   if (!(dP > 0)) return dP;
-  const need = t1297NeedFood(v, homeN, day), fe = totalFoodEquivalent(v);   // ★[T1619] 문턱 곳간 한 함수(끔 = 종전 식 그대로)
+  const need = (homeN + 1) * DAILY_FOOD_CONSUMPTION * t1297NeedDays(day, v), fe = totalFoodEquivalent(v);
   if (!(fe < need)) return dP;
   const r = t1306Ratio(fe, need);
   v._t1306R = r; v._t1297Gate = 1;
@@ -15588,15 +15588,12 @@ function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지
 //          밭 세계 = 새로 심어 거둘 가장 이른 날까지(장부의 `_t1452Rel` 그대로)
 //     여유분(날치) = 이력 몫 w = 이력 날 ÷ 한 해 로 섞는다: w × 지난 이력의 꼭대기 → 바닥 가장 깊은 뜻밖의 차 + (1 − w) × 날씨 정본 가장 긴 가뭄
 //          (장부 `_t1452Buf` 는 이력 한 해에서 가뭄 → 이력으로 하루에 바뀐다 — 그 계단을 이 문은 안 탄다)
-//     문 몫 = T1306 그대로(곳간 ÷ 문턱 · 0 ~ 1) · T1297 홀로(계단 문)도 같은 문턱을 읽는다.
+//     문 몫 = T1306 그대로(곳간 ÷ 문턱 · 0 ~ 1) · T1297 홀로(계단 문)도 같은 문턱을 읽는다 — 두 문 줄은 글자 그대로 `(집 사람 + 1) × 하루치 × t1297NeedDays` 이고,
+//       켬이면 `t1297NeedDays`(출생 자리 · 'mig' 아님)가 문턱 곳간 ÷ ((집 사람 + 1) × 하루치)를 돌려준다(집 사람 = 문 줄의 그 함수 `t1159HomeN` — 곱하면 문턱 곳간 그대로).
 //   이어짐: 오늘 곳간 · 들어올 것 · 창이 하루씩 미끄러질 뿐이라 날 사이 문턱이 뛰지 않는다(철 경계 · 겨울 들머리 계단 0 — 하네스가 잰다).
 //   새 수 0 — 한 해(달력) · 하루치(정본) · 장부의 들어올 것 · 썩음 율 · 가뭄 날(날씨 표). 장부는 켬이면 같이 꾸린다(`T1452_LEDGER` — 읽는 자리는 이 문 하나 · 기근 문 · 이주 문 · 값은 종전 그대로).
 //   ⚠이주 문(서버 `_t1306Pass` · `_t1312Pass` · 떠나는 마을 `'mig'`)은 안 바뀐다 — 출생 문 하나(카드 범위).
 const T1619_BIRTH_AHEAD = T1297_BIRTH_FOOD && (typeof process !== 'undefined' && process.env && process.env.T1619_BIRTH_AHEAD === '1');
-function t1297NeedFood(v, homeN, day) {   // 출생 문턱 곳간(식량 환산) — ★[T1619] 켬 = 한 사람 더 먹일 앞날 골 · 끔 = 종전 식(글자 그대로)
-  if (T1619_BIRTH_AHEAD && v) { const q = t1619NeedFood(v); if (q != null) return q; }
-  return (homeN + 1) * DAILY_FOOD_CONSUMPTION * t1297NeedDays(day, v);
-}
 // ★★★[T1346 2026-11-17 · T1342 회부 1 · 지시 T1346] 손잡이 `T1346_BIRTH_FLOW`(T1297 켬 안 · `'1'` 만 켬 · 끔 = 종전 바이트 · 세계 갈래 0) — **2년째 봄 굶음: 출생 문이 겨울 끝과 흐름을 본다.**
 //   T1342 두 해 판(묶음 · 가을 문 `mig`)의 2년째 굶어 죽음 150 · 136 · 169(끔 66 · 30 · 28)는 모두 첫 겨울 끝 꼬리(1년 2월 ~ 2년 5월 · 날 334 ~ 456)였고
 //     81 ~ 98% 가 가을에 사람이 10% 넘게 난 마을이었다(보고 T1346 §1). 가을 아이를 반만 줄여도(가름 판 · 단계 몫) 첫 겨울 굶음은 거의 그대로였고(206 → 161),
@@ -16002,9 +15999,10 @@ function t1619NeedFood(v) {   // ★[T1619] 출생 문턱 곳간 — 한 사람 
   const Y = _t1437Year(d0), cv = _t1452Cv(v, d0);
   let F = R.hL < Y ? _t1419Parts(v, d0) : null;
   if (F && R.hL > 0) {   // 이력 없는 날의 흐름 = 실제로 든 것(장부 고리 `hI` — 지금까지 이력 전부의 평균 · 사 온 것 · 몸이 들인 것까지) × 철 모양((가)의 일 넷 무게 · 철 배수) — 생산 EMA 만 보면 사 오는 마을을 굶는 마을로 본다
-    const L = Math.min(R.hL, Y); let a = 0;   // 이력 전부(한 해까지) 평균 — 흐름 창(30)만 보면 사 오는 마을의 몇 날 치 짐이 한 해 앞 골을 수천씩 흔든다(T1619 랩 광산1)
-    for (let j = 1; j <= L; j++) a += R.hI[_t1452Ix(d0 - j)];
-    F = Object.assign({}, F, { P: Math.max(0, a / L), I: 0 });
+    const L = Math.min(R.hL, Y), Cal = _t1149C(), F1 = Object.assign({}, F, { P: 1, I: 0 }), g = {};   // 이력 전부(한 해까지) — 흐름 창(30)만 보면 사 오는 마을의 몇 날 치 짐이 한 해 앞 골을 수천씩 흔든다(T1619 랩 광산1)
+    let a = 0, gs = 0;
+    for (let j = 1; j <= L; j++) { const s = Cal && typeof Cal.seasonOf === 'function' ? Cal.seasonOf(d0 - j) : 'spring'; a += R.hI[_t1452Ix(d0 - j)]; gs += (g[s] != null ? g[s] : (g[s] = _t1419FlowAt(F1, s))); }
+    F = Object.assign({}, F, { P: Math.max(0, gs > 0 ? a / gs : a / L), I: 0 });   // 철 모양을 이력 날들의 철로 걷어 낸 바닥 흐름 — 그날 흐름 = 바닥 × 그 철 모양(오늘 철로 나누던 것이 철 경계마다 계단 · 하네스 ③)
   }
   const rel = (typeof v._t1452Rel === 'number' && v._t1452Rel > d0) ? Math.min(Y, v._t1452Rel - d0) : Y;
   let x = R.S, minW = x, k = 0;
@@ -19370,7 +19368,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   if (T1149.birth) { v._t1149Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1149WinterDays(day)) { dP = 0; v._t1149Gate = 1; } }
   _t1555Skip: {   // ★[T1555] 켬 = T1297 곳간 문턱 줄을 안 탄다(아래 줄 글자 그대로 · h 가 그 자리 — 위 머리말 · 끔 = 이 블록 무동작)
     if (T1555_BIRTH_SCALE && T1297_BIRTH_FOOD) { v._t1297Gate = 0; break _t1555Skip; }
-  if (T1297_BIRTH_FOOD) { v._t1297Gate = 0; if (T1306_BIRTH_GRADE) dP = t1306GradeDP(v, dP, _homeN, day); else if (dP > 0 && totalFoodEquivalent(v) < t1297NeedFood(v, _homeN, day)) { dP = 0; v._t1297Gate = 1; } }   // ★[T1297] · ★[T1619] 문턱 한 함수 출생 곳간 문(위 머리말 · 끔 = 이 줄 무동작 · 칸 0)
+  if (T1297_BIRTH_FOOD) { v._t1297Gate = 0; if (T1306_BIRTH_GRADE) dP = t1306GradeDP(v, dP, _homeN, day); else if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1297NeedDays(day, v)) { dP = 0; v._t1297Gate = 1; } }   // ★[T1297] 출생 곳간 문(위 머리말 · 끔 = 이 줄 무동작 · 칸 0)
   }
   if (T1374_BIRTH_HARV) { v._t1374Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1374NeedDays(v, day)) { dP = 0; v._t1374Gate = 1; } }   // ★[T1374 ②] 다음 거둠까지(밭 세계 · 끔 = 이 줄 무동작)
   if (T1421_BIRTH_YEAR) { v._t1421Gate = 0; if (dP > 0 && t1421YearFood(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION) { dP = 0; v._t1421Gate = 1; } }   // ★[T1421 ③] 한 해를 내다보는 출생 문(끔 = 이 줄 무동작)
@@ -21806,7 +21804,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T368_FARM_ACT, T1221_FARM_LABOR, T1243_FARM_ON, T1374_NO_BYGRAIN, T1374_BIRTH_HARV, T1374_FAMINE_HARV, t1374NeedDays, T1408_FARM_VALUE, T1451_FARM_CALL, t1451CallMul, T1421_FARM_PRICE, T1421_FARM_DIV, T1421_FIELD_CAP, T1421_BIRTH_YEAR, t1421FarmDays, t1421FarmVal, t1421FoodPrice, t1421FieldCap, t1421YearFood, T1284_FARM_YIELD, T1276_FARM_K, t1276FieldFlow, t1276Note, T1260_FOOD_READS, T1279_COOK, T1286_COOK_SPARE, T1286_PRODK, t1286Cook: _t1286Cook, T1298_LEDGER, T1298_HEALTH, T1309_HEALTH_EATEN, T1309_DIVERSITY_EATEN, T1309_MOVE_CONS, t1309Group: _t1309Group, t1309EatenHealth: _t1309EatenHealth, t1298Moved: _t1298Moved, t1298Hw: _t1298Hw, t1298Carry: _t1298Carry, t1260FoodOf, t1260CookStaple: _t1260CookStaple, cookTarget, t368FoodPer: _t368FoodPer, t368EvenRelease, totalFoodProductionEquivalent,   // ★[T368] 농부 행위 — 손잡이 + 품목별 고르게 푸는 자리 + 생산 환산(하네스가 옮겨 적지 않는다 · 입구는 `harvestToGranary` 그대로)   // ★[T374] 그날 수요 — 몸통 하나 + 품목별 `D` 자리 셋 + 손잡이
   T1419_FOOD_NEED, T1419_SITE, T1419_FOOD4, foodNeedDays, t1419Days, t1419Subs, t1419FlowDays, t1419Season, t1419Stat,   // ★[T1419] 식량 날 수 한 함수(위 머리말)
   T1437_SEEN, T1437_READS, T1437_BUF_AT, T1437_RULER, t1437Drought, t1437Day, t1437Short, t1437Buf, t1437Read, t1437DroughtDays: () => _t1437Dr,   // ★[T1437] 겪은 낙폭(위 머리말)
-  T1619_BIRTH_AHEAD, t1297NeedFood, t1619NeedFood,   // ★[T1619] 출생 문턱 = 한 사람 더 먹일 앞날 골(위 머리말)
+  T1619_BIRTH_AHEAD, t1619NeedFood,   // ★[T1619] 출생 문턱 = 한 사람 더 먹일 앞날 골(위 머리말)
   T1452_AHEAD, T1452_LEDGER, T1452_AT, T1452_READS, T1452_YEAR, t1452Day, t1452Eat, t1452Rot, t1452Ahead, t1452Read, t1452Slack, t1452Stat, _t1419Parts, _t1419FlowAt,   // ★[T1452] 앞날 장부(위 머리말)
   forageRegrowR, forageRegrowPerDay, actRegrowPerDay,   // ★[T347] 재생 — T341 과 **같은 몸통**(`_actRegrowR`), 분자만 갈린다   // ★[T325] 나무꾼 행위 · ★[T341] 예산식은 지웠다(나무는 개체다) — 남은 것은 게이트와 **재생 유도 둘**
   T100_ANCHOR_N, T100_HARVEST_PER_FARMER_YEAR, T100_K, T100_FIELD_YIELD,   // ★[T100 4판] 앵커 하나 · 실측 하나 · 유도값 하나 · 손잡이 — 생활층(`villages.js`)과 하네스가 **여기서만** 읽는다(사본 0)
