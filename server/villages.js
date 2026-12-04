@@ -1935,7 +1935,7 @@ function _t740Restore() {
   }
   //   클라 영토 페이로드의 반경도 같은 값으로(페이로드는 이 줄 앞에서 행으로 다시 잰 반경을 실었다)
   for (const e of (state.clientPayload || [])) { const v = state.byDbId && state.byDbId.get(e.id); if (v && v._maxRPx != null) e.r = v._maxRPx; }
-  for (const vil of state.villages) _t1608Recount(vil);
+  for (const vil of state.villages) { _t1608Recount(vil); _t1628RecountCells(vil); }
   _t740Stat.restored = R;
   console.log(`[${state.zoneId}] 🏘️ [T740] 메모리 전용 마을 칸 되돌림 — 마을 ${R.villages} · 작물 ${R.crop} · 장 ${R.mkt} · 집터 ${R.site} · 의뢰 집터 ${R.psite}`);
   return R;
@@ -14438,12 +14438,14 @@ function tickPerf() {
 // onGameTick — gameLoop(30Hz)에서 매 틱 호출되는 훅. 게임일 경계에서만 일함.
 // 평시 비용: ready/정수 비교 O(1). 경계 갭>1(서버 슬립)이어도 1틱만 — 실시간 앵커.
 // =============================================================================
-// [T1608] Current roster/cell counts, never historical battle counters.
-// UI/economy use econ.npcs directly; these two values are derived diagnostics.
+// [T1608/T1628] Current roster count; shared by sync, econ tail, restore and tick end.
 function _t1608Recount(vil) {
   if (vil.econ && Array.isArray(vil.econ.npcs)) vil.pop = vil.econ.npcs.length;
-  if (vil._drySet instanceof Set) vil._dryN = vil._drySet.size;
   return vil.pop;
+}
+// Field cells retain the original restore/tick-finally observation boundary.
+function _t1628RecountCells(vil) {
+  if (vil._drySet instanceof Set) vil._dryN = vil._drySet.size;
 }
 function onGameTick(now) {
   if (!state.ready) return; // 플래그 off·비대상 존·init 실패 전부 여기서 차단
@@ -14534,7 +14536,7 @@ function onGameTick(now) {
   state.lastGameDay = day;
   _openDayJobs(now);
   if (!TB.out(TICK_SLICE_MS, 'close')) _drainTickJobs(now);
-  } finally { for (const vil of state.villages) _t1608Recount(vil); }
+  } finally { for (const vil of state.villages) { _t1608Recount(vil); _t1628RecountCells(vil); } }
 }
 
 // ── 조각 예산 ────────────────────────────────────────────────────────────────
@@ -14806,6 +14808,8 @@ function _econDayWar() {
     if (_t476On()) { try { _t476Decide(state.world.day); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T476] 토벌 결단 실패:`, e.message); } } }   // ★[T476] 토벌 결단(끔이면 한 줄)
 }
 function _econDayAfter() {
+  // [T1628] Recovery and captive return run after local village pop jobs.
+  for (const vil of state.villages) _t1608Recount(vil); // current econ-tail roster
   _econDayFixture();   // T1170: 오늘 전쟁 하루 뒤 선포 — 첫 행군은 내일 잰다(테스트 훅만).
   // ★★[T60 ② 2026-09-03] **NPC 어획이 같은 물을 줄인다** — econ 틱 **직후**, 같은 하루 안에서.
   //   여기가 옳은 자리인 이유: `_fishOutLast` 는 방금 끝난 하루의 실적이고, 아래 `refreshFishSustain`
