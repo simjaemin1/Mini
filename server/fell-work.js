@@ -18,6 +18,7 @@
 //   ⑤ 한 타 몫 a(cm²) = a0(재질) × (1 + 2·숙련비) — 돌 8(초보 · 오늘 실험가) → 24(숙련) 를 숙련비 0~1 로 이어서.
 //        a0: 돌 8 · 청동 32 · 쇠 32. ⚠청동 = 돌 × 4 는 **정성 근거**다("청동 ≈ 쇠" · 같은 실험 안 돌:쇠 2.5~6배의 가운데) —
 //        청동 분 실측은 0 이다. **미확인 — 분 실측이 열리면 바꾼다.**
+//        bare(마을 곳간에 도구가 없는 나무꾼 몸 · 플레이어는 맨손이면 도구 문이 막는다) = 8 × 0.25/1.4 ≈ 1.43(장부 맨손 배수 비).
 //        조잡한 도끼(`crude_axe`) = 돌 초보 띠(a = 8 · 숙련비 0) · 정품 `axe` = 그 도끼를 만든 재료의 띠.
 //   ⑥ 한 타마다 깎은 몫 cut += min(a, S − cut) → cut ≥ S 면 쓰러진다(마지막 타는 남은 몫만 · 넘친 몫은 버림). 나무 `hp 3` 고정을 대신한다.
 //   박자(실제 1초 = 한 타 = 게임 1분) · 타마다 내구 −1 은 부르는 쪽이 그대로 둔다.
@@ -29,7 +30,7 @@ const OFFSET = { tree: 2.5, sapling: 0.5 };
 const JENKINS = { hard: { b0: -2.0127, b1: 2.4342 }, soft: { b0: -2.5356, b1: 2.4349 } };
 // 침엽 종 — `server/trees.json` 의 종 id(pine 소나무 · jat 잣나무). 그 밖(참나무 · 밤 · 개암 · 뽕 · 머루 · 버들)과 모르는 종은 참나무 무리.
 const CONIFER = new Set(['pine', 'jat']);
-const A0 = { stone: 8, bronze: 32, iron: 32 };   // cm²/타(⚠bronze · iron = 정성 근거 — 위 ⑤)
+const A0 = { stone: 8, bronze: 32, iron: 32, bare: 8 * 0.25 / 1.4 };   // cm²/타(⚠bronze · iron = 정성 근거 — 위 ⑤ · bare = 나무꾼 몸이 도구 없이 칠 때: 돌 초보 8 × 장부 맨손 배수 0.25 ÷ 석기 중심 1.4 — economy-sim.js toolBoostShared)
 const R_DEFAULT = 8;   // 반경을 모르는 나무(`lootOfResource` 가 쓰던 그 기본값)
 
 const isConifer = (sp) => CONIFER.has(sp);

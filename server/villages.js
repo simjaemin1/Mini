@@ -16392,9 +16392,9 @@ function _t325EconNpc(vil, npc) {
   return null;
 }
 // ★★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비 — 식은 `server/fell-work.js`(플레이어 몸과 같은 함수). 손잡이 `T1616_FELL_WORK`(zone.js 가 읽는다 · 끔 = `state.deps.t1616HitsOf` 가 null = 이 두 함수를 아무도 안 부른다).
-//   띠 = econ 장부의 도구 순서(철 › 청동 › 석기 › 맨손 — `economy-sim.js` toolBoostShared)에서 곳간에 있는 가장 높은 것 · 맨손(도구 0)은 종전 몸이 도끼를 안 가정하므로 돌 초보 띠.
+//   띠 = econ 장부의 도구 순서(철 › 청동 › 석기 › 맨손 — `economy-sim.js` toolBoostShared)에서 곳간에 있는 가장 높은 것 · 곳간에 도구가 0 이면 'bare'(8 × 0.25/1.4 — 종전 몸은 도끼 없이도 벴다 · 장부 맨손 배수 비) — 회부.
 //   숙련비 = econ 나무꾼의 직업 숙련(`skills[JOBS.lumberjack.field]` · 만렙 10) ÷ 10 → 0~1.
-function _t1616Band(vil) { const st = (vil && vil.econ && vil.econ.storage) || {}; return (st.iron_tool > 0) ? 'iron' : (st.bronze_tool > 0) ? 'bronze' : 'stone'; }
+function _t1616Band(vil) { const st = (vil && vil.econ && vil.econ.storage) || {}; return (st.iron_tool > 0) ? 'iron' : (st.bronze_tool > 0) ? 'bronze' : (st.tool > 0) ? 'stone' : 'bare'; }
 function _t1616Skill(ec) {
   let f = 'woodworking'; try { const j = _lifeEcon().JOBS; if (j && j.lumberjack && j.lumberjack.field) f = j.lumberjack.field; } catch (e) {}
   return Math.max(0, Math.min(1, ((ec && ec.skills && ec.skills[f]) || 0) / 10));
@@ -24195,7 +24195,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     const _ec = _t325EconNpc(vil, npc);
     const _mul = (_ec && typeof _ec._t172mul === 'number' && _ec._t172mul > 0) ? _ec._t172mul : 1;
     //   ★[T1616] 켬 = 이 그루에 들 타 수 N(굵기 ÷ 한 타 몫 — 플레이어 몸과 같은 함수) × 한 타(실 1초 = 게임 1분)가 이 스윙의 길이다(끔 = 위 6~10 실초 줄 그대로).
-    //     도끼 = 곳간 도구 순서 철 › 청동 › 석기(그 밖 · 맨손 = 종전 코드가 도끼를 아예 안 가정한다 → 돌 초보 띠) · 숙련 = 그 나무꾼의 woodworking 숙련 ÷ 10.
+    //     도끼 = 곳간 도구 순서 철 › 청동 › 석기 › 없음(종전 코드는 도끼를 아예 안 가정한다 → 맨손 띠 'bare') · 숙련 = 그 나무꾼의 woodworking 숙련 ÷ 10.
     if (state.deps.t1616HitsOf) { try { const _n = state.deps.t1616HitsOf(_peek[0], _t1616Band(vil), _t1616Skill(_ec)); if (_n > 0) npc._jobT = now + _n * 1000 / t1295S(npc); } catch (e) {} }
     //      한 그루의 목재 낱개 = 단위(환산식 0). 배율(숙련·도구)은 econ 이 남겨 둔 `_t172mul` 그대로(T172 규약).
     const _units = +(((_lifeLootWood(_peek[0]) || 0) * _mul).toFixed(6));
@@ -26247,6 +26247,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     _t717Probe: { deliver: (vil, npc) => _t325Deliver(vil, npc), put: (vil, u) => _t717PackPut(vil, u), packIn: (vil) => _t717PackIn(vil), newWood: (p) => _t717NewWood(p),
       handsIn: (vil) => _lifeHandsIn(vil), daily: (vil) => _lifeDaily(vil), get ON() { return T717_WOOD_HAND; } },
     // ★[T733] 벤 그루의 잔가지 · 도토리 · 채집 손 셈 — 같은 규약(최소 주입구 하나 · 정본 함수를 그대로 부른다 · 하네스가 넣는 규칙을 다시 적으면 그게 사본이다)
+    _t1616Probe: { band: (vil) => _t1616Band(vil), skill: (ec) => _t1616Skill(ec) },   // ★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비(하네스 — 정본 함수를 그대로 부른다)
     _t733Probe: { keys: () => _T733_KEYS.slice(), handIn: (vil, npc) => _t733HandIn(vil, npc), lootIn: (vil, loot) => _t733LootIn(vil, loot),
       put: (vil, k, u) => _t733PackPut(vil, k, u), packIn: (vil) => _t733PackIn(vil), newForage: (p, u) => _t733NewForage(p, u),
       deliver: (vil, npc) => _t325Deliver(vil, npc), fdeliver: (vil, npc) => _t347Deliver(vil, npc), settle: (vil, npc, now, S) => _t720Settle(vil, npc, now, S),

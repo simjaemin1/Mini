@@ -280,6 +280,20 @@ if (OFF) {
   ok(OFF.tab.crude.every((o) => o.hp[0] === 1 && o.cut.every((c) => c === 0)) && OFF.one.fellKeys === 0, '끔 — hp 는 점 수(3 → 1 → 쓰러짐) · 깎은 몫 장부(`fellCut`)는 비어 있다');
 }
 
+console.log('\n⑤b 나무꾼 몸(`T325_WOOD_ACT` 의 스윙) — 같은 함수 · 곳간 도구 차례 · 숙련 · 끔 = 옛 줄');
+{
+  const V = require(path.join(ROOT, 'server', 'villages.js')), PB = V.__labProbe._t1616Probe;
+  const VS = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
+  const bandOf = (st) => PB.band({ econ: { storage: st } });
+  ok(bandOf({ iron_tool: 1, bronze_tool: 1, tool: 1 }) === 'iron' && bandOf({ bronze_tool: 1, tool: 3 }) === 'bronze' && bandOf({ tool: 1 }) === 'stone' && bandOf({}) === 'bare' && PB.band(null) === 'bare', '곳간 도구 차례 철 › 청동 › 석기 › 없음(장부 toolBoostShared 와 같은 차례)');
+  ok(PB.skill({ skills: { woodworking: 5 } }) === 0.5 && PB.skill({ skills: { woodworking: 99 } }) === 1 && PB.skill(null) === 0, '숙련비 = 나무꾼 woodworking ÷ 10 (0~1 로 자름)');
+  const S20 = FW0.sectionCm2(20, 'tree', 'oak', 1, 3), n = (b, k) => FW0.hitsToFell(S20, FW0.perHit(b, k), 0);
+  ok(n('iron', 0) < n('stone', 0) && n('stone', 1) < n('stone', 0) && n('bare', 0) > n('stone', 0) && Math.abs(FW0.A0.bare - 8 * 0.25 / 1.4) < 1e-12, '같은 그루: 철 < 돌 · 숙련 ↑ → 타 ↓ · 맨손 > 돌(8 × 0.25/1.4)', `r20 타 수 철 ${n('iron', 0)} · 돌 ${n('stone', 0)} · 돌 숙련 ${n('stone', 1)} · 맨손 ${n('bare', 0)}`);
+  ok(/t1616HitsOf: T1616_FELL_WORK \? \(/.test(Z) && /\) : null,/.test(Z.slice(Z.indexOf('t1616HitsOf:'), Z.indexOf('t1616HitsOf:') + 400)), '끔 = 존이 문을 null 로 건다(몸은 이 문을 안 부른다)');
+  ok(VS.includes("npc._jobT = now + (6000 + (h % 5) * 1000) / t1295S(npc);   // ★[T1316] 같은 축(끔 = ÷ 1)") && (VS.match(/state\.deps\.t1616HitsOf/g) || []).length === 3, '끔 — 몸의 옛 스윙 줄(6000 + (h % 5) × 1000) 그대로 · 새 줄은 문이 있을 때만(주석 · 검사 · 부름 셋)');
+  ok(/npc\._jobT = now \+ _n \* 1000 \/ t1295S\(npc\)/.test(VS), '켬 — 스윙 길이 = 타 수 × 1000 ms(플레이어와 같은 박자) ÷ 같은 t1295S 축');
+}
+
 console.log('\n⑥ 미끼 둘 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 줄이 빨강인가를 단언)');
 {
   const m1 = mutate(FWSRC, 'thick'), P1 = pureChecks(loadFW(m1.src)), K1 = child({ T1616_FELL_WORK: '1', T1135_FUEL_EQ: '0', T1146_STONE_RULE: '0', T1616_MUTANT: 'thick' });
