@@ -1,0 +1,162 @@
+{
+ "rows": [
+  {
+   "n": "tree06_f",
+   "png": 710039,
+   "webp": 445964,
+   "whose": [
+    "oak.autumn"
+   ]
+  },
+  {
+   "n": "tree06_w",
+   "png": 167796,
+   "webp": 44640,
+   "whose": [
+    "oak.winter"
+   ]
+  },
+  {
+   "n": "tree07_f",
+   "png": 509675,
+   "webp": 314108,
+   "whose": [
+    "oak.autumn"
+   ]
+  },
+  {
+   "n": "tree07_w",
+   "png": 137891,
+   "webp": 40348,
+   "whose": [
+    "oak.winter"
+   ]
+  },
+  {
+   "n": "tree08_f",
+   "png": 884273,
+   "webp": 556466,
+   "whose": [
+    "oak.autumn"
+   ]
+  },
+  {
+   "n": "tree08_w",
+   "png": 218592,
+   "webp": 57168,
+   "whose": [
+    "oak.winter"
+   ]
+  },
+  {
+   "n": "tree09_f",
+   "png": 460168,
+   "webp": 275434,
+   "whose": [
+    "chestnut.autumn"
+   ]
+  },
+  {
+   "n": "tree09_w",
+   "png": 141086,
+   "webp": 36132,
+   "whose": [
+    "chestnut.winter"
+   ]
+  },
+  {
+   "n": "tree10_f",
+   "png": 290831,
+   "webp": 173254,
+   "whose": [
+    "chestnut.autumn"
+   ]
+  },
+  {
+   "n": "tree10_w",
+   "png": 93084,
+   "webp": 27526,
+   "whose": [
+    "chestnut.winter"
+   ]
+  },
+  {
+   "n": "tree11_w",
+   "png": 164694,
+   "webp": 69184,
+   "whose": [
+    "willow.winter"
+   ]
+  },
+  {
+   "n": "tree12_w",
+   "png": 146481,
+   "webp": 59214,
+   "whose": [
+    "willow.winter"
+   ]
+  },
+  {
+   "n": "tree13_f",
+   "png": 274877,
+   "webp": 166966,
+   "whose": [
+    "hazel.autumn"
+   ]
+  },
+  {
+   "n": "tree13_w",
+   "png": 77576,
+   "webp": 21982,
+   "whose": [
+    "hazel.winter"
+   ]
+  },
+  {
+   "n": "tree14_f",
+   "png": 413463,
+   "webp": 260352,
+   "whose": [
+    "mulberry.autumn"
+   ]
+  },
+  {
+   "n": "tree14_w",
+   "png": 114343,
+   "webp": 33184,
+   "whose": [
+    "mulberry.winter"
+   ]
+  },
+  {
+   "n": "tree15_f",
+   "png": 398516,
+   "webp": 237384,
+   "whose": [
+    "grape.autumn"
+   ]
+  },
+  {
+   "n": "tree15_w",
+   "png": 77021,
+   "webp": 20146,
+   "whose": [
+    "grape.winter"
+   ]
+  }
+ ],
+ "sum": {
+  "aut": {
+   "png": 3941842,
+   "webp": 2429928
+  },
+  "win": {
+   "png": 1338564,
+   "webp": 409524
+  },
+  "all": {
+   "png": 5280406,
+   "webp": 2839452
+  }
+ }
+}

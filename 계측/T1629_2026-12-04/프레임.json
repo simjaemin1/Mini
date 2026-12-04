@@ -1,0 +1,596 @@
+{
+ "made": "2026-12-04T21:33:34.421Z",
+ "note": "한 프레임 CPU ms = 제품 render() 기록 + 래스터 강제. 칸 값 = 회별 값(판 둘 × 3 = 6 회)의 가운데값. p90 = 회별 p90 의 가운데값(풀링 값도 적는다)",
+ "rows": [
+  {
+   "kind": "chromium",
+   "version": "158.0.8127.36",
+   "mode": "off",
+   "scene": "A",
+   "sceneKo": "가을 한가운데",
+   "day": 229,
+   "evidence": {
+    "known": 447,
+    "knownBroad": 323,
+    "knownDrawnSeason": 0,
+    "scr": 92,
+    "scrBroad": 63,
+    "scrDrawnSeason": 0,
+    "scrPickedSeason": 0,
+    "scrConifer": 29,
+    "scrConiferDrawnSeason": 0,
+    "on": 0,
+    "day": 229,
+    "season": "autumn",
+    "dos": 46,
+    "W": 1280,
+    "H": 720
+   },
+   "n": 6,
+   "med": 10.9,
+   "p90": 12.6,
+   "pooledMed": 10.3,
+   "pooledP90": 13.7,
+   "runsMed": [
+    9.1,
+    9.1,
+    9.4,
+    12.2,
+    10.9,
+    11.1
+   ],
+   "runsP90": [
+    10.5,
+    11,
+    12.4,
+    20.4,
+    12.6,
+    14.1
+   ],
+   "loadMax": 2.22,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 9.1,
+     "p90": 11,
+     "load": 1.56
+    },
+    {
+     "pass": "2",
+     "med": 11.1,
+     "p90": 14.1,
+     "load": 2.22
+    }
+   ],
+   "others": [
+    "4109  107 node            node /tmp/t1629f/zone-wrap.js",
+    " 4157 30.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4125 27.7 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4084 16.5 node            node scripts/t1629-frames.js frames off 1",
+    " 4160 11.1 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4098  8.9 node            node /root/minirepo/server/central.js",
+    " 4131  6.6 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4132  6.6 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    "4866  110 node            node /tmp/t1629f/zone-wrap.js",
+    " 4912 33.3 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4882 31.2 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4915 25.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4839 16.1 node            node scripts/t1629-frames.js frames off 2",
+    " 4913 11.1 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4855 10.2 node            node /root/minirepo/server/central.js"
+   ]
+  },
+  {
+   "kind": "chromium",
+   "version": "158.0.8127.36",
+   "mode": "off",
+   "scene": "W",
+   "sceneKo": "겨울 한가운데",
+   "day": 320,
+   "evidence": {
+    "known": 447,
+    "knownBroad": 323,
+    "knownDrawnSeason": 0,
+    "scr": 92,
+    "scrBroad": 63,
+    "scrDrawnSeason": 0,
+    "scrPickedSeason": 0,
+    "scrConifer": 29,
+    "scrConiferDrawnSeason": 0,
+    "on": 0,
+    "day": 320,
+    "season": "winter",
+    "dos": 46,
+    "W": 1280,
+    "H": 720
+   },
+   "n": 6,
+   "med": 11.5,
+   "p90": 15.1,
+   "pooledMed": 11.1,
+   "pooledP90": 15,
+   "runsMed": [
+    8.8,
+    10.6,
+    9.5,
+    12.2,
+    12.3,
+    11.5
+   ],
+   "runsP90": [
+    10.4,
+    13.8,
+    11.4,
+    20.2,
+    15.1,
+    15.3
+   ],
+   "loadMax": 2.09,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 9.5,
+     "p90": 11.4,
+     "load": 1.54
+    },
+    {
+     "pass": "2",
+     "med": 12.2,
+     "p90": 15.3,
+     "load": 2.09
+    }
+   ],
+   "others": [
+    "4109  107 node            node /tmp/t1629f/zone-wrap.js",
+    " 4157 30.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4125 27.7 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4084 16.5 node            node scripts/t1629-frames.js frames off 1",
+    " 4160 11.1 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4098  8.9 node            node /root/minirepo/server/central.js",
+    " 4131  6.6 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4132  6.6 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    "4866  110 node            node /tmp/t1629f/zone-wrap.js",
+    " 4912 33.3 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4882 31.2 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4915 25.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4839 16.1 node            node scripts/t1629-frames.js frames off 2",
+    " 4913 11.1 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4855 10.2 node            node /root/minirepo/server/central.js"
+   ]
+  },
+  {
+   "kind": "chromium",
+   "version": "158.0.8127.36",
+   "mode": "on",
+   "scene": "A",
+   "sceneKo": "가을 한가운데",
+   "day": 229,
+   "evidence": {
+    "known": 447,
+    "knownBroad": 323,
+    "knownDrawnSeason": 269,
+    "scr": 92,
+    "scrBroad": 63,
+    "scrDrawnSeason": 55,
+    "scrPickedSeason": 55,
+    "scrConifer": 29,
+    "scrConiferDrawnSeason": 0,
+    "on": 10,
+    "day": 229,
+    "season": "autumn",
+    "dos": 46,
+    "W": 1280,
+    "H": 720
+   },
+   "n": 6,
+   "med": 12.5,
+   "p90": 16.2,
+   "pooledMed": 12,
+   "pooledP90": 18.1,
+   "runsMed": [
+    10.5,
+    9.8,
+    9.7,
+    16.6,
+    12.5,
+    13.2
+   ],
+   "runsP90": [
+    14.7,
+    11.6,
+    12.7,
+    24.4,
+    16.2,
+    17.2
+   ],
+   "loadMax": 2.5,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 9.8,
+     "p90": 12.7,
+     "load": 2.16
+    },
+    {
+     "pass": "2",
+     "med": 13.2,
+     "p90": 17.2,
+     "load": 2.5
+    }
+   ],
+   "others": [
+    "4355  108 node            node /tmp/t1629f/zone-wrap.js",
+    " 4405 42.8 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4407 33.3 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4372 25.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4408 16.6 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4330 15.8 node            node scripts/t1629-frames.js frames on 1",
+    " 4344  9.1 node            node /root/minirepo/server/central.js",
+    "4603  105 node            node /tmp/t1629f/zone-wrap.js",
+    " 4653 27.2 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4619 26.3 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4578 17.1 node            node scripts/t1629-frames.js frames on 2",
+    " 4656 14.2 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4654 10.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4592  9.7 node            node /root/minirepo/server/central.js"
+   ]
+  },
+  {
+   "kind": "chromium",
+   "version": "158.0.8127.36",
+   "mode": "on",
+   "scene": "W",
+   "sceneKo": "겨울 한가운데",
+   "day": 320,
+   "evidence": {
+    "known": 447,
+    "knownBroad": 323,
+    "knownDrawnSeason": 323,
+    "scr": 92,
+    "scrBroad": 63,
+    "scrDrawnSeason": 63,
+    "scrPickedSeason": 63,
+    "scrConifer": 29,
+    "scrConiferDrawnSeason": 0,
+    "on": 10,
+    "day": 320,
+    "season": "winter",
+    "dos": 46,
+    "W": 1280,
+    "H": 720
+   },
+   "n": 6,
+   "med": 12.6,
+   "p90": 16.3,
+   "pooledMed": 11.9,
+   "pooledP90": 16.4,
+   "runsMed": [
+    10.5,
+    10.1,
+    10.2,
+    14,
+    12.8,
+    12.6
+   ],
+   "runsP90": [
+    15.8,
+    13.1,
+    12.4,
+    21.9,
+    16.6,
+    16.3
+   ],
+   "loadMax": 2.32,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 10.2,
+     "p90": 13.1,
+     "load": 1.77
+    },
+    {
+     "pass": "2",
+     "med": 12.8,
+     "p90": 16.6,
+     "load": 2.32
+    }
+   ],
+   "others": [
+    "4355  108 node            node /tmp/t1629f/zone-wrap.js",
+    " 4405 42.8 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4407 33.3 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4372 25.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4408 16.6 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4330 15.8 node            node scripts/t1629-frames.js frames on 1",
+    " 4344  9.1 node            node /root/minirepo/server/central.js",
+    "4603  105 node            node /tmp/t1629f/zone-wrap.js",
+    " 4653 27.2 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4619 26.3 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4578 17.1 node            node scripts/t1629-frames.js frames on 2",
+    " 4656 14.2 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4654 10.0 chrome-headless /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-s",
+    " 4592  9.7 node            node /root/minirepo/server/central.js"
+   ]
+  },
+  {
+   "kind": "webkit",
+   "version": "WebKitGTK 2.52.6",
+   "mode": "off",
+   "scene": "A",
+   "sceneKo": "가을 한가운데",
+   "day": 229,
+   "evidence": {
+    "scrPickedSeason": 0,
+    "scrConiferDrawnSeason": 0,
+    "knownBroad": 323,
+    "season": "autumn",
+    "day": 229,
+    "on": 0,
+    "knownDrawnSeason": 0,
+    "dos": 46,
+    "W": 1280,
+    "H": 720,
+    "scr": 92,
+    "scrDrawnSeason": 0,
+    "scrBroad": 63,
+    "known": 447,
+    "scrConifer": 29
+   },
+   "n": 6,
+   "med": 62,
+   "p90": 73,
+   "pooledMed": 61,
+   "pooledP90": 74,
+   "runsMed": [
+    67,
+    56,
+    57,
+    68,
+    62,
+    59
+   ],
+   "runsP90": [
+    86,
+    68,
+    64,
+    82,
+    73,
+    69
+   ],
+   "loadMax": 2.56,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 57,
+     "p90": 68,
+     "load": 2.56
+    },
+    {
+     "pass": "2",
+     "med": 62,
+     "p90": 73,
+     "load": 2.37
+    }
+   ],
+   "others": [
+    "4270 26.7 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4232 22.7 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4109  7.6 node            node /tmp/t1629f/zone-wrap.js",
+    "5018 84.2 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4980 53.4 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4866  8.3 node            node /tmp/t1629f/zone-wrap.js",
+    " 5003  7.4 WebKitNetworkPr /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess 1 11"
+   ]
+  },
+  {
+   "kind": "webkit",
+   "version": "WebKitGTK 2.52.6",
+   "mode": "off",
+   "scene": "W",
+   "sceneKo": "겨울 한가운데",
+   "day": 320,
+   "evidence": {
+    "scrPickedSeason": 0,
+    "scrConiferDrawnSeason": 0,
+    "knownBroad": 323,
+    "season": "winter",
+    "day": 320,
+    "on": 0,
+    "knownDrawnSeason": 0,
+    "dos": 46,
+    "W": 1280,
+    "H": 720,
+    "scr": 92,
+    "scrDrawnSeason": 0,
+    "scrBroad": 63,
+    "known": 447,
+    "scrConifer": 29
+   },
+   "n": 6,
+   "med": 62,
+   "p90": 71,
+   "pooledMed": 60,
+   "pooledP90": 72,
+   "runsMed": [
+    64,
+    57,
+    55,
+    67,
+    62,
+    60
+   ],
+   "runsP90": [
+    76,
+    66,
+    63,
+    77,
+    71,
+    68
+   ],
+   "loadMax": 2.62,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 57,
+     "p90": 66,
+     "load": 2.61
+    },
+    {
+     "pass": "2",
+     "med": 62,
+     "p90": 71,
+     "load": 2.62
+    }
+   ],
+   "others": [
+    "4270 26.7 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4232 22.7 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4109  7.6 node            node /tmp/t1629f/zone-wrap.js",
+    "5018 84.2 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4980 53.4 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4866  8.3 node            node /tmp/t1629f/zone-wrap.js",
+    " 5003  7.4 WebKitNetworkPr /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess 1 11"
+   ]
+  },
+  {
+   "kind": "webkit",
+   "version": "WebKitGTK 2.52.6",
+   "mode": "on",
+   "scene": "A",
+   "sceneKo": "가을 한가운데",
+   "day": 229,
+   "evidence": {
+    "scrPickedSeason": 55,
+    "scrConiferDrawnSeason": 0,
+    "knownBroad": 323,
+    "season": "autumn",
+    "day": 229,
+    "on": 10,
+    "knownDrawnSeason": 269,
+    "dos": 46,
+    "W": 1280,
+    "H": 720,
+    "scr": 92,
+    "scrDrawnSeason": 55,
+    "scrBroad": 63,
+    "known": 447,
+    "scrConifer": 29
+   },
+   "n": 6,
+   "med": 60,
+   "p90": 73,
+   "pooledMed": 62,
+   "pooledP90": 73,
+   "runsMed": [
+    65,
+    58,
+    59,
+    68,
+    60,
+    60
+   ],
+   "runsP90": [
+    77,
+    70,
+    67,
+    81,
+    73,
+    70
+   ],
+   "loadMax": 2.43,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 59,
+     "p90": 70,
+     "load": 2.27
+    },
+    {
+     "pass": "2",
+     "med": 60,
+     "p90": 73,
+     "load": 2.43
+    }
+   ],
+   "others": [
+    "4514 88.2 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4476 53.8 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4355  7.8 node            node /tmp/t1629f/zone-wrap.js",
+    " 4499  7.6 WebKitNetworkPr /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess 1 11",
+    "4765 90.0 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4727 47.6 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4603  8.5 node            node /tmp/t1629f/zone-wrap.js"
+   ]
+  },
+  {
+   "kind": "webkit",
+   "version": "WebKitGTK 2.52.6",
+   "mode": "on",
+   "scene": "W",
+   "sceneKo": "겨울 한가운데",
+   "day": 320,
+   "evidence": {
+    "scrPickedSeason": 63,
+    "scrConiferDrawnSeason": 0,
+    "knownBroad": 323,
+    "season": "winter",
+    "day": 320,
+    "on": 10,
+    "knownDrawnSeason": 323,
+    "dos": 46,
+    "W": 1280,
+    "H": 720,
+    "scr": 92,
+    "scrDrawnSeason": 63,
+    "scrBroad": 63,
+    "known": 447,
+    "scrConifer": 29
+   },
+   "n": 6,
+   "med": 61,
+   "p90": 77,
+   "pooledMed": 63,
+   "pooledP90": 75,
+   "runsMed": [
+    67,
+    61,
+    60,
+    69,
+    61,
+    61
+   ],
+   "runsP90": [
+    81,
+    70,
+    67,
+    81,
+    77,
+    70
+   ],
+   "loadMax": 2.6,
+   "perPass": [
+    {
+     "pass": "1",
+     "med": 61,
+     "p90": 70,
+     "load": 2.56
+    },
+    {
+     "pass": "2",
+     "med": 61,
+     "p90": 77,
+     "load": 2.6
+    }
+   ],
+   "others": [
+    "4514 88.2 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4476 53.8 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4355  7.8 node            node /tmp/t1629f/zone-wrap.js",
+    " 4499  7.6 WebKitNetworkPr /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess 1 11",
+    "4765 90.0 WebKitWebProces /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 22",
+    " 4727 47.6 MiniBrowser     /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation",
+    " 4603  8.5 node            node /tmp/t1629f/zone-wrap.js"
+   ]
+  }
+ ]
+}
