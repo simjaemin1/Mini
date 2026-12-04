@@ -545,6 +545,7 @@
       // ★[T67] 몸체(화덕돌·재·탄 장작) = 스프라이트 · **불꽃은 코드가 얹는다**(흔들려야 한다).
       //   몸체 10px + 불꽃 10px = 서버 `BUILDING_HEIGHT.campfire`(20px). 불꽃 밑동을 몸체 꼭대기에 맞춘다.
       if (!drawPropBody('campfire', x, y)) drawPropPending(x, y);
+      if (building && building.data && building.data.fire && building.data.fire.lit === false) { /* ★[T1565] 꺼진 불 — 몸체(화덕돌 · 재)만 남고 불꽃 층을 안 그린다 */ } else {
       const FB = y - 10;                       // 불꽃 밑동 = 몸체 꼭대기
       const tt = performance.now() * 0.008;
       const flicker = Math.sin(tt) * 1.5;
@@ -560,6 +561,7 @@
       ctx.quadraticCurveTo(x + flicker, FB - 5, x + 0.8, FB - 7.6);
       ctx.quadraticCurveTo(x + 2.4 + flicker, FB - 4.6, x + 2.4, FB - 0.6);
       ctx.closePath(); ctx.fill();
+      }
     } else if (type === 'siege_camp') {
       // Phase 14.5 — 공성 캠프: 텐트(삼각 천막)
       ctx.fillStyle = 'rgba(0,0,0,0.4)';

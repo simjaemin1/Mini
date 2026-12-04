@@ -38,6 +38,13 @@ const http = require('http');
 const { ZONES, WORLD, isNight, worldPhase, darknessLevel, findZoneAt, worldDistance, worldDeltaX, HANDOFF_COMMIT, T720_LON_DAY, SUNRISE_FRAC, phaseAdd, localPhase, T761_CLOCKS } = require('./zone-config');   // ★[T720] 경도 하루 1단계 손잡이 · 시각 한 식   // ★[T604 추신3] HANDOFF_COMMIT 정본 = zone-config(해안 지킴과 한 자리)
 const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
+// ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
+const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
+const FireFuel = require('./fire-fuel');
+const FireItems = require('./fire-items');
+const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
+const _ffSet = new Map();   // 타는 불 목록(id → 건물) — 놓기 · 되살림 · 넣기에서 들고 · 꺼질 때 · 헐 때 난다(읽을 때 `buildings` 에 아직 있나 본다)
+let _ffNowFn = () => Date.now();   // 테스트가 시계를 박는 한 곳
 const T1238_ON = !!SimVillages.T1238_TERR_V2;
 const T1440_ROAD_RULE = !!SimVillages.T1440_ROAD_RULE;
 const T1470_ROAD_PIN = T1440_ROAD_RULE && process.env.T1470_ROAD_PIN === '1';   // ★[T1470] 길을 받아들인 땅은 길의 못(끔 기본 · 끔 = T1440 바이트 · T1440 켬 위에서만)   // ★[T1440] 처음 길 — 놓는 순간 판정 · 길을 닫는 조각만 보호가 없다(villages.js 가 정한다 · '1' 만 켬 · 끔 기본 · 끔 = 모듈도 안 싣는다)
@@ -939,6 +946,7 @@ function _rowToBuilding(row) {
   if (T1438_DECAY) b._born = row.created_at;   // ★[T1438] 태어난 벽 시각(DB `created_at`) — 낡음의 첫 날(적은 날이 없는 행)
   buildings.set(id, b);
   chunkManager.insertBuilding(b); // b._chunkKey 셋 (insertBuilding 내부)
+  if (T1565_FIRE_FUEL && b.type === 'campfire') _ffTouch(b, _ffNowFn());   // ★[T1565] 되살린 불 — 목록에 올리고(처음 보는 불은 하루치)
   return b;
 }
 // ★[T1023] 부팅 복원 — 그 자리(x · y 정확히)에 이미 있는 건물 행을 잇는다(청크가 아직 안 켜져 메모리에 없을 수 있다 · 위 게으른 적재).
@@ -9481,6 +9489,7 @@ async function _acceptConnection(ws, req, C) {
     lots: Lots.viewAll(player, player.inventory, zoneGameDay()),
     // ★[정비 배치] 클라 손잡이 — 서버 env 가 정본이다(클라 상수 금지 · `carryCfg` 와 같은 규약).
     uiCfg: {
+      ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
@@ -10078,6 +10087,7 @@ function handlePlayerInput(player, raw) {
   else if (msg.type === 'craft_equipment') doCraftEquipment(player, msg.itemType, msg.material, msg.mix);
   else if (msg.type === 'craft_collect') doCraftCollect(player, msg.buildingId);      // ★[시설 제작창] 대기열 수령
   else if (msg.type === 'craft_queue_ask') sendCraftQueue(player);                    // ★[시설 제작창] 대기열 조회
+  else if (msg.type === 'fire_feed') doFireFeed(player, msg.id, msg.item);                       // ★[T1565] 불의 우클릭 "땔감 넣기"(끔 = 무동작)
   else if (msg.type === 'facility_ask') sendFacility(player);                         // ★[시설 제작창] 지금 내 곁의 시설(창 자동 개방)
   else if (msg.type === 'cast_preview') doCastPreview(player, msg.itemType, msg.mix);
   else if (msg.type === 'equip_item') doEquipItem(player, msg.id);
@@ -10743,7 +10753,7 @@ function doCook(player, recipeName) {
   // ★[시설 제작창 2026-08-29] 화덕 판정을 **정본에게 물어본다**(`facility.js`) — 반경 상수를 여기 또 적지 않는다.
   //   종전엔 이 함수가 전 건물을 훑으며 96px 를 손으로 비교했다(같은 수가 두 곳에 있었다).
   const _fc = facilityFor(player, 'cook');
-  if (!_fc) { send(player.ws, { type: 'notice', text: '🔥 모닥불이나 화덕 앞에서만 요리할 수 있습니다.' }); return; }
+  if (!_fc) { send(player.ws, { type: 'notice', text: _ffNoFireText(player, '🔥 모닥불이나 화덕 앞에서만 요리할 수 있습니다.') }); return; }
   if (!_facilityMine(player, _fc.b)) { send(player.ws, { type: 'notice', text: `${_fc.ko}은(는) 내 것이 아닙니다.` }); return; }
   // 재료 확인
   for (const [item, amt] of Object.entries(recipe.cost)) {
@@ -10825,7 +10835,7 @@ function doPreserve(player, recipeKey, amount) {
   if (!r) { send(player.ws, { type: 'notice', text: `${recipeKey}은(는) 모르는 가공입니다.` }); return; }
   // ① 시설 — 정본에게 묻는다(반경 상수를 여기 또 적지 않는다)
   const fc = facilityFor(player, r.kind);
-  if (!fc) { send(player.ws, { type: 'notice', text: `${r.facilityKo} 앞에서만 ${r.label}를 할 수 있습니다.` }); return; }
+  if (!fc) { send(player.ws, { type: 'notice', text: _ffNoFireText(player, `${r.facilityKo} 앞에서만 ${r.label}를 할 수 있습니다.`) }); return; }
   if (!_facilityMine(player, fc.b)) { send(player.ws, { type: 'notice', text: `${fc.ko}은(는) 내 것이 아닙니다.` }); return; }
   // ② 입력 로트 — 얼마나 있나
   const today = zoneGameDay();
@@ -10913,7 +10923,7 @@ function doBoilSalt(player, recipeKey, amount) {
   if (!r) { send(player.ws, { type: 'notice', text: `${recipeKey}은(는) 모르는 가공입니다.` }); return; }
   // ① 시설 — 정본에게 묻는다(반경 상수를 여기 또 적지 않는다)
   const fc = facilityFor(player, r.kind);
-  if (!fc) { send(player.ws, { type: 'notice', text: `${r.facilityKo} 앞에서만 ${r.label}을 할 수 있습니다.` }); return; }
+  if (!fc) { send(player.ws, { type: 'notice', text: _ffNoFireText(player, `${r.facilityKo} 앞에서만 ${r.label}을 할 수 있습니다.`) }); return; }
   if (!_facilityMine(player, fc.b)) { send(player.ws, { type: 'notice', text: `${fc.ko}은(는) 내 것이 아닙니다.` }); return; }
   // ② 대기열 자리를 **먼저** 본다 — 재료를 뺀 뒤에 "찼다"로 되돌리는 길을 아예 없앤다(보존 선례).
   if (Facility.view(fc.b, Date.now()).length >= Facility.MAX_QUEUE) {
@@ -12018,9 +12028,167 @@ function _t1518NpcCold(p, now) {
   const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000, env);
   if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
 }
+// ★★★[T1565 2026-12-02 · 덧붙임 둘 12-03 · ★재민 판정 106 "나 — 장작을 넣은 만큼만 타고 다 타면 꺼진다" · T1518 회부 3] 손잡이 `T1565_FIRE_FUEL`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄들이 안 선다 = 종전 바이트)
+//   플레이어가 놓은 모닥불(`campfire` · 마을 화덕(T1066 `b.hearth`) · 도적 은거지 불(`_camp1079`) 제외)이 **덩이로** 땔감을 먹는다 — 식 · 단위는 `server/fire-fuel.js` 머리글 · 품목 표 `server/fire-items.js`.
+//   · 덩이 = 넣은 품목 하나(통나무 · 잔가지 · 판자 · 숯 · 풀 …) — 열 E = 무게 × 발열량 · 제 시간 τ 에 다 탄다. 못 넣는 품목(q · τ 미확인 · 돌이 든 것)은 "이것은 불에 넣을 수 없습니다" · 짐 그대로.
+//   · 불이 할 일 D = ρ·D_지붕 + (1−ρ)·D_한데 — ρ = 불 자리 지붕 몫(`_t1438Roof`) · D_지붕 = n × econ `t1518FuelPC`(그 자리 그날 한랭 스트레스 = `coldStressAt`) × 44.1 MJ ÷ 24 · n = max(1, Σ 곁 사람 φ).
+//   · 상태 = 건물 행 `data.fire = { v: 2, lumps: [[품목, 남은 열 MJ]], at(게임 날), lit, hrs, s }`(lumps · at 이 정본 · lit · hrs · s 는 보이는 값) — 놓을 때 · 처음 만난 불에 모닥불 레시피 통나무(첫 땔감 · 옮김 한 번 · `_ffStat.seeded`) · 옛 꼴(`fuel` 단 수)은 통나무 덩이로 옮긴다(`_ffStat.migrated`).
+//   · 꺼진 불 = 따뜻함 0 · 그 불로 하는 조리 · 가공 안 됨 · 그림은 불꽃만 빠진다(몸체는 남는다) · 다시 넣으면 붙는다.
+//   · 불 곁 몸 = 타는 불 가운데 가장 큰 φ(d) = min(1, s·(100/d)²) — `fireF` 로 `Body.coldTarget` 의 T1518 줄에 · `fireDryF` 로 `_dryFactor` 에 · 자르는 거리 없음. 불이 s ≥ 1 이고 100 px 안이면 종전 "불 곁"(`isNearCampfire`) 그대로.
+function _ffEcon() { return { v1: require('../sim/economy-sim'), v2: require('../sim/economy-sim-v2') }; }
+function _ffManaged(b) { return !!b && b.type === 'campfire' && !b.hearth && !(b.data && b.data._camp1079) && (b.floor | 0) === 0; }
+let _ffTFn = (now) => gameDayT(now).t;   // 불의 시계 = 몸 기온이 쓰는 그 게임 날(소수 · 서버가 꺼진 동안은 안 간다) — 테스트가 갈아끼우는 한 곳
+function _ffT(now) { return _ffTFn(now); }
+let _ffRoofFn = (b) => _t1438Roof(b, isIndoorAt(b));   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
+let _ffPlayersFn = () => players.values();              // 곁 사람 목록(접속한 플레이어 몸) — 마을 사람 몸은 안 센다(회부)
+// 한 사람의 하루 땔감(단) — econ 두 함수 그대로(`t1518FuelPC` × 그날 그 자리 `coldStressAt`)
+const _ffPCMemo = new Map();   // (날 · 고도) → 하루 땔감 — 같은 값을 날마다 다시 안 센다
+function _ffPC(b, day) {
+  const el = elevKmAt(b), key = day + '|' + el;
+  let v = _ffPCMemo.get(key);
+  if (v === undefined) { const E = _ffEcon(); v = E.v1.t1518FuelPC({ _coldStress: E.v2.coldStressAt(day, el) }); if (_ffPCMemo.size > 4000) _ffPCMemo.clear(); _ffPCMemo.set(key, v); }
+  return v;
+}
+// n = 곁에 있는 사람 몫 = max(1, Σ_j φ_j) — φ_j = s = 1 일 때의 따뜻함(아무도 없어도 한 사람 몫은 땐다)
+function _ffN(b) {
+  let sum = 0;
+  for (const p of _ffPlayersFn()) { if (!p || !Number.isFinite(p.x) || (p.floor | 0) !== 0) continue; sum += FireFuel.phi(Math.hypot(b.x - p.x, b.y - p.y), 1); }
+  return sum > 1 ? sum : 1;
+}
+function _ffEnv(b, day) {
+  const rho = Math.min(1, Math.max(0, +_ffRoofFn(b) || 0));
+  return { rho, Dr: _ffN(b) * _ffPC(b, day) * FireFuel.E_WOOD_UNIT / 24 };
+}
+// 지금(게임 날 t)까지 태운다 — 하루 경계마다 그날 값으로 끊어서(D_지붕 은 날마다 다르다)
+function _ffAdvance(b, t) {
+  const S = b._ffS;
+  let guard = 0;
+  while (S.lumps.length && S.at < t - 1e-12 && guard++ < 400) {
+    const day = Math.floor(S.at + 1e-12), end = Math.min(t, day + 1);
+    const r = FireFuel.burn(S.lumps, (end - S.at) * 24, _ffEnv(b, day));
+    S.lumps = r.lumps;
+    if (!S.lumps.length) { S.at += r.used / 24; return; }   // 다 탔다 — at = 꺼진 때
+    S.at = end;
+  }
+  if (S.lumps.length && S.at < t) S.at = t;
+}
+// 꺼질 때까지 게임 시 — 지금 n · ρ 로 앞으로 돌린 값(새로 안 넣을 때 · 하루 경계마다 그날 식)
+function _ffForecastH(b, t) {
+  let L = b._ffS.lumps, at = t, tot = 0, guard = 0;
+  while (L.length && guard++ < 200) {
+    const day = Math.floor(at + 1e-12), toEnd = (day + 1 - at) * 24, r = FireFuel.burn(L, toEnd, _ffEnv(b, day));
+    if (!r.lumps.length) return tot + r.used;
+    tot += toEnd; L = r.lumps; at = day + 1;
+  }
+  return tot;
+}
+// 지금 상태를 건물 data 에 적는다(저장 · 방송은 부르는 쪽 몫) — 타는 불 목록에 들고 난다
+function _ffCommit(b, t) {
+  const S = b._ffS, lit = S.lumps.length > 0;
+  const s = lit ? FireFuel.sOf(S.lumps, _ffEnv(b, Math.floor(t + 1e-12))) : 0;
+  b._ffSv = s;
+  b.data.fire = { v: 2, lumps: FireFuel.pack(S.lumps), at: Math.round(S.at * 1e9) / 1e9, lit, hrs: lit ? +_ffForecastH(b, t).toFixed(3) : 0, s: +s.toFixed(4) };
+  if (lit) _ffSet.set(b.id, b); else _ffSet.delete(b.id);
+}
+function _ffSave(b, broadcastIt) {
+  _ffStat.saved++;
+  markBuildingDirty(b);
+  if (broadcastIt) { try { broadcast({ type: 'building_updated', building: { id: b.id, data: b.data } }); } catch (e) {} }
+}
+// 처음 만난 관리 대상 불에 첫 땔감(모닥불 레시피 통나무)을 넣고 · 되살린 불을 목록에 올린다. 관리 대상이 아니면 null.
+function _ffTouch(b, now) {
+  if (!T1565_FIRE_FUEL || !_ffManaged(b)) return null;
+  if (!b.data) b.data = {};
+  const t = _ffT(now), f = b.data.fire;
+  if (b._ffS === undefined) {
+    if (f && Array.isArray(f.lumps) && Number.isFinite(+f.at)) {
+      b._ffS = { lumps: FireFuel.unpack(f.lumps), at: +f.at };
+    } else if (f && Number.isFinite(+f.fuel) && Number.isFinite(+f.at)) {   // 옛 꼴(앞 걸음 · 단 수) — 그 수만큼 통나무 덩이로
+      b._ffS = { lumps: FireFuel.fromFuelUnits(f.fuel), at: +f.at }; _ffStat.migrated++;
+    } else {
+      b._ffS = { lumps: FireFuel.seedLumps(BUILDING_RECIPES.item_campfire), at: t }; _ffStat.seeded++;
+      _ffCommit(b, t); _ffSave(b, false); return b.data.fire;
+    }
+    const wasLit = !!(f && f.lit);
+    _ffAdvance(b, t); _ffCommit(b, t);
+    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, false); }   // 안 보는 사이 다 탔다(꺼짐을 지금 적는다)
+    else if (!f || !f.v) _ffSave(b, false);                                       // 옛 꼴을 새 꼴로 적는다
+  }
+  return b.data.fire;
+}
+function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); }
+// 5초 쓸기 — 타는 불 전부를 지금까지 태워 다 탄 것은 끈다(꺼짐 저장 · 방송) · 세기 s 를 새로 적어 둔다(몸이 읽는 값)
+function _ffSweep() {
+  const now = _ffNowFn(), t = _ffT(now);
+  for (const [id, b] of Array.from(_ffSet)) {
+    if (buildings.get(id) !== b || !b._ffS) { _ffSet.delete(id); continue; }
+    _ffAdvance(b, t);
+    if (!b._ffS.lumps.length) _ffExpire(b, t);
+    else { const keep = b.data.fire; b._ffSv = FireFuel.sOf(b._ffS.lumps, _ffEnv(b, Math.floor(t + 1e-12))); if (keep) keep.s = +b._ffSv.toFixed(4); }
+  }
+}
+let _ffSweptAt = -1e9;
+const _FF_SWEEP_MS = 1000;   // 몸 · 조리가 부를 때 쓸기를 이 박자로만(판정이 아니라 셈 박자 — 불 하나하나는 식이 쥔다)
+function _ffSweepIf(now) { if (now - _ffSweptAt >= _FF_SWEEP_MS || now < _ffSweptAt) { _ffSweptAt = now; _ffSweep(); } }
+// 지금 타는가 — 관리 대상 아닌 불은 늘 탄다(종전). 다 탔으면 이 자리에서 꺼진 것으로 적는다.
+function _ffLit(b, now) {
+  if (!T1565_FIRE_FUEL || !_ffManaged(b)) return true;
+  if (!_ffTouch(b, now)) return true;
+  _ffSweepIf(now);
+  return !!b.data.fire.lit;
+}
+// 몸이 받는 불 곁 몫 φ — 타는 불 가운데 가장 큰 것(= 가장 가까운 것 · 세기 s 를 업은 것) · 없으면 0
+function _t1565Phi(p, now) {
+  let best = 0;
+  _ffSweepIf(now);
+  for (const [id, b] of _ffSet) {
+    if (buildings.get(id) !== b) { _ffSet.delete(id); continue; }
+    const f = FireFuel.phi(Math.hypot(b.x - p.x, b.y - p.y), b._ffSv);
+    if (f > best) best = f;
+  }
+  return best;
+}
+// "불 곁"(100 px 안 · 종전 참/거짓) — 켬: 타는 불이고 세기 s ≥ 1 일 때만(s < 1 이면 안쪽도 φ 가 1 밑이라 `_t1565Phi` 가 잇는다)
+function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(b, now) && b._ffSv >= 1); }
+// 불의 창 줄 · 우클릭 동사가 읽는 지금 값(없으면 null)
+function _ffView(b, now) {
+  if (!_ffTouch(b, now)) return null;
+  const t = _ffT(now);
+  _ffAdvance(b, t); _ffCommit(b, t);
+  const S = b._ffS;
+  return { lit: S.lumps.length > 0, hrs: S.lumps.length ? +_ffForecastH(b, t).toFixed(2) : 0, s: +b._ffSv.toFixed(3), items: FireFuel.groupBy(S.lumps) };
+}
+function _ffUnlitNear(player) {
+  if (!T1565_FIRE_FUEL) return false;
+  const now = _ffNowFn();
+  for (const b of _bldNear(player.x, player.y, Facility.FACILITIES.workbench.range + 8)) if (_ffManaged(b) && !_ffLit(b, now)) return true;
+  return false;
+}
+function _ffNoFireText(player, base) { return _ffUnlitNear(player) ? '🔥 불이 꺼져 있습니다. 땔감을 넣으면 다시 붙습니다.' : base; }
+// 땔감 넣기 — 한 번에 품목 한 개(`item` 없으면 통나무 — 앞 클라). 못 넣는 품목은 짐 그대로.
+function doFireFeed(player, id, item) {
+  if (!T1565_FIRE_FUEL) return false;
+  const b = buildings.get(id), key = (typeof item === 'string' && item) ? item : 'wood';
+  if (!b || !_ffManaged(b)) { send(player.ws, { type: 'notice', text: '땔감을 넣을 수 있는 불이 아닙니다.' }); return false; }
+  if (Math.hypot(b.x - player.x, b.y - player.y) > Facility.FACILITIES.campfire.range) { send(player.ws, { type: 'notice', text: '불 곁으로 가까이 가십시오.' }); return false; }
+  const items = FireItems.lumpsOf(key, BUILDING_RECIPES);
+  if (!items) { send(player.ws, { type: 'notice', text: '이것은 불에 넣을 수 없습니다.' }); return false; }
+  if ((player.inventory[key] || 0) < 1) { send(player.ws, { type: 'notice', text: `넣을 ${ITEM_LABEL_SERVER[key] || key}이(가) 없습니다.` }); return false; }
+  const now = _ffNowFn(), t = _ffT(now);
+  _ffTouch(b, now);
+  _ffAdvance(b, t);
+  consumeItem(player, key, 1);
+  b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
+  _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
+  sendInventory(player);
+  send(player.ws, { type: 'notice', text: `🔥 ${ITEM_LABEL_SERVER[key] || key} 한 개를 넣었습니다 — 꺼질 때까지 약 ${Math.max(0, Math.round(b.data.fire.hrs * 10) / 10)}시간` });
+  sendFacility(player);
+  return true;
+}
+if (T1565_FIRE_FUEL) { const _ffT1 = setInterval(() => { try { _ffSweep(); } catch (e) {} }, 5000); if (_ffT1.unref) _ffT1.unref(); }
 function isNearCampfire(p) {
   const near = qtBuildings ? qtBuildings.queryCircle(p.x, p.y, 100) : Array.from(buildings.values());
-  for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) return true; }
+  for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (!T1565_FIRE_FUEL || _ffNear(b, _ffNowFn())) return true; } }
   //   ★[T1066] 움집 화덕도 몸을 데운다 — 요리 창과 **같은 목록**(`_facilities` 의 화덕 · 같은 반경 줄) · 끔이면 이 줄 무동작
   if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0) for (const b of _bldNear(p.x, p.y, 100)) { if (b.hearth && Math.hypot(b.x - p.x, b.y - p.y) < 100) return true; }
   return false;
@@ -12926,7 +13094,9 @@ function _bldNear(x, y, r) {
 // 이 사람이 지금 쓸 수 있는 시설(창) — 없으면 null.
 function facilityFor(player, kind) {
   const r = (Facility.FACILITIES.workbench.range) + 8;
-  return Facility.nearest(kind, player.x, player.y, _bldNear(player.x, player.y, r), (b) => _facilityMine(player, b));
+  const _bl = _bldNear(player.x, player.y, r);
+  if (T1565_FIRE_FUEL) { const _n = _ffNowFn(); return Facility.nearest(kind, player.x, player.y, _bl.filter((b) => _ffLit(b, _n)), (b) => _facilityMine(player, b)); }   // ★[T1565] 꺼진 불은 시설이 아니다
+  return Facility.nearest(kind, player.x, player.y, _bl, (b) => _facilityMine(player, b));
 }
 // ★사유지 시설 = 소유자만(남의 가마 사용권·사용료는 회부). 마을(NPC) 시설도 이번엔 못 쓴다.
 function _facilityMine(player, b) {
@@ -13062,7 +13232,7 @@ function sendFacility(player) {
   const mine = near ? _facilityMine(player, near.b) : false;
   send(player.ws, { type: 'facility',
     near: near ? { bid: near.b.id, btype: near.b.type, ko: near.ko, kind: near.kind, mine,
-                   craftMs: _t1454CraftMs(near.b, Facility.CRAFT_MS[near.kind] || 0), ...(_t1454Panel(near.b)), ...(near.b.hearth ? { hearth: near.b.hearth } : {}) } : null,   // ★[T1066] 움집 화덕이면 그 자리(마당 · 실내) — 클라가 창을 저절로 안 연다(마을을 지날 때마다 뜨지 않게)
+                   craftMs: _t1454CraftMs(near.b, Facility.CRAFT_MS[near.kind] || 0), ...(_t1454Panel(near.b)), ...(near.b.hearth ? { hearth: near.b.hearth } : {}), ...(T1565_FIRE_FUEL && _ffManaged(near.b) ? { fire: _ffView(near.b, _ffNowFn()) } : {}) } : null,   // ★[T1066] 움집 화덕이면 그 자리(마당 · 실내) — 클라가 창을 저절로 안 연다(마을을 지날 때마다 뜨지 않게)
     recipes: near && mine ? _facilityRecipes(player, near.kind, near.b) : [],
     queue: craftQueuePayload(player) });
 }
@@ -16743,6 +16913,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
   const building = { id, dbId, type, ownerId: player.playerId, ownerName: player.name, x: gx, y: gy, data: dataWithFloor, floor };
   buildings.set(id, building);
   chunkManager.insertBuilding(building);
+  if (T1565_FIRE_FUEL && type === 'campfire') _ffTouch(building, _ffNowFn());   // ★[T1565] 새로 놓은 불 — 하루치가 든다
   if (T1423_BLOCK_REACT) _t1423IdxAdd(building);   // ★[T1423 ⓑ] 막는 물건 표(울타리만 든다 — 술어가 거른다)
   if (_g1440c && _g1440c.mark) _t1440Zs.marks++;   // ★[T1440]
   if (type === 'stair') stairCellDirty = true; // 14.49-e3-perf
@@ -18732,7 +18903,9 @@ function __testBind() {
     T1520_ZONE, _t1520Z, _t1520News, _t1520BlockG, _t1520Bld, _t1520Present, _t1520PieceAlive, _t1520BldHit, PLAYER_ATTACK_COOLDOWN_MS, AOI_RADIUS,   // ★[T1520] 하네스(`test-t1520-punish-flow`)가 정본 함수를 그대로 부른다
   };
 }
-module.exports = { __testBind, __furnaceBind: __testBind };
+// ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
@@ -21741,6 +21914,7 @@ setInterval(() => {
     const clothes = getEquippedEquipment(p, 'clothes');
     const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
     const _night = bodyNight(now), _fire = isNearCampfire(p), _indoor = isIndoorAt(p);
+    const _ffPhi = (T1565_FIRE_FUEL && !_fire) ? _t1565Phi(p, now) : 0;   // ★[T1565] 켬 = 100 px 밖 타는 불의 거리 몫(끔 · 불 곁 = 0 = 이 칸 없음)
     // ★[3층 재배선] 짐 적재율을 넘긴다 — 스태미나 소모가 무게에 가중된다.
     //   정본은 `Carry.effects(p).ratio` 하나다(무게를 여기서 다시 세지 않는다).
     let _cr = 0; try { _cr = Carry.effects(p).ratio || 0; } catch (e) {}
@@ -21755,6 +21929,7 @@ setInterval(() => {
     //   얼린 시계(`__e2e_clock`)는 옛 규약 그대로(하네스 기대값 무변) · 끔 = 종전 `_dT.ph`.
     const _dPh = _bodyDayPh(p, now, _dT);
     Body.tick(p, dt, { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: _night, nearFire: _fire, indoor: _indoor, ...(T1438_DECAY ? { indoorF: _t1438Roof(p, _indoor) } : null), warmth,
+                       ...(_ffPhi > 0 ? { fireF: _ffPhi, fireDryF: _ffPhi } : null),   // ★[T1565] 칸 둘 — 추위 목표(T1518 줄 그대로) · 마름(플레이어만)
                        villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
                        // ★[T114] 수관 차폐 — 젖음이 이 곱 하나를 쓴다(`Body.coverMult` · 추위 축 무접촉)
                        cover: coverOf(p),
@@ -21775,7 +21950,7 @@ setInterval(() => {
     }
     p._cold = Body.ensure(p).cold > 0.05;
     // 옷은 추위를 막는 동안 닳는다(종전 규약 유지 — 옷감 수요의 실체)
-    if (p._cold && clothes && !_fire && !_indoor && now - (p._coldWearAt || 0) > COLD_CLOTH_WEAR_MS) {
+    if (p._cold && clothes && !_fire && !(_ffPhi >= 1) && !_indoor && now - (p._coldWearAt || 0) > COLD_CLOTH_WEAR_MS) {
       p._coldWearAt = now; wearEquipment(p, 'clothes', 1);
     }
     // ★★[T12 지게 2026-09-01] 지게는 **짐을 지고 걸을 때** 닳는다. 서 있으면·빈 몸이면 안 닳는다.

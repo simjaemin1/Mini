@@ -128,7 +128,8 @@
    "maxSec": 7.9,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "child_process"
   },
   "test-arms-body.js": {
    "cls0": "나",
@@ -1480,7 +1481,8 @@
    "maxSec": 7.1,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "child_process"
   },
   "test-cell-memo.js": {
    "cls0": "나",
@@ -17437,6 +17439,15 @@
     "spawn node"
    ]
   },
+  "test-t1533-loot-tools.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "안 잼"
+  },
   "test-t1534-beast-sparse.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -17662,6 +17673,24 @@
    "why": "core",
    "why0": "존 · central · listen · fixture-boot"
   },
+  "test-t1544-bandit-restore.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "서버(글자) — CI 밖(야간 · 전수)"
+  },
+  "test-t1545-job-scale.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "안 잼"
+  },
   "test-t1551-pair-slice.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -17749,7 +17778,8 @@
    "maxSec": 4.2,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t1553-welcome-box.js": {
    "cls0": "라",
@@ -17819,6 +17849,54 @@
     "spawnSync node"
    ]
   },
+  "test-t1555-birth-scale.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "안 잼"
+  },
+  "test-t1556-loot-split.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "안 잼"
+  },
+  "test-t1564-hunter-sparse.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "서버(글자) — CI 밖(야간 · 전수)"
+  },
+  "test-t1565-fire-fuel.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 9.7,
+   "same5": null,
+   "core": false,
+   "why": "서버 1판만 잼",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 9.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ]
+  },
   "test-t1567-fish-spot.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -17863,6 +17941,15 @@
    "child": [
     "spawnSync node"
    ]
+  },
+  "test-t1572-pile-save.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "서버(글자) — CI 밖(야간 · 전수)"
   },
   "test-t1584-bld.js": {
    "cls0": "다",

@@ -12013,8 +12013,11 @@ function _indF(c) { return (c && Number.isFinite(c.indoorF)) ? (c.indoor ? Math.
 function _indMul(mult, f) { return f >= 1 ? mult : (f > 0 ? 1 + (mult - 1) * f : 1); }
 function _dryFactor(c) {
   if (c && c.nearFire) return CFG.COLD_FIRE_TARGET;     // 불 곁 — 0.05 ⇒ 20배 빠르다
-  if (c && c.indoor) return Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT;       // 실내 — 0.30 ⇒ 3.3배 (앵커가 선 자리) · ★[T1438] 지붕 몫만큼
-  return 1;                                             // 실외 — 깎아 주는 것이 없다
+  //   ★[T1565] 플레이어 불의 거리 몫 `fireDryF`(0..1 — 100 px 밖 타는 불의 φ · 칸이 없으면 이 줄은 안 선다 = 종전 바이트) — 추위 목표의 T1518 `fireF` 줄과 같은 식:
+  //     base 가 불 곁 값(0.05)으로 φ 만큼 다가간다(1 → 0.05 사이를 잇는다 · 문턱 0). 마을 몸의 마름(T1518)은 이 칸을 안 쓴다(그 칸은 `fireF` 만 · 마름은 종전 그대로).
+  const _base = (c && c.indoor) ? (Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT) : 1;       // 실내 — 0.30 ⇒ 3.3배 (앵커가 선 자리) · ★[T1438] 지붕 몫만큼 · 실외 — 깎아 주는 것이 없다
+  if (c && Number.isFinite(c.fireDryF) && c.fireDryF > 0) return _base + Math.min(1, c.fireDryF) * (Math.min(_base, CFG.COLD_FIRE_TARGET) - _base);
+  return _base;
 }
 let _Weather = null;
 function _weather() {
@@ -12352,6 +12355,7 @@ module.exports = {
   extremeHpRate, extremeAt, extremeness, takeHpDamage, DRAIN_AXES,
   startAftermath, aftermathLeft, staminaCap,
   tick, onLabor, onDamage, onEat, onHerb,
+  _dryFactor,                // ★[T1565] 마름 빠르기 — 하네스가 불 곁 몫(`fireDryF`)을 이것으로 잰다
   coldStep, hpDebtStep,      // ★[T1518] 추위 한 걸음 · 극단 HP 쌓기(`tick` 몸통 그대로 — NPC 집 안 몸이 부른다)
   sickIntake, sickDayMs, T705_SICK,     // ★[T705] 배탈 — `zone.doEat`·`doEatDish` 가 **이것을** 부른다(정본 `sick.js`)
   selfPayload, peerPayload, toSave, fromSave, dirtySince, snapshot,
@@ -22413,6 +22417,9 @@ const T812_CARGO_TEMP = !(typeof process !== 'undefined' && process.env && proce
 const T840_LEG_ELEV = (typeof process !== 'undefined' && process.env && process.env.T840_LEG_ELEV === '1');
 // ★[T1148] 다가오는 겨울 끝까지 H 날 · 그 날들의 추위 합 — 위 기온 정본(`temperatureAt` · 밤 = 낮 − 일교차 · 추위 = (기준 − 밤) ÷ 15 — 마을 틱의 그 식)을 내일부터 센다.
 //   추위가 > 0 인 첫 철을 만나 그 철이 끝나는 날에서 멈춘다 · 두 해(730날) 안에 추운 날이 없으면 H = 0(추위 빚 없음). 새 수 0(730 = 두 해 — 철 하나를 반드시 지나는 창).
+// ★[T1565 · 순수 뽑아내기 — 값 무변] 한랭 스트레스 = (기준 − 밤 기온) ÷ 15 를 0..1 로 — 마을 틱(`_villageBody`)이 쓰던 그 식. 플레이어 불의 하루 땔감(`t1518FuelPC`)이 그 자리 · 그날의 값을 같은 함수로 묻는다.
+function coldStressOfNight(tNight) { return Math.max(0, Math.min(1, (CLIMATE.coldRef - tNight) / 15)); }
+function coldStressAt(day, elevKm) { return coldStressOfNight(temperatureAt(day, null, elevKm) - CLIMATE.diurnalAmp); }
 function _t1148Ahead(day, elevKm) {
   let H = 0, cs = 0, seen = false;
   for (let t = 1; t <= 730; t++) {
@@ -24961,7 +24968,7 @@ function tickWorldV2Parts(world) {
         const _elev = _elevKmOf(v);   // 호스트(지형층) 고도 주입 훅 — 미설치=0(해수면) 무해 · ★[T840] 다리 고도와 한 함수
         v._tempDay = temperatureAt(world.day, null, _elev);
         v._tempNight = v._tempDay - CLIMATE.diurnalAmp;
-        v._coldStress = Math.max(0, Math.min(1, (CLIMATE.coldRef - v._tempNight) / 15));
+        v._coldStress = coldStressOfNight(v._tempNight);   // ★[T1565] 식은 위 함수 하나(값 무변) — 존의 플레이어 불도 같은 함수를 부른다
         if (v1.T1148_FUEL_JOB) v._t1148Ahead = _t1148Ahead(world.day, _elev);   // ★[T1148] 다가오는 겨울 끝까지 — 같은 기온 식으로 미리 센다(끔 = 무동작)
       }
       if (useSeason) applyLandModifiers(v, season, world);
@@ -25400,6 +25407,7 @@ if(v1.T1192_FISH_SPECIES)for(const [id,it]of Object.entries(v1.FishGoods.items()
 module.exports = {
   _t1188Probe:{budgetPart:_orePart,returnGlutted:_returnGluttedV2,exportCandidates:_exportCandidatesV2,quote:_oreQuote},
   createWorldV2, attachWorldFnsV2,
+  coldStressAt, coldStressOfNight,   // ★[T1565] 그 자리 · 그날의 한랭 스트레스 — 존의 플레이어 불 땔감
   tickWorldV2, tickWorldV2Parts,   // ★[T513] 하루 틱 조각(서버 하루 마감이 여러 프레임에 흘린다 · 정본 한 벌)
   WEATHER_KINDS,   // ★[T1437] 날씨 정본 표(하네스가 가장 긴 가뭄 날을 옮겨 적지 않는다 · 값 무변)
   computeShadowPrices,
