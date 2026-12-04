@@ -7417,16 +7417,18 @@ function allocBasketOf(job, ctx, world) {
 //     굶는 마을(농촌13 · 4 · 18 · 광산7)에서 피커가 매긴 채집 값 ÷ 실현 = 0.07 · 농부 0.43 — 채집이 여섯 배 눌려 채집꾼이 밭으로 빠졌다(답 ㉠).
 //     까닭: 2판 항의 채집 값식이 `w('vegetable') + 0.6 w('herb')` 다 — 채집한 열매 · 나물은 곳간에 식량 등가(`FORAGE_FOOD_FACTOR`)로 들어가 **먹히는데**
 //     값은 채소 시세(굶는 마을에서도 1 근처)로 쟀다. 같은 때 식량 값 `w('food')` 는 154 ~ 200 — 농부 몫만 그 값으로 잰다.
-//   ① 품목마다 쓸모 값 = max(먹으면: 열량 등가 `storageFoodPer` × 식량 값 · 팔면: 시세) — 재화는 가장 나은 쓰임의 값이다(연속 · 문턱 0).
-//      채집 믹스는 품목마다(약초 · 버섯 · 열매 각자 — 종전의 "0.6 = 약초 비중" 박은 수 대신 실제로 난 양) · 한 품목 항(곡식 · 생선 · 고기 · 나무 · 광석)은 종전 값식과 먹는 값 가운데 큰 쪽.
-//      직업을 가리지 않는다(어부 · 사냥꾼도 같은 식 — 고기 · 생선도 먹힌다).
+//   ① 품목마다 쓸모 값 = max(먹으면: 열량 등가 `storageFoodPer` × 식량 값 · 그 항의 종전 값식(시장 축)) — 재화는 가장 나은 쓰임의 값이다(연속 · 문턱 0).
+//      ⚠시장 축을 품목 제 시세 W(r) 로 두지 않는다 — 첫 꼴(e454cf0c)이 그랬다가 꿀 · 오디 · 버섯처럼 거의 안 팔리는 품목의 그림자 값이 상한 200 에 붙어
+//        채집 값이 실현의 8 ~ 40배로 부풀었다(진단2.md — 꿀 36 % · 버섯 21 % · 오디 20 %) → 굶어 죽음 570. 시장 축은 종전 값식 그대로(채집 = 채소 + 0.6 약초).
+//      직업을 가리지 않는다(어부 · 사냥꾼도 같은 식 — 고기 · 생선도 먹힌다). 농부 항엔 낟알 셋(밀 · 벼 · 보리 — 농부 부산물)을 먹는 값으로 더한다 —
+//        종전 항은 'food' 칸 하나라 농부 산출의 40 %(수량)를 빠뜨렸다(진단2.md).
 //   ② 실현과 땅 식(사람 0 일 때의 종전 폴백)을 표본 수로 잇는다: s = m ÷ (m + 1)(m = 그 일 사람 수 — T1226 켬이면 접은 일꾼 수) · 값 = s × 실현 + (1 − s) × 땅 식.
 //      땅 식을 "새로 올 한 사람의 몫" 하나로 센다 — 첫 사람이 생기는 날 값이 실현으로 뚝 바뀌지 않는다(작은 마을에서 한 사람의 운이 표를 다 흔들지 않는다).
 //   ③ 땅 식(폴백)의 채집 먹을 것도 식량 값으로(T1580 `_t1580ForageParts` 와 같은 자) — ② 가 잇는 두 값이 같은 축이어야 한다.
 //   ⚠거둠 철(`T1179_CROP_SEASON`)이 켜진 세계의 농사 창(한 해 기대값)은 이 카드 밖 — 기본 세계는 거둠 철이 꺼져 농부 산출이 날마다 든다(잰 판 101날 중 0인 날 0 ~ 1).
-function _t1602ItemVal(v, W, r, oldFn) {   // 품목 한 단위의 쓸모 값 — 먹는 값과 파는 값 가운데 큰 쪽(oldFn = 한 품목 항의 종전 값식 · 믹스는 그 품목 시세)
+function _t1602ItemVal(v, W, r, oldFn) {   // 품목 한 단위의 쓸모 값 — 먹는 값과 그 항의 종전 값식(시장 축) 가운데 큰 쪽 · oldFn 없음 = 먹는 값만
   const eat = storageFoodPer(v, r) * W('food');
-  const sell = oldFn ? oldFn() : W(r);
+  const sell = oldFn ? oldFn() : 0;
   return eat > sell ? eat : sell;
 }
 function allocRealCandidates(v, world, cands, ctx) {
@@ -7477,7 +7479,8 @@ function allocRealCandidates(v, world, cands, ctx) {
         let q = 0;
         if (T1545_JOB_SCALE) {   // ★[T1602 ①] 켬 = 품목마다 (실현 양) × (그 품목의 쓸모 값 — 먹으면 열량 × 식량 값 · 팔면 시세 · 큰 쪽) — 아래 머리말
           let qv = 0;
-          for (let k = 0; k < keys.length; k++) { const x = e[keys[k]] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, keys[k], keys.length > 1 ? null : terms[t][1]); } }
+          for (let k = 0; k < keys.length; k++) { const x = e[keys[k]] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, keys[k], terms[t][1]); } }
+          if (job === 'farmer' && t === 0) for (const r of RAW_GRAINS) { const x = e[r] || 0; if (x > 0) { q += x; qv += x * _t1602ItemVal(v, ctx.w, r, null); } }   // 농부의 낟알(부산물 표 `JOBS.farmer.byproduct` 의 곡식 셋)도 농부가 낸 먹을 것 — 먹는 값만
           if (q > 0) { g += (qv / (_ne ? Math.max(1, _ne[job] || 0) : n)) * ctx.period; any = true; }
           continue;
         }
