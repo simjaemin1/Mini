@@ -8,7 +8,7 @@
 //   ★central 이 주는 손님 id(`anon_` + 12) · 열쇠(64 hex)는 판마다 다른 난수다 — 적을 때 처음 본 차례의 이름(`anon#k` · `TOK`)으로 바꾼다.
 //   ★계획(가상 분 · 하루 = 24분 — run.cjs 의 VILLAGE_DAY_MS): 0~10 봇 0 · 10~15 봇 하나(S — 0 → 1 → 0) · 18 봇 스물 들어옴(몰림 10 = 회관 0 둘레 ·
 //     흩어짐 10 = 회관 (i×5) · 그 가운데 19 번은 회관 3 의 서쪽 밖에서 걸어 들어감) · 40 봇 5 · 15 끊음 → 46 같은 열쇠로 다시 · 60 봇 10 이 먼 회관으로 떠남 ·
-//     82 모두 끊음 → 끝까지 봇 0. 봇마다 6초 한 바퀴(4초 걷고 2초 섬 · 방향 돎) · 45초마다 캐기 · 50초마다 짐 하나 내려놓고 3초 뒤 가장 가까운 바닥 것 줍기 ·
+//     96(= 4날 첫머리 · 스물이 3날 넘게 붙음) 모두 끊음 → 끝까지 봇 0. 봇은 5초마다 ping(클라 꼴). 봇마다 6초 한 바퀴(4초 걷고 2초 섬 · 방향 돎) · 45초마다 캐기 · 50초마다 짐 하나 내려놓고 3초 뒤 가장 가까운 바닥 것 줍기 ·
 //     120초마다 회관 200px 안이면 짐을 곳간에(`village_deposit` 품목마다 1).
 //   적는 것(`T1603_OUT`): `win.jsonl` — 10초(가상)마다 봇마다 {v, b, n, bytes, h(누적 sha1 앞 16), ty(그 창의 종류별 수)} + 깬 몸 줄 셈(값 ≥ 1) ·
 //     `saves.jsonl` — 봇이 떠날 때 저장이 실을 patch(`_savePatch` · 이름 바꿈 · 키 차례 고정 — central 없는 판이라 실제 저장은 안 일어난다) · `sum.json`(끝) — 틱 실시간(봇 0 · 봇 있음 · 평균 · p50 · p99) ·
@@ -107,6 +107,7 @@ function DRIVER() {   // [T1603 봇 · 계측기가 박았다 · 제품엔 없�
     if (b.walkIn && t < b.goAt + 600) { vx = 1; }   // 19 번 — 서쪽 밖에서 회관 쪽으로 60초
     else { const ph = (t + b.i * 7) % 60; if (ph === 0) b.k = (b.k + 1) % 4; if (ph < 40) { vx = D[b.k][0]; vy = D[b.k][1]; } }
     say(b, { type: 'input', seq: ++seqN, vx, vy });
+    if ((t + b.i) % 50 === 0) say(b, { type: 'ping', t: CT.V() });   // 클라처럼 5초마다 — 안 하면 쓰러진 몸은 입력이 안 먹어 30초 뒤 '좀비'로 끊긴다(첫 판)
     const u = t - b.goAt;
     if (u > 0 && u % 450 === (b.i * 13) % 450) say(b, { type: 'gather' });
     if (u > 0 && u % 500 === (b.i * 17) % 500) { const inv = p.inventory || {}; const it = Object.keys(inv).sort().find((k) => (inv[k] | 0) >= 1); if (it) say(b, { type: 'drop_item', item: it, amount: 1 }); }
@@ -140,7 +141,7 @@ function DRIVER() {   // [T1603 봇 · 계측기가 박았다 · 제품엔 없�
     for (let i = 0; i < R.N; i++) if (tick === 18 * MIN + i * 20) { B[i].goAt = tick + 30; join(B[i]); }
     for (const i of [5, 15]) if (i < R.N) { if (tick === 40 * MIN) leave(B[i]); if (tick === 46 * MIN + i) { B[i].goAt = tick + 30; join(B[i]); } }
     if (R.N > 10 && tick === 60 * MIN) { const b = B[10], h = H[H.length - 1]; b.home = spot(h.x, h.y, 40, 40); b.goAt = tick + 1; b.walkIn = false; }
-    if (tick === 82 * MIN) for (const b of B) leave(b);
+    if (tick === 96 * MIN) for (const b of B) leave(b);
     for (const b of B) act(b, tick);
     if (tick % 100 === 0) { const v = tick / 10; const L = [];
       for (const b of B) { if (b.on) probe(b, 'win'); if (!b.n && !b.on) continue; L.push(JSON.stringify({ v, b: b.label, on: b.on, n: b.n, bytes: b.bytes, wb: b.wb, h: b.h.copy().digest('hex').slice(0, 16), ty: b.ty })); b.ty = {}; b.wb = 0; }
