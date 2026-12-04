@@ -1,5 +1,4 @@
 'use strict';
-// @harness-only
 // (@regress 없음 — 러너 밖 · T1611 표 도구 · 제품 무변) t1611-probe 판 원자료로 "100 ms 넘는 caravan_sync 틱"의 속 조각을 가른다.
 //   쓰는 법: RAW=/var/tmp/t1611/a node scripts/t1611-table.js <시드> [출력 앞머리]   → <앞머리>.md · <앞머리>.json
 //   틱 = 게임 틱(`L` 줄 tick=1) 가운데 ms > 100 이고 그 틱 조각 합에서 caravan_sync* 가 가장 큰 것(T1590 의 96 과 같은 고르기).
