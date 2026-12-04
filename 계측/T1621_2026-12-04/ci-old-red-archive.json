@@ -1,0 +1,8 @@
+{
+  "rawFile": "ci-old-red.log",
+  "rawSHA256": "cded489fda83daebf0c4fb1c4fb9d7e7c3f81b3ff1b76813615e1873420c8fe6",
+  "gzipFile": "ci-old-red.log.gz",
+  "gzipSHA256": "feb364478a6158e53108e21a43d1095aca63b0b4bba34b9c8d93d7a8059e3a50",
+  "losslessVerified": true,
+  "reason": "Preserve exact raw CI whitespace without a new whitespace error in the git text diff."
+}
