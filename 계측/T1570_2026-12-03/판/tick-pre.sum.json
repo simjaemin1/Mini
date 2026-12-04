@@ -1,0 +1,275 @@
+{
+ "arm": "pre",
+ "knobs": "T1243_FARM_ON=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1432_NPC_DEATH=1",
+ "budgetMs": 33.333,
+ "botsWelcomed": 20,
+ "botsClosed": 0,
+ "windowSec": 1440,
+ "loops30": 1,
+ "mainLoop": 0,
+ "ticks": 43129,
+ "achievedHz": 29.95,
+ "expectedTicks": 43200,
+ "meanMs": 19.8,
+ "sharePct": 59.4,
+ "p50": 18.58,
+ "p95": 29.32,
+ "p99": 37.68,
+ "p999": 63.97,
+ "maxMs": 391.98,
+ "longestAtSecInWin": 251.7,
+ "over33": 830,
+ "over50": 110,
+ "over100": 9,
+ "allLoopsBodyShareOfWallPct": 59.3,
+ "dayClose": [
+  {
+   "day": 201,
+   "atSecInWin": 473.8,
+   "maxTickWithin3s": 221.98,
+   "flaggedTicks": 124,
+   "flaggedSumMs": 3802.01,
+   "flaggedMaxMs": 261.63,
+   "flaggedSpanSec": 4.7
+  }
+ ],
+ "flagClusters": [
+  {
+   "atSecInWin": 313.8,
+   "spanSec": 0.3,
+   "ticks": 7,
+   "sumMs": 323.68,
+   "extraOverMedianMs": 193.62,
+   "maxMs": 106.32,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 338.5,
+   "spanSec": 0,
+   "ticks": 2,
+   "sumMs": 41.06,
+   "extraOverMedianMs": 3.9,
+   "maxMs": 24.32,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 369.9,
+   "spanSec": 0,
+   "ticks": 2,
+   "sumMs": 53.66,
+   "extraOverMedianMs": 16.5,
+   "maxMs": 30.67,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 384.2,
+   "spanSec": 0.1,
+   "ticks": 3,
+   "sumMs": 120.39,
+   "extraOverMedianMs": 64.65,
+   "maxMs": 73.74,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 406.6,
+   "spanSec": 0,
+   "ticks": 2,
+   "sumMs": 59.77,
+   "extraOverMedianMs": 22.61,
+   "maxMs": 32.84,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 422.2,
+   "spanSec": 4.6,
+   "ticks": 4,
+   "sumMs": 117.51,
+   "extraOverMedianMs": 43.19,
+   "maxMs": 55.46,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 441.6,
+   "spanSec": 0.1,
+   "ticks": 4,
+   "sumMs": 86.44,
+   "extraOverMedianMs": 12.12,
+   "maxMs": 25.94,
+   "nearDayMark": false
+  },
+  {
+   "atSecInWin": 461.8,
+   "spanSec": 12.2,
+   "ticks": 126,
+   "sumMs": 3855.49,
+   "extraOverMedianMs": 1514.41,
+   "maxMs": 261.63,
+   "nearDayMark": true
+  }
+ ],
+ "dayCloseExtraMsTotal": 1871,
+ "dayCloseSpanSec": 160.2,
+ "flaggedAll": {
+  "ticks": 150,
+  "sumMs": 4657.99,
+  "maxMs": 261.63
+ },
+ "eluMean": 0.652,
+ "cpuMsPerSec": 691.47,
+ "eldP99MeanMs": 34.07,
+ "eldMaxMs": 395.8,
+ "rssMB": 1386,
+ "medianTick": 18.58,
+ "minute": [
+  {
+   "m": 0,
+   "n": 1800,
+   "mean": 22.99,
+   "max": 49.51
+  },
+  {
+   "m": 1,
+   "n": 1802,
+   "mean": 22.85,
+   "max": 91.69
+  },
+  {
+   "m": 2,
+   "n": 1781,
+   "mean": 22.66,
+   "max": 372.61
+  },
+  {
+   "m": 3,
+   "n": 1789,
+   "mean": 24.3,
+   "max": 86.34
+  },
+  {
+   "m": 4,
+   "n": 1779,
+   "mean": 20.92,
+   "max": 391.98
+  },
+  {
+   "m": 5,
+   "n": 1794,
+   "mean": 19.72,
+   "max": 106.32
+  },
+  {
+   "m": 6,
+   "n": 1806,
+   "mean": 16.92,
+   "max": 73.74
+  },
+  {
+   "m": 7,
+   "n": 1779,
+   "mean": 17.34,
+   "max": 261.63
+  },
+  {
+   "m": 8,
+   "n": 1805,
+   "mean": 16.68,
+   "max": 68.1
+  },
+  {
+   "m": 9,
+   "n": 1807,
+   "mean": 14.77,
+   "max": 40.34
+  },
+  {
+   "m": 10,
+   "n": 1808,
+   "mean": 14.99,
+   "max": 59.21
+  },
+  {
+   "m": 11,
+   "n": 1808,
+   "mean": 15.13,
+   "max": 64.47
+  },
+  {
+   "m": 12,
+   "n": 1804,
+   "mean": 16.63,
+   "max": 126.33
+  },
+  {
+   "m": 13,
+   "n": 1801,
+   "mean": 18.51,
+   "max": 81.83
+  },
+  {
+   "m": 14,
+   "n": 1798,
+   "mean": 20.84,
+   "max": 58.84
+  },
+  {
+   "m": 15,
+   "n": 1799,
+   "mean": 21.05,
+   "max": 80.04
+  },
+  {
+   "m": 16,
+   "n": 1791,
+   "mean": 20.6,
+   "max": 93.54
+  },
+  {
+   "m": 17,
+   "n": 1794,
+   "mean": 21.11,
+   "max": 77.94
+  },
+  {
+   "m": 18,
+   "n": 1794,
+   "mean": 22.5,
+   "max": 74.97
+  },
+  {
+   "m": 19,
+   "n": 1795,
+   "mean": 21.37,
+   "max": 77.78
+  },
+  {
+   "m": 20,
+   "n": 1791,
+   "mean": 22.51,
+   "max": 88.09
+  },
+  {
+   "m": 21,
+   "n": 1799,
+   "mean": 21.86,
+   "max": 66.53
+  },
+  {
+   "m": 22,
+   "n": 1802,
+   "mean": 19.98,
+   "max": 69.24
+  },
+  {
+   "m": 23,
+   "n": 1803,
+   "mean": 19.14,
+   "max": 68.18
+  },
+  {
+   "m": 24,
+   "n": 0,
+   "mean": 0,
+   "max": 0
+  }
+ ]
+}

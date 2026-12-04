@@ -1,0 +1,95 @@
+{
+ "7": {
+  "ticks": 359685,
+  "o33": 2013,
+  "o100": 337,
+  "tmax": 7067.9,
+  "days": 200,
+  "rpCalls": 12801,
+  "rbCnt": 1,
+  "boot": [
+   {
+    "d": 0,
+    "ms": 97607.42,
+    "nGet": 1275,
+    "nMiss": 1275,
+    "why": "first",
+    "caller": "ensureRouteField",
+    "ps": 42638.91
+   }
+  ],
+  "rebuilds": [],
+  "maxMiss": {
+   "n": 0
+  },
+  "maxMs": {
+   "ms": 0
+  },
+  "psMax": 49.1,
+  "psMiss": 0,
+  "psCalls": 201,
+  "big100": 339
+ },
+ "42": {
+  "ticks": 359685,
+  "o33": 1898,
+  "o100": 287,
+  "tmax": 6679.7,
+  "days": 200,
+  "rpCalls": 12801,
+  "rbCnt": 1,
+  "boot": [
+   {
+    "d": 0,
+    "ms": 94256.42,
+    "nGet": 1275,
+    "nMiss": 1275,
+    "why": "first",
+    "caller": "ensureRouteField",
+    "ps": 41971.19
+   }
+  ],
+  "rebuilds": [],
+  "maxMiss": {
+   "n": 0
+  },
+  "maxMs": {
+   "ms": 0
+  },
+  "psMax": 38.24,
+  "psMiss": 0,
+  "psCalls": 201,
+  "big100": 289
+ },
+ "1020": {
+  "ticks": 359685,
+  "o33": 2090,
+  "o100": 305,
+  "tmax": 6539.9,
+  "days": 200,
+  "rpCalls": 12801,
+  "rbCnt": 1,
+  "boot": [
+   {
+    "d": 0,
+    "ms": 93123.36,
+    "nGet": 1275,
+    "nMiss": 1275,
+    "why": "first",
+    "caller": "ensureRouteField",
+    "ps": 42659.25
+   }
+  ],
+  "rebuilds": [],
+  "maxMiss": {
+   "n": 0
+  },
+  "maxMs": {
+   "ms": 0
+  },
+  "psMax": 41.03,
+  "psMiss": 0,
+  "psCalls": 201,
+  "big100": 307
+ }
+}

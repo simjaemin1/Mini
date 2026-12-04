@@ -1,0 +1,8 @@
+{"frame":1,"day":0,"dayFrame":0,"V":1767225600033.3333,"lgd":7068902400,"bodies":0,"fights":0,"units":0,"st":{},"ph":{}}
+{"frame":299,"day":40,"dayFrame":1,"V":1767225609966.6423,"lgd":7068902440,"bodies":1,"fights":0,"units":0,"st":{},"ph":{"march":1}}
+{"frame":300,"day":40,"dayFrame":2,"V":1767225609999.9756,"lgd":7068902440,"bodies":1,"fights":1,"units":32,"st":{"form":1},"ph":{"march":1}}
+{"frame":307,"day":41,"dayFrame":1,"V":1767225610233.3083,"lgd":7068902441,"bodies":1,"fights":1,"units":32,"st":{"advance":1},"ph":{"march":1}}
+{"frame":313,"day":42,"dayFrame":0,"V":1767225610433.3079,"lgd":7068902442,"bodies":1,"fights":0,"units":0,"st":{},"ph":{"return":1}}
+{"frame":314,"day":42,"dayFrame":1,"V":1767225610466.641,"lgd":7068902442,"bodies":0,"fights":0,"units":0,"st":{},"ph":{}}
+{"CUT":{"frame":375,"day":50,"dayFrame":2,"V":1767225612499.9695,"lgd":7068902450,"bodies":0,"fights":0,"units":0,"st":{},"ph":{},"rule":"phase:50:2"}}
+{"frame":1,"day":50,"dayFrame":0,"V":1767225612533.3027,"lgd":7068902450,"bodies":0,"fights":0,"units":0,"st":{},"ph":{}}

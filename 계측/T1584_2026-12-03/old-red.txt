@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = b1029d8bb · 제품(server sim public lab) = a1ffa9fbf · 시한 600초
+빨강 ○ | test-t1584-bld.js | RC=1 · ✓ 0 · ✗ 1 |   ✗ [전제] chunk.js 에 건물 쓰기 판(`BMap` · `bver`)이 있다(옛 코드면 여기서 빨강)
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0

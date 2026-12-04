@@ -1,0 +1,138 @@
+[
+ {
+  "tag": "OFF_n0",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  }
+ },
+ {
+  "tag": "ON_n0",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1536_DECAY_REST": "2",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  }
+ },
+ {
+  "tag": "OFF_n50",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 50
+ },
+ {
+  "tag": "ON_n50",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1536_DECAY_REST": "2",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 50
+ },
+ {
+  "tag": "OFF_n60",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 60
+ },
+ {
+  "tag": "ON_n60",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1536_DECAY_REST": "2",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 60
+ },
+ {
+  "tag": "OFF_n70",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 70
+ },
+ {
+  "tag": "ON_n70",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1536_DECAY_REST": "2",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 70
+ },
+ {
+  "tag": "OFF_n80",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 80
+ },
+ {
+  "tag": "ON_n80",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1536_DECAY_REST": "2",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 80
+ },
+ {
+  "tag": "OFF_n90",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 90
+ },
+ {
+  "tag": "ON_n90",
+  "seed": 42,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1536_DECAY_REST": "2",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1"
+  },
+  "nudge": 90
+ }
+]

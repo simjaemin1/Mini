@@ -1,0 +1,101 @@
+하네스	구분	판정	판수	초	주인 세션 감(머리 줄 T 번호)	T1525 전판
+test-handoff-body.js	새 9	초록 0/3	3	352 334 337	T1383 	초록
+test-moment-lot.js	새 9	늘 빨강 3/3	3	49 49 51	T732 T778 	혼자도 빨강
+test-t1399-tok.js	새 9	늘 빨강 3/3	3	666 655 742	T1356 T1399 	혼자도 빨강
+test-t1405-leave-rare.js	새 9	초록 0/3	3	39 40 42	T1405 	-j4 만 빨강
+test-t1415-wakeq.js	새 9	늘 빨강 3/3	3	322 315 353	T1415 	혼자도 빨강
+test-t1471-map-gate.js	새 9	초록 0/3	3	10 10 10	T1296 T1356 T1471 	초록
+test-t969-shelter-day.js	새 9	초록 0/3	3	485 499 512	T1288 T238 T969 T974 	초록
+test-village-boot-mem.js	새 9	늘 빨강 3/3	3	296 308 298	T538 	혼자도 빨강
+test-vil-fast.js	새 9	늘 빨강 3/3	3	372 412 374	T846 T862 	혼자도 빨강
+test-alloy.js	못 본 91	초록	1	9		초록
+test-armor-cap.js	못 본 91	초록	1	8		초록
+test-arms-body.js	못 본 91	초록	1	9	T403 T423 T764 T781 	초록
+test-arms-keep.js	못 본 91	초록	1	8	T403 T742 T764 	초록
+test-army-morale.js	못 본 91	초록	1	9	T1074 T1075 T1076 	초록
+test-assault-miss.js	못 본 91	초록	1	8	T771 T941 T956 T974 	초록
+test-assay.js	못 본 91	초록	1	9		초록
+test-audio.js	못 본 91	초록	1	13	T261 	초록
+test-backup-live.js	못 본 91	초록	1	19	T1356 T1383 T907 	초록
+test-bandit-all.js	못 본 91	초록	1	10	T1039 T1078 	초록
+test-bandit-body.js	못 본 91	초록	1	11	T1022 T1039 	초록
+test-bandit-camp.js	못 본 91	초록	1	11	T1078 T1079 T765 	초록
+test-bandit-walk.js	못 본 91	초록	1	12	T1078 T1079 T1104 	초록
+test-battle-fast.js	못 본 91	초록	1	9	T874 T900 	초록
+test-bgm-phrase.js	못 본 91	초록	1	8		초록
+test-bigmap-cells.js	못 본 91	초록	1	37	T565 	초록
+test-body-chunks.js	못 본 91	초록	1	8	T316 T410 T421 T432 	초록
+test-body-exit.js	못 본 91	초록	1	8	T577 T590 	초록
+test-body-fields.js	못 본 91	초록	1	9	T671 T673 	초록
+test-body-seed-other.js	못 본 91	초록	1	9	T822 T841 	초록
+test-body-seed-restart.js	못 본 91	초록	1	8	T747 T822 T833 	초록
+test-body.js	못 본 91	초록	1	15		초록
+test-bridge-act.js	못 본 91	초록	1	16	T1181 T527 T537 	초록
+test-bridge-path.js	못 본 91	초록	1	10		초록
+test-bridge-sprite.js	못 본 91	초록	1	9		초록
+test-build-act.js	못 본 91	초록	1	11	T361 T400 	초록
+test-building-anchor.js	못 본 91	초록	1	8		초록
+test-bundle-blackbox.js	못 본 91	빨강	1	626	T1308 T1334 T1357 	혼자도 빨강
+test-calendar.js	못 본 91	초록	1	9	T1288 	초록
+test-cand-walk.js	못 본 91	초록	1	9	T577 T590 T765 	초록
+test-car-fast.js	못 본 91	초록	1	198	T862 T876 T889 	초록
+test-cargo-age.js	못 본 91	초록	1	81	T732 T784 T792 T795 	초록
+test-carrier.js	못 본 91	초록	1	10		초록
+test-cell-memo.js	못 본 91	초록	1	12	T818 	초록
+test-charsheet.js	못 본 91	초록	1	19	T1288 	초록
+test-chron-icons.js	못 본 91	초록	1	8		초록
+test-chunk-gates.js	못 본 91	초록	1	16	T1138 T678 T679 	초록
+test-ci-changes.js	못 본 91	초록	1	9	T1375 	초록
+test-ci-list.js	못 본 91	초록	1	8	T1350 T1367 	초록
+test-claim-v2.js	못 본 91	초록	1	18	T1356 	초록
+test-client-globals.js	못 본 91	초록	1	8		초록
+test-clock-shift.js	못 본 91	초록	1	9	T1356 	초록
+test-clothes-tiers.js	못 본 91	초록	1	8	T508 T515 T516 T536 	초록
+e2e-hp.js	못 본 91	초록	1	84	T109 T238 	초록
+e2e-inv.js	못 본 91	초록	1	83	T238 	초록
+e2e-membership.js	못 본 91	빨강	1	90	T238 T779 	혼자도 빨강
+e2e-metallurgy.js	못 본 91	초록	1	35	T238 	초록
+e2e-mountain.js	못 본 91	초록	1	201	T104 T238 	초록
+e2e-move.js	못 본 91	초록	1	90	T238 	초록
+e2e-mtcorridor.js	못 본 91	초록	1	123	T238 	초록
+e2e-mtcut.js	못 본 91	초록	1	138	T104 T238 	초록
+e2e-mtfoot.js	못 본 91	초록	1	83	T104 T238 	초록
+e2e-mtfuzz.js	못 본 91	초록	1	223	T104 T238 	초록
+e2e-mtocc.js	못 본 91	초록	1	118	T104 T238 	초록
+e2e-nametag-others.js	못 본 91	초록	1	49	T1068 T208 T238 	초록
+e2e-nature.js	못 본 91	초록	1	430	T104 T238 	초록
+e2e-next-step.js	못 본 91	초록	1	61	T1064 T238 	초록
+e2e-onboarding.js	못 본 91	초록	1	200	T238 	초록
+e2e-oseok-all.js	못 본 91	초록	1	82	T1124 T1288 T238 	초록
+e2e-pick-top.js	못 본 91	초록	1	158	T1035 T1059 T238 	초록
+e2e-pid-collide.js	못 본 91	초록	1	11	T387 T397 	초록
+e2e-preserve.js	못 본 91	초록	1	130	T238 	초록
+e2e-respawn-choice.js	못 본 91	초록	1	486	T563 	초록
+e2e-rooms.js	못 본 91	초록	1	136	T104 T238 	초록
+e2e-rtt.js	못 본 91	빨강	1	270	T238 	초록
+e2e-rumor.js	못 본 91	초록	1	119	T238 	초록
+e2e-salt.js	못 본 91	초록	1	92	T238 	초록
+e2e-site-exit.js	못 본 91	초록	1	60	T238 T824 T839 T850 	초록
+e2e-snow.js	못 본 91	초록	1	149	T104 T238 T487 	초록
+e2e-spoil2.js	못 본 91	초록	1	95	T238 	초록
+e2e-streams.js	못 본 91	초록	1	45	T1288 T1367 T585 	초록
+e2e-t1160-promote-key.js	못 본 91	초록	1	98	T1092 T1160 	초록
+e2e-t1204-now-words.js	못 본 91	초록	1	82	T1204 T238 	초록
+e2e-t1341-own-house.js	못 본 91	초록	1	77	T1341 T238 	초록
+e2e-t1389-deeds-on.js	못 본 91	초록	1	265	T1288 T1389 	초록
+e2e-terrain.js	못 본 91	초록	1	197	T104 T238 	초록
+e2e-thirst.js	못 본 91	초록	1	578	T238 	초록
+e2e-tidal.js	못 본 91	초록	1	137	T238 	초록
+e2e-tilestate.js	못 본 91	초록	1	117	T104 T238 	초록
+e2e-trade.js	못 본 91	빨강	1	129	T238 	초록
+e2e-ui.js	못 본 91	초록	1	126	T238 	초록
+e2e-verbs.js	못 본 91	초록	1	187	T238 	초록
+e2e-village-view.js	못 본 91	빨강	1	86	T1070 T1072 T1083 T1084 	초록
+e2e-village.js	못 본 91	초록	1	98	T238 	초록
+e2e-waterperf.js	못 본 91	초록	1	134	T104 T238 	초록
+e2e-weather.js	못 본 91	초록	1	67	T104 T238 	초록
+e2e-weight.js	못 본 91	초록	1	71	T238 	초록
+e2e-well.js	못 본 91	초록	1	44	T1288 T1367 T238 T557 	초록
+e2e-winter.js	못 본 91	초록	1	141	T238 T779 	-j4 만 빨강
+e2e-zone-cross.js	못 본 91	초록	1	783	T238 T392 T408 T428 	-j4 만 빨강
+e2e-zoom.js	못 본 91	초록	1	83	T104 T1288 T238 	초록

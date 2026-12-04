@@ -1,0 +1,44 @@
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 45 revisions left to test after this (roughly 6 steps)
+[417110bc659db99fa16fc6753ba8133d755ed643] Merge farm-yield (claude/farm-yield-1129) into land1099
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 22 revisions left to test after this (roughly 5 steps)
+[965ac44b5f2bf445fb0c821f40df6b0efb74f857] T1550 · T1520 덧붙임 여섯 · T1530 덧붙임 하나 — PM 결정 셋 · 족보 975 · 배분표
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 11 revisions left to test after this (roughly 4 steps)
+[108d7e5962adbace39e03be2448e3278427bc4d6] Merge farm-five-1130 (refs/remotes/origin/claude/farm-five-1130) into land1100
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 5 revisions left to test after this (roughly 3 steps)
+[7ed8e0d595cdd185d8b42fc2fd9d4eae3558f115] Merge blissful-allen-gh05pn T1518 (refs/remotes/origin/claude/blissful-allen-gh05pn) into land1100
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 2 revisions left to test after this (roughly 2 steps)
+[663412faa3fbf2f39e10c85e19dd772db43384de] Merge morale-1123 (refs/remotes/origin/batch/morale-1123) into land1100
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[0d2febc7ee12e631e9ae56c3f246707780f9856a] Merge land-fit-on-1129 (refs/remotes/origin/batch/land-fit-on-1129) into land1100
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[f1de9d7eb3d707d2d6a51a495419df0c75dbd6fc] Merge save-drift-1130 (refs/remotes/origin/batch/save-drift-1130) into land1100
+running 'bash' '/home/user/Mini/scripts/t1559-bisect-step.sh' 'test-village-boot-mem'
+0d2febc7ee12e631e9ae56c3f246707780f9856a is the first bad commit
+commit 0d2febc7ee12e631e9ae56c3f246707780f9856a
+Merge: f1de9d7eb 0e202fef3
+Author: Claude <noreply@anthropic.com>
+Date:   Mon Nov 30 16:02:26 2026 +0000
+
+    Merge land-fit-on-1129 (refs/remotes/origin/batch/land-fit-on-1129) into land1100
+
+ scripts/t1471-live-fit.js                          |    4 +-
+ server/villages.js                                 |    6 +-
+ ...64\353\270\214\353\266\200\355\214\205_h1.json" | 2823 +++++++++++++++
+ ...64\353\270\214\353\266\200\355\214\205_h2.json" | 2823 +++++++++++++++
+ ...64\353\270\214\353\266\200\355\214\205_n1.json" | 3758 ++++++++++++++++++++
+ ...64\353\270\214\353\266\200\355\214\205_n2.json" | 3745 +++++++++++++++++++
+ ...215\247\353\266\231\354\236\204\353\204\267.md" |   56 +
+ 7 files changed, 13212 insertions(+), 3 deletions(-)
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-30/\353\235\274\354\235\264\353\270\214\353\266\200\355\214\205_h1.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-30/\353\235\274\354\235\264\353\270\214\353\266\200\355\214\205_h2.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-30/\353\235\274\354\235\264\353\270\214\353\266\200\355\214\205_n1.json"
+ create mode 100644 "\352\263\204\354\270\241/T1471_2026-11-30/\353\235\274\354\235\264\353\270\214\353\266\200\355\214\205_n2.json"
+ create mode 100644 "\353\263\264\352\263\240/T1471_2026-11-30_\353\215\247\353\266\231\354\236\204\353\204\267.md"
+bisect found first bad commit

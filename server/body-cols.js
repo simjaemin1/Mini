@@ -55,7 +55,10 @@ function wx(p, x) { const s = p._t1145S; if (s >= 0) C.X[s] = x; p.x = x; if (_w
 function wy(p, y) { const s = p._t1145S; if (s >= 0) C.Y[s] = y; p.y = y; if (_wk !== null && p !== _wl) { _wl = p; _wk(p); } }
 // `players` 지도의 넣기 · 빼기에 칸을 묶는다(켬일 때만 존이 부른다) — 빼면 돌려주고 · 돌려준 몸을 다시 넣으면 다시 받는다
 function bindMap(M) {
-  const mget = Map.prototype.get, mset = Map.prototype.set, mdel = Map.prototype.delete, mclr = Map.prototype.clear;
+  // ★[T1584 · T1554 회부 2] 지도 제 꼴의 쓰기를 부른다 — `players` 가 PMap(T1348 ⓐ)이면 PMap 의 `set` · `delete` · `clear`(칸 표 `GN` · T1415 주차 깨움 ·
+  //   T1498 사람 줄 · T1554 `wver`)를 지난다. 종전은 `Map.prototype` 을 바로 불러 그 문을 건너뛰었다(문이 하나라는 약속의 구멍).
+  //   맨 Map(`T1348_LOOP=0`)이면 제 꼴 = `Map.prototype` 이라 종전과 같은 함수다.
+  const pr = Object.getPrototypeOf(M), mget = pr.get, mset = pr.set, mdel = pr.delete, mclr = pr.clear;
   M.delete = function (k) { const p = mget.call(this, k); if (p !== undefined && p !== null && p._t1145S >= 0) release(p); return mdel.call(this, k); };
   M.set = function (k, v) {
     const o = mget.call(this, k);
