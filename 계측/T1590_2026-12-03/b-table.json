@@ -1,0 +1,1974 @@
+{
+ "seed": "1020",
+ "maxDay": 100,
+ "gameTicksPost": 178395,
+ "o33": 767,
+ "o100": 113,
+ "top20": [
+  {
+   "day": 41,
+   "ms": 2165.13,
+   "slice": [
+    "caravan_sync",
+    1604.13
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 30,
+    "ms": 1027.64,
+    "self": 1027.64,
+    "max": 618.86,
+    "w": {
+     "car": 30
+    }
+   },
+   "jobMs": 1027.85,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1604.13
+    ],
+    [
+     "events",
+     219.06
+    ],
+    [
+     "terr",
+     210.15
+    ],
+    [
+     "wx",
+     52.41
+    ],
+    [
+     "econ:trade",
+     32.31
+    ],
+    [
+     "econ:caravan",
+     30.58
+    ]
+   ]
+  },
+  {
+   "day": 5,
+   "ms": 2113.89,
+   "slice": [
+    "caravan_sync",
+    1896.23
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 36,
+    "ms": 1857.03,
+    "self": 1857.03,
+    "max": 522.77,
+    "w": {
+     "car": 36
+    }
+   },
+   "jobMs": 1857.4,
+   "uncovered": 0.4,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1896.23
+    ],
+    [
+     "events",
+     151.71
+    ],
+    [
+     "econ:trade",
+     51.98
+    ],
+    [
+     "econ:caravan",
+     5.4
+    ],
+    [
+     "ore",
+     1.77
+    ],
+    [
+     "econ:vil",
+     1.5
+    ]
+   ]
+  },
+  {
+   "day": 20,
+   "ms": 2023.38,
+   "slice": [
+    "caravan_sync",
+    1363.4
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 13,
+    "ms": 236.05,
+    "self": 236.05,
+    "max": 49.97,
+    "w": {
+     "car": 13
+    }
+   },
+   "jobMs": 236.21,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1363.4
+    ],
+    [
+     "terr",
+     295.81
+    ],
+    [
+     "events",
+     180.79
+    ],
+    [
+     "econ:caravan",
+     78.42
+    ],
+    [
+     "wx",
+     65.59
+    ],
+    [
+     "econ:trade",
+     26.39
+    ]
+   ]
+  },
+  {
+   "day": 21,
+   "ms": 1987.12,
+   "slice": [
+    "caravan_sync",
+    1189.86
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 31,
+    "ms": 725.73,
+    "self": 725.73,
+    "max": 117.64,
+    "w": {
+     "car": 31
+    }
+   },
+   "jobMs": 726.04,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1189.86
+    ],
+    [
+     "terr",
+     386.35
+    ],
+    [
+     "events",
+     186.23
+    ],
+    [
+     "wx",
+     83
+    ],
+    [
+     "econ:trade",
+     65.46
+    ],
+    [
+     "econ:caravan",
+     63.16
+    ]
+   ]
+  },
+  {
+   "day": 30,
+   "ms": 1956.23,
+   "slice": [
+    "caravan_sync",
+    1394.27
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 16,
+    "ms": 315.53,
+    "self": 315.53,
+    "max": 87.5,
+    "w": {
+     "car": 16
+    }
+   },
+   "jobMs": 315.72,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1394.27
+    ],
+    [
+     "terr",
+     207.39
+    ],
+    [
+     "events",
+     206.14
+    ],
+    [
+     "wx",
+     53.99
+    ],
+    [
+     "econ:caravan",
+     52.74
+    ],
+    [
+     "econ:trade",
+     25.54
+    ]
+   ]
+  },
+  {
+   "day": 7,
+   "ms": 1920.89,
+   "slice": [
+    "caravan_sync",
+    1657.66
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 35,
+    "ms": 1503.31,
+    "self": 1503.31,
+    "max": 991.46,
+    "w": {
+     "car": 35
+    }
+   },
+   "jobMs": 1503.55,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1657.66
+    ],
+    [
+     "events",
+     194.03
+    ],
+    [
+     "econ:trade",
+     49.51
+    ],
+    [
+     "econ:caravan",
+     7.39
+    ],
+    [
+     "ore",
+     1.81
+    ],
+    [
+     "econ:vil",
+     1.53
+    ]
+   ]
+  },
+  {
+   "day": 24,
+   "ms": 1777.62,
+   "slice": [
+    "caravan_sync",
+    985.12
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 14,
+    "ms": 197.31,
+    "self": 197.31,
+    "max": 41.17,
+    "w": {
+     "car": 14
+    }
+   },
+   "jobMs": 197.45,
+   "uncovered": 0.1,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     985.12
+    ],
+    [
+     "terr",
+     427.02
+    ],
+    [
+     "events",
+     178.54
+    ],
+    [
+     "wx",
+     102.84
+    ],
+    [
+     "econ:trade",
+     24.52
+    ],
+    [
+     "econ:caravan",
+     23.34
+    ]
+   ]
+  },
+  {
+   "day": 22,
+   "ms": 1734.48,
+   "slice": [
+    "caravan_sync",
+    970.37
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 13,
+    "ms": 100.99,
+    "self": 100.99,
+    "max": 51.29,
+    "w": {
+     "car": 13
+    }
+   },
+   "jobMs": 101.08,
+   "uncovered": 0.1,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     970.37
+    ],
+    [
+     "terr",
+     355.54
+    ],
+    [
+     "events",
+     209.44
+    ],
+    [
+     "wx",
+     111.78
+    ],
+    [
+     "econ:caravan",
+     48.12
+    ],
+    [
+     "econ:trade",
+     26.53
+    ]
+   ]
+  },
+  {
+   "day": 25,
+   "ms": 1722.51,
+   "slice": [
+    "caravan_sync",
+    831.59
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 31,
+    "ms": 543.74,
+    "self": 543.74,
+    "max": 115.66,
+    "w": {
+     "car": 31
+    }
+   },
+   "jobMs": 544.01,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     831.59
+    ],
+    [
+     "events",
+     360.92
+    ],
+    [
+     "terr",
+     348.1
+    ],
+    [
+     "wx",
+     81.04
+    ],
+    [
+     "econ:trade",
+     59.79
+    ],
+    [
+     "econ:caravan",
+     16.41
+    ]
+   ]
+  },
+  {
+   "day": 31,
+   "ms": 1698.58,
+   "slice": [
+    "caravan_sync",
+    1177.47
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 34,
+    "ms": 556.79,
+    "self": 556.79,
+    "max": 98.65,
+    "w": {
+     "car": 34
+    }
+   },
+   "jobMs": 557.03,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1177.47
+    ],
+    [
+     "events",
+     246.82
+    ],
+    [
+     "terr",
+     166.76
+    ],
+    [
+     "wx",
+     45.38
+    ],
+    [
+     "econ:trade",
+     36.12
+    ],
+    [
+     "econ:caravan",
+     13.12
+    ]
+   ]
+  },
+  {
+   "day": 13,
+   "ms": 1661.72,
+   "slice": [
+    "caravan_sync",
+    1415.47
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 36,
+    "ms": 922.54,
+    "self": 922.54,
+    "max": 90.42,
+    "w": {
+     "car": 36
+    }
+   },
+   "jobMs": 922.86,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1415.47
+    ],
+    [
+     "events",
+     184.79
+    ],
+    [
+     "econ:trade",
+     38.17
+    ],
+    [
+     "econ:caravan",
+     14.17
+    ],
+    [
+     "ore",
+     1.71
+    ],
+    [
+     "econ:vil",
+     1.12
+    ]
+   ]
+  },
+  {
+   "day": 27,
+   "ms": 1593.78,
+   "slice": [
+    "caravan_sync",
+    921.35
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 33,
+    "ms": 606.16,
+    "self": 606.16,
+    "max": 80.57,
+    "w": {
+     "car": 33
+    }
+   },
+   "jobMs": 606.49,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     921.35
+    ],
+    [
+     "terr",
+     293.09
+    ],
+    [
+     "events",
+     226.73
+    ],
+    [
+     "wx",
+     73.92
+    ],
+    [
+     "econ:trade",
+     34.19
+    ],
+    [
+     "econ:caravan",
+     16.23
+    ]
+   ]
+  },
+  {
+   "day": 66,
+   "ms": 1578.67,
+   "slice": [
+    "caravan_sync",
+    914.82
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 20,
+    "ms": 207.49,
+    "self": 207.49,
+    "max": 77.31,
+    "w": {
+     "car": 20
+    }
+   },
+   "jobMs": 207.68,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     914.82
+    ],
+    [
+     "events",
+     268.07
+    ],
+    [
+     "terr",
+     216.96
+    ],
+    [
+     "econ:caravan",
+     78.18
+    ],
+    [
+     "wx",
+     53.7
+    ],
+    [
+     "econ:trade",
+     30.85
+    ]
+   ]
+  },
+  {
+   "day": 9,
+   "ms": 1575.63,
+   "slice": [
+    "caravan_sync",
+    1339.22
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 36,
+    "ms": 937.21,
+    "self": 937.21,
+    "max": 91.58,
+    "w": {
+     "car": 36
+    }
+   },
+   "jobMs": 937.56,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1339.22
+    ],
+    [
+     "events",
+     178.98
+    ],
+    [
+     "econ:trade",
+     39.62
+    ],
+    [
+     "econ:caravan",
+     7.84
+    ],
+    [
+     "ore",
+     1.82
+    ],
+    [
+     "econ:vil",
+     1.57
+    ]
+   ]
+  },
+  {
+   "day": 15,
+   "ms": 1575.35,
+   "slice": [
+    "caravan_sync",
+    1316.98
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 34,
+    "ms": 908.46,
+    "self": 908.46,
+    "max": 109.51,
+    "w": {
+     "car": 34
+    }
+   },
+   "jobMs": 908.76,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1316.98
+    ],
+    [
+     "events",
+     162.26
+    ],
+    [
+     "econ:caravan",
+     43.35
+    ],
+    [
+     "econ:trade",
+     40.93
+    ],
+    [
+     "ore",
+     1.82
+    ],
+    [
+     "econ:tail",
+     1.39
+    ]
+   ]
+  },
+  {
+   "day": 28,
+   "ms": 1572.92,
+   "slice": [
+    "caravan_sync",
+    1101.61
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 15,
+    "ms": 298.84,
+    "self": 298.84,
+    "max": 74.61,
+    "w": {
+     "car": 15
+    }
+   },
+   "jobMs": 298.96,
+   "uncovered": 0.1,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1101.61
+    ],
+    [
+     "events",
+     179.93
+    ],
+    [
+     "terr",
+     151.91
+    ],
+    [
+     "wx",
+     58.7
+    ],
+    [
+     "econ:caravan",
+     33.02
+    ],
+    [
+     "econ:trade",
+     27.72
+    ]
+   ]
+  },
+  {
+   "day": 16,
+   "ms": 1565.4,
+   "slice": [
+    "caravan_sync",
+    1290.7
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 9,
+    "ms": 175.76,
+    "self": 175.76,
+    "max": 48.13,
+    "w": {
+     "car": 9
+    }
+   },
+   "jobMs": 175.86,
+   "uncovered": 0.1,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1290.7
+    ],
+    [
+     "events",
+     202.14
+    ],
+    [
+     "econ:caravan",
+     37.8
+    ],
+    [
+     "econ:trade",
+     23.27
+    ],
+    [
+     "ore",
+     1.78
+    ],
+    [
+     "life:쉼표",
+     1.11
+    ]
+   ]
+  },
+  {
+   "day": 32,
+   "ms": 1562.22,
+   "slice": [
+    "caravan_sync",
+    928.57
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 16,
+    "ms": 266.62,
+    "self": 266.62,
+    "max": 77.75,
+    "w": {
+     "car": 16
+    }
+   },
+   "jobMs": 266.78,
+   "uncovered": 0.2,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     928.57
+    ],
+    [
+     "events",
+     238.02
+    ],
+    [
+     "terr",
+     209.19
+    ],
+    [
+     "econ:caravan",
+     78.55
+    ],
+    [
+     "wx",
+     48.02
+    ],
+    [
+     "econ:trade",
+     42.69
+    ]
+   ]
+  },
+  {
+   "day": 23,
+   "ms": 1559.56,
+   "slice": [
+    "caravan_sync",
+    810.04
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 34,
+    "ms": 474.28,
+    "self": 474.28,
+    "max": 89.36,
+    "w": {
+     "car": 34
+    }
+   },
+   "jobMs": 474.57,
+   "uncovered": 0.3,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     810.04
+    ],
+    [
+     "terr",
+     387.27
+    ],
+    [
+     "events",
+     201.78
+    ],
+    [
+     "wx",
+     98.22
+    ],
+    [
+     "econ:trade",
+     37.85
+    ],
+    [
+     "econ:caravan",
+     12.8
+    ]
+   ]
+  },
+  {
+   "day": 18,
+   "ms": 1544.26,
+   "slice": [
+    "caravan_sync",
+    1107.09
+   ],
+   "inner": {
+    "n": "V._caravanSyncOne",
+    "loc": "villages.js:7416",
+    "calls": 12,
+    "ms": 291.72,
+    "self": 291.72,
+    "max": 79.32,
+    "w": {
+     "car": 12
+    }
+   },
+   "jobMs": 291.87,
+   "uncovered": 0.1,
+   "vil": 51,
+   "jobs": [
+    [
+     "caravan_sync",
+     1107.09
+    ],
+    [
+     "events",
+     179.27
+    ],
+    [
+     "terr",
+     140.73
+    ],
+    [
+     "econ:caravan",
+     50.32
+    ],
+    [
+     "wx",
+     30.26
+    ],
+    [
+     "econ:trade",
+     25.3
+    ]
+   ]
+  }
+ ],
+ "over100": {
+  "caravan_sync": {
+   "n": 96,
+   "sum": 126924.5,
+   "max": 2165.1,
+   "nDays": 96
+  },
+  "other:zone.js:20889": {
+   "n": 11,
+   "sum": 1403.3,
+   "max": 174.5,
+   "nDays": 9
+  },
+  "events": {
+   "n": 3,
+   "sum": 1833.3,
+   "max": 702.7,
+   "nDays": 3
+  },
+  "life:쉼표": {
+   "n": 2,
+   "sum": 238.7,
+   "max": 120,
+   "nDays": 2
+  },
+  "roads": {
+   "n": 1,
+   "sum": 130.3,
+   "max": 130.3,
+   "nDays": 1
+  }
+ },
+ "bigJobs": {
+  "caravan_sync": {
+   "n": 147,
+   "max": 1857.4
+  },
+  "events": {
+   "n": 100,
+   "max": 360.9
+  },
+  "wx": {
+   "n": 2,
+   "max": 111.78
+  },
+  "life:쉼표": {
+   "n": 1,
+   "max": 112.08
+  },
+  "econ:caravan": {
+   "n": 6,
+   "max": 154.95
+  }
+ },
+ "inner": [
+  {
+   "n": "V._caravanSyncOne",
+   "loc": "villages.js:7416",
+   "slice": "caravan_sync",
+   "records": 605,
+   "calls": 2846,
+   "self": 63542.7,
+   "ms": 63542.7,
+   "max": 991.5,
+   "w": {
+    "car": 2846
+   },
+   "unit": "car",
+   "msPerUnit": 22.327030920590285,
+   "r": 0.7252743481493773
+  },
+  {
+   "n": "L.scanDay",
+   "loc": "events.js:735",
+   "slice": "events",
+   "records": 99,
+   "calls": 99,
+   "self": 19567.4,
+   "ms": 19567.4,
+   "max": 337.4,
+   "w": {
+    "vil": 5049,
+    "evs": 4284
+   },
+   "unit": "vil",
+   "msPerUnit": 3.8755000990295105,
+   "r": null
+  },
+  {
+   "n": "V._terrAdd",
+   "loc": "villages.js:10706",
+   "slice": "terr",
+   "records": 144,
+   "calls": 144,
+   "self": 4966.1,
+   "ms": 4966.1,
+   "max": 76.1,
+   "w": {
+    "keys": 8580
+   },
+   "unit": "keys",
+   "msPerUnit": 0.5787948717948714,
+   "r": 0.019342846343755504
+  },
+  {
+   "n": "V._t1063DayBnd",
+   "loc": "villages.js:3751",
+   "slice": "wx",
+   "records": 80,
+   "calls": 80,
+   "self": 4030.1,
+   "ms": 4030.1,
+   "max": 111.5,
+   "w": {
+    "vil": 4080
+   },
+   "unit": "vil",
+   "msPerUnit": 0.9877647058823533,
+   "r": null
+  },
+  {
+   "n": "V._t1189PxRecord",
+   "loc": "villages.js:24811",
+   "slice": "events",
+   "records": 98,
+   "calls": 98,
+   "self": 1931.6,
+   "ms": 1931.6,
+   "max": 38,
+   "w": {
+    "vil": 4998
+   },
+   "unit": "vil",
+   "msPerUnit": 0.38648059223689474,
+   "r": null
+  },
+  {
+   "n": "V._terrPick",
+   "loc": "villages.js:10661",
+   "slice": "terr",
+   "records": 144,
+   "calls": 144,
+   "self": 573.6,
+   "ms": 608.1,
+   "max": 14.5,
+   "w": {
+    "vil": 144,
+    "cells": 825210,
+    "picked": 8580
+   },
+   "unit": "cells",
+   "msPerUnit": 0.0006951200300529561,
+   "r": 0.5888069320988303
+  },
+  {
+   "n": "Z.dayShelter(_shelterBackfill)",
+   "loc": "zone.js:7401",
+   "slice": "events",
+   "records": 1,
+   "calls": 1,
+   "self": 176.2,
+   "ms": 180.5,
+   "max": 180.5,
+   "w": {},
+   "unit": "calls",
+   "msPerUnit": 176.24,
+   "r": null
+  },
+  {
+   "n": "V._t569Near",
+   "loc": "villages.js:8525",
+   "slice": "terr",
+   "records": 145,
+   "calls": 195,
+   "self": 38.7,
+   "ms": 38.7,
+   "max": 2.6,
+   "w": {
+    "vil": 195
+   },
+   "unit": "vil",
+   "msPerUnit": 0.19851282051282054,
+   "r": 0.8600538243891663
+  },
+  {
+   "n": "V._scanEventsSteps.next",
+   "loc": "villages.js:24839",
+   "slice": "events",
+   "records": 99,
+   "calls": 99,
+   "self": 15.3,
+   "ms": 21522.1,
+   "max": 360.8,
+   "w": {
+    "steps": 99,
+    "y_done": 98,
+    "y_?": 1
+   },
+   "unit": "calls",
+   "msPerUnit": 0.15404040404040406,
+   "r": null
+  },
+  {
+   "n": "V._t851Sync",
+   "loc": "villages.js:7500",
+   "slice": "caravan_sync",
+   "records": 507,
+   "calls": 507,
+   "self": 5.9,
+   "ms": 31837.1,
+   "max": 538.3,
+   "w": {
+    "car": 507
+   },
+   "unit": "car",
+   "msPerUnit": 0.01163708086784997,
+   "r": null
+  },
+  {
+   "n": "V._noteTradeDays",
+   "loc": "villages.js:1936",
+   "slice": "events",
+   "records": 99,
+   "calls": 99,
+   "self": 4.5,
+   "ms": 4.5,
+   "max": 0.2,
+   "w": {
+    "vil": 5049
+   },
+   "unit": "vil",
+   "msPerUnit": 0.0008972073677956025,
+   "r": null
+  },
+  {
+   "n": "V._terrGrowCore",
+   "loc": "villages.js:10625",
+   "slice": "terr",
+   "records": 144,
+   "calls": 144,
+   "self": 4.1,
+   "ms": 5579.6,
+   "max": 82.3,
+   "w": {
+    "vil": 144
+   },
+   "unit": "vil",
+   "msPerUnit": 0.028749999999999935,
+   "r": null
+  },
+  {
+   "n": "V._scanExtra",
+   "loc": "villages.js:24832",
+   "slice": "events",
+   "records": 99,
+   "calls": 99,
+   "self": 3.3,
+   "ms": 3.3,
+   "max": 0.2,
+   "w": {},
+   "unit": "calls",
+   "msPerUnit": 0.033838383838383806,
+   "r": null
+  },
+  {
+   "n": "V._terrGrow",
+   "loc": "villages.js:10603",
+   "slice": "terr",
+   "records": 144,
+   "calls": 144,
+   "self": 1.4,
+   "ms": 5580.6,
+   "max": 82.3,
+   "w": {
+    "vil": 144,
+    "cells": 825210,
+    "added": 8580
+   },
+   "unit": "cells",
+   "msPerUnit": 0.0000017086559784782069,
+   "r": 0.09342113562586331
+  }
+ ],
+ "perDaySlice": {
+  "1": {
+   "econ:trade": 93.21,
+   "caravan_sync": 549.68,
+   "events": 341.70000000000005
+  },
+  "2": {
+   "econ:trade": 45.17,
+   "caravan_sync": 82.86,
+   "events": 213.84
+  },
+  "3": {
+   "econ:trade": 56.97,
+   "caravan_sync": 847.16,
+   "events": 165.81
+  },
+  "4": {
+   "econ:trade": 35.56,
+   "econ:caravan": 32.88,
+   "caravan_sync": 474.04,
+   "events": 170.98
+  },
+  "5": {
+   "econ:trade": 51.98,
+   "caravan_sync": 1857.4,
+   "events": 151.68
+  },
+  "6": {
+   "caravan_sync": 1021.6999999999999,
+   "events": 152.3
+  },
+  "7": {
+   "econ:trade": 49.51,
+   "caravan_sync": 1627.1299999999999,
+   "events": 194
+  },
+  "8": {
+   "caravan_sync": 628.17,
+   "events": 158.32
+  },
+  "9": {
+   "econ:trade": 39.62,
+   "caravan_sync": 1260.19,
+   "events": 178.96
+  },
+  "10": {
+   "caravan_sync": 994.29,
+   "events": 142.29
+  },
+  "11": {
+   "roads": 38.29,
+   "econ:trade": 41.01,
+   "caravan_sync": 853.91,
+   "events": 192.64
+  },
+  "12": {
+   "econ:caravan": 49.66,
+   "caravan_sync": 826.76,
+   "events": 161.42
+  },
+  "13": {
+   "roads": 44.43,
+   "econ:trade": 38.17,
+   "caravan_sync": 1281.7,
+   "events": 184.72
+  },
+  "14": {
+   "econ:caravan": 65.23,
+   "caravan_sync": 904.4800000000001,
+   "events": 224.35
+  },
+  "15": {
+   "roads": 77.57,
+   "econ:trade": 40.93,
+   "econ:caravan": 43.35,
+   "caravan_sync": 1279.72,
+   "events": 162.24
+  },
+  "16": {
+   "econ:caravan": 37.8,
+   "caravan_sync": 964.91,
+   "events": 202.13
+  },
+  "17": {
+   "roads": 32.37,
+   "econ:trade": 39.04,
+   "caravan_sync": 833.81,
+   "events": 188.91
+  },
+  "18": {
+   "roads": 31.54,
+   "econ:caravan": 50.32,
+   "terr": 42.81,
+   "wx": 30.26,
+   "caravan_sync": 855.37,
+   "events": 179.26
+  },
+  "19": {
+   "roads": 49.4,
+   "econ:trade": 37.2,
+   "econ:caravan": 71.66,
+   "wx": 46.43,
+   "caravan_sync": 951.9399999999999,
+   "events": 195.8
+  },
+  "20": {
+   "econ:caravan": 78.42,
+   "terr": 37.49,
+   "wx": 65.59,
+   "caravan_sync": 954.0799999999999,
+   "events": 180.77
+  },
+  "21": {
+   "roads": 40.04,
+   "econ:trade": 65.46,
+   "econ:caravan": 63.16,
+   "terr": 42.96,
+   "wx": 83,
+   "caravan_sync": 1055.15,
+   "events": 186.21
+  },
+  "22": {
+   "roads": 36.2,
+   "econ:caravan": 48.12,
+   "terr": 30.02,
+   "wx": 111.78,
+   "caravan_sync": 740.64,
+   "events": 209.42
+  },
+  "23": {
+   "roads": 40.77,
+   "econ:trade": 37.85,
+   "terr": 31.2,
+   "wx": 98.22,
+   "caravan_sync": 745.73,
+   "events": 201.77
+  },
+  "24": {
+   "terr": 130.44,
+   "wx": 102.84,
+   "caravan_sync": 703.01,
+   "events": 178.52
+  },
+  "25": {
+   "roads": 39.6,
+   "econ:trade": 59.79,
+   "terr": 71.59,
+   "wx": 81.04,
+   "caravan_sync": 746.9,
+   "events": 360.9
+  },
+  "26": {
+   "life:쉼표": 55.66,
+   "terr": 123.47,
+   "wx": 85.61,
+   "caravan_sync": 520.66,
+   "events": 177.61
+  },
+  "27": {
+   "roads": 34.74,
+   "econ:trade": 34.19,
+   "terr": 64.43,
+   "wx": 73.92,
+   "caravan_sync": 829.3199999999999,
+   "events": 226.71
+  },
+  "28": {
+   "econ:caravan": 33.02,
+   "wx": 58.7,
+   "caravan_sync": 812.45,
+   "events": 179.91
+  },
+  "29": {
+   "roads": 37.64,
+   "econ:trade": 39.38,
+   "econ:caravan": 40.75,
+   "wx": 51.42,
+   "caravan_sync": 850.3299999999999,
+   "events": 185.2
+  },
+  "30": {
+   "econ:caravan": 52.74,
+   "wx": 53.99,
+   "caravan_sync": 1088.96,
+   "events": 206.12
+  },
+  "31": {
+   "roads": 44.82,
+   "econ:trade": 36.12,
+   "wx": 45.38,
+   "caravan_sync": 1060.6799999999998,
+   "events": 246.8
+  },
+  "32": {
+   "roads": 39.45,
+   "econ:trade": 42.69,
+   "econ:caravan": 78.55,
+   "terr": 79.69999999999999,
+   "wx": 48.02,
+   "caravan_sync": 738.99,
+   "events": 238
+  },
+  "33": {
+   "roads": 53.27,
+   "econ:trade": 32.29,
+   "econ:caravan": 33.34,
+   "terr": 35.11,
+   "wx": 49.98,
+   "caravan_sync": 625.71,
+   "events": 196.21
+  },
+  "34": {
+   "econ:head": 34.09,
+   "roads": 42.18,
+   "econ:caravan": 55.04,
+   "terr": 74.69,
+   "wx": 53.84,
+   "caravan_sync": 626.52,
+   "events": 223.81
+  },
+  "35": {
+   "roads": 48.78,
+   "econ:trade": 32.13,
+   "terr": 33.4,
+   "wx": 53.66,
+   "caravan_sync": 692.6400000000001,
+   "events": 251.1
+  },
+  "36": {
+   "econ:caravan": 69.59,
+   "wx": 49.37,
+   "caravan_sync": 585.88,
+   "events": 243.01
+  },
+  "37": {
+   "roads": 39.31,
+   "econ:trade": 34.64,
+   "econ:caravan": 51.72,
+   "terr": 62.14,
+   "wx": 48.1,
+   "caravan_sync": 725.9000000000001,
+   "events": 190.82
+  },
+  "38": {
+   "econ:caravan": 60,
+   "terr": 66.25999999999999,
+   "wx": 63.53,
+   "caravan_sync": 596.8999999999999,
+   "events": 188.67
+  },
+  "39": {
+   "roads": 38.3,
+   "econ:trade": 33.36,
+   "terr": 32.76,
+   "wx": 71.1,
+   "caravan_sync": 580.62,
+   "events": 238.34
+  },
+  "40": {
+   "econ:caravan": 74,
+   "wx": 38.19,
+   "caravan_sync": 571.4100000000001,
+   "events": 222.69
+  },
+  "41": {
+   "roads": 38.57,
+   "econ:trade": 32.31,
+   "econ:caravan": 30.58,
+   "wx": 52.41,
+   "caravan_sync": 1494.74,
+   "events": 219.05
+  },
+  "42": {
+   "roads": 32.24,
+   "econ:caravan": 42.83,
+   "terr": 68.52000000000001,
+   "wx": 61.54,
+   "caravan_sync": 827.6299999999999,
+   "events": 202.96
+  },
+  "43": {
+   "roads": 54.87,
+   "econ:trade": 33.45,
+   "terr": 101.54999999999998,
+   "wx": 69.97,
+   "caravan_sync": 574.48,
+   "events": 203.2
+  },
+  "44": {
+   "roads": 30.59,
+   "terr": 66.53,
+   "wx": 47.92,
+   "caravan_sync": 515.9699999999999,
+   "events": 202.92
+  },
+  "45": {
+   "roads": 34.55,
+   "econ:trade": 33.1,
+   "econ:caravan": 54.82,
+   "terr": 63.57,
+   "wx": 54.23,
+   "caravan_sync": 711.01,
+   "events": 231.22
+  },
+  "46": {
+   "bandit": 39.76,
+   "econ:caravan": 47.94,
+   "terr": 64.74000000000001,
+   "wx": 54.16,
+   "caravan_sync": 646.5899999999999,
+   "events": 225.5
+  },
+  "47": {
+   "life:쉼표": 112.08,
+   "econ:trade": 35.79,
+   "econ:caravan": 33.39,
+   "terr": 71.56,
+   "wx": 64.56,
+   "caravan_sync": 718.3299999999999,
+   "events": 240.6
+  },
+  "48": {
+   "econ:caravan": 62.49,
+   "terr": 106.58000000000001,
+   "wx": 45.71,
+   "caravan_sync": 522.76,
+   "events": 212.04
+  },
+  "49": {
+   "roads": 42.24,
+   "econ:trade": 33.45,
+   "terr": 75.95,
+   "wx": 48.84,
+   "caravan_sync": 428.49,
+   "events": 226.34
+  },
+  "50": {
+   "bandit": 39.94,
+   "econ:trade": 45.97,
+   "econ:caravan": 52.48,
+   "terr": 73.88,
+   "wx": 46.51,
+   "caravan_sync": 560.9200000000001,
+   "events": 203.01
+  },
+  "51": {
+   "roads": 50.42,
+   "econ:trade": 34.1,
+   "econ:caravan": 31.34,
+   "terr": 35.27,
+   "wx": 44.61,
+   "caravan_sync": 643.0699999999999,
+   "events": 278.71
+  },
+  "52": {
+   "roads": 33.1,
+   "econ:caravan": 100.87,
+   "terr": 69.49000000000001,
+   "wx": 42.31,
+   "caravan_sync": 638.0500000000001,
+   "events": 244.56
+  },
+  "53": {
+   "roads": 46.7,
+   "econ:trade": 39.28,
+   "econ:caravan": 71.86,
+   "terr": 66.86,
+   "wx": 42.57,
+   "caravan_sync": 304.54999999999995,
+   "events": 200.49
+  },
+  "54": {
+   "roads": 42.48,
+   "econ:caravan": 43.91,
+   "terr": 73.04,
+   "wx": 42.86,
+   "caravan_sync": 413.18,
+   "events": 208.9
+  },
+  "55": {
+   "econ:trade": 31.93,
+   "terr": 33.83,
+   "wx": 43.78,
+   "caravan_sync": 535.24,
+   "events": 200.44
+  },
+  "56": {
+   "econ:caravan": 80.55,
+   "terr": 63.04,
+   "wx": 48.25,
+   "caravan_sync": 453.62,
+   "events": 214.49
+  },
+  "57": {
+   "roads": 35.15,
+   "life:쉼표": 33.05,
+   "econ:trade": 33.32,
+   "econ:caravan": 30.32,
+   "terr": 62.61,
+   "wx": 45.79,
+   "caravan_sync": 539.53,
+   "events": 260.06
+  },
+  "58": {
+   "econ:caravan": 104.68,
+   "terr": 70.52,
+   "wx": 48.67,
+   "caravan_sync": 307.3,
+   "events": 232.36
+  },
+  "59": {
+   "econ:trade": 30.86,
+   "wx": 44.85,
+   "caravan_sync": 430.2,
+   "events": 202.35
+  },
+  "60": {
+   "econ:caravan": 82.8,
+   "wx": 48.23,
+   "caravan_sync": 739.7299999999999,
+   "events": 224.2
+  },
+  "61": {
+   "econ:trade": 51.46,
+   "econ:caravan": 74.51,
+   "terr": 156.81,
+   "wx": 54.62,
+   "caravan_sync": 706.4100000000001,
+   "events": 247.11
+  },
+  "62": {
+   "econ:trade": 30.59,
+   "econ:caravan": 48.12,
+   "terr": 110.75,
+   "wx": 55.27,
+   "caravan_sync": 575.5,
+   "events": 215.53
+  },
+  "63": {
+   "econ:trade": 31.55,
+   "econ:caravan": 32.02,
+   "terr": 119.87,
+   "wx": 45.79,
+   "caravan_sync": 259.86,
+   "events": 208.14
+  },
+  "64": {
+   "econ:trade": 38.22,
+   "econ:caravan": 80.49,
+   "terr": 103.12,
+   "wx": 51.44,
+   "caravan_sync": 387.47,
+   "events": 225.97
+  },
+  "65": {
+   "econ:trade": 33.82,
+   "econ:caravan": 77.8,
+   "terr": 73.66,
+   "wx": 55.31,
+   "caravan_sync": 406.80999999999995,
+   "events": 303.29
+  },
+  "66": {
+   "econ:trade": 30.85,
+   "econ:caravan": 78.18,
+   "terr": 78.67,
+   "wx": 53.7,
+   "caravan_sync": 798.27,
+   "events": 268.05
+  },
+  "67": {
+   "econ:trade": 34.73,
+   "terr": 148.95,
+   "wx": 66.39,
+   "caravan_sync": 363.31999999999994,
+   "events": 211.2
+  },
+  "68": {
+   "econ:caravan": 48.26,
+   "terr": 79.07,
+   "wx": 52.77,
+   "caravan_sync": 407.43000000000006,
+   "events": 269.9
+  },
+  "69": {
+   "econ:head": 37.05,
+   "econ:trade": 32.53,
+   "terr": 80.08,
+   "wx": 62.52,
+   "caravan_sync": 449.56,
+   "events": 218.35
+  },
+  "70": {
+   "econ:trade": 30.56,
+   "econ:caravan": 64.18,
+   "terr": 195.26000000000002,
+   "wx": 68.87,
+   "caravan_sync": 356.83000000000004,
+   "events": 242.19
+  },
+  "71": {
+   "econ:trade": 32.29,
+   "terr": 127.02000000000001,
+   "wx": 44.67,
+   "caravan_sync": 354.04,
+   "events": 220.3
+  },
+  "72": {
+   "econ:caravan": 49.02,
+   "terr": 93.94,
+   "wx": 43.62,
+   "caravan_sync": 692.9300000000001,
+   "events": 214.26
+  },
+  "73": {
+   "econ:trade": 30.64,
+   "econ:caravan": 55.1,
+   "terr": 92.68,
+   "wx": 55.24,
+   "caravan_sync": 673.4300000000001,
+   "events": 209.69
+  },
+  "74": {
+   "econ:trade": 35.35,
+   "terr": 164.81,
+   "wx": 51.8,
+   "caravan_sync": 341.92,
+   "events": 231.38
+  },
+  "75": {
+   "roads": 33.8,
+   "econ:trade": 31.75,
+   "econ:caravan": 36.18,
+   "terr": 78.98,
+   "wx": 39.24,
+   "caravan_sync": 296.99,
+   "events": 252.38
+  },
+  "76": {
+   "econ:caravan": 60.33,
+   "terr": 43.45,
+   "wx": 37.41,
+   "caravan_sync": 286.37,
+   "events": 248.1
+  },
+  "77": {
+   "econ:trade": 32.26,
+   "terr": 55.49,
+   "wx": 35.21,
+   "caravan_sync": 372.55999999999995,
+   "events": 207.84
+  },
+  "78": {
+   "terr": 76.93,
+   "wx": 35.95,
+   "caravan_sync": 447.09000000000003,
+   "events": 260.53
+  },
+  "79": {
+   "roads": 36.1,
+   "econ:trade": 31.22,
+   "terr": 38.61,
+   "wx": 35.14,
+   "caravan_sync": 318.19,
+   "events": 239.58
+  },
+  "80": {
+   "econ:caravan": 82.08,
+   "terr": 39.32,
+   "wx": 35.61,
+   "caravan_sync": 41.62,
+   "events": 254.23
+  },
+  "81": {
+   "econ:trade": 41.76,
+   "econ:caravan": 142.94,
+   "terr": 73.98,
+   "wx": 35.61,
+   "caravan_sync": 501.06,
+   "events": 205.04
+  },
+  "82": {
+   "econ:trade": 34.8,
+   "terr": 44.99,
+   "wx": 32.48,
+   "caravan_sync": 554.74,
+   "events": 237.9
+  },
+  "83": {
+   "econ:trade": 40.2,
+   "econ:caravan": 76.47,
+   "terr": 95.5,
+   "wx": 36.69,
+   "caravan_sync": 738.78,
+   "events": 211.3
+  },
+  "84": {
+   "econ:caravan": 55.92,
+   "terr": 40.94,
+   "wx": 32.25,
+   "caravan_sync": 489.82000000000005,
+   "events": 204.27
+  },
+  "85": {
+   "econ:trade": 30.19,
+   "econ:caravan": 54.5,
+   "terr": 40.24,
+   "caravan_sync": 475.75,
+   "events": 206.28
+  },
+  "86": {
+   "econ:caravan": 45.88,
+   "terr": 83.99,
+   "caravan_sync": 469.59000000000003,
+   "events": 267.71
+  },
+  "87": {
+   "roads": 39.26,
+   "econ:trade": 31.14,
+   "econ:caravan": 30.81,
+   "terr": 74.31,
+   "wx": 30.31,
+   "caravan_sync": 509.25,
+   "events": 238.74
+  },
+  "88": {
+   "roads": 31.18,
+   "econ:caravan": 84.84,
+   "terr": 41.26,
+   "wx": 30.24,
+   "caravan_sync": 429.44999999999993,
+   "events": 321.15
+  },
+  "89": {
+   "econ:caravan": 58.99,
+   "terr": 85.46,
+   "caravan_sync": 645.0999999999999,
+   "events": 252.78
+  },
+  "90": {
+   "econ:trade": 31.72,
+   "econ:caravan": 154.95,
+   "terr": 54.63,
+   "wx": 30.7,
+   "caravan_sync": 243.92000000000002,
+   "events": 209.43
+  },
+  "91": {
+   "econ:trade": 32.01,
+   "econ:caravan": 43.09,
+   "terr": 40.56,
+   "wx": 33.16,
+   "caravan_sync": 109,
+   "events": 231.47
+  },
+  "92": {
+   "econ:caravan": 132.89,
+   "terr": 126.76,
+   "wx": 38,
+   "caravan_sync": 284.89,
+   "events": 231.35
+  },
+  "93": {
+   "econ:trade": 37.53,
+   "econ:caravan": 77.7,
+   "terr": 83.68,
+   "wx": 41.76,
+   "caravan_sync": 665.47,
+   "events": 249.14
+  },
+  "94": {
+   "econ:caravan": 69.97,
+   "terr": 114.53,
+   "wx": 34.15,
+   "caravan_sync": 519.88,
+   "events": 212.06
+  },
+  "95": {
+   "econ:trade": 36.71,
+   "econ:caravan": 37.21,
+   "terr": 94.03,
+   "wx": 39.05,
+   "caravan_sync": 703.1800000000001,
+   "events": 231.36
+  },
+  "96": {
+   "econ:caravan": 40.52,
+   "terr": 74.2,
+   "wx": 34.46,
+   "caravan_sync": 270.38,
+   "events": 275.98
+  },
+  "97": {
+   "econ:trade": 31.4,
+   "econ:caravan": 50.33,
+   "terr": 77.42,
+   "wx": 37.46,
+   "caravan_sync": 407.71999999999997,
+   "events": 238.97
+  },
+  "98": {
+   "econ:caravan": 75.44,
+   "terr": 77.49000000000001,
+   "wx": 39.44,
+   "caravan_sync": 110.46000000000001,
+   "events": 204.79
+  },
+  "99": {
+   "econ:trade": 30.38,
+   "econ:caravan": 121.26,
+   "terr": 92.16,
+   "wx": 37.58,
+   "caravan_sync": 532.49,
+   "events": 204.82
+  },
+  "100": {
+   "econ:caravan": 57.56,
+   "terr": 82.52,
+   "wx": 43.31,
+   "caravan_sync": 420.99
+  }
+ }
+}
