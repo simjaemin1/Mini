@@ -1,0 +1,119 @@
+{
+ "corner": 5,
+ "engine": "chrome",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T02:26:12.541Z",
+ "spot": [
+  13776,
+  65104
+ ],
+ "shiftMs": -398522,
+ "phaseNow": 0.037,
+ "offX": 409984,
+ "campfiresAdded": 8,
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1689ms)",
+ "bootMs": 30685,
+ "ua": "158.0.8127.36",
+ "enterMs": 8147,
+ "load": {
+  "welcome": {
+   "chars": 2283935,
+   "parseMs": 4.9
+  },
+  "total": 8110,
+  "at": {
+   "click": 1225.5,
+   "ws": 1226.5,
+   "open": 1296.5999999996275,
+   "welcomeRx": 8623,
+   "welcomeDone": 8687,
+   "frame1": 9230.799999999814,
+   "input": 9335.299999999814,
+   "settle": 10964.899999999441
+  }
+ },
+ "sec": {
+  "welcome": 7.4,
+  "frame1": 8.01,
+  "input": 8.11
+ },
+ "pos0": {
+  "abs": [
+   423760,
+   115088
+  ],
+  "local": [
+   13776,
+   65104
+  ],
+  "blds": 5341,
+  "nWelcomes": 1
+ },
+ "settleSec": 37,
+ "a0": {
+  "k": 0,
+  "welcomeChars": 2283935,
+  "hfHit": false,
+  "terrainInWelcome": true,
+  "welcomeBuildings": 5341,
+  "local": [
+   13776,
+   65104
+  ],
+  "my": {
+   "x": 423760,
+   "y": 115088
+  },
+  "viewN": 1318,
+  "viewInWelcome": 1318,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 25,
+  "lightN": 8,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {
+   "farmland": 481,
+   "wall": 158,
+   "floor": 212,
+   "campfire": 8,
+   "vtile": 459
+  },
+  "dups": 5221,
+  "dupsRef": 1318,
+  "spawnMsgs": 44,
+  "spawnN": 5221,
+  "spawnChars": 1044734,
+  "totalHeld": 5341,
+  "gap10": 7,
+  "errs": [],
+  "nWelcomes": 1,
+  "rafFrames": 1155
+ },
+ "night": {
+  "dk": 1,
+  "isNight": true,
+  "phase": 0.893,
+  "shadowMask": true,
+  "maskSize": [
+   1708,
+   918
+  ],
+  "hudTime": " 03:25 (밤)"
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: t1609me (anon_T1609me) tribe=없음 spawn=(13776,65104)"
+  ],
+  "central": []
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 108
+}

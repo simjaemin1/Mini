@@ -22,7 +22,7 @@ module.exports = {
         } catch (e) { R.errs.push('rec ' + String(e && e.message || e)); }
         const r = fn.call(this, ev);
         try {
-          if (isW) { const c = conns.get('hanbando'); const my = window.__getMyAbs(); const off = OFF(); R.welcomes.push({ t, tAfter: performance.now(), chars: d.length, hfHit: /"hfHit":1/.test(d), ht: d.indexOf('"hardcodedTerrain"') >= 0, observer: d.slice(0, 80).indexOf('"observer":true') > 0, ids: c ? [...c.buildings.keys()] : [], my: { x: Math.round(my.x), y: Math.round(my.y) }, local: [Math.round(my.x - off.x), Math.round(my.y - off.y)], cam: w2i(my.x, my.y) }); }
+          if (isW) { const c = conns.get('hanbando'); const my = window.__getMyAbs(); const off = OFF(); const WR = { t, tAfter: performance.now(), chars: d.length, hfHit: /"hfHit":1/.test(d), ht: d.indexOf('"hardcodedTerrain"') >= 0, observer: d.slice(0, 80).indexOf('"observer":true') > 0, ids: c ? [...c.buildings.keys()] : [], my: { x: Math.round(my.x), y: Math.round(my.y) }, local: [Math.round(my.x - off.x), Math.round(my.y - off.y)], cam: w2i(my.x, my.y) }; R.welcomes.push(WR); const raw = d; setTimeout(() => { try { const j = JSON.parse(raw); WR.bids = (j.buildings || []).map((b) => b.id); } catch (e) { R.errs.push('wparse ' + String(e && e.message || e)); } }, 4000); }
           if (sp) R.spawns.push({ t, n: sp.length, chars: d.length, ids: sp });
         } catch (e) { R.errs.push('rec2 ' + String(e && e.message || e)); }
         return r;
@@ -45,9 +45,9 @@ module.exports = {
     const R = window.__R, c = conns.get('hanbando'); const W0 = R.welcomes[k]; if (!W0) return { err: 'welcome ' + k + ' 없음', n: R.welcomes.length };
     const off = window.__OFF(), t0 = W0.tAfter;
     const ref = []; for (const b of c.buildings.values()) if (window.__inCam(b, off, W0.cam)) ref.push(b);
-    const wset = new Set(W0.ids), arr = new Map(); const dupCount = new Map(); for (const id of W0.ids) dupCount.set(id, 1);
+    const wset = new Set(W0.ids), arr = new Map(); const dupCount = new Map(); for (const id of (W0.bids || W0.ids)) dupCount.set(id, 1); const connStart = k > 0 && R.closes[k - 1] ? R.closes[k - 1].t : 0;
     let spN = 0, spChars = 0, spMsgs = 0;
-    for (const s of R.spawns) { if (s.t < W0.t) continue; spMsgs++; spN += s.n; spChars += s.chars; for (const id of s.ids) { dupCount.set(id, (dupCount.get(id) || 0) + 1); if (!arr.has(id)) arr.set(id, s.t); } }
+    for (const s of R.spawns) { if (s.t < connStart) continue; for (const id of s.ids) dupCount.set(id, (dupCount.get(id) || 0) + 1); if (s.t < W0.t) continue; spMsgs++; spN += s.n; spChars += s.chars; for (const id of s.ids) { if (!arr.has(id)) arr.set(id, s.t); } }
     let tall = 0, never = 0, late = 0; const byType = {}; const lightIds = [];
     for (const b of ref) { byType[b.type] = (byType[b.type] || 0) + 1; if (LIGHT.indexOf(b.type) >= 0) lightIds.push(b.id); }
     const arrOf = (id) => (wset.has(id) ? t0 : (arr.has(id) ? arr.get(id) : null));
@@ -57,7 +57,7 @@ module.exports = {
     let dups = 0, dupsRef = 0; for (const [id, n] of dupCount) if (n > 1) dups++; const refIds = new Set(ref.map((b) => b.id)); for (const [id, n] of dupCount) if (n > 1 && refIds.has(id)) dupsRef++;
     const after = R.frames.filter((f) => f[0] >= t0); const gap10 = after.filter((f) => f[0] < t0 + 10000).reduce((a, f) => a + f[1], 0);
     return { k, welcomeChars: W0.chars, hfHit: W0.hfHit, terrainInWelcome: W0.ht, welcomeBuildings: W0.ids.length, local: W0.local, my: W0.my, viewN: ref.length, viewInWelcome: ref.length - late - never, late, never, allMs: Math.round(tall), missFrames: fr, framesAfter3s: after.filter((f) => f[0] < t0 + 3000).length,
-      lightN: lightIds.length, lightAllMs: Math.round(tallL), lightMissFrames: frL, byType, dups, dupsRef, spawnMsgs: spMsgs, spawnN: spN, spawnChars: spChars, totalHeld: c.buildings.size, gap10, errs: R.errs.slice(0, 10), nWelcomes: R.welcomes.length, rafFrames: R.frames.length };`,
+      lightN: lightIds.length, lightAllMs: Math.round(tallL), lightMissFrames: frL, byType, dups, dupsRef, bidsN: W0.bids ? W0.bids.length : -1, spawnMsgs: spMsgs, spawnN: spN, spawnChars: spChars, totalHeld: c.buildings.size, gap10, errs: R.errs.slice(0, 10), nWelcomes: R.welcomes.length, rafFrames: R.frames.length };`,
   POS: `const p = window.__getMyAbs(); const off = window.__OFF(); return { abs: [Math.round(p.x), Math.round(p.y)], local: [Math.round(p.x - off.x), Math.round(p.y - off.y)], blds: conns.get('hanbando') ? conns.get('hanbando').buildings.size : -1, nWelcomes: window.__R.welcomes.length };`,
   TELE: `window.__sendPrimary({ type: 'teleport_debug', x: arguments[0], y: arguments[1] }); return 1;`,
   // 걷기 시작 — 한 방향 키 누른 채(keyup 은 STOP) · 끊김 · 다시 붙음 동안 키는 계속 눌려 있다
