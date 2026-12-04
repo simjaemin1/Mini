@@ -50,6 +50,10 @@ def set_time(arm, act, t, wrap=False):
         arm.animation_data_create()
     if arm.animation_data.action is not act:
         arm.animation_data.action = act
+    # ★[T1424] Blender 5.0(pip bpy)의 슬롯 동작 — 받은 동작의 슬롯 이름이 다른 뼈대 물체("Armature.001")의 것이라 그대로 얹으면 슬롯이 안 붙어
+    #   자세가 안 변한다(서기 = 뛰기 = 같은 그림 · 보폭 0). 슬롯이 있는 판(`slots` 칸)에서만 그 동작의 첫 슬롯을 붙인다 — 4.x 에는 이 칸이 없어 그대로.
+    if hasattr(arm.animation_data, "action_slot") and getattr(act, "slots", None) and len(act.slots) and arm.animation_data.action_slot != act.slots[0]:
+        arm.animation_data.action_slot = act.slots[0]
     f0, sp = span(act)
     if wrap and sp > 0:
         t = t % sp
