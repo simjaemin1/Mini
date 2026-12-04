@@ -44,7 +44,7 @@ function validateBodyManifest(root) {
   }
 }
 function pack(state, bindings, now, checkpoint) {
-  if (!state.war || (!state.war.WARS.length && !(state.warBodies && state.warBodies.size) && !require('./bandits').t1544NeedsCheckpoint())) return null;
+  if (!state.war || (!state.war.WARS.length && !(state.warBodies && state.warBodies.size) && !(state.bodyExits && state.bodyExits.size) && !require('./bandits').t1544NeedsCheckpoint())) return null;
   if (bindings.busy()) Graph.fail('save inside unfinished war host step');
   const bandits = require('./bandits').t1544Checkpoint(checkpoint), t1544 = bandits ? { ...bandits } : null;
   const idx = index(state), banditNodes = new Set(), pidMaps = new Set(), pidArrays = new Set(), special = new Map();

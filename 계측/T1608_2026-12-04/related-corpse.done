@@ -1,0 +1,9 @@
+test-t1531-bandit-snapshot.js rc=0
+test-t1595-save-readonly.js rc=0
+test-body-exit.js rc=0
+test-body-fields.js rc=0
+test-body-seed-restart.js rc=0
+test-body-seed-other.js rc=0
+test-t1587-midday-resume.js rc=0
+test-t740-side.js rc=0
+test-harness-lint.js rc=0

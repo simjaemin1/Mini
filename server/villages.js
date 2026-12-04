@@ -25675,7 +25675,7 @@ function _warSnapBindings() {
     setPref: (m) => { _t1167Pref.clear(); for (const [k, v] of m) _t1167Pref.set(k, v); }
   };
 }
-function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || require('./bandits').t1544NeedsCheckpoint()); }
+function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || !!(state.bodyExits && state.bodyExits.size) || require('./bandits').t1544NeedsCheckpoint()); }
 function _warSnapPack(checkpoint) { return T1517_WAR_SNAP ? require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now(), checkpoint) : null; }
 function _warSnapRestore(snapshot) {
   if (!PathCore) PathCore = require('../sim/path-core');

@@ -233,4 +233,36 @@ function emptyDenCheck(){
  }finally{if(oldDb)require.cache[df]=oldDb;else delete require.cache[df];}
 }
 try{ok(H.quiet(emptyDenCheck),'DENS-only exact save gate and cold owner retain countdown/alias/RNG without spawning');}catch(e){ok(false,String(e.stack));}
+function corpseOnlyCheck(){
+ const assert=require('assert'),compile=Module.prototype._compile;
+ Module.prototype._compile=function(s,f){if(f===VIL)s+='\nmodule.exports.__h1608Die=_bxDie;';return compile.call(this,s,f);};
+ try{H.loadV(null,null);}finally{Module.prototype._compile=compile;}
+ delete require.cache[require.resolve('./lib-war-snap-fixture')];
+ const F=require('./lib-war-snap-fixture'),V=require('../server/villages'),E=require('../sim/economy-sim'),B=require('../server/bandits'),WH=require('../server/war-snapshot-host'),SS=require('../server/stand-skip');
+ const a=F.create(42);a.H.state.dayMs=250;a.deps.corpseMs=300000;
+ let drops=0;a.deps.deathDrop=()=>{drops++;};
+ const v=a.villages[0],pid=v.npcPids.shift(),p=a.deps.players.get(pid);v.econ.npcs.shift();
+ Object.assign(p,{playerId:'npc_saved_corpse',x:3200.125,y:6400.875,inventory:{seed_berry:1,stone:2},tools:{stone_axe:2},equipped:'stone_axe',equipment:[],equipSlots:{},hunger:17,thirst:19});
+ a.at(()=>V.__h1608Die(v,p,{k:'old'}));assert.strictEqual(drops,1);
+ assert.strictEqual(a.war.WARS.length,0);assert.strictEqual(a.H.state.warBodies.size,0);assert.strictEqual(B.t1544NeedsCheckpoint(),false);
+ const keys=['pid','playerId','x','y','hp','isDown','downedAt','simCaravan','_bxExit','inventory','tools','equipped','equipment','equipSlots','hunger','thirst'];
+ const body=Object.fromEntries(keys.map(k=>[k,p[k]])),exit=structuredClone(a.H.state.bodyExits.get(pid)),order=[...a.deps.players.keys()],next=a.deps.t1372Pid.get();
+ assert(a.H._warSnapNeedsAtomic(),'a corpse alone must reach the atomic save gate');
+ const rng=J(E.rngState()),snapshot=a.at(()=>a.H._warSnapPack());assert(snapshot,'host pack must retain an exits-only graph');assert.strictEqual(J(E.rngState()),rng);
+ const snapshotBytes=J(snapshot),b=F.create(42,{saved:{day:a.world.day,now:a.now(),econs:a.villages.map(v=>a.H.serializeEcon(v.econ))}});b.H.state.dayMs=250;
+ b.deps.players=SS.newPlayers();b.deps.npcs=SS.newNpcs();for(const v of b.villages)v.npcPids=[];
+ let spawned=0;const spawn=b.deps.spawnNpc;b.deps.spawnNpc=o=>{spawned++;return spawn(o);};
+ let draws=0;const random=Math.random;Math.random=()=>{draws++;return random();};
+ const coldRng=J(E.rngState());
+ try{b.at(()=>WH.prepareBodies(snapshot,b.H.state));b.at(()=>b.H._warSnapRestore(snapshot));}finally{Math.random=random;}
+ const cold=b.deps.players.get(pid);assert(cold);assert.deepStrictEqual(Object.fromEntries(keys.map(k=>[k,cold[k]])),body);
+ assert.deepStrictEqual(b.H.state.bodyExits.get(pid),exit);assert.deepStrictEqual([...b.deps.players.keys()],order);
+ assert.strictEqual(b.deps.npcs.has(pid),false,'the corpse cannot rejoin AI');assert.strictEqual(b.deps.t1372Pid.get(),next);
+ assert.strictEqual(spawned,0);assert.strictEqual(draws,0);assert.strictEqual(J(E.rngState()),coldRng);assert.strictEqual(J(snapshot),snapshotBytes);
+ b.world.day=exit.untilDay-1;b.at(()=>b.H._t681Day(b.now()));assert(b.deps.players.has(pid));assert(b.H.state.bodyExits.has(pid));
+ b.world.day=exit.untilDay;b.at(()=>b.H._t681Day(b.now()));assert(!b.deps.players.has(pid));assert(!b.H.state.bodyExits.has(pid));assert.strictEqual(b.deps.players.size,order.length-1);
+ const c=F.create(42);c.H.state.db.getWorldMeta=()=>({data:'{}'});assert.doesNotThrow(()=>c.H._warSnapEarly());
+ return true;
+}
+try{ok(H.quiet(corpseOnlyCheck),'bodyExits-only save/cold retains corpse identity/position/cargo/expiry/order without allocation or draws');}catch(e){ok(false,String(e.stack));}
 console.log(`=== ${pass}/${pass+fail} ===`);process.exitCode=fail?1:0;
