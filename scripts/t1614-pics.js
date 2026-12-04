@@ -16,7 +16,7 @@ process.env.WEATHER_SEED = '1020';
 const MODE = process.argv[2] || 'on';
 const OUTD = path0(process.argv[3] || '/tmp/t1614-out');
 function path0(p) { return require('path').resolve(p); }
-if (require.main === module && !process.env.ATTACH && MODE !== 'compose') require('./lib-port').hold(3010, 3020);
+if (require.main === module && !process.env.ATTACH && MODE !== 'compose' && MODE !== 'compose2') require('./lib-port').hold(3010, 3020);
 const path = require('path');
 const fs = require('fs');
 const { spawn, spawnSync } = require('child_process');
@@ -83,9 +83,11 @@ require(path.join(ROOT,'server','zone.js'));`);
 
 (async () => {
   if (MODE === 'compose') return compose();
-  if (!ATTACH) await bootWorld(MODE === 'on');
+  if (MODE === 'compose2') return compose2();
+  const V2 = MODE.startsWith('v2');
+  if (!ATTACH) await bootWorld(MODE === 'on' || MODE === 'v2on');
   const { rows } = await FX.waitVillages(ZDB);
-  const V = rows[0];
+  const V = rows[+process.env.VIL || 0];
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true });
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
@@ -122,6 +124,10 @@ require(path.join(ROOT,'server','zone.js'));`);
     const fx = await FX.setClock(page, { day: S.day, night: !!S.night });
     await page.evaluate(() => { window.__terrain19.windOff = true; });
     await tele(page, SPOT[0], SPOT[1]);
+    if (V2) {   // 안개(한 번도 못 본 셀 = 검정)를 걷는다: 자리 둘레 여덟 점을 잠깐씩 지나 보고 돌아온다(진짜로 본 셀이 된다 — 안개 규칙 그대로)
+      for (const [sx, sy] of [[-350, 0], [350, 0], [0, -250], [0, 250], [-300, -200], [300, 200], [300, -200], [-300, 200]]) { await tele(page, SPOT[0] + sx, SPOT[1] + sy); await sleep(700); }
+      await tele(page, SPOT[0], SPOT[1]);
+    }
     await crowdTo();
     await sleep(S.wait || 9000);
     if (S.breath) {
@@ -134,11 +140,14 @@ require(path.join(ROOT,'server','zone.js'));`);
     }
     const info = await page.evaluate(() => ({ wx: window.__wx ? window.__wx() : null, cal: (document.getElementById('calBadge') || {}).textContent,
       rain: window.__rainDbg ? window.__rainDbg() : null, breathN: window.__breathDbg ? window.__breathDbg().n : null, npcs: window.__getNpcs().length }));
-    const p = path.join(OUTD, name + '.png');
+    const p = path.join(OUTD, name + (V2 ? '-v2' : '') + '.png');
+    // v2: 찍는 동안만 HUD·미니맵·채팅·도구줄(캔버스를 품지 않은 fixed/absolute DOM)을 visibility:hidden 으로 숨긴다(제품 코드 0줄)
+    const hid = V2 ? await page.evaluate(() => { const hs = []; for (const e of document.body.querySelectorAll('*')) { if (e.tagName === 'CANVAS' || e.querySelector('canvas')) continue; const c = getComputedStyle(e); if ((c.position === 'fixed' || c.position === 'absolute') && c.visibility !== 'hidden') { e.style.visibility = 'hidden'; hs.push(e); } } window.__hid = hs; return hs.length; }) : 0;
     await page.screenshot({ path: p });
+    if (V2) await page.evaluate(() => { for (const e of window.__hid || []) e.style.visibility = ''; });
     if (S.testSnow) { await page.evaluate(() => window.__sendPrimary({ type: '__e2e_snow', snow: null })); await sleep(1200); }   // 시험 눈을 되돌린다
     const w = info.wx || {};
-    say({ name, day: S.day, night: !!S.night, phase: S.phase, fx: fx.ok && fx1.ok, tempC: w.tempC, snow: w.snow, frost: w.frost, precip: w.precip, wind: w.wind, rain: info.rain && (info.rain.n || info.rain.count), breathN: info.breathN, npcs: info.npcs, spot: cellOfSpot, cal: (info.cal || '').trim() });
+    say({ name, hidUI: hid, day: S.day, night: !!S.night, phase: S.phase, fx: fx.ok && fx1.ok, tempC: w.tempC, snow: w.snow, frost: w.frost, precip: w.precip, wind: w.wind, rain: info.rain && (info.rain.n || info.rain.count), breathN: info.breathN, npcs: info.npcs, spot: cellOfSpot, cal: (info.cal || '').trim() });
     return p;
   }
 
@@ -156,7 +165,15 @@ require(path.join(ROOT,'server','zone.js'));`);
     for (const pg of extras) { const a = (i++ / extras.length) * Math.PI * 2; await tele(pg, SPOT[0] + Math.cos(a) * 70, SPOT[1] + Math.sin(a) * 70).catch(() => {}); }
   }
 
-  if (MODE === 'off') {
+  if (MODE === 'v2on') {
+    await crowd(+process.env.CROWD || 3); await crowdTo();
+    for (const S of SEAS) await shot('계절-' + S.key, { day: S.day, night: false, phase: MORNING });
+    await shot('계절-winter', { day: SNOWY, night: false, phase: MORNING });
+    await shot('겨울-눈1-test', { day: SNOWY, night: false, phase: MORNING, testSnow: true });
+  } else if (MODE === 'v2off') {
+    await crowd(+process.env.CROWD || 3); await crowdTo();
+    await shot('끔-겨울-아침', { day: SNOWY, night: false, phase: MORNING });
+  } else if (MODE === 'off') {
     await crowd(+process.env.CROWD || 4); await crowdTo();   // 켬 판과 같은 사람 수(비교가 사람 수로 갈리지 않게)
     await shot('끔-겨울-아침', { day: SNOWY, night: false, phase: MORNING });
     await shot('끔-겨울-밤', { day: D_BLIZ, night: true, phase: 0.8 });
@@ -216,6 +233,20 @@ require(path.join(ROOT,'server','zone.js'));`);
   }
 })().catch((e) => { console.error(e); shutdown(); process.exit(1); });
 
+function compose2() {
+  const sh = (a) => { const r = spawnSync('convert', a, { encoding: 'utf8' }); if (r.status) console.log('convert', r.stderr.slice(0, 200)); };
+  const P = (n) => path.join(OUTD, n + '-v2.png');
+  const lab = (src, text, dst) => sh([src, '-gravity', 'north', '-background', '#111', '-fill', 'white', '-font', 'Noto-Sans-CJK-HK', '-pointsize', '18', '-splice', '0x30', '-annotate', '+0+5', text, dst]);
+  const T = '/tmp/t1614-lab2'; fs.mkdirSync(T, { recursive: true });
+  const ko = { spring: '봄', summer: '여름', autumn: '가을(물든 잎)', winter: '겨울(눈 쌓인 아침 · 적설 0.25)' };
+  const order = ['spring', 'summer', 'autumn', 'winter'];
+  order.forEach((x, i) => lab(P('계절-' + x), ko[x], path.join(T, `s${i}.png`)));
+  sh(['(', path.join(T, 's0.png'), path.join(T, 's1.png'), '+append', ')', '(', path.join(T, 's2.png'), path.join(T, 's3.png'), '+append', ')', '-append', path.join(OUTD, '계절-2x2-v2.png')]);
+  lab(P('끔-겨울-아침'), '끔 (손잡이 셋 끔 · 지금 기본)', path.join(T, 'o0.png'));
+  lab(P('계절-winter'), '켬 (T487 눈 · T500 이펙트 · T492 소리)', path.join(T, 'o1.png'));
+  sh([path.join(T, 'o0.png'), path.join(T, 'o1.png'), '+append', path.join(OUTD, '켬-끔-겨울-v2.png')]);
+  console.log('compose2 끝');
+}
 function compose() {
   const sh = (a) => { const r = spawnSync('convert', a, { encoding: 'utf8' }); if (r.status) console.log('convert', r.stderr.slice(0, 200)); };
   const P = (n) => path.join(OUTD, n + '.png');
