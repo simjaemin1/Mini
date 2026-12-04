@@ -1,0 +1,3 @@
+
+=== 서버 판 자(T577) — 600일 · 시드 7 · 판 W_off_7 · 동시 1 · /home/claude/durango-mini/계측/T1622_2026-12-04/판/runs/W_off_7 ===
+  조건: VILLAGE_DAY_MS=250 · T315_MAPBEDS=0 · T627_TRIP_DAY=(없음) · 집 행위 끔 · 가상 시계 끔 · T696_WAL=(없음) · T941_BATTLE_DAY=1 · T990_ECON_DAY=1 · T1013_BAND_DAY=1 · VILLAGE_NPC_CAP=∞(운영 기본) · 도적 켬
