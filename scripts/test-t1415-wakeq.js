@@ -29,7 +29,7 @@ const SS_SRC = fs.readFileSync(path.join(ROOT, 'server', 'stand-skip.js'), 'utf8
 // ── ① 줄 모형 ──────────────────────────────────────────────────────────────────────────────────────────────
 function loadSS(src, mode) {
   const keep = process.env.T1415_WAKEQ; process.env.T1415_WAKEQ = mode;
-  const m = new Module(path.join(ROOT, 'server', 'stand-skip.js'), null); m.paths = Module._nodeModulePaths(path.join(ROOT, 'server'));
+  const m = new Module(path.join(ROOT, 'server', 'stand-skip.js'), null); m.filename = path.join(ROOT, 'server', 'stand-skip.js'); m.paths = Module._nodeModulePaths(path.join(ROOT, 'server'));   // ★[land1109] filename 이 있어야 `./awake-raw`(T1603)가 풀린다
   m._compile(src, path.join(ROOT, 'server', 'stand-skip.js'));
   if (keep === undefined) delete process.env.T1415_WAKEQ; else process.env.T1415_WAKEQ = keep;
   return m.exports;
