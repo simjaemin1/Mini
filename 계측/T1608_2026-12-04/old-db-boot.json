@@ -1,0 +1,23 @@
+{
+  "done": true,
+  "lastSegment": {
+    "from": 45,
+    "to": 46,
+    "sec": 50,
+    "code": 0,
+    "at": "2026-12-04T05:13:38.342Z"
+  },
+  "missing": {
+    "siteBoRemoved": 4,
+    "teamCacheRemoved": 4,
+    "treeAliasRemoved": 5,
+    "shelterPhaseRemoved": 1
+  },
+  "boot": [
+    {
+      "day": 45,
+      "issues": [],
+      "bad": 0
+    }
+  ]
+}

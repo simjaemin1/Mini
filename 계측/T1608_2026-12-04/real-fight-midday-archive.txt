@@ -1,0 +1,3 @@
+df3346f06b148c2b2da8b275cff7e62dcc95b94c262ea4b2e5b559ed24b92834  /workspace/scratch/t1608-real-fight-midday-final.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   28G  1.9G  94% /

@@ -1,0 +1,55 @@
+{
+  "file": "/workspace/scratch/t1608-final-all/runs/d45/checkpoint-45/w.db",
+  "rows": [
+    {
+      "zone": "deedclock:hanbando",
+      "keys": [
+        "off",
+        "alive"
+      ],
+      "hasT1517": false,
+      "hasT742": false
+    },
+    {
+      "zone": "hanbando",
+      "keys": [
+        "v",
+        "rng",
+        "caravanId",
+        "caravans",
+        "anchor",
+        "t742",
+        "t1034",
+        "t1340"
+      ],
+      "hasT1517": false,
+      "hasT742": true
+    }
+  ],
+  "referenceSource": "f43b48d6659a2475d601a450b3a6aca64b4f46c9",
+  "currentSource": "61645a283a5cd656681e4f9a63d551b0ec00538e",
+  "unchangedProducts": {
+    "server/villages.js": {
+      "same": true,
+      "sha256": "b917a2629f5cc349054fc18522e17632a2469e7b77463b7efef1ab9cfe1ed1d3"
+    },
+    "server/zone.js": {
+      "same": true,
+      "sha256": "8d030d4d8a5fe78fb54d46302d216f1764cdd89ee12ee431a9731b9e681ed6fb"
+    },
+    "server/village-site-rows.js": {
+      "same": true,
+      "sha256": "10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61"
+    },
+    "server/zone-local-db.js": {
+      "same": true,
+      "sha256": "401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81"
+    }
+  },
+  "sourceEnv": {
+    "ENABLE_BANDITS": "0",
+    "WAR_FIXTURE": "assault",
+    "WAR_FIXTURE_DAY": "40",
+    "T1548_FIX_ONCE": "1"
+  }
+}

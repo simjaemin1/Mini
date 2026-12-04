@@ -1,0 +1,3 @@
+16b9a097e895aceabd14ab2116cce7650c28f8a6dbd69602da8c496a7060a78f  /workspace/scratch/t1608-corner-final-travel.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   28G  2.2G  93% /

@@ -1,0 +1,2 @@
+240:    const call = (it, down) => { ctx.save(); const r = drawBreath(-100, -100, it, 1, 0, down, tEx); ctx.restore(); return r; };   // 화면 밖에 그린다(술어만 잰다)
+The only match is CanvasRenderingContext2D.restore(), unrelated to server/war-snapshot-host.restore. Parent independently approved skipping this pixel/browser harness; automatic CI selections remain unchanged.

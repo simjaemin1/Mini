@@ -1,0 +1,98 @@
+[
+  {
+    "case": "lastframe-final",
+    "rows": 66,
+    "errors": 0,
+    "dumps": [
+      [
+        "dump-1020-d66-lastframe-final.json",
+        1506413
+      ],
+      [
+        "dump-1020-d45-lastframe-final-first.json",
+        1109028
+      ],
+      [
+        "dump-1020-d46-lastframe-final.json",
+        1125151
+      ],
+      [
+        "dump-1020-d60-lastframe-final.json",
+        1422905
+      ]
+    ],
+    "boots": [
+      45,
+      45
+    ],
+    "sigterm": [
+      45
+    ],
+    "segments": [
+      {
+        "from": 45,
+        "to": 60,
+        "sec": 35.3,
+        "code": 0,
+        "at": "2026-12-04T05:25:50.461Z"
+      },
+      {
+        "from": 60,
+        "to": 66,
+        "sec": 178.8,
+        "code": 0,
+        "at": "2026-12-04T05:28:49.330Z"
+      }
+    ]
+  },
+  {
+    "case": "double-final",
+    "rows": 66,
+    "errors": 0,
+    "dumps": [
+      [
+        "dump-1020-d46-double-final.json",
+        1125500
+      ],
+      [
+        "dump-1020-d45-double-final-first.json",
+        1109029
+      ],
+      [
+        "dump-1020-d60-double-final.json",
+        1416247
+      ],
+      [
+        "dump-1020-d46-double-final-first.json",
+        1119121
+      ],
+      [
+        "dump-1020-d66-double-final.json",
+        1499751
+      ]
+    ],
+    "boots": [
+      45,
+      46
+    ],
+    "sigterm": [
+      46
+    ],
+    "segments": [
+      {
+        "from": 45,
+        "to": 46,
+        "sec": 52.2,
+        "code": 0,
+        "at": "2026-12-04T05:26:08.006Z"
+      },
+      {
+        "from": 46,
+        "to": 66,
+        "sec": 170.9,
+        "code": 0,
+        "at": "2026-12-04T05:28:59.107Z"
+      }
+    ]
+  }
+]

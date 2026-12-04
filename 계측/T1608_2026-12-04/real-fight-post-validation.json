@@ -1,0 +1,49 @@
+{
+  "cut": {
+    "kind": "CUT",
+    "rule": "fight",
+    "rawFile": "/workspace/scratch/t1608-corner-final/runs/fight-real/midcut.jsonl",
+    "rawSha256": "03a74c53438a8300f36f59cea8fc1dfe2218c3ebd2ea06843e209b96c4162506",
+    "actual": {
+      "frame": 300,
+      "day": 40,
+      "dayFrame": 2,
+      "V": 1767225609999.9756,
+      "lgd": 7068902440,
+      "bodies": 1,
+      "fights": 1,
+      "units": 32,
+      "st": {
+        "form": 1
+      },
+      "ph": {
+        "march": 1
+      },
+      "rule": "fight"
+    }
+  },
+  "preBoot": {
+    "count": [
+      535,
+      535
+    ],
+    "different": []
+  },
+  "bootPost": {
+    "count": [
+      535,
+      535
+    ],
+    "different": []
+  },
+  "wrapperRc": 2,
+  "simulatedSegmentRc": [
+    0,
+    0
+  ],
+  "dailyRows": 66,
+  "dailyRowErrors": 0,
+  "fullDumpsParsed": 5,
+  "sourceStartEndEqual": true,
+  "note": "The active job.sh was edited to add cached-marker validation; bash resumed at its prior file offset and emitted EOF after the simulation had completed. Preserve wrapper rc2; adopt only with independent post-run CUT/coverage/source/world validation, not as a wrapper rc0."
+}

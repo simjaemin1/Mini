@@ -1,0 +1,106 @@
+[
+  {
+    "root": "/workspace/scratch/t1608-corner-final/runs/fight-real",
+    "done": true,
+    "segments": [
+      {
+        "from": 0,
+        "to": 60,
+        "sec": 213.4,
+        "code": 0,
+        "at": "2026-12-04T05:16:16.777Z"
+      },
+      {
+        "from": 60,
+        "to": 66,
+        "sec": 217.2,
+        "code": 0,
+        "at": "2026-12-04T05:19:54.121Z"
+      }
+    ],
+    "rows": 66,
+    "min": 1,
+    "max": 66,
+    "bad": [],
+    "dumps": [
+      [
+        "dump-1020-d60-fight-real.json",
+        "ok",
+        1453257
+      ],
+      [
+        "dump-1020-d45-fight-real.json",
+        "ok",
+        1139158
+      ],
+      [
+        "dump-1020-d46-fight-real.json",
+        "ok",
+        1155063
+      ],
+      [
+        "dump-1020-d40-fight-real-first.json",
+        "ok",
+        1045082
+      ],
+      [
+        "dump-1020-d66-fight-real.json",
+        "ok",
+        1536751
+      ]
+    ]
+  },
+  {
+    "root": "/workspace/scratch/t1608-corners/runs/midday-final",
+    "done": true,
+    "segments": [
+      {
+        "from": 0,
+        "to": 45,
+        "sec": 248.1,
+        "code": 0,
+        "at": "2026-12-04T03:21:42.257Z"
+      },
+      {
+        "from": 45,
+        "to": 60,
+        "sec": 37.1,
+        "code": 0,
+        "at": "2026-12-04T05:15:31.502Z"
+      },
+      {
+        "from": 60,
+        "to": 66,
+        "sec": 176.4,
+        "code": 0,
+        "at": "2026-12-04T05:18:28.020Z"
+      }
+    ],
+    "rows": 66,
+    "min": 1,
+    "max": 66,
+    "bad": [],
+    "dumps": [
+      [
+        "dump-1020-d66-midday-final.json",
+        "ok",
+        1506413
+      ],
+      [
+        "dump-1020-d46-midday-final.json",
+        "ok",
+        1125151
+      ],
+      [
+        "dump-1020-d60-midday-final.json",
+        "ok",
+        1422905
+      ],
+      [
+        "dump-1020-d45-midday-final-first.json",
+        "ok",
+        1109029
+      ]
+    ]
+  }
+]

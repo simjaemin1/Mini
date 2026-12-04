@@ -1,3 +1,17 @@
 43507a6539e7d50417558a9499b55c5b5b45f7a2952dde12409653e9ad800b27  /workspace/scratch/t1608-double-d60-fixed.tar.zst
 f7119d1c1bfa396ddd0358efcb7adae925de16966fae8bb089c6379fab783dd4  /workspace/scratch/t1608-double-d60-fixed.long.tar.zst
 b2dfd82082174669c6ee3ed72a6fa72fdc3916fe1bf376b6df5d82221f868db8  -
+bf58526e66bf5862d654f31f31ad21ebfffc8579cd865d2dd633a873d8d6d316  /workspace/scratch/t1608-double-d60-before.tar.zst
+5e4820e60d31f1824e329ff18e25473e0bf7435bcd5f6f820e230d65aa0ee0ad  /workspace/scratch/t1608-double-d60-before.long.tar.zst
+496ea37261e453da61415e000d00050d84820da6c83bf5b30ebbe877893a9137  -
+c734053da4ac5b7cc018bed30b9bccaae00e2c07f902ef28e799d1452594a7e0  /workspace/scratch/t1608-corner-phase-final.tar.zst
+5c8951f1c8ebcfb05e472ae6614a3e270774f67bc2b3f26ed6d59a1d10adc7c2  /workspace/scratch/t1608-corner-phase-final.long.tar.zst
+3000e010f7f2ef23f4d413c81a858a9f2093d7c4672fe701b4724a35e5cb8922  -
+6bc36d82711b4997815bc27ef2b7146744f884000b8f07c6a82fbf545d6287c3  /workspace/scratch/t1608-verify-first.tar.zst
+50e7f02e354f6e10a82a22201bd79c89b2e8956a9c286f4b1fb78254df20d055  /workspace/scratch/t1608-verify-first.long.tar.zst
+4b5c4bb4660254e3d40134a741f712156c8b05b24474c6533dda47e086529074  -
+d2b49bc4f5e2d847f90de3e127718f7196f06ec9c551170c72beef7fd6803816  /workspace/scratch/t1608-verify-second.tar.zst
+fb6be8405c1131e8ef95fbebb447cb91cb5907dd65fe81f863fff2eed22d31b9  /workspace/scratch/t1608-verify-second.long.tar.zst
+1a1f787865a3ebc7afdf8b9ffd6a7032c7e306b31d63c5e1035ae5a448420a9b  -
+All .long.tar.zst files require: zstd --long=29 -dc FILE, or tar -I 'zstd --long=29 -d' -xf FILE. Each old/new decoded tar SHA256 is identical; only this card's completed compressed copies were replaced.
+Parent separately reclaimed 676MB of regenerable npm/npx cache after confirming no npm/npx process or cache users; no project/node_modules/runtime/previous-card source changed.

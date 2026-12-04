@@ -1,0 +1,5 @@
+midday rc=0 expected=0
+lastframe rc=0 expected=0
+bandit rc=0 expected=0
+caravan rc=0 expected=0
+fight rc=1 expected=1

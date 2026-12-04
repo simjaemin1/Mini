@@ -1,0 +1,28 @@
+[
+  {
+    "pid": 64288,
+    "ppid": 64275,
+    "pgid": 64269,
+    "sid": 64265,
+    "command": "/workspace/scratch/node-v22.23.4-linux-x64/bin/node -r /workspace/Mini-T1531/scripts/t577-server-hook.js /workspace/Mini-T1531/server/zone.js",
+    "env": {
+      "VILLAGE_NPC_CAP": null,
+      "T577_SEED": "1020",
+      "T577_RESUMED": null,
+      "T745_VCLOCK": "1"
+    }
+  },
+  {
+    "pid": 64289,
+    "ppid": 64274,
+    "pgid": 64268,
+    "sid": 64265,
+    "command": "/workspace/scratch/node-v22.23.4-linux-x64/bin/node -r /workspace/Mini-T1531/scripts/t577-server-hook.js /workspace/Mini-T1531/server/zone.js",
+    "env": {
+      "VILLAGE_NPC_CAP": null,
+      "T577_SEED": "1020",
+      "T577_RESUMED": null,
+      "T745_VCLOCK": "1"
+    }
+  }
+]

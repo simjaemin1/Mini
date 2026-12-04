@@ -1,0 +1,26 @@
+{"kind":"CUT","rule":"phase:45:4","rawFile":"/workspace/scratch/t1608-corners/runs/midday/midcut.jsonl","rawSha256":"fc348f879c78c23e94df1a111ac914f8bb322ce37419899a2ed3c1fe0d47d34f","actual":{"frame":3,"day":45,"dayFrame":4,"V":1767225611333.3057,"lgd":7068902445,"bodies":0,"fights":0,"units":0,"st":{},"ph":{},"rule":"phase:45:4"}}
+{"kind":"CUT","rule":"phase:45:6","rawFile":"/workspace/scratch/t1608-corners/runs/lastframe/midcut.jsonl","rawSha256":"d67ffe93a30cc40d8a2855762424a6e7dee0d21673f4b498b4ce6cef4f7a2481","actual":{"frame":5,"day":45,"dayFrame":6,"V":1767225611399.9722,"lgd":7068902445,"bodies":0,"fights":0,"units":0,"st":{},"ph":{},"rule":"phase:45:6"}}
+{"kind":"CUT","rule":"bandit","rawFile":"/workspace/scratch/t1608-corner-final/runs/bandit/midcut.jsonl","rawSha256":"b87db00f488a78a3b3cc82e93bdf3bfb4ad29bcd54b1f2ddc9697b780d752fdd","actual":{"frame":344,"day":46,"dayFrame":1,"V":1767225611466.6387,"lgd":7068902446,"bodies":0,"fights":0,"units":0,"st":{},"ph":{},"t1608Bandits":9,"t1608BanditPids":["p3239","p3240","p3241","p3242","p3243","p3244","p3245","p3246","p3247"],"rule":"bandit"}}
+{"kind":"CUT","rule":"caravan","rawFile":"/workspace/scratch/t1608-corner-final/runs/caravan/midcut.jsonl","rawSha256":"dd1582bf613531b8b4c90399ac7fa467d48a63ade9508c2bd615d80cba6f706f","actual":{"frame":8,"day":1,"dayFrame":2,"V":1767225600266.666,"lgd":7068902401,"bodies":0,"fights":0,"units":0,"st":{},"ph":{},"t1608Moving":[{"pid":"p409","phase":"outbound","dx":-21949.47897083775,"dy":-7453.899142364789,"prog":24576,"len":32240.23458287447},{"pid":"p410","phase":"outbound","dx":-5792,"dy":17792,"prog":20736.763551262662,"len":20736.763551262662},{"pid":"p411","phase":"outbound","dx":-8512,"dy":-2240,"prog":10321.165733177771,"len":10321.165733177771},{"pid":"p412","phase":"outbound","dx":10464,"dy":6784,"prog":13720.552728508084,"len":13720.552728508084},{"pid":"p413","phase":"outbound","dx":-8864,"dy":-1376,"prog":9615.633213269119,"len":9615.633213269119},{"pid":"p414","phase":"outbound","dx":17376,"dy":9760,"prog":20129.315199938606,"len":20129.315199938606},{"pid":"p415","phase":"outbound","dx":-6304,"dy":1696,"prog":7767.992759017099,"len":7767.992759017099},{"pid":"p416","phase":"outbound","dx":-19930.597951311545,"dy":-11738.805209245038,"prog":24576,"len":33633.314479994995},{"pid":"p417","phase":"outbound","dx":-8224,"dy":6784,"prog":11353.678885806157,"len":11353.678885806157},{"pid":"p418","phase":"outbound","dx":2208,"dy":-9696,"prog":10284.216278488086,"len":10284.216278488086},{"pid":"p419","phase":"outbound","dx":13280,"dy":-5632,"prog":15007.76257594713,"len":15007.76257594713},{"pid":"p420","phase":"outbound","dx":-1184,"dy":8640,"prog":8730.616555606592,"len":8730.616555606592},{"pid":"p421","phase":"outbound","dx":-14355.18130447559,"dy":-18643.181304475584,"prog":24576,"len":41948.721069116196},{"pid":"p422","phase":"outbound","dx":4416,"dy":6624,"prog":8682.767959740095,"len":8682.767959740095},{"pid":"p423","phase":"outbound","dx":3200,"dy":-4000,"prog":6358.189963156695,"len":6358.189963156695},{"pid":"p424","phase":"outbound","dx":5952,"dy":4672,"prog":9045.456412923973,"len":9045.456412923973},{"pid":"p425","phase":"outbound","dx":-13632,"dy":1440,"prog":20658.009662551252,"len":20658.009662551252},{"pid":"p426","phase":"outbound","dx":-17088,"dy":11552,"prog":24423.55377251054,"len":24423.55377251054},{"pid":"p427","phase":"outbound","dx":4704,"dy":7904,"prog":10661.886358570531,"len":10661.886358570531},{"pid":"p428","phase":"outbound","dx":736,"dy":5696,"prog":6051.777379622451,"len":6051.777379622451},{"pid":"p429","phase":"outbound","dx":-8320,"dy":-3040,"prog":9084.8785108152,"len":9084.8785108152},{"pid":"p430","phase":"outbound","dx":3008,"dy":5216,"prog":6164.811232709347,"len":6164.811232709347},{"pid":"p431","phase":"outbound","dx":6880,"dy":10720,"prog":13273.083135115692,"len":13273.083135115692},{"pid":"p432","phase":"outbound","dx":0,"dy":-11520,"prog":13455.726699900551,"len":13455.726699900551},{"pid":"p433","phase":"outbound","dx":-17152,"dy":-6144,"prog":21399.210833042776,"len":21399.210833042776}],"rule":"caravan"}}
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: NOCUT/fallback is not the requested corner
+    at Object.<anonymous> (/workspace/Mini-T1531/계측/T1608_2026-12-04/assert-cut.js:6:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.4

@@ -1,0 +1,3 @@
+66d11f453afb10374a47555ae60ffc41501404a4ab2e5498805dcc22cd3c5f27  /workspace/scratch/t1608-near-valid-full.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   30G  220M 100% /

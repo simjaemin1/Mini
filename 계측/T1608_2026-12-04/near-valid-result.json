@@ -1,0 +1,663 @@
+{
+  "ownPreBoot": {
+    "warmStage": "sigterm",
+    "coldStage": "boot-before",
+    "at": [
+      1767225609966.6423,
+      1767225609999.9756
+    ],
+    "rows": [
+      535,
+      535
+    ],
+    "different": [],
+    "validityDifferent": []
+  },
+  "ownBootPost": {
+    "warmStage": "boot-before",
+    "coldStage": "boot-after",
+    "at": [
+      1767225609999.9756,
+      1767225609999.9756
+    ],
+    "rows": [
+      535,
+      535
+    ],
+    "different": [],
+    "validityDifferent": []
+  },
+  "controls": [
+    {
+      "warmStage": "idle-day",
+      "coldStage": "idle-day",
+      "at": [
+        1767225610233.3083,
+        1767225610233.3083
+      ],
+      "rows": [
+        536,
+        536
+      ],
+      "different": [
+        {
+          "key": [
+            "_t719N",
+            7,
+            "213,3092"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 7,
+            "key": "213,3092",
+            "stamp": 84,
+            "current": 126,
+            "valid": false,
+            "ax": 6832,
+            "ay": 98960,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 7,
+            "key": "213,3092",
+            "stamp": 126,
+            "current": 126,
+            "valid": true,
+            "ax": 6832,
+            "ay": 98960,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            18,
+            "656,3439"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 18,
+            "key": "656,3439",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 21008,
+            "ay": 110064,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 18,
+            "key": "656,3439",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 21008,
+            "ay": 110064,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            23,
+            "200,2153"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 23,
+            "key": "200,2153",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 6416,
+            "ay": 68912,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 23,
+            "key": "200,2153",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 6416,
+            "ay": 68912,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            46,
+            "454,2025"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 46,
+            "key": "454,2025",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 14544,
+            "ay": 64816,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 46,
+            "key": "454,2025",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 14544,
+            "ay": 64816,
+            "done": true,
+            "pre": null
+          }
+        }
+      ],
+      "validityDifferent": [
+        [
+          "_t719N",
+          7,
+          "213,3092"
+        ],
+        [
+          "_t719N",
+          18,
+          "656,3439"
+        ],
+        [
+          "_t719N",
+          23,
+          "200,2153"
+        ],
+        [
+          "_t719N",
+          46,
+          "454,2025"
+        ]
+      ]
+    },
+    {
+      "warmStage": "idle-day",
+      "coldStage": "idle-day",
+      "at": [
+        1767225611233.306,
+        1767225611233.306
+      ],
+      "rows": [
+        541,
+        541
+      ],
+      "different": [
+        {
+          "key": [
+            "_t719N",
+            18,
+            "653,3440"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 18,
+            "key": "653,3440",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 20912,
+            "ay": 110096,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 18,
+            "key": "653,3440",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 20912,
+            "ay": 110096,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            18,
+            "656,3439"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 18,
+            "key": "656,3439",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 21008,
+            "ay": 110064,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 18,
+            "key": "656,3439",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 21008,
+            "ay": 110064,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            23,
+            "200,2153"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 23,
+            "key": "200,2153",
+            "stamp": 168,
+            "current": 210,
+            "valid": false,
+            "ax": 6416,
+            "ay": 68912,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 23,
+            "key": "200,2153",
+            "stamp": 84,
+            "current": 210,
+            "valid": false,
+            "ax": 6416,
+            "ay": 68912,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            45,
+            "437,1676"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 45,
+            "key": "437,1676",
+            "stamp": 210,
+            "current": 210,
+            "valid": true,
+            "ax": 14000,
+            "ay": 53648,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 45,
+            "key": "437,1676",
+            "stamp": 168,
+            "current": 210,
+            "valid": false,
+            "ax": 14000,
+            "ay": 53648,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            45,
+            "439,1676"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 45,
+            "key": "439,1676",
+            "stamp": 84,
+            "current": 210,
+            "valid": false,
+            "ax": 14064,
+            "ay": 53648,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 45,
+            "key": "439,1676",
+            "stamp": 210,
+            "current": 210,
+            "valid": true,
+            "ax": 14064,
+            "ay": 53648,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            46,
+            "454,2025"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 46,
+            "key": "454,2025",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 14544,
+            "ay": 64816,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 46,
+            "key": "454,2025",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 14544,
+            "ay": 64816,
+            "done": true,
+            "pre": null
+          }
+        },
+        {
+          "key": [
+            "_t719N",
+            48,
+            "437,3112"
+          ],
+          "warm": {
+            "kind": "_t719N",
+            "v": 48,
+            "key": "437,3112",
+            "stamp": 84,
+            "current": 168,
+            "valid": false,
+            "ax": 14000,
+            "ay": 99600,
+            "done": true,
+            "pre": null
+          },
+          "cold": {
+            "kind": "_t719N",
+            "v": 48,
+            "key": "437,3112",
+            "stamp": 168,
+            "current": 168,
+            "valid": true,
+            "ax": 14000,
+            "ay": 99600,
+            "done": true,
+            "pre": null
+          }
+        }
+      ],
+      "validityDifferent": [
+        [
+          "_t719N",
+          18,
+          "653,3440"
+        ],
+        [
+          "_t719N",
+          18,
+          "656,3439"
+        ],
+        [
+          "_t719N",
+          45,
+          "437,1676"
+        ],
+        [
+          "_t719N",
+          45,
+          "439,1676"
+        ],
+        [
+          "_t719N",
+          46,
+          "454,2025"
+        ],
+        [
+          "_t719N",
+          48,
+          "437,3112"
+        ]
+      ]
+    }
+  ],
+  "beforeAnyRestart": {
+    "at": [
+      1767225609966.6423,
+      1767225609966.6423
+    ],
+    "differences": [
+      {
+        "key": [
+          "_t719N",
+          51,
+          "938,1887"
+        ],
+        "warm": {
+          "kind": "_t719N",
+          "v": 51,
+          "key": "938,1887",
+          "stamp": 84,
+          "current": 168,
+          "valid": false,
+          "ax": 30032,
+          "ay": 60400,
+          "done": true,
+          "pre": null
+        },
+        "cut": {
+          "kind": "_t719N",
+          "v": 51,
+          "key": "938,1887",
+          "stamp": 168,
+          "current": 168,
+          "valid": true,
+          "ax": 30032,
+          "ay": 60400,
+          "done": true,
+          "pre": null
+        }
+      },
+      {
+        "key": [
+          "_t427R",
+          24,
+          "2046,3911"
+        ],
+        "warm": {
+          "kind": "_t427R",
+          "v": 24,
+          "key": "2046,3911",
+          "stamp": 126,
+          "current": 168,
+          "valid": false,
+          "ax": 65488,
+          "ay": 125168,
+          "done": true,
+          "pre": {
+            "stamp": 168,
+            "current": 168,
+            "ax": 65488,
+            "ay": 125168,
+            "done": true
+          }
+        },
+        "cut": {
+          "kind": "_t427R",
+          "v": 24,
+          "key": "2046,3911",
+          "stamp": 168,
+          "current": 168,
+          "valid": true,
+          "ax": 65488,
+          "ay": 125168,
+          "done": true,
+          "pre": null
+        }
+      },
+      {
+        "key": [
+          "_t719N",
+          20,
+          "718,725"
+        ],
+        "warm": {
+          "kind": "_t719N",
+          "v": 20,
+          "key": "718,725",
+          "stamp": 84,
+          "current": 126,
+          "valid": false,
+          "ax": 22992,
+          "ay": 23216,
+          "done": true,
+          "pre": null
+        },
+        "cut": {
+          "kind": "_t719N",
+          "v": 20,
+          "key": "718,725",
+          "stamp": 126,
+          "current": 126,
+          "valid": true,
+          "ax": 22992,
+          "ay": 23216,
+          "done": true,
+          "pre": null
+        }
+      }
+    ],
+    "validityDifferent": [
+      {
+        "key": [
+          "_t719N",
+          51,
+          "938,1887"
+        ],
+        "warm": {
+          "kind": "_t719N",
+          "v": 51,
+          "key": "938,1887",
+          "stamp": 84,
+          "current": 168,
+          "valid": false,
+          "ax": 30032,
+          "ay": 60400,
+          "done": true,
+          "pre": null
+        },
+        "cut": {
+          "kind": "_t719N",
+          "v": 51,
+          "key": "938,1887",
+          "stamp": 168,
+          "current": 168,
+          "valid": true,
+          "ax": 30032,
+          "ay": 60400,
+          "done": true,
+          "pre": null
+        }
+      },
+      {
+        "key": [
+          "_t427R",
+          24,
+          "2046,3911"
+        ],
+        "warm": {
+          "kind": "_t427R",
+          "v": 24,
+          "key": "2046,3911",
+          "stamp": 126,
+          "current": 168,
+          "valid": false,
+          "ax": 65488,
+          "ay": 125168,
+          "done": true,
+          "pre": {
+            "stamp": 168,
+            "current": 168,
+            "ax": 65488,
+            "ay": 125168,
+            "done": true
+          }
+        },
+        "cut": {
+          "kind": "_t427R",
+          "v": 24,
+          "key": "2046,3911",
+          "stamp": 168,
+          "current": 168,
+          "valid": true,
+          "ax": 65488,
+          "ay": 125168,
+          "done": true,
+          "pre": null
+        }
+      },
+      {
+        "key": [
+          "_t719N",
+          20,
+          "718,725"
+        ],
+        "warm": {
+          "kind": "_t719N",
+          "v": 20,
+          "key": "718,725",
+          "stamp": 84,
+          "current": 126,
+          "valid": false,
+          "ax": 22992,
+          "ay": 23216,
+          "done": true,
+          "pre": null
+        },
+        "cut": {
+          "kind": "_t719N",
+          "v": 20,
+          "key": "718,725",
+          "stamp": 126,
+          "current": 126,
+          "valid": true,
+          "ax": 22992,
+          "ay": 23216,
+          "done": true,
+          "pre": null
+        }
+      }
+    ]
+  }
+}

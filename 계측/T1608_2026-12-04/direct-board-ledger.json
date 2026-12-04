@@ -1,0 +1,702 @@
+{
+  "scope": "Direct manually launched simulation arms only. Harness internal fixtures/servers and two bot scenarios (four boots) are recorded separately. Copied history segments are excluded by startDay. No new multi-year or unrelated boards.",
+  "rows": [
+    {
+      "number": 1,
+      "name": "initial-u50",
+      "path": "/workspace/scratch/t1608-diag/runs/u50",
+      "targetDay": 50,
+      "startDay": 0,
+      "status": "incomplete",
+      "note": "D13; original preserved; no done/rc; cause unconfirmed"
+    },
+    {
+      "number": 2,
+      "name": "initial-d45",
+      "path": "/workspace/scratch/t1608-diag/runs/d45",
+      "targetDay": 50,
+      "startDay": 0,
+      "status": "incomplete",
+      "note": "D13; original preserved; no done/rc; cause unconfirmed",
+      "done": false,
+      "segments": []
+    },
+    {
+      "number": 3,
+      "name": "t1608-diag2-u50",
+      "path": "/workspace/scratch/t1608-diag2/runs/u50",
+      "targetDay": 50,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly"
+    },
+    {
+      "number": 4,
+      "name": "t1608-diag2-d45",
+      "path": "/workspace/scratch/t1608-diag2/runs/d45",
+      "targetDay": 50,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly"
+    },
+    {
+      "number": 5,
+      "name": "t1608-verify-u",
+      "path": "/workspace/scratch/t1608-verify/runs/u",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly"
+    },
+    {
+      "number": 6,
+      "name": "t1608-verify-d45",
+      "path": "/workspace/scratch/t1608-verify/runs/d45",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly"
+    },
+    {
+      "number": 7,
+      "name": "t1608-verify2-u",
+      "path": "/workspace/scratch/t1608-verify2/runs/u",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly"
+    },
+    {
+      "number": 8,
+      "name": "t1608-verify2-d45",
+      "path": "/workspace/scratch/t1608-verify2/runs/d45",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly"
+    },
+    {
+      "number": 9,
+      "name": "t1608-final66-u",
+      "path": "/workspace/scratch/t1608-final66/runs/u",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 66,
+          "sec": 417.7,
+          "code": 0,
+          "at": "2026-12-04T02:48:56.552Z"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "name": "t1608-final66-d45",
+      "path": "/workspace/scratch/t1608-final66/runs/d45",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "completed raw archived losslessly",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 45,
+          "sec": 262.7,
+          "code": 0,
+          "at": "2026-12-04T02:46:21.754Z"
+        },
+        {
+          "from": 45,
+          "to": 66,
+          "sec": 188,
+          "code": 0,
+          "at": "2026-12-04T02:49:29.906Z"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "name": "m45f4",
+      "path": "/workspace/scratch/t1608-corners/runs/m45f4",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "wrong local phase diagnostic, not accepted corner",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 36.2,
+          "code": 0,
+          "at": "2026-12-04T02:53:49.086Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 167.3,
+          "code": 0,
+          "at": "2026-12-04T02:56:36.461Z"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "name": "m45f6",
+      "path": "/workspace/scratch/t1608-corners/runs/m45f6",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "wrong local phase diagnostic, not accepted corner",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 122,
+          "code": 0,
+          "at": "2026-12-04T02:55:15.176Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 77,
+          "code": 0,
+          "at": "2026-12-04T02:56:32.538Z"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "name": "midday",
+      "path": "/workspace/scratch/t1608-corners/runs/midday",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 42,
+          "code": 0,
+          "at": "2026-12-04T03:01:48.854Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 182.9,
+          "code": 0,
+          "at": "2026-12-04T03:04:51.868Z"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "name": "lastframe",
+      "path": "/workspace/scratch/t1608-corners/runs/lastframe",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 42.5,
+          "code": 0,
+          "at": "2026-12-04T03:01:48.902Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 183.5,
+          "code": 0,
+          "at": "2026-12-04T03:04:52.531Z"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "name": "d60-before",
+      "path": "/workspace/scratch/t1608-corners/runs/d60-before",
+      "targetDay": 62,
+      "startDay": 45,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 141.3,
+          "code": 0,
+          "at": "2026-12-04T03:08:58.105Z"
+        },
+        {
+          "from": 60,
+          "to": 62,
+          "sec": 54,
+          "code": 0,
+          "at": "2026-12-04T03:09:52.569Z"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "name": "double",
+      "path": "/workspace/scratch/t1608-corners/runs/double",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 46,
+          "sec": 53.9,
+          "code": 0,
+          "at": "2026-12-04T03:07:30.756Z"
+        },
+        {
+          "from": 46,
+          "to": 66,
+          "sec": 168.2,
+          "code": 0,
+          "at": "2026-12-04T03:10:19.244Z"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "name": "final-all-u",
+      "path": "/workspace/scratch/t1608-final-all/runs/u",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 66,
+          "sec": 395.9,
+          "code": 0,
+          "at": "2026-12-04T03:24:09.846Z"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "name": "final-all-d45",
+      "path": "/workspace/scratch/t1608-final-all/runs/d45",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 45,
+          "sec": 248.1,
+          "code": 0,
+          "at": "2026-12-04T03:21:42.257Z"
+        },
+        {
+          "from": 45,
+          "to": 66,
+          "sec": 181.7,
+          "code": 0,
+          "at": "2026-12-04T03:24:44.137Z"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "name": "d60-fixed",
+      "path": "/workspace/scratch/t1608-corners/runs/d60-fixed",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 138.3,
+          "code": 0,
+          "at": "2026-12-04T03:31:18.165Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 81.6,
+          "code": 0,
+          "at": "2026-12-04T03:32:40.056Z"
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "name": "double-fixed",
+      "path": "/workspace/scratch/t1608-corners/runs/double-fixed",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 46,
+          "sec": 51.7,
+          "code": 0,
+          "at": "2026-12-04T03:29:50.722Z"
+        },
+        {
+          "from": 46,
+          "to": 66,
+          "sec": 168.6,
+          "code": 0,
+          "at": "2026-12-04T03:32:39.494Z"
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "name": "travel-fight",
+      "path": "/workspace/scratch/t1608-travel/runs/fight",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 60,
+          "sec": 205.6,
+          "code": 0,
+          "at": "2026-12-04T03:43:11.596Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 215.9,
+          "code": 0,
+          "at": "2026-12-04T03:46:47.584Z"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "name": "travel-uTC",
+      "path": "/workspace/scratch/t1608-travel/runs/uTC",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 66,
+          "sec": 845.3,
+          "code": 0,
+          "at": "2026-12-04T03:53:51.212Z"
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "name": "travel-bandit",
+      "path": "/workspace/scratch/t1608-travel/runs/bandit",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 60,
+          "sec": 511.2,
+          "code": 0,
+          "at": "2026-12-04T04:03:12.850Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 378.8,
+          "code": 0,
+          "at": "2026-12-04T04:09:31.884Z"
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "name": "travel-caravan",
+      "path": "/workspace/scratch/t1608-travel/runs/caravan",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 60,
+          "sec": 122.5,
+          "code": 0,
+          "at": "2026-12-04T03:56:44.104Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 770.2,
+          "code": 0,
+          "at": "2026-12-04T04:09:34.304Z"
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "name": "t1608-war-trace-u46",
+      "path": "/workspace/scratch/t1608-war-trace/runs/u46",
+      "targetDay": 46,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 46,
+          "sec": 260.2,
+          "code": 0,
+          "at": "2026-12-04T04:14:22.581Z"
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "name": "t1608-war-trace-fight46",
+      "path": "/workspace/scratch/t1608-war-trace/runs/fight46",
+      "targetDay": 46,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 40,
+          "sec": 208.6,
+          "code": 0,
+          "at": "2026-12-04T04:13:31.484Z"
+        },
+        {
+          "from": 40,
+          "to": 46,
+          "sec": 87.2,
+          "code": 0,
+          "at": "2026-12-04T04:14:58.900Z"
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "name": "t1608-war-trace2-u46",
+      "path": "/workspace/scratch/t1608-war-trace2/runs/u46",
+      "targetDay": 46,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 46,
+          "sec": 258.3,
+          "code": 0,
+          "at": "2026-12-04T04:22:11.511Z"
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "name": "t1608-war-trace2-fight46",
+      "path": "/workspace/scratch/t1608-war-trace2/runs/fight46",
+      "targetDay": 46,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 40,
+          "sec": 209.3,
+          "code": 0,
+          "at": "2026-12-04T04:21:22.739Z"
+        },
+        {
+          "from": 40,
+          "to": 46,
+          "sec": 85.5,
+          "code": 0,
+          "at": "2026-12-04T04:22:48.569Z"
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "name": "corner-final-fight",
+      "path": "/workspace/scratch/t1608-corner-final/runs/fight",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 40,
+          "sec": 203.2,
+          "code": 0,
+          "at": "2026-12-04T04:31:02.496Z"
+        },
+        {
+          "from": 40,
+          "to": 66,
+          "sec": 224.7,
+          "code": 0,
+          "at": "2026-12-04T04:34:47.345Z"
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "name": "corner-final-caravan",
+      "path": "/workspace/scratch/t1608-corner-final/runs/caravan",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 60,
+          "sec": 128.5,
+          "code": 0,
+          "at": "2026-12-04T04:29:47.666Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 921.1,
+          "code": 0,
+          "at": "2026-12-04T04:45:08.789Z"
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "name": "corner-final-bandit",
+      "path": "/workspace/scratch/t1608-corner-final/runs/bandit",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "running",
+      "note": "",
+      "done": false,
+      "segments": []
+    },
+    {
+      "number": 32,
+      "name": "corner-final-uTC",
+      "path": "/workspace/scratch/t1608-corner-final/runs/uTC",
+      "targetDay": 66,
+      "startDay": 0,
+      "status": "running",
+      "note": "",
+      "done": false,
+      "segments": []
+    },
+    {
+      "number": 33,
+      "name": "near-valid-u46",
+      "path": "/workspace/scratch/t1608-near-valid/runs/u46",
+      "targetDay": 46,
+      "startDay": 0,
+      "status": "planned",
+      "note": ""
+    },
+    {
+      "number": 34,
+      "name": "near-valid-fight46",
+      "path": "/workspace/scratch/t1608-near-valid/runs/fight46",
+      "targetDay": 46,
+      "startDay": 0,
+      "status": "planned",
+      "note": ""
+    },
+    {
+      "number": 35,
+      "name": "oldDB",
+      "path": "/workspace/scratch/t1608-corners/runs/oldDB",
+      "targetDay": 46,
+      "startDay": 45,
+      "status": "planned",
+      "note": ""
+    },
+    {
+      "number": 36,
+      "name": "midday-final",
+      "path": "/workspace/scratch/t1608-corners/runs/midday-final",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "planned",
+      "note": ""
+    },
+    {
+      "number": 37,
+      "name": "lastframe-final",
+      "path": "/workspace/scratch/t1608-corners/runs/lastframe-final",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "planned",
+      "note": ""
+    },
+    {
+      "number": 38,
+      "name": "double-final",
+      "path": "/workspace/scratch/t1608-corners/runs/double-final",
+      "targetDay": 66,
+      "startDay": 45,
+      "status": "planned",
+      "note": ""
+    },
+    {
+      "number": 39,
+      "name": "baseline400",
+      "plan": "1020:400",
+      "status": "planned",
+      "invocationsSoFar": 0
+    }
+  ],
+  "reuse": {
+    "mainD45": "source f43 D45->66 proof remains applicable: no t1517WarSnap in sealed CP, ENABLE_BANDITS=0, four other product files byte-identical to61645; see sealed-d45-branch-proof.json"
+  }
+}

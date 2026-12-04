@@ -1,0 +1,60 @@
+[
+  {
+    "pid": "p145",
+    "data": {
+      "P[p145]._bxExit": "sdied",
+      "P[p145].downedAt": "d0",
+      "P[p145].hp": "d0",
+      "P[p145].inventory.berry": "d0",
+      "P[p145].inventory.fiber": "d0",
+      "P[p145].inventory.hide": "d0",
+      "P[p145].inventory.meat_raw": "d0",
+      "P[p145].inventory.seed_berry": "d1",
+      "P[p145].inventory.stone": "d0",
+      "P[p145].inventory.wood": "d0",
+      "P[p145].inventory": "263971584a4b",
+      "P[p145].isDown": "T",
+      "P[p145].simCaravan": "T",
+      "rosterPaths": [],
+      "exit": {
+        "S.bodyExits[p145].cat": "sdied",
+        "S.bodyExits[p145].k": "sold",
+        "S.bodyExits[p145].pid": "sp145",
+        "S.bodyExits[p145].t0": "d1767225609199.9775",
+        "S.bodyExits[p145].until": "d1767225909199.9775",
+        "S.bodyExits[p145].untilDay": "d1237",
+        "S.bodyExits[p145].vid": "d19",
+        "S.bodyExits[p145]": "5248f4e00db1"
+      }
+    }
+  },
+  {
+    "pid": "p289",
+    "data": {
+      "P[p289]._bxExit": "sdied",
+      "P[p289].downedAt": "d0",
+      "P[p289].hp": "d0",
+      "P[p289].inventory.berry": "d0",
+      "P[p289].inventory.fiber": "d0",
+      "P[p289].inventory.hide": "d0",
+      "P[p289].inventory.meat_raw": "d0",
+      "P[p289].inventory.seed_berry": "d1",
+      "P[p289].inventory.stone": "d0",
+      "P[p289].inventory.wood": "d0",
+      "P[p289].inventory": "263971584a4b",
+      "P[p289].isDown": "T",
+      "P[p289].simCaravan": "T",
+      "rosterPaths": [],
+      "exit": {
+        "S.bodyExits[p289].cat": "sdied",
+        "S.bodyExits[p289].k": "sold",
+        "S.bodyExits[p289].pid": "sp289",
+        "S.bodyExits[p289].t0": "d1767225608466.646",
+        "S.bodyExits[p289].until": "d1767225908466.646",
+        "S.bodyExits[p289].untilDay": "d1234",
+        "S.bodyExits[p289].vid": "d37",
+        "S.bodyExits[p289]": "dfbe5a17a5d9"
+      }
+    }
+  }
+]

@@ -1,0 +1,4 @@
+Captured stderr from exec session 94190 (launcher exit_code=2), not from the simulation's runner.out:
+계측/T1608_2026-12-04/job.sh: line 21: unexpected EOF while looking for matching `"'
+
+The launcher was edited while Bash was waiting for the simulation. Preserve this failure as rc2. The independent t1308 progress and segment codes are both 0; see real-fight-post-validation.json and disk-peak-observation-audit.json. No rc value was overwritten.
