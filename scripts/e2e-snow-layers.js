@@ -277,10 +277,12 @@ function stats(map, caps, bad) {
 //   안 본 곳 가장자리(한 판은 까맣고 한 판은 보인 칸 — 텔레포트 길이 같아도 청크 오는 때가 다르다)와 DOM 자리는 뺀다.
 //   ★그래서 화소 하나하나가 아니라 **층 평균 휘도**로 견준다(소수 자리 흔들림은 평균에서 지워진다 · 눈이 조금이라도 칠해지면 평균이 오른다) —
 //     같은 판 안의 "적설 0 에서 눈 층 그리기 0"(훅 셈 · (가)ⓐ)이 짝이다. 8 단계 넘게 다른 화소 수는 같이 적는다(판정 밖).
+//   ★견주는 곳은 화면 가운데 상자(±400 × ±250 px)뿐 — 가장자리는 판마다 "본 곳" 경계(안개 3단계)가 다르게 선다(4 · 5판 실측: 한 판은 까맣고 한 판은 보인 칸 · 흐린 칸).
 const diffCount = (A, B, map, k, bad) => {
-  let n = 0, t = 0, sa = 0, sb = 0; const own = map.ownA;
+  let n = 0, t = 0, sa = 0, sb = 0; const own = map.ownA, W = map.W, H = map.H;
   for (let p = 0; p < own.length; p++) {
     if (own[p] !== k || bad[p] || map.uiA[p]) continue;
+    const px = p % W, py = (p / W) | 0; if (Math.abs(px - W / 2) > 400 || Math.abs(py - H / 2) > 250) continue;
     const j = p * 4, la = lum(A.data, j), lb = lum(B.data, j); if (Math.min(la, lb) < 40) continue;
     t++; sa += la; sb += lb;
     if (Math.max(Math.abs(A.data[j] - B.data[j]), Math.abs(A.data[j + 1] - B.data[j + 1]), Math.abs(A.data[j + 2] - B.data[j + 2])) > 8) n++;
@@ -316,6 +318,11 @@ function whiten(nm, st) {
     for (const sc of SC) {
       if (opts && opts.only && !opts.only.includes(sc.id)) continue;
       await warp(E.page, sc.x, sc.y);
+      for (let k = 0; sc.abs && k < 3; k++) {   // 닿았나 — 서버 권위 자리(예측 아님 · durango-warp-authority)
+        const a = await E.page.evaluate(() => (window.__getSrvAbs ? window.__getSrvAbs() : null)).catch(() => null);
+        if (a && Math.hypot(a.x - sc.abs[0], a.y - sc.abs[1]) < 48) break;
+        await warp(E.page, sc.x, sc.y); await sleep(1500);
+      }
       await feed(E.page);
       if (sc.id === 'v' && ROAD.length) await E.page.evaluate((f) => window.__roadFeed(f), ROAD);
       await E.page.evaluate(() => window.__snowLayers && window.__snowLayers({ probe: true })).catch(() => {});
@@ -362,24 +369,35 @@ function whiten(nm, st) {
   ROAD.push(...road);
   // ㉣ 나무 — 마을 둘레 나무 가운데 반경 220 px 안 활엽 · 침엽이 가장 많이 섞인 그루에 선다(먼 나무는 흐리게 그려져 — 거리 흐림 — 안 잰다).
   //   알려진 나무 = 클라가 받은 자원(`conns` · 존 시더가 낸 것 — 좌표를 지어내지 않는다) · 첫 판이 고르고 둘째 판이 그대로 쓴다.
-  const TS = await E.page.evaluate(() => {
-    const dec = new Set(['oak', 'chestnut', 'willow', 'hazel', 'mulberry', 'grape']), pts = [];
-    for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) if (r.type === 'tree') pts.push([ox + r.x, oy + r.y, dec.has(r.sp) ? 1 : 0]); }
+  //   마을 가운데에서 1,400 px 안 나무만 본다 · 선 자리 = 그 그루 둘레 가장 가까운 빈 땅 칸(나무 28 px 밖 · 건물 없음 — 나무 몸에 텔레포트하면 안 선다 · 3판 실측)
+  const TS = await E.page.evaluate(([vx, vy]) => {
+    const dec = new Set(['oak', 'chestnut', 'willow', 'hazel', 'mulberry', 'grape']), pts = [], pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0;
+    for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) if (r.type === 'tree' && Math.hypot(ox + r.x - zx - vx, oy + r.y - zy - vy) <= 1400) pts.push([ox + r.x, oy + r.y, dec.has(r.sp) ? 1 : 0]); }
     let best = null, bs = -1;
     for (const p of pts) {
       let d = 0, e = 0; for (const q of pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) { if (q[2]) d++; else e++; }
       const sc = Math.min(d, 3) + Math.min(e, 3) + 0.01 * (d + e);
       if (sc > bs) { bs = sc; best = { x: p[0], y: p[1], dec: d, ever: e }; }
     }
-    return best ? Object.assign(best, { all: pts.length }) : null;
-  });
-  ok(!!TS && TS.dec > 0 && TS.ever > 0, '전제: 나무 자리 — 활엽(빈 가지) · 침엽(수관)이 같이 선 그루', TS ? `알려진 나무 ${TS.all} · 둘레 활엽 ${TS.dec} · 침엽 ${TS.ever}` : '없음');
-  if (TS) SC.push({ id: 't', x: TS.x, y: TS.y + 40 });
+    if (!best) return null;
+    const B = new Set(window.__getAllBuildings().map((b) => Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32)));
+    const c0 = [Math.floor((best.x - zx) / 32), Math.floor((best.y - zy) / 32)];
+    for (let r = 0; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const cx = c0[0] + dx, cy = c0[1] + dy, t = window.__tileStateAt(cx, cy);
+      if (!t || t.kind !== 'land' || t.road || B.has(cx + ',' + cy)) continue;
+      if (pts.some((q) => Math.hypot(q[0] - (zx + cx * 32 + 16), q[1] - (zy + cy * 32 + 16)) < 28)) continue;
+      return Object.assign(best, { all: pts.length, lx: cx * 32 + 16, ly: cy * 32 + 16, zx, zy });
+    }
+    return Object.assign(best, { all: pts.length });
+  }, [V.cx * 32 + 16, V.cy * 32 + 16]);
+  ok(!!TS && TS.dec > 0 && TS.ever > 0 && TS.lx != null, '전제: 나무 자리 — 활엽(빈 가지) · 침엽(수관)이 같이 선 그루 곁 빈 땅', TS ? `마을 둘레 나무 ${TS.all} · 둘레 활엽 ${TS.dec} · 침엽 ${TS.ever} · 선 칸 ${TS.lx != null ? [TS.lx, TS.ly].join(',') : '없음'}` : '없음');
+  if (TS && TS.lx != null) SC.push({ id: 't', x: TS.lx, y: TS.ly, abs: [TS.zx + TS.lx, TS.zy + TS.ly] });
   ok(ROAD.length === 15, '전제: 길 띠 다섯 칸을 골랐다(땅 · 건물 없음)', `${ROAD.length / 3}칸`);
   const OFF = await tour(E, [null], '끔');
   const hkOff = Object.values(OFF).map((o) => o.hk).filter(Boolean);
-  ok(hkOff.length === 3 && hkOff.every((h) => Object.keys(h.n).length === 0 && h.made === 0),
-    '★(라)ⓐ 끔 판 — 눈 층 그리기 0 · 마스크 굽기 0(자리 셋)', hkOff.map((h) => `n ${JSON.stringify(h.n)} · made ${h.made}`).join(' | '));
+  ok(hkOff.length === SC.length && hkOff.every((h) => Object.keys(h.n).length === 0 && h.made === 0),
+    `★(라)ⓐ 끔 판 — 눈 층 그리기 0 · 마스크 굽기 0(자리 ${SC.length})`, hkOff.map((h) => `n ${JSON.stringify(h.n)} · made ${h.made}`).join(' | '));
   if (OLD) {
     // ★(라)ⓑ 옛 클라 — 그 ref 의 `public/client/*.js` 를 `route` 로 싣는다(같은 존 · 같은 자리 · 같은 날) → 화소가 한 톨도 안 다르다
     const oldSrc = (f) => { try { return execFileSync('git', ['show', `${OLD}:public/client/${f}`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString('utf8'); } catch (e) { return null; } };
@@ -445,7 +463,7 @@ function whiten(nm, st) {
         for (let p = 0; p < map.ownA.length; p++) { if (map.ownA[p] !== k || bad[p]) continue; const j = p * 4; if (A.data[j] !== Bp.data[j] || A.data[j + 1] !== Bp.data[j + 1] || A.data[j + 2] !== Bp.data[j + 2]) { D.data[j] = 255; D.data[j + 1] = 0; D.data[j + 2] = 0; } }
         dump(`diff-${sc.id}-${nm}`, D);
       }
-      if (!dc.t) say(`    · ${sc.id} ${KIND[nm] || nm}: (가) 견줄 화소 0(안 본 곳 · DOM 자리) — 셈 밖`);
+      if (dc.t < 150) say(`    · ${sc.id} ${KIND[nm] || nm}: (가) 견줄 화소 ${dc.t}(가운데 상자 밖 · 안 본 곳) — 셈 밖`);
       else ok(Math.abs(dc.dL) <= 0.5, `★(가) ${sc.id} ${KIND[nm] || nm} — 켬 · 적설 0 = 끔(층 평균 휘도 차 ≤ 0.5)`, `차 ${dc.dL.toFixed(3)} · 화소 ${dc.t} · 8 단계 넘게 다른 화소 ${dc.n}(두 판 소수 자리 흔들림)`);
       if (NOSNOW.has(nm)) {
         const d = s.L[4] - s.L[0];
