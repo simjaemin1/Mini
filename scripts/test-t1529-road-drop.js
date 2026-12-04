@@ -15,7 +15,7 @@
 //   Ⓓ 닳아 내린 길 — 아무도 안 밟은 칸(사흘째 문턱 밑 · 1 → 0 · 2 → 1)이 그날 끝에 **그 청크를 지금 받는 소켓에만**(같은 청크를 받는 둘 다) · 안 받는 소켓 0(온 존 방송 0) ·
 //      통째 소켓(`t1453full=1`)은 다 · 날 경계 → 받기 초(사라짐 초)
 //   Ⓔ 값 같음 — 끝에 둘레 소켓이 든 청크마다 칸 · 등급 = 통째 소켓(F — 통째 welcome + 방송 다)
-//   Ⓖ `T1529_WELCOME_BOX=1`(끔 기본) — welcome 건물 = 둘레 청크 건물만(통째 소켓의 그 청크 건물과 같은 id) · 짐승 = 첫 틱 원(AOI) 안만 ·
+//   Ⓖ `T1529_WELCOME_BOX=1`(★[T1609] 이제 켬 기본 — 이 판은 명시 `'1'` 로 띄운다 · 기본 · `'0'` 은 test-t1553-welcome-box) — welcome 건물 = 둘레 청크 건물만(통째 소켓의 그 청크 건물과 같은 id) · 짐승 = 첫 틱 원(AOI) 안만 ·
 //      지형 = 서명(`hf`)이 이 존 파일 절과 같으면 빼고 `hfHit` · 없거나 다르면 통째(통째 소켓과 글자 같음 — 큰 지도 · 미니맵이 존 지형을 통째로 쓴다)
 //   미끼 넷(이 파일 안 — 존 아이 프리로드가 컴파일 직전 글자를 바꾼다 · 파일 무변 · 바꾼 자리 정확히 1):
 //      ① 버린 청크를 적바림에서 안 빼는 사본(클라는 버렸는데 돌아와도 길이 안 온다) → Ⓑ "돌아오면 다시" 빨강
@@ -445,9 +445,9 @@ function unit(box) {
   ok(SPOTS_OK && DECAY.size >= 60, '[전제] 시험 자리를 다 골랐다(걷기 · 왔다 갔다 경계 · 순간 이동 · 모서리 · 관측 길 · 닳는 칸 X(광장 둘레 안) · Y(둘레 밖))', J({ walk: !!WALK, ping: PING, spots: SPOT, decay: DECAY.size }));
   // ⓢ 글자
   ok(/const T1448 = process\.env\.T1448_ROAD_GRID !== '0';/.test(RSRC) && /const T1493_ROAD_BOX = process\.env\.T1493_ROAD_BOX !== '0' && !!Roads\.T1448;/.test(ZSRC)
-    && /const T1529_WELCOME_BOX = process\.env\.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX;/.test(ZSRC)
+    && /const T1529_WELCOME_BOX = process\.env\.T1529_WELCOME_BOX !== '0' && T1493_ROAD_BOX;/.test(ZSRC)
     && /const T1 = 8, T2 = 28, VMAX = 120, DK = 0\.995;/.test(RSRC),
-  'ⓢ 손잡이 셋 — T1448 · T1493 켬 기본(`=0` 만 끔 · 빈 값 = 켬) · T1529 끔 기본(T1493 켬 위에서만) · 길 문턱 · 감쇠 글자 = 이 하네스의 수');
+  'ⓢ 손잡이 셋 — T1448 · T1493 · T1529(★T1609) 켬 기본(`=0` 만 끔 · 빈 값 = 켬 · T1529 는 T1493 켬 위에서만) · 길 문턱 · 감쇠 글자 = 이 하네스의 수');
   ok(/const drop = T1493_ROAD_BOX \? _t1529Drop\(V, keys\) : null;/.test(ZSRC) && /send\(ws, \{ type: 'road_drop', n: chunkManager\.chunkSize \/ 32, ch: drop \}\)/.test(ZSRC)
     && /boxCast: T1493_ROAD_BOX,/.test(ZSRC) && /if \(s !== undefined && !\(seq !== undefined && s >= seq\)\)/.test(ZSRC)
     && /msg\.type === 'road_drop'/.test(NSRC) && /_dropBox\(cx0, cy0, n, out\)/.test(KSRC),

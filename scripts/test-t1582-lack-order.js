@@ -5,14 +5,14 @@
 //
 // ★무엇을 재나 — T1582: 켬에서 둘레 밖 켜진 먼 마을로 한 번에 옮겨지면(되살아남 · 순간 이동) 새 둘레의 `lack` 이 `buildings_spawn` 한 묶음으로 **쪽지 뒤에** 갔다.
 //   이 하네스는 서버 판(ws 클라 · 브라우저 없음 · 마을 켠 한반도 · 임시 DB 에 길 심음)에서 보내는 **차례**를 잰다(받은 쪽지마다 도착 번호 · 시각을 적는다):
-//   Ⓐ 켬(`T1529_WELCOME_BOX=1` · 기본 T1582 · 작은 세계라 `T1125_BIG=8192`) — 관측 소켓 둘이 먼 마을 청크를 켜 둔 채 접속한 사람이 그 안으로 `teleport_debug`:
+//   Ⓐ 켬(기본 — env 없음 · ★[T1609] 켬 기본 · 기본 T1582 · 작은 세계라 `T1125_BIG=8192`) — 관측 소켓 둘이 먼 마을 청크를 켜 둔 채 접속한 사람이 그 안으로 `teleport_debug`:
 //      1 이어 붙인 통 — 한 청크가 두 통에 안 갈라지고 · 같은 id 두 번 0 · 통 도착 차례 · 통 안 건물 차례로 청크 차례를 이으면 상자 안 L1 → 상자 밖 L1 · 마지막 두 통(쪽지 앞 마지막 · 밖 마지막)만 빼고 통 글자 ≥ `T1125_BIG` · 2 그리기 상자(`T1582_NEAR` = 1,900 px 체비쇼프) 안 청크 + 둘레 길이 전부 "🌀 텔레포트" 쪽지 **앞** ·
 //      3 상자 안 청크는 L1 거리 차례(같으면 키 차례) · 4 상자 밖 청크는 쪽지 **뒤** · 틱마다 한 통(두 통 사이 `tick` ≥ 1) · L1 차례 ·
 //      5 다 받은 건물 id = 통째 소켓(`t1453full=1`)의 그 청크 건물 id(빠짐 0) · 같은 id 두 번 0.
 //   Ⓑ 같은 서버 · 진짜 죽음 길 — 깨어날 자리의 `lack`(그 마을은 관측 소켓이 켜 둠 · 접속한 몸은 먼 야생): 쓰러짐 → `respawn_choice`(포기) → `down_wake` →
 //      깨어남까지 틱마다 한 통씩(이어 붙인 통) **미리** 간다(`player_respawn` 보다 1초 넘게 앞 · 그 뒤로 0).
 //   Ⓒ 되돌림(`T1582_LACK_ORDER=0`) — Ⓐ 와 같은 순간 이동: 새 둘레 `lack` 이 쪽지 **뒤** 한 통(T1553 그대로 · 길도 뒤).
-//   Ⓓ 끔(`T1529_WELCOME_BOX` env 없음) — 길은 쪽지 **뒤**(옛 차례 · `_t1582Jump` 무동작) · 쪽지와 사이에 `buildings_spawn` 0.
+//   Ⓓ 끔(`T1529_WELCOME_BOX=0` — ★[T1609] 켬 기본이라 끔은 명시) — 길은 쪽지 **뒤**(옛 차례 · `_t1582Jump` 무동작) · 쪽지와 사이에 `buildings_spawn` 0.
 //   Ⓔ 글자 약속 — 서버 `T1582_NEAR = 1500 + 400` · 클라 `TILE_RENDER_RADIUS = 1500` · `T1446_BPAD = 400`.
 //   미끼 둘(이 파일 안 · 바꾼 자리 정확히 1 · 사본은 존 아이 프리로드가 컴파일 직전 글자를 바꾼다 — 파일 무변):
 //      ① 끔에서 다른 사본(`T1582_LACK_ORDER` 가 `T1493_ROAD_BOX` 를 봐 끔에서도 켜짐) → Ⓓ "길은 쪽지 뒤" 빨강
@@ -300,8 +300,8 @@ const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m,
     'ⓢ 손잡이 — 켬 안에서만(`T1529_WELCOME_BOX` 위 · `T1582_LACK_ORDER=0` 되돌림) · 옮김(teleport · `_wakeUp`) · 미리 보냄(`_t1453ViewTick`) 접점이 있다');
   try {
     // Ⓐ + Ⓑ — 같은 서버
-    say('\nⒶ 켬 순간 이동 · Ⓑ 깨어날 자리 미리 보냄 — `T1529_WELCOME_BOX=1`(같은 서버 · 쓰러짐 픽스처 켬)');
-    const envAB = { T1529_WELCOME_BOX: '1', E2E_GIVE: '1', DOWN_WAKE_GAMEMIN: '8', T88_WAKE_DIST: '0', T1125_BIG: String(BIG), BODY_EXTREME_HP_HUNGER: '600', BODY_EXTREME_HP_THIRST: '600', DOWN_RESCUE_WINDOW_MS: '60000' };
+    say('\nⒶ 켬 순간 이동 · Ⓑ 깨어날 자리 미리 보냄 — 기본(env 없음 = 켬 · T1609 · 같은 서버 · 쓰러짐 픽스처 켬)');
+    const envAB = { E2E_GIVE: '1', DOWN_WAKE_GAMEMIN: '8', T88_WAKE_DIST: '0', T1125_BIG: String(BIG), BODY_EXTREME_HP_HUNGER: '600', BODY_EXTREME_HP_THIRST: '600', DOWN_RESCUE_WINDOW_MS: '60000' };
     const t0 = Date.now();
     const A = await runTele(envAB, null, {});
     const JA = judgeA(A); report('A', JA.J2);
@@ -309,16 +309,16 @@ const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m,
     const Bq = await runWake(null); const JB = judgeB(Bq); report('B', JB.J2);
     say(`  · [Ⓑ 수치] 미리 보낸 청크 ${JB.N ? JB.N.length : 0} · 통 ${JB.nMsgs} · 마지막이 깨어남보다 ${JB.lead !== undefined ? JB.lead.toFixed(1) : '-'}초 앞  (${((Date.now() - t0) / 1000).toFixed(0)}초)`);
     // Ⓒ 되돌림
-    say('\nⒸ 되돌림 — `T1529_WELCOME_BOX=1` + `T1582_LACK_ORDER=0`');
-    const C = await runTele({ T1529_WELCOME_BOX: '1', T1582_LACK_ORDER: '0' }, null, {}); report('C', judgeC(C).J2);
+    say('\nⒸ 되돌림 — 기본(켬) + `T1582_LACK_ORDER=0`');
+    const C = await runTele({ T1582_LACK_ORDER: '0' }, null, {}); report('C', judgeC(C).J2);
     // Ⓓ 끔
-    say('\nⒹ 끔 — `T1529_WELCOME_BOX` env 없음(제품 기본)');
-    const Dd = await runTele({}, null, {}); report('D', judgeD(Dd).J2);
+    say('\nⒹ 끔 — `T1529_WELCOME_BOX=0`(★[T1609] 켬 기본 — 끔은 명시)');
+    const Dd = await runTele({ T1529_WELCOME_BOX: '0' }, null, {}); report('D', judgeD(Dd).J2);
 
     // 미끼
     say('\n미끼 둘(파일 무변 · 바꾼 자리 1 · 어느 단언이 빨강인지)');
     { const from = 'const T1582_LACK_ORDER = T1529_WELCOME_BOX && ', to = 'const T1582_LACK_ORDER = T1493_ROAD_BOX && ';
-      const n = LB.count(ZSRC, from), r = await runTele({}, { file: 'zone.js', from, to }, {}), j = judgeD(r).J2, red = j.filter((x) => !x.c).map((x) => x.id);
+      const n = LB.count(ZSRC, from), r = await runTele({ T1529_WELCOME_BOX: '0' }, { file: 'zone.js', from, to }, {}), j = judgeD(r).J2, red = j.filter((x) => !x.c).map((x) => x.id);
       ok(n === 1 && !r.why && j.find((x) => x.id === 'pre').c && red.includes('roads') && red.every((x) => x === 'roads' || x === 'noBs'),
         '미끼 ① 끔에서 다른 사본(`T1582_LACK_ORDER` 가 길 둘레 켬을 봐 끔에서도 켜짐) → Ⓓ "길은 쪽지 뒤" 빨강(전제는 초록)', `바꾼 자리 ${n} · 빨강 ${red.join(',') || '없음'}${r.why ? ' · ' + r.why : ''}`); }
     { const from = '_t1582Pre(p.ws, p.ws._t1453, p._wakeSpot.x, p._wakeSpot.y);', to = ';';

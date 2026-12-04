@@ -1,23 +1,20 @@
 #!/usr/bin/env node
 // @regress
 // @bait 2
-// === scripts/test-t1553-welcome-box.js — 접속 첫 묶음 줄이기(T1529_WELCOME_BOX) 켬 손잡이 지킴 · 기본(env 없음) = `'0'` = 옛 바이트 · 큰 지도 · 미니맵이 안 빈다 [T1553 · S2] ====================
+// === scripts/test-t1553-welcome-box.js — 접속 첫 묶음 줄이기(T1529_WELCOME_BOX) 켬 기본 · '0' = 옛 바이트 · 큰 지도 · 미니맵이 안 빈다 [T1553 · S2] ====================
 //
-// ★무엇을 재나 — T1553 : 켬 기본 게이트 판에서 먼 옮김 코너(둘레 밖 켜진 먼 마을로 한 번에 옮겨짐 — 화면 안 건물 1.4 ~ 3.2초 늦음)가 안 서서 **켬 기본은 보류**했다(제품 무변 · 기본 = 끔).
-//   이 하네스는 켬 손잡이(`T1529_WELCOME_BOX=1`)가 계속 서는지 지키고 기본 = 끔 = 종전 글자임을 지킨다. ★켬 기본 카드(PM 카드)가 서면 `'1'` 팔을 기본(env 없음) 팔로 되돌린다
-//   (전환 한 줄 + ⓢ 글자 + 기본 팔 둘 · `'1'` 팔 이름만 고친다). 옛 코드 빨강은 이제 설 수 없다(제품 무변 — 옛 코드에서도 초록). 하네스는 두 겹이다:
+// ★무엇을 재나 — T1553 : 손잡이 `T1529_WELCOME_BOX` 를 켬 기본(`'0'` 만 끔 · 빈 값도 켬)으로 올렸다(먼 옮김 코너로 보류했다가 T1582 고침 뒤 ★T1609 가 다시 켰다 — 이 파일은 T1553 켬 기본 꼴 그대로). 하네스는 두 겹이다:
 //   Ⓐ 서버(ws 클라 · 브라우저 없음 · 마을 · 짐승 켠 한반도):
-//      기본(env 없음) = 끔 — 같은 `hf` 소켓의 welcome 글자 = `t1453full=1` 소켓(종전 통째) 글자(`'0'` 팔과 같은 단언).
-//      `'1'`(명시 켬) — 실클라와 같은 `hf`(로비 `/terrain.json` 서명)를 실은 소켓의 welcome: `hfHit` 1 · 지형 칸 없음 · 건물 = 둘레 청크만(통째 소켓의 그 청크 건물과 id 같음 ·
+//      기본(env 없음) — 실클라와 같은 `hf`(로비 `/terrain.json` 서명)를 실은 소켓의 welcome: `hfHit` 1 · 지형 칸 없음 · 건물 = 둘레 청크만(통째 소켓의 그 청크 건물과 id 같음 ·
 //        둘레 밖 켜진 청크가 따로 있어도 0) · 짐승 = 첫 틱 원(AOI) 안만 · `hf` 없음 · 틀린 `hf` = 통째(통째 소켓과 지형 글자 같음 — 큰 지도가 쓰는 존 지형).
-//      `'0'`(명시 끔) — 같은 `hf` 소켓의 welcome 글자 = `t1453full=1` 소켓(종전 통째) 글자(소켓마다 다른 칸 — `pid · playerId · name · guestToken · worldClock` — 만 가린다).
-//   Ⓑ 실클라(브라우저 · `'1'` · `'0'` 두 판): 클라가 로비에서 받은 존 지형을 쥐고 있어 welcome 이 지형을 빼도 — 큰 지도(`/bigmap.png` 받음 · 강 줄 · 점 · 그림 픽셀) ·
-//      미니맵(존 칸 · 색 · 점)이 0 이 아니고 **두 판 같다**(`'1'` 판은 `hfHit` · '0' 판은 지형 통째 — 두 판이 실제로 다른 길을 탔다는 증거도 단언한다).
+//      `'0'` — 같은 `hf` 소켓의 welcome 글자 = `t1453full=1` 소켓(종전 통째) 글자(소켓마다 다른 칸 — `pid · playerId · name · guestToken · worldClock` — 만 가린다).
+//   Ⓑ 실클라(브라우저 · 기본 · `'0'` 두 판): 클라가 로비에서 받은 존 지형을 쥐고 있어 welcome 이 지형을 빼도 — 큰 지도(`/bigmap.png` 받음 · 강 줄 · 점 · 그림 픽셀) ·
+//      미니맵(존 칸 · 색 · 점)이 0 이 아니고 **두 판 같다**(기본 판은 `hfHit` · '0' 판은 지형 통째 — 두 판이 실제로 다른 길을 탔다는 증거도 단언한다).
 //   미끼 둘(이 파일 안 · 바꾼 자리 정확히 1 · 사본은 임시 폴더 · 존 아이는 프리로드가 컴파일 직전 글자를 바꾼다 · 클라는 브라우저가 받는 글자를 바꾼다 — 파일 무변):
-//      ① 큰 지도가 비는 사본(`'1'` 판) — 로비가 받은 존 지형을 클라가 안 쥔다(서버가 지형을 빼면 `hfHit` 인데 쥔 것이 없다 — 지형을 welcome 에서만 읽는 회귀) → Ⓑ 큰 지도 · 강 줄 단언 빨강
-//      ② `'0'` 에서 옛 바이트와 다른 사본 — `'0'` 이 둘레 문을 안 끈다(손잡이 글자를 안 봐 `'0'` 도 켬) → Ⓐ `'0'` 글자 단언 빨강
-// ★자명 통과 금지 — 견준 칸 > 0(지형 글자 100 KB 넘음 · 건물 · 짐승 · 강 줄 · 지도 픽셀) · 둘레 밖 켜진 청크 건물 > 0 · 미끼마다 빨강.
-// 실행: node scripts/test-t1553-welcome-box.js   (존 기동 일곱 · 약 7분)
+//      ① 큰 지도가 비는 사본 — 로비가 받은 존 지형을 클라가 안 쥔다(서버가 지형을 빼면 `hfHit` 인데 쥔 것이 없다 — 지형을 welcome 에서만 읽는 회귀) → Ⓑ 큰 지도 · 강 줄 단언 빨강
+//      ② `'0'` 에서 옛 바이트와 다른 사본 — `'0'` 이 둘레 문을 안 끈다(손잡이 글자를 안 본다) → Ⓐ `'0'` 글자 단언 빨강
+// ★자명 통과 금지 — 견준 칸 > 0(지형 글자 100 KB 넘음 · 건물 · 짐승 · 강 줄 · 지도 픽셀) · 둘레 밖 켜진 청크 건물 > 0 · 미끼마다 빨강 · 옛 코드(기본 끔)에서 빨강.
+// 실행: node scripts/test-t1553-welcome-box.js   (존 기동 여섯 · 약 6분)
 'use strict';
 if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트(central · hanbando)
 const path = require('path');
@@ -191,48 +188,46 @@ const bigKey = (b) => b && { visible: b.visible, nonBg: b.nonBg, canvas: b.canva
 const bigSame = (A, B) => !A.why && !B.why && J(bigKey(A.big)) === J(bigKey(B.big)) && J(A.mini) === J(B.mini);
 
 (async () => {
-  say('\n=== T1553 — 접속 첫 묶음(T1529_WELCOME_BOX) 켬 손잡이(`\'1\'`) · 기본 = `\'0\'` = 옛 바이트 · 큰 지도 · 미니맵 ===');
+  say('\n=== T1553 — 접속 첫 묶음(T1529_WELCOME_BOX) 켬 기본 · `\'0\'` = 옛 바이트 · 큰 지도 · 미니맵 ===');
   say(`  자: 청크 ${CS} px · 둘레 반지름 ${RR}청크 · 짐승 원 ${AOI} px · 가리는 칸 ${MASK.join(' · ')}`);
   ok(CS === 1024 && RR === 2 && AOI > 0, '[전제] 자의 수는 정본 글자에서', `${CS} · ${RR} · ${AOI}`);
-  ok(/const T1529_WELCOME_BOX = process\.env\.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX;/.test(ZSRC) && /return T1529_WELCOME_BOX && !\(url && url\.searchParams && url\.searchParams\.get\('t1453full'\) === '1'\);/.test(ZSRC),
-    'ⓢ 손잡이 — 끔 기본(명시 `\'1\'` 만 켬 · T1493 켬 위에서만) · 둘레 문은 `t1453full=1` 소켓만 통째');
+  ok(/const T1529_WELCOME_BOX = process\.env\.T1529_WELCOME_BOX !== '0' && T1493_ROAD_BOX;/.test(ZSRC) && /return T1529_WELCOME_BOX && !\(url && url\.searchParams && url\.searchParams\.get\('t1453full'\) === '1'\);/.test(ZSRC),
+    'ⓢ 손잡이 — 켬 기본(`\'0\'` 만 끔 · 빈 값 = 켬 · T1493 켬 위에서만) · 둘레 문은 `t1453full=1` 소켓만 통째');
   ok(/if \(msg\.hfHit\) \{/.test(NSRC) && /_terrainAppliedZones\.add\(_hz\)/.test(NSRC) && /for \(const \[zid, data\] of Object\.entries\(all\)\) window\.Terrain\.setHardcoded\(zid, data\);/.test(MSRC),
     'ⓢ 클라 — 로비(99-main)가 받은 존 지형을 `setHardcoded` 로 쥐고 · `hfHit` 를 받으면(30-n-net) 그 존 것으로 적는다(지형을 welcome 에서만 읽지 않는다)');
   try {
-    // Ⓐ 명시 켬
-    say('\nⒶ 서버 — `T1529_WELCOME_BOX=1`(명시 켬) · 실클라와 같은 `hf` 소켓');
-    const A = await runServer({ T1529_WELCOME_BOX: '1' }, null, true);
-    ok(!A.why && A.t && A.n.mobsF > 0 && A.n.bldF > 0 && A.n.terrBytes > 100000 && A.t.rivers > 10 && A.pTp, "[전제] '1' 존 기동 · 먼 마을에 선 사람(P)이 둘레 밖 청크를 켰다 · 통째 소켓에 지형 · 건물 · 짐승이 있다", A.why || J({ n: A.n, far: A.pTp, log: A.log }));
-    ok(!A.why && A.t.hfHit && A.t.hNone && !A.t.hfHitF, "Ⓐ ★'1' — `hf` 소켓의 welcome: `hfHit` 1 · 지형 칸 없음 (통째 소켓은 `hfHit` 없음)", `welcome ${A.t && (A.t.hBytes / 1024).toFixed(0)} KB ↔ 통째 ${A.t && (A.t.fBytes / 1024).toFixed(0)} KB`);
-    ok(!A.why && A.t.wFull && A.t.xFull, "Ⓐ ★'1' — `hf` 없음 · 틀린 `hf` = 지형 통째(통째 소켓과 글자 같음 · 강 줄 그대로 — 큰 지도가 존 지형을 쓴다)", `강 ${A.t && A.t.rivers}`);
-    ok(!A.why && A.b.fOut > 0 && A.b.hOut === 0 && A.b.same && A.b.hN <= A.b.fN, "Ⓐ ★'1' — 건물 = 둘레 청크만(통째 소켓의 그 청크 건물과 id 같음 · 둘레 밖 켜진 청크 건물 0)", J(A.b));
-    ok(!A.why && A.m.fN > 0 && A.m.far === 0 && A.m.hN < A.m.fN, "Ⓐ ★'1' — 짐승 = 첫 틱 원 안만(밖 0 · 통째보다 적다)", J(A.m));
-    // Ⓐ 끔 두 팔(기본 · 명시 '0' — 같은 단언)
-    for (const [nm, env] of [['기본(env 없음)', {}], ["`T1529_WELCOME_BOX=0`", { T1529_WELCOME_BOX: '0' }]]) {
-      say(`\nⒶ 서버 — ${nm} = 끔 = 옛 바이트`);
-      const O = await runServer(env, null, false);
-      const offDiff = (O.d && O.d.hf) || [];
-      ok(!O.why && O.n.mobsF > 0 && O.n.bldF > 0 && O.n.terrBytes > 100000, `[전제] ${nm} 존 기동 · 통째 소켓에 지형 · 건물 · 짐승이 있다`, O.why || J(O.n));
-      ok(!O.why && O.d.ff.every((k) => MASK.includes(k)) && O.d.ff.length > 0, "[전제] 같은 설정의 두 통째 소켓은 가리는 칸 다섯만 다르다(가림이 넓지 않다)", J(O.d && O.d.ff));
-      ok(!O.why && offDiff.every((k) => MASK.includes(k)) && !O.t.hfHit && !O.t.hNone, `Ⓐ ★${nm} — \`hf\` 소켓의 welcome 글자 = 통째 소켓 글자(가리는 칸만 다름 · \`hfHit\` 없음 · 지형 · 건물 · 짐승 통째)`, `다른 칸 ${J(offDiff)} · ${O.t && (O.t.hBytes / 1024).toFixed(0)} KB ↔ ${O.t && (O.t.fBytes / 1024).toFixed(0)} KB`);
-      ok(!O.why && O.b.same && O.b.hN === O.b.fN && O.m.hN === O.m.fN, `Ⓐ ★${nm} — 건물 · 짐승 개수까지 통째(둘레로 안 잘린다)`, J({ b: O.b, m: O.m }));
-    }
+    // Ⓐ 기본
+    say('\nⒶ 서버 — 기본(env 없음 = 켬) · 실클라와 같은 `hf` 소켓');
+    const A = await runServer({}, null, true);
+    ok(!A.why && A.t && A.n.mobsF > 0 && A.n.bldF > 0 && A.n.terrBytes > 100000 && A.t.rivers > 10 && A.pTp, '[전제] 마을 · 짐승 켠 존 기동 · 먼 마을에 선 사람(P)이 둘레 밖 청크를 켰다 · 통째 소켓에 지형 · 건물 · 짐승이 있다', A.why || J({ n: A.n, far: A.pTp, log: A.log }));
+    ok(!A.why && A.t.hfHit && A.t.hNone && !A.t.hfHitF, 'Ⓐ ★기본 — `hf` 소켓의 welcome: `hfHit` 1 · 지형 칸 없음 (통째 소켓은 `hfHit` 없음)', `welcome ${A.t && (A.t.hBytes / 1024).toFixed(0)} KB ↔ 통째 ${A.t && (A.t.fBytes / 1024).toFixed(0)} KB`);
+    ok(!A.why && A.t.wFull && A.t.xFull, 'Ⓐ ★기본 — `hf` 없음 · 틀린 `hf` = 지형 통째(통째 소켓과 글자 같음 · 강 줄 그대로 — 큰 지도가 존 지형을 쓴다)', `강 ${A.t && A.t.rivers}`);
+    ok(!A.why && A.b.fOut > 0 && A.b.hOut === 0 && A.b.same && A.b.hN <= A.b.fN, 'Ⓐ ★기본 — 건물 = 둘레 청크만(통째 소켓의 그 청크 건물과 id 같음 · 둘레 밖 켜진 청크 건물 0)', J(A.b));
+    ok(!A.why && A.m.fN > 0 && A.m.far === 0 && A.m.hN < A.m.fN, 'Ⓐ ★기본 — 짐승 = 첫 틱 원 안만(밖 0 · 통째보다 적다)', J(A.m));
+    // Ⓐ '0'
+    say('\nⒶ 서버 — `T1529_WELCOME_BOX=0` = 옛 바이트');
+    const O = await runServer({ T1529_WELCOME_BOX: '0' }, null, false);
+    const offDiff = (O.d && O.d.hf) || [];
+    ok(!O.why && O.n.mobsF > 0 && O.n.bldF > 0 && O.n.terrBytes > 100000, "[전제] '0' 존 기동 · 통째 소켓에 지형 · 건물 · 짐승이 있다", O.why || J(O.n));
+    ok(!O.why && O.d.ff.every((k) => MASK.includes(k)) && O.d.ff.length > 0, "[전제] 같은 설정의 두 통째 소켓은 가리는 칸 다섯만 다르다(가림이 넓지 않다)", J(O.d && O.d.ff));
+    ok(!O.why && offDiff.every((k) => MASK.includes(k)) && !O.t.hfHit && !O.t.hNone, "Ⓐ ★'0' — `hf` 소켓의 welcome 글자 = 통째 소켓 글자(가리는 칸만 다름 · `hfHit` 없음 · 지형 · 건물 · 짐승 통째)", `다른 칸 ${J(offDiff)} · ${O.t && (O.t.hBytes / 1024).toFixed(0)} KB ↔ ${O.t && (O.t.fBytes / 1024).toFixed(0)} KB`);
+    ok(!O.why && O.b.same && O.b.hN === O.b.fN && O.m.hN === O.m.fN, "Ⓐ ★'0' — 건물 · 짐승 개수까지 통째(둘레로 안 잘린다)", J({ b: O.b, m: O.m }));
 
     // Ⓑ 실클라
-    say('\nⒷ 실클라(브라우저) — `\'1\'` · `\'0\'` 두 판: 큰 지도 · 미니맵');
-    const BD = await runBrowser({ T1529_WELCOME_BOX: '1' }, null), B0 = await runBrowser({ T1529_WELCOME_BOX: '0' }, null);
-    ok(!BD.why && !B0.why && BD.wel && B0.wel && BD.wel.hfHit && !BD.wel.ht && !B0.wel.hfHit && B0.wel.ht && BD.wel.chars < B0.wel.chars, '[전제] 두 판이 다른 길을 탔다 — `\'1\'` 판 welcome 은 `hfHit`(지형 없음) · `\'0\'` 판은 지형 통째', BD.why || B0.why || J({ d: BD.wel, o: B0.wel }));
-    ok(bigOk(BD), "Ⓑ ★'1' 판 — 큰 지도(`/bigmap.png` 받음 · 지도 조각 ok · 강 줄 · 점 · 그림 픽셀)와 미니맵(존 칸 · 이름 · 현재 칸)이 안 빈다", BD.why || J({ png: BD.png, big: BD.big, mini: BD.mini }));
+    say('\nⒷ 실클라(브라우저) — 기본 · `\'0\'` 두 판: 큰 지도 · 미니맵');
+    const BD = await runBrowser({}, null), B0 = await runBrowser({ T1529_WELCOME_BOX: '0' }, null);
+    ok(!BD.why && !B0.why && BD.wel && B0.wel && BD.wel.hfHit && !BD.wel.ht && !B0.wel.hfHit && B0.wel.ht && BD.wel.chars < B0.wel.chars, '[전제] 두 판이 다른 길을 탔다 — 기본 판 welcome 은 `hfHit`(지형 없음) · `\'0\'` 판은 지형 통째', BD.why || B0.why || J({ d: BD.wel, o: B0.wel }));
+    ok(bigOk(BD), 'Ⓑ ★기본 판 — 큰 지도(`/bigmap.png` 받음 · 지도 조각 ok · 강 줄 · 점 · 그림 픽셀)와 미니맵(존 칸 · 이름 · 현재 칸)이 안 빈다', BD.why || J({ png: BD.png, big: BD.big, mini: BD.mini }));
     ok(bigOk(B0), "Ⓑ '0' 판도 같은 단언 — 큰 지도 · 미니맵이 안 빈다(자 자체가 옛 길에서 선다)", B0.why || J({ png: B0.png, big: B0.big, mini: B0.mini }));
     ok(bigSame(BD, B0), "Ⓑ ★큰 지도 · 미니맵이 두 판 같다(강 줄 수 · 점 수 · 그림 픽셀 수 · 칸 · 점)", J({ d: BD.big, o: B0.big, md: BD.mini, mo: B0.mini }));
 
     // 미끼
     say('\n미끼 둘(파일 무변 · 바꾼 자리 1)');
     { const from = 'for (const [zid, data] of Object.entries(all)) window.Terrain.setHardcoded(zid, data);', to = '/* 미끼: 로비 지형을 안 쥔다 */';
-      const n = LB.count(MSRC, from), r = await runBrowser({ T1529_WELCOME_BOX: '1' }, { re: /\/client\/99-main\.js/, from, to });
-      ok(n === 1 && !r.why && r.entered && r.wel && r.wel.hfHit && !bigOk(r) && r.big && r.big.lines <= 10, '미끼 ① 큰 지도가 비는 사본(`\'1\'` 판 · 로비가 받은 지형을 클라가 안 쥔다 — 서버가 지형을 빼면 큰 지도 강 줄이 빈다) → Ⓑ 큰 지도 · 강 줄 빨강',
+      const n = LB.count(MSRC, from), r = await runBrowser({}, { re: /\/client\/99-main\.js/, from, to });
+      ok(n === 1 && !r.why && r.entered && r.wel && r.wel.hfHit && !bigOk(r) && r.big && r.big.lines <= 10, '미끼 ① 큰 지도가 비는 사본(로비가 받은 지형을 클라가 안 쥔다 — 서버가 지형을 빼면 큰 지도 강 줄이 빈다) → Ⓑ 큰 지도 · 강 줄 빨강',
         `바꾼 자리 ${n} · 강 줄 ${r.big && r.big.lines} · 점 ${r.big && r.big.pts}${r.why ? ' · ' + r.why : ''}`); }
-    { const from = "const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX;", to = "const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX !== 'off' && T1493_ROAD_BOX;";
+    { const from = "const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX !== '0' && T1493_ROAD_BOX;", to = "const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX !== 'off' && T1493_ROAD_BOX;";
       const n = LB.count(ZSRC, from), r = await runServer({ T1529_WELCOME_BOX: '0' }, { file: 'zone.js', from, to }, false), od = (r.d && r.d.hf) || [];
       ok(n === 1 && !r.why && r.n.bldF > 0 && (od.some((k) => !MASK.includes(k)) || r.t.hfHit), "미끼 ② `'0'` 에서 옛 바이트와 다른 사본(`'0'` 이 둘레 문을 안 끈다) → Ⓐ '0' 글자 빨강", `바꾼 자리 ${n} · 다른 칸 ${J(od)} · hfHit ${r.t && r.t.hfHit}${r.why ? ' · ' + r.why : ''}`); }
   } finally { await stopAll(); try { fs.rmSync(WD, { recursive: true, force: true }); } catch (e) {} }

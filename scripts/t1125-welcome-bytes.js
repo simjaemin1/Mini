@@ -98,7 +98,7 @@ async function oneZone(z) {
 (async () => {
   const D = path.join(require('os').tmpdir(), `t1125-wb-${process.pid}`); fs.mkdirSync(D, { recursive: true });   // ★[T1163] 종전 /tmp — 샌드박스 맥에서도 돌게 os 임시 폴더
   const R = { card: 'T1125', made: new Date().toISOString().slice(0, 10), world: LIGHT ? '하네스 꼴(ENABLE_VILLAGES · WILDLIFE · BANDITS · ROADS = 0)' : '운영 꼴(기능 기본)',
-    hf: HFON, knobs: { T1163_WELCOME_SIG: process.env.T1163_WELCOME_SIG || '(기본 끔)', T1529_WELCOME_BOX: process.env.T1529_WELCOME_BOX || '(기본 끔 — 켜려면 =1 · T1553 은 켬 기본을 보류)', T1125_WS_DEFLATE: process.env.T1125_WS_DEFLATE || '(기본)', T1125_WEL_HEAD: process.env.T1125_WEL_HEAD || '(기본)', T1125_BIG: process.env.T1125_BIG || '(기본 65536)' }, zones: {} };
+    hf: HFON, knobs: { T1163_WELCOME_SIG: process.env.T1163_WELCOME_SIG || '(기본 끔)', T1529_WELCOME_BOX: process.env.T1529_WELCOME_BOX || '(기본 켬 — T1609 · 종전 글자를 재려면 =0)', T1125_WS_DEFLATE: process.env.T1125_WS_DEFLATE || '(기본)', T1125_WEL_HEAD: process.env.T1125_WEL_HEAD || '(기본)', T1125_BIG: process.env.T1125_BIG || '(기본 65536)' }, zones: {} };
   try {
     const c = boot('central', 'central.js', { PORT: '3010', DB_PATH: `${D}/central.db`, PUBLIC_HOST: 'localhost', ENABLED_ZONES: ZIDS.join(',') });
     await FB.waitUp(c, /central server up on/, { name: 'central' });
