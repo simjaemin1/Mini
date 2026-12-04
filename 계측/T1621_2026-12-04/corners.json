@@ -1,0 +1,90 @@
+[
+  {
+    "corner": "fight restore",
+    "pass": true,
+    "counts": [
+      {
+        "name": "snap1",
+        "pop": 24,
+        "roster": 24,
+        "bodies": 24
+      },
+      {
+        "name": "snap2",
+        "pop": 18,
+        "roster": 18,
+        "bodies": 18
+      }
+    ]
+  },
+  {
+    "corner": "released captive arrives home",
+    "pass": true,
+    "id": "n66",
+    "counts": [
+      {
+        "name": "snap1",
+        "pop": 21,
+        "roster": 21,
+        "bodies": 24
+      },
+      {
+        "name": "snap2",
+        "pop": 21,
+        "roster": 21,
+        "bodies": 18
+      }
+    ]
+  },
+  {
+    "corner": "zero residents",
+    "pass": true,
+    "counts": [
+      {
+        "name": "snap1",
+        "pop": 0,
+        "roster": 0,
+        "bodies": 24
+      },
+      {
+        "name": "snap2",
+        "pop": 18,
+        "roster": 18,
+        "bodies": 18
+      }
+    ]
+  },
+  {
+    "corner": "abducted by bandits",
+    "pass": null,
+    "reason": "No abduction path exists in current bandits product. Separate real formGang observation follows; no replacement claim."
+  },
+  {
+    "observation": "bandit formGang departure (not abduction)",
+    "pass": true,
+    "departed": [
+      "n128",
+      "n139",
+      "n145"
+    ],
+    "gangPeople": [
+      "n128",
+      "n145",
+      "n139"
+    ],
+    "counts": [
+      {
+        "name": "snap1",
+        "pop": 21,
+        "roster": 21,
+        "bodies": 21
+      },
+      {
+        "name": "snap2",
+        "pop": 18,
+        "roster": 18,
+        "bodies": 18
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+sim/war-core.js:1256:    w.atk.pop = A.npcs.length; w.def.pop = D.npcs.length;
+public/client/52-v-village-view.js:90:    stats: { pop: num(Da.pop), popDelta: num(Da.popDelta), season: (H.cal && H.cal.seasonKo) || null, toWinter: num(Da.toWinter),
+public/client/52-v-village-view.js:316:  if (S.pop != null) cards.push(`<div class="vv-plate vv-col">${vvT('사는 사람', 20)}${vvT(`${S.pop}명`, 56, 'serif', 'vvPop')}${S.popDelta ? vvT(`이번 철에 ${Math.abs(S.popDelta)}명 ${S.popDelta > 0 ? '늘었습니다' : '줄었습니다'}`, 18) : ''}</div>`);
+server/bandits.js:437:      const pid = r.pids && r.pids.length ? r.pids.pop() : null;
+server/bandits.js:1281:    while (pids.length > want) despawnBody(pids.pop());
+server/bandits.js:1341:  while (over > 0 && pids.length) { if (_t1078Die(g, pids.pop(), why)) k++; over--; }
+server/bandits.js:1342:  while (over > 0 && walk.length) { if (_t1078Die(g, walk.pop().pid, why)) k++; over--; }
+server/bandits.js:1357:  if (!g) { while (pids.length) _t1078Out(pids.pop()); S.bodies.delete(gid); return; }
+server/bandits.js:1953:    const pid = order.length ? order.pop() : null, npc = recs.length ? recs.pop() : null;   // 몸 · 사람 기록 맨 뒤부터(몸과 기록은 짝이 없다 — `_t1079Break` 그 차례)
+server/villages.js:3721:    pop: (typeof e.pop === 'number' ? Math.round(e.pop) : (e.npcs ? e.npcs.length : null)),
+server/villages.js:13196:      const pid = loserDead.pop(); const p = players.get(pid); if (!p) continue;
+server/villages.js:13862:  while (e.npcs.length > n) e.npcs.pop();
+server/villages.js:14443:  if (vil.econ && Array.isArray(vil.econ.npcs)) vil.pop = vil.econ.npcs.length;
+server/villages.js:14719:        if (C.pops[cv.id] != null) cv.pop = C.pops[cv.id];
+server/villages.js:14978:      if (C.pops[cv.id] != null) cv.pop = C.pops[cv.id];
+server/villages.js:16812:    for (const r of done) console.log(`[${state.zoneId}] 🏘️ [${r.name}] 영토 백필: 생성 ${r.gen}셀 + 기존 실체 ${r.added}셀 = ${r.total}셀 · 논존닝 ${r.pot}셀 (pop ${r.pop}, ${r.ms}ms) — 생활층 기동`);
+server/villages.js:16873:  for (const v of out) { tN += v.pop; tAct += v.actN; }

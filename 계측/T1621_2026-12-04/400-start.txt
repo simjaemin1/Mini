@@ -1,0 +1,32 @@
+2026-12-04T11:40:43Z
+v22.23.4
+42433b429c4c1db7cee8a3a4662cd962d5cd5a8c
+807cff31f2b831b852a659cea47595f8d2ed128310b6099c0989ad79a5918b3d  server/villages.js
+8d030d4d8a5fe78fb54d46302d216f1764cdd89ee12ee431a9731b9e681ed6fb  server/zone.js
+3c19bcf38ba138834705b4930905eeb7206c23de1434d2048717f9eeaf7e6c61  server/bandits.js
+766b8207b4bf627dfd55dae90da7bfeeae7a8070de778363eebe7be911d2a496  server/war-snapshot-host.js
+10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61  server/village-site-rows.js
+401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81  server/zone-local-db.js
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.6G  95% /
+400000 100000
+17179869184
+usage_usec 37664561390
+user_usec 33606062743
+system_usec 4058498647
+nice_usec 15034518439
+nr_periods 437926
+nr_throttled 7056
+throttled_usec 273358711
+nr_bursts 0
+burst_usec 0
+    PID    PPID    PGID STAT %CPU     ELAPSED COMMAND
+  45596       1   45581 Z     2.9    19:31:33 [node] <defunct>
+  15373       1   15337 Z     2.7    20:02:37 [node] <defunct>
+  69742       1   69712 Z     0.2    04:37:06 [node] <defunct>
+  48633       1   48609 ZN    0.2    09:43:07 [node] <defunct>
+  48634       1   48609 ZN    0.2    09:43:07 [node] <defunct>
+  53762       1   53697 Z     0.1    09:08:26 [node] <defunct>
+  50356       1   49753 Z     0.0    09:22:41 [node] <defunct>
+  53705       1   53285 Z     0.0    09:09:05 [node] <defunct>
+    217     195     217 Ssl   0.0  1-20:33:01 /usr/local/bin/containerd --config /run/codex-docker/daemon/exec-BJ2QAK/docker/containerd/containerd.toml

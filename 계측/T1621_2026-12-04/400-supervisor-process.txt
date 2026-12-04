@@ -1,0 +1,2 @@
+    PID    PPID    PGID     SID STAT COMMAND
+  71919   71905   71919   71919 Ss   bash /workspace/Mini-T1531/계측/T1621_2026-12-04/400-supervisor.sh /workspace/Mini-T1531/계측/T1621_2026-12-04

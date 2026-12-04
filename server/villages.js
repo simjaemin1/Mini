@@ -3432,7 +3432,8 @@ function syncVillagePop(vil, maxDelta) {
   if (T822_BODY_SEED) _t822Rekey(vil, 0);   // ★[T833] 정리 뒤 명부 자리 열쇠(빠진 자리가 없으면 같은 값)
   _bxObserve(vil);   // ★[T590] econ 이 줄인 까닭(읽기만)
   const _t1041W = T1041_WAR_BODY && _t1041InWar(vil);   // ★[T1041 ⓑ] 끔이면 거짓(종전 두 줄 그대로)
-  const target = Math.min(vil.econ.npcs.length, _t1041W ? Infinity : NPC_CAP_PER_VILLAGE);
+  // [T1621] Publish the same current roster count used by body synchronization.
+  const target = Math.min(_t1608Recount(vil), _t1041W ? Infinity : NPC_CAP_PER_VILLAGE);
   if (_t1198On()) { _t1198Sync(vil, _t1041W ? Infinity : NPC_CAP_PER_VILLAGE); if (vil._bxQ && vil._bxQ.length) { for (const h of vil._bxQ) _bx.trimmed += h.n; vil._bxQ.length = 0; } _bxWarClear(vil); return; }   // ★[T1307] 전사 몫도 같이 버린다   // ★[T1198] 켬 = 명부 ↔ 몸 1:1(하루 상한 없음 · 위 머리글) · 남은 까닭은 버린다(종전 꼬리 줄과 같은 뜻)
   let delta = target - vil.npcPids.length;
   if (delta > 0) for (let i = 0; i < Math.min(delta, _t1041W ? Infinity : maxDelta); i++) spawnOneNpc(vil);
@@ -3718,7 +3719,7 @@ function villageQualityAt(px, py, maxDistPx) {
   return {
     name: best.name, dist: Math.round(bestD),
     clothQ: num(e._clothQ), weapQ: num(e._weapQ), cookQ: num(e._cookQ), toolQ: num(e._toolQ), bowQ: num(e._bowQ),
-    pop: (typeof e.pop === 'number' ? Math.round(e.pop) : (e.npcs ? e.npcs.length : null)),
+    pop: e.npcs ? e.npcs.length : null,
   };
 }
 // ═══ ★★[재민 확정 2026-08-02b] 철제 위세품 판매 — 플레이어 → 마을 ═══════════════
@@ -14442,6 +14443,7 @@ function tickPerf() {
 function _t1608Recount(vil) {
   if (vil.econ && Array.isArray(vil.econ.npcs)) vil.pop = vil.econ.npcs.length;
   if (vil._drySet instanceof Set) vil._dryN = vil._drySet.size;
+  return vil.pop;
 }
 function onGameTick(now) {
   if (!state.ready) return; // 플래그 off·비대상 존·init 실패 전부 여기서 차단
