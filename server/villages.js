@@ -8759,12 +8759,12 @@ function _t1471RelocVil(vil, moves) {
       const k0 = key(m.cx, m.cy);
       if (pick) {
         const k1 = key(pick[0], pick[1]); upd.run(pick[0], pick[1], m.id); occ.add(k1);
-        if (m.type === 'farmland' || m.type === 'dryfield') { vil._farmSet.delete(k0); vil._farmSet.add(k1); vil._potSet.delete(k1); if (m.type === 'dryfield') { vil._drySet.delete(k0); vil._drySet.add(k1); } }
+        if (m.type === 'farmland' || m.type === 'dryfield') { vil._farmSet.delete(k0); vil._farmSet.add(k1); vil._potSet.delete(k1); if (m.type === 'dryfield') { vil._drySet.delete(k0); vil._drySet.add(k1); } t1399Bump(vil); }
         bump(out.moved, m.type); _t1471Stat.movedRows++;
       } else {
         del.run(m.id);
-        if (m.type === 'farmland') { vil._farmSet.delete(k0); vil._farmN = Math.max(0, vil._farmN - 1); }
-        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = Math.max(0, vil._dryN - 1); }
+        if (m.type === 'farmland') { vil._farmSet.delete(k0); vil._farmN = Math.max(0, vil._farmN - 1); t1399Bump(vil); }
+        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = Math.max(0, vil._dryN - 1); t1399Bump(vil); }
         bump(out.dropped, m.type); _t1471Stat.droppedRows++;
       }
     }
@@ -17560,7 +17560,7 @@ function t1348Farm(npc, now) {
   if (npc._half && dFr >= SCH_HALF_R) return _t1365Half(vil, npc, bday, E);   // 반일 오후(★[T1365] 집에서 쉬는 몸이 그대로면 무동작)
   if (npc._lifeTask) return _z('F20');   // 진행 작업
   if (npc._fOutD !== bday) return (dFr > SCH_FARMW_R && _t1365Home(npc, '휴식')) ? 1 : _z('F29');   // 농부 출근 도장(창 안이면 쓰기 · ★[T1365] 창 밖 = 오늘 휴무 — 집에서 쉬는 몸이 그대로면 무동작)
-  if (vil._clearCrew < LIFE_CREW && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) return _z('F21');
+  if (vil._clearCrew < LIFE_CREW && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) { if (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day)) return _z('F21'); _hzX('t1560'); }   // ★[T1560] 켬 = 몸 문 그대로(밭일이 이기면 아래 밭 갈래 · 부르는 칸은 다른 몸이 바꾸는 값이라 표 없음)
   if (_hzOn && vil._clearCrew < LIFE_CREW && _t1399NeedFarm(vil) !== false) _hzX('clear');   // ★[T1399] 개간 수요 문이 열린 마을 — 밭이 모자란데 곳간 식량 문이 닫아 둔 것이면(식량이 줄면 열린다) 표 없음 · 밭이 넉넉하면 식량과 무관하게 닫힘(밭 · 명부는 도장)   // 개간 크루 문 · ★[T1365 ⓑ] 메모 켬 = 결정 문과 같은 자리에서 같은 메모를 읽고 쓴다(그 틱 마을 답 — 결정 문이 여기서 쓸 그 칸)
   if (E.T400_BUILD_ACT) { if (vil._site && vil._t400Crew && vil._t400Crew.indexOf(npc.pid) >= 0) return _t1365T400(vil, npc, now); }   // `_t400BodyStep` 이 참인 몸(★[T1365] 집 크루의 기다림 · 가는 중)
   else if (vil._site && vil._buildCrew < LIFE_CREW) return _z('F23');
@@ -19265,6 +19265,32 @@ function _lifeNeedClear(vil) {   // 랩 needLand 동형: 보즈럽 수요 게이
   const fert = (e.land && e.land.fertility != null) ? e.land.fertility : 0.55;
   return vil._farmSet.size < Math.ceil(e.npcs.length * _lifeVL().landNeedPer(fert, _landNeed()));
 }
+// ★★[T1560 2026-12-03 · T1547 회부 3 · 4 · 재민 판정 101 · 연속 원칙] **개간할 때 = 그 하루를 밭일에 쓰면 막는 것 ↔ 새 땅이 앞당겨 벌어 줄 것** — 손잡이 `T1560_CLEAR_WHEN`(끔 기본 · 끔 = 이 함수를 안 부른다).
+//   종전: 농부 몸은 일 고르기 맨 앞에서 개간부터 묻는다(개간 > 집터 > 밭일) — 밭이 가장 바쁜 봄에 개간 66 % · 밭이 안 부르는 겨울에 91 % 가 서 있다(보고/T1547).
+//   두 값을 같은 자(칸 한 해 소출 = 1)로 잰다 · 둘 다 "하루 미루면 잃는 것":
+//     밭일 v_f = (부르는 · 아무도 안 맡은 밭 칸 ÷ 마을 농부) ∧ 하루 처리 칸(`_lifeTasksPerFarmerDay`) × `L_QW`(늦은 하루가 칸 품질에서 깎는 몫 — `cropDayTick` 그 수)
+//     개간 v_c = 농부 하루 개간 칸(`LIFE_CLEAR_PDAY` · T1221 켬 = 1440 ÷ 칸 개간 분 — 몸 개간 진척 식 그대로) ÷ 한 해 날(달력 정본 `calendarOf().yearDays`)
+//   v_c > v_f 일 때만 개간 — 부르는 밭이 있는 봄 · 가을은 밭일이 이기고 부르는 칸이 없는 겨울(휴면 — `cropTaskOf` 0)은 저절로 개간 쪽이다. 문턱 0 · 박은 철 0 · 새 수 0.
+//   개간 수요 문(`_lifeNeedClear` — 목표 미달 · 곳간 식량 문)은 그대로 앞에 선다(이 카드는 "언제"만 바꾼다 · 식량 문은 회부).
+const T1560_CLEAR_WHEN = process.env.T1560_CLEAR_WHEN === '1';
+const _t1560M = new WeakMap(), _t1560Stat = { q: 0, clear: 0, field: 0 };
+function _t1560Vals(vil, now, day) {   // 같은 틱(같은 `now`)의 마을 답 하나 — 부르는 칸은 농부가 맡을 때마다 줄어 다음 몸의 답이 이어서 바뀐다(같은 틱 안에서는 맡김 수로 고친다)
+  let m = _t1560M.get(vil);
+  if (!m || m.now !== now) {
+    const fd = _farmDay(vil, day); let call = 0;
+    for (const k of vil._farmSet) if (!vil._cropClaim.has(k) && _cellTask(vil, k, fd) > 0) call++;
+    let yd = 0; try { yd = require('./events').calendarOf(fd).yearDays; } catch (e) {}
+    m = { now, call, claim0: vil._cropClaim.size, yd };
+    _t1560M.set(vil, m);
+  }
+  const e = vil.econ, F = Math.max(1, (e && e.counts && e.counts.farmer) || 0);
+  const call = Math.max(0, m.call - (vil._cropClaim.size - m.claim0));
+  const vF = Math.min(call / F, _lifeTasksPerFarmerDay()) * L_QW;
+  const cDay = _t1221On() ? 1440 / _t1221ClearS(vil) : LIFE_CLEAR_PDAY;
+  const vC = m.yd > 0 ? cDay / m.yd : 0;
+  return { vF, vC, call, F };
+}
+function _t1560Clear(vil, now, day) { _t1560Stat.q++; const v = _t1560Vals(vil, now, day); const c = v.vC > v.vF; if (c) _t1560Stat.clear++; else _t1560Stat.field++; return c; }
 function _lifeLiveFarmTile(vil, cx, cy, type) {   // 개간 완료 실체화: 영속 행 + 라이브 시각 타일(farmTilesInRect 규약 동형)
   vil._mCl = (vil._mCl || 0) + 1;   // ★[LIFE_* 튜닝 계측] 오늘 개간된 셀 수(실걸음·LOD 배치 공통 싱크)
   const rowid = state.db.insertVillageBuilding({ village_id: vil.dbId, type, cx, cy, floors: 0, data: null });
@@ -23971,7 +23997,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     if (dayFrac > SCH_FARMW_R && npc._fOutD !== bday) { if (_t1422Side(vil, npc, now, 'farmW')) return true; _lifeGoHome(npc, '휴식'); return true; }
     npc._fOutD = bday;   // 창 안 진입 — 오늘 출근 도장(창 지나도 계속 근무)
   }
-  if (isFarmer && vil._clearCrew < LIFE_CREW && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) {   // ★[T1294 ⓑ 켬] 같은 틱(같은 `now`)의 마을 답 하나
+  if (isFarmer && vil._clearCrew < LIFE_CREW && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day))) {   // ★[T1294 ⓑ 켬] 같은 틱(같은 `now`)의 마을 답 하나 · ★[T1560] 켬 = 그 하루의 밭일 값보다 새 땅 값이 클 때만
     const fr = _lifeFrontier(vil); let best = null, bd = 1e9;
     for (const c2 of fr) { const k = c2.cx + ',' + c2.cy; if (vil._claim.has(k) || vil._farmSet.has(k)) continue; const dx = c2.cx * SZ + 16 - npc.x, dy = c2.cy * SZ + 16 - npc.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = c2; } }
     if (best) { vil._claim.add(best.cx + ',' + best.cy); vil._clearCrew++; t1399Bump(vil); npc._lifeTask = { k: 'clear', cx: best.cx, cy: best.cy, f: best.f, px: best.cx * SZ + SZ / 2, py: best.cy * SZ + SZ / 2, prog: 0 }; npc._workT = now;
@@ -26071,6 +26097,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     vbFootprint: (t, cx, cy) => _vbFootprint(t, cx, cy) },   // ★[T315] 발자국 정본(순수) — 간격 유도 ⓐ항이 발자국을 덮나 하네스가 직접 본다
   LAND_SCAN_R,   // ★[T135] 부존 스캔 반경 — 나무 층이 생활권 숲 셀 수를 유도할 때 읽는다(사본 0)
   __labProbe: {
+    _t1560Probe: { vals: (vil, now, day) => _t1560Vals(vil, now, day), clear: (vil, now, day) => _t1560Clear(vil, now, day), stat: _t1560Stat, get ON() { return T1560_CLEAR_WHEN; }, get L_QW() { return L_QW; } },   // ★[T1560] 하네스 — 그 함수를 그대로 부른다(사본 0)
     // ★[T1468] 랩 땅 굽기 — 같은 규약(최소 주입구 하나 · 정본 고르기 함수를 그대로 부른다 · 굽기가 후보 · 점수 · 막힘 규칙을 다시 적으면 그게 사본이다)
     _t1468Probe: { use: (o) => { const k = { ta: state.ta, villages: state.villages }; if (o) { if ('ta' in o) state.ta = o.ta; if ('villages' in o) state.villages = o.villages; } return k; },
       pick: (vil, target) => _terrPick(vil, target), growCore: (vil) => _terrGrowCore(vil), get GROW_MAX() { return TERR_GROW_MAX_PER_DAY; } },   // `growCore` = 서버 넓히기 하루(하네스 ④ — 고르기가 같은 함수인지 맞댄다)

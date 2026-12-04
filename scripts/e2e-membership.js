@@ -208,9 +208,8 @@ async function waitHttp(url, tries = 900) {
   // ── ⑦ 자명 통과 방지 — 소속 전에도 곳간은 안 열린다(촌장 문) ────────────────────────
   {
     const before = await inv();
-    await clearNotices();
-    await say('/인출');
-    const n = await notices();
+    let n = [];
+    for (let i = 0; i < 6 && !n.some((t) => NPC_NO.test(t)); i++) { await clearNotices(); await say('/인출'); n = await notices(); }   // ④(아래)와 같은 되풀이 — 도착 직후 첫 `/인출` 은 근접 브리핑보다 앞서면 "마을에서 너무 멉니다"가 먼저 온다
     ok(n.some((t) => NPC_NO.test(t)), `⑦ 곳간은 촌장만 — \`/인출\` 이 거절된다(NPC 마을 = 사람 촌장 없음)`, JSON.stringify(n.filter((t) => /사람이 열지 않습니다|촌장만|마을에서 너무 멉니다/.test(t)).slice(-1)));
     const after = await inv();
     ok((after.food | 0) === (before.food | 0), `⑦b 거절이 말뿐이 아니다 — 곡식이 안 들어왔다`, `food ${before.food | 0} → ${after.food | 0}`);

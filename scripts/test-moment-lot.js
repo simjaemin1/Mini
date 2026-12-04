@@ -810,7 +810,9 @@ say('\n⑪ [T748] 배선 — 켬일 때만 닿는 줄 · 끄면 안 꽂는다(�
     && (E2.match(/if \(_LOTH && _LOTH\.xzIn && r\.lots\) _LOTH\.xzIn\(c, r\.lots\);/g) || []).length === 2,
     '⑨⑦ 존 경계 — 기록 둘(\'arrive\' · \'return\')에 짐 레코드 · 받는 둘이 다시 싣는다(끄면 칸이 안 선다)');
   ok(/const _d = _G \? _G\.doorOpen\(vil\.econ\) : false;\s*\n\s+const g = _lifeEcon\(\)\.forageToGranary\(vil\.econ, k, u\) \|\| 0;\s*\n\s+if \(_d\) _G\.doorShut\(vil\.econ, k, _G\.handRecs\(npc, h, g\)\);/.test(VS)
-    && /const _d = _G \? _G\.doorOpen\(vil\.econ\) : false;\s*\n\s+const g = _lifeEcon\(\)\.forageToGranary\(vil\.econ, it, u\) \|\| 0;\s*\n\s+if \(_d\) _G\.doorShut\(vil\.econ, it, _G\.pockTake\(vil\.econ, '_t544Pack', h, g\)\);/.test(VS)
+    // ★[T1528 · land1099 · T1591] 몸 먼저 켬 갈래가 짐 줄의 넘기는 몫을 `_bodyFirstOffer(vil,'forager',u)` 로 감쌌다(끔 = u 그대로 · 뜻 같음: 앞에서 열고 · 입구 한 줄 · 뒤에서 손 레코드로 닫는다) — 글자 자를 그 줄에 맞춘다.
+    // T1528 · land1099 · T1591
+    && /const _d = _G \? _G\.doorOpen\(vil\.econ\) : false;\s*\n\s+const g = _lifeEcon\(\)\.forageToGranary\(vil\.econ, it, _bodyFirstOffer\(vil, 'forager', u\)\) \|\| 0;\s*\n\s+if \(_d\) _G\.doorShut\(vil\.econ, it, _G\.pockTake\(vil\.econ, '_t544Pack', h, g\)\);/.test(VS)
     // ★[T1203 2026-11-07] 어부 입구 줄은 물고기 어종별(T1192 · physical-supply)에서 고른 종마다 손 레코드를 짓는 꼴로 바뀌었다(받은 몫이 0 이면 레코드 0) — 글자 자를 그 줄에 맞춘다(뜻 같음: 앞에서 열고 · 입구 한 줄 · 뒤에서 손 레코드로 닫는다).
     && /const _G = _t748Gran\(vil\), _d = _G \? _G\.doorOpen\(vil\.econ\) : false;[^\n]*\n\s+const got = _lifeEcon\(\)\.fishToGranary\(vil\.econ, take\) \|\| 0;\s*\n\s+if \(_d\) \{ const records = \[\]; if \(got > 0\) for \(const h of selected\) records\.push\(\.\.\._G\.handRecs\(npc,h\.id,h\.n,h\.per\)\); _G\.doorShut\(vil\.econ,'fish',records\); \}/.test(VS),
     '⑨①② 곳간 입구 줄은 글자 그대로 — 그 앞에서 문을 열고 뒤에서 받은 몫만큼 손 레코드로 닫는다');

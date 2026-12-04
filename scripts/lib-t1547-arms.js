@@ -19,6 +19,10 @@ const SNIP_V = `
 ;(function(){ var H = global.__T1547; if (!H) return; try {
   var b1 = _lifeAct; _lifeAct = function(npc, s){ try { if (npc && npc.simJob === 'farmer') H.lab(npc, s); } catch (e) { H.err(e); } return b1.apply(this, arguments); };
   var b2 = _lifeNextFarmCell; _lifeNextFarmCell = function(vil, npc, day){ var r = b2.apply(this, arguments); try { H.cell(npc, r); } catch (e) { H.err(e); } return r; };
+  if (typeof _t1560Clear === 'function') { var c1 = _t1560Clear; _t1560Clear = function(){ var r = c1.apply(this, arguments); try { H.t1560(r); } catch (e) { H.err(e); } return r; }; }   // [T1560] 개간 ↔ 밭일 고른 횟수(달별)
+  H.foodGate = function(e){ return _lifeEcon().t1260FoodOf(e) > e.npcs.length * 120; };
+  var n1 = _lifeNeedClear; _lifeNeedClear = function(vil){ var r = n1.apply(this, arguments); try { H.need(vil, r); } catch (e) { H.err(e); } return r; };   // [T1560] 개간 수요 문 — 거짓의 까닭(곳간 식량 문 · 목표 채움)
+  if (typeof _lifeLiveFarmTile === 'function') { var l1 = _lifeLiveFarmTile; _lifeLiveFarmTile = function(){ try { H.cleared(); } catch (e) { H.err(e); } return l1.apply(this, arguments); }; }   // [T1560] 개간 완료 칸
   var b3 = _lifeDoTask; _lifeDoTask = function(vil, npc, k, day){ var r = b3.apply(this, arguments); try { if (npc && r) H.did(npc); } catch (e) { H.err(e); } return r; };
 } catch (e) { H.err(e); } })();
 `;
@@ -43,6 +47,16 @@ const H = global.__T1547 = { days: DAYS, err: (e) => { rec.err = rec.err || Stri
 let cur = -1;
 const fb = new Map();
 const F = (npc) => { let b = fb.get(npc.pid); if (!b || b.day !== cur) { b = { day: cur, lab: {}, nul: 0, cal: 0, work: 0 }; fb.set(npc.pid, b); } return b; };
+const MO = () => { let m = 0; try { m = Crops.monthOf(cur) || 0; } catch (e) {} return m; };
+const T60 = rec.t1560 = { pick: {}, need: {}, cleared: {} }, seenN = new Map();
+H.t1560 = (r) => { const m = MO(), o = T60.pick[m] || (T60.pick[m] = { clear: 0, field: 0 }); if (r) o.clear++; else o.field++; };
+H.cleared = () => { const m = MO(); T60.cleared[m] = (T60.cleared[m] || 0) + 1; };
+H.need = (vil, r) => {   // 마을-날 하나에 첫 물음만 · 농부 수로 무게(= 농부-날) · 까닭: yes / food(곳간 식량 문) / target(목표 채움)
+  const k = vil.dbId; if (seenN.get(k) === cur) return; seenN.set(k, cur);
+  const m = MO(), o = T60.need[m] || (T60.need[m] = { yes: 0, food: 0, target: 0 }), F = (vil.econ && vil.econ.counts && vil.econ.counts.farmer) || 0;
+  let why = 'yes'; if (!r) { let fd = false; try { const E = vil.econ; fd = !!(E && E.npcs && global.__T1547.foodGate && global.__T1547.foodGate(E)); } catch (e) {} why = fd ? 'food' : 'target'; }
+  o[why] += F;
+};
 H.lab = (npc, s) => { const b = F(npc); b.lab[s] = 1; };
 H.cell = (npc, r) => { if (!npc || npc.simJob !== 'farmer') return; const b = F(npc); if (r) b.cal++; else b.nul++; };
 H.did = (npc) => { if (npc.simJob === 'farmer') F(npc).work++; };

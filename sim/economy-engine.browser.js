@@ -13774,6 +13774,7 @@ function totalFoodProductionEquivalent(prod, v) {
 
 // 인구 동역학
 const POP_GROWTH_RATE = 0.04;             // r — 일일. ★초반 폭발성장(빈 땅 정착): N≪K일 때 ~4%/일(배가 ~18일)
+const HEALTH_POP_W = 0.4;                 // 건강 → 인구 가중(인구 단계 `_healthTerm` = (건강 − 0.5) × 이 수 × N × r) — ★[T1518 덧붙임 둘] 이름만 올림(값 · 자리 그대로) · 땔감 맞바꿈 ρ 가 같은 수를 읽는다
 const POP_MAX_DELTA_PCT = 0.06;           // 일일 변화 상한 (초반 빠른 성장 허용)
 const LOGISTIC_THETA = 4;                 // ★θ-로지스틱: dP=r·N·(1−(N/K)^θ). θ>1이라 K의 ~80%까지 빠르다가 급감(사용자 요청 곡선)
 // ★K_MAX_VILLAGE(110 하드 천장) 폐지 — 인구 상한은 아래 세 자연 메커니즘의 min에서 창발:
@@ -17271,12 +17272,19 @@ function assignableJobs(v) {
 //      `opportunityCost`(빼낼 사람 — 땔감이 모자란 마을의 나무꾼은 덜 빠진다) · `_ratCandsOf`(평시 후보) · `_needValueOf`(전환 보류 문).
 //   ④ 기근 블록(`pickDeficitJob_rational` — 식량 30일치 밑)의 후보(식량 넷 — 하루 산출 = 먹이는 사람-날)에 나무꾼을 같은 단위로 얹는다:
 //      나무꾼 하루 통나무(`JOBS.lumberjack.base` × 땅 숲 — `_needValueOf` 표의 그 값) × ② × 식량 하루치 = 덥히는 사람-날. 값이 큰 쪽을 고른다(종전 정렬 그대로).
-//   새 수 0 — f · d · 0.9 · 0.3 · 식량 하루치는 다 있던 값이다. "덥힌 하루 = 먹인 하루" 맞바꿈 비 1 은 회부(재민).
+//   새 수 0 — f · d · 0.9 · 0.3 · 식량 하루치는 다 있던 값이다. "덥힌 하루 = 먹인 하루" 맞바꿈 비 1 은 덧붙임 둘(12-01 PM)이 ρ(아래 — 실제로 치르는 값)로 갈음했다.
 const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && process.env.T1518_FUEL_COLD === '1');
 function t1518HearthF(v) { const f = v && v._fuelCov; return (typeof f === 'number' && f >= 0) ? Math.min(1, f) : 1; }   // 화덕 세기(칸 없으면 1 = 모자람 0)
 function t1518FuelPC(v) { return _firewoodPC() * (1 + FUEL_COLD_W * ((v && v._coldStress) || 0)); }   // 오늘 한 사람 땔감(연료 단계 1인 몫)
 function t1518FuelPerWood(v) { const d = t1518FuelPC(v); return d > 0 ? (1 - t1518HearthF(v)) / d : 0; }   // ② 통나무 한 단의 땔감 몫(사람-날)
-function t1518WoodW(v, w) { return w('wood') + w('food') * DAILY_FOOD_CONSUMPTION * t1518FuelPerWood(v); }   // ③ 나무꾼 저울의 통나무 값
+// ★★[T1518 덧붙임 둘 · 12-01 PM · 회부 2] 맞바꿈 = 마을이 **실제로 치르는 값**(새 수 0 · 종전 "덥힌 하루 = 먹인 하루" 비 1 을 걷음):
+//   · 땔감이 모자란 사람-날 하나 = 건강 −`FUEL_HEALTH_W`(133 줄) → 인구 −`FUEL_HEALTH_W` × `HEALTH_POP_W` × `POP_GROWTH_RATE` 명(인구 단계 건강 항 그 식 · 한 사람 몫)
+//   · 굶는 사람-날 하나 = 식량 빚 하루 → 죽음 1 ÷ 죽기까지 날(`t1197DieDays()` — T1074 빚 · T1148 꼴 · 끔 = `FD_DEATH_DAYS` 14) 명
+//   ⇒ 덥힌 사람-날 하나 = ρ 먹인 사람-날 · ρ = `FUEL_HEALTH_W` × `HEALTH_POP_W` × `POP_GROWTH_RATE` × 죽기까지 날(= 0.4 × 0.4 × 0.04 × 14 ≈ 0.09 — 굶는 마을에선 먹을 것이 이긴다 · 재민 10-21).
+//   ρ 는 상수의 곱이라 이어진다(문턱 0) · 통나무 몫 ②(φ)와 곱해 ③ 저울 셋 · ④ 기근 블록이 같은 함수를 읽는다.
+function t1518Rho() { return FUEL_HEALTH_W * HEALTH_POP_W * POP_GROWTH_RATE * t1197DieDays(); }   // 덥힌 사람-날 하나 = 먹인 사람-날 ρ
+function t1518WarmFood(v) { return t1518FuelPerWood(v) * t1518Rho(); }   // 통나무 한 단의 땔감 몫을 먹인 사람-날로(② × ρ)
+function t1518WoodW(v, w) { return w('wood') + w('food') * DAILY_FOOD_CONSUMPTION * t1518WarmFood(v); }   // ③ 나무꾼 저울의 통나무 값
 // NPC 기회비용 — ★시장가치(한계생산 × 그림자가격). 픽커 한계가치와 *동일 척도*라
 //   switch-in(부족직)·switch-out(잉여직)이 대칭(Lewis 노동이동). 글럿(가격폭락) 재화
 //   생산자(예: 도구 과잉 마을의 대장장이 → 도구가격↓)는 가치가 낮아 1순위로 차출됨.
@@ -19179,7 +19187,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     // happiness: 0.5 기준. >0.5 보너스, <0.5 페널티 (불행 → 이주·자살 등)
     _happyTerm = (stats.happiness - 0.5) * 0.6 * _homeN * POP_GROWTH_RATE;
     // health: 0.5 기준 (질병·약초 부족)
-    _healthTerm = (stats.health - 0.5) * 0.4 * _homeN * POP_GROWTH_RATE;
+    _healthTerm = (stats.health - 0.5) * HEALTH_POP_W * _homeN * POP_GROWTH_RATE;
     // ★위신재(사치)→인구 보너스 — prestige는 순보너스(0 기준, 있으면 +). 사치 수입을 정당화 = 진짜 수요 근거.
     _prestigeTerm = Math.min(PRESTIGE_MOD_CAP, (stats.prestige || 0) * PRESTIGE_GROWTH_W) * _homeN * POP_GROWTH_RATE;
     if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && _happyTerm < 0) {   // ★[T1075 ④] 불행은 죽이지 않는다 — 출생을 먼저 깎고 남는 몫은 이탈 압력
@@ -20512,7 +20520,7 @@ function pickDeficitJob_rational(v, world) {
     }
     if (T1452_AHEAD && (!T1452_AT || T1452_AT.famine)) { const _A = t1452Read(v); if (_A && _A.emerg) { const _i = foodOpts.findIndex((o) => o[0] === 'farmer'); if (_i >= 0) foodOpts.splice(_i, 1); } }   // ★[T1452] 비상(지금 심어도 골 앞에 못 거둔다) = 밭 일을 뺀다 — 기근 문이 장부를 읽는 판만(재는 팔 `T1452_AT` 에 famine 이 없으면 이 블록은 (가) 그대로) · 끔 = 무동작
     if (T1518_FUEL_COLD && hasSlot(v, 'lumberjack', cap, counts) && !(T325_WOOD_ACT && v._t325Cells === 0))   // ★[T1518 ④] 켬 = 나무꾼도 같은 단위(덥히는 사람-날 × 식량 하루치)로 후보에 — 벨 나무 조건은 T1148 · T1283 문 그대로
-      foodOpts.push(['lumberjack', JOBS.lumberjack.base * (v.land.wood || 0) * t1518FuelPerWood(v) * DAILY_FOOD_CONSUMPTION]);
+      foodOpts.push(['lumberjack', JOBS.lumberjack.base * (v.land.wood || 0) * t1518WarmFood(v) * DAILY_FOOD_CONSUMPTION]);   // ★[T1518 덧붙임 둘] 먹인 사람-날로 견줌(② × ρ)
     foodOpts.sort((a, b) => b[1] - a[1]);
     if (foodOpts.length > 0) return foodOpts[0][0];
   }
@@ -21583,7 +21591,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1075_HAPPY_EQ, HAPPY_EQ_HALF_DAYS,
   T1205_HAPPY, T1205_E_MIN, T1205_E_MAX, T1205_DEF, t1205Par, t1205Terr, t1205Burden, t1205Ev, t1205Step, t1205NeedOut, T1405_BIRTH, T1405_RECV, t1405BirthCap, t1405BirthH, t1405RecvOk,   // ★[T1405] 떠남 드물게 — 손잡이 둘 · 출생 곡선 · 받는 쪽 문(호스트 · 하네스가 같은 함수를 부른다)   // ★[T1205] 행복 식 다시 — 하네스 · 호스트 · war-core 가 같은 함수를 읽는다
   T1134_HAPPY_TARGET, T1134_EMIG_H, T1134_C_DEFAULT, t1134C, t1134Half, t1134Step,   // ★[T1134] 목표 행복 — 하네스 · 호스트가 같은 함수를 읽는다   // ★[T1075] 행복 평형 손잡이 · 반감기(평형 함수는 `sim/equilibrium.js` 하나 — T1076 과 같이 쓴다)
-  T1518_FUEL_COLD, t1518HearthF, t1518FuelPC, t1518FuelPerWood, t1518WoodW, _pickDeficitJobRationalForTest: pickDeficitJob_rational,   // ★[T1518] 화덕 세기 · 통나무 땔감 몫 · 나무꾼 저울 — 서버 집 안 몸 · 하네스가 같은 함수를 읽는다(사본 0)
+  T1518_FUEL_COLD, t1518HearthF, t1518FuelPC, t1518FuelPerWood, t1518WoodW, t1518Rho, t1518WarmFood, _pickDeficitJobRationalForTest: pickDeficitJob_rational,   // ★[T1518] 화덕 세기 · 통나무 땔감 몫 · 나무꾼 저울 — 서버 집 안 몸 · 하네스가 같은 함수를 읽는다(사본 0)
   foodDebtOf, T1074_FOOD_DEBT,   // ★[T1074] 식량 빚 읽는 함수 하나(T1075 가 읽는다)
   T1217_MARGIN, t1217HappyMu, t1217IdleFrac, LEISURE_HAPPY_W,   // ★[T1217] 한 시간 값 ↔ 쉰 값 — 물건 한 단위의 행복 기울기 · 여가 몫 밑변 · 여가 무게(v2 · 서버 · 하네스가 같은 함수를 읽는다)
   T1206_NAT_DEATH, T1206_SILER, T1206_GRAVE, t1206Hazard, t1206DayP, t1206Bury, t1206Day, t1206Expected, _t1206IsLux,   // ★[T1206] 자연사 · 출생 다시 맞춤 · 부장 — 하네스 · 관찰기
