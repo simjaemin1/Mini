@@ -2,6 +2,7 @@
 // (@regress 없음 — 러너 밖 · T1614 할 일 3 잰 수 · 제품을 읽기만)
 // 오늘 기후 · 시드(기본 1020 = WEATHER_SEED 자리) · 날 1..1095 — 적설 일수 · 가장 깊음 · 하루 넘긴 눈 · 서리 아침. 새 수 0.
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] 린트 ⑯d — 존을 띄우지 않지만(제품을 읽기만) server 모듈을 부르는 파일의 머리 줄
 const fs = require('fs'), path = require('path');
 const R = (p) => path.join(__dirname, '..', p);
 const SEED = +(process.argv[2] || 1020);
