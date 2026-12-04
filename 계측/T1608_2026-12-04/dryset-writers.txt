@@ -1,0 +1,15 @@
+1877:        const ok = t.k === 'clear' ? !!(vil._terrSet && vil._terrSet.has(key) && !(vil._farmSet && vil._farmSet.has(key)) && !(vil._drySet && vil._drySet.has(key)))
+8808:        if (m.type === 'farmland' || m.type === 'dryfield') { vil._farmSet.delete(k0); vil._farmSet.add(k1); vil._potSet.delete(k1); if (m.type === 'dryfield') { vil._drySet.delete(k0); vil._drySet.add(k1); } t1399Bump(vil); }
+8813:        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = Math.max(0, vil._dryN - 1); t1399Bump(vil); }
+11727:          else { dryN++; farmSet.add(cx + ',' + cy); drySet.add(cx + ',' + cy); }
+11738:        else if (b.type === 'dryfield') { dryN++; farmSet.add(b.cx + ',' + b.cy); drySet.add(b.cx + ',' + b.cy); }   // ★[생활 층 100% ③] 밭 셀 구분(논=물대기 대상, 밭=아님 — 랩 field 동형)
+15463:  const d = vil._drySet ? vil._drySet.size : 0;
+17248:  if (vil._farmSet && vil._farmSet.size) { const nD = vil._drySet ? [...vil._farmSet].filter((k) => vil._drySet.has(k)).length : 0; if (nD > 0) flds.push('밭'); if (vil._farmSet.size - nD > 0) flds.push('논'); }
+17277:  if (vil._farmSet && vil._farmSet.size) { const nD = vil._drySet ? [...vil._farmSet].filter((k) => vil._drySet.has(k)).length : 0; if (nD > 0) flds.push('밭'); if (vil._farmSet.size - nD > 0) flds.push('논'); }
+17904:  const nD = vil._drySet ? [...vil._farmSet].filter((k) => vil._drySet.has(k)).length : 0, nN = vil._farmSet.size - nD;
+18010:    for (const k of vil._farmSet || []) if ((!vil._terrSet || vil._terrSet.has(k)) && (vil._drySet && vil._drySet.has(k) ? '밭' : '논') === fld) n++;
+18113://     ⓒ 하루 틱(`cropDayTick` — 병충해 · 품질 — 마을 칸 전부) ⓓ 밭 칸이 는다(개간 `_farmSet.add` · `_drySet.add` — 늘기만 한다)
+18138:  if (M && M.day === day && M.seed === seed && M.crop === vil._crop && M.farm === fs && M.dry === vil._drySet && M.n === fs.size) return M;
+19385:  if (type === 'dryfield' && vil._drySet) vil._drySet.add(cx + ',' + cy);   // ★[생활 층 100% ③] 밭 구분 유지(작물 상태머신 field 판정)
+26322:        for (const f of (L.dryfield || [])) { farmSet.add(f.cx + ',' + f.cy); drySet.add(f.cx + ',' + f.cy); }
+26381:        for (const f of (L.dryfield || [])) { farmSet.add(f.cx + ',' + f.cy); drySet.add(f.cx + ',' + f.cy); }

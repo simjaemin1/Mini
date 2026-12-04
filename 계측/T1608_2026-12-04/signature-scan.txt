@@ -1,0 +1,16 @@
+scripts/test-bandit-body.js
+scripts/test-bandit-all.js
+scripts/test-body-exit.js
+scripts/test-bandit-walk.js
+scripts/test-bandit-camp.js
+scripts/test-cand-walk.js
+scripts/test-body-seed-restart.js
+scripts/test-t1197-meal-body.js
+scripts/test-t1198-birth-body.js
+scripts/test-t1226-job-flex.js
+scripts/test-t1404-bandit-live.js
+scripts/test-t1469-den-move.js
+scripts/test-t1315-war-corpse.js
+scripts/test-t1587-midday-resume.js
+scripts/test-t1087-crew-cap.js
+scripts/test-t1460-den-land.js

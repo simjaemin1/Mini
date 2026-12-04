@@ -1,0 +1,627 @@
+{
+  "skips": [
+    {
+      "id": 35,
+      "name": "어촌16",
+      "saved": [
+        "p273",
+        "p274",
+        "p275",
+        "p276",
+        "p277",
+        "p278",
+        "p279",
+        "p280",
+        "p556",
+        "p949",
+        "p1045",
+        "p1500",
+        "p1799",
+        "p162",
+        "p161",
+        "p3045",
+        "p3174"
+      ],
+      "sorted": [
+        "p161",
+        "p162",
+        "p273",
+        "p274",
+        "p275",
+        "p276",
+        "p277",
+        "p278",
+        "p279",
+        "p280",
+        "p556",
+        "p949",
+        "p1045",
+        "p1500",
+        "p1799",
+        "p3045",
+        "p3174"
+      ],
+      "skips": [
+        {
+          "v": 35,
+          "i": 14,
+          "len": 0,
+          "cap": 17,
+          "econN": 17,
+          "pid": "p161",
+          "row": {
+            "simJob": "fisher",
+            "x": 5351.575837481985,
+            "y": 17984.61828591736,
+            "hp": 100,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "berry": 0,
+              "fiber": 0,
+              "meat_raw": 0,
+              "hide": 0,
+              "seed_berry": 2
+            },
+            "_sh": 4158007742,
+            "$all": {
+              "playerId": "npc_hanbando_161_cmw7",
+              "name": "아라",
+              "color": "#9ad8a0",
+              "vx": -48.29167425626459,
+              "vy": -41.99897852956463,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "berry": 0,
+                "fiber": 0,
+                "meat_raw": 0,
+                "hide": 0,
+                "seed_berry": 2
+              },
+              "tools": {},
+              "equipped": null,
+              "equipment": [],
+              "equipSlots": {},
+              "craftSkill": {},
+              "hp": 100,
+              "maxHp": 100,
+              "hunger": 100,
+              "thirst": 100,
+              "vp": 0,
+              "tribeId": "simvil_21",
+              "tribeName": "농촌4",
+              "pvpEnabled": false,
+              "isNpc": true,
+              "behavior": "wander",
+              "targetX": 3088,
+              "targetY": 16016,
+              "nextDecisionAt": {
+                "$t": 395.65625
+              },
+              "lastAttackAt": 0,
+              "lastDamagedAt": 0,
+              "handingOff": false,
+              "lastSeen": {
+                "$t": -11238.305908203125
+              },
+              "path": [
+                {
+                  "x": 3088,
+                  "y": 16016
+                }
+              ],
+              "pathIndex": 0,
+              "_pathFor": "3088_16016",
+              "_pathAt": {
+                "$t": -804.998046875
+              },
+              "_t670Tk": "3088_16016",
+              "_t670TkX": 3088,
+              "_t670TkY": 16016,
+              "_t791P": {
+                "$same": "path"
+              },
+              "_t791Pn": 1,
+              "_t791Px": 3088,
+              "_t791Py": 16016,
+              "_stuckPos": {
+                "x": 5377.33139708532,
+                "y": 18007.017741133142,
+                "at": {
+                  "$t": -504.998779296875
+                }
+              },
+              "_stuckN": 0,
+              "_t540StepAt": {
+                "$t": -504.998779296875
+              },
+              "simLonOff": -0.07344454936522926,
+              "gatherTarget": null,
+              "npcJob": null,
+              "npcHomeX": 3088,
+              "npcHomeY": 16112,
+              "npcBedX": 3088,
+              "npcBedY": 16016,
+              "_lifeAct": "귀가",
+              "_lifeActAt": {
+                "$t": -704.998291015625
+              },
+              "_huntSpd": 0,
+              "myClaim": null,
+              "simVillageId": 35,
+              "simJob": "fisher",
+              "npcWorkX": 2603.573630011172,
+              "npcWorkY": 16176.85893885249,
+              "_dOff": 0.02070210631895687,
+              "_huntOn": 0,
+              "_rdK": 1229823,
+              "_rdMul": 1,
+              "_sh": 4158007742,
+              "_simCloth": "hemp",
+              "_stCx": 167,
+              "_stCy": 562,
+              "_stMul": 1,
+              "_t540DecAt": {
+                "$t": -704.998291015625
+              },
+              "_workT": null,
+              "_wornAt": {
+                "$t": -2504.993896484375
+              },
+              "_esk": {
+                "$npc": "nv86.11"
+              },
+              "_muster": false,
+              "_muType": null,
+              "simWar": false,
+              "_bcmd": false,
+              "_brout": false,
+              "simCaptive": 1
+            },
+            "$at": 1767225611238.306,
+            "$p": "p161"
+          }
+        },
+        {
+          "v": 35,
+          "i": 13,
+          "len": 0,
+          "cap": 17,
+          "econN": 17,
+          "pid": "p162",
+          "row": {
+            "simJob": "farmer",
+            "x": 5497.713134696361,
+            "y": 18043.55561612801,
+            "hp": 100,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "berry": 0,
+              "fiber": 0,
+              "meat_raw": 0,
+              "hide": 0,
+              "seed_berry": 2
+            },
+            "_sh": 4158007741,
+            "$all": {
+              "playerId": "npc_hanbando_162_nfoc",
+              "name": "루나",
+              "color": "#c080d8",
+              "vx": -54.821974622091254,
+              "vy": -33.02349313041828,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "berry": 0,
+                "fiber": 0,
+                "meat_raw": 0,
+                "hide": 0,
+                "seed_berry": 2
+              },
+              "tools": {},
+              "equipped": null,
+              "equipment": [],
+              "equipSlots": {},
+              "craftSkill": {},
+              "hp": 100,
+              "maxHp": 100,
+              "hunger": 100,
+              "thirst": 100,
+              "vp": 0,
+              "tribeId": "simvil_21",
+              "tribeName": "농촌4",
+              "pvpEnabled": false,
+              "isNpc": true,
+              "behavior": "wander",
+              "targetX": 3088,
+              "targetY": 16592,
+              "nextDecisionAt": {
+                "$t": 398.5546875
+              },
+              "lastAttackAt": 0,
+              "lastDamagedAt": 0,
+              "handingOff": false,
+              "lastSeen": {
+                "$t": -11238.305908203125
+              },
+              "path": [
+                {
+                  "x": 3088,
+                  "y": 16592
+                }
+              ],
+              "pathIndex": 0,
+              "_pathFor": "3088_16592",
+              "_pathAt": {
+                "$t": -804.998046875
+              },
+              "_t670Tk": "3088_16592",
+              "_t670TkX": 3088,
+              "_t670TkY": 16592,
+              "_t791P": {
+                "$same": "path"
+              },
+              "_t791Pn": 1,
+              "_t791Px": 3088,
+              "_t791Py": 16592,
+              "_stuckPos": {
+                "x": 5517.814525391123,
+                "y": 18055.66423027585,
+                "at": {
+                  "$t": -304.999267578125
+                }
+              },
+              "_stuckN": 0,
+              "_t540StepAt": {
+                "$t": -304.999267578125
+              },
+              "simLonOff": -0.07344454936522926,
+              "gatherTarget": null,
+              "npcJob": null,
+              "npcHomeX": 3088,
+              "npcHomeY": 16688,
+              "npcBedX": 3088,
+              "npcBedY": 16592,
+              "_lifeAct": "귀가",
+              "_lifeActAt": {
+                "$t": -304.999267578125
+              },
+              "_huntSpd": 0,
+              "myClaim": null,
+              "simVillageId": 35,
+              "simJob": "farmer",
+              "npcWorkX": 2897.8417831816505,
+              "npcWorkY": 16581.015534818354,
+              "_dOff": 0.020732196589769308,
+              "_huntOn": 0,
+              "_rdK": 1232015,
+              "_rdMul": 1.1,
+              "_sh": 4158007741,
+              "_simCloth": "hemp",
+              "_stCx": 171,
+              "_stCy": 563,
+              "_stMul": 1,
+              "_t540DecAt": {
+                "$t": -304.999267578125
+              },
+              "_workT": null,
+              "_wornAt": {
+                "$t": -2504.993896484375
+              },
+              "_esk": {
+                "$npc": "nv86.10"
+              },
+              "_muster": false,
+              "_muType": null,
+              "simWar": false,
+              "_bcmd": false,
+              "_brout": false,
+              "simCaptive": 1
+            },
+            "$at": 1767225611238.306,
+            "$p": "p162"
+          }
+        },
+        {
+          "v": 35,
+          "i": 15,
+          "len": 13,
+          "cap": 17,
+          "econN": 17,
+          "pid": "p3045",
+          "row": {
+            "simJob": "forager",
+            "x": 7242.756591793979,
+            "y": 18754.396691282513,
+            "hp": 100,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "berry": 0,
+              "fiber": 0,
+              "meat_raw": 0,
+              "hide": 0,
+              "seed_berry": 2
+            },
+            "_sh": 4158007743,
+            "$all": {
+              "playerId": "npc_hanbando_3045_slme",
+              "name": "아라",
+              "color": "#80d8c0",
+              "vx": 42.41561740093128,
+              "vy": -47.92614527059125,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "berry": 0,
+                "fiber": 0,
+                "meat_raw": 0,
+                "hide": 0,
+                "seed_berry": 2
+              },
+              "tools": {},
+              "equipped": null,
+              "equipment": [],
+              "equipSlots": {},
+              "craftSkill": {},
+              "hp": 100,
+              "maxHp": 100,
+              "hunger": 100,
+              "thirst": 100,
+              "vp": 0,
+              "tribeId": "simvil_35",
+              "tribeName": "어촌16",
+              "pvpEnabled": false,
+              "isNpc": true,
+              "behavior": "wander",
+              "targetX": 7344,
+              "targetY": 18640,
+              "nextDecisionAt": {
+                "$t": 886.8095703125
+              },
+              "lastAttackAt": 0,
+              "lastDamagedAt": 0,
+              "handingOff": false,
+              "lastSeen": {
+                "$t": -504.998779296875
+              },
+              "path": [
+                {
+                  "x": 7344,
+                  "y": 18640
+                }
+              ],
+              "pathIndex": 0,
+              "_pathFor": "7344_18640",
+              "_pathAt": {
+                "$t": -504.998779296875
+              },
+              "_t670Tk": "7344_18640",
+              "_t670TkX": 7344,
+              "_t670TkY": 18640,
+              "_t791P": {
+                "$same": "path"
+              },
+              "_t791Pn": 1,
+              "_t791Px": 7344,
+              "_t791Py": 18640,
+              "_stuckPos": {
+                "x": 7224.376490920239,
+                "y": 18775.164687566445,
+                "at": {
+                  "$t": -404.9990234375
+                }
+              },
+              "_stuckN": 0,
+              "_t540StepAt": {
+                "$t": -404.9990234375
+              },
+              "simLonOff": -0.06667715874514746,
+              "gatherTarget": null,
+              "npcJob": null,
+              "npcHomeX": 7216,
+              "npcHomeY": 18768,
+              "npcBedX": 7344,
+              "npcBedY": 18640,
+              "_lifeAct": "귀가",
+              "_lifeActAt": {
+                "$t": -504.998779296875
+              },
+              "_huntSpd": 0,
+              "myClaim": null,
+              "simVillageId": 35,
+              "simJob": "forager",
+              "npcWorkX": 6720.904732766659,
+              "npcWorkY": 19325.145430202985,
+              "_dOff": 0.015496489468405214,
+              "_huntOn": 0,
+              "_rdK": 1282394,
+              "_rdMul": 1,
+              "_sh": 4158007743,
+              "_simCloth": null,
+              "_stCx": 226,
+              "_stCy": 586,
+              "_stMul": 1,
+              "_t540DecAt": {
+                "$t": -504.998779296875
+              },
+              "_workT": null,
+              "_wornAt": {
+                "$t": -504.998779296875
+              }
+            },
+            "$at": 1767225611238.306,
+            "$p": "p3045"
+          }
+        },
+        {
+          "v": 35,
+          "i": 16,
+          "len": 13,
+          "cap": 17,
+          "econN": 17,
+          "pid": "p3174",
+          "row": {
+            "simJob": "lumberjack",
+            "x": 7225.133009474686,
+            "y": 19263.764119657768,
+            "hp": 100,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "berry": 0,
+              "fiber": 0,
+              "meat_raw": 0,
+              "hide": 0,
+              "seed_berry": 2
+            },
+            "_sh": 4158007744,
+            "$all": {
+              "playerId": "npc_hanbando_3174_kby7",
+              "name": "루나",
+              "color": "#c080d8",
+              "vx": -29.333115779998685,
+              "vy": -56.882056209644816,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "berry": 0,
+                "fiber": 0,
+                "meat_raw": 0,
+                "hide": 0,
+                "seed_berry": 2
+              },
+              "tools": {},
+              "equipped": null,
+              "equipment": [],
+              "equipSlots": {},
+              "craftSkill": {},
+              "hp": 100,
+              "maxHp": 100,
+              "hunger": 100,
+              "thirst": 100,
+              "vp": 0,
+              "tribeId": "simvil_35",
+              "tribeName": "어촌16",
+              "pvpEnabled": false,
+              "isNpc": true,
+              "behavior": "wander",
+              "targetX": 7184,
+              "targetY": 19184,
+              "nextDecisionAt": {
+                "$t": 1475.450927734375
+              },
+              "lastAttackAt": 0,
+              "lastDamagedAt": 0,
+              "handingOff": false,
+              "lastSeen": {
+                "$t": -5
+              },
+              "path": [
+                {
+                  "x": 7184,
+                  "y": 19184
+                }
+              ],
+              "pathIndex": 0,
+              "_pathFor": "7184_19184",
+              "_pathAt": {
+                "$t": -5
+              },
+              "_t670Tk": "7184_19184",
+              "_t670TkX": 7184,
+              "_t670TkY": 19184,
+              "_t791P": {
+                "$same": "path"
+              },
+              "_t791Pn": 1,
+              "_t791Px": 7184,
+              "_t791Py": 19184,
+              "_stuckPos": {
+                "x": 7226.110780000687,
+                "y": 19265.66018819809,
+                "at": {
+                  "$t": -5
+                }
+              },
+              "_t540StepAt": {
+                "$t": -5
+              },
+              "simLonOff": -0.06667715874514746,
+              "gatherTarget": null,
+              "npcJob": null,
+              "npcHomeX": 7216,
+              "npcHomeY": 19280,
+              "npcBedX": 7184,
+              "npcBedY": 19184,
+              "_lifeAct": "귀가",
+              "_lifeActAt": {
+                "$t": -5
+              },
+              "_huntSpd": 0,
+              "myClaim": null,
+              "simVillageId": 35,
+              "simJob": "lumberjack",
+              "npcWorkX": 6855.6744560371835,
+              "npcWorkY": 19819.453538129477,
+              "_dOff": 0.017181544633901702,
+              "_huntOn": 0,
+              "_rdK": 1315213,
+              "_rdMul": 1,
+              "_sh": 4158007744,
+              "_simCloth": null,
+              "_stCx": 225,
+              "_stCy": 602,
+              "_stMul": 1,
+              "_t540DecAt": {
+                "$t": -5
+              },
+              "_workT": null,
+              "_wornAt": {
+                "$t": -5
+              }
+            },
+            "$at": 1767225611238.306,
+            "$p": "p3174"
+          }
+        }
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "id": 17214,
+      "type": "hut_site",
+      "owner_id": "npc_simvil_19",
+      "x": 65456,
+      "y": 114768,
+      "data": "{\"stage\":3,\"x0\":2043,\"y0\":3585,\"x1\":2048,\"y1\":3588,\"owner\":\"npc\",\"floor\":0}"
+    },
+    {
+      "id": 17215,
+      "type": "hut_site",
+      "owner_id": "npc_simvil_12",
+      "x": 58032,
+      "y": 61200,
+      "data": "{\"stage\":3,\"x0\":1811,\"y0\":1911,\"x1\":1816,\"y1\":1914,\"owner\":\"npc\",\"floor\":0}"
+    },
+    {
+      "id": 17258,
+      "type": "hut_site",
+      "owner_id": "npc_simvil_10",
+      "x": 29168,
+      "y": 112400,
+      "data": "{\"stage\":3,\"x0\":909,\"y0\":3511,\"x1\":914,\"y1\":3514,\"owner\":\"npc\",\"floor\":0}"
+    },
+    {
+      "id": 17343,
+      "type": "hut_site",
+      "owner_id": "npc_simvil_26",
+      "x": 2608,
+      "y": 57936,
+      "data": "{\"stage\":3,\"x0\":79,\"y0\":1809,\"x1\":84,\"y1\":1812,\"owner\":\"npc\",\"floor\":0}"
+    }
+  ]
+}

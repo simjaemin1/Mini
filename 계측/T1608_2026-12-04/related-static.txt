@@ -1,0 +1,3 @@
+scripts/test-t1238-terr-v2.js
+scripts/test-t1587-midday-resume.js
+scripts/test-village-boot-mem.js

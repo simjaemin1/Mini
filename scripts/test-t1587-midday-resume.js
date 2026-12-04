@@ -48,7 +48,7 @@ Module.prototype._compile = function (content, filename) {
     if (i < 0 || j < 0 || content.indexOf(S2_BEG, i + 1) >= 0) { sites.err = 'Stage 2 조각 자리 없음'; }
     else {
       const frag = content.slice(i, j + S2_END.length);
-      content += `\n;module.exports.__h1587 = { boot: function () { const ZONE_ID = 'h1587'; ${frag}; return npcTotal; }, kept: _t1587Kept };\n`;
+      content += `\n;module.exports.__h1587 = { boot: function () { const ZONE_ID = 'h1587'; ${frag}; return npcTotal; }, kept: _t1587Kept, restore: _t747Restore };\n`;
     }
   }
   if (filename === ONB && ACTIVE === 'noSaved') { const b = BAITS.noSaved, n = content.split(b.at[0]).length - 1; sites.n += n; if (n !== 1) sites.err = '미끼 자리 ' + n + '번'; content = content.replace(b.at[0], b.at[1]); }
@@ -143,8 +143,8 @@ function world(M, econs, ids) {
   return { H, vils, players, deps };
 }
 const pidsOf = (T) => T.vils.map((v) => v.npcPids.slice());
-function loadV(bait) {
-  process.env.VILLAGE_NPC_CAP = '1'; process.env.ENABLE_VILLAGES = '0'; delete process.env.T1340_RESUME_EXACT;
+function loadV(bait, cap = '1') {
+  if (cap == null) delete process.env.VILLAGE_NPC_CAP; else process.env.VILLAGE_NPC_CAP = cap; process.env.ENABLE_VILLAGES = '0'; delete process.env.T1340_RESUME_EXACT;
   ACTIVE = bait || null; sites.n = 0; sites.err = null;
   const [econ, V] = fresh(['../sim/economy-sim.js', 'villages.js']);
   ACTIVE = null;
@@ -209,6 +209,8 @@ function checkB3() {
     return ['ⓑ③', n[0] === 1 && n.slice(1).every((x, i) => x === T.vils[i + 1].npcPids.length), 'ⓑ③ 저장 pid 가 없는 마을은 종전 길 — 부팅 동기가 상한(1)까지 한 번에 맞추고 나머지 마을은 저장 몸 그대로', J({ n })];
   } catch (e) { return ['ⓑ③', false, 'ⓑ③ 판이 죽었다', String(e && e.stack || e).slice(0, 300)]; }
 }
+
+if (require.main !== module) { module.exports = { loadV, world, quiet, pidsOf, fresh }; return; }
 
 // ═════════════════ 판정 ═══════════════════════════════════════════════════════════════
 let pass = 0, fail = 0;

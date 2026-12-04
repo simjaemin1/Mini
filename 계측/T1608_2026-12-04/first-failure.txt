@@ -1,0 +1,2 @@
+2026-12-04T01:57:35Z: nohup shell queue, two fresh nocap 1020 runs, both incomplete (D13 observed at first expected-end check02:05Z). No done/exit markers. Process snapshot02:05 found both runner/zone defunct in shared PGID48609. Cause unconfirmed; no product error captured. Both directories preserved under /workspace/scratch/t1608-diag (never resumed).
+2026-12-04T02:05:50Z: fresh retry two runs under managed foreground command session36460, each timeout -k5 1790 with independentPGID. Original failure counts as two attempted runs, not completed evidence.

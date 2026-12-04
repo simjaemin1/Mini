@@ -1,0 +1,7 @@
+  48955    9432   48955 Ss    1760 bash 계측/T1608_2026-12-04/diag-queue.sh
+  48961   48955   48961 S      868 timeout -k 5 1790 bash 계측/T1608_2026-12-04/job.sh u 50 - - ENABLE_BANDITS=0 WAR_FIXTURE=assault WAR_FIXTURE_DAY=40 T1548_FIX_ONCE=1 VILLAGE_NPC_CAP=Infinity
+  48962   48955   48962 S      872 timeout -k 5 1790 bash 계측/T1608_2026-12-04/job.sh d45 50 45 - ENABLE_BANDITS=0 WAR_FIXTURE=assault WAR_FIXTURE_DAY=40 T1548_FIX_ONCE=1 VILLAGE_NPC_CAP=Infinity
+  48967   48964   48962 SNl  49124 node scripts/t1308-long-run.js 50 1020 --cuts 45 --dir /workspace/scratch/t1608-diag2/runs/d45 --tag d45
+  48968   48963   48961 SNl  49244 node scripts/t1308-long-run.js 50 1020 --every 50 --dir /workspace/scratch/t1608-diag2/runs/u --tag u
+  49005    9432   49005 Ss    1848 /bin/bash -lc ps -eo pid,ppid,pgid,stat,rss,args | rg 't1608-diag2|diag-queue.sh|timeout -k 5 1790' > 계측/T1608_2026-12-04/diag2-launch.txt; cat /sys/fs/cgroup/memory.max; cat /sys/fs/cgroup/cpu.max; date -u +%FT%TZ; tail -12 계측/T1608_2026-12-04/diag2-launch.txt
+  49009   49005   49005 S     2848 rg t1608-diag2|diag-queue.sh|timeout -k 5 1790

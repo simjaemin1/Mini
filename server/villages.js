@@ -1593,7 +1593,7 @@ function _t740Pack(vil, checkpoint) {
   const _t1340StatOut = checkpoint ? structuredClone(_t1340Stat) : _t1340Stat;
   const o = {};
   for (const k of _T740_KEYS) if (k in vil) o[k] = _t740Enc(vil[k]);
-  if (vil._site) { o.site = { cx: vil._site.cx, cy: vil._site.cy, stage: vil._site.stage }; if (vil._site.mat) o.site.mat = _t740Enc(vil._site.mat); }   // ★T400 — 곳간에서 꺼내 집터에 놓은 자재(종전: 재기동에 사라졌다 — 소멸)
+  if (vil._site) { o.site = { cx: vil._site.cx, cy: vil._site.cy, stage: vil._site.stage }; if (vil._site.mat) o.site.mat = _t740Enc(vil._site.mat); if (vil._site.bo && Number.isFinite(vil._site.bo.dbId)) o.site.bo = vil._site.bo.dbId; }   // ★T400 — 곳간에서 꺼내 집터에 놓은 자재(종전: 재기동에 사라졌다 — 소멸)
   if (vil._psite) o.psite = { cx: vil._psite.cx, cy: vil._psite.cy, stage: vil._psite.stage, bo: vil._psite.bo ? vil._psite.bo.dbId : null };
   if (T1329_TERR_CREW && vil._t1207Pend && vil._t1207Pend.length) o.t1329Pend = vil._t1207Pend.map((j) => { const q = Object.assign({}, j); delete q._t1329By; return q; });   // ★[T1329 ③] 일감 줄(맡은 몸은 다시 뜨면 다시 맡는다 · 몸 id 는 새로 선다)
   if (T1340_EXACT && (checkpoint || state._t1340Shut)) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(vil, _T1340_VKEYS, C, _t1340StatOut.vilSkip); o.$at = C.at; _t1340StatOut.vils++; }   // ★[T1340 ③] 종료 저장만
@@ -1930,6 +1930,7 @@ function _t740Restore() {
   }
   //   클라 영토 페이로드의 반경도 같은 값으로(페이로드는 이 줄 앞에서 행으로 다시 잰 반경을 실었다)
   for (const e of (state.clientPayload || [])) { const v = state.byDbId && state.byDbId.get(e.id); if (v && v._maxRPx != null) e.r = v._maxRPx; }
+  for (const vil of state.villages) _t1608Recount(vil);
   _t740Stat.restored = R;
   console.log(`[${state.zoneId}] 🏘️ [T740] 메모리 전용 마을 칸 되돌림 — 마을 ${R.villages} · 작물 ${R.crop} · 장 ${R.mkt} · 집터 ${R.site} · 의뢰 집터 ${R.psite}`);
   return R;
@@ -2109,7 +2110,7 @@ function _t841Sh(key) { return _pidHash(`${_t822S0()}_${key}`); }
 //     pid 로 열쇠를 쥔 칸(마을 `_otIdx` · 존 결정 차례 `npcs` · 첫 거름 표 · 미리 넓히기 주민 훑기 자리 · 전쟁 명부 …)이 다른 몸을 가리키거나 차례가 달랐다.
 //   켜면 종료 저장의 몸 줄(T747 `_t747Body`)에 몸마다 pid(`$p`)와 몸 번호 계수기(`np`)를 싣고, 부팅이 Stage 2 머리에서
 //     ① 계수기를 저장 값으로(뒤에 새로 나는 몸이 저장 pid 와 안 겹치게 · 한 번에 돈 판과 같은 번호) ② 모든 마을의 저장 몸을 **pid 차례로**(마을을 가로질러) 그 pid 로 낳는다
-//     (마을 안 자리 차례 = 저장 자리 차례 — 마을 명부는 늘 pid 오름차순이다). 그 뒤 종전 줄(`syncVillagePop`)이 짝(`_econId`)을 짓고 모자란 몸을 채운다 —
+//     (마을 안 자리 차례는 따로 저장 차례로 돌린다 — 포로 · 도착 몸은 pid 오름차순이 아니다). 그 뒤 종전 줄(`syncVillagePop`)이 짝(`_econId`)을 짓고 모자란 몸을 채운다 —
 //     짝은 T747 이 저장 값(`$all._econId`)으로 다시 덮는다. 저장 pid 가 없는 행(옛 저장 · 끔으로 쓴 저장)은 종전 길(표지 없는 옛 저장 = 종전).
 let _t1382Want = null;
 const _t1587Kept = new WeakSet();   // ★[T1587] 저장 몸을 다 되살린 마을(부팅 한 번만 본다 · 마을 칸이 아니다)
@@ -2140,14 +2141,21 @@ function _t1382PreSpawn() {
   const cap = (vil) => Math.max(Math.min(vil.econ.npcs.length, NPC_CAP_PER_VILLAGE), (vil.econ._t747Body && vil.econ._t747Body.rows ? vil.econ._t747Body.rows.length : 0));
   for (const x of L) {
     if (x.bandit) { _t1544Spawn(x.bandit); continue; }   // ★[T1544] 도적 몸 — 저장 pid · 저장 칸 그대로
-    if (x.vil.npcPids.length !== x.i || x.vil.npcPids.length >= cap(x.vil)) { _t1382Stat.skip++; continue; }   // 자리 차례가 어긋났거나 목표를 넘는다 — 그 몸은 종전 줄이 낳는다
+    if (x.vil.npcPids.length >= cap(x.vil)) { _t1382Stat.skip++; continue; }   // 저장 몸 목표를 넘으면 종전 길
     _t1382Want = x.pid;
     try { const p = spawnOneNpc(x.vil); _t1382Stat.bodies++; if (p && p.pid === x.pid) _t1382Stat.pidSame++; } finally { _t1382Want = null; }
   }
   //   ★[T1587] 저장 몸이 **다** 제 pid 로 선 마을 — 부팅 동기(`syncVillagePop(vil, Infinity)`)가 그 몸 수를 건드리지 않는다(아래 Stage 2).
   for (const vil of state.villages) {
     const B = vil.econ && _t862Has(vil.econ, '_t747Body') ? vil.econ._t747Body : null;
-    if (B && Array.isArray(B.rows) && B.rows.length && vil.npcPids.length === B.rows.length && B.rows.every((r, i) => r && r.$p === vil.npcPids[i])) _t1587Kept.add(vil);
+    // [T1608] Prisoners/arrivals append older pids: global creation order and
+    // local roster order are independent. Spawn globally first, then restore
+    // the saved local order before slot-based body/job restoration.
+    const stood = new Set(vil.npcPids);
+    if (B && Array.isArray(B.rows) && B.rows.length && stood.size === B.rows.length && B.rows.every((r) => r && stood.has(r.$p))) {
+      vil.npcPids.splice(0, vil.npcPids.length, ...B.rows.map((r) => r.$p));
+      _t1587Kept.add(vil);
+    }
   }
   console.log(`[${state.zoneId}] 🏘️ [T1382] 마을 몸 저장 pid 로 — 마을 ${_t1382Stat.vils} · 몸 ${_t1382Stat.bodies}(pid 같음 ${_t1382Stat.pidSame}) · 건넘 ${_t1382Stat.skip} · 몸 번호 ${_t1382Stat.np}`);
 }
@@ -14396,8 +14404,15 @@ function tickPerf() {
 // onGameTick — gameLoop(30Hz)에서 매 틱 호출되는 훅. 게임일 경계에서만 일함.
 // 평시 비용: ready/정수 비교 O(1). 경계 갭>1(서버 슬립)이어도 1틱만 — 실시간 앵커.
 // =============================================================================
+// [T1608] Current roster/cell counts, never historical battle counters.
+// UI/economy use econ.npcs directly; these two values are derived diagnostics.
+function _t1608Recount(vil) {
+  if (vil.econ && Array.isArray(vil.econ.npcs)) vil.pop = vil.econ.npcs.length;
+  if (vil._drySet instanceof Set) vil._dryN = vil._drySet.size;
+}
 function onGameTick(now) {
   if (!state.ready) return; // 플래그 off·비대상 존·init 실패 전부 여기서 차단
+  try {
   if (state._t1340Restamp) { state._t1340Restamp = false; try { _t1340RestampNow(); } catch (e) { console.error(`[${state.zoneId}] [T1340] 닿음 기억 도장 실패:`, e.message); } }
   if (state._t1340Done) return;   // ★[T1340 ⑦] 종료 저장 뒤엔 마을 세계가 서 있다 — 내려가기 전 200ms 동안 몸이 걷고 메타 행을 다시 쓰면 저장된 마을 행(저장 순간)과 메타(그 뒤)가 갈린다
   _t1026Seq++;   // ★[T1026] 마을 틱 차례(슬롯 '쥐고 있는 일' 술어 · 값만)
@@ -14484,6 +14499,7 @@ function onGameTick(now) {
   state.lastGameDay = day;
   _openDayJobs(now);
   if (!TB.out(TICK_SLICE_MS, 'close')) _drainTickJobs(now);
+  } finally { for (const vil of state.villages) _t1608Recount(vil); }
 }
 
 // ── 조각 예산 ────────────────────────────────────────────────────────────────
@@ -20270,7 +20286,11 @@ function _lifeAddHouseSiteInner(vil) {
 // 집터 하나를 그 단계로 세운다(건물 행 · 방송 · 마을 칸) — 하루 마감의 재부팅 복원(단계 1 · 종전 그 글자)과 ★[T740] 부팅 복원(저장된 단계)이 같이 부른다.
 function _siteRise(vil, ps, stage) {
   if (!state.deps.liveBuildRow) return;
-  const bo = state.deps.liveBuildRow('hut_site', (ps.cx - 2.5) * SZ, (ps.cy - 3.5) * SZ, { stage, x0: ps.cx - 5, y0: ps.cy - 5, x1: ps.cx + 0, y1: ps.cy - 2, owner: 'npc', floor: 0 }, `npc_simvil_${vil.dbId}`, `${vil.name} 새 움집터`, null);
+  // [T1608] Boot joins the existing logical site; it must keep its id.
+  const old = state.deps.adoptBuildRow ? state.deps.adoptBuildRow('hut_site', (ps.cx - 2.5) * SZ, (ps.cy - 3.5) * SZ,
+    (d, r) => r.owner_id === `npc_simvil_${vil.dbId}` && d && !d.psite && (ps.bo == null || r.id === ps.bo)) : null;
+  const bo = old || state.deps.liveBuildRow('hut_site', (ps.cx - 2.5) * SZ, (ps.cy - 3.5) * SZ, { stage, x0: ps.cx - 5, y0: ps.cy - 5, x1: ps.cx + 0, y1: ps.cy - 2, owner: 'npc', floor: 0 }, `npc_simvil_${vil.dbId}`, `${vil.name} 새 움집터`, null);
+  if (old && old.data.stage !== stage) { old.data.stage = stage; state.db.updateBuildingData(old.dbId, JSON.stringify(old.data)); }
   state.deps.broadcast({ type: 'building_added', building: bo });
   vil._site = { cx: ps.cx, cy: ps.cy, stage, bo }; t1399Bump(vil);
 }
