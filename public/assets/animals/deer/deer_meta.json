@@ -76,26 +76,26 @@
      -50.0
     ]
    ],
-   "durS": 2.2333,
-   "fps": 1.791,
+   "durS": 3.7333,
+   "fps": 1.071,
    "frames": 4,
    "loop": true,
    "srcS": [
     [
      0.0,
-     2.2333
+     3.7333
     ]
    ]
   },
   "idle": {
-   "durS": 2.2333,
-   "fps": 1.791,
+   "durS": 3.7333,
+   "fps": 1.071,
    "frames": 4,
    "loop": true,
    "srcS": [
     [
      0.0,
-     2.2333
+     3.7333
     ]
    ]
   },
@@ -258,8 +258,8 @@
  },
  "source": {
   "actions": {
-   "eat": "eat|deer_idle.glb",
-   "idle": "idle|deer_idle.glb",
+   "eat": "eat|deer_stand.glb",
+   "idle": "idle|deer_stand.glb",
    "lie": "lie|deer_death_horse.glb",
    "run": "run|deer_gallop.glb",
    "walk": "walk|deer_walk.glb"
@@ -276,9 +276,9 @@
     ]
    },
    "eat": {
-    "bytes": 9679180,
-    "file": "deer_idle.glb",
-    "md5": "f281847526052d36216b4d4280ef275e",
+    "bytes": 9704916,
+    "file": "deer_stand.glb",
+    "md5": "14775d752ea3a646cdcb378bfc529292",
     "restOffset": [
      0.0029,
      0.00841,
@@ -286,9 +286,9 @@
     ]
    },
    "idle": {
-    "bytes": 9679180,
-    "file": "deer_idle.glb",
-    "md5": "f281847526052d36216b4d4280ef275e",
+    "bytes": 9704916,
+    "file": "deer_stand.glb",
+    "md5": "14775d752ea3a646cdcb378bfc529292",
     "restOffset": [
      0.0029,
      0.00841,
