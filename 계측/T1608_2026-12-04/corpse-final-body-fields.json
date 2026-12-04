@@ -1,0 +1,170 @@
+[
+  {
+    "day": 46,
+    "Pdiff": 4630,
+    "groups": {
+      "playerId": 1588,
+      "_t1145S": 1454
+    },
+    "other": [],
+    "otherCount": 0,
+    "corpses": {
+      "p145": {
+        "P[p145]._stuckPos.x": "d64276.273714507945",
+        "P[p145]._stuckPos.y": "d114707.77082502635",
+        "P[p145]._t791P[0].x": "d64304",
+        "P[p145]._t791P[0].y": "d114672",
+        "P[p145]._t791P[1].x": "d63888",
+        "P[p145]._t791P[1].y": "d115376",
+        "P[p145]._workSite.x": "d63888",
+        "P[p145]._workSite.y": "d115376",
+        "P[p145].hp": "d0",
+        "P[p145].inventory.berry": "d0",
+        "P[p145].inventory.fiber": "d0",
+        "P[p145].inventory.hide": "d0",
+        "P[p145].inventory.meat_raw": "d0",
+        "P[p145].inventory.seed_berry": "d1",
+        "P[p145].inventory.stone": "d0",
+        "P[p145].inventory.wood": "d0",
+        "P[p145].inventory": "263971584a4b",
+        "P[p145].isDown": "T",
+        "P[p145].playerId": "snpc_hanbando_145_larg",
+        "P[p145].x": "d64275.20193540562",
+        "P[p145].y": "d114709.61538477516"
+      },
+      "p289": {
+        "P[p289]._stuckPos.x": "d5266.981283833917",
+        "P[p289]._stuckPos.y": "d53720.00798530634",
+        "P[p289]._t791P[0].x": "d5264",
+        "P[p289]._t791P[0].y": "d53712",
+        "P[p289].hp": "d0",
+        "P[p289].inventory.berry": "d0",
+        "P[p289].inventory.fiber": "d0",
+        "P[p289].inventory.hide": "d0",
+        "P[p289].inventory.meat_raw": "d0",
+        "P[p289].inventory.seed_berry": "d1",
+        "P[p289].inventory.stone": "d0",
+        "P[p289].inventory.wood": "d0",
+        "P[p289].inventory": "263971584a4b",
+        "P[p289].isDown": "T",
+        "P[p289].playerId": "snpc_hanbando_289_m0g4",
+        "P[p289].x": "d5266.981283833917",
+        "P[p289].y": "d53720.00798530634"
+      }
+    },
+    "parentFoldDifferences": 1588,
+    "interpretation": "Remaining scalar differences are playerId random suffix and process-local _t1145S; P[pid] aggregate hashes inherit those differences. Every other expanded body field, including corpses, is exact."
+  },
+  {
+    "day": 60,
+    "Pdiff": 5226,
+    "groups": {
+      "playerId": 1886,
+      "_t1145S": 1454
+    },
+    "other": [],
+    "otherCount": 0,
+    "corpses": {
+      "p145": {
+        "P[p145]._stuckPos.x": "d64276.273714507945",
+        "P[p145]._stuckPos.y": "d114707.77082502635",
+        "P[p145]._t791P[0].x": "d64304",
+        "P[p145]._t791P[0].y": "d114672",
+        "P[p145]._t791P[1].x": "d63888",
+        "P[p145]._t791P[1].y": "d115376",
+        "P[p145]._workSite.x": "d63888",
+        "P[p145]._workSite.y": "d115376",
+        "P[p145].hp": "d0",
+        "P[p145].inventory.berry": "d0",
+        "P[p145].inventory.fiber": "d0",
+        "P[p145].inventory.hide": "d0",
+        "P[p145].inventory.meat_raw": "d0",
+        "P[p145].inventory.seed_berry": "d1",
+        "P[p145].inventory.stone": "d0",
+        "P[p145].inventory.wood": "d0",
+        "P[p145].inventory": "263971584a4b",
+        "P[p145].isDown": "T",
+        "P[p145].playerId": "snpc_hanbando_145_larg",
+        "P[p145].x": "d64275.20193540562",
+        "P[p145].y": "d114709.61538477516"
+      },
+      "p289": {
+        "P[p289]._stuckPos.x": "d5266.981283833917",
+        "P[p289]._stuckPos.y": "d53720.00798530634",
+        "P[p289]._t791P[0].x": "d5264",
+        "P[p289]._t791P[0].y": "d53712",
+        "P[p289].hp": "d0",
+        "P[p289].inventory.berry": "d0",
+        "P[p289].inventory.fiber": "d0",
+        "P[p289].inventory.hide": "d0",
+        "P[p289].inventory.meat_raw": "d0",
+        "P[p289].inventory.seed_berry": "d1",
+        "P[p289].inventory.stone": "d0",
+        "P[p289].inventory.wood": "d0",
+        "P[p289].inventory": "263971584a4b",
+        "P[p289].isDown": "T",
+        "P[p289].playerId": "snpc_hanbando_289_m0g4",
+        "P[p289].x": "d5266.981283833917",
+        "P[p289].y": "d53720.00798530634"
+      }
+    },
+    "parentFoldDifferences": 1886,
+    "interpretation": "Remaining scalar differences are playerId random suffix and process-local _t1145S; P[pid] aggregate hashes inherit those differences. Every other expanded body field, including corpses, is exact."
+  },
+  {
+    "day": 66,
+    "Pdiff": 5506,
+    "groups": {
+      "playerId": 2026,
+      "_t1145S": 1454
+    },
+    "other": [],
+    "otherCount": 0,
+    "corpses": {
+      "p145": {
+        "P[p145]._stuckPos.x": "d64276.273714507945",
+        "P[p145]._stuckPos.y": "d114707.77082502635",
+        "P[p145]._t791P[0].x": "d64304",
+        "P[p145]._t791P[0].y": "d114672",
+        "P[p145]._t791P[1].x": "d63888",
+        "P[p145]._t791P[1].y": "d115376",
+        "P[p145]._workSite.x": "d63888",
+        "P[p145]._workSite.y": "d115376",
+        "P[p145].hp": "d0",
+        "P[p145].inventory.berry": "d0",
+        "P[p145].inventory.fiber": "d0",
+        "P[p145].inventory.hide": "d0",
+        "P[p145].inventory.meat_raw": "d0",
+        "P[p145].inventory.seed_berry": "d1",
+        "P[p145].inventory.stone": "d0",
+        "P[p145].inventory.wood": "d0",
+        "P[p145].inventory": "263971584a4b",
+        "P[p145].isDown": "T",
+        "P[p145].playerId": "snpc_hanbando_145_larg",
+        "P[p145].x": "d64275.20193540562",
+        "P[p145].y": "d114709.61538477516"
+      },
+      "p289": {
+        "P[p289]._stuckPos.x": "d5266.981283833917",
+        "P[p289]._stuckPos.y": "d53720.00798530634",
+        "P[p289]._t791P[0].x": "d5264",
+        "P[p289]._t791P[0].y": "d53712",
+        "P[p289].hp": "d0",
+        "P[p289].inventory.berry": "d0",
+        "P[p289].inventory.fiber": "d0",
+        "P[p289].inventory.hide": "d0",
+        "P[p289].inventory.meat_raw": "d0",
+        "P[p289].inventory.seed_berry": "d1",
+        "P[p289].inventory.stone": "d0",
+        "P[p289].inventory.wood": "d0",
+        "P[p289].inventory": "263971584a4b",
+        "P[p289].isDown": "T",
+        "P[p289].playerId": "snpc_hanbando_289_m0g4",
+        "P[p289].x": "d5266.981283833917",
+        "P[p289].y": "d53720.00798530634"
+      }
+    },
+    "parentFoldDifferences": 2026,
+    "interpretation": "Remaining scalar differences are playerId random suffix and process-local _t1145S; P[pid] aggregate hashes inherit those differences. Every other expanded body field, including corpses, is exact."
+  }
+]

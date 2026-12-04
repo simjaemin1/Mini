@@ -1,0 +1,3 @@
+f0c0ff7441fe187b444e4ed6e30bf4c3dc687d4954a40d324a949f9c2179238d  /workspace/scratch/t1608-corpse-midday-fixed.long.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  883M  98% /

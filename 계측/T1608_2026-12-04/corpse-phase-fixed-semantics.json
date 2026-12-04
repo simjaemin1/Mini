@@ -1,0 +1,74 @@
+[
+  {
+    "tag": "midday",
+    "kind": "CUT",
+    "hook": "/workspace/Mini-T1531/계측/T1608_2026-12-04/midcut-phase-hook.js",
+    "sourceOffset": {
+      "stopFrames": 337,
+      "dayFirstFrame": 336,
+      "nextFrame": 338,
+      "phaseOffset": 2
+    },
+    "actual": {
+      "frame": 3,
+      "day": 45,
+      "dayFrame": 4,
+      "V": 1767225611333.3057,
+      "lgd": 7068902445,
+      "bodies": 0,
+      "fights": 0,
+      "units": 0,
+      "st": {},
+      "ph": {},
+      "rule": "phase:45:4"
+    },
+    "dayMs": 250,
+    "epoch": 0,
+    "east": {
+      "id": 1,
+      "lambda": 0.2833648095687755
+    },
+    "anchor": 1767225611179.1587,
+    "next": 1767225611429.1587,
+    "fraction": 0.616587890625,
+    "remaining": 95.85302734375,
+    "frameMs": 33.333333,
+    "lastIdle": false
+  },
+  {
+    "tag": "lastframe",
+    "kind": "CUT",
+    "hook": "/workspace/Mini-T1531/계측/T1608_2026-12-04/midcut-phase-hook.js",
+    "sourceOffset": {
+      "stopFrames": 337,
+      "dayFirstFrame": 336,
+      "nextFrame": 338,
+      "phaseOffset": 2
+    },
+    "actual": {
+      "frame": 5,
+      "day": 45,
+      "dayFrame": 6,
+      "V": 1767225611399.9722,
+      "lgd": 7068902445,
+      "bodies": 0,
+      "fights": 0,
+      "units": 0,
+      "st": {},
+      "ph": {},
+      "rule": "phase:45:6"
+    },
+    "dayMs": 250,
+    "epoch": 0,
+    "east": {
+      "id": 1,
+      "lambda": 0.2833648095687755
+    },
+    "anchor": 1767225611179.1587,
+    "next": 1767225611429.1587,
+    "fraction": 0.88325390625,
+    "remaining": 29.1865234375,
+    "frameMs": 33.333333,
+    "lastIdle": true
+  }
+]

@@ -265,4 +265,49 @@ function corpseOnlyCheck(){
  return true;
 }
 try{ok(H.quiet(corpseOnlyCheck),'bodyExits-only save/cold retains corpse identity/position/cargo/expiry/order without allocation or draws');}catch(e){ok(false,String(e.stack));}
+
+function exitBookCheck(){
+ const assert=require('assert');
+ function load(){
+  const compile=Module.prototype._compile;
+  Module.prototype._compile=function(s,f){if(f===VIL)s+='\nmodule.exports.__h1608Exit={maps:{why:_bxWhySeen,warField:_bxWarField,warDue:_bxWarDue,capField:_bxCapField,otherDue:_bxOtherDue},ctx:_t1340Ctx,restore:_t1608ExitRestore};';return compile.call(this,s,f);};
+  try{return H.loadV(null,null);}finally{Module.prototype._compile=compile;}
+ }
+ function start(){const M=load(),T=H.world(M);T.M=M;H.quiet(()=>{for(const v of T.vils)for(const n of v.econ.npcs)T.H.spawnOneNpc(v);for(const v of T.vils)T.H.syncVillagePop(v,Infinity);});for(const p of T.players.values())p.inventory={seed_berry:1};return T;}
+ const at=fn=>{const prev=Date.now;Date.now=()=>12000001;try{return H.quiet(fn);}finally{Date.now=prev;}};
+ function cold(a,missing=false){
+  const ctx=a.M.V.__h1608Exit.ctx(Date.now()),rng=J(a.M.econ.rngState()),before=J(a.vils.map(v=>[v._bxSeen,v._bxQ&&v._bxQ.map(q=>[q.k,q.n,q.gid,q.vil&&q.vil.dbId,q.to])])),saved=a.vils.map(v=>a.H.serializeEcon(v.econ,ctx));
+  assert.strictEqual(J(a.M.econ.rngState()),rng);assert.strictEqual(J(a.vils.map(v=>[v._bxSeen,v._bxQ&&v._bxQ.map(q=>[q.k,q.n,q.gid,q.vil&&q.vil.dbId,q.to])])),before,'checkpoint getter never consumes work');
+  if(missing)for(let i=0;i<saved.length;i++){const e=JSON.parse(saved[i]);delete e._t740Side.bodyExit;saved[i]=J(e);}
+  const M=load(),T=H.world(M,saved.map(s=>M.V.__p3Bind({}).restoreEcon(s,M.econ)));T.M=M;
+  H.quiet(()=>M.V.__h1587.boot());
+  // Exact Graph boot skips initial sync. Reproduce its absent book, then use
+  // the real per-owner side restore; no hand-written counter restoration.
+  for(const v of T.vils){delete v._bxSeen;delete v._bxQ;for(const m of Object.values(M.V.__h1608Exit.maps))m.delete(v);}
+  H.quiet(()=>M.V.__labProbe._t740Probe.restore());H.quiet(()=>M.V.__h1587.restore());M.V.__h1587.seedBoot();
+  return T;
+ }
+ const signature=(T,pids)=>({roster:T.vils[0].npcPids.slice(),queue:T.vils[0]._bxQ,body:pids.map(pid=>{const p=T.players.get(pid),r=T.H.state.bodyExits.get(pid);return [pid,p&&p.x,p&&p.y,p&&p.hp,!!(p&&p.isDown),p&&p._bxExit,p&&p.inventory,r&&r.k,r&&r.cat,r&&r.untilDay];})});
+ for(const kind of ['natural','famine','road']){
+  const a=start(),b=cold(a),pids=a.vils[0].npcPids.slice();assert.strictEqual(a.M.econ.T1197_MEAL_BODY,false,'actual default meal gate');assert.strictEqual(a.M.econ.T1198_BIRTH_BODY,false,'actual default follow-up gate');
+  for(const T of [a,b]){const v=T.vils[0],e=v.econ;e.npcs.splice(1,1);if(kind==='road'){e.tradeStats||(e.tradeStats={});e.tradeStats.tradersKilled=(e.tradeStats.tradersKilled||0)+1;}else{e._deadTot=(e._deadTot||0)+1;e._natDeadTot=(e._natDeadTot||0)+1;if(kind==='famine')e._dpDebug={...e._dpDebug,hunger:-1};}at(()=>T.H.syncVillagePop(v,2));}
+  assert.deepStrictEqual(signature(b,pids),signature(a,pids),kind+' after boot, before first sync');
+ }
+ const a=start(),v=a.vils[0];v.econ.npcs.splice(0,3);a.H.noteBodyExit(v,'old',3);at(()=>a.H.syncVillagePop(v,1));assert.strictEqual(v._bxQ[0].n,2);
+ const b=cold(a),pids=v.npcPids.slice();for(const T of [a,b])at(()=>T.H.syncVillagePop(T.vils[0],1));assert.deepStrictEqual(signature(b,pids),signature(a,pids),'pending queue survives a capped sync');
+ const twice=cold(b);assert.deepStrictEqual(twice.vils[0]._bxSeen,b.vils[0]._bxSeen);assert.deepStrictEqual(twice.vils[0]._bxQ,b.vils[0]._bxQ);
+ const q=start(),qv=q.vils[0],maps=q.M.V.__h1608Exit.maps;
+ q.H.noteBodyExit(qv,'move',1,{cx:250,cy:260},q.vils[1],'group-1');q.H.noteBodyExit(qv,'old',2);
+ maps.warField.set(qv,2);maps.warDue.set(qv,3);maps.capField.set(qv,4);maps.otherDue.set(qv,{captive:5,wild:6});
+ const z=cold(q),zv=z.vils[0];assert.strictEqual(zv._bxQ[0].vil,z.vils[1]);assert.notStrictEqual(zv._bxQ,qv._bxQ);assert.deepStrictEqual(zv._bxQ.map(x=>[x.k,x.n,x.to,x.gid]),qv._bxQ.map(x=>[x.k,x.n,x.to,x.gid]));
+ for(const key of Object.keys(maps))assert.deepStrictEqual(z.M.V.__h1608Exit.maps[key].get(zv),maps[key].get(qv),key);
+ const bytes=q.H.serializeEcon(qv.econ,q.M.V.__h1608Exit.ctx(Date.now())),book=JSON.parse(bytes)._t740Side.bodyExit;book.queue[0].n=-1;
+ const before=J([zv._bxSeen,zv._bxQ.map(x=>[x.k,x.n]),z.M.V.__h1608Exit.maps.otherDue.get(zv)]);
+ assert.strictEqual(z.M.V.__h1608Exit.restore(zv,book,z.M.V.__h1608Exit.ctx(Date.now())),false);assert.strictEqual(J([zv._bxSeen,zv._bxQ.map(x=>[x.k,x.n]),z.M.V.__h1608Exit.maps.otherDue.get(zv)]),before,'malformed book cannot partially replace counters');
+ const old=cold(start(),true);assert.strictEqual(old.vils[0]._bxSeen,undefined);assert.strictEqual(old.vils[0]._bxQ,undefined,'old missing book retains prior fallback');
+ const partial=start();assert.strictEqual(partial.M.V.__labProbe._t740Probe.pack(partial.vils[0]).bodyExit,undefined,'ordinary partial save cannot mix book with a different body epoch');
+ return true;
+}
+try{ok(H.quiet(exitBookCheck),'owner exit bookkeeping retains first death/road event, pending queue, cause counters and destination identity across two boots');}catch(e){ok(false,String(e.stack));}
+
 console.log(`=== ${pass}/${pass+fail} ===`);process.exitCode=fail?1:0;

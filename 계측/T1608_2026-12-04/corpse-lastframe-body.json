@@ -1,0 +1,129 @@
+[
+  {
+    "tag": "lastframe",
+    "day": 46,
+    "rawPdifferences": 4630,
+    "scalarGroups": {
+      "_t1145S": 1454,
+      "playerId": 1588
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  },
+  {
+    "tag": "lastframe",
+    "day": 60,
+    "rawPdifferences": 8452,
+    "scalarGroups": {
+      "_t1145S": 1454,
+      "_t791P": 125,
+      "x": 103,
+      "nextDecisionAt": 331,
+      "playerId": 1886,
+      "_t540StepAt": 389,
+      "_t540DecAt": 331,
+      "_stuckPos": 916,
+      "_pathAt": 293,
+      "_t670TkX": 29,
+      "targetY": 29,
+      "_rdK": 81,
+      "_workSite": 32,
+      "_lifeActAt": 22,
+      "y": 106,
+      "vy": 29,
+      "_lifeTask": 37,
+      "_workT": 5,
+      "_t670TkY": 29,
+      "_pathFor": 29,
+      "_rdMul": 24,
+      "_t791Px": 29,
+      "_hd": 61,
+      "vx": 29,
+      "_t791Py": 29,
+      "targetX": 29,
+      "_half": 3,
+      "_fOutD": 23,
+      "_lifeAct": 22,
+      "_t670Tk": 29,
+      "_vgX": 2,
+      "_vgSince": 2,
+      "_huntOn": 1,
+      "_jobN": 4,
+      "pathIndex": 8,
+      "_lastAStarAt": 1,
+      "_huntSpd": 1,
+      "_jobT": 4,
+      "_stCx": 1,
+      "_t1196J": 1,
+      "_stCy": 1,
+      "_vgY": 2,
+      "_vgDay": 2,
+      "_t791Pn": 1,
+      "_t724T": 1
+    },
+    "canonicalDifferences": 3226,
+    "samples": [
+      [
+        "P[p63]._t791P",
+        "6f9a87cbd402",
+        "6222e9173afc"
+      ],
+      [
+        "P[p4019].x",
+        "d10448",
+        "d5168"
+      ],
+      [
+        "P[p2041].nextDecisionAt",
+        "d1767225616281.8477",
+        "d1767225615063.6401"
+      ],
+      [
+        "P[p2415]._t540StepAt",
+        "d1767225615166.6296",
+        "d1767225613999.9658"
+      ],
+      [
+        "P[p1317].nextDecisionAt",
+        "d1767225615688.7075",
+        "d1767225614987.564"
+      ],
+      [
+        "P[p1540]._t540DecAt",
+        "d1767225614999.9634",
+        "d1767225613533.3003"
+      ],
+      [
+        "P[p3560]._stuckPos.y",
+        "d123640.93177253996",
+        "d123643.02920237774"
+      ],
+      [
+        "P[p1376]._t540StepAt",
+        "d1767225614999.9634",
+        "d1767225613966.6326"
+      ],
+      [
+        "P[p86]._stuckPos",
+        "27541eb559e9",
+        "764b44073e13"
+      ],
+      [
+        "P[p6]._t540DecAt",
+        "d1767225615133.2964",
+        "d1767225614299.965"
+      ]
+    ]
+  },
+  {
+    "tag": "lastframe",
+    "day": 66,
+    "rawPdifferences": 5812,
+    "scalarGroups": {
+      "_t1145S": 1760,
+      "playerId": 2026
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  }
+]

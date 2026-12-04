@@ -1,0 +1,928 @@
+[
+  {
+    "root": "CM",
+    "differentPaths": 281342,
+    "groups": [
+      {
+        "path": "CM.chunks[*].buildings[*].type",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[4_120].buildings[vb226726].type",
+            "svtile",
+            null
+          ],
+          [
+            "CM.chunks[54_85].buildings[vb228963].type",
+            "sfarmland",
+            null
+          ],
+          [
+            "CM.chunks[2_56].buildings[vb221789].type",
+            "svtile",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].ownerId",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[21_22].buildings[vb270353].ownerId",
+            "snpc_simvil_20",
+            null
+          ],
+          [
+            "CM.chunks[54_85].buildings[vb270250].ownerId",
+            "snpc_simvil_29",
+            null
+          ],
+          [
+            "CM.chunks[6_95].buildings[vb274474].ownerId",
+            "snpc_simvil_7",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].data.sim",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[6_67].buildings[vb253713].data.sim",
+            "d1",
+            null
+          ],
+          [
+            "CM.chunks[6_67].buildings[vb226104].data.sim",
+            "d1",
+            null
+          ],
+          [
+            "CM.chunks[2_15].buildings[vb249228].data.sim",
+            "d1",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].sim",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[13_52].buildings[vb266749].sim",
+            "T",
+            null
+          ],
+          [
+            "CM.chunks[52_10].buildings[vb266384].sim",
+            "T",
+            null
+          ],
+          [
+            "CM.chunks[56_21].buildings[vb222465].sim",
+            "T",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].id",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[31_21].buildings[vb218466].id",
+            "svb218466",
+            null
+          ],
+          [
+            "CM.chunks[5_74].buildings[vb234391].id",
+            "svb234391",
+            null
+          ],
+          [
+            "CM.chunks[4_86].buildings[vb228350].id",
+            "svb228350",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*]._chunkKey",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[63_122].buildings[vb261707]._chunkKey",
+            "s63_122",
+            null
+          ],
+          [
+            "CM.chunks[53_86].buildings[vb222678]._chunkKey",
+            "s53_86",
+            null
+          ],
+          [
+            "CM.chunks[5_6].buildings[vb221525]._chunkKey",
+            "s5_6",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*]",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[13_51].buildings[vb219609]",
+            "d85557fc9796",
+            null
+          ],
+          [
+            "CM.chunks[51_10].buildings[vb253191]",
+            "0f0ef2814b79",
+            null
+          ],
+          [
+            "CM.chunks[13_103].buildings[vb264657]",
+            "5a761f9950b8",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].x",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[19_108].buildings[vb257227].x",
+            "d20240",
+            null
+          ],
+          [
+            "CM.chunks[18_82].buildings[vb227610].x",
+            "d18448",
+            null
+          ],
+          [
+            "CM.chunks[13_28].buildings[vb219523].x",
+            "d13616",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].data",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[34_90].buildings[vb218305].data",
+            "727b229270c2",
+            null
+          ],
+          [
+            "CM.chunks[12_6].buildings[vb228265].data",
+            "8b5fa829d5cb",
+            null
+          ],
+          [
+            "CM.chunks[5_109].buildings[vb226497].data",
+            "7995550b0a6d",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].ownerName",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[13_17].buildings[vb220153].ownerName",
+            "s농촌14 마당",
+            null
+          ],
+          [
+            "CM.chunks[6_95].buildings[vb274455].ownerName",
+            "s광산6 마당",
+            null
+          ],
+          [
+            "CM.chunks[6_67].buildings[vb226057].ownerName",
+            "s어촌5 마당",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].floor",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[39_74].buildings[vb223224].floor",
+            "d0",
+            null
+          ],
+          [
+            "CM.chunks[13_119].buildings[vb257663].floor",
+            "d0",
+            null
+          ],
+          [
+            "CM.chunks[14_63].buildings[vb224985].floor",
+            "d0",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].y",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[7_95].buildings[vb220634].y",
+            "d97936",
+            null
+          ],
+          [
+            "CM.chunks[43_64].buildings[vb268578].y",
+            "d66416",
+            null
+          ],
+          [
+            "CM.chunks[2_15].buildings[vb221660].y",
+            "d15760",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].villageId",
+        "count": 20022,
+        "examples": [
+          [
+            "CM.chunks[66_66].buildings[vb221932].villageId",
+            "d1",
+            null
+          ],
+          [
+            "CM.chunks[51_12].buildings[vb266324].villageId",
+            "d9",
+            null
+          ],
+          [
+            "CM.chunks[4_120].buildings[vb261858].villageId",
+            "d41",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].data.kind",
+        "count": 14400,
+        "examples": [
+          [
+            "CM.chunks[47_17].buildings[vb255098].data.kind",
+            "syard",
+            null
+          ],
+          [
+            "CM.chunks[6_67].buildings[vb226103].data.kind",
+            "sgarden",
+            null
+          ],
+          [
+            "CM.chunks[9_40].buildings[vb225744].data.kind",
+            "syard",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings[*].data.dry",
+        "count": 5622,
+        "examples": [
+          [
+            "CM.chunks[43_65].buildings[vb231911].data.dry",
+            "d1",
+            null
+          ],
+          [
+            "CM.chunks[54_85].buildings[vb243513].data.dry",
+            "d1",
+            null
+          ],
+          [
+            "CM.chunks[56_20].buildings[vb227248].data.dry",
+            "d1",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*]",
+        "count": 301,
+        "examples": [
+          [
+            "CM.chunks[5_6]",
+            "06d4fb192875",
+            "bcd53e510d1a"
+          ],
+          [
+            "CM.chunks[4_51]",
+            "fda2b1389ea8",
+            "8cbac0150a73"
+          ],
+          [
+            "CM.chunks[37_96]",
+            "d08624137d3c",
+            "f0e58f7458a0"
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].buildings",
+        "count": 232,
+        "examples": [
+          [
+            "CM.chunks[23_17].buildings",
+            "efa60304bb83",
+            "853c3a93147d"
+          ],
+          [
+            "CM.chunks[63_95].buildings",
+            "a774ccdcb731",
+            "1dc6cb5b68c0"
+          ],
+          [
+            "CM.chunks[23_16].buildings",
+            "3fee13697073",
+            "41030ed93539"
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].mobs[*]",
+        "count": 150,
+        "examples": [
+          [
+            "CM.chunks[39_6].mobs[m388]",
+            "1fa4790064ce",
+            "6cc443d9322c"
+          ],
+          [
+            "CM.chunks[35_66].mobs[m327]",
+            "b7cffdd38c43",
+            "586f0d805a55"
+          ],
+          [
+            "CM.chunks[13_47].mobs[m336]",
+            "d43cb7c56cf8",
+            "362567f978ed"
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].mobs[*].packId",
+        "count": 150,
+        "examples": [
+          [
+            "CM.chunks[23_60].mobs[m395].packId",
+            "spack_hanbando_42_ohht",
+            "spack_hanbando_42_uk88"
+          ],
+          [
+            "CM.chunks[35_66].mobs[m329].packId",
+            "spack_hanbando_12_4dp7",
+            "spack_hanbando_12_h6z6"
+          ],
+          [
+            "CM.chunks[14_101].mobs[m360].packId",
+            "spack_hanbando_26_6zuh",
+            "spack_hanbando_26_hf4a"
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].mobs",
+        "count": 103,
+        "examples": [
+          [
+            "CM.chunks[53_87].mobs",
+            "8e332d1b10f6",
+            "53e9decb3f42"
+          ],
+          [
+            "CM.chunks[5_111].mobs",
+            "eddbc1b9df86",
+            "5a15207246bc"
+          ],
+          [
+            "CM.chunks[24_34].mobs",
+            "6ff934f8cbd5",
+            "9b19c50b0b5e"
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].resources",
+        "count": 32,
+        "examples": [
+          [
+            "CM.chunks[2_57].resources",
+            "da39a3ee5e6b",
+            null
+          ],
+          [
+            "CM.chunks[40_41].resources",
+            "da39a3ee5e6b",
+            null
+          ],
+          [
+            "CM.chunks[13_30].resources",
+            "da39a3ee5e6b",
+            null
+          ]
+        ]
+      },
+      {
+        "path": "CM.chunks[*].cy",
+        "count": 32,
+        "examples": [
+          [
+            "CM.chunks[13_87].cy",
+            "d87",
+            null
+          ],
+          [
+            "CM.chunks[6_19].cy",
+            "d19",
+            null
+          ],
+          [
+            "CM.chunks[22_102].cy",
+            "d102",
+            null
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "root": "S",
+    "differentPaths": 1734,
+    "groups": [
+      {
+        "path": "S._t1340R.npcById[*]",
+        "count": 1362,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv53.7]",
+            null,
+            "^ref"
+          ],
+          [
+            "S._t1340R.npcById[nv58.17]",
+            null,
+            "^ref"
+          ],
+          [
+            "S._t1340R.npcById[nv96.25]",
+            null,
+            "^ref"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.ev[*]",
+        "count": 51,
+        "examples": [
+          [
+            "S._t1340R.ev[농촌17]",
+            null,
+            "^ref"
+          ],
+          [
+            "S._t1340R.ev[어촌6]",
+            null,
+            "^ref"
+          ],
+          [
+            "S._t1340R.ev[광산6]",
+            null,
+            "^ref"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.sv[*]",
+        "count": 51,
+        "examples": [
+          [
+            "S._t1340R.sv[26]",
+            null,
+            "^ref"
+          ],
+          [
+            "S._t1340R.sv[33]",
+            null,
+            "^ref"
+          ],
+          [
+            "S._t1340R.sv[48]",
+            null,
+            "^ref"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].traits",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n581].traits",
+            null,
+            "ee2164f805fa"
+          ],
+          [
+            "S._t1340R.npcById[n693].traits",
+            null,
+            "ee2164f805fa"
+          ],
+          [
+            "S._t1340R.npcById[n696].traits",
+            null,
+            "ee2164f805fa"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._wsSling",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv72.7]._wsSling",
+            null,
+            "d0.4"
+          ],
+          [
+            "S._t1340R.npcById[nv86.8]._wsSling",
+            null,
+            "d0.4"
+          ],
+          [
+            "S._t1340R.npcById[n582]._wsSling",
+            null,
+            "d0.502"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].id",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv86.2].id",
+            null,
+            "snv86.2"
+          ],
+          [
+            "S._t1340R.npcById[n693].id",
+            null,
+            "sn693"
+          ],
+          [
+            "S._t1340R.npcById[nv72.1].id",
+            null,
+            "snv72.1"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].age",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv86.13].age",
+            null,
+            "d21.05479452054793"
+          ],
+          [
+            "S._t1340R.npcById[nv72.6].age",
+            null,
+            "d24.082191780821894"
+          ],
+          [
+            "S._t1340R.npcById[nv86.4].age",
+            null,
+            "d34.0904109589042"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._fdA",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n693]._fdA",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv86.2]._fdA",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv72.7]._fdA",
+            null,
+            "d0"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._fdS",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n582]._fdS",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv86.13]._fdS",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv86.2]._fdS",
+            null,
+            "d0"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].lastJobChangeDay",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n696].lastJobChangeDay",
+            null,
+            "d-999"
+          ],
+          [
+            "S._t1340R.npcById[nv72.1].lastJobChangeDay",
+            null,
+            "d-999"
+          ],
+          [
+            "S._t1340R.npcById[n693].lastJobChangeDay",
+            null,
+            "d-999"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._wsSword",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv86.8]._wsSword",
+            null,
+            "d1"
+          ],
+          [
+            "S._t1340R.npcById[n693]._wsSword",
+            null,
+            "d0.3"
+          ],
+          [
+            "S._t1340R.npcById[n581]._wsSword",
+            null,
+            "d0.314"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].currentJob",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n696].currentJob",
+            null,
+            "sfisher"
+          ],
+          [
+            "S._t1340R.npcById[n581].currentJob",
+            null,
+            "swarrior"
+          ],
+          [
+            "S._t1340R.npcById[nv86.13].currentJob",
+            null,
+            "sfisher"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].spentTraits",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv86.8].spentTraits",
+            null,
+            "d1"
+          ],
+          [
+            "S._t1340R.npcById[nv86.2].spentTraits",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv86.13].spentTraits",
+            null,
+            "d1"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].skills",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv86.4].skills",
+            null,
+            "0e121f3c305f"
+          ],
+          [
+            "S._t1340R.npcById[nv86.8].skills",
+            null,
+            "0e121f3c305f"
+          ],
+          [
+            "S._t1340R.npcById[nv86.13].skills",
+            null,
+            "0e121f3c305f"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._fd",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv72.6]._fd",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv72.1]._fd",
+            null,
+            "d0"
+          ],
+          [
+            "S._t1340R.npcById[nv86.4]._fd",
+            null,
+            "d0"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._wsInit",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n582]._wsInit",
+            null,
+            "d1"
+          ],
+          [
+            "S._t1340R.npcById[n693]._wsInit",
+            null,
+            "d1"
+          ],
+          [
+            "S._t1340R.npcById[n696]._wsInit",
+            null,
+            "d1"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*].skillXp",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n582].skillXp",
+            null,
+            "c5985a9e2146"
+          ],
+          [
+            "S._t1340R.npcById[n581].skillXp",
+            null,
+            "c5985a9e2146"
+          ],
+          [
+            "S._t1340R.npcById[nv72.7].skillXp",
+            null,
+            "af80be73619e"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._wsSpear",
+        "count": 11,
+        "examples": [
+          [
+            "S._t1340R.npcById[n696]._wsSpear",
+            null,
+            "d2.4"
+          ],
+          [
+            "S._t1340R.npcById[nv86.8]._wsSpear",
+            null,
+            "d1.4"
+          ],
+          [
+            "S._t1340R.npcById[n582]._wsSpear",
+            null,
+            "d2.4139999999999997"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._veteranWType",
+        "count": 8,
+        "examples": [
+          [
+            "S._t1340R.npcById[n693]._veteranWType",
+            null,
+            "sspear"
+          ],
+          [
+            "S._t1340R.npcById[nv86.4]._veteranWType",
+            null,
+            "smilitia"
+          ],
+          [
+            "S._t1340R.npcById[n696]._veteranWType",
+            null,
+            "sspear"
+          ]
+        ]
+      },
+      {
+        "path": "S._t1340R.npcById[*]._warPack",
+        "count": 3,
+        "examples": [
+          [
+            "S._t1340R.npcById[nv72.1]._warPack",
+            null,
+            "d1"
+          ],
+          [
+            "S._t1340R.npcById[n581]._warPack",
+            null,
+            "d1"
+          ],
+          [
+            "S._t1340R.npcById[n582]._warPack",
+            null,
+            "d1"
+          ]
+        ]
+      },
+      {
+        "path": "S.econV2.WEATHER_KINDS[*]",
+        "count": 2,
+        "examples": [
+          [
+            "S.econV2.WEATHER_KINDS[0]",
+            "5decf9c2dee8",
+            "25b82982c0da"
+          ],
+          [
+            "S.econV2.WEATHER_KINDS[2]",
+            "6c1d247787dd",
+            "e8745ea9271b"
+          ]
+        ]
+      },
+      {
+        "path": "S.econV2.WEATHER_KINDS[*].mult",
+        "count": 2,
+        "examples": [
+          [
+            "S.econV2.WEATHER_KINDS[0].mult",
+            "^ref",
+            "f90d2feaef95"
+          ],
+          [
+            "S.econV2.WEATHER_KINDS[2].mult",
+            "^ref",
+            "1fdd0664d3d7"
+          ]
+        ]
+      }
+    ]
+  }
+]

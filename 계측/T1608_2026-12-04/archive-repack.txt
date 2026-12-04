@@ -15,3 +15,6 @@ fb6be8405c1131e8ef95fbebb447cb91cb5907dd65fe81f863fff2eed22d31b9  /workspace/scr
 1a1f787865a3ebc7afdf8b9ffd6a7032c7e306b31d63c5e1035ae5a448420a9b  -
 All .long.tar.zst files require: zstd --long=29 -dc FILE, or tar -I 'zstd --long=29 -d' -xf FILE. Each old/new decoded tar SHA256 is identical; only this card's completed compressed copies were replaced.
 Parent separately reclaimed 676MB of regenerable npm/npx cache after confirming no npm/npx process or cache users; no project/node_modules/runtime/previous-card source changed.
+3ebe79fb842a56db3124767303a06305a5a58d2e8ab60ee445be05025665f5cc  /workspace/scratch/t1608-travel-cuts.tar.zst
+487e2a5c151c7f395219baa3af196918f7b48c1540fbeb71cd74647a7f5c93a4  /workspace/scratch/t1608-travel-cuts.long.tar.zst
+c0129c38bb515ea9546ae48d85d04617a9def93eb17ef8c245d382e82fd3e796  -

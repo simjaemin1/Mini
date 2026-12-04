@@ -1,0 +1,192 @@
+{
+  "warm": {
+    "cold": false,
+    "flags": {
+      "meal": false,
+      "birth": false
+    },
+    "before": {
+      "dead": 0,
+      "kill": 0
+    },
+    "beforeSync": {
+      "seen": {
+        "dead": 1,
+        "kill": 0
+      },
+      "pids": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "population": 5,
+      "dead": 1
+    },
+    "afterSeen": {
+      "dead": 1,
+      "kill": 0
+    },
+    "pids": [
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6"
+    ],
+    "exits": [
+      {
+        "pid": "p1",
+        "k": "old",
+        "cat": "died",
+        "untilDay": 410
+      }
+    ],
+    "bodies": [
+      {
+        "pid": "p1",
+        "hp": 0,
+        "isDown": true,
+        "exit": "died",
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p2",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p3",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p4",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p5",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p6",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      }
+    ]
+  },
+  "cold": {
+    "cold": true,
+    "flags": {
+      "meal": false,
+      "birth": false
+    },
+    "before": {
+      "dead": 0,
+      "kill": 0
+    },
+    "beforeSync": {
+      "seen": null,
+      "pids": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "population": 5,
+      "dead": 1
+    },
+    "afterSeen": {
+      "dead": 1,
+      "kill": 0
+    },
+    "pids": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5"
+    ],
+    "exits": [
+      {
+        "pid": "p6",
+        "k": "unknown",
+        "cat": "other"
+      }
+    ],
+    "bodies": [
+      {
+        "pid": "p1",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p2",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p3",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p4",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p5",
+        "hp": 100,
+        "isDown": false,
+        "inventory": {
+          "seed_berry": 1
+        }
+      },
+      {
+        "pid": "p6",
+        "hp": 100,
+        "isDown": false,
+        "exit": "other",
+        "inventory": {
+          "seed_berry": 1
+        }
+      }
+    ]
+  }
+}

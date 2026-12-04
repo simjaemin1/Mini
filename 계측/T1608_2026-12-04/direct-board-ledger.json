@@ -618,10 +618,25 @@
       "path": "/workspace/scratch/t1608-corner-final/runs/bandit",
       "targetDay": 66,
       "startDay": 0,
-      "status": "running",
+      "status": "complete",
       "note": "",
-      "done": false,
-      "segments": []
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 60,
+          "sec": 660.5,
+          "code": 0,
+          "at": "2026-12-04T04:57:23.891Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 385.8,
+          "code": 0,
+          "at": "2026-12-04T05:03:49.825Z"
+        }
+      ]
     },
     {
       "number": 32,
@@ -629,10 +644,18 @@
       "path": "/workspace/scratch/t1608-corner-final/runs/uTC",
       "targetDay": 66,
       "startDay": 0,
-      "status": "running",
+      "status": "complete",
       "note": "",
-      "done": false,
-      "segments": []
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 66,
+          "sec": 1029.1,
+          "code": 0,
+          "at": "2026-12-04T05:03:32.364Z"
+        }
+      ]
     },
     {
       "number": 33,
@@ -640,8 +663,18 @@
       "path": "/workspace/scratch/t1608-near-valid/runs/u46",
       "targetDay": 46,
       "startDay": 0,
-      "status": "planned",
-      "note": ""
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 46,
+          "sec": 253.7,
+          "code": 0,
+          "at": "2026-12-04T05:08:30.533Z"
+        }
+      ]
     },
     {
       "number": 34,
@@ -649,47 +682,345 @@
       "path": "/workspace/scratch/t1608-near-valid/runs/fight46",
       "targetDay": 46,
       "startDay": 0,
-      "status": "planned",
-      "note": ""
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 0,
+          "to": 40,
+          "sec": 202.3,
+          "code": 0,
+          "at": "2026-12-04T05:07:39.374Z"
+        },
+        {
+          "from": 40,
+          "to": 46,
+          "sec": 88,
+          "code": 0,
+          "at": "2026-12-04T05:09:07.540Z"
+        }
+      ]
     },
     {
+      "name": "fight-real",
+      "path": "/workspace/scratch/t1608-corner-final/runs/fight-real",
+      "targetDay": 66,
+      "startDay": 0,
+      "note": "actual ctx32/form1 CUT; simulation segments0/0, launcher2 preserved and independently validated",
       "number": 35,
+      "done": true,
+      "status": "complete",
+      "segments": [
+        {
+          "from": 0,
+          "to": 60,
+          "sec": 213.4,
+          "code": 0,
+          "at": "2026-12-04T05:16:16.777Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 217.2,
+          "code": 0,
+          "at": "2026-12-04T05:19:54.121Z"
+        }
+      ]
+    },
+    {
+      "number": 36,
       "name": "oldDB",
       "path": "/workspace/scratch/t1608-corners/runs/oldDB",
       "targetDay": 46,
       "startDay": 45,
-      "status": "planned",
-      "note": ""
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 46,
+          "sec": 50,
+          "code": 0,
+          "at": "2026-12-04T05:13:38.342Z"
+        }
+      ]
     },
     {
-      "number": 36,
+      "number": 37,
       "name": "midday-final",
       "path": "/workspace/scratch/t1608-corners/runs/midday-final",
       "targetDay": 66,
       "startDay": 45,
-      "status": "planned",
-      "note": ""
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 37.1,
+          "code": 0,
+          "at": "2026-12-04T05:15:31.502Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 176.4,
+          "code": 0,
+          "at": "2026-12-04T05:18:28.020Z"
+        }
+      ]
     },
     {
-      "number": 37,
+      "number": 38,
       "name": "lastframe-final",
       "path": "/workspace/scratch/t1608-corners/runs/lastframe-final",
       "targetDay": 66,
       "startDay": 45,
-      "status": "planned",
-      "note": ""
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 35.3,
+          "code": 0,
+          "at": "2026-12-04T05:25:50.461Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 178.8,
+          "code": 0,
+          "at": "2026-12-04T05:28:49.330Z"
+        }
+      ]
     },
     {
-      "number": 38,
+      "number": 39,
       "name": "double-final",
       "path": "/workspace/scratch/t1608-corners/runs/double-final",
       "targetDay": 66,
       "startDay": 45,
-      "status": "planned",
-      "note": ""
+      "status": "complete",
+      "note": "",
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 46,
+          "sec": 52.2,
+          "code": 0,
+          "at": "2026-12-04T05:26:08.006Z"
+        },
+        {
+          "from": 46,
+          "to": 66,
+          "sec": 170.9,
+          "code": 0,
+          "at": "2026-12-04T05:28:59.107Z"
+        }
+      ]
     },
     {
-      "number": 39,
+      "name": "corpse-final-u",
+      "path": "/workspace/scratch/t1608-corpse-final/runs/u",
+      "startDay": 0,
+      "targetDay": 66,
+      "number": 40,
+      "done": true,
+      "status": "complete",
+      "segments": [
+        {
+          "from": 0,
+          "to": 66,
+          "sec": 568,
+          "code": 0,
+          "at": "2026-12-04T05:53:23.940Z"
+        }
+      ]
+    },
+    {
+      "name": "corpse-final-d45",
+      "path": "/workspace/scratch/t1608-corpse-final/runs/d45",
+      "startDay": 0,
+      "targetDay": 66,
+      "number": 41,
+      "done": true,
+      "status": "complete",
+      "segments": [
+        {
+          "from": 0,
+          "to": 45,
+          "sec": 291,
+          "code": 0,
+          "at": "2026-12-04T05:48:47.361Z"
+        },
+        {
+          "from": 45,
+          "to": 66,
+          "sec": 308.3,
+          "code": 0,
+          "at": "2026-12-04T05:53:56.133Z"
+        }
+      ]
+    },
+    {
+      "name": "corpse-midday",
+      "path": "/workspace/scratch/t1608-corpse-corners/runs/midday",
+      "startDay": 45,
+      "targetDay": 66,
+      "number": 42,
+      "done": true,
+      "status": "complete",
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 38.3,
+          "code": 0,
+          "at": "2026-12-04T06:01:22.296Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 308.1,
+          "code": 0,
+          "at": "2026-12-04T06:06:30.487Z"
+        }
+      ],
+      "note": "hook replacement missed: actual last idle V1399.9722, not requested midday; preserved diagnosis"
+    },
+    {
+      "name": "corpse-lastframe",
+      "path": "/workspace/scratch/t1608-corpse-corners/runs/lastframe",
+      "startDay": 45,
+      "targetDay": 66,
+      "number": 43,
+      "done": true,
+      "status": "complete",
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 223.8,
+          "code": 0,
+          "at": "2026-12-04T06:04:27.754Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 120.9,
+          "code": 0,
+          "at": "2026-12-04T06:06:29.276Z"
+        }
+      ],
+      "note": "hook replacement missed offset: actual NOCUT, strict gate rc1; not a corner pass"
+    },
+    {
+      "name": "corpse-phase-fixed-midday",
+      "path": "/workspace/scratch/t1608-corpse-phase-fixed/runs/midday",
+      "startDay": 45,
+      "targetDay": 66,
+      "status": "complete",
+      "number": 44,
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 38.1,
+          "code": 0,
+          "at": "2026-12-04T06:08:56.676Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 324.3,
+          "code": 0,
+          "at": "2026-12-04T06:14:21.016Z"
+        }
+      ]
+    },
+    {
+      "name": "corpse-phase-fixed-lastframe",
+      "path": "/workspace/scratch/t1608-corpse-phase-fixed/runs/lastframe",
+      "startDay": 45,
+      "targetDay": 66,
+      "status": "complete",
+      "number": 45,
+      "done": true,
+      "segments": [
+        {
+          "from": 45,
+          "to": 60,
+          "sec": 38.5,
+          "code": 0,
+          "at": "2026-12-04T06:08:57.007Z"
+        },
+        {
+          "from": 60,
+          "to": 66,
+          "sec": 326.6,
+          "code": 0,
+          "at": "2026-12-04T06:14:23.639Z"
+        }
+      ]
+    },
+    {
+      "name": "corpse-double",
+      "path": "/workspace/scratch/t1608-corpse-corners/runs/double",
+      "startDay": 45,
+      "targetDay": 66,
+      "number": 46,
+      "done": true,
+      "status": "complete",
+      "segments": [
+        {
+          "from": 45,
+          "to": 46,
+          "sec": 55.7,
+          "code": 0,
+          "at": "2026-12-04T06:17:09.730Z"
+        },
+        {
+          "from": 46,
+          "to": 66,
+          "sec": 289.2,
+          "code": 0,
+          "at": "2026-12-04T06:21:59.114Z"
+        }
+      ]
+    },
+    {
+      "name": "exit-book-final-u",
+      "path": "/workspace/scratch/t1608-exit-book-final/runs/u",
+      "startDay": 0,
+      "targetDay": 66,
+      "status": "planned",
+      "number": 47
+    },
+    {
+      "name": "exit-book-final-d45",
+      "path": "/workspace/scratch/t1608-exit-book-final/runs/d45",
+      "startDay": 0,
+      "targetDay": 66,
+      "status": "planned",
+      "number": 48
+    },
+    {
+      "name": "exit-book-final-double",
+      "path": "/workspace/scratch/t1608-exit-book-corners/runs/double",
+      "startDay": 45,
+      "targetDay": 66,
+      "status": "planned",
+      "number": 49
+    },
+    {
+      "number": 50,
       "name": "baseline400",
       "plan": "1020:400",
       "status": "planned",
@@ -697,6 +1028,6 @@
     }
   ],
   "reuse": {
-    "mainD45": "source f43 D45->66 proof remains applicable: no t1517WarSnap in sealed CP, ENABLE_BANDITS=0, four other product files byte-identical to61645; see sealed-d45-branch-proof.json"
+    "actualFightBanditCaravan": "Source494 only adds corpse-only gate to61645. All three already have WARS or bandit exact gate active; existing bodyScope/pack records include exits, so same body graph path. Fresh494 warm and D45 outputs independently verified."
   }
 }

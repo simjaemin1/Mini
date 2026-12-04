@@ -20,7 +20,11 @@ if(rule.startsWith('phase:45:')){
  fs.writeFileSync(path.join(dest,'phase-offset.json'),JSON.stringify({stopFrames:stop.frames,dayFirstFrame:first.f,nextFrame:stop.frames+1,phaseOffset}));
 }
 const hook=path.resolve(__dirname,rule.startsWith('phase:')?'midcut-phase-hook.js':'midcut-resume-hook.js');
-P.env.NODE_OPTIONS=P.env.NODE_OPTIONS.replace(/\S*\/war\/midcut-hook\.js/,hook);
+const hookPattern=/\S*\/(?:war\/midcut-hook|midcut-(?:phase|resume)-hook)\.js/g;
+const beforeHooks=P.env.NODE_OPTIONS.match(hookPattern)||[];assert.strictEqual(beforeHooks.length,1,'exactly one original cut hook');
+P.env.NODE_OPTIONS=P.env.NODE_OPTIONS.replace(hookPattern,hook);
+const afterHooks=P.env.NODE_OPTIONS.match(hookPattern)||[];assert.deepStrictEqual(afterHooks,[hook],'exactly the requested cut hook and no other cut hook');
+fs.writeFileSync(path.join(dest,'hook-preflight.json'),JSON.stringify({beforeHooks,afterHooks,rule}));
 Object.assign(P.env,{T1548_TAG:tag,T1548_OBS:path.join(dest,'obs'),T1548_DUMP:P.env.T1548_DUMP||'45,46,60,66',T1548_DUMP_FIRST:'1',T1572_CUT:rule==='-'?'':rule,T1572_LOG:path.join(dest,'midcut.jsonl'),T1608_AUDIT:path.join(dest,'audit.jsonl'),T1587_LOG:path.join(dest,'probe.jsonl'),T1608_PHASE_OFFSET:String(phaseOffset),T1608_KEEP_CHECKPOINT:'0',T1608_CUT_RESUMED:'1',T1608_CUT_MARK:path.join(dest,'cut-once.json'),TMPDIR:path.join(dest,'tmp')});
 fs.writeFileSync(path.join(dest,'progress.json'),JSON.stringify(P,null,1));
 const old=fs.readFileSync(path.join(src,'obs/day-1020.jsonl'),'utf8').split('\n').filter(l=>{try{return JSON.parse(l).day<=45;}catch(e){return false;}});fs.writeFileSync(path.join(dest,'obs/day-1020.jsonl'),old.join('\n')+'\n');

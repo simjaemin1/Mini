@@ -1599,7 +1599,7 @@ function _t740Pack(vil, checkpoint) {
   if (vil._site) { o.site = { cx: vil._site.cx, cy: vil._site.cy, stage: vil._site.stage }; if (vil._site.mat) o.site.mat = _t740Enc(vil._site.mat); if (vil._site.bo && Number.isFinite(vil._site.bo.dbId)) o.site.bo = vil._site.bo.dbId; }   // ★T400 — 곳간에서 꺼내 집터에 놓은 자재(종전: 재기동에 사라졌다 — 소멸)
   if (vil._psite) o.psite = { cx: vil._psite.cx, cy: vil._psite.cy, stage: vil._psite.stage, bo: vil._psite.bo ? vil._psite.bo.dbId : null };
   if (T1329_TERR_CREW && vil._t1207Pend && vil._t1207Pend.length) o.t1329Pend = vil._t1207Pend.map((j) => { const q = Object.assign({}, j); delete q._t1329By; return q; });   // ★[T1329 ③] 일감 줄(맡은 몸은 다시 뜨면 다시 맡는다 · 몸 id 는 새로 선다)
-  if (T1340_EXACT && (checkpoint || state._t1340Shut)) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(vil, _T1340_VKEYS, C, _t1340StatOut.vilSkip); o.$at = C.at; _t1340StatOut.vils++; }   // ★[T1340 ③] 종료 저장만
+  if (T1340_EXACT && (checkpoint || state._t1340Shut)) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(vil, _T1340_VKEYS, C, _t1340StatOut.vilSkip); o.bodyExit = _t1608ExitPack(vil, C); o.$at = C.at; _t1340StatOut.vils++; }   // ★[T1340 ③] 종료 저장만
   return o;
 }
 const _t740Stat = { restored: null };
@@ -1923,6 +1923,7 @@ function _t740Restore() {
     R.villages++;
     for (const k of _T740_KEYS) if (k in S) { vil[k] = _t740Dec(S[k]); R.keys[k] = (R.keys[k] || 0) + 1; }
     if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.vilKeys += _t1340UnpackObj(vil, S.$all, C); }   // ★[T1340 ③]
+    if (T1340_EXACT && S.$all && S.bodyExit) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1608ExitRestore(vil, S.bodyExit, C); }
     if (T1340_EXACT && S.$all && S.t325ListAlias === true && vil._jobSites && typeof vil._jobSites === 'object' && vil._t325Trees && typeof vil._t325Trees === 'object' && Array.isArray(vil._jobSites.t325Trees) && Array.isArray(vil._t325Trees.list)) vil._t325Trees.list = vil._jobSites.t325Trees;
     if (T1340_EXACT && S.$all) state._t1340Restamp = true;   // ★[T1340 ③] 닿음 기억(`_t427R` · `_t719N`)의 도장은 첫 틱에 지금 벽 세대로(아래 `_t1340RestampNow`)
     if (vil._crop instanceof Map) R.crop += vil._crop.size;
@@ -2327,6 +2328,33 @@ const _bxWarField = new WeakMap(), _bxWarDue = new WeakMap();
 //   ★셋째 출처 — 몸 상한 줄임(`cap`): 판 몸 상한(`VILLAGE_NPC_CAP` — 기준선 판 = 1)이 전쟁 중엔 ∞(T1041 ⓑ)였다가 전쟁이 끝나면 돌아온다 →
 //     명부가 econ 보다 **많지 않은데도** 상한 밖 몸이 걸어 나간다(사람은 econ 에 그대로 있다). 빈 줄 자리에서 명부 ≤ econ 이면 `other.cap` — 남는 `unknown` = 명부 > econ 인데 까닭 없는 몫(참 미상). 몫은 까닭 줄과 같이 산다(버리는 자리에서 같이 버린다 — `_bxWarClear`).
 const _bxCapField = new WeakMap(), _bxOtherDue = new WeakMap();   // ★[T1315] 마을 → 끌려간 몸 수 · {captive, wild} 빈 줄 자리 몫   // ★[T1307] 마을 → 전장에서 거둔 표본 몸 수 · 몸이 아직 안 받은 전사 몫
+// [T1608] These are last-observed counters and pending work, not current
+// population derivatives. Keep the whole owner book in complete side saves.
+// The existing exact codec preserves queue order and canonical destination vils.
+function _t1608ExitPack(vil, C) {
+  return _t1340Enc({ version: 1, seen: vil._bxSeen || null, queue: vil._bxQ || null,
+    why: _bxWhySeen.get(vil) || null, warField: _bxWarField.has(vil) ? _bxWarField.get(vil) : null,
+    warDue: _bxWarDue.has(vil) ? _bxWarDue.get(vil) : null, capField: _bxCapField.has(vil) ? _bxCapField.get(vil) : null,
+    otherDue: _bxOtherDue.get(vil) || null }, C, 0);
+}
+function _t1608ExitRestore(vil, saved, C) {
+  const o = _t1340Dec(saved, C);
+  const count = (n) => Number.isSafeInteger(n) && n >= 0;
+  const counters = (x, keys) => x === null || (x && typeof x === 'object' && !Array.isArray(x) && keys.every((k) => count(x[k])));
+  if (!o || o.version !== 1 || !counters(o.seen, ['dead', 'kill']) || !counters(o.why, ['fd', 'nat', 'war', 'cap', 'wild']) || !counters(o.otherDue, ['captive', 'wild'])) return false;
+  if (!['warField', 'warDue', 'capField'].every((k) => o[k] === null || count(o[k]))) return false;
+  if (o.queue !== null && (!Array.isArray(o.queue) || !o.queue.every((q) => q && Object.prototype.hasOwnProperty.call(BX_CAT, q.k) && count(q.n) && q.n > 0 &&
+    (q.to == null || (Number.isFinite(q.to.x) && Number.isFinite(q.to.y))) &&
+    (q.vil == null || (C.sv.get(q.vil.dbId) === q.vil)) &&
+    (q.gid == null || typeof q.gid === 'string' || Number.isFinite(q.gid))))) return false;
+  // Validation above is atomic: malformed/old missing data changes no book.
+  if (o.seen === null) delete vil._bxSeen; else vil._bxSeen = o.seen;
+  if (o.queue === null) delete vil._bxQ; else vil._bxQ = o.queue;
+  for (const [map, key] of [[_bxWhySeen, 'why'], [_bxWarField, 'warField'], [_bxWarDue, 'warDue'], [_bxCapField, 'capField'], [_bxOtherDue, 'otherDue']]) {
+    if (o[key] === null) map.delete(vil); else map.set(vil, o[key]);
+  }
+  return true;
+}
 function _bxWarClear(vil) { const d = _bxWarDue.get(vil) || 0; if (d > 0) { _bx.trimmed += d; _bxWarDue.delete(vil); } const o = _bxOtherDue.get(vil); if (o) { _bx.trimmed += (o.captive || 0) + (o.wild || 0); _bxOtherDue.delete(vil); } }   // ★[T1315] 포로 · 야생 몫도 같이
 function _bxObserve(vil) {
   const e = vil && vil.econ; if (!e) return;

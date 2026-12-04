@@ -1,0 +1,1 @@
+{"tag":"double","day":46,"comparison":"live after boot versus uninterrupted same boundary","differences":["V[*]._bxSeen.dead","V[*]._bxSeen.kill","V[*]._bxSeen"],"values":[["V[*]._bxSeen.dead","62892255c5c3",null],["V[*]._bxSeen.kill","4a64090b05c9",null],["V[*]._bxSeen","ef1505c744a7",null]]}

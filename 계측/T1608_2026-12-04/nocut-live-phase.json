@@ -1,0 +1,36 @@
+{
+  "scope": "NOCUT diagnostic only; raw exit after SIGTERM is retained, first live boot compared separately",
+  "canonicalBodyDiff": 0,
+  "bodySamples": [],
+  "villageExpandedDiff": 180,
+  "villageSamples": [
+    [
+      "V[0].econ._near20[0]._near20[1]._weather",
+      "9c77c2167e09",
+      "150cae62bb8f"
+    ],
+    [
+      "V[42]._bxSeen.dead",
+      "d0",
+      null
+    ],
+    [
+      "V[34]._bxSeen",
+      "992d2cc8826c",
+      null
+    ],
+    [
+      "V[34]._bxSeen.dead",
+      "d0",
+      null
+    ],
+    [
+      "V[23]._bxSeen.kill",
+      "d0",
+      null
+    ]
+  ],
+  "savedVersusBootBodyGraphExact": true,
+  "shutdownFrames": 112,
+  "exitFrames": 118
+}

@@ -1,0 +1,79 @@
+{
+  "purpose": "Classification only; original S6 hashes and IDs remain unchanged. Cold virtual-tile cache is an exact subset of warm cache; no ID renumbering and no pass-filter join/normalization.",
+  "fields": [
+    "x",
+    "y",
+    "type",
+    "floor",
+    "ownerId",
+    "ownerName",
+    "villageId",
+    "sim",
+    "data",
+    "data.sim",
+    "data.kind",
+    "data.dry"
+  ],
+  "virtualRows": [
+    21866,
+    1844
+  ],
+  "payloadOnlyWarm": 20022,
+  "payloadOnlyCold": 0,
+  "warmExamples": [
+    [
+      [
+        "d10640",
+        "d24560",
+        "sfarmland",
+        "d0",
+        "snpc_simvil_33",
+        "s어촌15 경작지",
+        "d33",
+        "T",
+        "8b5fa829d5cb",
+        "d1",
+        null,
+        "d1"
+      ],
+      1
+    ],
+    [
+      [
+        "d10672",
+        "d24528",
+        "sfarmland",
+        "d0",
+        "snpc_simvil_33",
+        "s어촌15 경작지",
+        "d33",
+        "T",
+        "8b5fa829d5cb",
+        "d1",
+        null,
+        "d1"
+      ],
+      1
+    ],
+    [
+      [
+        "d10896",
+        "d24560",
+        "sfarmland",
+        "d0",
+        "snpc_simvil_33",
+        "s어촌15 경작지",
+        "d33",
+        "T",
+        "8b5fa829d5cb",
+        "d1",
+        null,
+        "d1"
+      ],
+      1
+    ]
+  ],
+  "coldExamples": [],
+  "sharedVirtualIdPayloadDifferences": 0,
+  "source": "zone.js:1483 nonpersistent tiles on chunk activation; villages.js virtual vb + rowid generation at 3660/19405/20405"
+}

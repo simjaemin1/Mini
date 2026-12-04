@@ -1,0 +1,3 @@
+c31277af980a6a2359e56fd273816f2b6ea87bdcc828f5d72d9397afb39c86ab  /workspace/scratch/t1608-corpse-final-full.tar.zst
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   29G  1.4G  96% /

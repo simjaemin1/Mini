@@ -1,0 +1,7 @@
+{
+  "removedWorkcopy": "/workspace/scratch/t1608-final-all/runs/d45/checkpoint-45",
+  "bytes": 185685714,
+  "losslessArchive": "/workspace/scratch/t1608-final-all-full.tar.zst",
+  "newSourceCheckpoint": "/workspace/scratch/t1608-corpse-final/runs/d45/checkpoint-45",
+  "reason": "all previous branches/oldDB completed; original bytes remain in verified archive"
+}

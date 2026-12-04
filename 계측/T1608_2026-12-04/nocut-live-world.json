@@ -1,0 +1,1 @@
+{"tag":"lastframe","day":60,"comparison":"live after boot versus uninterrupted same boundary","differences":["V[*]._bxSeen.dead","V[*]._bxSeen.kill","V[*]._bxSeen"],"values":[["V[*]._bxSeen.dead","177759685f4b",null],["V[*]._bxSeen.kill","4a64090b05c9",null],["V[*]._bxSeen","e5520ca4da2c",null]]}

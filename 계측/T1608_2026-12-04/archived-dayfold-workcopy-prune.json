@@ -1,0 +1,188 @@
+[
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/m45f4/obs/day-1020.jsonl",
+    "bytes": 7313178,
+    "sha256": "1bf2bb398120501fb2b63e3a37ca1713afd6244a8e78568650d24c013c309ce9",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/u/obs/day-1020.jsonl",
+    "bytes": 7341315,
+    "sha256": "8387e930c0f928416460e9c0edfad27461a2624a951d1dbc38bd640cf42b1341",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/double-fixed/obs/day-1020.jsonl",
+    "bytes": 7312009,
+    "sha256": "8a27b475bffec21502fc81b7ccf3ca3005d1a6dd17fe4ea155a4303a8b73bc72",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/double-final/obs/day-1020.jsonl",
+    "bytes": 7312026,
+    "sha256": "05cf5567a13cb78f17a1e381369f1e5312ba20c2771aa6465bb428fb9bd6dca5",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/double/obs/day-1020.jsonl",
+    "bytes": 7312027,
+    "sha256": "503528033b16ee9ad18d5e7b35526b895082bfa9c3a482dfe3c3647543eb4411",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/lastframe-final/obs/day-1020.jsonl",
+    "bytes": 7313210,
+    "sha256": "f36fe9ed35c673d98a27222e287d2672400e47b0758c1d3ceccf9e2b1e0b9def",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/m45f6/obs/day-1020.jsonl",
+    "bytes": 7311761,
+    "sha256": "8a2f1c56763d9a11e0d644c1ae696b24106136b65a527728db5ae736806df483",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/lastframe/obs/day-1020.jsonl",
+    "bytes": 7313199,
+    "sha256": "c36b79900bff369429974ce0bdfb9de598813da71ddd36b4e0ddc08a1af4b0c6",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/d60-fixed/obs/day-1020.jsonl",
+    "bytes": 7311778,
+    "sha256": "f670603d188ed7e47289e01095ba5ea31d23c545cbd656d73a72b7c40fe01a67",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/midday-final/obs/day-1020.jsonl",
+    "bytes": 7313190,
+    "sha256": "ad70a6887f15099b7acca4a18e451b47a5ee3321f641b68be52ff0c06547bedb",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/midday/obs/day-1020.jsonl",
+    "bytes": 7313203,
+    "sha256": "980891a780ac3bd4584074a8c7782bef178776fd514bbaae031fa30b6ffe6c64",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/oldDB/obs/day-1020.jsonl",
+    "bytes": 5077727,
+    "sha256": "9e59fb996e1ee598d27172c48c56a2241fc46f6ee70bd2ae8d2d7c45ff66c88a",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corners/runs/d60-before/obs/day-1020.jsonl",
+    "bytes": 6864537,
+    "sha256": "84faa2e7170802c78c0c426e359055cc51705cf5ae5b9d8dee4181a218c70c09",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-final66/runs/u/obs/day-1020.jsonl",
+    "bytes": 7341346,
+    "sha256": "0366250f9576004fb1b7fe918063f26da56a3dddb2c3857b81e330c57582f2b2",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-final66/runs/d45/obs/day-1020.jsonl",
+    "bytes": 7313200,
+    "sha256": "4143b174c2757355b828d07cb2555c5220353a7effad4b1881a5bce358154206",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-final-all/runs/d45/obs/day-1020.jsonl",
+    "bytes": 7313209,
+    "sha256": "4b66a535b89da8e18bb87aa1f4581e5688afe44212f2d55e9aff0bc26a7900fb",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-travel/runs/caravan/obs/day-1020.jsonl",
+    "bytes": 7319432,
+    "sha256": "e0b3a28102ae3f86f9b9d5ab2f438a2483debd92c3f09a89a75ca804968bf85d",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-travel/runs/fight/obs/day-1020.jsonl",
+    "bytes": 7357387,
+    "sha256": "2a2cd62bb688f95fce62dea6b62cca858aa2d665f9d794a3f93ba0023e2090d7",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-travel/runs/uTC/obs/day-1020.jsonl",
+    "bytes": 7292676,
+    "sha256": "f8d661f3b87652cb807b1c253796f838bb9ab1f628daa573f4edd2b44e352bcb",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-travel/runs/bandit/obs/day-1020.jsonl",
+    "bytes": 7302289,
+    "sha256": "1b7b97c6f046acae4393cd25e5d7e92d1ba1361597f7870cb1444a135ab146bc",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-war-trace/runs/fight46/obs/day-1020.jsonl",
+    "bytes": 5080864,
+    "sha256": "cbb003f986a1581247c3b45218f52666f41e8ec862e33d23b84ea88a114dbb04",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-war-trace/runs/u46/obs/day-1020.jsonl",
+    "bytes": 5078684,
+    "sha256": "eb66f996f35249aa4ae21016bb88e3bb84bccb12b7a9763b3ca6c8930e4c92e2",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-war-trace2/runs/fight46/obs/day-1020.jsonl",
+    "bytes": 5080869,
+    "sha256": "d0a7b9f4d3de82d71e7567e2833b7671140d8f65ded23186ac3aa353c54e4e3a",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-war-trace2/runs/u46/obs/day-1020.jsonl",
+    "bytes": 5078673,
+    "sha256": "0b2898b433cef7bcc614e9e3165cadcf4bbc4c92ea8f5ba8283c77ba2c5dcd46",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-near-valid/runs/fight46/obs/day-1020.jsonl",
+    "bytes": 5080876,
+    "sha256": "84c76b7400fa56756cf4806fcb672944ffa61451974dd02d3db0c3ffb805483b",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-near-valid/runs/u46/obs/day-1020.jsonl",
+    "bytes": 5078674,
+    "sha256": "b0d0d79573b0994373c0945996c94b5efea4d82777f9c5b5047a482ef7886e2d",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corner-final/runs/fight-real/obs/day-1020.jsonl",
+    "bytes": 7357410,
+    "sha256": "8112e2a042b8660161b6d9fbd5c08fc61ef02e3d1f729541171dc3923de21a1a",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corner-final/runs/caravan/obs/day-1020.jsonl",
+    "bytes": 7320077,
+    "sha256": "67fa2e136d8af2e802850916dc731413292c4efa6a4651845ed576ba40060800",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corner-final/runs/fight/obs/day-1020.jsonl",
+    "bytes": 7355634,
+    "sha256": "216b5e65c3a4f89dda4934ad7f35cbe3722328aee896f0c1baef890bfbc8b688",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corner-final/runs/uTC/obs/day-1020.jsonl",
+    "bytes": 7291251,
+    "sha256": "a551c3910ec9c39627ba79ffb7e10fcd527cae142025595c94e3abd156f1c18f",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  },
+  {
+    "path": "/workspace/scratch/t1608-corner-final/runs/bandit/obs/day-1020.jsonl",
+    "bytes": 7300821,
+    "sha256": "3fb4e6483529fc99c492996989dad45932fa4c6c180b3e0016aefdc033c9556b",
+    "preservedIn": "verified full archive listed in compact/repack evidence"
+  }
+]

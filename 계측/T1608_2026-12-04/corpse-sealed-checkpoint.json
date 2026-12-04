@@ -1,0 +1,20 @@
+{
+  "worldMetaKeys": [
+    "v",
+    "rng",
+    "caravanId",
+    "caravans",
+    "anchor",
+    "t742",
+    "t1034",
+    "t1340",
+    "t1517WarSnap"
+  ],
+  "hasWarSnap": true,
+  "warSnapKeys": [
+    "version",
+    "complete",
+    "graph",
+    "sha256"
+  ]
+}

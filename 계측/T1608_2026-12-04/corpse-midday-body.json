@@ -1,0 +1,35 @@
+[
+  {
+    "tag": "midday",
+    "day": 46,
+    "rawPdifferences": 4630,
+    "scalarGroups": {
+      "_t1145S": 1454,
+      "playerId": 1588
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  },
+  {
+    "tag": "midday",
+    "day": 60,
+    "rawPdifferences": 5226,
+    "scalarGroups": {
+      "_t1145S": 1454,
+      "playerId": 1886
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  },
+  {
+    "tag": "midday",
+    "day": 66,
+    "rawPdifferences": 5506,
+    "scalarGroups": {
+      "_t1145S": 1454,
+      "playerId": 2026
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  }
+]

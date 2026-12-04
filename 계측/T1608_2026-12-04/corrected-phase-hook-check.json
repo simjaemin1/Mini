@@ -1,0 +1,18 @@
+[
+  {
+    "tag": "midday",
+    "actualCutHooks": [
+      "/workspace/Mini-T1531/계측/T1608_2026-12-04/midcut-phase-hook.js"
+    ],
+    "checkedAfterLaunch": true,
+    "phaseOffset": "2"
+  },
+  {
+    "tag": "lastframe",
+    "actualCutHooks": [
+      "/workspace/Mini-T1531/계측/T1608_2026-12-04/midcut-phase-hook.js"
+    ],
+    "checkedAfterLaunch": true,
+    "phaseOffset": "2"
+  }
+]

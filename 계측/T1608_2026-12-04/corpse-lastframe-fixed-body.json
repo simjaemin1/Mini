@@ -1,0 +1,35 @@
+[
+  {
+    "tag": "lastframe",
+    "day": 46,
+    "rawPdifferences": 4630,
+    "scalarGroups": {
+      "playerId": 1588,
+      "_t1145S": 1454
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  },
+  {
+    "tag": "lastframe",
+    "day": 60,
+    "rawPdifferences": 5226,
+    "scalarGroups": {
+      "playerId": 1886,
+      "_t1145S": 1454
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  },
+  {
+    "tag": "lastframe",
+    "day": 66,
+    "rawPdifferences": 5506,
+    "scalarGroups": {
+      "playerId": 2026,
+      "_t1145S": 1454
+    },
+    "canonicalDifferences": 0,
+    "samples": []
+  }
+]
