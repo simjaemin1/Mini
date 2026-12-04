@@ -23063,6 +23063,16 @@ function _t1202Note(vil, k, u) { if (!(u > 0)) return; const B = vil._t1202Batch
 //   ⚠자연 어장 재고(`fishing.js` 셀 · 판 하루 시계 `Fishing.setDayMs`)는 **몸만** 깎는다 — 일괄은 마을 총 낚시 몫(`_t312Take` = 그날 수식 몫
 //     `_fishOutLast` 를 물가 셀에 나눈 것)과 그날 수요 문만 탄다. 일괄이 재고까지 깎으려면 한 자리(반경 3 · 29셀 · 약 32마리)에서 옮겨 다니는
 //     몸의 걸음까지 흉내 내야 한다(회부 — 보고/T1202 §6 ②).
+// ★★[T1610 ⓒ 2026-12-04] 손잡이 `T1610_FISH_BATCH`(끔 기본 · `'1'` 켬 · 끔 = 종전 글자 그대로) — **일괄이 잡은 물고기도 그 물에서 빠진다.**
+//   왜(보고/T1596 회부 ①): 곳간 물고기의 96 % 가 일괄인데 그 몫은 어장 장부에서 한 마리도 안 빠졌다 — 몸이 낚은 4 % 만 물을 비웠다(값 = 실제로 잃은 것 · 플레이어와 NPC 는 같은 규칙).
+//   켬: 그 일꾼이 던지는 물 칸(cx, cy)을 가운데로 한 원판(반경 `Fishing.CFG.DRAW_R` · 물 칸만 — T1596)의 재고 Σs 를 읽고(`t1610DiscStock`)
+//     ⓐ 낼 수 있는 마리 = ⌊Σs × 재고 1 의 kg(`_t1218Kps` — 몸 `t312DrawFishAt` 과 같은 환산) ÷ 한 마리 kg⌋ · m = min(시간 · 수요 · 몫 · 이것)
+//     ⓑ m 마리가 몫(`_t312Take`)을 지나면 m × 한 마리 kg ÷ 재고 1 의 kg 만큼을 그 원판 물 칸에서 재고 비례로 뺀다(`t1610DrawProp` · 사람과 같은 장부 · 저장 문)
+//     ⓒ 그 물이 비어 한 마리도 못 내면 그 일꾼은 다음 물가로 간다(종전 "던질 물 없음"과 같은 줄) — 곳간에는 실제로 잡은 것만 든다.
+//   단위: econ 물고기 단위는 열량(`_t1128HandUnits` — 한 마리 kg × 그 종 kcal/kg ÷ 하루치)이고 장부 재고는 kg(재고 1 = `KG_PER_STOCK`)이다 — 둘을 잇는 것은
+//     한 마리 kg 하나다(몸 갈래 `_t312Catch` → `t312DrawFishAt(kg)` 와 같은 길 · 새 수 0).
+const T1610_FISH_BATCH = process.env.T1610_FISH_BATCH === '1';
+const _t1610Stat = { casts: 0, short: 0, empty: 0, wantKg: 0, drawStock: 0, tookStock: 0 };
 function _t1202FishBatch(vil, day) {
   const E = _lifeEcon(), v = vil && vil.econ;
   if (!T1202_BATCH || !v || !E.T312_FISH_ACT || !E.productionFormulaOff(v, 'fisher')) return 0;
@@ -23105,10 +23115,18 @@ function _t1202FishBatch(vil, day) {
       //   ⓑ 그날 수요 · ⓒ 마을 총 낚시 몫(몸과 같은 장부) — 온전한 마리만(T1180)
       const left = _bodyFirstOn('fisher') ? _bodyFirstLeft(vil, 'fisher') : E.fishDemandLeft(v), B = _t312Day(vil, day), qLeft = B.per * Math.max(0, v._t312Cells || 0) - B.took;
       const mD = left === Infinity ? mT : Math.floor((left + 1e-9) / units), mQ = Math.floor((qLeft + 1e-9) / units);
-      const m = Math.min(mT, mD, mQ);
+      let m = Math.min(mT, mD, mQ);
       if (!(m > 0)) { if (mD <= 0) _t1202Stat.fishDemand++; else if (mQ <= 0) _t1202Stat.fishQuota++; r = R.n; break; }   // 그날 몫이 찼다 — 나머지 일꾼도 쉰다
+      let kps = 0, nowF = 0;
+      if (T1610_FISH_BATCH && state.deps && state.deps.t1610DiscStock) {   // ★[T1610 ⓒ] 그 물에 있는 만큼만(머리 주석)
+        kps = _t1218Kps(F, cx, cy); nowF = Date.now(); _t1610Stat.casts++;
+        const mS = Math.floor((state.deps.t1610DiscStock(cx, cy, nowF) * kps + 1e-9) / kgF);
+        if (mS < m) { _t1610Stat.short++; m = mS; }
+        if (!(m > 0)) { _t1610Stat.empty++; continue; }   // 그 물이 비었다 — 다음 물가로
+      }
       const c = _t312Take(vil, day, cx + ',' + cy, m * units);
       if (!(c > 0)) { _t1202Stat.fishQuota++; r = R.n; break; }
+      if (kps > 0) { const want = m * kgF / kps; _t1610Stat.wantKg += m * kgF; _t1610Stat.drawStock += want; _t1610Stat.tookStock += state.deps.t1610DrawProp(cx, cy, want, nowF); }
       const g = E.fishToGranary(v, m * units) || 0;
       if (g > 0) { got += g; _t1202Stat.fishN += m; vil._t312Deliv = +((vil._t312Deliv || 0) + g).toFixed(6); }
       done = true;
@@ -26014,7 +26032,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1408_HARV_AXIS, T1408_SEED_NEXT, t1408Stat: () => JSON.parse(JSON.stringify(_t1408Stat)), _t1408Probe: { next: (vil) => { _t1374Next(vil); return vil && vil.econ ? vil.econ._t1374Next : null; }, seed: (vil, id) => _t1408SeedNext(vil, id) }, T1331_BEAST_BODY, T1359_HUNT_BODY, T1393_HUNT_CHASE, t1393On: () => _t1393On(), T1388_FARMER_CELLS, T1388_FIELD_SHARE, t1388Target: (vil) => _t1388Target(vil, vil.econ), t1331Stat, _t1331Probe: { w: () => _t1331W, day: (vil, day) => _t1331DaySteps(vil, day), save: () => _t1331Save(), boot: () => _t1331Boot(), reset: () => { _t1331W = null; for (const k of Object.keys(_t1331Stat)) _t1331Stat[k] = typeof _t1331Stat[k] === 'number' ? 0 : ''; } },   // ★[T1331] 짐승 몸(하네스 `test-t1331-beast-body` · 탐침 · 내보내기만)
   gameRichAt, gameRichSize, huntKillAt, huntTake, huntTakeAt, huntHunters, huntVisLeft, _t158, huntDeforest, _t1195HuntIn, t1195Stat: () => JSON.parse(JSON.stringify(_t1195Stat)), t1416Foot, _t1416Deliver, T1416_CARRY_HOME, t1416Stat: () => JSON.parse(JSON.stringify(Object.assign({ on: T1416_CARRY_HOME }, _t1416Stat))),   // ★[T1416] 짐승 걸음 막는 집채 칸 · 사냥꾼 손 넣기 · 셈
   t1225Stat, t1225Keep, t1225SiteTable, _t1225Probe: { shared: _t1217Shared, rho: (vil, day) => _t1225Rho(vil, day), share: (F, cx, cy, vil) => _t1225Share(F, cx, cy, vil), get mode() { return T1225_MODE; } },   // ★[T1225] 물속 자본(계측 · 하네스)
-  t1202Stat: () => JSON.parse(JSON.stringify(_t1202Stat)), t1528Src: () => _t1528Src, _bodyFirstOn, _bodyFirstLeft, _bodyFirstOffer, _BODY_FIRST_GATE, _t1202Roster, _t1202ClockShort, _t1202FishBatch, t1217Stat: () => JSON.parse(JSON.stringify(Object.assign({}, _t1217Stat, { samples: _t1217Samp }))), _t1217FishDay, _t1217Day, _t1217HourFish, _t1217BodyKeep, _t1217Clock, _t1217BucketK, _t1217On, t1217SharedTable, t1266Stat, _t1266Keep, _t1271Day, _t1271OreCells, _t1277OreSlots, MINE_TEAM, t1271Stat, _t1217Choose, _t1218Kps, _t1218HourExpect, _t1218BodyWait, _t1053Deforest, _t1053Developed, t1053Stat: () => Object.assign({}, _t1053Stat), get T1053_DEFOREST_GAME() { return T1053_DEFOREST_GAME; }, L_DEFOREST_H, L_DEFOREST_GRAN, _gameKey, _cellOfPx, _bandMinCells, _bandFloorFill, _t146Band, _t146BandAll, _t146BuildMs, _huntBandBuild, _lifeGameDay,
+  t1202Stat: () => JSON.parse(JSON.stringify(_t1202Stat)), t1610Stat: () => Object.assign({ on: T1610_FISH_BATCH }, _t1610Stat), t1528Src: () => _t1528Src, _bodyFirstOn, _bodyFirstLeft, _bodyFirstOffer, _BODY_FIRST_GATE, _t1202Roster, _t1202ClockShort, _t1202FishBatch, t1217Stat: () => JSON.parse(JSON.stringify(Object.assign({}, _t1217Stat, { samples: _t1217Samp }))), _t1217FishDay, _t1217Day, _t1217HourFish, _t1217BodyKeep, _t1217Clock, _t1217BucketK, _t1217On, t1217SharedTable, t1266Stat, _t1266Keep, _t1271Day, _t1271OreCells, _t1277OreSlots, MINE_TEAM, t1271Stat, _t1217Choose, _t1218Kps, _t1218HourExpect, _t1218BodyWait, _t1053Deforest, _t1053Developed, t1053Stat: () => Object.assign({}, _t1053Stat), get T1053_DEFOREST_GAME() { return T1053_DEFOREST_GAME; }, L_DEFOREST_H, L_DEFOREST_GRAN, _gameKey, _cellOfPx, _bandMinCells, _bandFloorFill, _t146Band, _t146BandAll, _t146BuildMs, _huntBandBuild, _lifeGameDay,
   L_GAMEMAX, L_GAMER, L_HUNT, L_GAMEHALF, _t146,
   // ★[T119] 구조 사건 접점 — `zone.js` 가 살아난 그 순간에 한 줄 남긴다(완공 `noteVillageBuilt` 와 같은 자리)
   noteRescue,

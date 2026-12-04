@@ -7464,6 +7464,8 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   stoneResources: (x,y,r) => _physicalRocksInCircle(x,y,r),
   stoneHit: (npc,r) => _physicalStoneHit(npc,r),
   t312DrawFishAt: (cx,cy,kg,now) => { const want=kg/(Fishing.T1218_FISH_CANON?Fishing.kgPerStock(isSeaTileLocal(cx*BUILDING_SIZE+BUILDING_SIZE/2,cy*BUILDING_SIZE+BUILDING_SIZE/2)?'sea':'fresh'):Fishing.CFG.KG_PER_STOCK);return Fishing.drawWholeStock(cx,cy,want,now,_fishSave)>=want-1e-12; },   // ★[T1218] 켬 = 그 물 종류의 kg   // T1180: 사람과 같은 어장·환산·저장 문
+  t1610DiscStock: (cx, cy, now) => Fishing.discStock(cx, cy, now),   // ★[T1610 ⓒ] 일괄 어부가 던진 물의 원판 물 칸 재고(stock)
+  t1610DrawProp: (cx, cy, stock, now) => Fishing.drawProp(cx, cy, stock, now, _fishSave),   // ★[T1610 ⓒ] 그 원판에서 재고 비례로 · 사람과 같은 장부 · 같은 저장 문
   t1217DrawFish: (cx, cy, perStock, n, now, kFn) => Fishing.drawBucketFish(cx, cy, perStock, n, now, kFn, _fishSave),   // ★[T1217 ②-b] 마을 어부(몸 · 일괄)의 마리 — 버킷 장부 · 같은 저장 문(온전한 마리 n 까지)
   t312FishTargetAt: (p,spot) => _t1294Cast(p,spot),   // ★[T1294 ⓑ] 같은 자리 · 같은 지형 세대면 지난 답(바이트 같음 · 켬 = 칸 열쇠)
   t312FishSpotAt: (x,y) => Fishing.spotAt(_terrain,ZONE_ID,x,y,_fishSea()),
@@ -12276,7 +12278,8 @@ setInterval(() => {
   if (T1596_FISH_DAY) { const g = zoneGameMs(); dtDays = Math.max(0, g - _t1596GameAt) / Fishing.DAY_MS; _t1596GameAt = g; }
   else dtDays = (now - _fishTickAt) / Fishing.DAY_MS;
   _fishTickAt = now;
-  const r = Fishing.diffuse(dtDays, _fishSave);
+  const r = Fishing.T1610_FISH_ONCE ? Fishing.diffuse(dtDays, _fishSave, now) : Fishing.diffuse(dtDays, _fishSave);   // ★[T1610 ⓐ] 켬 = 칸마다 `t` 부터 `now`(벽시계 — `rec` · 깎기와 같은 시계)까지 한 번 재생
+  if (Fishing.T1610_FISH_ONCE) Fishing.t1610Stat.saved += r.saved || 0;   // 계측 전용
   if (T1596_FISH_DAY) { const S = Fishing.t1596Stat; S.ticks++; S.moved += r.moved; S.regen += r.regen; S.dtDays += dtDays; }   // 계측 전용(판 탐침이 읽는다)
   if (T1217_FISH) { try { Fishing.bucketDiffuse(dtDays, SimVillages._t1217BucketK, _fishSave); } catch (e) {} }   // ★[T1217 ②-b] 마을 어부 장부도 같은 시계로 번지고 재생한다
   let pruned = 0;
