@@ -5,6 +5,7 @@
     const pConn = conns.get(primaryZoneId);
     if (!pConn || !pConn.meta) return;
     if (_t1629Hold()) return;   // ★[T1629 첫 프레임] 가을 · 겨울 접속 — 철 판 그림이 올 때까지(≤3초) 세계 첫 그림을 미룬다(40-r2-sprites · 끔 = 무동작)
+    _t1630Frame();              // ★[T1630] 눈 층 — 프레임 머리(마스크 몫 · 셈 넘기기 · 훅 한 번) · 그리기 0(10-r1-terrain)
     // 14.51: 진행 중 build/dismantle 작업 갱신 (3초 timer)
     updateBuildAction();
 
@@ -878,7 +879,7 @@
               const rax = ox + b.x, ray = oy + b.y;
               if (Math.abs(rax - worldCx) <= VIEW_RADIUS + 200 && Math.abs(ray - worldCy) <= VIEW_RADIUS + 200) {
                 const _giso = w2i(rax - 160, ray - 96);   // 지붕 로컬 원점=발자국 북서(x0-0.5,y0-0.5) — 캐리어(x1,y1)에서 (-5,-3)셀... x:(x0-0.5)-(x1+0.5)=-5셀=-160, y:-3셀=-96
-                renderables.push({ z: (rax + ray) * 0.5 + 40, kind: 'hutroof', img: _granI, iso: _giso, wx: rax, wy: ray });
+                renderables.push({ z: (rax + ray) * 0.5 + 40, kind: 'hutroof', img: _granI, iso: _giso, wx: rax, wy: ray, gran: true });   // ★[T1630] 통짜(기둥 · 판벽 · 이엉) — 눈은 빛 받은 물매만
               }
             }
           }
@@ -1471,7 +1472,8 @@
         _mtDraw(ctx, item, toScreen);
       } else if (item.kind === 'ditch') {
         // ★[11차 T3 환호] 도랑 — 8차 셀 정합 스프라이트(이미지 중심=셀 중심·128px). 없으면 파인 흙 다이아 폴백.
-        if (!drawBridgeSprite(item.ds, item.bx, item.by, toScreen)) {
+        if (drawBridgeSprite(item.ds, item.bx, item.by, toScreen)) _snowCellSprite(item.ds, item.bx, item.by, toScreen, 'lit', 'ditch');   // ★[T1630] 도랑 눈
+        else {
           const x0 = item.bx - 16, y0 = item.by - 16;
           const P = (dx, dy) => { const p = w2i(x0 + dx, y0 + dy); return toScreen(p.x, p.y); };
           const a1 = P(0, 0), b1 = P(32, 0), c1 = P(32, 32), d1 = P(0, 32);
@@ -1491,7 +1493,7 @@
         //   렌더 규약: 카메라가 w2i와 동일한 2:1(방위 45°·고도 30°), ortho_scale=2√2 ⇒ **이미지 중심=셀 중심,
         //   셀 다이아 폭=이미지 폭의 1/2**. 따라서 셀 중심에 한 변 128px(=64×2) 정사각으로 그리면 정확히 맞는다.
         const _ba = ctx.globalAlpha; if (item.cut) ctx.globalAlpha = _ba * 0.45;   // ★[T1455] 끊긴 마을 다리 = 있는 부서짐 표지(부서진 벽과 같은 반투명 · 새 그림 0)
-        if (drawBridgeSprite(item.bs, item.bx, item.by, toScreen)) { ctx.globalAlpha = _ba; continue; }
+        if (drawBridgeSprite(item.bs, item.bx, item.by, toScreen)) { _snowCellSprite(item.bs, item.bx, item.by, toScreen, 'lit', 'bridge'); ctx.globalAlpha = _ba; continue; }   // ★[T1630] 판자 윗면 눈
         ctx.fillStyle = '#8a6a40';            // 널 상판(스프라이트 미로드 폴백 — 이하 벡터 경로)
         ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(c1.x, c1.y); ctx.lineTo(d1.x, d1.y); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = 'rgba(70,50,28,0.85)'; ctx.lineWidth = 1;
@@ -1504,7 +1506,7 @@
         ctx.globalAlpha = _ba;   // ★[T1455]
       } else if (item.kind === 'cellprop') {
         // ★[마당 소품] 화덕·장독 — 다리 타일과 같은 셀 정합 규약(이미지 중심=셀 중심·128px). 폴백은 없음(없으면 안 그림).
-        drawBridgeSprite(item.key, item.gx, item.gy, toScreen);
+        if (drawBridgeSprite(item.key, item.gx, item.gy, toScreen)) _snowCellSprite(item.key, item.gx, item.gy, toScreen, 'cap', 'prop');   // ★[T1630] 마당 소품 윗면 눈
       } else if (item.kind === 'mktlabel') {
         // ★[T707] '장마당' 글자 — 실험실 `drawMarkets` 와 같은 글·같은 색(#ffe14d · 굵게).
         const _lp = toScreen(w2i(item.gx, item.gy).x, w2i(item.gx, item.gy).y);
@@ -1516,8 +1518,9 @@
         //   스프라이트는 다리 타일과 **같은 셀 정합 카메라**로 렌더돼 같은 규약(중심=셀 중심·128px)으로 그린다.
         // 재고 구간 3단계(G_STOCK_CAP=60 기준 1/3·2/3): 1~19 · 20~39 · 40+ / prop=벽 기대 소품
         const _pk = item.prop ? 'gran_prop' : (item.st >= 40 ? 'gran_pile3' : (item.st >= 20 ? 'gran_pile2' : 'gran_pile1'));
-        if (item.prop) { drawBridgeSprite(_pk, item.gx, item.gy, toScreen); continue; }
-        if (!drawBridgeSprite(_pk, item.gx, item.gy, toScreen)) {
+        if (item.prop) { if (drawBridgeSprite(_pk, item.gx, item.gy, toScreen)) _snowCellSprite(_pk, item.gx, item.gy, toScreen, 'cap', 'prop'); continue; }   // ★[T1630]
+        if (drawBridgeSprite(_pk, item.gx, item.gy, toScreen)) _snowCellSprite(_pk, item.gx, item.gy, toScreen, 'cap', 'prop');   // ★[T1630] 볏짚 더미 윗면 눈
+        else {
           const gp = toScreen(w2i(item.gx, item.gy).x, w2i(item.gx, item.gy).y);   // 폴백: 단순 더미
           ctx.fillStyle = 'rgba(0,0,0,0.20)';
           ctx.beginPath(); ctx.ellipse(gp.x, gp.y + 2, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
@@ -1829,12 +1832,14 @@
             }
           }
         }
-        drawBuildingIso(s.x, s.y, item.b.type, item.b);
+        drawBuildingIso(s.x, s.y, item.b.type, item.b, item.ax, item.ay);   // ★[T1630] 세계 자리 — 눈 한 값(`_snowCover`)을 읽는다
+        _t1630BA = 0;
         ctx.globalAlpha = 1;
       } else if (item.kind === 'hutroof') {
         // ★v3 반수혈 움집 지붕 — 베이크 스프라이트 1장(전 움집 공용). 앵커=지붕 로컬 원점 iso.
         const s = toScreen(item.iso.x, item.iso.y);
-        { const _rimg = item.img || _hutRoofC; ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy); }   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
+        { const _rimg = item.img || _hutRoofC; ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
+          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof'); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
       } else if (item.kind === 'stair_cell') {
         // 14.49-e7ah: stair cell N의 8 sub-step만 그림. z-sort 정확.
         const s = toScreen(item.iso.x, item.iso.y);

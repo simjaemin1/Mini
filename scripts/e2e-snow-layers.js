@@ -1,0 +1,520 @@
+#!/usr/bin/env node
+// @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
+// @nightly C   ← 야간 세 밤 분할(T238) · `run-regress.sh --list "nightly C"`
+// @pixel    ← ★[T104] 프레임을 화소로 잰다(`page.screenshot` → `PNG.sync.read`) — 렌더 층을 만지는 카드는 이 표를 전수로 돌려라.
+// @bait 1
+// =============================================================================
+// e2e-snow-layers — 눈이 땅 밖의 층에도 **같은 한 값으로** 얹히는가 [T1630 2026-12-04 · ★재민 판정 114]
+//   T1614 그림: 실제 적설 0.25 에 풀밭만 바래고 흙 마당 · 지붕 · 판자길 · 밭 · 나뭇가지엔 눈이 없었다(시험 값 1 에서도) —
+//   눈 칠이 지형 굽기 안에만 있었다. 카드 ① "층마다 같은 값 하나로 · 깊을수록 이어서 희어지게(문턱 0)" · ② 지붕 · 가지는 새 그림판 없이.
+//
+// ★판은 둘 — 존을 두 번 띄운다(손잡이 `T487_SNOW` 는 환경변수라 한 존 안에선 못 뒤집는다 · e2e-snow 문법):
+//   끔 판(손잡이 없음) · 켬 판(`T487_SNOW=1` · 적설은 시험 문 `__e2e_snow` 로 세운다).
+//   같은 날(서버 시계 = 기온 곡선의 겨울 봉우리 · `fixture-clock` · 달력 = 정본 `calendarOf` 의 겨울 한가운데 한 장을
+//   서버 방송과 같은 두 줄로 주입 — e2e-leaf-season 문법 · 날짜 박음 0) · 같은 자리 셋:
+//     ㉠ 마을 앞(첫 마을 가운데 + 5칸 남) — 흙 마당 · 큰집 지붕 · 벽 · 밭 · 나무(수관 · 빈 가지) · 풀 · 길(방송과 같은 입구 `__roadFeed` 로 깐 띠)
+//     ㉡ 다리(존 설정 `bridges` 첫 덩이 가운데) — 판자 · 물 · 물가 · 바위 · 갈대
+//     ㉢ 큰집 안(컷어웨이) — 실내 바닥 · 집 벽
+//
+// ★층 화소 = 클라가 **제 변환으로** 알려 준 그린 자리(`__snowLayers` 탐침 — 그림 · 상자 · 그린 차례)에 그 그림의 알파를 다시 찍어 만든
+//   "맨 위 주인" 지도(하네스가 투영 · 그림 크기를 다시 쓰면 사본이다). 땅 · 물 · 물가 · 길 · 실내 바닥은 칸 가운데 다이아
+//   (`__cellScreen` · `__tileStateAt` · `__getAllBuildings`) 가운데 주인 없는 화소. 잡음 — 사람 상자(`entBoxes`) · 같은 적설 두 장이 다른 화소는 모든 판에서 뺀다.
+//
+// ★판정(층마다 · **화소 수 > 0 이 먼저** — 그 층이 화면에 실제로 그려졌다):
+//   (가) 적설 0 = 끔 — 켬 판 적설 0 과 끔 판이 층 화소에서 한 톨도 안 다르다
+//   (나) 희어진다 — 적설 1 에서 층 휘도가 오른다(깔린 층 · 지붕: 얼음빛까지 절반 넘게 · 선 것: 윗면 띠가 선다) ·
+//        단조 0 < 0.29 ≤ 0.30 ≤ 0.31 < 1 · 이어짐 0.29 ↔ 0.31 차 ≤ (0 ↔ 1 차) × 0.06(선형이면 0.02) ·
+//        **같은 곡선** — 0.3 의 몫 = 0.30 ± 0.05(층마다 다른 문턱 · 곡선을 박으면 여기서 갈린다)
+//   (다) 안 얹혀야 할 곳 — 물 · 길 · 실내 바닥(지붕 아래) · 집 벽(처마 아래)의 적설 1 − 0 차 ≈ 0
+//   (라) 끔 — 끔 판에서 눈 층 그리기 0 · 마스크 굽기 0(훅 셈) · `SNOW_LAYERS_OLD=<ref>` 면 옛 클라(그 ref 의 `public/client`)와 화소 같음
+// ★미끼 ① — 마당(`vtile`)이 다시 눈을 안 읽는 사본(바꾼 자리 1 · `route` 로 싣는다 — 파일 무접촉) → (나) 마당 줄이 빨강
+//
+// 사용: node scripts/e2e-snow-layers.js
+//       SNOW_LAYERS_OLD=<ref> SNOW_LAYERS_OUT=<json> node scripts/e2e-snow-layers.js   (옛 클라 대조 + 층 표 재료 — 카드 표 `표-눈층.md`)
+// =============================================================================
+'use strict';
+if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트 — 띄우는 동안 이 기계에서 혼자 쥔다
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { spawn, execFileSync } = require('child_process');
+const FB = require('./fixture-boot');
+const FX = require('./fixture-clock');
+const { PNG } = require('pngjs');
+const ROOT = path.join(__dirname, '..');
+const Ev = require(path.join(ROOT, 'server', 'events.js'));
+const CPORT = 3010, ZPORT = 3020;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-snow-layers-'));
+const ZDB = path.join(TMP, 'zone.db');
+const OLD = process.env.SNOW_LAYERS_OLD || '';
+const OUT = process.env.SNOW_LAYERS_OUT || '';
+const SHOTS = process.env.SNOW_LAYERS_SHOTS || '';   // 있으면 판마다 그림 · (가) 어긋난 화소 그림을 거기 쓴다(판정 아님 · 사람 눈용)
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+const dump = (name, png) => { if (SHOTS) fs.writeFileSync(path.join(SHOTS, name + '.png'), PNG.sync.write(png)); };
+
+let pass = 0, fail = 0;
+const say = (s) => console.log(s);
+const ok = (c, m, x) => { if (c) pass++; else fail++; say((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); return !!c; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const procs = [];
+FB.reapOnExit(procs);
+function boot(name, file, env) {
+  const p = spawn(process.execPath, [file], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], cwd: ROOT });
+  const lg = fs.createWriteStream(path.join(TMP, `${name}.log`)); p.stdout.pipe(lg); p.stderr.pipe(lg);
+  procs.push(p); return p;
+}
+const stop = async (p) => { if (!p) return; try { p.kill('SIGKILL'); } catch (e) { } await new Promise((r) => { if (p.exitCode !== null || p.signalCode) r(); else p.once('exit', r); }); };
+// ★하늘 시계를 한 자리에 묶는다(e2e-snow 래퍼와 같은 문법) — 두 판 사이에 해가 기울면 0 판 비교가 거짓말을 한다.
+const WRAP = path.join(TMP, 'zone-wrap.js');
+fs.writeFileSync(WRAP, `const path=require('path');const ROOT=${JSON.stringify(ROOT)};
+const cfg=require(path.join(ROOT,'server','zone-config'));
+const d=86400000; cfg.WORLD.dayLengthMs=d; cfg.WORLD.worldEpoch=Date.now()-Math.round(d*0.25);
+require(path.join(ROOT,'server','zone.js'));`);
+const ZENV = { PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
+  VILLAGE_MAX: '2', VILLAGE_LIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1' };
+
+// ── 날 — 정본이 말한다(박음 0) ─────────────────────────────────────────────────
+const cal = (d) => Ev.calendarOf(d);
+function midOf(season) { for (let d = 1; d < 800; d++) if (cal(d).season === season && cal(d - 1).season !== season) return d + Math.floor(cal(d).seasonDays / 2); return -1; }
+const W_MID = midOf('winter');
+const DAY = FX.anchorDays().winter;
+
+// ── 화소 ──────────────────────────────────────────────────────────────────────
+const lum = (d, i) => d[i] * 0.30 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+const ICE = (() => { const m = fs.readFileSync(path.join(ROOT, 'public', 'client', '00-const.js'), 'utf8').match(/const ICE_COLOR = '#([0-9a-f]{6})'/i);
+  return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; })();
+const LICE = ICE ? ICE[0] * 0.30 + ICE[1] * 0.59 + ICE[2] * 0.11 : 0;
+// 층 이름 — 탐침의 층(`L`)을 그림 이름으로 가른다(나무 = 빈 가지 `_w` · 수관 / 자연물 = 바위 · 갈대 · 풀)
+const KIND = { yard: '흙 마당', farm: '밭 칸', bridge: '판자길', roof: '지붕', wall: '집 벽(처마 아래)', granary: '곳간 통짜(물매)', furniture: '가구', prop: '가구(마당 소품)',
+  canopy: '나무 수관', branch: '빈 가지', rock: '바위', reed: '물가 갈대', grass: '풀 · 꽃', plant: '덤불 · 약초', site: '터 · 노', ditch: '도랑',
+  ground: '땅', shore: '물가 땅', road: '길 등급', water: '물', floor: '실내 바닥' };
+const FLAT = new Set(['yard', 'farm', 'bridge', 'roof', 'ground', 'shore', 'ditch']);   // 윗면이 통째로 눈을 입는 층(얼음빛까지 절반 넘게)
+const CAP = new Set(['furniture', 'prop', 'canopy', 'branch', 'rock', 'reed', 'grass', 'plant', 'site']);   // 선 것 — 윗면 띠
+const PART = new Set(['granary']);   // 지붕 + 벽 + 기둥 통짜 — 물매만 희어진다(층 화소의 4 분의 1 넘게)
+const NOSNOW = new Set(['water', 'road', 'floor', 'wall']);   // (다) — 이 판 자리의 벽은 다 큰집 벽(바닥 칸에 닿는다 = 처마 아래)
+// 페이지 안 — "맨 위 주인" 지도(그린 차례대로 그림 알파를 다시 찍는다) + 칸 다이아(땅 · 물 · 물가 · 길 · 실내 바닥)
+//   주인 번호: 0.. = 층(names) · −1 = 주인 없음 · −2 = 반투명 겹침(안 잰다)
+const OWN_FN = (cellR) => {
+  const R = (window.__snowLayers && window.__snowLayers({ raw: true })) || [];
+  const W = window.innerWidth, H = window.innerHeight, own = new Int8Array(W * H).fill(-1), opq = new Uint8Array(W * H), names = [];
+  const idx = (k) => { let i = names.indexOf(k); if (i < 0) { i = names.length; names.push(k); } return i; };
+  const key = (r) => {
+    const src = String((r.img && r.img.src) || '').replace(/[?#].*$/, '').replace(/^.*\//, '');
+    if (r.L === 'tree') return /_w\.(png|webp)$/.test(src) ? 'branch' : 'canopy';
+    if (r.L === 'nature') return /rock/.test(src) ? 'rock' : /reed|cattail/.test(src) ? 'reed' : 'grass';
+    if (r.L === 'bush' || r.L === 'herb' || r.L === 'ore') return 'plant';
+    return r.L;
+  };
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  for (const r of R) {
+    if (!r.g || !r.img) continue;
+    const ga = r.ga >= 0 ? Math.min(1, r.ga) : 1;   // 그린 때의 globalAlpha(먼 나무 흐림 · 컷어웨이 벽) — 실제 불투명 = 그림 알파 × 이것
+    const x0 = Math.max(0, Math.floor(r.x)), y0 = Math.max(0, Math.floor(r.y)), x1 = Math.min(W, Math.ceil(r.x + r.w)), y1 = Math.min(H, Math.ceil(r.y + r.h));
+    if (x1 <= x0 || y1 <= y0) continue;
+    const k = idx(key(r)), bw = x1 - x0;
+    g.clearRect(x0, y0, bw, y1 - y0); g.drawImage(r.img, r.x, r.y, r.w, r.h);
+    const d = g.getImageData(x0, y0, bw, y1 - y0).data;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {   // α ≥ 0.9 = 그 층(마당 질감은 0.92 로 깔린다) · 그보다 옅으면 겹침(안 잰다) · opq = α ≥ 0.98(뒤가 거의 안 비친다)
+      const a = d[((y - y0) * bw + (x - x0)) * 4 + 3], p = y * W + x;
+      const ae = a * ga;   // 실제 불투명(0..255) — 0.9 넘게면 그 층(뒤 땅 눈이 비쳐 드는 몫 ≤ 10 % — 아래 "희어진 화소" 문턱 20 단계보다 작다)
+      if (ae >= 230) { own[p] = k; opq[p] = ae >= 250 ? 1 : 0; } else if (a > 8) { own[p] = -2; opq[p] = 0; }
+    }
+  }
+  // 칸 다이아 — 카메라 둘레 칸마다 가운데 둘레(반폭 24 · 반높이 12)의 주인 없는 화소에 칸 종류를 적는다
+  const cam = window.__camCellLocal(), floors = new Set(), pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0;
+  for (const b of (window.__getAllBuildings ? window.__getAllBuildings() : [])) if (b.type === 'floor') floors.add(Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32));
+  const at = (x, y) => window.__tileStateAt(x, y);
+  for (let dy = -cellR; dy <= cellR; dy++) for (let dx = -cellR; dx <= cellR; dx++) {
+    const cx = cam[0] + dx, cy = cam[1] + dy, t = at(cx, cy); if (!t) continue;
+    const s = window.__cellScreen(cx, cy); if (!s || s.x < 30 || s.y < 20 || s.x > W - 30 || s.y > H - 20) continue;
+    let k;
+    if (floors.has(cx + ',' + cy)) k = 'floor';
+    else if (t.kind === 'water') { let br = false; for (const c of conns.values()) if (c.bridges && c.bridges.has(cx + ',' + cy)) br = true; if (br) continue; k = 'water'; }
+    else if (t.kind !== 'land') continue;
+    else if (t.road > 0) k = 'road';
+    else { const n4 = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const u = at(cx + a, cy + b); return u && u.kind === 'water'; }); k = n4 ? 'shore' : 'ground'; }
+    const ki = idx(k);
+    for (let y = Math.ceil(s.y - 12); y <= s.y + 12; y++) for (let x = Math.ceil(s.x - 24); x <= s.x + 24; x++) {
+      if (Math.abs(x - s.x) / 24 + Math.abs(y - s.y) / 12 > 1) continue;
+      const p = y * W + x; if (own[p] === -1) { own[p] = ki; opq[p] = 1; }
+    }
+  }
+  // 화면 위 DOM(HUD · 미니맵 · 채팅 · 도구줄 …) 상자 — 캔버스 밖 글자 · 판은 안 잰다(감춰도 자리는 뺀다)
+  const cvs = document.querySelector('canvas'), ui = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el === cvs || el.contains(cvs)) continue;
+    const st = getComputedStyle(el); if (st.display === 'none' || !(st.position === 'fixed' || st.position === 'absolute')) continue;
+    const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.width * r.height < 0.4 * W * H) ui.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.right), Math.ceil(r.bottom)]);   // 화면을 덮는 틀(투명 판)은 빼지 않는다
+  }
+  const b64 = (arr) => { let s2 = ''; const u = new Uint8Array(arr.buffer); for (let i = 0; i < u.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s2); };
+  return { W, H, names, own: b64(own), opq: b64(opq), ui, recs: R.length };
+};
+
+async function enter(browser, route) {
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  if (route) await ctx.route(route.glob, route.fn);
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => say('  [클라 오류] ' + String(e.message).slice(0, 160)));
+  await page.goto(`http://localhost:${CPORT}/`);
+  await page.waitForFunction(() => { const b = document.getElementById('enter'); return !!(b && b.onclick && !b.disabled); }, { timeout: 90000 }).catch(() => {});
+  try { const b = await page.$('#enter'); if (b) await b.click(); } catch (e) { }
+  const w = await FX.waitInWorld(page);
+  await page.evaluate(() => { const t = window.__terrain19; if (t) { t.windOff = true; t.waterOff = true; t.entBoxes = true; } }).catch(() => {});   // 잡음 걷기 — 바람 · 물결(물은 굽기의 평탄색) · 사람 상자
+  await page.waitForFunction(() => typeof window.__rainForce === 'function', { timeout: 60000 }).catch(() => {});
+  await page.evaluate(() => { if (typeof window.__rainForce === 'function') window.__rainForce({ precip: 0 }); }).catch(() => {});
+  const fx = w.ok ? await FX.setClock(page, { day: DAY, night: false }) : { ok: false };
+  await page.waitForFunction(() => !!(window.__treeSpeciesTable && window.__treeSpeciesTable()), { timeout: 60000 }).catch(() => {});
+  return { ctx, page, inWorld: w.ok, clock: fx.ok };
+}
+// 달력 주입 — 서버 방송(`sim_village_day`)과 같은 두 줄 · 그 뒤 그날 고른 판의 그림이 다 받아질 때까지(e2e-leaf-season `feed` 문법)
+async function feed(page) {
+  const set = await page.evaluate((C) => { myCalendar = C; try { updateHud(); } catch (e) { } return !!(myCalendar && myCalendar.season === C.season); }, cal(W_MID)).catch(() => false);
+  for (let k = 0; k < 60; k++) {
+    const miss = await page.evaluate(() => {
+      const P = window.__leafPlates ? window.__leafPlates([myCalendar]) : null; if (!P) return -1;
+      let m = 0; P.trees.forEach((t, i) => { if ((window.__treeSpriteFor(t[0], t[1], t[2], false) || '') !== P.dict[P.rows[i].charCodeAt(0) - 48]) m++; });
+      return m;
+    }).catch(() => -1);
+    if (miss === 0) break;
+    await sleep(300);
+  }
+  return set;
+}
+const warp = async (page, x, y) => { await page.evaluate(([a, b]) => window.__sendPrimary({ type: 'teleport_debug', x: a, y: b }), [x, y]); await sleep(1500); };
+async function setSnow(page, v) {
+  await page.evaluate((x) => window.__sendPrimary({ type: '__e2e_snow', snow: x }), v);
+  for (let i = 0; i < 40; i++) {
+    const w = await page.evaluate(() => (window.__wx ? window.__wx() : null));
+    if (w && w.snow === v) return true;
+    await sleep(400);
+    if (i % 6 === 5) await page.evaluate((x) => window.__sendPrimary({ type: '__e2e_snow', snow: x }), v);
+  }
+  return false;
+}
+// UI 숨김 — 캔버스를 품지 않은 고정 DOM(HUD · 미니맵 · 채팅 · 도구줄)을 찍는 동안만 감춘다(T1614 v2 문법 · 제품 코드 0)
+const UI = (hide) => {
+  const cv = document.querySelector('canvas');
+  for (const el of document.body.querySelectorAll('*')) {
+    if (hide) { const st = getComputedStyle(el); if ((st.position === 'fixed' || st.position === 'absolute') && !el.contains(cv) && st.visibility !== 'hidden') { el.dataset.t1630 = '1'; el.style.visibility = 'hidden'; } }
+    else if (el.dataset.t1630) { el.style.visibility = ''; delete el.dataset.t1630; }
+  }
+};
+// ㉣ 가구 — 마을 동쪽 풀밭(마을 가운데 + 동 n칸 · 남 520 px)에 사유지를 세우고 상자 · 작업대 · 건조대 · 울타리를 놓는다(t1614-mesh `items.furn` 문법)
+async function furnish(page) {
+  const send = (m) => page.evaluate((o) => window.__sendPrimary(o), m);
+  await send({ type: '__e2e_give', items: { item_chest: 2, item_workbench: 2, item_drying_rack: 2, item_fence: 4, wood: 40, plank: 20, stone: 40, fiber: 20 }, tools: ['hammer'] });
+  await sleep(1500);
+  const claims = () => page.evaluate(() => { let n = 0; for (const c of conns.values()) n += c.claims ? c.claims.size : 0; return n; });
+  const Vv = furnish.V;
+  for (const dxs of [44, 24, 54, 62]) {
+    const x0 = Vv.cx * 32 + 16 + dxs * 32, y0 = Vv.cy * 32 + 16 + 520;
+    await warp(page, x0, y0); await sleep(3000);
+    const c0 = await claims(); await send({ type: 'claim', kind: 'personal' }); await sleep(3000);
+    if (!((await claims()) > c0)) continue;
+    const me = await page.evaluate(() => window.__camCellLocal());
+    const before = await page.evaluate(() => window.__getAllBuildings().length);
+    for (const [t, dx, dy] of [['item_chest', -1, -1], ['item_workbench', 1, -1], ['item_drying_rack', -1, 1], ['item_fence', 1, 1]]) {
+      await send({ type: 'place_building', itemType: t, atX: (me[0] + dx) * 32 + 16, atY: (me[1] + dy) * 32 + 16, floor: 0, dir: 'N' }); await sleep(900);
+    }
+    await sleep(1500);
+    const placed = (await page.evaluate(() => window.__getAllBuildings().length)) - before;
+    return { x: x0, y: y0, placed };
+  }
+  return null;
+}
+async function shot(page) { const b = await page.screenshot(); return PNG.sync.read(b); }
+async function entMask(page, W, H) {
+  const E = await page.evaluate(() => (window.__entBoxes ? window.__entBoxes() : [])).catch(() => []);
+  const m = new Uint8Array(W * H);
+  for (const [, x, y] of E) for (let yy = Math.max(0, y - 100); yy < Math.min(H, y + 20); yy++) for (let xx = Math.max(0, x - 75); xx < Math.min(W, x + 75); xx++) m[yy * W + xx] = 1;   // 몸 + 이름표
+  return m;
+}
+// 선다 — 두 장(0.6 초 사이)이 사람 상자 밖에서 거의 같을 때까지(마스크 굽기 · 땅 다시 굽기가 끝날 틈) · 돌려주는 것: 둘째 장 + 그 둘이 다른 화소(잡음)
+async function settle(page) {
+  let a = await shot(page), last = null, prevW = -1;
+  for (let i = 0; i < 30; i++) {
+    await sleep(600);
+    const b = await shot(page), W = b.width, H = b.height, em = await entMask(page, W, H);
+    const noise = new Uint8Array(W * H); let n = 0;
+    for (let p = 0, j = 0; p < W * H; p++, j += 4) if (a.data[j] !== b.data[j] || a.data[j + 1] !== b.data[j + 1] || a.data[j + 2] !== b.data[j + 2]) { noise[p] = 1; if (!em[p]) n++; }
+    for (let p = 0; p < W * H; p++) if (em[p]) noise[p] = 1;
+    const w = await page.evaluate(() => (window.__snowLayers ? window.__snowLayers().wait : 0)).catch(() => 0);
+    last = { png: b, noise, n };
+    if (n <= 300 && (prevW === w || i > 25)) return { ...last, still: true };
+    prevW = w; a = b;
+  }
+  return { ...last, still: false };
+}
+// 한 판 — 적설 v 를 세우고 선 그림 한 장(+ 잡음)
+async function capture(page, v) {
+  const set = v === null ? true : await setSnow(page, v);
+  await page.evaluate(UI, false); await sleep(200);
+  const s = await settle(page);
+  await page.evaluate(UI, true); await sleep(250);
+  const b = await shot(page); const c = await shot(page);
+  await page.evaluate(UI, false);
+  for (let p = 0, j = 0; p < b.width * b.height; p++, j += 4) if (b.data[j] !== c.data[j] || b.data[j + 1] !== c.data[j + 1] || b.data[j + 2] !== c.data[j + 2]) s.noise[p] = 1;
+  const hk = await page.evaluate(() => (window.__snowLayers ? window.__snowLayers().n : null)).catch(() => null);   // 그 판 프레임에 눈 층을 그린 수
+  return { set, still: s.still, png: c, noise: s.noise, hk };
+}
+const decode = (o) => { const b = Buffer.from(o.own, 'base64'); return new Int8Array(b.buffer, b.byteOffset, b.length); };
+// 층마다 평균 휘도(주인 = 그 층 · 잡음 아님) — 화소 수와 같이
+function stats(map, caps, bad) {
+  const own = map.ownA, out = {}, c0 = caps[0].png.data, top = caps[caps.length - 1].png.data;
+  map.names.forEach((nm, k) => {
+    let n = 0, up = 0; const s = caps.map(() => 0), strict = NOSNOW.has(nm);
+    for (let p = 0; p < own.length; p++) {
+      if (own[p] !== k || bad[p] || (strict && !map.opqA[p]) || lum(top, p * 4) < 30) continue;   // 안 본 곳(안개 — 까맣다)은 잴 것이 없다 · 안 얹혀야 할 층은 뒤가 안 비치는 화소만
+      n++; const j = p * 4; for (let c = 0; c < caps.length; c++) s[c] += lum(caps[c].png.data, j);
+      if (lum(top, j) - lum(c0, j) >= 20) up++;
+    }
+    out[nm] = { n, up, L: s.map((x) => (n ? x / n : NaN)) };
+  });
+  return out;
+}
+// (가) 두 판 견주기 — 존을 두 번 띄운 판이라 그림판의 소수 자리 놓임이 1 ~ 6 단계 흔들린다(1 · 2판 실측 — 나무 줄기 · 밭 가장자리) ⇒ 8 단계 넘게 다른 화소 0 ·
+//   안 본 곳 가장자리(한 판은 까맣고 한 판은 보인 칸 — 텔레포트 길이 같아도 청크 오는 때가 다르다)와 DOM 자리는 뺀다.
+//   ★그래서 화소 하나하나가 아니라 **층 평균 휘도**로 견준다(소수 자리 흔들림은 평균에서 지워진다 · 눈이 조금이라도 칠해지면 평균이 오른다) —
+//     같은 판 안의 "적설 0 에서 눈 층 그리기 0"(훅 셈 · (가)ⓐ)이 짝이다. 8 단계 넘게 다른 화소 수는 같이 적는다(판정 밖).
+const diffCount = (A, B, map, k, bad) => {
+  let n = 0, t = 0, sa = 0, sb = 0; const own = map.ownA;
+  for (let p = 0; p < own.length; p++) {
+    if (own[p] !== k || bad[p] || map.uiA[p]) continue;
+    const j = p * 4, la = lum(A.data, j), lb = lum(B.data, j); if (Math.min(la, lb) < 40) continue;
+    t++; sa += la; sb += lb;
+    if (Math.max(Math.abs(A.data[j] - B.data[j]), Math.abs(A.data[j + 1] - B.data[j + 1]), Math.abs(A.data[j + 2] - B.data[j + 2])) > 8) n++;
+  }
+  return { n, t, dL: t ? (sb - sa) / t : NaN };
+};
+// (나) 희어지는 판정 — 미끼가 같은 자로 잰다
+function whiten(nm, st) {
+  const [L0, L29, L30, L31, L1] = st.L, d = L1 - L0;
+  const big = FLAT.has(nm) ? d >= 0.5 * (LICE - L0) : PART.has(nm) ? (st.up >= 0.25 * st.n && d > 0) : (st.up >= 0.01 * st.n && d > 0);   // 선 것은 윗면 띠만 — 층 화소의 1 % 넘게가 20 단계 넘게 희어진다
+  const mono = L29 > L0 && L30 >= L29 - 0.02 && L31 >= L30 - 0.02 && L1 > L31;
+  const cont = (L31 - L29) <= 0.06 * d;
+  const frac = d > 0 ? (L30 - L0) / d : NaN;
+  return { ok: big && mono && cont && Math.abs(frac - 0.3) <= 0.05, big, mono, cont, frac, d };
+}
+
+(async () => {
+  say('=== 눈 층 — 땅 밖의 층도 같은 한 값으로 희어지는가 (T1630) ===');
+  const central = boot('central', path.join(ROOT, 'server', 'central.js'), { PORT: String(CPORT), PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
+  const cu = await FB.waitUp(central, /central server up on/, { name: 'central' });
+  if (!cu.ok) { say(cu.why); process.exit(1); }
+  ok(W_MID > 0 && cal(W_MID).season === 'winter', `전제: 달력 정본의 겨울 한가운데 (날 ${W_MID})`);
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({ headless: true });
+  const BR = require(path.join(ROOT, 'server', 'zone-config')).ZONES.hanbando.bridges || [];
+  const brCells = []; for (let i = 0; i + 1 < BR.length; i += 2) brCells.push([BR[i], BR[i + 1]]);
+  const brMid = brCells.length ? brCells[Math.min(brCells.length - 1, 2)] : null;
+  let V = null, SC = null;
+  const ROAD = [];   // 길 띠(같은 칸 · 두 판 같게)
+  // 자리 셋을 다니며 그 자리의 그림을 모은다 — levels 마다 capture · 끝에 탐침 지도
+  const tour = async (E, levels, tag, opts) => {
+    const out = {};
+    for (const sc of SC) {
+      if (opts && opts.only && !opts.only.includes(sc.id)) continue;
+      await warp(E.page, sc.x, sc.y);
+      await feed(E.page);
+      if (sc.id === 'v' && ROAD.length) await E.page.evaluate((f) => window.__roadFeed(f), ROAD);
+      await E.page.evaluate(() => window.__snowLayers && window.__snowLayers({ probe: true })).catch(() => {});
+      const caps = [];
+      for (const v of levels) { const c = await capture(E.page, v); caps.push(c); dump(`${tag}-${sc.id}-${v === null ? 'off' : v}`, c.png); }
+      const map = (opts && opts.noMap) ? null : await E.page.evaluate(OWN_FN, 14).catch((e) => ({ err: String(e) }));
+      if (map && map.own) {
+        map.ownA = decode(map); map.opqA = new Uint8Array(Buffer.from(map.opq, 'base64'));
+        map.uiA = new Uint8Array(map.W * map.H);
+        for (const [x0, y0, x1, y1] of map.ui) for (let y = Math.max(0, y0); y < Math.min(map.H, y1); y++) map.uiA.fill(1, y * map.W + Math.max(0, x0), y * map.W + Math.min(map.W, x1));
+      }
+      const hk = await E.page.evaluate(() => (window.__snowLayers ? window.__snowLayers() : null)).catch(() => null);
+      out[sc.id] = { caps, map, hk };
+      say(`    [${tag} · ${sc.id}] 판 ${levels.join(' · ')} · 선 판 ${caps.filter((c) => c.still).length}/${caps.length}` + (map && map.names ? ` · 층 ${map.names.join(',')} · 탐침 ${map.recs}` : ''));
+    }
+    return out;
+  };
+
+  // ── 끔 판 ────────────────────────────────────────────────────────────────
+  say('\n[끔 판 — 손잡이 없음]');
+  let z = boot('zone-off', WRAP, ZENV);
+  const u1 = await FB.waitUp(z, /zone server up on/, { name: 'zone(끔)', capMs: 300000 });
+  ok(u1.ok, '존 기동(끔)');
+  if (!u1.ok) { say(u1.why); await browser.close(); process.exit(1); }
+  let E = await enter(browser);
+  ok(E.inWorld && E.clock, `입장 · 서버 시계를 겨울 낮에 세웠다(날 ${DAY})`);
+  const { rows } = await FX.waitVillages(ZDB);
+  V = rows[0]; furnish.V = V;
+  ok(!!V && !!brMid, `전제: 마을(${V ? V.name : '-'}) · 다리 칸(${brMid ? brMid.join(',') : '-'})이 있다`);
+  if (!V || !brMid) { await browser.close(); process.exit(1); }
+  SC = [{ id: 'v', x: V.cx * 32 + 16, y: V.cy * 32 + 16 + 160 }, { id: 'b', x: brMid[0] * 32 + 16, y: brMid[1] * 32 + 32 }, { id: 'h', x: V.cx * 32 + 16, y: V.cy * 32 + 16 }];
+  // 길 띠 — ㉠ 자리 카메라 칸 둘레 땅 칸 다섯(첫 판이 고르고 둘째 판이 그대로 쓴다)
+  await warp(E.page, SC[0].x, SC[0].y); await sleep(4000);
+  const road = await E.page.evaluate(() => {
+    const c = window.__camCellLocal(), o = [], pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0;
+    const B = new Set(window.__getAllBuildings().map((b) => Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32)));
+    for (let dy = 3; dy <= 9 && o.length < 15; dy++) for (let dx = -9; dx <= 9 && o.length < 15; dx++) {
+      const t = window.__tileStateAt(c[0] + dx, c[1] + dy); if (!t || t.kind !== 'land' || t.road) continue;
+      if (B.has((c[0] + dx) + ',' + (c[1] + dy))) continue;
+      o.push(c[0] + dx, c[1] + dy, 2);
+    }
+    return o;
+  });
+  ROAD.push(...road);
+  // ㉣ 나무 — 마을 둘레 나무 가운데 반경 220 px 안 활엽 · 침엽이 가장 많이 섞인 그루에 선다(먼 나무는 흐리게 그려져 — 거리 흐림 — 안 잰다).
+  //   알려진 나무 = 클라가 받은 자원(`conns` · 존 시더가 낸 것 — 좌표를 지어내지 않는다) · 첫 판이 고르고 둘째 판이 그대로 쓴다.
+  const TS = await E.page.evaluate(() => {
+    const dec = new Set(['oak', 'chestnut', 'willow', 'hazel', 'mulberry', 'grape']), pts = [];
+    for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) if (r.type === 'tree') pts.push([ox + r.x, oy + r.y, dec.has(r.sp) ? 1 : 0]); }
+    let best = null, bs = -1;
+    for (const p of pts) {
+      let d = 0, e = 0; for (const q of pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) { if (q[2]) d++; else e++; }
+      const sc = Math.min(d, 3) + Math.min(e, 3) + 0.01 * (d + e);
+      if (sc > bs) { bs = sc; best = { x: p[0], y: p[1], dec: d, ever: e }; }
+    }
+    return best ? Object.assign(best, { all: pts.length }) : null;
+  });
+  ok(!!TS && TS.dec > 0 && TS.ever > 0, '전제: 나무 자리 — 활엽(빈 가지) · 침엽(수관)이 같이 선 그루', TS ? `알려진 나무 ${TS.all} · 둘레 활엽 ${TS.dec} · 침엽 ${TS.ever}` : '없음');
+  if (TS) SC.push({ id: 't', x: TS.x, y: TS.y + 40 });
+  ok(ROAD.length === 15, '전제: 길 띠 다섯 칸을 골랐다(땅 · 건물 없음)', `${ROAD.length / 3}칸`);
+  const OFF = await tour(E, [null], '끔');
+  const hkOff = Object.values(OFF).map((o) => o.hk).filter(Boolean);
+  ok(hkOff.length === 3 && hkOff.every((h) => Object.keys(h.n).length === 0 && h.made === 0),
+    '★(라)ⓐ 끔 판 — 눈 층 그리기 0 · 마스크 굽기 0(자리 셋)', hkOff.map((h) => `n ${JSON.stringify(h.n)} · made ${h.made}`).join(' | '));
+  if (OLD) {
+    // ★(라)ⓑ 옛 클라 — 그 ref 의 `public/client/*.js` 를 `route` 로 싣는다(같은 존 · 같은 자리 · 같은 날) → 화소가 한 톨도 안 다르다
+    const oldSrc = (f) => { try { return execFileSync('git', ['show', `${OLD}:public/client/${f}`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString('utf8'); } catch (e) { return null; } };
+    const OE = await enter(browser, { glob: '**/client/*.js*', fn: async (route) => {
+      const f = new URL(route.request().url()).pathname.replace(/^.*\//, ''); const t = oldSrc(f);
+      if (t == null) return route.continue();
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: t });
+    } });
+    const OO = await tour(OE, [null], '끔 · 옛 클라', { noMap: true });
+    for (const sc of SC) {
+      const A = OFF[sc.id].caps[0], B = OO[sc.id].caps[0], m = OFF[sc.id].map;
+      if (!m || !m.ownA) continue;
+      const bad = new Uint8Array(m.ownA.length); for (let p = 0; p < bad.length; p++) if (A.noise[p] || B.noise[p]) bad[p] = 1;
+      let worst = 0, wn = '', tot = 0, nx = 0;
+      m.names.forEach((nm, k) => { const dc = diffCount(A.png, B.png, m, k, bad); if (!dc.t) return; tot += dc.t; nx += dc.n; if (Math.abs(dc.dL) >= Math.abs(worst)) { worst = dc.dL; wn = nm; } });
+      ok(tot > 100000 && Math.abs(worst) <= 0.5, `★(라)ⓑ 끔 판 ${sc.id} — 옛 클라(${OLD})와 층마다 평균 휘도가 같다(≤ 0.5)`, `가장 큰 차 ${worst.toFixed(3)}(${KIND[wn] || wn}) · 화소 ${tot} · 8 단계 넘게 다른 화소 ${nx}(두 창 소수 자리 흔들림)`);
+    }
+    await OE.ctx.close().catch(() => {});
+  }
+  await E.ctx.close().catch(() => {});
+  await stop(z);
+
+  // ── 켬 판 ────────────────────────────────────────────────────────────────
+  say('\n[켬 판 — T487_SNOW=1]');
+  z = boot('zone-on', WRAP, { ...ZENV, T487_SNOW: '1' });
+  const u2 = await FB.waitUp(z, /zone server up on/, { name: 'zone(켬)', capMs: 300000 });
+  ok(u2.ok, '존 기동(켬)');
+  if (!u2.ok) { say(u2.why); await browser.close(); process.exit(1); }
+  E = await enter(browser);
+  ok(E.inWorld && E.clock, '입장(켬) · 같은 날');
+  const LV = [0, 0.29, 0.3, 0.31, 1];
+  if (OUT) {   // 표 재료 모드만 — 자리 둘을 더한다(판정은 (가) 없이 · 표에 적을 층): ㉣ 가구(사유지에 놓는다 — t1614-mesh 문법) · ㉤ 둘째 마을(바위 · 나무)
+    const F = await furnish(E.page);
+    say(`    [가구] ${F ? `놓음 ${F.placed}개 · 자리 ${F.x},${F.y}` : '못 놓음(사유지가 안 섰다)'}`);
+    if (F) SC.push({ id: 'f', x: F.x, y: F.y });
+    if (rows[1]) SC.push({ id: 'x', x: rows[1].cx * 32 + 16, y: rows[1].cy * 32 + 16 + 160 });
+  }
+  const ON = await tour(E, [...LV, 0], '켬');
+  const hk0 = SC.filter((sc) => OFF[sc.id]).map((sc) => [sc.id, ON[sc.id].caps[0].hk, ON[sc.id].caps[4].hk]);
+  ok(hk0.every(([, a, b]) => a && Object.keys(a).length === 0 && b && Object.keys(b).length > 0),
+    '★(가)ⓐ 켬 · 적설 0 판 프레임에 눈 층 그리기 0(적설 1 판엔 있다 — 훅이 산다)', hk0.map(([i, a, b]) => `${i}: 0→${JSON.stringify(a)} · 1→${b ? Object.keys(b).length : '-'}층`).join(' | '));
+  for (const sc of SC) {   // 끝의 적설 0 한 장 = 처음 0 과 견줘 그 사이 움직인 것(사람)을 잡음에 더하고 판 목록에선 뺀다
+    const cs = ON[sc.id].caps, a0 = cs[0], z0 = cs.pop();
+    for (let p = 0, j = 0; p < a0.noise.length; p++, j += 4) if (a0.png.data[j] !== z0.png.data[j] || a0.png.data[j + 1] !== z0.png.data[j + 1] || a0.png.data[j + 2] !== z0.png.data[j + 2]) a0.noise[p] = 1;
+  }
+  const table = {};
+  for (const sc of SC) {
+    const on = ON[sc.id], map = on.map;
+    if (!ok(!!(map && map.ownA), `전제: ${sc.id} 주인 지도`, map && map.err ? map.err : '')) continue;
+    ok(on.caps.every((c) => c.set && c.still), `전제: ${sc.id} 적설 ${LV.join(' · ')} 을 세웠고 그림이 섰다`, on.caps.map((c) => (c.set ? 's' : '-') + (c.still ? '+' : '-')).join(' '));
+    const bad = new Uint8Array(map.ownA.length), offc = OFF[sc.id] ? OFF[sc.id].caps : [];
+    for (const c of [...on.caps, ...offc]) for (let p = 0; p < bad.length; p++) if (c.noise[p]) bad[p] = 1;
+    const st = stats(map, on.caps, bad);
+    for (const [nm, s] of Object.entries(st)) {
+      (table[nm] = table[nm] || []).push({ at: sc.id, n: s.n, up: s.up, L: s.L.map((x) => +x.toFixed(2)) });
+      if (s.n < 150) { say(`    · ${sc.id} ${KIND[nm] || nm}: 잴 화소 ${s.n} — 셈 밖`); continue; }
+      const k = map.names.indexOf(nm);
+      if (!OFF[sc.id]) { say(`    · ${sc.id} ${KIND[nm] || nm}: 표 재료(판정 밖) — 휘도 ${s.L.map((x) => x.toFixed(1)).join(' → ')} · 희어진 화소 ${s.up}/${s.n}`); continue; }
+      // (가) 적설 0 = 끔 — 같은 화소(두 판 잡음 밖)
+      const dc = diffCount(OFF[sc.id].caps[0].png, on.caps[0].png, map, k, bad);
+      if (dc.n && SHOTS) {   // 어긋난 화소를 빨갛게(사람 눈용)
+        const A = OFF[sc.id].caps[0].png, Bp = on.caps[0].png, D = new PNG({ width: Bp.width, height: Bp.height }); Bp.data.copy(D.data);
+        for (let p = 0; p < map.ownA.length; p++) { if (map.ownA[p] !== k || bad[p]) continue; const j = p * 4; if (A.data[j] !== Bp.data[j] || A.data[j + 1] !== Bp.data[j + 1] || A.data[j + 2] !== Bp.data[j + 2]) { D.data[j] = 255; D.data[j + 1] = 0; D.data[j + 2] = 0; } }
+        dump(`diff-${sc.id}-${nm}`, D);
+      }
+      if (!dc.t) say(`    · ${sc.id} ${KIND[nm] || nm}: (가) 견줄 화소 0(안 본 곳 · DOM 자리) — 셈 밖`);
+      else ok(Math.abs(dc.dL) <= 0.5, `★(가) ${sc.id} ${KIND[nm] || nm} — 켬 · 적설 0 = 끔(층 평균 휘도 차 ≤ 0.5)`, `차 ${dc.dL.toFixed(3)} · 화소 ${dc.t} · 8 단계 넘게 다른 화소 ${dc.n}(두 판 소수 자리 흔들림)`);
+      if (NOSNOW.has(nm)) {
+        const d = s.L[4] - s.L[0];
+        ok(Math.abs(d) <= 0.5, `★(다) ${sc.id} ${KIND[nm]} — 눈이 안 얹힌다(적설 1 − 0 휘도 ${d.toFixed(2)})`, `화소 ${s.n}`);
+        continue;
+      }
+      if (!FLAT.has(nm) && !CAP.has(nm) && !PART.has(nm)) continue;
+      const w = whiten(nm, s);
+      ok(w.ok, `★(나) ${sc.id} ${KIND[nm] || nm} — 희어진다 · 단조 · 이어짐 · 같은 곡선`,
+        `화소 ${s.n} · 휘도 ${s.L.map((x) => x.toFixed(1)).join(' → ')} · 몫(0.3) ${w.frac.toFixed(3)} · 큰가 ${w.big} 단조 ${w.mono} 이어짐 ${w.cont}`);
+    }
+  }
+  // 층이 실제로 다 잡혔나(헛통과 금지) — 카드의 층 가운데 이 자리 셋이 품는 것
+  const MUSTL = ['ground', 'yard', 'farm', 'roof', 'bridge', 'canopy', 'branch', 'grass', 'road', 'water', 'floor', 'wall'];
+  const seen = MUSTL.filter((nm) => (table[nm] || []).some((r) => r.n >= 150));
+  ok(seen.length === MUSTL.length, '★전제: 잴 층이 다 화면에 그려졌다(화소 150 넘게)', `${seen.length}/${MUSTL.length} · 빠짐 ${MUSTL.filter((x) => !seen.includes(x)).join(',') || '0'}`);
+
+  // ★미끼 ① — 마당이 다시 눈을 안 읽는 사본(`route` · 바꾼 자리 1) → (나) 마당 줄 빨강
+  say('\n[미끼]');
+  {
+    let n = -1;
+    const from = "_snowOver(ctx, _yc, x - 32, y - 16, 64, 32, _t1630BA, 'flat', 'yard');";
+    const B = await enter(browser, { glob: '**/client/36-r2-building.js*', fn: async (route) => {
+      const r = await route.fetch(); let t = await r.text();
+      n = t.split(from).length - 1;
+      if (n === 1) t = t.replace(from, "_snowOver(ctx, _yc, x - 32, y - 16, 64, 32, 0, 'flat', 'yard');");
+      const h = Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }); delete h['content-encoding'];
+      await route.fulfill({ response: r, body: t, headers: h });
+    } });
+    const BB = await tour(B, LV, '미끼 ①', { only: ['v'] });
+    const real = ON.v.map, bm = BB.v.map, k = bm && bm.names ? bm.names.indexOf('yard') : -1;
+    let wb = null;
+    if (k >= 0 && real && real.ownA) {
+      const bad = new Uint8Array(bm.ownA.length);
+      for (const c of BB.v.caps) for (let p = 0; p < bad.length; p++) if (c.noise[p]) bad[p] = 1;
+      const sb = stats(bm, BB.v.caps, bad).yard;
+      wb = sb && sb.n >= 150 ? whiten('yard', sb) : null;
+    }
+    const wr = (table.yard || []).find((r) => r.at === 'v');
+    const wReal = wr ? whiten('yard', { L: wr.L }) : null;
+    ok(n === 1 && !!wb && !wb.ok && !!wReal && wReal.ok,
+      '★미끼 ① — 마당(`vtile`)이 다시 눈을 안 읽는 사본 → (나) ㉠ 흙 마당 "희어진다" 줄 빨강(정본은 초록)',
+      `바꾼 자리 ${n} · 사본 적설 1 − 0 휘도 ${wb ? wb.d.toFixed(1) : '-'} · 정본 ${wReal ? wReal.d.toFixed(1) : '-'}`);
+    await B.ctx.close().catch(() => {});
+  }
+  // 옛 클라 — 층 표의 "앞" 칸(SNOW_LAYERS_OLD 일 때만 · 판정 아님)
+  if (OLD && OUT) {
+    const oldSrc = (f) => { try { return execFileSync('git', ['show', `${OLD}:public/client/${f}`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString('utf8'); } catch (e) { return null; } };
+    const OE = await enter(browser, { glob: '**/client/*.js*', fn: async (route) => {
+      const f = new URL(route.request().url()).pathname.replace(/^.*\//, ''); const t = oldSrc(f);
+      if (t == null) return route.continue();
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: t });
+    } });
+    const OO = await tour(OE, LV, '켬 · 옛 클라', { noMap: true });
+    const before = {};
+    for (const sc of SC) {
+      const map = ON[sc.id].map; if (!map || !map.ownA) continue;
+      const bad = new Uint8Array(map.ownA.length);
+      for (const c of [...OO[sc.id].caps, ...ON[sc.id].caps]) for (let p = 0; p < bad.length; p++) if (c.noise[p]) bad[p] = 1;
+      for (const [nm, s] of Object.entries(stats(map, OO[sc.id].caps, bad))) (before[nm] = before[nm] || []).push({ at: sc.id, n: s.n, up: s.up, L: s.L.map((x) => +x.toFixed(2)) });
+    }
+    fs.writeFileSync(OUT, JSON.stringify({ old: OLD, lice: LICE, levels: LV, after: table, before }, null, 1));
+    say(`    층 표 재료: ${OUT}`);
+    await OE.ctx.close().catch(() => {});
+  }
+  await E.ctx.close().catch(() => {});
+  await browser.close().catch(() => {});
+  await stop(z); await stop(central);
+  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { }
+  say(`\n=== 눈 층: 통과 ${pass} · 실패 ${fail} ===`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

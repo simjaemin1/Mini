@@ -227,7 +227,9 @@ const CURVE = [];
   ok(/road > 0/.test(sa), '⑦b 지면 제외 규칙 — 길(`road > 0`)은 안 칠한다', sa.replace(/\s+/g, ' ').slice(0, 90));
   const bake = fnBody(C, '_bakeGroundTile');
   const calls = bake.split('\n').filter((l) => /_gtSnowAlpha\(/.test(l));
-  ok(calls.length === 2 && calls.every((l) => /_gtDiamond\(g, sx, sy, ICE_COLOR, _gtSnowAlpha\(_st\), gm\)/.test(l)),
+  // ★[T1630] 글자만 바뀐 단언 — 땅도 다른 층과 **같은 함수**(`_snowCover(자리)`)를 읽게 칸 가운데 세계 px(`cxw · cyw`)를 넘긴다
+  //   (다음 자리: 불 곁 "덜 쌓임" · 존 이음매 보간이 자리를 읽는다). 뜻(두 자리 · `ICE_COLOR` · 값 = 적설)은 그대로 — 느슨하게 안 했다.
+  ok(calls.length === 2 && calls.every((l) => /_gtDiamond\(g, sx, sy, ICE_COLOR, _gtSnowAlpha\(_st, cxw, cyw\), gm\)/.test(l)),
     '⑦c 지면 굽기에서 적설은 **두 자리**(산터·땅)뿐이고 색은 세계 리터럴 `ICE_COLOR`(판 토큰 0 · T66)', `${calls.length}자리`);
   // 물·바위 갈래에는 없다 — `if (isWater) {…} else if (isRock) {…} else {…}` 의 앞 둘을 잘라 본다
   const wAt = bake.indexOf('if (isWater) {'), rAt = bake.indexOf('} else if (isRock) {'), eAt = bake.indexOf('} else {', rAt);

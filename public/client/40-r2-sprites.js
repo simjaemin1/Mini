@@ -276,6 +276,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.20)';
     ctx.beginPath(); ctx.ellipse(x, y + 3, w * 0.42, w * 0.16, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(im, x - w / 2, y - hh + 5, w, hh);
+    _snowOver(ctx, im, x - w / 2, y - hh + 5, w, hh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', cls);   // ★[T1630] 바위 · 덤불 · 약초 · 광맥 윗면 눈
     return true;
   }
   // ★[다리 스프라이트 — 에셋 9차] scripts/bridge_render.py 산출물(256², 알파).
@@ -307,6 +308,12 @@
     return true;
   }
   // 같은 규약을 **화면 좌표로 직접** 쓰는 경로(지면 타일 draw는 이미 셀 중심 화면좌표를 받는다)
+  // ★[T1630] 셀 정합 그림판(128²) 위 눈 — `drawBridgeSprite` 가 그린 바로 뒤 같은 자리 · 같은 크기(모드: 'lit' 빛 받은 윗면 · 'cap' 윗면 띠)
+  function _snowCellSprite(key, wx, wy, toScreenFn, mode, layer) {
+    const im = BRIDGE_SPRITES[key]; if (!im) return;
+    const p = w2i(wx, wy), s = toScreenFn(p.x, p.y);
+    _snowOver(ctx, im, s.x - BRIDGE_DRAW_PX / 2, s.y - BRIDGE_DRAW_PX / 2, BRIDGE_DRAW_PX, BRIDGE_DRAW_PX, _snowCover(wx, wy), mode, layer);
+  }
   function drawCellSpriteAt(key, sx, sy) {
     const im = BRIDGE_SPRITES[key]; if (!im || !im.complete || !im.naturalHeight) return false;
     ctx.drawImage(im, sx - BRIDGE_DRAW_PX / 2, sy - BRIDGE_DRAW_PX / 2, BRIDGE_DRAW_PX, BRIDGE_DRAW_PX);
@@ -538,16 +545,17 @@
   const _regrowDraw = { stump: 0, sapling: 0 };   // 하네스용 — 실제로 그린 횟수
 
   //   ★그리는 문법은 나무와 **같다**(줄기 밑면을 (x,y)에 앵커 · h 로 스케일 · 그림자 타원).
-  function _drawStandingSprite(img, x, y, r, h, scale) {
+  function _drawStandingSprite(img, x, y, r, h, scale, wx, wy) {
     if (!img || !img.complete || !img.naturalHeight) return false;
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
     const dh = h * scale, dw = dh * (img.naturalWidth / img.naturalHeight);
     ctx.drawImage(img, x - dw / 2, y - dh, dw, dh);
+    _snowOver(ctx, img, x - dw / 2, y - dh, dw, dh, _snowCover(wx, wy), 'cap', 'tree');   // ★[T1630] 그루터기 · 묘목 윗면 눈(나무와 같은 문법)
     return true;
   }
   function drawStumpIso(x, y, r, h, seedX, seedY) {
-    if (_drawStandingSprite(STUMP_SPRITE, x, y, r || 7, h || 10, 1.3)) { _regrowDraw.stump++; return; }
+    if (_drawStandingSprite(STUMP_SPRITE, x, y, r || 7, h || 10, 1.3, seedX, seedY)) { _regrowDraw.stump++; return; }
     // 폴백 — 낮은 원기둥 하나(그림이 아직 안 왔을 때)
     ctx.fillStyle = 'rgba(0,0,0,0.20)';
     ctx.beginPath(); ctx.ellipse(x, y, (r || 7) * 1.4, (r || 7) * 0.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -560,7 +568,7 @@
     // ★[T148-B] 표의 `sapling` 하나 — `sp` 가 없거나 표에 없는 종이면 그림이 없고, 아래 폴백으로 간다.
     const e = (TREE_SPECIES.ok && sp) ? TREE_SPECIES.byId[sp] : null;
     const img = (e && e.sapling) ? _sprite(e.sapling) : null;
-    if (_drawStandingSprite(img, x, y, r || 4, h || 20, 1.3)) { _regrowDraw.sapling++; return; }
+    if (_drawStandingSprite(img, x, y, r || 4, h || 20, 1.3, seedX, seedY)) { _regrowDraw.sapling++; return; }
     drawTreeIso(x, y, r, h, seedX, seedY, sp);   // 폴백 — 작은 나무(크기는 서버가 이미 줄여 보냈다)
   }
 
@@ -583,6 +591,7 @@
         const _dh = h * TREE_SPRITE_SCALE;
         const _dw = _dh * (_img.naturalWidth / _img.naturalHeight);
         ctx.drawImage(_img, x - _dw / 2, y - _dh, _dw, _dh);
+        _snowOver(ctx, _img, x - _dw / 2, y - _dh, _dw, _dh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', 'tree');   // ★[T1630] 수관 · 빈 가지 윗면 눈(먼 나무 띠도 이 함수)
         _treeDraw.n++; _treeDraw.h = h; _treeDraw.px = _dh; _treeDraw.aspect = _img.naturalWidth / _img.naturalHeight;
         return;
       }
