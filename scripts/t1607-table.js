@@ -11,6 +11,7 @@ const oi = process.argv.indexOf('--out');
 const rd = (d, f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
 const jl = (d, f) => fs.readFileSync(path.join(d, f), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
 const C = [['빨리 감은', FD], ['운영', OD]].map(([nm, d]) => ({ nm, S: rd(path.join(d, 'p89'), 'summary.json'), T: rd(path.join(d, 'p07'), 't1607.json'), V: jl(path.join(d, 'p89'), 'days.jsonl').filter((r) => r.t === 'v') }));
+const ND = Math.max(...C.flatMap((c) => c.V.map((r) => r.d)));   // 판의 마지막 날(표 이름표)
 const f1 = (x, n = 1) => (x == null || !isFinite(x) ? '-' : (+x).toFixed(n));
 const pc = (a, b) => (b > 0 ? (100 * a / b).toFixed(1) + ' %' : '-');
 const out = [];
@@ -21,13 +22,13 @@ function fun(V, d0, d1) { const f = Array(7).fill(0); for (const r of V) if (r.d
 P('## 1. 사냥꾼 몸-날 깔때기 (가장 멀리 간 단계 · 두 시계 · 같은 세계 · 시드 1020)');
 P('| 시계 · 날 | ' + FUN.join(' | ') + ' |'); P('|---|' + FUN.map(() => '---').join('|') + '|');
 const rowsF = [];
-for (const c of C) for (const [lab, a, b] of [['날 1–3', 1, 99], ['날 2–3', 2, 99]]) {
+for (const c of C) for (const [lab, a, b] of [[`날 1–${ND}`, 1, 99], [`날 2–${ND}`, 2, 99]]) {
   const f = fun(c.V, a, b); rowsF.push([c.nm, lab, f]);
   P(`| ${c.nm} · ${lab} | ${f[0]} | ` + f.slice(1).map((x) => `${x} (${pc(x, f[0])})`).join(' | ') + ' |');
 }
-P(); P('단계 건너기(날 2–3 · 앞 단계 대비):'); P('| 시계 | 나섬→닿음 | 닿음→봄 | 봄→쫓음 | 쫓음→잡음 | 잡음→넣음 |'); P('|---|---|---|---|---|---|');
+P(); P(`단계 건너기(날 2–${ND} · 앞 단계 대비):`); P('| 시계 | 나섬→닿음 | 닿음→봄 | 봄→쫓음 | 쫓음→잡음 | 잡음→넣음 |'); P('|---|---|---|---|---|---|');
 for (const c of C) { const f = fun(c.V, 2, 99); P(`| ${c.nm} | ${pc(f[2], f[1])} | ${pc(f[3], f[2])} | ${pc(f[4], f[3])} | ${pc(f[5], f[4])} | ${pc(f[6], f[5])} |`); }
-P(); P('몸-날이 멈춘 단계 까닭(날 1–3 · 몸-날 대비):');
+P(); P(`몸-날이 멈춘 단계 까닭(날 1–${ND} · 몸-날 대비):`);
 const rs = new Set(); for (const c of C) Object.keys(c.S.reasons).forEach((k) => rs.add(k));
 P('| 까닭 | ' + C.map((c) => c.nm).join(' | ') + ' |'); P('|---|' + C.map(() => '---').join('|') + '|');
 for (const k of rs) P(`| ${k} | ` + C.map((c) => `${c.S.reasons[k] || 0} (${pc(c.S.reasons[k] || 0, c.S.bodyDays)})`).join(' | ') + ' |');
@@ -63,7 +64,7 @@ for (const k of lk) { const a = C.map((c) => hrs(c, k)); if (a[0] + a[1] < 0.01)
 P(`| (잰 몫 ÷ 몸-날 × 1440분) | ` + C.map((c) => f1((c.T.tracked + c.T.ownTracked) / (c.S.bodyDays * 1440), 2)).join(' | ') + ' |');
 P(); P('잠(생활 · 취침) 시간/몸-날: ' + C.map((c) => `${c.nm} ${f1(hrs(c, '생활 · 취침'), 2)}`).join(' · ') + ' · 쫓기(두뇌가 쥔 구간 합) 시간/몸-날: ' + C.map((c) => `${c.nm} ${f1(24 * c.T.ownTracked / (c.T.tracked + c.T.ownTracked), 2)}`).join(' · '));
 
-P(); P('## 4. 맞음 · 요양 · 달아남 성공 (사냥꾼 몸 · 3날 · 죽음 수는 못 잰다)');
+P(); P(`## 4. 맞음 · 요양 · 달아남 성공 (사냥꾼 몸 · ${ND}날 · 죽음 수는 못 잰다)`);
 P('| 시계 | 맞은 타수 | 맞은 몸 | 두 번 넘게 맞은 몸 | 요양(판에서 놓여 귀가) | 죽음 | 달아남 성공(요양 − 죽음) |'); P('|---|---|---|---|---|---|---|');
 for (const c of C) P(`| ${c.nm} | ${c.T.hits} | ${c.T.hitBodies} | ${c.T.multiHit} | ${c.T.rest} | ${c.T.dead} | ${c.T.rest - c.T.dead} |`);
 if (oi >= 0) fs.writeFileSync(process.argv[oi + 1], out.join('\n') + '\n'); else console.log(out.join('\n'));
