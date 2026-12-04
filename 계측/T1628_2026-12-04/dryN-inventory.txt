@@ -1,0 +1,16 @@
+server/villages.js:4143:    _maxRPx: Math.round((PV_TERR_R + 3) * SZ), _farmN: 0, _dryN: 0,
+server/villages.js:8848:        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = Math.max(0, vil._dryN - 1); t1399Bump(vil); }
+server/villages.js:11801:      state.villages.push({ dbId: row.id, name: row.name, ccx: row.cx, ccy: row.cy, housesPx, econ: ev, npcPids: [], _bRows: bRows, _bnd: bnd, _maxRPx: Math.round(maxRPx), _farmN: farmN, _dryN: dryN,
+server/villages.js:11956:          totalFarm += vil._farmN + vil._dryN;
+server/villages.js:14445:  if (vil._drySet instanceof Set) vil._dryN = vil._drySet.size;
+server/villages.js:19430:  if (type === 'farmland') vil._farmN++; else vil._dryN++;
+server/villages.js:26378:          _farmN: (L.farmland || []).length, _dryN: (L.dryfield || []).length, _frontier: null, _frontDay: -1 };
+server/villages.js:26437:          _farmN: (L.farmland || []).length, _dryN: (L.dryfield || []).length, _frontier: null, _frontDay: -1 };
+scripts/t1471-fit-probe.js:33:    o.farmN = v._farmN; o.dryN = v._dryN; o.maxRPx = v._maxRPx;
+scripts/t100-fieldbase.js:81:for (const v of vils) traj[v.name] = { cells0: v._farmSet.size, cells: [], pop: [], farmers: [], need: 0, cleared: 0 };   // ★cells0 = 시딩 칸(개간 전) — `_farmN`/`_dryN` 은 개간으로 자란다
+scripts/t538-boot-mem.js:85:      o.farmN = v._farmN; o.dryN = v._dryN; o.maxRPx = v._maxRPx; o.bnd = v._bnd ? hs(v._bnd.map(String)) : null; o.tribe = v._tribeId;
+scripts/test-village-boot-mem.js:69:      _ditch: ditchCells, _pHouses: pHouseRows, _pSiteRows: pSiteRows, _pendSite, _shelter: shelterCell, _farmN: farmN, _dryN: dryN, _maxRPx: Math.round(maxRPx), _bnd: bnd,
+scripts/test-village-boot-mem.js:96:  o.farmN = v._farmN; o.dryN = v._dryN; o.maxRPx = v._maxRPx; o.bnd = v._bnd ? hs(v._bnd.map(String)) : null; o.tribe = v._tribeId;
+scripts/t538-dedupe.js:7://   달라지는 것은 행 수로 세는 `_dryN`/`_farmN` 뿐이다 — 중복만큼 줄어 **셀 수와 같아진다**).
+scripts/test-t1587-nocap-resume.js:78:  for(const v of b.vils){v.pop=-1;v._drySet=new Set(['1,2','2,3']);v._dryN=99;}
+scripts/test-t1587-nocap-resume.js:80:  pass.push(['frameDerived',b.H.state.world.day===day&&b.vils.every(v=>v.pop===v.econ.npcs.length&&v._dryN===2)]);
