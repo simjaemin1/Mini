@@ -17662,6 +17662,51 @@
    "why": "core",
    "why0": "존 · central · listen · fixture-boot"
   },
+  "test-t1549-fight-len.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 11.7,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 11,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
+  },
   "test-t1551-pair-slice.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -20403,5 +20448,5 @@
    "srv": true
   }
  },
- "at": "2026-12-03"
+ "at": "2026-12-04"
 }
