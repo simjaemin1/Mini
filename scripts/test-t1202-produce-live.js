@@ -26,7 +26,7 @@ if (MUT) {
     if (MUT === 'bodiless') swap('  const bodiless = Math.max(0, econN - nb);', '  const bodiless = 0;');
     else if (MUT === 'clock') swap('  const bodies = _t1202ClockShort(vil, job) ?', '  const bodies = true ?');
     else if (MUT === 'observed') swap('  if (observed) return { n: 0, bodiless: 0, bodies: 0 };', '');
-    else if (MUT === 'demand') swap('      const m = Math.min(mT, mD, mQ);', '      const m = Math.min(mT, mQ);');
+    else if (MUT === 'demand') { const k = src.includes('      let m = Math.min(mT, mD, mQ);') ? 'let' : 'const'; swap(`      ${k} m = Math.min(mT, mD, mQ);`, `      ${k} m = Math.min(mT, mQ);`); }   // T1610 ⓒ 가 `let` 으로 바꿨다(일괄 깎기가 m 을 줄인다) — 옛 글자도 받는다
     m._compile(src, file);
   };
 }
