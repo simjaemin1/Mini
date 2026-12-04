@@ -1,0 +1,8 @@
+# 만진 함수 → 하네스 (touched-harness · base 42433b429 · 갈림점 42433b429)
+· 바뀐 코드 파일 3 · 이름 5(물린 것 4 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 35**(@regress 아님 1: e2e-first30.js)
+  server/villages.js: _t1608Recount syncVillagePop villageQualityAt
+  계측/T1621_2026-12-04/corners.js: corners
+  계측/T1621_2026-12-04/pop-hook.js: pop-hook
+· 이름 → 하네스 수: _t1608Recount 1 · corners 2 · syncVillagePop 28 · villageQualityAt 1
+· 바뀐 하네스: test-t1621-current-pop.js
+· 돌릴 하네스: e2e-first30.js test-bandit-all.js test-bandit-body.js test-bandit-camp.js test-bandit-walk.js test-body-exit.js test-body-fields.js test-body-seed-restart.js test-cand-walk.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1044-scram-walk.js test-t1060-scram-hold.js test-t1080-road-life.js test-t1089-ret-walk.js test-t1094-arms-trip.js test-t1094-carry-cap.js test-t1167-war-persist.js test-t1197-meal-body.js test-t1198-birth-body.js test-t1226-job-flex.js test-t1238-terr-v2.js test-t1315-war-corpse.js test-t1391-unhappy-bandit.js test-t1404-bandit-live.js test-t1432-npc-death.js test-t1460-den-land.js test-t1469-den-move.js test-t1587-midday-resume.js test-t1587-nocap-resume.js test-t1621-current-pop.js test-war-snapshot-corners.js test-war-world.js

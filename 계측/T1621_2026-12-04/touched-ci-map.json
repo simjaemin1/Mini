@@ -1,0 +1,177 @@
+{
+  "e2e-first30.js": {
+    "core": null,
+    "class": null,
+    "maxSec": null
+  },
+  "test-bandit-all.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 3.6
+  },
+  "test-bandit-body.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 3.5
+  },
+  "test-bandit-camp.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 3.3
+  },
+  "test-bandit-walk.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 4.7
+  },
+  "test-body-exit.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 0.7
+  },
+  "test-body-fields.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 0.7
+  },
+  "test-body-seed-restart.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 0.7
+  },
+  "test-cand-walk.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 0.6
+  },
+  "test-coll-grid.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 10.7
+  },
+  "test-harness-lint.js": {
+    "core": false,
+    "class": "나",
+    "maxSec": 60.9
+  },
+  "test-hp-src.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 1.6
+  },
+  "test-lon-day.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 0.6
+  },
+  "test-t1044-scram-walk.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 3.4
+  },
+  "test-t1060-scram-hold.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 6.1
+  },
+  "test-t1080-road-life.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 1
+  },
+  "test-t1089-ret-walk.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 5.4
+  },
+  "test-t1094-arms-trip.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 4.3
+  },
+  "test-t1094-carry-cap.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 1.4
+  },
+  "test-t1167-war-persist.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 1.5
+  },
+  "test-t1197-meal-body.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 0.5
+  },
+  "test-t1198-birth-body.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 2.3
+  },
+  "test-t1226-job-flex.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 2
+  },
+  "test-t1238-terr-v2.js": {
+    "core": false,
+    "class": "다",
+    "maxSec": 7.3
+  },
+  "test-t1315-war-corpse.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 0.6
+  },
+  "test-t1391-unhappy-bandit.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 5.8
+  },
+  "test-t1404-bandit-live.js": {
+    "core": true,
+    "class": "나",
+    "maxSec": 15.8
+  },
+  "test-t1432-npc-death.js": {
+    "core": false,
+    "class": "다",
+    "maxSec": 120.1
+  },
+  "test-t1460-den-land.js": {
+    "core": null,
+    "class": null,
+    "maxSec": null
+  },
+  "test-t1469-den-move.js": {
+    "core": null,
+    "class": null,
+    "maxSec": null
+  },
+  "test-t1587-midday-resume.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 2.3
+  },
+  "test-t1587-nocap-resume.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 2.1
+  },
+  "test-t1621-current-pop.js": {
+    "core": false,
+    "class": "다",
+    "maxSec": null
+  },
+  "test-war-snapshot-corners.js": {
+    "core": true,
+    "class": "가",
+    "maxSec": 0.3
+  },
+  "test-war-world.js": {
+    "core": false,
+    "class": "다",
+    "maxSec": null
+  }
+}

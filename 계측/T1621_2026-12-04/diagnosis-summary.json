@@ -1,0 +1,17 @@
+{
+  "beforeD3MismatchingVillages": 25,
+  "afterD1toD3MismatchingVillages": 0,
+  "firstPerson": {
+    "id": "nv58.1",
+    "age": 26.002739726027396,
+    "currentJob": "mason"
+  },
+  "sourceBirth": "sim/economy-sim.js:6465 npcs.push(npc), adult NPC record created by population-growth accumulator",
+  "before3Raw": "before3-pop.json",
+  "after3Raw": "after3-pop.json",
+  "canonicalNode": "22.23.4",
+  "beforeSeconds": 49,
+  "afterSeconds": 49,
+  "populationRoster": "econ.npcs",
+  "bodyRoster": "npcPids; cap1 is intentional and unchanged"
+}
