@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = 34719048a · 제품(server sim public lab) = 2af6bbe8e · 시한 300초
+빨강 ○ | test-t1610-fish-once.js | RC=1 · ✓ 3 · ✗ 18 | FAIL 켬 ⓞ 손잡이 · drawProp · discStock 가 제품에 있다(옛 제품은 여기서 빨강): AssertionError [ERR_ASSERTION]: 켬 워커인데 재생 �
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
