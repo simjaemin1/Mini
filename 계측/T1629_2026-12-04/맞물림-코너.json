@@ -1,0 +1,1082 @@
+{
+ "m2-stump": {
+  "scene": "S_MID ↔ A_MID ↔ W_MID",
+  "setup": true,
+  "treesKnown": 445,
+  "felled": [
+   {
+    "id": "s_50_96_ft384_480",
+    "sp": "grape",
+    "x": 461628,
+    "y": 148805,
+    "end": {
+     "type": "gone"
+    }
+   },
+   {
+    "id": "s_50_96_ft480_384",
+    "sp": "chestnut",
+    "x": 461684,
+    "y": 148728,
+    "end": {
+     "type": "gone"
+    }
+   }
+  ],
+  "stumpsOnClient": 4,
+  "stumpsFelledMatch": 2,
+  "stumps": [
+   {
+    "id": "s_50_96_ft480_384",
+    "sp": null,
+    "scr": [
+     759,
+     392
+    ],
+    "boxPx": 1575,
+    "freePx": 0,
+    "diffA": 0,
+    "diffW": 0
+   },
+   {
+    "id": "s_50_96_ft384_480",
+    "sp": null,
+    "scr": [
+     627,
+     402
+    ],
+    "boxPx": 1575,
+    "freePx": 621,
+    "diffA": 0,
+    "diffW": 0
+   },
+   {
+    "id": "s_50_96_ft480_480",
+    "sp": null,
+    "scr": [
+     655,
+     454
+    ],
+    "boxPx": 1575,
+    "freePx": 756,
+    "diffA": 0,
+    "diffW": 0
+   },
+   {
+    "id": "s_50_96_ft576_480",
+    "sp": null,
+    "scr": [
+     759,
+     475
+    ],
+    "boxPx": 1575,
+    "freePx": 0,
+    "diffA": 0,
+    "diffW": 0
+   }
+  ],
+  "activeS": {
+   "trees": 443,
+   "drawnSeason": 0,
+   "pickedSeason": 0,
+   "on": 10,
+   "day": 138,
+   "season": "summer",
+   "dos": 47
+  },
+  "activeA": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "activeW": {
+   "trees": 443,
+   "drawnSeason": 319,
+   "pickedSeason": 319,
+   "on": 10,
+   "day": 320,
+   "season": "winter",
+   "dos": 46
+  },
+  "drawnStumps": null,
+  "pic": "계측/T1629_2026-12-04/맞물림/m2-stump-summer-vs-autumn.jpg",
+  "picBytes": 14948,
+  "errs": 0
+ },
+ "m35-sapling-claim": {
+  "scene": "S_MID ↔ A_MID ↔ W_MID · 사유지 3×3 + 묘목",
+  "claimsBefore": 0,
+  "claimsAfter": 9,
+  "claimRects": [
+   [
+    51680,
+    98784,
+    32,
+    32
+   ],
+   [
+    51712,
+    98784,
+    32,
+    32
+   ],
+   [
+    51744,
+    98784,
+    32,
+    32
+   ],
+   [
+    51680,
+    98816,
+    32,
+    32
+   ],
+   [
+    51712,
+    98816,
+    32,
+    32
+   ],
+   [
+    51744,
+    98816,
+    32,
+    32
+   ],
+   [
+    51680,
+    98848,
+    32,
+    32
+   ],
+   [
+    51712,
+    98848,
+    32,
+    32
+   ],
+   [
+    51744,
+    98848,
+    32,
+    32
+   ]
+  ],
+  "planted": [
+   {
+    "id": "r1",
+    "type": "sapling",
+    "sp": "chestnut",
+    "x": 461744,
+    "y": 148816
+   },
+   {
+    "id": "r2",
+    "type": "sapling",
+    "sp": "oak",
+    "x": 461680,
+    "y": 148816
+   }
+  ],
+  "plantedInsideClaim": 2,
+  "activeS": {
+   "trees": 443,
+   "drawnSeason": 0,
+   "pickedSeason": 0,
+   "on": 10,
+   "day": 138,
+   "season": "summer",
+   "dos": 47
+  },
+  "activeA": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "activeW": {
+   "trees": 443,
+   "drawnSeason": 319,
+   "pickedSeason": 319,
+   "on": 10,
+   "day": 320,
+   "season": "winter",
+   "dos": 46
+  },
+  "saplings": [
+   {
+    "id": "r1",
+    "sp": "chestnut",
+    "scr": [
+     732,
+     466
+    ],
+    "freePx": 0,
+    "diffA": 0,
+    "diffW": 0
+   },
+   {
+    "id": "r2",
+    "sp": "oak",
+    "scr": [
+     668,
+     434
+    ],
+    "freePx": 882,
+    "diffA": 0,
+    "diffW": 0
+   }
+  ],
+  "treesWithin2Cells": 2,
+  "broadleafWithin2Cells": 2,
+  "treeSeasonPlatesInA": [
+   [
+    "hazel",
+    "tree13_w"
+   ],
+   [
+    "grape",
+    "tree15_w"
+   ]
+  ],
+  "treesInClaimRect": 0,
+  "outsideBoxesDiffAutumn": 0,
+  "outsideBoxesDiffWinter": 6748,
+  "picBytes": 16204,
+  "pic": "계측/T1629_2026-12-04/맞물림/m3m5-lot-sapling-summer-vs-autumn.jpg",
+  "errs": 0
+ },
+ "m4-band": {
+  "scene": "A_MID · 밴드 돌출목 켬 ↔ 끔(`__mt3trees(0)`) · 여름 ↔ 가을",
+  "ui": {
+   "mtBand": true,
+   "mt": {
+    "segs": 58,
+    "cached": 0,
+    "bakeN": 35
+   }
+  },
+  "active": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "nearCrownBoxes": 78,
+  "bandOutsideBoxesDiffSummerVsAutumn": 0,
+  "outsideSeen": 251545,
+  "insideBoxesDiff": 158225,
+  "mt3treesOff": [
+   0,
+   30
+  ],
+  "bandTreePixels": 2325,
+  "bandTreePixelFracOfFrame": 0.00185,
+  "bandTreeMeanRGB": [
+   45,
+   54,
+   31
+  ],
+  "nearCrownMeanRGBAutumn": [
+   84,
+   83,
+   43
+  ],
+  "nearCrownChangedPx": 158225,
+  "pic": "계측/T1629_2026-12-04/맞물림/m4-band-summer-vs-autumn.jpg",
+  "picBytes": 48660,
+  "errs": 0
+ },
+ "c4-conifer": {
+  "scene": "여름 ↔ 가을 ↔ 겨울 한가운데",
+  "kindsKnown": {
+   "aut": 265,
+   "win": 54,
+   "con": 124
+  },
+  "activeA": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "activeW": {
+   "trees": 443,
+   "drawnSeason": 319,
+   "pickedSeason": 319,
+   "on": 10,
+   "day": 320,
+   "season": "winter",
+   "dos": 46
+  },
+  "conBoxes": 39,
+  "conFreePxA": 116346,
+  "conFreePxW": 88069,
+  "conChangedA": 0,
+  "conChangedW": 0,
+  "broadleafChangedA": 158225,
+  "broadleafChangedW": 190551,
+  "conTreesAllYear": 124,
+  "conVaryingPlate": 0,
+  "picBytes": 17161,
+  "pic": "계측/T1629_2026-12-04/맞물림/c4-conifer-summer-vs-autumn.jpg",
+  "errs": 0
+ },
+ "m7-night-fog": {
+  "scene": "한낮(위상 0.25) ↔ 밤(위상 0.8) × 여름 ↔ 가을",
+  "activeDay": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "activeNight": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "lumDay": {
+   "S": 44.21,
+   "A": 44.71
+  },
+  "lumNight": {
+   "S": 27.69,
+   "A": 27.91
+  },
+  "nightOverDay": {
+   "summer": 0.626,
+   "autumn": 0.624,
+   "diff": 0.002
+  },
+  "nightIsDark": true,
+  "nightSummerVsAutumn": {
+   "insideBoxes": 153462,
+   "outsideBoxes": 0
+  },
+  "fogDay": {
+   "blackPxInBoxes": 306996,
+   "leakedPx": 0
+  },
+  "fogNight": {
+   "blackPxInBoxes": 306224,
+   "leakedPx": 0
+  },
+  "treesMostlyUnderFog": 15,
+  "treesPartlyUnderFog": 24,
+  "picBytes": 16278,
+  "pic": "계측/T1629_2026-12-04/맞물림/m7-night-summer-vs-autumn.jpg",
+  "errs": 0
+ },
+ "m8-beast": {
+  "scene": "길든 고라니(모델 시트) — 활엽 수관 앞 · 뒤 · 여름 ↔ 가을",
+  "cfg": {
+   "waterDeer": true,
+   "modelSprites": false
+  },
+  "litCandidates": 10,
+  "tries": [
+   {
+    "tag": "front",
+    "cand": 3,
+    "notOverlapping": true,
+    "overlapPx": 0,
+    "beastScr": [
+     627,
+     409
+    ]
+   },
+   {
+    "tag": "front",
+    "cand": 4,
+    "notOverlapping": true,
+    "overlapPx": 0,
+    "beastScr": [
+     679,
+     365
+    ]
+   },
+   {
+    "tag": "front",
+    "cand": 5,
+    "notDrawn": true,
+    "beastScr": [
+     775,
+     543
+    ],
+    "seen": 0
+   },
+   {
+    "tag": "front",
+    "cand": 6,
+    "notDrawn": true,
+    "beastScr": [
+     864,
+     382
+    ],
+    "seen": 0
+   },
+   {
+    "tag": "front",
+    "cand": 7,
+    "overlapPx_crownChangingPixelsNearBody": 88,
+    "tree": [
+     "hazel",
+     754,
+     633
+    ],
+    "beastScr": [
+     716,
+     505
+    ],
+    "beastInsideChangedCrownBox_atSpawn": 1,
+    "beastInsideChangedCrownBox_atMeasure": 1,
+    "maskPx": 279,
+    "corePx": 194,
+    "coreChangedPx_autumnVsSummer": 2,
+    "coreChangedPx_summerVsSummerAgain": 4,
+    "coreChangedFrac": 0.01,
+    "maskChangedFrac": 0.018,
+    "driftPx": 0,
+    "activeAutumnAtThatDay": 269,
+    "pic": "계측/T1629_2026-12-04/맞물림/m8-beast-front-summer-vs-autumn.jpg",
+    "picBytes": 31455
+   },
+   {
+    "tag": "behind",
+    "cand": 1,
+    "notOverlapping": true,
+    "overlapPx": 0,
+    "beastScr": [
+     759,
+     460
+    ]
+   },
+   {
+    "tag": "behind",
+    "cand": 2,
+    "notDrawn": true,
+    "beastScr": [
+     759,
+     377
+    ],
+    "seen": 0
+   },
+   {
+    "tag": "behind",
+    "cand": 0,
+    "notOverlapping": true,
+    "overlapPx": 6,
+    "beastScr": [
+     655,
+     439
+    ]
+   },
+   {
+    "tag": "behind",
+    "cand": 9,
+    "notOverlapping": true,
+    "overlapPx": 0,
+    "beastScr": [
+     803,
+     434
+    ]
+   },
+   {
+    "tag": "behind",
+    "cand": 3,
+    "notOverlapping": true,
+    "overlapPx": 0,
+    "beastScr": [
+     627,
+     387
+    ]
+   },
+   {
+    "tag": "behind",
+    "cand": 4,
+    "notDrawn": true,
+    "beastScr": [
+     679,
+     343
+    ],
+    "seen": 0
+   },
+   {
+    "tag": "behind",
+    "cand": 5,
+    "overlapPx_crownChangingPixelsNearBody": 647,
+    "tree": [
+     "mulberry",
+     775,
+     536
+    ],
+    "beastScr": [
+     775,
+     521
+    ],
+    "beastInsideChangedCrownBox_atSpawn": 1,
+    "beastInsideChangedCrownBox_atMeasure": 1,
+    "maskPx": 917,
+    "corePx": 569,
+    "coreChangedPx_autumnVsSummer": 12,
+    "coreChangedPx_summerVsSummerAgain": 8,
+    "coreChangedFrac": 0.021,
+    "maskChangedFrac": 0.025,
+    "driftPx": 0,
+    "activeAutumnAtThatDay": 269,
+    "pic": "계측/T1629_2026-12-04/맞물림/m8-beast-behind-summer-vs-autumn.jpg",
+    "picBytes": 30406
+   }
+  ],
+  "errs": 0
+ },
+ "m8low-1024x768": {
+  "scene": "1024×768 뷰포트(저사양 화면) · 여름 ↔ 가을 ↔ 겨울",
+  "setup": true,
+  "settled": {
+   "S": true,
+   "A": false,
+   "W": false
+  },
+  "activeA": {
+   "trees": 443,
+   "drawnSeason": 265,
+   "pickedSeason": 265,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "activeW": {
+   "trees": 443,
+   "drawnSeason": 319,
+   "pickedSeason": 319,
+   "on": 10,
+   "day": 320,
+   "season": "winter",
+   "dos": 46
+  },
+  "autumnChangedInBoxes": 96992,
+  "autumnChangedOutsideBoxes": 0,
+  "winterChangedInBoxes": 113530,
+  "winterChangedOutsideBoxes": 0,
+  "viewport": [
+   1024,
+   768,
+   1024,
+   768,
+   1
+  ],
+  "imgsLoaded": {
+   "treeFiles": 13,
+   "treeBytes": 4237338
+  },
+  "picBytes": 44968,
+  "pic": "계측/T1629_2026-12-04/맞물림/m8low-1024x768-summer-vs-autumn.jpg",
+  "errs": 0
+ },
+ "c2-midnight": {
+  "scene": "가을 첫날 앞 열흘(여름 끝) — 서버 시계 = 그 앞 밤에 접속(welcome) → 자정마다 달력 하나씩 넘김(주입 = `sim_village_day` 두 줄)",
+  "days": [
+   173,
+   185
+  ],
+  "serverClockOk": false,
+  "welcomeDay": 173,
+  "welcomeDayIsWanted": true,
+  "activeAtConnect": {
+   "trees": 443,
+   "drawnSeason": 0,
+   "pickedSeason": 0,
+   "on": 10,
+   "day": 173,
+   "season": "summer",
+   "dos": 82
+  },
+  "setup": true,
+  "perDay": [
+   {
+    "day": 174,
+    "label": "1년 8월 22일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 0,
+    "frac": 0,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 175,
+    "label": "1년 8월 23일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 28,
+    "frac": 0.088,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 176,
+    "label": "1년 8월 24일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 22,
+    "frac": 0.069,
+    "pxInsideChangedBoxes": 2686,
+    "pxOutside": 0
+   },
+   {
+    "day": 177,
+    "label": "1년 8월 25일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 25,
+    "frac": 0.078,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 178,
+    "label": "1년 8월 26일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 24,
+    "frac": 0.075,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 179,
+    "label": "1년 8월 27일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 28,
+    "frac": 0.088,
+    "pxInsideChangedBoxes": 11462,
+    "pxOutside": 0
+   },
+   {
+    "day": 180,
+    "label": "1년 8월 28일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 28,
+    "frac": 0.088,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 181,
+    "label": "1년 8월 29일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 35,
+    "frac": 0.11,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 182,
+    "label": "1년 8월 30일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 28,
+    "frac": 0.088,
+    "pxInsideChangedBoxes": 30143,
+    "pxOutside": 8
+   },
+   {
+    "day": 183,
+    "label": "1년 8월 31일 (여름)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 23,
+    "frac": 0.072,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 184,
+    "label": "1년 9월 1일 (가을)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 24,
+    "frac": 0.075,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 185,
+    "label": "1년 9월 2일 (가을)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 0,
+    "frac": 0,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   }
+  ],
+  "summary": {
+   "days": 12,
+   "maxFrac": 0.11,
+   "totalChanged": 265,
+   "daysWithChange": 10,
+   "pxOutsideTotal": 8,
+   "pxDaysMeasured": 3,
+   "pxInsideTotal": 44291,
+   "allCalOk": true
+  },
+  "parityClock": false,
+  "parity": {
+   "welcomeDay": 179,
+   "wantedDay": 179,
+   "common": 443,
+   "mismatch": 0,
+   "treesNextSeasonPlateAtThatDay": 127,
+   "decTrees": 265
+  },
+  "errs": 0
+ },
+ "c5-spring-again": {
+  "scene": "겨울 끝 열흘(2/20~3/1) → 둘째 봄 · 서버 시계 = 둘째 봄 한가운데에 접속(welcome)",
+  "days": [
+   354,
+   366
+  ],
+  "serverClockOk": true,
+  "welcomeDay": 354,
+  "welcomeDayIsWanted": true,
+  "activeAtConnect": {
+   "trees": 443,
+   "drawnSeason": 319,
+   "pickedSeason": 319,
+   "on": 10,
+   "day": 354,
+   "season": "winter",
+   "dos": 80
+  },
+  "perDay": [
+   {
+    "day": 355,
+    "label": "2년 2월 19일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 0,
+    "frac": 0,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 356,
+    "label": "2년 2월 20일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 39,
+    "frac": 0.122,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 357,
+    "label": "2년 2월 21일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 27,
+    "frac": 0.085,
+    "pxInsideChangedBoxes": 5725,
+    "pxOutside": 0
+   },
+   {
+    "day": 358,
+    "label": "2년 2월 22일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 27,
+    "frac": 0.085,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 359,
+    "label": "2년 2월 23일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 30,
+    "frac": 0.094,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 360,
+    "label": "2년 2월 24일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 34,
+    "frac": 0.107,
+    "pxInsideChangedBoxes": 17823,
+    "pxOutside": 0
+   },
+   {
+    "day": 361,
+    "label": "2년 2월 25일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 36,
+    "frac": 0.113,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 362,
+    "label": "2년 2월 26일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 37,
+    "frac": 0.116,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 363,
+    "label": "2년 2월 27일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 34,
+    "frac": 0.107,
+    "pxInsideChangedBoxes": 33578,
+    "pxOutside": 3
+   },
+   {
+    "day": 364,
+    "label": "2년 2월 28일 (겨울)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 26,
+    "frac": 0.082,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 365,
+    "label": "2년 3월 1일 (봄)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 29,
+    "frac": 0.091,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   },
+   {
+    "day": 366,
+    "label": "2년 3월 2일 (봄)",
+    "calOk": true,
+    "decidous": 319,
+    "changedTrees": 0,
+    "frac": 0,
+    "pxInsideChangedBoxes": null,
+    "pxOutside": null
+   }
+  ],
+  "summary": {
+   "days": 12,
+   "maxFrac": 0.122,
+   "totalChanged": 319,
+   "daysWithChange": 10,
+   "pxOutsideTotal": 3,
+   "pxDaysMeasured": 3,
+   "pxInsideTotal": 57126,
+   "allCalOk": true
+  },
+  "sp2ClockOk": true,
+  "sp2WelcomeDay": 411,
+  "sp2": {
+   "trees": 443,
+   "grownPlate": 443,
+   "seasonPlate": 0
+  },
+  "sp2VsSp1Pixels": 0,
+  "leavesReturned": 319,
+  "errs": 0
+ },
+ "c6-clock-skew": {
+  "scene": "서버 시계 = 가을 한가운데 · 클라 시계(`Date`)를 틀어 접속",
+  "serverClockOk": true,
+  "serverDay": 229,
+  "runs": [
+   {
+    "skew": "+120일",
+    "appliedSkewDays": 120,
+    "welcomeDay": 229,
+    "welcomeDayIsServer": true,
+    "active0": {
+     "trees": 443,
+     "drawnSeason": 265,
+     "pickedSeason": 265,
+     "on": 10,
+     "day": 229,
+     "season": "autumn",
+     "dos": 46
+    },
+    "calBadge0": "1년 10월 16일 (가을)",
+    "active25s": {
+     "trees": 443,
+     "drawnSeason": 265,
+     "pickedSeason": 265,
+     "on": 10,
+     "day": 229,
+     "season": "autumn",
+     "dos": 46
+    },
+    "calBadge25s": "1년 10월 16일 (가을)",
+    "dayAfter25s": 229,
+    "t728": {
+     "offset": -10368000013.8,
+     "iv": [
+      -10368000027,
+      -10368000000.6
+     ],
+     "cal": 229,
+     "next": null,
+     "at": 0
+    },
+    "errs": 0
+   },
+   {
+    "skew": "-60일",
+    "appliedSkewDays": -60,
+    "welcomeDay": 229,
+    "welcomeDayIsServer": true,
+    "active0": {
+     "trees": 443,
+     "drawnSeason": 265,
+     "pickedSeason": 265,
+     "on": 10,
+     "day": 229,
+     "season": "autumn",
+     "dos": 46
+    },
+    "calBadge0": "1년 10월 16일 (가을)",
+    "active25s": {
+     "trees": 443,
+     "drawnSeason": 265,
+     "pickedSeason": 265,
+     "on": 10,
+     "day": 229,
+     "season": "autumn",
+     "dos": 46
+    },
+    "calBadge25s": "1년 10월 16일 (가을)",
+    "dayAfter25s": 229,
+    "t728": {
+     "offset": 5183999986.4,
+     "iv": [
+      5183999973,
+      5183999999.8
+     ],
+     "cal": 229,
+     "next": null,
+     "at": 0
+    },
+    "errs": 0
+   },
+   {
+    "skew": "+2일",
+    "appliedSkewDays": 2,
+    "welcomeDay": 229,
+    "welcomeDayIsServer": true,
+    "active0": {
+     "trees": 443,
+     "drawnSeason": 265,
+     "pickedSeason": 265,
+     "on": 10,
+     "day": 229,
+     "season": "autumn",
+     "dos": 46
+    },
+    "calBadge0": "1년 10월 16일 (가을)",
+    "active25s": {
+     "trees": 443,
+     "drawnSeason": 265,
+     "pickedSeason": 265,
+     "on": 10,
+     "day": 229,
+     "season": "autumn",
+     "dos": 46
+    },
+    "calBadge25s": "1년 10월 16일 (가을)",
+    "dayAfter25s": 229,
+    "t728": {
+     "offset": -172800013.9,
+     "iv": [
+      -172800027,
+      -172800000.8
+     ],
+     "cal": 229,
+     "next": null,
+     "at": 0
+    },
+    "errs": 0
+   }
+  ]
+ },
+ "m1-far": {
+  "scene": "A_MID · 서버 `T380_FAR_TREES=1`(원경 방송) · 여름 ↔ 가을",
+  "farWantCall": 6000,
+  "farDbg": {
+   "on": true,
+   "chunks": 144,
+   "far": 0,
+   "drawn": 0,
+   "near": 0,
+   "tileR": 1500,
+   "viewR": 1500,
+   "reqR": 6000,
+   "done": true
+  },
+  "farTreesKnown": 934,
+  "farKinds": {
+   "aut": 605,
+   "win": 107,
+   "con": 222
+  },
+  "farPickChangedSummerToAutumn": 605,
+  "farPickChangedSummerToWinter": 712,
+  "farPickAutumnIsSeasonPlate": 605,
+  "farTreesOnScreen": 0,
+  "farTreesOnScreenBroadleaf": 0,
+  "activeA": {
+   "trees": 447,
+   "drawnSeason": 269,
+   "pickedSeason": 269,
+   "on": 10,
+   "day": 229,
+   "season": "autumn",
+   "dos": 46
+  },
+  "farDrawnNow": 0,
+  "farChangedBoxesOnScreenFreePx": 0,
+  "farBoxPixelsChangedSummerToAutumn": 0,
+  "errs": 0
+ }
+}

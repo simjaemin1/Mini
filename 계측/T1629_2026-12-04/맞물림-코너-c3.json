@@ -1,0 +1,192 @@
+{
+ "on": {
+  "tag": "on",
+  "scene": "날 229(가을 한가운데 · 월드 시계 DAY 로 묶음 · 두 존 같은 worldEpoch) · 한반도 → 닛폰 이음매 걷기",
+  "corridor": {
+   "seam": 480000,
+   "wy": 132912,
+   "from": 479640,
+   "to": 480360
+  },
+  "start": [
+   479640,
+   132912
+  ],
+  "afterSrv": [
+   480483,
+   132069
+  ],
+  "seamX": 480000,
+  "crossed": true,
+  "serverXAfterCrossMin": 480255,
+  "walkedPastSeam": true,
+  "pre": {
+   "zone": "hanbando",
+   "ui": {
+    "days": 10
+   },
+   "cal": {
+    "day": 229,
+    "season": "autumn",
+    "dos": 46,
+    "sd": 91
+   },
+   "calBadge": "1년 10월 16일 (가을)",
+   "conns": [
+    "hanbando",
+    "nippon"
+   ],
+   "hanbando": {
+    "trees": 6,
+    "broadleafAutumnDrawn": 1,
+    "picked": 1,
+    "conifer": 3,
+    "missPicksDrawn": 0
+   },
+   "nippon": {
+    "trees": 7,
+    "broadleafAutumnDrawn": 7,
+    "picked": 7,
+    "conifer": 0,
+    "missPicksDrawn": 0
+   }
+  },
+  "post": {
+   "zone": "nippon",
+   "ui": {
+    "days": 10
+   },
+   "cal": {
+    "day": 229,
+    "season": "autumn",
+    "dos": 46,
+    "sd": 91
+   },
+   "calBadge": "1년 10월 16일 (가을)",
+   "conns": [
+    "hanbando",
+    "nippon"
+   ],
+   "hanbando": {
+    "trees": 6,
+    "broadleafAutumnDrawn": 1,
+    "picked": 1,
+    "conifer": 3,
+    "missPicksDrawn": 0
+   },
+   "nippon": {
+    "trees": 7,
+    "broadleafAutumnDrawn": 7,
+    "picked": 7,
+    "conifer": 0,
+    "missPicksDrawn": 0
+   }
+  },
+  "sameTreesBothTimes": 13,
+  "popped": 0,
+  "calendarSame": true,
+  "calDaysSeen": [
+   229
+  ],
+  "leafDaysSeen": [
+   10
+  ],
+  "samples": 158,
+  "errs": []
+ },
+ "mixed": {
+  "tag": "mixed",
+  "scene": "날 229(가을 한가운데 · 월드 시계 DAY 로 묶음 · 두 존 같은 worldEpoch) · 한반도 → 닛폰 이음매 걷기",
+  "corridor": {
+   "seam": 480000,
+   "wy": 132912,
+   "from": 479640,
+   "to": 480360
+  },
+  "start": [
+   479640,
+   132912
+  ],
+  "afterSrv": [
+   480524,
+   132028
+  ],
+  "seamX": 480000,
+  "crossed": true,
+  "serverXAfterCrossMin": 480255,
+  "walkedPastSeam": true,
+  "pre": {
+   "zone": "hanbando",
+   "ui": {
+    "days": 10
+   },
+   "cal": {
+    "day": 229,
+    "season": "autumn",
+    "dos": 46,
+    "sd": 91
+   },
+   "calBadge": "1년 10월 16일 (가을)",
+   "conns": [
+    "hanbando",
+    "nippon"
+   ],
+   "hanbando": {
+    "trees": 6,
+    "broadleafAutumnDrawn": 1,
+    "picked": 1,
+    "conifer": 3,
+    "missPicksDrawn": 0
+   },
+   "nippon": {
+    "trees": 7,
+    "broadleafAutumnDrawn": 7,
+    "picked": 7,
+    "conifer": 0,
+    "missPicksDrawn": 0
+   }
+  },
+  "post": {
+   "zone": "nippon",
+   "ui": {
+    "days": 10
+   },
+   "cal": {
+    "day": 229,
+    "season": "autumn",
+    "dos": 46,
+    "sd": 91
+   },
+   "calBadge": "1년 10월 16일 (가을)",
+   "conns": [
+    "hanbando",
+    "nippon"
+   ],
+   "hanbando": {
+    "trees": 6,
+    "broadleafAutumnDrawn": 1,
+    "picked": 1,
+    "conifer": 3,
+    "missPicksDrawn": 0
+   },
+   "nippon": {
+    "trees": 7,
+    "broadleafAutumnDrawn": 7,
+    "picked": 7,
+    "conifer": 0,
+    "missPicksDrawn": 0
+   }
+  },
+  "sameTreesBothTimes": 13,
+  "popped": 0,
+  "calendarSame": true,
+  "calDaysSeen": [
+   229
+  ],
+  "leafDaysSeen": [
+   10
+  ],
+  "samples": 152,
+  "errs": []
+ }
+}
