@@ -33,3 +33,5 @@ PASS 8 FAIL 0
 # 옛 코드 빨강 — 하네스 = d1b86a55b · 제품(server sim public lab) = 3a7f247e6 · 시한 600초
 빨강(크래시) △ | scripts/test-t1560-clear-smooth.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '/tmp/ocr.ToG7OX/w/scripts/scripts/test-t1560-clear-smooth.js'
 # 합: 빨강 0 · 크래시 1 · 초록 0 · 모름 0 · 제품 무관 0
+
+# touched-harness (origin/main 기준): 돌릴 27 · 통과 27 · 실패 0 (touched.txt)
