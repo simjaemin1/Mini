@@ -598,5 +598,125 @@
     1800
    ]
   ]
+ },
+ "base": {
+  "tag": "base",
+  "lastDay": 199,
+  "popEnd": 3725,
+  "popMean": 2458,
+  "empty": 0,
+  "foodEnd": 40977,
+  "meatEnd": 868,
+  "fd": 87,
+  "nat": 19,
+  "dead": 406,
+  "emig": 646,
+  "huntFood": 0,
+  "huntOther": 0,
+  "meatUwhy": 0,
+  "farmFood": 0,
+  "farmCred": 0,
+  "farmAbs": 0,
+  "farmN": 0,
+  "fhDay": 199,
+  "sec": 3088.9,
+  "popCurve": [
+   [
+    10,
+    639
+   ],
+   [
+    25,
+    1112
+   ],
+   [
+    50,
+    1568
+   ],
+   [
+    75,
+    2128
+   ],
+   [
+    100,
+    2661
+   ],
+   [
+    125,
+    3045
+   ],
+   [
+    150,
+    3438
+   ],
+   [
+    175,
+    3659
+   ],
+   [
+    199,
+    3725
+   ]
+  ]
+ },
+ "all9nocap": {
+  "tag": "all9nocap",
+  "lastDay": 199,
+  "popEnd": 780,
+  "popMean": 1044,
+  "empty": 10,
+  "foodEnd": 0,
+  "meatEnd": 0,
+  "fd": 1114,
+  "nat": 4,
+  "dead": 1118,
+  "emig": 83,
+  "huntFood": 5546.9,
+  "huntOther": 1348,
+  "meatUwhy": 5546.9,
+  "farmFood": 1920.2,
+  "farmCred": 1920.2,
+  "farmAbs": 0,
+  "farmN": 247,
+  "fhDay": 199,
+  "sec": 718,
+  "popCurve": [
+   [
+    10,
+    618
+   ],
+   [
+    25,
+    1126
+   ],
+   [
+    50,
+    1303
+   ],
+   [
+    75,
+    1328
+   ],
+   [
+    100,
+    1233
+   ],
+   [
+    125,
+    1072
+   ],
+   [
+    150,
+    899
+   ],
+   [
+    175,
+    798
+   ],
+   [
+    199,
+    780
+   ]
+  ]
  }
 }
