@@ -11,14 +11,14 @@ const rg = (a) => { const s = a.slice().sort((x, y) => x - y); return s[0] === s
 const out = ['| 사기 | 길 · 값 | 싸움 길이(넷) | 한 몸 죽기까지(넷) | 진 편 죽음 | 살아 달아남 | 이긴 편 죽음 | 쫓겨 죽은 몫 | 안 꺾이고 죽음 | 혼자 행상 죽음(행복 1 · .9 · .7 · .55 · .4 · /200) | 상성 뒤집힘 | ⓐ | ⓑ1 | ⓑ2 | ⓑ3 | ⓒ | 과녁 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
 const J = [];
 for (const r of rows) {
-  const B = r.big; const ttk = B.map((b) => b.ttk == null ? 0 : +b.ttk.toFixed(1)), secs = B.map((b) => b.secs);
+  const B = r.big; const ttk = B.map((b) => b.ttk == null ? null : +b.ttk.toFixed(1)), secs = B.map((b) => b.secs); const ttkN = ttk.filter((x) => x != null);
   let ld = 0, ch = 0; for (const b of B) { ld += b.loseDie; ch += b.chased * b.loseDie / 100; }
   const chased = ld ? Math.round(100 * ch / ld) : 0;
   const fl = base && r.M ? L.flips(base.M, r.M) : [];
-  const ta = Math.min(...ttk) >= 4, tb1 = Math.max(...B.map((b) => b.loseDie)) <= 50, tb2 = Math.max(...B.map((b) => b.winDie)) <= 15, tb3 = chased >= 50, tc = fl.length === 0;
+  const ta = !ttkN.length || Math.min(...ttkN) >= 4, tb1 = Math.max(...B.map((b) => b.loseDie)) <= 50, tb2 = Math.max(...B.map((b) => b.winDie)) <= 15, tb3 = chased >= 50, tc = fl.length === 0;
   const sc = [ta, tb1, tb2, tb3, tc].filter(Boolean).length; const o = (x) => x ? '○' : '✗';
   J.push({ mor: r.mor, len: r.len, sc, ta, tb1, tb2, tb3, tc, ttk, secs, fl, solo: r.solo, loseDie: B.map((b) => b.loseDie), flee: B.map((b) => b.loseFlee), winDie: B.map((b) => b.winDie), chased });
-  out.push(`| ${r.mor} | ${r.len} | ${rg(secs)}초 | ${rg(ttk)}초 | ${rg(B.map((b) => b.loseDie))} % | ${rg(B.map((b) => b.loseFlee))} % | ${rg(B.map((b) => b.winDie))} % | ${chased} % | ${rg(B.map((b) => b.unbrokenDead))} % | ${r.solo.join(' · ')} | ${fl.length}${fl.length ? ' ' + fl.join(' · ') : ''} | ${o(ta)} | ${o(tb1)} | ${o(tb2)} | ${o(tb3)} | ${o(tc)} | ${sc}/5 |`);
+  out.push(`| ${r.mor} | ${r.len} | ${rg(secs)}초 | ${ttkN.length ? rg(ttkN) + '초' : '—'}${ttkN.length < ttk.length ? '(죽음 0 싸움 ' + (ttk.length - ttkN.length) + ')' : ''} | ${rg(B.map((b) => b.loseDie))} % | ${rg(B.map((b) => b.loseFlee))} % | ${rg(B.map((b) => b.winDie))} % | ${chased} % | ${rg(B.map((b) => b.unbrokenDead))} % | ${r.solo.join(' · ')} | ${fl.length}${fl.length ? ' ' + fl.join(' · ') : ''} | ${o(ta)} | ${o(tb1)} | ${o(tb2)} | ${o(tb3)} | ${o(tc)} | ${sc}/5 |`);
 }
 out.push('', '### 장면 여섯(줄 = 사기 · 길) — 진 편 죽음 · 살아 달아남 · 이긴 편 죽음 · 싸움 길이 · 한 몸 죽기까지', '');
 out.push('| 사기 | 길 · 값 | ' + L.SCENES.map((s) => s[0]).join(' | ') + ' |', '|---|---' + '|---'.repeat(L.SCENES.length) + '|');
