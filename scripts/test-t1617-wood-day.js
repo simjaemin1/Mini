@@ -210,7 +210,7 @@ function evaluate(o) { const red = []; for (const [name, fn] of Object.entries(A
 console.log('=== T1617 장부 나무꾼 하루 몫(손잡이 `T1617_WOOD_DAY` · 끔 기본) ===');
 const real = gather(null);
 assert(real.o.off && real.o.arm1 && real.o.arm2 && real.o.zero && real.o.junk, '다섯 판이 다 돈다: ' + real.runs.map((r) => r.status + ':' + r.stderr.slice(0, 120)).join(' | '));
-assert.strictEqual(real.o.arm1.knob, 1); assert.strictEqual(real.o.arm2.knob, 2);
+{ const k1 = real.o.arm1.knob, k2 = real.o.arm2.knob; if (k1 === 1 && k2 === 2) { pass++; console.log('  ✓ 손잡이 값 1 · 2 가 읽힌다'); } else { fail++; console.log(`  ✗ 손잡이 값 1 · 2 가 읽힌다 — ${k1} · ${k2}`); } }
 const redReal = evaluate(real.o);
 for (const name of Object.keys(A)) { const r = redReal.find((x) => x[0] === name); if (r) { fail++; console.log('  ✗ ' + name + ' — ' + r[1]); } else { pass++; console.log('  ✓ ' + name); } }
 
