@@ -1,0 +1,130 @@
+[
+  {
+    "dir": "/workspace/scratch/t1531-native-zone4/owner",
+    "exclusions": [
+      "root at only"
+    ],
+    "transitions": [
+      {
+        "day": 1,
+        "before": "saved-1-3315.json.gz",
+        "after": "post-boot-1-3334.json.gz",
+        "graphEqual": true,
+        "liveEqual": true,
+        "actors": 141,
+        "npcs": 81,
+        "bandits": 8,
+        "ids": [
+          "p52",
+          "p53",
+          "p54",
+          "p55",
+          "p56",
+          "p57",
+          "p58",
+          "p59"
+        ],
+        "actorPose": false,
+        "registry": {
+          "gangs": 2,
+          "road": 0
+        },
+        "canonicalAliases": 2,
+        "firstSafe": true,
+        "rebindSpawnRngAllocatorActorsEqual": true
+      },
+      {
+        "day": 2,
+        "before": "saved-2-3334.json.gz",
+        "after": "post-boot-2-3346.json.gz",
+        "graphEqual": true,
+        "liveEqual": true,
+        "actors": 145,
+        "npcs": 108,
+        "bandits": 8,
+        "ids": [
+          "p52",
+          "p53",
+          "p54",
+          "p55",
+          "p56",
+          "p57",
+          "p58",
+          "p59"
+        ],
+        "actorPose": false,
+        "registry": {
+          "gangs": 2,
+          "road": 0
+        },
+        "canonicalAliases": 2,
+        "firstSafe": true,
+        "rebindSpawnRngAllocatorActorsEqual": true
+      }
+    ]
+  },
+  {
+    "dir": "/workspace/scratch/t1531-native-zone5/owner",
+    "exclusions": [
+      "root at only"
+    ],
+    "transitions": [
+      {
+        "day": 1,
+        "before": "saved-1-3442.json.gz",
+        "after": "post-boot-1-3480.json.gz",
+        "graphEqual": true,
+        "liveEqual": true,
+        "actors": 141,
+        "npcs": 81,
+        "bandits": 8,
+        "ids": [
+          "p52",
+          "p53",
+          "p54",
+          "p55",
+          "p56",
+          "p57",
+          "p58",
+          "p59"
+        ],
+        "actorPose": true,
+        "registry": {
+          "gangs": 2,
+          "road": 0
+        },
+        "canonicalAliases": 2,
+        "firstSafe": true,
+        "rebindSpawnRngAllocatorActorsEqual": true
+      },
+      {
+        "day": 2,
+        "before": "saved-2-3480.json.gz",
+        "after": "post-boot-2-3492.json.gz",
+        "graphEqual": true,
+        "liveEqual": true,
+        "actors": 145,
+        "npcs": 108,
+        "bandits": 8,
+        "ids": [
+          "p52",
+          "p53",
+          "p54",
+          "p55",
+          "p56",
+          "p57",
+          "p58",
+          "p59"
+        ],
+        "actorPose": true,
+        "registry": {
+          "gangs": 2,
+          "road": 0
+        },
+        "canonicalAliases": 2,
+        "firstSafe": true,
+        "rebindSpawnRngAllocatorActorsEqual": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# T1572 전쟁 교전 중 저장 판 — job.sh <id> <날> <끊는 날 이름|-> <T1572_CUT 규칙|-> [env 이름=값 …]
+#  끊는 날 이름 = t1308 러너 `--cuts` 에 주는 숫자(첫 마디 끝 이름 · 우리 훅이 먼저 끊으니 그 날 장부는 안 온다) · 규칙 `-` = 읽기만
+set -u
+id=$1; days=$2; cut=$3; rule=$4; shift 4
+H=/home/claude/durango-mini/계측/T1572_2026-12-03/war; R=${T1572_ROOT:-/home/claude/durango-mini}; O=${T1572_OUT:-/tmp/t1572-out}
+OBS=$R/계측/T1548_2026-11-30/t1548-observe2.js; HOOK=$H/midcut-hook.js; PROBE=/home/claude/durango-mini/계측/T1587_2026-12-03/diag/probe-hook.js; D=$O/runs/$id; seed=1020
+[ -f $O/done/$id ] && exit 0
+mkdir -p $D/tmp $D/obs $O/done; cd $R
+CUT="--every $days"; [ "$cut" != "-" ] && CUT="--cuts $cut"
+RULE=""; [ "$rule" != "-" ] && RULE="T1572_CUT=$rule"
+ENVS="T400_BUILD_ACT=0 VILLAGE_CARAVAN_MAX=0 T745_VCLOCK=1 $* $RULE T1572_LOG=$D/midcut.jsonl T1587_LOG=$D/probe.jsonl LONG_RUN_HEAP_MB=3072 TMPDIR=$D/tmp T1548_OBS=$D/obs T1548_TAG=$id"
+env $ENVS NODE_OPTIONS="-r $OBS -r $HOOK -r $PROBE" nice -n 5 node scripts/t1308-long-run.js $days $seed $CUT --dir $D --tag $id >> $D/runner.out 2>&1 < /dev/null
+rc=$?
+if grep -q '"done": true' $D/progress.json 2>/dev/null; then echo "$(date -u +%FT%TZ) rc=$rc" > $O/done/$id; else echo "$(date -u +%FT%TZ) $id 끝나지 않고 나옴 rc=$rc" >> $O/meta.txt; fi

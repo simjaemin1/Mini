@@ -1,0 +1,3 @@
+✓ T1531 default/literal-zero/nonliteral OFF target and full saved bytes equal 59449B
+✓ 미끼 · 바꾼 자리: OFF one-cell product copy is assert-red
+T1531 OFF 2/2 PASS

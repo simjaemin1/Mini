@@ -1,0 +1,216 @@
+{
+  "days": [
+    {
+      "day": 866,
+      "pid": 7641,
+      "steps": 0,
+      "dtSum": 0,
+      "temporaryReleased": 0,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 0,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {},
+      "snapshotDay": 867,
+      "rss": 4734472192
+    },
+    {
+      "day": 867,
+      "pid": 7641,
+      "steps": 0,
+      "dtSum": 0,
+      "temporaryReleased": 0,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 0,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {},
+      "snapshotDay": 868,
+      "rss": 4109987840
+    },
+    {
+      "day": 868,
+      "pid": 7641,
+      "steps": 43200,
+      "dtSum": 1439.9999999993477,
+      "temporaryReleased": 1521578,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 3792022,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {
+        "form-wait": 43200
+      },
+      "snapshotDay": 869,
+      "rss": 3744047104
+    },
+    {
+      "day": 869,
+      "pid": 7641,
+      "steps": 43200,
+      "dtSum": 1439.9999999993477,
+      "temporaryReleased": 1598400,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 3715200,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {
+        "form-wait": 43200
+      },
+      "snapshotDay": 870,
+      "rss": 3750158336
+    }
+  ],
+  "formFirst": {
+    "day": 868,
+    "id": 44,
+    "t": 0,
+    "miss": {
+      "pid": "p38290",
+      "distance": 81.93723079679022,
+      "cap": 0.35,
+      "unit": [
+        1177.270338095357,
+        3067.238484165243
+      ],
+      "target": [
+        1166.5,
+        2986.0121977306276
+      ],
+      "rect": false,
+      "terrain": 0,
+      "tree": 0,
+      "search": false,
+      "path": true,
+      "failedTarget": null
+    }
+  },
+  "formLast": {
+    "day": 869,
+    "id": 44,
+    "t": 2851.5666666647307,
+    "miss": {
+      "pid": "p38290",
+      "distance": 1.0428397003620375,
+      "cap": 0.35,
+      "unit": [
+        1166.4999999999982,
+        2984.9693580302655
+      ],
+      "target": [
+        1166.5,
+        2986.0121977306276
+      ],
+      "rect": false,
+      "terrain": 0,
+      "tree": 0,
+      "search": false,
+      "path": false,
+      "failedTarget": null
+    }
+  },
+  "formCount": 96,
+  "bodySummaries": [
+    {
+      "id": 44,
+      "atk": "임업2",
+      "def": "광산5",
+      "born": 867,
+      "warAge": 3,
+      "phase": "battle",
+      "bodyPhase": "march",
+      "op": "assault",
+      "atkPids": 44,
+      "defPids": 146,
+      "defBuilt": true,
+      "groups": [
+        {
+          "n": 44,
+          "cmd": {
+            "cx": 1166.5,
+            "cy": 2986.0121977306276
+          },
+          "walk": 0.06666666666666667
+        },
+        {
+          "n": 146,
+          "cmd": {
+            "cx": 1130.3781414694595,
+            "cy": 2962.6741400939172
+          },
+          "walk": 0.06666666666666667
+        },
+        null
+      ],
+      "fight": {
+        "state": "advance",
+        "physical": true,
+        "t": 2879.999999998038,
+        "gapT": 2879.966666664705,
+        "contactT": -1,
+        "bestGap": 49.58149962492952,
+        "adv": {
+          "side": "A",
+          "released": false,
+          "s": null
+        },
+        "engagedOnce": false,
+        "arrows": 0,
+        "rng": 2503355902,
+        "sides": {
+          "A": {
+            "start": 44,
+            "dead": 0,
+            "rout": false,
+            "ration": 1,
+            "armyMrl": 1,
+            "form": "line",
+            "arrows": 740
+          },
+          "B": {
+            "start": 146,
+            "dead": 0,
+            "rout": false,
+            "ration": 1,
+            "form": "wall",
+            "arrows": 860,
+            "stones": 645
+          }
+        },
+        "bySide": [
+          {
+            "side": "A",
+            "alive": 44,
+            "ctl": 44,
+            "hp": 2734,
+            "states": {
+              "adv": 37,
+              "form": 7
+            }
+          },
+          {
+            "side": "B",
+            "alive": 146,
+            "ctl": 146,
+            "hp": 11187,
+            "states": {
+              "adv": 146
+            }
+          }
+        ]
+      },
+      "generation": 2,
+      "shared": {
+        "ghost": 0
+      }
+    }
+  ]
+}

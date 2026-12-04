@@ -1283,6 +1283,14 @@ function itemKo(k) {
     else if (F.near.slow && F.near.slow.mult > 1.0005) h += F.near.slow.roof   // ★[T1536] 움집 화덕 — 그 움집 지붕 몫(서버 셈 · 클라 셈 0)
       ? `<div class="hint" style="margin-bottom:8px">지붕 ${Math.round(F.near.slow.x * 100)}% — 불이 비를 맞아 걸리는 시간 ${F.near.slow.mult.toFixed(2)}배(나오는 양은 같습니다)</div>`
       : `<div class="hint" style="margin-bottom:8px">낡음 ${Math.round((1 - F.near.slow.x) * 100)}% — 걸리는 시간 ${F.near.slow.mult.toFixed(2)}배(나오는 양은 같습니다)</div>`;
+    //   ★[T1565] 불 창 줄 — 타는 덩이(품목 이름별) · 꺼질 때까지 약 ○시간 · 세기 · 땔감 넣기 ▸ 품목(개수)(서버가 `near.fire` 를 준 불만 · 넣을 수 있는 품목 표는 서버 것 `uiCfg.fire.items`)
+    if (F.near.fire) {
+      const fr = F.near.fire, feedable = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire && uiCfg.fire.items) || ['wood'];
+      const burning = (fr.items || []).map((x) => `${itemKo(x.k)} ${x.n}`).join(' · ');
+      h += `<div class="hint" style="margin-bottom:8px">${fr.lit ? `타는 것: ${burning} · 꺼질 때까지 약 ${Math.round((+fr.hrs || 0) * 10) / 10}시간 · 세기 ${(+fr.s || 0).toFixed(2)}` : '불이 꺼져 있습니다 — 땔감을 넣으면 다시 붙습니다'}</div>`;
+      const btns = feedable.filter((k) => ((inventory && inventory[k]) | 0) > 0).map((k) => `<button data-ffeed="${k}">땔감 넣기 ▸ ${itemKo(k)} (${inventory[k] | 0})</button>`);
+      h += `<div class="hint" style="margin-bottom:8px">${btns.length ? btns.join(' ') : '넣을 수 있는 타는 것(통나무 · 잔가지 · 판자 · 숯 · 풀 …)이 없습니다'}</div>`;
+    }
     // ── 대기열 ──
     const q = (F.queue || []).find((x) => x.bid === F.near.bid);
     if (q && q.jobs.length) {
@@ -1353,6 +1361,7 @@ function itemKo(k) {
       </div>`;
     }
     el.innerHTML = h;
+    el.querySelectorAll('[data-ffeed]').forEach((b) => b.onclick = () => { sendPrimary({ type: 'fire_feed', id: F.near.bid, item: b.getAttribute('data-ffeed') }); });   // ★[T1565]
     el.querySelectorAll('[data-fpick]').forEach((b) => b.onclick = () => { facilityPick[b.dataset.fpick] = b.dataset.fmat; renderSide('facility'); });
     el.querySelectorAll('[data-fcollect]').forEach((b) => b.onclick = () => sendPrimary({ type: 'craft_collect', buildingId: F.near.bid }));
     el.querySelectorAll('[data-fmake]').forEach((b) => b.onclick = () => {

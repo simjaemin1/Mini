@@ -1,0 +1,15 @@
+#!/bin/bash
+# T1570 켬 판: runc.sh TAG SEED DAYS EXTRA   (EXTRA: off=손잡이 전부 끔 · -=선행만 · 그 외=선행+EXTRA) · 캐러밴은 운영 기본 60 을 세 판 모두 명시
+TAG=$1; SEED=$2; DAYS=$3; XE=$4
+O=/tmp/claude-0/-home-claude/8b916a43-5e0e-4e15-9848-51a1af5c09f0/scratchpad/t1594/plates
+R=${R_OVERRIDE:-/home/claude/mini}
+FW="T1243_FARM_ON=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,VILLAGE_NPC_CAP=Infinity,T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1432_NPC_DEATH=1"
+[ "$XE" = "off" ] && FW=""
+[ "$XE" != "-" ] && [ "$XE" != "off" ] && FW="$FW,$XE"
+export VILLAGE_CARAVAN_MAX=60
+PROBES="--require $O/hits.js --require $R/scripts/t1461-beast-probe.js --require $R/scripts/t1495-why-probe.js --require $R/scripts/t1495-cpu-split.js --require $O/s34dump.js --require $O/deaths2.js"
+ENVARG=(); [ -n "$FW" ] && ENVARG=(--env "$FW")
+cd $R && env T1594_DEATHS_OUT=$O/$TAG.deaths.json S34_OUT=$O/$TAG.s34.json T1495_CPU_OUT=$O/$TAG.cpu.json T1495_PROBE_OUT=$O/$TAG.why.jsonl T1461_PROBE_OUT=$O/$TAG.probe.json T1432_HITS_OUT=$O/$TAG.hits.json NODE_OPTIONS="--max-old-space-size=4096 $PROBES" node scripts/t1331-run.js $O $TAG hanbando $SEED $DAYS "${ENVARG[@]}" > $O/$TAG.out 2>&1
+for s in "" -wal -shm; do [ -f $O/$TAG.db$s ] && mv $O/$TAG.db$s $O/keep/$TAG.db$s; done
+gzip -f $O/$TAG.why.jsonl 2>/dev/null
+echo "$TAG $(date +%H:%M:%S)" >> $O/done.txt

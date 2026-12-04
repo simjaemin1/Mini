@@ -100,7 +100,7 @@ function spawn(ctx,side,type,x,y,form,quality){const D=UNITS[type];
 //   위치 미주입(units 없음) 진영은 기존 표준 배치 100% 동일 → 전투실험실·골든마스터 비트동일. 화살/돌/지휘관/슬롯/품질은 표준과 동일하게 세팅.
 function buildArmies(ctx,spec){
   spec=spec||{};
-  ctx.units=[]; ctx.arrows=[]; ctx.corpses=[]; ctx.tick=0; ctx.result=null; ctx._t1462=null;   // ★[T1462] 팔은 판마다 새로 읽는다(랩 전역 판이 같은 ctx 를 다시 쓴다)
+  ctx.units=[]; ctx.arrows=[]; ctx.corpses=[]; ctx.tick=0; ctx.result=null; ctx._t1462=null; ctx._t1549=null;   // ★[T1462 · T1549] 팔은 판마다 새로 읽는다(랩 전역 판이 같은 ctx 를 다시 쓴다)
   ctx.terrain=(spec.terrain!=null)?spec.terrain:'plain';   // ★[T284] 지형 이름만 기록(가짜 지형 생성 제거 — 장애물은 ctx.world)
   ctx.sides={A:{start:0,dead:0,rout:false}, B:{start:0,dead:0,rout:false}};
   ctx.playerMode=!!spec.playerCmd;
@@ -258,12 +258,14 @@ function frontBlocked(ctx,u,e){const bx=Math.floor(e.x/BK),by=Math.floor(e.y/BK)
   for(let ix=bx-1;ix<=bx+1;ix++)for(let iy=by-1;iy<=by+1;iy++){const c=ctx._grid.get(((ix+256)*8192)+(iy+256));if(!c)continue;
     for(const o of c){if(o===u||o.side!==u.side||o.hp<=0)continue; const dx=o.x-e.x,dy=o.y-e.y; if(dx*dx+dy*dy<2.3*2.3&&frontal(e,o.x,o.y))return true;}}
   return false;}
-function hurt(ctx,target,dmg,fromX,fromY,kind,shBrk){
+function hurt(ctx,target,dmg,fromX,fromY,kind,shBrk,blk){
   const D=UNITS[target.type];
   dmg*=(0.75+ctx.rng()*0.5);
+  { const _T=ctx._t1549; if(_T&&_T.k!==1&&kind!=='arrow'){ dmg*=_T.k; shBrk=(shBrk||8)*_T.k; } }   // ★[T1549 ㉠] 손에 든 무기 한 대의 세기 × k — 살에 드는 깊이도 방패를 치는 힘도 같이(끔 = 1 · 이 줄 무변) · 화살 · 돌은 손 0(빗맞음 · 탄 수가 이미 있다)
   const front=target.form==='circle'?true:frontal(target,fromX,fromY);
   if(!front && kind!=='arrow'){ const col=target.form==='column'; dmg*=col?1.75:1.4; target.mrl=Math.max(0,(target.mrl||1)-(col?0.11:0.07)); }
-  if(D.shield>0 && (target.shp||0)>0 && front){
+  if(blk!==undefined){ dmg*=(1-blk); if(D.shield>0&&(target.shp||0)>0){ target.shp-=(shBrk||8); if(target.shp<0)target.shp=0; } }   // ★[T1549 ㉡] 들어 막은 몫 — 방패 막음은 β 안에 이미 있다(두 번 곱하지 않는다) · 방패 내구는 막을 때마다 닳는다
+  else if(D.shield>0 && (target.shp||0)>0 && front){
     const wall=target.form==='wall';
     const wArc=wall||target.form==='circle';
     if(kind==='arrow'){ target.shp-=wArc?0.15:0.5;
@@ -278,17 +280,93 @@ function hurt(ctx,target,dmg,fromX,fromY,kind,shBrk){
   }
 }
 
+// ═══════════ ★★[T1549 2026-12-04 · ★재민 12-01 "두 대 맞으면 죽는 게 너무 이상한데" · 판정 103] 싸움 길이 — 손잡이 `T1549_FIGHT_LEN` ═══════════
+//   끔 기본 · 끔 = 이 파일 바이트 같은 동작(k 1 · dir 없음 — 아래 함수는 하나도 안 불린다 · 난수 소비 0).
+//   값 = 쉼표 묶음(브라우저 랩 `window.T1549_FIGHT_LEN` · 서버 env):
+//     k=<수>   ㉠ 손에 든 무기 한 대가 몸에 들어가는 깊이(돌 · 청동 날이 살을 얼마나 가르나 · 방패를 치는 힘도 같이) — 무기의 성질을 적는 수다(과정을 대신하지 않는다). 화살 · 돌은 손 0.
+//     dir      ㉡ 방향 있는 타격 + 누르고 있는 막기 + 지구력 + 몸의 한계(판정 103) — "제대로 들어갈 확률 p" 는 박지 않는다. 아래 식에서 나온다(계수기 ctx._t1549.n).
+//     rt=<초>  NPC 반응 시간 바탕(기본 0.26 — 사람 고르기 반응 ≈ 0.25초(Kosinski 2008 대학생 단순 시각 반응 0.19 ~ 0.25초 · 고를 것이 있으면 길어진다 Hick 1952) 위에
+//              창(솜씨 0.85 · 쉬고 · 사기 0.85)의 NPC 가 0.32초 = 사람 0.25 + 핑 70 ms 가 되게 맞췄다 — 서버 안 NPC 는 지연 0 이라 "사람 + 핑보다 빠르지 않게"(판정 103)).
+//     turn=<rad/초> 몸 도는 빠르기 바탕(기본 7 — 사람이 제자리에서 반 바퀴 ≈ 0.45초).
+//     ㉢ = dir,k=<수>.
+//   ㉡ 의 식(플레이어 몸 · NPC 몸 · 사람 흉내 봇이 다 같은 함수를 지난다 — 다른 것은 "언제 무엇을 고르나"의 출처뿐: 손 입력 · 반응 시간이 지난 뒤 본 것):
+//     ① 한 대 = 예비 동작(무기마다 T1549_WIND · 지치면 길어짐) → 끝나는 순간 **잠근 얼굴 방향의 부채꼴**(거리 = 손 닿는 길이 + 맞는 몸 반지름 · 반각 T1549_ARC — 창 좁고 길게 · 도끼 넓고 짧게) 안 가장 가까운 적 하나.
+//        그 사이 맞을 몸이 옆으로 · 뒤로 빠지면 빗나간다.
+//     ② 막기 = 막는 몸이 누르고 있는 동안 **정면 호**(방패 있으면 frontal 의 1.22 · 방패벽 2.0 · 없으면 무기로 T1549_PARRY_ARC) 안에서 온 타격만.
+//        막는 몫 β = 방패 있으면 방패 + (1 − 방패) × T1549_PARRY · 없으면 T1549_PARRY · × 지구력 효과(1 − (1 − 지구력)³ — 바닥이면 0 · 이어서).
+//        막을 때마다 지구력이 막은 세기만큼 · 방패 내구가 그 무기의 방패 부숨만큼 닳는다. 옆 · 뒤에서 오면 맞는다(뒤 × 1.4 는 종전 식 그대로).
+//     ③ NPC 의 몸의 한계 — 칠 틈(쉼 끝 · 적이 부채꼴 안)도 반응 시간이 지나야 친다 · 상대의 예비 동작을 **보는 호**(T1549_VIEW × (0.7 + 0.3 × 솜씨)) 안에서 보고 **반응 시간**(rt × (2 − 솜씨) × 지침 × 사기)이 지나야 막는다 · 몸은 도는 빠르기만큼만 돈다.
+//        솜씨 = 병종 처음 사기 MRL0(있는 칸 — 민병 0.62 · 창 0.85 · 청동전사 1.0 · 새 칸 0).
+//     ④ 지구력 0 ~ 1 — 휘두르면 세기만큼 · 막으면 막은 만큼 깎이고, 쉬면 초당 T1549_ST_REC 로 찬다(막는 중엔 0.3 배 · 휘두르는 중엔 0).
+const T1549_WIND={spear:0.40, pike:0.45, greataxe:0.50, dagger:0.35, champion:0.32, militia:0.50, archer:0.45, slinger:0.45};   // 예비 동작 초(찌르기 짧고 · 내려치기 길다)
+const T1549_ARC={spear:0.30, pike:0.22, greataxe:1.00, dagger:0.55, champion:0.70, militia:0.60, archer:0.50, slinger:0.50};    // 부채꼴 반각(rad)
+const T1549_PARRY=0.6, T1549_PARRY_ARC=0.7, T1549_RT0=0.26, T1549_TURN0=7.0, T1549_VIEW=1.75;
+const T1549_ST_REC=0.20, T1549_ST_SWING=0.002, T1549_ST_BLOCK=0.008;   // 지구력: 쉼 초당 · 휘두름 세기 1 당 · 막은 세기 1 당
+function _t1549Arms(ctx){ if(ctx._t1549)return ctx._t1549; const x=_bcKnob('T1549_FIGHT_LEN');
+  const S={on:!!x, k:1, dir:false, rt:T1549_RT0, turn:T1549_TURN0, n:{sw:0,hit:0,blk:0,miss:0}};
+  if(x)for(const kv of String(x).split(',')){ const p=kv.split(/[=:]/), a=(p[0]||'').trim(); if(!a)continue; if(p.length<2)S[a]=true; else { const v=parseFloat(p[1]); if(Number.isFinite(v))S[a]=v; } }
+  return (ctx._t1549=S); }
+function _t1549Ang(a,b){ let d=a-b; while(d>Math.PI)d-=6.283185307179586; while(d<-Math.PI)d+=6.283185307179586; return d; }
+function _t1549Skill(u){ return MRL0[u.type]||0.8; }
+function _t1549Rt(A,u,j){ const jj=j==null?1:j; if(u._rtOver!=null)return u._rtOver*jj; const st=u._st==null?1:u._st, m=u.mrl<0?0:u.mrl>1?1:u.mrl;
+  return A.rt*(2-_t1549Skill(u))*(1+0.5*(1-st))*(1.5-0.5*m)*jj; }   // 솜씨 · 지침 · 사기에 이어서(문턱 0) · j = 그때그때의 흔들림(사람 반응 시간은 한 번마다 다르다 — 0.75 ~ 1.25)
+function _t1549Jit(r,id){ const x=Math.sin(r*12345.678+id*12.9898)*43758.5453; return 0.75+0.5*(x-Math.floor(x)); }   // 휘두름 하나 × 보는 몸 하나의 흔들림(난수 하나를 휘두름에 실어 보는 몸마다 가른다)
+function _t1549View(u){ return T1549_VIEW*(0.7+0.3*_t1549Skill(u)); }
+function _t1549Face(A,u,want,dt){ if(u._sw)return; const d=_t1549Ang(want,u.face), m=A.turn*(0.5+0.5*_t1549Skill(u))*dt; u.face+=Math.abs(d)<=m?d:(d>0?m:-m); }   // 휘두르는 중엔 얼굴을 잠근다
+function _t1549Eff(st){ const q=1-st; return 1-q*q*q; }
+function _t1549BlockArc(u){ const D=UNITS[u.type]; return (D.shield>0&&(u.shp||0)>0)?(u.form==='wall'?2.0:1.22):T1549_PARRY_ARC; }
+function _t1549Beta(u){ const D=UNITS[u.type]; return (D.shield>0&&(u.shp||0)>0)?D.shield+(1-D.shield)*T1549_PARRY:T1549_PARRY; }
+function _t1549Start(ctx,u,atk,shBrk){ const st=u._st==null?1:u._st, w=(T1549_WIND[u.type]||0.45)*(1+0.5*(1-st));
+  u._sw={t0:ctx.tick, t1:ctx.tick+w, atk, shBrk, r:ctx.rng()}; u._st=Math.max(0,st-T1549_ST_SWING*atk); if(u.cd<w)u.cd=w; }
+//   부채꼴 안 가장 가까운 적(죽은 몸 · 같은 편 제외) — 휘두름이 닿는가(타격 · 보기 둘 다 이 식)
+function _t1549InFan(u,e,pad,apad){ const D=UNITS[u.type], dx=e.x-u.x, dy=e.y-u.y, R=D.reach+UNITS[e.type].r+(pad||0);
+  if(dx*dx+dy*dy>R*R)return false; return Math.abs(_t1549Ang(Math.atan2(dy,dx),u.face))<=(T1549_ARC[u.type]||0.5)+(apad||0); }
+function _t1549Strike(ctx,A,u,sw){ A.n.sw++; if(u.routing)return;
+  const D=UNITS[u.type], rr=Math.ceil((D.reach+0.6)/BK), bx=Math.floor(u.x/BK), by=Math.floor(u.y/BK); let best=null, bd=1e18;
+  for(let ix=bx-rr;ix<=bx+rr;ix++)for(let iy=by-rr;iy<=by+rr;iy++){ const c=ctx._grid.get(((ix+256)*8192)+(iy+256)); if(!c)continue;
+    for(const e of c){ if(e.side===u.side||e.hp<=0)continue; if(!_t1549InFan(u,e))continue; const dd=dist2(u,e); if(dd<bd){bd=dd;best=e;} } }
+  if(!best){ A.n.miss++; return; }
+  let blk=0;
+  if(best._blk&&!best._sw&&Math.abs(_t1549Ang(Math.atan2(u.y-best.y,u.x-best.x),best.face))<=_t1549BlockArc(best)) blk=_t1549Beta(best)*_t1549Eff(best._st==null?1:best._st);
+  if(blk>0){ A.n.blk++; best._st=Math.max(0,(best._st==null?1:best._st)-T1549_ST_BLOCK*sw.atk*blk); } else A.n.hit++;
+  hurt(ctx,best,sw.atk,u.x,u.y,'melee',sw.shBrk,blk>0?blk:undefined);
+  if(!u.broken&&ctx.rng()<(BREAK_P[u.type]||0))u.broken=true; }
+//   걸음마다 몸 하나: 지구력 · 휘두름 끝 · 본 것(NPC · 봇 — 손 몸은 막기를 손이 고른다)
+function _t1549Pre(ctx,A,u,dt){
+  if(u._st==null)u._st=1;
+  if(u.routing){ u._sw=null; u._blk=false; u._thr=null; }
+  u._st=Math.min(1,u._st+T1549_ST_REC*(u._sw?0:u._blk?0.3:1)*dt);
+  if(u._sw&&ctx.tick>=u._sw.t1){ const sw=u._sw; u._sw=null; _t1549Strike(ctx,A,u,sw); }
+  if(u.pc||u.routing)return;
+  const now=ctx.tick, vw=_t1549View(u), bx=Math.floor(u.x/BK), by=Math.floor(u.y/BK); let thr=null, tEnd=1e18;
+  for(let ix=bx-2;ix<=bx+2;ix++)for(let iy=by-2;iy<=by+2;iy++){ const c=ctx._grid.get(((ix+256)*8192)+(iy+256)); if(!c)continue;
+    for(const e of c){ if(e.side===u.side||e.hp<=0||!e._sw)continue;
+      if(now-e._sw.t0<_t1549Rt(A,u,_t1549Jit(e._sw.r,u.id)))continue;   // 아직 못 봤다(반응 시간 · 이 휘두름에서의 흔들림)
+      if(!_t1549InFan(e,u,0.5,0.3))continue;                          // 그 휘두름이 내게 오지 않는다
+      if(Math.abs(_t1549Ang(Math.atan2(e.y-u.y,e.x-u.x),u.face))>vw)continue;   // 보는 호 밖(등 뒤 기습)
+      if(e._sw.t1<tEnd){tEnd=e._sw.t1; thr=e;} } }
+  u._thr=thr; u._blk=!!thr&&!u._sw; }
+//   손으로 모는 몸(ctx.pin = {mx,my,aim,blk,atk}) — 같은 몸 식 · 걸음은 막는 중 반
+function _t1549Player(ctx,A,u,D,dt,uAtk,uMAtk){ const P=ctx.pin||{};
+  const m=Math.hypot(P.mx||0,P.my||0); if(m>0){ const s=D.spd*(u._blk?0.5:1)*dt/m; u.x+=P.mx*s; u.y+=P.my*s; }
+  if(P.aim!=null)_t1549Face(A,u,P.aim,dt);
+  u._blk=!!P.blk&&!u._sw;
+  if(P.atk&&!u._sw&&!u._blk&&u.cd<=0){ u.cd=D.cd; _t1549Start(ctx,u,u.broken?uMAtk*0.5:uAtk,u.broken?4:D.shBrk); P.atk=false; }
+  u.st=u._sw?'melee':'adv'; }
 // ═══════════ 시뮬 (전투실험실 stepBattle 복사) ═══════════
 function stepBattle(ctx,dt){
   ctx.tick+=dt;
   buildGrid(ctx);
   updateMorale(ctx,dt);
+  const _T=_t1549Arms(ctx);   // ★[T1549] 싸움 길이 팔(끔 = k 1 · dir 없음 — 아래 갈래가 다 안 돈다)
   const order=ctx.units.slice(); for(let i=order.length-1;i>0;i--){const j=(ctx.rng()*(i+1))|0;const t=order[i];order[i]=order[j];order[j]=t;}
   for(const u of order){
     if(u.hp<=0||u.ctl)continue;   // ★[T284] ctl=대형이 모는 병사(대치·후퇴 중) — 전투 스텝이 움직이지 않는다(격자·사기·피격 대상엔 그대로 있다)
     u._ox=u.x; u._oy=u.y;         // ★[T284] 몸 클램프 기준(이 스텝 시작 위치)
     const D=UNITS[u.type]; u.cd-=dt;
     const uAtk=u.atk!=null?u.atk:D.atk, uMAtk=u.atk!=null?(D.mAtk*(u.atk/D.atk)):D.mAtk;   // ★품질 배수: u.atk 설정 시 근접·백병에 반영. 미설정(전투실험실)이면 D.atk/D.mAtk 그대로.
+    if(_T.dir){ _t1549Pre(ctx,_T,u,dt); if(u.hp<=0)continue;
+      if(u.pc){ _t1549Player(ctx,_T,u,D,dt,uAtk,uMAtk); sep(ctx,u,dt); continue; } }   // ★[T1549 ㉡] 손으로 모는 몸 — 같은 몸 식(예비 동작 · 부채꼴 · 막기 · 지구력 · 도는 빠르기) · 고르는 것만 손
     // ── 지휘 모드: 지휘관 WASD 직접 조작 ──
     if(ctx.playerMode && u.cmd){ let mx=0,my=0; if(ctx.keys.w)my-=1; if(ctx.keys.s)my+=1; if(ctx.keys.a)mx-=1; if(ctx.keys.d)mx+=1;
       const m=Math.hypot(mx,my);
@@ -324,7 +402,9 @@ function stepBattle(ctx,dt){
       if(ctx.world&&ctx.world.advance){ const a=ctx.world.advance(ctx,u); if(a){u.face=Math.atan2(a.dy,a.dx); u.x+=a.dx*mSpd*fSpd*dt; u.y+=a.dy*mSpd*fSpd*dt;} sep(ctx,u,dt); continue; }   // ★[T284] 존: 방향만 어댑터(속도식 그대로 · null=제자리 · 적 본대가 없으면 목표로)
       if(c.n){const s=c.x>u.x?1:-1; u.face=s>0?0:Math.PI; u.x+=s*mSpd*fSpd*dt; sep(ctx,u,dt);} continue; }
     u.tgt=e; const d=Math.sqrt(dist2(u,e));
-    if(u.form==='wall'){const c=ctx._cen[u.side==='A'?'B':'A']; u.face=c.n?Math.atan2(c.y-u.y,c.x-u.x):Math.atan2(e.y-u.y,e.x-u.x);}
+    if(_T.dir){ const c=ctx._cen[u.side==='A'?'B':'A'], th=u._thr&&u._thr.hp>0?u._thr:null;   // ★[T1549 ㉡] 몸은 한 번에 못 돌아선다 — 본 타격 쪽(막으려고) · 아니면 적 쪽으로 도는 빠르기만큼
+      _t1549Face(_T,u,th?Math.atan2(th.y-u.y,th.x-u.x):(u.form==='wall'&&c.n?Math.atan2(c.y-u.y,c.x-u.x):Math.atan2(e.y-u.y,e.x-u.x)),dt); }
+    else if(u.form==='wall'){const c=ctx._cen[u.side==='A'?'B':'A']; u.face=c.n?Math.atan2(c.y-u.y,c.x-u.x):Math.atan2(e.y-u.y,e.x-u.x);}
     else u.face=Math.atan2(e.y-u.y,e.x-u.x);
     // ── 궁수·투석병(원거리) ──
     if(D.ranged>0){
@@ -358,6 +438,12 @@ function stepBattle(ctx,dt){
       }
       const asp=(D.chg||D.spd)*((u.type==='greataxe'&&(UNITS[e.type].shield>0||e.form==='wall'))?1.25:1);
       const dd=Math.hypot(gx-u.x,gy-u.y)||1,ms=asp*(0.55+0.45*mf)*fSpd; u.x+=(gx-u.x)/dd*ms*dt; u.y+=(gy-u.y)/dd*ms*dt; }
+    else if(_T.dir){ u.st='melee';   // ★[T1549 ㉡] 예비 동작을 시작한다(막는 중 · 휘두르는 중이 아니고 · 적이 제 부채꼴 안일 때) — 맞는 것은 예비 동작이 끝나는 순간의 부채꼴(_t1549Strike)
+      const _ready=u.cd<=0&&!u._sw&&!u._blk&&Math.abs(_t1549Ang(Math.atan2(e.y-u.y,e.x-u.x),u.face))<=(T1549_ARC[u.type]||0.5);   // 칠 수 있는 틈(쉼 끝 · 안 막음 · 적이 부채꼴 안)
+      if(!_ready)u._rdy=null; else if(u._rdy==null){ u._rdy=ctx.tick; u._rdyJ=0.75+0.5*ctx.rng(); }   // 틈을 본 뒤 반응 시간이 지나야 친다(몸의 한계 — 막기와 같은 반응 시간)
+      if(_ready&&ctx.tick-u._rdy>=_t1549Rt(_T,u,u._rdyJ)){ u._rdy=null; u.cd=D.cd; if(ctx.rng()<mf){ const amb=(concealed(ctx,u)&&!concealed(ctx,e))?1.5:1; _t1549Start(ctx,u,u.broken?uMAtk*0.5:uAtk*amb,u.broken?4:D.shBrk); } }
+      if(D.standoff){const eR=UNITS[e.type].reach; if(eR<D.reach-0.3 && d<eR+0.5){const dd=d||1,sb=(D.chg||D.spd)*0.85; u.x-=(e.x-u.x)/dd*sb*fSpd*dt; u.y-=(e.y-u.y)/dd*sb*fSpd*dt;}}
+    }
     else { u.st='melee'; if(u.cd<=0){u.cd=D.cd; const amb=(concealed(ctx,u)&&!concealed(ctx,e))?1.5:1; const atk=u.broken?uMAtk*0.5:uAtk*amb; if(ctx.rng()<mf)hurt(ctx,e,atk,u.x,u.y,'melee',u.broken?4:D.shBrk); if(!u.broken&&ctx.rng()<(BREAK_P[u.type]||0))u.broken=true;}
       if(D.standoff){const eR=UNITS[e.type].reach; if(eR<D.reach-0.3 && d<eR+0.5){const dd=d||1,sb=(D.chg||D.spd)*0.85; u.x-=(e.x-u.x)/dd*sb*fSpd*dt; u.y-=(e.y-u.y)/dd*sb*fSpd*dt;}}
     }
@@ -462,7 +548,8 @@ function updateMorale(ctx,dt){
     if(tgt<0)tgt=0;else if(tgt>1)tgt=1;
     if(_A.instant)u.mrl=tgt; else u.mrl+=(tgt-u.mrl)*Math.min(1,M_RATE*dt);   // ★[T1462 ㉲ instant]
     if(u.mrl<0)u.mrl=0;else if(u.mrl>1)u.mrl=1;
-    if(!u.routing){ if(u.mrl<M_BREAK && (_A.breaknow || ctx.rng()<(M_BREAK-u.mrl)*M_BREAKRATE*dt))u.routing=true; }   // ★[T1462 ㉲ breaknow]
+    if(u.pc){ u.routing=false; }   // ★[T1549] 손으로 모는 몸은 사람이 달아난다(사기는 보이기만 · pc 는 랩 손 판에만 선다 — 없으면 이 줄 무변)
+    else if(!u.routing){ if(u.mrl<M_BREAK && (_A.breaknow || ctx.rng()<(M_BREAK-u.mrl)*M_BREAKRATE*dt))u.routing=true; }   // ★[T1462 ㉲ breaknow]
     else if(!_A.norally && u.mrl>M_RALLY && eN===0)u.routing=false;   // ★[T1462 ㉲ norally]
   }
 }
@@ -557,6 +644,7 @@ const BattleCore={
   UNITS, ARROWS_PER, STONES_PER, BREAK_P, MRL0, SIDE_COL, BK,
   M_BREAK, M_RALLY, M_RATE, M_KODDS, M_KCONTAG, M_KCHAMP, M_KRELCAS, M_KABS, preMorale,   // ★[T1462] 붙기 전 사기 목표
   M_KCOMMIT, M_KWOUND, M_KDESP, COMMIT_D, M_BREAKRATE,
+  T1549_WIND, T1549_ARC, T1549_PARRY, T1549_PARRY_ARC, T1549_RT0, T1549_TURN0, T1549_VIEW, _t1549Arms, _t1549Rt, _t1549Beta, _t1549Eff, _t1549Strike, _t1549Pre, _t1549Start,   // ★[T1549] 싸움 길이 팔(하네스가 낱 함수를 부른다)
   SUP_ARROW, SUP_DEATH, SUP_R, FORM_SPD, FORM_KO, DEPLOY_W, DEPLOY_H,
   // ── 다중 인스턴스 API ──
   createContext, createBattle,

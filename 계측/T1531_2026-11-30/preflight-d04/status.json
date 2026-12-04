@@ -1,0 +1,1 @@
+{"controller": 7064, "started": 1796042188.8321476, "runtime": "/workspace/Mini-T1531-immutable", "arms": [{"arm": "off", "rc": 0, "valid": true, "finished": 1796042307.8783998}, {"arm": "on", "rc": 0, "valid": true, "finished": 1796042433.9099438}], "rc": 0, "ended": 1796042434.9110286, "compressionErrors": []}

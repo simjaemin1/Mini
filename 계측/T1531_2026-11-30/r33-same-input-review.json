@@ -1,0 +1,35 @@
+{
+  "oldSource": "08cb8a3bc01435c170929f907a513591510aa59c",
+  "newSource": "d02c337e2024b3abbf66e5301abb5bbd68d6b60c",
+  "rule": "R33",
+  "oldHash": "b3db84739abdb525cc3891d21662b04803352972be6af1079efd41247b57d143",
+  "newHash": "f2626baaa8cefbb6b4d6498b5d62613fb2a4fcdf7e44519583c3867e86304726",
+  "geometryBodyIdenticalExceptBodyArgumentDispatch": true,
+  "cases": 108,
+  "steps": 9720,
+  "terrain": [
+    "open",
+    "wall",
+    "closed"
+  ],
+  "physical": [
+    false,
+    true
+  ],
+  "walk": [
+    0,
+    0.125,
+    1
+  ],
+  "cap": [
+    0,
+    0.2,
+    1
+  ],
+  "actor": [
+    "NPC",
+    "human"
+  ],
+  "results": "all exact deep equal; existing/unmarked callbacks always 2 args, marked callbacks 3 args with exact unit identity",
+  "policy": "original allow/reason and D5 parameter referrals unchanged; no LAB geometry or server geometry policy changed"
+}

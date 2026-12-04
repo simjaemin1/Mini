@@ -1,0 +1,25 @@
+// T1594 판 자 탐침(T1570 deaths.js 확장)(제품 무변) — 죽음마다 직업·캐러밴·날을 적고, 날마다 econ 장부(tradeStats) 합을 찍는다. villages.js 내보내기를 감싼다.
+const fs = require('fs');
+const out = process.env.T1594_DEATHS_OUT;
+if (out && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
+  const Mod = require('module'); const orig = Mod.prototype.require; let done = false;
+  const S = { deaths: [], daily: [], end: null, forest: {}, kids: {}, samples: 0 };
+  const TS = (SV) => { try { const st = SV.__t1461 && SV.__t1461.st ? SV.__t1461.st() : null; if (!st || !st.world) return null; const o = { day: st.world.day, raided: 0, cargoLost: 0, killed: 0, repelled: 0, caravans: (st.world.caravans || []).length };
+    for (const v of (st.world.villages || [])) { const t = v && v.tradeStats; if (!t) continue; o.raided += t.caravansRaided || 0; o.cargoLost += t.cargoLost || 0; o.killed += t.tradersKilled || 0; o.repelled += t.banditsRepelled || 0; } return o; } catch (e) { return null; } };
+  const w = (SV) => { try { S.end = SV ? TS(SV) : S.end; fs.writeFileSync(out, JSON.stringify(S, (k, v) => v instanceof Set ? v.size : v)); } catch (e) {} };
+  Mod.prototype.require = function (id) { const r = orig.apply(this, arguments);
+    if (!done && /(^|[\\/])villages(\.js)?$/.test(id) && r && typeof r.t1432Die === 'function') { done = true;
+      const day = () => { try { const st = r.__t1461.st(); return st.world.day; } catch (e) { return null; } };
+      for (const nm of ['t1432Die', 't1461Die']) { const f = r[nm]; if (typeof f !== 'function') continue;
+        r[nm] = function (p, src) { const sn = String(src || ''); const ld = (() => { try { let n = 0; for (const v of Object.values(p.inventory || {})) n += Math.floor(Number(v) || 0); return n; } catch (e) { return null; } })(); const dd = day(); const ok = f.apply(this, arguments); if (ok) S.deaths.push({ season: dd == null ? null : ['봄','여름','가을','겨울'][Math.floor(((dd % 365) / 365) * 4) % 4], beast: (() => { const m = /^wild:(\S)/u.exec(sn); return m ? ({ '🐗': '멧돼지', '🐺': '늑대', '🐯': '범' }[[...sn.slice(5)][0]] || '짐승') : sn.slice(0, 8); })(), load: ld, age: p && p.age != null ? Math.round(p.age * 10) / 10 : null, hp: p && p.hp, d2: dd, d: day(), fn: nm, job: p && p.simJob || null, car: !!(p && p.simCaravan), vil: p && p.simVillageId != null ? p.simVillageId : null, src: String(src || '').slice(0, 24) }); return ok; }; }
+      let last = -1; const snap = () => { const t = TS(r); if (t && t.day !== last) { last = t.day; S.daily.push(t); } };
+      for (const nm of ['t1432Stat', 't1461Stat']) { const f = r[nm]; if (typeof f === 'function') r[nm] = function () { snap(); return f.apply(this, arguments); }; }
+      const samp = () => { try { const st = r.__t1461.st(); const P = st.deps.players; const d = st.world.day; const k = String(d); const F = S.forest[k] || (S.forest[k] = { n: 0, lj: new Set(), fg: new Set(), all: new Set() }); S.samples++;
+        for (const vil of (st.villages || [])) for (const pid of (vil.npcPids || [])) { const p = P.get(pid); if (!p || !p.isNpc || p.simCaravan || p._bxExit) continue; if (!(r.t1594Out || r.t1461Out)(p)) continue; F.all.add(pid);
+          if (p.simJob === 'lumberjack') F.lj.add(pid); else if (p.simJob === 'forager') F.fg.add(pid);
+          if (p.age != null) { const a = +p.age; const c = a < 14 ? 'child' : a >= 60 ? 'old' : null; if (c) { const K = S.kids[c] || (S.kids[c] = { pids: [], job: {} }); if (K.pids.indexOf(pid) < 0) { K.pids.push(pid); K.job[p.simJob] = (K.job[p.simJob] || 0) + 1; } } } } } catch (e) { S.sampErr = String(e).slice(0, 80); } };
+      const w2 = r; const sdms = () => { try { return w2.__t1461.st().dayMs / 24; } catch (e) { return 3600000; } };
+      let lastHb = -1; const o0 = r.t1461Out; if (typeof o0 === 'function') r.t1461Out = function (p) { try { const st = r.__t1461.st(); const hb = Math.floor((Date.now() - st.epoch) / (st.dayMs / 24)); if (hb !== lastHb && st.world) { lastHb = hb; samp(); } } catch (e) { S.sampErr = String(e).slice(0, 80); } return o0.apply(this, arguments); };
+      setInterval(() => w(r), 30000).unref(); process.on('exit', () => w(r)); }
+    return r; };
+}

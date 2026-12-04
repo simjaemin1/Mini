@@ -1,0 +1,1 @@
+[1/1] test-t1595-save-readonly.js 나 초1.1 초0.9 초0.9 초0.9 초1 → core

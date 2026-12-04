@@ -1,0 +1,26 @@
+2026-12-03T16:09:09
+v22.23.4
+54ee077a9747f2aae7732763adbf553d3e539863
+f631392694cd5edf9017c49703854514e7fba0cac14b98f4665d7f6dad5d60a1  server/villages.js
+2f9b8ef1d7d268d4ef1ee6d60cf2426556f4254af791ee6879414e2a609d8f8a  server/bandits.js
+2ee9b4cbce4a3b9d2736a3b870513ca06c8870755eab9e35301ceaac97adc332  server/war-snapshot-host.js
+400000 100000
+usage_usec 7068850389
+user_usec 6413371364
+system_usec 655479024
+nice_usec 0
+nr_periods 176096
+nr_throttled 2746
+throttled_usec 139558257
+nr_bursts 0
+burst_usec 0
+    PID    PPID    PGID STAT %CPU     ELAPSED COMMAND
+  15373       1   15337 Z     105       31:03 [node] <defunct>
+  45572   45566   45566 R    75.0       00:00 python3 -
+  45566    9432   45566 Ss   30.0       00:00 /bin/bash -lc ls -lh /tmp/sbc-D2nA3v; cat > /tmp/t1595-400-solo.sh <<'SH' #!/bin/bash cd /workspace/Mini-T1531 || exit 2 out=계측/T1595_2026-12-04 export PATH=/workspace/scratch/node-v22.23.4-linux-x64/bin:$PATH {  date -u +%FT%T  node --version  git rev-parse HEAD  sha256sum server/villages.js server/bandits.js server/war-snapshot-host.js  cat /sys/fs/cgroup/cpu.max  cat /sys/fs/cgroup/cpu.stat  ps -eo pid,ppid,pgid,stat,pcpu,etime,args --sort=-pcpu | head -10 } > "$out/400-solo-start.txt" timeout -k 30 1740 node scripts/server-baseline-check.js 계측/서버기준선_2026-11-18.json --vclock --plan 1020:400 > "$out/baseline400-solo.log" 2>&1 & run_pid=$! printf '%s\n' "$run_pid" > "$out/400-solo-timeout.pid" wait "$run_pid" run_rc=$? printf '%s\n' "$run_rc" > "$out/400-solo.exit" {  date -u +%FT%T  sha256sum server/villages.js server/bandits.js server/war-snapshot-host.js  cat /sys/fs/cgroup/cpu.stat  ps -eo pid,ppid,pgid,stat,etime,args | awk -v owned="$run_pid" '$3 == owned' } > "$out/400-solo-end.txt" # The timeout creates this task's own process group. Clean up only that group. if kill -0 -- "-$run_pid" 2>/dev/null; then  kill -TERM -- "-$run_pid" 2>/dev/null || true  sleep 3  kill -KILL -- "-$run_pid" 2>/dev/null || true fi printf 'rc=%s\n' "$run_rc" > "$out/400-solo.done" SH setsid nohup bash /tmp/t1595-400-solo.sh > /tmp/t1595-400-solo-shell.log 2>&1 < /dev/null & python3 - <<'PY' from pathlib import Path import gzip out=Path('계측/T1595_2026-12-04') for p in Path('/tmp/sbc-D2nA3v').glob('*.json'):  with gzip.open(out/('first400-incomplete-'+p.name+'.gz'),'wb') as f:f.write(p.read_bytes()) PY
+  43786       1   18479 Z     3.6       14:41 [node] <defunct>
+  16993       1   16993 Zs    1.4       29:31 [node] <defunct>
+  41577       1   39318 Z     0.2       14:56 [node] <defunct>
+  15365       1   15337 Z     0.1       31:03 [node] <defunct>
+  45496   45494   45494 Sl    0.1       05:53 gh run watch 47145728057 --interval 30 --exit-status
+  42599       1   42495 Z     0.1       14:53 [node] <defunct>

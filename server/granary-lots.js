@@ -803,6 +803,8 @@ function gangSync(g) {   // 줄 합 = 갱 비축(어긋나면 고치고 센다 �
   const want = Math.max(0, +g.food || 0), a = GANG.get(g) || [], have = _sumU(a), dd = want - have;
   if (Math.abs(dd) > 1e-6 * Math.max(1, want)) { ST.gangDrift++; ST.gangDriftU += Math.abs(dd); if (dd > 0) { a.push(_recAt(_kNow(), dd, _gran())); _sortK(a); } else _fifo(a, -dd); GANG.set(g, a); }
 }
+function snapshotGang(g) { return GANG.get(g) || null; }
+function restoreGangSnapshot(g, saved) { if (saved) GANG.set(g, saved); else GANG.delete(g); }
 function gangDump(g) { const a = GANG.get(g); return (a && a.length) ? a.map(_rd) : null; }   // ★[T768] 품목 칸째(있을 때만) · ★[T1133] 저장 꼴은 `_rd` 하나
 function gangLoad(g, saved) { if (g && Array.isArray(saved) && saved.length) GANG.set(g, _ri(saved)); }
 function gangOf(g) { return GANG.get(g) || null; }
@@ -947,4 +949,4 @@ module.exports = { snapshotBody: (p) => BAG.get(p), restoreBodySnapshot: (p, dat
   // ★[T748] 켬 전용 일곱 길
   POCK_KEYS, handRecs, doorOpen, doorShut, pockPut, pockTake, pendIn, pendOut, pock: (v, key, res) => _pock(v, key, res, false),
   bagPut, bagNote, bagOut, bagTake, bagOf, bagDump, bagLoad, lotsAdd, lotsTake, checkBag,
-  gangIn, gangOut, gangSync, gangDump, gangLoad, gangOf, checkGang, denAttach, denSync, xzOut, xzIn };
+  gangIn, gangOut, gangSync, snapshotGang, restoreGangSnapshot, gangDump, gangLoad, gangOf, checkGang, denAttach, denSync, xzOut, xzIn };

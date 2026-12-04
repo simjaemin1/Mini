@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),cp=require('child_process'),Module=require('module'),path=require('path');
+const root='/workspace/Mini-T1531',S=require(root+'/scripts/lib-t1409-source'),L=require(root+'/scripts/lib-lab-diff'),old=cp.execFileSync('git',['show','08cb8a3bc01435c170929f907a513591510aa59c:server/war-live.js'],{cwd:root,encoding:'utf8'}),now=fs.readFileSync(root+'/server/war-live.js','utf8');
+const node=src=>S.locate('server/war-live.js',{kind:'function',name:'_muStepFollow'},()=>src),a=node(old),b=node(now),changed='g.detour.target._t1531Body ? g.detour.target(tx, ty, u) : g.detour.target(tx, ty)';
+assert.equal(b.text.split(changed).length,2);assert.equal(L.norm(a.text),L.norm(b.text.replace(changed,'g.detour.target(tx, ty)')),'entire original geometry is identical apart from explicit body argument dispatch');
+function load(src){const m=new Module(root+'/server/war-live.review.js',module);m.filename=root+'/server/war-live.review.js';m.paths=Module._nodeModulePaths(root+'/server');m._compile(src,m.filename);return m.exports;}
+const before=load(old),after=load(now);let cases=0,steps=0;
+for(const terrain of ['open','wall','closed'])for(const physical of [false,true])for(const walk of [0,0.125,1])for(const cap of [0,0.2,1])for(const human of [false,true]){
+ const blocked=(x,y)=>terrain==='closed'||terrain==='wall'&&x>=100.4&&x<101;
+ function run(W,marked){const live=W.createWarLive({cellPx:32,pxPerM:32,tickHz:30,blockedCell:blocked}),g={units:[{pid:'cmd',x:100,y:100,cmd:true,slx:0,sly:0},{pid:'p2',playerId:human?'human':undefined,isNpc:!human,x:100,y:101,slx:1.001,sly:0.125}],heading:0.3,cmd:{cx:103.00000001,cy:102.99999999},_t790Walk:walk,_t790Physical:physical},arity=[];const det=()=>null;det.target=function(x,y,u){arity.push(arguments.length);if(marked)assert(g.units.includes(u));return {x,y};};if(marked)det.target._t1531Body=true;g.detour=det;for(let i=0;i<30;i++){live._muStepFollow(g,cap);steps++;}delete g.detour;return {g,arity};}
+ const x=run(before,false),y=run(after,false),z=run(after,true);assert.deepStrictEqual(y.g,x.g);assert.deepStrictEqual(z.g,x.g);assert(x.arity.every(n=>n===2));assert(y.arity.every(n=>n===2));assert(z.arity.every(n=>n===3));cases++;
+}
+const out={oldSource:'08cb8a3bc01435c170929f907a513591510aa59c',newSource:'d02c337e2024b3abbf66e5301abb5bbd68d6b60c',rule:'R33',oldHash:a.hash,newHash:b.hash,geometryBodyIdenticalExceptBodyArgumentDispatch:true,cases,steps,terrain:['open','wall','closed'],physical:[false,true],walk:[0,0.125,1],cap:[0,0.2,1],actor:['NPC','human'],results:'all exact deep equal; existing/unmarked callbacks always 2 args, marked callbacks 3 args with exact unit identity',policy:'original allow/reason and D5 parameter referrals unchanged; no LAB geometry or server geometry policy changed'};
+fs.writeFileSync(root+'/계측/T1531_2026-11-30/r33-same-input-review.json',JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out));
