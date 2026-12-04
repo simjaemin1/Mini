@@ -16144,6 +16144,48 @@
    "srv": true,
    "why0": "존 · central · listen · fixture-boot"
   },
+  "test-t1424-deer.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "가",
+   "maxSec": 1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t1425-ruler.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -20403,5 +20445,5 @@
    "srv": true
   }
  },
- "at": "2026-12-03"
+ "at": "2026-12-04"
 }
