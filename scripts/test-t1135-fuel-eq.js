@@ -75,7 +75,7 @@ ok(on.offA === true && on.offU === false && on.offC === true && onNoAct.offA ===
   ok(i0 > 0 && i1 > i0 && i2 > i1, '⑥ 전리품 배수 절이 전리품 정본 바로 앞에 있다');
   //   정본의 나무 · 어린나무 · 바위 갈래를 **그 글자 그대로** 떼어 돌린다(도토리 해시만 막대 — 이 검사는 단을 본다)
   const snip = Z.slice(i0, i2) + '  return null;\n}\n';
-  const run = (env) => sub(env, `const Weights=require('./server/weights');const _gidHash=()=>1;const ACORN_BYPRODUCT=0;
+  const run = (env) => sub(env, `const Weights=require('./server/weights');const _gidHash=()=>1;const ACORN_BYPRODUCT=0;const T1616_FELL_WORK=false;
 ${snip.replace(/require\('\.\/chunk'\)/g, "require('./server/chunk')")}
 const C=require('./server/chunk');console.log(JSON.stringify({F:_t1135W(),want:67.9*1000/10000/(C.forestTreesPerCellMean(32)*6.42*Weights.kgOf('wood')),t8:lootOfResource({type:'tree',r:8,x:0,y:0}),t20:lootOfResource({type:'tree',r:20,x:0,y:0}),s4:lootOfResource({type:'sapling',r:4}),rock:lootOfResource({type:'rock'})}));`);
   const a = run({}), b = run({ T1135_FUEL_EQ: '1' });

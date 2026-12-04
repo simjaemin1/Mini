@@ -13611,11 +13611,10 @@ function gatherResource(player, best) {
     wearEquipment(player, 'tool', 1);
   }
   const _hp0 = best.hp;   // ★[T1126] 친 앞 hp — 깎인 점 수만큼 그 자리에서 돌(바위만 · 끔 = 0)
+  const _t1616T = _t1616Is(best);   // ★[T1616] 켬 = 나무 · 묘목은 hp 점이 아니라 단면 몫(끔 = 늘 거짓 · 아래 종전 줄 그대로)
   if (T1146_ROCK && best.type === 'rock') dmg = _t1146Cut(best, dmg);   // ★[T1146] 바위 — 한 타 kg(배수 × 금 간 돌 한 타 kg)을 바위에 쌓아 돌 한 개 kg 이 찬 만큼만 hp 점(0 이면 이 타는 깎기만)
-  const _t1616T = _t1616Is(best);   // ★[T1616] 켬 = 나무 · 묘목은 hp 점이 아니라 단면 몫(끔 = 늘 거짓 · 아래 종전 줄)
-  if (_t1616T) { _t1616PlayerHit(player, best, eqInst); } else {
-    best.hp -= dmg;
-  }
+  best.hp -= dmg;
+  if (_t1616T) _t1616PlayerHit(player, best, eqInst);   // ★[T1616] 켬 = 위 줄이 깎은 hp 를 단면 몫의 화면 hp 로 덮는다(나무 · 묘목만 — 끔 = 무동작)
   // 장착 도구 내구도 -1
   if (eqInst) { if (T1146_STONE_RULE) _t1186WearHit(player, eqInst, best, _hp0); else consumeEquippedDurability(player, 1); }   // ★[T1186 ㉠] 켬 = 깎은 · 벤 kg 만큼(끔 = 종전 한 타 1)
   const _t1126Y = _t1126HitYield(best, _hp0);   // ★[T1126] 정본 하나(NPC 직접 채집과 같은 문)
