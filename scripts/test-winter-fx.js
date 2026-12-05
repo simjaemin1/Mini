@@ -191,7 +191,7 @@ console.log('\n=== 겨울 이펙트 셋 정본 하네스 (T500) ===\n');
   ok(/road > 0/.test(fa), '⑤b 제외 규칙 — 길(`road > 0`)은 안 칠한다(적설과 같은 표)', fa.replace(/\s+/g, ' ').slice(0, 90));
   const bake = fnBody(C, '_bakeGroundTile');
   const push = bake.split('\n').filter((l) => /_frostCells\.push/.test(l));
-  const snowAt = bake.split('\n').map((l, i) => (/_gtSnowAlpha\(_st\)/.test(l) ? i : -1)).filter((i) => i >= 0);
+  const snowAt = bake.split('\n').map((l, i) => (/_gtSnowAlpha\(_st, cxw, cyw\)/.test(l) ? i : -1)).filter((i) => i >= 0);
   const pushAt = bake.split('\n').map((l, i) => (/_frostCells\.push\(sx, sy\)/.test(l) ? i : -1)).filter((i) => i >= 0);
   ok(push.length === 2 && push.every((l) => /if \(_gtFrostAlpha\(_st\) > 0\) _frostCells\.push\(sx, sy\);/.test(l))
     && snowAt.length === 2 && pushAt.every((i, k) => i === snowAt[k] + 1),
