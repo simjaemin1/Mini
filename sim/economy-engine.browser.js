@@ -24139,7 +24139,7 @@ function* tickTradeV2Steps(world, day) {
         else if (r === 'armor') aTarget = Math.max(1, ((a.v.counts && a.v.counts.warrior) || 0) * 1.3);
         if (!(v1.T1398_BRONZE_BAND && r === 'weapon') && (a.v.storage[r] || 0) >= aTarget * WEAPON_RETURN_GLUT_MULT) continue;   // ★return-glut-cap: 무기는 사용자×1.3×배수 넘으면 안 실어옴(청동검 소량 수입). 그 외 극단 글럿 차단
         if (_t1449NoBuy(a.v, r)) continue;   // ★[T1449 사 모으는 문] 켬 · 묶음 = 받는 마을의 칼 값(`t1449SwordWorth`)이 0 이면 안 싣는다(상한 되살림 0 · 끔 = 안 선다)
-        const bStock = _bK ? _t1625V(_bK, 'storage', r) - v1.seedReserveHeld(b.v, r) : v1.seedReserveAvail(b.v, r);   // ★[T692] 되사 갈 수 있는 곳간 = 곳간 − 시딩 비축(끔 = 종전)
+        const bStock = v1.seedReserveAvail(b.v, r) + (_bK ? _t1625V(_bK, 'storage', r) - ((b.v.storage && b.v.storage[r]) || 0) : 0);   // ★[T1625] 켬 = 아는 곳간 − 비축(비축 몫은 지금 정책 수) · 끔 = + 0(같은 값)   // ★[T692] 되사 갈 수 있는 곳간 = 곳간 − 시딩 비축(끔 = 종전)
         const _bN = _bK ? _t1625Pop(_bK) : b.v.npcs.length;   // ★[T1625] 켬 = 아는 사람 수(끔 = 종전 글자 그 값)
         const bSubs = (SUBSISTENCE_PER_NPC[r] || 0) * _bN;
         const bTarget = Math.max(bSubs * _t1419Sub(b.v, r, 'depart'), _bN * 0.3 * _orePart(r));
