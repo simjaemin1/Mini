@@ -1267,10 +1267,12 @@ function cropSprite(stage, crop) {
     if (k === 'welcome' && !_ld.welcome) { _ld.at.welcomeRx = t0; _ld.welcome = { chars: data.length, parseMs: +pm.toFixed(1) }; }
     return m;
   }
+  let _ldDrew = false;                      // ★[T1657] 이번 판 render() 가 세계를 그렸나(34-m-renderloop 가 세운다)
   function _ldFrame(afterRender) {           // 31-m-move loop() — 판마다(창이 열려 있을 때만 일한다)
     if (!_ld.rx) return;
     const now = performance.now();
-    if (afterRender) { if (_ld.at.welcomeDone != null && _ld.at.frame1 == null) _ld.at.frame1 = now; return; }
+    //   ★[T1657] 첫 그림 = 세계를 실제로 그린 첫 판 — render() 가 그리기 전에 돌아간 판(주 존 · meta 없음 · 첫 프레임 미룸)은 안 센다(`_ldDrew` 는 render 가 세운다)
+    if (afterRender) { if (_ldDrew && _ld.at.welcomeDone != null && _ld.at.frame1 == null) _ld.at.frame1 = now; _ldDrew = false; return; }
     const dt = _ld.prevLoop ? now - _ld.prevLoop : 0; _ld.prevLoop = now;
     if (_ld.at.frame1 == null) return;
     if (_ld.at.input == null) _ldInput();
