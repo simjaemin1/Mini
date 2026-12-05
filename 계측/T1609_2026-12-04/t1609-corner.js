@@ -116,7 +116,7 @@ const SPEC = CORNER === 4 ? FURN : LIGHT;   // 분석이 따로 세는 종류(�
       out.settleSec = await settle(E, 12, 120);
       out.a0 = await E.exA(CP.ANALYZE, [0, SPEC]);
     }
-    if (CORNER === 3) { const t1 = Date.now(); for (let k = 0; k < 30; k++) { out.onb = await E.exA(CP.ONB); if (out.onb.greet) break; await sleep(2000); } out.onbWaitedSec = Math.round((Date.now() - t1) / 1000); }
+    if (CORNER === 3) { const t1 = Date.now(); for (let k = 0; k < 30; k++) { out.onb = await E.exA(CP.ONB); if (k === 0) out.onb0 = out.onb; if (out.onb.greet) break; await sleep(2000); } out.onbWaitedSec = Math.round((Date.now() - t1) / 1000); }
     if (CORNER === 4) {   // 로그아웃(새로고침 = 소켓 닫힘) → 같은 열쇠로 다시 접속 — 재는 것은 두 번째 접속
       out.first = out.a0; await E.goto('about:blank'); await sleep(4000);
       out.enter2Ms = await enter(E, null); await sleep(6000); await sectionFirst(E, out); out.pos1 = await E.exA(CP.POS);

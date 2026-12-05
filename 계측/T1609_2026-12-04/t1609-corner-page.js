@@ -5,6 +5,8 @@
 module.exports = {
   REC: `
     const R = window.__R = { welcomes: [], spawns: [], frames: [], errs: [], closes: [], keep: null };
+    R.onbIn = []; R.onbOut = [];   // [T1609 ③ 진단] 온보딩 오감 — 나간 onboarding_* (때 · 소켓 상태) · 들어온 onboarding_* (때 · 종류 · 줄 수)
+    { const S0 = WebSocket.prototype.send; WebSocket.prototype.send = function (x) { try { if (typeof x === 'string' && x.indexOf('"onboarding_') > 0 && R.onbOut.length < 40) { const m = JSON.parse(x); R.onbOut.push({ t: Math.round(performance.now()), type: m.type, vid: m.vid, rs: this.readyState, u: String(this.url || '').slice(-28) }); } } catch (e) {} return S0.call(this, x); }; }
     const D3 = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
     function OFF() { const c = conns.get('hanbando'); const mt = (c && c.meta) || zonesMeta.hanbando; return { x: mt.worldOffsetX || 0, y: mt.worldOffsetY || 0 }; }
     function bAbs(b, off) { const gx = (b.cx != null ? b.cx : (b.gx != null ? b.gx : (b.x != null ? b.x / 32 : null))), gy = (b.cy != null ? b.cy : (b.gy != null ? b.gy : (b.y != null ? b.y / 32 : null))); if (gx == null || gy == null) return null; return { x: off.x + gx * 32 + 16, y: off.y + gy * 32 + 16 }; }
@@ -20,6 +22,7 @@ module.exports = {
             else if (d.charCodeAt(2) === 116 && d.slice(0, 32).indexOf('"buildings_spawn"') > 0) { const m = JSON.parse(d); sp = (m.buildings || []).map((b) => b.id); }
           }
         } catch (e) { R.errs.push('rec ' + String(e && e.message || e)); }
+        try { if (typeof d === 'string' && d.slice(0, 40).indexOf('"onboarding_') > 0 && R.onbIn.length < 40) { const m = JSON.parse(d); R.onbIn.push({ t: Math.round(t), type: m.type, kind: m.kind || '', lines: (m.lines || []).length, quest: !!m.quest, by: m.by != null }); } } catch (e) {}
         const r = fn.call(this, ev);
         try {
           if (isW) { const c = conns.get('hanbando'); const my = window.__getMyAbs(); const off = OFF(); const WR = { t, tAfter: performance.now(), chars: d.length, hfHit: /"hfHit":1/.test(d), ht: d.indexOf('"hardcodedTerrain"') >= 0, observer: d.slice(0, 80).indexOf('"observer":true') > 0, ids: c ? [...c.buildings.keys()] : [], my: { x: Math.round(my.x), y: Math.round(my.y) }, local: [Math.round(my.x - off.x), Math.round(my.y - off.y)], cam: w2i(my.x, my.y) }; R.welcomes.push(WR); const raw = d; setTimeout(() => { try { const j = JSON.parse(raw); WR.bids = (j.buildings || []).map((b) => b.id); } catch (e) { R.errs.push('wparse ' + String(e && e.message || e)); } }, 4000); }
@@ -67,5 +70,5 @@ module.exports = {
   CLOSE: `const c = conns.get('hanbando'); const my = window.__getMyAbs(); window.__R.closes.push({ t: performance.now(), my: { x: Math.round(my.x), y: Math.round(my.y) }, wsState: c && c.ws ? c.ws.readyState : -1 }); try { c.ws.close(); } catch (e) { return String(e); } return 'closed';`,
   CONNSTATE: `const c = conns.get('hanbando'); return { has: !!c, ws: c && c.ws ? c.ws.readyState : -1, meta: !!(c && c.meta), nW: window.__R.welcomes.length };`,
   NIGHT: `const o = {}; try { o.dk = typeof darknessLevel === 'function' ? darknessLevel() : null; } catch (e) { o.dkErr = String(e.message); } try { o.isNight = typeof isNight === 'function' ? !!isNight() : null; o.phase = typeof worldPhase === 'function' ? +worldPhase().toFixed(3) : null; } catch (e) { o.nErr = String(e.message); } o.shadowMask = !!window._shadowMask; try { const m = window._shadowMask; o.maskSize = m && m.width ? [m.width, m.height] : null; } catch (e) {} try { o.hudTime = (document.getElementById('timeBadge') || {}).innerText || null; } catch (e) {} return o;`,
-  ONB: `return { state: !!window.__onbState, quest: !!window.__onbQuest, greet: !!window.__onbGreet, greetLines: window.__onbGreet ? window.__onbGreet.lines.length : 0, stateKeys: window.__onbState ? Object.keys(window.__onbState).slice(0, 8) : null, hudText: (document.body.innerText || '').slice(0, 0) };`,
+  ONB: `return { state: !!window.__onbState, quest: !!window.__onbQuest, greet: !!window.__onbGreet, greetLines: window.__onbGreet ? window.__onbGreet.lines.length : 0, stateKeys: window.__onbState ? Object.keys(window.__onbState).slice(0, 8) : null, hudText: (document.body.innerText || '').slice(0, 0), ev: window.__evDbg || null, near: window.__evNearVid == null ? null : window.__evNearVid, onbIn: (window.__R && window.__R.onbIn) || null, onbOut: (window.__R && window.__R.onbOut) || null, now: Math.round(performance.now()) };`,
 };
