@@ -15473,6 +15473,167 @@ function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지
   v._t1306R = r; v._t1297Gate = 1;
   return dP * r;
 }
+// ★★★[T1641 2026-12-05 · 재민 판정 115 · 116 · S3 T1620 후보 ② · ③] 손잡이 `T1641_LEAVE_MBMC`(`'1'` 만 켬 · 끔 = 종전 바이트) — **떠남 · 출생이 같은 몫 하나를 읽는다.**
+//   한 사람 더의 몫 cᵥ(n) = min(1, (F/H + P(n)) / n, 침상 / n) — 값 단위 = 먹인 사람-날(하루치 1 = `DAILY_FOOD_CONSUMPTION`) · 지평 H = 출생 문 날 수(`t1297NeedDays`).
+//     F 곳간 식량등가 · P(n) 하루 거둠 흐름(그날 식량 생산의 EMA α 0.05 + 들여옴 `_importEMA`) · 한 사람 더의 거둠 몫 = 식량 일꾼 1인 평균 × clip₀₁(빈 식량 자리) ·
+//     단 1인 평균(P/N)을 넘지 않는다(밭 · 일터가 그대로면 한 사람 더의 몫은 준다 — 판정 116 ㉯ · 그래서 c 는 n 에 늘 줄고, 출생 > 0 인 날 떠남 = 0 이 식에서 선다).
+//     침상 = 지은 침상(`_mapBeds` — 몸이 자는 실체 · 판정 116 ㉮) · 지도 침상을 모르는 판(헤드리스)만 econ 주거(`housing`).
+//   출생 = max(0, 로지스틱 + 기대 자연사) × clip₀₁(min(R(N+1), 침상) − (N+1)) — c(N+1) 이 1 에 닿으며 이어지게 0(침상 계단 · 곳간 문 · 행복 · 건강 · 위신 항을 안 읽는다).
+//   떠남 q*: MB(q) = MC(q) — MB = 길 위 제 짐(제 몫 F/N · 25 kg 상한)으로 먹은 날 + 받는 곳 몫 cᵤ(들은 줄 · 무리 셈 Nᵤ + q + 1) · MC = 집 몫 cᵥ(N − q) ·
+//     둘 다 그 몸의 빚 d 에서 시작해 빚이 죽음 날 수 D 에 닿으면 그 날로 끝(길을 못 버틸 몸이면 길이 곧 비용 — 이어지는 식).
+//     받는 곳 = 길 행렬이 유한한 곳만(물 위를 걷지 않는다 · 행렬이 없으면 후보 0) · 들은 값 = 그 마을 고리(`_t1641Ring`)의 (오늘 − 소식 늦음) 줄(호스트 `t1641Lag` = 소문 장부 · 없으면 걸음 날).
+//     날마다 q* 를 쌓고(`_t1641Acc`) 정수 몫만 걷는다 — 소수 몫은 지우지도 자르지도 않는다(T1620 계단 5 ~ 8 을 걷는다 · 받는 곳은 호스트에 넘겨 계단 9 ~ 11 도 걷는다).
+//   식의 죽음(기아 사망 고리 `_dPAccum` ≤ −1)은 안 탄다 — 넘친 사람은 떠나거나 실제로 덜 먹어 빚으로 죽는다.
+const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && process.env.T1641_LEAVE_MBMC === '1');
+const T1641_EMA = 0.05;            // 하루 거둠 흐름 P 의 EMA α(econ `surplusEMA` 의 그 0.05)
+const T1641_PACK_FE = 25 / 0.7;    // 제 짐 상한(먹인 사람-날) = carry CAP_KG 25 ÷ food 0.7 kg(weights.js) — 호스트가 `world.t1641PackFE` 를 주면 그것
+const T1641_RING = 60;             // 들은 줄 고리(날)
+const T1641_FOODJ = ['farmer', 'fisher', 'hunter'];
+const _t1641Stat = { days: 0, qSum: 0, out: 0, fail: 0, noCand: 0, bothDays: 0, births: 0 };
+function _t1641c01(x) { return x > 0 ? (x < 1 ? x : 1) : 0; }
+function t1641Beds(v) { return v._mapBeds !== undefined ? v._mapBeds : (v.housing !== undefined ? v.housing : Infinity); }   // 잘 곳 — 지은 침상(헤드리스 판만 econ 주거)
+// 마을 한 날의 몫 — o = { N, F, P, Imp, cntF, capF, beds, H } · u = 하루치 단위(기본 `DAILY_FOOD_CONSUMPTION` — 단위를 바꿔도 같은 답)
+function t1641Model(o, u) {
+  const U = u > 0 ? u : DAILY_FOOD_CONSUMPTION;
+  const N = Math.max(1, o.N || 0), H = Math.max(1, o.H || 1), F = Math.max(0, o.F || 0) / U, P = Math.max(0, o.P || 0) / U, Imp = Math.max(0, o.Imp || 0) / U;
+  const cntF = o.cntF || 0, capF = o.capF || 0, mpOut = P / N;
+  const mpIn = Math.min(mpOut, cntF > 0 ? (P / cntF) * _t1641c01(capF - cntF) : 0);   // 한 사람 더의 거둠 몫 — 빈 식량 자리 몫 · 1인 평균을 넘지 않는다
+  const beds = o.beds == null ? Infinity : o.beds;
+  const Pn = (n) => Imp + Math.max(0, P + (n >= N ? (n - N) * mpIn : -(N - n) * mpOut));
+  const Rf = (n, dF) => Math.max(0, F - (dF || 0)) / H + Pn(n);   // n 명일 때 지평 동안 먹일 수 있는 사람 수
+  const c = (n, dF) => n <= 0 ? 1 : Math.min(1, Rf(n, dF) / n, beds / n);
+  return { N, H, F, P, Imp, mpIn, mpOut, beds, Pn, Rf, c };
+}
+function t1641Birth(base, M) { const n1 = M.N + 1; return Math.max(0, base) * _t1641c01(Math.min(M.Rf(n1), M.beds) - n1); }
+// T 날 동안 빚 d 인 몸이 하루 c 몫을 먹으며 산 날의 먹인 사람-날(빚이 하루 1 − c 씩 늘어 D 에 닿으면 거기서 끝)
+function t1641Fed(T, d, D, c) {
+  if (!(T > 0) || !(D > d)) return 0;
+  const cc = _t1641c01(c), s = 1 - cc;
+  return (s > 1e-12 ? Math.min(T, (D - d) / s) : T) * cc;
+}
+// 떠나는 사람이 얻는 것 — 길 t 날(제 짐 pack 으로 먹는다 · 모자란 날은 길 위 허기 = 빚) · 닿은 뒤 H − t 날(남은 짐 + 받는 곳 몫 cu)
+function t1641MB(H, d, D, t, pack, cu) {
+  const tt = Math.min(Math.max(0, t), H), road = Math.min(tt, pack), dArr = d + (tt - road), rest = H - tt;
+  if (!(D > d)) return 0;
+  const left = Math.max(0, pack - tt), c2 = rest > 0 ? Math.min(1, cu + left / rest) : 0;
+  const w = Math.max(0, (D - dArr) / (D - d));   // 길 위 허기가 남은 목숨 몫을 그만큼 덜어 간다(닿은 몸 = 빚 dArr · 빚이 D 에 닿으면 0 — 이어지는 값)
+  return road + w * t1641Fed(rest, dArr, D, c2);
+}
+// q* — M 집 몫 · cands [{ key, t, M }] · o = { d, D, pack } → { q, order: [key …], g0 }
+function t1641Q(M, cands, o) {
+  const H = M.H, D = o.D, d = Math.max(0, o.d || 0), pack = Math.max(0, o.pack || 0);
+  const MC = (k) => t1641Fed(H, d, D, M.c(M.N - k, k * pack));
+  const MB = (u, j) => t1641MB(H, d, D, u.t, pack, u.M.c(u.M.N + j + 1));
+  const picked = new Map(), order = [];
+  let q = 0, gPrev = 0, g0 = -Infinity;
+  for (let k = 0; k < M.N - 1; k++) {
+    let bb = -Infinity, bu = null;
+    for (const u of cands) { const b = MB(u, picked.get(u.key) || 0); if (b > bb) { bb = b; bu = u; } }
+    if (!bu) break;
+    const g = bb - MC(k);
+    if (k === 0) g0 = g;
+    if (!(g > 0)) { if (k > 0) q = (k - 1) + gPrev / (gPrev - g); break; }
+    picked.set(bu.key, (picked.get(bu.key) || 0) + 1); order.push(bu.key); gPrev = g; q = k + 1;
+  }
+  return { q, order, g0 };
+}
+// 빚(하루치) ↔ 길 위 허기 · HP — T1197 거울(`_fd = (배부른 띠 − 허기) ÷ 하루 허기 + 잃은 HP ÷ 극단 최심 하루 감소`)의 역 · 허기를 먼저 채우고 남는 몫이 HP
+let _t1641BK;
+function _t1641BodyK() {
+  if (_t1641BK !== undefined) return _t1641BK;
+  _t1641BK = null;
+  try {
+    const M = _t1197();
+    if (M) _t1641BK = { fed0: M.fed[0], DH: M.DH, hpDay: M.RATE * M.DAY_S };
+    else {
+      const B = require('../server/body'), K = require('../server/kcal');
+      if (B && B.CFG && K && typeof K.dayHunger === 'function' && K.DAY_MS_DEFAULT > 0 && B.CFG.EXTREME_HP_HUNGER > 0) _t1641BK = { fed0: 100, DH: K.dayHunger(), hpDay: B.CFG.EXTREME_HP_HUNGER * K.DAY_MS_DEFAULT / 1000 };
+    }
+  } catch (e) { _t1641BK = null; }
+  return _t1641BK;
+}
+// 빚 몫 = 죽음까지 간 몫 — econ 빚(죽음 = `t1197DieDays()`)과 몸 거울(배부른 띠 ÷ 하루 허기 + HP 100 ÷ 하루 감소)의 자가 다른 판(T1197 끔)은 그 몫을 같게 옮긴다
+function _t1641Scale(K) { return _t1197() ? 1 : (K.fed0 / K.DH + 100 / K.hpDay) / Math.max(1e-9, t1197DieDays()); }
+function t1641RoadStart(npc) {
+  if (npc && npc._mh != null) return { h: npc._mh, hp: npc._mhp != null ? npc._mhp : 100 };   // 몸 게이지가 선 판 — 그 몸 그대로
+  const K = _t1641BodyK();
+  if (!K || !(K.DH > 0) || !(K.hpDay > 0)) return { h: 100, hp: 100 };
+  const fd = Math.max(0, (npc && npc._fd) || 0) * _t1641Scale(K), hd = Math.min(fd, K.fed0 / K.DH);
+  return { h: K.fed0 - hd * K.DH, hp: Math.max(0, 100 - (fd - hd) * K.hpDay) };
+}
+function t1641RoadDebt(h, hp) {   // 닿은 몸 → 빚(거울 그대로 · 같은 자로 되돌린다)
+  const K = _t1641BodyK(); if (!K || !(K.DH > 0) || !(K.hpDay > 0)) return 0;
+  const fd = (Math.max(0, K.fed0 - (h == null ? 100 : h)) / K.DH + Math.max(0, 100 - (hp == null ? 100 : hp)) / K.hpDay) / _t1641Scale(K);
+  return fd > 1e-9 ? fd : 0;
+}
+function _t1641Speed() { try { const V2 = require('./economy-sim-v2'); if (V2 && V2.CARAVAN_DAY_SPEED > 0) return V2.CARAVAN_DAY_SPEED; } catch (e) {} return 500; }
+function _t1641Row(v) { const R = v._t1641Ring; return R && R.length ? R[R.length - 1] : null; }
+// 날 셈(인구 식 안) — 흐름 EMA · 오늘 줄(고리) · 출생. 반환 = 그날 dP(≥ 0)
+function t1641Day(v, day, homeN, base, prod, imp) {
+  v._t1641P = v._t1641P == null ? Math.max(0, prod || 0) : (1 - T1641_EMA) * v._t1641P + T1641_EMA * Math.max(0, prod || 0);
+  const cap = jobCapacity(v), k = v.counts || {};
+  const capF = T1641_FOODJ.reduce((s, j) => s + (cap[j] || 0), 0) + 0.5 * (cap.forager || 0);
+  const cntF = T1641_FOODJ.reduce((s, j) => s + (k[j] || 0), 0) + 0.5 * (k.forager || 0);
+  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P: v._t1641P, Imp: Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v) };
+  const R = Array.isArray(v._t1641Ring) ? v._t1641Ring : (v._t1641Ring = []);
+  if (R.length && (R[R.length - 1].d | 0) === (day | 0)) R[R.length - 1] = row; else R.push(row);
+  while (R.length > T1641_RING) R.shift();
+  const M = t1641Model(Object.assign({ H: t1297NeedDays(day, v) }, row));
+  const b = t1641Birth(base, M);
+  v._t1641B = b; _t1641Stat.days++;
+  return b;
+}
+function _t1641Heard(u, td) { const R = u._t1641Ring; if (!R) return null; for (let i = R.length - 1; i >= 0; i--) if ((R[i].d | 0) <= td) return R[i]; return null; }
+// 받는 곳 후보 — 행렬 길이 유한한 곳만 · 들은 줄
+function t1641Cands(v, day, H) {
+  const W = v._world, M = W && W._distMatrix, ev = W && W.villages, out = [];
+  if (!M || !ev || v._distIdx == null || !M[v._distIdx]) return out;
+  const sp = _t1641Speed(), lagF = W && typeof W.t1641Lag === 'function' ? W.t1641Lag : null;
+  for (const u of ev) {
+    if (u === v || !u || u._banditized || !(u.npcs && u.npcs.length > 0) || u._distIdx == null) continue;
+    const dist = M[v._distIdx][u._distIdx];
+    if (dist == null || !isFinite(dist)) continue;
+    let lag = lagF ? lagF(v, u, day) : undefined;
+    if (lag === null || lag === Infinity) continue;   // 길이 없다 · 소문이 안 닿는다
+    const t = Math.max(0, dist / sp);
+    if (lag === undefined || !isFinite(lag)) lag = t;
+    const r = _t1641Heard(u, (day | 0) - Math.max(1, Math.ceil(lag)));
+    if (!r || !(r.N > 0)) continue;
+    out.push({ key: u, t, M: t1641Model(Object.assign({ H }, r)) });
+  }
+  return out;
+}
+// 떠남(인구 식 끝 — 그날 출생 · 죽음 뒤 사람 수로)
+function t1641Leave(v, day) {
+  const go = v._world && typeof v._world.t1075Emigrate === 'function' ? v._world.t1075Emigrate : null;
+  const r0 = _t1641Row(v); if (!r0) return 0;
+  let free = 0; for (const p of v.npcs) if (!p._warDraft) free++;
+  const H = t1297NeedDays(day, v), n = Math.max(1, free);
+  const M = t1641Model(Object.assign({}, r0, { N: n, F: totalFoodEquivalent(v), H }));
+  const cands = t1641Cands(v, day, H);
+  if (!cands.length) { _t1641Stat.noCand++; v._t1641Q = 0; return 0; }
+  const packFE = (v._world && v._world.t1641PackFE > 0) ? v._world.t1641PackFE : T1641_PACK_FE;
+  const d = T1074_FOOD_DEBT ? foodDebtOf(v).mean : 0;
+  const Q = t1641Q(M, cands, { d, D: t1197DieDays(), pack: Math.min(M.F / M.N, packFE) });
+  v._t1641Q = Q.q; _t1641Stat.qSum += Q.q;
+  if ((v._t1641B || 0) > 0 && Q.q > 0) _t1641Stat.bothDays++;
+  if (!(Q.q > 0)) return 0;
+  v._t1641Acc = (v._t1641Acc || 0) + Q.q;
+  let out = 0;
+  while (go && v._t1641Acc >= 1 && v.npcs.length > POP_MIN) {
+    let yi = -1;
+    for (let i = 0; i < v.npcs.length; i++) { const p = v.npcs[i]; if (p._warDraft) continue; if (yi < 0 || p.age < v.npcs[yi].age) yi = i; }
+    if (yi < 0) break;
+    const p = v.npcs[yi], dest = Q.order[Math.min(out, Q.order.length - 1)];
+    if (!dest) break;
+    let took = false; try { took = !!go(v, p, day, dest); } catch (e) { took = false; }
+    if (!took) { _t1641Stat.fail++; break; }
+    { const at = v.npcs.indexOf(p); if (at >= 0) { v.npcs.splice(at, 1); v.counts[p.currentJob] = Math.max(0, (v.counts[p.currentJob] || 0) - 1); } }
+    v._emigTot = (v._emigTot || 0) + 1; _t1641Stat.out++;
+    v._t1641Acc -= 1; out++;
+  }
+  return out;
+}
 // ★★★[T1346 2026-11-17 · T1342 회부 1 · 지시 T1346] 손잡이 `T1346_BIRTH_FLOW`(T1297 켬 안 · `'1'` 만 켬 · 끔 = 종전 바이트 · 세계 갈래 0) — **2년째 봄 굶음: 출생 문이 겨울 끝과 흐름을 본다.**
 //   T1342 두 해 판(묶음 · 가을 문 `mig`)의 2년째 굶어 죽음 150 · 136 · 169(끔 66 · 30 · 28)는 모두 첫 겨울 끝 꼬리(1년 2월 ~ 2년 5월 · 날 334 ~ 456)였고
 //     81 ~ 98% 가 가을에 사람이 10% 넘게 난 마을이었다(보고 T1346 §1). 가을 아이를 반만 줄여도(가름 판 · 단계 몫) 첫 겨울 굶음은 거의 그대로였고(206 → 161),
@@ -19158,6 +19319,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   if (T1457_NO_K_DEATH && _logiTerm < 0) _logiTerm = 0;   // ★[T1457] 켬 = 부양력을 넘은 몫이 사람을 지우지 않는다(태어남 쪽 · K 셈은 그대로 · 끔 = 이 줄 무동작)
   let dP = _logiTerm;
   if (T1206_NAT_DEATH) { const _ne = t1206Expected(v); dP += _ne; v._natExp = _ne; }   // ★[T1206 ②] 출생 다시 맞춤 — 그날 기대 자연사만큼(같은 생명표 · K 의 평형은 그대로)
+  const _t1641Base = dP;   // ★[T1641] 켬 = 출생의 밑(로지스틱 + 기대 자연사) — 아래 굶주림 · 행복 · 건강 · 위신 항 · 문을 안 읽는다(끔 = 안 읽힌다)
   // 굶주림: 흐름 음수 + 창고 식량_equiv 부족
   let _hungerTerm = 0;
   if (!T1074_FOOD_DEBT) {   // ★[T1074 ⑤] 켬 = 옛 굶주림 두 줄을 걷는다(죽음은 사람마다 빚이 정한다)
@@ -19218,6 +19380,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   if (T1374_BIRTH_HARV) { v._t1374Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1374NeedDays(v, day)) { dP = 0; v._t1374Gate = 1; } }   // ★[T1374 ②] 다음 거둠까지(밭 세계 · 끔 = 이 줄 무동작)
   if (T1421_BIRTH_YEAR) { v._t1421Gate = 0; if (dP > 0 && t1421YearFood(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION) { dP = 0; v._t1421Gate = 1; } }   // ★[T1421 ③] 한 해를 내다보는 출생 문(끔 = 이 줄 무동작)
   if (T1346_BIRTH_FLOW) { v._t1346Gate = 0; if (dP > 0 && t1346FlowShort(v)) { dP = 0; v._t1346Gate = 1; } }   // ★[T1346 ⓑ] 흐름 문(위 머리말 · 끔 = 이 줄 무동작)
+  if (T1641_LEAVE_MBMC) dP = t1641Day(v, day, _homeN, _t1641Base, dailyFoodProd, dailyImport);   // ★[T1641] 켬 = 출생은 한 사람 더의 몫 c(N + 1) 하나만 읽는다(위 머리말 · 끔 = 이 줄 무동작)
   v._dpDebug = { K: +K.toFixed(1), logi: +_logiTerm.toFixed(3), hunger: +_hungerTerm.toFixed(3), health: +_healthTerm.toFixed(3), happy: +_happyTerm.toFixed(3), prestige: +_prestigeTerm.toFixed(3), housing: (v.housing !== undefined ? +(+v.housing).toFixed(1) : null), gated: _gated, dP: +dP.toFixed(3) };
   // ΔP 상한
   const maxDelta = _homeN * POP_MAX_DELTA_PCT;
@@ -19237,7 +19400,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     }
     // ★완공 계약 엄수(§9 회귀 가드): 다중 출생(dP>1)이 침대(주거·_mapBeds)를 넘지 않게 — 게이트는 dP만 0으로 만들고
     //   같은 날 누적분이 침대를 1~2명 넘던 미시 구멍 봉인(건강 상승으로 dP가 커지며 표면화 — 초과 감시 0 유지).
-    if (_hcap !== Infinity && _homeN + (v.npcs.length - N) >= _hcap) {
+    const _hcapB = T1641_LEAVE_MBMC ? t1641Beds(v) : _hcap;   // ★[T1641] 켬 = 잘 곳 = 지은 침상(출생 · 떠남이 같은 침상을 읽는다 · 끔 = 종전 `_hcap`)
+    if (_hcapB !== Infinity && _homeN + (v.npcs.length - N) >= _hcapB) {
       v._dPAccum = Math.min(v._dPAccum, 0.9);
       break;
     }
@@ -19284,7 +19448,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       v._dPAccum = _next;
     }
   }
-  while (v._dPAccum <= -1 && v.npcs.length > POP_MIN) {
+  while (!T1641_LEAVE_MBMC && v._dPAccum <= -1 && v.npcs.length > POP_MIN) {   // ★[T1641] 켬 = 식의 죽음 0(넘친 사람은 떠나거나 실제로 굶는다 · 끔 = 종전)
     if (!T815_DRAFT_FAMINE) { v._deathsToday++; v._deadTot = (v._deadTot || 0) + 1; }   // ★[T815] 끔 = 종전(몸을 고르기 **전에** 센다 — 전부 징발 중이면 죽은 몸 없이 셈만 는다)
     // ★[T295 ①] 원정 나간 사람은 마을 기근으로 죽지 않는다(그 사람의 죽음은 전쟁 정산이 소유한다 — 사본 0).
     let oldestIdx = -1;
@@ -19334,7 +19498,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     t1206Day(v, day);
   }
   // ★★[T1075 ④] 이탈 — 불행 압력이 1 을 채우면 가장 젊은 자유민 1명이 몸으로 이웃 마을까지 걷는다(호스트 길 위 장부 · 하루 상한 = 인구 상한과 같은 N × POP_MAX_DELTA_PCT)
-  if (T1075_HAPPY_EQ || T1134_HAPPY_TARGET) {   // ★[T1134] 같은 이탈 문(호스트가 더 행복한 이웃만 받는다)
+  if (T1641_LEAVE_MBMC) t1641Leave(v, day);   // ★[T1641] 켬 = 떠남 q*(MB = MC · 받는 곳도 같은 식 · 위 머리말) — 행복 0.25 · k₂ · 지움 · 0.9 자르기 · 멈춤 수를 안 탄다
+  else if (T1075_HAPPY_EQ || T1134_HAPPY_TARGET) {   // ★[T1134] 같은 이탈 문(호스트가 더 행복한 이웃만 받는다)
     const _cap = N * POP_MAX_DELTA_PCT, _go = v._world && typeof v._world.t1075Emigrate === 'function' ? v._world.t1075Emigrate : null;
     //   ★[T1205] 켬 = 상한 없음 · 압력이 0 인 날 쌓인 몫은 비운다 · 그날 떠난 몸만큼 부담이 줄어 h 가 0.25 에 닿으면 멈춘다(`t1205NeedOut`)
     const _t1205Need = (T1205_HAPPY && _t1075Emig > 0 && v.lastStats) ? t1205NeedOut(v, _homeN - (N - v.npcs.length), v.lastStats.terrCells || t1205Terr(v)) : Infinity;   // 지금 집 인구(그날 앞서 죽은 몸을 뺀 수)
@@ -21586,6 +21751,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
+  T1641_LEAVE_MBMC, t1641Model, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
   T1149, t1149LeanDays, t1149WinterDays, t1149WinterNeed, T1297_BIRTH_FOOD, T1297_FAMINE_DAYS, t1297WinterLeft, t1297NeedDays, T1306_BIRTH_GRADE, t1306Ratio, t1306GradeDP, T1319_AUTUMN_LOOK, T1319_AUTUMN_MIG, t1319AutumnLeft, t1319MigNeedDays, T1346_BIRTH_FLOW, t1346FlowShort, T1373_HOME_CAP, t1373HomeCap, t1373Hcap, T1363_FAMINE_TOOLS, t1363ToolCrit, t1363StoneReady, t1363StoneShort,   // ★[T1373] 땅 상한 = 집터 수 — 하네스가 정본 함수를 그대로 부른다 · ★[T1363] 기근 블록 · 도구 바닥 — 하네스가 정본 함수를 그대로 부른다 · ★[T1346] 흐름 문(하네스가 정본 함수를 그대로 부른다) · ★[T1149] 겨울 골짜기 — 손잡이 갈래 · 달력 셈 · 다가오는 겨울에 모자랄 식량(v2 가을 사 모으기가 읽는다)
   T1179_CROP_SEASON, t1179FieldDay, t1179Standing,   // ★[T1179] 작물 철 — 손잡이 · 밭 하루 · 밭에 선 먹을 것(계측)
   assignNPCJob, assignableJobs, JOB_SWITCH_COOLDOWN,
