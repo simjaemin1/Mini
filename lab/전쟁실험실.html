@@ -1445,7 +1445,7 @@ function _t1218Derive() {
 let _T1218c;
 function _t1218() { return T1218_FISH_CANON ? (_T1218c || (_T1218c = _t1218Derive())) : null; }
 //   재생률(날) — 켬 = 고증 · 끔 = 랩 정본 `L_FISHR`(종전 글자)
-function fishR() { const c = _t1218(); return c ? c.rDay : S.L_FISHR; }
+function fishR() { const c = _t1218(); return c ? c.rDay : (T1610_FISH_R ? (_T1610r || (_T1610r = _t1218Derive().rDay)) : S.L_FISHR); }   // ★[T1610] `T1610_FISH_R=fishbase` = 재생률만 고증(끔 = 종전 글자)
 //   재고 1(= 물셀 하나가 가득 찬 몫) = 몇 kg · 몇 econ 단위 — 켬은 물 종류(`spotAt` 의 kind — 'sea' = 바다 · 그 밖 = 민물)를 본다
 function kgPerStock(kind) { const c = _t1218(); return c ? (kind === 'sea' ? c.kgSea : c.kgFresh) : CFG.KG_PER_STOCK; }
 function econPerStock(kind) { const c = _t1218(); return c ? (kind === 'sea' ? c.econSea : c.econFresh) : S.FISH_ECON_PER_STOCK; }
@@ -1453,6 +1453,30 @@ function econPerStock(kind) { const c = _t1218(); return c ? (kind === 'sea' ? c
 // ── 게임일(재생 적분의 시간축) — 호출자가 주입한다(존마다 다를 수 있다) ─────────
 let DAY_MS = 24 * 60 * 1000;
 function setDayMs(ms) { if (ms > 0) DAY_MS = ms; }
+
+// ★★[T1596 2026-12-03] 손잡이 `T1596_FISH_DAY`(끔 기본 · `'1'` 켬) — **어장은 물 칸에만 있다.**
+//   왜(T1581 실측): 원판(반경 `DRAW_R` · 29칸)이 물인지 안 보고 칸을 세고 깎았다 — 물가에 선 몸의 원판은 절반쯤 뭍이라 몸이 낚은 물고기의 약 ⅓ 이 뭍 칸에서 나왔다.
+//   켬: 존이 꽂는 물 술어(`setWaterFn` — 칸 (cx, cy) → 물인가 · 존의 `isWaterTileLocal` 칸 가운데)로 ⓐ 원판의 재고 합 · 평균 · 깎기가 물 칸만 센다
+//     ⓑ 결손 번짐이 물 칸 사이로만 흐른다(뭍 이웃 쪽 몫은 안 나간다 — 벽 · 총합 보존 그대로). 물 칸이 하나도 없는 원판은 비율 1 · 깎을 것 0(종전 빈 원판과 같은 꼴).
+//   끔: 술어를 안 꽂는다 ⇒ 아래 `_t1596W` 는 늘 참 · 칸 차례 · 글자 · 값 그대로(바이트 같음).
+const T1596_FISH_DAY = typeof process !== 'undefined' && !!process.env && process.env.T1596_FISH_DAY === '1';
+let _t1596Water = null;
+function setWaterFn(fn) { _t1596Water = (T1596_FISH_DAY && typeof fn === 'function') ? fn : null; _t1219Pos.clear(); }
+function _t1596W(x, y) { return _t1596Water === null || !!_t1596Water(x, y); }
+// ★★[T1610 2026-12-04] 손잡이 셋(끔 기본 · 끔 = 종전 글자 · 값 그대로) — 정본 보고 `보고/T1610_*.md`
+//   ⓐ `T1610_FISH_ONCE='1'` — **재생은 한 번만 센다.** 종전 `diffuse` ⓑ 는 흐른 날만큼 재생하고 칸의 `t` 를 안 옮겨, 나중에 `rec` 이 그 칸의 `t` 부터
+//     같은 날을 또 재생했다(이웃 없는 칸 · s 0.5 · 10날: 한 번 0.5498 ↔ 번짐 뒤 rec 0.5987 — 보고/T1596 회부 ③ · 라이브에도 있던 결함).
+//     켬: ⓑ 가 `rec` 꼴로 따라잡는다(그 칸의 `t` 부터 `now` 까지 · `t = now`) ⇒ 번짐을 몇 번 부르든 닫힌 해 한 번과 같다.
+//     번짐이 처음 짓는 칸(암묵 만땅)은 `t = now − 흐른 날` — ⓑ 가 종전처럼 그 흐른 날만큼 한 번 재생한다(새 수 0).
+//     저장(할 일 3 · 값 무변): 재생만 바뀐 칸은 다시 저장하지 않는다 — 로지스틱 닫힌 해는 반군(regen(regen(s, a), b) = regen(s, a + b))이라
+//     장부에 남은 (s, t) 에서 `rec` 이 같은 값을 낸다. 번짐이 값을 바꾼 칸 · 새로 지은 칸만 저장한다.
+//   ⓑ `T1610_FISH_R='fishbase'` — 재생률만 고증(T1218 유도 r(날) = 0.8/해 ÷ 평균 해 길이 — FishBase 회복력 '중간'의 위 끝) · 다른 T1218 수(kg/재고 · econ/재고 · 입질)는 종전.
+//     표의 팔 ⓓ 를 재는 손잡이다(어느 쪽으로 갈지는 재민 판정 — 보고 §회부).
+//   ⓒ `T1610_FISH_BATCH='1'`(villages.js `_t1202FishBatch`) — 일괄 어획이 그 일꾼이 던진 물 칸을 가운데로 한 원판의 **물 칸**에서 재고 비례로 빠진다
+//     (`discStock` · `drawProp`) · 재고보다 많이 못 뺀다 — 모자라면 그만큼 덜 잡는다(온전한 마리만).
+const T1610_FISH_ONCE = typeof process !== 'undefined' && !!process.env && process.env.T1610_FISH_ONCE === '1';
+const T1610_FISH_R = typeof process !== 'undefined' && !!process.env && process.env.T1610_FISH_R === 'fishbase';
+let _T1610r;
 
 // =============================================================================
 // ① 자리 — 세계의 실제 지형에서 읽는다
@@ -1658,7 +1682,7 @@ function _t1219DiscKeys(cx, cy) {
     let a = _t1219Pos.get(id);
     if (a === undefined) {
       a = [];
-      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > R * R) continue; a.push((cx + dx) + '_' + (cy + dy)); }
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > R * R) continue; if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue; a.push((cx + dx) + '_' + (cy + dy)); }   // ★[T1596] 켬 = 물 칸만
       _t1219Pos.set(id, a); _t1219Stat.keys++;
     }
     return a;
@@ -1683,6 +1707,7 @@ function _t1219Disc(cx, cy, now) {   // 원판 칸 재고 합(칸 수 = `_t1219N
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) {
     for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
       if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+      if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만
       sum += _t1219RecS(cx + dx + '_' + (cy + dy), now); n++;
     }
   }
@@ -1713,6 +1738,7 @@ function _stockRatioAt0(cx, cy, now) {   // 종전 글자
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) {
     for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
       if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+      if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만
       sum += rec(cx + dx + '_' + (cy + dy), now).s; n++;
     }
   }
@@ -1729,6 +1755,7 @@ function drawWholeStock(cx, cy, stock, now, onSave) {
   if (!T1219_STEP_FAST || T1219_VERIFY) { const a1 = available; available = 0;
   for(let dy=-CFG.DRAW_R;dy<=CFG.DRAW_R;dy++)for(let dx=-CFG.DRAW_R;dx<=CFG.DRAW_R;dx++){
     if(dx*dx+dy*dy>CFG.DRAW_R*CFG.DRAW_R)continue;
+    if(_t1596Water!==null&&!_t1596W(cx+dx,cy+dy))continue;   // ★[T1596] 켬 = 물 칸만
     available+=rec((cx+dx)+'_'+(cy+dy),now).s;
   }
   if (T1219_VERIFY) { _t1219Tick(); if (!Object.is(a1, available)) _t1219Bad('drawWholeStock', available, a1); } }
@@ -1739,6 +1766,7 @@ function drawStock(cx, cy, stock, now, onSave) {
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) {
     for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
       if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+      if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만 깎는다
       cells.push([cx + dx, cy + dy]);
     }
   }
@@ -1751,6 +1779,40 @@ function drawStock(cx, cy, stock, now, onSave) {
     const t = Math.min(r.s, left);
     if (t <= 0) continue;
     r.s -= t; r.t = now; left -= t; took += t;
+    delete r.fresh; fishCells.set(key, r);
+    if (onSave) onSave(key, r);
+  }
+  return took;
+}
+
+// ★[T1610 ⓒ] 원판(반경 `DRAW_R`)의 물 칸 재고 합(stock) — 일괄 어획이 낼 수 있는 상한. 칸 차례 · 물 술어는 `_stockRatioAt0` 그대로.
+function discStock(cx, cy, now) {
+  let sum = 0;
+  for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
+    if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+    if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;
+    sum += rec(cx + dx + '_' + (cy + dy), now).s;
+  }
+  return sum;
+}
+// ★[T1610 ⓒ] 원판의 물 칸에서 **재고 비례로** 뺀다 — 칸 i 가 내는 몫 = 뺄 양 × sᵢ / Σs(재고 많은 칸이 많이 · 빈 칸 0 · 어느 칸도 음수가 안 된다).
+//   뺄 양 > Σs 면 Σs 까지만(반환 = 실제로 뺀 양). 칸 차례(dy 바깥 · dx 안)가 정해져 있어 결정론이다.
+function drawProp(cx, cy, stock, now, onSave) {
+  if (!(stock > 0) || !Number.isFinite(stock)) return 0;
+  const cells = [];
+  let sum = 0;
+  for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
+    if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+    if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;
+    const key = cx + dx + '_' + (cy + dy), r = rec(key, now);
+    if (r.s > 0) { cells.push([key, r]); sum += r.s; }
+  }
+  if (!(sum > 0)) return 0;
+  const take = Math.min(stock, sum);
+  let took = 0;
+  for (const [key, r] of cells) {
+    const t = Math.min(r.s, take * r.s / sum);
+    r.s = Math.max(0, r.s - t); r.t = now; took += t;
     delete r.fresh; fishCells.set(key, r);
     if (onSave) onSave(key, r);
   }
@@ -1778,9 +1840,10 @@ function deficitStock() {
 //     · 마을 전체 결손(=econ 어장 상한 감소)은 **줄지 않는다** → NPC 어부는 여전히 같은 물을 쓴다
 //   총량이 줄어드는 유일한 길은 로지스틱 재생(r)뿐이고, 그건 정본 상수 그대로다.
 //   ⇒ `test-fishing ③` 이 "자리는 회복하는데 마을 결손 총합은 r 만큼만 준다"를 둘 다 assert 한다.
-function diffuse(dtDays, onSave) {
+function diffuse(dtDays, onSave, now) {
   if (!(dtDays > 0) || fishCells.size === 0) return { moved: 0, regen: 0 };
   const K = CFG.CELL_K;
+  const once = T1610_FISH_ONCE && Number.isFinite(now), dirty = once ? new Set() : null, t0 = once ? now - dtDays * DAY_MS : 0;   // ★[T1610 ⓐ] 켬만
   // ⓐ 확산 — 결손을 4이웃으로 번지게 한다(총합 보존).
   // ★★[2026-08-26 수리] **하위 걸음으로 쪼갠다.** 1차 판은 dt 를 통째로 한 번에 밀었는데,
   //   그러면 번짐이 흐른 시간이 아니라 **틱 주기**에 따라 달라진다(한 번 호출 = 격자 한 칸만 번진다).
@@ -1800,19 +1863,39 @@ function diffuse(dtDays, onSave) {
       if (d <= 1e-9) continue;
       const i = key.indexOf('_'); if (i < 0) continue;
       const x = +key.slice(0, i), y = +key.slice(i + 1);
+      if (_t1596Water !== null) {   // ★[T1596] 켬 = 물 이웃으로만(뭍 쪽 변은 벽 — 한 변의 몫 `d·share` 는 종전과 같다 · 총합 보존)
+        let nw = 0; const nb = [];
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (_t1596W(x + dx, y + dy)) { nb.push((x + dx) + '_' + (y + dy)); nw++; }
+        const outW = d * share * nw;
+        if (outW <= 1e-12) continue;
+        bump(key, -outW); moved += outW;
+        for (const k of nb) bump(k, outW / nw);
+        continue;
+      }
       const out = d * share * 4;
       if (out <= 1e-12) continue;
       bump(key, -out); moved += out;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) bump((x + dx) + '_' + (y + dy), out / 4);
     }
     for (const [key, dv] of delta) {
-      const r = fishCells.get(key) || { s: K, t: Date.now() };
+      const r = fishCells.get(key) || { s: K, t: once ? t0 : Date.now() };   // ★[T1610 ⓐ] 켬 = 새 칸은 흐른 날의 처음부터(ⓑ 가 한 번 재생)
       r.s = Math.max(0, Math.min(K, r.s - dv));
       fishCells.set(key, r);
+      if (once) dirty.add(key);
     }
   }
   // ⓑ 재생 — 정본 로지스틱. **여기서만** 총 결손이 줄어든다.
   let before = 0, after = 0;
+  if (once) {   // ★[T1610 ⓐ] `rec` 꼴 — 그 칸의 `t` 부터 지금까지 한 번 · 값이 번짐으로 바뀐 칸만 저장(재생만 바뀐 칸은 장부의 (s, t) 가 같은 값을 낸다)
+    for (const [key, r] of fishCells) {
+      before += Math.max(0, K - r.s);
+      const days = (now - r.t) / DAY_MS;
+      if (days > 0) { r.s = regen(r.s, days, K); r.t = now; }
+      after += Math.max(0, K - r.s);
+      if (onSave && dirty.has(key)) onSave(key, r);
+    }
+    return { moved: +moved.toFixed(6), regen: +(before - after).toFixed(6), saved: dirty.size };
+  }
   for (const [key, r] of fishCells) {
     before += Math.max(0, K - r.s);
     r.s = regen(r.s, dtDays, K);
@@ -2044,6 +2127,7 @@ function drawWholeFish(cx, cy, perStock, n, now, onSave) {
   if (!T1219_STEP_FAST || T1219_VERIFY) { const a1 = available; available = 0;
   for (let dy = -CFG.DRAW_R; dy <= CFG.DRAW_R; dy++) for (let dx = -CFG.DRAW_R; dx <= CFG.DRAW_R; dx++) {
     if (dx * dx + dy * dy > CFG.DRAW_R * CFG.DRAW_R) continue;
+    if (_t1596Water !== null && !_t1596W(cx + dx, cy + dy)) continue;   // ★[T1596] 켬 = 물 칸만
     available += rec((cx + dx) + '_' + (cy + dy), now).s;
   }
   if (T1219_VERIFY) { _t1219Tick(); if (!Object.is(a1, available)) _t1219Bad('drawWholeFish', available, a1); } }
@@ -2106,6 +2190,8 @@ function isFish(item) { return FISH_ITEMS.indexOf(item) >= 0; }
 
 module.exports = {
   CFG, fishCells, setDayMs, T593_SEA, T593_KG,
+  T1596_FISH_DAY, setWaterFn, _t1596W, t1596Stat: { ticks: 0, moved: 0, regen: 0, dtDays: 0 },
+  T1610_FISH_ONCE, T1610_FISH_R, discStock, drawProp, t1610Stat: { draws: 0, want: 0, took: 0, short: 0, saved: 0 },   // ★[T1610] 재생 한 번 · 재생률 팔 · 일괄 원판 깎기(계측은 호출자가 센다)   // ★[T1596] 물 칸 술어 · 존 틱 계측(존이 센다 · 켬만)
   SPECIES_BY_BIOME, ALL_SPECIES, FISH_ITEMS, speciesFor, isFish,
   spotAt, spotScore, _riverU, _lakeR, _seaSpot,
   regen, rec, stockRatioAt, drawStock, drawWholeStock, deficitStock, deficitBy, stockToEcon, diffuse,
