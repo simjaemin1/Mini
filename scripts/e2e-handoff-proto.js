@@ -306,7 +306,7 @@ async function runCase(tag, envOf, chromium, C, opt) {   // ★[T1092] opt = { r
     ok(rejoin === 0, 'ⓛ ★닛폰에 손님 열쇠로 다시 붙기 0(라이브 = 네 번)', `${rejoin}`);
     ok(q.freezeMs != null && q.freezeMs < 10000, 'ⓛ ★먹통(넘기 받은 때 → 닛폰 첫 틱) < 틱 감시 창 10초', `${q.freezeMs} ms · 길 ${SLOW_CARD} KB/s · 왕복 ${SLOW_RTT} ms`);
     ok((q.ext || []).some((e) => /permessage-deflate/.test(e)), 'ⓛ 받는 존 소켓이 압축을 협상했다(permessage-deflate)', JSON.stringify(q.ext || []));
-    ok(q.bigNoHead === 0 && (q.head >= 1 || q.hf >= 1), 'ⓛ 큰 welcome(64 KB 이상)은 늘 머리(welcome_head) 뒤 — ★[T1609] 켬 기본: 지형을 뺀(hfHit) welcome 은 작아 머리 없이 온다(자명 통과 금지 — 머리 하나 또는 지형 뺌 하나)', `머리 ${q.head} · 큰 welcome ${q.big} · 머리 없는 큰 것 ${q.bigNoHead} · 지형 뺌 ${q.hf}`);
+    ok(q.bigNoHead === 0 && q.hf >= 1, 'ⓛ 큰 welcome(64 KB 이상)은 늘 머리(welcome_head) 뒤 · ★[T1643] 켬 기본에서만 참인 것 — 지형을 뺀(hfHit) welcome 이 하나 이상(옛 코드 · 끔에선 지형 뺌 0 이라 빨강)', `머리 ${q.head} · 큰 welcome ${q.big} · 머리 없는 큰 것 ${q.bigNoHead} · 지형 뺌 ${q.hf}`);
     // ★[T1125 ⑥ ⑨ · PM 추신] 눈치 못 채는 넘기 — 승격 welcome 엔 지형 · 표 일곱이 없다(같은 소켓이 관측 welcome 으로 받았다 · 클라가 가진 서명) · 넘기 순간 그림 틀 · 멈춤 < 200 ms
     ok(q.welHt === false && q.welTb === false, 'ⓛ ★⑥ 승격 welcome 이 가볍다 — 지형 · 표 일곱 0(몸 · 짐 · 자리 · 시계만)', `${q.welKB} KB · 지형 ${q.welHt} · 표 ${q.welTb}`);
     ok(q.tickGapMax != null && q.tickGapMax < 200, 'ⓛ ★★⑨ 넘기 순간 화면의 세계가 멈춘 최대 < 200 ms — 받는 존 소켓 틱 이음 최대(관측 → 승격 · 넘기 앞 0.5초 → 승격 뒤 첫 틱 + 2초)', `${q.tickGapMax} ms`);
