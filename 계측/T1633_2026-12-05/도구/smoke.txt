@@ -1,0 +1,3 @@
+T1633 스모크 — 시드 42 · 켬 · 40날 · t1593 프로브(SMK_OLD) 대 t1633 프로브(SMK_NEW)
+날마다 pop · dead · iso · abandonedOther · trades · tradesOk · tradeAmt · empty · vp(마을별 인구) 40줄 전부 같음 (차이 0) · 끝 인구 1355 = 1355 · road 통계 같음(시간 칸 judgeCpu 등만 다름)
+새 칸이 채워짐: hs 끝 합 240 · sp(집터 찾기 안 siteProt) 합 78 · 전역 siteProt 79(1은 마을 미귀속 = 부팅 등) · 집터 찾기가 돈 횟수 sc 152 · 못 찾음 sf 0 · 길이 닫은 후보 scl 0 · 새 몸 수 합 949(이 스모크는 bn 을 출생 표지(_born)로만 세어 0 이었고, 그 뒤 새 객체 전부로 고침 — bn 은 새 econ 몸 수, 이민 구분 없음)
