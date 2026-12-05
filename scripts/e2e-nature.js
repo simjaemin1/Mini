@@ -232,6 +232,7 @@ function diffCountNoEnts(a, b, ents) {
       // ★★[T129] 높이 규격은 **성목에만** 건다. `kind=tree` 안에 이제 세 종류가 산다:
       //   성목(3~8m) · 묘목(0.4~1.6m) · 그루터기(0.3~1.2m). 셋에 한 자를 대면
       //   묘목이 "규격 미달 나무"로 빨개진다 — 자가 틀린 것이지 그림이 틀린 게 아니다.
+      if (/_r$/.test(k)) continue;   // [T1658] 열매만 투명 판(`over` 칸) — 열매 알파 상자에 맞춘 판이라 키가 나무 키가 아니다(짝 성목판이 이 자를 이미 선다 · 틀 맞춤은 test-leaf-fruit)
       const st = TSTAGE[k] || 'adult';
       const band = { adult: [3.0, 8.0], sapling: [0.4, 1.6], stump: [0.3, 1.2] }[st];
       if (!(a.m >= band[0] && a.m <= band[1])) badSize.push(`${k}=${a.m}m(${st} ${band[0]}~${band[1]})`);
