@@ -7645,6 +7645,8 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   t312DrawFishAt: (cx,cy,kg,now) => { const want=kg/(Fishing.T1218_FISH_CANON?Fishing.kgPerStock(isSeaTileLocal(cx*BUILDING_SIZE+BUILDING_SIZE/2,cy*BUILDING_SIZE+BUILDING_SIZE/2)?'sea':'fresh'):Fishing.CFG.KG_PER_STOCK);return Fishing.drawWholeStock(cx,cy,want,now,_fishSave)>=want-1e-12; },   // ★[T1218] 켬 = 그 물 종류의 kg   // T1180: 사람과 같은 어장·환산·저장 문
   t1610DiscStock: (cx, cy, now) => Fishing.discStock(cx, cy, now),   // ★[T1610 ⓒ] 일괄 어부가 던진 물의 원판 물 칸 재고(stock)
   t1610DrawProp: (cx, cy, stock, now) => Fishing.drawProp(cx, cy, stock, now, _fishSave),   // ★[T1610 ⓒ] 그 원판에서 재고 비례로 · 사람과 같은 장부 · 같은 저장 문
+  t1659KeysStock: (keys, now) => Fishing.keysStock(keys, now),   // ★[T1659] 일괄 어부가 하루에 다녀올 물의 한 띠(칸 열쇠 목록) 재고(stock)
+  t1659DrawKeys: (keys, stock, now) => Fishing.drawPropKeys(keys, stock, now, _fishSave),   // ★[T1659] 그 띠에서 재고 비례로 · 사람과 같은 장부 · 같은 저장 문
   t1217DrawFish: (cx, cy, perStock, n, now, kFn) => Fishing.drawBucketFish(cx, cy, perStock, n, now, kFn, _fishSave),   // ★[T1217 ②-b] 마을 어부(몸 · 일괄)의 마리 — 버킷 장부 · 같은 저장 문(온전한 마리 n 까지)
   t312FishTargetAt: (p,spot) => _t1294Cast(p,spot),   // ★[T1294 ⓑ] 같은 자리 · 같은 지형 세대면 지난 답(바이트 같음 · 켬 = 칸 열쇠)
   t312FishSpotAt: (x,y) => Fishing.spotAt(_terrain,ZONE_ID,x,y,_fishSea()),

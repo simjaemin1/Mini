@@ -475,6 +475,32 @@ function drawProp(cx, cy, stock, now, onSave) {
   return took;
 }
 
+// ★[T1659] 열쇠 목록판 — `discStock` · `drawProp` 와 같은 일을 원판 대신 **부르는 쪽이 준 칸 열쇠 목록**(`x + '_' + y`)에 한다(villages.js `_t1202FishBatch` 의
+//   `T1610_FISH_BATCH='reach'` 팔 — 어부가 하루에 다녀올 물 가운데 한 띠). 칸 차례 = 목록 차례(결정론) · 빈 칸(장부에 없음) = 가득 찬 재고 `CELL_K` · 같은 장부 · 같은 저장 문.
+//   물 술어(`_t1596W`)는 안 본다 — 목록은 부르는 쪽이 물 칸으로 지었다.
+function keysStock(keys, now) {
+  let sum = 0;
+  for (let i = 0; i < keys.length; i++) sum += _t1219RecS(keys[i], now);
+  return sum;
+}
+//   목록 칸에서 **재고 비례로** 뺀다(칸 i 몫 = 뺄 양 × sᵢ / Σs · `drawProp` 와 같은 식) · Σs 넘게는 못 뺀다 · 반환 = 실제로 뺀 재고.
+function drawPropKeys(keys, stock, now, onSave) {
+  if (!(stock > 0) || !Number.isFinite(stock)) return 0;
+  const cells = [];
+  let sum = 0;
+  for (let i = 0; i < keys.length; i++) { const key = keys[i], r = rec(key, now); if (r.s > 0) { cells.push([key, r]); sum += r.s; } }
+  if (!(sum > 0)) return 0;
+  const take = Math.min(stock, sum);
+  let took = 0;
+  for (const [key, r] of cells) {
+    const dt = Math.min(r.s, take * r.s / sum);
+    r.s = Math.max(0, r.s - dt); r.t = now; took += dt;
+    delete r.fresh; fishCells.set(key, r);
+    if (onSave) onSave(key, r);
+  }
+  return took;
+}
+
 // 이 셀 집합이 만땅 대비 얼마나 비었나 — **econ 어장 상한의 결손**(stock 단위).
 //   호출자(villages.js)가 `land.fishSustain = base − 결손×(L_FISHR/4)×FISH_ECON_PER_STOCK` 로 물린다.
 function deficitStock() {
@@ -847,7 +873,7 @@ function isFish(item) { return FISH_ITEMS.indexOf(item) >= 0; }
 module.exports = {
   CFG, fishCells, setDayMs, T593_SEA, T593_KG,
   T1596_FISH_DAY, setWaterFn, _t1596W, t1596Stat: { ticks: 0, moved: 0, regen: 0, dtDays: 0 },
-  T1610_FISH_ONCE, T1610_FISH_R, discStock, drawProp, t1610Stat: { draws: 0, want: 0, took: 0, short: 0, saved: 0 },   // ★[T1610] 재생 한 번 · 재생률 팔 · 일괄 원판 깎기(계측은 호출자가 센다)   // ★[T1596] 물 칸 술어 · 존 틱 계측(존이 센다 · 켬만)
+  T1610_FISH_ONCE, T1610_FISH_R, discStock, drawProp, keysStock, drawPropKeys, t1610Stat: { draws: 0, want: 0, took: 0, short: 0, saved: 0 },   // ★[T1610] 재생 한 번 · 재생률 팔 · 일괄 원판 깎기(계측은 호출자가 센다)   // ★[T1596] 물 칸 술어 · 존 틱 계측(존이 센다 · 켬만)
   SPECIES_BY_BIOME, ALL_SPECIES, FISH_ITEMS, speciesFor, isFish,
   spotAt, spotScore, _riverU, _lakeR, _seaSpot,
   regen, rec, stockRatioAt, drawStock, drawWholeStock, deficitStock, deficitBy, stockToEcon, diffuse,

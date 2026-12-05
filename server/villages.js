@@ -23195,6 +23195,154 @@ function _t1202Note(vil, k, u) { if (!(u > 0)) return; const B = vil._t1202Batch
 //     한 마리 kg 하나다(몸 갈래 `_t312Catch` → `t312DrawFishAt(kg)` 와 같은 길 · 새 수 0).
 const T1610_FISH_BATCH = process.env.T1610_FISH_BATCH === '1';
 const _t1610Stat = { casts: 0, short: 0, empty: 0, wantKg: 0, drawStock: 0, tookStock: 0 };
+// ★★[T1659 2026-12-05] 같은 손잡이 `T1610_FISH_BATCH` 의 팔 `'reach'`(끔 기본 · `'1'` = T1610 원판 그대로 · 끔 = 종전 글자 그대로) —
+//   **어부는 물가에 서서 하루에 다녀올 거리 안의 물 전체에서 잡는다**(★재민 판정 119 = 라 · 농사처럼 게임 축척 · 배 · 그물은 안 세운다 · 지시/지시_T1659.md).
+//   왜: T1654 표 — 원판(`DRAW_R` 29칸) 하나와 "0 이면 다음 물가" 계단으로는 고증 수 아래 어촌이 제 물의 대부분을 못 쓴다. 닿는 물 = 물가까지는 길로 걷고, 그 물가에 이어진 물 안에서는 곧게.
+//   켬(`reach`):
+//     ⓐ 마을마다 한 번(지형은 날마다 안 바뀐다 — `_t1202Shore` 와 같은 까닭) 닿는 물을 센다(`_t1659Reach` · 계측/T1659 `t1659-water.js` 정의 C 와 같은 식):
+//        마을 중심 칸(물이면 가장 가까운 뭍)에서 뭍 칸 위 최단 걸음(8방 · 대각 √2 · 대각은 두 L 길 중 하나라도 뭍이면 통과 — zone.js 걸음 규칙) D(s) →
+//        물 칸 w 의 거리 = min D(s) + |s − w|(s = w 와 같은 물덩이(4방)에 곁한 물가 뭍 칸 · 물 안 곧게). 물 술어 = 존의 `isWaterTileLocal` · 바다 = `isSeaTileLocal`.
+//        ⚠물 안 직선은 이웃 칸의 물가 점을 넘겨받아 퍼뜨린다(원점 전파 — 표의 전수 비교와 드물게 소수 칸 차이 · 하네스 ⓒ 가 작은 지도에서 전수와 견준다).
+//        끝 = 하루에 다녀올 거리(낮 `dayMs` × 걸음 `moveSpeed` ÷ 2 — 고른 수 아님). 띠 = 거리 칸 하나(⌊거리⌋) × 물 종류(바다 · 민물 — 재고 1 의 kg 가 다르다).
+//     ⓑ 어부마다(명부 차례 · 결정론) · 짐 한 번마다 하루 몫(kg)이 가장 큰 띠를 고른다(짐 하나가 한 번 다녀옴): 하루 몫 = 낮 ÷ (왕복 2·d/걸음 + 짐 한 번 낚는 시간) × 짐 kg ·
+//        짐 한 번 낚는 시간 = 짐 마리 × 입질 기댓값(`Fishing.villageWaitMs` — T1218 정본 · 그 띠 재고 비율에 비례하는 입질 · 새 율 0) · d = 그 띠 물 칸 거리의 평균.
+//        가까운 물이 얕아지면 먼 띠와 하루 몫이 같아지는 데까지 넓어진다(한계 같음 · 문턱 0 · 원판 `DRAW_R` · "0 이면 다음 물가" 계단은 이 팔에서 안 쓴다).
+//     ⓒ 짐 한 번의 마리 m = min(짐 · 남은 낮 · 수요 mD · 몫 mQ · 그 띠 재고) — 온전한 마리(종전 그대로) · 짐마다 왕복을 치른다(하루 몫 식과 같은 꼴 · 종전은 첫 짐 왕복이 공짜였다).
+//        m × 한 마리 kg ÷ 재고 1 의 kg 만큼을 그 띠의 물 칸에서 재고 비례로 뺀다(`t1659DrawKeys` → `fishing.drawPropKeys` · 사람과 같은 장부 · 같은 저장 문) ·
+//        뒤 어부는 앞 사람이 뺀 만큼 얕아진 띠로 센다. 곳간에 드는 것 = 뺀 것(kg 들어온 것 = kg 나간 것).
+//     ⓓ 장부(`fishCells` · 빈 칸 = 가득)가 10만 칸이어도 어부마다 다 훑지 않는다 — 가득 찬 재고로 친 하루 몫(위 끝)이 지금 가장 좋은 띠보다 작으면 그 띠는 안 읽는다 ·
+//        읽은 띠 합은 그 부름 안에서 기억하고 뺀 만큼 고친다.
+//   끔(손잡이 없음 · `'1'`): 아래 `T1659_REACH` 가 거짓 ⇒ 종전 줄 그대로(글자 · 값 · 바이트).
+//   단위: 거리 = 칸(32 px · 칸 = 250 m² · 한 변 15.81 m) · 걸음 = 코드 `moveSpeed`(px/초) · 시간 = 게임 ms · 재고 = 장부 단위(1 = 칸 하나 가득) · 하루 몫 = kg.
+//   새 수 0 — 끝(하루 왕복) · 띠(칸 하나) · 입질(T1218) · 짐(`CAP_KG`) · 낮(`dayPhaseRatio`) 다 있는 수에서 나온다.
+//   ⚠플레이어 몸 낚시(zone.js `tryFishCast` · `tryFishStrike` — 던진 칸 둘레 원판)는 이 팔이 안 바꾼다 — 어긋나는 자리는 보고/T1659 표(회부).
+const T1659_REACH = process.env.T1610_FISH_BATCH === 'reach';
+const _t1659Stat = { builds: 0, waterCells: 0, calls: 0, noReach: 0, scans: 0, cellsRead: 0, fishN: 0, unitsWant: 0, kgFish: 0, kg: 0, stock: 0, empty: 0, short: 0 };
+const _t1659Vil = Object.create(null);   // 마을 이름 → { days, fishN, kg, kgD(Σ kg × 거리 칸), farB(쓴 가장 먼 띠), roundMs, workMs } — 계측 전용
+const _t1659Cache = new WeakMap();       // 마을 → 닿는 물(띠 목록) — 지형은 안 바뀐다
+//   작은 힙(거리 · 칸 번호) — 계측 표 스크립트와 같은 차례(작은 거리 먼저)
+function _t1659Heap() {
+  let K = new Float64Array(1024), V = new Int32Array(1024), n = 0;
+  return {
+    get n() { return n; },
+    push(k, v) { if (n === K.length) { const K2 = new Float64Array(n * 2), V2 = new Int32Array(n * 2); K2.set(K); V2.set(V); K = K2; V = V2; }
+      let i = n++; while (i > 0) { const u = (i - 1) >> 1; if (K[u] <= k) break; K[i] = K[u]; V[i] = V[u]; i = u; } K[i] = k; V[i] = v; },
+    pop() { const k0 = K[0], v0 = V[0], k = K[--n], v = V[n]; let i = 0;
+      for (;;) { const a = 2 * i + 1, b = a + 1; let m = i, km = k; if (a < n && K[a] < km) { m = a; km = K[a]; } if (b < n && K[b] < km) { m = b; } if (m === i) break; K[i] = K[m]; V[i] = V[m]; i = m; }
+      K[i] = k; V[i] = v; this.k = k0; return v0; },
+    k: 0,
+  };
+}
+//   닿는 물 — 반환 { rMax(칸), groups: [{ b, sea, n, meanC, xy: Int32Array(칸 x, y …) }] (띠 차례: 가까운 띠 먼저 · 띠 안은 거리 차례) } · 못 세면 null
+function _t1659Reach(vil) {
+  const hit = _t1659Cache.get(vil); if (hit !== undefined) return hit;
+  const d = state.deps || {}, isW = d.isWaterTileLocal, isSea = typeof d.isSeaTileLocal === 'function' ? d.isSeaTileLocal : null;
+  const dayMs = _tripDayMs() * (d.dayPhaseRatio || 0), spd = d.moveSpeed || 0;
+  if (typeof isW !== 'function' || !(dayMs > 0) || !(spd > 0) || !Number.isFinite(vil.ccx) || !Number.isFinite(vil.ccy)) return null;
+  const rMax = dayMs / 1000 * spd / 2 / SZ;   // 칸 — 하루에 다녀올 거리(편도)
+  const RC = Math.ceil(rMax) + 1, N = 2 * RC + 1, x0 = Math.round(vil.ccx) - RC, y0 = Math.round(vil.ccy) - RC;
+  const kd = new Uint8Array(N * N);   // 0 모름 · 1 뭍 · 2 물(처음 물을 때 존 술어를 부른다)
+  const kindAt = (i, j) => { if (i < 0 || j < 0 || i >= N || j >= N) return 0; const p = j * N + i; let k = kd[p]; if (k === 0) k = kd[p] = isW((x0 + i) * SZ + SZ / 2, (y0 + j) * SZ + SZ / 2) ? 2 : 1; return k; };
+  const land = (i, j) => kindAt(i, j) === 1;
+  // 시작 칸 — 마을 중심 · 물이면 가장 가까운(직선) 뭍
+  let s0 = -1;
+  if (land(RC, RC)) s0 = RC * N + RC;
+  else { let best = Infinity, rStop = RC; for (let r = 1; r <= Math.min(RC, rStop); r++) for (let j = RC - r; j <= RC + r; j++) for (let i = RC - r; i <= RC + r; i++) {
+    if (Math.max(Math.abs(i - RC), Math.abs(j - RC)) !== r || !land(i, j)) continue; const dd = (i - RC) ** 2 + (j - RC) ** 2;
+    if (dd < best) { best = dd; s0 = j * N + i; rStop = Math.ceil(Math.sqrt(dd)); } } }
+  const out = { rMax, groups: [] };
+  if (s0 < 0) { _t1659Cache.set(vil, out); return out; }
+  // ① 뭍 걸음(Dijkstra · 8방 · √2 · 대각 L 규칙)
+  const D = new Float64Array(N * N).fill(Infinity), H = _t1659Heap(), settled = [];
+  const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+  D[s0] = 0; H.push(0, s0);
+  while (H.n) { const p = H.pop(), dp = H.k; if (dp > D[p]) continue; settled.push(p); const i = p % N, j = (p - i) / N;
+    for (const [dx, dy, w] of DIRS) { const a = i + dx, b = j + dy; if (!land(a, b)) continue; if (dx && dy && !land(i + dx, j) && !land(i, j + dy)) continue;
+      const nd = dp + w, q = b * N + a; if (nd <= rMax && nd < D[q]) { D[q] = nd; H.push(nd, q); } } }
+  // ② 물 안 곧게 — 물가 뭍 칸 s 에서 곁 물 칸으로 씨를 뿌리고(거리 D(s) + 1) · 물 칸 4방으로 그 물가 점을 넘겨 |s − w| 를 다시 잰다(같은 물덩이 안에서만 퍼진다)
+  const C = new Float64Array(N * N).fill(Infinity), src = new Int32Array(N * N).fill(-1), N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const p of settled) { const i = p % N, j = (p - i) / N, c = D[p] + 1; if (c > rMax) continue;
+    for (const [dx, dy] of N4) { const a = i + dx, b = j + dy; if (kindAt(a, b) !== 2) continue; const q = b * N + a; if (c < C[q]) { C[q] = c; src[q] = p; H.push(c, q); } } }
+  const wl = [];
+  while (H.n) { const q = H.pop(), cq = H.k; if (cq > C[q]) continue; wl.push(q); const i = q % N, j = (q - i) / N, s = src[q], si = s % N, sj = (s - si) / N;
+    for (const [dx, dy] of DIRS) { const a = i + dx, b = j + dy; if (kindAt(a, b) !== 2) continue; if (dx && dy && kindAt(i + dx, j) !== 2 && kindAt(i, j + dy) !== 2) continue;   // 대각은 L 길 한 칸이 물일 때만(같은 4방 물덩이)
+      const r = b * N + a, c = D[s] + Math.hypot(a - si, b - sj);
+      if (c <= rMax && c < C[r]) { C[r] = c; src[r] = s; H.push(c, r); } } }
+  // ③ 띠(⌊거리⌋ × 바다/민물) — 꺼낸 차례가 거리 차례다
+  const gm = new Map();
+  for (const q of wl) { const i = q % N, j = (q - i) / N, cx = x0 + i, cy = y0 + j, b = Math.floor(C[q]);
+    const sea = isSea && isSea(cx * SZ + SZ / 2, cy * SZ + SZ / 2) ? 1 : 0, key = b * 2 + sea;
+    let g = gm.get(key); if (!g) gm.set(key, g = { b, sea, n: 0, sumC: 0, xy: [] }); g.n++; g.sumC += C[q]; g.xy.push(cx, cy); }
+  out.groups = [...gm.values()].sort((p, q) => p.b - q.b || p.sea - q.sea).map((g) => ({ b: g.b, sea: g.sea, n: g.n, meanC: g.sumC / g.n, xy: Int32Array.from(g.xy), keys: null }));
+  _t1659Stat.builds++; _t1659Stat.waterCells += wl.length;
+  _t1659Cache.set(vil, out);
+  return out;
+}
+function _t1659Keys(g) { if (!g.keys) { const a = new Array(g.n); for (let i = 0; i < g.n; i++) a[i] = g.xy[2 * i] + '_' + g.xy[2 * i + 1]; g.keys = a; } return g.keys; }
+//   한 띠의 하루 몫(kg) — 낮 ÷ (왕복 + 짐 한 번 낚는 시간) × 짐 kg (머리 ⓑ)
+function _t1659Rate(F, I, s01, dayMs, hourMs) { const ew = F.villageWaitMs(I.spot, s01, I.kgF, hourMs); return ew > 0 ? dayMs / (I.round + I.load * ew) * I.load * I.kgF : 0; }
+//   팔 `reach` 의 어부들 하루(머리 ⓑ ⓒ ⓓ) — `_t1202FishBatch` 가 명부 · 낮 · 걸음 · 짐을 다 갖춘 뒤 부른다
+function _t1659Batch(vil, day, R, E, v, F, K, FG, dayMs, spd, cap) {
+  const d = state.deps, RS = _t1659Reach(vil);
+  _t1659Stat.calls++;
+  if (!RS || !RS.groups.length || !(cap > 0) || typeof d.t1659KeysStock !== 'function' || typeof d.t1659DrawKeys !== 'function') { _t1659Stat.noReach++; return 0; }
+  const G = RS.groups, nG = G.length, hourMs = _t1217Clock().hourMs, nowF = Date.now(), Kc = (F.CFG && F.CFG.CELL_K) || 1, _RP = _regionMod();
+  const h = _pidHash(vil.name + '#fisher#reach');
+  // 띠마다 그날 한 번: 그 띠 맨 앞(가장 가까운) 칸의 종 · 한 마리 kg · 짐 마리 · 왕복 · 재고 1 의 kg · 자리 — 종 고르기는 일괄 종전 꼴(그 칸 · 그날 · 씨)
+  const info = new Array(nG), ub = new Float64Array(nG), sums = new Float64Array(nG).fill(NaN), dead = new Uint8Array(nG);
+  for (let gi = 0; gi < nG; gi++) {
+    const g = G[gi], cx = g.xy[0], cy = g.xy[1];
+    const _ch = (_RP && _RP.on()) ? (ids, u) => _RP.chooseSpecies('fishFresh', state.zoneId, cx * SZ + SZ / 2, cy * SZ + SZ / 2, u, null, ids) : undefined;
+    const _sea = _t593SeaBank(cx, cy);
+    const _sp = _sea ? _seaTbl().pick(_seaTbl().areaAt(state.zoneId, cx * SZ + SZ / 2, cy * SZ + SZ / 2), _sea, day, h ^ cx ^ Math.imul(cy, 0x85ebca6b))
+      : _fresh().pick(_t312Water(vil), day, h ^ cx ^ Math.imul(cy, 0x85ebca6b), _ch, state.zoneId);
+    const kgF = _sp ? ((FG.ON ? FG.bodyKg(_sp.id, _sp.kg) : 0) || _sp.kg || 0) : 0, units = _sp ? _t1128HandUnits(K, _sp.id, kgF) : 0;
+    if (!(kgF > 0) || !(units > 0)) { dead[gi] = 1; continue; }
+    const I = info[gi] = { cx, cy, kgF, units, load: Math.max(1, Math.floor(cap / kgF)), round: 2 * g.meanC * SZ / spd * 1000, kps: _t1218Kps(F, cx, cy), spot: _t677Spot(F, cx, cy) };
+    ub[gi] = _t1659Rate(F, I, 1, dayMs, hourMs);   // 가득 찬 물로 친 하루 몫 — 위 끝(입질은 재고에 단조)
+  }
+  const order = Array.from({ length: nG }, (_, i) => i).sort((a, b) => ub[b] - ub[a] || a - b);
+  const stockOf = (gi) => { if (sums[gi] !== sums[gi]) { const g = G[gi]; sums[gi] = d.t1659KeysStock(_t1659Keys(g), nowF); _t1659Stat.scans++; _t1659Stat.cellsRead += g.n; } return sums[gi]; };
+  const VS = _t1659Vil[vil.name] || (_t1659Vil[vil.name] = { days: 0, fishN: 0, kg: 0, kgD: 0, farB: 0, roundMs: 0, workMs: 0 });
+  VS.days++;
+  let got = 0, stop = false;
+  for (let r = 0; r < R.n && !stop; r++) {
+    //   한 사람의 낮 = 짐 한 번씩 — 짐마다 그때 하루 몫이 가장 큰 띠로 가서(왕복) 짐을 채워 온다 · 앞 짐 · 앞 사람이 뺀 만큼 얕아진 띠로 다시 센다(한계 같음이 짐 하나 알갱이로 선다)
+    let t = 0;
+    for (;;) {
+      let best = -1, bestRate = 0, bestS = 0;
+      for (const gi of order) { if (!(ub[gi] > bestRate)) break; if (dead[gi]) continue; const s01 = stockOf(gi) / (G[gi].n * Kc); if (!(s01 > 0)) continue;
+        const rt = _t1659Rate(F, info[gi], s01, dayMs, hourMs); if (rt > bestRate) { bestRate = rt; best = gi; bestS = s01; } }
+      if (best < 0) { _t1659Stat.empty++; stop = true; break; }   // 닿는 물이 다 비었다 — 나머지 일꾼도 못 낚는다
+      const I = info[best], ew = F.villageWaitMs(I.spot, bestS, I.kgF, hourMs);
+      //   ⓐ 시간 — 이 짐의 왕복 + 짐 마리만큼 입질 기댓값(하루 몫 식과 같은 꼴) · 남은 낮 안에서
+      const mT = ew > 0 && t + I.round + ew <= dayMs ? Math.min(I.load, Math.floor((dayMs - t - I.round) / ew + 1e-9)) : 0;
+      if (!(mT > 0)) break;   // 남은 낮으로는 한 마리도 못 낚아 온다 — 이 사람의 하루 끝
+      //   ⓑ 그날 수요 · ⓒ 마을 총 낚시 몫(종전 그대로) · ⓓ 그 띠 재고
+      const left = _bodyFirstOn('fisher') ? _bodyFirstLeft(vil, 'fisher') : E.fishDemandLeft(v), B = _t312Day(vil, day), qLeft = B.per * Math.max(0, v._t312Cells || 0) - B.took;
+      const mD = left === Infinity ? mT : Math.floor((left + 1e-9) / I.units), mQ = Math.floor((qLeft + 1e-9) / I.units);
+      let m = Math.min(mD, mQ, mT);   // (차례만 다르다 — T1202 하네스 미끼 자리가 종전 일괄 한 곳이게)
+      if (!(m > 0)) { if (mD <= 0) _t1202Stat.fishDemand++; else if (mQ <= 0) _t1202Stat.fishQuota++; stop = true; break; }   // 그날 몫이 찼다 — 나머지 일꾼도 쉰다
+      const mS = Math.floor((sums[best] * I.kps + 1e-9) / I.kgF);
+      if (mS < m) { _t1659Stat.short++; m = mS; }
+      if (!(m > 0)) { dead[best] = 1; continue; }   // 한 마리 몫도 안 남은 띠 — 다시 고른다(시간은 안 썼다)
+      const c = _t312Take(vil, day, I.cx + ',' + I.cy, m * I.units);
+      if (!(c > 0)) { _t1202Stat.fishQuota++; stop = true; break; }
+      const took = d.t1659DrawKeys(_t1659Keys(G[best]), m * I.kgF / I.kps, nowF);
+      sums[best] = Math.max(0, sums[best] - took);
+      const tm = I.round + m * ew;
+      t += tm;
+      _t1659Stat.fishN += m; _t1659Stat.unitsWant += m * I.units; _t1659Stat.kgFish += m * I.kgF; _t1659Stat.kg += took * I.kps; _t1659Stat.stock += took;
+      VS.fishN += m; VS.kg += took * I.kps; VS.kgD += took * I.kps * G[best].meanC; if (G[best].b > VS.farB) VS.farB = G[best].b; VS.roundMs += I.round; VS.workMs += tm;
+      const g = E.fishToGranary(v, m * I.units) || 0;
+      if (g > 0) { got += g; _t1202Stat.fishN += m; vil._t312Deliv = +((vil._t312Deliv || 0) + g).toFixed(6); }
+      if (m < Math.min(mT, mD, mQ)) continue;   // 띠가 비어 짐을 덜 채웠다 — 남은 낮으로 다음 짐
+      if (m < mT) { stop = true; break; }        // 수요 · 몫이 찼다 — 나머지 일꾼도 쉰다
+    }
+  }
+  _t1202Note(vil, 'fish', got);
+  return got;
+}
 function _t1202FishBatch(vil, day) {
   const E = _lifeEcon(), v = vil && vil.econ;
   if (!T1202_BATCH || !v || !E.T312_FISH_ACT || !E.productionFormulaOff(v, 'fisher')) return 0;
@@ -23212,6 +23360,7 @@ function _t1202FishBatch(vil, day) {
   const isW = state.deps && state.deps.isWaterTileLocal;
   if (!(dayMs > 0) || !(waitMs > 0) || !(spd > 0) || typeof isW !== 'function') return 0;
   const FG = require('./fish-goods'), cx0 = vil.ccx * SZ + SZ / 2, cy0 = vil.ccy * SZ + SZ / 2, _RP = _regionMod();
+  if (T1659_REACH) return _t1659Batch(vil, day, R, E, v, F, K, FG, dayMs, spd, cap);   // ★[T1659] 팔 `reach` — 하루에 다녀올 물 전체(위 머리말) · 끔 = 아래 종전 줄
   let got = 0, si = 0;
   //   한 사람의 하루 = 한 물가 · 그날 · 그 칸의 한 종(T1144 몸도 같은 칸 · 같은 날이면 지난 종을 다시 쓴다) · 몇 마리는 시간 · 짐 · 몫 · 수요의 최솟값.
   for (let r = 0; r < R.n; r++) {
@@ -26176,7 +26325,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1408_HARV_AXIS, T1408_SEED_NEXT, t1408Stat: () => JSON.parse(JSON.stringify(_t1408Stat)), _t1408Probe: { next: (vil) => { _t1374Next(vil); return vil && vil.econ ? vil.econ._t1374Next : null; }, seed: (vil, id) => _t1408SeedNext(vil, id) }, T1331_BEAST_BODY, T1359_HUNT_BODY, T1393_HUNT_CHASE, t1393On: () => _t1393On(), T1388_FARMER_CELLS, T1388_FIELD_SHARE, t1388Target: (vil) => _t1388Target(vil, vil.econ), t1331Stat, _t1331Probe: { w: () => _t1331W, day: (vil, day) => _t1331DaySteps(vil, day), save: () => _t1331Save(), boot: () => _t1331Boot(), reset: () => { _t1331W = null; for (const k of Object.keys(_t1331Stat)) _t1331Stat[k] = typeof _t1331Stat[k] === 'number' ? 0 : ''; } },   // ★[T1331] 짐승 몸(하네스 `test-t1331-beast-body` · 탐침 · 내보내기만)
   gameRichAt, gameRichSize, huntKillAt, huntTake, huntTakeAt, huntHunters, huntVisLeft, _t158, huntDeforest, _t1195HuntIn, t1195Stat: () => JSON.parse(JSON.stringify(_t1195Stat)), t1416Foot, _t1416Deliver, T1416_CARRY_HOME, t1416Stat: () => JSON.parse(JSON.stringify(Object.assign({ on: T1416_CARRY_HOME }, _t1416Stat))),   // ★[T1416] 짐승 걸음 막는 집채 칸 · 사냥꾼 손 넣기 · 셈
   t1225Stat, t1225Keep, t1225SiteTable, _t1225Probe: { shared: _t1217Shared, rho: (vil, day) => _t1225Rho(vil, day), share: (F, cx, cy, vil) => _t1225Share(F, cx, cy, vil), get mode() { return T1225_MODE; } },   // ★[T1225] 물속 자본(계측 · 하네스)
-  t1202Stat: () => JSON.parse(JSON.stringify(_t1202Stat)), t1610Stat: () => Object.assign({ on: T1610_FISH_BATCH }, _t1610Stat), t1528Src: () => _t1528Src, _bodyFirstOn, _bodyFirstLeft, _bodyFirstOffer, _BODY_FIRST_GATE, _t1202Roster, _t1202ClockShort, _t1202FishBatch, t1217Stat: () => JSON.parse(JSON.stringify(Object.assign({}, _t1217Stat, { samples: _t1217Samp }))), _t1217FishDay, _t1217Day, _t1217HourFish, _t1217BodyKeep, _t1217Clock, _t1217BucketK, _t1217On, t1217SharedTable, t1266Stat, _t1266Keep, _t1271Day, _t1271OreCells, _t1277OreSlots, MINE_TEAM, t1271Stat, _t1217Choose, _t1218Kps, _t1218HourExpect, _t1218BodyWait, _t1053Deforest, _t1053Developed, t1053Stat: () => Object.assign({}, _t1053Stat), get T1053_DEFOREST_GAME() { return T1053_DEFOREST_GAME; }, L_DEFOREST_H, L_DEFOREST_GRAN, _gameKey, _cellOfPx, _bandMinCells, _bandFloorFill, _t146Band, _t146BandAll, _t146BuildMs, _huntBandBuild, _lifeGameDay,
+  t1202Stat: () => JSON.parse(JSON.stringify(_t1202Stat)), t1610Stat: () => Object.assign({ on: T1610_FISH_BATCH }, _t1610Stat), t1659Stat: () => Object.assign({ on: T1659_REACH, vil: JSON.parse(JSON.stringify(_t1659Vil)) }, _t1659Stat), _t1659Reach, _t1659Rate, t1528Src: () => _t1528Src, _bodyFirstOn, _bodyFirstLeft, _bodyFirstOffer, _BODY_FIRST_GATE, _t1202Roster, _t1202ClockShort, _t1202FishBatch, t1217Stat: () => JSON.parse(JSON.stringify(Object.assign({}, _t1217Stat, { samples: _t1217Samp }))), _t1217FishDay, _t1217Day, _t1217HourFish, _t1217BodyKeep, _t1217Clock, _t1217BucketK, _t1217On, t1217SharedTable, t1266Stat, _t1266Keep, _t1271Day, _t1271OreCells, _t1277OreSlots, MINE_TEAM, t1271Stat, _t1217Choose, _t1218Kps, _t1218HourExpect, _t1218BodyWait, _t1053Deforest, _t1053Developed, t1053Stat: () => Object.assign({}, _t1053Stat), get T1053_DEFOREST_GAME() { return T1053_DEFOREST_GAME; }, L_DEFOREST_H, L_DEFOREST_GRAN, _gameKey, _cellOfPx, _bandMinCells, _bandFloorFill, _t146Band, _t146BandAll, _t146BuildMs, _huntBandBuild, _lifeGameDay,
   L_GAMEMAX, L_GAMER, L_HUNT, L_GAMEHALF, _t146,
   // ★[T119] 구조 사건 접점 — `zone.js` 가 살아난 그 순간에 한 줄 남긴다(완공 `noteVillageBuilt` 와 같은 자리)
   noteRescue,
