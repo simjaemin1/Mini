@@ -5,12 +5,19 @@
 //   ⓐ 강도 → mm : mm = v · K[m],  K[m] = 2·R[m] / (N[m] · p[m])  (v 가 0..p 고르게 ⇒ 오는 날 평균 = R/N · 기상청 부여 평년 R · N)
 //   ⓑ 깊이 cm = SWE mm / (ρ/ρw) / 10 · ρ = 100 kg/m³ ⇒ 1 mm = 1 cm · 녹음 M = DDF · max(0, Ta − 0) · DDF = 2.74 mm/℃·일 · Ta = 정오·자정 평균
 //   ⓒ 덮인 몫 f = tanh(d / (2.5 · z0)) (Yang 1997 · Niu–Yang 2007 식 3 = 식 4 의 ρ = ρnew) · z0 = h / 10
+// ★[덧붙임 하나 · 기온 읽는 법] T1648_TEMP=curve(기본) — 하루를 NSUB 칸으로 나눠 날씨 정본 tempAtT(분수 날)의 굽이를 읽는다:
+//   눈 몫 fs = 칸마다 p(snow) = 1 / (1 + e^(α + β·T)) 의 평균 · α = −1.54 · β = 1.24
+//     (Jennings et al. 2018 Nat. Commun. 9:1148 식 2 · Supplementary Table 2 "Univariate −1.54 (0.06) 1.24 (0.04)" — 그 출처의 수 그대로)
+//     강수가 낮인지 밤인지 정본이 모른다(precipAt 은 하루 값) ⇒ 하루 굽이 전체에 고르게.
+//   녹음 = DDF · Σ max(0, T_k) / NSUB (그날 0 ℃ 위였던 시간의 도일 — NEH 630 ch.11 "diurnal variation … time step less than a day").
+//   T1648_TEMP=old — 할 일 1 의 첫 표(밤 < 0 ⇒ 다 눈 · 녹음은 정오·자정 평균) 그대로.
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const fs = require('fs'), path = require('path');
 const R = (p) => path.join(__dirname, '..', p);
 const SEED = +(process.argv[2] || 1020);
 const OUT = process.argv[3] || R('계측/T1648_2026-12-05');
+const SFX = (process.env.T1648_TEMP || 'curve') === 'old' ? '' : '-기온';   // 첫 표 파일은 그대로 두고 새 표는 -기온 으로
 fs.mkdirSync(OUT, { recursive: true });
 
 function loadWeather(seed) {   // t1614-snow-count 와 같은 문법
@@ -36,6 +43,15 @@ const SURF = [
   { k: 'rock',   n: '바위',     h: 30, src: '가정 — 바위 높낮이 30 cm' },
   { k: 'tgrass', n: '긴 풀',    h: 50, src: 'Oke 작물 z0 5 cm ⇒ h 50 cm' },
 ];
+const TEMP = process.env.T1648_TEMP || 'curve';
+const NSUB = 48;                                  // 하루 칸 수(30분) — 굽이를 더하는 눈금일 뿐 새 물리 수 아님
+const JEN = { a: -1.54, b: 1.24 };               // Jennings 2018 Supp. Table 2 univariate
+const pSnow = (T) => 1 / (1 + Math.exp(JEN.a + JEN.b * T));
+function dayCurve(W, d) {                         // 그날 [d, d+1) 굽이 — 눈 몫 · 0 ℃ 위 도일
+  let fs = 0, dd = 0;
+  for (let k = 0; k < NSUB; k++) { const T = W.tempAtT(d + (k + 0.5) / NSUB, 0); fs += pSnow(T); dd += Math.max(0, T); }
+  return { fs: fs / NSUB, dd: dd / NSUB };
+}
 const cover = (dCm, hCm) => (dCm > 0 ? Math.tanh(dCm / (2.5 * hCm / 10)) : 0);
 
 function run(zone) {
@@ -44,26 +60,30 @@ function run(zone) {
   const Snow = require(R('server/snow.js')).make(W);
   const Crops = require(R('server/crops.js'));
   const N = 3 * 365, rows = [];
-  let swe = 0;   // 날 d 내내 보이는 물 mm(S(0)=0 · 결산 순서는 snow.js 그대로: 낮이 녹이고 밤이 쌓는다)
+  let swe = 0, lastAcc = 0;   // lastAcc = 앞 날 결산에 새로 온 눈 물 mm(= 갓 눈 cm · 밀도 100) — 기상청 '신적설'과 같은 뜻   // 날 d 내내 보이는 물 mm(S(0)=0 · 결산 순서는 snow.js 그대로: 낮이 녹이고 밤이 쌓는다)
   for (let d = 0; d <= N; d++) {
     if (d >= 1) {
       const m = Crops.monthOf(d), cur = Snow.snowAt(d), dep = swe * (1000 / RHO_NEW) / 10;
-      const r = { d, y: Math.floor((d - 1) / 365), m, cur, swe: +swe.toFixed(2), cm: +dep.toFixed(2) };
+      const r = { d, y: Math.floor((d - 1) / 365), m, cur, swe: +swe.toFixed(2), cm: +dep.toFixed(2), newcm: +(lastAcc * (1000 / RHO_NEW) / 10).toFixed(2) };
       for (const s of SURF) r[s.k] = +cover(dep, s.h).toFixed(3);
       rows.push(r);
     }
     // 결산 d → d+1
-    const tD = W.tempAt(d, false, 0), tN = W.tempAt(d, true, 0);
-    const Ta = (tD + tN) / 2;
-    const melt = DDF * Math.max(0, Ta);
     const v = W.precipAt(d), m = Crops.monthOf(d);
-    let acc = 0;
-    const tPh = process.env.T1648_PHASE === "mean" ? Ta : tN;   // 민감도만 — 기본은 snow.js 그대로(밤 기온)
-    if (v > 0 && tPh < 0 && m >= 1 && m <= 12) {
-      const i = m - 1, p = W.precipPOfMonth(m);
-      acc = v * 2 * (PRECIP_MM[i] / W.PRECIP_DAYS[i]) / p;
+    let acc = 0, melt;
+    const mmOf = () => { const i = m - 1, p = W.precipPOfMonth(m); return v * 2 * (PRECIP_MM[i] / W.PRECIP_DAYS[i]) / p; };
+    if (TEMP === 'old') {
+      const tD = W.tempAt(d, false, 0), tN = W.tempAt(d, true, 0);
+      const Ta = (tD + tN) / 2;
+      melt = DDF * Math.max(0, Ta);
+      const tPh = process.env.T1648_PHASE === "mean" ? Ta : tN;   // 민감도만 — 기본은 snow.js 그대로(밤 기온)
+      if (v > 0 && tPh < 0 && m >= 1 && m <= 12) acc = mmOf();
+    } else {
+      const c = dayCurve(W, d);
+      melt = DDF * c.dd;
+      if (v > 0 && m >= 1 && m <= 12) acc = c.fs * mmOf();
     }
-    swe = Math.max(0, swe - melt) + acc;
+    swe = Math.max(0, swe - melt) + acc; lastAcc = acc;
   }
   return rows;
 }
@@ -81,19 +101,20 @@ const K = PRECIP_MM.map((mm, i) => {
   const W = loadWeather(SEED); const p = W.precipPOfMonth(i + 1);
   return { m: i + 1, R: mm, N: W.PRECIP_DAYS[i], p: +p.toFixed(4), perWet: +(mm / W.PRECIP_DAYS[i]).toFixed(2), K: +(2 * (mm / W.PRECIP_DAYS[i]) / p).toFixed(1), max: +(2 * mm / W.PRECIP_DAYS[i]).toFixed(1) };
 });
-const res = { seed: SEED, RHO_NEW, DDF, DDF_RANGE, SURF, K, zones: {} };
+const res = { seed: SEED, TEMP, JEN, NSUB, RHO_NEW, DDF, DDF_RANGE, SURF, K, zones: {} };
 for (const z of ['hanbando', 'nippon']) {
   const rows = run(z);
-  const curS = stats(rows, (r) => r.cur > 0), newS = stats(rows, (r) => r.cm > 0), newY = stats(rows, (r) => r.yard >= 0.5);
+  const curS = stats(rows, (r) => r.cur > 0), newS = stats(rows, (r) => r.cm > 0), newY = stats(rows, (r) => r.yard >= 0.5), new1 = stats(rows, (r) => r.cm >= 1), cm01 = stats(rows, (r) => r.cm >= 0.1), fresh01 = stats(rows, (r) => r.newcm >= 0.1);
+  const freshMax = [0, 1, 2].map((y) => Math.max(...rows.filter((r) => r.y === y).map((r) => r.newcm)));
   const deep = [0, 1, 2].map((y) => rows.filter((r) => r.y === y).reduce((a, r) => (r.cm > a.cm ? r : a)));
   const curMax = [0, 1, 2].map((y) => rows.filter((r) => r.y === y).reduce((a, r) => (r.cur > a.cur ? r : a)));
-  res.zones[z] = { curS, newS, newYardHalf: newY, deep, curMax };
-  fs.writeFileSync(path.join(OUT, `날마다-${z}.json`), JSON.stringify({ cols: Object.keys(rows[0]), rows: rows.filter((r) => r.cur > 0 || r.cm > 0).map((r) => Object.values(r)) }));
+  res.zones[z] = { curS, newS, newYardHalf: newY, newCm1: new1, newCm01: cm01, fresh01, freshMax, deep, curMax };
+  fs.writeFileSync(path.join(OUT, `날마다-${z}${SFX}.json`), JSON.stringify({ cols: Object.keys(rows[0]), rows: rows.filter((r) => r.cur > 0 || r.cm > 0).map((r) => Object.values(r)) }));
 }
-fs.writeFileSync(path.join(OUT, '표-먼저.json'), JSON.stringify(res, null, 1));
+fs.writeFileSync(path.join(OUT, `표-먼저${SFX}.json`), JSON.stringify(res, null, 1));
 for (const z of Object.keys(res.zones)) {
   const Z = res.zones[z];
-  console.log(z, 'cur', JSON.stringify(Z.curS), 'new', JSON.stringify(Z.newS), 'yard≥.5', JSON.stringify(Z.newYardHalf));
+  console.log(z, 'cur', JSON.stringify(Z.curS), 'new', JSON.stringify(Z.newS), 'yard≥.5', JSON.stringify(Z.newYardHalf), '≥1cm', JSON.stringify(Z.newCm1), '≥0.1cm', JSON.stringify(Z.newCm01), '신적설≥0.1', JSON.stringify(Z.fresh01), '신적설최대', JSON.stringify(Z.freshMax));
   console.log('  deep', Z.deep.map((r) => `${r.d}:${r.cm}cm swe${r.swe} yard${r.yard} sg${r.sgrass} th${r.thatch} tg${r.tgrass} cur${r.cur}`).join(' | '));
   console.log('  curMax', Z.curMax.map((r) => `${r.d}:${r.cur}→${r.cm}cm`).join(' | '));
 }
