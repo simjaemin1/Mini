@@ -16,7 +16,7 @@ let onbInfo = null;             // /startinfo 응답
 let onbState = null;            // 서버가 준 대본 상태
 let onbQuest = null;            // 첫 의뢰(서버가 고른 것)
 let onbDayText = '';            // HUD 하루 정산 한 줄
-let onbGreeted = false;         // 촌장 첫 조우를 이미 청했나
+let onbGreeted = null;          // 촌장 첫 조우를 청한 소켓(★[T1643] 그 소켓에 보냈나 — 새 소켓이면 다시)
 let onbArrived = false;         // 도착 카메라(바라보는 방향)를 이미 맞췄나
 let onbLastDay = -1;
 let onbTimer = null;
@@ -289,7 +289,9 @@ function onbTick() {
     if (!onbState) { sendPrimary({ type: 'onboarding_state' }); }
     // 첫 조우 — 마을 목소리가 닿는 거리에 들어오면 촌장이 **먼저** 말을 건다(§9.4).
     const nearVid = window.__evNearVid;
-    if (!onbGreeted && nearVid != null) { onbGreeted = true; sendPrimary({ type: 'onboarding_greet', vid: nearVid }); }
+    //   ★[T1643] 청한 표시는 '그 소켓에 실제로 보냈다'로 — 소켓이 안 열렸거나(sendPrimary 가 말없이 버림) 답이 오기 전에 끊겨 새 소켓이 서면 받을 때까지 한 번 더 청한다(전엔 한 번 청하고 영영 안 청했다 · 판 T1643 강제 차례 라).
+    const _onbWs = conns.get(primaryZoneId) && conns.get(primaryZoneId).ws;
+    if (!onbGreetGot && nearVid != null && _onbWs && _onbWs.readyState === 1 && onbGreeted !== _onbWs) { onbGreeted = _onbWs; sendPrimary({ type: 'onboarding_greet', vid: nearVid }); }
     // 하루 마감 — 게임일이 바뀌면 한 줄 정산(새 패널 금지 · HUD 한 줄).
     const day = window.__evGameDay | 0;
     if (day && day !== onbLastDay) { onbLastDay = day; sendPrimary({ type: 'onboarding_day' }); }
@@ -967,7 +969,7 @@ function onbNextRender() {
 function onbHooks() {
   window.__onbInfo = () => (onbInfo ? JSON.parse(JSON.stringify(onbInfo)) : null);
   window.__onbGet = () => ({ startVid: onbStartVid, selVid: onbSelVid, state: onbState, quest: onbQuest,
-    dayText: onbDayText, greeted: onbGreeted, arrived: onbArrived,
+    dayText: onbDayText, greeted: !!onbGreeted, arrived: onbArrived,
     facing: { x: myFacingVx, y: myFacingVy } });
   window.__onbPick = (vid) => { onbSelect(vid); return onbStartVid; };
   window.__onbAny = () => { const a = document.getElementById('onbAny'); if (a) a.click(); return onbStartVid; };
