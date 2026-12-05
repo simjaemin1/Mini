@@ -20,7 +20,7 @@ const BAITS = {
 };
 
 let pass = 0, fail = 0; const failed = [];
-function T(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; failed.push(name); console.log('  ✗ ' + name + '  ' + (e && e.message || e).split('\n')[0]); } }
+function t(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; failed.push(name); console.log('  ✗ ' + name + '  ' + String(e && e.message || e).replace(/\n[^]*/, "")); } }
 
 function slice(src, a, b) { const i = src.indexOf(a); if (i < 0) throw new Error('자리 없음: ' + a.slice(0, 40)); const j = src.indexOf(b, i); if (j < 0) throw new Error('끝 없음: ' + b.slice(0, 40)); return src.slice(i, j); }
 
@@ -71,10 +71,10 @@ const dbKey = (W) => JSON.stringify([...W.rows].sort());
 
 function suite(src, tag) {
   console.log(`— ${tag}`);
-  T('ⓐ 메모리 무변 — 종전 문 ↔ 새 문 장부 같음(시드 셋 · 틱 100)', () => {
+  t('ⓐ 메모리 무변 — 종전 문 ↔ 새 문 장부 같음(시드 셋 · 틱 100)', () => {
     for (const seed of [1, 7, 42]) { const a = play('old', src, seed, 100), b = play('new', src, seed, 100); assert.strictEqual(memKey(b), memKey(a), '시드 ' + seed); }
   });
-  T('ⓑ DB 무변 — 묶음 뒤 DB 행 = 종전 DB 행 · 트랜잭션은 하루 한 번 꼴', () => {
+  t('ⓑ DB 무변 — 묶음 뒤 DB 행 = 종전 DB 행 · 트랜잭션은 하루 한 번 꼴', () => {
     for (const seed of [1, 7, 42]) {
       const a = play('old', src, seed, 100), b = play('new', src, seed, 100);
       assert.strictEqual(dbKey(b), dbKey(a), '시드 ' + seed);
@@ -84,10 +84,20 @@ function suite(src, tag) {
   });
 }
 
+function count(src, a) { let n = 0, i = 0; while ((i = src.indexOf(a, i)) >= 0) { n++; i += a.length; } return n; }
+function baitRed(src, name) {   // 사본 위에서 ⓐ ⓑ 를 돌려 빨강이 된 줄 이름을 돌려준다(셈은 되돌린다)
+  const [a, b] = BAITS[name];
+  const p0 = pass, f0 = fail, fl0 = failed.length, quiet = console.log;
+  console.log = () => {};
+  try { suite(src.replace(a, b), '미끼 ' + name); } finally { console.log = quiet; }
+  const red = failed.slice(fl0);
+  pass = p0; fail = f0; failed.length = fl0;
+  return red;
+}
 function main() {
   const src = fs.readFileSync(ZSRC_PATH, 'utf8');
   suite(src, '제품');
-  T('ⓒ 존 소스 — 끔 = 종전 줄 · 켬 = 묶음(틱 24번 · 종료) · 어획 저장 문 그대로', () => {
+  t('ⓒ 존 소스 — 끔 = 종전 줄 · 켬 = 묶음(틱 24번 · 종료) · 어획 저장 문 그대로', () => {
     assert.ok(src.includes("const T1654_FISH_SAVE = process.env.T1654_FISH_SAVE === '1';"), '손잡이 끔 기본');
     assert.ok(src.includes('const _sv = T1654_FISH_SAVE ? _t1654Mark : _fishSave;'), '틱 저장 문 갈림');
     assert.ok(src.includes('Fishing.diffuse(dtDays, _sv, now) : Fishing.diffuse(dtDays, _sv);'), '번짐이 _sv');
@@ -100,19 +110,9 @@ function main() {
     assert.ok(/function saveFishCellsTx\(rows\) \{\n  db\.exec\('BEGIN IMMEDIATE'\);/.test(ldb), 'DB 한 트랜잭션');
   });
   // 미끼 — 사본은 메모리 위에서만(파일 안 바꿈) · 바꾼 자리 정확히 1곳 · 정해진 줄만 빨강
-  for (const [name, [a, b]] of Object.entries(BAITS)) {
-    const n = src.split(a).length - 1;
-    T(`미끼 ${name} — 바꾼 자리 1곳`, () => assert.strictEqual(n, 1));
-    if (n !== 1) continue;
-    const p0 = pass, f0 = fail, fl0 = failed.length;
-    const quiet = console.log; console.log = () => {};
-    suite(src.replace(a, b), '미끼 ' + name);
-    console.log = quiet;
-    const red = failed.slice(fl0);
-    pass = p0; fail = f0; failed.length = fl0;
-    const want = name === 'nodel' ? 'ⓐ' : 'ⓑ';
-    T(`미끼 ${name} → ${want} 빨강(${red.map(s => s.slice(0, 2)).join(' · ') || '없음'})`, () => assert.ok(red.some(s => s.startsWith(want)), '빨강 없음'));
-  }
+  const nA = count(src, BAITS.nodel[0]), nB = count(src, BAITS.nodrop[0]);
+  t('미끼 nodel(만땅 칸을 메모리에서 안 지움) — 바꾼 자리 1곳 · ⓐ 빨강', () => { assert.strictEqual(nA, 1, '자리 ' + nA); const red = baitRed(src, 'nodel'); assert.ok(red.some((x) => x.startsWith('ⓐ')), '빨강: ' + red.join(' · ')); });
+  t('미끼 nodrop(장부에 없는 열쇠를 안 지움) — 바꾼 자리 1곳 · ⓑ 빨강', () => { assert.strictEqual(nB, 1, '자리 ' + nB); const red = baitRed(src, 'nodrop'); assert.ok(red.some((x) => x.startsWith('ⓑ')), '빨강: ' + red.join(' · ')); });
   console.log(`\n=== test-t1654-fish-save 결과: ${pass} 통과 / ${fail} 실패 ===`);
   process.exit(fail ? 1 : 0);
 }
