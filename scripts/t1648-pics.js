@@ -79,7 +79,7 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
     await FX.setClock(e.page, { day, night: false }); await L.feed(e.page, day);
     return { ctx, page: e.page, errs: e.errs };
   };
-  const goDay = async (page, day, ph) => { fs.writeFileSync(PH, String(ph == null ? 0.1 : ph)); await FX.setClock(page, { day, night: false }); await L.feed(page, day);
+  const goDay = async (page, day, ph) => { fs.writeFileSync(PH, String(ph == null ? 0.1 : ph)); await FX.setClock(page, { day, night: ph != null && ph >= 0.5 }); await L.feed(page, day);
     for (let i = 0; i < 40; i++) { const w = await wxOf(page); if (w && w.snowCm != null) { await sleep(300); const w2 = await wxOf(page); if (w2 && w2.snowCm === w.snowCm) return w2; } await sleep(400); } return wxOf(page); };
   const reveal = async (page, spot) => { for (const [sx, sy] of RING) { await L.warp(page, [spot[0] + sx, spot[1] + sy]); await sleep(600); } await L.warp(page, spot); };
   const snap = async (page, name, meta) => {
