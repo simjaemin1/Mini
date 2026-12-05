@@ -18,7 +18,7 @@ const FB = require('./fixture-boot');
 fs.mkdirSync(OUTD, { recursive: true });
 const CPORT = 3010, ZPORT = 3020, T = '/tmp/t1630p-' + process.pid; fs.mkdirSync(T, { recursive: true });
 const PH = T + '/phase.txt'; fs.writeFileSync(PH, '0.1');
-const STEPS = (process.env.STEPS || 'deep,old,melt,fire,shallow,night').split(',');
+const STEPS = (process.env.STEPS || 'deep,old,melt,fire,shallow,night,field').split(',');
 const OLDREF = process.env.SNOW_OLD || 'f1af361a9';   // T1648 ③ 앞 클라(그리기 = T1630 그대로)
 const DAYN = 1073, REAL = null;   // 세 해 가장 깊은 날(시드 1020 · 한반도 7.23 cm)
 const OLDV = { 1073: 0.1772 };   // T1630 서버(옛 `snow.js` 0..1 눈금)가 그날 냈을 값 — 앞 그림만 이 값을 세운다
@@ -71,12 +71,12 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
   const { chromium } = require('playwright'); const browser = await chromium.launch({ headless: true });
   const RING = [[-350, 0], [350, 0], [0, -250], [0, 250], [-300, -200], [300, 200], [300, -200], [-300, 200]];
   const VW = +(process.env.VW || 1280), VH = +(process.env.VH || 720);
-  const session = async (route, day) => {
+  const session = async (route, day, night) => {
     const ctx = await browser.newContext({ viewport: { width: VW, height: VH } });
     if (route) await ctx.route(route.glob, route.fn);
     const e = await L.enter(browser, { ctx, w: VW, h: VH });
     if (!e.inWorld) { console.error('입장 실패'); process.exit(2); }
-    await FX.setClock(e.page, { day, night: false }); await L.feed(e.page, day);
+    await FX.setClock(e.page, { day, night: !!night }); await L.feed(e.page, day);
     return { ctx, page: e.page, errs: e.errs };
   };
   const goDay = async (page, day, ph) => { fs.writeFileSync(PH, String(ph == null ? 0.1 : ph)); await FX.setClock(page, { day, night: ph != null && ph >= 0.5 }); await L.feed(page, day);
@@ -94,16 +94,33 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
     say({ name, snow: w && w.snow, snowCm: w && w.snowCm, precip: w && w.precip, cal: await page.evaluate(() => (document.getElementById('calBadge') || {}).textContent).catch(() => null), cover: cov, hidUI: hid, ...(meta || {}) });
     return buf;
   };
-  if (STEPS.includes('deep') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night')) {
+  if (STEPS.includes('deep') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field')) {
     const S = await session(null, DAYN);
     await L.warp(S.page, SP.v1); await reveal(S.page, SP.v1); await sleep(2000);
     if (STEPS.includes('deep')) { await goDay(S.page, DAYN); await snap(S.page, 'deep-after', { day: DAYN }); }
     if (STEPS.includes('melt')) for (const d of [1037, 1038, 1039, 1040]) { await goDay(S.page, d); await snap(S.page, 'melt-' + d, { day: d }); }
     if (STEPS.includes('shallow')) { await goDay(S.page, 1019); await snap(S.page, 'shallow-1019', { day: 1019 }); }
     if (STEPS.includes('night')) {   // 눈보라 밤 — 눈이 쌓인 날 밤(위상 .85) · 0.5초 사이 두 장(번쩍임 = 두 장 차)
-      const d = +(process.env.NIGHT_DAY || 1072); await goDay(S.page, d, 0.85); await sleep(2000);
-      const a = await snap(S.page, 'night-' + d + '-a', { day: d, ph: 0.85 }); await sleep(500); const b = await snap(S.page, 'night-' + d + '-b', { day: d, ph: 0.85 });
+      // ★[T1648 이어서] 위상 파일만 바꾸면 하늘이 낮 그대로였다(평균 휘도 194) — t1648-frames `toScene` 처럼 위상을 쓴 **뒤 다시 입장**한다
+      const d = +(process.env.NIGHT_DAY || 1072); fs.writeFileSync(PH, '0.85'); await sleep(900);
+      const N = await session(null, d, true); await L.warp(N.page, SP.v1); await reveal(N.page, SP.v1); await sleep(2000);
+      await goDay(N.page, d, 0.85); await sleep(2000);
+      const lum = async () => N.page.evaluate(() => { const c = document.querySelector('canvas'); try { const x = document.createElement('canvas'); x.width = 160; x.height = 90; const g = x.getContext('2d'); g.drawImage(c, 0, 0, 160, 90); const a = g.getImageData(0, 0, 160, 90).data; let s = 0; for (let i = 0; i < a.length; i += 4) s += 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]; return +(s / (a.length / 4)).toFixed(1); } catch (e) { return null; } }).catch(() => null);
+      const seq = []; for (let i = 0; i < 20; i++) { seq.push(await lum()); await sleep(100); }
+      say({ nightLum20: seq, min: Math.min(...seq.filter((v) => v != null)), max: Math.max(...seq.filter((v) => v != null)) });
+      await snap(N.page, 'night-' + d + '-a', { day: d, ph: 0.85 }); await sleep(500); await snap(N.page, 'night-' + d + '-b', { day: d, ph: 0.85 });
+      say({ errsNight: N.errs.slice(0, 5) }); await N.ctx.close();
       fs.writeFileSync(PH, '0.1');
+    }
+    if (STEPS.includes('field')) {   // ★[T1648 코너] 겨울 밭의 작물 · 그루터기 — 겨울엔 심긴 작물이 없어(T1630 그림목록) 클라 그림 상태만 주입: 밭 칸마다 단계 0~3 · 보리(시험 그림 — 서버 · 장부 무변경)
+      const farms = await S.page.evaluate(() => (window.__getAllBuildings ? window.__getAllBuildings().filter((b) => b.type === 'farmland').map((b) => [b.wx, b.wy]) : []));
+      if (farms.length) {
+        const c = farms.reduce((a, f) => [a[0] + f[0] / farms.length, a[1] + f[1] / farms.length], [0, 0]);
+        const f0 = farms.slice().sort((a, b) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(b[0] - c[0], b[1] - c[1]))[0];
+        await L.warp(S.page, f0); await reveal(S.page, f0); await sleep(1500);
+        const set = () => S.page.evaluate(() => { let k = 0; for (const b of window.__getAllBuildings()) if (b.type === 'farmland') { b.data = b.data || {}; b.data.sim = false; b.data.crop = 'barley'; b.data.farmStage = (k++) % 4; } return k; });
+        for (const [d, nm] of [[DAYN, 'field-' + DAYN], [1019, 'field-1019']]) { await goDay(S.page, d); const k = await set(); await sleep(800); await set(); await snap(S.page, nm, { day: d, farms: farms.length, staged: k, at: f0.map(Math.round), test: 'crop stages 0-3 barley (client-only)' }); }
+      } else say({ field: 'no farmland' });
     }
     if (STEPS.includes('fire')) {
       await goDay(S.page, DAYN);
