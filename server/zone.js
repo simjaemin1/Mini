@@ -9489,7 +9489,8 @@ async function _acceptConnection(ws, req, C) {
     lots: Lots.viewAll(player, player.inventory, zoneGameDay()),
     // ★[정비 배치] 클라 손잡이 — 서버 env 가 정본이다(클라 상수 금지 · `carryCfg` 와 같은 규약).
     uiCfg: {
-      ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
+      ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
+      ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX } } : null),   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
@@ -11867,6 +11868,17 @@ function _snowNow(day) {
   if (_e2eSnow !== null) return _e2eSnow;
   try { return require('./snow').snowAt(day); } catch (e) { return 0; }
 }
+// ★★[T1630 ④ 2026-12-05] 이음매 섞기 — 이웃 존 클라(관측 소켓)는 이 존 적설을 welcome `weather.snow` 로만 받았다(날이 바뀌면 낡는다).
+//   켬이면 값이 바뀔 때 관측자에게만 한 줄(`{ type: 'snow', snow }`) — 플레이어는 종전 `gauges` 로 받는다 · 끔 = 이 함수를 안 부른다(종전 바이트).
+let _t1630ObsV = null;
+function _t1630ObsSnow() {
+  if (!observers.size) { _t1630ObsV = null; return; }
+  const v = _snowNow(gameDayNow());
+  if (v === _t1630ObsV) return;
+  _t1630ObsV = v;
+  const str = JSON.stringify({ type: 'snow', snow: v });
+  for (const ws of observers.keys()) rawSend(ws, str);
+}
 // ★★[T500 2026-09-28] **겨울 이펙트 셋 — 눈보라 · 입김 · 서리**(재민 눈 · T487 회부).
 //   서버가 얹는 것은 **서리 한 칸**(`frost` 0..1)뿐이다 — 눈보라(`wind`·`precip`)·입김(`tempC`)은 이미 스냅에 있는 칸을
 //   클라가 읽는다(세계 값은 다 있다 — 카드 머리).
@@ -12197,7 +12209,10 @@ function doFireFeed(player, id, item) {
   sendFacility(player);
   return true;
 }
-if (T1565_FIRE_FUEL) { const _ffT1 = setInterval(() => { try { _ffSweep(); } catch (e) {} }, 5000); if (_ffT1.unref) _ffT1.unref(); }
+// ★[T1630 ③] 켬(`T487_SNOW`)이면 5초 쓸기마다 타는 불의 세기를 방송한다 — 클라가 불 곁 눈을 받은 두 값 사이에서 이어 붙인다(꺼짐은 종전 `_ffExpire` 방송).
+//   끔 = 이 줄 무동작(종전 바이트) · 보내는 것은 종전 `building_updated` 꼴 그대로(새 칸 0).
+function _t1630FireCast() { for (const b of _ffSet.values()) { if (buildings.get(b.id) === b && b.data && b.data.fire && b.data.fire.lit) { try { broadcast({ type: 'building_updated', building: { id: b.id, data: b.data } }); } catch (e) {} } } }
+if (T1565_FIRE_FUEL) { const _ffT1 = setInterval(() => { try { _ffSweep(); if (T487_SNOW) _t1630FireCast(); } catch (e) {} }, 5000); if (_ffT1.unref) _ffT1.unref(); }
 function isNearCampfire(p) {
   const near = qtBuildings ? qtBuildings.queryCircle(p.x, p.y, 100) : Array.from(buildings.values());
   for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (!T1565_FIRE_FUEL || _ffNear(b, _ffNowFn())) return true; } }
@@ -21262,7 +21277,7 @@ setInterval(() => {
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
   //   값은 절대 게임일의 순수 함수라 이 줄이 없어도 답은 같다 — 이 줄은 **하루 한 번**을 제 자리에 세울 뿐이다.
-  if (T487_SNOW) { try { require('./snow').at(gameDayNow()); } catch (e) {} }
+  if (T487_SNOW) { try { require('./snow').at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); }   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
 
   // === 14.49-e3-perf5: idle zone skip ===
   // 사람 player(isNpc=false) + observer 모두 0명이면 tick 풀 처리 skip.

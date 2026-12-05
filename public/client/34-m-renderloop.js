@@ -104,7 +104,7 @@
     { const _kf = (_LEG ? 'L' : '') + (_t19.stateOff ? 'S' : '') + (_t19.wxOff ? 'W' : '')
                 + (_t19.waterOff ? 'o' : '') + ((_t19.windOff || _t19.windGrassOff) ? 'g' : 'G')
                 + 'm' + (_t19.shMarginOff ? 'x' : (_t19.shMargin == null ? 1 : _t19.shMargin))
-                + (_gtSnowNow() > 0 ? 's' + _gtSnowNow() : '')    // ★[T487] 적설도 타일에 굳는다(0·끔이면 지문 그대로)
+                // ★[T487 → T1630 ④] 적설은 지문에 안 싣는다 — 존 값이 바뀐 존(넓이 + 섞는 띠)에 걸친 타일만 프레임 머리가 버린다(`_t1630ZoneTick` · 핸드오프 때 화면 전체를 다시 굽지 않는다)
                 + (_gtFrostNow() > 0 ? 'f' + _gtFrostNow() : '');  // ★[T500] 서리도 같은 문법(이진 값이라 아침에 한 번 굽고 녹을 때 한 번)
       if (_gtKnob !== _kf) { _gtKnob = _kf; _groundTiles.clear(); _shMarginN = 0; } }
     if (!_LEG) _waterInit();   // ★타일을 굽기 **전에** 물 가능 여부를 확정한다(진흙/단색 갈림이 타일에 굳는다)
@@ -179,6 +179,7 @@
       //     바람 0 → 사라짐 · 바람 2.5 → 줄이 굵어지고 x=994 로 이동 · 잎 층 끔 → 사라짐.
       //   ⇒ 2패스. 바탕을 전부 깔고 나서 잎을 얹으면 덮을 바탕이 더 없다.
       const _blPass = [];
+      const _t1630M = _t1630MeltBegin(_LEG);   // ★[T1630 ③] 불 곁 땅 — 얹을 일이 있으면 그린 타일 목록(없으면 null = 종전)
       for (let ty = t0y; ty <= t1y; ty++) for (let tx = t0x; tx <= t1x; tx++) {
         const key = tx + '_' + ty;
         let ent = _groundTiles.get(key);
@@ -189,6 +190,7 @@
         ent.used = _fr;
         const _dx = Math.round(tx * GT_W - camX + W / 2), _dy = Math.round(ty * GT_H - camY + H / 2);
         ctx.drawImage(ent.cv, _dx, _dy);
+        if (_t1630M) _t1630M.push(ent, _dx, _dy, tx, ty);
         // ★★풀 카펫 흔들림 — 잎 층을 **가로 띠**로 어긋나게 가산 blit 한다.
         //   · 위상은 **iso 세로 좌표**(월드)로 준다 — 화면에 붙으면 카메라를 움직일 때 파도 따라온다.
         //   · 띠 16px = 타일당 16장. 실측(짝 비교) **+4.6ms/f** — 옛 주석 +0.53 은 틀렸다.
@@ -196,6 +198,7 @@
         if (ent.bl) _blPass.push(ent, _dx, _dy, ty);
         drawn++;
       }
+      if (_t1630M) _t1630MeltEnd(ctx, _t1630M, _zlist, W, H, (a, b) => { const i = w2i(a, b); return [i.x - camX + W / 2, i.y - camY + H / 2]; });   // ★[T1630 ③] 불 둘레 눈 없는 쌍둥이 땅
       // ── 2패스: 잎 층(가산) ─ 위 주석 참조. 바탕을 전부 깐 뒤라 덮일 일이 없다.
       for (let bi = 0; bi < _blPass.length; bi += 4) {
         const ent = _blPass[bi], _dx = _blPass[bi + 1], _dy = _blPass[bi + 2], ty = _blPass[bi + 3];

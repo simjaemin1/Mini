@@ -2,7 +2,7 @@
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @nightly C   ← 야간 세 밤 분할(T238) · `run-regress.sh --list "nightly C"`
 // @pixel    ← ★[T104] 프레임을 화소로 잰다(`page.screenshot` → `PNG.sync.read`) — 렌더 층을 만지는 카드는 이 표를 전수로 돌려라.
-// @bait 1
+// @bait 2
 // =============================================================================
 // e2e-snow-layers — 눈이 땅 밖의 층에도 **같은 한 값으로** 얹히는가 [T1630 2026-12-04 · ★재민 판정 114]
 //   T1614 그림: 실제 적설 0.25 에 풀밭만 바래고 흙 마당 · 지붕 · 판자길 · 밭 · 나뭇가지엔 눈이 없었다(시험 값 1 에서도) —
@@ -28,12 +28,14 @@
 //   (다) 안 얹혀야 할 곳 — 물 · 길 · 실내 바닥(지붕 아래) · 집 벽(처마 아래)의 적설 1 − 0 차 ≈ 0
 //   (라) 끔 — 끔 판에서 눈 층 그리기 0 · 마스크 굽기 0(훅 셈) · `SNOW_LAYERS_OLD=<ref>` 면 옛 클라(그 ref 의 `public/client`)와 화소 같음
 // ★미끼 ① — 마당(`vtile`)이 다시 눈을 안 읽는 사본(바꾼 자리 1 · `route` 로 싣는다 — 파일 무접촉) → (나) 마당 줄이 빨강
+// ★[T1630 ③ ④] 셋째 판 — 존 둘(한반도 · 닛폰) · 켬 + `T1565_FIRE_FUEL=1`: ③ 불 곁(단조 · 이어짐 · 화소 고리 · 꺼지면 0 차) · ④ 이음매(평균 · 제 존 값 · 이어짐 · 걸어 넘기 · 넘은 뒤 그대로)
+// ★미끼 ② — 이음매 섞기를 끊은 사본(제 존 값만 · 바꾼 자리 1 · `route`) → ④ "이음매 이어짐" 줄이 빨강 · `SNOW_SEAM_SHOTS=1` 이면 이음매 그림 두 장을 계측 폴더에 쓴다
 //
 // 사용: node scripts/e2e-snow-layers.js
 //       SNOW_LAYERS_OLD=<ref> SNOW_LAYERS_OUT=<json> node scripts/e2e-snow-layers.js   (옛 클라 대조 + 층 표 재료 — 카드 표 `표-눈층.md`)
 // =============================================================================
 'use strict';
-if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트 — 띄우는 동안 이 기계에서 혼자 쥔다
+if (require.main === module) require('./lib-port').hold(3010, 3020, 3021);   // [T1288] 제품 고정 포트 — 띄우는 동안 이 기계에서 혼자 쥔다
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -324,6 +326,143 @@ function whiten(nm, st) {
   return { ok: big && mono && cont && Math.abs(frac - 0.3) <= 0.05, big, mono, cont, frac, d };
 }
 
+// ③ 불 곁 · ④ 이음매 판(셋째 판) — `SNOW_LAYERS_ONLY=34` 면 이 판만 돈다(앞 두 판 · 미끼 ① 을 건너뛴다 · 손질용)
+async function phase34(browser, z, central) {
+  // ══ ③ 불 곁 · ④ 존 이음매 판 [T1630 ③ ④ 2026-12-05] — 존 둘(한반도 · 닛폰 · 지금 기후 꼴 그대로: 한반도 apply false · 닛폰 true) · `T487_SNOW=1` · `T1565_FIRE_FUEL=1` ══
+  //   ③ 불 곁: 마을 밖 빈 땅에 모닥불(T1565 — 서버가 덩이로 태운다)을 놓고 · 서버 건물 칸(`data.fire.lit · s`)으로 **실제로 탄다**를 먼저 본다 →
+  //     `__snowAt` 수: 불에서 멀어질수록 단조로 짙어진다 · 8 px 사이 차 ≤ 식의 기울기 위 끝(2/(R√s) × 적설 × 8) · 불 자리 0 · 먼 곳 = 존 값 ·
+  //     화소: 불 둘레 땅 고리(아래 반쪽 — 불 그림 · 몸 밖)가 어두워진다(눈이 덜 덮인다) · 꺼지면(서버 시계를 사흘 넘겨 덩이를 다 태운다) 그 고리가 불 놓기 전과 같다(0 차).
+  //   ④ 이음매: 한반도 동쪽 이음매(닛폰) — 걸을 수 있는 가로줄(정본 술어 · 물 · 바위 · 개체 없음 — e2e-zone-cross 문법)에 선다 · 서버 권위 자리가 이음매 w 안 ·
+  //     이웃 존 값을 실제로 안다(관측 소켓) · 두 값이 다르다(헛통과 금지) → `__snowAt` 수: 이음매 위 = 두 값 평균 · w 밖 = 제 존 값 · 4 px 사이 차 ≤ |차| × 4 ÷ 2w ·
+  //     키보드로 걸어 넘는다(주 존이 닛폰으로) — 한 걸음(표본 사이) 차 ≤ |차| × 걸음 ÷ 2w · 넘기 전에 잰 고정 자리 셋의 값이 넘은 뒤에도 같다(넘을 때 화면 전체가 안 바뀐다).
+  //   ★미끼 ② — 이음매 섞기를 끊은 사본(이웃 값을 안 읽고 제 존 값만 · 바꾼 자리 1 · `route`) → ④ "이어짐" 줄이 빨강.
+  say('\n[③ 불 곁 · ④ 이음매 판 — 존 둘 · T487_SNOW=1 · T1565_FIRE_FUEL=1]');
+  await stop(z); await stop(central);
+  const NPORT = 3021, NDB = path.join(TMP, 'nippon.db'), ZDB2 = path.join(TMP, 'zone2.db');
+  const central2 = boot('central2', path.join(ROOT, 'server', 'central.js'), { PORT: String(CPORT), PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando,nippon' });
+  const cu2 = await FB.waitUp(central2, /central server up on/, { name: 'central2' });
+  const FENV = { T487_SNOW: '1', T1565_FIRE_FUEL: '1' };
+  const hz = boot('zone-h', WRAP, { ...ZENV, ...FENV, DB_PATH: ZDB2 });
+  const nz = boot('zone-n', WRAP, { ...ZENV, ...FENV, ZONE_ID: 'nippon', PORT: String(NPORT), DB_PATH: NDB });
+  //   ★두 존은 같이 뜬다 — 기다리는 귀를 **같이** 단다(하나를 기다리는 동안 다른 하나가 먼저 "up" 을 찍으면 늦게 단 귀는 못 듣는다 · 1판 실측)
+  const [uh, un] = await Promise.all([FB.waitUp(hz, /zone server up on/, { name: 'zone(한반도)', capMs: 400000 }), FB.waitUp(nz, /zone server up on/, { name: 'zone(닛폰)', capMs: 400000 })]);
+  ok(cu2.ok && uh.ok && un.ok, '전제: central · 한반도 · 닛폰 기동(존 둘)', [cu2, uh, un].map((u) => (u.ok ? 'o' : (u.why || 'x'))).join(' · '));
+  const ZC = require(path.join(ROOT, 'server', 'zone-config')).ZONES, HB = ZC.hanbando, NB = ZC.nippon;
+  const TT = require(path.join(ROOT, 'server', 'terrain')); if (TT.setZonesMeta) TT.setZonesMeta(ZC);
+  const CHK = require(path.join(ROOT, 'server', 'chunk')), CS = CHK.CHUNK_SIZE;
+  const SEAM = HB.worldOffsetX + HB.zoneWidth, W2 = 256;   // 섞는 폭 = 핸드오프 겹침 띠(zone-config HANDOFF_COMMIT · 아래 클라 값과 대조)
+  const own = (wx, wy) => [['hanbando', HB], ['nippon', NB]].find(([, Z]) => wx >= Z.worldOffsetX && wy >= (Z.worldOffsetY || 0) && wx < Z.worldOffsetX + Z.zoneWidth && wy < (Z.worldOffsetY || 0) + Z.zoneHeight);
+  const blk = (wx, wy) => { const o = own(wx, wy); if (!o) return true; const x = wx - o[1].worldOffsetX, y = wy - (o[1].worldOffsetY || 0); return !!(TT.isWaterCellLocal(o[0], x, y) || TT.isRockCellLocal(o[0], x, y)); };
+  const ents = (wx0, wy0, wx1, wy1) => { let n = 0; for (const [zid, Z] of [['hanbando', HB], ['nippon', NB]]) { const ox = Z.worldOffsetX, oy = Z.worldOffsetY || 0;
+    for (let cx = Math.floor((wx0 - ox) / CS); cx <= Math.floor((wx1 - ox) / CS); cx++) for (let cy = Math.floor((wy0 - oy) / CS); cy <= Math.floor((wy1 - oy) / CS); cy++) {
+      if (cx < 0 || cy < 0 || cx * CS >= Z.zoneWidth || cy * CS >= Z.zoneHeight) continue;
+      let a = []; try { a = (CHK.generateChunkResources(zid, Z.biome, cx, cy, CS, null, 0) || []).concat(CHK.overflowInto(zid, Z.biome, cx, cy, CS, null, 0) || []); } catch (e) { a = []; }
+      for (const r of a) { const x = ox + r.x, y = oy + r.y; if (x >= wx0 && x <= wx1 && y >= wy0 && y <= wy1) n++; } } } return n; };
+  let WY = null;   // 걸을 가로줄 — 이음매 양쪽 700 px 가 물 · 바위 · 개체 없이 열린 줄(불 자리도 이 줄 서쪽 끝)
+  for (let k = 0; k < 160 && WY === null; k++) {
+    const wy = (HB.worldOffsetY || 0) + Math.floor(HB.zoneHeight / 2) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 512;
+    let clean = true;
+    for (let x = SEAM - 760; x <= SEAM + 420 && clean; x += 16) for (let dy = -64; dy <= 64; dy += 16) if (blk(x, wy + dy)) { clean = false; break; }
+    if (clean && ents(SEAM - 800, wy - 160, SEAM + 460, wy + 160) === 0) WY = wy;
+  }
+  ok(WY !== null, '전제: 이음매를 걸어 넘을 열린 가로줄(물 · 바위 · 개체 0 — 정본 술어)', WY === null ? '없음' : `y ${WY}`);
+  const Snow = require(path.join(ROOT, 'server', 'snow'));
+  let SMAX = 0; for (let d = 1; d <= 3 * 365; d++) SMAX = Math.max(SMAX, Snow.snowAt(d));   // 한반도(기후 끔 = 이 프로세스의 econ 기본 기후) 세 해 가장 깊은 값
+  if (WY !== null && uh.ok && un.ok) {
+    const G = await enter(browser);
+    ok(G.inWorld && G.clock, '입장(존 둘) · 같은 날');
+    const P = G.page, HX = (wx) => wx - HB.worldOffsetX, HY = (wy) => wy - (HB.worldOffsetY || 0);
+    const cfg = await P.evaluate(() => ({ R: window.__snowFire ? window.__snowFire().R : 0, w: window.__snowZones ? window.__snowZones().w : 0 }));
+    ok(cfg.R === 100 && cfg.w === W2, '전제: 클라가 서버 값을 받았다 — 따뜻함 R(`fire-fuel R_PX`) · 섞는 폭(`HANDOFF_COMMIT`)', `R ${cfg.R} · w ${cfg.w}`);
+    // ── ③ 불 곁 ──
+    const FX0 = SEAM - 640, FY0 = WY;
+    await setSnow(P, 1);
+    await warp(P, HX(FX0), HY(FY0)); await sleep(2500);
+    const ringPx = (png, cxy, r0, r1) => { const out = []; const W = png.width; for (let y = Math.ceil(cxy[1] + 6); y <= cxy[1] + r1 / 2; y++) for (let x = Math.floor(cxy[0] - r1); x <= cxy[0] + r1; x++) {
+      const u = (x - cxy[0]) / Math.SQRT2, v = (y - cxy[1]) * Math.SQRT2, d = Math.hypot(u, v); if (d >= r0 && d <= r1) out.push((y * W + x) * 4); } return out; };   // 세계 고리(r0..r1 px) → iso 화면 타원 아래 반쪽
+    const scr = (wx, wy) => P.evaluate(([a, b]) => { const pm = conns.get(primaryZoneId).meta; return window.__cellScreen(Math.floor((a - pm.worldOffsetX) / 32), Math.floor((b - (pm.worldOffsetY || 0)) / 32)); }, [wx, wy]);
+    await settle(P); const P0png = await shot(P);
+    await P.evaluate(() => window.__sendPrimary({ type: '__e2e_give', items: { wood: 30, stone: 30 } })); await sleep(1200);
+    await P.evaluate(() => window.__sendPrimary({ type: 'build', buildType: 'campfire', floor: 0 })); await sleep(2500);
+    const fire = await P.evaluate(() => { const me = window.__getSrvAbs ? window.__getSrvAbs() : window.__getMyAbs(); let best = null;
+      for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const b of c.buildings.values()) if (b.type === 'campfire') { const wx = ox + b.x, wy = oy + b.y, d = Math.hypot(wx - me.x, wy - me.y); if (!best || d < best.d) best = { id: b.id, wx, wy, d, fire: b.data && b.data.fire ? { lit: b.data.fire.lit, s: b.data.fire.s, hrs: b.data.fire.hrs } : null }; } }
+      return best; });
+    ok(!!(fire && fire.d < 64 && fire.fire && fire.fire.lit === true && fire.fire.s > 0), '★③ 전제: 불이 실제로 탄다(서버 건물 칸 `data.fire.lit` · 세기 s > 0)', fire ? `거리 ${Math.round(fire.d)} · ${JSON.stringify(fire.fire)}` : '불 없음');
+    if (fire && fire.fire && fire.fire.lit) {
+      for (let i = 0; i < 40; i++) { const f = await P.evaluate(() => window.__snowFire()); if (f.fires.length && f.st.melt > 0) break; await sleep(300); }
+      //   서쪽으로 잰다(동쪽은 이음매 띠 — ④ 가 잰다) · 끝 = 셈을 끊는 거리 r = R√(s/ε) 너머 한 마디(거기선 존 값 그대로여야 한다)
+      const sF = fire.fire.s, RC = 100 * Math.sqrt(sF * 510), SAMP = await P.evaluate(([x, y, r]) => { const a = []; for (let d = 0; d <= r + 16; d += 8) a.push(window.__snowAt(x - d, y).cover); return a; }, [fire.wx, fire.wy, RC]);
+      let mono = true, mx = 0; for (let i = 1; i < SAMP.length; i++) { if (SAMP[i] < SAMP[i - 1] - 1e-12) mono = false; mx = Math.max(mx, Math.abs(SAMP[i] - SAMP[i - 1])); }
+      const lim = 2 / (100 * Math.sqrt(sF)) * 1 * 8 / (1 - 1 / 510) + 1e-9;
+      ok(SAMP[0] === 0 && mono && SAMP[SAMP.length - 1] === 1 && mx <= lim, '★③ 불 곁 — 불에서 멀어질수록 눈이 이어서 짙어진다(단조 · 8 px 사이 차 ≤ 식 기울기 위 끝 · 불 자리 0 · 먼 곳 = 존 값)',
+        `s ${sF} · 0/96/200/400/800 px ${[0, 96, 200, 400, 800].map((d) => SAMP[Math.round(d / 8)].toFixed(3)).join(' · ')} · 8 px 차 위 끝 ${mx.toFixed(4)} ≤ ${lim.toFixed(4)}`);
+      const fs0 = await scr(fire.wx, fire.wy); await settle(P); const P1 = await shot(P);
+      const ring = fs0 ? ringPx(P1, [fs0.x, fs0.y], 70, 150) : [];
+      const meanL = (png) => ring.reduce((a, j) => a + lum(png.data, j), 0) / Math.max(1, ring.length);
+      const d1 = meanL(P1) - meanL(P0png);
+      ok(ring.length > 400 && d1 < -3, '★③ 화소 — 불 둘레 땅 고리(70~150 px · 아래 반쪽)가 어두워진다(눈이 덜 덮인다 · 쌍둥이 땅)', `화소 ${ring.length} · 휘도 차 ${d1.toFixed(2)}`);
+      dump('t1630-fire-lit', P1);
+      await warp(P, HX(FX0 - 400), HY(FY0));   // 불 곁(시설 창 거리)을 비킨다 — 곁에 서 있으면 시설 창 셈(`_ffView`)이 꺼짐을 방송 없이 적는다(회부)
+      await FX.setClock(P, { day: DAY + 3, night: false });   // 서버 불 시계를 사흘 넘긴다 → 5초 쓸기가 덩이를 다 태워 끈다(꺼짐 방송)
+      let out = null; for (let i = 0; i < 40; i++) { out = await P.evaluate((id) => { for (const c of conns.values()) { const b = c.buildings.get(id); if (b) return b.data && b.data.fire ? b.data.fire.lit : null; } return null; }, fire.id); if (out === false) break; await sleep(500); }
+      let nf = -1; for (let i = 0; i < 40; i++) { nf = await P.evaluate(() => window.__snowFire().fires.length / 4); if (nf === 0) break; await sleep(500); }
+      await FX.setClock(P, { day: DAY, night: false }); await feed(P);
+      await warp(P, HX(FX0), HY(FY0));
+      await settle(P); const P2 = await shot(P);
+      let dn = 0, dsum = 0; for (const j of ring) { const dd = Math.abs(lum(P2.data, j) - lum(P0png.data, j)); dsum += dd; if (dd > 8) dn++; }
+      const kp = await P.evaluate(([x, y]) => window.__snowAt(x + 100, y).keep, [fire.wx, fire.wy]);
+      ok(out === false && nf === 0 && kp === 1 && dsum / Math.max(1, ring.length) <= 0.5, '★③ 불 끔 = 0 차 — 꺼진 불(서버 `lit` false) 둘레 고리가 불 놓기 전과 같다(남는 몫 1)',
+        `lit ${out} · 타는 불 ${nf} · 남는 몫 ${kp} · 고리 평균 |차| ${(dsum / Math.max(1, ring.length)).toFixed(3)} · 8 단계 넘게 ${dn}`);
+    }
+    // ── ④ 이음매 ──
+    await setSnow(P, +SMAX.toFixed(3));
+    await warp(P, HX(SEAM - 120), HY(WY));
+    let zs = null; for (let i = 0; i < 60; i++) { zs = await P.evaluate(() => window.__snowZones()); if (zs.live.some(([z]) => z === 'nippon')) break; await sleep(500); }
+    const sA = zs ? zs.own : null, sB = zs ? ((zs.live.find(([z]) => z === 'nippon') || [])[1]) : undefined;
+    const srv = await P.evaluate(() => window.__getSrvAbs ? window.__getSrvAbs() : null);
+    ok(!!srv && Math.abs(srv.x - SEAM) <= W2 && typeof sB === 'number' && Math.abs(sA - sB) > 0.05, '★④ 전제: 이음매 w 안에 섰다(서버 권위 자리) · 이웃 존 값을 안다 · 두 값이 다르다',
+      `서버 자리 x−이음매 ${srv ? Math.round(srv.x - SEAM) : '-'} · 한반도 ${sA} · 닛폰 ${sB}`);
+    const seamCheck = async (page) => page.evaluate(([S, y, w]) => { const a = []; for (let dx = -600; dx <= 600; dx += 4) a.push(window.__snowAt(S + dx, y).zone); let mx = 0; for (let i = 1; i < a.length; i++) mx = Math.max(mx, Math.abs(a[i] - a[i - 1]));
+      return { far0: a[0], far1: a[a.length - 1], mid: a[150], mx }; }, [SEAM, WY, W2]);
+    const SC4 = await seamCheck(P), dAB = Math.abs((sA || 0) - (sB || 0)), lim4 = dAB * 4 / (2 * W2) + 1e-9;
+    const seamOk = (r) => r.far0 === sA && r.far1 === sB && Math.abs(r.mid - (sA + sB) / 2) < 1e-9 && r.mx <= lim4;
+    ok(seamOk(SC4), '★④ 이음매 이어짐 — 이음매 위 = 두 값 평균 · w 밖 = 제 존 값 · 4 px 사이 차 ≤ |차| × 4 ÷ 2w', `${JSON.stringify(SC4)} · 위 끝 ${lim4.toFixed(5)}`);
+    const fixed = [SEAM - 100, SEAM, SEAM + 100], fv0 = await P.evaluate(([F, y]) => F.map((x) => window.__snowAt(x, y).zone), [fixed, WY]);
+    const half = (buf) => { const a = PNG.sync.read(buf), o = new PNG({ width: a.width >> 1, height: a.height >> 1 });   // 2×2 평균으로 반 — 그림 한 장 300 KB 아래
+      for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) for (let c = 0; c < 4; c++) { let t = 0; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) t += a.data[((2 * y + v) * a.width + 2 * x + u) * 4 + c]; o.data[(y * o.width + x) * 4 + c] = Math.round(t / 4); }
+      return PNG.sync.write(o); };
+    await settle(P); const SH1 = half(await P.screenshot({ clip: { x: 220, y: 140, width: 960, height: 620 } }));
+    const walk = []; await P.keyboard.down('s'); await P.keyboard.down('d');
+    for (let t0 = Date.now(); Date.now() - t0 < 30000;) { await sleep(100); const q = await P.evaluate(() => { const p = window.__getSrvAbs ? window.__getSrvAbs() : window.__getMyAbs(); return { x: p.x, y: p.y, z: window.__getPrimaryZoneId(), c: window.__snowAt(p.x, p.y).zone }; }); walk.push(q); if (q.z === 'nippon' && q.x > SEAM + W2 + 64) break; }
+    await P.keyboard.up('s'); await P.keyboard.up('d'); await sleep(2500);
+    let wmx = 0, wst = 0; for (let i = 1; i < walk.length; i++) { const st = Math.hypot(walk[i].x - walk[i - 1].x, walk[i].y - walk[i - 1].y); wst = Math.max(wst, st); const allow = dAB * st / (2 * W2) + 1e-9; wmx = Math.max(wmx, Math.abs(walk[i].c - walk[i - 1].c) - allow); }
+    const crossed = walk.length && walk[walk.length - 1].z === 'nippon' && walk.some((q) => q.x < SEAM) && walk.some((q) => q.x > SEAM + W2);
+    ok(crossed && wmx <= 0, '★④ 걸어 넘기 — 주 존이 닛폰으로 바뀌고(서버 권위 자리 이음매 양쪽) · 한 걸음 사이 차 ≤ |차| × 걸음 ÷ 2w', `표본 ${walk.length} · 걸음 위 끝 ${wst.toFixed(1)} px · 넘친 몫 ${wmx.toExponential(2)} · 마지막 ${walk.length ? walk[walk.length - 1].z : '-'}`);
+    const fv1 = await P.evaluate(([F, y]) => F.map((x) => window.__snowAt(x, y).zone), [fixed, WY]);
+    ok(crossed && fv1.every((v, i) => v === fv0[i]), '★④ 넘은 뒤에도 자리 값 그대로(넘을 때 화면 전체가 새 존 값으로 안 바뀐다)', `${fv0.map((v) => v.toFixed(4)).join(',')} → ${fv1.map((v) => v.toFixed(4)).join(',')}`);
+    await settle(P); const SH2 = half(await P.screenshot({ clip: { x: 220, y: 140, width: 960, height: 620 } }));
+    const SDIR = path.join(ROOT, '계측', 'T1630_2026-12-04');
+    if (process.env.SNOW_SEAM_SHOTS === '1') { fs.writeFileSync(path.join(SDIR, '이음매-한반도.png'), SH1); fs.writeFileSync(path.join(SDIR, '이음매-닛폰.png'), SH2); say(`    그림: 이음매-한반도.png ${(SH1.length / 1024).toFixed(0)} KB · 이음매-닛폰.png ${(SH2.length / 1024).toFixed(0)} KB`); }
+    await G.ctx.close().catch(() => {});
+    // ★미끼 ② — 이음매 섞기를 끊은 사본(제 존 값만 · 바꾼 자리 1) → ④ "이어짐" 줄 빨강
+    let n2 = -1;
+    const from2 = "if (!(w > 0) || !_t1630Z.live.size || typeof zonesMeta === 'undefined') return own;";
+    const B2 = await enter(browser, { glob: '**/client/10-r1-terrain.js*', fn: async (route) => {
+      const r = await route.fetch(); let t = await r.text();
+      n2 = t.split(from2).length - 1;
+      if (n2 === 1) t = t.replace(from2, 'return own;');
+      const h = Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }); delete h['content-encoding'];
+      await route.fulfill({ response: r, body: t, headers: h });
+    } });
+    await setSnow(B2.page, +SMAX.toFixed(3));
+    await warp(B2.page, HX(SEAM - 120), HY(WY));
+    for (let i = 0; i < 60; i++) { const q = await B2.page.evaluate(() => window.__snowZones()); if (q.live.some(([zz]) => zz === 'nippon')) break; await sleep(500); }
+    const SCb = await seamCheck(B2.page);
+    ok(n2 === 1 && !seamOk(SCb) && seamOk(SC4), '★미끼 ② — 이음매 섞기를 끊은 사본(제 존 값만) → ④ "이음매 이어짐" 줄 빨강(정본은 초록)', `바꾼 자리 ${n2} · 사본 ${JSON.stringify(SCb)}`);
+    await B2.ctx.close().catch(() => {});
+  }
+  await stop(hz); await stop(nz); await stop(central2);
+}
 (async () => {
   say('=== 눈 층 — 땅 밖의 층도 같은 한 값으로 희어지는가 (T1630) ===');
   const central = boot('central', path.join(ROOT, 'server', 'central.js'), { PORT: String(CPORT), PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
@@ -332,6 +471,12 @@ function whiten(nm, st) {
   ok(W_MID > 0 && cal(W_MID).season === 'winter', `전제: 달력 정본의 겨울 한가운데 (날 ${W_MID})`);
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true });
+  if (process.env.SNOW_LAYERS_ONLY === '34') {   // 손질용 — 셋째 판만
+    await phase34(browser, null, central);
+    await browser.close().catch(() => {});
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { }
+    say(`\n=== 눈 층(셋째 판만): 통과 ${pass} · 실패 ${fail} ===`); process.exit(fail ? 1 : 0);
+  }
   const BR = require(path.join(ROOT, 'server', 'zone-config')).ZONES.hanbando.bridges || [];
   const brCells = []; for (let i = 0; i + 1 < BR.length; i += 2) brCells.push([BR[i], BR[i + 1]]);
   const brMid = brCells.length ? brCells[Math.min(brCells.length - 1, 2)] : null;
@@ -583,6 +728,7 @@ function whiten(nm, st) {
     say(`    층 표 재료: ${OUT}`);
     await OE.ctx.close().catch(() => {});
   }
+  await phase34(browser, z, central);
   await E.ctx.close().catch(() => {});
   await browser.close().catch(() => {});
   await stop(z); await stop(central);

@@ -235,7 +235,11 @@ const CURVE = [];
   const wAt = bake.indexOf('if (isWater) {'), rAt = bake.indexOf('} else if (isRock) {'), eAt = bake.indexOf('} else {', rAt);
   ok(wAt > 0 && rAt > wAt && eAt > rAt && !/_gtSnowAlpha/.test(bake.slice(wAt, eAt)), '⑦d 물·바위 갈래엔 적설이 **없다**(제외 규칙 표 그대로)');
   const kf = L.split('\n').filter((l) => /_gtSnowNow\(\)/.test(l));
-  ok(kf.length === 1 && /_gtSnowNow\(\) > 0 \? 's' \+ _gtSnowNow\(\) : ''/.test(kf[0]), '⑦e 지문(`_kf`) — 적설이 0·끔이면 **빈 글자**(지문 그대로 ⇒ 다시 안 굽는다)');
+  // ★[T1630 ④] 글자만 바뀐 단언 — 적설은 지문(`_kf`)에서 빠지고 **존 값이 바뀐 존**(넓이 + 섞는 띠)에 걸친 타일만 프레임 머리가 버린다
+  //   (핸드오프 때 화면 전체를 다시 굽지 않게 · 값이 그대로면 다시 안 굽는다 — 뜻은 종전 그대로: 적설 0 · 끔이면 아무것도 안 버린다).
+  const zt = fnBody(T, '_t1630ZoneTick'), fr = fnBody(T, '_t1630Frame');
+  ok(kf.length === 0 && /prev\.get\(z\) !== v/.test(zt) && /_groundTiles\.delete\(k\)/.test(zt) && /_t1630ZoneTick\(\)/.test(fr),
+    '⑦e 지문(`_kf`)엔 적설이 없다 — 존 적설이 바뀐 존에 걸친 타일만 다시 굽는다(그대로면 · 끔이면 안 버린다)');
   const sl = fnBody(S, '_seasonList');
   // ★[T1629] 켬 갈래(`if (W > 0) {…}` 블록 · W = `_t1629Days()` = welcome `uiCfg.leafSeason.days`)와 그 뒤 끔 갈래를 구조로 자른다(글자 수로 안 자른다)
   const blockEnd = (src, open) => { let d = 0; for (let j = open; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}') { d--; if (!d) return j; } } return -1; };
