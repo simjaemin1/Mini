@@ -80,6 +80,10 @@ if (OUT && /zone\.js$/.test(process.argv[1] || '')) {
     try {
       const J = JSON.stringify({ names, cols, rows, mats });
       fs.writeFileSync(OUT, zlib.gzipSync(J));
+      try {   // 길 위 장부(떠난 줄 · 닿음 · 길에서 죽음 · 짐) — 읽기만(T1641 할 일 5)
+        const B = require(path.join(ROOT, 'server', 'bandits.js'));
+        if (B && typeof B.t765 === 'function') fs.writeFileSync(OUT.replace(/probe\.json\.gz$/, 'road.json.gz'), zlib.gzipSync(JSON.stringify(B.t765().rows)));
+      } catch (e) { /* 관찰 실패 무시 */ }
     } catch (e) { /* 관찰 실패는 세계에 아무것도 안 한다 */ }
   });
 }
