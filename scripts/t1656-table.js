@@ -61,6 +61,32 @@ const big4 = out4.filter((x) => byDay4[x.d] >= 10);
 const T3 = { out: out4.length, in: in4, byDay: byDay4, to: to4, reLeftLater: laterIds.size, lastDay: last4 && last4[ci.d], lastN: last4 && last4[ci.N],
   bigDay: big4.length ? { d: big4[0].d, n: big4.length, H: big4[0].H, cH: avg(big4.map((x) => x.cH)), cHL: avg(big4.map((x) => x.cHL)), g: avg(big4.map((x) => x.g)), gL: avg(big4.map((x) => x.gL)), gL0: big4.filter((x) => x.gL != null && x.gL <= 0).length } : null,
   around: days4.filter((r) => r[ci.d] >= 270 && r[ci.d] <= 280).map((r) => ({ d: r[ci.d], N: r[ci.N], H: r[ci.H], F: r[ci.F], P: r[ci.P], c: r[ci.c], hv: r[ci.hv], fx: r[ci.fx], rot: r[ci.rot], cL: r[ci.cL] })) };
-const R = { deps: deps.length, arrs: arrs.length, T1, T1s, T2sum, T2, T3 };
+// ④ 짐을 받는 곳 곳간에 넣어 n 명이 고르게(장부 몫 + 짐 나눔) — 다시 떠난 사람의 득을 원자료 줄(그날 줄 · 들은 날 줄)로 다시 세운다(첫 고름 n = Nᵤ + 1 어림)
+let T4 = null;
+try {
+  process.env.T1641_LEAVE_MBMC = '1';
+  const E = require(path.join(__dirname, '..', 'sim', 'economy-sim.js')), D = E.t1197DieDays(), U = E.DAILY_FOOD_CONSUMPTION;
+  const byVD = new Map(); for (const r of J.days) byVD.set(r[ci.v] + '@' + r[ci.d], r);
+  const ledM = (r, H) => {   // 탐침 ledM 과 같은 장부 몫(썩음은 곳간 비례)
+    const N = Math.max(1, r[ci.N]), F = Math.max(0, r[ci.F]), hv = r[ci.hv], fx = r[ci.fx], rot = r[ci.rot], cntF = r[ci.cntF] || 0, capF = r[ci.capF] || 0, free = Math.max(0, capF - cntF), beds = r[ci.beds] == null ? Infinity : r[ci.beds];
+    const W = (n) => n <= N ? Math.min(cntF, Math.max(0, n)) : cntF + Math.min(n - N, free), wN = W(N);
+    const Rf = (n, dF) => { const g = Math.max(0, F - (dF || 0)); return Math.max(0, g / H - (F > 0 ? rot * g / F : 0) + fx + (wN > 0 ? hv * W(n) / wN : hv)); };
+    const cB = (n) => beds === Infinity ? 1 : Math.min(beds, n) / n, cF = (n, dF) => n <= 0 ? 1 : Math.min(1, Rf(n, dF) / n);
+    return { N, F, cF, cB, c: (n, dF) => n <= 0 ? 1 : Math.min(cF(n, dF), cB(n)) };
+  };
+  let n = 0, le0 = 0, le0np = 0;
+  for (const x of re) {
+    const h = byVD.get(x.from + '@' + x.d), u = byVD.get(x.to + '@' + (x.rd != null ? x.rd : x.d));
+    if (!h || !u || h[ci.hv] == null || u[ci.hv] == null) continue;
+    const H = x.H, Mh = ledM(h, H), Mu = ledM(u, H), pack = Math.min(Mh.F / Mh.N, 25 / 0.7), nU = Mu.N + 1, tt = Math.min(Math.max(0, x.t), H), left = Math.max(0, pack - tt), rest = H - tt;
+    const mc = E.t1641Fed(H, x.dW, D, Mh.c(Mh.N - x.k, x.k * pack));
+    const mbP = E.t1641MB(H, x.dW, D, x.t, pack, Mu.cF(nU, -left) - (rest > 0 ? left / rest : 0), Mu.cB(nU));   // cu + 남은 짐/남은 날 = 짐을 넣은 곳간의 고른 몫
+    const mbN = E.t1641MB(H, x.dW, D, x.t, pack, Mu.cF(nU), Mu.cB(nU));
+    n++; if (mbP - mc <= 0) le0++; if (mbN - mc <= 0) le0np++;
+  }
+  T4 = { n, pooledLe0: le0, pooledPct: pct(le0, n), unpooledLe0: le0np, unpooledPct: pct(le0np, n), U };
+} catch (e) { T4 = { err: String(e && e.message) }; }
+const R = { deps: deps.length, arrs: arrs.length, T1, T1s, T2sum, T2, T3, T4 };
 fs.writeFileSync(OUTF, JSON.stringify(R, null, 1));
+console.log('짐 나눔 다시 셈:', JSON.stringify(T4));
 console.log(`떠남 ${deps.length} · 닿음 ${arrs.length} · 30날 안 다시 떠남 ${re.length} — 장부로 득 ≤ 0: ${T1.re30.gL0}(${T1.re30.gL0pct} %) · 오늘 장부 ${T1.re30.gL20}(${T1.re30.gL20pct} %) · 지금 식 득 ≤ 0 ${T1.re30.g0}`);
