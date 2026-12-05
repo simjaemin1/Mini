@@ -7,6 +7,8 @@
 //   ② 전환 문이 얻는 쪽(`_needValueOf` × h)과 잃는 쪽(`opportunityCost` · h 없음)을 다른 자로 재 ③ 하루 ~120번 돌며 이틀에 16명이 갔다.
 //   켬 = 돌 · 도구 결손 몫이 채집꾼 값 · 석공 값으로 저울에 들어가고(문턱 0) 전환 문이 한 자(`_t1580Gain` · `_t1580Cost`)로 잰다.
 //
+//   ⚠[T1637] ① 의 "max(먹는 값, 시장 값)"은 7794e08e 에서 걷혔다 — 먹을 것은 장부(`v._t1637L`)가 없으면 먹는 값 · 있으면 (먹힌 × 먹는 값 + 팔린 값) ÷ (먹힘 + 팔림 + 썩음) · 하네스 ⓔ ⓕ 의 "직접 센 값"을 그에 맞췄다(새 식은 test-t1637-sold-value.js 가 잰다).
+//
 // ★재는 것(작은 세계 — 아이 프로세스: 손잡이는 실을 때 읽힌다 · 미끼는 실을 때 글자를 바꾼다)
 //   ⓐ 굶는 마을 · 도구 모자람 · 돌 모자람 · land.stone 0.25 · 하루 120번 문을 돌려도 농부 → 채집꾼은 도구 결손 돌 몫만큼(0 ~ 1명 — 홍수 아님) ·
 //      채집꾼이 맨손 농부로 빨려 나가지 않는다(채집꾼 수가 바닥으로 안 떨어진다). 손잡이 '1' · '2' 둘 다.
@@ -151,9 +153,9 @@ if (process.env.T1580_CHILD) {
         const o = E.allocRealCandidates(t, { day: 100, villages: [t] }, [['forager', G]], { period: 100, counts: cnt, w: W, forageYields: () => E.foragerYieldsFor(t), JOBS: E.JOBS });
         return o && o[0] ? o[0][1] : null;
       };
-      // 하네스가 직접 센 1인 실현 값 = Σ y × max(먹는 값 · 채소 + 0.6 약초 시장 값) × period (돌 항 0)
+      // 하네스가 직접 센 1인 실현 값 = Σ y × 품목 값 × period (돌 항 0) — [T1637] 품목 값 = 먹을 것(storageFoodPer > 0)은 장부가 없으면 먹는 값(max 걷음) · 아니면 종전 시장 값(채소 + 0.6 약초)
       const t0 = mk2(4, 9, 14);
-      const real = (f) => { let s = 0; for (const r of mix) s += y[r] * Math.max(E.storageFoodPer(t0, r) * f, 1 + 0.6 * 1); return s * 100; };
+      const real = (f) => { let s = 0; for (const r of mix) { const spf = E.storageFoodPer(t0, r); s += y[r] * (spf > 0 ? spf * f : 1 + 0.6 * 1); } return s * 100; };
       out.G = 3000; out.real150 = real(150);
       out.v = [0, 1, 2].map((n) => run(n, 150, 3000));
       // 훑기 — f 20 → 400 을 1 % 걸음(G 는 ③ 처럼 f 에 비례)
@@ -176,7 +178,7 @@ if (process.env.T1580_CHILD) {
         const P = job === 'fisher' ? per(t) : 0, K = job === 'fisher' ? S : 0;
         const mf = job === 'fisher' ? Math.max(0, Math.min(1, (K - n * P) / P)) : 1, sc = job === 'fisher' ? Math.max(0, Math.min(1, K / (n * P))) : 1;
         const eat = E.storageFoodPer(t, res) * PR.food, sell = job === 'fisher' ? PR.fish : PR.meat;
-        const useful = job === 'fisher' ? Math.max(eat, sell) : Math.max(eat, sell) + 0.3 * PR.hide;   // 품목 한 단위의 쓸모 값(먹는 값 · 시장 값 큰 쪽 · 사냥은 가죽 0.3 더)
+        const useful = job === 'fisher' ? eat : eat + 0.3 * PR.hide;   // 품목 한 단위의 쓸모 값 — [T1637] 장부 없는 먹을 것 = 먹는 값(max 걷음 · 시장 값은 장부 몫으로만 · 새 하네스 test-t1637-sold-value) · 사냥은 가죽 0.3 더
         const oldUse = job === 'fisher' ? sell : sell + 0.3 * PR.hide;                              // ① 이 없는 종전 값식
         const s = n / (n + 1);
         const want = s * (sc > 0 ? (q[res] / n) * useful * 100 * mf / sc : 0) + (1 - s) * G[job] * mf;
