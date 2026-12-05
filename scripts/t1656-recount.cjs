@@ -42,7 +42,8 @@ if (OUT && /zone\.js$/.test(process.argv[1] || '')) {
     dep(v, p, day, dest, Q, M, k, dW, I) {
       const U = I.U, D = I.D(), H = M.H, pack = Math.max(0, Math.min(M.F / M.N, I.packFE(v)));
       const cu = Q.cand.get(dest); if (!cu) return;
-      const n = cu.M.N + (cu.add || 0) + k + 1;
+      let j = 0; for (let i = 0; i < k; i++) if (Q.order[i] === dest) j++;   // 그 받는 곳에 앞서 고른 몫(t1652Q 의 picked)
+      const n = cu.M.N + (cu.add || 0) + j + 1;
       const mc = I.Fed(H, dW, D, M.c(M.N - k, k * pack)), mb = I.MB(H, dW, D, cu.t, pack, cu.M.cF(n), cu.M.cB(n));
       const Lh = ledAt(v.name, day | 0), MLh = ledM(M, Lh, U);
       const Lu = ledAt(dest.name, cu.rd != null ? cu.rd : (day | 0)), MLu = ledM(cu.M, Lu, U);
