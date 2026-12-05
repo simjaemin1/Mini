@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+// (@regress 없음 — 러너 밖 · T1648 할 일 6 · 7 그림 — 그림을 만드는 자(판정 0) · t1630-pics.js 를 본떴다)
+// === scripts/t1648-pics.js (T1630 판 → T1648: 실제 값 날 넘김 주입) · 옛 머리: — 눈이 눈으로 보이게: 그림 한 벌(눈 0 · 0.1 · 0.3 · 1.0 · 앞 ↔ 뒤 · 불 곁 · 밭 · 눈 녹는 낮 GIF) [T1630 2026-12-05] ====================
+// 제품 코드 0줄 수정. 손잡이: 서버 `T487_SNOW=1` `T500_WINTER_FX=1` `T492_SEASON_AMB=on` `T1565_FIRE_FUEL=1`(T1614 "켬" 과 같은 틀 + 불) · 날 655(실제 적설 0.2508 · 시드 1020) ·
+//   하늘 위상 0.1(해 뜬 뒤 첫 낮) · 비 0 강제 · 바람 끔 · UI 숨김(visibility) · 안개 걷기(자리 둘레를 걸어 봄). 눈 0 · 0.1 · 0.3 · 1.0 은 시험 문 `__e2e_snow`(시험 값).
+// 자리: v1 = 농촌1 마을 한복판 남쪽 반 화면(셀 438,2447) · v2 = 어촌2 북동 가장자리(셀 1682,362) — 보고/T1614/그림목록.md.
+// 앞 = 이 카드 앞 클라(`SNOW_OLD` = `593cc3772` — `public/client/*.js` 를 `git show` 로 route 에 싣는다 · e2e-snow-layers 옛 클라 길) · 뒤 = 지금(체크아웃).
+// 쓰는 법:  node scripts/t1630-pics.js run <outDir>   (STEPS=still,old,fire,gif 로 일부만)  (합성 · 라벨 · 밭 잘라 붙이기는 `convert`/sharp 로 따로 — 이 자는 날것 `_raw-*.png` · `_gif/f*.png` 만 낸다)
+'use strict';
+process.env.WEATHER_SEED = '1020';
+const MODE = process.argv[2] || 'run';
+const OUTD = require('path').resolve(process.argv[3] || '/tmp/t1630-out');
+if (MODE === 'run') require('./lib-port').hold(3010, 3020);
+const path = require('path'), fs = require('fs'), { spawn, spawnSync, execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const L = require('./t1629-lib'); const { FX, sleep } = L;
+const FB = require('./fixture-boot');
+fs.mkdirSync(OUTD, { recursive: true });
+const CPORT = 3010, ZPORT = 3020, T = '/tmp/t1630p-' + process.pid; fs.mkdirSync(T, { recursive: true });
+const PH = T + '/phase.txt'; fs.writeFileSync(PH, '0.1');
+const STEPS = (process.env.STEPS || 'deep,old,melt,fire,shallow,night').split(',');
+const OLDREF = process.env.SNOW_OLD || 'f1af361a9';   // T1648 ③ 앞 클라(그리기 = T1630 그대로)
+const DAYN = 1073, REAL = null;   // 세 해 가장 깊은 날(시드 1020 · 한반도 7.23 cm)
+const OLDV = { 1073: 0.1772 };   // T1630 서버(옛 `snow.js` 0..1 눈금)가 그날 냈을 값 — 앞 그림만 이 값을 세운다
+const LOG = [];
+const say = (o) => { LOG.push(o); console.log(JSON.stringify(o)); };
+const procs = [];
+const killAll = () => { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) { } } try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) { } };
+process.on('exit', killAll);
+const boot = (cmd, args, env, log) => { const p = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }); const lg = fs.createWriteStream(path.join(T, log)); p.stdout.pipe(lg); p.stderr.pipe(lg); procs.push(p); return p; };
+
+async function bootWorld() {
+  const WRAP = path.join(T, 'zone-wrap.js');
+  fs.writeFileSync(WRAP, `const path=require('path');const fs=require('fs');const ROOT=${JSON.stringify(ROOT)};
+const cfg=require(path.join(ROOT,'server','zone-config'));
+const d=86400000; cfg.WORLD.dayLengthMs=d;
+const setPh=(p)=>{ cfg.WORLD.worldEpoch=Date.now()-Math.round(d*p); };
+setPh(parseFloat(fs.readFileSync(${JSON.stringify(PH)},'utf8'))||0.1);
+fs.watchFile(${JSON.stringify(PH)},{interval:200},()=>{ try{ const v=parseFloat(fs.readFileSync(${JSON.stringify(PH)},'utf8')); if(Number.isFinite(v)) setPh(v); }catch(e){} });
+require(path.join(ROOT,'server','zone.js'));`);
+  const c = boot('node', ['server/central.js'], { PORT: String(CPORT), DB_PATH: T + '/c.db', PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' }, 'central.log');
+  await FB.waitUp(c, /central server up on/, { name: 'central' });
+  const env = { ...process.env, PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: T + '/w.db', CENTRAL_URL: `http://localhost:${CPORT}`, VILLAGE_MAX: '3', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', CHAR_SPRITE: 'on',
+    T487_SNOW: '1', T500_WINTER_FX: '1', T492_SEASON_AMB: 'on', T1565_FIRE_FUEL: '1' };
+  const z = spawn('node', [WRAP], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] }); const lg = fs.createWriteStream(path.join(T, 'zone.log')); z.stdout.pipe(lg); z.stderr.pipe(lg); procs.push(z);
+  const r = await FB.waitUp(z, /zone server up on/, { name: 'zone', capMs: 600000 }); if (!r.ok) { console.error('존 못 뜸'); process.exit(2); }
+}
+async function hideUI(page) { return page.evaluate(() => { const hs = []; for (const e of document.body.querySelectorAll('*')) { if (e.tagName === 'CANVAS' || e.querySelector('canvas')) continue; const c = getComputedStyle(e); if ((c.position === 'fixed' || c.position === 'absolute') && c.visibility !== 'hidden') { e.style.visibility = 'hidden'; hs.push(e); } } window.__hid = hs; return hs.length; }); }
+async function showUI(page) { await page.evaluate(() => { for (const e of window.__hid || []) e.style.visibility = ''; }); }
+// 시험 적설 — v === null 이면 세계 값(실제)으로 되돌린다
+async function setSnow(page, v) {
+  const want = v === null ? null : +v;
+  const send = () => page.evaluate((x) => window.__sendPrimary({ type: '__e2e_snow', snow: x }), want);
+  await send();
+  for (let i = 0; i < 50; i++) {
+    const w = await page.evaluate(() => (window.__wx ? window.__wx() : null)).catch(() => null);
+    if (w && typeof w.snow === 'number' && (want === null ? Math.abs(w.snow - REAL) < 0.002 : Math.abs(w.snow - want) < 0.00051)) return w.snow;
+    await sleep(400); if (i % 6 === 5) await send();
+  }
+  return null;
+}
+const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null)).catch(() => null);
+
+
+(async () => {
+  await bootWorld();
+  const { rows } = await FX.waitVillages(T + '/w.db');
+  const V1 = rows[0];
+  const SP = { v1: [V1.cx * 32 + 16, V1.cy * 32 + 16 + 280] };
+  say({ v1: V1.name, spot: SP.v1.map(Math.round) });
+  const { chromium } = require('playwright'); const browser = await chromium.launch({ headless: true });
+  const RING = [[-350, 0], [350, 0], [0, -250], [0, 250], [-300, -200], [300, 200], [300, -200], [-300, 200]];
+  const VW = +(process.env.VW || 1280), VH = +(process.env.VH || 720);
+  const session = async (route, day) => {
+    const ctx = await browser.newContext({ viewport: { width: VW, height: VH } });
+    if (route) await ctx.route(route.glob, route.fn);
+    const e = await L.enter(browser, { ctx, w: VW, h: VH });
+    if (!e.inWorld) { console.error('입장 실패'); process.exit(2); }
+    await FX.setClock(e.page, { day, night: false }); await L.feed(e.page, day);
+    return { ctx, page: e.page, errs: e.errs };
+  };
+  const goDay = async (page, day, ph) => { fs.writeFileSync(PH, String(ph == null ? 0.1 : ph)); await FX.setClock(page, { day, night: false }); await L.feed(page, day);
+    for (let i = 0; i < 40; i++) { const w = await wxOf(page); if (w && w.snowCm != null) { await sleep(300); const w2 = await wxOf(page); if (w2 && w2.snowCm === w.snowCm) return w2; } await sleep(400); } return wxOf(page); };
+  const reveal = async (page, spot) => { for (const [sx, sy] of RING) { await L.warp(page, [spot[0] + sx, spot[1] + sy]); await sleep(600); } await L.warp(page, spot); };
+  const snap = async (page, name, meta) => {
+    await sleep(1500); await L.bakeWait(page); await sleep(1200);
+    const w = await wxOf(page);
+    const cov = await page.evaluate(() => { try { const p = window.__getSrvAbs(); const o = {}; for (const s of ['plank', 'yard', 'thatch', 'sgrass', 'furrow', 'rock', 'tgrass']) o[s] = +window.__snowCoverSurf(p.x, p.y, s).toFixed(3); return { at: window.__snowAt(p.x, p.y), surf: o, st: window.__snowT1648 && window.__snowT1648() }; } catch (e) { return String(e); } }).catch(() => null);
+    await page.evaluate(() => { try { if (uiCfg) uiCfg.firstLot = false; } catch (e) { } try { lotPreview = null; } catch (e) { } }).catch(() => {});
+    const hid = await hideUI(page); await sleep(600);
+    const buf = await page.screenshot();
+    await showUI(page);
+    fs.writeFileSync(path.join(OUTD, '_raw-' + name + '.png'), buf);
+    say({ name, snow: w && w.snow, snowCm: w && w.snowCm, precip: w && w.precip, cal: await page.evaluate(() => (document.getElementById('calBadge') || {}).textContent).catch(() => null), cover: cov, hidUI: hid, ...(meta || {}) });
+    return buf;
+  };
+  if (STEPS.includes('deep') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night')) {
+    const S = await session(null, DAYN);
+    await L.warp(S.page, SP.v1); await reveal(S.page, SP.v1); await sleep(2000);
+    if (STEPS.includes('deep')) { await goDay(S.page, DAYN); await snap(S.page, 'deep-after', { day: DAYN }); }
+    if (STEPS.includes('melt')) for (const d of [1037, 1038, 1039, 1040]) { await goDay(S.page, d); await snap(S.page, 'melt-' + d, { day: d }); }
+    if (STEPS.includes('shallow')) { await goDay(S.page, 1019); await snap(S.page, 'shallow-1019', { day: 1019 }); }
+    if (STEPS.includes('night')) {   // 눈보라 밤 — 눈이 쌓인 날 밤(위상 .85) · 0.5초 사이 두 장(번쩍임 = 두 장 차)
+      const d = +(process.env.NIGHT_DAY || 1072); await goDay(S.page, d, 0.85); await sleep(2000);
+      const a = await snap(S.page, 'night-' + d + '-a', { day: d, ph: 0.85 }); await sleep(500); const b = await snap(S.page, 'night-' + d + '-b', { day: d, ph: 0.85 });
+      fs.writeFileSync(PH, '0.1');
+    }
+    if (STEPS.includes('fire')) {
+      await goDay(S.page, DAYN);
+      const spot = SP.v1, W0 = [spot[0], spot[1] + 40], W1 = [spot[0], spot[1] + 40 + 110];
+      await L.warp(S.page, W0); await sleep(1000);
+      await S.page.evaluate(() => window.__sendPrimary({ type: '__e2e_give', items: { wood: 40, stone: 40 } })); await sleep(1200);
+      await S.page.evaluate(() => window.__sendPrimary({ type: 'build', buildType: 'campfire', floor: 0 })); await sleep(3000);
+      await L.warp(S.page, W1); await sleep(1500);
+      for (let i = 0; i < 40; i++) { const f = await S.page.evaluate(() => window.__snowFire()); if (f.fires.length && f.st.melt > 0) break; await sleep(300); }
+      const sf = await S.page.evaluate(() => window.__snowFire()).catch(() => null);
+      await snap(S.page, 'fire-' + DAYN, { day: DAYN, fires: sf && sf.fires });
+    }
+    say({ errs: S.errs.slice(0, 5) }); await S.ctx.close();
+  }
+  if (STEPS.includes('old')) {
+    const oldSrc = (f) => { try { return execFileSync('git', ['show', `${OLDREF}:public/client/${f}`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString('utf8'); } catch (e) { return null; } };
+    const O = await session({ glob: '**/client/*.js*', fn: async (route) => {
+      const f = new URL(route.request().url()).pathname.replace(/^.*\//, ''); const t = oldSrc(f);
+      if (t == null) return route.continue();
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: t });
+    } }, DAYN);
+    await L.warp(O.page, SP.v1); await reveal(O.page, SP.v1); await sleep(2000);
+    await goDay(O.page, DAYN);
+    await O.page.evaluate((x) => window.__sendPrimary({ type: '__e2e_snow', snow: x }), OLDV[DAYN]); await sleep(2500);
+    await snap(O.page, 'deep-before', { day: DAYN, old: OLDREF, oldSnow: OLDV[DAYN] });
+    await O.page.evaluate(() => window.__sendPrimary({ type: '__e2e_snow', snow: null })); await sleep(800);
+    say({ errs: O.errs.slice(0, 5) }); await O.ctx.close();
+  }
+  fs.writeFileSync(path.join(OUTD, `_log-run-${STEPS.join('+')}.json`), JSON.stringify({ LOG, SP }, null, 1));
+  await browser.close(); process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

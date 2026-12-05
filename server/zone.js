@@ -9964,6 +9964,7 @@ function handlePlayerInput(player, raw) {
     //   사계 스크린샷 "겨울(적설 1)"·픽셀 하네스 눈 0/1 이 이 문을 쓴다(세계 값은 `snow.js` 곡선 표가 잰다).
     _e2eSnow = (msg.snow === null || msg.snow === undefined) ? null : Math.max(0, Math.min(1, +msg.snow || 0));
     if (T487_SNOW) _e2eSnowCm = (msg.snowCm === null || msg.snowCm === undefined) ? null : Math.max(0, +msg.snowCm || 0);   // ★[T1648 ②] 깊이로 세움(켬만)
+    if (T487_SNOW && msg.snowMm !== null && msg.snowMm !== undefined) _e2eSnowCm = Math.max(0, +msg.snowMm || 0) * (1000 / require('./snow').MM.RHO) / 10;   // ★[T1648 ⑤] 물 mm 로 세움(켬만 — 하네스 "mm ↔ cm 같은 그림")
     _wxHint = { at: 0, v: null };   // 힌트 캐시를 즉시 무효화(`__e2e_clock` 과 같은 문법)
     send(player.ws, { type: 'notice', text: `🧪 적설 세움 — ${JSON.stringify(_e2eSnow)} · ${JSON.stringify(weatherNow())}` });
   }

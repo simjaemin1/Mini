@@ -2,7 +2,7 @@
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @nightly C   ← 야간 세 밤 분할(T238) · `run-regress.sh --list "nightly C"`
 // @pixel    ← ★[T104] 프레임을 화소로 잰다(`page.screenshot` → `PNG.sync.read`) — 렌더 층을 만지는 카드는 이 표를 전수로 돌려라.
-// @bait 2
+// @bait 4
 // =============================================================================
 // e2e-snow-layers — 눈이 땅 밖의 층에도 **같은 한 값으로** 얹히는가 [T1630 2026-12-04 · ★재민 판정 114]
 //   T1614 그림: 실제 적설 0.25 에 풀밭만 바래고 흙 마당 · 지붕 · 판자길 · 밭 · 나뭇가지엔 눈이 없었다(시험 값 1 에서도) —
@@ -29,6 +29,8 @@
 //   (라) 끔 — 끔 판에서 눈 층 그리기 0 · 마스크 굽기 0(훅 셈) · `SNOW_LAYERS_OLD=<ref>` 면 옛 클라(그 ref 의 `public/client`)와 화소 같음
 // ★미끼 ① — 마당(`vtile`)이 다시 눈을 안 읽는 사본(바꾼 자리 1 · `route` 로 싣는다 — 파일 무접촉) → (나) 마당 줄이 빨강
 // ★[T1630 ③ ④] 셋째 판 — 존 둘(한반도 · 닛폰) · 켬 + `T1565_FIRE_FUEL=1`: ③ 불 곁(단조 · 이어짐 · 화소 고리 · 꺼지면 0 차) · ④ 이음매(평균 · 제 존 값 · 이어짐 · 걸어 넘기 · 넘은 뒤 그대로)
+// ★[T1648 ⑤] 넷째 묶음 — 깊이 판(`phase1648` · 켬 판 존 그대로): 면마다 덮인 몫 · 거친 면이 늦게 · 깊이 0 · 두 창 · 걸어도 · mm ↔ cm · 미끼 ③ ④(아래 그 함수 머리)
+//   (나) 의 "같은 곡선"(0.3 몫 = 0.30 ± 0.05)은 T1648 로 걷었다 — 깊이 판에서는 면마다 덮이는 빠르기가 다르다(거친 면이 늦게 · ⓑ 가 본다).
 // ★미끼 ② — 이음매 섞기를 끊은 사본(제 존 값만 · 바꾼 자리 1 · `route`) → ④ "이음매 이어짐" 줄이 빨강 · `SNOW_SEAM_SHOTS=1` 이면 이음매 그림 두 장을 계측 폴더에 쓴다
 //
 // 사용: node scripts/e2e-snow-layers.js
@@ -320,10 +322,128 @@ const diffCount = (A, B, map, k, bad) => {
 function whiten(nm, st) {
   const [L0, L29, L30, L31, L1] = st.L, d = L1 - L0;
   const big = FLAT.has(nm) ? d >= 0.5 * (LICE - L0) : PART.has(nm) ? (st.up >= 0.25 * st.n && d > 0) : (st.up >= 0.01 * st.n && d > 0);   // 선 것은 윗면 띠만 — 층 화소의 1 % 넘게가 20 단계 넘게 희어진다
-  const mono = L29 > L0 && L30 >= L29 - 0.02 && L31 >= L30 - 0.02 && L1 > L31;
+  const mono = L29 > L0 && L30 >= L29 - 0.02 && L31 >= L30 - 0.02 && L1 >= L31 - 0.02;   // ★[T1648] 매끈한 면(판자 h 1 cm)은 0.29 에서 이미 다 덮인다 — 위 끝은 줄지만 않으면
   const cont = (L31 - L29) <= 0.06 * d;
   const frac = d > 0 ? (L30 - L0) / d : NaN;
-  return { ok: big && mono && cont && Math.abs(frac - 0.3) <= 0.05, big, mono, cont, frac, d };
+  return { ok: big && mono && cont, big, mono, cont, frac, d };   // ★[T1648] "같은 곡선" 걷음 — 면마다 h 가 다르다(ⓑ)
+}
+
+// ══ ★[T1648 ⑤ 2026-12-05] 깊이 판 — 덮인 화소 = 눈 빛 · 세계 자리 무늬(켬 판 존을 그대로 쓴다 · `T487_SNOW=1` 이면 서버가 `snowCm` 을 싣는다) ══
+//   ⓐ 깊이 ↑ → 모든 면의 덮인 몫 ↑(0 ~ 20 cm · 0.05 cm 걸음 — 뒤로 가는 자리 0 · 한 걸음 차 ≤ 식의 기울기 위 끝 4·Δd/h) · ⓑ 거친 면이 매끈한 면보다 늦게(h 차례 그대로)
+//   ⓒ 화소: 깊이 0 · 0.3 · 1 · 2 · 4 · 8 cm 에서 눈 화소 수가 줄지 않는다 · 깊이 0 = 눈 화소 0 차(끔 = (가) 가 본다) · ⓓ 같은 자리 두 창 = 같은 눈 화소
+//   ⓔ 걸어도 무늬가 안 움직인다(한 칸 옮긴 두 장을 iso 거리만큼 밀어 견줌) · ⓕ mm ↔ cm — 물 3 mm(`snowMm`)와 눈 3 cm(`snowCm`, 밀도 100)가 같은 그림
+//   재생 = 한 걸음씩(비트)은 서버 값 — `test-snow` ①e(0 ~ 1100 날 30곳) · 끔 = 종전 바이트는 (라) · `pm-old-code-red`.
+// ★미끼 ③(@bait) — 덮인 몫이 면을 안 가리는 사본(`_snowCoverOf` 가 늘 기준 면 h) → ⓑ 빨강
+// ★미끼 ④(@bait) — 땅 무늬를 세계 자리가 아니라 굽는 때의 난수로 미는 사본 → ⓓ 빨강
+const T1648_SURFS = ['plank', 'yard', 'thatch', 'sgrass', 'furrow', 'rock', 'tgrass'];
+function snowMask(png) {   // 눈 빛 화소 — 밝고 푸른 쪽(ICE_COLOR 그늘 포함) · 풀(초록) · 흙(주황)은 아니다
+  const m = new Uint8Array(png.width * png.height);
+  for (let p = 0, j = 0; p < m.length; p++, j += 4) { const r = png.data[j], g = png.data[j + 1], b = png.data[j + 2]; m[p] = (b >= r + 4 && g >= r && b >= g - 6 && r >= 140) ? 1 : 0; }
+  return m;
+}
+function maskDiff(A, B, w, h, sx, sy, box) {   // A(x, y) ↔ B(x − sx, y − sy) · box 안 · 다른 화소 몫
+  let n = 0, d = 0;
+  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) { const x2 = x - sx, y2 = y - sy; if (x2 < 0 || y2 < 0 || x2 >= w || y2 >= h) continue; n++; if (A[y * w + x] !== B[y2 * w + x2]) d++; }
+  return n ? d / n : 1;
+}
+async function setDepth(page, o) {   // o = { snowCm } | { snowMm } | null
+  const msg = Object.assign({ type: '__e2e_snow', snow: null, snowCm: null }, o || {});
+  const want = o ? (o.snowCm != null ? o.snowCm : o.snowMm) : null;
+  for (let i = 0; i < 40; i++) {
+    if (i % 6 === 0) await page.evaluate((m) => window.__sendPrimary(m), msg);
+    const w = await page.evaluate(() => (window.__wx ? window.__wx() : null)).catch(() => null);
+    if (w && (want === null || Math.abs(w.snowCm - want) < 1e-3)) { await sleep(1200); await page.evaluate(() => (window.__bakeWait ? window.__bakeWait() : null)).catch(() => {}); await sleep(1500); return w; }
+    await sleep(400);
+  }
+  return null;
+}
+async function phase1648(browser, spot) {
+  say('\n[T1648 깊이 판 — 켬]');
+  const curve = async (page) => page.evaluate((S) => {
+    if (typeof window.__snowCoverOf !== 'function') return null;
+    const out = { back: 0, jump: 0, order: 0, n: 0, h: (uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf.h : null };
+    const prev = {};
+    for (let i = 0; i <= 400; i++) {
+      const d = i * 0.05, f = S.map((s) => window.__snowCoverOf(d, s));
+      S.forEach((s, k) => { if (prev[s] !== undefined) { if (f[k] < prev[s] - 1e-12) out.back++; if (f[k] - prev[s] > 4 * 0.05 / out.h[s] + 1e-9) out.jump++; } prev[s] = f[k]; });
+      for (let k = 1; k < S.length; k++) if (out.h[S[k]] > out.h[S[k - 1]] && f[k] > f[k - 1] + 1e-12) out.order++;   // 거친 면(h 큼)이 앞질러 덮이면 셈
+      if (d > 0) { const fr = window.__snowCoverOf(d, 'plank') - window.__snowCoverOf(d, 'tgrass'); if (!(fr > 0) && window.__snowCoverOf(d, 'plank') < 1) out.order++; }
+      out.n++;
+    }
+    out.f2 = S.map((s) => +window.__snowCoverOf(2, s).toFixed(3));
+    return out;
+  }, T1648_SURFS);
+  const E1 = await enter(browser), E2 = await enter(browser);
+  ok(E1.inWorld && E2.inWorld, 'T1648 전제: 창 둘 입장(켬)');
+  const C = await curve(E1.page);
+  ok(!!C && C.back === 0 && C.jump === 0, '★T1648 ⓐ 깊이 ↑ → 모든 면의 덮인 몫 ↑(뒤로 0 · 튐 0)', C ? `면 ${T1648_SURFS.length} × ${C.n} 걸음 · 뒤로 ${C.back} · 튐 ${C.jump}` : '훅 없음');
+  ok(!!C && C.order === 0, '★T1648 ⓑ 거친 면이 매끈한 면보다 늦게 덮인다(h 차례)', C ? `어긋남 ${C.order} · 2 cm 에서 ${T1648_SURFS.map((s, i) => s + ' ' + C.f2[i]).join(' · ')}` : '');
+  for (const E of [E1, E2]) { await warp(E.page, spot.x, spot.y); }
+  await sleep(2500);
+  const box = [200, 150, 1200, 750];
+  const counts = [];
+  let m1 = null;
+  for (const d of [0, 0.3, 1, 2, 4, 8]) {
+    await setDepth(E1.page, { snowCm: d });
+    const m = snowMask(await shot(E1.page)); let c = 0; for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) c += m[y * 1400 + x];
+    counts.push([d, c]);
+    if (d === 1) m1 = m;
+  }
+  const mono = counts.every((c, i) => i === 0 || c[1] >= counts[i - 1][1] * 0.995);
+  ok(mono && counts[counts.length - 1][1] > counts[0][1] + 20000, '★T1648 ⓒ 화소 — 깊이 ↑ → 눈 화소 ↑(0 · 0.3 · 1 · 2 · 4 · 8 cm)', counts.map((c) => `${c[0]} cm ${c[1]}`).join(' → '));
+  // ⓓ 두 창 같은 화소(깊이 1 cm — 덮인 몫이 반쯤인 면이 많다)
+  await setDepth(E2.page, { snowCm: 1 }); await setDepth(E1.page, { snowCm: 1 });
+  const a1 = snowMask(await shot(E1.page)), a2 = snowMask(await shot(E2.page));
+  const dd = maskDiff(a1, a2, 1400, 900, 0, 0, box);
+  ok(dd <= 0.01, '★T1648 ⓓ 같은 자리 · 같은 깊이 — 두 창의 눈 화소가 같다', `다른 화소 ${(dd * 100).toFixed(3)} %(사람 · 몸 몫 포함)`);
+  // ⓔ 걸어도 무늬가 안 움직인다 — 세계 x 로 한 칸(32 px) = iso (32, 16)
+  await warp(E1.page, spot.x + 32, spot.y); await sleep(2000);
+  const b1 = snowMask(await shot(E1.page));
+  let best = 1, at = null;
+  for (let sy = 12; sy <= 20; sy++) for (let sx = 28; sx <= 36; sx++) { const v = maskDiff(a1, b1, 1400, 900, sx, sy, box); if (v < best) { best = v; at = [sx, sy]; } }
+  const still = maskDiff(a1, b1, 1400, 900, 0, 0, box);
+  ok(best <= 0.02 && still > best * 3, '★T1648 ⓔ 걸어도 무늬가 안 움직인다(한 칸 옮긴 두 장 — iso 거리만큼 밀면 같다)', `민 자리 ${at} 에서 다른 화소 ${(best * 100).toFixed(2)} % · 안 밀면 ${(still * 100).toFixed(2)} %`);
+  await warp(E1.page, spot.x, spot.y); await sleep(1500);
+  // ⓕ mm ↔ cm
+  const wc = await setDepth(E1.page, { snowCm: 3 }); const c3 = snowMask(await shot(E1.page));
+  const wm = await setDepth(E1.page, { snowCm: null, snowMm: 3 }); const m3 = snowMask(await shot(E1.page));
+  const dm = maskDiff(c3, m3, 1400, 900, 0, 0, box);
+  ok(!!wc && !!wm && wc.snowCm === wm.snowCm && wc.snow === wm.snow && dm <= 0.01, '★T1648 ⓕ 단위 — 물 3 mm(밀도 100) ↔ 눈 3 cm 같은 그림(같은 스냅 · 화소는 ⓓ 와 같은 잡음 폭)', `스냅 ${wc && wc.snowCm} ↔ ${wm && wm.snowCm} cm · 다른 화소 ${(dm * 100).toFixed(3)} %`);
+  await setDepth(E1.page, null);
+  await E2.ctx.close().catch(() => {});
+  // 미끼 ③ — 면을 안 가리는 사본
+  {
+    let n = -1;
+    const from = 'function _snowCoverOf(dCm, surf) { const h = _snowSurfH(surf);';
+    const B = await enter(browser, { glob: '**/client/10-r1-terrain.js*', fn: async (route) => {
+      const r = await route.fetch(); let t = await r.text(); n = t.split(from).length - 1;
+      if (n === 1) t = t.replace(from, 'function _snowCoverOf(dCm, surf) { const h = _snowSurfH(null);');
+      const h = Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }); delete h['content-encoding'];
+      await route.fulfill({ response: r, body: t, headers: h });
+    } });
+    const CB = await curve(B.page);
+    ok(n === 1 && !!CB && CB.order > 0 && !!C && C.order === 0, '★미끼 ③ — 덮인 몫이 면을 안 가리는 사본 → ⓑ 빨강(정본 초록)', `바꾼 자리 ${n} · 사본 어긋남 ${CB ? CB.order : '-'} · 정본 ${C ? C.order : '-'}`);
+    await B.ctx.close().catch(() => {});
+  }
+  // 미끼 ④ — 땅 무늬가 세계 자리에 안 박힌 사본(굽는 때의 난수로 민다) → ⓓ 빨강
+  {
+    let n = -1;
+    const from = 'm.e = -(((X0 % P) + P) % P); m.f = -(((Y0 % P) + P) % P);';
+    const B = await enter(browser, { glob: '**/client/10-r1-terrain.js*', fn: async (route) => {
+      const r = await route.fetch(); let t = await r.text(); n = t.split(from).length - 1;
+      if (n === 1) t = t.replace(from, 'm.e = -(((X0 % P) + P) % P) + ((Math.random() * 64) | 0); m.f = -(((Y0 % P) + P) % P) + ((Math.random() * 64) | 0);');
+      const h = Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }); delete h['content-encoding'];
+      await route.fulfill({ response: r, body: t, headers: h });
+    } });
+    await warp(B.page, spot.x, spot.y); await sleep(2500);
+    await setDepth(B.page, { snowCm: 1 }); await setDepth(E1.page, { snowCm: 1 });
+    const x1 = snowMask(await shot(E1.page)), x2 = snowMask(await shot(B.page));
+    const db = maskDiff(x1, x2, 1400, 900, 0, 0, box);
+    ok(n === 1 && db > 0.01 && dd <= 0.01, '★미끼 ④ — 땅 무늬가 세계 자리에 안 박힌 사본 → ⓓ 빨강(정본 초록)', `바꾼 자리 ${n} · 사본 두 창 다른 화소 ${(db * 100).toFixed(2)} % · 정본 ${(dd * 100).toFixed(3)} %`);
+    await setDepth(E1.page, null);
+    await B.ctx.close().catch(() => {});
+  }
+  await E1.ctx.close().catch(() => {});
 }
 
 // ③ 불 곁 · ④ 이음매 판(셋째 판) — `SNOW_LAYERS_ONLY=34` 면 이 판만 돈다(앞 두 판 · 미끼 ① 을 건너뛴다 · 손질용)
@@ -476,6 +596,14 @@ async function phase34(browser, z, central) {
     await browser.close().catch(() => {});
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { }
     say(`\n=== 눈 층(셋째 판만): 통과 ${pass} · 실패 ${fail} ===`); process.exit(fail ? 1 : 0);
+  }
+  if (process.env.SNOW_LAYERS_ONLY === '1648') {   // 손질용 — 깊이 판만(켬 존 하나 · 첫 마을 앞)
+    const zz = boot('zone-on', WRAP, { ...ZENV, T487_SNOW: '1' });
+    const uu = await FB.waitUp(zz, /zone server up on/, { name: 'zone(켬)', capMs: 300000 }); ok(uu.ok, '존 기동(켬)');
+    const { rows: R0 } = await FX.waitVillages(ZDB);
+    await phase1648(browser, { x: R0[0].cx * 32 + 16, y: R0[0].cy * 32 + 16 + 160 });
+    await browser.close().catch(() => {}); await stop(zz); await stop(central);
+    say(`\n=== 눈 층(깊이 판만): 통과 ${pass} · 실패 ${fail} ===`); process.exit(fail ? 1 : 0);
   }
   const BR = require(path.join(ROOT, 'server', 'zone-config')).ZONES.hanbando.bridges || [];
   const brCells = []; for (let i = 0; i + 1 < BR.length; i += 2) brCells.push([BR[i], BR[i + 1]]);
@@ -684,11 +812,11 @@ async function phase34(browser, z, central) {
   say('\n[미끼]');
   {
     let n = -1;
-    const from = "_snowOver(ctx, _yc, x - 32, y - 16, 64, 32, _t1630BA, 'flat', 'yard');";
+    const from = "_snowOver(ctx, _yc, x - 32, y - 16, 64, 32, _t1630BA, 'flat', 'yard', _t1630BX, _t1630BY);";
     const B = await enter(browser, { glob: '**/client/36-r2-building.js*', fn: async (route) => {
       const r = await route.fetch(); let t = await r.text();
       n = t.split(from).length - 1;
-      if (n === 1) t = t.replace(from, "_snowOver(ctx, _yc, x - 32, y - 16, 64, 32, 0, 'flat', 'yard');");
+      if (n === 1) t = t.replace(from, "_snowOver(ctx, _yc, x - 32, y - 16, 64, 32, 0, 'flat', 'yard', _t1630BX, _t1630BY);");
       const h = Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }); delete h['content-encoding'];
       await route.fulfill({ response: r, body: t, headers: h });
     } });
@@ -703,7 +831,7 @@ async function phase34(browser, z, central) {
     }
     const wr = (table.yard || []).find((r) => r.at === 'v');
     const wReal = wr ? whiten('yard', { L: wr.L }) : null;
-    ok(n === 1 && !!wb && !wb.ok && !!wReal && wReal.ok,
+    ok(n === 1 && !!wb && !wb.ok && !!wReal && wReal.ok,   // ★[T1648] 사본 줄도 새 꼴(세계 자리 둘을 더 넘긴다)
       '★미끼 ① — 마당(`vtile`)이 다시 눈을 안 읽는 사본 → (나) ㉠ 흙 마당 "희어진다" 줄 빨강(정본은 초록)',
       `바꾼 자리 ${n} · 사본 적설 1 − 0 휘도 ${wb ? wb.d.toFixed(1) : '-'} · 정본 ${wReal ? wReal.d.toFixed(1) : '-'}`);
     await B.ctx.close().catch(() => {});
@@ -728,6 +856,7 @@ async function phase34(browser, z, central) {
     say(`    층 표 재료: ${OUT}`);
     await OE.ctx.close().catch(() => {});
   }
+  await phase1648(browser, SC[0]);   // ★[T1648 ⑤]
   await phase34(browser, z, central);
   await E.ctx.close().catch(() => {});
   await browser.close().catch(() => {});
