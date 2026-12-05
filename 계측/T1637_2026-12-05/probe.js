@@ -7,6 +7,7 @@ const path = require('path'), fs = require('fs'), Module = require('module');
 const OUT = process.env.PR_OUT || '/tmp/t1637.json', FROM = +(process.env.PR_FROM || 150), TO = +(process.env.PR_TO || 200), B = +(process.env.PR_B || 50);   // FROM~TO 를 B 날씩 칸으로 쪼개 따로 쌓는다
 const L = {};
 const SN = new WeakMap();
+const JS = {};   // 마지막 날(TO-1) 머리의 직업 수(v.counts) — 읽기만
 const dayOf = (v) => Math.floor((v && v._world && v._world.day) || 0);
 const inW = (d) => d >= FROM && d < TO;
 const clampW = (x) => Math.max(0.05, Math.min(200, x || 0));
@@ -16,7 +17,7 @@ function led(v, d) {
   if (!inW(d)) return null;
   const b = Math.floor((d - FROM) / B), key = v.name + '@' + b;
   return L[key] || (L[key] = { name: v.name, bucket: b, from: FROM + b * B, days: 0, Nsum: 0, feSum: 0, wfSum: 0, wfN: 0,
-    prod: {}, tax: {}, wk: {}, eat: {}, eatFood: {}, eatVal: {}, rot: {}, out: {}, out2: {}, dlv: {}, gc: {}, ret: {}, retVal: {}, sale: {}, bounce: {}, imp: {}, bb: {}, bbVal: {}, bbGc: {}, saleGc: {}, dS: {}, alloc: {}, iv: {}, tgt: [], caravansOut: 0, caravansBack: 0 });
+    prod: {}, tax: {}, wk: {}, eat: {}, eatFood: {}, eatVal: {}, rot: {}, out: {}, out2: {}, dlv: {}, gc: {}, ret: {}, retVal: {}, sale: {}, cook: {}, bounce: {}, imp: {}, bb: {}, bbVal: {}, bbGc: {}, saleGc: {}, dS: {}, alloc: {}, iv: {}, tgt: [], caravansOut: 0, caravansBack: 0 });
 }
 const add1 = (o, k, x) => { o[k] = (o[k] || 0) + x; };
 const add2 = (o, k1, k2, x) => { const a = o[k1] || (o[k1] = {}); a[k2] = (a[k2] || 0) + x; };
@@ -27,6 +28,7 @@ globalThis.__pb = function (v) {
   const d = dayOf(v); if (!v || !v.name) return;
   const prev = SN.get(v); const lp = prev ? led(v, prev.d) : null;
   if (lp) { const l = lp; const cur = v.storage; const keys = new Set([...Object.keys(cur), ...Object.keys(prev.s)]); for (const r of keys) { const x = (cur[r] || 0) - (prev.s[r] || 0); if (x) add1(l.dS, r, x); } }
+  if (d >= TO - 1 && d <= TO) { const c = {}; for (const k in (v.counts || {})) if (v.counts[k]) c[k] = v.counts[k]; JS[v.name] = { d, N: v.npcs.length, c }; }
   SN.set(v, { d, s: copyNum(v.storage) });
   const wf = clampW(v._priceCache && v._priceCache.food); v.__wf1637 = wf;
   const l = led(v, d); if (l) { l.days++; l.Nsum += v.npcs.length; l.feSum += (globalThis.__fe ? globalThis.__fe(v) : 0); if (v._priceCache && v._priceCache.food > 0) { l.wfSum += wf; l.wfN++; } }
@@ -72,6 +74,7 @@ globalThis.__ae = function (a, res) {
     for (const r of ['food', 'fish', 'meat', 'vegetable', 'herb']) { const T = X.target(v, r, c2); row.items[r] = { base: T.base, e: T.e, target: T.target, sEff: T.sEff, physical: T.physical, maxAdj: T.maxAdj, price: X.price(T), W: ctx.w(r) }; }
     l.tgt.push(row); } catch (e) { l.tgtErr = String(e); } }
 };
+globalThis.__cs = function (v, r, q) { const l = led(v); if (!l) return; add1(l.cook, r, q); };
 globalThis.__iv = function (v, W, r, eat, sell) {
   const a = globalThis.__aj; if (!a || !a.job || a.v !== v) return;
   const o = a.l.iv[a.job] || (a.l.iv[a.job] = {}); const it = o[r] || (o[r] = { calls: 0, eat: 0, sell: 0, wr: 0, wf: 0, pickEat: 0 });
@@ -89,7 +92,9 @@ Module.prototype._compile = function (c, f) {
     c = rep(c, 'function consumeFood(v, need) {\n', 'function consumeFood(v, need) { const __s=globalThis.__cfb&&globalThis.__cfb(v); try { return __consumeFood0(v, need); } finally { globalThis.__cfe&&globalThis.__cfe(v,__s); } }\nfunction __consumeFood0(v, need) {\n', 'cf');
     c = rep(c, 'function allocRealCandidates(v, world, cands, ctx) {\n', 'function allocRealCandidates(v, world, cands, ctx) { const __a=globalThis.__ab&&globalThis.__ab(v,world,cands,ctx); if(__a) globalThis.__abs(__a); let __r; try { __r=__allocRealCandidates0(v, world, cands, ctx); } finally { globalThis.__ae&&globalThis.__ae(__a,__r); } return __r; }\nfunction __allocRealCandidates0(v, world, cands, ctx) {\n', 'alloc');
     c = rep(c, '    const job = cands[i][0], gain = cands[i][1];\n', '    const job = cands[i][0], gain = cands[i][1]; if(globalThis.__aj) globalThis.__aj.job = job;\n', 'job');
-    c = rep(c, '  const sell = oldFn ? oldFn() : 0;\n', '  const sell = oldFn ? oldFn() : 0;\n  globalThis.__iv&&globalThis.__iv(v,W,r,eat,sell);\n', 'iv');
+    // ★HEAD(7794e08e2) 꼴: max 줄이 없다 — 새 함수를 감싸 반환값(= 'sell' 칸)과 먹는 값을 잡는다
+    c = rep(c, 'function _t1602ItemVal(v, W, r, oldFn) {', 'function _t1602ItemVal(v, W, r, oldFn) { const __val=__t1602ItemVal0(v,W,r,oldFn); if(globalThis.__iv){ try{ globalThis.__iv(v,W,r,storageFoodPer(v,r)*W("food"),__val); }catch(e){} } return __val; }\nfunction __t1602ItemVal0(v, W, r, oldFn) {', 'iv');
+    c = rep(c, '        for (const r of usedSides) v.storage[r] -= 0.5;\n', '        for (const r of usedSides) { v.storage[r] -= 0.5; globalThis.__cs&&globalThis.__cs(v,r,0.5); }\n', 'cook');
     c += '\nglobalThis.__fe=totalFoodEquivalent; globalThis.__sfp=storageFoodPer;\n';
   } else if (f.endsWith(SIM2)) {
     c = rep(c, 'a.v.storage[cand.res] -= N_units;', 'a.v.storage[cand.res] -= N_units; globalThis.__co&&globalThis.__co(a.v,cand.res,N_units,1);', 'co1');
@@ -102,4 +107,4 @@ Module.prototype._compile = function (c, f) {
   }
   return _c.call(this, c, f);
 };
-process.on('exit', () => { fs.writeFileSync(OUT, JSON.stringify({ from: FROM, to: TO, env: { T1545_JOB_SCALE: process.env.T1545_JOB_SCALE }, villages: Object.values(L) })); });
+process.on('exit', () => { fs.writeFileSync(OUT, JSON.stringify({ from: FROM, to: TO, env: { T1545_JOB_SCALE: process.env.T1545_JOB_SCALE }, jobs: JS, villages: Object.values(L) })); });
