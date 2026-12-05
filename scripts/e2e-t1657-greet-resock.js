@@ -97,7 +97,7 @@ async function visit(browser, close, bait, name) {
     // ★미끼 — 옛 줄(한 번만 청함)로 되돌린 사본: ① 의 판정이 "인사 안 옴"을 잡아야 한다
     const X = await visit(browser, true, true, 'grX' + tag);
     ok(X.baitSites === 1 && X.baitDiff, '미끼: 고친 줄을 정확히 1곳 찾아 옛 줄로 바꿨다', `자리 ${X.baitSites}`);
-    ok(X.in && X.closed === 1 && X.greetGot === 0, '★미끼 — 옛 줄 사본 → 소켓을 닫으면 인사가 안 온다(① 의 판정이 이걸 잡는다)', `인사 ${X.greetGot} · 청함 ${X.greetSent}`);
+    ok(X.in && X.closed === 1 && X.greetGot === 0, '★미끼 — 옛 줄 사본 → 소켓을 닫으면 인사가 안 온다(① 의 판정이 이걸 잡는다)', `바꾼 자리 ${X.baitSites} · 인사 ${X.greetGot} · 청함 ${X.greetSent}`);
     await browser.close();
   }
   for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} }
