@@ -283,7 +283,7 @@ const SEASON_MULT = {
   winter: { fertility: 0.80, water: 0.85, game: 0.90, wood: 0.90, stone: 0.95, ore: 0.95 },
 };
 if (T1373_NO_SEASON_YIELD) for (const _s of SEASONS) for (const _k of Object.keys(SEASON_MULT[_s])) SEASON_MULT[_s][_k] = 1;   // ★[T1373 ⑤] 켬 = 네 철 여섯 칸 다 1(위 표 글자는 그대로 — `test-t931-slotk-ema` 가 글자에서 읽는다)
-if (v1.T1419_FOOD_NEED) v1.t1419Season(SEASON_MULT);   // ★[T1419] 켬 = 버틸 날 함수가 철 배수를 읽는다(끔 = 이 줄 무동작)
+if (v1.T1419_FOOD_NEED || v1.T1619_BIRTH_AHEAD) v1.t1419Season(SEASON_MULT);   // ★[T1419] 켬 = 버틸 날 함수가 철 배수를 읽는다(끔 = 이 줄 무동작) · ★[T1619] 출생 문(장부 첫 해 흐름)도
 // ★★[T570 재민 10-02] 계절 = **달력 정본** `server/calendar.js` 의 달(기상청 봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2 ·
 //   게임일 0 = 1년 3월 1일 · 윤년 4/100/400) — 이 줄 하나가 econ 의 계절이다(사본 0 · `events.seasonOf` 도 같은 함수를 부른다).
 //   되돌림 `T570_CALENDAR=0` = 옛 줄(`day % 365` · 경계 90/180/270) 글자 그대로(`calendar.legacySeasonOf`).
@@ -3234,6 +3234,7 @@ function tickWorldV2Parts(world) {
         v._tempNight = v._tempDay - CLIMATE.diurnalAmp;
         v._coldStress = coldStressOfNight(v._tempNight);   // ★[T1565] 식은 위 함수 하나(값 무변) — 존의 플레이어 불도 같은 함수를 부른다
         if (v1.T1148_FUEL_JOB) v._t1148Ahead = _t1148Ahead(world.day, _elev);   // ★[T1148] 다가오는 겨울 끝까지 — 같은 기온 식으로 미리 센다(끔 = 무동작)
+        if (v1.T1642_WOOD_SHARE) v._t1642Ahead = v1.T1148_FUEL_JOB ? v._t1148Ahead : _t1148Ahead(world.day, _elev);   // ★[T1642 ㉰] 몫 일 지평 = 다음 겨울 끝까지(같은 기온 식 · 끔 = 무동작)
       }
       if (useSeason) applyLandModifiers(v, season, world);
       v1.tickVillage(v, world.day);
