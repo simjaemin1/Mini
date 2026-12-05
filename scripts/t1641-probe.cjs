@@ -84,6 +84,9 @@ if (OUT && /zone\.js$/.test(process.argv[1] || '')) {
         const B = require(path.join(ROOT, 'server', 'bandits.js'));
         if (B && typeof B.t765 === 'function') fs.writeFileSync(OUT.replace(/probe\.json\.gz$/, 'road.json.gz'), zlib.gzipSync(JSON.stringify(B.t765().rows)));
       } catch (e) { /* 관찰 실패 무시 */ }
+      try {   // ★[T1652] 켬 떠남 셈 칸(닿음 · 30날 안 다시 떠남 · 넘침 · 넘친 사람의 다시 떠남 · 셈 ms) — 읽기만
+        const E = require(EF); if (E && E._t1641Stat) fs.writeFileSync(OUT.replace(/probe\.json\.gz$/, 'stat.json'), JSON.stringify(E._t1641Stat));
+      } catch (e) { /* 관찰 실패 무시 */ }
     } catch (e) { /* 관찰 실패는 세계에 아무것도 안 한다 */ }
   });
 }

@@ -15596,7 +15596,7 @@ const T1641_EMA = 0.05;            // 하루 거둠 흐름 P 의 EMA α(econ `su
 const T1641_PACK_FE = 25 / 0.7;    // 제 짐 상한(먹인 사람-날) = carry CAP_KG 25 ÷ food 0.7 kg(weights.js) — 호스트가 `world.t1641PackFE` 를 주면 그것
 const T1641_RING = 60;             // 들은 줄 고리(날)
 const T1641_FOODJ = ['farmer', 'fisher', 'hunter'];
-const _t1641Stat = { days: 0, qSum: 0, out: 0, fail: 0, noCand: 0, bothDays: 0, births: 0, re30: 0, arrived: 0, over: 0, qMs: 0, qMax: 0 };   // ★[T1652] re30 닿은 뒤 30날 안 다시 떠남 · over 닿은 날 몫 < 들은 몫 · qMs 셈 ms
+const _t1641Stat = { days: 0, qSum: 0, out: 0, fail: 0, noCand: 0, bothDays: 0, births: 0, re30: 0, arrived: 0, over: 0, overOut: 0, overRe30: 0, reOut: 0, qMs: 0, qMax: 0 };   // ★[T1652] re30 닿은 뒤 30날 안 다시 떠남 · over 닿은 날 몫 < 들은 몫(넘침) · overOut · overRe30 넘친 사람이 다시 떠남(언제든 · 30날 안) · reOut 닿은 사람이 다시 떠남(언제든) · qMs 셈 ms
 function _t1641c01(x) { return x > 0 ? (x < 1 ? x : 1) : 0; }
 function t1641Beds(v) { return v._mapBeds !== undefined ? v._mapBeds : (v.housing !== undefined ? v.housing : Infinity); }   // 잘 곳 — 지은 침상(헤드리스 판만 econ 주거)
 // 마을 한 날의 몫 — o = { N, F, P, Imp, cntF, capF, beds, bR, H } · u = 하루치 단위(기본 `DAILY_FOOD_CONSUMPTION` — 단위를 바꿔도 같은 답)
@@ -15780,11 +15780,12 @@ function _t1652SentAdd(v, u, day) {
   if (L.length && L[L.length - 1][0] === (day | 0)) L[L.length - 1][1]++; else L.push([day | 0, 1]);
   while (L.length && L[0][0] < (day | 0) - T1641_RING) L.shift();
 }
+function _t1652FoodJob(p) { return T1641_FOODJ.includes(p.currentJob) || p.currentJob === 'forager'; }
 // 닿은 사람(호스트가 부른다 · 계측) — 닿은 날 · 받는 곳의 오늘 몫(오늘 줄 · 그 사람을 넣은 n)이 떠날 때 들은 몫보다 낮으면 넘침 하나
 function t1652Arrived(p, u, day) {
   if (!p) return; p._t1652Arr = day | 0; _t1641Stat.arrived++;
   const r = u && _t1641Row(u);
-  if (r && p._t1652Exp != null) { const M = t1652Model(Object.assign({ H: t1297NeedDays(day, u) }, r)); const n = u.npcs.length + 1; if (Math.min(M.cF(n), M.cB(n)) < p._t1652Exp - 1e-9) _t1641Stat.over++; }
+  if (r && p._t1652Exp != null) { const M = t1652Model(Object.assign({ H: t1297NeedDays(day, u) }, r)); const n = u.npcs.length + 1; if (Math.min(M.cF(n), M.cB(n)) < p._t1652Exp - 1e-9) { _t1641Stat.over++; p._t1652Over = 1; } else if (p._t1652Over) delete p._t1652Over; }
   delete p._t1652Exp;
 }
 // 날 셈(인구 식 안) — 오늘 줄(고리) · 출생. 반환 = 그날 dP(≥ 0)
@@ -15843,15 +15844,16 @@ function t1641Leave(v, day) {
   while (go && out < nGo && v.npcs.length > POP_MIN) {
     const dW = Q.who[out], dest = Q.order[out];
     if (!dest) break;
-    let pi = -1;   // ★[T1652 라] 그 빚의 사람(같은 빚이면 명부 차례)
-    for (let i = 0; i < v.npcs.length; i++) { const p = v.npcs[i]; if (p._warDraft) continue; if (Math.max(0, T1074_FOOD_DEBT ? (p._fd || 0) : 0) === dW) { pi = i; break; } }
+    let pi = -1, pf = -1;   // ★[T1652 라] 그 빚의 사람 — 같은 빚이면 식량 일이 아닌 손부터(나의 W(n): 나간 자리는 식량 일이 아닌 손이 메운다 = 식량 일꾼은 남는다 · 식이 센 그 몸) · 그다음 명부 차례
+    for (let i = 0; i < v.npcs.length; i++) { const p = v.npcs[i]; if (p._warDraft) continue; if (Math.max(0, T1074_FOOD_DEBT ? (p._fd || 0) : 0) === dW) { if (_t1652FoodJob(p)) { if (pf < 0) pf = i; } else { pi = i; break; } } }
+    if (pi < 0) pi = pf;
     if (pi < 0) break;
     const p = v.npcs[pi];
     let took = false; try { took = !!go(v, p, day, dest); } catch (e) { took = false; }
     if (!took) { _t1641Stat.fail++; break; }
     { const at = v.npcs.indexOf(p); if (at >= 0) { v.npcs.splice(at, 1); v.counts[p.currentJob] = Math.max(0, (v.counts[p.currentJob] || 0) - 1); } }
     v._emigTot = (v._emigTot || 0) + 1; _t1641Stat.out++;
-    if (p._t1652Arr != null && (day | 0) - p._t1652Arr <= 30) _t1641Stat.re30++;
+    if (p._t1652Arr != null) { const re = (day | 0) - p._t1652Arr <= 30; _t1641Stat.reOut++; if (re) _t1641Stat.re30++; if (p._t1652Over) { _t1641Stat.overOut++; if (re) _t1641Stat.overRe30++; } }
     { const cu = Q.cand.get(dest); if (cu) { const n = cu.M.N + (cu.add || 0) + out + 1; p._t1652Exp = Math.min(cu.M.cF(n), cu.M.cB(n)); } }
     _t1652SentAdd(v, dest, day);
     out++;
