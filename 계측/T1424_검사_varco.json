@@ -1,0 +1,846 @@
+{
+ "spec": {
+  "formatsBest": [
+   ".glb",
+   ".gltf"
+  ],
+  "formatsTaken": [
+   ".fbx",
+   ".obj",
+   ".blend"
+  ],
+  "fileMbMax": 25,
+  "trisTarget": 20000,
+  "trisMax": 30000,
+  "texMax": 2048,
+  "animClasses": [
+   "animals",
+   "char"
+  ],
+  "normTol": 0.005,
+  "groundTolM": 0.01
+ },
+ "items": [
+  "형식",
+  "파일 크기",
+  "면 수",
+  "텍스처 크기",
+  "텍스처 동봉",
+  "UV",
+  "뼈대",
+  "동작",
+  "크기(m)",
+  "앞 방향",
+  "바닥 · 위",
+  "출처.txt"
+ ],
+ "results": [
+  {
+   "file": "deer_rig.glb",
+   "path": "/home/claude/_3d_in/varco/deer/deer_rig.glb",
+   "md5": "0d65cae37fc187fa77b46833b5c6d6b8",
+   "bytes": 9621460,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "9.6 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 49,981",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 39",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "통과"
+    },
+    {
+     "item": "동작",
+     "value": "0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.338 × 0.924 × 0.998 (정규화로 보임) · 출처 1.276 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z +0.000 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "통과"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "동작"
+   ],
+   "stats": {
+    "tris": 49981,
+    "polys": 49981,
+    "verts": 29802,
+    "dims": [
+     0.3383,
+     0.9242,
+     0.998
+    ],
+    "minZ": 0.0,
+    "bones": 39,
+    "actions": [],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.276,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션8(S8 · Claude) — VARCO 3D MCP 로 직접 실행 · 그림 두 장은 PM 이 12-03 에 뽑은 것(같은 플로우)",
+     "만든 도구": "VARCO 3D(NC AI · https://3d.varco.ai) — 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 계정 등급 CREATOR",
+     "쓰임 조건": "생성 때 license=PRIVATE. 공식 가격표(https://www.varco.ai/home/en/pricing) \"Usage rights\" — Free = CC BY 4.0(표기 조건 상업 이용) · Plus/Pro/Premium = \"Unrestricted commercial use\". 제3자 안내서(https://todaycoding.net/files/library/varco-3d-guide-full-2026-10-21.pdf 7쪽) — Private = Plus 이상 · 본인 상업 이용 가능 · 리메시 · 리깅 결과도 Private 를 잇는다 · 생성 때 정해져 요금제가 바뀌어도 안 바뀐다. ★못 찾음: 약관 원문(https://terms.varco.ai/ — 자바스크립트 노션 페이지라 글을 못 읽음) · CREATOR 등급이 가격표의 어느 줄인가 · 산출물 소유권. 재민 확인 필요(회부).",
+     "앞": "-Y",
+     "크기": "앞 축(코 끝 → 꼬리 끝) 1.276 m — 어깨(등 꼭대기) 0.90 m 에 맞춤(고증 80~100 cm 가운데 · 「삼지연 사슴」) · 모델 단위 앞 축 0.9241 · 어깨 0.652 · 곧은 머리–몸 0.897(→ 1.238 m)",
+     "종": "대륙사슴 만주아종 수컷(Cervus nippon hortulorum = mantchuricus) · 여름 털 · 뿔 네 가지 — 게임 키 deer",
+     "날짜": "2026-12-04(KST 09:29 ~ 09:36 실행) · 3D 실행 executionId 0a242ef2-4286-44e0-9713-5edf45162206(200 포인트 · Generate3D + Rig) · 동작 executionId 2556653a-6e65-4cc5-bd6d-a3c96af1f0d4(0 포인트)",
+     "노드": "글 3b21783c → GenerateImage 163d4405(gpt-image-2.5-flare · 4:3 · 50 포인트 · 12-03 PM) → 글 80a184c3 + EditImage 89b83f2f(같은 모델 · 4:3 · 50 포인트 · 12-03 PM) → Generate3D 16bbab65(polygonCount 20000 · quad · tPose 0 · useAlpha 0 · usePbrTexture 0 · textureSize 2048 · generateTexture 1 · PRIVATE · skipInputUpscale 1 · taskId 9823c09b-0d5e-445c-9803-968173724d4c) → Rig bcf41939(quadruped · taskId 95900b87-35e9-47ce-93e0-8ac5c23f3555) → Animate inPlace 1: deer_idle_1 9f5277d9(6e4b2654-…) · deer_walk c09be798(9819e9f8-…) · deer_gallop_left_lead f8f00869(5678ec4c-…) · horse_death_front e7a060ce(ca69a7a0-…)",
+     "넣은 글(그림)": "3b21783c · 80a184c3 노드 값 그대로(보고/T1424 에 전문)",
+     "파일 md5": "deer_src_first.png 5b5c1623cdd8092518db2c592f36b2db · deer_src.png d5547de8ebf35b895bc1d8d02f6006ea · deer_mesh.glb 464892a658ba168ce0b54c31fc724d67 · deer_rig.glb 0d65cae37fc187fa77b46833b5c6d6b8 · deer_idle.glb f281847526052d36216b4d4280ef275e · deer_walk.glb 93871f588f9c8e9ba60cb3f57bf4c2bf · deer_gallop.glb 3a3202f539c2dbae92eb92fccc41748c · deer_death_horse.glb 0c0e24fb1e32a878a18502a4e08fb503"
+    }
+   }
+  },
+  {
+   "file": "deer_idle.glb",
+   "path": "/home/claude/_3d_in/varco/deer/deer_idle.glb",
+   "md5": "f281847526052d36216b4d4280ef275e",
+   "bytes": 9679180,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "9.7 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 49,981",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 39",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "통과"
+    },
+    {
+     "item": "동작",
+     "value": "Anim_0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.338 × 0.924 × 0.998 (정규화로 보임) · 출처 1.276 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z -0.000 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "통과"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "동작"
+   ],
+   "stats": {
+    "tris": 49981,
+    "polys": 49981,
+    "verts": 29802,
+    "dims": [
+     0.3383,
+     0.9242,
+     0.998
+    ],
+    "minZ": -0.0,
+    "bones": 39,
+    "actions": [
+     "Anim_0"
+    ],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.276,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션8(S8 · Claude) — VARCO 3D MCP 로 직접 실행 · 그림 두 장은 PM 이 12-03 에 뽑은 것(같은 플로우)",
+     "만든 도구": "VARCO 3D(NC AI · https://3d.varco.ai) — 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 계정 등급 CREATOR",
+     "쓰임 조건": "생성 때 license=PRIVATE. 공식 가격표(https://www.varco.ai/home/en/pricing) \"Usage rights\" — Free = CC BY 4.0(표기 조건 상업 이용) · Plus/Pro/Premium = \"Unrestricted commercial use\". 제3자 안내서(https://todaycoding.net/files/library/varco-3d-guide-full-2026-10-21.pdf 7쪽) — Private = Plus 이상 · 본인 상업 이용 가능 · 리메시 · 리깅 결과도 Private 를 잇는다 · 생성 때 정해져 요금제가 바뀌어도 안 바뀐다. ★못 찾음: 약관 원문(https://terms.varco.ai/ — 자바스크립트 노션 페이지라 글을 못 읽음) · CREATOR 등급이 가격표의 어느 줄인가 · 산출물 소유권. 재민 확인 필요(회부).",
+     "앞": "-Y",
+     "크기": "앞 축(코 끝 → 꼬리 끝) 1.276 m — 어깨(등 꼭대기) 0.90 m 에 맞춤(고증 80~100 cm 가운데 · 「삼지연 사슴」) · 모델 단위 앞 축 0.9241 · 어깨 0.652 · 곧은 머리–몸 0.897(→ 1.238 m)",
+     "종": "대륙사슴 만주아종 수컷(Cervus nippon hortulorum = mantchuricus) · 여름 털 · 뿔 네 가지 — 게임 키 deer",
+     "날짜": "2026-12-04(KST 09:29 ~ 09:36 실행) · 3D 실행 executionId 0a242ef2-4286-44e0-9713-5edf45162206(200 포인트 · Generate3D + Rig) · 동작 executionId 2556653a-6e65-4cc5-bd6d-a3c96af1f0d4(0 포인트)",
+     "노드": "글 3b21783c → GenerateImage 163d4405(gpt-image-2.5-flare · 4:3 · 50 포인트 · 12-03 PM) → 글 80a184c3 + EditImage 89b83f2f(같은 모델 · 4:3 · 50 포인트 · 12-03 PM) → Generate3D 16bbab65(polygonCount 20000 · quad · tPose 0 · useAlpha 0 · usePbrTexture 0 · textureSize 2048 · generateTexture 1 · PRIVATE · skipInputUpscale 1 · taskId 9823c09b-0d5e-445c-9803-968173724d4c) → Rig bcf41939(quadruped · taskId 95900b87-35e9-47ce-93e0-8ac5c23f3555) → Animate inPlace 1: deer_idle_1 9f5277d9(6e4b2654-…) · deer_walk c09be798(9819e9f8-…) · deer_gallop_left_lead f8f00869(5678ec4c-…) · horse_death_front e7a060ce(ca69a7a0-…)",
+     "넣은 글(그림)": "3b21783c · 80a184c3 노드 값 그대로(보고/T1424 에 전문)",
+     "파일 md5": "deer_src_first.png 5b5c1623cdd8092518db2c592f36b2db · deer_src.png d5547de8ebf35b895bc1d8d02f6006ea · deer_mesh.glb 464892a658ba168ce0b54c31fc724d67 · deer_rig.glb 0d65cae37fc187fa77b46833b5c6d6b8 · deer_idle.glb f281847526052d36216b4d4280ef275e · deer_walk.glb 93871f588f9c8e9ba60cb3f57bf4c2bf · deer_gallop.glb 3a3202f539c2dbae92eb92fccc41748c · deer_death_horse.glb 0c0e24fb1e32a878a18502a4e08fb503"
+    }
+   }
+  },
+  {
+   "file": "deer_walk.glb",
+   "path": "/home/claude/_3d_in/varco/deer/deer_walk.glb",
+   "md5": "93871f588f9c8e9ba60cb3f57bf4c2bf",
+   "bytes": 9701956,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "9.7 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 49,981",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 39",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "통과"
+    },
+    {
+     "item": "동작",
+     "value": "Anim_0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.338 × 0.924 × 0.998 (정규화로 보임) · 출처 1.276 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z +0.000 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "통과"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "동작"
+   ],
+   "stats": {
+    "tris": 49981,
+    "polys": 49981,
+    "verts": 29802,
+    "dims": [
+     0.3383,
+     0.9242,
+     0.998
+    ],
+    "minZ": 0.0,
+    "bones": 39,
+    "actions": [
+     "Anim_0"
+    ],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.276,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션8(S8 · Claude) — VARCO 3D MCP 로 직접 실행 · 그림 두 장은 PM 이 12-03 에 뽑은 것(같은 플로우)",
+     "만든 도구": "VARCO 3D(NC AI · https://3d.varco.ai) — 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 계정 등급 CREATOR",
+     "쓰임 조건": "생성 때 license=PRIVATE. 공식 가격표(https://www.varco.ai/home/en/pricing) \"Usage rights\" — Free = CC BY 4.0(표기 조건 상업 이용) · Plus/Pro/Premium = \"Unrestricted commercial use\". 제3자 안내서(https://todaycoding.net/files/library/varco-3d-guide-full-2026-10-21.pdf 7쪽) — Private = Plus 이상 · 본인 상업 이용 가능 · 리메시 · 리깅 결과도 Private 를 잇는다 · 생성 때 정해져 요금제가 바뀌어도 안 바뀐다. ★못 찾음: 약관 원문(https://terms.varco.ai/ — 자바스크립트 노션 페이지라 글을 못 읽음) · CREATOR 등급이 가격표의 어느 줄인가 · 산출물 소유권. 재민 확인 필요(회부).",
+     "앞": "-Y",
+     "크기": "앞 축(코 끝 → 꼬리 끝) 1.276 m — 어깨(등 꼭대기) 0.90 m 에 맞춤(고증 80~100 cm 가운데 · 「삼지연 사슴」) · 모델 단위 앞 축 0.9241 · 어깨 0.652 · 곧은 머리–몸 0.897(→ 1.238 m)",
+     "종": "대륙사슴 만주아종 수컷(Cervus nippon hortulorum = mantchuricus) · 여름 털 · 뿔 네 가지 — 게임 키 deer",
+     "날짜": "2026-12-04(KST 09:29 ~ 09:36 실행) · 3D 실행 executionId 0a242ef2-4286-44e0-9713-5edf45162206(200 포인트 · Generate3D + Rig) · 동작 executionId 2556653a-6e65-4cc5-bd6d-a3c96af1f0d4(0 포인트)",
+     "노드": "글 3b21783c → GenerateImage 163d4405(gpt-image-2.5-flare · 4:3 · 50 포인트 · 12-03 PM) → 글 80a184c3 + EditImage 89b83f2f(같은 모델 · 4:3 · 50 포인트 · 12-03 PM) → Generate3D 16bbab65(polygonCount 20000 · quad · tPose 0 · useAlpha 0 · usePbrTexture 0 · textureSize 2048 · generateTexture 1 · PRIVATE · skipInputUpscale 1 · taskId 9823c09b-0d5e-445c-9803-968173724d4c) → Rig bcf41939(quadruped · taskId 95900b87-35e9-47ce-93e0-8ac5c23f3555) → Animate inPlace 1: deer_idle_1 9f5277d9(6e4b2654-…) · deer_walk c09be798(9819e9f8-…) · deer_gallop_left_lead f8f00869(5678ec4c-…) · horse_death_front e7a060ce(ca69a7a0-…)",
+     "넣은 글(그림)": "3b21783c · 80a184c3 노드 값 그대로(보고/T1424 에 전문)",
+     "파일 md5": "deer_src_first.png 5b5c1623cdd8092518db2c592f36b2db · deer_src.png d5547de8ebf35b895bc1d8d02f6006ea · deer_mesh.glb 464892a658ba168ce0b54c31fc724d67 · deer_rig.glb 0d65cae37fc187fa77b46833b5c6d6b8 · deer_idle.glb f281847526052d36216b4d4280ef275e · deer_walk.glb 93871f588f9c8e9ba60cb3f57bf4c2bf · deer_gallop.glb 3a3202f539c2dbae92eb92fccc41748c · deer_death_horse.glb 0c0e24fb1e32a878a18502a4e08fb503"
+    }
+   }
+  },
+  {
+   "file": "deer_gallop.glb",
+   "path": "/home/claude/_3d_in/varco/deer/deer_gallop.glb",
+   "md5": "3a3202f539c2dbae92eb92fccc41748c",
+   "bytes": 9658608,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "9.7 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 49,981",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 39",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "통과"
+    },
+    {
+     "item": "동작",
+     "value": "Anim_0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.338 × 0.924 × 0.998 (정규화로 보임) · 출처 1.276 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z -0.000 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "통과"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "동작"
+   ],
+   "stats": {
+    "tris": 49981,
+    "polys": 49981,
+    "verts": 29802,
+    "dims": [
+     0.3383,
+     0.9242,
+     0.998
+    ],
+    "minZ": -0.0,
+    "bones": 39,
+    "actions": [
+     "Anim_0"
+    ],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.276,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션8(S8 · Claude) — VARCO 3D MCP 로 직접 실행 · 그림 두 장은 PM 이 12-03 에 뽑은 것(같은 플로우)",
+     "만든 도구": "VARCO 3D(NC AI · https://3d.varco.ai) — 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 계정 등급 CREATOR",
+     "쓰임 조건": "생성 때 license=PRIVATE. 공식 가격표(https://www.varco.ai/home/en/pricing) \"Usage rights\" — Free = CC BY 4.0(표기 조건 상업 이용) · Plus/Pro/Premium = \"Unrestricted commercial use\". 제3자 안내서(https://todaycoding.net/files/library/varco-3d-guide-full-2026-10-21.pdf 7쪽) — Private = Plus 이상 · 본인 상업 이용 가능 · 리메시 · 리깅 결과도 Private 를 잇는다 · 생성 때 정해져 요금제가 바뀌어도 안 바뀐다. ★못 찾음: 약관 원문(https://terms.varco.ai/ — 자바스크립트 노션 페이지라 글을 못 읽음) · CREATOR 등급이 가격표의 어느 줄인가 · 산출물 소유권. 재민 확인 필요(회부).",
+     "앞": "-Y",
+     "크기": "앞 축(코 끝 → 꼬리 끝) 1.276 m — 어깨(등 꼭대기) 0.90 m 에 맞춤(고증 80~100 cm 가운데 · 「삼지연 사슴」) · 모델 단위 앞 축 0.9241 · 어깨 0.652 · 곧은 머리–몸 0.897(→ 1.238 m)",
+     "종": "대륙사슴 만주아종 수컷(Cervus nippon hortulorum = mantchuricus) · 여름 털 · 뿔 네 가지 — 게임 키 deer",
+     "날짜": "2026-12-04(KST 09:29 ~ 09:36 실행) · 3D 실행 executionId 0a242ef2-4286-44e0-9713-5edf45162206(200 포인트 · Generate3D + Rig) · 동작 executionId 2556653a-6e65-4cc5-bd6d-a3c96af1f0d4(0 포인트)",
+     "노드": "글 3b21783c → GenerateImage 163d4405(gpt-image-2.5-flare · 4:3 · 50 포인트 · 12-03 PM) → 글 80a184c3 + EditImage 89b83f2f(같은 모델 · 4:3 · 50 포인트 · 12-03 PM) → Generate3D 16bbab65(polygonCount 20000 · quad · tPose 0 · useAlpha 0 · usePbrTexture 0 · textureSize 2048 · generateTexture 1 · PRIVATE · skipInputUpscale 1 · taskId 9823c09b-0d5e-445c-9803-968173724d4c) → Rig bcf41939(quadruped · taskId 95900b87-35e9-47ce-93e0-8ac5c23f3555) → Animate inPlace 1: deer_idle_1 9f5277d9(6e4b2654-…) · deer_walk c09be798(9819e9f8-…) · deer_gallop_left_lead f8f00869(5678ec4c-…) · horse_death_front e7a060ce(ca69a7a0-…)",
+     "넣은 글(그림)": "3b21783c · 80a184c3 노드 값 그대로(보고/T1424 에 전문)",
+     "파일 md5": "deer_src_first.png 5b5c1623cdd8092518db2c592f36b2db · deer_src.png d5547de8ebf35b895bc1d8d02f6006ea · deer_mesh.glb 464892a658ba168ce0b54c31fc724d67 · deer_rig.glb 0d65cae37fc187fa77b46833b5c6d6b8 · deer_idle.glb f281847526052d36216b4d4280ef275e · deer_walk.glb 93871f588f9c8e9ba60cb3f57bf4c2bf · deer_gallop.glb 3a3202f539c2dbae92eb92fccc41748c · deer_death_horse.glb 0c0e24fb1e32a878a18502a4e08fb503"
+    }
+   }
+  },
+  {
+   "file": "deer_death_horse.glb",
+   "path": "/home/claude/_3d_in/varco/deer/deer_death_horse.glb",
+   "md5": "0c0e24fb1e32a878a18502a4e08fb503",
+   "bytes": 9789328,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "9.8 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 49,981",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 39",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "통과"
+    },
+    {
+     "item": "동작",
+     "value": "Anim_0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.338 × 0.924 × 0.998 (정규화로 보임) · 출처 1.276 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z +0.000 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "통과"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "동작"
+   ],
+   "stats": {
+    "tris": 49981,
+    "polys": 49981,
+    "verts": 29802,
+    "dims": [
+     0.3383,
+     0.9242,
+     0.998
+    ],
+    "minZ": 0.0,
+    "bones": 39,
+    "actions": [
+     "Anim_0"
+    ],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.276,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션8(S8 · Claude) — VARCO 3D MCP 로 직접 실행 · 그림 두 장은 PM 이 12-03 에 뽑은 것(같은 플로우)",
+     "만든 도구": "VARCO 3D(NC AI · https://3d.varco.ai) — 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 계정 등급 CREATOR",
+     "쓰임 조건": "생성 때 license=PRIVATE. 공식 가격표(https://www.varco.ai/home/en/pricing) \"Usage rights\" — Free = CC BY 4.0(표기 조건 상업 이용) · Plus/Pro/Premium = \"Unrestricted commercial use\". 제3자 안내서(https://todaycoding.net/files/library/varco-3d-guide-full-2026-10-21.pdf 7쪽) — Private = Plus 이상 · 본인 상업 이용 가능 · 리메시 · 리깅 결과도 Private 를 잇는다 · 생성 때 정해져 요금제가 바뀌어도 안 바뀐다. ★못 찾음: 약관 원문(https://terms.varco.ai/ — 자바스크립트 노션 페이지라 글을 못 읽음) · CREATOR 등급이 가격표의 어느 줄인가 · 산출물 소유권. 재민 확인 필요(회부).",
+     "앞": "-Y",
+     "크기": "앞 축(코 끝 → 꼬리 끝) 1.276 m — 어깨(등 꼭대기) 0.90 m 에 맞춤(고증 80~100 cm 가운데 · 「삼지연 사슴」) · 모델 단위 앞 축 0.9241 · 어깨 0.652 · 곧은 머리–몸 0.897(→ 1.238 m)",
+     "종": "대륙사슴 만주아종 수컷(Cervus nippon hortulorum = mantchuricus) · 여름 털 · 뿔 네 가지 — 게임 키 deer",
+     "날짜": "2026-12-04(KST 09:29 ~ 09:36 실행) · 3D 실행 executionId 0a242ef2-4286-44e0-9713-5edf45162206(200 포인트 · Generate3D + Rig) · 동작 executionId 2556653a-6e65-4cc5-bd6d-a3c96af1f0d4(0 포인트)",
+     "노드": "글 3b21783c → GenerateImage 163d4405(gpt-image-2.5-flare · 4:3 · 50 포인트 · 12-03 PM) → 글 80a184c3 + EditImage 89b83f2f(같은 모델 · 4:3 · 50 포인트 · 12-03 PM) → Generate3D 16bbab65(polygonCount 20000 · quad · tPose 0 · useAlpha 0 · usePbrTexture 0 · textureSize 2048 · generateTexture 1 · PRIVATE · skipInputUpscale 1 · taskId 9823c09b-0d5e-445c-9803-968173724d4c) → Rig bcf41939(quadruped · taskId 95900b87-35e9-47ce-93e0-8ac5c23f3555) → Animate inPlace 1: deer_idle_1 9f5277d9(6e4b2654-…) · deer_walk c09be798(9819e9f8-…) · deer_gallop_left_lead f8f00869(5678ec4c-…) · horse_death_front e7a060ce(ca69a7a0-…)",
+     "넣은 글(그림)": "3b21783c · 80a184c3 노드 값 그대로(보고/T1424 에 전문)",
+     "파일 md5": "deer_src_first.png 5b5c1623cdd8092518db2c592f36b2db · deer_src.png d5547de8ebf35b895bc1d8d02f6006ea · deer_mesh.glb 464892a658ba168ce0b54c31fc724d67 · deer_rig.glb 0d65cae37fc187fa77b46833b5c6d6b8 · deer_idle.glb f281847526052d36216b4d4280ef275e · deer_walk.glb 93871f588f9c8e9ba60cb3f57bf4c2bf · deer_gallop.glb 3a3202f539c2dbae92eb92fccc41748c · deer_death_horse.glb 0c0e24fb1e32a878a18502a4e08fb503"
+    }
+   }
+  },
+  {
+   "file": "deer_mesh.glb",
+   "path": "/home/claude/_3d_in/varco/deer/deer_mesh.glb",
+   "md5": "464892a658ba168ce0b54c31fc724d67",
+   "bytes": 8894680,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "8.9 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 49,981",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 0",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "동작",
+     "value": "0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.338 × 0.924 × 0.998 (정규화로 보임) · 출처 1.276 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z -0.500 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "경고"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "뼈대",
+    "동작"
+   ],
+   "stats": {
+    "tris": 49981,
+    "polys": 49981,
+    "verts": 29802,
+    "dims": [
+     0.3383,
+     0.9242,
+     0.998
+    ],
+    "minZ": -0.4995,
+    "bones": 0,
+    "actions": [],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.276,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션8(S8 · Claude) — VARCO 3D MCP 로 직접 실행 · 그림 두 장은 PM 이 12-03 에 뽑은 것(같은 플로우)",
+     "만든 도구": "VARCO 3D(NC AI · https://3d.varco.ai) — 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 계정 등급 CREATOR",
+     "쓰임 조건": "생성 때 license=PRIVATE. 공식 가격표(https://www.varco.ai/home/en/pricing) \"Usage rights\" — Free = CC BY 4.0(표기 조건 상업 이용) · Plus/Pro/Premium = \"Unrestricted commercial use\". 제3자 안내서(https://todaycoding.net/files/library/varco-3d-guide-full-2026-10-21.pdf 7쪽) — Private = Plus 이상 · 본인 상업 이용 가능 · 리메시 · 리깅 결과도 Private 를 잇는다 · 생성 때 정해져 요금제가 바뀌어도 안 바뀐다. ★못 찾음: 약관 원문(https://terms.varco.ai/ — 자바스크립트 노션 페이지라 글을 못 읽음) · CREATOR 등급이 가격표의 어느 줄인가 · 산출물 소유권. 재민 확인 필요(회부).",
+     "앞": "-Y",
+     "크기": "앞 축(코 끝 → 꼬리 끝) 1.276 m — 어깨(등 꼭대기) 0.90 m 에 맞춤(고증 80~100 cm 가운데 · 「삼지연 사슴」) · 모델 단위 앞 축 0.9241 · 어깨 0.652 · 곧은 머리–몸 0.897(→ 1.238 m)",
+     "종": "대륙사슴 만주아종 수컷(Cervus nippon hortulorum = mantchuricus) · 여름 털 · 뿔 네 가지 — 게임 키 deer",
+     "날짜": "2026-12-04(KST 09:29 ~ 09:36 실행) · 3D 실행 executionId 0a242ef2-4286-44e0-9713-5edf45162206(200 포인트 · Generate3D + Rig) · 동작 executionId 2556653a-6e65-4cc5-bd6d-a3c96af1f0d4(0 포인트)",
+     "노드": "글 3b21783c → GenerateImage 163d4405(gpt-image-2.5-flare · 4:3 · 50 포인트 · 12-03 PM) → 글 80a184c3 + EditImage 89b83f2f(같은 모델 · 4:3 · 50 포인트 · 12-03 PM) → Generate3D 16bbab65(polygonCount 20000 · quad · tPose 0 · useAlpha 0 · usePbrTexture 0 · textureSize 2048 · generateTexture 1 · PRIVATE · skipInputUpscale 1 · taskId 9823c09b-0d5e-445c-9803-968173724d4c) → Rig bcf41939(quadruped · taskId 95900b87-35e9-47ce-93e0-8ac5c23f3555) → Animate inPlace 1: deer_idle_1 9f5277d9(6e4b2654-…) · deer_walk c09be798(9819e9f8-…) · deer_gallop_left_lead f8f00869(5678ec4c-…) · horse_death_front e7a060ce(ca69a7a0-…)",
+     "넣은 글(그림)": "3b21783c · 80a184c3 노드 값 그대로(보고/T1424 에 전문)",
+     "파일 md5": "deer_src_first.png 5b5c1623cdd8092518db2c592f36b2db · deer_src.png d5547de8ebf35b895bc1d8d02f6006ea · deer_mesh.glb 464892a658ba168ce0b54c31fc724d67 · deer_rig.glb 0d65cae37fc187fa77b46833b5c6d6b8 · deer_idle.glb f281847526052d36216b4d4280ef275e · deer_walk.glb 93871f588f9c8e9ba60cb3f57bf4c2bf · deer_gallop.glb 3a3202f539c2dbae92eb92fccc41748c · deer_death_horse.glb 0c0e24fb1e32a878a18502a4e08fb503"
+    }
+   }
+  }
+ ]
+}

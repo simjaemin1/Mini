@@ -1,0 +1,3604 @@
+{
+ "off": {
+  "dir": "/var/tmp/t1590a/raw/t696-0",
+  "days": 80,
+  "err": null,
+  "rebuildBig": {
+   "ms": 573.56,
+   "x": {
+    "last": {
+     "t": 29455353,
+     "ms": 573.3,
+     "dueN": 35288,
+     "dueMs": 28.12,
+     "tgN": 12945,
+     "tgMs": 2.26,
+     "lowN": 14679,
+     "relN": 14679,
+     "pavedMs": 5.84,
+     "onUnpavedMs": 537.07
+    },
+    "lvl": 179,
+    "sched": 179,
+    "dueDays": 14,
+    "paved": 0,
+    "coarse": 58
+   }
+  },
+  "nearBoundaryLongTicks": [
+   {
+    "dw": -45,
+    "ms": 39.98,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 38.22,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "econ:head",
+      36.4
+     ],
+     [
+      "econ",
+      0.2
+     ]
+    ]
+   },
+   {
+    "dw": -4,
+    "ms": 579.87,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.13,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 574.4,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "roads",
+      574.35
+     ]
+    ]
+   },
+   {
+    "dw": 714,
+    "ms": 34.4,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.06,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 30.17,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      23.79
+     ],
+     [
+      "econ:vil",
+      5.17
+     ],
+     [
+      "pop",
+      1.12
+     ]
+    ]
+   },
+   {
+    "dw": 749,
+    "ms": 35.53,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 31.96,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      27.68
+     ],
+     [
+      "econ:vil",
+      4.11
+     ],
+     [
+      "pop",
+      0.09
+     ]
+    ]
+   },
+   {
+    "dw": 1148,
+    "ms": 35.19,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.07,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 31.3,
+     "wildlife.tick": 0.02,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      31.14
+     ]
+    ]
+   },
+   {
+    "dw": 1185,
+    "ms": 33.97,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 30.86,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      30.63
+     ]
+    ]
+   },
+   {
+    "dw": 1220,
+    "ms": 36.92,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 34.01,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      33.78
+     ]
+    ]
+   },
+   {
+    "dw": 1292,
+    "ms": 34.45,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 31.81,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      31.59
+     ]
+    ]
+   },
+   {
+    "dw": 1328,
+    "ms": 35.02,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 31.19,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.05,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      30.97
+     ]
+    ]
+   },
+   {
+    "dw": 1364,
+    "ms": 35.05,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 33.09,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      32.9
+     ]
+    ]
+   },
+   {
+    "dw": 2169,
+    "ms": 37.42,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.06,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 28.71,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      28.42
+     ]
+    ]
+   },
+   {
+    "dw": 4826,
+    "ms": 40.57,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 37.7,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      32.27
+     ],
+     [
+      "econ:vil",
+      4.52
+     ],
+     [
+      "pop",
+      0.4
+     ]
+    ]
+   },
+   {
+    "dw": 6459,
+    "ms": 85.05,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 80.09,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "econ:trade",
+      74.54
+     ],
+     [
+      "life:쉼표",
+      5.46
+     ]
+    ]
+   },
+   {
+    "dw": 6579,
+    "ms": 40.05,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.07,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 37.17,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      37.14
+     ]
+    ]
+   },
+   {
+    "dw": 6621,
+    "ms": 35.61,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 32.09,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      32.06
+     ]
+    ]
+   },
+   {
+    "dw": 6657,
+    "ms": 41.5,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 34.88,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      34.82
+     ]
+    ]
+   },
+   {
+    "dw": 6867,
+    "ms": 57.9,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 54.9,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "wx",
+      42.45
+     ],
+     [
+      "ore",
+      6.87
+     ],
+     [
+      "terr",
+      5.42
+     ]
+    ]
+   },
+   {
+    "dw": 15682,
+    "ms": 65.64,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 63.06,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "events",
+      57.2
+     ],
+     [
+      "caravan_sync",
+      5.82
+     ]
+    ]
+   },
+   {
+    "dw": 17437,
+    "ms": 55.02,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 53.12,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0.01,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": null
+   }
+  ],
+  "top": [
+   {
+    "ms": 2911.89,
+    "o": "villages.js:25864",
+    "d": 1672,
+    "sec": null,
+    "jobs": null
+   },
+   {
+    "ms": 579.87,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.13,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 574.4,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "roads",
+      574.35
+     ]
+    ]
+   },
+   {
+    "ms": 573.32,
+    "o": "zone.js:20889",
+    "d": 1666,
+    "sec": {
+     "villages.onGameTick": 0.03,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 568.03,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "bandit",
+      567.98
+     ]
+    ]
+   },
+   {
+    "ms": 354.11,
+    "o": "zone.js:20889",
+    "d": 1592,
+    "sec": {
+     "villages.onGameTick": 71.33,
+     "bandits.onGameTick": 0.05,
+     "roads.onGameTick": 0.04,
+     "soil.onGameTick": 0.05,
+     "villages.deferLate": 0.04,
+     "wildlife.tick": 0.55,
+     "villages.t1005Flush": 0.04,
+     "villages.t1034Flush": 51.37
+    },
+    "jobs": null
+   },
+   {
+    "ms": 231.48,
+    "o": "zone.js:20889",
+    "d": 1615,
+    "sec": {
+     "villages.onGameTick": 229.24,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": null
+   },
+   {
+    "ms": 139.94,
+    "o": "zone.js:20889",
+    "d": 1609,
+    "sec": {
+     "villages.onGameTick": 0.14,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0.01,
+     "wildlife.tick": 0.02,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": null
+   },
+   {
+    "ms": 124.25,
+    "o": "zone.js:20889",
+    "d": 1616,
+    "sec": {
+     "villages.onGameTick": 0.03,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 117.25,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "econ:caravan",
+      117.22
+     ]
+    ]
+   },
+   {
+    "ms": 122.5,
+    "o": "zone.js:20889",
+    "d": 1608,
+    "sec": {
+     "villages.onGameTick": 0.6,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0.01,
+     "wildlife.tick": 0.02,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": null
+   }
+  ],
+  "perDay": [
+   {
+    "day": 29455353,
+    "ms": 573.56,
+    "lowN": 14679,
+    "relN": 14679,
+    "onUnpavedMs": 537.07,
+    "dueN": 35288,
+    "paved": 0,
+    "coarse": 58,
+    "lvl": 179,
+    "sched": 179,
+    "cells": 282978
+   },
+   {
+    "day": 29455354,
+    "ms": 2.89,
+    "lowN": 6,
+    "relN": 6,
+    "onUnpavedMs": 1.46,
+    "dueN": 1130,
+    "paved": 58,
+    "coarse": 1261,
+    "lvl": 4335,
+    "sched": 4335,
+    "cells": 298361
+   },
+   {
+    "day": 29455356,
+    "ms": 2.9,
+    "lowN": 0,
+    "relN": 0,
+    "onUnpavedMs": 0,
+    "dueN": 119,
+    "paved": 1505,
+    "coarse": 2976,
+    "lvl": 11464,
+    "sched": 11464,
+    "cells": 307700
+   },
+   {
+    "day": 29455358,
+    "ms": 0.71,
+    "lowN": 0,
+    "relN": 0,
+    "onUnpavedMs": 0,
+    "dueN": 9,
+    "paved": 4279,
+    "coarse": 5814,
+    "lvl": 22480,
+    "sched": 22480,
+    "cells": 316364
+   },
+   {
+    "day": 29455362,
+    "ms": 0.97,
+    "lowN": 4,
+    "relN": 4,
+    "onUnpavedMs": 0.68,
+    "dueN": 6,
+    "paved": 8471,
+    "coarse": 8294,
+    "lvl": 33090,
+    "sched": 33090,
+    "cells": 328863
+   },
+   {
+    "day": 29455363,
+    "ms": 3.18,
+    "lowN": 14,
+    "relN": 14,
+    "onUnpavedMs": 2.81,
+    "dueN": 14,
+    "paved": 8693,
+    "coarse": 8498,
+    "lvl": 33947,
+    "sched": 33947,
+    "cells": 336079
+   },
+   {
+    "day": 29455364,
+    "ms": 5.38,
+    "lowN": 52,
+    "relN": 52,
+    "onUnpavedMs": 5.11,
+    "dueN": 52,
+    "paved": 10282,
+    "coarse": 9279,
+    "lvl": 37091,
+    "sched": 37091,
+    "cells": 337226
+   },
+   {
+    "day": 29455365,
+    "ms": 15.72,
+    "lowN": 367,
+    "relN": 367,
+    "onUnpavedMs": 15.19,
+    "dueN": 367,
+    "paved": 10105,
+    "coarse": 9433,
+    "lvl": 37745,
+    "sched": 37745,
+    "cells": 337670
+   },
+   {
+    "day": 29455366,
+    "ms": 4.62,
+    "lowN": 25,
+    "relN": 25,
+    "onUnpavedMs": 4.38,
+    "dueN": 25,
+    "paved": 11792,
+    "coarse": 10030,
+    "lvl": 40021,
+    "sched": 40021,
+    "cells": 339862
+   },
+   {
+    "day": 29455367,
+    "ms": 3.97,
+    "lowN": 43,
+    "relN": 43,
+    "onUnpavedMs": 3.78,
+    "dueN": 43,
+    "paved": 11889,
+    "coarse": 10220,
+    "lvl": 40807,
+    "sched": 40807,
+    "cells": 339868
+   },
+   {
+    "day": 29455368,
+    "ms": 2.77,
+    "lowN": 12,
+    "relN": 12,
+    "onUnpavedMs": 2.57,
+    "dueN": 12,
+    "paved": 12920,
+    "coarse": 10828,
+    "lvl": 43363,
+    "sched": 43363,
+    "cells": 345957
+   },
+   {
+    "day": 29455369,
+    "ms": 5.33,
+    "lowN": 15,
+    "relN": 15,
+    "onUnpavedMs": 5.19,
+    "dueN": 22,
+    "paved": 13398,
+    "coarse": 10994,
+    "lvl": 44124,
+    "sched": 44124,
+    "cells": 349975
+   },
+   {
+    "day": 29455370,
+    "ms": 5.23,
+    "lowN": 116,
+    "relN": 116,
+    "onUnpavedMs": 4.81,
+    "dueN": 127,
+    "paved": 14691,
+    "coarse": 11823,
+    "lvl": 47426,
+    "sched": 47426,
+    "cells": 355546
+   },
+   {
+    "day": 29455371,
+    "ms": 14.18,
+    "lowN": 66,
+    "relN": 66,
+    "onUnpavedMs": 13.83,
+    "dueN": 127,
+    "paved": 15488,
+    "coarse": 12165,
+    "lvl": 49565,
+    "sched": 49565,
+    "cells": 367415
+   },
+   {
+    "day": 29455372,
+    "ms": 7.74,
+    "lowN": 107,
+    "relN": 107,
+    "onUnpavedMs": 7.31,
+    "dueN": 121,
+    "paved": 18492,
+    "coarse": 12954,
+    "lvl": 53900,
+    "sched": 53900,
+    "cells": 372171
+   },
+   {
+    "day": 29455373,
+    "ms": 9.94,
+    "lowN": 214,
+    "relN": 214,
+    "onUnpavedMs": 9.5,
+    "dueN": 215,
+    "paved": 19437,
+    "coarse": 13205,
+    "lvl": 56051,
+    "sched": 56051,
+    "cells": 374655
+   },
+   {
+    "day": 29455374,
+    "ms": 6.31,
+    "lowN": 64,
+    "relN": 64,
+    "onUnpavedMs": 5.97,
+    "dueN": 75,
+    "paved": 21079,
+    "coarse": 13487,
+    "lvl": 57758,
+    "sched": 57758,
+    "cells": 376617
+   },
+   {
+    "day": 29455375,
+    "ms": 8.44,
+    "lowN": 103,
+    "relN": 103,
+    "onUnpavedMs": 8.15,
+    "dueN": 103,
+    "paved": 21500,
+    "coarse": 13569,
+    "lvl": 58350,
+    "sched": 58350,
+    "cells": 376855
+   },
+   {
+    "day": 29455376,
+    "ms": 8.53,
+    "lowN": 153,
+    "relN": 153,
+    "onUnpavedMs": 8.11,
+    "dueN": 153,
+    "paved": 22834,
+    "coarse": 13845,
+    "lvl": 59957,
+    "sched": 59957,
+    "cells": 380203
+   },
+   {
+    "day": 29455377,
+    "ms": 11.18,
+    "lowN": 150,
+    "relN": 150,
+    "onUnpavedMs": 10.66,
+    "dueN": 153,
+    "paved": 23252,
+    "coarse": 14004,
+    "lvl": 60832,
+    "sched": 60832,
+    "cells": 381316
+   },
+   {
+    "day": 29455378,
+    "ms": 5.77,
+    "lowN": 47,
+    "relN": 47,
+    "onUnpavedMs": 5.53,
+    "dueN": 51,
+    "paved": 24447,
+    "coarse": 14154,
+    "lvl": 61976,
+    "sched": 61976,
+    "cells": 381749
+   },
+   {
+    "day": 29455379,
+    "ms": 6.46,
+    "lowN": 40,
+    "relN": 40,
+    "onUnpavedMs": 6.22,
+    "dueN": 52,
+    "paved": 24995,
+    "coarse": 14231,
+    "lvl": 62551,
+    "sched": 62551,
+    "cells": 384283
+   },
+   {
+    "day": 29455380,
+    "ms": 20.09,
+    "lowN": 120,
+    "relN": 120,
+    "onUnpavedMs": 19.59,
+    "dueN": 172,
+    "paved": 26323,
+    "coarse": 14770,
+    "lvl": 64964,
+    "sched": 64964,
+    "cells": 386377
+   },
+   {
+    "day": 29455381,
+    "ms": 37.34,
+    "lowN": 321,
+    "relN": 321,
+    "onUnpavedMs": 36.57,
+    "dueN": 348,
+    "paved": 27065,
+    "coarse": 14902,
+    "lvl": 66048,
+    "sched": 66048,
+    "cells": 388620
+   },
+   {
+    "day": 29455382,
+    "ms": 16.05,
+    "lowN": 172,
+    "relN": 172,
+    "onUnpavedMs": 15.49,
+    "dueN": 271,
+    "paved": 28232,
+    "coarse": 15244,
+    "lvl": 67604,
+    "sched": 67604,
+    "cells": 390258
+   },
+   {
+    "day": 29455383,
+    "ms": 20.32,
+    "lowN": 307,
+    "relN": 307,
+    "onUnpavedMs": 19.63,
+    "dueN": 377,
+    "paved": 28673,
+    "coarse": 15433,
+    "lvl": 68595,
+    "sched": 68595,
+    "cells": 392433
+   },
+   {
+    "day": 29455384,
+    "ms": 18.94,
+    "lowN": 88,
+    "relN": 88,
+    "onUnpavedMs": 18.42,
+    "dueN": 156,
+    "paved": 29730,
+    "coarse": 15706,
+    "lvl": 69949,
+    "sched": 69949,
+    "cells": 394394
+   },
+   {
+    "day": 29455385,
+    "ms": 11.27,
+    "lowN": 159,
+    "relN": 159,
+    "onUnpavedMs": 10.57,
+    "dueN": 807,
+    "paved": 30228,
+    "coarse": 15700,
+    "lvl": 70229,
+    "sched": 70229,
+    "cells": 396166
+   },
+   {
+    "day": 29455386,
+    "ms": 17.55,
+    "lowN": 197,
+    "relN": 197,
+    "onUnpavedMs": 17.01,
+    "dueN": 306,
+    "paved": 30869,
+    "coarse": 15957,
+    "lvl": 71557,
+    "sched": 71557,
+    "cells": 400628
+   },
+   {
+    "day": 29455387,
+    "ms": 15.69,
+    "lowN": 172,
+    "relN": 172,
+    "onUnpavedMs": 15.14,
+    "dueN": 450,
+    "paved": 31103,
+    "coarse": 16092,
+    "lvl": 72463,
+    "sched": 72463,
+    "cells": 404201
+   },
+   {
+    "day": 29455388,
+    "ms": 10.1,
+    "lowN": 48,
+    "relN": 48,
+    "onUnpavedMs": 9.54,
+    "dueN": 378,
+    "paved": 32148,
+    "coarse": 16246,
+    "lvl": 73387,
+    "sched": 73387,
+    "cells": 406094
+   },
+   {
+    "day": 29455389,
+    "ms": 9.73,
+    "lowN": 181,
+    "relN": 181,
+    "onUnpavedMs": 9.21,
+    "dueN": 277,
+    "paved": 32163,
+    "coarse": 16226,
+    "lvl": 73346,
+    "sched": 73346,
+    "cells": 406080
+   },
+   {
+    "day": 29455390,
+    "ms": 8.49,
+    "lowN": 64,
+    "relN": 64,
+    "onUnpavedMs": 8.02,
+    "dueN": 176,
+    "paved": 33193,
+    "coarse": 16669,
+    "lvl": 75149,
+    "sched": 75149,
+    "cells": 407601
+   },
+   {
+    "day": 29455391,
+    "ms": 9.89,
+    "lowN": 198,
+    "relN": 198,
+    "onUnpavedMs": 9.35,
+    "dueN": 347,
+    "paved": 33441,
+    "coarse": 16717,
+    "lvl": 75304,
+    "sched": 75304,
+    "cells": 407514
+   },
+   {
+    "day": 29455392,
+    "ms": 19.48,
+    "lowN": 89,
+    "relN": 89,
+    "onUnpavedMs": 18.87,
+    "dueN": 241,
+    "paved": 34500,
+    "coarse": 16827,
+    "lvl": 75816,
+    "sched": 75816,
+    "cells": 408668
+   },
+   {
+    "day": 29455393,
+    "ms": 10.35,
+    "lowN": 80,
+    "relN": 80,
+    "onUnpavedMs": 9.96,
+    "dueN": 239,
+    "paved": 34828,
+    "coarse": 16969,
+    "lvl": 76882,
+    "sched": 76882,
+    "cells": 409189
+   },
+   {
+    "day": 29455394,
+    "ms": 15.07,
+    "lowN": 145,
+    "relN": 145,
+    "onUnpavedMs": 14.51,
+    "dueN": 346,
+    "paved": 35857,
+    "coarse": 17227,
+    "lvl": 79187,
+    "sched": 79187,
+    "cells": 414293
+   },
+   {
+    "day": 29455395,
+    "ms": 14.6,
+    "lowN": 118,
+    "relN": 118,
+    "onUnpavedMs": 13.87,
+    "dueN": 360,
+    "paved": 36557,
+    "coarse": 17561,
+    "lvl": 82523,
+    "sched": 82523,
+    "cells": 417687
+   },
+   {
+    "day": 29455396,
+    "ms": 15.65,
+    "lowN": 101,
+    "relN": 101,
+    "onUnpavedMs": 15.09,
+    "dueN": 258,
+    "paved": 38012,
+    "coarse": 17785,
+    "lvl": 85028,
+    "sched": 85028,
+    "cells": 418973
+   },
+   {
+    "day": 29455397,
+    "ms": 8.94,
+    "lowN": 74,
+    "relN": 74,
+    "onUnpavedMs": 8.56,
+    "dueN": 243,
+    "paved": 38694,
+    "coarse": 17946,
+    "lvl": 86615,
+    "sched": 86615,
+    "cells": 420111
+   },
+   {
+    "day": 29455398,
+    "ms": 10.44,
+    "lowN": 173,
+    "relN": 173,
+    "onUnpavedMs": 9.83,
+    "dueN": 441,
+    "paved": 39681,
+    "coarse": 17929,
+    "lvl": 86659,
+    "sched": 86659,
+    "cells": 420540
+   },
+   {
+    "day": 29455399,
+    "ms": 11.33,
+    "lowN": 86,
+    "relN": 86,
+    "onUnpavedMs": 10.94,
+    "dueN": 269,
+    "paved": 39833,
+    "coarse": 17935,
+    "lvl": 86712,
+    "sched": 86712,
+    "cells": 420852
+   },
+   {
+    "day": 29455400,
+    "ms": 24.19,
+    "lowN": 213,
+    "relN": 213,
+    "onUnpavedMs": 23.33,
+    "dueN": 421,
+    "paved": 40467,
+    "coarse": 18112,
+    "lvl": 87362,
+    "sched": 87362,
+    "cells": 422077
+   },
+   {
+    "day": 29455401,
+    "ms": 16.56,
+    "lowN": 98,
+    "relN": 98,
+    "onUnpavedMs": 15.9,
+    "dueN": 668,
+    "paved": 40865,
+    "coarse": 18078,
+    "lvl": 87379,
+    "sched": 87379,
+    "cells": 422367
+   },
+   {
+    "day": 29455402,
+    "ms": 9.47,
+    "lowN": 112,
+    "relN": 112,
+    "onUnpavedMs": 8.75,
+    "dueN": 445,
+    "paved": 42064,
+    "coarse": 18135,
+    "lvl": 87751,
+    "sched": 87751,
+    "cells": 423759
+   },
+   {
+    "day": 29455403,
+    "ms": 16.37,
+    "lowN": 139,
+    "relN": 139,
+    "onUnpavedMs": 15.7,
+    "dueN": 421,
+    "paved": 42218,
+    "coarse": 18161,
+    "lvl": 87802,
+    "sched": 87802,
+    "cells": 425087
+   },
+   {
+    "day": 29455404,
+    "ms": 15.5,
+    "lowN": 80,
+    "relN": 80,
+    "onUnpavedMs": 14.91,
+    "dueN": 397,
+    "paved": 43416,
+    "coarse": 18284,
+    "lvl": 88440,
+    "sched": 88440,
+    "cells": 424766
+   },
+   {
+    "day": 29455405,
+    "ms": 17.17,
+    "lowN": 271,
+    "relN": 271,
+    "onUnpavedMs": 16.43,
+    "dueN": 696,
+    "paved": 43308,
+    "coarse": 18334,
+    "lvl": 88564,
+    "sched": 88564,
+    "cells": 425408
+   },
+   {
+    "day": 29455406,
+    "ms": 29.75,
+    "lowN": 342,
+    "relN": 342,
+    "onUnpavedMs": 28.76,
+    "dueN": 611,
+    "paved": 43634,
+    "coarse": 18404,
+    "lvl": 88790,
+    "sched": 88790,
+    "cells": 427485
+   },
+   {
+    "day": 29455407,
+    "ms": 11.34,
+    "lowN": 90,
+    "relN": 90,
+    "onUnpavedMs": 10.93,
+    "dueN": 247,
+    "paved": 43831,
+    "coarse": 18408,
+    "lvl": 88908,
+    "sched": 88908,
+    "cells": 427217
+   },
+   {
+    "day": 29455408,
+    "ms": 9.39,
+    "lowN": 115,
+    "relN": 115,
+    "onUnpavedMs": 8.67,
+    "dueN": 800,
+    "paved": 45101,
+    "coarse": 18515,
+    "lvl": 89433,
+    "sched": 89433,
+    "cells": 430283
+   },
+   {
+    "day": 29455409,
+    "ms": 17.04,
+    "lowN": 60,
+    "relN": 60,
+    "onUnpavedMs": 16.54,
+    "dueN": 271,
+    "paved": 45428,
+    "coarse": 18553,
+    "lvl": 89786,
+    "sched": 89786,
+    "cells": 431211
+   },
+   {
+    "day": 29455410,
+    "ms": 10.45,
+    "lowN": 76,
+    "relN": 76,
+    "onUnpavedMs": 10.04,
+    "dueN": 242,
+    "paved": 46699,
+    "coarse": 18800,
+    "lvl": 91427,
+    "sched": 91427,
+    "cells": 432673
+   },
+   {
+    "day": 29455411,
+    "ms": 19.05,
+    "lowN": 236,
+    "relN": 236,
+    "onUnpavedMs": 18.39,
+    "dueN": 551,
+    "paved": 46717,
+    "coarse": 18921,
+    "lvl": 92738,
+    "sched": 92738,
+    "cells": 435486
+   },
+   {
+    "day": 29455412,
+    "ms": 7.86,
+    "lowN": 70,
+    "relN": 70,
+    "onUnpavedMs": 7.4,
+    "dueN": 287,
+    "paved": 47544,
+    "coarse": 19080,
+    "lvl": 93220,
+    "sched": 93220,
+    "cells": 436015
+   },
+   {
+    "day": 29455413,
+    "ms": 10.08,
+    "lowN": 213,
+    "relN": 213,
+    "onUnpavedMs": 9.43,
+    "dueN": 632,
+    "paved": 47517,
+    "coarse": 18990,
+    "lvl": 92885,
+    "sched": 92885,
+    "cells": 435884
+   },
+   {
+    "day": 29455414,
+    "ms": 18.96,
+    "lowN": 597,
+    "relN": 597,
+    "onUnpavedMs": 17.71,
+    "dueN": 851,
+    "paved": 47483,
+    "coarse": 19037,
+    "lvl": 93000,
+    "sched": 93000,
+    "cells": 436055
+   },
+   {
+    "day": 29455415,
+    "ms": 15.31,
+    "lowN": 442,
+    "relN": 442,
+    "onUnpavedMs": 14.5,
+    "dueN": 851,
+    "paved": 47181,
+    "coarse": 19028,
+    "lvl": 92873,
+    "sched": 92873,
+    "cells": 436025
+   },
+   {
+    "day": 29455416,
+    "ms": 13.37,
+    "lowN": 190,
+    "relN": 190,
+    "onUnpavedMs": 12.78,
+    "dueN": 431,
+    "paved": 48132,
+    "coarse": 19025,
+    "lvl": 92945,
+    "sched": 92945,
+    "cells": 436287
+   },
+   {
+    "day": 29455417,
+    "ms": 9.27,
+    "lowN": 71,
+    "relN": 71,
+    "onUnpavedMs": 8.87,
+    "dueN": 219,
+    "paved": 48314,
+    "coarse": 19138,
+    "lvl": 94029,
+    "sched": 94029,
+    "cells": 436693
+   },
+   {
+    "day": 29455418,
+    "ms": 10.36,
+    "lowN": 120,
+    "relN": 120,
+    "onUnpavedMs": 9.84,
+    "dueN": 265,
+    "paved": 48759,
+    "coarse": 19249,
+    "lvl": 95833,
+    "sched": 95833,
+    "cells": 439100
+   },
+   {
+    "day": 29455419,
+    "ms": 11.18,
+    "lowN": 99,
+    "relN": 99,
+    "onUnpavedMs": 10.64,
+    "dueN": 361,
+    "paved": 49442,
+    "coarse": 19407,
+    "lvl": 98417,
+    "sched": 98417,
+    "cells": 440987
+   },
+   {
+    "day": 29455420,
+    "ms": 12.26,
+    "lowN": 133,
+    "relN": 133,
+    "onUnpavedMs": 11.71,
+    "dueN": 378,
+    "paved": 50649,
+    "coarse": 19587,
+    "lvl": 100141,
+    "sched": 100141,
+    "cells": 442205
+   },
+   {
+    "day": 29455421,
+    "ms": 23.48,
+    "lowN": 100,
+    "relN": 100,
+    "onUnpavedMs": 22.86,
+    "dueN": 399,
+    "paved": 51266,
+    "coarse": 19652,
+    "lvl": 101287,
+    "sched": 101287,
+    "cells": 442877
+   },
+   {
+    "day": 29455422,
+    "ms": 28.27,
+    "lowN": 277,
+    "relN": 277,
+    "onUnpavedMs": 27.34,
+    "dueN": 558,
+    "paved": 51377,
+    "coarse": 19890,
+    "lvl": 102250,
+    "sched": 102250,
+    "cells": 443544
+   },
+   {
+    "day": 29455423,
+    "ms": 10.85,
+    "lowN": 102,
+    "relN": 102,
+    "onUnpavedMs": 10.46,
+    "dueN": 276,
+    "paved": 51448,
+    "coarse": 19904,
+    "lvl": 102273,
+    "sched": 102273,
+    "cells": 443594
+   },
+   {
+    "day": 29455424,
+    "ms": 12.91,
+    "lowN": 88,
+    "relN": 88,
+    "onUnpavedMs": 12.56,
+    "dueN": 236,
+    "paved": 51867,
+    "coarse": 19900,
+    "lvl": 102430,
+    "sched": 102430,
+    "cells": 444401
+   },
+   {
+    "day": 29455425,
+    "ms": 12.71,
+    "lowN": 141,
+    "relN": 141,
+    "onUnpavedMs": 12.21,
+    "dueN": 514,
+    "paved": 51897,
+    "coarse": 19851,
+    "lvl": 102221,
+    "sched": 102221,
+    "cells": 444640
+   },
+   {
+    "day": 29455426,
+    "ms": 22.64,
+    "lowN": 90,
+    "relN": 90,
+    "onUnpavedMs": 22.11,
+    "dueN": 265,
+    "paved": 52187,
+    "coarse": 19924,
+    "lvl": 102417,
+    "sched": 102417,
+    "cells": 444743
+   },
+   {
+    "day": 29455427,
+    "ms": 17.47,
+    "lowN": 89,
+    "relN": 89,
+    "onUnpavedMs": 16.8,
+    "dueN": 409,
+    "paved": 52249,
+    "coarse": 19931,
+    "lvl": 102405,
+    "sched": 102405,
+    "cells": 445420
+   },
+   {
+    "day": 29455428,
+    "ms": 25.25,
+    "lowN": 107,
+    "relN": 107,
+    "onUnpavedMs": 24.67,
+    "dueN": 301,
+    "paved": 52736,
+    "coarse": 19950,
+    "lvl": 102461,
+    "sched": 102461,
+    "cells": 445310
+   },
+   {
+    "day": 29455429,
+    "ms": 14.22,
+    "lowN": 98,
+    "relN": 98,
+    "onUnpavedMs": 13.76,
+    "dueN": 307,
+    "paved": 52844,
+    "coarse": 20047,
+    "lvl": 102843,
+    "sched": 102843,
+    "cells": 446280
+   },
+   {
+    "day": 29455430,
+    "ms": 13.15,
+    "lowN": 110,
+    "relN": 110,
+    "onUnpavedMs": 12.63,
+    "dueN": 317,
+    "paved": 53203,
+    "coarse": 20083,
+    "lvl": 103053,
+    "sched": 103053,
+    "cells": 447196
+   },
+   {
+    "day": 29455431,
+    "ms": 9.79,
+    "lowN": 90,
+    "relN": 90,
+    "onUnpavedMs": 9.32,
+    "dueN": 442,
+    "paved": 53213,
+    "coarse": 20052,
+    "lvl": 103038,
+    "sched": 103038,
+    "cells": 447594
+   },
+   {
+    "day": 29455432,
+    "ms": 20.85,
+    "lowN": 108,
+    "relN": 108,
+    "onUnpavedMs": 20.14,
+    "dueN": 284,
+    "paved": 53455,
+    "coarse": 20063,
+    "lvl": 103147,
+    "sched": 103147,
+    "cells": 449032
+   }
+  ],
+  "cells": [
+   {
+    "day": 29455353,
+    "cells": 282978
+   },
+   {
+    "day": 29455354,
+    "cells": 298361
+   },
+   {
+    "day": 29455356,
+    "cells": 307700
+   },
+   {
+    "day": 29455358,
+    "cells": 316364
+   },
+   {
+    "day": 29455361,
+    "cells": 322861
+   },
+   {
+    "day": 29455362,
+    "cells": 328863
+   },
+   {
+    "day": 29455363,
+    "cells": 336079
+   },
+   {
+    "day": 29455364,
+    "cells": 337226
+   },
+   {
+    "day": 29455365,
+    "cells": 337670
+   },
+   {
+    "day": 29455366,
+    "cells": 339862
+   },
+   {
+    "day": 29455367,
+    "cells": 339868
+   },
+   {
+    "day": 29455368,
+    "cells": 345957
+   },
+   {
+    "day": 29455369,
+    "cells": 349975
+   },
+   {
+    "day": 29455370,
+    "cells": 355546
+   },
+   {
+    "day": 29455371,
+    "cells": 367415
+   },
+   {
+    "day": 29455372,
+    "cells": 372171
+   },
+   {
+    "day": 29455373,
+    "cells": 374655
+   },
+   {
+    "day": 29455374,
+    "cells": 376617
+   },
+   {
+    "day": 29455375,
+    "cells": 376855
+   },
+   {
+    "day": 29455376,
+    "cells": 380203
+   },
+   {
+    "day": 29455377,
+    "cells": 381316
+   },
+   {
+    "day": 29455378,
+    "cells": 381749
+   },
+   {
+    "day": 29455379,
+    "cells": 384283
+   },
+   {
+    "day": 29455380,
+    "cells": 386377
+   },
+   {
+    "day": 29455381,
+    "cells": 388620
+   },
+   {
+    "day": 29455382,
+    "cells": 390258
+   },
+   {
+    "day": 29455383,
+    "cells": 392433
+   },
+   {
+    "day": 29455384,
+    "cells": 394394
+   },
+   {
+    "day": 29455385,
+    "cells": 396166
+   },
+   {
+    "day": 29455386,
+    "cells": 400628
+   },
+   {
+    "day": 29455387,
+    "cells": 404201
+   },
+   {
+    "day": 29455388,
+    "cells": 406094
+   },
+   {
+    "day": 29455389,
+    "cells": 406080
+   },
+   {
+    "day": 29455390,
+    "cells": 407601
+   },
+   {
+    "day": 29455391,
+    "cells": 407514
+   },
+   {
+    "day": 29455392,
+    "cells": 408668
+   },
+   {
+    "day": 29455393,
+    "cells": 409189
+   },
+   {
+    "day": 29455394,
+    "cells": 414293
+   },
+   {
+    "day": 29455395,
+    "cells": 417687
+   },
+   {
+    "day": 29455396,
+    "cells": 418973
+   },
+   {
+    "day": 29455397,
+    "cells": 420111
+   },
+   {
+    "day": 29455398,
+    "cells": 420540
+   },
+   {
+    "day": 29455399,
+    "cells": 420852
+   },
+   {
+    "day": 29455400,
+    "cells": 422077
+   },
+   {
+    "day": 29455401,
+    "cells": 422367
+   },
+   {
+    "day": 29455402,
+    "cells": 423759
+   },
+   {
+    "day": 29455403,
+    "cells": 425087
+   },
+   {
+    "day": 29455404,
+    "cells": 424766
+   },
+   {
+    "day": 29455405,
+    "cells": 425408
+   },
+   {
+    "day": 29455406,
+    "cells": 427485
+   },
+   {
+    "day": 29455407,
+    "cells": 427217
+   },
+   {
+    "day": 29455408,
+    "cells": 430283
+   },
+   {
+    "day": 29455409,
+    "cells": 431211
+   },
+   {
+    "day": 29455410,
+    "cells": 432673
+   },
+   {
+    "day": 29455411,
+    "cells": 435486
+   },
+   {
+    "day": 29455412,
+    "cells": 436015
+   },
+   {
+    "day": 29455413,
+    "cells": 435884
+   },
+   {
+    "day": 29455414,
+    "cells": 436055
+   },
+   {
+    "day": 29455415,
+    "cells": 436025
+   },
+   {
+    "day": 29455416,
+    "cells": 436287
+   },
+   {
+    "day": 29455417,
+    "cells": 436693
+   },
+   {
+    "day": 29455418,
+    "cells": 439100
+   },
+   {
+    "day": 29455419,
+    "cells": 440987
+   },
+   {
+    "day": 29455420,
+    "cells": 442205
+   },
+   {
+    "day": 29455421,
+    "cells": 442877
+   },
+   {
+    "day": 29455422,
+    "cells": 443544
+   },
+   {
+    "day": 29455423,
+    "cells": 443594
+   },
+   {
+    "day": 29455424,
+    "cells": 444401
+   },
+   {
+    "day": 29455425,
+    "cells": 444640
+   },
+   {
+    "day": 29455426,
+    "cells": 444743
+   },
+   {
+    "day": 29455427,
+    "cells": 445420
+   },
+   {
+    "day": 29455428,
+    "cells": 445310
+   },
+   {
+    "day": 29455429,
+    "cells": 446280
+   },
+   {
+    "day": 29455430,
+    "cells": 447196
+   },
+   {
+    "day": 29455431,
+    "cells": 447594
+   },
+   {
+    "day": 29455432,
+    "cells": 449032
+   }
+  ],
+  "t566Flush": ""
+ },
+ "on": {
+  "dir": "/var/tmp/t1590a/raw/t696-1",
+  "days": 80,
+  "err": null,
+  "rebuildBig": {
+   "ms": 616.78,
+   "x": {
+    "last": {
+     "t": 29455353,
+     "ms": 616.47,
+     "dueN": 35401,
+     "dueMs": 26.96,
+     "tgN": 12945,
+     "tgMs": 3.63,
+     "lowN": 14679,
+     "relN": 14679,
+     "pavedMs": 7.87,
+     "onUnpavedMs": 578.01
+    },
+    "lvl": 171,
+    "sched": 171,
+    "dueDays": 14,
+    "paved": 0,
+    "coarse": 56
+   }
+  },
+  "nearBoundaryLongTicks": [
+   {
+    "dw": -51,
+    "ms": 45.06,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 42.78,
+     "bandits.onGameTick": 0.02,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "econ:head",
+      40.54
+     ],
+     [
+      "econ",
+      0.31
+     ]
+    ]
+   },
+   {
+    "dw": -4,
+    "ms": 622.54,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.13,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 617.54,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "roads",
+      617.49
+     ]
+    ]
+   },
+   {
+    "dw": 4803,
+    "ms": 42.67,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 40.45,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "life:쉼표",
+      35.61
+     ],
+     [
+      "econ:vil",
+      4.05
+     ],
+     [
+      "pop",
+      0.32
+     ]
+    ]
+   },
+   {
+    "dw": 6407,
+    "ms": 85.55,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 83.99,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "econ:trade",
+      72.93
+     ],
+     [
+      "life:쉼표",
+      7.71
+     ],
+     [
+      "econ:vil",
+      2.65
+     ],
+     [
+      "pop",
+      0.25
+     ]
+    ]
+   },
+   {
+    "dw": 6527,
+    "ms": 38.36,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.06,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 35.53,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      35.51
+     ]
+    ]
+   },
+   {
+    "dw": 6567,
+    "ms": 34.89,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.03,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 32.2,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      32.18
+     ]
+    ]
+   },
+   {
+    "dw": 6604,
+    "ms": 37.18,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.03,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 34.05,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      34
+     ]
+    ]
+   },
+   {
+    "dw": 6809,
+    "ms": 60.06,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.05,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 56.64,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "wx",
+      47.68
+     ],
+     [
+      "ore",
+      8.78
+     ]
+    ]
+   },
+   {
+    "dw": 15681,
+    "ms": 62.71,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 60.36,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "events",
+      54.89
+     ],
+     [
+      "caravan_sync",
+      5.43
+     ]
+    ]
+   },
+   {
+    "dw": 17437,
+    "ms": 39.71,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 37.93,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0.01,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0.01,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": null
+   }
+  ],
+  "top": [
+   {
+    "ms": 2555.85,
+    "o": "villages.js:25864",
+    "d": 1672,
+    "sec": null,
+    "jobs": null
+   },
+   {
+    "ms": 622.54,
+    "o": "zone.js:20889",
+    "d": 1593,
+    "sec": {
+     "villages.onGameTick": 0.13,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 617.54,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "roads",
+      617.49
+     ]
+    ]
+   },
+   {
+    "ms": 417.27,
+    "o": "zone.js:20889",
+    "d": 1666,
+    "sec": {
+     "villages.onGameTick": 0.02,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 409.15,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "bandit",
+      406.16
+     ],
+     [
+      "roads",
+      2.93
+     ]
+    ]
+   },
+   {
+    "ms": 320.63,
+    "o": "zone.js:20889",
+    "d": 1592,
+    "sec": {
+     "villages.onGameTick": 48.23,
+     "bandits.onGameTick": 0.11,
+     "roads.onGameTick": 0.07,
+     "soil.onGameTick": 0.04,
+     "villages.deferLate": 0.04,
+     "wildlife.tick": 0.54,
+     "villages.t1005Flush": 0.04,
+     "villages.t1034Flush": 55.39
+    },
+    "jobs": null
+   },
+   {
+    "ms": 121.91,
+    "o": "zone.js:2642",
+    "d": 1592,
+    "sec": null,
+    "jobs": null
+   },
+   {
+    "ms": 110.15,
+    "o": "zone.js:20889",
+    "d": 1616,
+    "sec": {
+     "villages.onGameTick": 14.87,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 0.01,
+     "wildlife.tick": 0.02,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": null
+   },
+   {
+    "ms": 105.99,
+    "o": "zone.js:20889",
+    "d": 1671,
+    "sec": {
+     "villages.onGameTick": 0.04,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 99.23,
+     "wildlife.tick": 0.02,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "terr",
+      97.16
+     ],
+     [
+      "econ:tail",
+      1.96
+     ]
+    ]
+   },
+   {
+    "ms": 104.9,
+    "o": "zone.js:20889",
+    "d": 1594,
+    "sec": {
+     "villages.onGameTick": 0.03,
+     "bandits.onGameTick": 0,
+     "roads.onGameTick": 0,
+     "soil.onGameTick": 0,
+     "villages.deferLate": 97.74,
+     "wildlife.tick": 0.01,
+     "villages.t1005Flush": 0,
+     "villages.t1034Flush": 0
+    },
+    "jobs": [
+     [
+      "econ:caravan",
+      97.69
+     ]
+    ]
+   }
+  ],
+  "perDay": [
+   {
+    "day": 29455353,
+    "ms": 616.78,
+    "lowN": 14679,
+    "relN": 14679,
+    "onUnpavedMs": 578.01,
+    "dueN": 35401,
+    "paved": 0,
+    "coarse": 56,
+    "lvl": 171,
+    "sched": 171,
+    "cells": 283112
+   },
+   {
+    "day": 29455354,
+    "ms": 2.01,
+    "lowN": 7,
+    "relN": 7,
+    "onUnpavedMs": 0.67,
+    "dueN": 1190,
+    "paved": 60,
+    "coarse": 1325,
+    "lvl": 4534,
+    "sched": 4534,
+    "cells": 298650
+   },
+   {
+    "day": 29455356,
+    "ms": 0.63,
+    "lowN": 0,
+    "relN": 0,
+    "onUnpavedMs": 0,
+    "dueN": 296,
+    "paved": 1481,
+    "coarse": 3005,
+    "lvl": 11436,
+    "sched": 11436,
+    "cells": 306894
+   },
+   {
+    "day": 29455358,
+    "ms": 0.7,
+    "lowN": 0,
+    "relN": 0,
+    "onUnpavedMs": 0,
+    "dueN": 13,
+    "paved": 4265,
+    "coarse": 5768,
+    "lvl": 22213,
+    "sched": 22213,
+    "cells": 316479
+   },
+   {
+    "day": 29455363,
+    "ms": 1.58,
+    "lowN": 45,
+    "relN": 45,
+    "onUnpavedMs": 1.22,
+    "dueN": 46,
+    "paved": 8845,
+    "coarse": 8205,
+    "lvl": 32321,
+    "sched": 32321,
+    "cells": 336033
+   },
+   {
+    "day": 29455364,
+    "ms": 1.99,
+    "lowN": 58,
+    "relN": 58,
+    "onUnpavedMs": 1.71,
+    "dueN": 58,
+    "paved": 9941,
+    "coarse": 9043,
+    "lvl": 35713,
+    "sched": 35713,
+    "cells": 336318
+   },
+   {
+    "day": 29455365,
+    "ms": 5.83,
+    "lowN": 256,
+    "relN": 256,
+    "onUnpavedMs": 5.39,
+    "dueN": 256,
+    "paved": 10070,
+    "coarse": 9210,
+    "lvl": 36362,
+    "sched": 36362,
+    "cells": 337165
+   },
+   {
+    "day": 29455366,
+    "ms": 4.43,
+    "lowN": 66,
+    "relN": 66,
+    "onUnpavedMs": 4.13,
+    "dueN": 66,
+    "paved": 11566,
+    "coarse": 9957,
+    "lvl": 39492,
+    "sched": 39492,
+    "cells": 340899
+   },
+   {
+    "day": 29455367,
+    "ms": 1.67,
+    "lowN": 37,
+    "relN": 37,
+    "onUnpavedMs": 1.49,
+    "dueN": 40,
+    "paved": 11671,
+    "coarse": 10162,
+    "lvl": 40303,
+    "sched": 40303,
+    "cells": 340072
+   },
+   {
+    "day": 29455368,
+    "ms": 1.07,
+    "lowN": 32,
+    "relN": 32,
+    "onUnpavedMs": 0.86,
+    "dueN": 41,
+    "paved": 13018,
+    "coarse": 10792,
+    "lvl": 43130,
+    "sched": 43130,
+    "cells": 344430
+   },
+   {
+    "day": 29455370,
+    "ms": 2.71,
+    "lowN": 77,
+    "relN": 77,
+    "onUnpavedMs": 2.37,
+    "dueN": 92,
+    "paved": 14794,
+    "coarse": 11368,
+    "lvl": 45999,
+    "sched": 45999,
+    "cells": 352811
+   },
+   {
+    "day": 29455371,
+    "ms": 1.58,
+    "lowN": 79,
+    "relN": 79,
+    "onUnpavedMs": 1.29,
+    "dueN": 122,
+    "paved": 15225,
+    "coarse": 11655,
+    "lvl": 47914,
+    "sched": 47914,
+    "cells": 360933
+   },
+   {
+    "day": 29455372,
+    "ms": 1.92,
+    "lowN": 83,
+    "relN": 83,
+    "onUnpavedMs": 1.5,
+    "dueN": 109,
+    "paved": 16904,
+    "coarse": 12473,
+    "lvl": 52363,
+    "sched": 52363,
+    "cells": 368214
+   },
+   {
+    "day": 29455373,
+    "ms": 1.26,
+    "lowN": 104,
+    "relN": 104,
+    "onUnpavedMs": 0.96,
+    "dueN": 107,
+    "paved": 17911,
+    "coarse": 12852,
+    "lvl": 54967,
+    "sched": 54967,
+    "cells": 369044
+   },
+   {
+    "day": 29455374,
+    "ms": 1.82,
+    "lowN": 24,
+    "relN": 24,
+    "onUnpavedMs": 1.53,
+    "dueN": 27,
+    "paved": 20004,
+    "coarse": 13292,
+    "lvl": 57018,
+    "sched": 57018,
+    "cells": 372470
+   },
+   {
+    "day": 29455375,
+    "ms": 1.48,
+    "lowN": 34,
+    "relN": 34,
+    "onUnpavedMs": 1.21,
+    "dueN": 36,
+    "paved": 20454,
+    "coarse": 13386,
+    "lvl": 57539,
+    "sched": 57539,
+    "cells": 373461
+   },
+   {
+    "day": 29455376,
+    "ms": 0.9,
+    "lowN": 33,
+    "relN": 33,
+    "onUnpavedMs": 0.58,
+    "dueN": 133,
+    "paved": 23329,
+    "coarse": 13781,
+    "lvl": 59659,
+    "sched": 59659,
+    "cells": 379497
+   },
+   {
+    "day": 29455377,
+    "ms": 1.78,
+    "lowN": 54,
+    "relN": 54,
+    "onUnpavedMs": 1.54,
+    "dueN": 56,
+    "paved": 23729,
+    "coarse": 13958,
+    "lvl": 60647,
+    "sched": 60647,
+    "cells": 379407
+   },
+   {
+    "day": 29455378,
+    "ms": 7.27,
+    "lowN": 118,
+    "relN": 118,
+    "onUnpavedMs": 6.91,
+    "dueN": 126,
+    "paved": 24906,
+    "coarse": 14143,
+    "lvl": 62059,
+    "sched": 62059,
+    "cells": 381063
+   },
+   {
+    "day": 29455379,
+    "ms": 5.05,
+    "lowN": 233,
+    "relN": 233,
+    "onUnpavedMs": 4.57,
+    "dueN": 245,
+    "paved": 25239,
+    "coarse": 14267,
+    "lvl": 62687,
+    "sched": 62687,
+    "cells": 381403
+   },
+   {
+    "day": 29455380,
+    "ms": 6.78,
+    "lowN": 241,
+    "relN": 241,
+    "onUnpavedMs": 6.27,
+    "dueN": 334,
+    "paved": 26271,
+    "coarse": 14411,
+    "lvl": 63663,
+    "sched": 63663,
+    "cells": 383163
+   },
+   {
+    "day": 29455381,
+    "ms": 1.62,
+    "lowN": 134,
+    "relN": 134,
+    "onUnpavedMs": 1.24,
+    "dueN": 207,
+    "paved": 26843,
+    "coarse": 14507,
+    "lvl": 64176,
+    "sched": 64176,
+    "cells": 386800
+   },
+   {
+    "day": 29455382,
+    "ms": 11.52,
+    "lowN": 142,
+    "relN": 142,
+    "onUnpavedMs": 11.14,
+    "dueN": 213,
+    "paved": 27841,
+    "coarse": 14791,
+    "lvl": 65618,
+    "sched": 65618,
+    "cells": 390165
+   },
+   {
+    "day": 29455383,
+    "ms": 4.1,
+    "lowN": 157,
+    "relN": 157,
+    "onUnpavedMs": 3.65,
+    "dueN": 249,
+    "paved": 28096,
+    "coarse": 14853,
+    "lvl": 66006,
+    "sched": 66006,
+    "cells": 389901
+   },
+   {
+    "day": 29455384,
+    "ms": 1.4,
+    "lowN": 42,
+    "relN": 42,
+    "onUnpavedMs": 1.09,
+    "dueN": 150,
+    "paved": 29197,
+    "coarse": 15148,
+    "lvl": 67396,
+    "sched": 67396,
+    "cells": 391124
+   },
+   {
+    "day": 29455385,
+    "ms": 2.7,
+    "lowN": 115,
+    "relN": 115,
+    "onUnpavedMs": 1.85,
+    "dueN": 734,
+    "paved": 29484,
+    "coarse": 15073,
+    "lvl": 67462,
+    "sched": 67462,
+    "cells": 392838
+   },
+   {
+    "day": 29455386,
+    "ms": 2.02,
+    "lowN": 58,
+    "relN": 58,
+    "onUnpavedMs": 1.49,
+    "dueN": 369,
+    "paved": 30413,
+    "coarse": 15575,
+    "lvl": 69874,
+    "sched": 69874,
+    "cells": 396466
+   },
+   {
+    "day": 29455387,
+    "ms": 2.95,
+    "lowN": 84,
+    "relN": 84,
+    "onUnpavedMs": 2.5,
+    "dueN": 370,
+    "paved": 30519,
+    "coarse": 15774,
+    "lvl": 70926,
+    "sched": 70926,
+    "cells": 399302
+   },
+   {
+    "day": 29455388,
+    "ms": 12.73,
+    "lowN": 206,
+    "relN": 206,
+    "onUnpavedMs": 12.21,
+    "dueN": 296,
+    "paved": 31380,
+    "coarse": 15993,
+    "lvl": 72038,
+    "sched": 72038,
+    "cells": 401362
+   },
+   {
+    "day": 29455389,
+    "ms": 3.62,
+    "lowN": 130,
+    "relN": 130,
+    "onUnpavedMs": 3.18,
+    "dueN": 315,
+    "paved": 31287,
+    "coarse": 15952,
+    "lvl": 71908,
+    "sched": 71908,
+    "cells": 400775
+   },
+   {
+    "day": 29455390,
+    "ms": 1.68,
+    "lowN": 46,
+    "relN": 46,
+    "onUnpavedMs": 1.35,
+    "dueN": 154,
+    "paved": 32499,
+    "coarse": 16173,
+    "lvl": 72799,
+    "sched": 72799,
+    "cells": 403808
+   },
+   {
+    "day": 29455391,
+    "ms": 2.22,
+    "lowN": 66,
+    "relN": 66,
+    "onUnpavedMs": 1.85,
+    "dueN": 174,
+    "paved": 32496,
+    "coarse": 16178,
+    "lvl": 72794,
+    "sched": 72794,
+    "cells": 403602
+   },
+   {
+    "day": 29455392,
+    "ms": 4.31,
+    "lowN": 91,
+    "relN": 91,
+    "onUnpavedMs": 3.77,
+    "dueN": 480,
+    "paved": 33198,
+    "coarse": 16295,
+    "lvl": 73254,
+    "sched": 73254,
+    "cells": 405596
+   },
+   {
+    "day": 29455393,
+    "ms": 4.15,
+    "lowN": 53,
+    "relN": 53,
+    "onUnpavedMs": 3.64,
+    "dueN": 315,
+    "paved": 33311,
+    "coarse": 16472,
+    "lvl": 74478,
+    "sched": 74478,
+    "cells": 408538
+   },
+   {
+    "day": 29455394,
+    "ms": 2.65,
+    "lowN": 103,
+    "relN": 103,
+    "onUnpavedMs": 2.11,
+    "dueN": 277,
+    "paved": 34582,
+    "coarse": 16805,
+    "lvl": 77055,
+    "sched": 77055,
+    "cells": 411590
+   },
+   {
+    "day": 29455395,
+    "ms": 3.51,
+    "lowN": 116,
+    "relN": 116,
+    "onUnpavedMs": 2.93,
+    "dueN": 297,
+    "paved": 34873,
+    "coarse": 17138,
+    "lvl": 80442,
+    "sched": 80442,
+    "cells": 414489
+   },
+   {
+    "day": 29455396,
+    "ms": 4.82,
+    "lowN": 174,
+    "relN": 174,
+    "onUnpavedMs": 4.22,
+    "dueN": 314,
+    "paved": 36224,
+    "coarse": 17658,
+    "lvl": 83963,
+    "sched": 83963,
+    "cells": 416760
+   },
+   {
+    "day": 29455397,
+    "ms": 4.51,
+    "lowN": 226,
+    "relN": 226,
+    "onUnpavedMs": 3.98,
+    "dueN": 372,
+    "paved": 36516,
+    "coarse": 17777,
+    "lvl": 85282,
+    "sched": 85282,
+    "cells": 417137
+   },
+   {
+    "day": 29455398,
+    "ms": 5.17,
+    "lowN": 254,
+    "relN": 254,
+    "onUnpavedMs": 4.37,
+    "dueN": 449,
+    "paved": 37769,
+    "coarse": 18163,
+    "lvl": 86905,
+    "sched": 86905,
+    "cells": 418147
+   },
+   {
+    "day": 29455399,
+    "ms": 3.88,
+    "lowN": 85,
+    "relN": 85,
+    "onUnpavedMs": 3.16,
+    "dueN": 286,
+    "paved": 38060,
+    "coarse": 18168,
+    "lvl": 86938,
+    "sched": 86938,
+    "cells": 418526
+   },
+   {
+    "day": 29455400,
+    "ms": 4.38,
+    "lowN": 77,
+    "relN": 77,
+    "onUnpavedMs": 3.95,
+    "dueN": 302,
+    "paved": 38961,
+    "coarse": 18302,
+    "lvl": 87522,
+    "sched": 87522,
+    "cells": 419631
+   },
+   {
+    "day": 29455401,
+    "ms": 1.42,
+    "lowN": 56,
+    "relN": 56,
+    "onUnpavedMs": 0.97,
+    "dueN": 349,
+    "paved": 39301,
+    "coarse": 18287,
+    "lvl": 87551,
+    "sched": 87551,
+    "cells": 420367
+   },
+   {
+    "day": 29455402,
+    "ms": 2.77,
+    "lowN": 78,
+    "relN": 78,
+    "onUnpavedMs": 2.08,
+    "dueN": 427,
+    "paved": 40259,
+    "coarse": 18427,
+    "lvl": 88287,
+    "sched": 88287,
+    "cells": 422076
+   },
+   {
+    "day": 29455403,
+    "ms": 9.71,
+    "lowN": 142,
+    "relN": 142,
+    "onUnpavedMs": 9.13,
+    "dueN": 411,
+    "paved": 40385,
+    "coarse": 18524,
+    "lvl": 88522,
+    "sched": 88522,
+    "cells": 421842
+   },
+   {
+    "day": 29455404,
+    "ms": 3.77,
+    "lowN": 82,
+    "relN": 82,
+    "onUnpavedMs": 3.02,
+    "dueN": 744,
+    "paved": 41326,
+    "coarse": 18473,
+    "lvl": 88533,
+    "sched": 88533,
+    "cells": 423840
+   },
+   {
+    "day": 29455405,
+    "ms": 6.79,
+    "lowN": 110,
+    "relN": 110,
+    "onUnpavedMs": 6.09,
+    "dueN": 478,
+    "paved": 41448,
+    "coarse": 18475,
+    "lvl": 88401,
+    "sched": 88401,
+    "cells": 424437
+   },
+   {
+    "day": 29455406,
+    "ms": 1.95,
+    "lowN": 62,
+    "relN": 62,
+    "onUnpavedMs": 1.33,
+    "dueN": 358,
+    "paved": 42255,
+    "coarse": 18541,
+    "lvl": 88738,
+    "sched": 88738,
+    "cells": 424853
+   },
+   {
+    "day": 29455407,
+    "ms": 2.57,
+    "lowN": 125,
+    "relN": 125,
+    "onUnpavedMs": 1.97,
+    "dueN": 400,
+    "paved": 42362,
+    "coarse": 18547,
+    "lvl": 88749,
+    "sched": 88749,
+    "cells": 426038
+   },
+   {
+    "day": 29455408,
+    "ms": 1.91,
+    "lowN": 116,
+    "relN": 116,
+    "onUnpavedMs": 1.42,
+    "dueN": 275,
+    "paved": 43037,
+    "coarse": 18632,
+    "lvl": 89184,
+    "sched": 89184,
+    "cells": 425786
+   },
+   {
+    "day": 29455409,
+    "ms": 2.35,
+    "lowN": 69,
+    "relN": 69,
+    "onUnpavedMs": 1.85,
+    "dueN": 274,
+    "paved": 43284,
+    "coarse": 18678,
+    "lvl": 89606,
+    "sched": 89606,
+    "cells": 427997
+   },
+   {
+    "day": 29455410,
+    "ms": 2.05,
+    "lowN": 86,
+    "relN": 86,
+    "onUnpavedMs": 1.46,
+    "dueN": 309,
+    "paved": 44723,
+    "coarse": 18973,
+    "lvl": 91254,
+    "sched": 91254,
+    "cells": 431200
+   },
+   {
+    "day": 29455411,
+    "ms": 2.32,
+    "lowN": 118,
+    "relN": 118,
+    "onUnpavedMs": 1.9,
+    "dueN": 307,
+    "paved": 44796,
+    "coarse": 19110,
+    "lvl": 92613,
+    "sched": 92613,
+    "cells": 433438
+   },
+   {
+    "day": 29455412,
+    "ms": 3.77,
+    "lowN": 102,
+    "relN": 102,
+    "onUnpavedMs": 3.08,
+    "dueN": 296,
+    "paved": 45358,
+    "coarse": 19321,
+    "lvl": 93437,
+    "sched": 93437,
+    "cells": 435217
+   },
+   {
+    "day": 29455413,
+    "ms": 2.45,
+    "lowN": 76,
+    "relN": 76,
+    "onUnpavedMs": 2,
+    "dueN": 328,
+    "paved": 45444,
+    "coarse": 19293,
+    "lvl": 93280,
+    "sched": 93280,
+    "cells": 435137
+   },
+   {
+    "day": 29455414,
+    "ms": 6.81,
+    "lowN": 97,
+    "relN": 97,
+    "onUnpavedMs": 6.32,
+    "dueN": 368,
+    "paved": 45770,
+    "coarse": 19493,
+    "lvl": 93944,
+    "sched": 93944,
+    "cells": 435574
+   },
+   {
+    "day": 29455415,
+    "ms": 3.08,
+    "lowN": 74,
+    "relN": 74,
+    "onUnpavedMs": 2.42,
+    "dueN": 645,
+    "paved": 46052,
+    "coarse": 19381,
+    "lvl": 93577,
+    "sched": 93577,
+    "cells": 435604
+   },
+   {
+    "day": 29455416,
+    "ms": 7.7,
+    "lowN": 341,
+    "relN": 341,
+    "onUnpavedMs": 6.96,
+    "dueN": 772,
+    "paved": 46603,
+    "coarse": 19397,
+    "lvl": 93797,
+    "sched": 93797,
+    "cells": 436952
+   },
+   {
+    "day": 29455417,
+    "ms": 2.19,
+    "lowN": 77,
+    "relN": 77,
+    "onUnpavedMs": 1.78,
+    "dueN": 202,
+    "paved": 46756,
+    "coarse": 19533,
+    "lvl": 94947,
+    "sched": 94947,
+    "cells": 438054
+   },
+   {
+    "day": 29455418,
+    "ms": 1.76,
+    "lowN": 142,
+    "relN": 142,
+    "onUnpavedMs": 1.24,
+    "dueN": 345,
+    "paved": 47505,
+    "coarse": 19709,
+    "lvl": 97003,
+    "sched": 97003,
+    "cells": 440718
+   },
+   {
+    "day": 29455419,
+    "ms": 5.09,
+    "lowN": 142,
+    "relN": 142,
+    "onUnpavedMs": 4.22,
+    "dueN": 550,
+    "paved": 48094,
+    "coarse": 19797,
+    "lvl": 99358,
+    "sched": 99358,
+    "cells": 441581
+   },
+   {
+    "day": 29455420,
+    "ms": 9.9,
+    "lowN": 280,
+    "relN": 280,
+    "onUnpavedMs": 9.17,
+    "dueN": 426,
+    "paved": 49545,
+    "coarse": 19967,
+    "lvl": 101128,
+    "sched": 101128,
+    "cells": 443051
+   },
+   {
+    "day": 29455421,
+    "ms": 3.44,
+    "lowN": 226,
+    "relN": 226,
+    "onUnpavedMs": 2.84,
+    "dueN": 391,
+    "paved": 50009,
+    "coarse": 20030,
+    "lvl": 102249,
+    "sched": 102249,
+    "cells": 443336
+   },
+   {
+    "day": 29455422,
+    "ms": 2.31,
+    "lowN": 91,
+    "relN": 91,
+    "onUnpavedMs": 1.82,
+    "dueN": 285,
+    "paved": 51022,
+    "coarse": 20127,
+    "lvl": 102750,
+    "sched": 102750,
+    "cells": 444130
+   },
+   {
+    "day": 29455423,
+    "ms": 4.26,
+    "lowN": 164,
+    "relN": 164,
+    "onUnpavedMs": 3.77,
+    "dueN": 332,
+    "paved": 51092,
+    "coarse": 20121,
+    "lvl": 102767,
+    "sched": 102767,
+    "cells": 444369
+   },
+   {
+    "day": 29455424,
+    "ms": 8.19,
+    "lowN": 144,
+    "relN": 144,
+    "onUnpavedMs": 7.52,
+    "dueN": 402,
+    "paved": 51405,
+    "coarse": 20193,
+    "lvl": 103074,
+    "sched": 103074,
+    "cells": 444664
+   },
+   {
+    "day": 29455425,
+    "ms": 2.33,
+    "lowN": 146,
+    "relN": 146,
+    "onUnpavedMs": 1.74,
+    "dueN": 579,
+    "paved": 51437,
+    "coarse": 20112,
+    "lvl": 102866,
+    "sched": 102866,
+    "cells": 444681
+   },
+   {
+    "day": 29455426,
+    "ms": 2.81,
+    "lowN": 94,
+    "relN": 94,
+    "onUnpavedMs": 2.34,
+    "dueN": 337,
+    "paved": 51766,
+    "coarse": 20141,
+    "lvl": 103030,
+    "sched": 103030,
+    "cells": 445541
+   },
+   {
+    "day": 29455427,
+    "ms": 2.58,
+    "lowN": 127,
+    "relN": 127,
+    "onUnpavedMs": 2.07,
+    "dueN": 326,
+    "paved": 51799,
+    "coarse": 20137,
+    "lvl": 102970,
+    "sched": 102970,
+    "cells": 445839
+   },
+   {
+    "day": 29455428,
+    "ms": 2.44,
+    "lowN": 74,
+    "relN": 74,
+    "onUnpavedMs": 1.95,
+    "dueN": 267,
+    "paved": 52183,
+    "coarse": 20149,
+    "lvl": 103075,
+    "sched": 103075,
+    "cells": 446124
+   },
+   {
+    "day": 29455429,
+    "ms": 6.62,
+    "lowN": 161,
+    "relN": 161,
+    "onUnpavedMs": 5.67,
+    "dueN": 355,
+    "paved": 52223,
+    "coarse": 20157,
+    "lvl": 103088,
+    "sched": 103088,
+    "cells": 446382
+   },
+   {
+    "day": 29455430,
+    "ms": 3.48,
+    "lowN": 111,
+    "relN": 111,
+    "onUnpavedMs": 2.76,
+    "dueN": 284,
+    "paved": 52641,
+    "coarse": 20177,
+    "lvl": 103218,
+    "sched": 103218,
+    "cells": 447113
+   },
+   {
+    "day": 29455431,
+    "ms": 2.14,
+    "lowN": 155,
+    "relN": 155,
+    "onUnpavedMs": 1.6,
+    "dueN": 355,
+    "paved": 52668,
+    "coarse": 20173,
+    "lvl": 103243,
+    "sched": 103243,
+    "cells": 447528
+   },
+   {
+    "day": 29455432,
+    "ms": 1.92,
+    "lowN": 98,
+    "relN": 98,
+    "onUnpavedMs": 1.43,
+    "dueN": 270,
+    "paved": 53045,
+    "coarse": 20209,
+    "lvl": 103400,
+    "sched": 103400,
+    "cells": 447818
+   }
+  ],
+  "cells": [
+   {
+    "day": 29455353,
+    "cells": 283112
+   },
+   {
+    "day": 29455354,
+    "cells": 298650
+   },
+   {
+    "day": 29455356,
+    "cells": 306894
+   },
+   {
+    "day": 29455358,
+    "cells": 316479
+   },
+   {
+    "day": 29455363,
+    "cells": 336033
+   },
+   {
+    "day": 29455364,
+    "cells": 336318
+   },
+   {
+    "day": 29455365,
+    "cells": 337165
+   },
+   {
+    "day": 29455366,
+    "cells": 340899
+   },
+   {
+    "day": 29455367,
+    "cells": 340072
+   },
+   {
+    "day": 29455368,
+    "cells": 344430
+   },
+   {
+    "day": 29455370,
+    "cells": 352811
+   },
+   {
+    "day": 29455371,
+    "cells": 360933
+   },
+   {
+    "day": 29455372,
+    "cells": 368214
+   },
+   {
+    "day": 29455373,
+    "cells": 369044
+   },
+   {
+    "day": 29455374,
+    "cells": 372470
+   },
+   {
+    "day": 29455375,
+    "cells": 373461
+   },
+   {
+    "day": 29455376,
+    "cells": 379497
+   },
+   {
+    "day": 29455377,
+    "cells": 379407
+   },
+   {
+    "day": 29455378,
+    "cells": 381063
+   },
+   {
+    "day": 29455379,
+    "cells": 381403
+   },
+   {
+    "day": 29455380,
+    "cells": 383163
+   },
+   {
+    "day": 29455381,
+    "cells": 386800
+   },
+   {
+    "day": 29455382,
+    "cells": 390165
+   },
+   {
+    "day": 29455383,
+    "cells": 389901
+   },
+   {
+    "day": 29455384,
+    "cells": 391124
+   },
+   {
+    "day": 29455385,
+    "cells": 392838
+   },
+   {
+    "day": 29455386,
+    "cells": 396466
+   },
+   {
+    "day": 29455387,
+    "cells": 399302
+   },
+   {
+    "day": 29455388,
+    "cells": 401362
+   },
+   {
+    "day": 29455389,
+    "cells": 400775
+   },
+   {
+    "day": 29455390,
+    "cells": 403808
+   },
+   {
+    "day": 29455391,
+    "cells": 403602
+   },
+   {
+    "day": 29455392,
+    "cells": 405596
+   },
+   {
+    "day": 29455393,
+    "cells": 408538
+   },
+   {
+    "day": 29455394,
+    "cells": 411590
+   },
+   {
+    "day": 29455395,
+    "cells": 414489
+   },
+   {
+    "day": 29455396,
+    "cells": 416760
+   },
+   {
+    "day": 29455397,
+    "cells": 417137
+   },
+   {
+    "day": 29455398,
+    "cells": 418147
+   },
+   {
+    "day": 29455399,
+    "cells": 418526
+   },
+   {
+    "day": 29455400,
+    "cells": 419631
+   },
+   {
+    "day": 29455401,
+    "cells": 420367
+   },
+   {
+    "day": 29455402,
+    "cells": 422076
+   },
+   {
+    "day": 29455403,
+    "cells": 421842
+   },
+   {
+    "day": 29455404,
+    "cells": 423840
+   },
+   {
+    "day": 29455405,
+    "cells": 424437
+   },
+   {
+    "day": 29455406,
+    "cells": 424853
+   },
+   {
+    "day": 29455407,
+    "cells": 426038
+   },
+   {
+    "day": 29455408,
+    "cells": 425786
+   },
+   {
+    "day": 29455409,
+    "cells": 427997
+   },
+   {
+    "day": 29455410,
+    "cells": 431200
+   },
+   {
+    "day": 29455411,
+    "cells": 433438
+   },
+   {
+    "day": 29455412,
+    "cells": 435217
+   },
+   {
+    "day": 29455413,
+    "cells": 435137
+   },
+   {
+    "day": 29455414,
+    "cells": 435574
+   },
+   {
+    "day": 29455415,
+    "cells": 435604
+   },
+   {
+    "day": 29455416,
+    "cells": 436952
+   },
+   {
+    "day": 29455417,
+    "cells": 438054
+   },
+   {
+    "day": 29455418,
+    "cells": 440718
+   },
+   {
+    "day": 29455419,
+    "cells": 441581
+   },
+   {
+    "day": 29455420,
+    "cells": 443051
+   },
+   {
+    "day": 29455421,
+    "cells": 443336
+   },
+   {
+    "day": 29455422,
+    "cells": 444130
+   },
+   {
+    "day": 29455423,
+    "cells": 444369
+   },
+   {
+    "day": 29455424,
+    "cells": 444664
+   },
+   {
+    "day": 29455425,
+    "cells": 444681
+   },
+   {
+    "day": 29455426,
+    "cells": 445541
+   },
+   {
+    "day": 29455427,
+    "cells": 445839
+   },
+   {
+    "day": 29455428,
+    "cells": 446124
+   },
+   {
+    "day": 29455429,
+    "cells": 446382
+   },
+   {
+    "day": 29455430,
+    "cells": 447113
+   },
+   {
+    "day": 29455431,
+    "cells": 447528
+   },
+   {
+    "day": 29455432,
+    "cells": 447818
+   }
+  ],
+  "t566Flush": ""
+ },
+ "cmp": {
+  "sameLen": false,
+  "firstDiff": {
+   "i": 0,
+   "off": {
+    "day": 29455353,
+    "ms": 573.56,
+    "lowN": 14679,
+    "relN": 14679,
+    "onUnpavedMs": 537.07,
+    "dueN": 35288,
+    "paved": 0,
+    "coarse": 58,
+    "lvl": 179,
+    "sched": 179,
+    "cells": 282978
+   },
+   "on": {
+    "day": 29455353,
+    "ms": 616.78,
+    "lowN": 14679,
+    "relN": 14679,
+    "onUnpavedMs": 578.01,
+    "dueN": 35401,
+    "paved": 0,
+    "coarse": 56,
+    "lvl": 171,
+    "sched": 171,
+    "cells": 283112
+   }
+  },
+  "nDiff": 73,
+  "maxDiffPaved": 2423
+ }
+}

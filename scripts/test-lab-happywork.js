@@ -151,8 +151,13 @@ console.log('\n⑤ 곱 — 건강 배수와 곱한다(둘 다 낮으면 둘 다 
   ok(/amt \*= _hpm \* _hwm \* _prodMul \* sm \*/.test(SRC),
     '⑤ ★★★한 줄에서 **건강 다음에** 곱한다(새 자리 0)');
   const CODE = codeOf(SRC);
-  ok(CODE.split('\n').filter((l) => l.indexOf('_hwm') >= 0).length === 5,
-    '⑤ ★`_hwm` 이 무는 줄이 **다섯뿐**이다(선언 1 + 계산 1 + 상한 기록 1 + 마지막 값 1 + 곱 1)',
+  // ★[T1642 착지 land1111] 곱 자리가 둘이 됐다 — `addProduce` 길 + ★T1642 몫 일 나무(`T1642_WOOD_SHARE` 켬에서만 타는 줄 · 같은 곱 `_hpm * _hwm * _prodMul * sm * 부상노동력`). 자리를 이름으로 박는다.
+  const _hwLines = CODE.split('\n').filter((l) => l.indexOf('_hwm') >= 0);
+  const _hwMul = _hwLines.filter((l) => /amt \*= _hpm \* _hwm \* _prodMul \* sm \* \(v\._laborMul \|\| 1\)/.test(l));
+  ok(_hwMul.length === 2 && /T1642_WOOD_SHARE && v\._t1642L > 0/.test(SRC),
+    '⑤ ★곱 자리는 **둘** — `addProduce` 길 · ★T1642 몫 일 나무(둘 다 건강 × 행복 × 생산 × 포만 × 부상노동력 같은 곱)', _hwMul.length + '줄');
+  ok(_hwLines.length === 6,
+    '⑤ ★`_hwm` 이 무는 줄이 **여섯뿐**이다(선언 1 + 계산 1 + 상한 기록 1 + 마지막 값 1 + 곱 2)',
     `${CODE.split('\n').filter((l) => l.indexOf('_hwm') >= 0).length}줄`);
   // 곱이라는 것 — 두 배수의 곱이 각각보다 작다(둘 다 낮을 때)
   const hp = Math.max(0.9, Math.min(1.1, 1 + (0.2 - 0.5) * econ.HEALTH_PROD_W));

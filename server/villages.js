@@ -16391,6 +16391,14 @@ function _t325EconNpc(vil, npc) {
   for (let i = 0; i < e.npcs.length; i++) if (e.npcs[i].currentJob === 'lumberjack') { npc._t325Ei = i; return e.npcs[i]; }
   return null;
 }
+// ★★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비 — 식은 `server/fell-work.js`(플레이어 몸과 같은 함수). 손잡이 `T1616_FELL_WORK`(zone.js 가 읽는다 · 끔 = `state.deps.t1616HitsOf` 가 null = 이 두 함수를 아무도 안 부른다).
+//   띠 = econ 장부의 도구 순서(철 › 청동 › 석기 › 맨손 — `economy-sim.js` toolBoostShared)에서 곳간에 있는 가장 높은 것 · 곳간에 도구가 0 이면 'bare'(8 × 0.25/1.4 — 종전 몸은 도끼 없이도 벴다 · 장부 맨손 배수 비) — 회부.
+//   숙련비 = econ 나무꾼의 직업 숙련(`skills[JOBS.lumberjack.field]` · 만렙 10) ÷ 10 → 0~1.
+function _t1616Band(vil) { const st = (vil && vil.econ && vil.econ.storage) || {}; return (st.iron_tool > 0) ? 'iron' : (st.bronze_tool > 0) ? 'bronze' : (st.tool > 0) ? 'stone' : 'bare'; }
+function _t1616Skill(ec) {
+  let f = 'woodworking'; try { const j = _lifeEcon().JOBS; if (j && j.lumberjack && j.lumberjack.field) f = j.lumberjack.field; } catch (e) {}
+  return Math.max(0, Math.min(1, ((ec && ec.skills && ec.skills[f]) || 0) / 10));
+}
 // ★랩 JOBACT 대상 직업 = 현장(논밭·물·숲·산) 직업. 이 집합 밖은 랩 'villager' 버킷(회관 내부 앵커 + 역할 라벨).
 const LIFE_FIELD_JOBS = new Set(['farmer', 'fisher', 'hunter', 'lumberjack', 'miner', 'forager']);
 let _vgStuckN = 0;           // ★기타직 정체 가드 발동 누계(부팅 이후) — lifedbg가 노출
@@ -17618,7 +17626,7 @@ function t1348Farm(npc, now) {
   if (npc._half && dFr >= SCH_HALF_R) return _t1365Half(vil, npc, bday, E);   // 반일 오후(★[T1365] 집에서 쉬는 몸이 그대로면 무동작)
   if (npc._lifeTask) return _z('F20');   // 진행 작업
   if (npc._fOutD !== bday) return (dFr > SCH_FARMW_R && _t1365Home(npc, '휴식')) ? 1 : _z('F29');   // 농부 출근 도장(창 안이면 쓰기 · ★[T1365] 창 밖 = 오늘 휴무 — 집에서 쉬는 몸이 그대로면 무동작)
-  if (vil._clearCrew < LIFE_CREW && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) { if (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day)) return _z('F21'); _hzX('t1560'); }   // ★[T1560] 켬 = 몸 문 그대로(밭일이 이기면 아래 밭 갈래 · 부르는 칸은 다른 몸이 바꾸는 값이라 표 없음)
+  if (vil._clearCrew < LIFE_CREW && (T1606_CLEAR_SMOOTH ? _t1606Need(vil) : T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) { if (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day)) return _z('F21'); _hzX('t1560'); }   // ★[T1560] 켬 = 몸 문 그대로(밭일이 이기면 아래 밭 갈래 · 부르는 칸은 다른 몸이 바꾸는 값이라 표 없음)
   if (_hzOn && vil._clearCrew < LIFE_CREW && _t1399NeedFarm(vil) !== false) _hzX('clear');   // ★[T1399] 개간 수요 문이 열린 마을 — 밭이 모자란데 곳간 식량 문이 닫아 둔 것이면(식량이 줄면 열린다) 표 없음 · 밭이 넉넉하면 식량과 무관하게 닫힘(밭 · 명부는 도장)   // 개간 크루 문 · ★[T1365 ⓑ] 메모 켬 = 결정 문과 같은 자리에서 같은 메모를 읽고 쓴다(그 틱 마을 답 — 결정 문이 여기서 쓸 그 칸)
   if (E.T400_BUILD_ACT) { if (vil._site && vil._t400Crew && vil._t400Crew.indexOf(npc.pid) >= 0) return _t1365T400(vil, npc, now); }   // `_t400BodyStep` 이 참인 몸(★[T1365] 집 크루의 기다림 · 가는 중)
   else if (vil._site && vil._buildCrew < LIFE_CREW) return _z('F23');
@@ -18236,6 +18244,20 @@ function _t398Box(v) {
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
   }
   return (v._t398Box = { n, x0, y0, x1, y1 });
+}
+// ★★[T1642 ㉯] 장부 마을의 숲 끝 — 마을 둘레(`_t398Cells` 고리 · T325 와 같은 셀) 서 있는 그루까지 거리(m = 셀)를 가까운 순으로 econ 에 적는다(`econ._t1642Stand`).
+//   econ `t1642Dist` 가 그날 벨 몫을 채우는 그루들의 평균을 낸다(벨수록 이어지게 멀어진다). 손잡이 `T1642_WOOD_SHARE`(T1617 켬 안) 끔 = 안 돈다.
+function _t1642StandScan(vil) {
+  if (!vil || !vil.econ || !state.deps || !state.deps.t325TreesAtCell) return;
+  const xy = _t398Cells(vil).xy, d = []; let rMax = 0;
+  for (let i = 0; i < xy.length; i += 2) {
+    const tx = xy[i], ty = xy[i + 1]; if (tx < 0 || ty < 0) continue;
+    const m = Math.hypot(tx - vil.ccx, ty - vil.ccy); if (m > rMax) rMax = m;
+    let a = null; try { a = state.deps.t325TreesAtCell(tx, ty); } catch (e) { a = null; }
+    if (a && a.length) for (let k = 0; k < a.length; k++) d.push(m);
+  }
+  d.sort((p, q) => p - q);
+  vil.econ._t1642Stand = { d, rMax };
 }
 function _t398Cells(vil, villages) {
   const R = T325_R;
@@ -19365,8 +19387,30 @@ function _t1560Vals(vil, now, day) {   // 같은 틱(같은 `now`)의 마을 답
   const call = Math.max(0, m.call - (vil._cropClaim.size - m.claim0));
   const vF = Math.min(call / F, _lifeTasksPerFarmerDay()) * L_QW;
   const cDay = _t1221On() ? 1440 / _t1221ClearS(vil) : LIFE_CLEAR_PDAY;
-  const vC = m.yd > 0 ? cDay / m.yd : 0;
+  let vC = m.yd > 0 ? cDay / m.yd : 0;
+  if (T1606_CLEAR_SMOOTH) { const g = _t1606Gain(vil); vC *= g.food * g.hand; return { vF, vC, call, F, gFood: g.food, gHand: g.hand }; }   // ★[T1606] 켬 = 새 칸 값에 "먹을 것이 넘치지 않은 몫" × "돌볼 손이 남은 몫"(끔 = 아래 줄 그대로)
   return { vF, vC, call, F };
+}
+// ★★[T1606 2026-12-04 · T1560 회부 1 · 4 · 재민 12-04 "랩 뜻대로" · 연속 원칙] **개간 수요 문 둘을 새 칸 값 안으로** — 손잡이 `T1606_CLEAR_SMOOTH`(끔 기본 · T1560 켬에서만 선다 · 끔 = 이 함수를 안 부른다).
+//   종전(`_lifeNeedClear`): ① 곳간 식량 > 사람 × 120 → 개간 없음(랩 needLand `if(s.food>s.pop*120)return false;` — "보즈럽 수요 게이트: 식량 120일치↑ 글럿이면 개간 정지" · 랩 계단 그대로)
+//     ② 밭 칸 < 목표(사람 × 기준 칸) → 참/거짓. 둘 다 계단이다 — 문 하나를 넘는 순간 개간 값이 통째로 켜지고 꺼진다.
+//   켬: 두 문을 걷고 T1560 의 새 칸 값 v_c 에 두 몫을 곱한다(둘 다 그 칸 한 해 소출 가운데 "실제로 쓸모 있는 몫" — 새 칸의 성질이지 과정을 대신하는 배수가 아니다):
+//     먹을 것 몫 = max(0, 1 − 곳간 ÷ (사람 × 120)) — 곳간이 랩 글럿 선(120일치)에 닿으면 0(경계에서 랩 계단과 같다 · 넘치면 개간 없음) · 굶는 마을(곳간 0) = 1(지금처럼 개간)
+//     손 몫 = max(0, 1 − 밭 칸 ÷ (농부 × 농부당 칸)) · 농부당 칸 = `LAND_NEED` ÷ `T1388_FARMER_SHARE`(T1215 고증 사람당 심는 밭 12칸 ÷ 농부 몫 0.75 = 16 — 있는 수)
+//       — 돌볼 손이 모자라면 새 칸 값이 0 으로 가서 저절로 멈춘다(목표 칸 계단 대신).
+//   읽는 곳간 = `t1260FoodOf`(종전 문 글자 그대로). 새 수 0(120 은 종전 문 · 랩의 그 수 — 하네스가 둘이 같은지 본다).
+//   부르는 자리: 몸 농부 문 · 깨움 거울 F21 두 곳만(T1560 과 같다). 헤드리스 `_lifeClearDay` · T1422 'terr' 는 종전 문 그대로(넓히지 않는다).
+const T1606_CLEAR_SMOOTH = T1560_CLEAR_WHEN && process.env.T1606_CLEAR_SMOOTH === '1';
+const T1606_GLUT_DAYS = 120;   // = `_lifeNeedClear` 첫 문 · 랩 needLand 의 그 수(새 수 아님)
+const _t1606Stat = { q: 0, food0: 0, hand0: 0 };
+function _t1606Need(vil) { return !!(vil && vil.econ && vil._potSet); }   // 두 문을 걷은 자리 — 남는 것은 `_lifeNeedClear` 의 전제(econ · 잠재 칸)뿐
+function _t1606Gain(vil) {
+  const e = vil.econ, n = (e && e.npcs && e.npcs.length) || 0;
+  const food = n > 0 ? Math.max(0, 1 - _lifeEcon().t1260FoodOf(e) / (n * T1606_GLUT_DAYS)) : 0;
+  const f = (e && e.counts && e.counts.farmer) || 0, K = f * _landNeed() / T1388_FARMER_SHARE;
+  const hand = K > 0 ? Math.max(0, 1 - vil._farmSet.size / K) : 0;
+  _t1606Stat.q++; if (food <= 0) _t1606Stat.food0++; if (hand <= 0) _t1606Stat.hand0++;
+  return { food, hand, K, S: vil._farmSet.size };
 }
 function _t1560Clear(vil, now, day) { _t1560Stat.q++; const v = _t1560Vals(vil, now, day); const c = v.vC > v.vF; if (c) _t1560Stat.clear++; else _t1560Stat.field++; return c; }
 function _lifeLiveFarmTile(vil, cx, cy, type) {   // 개간 완료 실체화: 영속 행 + 라이브 시각 타일(farmTilesInRect 규약 동형)
@@ -23820,6 +23864,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   if (_bodyFirstOn('lumberjack') && _lifeEcon().T325_WOOD_ACT) {
     _t325Scan(vil, state.dayMs ? (T731_ON ? _ledgerDay(vil, _dayNow()) : gameDayOf(_dayNow())) : 0);
   } else _t1528As('batch', () => _lifeWoodDay(vil, _t449S, _t449T));
+  if (_lifeEcon().T1642_WOOD_SHARE) _t1642StandScan(vil);   // ★[T1642 ㉯] 장부 마을 숲 끝(끔 = 무동작)
   // ★★[T347 2026-09-22] **채집도 같은 하루다** — 나무꾼 절(위)과 **같은 순서**다:
   //     세고 → 손을 비우고(곳간) → 걸음이 허락한 만큼 따고 → 재생이 돈다.
   //   ⚠관측자 있는 갈래는 **이미 딴다**(zone 채집 실행부가 `lootOfResource` 를 손에 넣는다) —
@@ -24075,7 +24120,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     if (dayFrac > SCH_FARMW_R && npc._fOutD !== bday) { if (_t1422Side(vil, npc, now, 'farmW')) return true; _lifeGoHome(npc, '휴식'); return true; }
     npc._fOutD = bday;   // 창 안 진입 — 오늘 출근 도장(창 지나도 계속 근무)
   }
-  if (isFarmer && vil._clearCrew < LIFE_CREW && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day))) {   // ★[T1294 ⓑ 켬] 같은 틱(같은 `now`)의 마을 답 하나 · ★[T1560] 켬 = 그 하루의 밭일 값보다 새 땅 값이 클 때만
+  if (isFarmer && vil._clearCrew < LIFE_CREW && (T1606_CLEAR_SMOOTH ? _t1606Need(vil) : T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day))) {   // ★[T1294 ⓑ 켬] 같은 틱(같은 `now`)의 마을 답 하나 · ★[T1560] 켬 = 그 하루의 밭일 값보다 새 땅 값이 클 때만
     const fr = _lifeFrontier(vil); let best = null, bd = 1e9;
     for (const c2 of fr) { const k = c2.cx + ',' + c2.cy; if (vil._claim.has(k) || vil._farmSet.has(k)) continue; const dx = c2.cx * SZ + 16 - npc.x, dy = c2.cy * SZ + 16 - npc.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = c2; } }
     if (best) { vil._claim.add(best.cx + ',' + best.cy); vil._clearCrew++; t1399Bump(vil); npc._lifeTask = { k: 'clear', cx: best.cx, cy: best.cy, f: best.f, px: best.cx * SZ + SZ / 2, py: best.cy * SZ + SZ / 2, prog: 0 }; npc._workT = now;
@@ -24186,6 +24231,9 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     if (!_peek || !_peek.length) { npc._t325Site = null; return true; }   // 다 벴다 — 다음 결정 때 다른 셀로
     const _ec = _t325EconNpc(vil, npc);
     const _mul = (_ec && typeof _ec._t172mul === 'number' && _ec._t172mul > 0) ? _ec._t172mul : 1;
+    //   ★[T1616] 켬 = 이 그루에 들 타 수 N(굵기 ÷ 한 타 몫 — 플레이어 몸과 같은 함수) × 한 타(실 1초 = 게임 1분)가 이 스윙의 길이다(끔 = 위 6~10 실초 줄 그대로).
+    //     도끼 = 곳간 도구 순서 철 › 청동 › 석기 › 없음(종전 코드는 도끼를 아예 안 가정한다 → 맨손 띠 'bare') · 숙련 = 그 나무꾼의 woodworking 숙련 ÷ 10.
+    if (state.deps.t1616HitsOf) { try { const _n = state.deps.t1616HitsOf(_peek[0], _t1616Band(vil), _t1616Skill(_ec)); if (_n > 0) npc._jobT = now + _n * 1000 / t1295S(npc); } catch (e) {} }
     //      한 그루의 목재 낱개 = 단위(환산식 0). 배율(숙련·도구)은 econ 이 남겨 둔 `_t172mul` 그대로(T172 규약).
     const _units = +(((_lifeLootWood(_peek[0]) || 0) * _mul).toFixed(6));
     if (_units > 0) {
@@ -24976,6 +25024,19 @@ function _villageNear(vid, px, py) {
   const d = Math.hypot(a.x - px, a.y - py);
   if (d > EV_BRIEF_PX) return { err: '마을 한가운데에서 너무 멉니다.' };
   return { vil };
+}
+
+// ★[T1604] 몸이 선 자리에서 가장 가까운 마을을 근접 정본(`_villageNear`)에 묻는다 — 목록 사본(clientPayload)에 기대지 않는다.
+//   `/인출` 등 채팅 명령이 요청 순간 부른다. 못 미치면 `{err}`(같은 문장), 닿으면 `{vil}`.
+function villageNearestGate(px, py) {
+  if (!state.ledger) return { err: '아직 장부가 없습니다.' };
+  let best = null, bd = Infinity;
+  if (state.byDbId) for (const vil of state.byDbId.values()) {
+    const a = villageAnchorPx(vil); const d = Math.hypot(a.x - px, a.y - py);
+    if (d < bd) { bd = d; best = vil; }
+  }
+  if (!best) return { err: '그런 마을이 없습니다.' };
+  return _villageNear(best.dbId | 0, px, py);
 }
 
 // ★촌장 브리핑 — **이 마을이 들은 것만**. 전 서버 브로드캐스트 금지(소식의 물리 전파 원칙).
@@ -26092,7 +26153,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   routeWorldSig,   // ★[T619 ②] 세계 서명(교역로 입력 내용 해시) — 하네스가 '다른 칸은 안 바꾼다'를 순수 함수로 잰다
   tickSliceMs: () => TICK_SLICE_MS,   // ★[T1] `/perf` 가 '지금 어떤 예산으로 도는가'를 그대로 말하게(대조군 판별)
   // Stage 4A — zone.js 소비: 농지 lazy 실물화 / welcome 영토 페이로드 / 레거시 디듀프 판정
-  farmTilesInRect, clientVillages, isLegacyVillageClaimed,
+  farmTilesInRect, clientVillages, isLegacyVillageClaimed, villageNearestGate,
   // ★[T146] 사냥 개체군 — 정본을 그대로 내준다(하네스·wildlife·zone 이 이것을 부른다 · 사본 0)
   T1408_HARV_AXIS, T1408_SEED_NEXT, t1408Stat: () => JSON.parse(JSON.stringify(_t1408Stat)), _t1408Probe: { next: (vil) => { _t1374Next(vil); return vil && vil.econ ? vil.econ._t1374Next : null; }, seed: (vil, id) => _t1408SeedNext(vil, id) }, T1331_BEAST_BODY, T1359_HUNT_BODY, T1393_HUNT_CHASE, t1393On: () => _t1393On(), T1388_FARMER_CELLS, T1388_FIELD_SHARE, t1388Target: (vil) => _t1388Target(vil, vil.econ), t1331Stat, _t1331Probe: { w: () => _t1331W, day: (vil, day) => _t1331DaySteps(vil, day), save: () => _t1331Save(), boot: () => _t1331Boot(), reset: () => { _t1331W = null; for (const k of Object.keys(_t1331Stat)) _t1331Stat[k] = typeof _t1331Stat[k] === 'number' ? 0 : ''; } },   // ★[T1331] 짐승 몸(하네스 `test-t1331-beast-body` · 탐침 · 내보내기만)
   gameRichAt, gameRichSize, huntKillAt, huntTake, huntTakeAt, huntHunters, huntVisLeft, _t158, huntDeforest, _t1195HuntIn, t1195Stat: () => JSON.parse(JSON.stringify(_t1195Stat)), t1416Foot, _t1416Deliver, T1416_CARRY_HOME, t1416Stat: () => JSON.parse(JSON.stringify(Object.assign({ on: T1416_CARRY_HOME }, _t1416Stat))),   // ★[T1416] 짐승 걸음 막는 집채 칸 · 사냥꾼 손 넣기 · 셈
@@ -26180,6 +26241,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     vbFootprint: (t, cx, cy) => _vbFootprint(t, cx, cy) },   // ★[T315] 발자국 정본(순수) — 간격 유도 ⓐ항이 발자국을 덮나 하네스가 직접 본다
   LAND_SCAN_R,   // ★[T135] 부존 스캔 반경 — 나무 층이 생활권 숲 셀 수를 유도할 때 읽는다(사본 0)
   __labProbe: {
+    _t1606Probe: { gain: (vil) => _t1606Gain(vil), need: (vil) => _t1606Need(vil), stat: _t1606Stat, get ON() { return T1606_CLEAR_SMOOTH; }, GLUT: T1606_GLUT_DAYS, get SHARE() { return T1388_FARMER_SHARE; } },   // ★[T1606] 하네스 — 그 함수를 그대로 부른다(사본 0)
     _t1560Probe: { vals: (vil, now, day) => _t1560Vals(vil, now, day), clear: (vil, now, day) => _t1560Clear(vil, now, day), stat: _t1560Stat, get ON() { return T1560_CLEAR_WHEN; }, get L_QW() { return L_QW; } },   // ★[T1560] 하네스 — 그 함수를 그대로 부른다(사본 0)
     // ★[T1468] 랩 땅 굽기 — 같은 규약(최소 주입구 하나 · 정본 고르기 함수를 그대로 부른다 · 굽기가 후보 · 점수 · 막힘 규칙을 다시 적으면 그게 사본이다)
     _t1468Probe: { use: (o) => { const k = { ta: state.ta, villages: state.villages }; if (o) { if ('ta' in o) state.ta = o.ta; if ('villages' in o) state.villages = o.villages; } return k; },
@@ -26236,6 +26298,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     _t717Probe: { deliver: (vil, npc) => _t325Deliver(vil, npc), put: (vil, u) => _t717PackPut(vil, u), packIn: (vil) => _t717PackIn(vil), newWood: (p) => _t717NewWood(p),
       handsIn: (vil) => _lifeHandsIn(vil), daily: (vil) => _lifeDaily(vil), get ON() { return T717_WOOD_HAND; } },
     // ★[T733] 벤 그루의 잔가지 · 도토리 · 채집 손 셈 — 같은 규약(최소 주입구 하나 · 정본 함수를 그대로 부른다 · 하네스가 넣는 규칙을 다시 적으면 그게 사본이다)
+    _t1616Probe: { band: (vil) => _t1616Band(vil), skill: (ec) => _t1616Skill(ec) },   // ★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비(하네스 — 정본 함수를 그대로 부른다)
     _t733Probe: { keys: () => _T733_KEYS.slice(), handIn: (vil, npc) => _t733HandIn(vil, npc), lootIn: (vil, loot) => _t733LootIn(vil, loot),
       put: (vil, k, u) => _t733PackPut(vil, k, u), packIn: (vil) => _t733PackIn(vil), newForage: (p, u) => _t733NewForage(p, u),
       deliver: (vil, npc) => _t325Deliver(vil, npc), fdeliver: (vil, npc) => _t347Deliver(vil, npc), settle: (vil, npc, now, S) => _t720Settle(vil, npc, now, S),
