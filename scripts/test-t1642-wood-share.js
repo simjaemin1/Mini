@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 5   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿는다
 // === scripts/test-t1642-wood-share.js — T1642: 나무 일을 "필요한 만큼만 · 하루의 몫으로"(손잡이 `T1642_WOOD_SHARE` · `T1617_WOOD_DAY` 켬 안 · 끔 기본) ===
@@ -19,6 +19,10 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //      · 랩 표 51마을 하나씩(같은 need 에 일손 ↑) · 짧은 랩 판(시드 1020 × 400날 · 나무꾼 머릿수 0) ⑫ 다 벤 뒤 남은 그루 → 0 이면 일손 → 0(이어지게 · d 는 칸 끝)
 //   ⑬ 켬 = 나무꾼 머릿수 0(작은 v2 세계 200날 · 날마다) · 값 몫이 선다 ⑭ landBoost(land.wood)가 켬 하루 몫에 안 곱힌다 ⑮ T1650 블록 · v2 값 곡선도 번들 · 랩 두 벌에 같은 글자
 //   ⑯ 처음 흐름 0 인 두 마을 세계 — 한쪽(숲 0)이 나무가 모자라면 다른 쪽이 첫날부터 값 몫으로 베어 판다(닭과 달걀 0) ⑰ `T1650_WOOD_VALUE` 끔 · '0' · 모르는 값 = T1642 켬 종전 글자
+//   ★[T1665 나] 랩 숲이 서버와 같은 식으로 다시 자란다(서버 T341 `woodRegrowR` · `woodRegrowPerDay` 그 두 함수 · 손잡이 `T1650_WOOD_VALUE` 안):
+//   ⑱ 벤 만큼 숲이 줄고 서버 식대로 되살아난다(날마다 g = 독립 재계산 r·N·(1 − N/K) · r = 4(h ÷ w̄) ÷ K · 서 있는 그루 = S0 − 벤 누계 + Σg · 서버 줄 글자)
+//   ⑲ 지속 가능한 양(T341 MSY = 그날 수식 나무)으로 베면 숲 끝 거리가 멎는다(남은 그루 → K/2 · 끝 1000날 d 증가 < 처음 1000날의 5 %) ⑳ 끔(T1642 켬만) = 되살림 칸 안 적힘
+//   미끼 하나 더 — (마) 다시 자람을 끈 사본(r = 0) → ⑱ · ⑲ 빨강.
 //   미끼 둘 더 — (다) 켬인데 값 후보(`_ratCandsOf` 나무꾼 줄)가 자리 문을 건너뛰어 다시 나무꾼을 고르는 사본 → ⑬ 빨강 / (라) 값 몫 대신 나간 흐름 평균으로 되돌린 사본 → ⑨ · ⑯ 빨강.
 const fs = require('fs');
 const path = require('path');
@@ -35,7 +39,8 @@ const BAITS = {
 };
 BAITS.ljcand = { file: ECON_REL, from: "else if (slot('lumberjack')) candidates.push(", to: "else if (true) candidates.push(" };   // ★[T1650 (다)] 값 후보 길이 다시 나무꾼을(자리 문 건너뜀)
 BAITS.flowback = { file: ECON_REL, from: 'Sstar = t1650Target((S) => Math.max(0.05, Math.min(200, PF.at(S) || 1)), alt / per, PF.hi);', to: 'Sstar = Math.max(0, v._t1650Flow || 0) * R.days;' };   // ★[T1650 덧붙임 (라)] 값 몫 대신 나간 흐름 평균(옛 T1650 — 흐름을 적는 자리가 없으니 0 에 갇힌다)
-const BAIT_NAMES = { ljcand: ['⑬ 켬 = 나무꾼 머릿수 0'], flowback: ['⑨ 나무 값 ↑ → 일손 ↑', '⑯ 처음 흐름 0 인 두 마을'], leak: ['⑦ 끔 = 종전 바이트(T1617 켬'], floor: ['④ 왕복 수가 정수를 넘는 자리', '④ 하루 몫 = 독립 재계산'] };
+BAITS.noregrow = { file: ECON_REL, from: 'const r = woodRegrowR({ _woodOutLast: h }, e.S0, wBar);', to: 'const r = 0;' };   // ★[T1665 (마)] 랩 숲 다시 자람을 끔
+const BAIT_NAMES = { noregrow: ['⑱ 벤 만큼 숲이 줄고 서버 식대로', '⑲ 지속 가능한 양으로 베면 숲 끝 거리가 멎는다'], ljcand: ['⑬ 켬 = 나무꾼 머릿수 0'], flowback: ['⑨ 나무 값 ↑ → 일손 ↑', '⑯ 처음 흐름 0 인 두 마을'], leak: ['⑦ 끔 = 종전 바이트(T1617 켬'], floor: ['④ 왕복 수가 정수를 넘는 자리', '④ 하루 몫 = 독립 재계산'] };
 
 // ───────────────────────────────── 아이 — 손잡이 값마다 새 프로세스 · 한 줄 JSON ─────────────────────────────────
 if (process.argv.includes('--worker')) {
@@ -152,6 +157,15 @@ if (process.argv.includes('--worker')) {
         for (let i = 0; i <= 200; i++) { const v = mk(20, 0, A0, 100); delete v._t1642Stand; v.name = name; v._t1642CutCum = e.S0 - k + k * i / 200; v._t1642WantY = 1; E.t1642Plan(v, 10); fine.push([v._t1642CutCum, v._t1642D, v._t1642L, v._t1650Stand]); }
         (out.vilFine || (out.vilFine = {}))[name] = fine;
       }
+    }
+    {   // ★[T1665 ⑱ ~ ⑳] 랩 숲 다시 자람 — 표 마을 셋 · 날마다 그루 S0/2000 씩 6000날(켬) · 끔은 100날 벤 뒤 칸이 안 적히는가
+      const Tb = E.t1642Table(), Tr = E.t1617Trees(), names = Object.keys((Tb && Tb.villages) || {}).filter((n) => Tb.villages[n].S0 > 200).slice(0, 3);
+      if (out.knob50) out.regrow = names.map((name) => {
+        const e = Tb.villages[name], v = { name }, hU = (e.S0 / 2000) * Tr.Em / Tr.U, rows = [];
+        for (let d = 0; d < 6000; d++) { const N0 = E.t1665Standing(v); v._t1642L = 1; v._t1642Per = hU; E.t1642CutDay(v, hU); rows.push([d, N0, v._t1665G, E.t1642Dist(v, 1), v._t1642CutCum, v._t1665Back, E.t1650StandUnits(v) * Tr.U / Tr.Em]); }
+        return { name, S0: e.S0, wBar: Tr.Em / Tr.U, hU, rows };
+      });
+      else if (names.length && out.knob) { const v = { name: names[0] }; for (let d = 0; d < 100; d++) { v._t1642L = 1; v._t1642Per = 1; E.t1642CutDay(v, 1); } out.regrowOff = { back: v._t1665Back === undefined ? 'none' : v._t1665Back, g: v._t1665G === undefined ? 'none' : v._t1665G, has: typeof E.t1665Regrow }; }
     }
     out.consts = { CAP_KG: E.T1642.CAP_KG, MOVE_PX_S: E.T1642.MOVE_PX_S, PX_PER_M: E.T1642.PX_PER_M, STUMP_Y: E.T1642.STUMP_Y };
   }
@@ -351,6 +365,34 @@ const A = {
     assert.strictEqual(o.v50zero.twin, o.on.twin, "'0'"); assert.strictEqual(o.v50junk.twin, o.on.twin, "'yes'"); assert.strictEqual(o.v50no42.twin, o.a1.twin, 'T1642 끔');
     assert.notStrictEqual(o.v50.twin, o.on.twin, '켬은 달라야 한다');
   },
+  '⑱ 벤 만큼 숲이 줄고 서버 식대로 되살아난다(g = r·N·(1 − N/K) · r = 4(h ÷ w̄) ÷ K 독립 재계산 · 서버 줄 글자)': (o, P) => {
+    const SV = fs.readFileSync(path.join(ROOT, 'server/villages.js'), 'utf8');
+    for (const t of ['_lifeEcon().woodRegrowR(vil.econ, _S.K | 0, _S.wBar || 0)', '_lifeEcon().woodRegrowPerDay(_S.N | 0, _S.K | 0, _r)', 'const key = vil._t341Cut.shift();']) assert(SV.indexOf(t) >= 0, `서버 줄이 바뀌었다: ${t}`);
+    const fa = P.econSrc.indexOf('function t1665Regrow'), body = P.econSrc.slice(fa, P.econSrc.indexOf('\n}\n', fa));
+    assert(fa > 0 && /woodRegrowR\(/.test(body) && /woodRegrowPerDay\(/.test(body), '랩이 서버의 두 함수를 부른다');
+    assert(o.v50.regrow && o.v50.regrow.length === 3, '판 없음');
+    for (const R of o.v50.regrow) {
+      const K = R.S0, r = 4 * (R.hU / R.wBar) / K; let sumG = 0, n = 0;
+      for (const [d, N0, g, , cut, back, stand] of R.rows) {
+        let G = N0 > 0 && N0 < K ? r * N0 * (1 - N0 / K) : 0; if (N0 + G > K) G = K - N0; G = Math.min(G, Math.max(0, cut - (back - g)));
+        assert(close(g, G, 1e-9), `${R.name} ${d}날 g ${g} ↔ 독립 ${G}`); sumG += g; n++;
+        assert(close(stand, Math.max(0, K - cut + back), 1e-9), `${R.name} ${d}날 서 있는 그루 ${stand} ↔ S0 − 벤 + Σg ${K - cut + back}`);
+      }
+      const last = R.rows[R.rows.length - 1];
+      assert(close(last[5], sumG, 1e-9) && sumG > 0.3 * K, `${R.name} 되살린 그루 ${sumG}`);
+      assert(R.rows[999][6] < K * 0.9, `${R.name} 벤 만큼 준다(${R.rows[999][6]} / ${K})`);
+    }
+  },
+  '⑲ 지속 가능한 양으로 베면 숲 끝 거리가 멎는다(남은 그루 → K/2 · 끝 1000날 d 증가 < 처음 1000날의 5 %)': (o) => {
+    for (const R of o.v50.regrow) {
+      const d = (i) => R.rows[i][3], first = d(999) - d(0), late = d(5999) - d(4999), end = R.rows[5999][6];
+      assert(first > 0, `${R.name} 처음엔 멀어진다`); assert(late >= 0 && late < 0.05 * first, `${R.name} 끝 1000날 d +${late} ↔ 처음 +${first}`);
+      assert(end > 0.49 * R.S0 && end < 0.6 * R.S0, `${R.name} 남은 그루 ${end} / ${R.S0}(→ K/2)`);
+    }
+  },
+  '⑳ 끔(T1642 켬 · T1650 끔) = 되살림 칸 안 적힘': (o) => {
+    assert(o.on.regrowOff, '끔 판 없음'); assert.strictEqual(o.on.regrowOff.back, 'none'); assert.strictEqual(o.on.regrowOff.g, 'none'); assert(!o.v50.regrowOff, '켬엔 끔 판 아님');
+  },
   '⑦ 번들 · 랩 두 벌 = 장부와 같은 글자(T1642 블록)': (o, P) => {
     const a = P.econSrc.indexOf('const T1642_WOOD_SHARE'), e = P.econSrc.indexOf('}\n', P.econSrc.indexOf('function t1642CutDay')) + 2;
     assert(a > 0 && e > a, '블록 표지'); const block = P.econSrc.slice(a, e);
@@ -379,7 +421,7 @@ assert(Object.values(real.o).every((x) => x), '열 판이 다 돈다: ' + real.r
 const redReal = evaluate(real.o);
 for (const name of Object.keys(A)) { const r = redReal.find((x) => x[0] === name); if (r) { fail++; console.log('  ✗ ' + name + ' — ' + r[1]); } else { pass++; console.log('  ✓ ' + name); } }
 
-console.log('\n⑧ 미끼 넷 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
+console.log('\n⑧ 미끼 다섯 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
 const judge = (bait) => {
   const g = gather(bait); g.o.lab = real.o.lab; const sites = g.runs.every((r) => /T1642_BAIT_SITES=1/.test(r.stderr));
   const red = Object.values(g.o).every((x) => x) && g.o.on.has ? evaluate(g.o).map((x) => x[0]) : ['(판 죽음: ' + g.runs.map((r) => r.status + ':' + r.stderr.slice(-200)).join(' | ') + ')'];
@@ -387,10 +429,11 @@ const judge = (bait) => {
   return { sites, red, want, hit: sites && want.every((w) => red.some((n) => n.startsWith(w))) };
 };
 const ok = (c, msg) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg); } };
-const J1 = judge('leak'), J2 = judge('floor'), J3 = judge('ljcand'), J4 = judge('flowback');
+const J1 = judge('leak'), J2 = judge('floor'), J3 = judge('ljcand'), J4 = judge('flowback'), J5 = judge('noregrow');
 ok(J1.hit, '미끼 (가) 끔이 샘(손잡이 없으면 켬) — 바꾼 자리 ' + (J1.sites ? 1 : '?') + ' · 빨강 ' + J1.red.length + '줄 · 포함: ' + J1.want.join(' · ') + ' · 빨강: ' + J1.red.join(' / '));
 ok(J2.hit, '미끼 (나) 왕복에 floor 를 되살림 — 바꾼 자리 ' + (J2.sites ? 1 : '?') + ' · 빨강 ' + J2.red.length + '줄 · 포함: ' + J2.want.join(' · ') + ' · 빨강: ' + J2.red.join(' / '));
 ok(J3.hit, '미끼 (다) 켬인데 값 후보 나무꾼 줄이 자리 문을 건너뜀 — 바꾼 자리 ' + (J3.sites ? 1 : '?') + ' · 빨강 ' + J3.red.length + '줄 · 포함: ' + J3.want.join(' · ') + ' · 빨강: ' + J3.red.join(' / '));
 ok(J4.hit, '미끼 (라) 값 몫 대신 나간 흐름 평균으로 되돌림 — 바꾼 자리 ' + (J4.sites ? 1 : '?') + ' · 빨강 ' + J4.red.length + '줄 · 포함: ' + J4.want.join(' · ') + ' · 빨강: ' + J4.red.join(' / '));
+ok(J5.hit, '미끼 (마) 랩 숲 다시 자람을 끔(r = 0) — 바꾼 자리 ' + (J5.sites ? 1 : '?') + ' · 빨강 ' + J5.red.length + '줄 · 포함: ' + J5.want.join(' · ') + ' · 빨강: ' + J5.red.join(' / '));
 console.log(`\n=== T1642: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
