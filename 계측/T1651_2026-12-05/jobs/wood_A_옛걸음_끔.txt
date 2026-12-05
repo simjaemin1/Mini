@@ -1,0 +1,8 @@
+# T1651 나무꾼 몸 하루 — 걸음 ×0.6 · 끔(T1642 판 · T720 · T717 끔) · 1440 초
+d(m) | 벤 kg | 낮에 걸어 곳간 kg | 낮 뒤 걸어 곳간 kg | 경계 순간 kg | 손에 남은 kg | 손 최대 kg | 곳간 합 kg | 순간 몫 | 장부 kg(d) | 몸 ÷ 장부
+50 | 324 | 288 | 0 | 36 | 36 | 36 | 324 | 0.111 | 480 | 0.675
+500 | 36 | 36 | 0 | 0 | 0 | 36 | 36 | 0.000 | 48 | 0.750
+
+원자료
+{"d":50,"day":60,"cut":18,"felledKg":324,"hitsN":0,"lad":9,"handMaxKg":36,"handEndKg":36,"dayInKg":288,"duskKg":36,"dayWalkKg":288,"afterKg":0,"pathM":943.6,"moveMin":786.3,"labs":{"출근":440,"벌목":135,"운반":384,"저장":49,"귀가":5,"취침":427},"avgDist":52.1,"dmin":50.2,"dmax":54.1,"firstCut":41,"lastCut":962,"ladAt":[103,213,325,437,551,665,781,897,1008],"t1616":false}
+{"d":500,"day":60,"cut":2,"felledKg":36,"hitsN":0,"lad":1,"handMaxKg":36,"handEndKg":0,"dayInKg":36,"duskKg":0,"dayWalkKg":36,"afterKg":0,"pathM":1372.6,"moveMin":1143.8,"labs":{"출근":571,"벌목":15,"운반":416,"저장":6,"귀가":155,"취침":277},"avgDist":500,"dmin":500,"dmax":500,"firstCut":416,"lastCut":430,"ladAt":[853],"t1616":false}
