@@ -16415,6 +16415,14 @@ function _t325EconNpc(vil, npc) {
   for (let i = 0; i < e.npcs.length; i++) if (e.npcs[i].currentJob === 'lumberjack') { npc._t325Ei = i; return e.npcs[i]; }
   return null;
 }
+// ★★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비 — 식은 `server/fell-work.js`(플레이어 몸과 같은 함수). 손잡이 `T1616_FELL_WORK`(zone.js 가 읽는다 · 끔 = `state.deps.t1616HitsOf` 가 null = 이 두 함수를 아무도 안 부른다).
+//   띠 = econ 장부의 도구 순서(철 › 청동 › 석기 › 맨손 — `economy-sim.js` toolBoostShared)에서 곳간에 있는 가장 높은 것 · 곳간에 도구가 0 이면 'bare'(8 × 0.25/1.4 — 종전 몸은 도끼 없이도 벴다 · 장부 맨손 배수 비) — 회부.
+//   숙련비 = econ 나무꾼의 직업 숙련(`skills[JOBS.lumberjack.field]` · 만렙 10) ÷ 10 → 0~1.
+function _t1616Band(vil) { const st = (vil && vil.econ && vil.econ.storage) || {}; return (st.iron_tool > 0) ? 'iron' : (st.bronze_tool > 0) ? 'bronze' : (st.tool > 0) ? 'stone' : 'bare'; }
+function _t1616Skill(ec) {
+  let f = 'woodworking'; try { const j = _lifeEcon().JOBS; if (j && j.lumberjack && j.lumberjack.field) f = j.lumberjack.field; } catch (e) {}
+  return Math.max(0, Math.min(1, ((ec && ec.skills && ec.skills[f]) || 0) / 10));
+}
 // ★랩 JOBACT 대상 직업 = 현장(논밭·물·숲·산) 직업. 이 집합 밖은 랩 'villager' 버킷(회관 내부 앵커 + 역할 라벨).
 const LIFE_FIELD_JOBS = new Set(['farmer', 'fisher', 'hunter', 'lumberjack', 'miner', 'forager']);
 let _vgStuckN = 0;           // ★기타직 정체 가드 발동 누계(부팅 이후) — lifedbg가 노출
@@ -18260,6 +18268,20 @@ function _t398Box(v) {
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
   }
   return (v._t398Box = { n, x0, y0, x1, y1 });
+}
+// ★★[T1642 ㉯] 장부 마을의 숲 끝 — 마을 둘레(`_t398Cells` 고리 · T325 와 같은 셀) 서 있는 그루까지 거리(m = 셀)를 가까운 순으로 econ 에 적는다(`econ._t1642Stand`).
+//   econ `t1642Dist` 가 그날 벨 몫을 채우는 그루들의 평균을 낸다(벨수록 이어지게 멀어진다). 손잡이 `T1642_WOOD_SHARE`(T1617 켬 안) 끔 = 안 돈다.
+function _t1642StandScan(vil) {
+  if (!vil || !vil.econ || !state.deps || !state.deps.t325TreesAtCell) return;
+  const xy = _t398Cells(vil).xy, d = []; let rMax = 0;
+  for (let i = 0; i < xy.length; i += 2) {
+    const tx = xy[i], ty = xy[i + 1]; if (tx < 0 || ty < 0) continue;
+    const m = Math.hypot(tx - vil.ccx, ty - vil.ccy); if (m > rMax) rMax = m;
+    let a = null; try { a = state.deps.t325TreesAtCell(tx, ty); } catch (e) { a = null; }
+    if (a && a.length) for (let k = 0; k < a.length; k++) d.push(m);
+  }
+  d.sort((p, q) => p - q);
+  vil.econ._t1642Stand = { d, rMax };
 }
 function _t398Cells(vil, villages) {
   const R = T325_R;
@@ -23866,6 +23888,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   if (_bodyFirstOn('lumberjack') && _lifeEcon().T325_WOOD_ACT) {
     _t325Scan(vil, state.dayMs ? (T731_ON ? _ledgerDay(vil, _dayNow()) : gameDayOf(_dayNow())) : 0);
   } else _t1528As('batch', () => _lifeWoodDay(vil, _t449S, _t449T));
+  if (_lifeEcon().T1642_WOOD_SHARE) _t1642StandScan(vil);   // ★[T1642 ㉯] 장부 마을 숲 끝(끔 = 무동작)
   // ★★[T347 2026-09-22] **채집도 같은 하루다** — 나무꾼 절(위)과 **같은 순서**다:
   //     세고 → 손을 비우고(곳간) → 걸음이 허락한 만큼 따고 → 재생이 돈다.
   //   ⚠관측자 있는 갈래는 **이미 딴다**(zone 채집 실행부가 `lootOfResource` 를 손에 넣는다) —
@@ -24232,6 +24255,9 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     if (!_peek || !_peek.length) { npc._t325Site = null; return true; }   // 다 벴다 — 다음 결정 때 다른 셀로
     const _ec = _t325EconNpc(vil, npc);
     const _mul = (_ec && typeof _ec._t172mul === 'number' && _ec._t172mul > 0) ? _ec._t172mul : 1;
+    //   ★[T1616] 켬 = 이 그루에 들 타 수 N(굵기 ÷ 한 타 몫 — 플레이어 몸과 같은 함수) × 한 타(실 1초 = 게임 1분)가 이 스윙의 길이다(끔 = 위 6~10 실초 줄 그대로).
+    //     도끼 = 곳간 도구 순서 철 › 청동 › 석기 › 없음(종전 코드는 도끼를 아예 안 가정한다 → 맨손 띠 'bare') · 숙련 = 그 나무꾼의 woodworking 숙련 ÷ 10.
+    if (state.deps.t1616HitsOf) { try { const _n = state.deps.t1616HitsOf(_peek[0], _t1616Band(vil), _t1616Skill(_ec)); if (_n > 0) npc._jobT = now + _n * 1000 / t1295S(npc); } catch (e) {} }
     //      한 그루의 목재 낱개 = 단위(환산식 0). 배율(숙련·도구)은 econ 이 남겨 둔 `_t172mul` 그대로(T172 규약).
     const _units = +(((_lifeLootWood(_peek[0]) || 0) * _mul).toFixed(6));
     if (_units > 0) {
@@ -26296,6 +26322,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
     _t717Probe: { deliver: (vil, npc) => _t325Deliver(vil, npc), put: (vil, u) => _t717PackPut(vil, u), packIn: (vil) => _t717PackIn(vil), newWood: (p) => _t717NewWood(p),
       handsIn: (vil) => _lifeHandsIn(vil), daily: (vil) => _lifeDaily(vil), get ON() { return T717_WOOD_HAND; } },
     // ★[T733] 벤 그루의 잔가지 · 도토리 · 채집 손 셈 — 같은 규약(최소 주입구 하나 · 정본 함수를 그대로 부른다 · 하네스가 넣는 규칙을 다시 적으면 그게 사본이다)
+    _t1616Probe: { band: (vil) => _t1616Band(vil), skill: (ec) => _t1616Skill(ec) },   // ★[T1616] 나무꾼 몸의 도끼 띠 · 숙련비(하네스 — 정본 함수를 그대로 부른다)
     _t733Probe: { keys: () => _T733_KEYS.slice(), handIn: (vil, npc) => _t733HandIn(vil, npc), lootIn: (vil, loot) => _t733LootIn(vil, loot),
       put: (vil, k, u) => _t733PackPut(vil, k, u), packIn: (vil) => _t733PackIn(vil), newForage: (p, u) => _t733NewForage(p, u),
       deliver: (vil, npc) => _t325Deliver(vil, npc), fdeliver: (vil, npc) => _t347Deliver(vil, npc), settle: (vil, npc, now, S) => _t720Settle(vil, npc, now, S),

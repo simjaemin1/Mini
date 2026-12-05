@@ -49,7 +49,7 @@ ok(on.offA === true && on.offU === false && on.offC === true && onNoAct.offA ===
   ok(/const fuelNeed = _homeN \* _firewoodPC\(\) \* \(1 \+ FUEL_COLD_W/.test(S) && /if \(T1135_FUEL_EQ\) v\._t1135Need = fuelNeed;/.test(S), '② 틱이 그날 `fuelNeed` 를 남긴다(1인 수요 = `_firewoodPC()`)');
   const SC = S.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');   // 주석 뺀 판(부름만 센다)
   const uses = (SC.match(/\bFIREWOOD_PC\b(?!_SRC)/g) || []).length, fn = (SC.match(/_firewoodPC\(\)/g) || []).length;
-  ok(fn === 7 && /const need = N \* _firewoodPC\(\) \* \(H \+ FUEL_COLD_W \* \(A\.cs \|\| 0\)\);/.test(S) && /const _firewoodPC = \(\) => \(T1135_FUEL_EQ \? FIREWOOD_PC_SRC : FIREWOOD_PC\);/.test(S), '④ 1인 땔감을 읽는 자리가 한 함수(`_firewoodPC` — 주석 뺀 부름: T1135 네 줄 다섯 + ★[T1148] 추위 빚 하나 + ★[T1518] 땔감 몫 값의 1인 몫 `t1518FuelPC` 하나)', `함수 ${fn} · 상수 글자 ${uses}`);
+  ok(fn === 8 && /const need = N \* _firewoodPC\(\) \* \(H \+ FUEL_COLD_W \* \(A\.cs \|\| 0\)\);/.test(S) && /const fuel = N \* _firewoodPC\(\) \* \(A\.H \+ FUEL_COLD_W \* \(A\.cs \|\| 0\)\) \+ sm \* SMELT_FUEL_PER \* A\.H;/.test(S) && /const _firewoodPC = \(\) => \(T1135_FUEL_EQ \? FIREWOOD_PC_SRC : FIREWOOD_PC\);/.test(S), '④ 1인 땔감을 읽는 자리가 한 함수(`_firewoodPC` — 주석 뺀 부름: T1135 네 줄 다섯 + ★[T1148] 추위 빚 하나 + ★[T1518] 땔감 몫 값의 1인 몫 `t1518FuelPC` 하나 + ★[T1642] 몫 일 지평 땔감 `t1642Plan` 하나 — 상수 글자 `FIREWOOD_PC` 2 는 선언 · `_firewoodPC` 정의뿐)', `함수 ${fn} · 상수 글자 ${uses}`);
 }
 // ── ④ 고증 d ──
 {
@@ -75,7 +75,7 @@ ok(on.offA === true && on.offU === false && on.offC === true && onNoAct.offA ===
   ok(i0 > 0 && i1 > i0 && i2 > i1, '⑥ 전리품 배수 절이 전리품 정본 바로 앞에 있다');
   //   정본의 나무 · 어린나무 · 바위 갈래를 **그 글자 그대로** 떼어 돌린다(도토리 해시만 막대 — 이 검사는 단을 본다)
   const snip = Z.slice(i0, i2) + '  return null;\n}\n';
-  const run = (env) => sub(env, `const Weights=require('./server/weights');const _gidHash=()=>1;const ACORN_BYPRODUCT=0;
+  const run = (env) => sub(env, `const Weights=require('./server/weights');const _gidHash=()=>1;const ACORN_BYPRODUCT=0;const T1616_FELL_WORK=false;
 ${snip.replace(/require\('\.\/chunk'\)/g, "require('./server/chunk')")}
 const C=require('./server/chunk');console.log(JSON.stringify({F:_t1135W(),want:67.9*1000/10000/(C.forestTreesPerCellMean(32)*6.42*Weights.kgOf('wood')),t8:lootOfResource({type:'tree',r:8,x:0,y:0}),t20:lootOfResource({type:'tree',r:20,x:0,y:0}),s4:lootOfResource({type:'sapling',r:4}),rock:lootOfResource({type:'rock'})}));`);
   const a = run({}), b = run({ T1135_FUEL_EQ: '1' });
