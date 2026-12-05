@@ -1,7 +1,7 @@
 {
  "_": "model_render.py 산물 — 손편집 금지. 규약은 그 파일이 정본(사람 시트 char_meta.json 과 같은 문법).",
- "anchorX": 43.5,
- "anchorY": 56.497,
+ "anchorX": 36.5,
+ "anchorY": 55.473,
  "clips": {
   "die": {
    "durS": 1.2,
@@ -125,34 +125,34 @@
   },
   "run": {
    "cycle": {
-    "k": 3,
-    "periodS": 0.3444,
-    "seamCm": 8.24
+    "k": 4,
+    "periodS": 0.7167,
+    "seamCm": 3.12
    },
-   "durS": 0.3444,
-   "fps": 17.419,
-   "frames": 6,
+   "durS": 0.7167,
+   "fps": 5.581,
+   "frames": 4,
    "loop": true,
    "slipCm": {
-    "f_hoof.L": 0.62,
-    "f_hoof.R": 18.76,
-    "r_hoof.L": 12.37,
-    "r_hoof.R": 3.06
+    "f_hoof.L": 0.06,
+    "f_hoof.R": 3.95,
+    "r_hoof.L": 4.49,
+    "r_hoof.R": 1.53
    },
-   "speedMps": 5.4857,
+   "speedMps": 1.7941,
    "srcS": [
     [
-     0.7933,
-     1.1377
+     0.9278,
+     1.6444
     ]
    ],
    "stanceS": {
-    "f_hoof.L": 0.1253,
-    "f_hoof.R": 0.1044,
-    "r_hoof.L": 0.0835,
-    "r_hoof.R": 0.1148
+    "f_hoof.L": 0.3428,
+    "f_hoof.R": 0.3428,
+    "r_hoof.L": 0.27,
+    "r_hoof.R": 0.3116
    },
-   "strideM": 1.8895
+   "strideM": 1.2858
   },
   "walk": {
    "cycle": {
@@ -188,8 +188,8 @@
  },
  "dirOrder": "d = round(atan2(fy,fx)/(PI/4)) mod 8 — 월드 방향. d=0 은 +x(동).",
  "dirs": 8,
- "frameH": 75,
- "frameW": 87,
+ "frameH": 74,
+ "frameW": 73,
  "heightM": 1.3779,
  "layers": [
   "body"
@@ -210,50 +210,50 @@
   "body_die": {
    "clip": "die",
    "cols": 6,
-   "h": 600,
+   "h": 592,
    "layer": "body",
    "rows": 8,
-   "w": 522
+   "w": 438
   },
   "body_eat": {
    "clip": "eat",
    "cols": 4,
-   "h": 600,
+   "h": 592,
    "layer": "body",
    "rows": 8,
-   "w": 348
+   "w": 292
   },
   "body_idle": {
    "clip": "idle",
    "cols": 4,
-   "h": 600,
+   "h": 592,
    "layer": "body",
    "rows": 8,
-   "w": 348
+   "w": 292
   },
   "body_lie": {
    "clip": "lie",
    "cols": 1,
-   "h": 600,
+   "h": 592,
    "layer": "body",
    "rows": 8,
-   "w": 87
+   "w": 73
   },
   "body_run": {
    "clip": "run",
-   "cols": 6,
-   "h": 600,
+   "cols": 4,
+   "h": 592,
    "layer": "body",
    "rows": 8,
-   "w": 522
+   "w": 292
   },
   "body_walk": {
    "clip": "walk",
    "cols": 8,
-   "h": 600,
+   "h": 592,
    "layer": "body",
    "rows": 8,
-   "w": 696
+   "w": 584
   }
  },
  "source": {
@@ -261,7 +261,7 @@
    "eat": "eat|deer_stand.glb",
    "idle": "idle|deer_stand.glb",
    "lie": "lie|deer_death_horse.glb",
-   "run": "run|deer_gallop.glb",
+   "run": "run|deer_trot.glb",
    "walk": "walk|deer_walk.glb"
   },
   "anims": {
@@ -306,12 +306,12 @@
     ]
    },
    "run": {
-    "bytes": 9658608,
-    "file": "deer_gallop.glb",
-    "md5": "3a3202f539c2dbae92eb92fccc41748c",
+    "bytes": 9694720,
+    "file": "deer_trot.glb",
+    "md5": "1502eb68c27d4213a122e7ff061a613f",
     "restOffset": [
-     -0.01336,
-     -0.02193,
+     0.00459,
+     -0.00113,
      -0.0
     ]
    },
