@@ -1,0 +1,181 @@
+{
+ "note": "profiler run, days<=40, 1ms sampling, inflated; ms by function",
+ "agg": {
+  "caravan_sync": {
+   "jobs": 2792,
+   "ms": 779389,
+   "self": [
+    [
+     "post · node:inspector:118",
+     539715
+    ],
+    [
+     "warTreeCellBlocked · server/zone.js:6827",
+     4351
+    ],
+    [
+     "_mkHeap · sim/path-core.js:59",
+     3830
+    ],
+    [
+     "(garbage collector) · :0",
+     3092
+    ],
+    [
+     "_walkLineClear · server/villages.js:6198",
+     1896
+    ],
+    [
+     "_isPointInRiver · server/terrain.js:305",
+     1534
+    ],
+    [
+     "L · server/region-profiles.js:149",
+     1445
+    ],
+    [
+     "generateChunkResources · server/chunk.js:673",
+     1354
+    ],
+    [
+     "isWaterCellLocal · server/terrain.js:353",
+     1308
+    ],
+    [
+     "_walkCellBlocked · server/villages.js:6181",
+     1301
+    ]
+   ],
+   "incl": [
+    [
+     "_drainTickJobs · server/villages.js:15144",
+     576631
+    ],
+    [
+     "_t731Tick · server/villages.js:14523",
+     576631
+    ],
+    [
+     "onGameTick · server/villages.js:14342",
+     576631
+    ],
+    [
+     "(anon) · server/zone.js:20889",
+     576631
+    ],
+    [
+     "g · server/villages.js:14554",
+     36579
+    ],
+    [
+     "_caravanSyncOne · server/villages.js:26320",
+     36575
+    ],
+    [
+     "__o__caravanSyncOne · server/villages.js:7416",
+     36547
+    ],
+    [
+     "_walkFor · server/villages.js:6293",
+     35844
+    ],
+    [
+     "_walkResume · server/villages.js:6211",
+     35737
+    ],
+    [
+     "_walkCellBlocked · server/villages.js:6181",
+     21378
+    ]
+   ]
+  },
+  "events": {
+   "jobs": 80,
+   "ms": 28795,
+   "self": [
+    [
+     "post · node:inspector:118",
+     10112
+    ],
+    [
+     "canon · scripts/t740-side-hook.js:102",
+     2619
+    ],
+    [
+     "sideSnap · scripts/t740-side-hook.js:120",
+     1609
+    ],
+    [
+     "(garbage collector) · :0",
+     717
+    ],
+    [
+     "_targetV2 · sim/economy-sim-v2.js:879",
+     658
+    ],
+    [
+     "computeShadowPrices · sim/economy-sim-v2.js:995",
+     594
+    ],
+    [
+     "update · :0",
+     298
+    ],
+    [
+     "run · :0",
+     253
+    ],
+    [
+     "(anon) · scripts/t740-side-hook.js:110",
+     158
+    ],
+    [
+     "Hash · :0",
+     84
+    ]
+   ],
+   "incl": [
+    [
+     "_drainTickJobs · server/villages.js:15144",
+     17676
+    ],
+    [
+     "_t731Tick · server/villages.js:14523",
+     17676
+    ],
+    [
+     "onGameTick · server/villages.js:14342",
+     17676
+    ],
+    [
+     "(anon) · server/zone.js:20889",
+     17676
+    ],
+    [
+     "g · server/villages.js:14554",
+     7526
+    ],
+    [
+     "(anon) · server/villages.js:14633",
+     7342
+    ],
+    [
+     "_scanEventsDaily · server/villages.js:24838",
+     7341
+    ],
+    [
+     "__o__scanEventsSteps · server/villages.js:24839",
+     7341
+    ],
+    [
+     "pricesFresh · server/events.js:387",
+     1514
+    ],
+    [
+     "computeShadowPrices · sim/economy-sim-v2.js:995",
+     1487
+    ]
+   ]
+  }
+ }
+}

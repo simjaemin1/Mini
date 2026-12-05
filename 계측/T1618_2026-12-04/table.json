@@ -1,0 +1,217 @@
+[
+  {
+    "cap": 50,
+    "bodyDays": 3629,
+    "funnel": [
+      3629,
+      1991,
+      1814,
+      983,
+      983,
+      551,
+      551
+    ],
+    "percent": [
+      100,
+      54.864,
+      49.986,
+      27.087,
+      27.087,
+      15.183,
+      15.183
+    ],
+    "noSee": 831,
+    "why": {
+      "no_awake": 81,
+      "perception": 596,
+      "claimed_cause": 0,
+      "other": 55,
+      "other_no_brain": 99
+    },
+    "claimedConcurrentBodyDays": 25,
+    "nightConcurrentBodyDays": 537,
+    "corners": {
+      "singleHunterBodyDays": 175,
+      "noSiteBodyDays": 24,
+      "winterBodyDays": 0,
+      "firstOutNightSamples": 733,
+      "firstOutDaySamples": 1253,
+      "firstOutUnobserved": 1643
+    },
+    "cpu": {
+      "cap": 50,
+      "ticks": 186,
+      "huntUs": 169444806,
+      "maxUs": 2061636,
+      "matches": 1,
+      "sourceSha256": "341565d632eca6ddef49009b432623109f99ef814c697127d526a8d993c9bbd2",
+      "effectiveSha256": "341565d632eca6ddef49009b432623109f99ef814c697127d526a8d993c9bbd2",
+      "effectiveCap": 50,
+      "processCpuSec": 459.382356,
+      "finalProcessCpuUsage": {
+        "user": 453837657,
+        "system": 5544699
+      },
+      "huntCpuSec": 169.444806,
+      "huntShare": 0.3688535351584117,
+      "meanTickCpuMs": 910.9935806451614
+    },
+    "run": {
+      "code": 0,
+      "sec": "414.1",
+      "zone": "hanbando",
+      "seed": "1020",
+      "days": "25",
+      "env": "T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,VILLAGE_NPC_CAP=Infinity,VILLAGE_CARAVAN_MAX=60,T1499_VCLOCK_WALK=1"
+    },
+    "errors": {
+      "n": 0,
+      "first": []
+    },
+    "killPutMismatch": 0
+  },
+  {
+    "cap": 100,
+    "bodyDays": 3786,
+    "funnel": [
+      3786,
+      2015,
+      1800,
+      1320,
+      1320,
+      735,
+      735
+    ],
+    "percent": [
+      100,
+      53.222,
+      47.544,
+      34.865,
+      34.865,
+      19.414,
+      19.414
+    ],
+    "noSee": 480,
+    "why": {
+      "no_awake": 25,
+      "perception": 296,
+      "claimed_cause": 0,
+      "other": 40,
+      "other_no_brain": 119
+    },
+    "claimedConcurrentBodyDays": 24,
+    "nightConcurrentBodyDays": 238,
+    "corners": {
+      "singleHunterBodyDays": 194,
+      "noSiteBodyDays": 24,
+      "winterBodyDays": 0,
+      "firstOutNightSamples": 752,
+      "firstOutDaySamples": 1262,
+      "firstOutUnobserved": 1772
+    },
+    "cpu": {
+      "cap": 100,
+      "ticks": 186,
+      "huntUs": 282142688,
+      "maxUs": 4262630,
+      "matches": 1,
+      "sourceSha256": "341565d632eca6ddef49009b432623109f99ef814c697127d526a8d993c9bbd2",
+      "effectiveSha256": "b43e5c604b1288653a2fa09af3cd73cf0cde59695609535be4982973851c1d21",
+      "effectiveCap": 100,
+      "probeWindowCpuSec": 522.546761,
+      "finalProcessCpuUsage": {
+        "user": 513946228,
+        "system": 8663579
+      },
+      "processCpuSec": 522.609807,
+      "huntCpuSec": 282.142688,
+      "huntShare": 0.5398725477801836,
+      "meanTickCpuMs": 1516.896172043011
+    },
+    "run": {
+      "code": 0,
+      "sec": "469.4",
+      "zone": "hanbando",
+      "seed": "1020",
+      "days": "25",
+      "env": "T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,VILLAGE_NPC_CAP=Infinity,VILLAGE_CARAVAN_MAX=60,T1499_VCLOCK_WALK=1"
+    },
+    "errors": {
+      "n": 0,
+      "first": []
+    },
+    "killPutMismatch": 0
+  },
+  {
+    "cap": 200,
+    "bodyDays": 3755,
+    "funnel": [
+      3755,
+      1967,
+      1744,
+      1208,
+      1208,
+      708,
+      708
+    ],
+    "percent": [
+      100,
+      52.383,
+      46.445,
+      32.17,
+      32.17,
+      18.855,
+      18.855
+    ],
+    "noSee": 536,
+    "why": {
+      "no_awake": 63,
+      "perception": 297,
+      "claimed_cause": 0,
+      "other": 65,
+      "other_no_brain": 111
+    },
+    "claimedConcurrentBodyDays": 35,
+    "nightConcurrentBodyDays": 302,
+    "corners": {
+      "singleHunterBodyDays": 184,
+      "noSiteBodyDays": 24,
+      "winterBodyDays": 0,
+      "firstOutNightSamples": 730,
+      "firstOutDaySamples": 1234,
+      "firstOutUnobserved": 1791
+    },
+    "cpu": {
+      "cap": 200,
+      "ticks": 186,
+      "huntUs": 310437993,
+      "maxUs": 4780424,
+      "matches": 1,
+      "sourceSha256": "341565d632eca6ddef49009b432623109f99ef814c697127d526a8d993c9bbd2",
+      "effectiveSha256": "9e58d698dbeea762240988fe918a2ef8cc729233121003dbcdc7e0c26ccd33b4",
+      "effectiveCap": 200,
+      "probeWindowCpuSec": 563.921166,
+      "finalProcessCpuUsage": {
+        "user": 556279655,
+        "system": 7715562
+      },
+      "processCpuSec": 563.995217,
+      "huntCpuSec": 310.437993,
+      "huntShare": 0.550426641295435,
+      "meanTickCpuMs": 1669.0214677419356
+    },
+    "run": {
+      "code": 0,
+      "sec": "509.4",
+      "zone": "hanbando",
+      "seed": "1020",
+      "days": "25",
+      "env": "T1195_HUNT_REAL=1,T1331_BEAST_BODY=1,T1331_BEAST_SCALE=5000,T1393_HUNT_CHASE=1,T1316_BODY_CLOCK=1,T1316_SUBSTEP=1,T1326_HUNT_CLOCK=1,T1351_MINE_CLOCK=1,VILLAGE_NPC_CAP=Infinity,VILLAGE_CARAVAN_MAX=60,T1499_VCLOCK_WALK=1"
+    },
+    "errors": {
+      "n": 0,
+      "first": []
+    },
+    "killPutMismatch": 0
+  }
+]

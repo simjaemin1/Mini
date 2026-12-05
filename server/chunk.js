@@ -19,7 +19,7 @@ const CHUNK_SIZE = 1024;
 //   건물은 움직이지 않는다(아래 "이동 안 함" — 자리는 넣을 때 정해지고 옮기려면 빼고 다시 넣는다) ⇒ 활성 집합이 같고 이 판이 같으면 훑은 답 = 지난 답.
 //   쓰는 곳이 어디든(이 파일 `insertBuilding` · `removeBuilding` · villages.js 직접 지움) 지도의 쓰기 문 하나가 센다 — 부르는 자리를 세지 않는다.
 //   끔 = 맨 Map(종전 바이트). verify(`4v`)는 존이 틱마다 종전 훑기로 다시 셈해 견준다(어긋남 = zvbad 'bld').
-const _BV_ON = /^[4-9]v?$/.test((typeof process !== 'undefined' && process.env && process.env.T1498_AWAKE || '').trim());
+const _BV_ON = /^[4-9]v?$/.test(require('./awake-raw'));
 let _bver = 1;
 class BMap extends Map {
   set(k, v) { _bver++; return super.set(k, v); }

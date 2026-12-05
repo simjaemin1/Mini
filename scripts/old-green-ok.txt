@@ -11,3 +11,5 @@ test-t1401-walk-map.js | 지도 감사 자(`audit-reachability`)를 잰다 — �
 test-t1395-lab-diff.js | 랩 ↔ 서버 맞대는 자(`lib-lab-diff` · `lab-wiring-check`)를 잰다 — 제품 0줄 카드라 옛 제품 위에서도 초록(자를 옛 판으로 되돌리면 빨강 1/1 — 보고 T1395 §5) · T1395 회부 ③ · PM land1087
 test-t1471-map-gate.js | 지도 고침 문 — 이 가지의 지도 ↔ 갈라진 main 판의 지도를 견준다(지도가 안 바뀌면 셈 없이 통과) · 제품 줄을 쥐지 않아 옛 제품 위에서도 초록(미끼는 제 안의 T1296 커밋 둘) · T1471 덧붙임 셋 · PM land1098
 test-road-day-off.js | 끔 팔(T1529_WELCOME_BOX='0' — 예전 글자 그대로)을 재는 하네스라 옛 제품 위에서도 초록 · T1553 · PM land1103
+test-t1163-welcome-sig.js | 끔 팔(T1529_WELCOME_BOX='0' 을 박음 — 종전 서명 그대로)만 재는 하네스라 옛 제품 위에서도 초록 · T1609 회부 4 · PM 12-05
+e2e-t1163-welcome-sig.js | 위와 같다(끔 팔 화면 판) · T1609 회부 4 · PM 12-05

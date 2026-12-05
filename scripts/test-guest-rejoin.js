@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
+// @bait 2   ← [T1579] 느린 저장 판의 미끼 둘(미끼 판정 줄 2개 · 바꾼 자리 각 1)
 // @regress-alone   ← [T1288] 러너 -j 판에서 맨 먼저 혼자 돈다(다른 하네스를 안 띄운다) · 끊고 곧바로 다시 든 몸 자리(미저장 걸음)를 본다 — 판 A·B -j4 둘 다 ✗(254px) · 홀로 · CPU 꽉 찬 부하 · 남의 존 3020 곁에서는 초록 → 나란히 판의 저장 경합으로 본다(부하에서만 빨간 갈래 = T1339 쪽 회부)
 // === scripts/test-guest-rejoin.js — 게스트 재접속이 몸을 잃는가 (B-6) ============
 //
@@ -104,8 +105,8 @@ async function waitUp(p, url, tries = 300) {
 }
 
 // ── 세션 하나 = 소켓 하나. 내가 여는 시점을 완전히 통제한다 ────────────────────
-function openSession(token) {
-  const url = `ws://localhost:${ZPORT}` + (token ? `?guest_token=${encodeURIComponent(token)}` : '');
+function openSession(token, port) {
+  const url = `ws://localhost:${port || ZPORT}` + (token ? `?guest_token=${encodeURIComponent(token)}` : '');
   const s = {
     ws: new WS(url), token: token || null, pid: null, playerId: null, guestToken: null,
     pos: null, inv: null, kicked: null, ticks: 0, welcomed: false,
@@ -148,6 +149,99 @@ async function waitWelcome(s, ms = 15000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) { if (s.welcomed && s.pos) return true; await sleep(100); }
   return false;
+}
+
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// ★★[T1579] 느린 저장 판 — **끊긴 몸의 저장이 central 에 닿기 전에** 같은 토큰이 다시 붙는다(위 ★② 가 서버가 바쁜 날에만 빨갛던 그 순서를 *일부러* 만든다).
+//   왜: ★② 는 조용한 상자에서 늘 초록이었고 CPU 를 바쁘게 하면 20판 중 1·4·6 번 빨강(고리 1·2·3)이었다 — 같은 순서가 우연히 나왔을 때만. 빨간 판의 차례(서버 로그):
+//       끊김 `close(A)`(저장 보냄) → 새 접속의 행 읽기(낡은 자리) → 중복 검사에 A 가 이미 없다(승계 안 걸림) → 저장 착지 — 저장이 읽기보다 2~3 ms 늦었다.
+//     제품이 옛 저장 위에서 새 몸을 세운 것이지 하네스가 덜 기다린 것이 아니다(하네스는 닫자마자 열도록 짠 것이 **클라의 실제 순서**다).
+//   어떻게: zone ↔ central 사이에 **저장(POST /player)만 붙드는 얇은 중계**를 끼운다(새 접속의 행 읽기 `POST /guest` 가 끝나면 푼다 — 늦춤을 ms 로 박으면 부하가 큰 날 저장이 먼저 닿아 미끼가 초록이 됐다: 20판 중 1판)(새 손잡이 0 · 제품 무변). 끊김 처리가 **끝났다는 서버 줄**(`- 이름 (pid) total=`)을 본 뒤에야
+//     두 번째 소켓을 연다 — 그러면 "A 는 이미 메모리에 없고 저장은 아직 안 닿았다"가 날마다 그 순서다(붙듦도 풀림도 사건에 묶였다 · 박은 ms 0).
+//   미끼 둘(같은 판을 제품 사본에 돌린다 — 사본은 `server/` 안에 짓고 끝나면 지운다 · 바꾼 자리를 센다):
+//     ① 기다림을 뺀 사본(`await _own;` 한 줄만 뺌 = 행을 다시 읽되 저장을 안 기다린다 — 고침을 흉내만 낸 꼴) ② 고침의 핵(`if (_own) { … }` 덩이)을 되돌린 사본(= 고치기 전 제품)
+//     둘 다 ★②′ 가 빨강이어야 한다.
+const LB = require('./lib-bait');
+const http = require('http');
+const SRC_ZONE = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
+const _baitFiles = [];
+process.on('exit', () => { for (const f of _baitFiles) { try { fs.unlinkSync(f); } catch (e) {} } });
+function baitZone(name, built) {   // 사본을 server/ 안에 짓는다(상대 require 가 그대로 풀린다)
+  const f = `_bait_rejoin_${process.pid}_${name}.js`;
+  fs.writeFileSync(path.join(ROOT, 'server', f), built.src);
+  _baitFiles.push(path.join(ROOT, 'server', f));
+  return f;
+}
+async function slowSaveRun(key, zoneFile) {
+  const out = { pre: false, held: null, dB: Infinity, dSaved: Infinity, why: '' };
+  const base = require('./lib-port').ports(3, key);          // central · zone · 중계
+  const cP = base, zP = base + 1, pP = base + 2;
+  const cdb = `/tmp/gj-s-central-${process.pid}-${key}.db`, zdb = `/tmp/gj-s-zone-${process.pid}-${key}.db`;
+  for (const f of [cdb, zdb, cdb + '-wal', zdb + '-wal', cdb + '-shm', zdb + '-shm']) { try { fs.unlinkSync(f); } catch (e) {} }
+  const mine = [];
+  const kill = () => { for (const p of mine) { try { p.kill('SIGKILL'); } catch (e) {} } try { px.close(); } catch (e) {} };
+  // 저장만 붙드는 중계 — 붙듦은 무장하기 전에는 없다. 붙든 저장은 **새 접속의 다시 읽기(`GET /player/*`)가 끝난 사건**에 풀린다(고친 제품은 읽기 전에 저장을 기다리므로 `POST /guest` 뒤 안전망으로 푼다 — 사건이 순서를 정한다).
+  //   `landed` = 착지(응답이 돌아간) 저장 수.
+  const st = { hold: false, held: [], landed: 0, net: null };
+  const release = () => { st.hold = false; clearTimeout(st.net); const q = st.held; st.held = []; for (const g of q) g(); };
+  const px = http.createServer((rq, rs) => {
+    const chunks = [];
+    rq.on('data', (c) => chunks.push(c));
+    rq.on('end', () => {
+      const go = () => {
+        const u = http.request({ host: '127.0.0.1', port: cP, path: rq.url, method: rq.method, headers: rq.headers }, (r2) => {
+          rs.writeHead(r2.statusCode, r2.headers); r2.pipe(rs);
+          r2.on('end', () => {
+            if (rq.method === 'POST' && /^\/player\//.test(rq.url)) st.landed++;
+            if (st.hold && st.net && rq.method === 'GET' && /^\/player\//.test(rq.url)) release();   // 다시 읽기가 끝났다 — 이제 붙든 저장이 닿는다(저장을 안 기다린 사본은 여기서 낡은 행을 읽은 뒤다)
+            if (st.hold && rq.method === 'POST' && rq.url === '/guest' && !st.net) st.net = setTimeout(release, 1500);   // 안전망 — 저장을 기다리는 쪽(고친 제품)은 읽기를 못 하니 이 사건 뒤에 풀어 준다(늦어도 결과는 같다)
+          });
+        });
+        u.on('error', () => { try { rs.writeHead(502); rs.end(); } catch (e) {} });
+        u.end(Buffer.concat(chunks));
+      };
+      if (rq.method === 'POST' && /^\/player\//.test(rq.url) && st.hold) st.held.push(go); else go();
+    });
+  });
+  await new Promise((r) => px.listen(pP, '127.0.0.1', r));
+  const c = boot('central', 'central.js', { PORT: String(cP), DB_PATH: cdb, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' }); mine.push(c);
+  const _u = FB.waitUp(c, /central server up on/, { name: 'central' });
+  const z = boot('zone', zoneFile, {
+    PORT: String(zP), ZONE_ID: 'hanbando', DB_PATH: zdb, CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(pP), CENTRAL_URL: `http://localhost:${pP}`,
+    ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', E2E_GIVE: '1',
+  }); mine.push(z);
+  let closeLogged = null;   // 끊김 처리가 끝났다는 서버 줄 — 하네스가 기다리는 사건
+  z.stdout.on('data', (b) => { if (closeLogged && /\] - .*total=\d+/.test(String(b))) { closeLogged(); closeLogged = null; } });
+  if (!(await _u).ok || !(await waitUp(z, `http://localhost:${zP}/health`))) { out.why = '기동 실패'; kill(); return out; }
+  const until = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await sleep(50); } return false; };
+  const saved = async (id) => { try { const r = await fetch(`http://localhost:${cP}/player/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(5000) }); const j = await r.json(); const p = j.player || j; return typeof p.last_x === 'number' ? { x: p.last_x, y: p.last_y } : null; } catch (e) { return null; } };
+  const A = openSession(null, zP); await A.ready;
+  if (!(await waitWelcome(A))) { out.why = 'A welcome 없음'; kill(); return out; }
+  const n0 = st.landed;
+  A.send({ type: '__e2e_give', items: { berry: 41 } });
+  await until(() => (A.inv || {}).berry === 41 && st.landed > n0);   // 물건이 오고 그 저장이 central 에 닿았다(사건)
+  const sb = await saved(A.playerId);
+  st.hold = true;                                           // 이제부터 저장은 붙든다 — 걷는 동안의 주기 저장이 central 행을 앞서 새로 쓰지 않게(저장 좌표 = 걷기 전 자리로 고정, 입력)
+  let moved = { ...A.pos }, drift = 0;
+  for (let round = 0; round < 6 && sb; round++) {
+    await walk(A, 4, 1, 0.35);
+    moved = { ...A.pos }; drift = Math.hypot(moved.x - sb.x, moved.y - sb.y);
+    if (drift > 200) break;
+  }
+  out.pre = !!sb && drift > 200;   // 전제 — 미저장 드리프트가 있어야 이 판이 뜻이 있다
+  const token = A.guestToken;
+  const done = new Promise((r) => { closeLogged = r; });
+  A.close();
+  await Promise.race([done, sleep(10000)]);                 // 끊김 처리가 끝난 뒤에야 둘째 소켓(사건 — 시한은 안전망일 뿐)
+  const B = openSession(token, zP); await B.ready;
+  const w = await waitWelcome(B);
+  if (w) { out.dB = Math.hypot(B.pos.x - moved.x, B.pos.y - moved.y); out.dSaved = Math.hypot(B.pos.x - sb.x, B.pos.y - sb.y); }
+  out.held = out.dB < 64;
+  out.why = `걷던 자리와 ${Math.round(out.dB)}px · 낡은 저장 좌표와 ${Math.round(out.dSaved)}px`;
+  B.close(); release(); kill();
+  for (const f of [cdb, zdb, cdb + '-wal', zdb + '-wal', cdb + '-shm', zdb + '-shm']) { try { fs.unlinkSync(f); } catch (e) {} }
+  return out;
 }
 
 (async () => {
@@ -285,6 +379,19 @@ async function waitWelcome(s, ms = 15000) {
   const dE = E.pos ? Math.hypot(E.pos.x - spawn.x, E.pos.y - spawn.y) : Infinity;
   ok(dE < 64, '⑤ 새 사람은 **도착 지점**에서 시작한다(남의 몸을 물려받지 않는다)',
     `도착 지점과 ${Math.round(dE)}px`);
+
+  // ── ★②′ 느린 저장 판(T1579) — 끊긴 몸의 저장이 닿기 전에 다시 붙어도 걷던 자리에서 이어진다 + 미끼 둘 ───────
+  const S0 = await slowSaveRun(34100, 'zone.js');
+  ok(S0.pre, '★②′ 전제: 미저장 드리프트가 실제로 있다(늦춘 저장 판)');
+  ok(S0.held === true, '★②′ 위치 보존(느린 저장) — 끊긴 몸의 저장이 닿기 전에 다시 붙어도 걷던 자리에서 이어진다', S0.why);
+  const AW = 'await _own;\n';
+  const FX = /  if \(_own\) \{\n    await _own;\n    const _row = await central\.getPlayer\(acct\.player_id\);\n    if \(_row\) Object\.assign\(acct, _row\);\n  \}\n/;
+  const B1 = LB.swap(SRC_ZONE, AW, '');   // 미끼 ① 바꾼 자리 — 기다림 한 줄
+  const S1 = await slowSaveRun(34200, baitZone('nowait', B1));
+  ok(B1.n === 1 && S1.pre && S1.held === false, '★②′ 미끼 ① — 저장을 안 기다리고 다시 읽기만 하는 사본(`await _own` 뺌)은 ★②′ 가 빨강이다(자명 통과 0)', `바꾼 자리 ${B1.n} · ${S1.why}`);
+  const B2 = LB.swap(SRC_ZONE, FX, '');   // 미끼 ② 바꾼 자리 — 고침의 핵 덩이(= 고치기 전 제품)
+  const S2 = await slowSaveRun(34300, baitZone('revert', B2));
+  ok(B2.n === 1 && S2.pre && S2.held === false, '★②′ 미끼 ② — 고침의 핵을 되돌린 사본(= 고치기 전 제품)은 ★②′ 가 빨강이다(자명 통과 0)', `바꾼 자리 ${B2.n} · ${S2.why}`);
 
   D.close(); E.close();
   shutdown();

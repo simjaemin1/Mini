@@ -1,0 +1,54 @@
+# /var/tmp/t1590a/save/da0/ck/w.db
+bandit_state 1 d3f43efbc81d
+buildings 22273 d0a599139c8e
+claims 0 da39a3ee5e6b
+deed_chunks 0 da39a3ee5e6b
+deed_owners 1 0b79e6c20213
+fish_cells 0 da39a3ee5e6b
+harvested_seeds 11057 8dce5cee002c
+mined_cells 8 613e025f09bb
+mobs 449 4c627573b564
+onboarding 0 da39a3ee5e6b
+picked_seeds 0 da39a3ee5e6b
+resources 0 da39a3ee5e6b
+road_chunks 10632 7db5069254ac
+roads 0 da39a3ee5e6b
+save_queue 0 da39a3ee5e6b
+seed_hp 0 da39a3ee5e6b
+soil_cells 0 da39a3ee5e6b
+trade_routes 1275 35e131cd04d1
+village_bridges 0 da39a3ee5e6b
+village_buildings 342751 e77b1d9ee044
+village_chronicle 2206 040fd352cf80
+village_events 3324 dbcc3b2ef36e
+village_requests 130 4841362dd9bc
+villages 51 624ea9cead5f
+world_meta 2 617746cc4b87
+# /var/tmp/t1590a/save/da1/ck/w.db
+bandit_state 1 2f3c85607379
+buildings 22271 a9dc0f8e2428
+claims 0 da39a3ee5e6b
+deed_chunks 0 da39a3ee5e6b
+deed_owners 1 4cbcd91cc75d
+fish_cells 0 da39a3ee5e6b
+harvested_seeds 10960 dd3ee7e922b9
+mined_cells 11 f851ec2368e0
+mobs 449 693f5bf290af
+onboarding 0 da39a3ee5e6b
+picked_seeds 0 da39a3ee5e6b
+resources 0 da39a3ee5e6b
+road_chunks 10553 4145dddcddc3
+roads 0 da39a3ee5e6b
+save_queue 0 da39a3ee5e6b
+seed_hp 0 da39a3ee5e6b
+soil_cells 0 da39a3ee5e6b
+trade_routes 1275 9c1478983e50
+village_bridges 0 da39a3ee5e6b
+village_buildings 342044 eb3e66caca70
+village_chronicle 2134 1ec4b3cc2d9e
+village_events 3158 7497bfaf3d41
+village_requests 116 3494dd9f95e0
+villages 51 bf069fc79ded
+world_meta 2 1413a028ad05
+(node:10291) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

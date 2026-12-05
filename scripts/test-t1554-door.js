@@ -147,7 +147,7 @@ if (process.argv[2] === '--child') {
   const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1145_XY_COLS = BC.ON;
   const T1554_Z = mode === 'new' && T1498_AW1 && AW.LEVEL >= 3;   // ★[T1584] zone 의 지금 식과 같다 — `!T1145_XY_COLS` 는 뺐다(`bindMap` 이 PMap 문을 지난다 · T1554 회부 2)
   const ctx = { players, npcs, mobs: new Map(), SS, AW, BC, Quadtree, QuadtreeInc, process, console, Math, Object, Float64Array, Number, Infinity,
-    T1145_XY_COLS, T1554_W: mode === 'new' ? BC.DOOR : false, T1554_Z, T1554_ZV: T1554_Z && AW.VERIFY, T1584_B: false, T1584_BV: false, _CK: { bver: () => 1 }, T1498_AW2: T1498_AW1 && AW.LEVEL >= 2, T676_STAMP: true, T1322_PF: false, _t1322Touch: () => {},
+    T1145_XY_COLS, T1554_W: mode === 'new' ? BC.DOOR : false, T1554_Z, T1554_ZV: T1554_Z && AW.VERIFY, T1584_B: false, T1584_BV: false, T1599_Q: false, T1599_QV: false, _CK: { bver: () => 1 }, T1498_AW2: T1498_AW1 && AW.LEVEL >= 2, T676_STAMP: true, T1322_PF: false, _t1322Touch: () => {},
     COLL_TYPES: new Set(), chunkManager: { chunkSize: CS, keyOf: (cx, cy) => cx + '_' + cy, chunks: new Map() },
     isTerrainBlockedLocal: (x, y) => Math.floor(x / 10) % 13 === 5 && Math.floor(y / 10) % 3 === 0,
     isBlockedByWall: (x, y, ox, oy) => Math.floor(x / 25) === 17 && Math.floor(ox / 25) !== 17 };
@@ -321,7 +321,8 @@ const sameC = (A, B, c) => !!A && !!B && !A.err && !B.err && A.trace.length === 
 const firstDiff = (A, B, c) => { if (!A || !B || A.err || B.err) return '(판 없음)'; const i = A.trace.findIndex((row, k) => row[c] !== B.trace[k][c]); return i < 0 ? '' : `틱 ${i}`; };
 
 console.log('\n② 동적 — 종전 글자 ↔ 끔 ↔ 값 3 ↔ 값 3v ↔ (T1145 열 켬 + 3): 600 틱 · 틱마다 같다');
-const OLD = run({}, ZF, 'old'), OFF = run({}, ZF, 'new'), ON3 = run({ T1498_AWAKE: '3' }, ZF, 'new'), ON3V = run({ T1498_AWAKE: '3v' }, ZF, 'new'), XY = run({ T1498_AWAKE: '3', T1145_XY_COLS: '1' }, ZF, 'new');
+const OLD = run({ T1498_AWAKE: '0' }, ZF, 'old'), OFF = run({ T1498_AWAKE: '0' }, ZF, 'new'),   // ★[T1603] 켬 기본 3 — 끔은 '0'
+      ON3 = run({ T1498_AWAKE: '3' }, ZF, 'new'), ON3V = run({ T1498_AWAKE: '3v' }, ZF, 'new'), XY = run({ T1498_AWAKE: '3', T1145_XY_COLS: '1' }, ZF, 'new');
 ok(![OLD, OFF, ON3, ON3V, XY].some((x) => x.err), '[전제] 다섯 판이 돌았다', [OLD, OFF, ON3, ON3V, XY].map((x) => x.err || 'ok').join(' · '));
 ok(OLD.door === false && OFF.door === false && ON3.door === true && ON3.on3 === true && ON3V.on3 === true && XY.door === true && XY.on3 === true && OFF.on3 === false, '[전제] 손잡이 — 쓰기 문은 값 3 · 열 켬에서만 서고 · 거름은 값 3 · 3v · 열 켬 + 3 에서 선다(T1584 — bindMap 이 PMap 문을 지난다)', `${OLD.door}/${OFF.door}/${ON3.door}/${ON3.on3}/${XY.door}/${XY.on3}`);
 const ev = ON3.ev || {};
@@ -340,7 +341,7 @@ console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
   ok(!B3.err && !B3V.err && !sameC(OFF, B3, 'idx'), '미끼 ⓐ 대본의 "활성 안으로 뜀" 한 자리가 쓰기 문을 건너뜀 — 바꾼 자리 1곳 · 값 3 의 ⓐ 색인 줄 빨강(끔과 다름)', B3.err || firstDiff(OFF, B3, 'idx'));
   ok(!B3V.err && B3V.st && B3V.st.zvbad > 0, '미끼 ⓐ 같은 자리 — 3v 가 어긋남을 센다(zvbad > 0)', B3V.err || (B3V.st && `zvbad ${B3V.st.zvbad}`)); }
 { const b = bait(ZS, '      const act = S.act[ii++];\n      if (p.isNpc && !p.canadiaVillage && !act) continue;', '      const act = S.act[ii++];');
-  const R = b.src && run({}, put('zone-b.js', b.src), 'new');
+  const R = b.src && run({ T1498_AWAKE: '0' }, put('zone-b.js', b.src), 'new');   // ★[T1603] 끔 = '0'
   ok(b.n === 1 && R && !R.err && !sameC(OLD, R, 'idx'), '미끼 ⓑ 존 글자 사본에서 끔 갈래 한 줄(색인을 통째로 다시 세우는 갈래의 활성 밖 주민 건넘)을 뗌 — 바꾼 자리 1곳 · 끔 = 종전 글자의 ⓐ 색인 줄 빨강', R && (R.err || firstDiff(OLD, R, 'idx'))); }
 
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

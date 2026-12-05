@@ -61,6 +61,7 @@ if (process.argv[2] === '--child') {
   const D = fs.mkdtempSync(path.join(os.tmpdir(), 't1498c-'));
   fs.writeFileSync(path.join(D, 'stand-skip.js'), fs.readFileSync(path.join(ROOT, 'server', 'stand-skip.js'), 'utf8'));
   fs.writeFileSync(path.join(D, 'awake-list.js'), fs.readFileSync(awFile, 'utf8'));
+  { const RW = path.join(ROOT, 'server', 'awake-raw.js'); if (fs.existsSync(RW)) fs.writeFileSync(path.join(D, 'awake-raw.js'), fs.readFileSync(RW, 'utf8')); }   // ★[T1603] 손잡이 읽는 자리(켬 기본 3) — 옛 트리엔 없다
   const SS = require(path.join(D, 'stand-skip.js')), AW = require(path.join(D, 'awake-list.js'));
   const players = SS.newPlayers(), mobs = new Map();
   const cut = (a, b) => { const i = Z.indexOf(a), j = Z.indexOf(b, i); if (i < 0 || j < 0) throw new Error('자를 자리 없음: ' + a.slice(0, 40)); return Z.slice(i, j); };
@@ -87,7 +88,7 @@ if (process.argv[2] === '--child') {
     Friends: { isFriend: () => false }, Membership: { memberOf: () => false }, _t787Label: () => '', getEquippedEquipment: () => null, getEquippedTool: () => null, Carry: { carrierOf: () => false },
     out: { saved, sent }, console,
     npcs: new Set(), isPositionActive: (x, y) => x < 520, isTerrainBlockedLocal: () => false, isBlockedByWall: () => false, T676_STAMP: true, T1322_PF: false, T1145_XY_COLS: false, T1554_W: false, BC: null, _t1322Touch: () => {},
-    T1498_AW2: SS.AW_ON && AW.LEVEL >= 2, T1554_Z: false, T823_FREEZE_SHELL: true, Fishing: { CFG: { WIN_LAT_MS: 40, BIG_KG: 3 } }, _fishLand: (p, f) => { p._fish = null; sent.push('land ' + p.pid); },
+    T1498_AW2: SS.AW_ON && AW.LEVEL >= 2, T1554_Z: false, T1599_Q: false, T1599_QV: false, T823_FREEZE_SHELL: true, Fishing: { CFG: { WIN_LAT_MS: 40, BIG_KG: 3 } }, _fishLand: (p, f) => { p._fish = null; sent.push('land ' + p.pid); },
     _fishStats: (p) => (p._fst || (p._fst = { missed: 0, maxMissedKg: 0 })),
   };
   vm.createContext(ctx);
@@ -167,7 +168,8 @@ const sameSend = (a, b) => !!a && !!b && !a.err && !b.err && same(a.sent, b.sent
 const listOk = (R) => !!R && !R.err && R.chk.n > 500 && R.chk.listBad === 0 && R.chk.atBad === 0;
 
 console.log('\n① 사람 줄 — players 쓰기마다 줄 · 번호가 훑어 거른 것과 같다');
-const OLD = run({}, ZF, AF, 'old'), OFF = run({}, ZF, AF, 'new'), ON = run({ T1498_AWAKE: '1' }, ZF, AF, 'new'), ONV = run({ T1498_AWAKE: '1v' }, ZF, AF, 'new');
+const OLD = run({ T1498_AWAKE: '0' }, ZF, AF, 'old'), OFF = run({ T1498_AWAKE: '0' }, ZF, AF, 'new'),   // ★[T1603] 켬 기본 3 — 끔은 '0' 으로 적어 준다(이름 없음 = 3)
+      ON = run({ T1498_AWAKE: '1' }, ZF, AF, 'new'), ONV = run({ T1498_AWAKE: '1v' }, ZF, AF, 'new');
 ok(!OLD.err && !OFF.err && !ON.err && !ONV.err, '[전제] 네 판이 돌았다(종전 · 끔 · 켬 · verify)', [OLD, OFF, ON, ONV].map((x) => x.err || 'ok').join(' · '));
 ok(ON.on === true && OFF.on === false && OLD.on === false, '[전제] 손잡이 — 켬 판만 줄이 섰다(끔 = 줄 0)', `${OLD.on}/${OFF.on}/${ON.on}`);
 ok(listOk(ON), '① 켬 — 줄 · 번호 어긋남 0(쓰기마다 견줌)', ON.chk && JSON.stringify(ON.chk));
@@ -178,7 +180,7 @@ ok(ONV.st && ONV.st.vchk > 500 && ONV.st.vbad === 0, '① verify — 방송 머�
 console.log('\n② 저장 — 종전 글자 ↔ 끔 ↔ 켬: 틱마다 저장한 사람 · 커서 · 셈 · 난수 부른 차례');
 ok(sameSave(OLD, OFF), '② 끔 = 종전(틱 600 · 한 칸도 다르지 않다)');
 ok(sameSave(OLD, ON), '② 켬 = 종전(커서 번호 밀림까지 같다 · `T689_GC` 끔 = 제품 기본 — [열쇠, 몸] 고리)');
-{ const OLDG = run({ T689_GC: '1' }, ZF, AF, 'old'), ONG = run({ T689_GC: '1', T1498_AWAKE: '1' }, ZF, AF, 'new');
+{ const OLDG = run({ T689_GC: '1', T1498_AWAKE: '0' }, ZF, AF, 'old'), ONG = run({ T689_GC: '1', T1498_AWAKE: '1' }, ZF, AF, 'new');
   ok(sameSave(OLDG, ONG) && sameSave(OLD, OLDG), '② `T689_GC` 켬(값만 도는 고리)에서도 켬 = 종전', ONG.err || ''); }
 const curMoves = tr.filter((x, i) => i && x[2] !== tr[i - 1][2]).length;
 ok(curMoves > 100, '[전제] 커서가 움직였다(대본이 저장 고리를 실제로 돌렸다)', curMoves);
@@ -199,6 +201,14 @@ const moved = (OFF.trace || []).filter((x, i) => i && x[7] !== OFF.trace[i - 1][
 ok(ON2.on2 === true && ON.on2 === false, '[전제] 값 2 에서만 밀기 갈래가 선다', `${ON.on2}/${ON2.on2}`);
 ok(samePush(OFF, ON2) && moved > 100, '⑤ 켬(2) = 끔(마을 몸 자리 비트 · 600 틱)', `자리가 바뀐 틱 ${moved}`);
 ok(sameSave(OLD, ON2) && sameSend(OFF, ON2) && sameFish(OFF, ON2) && listOk(ON2), '⑤ 값 2 도 ① ~ ④ 같음');
+// ★[T1603] 켬 기본 3 — 환경에 이름이 없으면 바퀴 3(줄 · 자리 쓰기 문 · 잠든 몸 거름이 함께 선다) · '0' 과 빈 글자는 끔(종전 바이트) · 읽는 자리는 `awake-raw.js` 하나
+{ const lv = (v) => { const e = Object.assign({}, process.env); delete e.T1498_AWAKE; if (v !== null) e.T1498_AWAKE = v;
+    try { return require('child_process').execFileSync(process.execPath, ['-e', `const A=require(${JSON.stringify(path.join(ROOT, 'server', 'awake-list.js'))}),B=require(${JSON.stringify(path.join(ROOT, 'server', 'body-cols.js'))});console.log(A.LEVEL+'/'+(B.DOOR?1:0))`], { env: e, encoding: 'utf8' }).trim(); } catch (x) { return 'err'; } };
+  const d = lv(null), z = lv('0'), em = lv(''), f = lv('4');
+  ok(d === '3/1' && z === '0/0' && em === '0/0' && f === '4/1', '⑥ [T1603] 켬 기본 — 이름 없음 = 3(자리 쓰기 문 섬) · \'0\' · 빈 글자 = 끔 · 값 4 는 그대로', `없음 ${d} · '0' ${z} · '' ${em} · '4' ${f}`);
+  const RW = fs.existsSync(path.join(ROOT, 'server', 'awake-raw.js')) ? 1 : 0; let n = 0;
+  for (const f2 of ['awake-list.js', 'stand-skip.js', 'body-cols.js', 'chunk.js']) { const t = fs.readFileSync(path.join(ROOT, 'server', f2), 'utf8'); if (/process\.env\.T1498_AWAKE/.test(t)) n++; }
+  ok(RW && n === 0, '⑥ [T1603] 손잡이를 읽는 자리는 `awake-raw.js` 하나 — 넷(awake-list · stand-skip · body-cols · chunk)이 env 를 직접 안 읽는다', `직접 읽는 곳 ${n}`); }
 
 console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
 { const b = bait(AS, 'if (H.delete(k)) hv++;', 'if (H.has(k)) hv++;'); const R = b.src && run({ T1498_AWAKE: '1' }, ZF, put('aw-a.js', b.src), 'new');
@@ -209,7 +219,7 @@ console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
   ok(b.n === 1 && R && !R.err && !listOk(R), '미끼 ⓒ 같은 열쇠 다른 몸 깨움 빠뜨린 줄 — 바꾼 자리 1곳 · ① 빨강', R && (R.err || JSON.stringify(R.chk))); }
 { const b = bait(AS, 'for (const v of H.values()) if (!v.isNpc) L.push(v);', 'for (const v of H.values()) L.push(v);'); const R = b.src && run({ T1498_AWAKE: '1' }, ZF, put('aw-d.js', b.src), 'new');
   ok(b.n === 1 && R && !R.err && !listOk(R), '미끼 ⓓ 되살림 거름 뗀 줄(뒤에 부은 전쟁 몸이 사람 줄에 남음) — 바꾼 자리 1곳 · ① 빨강', R && (R.err || JSON.stringify(R.chk))); }
-{ const b = bait(ZS, '    _saveCursor = n;\n    if (p.isNpc) continue;\n', '    _saveCursor = n;\n'); const R = b.src && run({}, put('zone-e.js', b.src), AF, 'new');
+{ const b = bait(ZS, '    _saveCursor = n;\n    if (p.isNpc) continue;\n', '    _saveCursor = n;\n'); const R = b.src && run({ T1498_AWAKE: '0' }, put('zone-e.js', b.src), AF, 'new');   // ★[T1603] 끔 = '0'(이름 없음은 이제 3)
   ok(b.n === 1 && R && !R.err && !sameSave(OLD, R), '미끼 ⓔ 끔에서 한 칸 다른 존(끔 고리가 마을 몸도 저장 판정) — 바꾼 자리 1곳 · ② 빨강', R && (R.err || `저장 ${R.saved.length}`)); }
 
 { const b = bait(AS, 'for (const v of H.values()) if (!v.isNpc) L.push(v);', 'for (const v of H.values()) if (!v.isNpc) L.unshift(v);'); const R = b.src && run({ T1498_AWAKE: '2' }, ZF, put('aw-f.js', b.src), 'new');

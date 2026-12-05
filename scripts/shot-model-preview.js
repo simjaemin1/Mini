@@ -10,6 +10,7 @@
 //   TYPE=deer(게임 칸 · 기본) · CX · CY(내 자리 셀 · 기본 = 농촌5 옆 풀밭 1388 · 2101) · HOUR(시계 오프셋 · 6 = 낮 12시 무렵) · KNOB=0 = 종전 그림
 //   ★[T1237] WD=1 = 존을 `T1237_WATER_DEER=1` 로(welcome `waterDeer` — 고라니 시트는 T1194 와 따로 선다) · 몸짓 둘을 더 세운다(엎드림 `ps` 1 · 풀 뜯기 `ps` 2)
 //   ★[T1242] WITH=<종> = 사람 오른쪽(옆모습 고라니의 맞은편 · 같은 땅선)에 다른 종 하나(예: deer — 지금 게임 사슴 그림)를 세워 크기를 견준다
+//   ★[T1424] DS=1 = 존을 `T1424_DEER_SHEET=1` 로(welcome `deerSheet` — 사슴이 VARCO 그림판으로 · 몸짓 둘도 세운다) · DS=0(기본) = 종전 도형 사슴 — TYPE=deer 로 켬/끔 한 쌍을 찍는다
 //   ⚠e2e 처럼 central 3010 · zone 3020 을 띄운다 — 다른 e2e · 블렌더와 같이 돌리지 않는다.
 // =============================================================================
 'use strict';
@@ -18,7 +19,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..'), CPORT = 3010, ZPORT = 3020;
 const CX = +(process.env.CX || 1388), CY = +(process.env.CY || 2101), HOUR = +(process.env.HOUR || 6);
-const OUT = process.env.OUT || path.join(os.tmpdir(), 'model-preview'), KNOB = process.env.KNOB === '1', TYPE = process.env.TYPE || 'deer', WD = process.env.WD === '1', WITH = process.env.WITH || '';
+const OUT = process.env.OUT || path.join(os.tmpdir(), 'model-preview'), KNOB = process.env.KNOB === '1', TYPE = process.env.TYPE || 'deer', WD = process.env.WD === '1', DS = process.env.DS === '1', WITH = process.env.WITH || '';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'shot-model-'));
 const sleep = (m) => new Promise((r) => setTimeout(r, m)); const procs = [];
 function boot(f, env) { const p = spawn('node', [f], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], cwd: ROOT }); procs.push(p); return p; }
@@ -34,7 +35,7 @@ require(path.join(ROOT,'server','zone.js'));`);
   boot(path.join(ROOT, 'server', 'central.js'), { PORT: '' + CPORT, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
   await sleep(2000);
   boot(W, { PORT: '' + ZPORT, ZONE_ID: 'hanbando', DB_PATH: path.join(TMP, 'shot.db'), CENTRAL_URL: `http://localhost:${CPORT}`,
-    ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ...(KNOB ? { T1194_MODEL_SPRITES: '1' } : {}), ...(WD ? { T1237_WATER_DEER: '1' } : {}),
+    ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ...(KNOB ? { T1194_MODEL_SPRITES: '1' } : {}), ...(WD ? { T1237_WATER_DEER: '1' } : {}), ...(DS ? { T1424_DEER_SHEET: '1' } : {}),
     WRAP_ZONE_PATCH: JSON.stringify({ mainSquare: { x: CX * 32 + 16, y: CY * 32 + 16, name: '고정' } }) });
   await waitHttp(`http://localhost:${ZPORT}/health`); await sleep(2500);
   const { chromium } = require('playwright');
@@ -76,12 +77,12 @@ require(path.join(ROOT,'server','zone.js'));`);
     for (const [mid, m] of c.mobs) if (String(mid).startsWith('shot')) out.mobs[mid] = scr(m.x, m.y);
     out.mobs.shotc = scr(px + 200, py + 120);
     return out;
-  }, [TYPE, WD, WITH]);
+  }, [TYPE, WD || DS, WITH]);
   await sleep(3500);
   await pg.screenshot({ path: OUT + '_full.png' });
   const dbg = await pg.evaluate(() => (window.__mdlDbg ? JSON.parse(JSON.stringify(window.__mdlDbg)) : null));
   for (let i = 0; i < 6; i++) { await sleep(70); await pg.screenshot({ path: OUT + `_seq${i}.png` }); }
-  fs.writeFileSync(OUT + '_info.json', JSON.stringify({ knob: KNOB, wd: WD, with: WITH, type: TYPE, info, dbg, errs, hour: HOUR, cx: CX, cy: CY }, null, 1));
+  fs.writeFileSync(OUT + '_info.json', JSON.stringify({ knob: KNOB, wd: WD, ds: DS, with: WITH, type: TYPE, info, dbg, errs, hour: HOUR, cx: CX, cy: CY }, null, 1));
   console.log('찍음', OUT + '_full.png', '· 오류', errs.length, errs.slice(0, 3).join(' | '));
   await br.close(); die(0);
 })().catch((e) => { console.error(e); die(1); });
