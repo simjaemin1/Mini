@@ -15484,6 +15484,9 @@ function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지
 //     받는 곳 = 길 행렬이 유한한 곳만(물 위를 걷지 않는다 · 행렬이 없으면 후보 0) · 들은 값 = 그 마을 고리(`_t1641Ring`)의 (오늘 − 소식 늦음) 줄(호스트 `t1641Lag` = 소문 장부 · 없으면 걸음 날).
 //     날마다 q* 를 쌓고(`_t1641Acc`) 정수 몫만 걷는다 — 소수 몫은 지우지도 자르지도 않는다(T1620 계단 5 ~ 8 을 걷는다 · 받는 곳은 호스트에 넘겨 계단 9 ~ 11 도 걷는다).
 //   식의 죽음(기아 사망 고리 `_dPAccum` ≤ −1)은 안 탄다 — 넘친 사람은 떠나거나 실제로 덜 먹어 빚으로 죽는다.
+//   ★[첫 판 고침 12-05 · 켬 400날 판이 오가기로 무너짐(떠남 8.8만 ~ 11만 · 끝 인구 3,600 → 1,280)] 다섯 자리를 고쳤다(아래 각 줄 ★):
+//     ① 거둠 P(n) 오목 — 받는 곳은 빈 자리만큼만 거둠이 늘고 · 자리보다 많은 마을은 떠날수록 남는 몫이 오른다 ② 잘 곳 = 지평 동안 오르는 침상의 평균(주거가 늦게 쫓는 판)
+//     ③ 남은 짐은 먹을 것에만 · 길 위 날은 몫 0(걸음 날이 길 값 — 오가면 늘 잃는다) ④ 흐름 = 일손 1인 흐름 × 오늘 일손(사람이 들고 나는 날 바로) ⑤ 받는 곳 사람 = 들은 줄 + 그 뒤 닿는 사람(`_t1641In`).
 const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && process.env.T1641_LEAVE_MBMC === '1');
 const T1641_EMA = 0.05;            // 하루 거둠 흐름 P 의 EMA α(econ `surplusEMA` 의 그 0.05)
 const T1641_PACK_FE = 25 / 0.7;    // 제 짐 상한(먹인 사람-날) = carry CAP_KG 25 ÷ food 0.7 kg(weights.js) — 호스트가 `world.t1641PackFE` 를 주면 그것
@@ -15492,17 +15495,32 @@ const T1641_FOODJ = ['farmer', 'fisher', 'hunter'];
 const _t1641Stat = { days: 0, qSum: 0, out: 0, fail: 0, noCand: 0, bothDays: 0, births: 0 };
 function _t1641c01(x) { return x > 0 ? (x < 1 ? x : 1) : 0; }
 function t1641Beds(v) { return v._mapBeds !== undefined ? v._mapBeds : (v.housing !== undefined ? v.housing : Infinity); }   // 잘 곳 — 지은 침상(헤드리스 판만 econ 주거)
-// 마을 한 날의 몫 — o = { N, F, P, Imp, cntF, capF, beds, H } · u = 하루치 단위(기본 `DAILY_FOOD_CONSUMPTION` — 단위를 바꿔도 같은 답)
+// 마을 한 날의 몫 — o = { N, F, P, Imp, cntF, capF, beds, bR, H } · u = 하루치 단위(기본 `DAILY_FOOD_CONSUMPTION` — 단위를 바꿔도 같은 답)
+//   ★[T1641 첫 판 고침 12-05] 거둠은 한 함수 P(n) = P + a·(L(n) − L(N)) — L(n) = 식량 일에 설 수 있는 사람(식량 자리 capF 를 넘지 않는다 · 한 사람 폭으로 이어지게 꺾임),
+//     a = 한 사람 몫(1인 평균 P/N 을 넘지 않는다). 그래서 한 사람 더의 거둠은 남은 자리 clip₀₁(capF + ½ − n) 만큼 · 사람이 찰수록 준다(받는 곳) ·
+//     자리보다 사람이 많은 마을에서는 떠나는 사람이 거둠을 안 덜어 가 남는 사람 몫이 오른다(집). 옛 식은 빈 자리가 하나여도 n 번째마다 한 사람 몫을 더했다.
+//   잘 곳 = 지평 H 동안의 평균 — 침상 beds 가 하루 bR 씩 오르는 길(econ 주거가 사람 × 1.15 를 쫓는 판 · 지은 침상을 아는 판은 bR = 0)에서 min(1, 침상(t)/n) 의 평균.
+function _t1641Hc(y) { return y > 0 ? (y < 1 ? 0.5 * y * y : y - 0.5) : 0; }   // ∫ clip₀₁ — 꺾임을 한 사람 폭으로 이어 준다
+function _t1641BedAvg(beds, bR, n, H) {   // (1/H)∫₀ᴴ min(n, beds + bR·t) dt
+  if (beds >= n) return n;
+  if (!(bR > 0)) return beds;
+  const ts = (n - beds) / bR;
+  return ts >= H ? beds + bR * H / 2 : (ts * (beds + n) / 2 + (H - ts) * n) / H;
+}
 function t1641Model(o, u) {
   const U = u > 0 ? u : DAILY_FOOD_CONSUMPTION;
   const N = Math.max(1, o.N || 0), H = Math.max(1, o.H || 1), F = Math.max(0, o.F || 0) / U, P = Math.max(0, o.P || 0) / U, Imp = Math.max(0, o.Imp || 0) / U;
   const cntF = o.cntF || 0, capF = o.capF || 0, mpOut = P / N;
-  const mpIn = Math.min(mpOut, cntF > 0 ? (P / cntF) * _t1641c01(capF - cntF) : 0);   // 한 사람 더의 거둠 몫 — 빈 식량 자리 몫 · 1인 평균을 넘지 않는다
-  const beds = o.beds == null ? Infinity : o.beds;
-  const Pn = (n) => Imp + Math.max(0, P + (n >= N ? (n - N) * mpIn : -(N - n) * mpOut));
+  const a = cntF > 0 ? Math.min(mpOut, P / cntF) : 0;   // 한 사람 몫 — 1인 평균을 넘지 않는다
+  const L = (n) => n - _t1641Hc(n - capF + 0.5), LN = L(N);
+  const mpIn = a * _t1641c01(capF + 0.5 - N);   // 한 사람 더의 거둠(오늘 · 표시용)
+  const beds = o.beds == null ? Infinity : o.beds, bR = o.bR > 0 ? o.bR : 0;
+  const Pn = (n) => Imp + Math.max(0, P + a * (L(n) - LN));
   const Rf = (n, dF) => Math.max(0, F - (dF || 0)) / H + Pn(n);   // n 명일 때 지평 동안 먹일 수 있는 사람 수
-  const c = (n, dF) => n <= 0 ? 1 : Math.min(1, Rf(n, dF) / n, beds / n);
-  return { N, H, F, P, Imp, mpIn, mpOut, beds, Pn, Rf, c };
+  const cB = (n) => (beds === Infinity ? 1 : _t1641BedAvg(beds, bR, n, H) / n);
+  const cF = (n, dF) => n <= 0 ? 1 : Math.min(1, Rf(n, dF) / n);
+  const c = (n, dF) => n <= 0 ? 1 : Math.min(cF(n, dF), cB(n));
+  return { N, H, F, P, Imp, mpIn, mpOut, a, beds, bR, Pn, Rf, cF, cB, c };
 }
 function t1641Birth(base, M) { const n1 = M.N + 1; return Math.max(0, base) * _t1641c01(Math.min(M.Rf(n1), M.beds) - n1); }
 // T 날 동안 빚 d 인 몸이 하루 c 몫을 먹으며 산 날의 먹인 사람-날(빚이 하루 1 − c 씩 늘어 D 에 닿으면 거기서 끝)
@@ -15511,22 +15529,28 @@ function t1641Fed(T, d, D, c) {
   const cc = _t1641c01(c), s = 1 - cc;
   return (s > 1e-12 ? Math.min(T, (D - d) / s) : T) * cc;
 }
-// 떠나는 사람이 얻는 것 — 길 t 날(제 짐 pack 으로 먹는다 · 모자란 날은 길 위 허기 = 빚) · 닿은 뒤 H − t 날(남은 짐 + 받는 곳 몫 cu)
-function t1641MB(H, d, D, t, pack, cu) {
-  const tt = Math.min(Math.max(0, t), H), road = Math.min(tt, pack), dArr = d + (tt - road), rest = H - tt;
+// 떠나는 사람이 얻는 것 — 길 t 날(제 짐 pack 으로 먹는다 · 모자란 날은 길 위 허기 = 빚) · 닿은 뒤 H − t 날(남은 짐 + 받는 곳 먹을 몫 cu · 잘 곳 몫 cb)
+//   ★[T1641 첫 판 고침] 남은 짐은 먹을 것에만 더한다 — 옛 식은 min(먹을 것, 잘 곳)에 짐을 더해, 침상이 모자란 곳도 짐을 진 사람에게는 몫 1 로 보였다(넘치게 받고 · 다시 내보냈다).
+//     길 위 t 날은 잘 곳도 일터도 없는 날이라 몫 0 으로 센다(짐은 굶지 않게만 한다 — 빚이 안 는다). 그래서 걸음 날이 곧 길 값이다: 배부른 두 마을 사이를 오가면 늘 잃고,
+//     떠남은 cᵤ·(H − t) > c·H 일 때만 선다(출생이 멎는 자리 c(N + 1) = 1 과 떠남이 시작하는 자리 사이의 띠를 길 값이 만든다 — 카드 "왜").
+function t1641MB(H, d, D, t, pack, cu, cb) {
+  const tt = Math.min(Math.max(0, t), H), dArr = d + Math.max(0, tt - pack), rest = H - tt;
   if (!(D > d)) return 0;
-  const left = Math.max(0, pack - tt), c2 = rest > 0 ? Math.min(1, cu + left / rest) : 0;
+  const left = Math.max(0, pack - tt), c2 = rest > 0 ? Math.min(1, cu + left / rest, cb == null ? 1 : cb) : 0;
   const w = Math.max(0, (D - dArr) / (D - d));   // 길 위 허기가 남은 목숨 몫을 그만큼 덜어 간다(닿은 몸 = 빚 dArr · 빚이 D 에 닿으면 0 — 이어지는 값)
-  return road + w * t1641Fed(rest, dArr, D, c2);
+  return w * t1641Fed(rest, dArr, D, c2);
 }
 // q* — M 집 몫 · cands [{ key, t, M }] · o = { d, D, pack } → { q, order: [key …], g0 }
+//   ★[T1641 첫 판 고침] g(k) = MB(k 번째 사람의 가장 나은 곳) − MC(k) 는 k 에 늘 줄어든다 — 집 몫 c(N − k) 는 사람이 나갈수록 오르거나 그대로(거둠이 오목 · 제 짐 ≤ 제 몫 · 잘 곳 평균),
+//     받는 곳 몫 cᵤ(Nᵤ + 길 위 + j + 1) 은 찰수록 준다. 그래서 g 가 처음 0 을 지나는 자리가 MB = MC 의 한 자리이고, 정수 사이를 곧게 이어 입력에 이어진다.
+//     옛 식이 0 → N − 1 로 튄 것은 이 줄이 아니라 g 가 안 줄어서였다(받는 곳 거둠이 사람마다 한 몫씩 늘고 · 집 몫이 평평).
 function t1641Q(M, cands, o) {
   const H = M.H, D = o.D, d = Math.max(0, o.d || 0), pack = Math.max(0, o.pack || 0);
   const MC = (k) => t1641Fed(H, d, D, M.c(M.N - k, k * pack));
-  const MB = (u, j) => t1641MB(H, d, D, u.t, pack, u.M.c(u.M.N + j + 1));
+  const MB = (u, j) => { const n = u.M.N + j + 1; return t1641MB(H, d, D, u.t, pack, u.M.cF(n), u.M.cB(n)); };
   const picked = new Map(), order = [];
   let q = 0, gPrev = 0, g0 = -Infinity;
-  for (let k = 0; k < M.N - 1; k++) {
+  for (let k = 0; k < M.N; k++) {
     let bb = -Infinity, bu = null;
     for (const u of cands) { const b = MB(u, picked.get(u.key) || 0); if (b > bb) { bb = b; bu = u; } }
     if (!bu) break;
@@ -15535,7 +15559,7 @@ function t1641Q(M, cands, o) {
     if (!(g > 0)) { if (k > 0) q = (k - 1) + gPrev / (gPrev - g); break; }
     picked.set(bu.key, (picked.get(bu.key) || 0) + 1); order.push(bu.key); gPrev = g; q = k + 1;
   }
-  return { q, order, g0 };
+  return { q: Math.min(q, Math.max(0, M.N - 1)), order, g0, cand: new Map(cands.map((u) => [u.key, u])) };   // 마지막 한 사람은 남는다(N − 1 상한 — 셈은 N 번째까지 이어 그 위에서 자른다 · 튀지 않게)
 }
 // 빚(하루치) ↔ 길 위 허기 · HP — T1197 거울(`_fd = (배부른 띠 − 허기) ÷ 하루 허기 + 잃은 HP ÷ 극단 최심 하루 감소`)의 역 · 허기를 먼저 채우고 남는 몫이 HP
 let _t1641BK;
@@ -15571,6 +15595,27 @@ function t1641Arrive(p, h, hp) {   // 닿은 사람 — 길 위 허기 · HP 그
   p._fd = t1641RoadDebt(h, hp);
   if (p._mh != null) { p._mh = h == null ? p._mh : h; p._mhp = hp == null ? p._mhp : hp; }
 }
+// 잘 곳이 오르는 빠르기(사람 몫 / 날) — 지은 침상을 모르는 판(econ 주거가 사람 × 1.15 를 쫓는다)만 · 그날 증축 절과 같은 셈(여유노동 · 목재 · 석재 · 하루 상한)
+//   ★[T1641 첫 판 고침] 주거가 사람을 늦게 쫓는 것만으로 날마다 사람을 내보내지 않게 — 잘 곳 몫은 지평 동안 이 빠르기로 차 오르는 침상의 평균이다(`_t1641BedAvg`).
+//     지은 침상(`_mapBeds`)은 몸이 자는 실체라 오늘 수 그대로(0 — 크루가 지을 침상은 셈하지 않는다).
+function t1641BedRate(v, N) {
+  if (!v || v._mapBeds !== undefined || v.housing === undefined) return 0;
+  let b = houseDayBuild(v, N, totalFoodEquivalent(v));
+  if (!(b > 0)) return 0;
+  const HW = T400_BUILD_ACT ? houseCostPerCap('wood') : HOUSE_WOOD, HS = T400_BUILD_ACT ? houseCostPerCap('stone') : HOUSE_STONE;
+  if (!buildActOn(v)) b = Math.min(b, (v.storage.wood || 0) / HW);
+  const sn = b * HS; b *= 0.3 + 0.7 * (sn > 0 ? Math.min(1, (v.storage.stone || 0) / sn) : 1);
+  const cap = buildCapOf(v); if (cap !== null && b > cap) b = cap;
+  return b > 0 ? b : 0;
+}
+// 길 위 · 막 닿은 사람 장부(받는 마을 칸 `_t1641In` = [[닿는 날, 수] …]) — 들은 줄(그날 − 늦음)에 아직 안 든 사람을 받는 곳 사람 수에 더한다
+//   ★[T1641 첫 판 고침] 옛 식은 들은 줄만 읽어, 같은 곳으로 이미 걷는 사람 · 막 닿은 사람을 모른 채 여러 마을이 한 곳을 골라 넘치고 · 넘친 곳이 다시 내보냈다(오가기).
+function _t1641InSince(u, td) { const L = u._t1641In; if (!L) return 0; let n = 0; for (const e of L) if (e[0] > td) n += e[1]; return n; }
+function _t1641InAdd(u, arr, day) {
+  const L = Array.isArray(u._t1641In) ? u._t1641In : (u._t1641In = []);
+  L.push([arr, 1]);
+  while (L.length && L[0][0] < (day | 0) - T1641_RING) L.shift();
+}
 function _t1641Speed() { try { const V2 = require('./economy-sim-v2'); if (V2 && V2.CARAVAN_DAY_SPEED > 0) return V2.CARAVAN_DAY_SPEED; } catch (e) {} return 500; }
 function _t1641Row(v) { const R = v._t1641Ring; return R && R.length ? R[R.length - 1] : null; }
 // 날 셈(인구 식 안) — 흐름 EMA · 오늘 줄(고리) · 출생. 반환 = 그날 dP(≥ 0)
@@ -15579,7 +15624,11 @@ function t1641Day(v, day, homeN, base, prod, imp) {
   const cap = jobCapacity(v), k = v.counts || {};
   const capF = T1641_FOODJ.reduce((s, j) => s + (cap[j] || 0), 0) + 0.5 * (cap.forager || 0);
   const cntF = T1641_FOODJ.reduce((s, j) => s + (k[j] || 0), 0) + 0.5 * (k.forager || 0);
-  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P: v._t1641P, Imp: Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v) };
+  //   ★[T1641 첫 판 고침] 흐름 P = 식량 일손 1인 흐름(EMA) × 오늘 식량 일손 — 옛 식은 마을 흐름 EMA 그대로라 사람이 한꺼번에 들고 나면 20날쯤 늦게 따라왔다
+  //     (막 받은 마을은 몫이 낮아 보여 다시 내보내고 · 막 비운 마을은 몫이 높아 보여 다시 받았다 — 오가기). 일손 EMA 와 같은 α · 같은 날.
+  v._t1641W = v._t1641W == null ? cntF : (1 - T1641_EMA) * v._t1641W + T1641_EMA * cntF;
+  const Pnow = v._t1641W > 1e-9 ? v._t1641P * cntF / v._t1641W : v._t1641P;
+  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P: Pnow, Imp: Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };
   const R = Array.isArray(v._t1641Ring) ? v._t1641Ring : (v._t1641Ring = []);
   if (R.length && (R[R.length - 1].d | 0) === (day | 0)) R[R.length - 1] = row; else R.push(row);
   while (R.length > T1641_RING) R.shift();
@@ -15602,9 +15651,10 @@ function t1641Cands(v, day, H) {
     if (lag === null || lag === Infinity) continue;   // 길이 없다 · 소문이 안 닿는다
     const t = Math.max(0, dist / sp);
     if (lag === undefined || !isFinite(lag)) lag = t;
-    const r = _t1641Heard(u, (day | 0) - Math.max(1, Math.ceil(lag)));
+    const td = (day | 0) - Math.max(1, Math.ceil(lag)), r = _t1641Heard(u, td);
     if (!r || !(r.N > 0)) continue;
-    out.push({ key: u, t, M: t1641Model(Object.assign({ H }, r)) });
+    const inb = _t1641InSince(u, r.d | 0);   // 들은 줄 뒤에 닿았거나 닿을 사람(길 위 · 막 닿은 사람)
+    out.push({ key: u, t, inb, M: t1641Model(Object.assign({ H }, r, { N: r.N + inb })) });
   }
   return out;
 }
@@ -15635,6 +15685,7 @@ function t1641Leave(v, day) {
     if (!took) { _t1641Stat.fail++; break; }
     { const at = v.npcs.indexOf(p); if (at >= 0) { v.npcs.splice(at, 1); v.counts[p.currentJob] = Math.max(0, (v.counts[p.currentJob] || 0) - 1); } }
     v._emigTot = (v._emigTot || 0) + 1; _t1641Stat.out++;
+    { const cu = Q.cand && Q.cand.get(dest); _t1641InAdd(dest, (day | 0) + Math.ceil(cu ? cu.t : 0), day); }
     v._t1641Acc -= 1; out++;
   }
   return out;
