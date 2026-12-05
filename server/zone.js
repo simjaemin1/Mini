@@ -12612,6 +12612,31 @@ if (T1596_FISH_DAY) Fishing.setWaterFn((cx, cy) => { const q = _walk.waterQ; con
 const FISH_TICK_MS = ((T1217_FISH || T1596_FISH_DAY) && !process.env.FISH_TICK_MS) ? Math.max(1, Math.round(Fishing.DAY_MS / 24))
   : Math.max(5000, parseInt(process.env.FISH_TICK_MS || '', 10) || 60000);
 let _fishTickAt = Date.now();
+// ★★[T1654 할 일 3 · 2026-12-05] 손잡이 `T1654_FISH_SAVE`(끔 기본 · `'1'` 켬) — **어장 틱의 저장을 묶는다(값 무변).**
+//   왜(T1610 표 · 20날 CPU): 번짐 틱마다 장부의 거의 모든 칸을 한 칸씩 저장했다(틱 시간의 2/3 · ⓒ 판 144분). 메모리 장부(`Fishing.fishCells` · `fishBuckets`)가 정본이고
+//     DB 는 다시 뜰 때 읽는 사본이다 — 그래서 틱에서는 바뀐 열쇠만 적어 두고, 게임 하루(= 틱 24번 · 새 수 0)마다 · 곱게 내릴 때 한 트랜잭션으로 쓴다.
+//   메모리 쪽은 종전과 같다: 만땅 칸을 장부에서 지우는 것(`_fishSave` 의 첫 줄)은 그 자리에서 그대로 한다 — DB 쓰기만 미룬다.
+//   어획(몸 · 일괄 · 플레이어)의 저장 문은 그대로 즉시(`_fishSave`) — 드물다.
+//   잃는 것: 곱게 못 내린(죽은) 판은 마지막 하루치 번짐 · 재생 저장을 잃는다(다시 뜨면 그 하루를 `t` 에서 다시 재생한다 — 재생 한 번 켬이면 값이 이어진다).
+//   끔 = 종전 글자 그대로(이 갈래 무동작).
+const T1654_FISH_SAVE = process.env.T1654_FISH_SAVE === '1';
+const _t1654Dirty = new Set(); let _t1654Ticks = 0; const _t1654Stat = { flush: 0, rows: 0 };
+function _t1654Mark(key, r) {   // 틱 저장 문 — 메모리는 `_fishSave` 와 같게 · DB 는 미룬다
+  if (r.s >= Fishing.CFG.CELL_K) { if (key.startsWith('B:')) Fishing.fishBuckets.delete(key.slice(2)); else Fishing.fishCells.delete(key); }
+  _t1654Dirty.add(key);
+}
+function _t1654Flush() {
+  if (!_t1654Dirty.size) return 0;
+  const rows = [];
+  for (const key of _t1654Dirty) {
+    const r = key.startsWith('B:') ? Fishing.fishBuckets.get(key.slice(2)) : Fishing.fishCells.get(key);
+    rows.push(r && r.s < Fishing.CFG.CELL_K ? [key, r.s, r.t] : [key, null, 0]);   // 장부에 없거나 만땅 = 지움(종전 `_fishSave` 와 같은 DB 꼴)
+  }
+  _t1654Dirty.clear();
+  try { db.saveFishCellsTx(rows); } catch (e) { console.error(`[${ZONE_ID}] 🎣 [T1654] 어장 묶음 저장 실패: ${e.message}`); }
+  _t1654Stat.flush++; _t1654Stat.rows += rows.length;
+  return rows.length;
+}
 let _t1596GameAt = T1596_FISH_DAY ? zoneGameMs() : 0;
 setInterval(() => {
   const now = Date.now();
@@ -12619,14 +12644,16 @@ setInterval(() => {
   if (T1596_FISH_DAY) { const g = zoneGameMs(); dtDays = Math.max(0, g - _t1596GameAt) / Fishing.DAY_MS; _t1596GameAt = g; }
   else dtDays = (now - _fishTickAt) / Fishing.DAY_MS;
   _fishTickAt = now;
-  const r = Fishing.T1610_FISH_ONCE ? Fishing.diffuse(dtDays, _fishSave, now) : Fishing.diffuse(dtDays, _fishSave);   // ★[T1610 ⓐ] 켬 = 칸마다 `t` 부터 `now`(벽시계 — `rec` · 깎기와 같은 시계)까지 한 번 재생
+  const _sv = T1654_FISH_SAVE ? _t1654Mark : _fishSave;   // ★[T1654] 켬 = 틱 저장을 묶는다
+  const r = Fishing.T1610_FISH_ONCE ? Fishing.diffuse(dtDays, _sv, now) : Fishing.diffuse(dtDays, _sv);   // ★[T1610 ⓐ] 켬 = 칸마다 `t` 부터 `now`(벽시계 — `rec` · 깎기와 같은 시계)까지 한 번 재생
   if (Fishing.T1610_FISH_ONCE) Fishing.t1610Stat.saved += r.saved || 0;   // 계측 전용
   if (T1596_FISH_DAY) { const S = Fishing.t1596Stat; S.ticks++; S.moved += r.moved; S.regen += r.regen; S.dtDays += dtDays; }   // 계측 전용(판 탐침이 읽는다)
-  if (T1217_FISH) { try { Fishing.bucketDiffuse(dtDays, SimVillages._t1217BucketK, _fishSave); } catch (e) {} }   // ★[T1217 ②-b] 마을 어부 장부도 같은 시계로 번지고 재생한다
+  if (T1217_FISH) { try { Fishing.bucketDiffuse(dtDays, SimVillages._t1217BucketK, _sv); } catch (e) {} }   // ★[T1217 ②-b] 마을 어부 장부도 같은 시계로 번지고 재생한다
   let pruned = 0;
   for (const [key, rec] of [...Fishing.fishCells]) {
-    if (rec.s >= Fishing.CFG.CELL_K - 1e-4) { Fishing.fishCells.delete(key); try { db.deleteFishCell(key); } catch (e) {} pruned++; }
+    if (rec.s >= Fishing.CFG.CELL_K - 1e-4) { Fishing.fishCells.delete(key); if (T1654_FISH_SAVE) _t1654Dirty.add(key); else { try { db.deleteFishCell(key); } catch (e) {} } pruned++; }
   }
+  if (T1654_FISH_SAVE && ++_t1654Ticks % 24 === 0) _t1654Flush();   // ★[T1654] 게임 하루(틱 24번)마다 한 트랜잭션
   try { SimVillages.refreshAllFishSustain && SimVillages.refreshAllFishSustain(now); } catch (e) {}
   if (pruned) console.log(`[${ZONE_ID}] 🎣 어장 셀 ${pruned}개 만땅 회복 (번짐 ${r.moved} · 재생 ${r.regen})`);
 }, FISH_TICK_MS);
@@ -18866,7 +18893,7 @@ function __testBind() {
     chunkManager,   // ★[T989] 청크 한 변 — 하네스(`test-t989-chunk-save`)가 경계를 세계에 묻는다
     _t916Stats: () => ({ on: T916_SAVE_RETRY, ..._t916.stat, pending: _t916.pending, queue: (() => { try { return db.saveQueueAll().length; } catch (e) { return -1; } })() }), _t916Flush,   // ★[T916] 못 닿은 저장 줄
     // ── 낚시 v2 E2E(2026-08-26) ── **정본 함수를 그대로 내준다**(하네스가 물리를 다시 짜면 사본이다).
-    Fishing, tryFishCast, tryFishStrike, _fishPoll, _castTargetFor, _fishSave, _fishSpeciesFor,
+    Fishing, tryFishCast, tryFishStrike, _fishPoll, _castTargetFor, _fishSave, _fishSpeciesFor, _t1654Mark, _t1654Flush, _t1654Dirty, _t1654Stat, T1654_FISH_SAVE,
     _t593Pick, _t593Pool, _fishSea,   // ★[T593] 물이 고르는 종 · 그 물·그 철의 풀 · 바다 술어 — 하네스가 같은 함수를 부른다
     _fishStats, _fishPollStats: () => ({ ..._fishStats2 }),
     isWaterTileLocal, terrain: _terrain, ZONE_ID, ZONE,
@@ -22993,6 +23020,7 @@ function gracefulShutdown(signal) {
   _shutdownFlush();
 }
 function _shutdownFlush() {
+  if (T1654_FISH_SAVE) { try { const n = _t1654Flush(); console.log(`[${ZONE_ID}] 🎣 [T1654] 어장 종료 저장 — ${n} 칸 · 묶음 ${_t1654Stat.flush}번 · 합 ${_t1654Stat.rows} 칸`); } catch (e) {} }   // ★[T1654] 미룬 어장 저장을 내린다
   if (Deeds.ON || T1438_DECAY) _t1402Save(Date.now());   // ★[T1438] 같은 시계 · ★[T1402] 곱게 내린 판 — 꺼진 시간의 시작을 정확히
   if (_vein) { try { const n = _vein.flush('shutdown'); console.log(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 — ${n} 셀 · ${_veinDigest()}`); } catch (e) { console.error(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 실패:`, e.message); } }
   try {

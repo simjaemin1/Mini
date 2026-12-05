@@ -395,6 +395,14 @@ const stmtDeleteFish = db.prepare('DELETE FROM fish_cells WHERE cell_key = ?');
 function upsertFishCell(key, stock, lastT) { stmtUpsertFish.run(key, stock, lastT); }
 function getAllFishCells() { return stmtGetAllFish.all(); }
 function deleteFishCell(key) { stmtDeleteFish.run(key); }
+// ★[T1654 할 일 3] 어장 칸 여럿을 **한 트랜잭션**으로 — rows = [[열쇠, 재고, t]] (재고가 null 이면 지운다) · 손잡이 `T1654_FISH_SAVE` 켬에서만 불린다
+function saveFishCellsTx(rows) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const r of rows) { if (r[1] == null) stmtDeleteFish.run(r[0]); else stmtUpsertFish.run(r[0], r[1], r[2]); }
+    db.exec('COMMIT');
+  } catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+}
 
 // === ★★[T495 2026-09-28] 부분 수확 — 개체에 **남은 단위** ================================
 //   `fish_cells`·`mined_cells` 와 **같은 문법**: 온전한 개체는 적지 않는다(암묵적 온전) → 표가 작다.
@@ -1058,7 +1066,7 @@ module.exports = {
   getClaims, insertClaim, updateClaimState, updateClaimOwner, deleteClaim, getDeedChunks, saveDeedChunk, deleteDeedChunk, getDeedOwners, saveDeedOwner, saveDeedDebt, saveDeedHome,   // ★[T45] 사유지 v2 — 종류·상태기 영속
   insertHarvestedSeed, getAllHarvestedSeeds, promoteHarvestedDays, deleteHarvestedSeed,   // ★[T341] 재생 — 벤 기록을 지우는 문
   upsertMinedCell, getAllMinedCells, deleteMinedCell,
-  upsertFishCell, getAllFishCells, deleteFishCell,
+  upsertFishCell, getAllFishCells, deleteFishCell, saveFishCellsTx,
   upsertSeedHp, getAllSeedHp, deleteSeedHp,   // ★[T978] 덜 벤 시드 자연물의 남은 hp(켠 팔만 · 표는 처음 쓸 때)
   upsertFellCut, getAllFellCut, deleteFellCut,   // ★[T1616] 깎인 나무의 깎은 몫(켠 팔만 · 표는 처음 쓸 때)
   upsertPickedSeed, getAllPickedSeeds, deletePickedSeed,   // ★[T495] 부분 수확 — 개체에 남은 단위(켠 팔만 · 표는 처음 쓸 때)
