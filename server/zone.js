@@ -9544,7 +9544,7 @@ async function _acceptConnection(ws, req, C) {
     // ★[정비 배치] 클라 손잡이 — 서버 env 가 정본이다(클라 상수 금지 · `carryCfg` 와 같은 규약).
     uiCfg: {
       ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
-      ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX } } : null),   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
+      ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX }, snowSurf: { h: require('./snow').SURF_H, ref: require('./snow').SURF_REF } } : null),   // ★[T1648 ②] 면마다 거칠기 높이 h cm(덮인 몫 tanh(4d/h) — 클라 박은 수 0)   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
@@ -9963,6 +9963,7 @@ function handlePlayerInput(player, raw) {
     // ★[T487] 테스트 전용 — 적설을 세운다(0..1 · null = 세계 값으로 되돌림). 손잡이 끔이면 스냅에 칸이 없으니 **아무 일도 없다**.
     //   사계 스크린샷 "겨울(적설 1)"·픽셀 하네스 눈 0/1 이 이 문을 쓴다(세계 값은 `snow.js` 곡선 표가 잰다).
     _e2eSnow = (msg.snow === null || msg.snow === undefined) ? null : Math.max(0, Math.min(1, +msg.snow || 0));
+    if (T487_SNOW) _e2eSnowCm = (msg.snowCm === null || msg.snowCm === undefined) ? null : Math.max(0, +msg.snowCm || 0);   // ★[T1648 ②] 깊이로 세움(켬만)
     _wxHint = { at: 0, v: null };   // 힌트 캐시를 즉시 무효화(`__e2e_clock` 과 같은 문법)
     send(player.ws, { type: 'notice', text: `🧪 적설 세움 — ${JSON.stringify(_e2eSnow)} · ${JSON.stringify(weatherNow())}` });
   }
@@ -11918,19 +11919,34 @@ let _wxHint = { at: 0, v: null };
 //   ⚠`weather.js`(T484 · 세션7) 무접촉 — 기온·강수는 **읽기만** 한다.
 const T487_SNOW = process.env.T487_SNOW === '1';
 let _e2eSnow = null;   // ★테스트 전용(`__e2e_snow` · E2E_GIVE) — 적설을 세운다. null = 세계 값 그대로
+let _e2eSnowCm = null; // ★[T1648 ②] 테스트 전용 · 켬만 — 깊이 cm 로 세운다(`__e2e_snow` 의 `snowCm`). null = 세움 없음
+// ★★[T1648 ② 2026-12-05] 켬(`T487_SNOW`)이면 **물 mm 판**(`snow.js makeMm` — 쌓임 · 녹음 mm · 깊이 cm · 덮인 몫 tanh(4d/h))을 읽는다.
+//   끔이면 종전 판(`snow.js` 기본 — 0..1 눈금) 그대로다: T500 서리만 켠 판의 "snow = 0" 도 종전 값이다(끔 = 종전 바이트).
+function _snowMod() { const S = require('./snow'); return T487_SNOW ? S.mm : S; }
+/** 그 판의 날것 값(끔 0..1 · 켬 물 mm) — 서리의 "snow = 0" 과 결산만 읽는다(0 인가 · 바뀌었나). */
 function _snowNow(day) {
   if (_e2eSnow !== null) return _e2eSnow;
-  try { return require('./snow').snowAt(day); } catch (e) { return 0; }
+  if (_e2eSnowCm !== null) return _e2eSnowCm;
+  try { return _snowMod().snowAt(day); } catch (e) { return 0; }
+}
+/** ★[T1648 ②] 켬만 — 스냅에 싣는 두 칸: `snow` = 기준 면(짧은 풀 h 10 cm)의 덮인 몫 0..1 · `snowCm` = 눈 깊이 cm. */
+function _snowWire(day) {
+  const S = require('./snow'), h = S.SURF_H[S.SURF_REF];
+  let cm;
+  if (_e2eSnowCm !== null) cm = _e2eSnowCm;
+  else if (_e2eSnow !== null) cm = S.depthOfCover(_e2eSnow, h);
+  else { try { cm = S.mm.depthCmAt(day); } catch (e) { cm = 0; } }
+  const snow = _e2eSnow !== null ? _e2eSnow : +S.coverOf(cm, h).toFixed(4);
+  return { snow, snowCm: +(+cm || 0).toFixed(4) };
 }
 // ★★[T1630 ④ 2026-12-05] 이음매 섞기 — 이웃 존 클라(관측 소켓)는 이 존 적설을 welcome `weather.snow` 로만 받았다(날이 바뀌면 낡는다).
 //   켬이면 값이 바뀔 때 관측자에게만 한 줄(`{ type: 'snow', snow }`) — 플레이어는 종전 `gauges` 로 받는다 · 끔 = 이 함수를 안 부른다(종전 바이트).
 let _t1630ObsV = null;
 function _t1630ObsSnow() {
   if (!observers.size) { _t1630ObsV = null; return; }
-  const v = _snowNow(gameDayNow());
-  if (v === _t1630ObsV) return;
-  _t1630ObsV = v;
-  const str = JSON.stringify({ type: 'snow', snow: v });
+  const str = JSON.stringify(Object.assign({ type: 'snow' }, _snowWire(gameDayNow())));   // ★[T1648 ②] 덮인 몫 + 깊이 cm
+  if (str === _t1630ObsV) return;
+  _t1630ObsV = str;
   for (const ws of observers.keys()) rawSend(ws, str);
 }
 // ★★[T500 2026-09-28] **겨울 이펙트 셋 — 눈보라 · 입김 · 서리**(재민 눈 · T487 회부).
@@ -11964,7 +11980,7 @@ function weatherNow() {
   if (_wxHint.v && now - _wxHint.at < 1000) return _wxHint.v;
   let v = null;
   try { const _dt = gameDayT(now); v = require('./weather').hintOf(gameDayNow(), bodyNight(now), 0, _dt.t, _dt.ph); } catch (e) { v = null; }   // ★[T484 ①] 그 시각의 ℃
-  if (T487_SNOW && v) v.snow = _snowNow(gameDayNow());   // ★[T487] 칸 하나(켬만)
+  if (T487_SNOW && v) Object.assign(v, _snowWire(gameDayNow()));   // ★[T487] 칸(켬만) · ★[T1648 ②] snow = 기준 면 덮인 몫 · snowCm = 깊이 cm
   if (T500_WINTER_FX && v) v.frost = _frostNow(now);     // ★[T500] 칸 하나(켬만)
   _wxHint = { at: now, v };
   return v;
@@ -21335,7 +21351,7 @@ setInterval(() => {
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
   //   값은 절대 게임일의 순수 함수라 이 줄이 없어도 답은 같다 — 이 줄은 **하루 한 번**을 제 자리에 세울 뿐이다.
-  if (T487_SNOW) { try { require('./snow').at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); }   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
+  if (T487_SNOW) { try { _snowMod().at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); }   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
 
   // === 14.49-e3-perf5: idle zone skip ===
   // 사람 player(isNpc=false) + observer 모두 0명이면 tick 풀 처리 skip.

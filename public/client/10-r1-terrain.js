@@ -357,9 +357,41 @@
   }
   function _t1630Own() { const v = _t1630ZV(primaryZoneId); return v !== null ? v : _gtSnowNow(); }
   function _t1630W() { return (typeof handoffCommit === 'number' && handoffCommit > 0) ? handoffCommit : 0; }
-  function _snowZoneAt(wx, wy) {
+  function _snowZoneAt(wx, wy) { return _t1630Blend(wx, wy, _t1630ZV, _t1630Own); }
+  // ★★[T1648 ② 2026-12-05] **깊이 판** — 서버 켬(`T487_SNOW`)이면 스냅에 `snowCm`(눈 깊이 cm · `server/snow.js makeMm`)이 같이 온다.
+  //   `snow` 칸의 뜻은 "기준 면(짧은 풀 h 10 cm)의 덮인 몫 0..1" 이다(위 읽는 자리 전부 0..1 로 그대로 읽는다).
+  //   면마다 덮인 몫 = tanh(4·d / h) · h = 서버 `uiCfg.snowSurf.h[면]`(cm · 박은 수 0). 그리기(할 일 3)는 아래 셋을 읽는다:
+  //     `_snowCmAt(wx, wy)`        자리의 깊이 cm(존 이음매에서 깊이를 넓이로 섞는다 — `_snowZoneAt` 과 같은 상자)
+  //     `_snowCoverOf(dCm, surf)`  면 `surf`(plank · yard · thatch · sgrass · furrow · rock · tgrass)의 덮인 몫 0..1
+  //     `_snowCoverSurf(wx, wy, surf)` = `_snowCoverOf(_snowCmAt(자리), surf)` × 불 곁 남는 몫(`_snowKeepAt`)
+  //   서버가 `snowCm` 을 안 보내면(끔 · 옛 서버) 깊이 = null ⇒ 덮인 몫은 `snow` 칸 그대로(종전).
+  function _t1630ZCm(zid) {
+    const c = (zid && typeof conns !== 'undefined') ? conns.get(zid) : null, v = c ? c.snowCm : undefined;
+    return (typeof v === 'number' && v === v) ? (v > 0 ? v : 0) : null;
+  }
+  function _t1630OwnCm() {
+    const v = _t1630ZCm(primaryZoneId);
+    if (v !== null) return v;
+    return (typeof myWeather !== 'undefined' && myWeather && typeof myWeather.snowCm === 'number') ? Math.max(0, myWeather.snowCm) : 0;
+  }
+  function _snowHasCm() { return typeof myWeather !== 'undefined' && !!myWeather && typeof myWeather.snowCm === 'number'; }
+  function _snowCmAt(wx, wy) { return _snowHasCm() ? _t1630Blend(wx, wy, _t1630ZCm, _t1630OwnCm) : null; }
+  function _snowSurfH(surf) {
+    const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null;
+    const h = S && S.h ? S.h[surf || S.ref] : undefined;
+    return (typeof h === 'number' && h > 0) ? h : null;
+  }
+  function _snowCoverOf(dCm, surf) { const h = _snowSurfH(surf); return (h && dCm > 0) ? Math.tanh(4 * dCm / h) : 0; }
+  function _snowCoverSurf(wx, wy, surf) {
+    const d = _snowCmAt(wx, wy);
+    if (d === null || _snowSurfH(surf) === null) return _snowCover(wx, wy);   // 깊이 없음 = 종전 한 값
+    if (!(d > 0)) return 0;
+    const k = _snowKeepAt(wx, wy);
+    return k > 0 ? _snowCoverOf(d, surf) * (k < 1 ? k : 1) : 0;
+  }
+  function _t1630Blend(wx, wy, zvOf, ownOf) {
     if (_t1630NoSnow) return 0;
-    const own = _t1630Own(), w = _t1630W();
+    const own = ownOf(), w = _t1630W();
     if (!(w > 0) || !_t1630Z.live.size || typeof zonesMeta === 'undefined') return own;
     const x0 = wx - w, x1 = wx + w, y0 = wy - w, y1 = wy + w, pm = zonesMeta[primaryZoneId];
     if (pm) { const px = pm.worldOffsetX || 0, py = pm.worldOffsetY || 0;
@@ -369,7 +401,7 @@
       const m = zonesMeta[zid], zx = m.worldOffsetX || 0, zy = m.worldOffsetY || 0;
       const ox = Math.min(x1, zx + (m.zoneWidth || 0)) - Math.max(x0, zx); if (!(ox > 0)) continue;
       const oy = Math.min(y1, zy + (m.zoneHeight || 0)) - Math.max(y0, zy); if (!(oy > 0)) continue;
-      const zv = zid === primaryZoneId ? null : _t1630ZV(zid), v = zv !== null ? zv : own;   // 소켓에서 바로 읽는다(주 존이 막 바뀐 프레임에도 — 프레임 머리 표는 한 프레임 늦다 · 1판 실측 1e-4)
+      const zv = zid === primaryZoneId ? null : zvOf(zid), v = zv !== null ? zv : own;   // 소켓에서 바로 읽는다(주 존이 막 바뀐 프레임에도 — 프레임 머리 표는 한 프레임 늦다 · 1판 실측 1e-4)
       acc += ox * oy * v; area += ox * oy;
     }
     const A = 4 * w * w;
@@ -611,7 +643,8 @@
     //   opt.probe = true → 다음 프레임부터 층마다 **그린 자리**(눈이 0 이어도 — 그림이 그려진 상자)를 적는다 · false → 끈다.
     //   opt.raw = true → 탐침 기록 그대로(그림 객체 포함 · 페이지 안에서만 쓴다).
     //   ★[T1630 ③ ④] 하네스 훅(읽기 전용) — 자리 값 셋 · 불 목록 · 존 값.
-    window.__snowAt = (wx, wy) => ({ zone: _snowZoneAt(wx, wy), keep: _snowKeepAt(wx, wy), cover: _snowCover(wx, wy) });
+    window.__snowAt = (wx, wy) => ({ zone: _snowZoneAt(wx, wy), keep: _snowKeepAt(wx, wy), cover: _snowCover(wx, wy), cm: _snowCmAt(wx, wy) });   // ★[T1648 ②] cm = 자리 깊이(켬만 · 끔 null)
+    window.__snowCoverSurf = (wx, wy, surf) => _snowCoverSurf(wx, wy, surf);
     window.__snowFire = () => ({ R: _t1630FireR(), fires: _t1630FL.slice(), st: Object.assign({}, _t1630FSt) });
     window.__snowZones = () => ({ own: _t1630Own(), w: _t1630W(), primary: primaryZoneId, live: Array.from(_t1630Z.live), drop: _t1630Z.drop });
     window.__snowLayers = (opt) => {
