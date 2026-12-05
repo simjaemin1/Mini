@@ -293,6 +293,7 @@ function _t765Arrive(day) {   // 길 위 장부 — 닿은 사람을 받는 마�
     if (w.lastDay == null && npc && Number.isFinite(npc.age) && day > w.d0) npc.age += (day - w.d0) / 365;   // ★[T1080] 길 위 칸이 선 줄은 날마다 늙었다(`_walkRoadDay` — 두 번 늙기 0)   // ★[T1049 ④] 길 위에서도 늙는다 — econ 하루 늙기(`economy-sim.js` `n.age += 1 / 365`)를 걸은 날 수만큼(장부 안은 econ 밖이라 종전엔 그 날들이 빠졌다 · 새 수 0)
     if (w.t1342Seen && S.host.t1342Tell) S.host.t1342Tell(w, to);   // ★[T1342] 문 앞에서 돌아온 사람 — 본 것을 집 마을에 전한다(끔 = 칸 없음 · 안 불림)
     if (w.t1641) _t1641Join(w);   // ★[T1641 ③] 길 위 허기 그대로 받는 마을 사람이 된다
+    if (w.t1641) { const E = _t1641E(); if (E && typeof E.t1652Arrived === 'function') E.t1652Arrived(npc, to.econ, day); }   // ★[T1652] 닿은 날 · 들은 몫 대 닿은 날 몫(계측 칸)
     _econJoin(to, npc);
     if (to.econ._banditized) S.stats.t765IntoDis = (S.stats.t765IntoDis || 0) + 1;   // 걷는 사이 받는 마을도 해체됐다(그래도 그 마을에 붙는다 · 표에만)
     const joined = S.host.t765Join ? S.host.t765Join(w.pid, to, w.npc) : false;
@@ -515,6 +516,12 @@ function walkToVillage(vil, people, day, why, accept, dest) {   // dest = 호스
       unhappy ? { t1075: 1 } : {}, _walkLife(day, best.dbId, PK ? PK.bags[i] : null, why), t41 ? _t1641Road(moved[i], life) : {}));
     if (unhappy) {   // ★[T1075] 해체 셈(`t577Walk` · `t765Rows`)과 따로 센다
       S.stats.t1075Leave = (S.stats.t1075Leave || 0) + moved.length;
+      if (t41) {   // ★[T1652 바] 켬 떠남도 길 장부에 한 줄(같은 날 · 같은 길이면 그 줄에 더한다) — 닿음 · 길에서 죽음 · 받은 마을을 가린다(끔 = 이 갈래 0)
+        const R = S.t765Rows || (S.t765Rows = []), g0 = R.find((r) => r.t1641 && r.d0 === day && r.fromId === vil.dbId && r.toId === best.dbId);
+        if (g0) { g0.n += moved.length; g0.bodied += L.pids.length; }
+        else R.push({ d0: day, from: vil.name, fromId: vil.dbId, to: best.name, toId: best.dbId, n: moved.length, bodied: L.pids.length, t1641: 1, why,
+          cells: Math.round(bd), routeCells: Math.round(L.len / SZ), eta: L.ppd > 0 ? day + Math.ceil(Math.max(0, L.len - 0.5) / L.ppd) : null });
+      }
       log(day, `${vil.name} 불행 이탈 ${moved.length}명 → ${best.name}(${Math.round(bd)}셀) [T1075] — 몸 ${L.pids.length} · 길 ${Math.round(L.len / SZ)}셀 · 길 위 장부`);
       return moved.length;
     }
