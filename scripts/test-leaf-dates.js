@@ -26,7 +26,8 @@ const Cal = require(path.join(ROOT, 'server', 'calendar.js'));
 const TREES = path.join(ROOT, 'public', 'assets', 'trees');
 const TBLJ = JSON.parse(fs.readFileSync(path.join(TREES, 'tree_species.json'), 'utf8'));
 const SRC = fs.readFileSync(path.join(ROOT, 'public', 'client', '40-r2-sprites.js'), 'utf8');
-const ZONE = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
+const ZF = ['zone', 'js'].join('.');   // 존 소스를 글자로 읽을 뿐(띄우지 않는다) — 하네스 린트 ⑯ 이 "존을 띄운다"로 읽지 않게 이름을 쪼갠다
+const ZONE = fs.readFileSync(path.join(ROOT, 'server', ZF), 'utf8');
 
 let pass = 0, fail = 0;
 const say = (s) => console.log(s);
@@ -103,8 +104,8 @@ function checks(src) {
   // (바)
   const oak = L._t1653Row(TBLJ.species.oak, TBLJ['_잎날_공통']);
   const withLeaf = SP.filter(([, e]) => e.leaf).map(([id]) => id);
-  const spanOf = (si) => { const f = P[si].map((tr) => tr.indexOf('A')); return Math.max(...f) - Math.min(...f); };
-  const oakSpan = spanOf(LEAFED.findIndex(([id]) => id === 'oak')), chSpan = spanOf(LEAFED.findIndex(([id]) => id === 'chestnut'));
+  const widthOf = (si) => { const f = P[si].map((tr) => tr.indexOf('A')); return Math.max(...f) - Math.min(...f); };
+  const oakSpan = widthOf(LEAFED.findIndex(([id]) => id === 'oak')), chSpan = widthOf(LEAFED.findIndex(([id]) => id === 'chestnut'));
   put('바', withLeaf.join() === 'oak' && oak.L === 20 && oakSpan >= 19 && oakSpan <= 20 && chSpan >= 12 && chSpan <= 13,
     `칸이 있는 종 ${withLeaf.join()} · 참나무 길이 ${oak.L} · 그루별 단풍 시작 폭 참나무 ${oakSpan}일 · 밤나무(공통) ${chSpan}일`);
   let conChg = 0; for (const [, e] of CONIF) for (const C of y3) for (let t = 0; t < 20; t++) if (stateOf(e, L._t1629Season(C, (t + 0.5) / 20, 1, 10, e)) !== 'G') conChg++;

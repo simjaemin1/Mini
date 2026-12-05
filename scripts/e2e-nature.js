@@ -24,6 +24,7 @@
 // 사용: ZDB=/tmp/e2e-nature.db node scripts/e2e-nature.js
 // =============================================================================
 'use strict';
+process.env.T1653_LEAF_DATES = '0';   // [T1653] 이 하네스는 열매판 ↔ 그 철 잎 판의 **같은 그루 번호**를 잰다(철 경계 길 · T1629) — 잎 날짜(달력의 날 · 켬 기본)는 `test-leaf-dates.js` 가 잰다. 끔 = 종전
 if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트(존 설정 · central 기본) — 띄우는 동안 이 기계에서 혼자 쥔다(나란히 돌면 줄 선다 · `lib-port.hold`)
 const path = require('path');
 const fs = require('fs');

@@ -17,6 +17,7 @@ const FB = require('./fixture-boot');
 fs.mkdirSync(OUTD, { recursive: true });
 const CPORT = 3010, ZPORT = 3020, T = '/tmp/t1653p'; fs.mkdirSync(T, { recursive: true });
 const PH = T + '/phase.txt'; fs.writeFileSync(PH, '0.25');
+const FRUIT = [].concat(...Object.values(TBL).map((e) => [].concat(e.summer || [], e.autumn || [])));   // 열매판(잎 + 열매 · 굽기가 가을 잎으로 구웠다)
 const BROAD = Object.keys(TBL).filter((k) => L.kindOf(k) !== 'con');
 const YEAR = 365;
 const DAYS = { spring: D.SP2, summer: D.S_MID + YEAR, autumn: D.A_MID + YEAR, winter: D.W_MID + YEAR };   // 둘째 해(겨울을 한 번 지난 뒤의 봄 = 잎이 돌아온 모습)
@@ -49,9 +50,10 @@ require(path.join(ROOT,'server','zone.js'));`);
 const EVID = (a) => {
   const S = new Set(a.names), B = new Set(a.broad); const P = window.__leafPlates ? window.__leafPlates([myCalendar]) : null; if (!P) return null;
   const cv = document.getElementById('canvas'), W = cv ? cv.width : 1280, H = cv ? cv.height : 720;
-  const o = { scrBroad: 0, scrDrawnSeason: 0, scrConifer: 0, scrConiferSeason: 0, known: P.trees.length, label: myCalendar && myCalendar.label, on: P.on };
+  const FR = new Set(a.fruit || []); const o = { scrFruitPlate: 0, scrBroad: 0, scrDrawnSeason: 0, scrConifer: 0, scrConiferSeason: 0, known: P.trees.length, label: myCalendar && myCalendar.label, on: P.on };
   P.trees.forEach((t, i) => { const d = window.__treeSpriteFor(t[0], t[1], t[2], false) || ''; const s = window.__w2s(t[1], t[2]); if (!(s.px > 0 && s.px < W && s.py > 0 && s.py < H + 60)) return;
-    if (B.has(t[0])) { o.scrBroad++; if (S.has(d)) o.scrDrawnSeason++; } else { o.scrConifer++; if (S.has(d)) o.scrConiferSeason++; } });
+    if (B.has(t[0])) { o.scrBroad++; if (FR.has(d)) o.scrFruitPlate++; if (S.has(d)) o.scrDrawnSeason++; } else { o.scrConifer++; if (S.has(d)) o.scrConiferSeason++; } });
+  try { let fr = 0, tot = 0; for (const c of conns.values()) { if (!c.meta || !c.resources) continue; const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) { if (r.type !== 'tree' || !r.sp || !B.has(r.sp)) continue; const s = window.__w2s(ox + r.x, oy + r.y); if (!(s.px > 0 && s.px < W && s.py > 0 && s.py < H + 60)) continue; tot++; if (r.fruitNow) fr++; } } o.fruitNowOnScreen = fr; o.broadChecked = tot; } catch (e) { o.fruitErr = String(e); }
   return o;
 };
 async function hideUI(page) { return page.evaluate(() => { const hs = []; for (const e of document.body.querySelectorAll('*')) { if (e.tagName === 'CANVAS' || e.querySelector('canvas')) continue; const c = getComputedStyle(e); if ((c.position === 'fixed' || c.position === 'absolute') && c.visibility !== 'hidden') { e.style.visibility = 'hidden'; hs.push(e); } } window.__hid = hs; return hs.length; }); }
@@ -87,7 +89,7 @@ async function showUI(page) { await page.evaluate(() => { for (const e of window
       opt = opt || {};
       const set = await L.feed(page, day);
       await sleep(1800); await L.bakeWait(page); await L.waitPlates(page);
-      const ev = await page.evaluate(EVID, { names: L.SEASON_ARR, broad: BROAD });
+      const ev = await page.evaluate(EVID, { names: L.SEASON_ARR, broad: BROAD, fruit: FRUIT });
       const hid = await hideUI(page);
       await sleep(400);
       const buf = await page.screenshot();
@@ -96,7 +98,7 @@ async function showUI(page) { await page.evaluate(() => { for (const e of window
       let diff = null; if (prev && prev.width === png.width) { let n = 0; for (let i = 0; i < png.width * png.height; i++) if (L.differs(prev, png, i)) n++; diff = n; }
       prev = png;
       const raw = path.join(OUTD, '_raw-' + name + '.png'); fs.writeFileSync(raw, buf);
-      say({ name, day, label: ev && ev.label, fed: set, hidUI: hid, broadOnScreen: ev && ev.scrBroad, seasonPlateDrawn: ev && ev.scrDrawnSeason, coniferOnScreen: ev && ev.scrConifer, coniferSeason: ev && ev.scrConiferSeason, diffPxFromPrev: diff });
+      say({ name, day, label: ev && ev.label, fed: set, hidUI: hid, broadOnScreen: ev && ev.scrBroad, seasonPlateDrawn: ev && ev.scrDrawnSeason, fruitNowOnScreen: ev && ev.fruitNowOnScreen, broadChecked: ev && ev.broadChecked, fruitErr: ev && ev.fruitErr, coniferOnScreen: ev && ev.scrConifer, coniferSeason: ev && ev.scrConiferSeason, diffPxFromPrev: diff });
       return raw;
     };
     // [T1653] 둘째 해의 같은 자리 · 달력 정본이 날을 정한다(날짜 박음 0 — 달 · 일은 고증 값)
