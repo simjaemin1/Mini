@@ -12,8 +12,8 @@ if (process.argv[2] === '--bots') {
   const fs = require('fs'), WS = require(path.join(__dirname, '..', 'node_modules', 'ws'));
   const log = (s) => { if (LOG) try { fs.appendFileSync(LOG, `${s}\n`); } catch (e) {} };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const cnt = new Array(N).fill(0);
-  setInterval(() => { log(`n ${Date.now()} ${cnt.join(',')}`); }, 60000);
+  const cnt = new Array(N).fill(0), rn = new Array(N).fill(0);
+  setInterval(() => { log(`n ${Date.now()} ${cnt.join(',')} req ${rn.join(',')}`); }, 60000);
   (async () => {
     let V = null;
     for (let i = 0; i < 300 && !V; i++) { try { const r = await fetch(`http://localhost:${PORT}/startinfo`, { signal: AbortSignal.timeout(5000) }); const j = await r.json(); if (j && j.villages && j.villages.length) V = j.villages; } catch (e) {} if (!V) await sleep(2000); }
@@ -26,7 +26,9 @@ if (process.argv[2] === '--bots') {
       const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
       ws.on('error', () => {});
       ws.on('close', (c) => { log(`close ${i} ${Date.now()} ${c}`); clearInterval(walk); });
-      ws.on('message', () => { const t = Date.now(); cnt[i]++; if (last && t - last > 40) log(`gap ${i} ${t} ${t - last}`); last = t; });
+      let reqAt = 0;   // ★사람 요청(거래소 시세표 `village_trade`)을 4초마다 — 답이 올 때까지(`village_trade` 또는 `notice`) 걸린 ms 가 100 넘으면 `req` 줄(하루 경계에 마을 장부 줄 서기를 사람 쪽에서 본다)
+      ws.on('message', (raw) => { const t = Date.now(); cnt[i]++; if (last && t - last > 40) log(`gap ${i} ${t} ${t - last}`); last = t;
+        if (reqAt && raw.length < 20000) { const h = raw.toString('latin1', 0, 40); if (h.indexOf('village_trade') >= 0 || h.indexOf('"notice"') >= 0) { const d = t - reqAt; reqAt = 0; rn[i]++; if (d > 100) log(`req ${i} ${t} ${d}`); } } });
       ws.on('open', () => {
         log(`open ${i} ${Date.now()}`);
         setTimeout(() => {
@@ -38,6 +40,7 @@ if (process.argv[2] === '--bots') {
             const go = ph < 120;
             send({ type: 'input', seq: ++seq, vx: go ? D[k][0] : 0, vy: go ? D[k][1] : 0 });
           }, 33);
+          setInterval(() => { if (reqAt && Date.now() - reqAt > 15000) { log(`req ${i} ${Date.now()} lost`); reqAt = 0; } if (!reqAt) { reqAt = Date.now(); send({ type: 'village_trade', vid: v.vid, numeraire: 'wheat' }); } }, 4000 + i * 37);
         }, 3000);
       });
       await sleep(400);
