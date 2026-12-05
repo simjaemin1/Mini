@@ -2776,6 +2776,11 @@ function t1641RoadDebt(h, hp) {   // 닿은 몸 → 빚(거울 그대로 · 같�
   const fd = (Math.max(0, K.fed0 - (h == null ? 100 : h)) / K.DH + Math.max(0, 100 - (hp == null ? 100 : hp)) / K.hpDay) / _t1641Scale(K);
   return fd > 1e-9 ? fd : 0;
 }
+function t1641Arrive(p, h, hp) {   // 닿은 사람 — 길 위 허기 · HP 그대로 econ 사람이 된다(빚 = 거울 · 몸 게이지가 선 사람은 그 게이지)
+  if (!p) return;
+  p._fd = t1641RoadDebt(h, hp);
+  if (p._mh != null) { p._mh = h == null ? p._mh : h; p._mhp = hp == null ? p._mhp : hp; }
+}
 function _t1641Speed() { try { const V2 = require('./economy-sim-v2'); if (V2 && V2.CARAVAN_DAY_SPEED > 0) return V2.CARAVAN_DAY_SPEED; } catch (e) {} return 500; }
 function _t1641Row(v) { const R = v._t1641Ring; return R && R.length ? R[R.length - 1] : null; }
 // 날 셈(인구 식 안) — 흐름 EMA · 오늘 줄(고리) · 출생. 반환 = 그날 dP(≥ 0)
@@ -8961,7 +8966,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
-  T1641_LEAVE_MBMC, t1641Model, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
+  T1641_LEAVE_MBMC, t1641Model, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
   T1149, t1149LeanDays, t1149WinterDays, t1149WinterNeed, T1297_BIRTH_FOOD, T1297_FAMINE_DAYS, t1297WinterLeft, t1297NeedDays, T1306_BIRTH_GRADE, t1306Ratio, t1306GradeDP, T1319_AUTUMN_LOOK, T1319_AUTUMN_MIG, t1319AutumnLeft, t1319MigNeedDays, T1346_BIRTH_FLOW, t1346FlowShort, T1373_HOME_CAP, t1373HomeCap, t1373Hcap, T1363_FAMINE_TOOLS, t1363ToolCrit, t1363StoneReady, t1363StoneShort,   // ★[T1373] 땅 상한 = 집터 수 — 하네스가 정본 함수를 그대로 부른다 · ★[T1363] 기근 블록 · 도구 바닥 — 하네스가 정본 함수를 그대로 부른다 · ★[T1346] 흐름 문(하네스가 정본 함수를 그대로 부른다) · ★[T1149] 겨울 골짜기 — 손잡이 갈래 · 달력 셈 · 다가오는 겨울에 모자랄 식량(v2 가을 사 모으기가 읽는다)
   T1179_CROP_SEASON, t1179FieldDay, t1179Standing,   // ★[T1179] 작물 철 — 손잡이 · 밭 하루 · 밭에 선 먹을 것(계측)
   assignNPCJob, assignableJobs, JOB_SWITCH_COOLDOWN,

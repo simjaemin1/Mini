@@ -331,7 +331,7 @@ function _walkLife(day, to, pack, why) { return _t1080On() ? { dep: day, to0: to
 // ★[T1641 ③] 길 위 몸 = 굶던 그 몸 — 빚 → 길 위 허기 · HP(econ `t1641RoadStart` — T1197 거울의 역) · 닿으면 그 허기 그대로 빚으로(`_t765Arrive`)
 function _t1641E() { try { return require('../sim/economy-sim'); } catch (e) { return null; } }
 function _t1641Road(npc, life) { const E = _t1641E(); if (!life || !E || typeof E.t1641RoadStart !== 'function') return { t1641: 1 }; const r = E.t1641RoadStart(npc); return { t1641: 1, h: r.h, hp: r.hp, roadHp: r.hp }; }
-function _t1641Join(w) { const E = _t1641E(), npc = w.npc; if (!npc || !E || typeof E.t1641RoadDebt !== 'function') return; const h = w._st && w._st.h != null ? w._st.h : w.h, hp = w.roadHp != null ? w.roadHp : w.hp; npc._fd = E.t1641RoadDebt(h, hp); if (npc._mh != null) { npc._mh = h; npc._mhp = hp; } }
+function _t1641Join(w) { const E = _t1641E(); if (!w.npc || !E || typeof E.t1641Arrive !== 'function') return; E.t1641Arrive(w.npc, w._st && w._st.h != null ? w._st.h : w.h, w.roadHp != null ? w.roadHp : w.hp); }
 function _walkRoadDay(w, day) {
   w.lastDay = day;
   const to0 = S.host.villages.find((v) => v.dbId === w.to);
