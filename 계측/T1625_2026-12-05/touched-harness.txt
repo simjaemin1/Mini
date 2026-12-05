@@ -167,3 +167,5 @@ PASS 40 / FAIL 0
   걸린 시간 상위(초): test-tick-slicer.js 493 · test-lab-stone.js 148 · test-events.js 130 · test-t1347-fetch.js 44 · test-harness-lint.js 40 · test-t1625-known-world.js 18 · test-local-clocks.js 17 · test-forage-act.js 16 · test-floor-stone.js 14 · test-coll-grid.js 11
   걸린 시간 합: 하네스 1002초 · 러너 전체 1010초(그 사이 = 배수 · 정리 기다림 · 머리)
   배수(T1161): 쉼 1번 × 8초 · 건넘 29번(앞 판이 남긴 아이 없음)
+
+# [T1625 덧붙임] 위 판의 실패 1(test-seed-reserve ⓔ — v2 `seedReserveHeld(` 글자 수 핀 1)은 되사 올 짐 줄을 `seedReserveAvail(b.v, r) + (켬 몫)` 꼴로 고쳐 451360fb 에서 다시 돌렸다: === 결과: 27 PASS / 0 FAIL === · 나머지 28종 RC=0(위). 합 29/29.
