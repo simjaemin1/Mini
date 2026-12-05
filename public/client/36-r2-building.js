@@ -158,7 +158,7 @@
       if (kind !== 'garden' && _tileYardC) {
         // ★생성형 텍스처 실셀 다이아(64×32) — 마당·광장이 이어진 다짐 지면으로 읽힘(구 반크기 점묘 폐지)
         const _yc = kind === 'plaza' ? _tilePlazaC : _tileYardC;
-        ctx.drawImage(_yc, x - 32, y - 16);
+        if (!_snowHides(_yc, 'flat', 'yard', _t1630BA, _t1630BX, _t1630BY)) ctx.drawImage(_yc, x - 32, y - 16);   // ★[T1648 ④] 눈이 통째로 덮으면 밑 마당은 안 그린다
         _snowOver(ctx, _yc, x - 32, y - 16, 64, 32, _t1630BA, 'flat', 'yard', _t1630BX, _t1630BY);   // ★[T1630] 흙 마당 · 광장 눈(땅 눈과 같은 색 · 같은 값)
         return;
       }

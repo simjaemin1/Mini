@@ -639,7 +639,7 @@
   //     땅(굽는 타일) — θ = 세계 무늬 N(iso 화면 자리) · N = 주기 128 px 의 이어지는 값 잡음(32 · 16 · 4 px 세 겹)을 등수로 편 것 — **낮은 곳(N 작음)부터**.
   //       타일 원점에 맞춰 무늬를 민다(`_gtMask` 와 같은 문법) ⇒ 카메라 · 프레임 · 존과 무관(존 이음매에서도 같은 세계 무늬 · 누가 봐도 같은 화소).
   //     그림(지붕 · 마당 · 밭 · 판자 · 나무 · 바위 …) — θ = 등수(0.6 · 그림 제 밝기 등수 + 0.4 · 세계 무늬) — 그림의 어두운 결(이랑 골 · 이엉 골 · 판 틈)이
-  //       **먼저** 덮인다(낮은 곳) · 세계 무늬는 마당 칸이면 iso 자리 그대로(땅과 이어짐) · 선 것은 그림 자리(0, 0)로 읽는다.
+  //       **먼저** 덮인다(낮은 곳) · 세계 무늬는 마당 칸이면 칸 해시로 고른 위상(넷) · 선 것은 그림 자리(0, 0)로 읽는다.
   //       'cap'(윗면 띠) · 'lit'(빛 받은 면) · 'soil' 은 T1630 마스크 몫 e 를 문턱에 싣는다: θ' = 1 − e·(1 − θ) — 위가 막힌 화소 · 그늘 벽은 늦게(e 0 = 안 덮임).
   //   눈 빛: `ICE_COLOR` × 그 화소 제 밝기의 그늘(아래 그림의 결 · 물매 그늘이 눈 위에 비친다) · 그늘일수록 푸르게(R ↓ · B ↑) — 새 그림판 0.
   //   덮인 몫 눈금은 1/64(T1648_Q) — 화소가 덮이는 한 걸음이 그림의 1/64 이하(깊이에 대해 단조 · 튐 ≤ 1/64).
@@ -648,7 +648,7 @@
   //   ★계산: 그림 × 모드 × 위상마다 θ 를 한 번 굽고(`_t1648Ent`), 눈금 q 마다 눈 판을 한 번 굽는다(그림마다 넷까지 들고 있음) — 그릴 때는 drawImage 한 번(종전과 같다).
   // ═══════════════════════════════════════════════════════════════════════════
   const T1648_Q = 64, T1648_P = 128, T1648_KEEP = 4;
-  const _t1648 = { N: null, raw: null, gpat: new Map(), ent: new WeakMap(), st: { theta: 0, lv: 0, gl: 0, miss: 0, cull: 0, drawn: 0 } };
+  const _t1648 = { N: null, raw: null, gpat: new Map(), ent: new WeakMap(), qf: {}, st: { theta: 0, lv: 0, gl: 0, miss: 0, cull: 0, drawn: 0 } };
   function _t1648Hash(x, y, s) {
     let v = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0;
     v = Math.imul(v ^ (v >>> 13), 1274126177); v ^= v >>> 16;
@@ -780,15 +780,18 @@
     for (let i = 0, n = w * h; i < n; i++) if (th[i] < f) { const j = i * 4; d[j] = rgb[j]; d[j + 1] = rgb[j + 1]; d[j + 2] = rgb[j + 2]; d[j + 3] = rgb[j + 3]; }
     g.putImageData(id, 0, 0);
     ent.lv.set(q, c); _t1648.st.lv++;
+    //   ★[T1648 ④] 그릴 판은 ImageBitmap 으로 바꿔 든다 — 2D 캔버스 판을 그대로 drawImage 하면 크롬이 프레임마다 판을 다시 올린다
+    //     (지붕 · 도랑 · 곳간 판 29번이 4.2 ms — 실측 `계측/T1648_2026-12-05/프레임-층.json`). 바뀌기 전까지는 캔버스 판을 그린다(같은 화소).
+    if (typeof createImageBitmap === 'function') createImageBitmap(c).then((bm) => { if (ent.lv.get(q) === c) ent.lv.set(q, bm); }).catch(() => {});
     if (ent.lv.size > T1648_KEEP) ent.lv.delete(ent.lv.keys().next().value);
     return c;
   }
   //   면 열쇠 — 층 이름에서(서버 `uiCfg.snowSurf.h` 의 열쇠 · 박은 수 0). 부르는 쪽이 surf 를 주면 그것.
   const T1648_SURF = { roof: 'thatch', granary: 'thatch', yard: 'yard', site: 'yard', farm: 'furrow', ditch: 'furrow', bridge: 'plank', prop: 'plank', wall: 'plank', furniture: 'plank',
                        nature: 'tgrass', bush: 'tgrass', herb: 'tgrass', tree: 'tgrass', rock: 'rock', ore: 'rock' };
-  //   위상 — 마당 칸('flat')은 iso 자리 그대로(이웃 칸 · 땅과 무늬가 이어진다 · 카메라와 무관).
+  //   위상 — 세계 자리에서 고른다(카메라와 무관): 마당 칸('flat')은 칸 해시로 넷 가운데 하나 · 선 것은 그림 자리(0, 0).
   function _t1648Phase(mode, wx, wy, dw, iw) {
-    if (mode === 'flat') { const p = w2i(wx, wy), s = iw > 0 && dw > 0 ? iw / dw : 1; return [Math.round((p.x - 32) * s), Math.round((p.y - 16) * s)]; }
+    if (mode === 'flat') { const k = (_t1648Hash(Math.floor(wx / 32), Math.floor(wy / 32), 7) * 4) | 0; return [[0, 0], [41, 77], [83, 23], [17, 105]][k]; }   // 마당 칸 — 칸 해시로 넷 가운데 하나(칸마다 iso 위상을 따로 두면 그림판이 칸 수만큼 늘어 프레임이 +9 ms — 실측)
     return [0, 0];   // 선 것(지붕 · 나무 · 바위 …)은 그림에 박힌 무늬 — 그림이 세계 자리에 서 있으니 같이 박힌다(위상을 늘리면 θ 굽기가 그만큼 는다)
   }
   //   화면 밖 칠 거르기(회부 7) — 지금 변환으로 그 상자가 캔버스에 닿지 않으면 그리지 않는다(기울인 변환 · 전단은 거르지 않는다).
@@ -798,12 +801,25 @@
     const x0 = m.a * dx + m.e, x1 = x0 + m.a * dw, y0 = m.d * dy + m.f, y1 = y0 + m.d * dh;
     return (x0 < x1 ? x1 : x0) < 0 || (x0 < x1 ? x0 : x1) > cv.width || (y0 < y1 ? y1 : y0) < 0 || (y0 < y1 ? y0 : y1) > cv.height;
   }
+  /** ★[T1648 ④] 눈이 그 그림을 통째로 덮나(깊이 판 · 'flat' 마당 · 'roof' 지붕만 — 덮인 몫 눈금이 끝 · 눈 판이 섰다) —
+   *  참이면 부르는 쪽이 밑 그림을 안 그린다(같은 자리를 두 번 칠하지 않는다 · 덮인 화소 = 눈 빛 그대로 · 가장자리 반투명 몇 화소만 다르다).
+   *  끔 · 깊이 없음 · 덜 덮임 = 거짓(종전대로 그린다). a = 그 자리 `_snowCover` 게이트(실내 · 불 곁 0). */
+  function _snowHides(img, mode, layer, a, wx, wy) {
+    if (!(a > 0) || !img || wx == null || !_snowHasCm() || (mode !== 'flat' && mode !== 'roof')) return false;
+    const sf = T1648_SURF[layer] || 'sgrass';
+    if (Math.round(_snowCoverSurf(wx, wy, sf) * T1648_Q) < T1648_Q) return false;
+    const m = _t1648.ent.get(img), e = m && m[mode + _t1648Phase(mode, wx, wy)];
+    return !!(e && e.lv.has(T1648_Q));
+  }
   function _t1648Over(g, img, dx, dy, dw, dh, mode, layer, wx, wy, surf) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     if (dw == null) dw = iw; if (dh == null) dh = ih;
     if (_snowOffscreen(g, dx, dy, dw, dh)) { _t1648.st.cull++; return; }
     const sf = surf || T1648_SURF[layer] || 'sgrass';
-    const f = _snowCoverSurf(wx, wy, sf), q = Math.round(f * T1648_Q);
+    //   불 · 이웃 존이 없으면 덮인 몫은 면에만 달렸다 — 프레임마다 면 하나에 한 번 셈(`_t1630Frame` 이 비운다 · 같은 값)
+    let q;
+    if (!_t1630FL.length && !_t1630Z.live.size) { q = _t1648.qf[sf]; if (q === undefined) q = _t1648.qf[sf] = Math.round(_snowCoverSurf(wx, wy, sf) * T1648_Q); }
+    else q = Math.round(_snowCoverSurf(wx, wy, sf) * T1648_Q);
     if (!(q > 0)) return;
     const ph = _t1648Phase(mode, wx, wy, dw, iw);
     const ent = _t1648Ent(img, mode, ph);
@@ -820,6 +836,7 @@
     _t1630ZoneTick();   // ★[T1630 ④] 존 값이 바뀐 존의 땅 타일만 버린다(그리기 0)
     _t1630FireTick();   // ★[T1630 ③] 타는 불 목록 · 세기(그리기 0)
     _t1630St.budget = T1630_TWIN_PER_FRAME;
+    _t1648.qf = {};   // ★[T1648 ④] 면마다 덮인 몫 눈금 — 프레임마다 새로
     _t1630St.nLast = _t1630St.n; _t1630St.n = {};
     if (_t1630St.probe) { _t1630St.probeLast = _t1630St.probe; _t1630St.probe = []; }
     if (_t1630St.hook) return;
