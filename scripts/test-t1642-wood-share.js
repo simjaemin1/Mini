@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 4   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿는다
 // === scripts/test-t1642-wood-share.js — T1642: 나무 일을 "필요한 만큼만 · 하루의 몫으로"(손잡이 `T1642_WOOD_SHARE` · `T1617_WOOD_DAY` 켬 안 · 끔 기본) ===
@@ -14,6 +14,11 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //   ⑥ 단위 — 단 ↔ kg 으로 바꿔도 같은 답 · 하루 몫 단 × 3 = kg
 //   ⑦ 끔 = 종전 바이트 — T1617 켬 · 이 손잡이 없음 / '0' / 모르는 값 셋이 같은 글자 · T1617 끔이면 이 손잡이를 켜도 같은 글자 · 상수 사본 = 원본 · 번들 · 랩 두 벌 = 같은 글자
 //   ⑧ 미끼 둘(사본 · `T1642_BAIT`) — (가) 끔이 새는 사본(손잡이가 없으면 켬) → ⑦ 이 빨강 / (나) 왕복에 floor 를 되살린 사본 → ④ 이어짐 · 독립 재계산이 빨강.
+//   ★[T1650] 나무 일 전체 = 몫 일 하나(팔릴 양 · landBoost 뺌 · 보로노이 숲 표 · 남은 그루 상한 · 나무꾼 머릿수 0 — economy-sim `T1650` 블록):
+//   ⑨ 팔리는 흐름 ↑ → 일손 ↑(이어지게 — 기울기 = 1 ÷ 하루 몫) ⑩ 흐름 0(또는 들여옴) · 곳간 ≥ 쓸 양 → 일손 0 ⑪ 숲 끝이 멀어지면 같은 need 에 일손 ↑ — 랩 51마을 하나씩(단위)
+//      · 짧은 랩 판(시드 1020 × 400날 · 마을-해: 숲 끝 d 가 먼 해에 한 단 낼 일손이 준 마을-해 0) ⑫ 다 벤 뒤 남은 그루 → 0 이면 일손 → 0(이어지게 · 표 끝에서 d 가 멈추는 자리 0)
+//   ⑬ 켬 = 나무꾼 머릿수 0(작은 v2 세계 200날 · 날마다) · 흐름이 적힌다 ⑭ landBoost(land.wood)가 켬 하루 몫에 안 곱힌다 ⑮ T1650 블록도 번들 · 랩 두 벌에 같은 글자
+//   미끼 둘 더 — (다) 켬인데 값 후보(`_ratCandsOf` 나무꾼 줄 · 7716)가 자리 문을 건너뛰어 다시 나무꾼을 고르는 사본 → ⑬ 빨강 / (라) 팔릴 양 항을 0 으로 한 사본 → ⑨ 빨강.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -27,7 +32,9 @@ const BAITS = {
   // (나) 왕복에 floor — 하루 왕복 수를 정수로 자른다(T341 `_t341TripsPerDay` 의 계단)
   floor: { file: ECON_REL, from: 'return q * W / (2 * Math.max(0, +d || 0) / sp + c * q);', to: 'return q * c * q * Math.floor(W / (2 * Math.max(0, +d || 0) / sp + c * q)) / (c * q);' },
 };
-const BAIT_NAMES = { leak: ['⑦ 끔 = 종전 바이트(T1617 켬'], floor: ['④ 왕복 수가 정수를 넘는 자리', '④ 하루 몫 = 독립 재계산'] };
+BAITS.ljcand = { file: ECON_REL, from: "else if (slot('lumberjack')) candidates.push(", to: "else if (true) candidates.push(" };   // ★[T1650 (다)] 값 후보 길이 다시 나무꾼을(자리 문 건너뜀)
+BAITS.nosell = { file: ECON_REL, from: 'const sell = Math.max(0, v._t1650Flow || 0) * R.days', to: 'const sell = 0 * R.days' };   // ★[T1650 (라)] 팔릴 양 항 0
+const BAIT_NAMES = { ljcand: ['⑬ 켬 = 나무꾼 머릿수 0'], nosell: ['⑨ 팔리는 흐름 ↑ → 일손 ↑'], leak: ['⑦ 끔 = 종전 바이트(T1617 켬'], floor: ['④ 왕복 수가 정수를 넘는 자리', '④ 하루 몫 = 독립 재계산'] };
 
 // ───────────────────────────────── 아이 — 손잡이 값마다 새 프로세스 · 한 줄 JSON ─────────────────────────────────
 if (process.argv.includes('--worker')) {
@@ -51,6 +58,15 @@ if (process.argv.includes('--worker')) {
     const w = V2.createWorldV2({ seed: 42, villageCount: 4, namePool: ['가', '나', '다', '라'], infoRange: 5000, raidPer100: 0.005, picker: 'rational' });
     for (let d = 0; d < 60; d++) V2.tickWorldV2(w);
     out.twin = JSON.stringify(w.villages.map((v) => [v.npcs.length, v.storage, v.counts, v.housing]));
+  }
+  if (out.knob && out.has && E.t1650Plan) {   // ★[T1650 ⑬] 켬 · 작은 v2 세계 200날 — 날마다 나무꾼 머릿수 · 흐름
+    const V2 = require('../sim/economy-sim-v2');
+    if (E.setSeed) E.setSeed(42);
+    const w = V2.createWorldV2({ seed: 42, villageCount: 4, namePool: ['가', '나', '다', '라'], infoRange: 5000, raidPer100: 0.005, picker: 'rational' });
+    const lj0 = w.villages.reduce((a, v) => a + ((v.counts && v.counts.lumberjack) || 0), 0);
+    let ljMax = 0, ljDays = 0, flowAbs = 0;
+    for (let d = 0; d < 200; d++) { V2.tickWorldV2(w); const n = w.villages.reduce((a, v) => a + ((v.counts && v.counts.lumberjack) || 0) + v.npcs.filter((k) => k.currentJob === 'lumberjack').length, 0); ljMax = Math.max(ljMax, n); if (n) ljDays++; flowAbs += w.villages.reduce((a, v) => a + Math.abs(v._t1650Flow || 0), 0); }
+    out.t1650World = { lj0, ljMax, ljDays, flowAbs, moved: w.villages.reduce((a, v) => a + (v._t1650Moved || 0), 0), L: w.villages.map((v) => v._t1642L) };
   }
   if (out.knob && out.has) {
     const U = E.t1617Trees().U;
@@ -94,10 +110,50 @@ if (process.argv.includes('--worker')) {
     // ⑥ 단위 — 같은 양을 단 · kg 으로
     const lu = E.t1642Labor(base.need, base.need * 0.4, base.days, 0.7, base.per, 100), lk = E.t1642Labor(base.need * U, base.need * 0.4 * U, base.days, 0.7 * U, base.per * U, 100);
     out.units = { lu, lk, U, unitsKg: E.t1642DayUnits(mk(20, 0, A0, 77), 0) * U, kg: E.t1642H(77, c0) };
+    if (E.t1650Plan) {   // ★[T1650 ⑨ ~ ⑫ · ⑭]
+      const planF = (N, s, f, d0, land) => { const v = mk(N, s, A0, d0); if (land != null) v.land.wood = land; v._t1650Flow = f; E.t1642Plan(v, 10); return { L: v._t1642L, per: v._t1642Per, need: v._t1642NeedLast.need, days: v._t1642NeedLast.days, sell: v._t1650Sell }; };
+      const b0 = planF(100, 0, 0, 100);
+      out.flowSweep = []; for (let i = 0; i <= 400; i++) { const f = (i / 400) * 3 * b0.need / b0.days; out.flowSweep.push([f, planF(100, b0.need * 1.2, f, 100).L]); }
+      out.flowZero = [planF(100, b0.need, 0, 100).L, planF(100, b0.need * 1.5, 0, 100).L, planF(100, b0.need, -5, 100).L, planF(100, b0.need * 0.999, 0, 100).L];
+      out.landB = [0.45, 1, 2.5].map((x) => planF(20, 0, 0, 100, x));
+      // ⑪ · ⑫ 랩 표 마을 하나씩 — 같은 사람(20) · 같은 지평 · 곳간 0 · 벤 누계만 0 → S0 로(서 있는 그루 없는 판 = 랩 길)
+      const Tb = E.t1642Table(); out.vil = {};
+      for (const name of Object.keys((Tb && Tb.villages) || {})) {
+        const e = Tb.villages[name]; if (!(e.S0 > 0)) continue; const rows = [];
+        for (let i = 0; i <= 200; i++) { const v = mk(20, 0, A0, 100); delete v._t1642Stand; v.name = name; v._t1642CutCum = e.S0 * i / 200; v._t1642WantY = 1; E.t1642Plan(v, 10); rows.push([v._t1642CutCum, v._t1642D, v._t1642L, v._t1650Stand, v._t1642NeedLast.need / v._t1642NeedLast.days]); }
+        out.vil[name] = rows;
+        const Tr = E.t1617Trees(), k = Math.min(e.S0 * 0.95, 3 * rows[0][4] * 200 * Tr.U / Tr.Em), fine = [];   // 끝 몫(남은 그루가 지평 몫의 3배 → 0 · 처음 5 % 가파른 분위는 ⑪ 이 본다) 고운 걸음
+        for (let i = 0; i <= 200; i++) { const v = mk(20, 0, A0, 100); delete v._t1642Stand; v.name = name; v._t1642CutCum = e.S0 - k + k * i / 200; v._t1642WantY = 1; E.t1642Plan(v, 10); fine.push([v._t1642CutCum, v._t1642D, v._t1642L, v._t1650Stand]); }
+        (out.vilFine || (out.vilFine = {}))[name] = fine;
+      }
+    }
     out.consts = { CAP_KG: E.T1642.CAP_KG, MOVE_PX_S: E.T1642.MOVE_PX_S, PX_PER_M: E.T1642.PX_PER_M, STUMP_Y: E.T1642.STUMP_Y };
   }
   process.stdout.write(JSON.stringify(out) + '\n', () => process.exit(0));   // 큰 한 줄 — 다 쓴 뒤 끝낸다(곧바로 exit 하면 파이프에서 잘린다)
   return;
+}
+
+// ★[T1650 ⑪] 짧은 랩 판(시드 1020 × 400날 · 켬) — 마을-해마다 숲 끝 d 평균 · 한 단 낼 일손(ΣL ÷ Σ(L × 하루 몫))
+if (process.argv.includes('--lab')) {
+  const V2 = require('../sim/economy-sim-v2'), orig = V2.tickWorldV2, S = {}; let day = 0;
+  V2.tickWorldV2 = function (w) {
+    const r = orig.apply(this, arguments), y = Math.floor(day / 365);
+    for (const v of w.villages) {
+      const s = S[v.name] || (S[v.name] = []), Y = s[y] || (s[y] = { n: 0, d: 0, L: 0, Lp: 0, lj: 0 });
+      Y.n++; Y.d += v._t1642D || 0; Y.L += v._t1642L || 0; Y.Lp += (v._t1642L || 0) * (v._t1642Per || 0); Y.lj += (v.counts && v.counts.lumberjack) || 0;
+    }
+    day++; return r;
+  };
+  process.on('exit', () => { try { fs.writeSync(3, JSON.stringify({ days: day, S }) + '\n'); } catch (e) { /* 부모가 fd 3 을 안 열었다 */ } });
+  process.argv = [process.argv[0], path.join(ROOT, 'scripts/t17-metrics.js'), process.env.T1650_LAB_DAYS || '400', '1020'];
+  require(path.join(ROOT, 'scripts/t17-metrics.js'));
+  return;
+}
+function runLab() {
+  const env = Object.assign({}, process.env, { T1617_WOOD_DAY: '2', T1642_WOOD_SHARE: '1' }); delete env.T1642_BAIT;
+  const r = spawnSync(process.execPath, [__filename, '--lab'], { env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 1200000, stdio: ['ignore', 'ignore', 'pipe', 'pipe'] });
+  let o = null; try { o = JSON.parse(String(r.output[3] || '').trim()); } catch (e) { o = null; }
+  return { o, stderr: String(r.stderr || '').slice(-300), status: r.status };
 }
 
 // ───────────────────────────────── 어미 ─────────────────────────────────
@@ -191,6 +247,57 @@ const A = {
     const CH = fs.readFileSync(path.join(ROOT, 'server', 'chunk.js'), 'utf8'); assert(new RegExp("TREE_STUMP_Y: \\(\\) => _rgNum\\('T122_STUMP_Y', " + c.STUMP_Y + '\\)').test(CH), '그루터기 해');
     assert(close(o.on.v, 2, 1e-12) && close(o.on.W, 1008, 1e-12), `v ${o.on.v} W ${o.on.W}`);
   },
+  '⑨ 팔리는 흐름 ↑ → 일손 ↑(이어지게 · 기울기 = 1 ÷ 하루 몫)': (o) => {
+    const F = o.on.flowSweep; assert(F && F.length > 2, '판 없음'); const per = o.on.landB[1].per; void per;
+    assert.strictEqual(F[0][1], 0, '흐름 0 · 곳간 1.2 지평 → 0'); assert(F[F.length - 1][1] > 0, '흐름이 크면 일손이 선다');
+    let up = 0; for (let i = 1; i < F.length; i++) { const dL = F[i][1] - F[i - 1][1], df = F[i][0] - F[i - 1][0]; assert(dL >= -1e-12, `${i} 줄었다`); assert(dL <= df / o.on.base.per * (1 + 1e-9) + 1e-12, `${i} 튐 ${dL}`); if (dL > 0) up++; }
+    assert(up > 100, `흐름을 따라 는 걸음 ${up}`);
+  },
+  '⑩ 흐름 0(또는 들여옴) · 곳간 ≥ 쓸 양 → 일손 0': (o) => {
+    const z = o.on.flowZero; assert.strictEqual(z[0], 0); assert.strictEqual(z[1], 0); assert.strictEqual(z[2], 0, '들여오는 마을(흐름 < 0)'); assert(z[3] > 0 && z[3] < 1e-3, `곳간이 쓸 양 바로 밑이면 작은 일손 ${z[3]}`);
+  },
+  '⑪ 숲 끝이 멀어지면 같은 need 에 일손 ↑ — 랩 51마을 하나씩(단위)': (o) => {
+    const V = o.on.vil; const names = Object.keys(V); assert(names.length >= 51, `마을 ${names.length}`); let pairs = 0;
+    for (const n of names) { const R = V[n]; for (let i = 1; i < R.length; i++) {
+      const [, d0, L0, st0, w0] = R[i - 1], [, d1, L1, st1] = R[i]; void st1;
+      if (!(st0 / 200 > w0 * 1.0001) || !(R[i][3] / 200 > w0 * 1.0001)) continue;   // 남은 그루 상한이 안 무는 구간만(같은 need)
+      assert(R[i][4] === w0, `${n} need 같음`);
+      if (d1 > d0 + 1e-9) { pairs++; assert(L1 > L0, `${n} ${i}: d ${d0} → ${d1} · L ${L0} → ${L1}`); } else assert(L1 >= L0 - 1e-15, `${n} ${i} 뒤로`);
+    } }
+    assert(pairs > 51 * 20, `견준 걸음 ${pairs}`);
+  },
+  '⑪ 짧은 랩 판(시드 1020 × 400날) — 숲 끝이 먼 해에 한 단 낼 일손이 준 마을-해 0': (o) => {
+    const Lb = o.lab; assert(Lb && Lb.S, '랩 판이 돌지 않았다'); let cmp = 0, back = [];
+    for (const [n, Ys] of Object.entries(Lb.S)) for (let y = 1; y < Ys.length; y++) {
+      const a = Ys[y - 1], b = Ys[y]; if (!a || !b || !(a.Lp > 0) || !(b.Lp > 0)) continue;
+      const da = a.d / a.n, db = b.d / b.n, ua = a.L / a.Lp, ub = b.L / b.Lp;
+      if (db > da + 1e-9) { cmp++; if (!(ub > ua)) back.push(`${n} 해 ${y}: d ${da.toFixed(1)} → ${db.toFixed(1)} · 단당 일손 ${ua.toPrecision(4)} → ${ub.toPrecision(4)}`); }
+    }
+    o._t1650LabCmp = cmp; assert(cmp >= 20, `견준 마을-해 ${cmp}`); assert.strictEqual(back.length, 0, `뒤로 간 마을-해 ${back.length}/${cmp}: ${back.slice(0, 3).join(' · ')}`);
+    for (const Ys of Object.values(Lb.S)) for (const Y of Ys) if (Y) assert.strictEqual(Y.lj, 0, '랩 판 나무꾼 머릿수');
+  },
+  '⑫ 다 벤 뒤 남은 그루 → 0 이면 일손 → 0(이어지게 · d 는 칸 끝)': (o) => {
+    for (const [n, R] of Object.entries(o.on.vilFine)) {
+      const last = R[R.length - 1]; assert.strictEqual(last[2], 0, `${n} 다 벤 뒤 L ${last[2]}`); assert.strictEqual(last[3], 0, `${n} 남은 그루`);
+      const mx = Math.max(...R.map((r) => r[2])); assert(mx > 0, `${n} 일손 0 뿐`);
+      for (let i = 1; i < R.length; i++) assert(Math.abs(R[i][2] - R[i - 1][2]) <= 0.05 * mx, `${n} ${i} 튐 ${R[i - 1][2]} → ${R[i][2]}(최대 ${mx})`);
+      const C = o.on.vil[n]; assert(C[C.length - 1][1] > C[0][1], `${n} 숲 끝이 칸 끝까지 간다`);
+    }
+  },
+  '⑬ 켬 = 나무꾼 머릿수 0(작은 v2 세계 200날 · 날마다) · 흐름이 적힌다': (o) => {
+    const t = o.on.t1650World; assert(t, '판 없음'); assert.strictEqual(t.ljMax, 0, `나무꾼 ${t.ljMax}명 · ${t.ljDays}날`); assert(t.flowAbs > 0, '흐름 0');
+    assert(o.a1.twin !== undefined);
+  },
+  '⑭ landBoost(land.wood)가 켬 하루 몫 · 일손에 안 곱힌다': (o) => {
+    const B = o.on.landB; for (const b of B) { assert(close(b.per, B[0].per, 1e-12), `per ${b.per}`); assert(close(b.L, B[0].L, 1e-12), `L ${b.L}`); }
+  },
+  '⑮ T1650 블록 · 흐름 아홉 자리도 번들 · 랩 두 벌에 같은 글자': (o, P) => {
+    const a = P.econSrc.indexOf('// ★★[T1650'), e = P.econSrc.indexOf('}\n', P.econSrc.indexOf('function t1650Unjob')) + 2;
+    assert(a > 0 && e > a, '블록 표지'); const block = P.econSrc.slice(a, e);
+    const v2 = fs.readFileSync(path.join(ROOT, 'sim/economy-sim-v2.js'), 'utf8').split('\n').filter((l) => l.includes('v1.t1650Flow('));
+    assert.strictEqual(v2.length, 9, `흐름 자리 ${v2.length}`);
+    for (const [n, src] of Object.entries(P.copies)) { assert(src.indexOf(block) >= 0, `${n} 에 T1650 블록`); for (const l of v2) assert(src.indexOf(l) >= 0, `${n} 에 흐름 줄`); }
+  },
   '⑦ 번들 · 랩 두 벌 = 장부와 같은 글자(T1642 블록)': (o, P) => {
     const a = P.econSrc.indexOf('const T1642_WOOD_SHARE'), e = P.econSrc.indexOf('}\n', P.econSrc.indexOf('function t1642CutDay')) + 2;
     assert(a > 0 && e > a, '블록 표지'); const block = P.econSrc.slice(a, e);
@@ -211,22 +318,25 @@ function evaluate(o) { const red = []; for (const [name, fn] of Object.entries(A
 
 console.log('=== T1642 나무 몫 일 · 하루 몫 H(d)(손잡이 `T1642_WOOD_SHARE` · T1617 켬 안 · 끔 기본) ===');
 const real = gather(null);
+{ const L = runLab(); real.o.lab = L.o; if (!L.o) console.log('  (랩 판: ' + L.status + ' ' + L.stderr + ')'); }
 if (!(real.o.on && real.o.on.has)) { console.log('  ✗ 제품에 T1642 가 없다(손잡이 없는 옛 제품) — ' + real.runs.map((r) => r.status + ':' + r.stderr.slice(0, 160)).join(' | ')); console.log('\n=== T1642: 통과 0 · 실패 1 ==='); process.exit(1); }
 assert(Object.values(real.o).every((x) => x), '여섯 판이 다 돈다: ' + real.runs.map((r) => r.status + ':' + r.stderr.slice(0, 120)).join(' | '));
 { if (real.o.on.knob === true) { pass++; console.log('  ✓ 손잡이 값 1 이 읽힌다(T1617 켬 안)'); } else { fail++; console.log('  ✗ 손잡이 값 1 이 읽힌다'); } }
 const redReal = evaluate(real.o);
 for (const name of Object.keys(A)) { const r = redReal.find((x) => x[0] === name); if (r) { fail++; console.log('  ✗ ' + name + ' — ' + r[1]); } else { pass++; console.log('  ✓ ' + name); } }
 
-console.log('\n⑧ 미끼 둘 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
+console.log('\n⑧ 미끼 넷 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
 const judge = (bait) => {
-  const g = gather(bait), sites = g.runs.every((r) => /T1642_BAIT_SITES=1/.test(r.stderr));
+  const g = gather(bait); g.o.lab = real.o.lab; const sites = g.runs.every((r) => /T1642_BAIT_SITES=1/.test(r.stderr));
   const red = Object.values(g.o).every((x) => x) && g.o.on.has ? evaluate(g.o).map((x) => x[0]) : ['(판 죽음: ' + g.runs.map((r) => r.status + ':' + r.stderr.slice(-200)).join(' | ') + ')'];
   const want = BAIT_NAMES[bait];
   return { sites, red, want, hit: sites && want.every((w) => red.some((n) => n.startsWith(w))) };
 };
 const ok = (c, msg) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg); } };
-const J1 = judge('leak'), J2 = judge('floor');
+const J1 = judge('leak'), J2 = judge('floor'), J3 = judge('ljcand'), J4 = judge('nosell');
 ok(J1.hit, '미끼 (가) 끔이 샘(손잡이 없으면 켬) — 바꾼 자리 ' + (J1.sites ? 1 : '?') + ' · 빨강 ' + J1.red.length + '줄 · 포함: ' + J1.want.join(' · ') + ' · 빨강: ' + J1.red.join(' / '));
 ok(J2.hit, '미끼 (나) 왕복에 floor 를 되살림 — 바꾼 자리 ' + (J2.sites ? 1 : '?') + ' · 빨강 ' + J2.red.length + '줄 · 포함: ' + J2.want.join(' · ') + ' · 빨강: ' + J2.red.join(' / '));
+ok(J3.hit, '미끼 (다) 켬인데 값 후보 나무꾼 줄이 자리 문을 건너뜀 — 바꾼 자리 ' + (J3.sites ? 1 : '?') + ' · 빨강 ' + J3.red.length + '줄 · 포함: ' + J3.want.join(' · ') + ' · 빨강: ' + J3.red.join(' / '));
+ok(J4.hit, '미끼 (라) 팔릴 양 항 0 — 바꾼 자리 ' + (J4.sites ? 1 : '?') + ' · 빨강 ' + J4.red.length + '줄 · 포함: ' + J4.want.join(' · ') + ' · 빨강: ' + J4.red.join(' / '));
 console.log(`\n=== T1642: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
