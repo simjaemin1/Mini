@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const D = process.argv[2] || '/tmp/t1626long';
 const load = (n) => { for (const f of [path.join(D, n + '.json'), path.join(D, n + '.json.gz')]) { try { const b = fs.readFileSync(f); return JSON.parse(f.endsWith('.gz') ? zlib.gunzipSync(b) : b); } catch (e) {} } return null; };
-const LABS = [1020, 7, 42, 102, 11, 12, 13, 14, 15, 16], SRVS = [1020, 7, 42];
+const LABS = [1020, 7, 42, 102, 12, 13, 14, 15, 16, 17], SRVS = [1020, 7, 42];
 const med = (a) => { a = a.filter((x) => x != null && isFinite(x)).sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
 const mean = (a) => { a = a.filter((x) => x != null && isFinite(x)); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
 const sd = (a) => { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / (a.length - 1)) : null; };
