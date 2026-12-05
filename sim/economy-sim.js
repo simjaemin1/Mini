@@ -914,6 +914,7 @@ function consumeFood(v, need) {
   //     값은 그 품목의 **곳간 단위**(열량이 아니다) — 다른 `_cons` 호출부 24곳과 같은 단위다.
   //   ★새 수 0(소비량은 사다리가 적은 값 그대로) · 정본 재구현 0 · **기본 끔**(미설정 = 위 판정 그대로 = 비트 동일).
   if (foodConsOn()) for (const r in eaten) _cons(v, r, eaten[r]);
+  if (T1545_JOB_SCALE) for (const r in eaten) t1637Note(v, 'E', r, eaten[r]);   // ★[T1637] 켬 = 먹힌 양 장부(끔 = 무동작)
   if (T1309_HEALTH_EATEN) v._t1309LotH = _e09 ? _e09.eatEnd(v) : null;   // ★[T1309] 이번 끼니의 로트 건강(`_foodEaten` 과 같은 끼니 · 끔 = 무동작)
   return remaining;
 }
@@ -5467,6 +5468,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
         const _h98 = T1298_HEALTH ? [(_ck ? _t1298Hw(v, _ck[0]) / _ck[1] : _t1298Hw(v, 'food')) + usedSides.reduce((a, r) => a + 0.5 * _t1298Hw(v, r), 0), v.storage.cooked_food || 0] : null;   // ★[T1298 ②]
         if (_ck) v.storage[_ck[0]] -= 1 / _ck[1]; else v.storage.food -= 1;
         for (const r of usedSides) v.storage[r] -= 0.5;
+        if (T1545_JOB_SCALE) { t1637Note(v, 'E', _ck ? _ck[0] : 'food', _ck ? 1 / _ck[1] : 1); for (const r of usedSides) t1637Note(v, 'E', r, 0.5); }   // ★[T1637] 켬 = 요리 재료도 먹힌 양(조리식으로 먹힌다 · 끔 = 무동작)
         addProduce('cooked_food', cooked);
         if (_h98) { const _o98 = (v.storage.cooked_food || 0) - _h98[1]; _t1298Carry(v, 'cooked_food', _h98[0], _o98, _h98[1]); _t1309Tag(v, 'cooked_food', _o98, _h98[0]); }   // ★[T1309] 서버 로트에도
         workNPC(npc);
@@ -7429,10 +7431,30 @@ function allocBasketOf(job, ctx, world) {
 //   ③ 땅 식(폴백)의 채집 먹을 것도 식량 값으로(T1580 `_t1580ForageParts` 와 같은 자) — ② 가 잇는 두 값이 같은 축이어야 한다.
 //   ⚠거둠 철(`T1179_CROP_SEASON`)이 켜진 세계의 농사 창(한 해 기대값)은 이 카드 밖 — 기본 세계는 거둠 철이 꺼져 농부 산출이 날마다 든다(잰 판 101날 중 0인 날 0 ~ 1).
 const _T1602_JOBS = { forager: 1, farmer: 1, fisher: 1, hunter: 1 };   // ① 을 거는 일(위 머리말) — ★[T1624] 어부 · 사냥꾼도(아래 머리말 · 한 사람 더의 몫과 함께)
-function _t1602ItemVal(v, W, r, oldFn) {   // 품목 한 단위의 쓸모 값 — 먹는 값과 그 항의 종전 값식(시장 축) 가운데 큰 쪽 · oldFn 없음 = 먹는 값만
+// ★★[T1637 2026-12-05 · S5 · T1624 회부 ① · PM 판정 (가)] 손잡이 `T1545_JOB_SCALE` 안(새 손잡이 0 · 이 함수는 켬에서만 불린다).
+//   T1624 까지는 품목 값 = max(먹는 값, 시장 값)이었다 — 시장 값(그림자 값)은 "팔 수 있다면"의 값인데, 잰 것(계측/T1637_2026-12-05/표.md):
+//     물고기 · 고기는 잡힌 날 다 먹혀 재고가 0 에 붙고 그림자 값이 상한으로 달린다(물고기 ÷ 식량 38.9) · 실제로 장에 나간 양은 어부 1 % · 사냥 22 %.
+//   ⇒ max 를 걷고 **그 마을에서 그 품목이 최근 실제로 간 곳의 몫으로** 값을 잇는다(재화의 값 = 실제 쓰임의 값 · 썩은 몫 0):
+//     값 = (먹힌 양 × 먹는 값 + Σ 팔린 양 × 한 단위 더 팔 때 장이 쳐 준 값) ÷ (먹힌 + 팔린 + 썩은 양)
+//     먹힌 양 = `consumeFood` 사다리가 뺀 양 + 요리 재료(조리식으로 먹힌다) · 팔린 양 = 캐러밴에 실어 보낸 양(약탈 · 잃은 몫은 값 0 으로 분모에만) + 찾아온 상인이 사 간 양 ·
+//     장이 쳐 준 값 = v2 `_impactSellV2` 의 한 단위 더(받는 마을 곡선 · 짐 신선도 포함) / 사 간 쪽이면 그 곳간 곡선의 한 단위 더 · 썩은 양 = `tickDecay`.
+//     장부 고리 = 실현 배분과 같은 EMA(`allocRealCandidates` 의 α = 지난 날 ÷ 창 · 같은 자리에서 접는다 — 새 창 길이 0).
+//   먹을 것이 아닌 품목(`storageFoodPer` 0 — 약초 · 꿀 · 돌 · 가죽 · 잔가지)은 먹는 값이 없어 max 가 늘 시장 쪽이었다 — 종전 값식 그대로(이 카드 밖).
+//   최근 흐름이 없는 먹을 것(장부 0 — 첫 정산 전 · 처음 잡은 품목)은 먹는 값(먹을 것의 기본 쓰임 · 이어진다: 흐름이 생기면 EMA 로 조금씩 옮겨 간다).
+function _t1602ItemVal(v, W, r, oldFn) {   // 품목 한 단위의 쓸모 값(위 머리말 — ★T1637 꼴)
   const eat = storageFoodPer(v, r) * W('food');
-  const sell = oldFn ? oldFn() : 0;
-  return eat > sell ? eat : sell;
+  if (!(eat > 0)) return oldFn ? oldFn() : 0;
+  const L = v._t1637L; if (!L) return eat;
+  const E = L.E[r] || 0, S = L.S[r] || 0, M = L.M[r] || 0, D = L.D[r] || 0, den = E + S + D;
+  return den > 0 ? (E * eat + M) / den : eat;
+}
+// ★[T1637] 품목 흐름 장부 — 그날 칸에 더하고(`t1637Note`) 실현 배분이 접는 날 같은 α 로 접는다(`_t1637Fold`). 켬에서만 불린다.
+//   kind: 'E' 먹힘 · 'S' 팔려 나간 양 · 'M' 팔린 양 × 한 단위 더의 값 · 'D' 썩음.
+function t1637Note(v, kind, r, q) { if (!(q > 0) || !v) return; const B = v._t1637B || (v._t1637B = { E: {}, S: {}, M: {}, D: {} }); B[kind][r] = (B[kind][r] || 0) + q; }
+function _t1637Fold(v, dd, a) {
+  const B = v._t1637B || { E: {}, S: {}, M: {}, D: {} }, L = v._t1637L || (v._t1637L = { E: {}, S: {}, M: {}, D: {} });
+  for (const k of ['E', 'S', 'M', 'D']) { const b = B[k], l = L[k]; for (const r of new Set([...Object.keys(b), ...Object.keys(l)])) { const x = (b[r] || 0) / dd; l[r] = (l[r] === undefined) ? x : (1 - a) * l[r] + a * x; } }
+  v._t1637B = { E: {}, S: {}, M: {}, D: {} };
 }
 // ★★[T1624 2026-12-04 · S5 · T1602 회부 ① ②] 손잡이 `T1545_JOB_SCALE`('1' · '2' 안 · 새 손잡이 0 · 끔 = 아래 함수를 안 부른다 · 종전 바이트)
 //   T1602 셋째 꼴은 채집 · 농부만 먹는 값(× 굶을수록 커지는 W('food'))으로 쟀다 — 어부 · 사냥은 시장 값식이라 굶는 마을일수록 두 축이 벌어져
@@ -7476,6 +7498,7 @@ function allocRealCandidates(v, world, cands, ctx) {
   const _t26 = t1226On();
   const dp = (_t26 && v._t1226Pot) || v.dailyProductionBuf || {};
   const _sp = T1422_SIDE_WORK ? v._t1422SP : null;   // ★[T1422] 남는 시간 산출은 본업 1인 산출이 아니다(끔 = null)
+  if (T1545_JOB_SCALE && !(_t26 && prev === day) && !ctx.noFold) _t1637Fold(v, dd, a);   // ★[T1637] 품목 흐름 장부도 같은 자리 · 같은 α(위 `_t1602ItemVal` 머리말 · 끔 = 무동작)
   if (!(_t26 && prev === day) && !ctx.noFold) for (const r in dp) { const x = _sp && _sp[r] ? Math.max(0, (dp[r] || 0) - _sp[r]) : (dp[r] || 0); e[r] = (e[r] === undefined) ? x : (1 - a) * e[r] + a * x; }
   //   ★[T1226] 켬 = 일꾼 수도 같은 창으로 접는다 — 1인당 = 접은 산출 ÷ 접은 일꾼(그 산출을 낸 사람 수 · 막 옮긴 사람으로 나누면 옛 일은 부풀고 새 일은 눌려 되돌아온다).
   const _ne = _t26 ? (v._t1226NE || (v._t1226NE = {})) : null;
@@ -8991,7 +9014,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,

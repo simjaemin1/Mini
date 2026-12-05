@@ -1232,6 +1232,18 @@ function _impactBuyV2(v, r, budget, held) {   // ★[T692] held = 곳간 가운�
   return { qty, cost: F0 - _impactF(P, S, s0 - qty) };
 }
 // 매도: qty를 시장에 투하 — 수익 = F(s0+qty)−F(s0) < flat×qty. 반드시 재고 가산 '전'에 호출.
+// ★[T1637] 한 단위 더 팔 때 장이 쳐 주는 값 — 판 양 q 뒤 한 단위(`_impactSellV2(q + 1) − _impactSellV2(q)` · 짐 신선도 포함) × q 를 판 마을 장부 'M' 에.
+//   재고 가산 전에 부른다(`_impactSellV2` 규약). 켬에서만.
+function _t1637Sold(c, r, q, day) {
+  if (!(q > 0)) return;
+  const mc = (_impactSellV2(c.to, r, q + 1) - _impactSellV2(c.to, r, q)) * (T784_CARGO_AGE ? _t784Arrive(c, r, day) : 1);
+  v1.t1637Note(c.from, 'M', r, q * mc);
+}
+// ★[T1637] 찾아온 상인이 q 를 사 간 뒤 한 단위 더 사 갈 때의 값 = 그 곳간 곡선 F(s0 − q) − F(s0 − q − 1)(바닥 0 · 곳간 빼기 전에 부른다).
+function _t1637BuyMc(v, r, q) {
+  const P = _priceParamsV2(v, r), S = _impactSegs(P), s1 = P.sEff - q;
+  return _impactF(P, S, s1) - _impactF(P, S, Math.max(0, s1 - 1));
+}
 function _impactSellV2(v, r, qty) {
   if (!(qty > 0)) return 0;
   const P = _priceParamsV2(v, r), S = _impactSegs(P);
@@ -2164,7 +2176,7 @@ function* tickTradeV2Steps(world, day) {
       // 출발 — a.v.storage[cand.res] 차감 즉시
       const { cand, b, dist, N_units, pFrom, pTo } = best;
       if (_LOTH) _LOTH.capBegin(a.v, cand.res);   // ★[T732] 뗀 레코드를 짐에(끄면 무동작)
-      a.v.storage[cand.res] -= N_units;
+      a.v.storage[cand.res] -= N_units; if (v1.T1545_JOB_SCALE) v1.t1637Note(a.v, 'S', cand.res, N_units);   // ★[T1637] 켬 = 팔려 나간 양(값은 닿을 때 · 끔 = 무동작)
       const _lotG = _LOTH ? _LOTH.capEnd(a.v, cand.res) : null;
       a.sent += N_units * pFrom;
       // ★가치 변동(자기제한): 수출로 재고↓ → 현지 가격↑ → 다음 원정 이익↓ → 차익거래가 균형까지만.
@@ -2226,7 +2238,7 @@ function* tickTradeV2Steps(world, day) {
       let _lotG2 = null;   // ★[T732]
       if (_res2 && _n2 >= 1) {
         if (_LOTH) _LOTH.capBegin(a.v, _res2);
-        a.v.storage[_res2] -= _n2;                    // 출발 즉시 차감(첫 품목과 같은 자리·같은 문법)
+        a.v.storage[_res2] -= _n2; if (v1.T1545_JOB_SCALE) v1.t1637Note(a.v, 'S', _res2, _n2);   // ★[T1637]                    // 출발 즉시 차감(첫 품목과 같은 자리·같은 문법)
         if (_LOTH) _lotG2 = _LOTH.capEnd(a.v, _res2);
         a.sent += _n2 * _p2;
         if (T726_ONE_TARGET) a.prices[_res2] = _priceNowV2(a.v, _res2);   // ★[T726] 켬 — 첫 품목과 같은 값 문
@@ -2660,6 +2672,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     //   누름(종전 flat deliveredGive×pTo는 호가 불변 가정 → 소시장 덤핑 과대수익). 재고 가산 '전' 계산.
     //   pTo는 결정·로그용 스냅샷으로 유지.
     const grossCredit = T784_CARGO_AGE ? _impactSellV2(c.to, c.giveRes, deliveredGive) * _t784Arrive(c, c.giveRes, day) : _impactSellV2(c.to, c.giveRes, deliveredGive);   // ★[T784] 켬 = 판 값 × 짐 신선도(수량은 그대로 곳간에)
+    if (v1.T1545_JOB_SCALE) _t1637Sold(c, c.giveRes, deliveredGive, day);   // ★[T1637] 켬 = 판 마을 장부에 팔린 양 × 한 단위 더의 값(재고 가산 전 · 끔 = 무동작)
     // 도착 마을 chest에 들어옴 (거래 후)
     // ★★[2026-08-02b] 원석이면 **출발 마을의 조성**을 함께 싣는다 — 광석은 실어 와도 그 광석이다.
     //   폴드는 재고 가산 **전**에(기존 재고량이 가중치라 순서가 의미를 갖는다).
@@ -2675,6 +2688,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     if (c.giveRes2 && c.giveAmt2 > 0) {
       _delivered2 = c.giveAmt2 * (1 - outboundLoss);
       _gross2 = _impactSellV2(c.to, c.giveRes2, _delivered2);
+      if (v1.T1545_JOB_SCALE) _t1637Sold(c, c.giveRes2, _delivered2, day);   // ★[T1637]
       if (T784_CARGO_AGE) _gross2 *= _t784Arrive(c, c.giveRes2, day);   // ★[T784]
       if (c.giveRes2 === 'ore' && v1.foldOreMix) v1.foldOreMix(c.to, c.to.storage.ore || 0, _delivered2, v1.oreMixOf(c.from));
       if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes2, _delivered2);   // ★[T1532] 둘째 화물도 같은 문
@@ -2767,6 +2781,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       //   (종전 taxToOnBuy는 재고 부족으로 못 산 미체결분까지 과세하던 결함 — 함께 수리).
       const _budget = netCreditAfterArrival / (1 + TAU);
       const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));   // ★[T692] 비축은 안 판다(끔 = 0 → 종전)
+      if (v1.T1545_JOB_SCALE && _buy.qty > 0) { v1.t1637Note(c.to, 'S', returnRes, _buy.qty); v1.t1637Note(c.to, 'M', returnRes, _buy.qty * _t1637BuyMc(c.to, returnRes, _buy.qty)); }   // ★[T1637] 켬 = 찾아온 상인에게 판 마을의 장부(곳간 빼기 전 · 끔 = 무동작)
       if (_LOTH) _LOTH.capBegin(c.to, returnRes);   // ★[T732] 되사 온 레코드를 짐에
       c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;
       if (v1.T1532_CAST_SOLD) v1.t1532Sold(c.to, returnRes, _buy.qty);   // ★[T1532] 되사 가는 짐 — 판 마을(도착지)은 값을 받은 이때 넘긴 것으로 센다
@@ -3123,6 +3138,7 @@ function tickDecay(v) {
     //   커서 rate 가 1 근처에 못 간다 — 클램프는 그 세계에서 no-op 이고(회귀 비트 동일로 검증),
     //   과잉재고의 "최대 속도"는 하루 95% 손실로 남는다(쥐·곰팡이도 하루아침에 전부는 못 먹는다).
     const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));
+    if (v1.T1545_JOB_SCALE) v1.t1637Note(v, 'D', r, s * rate);   // ★[T1637] 켬 = 썩은 양(끔 = 무동작)
     v.storage[r] = s * (1 - rate);
   }
   if (v1.T1452_LEDGER) v1.t1452Rot(v, _t52r - v1.totalFoodEquivalent(v), _t52r);   // ★[T1452] 그날 썩은 식량 · 그때 곳간(앞날 장부의 썩음 율 · 끔 = 무동작)
