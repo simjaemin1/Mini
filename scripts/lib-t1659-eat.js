@@ -12,7 +12,10 @@ const ROOT = path.resolve(path.dirname(A1), '..');
 const OUT = path.join(DIR, `eat-${ARM}-${SEED}.json`);
 const E = require(path.join(ROOT, 'sim', 'economy-sim'));
 const vil = {}; let lastDay = 0, err = null;
-function save() { try { fs.writeFileSync(OUT, JSON.stringify({ arm: ARM, seed: +SEED, lastDay, err, vil })); } catch (e) {} }
+function save() {
+  let reach = null; try { const V = global.__T1610P && global.__T1610P.V; if (V && V.t1659Stat) reach = V.t1659Stat(); } catch (e) {}   // 팔 reach 의 마을별 쓴 물(거리 · 왕복) — lib-t1610-probe 가 잡아 둔 villages 모듈에서
+  try { fs.writeFileSync(OUT, JSON.stringify({ arm: ARM, seed: +SEED, lastDay, err, vil, reach })); } catch (e) {}
+}
 const _t = E.tickVillage;
 E.tickVillage = function (v, day) {
   const r = _t.apply(this, arguments);
