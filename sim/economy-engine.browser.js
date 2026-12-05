@@ -16481,12 +16481,17 @@ function t1665Standing(v) {
   const back = (h && h.length > lag) ? h[h.length - 1 - lag] : 0;
   return Math.max(0, e.S0 - Math.max(0, cut - back - (v._t1665Back || 0)));
 }
-/** 그날 되살아나는 그루 — 서버 T341 의 두 함수 그대로(K = S0 · N = N0 · h = 몫 일 수식 나무). v._t1665Back · v._t1665G · v._t1665R 을 적는다. */
+/** ★[T1665 회부 ①] h(단/날) = 그 마을이 그날 실제로 벤 나무 = 나무꾼 몫(`_woodOutLast`) + 몫 일 나무(`_t1642L × _t1642Per`). 켬에서 `woodRegrowR` 가 읽는다(랩 · 서버 같은 식). */
+function t1665CutH(v) {
+  const a = (v && typeof v._woodOutLast === 'number' && v._woodOutLast > 0) ? v._woodOutLast : 0;
+  return a + Math.max(0, ((v && v._t1642L) || 0) * ((v && v._t1642Per) || 0));
+}
+/** 그날 되살아나는 그루 — 서버 T341 의 두 함수 그대로(K = S0 · N = N0 · h = `t1665CutH`). v._t1665Back · v._t1665G · v._t1665R 을 적는다. */
 function t1665Regrow(v, N0) {
   const Tb = t1642Table(), e = Tb && Tb.villages ? Tb.villages[v.name] : null;
   if (!e || !(e.S0 > 0)) return 0;
-  const T = t1617Trees(), wBar = T.Em / T.U, h = Math.max(0, (v._t1642L || 0) * (v._t1642Per || 0));
-  const r = woodRegrowR({ _woodOutLast: h }, e.S0, wBar);
+  const T = t1617Trees(), wBar = T.Em / T.U;
+  const r = woodRegrowR(v, e.S0, wBar);   // ★[T1665 회부 ①] h = `t1665CutH(v)` — 서버 `woodRegrowR(vil.econ, …)` 와 같은 econ 칸 · 같은 식
   const g = Math.min(woodRegrowPerDay(N0, e.S0, r), Math.max(0, (v._t1642CutCum || 0) - (v._t1665Back || 0)));   // 서버: 되살릴 벤 그루 목록이 비면 멎는다
   v._t1665R = r; v._t1665G = g; v._t1665Back = (v._t1665Back || 0) + g;
   return g;
@@ -16499,6 +16504,30 @@ function t1650Target(pf, y, hi) {
   for (let i = 0; i < 60; i++) { const m = (lo + up) / 2; if (pf(m) > y) lo = m; else up = m; }
   return (lo + up) / 2;
 }
+// ★★[T1665 가 2026-12-05 · T1661 보고 §2] **순값 S\*** — 한 단의 값 = 값 × 그 단이 쓰이거나 팔리기 전까지 살아남을 몫(새 수 0):
+//   p(S) · survive(need + S) = v_alt ÷ H · survive(S) = exp((1/흐름) · ∫₀ˢ ln(1 − rate(m)) dm) — 곳간 높이 m 의 단은 곳간이 0 까지 내려가는 m/흐름 날을 기다린다.
+//   rate(m) = min(0.95, 기본 율 · (1 + 5 · max(0, m/th − 1))) — v2 일일 부패 그 식(`economy-sim-v2.js` 부패 고리 · 기본 율 `DECAY_V2.wood` · th = 목표 × xm — 그 고리가 켬에서 `v._t1665Dec` 에 적는다).
+//   흐름 = 나무 쓴 양(땔감 포함 · `_consEMA.wood`) + 나감(v2 수출 다섯 문이 `t1665Out` 으로 적는 `_t1665ExpEMA`) — 둘 다 30날 EMA(α = 1/30).
+//   적분은 닫힌 꼴(구간 셋: 문턱 아래 상수 · 문턱 위 직선 · 0.95 천장) — 이어진 함수. 썩음 0 이면 survive = 1 → 종전 S* 와 같은 비트.
+//   계측(바꾸지 않음): S* 에서 값이 천장 200 이나 바닥(0.05 · 값이 더 안 내리는 hi)에 붙은 마을-날 `v._t1665CapN` · `v._t1665FloorN`(S* 가 튀는 자리).
+/** ∫₀ˢ ln(1 − rate(m)) dm 의 exp(÷ 흐름) — 순수 식. th = 문턱 곳간 · base = 기본 율 · flow = 하루 흐름(단). */
+function t1665Survive(S, th, base, flow) {
+  if (!(S > 0) || !(base > 0)) return 1;
+  const T = Math.max(1e-9, th), r0 = Math.min(0.95, base), fl = Math.max(1e-3, flow || 0);
+  let I = Math.min(S, T) * Math.log(1 - r0);
+  if (S > T) {
+    const mc = base >= 0.95 ? T : T * (1 + (0.95 / base - 1) / 5), up = Math.min(S, mc);
+    if (up > T) { const u = (m) => 1 - base - 5 * base * (m - T) / T, G = (x) => x * Math.log(x) - x; I += (T / (5 * base)) * (G(u(T)) - G(u(up))); }
+    if (S > mc) I += (S - mc) * Math.log(0.05);
+  }
+  return Math.exp(I / fl);
+}
+/** 순 S* — pf(S) · survive(need + S) 가 y 와 같아지는 곳간(`t1650Target` 그 이분). */
+function t1665NetTarget(pf, y, hi, need, th, base, flow) {
+  return t1650Target((S) => pf(S) * t1665Survive((need || 0) + S, th, base, flow), y, hi);
+}
+/** v2 수출 문이 부른다(켬만) — 그날 나간 나무. */
+function t1665Out(v, r, q) { if (r === 'wood' && q > 0) v._t1665ExpDay = (v._t1665ExpDay || 0) + q; }
 /** ㉮ 몫 일 L(명-날 · 소수) — 순수 식. 모든 양은 같은 단위. Sstar = 값 몫 목표 곳간 · stand = 남은 그루. */
 function t1650Labor(need, Sstar, store, days, perPD, free, stand) {
   if (!(perPD > 0)) return 0;
@@ -16528,7 +16557,12 @@ function t1650Plan(v, day) {
   const per = t1642DayUnits(v, 0), R = t1642Need(v, day), free = Math.max(0, N - lj), stand = t1650StandUnits(v), store = (v.storage && v.storage.wood) || 0;
   const PF = v._world && typeof v._world.t1650PriceFn === 'function' ? v._world.t1650PriceFn(v, 'wood') : null;
   let Sstar = 0, alt = null;
-  if (PF && per > 0) { alt = t1650Alt(v); Sstar = t1650Target((S) => Math.max(0.05, Math.min(200, PF.at(S) || 1)), alt / per, PF.hi); }
+  if (PF && per > 0) {
+    alt = t1650Alt(v); const pf = (S) => Math.max(0.05, Math.min(200, PF.at(S) || 1)), D = v._t1665Dec;
+    Sstar = D ? t1665NetTarget(pf, alt / per, PF.hi, R.need, D[0], D[1], ((v._consEMA && v._consEMA.wood) || 0) + (v._t1665ExpEMA || 0)) : t1650Target(pf, alt / per, PF.hi);   // ★[T1665 가] 순값 S*(부패 고리가 한 번 돈 뒤 · 그 앞 = 총 S*)
+    const p = PF.at(Sstar) || 1; v._t1665Clamp = p >= 200 ? 1 : (p <= 0.05 || Sstar >= PF.hi) ? -1 : 0;   // 계측 — 값이 천장(1) · 바닥(−1)에 붙은 날
+    if (v._t1665Clamp > 0) v._t1665CapN = (v._t1665CapN || 0) + 1; else if (v._t1665Clamp < 0) v._t1665FloorN = (v._t1665FloorN || 0) + 1;
+  }
   const L = t1650Labor(R.need, Sstar, store, R.days, per, free, stand);
   v._t1642L = L; v._t1642Per = per; v._t1642Rest = free > 0 ? 1 - L / free : 1; v._t1642NeedLast = R; v._t1650S = Sstar; v._t1650Alt = alt; v._t1650Stand = stand;
   return L;
@@ -16775,7 +16809,7 @@ function _actRegrowR(day, K, meanUnitsPerEntity) {
   return 4 * (day / w) / k;            // ★MSY = r·K/4 = h 를 r 로 뒤집은 것(새 수 0)
 }
 function woodRegrowR(v, K, meanUnitsPerTree) {
-  const day = (v && typeof v._woodOutLast === 'number' && v._woodOutLast > 0) ? v._woodOutLast : 0;
+  const day = T1650_WOOD_VALUE ? t1665CutH(v) : ((v && typeof v._woodOutLast === 'number' && v._woodOutLast > 0) ? v._woodOutLast : 0);   // ★[T1665 회부 ①] 켬 = 그날 실제로 벤 나무(나무꾼 몫 + 몫 일 — 랩 · 서버 같은 식 `t1665CutH`) · 끔 = 종전 글자
   return _actRegrowR(day, K, meanUnitsPerTree);
 }
 // ★[T347] 채집의 같은 유도 — `h` 는 그 마을 채집 수식 하루 합(믹스 전체 · `_forageOutLast`),
@@ -18293,6 +18327,7 @@ function tickVillage(v, day) {
       for (const r in d) { e[r] = (e[r] || 0) * (29 / 30) + d[r] * (1 / 30); d[r] = 0; }
     }
   }
+  if (T1650_WOOD_VALUE) { v._t1665ExpEMA = (v._t1665ExpEMA || 0) * (29 / 30) + (v._t1665ExpDay || 0) * (1 / 30); v._t1665ExpDay = 0; }   // ★[T1665 가] 켬 = 나간 나무 30날 EMA(흐름의 나감 몫 · 위 `_consEMA` 폴드와 같은 α · 끔 = 무동작)
   if (T692_SEED_RESERVE && v._seedReserve > 0) v._seedReserve = Math.min(v._seedReserve, v.storage.wood || 0);   // ★[T692] 비축은 곳간을 넘지 않는다(하루 머리)
   if (T1196_ARTISAN_ACT && v._t1196Q && v._t1196Q.length) { _t1196Day(v, day); _t1196Hide(v); }   // ★[T1196] 어제까지 몸이 안 집어 간 작업표 = 일괄 · 남은 작업표 재료는 그날 틱 동안 비켜 둔다(끔 · 랩 = 작업표가 안 선다)
 
@@ -21977,7 +22012,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
-  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
+  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
   T1457_NO_K_DEATH,   // ★[T1457] 식이 사람을 지우지 않는다(끔 기본) — 하네스
@@ -23889,6 +23924,7 @@ function _t1136Launch(world, a, P, lp, day, ctx) {
     _t1157Fund(av, r, q);
     if (_LOTH) _LOTH.capBegin(av, r);
     av.storage[r] -= q;
+    if (v1.T1650_WOOD_VALUE) v1.t1665Out(av, r, q);   // ★[T1665 가] 켬 = 나간 나무(흐름의 나감 몫 · 끔 = 무동작)
     lots.push(_LOTH ? _LOTH.capEnd(av, r) : null);
     const pFrom = a.prices[r] || 0;
     a.sent += q * pFrom; val += q * pFrom;
@@ -24031,6 +24067,7 @@ function _t1136Arrive(world, c, t) {
     _t1157Fund(B, r, n);
     if (_LOTH) _LOTH.capBegin(B, r);
     B.storage[r] = (B.storage[r] || 0) - n;
+    if (v1.T1650_WOOD_VALUE) v1.t1665Out(B, r, n);   // ★[T1665 가] 켬 = 나간 나무(흐름의 나감 몫 · 끔 = 무동작)
     if (v1.T1532_CAST_SOLD) v1.t1532Sold(B, r, n);   // ★[T1532] 바구니 받아 올 짐 — 판 마을(B)은 이때
     if (_LOTH) _LOTH.cargo(c, 'r:' + r, _LOTH.capEnd(B, r));
     B.treasury._cash = (B.treasury._cash || 0) + cost * TAU;
@@ -24273,6 +24310,7 @@ function* tickTradeV2Steps(world, day) {
       const { cand, b, dist, N_units, pFrom, pTo } = best;
       if (_LOTH) _LOTH.capBegin(a.v, cand.res);   // ★[T732] 뗀 레코드를 짐에(끄면 무동작)
       a.v.storage[cand.res] -= N_units;
+      if (v1.T1650_WOOD_VALUE) v1.t1665Out(a.v, cand.res, N_units);   // ★[T1665 가] 켬 = 나간 나무(흐름의 나감 몫 · 끔 = 무동작)
       const _lotG = _LOTH ? _LOTH.capEnd(a.v, cand.res) : null;
       a.sent += N_units * pFrom;
       // ★가치 변동(자기제한): 수출로 재고↓ → 현지 가격↑ → 다음 원정 이익↓ → 차익거래가 균형까지만.
@@ -24335,6 +24373,7 @@ function* tickTradeV2Steps(world, day) {
       if (_res2 && _n2 >= 1) {
         if (_LOTH) _LOTH.capBegin(a.v, _res2);
         a.v.storage[_res2] -= _n2;                    // 출발 즉시 차감(첫 품목과 같은 자리·같은 문법)
+        if (v1.T1650_WOOD_VALUE) v1.t1665Out(a.v, _res2, _n2);   // ★[T1665 가] 켬 = 나간 나무(흐름의 나감 몫 · 끔 = 무동작)
         if (_LOTH) _lotG2 = _LOTH.capEnd(a.v, _res2);
         a.sent += _n2 * _p2;
         if (T726_ONE_TARGET) a.prices[_res2] = _priceNowV2(a.v, _res2);   // ★[T726] 켬 — 첫 품목과 같은 값 문
@@ -24877,6 +24916,7 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));   // ★[T692] 비축은 안 판다(끔 = 0 → 종전)
       if (_LOTH) _LOTH.capBegin(c.to, returnRes);   // ★[T732] 되사 온 레코드를 짐에
       c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;
+      if (v1.T1650_WOOD_VALUE) v1.t1665Out(c.to, returnRes, _buy.qty);   // ★[T1665 가] 켬 = 나간 나무(흐름의 나감 몫 · 끔 = 무동작)
       if (v1.T1532_CAST_SOLD) v1.t1532Sold(c.to, returnRes, _buy.qty);   // ★[T1532] 되사 가는 짐 — 판 마을(도착지)은 값을 받은 이때 넘긴 것으로 센다
       if (_LOTH) _LOTH.cargo(c, 'ret', _LOTH.capEnd(c.to, returnRes));
       c.to.treasury._cash = (c.to.treasury._cash || 0) + _buy.cost * TAU;
@@ -25221,6 +25261,7 @@ function tickDecay(v) {
     }
     // excess: target × mult 초과분은 비례 가속(쥐·곰팡이·도둑). 부패성 식량은 mult 낮아 ~60일에서 cap.
     const xm = DECAY_EXCESS_MULT[r] || 10;
+    if (r === 'wood' && v1.T1650_WOOD_VALUE) v._t1665Dec = [Math.max(1, target * xm), baseRate];   // ★[T1665 가] 켬 = 순값 S* 가 읽는 이 식의 문턱 · 기본 율(끔 = 무동작)
     const excess = _founding ? 0 : Math.max(0, s / Math.max(1, target * xm) - 1);
     // ★★[2026-08-03e 곳간 음수 수리 — 재민 검증 세션 실측] rate 는 **1을 못 넘는다.**
     //   부패는 있는 것보다 많이 못 썩는다 — 그런데 이 줄이 무클램프라, 목표재고가 ~1인
