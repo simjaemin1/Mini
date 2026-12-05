@@ -44,6 +44,9 @@ const SPECS = {
       'if (!(r.hp > 0) || r.hp > r.maxHp) r.hp = r.maxHp;': 1,             // 자원 — 다시 자란 그루(T340 · 재생)
       'r.hp -= _dmg;': 1,                                                  // 자원 — NPC 채집(★[T1146] 한 타 배수 1 · 바위면 그 타에 떨어지는 hp 점 — 종전 `r.hp -= 1;`)
       'best.hp -= dmg;': 1,                                                // 자원 — 사람 채집(tryGather)
+      'const S = _t1616S(r); if (c < S) r.hp = FellWork.shownHp(r.maxHp, c, S);': 1,   // 자원 — 깎인 나무가 다시 설 때(★[T1616] 켠 팔만 · 화면 몫 (1 − 깎은 몫/단면) × maxHp · 메모리 hp 만)
+      'if (st.done) { r.hp = 0; return st; }': 1,                          // 자원 — 단면을 다 깎아 쓰러뜨림(★[T1616] 켠 팔만 · 옛 `hp ≤ 0` 쓰러짐 줄 그대로 이어진다)
+      'r.hp = FellWork.shownHp(r.maxHp, st.cut, S);': 1,                   // 자원 — 한 타 뒤 화면 몫(★[T1616] 켠 팔만 · 저장 hp 는 안 건드린다)
       'best.data.hp = Math.min(maxHp, (best.data.hp || 0) + 25);': 1,      // 건물 — 고치기
       'bestWall.data.hp = (bestWall.data.hp ?? maxHp) - atk;': 1,          // 벽 — 부수기
       'bestWall.data.hp = 0;': 1,                                          // 벽 — 무너짐
