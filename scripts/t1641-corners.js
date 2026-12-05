@@ -42,9 +42,10 @@ let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  OK  ' : '  NO  ') + m + (x !== undefined ? '  ' + JSON.stringify(x) : '')); return !!c; };
 const qOf = (h, rs, o) => {
   o = Object.assign({ H: 30, d: 0, D: 14, u: 1, packCap: 25 / 0.7 }, o || {});
-  const M = E.t1641Model(Object.assign({ H: o.H }, h), o.u);
-  const cands = rs.filter((r) => isFinite(r.t)).map((r, i) => ({ key: i, t: r.t, M: E.t1641Model(Object.assign({ H: o.H }, r), o.u) }));
-  return E.t1641Q(M, cands, { d: o.d, D: o.D, pack: Math.min(M.F / M.N, o.packCap) }).q;
+  // ★[T1652] 지금 켬이 부르는 식 — `t1652Model`(나: 일 배정 정본 W(n)) · `t1652Q`(라: 사람마다 제 빚 · 여기선 모두 o.d)
+  const M = E.t1652Model(Object.assign({ H: o.H }, h), o.u);
+  const cands = rs.filter((r) => isFinite(r.t)).map((r, i) => ({ key: i, t: r.t, add: 0, M: E.t1652Model(Object.assign({ H: o.H }, r), o.u) }));
+  return E.t1652Q(M, cands, new Array(Math.max(1, Math.round(h.N))).fill(o.d), { D: o.D, pack: Math.min(M.F / M.N, o.packCap) }).q;
 };
 const dec = (a) => a.every((x, i) => i === 0 || x <= a[i - 1] + 1e-9);
 
@@ -83,17 +84,13 @@ const dec = (a) => a.every((x, i) => i === 0 || x <= a[i - 1] + 1e-9);
   ok(o && !o.err && o.on.ratio >= 1 - 1e-9, '③ 켬(제 몫만 진다): 남는 사람 1인 몫 ÷ 떠나기 전 1인 몫 ≥ 1', o);
   ok(o && !o.err && o.old.ratio < 1, '③ 대조 — 종전 짐 셈(떠나는 수로 나눔)은 남는 사람 몫을 깎는다', o && o.old);
 }
-// ④ 껐다 켜기 사이에 쌓인 소수 몫
+// ④ 껐다 켜기 사이에 쌓인 소수 몫 — ★[T1652 가] 켬은 쌓지 않는다: 저장 줄에 남은 `_t1641Acc` 는 읽고 버린다 · 끔은 그 칸을 만지지 않는다(종전 바이트)
 {
   const run = (on, acc) => { const r = spawnSync(process.execPath, [__filename, '--acc', String(acc)], { encoding: 'utf8', env: Object.assign({}, process.env, on ? { T1641_LEAVE_MBMC: '1' } : {}), timeout: 120000 }); try { return JSON.parse(String(r.stdout).trim().split('\n').pop()); } catch (e) { return { err: String(r.stderr).slice(-300) }; } };
-  const a = run(true, 0.37);        // 켬: 0.37 에서 시작해 날마다 쌓는다
-  const carried = a.acc;
-  const b = run(false, carried);    // 끔: 같은 칸(저장 줄이 칸째 싣는다)을 만지지 않는다
-  const c = run(true, carried);     // 다시 켬: 남은 몫에서 이어 쌓는다
-  ok(a.on === true && b.on === false && c.on === true, '④ 세 판의 손잡이 켬 · 끔 · 켬', [a.on, b.on, c.on]);
-  ok(carried != null && carried > 0.37 - 1e-9, '④ 켬에서 소수 몫이 쌓인다(0.37 → ' + carried + ')');
-  ok(b.acc === carried, '④ 끔 동안 소수 몫은 지워지지도 잘리지도 않는다', { 끔_뒤: b.acc, 켬_앞: carried });
-  ok(c.afterLeave != null && c.acc >= carried - 1e-9, '④ 다시 켜면 그 몫에서 이어 쌓는다', c);
+  const a = run(true, 0.37), b = run(false, 0.37);
+  ok(a.on === true && b.on === false, '④ 두 판의 손잡이 켬 · 끔', [a.on, b.on]);
+  ok(a.acc === null && a.afterLeave === 0 && a.gain === 0, '④ 켬: 저장 줄에서 읽혀 온 소수 몫(0.37)은 버린다 · 날마다 쌓지 않는다(가)', a);
+  ok(b.acc === 0.37, '④ 끔: 그 칸을 지우지도 자르지도 않는다(종전 그대로)', b);
 }
 console.log(`\n코너 ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
