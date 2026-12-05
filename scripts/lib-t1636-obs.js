@@ -1,0 +1,226 @@
+'use strict';
+// (@regress 없음 — 러너 밖 · T1636 탐침 · 읽기만 · 제품 무변) === scripts/lib-t1636-obs.js =====================================
+//   T1606 의 「밭 칸 수 × 칸당 수확 × 수확당 낱개 × 도착률」 곱이 표본을 섞었는지(칸 수 = 마을 `_farmSet` ÷ econ 농부 · 수확 = 몸 ~26 의 hold) 가린다.
+//   **같은 표본(= 몸 농부 전부)** 에서 칸 · 수확 · 낱개 · 도착 · 시간을 다 센다. `T1636_OBS=<폴더>` 일 때만 선다(읽기만).
+//   `lib-t1606-obs.js`(→ t1547 → t1539)를 그대로 불러 곁에 둔다 ⇒ T1606 숫자도 같은 판에서 다시 나온다.
+//   훅(villages.js): `_lifeDoTask0`(칸 전후 차) · `_t368Hold` · `_farmGranary`(몸 없는 수확) · `_t368Deliver` · `_t1212Note`(일 분) · `_t1560Clear`(개간 고름 때 문 값)
+//   훅(zone.js): `npcStep` 전후 — 몸 하루 · 라벨 분 · 걸음. 출력 `T1636_OBS/t1636-<팔>-<시드>.json`
+//   분(分) 단위 = 게임 분. 해 = 달력 365일 마디(첫 관찰일부터). 농부 몸 = `npc.simJob==='farmer'` ∧ 몸(npc != null) 전부.
+const path = require('path'), fs = require('fs');
+require('./lib-t1606-obs.js');   // (T1636 · lib-t1623-obs.js 사본 + rp 버그 고침 + 몸-날 시간 쪼개기 + 존 밭 수확 로그 · 읽기만)
+const A1 = process.argv[1] || '';
+if (!(process.env.T1636_OBS && process.env.T1539_OBS && process.env.T577_SEED && /server[\/\\]zone\.js$/.test(A1))) return;
+const DIR = process.env.T1636_OBS;
+const ROOT = path.resolve(path.dirname(A1), '..');
+const ARM = process.env.T1539_ARM || 'x', SEED = process.env.T577_SEED;
+const OUT = path.join(DIR, `t1636-${ARM}-${SEED}.json`);
+try { fs.mkdirSync(DIR, { recursive: true }); } catch (e) {}
+const Module = require('module');
+const SNIP_V = `
+;(function(){ var H = global.__T1636; if (!H) return; try {
+  var o0 = _lifeDoTask0; _lifeDoTask0 = function(vil, npc, k, day){ var P = null; try { P = H.pre(vil, npc, k, day); } catch (e) { H.err(e); } var r; try { r = o0.apply(this, arguments); } finally { H.cap = null; } try { H.post(vil, npc, k, day, P, r); } catch (e) { H.err(e); } return r; };
+  var h0 = _t368Hold; _t368Hold = function(npc, it){ try { if (H.cap && it) H.cap.hold = { c: it.c, u: +it.u || 0 }; } catch (e) {} return h0.apply(this, arguments); };
+  var f0 = _farmGranary; _farmGranary = function(vil, npc, it, ev){ try { if (H.cap && !npc && it) H.cap.gran = { c: it.c, u: +it.u || 0 }; } catch (e) {} return f0.apply(this, arguments); };
+  var d0 = _t368Deliver; _t368Deliver = function(vil, npc, why){ var u = 0, hs = null; try { var Hh = npc && npc._t368H; if (Hh) { hs = {}; for (var c in Hh) { var m = Math.min(Hh[c] || 0, (npc.inventory && npc.inventory[c]) || 0); u += m; hs[c] = m; } } } catch (e) {} var g = d0.apply(this, arguments); try { H.deliver(vil, npc, u, +g || 0, hs); } catch (e) { H.err(e); } return g; };
+  var n0 = _t1212Note; _t1212Note = function(npc, w){ try { H.note(npc, w); } catch (e) { H.err(e); } return n0.apply(this, arguments); };
+  var c0 = _t1560Clear; _t1560Clear = function(){ var r = c0.apply(this, arguments); try { H.clearDec(r); } catch (e) { H.err(e); } return r; };
+  var _vm = null; H.vil = function(id){ if (!_vm || _vm.n !== state.villages.length) { _vm = { n: state.villages.length, m: new Map() }; for (var i = 0; i < state.villages.length; i++) _vm.m.set(state.villages[i].dbId, state.villages[i]); } return _vm.m.get(id); };
+  H.inField = function(npc, x, y){ var v = H.vil(npc.simVillageId); return !!(v && v._farmSet && v._farmSet.has(Math.floor(x / SZ) + ',' + Math.floor(y / SZ))); };
+  H.capInfo = function(){ return { tpd: _lifeTasksPerFarmerDay(), taskSec: LIFE_TASK_SEC, per: _t1221On() ? _t1221DayS() : _lifeTasksPerFarmerDay(), L: _t1221On() ? 1 : 0, dayMs: state.dayMs, dayR: (state.deps && state.deps.dayPhaseRatio) || 0.7, farmWR: SCH_FARMW_R }; };
+  H.vint = { dayMs: function(){ return state.dayMs; }, fert: function(v){ try { return _t1221On() ? _t1221Fert(v) : undefined; } catch (e) { return undefined; } }, ripe: _cropRipe };
+} catch (e) { H.err(e); } })();
+`;
+const SNIP_Z = `
+;(function(){ var H = global.__T1636; if (!H) return; try {
+  var z1 = npcStep; npcStep = function(npc, dt, now){ var J = npc && npc.simVillageId && npc.simJob === 'farmer'; var fl = null;
+    if (J) { try { H.zpre(npc, now, _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
+    if (npc && npc.behavior === 'harvest' && npc.harvestTarget) { try { var fb = buildings.get(npc.harvestTarget); if (fb && fb.type === 'farmland' && fb.data && fb.data.crop) fl = { b: fb, d: fb.data, crop: fb.data.crop, pd: fb.data.plantedDay }; } catch (e) { H.err(e); } }
+    var r = z1.apply(this, arguments);
+    if (J) { try { var mv1 = (typeof _t1499Mv !== 'undefined' && _t1499Mv.get(npc)) || 0; H.zstep(npc, now, mv1, _desSpeed(_xyX(npc), _xyY(npc)), _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
+    if (fl) { try { if (fl.b.data !== fl.d) H.zhv(npc, fl.b, fl.crop, fl.pd, zoneGameDay()); } catch (e) { H.err(e); } }
+    return r; };
+  H.zcensus = function(){ var o = { npcFarm: 0, ownerNpc: 0, ownerOther: 0, cropped: 0, owners: {} }; try { for (var b of buildings.values()) { if (b.type !== 'farmland') continue; var ow = String(b.ownerId || ''); if (ow.indexOf('npc_farm_') === 0) o.npcFarm++; else if (/^npc/.test(ow) || (players.get(ow) && players.get(ow).simVillageId != null)) { o.ownerNpc++; o.owners[ow] = (o.owners[ow] || 0) + 1; } else o.ownerOther++; if (b.data && b.data.crop) o.cropped++; } } catch (e) { H.err(e); } o.nOwners = Object.keys(o.owners).length; delete o.owners; return o; };
+  H.players = players;
+} catch (e) { H.err(e); } })();
+`;
+const _compile = Module.prototype._compile;
+Module.prototype._compile = function (content, filename) {
+  if (typeof filename === 'string') {
+    if (filename === path.join(ROOT, 'server', 'villages.js')) arguments[0] = content + '\n' + SNIP_V;
+    else if (filename === path.resolve(A1)) arguments[0] = content + '\n' + SNIP_Z;
+  }
+  return _compile.apply(this, arguments);
+};
+const Crops = require(path.join(ROOT, 'server', 'crops'));
+const V1 = require(path.join(ROOT, 'sim', 'economy-sim'));
+const YL = 365;
+const rec = {
+  seed: +SEED, arm: ARM, err: null, day0: null, lastDay: 0, yearLen: YL, FIELD_CELL_M2: Crops.FIELD_CELL_M2, hooked: {},
+  bodies: {},        // pid -> { vil, y: { yr: {alive, cw:[], ch:[], harvN, units, kg, food, delRaw, delGot, delFood, hcw, min:{}, lab:{}, ... } } }
+  ev: [],            // 수확 한 번(몸): [pid, vilId, cell, crop, day, yr, units, kg, cellKg, cleared, plantedP, preP, seedLeft]
+  cells: {},         // `${vil}:${k}` -> { b: 몸 수확, h: 헤드리스 수확, pl: {yr:n}, hv: {yr:n}, rp: {yr:n}, seq: [[day,crop,byBody]], rpTot, lastB, lastAll }
+  vsnap: {},         // day -> [{v, farmSet, econF, bodyF, cellsB365, cellsAll365, ripeWait, food, fe}]
+  stor: {},          // day -> 저장 칸별 합(곳간 필드 — 상위)
+  clearDec: {},      // 달 -> {n, g0, gMid, gSum, cleared}
+  clearEv: [],       // 몸 개간: [pid, vil, cx, cy, day, minutes]
+  labels: {}, noteLab: {}, // 라벨 → 건수 / 분 (맵핑 근거)
+  tot: { harvB: 0, harvH: 0, sowB: 0, sowH: 0, headlessUnits: 0, seedLeft: 0 },
+  dayMsSeen: 0, walkSpeed: null,
+};
+const H = global.__T1636 = { cap: null, players: null, vint: null, err: (e) => { rec.err = rec.err || String(e && e.stack || e).slice(0, 400); } };
+let cur = -1;
+const yrOf = (d) => Math.floor(((d == null ? cur : d) - (rec.day0 == null ? cur : rec.day0)) / YL);
+const MO = () => { let m = 0; try { m = Crops.monthOf(cur) || 0; } catch (e) {} return m; };
+function body(npc) {
+  const b = rec.bodies[npc.pid] || (rec.bodies[npc.pid] = { vil: npc.simVillageId, y: {} });
+  const yr = yrOf();
+  return b.y[yr] || (b.y[yr] = { alive: 0, cw: new Set(), ch: new Set(), harvN: 0, units: 0, kg: 0, food: 0, delRaw: 0, delGot: 0, delFood: 0, delN: 0,
+    sow: 0, weed: 0, pest: 0, water: 0, clearN: 0, min: {}, lab: {}, walkPx: 0, steps: 0 });
+}
+function cellRec(vil, k) {
+  const id = vil.dbId + ':' + k;
+  return rec.cells[id] || (rec.cells[id] = { b: 0, h: 0, pl: {}, hv: {}, rp: {}, seq: [], rpTot: 0, lastB: -1, lastAll: -1, lastP: null, perr: 0 });
+}
+const inc = (o, k, n) => { o[k] = (o[k] || 0) + (n == null ? 1 : n); };
+const isFarmer = (npc) => !!npc && npc.simJob === 'farmer';
+// ── 칸 전후 차 ──────────────────────────────────────────────────────────
+H.pre = (vil, npc, k, day) => {
+  const e = vil._crop.get(k), cap = { hold: null, gran: null };
+  H.cap = cap;
+  return { e: e ? { c: e.c, p: e.p, w: e.w, wd: e.wd, ps: e.ps, q: e.q } : null, cap };
+};
+H.post = (vil, npc, k, day, P, r) => {
+  rec.hooked.post = 1;
+  if (!r || !P) return;
+  const e1 = vil._crop.get(k), e0 = P.e, cap = P.cap;
+  let act = 'other';
+  if (!e0 && e1) act = 'sow';
+  else if (e0 && (cap.hold || cap.gran || !e1 || (e1 && e1.p !== e0.p))) act = 'harvest';
+  else if (e0 && e1) { if (e0.ps && !e1.ps) act = 'pest'; else if (e1.w !== e0.w) act = 'water'; else if (e1.wd > e0.wd) act = 'weed'; }
+  const b = isFarmer(npc) ? body(npc) : null;
+  const C = rec.cells, cr = cellRec(vil, k), yr = yrOf();
+  cr.lastAll = cur; if (b) cr.lastB = cur;
+  if (b) b.cw.add(vil.dbId + ':' + k);
+  if (act === 'sow') {
+    inc(cr.pl, yr); if (b) { rec.tot.sowB++; b.sow++; } else rec.tot.sowH++;
+    cr.seq.length < 60 && cr.seq.push([cur, e1.c, b ? 1 : 0, 's']);   // [T1636] 심을 때 lastP 를 덮지 않는다(rp 0 고정 버그)
+  } else if (act === 'harvest') {
+    const it = cap.hold || cap.gran;
+    const units = it ? it.u : 0, crop = e0.c;
+    const kgU = +Crops.kgOf(crop) || 0;
+    let cellKg = null; try { cellKg = Crops.cellKgAt(crop, H.vint ? H.vint.fert(vil) : undefined); } catch (er) {}
+    const cleared = e1 ? 0 : 1;   // 1 = 칸이 비었다(한해살이 · 통째 거둠) · 0 = 다년생 — 칸이 남고 `p` 가 다시 선다(부분 거둠 · 다음 익음을 기다림)
+    inc(cr.hv, yr); if (cr.lastHP !== e0.p) { cr.rpTot++; inc(cr.rp, yr); cr.lastHP = e0.p; }   // [T1636] rp = 거둔 서로 다른 심음 수(칸 · 해)
+    if (b) { cr.b++; rec.tot.harvB++; } else { cr.h++; rec.tot.harvH++; rec.tot.headlessUnits += units; }
+    cr.seq.length < 60 && cr.seq.push([cur, crop, b ? 1 : 0, 'h']);
+    if (b) {
+      const W = vil.econ && vil.econ._world, T = W && W.cropFoodEq, fe = (T && typeof T[crop] === 'number') ? T[crop] * units : 0;
+      b.ch.add(vil.dbId + ':' + k); b.harvN++; b.units += units; b.kg += units * kgU; b.food += fe;
+      rec.ev.push([npc.pid, vil.dbId, k, crop, cur, yr, units, +(units * kgU).toFixed(3), cellKg == null ? null : +cellKg.toFixed(3), cleared, e0.p, e0.p, 0]);
+    }
+  } else if (act === 'weed' && b) b.weed++;
+  else if (act === 'pest' && b) b.pest++;
+  else if (act === 'water' && b) b.water++;
+  if (npc) { const l = npc._lifeAct || '-'; inc(rec.labels, l + '→' + act); }
+};
+// ── 귀환 · 곳간 ─────────────────────────────────────────────────────────
+H.deliver = (vil, npc, u, g, hs) => {
+  rec.hooked.del = 1; if (!isFarmer(npc)) return;
+  if (u > 1e-9 || g > 1e-9) { const b = body(npc); b.delN++; b.delRaw += u; b.delGot += g; }
+};
+// ── 일 분(정본: 코드가 내는 `_t1212Note` 분) ───────────────────────────────
+const TILL_SHARE = 300 / 380;   // `_T1221_HA_H`: prep 300 : sow 80 (T1221 · 시간/ha) — 「파종」 한 건의 분을 갈이 : 뿌림으로 가른다
+H.note = (npc, w) => {
+  if (!isFarmer(npc)) return; rec.hooked.note = 1;
+  const m = (w == null ? 1 : +w) || 0, l = npc._lifeAct || '-', t = npc._lifeTask;
+  const b = body(npc);
+  { const r = bd(npc); r[5] += m; r[6]++; if (l === '개간') r[7] += m; }
+  let cat;
+  if (l === '개간' && t && t.k === 'clear') { cat = 'clear'; b.clearN++; rec.clearEv.push([npc.pid, npc.simVillageId, t.cx, t.cy, cur, +m.toFixed(2)]); }
+  else if (l === '모내기' || l === '파종') { b.min.till = (b.min.till || 0) + m * TILL_SHARE; b.min.sow = (b.min.sow || 0) + m * (1 - TILL_SHARE); cat = 'till+sow'; }
+  else if (l === '수확') cat = 'harvest';
+  else if (l === '논매기' || l === '김매기') cat = 'weed';
+  else if (l === '방제') cat = 'pest';
+  else if (l === '물대기') cat = 'water';
+  else cat = 'other';
+  if (cat !== 'till+sow') b.min[cat] = (b.min[cat] || 0) + m;
+  const o = rec.noteLab[l] || (rec.noteLab[l] = { n: 0, min: 0, cat }); o.n++; o.min += m;
+};
+// ── 개간 고름(문 값) ─────────────────────────────────────────────────────
+H.clearDec = (r) => {
+  rec.hooked.cd = 1; const g = global.__T1606 && global.__T1606.last, m = MO(), o = rec.clearDec[m] || (rec.clearDec[m] = { n: 0, g0: 0, gMid: 0, gSum: 0, cleared: 0, nGate: 0 });
+  o.n++; if (r) o.cleared++;
+  if (g && typeof g.food === 'number') { o.nGate++; o.gSum += g.food; if (g.food <= 0) o.g0++; else if (g.food < 1) o.gMid++; }
+};
+// ── 몸 걸음 · 라벨 분(표본) ───────────────────────────────────────────────
+const last = new Map();   // pid -> { now, x, y }
+H.zpre = (npc, now, x, y) => { let s = last.get(npc.pid); if (!s) { s = { now, mv: 0 }; last.set(npc.pid, s); } s.px = x; s.py = y; };
+const REST = new Set(['취침', '휴식']), WORKL = new Set(['파종', '모내기', '김매기', '논매기', '수확', '방제', '물대기', '개간']);
+const bdays = rec.bd = {};   // pid -> { 날: [밭 분, 걸은 분(px÷빠르기), 쉼·잠 분, 그 밖 분, 표본 분 합, 일 분(_t1212Note), 일 건수, 개간 분, 걸은 px, 위치가 바뀐 표본 분] }
+rec.labTot = {}; rec.fieldTot = 0;
+function bd(npc) { const o = bdays[npc.pid] || (bdays[npc.pid] = {}); return o[cur] || (o[cur] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); }
+H.zstep = (npc, now, mvCum, spd, x, y) => {
+  const s = last.get(npc.pid); if (!s) return;
+  const dt = now - s.now; s.now = now;
+  const d = Math.hypot(x - (s.lx != null ? s.lx : x), y - (s.ly != null ? s.ly : y)); s.lx = x; s.ly = y;   // 걸음 사이 이동(실제 시계 판은 이동이 npcStep 밖 일괄 문에서 일어난다 — 걸음 안 전후 차로는 0) const mv = Math.max(0, mvCum - (s.mv || 0)); s.mv = mvCum; // 이 걸음의 이동(px)
+  if (!(dt > 0) || dt > 120000) return;
+  const dayMs = (H.vint && H.vint.dayMs && H.vint.dayMs()) || 600000; rec.dayMsSeen = dayMs;
+  const min = dt / (dayMs / 1440); if (cur < 1) return;
+  const b = body(npc), l = npc._lifeAct || '-';
+  b.steps++; if (d > 0 && d < 4000) b.walkPx += d;
+  const moved = d > 0.2 || mv > 0;
+  const key = l + (moved ? '|go' : '|st');
+  b.lab[key] = (b.lab[key] || 0) + min;
+  const r = bd(npc), px = (mv > 0 ? mv : (d > 0 && d < 4000 ? d : 0)), sp = spd > 0 ? spd : 60;
+  const wmin = Math.min(min, px / sp);   // 게임 1분 = 운영 1초(날 24분)라 px ÷ (px/초) = 게임 분
+  r[8] += px; if (moved || mv > 0) r[9] += min; r[1] += wmin; r[4] += min;
+  const rest = min - wmin;
+  if (REST.has(l)) r[2] += rest; else if (H.inField && H.inField(npc, x, y)) { r[0] += rest; rec.fieldTot += rest; } else r[3] += rest;
+  rec.labTot[l] = (rec.labTot[l] || 0) + min;
+  if (WORKL.has(l)) r[10] += rest;
+};
+// 존 NPC 밭 수확(몸이 아닌 개인 밭 포함) — 건물 id · 주인 · 날 · 봄 해
+const EV = require(path.join(ROOT, 'server', 'events'));
+rec.zf = { ev: [], census: {}, bad: 0 };
+H.zhv = (npc, b, crop, pd, day) => { let sy = null; try { sy = EV.springYearOf(day); } catch (e) { sy = null; } rec.zf.ev.push([b.id, String(b.ownerId), day, crop, pd, sy, b.x, b.y]); };
+// ── 하루 경계 · 스냅 ────────────────────────────────────────────────────
+function flushDay(day) {
+  const pl = H.players; if (!pl || day < 1) return;
+  for (const p of pl.values()) { if (!p || !p.simVillageId || !(p.hp > 0) || p.simJob !== 'farmer') continue; const b = body(p); b.alive++; }
+}
+function snap(day) {
+  try {
+    const VIL = require(path.join(ROOT, 'server', 'villages'));
+    const P = VIL.__labProbe._t569Probe.setup();
+    const rows = [], stor = {};
+    const bodyF = {};
+    if (H.players) for (const p of H.players.values()) if (p && p.simVillageId && p.hp > 0 && p.simJob === 'farmer') bodyF[p.simVillageId] = (bodyF[p.simVillageId] || 0) + 1;
+    for (const vil of (P.villages || [])) {
+      const e = vil.econ; if (!e) continue;
+      let cB = 0, cA = 0, ripe = 0;
+      const pre = vil.dbId + ':';
+      for (const k of (vil._farmSet || [])) { const c = rec.cells[pre + k]; if (c) { if (c.lastB > day - YL) cB++; if (c.lastAll > day - YL) cA++; } try { const ce = vil._crop.get(k); if (ce && H.vint.ripe(ce, day)) ripe++; } catch (er) {} }
+      let fe = 0; try { fe = +V1.totalFoodEquivalent(e) || 0; } catch (er) {}
+      rows.push([vil.dbId, vil._farmSet ? vil._farmSet.size : 0, (e.counts && e.counts.farmer) || 0, bodyF[vil.dbId] || 0, cB, cA, ripe, +((e.storage && e.storage.food) || 0).toFixed(2), +fe.toFixed(2), (e.npcs || []).length]);
+      if (e.storage) for (const f in e.storage) { const v = e.storage[f]; if (typeof v === 'number') stor[f] = (stor[f] || 0) + v; }
+    }
+    rec.vsnap[day] = rows; if (H.zcensus) rec.zf.census[day] = H.zcensus(); if (H.capInfo) rec.capInfo = H.capInfo();
+    const top = Object.entries(stor).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([f, v]) => [f, +v.toFixed(1)]);
+    rec.stor[day] = { top, total: +Object.values(stor).reduce((a, b) => a + b, 0).toFixed(1) };
+  } catch (e) { H.err(e); }
+}
+function ser() {
+  const out = Object.assign({}, rec, { bodies: {} });
+  for (const pid in rec.bodies) { const b = rec.bodies[pid], o = { vil: b.vil, y: {} }; for (const yr in b.y) { const q = b.y[yr]; o.y[yr] = Object.assign({}, q, { cw: [...q.cw], ch: [...q.ch] }); } out.bodies[pid] = o; }
+  return out;
+}
+function save() { try { fs.writeFileSync(OUT, JSON.stringify(ser())); } catch (e) { H.err(e); } }
+const _t = V1.tickVillage;
+V1.tickVillage = function (v, day) {
+  if (day !== cur) {
+    if (cur > 0) { flushDay(cur); if (cur % (+process.env.T1636_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
+    cur = day; rec.lastDay = day; if (rec.day0 == null) rec.day0 = day;
+  }
+  return _t.apply(this, arguments);
+};
+process.on('exit', () => { try { flushDay(cur); snap(cur); } catch (e) {} save(); });
