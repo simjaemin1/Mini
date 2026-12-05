@@ -391,7 +391,7 @@
     try {
       _gfetch('/assets/trees/tree_species.json').then((r) => r.json()).then((j) => {
         if (!j || !j.species) return;
-        TREE_SPECIES.byId = j.species; TREE_SPECIES.ok = true;
+        TREE_SPECIES.byId = j.species; TREE_SPECIES.dflt = j['_잎날_공통'] || null; TREE_SPECIES.ok = true;   // [T1653] 잎 날짜 공통 칸
         // 표가 말하는 그림만 미리 만든다(열다섯 + 가을판 + 묘목 여덟) — 이름을 여기서 짓지 않는다.
         for (const e of Object.values(j.species)) {
           for (const n of (e.sprites || [])) _sprite(n);
@@ -430,20 +430,70 @@
     return (L && L.days > 0) ? Math.floor(L.days) : 0;
   }
   // 켬 — 그 나무의 그날 철(넘어갔으면 다음 철). C = 서버 달력 한 장 · hsh = 자리 해시(0~1) · n = 그 종 성목판 수 · W = days
-  function _t1629Season(C, hsh, n, W) {
+  function _t1629Season(C, hsh, n, W, e) {
     const L = C.seasonDays | 0, r = L - (C.dayOfSeason | 0) + 1;     // r = 다음 철 첫날까지 남은 날
     const w = Math.max(1, Math.min(W, L - 1));
+    if (e && _t1653On()) {                                            // ★[T1653] 날짜 길 — 봄 · 여름은 성목판 · 가을은 달력의 날 · 겨울은 아래 종전 길
+      const ord = _t1653Ord(C), row = ord ? _t1653Row(e, TREE_SPECIES.dflt) : null;
+      if (row) {
+        if (C.season === 'autumn') return _t1653Autumn(row, TREE_SPECIES.dflt.len | 0, ((hsh * n) % 1), ord);
+        if (C.season !== 'winter') return C.season;
+      }
+    }
     const k = Math.min(w - 1, (((hsh * n) % 1) * w) | 0);             // 이 나무의 차례(0 = 맨 먼저)
     return (r <= w - 1 - k) ? _T1629_NEXT[C.season] : C.season;
   }
-  // 켬 — 지금 철 판 + (첫 그루가 넘어가기 이틀 앞부터) 다음 철 판만 받는다(여름 한가운데 첫 접속엔 철 판을 안 받는다 · 넘어가는 날 성목판 번쩍임 0)
+  // ★★[T1653 2026-12-05 · 고증 `설계/고증_단풍낙엽.md`] **잎 날짜 — 철 경계가 아니라 달력의 날에서 읽는다.** 손잡이 = 서버 welcome `uiCfg.leafSeason.dates`(T1653_LEAF_DATES · 켬 기본 · 끔 = 위 T1629 종전 날짜 그대로 · 칸 없음).
+  //   종 표(`tree_species.json`)의 칸 셋 — 물듦 시작(`start` 달-일) · 길이(`len` 일) · 낙엽 다 짐(`fall`) — 이 종 칸 `leaf`(참나무만 근거가 있다) · 없으면 `_잎날_공통`(종 공통 · 산 단위 평년).
+  //   한 그루(나무 자리가 정하는 몫 u = 0 ~ 1 — 위 T1629 의 차례와 같은 해시 몫 · 새 주사위 0 · 벽시계 0):
+  //     초록 → 단풍(`start + u·len` 날부터) → 빈 가지(`fall − (1 − u)·FALL_SPREAD` 날부터 — 먼저 물든 나무가 먼저 진다 · 물든 날 < 진 날이 모든 u 에서 선다).
+  //     FALL_SPREAD = 공통 길이(낙엽도 물듦과 같은 산 단위 폭) · 겨울 안(12 ~ 2월)은 종전 T1629 길 그대로(빈 가지 → 봄 끝 열흘에 새잎 · 새잎 날짜는 이 카드 밖).
+  //   날 읽기 = 달력 한 장의 `month` · `dom`(서버 `calendarOf` 가 이미 싣는다 · 새 환산 0 — `인계/K-달력온도.md` · `server/calendar.js`)을 평년 누적일에 얹은 순서일 — 윤일은 달 · 일이 정본이라 밀리지 않는다.
+  //   ★순수 블록(`// <T1653-PURE>` ~ `// </T1653-PURE>`) — 바깥 이름 0 · `scripts/e2e-leaf-dates.js` 가 이 두 줄 사이를 꺼내 돌린다.
+  // <T1653-PURE>
+  const T1653_CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  function _t1653Ord(C) {                                       // 달력 한 장 → 그해 순서일(1 ~ 365) · 달력이 달 · 일을 안 싣는 옛 달력은 0
+    if (!C || !(C.month >= 1 && C.month <= 12) || !(C.dom >= 1)) return 0;
+    return T1653_CUM[(C.month | 0) - 1] + (C.dom | 0);
+  }
+  function _t1653MD(md) { const a = String(md).split('-'); return T1653_CUM[(+a[0]) - 1] + (+a[1]); }   // "10-21" → 순서일
+  function _t1653Row(e, dflt) {                                 // 그 종의 칸 셋(순서일) — 종 칸 `leaf` · 없으면 공통 · 둘 다 없으면 null(= 끔)
+    const r = (e && e.leaf) || dflt; if (!r) return null;
+    return { s: _t1653MD(r.start), L: r.len | 0, f: _t1653MD(r.fall) };
+  }
+  // 그 나무(몫 u)의 그날 철 이름. 가을(9 ~ 11월)만 여기서 정한다 — 봄 · 여름은 성목판 · 겨울은 종전 길(`_t1629Season`)이 부른다.
+  function _t1653Autumn(row, D, u, ord) {
+    const c = row.s + Math.floor(u * row.L), d = Math.max(c + 1, row.f - Math.floor((1 - u) * D));
+    return ord < c ? 'summer' : (ord < d ? 'autumn' : 'winter');
+  }
+  // 받아 둘 철 칸 — 첫 그루가 물들기 이틀 앞부터 가을 판 · 첫 그루가 지기 이틀 앞부터 겨울 판(종 표의 가장 이른 날 · 가장 늦은 낙엽에서 유도). 겨울 안은 겨울 판.
+  function _t1653Slots(C, rows, D) {
+    const ord = _t1653Ord(C); if (!ord || !rows.length) return null;
+    if (C.season === 'winter') return ['winter'];
+    if (C.season !== 'autumn') return [];                       // 봄 · 여름 — 받을 철 판이 없다(8월에 가을 판을 받지 않는다)
+    let sMin = 1e9, fMin = 1e9, fMax = 0;
+    for (const r of rows) { sMin = Math.min(sMin, r.s); fMin = Math.min(fMin, r.f - D); fMax = Math.max(fMax, r.f); }
+    const out = [];
+    if (ord >= sMin - 2 && ord < fMax) out.push('autumn');
+    if (ord >= fMin - 2) out.push('winter');
+    return out;
+  }
+  // </T1653-PURE>
+  function _t1653Flag() { const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null; return !!(L && L.dates); }   // 서버 손잡이(켬 = 칸이 있다)
+  function _t1653On() { return _t1653Flag() && !!TREE_SPECIES.dflt; }                                                          // + 종 표에 칸 셋이 있다
+  function _t1653Rows() { const o = []; for (const e of Object.values(TREE_SPECIES.byId)) { const r = _t1653Row(e, TREE_SPECIES.dflt); if (r && (e.sprites_autumn || e.sprites_winter)) o.push(r); } return o; }
+  // 받을 철 칸 이름들(Preload · Hold 가 같이 읽는 한 곳) — 켬 + 달력에 달 · 일이 있으면 날짜 길 · 아니면 위 T1629 길(철 경계 앞 W+1 날)
+  function _t1629Slots(C, W) {
+    if (_t1653On()) { const rs = _t1653Slots(C, _t1653Rows(), TREE_SPECIES.dflt.len | 0); if (rs) return rs.map((s) => _T487_SEASON_SLOT[s]).filter(Boolean); }
+    const r = (C.seasonDays | 0) - (C.dayOfSeason | 0) + 1;
+    return (r <= W + 1 ? [C.season, _T1629_NEXT[C.season]] : [C.season]).map((s) => _T487_SEASON_SLOT[s]).filter(Boolean);
+  }
+  // 켬 — 지금 철 판 + (넘어가기 이틀 앞부터) 다음 철 판만 받는다(여름 한가운데 첫 접속엔 철 판을 안 받는다 · 넘어가는 날 성목판 번쩍임 0)
   function _t1629Preload(C, W) {
     if (C === _t1629PreCal || !TREE_SPECIES.ok) return;
     _t1629PreCal = C;
-    const r = (C.seasonDays | 0) - (C.dayOfSeason | 0) + 1;
-    for (const s of (r <= W + 1 ? [C.season, _T1629_NEXT[C.season]] : [C.season])) {
-      const k = _T487_SEASON_SLOT[s];
-      if (!k || _t1629PreSlot.has(k)) continue;
+    for (const k of _t1629Slots(C, W)) {
+      if (_t1629PreSlot.has(k)) continue;
       _t1629PreSlot.add(k);
       for (const x of Object.values(TREE_SPECIES.byId)) for (const nm of (x[k] || [])) _sprite(nm);
     }
@@ -459,16 +509,17 @@
     if (_t1629HoldDone) return false;
     const W = _t1629Days(), C = (typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar : null;
     if (!(W > 0) || !C || !C.season) return false;                  // 끔 · 달력 아직 없음(관측 welcome 등) — 기다림 0
-    const r = (C.seasonDays | 0) - (C.dayOfSeason | 0) + 1, ss = r <= W + 1 ? [C.season, _T1629_NEXT[C.season]] : [C.season];
-    const ks = ss.map((s) => _T487_SEASON_SLOT[s]).filter(Boolean);
-    const now = performance.now();
-    if (!ks.length) { _t1629HoldDone = true; return false; }         // 봄 · 여름 — 받을 철 판이 없다
+    const now = performance.now(), datesOn = _t1653Flag();
+    if (datesOn && (C.season === 'spring' || C.season === 'summer')) { _t1629HoldDone = true; return false; }   // [T1653] 날짜 길 — 봄 · 여름은 받을 철 판이 없다(종 표도 안 기다린다)
+    let ks = datesOn ? null : _t1629Slots(C, W);
+    if (ks && !ks.length) { _t1629HoldDone = true; return false; }   // 끔 — 봄 · 여름 — 받을 철 판이 없다
     _ensureSpecies();                                                // 표 적재는 첫 나무 그리기가 시작하는데 그리기를 미루니 여기서 시작한다(한 번만 · 게으른 초기화)
     if (!_t1629HoldAt) _t1629HoldAt = now;
     const waited = Math.round(now - _t1629HoldAt);
     let why = null;
     if (!TREE_SPECIES.ok) why = '종 표';
     else {
+      if (!ks) { ks = _t1629Slots(C, W); if (!ks.length) { _t1629HoldDone = true; return false; } }   // [T1653] 날짜 길 — 받을 칸은 종 표(칸 셋)를 안 뒤에 정해진다 · Preload 와 같은 한 곳
       _t1629Preload(C, W);
       for (const x of Object.values(TREE_SPECIES.byId)) { for (const k of ks) for (const nm of (x[k] || [])) { const im = _sprite(nm); if (!im.src || !im.complete) { why = '철 판 그림'; break; } } if (why) break; }
     }
@@ -496,7 +547,7 @@
       const C = cal || ((typeof myCalendar !== 'undefined' && myCalendar) ? myCalendar : null);
       if (!C || !C.season) return null;
       if (!cal) _t1629Preload(C, W);
-      const k = _T487_SEASON_SLOT[_t1629Season(C, hsh, (e.sprites || []).length || 1, W)];
+      const k = _T487_SEASON_SLOT[_t1629Season(C, hsh, (e.sprites || []).length || 1, W, e)];
       return (k && Array.isArray(e[k]) && e[k].length) ? e[k] : null;
     }
     // 끔(`T1629_LEAF_SEASON=0`) — 종전 T487 길 그대로(적설 칸이 있을 때만 · 철 경계에서 한 번에)

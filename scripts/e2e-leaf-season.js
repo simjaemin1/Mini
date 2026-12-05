@@ -301,6 +301,7 @@ const rate = (a, b) => (b ? (a / b).toFixed(3) : '-');
 function zoneEnv(extra) {
   const env = Object.assign({}, process.env);
   for (const k of ['T1629_LEAF_SEASON', 'T487_SNOW', 'T500_WINTER_FX', 'T492_SEASON_AMB']) delete env[k];   // 손잡이 넷은 이 하네스가 정한다(기본 = env 없음)
+  env.T1653_LEAF_DATES = '0';   // [T1653] 이 하네스는 T1629 의 날짜(철 경계 앞 열흘)를 잰다 — 달력의 날 길(T1653 · 켬 기본)은 `test-leaf-dates.js` 가 잰다. 끔 = T1629 종전 · 화소 같음
   return Object.assign(env, {
     PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
     ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1',

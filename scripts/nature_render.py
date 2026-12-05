@@ -1415,6 +1415,15 @@ for _key, _row in _T481_GROUP_ICONS:
     ICON_BUILD.append((_key, (lambda f=_fn, kw=_kw: f(**BKW(kw)))))
 
 
+# ★★[T1653] 잎 날짜(단풍 · 낙엽) — **사람이 적는 칸**이고 값은 `설계/고증_단풍낙엽.md` 가 정본이다(줄 번호는 `LEAF_DATES_SRC`).
+#   칸 셋: 물듦 시작(첫 그루가 물드는 달-일) · 길이(그 날부터 나무마다 어긋나 물드는 일수) · 낙엽(다 진 달-일). 값이 있는 종 = 근거가 있는 종뿐(참나무).
+#   없는 종은 `LEAF_DATES_DEFAULT`(종 공통 — 산 단위 평년)를 쓴다 — 미확인 종에 수를 지어 넣지 않는다.
+LEAF_DATES_DEFAULT = {'start': '10-15', 'len': 13, 'fall': '11-15'}
+LEAF_DATES = {'oak': {'start': '10-21', 'len': 20, 'fall': '11-15'}}
+LEAF_DATES_SRC = ('종 공통: 고증 §2 "한 줄"(북한산 평년 시작 10/15 · 80 % 10/28 → 길이 13일 · 광릉 낙엽 11월 중순) · §2 근거 1. '
+                  '참나무: §1 표 oak 줄(전국 50 % 10/31 → 시작 10/21 · 길이 20) · §2 근거 2(홍릉 참나무 20일 안팎) · 낙엽 광릉 11월 중순.')
+
+
 def build_species_table():
     """`TREE_BUILD` 를 훑어 종 표를 만든다 — 사람이 적는 칸은 위 `SPECIES` 뿐이다."""
     out = {}
@@ -1454,8 +1463,9 @@ def build_species_table():
             if k in e: e[k] = sorted(e[k])
     # ★칸 순서를 못 박는다 — 굽는 순서가 바뀌어도 파일이 안 흔들린다(diff 가 뜻을 갖는다).
     # ★[T487] 철 판 두 칸은 `sprites` 바로 뒤 — 그 칸과 **줄 순서가 같다**(같은 자리 해시 = 같은 그루).
-    _ORDER = ('ko', 'latin', 'sprites', 'sprites_autumn', 'sprites_winter', 'summer', 'autumn', 'sapling')
+    _ORDER = ('ko', 'latin', 'sprites', 'sprites_autumn', 'sprites_winter', 'summer', 'autumn', 'sapling', 'leaf')
     for sid, e in list(out.items()):
+        if sid in LEAF_DATES: e['leaf'] = dict(LEAF_DATES[sid])   # [T1653]
         out[sid] = {k: e[k] for k in _ORDER if k in e}
     return {
         '_뜻': '어느 그림이 어느 나무 종인가. **수치(성장·수확·벌목)는 서버/랩이 정본**이고 여기 없다.',
@@ -1467,6 +1477,9 @@ def build_species_table():
                   '칸이 없는 종은 사철 그대로다(소나무·잣나무 = 상록 침엽 · 버드나무 가을 = 가을 잎 재질 없음). '
                   '열매가 달린 날은 열매판이 먼저다. [T1629] 클라는 손잡이 `T1629_LEAF_SEASON`(켬 기본 · welcome `uiCfg.leafSeason`)이 켜져 있으면 '
                   '달력에서 이 칸을 읽고(철 경계 앞 며칠에 걸쳐 나무 자리 차례로 넘어간다) · 끄면(`=0`) 종전대로 `T487_SNOW` 가 켜졌을 때(서버가 적설 칸을 보낼 때)만 읽는다.'),
+        '_잎날': ('[T1653] 잎 날짜 — 물듦 시작(`start` 달-일) · 길이(`len` 일 · 나무마다 어긋나는 폭) · 낙엽 다 짐(`fall`). 종 칸 `leaf` 가 있으면 그것, 없으면 `_잎날_공통`. '
+                '값의 출처: ' + LEAF_DATES_SRC + ' 클라는 서버 welcome `uiCfg.leafSeason.dates` 가 켜져 있을 때만 읽는다(끔 = T1629 종전 날짜).'),
+        '_잎날_공통': dict(LEAF_DATES_DEFAULT),
         '_퇴역': sorted(retired),
         '_퇴역_뜻': ('구웠으나 **어느 칸에도 안 실리는** 그림이다 — 세계에 없으니 아무도 못 부른다. '
                      '파일과 잠금표에는 남는다(다시 굽지 않으려고). 배포 앵커에서도 빠진다 — '
