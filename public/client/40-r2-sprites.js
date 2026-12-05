@@ -367,6 +367,7 @@
       const im = _speciesImg(sp, _treeHash(sx, sy), !!fruitNow);
       return im ? String(im.src).replace(/[?#].*$/, '').replace(/^.*\//, '').replace(/\.(png|webp)$/, '') : null;   // ★[T1131] 주소는 매니페스트가 정한다(webp 쌍둥이 · `?v=`) — 어간이 곧 그림 이름
     };
+    window.__treeOverFor = (sp, sx, sy, fruitNow) => { _speciesPick(sp, _treeHash(sx, sy), !!fruitNow); return _pkOver; };   // ★[T1658] 읽기 전용 — 그 나무가 지금 열매 판을 얹나
     window.__leafHold = () => ({ held: _t1629HeldN, done: _t1629HoldDone, ms: _t1629HoldAt ? Math.round(performance.now() - _t1629HoldAt) : 0 });   // ★[T1629 첫 프레임] 읽기 전용
     window.__treeSpeciesTable = () => (TREE_SPECIES.ok ? Object.keys(TREE_SPECIES.byId) : null);
     // ★★[T1629] 하네스 훅(읽기 전용 · 아래 "잎 철" 절) — 최상위 실행문을 늘리지 않으려고 여기(첫 그리기)서 단다.
@@ -374,13 +375,15 @@
     //   (그리는 `_speciesPick` 그대로 · 열매 비트 0 · 그림을 받았나와 무관 · 미리 받기 0 · 지금 달력 무변).
     //   list = [[종, 절대 x, 절대 y], …] · 없으면 이 클라가 아는 나무 전부(`_t1629Trees`).
     //   낸다 { on: days(0 = 끔) · trees · dict: [판 이름…] · rows: 나무마다 글자 한 줄(달력 하나에 한 자 = dict 번호 + 48) }.
-    window.__leafPlates = (cals, list) => {
+    //   [T1658] 셋째 인자 fruit = true 면 열매 비트가 선 나무로 묻는다 — 이름에 얹는 열매 판이 `판+열매판` 으로 붙는다(없으면 종전 그대로).
+    window.__leafPlates = (cals, list, fruit) => {
       if (!TREE_SPECIES.ok) return null;
       const T = Array.isArray(list) ? list : _t1629Trees(), dict = [], at = new Map(), rows = [];
       for (const t of T) {
         const h = _treeHash(t[1], t[2]); let s = '';
         for (const C of (cals || [])) {
-          const nm = _speciesPick(t[0], h, false, C) || '';
+          let nm = _speciesPick(t[0], h, !!fruit, C) || '';
+          if (fruit && _pkOver) nm += '+' + _pkOver;
           let j = at.get(nm); if (j === undefined) { j = dict.length; dict.push(nm); at.set(nm, j); }
           s += String.fromCharCode(48 + j);
         }
@@ -395,7 +398,7 @@
         // 표가 말하는 그림만 미리 만든다(열다섯 + 가을판 + 묘목 여덟) — 이름을 여기서 짓지 않는다.
         for (const e of Object.values(j.species)) {
           for (const n of (e.sprites || [])) _sprite(n);
-          for (const n of (_fruitList(e) || [])) _sprite(n);
+          for (const n of ((e.over && e.over.length && _t1658On()) ? e.over : (_fruitList(e) || []))) _sprite(n);   // [T1658] 켬 = 열매만 투명 판(`_a` 는 안 받는다) · 끔 = 종전 `_a`
           if (e.sapling) _sprite(e.sapling);
         }
         try { _mt3Chunk.clear(); _mt3Sig = ''; } catch (err) {}
@@ -480,7 +483,12 @@
   }
   // </T1653-PURE>
   function _t1653Flag() { const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null; return !!(L && L.dates); }   // 서버 손잡이(켬 = 칸이 있다)
-  function _t1653On() { return _t1653Flag() && !!TREE_SPECIES.dflt; }                                                          // + 종 표에 칸 셋이 있다
+  function _t1653On() { return _t1653Flag() && !!TREE_SPECIES.dflt; }
+  // ★★[T1658 2026-12-05 · T1653 회부 1] **열매는 그 나무의 그때 잎 위에 얹는다** — 손잡이 = 서버 welcome `uiCfg.leafSeason.fruit`(T1658_FRUIT_OVER · 켬 기본 · 끔 = 칸 없음 = 종전 `_a` 그대로 · 화소 같음).
+  //   `_a`(가을 잎 + 열매 한 장)는 열매 나무를 9/1 에도 11/20 에도 단풍 빛으로 그렸다. 켬: 열매 나무도 **열매 없는 나무와 같은 식**(`_seasonList` 한 곳)으로 그날의 잎 판(초록 · 가을 잎 · 낙엽 뒤 빈 가지)을 고르고,
+  //   그 위에 열매만 투명 판(종 표 `over` 칸 · 줄 순서 = `sprites`)을 얹는다 · 잎이 진 판(빈 가지) 위에는 열매를 안 얹는다. 열매 비트(`fruitNow` · 서버 `fs`)는 그대로. 잎 철 자체가 꺼져 있으면(`T1629_LEAF_SEASON=0`) 이 길도 꺼진다.
+  //   표에 `over` 칸이 없는 종(산뽕 — 열매판이 이미 초록 잎 + 오디 `tree14_s`)과 아직 안 받은 열매 판은 종전 `_a` 길 · 철 판만 그린다(그림이 오면 얹힌다).
+  function _t1658On() { const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null; return !!(L && L.days > 0 && L.fruit); }                                                          // + 종 표에 칸 셋이 있다
   function _t1653Rows() { const o = []; for (const e of Object.values(TREE_SPECIES.byId)) { const r = _t1653Row(e, TREE_SPECIES.dflt); if (r && (e.sprites_autumn || e.sprites_winter)) o.push(r); } return o; }
   // 받을 철 칸 이름들(Preload · Hold 가 같이 읽는 한 곳) — 켬 + 달력에 달 · 일이 있으면 날짜 길 · 아니면 위 T1629 길(철 경계 앞 W+1 날)
   function _t1629Slots(C, W) {
@@ -562,9 +570,9 @@
   }
   // 그 종의 **지금 판 이름** — 열매가 달렸으면 열매판, 아니면 (켬이면) 철 판, 아니면 성목판. 판 번호는 자리 해시(종전 그대로).
   //   ★[T1629] 고르기(이름)와 그리기(그림을 받았나)를 가른다 — 하네스가 "그날 무엇을 고르나"를 그리는 이 함수에 묻는다(`__leafPlates`).
-  let _pkGrown = null, _pkSeason = false;   // `_speciesPick` 의 곁 값 — 프레임마다 나무 수만큼 불린다(개체를 안 만든다)
+  let _pkGrown = null, _pkSeason = false, _pkOver = null;   // `_speciesPick` 의 곁 값 — 프레임마다 나무 수만큼 불린다(개체를 안 만든다) · _pkOver = 그 위에 얹을 열매 판 이름([T1658])
   function _speciesPick(sp, hsh, fruitNow, cal) {
-    _pkGrown = null; _pkSeason = false;
+    _pkGrown = null; _pkSeason = false; _pkOver = null;
     if (!TREE_SPECIES.ok || !sp) return null;
     const e = TREE_SPECIES.byId[sp];
     if (!e) return null;                              // 표에 없는 종 = 옛 저장 ⇒ 종전 길로 떨어진다
@@ -572,8 +580,13 @@
     if (!grown.length) return null;
     const i = Math.min(grown.length - 1, (hsh * grown.length) | 0);
     _pkGrown = grown[i];
-    if (fruitNow) { const fl = _fruitList(e); if (fl && fl[i]) return fl[i]; }
-    const sl = _seasonList(e, hsh, cal);              // ★[T487 · T1629] 철 판(칸이 있는 종만)
+    let ov = null;
+    if (fruitNow) {
+      ov = (e.over && e.over[i] && _t1658On()) ? e.over[i] : null;   // ★[T1658] 켬 — 열매 판은 철 판 위에 얹는다(아래)
+      if (!ov) { const fl = _fruitList(e); if (fl && fl[i]) return fl[i]; }
+    }
+    const sl = _seasonList(e, hsh, cal);              // ★[T487 · T1629] 철 판(칸이 있는 종만) — 열매 나무도 같은 한 식
+    if (ov && !(sl && sl === e.sprites_winter)) _pkOver = ov;   // [T1658] 잎이 진 판(빈 가지) 위에는 열매를 안 얹는다
     if (sl && sl[i]) { _pkSeason = true; return sl[i]; }
     return grown[i];
   }
@@ -642,6 +655,10 @@
         const _dh = h * TREE_SPRITE_SCALE;
         const _dw = _dh * (_img.naturalWidth / _img.naturalHeight);
         ctx.drawImage(_img, x - _dw / 2, y - _dh, _dw, _dh);
+        if (_pkOver) {   // ★[T1658] 열매만 투명 판 — 잎 판 상자와 중심이 같고 같은 배율(후처리가 그렇게 잘랐다)
+          const _o = _sprite(_pkOver);
+          if (_o.complete && _o.naturalHeight) { const _oh = _dh * (_o.naturalHeight / _img.naturalHeight), _ow = _oh * (_o.naturalWidth / _o.naturalHeight); ctx.drawImage(_o, x - _ow / 2, y - _dh / 2 - _oh / 2, _ow, _oh); }
+        }
         _snowOver(ctx, _img, x - _dw / 2, y - _dh, _dw, _dh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', 'tree');   // ★[T1630] 수관 · 빈 가지 윗면 눈(먼 나무 띠도 이 함수)
         _treeDraw.n++; _treeDraw.h = h; _treeDraw.px = _dh; _treeDraw.aspect = _img.naturalWidth / _img.naturalHeight;
         return;

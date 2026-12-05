@@ -338,6 +338,13 @@ def render(key, ss, margin=6):
                 _under += 1
     if _under:
         raise SystemExit(f"[nat] ★{key}: 지면 아래 정점 {_under}개 — 땅에 박히는 그림은 안 굽는다")
+    if FRUITONLY:                       # ★[T1658] 열매 말고는 그림에서만 뺀다(정점은 남아 틀 = `_a` 와 같다)
+        _kept = 0
+        for _o in OBJS:
+            if _o.name in _FRUIT_OBJ: _kept += 1
+            else: _o.hide_render = True
+        if not _kept:
+            raise SystemExit(f"[nat] ★{key}: 열매 물체가 0 — `fruitonly` 는 열매가 달리는 줄(autumn=True)에만 쓴다")
     rc.squash_z()                       # ★z 압축은 오브젝트 scale 이 아니라 **정점 좌표**로
     p = os.path.join(OUTDIR, key + ".png")
     rec = rc.render_world_pass(OBJS, p, margin=margin, ppu_mul=ss, ss=1)
@@ -544,7 +551,22 @@ NOFRUIT = os.environ.get('T129_NOFRUIT') == '1'
 _NOFRUIT_ENV = NOFRUIT                     # ★[T487] 굽기 줄 지시 `nofruit` 가 줄마다 켜고 끈 뒤 **이 값으로 돌아온다**
 
 
+# ★★[T1658] **열매만 투명 판(`_r`)** — 열매는 그 나무의 그때 잎 위에 얹힌다(초록 잎 + 열매 · 물든 잎 + 열매).
+#   `_a`(가을 잎 + 열매 한 장)는 9월에도 단풍 빛이고 낙엽 뒤에도 단풍 빛으로 남았다. 열매만 따로 구워 철 판 위에 얹는다.
+#   굽는 법 = `_a` 와 **같은 줄**(같은 빌더 · 씨앗 · 인자 · `autumn=True`)에 지시 `fruitonly` 하나 — 열매가 아닌 것(줄기 · 가지 · 잎 · 속 덩어리)을
+#   렌더에서만 숨긴다(`hide_render` · 정점은 남아 틀은 `_a` 와 같다). 열매 자리는 제 난수 줄기라 `_a` 의 열매와 **같은 자리**다.
+FRUITONLY = False
+_FRUIT_OBJ = set()                          # 열매 부름(`_fruit_cluster`)이 만든 물체 이름 — `fruitonly` 가 이것만 남긴다
+
+
 def _fruit_cluster(center, R_, fseed, kind='burr', n=None):
+    n0 = len(OBJS)
+    _fruit_cluster_raw(center, R_, fseed, kind=kind, n=n)
+    for _o in OBJS[n0:]:
+        _FRUIT_OBJ.add(_o.name)
+
+
+def _fruit_cluster_raw(center, R_, fseed, kind='burr', n=None):
     """수관 껍질 **바깥**에 열매를 흩뿌린다 — 매달린 것이므로 아래쪽으로 당긴다."""
     if NOFRUIT:
         return
@@ -968,6 +990,15 @@ TREE_BUILD = [
     ("tree14_w", tree_mulberry, dict(seed=149, h=3.4, spread=1.90, leafless=True, slot='sprites_winter')),
     ("tree15_f", tree_grape, dict(seed=157, h=1.9, spread=1.75, autumn=True, nofruit=True, slot='sprites_autumn')),
     ("tree15_w", tree_grape, dict(seed=157, h=1.9, spread=1.75, leafless=True, slot='sprites_winter')),
+    # ═══ [T1658] 열매만 투명 판 — `_a` 와 같은 줄(같은 빌더·씨앗·인자) · 열매 말고는 숨김. 클라가 그때의 잎 판(초록 · 가을 · 낙엽 전) 위에 얹는다 ═══
+    # ★키는 `_r`. 칸은 `over`(종 표 · 줄 순서 = `sprites` 와 같다). 틀은 후처리가 짝 성목판의 아랫변 · 가운뎃줄에 맞춘다.
+    ("tree06_r", tree_oak, dict(seed=61, h=4.1, spread=2.15, autumn=True, fruitonly=True, slot='over')),
+    ("tree07_r", tree_oak, dict(seed=71, h=3.4, spread=1.85, autumn=True, fruitonly=True, slot='over')),
+    ("tree08_r", tree_oak, dict(seed=83, h=4.7, spread=2.45, autumn=True, fruitonly=True, slot='over')),
+    ("tree09_r", tree_chestnut, dict(seed=97, h=4.3, spread=1.9, autumn=True, fruitonly=True, slot='over')),
+    ("tree10_r", tree_chestnut, dict(seed=101, h=3.6, spread=1.62, autumn=True, fruitonly=True, slot='over')),
+    ("tree13_r", tree_hazel, dict(seed=137, h=2.8, spread=1.55, autumn=True, fruitonly=True, slot='over')),
+    ("tree15_r", tree_grape, dict(seed=157, h=1.9, spread=1.75, autumn=True, fruitonly=True, slot='over')),
 ]
 
 
@@ -1340,7 +1371,7 @@ TABLE_ONLY = ('slot',)
 # ★[T487] **굽기 지시 키** — 빌더 인자가 아니라 굽는 동안의 전역 스위치다(`_bake_flags` 가 켜고 끈다).
 #   `nofruit` : 열매를 안 단다(T129 대조군 손잡이 `T129_NOFRUIT` 의 **줄 단위** 판 · 같은 전역).
 #   `leafless`: 잎을 렌더에서 숨긴다(`GHOST_LEAF` · 틀과 난수는 그대로).
-BAKE_ONLY = ('nofruit', 'leafless')
+BAKE_ONLY = ('nofruit', 'leafless', 'fruitonly')   # [T1658] `fruitonly`: 열매만 남긴다(`FRUITONLY`)
 
 
 def BKW(kw):
@@ -1350,9 +1381,11 @@ def BKW(kw):
 
 def _bake_flags(kw):
     """[T487] 굽기 지시를 전역 스위치로 옮긴다 — 줄마다 부르고, 지시가 없으면 **종전 값으로 되돌린다**."""
-    global NOFRUIT, GHOST_LEAF
+    global NOFRUIT, GHOST_LEAF, FRUITONLY
     NOFRUIT = _NOFRUIT_ENV or bool(kw.get('nofruit'))
     GHOST_LEAF = bool(kw.get('leafless'))
+    FRUITONLY = bool(kw.get('fruitonly'))
+    _FRUIT_OBJ.clear()
 
 
 # ═══════════════ [T487] 철 판 — 활엽의 **가을 잎**(`_f` · 열매 없음) · **겨울 빈 가지**(`_w`) ═══════════════
@@ -1459,11 +1492,11 @@ def build_species_table():
         if any(e.get(k) for k in ('summer', 'autumn')):
             for k in ('summer', 'autumn'):
                 e.setdefault(k, [])
-        for k in ('sprites', 'sprites_autumn', 'sprites_winter', 'summer', 'autumn'):
+        for k in ('sprites', 'sprites_autumn', 'sprites_winter', 'summer', 'autumn', 'over'):
             if k in e: e[k] = sorted(e[k])
     # ★칸 순서를 못 박는다 — 굽는 순서가 바뀌어도 파일이 안 흔들린다(diff 가 뜻을 갖는다).
     # ★[T487] 철 판 두 칸은 `sprites` 바로 뒤 — 그 칸과 **줄 순서가 같다**(같은 자리 해시 = 같은 그루).
-    _ORDER = ('ko', 'latin', 'sprites', 'sprites_autumn', 'sprites_winter', 'summer', 'autumn', 'sapling', 'leaf')
+    _ORDER = ('ko', 'latin', 'sprites', 'sprites_autumn', 'sprites_winter', 'summer', 'autumn', 'over', 'sapling', 'leaf')   # [T1658] `over` = 열매만 투명 판
     for sid, e in list(out.items()):
         if sid in LEAF_DATES: e['leaf'] = dict(LEAF_DATES[sid])   # [T1653]
         out[sid] = {k: e[k] for k in _ORDER if k in e}

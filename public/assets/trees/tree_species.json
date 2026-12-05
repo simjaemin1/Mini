@@ -36,6 +36,10 @@
     "tree09_a",
     "tree10_a"
    ],
+   "over": [
+    "tree09_r",
+    "tree10_r"
+   ],
    "sapling": "sap_chestnut"
   },
   "grape": {
@@ -54,6 +58,9 @@
    "autumn": [
     "tree15_a"
    ],
+   "over": [
+    "tree15_r"
+   ],
    "sapling": "sap_grape"
   },
   "hazel": {
@@ -71,6 +78,9 @@
    "summer": [],
    "autumn": [
     "tree13_a"
+   ],
+   "over": [
+    "tree13_r"
    ],
    "sapling": "sap_hazel"
   },
@@ -124,6 +134,11 @@
     "tree06_a",
     "tree07_a",
     "tree08_a"
+   ],
+   "over": [
+    "tree06_r",
+    "tree07_r",
+    "tree08_r"
    ],
    "sapling": "sap_oak",
    "leaf": {

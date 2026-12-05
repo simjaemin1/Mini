@@ -8,7 +8,7 @@
 #       물가 술은 개수가 많고 자리가 정밀해야 해서 bbox 바닥 근사가 아니라 이 앵커를 쓴다.)
 #
 # 실행: python3 scripts/nature-postprocess.py
-import json, os, sys
+import json, math, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render_common as _RC      # ★[T132] 못박기 헬퍼 한 벌(사본 0). bpy 를 부르지만 씬은 안 짓는다.
@@ -67,6 +67,17 @@ if os.path.exists(_spj):
                 for _i, _k in enumerate(_e.get(_slot) or []):
                     if _i < len(_e.get("sprites") or []): _twin[_k] = _e["sprites"][_i]
     except Exception: _twin = {}
+# ★★[T1658] **열매만 투명 판(`over` 칸 · `_r`)은 짝 성목판 상자와 중심이 같게 자른다.** 클라는 이 판을 철 판(= 성목판과 같은 상자) 위에 **같은 배율**로
+#   중심을 맞춰 그린다(앵커 JSON 을 안 읽는다 — 표 칸을 안 늘린다). 그러려면 이 판의 캔버스가 (가) 성목판과 같은 화소 눈금이고 (나) 성목판 상자와 중심이 같아야 한다.
+#   캔버스는 열매 알파 상자를 **감싸는 가장 작은** 그런 틀이다(투명 여백 최소 · 머루 송이가 성목판 아랫변 밑으로 늘어져도 선다).
+#   짝 성목판 상자 안의 위치는 지면 원점(앵커)이 두 틀에서 같은 점이라는 것으로 구한다 — `nature_anchors.json` 의 짝 `ox · oy`(크롭 뒤)와 이 판 굽기 앵커의 차.
+_over = {}
+if os.path.exists(_spj):
+    try:
+        for _e in (json.load(open(_spj, encoding="utf-8")).get("species") or {}).values():
+            for _i, _k in enumerate(_e.get("over") or []):
+                if _i < len(_e.get("sprites") or []): _over[_k] = _e["sprites"][_i]
+    except Exception: _over = {}
 n_tree = n_prop = 0
 for key, a in sorted(raw.items()):
     if ONLY and key not in ONLY:
@@ -90,6 +101,20 @@ for key, a in sorted(raw.items()):
             raise SystemExit(f"[nat-post] ★{key}: 제 그림이 짝 {_b} 의 상자 밖으로 나간다 {bb} ⊄ {_bb}")
         bb = _bb
         print(f"  [철 판] {key} ← 틀 = {_b} {bb}")
+    if key in _over:
+        _b = _over[key]; _ba = out.get(_b)
+        if not _ba: raise SystemExit(f"[nat-post] ★{key}: 짝 성목판 {_b} 의 배포 앵커가 없다")
+        if abs(_ba["ppu"] - a["ppu"]) > 1e-6: raise SystemExit(f"[nat-post] ★{key}: 배율이 짝 {_b} 와 다르다 ({a['ppu']} ≠ {_ba['ppu']})")
+        _bw, _bh = _ba["w"], _ba["h"]
+        _sx = round(a["ox"] - _ba["ox"]); _sy = round(a["oy"] - _ba["oy"])       # 짝 성목판 크롭 왼쪽 위 모서리가 이 굽기 틀에서 있는 화소(지면 원점이 같은 점)
+        _u0, _v0, _u1, _v1 = bb[0] - _sx, bb[1] - _sy, bb[2] - _sx, bb[3] - _sy    # 열매 알파 상자 — 짝 성목판 크롭 좌표
+        _hw = max(_bw / 2.0 - _u0, _u1 - _bw / 2.0)                                  # 가운뎃줄에서 열매가 가장 먼 가로 거리
+        _hh = max(_bh / 2.0 - _v0, _v1 - _bh / 2.0)                                  # 중심에서 열매가 가장 먼 세로 거리(머루 송이는 성목판 아랫변 밑으로 늘어진다)
+        _W = int(math.ceil(2 * _hw)); _W += (_W - _bw) % 2                          # 짝과 홀짝이 같아야 중심이 화소 위에 선다
+        _H = int(math.ceil(2 * _hh)); _H += (_H - _bh) % 2
+        _x0 = (_bw - _W) // 2; _y0 = (_bh - _H) // 2                                 # 캔버스 왼쪽 위(짝 크롭 좌표) — 짝 상자와 **중심이 같다**
+        bb = (_x0 + _sx, _y0 + _sy, _x0 + _sx + _W, _y0 + _sy + _H)
+        print(f"  [열매 판] {key} ← 짝 {_b} {_bw}x{_bh} · 캔버스 {_W}x{_H} (짝 상자와 중심 맞춤)")
     im2 = im.crop(bb)
     ox = a["ox"] - bb[0]
     oy = a["oy"] - bb[1]
