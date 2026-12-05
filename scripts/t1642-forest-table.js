@@ -8,7 +8,7 @@
 //     그 밖 그루는 이웃 마을 숲이다(그 마을이 벨 수 있는 끝 = 이웃 숲과 만나는 자리). 표 끝 Q(100 %) = 실제 가장 먼 제 그루 · 다 벤 뒤는
 //     sim 의 남은 그루 상한(`t1650StandUnits`)이 몫 일을 이어지게 0 으로(사 와야 한다). 분위는 1 % 걸음 101점(칸이 커져 가까운 끝 5 % 한 칸이 너무 넓다).
 //     (옛 판: 반경 R = 200 m · 21점 — `node scripts/t1642-forest-table.js 200` 이 그대로 낸다.)
-//   출력: `sim/t1642-forest.json` (sim `T1642_WOOD_SHARE` 켬이 읽는다 · 끔이면 안 읽는다).
+//   출력: 보로노이 = `sim/t1650-forest.json`(sim `T1650_WOOD_VALUE` 켬이 읽는다) · 원 판 = `sim/t1642-forest.json`(`T1642_WOOD_SHARE` 켬 · T1650 끔이 읽는다 · 둘 다 끔이면 안 읽는다).
 //   실행: node scripts/t1642-forest-table.js [반경 m — 주면 옛 원 판]   (약 3 ~ 5분)
 'use strict';
 const path = require('path');
@@ -52,5 +52,6 @@ for (const v of pack.villages) {
   process.stdout.write(`${v.name} S0 ${S0} Q50 ${Q ? Q[(Q.length - 1) / 2] : '—'}\n`);
 }
 if (VOR) { out.card = 'T1642 · T1650 보로노이'; out.R = Math.max(...Object.values(out.villages).map((x) => (x.Q ? x.Q[x.Q.length - 1] : 0))); }   // R = 표에 없는 마을의 숲 끝(가장 먼 칸 끝 — 랩 51곳은 다 있다)
-fs.writeFileSync(path.join(ROOT, 'sim', 't1642-forest.json'), JSON.stringify(out) + '\n');
-console.log('→ sim/t1642-forest.json · 마을 ' + pack.villages.length + ' · 그루 0 마을 ' + Object.values(out.villages).filter((x) => !x.S0).length);
+const OUTF = VOR ? 't1650-forest.json' : 't1642-forest.json';   // ★[T1650 손잡이 가름] 두 표를 다 둔다
+fs.writeFileSync(path.join(ROOT, 'sim', OUTF), JSON.stringify(out) + '\n');
+console.log('→ sim/' + OUTF + ' · 마을 ' + pack.villages.length + ' · 그루 0 마을 ' + Object.values(out.villages).filter((x) => !x.S0).length);

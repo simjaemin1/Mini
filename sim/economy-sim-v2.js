@@ -992,6 +992,12 @@ function _priceNowV2(v, r) {
   if (r === 'ore'||(T1188_ORE_SPLIT&&OreGoods.isOre(r))) { const cap = _oreCapV2(v, (k) => _priceOfV2(v, k, ctx),r); if (cap != null) p = Math.min(p, cap); }
   return p;
 }
+// ★[T1650 ㉮ 값 몫] 나무 값 곡선 — `computeShadowPrices` 의 그 칸(`_priceFromV2(_targetV2)`)에서 곳간만 S 로 바꾼 값(재고 바닥 sEff = max(0.1, S) 그대로 · 새 수 0) ·
+//   hi = 값이 바닥(PRICE_ADJ_MIN)에 닿는 곳간(그 위로 값이 안 내린다 — 3구간 경계 sHi 와 같은 식). v1 `t1650Plan` 이 `world.t1650PriceFn` 으로 읽는다(손잡이 `T1650_WOOD_VALUE` 켬만 붙는다).
+function t1650PriceFn(v, r) {
+  const T = _targetV2(v, r, _targetCtxV2(v));
+  return { at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
+}
 function computeShadowPrices(v) {
   if(T1188_ORE_SPLIT)v1.migrateOre(v);
   const prices = {};
@@ -1778,7 +1784,6 @@ function _t1136Launch(world, a, P, lp, day, ctx) {
     _t1157Fund(av, r, q);
     if (_LOTH) _LOTH.capBegin(av, r);
     av.storage[r] -= q;
-    if (v1.T1642_WOOD_SHARE && r === 'wood') v1.t1650Flow(av, q);   // ★[T1650 ㉮] 켬 · 나무 나감(팔릴 흐름 · 끔 = 무동작)
     lots.push(_LOTH ? _LOTH.capEnd(av, r) : null);
     const pFrom = a.prices[r] || 0;
     a.sent += q * pFrom; val += q * pFrom;
@@ -1903,7 +1908,6 @@ function _t1136Arrive(world, c, t) {
       if (v1.T1532_CAST_SOLD) v1.t1532Moved(A, B, it.res, qs);   // ★[T1532] 바구니 판 몫도 같은 문
       if (_LOTH) { if (qs < x.q - 1e-9 && _LOTH.unloadPart) _LOTH.unloadPart(c, 'b:' + it.res, B, it.res, qs); else _LOTH.unload(c, 'b:' + it.res, B, it.res, qs); }
       B.storage[it.res] = (B.storage[it.res] || 0) + qs;
-      if (v1.T1642_WOOD_SHARE && it.res === 'wood') v1.t1650Flow(B, -qs);   // ★[T1650 ㉮] 켬 · 나무 들어옴(팔릴 흐름 · 끔 = 무동작)
       if (_LOTH) _LOTH.clearIn(B, it.res);
       gross += g; sold.push({ res: it.res, amt: qs, val: g });
     }
@@ -1922,7 +1926,6 @@ function _t1136Arrive(world, c, t) {
     _t1157Fund(B, r, n);
     if (_LOTH) _LOTH.capBegin(B, r);
     B.storage[r] = (B.storage[r] || 0) - n;
-    if (v1.T1642_WOOD_SHARE && r === 'wood') v1.t1650Flow(B, n);   // ★[T1650 ㉮] 켬 · 나무 나감(팔릴 흐름 · 끔 = 무동작)
     if (v1.T1532_CAST_SOLD) v1.t1532Sold(B, r, n);   // ★[T1532] 바구니 받아 올 짐 — 판 마을(B)은 이때
     if (_LOTH) _LOTH.cargo(c, 'r:' + r, _LOTH.capEnd(B, r));
     B.treasury._cash = (B.treasury._cash || 0) + cost * TAU;
@@ -2165,7 +2168,6 @@ function* tickTradeV2Steps(world, day) {
       const { cand, b, dist, N_units, pFrom, pTo } = best;
       if (_LOTH) _LOTH.capBegin(a.v, cand.res);   // ★[T732] 뗀 레코드를 짐에(끄면 무동작)
       a.v.storage[cand.res] -= N_units;
-      if (v1.T1642_WOOD_SHARE && cand.res === 'wood') v1.t1650Flow(a.v, N_units);   // ★[T1650 ㉮] 켬 · 나무 나감(실음)(팔릴 흐름 · 끔 = 무동작)
       const _lotG = _LOTH ? _LOTH.capEnd(a.v, cand.res) : null;
       a.sent += N_units * pFrom;
       // ★가치 변동(자기제한): 수출로 재고↓ → 현지 가격↑ → 다음 원정 이익↓ → 차익거래가 균형까지만.
@@ -2228,7 +2230,6 @@ function* tickTradeV2Steps(world, day) {
       if (_res2 && _n2 >= 1) {
         if (_LOTH) _LOTH.capBegin(a.v, _res2);
         a.v.storage[_res2] -= _n2;                    // 출발 즉시 차감(첫 품목과 같은 자리·같은 문법)
-        if (v1.T1642_WOOD_SHARE && _res2 === 'wood') v1.t1650Flow(a.v, _n2);   // ★[T1650 ㉮] 켬 · 나무 나감(실음 둘째)(팔릴 흐름 · 끔 = 무동작)
         if (_LOTH) _lotG2 = _LOTH.capEnd(a.v, _res2);
         a.sent += _n2 * _p2;
         if (T726_ONE_TARGET) a.prices[_res2] = _priceNowV2(a.v, _res2);   // ★[T726] 켬 — 첫 품목과 같은 값 문
@@ -2669,7 +2670,6 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
     if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes, deliveredGive);   // ★[T1532] 켬 — 무기면 판 마을 오늘 판 낱개 · 받는 마을 든 청동(끔 = 무동작)
     if (_LOTH) _LOTH.unload(c, 'give', c.to, c.giveRes, deliveredGive);   // ★[T732] 짐 레코드째(끄면 무동작)
     c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;
-    if (v1.T1642_WOOD_SHARE && c.giveRes === 'wood') v1.t1650Flow(c.to, -deliveredGive);   // ★[T1650 ㉮] 켬 · 나무 들어옴(팔릴 흐름 · 끔 = 무동작)
     if (_LOTH) _LOTH.clearIn(c.to, c.giveRes);
     // ★★[T206 · 접점 ②] 둘째 화물 매도 — **첫 품목과 완전히 같은 문법을 한 번 더** 쓴다.
     //   (충격 정산 `_impactSellV2` · 원석 조성 폴드 · 재고 가산 · 세금 — 순서까지 같다.)
@@ -2683,7 +2683,6 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       if (v1.T1532_CAST_SOLD) v1.t1532Moved(c.from, c.to, c.giveRes2, _delivered2);   // ★[T1532] 둘째 화물도 같은 문
       if (_LOTH) _LOTH.unload(c, 'give2', c.to, c.giveRes2, _delivered2);   // ★[T732]
       c.to.storage[c.giveRes2] = (c.to.storage[c.giveRes2] || 0) + _delivered2;
-      if (v1.T1642_WOOD_SHARE && c.giveRes2 === 'wood') v1.t1650Flow(c.to, -_delivered2);   // ★[T1650 ㉮] 켬 · 나무 들어옴(둘째)(팔릴 흐름 · 끔 = 무동작)
       if (_LOTH) _LOTH.clearIn(c.to, c.giveRes2);
     }
     const taxTo = (grossCredit + _gross2) * TAU;
@@ -2773,7 +2772,6 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
       const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));   // ★[T692] 비축은 안 판다(끔 = 0 → 종전)
       if (_LOTH) _LOTH.capBegin(c.to, returnRes);   // ★[T732] 되사 온 레코드를 짐에
       c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;
-      if (v1.T1642_WOOD_SHARE && returnRes === 'wood') v1.t1650Flow(c.to, _buy.qty);   // ★[T1650 ㉮] 켬 · 나무 나감(되사 감)(팔릴 흐름 · 끔 = 무동작)
       if (v1.T1532_CAST_SOLD) v1.t1532Sold(c.to, returnRes, _buy.qty);   // ★[T1532] 되사 가는 짐 — 판 마을(도착지)은 값을 받은 이때 넘긴 것으로 센다
       if (_LOTH) _LOTH.cargo(c, 'ret', _LOTH.capEnd(c.to, returnRes));
       c.to.treasury._cash = (c.to.treasury._cash || 0) + _buy.cost * TAU;
@@ -2830,7 +2828,6 @@ function _homeDepositV2(c, res, received, slot, unsold) {   // unsold(바구니 
   if (v1.T1532_CAST_SOLD && !(c._abandoned || unsold)) v1.t1532In(c.from, res, received, c.to);   // ★[T1532] 사 온 짐이 집에 닿았다 — 든 청동(매입처 몫 · 안 판 짐 · 빈손 귀환은 무동작)
   if (_LOTH) _LOTH.unload(c, slot, c.from, res, received);   // ★[T732] 짐 레코드째(약탈로 준 몫은 비율대로)
   c.from.storage[res] = (c.from.storage[res] || 0) + received;
-  if (v1.T1642_WOOD_SHARE && res === 'wood') v1.t1650Flow(c.from, -received);   // ★[T1650 ㉮] 켬 · 나무 들어옴(집에 닿음)(팔릴 흐름 · 끔 = 무동작)
   if (_LOTH) _LOTH.clearIn(c.from, res);
   // v2 r13 Fix 1: 무역 자본 적립 — 받은 자원의 3%가 길드 treasury로 (사용자 의도: 3% 기본 세금)
   //   페니키아·베네치아 동학. 무역 도시도 영토 확장 가능.
@@ -3436,6 +3433,7 @@ function attachWorldFnsV2(world, which) {
   if (!which || which === 'netExport') _attachNetExportFnV2(world);
   if (!which && v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[land1089 · PM] 되살린 세계(T1420 — 인자 없이 부른다)에도 T1407 ㉡ 원석 값 함수를 다시 붙인다
   if (!which && v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 되살린 세계에도 — 무기를 내놓은 날(켬만 · 끔 = 칸 없음) · 새 세계는 createWorldV2 의 그 줄 그대로 · 끔 = 칸 없음
+  if (!which && v1.T1650_WOOD_VALUE) world.t1650PriceFn = t1650PriceFn;   // ★[T1650 ㉮] 되살린 세계에도 — 나무 값 곡선(켬만 · 끔 = 칸 없음)
   return world;
 }
 function createWorldV2(opts = {}) {
@@ -3452,6 +3450,7 @@ function createWorldV2(opts = {}) {
   attachWorldFnsV2(world, 'netExport');
   if (v1.T1407_ORE_WORTH) world.oreWorthFn = t1407OreWorth;   // ★[T1407 ㉡] 켬만 — 수식 세계 광부의 원석 값(쓸 곳 + 팔 곳 · 위 `t1407OreWorth`) · 끔 = 칸 없음(종전)
   if (v1.T1532_CAST_SOLD) world.t1532OfferFn = t1532Offered;   // ★[T1532] 켬만 — 수출 주조가 겪은 날로 세는 "무기를 내놓은 날"(위 `t1532Offered`) · 끔 = 칸 없음(종전)
+  if (v1.T1650_WOOD_VALUE) world.t1650PriceFn = t1650PriceFn;   // ★[T1650 ㉮] 켬만 — 값 몫이 읽는 나무 값 곡선(위 `t1650PriceFn`) · 끔 = 칸 없음(종전)
   // 직업 전환 빈도 21일 — 변동 줄여 안정성 ↑. (30일로 늘리니 반응 느려 기근↑→crisis-mode↑ 역효과 확인, 21 유지)
   world.autoSwitchInterval = 21;
   return world;
