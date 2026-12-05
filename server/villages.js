@@ -18245,6 +18245,20 @@ function _t398Box(v) {
   }
   return (v._t398Box = { n, x0, y0, x1, y1 });
 }
+// ★★[T1642 ㉯] 장부 마을의 숲 끝 — 마을 둘레(`_t398Cells` 고리 · T325 와 같은 셀) 서 있는 그루까지 거리(m = 셀)를 가까운 순으로 econ 에 적는다(`econ._t1642Stand`).
+//   econ `t1642Dist` 가 그날 벨 몫을 채우는 그루들의 평균을 낸다(벨수록 이어지게 멀어진다). 손잡이 `T1642_WOOD_SHARE`(T1617 켬 안) 끔 = 안 돈다.
+function _t1642StandScan(vil) {
+  if (!vil || !vil.econ || !state.deps || !state.deps.t325TreesAtCell) return;
+  const xy = _t398Cells(vil).xy, d = []; let rMax = 0;
+  for (let i = 0; i < xy.length; i += 2) {
+    const tx = xy[i], ty = xy[i + 1]; if (tx < 0 || ty < 0) continue;
+    const m = Math.hypot(tx - vil.ccx, ty - vil.ccy); if (m > rMax) rMax = m;
+    let a = null; try { a = state.deps.t325TreesAtCell(tx, ty); } catch (e) { a = null; }
+    if (a && a.length) for (let k = 0; k < a.length; k++) d.push(m);
+  }
+  d.sort((p, q) => p - q);
+  vil.econ._t1642Stand = { d, rMax };
+}
 function _t398Cells(vil, villages) {
   const R = T325_R;
   const own = vil._terrSet;
@@ -23828,6 +23842,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   if (_bodyFirstOn('lumberjack') && _lifeEcon().T325_WOOD_ACT) {
     _t325Scan(vil, state.dayMs ? (T731_ON ? _ledgerDay(vil, _dayNow()) : gameDayOf(_dayNow())) : 0);
   } else _t1528As('batch', () => _lifeWoodDay(vil, _t449S, _t449T));
+  if (_lifeEcon().T1642_WOOD_SHARE) _t1642StandScan(vil);   // ★[T1642 ㉯] 장부 마을 숲 끝(끔 = 무동작)
   // ★★[T347 2026-09-22] **채집도 같은 하루다** — 나무꾼 절(위)과 **같은 순서**다:
   //     세고 → 손을 비우고(곳간) → 걸음이 허락한 만큼 따고 → 재생이 돈다.
   //   ⚠관측자 있는 갈래는 **이미 딴다**(zone 채집 실행부가 `lootOfResource` 를 손에 넣는다) —
