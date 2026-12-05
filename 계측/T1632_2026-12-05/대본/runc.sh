@@ -10,7 +10,7 @@ HERE=$R/계측/T1632_2026-12-05
 S=${S:-/tmp/claude-0/-home-user-Mini/b6380702-943a-51e2-9935-6cef2859bf87/scratchpad/t1632}
 PAN=${PAN:-$HERE/판}
 mkdir -p $S $PAN
-[[ $TAG =~ ^([ab])(40|60|80|120|none)$ ]] || { echo "모르는 판 $TAG" >&2; exit 2; }
+[[ $TAG =~ ^([ab])(1|40|60|80|120|none)$ ]] || { echo "모르는 판 $TAG" >&2; exit 2; }
 SET=${BASH_REMATCH[1]}; CAP=${BASH_REMATCH[2]}
 CLK="T1243_FARM_ON T1316_BODY_CLOCK T1316_SUBSTEP T1326_HUNT_CLOCK T1351_MINE_CLOCK"
 HUNT="T1195_HUNT_REAL T1331_BEAST_BODY T1393_HUNT_CHASE T1432_NPC_DEATH"
