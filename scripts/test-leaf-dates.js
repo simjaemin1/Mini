@@ -145,7 +145,8 @@ const NAMES = { 가: '8월 · 9월 · 10월 14일까지 물든 · 빈 가지 나
   아1: '받는 때 — 8 · 9월 0 · 고르는 판을 하루 앞서 받았다', 아2: '받는 판 무게 — 켬의 가장 무거운 날 ≤ 끔', 자1: '끔 = 종전 식 · 받는 칸', 자2: '서버 칸은 손잡이 뒤에만' };
 
 say('[원본 — 잎 날짜]');
-const R0 = checks(SRC);
+let R0;
+try { R0 = checks(SRC); } catch (e) { ok(false, '잎 날짜 길(구간 · 함수)을 못 찾는다 — 옛 코드', String(e && e.message)); say(`\n${pass} 통과 · ${fail} 실패`); process.exit(1); }
 for (const k of Object.keys(NAMES)) ok(R0[k].c, `(${k}) ${NAMES[k]}`, R0[k].x);
 
 { const { wNew, wOld, y3 } = R0._w; const kb = (v) => ((v / 1024) | 0);   // 무게 표(재는 것 — 판정은 아2)
