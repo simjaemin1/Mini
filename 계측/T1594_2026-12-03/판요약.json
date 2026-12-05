@@ -1,0 +1,257 @@
+{
+ "A0": {
+  "day": 199,
+  "popEnd": 1642,
+  "popMean": 1512,
+  "nVil": 51,
+  "empty": 0,
+  "hitsNpc": 319,
+  "dmg": 10290,
+  "lethal": 0,
+  "minHp": 10,
+  "slain": 0,
+  "beastDeaths": 0,
+  "byRole": {},
+  "who": [],
+  "forestDays": {
+   "all": 18612,
+   "lj": 9,
+   "fg": 0,
+   "days": 200,
+   "samples": 1493
+  },
+  "kids": {
+   "child": {
+    "n": 0,
+    "job": {}
+   },
+   "old": {
+    "n": 0,
+    "job": {}
+   }
+  },
+  "dead": 109,
+  "fd": 95,
+  "nat": 14,
+  "born": 1343,
+  "st94": {
+   "t1594": null,
+   "t1461": {
+    "farSkip": 114571,
+    "ticks": 1493,
+    "wakers": 169218,
+    "wakerPeak": 0,
+    "byKind": {
+     "hunter": 108764,
+     "out": 16385,
+     "car": 42964,
+     "lone": 1105
+    },
+    "hits": 319,
+    "dmg": 10290,
+    "outHits": 79
+   }
+  },
+  "sec": 820.5
+ },
+ "A": {
+  "day": 199,
+  "popEnd": 1642,
+  "popMean": 1512,
+  "nVil": 51,
+  "empty": 0,
+  "hitsNpc": 319,
+  "dmg": 10290,
+  "lethal": 0,
+  "minHp": 10,
+  "slain": 0,
+  "beastDeaths": 0,
+  "byRole": {},
+  "who": [],
+  "forestDays": {
+   "all": 18612,
+   "lj": 9,
+   "fg": 0,
+   "days": 200,
+   "samples": 1493
+  },
+  "kids": {
+   "child": {
+    "n": 0,
+    "job": {}
+   },
+   "old": {
+    "n": 0,
+    "job": {}
+   }
+  },
+  "dead": 109,
+  "fd": 95,
+  "nat": 14,
+  "born": 1343,
+  "st94": null,
+  "sec": 872.3
+ },
+ "B2": {
+  "day": 199,
+  "popEnd": 1666,
+  "popMean": 1508,
+  "nVil": 51,
+  "empty": 0,
+  "hitsNpc": 340,
+  "dmg": 11020,
+  "lethal": 1,
+  "minHp": 0,
+  "slain": 1,
+  "beastDeaths": 1,
+  "byRole": {
+   "캐러밴": 1
+  },
+  "who": [
+   {
+    "d": 18,
+    "job": "hunter",
+    "car": true,
+    "vil": 1,
+    "season": "봄",
+    "beast": "멧돼지",
+    "load": 2,
+    "age": null
+   }
+  ],
+  "forestDays": {
+   "all": 20319,
+   "lj": 0,
+   "fg": 8,
+   "days": 200,
+   "samples": 1493
+  },
+  "kids": {
+   "child": {
+    "n": 0,
+    "job": {}
+   },
+   "old": {
+    "n": 0,
+    "job": {}
+   }
+  },
+  "dead": 124,
+  "fd": 110,
+  "nat": 14,
+  "born": 1384,
+  "st94": null,
+  "sec": 858.5
+ },
+ "B2s": {
+  "day": 199,
+  "popEnd": 1666,
+  "popMean": 1508,
+  "nVil": 51,
+  "empty": 0,
+  "hitsNpc": 340,
+  "dmg": 11020,
+  "lethal": 1,
+  "minHp": 0,
+  "slain": 1,
+  "beastDeaths": 1,
+  "byRole": {
+   "캐러밴": 1
+  },
+  "who": [
+   {
+    "d": 18,
+    "job": "hunter",
+    "car": true,
+    "vil": 1,
+    "season": "봄",
+    "beast": "멧돼지",
+    "load": 2,
+    "age": null
+   }
+  ],
+  "forestDays": {
+   "all": 20319,
+   "lj": 0,
+   "fg": 8,
+   "days": 200,
+   "samples": 1493
+  },
+  "kids": {
+   "child": {
+    "n": 0,
+    "job": {}
+   },
+   "old": {
+    "n": 0,
+    "job": {}
+   }
+  },
+  "dead": 124,
+  "fd": 110,
+  "nat": 14,
+  "born": 1384,
+  "st94": {
+   "t1594": {
+    "kept": 84,
+    "wakers": 0,
+    "cleared": 84,
+    "rehunt": 0
+   },
+   "t1461": {
+    "farSkip": 119626,
+    "ticks": 1493,
+    "wakers": 180154,
+    "wakerPeak": 0,
+    "byKind": {
+     "hunter": 115615,
+     "out": 20256,
+     "car": 38817,
+     "lone": 5466
+    },
+    "hits": 340,
+    "dmg": 11020,
+    "outHits": 96
+   }
+  },
+  "sec": 810.2
+ },
+ "B": {
+  "day": 199,
+  "popEnd": 1703,
+  "popMean": 1559,
+  "nVil": 51,
+  "empty": 0,
+  "hitsNpc": 341,
+  "dmg": 11280,
+  "lethal": 0,
+  "minHp": 19.3,
+  "slain": 0,
+  "beastDeaths": 0,
+  "byRole": {},
+  "who": [],
+  "forestDays": {
+   "all": 0,
+   "lj": 0,
+   "fg": 0,
+   "days": 0,
+   "samples": 0
+  },
+  "kids": {
+   "child": {
+    "n": 0,
+    "job": {}
+   },
+   "old": {
+    "n": 0,
+    "job": {}
+   }
+  },
+  "dead": 128,
+  "fd": 110,
+  "nat": 18,
+  "born": 1422,
+  "st94": null,
+  "sec": 811.8
+ }
+}

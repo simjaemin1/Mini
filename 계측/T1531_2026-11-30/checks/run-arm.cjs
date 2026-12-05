@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('fs'),path=require('path'),cp=require('child_process');
+const root=process.env.T1531_RUNTIME,dir=process.env.T1531_ARM_OUT,arm=process.env.T1531_ARM,days=+(process.env.T1531_DAYS||1460);
+if(!root||!dir||!['off','on'].includes(arm))throw Error('explicit runtime / arm / output required');
+Object.assign(process.env,{T400_BUILD_ACT:'0',VILLAGE_CARAVAN_MAX:'0',VILLAGE_NPC_CAP:'1',T745_VCLOCK:'1',VILLAGE_WAR_LOG:'1',T1517_WAR_SNAP:'1',T1445_BOOT_BOUND:'1',T1531_HOLD_FAST:arm==='on'?'1':'0'});
+const T=require(path.join(root,'scripts/t577-server-run'));
+(async()=>{fs.mkdirSync(dir,{recursive:true});const port=await T.freePort(),env=T.kidEnv({seed:42,port,db:path.join(dir,'w.db'),out:path.join(dir,'summary.json'),days:days+1});
+ Object.assign(env,{T1531_LONG_OUT:path.join(dir,'observe'),T1531_LONG_DAYS:String(days),T1531_LONG_FROM:process.env.T1531_FROM||'866',T1531_LONG_TO:process.env.T1531_TO||'872'});
+ if(arm==='on'&&process.env.T1531_BASELINE)env.T1531_LONG_BASELINE=process.env.T1531_BASELINE;
+ const pre=['t1531-real-clock.cjs','t745-vclock.js','t577-server-hook.js'];if(process.env.T1531_PREFLIGHT==='1'){env.T577_CAND_SEEDPOP='24';env.T1531_ZONE_FIXTURE='1';env.T1531_ZONE_OUT=path.join(dir,'native');env.VILLAGE_DAY_MS='30000';pre.push('t1531-zone-hook.cjs');}pre.push('t1531-long-observe.cjs','war-snapshot-mature-hook.js');env.WAR_SNAP_MATURE_OUT=path.join(dir,'mature');env.WAR_SNAP_MATURE_FROM=env.T1531_LONG_FROM;env.WAR_SNAP_MATURE_TO=env.T1531_LONG_TO;
+ const args=['--max-old-space-size=6144',...pre.flatMap(f=>['--require',path.join(root,'scripts',f)]),path.join(root,'server/zone.js')];
+ const log=fs.openSync(path.join(dir,'zone.log'),'a'),p=cp.spawn(process.execPath,args,{cwd:root,env,stdio:['ignore',log,log]});
+ fs.writeFileSync(path.join(dir,'process.json'),JSON.stringify({pid:p.pid,driver:process.pid,args,seed:42,arm,days,flags:Object.fromEntries(['T400_BUILD_ACT','VILLAGE_CARAVAN_MAX','VILLAGE_NPC_CAP','T745_VCLOCK','VILLAGE_DAY_MS','T1517_WAR_SNAP','T1445_BOOT_BOUND','T1531_HOLD_FAST','T941_BATTLE_DAY','T1013_BAND_DAY','T990_ECON_DAY','T315_MAPBEDS','T640_BOOT_SLICE','T696_WAL','T577_CAND_SEEDPOP'].filter(k=>env[k]!=null).map(k=>[k,env[k]]))}));
+ for(const sig of ['SIGTERM','SIGHUP','SIGINT'])process.on(sig,()=>{try{p.kill('SIGTERM');}catch(_){}});
+ p.on('exit',(code,signal)=>{fs.closeSync(log);fs.writeFileSync(path.join(dir,'child-exit.json'),JSON.stringify({code,signal}));process.exitCode=code===0?0:1;});
+})().catch(e=>{fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'driver-error.json'),JSON.stringify({error:e.stack}));process.exitCode=1;});

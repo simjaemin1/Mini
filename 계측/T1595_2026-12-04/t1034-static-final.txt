@@ -1,0 +1,2 @@
+✓ 메타 행 칸 — 몸이 없으면 칸이 안 선다 · 끔 = 칸 없음
+T1595 T1034 changed static assertion 1/1 PASS; full run previously timeout124, not rerun

@@ -729,8 +729,11 @@ function _indF(c) { return (c && Number.isFinite(c.indoorF)) ? (c.indoor ? Math.
 function _indMul(mult, f) { return f >= 1 ? mult : (f > 0 ? 1 + (mult - 1) * f : 1); }
 function _dryFactor(c) {
   if (c && c.nearFire) return CFG.COLD_FIRE_TARGET;     // 불 곁 — 0.05 ⇒ 20배 빠르다
-  if (c && c.indoor) return Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT;       // 실내 — 0.30 ⇒ 3.3배 (앵커가 선 자리) · ★[T1438] 지붕 몫만큼
-  return 1;                                             // 실외 — 깎아 주는 것이 없다
+  //   ★[T1565] 플레이어 불의 거리 몫 `fireDryF`(0..1 — 100 px 밖 타는 불의 φ · 칸이 없으면 이 줄은 안 선다 = 종전 바이트) — 추위 목표의 T1518 `fireF` 줄과 같은 식:
+  //     base 가 불 곁 값(0.05)으로 φ 만큼 다가간다(1 → 0.05 사이를 잇는다 · 문턱 0). 마을 몸의 마름(T1518)은 이 칸을 안 쓴다(그 칸은 `fireF` 만 · 마름은 종전 그대로).
+  const _base = (c && c.indoor) ? (Number.isFinite(c.indoorF) ? _indMul(CFG.COLD_INDOOR_MULT, _indF(c)) : CFG.COLD_INDOOR_MULT) : 1;       // 실내 — 0.30 ⇒ 3.3배 (앵커가 선 자리) · ★[T1438] 지붕 몫만큼 · 실외 — 깎아 주는 것이 없다
+  if (c && Number.isFinite(c.fireDryF) && c.fireDryF > 0) return _base + Math.min(1, c.fireDryF) * (Math.min(_base, CFG.COLD_FIRE_TARGET) - _base);
+  return _base;
 }
 let _Weather = null;
 function _weather() {
@@ -1068,6 +1071,7 @@ module.exports = {
   extremeHpRate, extremeAt, extremeness, takeHpDamage, DRAIN_AXES,
   startAftermath, aftermathLeft, staminaCap,
   tick, onLabor, onDamage, onEat, onHerb,
+  _dryFactor,                // ★[T1565] 마름 빠르기 — 하네스가 불 곁 몫(`fireDryF`)을 이것으로 잰다
   coldStep, hpDebtStep,      // ★[T1518] 추위 한 걸음 · 극단 HP 쌓기(`tick` 몸통 그대로 — NPC 집 안 몸이 부른다)
   sickIntake, sickDayMs, T705_SICK,     // ★[T705] 배탈 — `zone.doEat`·`doEatDish` 가 **이것을** 부른다(정본 `sick.js`)
   selfPayload, peerPayload, toSave, fromSave, dirtySince, snapshot,

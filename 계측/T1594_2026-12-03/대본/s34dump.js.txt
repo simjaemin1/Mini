@@ -1,0 +1,10 @@
+// 판 끝에 T1534 셈만 적는다(제품 무변 · 존 아이에서만)
+if (process.env.S34_OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
+  const fs = require('fs'), path = require('path');
+  process.on('exit', () => { try { const W = require(path.join(process.cwd(), 'server', 'wildlife.js')); fs.writeFileSync(process.env.S34_OUT, JSON.stringify(W.t1534Stat ? W.t1534Stat() : null)); } catch (e) { try { fs.writeFileSync(process.env.S34_OUT, JSON.stringify({ err: String(e) })); } catch (e2) {} } });
+}
+// ★[T1594] 판 끝에 t1594Stat · t1461Stat 도 적는다(제품 무변 · 켬에서만 export)
+if (process.env.S34_OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
+  const fs = require('fs'), path = require('path');
+  process.on('exit', () => { try { const W = require(path.join(process.cwd(), 'server', 'wildlife.js')); fs.writeFileSync(process.env.S34_OUT.replace(/\.s34\.json$/, '.s94.json'), JSON.stringify({ t1594: W.t1594Stat ? W.t1594Stat() : null, t1461: W.t1461Stat ? W.t1461Stat() : null })); } catch (e) {} });
+}

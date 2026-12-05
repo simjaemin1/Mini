@@ -1,0 +1,39 @@
+'use strict';
+const path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = '/home/claude/mini';
+const KN = ['T1331_BEAST_BODY','T1393_HUNT_CHASE','T1195_HUNT_REAL','T1331_BEAST_SCALE','NODE_OPTIONS','ENABLE_VILLAGES','T1243_FARM_ON','T1432_NPC_DEATH','T1594_BEAST_KILL','T1461_BEAST_UNSEEN'];
+const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, env);
+  const out = execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 64 << 20 });
+  return JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop()); };
+const FIELD = (pre, o) => `${pre || ''}
+const BB=require('./server/beast-body'),Wl=require('./server/wildlife'),V=require('./server/villages'),S=V.__p3Bind({}).state;
+let seed=7;const rng=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const B=BB.create({L_GAMEMAX:100,L_GAMER:0.002,huntTake:()=>0,species:['wild_boar'],scale:5000});
+const led=new Map();for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)led.set((500+x)+','+(500+y),1*5000/9);B.migrate('V',led,1);
+const terr=new Set();for(let x=900;x<=960;x++)for(let y=900;y<=960;y++)terr.add(x+','+y);S.byDbId=new Map([[7,{_terrSet:terr}]]);
+const mobs=new Map(),players=new Map(),cm={chunkSize:1024,keyOf:(cx,cy)=>cx+'_'+cy,insertMob:()=>{},removeMob:()=>{},updateMobChunk:()=>{}};
+const log={hits:[],died:0};
+let now=7*3600*1000;
+Wl.init({ZONE_ID:'hanbando',ZONE:{zoneWidth:40000,zoneHeight:40000},TICK_HZ:30,chunkManager:cm,mobs,players,isTerrainBlockedLocal:()=>false,isRockTileLocal:()=>false,
+ terrainMod:{getForestMultiplier:()=>2},getActiveChunkKeys:()=>new Set(),isPositionActive:()=>true,spawnCorpse:()=>null,
+ damagePlayer:(p,d,src)=>{log.hits.push([Math.round(now/1000),Math.round(p.hp),Math.round(d),String(src).slice(0,8)]);p.hp-=d;if(p.hp<=0){p.hp=0;log.died=1;players.delete(p.pid);}},
+ broadcast:()=>{},WORLD:{dayLengthMs:1440000,dayPhaseRatio:0.7,worldEpoch:0},setMobHp:(m,v)=>{m.hp=v;},simVillages:()=>[],legacyVillages:[],rng,huntBudgetOf:()=>Infinity,t1393Put:(p,x,y)=>{p.x=x;p.y=y;},
+ t1594Out:(p)=>V.t1594Out(p)});
+let b0=null;for(const b of B.W.bodies.values()){b0=b;break;}
+const h={pid:'h1',isNpc:true,simJob:'hunter',simVillageId:7,_huntOn:1,hp:${o.hp||65},x:(b0.cx+3)*32,y:b0.cy*32,_workSite:{x:b0.cx*32,y:b0.cy*32},_huntWk:{cx:b0.cx,cy:b0.cy},vx:0,vy:0};players.set('h1',h);
+let hurtAt=-1,homeAt=-1;
+for(let i=0;i<${o.ticks||1440};i++){now+=1000;Wl.tick(now);
+  if(hurtAt<0&&log.hits.length>0){hurtAt=i;h._huntOn=0;if(${o.setHp||0})h.hp=${o.setHp||0};}
+  if(${JSON.stringify(o.home||false)}&&hurtAt>=0&&homeAt<0&&i>=hurtAt+${o.homeAfter||3}){homeAt=i;h.x=930*32;h.y=930*32;}
+  if(${JSON.stringify(o.pass||false)}&&hurtAt>=0&&homeAt<0&&(i-hurtAt)%10===0){const ms=Wl._t1416Mobs();if(ms.length){const m=ms[Math.floor((i-hurtAt)/10)%ms.length];h.x=(m.x+3)*32;h.y=m.y*32;}}
+  if(i%120===0)(log.tr=log.tr||[]).push([i,JSON.stringify(Wl._t1416Mobs()),Math.round(h.x/32),Math.round(h.y/32)]);if(log.died)break;}
+const st=Wl.t1594Stat?Wl.t1594Stat():null;
+const t93=Wl.t1393Stat();console.log(JSON.stringify({t93:{wake:t93.wake,own:t93.ownPeak,peak:t93.awakePeak,ticks:t93.ticks,put:t93.put},tr:log.tr,hits:log.hits,died:log.died,hp:h.hp,hurt:h._t1594Hurt||0,hurtAt,homeAt,st,boars:B.alive(),baitN:globalThis.__baitN}));`;
+module.exports = { kid, FIELD };
+if (require.main === module) {
+  const ON = { T1331_BEAST_BODY: '1', T1393_HUNT_CHASE: '1', T1195_HUNT_REAL: '1', T1432_NPC_DEATH: '1' };
+  const a = process.argv[2] || 'on';
+  const env = a === 'on' ? Object.assign({}, ON, { T1594_BEAST_KILL: '1' }) : ON;
+  console.log(JSON.stringify(kid(env, FIELD('', { hp: +(process.argv[3] || 65), ticks: +(process.argv[4] || 1440), home: process.argv[5] === 'home', pass: process.argv[5] === "pass", setHp: +(process.argv[6]||0) }))));
+}

@@ -60,6 +60,8 @@ function makeStream() {
     seed(v) { s = (v >>> 0) || 1; },
     next() { s = step(s); return out(s); },
     get state() { return s; },
+    // Exact checkpoints can contain zero; fresh seed(0) keeps its legacy rule.
+    set state(v) { s = v >>> 0; },
   };
 }
 

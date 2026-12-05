@@ -155,6 +155,7 @@ function createWarLive(opts) {
   const M_PER_CELL = (+opts.cellPx || PX_PER_M) / PX_PER_M;
   const TICK_HZ = +opts.tickHz || 30;
   const STEP_DT = 1 / TICK_HZ;
+  const T1561_FORM_WAIT = (typeof process !== 'undefined' && process.env ? process.env.T1561_FORM_WAIT : root.T1561_FORM_WAIT) === '1';
   // ★[T458 ③] 전쟁 화살 → 있는 `arrow_spawn`/`arrow_removed` 모양 그대로(존 플레이어 화살 · 클라 30-n-net 이 이미 그린다 · 소리 표 `arrow_spawn`).
   //   호스트가 둘을 준다: arrowOut(msg) = 방송 · arrowNear(xPx, yPx) = 관측자 반경 술어(존 anyViewerNear · AOI 800px).
   //   둘 중 하나라도 없으면 ctx.onArrow 를 안 건다 = 종전 그대로(메시지 0 · 비용 0).
@@ -265,7 +266,7 @@ function createWarLive(opts) {
       if (u.dead) continue;
       if (u.cmd && !wc) { u.x = g.cmd.cx; u.y = g.cmd.cy; continue; }
       let tx = u.cmd ? g.cmd.cx : g.cmd.cx + u.slx * cs - u.sly * sn + (u.jx || 0), ty = u.cmd ? g.cmd.cy : g.cmd.cy + u.slx * sn + u.sly * cs + (u.jy || 0);
-      if (wc && g.detour && g.detour.target) { const t = g.detour.target(tx, ty); if (t) { tx = t.x; ty = t.y; } }
+      if (wc && g.detour && g.detour.target) { const t = g.detour.target._t1531Body ? g.detour.target(tx, ty, u) : g.detour.target(tx, ty); if (t) { tx = t.x; ty = t.y; } }
       const dx = tx - u.x, dy = ty - u.y, dd = Math.hypot(dx, dy);
       if (dd > (u.cmd ? 0 : MU.FOLLOW_SNAP)) { const st = Math.min(cap != null ? cap : MU.FOLLOW_CAP, dd, wc || dd);
         const inBlk = wc && blockedCell ? blockedCell(u.x, u.y) : false;   // ★[T790] 걷는 몸이 막힌 칸 안에 섰으면(발자국 색인이 뒤에 섰다 등) 곧은 걸음으로 걸어 나온다 — 한 걸음이 작아 칸 안 다음 점은 늘 막힘이라 종전 문으론 못 나온다
@@ -442,12 +443,12 @@ function createWarLive(opts) {
       const k = Math.floor(e.x / cs) * 65536 + Math.floor(e.y / cs); const c = m.get(k); if (c) c.push(e); else m.set(k, [e]); }
     return { cs, by };
   }
-  function _enemyWithin(G, u, R) {
+  function _enemyWithin(G, u, R, world) {
     if (!G) return false;
     const bx = Math.floor(u.x / G.cs), by = Math.floor(u.y / G.cs);
     for (const [side, m] of G.by) { if (side === u.side) continue;
       for (let ix = bx - 1; ix <= bx + 1; ix++) for (let iy = by - 1; iy <= by + 1; iy++) { const c = m.get(ix * 65536 + iy); if (!c) continue;
-        for (const e of c) if (e.side !== u.side && e.hp > 0 && Math.hypot(e.x-u.x,e.y-u.y) <= R) return true; } }
+        for (const e of c) if (e.side !== u.side && e.hp > 0 && Math.hypot(e.x-u.x,e.y-u.y) <= R && (!world || !world.losBlocked(u.x,u.y,e.x,e.y))) return true; } }
     return false;
   }
   function hasRangedContact(f) {
@@ -468,7 +469,9 @@ function createWarLive(opts) {
       const D = BC.UNITS[u.type];
       if (u.hp <= 0 || !u.ctl || !D || !(D.ranged > 0)) continue;
       const ammo = ctx.sides[u.side][D.ammo || 'arrows'];
-      if (ammo > 0 && _enemyWithin(G === undefined ? (G = _rangedGrid(ctx.units)) : G, u, D.ranged)) {
+      if (ammo > 0 && _enemyWithin(G === undefined ? (G = _rangedGrid(ctx.units)) : G, u, D.ranged, T1561_FORM_WAIT ? ctx.world : null)) {
+        // T1561: only a visible firing target lends control to battle-core. Otherwise
+        // its no-target advance would fight the formation's physical walk every tick.
         u.ctl = false; guards.push(u); // 사격도 정본 전투 스텝이 수행한다.
       } else u.cd -= STEP_DT;
     }

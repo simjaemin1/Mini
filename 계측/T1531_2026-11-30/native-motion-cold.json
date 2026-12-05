@@ -1,0 +1,15 @@
+{
+  "road": 1,
+  "roadBodies": 3,
+  "walk": 1,
+  "walkBodies": 1,
+  "sups": 2,
+  "supBodies": 16,
+  "progress": 20,
+  "polylines": 20,
+  "callbacks": {
+    "loot": "function",
+    "meet": "function"
+  },
+  "ownerReady": true
+}

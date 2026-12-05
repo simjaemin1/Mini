@@ -1,0 +1,402 @@
+{
+  "actualWork": [
+    {
+      "day": 867,
+      "holdEntries": 8,
+      "targetEntries": 1520,
+      "standEntries": 671,
+      "spiralEntries": 473,
+      "candidates": 38889,
+      "predicateCalls": 39362,
+      "closed": 38889,
+      "identified": 1520,
+      "repeatedQuestions": 308,
+      "identifiedStand": 405,
+      "repeatedStandWork": 70,
+      "gates": {},
+      "gateCollection": "mature observer",
+      "canonicalLogicalStand": {
+        "hit": 3452975,
+        "miss": 858998,
+        "size": 13543
+      },
+      "fastMemo": {
+        "ask": 0,
+        "hit": 0,
+        "solve": 0,
+        "skipped": 0,
+        "probes": 0,
+        "generation": 0
+      }
+    },
+    {
+      "day": 868,
+      "holdEntries": 43200,
+      "targetEntries": 8208000,
+      "standEntries": 3086958,
+      "spiralEntries": 1613051,
+      "candidates": 284571692,
+      "predicateCalls": 286184743,
+      "closed": 284571692,
+      "identified": 8208000,
+      "repeatedQuestions": 1943981,
+      "identifiedStand": 3081399,
+      "repeatedStandWork": 1468766,
+      "gates": {},
+      "gateCollection": "mature observer",
+      "canonicalLogicalStand": {
+        "hit": 4923123,
+        "miss": 2472049,
+        "size": 13043
+      },
+      "fastMemo": {
+        "ask": 0,
+        "hit": 0,
+        "solve": 0,
+        "skipped": 0,
+        "probes": 0,
+        "generation": 0
+      }
+    },
+    {
+      "day": 869,
+      "holdEntries": 43200,
+      "targetEntries": 8208000,
+      "standEntries": 3071792,
+      "spiralEntries": 1598672,
+      "candidates": 272219642,
+      "predicateCalls": 273818314,
+      "closed": 272219642,
+      "identified": 8208000,
+      "repeatedQuestions": 1943973,
+      "identifiedStand": 3067200,
+      "repeatedStandWork": 1468766,
+      "gates": {},
+      "gateCollection": "mature observer",
+      "canonicalLogicalStand": {
+        "hit": 6391722,
+        "miss": 4070721,
+        "size": 11707
+      },
+      "fastMemo": {
+        "ask": 0,
+        "hit": 0,
+        "solve": 0,
+        "skipped": 0,
+        "probes": 0,
+        "generation": 0
+      }
+    },
+    {
+      "day": 870,
+      "holdEntries": 43200,
+      "targetEntries": 8208000,
+      "standEntries": 3072172,
+      "spiralEntries": 1598672,
+      "candidates": 272219964,
+      "predicateCalls": 273818636,
+      "closed": 272219964,
+      "identified": 8208000,
+      "repeatedQuestions": 1943955,
+      "identifiedStand": 3067200,
+      "repeatedStandWork": 1468766,
+      "gates": {},
+      "gateCollection": "mature observer",
+      "canonicalLogicalStand": {
+        "hit": 7860321,
+        "miss": 5669393,
+        "size": 10371
+      },
+      "fastMemo": {
+        "ask": 0,
+        "hit": 0,
+        "solve": 0,
+        "skipped": 0,
+        "probes": 0,
+        "generation": 0
+      }
+    },
+    {
+      "day": 871,
+      "holdEntries": 43200,
+      "targetEntries": 8208000,
+      "standEntries": 3071671,
+      "spiralEntries": 1598672,
+      "candidates": 272219393,
+      "predicateCalls": 273818065,
+      "closed": 272219393,
+      "identified": 8208000,
+      "repeatedQuestions": 1943956,
+      "identifiedStand": 3067200,
+      "repeatedStandWork": 1468766,
+      "gates": {},
+      "gateCollection": "mature observer",
+      "canonicalLogicalStand": {
+        "hit": 9328920,
+        "miss": 7268065,
+        "size": 9035
+      },
+      "fastMemo": {
+        "ask": 0,
+        "hit": 0,
+        "solve": 0,
+        "skipped": 0,
+        "probes": 0,
+        "generation": 0
+      }
+    },
+    {
+      "day": 872,
+      "holdEntries": 43200,
+      "targetEntries": 8208000,
+      "standEntries": 3071961,
+      "spiralEntries": 1598672,
+      "candidates": 272219607,
+      "predicateCalls": 273818279,
+      "closed": 272219607,
+      "identified": 8208000,
+      "repeatedQuestions": 1943960,
+      "identifiedStand": 3067200,
+      "repeatedStandWork": 1468766,
+      "gates": {},
+      "gateCollection": "mature observer",
+      "canonicalLogicalStand": {
+        "hit": 10797590,
+        "miss": 8866737,
+        "size": 7699
+      },
+      "fastMemo": {
+        "ask": 0,
+        "hit": 0,
+        "solve": 0,
+        "skipped": 0,
+        "probes": 0,
+        "generation": 0
+      }
+    }
+  ],
+  "days": [
+    {
+      "day": 866,
+      "pid": 7641,
+      "steps": 0,
+      "dtSum": 0,
+      "temporaryReleased": 0,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 0,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {},
+      "snapshotDay": 867,
+      "rss": 4734472192
+    },
+    {
+      "day": 867,
+      "pid": 7641,
+      "steps": 0,
+      "dtSum": 0,
+      "temporaryReleased": 0,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 0,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {},
+      "snapshotDay": 868,
+      "rss": 4109987840
+    },
+    {
+      "day": 868,
+      "pid": 7641,
+      "steps": 43200,
+      "dtSum": 1439.9999999993477,
+      "temporaryReleased": 1521578,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 3792022,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {
+        "form-wait": 43200
+      },
+      "snapshotDay": 869,
+      "rss": 3744047104
+    },
+    {
+      "day": 869,
+      "pid": 7641,
+      "steps": 43200,
+      "dtSum": 1439.9999999993477,
+      "temporaryReleased": 1598400,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 3715200,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {
+        "form-wait": 43200
+      },
+      "snapshotDay": 870,
+      "rss": 3750158336
+    },
+    {
+      "day": 870,
+      "pid": 7641,
+      "steps": 43200,
+      "dtSum": 1439.9999999993477,
+      "temporaryReleased": 1598400,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 3715200,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {
+        "form-wait": 43200
+      },
+      "snapshotDay": 871,
+      "rss": 3757486080
+    },
+    {
+      "day": 871,
+      "pid": 7641,
+      "steps": 43200,
+      "dtSum": 1439.9999999993477,
+      "temporaryReleased": 1598400,
+      "arrowsFired": 0,
+      "stonesFired": 0,
+      "heldRangedAmmo0": 0,
+      "heldRangedOutOfRange": 3715200,
+      "physicalFalse": 0,
+      "losBlockedReady": 0,
+      "gates": {
+        "form-wait": 43200
+      },
+      "snapshotDay": 872,
+      "rss": 3864596480
+    }
+  ],
+  "formFirst": {
+    "day": 868,
+    "id": 44,
+    "t": 0,
+    "miss": {
+      "pid": "p38290",
+      "distance": 81.93723079679022,
+      "cap": 0.35,
+      "unit": [
+        1177.270338095357,
+        3067.238484165243
+      ],
+      "target": [
+        1166.5,
+        2986.0121977306276
+      ],
+      "rect": false,
+      "terrain": 0,
+      "tree": 0,
+      "search": false,
+      "path": true,
+      "failedTarget": null
+    }
+  },
+  "formLast": {
+    "day": 872,
+    "id": 44,
+    "t": 7170.000000036073,
+    "miss": {
+      "pid": "p38290",
+      "distance": 1.0428397003620375,
+      "cap": 0.35,
+      "unit": [
+        1166.4999999999982,
+        2984.9693580302655
+      ],
+      "target": [
+        1166.5,
+        2986.0121977306276
+      ],
+      "rect": false,
+      "terrain": 0,
+      "tree": 0,
+      "search": false,
+      "path": false,
+      "failedTarget": null
+    }
+  },
+  "formCount": 240,
+  "completedHotDays": [
+    868,
+    869,
+    870,
+    871,
+    872
+  ],
+  "sums": {
+    "holdEntries": 216000,
+    "targetEntries": 41040000,
+    "standEntries": 15374554,
+    "predicateCalls": 1381458037,
+    "candidates": 1373450298,
+    "identifiedStand": 15350199,
+    "repeatedStandWork": 7343830,
+    "repeatedStandPercent": 47.84192048585168
+  },
+  "stationaryCommander": {
+    "first": {
+      "day": 868,
+      "id": 44,
+      "t": 120.09999999999575,
+      "miss": {
+        "pid": "p38290",
+        "distance": 1.0428397003620375,
+        "cap": 0.35,
+        "unit": [
+          1166.4999999999982,
+          2984.9693580302655
+        ],
+        "target": [
+          1166.5,
+          2986.0121977306276
+        ],
+        "rect": false,
+        "terrain": 0,
+        "tree": 0,
+        "search": false,
+        "path": false,
+        "failedTarget": null
+      }
+    },
+    "last": {
+      "day": 872,
+      "id": 44,
+      "t": 7170.000000036073,
+      "miss": {
+        "pid": "p38290",
+        "distance": 1.0428397003620375,
+        "cap": 0.35,
+        "unit": [
+          1166.4999999999982,
+          2984.9693580302655
+        ],
+        "target": [
+          1166.5,
+          2986.0121977306276
+        ],
+        "rect": false,
+        "terrain": 0,
+        "tree": 0,
+        "search": false,
+        "path": false,
+        "failedTarget": null
+      }
+    },
+    "sampleCount": 236,
+    "durationFightSeconds": 7049.9000000360775
+  }
+}

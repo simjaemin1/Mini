@@ -1,0 +1,27 @@
+sim/path-core.js:58:const _snapshotOn = () => typeof process !== 'undefined' && !!process.env && process.env.T1517_WAR_SNAP !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔)
+server/bandits.js:208:// ★★[T1544 2026-12-01 · T1540 회부 1 · ★재민 10-14 "서버는 멈춰도 지난 채로 이어 간다" · 캐논 "몸은 사라지지 않는다"] **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`(★[T1552 12-02] 켬 기본 · `'0'` 만 끔).
+server/bandits.js:213:const T1544_BANDIT_SAVE = !!process.env && process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔)   // 만난 자리를 적는다(더미 · 존 판)
+server/bandits.js:1211:  if (process.env.T1517_WAR_SNAP === '1' && S.ready) return; // T1561: t1544 is packed once in the atomic world graph.
+server/bandits.js:1218:    const _t1544 = T1544_BANDIT_SAVE ? _t1544Dump() : null;   // ★[T1544] 도적 몸 줄(켬만 칸이 선다 · 끔 = 종전 바이트)
+server/bandits.js:1235:  if (T1544_BANDIT_SAVE && d.t1544) _t1544Load(d.t1544);   // ★[T1544] 저장된 몸을 그 pid · 그 칸으로(이미 마을 몸 차례에 섰으면 그 몸) · 단 → 몸 줄
+server/bandits.js:2414:// ── ★[T1544] 도적 몸 저장 · 되살림(손잡이 `T1544_BANDIT_SAVE` — 머리글) ──
+server/bandits.js:2436:  if (!T1544_BANDIT_SAVE) return [];
+server/bandits.js:2441:function t1544Save() { if (T1544_BANDIT_SAVE && S.ready && S.host && S.host.world) save(S.host.world.day); }   // 종료 경계 저장(마을 종료 저장과 같은 자리 — `villages.t728Shutdown`)
+server/bandits.js:2600:module.exports = { _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Checkpoint, t1544NeedsCheckpoint, t1544Stage, t1544Finish, t1544Ready: () => S.ready && !_warSnapPending, t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+server/bandits.js:2620:  _t1544Probe: { reboot: (row) => { for (const k of ['pairs', 't1079P', 't1104T', 't1404ByE', 't1459', 'bodies']) S[k] = k === 'pairs' || k === 'bodies' ? new Map() : null; S.pairSig = ''; if (S.pairPend) S.pairPend = null; S._bodyN = 0; restore(row); return _bindRest(S.host, S.host.world.day); }, ON: T1544_BANDIT_SAVE },   // ★[T1544] 하네스 문 — 다시 뜸(새 프로세스처럼 비영속 칸을 비우고 운영 `restore` → `_bindRest` 그대로 · 존 프로세스 없이)
+server/war-live.js:549:  const snapshotOn = typeof process !== 'undefined' && process.env.T1517_WAR_SNAP !== '0';   // ★[T1552] 켬 기본(`'0'` 만 끔 — villages.js 와 같은 술어)
+server/villages.js:2114:  if (T1544_BANDIT_SAVE) for (const r of _t1544Rows()) { L.push({ bandit: r, pid: r.$p }); if (Number.isFinite(r.$np)) np = Math.max(np || 0, r.$np); }   // ★[T1544] 도적 몸도 같은 pid 차례에 끼운다(마을을 가로지른 차례 = 한 번에 돈 판의 몸 차례)
+server/villages.js:2139://   **도적 몸도 저장에 담는다** — 손잡이 `T1544_BANDIT_SAVE`(★[T1552 12-02] 켬 기본 · `'0'` 만 끔 · 끔 = 아래 함수가 한 번도 안 불린다 = 종전 글자).
+server/villages.js:2145:const T1544_BANDIT_SAVE = process.env.T1544_BANDIT_SAVE !== '0';   // ★[T1552 2026-12-02 · PM 결정] 켬 기본(`'0'` 만 끔 — 끔 = 종전 글자)
+server/villages.js:2189:function t1544Stat() { return Object.assign({ on: T1544_BANDIT_SAVE }, JSON.parse(JSON.stringify(_t1544Stat))); }
+server/villages.js:11826:    if (T1517_WAR_SNAP) _warSnapEarly();
+server/villages.js:11970:    if (T1517_WAR_SNAP && (e.code === 'WAR_SNAP_INVALID' || /^WAR_SNAP:/.test(e.message))) throw e;
+server/villages.js:14145:  if (!T1517_WAR_SNAP) return _tickWarBodies(now);
+server/villages.js:15368:    t1544Pack: (T1544_BANDIT_SAVE || T1517_WAR_SNAP) ? _t1544Pack : null, t1544Spawn: (T1544_BANDIT_SAVE || T1517_WAR_SNAP) ? _t1544Spawn : null, t1544VilPids: (T1544_BANDIT_SAVE || T1517_WAR_SNAP) ? () => { const S = new Set(); for (const v of state.villages || []) for (const pid of v.npcPids || []) S.add(pid); return S; } : null,   // ★[T1544] 도적 몸 저장 문(끔 = null — 도적 층이 안 부른다)
+server/villages.js:25556:const T1517_WAR_SNAP = process.env.T1517_WAR_SNAP !== '0';   // ★[T1552 2026-12-02 · PM 결정 · T1548 회부 1] 켬 기본(`'0'` 만 끔)
+server/villages.js:25558:function _warSnapGate(kind, f, detail) { if (T1517_WAR_SNAP && _warSnapObserver) _warSnapObserver(kind, f, detail); }
+server/villages.js:25569:function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || require('./bandits').t1544NeedsCheckpoint()); }
+server/villages.js:25570:function _warSnapPack() { return T1517_WAR_SNAP ? require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now()) : null; }
+server/villages.js:25578:  if (!T1517_WAR_SNAP || !state.db || !state.db.getWorldMeta) return;
+server/villages.js:25730:    ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(); return P ? { t1517WarSnap: P } : {}; })() : {}),
+server/villages.js:25879:        if (T1544_BANDIT_SAVE) { try { const B = require('./bandits'); if (B.t1544Save) B.t1544Save(); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T1544] 종료 도적 저장 실패:`, e.message); } }   // ★[T1544] 도적 몸도 같은 경계에서(끔 = 무동작)

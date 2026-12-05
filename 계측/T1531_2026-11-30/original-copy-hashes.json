@@ -1,0 +1,19 @@
+{
+  "source": "/workspace/scratch/war-snap-mature-early/preserved666",
+  "copy": "/workspace/scratch/t1531-db-copy",
+  "before": {
+    "w.db": "39ec4d81a224d82fb87aa8175f09946aa9c1bd894095ee5ead6e20f55481532d",
+    "w.db-wal": "879b4d8d7dcd552376af8e83d323fbcb9c8f5b8250ec8eab49226e8e2d183fd9",
+    "w.db-shm": "97eab4bc229c17e5c0d1e3f9cc05d6b2c29bcc35ccc3515973277247bf154122"
+  },
+  "after": {
+    "w.db": "39ec4d81a224d82fb87aa8175f09946aa9c1bd894095ee5ead6e20f55481532d",
+    "w.db-wal": "879b4d8d7dcd552376af8e83d323fbcb9c8f5b8250ec8eab49226e8e2d183fd9",
+    "w.db-shm": "97eab4bc229c17e5c0d1e3f9cc05d6b2c29bcc35ccc3515973277247bf154122"
+  },
+  "copyHashes": {
+    "w.db": "39ec4d81a224d82fb87aa8175f09946aa9c1bd894095ee5ead6e20f55481532d",
+    "w.db-wal": "879b4d8d7dcd552376af8e83d323fbcb9c8f5b8250ec8eab49226e8e2d183fd9",
+    "w.db-shm": "97eab4bc229c17e5c0d1e3f9cc05d6b2c29bcc35ccc3515973277247bf154122"
+  }
+}

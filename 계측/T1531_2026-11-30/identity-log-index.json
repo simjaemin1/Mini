@@ -1,0 +1,72 @@
+{
+  "log": "/workspace/scratch/war-snap-mature/run/seg-0.log",
+  "sha256": "1d2a8a222fb7c3606307031ede63cc74b9b1ebff34fff13113b40776cde58bed",
+  "spawnLines": 44900,
+  "snapshotNextPid": 44901,
+  "ids": [
+    {
+      "pid": "p37155",
+      "line": 108169,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (48901,122718) (집 없음)",
+      "recentReformDay": 603,
+      "recentDen": 3,
+      "recentGang": 15
+    },
+    {
+      "pid": "p37156",
+      "line": 108170,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (48883,122674) (집 없음)",
+      "recentReformDay": 603,
+      "recentDen": 3,
+      "recentGang": 15
+    },
+    {
+      "pid": "p37157",
+      "line": 108171,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (48914,122561) (집 없음)",
+      "recentReformDay": 603,
+      "recentDen": 3,
+      "recentGang": 15
+    },
+    {
+      "pid": "p37158",
+      "line": 108172,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (48891,122734) (집 없음)",
+      "recentReformDay": 603,
+      "recentDen": 3,
+      "recentGang": 15
+    },
+    {
+      "pid": "p43044",
+      "line": 121163,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (68377,41648) (집 없음)",
+      "recentReformDay": 652,
+      "recentDen": 1,
+      "recentGang": 16
+    },
+    {
+      "pid": "p43045",
+      "line": 121164,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (68433,41781) (집 없음)",
+      "recentReformDay": 652,
+      "recentDen": 1,
+      "recentGang": 16
+    },
+    {
+      "pid": "p43046",
+      "line": 121165,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (68407,41690) (집 없음)",
+      "recentReformDay": 652,
+      "recentDen": 1,
+      "recentGang": 16
+    },
+    {
+      "pid": "p43047",
+      "line": 121166,
+      "spawn": "[hanbando] 🤖 NPC 스폰: 도적 @ (68277,41793) (집 없음)",
+      "recentReformDay": 652,
+      "recentDen": 1,
+      "recentGang": 16
+    }
+  ]
+}

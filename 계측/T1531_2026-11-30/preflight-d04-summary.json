@@ -1,0 +1,258 @@
+{
+  "source": "d04ab6bb48a0ac0746f100fc3adde615dbc02cc9",
+  "kind": "native fixture clock/hash/preflight only, not 870/four-year performance",
+  "status": {
+    "controller": 7064,
+    "started": 1796042188.8321476,
+    "runtime": "/workspace/Mini-T1531-immutable",
+    "arms": [
+      {
+        "arm": "off",
+        "rc": 0,
+        "valid": true,
+        "finished": 1796042307.8783998
+      },
+      {
+        "arm": "on",
+        "rc": 0,
+        "valid": true,
+        "finished": 1796042433.9099438
+      }
+    ],
+    "rc": 0,
+    "ended": 1796042434.9110286,
+    "compressionErrors": []
+  },
+  "daily": [
+    {
+      "day": 0,
+      "allPartsEqual": true,
+      "off": {
+        "day": 0,
+        "fp": "d186004b015f224effa1dfee228ebb64b93536ea26061323ee1d35339dc5a30b",
+        "parts": {
+          "world": "ade29b8b93298bae40adecc9bd842a4ce8a4f47645a104daff0bd8311f062c29",
+          "econ": "89776bd420d39a6f156a13c3ae5226fc556c0e46256f270f785e8d4176f3c6ba",
+          "completeHost": "afba5f95a146408f1efc6cfba71a008b729c6fff9ddbdb5da1a47474035dfe52",
+          "identity": "8e612458d22aee07e3877465bf2cb86e6ea8eebbd2e91142e90dd862648502ba"
+        },
+        "actors": 105,
+        "npcs": 79,
+        "rng": {
+          "seed": 1621562505,
+          "npc": 1645,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 106,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 109.239251,
+        "wallSeconds": 105.50619454299976,
+        "rss": 549785600,
+        "heap": 171590680
+      },
+      "on": {
+        "day": 0,
+        "fp": "d186004b015f224effa1dfee228ebb64b93536ea26061323ee1d35339dc5a30b",
+        "parts": {
+          "world": "ade29b8b93298bae40adecc9bd842a4ce8a4f47645a104daff0bd8311f062c29",
+          "econ": "89776bd420d39a6f156a13c3ae5226fc556c0e46256f270f785e8d4176f3c6ba",
+          "completeHost": "afba5f95a146408f1efc6cfba71a008b729c6fff9ddbdb5da1a47474035dfe52",
+          "identity": "8e612458d22aee07e3877465bf2cb86e6ea8eebbd2e91142e90dd862648502ba"
+        },
+        "actors": 105,
+        "npcs": 79,
+        "rng": {
+          "seed": 1621562505,
+          "npc": 1645,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 106,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 118.915478,
+        "wallSeconds": 113.85763177799981,
+        "rss": 634519552,
+        "heap": 247816848
+      }
+    },
+    {
+      "day": 1,
+      "allPartsEqual": true,
+      "off": {
+        "day": 1,
+        "fp": "2c1fc2d9f576258f77e24b6c6b9b6f7d22814fee0865f32851aeaaea4e6d598e",
+        "parts": {
+          "world": "58c4b76aa218c299d92e4b716f646fa2bcbc458be263b8c6e4ca9d678b95dff9",
+          "econ": "483c0081e4638896bea51d8ba304fa9f6f78027aeacd720f92f60af59c0e96c7",
+          "completeHost": "6a5e6ef0991d7d998f835ab304685d848898e6836b7857f071ecd9d2f0ba0d4c",
+          "identity": "dd4aaa2a32cdb6771d2d4c7350096edeaafec7d6e8ddd62f6c0c6deb27254bd9"
+        },
+        "actors": 141,
+        "npcs": 81,
+        "rng": {
+          "seed": 1621562505,
+          "npc": 1645,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 142,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 11.39991,
+        "wallSeconds": 9.913849122000101,
+        "rss": 606437376,
+        "heap": 207244896
+      },
+      "on": {
+        "day": 1,
+        "fp": "2c1fc2d9f576258f77e24b6c6b9b6f7d22814fee0865f32851aeaaea4e6d598e",
+        "parts": {
+          "world": "58c4b76aa218c299d92e4b716f646fa2bcbc458be263b8c6e4ca9d678b95dff9",
+          "econ": "483c0081e4638896bea51d8ba304fa9f6f78027aeacd720f92f60af59c0e96c7",
+          "completeHost": "6a5e6ef0991d7d998f835ab304685d848898e6836b7857f071ecd9d2f0ba0d4c",
+          "identity": "dd4aaa2a32cdb6771d2d4c7350096edeaafec7d6e8ddd62f6c0c6deb27254bd9"
+        },
+        "actors": 141,
+        "npcs": 81,
+        "rng": {
+          "seed": 1621562505,
+          "npc": 1645,
+          "vil": 103,
+          "s0": 42
+        },
+        "next": 142,
+        "warCount": 1,
+        "ctx": 1,
+        "cpuSeconds": 11.395232,
+        "wallSeconds": 9.832326832000035,
+        "rss": 705339392,
+        "heap": 204460312
+      }
+    }
+  ],
+  "actualWork": {
+    "off": [
+      {
+        "day": 0,
+        "holdEntries": 900,
+        "targetEntries": 23400,
+        "standEntries": 15361,
+        "spiralEntries": 348,
+        "candidates": 10452,
+        "predicateCalls": 10800,
+        "closed": 10452,
+        "identified": 23400,
+        "repeatedQuestions": 22891,
+        "identifiedStand": 15295,
+        "repeatedStandWork": 14989,
+        "gates": {},
+        "gateCollection": "mature observer",
+        "canonicalLogicalStand": {
+          "hit": 14989,
+          "miss": 348,
+          "size": 348
+        },
+        "fastMemo": {
+          "ask": 0,
+          "hit": 0,
+          "solve": 0,
+          "skipped": 0,
+          "probes": 0,
+          "generation": 0
+        }
+      },
+      {
+        "day": 1,
+        "holdEntries": 0,
+        "targetEntries": 0,
+        "standEntries": 14,
+        "spiralEntries": 14,
+        "candidates": 459,
+        "predicateCalls": 473,
+        "closed": 459,
+        "identified": 0,
+        "repeatedQuestions": 0,
+        "identifiedStand": 0,
+        "repeatedStandWork": 0,
+        "gates": {},
+        "gateCollection": "mature observer",
+        "canonicalLogicalStand": {
+          "hit": 14989,
+          "miss": 362,
+          "size": 14
+        },
+        "fastMemo": {
+          "ask": 0,
+          "hit": 0,
+          "solve": 0,
+          "skipped": 0,
+          "probes": 0,
+          "generation": 0
+        }
+      }
+    ],
+    "on": [
+      {
+        "day": 0,
+        "holdEntries": 900,
+        "targetEntries": 23400,
+        "standEntries": 372,
+        "spiralEntries": 348,
+        "candidates": 10452,
+        "predicateCalls": 935,
+        "closed": 587,
+        "identified": 23400,
+        "repeatedQuestions": 22891,
+        "identifiedStand": 306,
+        "repeatedStandWork": 0,
+        "gates": {},
+        "gateCollection": "mature observer",
+        "canonicalLogicalStand": {
+          "hit": 14989,
+          "miss": 348,
+          "size": 348
+        },
+        "fastMemo": {
+          "ask": 23406,
+          "hit": 22891,
+          "solve": 515,
+          "skipped": 9865,
+          "probes": 10452,
+          "generation": 2
+        }
+      },
+      {
+        "day": 1,
+        "holdEntries": 0,
+        "targetEntries": 0,
+        "standEntries": 14,
+        "spiralEntries": 14,
+        "candidates": 459,
+        "predicateCalls": 137,
+        "closed": 123,
+        "identified": 0,
+        "repeatedQuestions": 0,
+        "identifiedStand": 0,
+        "repeatedStandWork": 0,
+        "gates": {},
+        "gateCollection": "mature observer",
+        "canonicalLogicalStand": {
+          "hit": 14989,
+          "miss": 362,
+          "size": 14
+        },
+        "fastMemo": {
+          "ask": 23426,
+          "hit": 22891,
+          "solve": 535,
+          "skipped": 10201,
+          "probes": 10911,
+          "generation": 2
+        }
+      }
+    ]
+  }
+}
