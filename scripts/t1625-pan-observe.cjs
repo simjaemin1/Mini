@@ -59,8 +59,18 @@ if (OUT && MODE) {
     let nl = 0;
     const L = world._t1625;
     if (L && L.car) for (const [a, r] of L.car) for (const [b, sn] of r) { const key = a + '|' + b, o = carPrev.get(key); if (o !== sn) { carPrev.set(key, sn); nl++; learn.push([d, a, b, sn.day]); } }
+    //   ★[T1626] 팔 둘(`L.know` — 접점 · 사슬 합침) — 쌍마다 아는 소식의 나이(가운데 · 90 % · 가장 늙은) · 모르는 쌍 · 날 0 소식뿐인 쌍 · 광맥 마을의 바뀐 스냅을 아는 마을 수 · 접점 종류별 누계
+    let kw = null;
+    if (L && L.know) {
+      const ag = []; let unk = 0, nf = 0, vk = 0; const vn = meta.vein && meta.vein.name, vd = meta.vein && meta.vein.day;
+      for (const a of V) { const r = L.know.get(a.name); for (const b of V) { if (b === a) continue; const sn = r && r.get(b.name); if (!sn) { unk++; continue; } ag.push(d - sn.day); if (sn.day === L.day0) nf++; }
+        if (vn && a.name !== vn) { const sn = r && r.get(vn); if (sn && sn.day > vd) vk++; } }
+      ag.sort((x, y) => x - y); const qq = (p) => ag.length ? ag[Math.min(ag.length - 1, Math.floor(p * ag.length))] : null;
+      kw = { med: qq(0.5), p90: qq(0.9), max: ag.length ? ag[ag.length - 1] : null, unk, nf, vk: vn ? vk : null, stat: Object.assign({}, L.stat), R: L.R || 0, arm: L.arm };
+    }
     const m = process.memoryUsage();
     days.push({ d, pop, empty, miner, smith, prod, st, bm: R3(bm), bt: R3(bt), hold, holdAny, reroute: A.reroute || 0, bail: A.bail || 0, auditN: A.n || 0, cargo: Math.round(cargo), sent, learn: nl, cpu: Math.round(cms), tick: Math.round(tickMs), heap: Math.round(m.heapUsed / 1048576), rss: Math.round(m.rss / 1048576), tl: (world.tradeLog || []).length });
+    if (kw) days[days.length - 1].kw = kw;   // ★[T1626]
     pops.push(pv); px.push(hs); tinPx.push(tp); tickMs = 0;
   };
   if (MODE === 'lab') {
