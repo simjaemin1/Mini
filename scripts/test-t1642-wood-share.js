@@ -2,6 +2,7 @@
 // @regress
 // @bait 2   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿는다
 // === scripts/test-t1642-wood-share.js — T1642: 나무 일을 "필요한 만큼만 · 하루의 몫으로"(손잡이 `T1642_WOOD_SHARE` · `T1617_WOOD_DAY` 켬 안 · 끔 기본) ===
 //   식(sim/economy-sim.js 의 `T1642` 블록 머리 주석 ㉮ ~ ㉱): H(d) = q·W ÷ (2d/v + c·q) · L = max(0, (지평 쓸 나무 − 곳간) ÷ 남은 날 − 나무꾼 몫) ÷ (H 단 × 땅).
 //   하네스는 H 를 **제품과 따로** 다시 센다(q = carry.js · v = zone.js MOVE_SPEED ÷ 32 · W = zone-config · c = fell-work 의 massKg · sectionCm2 평균).

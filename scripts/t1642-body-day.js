@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @harness-only
 // === scripts/t1642-body-day.js — T1642 1′: 몸 하루 판(마을 하나 · 나무꾼 몸 하나 · 낮 1,008 게임분) · 숲 끝 거리 d 를 바꿔 가며 ===========
 //   사라진 T1616 `body-day.js` 를 하네스로 다시 짓는다. 판 = `test-wood-act.js` ⑫ 의 몸 판(정본 `npcLifeTick` 을 1초씩 · 걸음 = 존 걸음 × 배회 0.6)
 //   그대로 — 달라진 것: ⓐ 숲 = 곳간 사다리에서 d m(32 px = 1 m = 1셀) 동쪽에서 시작하는 띠(폭 120셀 × 높이 21셀 × 1그루 · 한 그루 6단 = 18 kg · 하루에 안 바닥남)
@@ -7,6 +6,7 @@
 //   출력: 표(d 별 · 3일 평균) → /tmp/t1642_body_day.txt · 화면에는 요약 몇 줄. 측정 하네스다 — 판정은 합리 검사(곳간 ≤ 벤 kg · d 가 크면 곳간이 줄지 않는다)만.
 //   실행: node scripts/t1642-body-day.js [일수=3]
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿는다
 process.env.ENABLE_VILLAGES = process.env.ENABLE_VILLAGES || '0';
 const path = require('path');
 const fs = require('fs');

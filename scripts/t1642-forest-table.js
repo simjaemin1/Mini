@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @harness-only
 // === scripts/t1642-forest-table.js — T1642 2′: 랩 마을별 숲 끝 거리 표를 지도에서 뽑는다(새 수 0) ===========
 //   랩(판 자 · `sim/lab-hanbando.js`)엔 나무가 없다(`land.wood` 값뿐). 그래서 서버가 나무를 읽는 그 정본 —
 //   `server/chunk.js` `generateChunkResources`(존 · biome · 청크 · 벤 장부 없음 = 교란 전) — 에게 마을 둘레 그루를 묻고,
