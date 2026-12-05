@@ -122,15 +122,24 @@ const OWN_FN = (cellR) => {
     }
   }
   // 칸 다이아 — 카메라 둘레 칸마다 가운데 둘레(반폭 24 · 반높이 12)의 주인 없는 화소에 칸 종류를 적는다
-  const cam = window.__camCellLocal(), floors = new Set(), pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0;
-  for (const b of (window.__getAllBuildings ? window.__getAllBuildings() : [])) if (b.type === 'floor') floors.add(Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32));
+  //   ★칸 다이아의 종류는 탐침이 없어도 선다(옛 클라 — 옛 코드 빨강이 "훅이 없다"만이 아니라 **마당 · 밭 · 판자가 안 희어진다**로 빨갛게):
+  //     바닥 칸 = 실내 · 마당(`vtile`) 칸 = 흙 마당 · 밭(`farmland`) 칸 = 밭 · 다리 칸 = 판자 — 탐침 화소(그 그림)가 먼저고 이것은 주인 없는 화소만.
+  const cam = window.__camCellLocal(), floors = new Set(), bk = new Map(), pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0;
+  //   실내 바닥 = 내가 들어선 집(컷어웨이 — 지붕을 걷은 상자 `__cutawayDbg.rects` roofOn false) 안의 바닥 칸만 — 곳간 바닥처럼 안 그리는 바닥 칸(그 자리엔 땅이 보인다)은 빼야 한다(표 재료 판 실측).
+  const open = ((window.__cutawayDbg && window.__cutawayDbg.rects) || []).filter((h) => !h.roofOn).map((h) => h.r);
+  for (const b of (window.__getAllBuildings ? window.__getAllBuildings() : [])) {
+    const lx = Math.floor((b.wx - zx) / 32), ly = Math.floor((b.wy - zy) / 32), ck = lx + ',' + ly;
+    if (b.type === 'floor') { if (open.some((r) => lx >= r[0] && lx <= r[2] && ly >= r[1] && ly <= r[3])) floors.add(ck); }
+    else if (b.type === 'vtile') bk.set(ck, 'yard'); else if (b.type === 'farmland') bk.set(ck, 'farm');
+  }
   const at = (x, y) => window.__tileStateAt(x, y);
   for (let dy = -cellR; dy <= cellR; dy++) for (let dx = -cellR; dx <= cellR; dx++) {
     const cx = cam[0] + dx, cy = cam[1] + dy, t = at(cx, cy); if (!t) continue;
     const s = window.__cellScreen(cx, cy); if (!s || s.x < 30 || s.y < 20 || s.x > W - 30 || s.y > H - 20) continue;
     let k;
     if (floors.has(cx + ',' + cy)) k = 'floor';
-    else if (t.kind === 'water') { let br = false; for (const c of conns.values()) if (c.bridges && c.bridges.has(cx + ',' + cy)) br = true; if (br) continue; k = 'water'; }
+    else if (bk.has(cx + ',' + cy)) k = bk.get(cx + ',' + cy);
+    else if (t.kind === 'water') { let br = false; for (const c of conns.values()) if (c.bridges && c.bridges.has(cx + ',' + cy)) br = true; k = br ? 'bridge' : 'water'; }
     else if (t.kind !== 'land') continue;
     else if (t.road > 0) k = 'road';
     else { const n4 = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const u = at(cx + a, cy + b); return u && u.kind === 'water'; }); k = n4 ? 'shore' : 'ground'; }
@@ -207,9 +216,13 @@ async function furnish(page) {
   await sleep(1500);
   const claims = () => page.evaluate(() => { let n = 0; for (const c of conns.values()) n += c.claims ? c.claims.size : 0; return n; });
   const Vv = furnish.V;
-  for (const dxs of [44, 24, 54, 62]) {
-    const x0 = Vv.cx * 32 + 16 + dxs * 32, y0 = Vv.cy * 32 + 16 + 520;
+  //   빈 풀밭이어야 한다 — 나무가 앞에 서면 가구 화소를 가린다(표 재료 판 실측: 숲 한가운데 놓여 가구 화소 82)
+  for (const [dxs, dys] of [[44, 520], [24, 520], [54, 520], [62, 520], [30, -480], [-30, 520], [-44, -480], [70, 0], [-70, 0], [0, 900], [0, -900]]) {
+    const x0 = Vv.cx * 32 + 16 + dxs * 32, y0 = Vv.cy * 32 + 16 + dys;
     await warp(page, x0, y0); await sleep(3000);
+    const nTree = await page.evaluate(([x, y]) => { const pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0; let n = 0;
+      for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) if (Math.hypot(ox + r.x - zx - x, oy + r.y - zy - y) < 200) n++; } return n; }, [x0, y0]);
+    if (nTree > 0) continue;
     const c0 = await claims(); await send({ type: 'claim', kind: 'personal' }); await sleep(3000);
     if (!((await claims()) > c0)) continue;
     const me = await page.evaluate(() => window.__camCellLocal());
@@ -231,11 +244,23 @@ async function entMask(page, W, H) {
   return m;
 }
 // 선다 — 두 장(0.6 초 사이)이 사람 상자 밖에서 거의 같을 때까지(마스크 굽기 · 땅 다시 굽기가 끝날 틈) · 돌려주는 것: 둘째 장 + 그 둘이 다른 화소(잡음)
+//   ⚠DOM(HUD · 시계 · 짐 칸)은 늘 바뀐다 — 그 상자는 셈에서 뺀다(표 재료 판 실측: 짐을 받은 몸은 짐 칸이 움직여 "안 선다"가 났다).
+const UI_RECTS = () => {
+  const cvs = document.querySelector('canvas'), W = window.innerWidth, H = window.innerHeight, out = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el === cvs || el.contains(cvs)) continue;
+    const st = getComputedStyle(el); if (st.display === 'none' || !(st.position === 'fixed' || st.position === 'absolute')) continue;
+    const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.width * r.height < 0.4 * W * H) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.right), Math.ceil(r.bottom)]);
+  }
+  return out;
+};
 async function settle(page) {
   let a = await shot(page), last = null, prevW = -1;
+  const uiR = await page.evaluate(UI_RECTS).catch(() => []);
   for (let i = 0; i < 30; i++) {
     await sleep(600);
     const b = await shot(page), W = b.width, H = b.height, em = await entMask(page, W, H);
+    for (const [x0, y0, x1, y1] of uiR) for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) em.fill(1, y * W + Math.max(0, x0), y * W + Math.min(W, x1));
     const noise = new Uint8Array(W * H); let n = 0;
     for (let p = 0, j = 0; p < W * H; p++, j += 4) if (a.data[j] !== b.data[j] || a.data[j + 1] !== b.data[j + 1] || a.data[j + 2] !== b.data[j + 2]) { noise[p] = 1; if (!em[p]) n++; }
     for (let p = 0; p < W * H; p++) if (em[p]) noise[p] = 1;
@@ -318,6 +343,12 @@ function whiten(nm, st) {
     for (const sc of SC) {
       if (opts && opts.only && !opts.only.includes(sc.id)) continue;
       await warp(E.page, sc.x, sc.y);
+      // ★둘레 여덟 점을 잠깐씩 지나 "본 곳"을 넓힌다(t1614 문법) — 본 곳(안개 · 개체 문)은 창마다 그동안 지나온 시선의 합이라
+      //   한 자리에만 서면 판마다 다르게 선다(표 재료 판 실측: 숲에서 한 판은 넓게 · 한 판은 나무 그늘에 잘린 부챗살만 보였다).
+      for (const [ox, oy] of [[-288, 0], [288, 0], [0, -224], [0, 224], [-224, -160], [224, 160], [224, -160], [-224, 160]]) {
+        await E.page.evaluate(([a, b]) => window.__sendPrimary({ type: 'teleport_debug', x: a, y: b }), [sc.x + ox, sc.y + oy]); await sleep(800);
+      }
+      await warp(E.page, sc.x, sc.y);
       for (let k = 0; sc.abs && k < 3; k++) {   // 닿았나 — 서버 권위 자리(예측 아님 · durango-warp-authority)
         const a = await E.page.evaluate(() => (window.__getSrvAbs ? window.__getSrvAbs() : null)).catch(() => null);
         if (a && Math.hypot(a.x - sc.abs[0], a.y - sc.abs[1]) < 48) break;
@@ -398,6 +429,7 @@ function whiten(nm, st) {
   const hkOff = Object.values(OFF).map((o) => o.hk).filter(Boolean);
   ok(hkOff.length === SC.length && hkOff.every((h) => Object.keys(h.n).length === 0 && h.made === 0),
     `★(라)ⓐ 끔 판 — 눈 층 그리기 0 · 마스크 굽기 0(자리 ${SC.length})`, hkOff.map((h) => `n ${JSON.stringify(h.n)} · made ${h.made}`).join(' | '));
+  await E.ctx.close().catch(() => {});   // 창은 하나씩(2 코어 상자 — 두 창이 같이 그리면 둘 다 안 선다 · 표 재료 판 실측)
   if (OLD) {
     // ★(라)ⓑ 옛 클라 — 그 ref 의 `public/client/*.js` 를 `route` 로 싣는다(같은 존 · 같은 자리 · 같은 날) → 화소가 한 톨도 안 다르다
     const oldSrc = (f) => { try { return execFileSync('git', ['show', `${OLD}:public/client/${f}`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString('utf8'); } catch (e) { return null; } };
@@ -429,13 +461,35 @@ function whiten(nm, st) {
   E = await enter(browser);
   ok(E.inWorld && E.clock, '입장(켬) · 같은 날');
   const LV = [0, 0.29, 0.3, 0.31, 1];
-  if (OUT) {   // 표 재료 모드만 — 자리 둘을 더한다(판정은 (가) 없이 · 표에 적을 층): ㉣ 가구(사유지에 놓는다 — t1614-mesh 문법) · ㉤ 둘째 마을(바위 · 나무)
+  const ON = await tour(E, [...LV, 0], '켬');
+  if (OUT) {   // 표 재료 모드만 — 자리 둘을 더한다(판정은 (가) 없이 · 표에 적을 층): ㉤ 가구(사유지에 놓는다 — t1614-mesh 문법) · ㉥ 둘째 마을(바위 · 나무)
+    //   기본 자리 넷을 다 돈 **뒤**에 한다 — 앞에서 하면 그 몸이 지나온 곳이 끔 판과 달라 (가) 가 흔들린다(표 재료 판 실측).
     const F = await furnish(E.page);
     say(`    [가구] ${F ? `놓음 ${F.placed}개 · 자리 ${F.x},${F.y}` : '못 놓음(사유지가 안 섰다)'}`);
-    if (F) SC.push({ id: 'f', x: F.x, y: F.y });
-    if (rows[1]) SC.push({ id: 'x', x: rows[1].cx * 32 + 16, y: rows[1].cy * 32 + 16 + 160 });
+    const more = [];
+    if (F) more.push({ id: 'f', x: F.x, y: F.y });
+    if (rows[1]) more.push({ id: 'x', x: rows[1].cx * 32 + 16, y: rows[1].cy * 32 + 16 + 160 });
+    // ㉦ 바위 — 두 마을 둘레 바위 자원 가운데 반경 220 px 안 바위가 가장 많은 자리 곁 빈 땅(나무 자리와 같은 문법)
+    for (const R of rows.slice(0, 2)) {
+      await warp(E.page, R.cx * 32 + 16, R.cy * 32 + 16); await sleep(3000);
+      const RS = await E.page.evaluate(([vx, vy]) => {
+        const pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0, pts = [];
+        for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) if (r.type === 'rock' && Math.hypot(ox + r.x - zx - vx, oy + r.y - zy - vy) <= 1400) pts.push([ox + r.x - zx, oy + r.y - zy]); }
+        let best = null, bn = 0; for (const p of pts) { let n = 0; for (const q of pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) n++; if (n > bn) { bn = n; best = p; } }
+        if (!best) return null;
+        const c0 = [Math.floor(best[0] / 32), Math.floor(best[1] / 32)];
+        for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          const cx = c0[0] + dx, cy = c0[1] + dy, t = window.__tileStateAt(cx, cy);
+          if (t && t.kind === 'land' && !t.road && !pts.some((q) => Math.hypot(q[0] - (cx * 32 + 16), q[1] - (cy * 32 + 16)) < 28)) return { x: cx * 32 + 16, y: cy * 32 + 16, n: bn };
+        }
+        return null;
+      }, [R.cx * 32 + 16, R.cy * 32 + 16]);
+      if (RS) { more.push({ id: 'r', x: RS.x, y: RS.y }); say(`    [바위] ${R.name} 둘레 · 반경 220 px 바위 ${RS.n}`); break; }
+    }
+    SC.push(...more);
+    Object.assign(ON, await tour(E, [...LV, 0], '켬', { only: more.map((m) => m.id) }));
   }
-  const ON = await tour(E, [...LV, 0], '켬');
+  await E.ctx.close().catch(() => {});   // 그림은 다 모았다 — 미끼 · 옛 클라 창을 열기 전에 닫는다(창은 하나씩)
   const hk0 = SC.filter((sc) => OFF[sc.id]).map((sc) => [sc.id, ON[sc.id].caps[0].hk, ON[sc.id].caps[4].hk]);
   ok(hk0.every(([, a, b]) => a && Object.keys(a).length === 0 && b && Object.keys(b).length > 0),
     '★(가)ⓐ 켬 · 적설 0 판 프레임에 눈 층 그리기 0(적설 1 판엔 있다 — 훅이 산다)', hk0.map(([i, a, b]) => `${i}: 0→${JSON.stringify(a)} · 1→${b ? Object.keys(b).length : '-'}층`).join(' | '));
