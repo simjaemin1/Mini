@@ -9562,7 +9562,7 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1424_DEER_SHEET === '1' ? { deerSheet: true } : {}),   // [T1424] 사슴을 VARCO 그림판으로(`/assets/animals/deer/`) — 끔 기본 · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 사슴 값(속도 · hp · 드롭)은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
-      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1 } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
+      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1, ...Trees.leafPack() } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
       ...(_t507On() ? { t507Verbs: true } : {}),
       ...(SimVillages.T1207_TERR_REAL ? { t1207: true } : {}),   // [T1207] 땅 우클릭에 '영토 넓히기'(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1238_ON ? { t1238: true } : {}),   // [T1238] 끌어 고르기 · 칸 진척 · 취소 · 뽑기 · 빠지는 칸 · 남의 작물 확인(끔이면 칸이 없다 · welcome 바이트 동일)

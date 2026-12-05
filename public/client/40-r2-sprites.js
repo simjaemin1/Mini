@@ -392,7 +392,9 @@
       return { on: _t1629Days(), trees: T, dict, rows };
     };
     try {
-      _gfetch('/assets/trees/tree_species.json').then((r) => r.json()).then((j) => {
+      // ★[T1669] welcome 이 종 표를 실어 왔으면(`leafSeason.sp` — 서버 손잡이 `T1653_LEAF_DATES` 안 · 같은 파일) 따로 안 받는다 — 표 기다림 0 · 철 판 받기가 첫 묶음 처리와 같은 판에 시작한다. 없으면 종전 그대로 받는다.
+      const _spL = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null, _spEmb = (_spL && _spL.sp && _spL.sp.species) ? _spL.sp : null;
+      const _spGot = (j) => {
         if (!j || !j.species) return;
         TREE_SPECIES.byId = j.species; TREE_SPECIES.dflt = j['_잎날_공통'] || null; TREE_SPECIES.ok = true;   // [T1653] 잎 날짜 공통 칸
         // 표가 말하는 그림만 미리 만든다(열다섯 + 가을판 + 묘목 여덟) — 이름을 여기서 짓지 않는다.
@@ -404,7 +406,9 @@
         try { _mt3Chunk.clear(); _mt3Sig = ''; } catch (err) {}
         // ★[T1629 첫 프레임] 표가 섰고 달력이 이미 있으면 철 판 받기를 **지금** 시작한다(첫 나무 그리기를 기다리지 않는다) — 끔 = `_t1629Days() = 0` = 무동작
         try { const W = _t1629Days(); if (W > 0 && typeof myCalendar !== 'undefined' && myCalendar) _t1629Preload(myCalendar, W); } catch (err) {}
-      }).catch(() => {});
+      };
+      if (_spEmb) _spGot(_spEmb);   // 같은 판 안에서 선다(비동기 한 틱도 안 기다린다)
+      else _gfetch('/assets/trees/tree_species.json').then((r) => r.json()).then(_spGot).catch(() => {});
     } catch (e) {}
   }
   // ★★[T487 2026-09-28] **철 판 — 활엽은 가을에 물들고 겨울에 잎을 잃는다**(재민 실기 "겨울 티가 안 난다").
@@ -511,6 +515,34 @@
   //   ★위 끝 시한 `T1629_HOLD_MS`(3초) — 넘으면 종전처럼 그리고(성목판 대체) 콘솔 한 줄. 끔(`_t1629Days() = 0`) · 달력 없음 · 지금 철에 철 판이 없음(봄 · 여름) = 기다림 0.
   //   기다리는 것 = 종 표 + 지금 철(넘어가기 이틀 앞이면 다음 철도)의 철 판 그림 전부(`_t1629Preload` 가 받기 시작한 그 그림 — 새 요청 0).
   //   세계 첫 그림 한 번만 — 그 뒤(재접속 · 존 넘김)는 그림이 캐시에 있어 이 문이 안 선다.
+  // ★★[T1669 2026-12-06 · T1657 회부 1 · 2 — 연속 원칙] **기다리면 올 때만 기다린다.** 3초 상한은 그대로(값 무변) — 그 안에 올 어림일 때만 기다린다. 어림 = 남은 철 판 몫(KB · 서버가 welcome 에 실은 `leafSeason.kb`) ÷ 지금까지 받은 빠르기.
+  //   받은 빠르기 = Resource Timing 의 끝난 요청들(바이트 ÷ 받느라 쓴 시간 — 겹친 시간은 한 번만 · 오래된 표본일수록 반감기 `half` 로 옅게)이라 **판을 받는 동안 이어서 고친다**(한 번 정하고 끝이 아니다 · 빠르기가 바뀌면 따라간다).
+  //   빠르기를 모르면(표본 0 — 전부 캐시) null = 종전(상한까지 기다린다). 받을 판이 없으면 종 표가 welcome 에 있어 첫 판에 "없음"이 서므로 미룸 0.
+  //   ★순수 블록(`// <T1669-PURE>` ~ `// </T1669-PURE>`) — 바깥 이름 0 · `scripts/test-t1669-leaf-hold.js` 가 이 두 줄 사이를 꺼내 돌린다.
+  // <T1669-PURE>
+  function _t1669Rate(ent, now, half) {   // ent = [[시작 ms, 끝 ms, 바이트], …](끝난 요청) → KB/s · 0 = 모름
+    const a = ent.filter((e) => e[2] > 0 && e[1] > e[0]).sort((x, y) => x[0] - y[0]);
+    if (!a.length) return 0;
+    const seg = []; let cs = a[0][0], ce = a[0][1], kb = 0;
+    for (const e of a) { if (e[0] > ce) { seg.push([cs, ce, kb]); cs = e[0]; ce = e[1]; kb = 0; } else if (e[1] > ce) ce = e[1]; kb += e[2] / 1024; }
+    seg.push([cs, ce, kb]);
+    let K = 0, T = 0;
+    for (const g of seg) { const w = Math.pow(0.5, Math.max(0, now - g[1]) / half); K += w * g[2]; T += w * (g[1] - g[0]) / 1000; }
+    return T > 0 ? K / T : 0;
+  }
+  function _t1669Wait(kbLeft, rate, leftMs) {   // 남은 몫 ÷ 빠르기가 남은 기다림 안인가 · 빠르기를 모르면 null(= 종전)
+    if (!(rate > 0) || !(kbLeft >= 0)) return null;
+    const eta = kbLeft / rate * 1000;
+    return { eta, wait: eta <= leftMs };
+  }
+  // </T1669-PURE>
+  let _t1669At = 0, _t1669R = 0;   // 빠르기 어림은 0.25초에 한 번만 셈(요청 표를 훑는다)
+  function _t1669Speed(now, half) {
+    if (now - _t1669At < 250 && _t1669At) return _t1669R;
+    _t1669At = now; _t1669R = 0;
+    try { _t1669R = _t1669Rate(performance.getEntriesByType('resource').map((r) => [r.startTime, r.responseEnd, r.transferSize > 0 ? r.transferSize : (r.encodedBodySize | 0)]), now, half); } catch (e) {}
+    return _t1669R;
+  }
   const T1629_HOLD_MS = 3000;
   let _t1629HoldAt = 0, _t1629HoldDone = false, _t1629HeldN = 0;   // _t1629HeldN = 미룬 판 수(하네스 훅 `__leafHold` — 읽기 전용)
   function _t1629Hold() {
@@ -532,6 +564,13 @@
       for (const x of Object.values(TREE_SPECIES.byId)) { for (const k of ks) for (const nm of (x[k] || [])) { const im = _sprite(nm); if (!im.src || !im.complete) { why = '철 판 그림'; break; } } if (why) break; }
     }
     if (!why) { _t1629HoldDone = true; console.log(`[T1629] 첫 그림 전 철 판 기다림 ${waited}ms`); return false; }
+    if (why === '철 판 그림') {                                       // [T1669] 어림 — 남은 몫 ÷ 받은 빠르기가 남은 기다림 안일 때만 기다린다(서버가 몫을 안 실었으면 종전)
+      const KB = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.leafSeason) ? uiCfg.leafSeason.kb : null;
+      let left = 0, known = !!KB;
+      if (KB) for (const x of Object.values(TREE_SPECIES.byId)) for (const k of ks) for (const nm of (x[k] || [])) { const im = _sprite(nm); if (!im.src || !im.complete) { if (KB[nm] > 0) left += KB[nm]; else known = false; } }
+      const est = known ? _t1669Wait(left, _t1669Speed(now, T1629_HOLD_MS), T1629_HOLD_MS - waited) : null;
+      if (est && !est.wait) { _t1629HoldDone = true; console.log(`[T1629] 철 판 어림 ${Math.round(est.eta)}ms 가 남은 몫 ${T1629_HOLD_MS - waited}ms 밖(남은 ${left}KB · ${_t1669R.toFixed(0)}KB/s) — 안 미루고 그린다`); return false; }
+    }
     if (waited > T1629_HOLD_MS) { _t1629HoldDone = true; console.warn(`[T1629] 철 판 기다림 시한(${T1629_HOLD_MS}ms) 넘음(${why} 아직) — 종전처럼 그린다`); return false; }
     _t1629HeldN++;
     return true;
