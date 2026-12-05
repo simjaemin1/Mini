@@ -19,7 +19,7 @@ E.tickVillage = function (v, day) {
   try {
     const k = v.name || String(v.id), V = vil[k] || (vil[k] = { eat: {}, fisher: [], pop: [] });
     const fe = v._foodEaten || {}; for (const g in fe) if (fe[g] > 0) V.eat[g] = +((V.eat[g] || 0) + fe[g]).toFixed(4);
-    const ns = v.npcs || []; let f = 0; for (const n of ns) if (n && n.job === 'fisher') f++;
+    const ns = v.npcs || []; let f = 0; for (const n of ns) if (n && n.currentJob === 'fisher') f++;
     V.fisher[day] = f; V.pop[day] = ns.length;
     if (day !== lastDay) { lastDay = day; if (day % 20 === 0) save(); }
   } catch (e) { err = err || String(e && e.stack || e).slice(0, 300); }
