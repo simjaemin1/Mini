@@ -7879,9 +7879,9 @@ function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat)
 function pickDeficitJob_rational(v, world) {
   const N = v.npcs.length || 1;
   const cap = jobCapacity(v);
-  if (T1642_WOOD_SHARE) cap.lumberjack = 0;   // ★[T1650 ㉮] 켬 = 나무꾼 자리 0 — 이 함수의 `hasSlot(…'lumberjack')` 길이 모두 닫힌다(값 신호 나무꾼 머릿수 길 0 · `cap` 은 부를 때마다 새 객체 · 끔 = 무동작)
   const counts = jobCounts(v);
   const foodEquiv = totalFoodEquivalent(v) / (T1374_FAMINE_HARV && !T1419_FOOD_NEED ? t1374NeedDays(v, (v._world && v._world.day) || 0) / T1297_FAMINE_DAYS : 1);   // ★[T1374 ③] 켬 = 곳간을 다음 거둠까지의 날로 잰다(기근 블록 30일치 = 다음 거둠까지 · 끔 = ÷ 1 그대로)
+  if (T1642_WOOD_SHARE) cap.lumberjack = 0;   // ★[T1650 ㉮] 켬 = 나무꾼 자리 0 — 이 함수의(위 `cap` 을 읽는 첫 줄 앞 · `test-t1325-one-rot` 200자 핀 밖) `hasSlot(…'lumberjack')` 길이 모두 닫힌다(값 신호 나무꾼 머릿수 길 0 · `cap` 은 부를 때마다 새 객체 · 끔 = 무동작)
   const forageLandMean = Math.max(0.3, (v.land.fertility + v.land.wood + v.land.stone) / 3);
 
   // ★S2 도구 자본 우선(기근보다 앞): 도구(석기)가 치명적으로 부족하면(맨손 0.25× = 식량생산 폭락) 석공 먼저.
