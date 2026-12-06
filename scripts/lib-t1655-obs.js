@@ -13,7 +13,8 @@ const DIR = process.env.T1655_OBS;
 const T79 = process.env.T1679_OBS === '1';   // ★[T1679] 켬 = 칸 생애 · 마을-날 일손 시간 · 곳간 흐름(태그) · 출생 문 줄 — 호출 스택 라벨 없이(가벼움)
 const ROOT = path.resolve(path.dirname(A1), '..');
 const ARM = process.env.T1539_ARM || 'x', SEED = process.env.T577_SEED;
-const OUT = path.join(DIR, `t1655-${ARM}-${SEED}.json`);
+const _segM = process.env.T1747_SEGOUT === '1' ? String(process.env.T1308_KEEP_IN || '').match(/keep-(\d+)\.json$/) : null;   // ★[T1747] t1308 이어 돈 판의 마디마다 관찰기 JSON 을 따로(`.s<시작 날>.json`) — 켬 = T1747_SEGOUT=1 · 끔 = 종전 이름(뒤 마디가 앞 마디 JSON 을 덮음)
+const OUT = path.join(DIR, _segM ? `t1655-${ARM}-${SEED}.s${_segM[1]}.json` : `t1655-${ARM}-${SEED}.json`);
 try { fs.mkdirSync(DIR, { recursive: true }); } catch (e) {}
 const Module = require('module');
 const SNIP_V = `
