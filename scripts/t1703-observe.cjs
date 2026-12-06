@@ -18,6 +18,10 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const useH = new Map();     // 마을|품목 → { prev, hist[] } 하루 쓰는 양(곳간 어제 + 생산 + 들어온 것 − 오늘)
   const dayIn = new Map();    // 마을|품목 → 오늘 들어온 양
   let E = null, last = -1;
+  // ★[T1705] `T1705_DIST=1` — 날마다 인구 · 굶어 죽음 합 · 짐으로 오간 품목의 마을-날 값 ÷ 기준값(`_targetV2` 의 base) 분포 · 바닥 재고(sEff ≤ 0.1) 몫(끔 = 이 칸 안 섬)
+  const DIST = process.env.T1705_DIST === '1', seenRes = new Set(), daily = [], H = new Map();   // H: 갈래 → { bins: log10(adj) 0.02 칸, n, floor, max }
+  const grpOf = (r) => (/rice|barley|millet|wheat|bean|grain|sorghum|buckwheat|foxtail/.test(r) ? '곡식' : /wood|timber|log|plank|charcoal|bark/.test(r) ? '나무' : /stone|flint|granite|slate|clay|salt/.test(r) ? '돌' : '그 밖');
+  const hAdd = (g, adj, fl) => { for (const k of [g, '모두']) { let h = H.get(k); if (!h) H.set(k, h = { bins: {}, n: 0, floor: 0, max: 0 }); const b = Math.round(Math.log10(Math.max(1e-6, adj)) / 0.02); h.bins[b] = (h.bins[b] || 0) + 1; h.n++; if (fl) h.floor++; if (adj > h.max) h.max = adj; } };
   const view = (v, r, s) => { const o = Object.create(v); o.storage = Object.assign({}, v.storage, { [r]: s }); return o; };
   const pAt = (v, r, s) => { try { return E._priceNowV2(view(v, r, s), r); } catch (e) { return NaN; } };
   const sellAvg = (v, r, s, q) => { try { return q > 0 ? E._impactSellV2(view(v, r, s), r, q) / q : NaN; } catch (e) { return NaN; } };
@@ -38,7 +42,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
         [C.inToday]: R6((inflow.get(to.name + '|' + r) || []).filter((e) => e[0] === d).reduce((a, e) => a + e[1], 0)), [C.tabLag]: (to._priceCacheDay != null ? d - to._priceCacheDay : null) });
       row.__pFd = c.pFrom_at_depart; row.__toObj = to;
       pend.set(c.id, row);
-      { const k = to.name + '|' + r; if (!useH.has(k)) useH.set(k, { prev: st0, hist: [] }); }
+      { const k = to.name + '|' + r; if (!useH.has(k)) useH.set(k, { prev: st0, hist: [] }); } seenRes.add(r);
     }
   };
   const inSum = (k, d0, d1) => { let s = 0, o = 0, ns = 0, no = 0; return (fromName) => { s = 0; o = 0; ns = 0; no = 0; for (const [d, q, f] of (inflow.get(k) || [])) if (d > d0 && d <= d1) { if (f === fromName) { s += q; ns++; } else { o += q; no++; } } return [s, o, ns, no]; }; };
@@ -66,6 +70,9 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
       row.push(R6(row.__pFd)); car.push(row);
     }
     // ③ 하루 쓰는 양(짐이 닿는 마을 · 품목만)
+    if (d !== last && DIST) { let pop = 0, fd = 0; for (const v of V) { pop += (v.npcs || []).length; fd += v._fdDeadTot || 0; } daily.push([d, pop, fd]);
+      for (const v of V) { if (!(v.npcs && v.npcs.length)) continue; let ctx; try { ctx = E._targetCtxV2(v); } catch (e) { continue; }
+        for (const r of seenRes) { let T; try { T = E._targetV2(v, r, ctx); } catch (e) { continue; } if (!T || !(T.base > 0)) continue; const p = E._priceNowV2(v, r); hAdd(grpOf(r), p / T.base, T.sEff <= 0.1 + 1e-9); } } }
     if (d !== last) { last = d;
       for (const [k, u] of useH) { const [vn, r] = k.split('|'); const v = V.find((x) => x.name === vn); if (!v) continue; const st = (v.storage && v.storage[r]) || 0; const prod = (v.dailyProductionBuf && v.dailyProductionBuf[r]) || 0; const use = Math.max(0, u.prev + prod + (dayIn.get(k) || 0) - st); u.hist.push(use); if (u.hist.length > 30) u.hist.shift(); u.prev = st; }
       dayIn.clear();
@@ -81,5 +88,5 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
     }
     return r;
   };
-  process.on('exit', () => { try { meta.useS = [...useH].slice(0, 5).map(([k, u]) => [k, u.prev, u.hist.slice(-5)]); for (const row of car) { row[C.nSameDay] = arrN.get(row.__ak) || 0; } meta.pend = pend.size; meta.cols = [...COLS, 'pFd']; fs.writeFileSync(OUT, JSON.stringify({ meta, car })); } catch (e) { fs.writeFileSync(OUT + '.err', String(e && e.stack || e)); } });
+  process.on('exit', () => { try { meta.useS = [...useH].slice(0, 5).map(([k, u]) => [k, u.prev, u.hist.slice(-5)]); for (const row of car) { row[C.nSameDay] = arrN.get(row.__ak) || 0; } meta.pend = pend.size; meta.cols = [...COLS, 'pFd']; fs.writeFileSync(OUT, JSON.stringify(DIST ? { meta, car, daily, hist: Object.fromEntries(H) } : { meta, car })); } catch (e) { fs.writeFileSync(OUT + '.err', String(e && e.stack || e)); } });
 }
