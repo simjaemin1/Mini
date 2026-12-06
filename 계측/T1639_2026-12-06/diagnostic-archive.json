@@ -1,0 +1,179 @@
+{
+  "archive": "diagnostic-pair.tar.zst",
+  "archiveSHA256": "4eac7be49a2ddadc4ce451f653d8df98648e1c8a9c561f7b353f431e23e69b86",
+  "allFilesVerified": true,
+  "files": {
+    "warm/progress.json": {
+      "bytes": 524,
+      "sha256": "3f334ffb7444aa08e5005a43989ecf2b45535b82740ba1d19287cb8f1fb1fc9b"
+    },
+    "warm/progress.txt": {
+      "bytes": 106,
+      "sha256": "331a4fc303765804601ee9bc24b0ca49920900e2954c2c5a51502b04641c0054"
+    },
+    "warm/seg-0.fd-deaths.json": {
+      "bytes": 282,
+      "sha256": "d8afdb28968d9d3127e4487b6e329082da9b3ddb4bd9ee7ec8e1801201208492"
+    },
+    "warm/warm-1020.json": {
+      "bytes": 18305,
+      "sha256": "778657eda9fd37909301d738c705ac3bd3bbf83eb72b178c10f61f211e4bbafa"
+    },
+    "warm/seg-0.log": {
+      "bytes": 591816,
+      "sha256": "491498f11372b5243108f60eb2f5878115a19e8d5ccbf8f71bcc02568f7e8fe8"
+    },
+    "warm/w.db": {
+      "bytes": 86564864,
+      "sha256": "ad4cf90b0c2bf92939886cc7edbac9839b96d3ce456f286220230a134d79c0db"
+    },
+    "warm/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "b48b044243b301e7ebaf142cd7f1c02647ae1ee58e5ad921881c50313e75d592"
+    },
+    "warm/warm-1020.fd-deaths.json": {
+      "bytes": 282,
+      "sha256": "d8afdb28968d9d3127e4487b6e329082da9b3ddb4bd9ee7ec8e1801201208492"
+    },
+    "warm/seg-0.json.t740.json": {
+      "bytes": 877563,
+      "sha256": "274a1cfaaa0303a040d8f6e21ff739ff24f7133e2d009f07a760c6422622be9f"
+    },
+    "warm/warm-1020.json.t740.json": {
+      "bytes": 877563,
+      "sha256": "274a1cfaaa0303a040d8f6e21ff739ff24f7133e2d009f07a760c6422622be9f"
+    },
+    "warm/seg-0.json.dry.json": {
+      "bytes": 310395,
+      "sha256": "486b37a895862f7ff7997e7b8def273ac64ffc6cb3e4f125433dc3b6e736ed42"
+    },
+    "warm/warm-1020.json.dry.json": {
+      "bytes": 189764,
+      "sha256": "81ad6f1aa1d1da22c5541967552ced459958077ae14590a2570dfc002bc354cc"
+    },
+    "warm/w.db-wal": {
+      "bytes": 31291432,
+      "sha256": "e7cba7012a8becaa62dea74620dac35936b78ffec306198b422cbcc137b74b57"
+    },
+    "warm/seg-0.json": {
+      "bytes": 18305,
+      "sha256": "778657eda9fd37909301d738c705ac3bd3bbf83eb72b178c10f61f211e4bbafa"
+    },
+    "cold/cold-1020.json": {
+      "bytes": 18324,
+      "sha256": "3508945e069825f271a77473e9cd6dcb7101f27a8cdd1cc6dccca9e1ac444071"
+    },
+    "cold/seg-32.json.dry.json": {
+      "bytes": 81577,
+      "sha256": "5eccbdf937bfae3c8807ae47e19947998cdd0c78ff692cdf9a31e82734f5ec37"
+    },
+    "cold/progress.json": {
+      "bytes": 647,
+      "sha256": "214c8d569f59f71d694e594728c6f0c325ea08c3b96cdebc6e1d1853cfe66562"
+    },
+    "cold/cold-1020.fd-deaths.json": {
+      "bytes": 282,
+      "sha256": "d8afdb28968d9d3127e4487b6e329082da9b3ddb4bd9ee7ec8e1801201208492"
+    },
+    "cold/progress.txt": {
+      "bytes": 106,
+      "sha256": "9740ecfb4f684da1d99a4e9ad74862e067372d29c4c82ff41d735dcb31e47a93"
+    },
+    "cold/keep-32.json": {
+      "bytes": 13344,
+      "sha256": "65fc3debd74cf533caf205f2caed269dd59f93eb035da4517811b939c1b3ec1b"
+    },
+    "cold/stop-32.json": {
+      "bytes": 10322262,
+      "sha256": "94e118c27ce4b6ea9947f2d2eca3887968a4eec73745a746fb3b49a8abd87b12"
+    },
+    "cold/seg-32.log": {
+      "bytes": 64756,
+      "sha256": "be76a174a7c97ed07e5415eaa2ce071848ff79bc4f6b952ea60074316ede3bc5"
+    },
+    "cold/seg-0.log": {
+      "bytes": 549381,
+      "sha256": "ee6ba3965c1964ed1f5b24107df12d8bfd522e07b53fabaae710d0813d9024bc"
+    },
+    "cold/w.db": {
+      "bytes": 93421568,
+      "sha256": "240b1e1caf4916e14b18f02affcd7fa178ca6b44c99384a7064c00c75c617784"
+    },
+    "cold/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "4c0ba9ef31502c226033be66a42935e2882d3f809e817969edc27d8e4d342748"
+    },
+    "cold/seg-0.json.t740.json": {
+      "bytes": 801208,
+      "sha256": "c5ba3b5d18c9fb27d90ebd16279ba4630be4a23c912a2788cf443a7abaac18c2"
+    },
+    "cold/cold-1020.json.dry.json": {
+      "bytes": 166108,
+      "sha256": "bdbe0057beacb9a3b44b0e6aa945bb924bb153787af4df2e7131b2cf11659023"
+    },
+    "cold/seg-32.json": {
+      "bytes": 18324,
+      "sha256": "3508945e069825f271a77473e9cd6dcb7101f27a8cdd1cc6dccca9e1ac444071"
+    },
+    "cold/seg-0.json.dry.json": {
+      "bytes": 226087,
+      "sha256": "1e4dc8c9cfba249151785c6262178e082008a9207243e3ae9fe9434031dbd12f"
+    },
+    "cold/state.json": {
+      "bytes": 15667,
+      "sha256": "bd0c3446a756c4078c3154b124a1f163549b17fbe76bfe98c8a1f8928b706af9"
+    },
+    "cold/phase-32.json": {
+      "bytes": 432,
+      "sha256": "315225cf574560aa10cbd32037f34f127788790b448f3624c731592b39614bc3"
+    },
+    "cold/cold-1020.json.t740.json": {
+      "bytes": 877563,
+      "sha256": "274a1cfaaa0303a040d8f6e21ff739ff24f7133e2d009f07a760c6422622be9f"
+    },
+    "cold/seg-32.json.t740.json": {
+      "bytes": 76915,
+      "sha256": "6d3c617951d19eabdc0d821c3969dccd8cbe49d9af4513af8d5eef999a4f478a"
+    },
+    "cold/w.db-wal": {
+      "bytes": 31394432,
+      "sha256": "d8934f0c3edbb5e4a503aa488abd042beb84e035f65716be550b70cd4e1fc2aa"
+    },
+    "cold/seg-32.fd-deaths.json": {
+      "bytes": 282,
+      "sha256": "d8afdb28968d9d3127e4487b6e329082da9b3ddb4bd9ee7ec8e1801201208492"
+    },
+    "cold/ck/day": {
+      "bytes": 2,
+      "sha256": "e29c9c180c6279b0b02abd6a1801c7c04082cf486ec027aa13515e4f3884bb6b"
+    },
+    "cold/ck/keep-32.json": {
+      "bytes": 13344,
+      "sha256": "65fc3debd74cf533caf205f2caed269dd59f93eb035da4517811b939c1b3ec1b"
+    },
+    "cold/ck/stop-32.json": {
+      "bytes": 10322262,
+      "sha256": "94e118c27ce4b6ea9947f2d2eca3887968a4eec73745a746fb3b49a8abd87b12"
+    },
+    "cold/ck/w.db": {
+      "bytes": 93151232,
+      "sha256": "0154107c4cd6ad99c7bdc122770e6f83b569acac231941b47fc34cf976476f3b"
+    },
+    "cold/ck/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "7fd2e326fb0fd760325b943bb78dd78c40c6f3a4c5baca596f66415344153b7b"
+    },
+    "cold/ck/state.json": {
+      "bytes": 15667,
+      "sha256": "bd0c3446a756c4078c3154b124a1f163549b17fbe76bfe98c8a1f8928b706af9"
+    },
+    "cold/ck/phase-32.json": {
+      "bytes": 432,
+      "sha256": "315225cf574560aa10cbd32037f34f127788790b448f3624c731592b39614bc3"
+    },
+    "cold/ck/w.db-wal": {
+      "bytes": 29610472,
+      "sha256": "eb10f07b8151caa6988ef1f02c2a9fb6f55ee05bb738eaf1f1f74d00803741f7"
+    }
+  }
+}

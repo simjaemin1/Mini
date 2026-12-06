@@ -1,0 +1,170 @@
+{
+  "target": "광산1",
+  "coordinate": "2127,2102",
+  "arms": {
+    "warm": {
+      "snapshots": [
+        {
+          "day": 32,
+          "tick": 239,
+          "N": 311,
+          "setSize": 311,
+          "physicalDryCells": 311,
+          "persistedRows": 311,
+          "duplicateCoordinateRows": [
+            {
+              "id": 230795,
+              "cx": 2127,
+              "cy": 2102,
+              "type": "dryfield"
+            }
+          ]
+        },
+        {
+          "day": 33,
+          "tick": 247,
+          "N": 314,
+          "setSize": 314,
+          "physicalDryCells": 314,
+          "persistedRows": 315,
+          "duplicateCoordinateRows": [
+            {
+              "id": 230795,
+              "cx": 2127,
+              "cy": 2102,
+              "type": "dryfield"
+            },
+            {
+              "id": 258931,
+              "cx": 2127,
+              "cy": 2102,
+              "type": "dryfield"
+            }
+          ]
+        }
+      ],
+      "firstDuplicateAdd": {
+        "tick": 242,
+        "day": 32,
+        "kind": "set",
+        "field": "_drySet",
+        "op": "add",
+        "args": [
+          "2127,2102"
+        ],
+        "before": 311,
+        "after": 311,
+        "had": true,
+        "N": 311,
+        "call": "    at Set.value (/workspace/Mini-T1531/계측/T1639_2026-12-06/dry-trace.js:12:243)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19433:55)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24119:7)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+      },
+      "firstInflatedCounter": {
+        "tick": 242,
+        "day": 32,
+        "kind": "counter",
+        "before": 311,
+        "after": 312,
+        "size": 311,
+        "call": "    at Object.set [as _dryN] (/workspace/Mini-T1531/계측/T1639_2026-12-06/dry-trace.js:13:174)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19434:56)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24119:7)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+      },
+      "originalAdd": {
+        "tick": 148,
+        "day": 20,
+        "kind": "set",
+        "field": "_drySet",
+        "op": "add",
+        "args": [
+          "2127,2102"
+        ],
+        "before": 273,
+        "after": 274,
+        "had": false,
+        "N": 273,
+        "call": "    at Set.value (/workspace/Mini-T1531/계측/T1639_2026-12-06/dry-trace.js:12:243)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19433:55)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17206:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17395:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23980:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14899:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14664:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15266:20)"
+      }
+    },
+    "cold": {
+      "snapshots": [
+        {
+          "day": 32,
+          "tick": 239,
+          "N": 311,
+          "setSize": 311,
+          "physicalDryCells": 311,
+          "persistedRows": 311,
+          "duplicateCoordinateRows": [
+            {
+              "id": 230795,
+              "cx": 2127,
+              "cy": 2102,
+              "type": "dryfield"
+            }
+          ]
+        },
+        {
+          "day": 33,
+          "tick": 8,
+          "N": 314,
+          "setSize": 314,
+          "physicalDryCells": 314,
+          "persistedRows": 315,
+          "duplicateCoordinateRows": [
+            {
+              "id": 230795,
+              "cx": 2127,
+              "cy": 2102,
+              "type": "dryfield"
+            },
+            {
+              "id": 258931,
+              "cx": 2127,
+              "cy": 2102,
+              "type": "dryfield"
+            }
+          ]
+        }
+      ],
+      "firstDuplicateAdd": {
+        "tick": 3,
+        "day": 32,
+        "kind": "set",
+        "field": "_drySet",
+        "op": "add",
+        "args": [
+          "2127,2102"
+        ],
+        "before": 311,
+        "after": 311,
+        "had": true,
+        "N": 311,
+        "call": "    at Set.value (/workspace/Mini-T1531/계측/T1639_2026-12-06/dry-trace.js:12:243)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19433:55)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24119:7)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+      },
+      "firstInflatedCounter": {
+        "tick": 3,
+        "day": 32,
+        "kind": "counter",
+        "before": 311,
+        "after": 312,
+        "size": 311,
+        "call": "    at Object.set [as _dryN] (/workspace/Mini-T1531/계측/T1639_2026-12-06/dry-trace.js:13:174)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19434:56)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24119:7)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+      },
+      "originalAdd": {
+        "tick": 148,
+        "day": 20,
+        "kind": "set",
+        "field": "_drySet",
+        "op": "add",
+        "args": [
+          "2127,2102"
+        ],
+        "before": 273,
+        "after": 274,
+        "had": false,
+        "N": 273,
+        "call": "    at Set.value (/workspace/Mini-T1531/계측/T1639_2026-12-06/dry-trace.js:12:243)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19433:55)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17206:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17395:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23980:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14899:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14664:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15266:20)"
+      }
+    }
+  },
+  "meaning": "distinct dryfield coordinates, not the number of persisted rows",
+  "conclusion": "Both current arms count 314 at D33. The original accumulating count 315 includes a second completion of one existing cell. The first duplicate completion is native body work at D32; headless daily work already cleared the coordinate on D20."
+}

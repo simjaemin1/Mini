@@ -8845,7 +8845,7 @@ function _t1471RelocVil(vil, moves) {
       } else {
         del.run(m.id);
         if (m.type === 'farmland') { vil._farmSet.delete(k0); vil._farmN = Math.max(0, vil._farmN - 1); t1399Bump(vil); }
-        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); vil._dryN = Math.max(0, vil._dryN - 1); t1399Bump(vil); }
+        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); _t1628RecountCells(vil); t1399Bump(vil); }
         bump(out.dropped, m.type); _t1471Stat.droppedRows++;
       }
     }
@@ -11798,7 +11798,7 @@ function init(deps) {
         maxRPx = Math.max(maxRPx, (m + 2) * SZ);
       }
       const _pendSite = siteRows.find(s3 => !houseCells.some(h => h.cx === s3.cx && h.cy === s3.cy)) || null;   // 완공(house 행 존재) 안 된 진행 중 터만
-      state.villages.push({ dbId: row.id, name: row.name, ccx: row.cx, ccy: row.cy, housesPx, econ: ev, npcPids: [], _bRows: bRows, _bnd: bnd, _maxRPx: Math.round(maxRPx), _farmN: farmN, _dryN: dryN,
+      state.villages.push({ dbId: row.id, name: row.name, ccx: row.cx, ccy: row.cy, housesPx, econ: ev, npcPids: [], _bRows: bRows, _bnd: bnd, _maxRPx: Math.round(maxRPx), _farmN: farmN, _dryN: _t1639DryCount(drySet),
         _terrSet: terrSet, _potSet: potSet, _farmSet: farmSet, _drySet: drySet, _granList: granList, _houseCells: houseCells, _pendSite, _site: null, _clearCrew: 0, _buildCrew: 0, _claim: new Set(),
         _crop: new Map(), _cropClaim: new Set(), _ditch: ditchCells,
         _pHouses: pHouseRows, _pSiteRows: pSiteRows, _psite: null, _psiteCrew: 0,
@@ -14443,9 +14443,11 @@ function _t1608Recount(vil) {
   if (vil.econ && Array.isArray(vil.econ.npcs)) vil.pop = vil.econ.npcs.length;
   return vil.pop;
 }
-// Field cells retain the original restore/tick-finally observation boundary.
+// Cell mutations, initialization, restore and tick end share distinct-cell counting.
+// [T1639] Count distinct cells, including when persistent rows overlap.
+function _t1639DryCount(drySet) { return drySet.size; }
 function _t1628RecountCells(vil) {
-  if (vil._drySet instanceof Set) vil._dryN = vil._drySet.size;
+  if (vil._drySet instanceof Set) vil._dryN = _t1639DryCount(vil._drySet);
 }
 function onGameTick(now) {
   if (!state.ready) return; // 플래그 off·비대상 존·init 실패 전부 여기서 차단
@@ -19431,7 +19433,7 @@ function _lifeLiveFarmTile(vil, cx, cy, type) {   // 개간 완료 실체화: �
   if (T1238_TERR_V2) { _t1238FellCells(vil, new Set([cx + ',' + cy])); _t1238Use(vil, cx, cy); }   // ★[T1238 ①] 켬 = 밭을 낼 때 그 칸만 벤다(숲은 숲 그대로) · 새 밭 = 오늘 쓴 칸
   _t1053Deforest(vil, cx, cy, 0);   // ★[T1053] 랩 `clearCell` → `deforestCell`(개간 끝 = 그 셀의 서식지 파괴 · 끔 = 무동작)
   if (type === 'dryfield' && vil._drySet) vil._drySet.add(cx + ',' + cy);   // ★[생활 층 100% ③] 밭 구분 유지(작물 상태머신 field 판정)
-  if (type === 'farmland') vil._farmN++; else vil._dryN++;
+  if (type === 'farmland') vil._farmN++; else _t1628RecountCells(vil);
   // ★★[T100 · ECON 2-b] **밭 브리지** — 개간한 칸 수를 econ 이 읽는다.
   //   회계가 아니다: 생활 층은 `storage` 를 여전히 안 만진다(`villages.js:4617` 규약 그대로).
   //   ★[T198] "계열"이라 적어 둔 두 칸(`_clearedFrac`·`_paddyShare`)도 **이 한 줄이** 심는다(손잡이 뒤).
@@ -26379,7 +26381,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
           _terrSet: terrSet, _potSet: potSet, _farmSet: farmSet, _drySet: drySet,
           _crop: new Map(), _cropClaim: new Set(),
           _granList: [], _houseCells: (L.houses || []).map((h) => ({ cx: h.cx, cy: h.cy })), _site: null,
-          _farmN: (L.farmland || []).length, _dryN: (L.dryfield || []).length, _frontier: null, _frontDay: -1 };
+          _farmN: (L.farmland || []).length, _dryN: _t1639DryCount(drySet), _frontier: null, _frontDay: -1 };
       },
       // 하루치 — 라이브 `_lifeHeadlessDay` 의 ③ 절과 **같은 함수**다. `onDid` 는 관찰자(제품은 안 넘긴다).
       tickDay: (vils, day, onDid) => {
@@ -26438,7 +26440,7 @@ module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
         return { dbId: o.dbId, name: o.name, ccx: o.ccx, ccy: o.ccy, econ: o.econ,
           _terrSet: terrSet, _potSet: potSet, _farmSet: farmSet, _drySet: drySet,
           _granList: [], _houseCells: (L.houses || []).map((h) => ({ cx: h.cx, cy: h.cy })), _site: null,
-          _farmN: (L.farmland || []).length, _dryN: (L.dryfield || []).length, _frontier: null, _frontDay: -1 };
+          _farmN: (L.farmland || []).length, _dryN: _t1639DryCount(drySet), _frontier: null, _frontDay: -1 };
       },
       // 하루치 — 라이브 `_lifeHeadlessDay` 의 ① 절과 **같은 함수**를 같은 순서로 부른다.
       // ★[T117 착지 2026-09-05] 세션3 `farm-metrics.js` 는 `setup` 을 안 부르고 `tickDay` 만 쓴다.
