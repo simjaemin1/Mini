@@ -6,8 +6,8 @@
 //   ⓐ 발길 0 인 길 칸 = 옆 풀밭과 같은 깊이 — 같은 칸을 길 이름표 없이 · 붙여 찍은 눈 화소가 같다(길 이름표로 벗기지 않는다)
 //   ⓑ 발길이 늘수록 깊이가 이어져 준다(n 0 → 100 · 한 걸음 깊이 차 ≤ 첫 걸음 몫 · 눈 화소 단조 · 계단 0)
 //   ⓒ 길 아닌 칸도 밟으면 준다(n 40 → 깊이 · 눈 화소 ↓)
-//   ⓓ 같은 자리 두 창 = 같은 눈 화소(서버 정본 상자)
-//   ⓔ 눈 없는 날 스냅 +0 B(게이지에 `snowFoot` 칸 0) · 눈 있는 날 한 화면 실측 바이트
+//   ⓓ 같은 자리 두 창 = 같은 눈 화소(서버 정본 상자 · 두 창 그림 흔들림 = 칸 화소 2 % 안 — 첫 판 실측 587 · 581)
+//   ⓔ 눈 없는 날 스냅 +0 B(게이지에 `snowFoot` 칸 0 — 전에 실은 소켓엔 거둠 `null` 한 줄 16 B) · 눈 있는 날 한 화면 실측 바이트
 //   ⓕ 끔 = 종전 — 이 하네스는 켬만 띄운다: 끔은 `e2e-snow-layers` (라)(끔 판 = 옛 클라 화소) · `test-snow-foot` ⑥ 이 본다
 // ★미끼(@bait) — 길 이름표로 눈을 벗기는 사본(`_gtSnowPaint` 길 줄을 종전 꼴로 · 바꾼 자리 1 · `route`) → ⓐ 빨강
 // 그림(판정용 · `SNOW_FOOT_SHOTS=<폴더>` 일 때만 · 판정 밖): 길 띠 셋(발길 0 · 10 · 100)을 가장 깊은 날 · 녹는 날 · 사흘 뒤 깊이에서
@@ -166,7 +166,7 @@ async function judgeA(E, SPOT, R, G) {
   const p1 = await shot(E.page), p2 = await shot(E2.page);
   const h1 = [await atCell(E.page, R), await atCell(E.page, G)], h2 = [await atCell(E2.page, R), await atCell(E2.page, G)];
   const s1 = [await snowPx(E.page, p1, A.base, R), await snowPx(E.page, p1, A.base, G)], s2 = [await snowPx(E2.page, p2, A.base, R), await snowPx(E2.page, p2, A.base, G)];
-  ok(h1[0].n === h2[0].n && h1[1].n === h2[1].n && h1[0].n === 20 && [0, 1].every((i) => Math.abs(s1[i] - s2[i]) <= Math.max(3, 0.02 * s1[i])),   // 두 창 그림 흔들림(풀 · 몸) — 칸 화소의 2 % 안(첫 판 실측 587 · 581) 'ⓓ 같은 자리 두 창 = 같은 발길 · 같은 눈 화소(서버 상자)',
+  ok(h1[0].n === h2[0].n && h1[1].n === h2[1].n && h1[0].n === 20 && [0, 1].every((i) => Math.abs(s1[i] - s2[i]) <= Math.max(3, 0.02 * s1[i])), 'ⓓ 같은 자리 두 창 = 같은 발길 · 같은 눈 화소(서버 상자)',
     `창 1 n ${h1.map((h) => h.n).join('/')} 화소 ${s1.join('/')} · 창 2 n ${h2.map((h) => h.n).join('/')} 화소 ${s2.join('/')}`);
   await E2.ctx.close().catch(() => {});
   // ⓔ 스냅 바이트 — 마을 한가운데 상자(R · G 발길 둘 + 걸은 칸) · 눈 없는 날
@@ -174,7 +174,7 @@ async function judgeA(E, SPOT, R, G) {
   const maxB = fb.reduce((m, f) => Math.max(m, f.bytes), 0);
   await setCm(E.page, 0); await sleep(1500); const t0 = Date.now(); await sleep(13000);
   const after = E.foot.filter((f) => f.at > t0);
-  ok(maxB > 0 && maxB <= Math.ceil(SF.BOX_N / 3) * 4 + 60 && after.length >= 8 && after.every((f) => !f.has || f.bytes <= 20),   // 거둠 한 줄(`snowFoot: null` · 16 B)은 전에 실은 소켓에 한 번 'ⓔ 스냅 — 눈 있는 날 상자 한 칸 한 바이트 · 눈 없는 날 +0 B(게이지 칸 0)',
+  ok(maxB > 0 && maxB <= Math.ceil(SF.BOX_N / 3) * 4 + 60 && after.length >= 8 && after.every((f) => !f.has || f.bytes <= 20), 'ⓔ 스냅 — 눈 있는 날 상자 한 칸 한 바이트 · 눈 없는 날 +0 B(게이지 칸 0)',
     `실은 칸 ${maxB} B(상자 ${SF.BOX_N}칸 · base64) · 게이지 ${E.foot.length}통 중 실은 것 ${fb.length} · 눈 없앤 뒤 ${after.length}통 중 실은 것 ${after.filter((f) => f.has && f.bytes > 20).length}(거둠 ${after.filter((f) => f.has && f.bytes <= 20).length})`);
   // 그림(판정 밖) — 길 띠 셋(발길 0 · 10 · 100 · 각 띠 6칸)을 가장 깊은 날(7.2 cm) · 녹는 날(0.96 cm) · 사흘 뒤(0 cm)
   if (SHOTS) {
