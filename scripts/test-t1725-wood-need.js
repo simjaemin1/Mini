@@ -75,12 +75,9 @@ const BAIT = [
 ];
 if (process.argv.includes('--bait')) {
   console.log('[T1725 미끼]');
-  for (const [a, b, line, m] of BAIT) {
-    const off = child({}, [a, b]), on = child({ T1725_WOOD_NEED: '1' }, [a, b]);
-    if (on.mutErr != null || off.mutErr != null) { ok(false, '미끼 자리 1곳 아님: ' + m, on.mutErr); continue; }
-    const R = check(off, on);
-    ok(on.mut === 1 && R[line] === false, '미끼 ' + m, JSON.stringify(R));
-  }
+  const B = BAIT.map(([a, b, line]) => { const off = child({}, [a, b]), on = child({ T1725_WOOD_NEED: '1' }, [a, b]); return { on, line, R: (on.mutErr != null || off.mutErr != null) ? null : check(off, on) }; });
+  ok(!!B[0].R && B[0].on.mut === 1 && B[0].R.k === false, '미끼 (1) 당김 건너뛰기 줄을 뺀 사본 → ④ 빨강 · 바꾼 자리 ' + B[0].on.mut, JSON.stringify(B[0].R));
+  ok(!!B[1].R && B[1].on.mut === 1 && B[1].R.w === false, '미끼 (2) 켬 갈래가 바란 양을 안 읽는 사본 → ① 빨강 · 바꾼 자리 ' + B[1].on.mut, JSON.stringify(B[1].R));
 } else {
   console.log('[T1725] 나무 목표 = 그날 바란 땔감 통나무 × 같은 날 수 · 나무 당김 걷기');
   const off = child({}), on = child({ T1725_WOOD_NEED: '1' });
