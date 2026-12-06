@@ -1,0 +1,9 @@
+# 만진 함수 → 하네스 (touched-harness · base 5e5a9fa5e · 갈림점 5e5a9fa5e)
+· 바뀐 코드 파일 4 · 이름 7(물린 것 3 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 9**
+  server/villages.js: _lifeLiveFarmTile _t1471RelocVil _t1628RecountCells _t1639DryCount
+  계측/T1639_2026-12-06/analyze-first.js: analyze-first
+  계측/T1639_2026-12-06/counts-hook.js: counts-hook
+  계측/T1639_2026-12-06/dry-trace.js: dry-trace
+· 이름 → 하네스 수: _lifeLiveFarmTile 3 · _t1628RecountCells 2 · _t1639DryCount 1
+· 바뀐 하네스: test-t1639-dry-cells.js
+· 돌릴 하네스: test-body-fields.js test-coll-grid.js test-deforest-game.js test-econ-fieldyield.js test-harness-lint.js test-hp-src.js test-lon-day.js test-t1628-pop-tail.js test-t1639-dry-cells.js
