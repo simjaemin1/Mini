@@ -62,6 +62,40 @@ const SNIP_V = `
       }
       return o;
     };
+    // ★[T1697] 씨 문 · 한 해 문을 칸마다 따로(차례로 거르지 않음) · 칸 내력(H.t90org: 0 판 시작 때 · 1 첫 해에 일굼 · 2 둘째 해)별
+    //   칸마다 [빈 칸, 창 닫힘, 씨만, 한 해만, 둘 다(씨 되는 작물과 한 해 되는 작물이 안 겹침 포함), 고를 수 있음, 씨 걸린 칸 가운데 손에 씨] × 내력 3
+    H.t90cls2 = function(vil, fd){
+      var o = new Array(21).fill(0); if (!vil || !vil._farmSet || !_t1243On()) return o;
+      var C = _Crops(), Cal = require('./calendar'), mo = C.monthOf(fd), st = (vil.econ && vil.econ.storage) || {}, y84 = _t1284On();
+      var cand = {}, hand = {};
+      ['논', '밭'].forEach(function(f){ cand[f] = C.sowableMonth(f, mo).filter(function(id){ return C.T1201_BRONZE_SET.has(id) && !(T1295_GOURD && id === 'gourd'); }); });
+      var pl = state.deps && state.deps.players, pids = vil.npcPids || [];
+      function handHas(id){ if (hand[id] !== undefined) return hand[id]; var sd = C.seedOf(id), n = 0; if (pl) for (var i = 0; i < pids.length; i++) { var q = pl.get(pids[i]); if (q && q.inventory) n += q.inventory[sd] || 0; } return (hand[id] = n >= C.seedUnitsPerCell(id)); }
+      var seedOk = {}; ['논', '밭'].forEach(function(f){ seedOk[f] = cand[f].map(function(c){ return (st[C.seedOf(c)] || 0) >= C.seedUnitsPerCell(c); }); });
+      for (var k of vil._farmSet) {
+        if (vil._crop.get(k)) continue;
+        var b = 7 * H.t90org(vil.dbId, k); o[b]++;
+        var fld = vil._drySet.has(k) ? '밭' : '논', L = cand[fld];
+        if (!L.length) { o[b + 1]++; continue; }
+        var P = vil._t1243Prev && vil._t1243Prev.get(k), sOk = seedOk[fld], anyS = false, anyY = false, pick = false;
+        for (var i = 0; i < L.length; i++) { var id = L[i], y = (!P || P.hd == null) ? true : (y84 ? Cal.springYearOf(fd) > Cal.springYearOf(P.hd) : (function(){ var r = C.readyDay(id, fd); return r != null && r - P.hd >= Cal.yearLen(Cal.dateOf(P.hd).year); })()); if (sOk[i]) anyS = true; if (y) anyY = true; if (sOk[i] && y) pick = true; }
+        if (pick) { o[b + 5]++; continue; }
+        if (!anyS && anyY) o[b + 2]++; else if (anyS && !anyY) o[b + 3]++; else o[b + 4]++;
+        if (!anyS && L.some(handHas)) o[b + 6]++;
+      }
+      return o;
+    };
+    // ★[T1697] 씨 장부 — 작물마다 [곳간 씨, 몸 손 씨, 그 철(fd ~ fd+span)에 그 작물을 심을 수 있는 자리의 칸, 그 가운데 빈 칸, 씨 단위/칸]
+    H.t90seed = function(vil, fd, span){
+      var C = _Crops(), out = {}, ms = new Set(); for (var d = 0; d <= span; d += 5) ms.add(C.monthOf(fd + d));
+      var pl = state.deps && state.deps.players, pids = vil.npcPids || [], st = (vil.econ && vil.econ.storage) || {};
+      var nF = { 논: 0, 밭: 0 }, nE = { 논: 0, 밭: 0 }; for (var k of vil._farmSet) { var f = vil._drySet.has(k) ? '밭' : '논'; nF[f]++; if (!vil._crop.get(k)) nE[f]++; }
+      C.T1201_BRONZE_SET.forEach(function(id){ if (T1295_GOURD && id === 'gourd') return; var fl = ['논', '밭'].filter(function(f){ for (var m of ms) if (C.sowableMonth(f, m).indexOf(id) >= 0) return true; return false; }); if (!fl.length) return;
+        var sd = C.seedOf(id), h = 0; if (pl) for (var i = 0; i < pids.length; i++) { var q = pl.get(pids[i]); if (q && q.inventory) h += q.inventory[sd] || 0; }
+        out[id] = [+(st[sd] || 0).toFixed(2), +h.toFixed(2), fl.reduce(function(a, f){ return a + nF[f]; }, 0), fl.reduce(function(a, f){ return a + nE[f]; }, 0), C.seedUnitsPerCell(id), fl.join('')]; });
+      return out;
+    };
+    H.t90ps = function(){ var s = (typeof _t1243PStat !== 'undefined') ? _t1243PStat : {}; return { seedKg: s.seedKg || 0, seedBack: s.seedBack || 0, seedUse: s.seedUse || 0, reaped: s.reaped || 0, pick: s.pick || 0 }; };
   }
 } catch (e) { H.err(e); } })();
 `;
@@ -188,16 +222,24 @@ H.t90z = (npc, now) => {
   const i = T90LAB.indexOf(l); q[8][i < 0 ? T90LAB.length : i] += min;
   t90L[l] = (t90L[l] || 0) + min;
 };
+const t90O = new Map();   // ★[T1697] vid -> Map(칸 -> 처음 본 날) — 칸 내력
+H.t90org = (vid, k) => { const d = t90O.get(vid) && t90O.get(vid).get(k); return d == null || d <= 1 ? 0 : d <= 365 ? 1 : 2; };
+function t90seen(vil) { let m = t90O.get(vil.dbId); if (!m) { m = new Map(); t90O.set(vil.dbId, m); } if (m.size !== vil._farmSet.size) for (const k of vil._farmSet) if (!m.has(k)) m.set(k, cur); }
+const t90SeedDays = new Set([30, 213, 395, +(process.env.T1697_SEED_DAY || 0)]);
+let t90hk = 0;   // 몸 거둠 kg 누계
+const t90Sown = [];   // 그날 몸이 심은 칸 "vid|k"
 function t90cls(vid, day) {   // 그날 아침(econ 마을 틱 앞) 빈 칸 문
-  try { const vil = H.vil(vid); if (!vil || !H.t90cls) return; const fd = H.t90fd(vil); if (fd == null) return; const o = t90v(vid); if (!o.cls) { o.cls = H.t90cls(vil, fd); o.fd = fd; } } catch (e) { H.err(e); }
+  try { const vil = H.vil(vid); if (!vil || !H.t90cls) return; t90seen(vil); const fd = H.t90fd(vil); if (fd == null) return; const o = t90v(vid); if (!o.cls) { o.cls = H.t90cls(vil, fd); o.cls2 = H.t90cls2(vil, fd); o.fd = fd; if (t90SeedDays.has(day)) o.seed = H.t90seed(vil, fd, 90); } } catch (e) { H.err(e); }
 }
 function t90flush(day) {
   if (!T90 || day < 1) return;
   const bodyF = {}; if (H.players) for (const p of H.players.values()) if (p && p.simVillageId && p.hp > 0 && p.simJob === 'farmer') bodyF[p.simVillageId] = (bodyF[p.simVillageId] || 0) + 1;
   const vil = [], body = [];
-  for (const [vid, o] of t90V) { const x = H.vil(vid), e = x && x.econ; vil.push([vid, o.cls, o.clsIdle, o.sown, o.clrT, o.clrF, o.nxHit, o.nxNull, bodyF[vid] || 0, (e && e.counts && e.counts.farmer) || 0, x && x._farmSet ? x._farmSet.size : 0, (e && e.npcs || []).length, o.fd == null ? null : o.fd]); }
+  for (const [vid, o] of t90V) { const x = H.vil(vid), e = x && x.econ; vil.push([vid, o.cls, o.clsIdle, o.sown, o.clrT, o.clrF, o.nxHit, o.nxNull, bodyF[vid] || 0, (e && e.counts && e.counts.farmer) || 0, x && x._farmSet ? x._farmSet.size : 0, (e && e.npcs || []).length, o.fd == null ? null : o.fd, o.cls2 || null, o.seed || null]); }
+  let dump = null;
+  if (day === 364 || day === 399 || day % 50 === 0) { dump = {}; for (const [vid, m] of t90O) { const x = H.vil(vid); if (!x) continue; const a = []; for (const k of x._farmSet) a.push([k, m.get(k) == null ? cur : m.get(k)]); dump[vid] = a; } }
   for (const [pid, q] of t90B) body.push([pid, q[0], q[1], q[2], q[3], +q[4].toFixed(1), +q[5].toFixed(1), +q[6].toFixed(1), q[8].map((m) => +m.toFixed(1))]);
-  const line = { day, vil, body, lab: t90L, tm: t90tm, clr: t90Clr.splice(0) };
+  const line = { day, vil, body, lab: t90L, tm: t90tm, clr: t90Clr.splice(0), sown: t90Sown.splice(0), hk: +t90hk.toFixed(2), ps: H.t90ps ? H.t90ps() : null, dump };
   try { fs.appendFileSync(DIR + '/t1690-' + ARM + '-' + SEED + '.days.jsonl', JSON.stringify(line) + '\n'); } catch (e) { H.err(e); }
   t90V.clear(); t90B.clear(); for (const k in t90L) delete t90L[k]; t90tm = { old: 0, mono: 0, n: 0, big: 0 };
 }
@@ -246,7 +288,7 @@ H.post = (vil, npc, k, day, P, r) => {
   cr.lastAll = cur; if (b) cr.lastB = cur;
   if (b) b.cw.add(vil.dbId + ':' + k);
   if (act === 'sow') {
-    if (T90 && b) { try { t90v(vil.dbId).sown++; } catch (er) {} }
+    if (T90 && b) { try { t90v(vil.dbId).sown++; t90Sown.push(vil.dbId + '|' + k); } catch (er) {} }
     inc(cr.pl, yr); if (b) { rec.tot.sowB++; b.sow++; } else rec.tot.sowH++;
     try { H.cwAdd(vil.dbId, cur, 0, 1); } catch (er) {}
     cr.seq.length < 60 && cr.seq.push([cur, e1.c, b ? 1 : 0, 's']);   // [T1655] 심을 때 lastP 를 덮지 않는다(rp 0 고정 버그)
@@ -262,6 +304,7 @@ H.post = (vil, npc, k, day, P, r) => {
     cr.seq.length < 60 && cr.seq.push([cur, crop, b ? 1 : 0, 'h']);
     if (b) {
       const W = vil.econ && vil.econ._world, T = W && W.cropFoodEq, fe = (T && typeof T[crop] === 'number') ? T[crop] * units : 0;
+      if (T90) t90hk += units * kgU;
       b.ch.add(vil.dbId + ':' + k); b.harvN++; b.units += units; b.kg += units * kgU; b.food += fe;
       rec.ev.push([npc.pid, vil.dbId, k, crop, cur, yr, units, +(units * kgU).toFixed(3), cellKg == null ? null : +cellKg.toFixed(3), cleared, e0.p, e0.p, 0, e0.q == null ? 1 : +(+e0.q).toFixed(4), P.dry, +((H.sk ? H.sk() : 0) - P.sk0).toFixed(4), P.pen[0], P.pen[1], P.pen[2], P.pen[3]]);   // [13]=q [14]=_drySet(1=밭·물 안 댐) [15]=이 수확 씨 kg [16..19]=그 칸 이번 심음의 (돌봄 날 · 김 늦은 날 · 병 날 · 물 늦은 날)
     }
