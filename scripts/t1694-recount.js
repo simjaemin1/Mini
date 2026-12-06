@@ -2,6 +2,7 @@
 // 쓰는 법: node scripts/t1694-recount.js <판 폴더(probe · leave74)> <내보낼 JSON> <제품 나무(economy-sim 을 읽을 곳)>
 //   팔 셋: ⓞ 원식(P = 오늘 거둠 · 다시 짠 셈이 탐침 q 와 같은지 잰다) · Ⓛ 장부(하루 흐름 = 장부 H 날 들어올 것 ÷ H · 들여옴 몫은 그 안에서 뺌 — n = N 에서 흐름 = inH/H)
 //            · Ⓔ EMA(P = 그날 거둠의 EMA · α = `_importEMA` 의 0.01)
+//            · Ⓐ 일꾼 한 사람 EMA(PM 답 12-07 · a = (그날 거둠 ÷ 그날 식량 일꾼 cntF)의 EMA · α 0.01 · 마을 첫날 값에서 · W 는 그날 것 그대로 → P 자리 = a_EMA × 그날 cntF)
 //   집 · 받는 곳 둘 다 같은 팔로(받는 곳 = 들은 날 줄 · 그 마을 그날 장부 흐름 inH/H — 받는 곳의 H 는 그 마을 그날 H).
 //   빚: 탐침 줄은 빚 수(nd) · 평균(md)만 적었다 → nd 명이 md·N/nd 빚 · 나머지 0(어림 — ⓞ 이 탐침 q 와 맞는지로 잰다).
 //   그날 걷는 사람 = floor(q* + 1e-9)(T1652 가) — 뒤따르는 날은 안 바뀐 셈(정적).
@@ -19,10 +20,13 @@ const pr = new Map(); for (const r of P.rows) { const o = {}; for (const c of P.
 const lv = new Map(); for (const r of L.rows) lv.set(r.v + '|' + r.d, r);
 // EMA(그날 거둠) — 마을마다 첫날 값에서
 const ema = new Map(); { const byV = {}; for (const o of pr.values()) (byV[o.name] || (byV[o.name] = [])).push(o); for (const [v, a] of Object.entries(byV)) { a.sort((x, y) => x.d - y.d); let e = null; for (const o of a) { const p = Math.max(0, o.prod || 0); e = e == null ? p : (1 - ALPHA) * e + ALPHA * p; ema.set(v + '|' + o.d, e); } } }
+// Ⓐ — a = 그날 거둠 ÷ 그날 식량 일꾼의 EMA(마을마다 첫날 값에서 · 일꾼 0 인 날은 안 고침)
+const emaA = new Map(); { const byV = {}; for (const o of pr.values()) (byV[o.name] || (byV[o.name] = [])).push(o); for (const [v, a] of Object.entries(byV)) { a.sort((x, y) => x.d - y.d); let e = null; for (const o of a) { if (o.cntF > 0) { const x = Math.max(0, o.prod || 0) / o.cntF; e = e == null ? x : (1 - ALPHA) * e + ALPHA * x; } emaA.set(v + '|' + o.d, e); } } }
 // 팔마다 하루 흐름(들여옴 뺀 P 자리) — 집 줄 x(F · P · Imp · H · lead)
 function flowP(arm, name, d, P0, Imp, H, inH) {
   if (arm === 'P') return P0;
   if (arm === 'E') { const e = ema.get(name + '|' + d); return e == null ? P0 : e; }
+  if (arm === 'A') { const e = emaA.get(name + '|' + d), o = pr.get(name + '|' + d); return (e == null || !o) ? P0 : e * Math.max(0, o.cntF || 0); }
   if (arm === 'L') { if (inH == null || !(H > 0)) return P0; return Math.max(0, inH / H - Imp); }
 }
 const mk = (o) => E.t1652Model(o, U);
@@ -48,8 +52,8 @@ function actualIn(name, d, H) {
   for (let x = d; x < d + h; x++) { const a = lv.get(name + '|' + x), b = lv.get(name + '|' + (x + 1)); if (!a || !b || !a.lead || !b.lead || a.lead.err || b.lead.err) return null; s += (b.lead.S0 - a.lead.S0) + a.lead.eat + a.lead.rot; }
   return s;
 }
-const ARMS = ['P', 'L', 'E'];
-const tot = { P: 0, L: 0, E: 0 }, bigN = { P: 0, L: 0, E: 0 }, bigOut = { P: 0, L: 0, E: 0 }, maxDay = { P: 0, L: 0, E: 0 };
+const ARMS = ['P', 'L', 'E', 'A'];
+const tot = { P: 0, L: 0, E: 0, A: 0 }, bigN = { P: 0, L: 0, E: 0, A: 0 }, bigOut = { P: 0, L: 0, E: 0, A: 0 }, maxDay = { P: 0, L: 0, E: 0, A: 0 };
 let recOut = 0, repro = { n: 0, same: 0, maxErr: 0 };
 const big = [], brk = {};
 for (const b of L.rows) {
@@ -60,7 +64,7 @@ for (const b of L.rows) {
   for (const a of ARMS) { const g = Math.floor(r[a].q + 1e-9); tot[a] += g; { const k = a + '|' + Math.floor((b.d - 1) / 100) + '|' + b.v.replace(/[0-9]+$/, ''); const t = brk[k] || (brk[k] = [0, 0, 0]); t[0] += g; if (b.N > 1 && g > b.N / 10) { t[1]++; t[2] += g; } } if (b.N > 1 && g > b.N / 10) { bigN[a]++; bigOut[a] += g; } if (g > maxDay[a]) maxDay[a] = g; }
   if (b.N > 1 && out > b.N / 10) {
     const act = actualIn(b.v, b.d, b.H), inH = b.lead ? b.lead.inH : null;
-    big.push({ v: b.v, d: b.d, N: b.N, out, qRec: b.q, H: b.H, P: b.P, Imp: b.Imp, inHperH: inH != null ? R3(inH / b.H) : null, ema: R3(ema.get(b.v + '|' + b.d)),
+    big.push({ v: b.v, d: b.d, N: b.N, out, qRec: b.q, H: b.H, P: b.P, Imp: b.Imp, inHperH: inH != null ? R3(inH / b.H) : null, ema: R3(ema.get(b.v + '|' + b.d)), emaA: R3((emaA.get(b.v + '|' + b.d) || 0) * b.cntF), aDay: R3(b.cntF > 0 ? b.P / b.cntF : null), aEma: R3(emaA.get(b.v + '|' + b.d)), cntF: b.cntF,
       q: Object.fromEntries(ARMS.map((a) => [a, R3(r[a].q)])), g0: Object.fromEntries(ARMS.map((a) => [a, R3(r[a].g0)])), cN: Object.fromEntries(ARMS.map((a) => [a, R3(r[a].cN)])),
       ratio: act != null && act > 0 && inH != null ? R3(inH / act) : null, act: R3(act), inH: R3(inH) });
   }
@@ -73,7 +77,7 @@ console.log(JSON.stringify({ recOut, repro, tot, bigN, bigOut, maxDay, big23: bi
   const f = (x) => x == null ? '—' : x, M = [];
   M.push('## 1. 떠남 식의 P 자리 — 원식 · 장부 · EMA(정적 셈 · T1674 가 판 원자료)', '', `다시 짠 원식이 탐침 q 와 0.05 안에서 같은 마을-날 ${repro.same}/${repro.n} · 가장 큰 차 ${R3(repro.maxErr)} · 원판 떠남(탐침 날) ${recOut}`, '',
     '| 팔 | 하루 1/10 넘는 마을-날 | 그 날 떠남 | 하루 가장 큰 떠남 | 400날 떠남 합(정적) |', '|---|---|---|---|---|');
-  const lab = { P: 'ⓞ 원식(P = 그날 거둠)', L: 'Ⓛ 장부 H 날 듦 ÷ H', E: 'Ⓔ 그날 거둠 EMA(α 0.01)' };
+  const lab = { P: 'ⓞ 원식(P = 그날 거둠)', L: 'Ⓛ 장부 H 날 듦 ÷ H', E: 'Ⓔ 그날 거둠 EMA(α 0.01)', A: 'Ⓐ 일꾼 한 사람 거둠 EMA × 그날 일꾼(α 0.01)' };
   for (const a of ARMS) M.push(`| ${lab[a]} | ${bigN[a]} | ${bigOut[a]} | ${maxDay[a]} | ${tot[a]} |`);
   M.push('', '### 원판의 큰 날 ' + big.length + ' — 팔마다 첫 득 · q*', '', '| 마을 | 날 | N | 떠남 | H | P 그날 | 장부 inH/H | EMA | 집 몫 c(N) ⓞ · Ⓛ · Ⓔ | 첫 득 ⓞ · Ⓛ · Ⓔ | q* ⓞ · Ⓛ · Ⓔ | 장부 H 날 듦 ÷ 실제 H 날 듦 |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of big) M.push(`| ${r.v} | ${r.d} | ${r.N} | ${r.out} | ${r.H} | ${r.P} | ${f(r.inHperH)} | ${f(r.ema)} | ${ARMS.map((a) => f(r.cN[a])).join(' · ')} | ${ARMS.map((a) => f(r.g0[a])).join(' · ')} | ${ARMS.map((a) => f(r.q[a])).join(' · ')} | ${r.ratio == null ? '창 밖' : r.ratio + '(' + r.inH + ' / ' + r.act + ')'} |`);
