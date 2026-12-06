@@ -41,7 +41,7 @@ console.log('\n① 차례');
   ok(o.matAfterBig < 1e-9 && o.sapAfterBig < o.sapBefore, `켬 — 큰 나무를 다 베면 그다음 어린나무(큰 나무 ${o.matAfterBig.toFixed(3)} · 어린나무 ${o.sapBefore.toFixed(2)} → ${o.sapAfterBig.toFixed(2)})`);
   ok(!off.on && f.sapAfter < f.sapBefore, `끔 — 어린나무부터(${f.sapBefore.toFixed(2)} → ${f.sapAfter.toFixed(2)})`); }
 console.log('\n② 끔 = 종전(앞 커밋 글자와 비트까지)');
-{ let prev = null; const base = cp.spawnSync('git', ['log', '-1', '--format=%H', '-S', 'T1741_CUT_MATURE', '--reverse', '--', 'sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+{ let prev = null; const base = cp.spawnSync('git', ['log', '--format=%H', '-S', 'T1741_CUT_MATURE', '--reverse', '--', 'sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split('\n')[0];   // ★[T1746] 처음 넣은 커밋(`-1` 은 --reverse 앞에 걸려 마지막 커밋을 줬다)
   const ref = base ? base + '~1' : 'HEAD';
   const old = cp.spawnSync('git', ['show', ref + ':sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 27 }).stdout;
   const tmp = path.join(ROOT, 'sim', '.t1741-old-economy-sim.js'); fs.writeFileSync(tmp, old);

@@ -56,7 +56,7 @@ try {
     ok(r.mid > r.matU + 1e-6 && r.mid < r.matU + r.sapU - 1e-6 && Math.abs(r.rMid - r.R) < 1e-6, `값이 높음 — R* 까지만(어린나무 ${(r.mid - r.matU).toFixed(2)} / ${r.sapU.toFixed(2)} 단 · 더한 뒤 값 비 ${r.rMid.toFixed(4)})`);
     ok(Math.abs(r.hi - (r.matU + r.sapU)) < 1e-9, `값이 아주 높음 — 어린나무 전부(${r.hi.toFixed(2)} 단)`); }
   console.log('\n② 끔 = 종전(앞 커밋 글자와)');
-  { const base = cp.spawnSync('git', ['log', '-1', '--format=%H', '-S', 'T1746_SAPLING_VALUE', '--reverse', '--', 'sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+  { const base = cp.spawnSync('git', ['log', '--format=%H', '-S', 'T1746_SAPLING_VALUE', '--reverse', '--', 'sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split('\n')[0];   // ★[T1746] 처음 넣은 커밋(`-1` 은 --reverse 앞에 걸려 마지막 커밋을 줬다)
     const ref = base ? base + '~1' : 'HEAD';
     const show = (f) => cp.spawnSync('git', ['show', ref + ':' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 27 }).stdout;
     const sw = { [SIM]: show('sim/economy-sim.js'), [SIM2]: show('sim/economy-sim-v2.js') };
