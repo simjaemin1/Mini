@@ -241,6 +241,48 @@ function _t978Apply(r) {
   const e = seedHp.get(r.seedKey);
   if (e && e[0] === r.type && e[1] > 0 && e[1] < r.hp) r.hp = e[1];
 }
+// ★★[T1616 2026-12-04 · 판정 111] **나무 베는 품 = 굵기(단면) ÷ 한 타 몫(도끼 재질 · 숙련)** — 손잡이 `T1616_FELL_WORK`(끔 기본 · `'1'` 켬 · 끔 = 아래 어느 줄도 안 돈다 = 종전 바이트).
+//   식 · 출처 · 가정은 전부 `server/fell-work.js` 머리말(정본 하나 — 플레이어 몸 `gatherResource` · 나무꾼 몸 `villages.js` 가 같은 함수를 부른다).
+//   깎은 몫(cut · cm²)은 나무 `hp` 와 **따로** 든다: 나무 `hp 3` 은 그대로 두고(저장되는 칸 = 종전 · 끔이 다시 뜨면 온전한 나무) cut 은 새 표 `fell_cut`(켠 팔만 · 처음 쓸 때 짓는다)에 적는다.
+//   화면: 남은 몫 (1 − cut/S) 을 **메모리 hp · 방송 hp** 에만 싣는다(클라 hp 막대가 그대로 그린다 · 새 UI 0) — 저장 hp 는 안 건드린다.
+//   되돌아오는 규칙 = T978 과 같다: 친 나무는 벨 때까지 깎인 채 선다(청크가 꺼졌다 켜져도 · 재기동해도) — 벤 순간(`_markHarvested` · `_takeResourceEntity`) 줄을 지운다.
+const T1616_FELL_WORK = process.env.T1616_FELL_WORK === '1';
+const FellWork = require('./fell-work');
+const fellCut = new Map();   // 개체 키(시드 키 · 'd'+DB id) → 깎은 단면 cm²(켠 팔만)
+const _t1616Key = (r) => (r && (r.seedKey || (r.dbId ? 'd' + r.dbId : null))) || null;
+const _t1616Is = (r) => T1616_FELL_WORK && !!r && (r.type === 'tree' || r.type === 'sapling') && r.maxHp > 0;
+//   숲 무게 배수 F — `T1135_FUEL_EQ=1` 이면 `_t1135W()` 와 **같은 식 · 같은 상수**(`T1135_W_BAR`) · 끔 = 1. ⚠`_t1135W()` 를 안 부르는 까닭: 그 메모(`_t1135WMul`)는 모듈이 실리는 도중
+//   `_T1368_NEWBIE`(`lootOfResource` 를 부른다)가 처음 부를 때 `Weights`(아래쪽 const · TDZ)에 걸려 0 으로 굳는다 — 존에서 T1135 켬이 단 수에 안 닿는 지금 결함(보고 회부 · 이 카드는 안 고친다).
+let _t1616FMul = null;
+function _t1616F() {
+  if (_t1616FMul === null) {
+    _t1616FMul = 1;
+    if (process.env.T1135_FUEL_EQ === '1') { const C = require('./chunk'); _t1616FMul = 67.9 * 1000 / 10000 / (C.forestTreesPerCellMean(32) * T1135_W_BAR * FellWork.U_WOOD); }
+  }
+  return _t1616FMul;
+}
+const _t1616S = (r) => FellWork.sectionCm2(r.r, r.type, r.sp, _t1616F());
+const _t1616D = (r) => (_gidHash(`fell:${Math.round(r.x)}:${Math.round(r.y)}`) % 10000) / 10000;   // 그 그루 자신의 씨에서 낸 0~1(자리 해시 · 새 뽑기 0)
+const _t1616Wood = (r, kind) => FellWork.units(FellWork.massKg(r.r, kind, _t1616F()), _t1616D(r));   // 쓰러질 때 단 수(나눌 때만 정수)
+function _t1616CutOf(r) { const k = _t1616Key(r); return k ? (fellCut.get(k) || 0) : (r._cut || 0); }
+function _t1616ForgetKey(k) { if (!k || !fellCut.size || !fellCut.delete(k)) return; try { db.deleteFellCut(k); } catch (e) {} }
+function _t1616Apply(r) {   // 청크가 개체를 낳을 때 — 깎인 채 선다(메모리 hp 만 · 장부가 비면 아무 일도 안 한다)
+  if (!fellCut.size || !_t1616Is(r)) return;
+  const c = fellCut.get(_t1616Key(r) || ''); if (!(c > 0)) return;
+  const S = _t1616S(r); if (c < S) r.hp = FellWork.shownHp(r.maxHp, c, S);
+}
+// 플레이어 한 타 — 도끼 재질은 만든 재료(`RECIPES[type].cost`)에서 읽는다(조잡 = 돌 초보 띠 · 정품 = 그 재료의 띠) · 벌목 숙련 칸은 없다(0).
+function _t1616PlayerHit(player, r, eqInst) {
+  const rc = eqInst ? RECIPES[eqInst.type] : null;
+  const crude = !rc || rc.crude === true;   // 도구 없음(문 끔 판의 맨손) · 조잡 = 돌 초보 띠
+  const a = FellWork.perHit(crude ? 'stone' : FellWork.bandOfCost(rc.cost), 0);
+  const S = _t1616S(r), st = FellWork.strike(_t1616CutOf(r), S, a);
+  if (st.done) { r.hp = 0; return st; }
+  const k = _t1616Key(r);
+  if (k) { fellCut.set(k, st.cut); try { db.upsertFellCut(k, st.cut); } catch (e) {} } else r._cut = st.cut;
+  r.hp = FellWork.shownHp(r.maxHp, st.cut, S);
+  return st;
+}
 let _harvestPromotePending = 0;
 // ★★[T122] 옛 행 승격 — **한 번**만, 그리고 게임 시계가 선 뒤에(첫 청크 활성화 시점).
 //   벤 날 = **승격일**이다: 지금부터 자라기 시작한다(즉시 성목이 되지 않는다).
@@ -271,6 +313,7 @@ function _markHarvested(seedKey, x, y) {
   harvestedSeeds.set(seedKey, Number.isFinite(d) ? Math.floor(d) : -1);
   _t495Forget(seedKey);   // ★[T495] 빈 개체는 벤 장부로 — 남은 단위 줄은 지운다(장부가 비어 있으면 아무 일도 안 한다)
   _t978Forget(seedKey);   // ★[T978] 벤 개체의 남은 hp 줄도 지운다(다시 설 때는 온전하다)
+  if (T1616_FELL_WORK) _t1616ForgetKey(seedKey);   // ★[T1616] 깎은 몫 줄도(끔 = 이 줄 무동작)
   _farBump(seedKey);   // ★[T380] 원경 캐시 무효화 — **장부가 바뀐 청크만**(문 하나를 지나므로 새는 길이 없다)
   _ringBump(seedKey, x, y);   // ★[T440] 청크 판 — 그 씨를 낳은 청크의 그 셀만(같은 문 · 새는 길이 없다)
   if (!Number.isFinite(d)) _harvestPromotePending = 1;
@@ -299,7 +342,7 @@ function _takeResourceEntity(r, notify, keepCut) {
   chunkManager.removeResource(r);
   resourcesDirty = true;
   if (r.isSeed && r.seedKey) { if (!(keepCut && harvestedSeeds.has(r.seedKey))) _markHarvested(r.seedKey, r.x, r.y); }   // ★[T122] 벤 게임일까지 적는다 — 재생의 입력
-  else if (r.dbId) { resourcesByDbId.delete(r.dbId); try { db.deleteResource(r.dbId); } catch (e) {} }   // ★[T393] 표에서도
+  else if (r.dbId) { resourcesByDbId.delete(r.dbId); try { db.deleteResource(r.dbId); } catch (e) {} if (T1616_FELL_WORK) _t1616ForgetKey('d' + r.dbId); }   // ★[T393] 표에서도 · ★[T1616] 깎은 몫 줄도
   if (Array.isArray(notify)) notify.push(r.id);
   else if (notify) broadcast({ type: 'resource_removed', id: r.id });
 }
@@ -711,6 +754,7 @@ function _t341UnharvestBody(seedKey) {
   _t566LedVer++;   // ★[T566] 장부 키 집합이 바뀌었다
   _t495Forget(seedKey);   // ★[T495] 되살아난 개체는 온전하다(방어 · 빈 개체는 이미 줄이 없다)
   _t978Forget(seedKey);   // ★[T978] 같은 이유
+  if (T1616_FELL_WORK) _t1616ForgetKey(seedKey);   // ★[T1616] 같은 이유
   _ringBump(seedKey);   // ★[T440] 청크 판 — 자리를 모른다(키만 온다) ⇒ 그 씨를 낳은 청크 판을 버린다
   try { db.deleteHarvestedSeed(seedKey); } catch (e) {}
   return 1;
@@ -1021,6 +1065,7 @@ function activateChunk(cx, cy) {
     if (isTerrainBlockedLocal(r.x, r.y)) continue; // 바다 위 자원 차단
     _fruitStamp(r);                 // ★[T170] 스폰 방송에 `fruitNow` 한 비트가 실린다(볼 때 정산 — 여기가 "볼 때")
     _t978Apply(r);                  // ★[T978] 덜 벤 개체는 남은 hp 로 선다(장부가 비면 아무 일도 안 한다)
+    if (T1616_FELL_WORK) _t1616Apply(r);   // ★[T1616] 깎인 나무는 남은 몫으로 선다(끔 = 무동작)
     resources.set(r.id, r);
     chunkManager.insertResource(r);
     spawned.push(r);
@@ -3788,10 +3833,12 @@ function lootOfResource(r, ctx) {
     //   뽑기가 아니다 ⇒ 자리로 결정한다(T102 의 `_gidHash` 정본을 그대로 쓴다 · 사본 0).
     //   같은 나무는 몇 번을 물어도 같은 답이고, 재부팅해도 같다.
     if ((_gidHash(`acorn:${Math.round(r.x)}:${Math.round(r.y)}`) % 10000) / 10000 < ACORN_BYPRODUCT) l.acorn = 1;
+    if (T1616_FELL_WORK) { l.wood = _t1616Wood(r, 'tree'); return l; }   // ★[T1616] 이어진 무게 m(r) 에서 단 수(숲 무게 배수 F 는 m 안에 · 같은 키 차례)
     return _t1135Sap(l);   // ★[T1135 ②] 단 × 숲 무게 배수(끔 = 그대로 — 위 머리말)
   }
   // ★[T122] 묘목 — **같은 식에 같은 크기를 넣은 것**이다(새 표 0). 묘목은 반경이 0.45배라
   //   `wood` 가 3~4 로 저절로 떨어진다. "목재 소량"을 손으로 적지 않았다.
+  if (t === 'sapling' && T1616_FELL_WORK) return { wood: _t1616Wood(r, 'sapling'), twig: 1 };   // ★[T1616] 같은 식(묘목 offset 0.5)
   if (t === 'sapling')    return _t1135Sap({ wood: 1 + Math.floor((r.r || 4) / 3), twig: 1 });   // ★[T1135 ②] 같은 배수
   if (t === 'rock')       return { stone: 1, pebble: 2 };
   if (t === 'berry_bush') {
@@ -3980,6 +4027,12 @@ function spawnOneResource() {
     let _sh = 0; const _t0 = Date.now();
     try { for (const row of db.getAllSeedHp()) { if (harvestedSeeds.has(row.seed_key)) continue; if (!(row.hp > 0)) continue; seedHp.set(row.seed_key, [row.type, row.hp]); _sh++; } } catch (e) {}
     console.log(`[${ZONE_ID}] ★[T978] 덜 벤 시드 자연물 ${_sh}개 로드(${Date.now() - _t0}ms · 남은 hp 로 선다)`);
+  }
+  // ★★[T1616] 깎인 나무의 깎은 몫 — **켠 팔만** 읽는다(끔 = 표를 짓지도 읽지도 않는다 · DB 한 바이트 무변). 벤 장부에 있는 키는 버린다.
+  if (T1616_FELL_WORK) {
+    let _fc = 0;
+    try { for (const row of db.getAllFellCut()) { if (harvestedSeeds.has(row.res_key) || !(row.cut > 0)) continue; fellCut.set(row.res_key, row.cut); _fc++; } } catch (e) {}
+    console.log(`[${ZONE_ID}] ★[T1616] 깎인 나무 ${_fc}그루 로드(깎은 몫으로 선다)`);
   }
 }
 
@@ -7585,6 +7638,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   t325CutTreeAt: (cx, cy) => _t325CutTreeAt(cx, cy),
   // ★[T325] 전리품 표는 존이 쥔다 — 생활층은 "이 그루가 목재 몇 낱개냐"만 묻는다(사본 0)
   t325LootOf: (r) => lootOfResource(r),
+  t1616HitsOf: T1616_FELL_WORK ? ((r, band, skill01) => FellWork.hitsToFell(_t1616S(r), FellWork.perHit(band, skill01), 0)) : null,   // ★[T1616] 나무꾼 몸이 묻는 "이 그루 몇 타" — 플레이어 몸과 같은 함수
   gatherRange: GATHER_RANGE,
   stoneResources: (x,y,r) => _physicalRocksInCircle(x,y,r),
   stoneHit: (npc,r) => _physicalStoneHit(npc,r),
@@ -12112,12 +12166,17 @@ function _ffTouch(b, now) {
     }
     const wasLit = !!(f && f.lit);
     _ffAdvance(b, t); _ffCommit(b, t);
-    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, false); }   // 안 보는 사이 다 탔다(꺼짐을 지금 적는다)
+    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, true); }    // 안 보는 사이 다 탔다(꺼짐을 지금 적는다 · ★[T1647] 방송도 한 길 — `_ffExpire` 와 같은 둘)
     else if (!f || !f.v) _ffSave(b, false);                                       // 옛 꼴을 새 꼴로 적는다
   }
   return b.data.fire;
 }
 function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); }
+// ★[T1647] 꺼짐은 이 한 길로만 난다(쓸기 · 불의 창 셈 · 땔감 넣기 · 안 보는 사이 다 탄 불) — 다 탔고 아직 타는 것으로 적혀 있으면 꺼짐을 적고 · 저장하고 · **방송한다**. 길마다 다른 것은 "언제 부르나" 뿐이다.
+function _ffOutIfDry(b, t) {
+  if (b._ffS.lumps.length || !(b.data.fire && b.data.fire.lit)) return false;
+  _ffExpire(b, t); return true;
+}
 // 5초 쓸기 — 타는 불 전부를 지금까지 태워 다 탄 것은 끈다(꺼짐 저장 · 방송) · 세기 s 를 새로 적어 둔다(몸이 읽는 값)
 function _ffSweep() {
   const now = _ffNowFn(), t = _ffT(now);
@@ -12155,7 +12214,7 @@ function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(
 function _ffView(b, now) {
   if (!_ffTouch(b, now)) return null;
   const t = _ffT(now);
-  _ffAdvance(b, t); _ffCommit(b, t);
+  _ffAdvance(b, t); if (!_ffOutIfDry(b, t)) _ffCommit(b, t);   // ★[T1647] 창을 연 사람의 셈이 불을 끄면 쓸기와 같은 꺼짐(방송 포함)
   const S = b._ffS;
   return { lit: S.lumps.length > 0, hrs: S.lumps.length ? +_ffForecastH(b, t).toFixed(2) : 0, s: +b._ffSv.toFixed(3), items: FireFuel.groupBy(S.lumps) };
 }
@@ -12177,7 +12236,7 @@ function doFireFeed(player, id, item) {
   if ((player.inventory[key] || 0) < 1) { send(player.ws, { type: 'notice', text: `넣을 ${ITEM_LABEL_SERVER[key] || key}이(가) 없습니다.` }); return false; }
   const now = _ffNowFn(), t = _ffT(now);
   _ffTouch(b, now);
-  _ffAdvance(b, t);
+  _ffAdvance(b, t); _ffOutIfDry(b, t);   // ★[T1647] 넣기 직전에 이미 다 타 있었으면 꺼짐을 먼저 알린다(그 뒤 붙음이 따라온다)
   consumeItem(player, key, 1);
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
@@ -13845,8 +13904,10 @@ function gatherResource(player, best) {
     wearEquipment(player, 'tool', 1);
   }
   const _hp0 = best.hp;   // ★[T1126] 친 앞 hp — 깎인 점 수만큼 그 자리에서 돌(바위만 · 끔 = 0)
+  const _t1616T = _t1616Is(best);   // ★[T1616] 켬 = 나무 · 묘목은 hp 점이 아니라 단면 몫(끔 = 늘 거짓 · 아래 종전 줄 그대로)
   if (T1146_ROCK && best.type === 'rock') dmg = _t1146Cut(best, dmg);   // ★[T1146] 바위 — 한 타 kg(배수 × 금 간 돌 한 타 kg)을 바위에 쌓아 돌 한 개 kg 이 찬 만큼만 hp 점(0 이면 이 타는 깎기만)
   best.hp -= dmg;
+  if (_t1616T) _t1616PlayerHit(player, best, eqInst);   // ★[T1616] 켬 = 위 줄이 깎은 hp 를 단면 몫의 화면 hp 로 덮는다(나무 · 묘목만 — 끔 = 무동작)
   // 장착 도구 내구도 -1
   if (eqInst) { if (T1146_STONE_RULE) _t1186WearHit(player, eqInst, best, _hp0); else consumeEquippedDurability(player, 1); }   // ★[T1186 ㉠] 켬 = 깎은 · 벤 kg 만큼(끔 = 종전 한 타 1)
   const _t1126Y = _t1126HitYield(best, _hp0);   // ★[T1126] 정본 하나(NPC 직접 채집과 같은 문)
@@ -13873,7 +13934,8 @@ function gatherResource(player, best) {
     savePlayer(player);
   } else {
     if (best.hp !== _hp0) {   // ★[T1146] hp 가 그대로인 타(바위를 깎기만 한 타)는 저장 · 방송 0 — 끔이면 늘 참(한 타는 늘 1 점 이상 깎는다 · 종전 차례 그대로)
-      if (best.dbId) db.updateResourceHp(best.dbId, best.hp);
+      if (_t1616T) { /* ★[T1616] 깎은 몫은 `fell_cut` 에 적었다 — 저장 hp 는 온전한 채(끔이 다시 뜨면 온전한 나무) */ }
+      else if (best.dbId) db.updateResourceHp(best.dbId, best.hp);
       else _t978Note(best);   // ★[T978] 시드 개체(행 없음)는 남은 hp 장부로
       broadcast({ type: 'resource_update', id: best.id, hp: best.hp });
     }
@@ -18772,6 +18834,7 @@ function __testBind() {
     T998_NPC_WILD_SYNC,   // ★[T998] 랩 동기 하네스(`test-npc-wild-sync` · 내보내기만)
     T1009_WILD_DOOR,   // ★[T1009] 야생 그림자 문 하네스(`test-wild-door` · 내보내기만)
     T1032_NPC_KILL, T1025_EV_CORPSE,   // ★[T1032] 같은 하네스가 판을 읽는다(내보내기만)
+    T1616_FELL_WORK, FellWork, fellCut, lootOfResource, _t1616S, _t1616CutOf, _t1616Apply,   // ★[T1616] 벌목 식 하네스(`test-t1616-fell-work` · 내보내기만)
     T1065_TOOL_GATE, _t1065Gate, t1065Stat: _t1065Stat, PLAYER_ATTACK_DAMAGE, arrows,   // ★[T1065] 도구 문 하네스(`test-t1065-tool-gate` · 내보내기만)
     T1120_NEXT_TOOL, _t1120Cfg, tryHutStart,   // ★[T1120] 다음 막힘 하네스(`test-t1120-next-tool` — 거절 알림 `need` · welcome 표 · 움집 터파기 문 · 내보내기만)
     GATHER_RANGE, T1126_ROCK_YIELD, T1126_ROCK_HP0, _t1126Rho, _t1126RockStones, _t1126HitYield, _t1126Give, t1126Stat: () => Object.assign({}, _t1126Stat),   // ★[T1126] 바위 하나에서 돌 여러 개 하네스(`test-t1126-rock-yield` — 내보내기만)
