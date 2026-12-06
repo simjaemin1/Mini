@@ -207,7 +207,7 @@ const redIds = (R) => R.filter((r) => !r.ok).map((r) => r.id).sort();
     const Z = rd('server/zone.js');
     const reads = Z.split('process.env.T1424_DEER_SHEET').length - 1;
     ok(reads === 1 && Z.includes("...(process.env.T1424_DEER_SHEET === '0' ? {} : { deerSheet: true })"), "⑥ 읽는 자리 하나 · '0' 만 끔(켬 기본 · T1631) · 끄면 칸이 없다(welcome 바이트 동일)", `${reads}곳`);
-    ok(/function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)\); \}/.test(S40), '⑥ 클라 — 사슴 손잡이는 `modelSpriteOn` 한 곳(산 몸 · 그림자 · 주검이 다 그 문을 지난다)');
+    ok(/function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)(?: \|\| \(uiCfg\.\w+Sheet && type === '\w+'\))*\); \}/.test(S40), '⑥ 클라 — 사슴 손잡이는 `modelSpriteOn` 한 곳(산 몸 · 그림자 · 주검이 다 그 문을 지난다)');
     const G = require(path.join(ROOT, 'server', 'gimg-map.js')), map = G.build().map;
     const bad = Object.keys(SHEETS).filter((k) => !new RegExp('^/assets/animals/deer/' + k + '\\.webp\\?v=[0-9a-f]{10}$').test(map['/assets/animals/deer/' + k + '.png'] || ''));
     ok(bad.length === 0 && /\?v=[0-9a-f]{10}$/.test(map['/assets/animals/deer/deer_meta.json'] || ''), '⑥ 그림 문 — 사슴 시트 여섯이 webp 쌍둥이 주소 + 내용 해시로 · 메타도 해시 주소', bad.join(' '));

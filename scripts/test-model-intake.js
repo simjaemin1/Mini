@@ -382,7 +382,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
   {
     const RL = rd('public/client/34-m-renderloop.js');
     ok(/if \(!\(modelSpriteOn\(item\.co\.mobType\) && drawModelCorpse\(s\.x, s\.y, item\.co\)\)\) \{[^\n]*\n\s+ctx\.font = '24px sans-serif';\n\s+ctx\.textAlign = 'center';\n\s+ctx\.textBaseline = 'middle';\n\s+ctx\.fillText\('×', s\.x, s\.y\);\n\s+\}/.test(RL)
-      && /function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)\); \}/.test(S40),
+      && /function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)(?: \|\| \(uiCfg\.\w+Sheet && type === '\w+'\))*\); \}/.test(S40),
       "[T1210 · T1237] 주검 자리 — 손잡이 둘(T1194 미리보기 · 고라니 `waterDeer` — `modelSpriteOn` 한 곳)이 꺼지면(또는 시트가 없으면) '×' 그 줄 그대로 · 켜고 쓰러짐이 있으면 그림");
   }
 

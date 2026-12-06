@@ -18617,6 +18617,47 @@
     "spawnSync node"
    ]
   },
+  "test-t1631-beasts.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 1,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1638-npc-cap-parse.js": {
    "cls0": "나",
    "why0": "child_process",
