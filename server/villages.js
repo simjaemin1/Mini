@@ -212,7 +212,18 @@ const _T862_SIDE = new Set(['_t728BaseOre', '_t728Game', '_t728HuntWk', '_t728Lt
 function _t862Drop(o, k) { if (T862_ECON_FAST) o[k] = undefined; else delete o[k]; }
 //   `in` 문(부팅 복원) — 켬이면 `undefined` 칸 = 지운 칸(저장 줄은 JSON 이라 실린 칸이 `undefined` 일 수 없다 ⇒ 끔의 `k in o` 와 같은 답 · 두 번 불러도 같다)
 function _t862Has(o, k) { return (k in o) && !(T862_ECON_FAST && o[k] === undefined); }
-const NPC_CAP_PER_VILLAGE = process.env.VILLAGE_NPC_CAP ? Math.max(1, parseInt(process.env.VILLAGE_NPC_CAP, 10) || 40) : Infinity;
+//   ★[T1638] 글자 `Infinity` · `inf`(대소문자 무관)는 **무제한**으로 읽는다 — 레포의 대본 · 계측 · 기준선 팔(`--war inf` · `--bodies all`)이 "몸 무제한 · 운영 기본"이라는 뜻으로
+//   `VILLAGE_NPC_CAP=Infinity` 를 써 왔는데 종전 `parseInt('Infinity')` 는 NaN → 기본 40 으로 조용히 떨어졌다(S13 T1588). 수는 종전대로(`parseInt` · 1 이상) ·
+//   그 밖의 글자는 부팅 때 stderr 한 줄 경고 + 종전대로 40(조용히 떨어지지 않게) · 미설정/빈 글자 = 무제한 그대로(라이브 동작 불변).
+function parseNpcCap(raw, warn) {
+  if (!raw) return Infinity;
+  const t = String(raw).trim();
+  if (/^(infinity|inf)$/i.test(t)) return Infinity;
+  const n = parseInt(t, 10);
+  if (Number.isNaN(n)) { (warn || ((m) => process.stderr.write(m + '\n')))(`[villages] VILLAGE_NPC_CAP=${JSON.stringify(String(raw))} 은 수도 Infinity/inf 도 아니다 — 종전대로 40 으로 읽는다(T1638)`); return 40; }
+  return Math.max(1, n || 40);
+}
+const NPC_CAP_PER_VILLAGE = parseNpcCap(process.env.VILLAGE_NPC_CAP);
 // ★[T1041 ⓑ 2026-11-02 · 손잡이 `T1041_WAR_BODY`(T1183 켬 기본 · 되돌림 `=0`)] **전쟁에 든 마을만 몸 무제한.**
 //   판 자는 `VILLAGE_NPC_CAP=1`(가시 몸 하나)이라 군대가 몸 하나 대 하나다(T1031). 몸∞ 판은 평시 몸까지 다 굴려 1시간을 넘긴다.
 //   켜면 war-core 의 진행 전쟁(`WARS` — 행군 · 주둔 · 교전 · 귀환)에 공 · 방으로 든 마을만 상한을 풀고(econ 인구까지) 그날 한 번에 채운다.
@@ -26056,7 +26067,8 @@ function __rumorProbe() {
     rumor: Object.assign({}, L.rumorStats) };
 }
 
-module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
+module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 읽기(하네스 문)
+  T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
