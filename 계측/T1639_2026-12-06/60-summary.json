@@ -1,0 +1,14 @@
+{
+  "days": 60,
+  "actualChildCap": "unset (Infinity)",
+  "cellsPerArm": 3060,
+  "countErrors": {
+    "warm": [],
+    "cold": []
+  },
+  "allRawSideDifferences": [],
+  "economicDifferentDays": [],
+  "postRestartRawSideDifferences": [],
+  "postRestartEconomicDifferentDays": [],
+  "endRunHashSame": true
+}

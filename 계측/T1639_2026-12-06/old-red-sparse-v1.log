@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = a198162a8 · 제품(server sim public lab) = 5e5a9fa5e · 시한 60초
+빨강(크래시) △ | test-t1639-dry-cells.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '/tmp/ocr.Zm8nnz/w/scripts/test-t1639-dry-cells.js'
+# 합: 빨강 0 · 크래시 1 · 초록 0 · 모름 0 · 제품 무관 0

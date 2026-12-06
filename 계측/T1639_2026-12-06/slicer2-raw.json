@@ -1,0 +1,226 @@
+{
+  "archive": "slicer2-raw.tar.zst",
+  "verifiedEveryFile": true,
+  "files": {
+    "slicer-aa-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-aa-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "8f322671795fb87763aac37ff41ff395efe420f2784c3bcc0402576075ff5311"
+    },
+    "slicer-aa-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-aa-econ.jsonl": {
+      "bytes": 306,
+      "sha256": "dd801b605c443f2f7d168983207c06d5c07522440fb39189fbf218c958061225"
+    },
+    "slicer-aa-z.db": {
+      "bytes": 26890240,
+      "sha256": "ecea6cce902114cb6db8df7f8257a6ba701b80bf06a0e12c9552565d52c1866a"
+    },
+    "slicer-aa-z.db-shm": {
+      "bytes": 32768,
+      "sha256": "0ca2433ba1056a0398ef5ac6337b88f06c0c42b6e2c0448c8f4f8ec5fd195ee2"
+    },
+    "slicer-aa-z.db-wal": {
+      "bytes": 79054592,
+      "sha256": "51b97790c80761fa30426fb29c4fdcba427c5253fc5e7aa502328a86a9388d65"
+    },
+    "slicer-base-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-base-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "8f322671795fb87763aac37ff41ff395efe420f2784c3bcc0402576075ff5311"
+    },
+    "slicer-base-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-base-econ.jsonl": {
+      "bytes": 306,
+      "sha256": "dd801b605c443f2f7d168983207c06d5c07522440fb39189fbf218c958061225"
+    },
+    "slicer-base-z.db": {
+      "bytes": 27103232,
+      "sha256": "f483552ad9af39ac9b5aee6579cc7c041da90434c7f6a49d03c1cd039bd7dc08"
+    },
+    "slicer-base-z.db-shm": {
+      "bytes": 32768,
+      "sha256": "3b9642c741397cd0eba2310cdd24dd0e75bb94e1d972e11689e8dbdbbdce62aa"
+    },
+    "slicer-base-z.db-wal": {
+      "bytes": 164062552,
+      "sha256": "536e31c69c6f77ff8c69b9bd28a64f7221de2667b07429acdf5a66f05ce836f9"
+    },
+    "slicer-base2-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-base2-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "8f322671795fb87763aac37ff41ff395efe420f2784c3bcc0402576075ff5311"
+    },
+    "slicer-base2-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-base2-econ.jsonl": {
+      "bytes": 306,
+      "sha256": "dd801b605c443f2f7d168983207c06d5c07522440fb39189fbf218c958061225"
+    },
+    "slicer-base2-z.db": {
+      "bytes": 27095040,
+      "sha256": "d134a2e89afda0ca3ca8fa19d899969f7180c3e7f101df13eda1169cb6363db6"
+    },
+    "slicer-base2-z.db-shm": {
+      "bytes": 32768,
+      "sha256": "3ac337a44540aa3062c1277c1a938a202761b5e430fe545d7018926457760590"
+    },
+    "slicer-base2-z.db-wal": {
+      "bytes": 196239752,
+      "sha256": "c44b30440322fad943bfdfa391dc424da5dce64225c1734d622b79ddf2870442"
+    },
+    "slicer-day0-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-day0-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "8f322671795fb87763aac37ff41ff395efe420f2784c3bcc0402576075ff5311"
+    },
+    "slicer-day0-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-day0-econ.jsonl": {
+      "bytes": 306,
+      "sha256": "dd801b605c443f2f7d168983207c06d5c07522440fb39189fbf218c958061225"
+    },
+    "slicer-day0-z.db": {
+      "bytes": 27303936,
+      "sha256": "32be0cb6393dd6bdb4d1694b959984a6449302c4b949648e17188ebc49b8a6b1"
+    },
+    "slicer-day0-z.db-shm": {
+      "bytes": 32768,
+      "sha256": "0fa447223d20d2d482cf9f75d1050277d544d4ea90b0cdba5966a66832c69d8a"
+    },
+    "slicer-day0-z.db-wal": {
+      "bytes": 79054592,
+      "sha256": "f45b550fbb1a3e8c2863b3b4c07e451109eb074430d8153e474b568553e7d367"
+    },
+    "slicer-head-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-head-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "8f322671795fb87763aac37ff41ff395efe420f2784c3bcc0402576075ff5311"
+    },
+    "slicer-head-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-head-econ.jsonl": {
+      "bytes": 306,
+      "sha256": "dd801b605c443f2f7d168983207c06d5c07522440fb39189fbf218c958061225"
+    },
+    "slicer-head-z.db": {
+      "bytes": 27451392,
+      "sha256": "3c372232cba67617538c7ce3c9591404b5c831101f98267cff92ba7baf8d9fe3"
+    },
+    "slicer-head-z.db-shm": {
+      "bytes": 32768,
+      "sha256": "a2f7ad41bd52ab8390defdaea8f888f1a2877478b9b085f664b52c740a9e95df"
+    },
+    "slicer-head-z.db-wal": {
+      "bytes": 79054592,
+      "sha256": "163346bf4d5028b588bf3cf3f2668f9eb93ec600eec283c2ad3ccca11e53329d"
+    },
+    "slicer-life0-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-life0-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "8f322671795fb87763aac37ff41ff395efe420f2784c3bcc0402576075ff5311"
+    },
+    "slicer-life0-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-life0-econ.jsonl": {
+      "bytes": 306,
+      "sha256": "dd801b605c443f2f7d168983207c06d5c07522440fb39189fbf218c958061225"
+    },
+    "slicer-life0-z.db": {
+      "bytes": 27357184,
+      "sha256": "b2d94cd36fbde117b428f0c517b60f98004b228c40a5d4f34babe55ce546fdcc"
+    },
+    "slicer-life0-z.db-shm": {
+      "bytes": 32768,
+      "sha256": "c483dd1c6312fc3a08f7150b13fe186304dacb0197d34542d893331eca260af2"
+    },
+    "slicer-life0-z.db-wal": {
+      "bytes": 79054592,
+      "sha256": "b470ecafaaa029c6d26a8db08517b4eaf1c10414e7ec26e2a1c01a68f64e34da"
+    },
+    "slicer-seed-central.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-seed-central.db-shm": {
+      "bytes": 32768,
+      "sha256": "f54bde23e97f4e78144842b37fab8847bbc4f6b4659d507ac4b0825d2992a000"
+    },
+    "slicer-seed-central.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-seed-zone.db": {
+      "bytes": 20381696,
+      "sha256": "9382c0e5a57aaac0e7156e0617c3e9ed8f2a3ac58c90a1a03703997b46e162c2"
+    },
+    "slicer-seed-zone.db-shm": {
+      "bytes": 32768,
+      "sha256": "9ac7a5de92f14610884fce985aa9c061fa69346d9f7d079e3a6451ae14bda71a"
+    },
+    "slicer-seed-zone.db-wal": {
+      "bytes": 79054592,
+      "sha256": "96d9bfa88e9ab5ef4c9afd8d351a90bb79d291558948f7eeb4c1d0feed76e53c"
+    },
+    "slicer-seed0-c.db": {
+      "bytes": 4096,
+      "sha256": "97e8d54f8a7255106f66cf1b213c4a4d7b558d21310b1c2bfedc3d0d526dddda"
+    },
+    "slicer-seed0-c.db-shm": {
+      "bytes": 32768,
+      "sha256": "f54bde23e97f4e78144842b37fab8847bbc4f6b4659d507ac4b0825d2992a000"
+    },
+    "slicer-seed0-c.db-wal": {
+      "bytes": 177192,
+      "sha256": "1c881788cbbbecf22ae8d5a24bd1d26504f4cb7ee79cf5a871649a91299b993e"
+    },
+    "slicer-seed0-z.db": {
+      "bytes": 20381696,
+      "sha256": "9382c0e5a57aaac0e7156e0617c3e9ed8f2a3ac58c90a1a03703997b46e162c2"
+    },
+    "slicer-seed0-z.db-shm": {
+      "bytes": 163840,
+      "sha256": "2d9c2b87dc386f841222a785b691e8f9e1c875e4e8e9e1245ebf0204363c0294"
+    },
+    "slicer-seed0-z.db-wal": {
+      "bytes": 79054592,
+      "sha256": "96d9bfa88e9ab5ef4c9afd8d351a90bb79d291558948f7eeb4c1d0feed76e53c"
+    }
+  },
+  "workspaceFullArchive": "/workspace/scratch/t1639/perf-full/slicer2-raw.tar.zst",
+  "archiveSHA256": "f62ae288d17f85e0d34ac8beb28937cd38ed94e78ce5fe8b9543cba64fc0b2a8",
+  "branchEvidence": "slicer2-villages.json.gz",
+  "note": "Full raw archive retained unchanged in workspace; branch contains all village state used by mass comparisons plus original logs and per-file hashes."
+}

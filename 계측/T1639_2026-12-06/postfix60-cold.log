@@ -1,0 +1,4 @@
+=== T1308 이어 도는 판 — cold · 시드 1020 · 60날 · 마디 끊는 날 32 · 가상 시계 켬 · /workspace/scratch/t1639/postfix60-cold · 체크포인트 날 0 ===
+  ✓ 마디 0 → 32 · 234초
+  ✓ 마디 32 → 60 · 217초
+  끝 — 판 JSON /workspace/scratch/t1639/postfix60-cold/cold-1020.json · 묶은 관찰 json.counts.json · json.sbc.json · json.t740.json

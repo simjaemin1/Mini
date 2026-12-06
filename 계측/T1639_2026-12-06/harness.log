@@ -1,0 +1,5 @@
+✓ duplicate persisted cells and late native completion count distinct coordinates immediately
+✓ 미끼 native — 바꾼 자리 1곳, intended assertion red
+✓ 미끼 count — 바꾼 자리 1곳, intended assertion red
+(node:1317) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

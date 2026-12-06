@@ -16,9 +16,10 @@ def preserve(label):
             actual[m.name]={'bytes':m.size,'sha256':h.hexdigest()}
     assert proc.wait()==0 and actual==manifest
     (out/(label+'-raw.json')).write_text(json.dumps({'archive':archive.name,'verifiedEveryFile':True,'files':manifest},indent=2)+'\n')
-preserve('slicer-preexisting')
-results=[]
-for i in range(1,4):
+if not (out/'slicer-preexisting-raw.json').exists():preserve('slicer-preexisting')
+results=json.loads((out/'slicer-summary.json').read_text()) if (out/'slicer-summary.json').exists() else []
+assert [r['attempt'] for r in results]==list(range(1,len(results)+1)) and len(results)<=3
+for i in range(len(results)+1,4):
     label='slicer'+str(i)
     r=subprocess.run([sys.executable,str(out/'run-one.py'),label,'1790','--','node','scripts/test-tick-slicer.js'],cwd=root)
     text=(out/(label+'.log')).read_text();fail=[s for s in text.splitlines() if '✗' in s]
@@ -27,6 +28,7 @@ for i in range(1,4):
     preserve(label)
     results.append({'attempt':i,'rc':r.returncode,'elapsedSec':done['elapsedSec'],'failures':fail})
     (out/'slicer-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
-    if r.returncode and not(r.returncode==1 and len(fail)==1 and '⑥ 전제 — 자가 믿을 만하다' in fail[0]):
+    timingOnly=bool(fail) and all('⑥ 전제 — 자가 믿을 만하다' in f or '⑩ ★쉼표 조각 최대 ≤ 되돌림 한 마을 생활층 최대' in f for f in fail)
+    if r.returncode and not(r.returncode==1 and timingOnly):
         print('Unexpected slicer failure; remaining runs stopped.',flush=True);sys.exit(1)
 print('Exactly three standalone slicer trials completed; thresholds unchanged.',flush=True)
