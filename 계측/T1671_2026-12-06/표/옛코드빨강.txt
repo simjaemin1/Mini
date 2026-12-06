@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = dd0a5f2a2 · 제품(server sim public lab) = 75712fd59 · 시한 600초
+빨강 ○ | test-t1671-ledger-flow.js | RC=1 · ✓ 4 · ✗ 7 |   ✗ ① 켬(`T1619` 켬 + `T1671_LEDGER_FLOW=1`) = 손잡이 켬 · 장부 섬  ← {"knob":"undef","ledger":true,"err":null}
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
