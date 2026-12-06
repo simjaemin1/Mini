@@ -16796,6 +16796,10 @@ function t1665Regrow(v, N0) {
 //     · 벨 때는 가장 가까운 서 있는 그루 = 가장 먼저 돌아온 어린나무부터(벤 날이 가장 이른 무리 · 종 가로질러) — 어린나무 한 그루 kg = 서버 묘목 무게
 //       `fell-work.massKg(0.45 r, 'sapling')`(반경 0.45 배 = chunk.js 어린나무 `entity.r *= 0.45` · 같은 r 띠 평균 — T1617 큰 나무 Em 과 같은 셈) · 다 베면 큰 나무(Em).
 //   하루 kg 식(H(d) · 분/kg)은 그대로다(어린나무는 kg 이 적어 같은 kg 에 그루가 더 든다).
+// ★★[T1741 2026-12-07 · S1 T1739 회부 ① → PM "판정 재료용 팔"] 손잡이 `T1741_CUT_MATURE`(끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트) —
+//   `t1672Cut` 이 큰 나무(무리 장부의 다 자란 그루 = S0 − 그루터기 − 어린나무)를 먼저 베고, 큰 나무가 없을 때만 어린나무를 벤다.
+//   다른 줄(하루 몫 `per` · 벰 상한 · 값)은 안 건드린다 — 품으로는 가까운 어린나무가 싸다(T1739) · 이 팔은 숲 몫이 어디 서나 보는 재료다.
+const T1741_CUT_MATURE = (typeof process !== 'undefined' && process.env && process.env.T1741_CUT_MATURE === '1');
 const T1672 = { SAP_R: 0.45 };   // chunk.js 어린나무 반경 배수(`entity.r *= 0.45` — 그 파일이 내보내지 않는 글자 · 하네스가 원본 글자와 같은지 본다)
 let _t1672C;
 function _t1672Chunk() { if (_t1672C === undefined) { try { _t1672C = require('../server/chunk'); if (!(_t1672C && _t1672C.REGROW && typeof _t1672C.regrowStageOf === 'function')) _t1672C = null; } catch (e) { _t1672C = null; } } return _t1672C; }
@@ -16904,7 +16908,8 @@ function t1672Advance(v, day) {
 function t1672Cut(v, day, kg) {
   const L = t1672Advance(v, day), T = t1617Trees(), Es = t1672SapKg();
   if (!L || !(Es > 0)) return null;
-  let left = Math.max(0, kg || 0), ns = 0;
+  let left = Math.max(0, kg || 0), ns = 0, nm = 0;
+  if (T1741_CUT_MATURE) { nm = Math.min(Math.max(0, L.S0 - L.stump - L.sap), left / T.Em); left -= nm * T.Em; }   // ★[T1741] 켬 = 큰 나무(다 자란 그루) 먼저 · 다 베면 아래 어린나무(끔 = nm 0 · 종전 바이트)
   while (left > 1e-12 && L.sap > 1e-12) {
     let best = null;
     for (const s of L.keys) { const Q = L.q[s]; if (Q.ai < Q.sa.length && (!best || Q.sa[Q.ai][0] < best.sa[best.ai][0])) best = Q; }
@@ -16913,7 +16918,7 @@ function t1672Cut(v, day, kg) {
     c[1] -= take; L.sap -= take; ns += take; left -= take * Es;
     if (c[1] <= 1e-12) { L.sap -= c[1]; c[1] = 0; best.ai++; }
   }
-  const trees = ns + left / T.Em;
+  const trees = nm + ns + left / T.Em;
   if (trees > 0) { for (const s of L.keys) L.q[s].st.push([day, trees * L.sh[s]]); L.stump += trees; }
   return trees;
 }
@@ -22442,7 +22447,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
-  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay,   // ★[T1672] 종 시계 × k 무리 장부
+  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
