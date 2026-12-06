@@ -6490,12 +6490,42 @@ function _t775Put(body, p, path, at) {
 const T1034_KEEP = process.env.T1034_CARAVAN_KEEP !== '0';
 const _t1034Stat = { mark: 0, flush: 0, skipClose: 0, waitQ: 0, waitW: 0, clock: 0, packed: 0, held: 0, applied: 0, miss: 0, err: 0, ms: 0, maxMs: 0, by: {} };
 let _t1034Dirty = false;
+// ★★[T1775 2026-12-06 · T1773 회부 ⓐ · PM 12-06] **한 덩이 저장 문** `_t1775SaveNow(vils, why)` — 하루 안에 마을 칸(곳간 · 금고 · 짐 레코드)을 바꾼 일이 준 마을 행들 + 메타 행을
+//   **한 트랜잭션**(`saveVillagesAndMeta` — T728 종료 저장과 같은 BEGIN IMMEDIATE … COMMIT)으로 지금 적는다. 왜: 마을 행은 마감 뒤에만 · 메타 행(캐러밴 장부)은 하루 안에도(T1034) 적혀서,
+//   하루 안 정산 뒤 메타 행만 먼저 나가고 마감 전에 다시 뜨면 짐이 사라지고 둘로 는다(보고/T1773 §1). 같은 날 규약(`_t728Restore` — 메타 날 = 세계 날)은 하루 안 저장을 그대로 받는다(날 꼬리표 = 지금 econ 날 · 새 DB 칸 0).
+//   마감(`tickJobs`) · 현지 자정 창(`_t731`) · 저장 큐가 도는 동안 · 준비 전이면 표만 세우고(`_t1775Pend`) 그 뒤 첫 틱 꼬리(`t1034Flush` 머리)에서 한 덩이로 —
+//   그사이 메타 행만 나가는 길(`_t728SaveMeta` — T1034 꼬리 · 큐가 빈 순간)은 표가 있으면 이 문으로 돌린다(메타만 먼저 나가면 같은 고장). 전쟁 한 덩이 저장(T1517)이 서는 판은 그 저장이 마을 행 전부를 싣는다.
+//   ★부르는 곳 0(이 카드는 문만 — 하네스 `test-t1775-save-now` 만 부른다) ⇒ 표가 늘 비어 종전 바이트.
+const _t1775Pend = new Set();
+const _t1775Stat = { calls: 0, now: 0, held: 0, flush: 0, rows: 0, war: 0, err: 0 };
+function _t1775Hold() { return !!(state.tickJobs || state._t731 || (state.saveQueue && state.saveQueue.length) || !state.ready); }
+function _t1775SaveNow(vils, why) {
+  _t1775Stat.calls++;
+  for (const v of (vils || [])) if (v && v.econ && Number.isFinite(v.dbId)) _t1775Pend.add(v);
+  if (!T728_KEEP || !state.db || !state.db.saveVillagesAndMeta || !state.world) return 0;
+  if (_t1775Hold()) { _t1775Stat.held++; return 'held'; }
+  return _t1775Flush(why) ? 'now' : 0;
+}
+function _t1775Flush(why) {   // 표가 있고 미룰 때가 아니면 한 덩이로 적는다(참 = 적었다 · 메타 행도 같이 나갔다)
+  if (!_t1775Pend.size || _t1775Hold() || !state.db || !state.db.saveVillagesAndMeta || !state.world || state._t1340Done) return false;
+  if (_warSnapNeedsAtomic()) { if (!_warSnapRequest()) return false; _t1775Stat.war++; }   // T1517 한 덩이 저장이 마을 행 전부 + 메타
+  else {
+    const day = state.world.day | 0, rows = [];
+    for (const v of _t1775Pend) rows.push({ id: v.dbId, econ: serializeEcon(v.econ), pop: v.econ.npcs.length, day });
+    try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); } catch (e) { _t1775Stat.err++; console.error(`[${state.zoneId}] 🏘️ [T1775] 한 덩이 저장 실패(표는 남긴다):`, e.message); return false; }
+    _t728Stat.metaSaves++; _t1775Stat.rows += rows.length;
+  }
+  _t1775Pend.clear(); _t1775Stat.flush++; if (why !== 'meta') _t1775Stat.now++;
+  if (T1034_KEEP) _t1034Dirty = false;
+  return true;
+}
 function _t1034Mark(why) {
   if (!T1034_KEEP) return;
   _t1034Dirty = true; _t1034Stat.mark++; _t1034Stat.by[why] = (_t1034Stat.by[why] | 0) + 1;
 }
 // 틱 꼬리(zone.js · T1005 줄 옆) — 표가 있으면 메타 행 한 줄(마감 중이면 미룬다 — 마감 끝 저장이 같은 칸을 쓴다).
 function t1034Flush() {
+  if (_t1775Pend.size) { if (_t1775Flush('tail')) return 1; if (_t1775Hold()) return 0; }   // ★[T1775] 미뤄 둔 한 덩이(표 0 = 무동작)
   if (!T1034_KEEP || !_t1034Dirty || !T728_KEEP) return 0;
   if (state.tickJobs) { _t1034Stat.skipClose++; return 0; }
   //   마감 뒤 마을 행이 아직 덜 적혔다(저장 큐) — 지금 메타 행을 쓰면 메타 날(N+1) ≠ 마을 행 날(N) 이 되어 부팅이 캐러밴 되돌림을 통째로 건너뛴다(T728 같은 날 규약).
@@ -25957,6 +25987,7 @@ function _t728Meta(checkpoint) {
 const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] };
 function _t728SaveMeta() {
   if (!state.db || !state.db.upsertWorldMeta || !state.world || state._t1340Done) return;
+  if (_t1775Pend.size) { _t1775Flush('meta'); return; }   // ★[T1775] 표가 있으면 메타 행만 먼저 나가지 않는다 — 한 덩이로(지금 못 적으면 뒤 꼬리에서 · 표 0 = 무동작)
   if (_warSnapNeedsAtomic()) { if (!_warSnapRequest()) return; }
   else state.db.upsertWorldMeta(state.zoneId, _t728Meta(), state.world.day | 0); _t728Stat.metaSaves++;
   if (T1034_KEEP) _t1034Dirty = false;   // ★[T1034] 같은 줄이 몸 칸도 실었다
@@ -26202,6 +26233,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t983Save, t983On: () => T983_GRANARY_SAVE,   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
+  __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
   t1025On: () => T1025_EV_CORPSE, t1025Pending, noteVillageBuilt, noteStarved,   // ★[T1025] 사건 대기 줄 곁 칸 · 사체 장부 미룸(zone.js) · 탐침(`t1005-vil-kill-probe ev`)이 줄을 읽고 완공 · 굶음 줄을 세운다(행동 대신 · 관측 손)
   t728Shutdown, t728On: () => T728_KEEP, t728Stat: () => _t728Stat, t728CalNext,   // ★[T728] 재기동 영속(종료 저장 문 · 손잡이 · 계측)
