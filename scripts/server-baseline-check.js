@@ -214,7 +214,7 @@ async function runSet(dir, dumpDay) {
     let run = null, fp = null; try { run = JSON.parse(fs.readFileSync(f, 'utf8')); fp = JSON.parse(fs.readFileSync(f + '.sbc.json', 'utf8')); } catch (e) {}
     if (!run || !fp) { out[s] = null; continue; }
     //   ★[T1315 ⑤] 판 JSON 지문 = `lib-run-hash`(세는 자 `bodyExit` · `warCorpse` 는 지문 밖 — 꼬리표만 고쳐도 기준선을 다시 굽지 않는다)
-    out[s] = { eight: run.eight, dissolved: run.dissolved, empty: run.empty, runHash: RH.runHashOf(run), names: fp.names, days: fp.days, dump: fp.dump, war: fp.war || null };
+    out[s] = { eight: run.eight, dissolved: run.dissolved, empty: run.empty, capSeen: run.env ? run.env.VILLAGE_NPC_CAP : undefined, maxBodies: run.env ? run.env.maxBodiesPerVil : undefined, runHash: RH.runHashOf(run), names: fp.names, days: fp.days, dump: fp.dump, war: fp.war || null };
     if (SIDE) { try { out[s].side = sideCondense(JSON.parse(fs.readFileSync(f + '.t740.json', 'utf8'))); } catch (e) { out[s].side = null; } }
     //   ★[T754] 판 DB(+WAL · 400 날 판 하나 1~2 GB)는 지문을 다 읽은 뒤 지운다(가상 시계 · 마을 칸 판만 — 종전 판은 종전 그대로)
     if (SIDE) for (const x of fs.readdirSync(dir)) if (/^sbc-\d+\.db(-wal|-shm)?$/.test(x)) { try { fs.unlinkSync(path.join(dir, x)); } catch (e) {} }
@@ -227,6 +227,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sbc-'));
 if (process.env.SBC_TMP_OWN === '1') require('./lib-tmp').own(tmp);   // ★[T1400] 하네스가 부른 판은 끝에 판 폴더를 지운다(사람이 돌린 판은 종전대로 남긴다 — 「판 /tmp/sbc-…」)
 console.log(`\n=== 서버 판 기준선 ${MAKE ? '만들기' : '견주기'} — ${SEEDS.map((x) => `${x}:${DAYS_OF[x]}일`).join(' · ')} · 집 행위 ${HOUSE ? '켬(--house)' : '끔'}${BODY_DAY ? ' · 운영 하루 24분(--body-day)' : ''}${WAR ? ` · 전쟁 팔(--war ${WAR} · ${JSON.stringify(WAR_COND[WAR])})` : ''}${VCLOCK ? ' · 가상 시계' : ''} · 동시 ${PAR} · 교역로 캐시 ${ROUTE_CACHE || '끔'} · 판 ${tmp} ===`);
 const R = await runSet(tmp);
+for (const s of SEEDS) { const o = R.out[s]; if (o && o.capSeen !== undefined) console.log(`  존이 본 몸 상한: 시드 ${s} — ${o.capSeen == null ? '무제한(Infinity · 아이 env 에 없음)' : o.capSeen} · 마을 최대 몸 ${o.maxBodies != null ? o.maxBodies : '?'}`); }   // ★[T1667] 판 요약 첫 줄(값 무변 · 읽기만 — 기준선 칸에는 안 들어간다)
 console.log(`  판 모두 ${R.sec}초`);
 if (MAKE) {
   const seeds = {};
