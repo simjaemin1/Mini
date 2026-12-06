@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @bait 1
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // === scripts/test-t1742-crop-rot.js — T1742: 밭 작물은 쌓인 양으로 더 빨리 안 썩는다(`T1742_CROP_ROT` · economy-sim-v2 `tickDecay`) ===
 //  ① 켬 — 콩 곳간이 과잉 문턱(목표 × xm)의 열 배여도 하루 율 = 기본 율(0.001) · 보리는 기본 율 × 옹기 몫(진흙 충족 → 0.7)
@@ -6,13 +7,18 @@
 //  ③ 켬 — 작물 아닌 품목(food · fish · meat · wood · hide)은 끔과 같은 값(가속 그대로)
 //  ④ 끔 — 콩은 가속을 받는다(율 > 기본 · 식 그대로) · 새 작물은 안 썩는다 · 손잡이 값 false
 //  ⑤ 글자 — 손잡이 줄 · 과잉 줄의 켬 갈래 · 번들(economy-engine.browser.js)에도 같은 줄
-//  미끼: `T1742_MUTANT=1` 이면 켬 판에서 과잉 줄을 끔 꼴로 되살린 셈을 쓴다 → ① 이 빨강이어야 한다.
+//  미끼(파일 안): 과잉 줄의 켬 갈래를 뺀 사본(적재 때 글자를 바꿈)을 켬으로 돌리면 ① 콩 율이 기본 율이 아니어야 한다(빨강).
+//  `T1742_MUTANT=1` 은 밖에서 거는 같은 미끼(이 판 전체가 빨강).
 // 실행: node scripts/test-t1742-crop-rot.js
 'use strict';
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const R9 = (x) => +(+x).toFixed(9);
 if (process.argv[2] === '--kid') {
+  if (process.env.T1742_BAIT === '1') {   // 미끼 사본 — economy-sim-v2.js 를 적재할 때 과잉 줄의 켬 갈래를 걷는다(파일은 안 바뀜)
+    const M = require('module'), orig = M._extensions['.js'];
+    M._extensions['.js'] = function (mod, fn) { if (fn.endsWith(path.join('sim', 'economy-sim-v2.js'))) { const t = fs.readFileSync(fn, 'utf8').replace('(_founding || (T1742_CROP_ROT && Object.prototype.hasOwnProperty.call(T1742_CROPS, r))) ? 0', '(_founding) ? 0'); return mod._compile(t, fn); } return orig(mod, fn); };
+  }
   const V2 = require(path.join(ROOT, 'sim', 'economy-sim-v2.js'));
   const N = 10, mk = (st) => ({ name: 'x', npcs: Array.from({ length: N }, () => ({})), storage: Object.assign({}, st), _consEMA: {} });
   const big = { soybean: 5000, barley: 3000, sorghum: 4000, barnyard_millet: 900, adlay: 900, foxtail_millet: 900, azuki: 900, perilla: 900, gourd: 900,
@@ -49,5 +55,8 @@ const L1 = "const T1742_CROP_ROT = (typeof process !== 'undefined' && process.en
 const L2 = '(_founding || (T1742_CROP_ROT && Object.prototype.hasOwnProperty.call(T1742_CROPS, r))) ? 0';
 ok(src.includes(L1) && src.includes(L2), 'economy-sim-v2.js 손잡이 줄 · 과잉 줄 켬 갈래');
 ok(bun.includes(L1) && bun.includes(L2), '번들에도 같은 줄(build-econ-bundle 다시 구움)');
+console.log('⑥ 미끼');
+{ const B = kid({ T1742_CROP_ROT: '1', T1742_BAIT: '1' }); const n = B.a.soybean !== ON.a.soybean ? 1 : 0, red = !(Math.abs(rate(B, 'soybean', 5000) - 0.001) < 1e-12);
+  ok(n === 1 && red, `미끼 — 과잉 줄 켬 갈래를 뺀 사본 → ① 콩 율 빨강(${R9(rate(B, 'soybean', 5000))})`, `바꾼 자리 ${n}`); }
 console.log(bad ? `✗ ${bad} 실패` : '✓ T1742 다 통과');
 process.exit(bad ? 1 : 0);
