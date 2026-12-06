@@ -12166,12 +12166,17 @@ function _ffTouch(b, now) {
     }
     const wasLit = !!(f && f.lit);
     _ffAdvance(b, t); _ffCommit(b, t);
-    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, false); }   // 안 보는 사이 다 탔다(꺼짐을 지금 적는다)
+    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, true); }    // 안 보는 사이 다 탔다(꺼짐을 지금 적는다 · ★[T1647] 방송도 한 길 — `_ffExpire` 와 같은 둘)
     else if (!f || !f.v) _ffSave(b, false);                                       // 옛 꼴을 새 꼴로 적는다
   }
   return b.data.fire;
 }
 function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); }
+// ★[T1647] 꺼짐은 이 한 길로만 난다(쓸기 · 불의 창 셈 · 땔감 넣기 · 안 보는 사이 다 탄 불) — 다 탔고 아직 타는 것으로 적혀 있으면 꺼짐을 적고 · 저장하고 · **방송한다**. 길마다 다른 것은 "언제 부르나" 뿐이다.
+function _ffOutIfDry(b, t) {
+  if (b._ffS.lumps.length || !(b.data.fire && b.data.fire.lit)) return false;
+  _ffExpire(b, t); return true;
+}
 // 5초 쓸기 — 타는 불 전부를 지금까지 태워 다 탄 것은 끈다(꺼짐 저장 · 방송) · 세기 s 를 새로 적어 둔다(몸이 읽는 값)
 function _ffSweep() {
   const now = _ffNowFn(), t = _ffT(now);
@@ -12209,7 +12214,7 @@ function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(
 function _ffView(b, now) {
   if (!_ffTouch(b, now)) return null;
   const t = _ffT(now);
-  _ffAdvance(b, t); _ffCommit(b, t);
+  _ffAdvance(b, t); if (!_ffOutIfDry(b, t)) _ffCommit(b, t);   // ★[T1647] 창을 연 사람의 셈이 불을 끄면 쓸기와 같은 꺼짐(방송 포함)
   const S = b._ffS;
   return { lit: S.lumps.length > 0, hrs: S.lumps.length ? +_ffForecastH(b, t).toFixed(2) : 0, s: +b._ffSv.toFixed(3), items: FireFuel.groupBy(S.lumps) };
 }
@@ -12231,7 +12236,7 @@ function doFireFeed(player, id, item) {
   if ((player.inventory[key] || 0) < 1) { send(player.ws, { type: 'notice', text: `넣을 ${ITEM_LABEL_SERVER[key] || key}이(가) 없습니다.` }); return false; }
   const now = _ffNowFn(), t = _ffT(now);
   _ffTouch(b, now);
-  _ffAdvance(b, t);
+  _ffAdvance(b, t); _ffOutIfDry(b, t);   // ★[T1647] 넣기 직전에 이미 다 타 있었으면 꺼짐을 먼저 알린다(그 뒤 붙음이 따라온다)
   consumeItem(player, key, 1);
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
