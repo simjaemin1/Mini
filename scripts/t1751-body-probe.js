@@ -23,6 +23,11 @@ function dump(why) {
       const eo = {}; if (v.econ) for (const k of Object.keys(v.econ)) { if (k === 'npcs') continue; const e = enc(v.econ[k], 0); if (e !== undefined) eo[k] = e; }
       const so = {}; for (const k of Object.keys(v)) { if (k === 'econ' || k === 'npcPids') continue; const e = enc(v[k], 1); if (e !== undefined) so[k] = e; }
       out.vils[v.dbId] = { pop: v.pop, econN: v.econ && v.econ.npcs ? v.econ.npcs.length : null, bodies, econ: eo, sv: so }; }
+    if (process.env.T1764_HUNT === '1') { try { const B = V.t1331Probe && V.t1331Probe.w(); const bm = [];   // ★[T1764] 짐승 몸 표의 보인 몸(mat · mid) · 모든 마을 사냥꾼 몸의 사냥 칸
+        if (B) for (const b of B.W.bodies.values()) if (b.mat || b.mid != null || b.tr) bm.push([b.id, b.mat, b.mid, b.tr, b.cx, b.cy, b.hp, b.home]);
+        const hs = []; for (const v of st.villages || []) (v.npcPids || []).forEach((pid, i) => { const b = P.get(pid); if (!b || b.simJob !== 'hunter') return; const o = {}; for (const k of Object.keys(b)) if (/hunt|1393|1195|_lifeAct$|_lifeTask$|^x$|^y$|_workSite|target/i.test(k)) { const e = enc(b[k], 1); if (e !== undefined) o[k] = e; } hs.push({ v: v.dbId, i, o }); });
+        let mobs = null, h93 = null; try { const WL = require(require('path').join(__dirname, '..', 'server', 'wildlife.js')); mobs = WL._t1416Mobs ? WL._t1416Mobs() : null; h93 = WL.t1393Stat ? WL.t1393Stat() : null; } catch (e) { mobs = String(e); }
+         out.hunt = { bm, hs, mobs, h93 }; } catch (e) { out.huntErr = String(e && e.stack); } }
     if (process.env.T1751_WORLD === '1' && st.world) { const wo = {}; for (const k of Object.keys(st.world)) { if (k === 'villages') continue; const e = enc(st.world[k], 1); if (e !== undefined) wo[k] = e; } out.world = wo; }
     fs.writeFileSync(path.join(DIR, `${why}.s${TAG}.json`), JSON.stringify(out)); } catch (e) { try { fs.appendFileSync(path.join(DIR, 'err.txt'), String(e && e.stack) + '\n'); } catch (er) {} } }
 const ROOT = path.resolve(path.dirname(A1), '..');
