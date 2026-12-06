@@ -13,7 +13,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const R4 = (x) => (Number.isFinite(+x) ? +(+x).toPrecision(5) : null);
   const COLS = ['d', 'vi', 'N0', 'N1', 'born', 'K', 'slot', 'prod', 'fuel', 'logi', 'nat', 'hunger', 'health', 'happy', 'prest', 'gated', 'dP', 't1306R', 't1641B',
     'housing', 'beds', 'FE', 'prodFE', 'impFE', 'expFE', 'acc0', 'acc1', 'emig', 'fdDead', 'q1641', 'emigLost', 'starveN', 'debtN', 'cntF', 'capF', 'H', 'hous2'];
-  const rows = [], meta = { flags: {} }, vill = [], VI = new Map();
+  const rows = [], meta = { flags: {} }, vill = [], VI = new Map(), BD = new WeakMap(), DEATHS = [];
   for (const k of ['T1297_BIRTH_FOOD', 'T1306_BIRTH_GRADE', 'T1641_LEAVE_MBMC', 'T1619_BIRTH_AHEAD', 'T1555', 'T1545_JOB_SCALE', 'T1152_MARKET', 'T1152_ONLY', 'T1152_POOL']) meta.flags[k] = process.env[k] || '';
   let V1 = null, E = null;
   const expToday = new Map();   // 마을 → 오늘 떠난 먹을 것 짐(식량 환산)
@@ -23,11 +23,16 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
     if (m.__t1719 || typeof m.tickVillage !== 'function') return; m.__t1719 = 1; V1 = m;
     const t0 = m.tickVillage;
     m.tickVillage = function (v, day) {
-      const pre = (v && v.npcs) ? new Set(v.npcs) : null, n0 = pre ? pre.size : 0, imp0 = (v && v.tradeStats && v.tradeStats.foodImported) || 0, acc0 = (v && v._dPAccum) || 0;
+      const fd0 = (v && v._fdDeadTot) || 0, pre = (v && v.npcs) ? new Set(v.npcs) : null, n0 = pre ? pre.size : 0, imp0 = (v && v.tradeStats && v.tradeStats.foodImported) || 0, acc0 = (v && v._dPAccum) || 0;
       const x = t0.apply(this, arguments);
       try {
         if (!pre || !n0) return x;
-        let born = 0; for (const p of v.npcs) if (!pre.has(p)) born++;
+        let born = 0; for (const p of v.npcs) if (!pre.has(p)) { born++; BD.set(p, day | 0); }
+        {   // ★[T1730] 굶어 죽은 사람의 태어난 날 — 그날 명부에서 빠진 사람 가운데 빚이 가장 큰 k 명(k = 굶어 죽음 누계 차 · 처음부터 있던 사람은 −1)
+          const k = ((v._fdDeadTot || 0) - fd0) | 0;
+          if (k > 0) { const post = new Set(v.npcs), gone = []; for (const p of pre) if (!post.has(p)) gone.push(p); gone.sort((a, b) => (b._fd || 0) - (a._fd || 0));
+            for (let i = 0; i < Math.min(k, gone.length); i++) { const p = gone[i]; DEATHS.push([day | 0, vIdx(v), BD.has(p) ? BD.get(p) : -1, R4(p.age), R4(p._fd || 0)]); }
+            if (gone.length < k) meta.deathMiss = (meta.deathMiss || 0) + (k - gone.length); } }
         const D = v._dpDebug || {}, Kd = v._kDbg || {};
         let prodFE = 0; try { prodFE = V1.totalFoodProductionEquivalent(v.dailyProductionBuf || {}, v); } catch (e) { }
         const impFE = Math.max(0, ((v.tradeStats && v.tradeStats.foodImported) || 0) - imp0);
@@ -66,5 +71,5 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
     if (filename === V2F) wrapV2(m.exports);
     return r;
   };
-  process.on('exit', () => { try { if (V1 && V1._t1641Stat) meta.t1641 = V1._t1641Stat; fs.writeFileSync(OUT, JSON.stringify({ meta, cols: COLS, rows, vill })); } catch (e) { fs.writeFileSync(OUT + '.err', String(e && e.stack || e)); } });
+  process.on('exit', () => { try { if (V1 && V1._t1641Stat) meta.t1641 = V1._t1641Stat; fs.writeFileSync(OUT, JSON.stringify({ meta, cols: COLS, rows, vill, deaths: DEATHS })); } catch (e) { fs.writeFileSync(OUT + '.err', String(e && e.stack || e)); } });
 }
