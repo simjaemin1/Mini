@@ -5,7 +5,7 @@
 //
 // ★왜 T1693: econ 날 시계(`_t1253Now`)가 하루 끝 · 마감 · 현지 자정 창 동안 닫는 날 끝에 섰다가 창이 닫힌 첫 틱에 그날 흐른 몫을 뛴다.
 //   종전 몸 틱은 밀린 알갱이가 상한(cap 15 · 500 ms)을 넘으면 cap 만 걷고 원점을 지금으로 옮겨 나머지를 버렸다 — 그 틱에 몸마다 15걸음(여느 틱의 14배) · 날마다 몇 초를 잃는다.
-//   손잡이 `T1698_WALK_CARRY=1`(끔 기본): 원점을 안 옮기고 한 틱에 제 몫 + 밀린 몫(≤ 제 몫)만 걷는다 · 밀린 알갱이를 저장에 싣는다(`act.bk`).
+//   손잡이 `T1698_WALK_CARRY`(★[T1761] 켬 기본 · `=0` 끔): 원점을 안 옮기고 한 틱에 제 몫 + 밀린 몫(≤ 제 몫)만 걷는다 · 밀린 알갱이를 저장에 싣는다(`act.bk`).
 //
 // ★판(존 안 띄움 · 운영 함수 그대로 — `__labProbe._caravanBodyProbe`): T1273 하네스의 장난감 세계(마을 둘 · 하루 4분)에서 몸 하나를 세우고 사흘을 돈다.
 //   하루 꼴: 낮(몸 틱 · 33 ms 간격) → 하루 끝 뒤 econ 밀림 1.5초 → 마감 1.5초(몸 틱 쉼 · T1) → 마감 끝 경계 틱 → 다음 날.
@@ -95,7 +95,7 @@ if (process.argv[2] === '--child') {
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); };
 const child = (bait, on, mode, slow) => {
-  const E = Object.assign({}, process.env); delete E.T1698_WALK_CARRY; delete E.T1253_CLOCK_FIX; if (on) E.T1698_WALK_CARRY = '1';
+  const E = Object.assign({}, process.env); delete E.T1698_WALK_CARRY; delete E.T1253_CLOCK_FIX; E.T1698_WALK_CARRY = on ? '1' : '0';   // ★[T1761] 켬 기본 — 끔 팔은 '0' 을 준다
   const r = spawnSync(process.execPath, [__filename, '--child', bait == null ? '-' : String(bait), mode || '-', String(slow || 1)], { encoding: 'utf8', env: E, timeout: 120000, maxBuffer: 1 << 26 });
   const line = ((r.stdout || '') + '').split('\n').find((l) => l.startsWith('@@'));
   return line ? JSON.parse(line.slice(2)) : { err: ((r.stderr || '') + (r.stdout || '')).slice(-900) };
