@@ -16920,6 +16920,46 @@ function t1672SapKg() {
   for (let r = T1617.R_MIN; r <= T1617.R_MAX; r++) { s += FW.massKg(r * T1672.SAP_R, 'sapling', 1, U); n++; }
   return (_t1672Es = s / n);
 }
+// ★★[T1710 2026-12-06 · S1 T1706 후보 · PM 결정] **사람 수 상한의 연료 칸이 숲을 읽는다** — 손잡이 `T1710_FUEL_FOREST`(끔 기본 · `'1'` 만 켬 · 끔 = 아래가 한 번도 안 불린다 = 종전 바이트).
+//   종전 연료 칸의 나무 몫(`_woodCapRaw` — 아래 K 셈)은 나무꾼 **일자리 수** × 0.9 × 랩 땅 `land.wood` 다 — T1650 숲 표도 k 도 안 본다(T1706: 고증 k 32 · 끔 k 16 에서 같은 10.9 단/날).
+//   켬: 나무 몫(단/날) = min(ⓐ 닿는 숲이 한 해 댈 수 있는 양 ÷ 한 해 날, ⓑ 일하는 사람이 벨 수 있는 양) — 새 수 0:
+//     ⓐ = Σ종 (숲 표 그 마을 그루 수 `sp` — 서 있는 것 · 그루터기 · 어린나무 다) × 큰 나무 kg `t1617Trees().Em` ÷ 그 종이 다 크는 햇수(서버 `trees.stageYearsOf` 의 성목 해 ·
+//         `chunk.regrowStageOf` 가 읽는 그 해) × k(`t1672K` — 서버 `REGROW.REGROW_K()`) ÷ 단 kg U ÷ 한 해 날(`T1642.YEAR_D`). 벤다고 줄지 않는다(그루 수 = 숲 넓이).
+//         랩엔 숲 넓이를 줄이는 길(개간 · 불)이 아직 없다 — 그 길이 서면 `sp` 대신 그 넓이의 그루를 읽는다.
+//     ⓑ = 사람 수 × 그날 한 사람이 하루에 벨 수 있는 단(`v._t1642Per` — 몫 일 하루 몫 H(d)) — 그날 몫이 안 섰으면(0) ⓐ 만.
+//   볏짚 · 들어온 나무 · 곳간 몫은 그대로. 서버 `land.woodSustain`(MSY 상한 · 랩은 늘 null)은 이 값에 **min 으로만** 걸린다(더하지 않는다 — 두 번 세지 않음).
+//   k 가 0(T341 로지스틱 길)이거나 숲 표 · 서버 모듈이 없으면 null = 종전 줄.
+const T1710_FUEL_FOREST = (typeof process !== 'undefined' && process.env && process.env.T1710_FUEL_FOREST === '1');
+const _t1710Y = new Map();
+/** k 1 에서 그 마을 숲이 한 해 다시 키우는 kg(종별 그루 × 큰 나무 kg ÷ 성목 해). 표 · 서버 모듈이 없으면 null. */
+function t1710ForestYearKg(v) {
+  const key = v && v.name; if (key == null) return null;
+  if (_t1710Y.has(key)) return _t1710Y.get(key);
+  const Tb = t1642Table(), e = Tb && Tb.villages ? Tb.villages[key] : null, C = _t1672Chunk();
+  let out = null;
+  if (e && e.S0 > 0 && C) {
+    let TR = null; try { TR = require('../server/trees'); } catch (er) { TR = null; }
+    const sY = C.REGROW.TREE_STUMP_Y(), fY = C.REGROW.TREE_FULL_Y(), Em = t1617Trees().Em;
+    const sp = e.sp && Object.keys(e.sp).length ? e.sp : { _: e.S0 };
+    let y = 0;
+    for (const s of Object.keys(sp)) {
+      const full = (s !== '_' && TR && TR.ON()) ? TR.stageYearsOf(s, sY, fY)[1] : fY;   // regrowStageOf 와 같은 해
+      if (full > 0) y += sp[s] * Em / full;
+    }
+    out = y > 0 ? y : null;
+  }
+  _t1710Y.set(key, out);
+  return out;
+}
+/** 연료 칸의 나무 몫(단/날) — 켬에서만 부른다. null = 종전 줄을 쓴다. */
+function t1710FuelWood(v) {
+  if (!T1650_WOOD_VALUE) return null;
+  const k = t1672K(); if (!(k > 0)) return null;
+  const Y = t1710ForestYearKg(v); if (Y == null) return null;
+  const forest = Y * k / t1617Trees().U / T1642.YEAR_D;
+  const per = +(v && v._t1642Per) || 0, N = (v && v.npcs && v.npcs.length) || 0;
+  return per > 0 ? Math.min(forest, N * per) : forest;
+}
 /** 그 마을 무리 장부(없으면 만든다 · 표 없으면 null). */
 function t1672Ledger(v) {
   if (v._t1672) return v._t1672;
@@ -19999,7 +20039,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   // 용량 기준(slotK와 동일 가정: 필요 시 자리를 채울 수 있다) — 연료 게이트(picker)가 위기 시 벌목 충원을 보장하므로 정직.
   //   (실현 흐름 기준은 벌목 인력 스냅샷에 K가 요동 → θ-로지스틱 과격 반응 → K붕괴 나선. 시드42 라 소멸로 확인, 폐기)
   //   1인 수요엔 제련 연료 포함(fuelNeed = 취사·난방 + 야금) — 야금촌은 연료 부양력↓(고증: 제련=삼림 압박).
-  const _woodCapRaw = ((T1149.k ? (v.counts || {}) : jobCapacity(v)).lumberjack || 0) * 0.9 * (v.land.wood || 0);  // 벌목 자리 만충 시 목재 흐름(채굴 능력) · ★[T1149 ⓐ] 켬 = 지금 나무꾼
+  const _t1710W = T1710_FUEL_FOREST ? t1710FuelWood(v) : null;   // ★[T1710] 켬 = 나무 몫을 닿는 숲이 한 해 대는 양 × k 와 일손의 작은 쪽에서(아래 `t1710FuelWood` · null = 종전 줄) · 끔 = 안 읽음
+  const _woodCapRaw = _t1710W != null ? _t1710W : ((T1149.k ? (v.counts || {}) : jobCapacity(v)).lumberjack || 0) * 0.9 * (v.land.wood || 0);  // 벌목 자리 만충 시 목재 흐름(채굴 능력) · ★[T1149 ⓐ] 켬 = 지금 나무꾼
   const _woodProdCap = v.land.woodSustain != null ? Math.min(_woodCapRaw, v.land.woodSustain) : _woodCapRaw;   // ★MSY: 랩 실측 숲 재생 흐름이 상한 — 스톡 마이닝(감가 자산)을 소득으로 계산하지 않음. 초과 채굴은 가능하되 K는 지속가능선만 믿음
   const woodCapFlow = _woodProdCap
                     + (T1276_FARM_K ? t1276FieldFlow(v) : (dailyProductionPotential.food || 0)) * STRAW_FUEL_PER_FOOD    // + 볏짚(곡물 잠재생산 부산물 — 농업촌 연료 자급분) · ★[T1276] 켬 = 밭 흐름(밭 세계의 곡식은 `food` 가 아니라 작물 품목이다)
@@ -22493,7 +22534,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
-  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut,   // ★[T1672] 종 시계 × k 무리 장부
+  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
