@@ -163,7 +163,7 @@ if (OUT && MODE) {
       L.scanDay = function (world, day) {
         try { if (names) postTick(world); preTick(world); } catch (e) { meta.srvErr = String(e && e.stack || e).slice(0, 300); }
         try { const VM = require(path.join(ROOT, 'server', 'villages')); const pr = VM.tickPerf && VM.tickPerf().probe; const t = pr && pr.t724;   // [T1737] 광부 몸 문 셈(서버 `_t724P()` 누계 · 계측 칸 그대로)
-          if (t) { const o = { d: world.day | 0 }; for (const k in t) if (typeof t[k] === 'number') o[k] = +(+t[k]).toFixed(3); o.vsN = t.vs ? Object.keys(t.vs).length : 0; o.oreCold = pr.oreCold; (meta.t724 || (meta.t724 = [])).push(o); if (t.dv && t.dv.length) meta.t724dv = t.dv.slice(0, 60); if (t.vs) meta.t724vs = t.vs; } else (meta.t724 || (meta.t724 = [])).push({ d: world.day | 0, none: 'no-probe' }); } catch (e) { meta.t724Err = String(e && e.message || e).slice(0, 200); }
+          if (t) { const o = { d: world.day | 0 }; for (const k in t) if (typeof t[k] === 'number') o[k] = +(+t[k]).toFixed(3); o.vsN = t.vs ? Object.keys(t.vs).length : 0; if (VM.t1743Stat) o.t1743 = VM.t1743Stat(); o.oreCold = pr.oreCold; (meta.t724 || (meta.t724 = [])).push(o); if (t.dv && t.dv.length) meta.t724dv = t.dv.slice(0, 60); if (t.vs) meta.t724vs = t.vs; } else (meta.t724 || (meta.t724 = [])).push({ d: world.day | 0, none: 'no-probe' }); } catch (e) { meta.t724Err = String(e && e.message || e).slice(0, 200); }
         return sd.apply(this, arguments);
       };
       return L;
