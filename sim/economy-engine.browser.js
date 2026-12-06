@@ -15782,6 +15782,11 @@ function t1437Read(v, x, tag) { return (T1437_READS[tag] && v) ? x * t1419Days(v
 const T1452_AHEAD = T1419_FOOD_NEED === 'ahead';
 //   재는 판 `T1452_SHADOW=1`(끔 기본 · 손잡이 끔 판에서만 뜻) = 장부만 곁에서 꾸린다(틱 머리 · 끼니 · 썩음 · 생활층 칸) — 읽는 자리는 하나도 안 바뀐다(세계 = 끈 판 · 진단이 같은 세계에서 넷을 견준다)
 const T1452_LEDGER = T1452_AHEAD || T1619_BIRTH_AHEAD || !!(typeof process !== 'undefined' && process.env && process.env.T1452_SHADOW === '1');   // ★[T1619] 켬 = 장부를 꾸린다(출생 문이 읽는다)
+const T1671_LEDGER_FLOW = T1452_LEDGER && !!(typeof process !== 'undefined' && process.env && process.env.T1671_LEDGER_FLOW === '1');   // ★[T1671] 켬 = 장부 들어올 것 = 밭 + 1인 순 흐름 (길 위 짐 안 얹음)
+// ★★[T1671 2026-12-06 · 지시 T1671 · T1670 표 ㉯] 손잡이 `T1671_LEDGER_FLOW`(장부가 선 판에서만 뜻 · `'1'` 만 켬 · 끔 = 종전 바이트) — **장부의 들어올 것 = ⓐ 심은 밭 + ⓑ 실제로 든 순 흐름(1인 몫) 하나** · ⓒ 길 위의 짐은 안 얹는다
+//   (순 흐름 이력 `hI` 가 들어온 짐을 이미 담는다 — ⓒ 를 또 얹으면 두 번 센다: T1670 줄가름 치우침의 93 % · 100 %). 켬 — `hI` 칸 = 그날 순 흐름 ÷ 그날 아침 사람 수(1인 몫).
+//   흐름 함수 하나(`_t1671Base` · `_t1671Pp` · `_t1671In`)를 하루 예상(`_t1452Pred`) · 앞날 걸음(`t1452Ahead`) · 출생 문(`t1619NeedFood`)이 같이 읽는다:
+//   이력이 한 해 안 되면 이력 전부의 1인 몫 평균 ÷ 이력 날들의 철 모양 × 그날 철 모양 · 한 해가 차면 지난해 같은 날의 1인 몫 · 이력이 하루도 없는 첫날은 (가) 흐름 ÷ 사람(고리 칸 수 · 여유분 · 썩음은 그대로).
 const T1452_AT = (() => { const x = (T1452_AHEAD && typeof process !== 'undefined' && process.env && process.env.T1452_AT) || ''; if (!x) return null; const o = {}; for (const t of String(x).split(',').map((u) => u.trim()).filter(Boolean)) o[t] = 1; return o; })();
 const T1452_READS = (() => { const x = (T1452_AHEAD && typeof process !== 'undefined' && process.env && process.env.T1452_READS) || ''; const s = new Set(String(x).split(',').map((t) => t.trim()).filter(Boolean)); return { house: s.has('house'), mine: s.has('mine') }; })();
 const T1452_YEAR = !!(T1452_AHEAD && typeof process !== 'undefined' && process.env && process.env.T1452_YEAR === '1');
@@ -15821,11 +15826,41 @@ function _t1452In(v, R, d, d0, Y, F, s, cv) {   // 날 d 에 들어올 것(ⓐ +
   const fm = v._t1452Fm;
   return (fm && fm[d] ? fm[d] : 0) + _t1452Nf(R, d, d0, Y, F, s) + (cv[d] || 0);
 }
+function _t1671Base(v, R, d0, Y) {   // ★[T1671] 흐름 바닥 — 한 해 찬 이력 = 없음(지난해 같은 날을 읽는다) · 한 해 안 되면 이력 전부 1인 몫 ÷ 철 모양(첫날 = (가) 그대로) · 하루 한 번만 걷는다
+  const c = R._t71;
+  if (c && c.d === d0 && c.L === R.hL) return c;
+  let F = null, abs = false;
+  if (R.hL < Y) {
+    F = _t1419Parts(v, d0);
+    if (F && R.hL > 0) {
+      const L = Math.min(R.hL, Y), Cal = _t1149C(), F1 = Object.assign({}, F, { P: 1, I: 0 }), g = {};
+      let a = 0, gs = 0;
+      for (let j = 1; j <= L; j++) { const s = Cal && typeof Cal.seasonOf === 'function' ? Cal.seasonOf(d0 - j) : 'spring'; a += R.hI[_t1452Ix(d0 - j)]; gs += (g[s] != null ? g[s] : (g[s] = _t1419FlowAt(F1, s))); }
+      F = Object.assign({}, F, { P: Math.max(0, gs > 0 ? a / gs : a / L), I: 0 });
+    } else abs = true;   // 이력 하루도 없음 — (가) 흐름은 마을 몫(절대) → 사람으로 나눠 1인 몫
+  }
+  return (R._t71 = { d: d0, L: R.hL, F, abs });
+}
+function _t1671Pp(R, B, d, d0, Y, s) {   // ★[T1671] 날 d 의 1인 순 흐름
+  if (!B.F) {
+    const b = d - Y;
+    if (b >= d0 - R.hL && b <= d0 - 1) return R.hI[_t1452Ix(b)];
+    if (b === d0) return R.hI[_t1452Ix(d0 - 1)];
+    return 0;
+  }
+  const f = _t1419FlowAt(B.F, s);
+  return B.abs ? (B.F.C > 0 ? f * DAILY_FOOD_CONSUMPTION / B.F.C : 0) : f;
+}
+function _t1671In(v, R, B, d, d0, Y, s, N) {   // ★[T1671] 날 d 에 들어올 것 = ⓐ 심은 밭 + N × 1인 순 흐름 (ⓒ 없음)
+  const fm = v._t1452Fm;
+  return (fm && fm[d] ? fm[d] : 0) + N * _t1671Pp(R, B, d, d0, Y, s);
+}
 function _t1452Pred(v, R, d0, S1, N) {   // 오늘 하루 차 예상(내일 아침 뜻밖의 차를 잴 자) — 들어올 것 − 먹을 것 − 썩을 것
-  const Y = _t1437Year(d0), F = R.hL < Y ? _t1419Parts(v, d0) : null, Cal = _t1149C();
+  const Y = _t1437Year(d0), F = (!T1671_LEDGER_FLOW && R.hL < Y) ? _t1419Parts(v, d0) : null, Cal = _t1149C();
   const s = Cal && typeof Cal.seasonOf === 'function' ? Cal.seasonOf(d0) : 'spring';
   const C = N * DAILY_FOOD_CONSUMPTION;
-  R.pN = _t1452In(v, R, d0, d0, Y, F, s, _t1452Cv(v, d0 - 1)) - C - R.rho * Math.max(0, S1);
+  if (T1671_LEDGER_FLOW) R.pNn = N;
+  R.pN = (T1671_LEDGER_FLOW ? _t1671In(v, R, _t1671Base(v, R, d0, Y), d0, d0, Y, s, N) : _t1452In(v, R, d0, d0, Y, F, s, _t1452Cv(v, d0 - 1))) - C - R.rho * Math.max(0, S1);
   R.pC = C;
 }
 function t1452Day(v, day) {   // 마을 틱 머리 — 어제 칸 하나(실제 흐름 · 뜻밖의 차) · 오늘 하루 차 예상
@@ -15846,7 +15881,7 @@ function t1452Day(v, day) {   // 마을 틱 머리 — 어제 칸 하나(실제 
     if (R.rotB > 0) { const r = Math.max(0, R.rot) / R.rotB; R.rho = R.rn ? R.rho + (r - R.rho) / _T1419_WIN : r; R.rn = 1; }   // 썩음 율 = 썩은 식량 ÷ 그때 곳간(부패 줄 앞) — 흐름 창으로 접는다
     if (g === 1 && R.pN != null && R.pC > 0) R.x += ((S1 - R.S) - R.gap - R.pN) / R.pC;   // 뜻밖의 차(날치) — 못 먹은 몫은 바닥을 더 판 것 · 하루 넘게 뜬 날은 지난 채로 버린다(재민 10-14)
     const m = Math.min(g, _T1452_CAP);
-    for (let k = g - m; k < g; k++) { const d = R.d + k; R.hI[_t1452Ix(d)] = Math.round(nf / g * 1000) / 1000; R.hX[_t1452Ix(d)] = Math.round(R.x * 1000) / 1000; R.w += 2; _t1452St.writes += 2; }
+    for (let k = g - m; k < g; k++) { const d = R.d + k; R.hI[_t1452Ix(d)] = T1671_LEDGER_FLOW ? Math.round(nf / g / Math.max(1, R.pNn || 1) * 1e6) / 1e6 : Math.round(nf / g * 1000) / 1000; R.hX[_t1452Ix(d)] = Math.round(R.x * 1000) / 1000; R.w += 2; _t1452St.writes += 2; }
     R.hL = Math.min(_T1452_CAP, R.hL + g);
   }
   R.d = d0; R.S = S1; R.fT = v._t368FoodTot || 0; R.eat = 0; R.gap = 0; R.rot = 0; R.rotB = 0; R.out = null;
@@ -15863,13 +15898,13 @@ function t1452Ahead(v, day) {   // 앞날 장부 — { 골 깊이(날치 · 0 �
   const N = (v.npcs && v.npcs.length) || 0, C = N * DAILY_FOOD_CONSUMPTION;
   if (!(C > 0)) return null;
   const t0 = _t1452Now();
-  const Y = _t1437Year(d0), F = R.hL < Y ? _t1419Parts(v, d0) : null, cv = _t1452Cv(v, d0);
+  const Y = _t1437Year(d0), F = (!T1671_LEDGER_FLOW && R.hL < Y) ? _t1419Parts(v, d0) : null, cv = T1671_LEDGER_FLOW ? null : _t1452Cv(v, d0), B71 = T1671_LEDGER_FLOW ? _t1671Base(v, R, d0, Y) : null;
   const rel = (typeof v._t1452Rel === 'number' && v._t1452Rel > d0) ? Math.min(Y, v._t1452Rel - d0) : Y;   // 창 끝(밭 세계)
   let x = R.S, minW = x, minF = x, kF = 0, k0 = 0, k = 0, sIn = 0, sRot = 0, p30 = null, p90 = null, p180 = null;
   for (const [s, n] of _t1419Segs(d0, Y)) {
     for (let j = 0; j < n; j++) {
       k++;
-      const d = d0 + k, inK = _t1452In(v, R, d, d0, Y, F, s, cv), rot = R.rho * Math.max(0, x);
+      const d = d0 + k, inK = T1671_LEDGER_FLOW ? _t1671In(v, R, B71, d, d0, Y, s, N) : _t1452In(v, R, d, d0, Y, F, s, cv), rot = R.rho * Math.max(0, x);
       x = x - rot + inK - C; sIn += inK; sRot += rot;
       if (k <= rel && x < minW) minW = x;
       if (x < minF) { minF = x; kF = k; }
@@ -15898,8 +15933,9 @@ function t1619NeedFood(v) {   // ★[T1619] 출생 문턱 곳간 — 한 사람 
   if (!(C > 0)) return null;
   const d0 = R.d;
   if (R.t19 && R.t19.day === d0 && R.t19.N === N) return R.t19.q;
-  const Y = _t1437Year(d0), cv = _t1452Cv(v, d0);
-  let F = R.hL < Y ? _t1419Parts(v, d0) : null;
+  const Y = _t1437Year(d0), cv = T1671_LEDGER_FLOW ? null : _t1452Cv(v, d0);
+  let F = (!T1671_LEDGER_FLOW && R.hL < Y) ? _t1419Parts(v, d0) : null;
+  const B71 = T1671_LEDGER_FLOW ? _t1671Base(v, R, d0, Y) : null;   // ★[T1671] 켬 = 같은 흐름 함수(하루 예상 · 앞날 걸음과 한 자리 — 한 사람 더 = N + 1 명 몫)
   if (F && R.hL > 0) {   // 이력 없는 날의 흐름 = 실제로 든 것(장부 고리 `hI` — 지금까지 이력 전부의 평균 · 사 온 것 · 몸이 들인 것까지) × 철 모양((가)의 일 넷 무게 · 철 배수) — 생산 EMA 만 보면 사 오는 마을을 굶는 마을로 본다
     const L = Math.min(R.hL, Y), Cal = _t1149C(), F1 = Object.assign({}, F, { P: 1, I: 0 }), g = {};   // 이력 전부(한 해까지) — 흐름 창(30)만 보면 사 오는 마을의 몇 날 치 짐이 한 해 앞 골을 수천씩 흔든다(T1619 랩 광산1)
     let a = 0, gs = 0;
@@ -15912,7 +15948,7 @@ function t1619NeedFood(v) {   // ★[T1619] 출생 문턱 곳간 — 한 사람 
     for (let j = 0; j < n && k < rel; j++) {
       k++;
       const d = d0 + k, fm = v._t1452Fm;
-      const inK = (fm && fm[d] ? fm[d] : 0) + _t1452Nf(R, d, d0, Y, F, s) * C1 / C + (cv[d] || 0);   // 흐름 몫만 한 사람 늘린 만큼(아이 = 바로 일 고른 어른) · 심어 둔 밭 · 길 위 짐은 그대로
+      const inK = T1671_LEDGER_FLOW ? _t1671In(v, R, B71, d, d0, Y, s, N + 1) : (fm && fm[d] ? fm[d] : 0) + _t1452Nf(R, d, d0, Y, F, s) * C1 / C + (cv[d] || 0);   // 흐름 몫만 한 사람 늘린 만큼(아이 = 바로 일 고른 어른) · 심어 둔 밭 · 길 위 짐은 그대로
       x = x - R.rho * Math.max(0, x) + inK - C1;
       if (x < minW) minW = x;
     }
@@ -21889,7 +21925,8 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T368_FARM_ACT, T1221_FARM_LABOR, T1243_FARM_ON, T1374_NO_BYGRAIN, T1374_BIRTH_HARV, T1374_FAMINE_HARV, t1374NeedDays, T1408_FARM_VALUE, T1451_FARM_CALL, t1451CallMul, T1421_FARM_PRICE, T1421_FARM_DIV, T1421_FIELD_CAP, T1421_BIRTH_YEAR, t1421FarmDays, t1421FarmVal, t1421FoodPrice, t1421FieldCap, t1421YearFood, T1284_FARM_YIELD, T1276_FARM_K, t1276FieldFlow, t1276Note, T1260_FOOD_READS, T1279_COOK, T1286_COOK_SPARE, T1286_PRODK, t1286Cook: _t1286Cook, T1298_LEDGER, T1298_HEALTH, T1309_HEALTH_EATEN, T1309_DIVERSITY_EATEN, T1309_MOVE_CONS, t1309Group: _t1309Group, t1309EatenHealth: _t1309EatenHealth, t1298Moved: _t1298Moved, t1298Hw: _t1298Hw, t1298Carry: _t1298Carry, t1260FoodOf, t1260CookStaple: _t1260CookStaple, cookTarget, t368FoodPer: _t368FoodPer, t368EvenRelease, totalFoodProductionEquivalent,   // ★[T368] 농부 행위 — 손잡이 + 품목별 고르게 푸는 자리 + 생산 환산(하네스가 옮겨 적지 않는다 · 입구는 `harvestToGranary` 그대로)   // ★[T374] 그날 수요 — 몸통 하나 + 품목별 `D` 자리 셋 + 손잡이
   T1419_FOOD_NEED, T1419_SITE, T1419_FOOD4, foodNeedDays, t1419Days, t1419Subs, t1419FlowDays, t1419Season, t1419Stat,   // ★[T1419] 식량 날 수 한 함수(위 머리말)
   T1437_SEEN, T1437_READS, T1437_BUF_AT, T1437_RULER, t1437Drought, t1437Day, t1437Short, t1437Buf, t1437Read, t1437DroughtDays: () => _t1437Dr,   // ★[T1437] 겪은 낙폭(위 머리말)
-  T1619_BIRTH_AHEAD, t1619NeedFood,   // ★[T1619] 출생 문턱 = 한 사람 더 먹일 앞날 골(위 머리말)
+  T1619_BIRTH_AHEAD, t1619NeedFood, T1671_LEDGER_FLOW, _t1671Base, _t1671Pp, _t1671In,   // ★[T1671] 장부 흐름 함수 하나(위 머리말)
+     // ★[T1619] 출생 문턱 = 한 사람 더 먹일 앞날 골(위 머리말)
   T1452_AHEAD, T1452_LEDGER, T1452_AT, T1452_READS, T1452_YEAR, t1452Day, t1452Eat, t1452Rot, t1452Ahead, t1452Read, t1452Slack, t1452Stat, _t1419Parts, _t1419FlowAt,   // ★[T1452] 앞날 장부(위 머리말)
   forageRegrowR, forageRegrowPerDay, actRegrowPerDay,   // ★[T347] 재생 — T341 과 **같은 몸통**(`_actRegrowR`), 분자만 갈린다   // ★[T325] 나무꾼 행위 · ★[T341] 예산식은 지웠다(나무는 개체다) — 남은 것은 게이트와 **재생 유도 둘**
   T100_ANCHOR_N, T100_HARVEST_PER_FARMER_YEAR, T100_K, T100_FIELD_YIELD,   // ★[T100 4판] 앵커 하나 · 실측 하나 · 유도값 하나 · 손잡이 — 생활층(`villages.js`)과 하네스가 **여기서만** 읽는다(사본 0)
