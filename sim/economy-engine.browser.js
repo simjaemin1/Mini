@@ -14354,22 +14354,9 @@ function productionActsBound(v) { const w = v && v._world; if (!w) return false;
 //   헤드리스 랩은 호스트를 등록하지 않으므로 종전 수식 그대로다(랩 동일 = 격리 증명 · 몸 사냥의 증명이 아님).
 //   손잡이 `T1195_HUNT_REAL` — 켬 기본 · 되돌림 `=0`(끔 = 한 글자도 안 바뀐 종전 · 기준선 11-04c 같음).
 const T1195_HUNT_REAL = (typeof process !== 'undefined' && process.env && process.env.T1195_HUNT_REAL === '1'); // ★[PM land1049] 끔 기본(`=1` 켬) — 켬 판 서버 1020 400날 인구 3,617 → 1,848 · 빈 마을 1 → 15(사냥 · 식사 몸 같이 · 가상 시계) · 켤 날 T1209
-// ★★[T1743 2026-12-07 · S2 · PM 결정] **판 자 전용** 손잡이 `T1743_MINE_NOBODY`(끔 기본 · `'1'` 켬 · `T1041_WAR_BODY` 와 같은 갈래 — 제품 조건에서 켤 손잡이가 아니다).
-//   왜: 실제 호스트에서 광부 원석은 몸으로만 든다(T1188 — 익명 채굴 없음 · 식 문 아래 광부 항 · 일괄 `server/villages.js _oreMineDaily` 건너뜀).
-//     몸을 줄인 판 자(서버 기준선 몸 1 · t1652 몸 2)에선 광부에게 몸이 없어 400날 캔 원석이 0 이다(T1737). 어부 · 나무꾼 · 채집꾼 · 사냥꾼은 그 판 자에서 식으로 낸다.
-//   켬: 그날 그 마을 **광부 몸 수**(`v._t1743Bodies` — 호스트가 econ 틱 앞 `_lifeHandsIn` 에서 심는다)만큼의 광부는 몸이 캐고(식 닫힘),
-//     나머지 광부(몸 없는 광부)는 식이 `addProduce('ore')` → 광물 비율 분할로 넣는다. 일괄은 그 몸 없는 광부 수만큼만 칸을 깎는다(호스트 쪽 같은 술어).
-//     술어는 **마을 안 광부 차례**다 — econ 사람과 몸을 잇는 칸이 없어(몸 직업은 econ 직업 수에 비례해 다시 맞출 뿐) "명부 앞에서부터 몸 수만큼 = 몸이 있는 광부"로 센다.
-//   몸 무제한(제품 기본)이면 광부 몸 수 ≥ 광부 수라 식은 늘 닫힘 = 바뀌는 것 0. 끔 = 이 줄들이 한 번도 안 읽힌다(종전 글자). 새 수 0.
-const T1743_MINE_NOBODY = (typeof process !== 'undefined' && process.env && process.env.T1743_MINE_NOBODY === '1');
-function t1743FormulaMiner(v, npc) {   // 이 광부가 몸 없는 광부인가(켬 · 실제 호스트 · 몸 수 칸이 선 날만)
-  if (!T1743_MINE_NOBODY || !v || !npc || !(typeof v._t1743Bodies === 'number')) return false;
-  let k = 0; for (const p of (v.npcs || [])) { if (p === npc) break; if (p && p.currentJob === 'miner') k++; }
-  return k >= v._t1743Bodies;
-}
-function productionFormulaOff(v, job, npc) {
+function productionFormulaOff(v, job) {
   return !!(v && v._world && _productionActHosts.has(v._world) &&
-    ((job === 'miner' && T1188_ORE_SPLIT && !(npc && T1743_MINE_NOBODY && t1743FormulaMiner(v, npc))) || (job === 'fisher' && T312_FISH_ACT) || (job === 'lumberjack' && T325_WOOD_ACT) || (job === 'forager' && T347_FORAGE_ACT) || (job === 'hunter' && T1195_HUNT_REAL)));
+    ((job === 'miner' && T1188_ORE_SPLIT) || (job === 'fisher' && T312_FISH_ACT) || (job === 'lumberjack' && T325_WOOD_ACT) || (job === 'forager' && T347_FORAGE_ACT) || (job === 'hunter' && T1195_HUNT_REAL)));
 }
 function huntActOn(v) { return !!(T1195_HUNT_REAL && productionActsBound(v)); }
 // [T1195] 남은 그날 수요(econ 고기 단위 · 음수 = 미리 쓴 몫). 켬이 아니면 Infinity(문이 없다).
@@ -18889,8 +18876,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     // produceSpecial 분기 — 각 산출에 대해 세금 떼고 storage로
     const addProduce = (r, amt, exactPreserve=false) => {
       if(T1192_FISH_SPECIES&&exactPreserve){if(!(amt>0))return;v.storage[r]=(v.storage[r]||0)+amt;dailyProduction[r]=(dailyProduction[r]||0)+amt;dailyProductionPotential[r]=(dailyProductionPotential[r]||0)+amt;return;}
-      // ★[T1743] 셋째 칸 npc — 켬 = 몸 없는 광부는 사람마다 연다(끔 = 안 읽음)
-      if (productionFormulaOff(v, npc.currentJob, npc)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다
+      if (productionFormulaOff(v, npc.currentJob)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다
       if(T1188_ORE_SPLIT&&r==='ore'){for(const[k,q]of Object.entries(OreGoods.split(amt,oreSourceMix(v))))addProduce(k,q);return;}
       const sm = satMul(r, amt);
       if (!npc._t1422F) {   // ★[T1422] 남는 시간 몫은 잠재 · 여유노동에 안 든다(끔 = 늘 참)
@@ -19191,9 +19177,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
         //   addProduce 와 같은 배수를 쓸 수 없다 — 근사로 oAmt 를 쓴다(비율만 쓰는 값이라 무해).
         // ★★[T724] 켬이면 수식이 오늘 낼 원석을 **수요 칸으로만** 남긴다(`_oreOutLast` — 몸의 수요 문 D · 나무 `_woodOutLast` 와 같은 꼴).
         //   몸이 친 날(`mineActOn`)은 원석이 이 줄로 안 들어온다 — 손 → 곳간(`mineToGranary`) 하나다(이중 0). 부산물(소금·점토·특수석)은 그대로.
-        const _t1743F = T1743_MINE_NOBODY && t1743FormulaMiner(v, npc);   // ★[T1743] 켬 = 몸 없는 광부 — 식이 넣고 몸의 수요 칸에는 안 더한다(몸 몫과 두 번 세기 0)
-        if (T724_MINE_ACT && !_t1743F) v._t724OutAcc = (v._t724OutAcc || 0) + oAmt;
-        if (!mineActOn(v) || _t1743F) {
+        if (T724_MINE_ACT) v._t724OutAcc = (v._t724OutAcc || 0) + oAmt;
+        if (!mineActOn(v)) {
           if (v.land && v.land.oreMix) foldOreMix(v, oreTotal(v), oAmt, v.land.oreMix);
           addProduce('ore', oAmt);
         }
@@ -22378,7 +22363,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   RAW_GRAINS, RAW_GRAIN_FOOD_FACTOR, T1243_GRAIN_STATE, rawGrainF: _rawGrainF,   // ★[T73] 계수를 하네스·계측기가 옮겨 적지 않게(사본 금지)
   farmFlowPerDay, farmLandBoost, harvestToGranary,   // ★[T100] 같은 이유 — 하네스·계측기가 앵커를 옮겨 적지 않는다
   fishToGranary, fishActOn, fishBudgetPerCell, T312_FISH_ACT,   // ★[T312] 어부 행위 — 생활층이 부르는 문 셋 + 손잡이(하네스가 옮겨 적지 않는다)
-  bindProductionActs, productionActsBound, productionFormulaOff, T1743_MINE_NOBODY, t1743FormulaMiner,   // T1180: 물리 생산 호스트 등록 · 수식 대체 문
+  bindProductionActs, productionActsBound, productionFormulaOff,   // T1180: 물리 생산 호스트 등록 · 수식 대체 문
   T1195_HUNT_REAL, huntActOn, huntDemandLeft, huntToGranary,   // T1195: 사냥 고기 = 몸이 잡은 마리 × kg(서버가 부른다)
   T452_KILN_ACT, kilnActOn, kilnWant, kilnDay, furnaceCharcoalTarget,   // ★[T452] 숯가마 행위
   T443_SMELT_FUEL, smeltFuelOn, smeltFuelPerOre, smeltFuelTake,   // ★[T443] 제련 연료 — 하네스·계측기가 표를 옮겨 적지 않게

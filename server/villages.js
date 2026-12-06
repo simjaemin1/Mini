@@ -8259,12 +8259,6 @@ function _oreMineDaily(vil) {
   //   몸이 안 친 마을(헤드리스 · 관측자 없는 마을)은 종전 일괄 그대로다(카드 ③). 숙련(`_mineLvl`)·oFrac 은 그대로 센다(몸의 덩이 kg 가 숙련을 읽는다).
   //   끄면 `_t724Skip` 은 늘 거짓 — 아래 줄은 종전 그대로(비트 동일).
   const _t724Skip = !!(vil.econ && ((_lifeEcon().T724_MINE_ACT && (vil.econ._t724Walk | 0) > 0) || (_lifeEcon().T1188_ORE_SPLIT && _lifeEcon().productionActsBound(vil.econ))));
-  //   ★[T1743] 판 자 전용 켬 — 몸 없는 광부 수만큼만 일괄이 칸을 깎는다(식이 그만큼 곳간에 넣는다 · 몸 있는 광부는 몸이 깎는다 · 두 번 깎기 0).
-  //     끔(또는 몸 수 칸이 안 선 날) = `_t1743N` null → 아래 두 줄은 종전 `_t724Skip` · `nMiner` 그대로.
-  const _t1743N = (_lifeEcon().T1743_MINE_NOBODY && vil.econ && typeof vil.econ._t1743Bodies === 'number' && _lifeEcon().T1188_ORE_SPLIT && _lifeEcon().productionActsBound(vil.econ))
-    ? Math.max(0, nMiner - vil.econ._t1743Bodies) : null;
-  if (_t1743N != null && nMiner > 0) { _t1743Stat.days++; _t1743Stat.minerDays += nMiner; _t1743Stat.freeDays += _t1743N; }
-  const _cutSkip = _t1743N != null ? !(_t1743N > 0) : _t724Skip, _nCut = _t1743N != null ? _t1743N : nMiner;
   if (_lifeEcon().T724_MINE_ACT && nMiner > 0) {   // 계측 전용(켬만) — 그날 몸 XOR 일괄 · 수요 D
     const P = _t724P(); if (_t724Skip) P.skip++; else P.batch++;
     if (P.dv.length < 300) P.dv.push([vil.name, _t724Day(_dayNow()), nMiner, _t724Skip ? 1 : 0, +((vil.econ && vil.econ._oreOutLast) || 0).toFixed(4), +(lvlAvg).toFixed(2)]);
@@ -8277,11 +8271,11 @@ function _oreMineDaily(vil) {
     if (_l !== Infinity && _kgU > 0 && _ck > 0) { _t1095D = _l; if (T1095_MINE_DEMAND) _t1095Left = _l * _kgU / _ck; }
   }
   const _t1095Dug0 = consumed;
-  if (_nCut > 0 && !_cutSkip) {   // ★[T1743] 끔 = `nMiner` · `_t724Skip` 그대로
+  if (nMiner > 0 && !_t724Skip) {
     // 2인 1조: 짝(2명)당 셀 하나. 조는 서로 다른 셀에 붙는다(랩 조 단위 분산 동형).
-    const teams = Math.max(1, Math.ceil(_nCut / MINE_TEAM));
+    const teams = Math.max(1, Math.ceil(nMiner / MINE_TEAM));
     for (let t = 0; t < teams; t++) {
-      const inTeam = Math.min(MINE_TEAM, _nCut - t * MINE_TEAM);
+      const inTeam = Math.min(MINE_TEAM, nMiner - t * MINE_TEAM);
       let want = PER * inTeam;
       // 그 조의 셀 — 품위 순으로 조마다 다른 자리. 고갈되면 다음 자리로 밀린다.
       for (let k = t; k < cells.length && want > 0.001 && _t1095Left > 1e-9; k += teams) {   // ★[T1095] 켬 = 수요가 찼으면 다음 셀로 안 간다
@@ -8298,7 +8292,6 @@ function _oreMineDaily(vil) {
         want -= got; consumed += got * eff;
         if (got > 0 && T1238_TERR_V2) _t1238Use(vil, c.cx, c.cy);   // ★[T1238 ③] 캔 칸 = 쓴 칸(영토 칸일 때만)
         if (_t1095Left !== Infinity) _t1095Left -= got * eff;
-        if (_t1743N != null) _t1743Stat.cut += got * eff;
       }
     }
   }
@@ -8342,8 +8335,6 @@ let _specMod = null;
 const _spec = () => { if (_specMod === null) { try { _specMod = require('./specialty'); } catch (e) { _specMod = false; } } return _specMod || null; };
 function _oreKg() { const W = _weights(); return (W && W.kgOf) ? (W.kgOf('ore') || 0) : 0; }   // econ 원석 한 단위 kg(정본 5.00)
 // 계측 전용 누계(켬일 때만 선다 · 회계 아님) — `/perf` 의 `t724`
-const _t1743Stat = { days: 0, minerDays: 0, freeDays: 0, cut: 0 };   // ★[T1743] 판 자 계측(켬일 때만 센다 · 회계 아님)
-function t1743Stat() { return Object.assign({}, _t1743Stat); }
 function _t724P() {
   return _probe.t724 || (_probe.t724 = { pulse: 0, sw: 0, kg: 0, cut: 0, bodies: 0, gran: 0, granKg: 0, granU: 0, dusk: 0, duskKg: 0, duskU: 0,
     keepKg: 0, done: 0, full: 0, noGran: 0, none: 0, repick: 0, skip: 0, batch: 0, walkVd: 0, ns: 0, calls: 0,
@@ -18776,21 +18767,9 @@ function _t724DayMark(vil) {
     if (n) _t724P().duskDays++;
   }
 }
-// ★[T1743] 판 자 전용(`T1743_MINE_NOBODY` · econ 정본이 쥔다 · 끔 = 첫 줄에서 돌아간다) — 그날 그 마을 광부 **몸** 수를 econ 마을에 심는다(econ 틱 바로 앞).
-//   econ 광부 식(`productionFormulaOff` 광부 항 · `t1743FormulaMiner`)과 일괄 채굴(`_oreMineDaily`)이 같은 칸 하나를 읽는다 — 몸 있는 광부 = 몸이 캠 · 나머지 = 식이 넣고 일괄이 칸을 깎음.
-function _t1743Mark(vil) {
-  const E = _lifeEcon(); if (!E.T1743_MINE_NOBODY || !vil || !vil.econ) return;
-  const pl = state.deps.players; let n = 0, all = 0;
-  if (pl) for (const pid of (vil.npcPids || [])) { const p = pl.get(pid); if (!p) continue; all++; if (p.simJob === 'miner') n++; }
-  // 몸 없는 광부는 몸 없는 사람 수(econ 사람 − 몸)를 못 넘는다 — 몸 상한이 사람을 안 묶는 마을(제품 · 몸 무제한)은 그날 몸 직업이
-  // econ 직업과 어긋나도 열리지 않는다(10날 ㉱ 쌍에서 어긋남으로 4 마을-날이 열렸던 것을 닫음 · 새 수 0).
-  const eN = (vil.econ.npcs || []).length, eM = (vil.econ.npcs || []).filter((q) => q && q.currentJob === 'miner').length;
-  vil.econ._t1743Bodies = Math.max(n, eM - Math.max(0, eN - all));
-}
 function _lifeHandsIn(vil) {
   _t1195HuntIn(vil);   // ★[T1195] 어제 사냥꾼 몸이 잡은 짐승 → 곳간(econ 틱 바로 앞 · T720 켬이어도 · 끔 = 첫 줄에서 돌아간다)
   _t1196Seats(vil);   // ★[T1196] econ 틱 앞 — 장인 빈 몸 명부(끔 · 랩 = 첫 줄에서 돌아간다)
-  _t1743Mark(vil);   // ★[T1743] 판 자 전용 — 그 마을 광부 몸 수(끔 = 첫 줄에서 돌아간다 · econ 틱 앞)
   _t1422In(vil);   // ★[T1422] 어제 남는 시간 식량 · 땔감 몸 시간 → econ(끔 = 첫 줄에서 돌아간다 · econ 틱 앞)
   if (_bodyFirstOn('lumberjack') && LIFE_ON && _lifeEcon().T325_WOOD_ACT && vil && vil.econ && vil._terrSet && vil._terrSet.size) {
     _lifeVL();
@@ -26126,8 +26105,7 @@ function __rumorProbe() {
     rumor: Object.assign({}, L.rumorStats) };
 }
 
-module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t1743Stat,   // ★[T1743] 판 자 계측
-    // ★[T1638] 몸 상한 읽기(하네스 문)
+module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 읽기(하네스 문)
   T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
