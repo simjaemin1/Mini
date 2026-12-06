@@ -1,0 +1,139 @@
+'use strict';
+// T1692 탐침(= T1689 탐침 + 마을-날 출생 항(`_dpDebug` · `_kDbg` · `_natExp` · T1306 몫 · 문 표지) · 달력 곡선 H · 탄력(T1152 ①)) — 아래는 T1689 머리말 (= T1688 탐침 + 차례 번호 · 이긴 다리 남는 값 · 짐 수 · 그 받는 값의 뿌리(받는 곳 재고 바닥 0.1 · 상한) · 마을-날 출생 저울 h(T1555 가 읽는 값) · 직업 저울 하루 몫 · 남은 삶 날) — 아래는 T1688 머리말 (= T1687 탐침 + 곡식 다리의 상인 하루 몫 · 다리 날 · 낱개 kg ÷ 몸 짐 칸 · 판 머리에 손잡이 값) — 아래는 T1687 머리말(읽기만 · 세계 무변) — T1678 탐침(`계측/T1678_2026-12-06/probe.js`)의 칸 + 곡식 다리 항 · 받는 곳 식 안 값 · 후보 넷 · 광산6 직업.
+//   판: `T1452_SHADOW=1`(앞날 장부만 곁에서 꾸림 — 읽는 자리 0 · 세계 같음은 판 수로 확인) — 후보 ㉮ 가 장부의 들어올 것을 읽는다.
+const path = require('path'), fs = require('fs'), Module = require('module');
+const OUT = process.env.PR_OUT || '/tmp/t1687_raw.json';
+const GRAIN = new Set(['food', 'wheat', 'rice', 'barley', 'millet', 'cooked_food']);
+const SIM2 = path.join('sim', 'economy-sim-v2.js'), SIM1 = path.join('sim', 'economy-sim.js');
+const _c = Module.prototype._compile;
+function rep(c, a, b, tag) { const n = c.split(a).length - 1; if (n !== 1) { console.error('PROBE 자리 ' + n + '개: ' + tag); process.exit(3); } return c.replace(a, () => b); }
+const G = 'globalThis.';
+Module.prototype._compile = function (c, f) {
+  if (f.endsWith(SIM2)) {
+    c = rep(c, 'function tickDecay(v) {\n', 'function tickDecay(v) {\n  ' + G + '__td && ' + G + '__td(v);\n', 'td');
+    c = rep(c, 'while (caravansLaunched + currentlyTrading < spareCap) {', 'while (caravansLaunched + currentlyTrading < spareCap) { ' + G + '__ti && ' + G + '__ti(a, day);', 'tw');
+    c = rep(c, 'const candidates = _exportCandidatesV2(a, N);', 'const candidates = _exportCandidatesV2(a, N); ' + G + '__tc && ' + G + '__tc(a, candidates, !!(a.v.surplusEMA && a.v.surplusEMA.food < 0));', 'tc');
+    c = rep(c, '          const totalProfit = profitPerUnit * N_units;', '          const totalProfit = profitPerUnit * N_units; ' + G + '__tl && ' + G + '__tl(cand.res, b, pFrom, transportCostPerUnit, expectedLossRatio, profitPerUnit, N_units, (a.v.surplusEMA && a.v.surplusEMA.food < 0) ? _destHasFood(b) : false, dist, b.prices[cand.res], lp.mv);', 'tl');
+    c = rep(c, '      if (!best) break;', '      if (!best) { ' + G + '__tb && ' + G + '__tb(null, 0); break; }', 'tn');
+    c = rep(c, '      if (best.profit <= lp.mv * tripDays * (1 - 0.5 * slack)) break;', '      ' + G + '__tb && ' + G + '__tb(best, lp.mv * tripDays * (1 - 0.5 * slack));\n      if (best.profit <= lp.mv * tripDays * (1 - 0.5 * slack)) break;', 'tb');
+    c += '\nglobalThis.__V2={ctx:_targetCtxV2,target:_targetV2,price:_priceFromV2,K:_t1649K,phi:_t825FoodPer,lp:_legProfitPerUnit,TOL:FOOD_PULL_TOL,TAU:TAU,DEC:DECAY_V2,MIN:PRICE_ADJ_MIN,MAX:PRICE_ADJ_MAX,BASE:BASE_VALUE_V2,SUB:SUBSISTENCE_PER_NPC,UT:UTILITY_WEIGHT,EL:ELASTICITY,trip:travelDaysForDistance,on:()=>v1.T1649_PRICE_FLOW,TC:T1152_TC,CAL:T1152_CAL,cal1152:(typeof _t1152Cal==="function"?_t1152Cal:null),POOL:T1152_POOL,kg:(r)=>_t1136Kg(r)/_t1136CapKg()*haulMul(),CDS:CARAVAN_DAY_SPEED};\nconsole.error(\'[T1692 손잡이] \'+\' T1545_JOB_SCALE=\'+(process.env.T1545_JOB_SCALE||\'(없음)\')+\' T1555_BIRTH_SCALE=\'+v1.T1555_BIRTH_SCALE+\' T1306_BIRTH_GRADE=\'+v1.T1306_BIRTH_GRADE+\' \'+\' T1152_TC=\'+T1152_TC+\' T1152_CAL=\'+T1152_CAL+\' T1152_POOL=\'+T1152_POOL+\' T1649_PRICE_FLOW=\'+v1.T1649_PRICE_FLOW+\' T1297_BIRTH_FOOD=\'+v1.T1297_BIRTH_FOOD);\n';
+  }
+  if (f.endsWith(SIM1)) {
+    c = rep(c, 'function allocRealCandidates(v, world, cands, ctx) {', 'function allocRealCandidates(v, world, cands, ctx) { return ' + G + '__arc ? ' + G + '__arc(__arcO, v, world, cands, ctx) : __arcO(v, world, cands, ctx); }\nfunction __arcO(v, world, cands, ctx) {', 'arc');
+    c = rep(c, '  if (T1452_LEDGER) t1452Eat(v, _t52e - totalFoodEquivalent(v), foodGap);', '  ' + G + '__eat && ' + G + '__eat(v, foodNeed, foodGap);\n  if (T1452_LEDGER) t1452Eat(v, _t52e - totalFoodEquivalent(v), foodGap);', 'eat');
+    c += '\nglobalThis.__V1={hunger:t1545Hunger,dayP:t1206DayP,In:_t1452In,Cv:_t1452Cv,Year:_t1437Year,Parts:_t1419Parts,Cal:_t1149C,tfe:totalFoodEquivalent,T86:T86_GROUP,W:T86_W};\n';
+  }
+  return _c.call(this, c, f);
+};
+const VI = new Map(); const vName = []; function vi(v) { let i = VI.get(v.name); if (i === undefined) { i = vName.length; VI.set(v.name, i); vName.push(v.name); } return i; }
+let DAY = 0;
+const vd = [];      // [d, vi, N, foodEq, deadDelta, deadAllDelta, ...food 식 칸]
+const lastDead = new Map(), lastAll = new Map();
+const eatY = new Map();   // vi → [need, gap] 어제(끼니 줄)
+const eatT = new Map();
+globalThis.__eat = function (v, need, gap) { const i = vi(v); const o = eatT.get(i) || [0, 0]; o[0] += need || 0; o[1] += Math.max(0, gap || 0); eatT.set(i, o); };
+// ── 먹을 것 식 안 값(켬 꼴 · T · 듦 바꿔 끼울 수 있게 — _t1649K 를 그대로 옮김) ──
+function Kx(v, T, inflowTot, shortMul) {
+  const X = globalThis.__V2, V1 = globalThis.__V1; const N = v.npcs.length || 1;
+  const Y = v._t1649Y || {}, Gp = V1.T86, W = V1.W, sg = {}; let S = 0, Ss = 0, Sf = 0;
+  for (const r in Gp) {
+    const phi = X.phi(v, r); if (!(phi > 0)) continue;
+    const xs = phi * Math.max(0, v.storage[r] || 0) * Math.pow(1 - (X.DEC[r] || 0), T), xf = phi * (Y[r] || 0) * T;
+    Ss += xs; Sf += xf; const x = xs + xf; if (x > 0) { sg[Gp[r]] = (sg[Gp[r]] || 0) + x; S += x; }
+  }
+  const m = {}; let nm = 0;
+  for (const g in W) { const s = S > 0 ? (sg[g] || 0) / S : 0; m[g] = W[g] / (W[g] + s); nm += s * m[g]; }
+  if (nm > 0) for (const g in m) m[g] /= nm;
+  let S2 = S; if (inflowTot != null) S2 = Ss + inflowTot;
+  const Tc = (X.SUB.food || 0) * N * T * (shortMul || 1);
+  const util = X.UT.food || 0.1, maxAdj = Math.min(X.MAX, 10 * Math.pow(10, util * 2)), e = X.EL.food || 1.0;
+  const adj = Math.pow(Tc / Math.max(S2, 1e-9), e);
+  return { T, Tc, S: S2, Ss, Sf, m: m.grain, e, maxAdj, adj, cl: adj <= X.MIN ? -1 : adj >= maxAdj ? 1 : 0, pg: (X.BASE.food || 1) * m.grain * Math.max(X.MIN, Math.min(maxAdj, adj)) };   // pg = 식량 1 단위(φ = 1)의 곡식 값
+}
+function ledgerIn(v, T) {   // 앞날 장부(T1452)가 내다본 오늘 뒤 T 날의 들어올 것(식량 환산 · ⓐ 밭 + ⓑ 지난 해 같은 날 흐름 + ⓒ 길 위)
+  const V1 = globalThis.__V1; const R = v._t1452; if (!R) return null;
+  const d0 = R.d; const Y = V1.Year(d0), F = R.hL < Y ? V1.Parts(v, d0) : null, Cal = V1.Cal();
+  const cv = V1.Cv(v, d0); let s = 0, sc = 0;
+  for (let k = 1; k <= T; k++) { const d = d0 + k; const ss = Cal && typeof Cal.seasonOf === 'function' ? Cal.seasonOf(d) : 'spring'; s += V1.In(v, R, d, d0, Y, F, ss, cv); sc += (cv[d] || 0); }
+  return [s, sc];
+}
+const vdK = new Map();   // `${d}|${vi}` → 식 칸(받는 곳 · 파는 곳이 같이 읽음)
+function rtrip(v) { if (v.__rt != null) return v.__rt; const X = globalThis.__V2; const w = v._world; const L = (v._near20 || []).map((b) => { const dd = require(path.resolve('sim/economy-sim.js')).villageDist(v, b); return X.trip(dd) * 2; }).filter((x) => isFinite(x)).sort((a, b) => a - b); if (!L.length) return 30; v.__rt = L[Math.floor(L.length / 2)]; return v.__rt; }
+const vx = []; let EREM = null;
+function erem(V1) { if (EREM) return EREM; EREM = []; for (let a = 0; a <= 120; a++) { let s = 1, e = 0; for (let t = 0; t < 365 * 130 && s > 1e-4; t++) { s *= 1 - V1.dayP(a + t / 365); e += s; } EREM.push(e); } return EREM; }
+globalThis.__td = function (v) {
+  if (!v || !v.name || !v._world) return;   // T1152 ① 의 가짜 마을(`_t1152Rho` 가 정본 tickDecay 를 부름)은 안 센다
+  try { const V1 = globalThis.__V1; if (V1) { const E = erem(V1); const ages = v.npcs.map((p) => E[Math.max(0, Math.min(120, Math.floor(+p.age || 0)))]).sort((x, y) => x - y); const dbg = v._dpDebug || {}, kd = v._kDbg || {}; const X2 = globalThis.__V2; let HC = null; try { if (X2 && X2.CAL && X2.cal1152) { const cc = X2.cal1152(Math.floor((v._world && v._world.day) || 0)); HC = [+(+cc.H).toPrecision(4), +(+cc.e).toPrecision(4)]; } } catch (e) { }
+    vx.push([Math.floor((v._world && v._world.day) || 0), vi(v), +V1.hunger(v).toPrecision(4), v.__jv != null ? +v.__jv.toPrecision(4) : null, ages.length ? Math.round(ages[ages.length >> 1]) : null, [dbg.K, dbg.logi, dbg.hunger, dbg.health, dbg.happy, dbg.prestige, dbg.gated ? 1 : 0, dbg.dP, v._natExp != null ? +(+v._natExp).toPrecision(4) : null, v._t1306R != null ? +(+v._t1306R).toPrecision(4) : null, v._t1297Gate ? 1 : 0, kd.slot, kd.prod, kd.fuel, v.housing != null ? +(+v.housing).toPrecision(4) : null], HC]); } } catch (e) { }
+  const w = v._world; const d = Math.floor((w && w.day) || 0); DAY = d;
+  const X = globalThis.__V2, V1 = globalThis.__V1; if (!X || !V1) return;
+  const i = vi(v), N = v.npcs.length;
+  const dead = v._fdDeadTot || 0, dd = dead - (lastDead.get(i) || 0); lastDead.set(i, dead);
+  const all = v._deadTot || 0, da = all - (lastAll.get(i) || 0); lastAll.set(i, all);
+  const fe = V1.tfe(v);
+  const et = eatT.get(i) || [0, 0]; eatT.set(i, [0, 0]); eatY.set(i, et);
+  // 식 안 값 — 지금(켬 꼴 T = 30) · ㉮ 듦 = 장부 · ㉯ 모자람 · ㉰ T = 왕복(가운데 이웃) · ㉱ 옛 꼴(끔 식)
+  let row = null;
+  try {
+    const T = 30, k0 = Kx(v, T); const L = ledgerIn(v, T);
+    const ka = L ? Kx(v, T, L[0]) : null;
+    const sh = et[0] > 0 ? 1 + et[1] / et[0] : 1; const kb = Kx(v, T, null, sh);
+    const rt = rtrip(v); const kc = Kx(v, rt);
+    const c0 = X.ctx(v); c0._t1649NoFlow = true; const To = X.target(v, 'food', c0); const po = X.price(To);
+    const adjo = Math.pow(To.target / To.sEff, To.e);
+    row = [k0.Tc, k0.Ss, k0.Sf, k0.m, k0.e, k0.adj, k0.cl, k0.pg, ka ? ka.pg : null, ka ? ka.cl : null, L ? L[0] : null, L ? L[1] : null, kb.pg, kb.cl, sh, kc.pg, kc.cl, rt, po, adjo <= X.MIN ? -1 : adjo >= To.maxAdj ? 1 : 0, To.target, To.sEff, To.base];
+    vdK.set(d + '|' + i, row);
+  } catch (e) { console.error('td', e && e.message); }
+  const cn = v.counts || {}; const P = v.dailyProductionBuf || {};
+  const pg = { grain: 0, fish: 0, meat: 0, other: 0 };
+  for (const r in P) { const p = X.phi(v, r); if (!(p > 0) || !(P[r] > 0)) continue; const g = V1.T86[r]; const k = g === 'grain' ? 'grain' : g === 'fish' ? 'fish' : g === 'meat' ? 'meat' : 'other'; pg[k] += p * P[r]; }
+  vd.push([d, i, N, +fe.toFixed(2), dd, da, +et[0].toFixed(2), +et[1].toFixed(2), cn.farmer || 0, cn.fisher || 0, cn.hunter || 0, cn.forager || 0, cn.lumberjack || 0, cn.miner || 0, +pg.grain.toFixed(2), +pg.fish.toFixed(2), +pg.meat.toFixed(2), +pg.other.toFixed(2), row]);
+};
+// ── 고리 ──
+let cur = null; const legs = []; const it = []; const it2 = []; const it3 = [];
+const kOf = new Map();
+globalThis.__ti = function (a, day) { const kk = day + '|' + vi(a.v); const k = kOf.get(kk) || 0; kOf.set(kk, k + 1); cur = { a, ai: vi(a.v), day, k, cands: null, L: [], crisis: false }; };
+globalThis.__tc = function (a, cands, crisis) { if (cur) { cur.cands = cands; cur.crisis = crisis; } };
+globalThis.__tl = function (r, b, pFrom, tc, loss, ppu, n, food, dist, pToRaw, mv) {
+  if (!cur) return; const X = globalThis.__V2; const pte = (ppu + pFrom * (1 + X.TAU) + tc) / ((1 - X.TAU) * (1 - loss));
+  const L = { r, b: b.v, bi: vi(b.v), pFrom, pte, pToRaw, tc, loss, n, prof: ppu * n, food, dist };
+  cur.L.push(L);
+  if (GRAIN.has(r) && !process.env.PR_NOLEGS) legs.push([cur.day, cur.ai, L.bi, r, +dist.toFixed(1), +X.phi(cur.a.v, r).toPrecision(4), +pFrom.toPrecision(5), +pToRaw.toPrecision(5), +pte.toPrecision(5), +tc.toPrecision(5), +loss.toPrecision(4), +n.toPrecision(4), +(ppu * n).toPrecision(5), +(+mv || 0).toPrecision(5), +(dist / X.CDS).toPrecision(4), +X.kg(r).toPrecision(4), cur.k]);
+};
+function pickBest(Ls, crisis, profOf) {
+  const X = globalThis.__V2; let best = null, bestF = null;
+  for (const L of Ls) { const p = profOf(L); if (!(p > 0)) continue; if (!best || p > best.p) best = { L, p }; if (crisis && L.food && (!bestF || p > bestF.p)) bestF = { L, p }; }
+  if (best && crisis && bestF && bestF !== best && bestF.p >= best.p * X.TOL) best = bestF;
+  return best;
+}
+// 후보 값(받는 곳 · 그날) ÷ 지금 받는 곳 값 — 받는 값만 바꾼다. 켬 판에서만 뜻(곡식 품목 · φ 는 상쇄).
+function candRatio(b, ci) {
+  const row = vdK.get((DAY) + '|' + vi(b)) || vdK.get((DAY - 1) + '|' + vi(b)); if (!row) return null;
+  const now = row[7]; if (!(now > 0)) return null;
+  const v = [row[8], row[12], row[15], row[18]][ci]; if (v == null) return null;
+  return (ci === 3 ? v / (row[22] || 1) : v) / now;   // ㉱ 옛 꼴은 'food' 값(φ 1) 그대로 · 나머지는 식량 1 단위 곡식 값
+}
+globalThis.__tb = function (best, thr) {
+  if (!cur) return; const X = globalThis.__V2; const c = cur; cur = null;
+  const launched = !!(best && best.profit > thr);
+  const row = [c.day, c.ai, best ? best.cand.res : null, launched ? 1 : 0, best ? vi(best.b.v) : -1, +thr.toPrecision(5)];
+  it2.push(best && launched ? +best.N_units.toPrecision(4) : 0);
+  let root = null;
+  if (best) { try { const fl = (v, r) => { const T = X.target(v, r, X.ctx(v)); const adj = Math.pow(T.target / T.sEff, T.e); return [T.sEff <= 0.1 + 1e-12 ? 1 : 0, adj >= T.maxAdj ? 1 : adj <= X.MIN ? -1 : 0]; }; root = [fl(best.b.v, best.cand.res), fl(c.a.v, best.cand.res)]; } catch (e) { } }
+  it3.push([c.k, best ? +best.profit.toPrecision(5) : 0, best ? +best.N_units.toPrecision(4) : 0, best ? +best.pFrom.toPrecision(5) : 0, best ? +best.pTo.toPrecision(5) : 0, root, best ? +X.phi(c.a.v, best.cand.res).toPrecision(4) : 0]);
+  for (let ci = 0; ci < 4; ci++) {
+    const cache = new Map();
+    const cf = pickBest(c.L, c.crisis, (L) => { if (!GRAIN.has(L.r)) return L.prof; let q = cache.get(L.bi); if (q === undefined) { q = candRatio(L.b, ci); cache.set(L.bi, q); } if (q == null) return L.prof; return X.lp(L.pFrom, L.pte * q, L.tc, L.loss) * L.n; });
+    row.push(cf ? cf.L.r : null, cf && cf.p > thr ? 1 : 0, cf ? cf.L.bi : -1, cf ? +cf.L.n.toPrecision(4) : 0);
+  }
+  it.push(row);
+};
+// ── 광산6 직업 저울(실현 배분이 읽은 값) ──
+const jobs = [];
+globalThis.__arc = function (O, v, world, cands, ctx) {
+  const res = O(v, world, cands, ctx);
+  if (ctx && !ctx.noFold) { try { let t = 0; for (const x of (res || [])) if (Array.isArray(x) && +x[1] > t) t = +x[1]; v.__jv = ctx.period > 0 ? t / ctx.period : null; } catch (e) { } }
+  if (ctx && !ctx.noFold && /^광산6$|^농촌11$|^광산1$/.test(v.name)) { try { jobs.push([(world && world.day) || 0, v.name, (res || []).map((x) => [x[0], +(+x[1]).toPrecision(4)])]); } catch (e) { } }
+  return res;
+};
+process.on('exit', () => { fs.writeFileSync(OUT, JSON.stringify({ vName, vd, legs, it, it2, it3, vx, jobs, cols: { vd: 'd vi N fe dead deadAll need gap farmer fisher hunter forager lumberjack miner pGrain pFish pMeat pOther row', row: 'Tc Ss Sf m e adj cl pg pgA clA ledIn ledCv pgB clB sh pgC clC rt pOld clOld tOld sOld bOld', legs: 'd a b r dist phi pFrom pToRaw pte tc loss n prof mv days kgcap', it: 'd a res launched b thr [cfRes cfL cfB cfN]×4(㉮㉯㉰㉱)' } })); });
