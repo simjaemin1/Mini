@@ -100,7 +100,7 @@ const FLAT = new Set(['yard', 'farm', 'bridge', 'roof', 'ground', 'shore', 'ditc
 const CAP = new Set(['furniture', 'prop', 'canopy', 'branch', 'rock', 'reed', 'grass', 'plant', 'bush', 'herb', 'ore', 'site']);
 const SNOWM = require(path.join(ROOT, 'server', 'snow.js'));
 const PLANTS = ['bush', 'herb'];   // ★[T1673] 제 키 판을 따로 찍는 층(면 열쇠 = 층 이름 · h = 서버 `SURF_H`)
-const PLANT_AT = ['p', 't'];       // 그 판을 찍는 자리(㉧ 덤불 · 약초 · ㉣ 나무)   // 선 것 — 윗면 띠
+//   제 키 판을 찍는 자리 = 끔 판 지도에 그 층이 선 자리(`opts.plantAt` — 자리마다 층 이름 · 첫 판이 고르고 둘째 판이 그대로 쓴다)   // 선 것 — 윗면 띠
 const PART = new Set(['granary']);   // 지붕 + 벽 + 기둥 통짜 — 물매만 희어진다(층 화소의 4 분의 1 넘게)
 const NOSNOW = new Set(['water', 'road', 'floor', 'wall']);   // (다) — 이 판 자리의 벽은 다 큰집 벽(바닥 칸에 닿는다 = 처마 아래)
 // 페이지 안 — "맨 위 주인" 지도(그린 차례대로 그림 알파를 다시 찍는다) + 칸 다이아(땅 · 물 · 물가 · 길 · 실내 바닥)
@@ -650,7 +650,7 @@ async function phase34(browser, z, central) {
       for (const v of levels) { const c = await capture(E.page, v); caps.push(c); dump(`${tag}-${sc.id}-${v === null ? 'off' : v}`, c.png); }
       //   ★[T1673] 제 키 판 — 덤불 · 약초마다 적설 눈금을 그 면의 깊이로 세워 찍는다(맨 끝 적설 0 판 뒤 · 지도는 같은 자리 그대로)
       const px = {};
-      if (opts && opts.plant && PLANT_AT.includes(sc.id)) for (const P of opts.plant) {
+      if (opts && opts.plant) for (const P of opts.plant.filter((q) => !opts.plantAt || (opts.plantAt[sc.id] || []).includes(q))) {
         px[P] = [];
         for (const v of levels.slice(0, 5)) {
           const cm = +SNOWM.depthOfCover(v, SNOWM.SURF_H[P]).toFixed(4);
@@ -744,7 +744,7 @@ async function phase34(browser, z, central) {
     }
     return Object.assign(best, { all: pts.length });
   }, [V.cx * 32 + 16, V.cy * 32 + 16]);
-  ok(!!PS && PS.bush > 0 && PS.herb > 0 && PS.lx != null, '전제: ㉧ 덤불 · 약초 자리 — 둘이 같이 선 곳 곁 빈 땅', PS ? `마을 둘레 덤불 · 약초 ${PS.all} · 둘레 덤불 ${PS.bush} · 약초 ${PS.herb} · 선 칸 ${PS.lx != null ? [PS.lx, PS.ly].join(',') : '없음'}` : '없음');
+  ok(!!PS && PS.bush + PS.herb > 0 && PS.lx != null, '전제: ㉧ 덤불 · 약초 자리 — 덤불 · 약초가 선 곳 곁 빈 땅(제 키 판은 끔 지도에 그 층이 선 자리마다)', PS ? `마을 둘레 덤불 · 약초 ${PS.all} · 둘레 덤불 ${PS.bush} · 약초 ${PS.herb} · 선 칸 ${PS.lx != null ? [PS.lx, PS.ly].join(',') : '없음'}` : '없음');
   if (PS && PS.lx != null) SC.push({ id: 'p', x: PS.lx, y: PS.ly, abs: [PS.zx + PS.lx, PS.zy + PS.ly] });
   ok(ROAD.length === 15, '전제: 길 띠 다섯 칸을 골랐다(땅 · 건물 없음)', `${ROAD.length / 3}칸`);
   const OFF = await tour(E, [null], '끔');
@@ -783,7 +783,9 @@ async function phase34(browser, z, central) {
   E = await enter(browser);
   ok(E.inWorld && E.clock, '입장(켬) · 같은 날');
   const LV = [0, 0.29, 0.3, 0.31, 1];
-  const ON = await tour(E, [...LV, 0], '켬', { plant: PLANTS });
+  const plantAt = {}; for (const sc of SC) { const m = OFF[sc.id] && OFF[sc.id].map; plantAt[sc.id] = m && m.names ? PLANTS.filter((P) => m.names.includes(P)) : []; }
+  say(`    [제 키 판 자리] ${Object.entries(plantAt).map(([k, v]) => `${k}: ${v.join(',') || '-'}`).join(' · ')}`);
+  const ON = await tour(E, [...LV, 0], '켬', { plant: PLANTS, plantAt });
   if (OUT) {   // 표 재료 모드만 — 자리 둘을 더한다(판정은 (가) 없이 · 표에 적을 층): ㉤ 가구(사유지에 놓는다 — t1614-mesh 문법) · ㉥ 둘째 마을(바위 · 나무)
     //   기본 자리 넷을 다 돈 **뒤**에 한다 — 앞에서 하면 그 몸이 지나온 곳이 끔 판과 달라 (가) 가 흔들린다(표 재료 판 실측).
     const F = await furnish(E.page);
