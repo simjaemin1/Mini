@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 2
+// @bait 3
 // === scripts/test-t1652-leave-now.js — [T1652 · T1641 회부 5 · 7 · 8 · 9] 떠날 사람 수는 "오늘의 어긋남"(쌓지 않는다) · 한 사람 더의 거둠은 일 배정 정본 · 내가 보낸 사람은 안다 ===
 //
 // ★카드(지시/지시_T1652.md 할 일 3 — T1641 하네스 19종은 판의 오가기를 못 잡았다):
@@ -13,6 +13,12 @@
 // ★미끼 둘(이 파일 안 · 바꾼 자리 정확히 1곳씩):
 //   ⓐ 쌓기를 되살린 사본(가 — 그날 걷는 몸 = 쌓은 q* 의 정수 몫) → ㉡ "q* < 1 인 날 떠남 0" 줄이 빨강
 //   ⓑ 직선 몫을 되살린 사본(나 — W(n) = n × 식량 일꾼 ÷ N · 사람이 나가도 집 몫이 안 오르고 빈 자리를 n 번째마다 다시 센다) → ㉠ 줄이 빨강
+// ★[T1666 더함 · 지시 T1666 덧붙임 하나 할 일 2] 가 — 남은 짐은 받는 곳 곳간에 들어가 n 명이 나눈다(서버 `_t1080Arrive` 가 붓는 그 자리 · 짐을 MB 에 따로 더하지 않는다):
+//   ⑤-ⓐ 짐을 든 사람의 득 = "짐을 받는 곳 곳간(F)에 넣고 n 으로 나눈 몫"으로 센 MB − MC(정본 `t1652Model` 에 F + 짐을 넣은 받는 곳 · 손으로 센 값과 같다 · 넷)
+//   ⑤-ⓑ 짐 0(집 곳간 0)이면 종전 식(T1652 줄)과 같은 q* · 첫 득(다섯 — 받는 곳 · 길 · 빚을 바꿔)
+//   ⑤-ⓒ 식이 보는 받는 곳 곳간 = `_t1080Arrive` 가 붓는 자리(`to.econ.storage` · 몫 식 F = `totalFoodEquivalent(v)` 가 읽는 `v.storage` — 곳간에 넣은 만큼 F 가 오른다)
+//   ⑤-ⓓ 같은 몫인 쌍둥이 마을(빈 식량 자리 0 · 침상 넉넉)은 짐이 있어도 서로 보내는 사람 0(넷)
+//   미끼 하나 더(ⓒ 짐을 MB 에 따로 더하는 옛 줄로 되돌린 사본) → ⑤-ⓐ · ⑤-ⓓ 빨강
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1652-leave-now.js
 'use strict';
@@ -189,6 +195,78 @@ console.log('④ 미끼 둘(이 파일 안 · 바꾼 자리 1곳씩)');
   const save = { pass, fail }; const silent = console.log; console.log = () => {};
   let rows; try { rows = judge(pure(EB), '미끼 ⓑ '); } finally { console.log = silent; pass = save.pass; fail = save.fail; }
   ok(B.cnt === 1 && rows && rows.scan === false, '★미끼 ⓑ 바꾼 자리 1곳(직선 몫을 되살린 사본 — 나간 자리가 집 몫을 안 올리고 · 빈 자리를 n 번째마다 다시 센다) — ㉠ 줄이 빨강(q* 가 튄다)', [B.cnt, rows && Object.keys(rows).filter((k) => !rows[k])]);
+}
+
+// ── ⑤ T1666 가 — 남은 짐은 받는 곳 곳간에(n 명이 나눈다) ──
+function pure66(E, EO) {
+  const out = {}, U = 1;
+  const mk = (h, H) => E.t1652Model(Object.assign({ H }, h), U);
+  const run = (EE, h, rs, o) => {
+    o = Object.assign({ H: 30, d: 0, D: 14 }, o || {});
+    const M = EE.t1652Model(Object.assign({ H: o.H }, h), U), pack = Math.min(M.F / M.N, 25 / 0.7);
+    const cands = rs.map((r, i) => ({ key: i, t: r.t, add: 0, M: EE.t1652Model(Object.assign({ H: o.H }, r), U) }));
+    return { Q: EE.t1652Q(M, cands, new Array(Math.round(h.N)).fill(o.d), { D: o.D, pack }), M, pack, o };
+  };
+  // ⓐ 첫 득 g0 = MB(짐을 받는 곳 F 에 넣은 몫 · 따로 안 더함) − MC — 손으로 센 값
+  out.pooled = [];
+  for (const [h, r, o] of [
+    [{ N: 40, F: 600, P: 18, Imp: 0, cntF: 20, capF: 20, beds: 60 }, { N: 30, F: 300, P: 30, Imp: 0, cntF: 15, capF: 15, beds: 60, t: 2 }, {}],
+    [{ N: 40, F: 2000, P: 10, Imp: 0, cntF: 20, capF: 20, beds: 60 }, { N: 30, F: 0, P: 25, Imp: 0, cntF: 15, capF: 16, beds: 60, t: 1 }, { H: 90 }],
+    [{ N: 20, F: 300, P: 5, Imp: 1, cntF: 10, capF: 10, beds: 30 }, { N: 25, F: 100, P: 30, Imp: 0, cntF: 12, capF: 14, beds: 40, t: 0.4 }, { d: 3 }],
+    [{ N: 60, F: 900, P: 20, Imp: 0, cntF: 30, capF: 30 }, { N: 10, F: 50, P: 12, Imp: 0, cntF: 5, capF: 5, beds: 12, t: 3 }, { H: 45, d: 1 }],
+  ]) {
+    const { Q, M, pack, o: oo } = run(E, h, [r]);
+    const H = oo.H, tt = Math.min(Math.max(0, r.t), H), left = Math.max(0, pack - tt), rest = H - tt, n = r.N + 1;
+    const ru = mk(Object.assign({}, r, { F: r.F + left }), H);   // 짐을 받는 곳 곳간에 넣은 그 마을
+    const cu = Math.min(1, ((r.F + left) / H + ru.Pn(n)) / n), c2 = Math.min(1, cu, ru.cB(n));
+    const dArr = oo.d + Math.max(0, tt - pack), w = Math.max(0, (oo.D - dArr) / (oo.D - oo.d));
+    const mb = w * E.t1641Fed(rest, dArr, oo.D, c2), mc = E.t1641Fed(H, oo.d, oo.D, M.c(M.N, 0));
+    out.pooled.push({ left: +left.toFixed(3), g0: +Q.g0.toFixed(6), hand: +(mb - mc).toFixed(6), ok: left > 0 && Math.abs(Q.g0 - (mb - mc)) < 1e-9 });
+  }
+  // ⓑ 짐 0(집 곳간 0) — origin/main 식과 같은 q* · g0
+  out.zero = [];
+  if (EO) for (const [r, o] of [[{ N: 30, F: 300, P: 30, Imp: 0, cntF: 15, capF: 16, beds: 34, t: 2 }, {}], [{ N: 30, F: 900, P: 40, Imp: 0, cntF: 15, capF: 18, t: 0.5 }, { H: 90 }],
+    [{ N: 50, F: 0, P: 60, Imp: 2, cntF: 25, capF: 25, beds: 50, t: 4 }, { d: 5 }], [{ N: 10, F: 2000, P: 5, Imp: 0, cntF: 5, capF: 9, beds: 40, t: 1 }, { H: 24 }], [{ N: 30, F: 300, P: 30, Imp: 0, cntF: 15, capF: 16, beds: 34, t: 9 }, {}]]) {
+    const h = { N: 40, F: 0, P: 12, Imp: 0, cntF: 20, capF: 21, beds: 44 };
+    const a = run(E, h, [r], o).Q, b = run(EO, h, [r], o).Q;
+    out.zero.push([+a.q.toFixed(6), +b.q.toFixed(6), +a.g0.toFixed(6), +b.g0.toFixed(6)]);
+  }
+  // ⓓ 같은 몫 쌍둥이(빈 식량 자리 0) — 짐이 있어도 q* = 0
+  out.twin = [];
+  for (const [h, H] of [[{ N: 40, F: 600, P: 18, Imp: 0, cntF: 20, capF: 20, beds: 60 }, 30], [{ N: 40, F: 3000, P: 30, Imp: 0, cntF: 20, capF: 20 }, 30],
+    [{ N: 40, F: 1200, P: 8, Imp: 0, cntF: 20, capF: 20, beds: 50 }, 90], [{ N: 25, F: 500, P: 12, Imp: 1, cntF: 12, capF: 12, beds: 40 }, 45]]) {
+    const { Q, pack } = run(E, h, [Object.assign({}, h, { t: 1 })], { H });
+    out.twin.push({ pack: +pack.toFixed(2), q: +Q.q.toFixed(6) });
+  }
+  return out;
+}
+function judge66(o, tag) {
+  const rows = {};
+  rows.pooled = ok(o.pooled.length === 4 && o.pooled.every((x) => x.ok), `${tag}⑤-ⓐ 짐을 든 사람의 첫 득 = 짐을 받는 곳 곳간에 넣고 n 으로 나눈 몫으로 센 MB − MC(손으로 센 값 · 넷 · 짐 > 0)`, o.pooled);
+  rows.zero = ok(o.zero.length === 5 && o.zero.every((x) => x[0] === x[1] && x[2] === x[3]), `${tag}⑤-ⓑ 짐 0(집 곳간 0)이면 종전 식(T1652 — 짐을 따로 더하던 줄)과 같은 q* · 첫 득(다섯)`, o.zero);
+  rows.twin = ok(o.twin.length === 4 && o.twin.every((x) => x.pack > 0 && x.q === 0), `${tag}⑤-ⓓ 같은 몫 쌍둥이 마을(빈 식량 자리 0)은 짐이 있어도 서로 보내는 사람 0(넷)`, o.twin);
+  return rows;
+}
+console.log('⑤ T1666 가 — 남은 짐은 받는 곳 곳간에 들어가 n 명이 나눈다');
+const OLD66 = ['const b = t1641MB(H, g.d, D, u.t, pack, u.M.cF(n, -t1666Left(H, u.t, pack)), u.M.cB(n), true) - mc;', 'const b = t1641MB(H, g.d, D, u.t, pack, u.M.cF(n), u.M.cB(n)) - mc;'];   // 짐을 MB 에 따로 더하던 T1652 줄(종전 식)
+const EO66 = (() => { const B = copyWith(OLD66[0], OLD66[1], 'old66'); delete require.cache[require.resolve(B.f)]; return B.cnt === 1 ? require(B.f) : null; })();   // ⑤-ⓑ 의 종전 식 = 이 한 줄만 되돌린 사본(origin/main 에는 `t1652Q` 가 아직 없다)
+judge66(pure66(E, EO66), '');
+{
+  const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'), S = fs.readFileSync(F_E, 'utf8');
+  const arr = (V.match(/function _t1080Arrive\(w, to\) \{[\s\S]*?\n\}/) || [''])[0];
+  const lv = (S.match(/function t1641Leave\(v, day\) \{[\s\S]*?\n\}/) || [''])[0];
+  const v = E.createVillage({ name: '곳간', initialPop: 20, fertility: 0.8, water: 0.3, game: 0.3, wood: 1, ore: 0, stone: 1, size: 400 });
+  const f0 = E.totalFoodEquivalent(v); v.storage.food = (v.storage.food || 0) + 50; const f1 = E.totalFoodEquivalent(v);
+  ok(/to\.econ\.storage\[k\] = \(to\.econ\.storage\[k\] \|\| 0\) \+ a/.test(arr) && /F: totalFoodEquivalent\(v\)/.test(lv) && /u\.M\.cF\(n, -t1666Left\(H, u\.t, pack\)\)/.test(S) && Math.abs(f1 - f0 - 50) < 1e-9,
+    '⑤-ⓒ 식이 보는 받는 곳 곳간 = `_t1080Arrive` 가 붓는 자리(`to.econ.storage` → 몫 식 F = `totalFoodEquivalent` · 곳간에 50 넣으면 F +50) · `t1652Q` 가 짐을 그 F 에 넣어 센다', { dF: +(f1 - f0).toFixed(6) });
+}
+{
+  const B = copyWith(OLD66[0], OLD66[1], 'baitC');
+  delete require.cache[require.resolve(B.f)];
+  const EB = require(B.f);
+  const save = { pass, fail }; const silent = console.log; console.log = () => {};
+  let rows; try { rows = judge66(pure66(EB, EO66), '미끼 ⓒ '); } finally { console.log = silent; pass = save.pass; fail = save.fail; }
+  ok(B.cnt === 1 && rows && rows.pooled === false && rows.twin === false, '★미끼 ⓒ 바꾼 자리 1곳(짐을 MB 에 따로 더하는 옛 줄로 되돌린 사본) — ⑤-ⓐ · ⑤-ⓓ 줄이 빨강', [B.cnt, rows && Object.keys(rows).filter((k) => !rows[k])]);
 }
 console.log(`\n=== T1652 하네스: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
