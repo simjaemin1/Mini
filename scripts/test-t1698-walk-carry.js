@@ -15,6 +15,7 @@
 //   ② 켬 — 한 틱에 걷는 알갱이 ≤ 제 몫의 두 배(가장 큰 틱 ÷ 가운데 ≤ 2) · 종전은 cap(15)
 //   ③ 켬 — 밀림이 남은 순간에 저장 → 되살림(같은 몸에 `_t1034Apply`) 해도 끝 자리 · 걸은 알갱이 합 = 되살림 없는 판(사라짐 0 · 두 번 0)
 //   ④ 끔(기본) — 종전 그대로: 날마다 버림 > 0 · 가장 큰 틱 = cap(옛 코드 빨강의 근거 — ① ② 가 끔에서 빨강)
+//   ⑥ ★[T1721] 느린 틱 1.5 · 2 · 3배 — 켬은 그날 끝 밀림 ≤ 1(밀림을 그날 남은 econ 시간에 고르게 · `_t1698Pace`) · 견줌으로 T1698 첫 꼴(한 틱 둘까지)의 밀림을 적는다
 //   ⑤ 미끼 — 아이가 실을 때 villages.js 글자 한 자리만 바꿈: B1 되살림이 밀린 알갱이를 버림 ⇒ ③ 빨강 · B2 켬 갈래도 원점을 옮김 ⇒ ① 빨강
 //
 // 실행: node scripts/test-t1698-walk-carry.js   (아이 프로세스 여섯 · 몇 초)
@@ -24,12 +25,15 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const VFILE = path.join(ROOT, 'server', 'villages.js');
 const BAITS = [
-  ['B1 되살림이 밀린 알갱이를 버림', 'body._t1253N=(T1698_WALK_CARRY&&S.act.bk>0)?-(S.act.bk|0):0;', 'body._t1253N=0;'],
+  ['B1 되살림이 밀린 알갱이를 버림', 'body._t1182At-=S.act.bk*1000/', 'body._t1182At-=0*1000/'],
   ['B2 켬 갈래도 원점을 옮김(종전 버림)', 'if (body._t1182At == null) body._t1182At = _o; body._t1253N = _n0 + _sn; _t1698.gr += _sn; if (k > _sn) _t1698.lag++; }', 'if (k > cap) { body._t1182At = _bn; body._t1253N = 0; } else { body._t1253N = _n0 + _sn; } _t1698.gr += _sn; }'],
 ];
 
+//   ★[T1721] 견줌 팔(판정 줄 아님) — T1698 첫 꼴 '제 몫 + 하나'(min(k, cap, 2))
+const TWO = ['T1698 첫 꼴(한 틱 둘까지)', '_sn = _t1698Pace(body, k, cap, _bn);', '_sn = Math.max(0, Math.min(k, cap, 2));'];
 if (process.argv[2] === '--child') {
-  const bait = process.argv[3] !== '-' ? BAITS[+process.argv[3]] : null, restoreAt = process.argv[4] === 'restore';
+  const restoreAt = process.argv[4] === 'restore', SLOW = +(process.argv[5] || 1);
+  const bait = process.argv[3] === 'two' ? TWO : process.argv[3] !== '-' ? BAITS[+process.argv[3]] : null;
   if (bait) {
     const old = Module._extensions['.js'];
     Module._extensions['.js'] = function (m, f) {
@@ -57,7 +61,7 @@ if (process.argv[2] === '--child') {
         spawnNpc: (o) => { const p = { pid: 'n' + (++nid), x: o.x, y: o.y, hp: 100, hunger: 100, thirst: 100, name: o.name }; players.set(p.pid, p); npcs.set(p.pid, p); return p; },
         xzonePost: () => new Promise(() => {}) },
       caravanBodies: new Map(), _carTickAt: undefined });
-    let wall = W0, k = 0, dayEnd = 0, phase = 'day';
+    let wall = W0, k = 0, dayEnd = LEFT, phase = 'day';
     const setClock = () => { CLK = BASE + wall; S.epoch = E0; };
     setClock();
     const c = { id: 11, from: a, to: b, trader: a.npcs[0], state: 'outbound', departDay: D0, arriveDay: D0 + 6, returnArriveDay: D0 + 9, escort: 0, giveRes: 'wood', giveAmt: 5 };
@@ -69,20 +73,20 @@ if (process.argv[2] === '--child') {
     const per = []; let restored = false, bkAt = null, gr0 = Q.stat.gr;
     const tick = () => { const g = Q.stat.gr; mute(() => P.tick(Date.now())); per.push(Q.stat.gr - g); };
     while (k < 30000) {
-      wall += 33.333; k++; setClock();
+      wall += 33.333 * SLOW; k++; setClock();
       if (phase === 'day' && wall >= dayEnd + 1500) { phase = 'close'; w.day++; S.lastGameDay++; S.tickJobs = [{}]; continue; }
       if (phase === 'close' && wall >= dayEnd + 3000) { phase = 'day'; S.tickJobs = null; dayEnd += M; S._t1253Edge = true; try { tick(); } finally { S._t1253Edge = false; } continue; }
       if (phase === 'close') continue;
       tick();
       //   ③ 되살림 — 둘째 날 마감 끝 뒤 열 틱(밀림이 남은 순간)
-      if (restoreAt && !restored && dayEnd === M && wall >= 3000 + 333) {
+      if (restoreAt && !restored && dayEnd === LEFT + M && wall >= LEFT + 3000 + 333) {
         const bk = Q.bk(body); const js = JSON.stringify(mute(() => P.pack())); S._t1034Saved = new Map(Object.entries(JSON.parse(js).b)); mute(() => P.restore(body, Date.now())); restored = true; bkAt = bk;
       }
-      if (dayEnd >= 2 * M && wall >= dayEnd - 20000) break;   // 사흘째 낮 끝 20초 전
+      if (dayEnd >= LEFT + 2 * M && wall + 33.333 * SLOW >= dayEnd + 1500) break;   // 사흘째 마감 바로 앞 틱(★[T1721] 켬은 밀림을 그날 끝까지 고르게 갚으니 그날 끝에서 잰다)
     }
     const en = mute(() => P.econNow()), walked = Q.stat.gr - gr0, due = Math.floor((en - o0) / TK);
     const s = per.filter((x) => x > 0).sort((x, y) => x - y);
-    out = { on: Q.on, walked, due, left: due - walked, max: Math.max(...per), med: s[s.length >> 1], drop: Q.stat.drop, prog: +body.prog.toFixed(6), N: body._t1253N, bkAt, restored, ticks: per.length };
+    out = { enEnd: +(en - (w.day + 1) * M).toFixed(1), wday: w.day, P: body._t1698P, on: Q.on, walked, due, left: due - walked, max: Math.max(...per), med: s[s.length >> 1], drop: Q.stat.drop, prog: +body.prog.toFixed(6), N: body._t1253N, bkAt, restored, ticks: per.length };
   } catch (e) { out = { err: String(e && e.stack || e).slice(0, 900) }; }
   process.stdout.write('@@' + JSON.stringify(out) + '\n');
   process.exit(0);
@@ -90,9 +94,9 @@ if (process.argv[2] === '--child') {
 
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); };
-const child = (bait, on, mode) => {
+const child = (bait, on, mode, slow) => {
   const E = Object.assign({}, process.env); delete E.T1698_WALK_CARRY; delete E.T1253_CLOCK_FIX; if (on) E.T1698_WALK_CARRY = '1';
-  const r = spawnSync(process.execPath, [__filename, '--child', bait == null ? '-' : String(bait), mode || '-'], { encoding: 'utf8', env: E, timeout: 120000, maxBuffer: 1 << 26 });
+  const r = spawnSync(process.execPath, [__filename, '--child', bait == null ? '-' : String(bait), mode || '-', String(slow || 1)], { encoding: 'utf8', env: E, timeout: 120000, maxBuffer: 1 << 26 });
   const line = ((r.stdout || '') + '').split('\n').find((l) => l.startsWith('@@'));
   return line ? JSON.parse(line.slice(2)) : { err: ((r.stderr || '') + (r.stdout || '')).slice(-900) };
 };
@@ -114,5 +118,12 @@ ok(!OFF.err && OFF.drop > 0 && !good(OFF) && !flat(OFF), '④ 끔 = 버림 > 0 �
 console.log('\n⑤ 미끼');
 const b1 = child(0, true, 'restore'); ok(!b1.err && !same(ON, b1), '⑤ 미끼 B1 ' + BAITS[0][0] + ' ⇒ ③ 빨강(바꾼 자리 villages.js 한 곳)', J({ prog: b1.prog, walked: b1.walked, err: b1.err }));
 const b2 = child(1, true); ok(!b2.err && !good(b2), '⑤ 미끼 B2 ' + BAITS[1][0] + ' ⇒ ① 빨강(바꾼 자리 villages.js 한 곳)', J({ walked: b2.walked, due: b2.due, err: b2.err }));
+console.log('\n⑥ ★[T1721] 느린 틱 — 존 틱을 이름값의 1.5 · 2 · 3배로(사흘째 마감 바로 앞 밀림 알갱이)');
+const SL = {};
+for (const m of [1.5, 2, 3]) {
+  const R = child(null, true, '-', m), T = child('two', true, '-', m); SL[m] = [R.left, T.left];
+  ok(!R.err && R.left >= 0 && R.left <= 1 && R.drop === 0, `⑥ ${m}배 — 그날 끝에 밀림 ≤ 1(쌓이지 않음 · 버림 0)`, J({ left: R.left, max: R.max, med: R.med, err: R.err }));
+  console.log(`    (견줌 · 판정 아님) T1698 첫 꼴 '한 틱 둘까지' ${m}배: 사흘째 끝 밀림 ${T.left} 알갱이 · 한 틱 최대 ${T.max}`);
+}
 console.log(`\n${fail ? '✗' : '✓'} T1698 ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

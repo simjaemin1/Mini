@@ -6512,11 +6512,23 @@ function t1034Flush() {
   return 1;
 }
 // 메타 행 곁 칸 — 몸마다(이웃 존 몸은 T533 길이 맡는다 · 뺀다). 아직 몸을 못 받은 되돌림 칸(다시 뜬 직후 T775 줄)은 그대로 이어 싣는다.
+function _t1698Pace(body, k, cap, en) {   // ★[T1721 · PM 물음] 켬 — 이 틱에 걸을 알갱이: 밀림을 그날 남은 econ 시간에 고르게(새 수 0)
+  //   밀림 비 r = 밀린 알갱이 ÷ 그날 끝(다음 창)까지 남은 알갱이 — econ 날이 바뀐 뒤 첫 몸 틱(창이 닫힌 틱)에 잡는다(econ 날 시계가 서는 곳은 하루 경계뿐 — T1693 귀 판). 틱마다 남길 밀림 = r × 남은 알갱이(내림) ⇒
+  //   밀림이 econ 시간에 곧게 줄어 그날 끝에 0 이 된다(틱 빠르기와 무관 — 느린 틱도 그날 안에 갚는다). 한 틱 몫 = 밀린 수 − 남길 밀림 · 상한 cap(종전 수) 안.
+  //   cap 에 걸려 남은 몫은 버리지 않는다(다음 틱 · 다음 날 비로 이어 받는다).
+  if (k <= 0) return 0;
+  const M = state.dayMs || 1, D = state.world ? (state.world.day | 0) : 0, tk = 1000 / ((state.warLive && state.warLive.TICK_HZ) || 30);
+  const R = Math.max(0, Math.floor(((D + 1) * M - en) / tk));
+  let P = body._t1698P;
+  if (!P || P.D !== D) P = body._t1698P = { D, r: R > 0 ? k / R : 0 };
+  const keep = Math.min(k, Math.floor(P.r * R));
+  return Math.max(0, Math.min(k - keep, cap));
+}
 function _t1698Bk(body) {   // ★[T1698] 이 몸의 밀린 알갱이(`tickCaravanBodies` 의 k 식 그대로 · 읽기만)
   if (!T1253_CLOCK_FIX || body._t1182At == null) return 0;
-  const hz = (state.warLive && state.warLive.TICK_HZ) || 30, k = Math.floor(Math.max(0, _t1253Now() - body._t1182At) * hz / 1000) - (body._t1253N | 0);
-  if (k > 0) _t1698.bkSave += k;
-  return Math.max(0, k);
+  const hz = (state.warLive && state.warLive.TICK_HZ) || 30, k = Math.max(0, _t1253Now() - body._t1182At) * hz / 1000 - (body._t1253N | 0);   // 소수 그대로(되살린 판이 알갱이 내림 자리까지 같게)
+  if (k > 0) _t1698.bkSave += Math.floor(k);
+  return k > 0 ? k : 0;
 }
 function _t1034Pack(checkpoint) {
   const _t1034StatOut = checkpoint ? structuredClone(_t1034Stat) : _t1034Stat;
@@ -6527,7 +6539,7 @@ function _t1034Pack(checkpoint) {
     b[String(id)] = { ph: body.phase, dd: body.delayedDays | 0, seen: body._evSeenDelay | 0, rf: body.repairFailN | 0, lg: Number.isFinite(body.lingerUntil) ? body.lingerUntil : null,
       da: body.departAt, aa: body.arriveAt, ppd: body.pxPerDay, nom: body.nomPxMs, pg: body.prog, at: Date.now(),
       ...(T1253_CLOCK_FIX ? { ax: body._t1182 ? 'e' : 'w' } : {}),   // ★[T1289] 켬만 — 시각 칸(lg · da · aa · T.t0)의 축 표지('e' econ 날 시계 · 'w' 벽시계 · 끔 = 칸 없음 · 종전 바이트)
-      ...(body._t1182 ? { act: { pts:body.pts.map(q=>[q.x,q.y]), pg:body.prog, ...(T1698_WALK_CARRY ? { bk: _t1698Bk(body) } : {}),   // ★[T1698] 켬만 — 밀린 알갱이(끔 = 칸 없음 · 종전 바이트)
+      ...(body._t1182 ? { act: { pts:body.pts.map(q=>[q.x,q.y]), pg:body.prog, ...(T1698_WALK_CARRY ? { bk: _t1698Bk(body), ...(body._t1698P ? { bp: [body._t1698P.D, body._t1698P.r] } : {}) } : {}),   // ★[T1698] 켬만 — 밀린 알갱이(끔 = 칸 없음 · 종전 바이트)
         ...(body._xzInPts?{xzIn:body._xzInPts.map(q=>[q.x,q.y])}:{}),
         p:(()=>{const p=state.deps.players.get(body.pid);return p?[p.x,p.y,p.hp]:null;})(),
         escorts:(body.escorts||[]).map(e=>{const p=state.deps.players.get(e.pid),w=e._actPath;return {p:p?[p.x,p.y,p.hp]:null,pts:w?w.pts.map(q=>[q.x,q.y]):null,pg:w?w.prog:0,prefix:e._actPrefix||0};}) } } : {}),
@@ -6550,7 +6562,7 @@ function _t1034Apply(body, now) {
   _t1289In(S, body._t1182);   // ★[T1289] 시각 칸을 이 몸이 읽는 축으로(켬 · 또는 표지 있는 저장만 — 끔 + 표지 없음 = 무동작)
   body.delayedDays = S.dd | 0; body._evSeenDelay = S.seen | 0; body.repairFailN = S.rf | 0;
   if(body._t1182 && S.act) {
-    body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=(T1698_WALK_CARRY&&S.act.bk>0)?-(S.act.bk|0):0;if(T1698_WALK_CARRY&&S.act.bk>0)_t1698.bkLoad+=S.act.bk|0;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계   // ★[T1698] 켬 = 밀린 알갱이를 이어 받는다(번호를 음수로 — 다음 틱 밀린 수 = 그 수 + 그새 흐른 몫)
+    body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY&&S.act.bk>0){body._t1182At-=S.act.bk*1000/((state.warLive&&state.warLive.TICK_HZ)||30);_t1698.bkLoad+=S.act.bk;}if(T1698_WALK_CARRY)body._t1698P=Array.isArray(S.act.bp)?{D:S.act.bp[0],r:S.act.bp[1]}:null;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계   // ★[T1698] 켬 = 밀린 알갱이(소수 그대로)를 이어 받는다 — 원점을 그만큼 앞으로(다음 틱 밀린 수 = 그 수 + 그새 흐른 몫 · 알갱이 내림 자리도 같다)
     body.lingerUntil=S.lg;body.departAt=S.da;body.arriveAt=S.aa;body.pxPerDay=S.ppd;body.nomPxMs=S.nom;
     const put=(p,q)=>{if(!p||!q)return;_t1323Touch(p);if(T1554_W)BC.w(p,q[0],q[1]);else{p.x=q[0];p.y=q[1];}if(Number.isFinite(q[2]))_setHp(p,q[2],'restore');p.vx=0;p.vy=0;};   // ★[T1203] 몸 hp 는 문으로(T1076 캐논 · `restore` — 다시 뜬 판 복원 낱말 · 마을 몸은 소켓 0 이라 방송 0 · 값 = [0, 최대] 안의 그 값)
     put(state.deps.players.get(body.pid),A.p);
@@ -7381,7 +7393,7 @@ function tickCaravanBodies(now) {
     const _hz = (state.warLive && state.warLive.TICK_HZ) || 30, _tk = (T1253_CLOCK_FIX && body._t1182) ? 1000 / _hz : 0, _o = _tk ? (body._t1182At ?? _bn) : 0, _n0 = _tk ? (body._t1253N | 0) : 0;
     let _sn = 1;
     if (_tk) { const k = Math.floor(Math.max(0, _bn - _o) * _hz / 1000) - _n0, cap = Math.floor(500 / _tk); _sn = Math.max(0, Math.min(k, cap));
-      if (T1698_WALK_CARRY) { _sn = Math.max(0, Math.min(k, cap, 2)); if (body._t1182At == null) body._t1182At = _o; body._t1253N = _n0 + _sn; _t1698.gr += _sn; if (k > _sn) _t1698.lag++; }   // ★[T1698] 켬 = 버림 0 · 원점을 안 옮긴다 — 한 틱 = 제 몫 알갱이 하나(알갱이 = 존 틱 하나) + 밀린 몫 하나까지 · 남은 알갱이는 다음 틱으로(상한 = 종전 cap 그대로)
+      if (T1698_WALK_CARRY) { _sn = _t1698Pace(body, k, cap, _bn); if (body._t1182At == null) body._t1182At = _o; body._t1253N = _n0 + _sn; _t1698.gr += _sn; if (k > _sn) _t1698.lag++; }   // ★[T1698] 켬 = 버림 0 · 원점을 안 옮긴다 — 한 틱 = 제 몫 알갱이 하나(알갱이 = 존 틱 하나) + 밀린 몫 하나까지 · 남은 알갱이는 다음 틱으로(상한 = 종전 cap 그대로)
       else if (k > cap) { _t1698.drop += k - cap; _t1698.gr += _sn; body._t1182At = _bn; body._t1253N = 0; } else { _t1698.gr += _sn; if (body._t1182At == null) body._t1182At = _o; body._t1253N = _n0 + _sn; } if (!_sn) { p.vx = 0; p.vy = 0; } }
     for (let _si = 0; _si < _sn; _si++) {   // ★[T1253] 알갱이 고리(끔 = 한 바퀴) — 안의 `continue` 는 다음 알갱이로 간다(끔이면 종전처럼 이 몸 끝)
     const _st = _tk ? _o + (_n0 + _si + 1) * 1000 / _hz : _bn;   // ★[T1253] 이 알갱이의 시각(끔 = `now`)
@@ -15198,8 +15210,8 @@ const T1253_CLOCK_FIX = process.env.T1253_CLOCK_FIX !== '0';
 // ★★[T1698 2026-12-06 · 손잡이 `T1698_WALK_CARRY`(★끔 기본 · `=1` 켬 · 끔 = 종전 값 그대로 — 아래 셈 칸 `_t1698` 만 는다)] **몸은 창 뒤 한 틱에 몰아 걷지 않고 걸을 시간을 버리지 않는다.**
 //   T1693: econ 날 시계가 마감 · 현지 자정 창 동안 닫는 날 끝에 섰다가 창이 닫힌 첫 틱에 그날 흐른 몫(하루 60 s 판 6.53 s)을 뛴다 → T1182 몸 모두가 알갱이 상한 15개를
 //     그 틱에 걷고(여느 틱의 14배) 나머지를 버렸다(`k > cap` 이면 원점을 지금으로). 재민 10-05 "하루에 몰아서 금지" · T1.
-//   ⇒ 켜면 원점을 안 옮긴다(버림 0). 한 틱에 걷는 알갱이 = 밀린 수 · 상한 cap · 2 중 작은 것 — 알갱이는 존 틱 하나(1/TICK_HZ)라 제 몫 하나를 걷고 밀린 몫을
-//     틱마다 하나씩 갚는다(밀린 시간만큼 걸려 따라잡는다 · 존 틱 간격 `frameDtMs` 는 마감 동안 쉰 시간까지 들어 제 몫으로 못 쓴다). 밀린 알갱이는 저장에 싣고(`act.bk`) 다시 뜬 판이 이어 걷는다(두 번 0 · 사라짐 0).
+//   ⇒ 켜면 원점을 안 옮긴다(버림 0). ★[T1721] 한 틱에 걷는 알갱이 = `_t1698Pace` — 밀림을 그날 남은 econ 시간에 고르게 갚는다(새 수 0 · 느린 틱도 그날 안 ·
+//     T1698 첫 꼴 '제 몫 + 하나(min(k, cap, 2))'는 존 틱이 이름값 두 배보다 느리면 밀림이 쌓였다 — 보고/T1721 §3). 밀린 알갱이 · 밀림 비는 저장에 싣고(`act.bk` · `act.bp`) 다시 뜬 판이 이어 걷는다(두 번 0 · 사라짐 0).
 //   길 ㉮(걸음만 안 묶인 시계)는 안 골랐다 — 몸이 econ 이 안 연 날 머리에 닿고 · 창 안 미니 마감이 움직이는 몸을 보고(T1) · 머묾 끝 · 장 끝 축이 갈린다(보고/T1698 §1).
 const T1698_WALK_CARRY = process.env.T1698_WALK_CARRY === '1';
 const _t1698 = { gr: 0, drop: 0, lag: 0, bkSave: 0, bkLoad: 0 };   // 셈 칸(값 무변) — gr 걸은 알갱이 합 · drop 버린 알갱이(끔) · lag 밀린 채 끝난 몸-틱 · bk 저장 · 복원 알갱이

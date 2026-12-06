@@ -162,6 +162,7 @@ Module._extensions['.js'] = function (m, filename) {
     let src = fs.readFileSync(filename, 'utf8');
     let patched = 0;
     if (src.split(A).length === 2) { src = src.replace(A, '      const rv = global.__t1578Job ? global.__t1578Job(j, C, state) : j.f();\n'); patched++; }
+    if (global.__t1693xf) { const x = global.__t1693xf(src); if (x) src = x; }   // ★[T1721] t1693 귀(`T1693_COMPOSE=1` · `T1611_REQ=scripts/t1693-ear.js`)가 실렸으면 그 글자 고치기를 먼저(값 무변)
     src = T1590_patchV(src);
     src += '\n;module.exports.__t1578v = function () { return state; };\n';
     if (patched !== 1) { try { console.error(`[t1590b-probe] 조각 귀 자리 ${patched}/1 — 제품 글자가 바뀌었다`); } catch (e) { /* */ } }
