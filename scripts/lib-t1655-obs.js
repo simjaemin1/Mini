@@ -35,7 +35,7 @@ const SNIP_V = `
 `;
 const SNIP_Z = `
 ;(function(){ var H = global.__T1655; if (!H) return; try {
-  var z1 = npcStep; npcStep = function(npc, dt, now){ var J = npc && npc.simVillageId && npc.simJob === 'farmer'; var fl = null;
+  var z1 = npcStep; npcStep = function(npc, dt, now){ var J = npc && npc.simVillageId && npc.simJob === 'farmer' && (!H.light || H.sday()); var fl = null;
     if (J) { try { H.zpre(npc, now, _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
     if (npc && npc.behavior === 'harvest' && npc.harvestTarget) { try { var fb = buildings.get(npc.harvestTarget); if (fb && fb.type === 'farmland' && fb.data && fb.data.crop) fl = { b: fb, d: fb.data, crop: fb.data.crop, pd: fb.data.plantedDay }; } catch (e) { H.err(e); } }
     var r = z1.apply(this, arguments);
@@ -82,6 +82,8 @@ const rec = {
 };
 const H = global.__T1655 = { cap: null, players: null, vint: null, err: (e) => { rec.err = rec.err || String(e && e.stack || e).slice(0, 400); } };
 let cur = -1;
+// ★[T1667 가벼운 판] T1655_LIGHT=1: 농부 몸 걸음 · 곳간 장부 라벨(호출 스택)은 열흘에 하루(날 % 10 === 0)만 · 날마다 마을 합계 줄을 jsonl 에 덧붙인다(판이 죽어도 남게).
+H.light = process.env.T1655_LIGHT === '1'; H.sday = () => cur > 0 && cur % 10 === 0;
 const yrOf = (d) => Math.floor(((d == null ? cur : d) - (rec.day0 == null ? cur : rec.day0)) / YL);
 const MO = () => { let m = 0; try { m = Crops.monthOf(cur) || 0; } catch (e) {} return m; };
 function body(npc) {
@@ -265,7 +267,7 @@ function ledAdd(vid, st, k, d) {
   const v = ledAdd.v; const f = fperOf(v, k); if (!(f > 0)) return;
   const t0 = process.hrtime.bigint();
   const fe = d * f, w = winOf(cur), a = rec.led[vid] || (rec.led[vid] = {}), b = a[w] || (a[w] = {});
-  const key = st + '|' + lab() + '|' + k, r = b[key] || (b[key] = [0, 0, 0]);
+  const key = st + '|' + ((H.light && !H.sday()) ? '-' : lab()) + '|' + k, r = b[key] || (b[key] = [0, 0, 0]);
   if (fe > 0) r[0] += fe; else r[1] -= fe; r[2]++;
   rec.ledStat.n++; rec.ledStat.ms += Number(process.hrtime.bigint() - t0) / 1e6;
 }
@@ -294,10 +296,15 @@ function winterCensus(day) {
       for (const [k, e] of x._crop) { if (!e) continue; try { if (Crops.isPerennial(e.c) || Crops.isWinterCrop(e.c)) continue; } catch (er) {} tot++; let r = false; try { r = !!H.vint.ripe(e, day); } catch (er) {} if (r) ripe++; else unripe++; }
       (rec.winC[x.dbId] || (rec.winC[x.dbId] = {}))[day] = { mo: Crops.monthOf(day), ripe, unripe, tot, farmSet: x._farmSet ? x._farmSet.size : 0 }; } } catch (e) { H.err(e); }
 }
+function dayLine(day) {   // ★[T1667] 하루 마을 합계 줄 — 마을마다 [id, 인구, econ 농부, 곳간 fe, 죽음 합, 굶음 죽음, 늙음 죽음, 떠남 합, 출생 합, 밭 칸] (rec.ser 의 그날 줄 + 밭 칸)
+  try { const rows = []; const L = (H.allVil && H.allVil()) || []; const fs0 = {}; for (const x of L) if (x) fs0[x.dbId] = x._farmSet ? x._farmSet.size : 0;
+    for (const vid in rec.ser) { const a = rec.ser[vid]; const r = a[a.length - 1]; if (r && r[0] === day) rows.push([+vid].concat(r.slice(1), [fs0[vid] || 0])); }
+    fs.appendFileSync(DIR + '/t1655-' + ARM + '-' + SEED + '.days.jsonl', JSON.stringify({ day, rows }) + '\n'); } catch (e) { H.err(e); }
+}
 const _t = V1.tickVillage;
 V1.tickVillage = function (v, day) {
   if (day !== cur) {
-    if (cur > 0) { flushDay(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
+    if (cur > 0) { flushDay(cur); if (H.light) dayLine(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
     cur = day; rec.lastDay = day; if (rec.day0 == null) { rec.day0 = day; try { const C = require(path.join(ROOT, 'server', 'calendar')); rec.date0 = { day, label: C.labelOf ? C.labelOf(day) : null, date: C.dateOf ? C.dateOf(day) : null, month: Crops.monthOf(day), cal: require(path.join(ROOT, 'server', 'events')).calendarOf(day) }; } catch (e) { rec.date0 = { err: String(e) }; } }
     if (day === 2 || day === 10 || day === 50 || day % 100 === 0) capSample(day);
     try { if (Crops.monthOf(day) !== Crops.monthOf(day - 1)) winterCensus(day); } catch (e) { H.err(e); }
