@@ -10,6 +10,7 @@ const path = require('path'), fs = require('fs');
 const A1 = process.argv[1] || '';
 if (!(process.env.T1655_OBS && process.env.T1539_OBS && process.env.T577_SEED && /server[\/\\]zone\.js$/.test(A1))) return;
 const DIR = process.env.T1655_OBS;
+const T79 = process.env.T1679_OBS === '1';   // ★[T1679] 켬 = 칸 생애 · 마을-날 일손 시간 · 곳간 흐름(태그) · 출생 문 줄 — 호출 스택 라벨 없이(가벼움)
 const ROOT = path.resolve(path.dirname(A1), '..');
 const ARM = process.env.T1539_ARM || 'x', SEED = process.env.T577_SEED;
 const OUT = path.join(DIR, `t1655-${ARM}-${SEED}.json`);
@@ -40,6 +41,7 @@ const SNIP_Z = `
     if (npc && npc.behavior === 'harvest' && npc.harvestTarget) { try { var fb = buildings.get(npc.harvestTarget); if (fb && fb.type === 'farmland' && fb.data && fb.data.crop) fl = { b: fb, d: fb.data, crop: fb.data.crop, pd: fb.data.plantedDay }; } catch (e) { H.err(e); } }
     var r = z1.apply(this, arguments);
     if (J) { try { var mv1 = (typeof _t1499Mv !== 'undefined' && _t1499Mv.get(npc)) || 0; H.zstep(npc, now, mv1, _desSpeed(_xyX(npc), _xyY(npc)), _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
+    if (H.t79 && npc && npc.simVillageId && npc.simJob === 'farmer') { try { H.t79step(npc, now, _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
     if (fl) { try { if (fl.b.data !== fl.d) H.zhv(npc, fl.b, fl.crop, fl.pd, zoneGameDay()); } catch (e) { H.err(e); } }
     return r; };
   H.zcensus = function(){ var o = { npcFarm: 0, ownerNpc: 0, ownerOther: 0, cropped: 0, owners: {} }; try { for (var b of buildings.values()) { if (b.type !== 'farmland') continue; var ow = String(b.ownerId || ''); if (ow.indexOf('npc_farm_') === 0) o.npcFarm++; else if (/^npc/.test(ow) || (players.get(ow) && players.get(ow).simVillageId != null)) { o.ownerNpc++; o.owners[ow] = (o.owners[ow] || 0) + 1; } else o.ownerOther++; if (b.data && b.data.crop) o.cropped++; } } catch (e) { H.err(e); } o.nOwners = Object.keys(o.owners).length; delete o.owners; return o; };
@@ -54,11 +56,46 @@ const SNIP_E = `
   var cn = createNPC; createNPC = function(){ var r = cn.apply(this, arguments); try { var h = G.__T1655; if (h && h.born) h.born(); } catch (e) {} return r; };
 } catch (e) { global.__T1655E_err = String(e); } })();
 `;
+
+const SNIP_E79 = `
+;(function(){ var G = global; try {
+  function wt(fn, tag){ return function(){ var h = G.__T1655; if (!h) return fn.apply(this, arguments); var o = h.tag; h.tag = tag; try { return fn.apply(this, arguments); } finally { h.tag = o; } }; }
+  try { consumeFood = wt(consumeFood, 'eat'); } catch (e) {}
+  try { _t368Credit = wt(_t368Credit, 'harvB'); } catch (e) {}
+  try { var X = module.exports; var M = { harvestToGranary: 'harvB', huntToGranary: 'hunt', forageToGranary: 'forage', fishToGranary: 'fish' };
+    for (var n in M) if (typeof X[n] === 'function') X[n] = wt(X[n], M[n]); } catch (e) {}
+  var E = G.__T1655E || (G.__T1655E = {});
+  var fl = {}; var tn = function (nm, f) { try { fl[nm] = f(); } catch (e) { fl[nm] = 'n/a'; } };
+  tn('T1297_BIRTH_FOOD', function(){ return T1297_BIRTH_FOOD; }); tn('T1306_BIRTH_GRADE', function(){ return T1306_BIRTH_GRADE; }); tn('T1374_BIRTH_HARV', function(){ return T1374_BIRTH_HARV; });
+  tn('T1421_BIRTH_YEAR', function(){ return T1421_BIRTH_YEAR; }); tn('T1346_BIRTH_FLOW', function(){ return T1346_BIRTH_FLOW; }); tn('T1619_BIRTH_AHEAD', function(){ return T1619_BIRTH_AHEAD; });
+  tn('T1555_BIRTH_SCALE', function(){ return T1555_BIRTH_SCALE; }); tn('T1149', function(){ return JSON.stringify(T1149); }); tn('T1198_BIRTH_BODY', function(){ return T1198_BIRTH_BODY; });
+  tn('T1419_FOOD_NEED', function(){ return T1419_FOOD_NEED; }); tn('T1405_BIRTH', function(){ return T1405_BIRTH; }); tn('T1075_HAPPY_EQ', function(){ return T1075_HAPPY_EQ; }); tn('T1134_HAPPY_TARGET', function(){ return T1134_HAPPY_TARGET; });
+  E.flags = fl;
+  E.gate = function(v, day){ var o = [];
+    try { if (T1297_BIRTH_FOOD) o.push(['1297', +t1297NeedDays(day, v) || 0, v._t1297Gate | 0]); } catch (e) {}
+    try { if (T1374_BIRTH_HARV) o.push(['1374', +t1374NeedDays(v, day) || 0, v._t1374Gate | 0]); } catch (e) {}
+    try { if (T1149 && T1149.birth) o.push(['1149', +t1149WinterDays(day) || 0, v._t1149Gate | 0]); } catch (e) {}
+    try { if (T1421_BIRTH_YEAR) o.push(['1421', 0, v._t1421Gate | 0]); } catch (e) {}
+    try { if (T1346_BIRTH_FLOW) o.push(['1346', 0, v._t1346Gate | 0]); } catch (e) {}
+    return o; };
+} catch (e) { global.__T1679E_err = String(e); } })();
+`;
+const SNIP_V2 = `
+;(function(){ var G = global; try {
+  function wt(fn, tag){ return function(){ var h = G.__T1655; if (!h) return fn.apply(this, arguments); var o = h.tag; h.tag = tag; try { return fn.apply(this, arguments); } finally { h.tag = o; } }; }
+  try { tickSubsistence = wt(tickSubsistence, 'eat'); } catch (e) {}
+  try { tickDecay = wt(tickDecay, 'spoil'); } catch (e) {}
+  try { tickTradeV2 = wt(tickTradeV2, 'trade'); } catch (e) {}
+  try { settleMarketsV2 = wt(settleMarketsV2, 'trade'); } catch (e) {}
+  try { _caravanStepV2 = wt(_caravanStepV2, 'trade'); } catch (e) {}
+} catch (e) { global.__T1679V2_err = String(e); } })();
+`;
 const _compile = Module.prototype._compile;
 Module.prototype._compile = function (content, filename) {
   if (typeof filename === 'string') {
     if (filename === path.join(ROOT, 'server', 'villages.js')) arguments[0] = content + '\n' + SNIP_V;
-    else if (filename === path.join(ROOT, 'sim', 'economy-sim.js')) arguments[0] = content + '\n' + SNIP_E;
+    else if (filename === path.join(ROOT, 'sim', 'economy-sim.js')) arguments[0] = content + '\n' + SNIP_E + (T79 ? SNIP_E79 : '');
+    else if (T79 && filename === path.join(ROOT, 'sim', 'economy-sim-v2.js')) arguments[0] = content + '\n' + SNIP_V2;
     else if (filename === path.resolve(A1)) arguments[0] = content + '\n' + SNIP_Z;
   }
   return _compile.apply(this, arguments);
@@ -83,6 +120,7 @@ const rec = {
 const H = global.__T1655 = { cap: null, players: null, vint: null, err: (e) => { rec.err = rec.err || String(e && e.stack || e).slice(0, 400); } };
 let cur = -1;
 // ★[T1667 가벼운 판] T1655_LIGHT=1: 농부 몸 걸음 · 곳간 장부 라벨(호출 스택)은 열흘에 하루(날 % 10 === 0)만 · 날마다 마을 합계 줄을 jsonl 에 덧붙인다(판이 죽어도 남게).
+H.t79 = T79; rec.t79 = { on: T79, h: [], stand0: null, standEnd: null, flags: null, check: { n: 0, bad: 0 }, noBody: 0 };
 H.light = process.env.T1655_LIGHT === '1'; H.sday = () => cur > 0 && cur % 10 === 0;
 const yrOf = (d) => Math.floor(((d == null ? cur : d) - (rec.day0 == null ? cur : rec.day0)) / YL);
 const MO = () => { let m = 0; try { m = Crops.monthOf(cur) || 0; } catch (e) {} return m; };
@@ -140,6 +178,7 @@ H.post = (vil, npc, k, day, P, r) => {
   else if (act === 'pest' && b) b.pest++;
   else if (act === 'water' && b) b.water++;
   if (npc) { const l = npc._lifeAct || '-'; inc(rec.labels, l + '→' + act); }
+  if (T79) { try { t79post(vil, npc, k, act, P, cap, b); } catch (er) { H.err(er); } }
 };
 // ── 귀환 · 곳간 ─────────────────────────────────────────────────────────
 H.deliver = (vil, npc, u, g, hs) => {
@@ -267,6 +306,7 @@ function ledAdd(vid, st, k, d) {
   const v = ledAdd.v; const f = fperOf(v, k); if (!(f > 0)) return;
   const t0 = process.hrtime.bigint();
   const fe = d * f, w = winOf(cur), a = rec.led[vid] || (rec.led[vid] = {}), b = a[w] || (a[w] = {});
+  if (T79 && st === 'S') { try { t79flow(vid, fe, k); } catch (er) { H.err(er); } }
   const key = st + '|' + ((H.light && !H.sday()) ? '-' : lab()) + '|' + k, r = b[key] || (b[key] = [0, 0, 0]);
   if (fe > 0) r[0] += fe; else r[1] -= fe; r[2]++;
   rec.ledStat.n++; rec.ledStat.ms += Number(process.hrtime.bigint() - t0) / 1e6;
@@ -301,10 +341,78 @@ function dayLine(day) {   // ★[T1667] 하루 마을 합계 줄 — 마을마�
     for (const vid in rec.ser) { const a = rec.ser[vid]; const r = a[a.length - 1]; if (r && r[0] === day) rows.push([+vid].concat(r.slice(1), [fs0[vid] || 0])); }
     fs.appendFileSync(DIR + '/t1655-' + ARM + '-' + SEED + '.days.jsonl', JSON.stringify({ day, rows }) + '\n'); } catch (e) { H.err(e); }
 }
+
+// ══ [T1679] 칸 생애 · 마을-날 일손 시간 · 곳간 흐름(태그) · 출생 문 줄 ═══════════════════════════════════════════════════
+//   켬 = `T1679_OBS=1`(읽기만 · 값 무변 · 호출 스택 라벨 없음). 날마다 줄 하나를 `t1679-<팔>-<시드>.days79.jsonl` 에 덧붙인다:
+//   {day, v:[[vid, 선 작물 칸N, 익은 채 남은 칸R, R 의 kg, 몸 농부 수, 몸수확, 몸심음, 김, 물, 방제, 그 밖 일, 인구, 곳간 fe, dP, hunger, gated, 문들, 라벨분(R>0 만), 밭 칸 수(_farmSet)]], f:{vid:{태그:클래스:[들어옴, 나감]}}}
+const T79_CLS = (k) => /^(adlay|azuki|foxtail_millet|barnyard_millet|wheat|rice|barley|millet|soybean|sorghum|oat|rye|corn|maize|potato|sweet_potato|buckwheat|bean|pea|raw_grain|food|cooked_food|bread|flour)/.test(k) ? 'g' : /^(fish|salmon|shrimp|crab|oyster|seaweed|squid|clam|eel|dry_|pickle_fish|smoked_fish|trout|carp)/.test(k) ? 'f' : /^(meat|venison|game|smoke_meat|jerky|rabbit|boar|deer)/.test(k) ? 'm' : /^(vegetable|mulberry|herb|nut|acorn|berry|mushroom|fruit|honey|root|chestnut|walnut|forage|wild)/.test(k) ? 'w' : 'x';
+const fl79 = {}, vl79 = {}, tk79 = {}, l79 = new Map(), rdm79 = new WeakMap(), kgm79 = new Map();
+let dm79 = 0;
+function t79flow(vid, fe, k) {
+  const tag = H.tag || (curVil ? 'prod' : 'untag');
+  const a = fl79[vid] || (fl79[vid] = {}), key = tag + ':' + T79_CLS(k), r = a[key] || (a[key] = [0, 0]);
+  if (fe > 0) r[0] += fe; else r[1] -= fe;
+  const it = rec.t79.items || (rec.t79.items = {}), ik = tag + '|' + k, q = it[ik] || (it[ik] = [0, 0]); if (fe > 0) q[0] += fe; else q[1] -= fe;
+}
+H.t79step = (npc, now, x, y) => {
+  let s = l79.get(npc.pid); if (!s) { l79.set(npc.pid, { now, x, y }); return; }
+  const dt = now - s.now, mv = Math.hypot(x - s.x, y - s.y); s.now = now; s.x = x; s.y = y;
+  if (!(dt > 0) || dt > 120000 || cur < 1) return;
+  if (!dm79) dm79 = (H.vint && H.vint.dayMs && H.vint.dayMs()) || 600000;
+  const l = (npc._lifeAct || '-') + (mv > 0.2 ? '>' : '='), vid = npc.simVillageId, o = vl79[vid] || (vl79[vid] = {});
+  o[l] = (o[l] || 0) + dt / (dm79 / 1440);
+};
+function t79rd(e) { let m = rdm79.get(e); if (!m || m.p !== e.p || m.c !== e.c) { let rd = null; try { rd = Crops.readyDay(e.c, e.p); } catch (er) {} m = { p: e.p, c: e.c, rd: rd == null ? Infinity : rd }; rdm79.set(e, m); } return m; }
+function t79kg(c, ft) { const key = c + '|' + ft; let v = kgm79.get(key); if (v === undefined) { v = 0; try { v = +Crops.cellKgAt(c, ft) || 0; } catch (er) {} kgm79.set(key, v); } return v; }
+function t79post(vil, npc, k, act, P, cap, b) {
+  const vid = vil.dbId, t = tk79[vid] || (tk79[vid] = [0, 0, 0, 0, 0, 0]);   // [몸수확, 몸심음, 김, 물, 방제, 그 밖]
+  if (b) { if (act === 'harvest') t[0]++; else if (act === 'sow') t[1]++; else if (act === 'weed') t[2]++; else if (act === 'water') t[3]++; else if (act === 'pest') t[4]++; else t[5]++; }
+  if (act === 'harvest' && P && P.e) {
+    const e0 = P.e, it = cap && (cap.hold || cap.gran), units = it ? it.u : 0, kgU = +Crops.kgOf(e0.c) || 0;
+    let rd = null; try { rd = Crops.readyDay(e0.c, e0.p); } catch (er) {}
+    let ck = null; try { ck = Crops.cellKgAt(e0.c, H.vint ? H.vint.fert(vil) : undefined); } catch (er) {}
+    rec.t79.h.push([vid, k, e0.c, e0.p, rd, cur, b ? npc.pid : 0, +(units * kgU).toFixed(3), ck == null ? null : +ck.toFixed(3)]);
+  }
+}
+function t79flush(day) {
+  if (day < 1) return;
+  if (!dm79) dm79 = (H.vint && H.vint.dayMs && H.vint.dayMs()) || 600000;
+  const L = (H.allVil && H.allVil()) || [], nB = {};
+  if (H.players) for (const p of H.players.values()) if (p && p.simVillageId && p.hp > 0 && p.simJob === 'farmer') nB[p.simVillageId] = (nB[p.simVillageId] || 0) + 1;
+  const rows = [], first = rec.day0 === day;
+  const stand0 = first ? [] : null;
+  for (const x of L) {
+    if (!x || !x._crop) continue; const vid = x.dbId;
+    let N = 0, R = 0, Rkg = 0, ft; try { ft = H.vint.fert(x); } catch (er) { ft = undefined; }
+    for (const [k, e] of x._crop) {
+      if (!e) continue; N++; const m = t79rd(e), rp = day >= m.rd;
+      if (rp) { R++; Rkg += t79kg(e.c, ft); }
+      if (process.env.T1679_CHECK === '1') { rec.t79.check.n++; let r2 = false; try { r2 = !!H.vint.ripe(e, day); } catch (er) {} if (r2 !== rp) rec.t79.check.bad++; }
+      if (stand0) stand0.push([vid, k, e.c, e.p, m.rd === Infinity ? null : m.rd]);
+    }
+    const t = tk79[vid] || [0, 0, 0, 0, 0, 0], ec = x.econ;
+    let gate = []; try { gate = global.__T1655E.gate(ec, day); } catch (er) {}
+    const dd = (ec && ec._dpDebug) || {};
+    let fe = 0; try { fe = +E().fe(ec) || 0; } catch (er) {}
+    const lab = (R > 0 && vl79[vid]) ? Object.fromEntries(Object.entries(vl79[vid]).map(([a, b]) => [a, +b.toFixed(1)])) : null;
+    rows.push([vid, N, R, +Rkg.toFixed(1), nB[vid] || 0].concat(t, [((ec && ec.npcs) || []).length, +fe.toFixed(1), dd.dP == null ? null : dd.dP, dd.hunger == null ? null : dd.hunger, dd.gated ? 1 : 0, gate, lab, x._farmSet ? x._farmSet.size : 0]));
+  }
+  if (stand0) rec.t79.stand0 = stand0;
+  const f = {}; for (const vid in fl79) { const o = {}; for (const k in fl79[vid]) o[k] = [+fl79[vid][k][0].toFixed(2), +fl79[vid][k][1].toFixed(2)]; f[vid] = o; }
+  try { fs.appendFileSync(DIR + '/t1655-' + ARM + '-' + SEED + '.days79.jsonl', JSON.stringify({ day, v: rows, f }) + '\n'); } catch (er) { H.err(er); }
+  for (const k in fl79) delete fl79[k]; for (const k in vl79) delete vl79[k]; for (const k in tk79) delete tk79[k];
+  if (!rec.t79.flags) { try { rec.t79.flags = global.__T1655E.flags || null; } catch (er) {} }
+}
+function t79end() {
+  const L = (H.allVil && H.allVil()) || [], out = [], day = cur;
+  for (const x of L) { if (!x || !x._crop) continue; let ft; try { ft = H.vint.fert(x); } catch (er) { ft = undefined; }
+    for (const [k, e] of x._crop) { if (!e) continue; const m = t79rd(e); out.push([x.dbId, k, e.c, e.p, m.rd === Infinity ? null : m.rd, day >= m.rd ? 1 : 0, +t79kg(e.c, ft).toFixed(2)]); } }
+  rec.t79.standEnd = out; rec.t79.endDay = day;
+}
 const _t = V1.tickVillage;
 V1.tickVillage = function (v, day) {
   if (day !== cur) {
-    if (cur > 0) { flushDay(cur); if (H.light) dayLine(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
+    if (cur > 0) { flushDay(cur); if (T79) { try { t79flush(cur); } catch (er) { H.err(er); } } if (H.light) dayLine(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
     cur = day; rec.lastDay = day; if (rec.day0 == null) { rec.day0 = day; try { const C = require(path.join(ROOT, 'server', 'calendar')); rec.date0 = { day, label: C.labelOf ? C.labelOf(day) : null, date: C.dateOf ? C.dateOf(day) : null, month: Crops.monthOf(day), cal: require(path.join(ROOT, 'server', 'events')).calendarOf(day) }; } catch (e) { rec.date0 = { err: String(e) }; } }
     if (day === 2 || day === 10 || day === 50 || day % 100 === 0) capSample(day);
     try { if (Crops.monthOf(day) !== Crops.monthOf(day - 1)) winterCensus(day); } catch (e) { H.err(e); }
@@ -321,4 +429,4 @@ V1.tickVillage = function (v, day) {
   } } catch (e) { H.err(e); }
   return r;
 };
-process.on('exit', () => { try { flushDay(cur); snap(cur); } catch (e) {} save(); });
+process.on('exit', () => { try { flushDay(cur); snap(cur); } catch (e) {} if (T79) { try { t79end(); } catch (e) { H.err(e); } } save(); });
