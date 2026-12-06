@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
+// @bait 2
 // === scripts/test-t1698-walk-carry.js — 캐러밴 몸이 창 뒤 한 틱에 몰아 걷지 않고 걸을 시간을 버리지 않는다 (T1698 · T1693 §2 · 2026-12-06) ==========
 //
 // ★왜 T1693: econ 날 시계(`_t1253Now`)가 하루 끝 · 마감 · 현지 자정 창 동안 닫는 날 끝에 섰다가 창이 닫힌 첫 틱에 그날 흐른 몫을 뛴다.
@@ -111,7 +112,7 @@ ok(same(ON, ONR), '③ 되살린 판 끝 자리 · 걸은 알갱이 = 되살림 
 console.log('\n④ 끔(기본) — 종전 그대로(옛 코드 빨강)');
 ok(!OFF.err && OFF.drop > 0 && !good(OFF) && !flat(OFF), '④ 끔 = 버림 > 0 · 가장 큰 틱 = cap — ① ② 가 끔에서 빨강', J({ walked: OFF.walked, due: OFF.due, drop: OFF.drop, max: OFF.max, med: OFF.med, err: OFF.err }));
 console.log('\n⑤ 미끼');
-const b1 = child(0, true, 'restore'); ok(!b1.err && !same(ON, b1), '⑤ B1 ' + BAITS[0][0] + ' ⇒ ③ 빨강', J({ prog: b1.prog, walked: b1.walked, err: b1.err }));
-const b2 = child(1, true); ok(!b2.err && !good(b2), '⑤ B2 ' + BAITS[1][0] + ' ⇒ ① 빨강', J({ walked: b2.walked, due: b2.due, err: b2.err }));
+const b1 = child(0, true, 'restore'); ok(!b1.err && !same(ON, b1), '⑤ 미끼 B1 ' + BAITS[0][0] + ' ⇒ ③ 빨강(바꾼 자리 villages.js 한 곳)', J({ prog: b1.prog, walked: b1.walked, err: b1.err }));
+const b2 = child(1, true); ok(!b2.err && !good(b2), '⑤ 미끼 B2 ' + BAITS[1][0] + ' ⇒ ① 빨강(바꾼 자리 villages.js 한 곳)', J({ walked: b2.walked, due: b2.due, err: b2.err }));
 console.log(`\n${fail ? '✗' : '✓'} T1698 ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
