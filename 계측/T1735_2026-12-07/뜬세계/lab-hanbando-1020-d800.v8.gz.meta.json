@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "card": "T1420",
+ "sig": "c62b31d4107aefc1",
+ "day": 800,
+ "knobs": {
+  "ENABLE_VILLAGES": "0",
+  "T1297_BIRTH_FOOD": "1",
+  "T1306_BIRTH_GRADE": "1",
+  "T1452_SHADOW": "1"
+ },
+ "fns": [
+  "priceFn",
+  "netExportFn",
+  "forageTakeFn"
+ ],
+ "node": "v22.23.5",
+ "zone": "hanbando",
+ "seed": 1020,
+ "made": "t17-metrics",
+ "loadedFrom": null,
+ "bytes": 887111,
+ "raw": 7502866,
+ "sha": "0fef70a2e07cb97e"
+}
