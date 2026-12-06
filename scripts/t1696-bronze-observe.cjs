@@ -123,6 +123,7 @@ if (OUT && MODE) {
         X.starvePD += sp; if (sp > 0) X.starveD++;
         if ((v._t724Walk | 0) > 0) X.walk = (X.walk || 0) + 1; try { if (E.mineActOn && E.mineActOn(v)) X.mineAct = (X.mineAct || 0) + 1; } catch (e) {} X.oreOut = (X.oreOut || 0) + (+v._oreOutLast || 0);   // 원석이 몸 문으로만 드는 날 · 식이 낼 몫(_oreOutLast)
         let fe = 0; try { fe = E.totalFoodEquivalent(v) / (N || 1); } catch (e) { fe = 0; } X.foodDaySum += fe;
+        { const dp = v.dailyProductionBuf || {}; const P = X.prod || (X.prod = {}); for (const k in dp) { const q = +dp[k] || 0; if (q > 0) P[k] = (P[k] || 0) + q; } }   // [T1743] 그날 생산 버퍼(econ 날 끝 · 직업별 낸 양을 읽는 칸)
         const mt = minedToday.get(v); if (mt) { for (const k in mt) { X.mOre[k] = (X.mOre[k] || 0) + mt[k]; if (k === 'ore_tin') X.mTin += mt[k]; if (k === 'ore_copper') X.mCu += mt[k]; } }
         const cu = [v._fdDeadTot || 0, v._natDeadTot || 0, v._deadTot || 0, v._emigTot || 0];
         if (!X.cum0) X.cum0 = L.lastCum || [0, 0, 0, 0]; X.cum = cu; L.lastCum = cu;
