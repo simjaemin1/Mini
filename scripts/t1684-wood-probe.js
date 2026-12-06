@@ -69,9 +69,9 @@ function install(v) {
   INST.add(st);
 }
 const r3 = (x) => Math.round(x * 1000) / 1000;
-// T1684_SW=1 (진단 판만 · 읽기만): sw 그날 전환 판단 _dbgSwitch {day, need, did} · fd 곳간 식량류 합(food+fish+meat+cooked_food) · hp 계획 주거 _t958Plan · ho econ housing
+// T1684_SW=1 (진단 판만 · 읽기만): sw 그날 전환 판단 _dbgSwitch {day, need, did} · fd 곳간 식량류 합(food+fish+meat+cooked_food) · gs 곳간 돌 · hp 계획 주거 _t958Plan · ho econ housing
 const SW = E.T1684_SW === '1';
-function swOf(e) { const s = e.storage || {}; const ds = e._dbgSwitch; return { sw: ds ? [ds.day, ds.need, ds.did] : null, fd: r3((+s.food || 0) + (+s.fish || 0) + (+s.meat || 0) + (+s.cooked_food || 0)), hp: e._t958Plan == null ? null : r3(+e._t958Plan), ho: e.housing == null ? null : r3(+e.housing) }; }
+function swOf(e) { const s = e.storage || {}; const ds = e._dbgSwitch; return { sw: ds ? [ds.day, ds.need, ds.did] : null, fd: r3((+s.food || 0) + (+s.fish || 0) + (+s.meat || 0) + (+s.cooked_food || 0)), gs: r3(+s.stone || 0), hp: e._t958Plan == null ? null : r3(+e._t958Plan), ho: e.housing == null ? null : r3(+e.housing) }; }
 function cntOf(c) { const o = {}; if (c) for (const k in c) if (c[k]) o[k] = c[k]; return o; }
 function woodRow(st, v) {
   const e = v.econ, c = wcOf(v), w = +((e.storage && e.storage.wood) || 0);

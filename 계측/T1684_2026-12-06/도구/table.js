@@ -14,9 +14,13 @@ function cls(sig) {
   const h = sig.split(' < ')[0];
   if (/^addProduce@|economy-sim\.js:6017/.test(h)) return ['in', '나무꾼(econ 산출)'];
   if (/_t561Ladder|_t717PackPut|_t1196|t1196Unhide/.test(h)) return ['both', '몸 · 숨김 장부(t1196)'];
-  if (/_homeDepositV2/.test(h)) return ['in', '대상(귀환 부림)'];
+  if (/_homeDepositV2@economy-sim-v2\.js:2833/.test(h)) return ['out', '길드 세 3%(귀환 짐에서)'];
+  if (/_homeDepositV2/.test(h)) return ['in', '내 대상 귀환(되사 온 짐)'];
+  if (/_caravanTrade@economy-sim-v2\.js:2669/.test(h)) return ['in', '남 대상이 와서 팖'];
+  if (/_caravanTrade@economy-sim-v2\.js:2771/.test(h)) return ['out', '남 대상이 되사 감'];
   if (/_caravanTrade/.test(h)) return ['both', '대상(마을에서 사고팖)'];
-  if (/tickTradeV2Steps/.test(h)) return ['both', '교역(v2 바구니 길)'];
+  if (/tickTradeV2Steps@economy-sim-v2\.js:2167/.test(h)) return ['out', '내 대상 출발(싣고 나감)'];
+  if (/tickTradeV2Steps/.test(h)) return ['both', '교역(v2 그 밖)'];
   if (/economy-sim\.js:6505|smeltFuelTake|kilnDay/.test(h)) return ['out', '땔감'];
   if (/actFromGranary/.test(h)) return ['out', '집터 자재'];
   if (/economy-sim\.js:6171|artisanTake/.test(h)) return ['out', '도구(활 · 장인)'];
