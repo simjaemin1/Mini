@@ -71,11 +71,13 @@ function frames(W, arriveAt, maxMs) {
 // 받을 철 판이 없는 날 — 원본 글자의 `_t1653Slots`(순수 블록)가 빈 날(봄 · 여름 · 가을 앞) · 겨울은 겨울 판이 있으니 뺀다
 const FREE = (() => {
   const out = [];
+  try {
   for (let d = Cal.dayOf(3, 1, 1); d < Cal.dayOf(4, 1, 1); d++) {
     const C = Ev.calendarOf(d); if (C.season === 'winter') continue;
     const W = world(SRC, { cal: C }); W.api.ensure(); const sl = W.api.slots(C, W.api.rows(), TBLJ['_잎날_공통'].len | 0);
     if (sl && !sl.length) out.push(C);
   }
+  } catch (e) { /* 옛 코드 — 구간 없음: 아래 원본 판정이 ✗ 한 줄로 알린다 */ }
   return out;
 })();
 
