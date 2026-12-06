@@ -1,0 +1,3767 @@
+{
+ "tags": [
+  "off",
+  "t1652",
+  "ga"
+ ],
+ "world": {
+  "off": {
+   "start": 408,
+   "born": 4577,
+   "fdel": 298,
+   "fdd": 8,
+   "nat": 45,
+   "out": 0,
+   "arr": 0,
+   "other": -230,
+   "end": 4404,
+   "chk": 0,
+   "bornW": [
+    1284,
+    513,
+    1673,
+    1107
+   ],
+   "n": 51
+  },
+  "t1652": {
+   "start": 408,
+   "born": 4704,
+   "fdel": 0,
+   "fdd": 3,
+   "nat": 46,
+   "out": 3374,
+   "arr": 3374,
+   "other": -147,
+   "end": 4916,
+   "chk": 0,
+   "bornW": [
+    1141,
+    217,
+    1970,
+    1376
+   ],
+   "n": 51
+  },
+  "ga": {
+   "start": 408,
+   "born": 3960,
+   "fdel": 0,
+   "fdd": 0,
+   "nat": 39,
+   "out": 733,
+   "arr": 711,
+   "other": -47,
+   "end": 4260,
+   "chk": 0,
+   "bornW": [
+    1190,
+    219,
+    631,
+    1920
+   ],
+   "n": 51
+  }
+ },
+ "kind": {
+  "광산": {
+   "off": {
+    "start": 56,
+    "born": 515,
+    "fdel": 16,
+    "fdd": 8,
+    "nat": 6,
+    "out": 0,
+    "arr": 0,
+    "other": -86,
+    "end": 455,
+    "chk": 0,
+    "bornW": [
+     130,
+     34,
+     188,
+     163
+    ],
+    "n": 7
+   },
+   "t1652": {
+    "start": 56,
+    "born": 411,
+    "fdel": 0,
+    "fdd": 2,
+    "nat": 5,
+    "out": 142,
+    "arr": 166,
+    "other": -3,
+    "end": 481,
+    "chk": 0,
+    "bornW": [
+     136,
+     3,
+     223,
+     49
+    ],
+    "n": 7
+   },
+   "ga": {
+    "start": 56,
+    "born": 326,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 4,
+    "out": 22,
+    "arr": 32,
+    "other": 0,
+    "end": 388,
+    "chk": 0,
+    "bornW": [
+     134,
+     3,
+     8,
+     181
+    ],
+    "n": 7
+   }
+  },
+  "어촌": {
+   "off": {
+    "start": 128,
+    "born": 1537,
+    "fdel": 127,
+    "fdd": 0,
+    "nat": 16,
+    "out": 0,
+    "arr": 0,
+    "other": -75,
+    "end": 1447,
+    "chk": 0,
+    "bornW": [
+     433,
+     240,
+     534,
+     330
+    ],
+    "n": 16
+   },
+   "t1652": {
+    "start": 128,
+    "born": 1508,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 19,
+    "out": 1362,
+    "arr": 1458,
+    "other": -71,
+    "end": 1642,
+    "chk": 0,
+    "bornW": [
+     349,
+     105,
+     579,
+     475
+    ],
+    "n": 16
+   },
+   "ga": {
+    "start": 128,
+    "born": 1444,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 11,
+    "out": 485,
+    "arr": 191,
+    "other": -12,
+    "end": 1255,
+    "chk": 0,
+    "bornW": [
+     373,
+     50,
+     238,
+     783
+    ],
+    "n": 16
+   }
+  },
+  "농촌": {
+   "off": {
+    "start": 176,
+    "born": 1666,
+    "fdel": 142,
+    "fdd": 0,
+    "nat": 18,
+    "out": 0,
+    "arr": 0,
+    "other": -34,
+    "end": 1648,
+    "chk": 0,
+    "bornW": [
+     595,
+     149,
+     551,
+     371
+    ],
+    "n": 22
+   },
+   "t1652": {
+    "start": 176,
+    "born": 1864,
+    "fdel": 0,
+    "fdd": 1,
+    "nat": 16,
+    "out": 1463,
+    "arr": 1251,
+    "other": -66,
+    "end": 1745,
+    "chk": 0,
+    "bornW": [
+     482,
+     93,
+     631,
+     658
+    ],
+    "n": 22
+   },
+   "ga": {
+    "start": 176,
+    "born": 1396,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 20,
+    "out": 154,
+    "arr": 304,
+    "other": -15,
+    "end": 1687,
+    "chk": 0,
+    "bornW": [
+     488,
+     64,
+     309,
+     535
+    ],
+    "n": 22
+   }
+  },
+  "임업": {
+   "off": {
+    "start": 48,
+    "born": 859,
+    "fdel": 13,
+    "fdd": 0,
+    "nat": 5,
+    "out": 0,
+    "arr": 0,
+    "other": -35,
+    "end": 854,
+    "chk": 0,
+    "bornW": [
+     126,
+     90,
+     400,
+     243
+    ],
+    "n": 6
+   },
+   "t1652": {
+    "start": 48,
+    "born": 921,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 6,
+    "out": 407,
+    "arr": 499,
+    "other": -7,
+    "end": 1048,
+    "chk": 0,
+    "bornW": [
+     174,
+     16,
+     537,
+     194
+    ],
+    "n": 6
+   },
+   "ga": {
+    "start": 48,
+    "born": 794,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 4,
+    "out": 72,
+    "arr": 184,
+    "other": -20,
+    "end": 930,
+    "chk": 0,
+    "bornW": [
+     195,
+     102,
+     76,
+     421
+    ],
+    "n": 6
+   }
+  }
+ },
+ "cls": {
+  "t1652": {
+   "거의 안 움직임": {
+    "n": 15,
+    "names": [
+     "광산1",
+     "어촌6",
+     "광산2",
+     "임업3",
+     "농촌5",
+     "광산4",
+     "임업1",
+     "농촌15",
+     "농촌16",
+     "농촌18",
+     "농촌20",
+     "농촌21",
+     "농촌10",
+     "농촌12",
+     "농촌6"
+    ],
+    "t1652": {
+     "start": 120,
+     "born": 1009,
+     "fdel": 0,
+     "fdd": 0,
+     "nat": 9,
+     "out": 21,
+     "arr": 92,
+     "other": -31,
+     "end": 1160,
+     "chk": 0,
+     "bornW": [
+      262,
+      8,
+      406,
+      333
+     ],
+     "n": 15
+    },
+    "off": {
+     "start": 120,
+     "born": 1008,
+     "fdel": 28,
+     "fdd": 8,
+     "nat": 10,
+     "out": 0,
+     "arr": 0,
+     "other": 0,
+     "end": 1082,
+     "chk": 0,
+     "bornW": [
+      289,
+      35,
+      356,
+      328
+     ],
+     "n": 15
+    }
+   },
+   "보내는 마을(떠남−닿음≥10)": {
+    "n": 15,
+    "names": [
+     "광산7",
+     "농촌3",
+     "어촌14",
+     "어촌11",
+     "광산3",
+     "어촌10",
+     "어촌12",
+     "농촌13",
+     "농촌14",
+     "임업4",
+     "농촌8",
+     "농촌9",
+     "농촌11",
+     "농촌4",
+     "어촌8"
+    ],
+    "t1652": {
+     "start": 120,
+     "born": 1505,
+     "fdel": 0,
+     "fdd": 1,
+     "nat": 14,
+     "out": 2223,
+     "arr": 1467,
+     "other": 1,
+     "end": 855,
+     "chk": 0,
+     "bornW": [
+      337,
+      55,
+      481,
+      632
+     ],
+     "n": 15
+    },
+    "off": {
+     "start": 120,
+     "born": 1134,
+     "fdel": 108,
+     "fdd": 0,
+     "nat": 15,
+     "out": 0,
+     "arr": 0,
+     "other": -66,
+     "end": 1065,
+     "chk": 0,
+     "bornW": [
+      368,
+      105,
+      409,
+      252
+     ],
+     "n": 15
+    }
+   },
+   "받는 마을(닿음−떠남≥10)": {
+    "n": 15,
+    "names": [
+     "어촌2",
+     "임업6",
+     "어촌7",
+     "어촌1",
+     "임업2",
+     "농촌22",
+     "어촌4",
+     "농촌2",
+     "농촌1",
+     "농촌17",
+     "농촌19",
+     "어촌15",
+     "광산6",
+     "어촌16",
+     "농촌7"
+    ],
+    "t1652": {
+     "start": 120,
+     "born": 1548,
+     "fdel": 0,
+     "fdd": 0,
+     "nat": 14,
+     "out": 564,
+     "arr": 1242,
+     "other": -105,
+     "end": 2227,
+     "chk": 0,
+     "bornW": [
+      401,
+      139,
+      727,
+      281
+     ],
+     "n": 15
+    },
+    "off": {
+     "start": 120,
+     "born": 1804,
+     "fdel": 157,
+     "fdd": 0,
+     "nat": 13,
+     "out": 0,
+     "arr": 0,
+     "other": -85,
+     "end": 1669,
+     "chk": 0,
+     "bornW": [
+      500,
+      353,
+      674,
+      277
+     ],
+     "n": 15
+    }
+   },
+   "오가는 마을": {
+    "n": 6,
+    "names": [
+     "광산5",
+     "임업5",
+     "어촌9",
+     "어촌3",
+     "어촌13",
+     "어촌5"
+    ],
+    "t1652": {
+     "start": 48,
+     "born": 642,
+     "fdel": 0,
+     "fdd": 2,
+     "nat": 9,
+     "out": 566,
+     "arr": 573,
+     "other": -12,
+     "end": 674,
+     "chk": 0,
+     "bornW": [
+      141,
+      15,
+      356,
+      130
+     ],
+     "n": 6
+    },
+    "off": {
+     "start": 48,
+     "born": 631,
+     "fdel": 5,
+     "fdd": 0,
+     "nat": 7,
+     "out": 0,
+     "arr": 0,
+     "other": -79,
+     "end": 588,
+     "chk": 0,
+     "bornW": [
+      127,
+      20,
+      234,
+      250
+     ],
+     "n": 6
+    }
+   }
+  },
+  "ga": {
+   "거의 안 움직임": {
+    "n": 32,
+    "names": [
+     "광산1",
+     "어촌6",
+     "농촌3",
+     "광산2",
+     "임업3",
+     "어촌11",
+     "어촌7",
+     "광산3",
+     "농촌5",
+     "광산4",
+     "광산5",
+     "임업5",
+     "농촌22",
+     "임업1",
+     "어촌10",
+     "어촌9",
+     "어촌12",
+     "농촌13",
+     "농촌15",
+     "농촌16",
+     "농촌17",
+     "농촌18",
+     "농촌19",
+     "농촌20",
+     "농촌21",
+     "광산6",
+     "농촌8",
+     "농촌9",
+     "농촌10",
+     "농촌12",
+     "농촌6",
+     "어촌8"
+    ],
+    "ga": {
+     "start": 256,
+     "born": 1856,
+     "fdel": 0,
+     "fdd": 0,
+     "nat": 20,
+     "out": 38,
+     "arr": 150,
+     "other": 0,
+     "end": 2204,
+     "chk": 0,
+     "bornW": [
+      626,
+      11,
+      117,
+      1102
+     ],
+     "n": 32
+    },
+    "off": {
+     "start": 256,
+     "born": 2433,
+     "fdel": 148,
+     "fdd": 8,
+     "nat": 28,
+     "out": 0,
+     "arr": 0,
+     "other": -128,
+     "end": 2377,
+     "chk": 0,
+     "bornW": [
+      695,
+      152,
+      859,
+      727
+     ],
+     "n": 32
+    }
+   },
+   "보내는 마을(떠남−닿음≥10)": {
+    "n": 8,
+    "names": [
+     "광산7",
+     "어촌14",
+     "어촌3",
+     "농촌14",
+     "어촌13",
+     "어촌15",
+     "임업4",
+     "어촌5"
+    ],
+    "ga": {
+     "start": 64,
+     "born": 865,
+     "fdel": 0,
+     "fdd": 0,
+     "nat": 8,
+     "out": 514,
+     "arr": 89,
+     "other": 1,
+     "end": 497,
+     "chk": 0,
+     "bornW": [
+      189,
+      69,
+      140,
+      467
+     ],
+     "n": 8
+    },
+    "off": {
+     "start": 64,
+     "born": 656,
+     "fdel": 45,
+     "fdd": 0,
+     "nat": 7,
+     "out": 0,
+     "arr": 0,
+     "other": -17,
+     "end": 651,
+     "chk": 0,
+     "bornW": [
+      185,
+      69,
+      231,
+      171
+     ],
+     "n": 8
+    }
+   },
+   "받는 마을(닿음−떠남≥10)": {
+    "n": 6,
+    "names": [
+     "어촌2",
+     "어촌1",
+     "임업2",
+     "농촌2",
+     "농촌1",
+     "농촌7"
+    ],
+    "ga": {
+     "start": 48,
+     "born": 808,
+     "fdel": 0,
+     "fdd": 0,
+     "nat": 9,
+     "out": 92,
+     "arr": 353,
+     "other": -42,
+     "end": 1066,
+     "chk": 0,
+     "bornW": [
+      222,
+      138,
+      286,
+      162
+     ],
+     "n": 6
+    },
+    "off": {
+     "start": 48,
+     "born": 965,
+     "fdel": 29,
+     "fdd": 0,
+     "nat": 8,
+     "out": 0,
+     "arr": 0,
+     "other": -82,
+     "end": 894,
+     "chk": 0,
+     "bornW": [
+      222,
+      164,
+      406,
+      173
+     ],
+     "n": 6
+    }
+   },
+   "오가는 마을": {
+    "n": 5,
+    "names": [
+     "임업6",
+     "어촌4",
+     "어촌16",
+     "농촌11",
+     "농촌4"
+    ],
+    "ga": {
+     "start": 40,
+     "born": 431,
+     "fdel": 0,
+     "fdd": 0,
+     "nat": 2,
+     "out": 89,
+     "arr": 119,
+     "other": -6,
+     "end": 493,
+     "chk": 0,
+     "bornW": [
+      153,
+      1,
+      88,
+      189
+     ],
+     "n": 5
+    },
+    "off": {
+     "start": 40,
+     "born": 523,
+     "fdel": 76,
+     "fdd": 0,
+     "nat": 2,
+     "out": 0,
+     "arr": 0,
+     "other": -3,
+     "end": 482,
+     "chk": 0,
+     "bornW": [
+      182,
+      128,
+      177,
+      36
+     ],
+     "n": 5
+    }
+   }
+  }
+ },
+ "vill": {
+  "광산1": {
+   "off": {
+    "start": 8,
+    "born": 30,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 36,
+    "chk": 0,
+    "bornW": [
+     16,
+     2,
+     6,
+     6
+    ],
+    "bornDays": 30
+   },
+   "t1652": {
+    "start": 8,
+    "born": 21,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 30,
+    "chk": 0,
+    "bornW": [
+     15,
+     1,
+     0,
+     5
+    ],
+    "bornDays": 21
+   },
+   "ga": {
+    "start": 8,
+    "born": 21,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 2,
+    "other": 0,
+    "end": 29,
+    "chk": 0,
+    "bornW": [
+     15,
+     1,
+     0,
+     5
+    ],
+    "bornDays": 21
+   }
+  },
+  "광산7": {
+   "off": {
+    "start": 8,
+    "born": 29,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": -12,
+    "end": 24,
+    "chk": 0,
+    "bornW": [
+     16,
+     1,
+     0,
+     12
+    ],
+    "bornDays": 29
+   },
+   "t1652": {
+    "start": 8,
+    "born": 44,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 16,
+    "arr": 1,
+    "other": 0,
+    "end": 36,
+    "chk": 0,
+    "bornW": [
+     31,
+     1,
+     12,
+     0
+    ],
+    "bornDays": 43
+   },
+   "ga": {
+    "start": 8,
+    "born": 45,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 18,
+    "arr": 2,
+    "other": 0,
+    "end": 36,
+    "chk": 0,
+    "bornW": [
+     33,
+     1,
+     0,
+     11
+    ],
+    "bornDays": 43
+   }
+  },
+  "어촌6": {
+   "off": {
+    "start": 8,
+    "born": 78,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 85,
+    "chk": 0,
+    "bornW": [
+     22,
+     0,
+     2,
+     54
+    ],
+    "bornDays": 61
+   },
+   "t1652": {
+    "start": 8,
+    "born": 124,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 6,
+    "other": 0,
+    "end": 137,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     61,
+     43
+    ],
+    "bornDays": 83
+   },
+   "ga": {
+    "start": 8,
+    "born": 60,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 2,
+    "other": 0,
+    "end": 70,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     15,
+     25
+    ],
+    "bornDays": 53
+   }
+  },
+  "농촌3": {
+   "off": {
+    "start": 8,
+    "born": 72,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": -1,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     23,
+     0,
+     0,
+     49
+    ],
+    "bornDays": 51
+   },
+   "t1652": {
+    "start": 8,
+    "born": 137,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 92,
+    "arr": 24,
+    "other": 0,
+    "end": 76,
+    "chk": 0,
+    "bornW": [
+     26,
+     0,
+     35,
+     76
+    ],
+    "bornDays": 98
+   },
+   "ga": {
+    "start": 8,
+    "born": 68,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     26,
+     0,
+     0,
+     42
+    ],
+    "bornDays": 52
+   }
+  },
+  "광산2": {
+   "off": {
+    "start": 8,
+    "born": 134,
+    "fdel": 12,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 130,
+    "chk": 0,
+    "bornW": [
+     16,
+     12,
+     90,
+     16
+    ],
+    "bornDays": 79
+   },
+   "t1652": {
+    "start": 8,
+    "born": 66,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 1,
+    "arr": 5,
+    "other": 0,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     28,
+     23
+    ],
+    "bornDays": 49
+   },
+   "ga": {
+    "start": 8,
+    "born": 53,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 5,
+    "other": 0,
+    "end": 66,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     38
+    ],
+    "bornDays": 40
+   }
+  },
+  "어촌14": {
+   "off": {
+    "start": 8,
+    "born": 106,
+    "fdel": 5,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 108,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     79,
+     11
+    ],
+    "bornDays": 78
+   },
+   "t1652": {
+    "start": 8,
+    "born": 55,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 98,
+    "arr": 79,
+    "other": 0,
+    "end": 43,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     13,
+     27
+    ],
+    "bornDays": 48
+   },
+   "ga": {
+    "start": 8,
+    "born": 110,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 48,
+    "arr": 3,
+    "other": 0,
+    "end": 72,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     13,
+     82
+    ],
+    "bornDays": 74
+   }
+  },
+  "임업3": {
+   "off": {
+    "start": 8,
+    "born": 101,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 108,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     7,
+     78
+    ],
+    "bornDays": 76
+   },
+   "t1652": {
+    "start": 8,
+    "born": 174,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 184,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     67,
+     87
+    ],
+    "bornDays": 90
+   },
+   "ga": {
+    "start": 8,
+    "born": 111,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 2,
+    "other": 0,
+    "end": 120,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     0,
+     91
+    ],
+    "bornDays": 59
+   }
+  },
+  "어촌11": {
+   "off": {
+    "start": 8,
+    "born": 102,
+    "fdel": 6,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": -20,
+    "end": 84,
+    "chk": 0,
+    "bornW": [
+     22,
+     0,
+     53,
+     27
+    ],
+    "bornDays": 85
+   },
+   "t1652": {
+    "start": 8,
+    "born": 127,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 75,
+    "arr": 17,
+    "other": 0,
+    "end": 77,
+    "chk": 0,
+    "bornW": [
+     23,
+     0,
+     38,
+     66
+    ],
+    "bornDays": 102
+   },
+   "ga": {
+    "start": 8,
+    "born": 63,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 6,
+    "other": 0,
+    "end": 77,
+    "chk": 0,
+    "bornW": [
+     34,
+     0,
+     0,
+     29
+    ],
+    "bornDays": 57
+   }
+  },
+  "어촌2": {
+   "off": {
+    "start": 8,
+    "born": 235,
+    "fdel": 11,
+    "fdd": 0,
+    "nat": 3,
+    "out": 0,
+    "arr": 0,
+    "other": -17,
+    "end": 212,
+    "chk": 0,
+    "bornW": [
+     88,
+     116,
+     9,
+     22
+    ],
+    "bornDays": 115
+   },
+   "t1652": {
+    "start": 8,
+    "born": 193,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 3,
+    "out": 45,
+    "arr": 113,
+    "other": -19,
+    "end": 247,
+    "chk": 0,
+    "bornW": [
+     27,
+     68,
+     98,
+     0
+    ],
+    "bornDays": 87
+   },
+   "ga": {
+    "start": 8,
+    "born": 187,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 9,
+    "arr": 41,
+    "other": -12,
+    "end": 213,
+    "chk": 0,
+    "bornW": [
+     27,
+     1,
+     100,
+     59
+    ],
+    "bornDays": 90
+   }
+  },
+  "임업6": {
+   "off": {
+    "start": 8,
+    "born": 144,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": -3,
+    "end": 149,
+    "chk": 0,
+    "bornW": [
+     40,
+     42,
+     59,
+     3
+    ],
+    "bornDays": 127
+   },
+   "t1652": {
+    "start": 8,
+    "born": 137,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 33,
+    "arr": 54,
+    "other": -3,
+    "end": 163,
+    "chk": 0,
+    "bornW": [
+     27,
+     0,
+     59,
+     51
+    ],
+    "bornDays": 78
+   },
+   "ga": {
+    "start": 8,
+    "born": 138,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 10,
+    "arr": 17,
+    "other": -6,
+    "end": 147,
+    "chk": 0,
+    "bornW": [
+     27,
+     0,
+     0,
+     111
+    ],
+    "bornDays": 77
+   }
+  },
+  "어촌7": {
+   "off": {
+    "start": 8,
+    "born": 60,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 66,
+    "chk": 0,
+    "bornW": [
+     16,
+     6,
+     32,
+     6
+    ],
+    "bornDays": 52
+   },
+   "t1652": {
+    "start": 8,
+    "born": 95,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 20,
+    "arr": 46,
+    "other": 0,
+    "end": 127,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     34,
+     46
+    ],
+    "bornDays": 65
+   },
+   "ga": {
+    "start": 8,
+    "born": 89,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 2,
+    "arr": 5,
+    "other": 0,
+    "end": 99,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     1,
+     73
+    ],
+    "bornDays": 54
+   }
+  },
+  "광산3": {
+   "off": {
+    "start": 8,
+    "born": 80,
+    "fdel": 1,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 86,
+    "chk": 0,
+    "bornW": [
+     22,
+     18,
+     27,
+     13
+    ],
+    "bornDays": 67
+   },
+   "t1652": {
+    "start": 8,
+    "born": 38,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 30,
+    "arr": 12,
+    "other": 0,
+    "end": 28,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     14,
+     9
+    ],
+    "bornDays": 35
+   },
+   "ga": {
+    "start": 8,
+    "born": 26,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 1,
+    "other": 0,
+    "end": 35,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     11
+    ],
+    "bornDays": 25
+   }
+  },
+  "농촌5": {
+   "off": {
+    "start": 8,
+    "born": 34,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 42,
+    "chk": 0,
+    "bornW": [
+     28,
+     0,
+     6,
+     0
+    ],
+    "bornDays": 31
+   },
+   "t1652": {
+    "start": 8,
+    "born": 33,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 1,
+    "other": 0,
+    "end": 42,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     12,
+     0
+    ],
+    "bornDays": 30
+   },
+   "ga": {
+    "start": 8,
+    "born": 33,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 1,
+    "other": 0,
+    "end": 42,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     0,
+     12
+    ],
+    "bornDays": 30
+   }
+  },
+  "어촌1": {
+   "off": {
+    "start": 8,
+    "born": 64,
+    "fdel": 12,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 60,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     41,
+     7
+    ],
+    "bornDays": 51
+   },
+   "t1652": {
+    "start": 8,
+    "born": 49,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 1,
+    "arr": 34,
+    "other": 0,
+    "end": 90,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     24,
+     10
+    ],
+    "bornDays": 42
+   },
+   "ga": {
+    "start": 8,
+    "born": 66,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 16,
+    "other": 0,
+    "end": 90,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     51
+    ],
+    "bornDays": 62
+   }
+  },
+  "광산4": {
+   "off": {
+    "start": 8,
+    "born": 32,
+    "fdel": 0,
+    "fdd": 8,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 32,
+    "chk": 0,
+    "bornW": [
+     22,
+     0,
+     6,
+     4
+    ],
+    "bornDays": 32
+   },
+   "t1652": {
+    "start": 8,
+    "born": 53,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 3,
+    "arr": 9,
+    "other": 0,
+    "end": 67,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     26,
+     12
+    ],
+    "bornDays": 49
+   },
+   "ga": {
+    "start": 8,
+    "born": 33,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 6,
+    "other": 0,
+    "end": 47,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     2,
+     16
+    ],
+    "bornDays": 33
+   }
+  },
+  "임업2": {
+   "off": {
+    "start": 8,
+    "born": 230,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": -32,
+    "end": 205,
+    "chk": 0,
+    "bornW": [
+     22,
+     12,
+     121,
+     75
+    ],
+    "bornDays": 108
+   },
+   "t1652": {
+    "start": 8,
+    "born": 190,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 18,
+    "arr": 108,
+    "other": -4,
+    "end": 283,
+    "chk": 0,
+    "bornW": [
+     68,
+     0,
+     122,
+     0
+    ],
+    "bornDays": 87
+   },
+   "ga": {
+    "start": 8,
+    "born": 189,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 28,
+    "arr": 136,
+    "other": -14,
+    "end": 289,
+    "chk": 0,
+    "bornW": [
+     93,
+     96,
+     0,
+     0
+    ],
+    "bornDays": 87
+   }
+  },
+  "광산5": {
+   "off": {
+    "start": 8,
+    "born": 147,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 0,
+    "other": -74,
+    "end": 79,
+    "chk": 0,
+    "bornW": [
+     16,
+     1,
+     30,
+     100
+    ],
+    "bornDays": 98
+   },
+   "t1652": {
+    "start": 8,
+    "born": 126,
+    "fdel": 0,
+    "fdd": 2,
+    "nat": 2,
+    "out": 90,
+    "arr": 85,
+    "other": 0,
+    "end": 125,
+    "chk": 0,
+    "bornW": [
+     24,
+     1,
+     101,
+     0
+    ],
+    "bornDays": 70
+   },
+   "ga": {
+    "start": 8,
+    "born": 88,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 4,
+    "arr": 12,
+    "other": 0,
+    "end": 103,
+    "chk": 0,
+    "bornW": [
+     20,
+     1,
+     0,
+     67
+    ],
+    "bornDays": 55
+   }
+  },
+  "임업5": {
+   "off": {
+    "start": 8,
+    "born": 102,
+    "fdel": 4,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 105,
+    "chk": 0,
+    "bornW": [
+     16,
+     18,
+     53,
+     15
+    ],
+    "bornDays": 89
+   },
+   "t1652": {
+    "start": 8,
+    "born": 123,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 186,
+    "arr": 182,
+    "other": 0,
+    "end": 126,
+    "chk": 0,
+    "bornW": [
+     20,
+     5,
+     80,
+     18
+    ],
+    "bornDays": 80
+   },
+   "ga": {
+    "start": 8,
+    "born": 111,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 3,
+    "arr": 7,
+    "other": 0,
+    "end": 123,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     6,
+     85
+    ],
+    "bornDays": 79
+   }
+  },
+  "농촌22": {
+   "off": {
+    "start": 8,
+    "born": 98,
+    "fdel": 29,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 76,
+    "chk": 0,
+    "bornW": [
+     46,
+     30,
+     10,
+     12
+    ],
+    "bornDays": 82
+   },
+   "t1652": {
+    "start": 8,
+    "born": 84,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 5,
+    "arr": 58,
+    "other": 0,
+    "end": 144,
+    "chk": 0,
+    "bornW": [
+     27,
+     24,
+     33,
+     0
+    ],
+    "bornDays": 60
+   },
+   "ga": {
+    "start": 8,
+    "born": 70,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 1,
+    "other": 0,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     27,
+     0,
+     1,
+     42
+    ],
+    "bornDays": 65
+   }
+  },
+  "임업1": {
+   "off": {
+    "start": 8,
+    "born": 173,
+    "fdel": 9,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 171,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     127,
+     30
+    ],
+    "bornDays": 95
+   },
+   "t1652": {
+    "start": 8,
+    "born": 153,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 9,
+    "other": 0,
+    "end": 169,
+    "chk": 0,
+    "bornW": [
+     24,
+     6,
+     123,
+     0
+    ],
+    "bornDays": 81
+   },
+   "ga": {
+    "start": 8,
+    "born": 127,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 5,
+    "arr": 13,
+    "other": 0,
+    "end": 143,
+    "chk": 0,
+    "bornW": [
+     20,
+     6,
+     0,
+     101
+    ],
+    "bornDays": 64
+   }
+  },
+  "어촌10": {
+   "off": {
+    "start": 8,
+    "born": 97,
+    "fdel": 28,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 76,
+    "chk": 0,
+    "bornW": [
+     22,
+     18,
+     56,
+     1
+    ],
+    "bornDays": 72
+   },
+   "t1652": {
+    "start": 8,
+    "born": 84,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 201,
+    "arr": 175,
+    "other": 0,
+    "end": 65,
+    "chk": 0,
+    "bornW": [
+     20,
+     3,
+     14,
+     47
+    ],
+    "bornDays": 64
+   },
+   "ga": {
+    "start": 8,
+    "born": 53,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 64,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     0,
+     33
+    ],
+    "bornDays": 42
+   }
+  },
+  "어촌9": {
+   "off": {
+    "start": 8,
+    "born": 98,
+    "fdel": 1,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 104,
+    "chk": 0,
+    "bornW": [
+     16,
+     1,
+     46,
+     35
+    ],
+    "bornDays": 91
+   },
+   "t1652": {
+    "start": 8,
+    "born": 45,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 53,
+    "arr": 61,
+    "other": 0,
+    "end": 60,
+    "chk": 0,
+    "bornW": [
+     15,
+     3,
+     11,
+     16
+    ],
+    "bornDays": 39
+   },
+   "ga": {
+    "start": 8,
+    "born": 30,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 4,
+    "other": 0,
+    "end": 41,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     15
+    ],
+    "bornDays": 28
+   }
+  },
+  "어촌12": {
+   "off": {
+    "start": 8,
+    "born": 117,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": -33,
+    "end": 91,
+    "chk": 0,
+    "bornW": [
+     28,
+     0,
+     42,
+     47
+    ],
+    "bornDays": 97
+   },
+   "t1652": {
+    "start": 8,
+    "born": 74,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 86,
+    "arr": 47,
+    "other": 0,
+    "end": 43,
+    "chk": 0,
+    "bornW": [
+     28,
+     0,
+     8,
+     38
+    ],
+    "bornDays": 67
+   },
+   "ga": {
+    "start": 8,
+    "born": 48,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 6,
+    "other": 0,
+    "end": 62,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     33
+    ],
+    "bornDays": 37
+   }
+  },
+  "어촌4": {
+   "off": {
+    "start": 8,
+    "born": 97,
+    "fdel": 24,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 80,
+    "chk": 0,
+    "bornW": [
+     28,
+     37,
+     27,
+     5
+    ],
+    "bornDays": 88
+   },
+   "t1652": {
+    "start": 8,
+    "born": 98,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 311,
+    "arr": 352,
+    "other": 0,
+    "end": 145,
+    "chk": 0,
+    "bornW": [
+     32,
+     20,
+     41,
+     5
+    ],
+    "bornDays": 73
+   },
+   "ga": {
+    "start": 8,
+    "born": 74,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 17,
+    "arr": 26,
+    "other": 0,
+    "end": 90,
+    "chk": 0,
+    "bornW": [
+     32,
+     1,
+     41,
+     0
+    ],
+    "bornDays": 55
+   }
+  },
+  "농촌2": {
+   "off": {
+    "start": 8,
+    "born": 148,
+    "fdel": 4,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 0,
+    "other": -18,
+    "end": 132,
+    "chk": 0,
+    "bornW": [
+     40,
+     0,
+     100,
+     8
+    ],
+    "bornDays": 86
+   },
+   "t1652": {
+    "start": 8,
+    "born": 141,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 7,
+    "arr": 75,
+    "other": -2,
+    "end": 213,
+    "chk": 0,
+    "bornW": [
+     32,
+     4,
+     105,
+     0
+    ],
+    "bornDays": 73
+   },
+   "ga": {
+    "start": 8,
+    "born": 140,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 3,
+    "out": 43,
+    "arr": 74,
+    "other": 0,
+    "end": 176,
+    "chk": 0,
+    "bornW": [
+     34,
+     41,
+     59,
+     6
+    ],
+    "bornDays": 76
+   }
+  },
+  "어촌3": {
+   "off": {
+    "start": 8,
+    "born": 137,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": -5,
+    "end": 139,
+    "chk": 0,
+    "bornW": [
+     34,
+     0,
+     69,
+     34
+    ],
+    "bornDays": 103
+   },
+   "t1652": {
+    "start": 8,
+    "born": 145,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 4,
+    "out": 31,
+    "arr": 32,
+    "other": 0,
+    "end": 150,
+    "chk": 0,
+    "bornW": [
+     46,
+     0,
+     96,
+     3
+    ],
+    "bornDays": 79
+   },
+   "ga": {
+    "start": 8,
+    "born": 282,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 3,
+    "out": 260,
+    "arr": 0,
+    "other": 0,
+    "end": 27,
+    "chk": 0,
+    "bornW": [
+     70,
+     42,
+     37,
+     133
+    ],
+    "bornDays": 165
+   }
+  },
+  "농촌1": {
+   "off": {
+    "start": 8,
+    "born": 205,
+    "fdel": 2,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": -15,
+    "end": 195,
+    "chk": 0,
+    "bornW": [
+     28,
+     36,
+     112,
+     29
+    ],
+    "bornDays": 119
+   },
+   "t1652": {
+    "start": 8,
+    "born": 171,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 18,
+    "arr": 42,
+    "other": -27,
+    "end": 176,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     29,
+     121
+    ],
+    "bornDays": 88
+   },
+   "ga": {
+    "start": 8,
+    "born": 162,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 48,
+    "other": -16,
+    "end": 201,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     101,
+     40
+    ],
+    "bornDays": 83
+   }
+  },
+  "농촌13": {
+   "off": {
+    "start": 8,
+    "born": 54,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 60,
+    "chk": 0,
+    "bornW": [
+     22,
+     6,
+     13,
+     13
+    ],
+    "bornDays": 52
+   },
+   "t1652": {
+    "start": 8,
+    "born": 157,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 351,
+    "arr": 228,
+    "other": 0,
+    "end": 40,
+    "chk": 0,
+    "bornW": [
+     26,
+     0,
+     64,
+     67
+    ],
+    "bornDays": 113
+   },
+   "ga": {
+    "start": 8,
+    "born": 79,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 88,
+    "chk": 0,
+    "bornW": [
+     26,
+     0,
+     11,
+     42
+    ],
+    "bornDays": 55
+   }
+  },
+  "농촌15": {
+   "off": {
+    "start": 8,
+    "born": 17,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 24,
+    "chk": 0,
+    "bornW": [
+     16,
+     1,
+     0,
+     0
+    ],
+    "bornDays": 17
+   },
+   "t1652": {
+    "start": 8,
+    "born": 18,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 7,
+    "arr": 13,
+    "other": 0,
+    "end": 31,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     3,
+     0
+    ],
+    "bornDays": 18
+   },
+   "ga": {
+    "start": 8,
+    "born": 25,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 1,
+    "arr": 4,
+    "other": 0,
+    "end": 35,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     6,
+     4
+    ],
+    "bornDays": 24
+   }
+  },
+  "농촌16": {
+   "off": {
+    "start": 8,
+    "born": 46,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 54,
+    "chk": 0,
+    "bornW": [
+     28,
+     12,
+     6,
+     0
+    ],
+    "bornDays": 43
+   },
+   "t1652": {
+    "start": 8,
+    "born": 38,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 3,
+    "arr": 12,
+    "other": 0,
+    "end": 55,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     9,
+     14
+    ],
+    "bornDays": 32
+   },
+   "ga": {
+    "start": 8,
+    "born": 48,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 3,
+    "arr": 8,
+    "other": 0,
+    "end": 61,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     5,
+     28
+    ],
+    "bornDays": 37
+   }
+  },
+  "농촌17": {
+   "off": {
+    "start": 8,
+    "born": 116,
+    "fdel": 32,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 92,
+    "chk": 0,
+    "bornW": [
+     40,
+     12,
+     51,
+     13
+    ],
+    "bornDays": 90
+   },
+   "t1652": {
+    "start": 8,
+    "born": 48,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 25,
+    "arr": 55,
+    "other": 0,
+    "end": 85,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     11,
+     16
+    ],
+    "bornDays": 43
+   },
+   "ga": {
+    "start": 8,
+    "born": 61,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 1,
+    "arr": 6,
+    "other": 0,
+    "end": 73,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     0,
+     40
+    ],
+    "bornDays": 46
+   }
+  },
+  "농촌18": {
+   "off": {
+    "start": 8,
+    "born": 24,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 30,
+    "chk": 0,
+    "bornW": [
+     16,
+     2,
+     6,
+     0
+    ],
+    "bornDays": 23
+   },
+   "t1652": {
+    "start": 8,
+    "born": 16,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 1,
+    "other": 1,
+    "end": 25,
+    "chk": 0,
+    "bornW": [
+     15,
+     1,
+     0,
+     0
+    ],
+    "bornDays": 16
+   },
+   "ga": {
+    "start": 8,
+    "born": 16,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 1,
+    "other": 0,
+    "end": 24,
+    "chk": 0,
+    "bornW": [
+     15,
+     1,
+     0,
+     0
+    ],
+    "bornDays": 16
+   }
+  },
+  "농촌19": {
+   "off": {
+    "start": 8,
+    "born": 85,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 93,
+    "chk": 0,
+    "bornW": [
+     22,
+     0,
+     25,
+     38
+    ],
+    "bornDays": 85
+   },
+   "t1652": {
+    "start": 8,
+    "born": 62,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 8,
+    "arr": 34,
+    "other": 0,
+    "end": 96,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     41,
+     0
+    ],
+    "bornDays": 50
+   },
+   "ga": {
+    "start": 8,
+    "born": 52,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 8,
+    "arr": 16,
+    "other": 0,
+    "end": 68,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     0,
+     31
+    ],
+    "bornDays": 44
+   }
+  },
+  "농촌20": {
+   "off": {
+    "start": 8,
+    "born": 28,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 36,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     0,
+     12
+    ],
+    "bornDays": 28
+   },
+   "t1652": {
+    "start": 8,
+    "born": 39,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 3,
+    "other": -31,
+    "end": 19,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     24
+    ],
+    "bornDays": 38
+   },
+   "ga": {
+    "start": 8,
+    "born": 15,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 2,
+    "other": 0,
+    "end": 25,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     0
+    ],
+    "bornDays": 15
+   }
+  },
+  "농촌14": {
+   "off": {
+    "start": 8,
+    "born": 22,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 30,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     3,
+     3
+    ],
+    "bornDays": 22
+   },
+   "t1652": {
+    "start": 8,
+    "born": 35,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 46,
+    "arr": 26,
+    "other": 1,
+    "end": 24,
+    "chk": 0,
+    "bornW": [
+     10,
+     19,
+     5,
+     1
+    ],
+    "bornDays": 35
+   },
+   "ga": {
+    "start": 8,
+    "born": 46,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 38,
+    "arr": 27,
+    "other": 1,
+    "end": 43,
+    "chk": 0,
+    "bornW": [
+     9,
+     20,
+     0,
+     17
+    ],
+    "bornDays": 44
+   }
+  },
+  "농촌21": {
+   "off": {
+    "start": 8,
+    "born": 110,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 118,
+    "chk": 0,
+    "bornW": [
+     28,
+     0,
+     12,
+     70
+    ],
+    "bornDays": 100
+   },
+   "t1652": {
+    "start": 8,
+    "born": 96,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 4,
+    "arr": 9,
+    "other": -2,
+    "end": 107,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     23,
+     58
+    ],
+    "bornDays": 63
+   },
+   "ga": {
+    "start": 8,
+    "born": 110,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 10,
+    "arr": 6,
+    "other": 0,
+    "end": 114,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     34,
+     61
+    ],
+    "bornDays": 85
+   }
+  },
+  "어촌13": {
+   "off": {
+    "start": 8,
+    "born": 100,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 107,
+    "chk": 0,
+    "bornW": [
+     23,
+     0,
+     30,
+     47
+    ],
+    "bornDays": 88
+   },
+   "t1652": {
+    "start": 8,
+    "born": 78,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 35,
+    "arr": 40,
+    "other": -12,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     6,
+     57
+    ],
+    "bornDays": 60
+   },
+   "ga": {
+    "start": 8,
+    "born": 97,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 58,
+    "arr": 19,
+    "other": 0,
+    "end": 65,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     7,
+     74
+    ],
+    "bornDays": 85
+   }
+  },
+  "어촌15": {
+   "off": {
+    "start": 8,
+    "born": 106,
+    "fdel": 40,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 73,
+    "chk": 0,
+    "bornW": [
+     42,
+     50,
+     11,
+     3
+    ],
+    "bornDays": 88
+   },
+   "t1652": {
+    "start": 8,
+    "born": 44,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 4,
+    "arr": 25,
+    "other": -19,
+    "end": 54,
+    "chk": 0,
+    "bornW": [
+     10,
+     0,
+     5,
+     29
+    ],
+    "bornDays": 37
+   },
+   "ga": {
+    "start": 8,
+    "born": 59,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 37,
+    "arr": 23,
+    "other": 0,
+    "end": 53,
+    "chk": 0,
+    "bornW": [
+     10,
+     0,
+     5,
+     44
+    ],
+    "bornDays": 51
+   }
+  },
+  "임업4": {
+   "off": {
+    "start": 8,
+    "born": 109,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 116,
+    "chk": 0,
+    "bornW": [
+     16,
+     18,
+     33,
+     42
+    ],
+    "bornDays": 96
+   },
+   "t1652": {
+    "start": 8,
+    "born": 144,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 170,
+    "arr": 143,
+    "other": 0,
+    "end": 123,
+    "chk": 0,
+    "bornW": [
+     15,
+     5,
+     86,
+     38
+    ],
+    "bornDays": 94
+   },
+   "ga": {
+    "start": 8,
+    "born": 118,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 26,
+    "arr": 9,
+    "other": 0,
+    "end": 108,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     70,
+     33
+    ],
+    "bornDays": 77
+   }
+  },
+  "광산6": {
+   "off": {
+    "start": 8,
+    "born": 63,
+    "fdel": 3,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 68,
+    "chk": 0,
+    "bornW": [
+     22,
+     0,
+     29,
+     12
+    ],
+    "bornDays": 55
+   },
+   "t1652": {
+    "start": 8,
+    "born": 63,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 2,
+    "arr": 51,
+    "other": -3,
+    "end": 117,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     42,
+     0
+    ],
+    "bornDays": 53
+   },
+   "ga": {
+    "start": 8,
+    "born": 60,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 4,
+    "other": 0,
+    "end": 72,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     6,
+     33
+    ],
+    "bornDays": 50
+   }
+  },
+  "어촌16": {
+   "off": {
+    "start": 8,
+    "born": 70,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     22,
+     12,
+     24,
+     12
+    ],
+    "bornDays": 67
+   },
+   "t1652": {
+    "start": 8,
+    "born": 84,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 25,
+    "arr": 81,
+    "other": -21,
+    "end": 126,
+    "chk": 0,
+    "bornW": [
+     32,
+     5,
+     44,
+     3
+    ],
+    "bornDays": 65
+   },
+   "ga": {
+    "start": 8,
+    "born": 81,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 25,
+    "arr": 28,
+    "other": 0,
+    "end": 92,
+    "chk": 0,
+    "bornW": [
+     33,
+     0,
+     11,
+     37
+    ],
+    "bornDays": 70
+   }
+  },
+  "어촌5": {
+   "off": {
+    "start": 8,
+    "born": 47,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 54,
+    "chk": 0,
+    "bornW": [
+     22,
+     0,
+     6,
+     19
+    ],
+    "bornDays": 43
+   },
+   "t1652": {
+    "start": 8,
+    "born": 125,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 171,
+    "arr": 173,
+    "other": 0,
+    "end": 135,
+    "chk": 0,
+    "bornW": [
+     21,
+     6,
+     62,
+     36
+    ],
+    "bornDays": 75
+   },
+   "ga": {
+    "start": 8,
+    "born": 108,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 29,
+    "arr": 6,
+    "other": 0,
+    "end": 93,
+    "chk": 0,
+    "bornW": [
+     21,
+     6,
+     8,
+     73
+    ],
+    "bornDays": 68
+   }
+  },
+  "농촌8": {
+   "off": {
+    "start": 8,
+    "born": 88,
+    "fdel": 16,
+    "fdd": 0,
+    "nat": 3,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 77,
+    "chk": 0,
+    "bornW": [
+     41,
+     7,
+     28,
+     12
+    ],
+    "bornDays": 78
+   },
+   "t1652": {
+    "start": 8,
+    "born": 204,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 581,
+    "arr": 474,
+    "other": 0,
+    "end": 103,
+    "chk": 0,
+    "bornW": [
+     37,
+     8,
+     53,
+     106
+    ],
+    "bornDays": 133
+   },
+   "ga": {
+    "start": 8,
+    "born": 81,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 3,
+    "out": 1,
+    "arr": 10,
+    "other": 0,
+    "end": 95,
+    "chk": 0,
+    "bornW": [
+     42,
+     2,
+     30,
+     7
+    ],
+    "bornDays": 59
+   }
+  },
+  "농촌9": {
+   "off": {
+    "start": 8,
+    "born": 23,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 30,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     1,
+     6
+    ],
+    "bornDays": 23
+   },
+   "t1652": {
+    "start": 8,
+    "born": 50,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 44,
+    "arr": 18,
+    "other": 0,
+    "end": 31,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     6,
+     29
+    ],
+    "bornDays": 44
+   },
+   "ga": {
+    "start": 8,
+    "born": 26,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 2,
+    "other": 0,
+    "end": 35,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     11
+    ],
+    "bornDays": 25
+   }
+  },
+  "농촌10": {
+   "off": {
+    "start": 8,
+    "born": 17,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 24,
+    "chk": 0,
+    "bornW": [
+     17,
+     0,
+     0,
+     0
+    ],
+    "bornDays": 17
+   },
+   "t1652": {
+    "start": 8,
+    "born": 43,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 53,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     6,
+     21
+    ],
+    "bornDays": 38
+   },
+   "ga": {
+    "start": 8,
+    "born": 45,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 1,
+    "other": 0,
+    "end": 53,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     0,
+     29
+    ],
+    "bornDays": 37
+   }
+  },
+  "농촌11": {
+   "off": {
+    "start": 8,
+    "born": 95,
+    "fdel": 16,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 86,
+    "chk": 0,
+    "bornW": [
+     34,
+     1,
+     58,
+     2
+    ],
+    "bornDays": 67
+   },
+   "t1652": {
+    "start": 8,
+    "born": 162,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 87,
+    "arr": 19,
+    "other": 0,
+    "end": 101,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     62,
+     79
+    ],
+    "bornDays": 101
+   },
+   "ga": {
+    "start": 8,
+    "born": 62,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 11,
+    "arr": 18,
+    "other": 0,
+    "end": 77,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     0,
+     41
+    ],
+    "bornDays": 46
+   }
+  },
+  "농촌7": {
+   "off": {
+    "start": 8,
+    "born": 83,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 90,
+    "chk": 0,
+    "bornW": [
+     28,
+     0,
+     23,
+     32
+    ],
+    "bornDays": 74
+   },
+   "t1652": {
+    "start": 8,
+    "born": 89,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 42,
+    "arr": 114,
+    "other": -7,
+    "end": 161,
+    "chk": 0,
+    "bornW": [
+     32,
+     18,
+     39,
+     0
+    ],
+    "bornDays": 61
+   },
+   "ga": {
+    "start": 8,
+    "born": 64,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 12,
+    "arr": 38,
+    "other": 0,
+    "end": 97,
+    "chk": 0,
+    "bornW": [
+     32,
+     0,
+     26,
+     6
+    ],
+    "bornDays": 50
+   }
+  },
+  "농촌12": {
+   "off": {
+    "start": 8,
+    "born": 103,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 110,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     36,
+     51
+    ],
+    "bornDays": 82
+   },
+   "t1652": {
+    "start": 8,
+    "born": 107,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 3,
+    "arr": 9,
+    "other": 1,
+    "end": 121,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     40,
+     46
+    ],
+    "bornDays": 74
+   },
+   "ga": {
+    "start": 8,
+    "born": 69,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 2,
+    "other": 0,
+    "end": 78,
+    "chk": 0,
+    "bornW": [
+     21,
+     0,
+     0,
+     48
+    ],
+    "bornDays": 47
+   }
+  },
+  "농촌6": {
+   "off": {
+    "start": 8,
+    "born": 81,
+    "fdel": 7,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 82,
+    "chk": 0,
+    "bornW": [
+     16,
+     6,
+     52,
+     7
+    ],
+    "bornDays": 65
+   },
+   "t1652": {
+    "start": 8,
+    "born": 28,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 6,
+    "other": 0,
+    "end": 42,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     8,
+     0
+    ],
+    "bornDays": 26
+   },
+   "ga": {
+    "start": 8,
+    "born": 48,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 59,
+    "chk": 0,
+    "bornW": [
+     20,
+     0,
+     0,
+     28
+    ],
+    "bornDays": 38
+   }
+  },
+  "농촌4": {
+   "off": {
+    "start": 8,
+    "born": 117,
+    "fdel": 36,
+    "fdd": 0,
+    "nat": 0,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 89,
+    "chk": 0,
+    "bornW": [
+     58,
+     36,
+     9,
+     14
+    ],
+    "bornDays": 101
+   },
+   "t1652": {
+    "start": 8,
+    "born": 106,
+    "fdel": 0,
+    "fdd": 1,
+    "nat": 0,
+    "out": 140,
+    "arr": 27,
+    "other": 0,
+    "end": 0,
+    "chk": 0,
+    "bornW": [
+     40,
+     19,
+     47,
+     0
+    ],
+    "bornDays": 67
+   },
+   "ga": {
+    "start": 8,
+    "born": 76,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 26,
+    "arr": 30,
+    "other": 0,
+    "end": 87,
+    "chk": 0,
+    "bornW": [
+     40,
+     0,
+     36,
+     0
+    ],
+    "bornDays": 55
+   }
+  },
+  "어촌8": {
+   "off": {
+    "start": 8,
+    "born": 23,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 0,
+    "other": 0,
+    "end": 30,
+    "chk": 0,
+    "bornW": [
+     16,
+     0,
+     7,
+     0
+    ],
+    "bornDays": 23
+   },
+   "t1652": {
+    "start": 8,
+    "born": 88,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 2,
+    "out": 206,
+    "arr": 177,
+    "other": 0,
+    "end": 65,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     24,
+     49
+    ],
+    "bornDays": 69
+   },
+   "ga": {
+    "start": 8,
+    "born": 37,
+    "fdel": 0,
+    "fdd": 0,
+    "nat": 1,
+    "out": 0,
+    "arr": 3,
+    "other": 0,
+    "end": 47,
+    "chk": 0,
+    "bornW": [
+     15,
+     0,
+     0,
+     22
+    ],
+    "bornDays": 33
+   }
+  }
+ }
+}
