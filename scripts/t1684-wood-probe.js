@@ -9,7 +9,7 @@ const ROOT = path.dirname(path.dirname(path.resolve(process.argv[1])));
 const VF = path.join(ROOT, 'server', 'villages.js');
 const OUT = process.env.T1684_POP_OUT;
 const E = process.env;
-const rec = { fieldsDoc: 'days[i] 의 sp/sc/sf/scl/spg/bn/im/hs 는 vp 와 같은 차례(names[]) 마을별 배열. 날마다(누계 아님) = 그날 d 동안 일어난 수, hs 만 그날 끝 값. sp = _lifeAddHouseSite(집터 찾기) 안에서 _t1440SiteCloses 가 올린 siteProt(길 보호로 옮겨 놓고 고른 NPC 집터 후보 수). sc = 실제로 집터 찾기가 돈 횟수(기억 건너뜀 제외). sf = 찾기가 돌았는데 터를 못 고른 횟수. scl = 길을 닫아 버려진 후보 수(siteClose 증분). spg = _lifeGranAdd(곳간 터) 안의 siteProt. sg = 그날 siteProt 전역 증분(sp+spg 밖 = 부팅 이동·쉼터 등 마을 미귀속). bn = 그날 econ.npcs 에 새로 나타난 몸(출생 · 이민 구분 없이 새 객체 · 첫 날 줄 0) im = 그 가운데 _born 표지가 붙은 것(실측: 0 = 표지는 객체에 안 남는다). hs = vil._houseCells.length.', days: [], sum: null, road: null, t1492: null, knobs: { T1440_ROAD_RULE: E.T1440_ROAD_RULE || '', T1466_ROAD_FAST: E.T1466_ROAD_FAST || '', T1492_ROAD_SLICE: E.T1492_ROAD_SLICE || '', T1423_NO_BUILD: E.T1423_NO_BUILD || '' }, err: null, sigs: [], woodDoc: 'days[i].W[j] = 마을 j 그날: w 곳간 목재(그날 끝) · i {표지번호: 들어온 양} · o {표지번호: 나간 양} · r 잔차(그날 Δw − (i−o) — 갈래 밖 쓰기 · 칸이 바뀐 날) · st 집터 [단계, mat.wood, mat.stone, 그 밖 mat 합] 또는 null · sl 그날 크루 막힘(_t400Dbg.stall) · tk 크루가 곳간에서 꺼낸 양 · lj econ 나무꾼 수(counts.lumberjack) · lb 몸 나무꾼 수(simJob) · K 고리 나무(교란 전 _t341K) · tn 지금 나무 그루(_t325Trees) · td 마을 중심 → 가장 가까운 나무 칸 거리(칸) · lw econ land.wood · tv 그날 교역 기록 가운데 이 마을 이름이 든 것 · tw 그 가운데 목재가 오간 것' };
+const rec = { fieldsDoc: 'days[i] 의 sp/sc/sf/scl/spg/bn/im/hs 는 vp 와 같은 차례(names[]) 마을별 배열. 날마다(누계 아님) = 그날 d 동안 일어난 수, hs 만 그날 끝 값. sp = _lifeAddHouseSite(집터 찾기) 안에서 _t1440SiteCloses 가 올린 siteProt(길 보호로 옮겨 놓고 고른 NPC 집터 후보 수). sc = 실제로 집터 찾기가 돈 횟수(기억 건너뜀 제외). sf = 찾기가 돌았는데 터를 못 고른 횟수. scl = 길을 닫아 버려진 후보 수(siteClose 증분). spg = _lifeGranAdd(곳간 터) 안의 siteProt. sg = 그날 siteProt 전역 증분(sp+spg 밖 = 부팅 이동·쉼터 등 마을 미귀속). bn = 그날 econ.npcs 에 새로 나타난 몸(출생 · 이민 구분 없이 새 객체 · 첫 날 줄 0) im = 그 가운데 _born 표지가 붙은 것(실측: 0 = 표지는 객체에 안 남는다). hs = vil._houseCells.length.', days: [], sum: null, road: null, t1492: null, knobs: { T1440_ROAD_RULE: E.T1440_ROAD_RULE || '', T1466_ROAD_FAST: E.T1466_ROAD_FAST || '', T1492_ROAD_SLICE: E.T1492_ROAD_SLICE || '', T1423_NO_BUILD: E.T1423_NO_BUILD || '' }, err: null, sigs: [], woodDoc: 'days[i].W[j] = 마을 j 그날: w 곳간 목재(그날 끝) · i {표지번호: 들어온 양} · o {표지번호: 나간 양} · r 잔차(그날 Δw − (i−o) — 갈래 밖 쓰기 · 칸이 바뀐 날) · st 집터 [단계, mat.wood, mat.stone, 그 밖 mat 합] 또는 null · sl 그날 크루 막힘(_t400Dbg.stall) · tk 크루가 곳간에서 꺼낸 양 · lj econ 나무꾼 수(counts.lumberjack) · lb 몸 나무꾼 수(simJob) · K 고리 나무(교란 전 _t341K) · tn 지금 나무 그루(_t325Trees) · td 마을 중심 → 가장 가까운 나무 칸 거리(칸) · lw econ land.wood · ls land.size · lb0 land.baseSize · lq land.marginalQ · ll liveLand · wol econ _woodOutLast(그날 나무꾼 산출 어림) · cnt econ counts(직업별 수) · tv 그날 교역 기록 가운데 이 마을 이름이 든 것 · tw 그 가운데 목재가 오간 것' };
 let VX = null;
 // 마을 모듈 끝에 붙는 관측 줄 — 집터 찾기(_lifeAddHouseSite) · 곳간 터(_lifeGranAdd)를 감싸 siteProt · siteClose · probe.siteCall 증분을 그 마을에 적는다(원 함수 그대로 부르고 값 · 예외 그대로 돌려줌)
 const HOOK = `
@@ -69,6 +69,7 @@ function install(v) {
   INST.add(st);
 }
 const r3 = (x) => Math.round(x * 1000) / 1000;
+function cntOf(c) { const o = {}; if (c) for (const k in c) if (c[k]) o[k] = c[k]; return o; }
 function woodRow(st, v) {
   const e = v.econ, c = wcOf(v), w = +((e.storage && e.storage.wood) || 0);
   let si = 0, so = 0; const I = {}, O = {};
@@ -80,7 +81,7 @@ function woodRow(st, v) {
   const dbg = v._t400Dbg || {};
   let lb = 0; const pl = st.deps && st.deps.players; if (pl && v.npcPids) for (const pid of v.npcPids) { const p = pl.get(pid); if (p && p.simJob === 'lumberjack') lb++; }
   let tn = 0, td = null; const T = v._t325Trees; if (T && T.list) for (const t of T.list) { tn += t.n | 0; const dd = Math.hypot(t.cx - (v.ccx || 0), t.cy - (v.ccy || 0)); if (td == null || dd < td) td = dd; }
-  return { w: r3(w), i: I, o: O, r: res, st: stx, sl: dbg.stall | 0, tk: r3(+dbg.took || 0), lj: (e.counts && e.counts.lumberjack) | 0, lb, K: v._t341K == null ? null : v._t341K, tn, td: td == null ? null : r3(td), lw: e.land ? r3(+e.land.wood || 0) : null };
+  return { w: r3(w), i: I, o: O, r: res, st: stx, sl: dbg.stall | 0, tk: r3(+dbg.took || 0), lj: (e.counts && e.counts.lumberjack) | 0, lb, K: v._t341K == null ? null : v._t341K, tn, td: td == null ? null : r3(td), lw: e.land ? r3(+e.land.wood || 0) : null, ls: e.land ? r3(+e.land.size || 0) : null, lb0: e.land ? r3(+e.land.baseSize || 0) : null, lq: (e.land && e.land.marginalQ != null) ? r3(+e.land.marginalQ) : null, ll: e.land && e.land.liveLand ? 1 : 0, wol: r3(+e._woodOutLast || 0), cnt: cntOf(e.counts) };
 }
 
 function look(st) {
