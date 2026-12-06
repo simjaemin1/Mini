@@ -1,0 +1,48 @@
+{
+ "day": 1,
+ "env": {
+  "VILLAGE_NPC_CAP": null,
+  "VILLAGE_CARAVAN_MAX": "60",
+  "T1243_FARM_ON": "1",
+  "T1560_CLEAR_WHEN": "1",
+  "T1606_CLEAR_SMOOTH": "1",
+  "T1297_BIRTH_FOOD": "1",
+  "T1306_BIRTH_GRADE": "1",
+  "T1374_NO_BYGRAIN": null,
+  "T1316_BODY_CLOCK": "1",
+  "T1316_SUBSTEP": "1",
+  "T1432_NPC_DEATH": "1",
+  "T1331_BEAST_SCALE": "5000",
+  "T400_BUILD_ACT": "0",
+  "T745_VCLOCK": "1",
+  "T1284_FARM_YIELD": null,
+  "T1221_FARM_LABOR": null,
+  "T368_FARM_ACT": null
+ },
+ "econ": {
+  "T1243_FARM_ON": true,
+  "T1297_BIRTH_FOOD": true,
+  "T1306_BIRTH_GRADE": true,
+  "T1374_NO_BYGRAIN": false,
+  "T1284_FARM_YIELD": false,
+  "T1221_FARM_LABOR": true,
+  "T368_FARM_ACT": true
+ },
+ "vil": {
+  "T1560_CLEAR_WHEN": true,
+  "T1606_CLEAR_SMOOTH": true,
+  "NPC_CAP_PER_VILLAGE": "Infinity",
+  "T1238_TERR_V2": false,
+  "T1144_LIFE_EVENT": true,
+  "t1243On": true,
+  "t1284On": false,
+  "t1682": {
+   "q": 1137,
+   "build": 75,
+   "ask": 7569,
+   "seedRe": 0,
+   "dirty": 0,
+   "reset": 0
+  }
+ }
+}
