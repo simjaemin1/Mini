@@ -23118,7 +23118,7 @@ function _t1649Params(v, r, g, ctx) {
   return { base: (BASE_VALUE_V2.food || 1) * phi * (K.m[g] || 1), e: K.e, target: K.Tc / phi, sEff: K.S / phi, physical: Math.max(0, v.storage[r] || 0), maxAdj: K.maxAdj };
 }
 function _targetV2(v, r, ctx, noFlow) {
-  if (!noFlow && v1.T1649_PRICE_FLOW) { const _g = _t1649Grp(v, r); if (_g) return _t1649Params(v, r, _g, ctx); }   // ★[T1649] 켬 = 먹을 것 값표(위 머리말 · 끔 = 이 줄 무동작)
+  if (!noFlow && v1.T1649_PRICE_FLOW && !(ctx && ctx._t1649NoFlow)) { const _g = _t1649Grp(v, r); if (_g) return _t1649Params(v, r, _g, ctx); }   // ★[T1649] 켬 = 먹을 것 값표(위 머리말 · 끔 = 이 줄 무동작)
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, ctx); }   // ★[T1152 ① 측정] 열량 하나의 시장(끔 = 이 줄 무동작)
   const N = ctx.N, CAP_TARGET = ctx.CAP_TARGET, CAP_STOCK = ctx.CAP_STOCK;
   const base = BASE_VALUE_V2[r] || 1;
@@ -25349,6 +25349,7 @@ function tickDecay(v) {
   // ★★[T726] 켬 — 과잉부패의 목표도 결정층 함수 하나(`_targetV2` — 보유 수요 `N × util × 1.2` 없음 · 다양성 · 유효수요 상한 포함).
   //   끔 = 아래 종전 식(main 비트). 문맥(자본재 커버리지)은 이 마을 부패 앞에서 한 번.
   const _t726 = T726_ONE_TARGET ? _targetCtxV2(v) : null;
+  if (_t726 && v1.T1649_PRICE_FLOW) _t726._t1649NoFlow = true;   // ★[T1649] 썩음의 과잉 목표는 종전 목표(값표 켬과 무관 · 끔 = 무동작)
   for (const [r, baseRate] of Object.entries(DECAY_V2)) {
     const s = v.storage[r] || 0;
     if (s <= 0) continue;
@@ -25356,7 +25357,7 @@ function tickDecay(v) {
     //   훅이 없으면(랩 · CLI · 끈 서버 · `T789` 끔) 이 줄은 무동작(비트 동일).
     if (_LOTH !== null && _LOTH.decaySkip && _LOTH.decaySkip(v, r)) continue;
     let target;
-    if (_t726) target = _targetV2(v, r, _t726, true).target;   // ★[T1649] 썩음의 과잉 목표는 종전 목표(값표 켬과 무관)
+    if (_t726) target = _targetV2(v, r, _t726).target;
     else {
     const subs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
     const util = (T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1);
