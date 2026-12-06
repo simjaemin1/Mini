@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..'), SIM = path.join(ROOT, 'sim', 'economy-s
 // ── 자식(프리로드) 길: 제품 글자에 적는 줄 하나 + 미끼 바꿈 ───────────────────────────────
 const BAITS = {
   ga: ["const _t1710W = T1710_FUEL_FOREST ? t1710FuelWood(v) : null;", "const _t1710W = true ? t1710FuelWood(v) : null;"],
-  na: ["const forest = Y * k / t1617Trees().U / T1642.YEAR_D;", "const forest = Y * 1 / t1617Trees().U / T1642.YEAR_D;"],
+  na: ["  return Y * k / t1617Trees().U / T1642.YEAR_D;", "  return Y * 1 / t1617Trees().U / T1642.YEAR_D;"],   // ★[T1734] 숲 하루 양이 `t1710ForestDay` 로 나뉨 — 같은 식 글자
   da: ["return per > 0 ? Math.min(forest, N * per) : forest;", "return forest;"],
 };
 if (process.env.T1710_H_CHILD === '1' && require.main !== module) {
