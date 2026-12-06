@@ -1,0 +1,9 @@
+r marg 1020
+r marg 7
+r marg 505
+r mod 1020
+r mod 7
+r mod 505
+f mod 505
+settled 1020 /tmp/t1735/lab-hanbando-1020-d800.v8.gz
+settled 505 /tmp/t1759/lab-hanbando-505-d800.v8.gz
