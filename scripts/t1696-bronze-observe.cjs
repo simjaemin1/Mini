@@ -19,6 +19,10 @@ if (OUT && /t17-metrics\.js$/.test(argv1)) {
   const per = {}; const prevSm = new Map(), prevStone = new Map();
   const shipIn = new WeakSet(), shipRet = new WeakSet();
   const SHIP_RX = /^(ore_|copper$|tin$|ore$)/;
+  // [T1708] 굶어 죽음(어제 빚 > 14날 · 또는 몸 HP ≤ 0 이던 사람이 오늘 어느 마을에도 없음) · 금속 땅 마을의 값 ÷ 기준값 · 원석 포만 배수
+  let prevFd = new Map(); ship.log = [];
+  const satOf = (r) => Math.max(0, Math.min(1, (r - 0.04) / 0.21));
+  const med = (a) => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y); return b[(b.length - 1) >> 1]; };
   let today = null;
   const jobOf = (v, j) => { let n = 0; for (const p of (v.npcs || [])) if (p && p.currentJob === j) n++; return n; };
   // 주조 문(sim/economy-sim.js 대장장이 갈래 · 끔 기본 손잡이 그대로) — 그날 아침 상태로:
@@ -82,6 +86,7 @@ if (OUT && /t17-metrics\.js$/.test(argv1)) {
     const note = (res, amt, to, fr) => {
       const k = String(res || '').replace(/:.*/, ''); if (!SHIP_RX.test(k) || !(amt > 0)) return;
       ship.n[k] = (ship.n[k] || 0) + 1; ship.amt[k] = (ship.amt[k] || 0) + amt;
+      ship.log.push([d, k, R2(amt), to || null, fr || null]);
       if (to) { ship.to[k] = ship.to[k] || {}; ship.to[k][to] = (ship.to[k][to] || 0) + amt; }
       if (fr) { ship.from[k] = ship.from[k] || {}; ship.from[k][fr] = (ship.from[k][fr] || 0) + amt; }
     };
@@ -95,7 +100,20 @@ if (OUT && /t17-metrics\.js$/.test(argv1)) {
       const rb = c._retBasket || c.retBasket;
       if (Array.isArray(rb) && !shipRet.has(c)) { shipRet.add(c); for (const it of rb) if (!it.back) note(it.res, +it.amt || 0, A, B); }
     }
-    days.push([d, R2(ore), R2(cu), R2(tin), miner, smith, mason, R2(bz), R2(cuOnly), bzV, w, R2(mTin), R2(mCu), R2(sCu), R2(sTin), R2(stoneSw), R2(oTin), R2(oCu), R2(bTool), R2(charc)]);
+    // [T1708] 굶어 죽음 · 값
+    let starve = 0; const nowFd = new Map(), alive = new Set();
+    for (const v of V) for (const q of (v.npcs || [])) { alive.add(q); nowFd.set(q, ((q._fd || 0) > 14 || (q._mhp != null && q._mhp <= 0)) ? 1 : 0); }
+    for (const [q, f] of prevFd) if (f && !alive.has(q)) starve++;
+    prevFd = nowFd;
+    const B = world.priceBase || {};
+    const sT = [], sC = [], pr = { ore_tin: [], ore_copper: [], copper: [], tin: [] };
+    V.forEach((v, i) => { const m = (meta.oreMix && meta.oreMix[i]) || {}; if (!((m.tin || 0) > 0 || (m.copper || 0) > 0)) return;
+      const t = typeof world.priceFn === 'function' ? world.priceFn(v) : null; if (!t) return;
+      for (const k in pr) if (B[k] > 0 && t[k] > 0) pr[k].push(t[k] / B[k]);
+      if (jobOf(v, 'miner') > 0) { if ((m.tin || 0) > 0 && B.ore_tin > 0) sT.push(satOf((t.ore_tin || 0) / B.ore_tin)); if ((m.copper || 0) > 0 && B.ore_copper > 0) sC.push(satOf((t.ore_copper || 0) / B.ore_copper)); } });
+    const avg = (a) => a.length ? R2(a.reduce((x, y) => x + y, 0) / a.length * 100) / 100 : null;
+    const xtra = [starve, sT.length ? R2(med(sT)) : null, sC.length ? R2(med(sC)) : null, sT.length, sT.filter((x) => x < 0.05).length, avg(pr.ore_tin), avg(pr.ore_copper), avg(pr.copper), avg(pr.tin)];
+    days.push([d, R2(ore), R2(cu), R2(tin), miner, smith, mason, R2(bz), R2(cuOnly), bzV, w, R2(mTin), R2(mCu), R2(sCu), R2(sTin), R2(stoneSw), R2(oTin), R2(oCu), R2(bTool), R2(charc), ...xtra]);
     if (d % 100 === 0) snaps.push([d, V.map((v) => { const s = v.storage || {}; const y = why(v);
       return [R2(s.ore), R2(s.copper), R2(s.tin), jobOf(v, 'miner'), jobOf(v, 'smith'), jobOf(v, 'mason'), R2(v._bronzeWeaponMade), R2(v._stoneWeaponMade), R2(y.swordStock), R2(y.cap), y.k, (v.npcs || []).length, R2(E._foodSecF(v))]; })]);
   };
@@ -109,5 +127,5 @@ if (OUT && /t17-metrics\.js$/.test(argv1)) {
     }
     return r;
   };
-  process.on('exit', () => { try { fs.writeFileSync(OUT, JSON.stringify({ meta, names, days, snaps, ship, cum, per, cols: ['날', '원석 곳간(전부)', '구리 곳간', '주석 곳간', '광부', '대장장이', '석공', '청동 부음', '순동 부음', '청동 부은 마을', '까닭', '캔 주석 원석', '캔 구리 원석', '제련 구리', '제련 주석', '석검', '주석 원석 곳간', '구리 원석 곳간', '청동 도구 곳간', '숯 곳간'] })); } catch (e) {} });
+  process.on('exit', () => { try { fs.writeFileSync(OUT, JSON.stringify({ meta, names, days, snaps, ship, cum, per, cols: ['날', '원석 곳간(전부)', '구리 곳간', '주석 곳간', '광부', '대장장이', '석공', '청동 부음', '순동 부음', '청동 부은 마을', '까닭', '캔 주석 원석', '캔 구리 원석', '제련 구리', '제련 주석', '석검', '주석 원석 곳간', '구리 원석 곳간', '청동 도구 곳간', '숯 곳간', '굶어 죽음', '주석 원석 배수 가운데(주석 땅 · 광부 있는 마을)', '구리 원석 배수 가운데', '주석 땅 광부 마을 수', '그 가운데 배수 0.05 밑', '값÷기준 주석 원석(금속 땅 마을 평균)', '구리 원석', '구리', '주석'] })); } catch (e) {} });
 }

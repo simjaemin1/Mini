@@ -14097,6 +14097,51 @@ function _foodSecF(v) {   // 식량 안보 ramp(40 → 80 일치) — `masonTarg
   const _foodDays = totalFoodEquivalent(v) / (v.npcs.length || 1);
   return Math.max(0, Math.min(1, (_foodDays - 40) / 40));
 }
+// ★[T1708] 대장장이 주조 문의 청동 병기고 한도 — 주조 줄(대장장이 갈래)의 식을 글자 그대로 함수로 올렸다(값 무변).
+//   원석 · 금속 파생수요(`t1708OreDemand`)가 "뒤 고리가 쓸 양"을 이 한도에서 읽는다 — 문과 수요가 한 식(사본 0).
+function bronzeArmoryCap(v, _secF) {
+  const _bronzeArmoryCap = (_secF > MELEE_ARMORY_SECF || T1385_POOR)   // ★[T1385 ㉱] 켬 = 굶는 마을도 병기고 몫(끔 = 종전 갈래)
+    ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : (v.npcs.length || 0) * MELEE_ARMORY_PC) * T1385_FRAC   // ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로) · ★[T1449] 크기 팔 켬 = 쥘 사람
+    : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 취약 마을 = 전사 커버리지만
+  return _bronzeArmoryCap;
+}
+// ★★[T1708 2026-12-06] **원석 · 구리 · 주석도 파생수요다** — 손잡이 `T1708_ORE_DEMAND`(끔 기본 · `=1` 만 켬 · 끔 = 이 함수가 안 불린다 = 종전 비트).
+//   T1696: 원석 · 금속의 값 목표가 지난 30날 소비(`flowT`) 하나라, 녹임 · 부음이 한 번 줄면 값이 바닥으로 가고 · 원석은 값만으로 산출 배수를 받아(`SAT_ALWAYS`)
+//   캐는 양이 0 이 되고 · 다시 소비가 준다(0 에 갇힘 — 주석 마을 광부 표본 94 · 96 % 가 배수 0.05 밑). 숯(T463)과 같은 문을 세운다:
+//   "재료가 없어 작업을 못 해도 실제 레시피 투입은 수요다".
+//   뒤 고리부터: 칼 모자람 = 주조 문이 보는 그 한도(`bronzeArmoryCap`) − 그 문이 보는 칼 곳간(T1344 켬 · 잘 먹는 마을 = 청동 근접검 곳간)
+//     · ★[T1449] 값 문 켬이면 그 문이 재는 빈 자리(쥘 사람 − 든 청동 · `t1449SwordWorth(…,'bronze').unmet`) — 붓는 결정은 그대로 값 문이 한다.
+//   금속 목표 = 칼 모자람 × 자루당 금속(`_MELT_TOTAL` ÷ 한 번 부음의 자루 = 1) × 배합 몫(구리 · 주석만 든 가상 곳간으로 `_meltSearch` — 주조와 같은 탐색 · 기준가(`_alloyDeriv` 처럼)).
+//   원석 목표(종류별 칸 `ore_copper` · `ore_tin`) = (금속 목표 − 금속 곳간)⁺ ÷ 수율 `SMELT_YIELD`. 섞인 원석(T1188 끔)은 금속마다 ÷ (수율 × 조성 몫) 가운데 큰 것.
+//   문: 대장장이가 있거나 땅에 구리 · 주석이 있는 마을만(숯 줄의 문과 같은 결 — 둘 다 없으면 0). 새 수 0.
+const T1708_ORE_DEMAND = (typeof process !== 'undefined' && process.env && process.env.T1708_ORE_DEMAND === '1');
+function t1708SwordGap(vil) {
+  const v = vil, secF = _foodSecF(v);
+  if (T1449_ARMORY_WORTH) return Math.max(0, t1449ChampSlots(vil) - _t1344BronzeStock(vil));   // `t1449SwordWorth(…,'bronze')` 의 unmet 과 같은 두 항(값표는 안 읽는다 — 값 → 목표 → 값 고리)
+  let stock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);
+  if (T1344_BRONZE_STOCK && secF > MELEE_ARMORY_SECF) stock = _t1344BronzeStock(vil);
+  return Math.max(0, bronzeArmoryCap(v, secF) - stock);
+}
+function t1708OreDemand(v, r) {
+  if (!v || !v.storage || !(v.npcs && v.npcs.length)) return 0;
+  const metal = r === 'copper' || r === 'tin' ? r : (T1188_ORE_SPLIT ? ({ ore_copper: 'copper', ore_tin: 'tin' })[r] : (r === 'ore' ? '*' : null));
+  if (!metal) return 0;
+  if (metal !== '*' && _ERA_METAL(metal) && !_eraKnows(metal)) return 0;
+  const lm = (v.land && v.land.oreMix) || {};   // 땅 조성(지도) — `oreSourceMix` 는 조성이 없으면 세계 몫(POOL)으로 떨어져 모든 마을에 구리가 있는 셈이 된다
+  if (!(((v.counts && v.counts.smith) || 0) > 0 || (lm.copper || 0) > 0 || (lm.tin || 0) > 0)) return 0;
+  const gap = t1708SwordGap(v);
+  if (!(gap > 0)) return 0;
+  const best = _meltSearch({ copper: _MELT_TOTAL, tin: _MELT_TOTAL }, (k) => (BASE_VALUE[k] > 0 ? BASE_VALUE[k] : 1));   // 기준가 — 시장가를 쓰면 이 목표가 값을 올리고 그 값이 다시 목표를 부른다(`_alloyDeriv` 와 같은 까닭 · 값 → 목표 → 값 고리)
+  if (!best || !(best.bronzeness > 0)) return 0;
+  const perSword = _MELT_TOTAL / ((JOBS.smith.base || 0.45) * WEAPON_LABOR_MULT);
+  const want = (k) => gap * perSword * (best.mix[k] || 0);
+  if (r === 'copper' || r === 'tin') return want(r);
+  const short = (k) => Math.max(0, want(k) - (v.storage[k] || 0));
+  if (metal !== '*') return short(metal) / SMELT_YIELD;
+  const om = oreMixOf(v) || {};
+  let m = 0; for (const k of ['copper', 'tin']) { if ((om[k] || 0) > 0) m = Math.max(m, short(k) / (SMELT_YIELD * om[k])); }
+  return m;
+}
 // ★청동 위세품화 — 청동검은 방어뿐 아니라 *위세*(엘리트 표지). 종전에도 _weapQ>0.7 위세 기여가 있었으나(약함) 청동 희소화로
 //   청동검 보유 마을=소수 엘리트가 되도록 위세 가중을 명시 상수화(주석 희소 반영: 청동검은 귀한 위세재).
 const WEAP_BRONZE_PRESTIGE_W = 0.5;    // 청동검(_weapQ>0.7 고품질) 위세 기여 계수 — 종전 하드코딩 0.3 → 0.5(주석 희소 프리미엄)
@@ -19125,9 +19170,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       // ★청동 병기고 비중 상한 — 청동은 병기고의 BRONZE_ARMORY_FRAC까지만(나머지 석기). swordStock이 그 한도 미만일 때만 청동 제작 → 청동마을도 석기 다수·청동 소수(엘리트).
       //   ★식량 안보 게이트: 잘 먹는 마을만 병기고까지 청동 확충, 취약 마을은 전사 실수요(BUFFER)까지만(식량·생존 우선).
       let _smSwordStock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);   // ★[T1344] `let` — 켬 · 잘 먹는 마을 · 오늘 배합이 청동이면 아래(`_melt` 뒤)에서 청동 근접검으로 선다(값은 종전 식 그대로)
-      const _bronzeArmoryCap = (_secF > MELEE_ARMORY_SECF || T1385_POOR)   // ★[T1385 ㉱] 켬 = 굶는 마을도 병기고 몫(끔 = 종전 갈래)
-        ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : (v.npcs.length || 0) * MELEE_ARMORY_PC) * T1385_FRAC   // ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로) · ★[T1449] 크기 팔 켬 = 쥘 사람
-        : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 취약 마을 = 전사 커버리지만
+      const _bronzeArmoryCap = bronzeArmoryCap(v, _secF);   // ★[T1708] 식을 함수로 올렸다(글자 그대로 · 값 무변) — 원석 · 금속 파생수요(`t1708OreDemand`)가 같은 함수를 부른다(사본 0)
       // ★청동 희소성: 청동검은 *청동 경제 자격* 마을(주석 산지·교역 허브)만 + 병기고 청동 한도 미만일 때. 흘러든 트레이스 주석뿐이거나 청동 한도 도달 마을은 석공 마제석검.
       // ★★[재민 확정] 청동검/철검/석검의 **이산 분기 3개를 연속 곡선 하나로** 바꾼다.
       //   대장장이는 마을 재고 비율대로 배합한다 → 주석 넉넉하면 좋은 검, 조금이면 무른 검, 없으면 순동.
@@ -20635,6 +20678,10 @@ function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 오늘 판 무기는 판
   v._t1532OutT = 0;
 }
 function derivedInputTarget(v, r) {
+  const base = _derivedInputTarget0(v, r);
+  return T1708_ORE_DEMAND ? Math.max(base, t1708OreDemand(v, r)) : base;   // ★[T1708] 켬 = 뒤 고리가 쓸 양과 큰 쪽(합금 발주 · 구리 파생과 두 번 세지 않는다) · 끔 = 종전 그대로
+}
+function _derivedInputTarget0(v, r) {
   // 재료가 없어 작업을 못 해도 도구 결손의 실제 레시피 투입은 수요다(숯 파생수요와 같은 문).
   if (r === 'stone' && stoneRealOn() && v && v.storage) {
     if (!(v.npcs && v.npcs.length)) return 0;
@@ -22463,7 +22510,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   // ★유효 제련 조성(2026-08-02b) — v2 가격 상한·교역 층이 **같은 함수**를 쓰도록 노출(사본 금지).
   //   _trySmelt·smeltTarget 은 하네스(scripts/test-oremix.js)가 실제 제련을 돌려 보려고 노출한다.
   oreMixOf, foldOreMix, _trySmelt, smeltTarget,
-  derivedInputTarget,   // ★[2026-08-02f ①-2] 구리 파생 투입수요 — v2 가 가격 target 에 얹는다(단일 진실)
+  derivedInputTarget, T1708_ORE_DEMAND, t1708OreDemand, t1708SwordGap, bronzeArmoryCap,   // ★[T1708] 원석 · 금속 파생수요(끔 기본) · ★[2026-08-02f ①-2] 구리 파생 투입수요 — v2 가 가격 target 에 얹는다(단일 진실)
   T1449_ARMORY_WORTH, T1449_ARMORY_BUY, T1449_ARMORY_SIZE, t1449SwordWorth, t1449ChampSlots, t1449ArmoryTarget, t1449SmithSlots, _t1449CastWorth, _t1449Hand, _t1449R,   // ★[T1449] 값 주조 · 사 모으는 문 · 병기고 크기(하네스 · 계측 · v2 가 같은 함수를 부른다 · 사본 0)
   T1532_CAST_SOLD, t1532Unsold, t1532SellWait, t1532Pw, t1532Sold, t1532In, t1532Moved, _t1532F, _t1532Take, _t1532Held,   // ★[T1532] 수출 주조는 팔릴 것만(끔 기본 · 읽기 · v2 교역 훅 · 하네스)
   T1333_ALLOY_ORDER, T1333_EXPORT_CAST, COPPER_DERIV_ON, _t1333ExportCast,   // ★[T1333] 합금 발주 · 수출 주조 손잡이(끔 기본) · 구리 파생 손잡이(읽기) · 수출 주조 판정(하네스가 정본을 직접 부른다)
