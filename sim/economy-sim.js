@@ -2697,7 +2697,7 @@ function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지
 //   ★[첫 판 고침 12-05 · 켬 400날 판이 오가기로 무너짐(떠남 8.8만 ~ 11만 · 끝 인구 3,600 → 1,280)] 다섯 자리를 고쳤다(아래 각 줄 ★):
 //     ① 거둠 P(n) 오목 — 받는 곳은 빈 자리만큼만 거둠이 늘고 · 자리보다 많은 마을은 떠날수록 남는 몫이 오른다 ② 잘 곳 = 지평 동안 오르는 침상의 평균(주거가 늦게 쫓는 판)
 //     ③ 남은 짐은 먹을 것에만 · 길 위 날은 몫 0(걸음 날이 길 값 — 오가면 늘 잃는다) ④ 흐름 = 일손 1인 흐름 × 오늘 일손(사람이 들고 나는 날 바로) ⑤ 받는 곳 사람 = 들은 줄 + 그 뒤 닿는 사람(`_t1641In`).
-const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && ['1', 'A', 'B', 'D'].includes(process.env.T1641_LEAVE_MBMC));   // ★[T1694] 'A' = 켬 + 팔 Ⓐ(아래) · ★[T1752] 'B' · 'D' = 켬 + 팔 Ⓑ · Ⓓ
+const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && ['1', 'A', 'B', 'D', 'Bi0'].includes(process.env.T1641_LEAVE_MBMC));   // ★[T1785] 'Bi0' = 계측 값(Ⓑ − 들여옴 EMA 항 · 아래)   // ★[T1694] 'A' = 켬 + 팔 Ⓐ(아래) · ★[T1752] 'B' · 'D' = 켬 + 팔 Ⓑ · Ⓓ
 // ★★[T1694 2026-12-07 · PM 답 · 팔 Ⓐ] 같은 손잡이의 새 값 `T1641_LEAVE_MBMC=A`(켬 · '1' 은 종전 켬 그대로 · 끔 = 종전 바이트) — 마을 한 날 줄의 거둠 흐름 P 를
 //   **식량 일꾼 한 사람의 거둠 a = 그날 거둠 ÷ 그날 식량 일꾼(cntF)의 EMA**(α 0.01 = `_importEMA` 의 그 α · 마을 첫날 값에서 · 일꾼 0 인 날은 안 고침) × **그날 일꾼 cntF**(식의 W(N) — 사람이 느는 것은 그날 바로 읽는다)로 둔다.
 //   왜: 원식은 그날 하루 거둠을 지평 H 내내의 흐름으로 읽어, 도구를 내준 날 · 날씨로 하루 꺼진 거둠 한 번에 마을의 9 할이 떠났다(T1674 · 큰 날 23 가운데 14). 총량 EMA 는 부팅 30날 세 배 자람을 못 따라왔다(T1694 표 Ⓔ).
@@ -2708,7 +2708,10 @@ const T1694_ALPHA = 0.01;          // a EMA 의 α — `_importEMA` 와 같은 �
 //   'B' = 팔 Ⓑ — Ⓐ 의 줄에서 a EMA 의 α 만 그날 1 ÷ H(H = `t1297NeedDays` — 곳간 항 F ÷ H 와 같은 지평).
 //   'D' = 팔 Ⓓ — 남을 때 몫 = min(Ⓐ 가 본 몫, 오늘 실제 몫): Rf_Ⓓ(n, dF) = min(Rf_Ⓐ(n, dF), 곳간(짐 낸 뒤) + 그날 거둠(n 명 일 배정) + 그날 들여옴).
 //     줄에 오늘 거둠 `Pt` 를 더 싣고(이 값에서만) 출생 · 떠남 · 받는 곳이 같은 모형(`t1641M`)을 읽는다. T1750 §5 정적 식 그대로(`scripts/t1694-recount.js` 팔 D).
-const T1752_B = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'B';
+const T1752_B = T1641_LEAVE_MBMC && (process.env.T1641_LEAVE_MBMC === 'B' || process.env.T1641_LEAVE_MBMC === 'Bi0');   // ★[T1785] 'Bi0' 도 Ⓑ 의 줄(α = 1 ÷ H) 그대로
+// ★[T1785 2026-12-06 · S3 · 계측 값 · 손잡이 아님] 'Bi0' = Ⓑ 의 몫 셈에서 들여옴 EMA 항(줄의 `Imp`)만 0 — 들여온 덩어리는 닿는 날 곳간 F 에 들어가 F ÷ H 로 이미 세므로(PM 결정 · 족보 1155).
+//   다른 항 · α · H 는 Ⓑ 그대로 · 새 수 0 · 끔 · 'B' = 종전 바이트.
+const T1785_BI0 = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'Bi0';
 const T1752_D = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'D';
 const T1641_EMA = 0.05;            // 하루 거둠 흐름 P 의 EMA α(econ `surplusEMA` 의 그 0.05)
 const T1641_PACK_FE = 25 / 0.7;    // 제 짐 상한(먹인 사람-날) = carry CAP_KG 25 ÷ food 0.7 kg(weights.js) — 호스트가 `world.t1641PackFE` 를 주면 그것
@@ -2928,7 +2931,7 @@ function t1641Day(v, day, homeN, base, prod, imp) {
     if (cntF > 0) { const x = P / cntF; v._t1694a = v._t1694a == null ? x : (1 - al) * v._t1694a + al * x; }
     if (v._t1694a != null) P = v._t1694a * cntF;
   }
-  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P, Imp: Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님) · ★[T1694 Ⓐ] 'A' = 한 사람 거둠 EMA × 그날 일꾼
+  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P, Imp: T1785_BI0 ? 0 : Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님) · ★[T1694 Ⓐ] 'A' = 한 사람 거둠 EMA × 그날 일꾼
   if (T1752_D) row.Pt = P0;   // ★[T1752 Ⓓ] 오늘 실제 거둠(이 값에서만 줄에 실린다)
   const R = Array.isArray(v._t1641Ring) ? v._t1641Ring : (v._t1641Ring = []);
   if (R.length && (R[R.length - 1].d | 0) === (day | 0)) R[R.length - 1] = row; else R.push(row);
