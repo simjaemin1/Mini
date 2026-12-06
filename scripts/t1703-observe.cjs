@@ -12,6 +12,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const COLS = ['id', 'dd', 'res', 'amt', 'from', 'to', 'dist', 'tr', 'bel', 'S0', 'st0', 'pOwn', 'pOwnEnd', 'rOwnN', 'rOwnAmt', 'rAllN', 'rAllAmt', 'pROwn', 'pRAll', 'sameDayOwn',
     'kind', 'ad', 'pArr', 'stArr', 'pA0', 'pA1', 'pA2', 'inSame', 'inOther', 'nInSame', 'nInOther', 'pSale', 'pAfter', 'nSameDay', 'use30', 'inToday', 'tabLag'];
   if (process.env.T1707_X === '1') COLS.push('toFEd', 'toDebt', 'offD', 'offDS', 'offA', 'offAS', 'ret', 'retAmt', 'retBase', 'retHome', 'credit');
+  if (process.env.T1714B_X === '1') COLS.push('e5x', 'e5y', 'e5own', 'mbN', 'mbVal', 'mbTop', 'mbTopVal');
   if (process.env.T1714_X === '1') COLS.push('toCold', 'd4', 'd4res', 'd4qty');
   if (process.env.T1711_X === '1') COLS.push('fAdj', 'fT', 'fS', 'fWin', 'fWs', 'bel1', 'pf1', 'own1');
   const C = Object.fromEntries(COLS.map((k, i) => [k, i]));
@@ -51,6 +52,17 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
     const nw = T.base * Math.max(0.01, Math.min(T.maxAdj, tg > 0 ? Math.pow(tg / se, T.e) : 0));
     return [cur, nw]; };
   const X14 = process.env.T1714_X === '1', rr0ok = (to, x, r) => x !== r && (to.storage[x] || 0) > 1;
+  // ★[T1714 덧붙임] `T1714B_X=1` — ㉤ = 정산 함수 꼴(팔기 적분 → 되사기 적분 · 값 비 큰 품목부터 대금이 다할 때까지)을 T1711 ㉠ 목표 곡선 위에서 · 맞바꿀 것(보내는 마을 값 > 기준값인 받는 곳간 품목)
+  const X14B = process.env.T1714B_X === '1', PRM = new Map();
+  const prmOf = (v, d) => { const key = v.name + '|' + d; let M = PRM.get(key); if (M) return M; M = new Map(); let ctx; try { ctx = E._targetCtxV2(v); } catch (e) { return M; }
+    const N = Math.max(1, (v.npcs || []).length), FE = Math.max(0.1, V1.totalFoodEquivalent(v)), FN = foodNeed(v, N);
+    for (const r of TR || []) { let T; try { T = E._targetV2(v, r, ctx); } catch (e) { continue; } if (!T || !(T.base > 0)) continue; let isF = false; try { isF = V1.t1113IsFood(v, r); } catch (e) { }
+      const SU = (E.SUBSISTENCE_PER_NPC || {})[r] || 0, s0 = (v.storage && v.storage[r]) || 0; let tg = T.target, phi = 0;
+      if (isF) { tg = FN; const w = Object.create(v); w.storage = Object.assign({}, v.storage, { [r]: s0 + 1 }); phi = Math.max(0, V1.totalFoodEquivalent(w) - V1.totalFoodEquivalent(v)); }
+      else if (SU > 0 && !(ctx.CAP_TARGET && ctx.CAP_TARGET[r] !== undefined)) tg = ((v._consEMA || {})[r] || 0) * 30;
+      M.set(r, { base: T.base, e: T.e, mx: T.maxAdj, tg, isF, phi, s0, se0: isF ? FE : T.sEff }); }
+    PRM.set(key, M); if (PRM.size > 400) PRM.delete(PRM.keys().next().value); return M; };
+  const pAtE = (P, s) => { if (!P) return 0; const se = Math.max(0.1, P.isF ? P.se0 + (s - P.s0) * P.phi : P.se0 + (s - P.s0)); return P.base * Math.max(0.01, Math.min(P.mx, P.tg > 0 ? Math.pow(P.tg / se, P.e) : 0)); };
   const LINK = { food: 3, fuel: 4, cloth: 8, tool: 16, other: 0 };
   const baseOf = (v, r) => { let b = BASE.get(r); if (b == null) { try { b = E._targetV2(v, r, E._targetCtxV2(v)).base || 0; } catch (e) { b = 0; } BASE.set(r, b); } return b; };
   const offerOf = (v, stor, key) => { let o = OFF.get(key); if (o) return o; const w = Object.create(v); w.storage = stor; let ctx; try { ctx = E._targetCtxV2(w); } catch (e) { ctx = undefined; } let all = 0, sur = 0;
@@ -84,6 +96,17 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
           if (!rr) { let br = 0; for (const x in tP) { if (x === r || !((to.storage[x] || 0) > 1)) continue; const ra = (fP[x] || 0) / (tP[x] || Infinity); if (ra > br) { br = ra; rr = x; } } }
           let qty = 0; if (rr) { const w2 = Object.create(to); w2.storage = Object.assign({}, to.storage, { [r]: st0 + amt }); qty = E._impactBuyV2(w2, rr, budget, 0).qty; }
           row[C.d4] = R6(rr ? qty * (fP[rr] || 0) / amt : 0); row[C.d4res] = rr; row[C.d4qty] = R6(qty); } catch (e) { meta.e14 = String(e).slice(0, 200); } }
+      if (X14B) { try { const fv = c.from, MT = prmOf(to, d), MF = prmOf(fv, d), fP = fv._priceCache || E.computeShadowPrices(fv), K = 8;
+          const PR = MT.get(r); let gross = 0; for (let k = 0; k < K; k++) gross += pAtE(PR, st0 + amt * (k + 0.5) / K) * amt / K;
+          const own = pAtE(MF.get(r), (fv.storage[r] || 0)); row[C.e5own] = R6(own);
+          const nef = (fv._world && typeof fv._world.netExportFn === 'function') ? fv._world.netExportFn : null;
+          for (const [col, useY] of [[C.e5x, false], [C.e5y, true]]) { let budget = gross * 0.97 / 1.03, val = 0; const cand = [];
+            for (const [x, P] of MT) { if (x === r || !(P.s0 > 1)) continue; let vf = pAtE(MF.get(x), (fv.storage[x] || 0)); if (useY && nef) { try { vf = Math.max(vf, nef(fv, x) || 0); } catch (e) { } } const pt = pAtE(P, P.s0); if (!(vf > 0) || !(pt > 0)) continue; cand.push([vf / pt, x, P, vf]); }
+            cand.sort((a, b) => b[0] - a[0]);
+            for (const [, x, P, vf] of cand) { if (!(budget > 1e-9)) break; const av = P.s0 - 1, ch = av / K; for (let k = 0; k < K && budget > 1e-9; k++) { const pr = pAtE(P, P.s0 - ch * (k + 0.5)); const cost = pr * ch * 1.03; if (cost <= budget) { budget -= cost; val += ch * vf; } else { val += (budget / (pr * 1.03)) * vf; budget = 0; } } }
+            row[col] = R6(val / amt); }
+          let mbN = 0, mbVal = 0, top = null, tv = 0; for (const x in to.storage) { const q = to.storage[x] || 0; if (x === r || !(q > 1)) continue; const b = baseOf(to, x); if (!(b > 0) || !((fP[x] || 0) > b)) continue; mbN++; const vv = q * fP[x]; mbVal += vv; if (vv > tv) { tv = vv; top = x; } }
+          row[C.mbN] = mbN; row[C.mbVal] = R6(mbVal); row[C.mbTop] = top; row[C.mbTopVal] = R6(tv); } catch (e) { meta.e14b = String(e && e.stack || e).slice(0, 300); } }
       if (X11) { const fv = c.from; try { const ctx = E._targetCtxV2(fv), T = E._targetV2(fv, r, ctx); if (T && T.base > 0) { const N = Math.max(1, fv.npcs.length); row[C.fAdj] = R6(E._priceFromV2(T) / T.base); row[C.fT] = R6(T.target); row[C.fS] = R6(T.sEff); const [wn, ws] = winOf(fv, r, T, ctx, N, fv._consEMA || {}); row[C.fWin] = wn; row[C.fWs] = ws; } } catch (e) { }
         const pb = p11(to, r, to.storage); row[C.bel1] = R6(pb[0] > 0 ? row[C.bel] * pb[1] / pb[0] : NaN); const pf = p11(fv, r, fv.storage); row[C.pf1] = R6(pf[0] > 0 ? (c.pFrom_at_depart || 0) * pf[1] / pf[0] : NaN);
         let sm = 0; const K = 8; for (let k = 0; k < K; k++) { const st = Object.assign({}, to.storage, { [r]: st0 + amt * (k + 0.5) / K }); sm += p11(to, r, st)[1]; } row[C.own1] = R6(pb[0] > 0 ? row[C.bel] * (sm / K) / pb[0] : NaN); }
