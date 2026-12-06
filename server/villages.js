@@ -212,7 +212,18 @@ const _T862_SIDE = new Set(['_t728BaseOre', '_t728Game', '_t728HuntWk', '_t728Lt
 function _t862Drop(o, k) { if (T862_ECON_FAST) o[k] = undefined; else delete o[k]; }
 //   `in` 문(부팅 복원) — 켬이면 `undefined` 칸 = 지운 칸(저장 줄은 JSON 이라 실린 칸이 `undefined` 일 수 없다 ⇒ 끔의 `k in o` 와 같은 답 · 두 번 불러도 같다)
 function _t862Has(o, k) { return (k in o) && !(T862_ECON_FAST && o[k] === undefined); }
-const NPC_CAP_PER_VILLAGE = process.env.VILLAGE_NPC_CAP ? Math.max(1, parseInt(process.env.VILLAGE_NPC_CAP, 10) || 40) : Infinity;
+//   ★[T1638] 글자 `Infinity` · `inf`(대소문자 무관)는 **무제한**으로 읽는다 — 레포의 대본 · 계측 · 기준선 팔(`--war inf` · `--bodies all`)이 "몸 무제한 · 운영 기본"이라는 뜻으로
+//   `VILLAGE_NPC_CAP=Infinity` 를 써 왔는데 종전 `parseInt('Infinity')` 는 NaN → 기본 40 으로 조용히 떨어졌다(S13 T1588). 수는 종전대로(`parseInt` · 1 이상) ·
+//   그 밖의 글자는 부팅 때 stderr 한 줄 경고 + 종전대로 40(조용히 떨어지지 않게) · 미설정/빈 글자 = 무제한 그대로(라이브 동작 불변).
+function parseNpcCap(raw, warn) {
+  if (!raw) return Infinity;
+  const t = String(raw).trim();
+  if (/^(infinity|inf)$/i.test(t)) return Infinity;
+  const n = parseInt(t, 10);
+  if (Number.isNaN(n)) { (warn || ((m) => process.stderr.write(m + '\n')))(`[villages] VILLAGE_NPC_CAP=${JSON.stringify(String(raw))} 은 수도 Infinity/inf 도 아니다 — 종전대로 40 으로 읽는다(T1638)`); return 40; }
+  return Math.max(1, n || 40);
+}
+const NPC_CAP_PER_VILLAGE = parseNpcCap(process.env.VILLAGE_NPC_CAP);
 // ★[T1041 ⓑ 2026-11-02 · 손잡이 `T1041_WAR_BODY`(T1183 켬 기본 · 되돌림 `=0`)] **전쟁에 든 마을만 몸 무제한.**
 //   판 자는 `VILLAGE_NPC_CAP=1`(가시 몸 하나)이라 군대가 몸 하나 대 하나다(T1031). 몸∞ 판은 평시 몸까지 다 굴려 1시간을 넘긴다.
 //   켜면 war-core 의 진행 전쟁(`WARS` — 행군 · 주둔 · 교전 · 귀환)에 공 · 방으로 든 마을만 상한을 풀고(econ 인구까지) 그날 한 번에 채운다.
@@ -2771,6 +2782,7 @@ function _t765Depart(vil, best, n, people) {
   let pts = null; try { pts = getRoute(vil, best); } catch (e) { pts = null; }
   let len = 0;
   if (pts && pts.length >= 2) { for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); }
+  else if (_t1641On() && vil._t1641Walk) { _t1641S.straight++; len = Infinity; }   // ★[T1641] 켬 = 물 위를 걷지 않는다 — 떠나기 앞에서 길을 보고 골랐으니 이 갈래는 0 이어야 한다(계측 칸 · 닿지 않는 걸음)
   else len = Math.hypot((best.ccx - vil.ccx) * SZ, (best.ccy - vil.ccy) * SZ);   // 길을 못 찾았다 — 직선(`_bxWalk` 직선 폴백 그 꼴)
   const ppd = (((state.deps && state.deps.moveSpeed) || 0) / 1000) * ((T1080_ROAD_LIFE ? _tripDayMs() : state.dayMs) || 0);   // T681 ③ 하루 걸음(`_bxWalk` 의 rec.ppd 그 식) · ★[T1080] 켬 = 장부 하루는 `_tripDayMs`(T627 — 제품·끔 판 = `state.dayMs` 그대로 · 리허설 판 `T627_TRIP_DAY=1` = 정본 운영 하루: 몸은 판 시계로 걷고 장부 길날은 정본 · T627 그 문)
   let queued = 0; if (vil._bxQ) for (const h of vil._bxQ) queued += h.n | 0;
@@ -3192,6 +3204,7 @@ function _t1147Pick(vil) {
     const e = v.econ; if (v === vil || !e || !(e.npcs.length > 0) || e._banditized) continue;
     let dist = Infinity;
     if (useM && i >= 0) { const j = ev.indexOf(e); if (j >= 0 && M[i] && isFinite(M[i][j])) dist = M[i][j]; }
+    else if (_t1641On()) { _t1641S.straight++; continue; }   // ★[T1641] 켬 = 행렬이 없으면 곧은 거리로 고르지 않는다(물 위를 걷지 않는다 · 끔 = 아래 종전 줄)
     else dist = Math.hypot(v.ccx - vil.ccx, v.ccy - vil.ccy) * 2.5;   // econ 좌표 = 셀 × 2.5
     if (!isFinite(dist)) continue;
     if (dist < nd) { nd = dist; near = v; }
@@ -3218,8 +3231,29 @@ function _t1147Pick(vil) {
   if (_t1147Stat.rows.length < 200) _t1147Stat.rows.push([W ? W.day | 0 : 0, vil.name, best.name, best === near ? 1 : 0, +(h0 || 0).toFixed(3), +bh.toFixed(3)]);
   return best;
 }
+// ★★[T1641] 떠남 MB = MC(econ `t1641Leave`)의 호스트 쪽 — 손잡이는 econ `T1641_LEAVE_MBMC` 하나(끔 = 아래 함수는 한 번도 안 불린다)
+//   ⓐ `_t1641Lag(fromE, toE, day)` — 받는 곳 후보의 소식 늦음(소문 장부 `delayTo` — `_t1306Known` 의 그 늦음) · 교역로가 없으면 null(물 위를 걷지 않는다 · 후보 아님)
+//   ⓑ 곧은 거리 폴백 둘(`_t765Depart` · `_t1147Pick`)은 켬에서 안 탄다(`_t1641S.straight` = 0 이어야 한다)
+function _t1641On() { return !!(state.econ && state.econ.T1641_LEAVE_MBMC); }
+const _t1641S = { straight: 0, noRoute: 0, lagUnknown: 0 };
+const _t1641LagC = new Map(); let _t1641LagD = -1;
+function _t1641Lag(fromE, toE, day) {
+  if ((day | 0) !== _t1641LagD) { _t1641LagC.clear(); _t1641LagD = day | 0; }
+  const key = fromE, row = _t1641LagC.get(key) || (_t1641LagC.set(key, new Map()), _t1641LagC.get(key));
+  if (row.has(toE)) return row.get(toE);
+  let out;
+  const a = (state.villages || []).find((x) => x.econ === fromE), b = (state.villages || []).find((x) => x.econ === toE);
+  if (!a || !b) out = null;
+  else {
+    let pts = null; try { pts = getRoute(a, b); } catch (e) { pts = null; }
+    if (!pts || pts.length < 2) { _t1641S.noRoute++; out = null; }
+    else { const L = state.ledger; const lag = (L && typeof L.delayTo === 'function') ? L.delayTo(a.dbId, b.dbId) : undefined; if (lag === undefined) _t1641S.lagUnknown++; out = (lag === undefined || isFinite(lag)) ? lag : null; }
+  }
+  row.set(toE, out);
+  return out;
+}
 // ⓑ 제 짐 — n 사람 몫(배열 · 사람마다 같은 짐)
-function _t1080Pack(vil, n) {
+function _t1080Pack(vil, n, per) {   // ★[T1641] per = 곳간을 나눌 사람 수(켬 떠남 = 마을 사람 수 — 제 몫만 진다 · 없으면 종전 n)
   const WC = state.war, e = vil && vil.econ;
   if (!WC || !WC.bagFE || !e || !e.storage || !(n > 0)) return null;
   const ctx = { _priceCache: e._priceCache, _world: e._world };
@@ -3228,7 +3262,7 @@ function _t1080Pack(vil, n) {
   for (const k of Object.keys(e.storage)) {
     const q = e.storage[k] || 0; if (!(q > 0)) continue;
     if (!(WC.bagFE({ [k]: 1 }, ctx) > 0)) continue;
-    one[k] = q / n; kg += one[k] * ((Wt && Wt.kgOfOrDefault) ? Wt.kgOfOrDefault(k) : 0);
+    one[k] = q / (per > 0 ? per : n); kg += one[k] * ((Wt && Wt.kgOfOrDefault) ? Wt.kgOfOrDefault(k) : 0);
   }
   if (cap > 0 && kg > cap) { const f = cap / kg; for (const k in one) one[k] *= f; kg = cap; _t1080Stat.packCut += n; }
   for (const k in one) e.storage[k] = Math.max(0, (e.storage[k] || 0) - one[k] * n);
@@ -15424,6 +15458,7 @@ function banditHost() {
     t1319KOn: _t1319KOn, t1319Stat: () => _t1319Stat,   // ★[T1319] 받는 곳 문에 부양력 K(들은 줄)
     t1302Prepare: T1302_TERR_BODY ? (vil) => syncVillagePop(vil, Infinity) : null,
     t1342Full: _t1342Full, t1342Home: _t1342Home, t1342Tell: _t1342Tell,   // ★[T1342] 문 앞에서 집으로 · 돌아온 사람이 전한 소식(끔 = 언제나 false · 안 불림)
+    t1641On: _t1641On, t1641Lag: _t1641Lag, t1641Stat: () => _t1641S,   // ★[T1641] 떠남 MB = MC — 받는 곳 소식 늦음 · 길 있음(도적 층이 econ 세계에 단다)
     t1080On: () => T1080_ROAD_LIFE, t1080Pick: _t1080Pick, t1080Pack: _t1080Pack, t1080RoadDay: _t1080RoadDay, t1080Reroute: _t1080Reroute, t1080Arrive: _t1080Arrive, t1080Stat: () => _t1080Stat,   // ★[T1080] 길 위 먹고 늙기 · 길 거리 받는 마을(도적 `walkToVillage` 가 부른다)    // ★[T765] 후보 걷기 몸 문 둘(도적 `_t577Walk` — `T577_CAND_WALK=1` 에서만 불린다)
     seed: state.villageSeed || 1020,
     cellsW: ZONE ? Math.ceil(ZONE.zoneWidth / SZ) : 0,
@@ -26070,7 +26105,8 @@ function __rumorProbe() {
     rumor: Object.assign({}, L.rumorStats) };
 }
 
-module.exports = { T1471_LAND_FIT, t1471Stat,   // ★[T1471]
+module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 읽기(하네스 문)
+  T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
