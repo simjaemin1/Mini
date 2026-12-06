@@ -3,6 +3,8 @@
 //   팔 셋: ⓞ 원식(P = 오늘 거둠 · 다시 짠 셈이 탐침 q 와 같은지 잰다) · Ⓛ 장부(하루 흐름 = 장부 H 날 들어올 것 ÷ H · 들여옴 몫은 그 안에서 뺌 — n = N 에서 흐름 = inH/H)
 //            · Ⓔ EMA(P = 그날 거둠의 EMA · α = `_importEMA` 의 0.01)
 //            · Ⓐ 일꾼 한 사람 EMA(PM 답 12-07 · a = (그날 거둠 ÷ 그날 식량 일꾼 cntF)의 EMA · α 0.01 · 마을 첫날 값에서 · W 는 그날 것 그대로 → P 자리 = a_EMA × 그날 cntF)
+//   ★[T1750] 팔 둘 더: Ⓑ a 의 EMA 를 그날 α = 1 ÷ H(H = 그 마을 그날 줄의 H = t1297NeedDays) 로 · Ⓒ a = 지난해 그날 ~ 그날 + H 의 한 사람 거둠 평균(그 창이 원자료 앞이면 Ⓐ)
+//     env WINTER=1 이면 겨울 칸: 곳간 식량 등가 < 1 이고 그날 거둠 + 들여옴 < 사람인 마을-날(T1694 Ⓐ 판 271) 가운데 팔의 흐름 + 들여옴 ≥ 사람인 날 · 그 날 출생 몫(dP) 합 · 팔 P ÷ 그날 거둠 가운데 값(철 넷)
 //   집 · 받는 곳 둘 다 같은 팔로(받는 곳 = 들은 날 줄 · 그 마을 그날 장부 흐름 inH/H — 받는 곳의 H 는 그 마을 그날 H).
 //   빚: 탐침 줄은 빚 수(nd) · 평균(md)만 적었다 → nd 명이 md·N/nd 빚 · 나머지 0(어림 — ⓞ 이 탐침 q 와 맞는지로 잰다).
 //   그날 걷는 사람 = floor(q* + 1e-9)(T1652 가) — 뒤따르는 날은 안 바뀐 셈(정적).
@@ -22,11 +24,20 @@ const lv = new Map(); for (const r of L.rows) lv.set(r.v + '|' + r.d, r);
 const ema = new Map(); { const byV = {}; for (const o of pr.values()) (byV[o.name] || (byV[o.name] = [])).push(o); for (const [v, a] of Object.entries(byV)) { a.sort((x, y) => x.d - y.d); let e = null; for (const o of a) { const p = Math.max(0, o.prod || 0); e = e == null ? p : (1 - ALPHA) * e + ALPHA * p; ema.set(v + '|' + o.d, e); } } }
 // Ⓐ — a = 그날 거둠 ÷ 그날 식량 일꾼의 EMA(마을마다 첫날 값에서 · 일꾼 0 인 날은 안 고침)
 const emaA = new Map(); { const byV = {}; for (const o of pr.values()) (byV[o.name] || (byV[o.name] = [])).push(o); for (const [v, a] of Object.entries(byV)) { a.sort((x, y) => x.d - y.d); let e = null; for (const o of a) { if (o.cntF > 0) { const x = Math.max(0, o.prod || 0) / o.cntF; e = e == null ? x : (1 - ALPHA) * e + ALPHA * x; } emaA.set(v + '|' + o.d, e); } } }
+// ★[T1750] Ⓑ · Ⓒ — 마을마다 a(그날 거둠 ÷ 그날 일꾼 · 일꾼 0 인 날은 a 없음)
+const aDay = new Map(), emaB = new Map(), aC = new Map();
+{ const byV = {}; for (const o of pr.values()) (byV[o.name] || (byV[o.name] = [])).push(o);
+  for (const [v, a] of Object.entries(byV)) { a.sort((x, y) => x.d - y.d);
+    for (const o of a) if (o.cntF > 0) aDay.set(v + '|' + o.d, Math.max(0, o.prod || 0) / o.cntF);
+    let e = null; for (const o of a) { const x = aDay.get(v + '|' + o.d), r = lv.get(v + '|' + o.d), H = r && r.H > 0 ? r.H : 30; if (x != null) { const al = Math.min(1, 1 / H); e = e == null ? x : (1 - al) * e + al * x; } emaB.set(v + '|' + o.d, e); }
+    for (const o of a) { const r = lv.get(v + '|' + o.d), H = Math.max(1, Math.round(r && r.H > 0 ? r.H : 30)), d0 = o.d - 365; if (d0 < 1) continue; let s = 0, n = 0; for (let x = d0; x < d0 + H; x++) { const y = aDay.get(v + '|' + x); if (y != null) { s += y; n++; } } if (n > 0) aC.set(v + '|' + o.d, s / n); } } }
 // 팔마다 하루 흐름(들여옴 뺀 P 자리) — 집 줄 x(F · P · Imp · H · lead)
 function flowP(arm, name, d, P0, Imp, H, inH) {
   if (arm === 'P') return P0;
   if (arm === 'E') { const e = ema.get(name + '|' + d); return e == null ? P0 : e; }
   if (arm === 'A') { const e = emaA.get(name + '|' + d), o = pr.get(name + '|' + d); return (e == null || !o) ? P0 : e * Math.max(0, o.cntF || 0); }
+  if (arm === 'B') { const e = emaB.get(name + '|' + d), o = pr.get(name + '|' + d); return (e == null || !o) ? P0 : e * Math.max(0, o.cntF || 0); }
+  if (arm === 'C') { const e = aC.get(name + '|' + d), o = pr.get(name + '|' + d); if (e == null || !o) return flowP('A', name, d, P0, Imp, H, inH); return e * Math.max(0, o.cntF || 0); }
   if (arm === 'L') { if (inH == null || !(H > 0)) return P0; return Math.max(0, inH / H - Imp); }
 }
 const mk = (o) => E.t1652Model(o, U);
@@ -52,8 +63,8 @@ function actualIn(name, d, H) {
   for (let x = d; x < d + h; x++) { const a = lv.get(name + '|' + x), b = lv.get(name + '|' + (x + 1)); if (!a || !b || !a.lead || !b.lead || a.lead.err || b.lead.err) return null; s += (b.lead.S0 - a.lead.S0) + a.lead.eat + a.lead.rot; }
   return s;
 }
-const ARMS = ['P', 'L', 'E', 'A'];
-const tot = { P: 0, L: 0, E: 0, A: 0 }, bigN = { P: 0, L: 0, E: 0, A: 0 }, bigOut = { P: 0, L: 0, E: 0, A: 0 }, maxDay = { P: 0, L: 0, E: 0, A: 0 };
+const ARMS = ['P', 'L', 'E', 'A', 'B', 'C'];
+const Z = () => Object.fromEntries(ARMS.map((a) => [a, 0])), tot = Z(), bigN = Z(), bigOut = Z(), maxDay = Z(), split = { '1-100': Z(), '101-400': Z() };
 let recOut = 0, repro = { n: 0, same: 0, maxErr: 0 };
 const big = [], brk = {};
 for (const b of L.rows) {
@@ -61,7 +72,7 @@ for (const b of L.rows) {
   const o = pr.get(b.v + '|' + b.d), out = o ? (o.out || 0) : 0; recOut += out;
   const r = {}; for (const a of ARMS) r[a] = qOf(a, b);
   repro.n++; const e = Math.abs(r.P.q - b.q); if (e < 0.05) repro.same++; if (e > repro.maxErr) repro.maxErr = e;
-  for (const a of ARMS) { const g = Math.floor(r[a].q + 1e-9); tot[a] += g; { const k = a + '|' + Math.floor((b.d - 1) / 100) + '|' + b.v.replace(/[0-9]+$/, ''); const t = brk[k] || (brk[k] = [0, 0, 0]); t[0] += g; if (b.N > 1 && g > b.N / 10) { t[1]++; t[2] += g; } } if (b.N > 1 && g > b.N / 10) { bigN[a]++; bigOut[a] += g; } if (g > maxDay[a]) maxDay[a] = g; }
+  for (const a of ARMS) { const g = Math.floor(r[a].q + 1e-9); tot[a] += g; split[b.d <= 100 ? '1-100' : '101-400'][a] += g; { const k = a + '|' + Math.floor((b.d - 1) / 100) + '|' + b.v.replace(/[0-9]+$/, ''); const t = brk[k] || (brk[k] = [0, 0, 0]); t[0] += g; if (b.N > 1 && g > b.N / 10) { t[1]++; t[2] += g; } } if (b.N > 1 && g > b.N / 10) { bigN[a]++; bigOut[a] += g; } if (g > maxDay[a]) maxDay[a] = g; }
   if (b.N > 1 && out > b.N / 10) {
     const act = actualIn(b.v, b.d, b.H), inH = b.lead ? b.lead.inH : null;
     big.push({ v: b.v, d: b.d, N: b.N, out, qRec: b.q, H: b.H, P: b.P, Imp: b.Imp, inHperH: inH != null ? R3(inH / b.H) : null, ema: R3(ema.get(b.v + '|' + b.d)), emaA: R3((emaA.get(b.v + '|' + b.d) || 0) * b.cntF), aDay: R3(b.cntF > 0 ? b.P / b.cntF : null), aEma: R3(emaA.get(b.v + '|' + b.d)), cntF: b.cntF,
@@ -70,14 +81,25 @@ for (const b of L.rows) {
   }
 }
 big.sort((x, y) => x.d - y.d || x.v.localeCompare(y.v));
-const res = { recOut, repro, tot, bigN, bigOut, maxDay, big, brk };
+// ★[T1750] 겨울 칸
+let winter = null;
+if (process.env.WINTER === '1') {
+  winter = { n: 0, flowGE: Z(), birthShare: Z(), born: 0 };
+  for (const o of pr.values()) { if (!(o.fe < 1 && (o.prod || 0) + (o.imp || 0) < o.N)) continue; const b = lv.get(o.name + '|' + o.d); if (!b) continue; winter.n++;
+    for (const a of ARMS) { const f = flowP(a, o.name, o.d, Math.max(0, o.prod || 0), Math.max(0, o.imp || 0), b.H, b.lead ? b.lead.inH : null); if (f + Math.max(0, o.imp || 0) >= o.N) { winter.flowGE[a]++; winter.birthShare[a] += Math.max(0, o.dP || 0); } } }
+  for (const a of ARMS) winter.birthShare[a] = R3(winter.birthShare[a]);
+}
+// ★[T1750] 팔 P ÷ 그날 거둠 가운데 값 — 철 넷(해의 날 1 ~ 91 · 92 ~ 182 · 183 ~ 273 · 274 ~ 365) · 그날 거둠 > 0 인 마을-날
+const ratio = {}; { const acc = {}; for (const o of pr.values()) { const p = Math.max(0, o.prod || 0); if (!(p > 0)) continue; const b = lv.get(o.name + '|' + o.d); if (!b) continue; const q = Math.min(3, Math.floor(((o.d - 1) % 365) / 91.25)); for (const a of ARMS) { const f = flowP(a, o.name, o.d, p, Math.max(0, o.imp || 0), b.H, b.lead ? b.lead.inH : null); (acc[a + q] || (acc[a + q] = [])).push(f / p); } }
+  for (const a of ARMS) ratio[a] = [0, 1, 2, 3].map((q) => { const x = (acc[a + q] || []).sort((u, v) => u - v); return x.length ? R3(x[Math.floor(x.length / 2)]) : null; }); }
+const res = { recOut, repro, tot, split, bigN, bigOut, maxDay, winter, ratio, big, brk };
 fs.writeFileSync(OUTF, JSON.stringify(res, null, 1));
-console.log(JSON.stringify({ recOut, repro, tot, bigN, bigOut, maxDay, big23: big.length }));
+console.log(JSON.stringify({ recOut, repro, tot, split, bigN, bigOut, maxDay, winter, ratio, big23: big.length }));
 {
   const f = (x) => x == null ? '—' : x, M = [];
   M.push('## 1. 떠남 식의 P 자리 — 원식 · 장부 · EMA(정적 셈 · T1674 가 판 원자료)', '', `다시 짠 원식이 탐침 q 와 0.05 안에서 같은 마을-날 ${repro.same}/${repro.n} · 가장 큰 차 ${R3(repro.maxErr)} · 원판 떠남(탐침 날) ${recOut}`, '',
     '| 팔 | 하루 1/10 넘는 마을-날 | 그 날 떠남 | 하루 가장 큰 떠남 | 400날 떠남 합(정적) |', '|---|---|---|---|---|');
-  const lab = { P: 'ⓞ 원식(P = 그날 거둠)', L: 'Ⓛ 장부 H 날 듦 ÷ H', E: 'Ⓔ 그날 거둠 EMA(α 0.01)', A: 'Ⓐ 일꾼 한 사람 거둠 EMA × 그날 일꾼(α 0.01)' };
+  const lab = { P: 'ⓞ 원식(P = 그날 거둠)', L: 'Ⓛ 장부 H 날 듦 ÷ H', E: 'Ⓔ 그날 거둠 EMA(α 0.01)', A: 'Ⓐ 일꾼 한 사람 거둠 EMA × 그날 일꾼(α 0.01)', B: 'Ⓑ 한 사람 거둠 EMA(α = 1 ÷ 그날 H) × 그날 일꾼', C: 'Ⓒ 지난해 그날 ~ + H 한 사람 거둠 평균 × 그날 일꾼(없으면 Ⓐ)' };
   for (const a of ARMS) M.push(`| ${lab[a]} | ${bigN[a]} | ${bigOut[a]} | ${maxDay[a]} | ${tot[a]} |`);
   M.push('', '### 원판의 큰 날 ' + big.length + ' — 팔마다 첫 득 · q*', '', '| 마을 | 날 | N | 떠남 | H | P 그날 | 장부 inH/H | EMA | 집 몫 c(N) ⓞ · Ⓛ · Ⓔ | 첫 득 ⓞ · Ⓛ · Ⓔ | q* ⓞ · Ⓛ · Ⓔ | 장부 H 날 듦 ÷ 실제 H 날 듦 |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of big) M.push(`| ${r.v} | ${r.d} | ${r.N} | ${r.out} | ${r.H} | ${r.P} | ${f(r.inHperH)} | ${f(r.ema)} | ${ARMS.map((a) => f(r.cN[a])).join(' · ')} | ${ARMS.map((a) => f(r.g0[a])).join(' · ')} | ${ARMS.map((a) => f(r.q[a])).join(' · ')} | ${r.ratio == null ? '창 밖' : r.ratio + '(' + r.inH + ' / ' + r.act + ')'} |`);
