@@ -245,7 +245,7 @@ function drawWorld(K, mut) {   // 가짜 ctx 로 그리고 부른 것을 적는�
   const rec = (n) => (...a) => log.push(n + '(' + a.map((v) => (typeof v === 'number' ? +v.toFixed(3) : (v && v.tag) || String(v))).join(',') + ')');
   const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (typeof k === 'string' ? rec(k) : undefined)), set: (t, k, v) => { log.push(`${String(k)}=${v}`); return true; } });
   const im = { tag: 'im', complete: true, naturalHeight: 80, naturalWidth: 100 };
-  const c = { Math, ctx, uiCfg: K.cfg, NATURE_SPRITES: { rock: [im] }, _natureLoaded: K.loaded ? 1 : 0, _treeHash: () => 0, NATURE_BASE_W: { rock: 44 } };
+  const c = { Math, ctx, uiCfg: K.cfg, NATURE_SPRITES: { rock: [im] }, _natureLoaded: K.loaded ? 1 : 0, _treeHash: () => 0, NATURE_BASE_W: { rock: 44 }, _snowCover: () => 0, _snowOver: () => {} };   // ★[T1630 · 이 가지] drawNatureSprite 가 부르는 눈 이름 둘(눈 0 = 칠 0 — 재는 drawImage 폭은 그대로)
   vm.createContext(c);
   vm.runInContext((mut ? fK.replace(/\{[\s\S]*\}$/, '{ return 1; }') : fK) + '\n' + fDN + '\n' + fDR, c);
   const sizes = [];
