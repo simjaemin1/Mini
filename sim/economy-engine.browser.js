@@ -14886,6 +14886,24 @@ const T1759_K_FOOD_NOW = (typeof process !== 'undefined' && process.env && proce
 // ★[T1760 · 계측 전용 · 켬 후보 아님] `T1760_MOD_IN_K=1` — 출생 줄의 건강 · 행복 · 위신 항(K 밖에 더해짐)의 합이 양수인 날 그 세 항에
 //   `max(0, 1 − (N/K)^θ)`(그날 쓴 K · 같은 θ)를 곱한다 — 건강 · 행복은 자람의 빠르기만 바꾸고 K 를 넘겨 낳지 않게. 합이 음수인 날은 종전. 새 수 0. 미설정 = 종전 바이트(보고 T1760).
 const T1760_MOD_IN_K = (typeof process !== 'undefined' && process.env && process.env.T1760_MOD_IN_K === '1');
+// ★★[T1769 · 켬 후보 · 끔 기본 · 묶음 ⓚ = 둘 다 켬] 출생이 굶기 전에 멎게 — 계측 값 둘(T1763 marg · T1760 MOD)을 손잡이로 굳힘(새 수 0 · 식 그대로).
+//   `T1769_K_FOOD_MARG=1` — 출생 K 의 식량 칸 = 계측 값 `T1753_K_NOW=marg` 와 같은 줄(한 사람 더가 빈 식량 자리를 메울 때 흐름 + 들여옴 ≥ n 인 가장 큰 n · 위 T1763 머리말).
+//     `T1759_K_FOOD_NOW` 와 같이 켜지면 marg 가 이긴다(자리 표는 둘 다 지금 사람 · 마지막에 marg 값이 덮음).
+//   `T1769_BIRTH_IN_K=1` — 건강 · 행복 · 위신 세 항의 합이 양수인 날 그 세 항에 K 여유 `max(0, 1 − (N ÷ K)^θ)` — 계측 값 `T1760_MOD_IN_K=1` 과 같은 줄.
+//   왜: 일곱 읽기 표(T1759 ~ T1766) 가운데 marg + MOD 가 해 1 굶어 죽음 15 · 0 · 0 · 날 730 94 ~ 96 % · K 밑 날 출생 0.2 % · 뜬 세계 0(보고 T1763 · T1769).
+//   `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 계측 값(`T1753_K_NOW=marg` · `T1760_MOD_IN_K`)은 옛 판 재현용으로 남는다.
+const T1769_K_FOOD_MARG = (typeof process !== 'undefined' && process.env && process.env.T1769_K_FOOD_MARG === '1');
+const T1769_BIRTH_IN_K = (typeof process !== 'undefined' && process.env && process.env.T1769_BIRTH_IN_K === '1');
+// marg 풀이(순수 · 하네스가 손 셈과 맞댐): fl(m) = m 명이 빈 식량 자리를 메웠을 때 식량 칸 + 들여옴(사람 단위) · N 사람 · Fr 빈 식량 자리
+function t1769MargK(fl, N, Fr) {
+  const f0 = fl(0), g = (m) => fl(m) - (N + m);
+  if (g(0) < 0 || Fr <= 0) return f0;
+  if (g(Fr) >= 0) return fl(Fr);
+  let lo = 0, hi = Fr; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (g(mid) >= 0) lo = mid; else hi = mid; }
+  return N + lo;
+}
+// MOD 비(순수): 세 항 합 s · 사람 N · 쓴 K → 세 항에 곱할 수(합이 양수인 날만 K 여유 · 그 밖 1)
+function t1769ModF(s, N, K) { return s > 0 ? Math.max(0, 1 - Math.pow(N / Math.max(1, K), LOGISTIC_THETA)) : 1; }
 // ★[T1765 · 그림자 전용 · 세계 무변] `T1765_PARTS=1` — 출생 K 식량 칸 닫힘(`_capOf`)의 마지막 부름 항(밭 · 물고기 날것 · 지속 상한 뒤 · 사냥 · 채집 날것 · 상한 뒤 · 먹을 몫)을 모듈 칸 `_t1765Last` 에(관찰기만 읽음).
 const T1765_PARTS = (typeof process !== 'undefined' && process.env && process.env.T1765_PARTS === '1');
 let _t1765Last = null;
@@ -19724,22 +19742,19 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
                    + _forCap * _foodShare;
     if (T1765_PARTS) _t1765Last = { v, cf: Object.assign({}, _cf), farm: _farmC, fishRaw: _fishRawCap, fish: _fishCap, hunt: (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0), forRaw: _forRawCap, forCap: _forCap, share: _foodShare };   // ★[T1765 · 그림자] 마지막 부름의 항(세계 밖)
     return _capFlow; };
-    const _t1763 = (T1753_K_NOW === 4 || T1753_K_NOW === 2 || T1753_K_NOW === 5) ? (() => {   // ★[T1763 · 계측 전용] "한 사람 더" 읽기(위 머리말) — 값은 사람 단위(들여옴 포함)
+    const _t1763 = (T1753_K_NOW === 4 || T1753_K_NOW === 2 || T1753_K_NOW === 5 || T1769_K_FOOD_MARG) ? (() => {   // ★[T1763 · 계측 전용] "한 사람 더" 읽기(위 머리말) — 값은 사람 단위(들여옴 포함)
       const _k0 = v.counts || {}, _cp = jobCapacity(v), _FJ = ['farmer', 'fisher', 'hunter', 'forager'];
       const _fr = _FJ.map((j) => Math.max(0, (_cp[j] || 0) - (_k0[j] || 0))), _Fr = _fr.reduce((x, y) => x + y, 0);
       const _fl = (m) => { const c = Object.assign({}, _k0); if (_Fr > 0 && m > 0) _FJ.forEach((j, i) => { c[j] = (c[j] || 0) + m * _fr[i] / _Fr; }); return (_capOf(c) + dailyImport) / DAILY_FOOD_CONSUMPTION; };
       const _N = Math.max(0, _homeN), _f0 = _fl(0), _g = (m) => _fl(m) - (_N + m);
-      let _K;
-      if (_g(0) < 0 || _Fr <= 0) _K = _f0;
-      else if (_g(_Fr) >= 0) _K = _fl(_Fr);
-      else { let lo = 0, hi = _Fr; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (_g(mid) >= 0) lo = mid; else hi = mid; } _K = _N + lo; }
+      const _K = t1769MargK(_fl, _N, _Fr);   // ★[T1769] 같은 풀이를 순수 함수로(글자 옮김 · 값 같음)
       return { K: _K, free: _Fr, d1: _Fr > 0 ? _fl(Math.min(1, _Fr)) - _f0 : 0, now: _f0 };
     })() : null;
-    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1759_K_FOOD_NOW) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
+    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1759_K_FOOD_NOW || T1769_K_FOOD_MARG) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
     const _capFlow = _capOf(_cf);
     if (T1753_K_NOW === 2) _t1753Last = { v, prodNow: (_capOf(v.counts || {}) + dailyImport) / DAILY_FOOD_CONSUMPTION, fuelNow: null, prodMarg: _t1763.K, freeF: _t1763.free, d1: _t1763.d1, prodFull: (_capOf(jobCapacity(v)) + dailyImport) / DAILY_FOOD_CONSUMPTION };   // ★[T1763] 그림자 — 한 사람 더 읽기 · 빈 식량 자리 · 한 사람 더의 식량 칸 몫 · 만충 읽기   // ★[T1753 그림자] 지금 사람으로 셈한 prodK 날값(곳간 · 밭 용량 항 없이 — 이 판틀은 그 손잡이 끔)
     _prodKraw = (_capFlow + dailyImport) / DAILY_FOOD_CONSUMPTION;
-    if (T1753_K_NOW === 4) _prodKraw = _t1763.K;   // ★[T1763 · 계측 전용] marg = 한 사람 더 읽기(들여옴 포함 · 사람 단위)
+    if (T1753_K_NOW === 4 || T1769_K_FOOD_MARG) _prodKraw = _t1763.K;   // ★[T1769] 켬 = 같은 줄   // ★[T1763 · 계측 전용] marg = 한 사람 더 읽기(들여옴 포함 · 사람 단위)
     if (T1753_K_NOW === 5) {   // ★[T1766 · 계측 전용] real = 실제 거둠 자(위 머리말)
       const _k = v.counts || {}, _cp = jobCapacity(v), _FJ = ['farmer', 'fisher', 'hunter'];
       const _cnt = _FJ.reduce((x, j) => x + (_k[j] || 0), 0) + 0.5 * (_k.forager || 0), _cap = _FJ.reduce((x, j) => x + (_cp[j] || 0), 0) + 0.5 * (_cp.forager || 0);
@@ -19951,7 +19966,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     _healthTerm = (stats.health - 0.5) * HEALTH_POP_W * _homeN * POP_GROWTH_RATE;
     // ★위신재(사치)→인구 보너스 — prestige는 순보너스(0 기준, 있으면 +). 사치 수입을 정당화 = 진짜 수요 근거.
     _prestigeTerm = Math.min(PRESTIGE_MOD_CAP, (stats.prestige || 0) * PRESTIGE_GROWTH_W) * _homeN * POP_GROWTH_RATE;
-    if (T1760_MOD_IN_K) { const _s = _happyTerm + _healthTerm + _prestigeTerm; if (_s > 0) { const _f = Math.max(0, 1 - Math.pow(_homeN / Math.max(1, K), LOGISTIC_THETA)); _happyTerm *= _f; _healthTerm *= _f; _prestigeTerm *= _f; } }   // ★[T1760 · 계측 전용] 세 항 합이 양수인 날 K 여유를 곱한다(음수인 날 · 끔 = 종전)
+    if (T1760_MOD_IN_K || T1769_BIRTH_IN_K) { const _s = _happyTerm + _healthTerm + _prestigeTerm; if (_s > 0) { const _f = t1769ModF(_s, _homeN, K); _happyTerm *= _f; _healthTerm *= _f; _prestigeTerm *= _f; } }   // ★[T1760 · 계측 전용] 세 항 합이 양수인 날 K 여유를 곱한다(음수인 날 · 끔 = 종전)
     if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && _happyTerm < 0) {   // ★[T1075 ④] 불행은 죽이지 않는다 — 출생을 먼저 깎고 남는 몫은 이탈 압력
       const _oth = dP + _healthTerm + _prestigeTerm, _aft = _oth + _happyTerm;
       dP = _oth > 0 ? Math.max(0, _aft) : _oth;
@@ -22649,6 +22664,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_
   t1753Last: () => _t1753Last,
   t1765Last: () => _t1765Last,   // ★[T1765 · 그림자 전용]
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF,   // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   T1759_K_FOOD_NOW,   // ★[T1759] 켬 후보 · 끔 기본   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
   HEALTH_PROD_W, happyWorkMul, happyFloor1On, happyWorkWOf, T157_HAPPYWORK_H,   // ★[T157] 건강→작업량 계수 — 하네스가 "행복은 건강과 같은 문법" 을 대조한다(사본 0) · ★[T209] 하한 손잡이(하네스가 되돌림을 건다)
