@@ -14872,6 +14872,11 @@ let _t1748Last = null;
 //   미설정 = 종전 글자 그대로(종전 바이트).
 const T1753_K_NOW = (typeof process !== 'undefined' && process.env) ? (process.env.T1753_K_NOW === '1' ? 1 : process.env.T1753_K_NOW === 'shadow' ? 2 : process.env.T1753_K_NOW === 'food' ? 3 : 0) : 0;
 let _t1753Last = null;
+// ★[T1759 · 켬 후보 · 끔 기본] `T1759_K_FOOD_NOW=1` — 출생 K 의 식량 칸(prodK)이 일자리가 다 찼을 때의 용량(`jobCapacity`)이 아니라
+//   **지금 그 식량 일을 하는 사람**(`v.counts` — 농 · 어 · 렵 · 채집)으로 셈한다. 땔감 칸(fuelK)은 안 건드린다(부팅 마을 나무꾼 0 → 자람이 멎음 · T1753).
+//   왜: 굶은 마을에서 만충 용량 K 는 실제 흐름이 먹이는 사람의 가운데 3.4배였다(T1748) → 출생이 곳간을 넘어 이어짐. 지금 사람으로 읽으면 ⓡ 부팅 해 1 굶어 죽음 255 · 160 → 39 · 53(T1756).
+//   계측 값 `T1753_K_NOW=food` 와 같은 줄이다(지문 같음 — 하네스 · 보고 T1759). `'1'` 만 켬 · 미설정 · 그 밖 = 종전 글자 그대로(종전 바이트).
+const T1759_K_FOOD_NOW = (typeof process !== 'undefined' && process.env && process.env.T1759_K_FOOD_NOW === '1');
 function _t931SeasonSlot(v, raw) {
   let base = raw;
   const O = v._origLand, L = v.land;
@@ -19705,7 +19710,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
                    + (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0)
                    + _forCap * _foodShare;
     return _capFlow; };
-    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3) ? (v.counts || {}) : jobCapacity(v);   // ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
+    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1759_K_FOOD_NOW) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
     const _capFlow = _capOf(_cf);
     if (T1753_K_NOW === 2) _t1753Last = { v, prodNow: (_capOf(v.counts || {}) + dailyImport) / DAILY_FOOD_CONSUMPTION, fuelNow: null };   // ★[T1753 그림자] 지금 사람으로 셈한 prodK 날값(곳간 · 밭 용량 항 없이 — 이 판틀은 그 손잡이 끔)
     _prodKraw = (_capFlow + dailyImport) / DAILY_FOOD_CONSUMPTION;
@@ -22600,7 +22605,8 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_
   T1159_HOME_N, t1159HomeN,
   DAILY_FOOD_CONSUMPTION,   // ★[T100 4판] 하루 1인 식량 정본 — `k` 유도의 한 항(하네스가 1.0 을 옮겨 적지 않는다)
   t1748Last: () => _t1748Last,
-  t1753Last: () => _t1753Last,   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
+  t1753Last: () => _t1753Last,
+  T1759_K_FOOD_NOW,   // ★[T1759] 켬 후보 · 끔 기본   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
   HEALTH_PROD_W, happyWorkMul, happyFloor1On, happyWorkWOf, T157_HAPPYWORK_H,   // ★[T157] 건강→작업량 계수 — 하네스가 "행복은 건강과 같은 문법" 을 대조한다(사본 0) · ★[T209] 하한 손잡이(하네스가 되돌림을 건다)
   gardenFloorTopUp, T100_GARDEN, T100_GARDEN_CELLS, T100_GARDEN_FLOOR, T193_LEDGER, T227_EVEN, t100EvenRelease,   // ★[T227] 고르게 — 손잡이·푸는 자리를 하네스가 옮겨 적지 않는다   // ★[T193] 장부 손잡이 — 하네스가 옮겨 적지 않는다   // ★[T100 5판 ⓒ] 텃밭 하한 — 값·손잡이·유도식을 하네스가 다시 계산한다
