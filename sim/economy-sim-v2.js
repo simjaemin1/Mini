@@ -879,7 +879,43 @@ function _t1149Wd(v) {
 }
 // ★[T1419] 생존 목표 날 수 — 끔 = 30(종전 글자 · v1 함수 안 부름) · 켬 = v1 `t1419Subs`(식량 4류만 한 함수 · 그 밖 30)
 function _t1419Sub(v, r, tag) { return v1.T1419_FOOD_NEED ? v1.t1419Subs(v, r, tag) : 30; }
-function _targetV2(v, r, ctx) {
+// ★★[T1649 2026-12-06 · S5 · T1637 회부 ② · PM 덧붙임 하나] 손잡이 `T1649_PRICE_FLOW`('1' · 끔 기본 — 끔 = 아래 함수를 안 부른다 · 종전 바이트).
+//   왜: 물고기 · 고기는 잡힌 날 다 먹혀 곳간이 늘 0 이다 — 값표가 sEff = max(0.1, 곳간)으로 읽어 (목표 ÷ 0.1)^1.2 가 상한에 붙었다(물고기 ÷ 식량 38.9 · 고기 15.5 ·
+//     표본 71 % 가 재고 ≤ 1 · 날마다 바닥 ↔ 상한). 곳간에 없다 ≠ 모자라다 — 날마다 들어와 날마다 먹히는 것은 넉넉한 것이다.
+//   켬 = 먹을 것 품목(T86 식단 군이 있는 것 · 식량 환산 φ > 0)의 값 = φ × 열량 하나의 값 × 그 군의 식단 몫 m_g:
+//     ① 열량 하나의 값 = 식량 곡선 base × ((쓸 열량 ÷ 댈 열량)^e) — 쓸 양 · 댈 양을 **같은 날 수 T** 로 센다(T = 지금 식량 목표의 날 수 30 · T1152 달력 켬이면 그 H).
+//        쓸 열량 = 생존 몫 × 인구 × T · 댈 열량 = Σ φ × (곳간 × (1 − DECAY_V2)^T + 어제 든 양 × T) — 썩음은 곳간 항에만(마을 곳간이 실제로 썩는 율).
+//        곳간이 0 이면 T 가 약분된다(쓸 양 ÷ 흐름) · 재고 바닥 0.1 없음(흐름이 있으면 0 이 아니다).
+//     ② 식단 몫 m_g ∝ w_g ÷ (w_g + s_g) — T86 효용 Σ w_g log(1 + x_g ÷ x̄_g)(economy-sim.js 109 줄)의 맞바꿈 비 · s_g = 그 군이 댈 열량 몫 · Σ s_g m_g = 1 로 나눈다
+//        (값의 높이는 ① 하나에서 · 고르게 대면 다 1 · 없는 군이 가장 높되 끝이 있다 — 끝 = 1 + s ÷ w).
+//     곡선(시장 충격 정산 `_impactSellV2` · `_impactBuyV2`)은 열량 좌표를 그 품목 낱개 좌표로 옮긴 것 — `T1152_POOL` 의 `_t1152CalParams` 와 같은 꼴(base · target · sEff 를 φ 로).
+//     남긴 줄: 곡선의 상한(식량 maxAdj — 판 표에서 닿는 날 0 · 적분이 끝나려면 있어야 한다) · 하한 PRICE_ADJ_MIN(닿는 날 0). 걷은 줄: 먹을 것의 재고 바닥 0.1 · 품목 제 목표(생존 × 30 · 다양성 덧 0.6N 과 그 문 둘)는 식단 몫이 갈음한다.
+//   먹을 것이 아닌 품목(나무 · 소금 · 연장 …)과 T86 군이 없는 먹을 것(보존식 등)은 종전 길 그대로(이 카드 밖). 곳간 썩음의 과잉 목표(tickDecay)는 종전 목표를 읽는다.
+function _t1649Grp(v, r) { if (!v1.T1649_PRICE_FLOW || !v1.T86_GROUP) return null; const g = v1.T86_GROUP[r]; return g && _t825FoodPer(v, r) > 0 ? g : null; }
+function _t1649K(v) {
+  const w = v._world, day = w ? w.day : 0, N = v.npcs.length || 1;
+  const C = T1152_CAL ? _t1152Cal(day) : null, T = C ? C.H : 30;
+  const Y = v._t1649Y || {}, G = v1.T86_GROUP, W = v1.T86_W, sg = {};
+  let S = 0;
+  for (const r in G) {
+    const phi = _t825FoodPer(v, r); if (!(phi > 0)) continue;
+    const x = phi * (Math.max(0, v.storage[r] || 0) * Math.pow(1 - (DECAY_V2[r] || 0), T) + (Y[r] || 0) * T);
+    if (x > 0) { sg[G[r]] = (sg[G[r]] || 0) + x; S += x; }
+  }
+  const m = {}; let nm = 0;
+  for (const g in W) { const s = S > 0 ? (sg[g] || 0) / S : 0; m[g] = W[g] / (W[g] + s); nm += s * m[g]; }
+  if (nm > 0) for (const g in m) m[g] /= nm;
+  const util = UTILITY_WEIGHT.food || 0.1;
+  return { T, Tc: (SUBSISTENCE_PER_NPC.food || 0) * N * T, S: Math.max(S, 1e-9), m, s: sg, e: C ? C.e : (ELASTICITY.food || 1.0), maxAdj: Math.min(PRICE_ADJ_MAX, 10 * Math.pow(10, util * 2)) };
+}
+function _t1649Params(v, r, g, ctx) {
+  let K = ctx ? ctx._t1649 : null;
+  if (!K) { K = _t1649K(v); if (ctx) ctx._t1649 = K; }
+  const phi = _t825FoodPer(v, r);
+  return { base: (BASE_VALUE_V2.food || 1) * phi * (K.m[g] || 1), e: K.e, target: K.Tc / phi, sEff: K.S / phi, physical: Math.max(0, v.storage[r] || 0), maxAdj: K.maxAdj };
+}
+function _targetV2(v, r, ctx, noFlow) {
+  if (!noFlow && v1.T1649_PRICE_FLOW) { const _g = _t1649Grp(v, r); if (_g) return _t1649Params(v, r, _g, ctx); }   // ★[T1649] 켬 = 먹을 것 값표(위 머리말 · 끔 = 이 줄 무동작)
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, ctx); }   // ★[T1152 ① 측정] 열량 하나의 시장(끔 = 이 줄 무동작)
   const N = ctx.N, CAP_TARGET = ctx.CAP_TARGET, CAP_STOCK = ctx.CAP_STOCK;
   const base = BASE_VALUE_V2[r] || 1;
@@ -1150,6 +1186,7 @@ function t1266OreValue(v, H, key, mix, units) {
 //   출발 EV(totalProfit)는 flat+0.95 마진 휴리스틱 유지 — 기대는 근사, 정산은 진실(후속 정합 후보).
 // =============================================================================
 function _priceParamsV2(v, r) {
+  if (v1.T1649_PRICE_FLOW) { const _g = _t1649Grp(v, r); if (_g) return _t1649Params(v, r, _g, null); }   // ★[T1649] 켬 = 정산도 같은 곡선(끔 = 무동작)
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, null); }   // ★[T1152 ① 측정] 정산도 같은 열량 곡선(끔 = 이 줄 무동작)
   // ★★[T726] 켬 — 결정층과 같은 함수 · 같은 상한 둘(위신재 웃돈은 `_targetV2` 안 · 원석은 `_settleParamsV2`). 끔 = 아래 종전 식(main 비트).
   if (T726_ONE_TARGET) return _settleParamsV2(v, r);
@@ -3116,7 +3153,7 @@ function tickDecay(v) {
     //   훅이 없으면(랩 · CLI · 끈 서버 · `T789` 끔) 이 줄은 무동작(비트 동일).
     if (_LOTH !== null && _LOTH.decaySkip && _LOTH.decaySkip(v, r)) continue;
     let target;
-    if (_t726) target = _targetV2(v, r, _t726).target;
+    if (_t726) target = _targetV2(v, r, _t726, true).target;   // ★[T1649] 썩음의 과잉 목표는 종전 목표(값표 켬과 무관)
     else {
     const subs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
     const util = (T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1);

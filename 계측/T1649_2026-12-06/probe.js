@@ -4,12 +4,15 @@
 const path = require('path'), fs = require('fs'), Module = require('module');
 const OUT = process.env.PR_OUT || '/tmp/t1649_raw.json', FROM = +(process.env.PR_FROM || 150), TO = +(process.env.PR_TO || 200);
 const ITEMS = ['food', 'wheat', 'rice', 'barley', 'fish', 'meat', 'fruit', 'vegetable', 'mushroom', 'wood', 'salt', 'tool'];
-const rows = [];
+const rows = []; const cargo = {}; let cargoN = 0;
+globalThis.__co = function (r, n) { cargo[r] = (cargo[r] || 0) + n; cargoN++; };
 const SIM2 = path.join('sim', 'economy-sim-v2.js'); const _c = Module.prototype._compile;
 function rep(c, a, b, tag) { const n = c.split(a).length - 1; if (n !== 1) { console.error('PROBE 자리 ' + n + '개: ' + tag); return c; } return c.replace(a, () => b); }
 Module.prototype._compile = function (c, f) {
   if (f.endsWith(SIM2)) {
     c = rep(c, 'function tickDecay(v) {\n', 'function tickDecay(v) {\n  globalThis.__td && globalThis.__td(v);\n', 'td');
+    c = rep(c, '      a.v.storage[cand.res] -= N_units;', '      a.v.storage[cand.res] -= N_units; globalThis.__co && globalThis.__co(cand.res, N_units);', 'co1');
+    c = rep(c, '        a.v.storage[_res2] -= _n2;', '        a.v.storage[_res2] -= _n2; globalThis.__co && globalThis.__co(_res2, _n2);', 'co2');
     c += '\nglobalThis.__V2={ctx:_targetCtxV2,target:_targetV2,price:_priceFromV2};\n';
   }
   return _c.call(this, c, f);
@@ -23,4 +26,4 @@ globalThis.__td = function (v) {
     rows.push({ v: v.name, d, N: v.npcs.length, sf: v.surplusEMA ? v.surplusEMA.food : null, it });
   } catch (e) { rows.push({ v: v.name, d, err: String(e) }); }
 };
-process.on('exit', () => { fs.writeFileSync(OUT, JSON.stringify({ items: ITEMS, cols: ['base', 'e', 'target', 'sEff', 'physical', 'maxAdj', 'price', 'prod', 'storage'], rows })); });
+process.on('exit', () => { fs.writeFileSync(OUT, JSON.stringify({ items: ITEMS, cols: ['base', 'e', 'target', 'sEff', 'physical', 'maxAdj', 'price', 'prod', 'storage'], rows, cargo, cargoN })); });
