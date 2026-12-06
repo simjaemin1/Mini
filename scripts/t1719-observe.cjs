@@ -12,7 +12,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const ROOT = process.cwd(), V1F = path.join(ROOT, 'sim', 'economy-sim.js'), V2F = path.join(ROOT, 'sim', 'economy-sim-v2.js');
   const R4 = (x) => (Number.isFinite(+x) ? +(+x).toPrecision(5) : null);
   const COLS = ['d', 'vi', 'N0', 'N1', 'born', 'K', 'slot', 'prod', 'fuel', 'logi', 'nat', 'hunger', 'health', 'happy', 'prest', 'gated', 'dP', 't1306R', 't1641B',
-    'housing', 'beds', 'FE', 'prodFE', 'impFE', 'expFE', 'acc0', 'acc1', 'emig', 'fdDead', 'q1641', 'emigLost', 'starveN', 'debtN', 'cntF', 'capF', 'H', 'hous2'];
+    'housing', 'beds', 'FE', 'prodFE', 'impFE', 'expFE', 'acc0', 'acc1', 'emig', 'fdDead', 'q1641', 'emigLost', 'starveN', 'debtN', 'cntF', 'capF', 'H', 'hous2', 'jFarm', 'jFish', 'jLumb', 'jMine'];
   const rows = [], meta = { flags: {} }, vill = [], VI = new Map(), BD = new WeakMap(), DEATHS = [];
   for (const k of ['T1297_BIRTH_FOOD', 'T1306_BIRTH_GRADE', 'T1641_LEAVE_MBMC', 'T1619_BIRTH_AHEAD', 'T1555', 'T1545_JOB_SCALE', 'T1152_MARKET', 'T1152_ONLY', 'T1152_POOL']) meta.flags[k] = process.env[k] || '';
   let V1 = null, E = null;
@@ -44,7 +44,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
           try { const cap = V1.jobCapacity(v), k = v.counts || {}, FJ = ['farmer', 'fisher', 'hunter'];
             row[34] = R4(FJ.reduce((a, j) => a + (cap[j] || 0), 0) + 0.5 * (cap.forager || 0)); row[33] = R4(FJ.reduce((a, j) => a + (k[j] || 0), 0) + 0.5 * (k.forager || 0)); } catch (e) { }
           try { row[35] = V1.t1297NeedDays(day, v); } catch (e) { }
-          row[36] = R4(v.housing); }
+          row[36] = R4(v.housing); const k = v.counts || {}; row.push(k.farmer || 0, k.fisher || 0, k.lumberjack || 0, k.miner || 0); }   // ★[T1733] 직업 몫
         v.__t1719Row = rows.length - 1; v._t1306R = undefined; v._t1641B = undefined;
       } catch (e) { meta.err = String(e && e.stack || e).slice(0, 400); }
       return x;
