@@ -376,6 +376,56 @@
   }
   function _snowHasCm() { return typeof myWeather !== 'undefined' && !!myWeather && typeof myWeather.snowCm === 'number'; }
   function _snowCmAt(wx, wy) { return _snowHasCm() ? _t1630Blend(wx, wy, _t1630ZCm, _t1630OwnCm) : null; }
+  // ★★[T1686 2026-12-06 · PM 결정 ① ②] **눈 발길 — 칸마다 다진 눈은 흰 채 얇다**(정본 = 서버 `server/snow-foot.js` · 같은 식 · 수는 `uiCfg.snowSurf.foot` — 박은 수 0).
+  //   깊이 = 자리 깊이 × ρ₀ / ρ(n) · ρ(n) = ρ_c − (ρ_c − ρ₀)(1 − a)ⁿ · 덮인 몫은 지금 식 tanh(4d/h) 그대로(d 만 이 깊이 · 흙은 녹음에서만).
+  //   n = 서버 상자(`gauges.snowFoot` — 화면 상자 한 칸 한 바이트 · 10초 또는 6칸)가 정본 · 스냅 사이엔 화면 안 몸(나 · `c.others`)이 칸을 바꿀 때 +1(같은 식) ·
+  //     다음 스냅이 상자 안을 서버 값으로 맞춘다(하루 한 번 계단 0 · 걸음마다 소켓 0). 바뀐 칸이 걸친 땅 타일만 버린다(`_gtInvalidateCells`).
+  //   서버가 `foot` 을 안 실으면(끔 · 옛 서버) 비 = 1 · 길 칸은 T487 그대로(눈 0) ⇒ 종전 화소.
+  const _t1686 = { n: new Map(), zid: null, ent: new Map(), at: 0, st: { recv: 0, local: 0, inv: 0 } };
+  function _t1686F() { const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null; return S && S.foot ? S.foot : null; }
+  function _t1686Ratio(n) { const F = _t1686F(); if (!F || !(n > 0)) return 1; return F.RHO0 / (F.RHO_C - (F.RHO_C - F.RHO0) * Math.pow(1 - F.A, n)); }
+  function _t1686Off() { const c = (typeof conns !== 'undefined') ? conns.get(primaryZoneId) : null; return c && c.meta ? [c.meta.worldOffsetX || 0, c.meta.worldOffsetY || 0] : [0, 0]; }
+  function _t1686NAt(wx, wy) { if (!_t1686.n.size || _t1686.zid !== primaryZoneId) return 0; const o = _t1686Off(); return _t1686.n.get(Math.floor((wx - o[0]) / 32) + ',' + Math.floor((wy - o[1]) / 32)) || 0; }
+  function _t1686Inv(cells) {
+    if (!cells.length || typeof conns === 'undefined' || typeof _groundTiles === 'undefined') return;
+    const c = conns.get(primaryZoneId); if (c) { _gtInvalidateCells(c, cells, 2); _t1686.st.inv += cells.length / 2; }
+  }
+  function _t1686Recv(sf) {
+    _t1686.st.recv++;
+    const ch = [];
+    if (_t1686.zid !== primaryZoneId) { _t1686.n.clear(); _t1686.ent.clear(); _t1686.zid = primaryZoneId; }
+    if (!sf) { for (const k of _t1686.n.keys()) { const u = k.indexOf(','); ch.push(+k.slice(0, u), +k.slice(u + 1)); } _t1686.n.clear(); _t1686Inv(ch); return; }
+    const F = _t1686F(); if (!F || !sf.b || !sf.c) return;
+    const raw = atob(sf.b); let i = 0;
+    for (let v = -F.V; v <= F.V; v++) for (let u = -F.U; u <= F.U; u++) {   // 차례 = 서버 `snow-foot.js eachBox`
+      if ((u + v) & 1) continue;
+      const x = sf.c[0] + (u + v) / 2, y = sf.c[1] + (v - u) / 2, q = raw.charCodeAt(i++), k = x + ',' + y, o = _t1686.n.get(k) || 0;
+      if (o === q) continue;
+      if (q) _t1686.n.set(k, q); else _t1686.n.delete(k);
+      ch.push(x, y);
+    }
+    _t1686Inv(ch);
+  }
+  window.__t1686Recv = _t1686Recv;
+  //   프레임 머리 — 화면 안 몸이 칸을 바꾸면 +1(0.2초에 한 번 훑는다 · 눈이 없으면 0)
+  function _t1686Tick() {
+    if (!_t1686F() || typeof conns === 'undefined') return;
+    const now = performance.now(); if (now - _t1686.at < 200) return; _t1686.at = now;
+    const c = conns.get(primaryZoneId); if (!c || !(_t1630OwnCm() > 0)) return;
+    if (_t1686.zid !== primaryZoneId) { _t1686.n.clear(); _t1686.ent.clear(); _t1686.zid = primaryZoneId; }
+    const seen = new Set(), ch = [];
+    const visit = (id, lx, ly) => {
+      const k = lx + ',' + ly, p = _t1686.ent.get(id); seen.add(id); _t1686.ent.set(id, k);
+      if (p === undefined || p === k) return;
+      _t1686.n.set(k, (_t1686.n.get(k) || 0) + 1); _t1686.st.local++; ch.push(lx, ly);
+    };
+    if (c.others) for (const o of c.others.values()) if (o && Number.isFinite(o.x)) visit('o' + o.pid, Math.floor(o.x / 32), Math.floor(o.y / 32));
+    const me = window.__camCellLocal ? window.__camCellLocal() : null; if (me) visit('@me', me[0], me[1]);
+    for (const id of Array.from(_t1686.ent.keys())) if (!seen.has(id)) _t1686.ent.delete(id);
+    _t1686Inv(ch);
+  }
+  window.__snowFootAt = (lx, ly) => { const o = _t1686Off(), wx = o[0] + lx * 32 + 16, wy = o[1] + ly * 32 + 16, n = _t1686NAt(wx, wy), d = _snowCmAt(wx, wy);
+    return { n, ratio: _t1686Ratio(n), cm: d === null ? null : d * _t1686Ratio(n), cover: d === null ? null : _snowCoverOf(d * _t1686Ratio(n), 'sgrass'), foot: !!_t1686F(), st: Object.assign({}, _t1686.st), size: _t1686.n.size }; };
   function _snowSurfH(surf) {
     const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null;
     const h = S && S.h ? S.h[surf || S.ref] : undefined;
@@ -697,8 +747,8 @@
   /** 땅 칸 눈(굽기 안) — 깊이 판이면 세계 무늬 화소로, 아니면 T487/T1630 종전 다이아(`_gtDiamond`) 그대로. X0 · Y0 = 타일 원점(iso px). */
   function _gtSnowPaint(g, sx, sy, st, wx, wy, gm, X0, Y0) {
     if (!_snowHasCm()) { _gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(st, wx, wy), gm); return; }
-    if (st && st.road > 0) return;   // 길 — T487 그대로
-    const d = _snowCmAt(wx, wy), q = d > 0 ? Math.round(_snowCoverOf(d, 'sgrass') * T1648_Q) : 0;
+    if (st && st.road > 0 && !_t1686F()) return;   // 길 — 발길 장부가 없으면(끔 · 옛 서버) T487 그대로 · ★[T1686] 있으면 길도 땅이다(발길 0 = 옆 풀밭과 같은 깊이)
+    const d = _snowCmAt(wx, wy) * _t1686Ratio(_t1686NAt(wx, wy)), q = d > 0 ? Math.round(_snowCoverOf(d, 'sgrass') * T1648_Q) : 0;
     if (!(q > 0)) return;
     const lv = _t1648GroundLv(Math.min(T1648_Q, q)), P = T1648_P;
     const m = new DOMMatrix(); m.e = -(((X0 % P) + P) % P); m.f = -(((Y0 % P) + P) % P);
@@ -835,6 +885,7 @@
   //     그리기 0 · 화소 0 — 끔에서도 돈다(셈만 0 으로 넘긴다).
   function _t1630Frame() {
     _t1630ZoneTick();   // ★[T1630 ④] 존 값이 바뀐 존의 땅 타일만 버린다(그리기 0)
+    _t1686Tick();       // ★[T1686] 화면 안 몸 걸음 → 칸 발길 +1(서버 스냅 사이 · 끔 = 첫 줄에서 돌아간다)
     _t1630FireTick();   // ★[T1630 ③] 타는 불 목록 · 세기(그리기 0)
     _t1630St.budget = T1630_TWIN_PER_FRAME;
     _t1648.qf = {};   // ★[T1648 ④] 면마다 덮인 몫 눈금 — 프레임마다 새로
