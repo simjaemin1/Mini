@@ -29,7 +29,7 @@ const TBLJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'assets', 'tre
 const SRC = fs.readFileSync(path.join(ROOT, 'public', 'client', '40-r2-sprites.js'), 'utf8');
 const ZF = ['zone', 'js'].join('.');   // 존 소스를 글자로 읽을 뿐(띄우지 않는다) — 하네스 린트 ⑯ 이 "존을 띄운다"로 읽지 않게 이름을 쪼갠다
 const ZONE = fs.readFileSync(path.join(ROOT, 'server', ZF), 'utf8');
-const PACK = Trees.leafPack();
+const PACK = (typeof Trees.leafPack === 'function') ? Trees.leafPack() : { sp: { species: {} }, kb: {} };   // 옛 제품(leafPack 없음)에서도 단언 줄까지 가서 빨강이 서게
 
 let pass = 0, fail = 0;
 const say = (s) => console.log(s);
