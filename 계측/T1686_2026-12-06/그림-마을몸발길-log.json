@@ -1,0 +1,333 @@
+{
+ "LOG": [
+  {
+   "v1": "농촌1",
+   "spot": [
+    14032,
+    78312
+   ]
+  },
+  {
+   "name": "walk-morning",
+   "snow": 0.9939,
+   "snowCm": 7.2271,
+   "precip": 0.0646,
+   "cal": "4년 2월 7일 (겨울)",
+   "cover": {
+    "at": {
+     "zone": 0.9939,
+     "keep": 1,
+     "cover": 0.9939,
+     "cm": 7.2271
+    },
+    "surf": {
+     "plank": 1,
+     "yard": 1,
+     "thatch": 1,
+     "sgrass": 0.994,
+     "furrow": 0.895,
+     "rock": 0.746,
+     "tgrass": 0.521
+    },
+    "st": {
+     "Q": 64,
+     "P": 128,
+     "gl": 5,
+     "theta": 49,
+     "lv": 49,
+     "miss": 0,
+     "cull": 739659,
+     "drawn": 346537
+    }
+   },
+   "hidUI": 23,
+   "day": 1073,
+   "ph": 0.1,
+   "at": [
+    38608,
+    99184
+   ]
+  },
+  {
+   "npcN": "farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작",
+   "ph": 0.208,
+   "ents": 0,
+   "steps": 133
+  },
+  {
+   "npcN": "farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작",
+   "ph": 0.317,
+   "ents": 0,
+   "steps": 137
+  },
+  {
+   "npcN": "farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작",
+   "ph": 0.425,
+   "ents": 0,
+   "steps": 138
+  },
+  {
+   "npcN": "farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작",
+   "ph": 0.533,
+   "ents": 0,
+   "steps": 139
+  },
+  {
+   "npcN": "farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작 farmer:경작",
+   "ph": 0.642,
+   "ents": 0,
+   "steps": 139
+  },
+  {
+   "npcN": "farmer:취침",
+   "ph": 0.75,
+   "ents": 0,
+   "steps": 259
+  },
+  {
+   "walkedMin": 15.6,
+   "ph": 0.75
+  },
+  {
+   "name": "walk-evening",
+   "snow": 0.9939,
+   "snowCm": 7.2271,
+   "precip": 0.0646,
+   "cal": "4년 2월 7일 (겨울)",
+   "cover": {
+    "at": {
+     "zone": 0.9939,
+     "keep": 1,
+     "cover": 0.9939,
+     "cm": 7.2271
+    },
+    "surf": {
+     "plank": 1,
+     "yard": 1,
+     "thatch": 1,
+     "sgrass": 0.994,
+     "furrow": 0.895,
+     "rock": 0.746,
+     "tgrass": 0.521
+    },
+    "st": {
+     "Q": 64,
+     "P": 128,
+     "gl": 23,
+     "theta": 49,
+     "lv": 49,
+     "miss": 0,
+     "cull": 6794511,
+     "drawn": 2688925
+    }
+   },
+   "hidUI": 23,
+   "day": 1073,
+   "ph": 0.75,
+   "at": [
+    38608,
+    99184
+   ],
+   "light": "same as morning"
+  },
+  {
+   "zlog": [
+    "[hanbando] diag tick_avg=1.1ms tick_max=19ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=1.0ms tick_max=5ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.9ms tick_max=3ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.7ms tick_max=3ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.7ms tick_max=2ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.8ms tick_max=4ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.8ms tick_max=3ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=1.0ms tick_max=4ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.9ms tick_max=3ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.8ms tick_max=3ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.8ms tick_max=5ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0",
+    "[hanbando] diag tick_avg=0.9ms tick_max=3ms sendBuf=0KB | bld=729 res=2624 npc=24/act8 mob=299 claims=0"
+   ]
+  },
+  {
+   "ledger": {
+    "size": 396,
+    "top": [
+     [
+      3,
+      4,
+      125
+     ],
+     [
+      3,
+      5,
+      112
+     ],
+     [
+      0,
+      -1,
+      111
+     ],
+     [
+      -3,
+      3,
+      111
+     ],
+     [
+      3,
+      6,
+      107
+     ],
+     [
+      1,
+      1,
+      103
+     ],
+     [
+      3,
+      -6,
+      100
+     ],
+     [
+      -2,
+      2,
+      100
+     ],
+     [
+      0,
+      0,
+      94
+     ],
+     [
+      0,
+      -2,
+      89
+     ],
+     [
+      -1,
+      -1,
+      87
+     ],
+     [
+      3,
+      3,
+      84
+     ]
+    ]
+   }
+  },
+  {
+   "npcs": [
+    {
+     "pid": "p24",
+     "wx": 448689.6072490186,
+     "wy": 149384.3208688909,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p22",
+     "wx": 448724.5516533592,
+     "wy": 149001.51647634828,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p20",
+     "wx": 448533.6731421398,
+     "wy": 149203.63626805873,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p23",
+     "wx": 448678.5787291493,
+     "wy": 149436.4992852735,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p21",
+     "wx": 448749.07005178044,
+     "wy": 149175.71881427403,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p19",
+     "wx": 448718.4582058299,
+     "wy": 148921.5647667722,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p17",
+     "wx": 448682.0913384988,
+     "wy": 148982.4027510134,
+     "job": "farmer",
+     "act": "경작"
+    },
+    {
+     "pid": "p18",
+     "wx": 448650.91661531036,
+     "wy": 149447.82465671358,
+     "job": "farmer",
+     "act": "경작"
+    }
+   ],
+   "me": {
+    "x": 448592,
+    "y": 149168,
+    "at": 1093533.1000000015
+   }
+  },
+  {
+   "walk": {
+    "W": 2188,
+    "cells": 349,
+    "sum": 5753,
+    "top": [
+     125,
+     112,
+     111,
+     111,
+     107,
+     103,
+     100,
+     100,
+     94,
+     89
+    ],
+    "p50": 4,
+    "types": {
+     "wall": 82,
+     "floor": 127,
+     "vtile": 452,
+     "farmland": 65
+    },
+    "plaza": 111,
+    "homeFront": [],
+    "homes": 0,
+    "field": {
+     "mid": [
+      1205,
+      3099
+     ],
+     "n": 111
+    },
+    "ratio": {
+     "plaza": 0.271,
+     "home": 1,
+     "field": 0.271,
+     "top": 0.271
+    }
+   }
+  },
+  {
+   "errs": []
+  }
+ ],
+ "SP": {
+  "v1": [
+   14032,
+   78312
+  ]
+ }
+}

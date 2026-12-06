@@ -94,7 +94,7 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
     say({ name, snow: w && w.snow, snowCm: w && w.snowCm, precip: w && w.precip, cal: await page.evaluate(() => (document.getElementById('calBadge') || {}).textContent).catch(() => null), cover: cov, hidUI: hid, ...(meta || {}) });
     return buf;
   };
-  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field')) {
+  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('walk') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field')) {
     const S = await session(null, DAYN);
     await L.warp(S.page, SP.v1); await reveal(S.page, SP.v1); await sleep(2000);
     if (STEPS.includes('deep')) { await goDay(S.page, DAYN); await snap(S.page, 'deep-after', { day: DAYN }); }
@@ -104,6 +104,39 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
       await S.page.evaluate((c) => window.__sendPrimary({ type: '__e2e_snow', foot: c }), cells); await sleep(3000);
       say({ foot: await S.page.evaluate((c) => window.__snowFootAt ? window.__snowFootAt(c[0], c[1]) : null, [cx, cy]) });
       await snap(S.page, 'deep-foot', { day: DAYN });
+    }
+    if (STEPS.includes('walk')) {   // ★[T1686 덧붙임 3] 진짜 발길 — 세운 띠가 아니라 마을 몸이 걸어 쌓은 발길: 같은 날(1073) · 같은 자리(마을 한가운데) 아침 ↔ 저녁
+      const WA = (process.env.WALK_AT || '0,0').split(',').map(Number), ccx = V1.cx + WA[0], ccy = V1.cy + WA[1], C0 = [ccx * 32 + 16, ccy * 32 + 16], R = 70, PH0 = +(process.env.WALK_PH0 || 0.1), PH1 = +(process.env.WALK_PH1 || 0.75), MIN = +(process.env.WALK_MIN || 15.6);
+      await L.warp(S.page, C0); await reveal(S.page, C0); await sleep(1500); await goDay(S.page, DAYN, PH0);
+      const clr = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) clr.push([ccx + dx, ccy + dy, 0]);
+      const CAL = [ccx + 150, ccy + 3, 77];   // 너비 잼 칸(마을 밖 · 장부 열쇠 k = cy · W + cx 에서 W 를 푼다)
+      await S.page.evaluate((c) => window.__sendPrimary({ type: '__e2e_snow', foot: c }), clr.concat([CAL])); await sleep(12000);   // 아침 = 지운 장부(몸이 안 밟은 눈)
+      const ME = await S.page.evaluate(() => window.__getSrvAbs()), OFF = [ME.x - C0[0], ME.y - C0[1]];   // 절대 − 존 안 px(건물 · 몸 좌표는 절대)
+      await snap(S.page, 'walk-morning', { day: DAYN, ph: PH0, at: C0 });
+      const t0 = Date.now(), steps = 60;
+      for (let i = 1; i <= steps; i++) { fs.writeFileSync(PH, String(PH0 + (PH1 - PH0) * i / steps)); await sleep(MIN * 60000 / steps); if (i % 10 === 0) say({ npcN: await S.page.evaluate(() => (window.__getNpcs ? window.__getNpcs().map((q) => q.job + ':' + q.act).join(' ') : '')).catch(() => ''), ph: +(PH0 + (PH1 - PH0) * i / steps).toFixed(3), ents: await S.page.evaluate(() => (window.__entBoxes ? window.__entBoxes().length : -1)).catch(() => -2), steps: await S.page.evaluate(() => (window.__snowFootAt ? window.__snowFootAt(0, 0).size : -1)).catch(() => -2) }); }   // 위상을 하루 빠르기(하루 = 실제 24분)로 넘긴다 — 몸이 그 사이 제 하루를 걷는다
+      say({ walkedMin: +((Date.now() - t0) / 60000).toFixed(1), ph: PH1 });
+      fs.writeFileSync(PH, String(PH0)); await sleep(12000);   // 같은 빛(하늘은 다시 입장 전엔 안 바뀐다 · 깊이 같음)
+      await snap(S.page, 'walk-evening', { day: DAYN, ph: PH1, at: C0, light: 'same as morning' });
+      await sleep(33000);   // 장부 저장 한 번(30초)
+      const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(T + '/w.db', { readOnly: true });
+      const row = db.prepare("SELECT * FROM world_meta WHERE zone LIKE '%t1686-snowfoot'").get(); db.close();
+      const o = JSON.parse(row.data), m = new Map(); for (let i = 0; i + 1 < o.m.length; i += 2) m.set(o.m[i], o.m[i + 1]);
+      let W = null; for (const [k, n] of m) if (n === 77 && (k - CAL[0]) % CAL[1] === 0) W = (k - CAL[0]) / CAL[1];
+      const nAt = (x, y) => m.get(y * W + x) || 0, maxIn = (x, y, r) => { let b = 0; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) b = Math.max(b, nAt(x + dx, y + dy)); return b; };
+      const B = (await S.page.evaluate(() => (window.__getAllBuildings ? window.__getAllBuildings().map((b) => [b.type, b.wx, b.wy]) : []))).map((b) => [b[0], b[1] - OFF[0], b[2] - OFF[1]]);
+      const near = B.filter((b) => Math.hypot(b[1] - C0[0], b[2] - C0[1]) < R * 32);
+      const types = {}; for (const b of near) types[b[0]] = (types[b[0]] || 0) + 1;
+      const homes = near.filter((b) => /house|hut|home|dwell/.test(b[0])), farms = near.filter((b) => b[0] === 'farmland');
+      const homeN = homes.map((b) => maxIn((b[1] / 32) | 0, ((b[2] / 32) | 0) + 1, 1)).sort((a, b) => b - a);
+      let field = null; if (farms.length) { const f = farms.slice().sort((a, b) => Math.hypot(a[1] - C0[0], a[2] - C0[1]) - Math.hypot(b[1] - C0[0], b[2] - C0[1]))[0]; const mx = ((C0[0] + f[1]) / 64) | 0, my = ((C0[1] + f[2]) / 64) | 0; field = { mid: [mx, my], n: maxIn(mx, my, 1) }; }
+      const vill = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const n = nAt(ccx + dx, ccy + dy); if (n) vill.push(n); } vill.sort((a, b) => b - a);
+      const SF = require(path.join(ROOT, 'server', 'snow-foot'));
+      try { const lg = fs.readFileSync(T + '/zone.log', 'utf8').split('\n'); say({ zlog: lg.filter((l) => /npc|NPC|몸|body|bodies|LIFE|발길/.test(l)).slice(-12) }); } catch (e) { }
+      { const all = [...m.entries()].sort((a, b) => b[1] - a[1]); say({ ledger: { size: m.size, top: all.slice(0, 12).map(([k, n]) => [k % W - ccx, ((k / W) | 0) - ccy, n]) } }); }
+      say({ npcs: await S.page.evaluate(() => (window.__getNpcs ? window.__getNpcs() : null)).catch(() => null), me: await S.page.evaluate(() => (window.__getSrvAbs ? window.__getSrvAbs() : null)).catch(() => null) });
+      say({ walk: { W, cells: vill.length, sum: vill.reduce((a, b) => a + b, 0), top: vill.slice(0, 10), p50: vill[vill.length >> 1], types, plaza: maxIn(ccx, ccy, 3), homeFront: homeN.slice(0, 8), homes: homes.length, field,
+        ratio: { plaza: +SF.depthRatio(maxIn(ccx, ccy, 3)).toFixed(3), home: +SF.depthRatio(homeN[0] || 0).toFixed(3), field: field ? +SF.depthRatio(field.n).toFixed(3) : null, top: +SF.depthRatio(vill[0] || 0).toFixed(3) } } });
     }
     if (STEPS.includes('melt')) for (const d of [1037, 1038, 1039, 1040]) { await goDay(S.page, d); await snap(S.page, 'melt-' + d, { day: d }); }
     if (STEPS.includes('shallow')) { await goDay(S.page, 1019); await snap(S.page, 'shallow-1019', { day: 1019 }); }
