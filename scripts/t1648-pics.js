@@ -94,10 +94,17 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
     say({ name, snow: w && w.snow, snowCm: w && w.snowCm, precip: w && w.precip, cal: await page.evaluate(() => (document.getElementById('calBadge') || {}).textContent).catch(() => null), cover: cov, hidUI: hid, ...(meta || {}) });
     return buf;
   };
-  if (STEPS.includes('deep') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field')) {
+  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field')) {
     const S = await session(null, DAYN);
     await L.warp(S.page, SP.v1); await reveal(S.page, SP.v1); await sleep(2000);
     if (STEPS.includes('deep')) { await goDay(S.page, DAYN); await snap(S.page, 'deep-after', { day: DAYN }); }
+    if (STEPS.includes('deepfoot')) {   // ★[T1686] 같은 날 · 자리 둘레 ±40칸에 발길 1 ~ 100(시험 문 · t1648-frames FOOT=1 과 같은 무늬) — 발길이 흰빛을 얼마나 벗기나
+      await goDay(S.page, DAYN); const cx = Math.floor(SP.v1[0] / 32), cy = Math.floor(SP.v1[1] / 32), cells = [];
+      for (let dy = -40; dy <= 40; dy++) for (let dx = -40; dx <= 40; dx++) cells.push([cx + dx, cy + dy, 1 + (((dx + 40) * 37 + (dy + 40) * 11) % 100)]);
+      await S.page.evaluate((c) => window.__sendPrimary({ type: '__e2e_snow', foot: c }), cells); await sleep(3000);
+      say({ foot: await S.page.evaluate((c) => window.__snowFootAt ? window.__snowFootAt(c[0], c[1]) : null, [cx, cy]) });
+      await snap(S.page, 'deep-foot', { day: DAYN });
+    }
     if (STEPS.includes('melt')) for (const d of [1037, 1038, 1039, 1040]) { await goDay(S.page, d); await snap(S.page, 'melt-' + d, { day: d }); }
     if (STEPS.includes('shallow')) { await goDay(S.page, 1019); await snap(S.page, 'shallow-1019', { day: 1019 }); }
     if (STEPS.includes('night')) {   // 눈보라 밤 — 눈이 쌓인 날 밤(위상 .85) · 0.5초 사이 두 장(번쩍임 = 두 장 차)

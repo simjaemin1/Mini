@@ -16,7 +16,7 @@
 process.env.WEATHER_SEED = '1020';
 const path = require('path'), fs = require('fs'), { spawn, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, '계측', 'T1648_2026-12-05'); const RAW = path.join(OUT, '프레임-raw'); fs.mkdirSync(RAW, { recursive: true });
+const OUT = process.env.FR_OUT ? path.resolve(process.env.FR_OUT) : path.join(ROOT, '계측', 'T1648_2026-12-05'); const RAW = path.join(OUT, '프레임-raw'); fs.mkdirSync(RAW, { recursive: true });   // ★[T1686] FR_OUT = 다른 카드의 계측 폴더
 const CMD = process.argv[2], MODE = process.argv[3], PASS = process.argv[4] || '1';
 if (['scout', 'frames', 'split', 'area', 'area2', 'bake', 'seam'].includes(CMD)) require('./lib-port').hold(3010, 3020, 3021);
 const L = require('./t1629-lib'); const { FX, sleep } = L;
@@ -120,6 +120,12 @@ async function toScene(pg, S, spot) {
   if (!(c1.ok && c2.ok)) console.log('★시계 못 얼림');
   await pg.evaluate((pr) => { if (window.__terrain19) window.__terrain19.windOff = true; if (pr != null && typeof window.__rainForce === 'function') window.__rainForce({ precip: pr }); if (window.__snowSkipLayers !== undefined) {} return true; }, process.env.PRECIP != null ? +process.env.PRECIP : null);   // ★[T1648] PRECIP=0 이면 내리는 비 · 눈 알갱이를 걷는다(판 둘 같게 — 눈 층 몫만 재려고)
   await pg.evaluate(INSTALL); await tele(pg, spot[0], spot[1]); await sleep(1500); await reveal(pg, spot);
+  if (process.env.FOOT === '1') {   // ★[T1686] 눈 발길 상자가 실린 판 — 자리 둘레 ±40칸에 발길 1 ~ 100 을 세운다(시험 문 · 켬만 · 끔 판엔 문이 없다)
+    const cx = Math.floor(spot[0] / 32), cy = Math.floor(spot[1] / 32), cells = [];
+    for (let dy = -40; dy <= 40; dy++) for (let dx = -40; dx <= 40; dx++) cells.push([cx + dx, cy + dy, 1 + (((dx + 40) * 37 + (dy + 40) * 11) % 100)]);
+    await pg.evaluate((c) => { window.__sendPrimary({ type: '__e2e_snow', foot: c }); return true; }, cells); await sleep(3000);
+    console.log('발길 상자', JSON.stringify(await pg.evaluate((c) => window.__snowFootAt ? window.__snowFootAt(c[0], c[1]) : null, [cx, cy])));
+  }
   await sleep(+process.env.SETTLE || 6000);
 }
 function loadSpot() { const f = path.join(SRV, 'spot.json'); if (!fs.existsSync(f)) throw new Error('spot.json 없음 — 먼저 scout'); return JSON.parse(fs.readFileSync(f, 'utf8')); }
