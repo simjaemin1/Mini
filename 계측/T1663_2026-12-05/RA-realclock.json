@@ -1,0 +1,58 @@
+{
+ "seed": "1020",
+ "days": 45,
+ "over33": 219,
+ "over100": 5,
+ "maxMs": 147.5,
+ "maxDay": 1,
+ "eventsTop": 1,
+ "tops": {
+  "wx": 4,
+  "events": 1
+ },
+ "topMx": {
+  "events": 147.5,
+  "wx": 143.6
+ },
+ "gameTickSumMs": 211347,
+ "gameTickSumMsPerDay": 4697,
+ "childCpuSecTotal": 410.7,
+ "childCpuSecPerDay": 9.1,
+ "longest": [
+  {
+   "d": 1,
+   "ms": 147.5,
+   "top": "events",
+   "topMs": 146.3,
+   "fx": "Z.dayShelter(_shelterBackfill) (zone.js:7401) 140.8 ms · 조각 events"
+  },
+  {
+   "d": 22,
+   "ms": 143.6,
+   "top": "wx",
+   "topMs": 140.7,
+   "fx": "V._t1063DayBnd (villages.js:3785) 140.4 ms · 조각 wx"
+  },
+  {
+   "d": 24,
+   "ms": 122.6,
+   "top": "wx",
+   "topMs": 111.5,
+   "fx": "V._t1063DayBnd (villages.js:3785) 111.3 ms · 조각 wx"
+  },
+  {
+   "d": 21,
+   "ms": 119.9,
+   "top": "wx",
+   "topMs": 104.7,
+   "fx": "V._t1063DayBnd (villages.js:3785) 104.5 ms · 조각 wx"
+  },
+  {
+   "d": 23,
+   "ms": 108.6,
+   "top": "wx",
+   "topMs": 106,
+   "fx": "V._t1063DayBnd (villages.js:3785) 105.7 ms · 조각 wx"
+  }
+ ]
+}

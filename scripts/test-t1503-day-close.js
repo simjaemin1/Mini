@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 16
+// @bait 18
 // === scripts/test-t1503-day-close.js — 첫 하루 마감이 거리표를 통째로 다시 세지 않는다 · 평소 마감도 틱 몫 안으로 (T1503) =============
 //
 // ★이 하네스가 지키는 계약(카드 지시_T1503 "정해진 것" · 손잡이 둘 다 끔 기본):
@@ -100,22 +100,37 @@ const mk=()=>{ const J=[]; for(let i=0;i<7;i++) J.push({n:'econ',s:'s'+i,f:()=>{
 const day=()=>{ const C={now:T,t0:T,stg:{},chunks:0,maxChunk:0,maxChunkAt:'',order:[],vils:[],t731mini:true}; Q.setup({tickCtx:C,tickJobs:mk()}); const fr=[]; let g=0;
   while(Q.setup({}).tickJobs && g++<200){ TB.begin(16); const a=T; Q.drain(T); fr.push(T-a); TB.end(); T+=33; } return fr; };
 const d1=day(), d2=day();
-// 다음 날이 왔는데 남았다 — 그 틱에 다 닫는다(센다)
+// 다음 날이 왔는데 남았다 — ★[T1663] 몰아 닫지 않고 틱 몫대로 이어 닫는다(센다 · 마감 하나에 한 번) · 다음 날이 둘 지나도(이틀 밀림) 다 닫힌다
 Q.setup({tickCtx:{now:T,t0:T,stg:{},chunks:0,maxChunk:0,maxChunkAt:'',order:[],vils:[],t731mini:true},tickJobs:mk(),epoch:T-5000,dayMs:1000,lastGameDay:0});
 TB.begin(16); const a=T; const forced=Q.due(T); const fd=T-a; TB.end(); const left=(Q.setup({}).tickJobs||[]).length;
+const carry=[fd]; let cg=0; while(Q.setup({}).tickJobs && cg++<200){ T+=33; TB.begin(16); const b=T; const f2=Q.due(T); carry.push(f2?T-b:-1); TB.end(); }
+const leftEnd=(Q.setup({}).tickJobs||[]).length;
 // 몸 결정 얼림 — 닫는 동안 npcLifeTick 이 몸을 안 만진다(손댄 칸 셈)
 const touched=[]; const npc=new Proxy({simVillageId:1},{get(t,k){touched.push(String(k)); return t[k];},set(t,k,v){touched.push('set:'+String(k)); t[k]=v; return true;}});
 Q.setup({tickJobs:[{n:'x',f:()=>{}}],byDbId:new Map()}); let fz=null; try { fz=V.npcLifeTick(npc,T); } catch(e) { fz='err'; } const tClose=touched.length;
 touched.length=0; Q.setup({tickJobs:null}); try { V.npcLifeTick(npc,T); } catch(e) {} const tOpen=touched.length;
-process.stdout.write(JSON.stringify({d1,d2,forced,fd,left,fz,tClose,tOpen,st:Q.st(),T698:Q.T698}));`;
+process.stdout.write(JSON.stringify({d1,d2,forced,fd,left,carry,leftEnd,fz,tClose,tOpen,st:Q.st(),T698:Q.T698}));`;
 // T731 창 꼬리 — 마을을 다 냈는데(`list` 빔) 꼬리 마감이 남았다 · 동쪽 끝 마을이 다음 날로 넘으면 그 틱에 다 닫는다
 const TJS = WORLD + `
 let T=1e12; Date.now=()=>T;
 for (const v of Q.setup({}).villages) v._lonMid=0;
 const J=[]; for(let i=0;i<5;i++) J.push({n:'econ',s:'t'+i,f:()=>{T+=10;}});
 Q.setup({epoch:T-5500,dayMs:1000,_t731:{D:5,list:[]},tickCtx:{now:T,t0:T,stg:{},chunks:0,maxChunk:0,maxChunkAt:'',order:[],vils:[],t731mini:true},tickJobs:J});
-const a1=Q.due(T), n1=(Q.setup({}).tickJobs||[]).length; T+=600; const a2=Q.due(T), n2=(Q.setup({}).tickJobs||[]).length;
-process.stdout.write(JSON.stringify({a1,n1,a2,n2,f:Q.st().s.forced}));`;
+const TB=require(${JSON.stringify(path.join(ROOT, 'server', 'tick-budget.js'))});
+const a1=Q.due(T), n1=(Q.setup({}).tickJobs||[]).length; T+=600; TB.begin(16); const t0=T; const a2=Q.due(T), n2=(Q.setup({}).tickJobs||[]).length, m2=T-t0; TB.end();
+let g=0; while(Q.setup({}).tickJobs && g++<50){ T+=33; TB.begin(16); Q.due(T); TB.end(); }
+process.stdout.write(JSON.stringify({a1,n1,a2,n2,m2,nEnd:(Q.setup({}).tickJobs||[]).length,f:Q.st().s.forced}));`;
+// ★[T1663] 밀린 날은 건너뛰지 않는다 — 마감이 밀린 동안 시계가 이틀 넘게 갔다: 켬 = 다음 날부터 하나씩(빚) · 끔 = 종전처럼 지금 날로 건너뜀
+//   `_dayEdge`(onGameTick 의 하루 경계 자리 그대로)를 부른다. 새 날 조각을 세우는 `_openDayJobs` 는 작은 세계에서 던질 수 있다 — 연 날(`lastGameDay` · `_t731.D`)은 그 앞에서 정해지므로 날만 본다.
+const OJS = WORLD + `
+let T=1e12; Date.now=()=>T; const TB=require(${JSON.stringify(path.join(ROOT, 'server', 'tick-budget.js'))});
+for (const v of Q.setup({}).villages) v._lonMid=0;
+const T731=process.env.T731_LOCAL_MIDNIGHT!=='0';
+Q.setup({byEcon:Q.setup({}).byEcon||new Map(),epoch:T-1000*0.5,dayMs:1000,lastGameDay:0,t731Day:0,_t731:null,tickCtx:{now:T,t0:T,stg:{},chunks:0,maxChunk:0,maxChunkAt:'',order:[],vils:[],t731mini:false},tickJobs:[{n:'econ',f:()=>{T+=5;}},{n:'life',f:()=>{T+=5;}}]});
+T+=3200;   // 마감이 밀린 동안 시계가 날 3 으로 갔다(이틀 넘게 밀림)
+let g=0; while(Q.setup({}).tickJobs && g++<50){ TB.begin(16); Q.edge(T); TB.end(); T+=33; }
+const opened=[], errs=[]; for(let i=0;i<6;i++){ const S=Q.setup({}); S.tickJobs=null; S.tickCtx=null; if(T731&&S._t731){ S.t731Day=S._t731.D; S._t731=null; } TB.begin(16); try{ Q.edge(T); }catch(e){ if(errs.length<2) errs.push(String(e.message).slice(0,120)); } TB.end(); const S2=Q.setup({}); opened.push(T731?(S2._t731?S2._t731.D:null):S2.lastGameDay); }
+process.stdout.write(JSON.stringify({opened,errs,t731Day:Q.setup({}).t731Day,owe:!!Q.setup({})._t1503Owe}));`;
 const mx = (a) => (a && a.length ? Math.max(...a) : null);
 
 console.log('\n=== 첫 하루 마감 · 거리표 · 틱 몫 (T1503) ===');
@@ -150,12 +165,19 @@ for (const r of [Coff, Con]) if (r.err) console.log('  ' + r.err);
 {
   ok(Con.d1 && Con.d1.length >= 4 && Con.d2.length >= 4, '② 켬 — 한 틱에 다 닫지 않는다(틱 여럿)', `${Con.d1 && Con.d1.length} · ${Con.d2 && Con.d2.length}틱`);
   ok(Con.d2 && mx(Con.d2) <= 40 && mx(Coff.d2) > 40, '② 켬 둘째 날 — 지난번 40ms 조각은 남은 몫이 모자라면 다음 틱 머리로(가장 긴 틱 = 그 조각 하나) · 끔은 몫 + 조각', `켬 ${mx(Con.d2)} · 끔 ${mx(Coff.d2)} ms`);
-  ok(Con.forced === true && Con.left === 0 && Con.fd >= 90 && Con.st.s.forced === 1, '② 다음 날이 왔는데 남았다 — 그 틱에 다 닫고 센다(forced 1 · 남은 조각 0)', `forced ${Con.st && Con.st.s.forced} · ${Con.fd}ms`);
+  ok(Con.forced === true && Con.left > 0 && Con.carry && Math.max(...Con.carry) <= 40 && Con.carry.length >= 3 && Con.leftEnd === 0 && Con.st.s.forced === 1, '② [T1663] 다음 날이 왔는데 남았다 — 몰아 닫지 않는다: 한 틱 몫 ≤ 16 + 큰 조각 하나(40) · 틱 여럿에 이어 닫아 다 닫힌다(센다 = 마감 하나에 1)', `틱 ${Con.carry && Con.carry.join(',')} ms · forced ${Con.st && Con.st.s.forced}`);
 }
 {
   const t = kid(Object.assign({ T731_LOCAL_MIDNIGHT: '' }, ON2), TJS), t0 = kid({ T731_LOCAL_MIDNIGHT: '' }, TJS);
   if (t.err) console.log('  ' + t.err);
-  ok(t.a1 === false && t.n1 === 5 && t.a2 === true && t.n2 === 0 && t.f === 1 && t0.a2 === false && t0.n2 === 5, '② T731 창 꼬리 — 마을을 다 낸 뒤 동쪽 끝 마을이 다음 날로 넘으면 남은 꼬리를 그 틱에 다 닫는다(넘기 전 0 · 끔 0)', JSON.stringify({ on: t, off: t0 }));
+  ok(t.a1 === false && t.n1 === 5 && t.a2 === true && t.n2 > 0 && t.m2 <= 20 && t.nEnd === 0 && t.f === 1 && t0.a2 === false && t0.n2 === 5, '② [T1663] T731 창 꼬리 — 마을을 다 낸 뒤 동쪽 끝 마을이 다음 날로 넘으면 센다 · 그 틱엔 몫만큼(≤ 16 + 조각 하나) · 이어 닫아 다 닫힌다(넘기 전 0 · 끔 0)', JSON.stringify({ on: t, off: t0 }));
+}
+{
+  const o731 = kid(Object.assign({ T731_LOCAL_MIDNIGHT: '' }, ON2), OJS), f731 = kid({ T731_LOCAL_MIDNIGHT: '' }, OJS), o0 = kid(Object.assign({ T731_LOCAL_MIDNIGHT: '0' }, ON2), OJS), f0 = kid({ T731_LOCAL_MIDNIGHT: '0' }, OJS);
+  for (const r of [o731, f731, o0, f0]) if (r.err) console.log('  ' + r.err);
+  const seq = (r) => (r.opened || []).filter((x) => x != null);
+  ok(JSON.stringify(seq(o731).slice(0, 3)) === '[1,2,3]' && JSON.stringify(seq(o0).slice(0, 3)) === '[1,2,3]' && !o731.owe && !o0.owe, '⑦ [T1663] 마감이 밀려 시계가 이틀 넘게 갔다 — 켬 = 다음 날부터 하나씩 연다(1 · 2 · 3 · 건너뛴 날 0 · 다 따라잡으면 빚 0) · T731 창 · 종전 경계 둘 다', JSON.stringify({ t731: o731.opened, lon0: o0.opened, e: o731.errs || o731.err }));
+  ok(seq(f731)[0] === 3 && seq(f0)[0] === 3, '⑦ 끔 = 종전처럼 지금 날(3)로 건너뛴다(따라잡기 0 — 종전 글자)', JSON.stringify({ t731: f731.opened, lon0: f0.opened }));
 }
 console.log('\n③ 닫는 동안 몸 결정 얼림 — 닫기 시작한 순간의 값');
 ok(Con.T698 === true && Con.fz === true && Con.tClose === 0 && Con.tOpen > 0, '③ 켬 — 마감 중 npcLifeTick 이 몸을 안 만진다(손댄 칸 0) · 마감 밖은 만진다', `마감 중 ${Con.tClose} · 밖 ${Con.tOpen}`);
@@ -225,16 +247,24 @@ const bait = (env, js, a, b) => kid(env, js, { a, b });
   ok(r.baitN == null && !r.err && r.tClose > 0, '미끼 ㉢ 바꾼 자리 = 나눠 닫되 몸 결정은 안 얼리는 사본 → 닫는 도중 바뀐 값을 읽는다(③ 빨강)', `마감 중 손댄 칸 ${r.tClose}`);
 }
 {
-  const r = bait(ON2, CJS, '_B = (T1503_CLOSE_SLICE && state._t1503Force) ? Infinity', '_B = (T1503_CLOSE_SLICE) ? Infinity');
+  const r = bait(ON2, CJS, '_B = TB.left(TICK_SLICE_MS);   // ★[T687]', '_B = (T1503_CLOSE_SLICE) ? Infinity : TB.left(TICK_SLICE_MS);   // ★[T687]');
   ok(r.baitN == null && !r.err && r.d1 && r.d1.length === 1, '미끼 ㉣ 바꾼 자리 = 몫을 안 보는 사본 → 한 틱에 다 닫는다(② 빨강)', `${r.d1 && r.d1.length}틱 · ${mx(r.d1)}ms`);
 }
 {
-  const r = bait(ON2, CJS, " && !(T1503_CLOSE_SLICE && _B !== Infinity && _t1503Late(J[0], _B - (Date.now() - f0))));", ');');
+  const r = bait(ON2, CJS, " && !(T1503_CLOSE_SLICE && _t1503Late(J[0], _B - (Date.now() - f0))));", ');');
   ok(r.baitN == null && !r.err && mx(r.d2) > 40, '미끼 ㉤ 바꾼 자리 = 지난번 CPU 를 안 보는 사본 → 큰 조각이 몫 끝에서 시작해 틱이 몫 + 조각(② 빨강)', `${mx(r.d2)}ms`);
 }
 {
   const r = bait({}, CJS, "const T1503_CLOSE_SLICE = process.env.T1503_CLOSE_SLICE === '1';", "const T1503_CLOSE_SLICE = process.env.T1503_CLOSE_SLICE !== '0';");
   ok(r.baitN == null && !r.err && (r.T698 !== false || r.tClose === 0 || r.forced !== false), '미끼 ㉥ 바꾼 자리 = 끔 기본이 켜진 사본(한 글자) → 끔이 main 과 다르다(④ 빨강)', JSON.stringify({ T698: r.T698, forced: r.forced }));
+}
+{
+  const r = bait(ON2, CJS, '_B = TB.left(TICK_SLICE_MS);   // ★[T687]', '_B = (T1503_CLOSE_SLICE && state._t1503Owe) ? Infinity : TB.left(TICK_SLICE_MS);   // ★[T687]');
+  ok(r.baitN == null && !r.err && r.carry && Math.max(...r.carry) > 40, '미끼 ㉩ [T1663] 바꾼 자리 = 다음 날이 오면 몫 ∞ 로 다 닫는 사본(종전 T1503 ⓓ) → 한 틱에 남은 마감 전부(② 빨강)', `틱 ${r.carry && r.carry.join(',')} ms`);
+}
+{
+  const r = bait(Object.assign({ T731_LOCAL_MIDNIGHT: '' }, ON2), OJS, '? state.t731Day + 1 : Math.max(state.t731Day + 1, _b);', '? Math.max(state.t731Day + 1, _b) : Math.max(state.t731Day + 1, _b);');
+  ok(r.baitN == null && !r.err && (r.opened || []).filter((x) => x != null)[0] === 3, '미끼 ㉪ [T1663] 바꾼 자리 = 밀린 날을 건너뛰는 사본(빚을 안 보는 T731 창) → 날 1 · 2 를 건너뛴다(⑦ 빨강)', JSON.stringify(r.opened));
 }
 {
   const r = bait({}, DJS('water', false, true), '  const _k1503 = T1503_DIST_KEEP ? _t1503Rejudge(D) : null;', '  const _k1503 = _t1503Rejudge(D);');

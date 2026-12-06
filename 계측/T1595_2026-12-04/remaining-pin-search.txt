@@ -1,0 +1,8 @@
+scripts/test-moment-lot.js:800:    && /function _gl\(\) \{ if \(!_T748_ON\) return null;/.test(BS)
+scripts/test-t1166-npc-lot-persist.js:12://   ⓪ 정적 — 손잡이 한 줄(`!== '0'`) · 몸 줄 `npcDump` · 되살림 `npcLoad` · zone 이 `Lots.setClock` 바로 다음 줄에서 `lotsClockSet` · `_t732Boot` 도 비움
+scripts/test-t1166-npc-lot-persist.js:110:    && /const lt = _L \? _L\.npcDump\(b, !!checkpoint\) : null; if \(lt\) \{ o\._lots = lt;/.test(Vs) && /_t1166LotLoad\(b, S\._lots, false\)/.test(Vs)
+scripts/test-t1166-npc-lot-persist.js:111:    && /_t732BootWait = false;\n  _t1166Flush\(\);/.test(Vs) && /function npcDump\(p, look\)/.test(Ls) && /function npcLoad\(p, saved\)/.test(Ls),
+scripts/test-t1166-npc-lot-persist.js:112:    "⓪ 손잡이 한 줄(`!== '0'`) · 몸 줄 `npcDump` · 되살림 `npcLoad` · `_t732Boot` 도 비움");
+scripts/test-t1133-bag-persist.js:12://   ⓪ 정적 — 손잡이 한 줄(`!== '0'`) · 몸 줄에 `G.bagDump` · 되살림에 `G.bagLoad` · 저장 꼴은 `_rd` 하나(곳간 장부 · 갱 비축 · 몸 짐)
+scripts/test-t1133-bag-persist.js:113:    && /const bg = _G\.bagDump\(b, !!checkpoint\); if \(bg\) \{ o\._bag = bg;/.test(Vs) && /_t1133BagLoad\(b, S\._bag, S\._packOf, false\)/.test(Vs) && /const n = G\.bagLoad\(b, bag\);/.test(Vs)   /* ★[T1166] 거는 글자가 함수 하나로(시계 전이면 미룸) */
+scripts/test-t1133-bag-persist.js:116:    "⓪ 손잡이 한 줄(`!== '0'`) · 몸 줄에 `bagDump` · 되살림에 `bagLoad` · 저장 꼴 `_rd` 하나(곳간 · 갱 · 몸 짐 — 사본 0)");

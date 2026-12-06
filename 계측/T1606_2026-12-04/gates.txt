@@ -1,0 +1,37 @@
+## test-t1560-clear-smooth
+PASS 1 off (undefined) — _t1606Gain never called · old gate result
+PASS 1 off (0) — _t1606Gain never called · old gate result
+PASS 1 off () — _t1606Gain never called · old gate result
+PASS 2 glut — food >= npcs x 120: gFood 0 · no clearing · falls continuously · 120 = old gate = lab
+PASS 3 no hands — farm cells >= farmers x 16: gHand 0 · no clearing · falls continuously
+PASS 4 starving — granary 0: gFood 1 · clears as T1560 alone
+PASS 미끼 glutStep — 바꾼 자리 1곳: food gate stays a step (gFood 1 below glut) -> check 2 red
+PASS 미끼 handIgnored — 바꾼 자리 1곳: gHand forced 1 -> check 3 red
+PASS 8 FAIL 0
+
+## test-t1560-clear-when (existing, unchanged)
+PASS 미끼 ignoreField — 바꾼 자리 1곳: clearing ignores v_f -> check 2 red
+PASS 미끼 consultsOff — 바꾼 자리 1곳: knob off still asks -> check 1 red
+PASS 8 FAIL 0
+
+## test-harness-lint
+
+=== 102건 중 PASS 102 · FAIL 0 ===
+
+133:⑲ 박힌 날짜 0 · 새 하네스 미끼 표지 `@bait <n>` [T1356]
+134:  ✓ ⑲ [전제] 하네스를 다 읽었고(AST 못 읽은 파일 0) 옛 목록이 있다(0 이면 아래가 자명 통과다)  하네스 634 · 옛 목록 493 · 박힌 날짜 12줄 · 표지 `@bait` 181
+135:  ✓ ★★⑲a 하네스 코드에 박힌 날짜 · 연도 0 — 있으면 머리 표지 `// @date-ok <까닭>`(주입 고정 시각 · 로그 픽스처)  표지 없는 파일 0 (12줄은 표지 단 파일)
+136:  ✓ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  표지 181개 수 맞음 · 옛 목록 밖 새 @regress 0 빠짐
+137:  ✓ ★⑲c 옛 목록(`harness-bait-old.txt`)은 늘지 않는다 — 새 하네스를 거기 넣으면 ⑲b 를 피한다  493 ≤ 493
+
+## pm-old-code-red origin/main (name form)
+# 옛 코드 빨강 — 하네스 = d1b86a55b · 제품(server sim public lab) = 3a7f247e6 · 시한 600초
+빨강 ○ | test-t1560-clear-smooth.js | RC=1 · ✓ 1 · ✗ 8 | FAIL 1 off (undefined) — _t1606Gain never called · old gate result: /tmp/ocr.HDeLIJ/w/scripts/test-t1560-clear-smooth.js:66
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
+
+## pm-old-code-red origin/main (path form)
+# 옛 코드 빨강 — 하네스 = d1b86a55b · 제품(server sim public lab) = 3a7f247e6 · 시한 600초
+빨강(크래시) △ | scripts/test-t1560-clear-smooth.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '/tmp/ocr.ToG7OX/w/scripts/scripts/test-t1560-clear-smooth.js'
+# 합: 빨강 0 · 크래시 1 · 초록 0 · 모름 0 · 제품 무관 0
+
+# touched-harness (origin/main 기준): 돌릴 27 · 통과 27 · 실패 0 (touched.txt)

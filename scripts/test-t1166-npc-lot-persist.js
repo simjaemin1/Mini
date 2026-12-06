@@ -107,7 +107,7 @@ console.log('\n=== NPC 몸 손의 로트 곁 장부를 몸 영속에 — T1166_N
   const zl = Zs.split('\n');
   const iInit = zl.findIndex((l) => /^SimVillages\.init\(/.test(l)), iClk = zl.findIndex((l) => /^if \(T732_MOMENT\) Lots\.setClock\(/.test(l));
   ok(/const T1166_LOT = process\.env\.T1166_NPC_LOT_PERSIST !== '0';/.test(Vs) && (Vs.match(/process\.env\.T1166_NPC_LOT_PERSIST/g) || []).length === 1
-    && /const lt = _L \? _L\.npcDump\(b\) : null; if \(lt\) \{ o\._lots = lt;/.test(Vs) && /_t1166LotLoad\(b, S\._lots, false\)/.test(Vs)
+    && /const lt = _L \? _L\.npcDump\(b, !!checkpoint\) : null; if \(lt\) \{ o\._lots = lt;/.test(Vs) && /_t1166LotLoad\(b, S\._lots, false\)/.test(Vs)
     && /_t732BootWait = false;\n  _t1166Flush\(\);/.test(Vs) && /function npcDump\(p, look\)/.test(Ls) && /function npcLoad\(p, saved\)/.test(Ls),
     "⓪ 손잡이 한 줄(`!== '0'`) · 몸 줄 `npcDump` · 되살림 `npcLoad` · `_t732Boot` 도 비움");
   ok(iInit >= 0 && iClk > iInit && /SimVillages\.lotsClockSet\(\)/.test(zl[iClk + 1] || ''),

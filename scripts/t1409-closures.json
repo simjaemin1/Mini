@@ -1529,8 +1529,17 @@
             "kind": "function",
             "name": "_muStepFollow"
           },
-          "hash": "b3db84739abdb525cc3891d21662b04803352972be6af1079efd41247b57d143",
-          "line": 252
+          "hash": "f2626baaa8cefbb6b4d6498b5d62613fb2a4fcdf7e44519583c3867e86304726",
+          "line": 257
+        }
+      ],
+      "reviews": [
+        {
+          "card": "T1531",
+          "evidence": "계측/T1531_2026-11-30/r33-same-input-review.json",
+          "change": "Only explicitly marked target callbacks receive unit identity as third argument; existing callbacks keep two arguments. All original geometry and original R33 allow/reason/D5 referrals remain unchanged.",
+          "previousHash": "b3db84739abdb525cc3891d21662b04803352972be6af1079efd41247b57d143",
+          "newHash": "f2626baaa8cefbb6b4d6498b5d62613fb2a4fcdf7e44519583c3867e86304726"
         }
       ]
     },
@@ -1583,8 +1592,17 @@
             "kind": "function",
             "name": "stepFight"
           },
-          "hash": "bceeba3a0ddf3e4bcd65fe9e76c6ad1808955f7f160728bdc1b0150d3ffafb52",
-          "line": 452
+          "hash": "480ec069a0de1ef602e6bb7013ea07a32b356bab98161dba226583caa1effd2d",
+          "line": 463
+        }
+      ],
+      "reviews": [
+        {
+          "card": "T1561",
+          "evidence": "계측/T1561_2026-12-03/r34-same-input-review.json",
+          "change": "Optional literal-1 visible-target check before temporary ranged control release. OFF matches main bytes; time budget, fixed dt, rout settlement, standoff and original R34 refer/reason remain unchanged.",
+          "previousHash": "bceeba3a0ddf3e4bcd65fe9e76c6ad1808955f7f160728bdc1b0150d3ffafb52",
+          "newHash": "480ec069a0de1ef602e6bb7013ea07a32b356bab98161dba226583caa1effd2d"
         }
       ]
     }

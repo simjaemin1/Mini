@@ -1,0 +1,18 @@
+{
+  "sourceHead": "e41337607eca7e8dd423023f17f53f0e79a1a710",
+  "ciRun": 46999499939,
+  "ciUrl": "https://github.com/simjaemin1/Mini/actions/runs/46999499939",
+  "sourceTrees": {
+    "server": "23af1636329c5aaa503f6a7cb8265771c34ebfc4",
+    "sim": "2285fba2fc96c02f2fedf4ca0e72c409656166a9",
+    "public": "79b553726ad09ce94a4ae3e5710d0e9ae1b713a9",
+    "scripts": "00ed3a432a33d24e67fa02a818a83fb2879f659f",
+    ".github": "26c4a5d7304b9e6157a5f5c2904b2ca5993eaf7a"
+  },
+  "measuredAtCardOpenUtc": "2026-12-02T23:36:00Z",
+  "flagsDefaultOff": [
+    "T1531_HOLD_FAST",
+    "T1561_FORM_WAIT"
+  ],
+  "testsSourceMatches": true
+}

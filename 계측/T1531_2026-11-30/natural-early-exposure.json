@@ -1,0 +1,99 @@
+{
+  "first": {
+    "day": 0,
+    "fp": "c1ce812feedff32a8c4d1f0202874034622dda34e5bdbcb7b6a6f67717c1f046",
+    "parts": {
+      "world": "7d06a8f6a552bced74e66e8df64247da7a08eb0a60f2ead0220bf42703c156fd",
+      "econ": "dcad82c73fe746928de5b0261ae2c9811d4cd8adc238649048aae3405496dde7",
+      "completeHost": null,
+      "identity": "3430e6fbb7b2f282f968a149712567dcca84610f7d756764fcd8a85543cbbafa"
+    },
+    "actors": 51,
+    "npcs": 51,
+    "rng": {
+      "seed": 2250449369,
+      "npc": 829,
+      "vil": 103,
+      "s0": 42
+    },
+    "next": 52,
+    "warCount": 0,
+    "ctx": 0,
+    "cpuSeconds": 111.656349,
+    "wallSeconds": 107.98780451000039,
+    "rss": 535945216,
+    "heap": 202858240
+  },
+  "current": {
+    "day": 444,
+    "fp": "714331d05ce60fe9805a24b4afe8e37cdad831785ea2814049a3fb29e9632062",
+    "parts": {
+      "world": "a2bfb016cfa3a950deb05e4b00be337f64446665a8da76fa29de8aa0d18579cc",
+      "econ": "eb549e49d826f6de00e5a4899e9220297a57f889198c2e8acf1d19762e108780",
+      "completeHost": "1fd9ae8bd190f31377b6875d0ee4a7540512da92467d92c0b67e1c16156505ea",
+      "identity": "bfe62aa8ddb26a6d92babffb93a83a4ad3187cce0d9fbffdbd7e33c1cc79e7cb"
+    },
+    "actors": 1227,
+    "npcs": 359,
+    "rng": {
+      "seed": 2250449369,
+      "npc": 829,
+      "vil": 103,
+      "s0": 42
+    },
+    "next": 20906,
+    "warCount": 0,
+    "ctx": 0,
+    "cpuSeconds": 11.932359,
+    "wallSeconds": 9.627983330999996,
+    "rss": 2971566080,
+    "heap": 1240462504
+  },
+  "process": {
+    "pid": 7641,
+    "driver": 7634,
+    "args": [
+      "--max-old-space-size=6144",
+      "--require",
+      "/workspace/Mini-T1531-final/scripts/t1531-real-clock.cjs",
+      "--require",
+      "/workspace/Mini-T1531-final/scripts/t745-vclock.js",
+      "--require",
+      "/workspace/Mini-T1531-final/scripts/t577-server-hook.js",
+      "--require",
+      "/workspace/Mini-T1531-final/scripts/t1531-long-observe.cjs",
+      "--require",
+      "/workspace/Mini-T1531-final/scripts/war-snapshot-mature-hook.js",
+      "/workspace/Mini-T1531-final/server/zone.js"
+    ],
+    "seed": 42,
+    "arm": "off",
+    "days": 1460,
+    "flags": {
+      "T400_BUILD_ACT": "0",
+      "VILLAGE_CARAVAN_MAX": "0",
+      "VILLAGE_NPC_CAP": "1",
+      "T745_VCLOCK": "1",
+      "VILLAGE_DAY_MS": "250",
+      "T1517_WAR_SNAP": "1",
+      "T1445_BOOT_BOUND": "1",
+      "T1531_HOLD_FAST": "0",
+      "T941_BATTLE_DAY": "1",
+      "T1013_BAND_DAY": "1",
+      "T990_ECON_DAY": "1",
+      "T315_MAPBEDS": "0",
+      "T640_BOOT_SLICE": "0",
+      "T696_WAL": "0"
+    }
+  },
+  "warExposureLines": [
+    "[hanbando] ⚔️ 전쟁 day 437: 선포 6[교역0·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 0 조공 0 · 실체 몸 0 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 438: 선포 6[교역0·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 0 조공 0 · 실체 몸 0 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 439: 선포 6[교역0·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 0 조공 0 · 실체 몸 0 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 440: 선포 7[교역1·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 1 조공 0 · 실체 몸 1 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 441: 선포 7[교역1·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 1 조공 0 · 실체 몸 1 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 442: 선포 7[교역1·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 0 조공 0 · 실체 몸 0 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 443: 선포 7[교역1·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 0 조공 0 · 실체 몸 0 교전 0",
+    "[hanbando] ⚔️ 전쟁 day 444: 선포 7[교역1·영토3·위신3·응징0] 전투 6(공승2/방승4) 사상 105 노획 2 · 활성 0 조공 0 · 실체 몸 0 교전 0"
+  ]
+}

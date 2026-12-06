@@ -1,0 +1,251 @@
+{
+  "metaKeys": [
+    "v",
+    "rng",
+    "caravanId",
+    "caravans",
+    "anchor",
+    "t742",
+    "t1167",
+    "t1034",
+    "t1340",
+    "t1497WarSnap"
+  ],
+  "bandit": {
+    "seq": 17,
+    "denSeq": 4,
+    "dens": [
+      {
+        "id": 1,
+        "cx": 2136,
+        "cy": 1304,
+        "sc": 834,
+        "dv": 696,
+        "dr": 392,
+        "gen": 6,
+        "next": 0,
+        "cleared": 0
+      },
+      {
+        "id": 2,
+        "cx": 1384,
+        "cy": 3624,
+        "sc": 780,
+        "dv": 505,
+        "dr": 412,
+        "gen": 5,
+        "next": 698,
+        "cleared": 0
+      },
+      {
+        "id": 3,
+        "cx": 1528,
+        "cy": 3832,
+        "sc": 780,
+        "dv": 513,
+        "dr": 440,
+        "gen": 5,
+        "next": 0,
+        "cleared": 0
+      }
+    ],
+    "gangs": [
+      {
+        "id": 15,
+        "camp": {
+          "cx": 1528,
+          "cy": 3832
+        },
+        "n": 6,
+        "zero": 6,
+        "born": 603,
+        "home": "황야",
+        "why": "주둔지 5대",
+        "lootN": 0,
+        "lastLoot": 603,
+        "den": 3,
+        "_sup": null,
+        "_supKill": 0,
+        "t1104": {
+          "st": "camp",
+          "carry": null
+        },
+        "t1079": 1
+      },
+      {
+        "id": 16,
+        "camp": {
+          "cx": 2136,
+          "cy": 1304
+        },
+        "n": 4,
+        "zero": 0,
+        "born": 652,
+        "home": "황야",
+        "why": "주둔지 6대",
+        "lootN": 0,
+        "lastLoot": 652,
+        "den": 1,
+        "_sup": null,
+        "_supKill": 0,
+        "t1104": {
+          "st": "camp",
+          "carry": null
+        },
+        "t1079": 1,
+        "_t748Lots": [
+          {
+            "k": 1767225762932,
+            "u": 90,
+            "f0": 1,
+            "e": 0,
+            "t": 7068903051.728,
+            "m": 0.7,
+            "w": 0.55
+          }
+        ]
+      }
+    ],
+    "stats": {
+      "gangs": 2,
+      "members": 10,
+      "peak": 3,
+      "conv": 0,
+      "exo": 0,
+      "loot": 0,
+      "lootAmt": 0,
+      "sup": 0,
+      "supDead": 0,
+      "starve": 53,
+      "disband": 14,
+      "dens": 3,
+      "denOcc": 2,
+      "denForm": 16,
+      "denClear": 0,
+      "t1079": {
+        "pitch": 16,
+        "adopt": 13,
+        "left": 14,
+        "join": 5,
+        "joinN": 10,
+        "out": 18,
+        "home": 0,
+        "homeBody": 0,
+        "noRec": 18,
+        "hand": 0,
+        "vilArms": 0,
+        "unload": 0,
+        "relink": 0,
+        "lost": 0
+      },
+      "t1078": {
+        "dead": {
+          "starve": 53
+        },
+        "out": 0,
+        "join": 0
+      },
+      "t1075Leave": 753,
+      "t1080RoadDays": 1190,
+      "t765Arrive": 753
+    }
+  },
+  "hits": [
+    [
+      "meta.t742.zone.t1382Ord.1236",
+      "p37155"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1237",
+      "p37156"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1238",
+      "p37157"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1239",
+      "p37158"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1777",
+      "p43044"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1778",
+      "p43045"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1779",
+      "p43046"
+    ],
+    [
+      "meta.t742.zone.t1382Ord.1780",
+      "p43047"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1236.1",
+      "other:p37155"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1237.1",
+      "other:p37156"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1238.1",
+      "other:p37157"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1239.1",
+      "other:p37158"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1777.1",
+      "other:p43044"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1778.1",
+      "other:p43045"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1779.1",
+      "other:p43046"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85764.v.1780.1",
+      "other:p43047"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.140.1",
+      "other:p37155"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.141.1",
+      "other:p37156"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.142.1",
+      "other:p37157"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.143.1",
+      "other:p37158"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.417.1",
+      "other:p43044"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.418.1",
+      "other:p43045"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.419.1",
+      "other:p43046"
+    ],
+    [
+      "meta.t1497WarSnap.graph.nodes.85765.v.420.1",
+      "other:p43047"
+    ]
+  ]
+}
