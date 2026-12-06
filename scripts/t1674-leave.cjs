@@ -66,6 +66,7 @@ globalThis.__t1674X = {
 `;
   function patch(src) {
     const cnt = (s, a) => s.split(a).length - 1;
+    const MF = src.includes('M: t1641M(Object.assign({ H }, r)) });') ? 't1641M' : 't1652Model';   // ★[T1752] 줄 → 모형이 t1641M 으로 바뀐 뒤에도(Ⓓ 모형을 같이 읽는다) · 옛 나무는 t1652Model
     const A = {
       q0: '  const kMax = Math.min(M.N, ds.length);\n',
       g: '    if (k === 0) g0 = bb;\n',
@@ -73,15 +74,15 @@ globalThis.__t1674X = {
       st: '    _t1652SentAdd(v, dest, day);\n',
       ar: '  delete p._t1652Exp;\n}',
       dy: '  // 7) 직업 자율 전환',
-      cd: '    out.push({ key: u, t, add: _t1652SentSince(v, u, r.d | 0), M: t1652Model(Object.assign({ H }, r)) });\n',
+      cd: '    out.push({ key: u, t, add: _t1652SentSince(v, u, r.d | 0), M: ' + MF + '(Object.assign({ H }, r)) });\n',
     };
     for (const a of Object.values(A)) { const c = cnt(src, a); if (c !== 1) throw new Error('t1674-leave 앵커가 ' + c + '번: ' + a.slice(0, 60)); }
     src = src.replace(A.q0, A.q0 + '  globalThis.__t1674.q0();\n');
     src = src.replace(A.g, '    globalThis.__t1674.g(k, bb, bg ? t1641Fed(H, bg.d, D, cH) : null, bu, bg);\n' + A.g);
     src = src.replace(A.lv, A.lv + '  globalThis.__t1674.leave(v, day, M, cands, Q, H, ds, packFE, globalThis.__t1674X);\n');
     src = src.replace(A.st, '    globalThis.__t1674.sent(p, v, dest, out, Q, M, H, packFE, globalThis.__t1674X, day);\n' + A.st);
-    src = src.replace(A.ar, '  { const _r = u && _t1641Row(u); globalThis.__t1674.arr(p, u, day, _r ? t1652Model(Object.assign({ H: t1297NeedDays(day, u) }, _r)) : null); }\n' + A.ar);
-    src = src.replace(A.cd, '    out.push({ key: u, t, add: _t1652SentSince(v, u, r.d | 0), hd: r.d | 0, lag, M: t1652Model(Object.assign({ H }, r)) });\n');
+    src = src.replace(A.ar, '  { const _r = u && _t1641Row(u); globalThis.__t1674.arr(p, u, day, _r ? ' + MF + '(Object.assign({ H: t1297NeedDays(day, u) }, _r)) : null); }\n' + A.ar);
+    src = src.replace(A.cd, '    out.push({ key: u, t, add: _t1652SentSince(v, u, r.d | 0), hd: r.d | 0, lag, M: ' + MF + '(Object.assign({ H }, r)) });\n');
     src = src.replace(A.dy, '  globalThis.__t1674.nat(v, day);\n' + A.dy);
     return src + LEAD;
   }

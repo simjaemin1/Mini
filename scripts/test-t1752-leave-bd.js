@@ -128,13 +128,13 @@ const silentJudge = (fn) => { const save = { pass, fail }; const s = console.log
   const B = copyWith(BAIT_B_FROM, BAIT_B_TO, 'baitB');
   const ub = child(['--unit', B.f], { T1641_LEAVE_MBMC: 'B' });
   const r = silentJudge(() => judgeB(ub, '미끼 '));
-  ok(B.cnt === 1 && !ub.err && r === false, '★미끼 ⓐ α 를 0.01 로 되돌린 사본 — ㉠ 빨강', [B.cnt, ub.err, ub.alpha]);
+  ok(B.cnt === 1 && !ub.err && r === false, '★미끼 ⓐ 바꾼 자리 1곳(α 를 0.01 로 되돌린 사본) — ㉠ 빨강', [B.cnt, ub.err, ub.alpha]);
 }
 {
   const D = copyWith(BAIT_D_FROM, BAIT_D_TO, 'baitD');
   const ud = child(['--unit', D.f], { T1641_LEAVE_MBMC: 'D' });
   const r = silentJudge(() => judgeD(ud, '미끼 '));
-  ok(D.cnt === 1 && !ud.err && r === false, '★미끼 ⓑ Ⓓ 를 Ⓐ 로 되돌린 사본 — ㉡ 빨강', [D.cnt, ud.err, ud.poor]);
+  ok(D.cnt === 1 && !ud.err && r === false, '★미끼 ⓑ 바꾼 자리 1곳(Ⓓ 를 Ⓐ 로 되돌린 사본) — ㉡ 빨강', [D.cnt, ud.err, ud.poor]);
 }
 console.log(`\n=== T1752 하네스: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
