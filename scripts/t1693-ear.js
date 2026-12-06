@@ -12,6 +12,7 @@ if (!EAR || !/zone\.js$/.test(String(process.argv[1] || ''))) return;
 const fs = require('fs');
 const Module = require('module');
 const out = fs.openSync(EAR + '.ret.jsonl', 'a');
+const HR = process.hrtime.bigint;   // ★[T1754] 가상 시계가 덮기 전 원본
 let cur = null, early = 0;
 global.__t1693leg = function (o) { if (cur) cur.legs.push(o); else { try { fs.writeSync(out, JSON.stringify({ k: 'outside', ...o }) + '\n'); } catch (e) { /* */ } } };
 global.__t1693early = function () { early++; };
@@ -19,9 +20,12 @@ global.__t1693rb = function (raw, k) { if (cur) { cur.rb++; if (raw) cur.rbRaw++
 global.__t1693tick = function (f, self, args, ctx, pre) {
   let P = null; try { P = pre(); } catch (e) { P = { err: String(e) }; }
   const prev = cur; cur = { legs: [], rb: 0, rbRaw: 0, rk: new Set() };
-  const t0 = process.uptime() * 1000;
+  let Y0 = null; try { Y0 = ctxDay(); } catch (e) { /* */ }   // ★[T1754] 켬 판: 알갱이 · 밀림 셈은 `_t1698` 칸 차(켬 식)로
+  const h0 = HR(), t0 = process.uptime() * 1000;
   try { return f.apply(self, args); } finally {
     const ms = process.uptime() * 1000 - t0, c = cur; cur = prev;
+    try { if (Y0 && Y0.on && P) { const Y1 = ctxDay(); P.grOff = P.gr; P.capdOff = P.capd; P.gr = Y1.g - Y0.g; P.capd = Y1.lag - Y0.lag; } } catch (e) { /* */ }
+    if (ms > 30) P.h0 = Number(h0 / 1000n);   // ★[T1754] 프로파일(µs · 같은 단조 시계)과 맞대는 틱 머리
     if (c.legs.length || ms > 8 || c.rb || (P && (P.gr > 400 || P.gap > 200))) { try { const x = ctx(); fs.writeSync(out, JSON.stringify({ t: +ms.toFixed(3), n: c.legs.length, early, rb: c.rb, rbRaw: c.rbRaw, rk: c.rk.size, ...P, ...x, legs: c.legs }) + '\n'); } catch (e) { /* */ } }
     early = 0;
     try { const x = ctxDay(); if (x) dayAdd(x.wd, x.g, x.d, c.rb, ms, x, P, x.en, c.legs.length); } catch (e) { /* */ }
@@ -52,7 +56,7 @@ function xfVill(src) {   // villages.js 글자 고치기(귀 둘 + 날 줄) — 
   if (src.split(a).length !== 2 || !b.test(src)) { console.error('[t1693-ear] 자리 못 찾음'); return null; }
   src = src.replace(a, a + ' ' + HOOK);
   src = src.replace(b, 'function __t1693o_tickCaravanBodies(now) {');
-  src += `\ntry { if (typeof _t1698 === 'object') global.__t1693day(() => ({ wd: state.world ? state.world.day : null, g: _t1698.gr, d: _t1698.drop, lag: _t1698.lag, bk: _t1698.bkSave, en: T1253_CLOCK_FIX ? _t1253Now() : null })); } catch (e) { /* */ }`;
+  src += `\ntry { if (typeof _t1698 === 'object') global.__t1693day(() => ({ on: !!T1698_WALK_CARRY, wd: state.world ? state.world.day : null, g: _t1698.gr, d: _t1698.drop, lag: _t1698.lag, bk: _t1698.bkSave, en: T1253_CLOCK_FIX ? _t1253Now() : null })); } catch (e) { /* */ }`;
   src += `\nfunction tickCaravanBodies(now) { return global.__t1693tick(__t1693o_tickCaravanBodies, this, arguments, ${CTX}, ${PRE}); }\n`;
   console.error('[t1693-ear] villages.js 귀 둘 붙음');
   return src;
