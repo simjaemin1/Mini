@@ -3947,6 +3947,11 @@ function t1642CutDay(v, units) {
 //    ㉰ 랩 숲 표 = 그 마을이 가장 가까운 그루 전부(보로노이 · 지도 끝까지 · `scripts/t1642-forest-table.js` → `sim/t1650-forest.json` · T1642 켬만이면 옛 200 m 표 `sim/t1642-forest.json`).
 //       다 벤 뒤(남은 그루 → 0)는 ㉮ 의 남은 그루 상한이 L 을 이어지게 0 으로 데려간다(벨 것 0 · 사 와야 한다) — d 는 칸 끝(Q 100 %) = 실제 가장 먼 그루.
 const T1650_WOOD_VALUE = !!(T1642_WOOD_SHARE && typeof process !== 'undefined' && process.env && process.env.T1650_WOOD_VALUE === '1');
+// ★★[T1725 2026-12-06 · S5 · T1720 회부 1 · PM 결정 "효과 없는 당김은 쓰임이 아니다"(T1715)] 손잡이 `T1725_WOOD_NEED`(`'1'` 만 켬 · 끔 = 종전 바이트) — 나무 하나만:
+//   ⓐ v2 `tickSubsistence` 가 나무를 당기지 않는다(효과 0 당김 — T1720: 벤 나무의 30 %).
+//   ⓑ 나무 v2 목표의 생존 몫 항(사람 × 0.05 × 날 수) 자리 = 그날 바란 땔감 통나무(땔감 바람 − 짚 − 잔가지 · `_fuelCov` 가 세는 그 양 — 땐 양이 아니라 바란 양) × 같은 날 수.
+//   바란 양은 연료 단계가 `v._t1725Want` 에 적는다(그날 피커 · 교역 · 썩음보다 앞). 지난 쓰임 · 파생 · 짓기 · 겨울 항은 그대로. 새 수 0.
+const T1725_WOOD_NEED = (typeof process !== 'undefined' && process.env && process.env.T1725_WOOD_NEED === '1');
 /** 남은 그루(econ 단) — 서버: 둘레 서 있는 그루 · 랩: 표 S0 × 서 있는 비 · 모르면 무한. */
 function t1650StandUnits(v) {
   const T = t1617Trees(), S = v && v._t1642Stand;
@@ -6949,6 +6954,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   v.storage.wood = Math.max(0, (v.storage.wood || 0) - fuelFromWood);
   _cons(v, 'wood', fuelFromWood);   // ★flow-EMA(연료 목재)
   v._fuelCov = fuelNeed > 0 ? (strawFuel + _lowFuel + fuelFromWood) / fuelNeed : 1;
+  if (T1725_WOOD_NEED) v._t1725Want = Math.max(0, fuelNeed - strawFuel - _lowFuel);   // ★[T1725 ⓑ] 그날 바란 땔감 통나무(나무 목표의 생존 몫 항 자리 · 끔 = 무동작)
   if (T1283_WOOD_DEMAND) { v._t1283Fuel = fuelNeed; v._t1283FuelShort = Math.max(0, fuelNeed - (strawFuel + _lowFuel + fuelFromWood)); }   // ★[T1283] 그날 땔감 바람 · 못 땐 몫
 
   // ★주거 증축: 집이 인구보다 모자라면 목재(필수)·석재(있으면)로 지음. 노후화로 지속 보수.
@@ -9735,6 +9741,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
+  T1725_WOOD_NEED,   // ★[T1725] 나무 목표 = 그날 바란 땔감(v2 세 자리가 읽는다)
   T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
