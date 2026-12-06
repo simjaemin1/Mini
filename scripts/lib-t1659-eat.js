@@ -14,7 +14,8 @@ const E = require(path.join(ROOT, 'sim', 'economy-sim'));
 const vil = {}; let lastDay = 0, err = null;
 function save() {
   let reach = null; try { const V = global.__T1610P && global.__T1610P.V; if (V && V.t1659Stat) reach = V.t1659Stat(); } catch (e) {}   // 팔 reach 의 마을별 쓴 물(거리 · 왕복) — lib-t1610-probe 가 잡아 둔 villages 모듈에서
-  try { fs.writeFileSync(OUT, JSON.stringify({ arm: ARM, seed: +SEED, lastDay, err, vil, reach })); } catch (e) {}
+  let t1217 = null; try { const V = global.__T1610P && global.__T1610P.V; if (V && V.t1217Stat) t1217 = V.t1217Stat(); } catch (e) {}   // T1676: 멈춤 문의 h* 표본(samples · t1676)
+  try { fs.writeFileSync(OUT, JSON.stringify({ arm: ARM, seed: +SEED, lastDay, err, vil, reach, t1217 })); } catch (e) {}
 }
 const _t = E.tickVillage;
 E.tickVillage = function (v, day) {

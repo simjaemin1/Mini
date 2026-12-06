@@ -17,6 +17,7 @@ const mean = (a) => { a = a.filter((x) => x != null); return a.length ? a.reduce
 const MS = ['어촌1', '어촌2', '어촌3', '어촌4', '어촌5', '어촌7', '어촌8', '어촌9', '어촌10', '어촌11', '어촌12', '어촌14', '어촌15', '어촌16'];   // T1659 table1 환산 어부 ≥ 1 인 14곳
 const REF = ['어촌6', '어촌13'];
 function simulate(vil, N, D, mode) {
+  const yr = [];   // 덧붙임 하나: 해마다 잡이(kg) · 어부 하루 잡이 — 고증 안으로 내려오는 해 · 그때까지 더 잡은 양
   const nb = vil.bands.length, K = new Float64Array(nb), d = new Float64Array(nb), s = new Float64Array(nb).fill(1), cells = new Float64Array(nb);
   let msyDay = 0, kTot = 0, last = -1;
   for (let i = 0; i < nb; i++) { const b = vil.bands[i]; cells[i] = b.seaC + b.freshC; K[i] = b.seaC * W.kgSea + b.freshC * W.kgFresh; d[i] = (i + 0.5) * BAND_CELLS; msyDay += R * K[i] / 4; kTot += K[i]; if (K[i] > 0) last = i; }
@@ -24,7 +25,7 @@ function simulate(vil, N, D, mode) {
   const acc = () => ({ days: 0, catch: 0, grow: 0, busyS: 0, work: 0 });
   const A200 = acc(), Y1 = acc(), FIN = acc(), PREV = acc();
   const bandCatchFin = new Float64Array(nb), sSumFin = new Float64Array(nb);
-  const kgH = O.kgH, hStar = O.hStar, kgF = O.kgF, LOAD = Math.max(1, Math.floor(CAP / kgF));
+  const kgH = O.kgH, hStar = (O.hStarBy && O.hStarBy[vil.name] != null) ? O.hStarBy[vil.name] : O.hStar, kgF = O.kgF, LOAD = Math.max(1, Math.floor(CAP / kgF));
   for (let day = 0; day < days; day++) {
     let dayCatch = 0, dayBusy = 0, working = 0, dLeft = mode === 'A' ? D : Infinity, over = false;
     for (let f = 0; f < N && !over; f++) {
@@ -51,6 +52,7 @@ function simulate(vil, N, D, mode) {
     let grow = 0;
     for (let i = 0; i < nb; i++) { if (!(K[i] > 0) || !(s[i] > 0)) continue; const s2 = 1 / (1 + (1 / s[i] - 1) * ER); grow += (s2 - s[i]) * K[i]; s[i] = s2; }
     const add = (a) => { a.days++; a.catch += dayCatch; a.grow += grow; a.busyS += dayBusy; a.work += working; };
+    { const y = Math.floor(day / W.YEAR_D); if (!yr[y]) yr[y] = { catch: 0, days: 0 }; yr[y].catch += dayCatch; yr[y].days++; }
     if (day < 200) add(A200); if (day < 365) add(Y1);
     if (day >= days - winN) { add(FIN); for (let i = 0; i < nb; i++) sSumFin[i] += s[i]; }
     else if (day >= days - 2 * winN) add(PREV);
@@ -61,14 +63,14 @@ function simulate(vil, N, D, mode) {
   for (let i = 0; i < nb; i++) if (K[i] > 0 && sMean[i] < 0.95) used = i;
   let kUsed = 0, sUsed = 0; for (let i = 0; i <= used; i++) { kUsed += K[i]; sUsed += K[i] * sMean[i]; }
   let kAll = 0, sAll = 0; for (let i = 0; i < nb; i++) { kAll += K[i]; sAll += K[i] * sMean[i]; }
-  return { N, D, msyDay, kTot, nCells: cells.reduce((a, b) => a + b, 0), last, lastCell: last >= 0 ? (last + 1) * BAND_CELLS : 0, used, usedCell: used >= 0 ? (used + 1) * BAND_CELLS : 0,
+  return { yr: yr.map((y) => ({ catchD: y.catch / y.days, perFisher: y.catch / y.days / N })), sMeanBands: Array.from(sMean), kBands: Array.from(K), N, D, msyDay, kTot, nCells: cells.reduce((a, b) => a + b, 0), last, lastCell: last >= 0 ? (last + 1) * BAND_CELLS : 0, used, usedCell: used >= 0 ? (used + 1) * BAND_CELLS : 0,
     sUsed: kUsed ? sUsed / kUsed : null, sAll: kAll ? sAll / kAll : null, fin: W_(FIN), prev: W_(PREV), a200: W_(A200), y1: W_(Y1), msyRatio: FIN.catch / FIN.days / msyDay,
     msyUsed: (() => { let m = 0; for (let i = 0; i <= used; i++) m += R * K[i] / 4; return m; })() };
 }
 const byName = {}; for (const v of W.villages) byName[v.name] = v;
 const out = { opt: O, rows: [] };
 for (const name of [...MS, ...REF]) {
-  const v = byName[name], F = mean(E.vil[name].fisher.slice(-20)), N = Math.max(1, Math.round(F * O.nMul)), D = v.offFishUnits / 200 * W.kgPerUnit;
+  const v = byName[name], F = (O.fisherBy && O.fisherBy[name] != null) ? O.fisherBy[name] : mean(E.vil[name].fisher.slice(-20)), N = Math.max(1, Math.round(F * O.nMul)), D = v.offFishUnits / 200 * W.kgPerUnit;
   const row = { name, fisherRaw: F, N, D, ref: REF.includes(name) };
   for (const m of O.variants) row[m] = simulate(v, N, D, m);
   out.rows.push(row);
