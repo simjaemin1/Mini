@@ -24,8 +24,25 @@ global.__t1693tick = function (f, self, args, ctx, pre) {
     const ms = process.uptime() * 1000 - t0, c = cur; cur = prev;
     if (c.legs.length || ms > 8 || c.rb || (P && (P.gr > 400 || P.gap > 200))) { try { const x = ctx(); fs.writeSync(out, JSON.stringify({ t: +ms.toFixed(3), n: c.legs.length, early, rb: c.rb, rbRaw: c.rbRaw, rk: c.rk.size, ...P, ...x, legs: c.legs }) + '\n'); } catch (e) { /* */ } }
     early = 0;
+    try { const x = ctxDay(); if (x) dayAdd(x.wd, x.g, x.d, c.rb, ms); } catch (e) { /* */ }
   }
 };
+//   ★[T1698] 날마다 한 줄 { k:'day', wd, ticks, grMax, grMed(알갱이 > 0 틱의 가운데), grSum, drop(버린 알갱이), rbSum, rbMax, msMax } — `_t1698` 셈 칸 차(없으면 줄 없음)
+let DA = null, G0 = null;
+function dayAdd(wd, g, d, rb, ms) {
+  if (G0 == null) G0 = { g, d };
+  const dg = g - G0.g, dd = d - G0.d; G0 = { g, d };
+  if (!DA || DA.wd !== wd) { if (DA) dayOut(); DA = { wd, ticks: 0, h: new Map(), grSum: 0, drop: 0, rbSum: 0, rbMax: 0, msMax: 0 }; }
+  DA.ticks++; DA.h.set(dg, (DA.h.get(dg) || 0) + 1); DA.grSum += dg; DA.drop += dd; DA.rbSum += rb; if (rb > DA.rbMax) DA.rbMax = rb; if (ms > DA.msMax) DA.msMax = ms;
+}
+function dayOut() {
+  const ks = [...DA.h.keys()].filter((v) => v > 0).sort((a, b) => a - b); let n = 0; for (const v of ks) n += DA.h.get(v);
+  let m = 0, acc = 0; for (const v of ks) { acc += DA.h.get(v); if (acc * 2 >= n) { m = v; break; } }
+  try { fs.writeSync(out, JSON.stringify({ k: 'day', wd: DA.wd, ticks: DA.ticks, grMax: ks.length ? ks[ks.length - 1] : 0, grMed: m, grSum: DA.grSum, drop: DA.drop, rbSum: DA.rbSum, rbMax: DA.rbMax, msMax: +DA.msMax.toFixed(3) }) + '\n'); } catch (e) { /* */ }
+}
+process.on('exit', () => { if (DA) dayOut(); });
+let ctxDay = () => null;
+global.__t1693day = function (f) { ctxDay = f; };
 const HOOK = "if (global.__t1693leg) { if (body._t1182 && body.c && body.c._t707) global.__t1693early(); else { const _v = state.byEcon && body.c && state.byEcon.get(body.c.to), _r = _v && _v._mkt; global.__t1693leg({ id: body.c && body.c.id, to: _v ? _v.id : null, lu: body.lingerUntil, oa: body.arriveAt, od: body.departAt, x: body._t1182 ? 1 : 0, xz: body._xz ? 1 : 0, rd: _r ? _r.d : null, re: _r ? _r.end : null, rn: _r ? _r.cars.size : 0, s952: body._t952 ? body._t952.at : null }); } }";
 const CTX = "() => ({ now: arguments[0], wd: state.world ? state.world.day : null, d0: state.world ? econDayToMs(state.world.day | 0) : null, dm: state.dayMs, en: T1253_CLOCK_FIX ? _t1253Now() : null, nb: state.caravanBodies ? state.caravanBodies.size : 0 })";
 //   틱 앞: 앞 부름과의 사이(gap · 몸 시계) · 몸 단계 수 · T1182 몸이 이 틱에 걸을 알갱이 합(gr — `tickCaravanBodies` 의 `_sn` 식 그대로 · 상한 500 ms)
@@ -39,6 +56,7 @@ Module._extensions['.js'] = function (m, filename) {
   if (src.split(a).length !== 2 || !b.test(src)) { console.error('[t1693-ear] 자리 못 찾음'); return prevJs(m, filename); }
   src = src.replace(a, a + ' ' + HOOK);
   src = src.replace(b, 'function __o_tickCaravanBodies(now) {');
+  src += `\ntry { if (typeof _t1698 === 'object') global.__t1693day(() => ({ wd: state.world ? state.world.day : null, g: _t1698.gr, d: _t1698.drop })); } catch (e) { /* */ }`;
   src += `\nfunction tickCaravanBodies(now) { return global.__t1693tick(__o_tickCaravanBodies, this, arguments, ${CTX}, ${PRE}); }\n`;
   console.error('[t1693-ear] villages.js 귀 둘 붙음');
   return m._compile(src, filename);
