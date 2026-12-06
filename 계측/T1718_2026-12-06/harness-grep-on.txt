@@ -1,0 +1,15 @@
+test-cast-sold 0
+test-t1347-fetch 1
+test-stone-planning 0
+test-one-target 0
+test-stone-real 0
+test-t1333-alloy-order 1
+test-t1344-bronze-mix 0
+test-t1407-tin-world 0
+test-t1188-ore-split 0
+test-t1213-terr-supply 0
+test-t1207-terr-real 0
+test-t1266-ore-body 0
+test-t1385-bronze-nocap 0
+test-t1708-ore-demand 0
+test-valuechain 0

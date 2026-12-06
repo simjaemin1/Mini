@@ -21,7 +21,7 @@ const summ = (j) => {
   return { mTin: sum(D, 'mTin'), mCu: sum(D, 'mCu'), sCu: sum(D, 'sCu'), sTin: sum(D, 'sTin'), bz: sum(D, 'bz'), bzLast: sum(last, 'bz'), below: pc(nB, nT), belowN: [nB, nT],
     shipN, recv: recv.size, recvNames: [...recv], bzVil, stone: sum(D, 'stoneSw'), starve: sum(D, 'starve'), pop: j.pop };
 };
-const seeds = [1020, 7, 42];
+const seeds = (process.argv[3] || '1020,7,42').split(',').map(Number);   // [T1718] 시드를 둘째 인자로(쉼표)
 const S = {};
 for (const s of seeds) { const off = load('off', s), on = load('on', s); if (off && on) S[s] = { off, on, a: summ(off), b: summ(on) }; }
 console.log('## 끔 ↔ 켬 한 줄씩(800날)\n');

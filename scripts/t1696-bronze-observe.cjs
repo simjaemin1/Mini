@@ -8,11 +8,12 @@
 'use strict';
 const OUT = process.env.T1696_OUT;
 const argv1 = process.argv[1] || '';
-if (OUT && /t17-metrics\.js$/.test(argv1)) {
+const MODE = /t17-metrics\.js$/.test(argv1) ? 'lab' : (/zone\.js$/.test(argv1) ? 'srv' : null);   // [T1718] 서버: 존 아이에서 `server/events` `scanDay`(econ 하루 끝)를 감싼다 — 그날 끝에 셈 · 다음 날 주조 훅 · 까닭을 건다
+if (OUT && MODE) {
   const path = require('path'), fs = require('fs'), Module = require('module');
   const ROOT = process.cwd();
   const R2 = (x) => Math.round((+x || 0) * 100) / 100;
-  let E = null, names = null, meta = { mode: 'lab' }, last = -1;
+  let E = null, names = null, meta = { mode: MODE }, last = -1;
   const days = [], snaps = [], ship = { n: {}, amt: {}, to: {}, from: {} }, seen = new WeakSet();
   const cum = { why: {}, cast: 0, cuOnly: 0, smithDays: 0, vDays: 0 };
   // 마을별 누계(이름 → [캔 주석 원석 · 캔 구리 원석 · 제련 구리 · 제련 주석 · 청동 부음 · 순동 부음 · 대장장이 마을-날 · 광부 마을-날 · 까닭 {}])
@@ -114,9 +115,22 @@ if (OUT && /t17-metrics\.js$/.test(argv1)) {
     const avg = (a) => a.length ? R2(a.reduce((x, y) => x + y, 0) / a.length * 100) / 100 : null;
     const xtra = [starve, sT.length ? R2(med(sT)) : null, sC.length ? R2(med(sC)) : null, sT.length, sT.filter((x) => x < 0.05).length, avg(pr.ore_tin), avg(pr.ore_copper), avg(pr.copper), avg(pr.tin)];
     days.push([d, R2(ore), R2(cu), R2(tin), miner, smith, mason, R2(bz), R2(cuOnly), bzV, w, R2(mTin), R2(mCu), R2(sCu), R2(sTin), R2(stoneSw), R2(oTin), R2(oCu), R2(bTool), R2(charc), ...xtra]);
+    if (MODE === 'srv' && d % 50 === 0) { try { fs.writeFileSync(OUT, JSON.stringify({ meta, names, days, snaps, ship, cum, per })); } catch (e) {} }   // [T1718] 서버 아이는 신호로 끝날 수 있어 50날마다 중간 저장
     if (d % 100 === 0) snaps.push([d, V.map((v) => { const s = v.storage || {}; const y = why(v);
       return [R2(s.ore), R2(s.copper), R2(s.tin), jobOf(v, 'miner'), jobOf(v, 'smith'), jobOf(v, 'mason'), R2(v._bronzeWeaponMade), R2(v._stoneWeaponMade), R2(y.swordStock), R2(y.cap), y.k, (v.npcs || []).length, R2(E._foodSecF(v))]; })]);
   };
+  if (MODE === 'srv') {
+    E = require(path.join(ROOT, 'sim', 'economy-sim'));
+    const Ev = require(path.join(ROOT, 'server', 'events')), mk = Ev.createLedger;
+    Ev.createLedger = function () {
+      const L = mk.apply(this, arguments), sd = L.scanDay;
+      L.scanDay = function (world, day) {
+        try { if (names) postTick(world); preTick(world); } catch (e) { meta.srvErr = String(e && e.stack || e).slice(0, 300); }
+        return sd.apply(this, arguments);
+      };
+      return L;
+    };
+  }
   const V2F = path.join(ROOT, 'sim', 'economy-sim-v2.js'), _p = Module._extensions['.js'];
   Module._extensions['.js'] = function (m, filename) {
     const r = _p(m, filename);
