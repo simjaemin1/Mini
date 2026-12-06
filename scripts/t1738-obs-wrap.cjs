@@ -32,7 +32,7 @@ if (process.env.T577_OUT && process.env.T1738_DAILY === '1' && /zone\.js$/.test(
           for (const q of ns) { if (!q) continue; if (!seen.has(q)) { seen.add(q); born++; } if ((q._fd || 0) > 0) s = 1; }
           sv += s; fd += v._fdDeadTot || 0; nat += v._natDeadTot || 0; dead += v._deadTot || 0; em += v._emigTot || 0;
           try { fe += E.totalFoodEquivalent(v) || 0; } catch (e) {} }
-        rows.push([d, pop, first ? null : born, sv, ev, fd, nat, dead, em, Math.round(fe / Math.max(1, pop) * 100) / 100, fs_, jf, jl, jo]); first = false;
+        rows.push([d, pop, first ? null : born, sv, ev, fd, nat, dead, em, Math.round(fe / Math.max(1, pop) * 100) / 100, fs_, jf, jl, jo]); first = false;   // [T1772] 하루 초 열(wallMs)은 뺐다 — 가상 시계가 hrtime 도 묶어 하루 0.2초로 나왔다 · 그 열을 넣던 고침이 `first = false` 를 주석으로 삼켜 T1772 마디 926 · 963 · 1000 의 출생 열이 null(장부 출생으로 갈음)
         if (d % 50 === 0) save(); } } catch (e) {}
       return sd.apply(this, arguments);
     };

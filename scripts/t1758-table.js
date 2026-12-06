@@ -28,5 +28,5 @@ const line = (lab, a, b) => { const x = R.map(([, r]) => span(r, a, b)); if (x.s
 for (let a = S + 2; a <= last; a += 50) line(`${a} ~ ${Math.min(a + 49, last)}`, a, Math.min(a + 49, last));
 line(`**합 ${S + 2} ~ ${last}**`, S + 2, last);
 const d790 = R.map(([n, r]) => { const a = r.find((q) => q[0] === S + 1), b = r.find((q) => q[0] === 790); return `${n} ${a && b ? b[C.fdTot] - a[C.fdTot] : '—'}`; });
-out.push('', `날 ${S + 1} ~ 790 굶어 죽음(끊는 규칙 50): ${d790.join(' · ')}`);
+if (S < 790) out.push('', `날 ${S + 1} ~ 790 굶어 죽음(끊는 규칙 50): ${d790.join(' · ')}`);
 console.log(out.join('\n'));
