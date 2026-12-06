@@ -18780,9 +18780,12 @@ function _t724DayMark(vil) {
 //   econ 광부 식(`productionFormulaOff` 광부 항 · `t1743FormulaMiner`)과 일괄 채굴(`_oreMineDaily`)이 같은 칸 하나를 읽는다 — 몸 있는 광부 = 몸이 캠 · 나머지 = 식이 넣고 일괄이 칸을 깎음.
 function _t1743Mark(vil) {
   const E = _lifeEcon(); if (!E.T1743_MINE_NOBODY || !vil || !vil.econ) return;
-  const pl = state.deps.players; let n = 0;
-  if (pl) for (const pid of (vil.npcPids || [])) { const p = pl.get(pid); if (p && p.simJob === 'miner') n++; }
-  vil.econ._t1743Bodies = n;
+  const pl = state.deps.players; let n = 0, all = 0;
+  if (pl) for (const pid of (vil.npcPids || [])) { const p = pl.get(pid); if (!p) continue; all++; if (p.simJob === 'miner') n++; }
+  // 몸 없는 광부는 몸 없는 사람 수(econ 사람 − 몸)를 못 넘는다 — 몸 상한이 사람을 안 묶는 마을(제품 · 몸 무제한)은 그날 몸 직업이
+  // econ 직업과 어긋나도 열리지 않는다(10날 ㉱ 쌍에서 어긋남으로 4 마을-날이 열렸던 것을 닫음 · 새 수 0).
+  const eN = (vil.econ.npcs || []).length, eM = (vil.econ.npcs || []).filter((q) => q && q.currentJob === 'miner').length;
+  vil.econ._t1743Bodies = Math.max(n, eM - Math.max(0, eN - all));
 }
 function _lifeHandsIn(vil) {
   _t1195HuntIn(vil);   // ★[T1195] 어제 사냥꾼 몸이 잡은 짐승 → 곳간(econ 틱 바로 앞 · T720 켬이어도 · 끔 = 첫 줄에서 돌아간다)
