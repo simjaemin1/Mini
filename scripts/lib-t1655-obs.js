@@ -20,6 +20,7 @@ const Module = require('module');
 const SNIP_V = `
 ;(function(){ var H = global.__T1655; if (!H) return; try {
   var o0 = _lifeDoTask0; _lifeDoTask0 = function(vil, npc, k, day){ var P = null; try { P = H.pre(vil, npc, k, day); } catch (e) { H.err(e); } var r; try { r = o0.apply(this, arguments); } finally { H.cap = null; } try { H.post(vil, npc, k, day, P, r); } catch (e) { H.err(e); } return r; };
+  if (typeof _lifeHandsIn === 'function') { var lh0 = _lifeHandsIn; _lifeHandsIn = function(vil){ try { if (H.wrapEcon && vil && vil.econ) H.wrapEcon(vil.econ); } catch (e) { H.err(e); } return lh0.apply(this, arguments); }; }   // ★[T1776 ①] 곳간 그물을 econ 틱 앞 손 넣기(사냥 · 남는 시간)보다 먼저 — 다시 뜬 첫 날 사냥 고기가 그물 밖에서 들던 것(T1764)
   var h0 = _t368Hold; _t368Hold = function(npc, it){ try { if (H.cap && it) H.cap.hold = { c: it.c, u: +it.u || 0 }; } catch (e) {} return h0.apply(this, arguments); };
   var f0 = _farmGranary; _farmGranary = function(vil, npc, it, ev){ try { if (H.cap && !npc && it) H.cap.gran = { c: it.c, u: +it.u || 0 }; } catch (e) {} return f0.apply(this, arguments); };
   var d0 = _t368Deliver; _t368Deliver = function(vil, npc, why){ var u = 0, hs = null; try { var Hh = npc && npc._t368H; if (Hh) { hs = {}; for (var c in Hh) { var m = Math.min(Hh[c] || 0, (npc.inventory && npc.inventory[c]) || 0); u += m; hs[c] = m; } } } catch (e) {} var g = d0.apply(this, arguments); try { H.deliver(vil, npc, u, +g || 0, hs); } catch (e) { H.err(e); } return g; };
@@ -437,8 +438,10 @@ function lab() {
   if (!out.length) rec.ledStat.stackFail++;
   return out.join('<');
 }
+let pend79 = null;   // ★[T1776 ①] 이 프로세스의 첫 econ 틱 앞(cur 없음)에 그물이 본 몫 — 첫 날이 서면 그날로 넣는다
 function ledAdd(vid, st, k, d) {
-  if (!(cur > 0) || typeof k !== 'string' || !(d === d) || d === 0) return;
+  if (typeof k !== 'string' || !(d === d) || d === 0) return;
+  if (!(cur > 0)) { if (pend79) pend79.push([ledAdd.v, vid, st, k, d, H.tag || null]); return; }
   const v = ledAdd.v; const f = fperOf(v, k); if (!(f > 0)) return;
   const t0 = process.hrtime.bigint();
   const fe = d * f, w = winOf(cur), a = rec.led[vid] || (rec.led[vid] = {}), b = a[w] || (a[w] = {});
@@ -456,6 +459,8 @@ function wrapBag(v, vid, st, name) {
   const p = new Proxy(t, h); PX.add(p); v[name] = p; rec.ledStat.proxyAt++;
 }
 let curVil = null; const bornN = new Map();
+H.wrapEcon = function (v) { const vid = vidOf(v); if (vid == null) return; if (!(cur > 0) && !pend79) pend79 = []; wrapBag(v, vid, 'S', 'storage'); wrapBag(v, vid, 'T', 'treasury'); };   // ★[T1776 ①]
+function pend79Flush() { const P = pend79; pend79 = null; if (!P || !P.length) return; const o = H.tag; try { for (const [v, vid, st, k, d, tg] of P) { H.tag = tg; ledAdd.v = v; ledAdd(vid, st, k, d); } } finally { H.tag = o; } }
 H.born = () => { if (curVil) bornN.set(curVil, (bornN.get(curVil) || 0) + 1); };
 H.sw = (v, from, to, day) => { try { const vid = vidOf(v); if (vid == null) return; const a = rec.sw[vid] || (rec.sw[vid] = {}), b = a[winOf(day)] || (a[winOf(day)] = {}), k = from + '>' + to; b[k] = (b[k] || 0) + 1; } catch (e) { H.err(e); } };
 let econMap = null, econN = -1;
@@ -549,7 +554,7 @@ const _t = V1.tickVillage;
 V1.tickVillage = function (v, day) {
   if (day !== cur) {
     if (cur > 0) { flushDay(cur); if (T79) { try { t79flush(cur); } catch (er) { H.err(er); } } if (H.light) dayLine(cur); t82flush(cur); t90flush(cur); if (cur === 1 || cur === rec.day0) t82knobs(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
-    cur = day; rec.lastDay = day; if (rec.day0 == null) { rec.day0 = day; try { const C = require(path.join(ROOT, 'server', 'calendar')); rec.date0 = { day, label: C.labelOf ? C.labelOf(day) : null, date: C.dateOf ? C.dateOf(day) : null, month: Crops.monthOf(day), cal: require(path.join(ROOT, 'server', 'events')).calendarOf(day) }; } catch (e) { rec.date0 = { err: String(e) }; } }
+    cur = day; rec.lastDay = day; if (pend79) { try { pend79Flush(); } catch (er) { H.err(er); } } if (rec.day0 == null) { rec.day0 = day; try { const C = require(path.join(ROOT, 'server', 'calendar')); rec.date0 = { day, label: C.labelOf ? C.labelOf(day) : null, date: C.dateOf ? C.dateOf(day) : null, month: Crops.monthOf(day), cal: require(path.join(ROOT, 'server', 'events')).calendarOf(day) }; } catch (e) { rec.date0 = { err: String(e) }; } }
     if (day === 2 || day === 10 || day === 50 || day % 100 === 0) capSample(day);
     if (T90) { try { for (const x of (H.allVil && H.allVil()) || []) if (x && x.econ) t90cls(x.dbId, day); } catch (e) { H.err(e); } }   // ★[T1690] 그날 아침 — 마을 전부
     try { if (Crops.monthOf(day) !== Crops.monthOf(day - 1)) winterCensus(day); } catch (e) { H.err(e); }
