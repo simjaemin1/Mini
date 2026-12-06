@@ -414,6 +414,7 @@ jobs:
               test-t1552-save-on.js
               test-t1567-fish-spot.js
               test-t1652-leave-now.js
+              test-t1694-leave-aema.js
               test-t860-catch-dry.js
               test-terr-backfill.js
               test-war-nosnap.js

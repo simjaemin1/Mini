@@ -15592,7 +15592,13 @@ function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지
 //   ★[첫 판 고침 12-05 · 켬 400날 판이 오가기로 무너짐(떠남 8.8만 ~ 11만 · 끝 인구 3,600 → 1,280)] 다섯 자리를 고쳤다(아래 각 줄 ★):
 //     ① 거둠 P(n) 오목 — 받는 곳은 빈 자리만큼만 거둠이 늘고 · 자리보다 많은 마을은 떠날수록 남는 몫이 오른다 ② 잘 곳 = 지평 동안 오르는 침상의 평균(주거가 늦게 쫓는 판)
 //     ③ 남은 짐은 먹을 것에만 · 길 위 날은 몫 0(걸음 날이 길 값 — 오가면 늘 잃는다) ④ 흐름 = 일손 1인 흐름 × 오늘 일손(사람이 들고 나는 날 바로) ⑤ 받는 곳 사람 = 들은 줄 + 그 뒤 닿는 사람(`_t1641In`).
-const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && process.env.T1641_LEAVE_MBMC === '1');
+const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && (process.env.T1641_LEAVE_MBMC === '1' || process.env.T1641_LEAVE_MBMC === 'A'));   // ★[T1694] 'A' = 켬 + 팔 Ⓐ(아래)
+// ★★[T1694 2026-12-07 · PM 답 · 팔 Ⓐ] 같은 손잡이의 새 값 `T1641_LEAVE_MBMC=A`(켬 · '1' 은 종전 켬 그대로 · 끔 = 종전 바이트) — 마을 한 날 줄의 거둠 흐름 P 를
+//   **식량 일꾼 한 사람의 거둠 a = 그날 거둠 ÷ 그날 식량 일꾼(cntF)의 EMA**(α 0.01 = `_importEMA` 의 그 α · 마을 첫날 값에서 · 일꾼 0 인 날은 안 고침) × **그날 일꾼 cntF**(식의 W(N) — 사람이 느는 것은 그날 바로 읽는다)로 둔다.
+//   왜: 원식은 그날 하루 거둠을 지평 H 내내의 흐름으로 읽어, 도구를 내준 날 · 날씨로 하루 꺼진 거둠 한 번에 마을의 9 할이 떠났다(T1674 · 큰 날 23 가운데 14). 총량 EMA 는 부팅 30날 세 배 자람을 못 따라왔다(T1694 표 Ⓔ).
+//   T1674 원자료 위 정적 셈: 하루 1/10 넘는 마을-날 23 → 0 · 떠남 733 → 122(`scripts/t1694-recount.js`). 출생 · 떠남이 같은 줄을 읽는다(T1641 — 한 몫).
+const T1694_A = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'A';
+const T1694_ALPHA = 0.01;          // a EMA 의 α — `_importEMA` 와 같은 값(카드가 준 값 · 새 상수 0)
 const T1641_EMA = 0.05;            // 하루 거둠 흐름 P 의 EMA α(econ `surplusEMA` 의 그 0.05)
 const T1641_PACK_FE = 25 / 0.7;    // 제 짐 상한(먹인 사람-날) = carry CAP_KG 25 ÷ food 0.7 kg(weights.js) — 호스트가 `world.t1641PackFE` 를 주면 그것
 const T1641_RING = 60;             // 들은 줄 고리(날)
@@ -15795,7 +15801,12 @@ function t1641Day(v, day, homeN, base, prod, imp) {
   const cap = jobCapacity(v), k = v.counts || {};
   const capF = T1641_FOODJ.reduce((s, j) => s + (cap[j] || 0), 0) + 0.5 * (cap.forager || 0);
   const cntF = T1641_FOODJ.reduce((s, j) => s + (k[j] || 0), 0) + 0.5 * (k.forager || 0);
-  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P: Math.max(0, prod || 0), Imp: Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님)
+  let P = Math.max(0, prod || 0);
+  if (T1694_A) {   // ★[T1694 Ⓐ] P = a 의 EMA × 그날 일꾼(위 머리말 · 끔 · '1' = 이 줄 무동작)
+    if (cntF > 0) { const x = P / cntF; v._t1694a = v._t1694a == null ? x : (1 - T1694_ALPHA) * v._t1694a + T1694_ALPHA * x; }
+    if (v._t1694a != null) P = v._t1694a * cntF;
+  }
+  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P, Imp: Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님) · ★[T1694 Ⓐ] 'A' = 한 사람 거둠 EMA × 그날 일꾼
   const R = Array.isArray(v._t1641Ring) ? v._t1641Ring : (v._t1641Ring = []);
   if (R.length && (R[R.length - 1].d | 0) === (day | 0)) R[R.length - 1] = row; else R.push(row);
   while (R.length > T1641_RING) R.shift();
@@ -22374,7 +22385,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
-  T1641_LEAVE_MBMC, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
+  T1641_LEAVE_MBMC, T1694_A, T1694_ALPHA, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
   T1149, t1149LeanDays, t1149WinterDays, t1149WinterNeed, T1297_BIRTH_FOOD, T1297_FAMINE_DAYS, t1297WinterLeft, t1297NeedDays, T1306_BIRTH_GRADE, t1306Ratio, t1306GradeDP, T1319_AUTUMN_LOOK, T1319_AUTUMN_MIG, t1319AutumnLeft, t1319MigNeedDays, T1346_BIRTH_FLOW, t1346FlowShort, T1373_HOME_CAP, t1373HomeCap, t1373Hcap, T1363_FAMINE_TOOLS, t1363ToolCrit, t1363StoneReady, t1363StoneShort,   // ★[T1373] 땅 상한 = 집터 수 — 하네스가 정본 함수를 그대로 부른다 · ★[T1363] 기근 블록 · 도구 바닥 — 하네스가 정본 함수를 그대로 부른다 · ★[T1346] 흐름 문(하네스가 정본 함수를 그대로 부른다) · ★[T1149] 겨울 골짜기 — 손잡이 갈래 · 달력 셈 · 다가오는 겨울에 모자랄 식량(v2 가을 사 모으기가 읽는다)
   T1179_CROP_SEASON, t1179FieldDay, t1179Standing,   // ★[T1179] 작물 철 — 손잡이 · 밭 하루 · 밭에 선 먹을 것(계측)
   assignNPCJob, assignableJobs, JOB_SWITCH_COOLDOWN,
