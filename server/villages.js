@@ -14387,7 +14387,7 @@ function probeStats() { return { siteLog: _probe.siteLog.slice(-400), auditN: _p
   t1026: { on: T1026_SLOT_KEEP, start: Object.assign({}, _t1026.start), yield: Object.assign({}, _t1026.yield), drop: Object.assign({}, _t1026.drop), dropFresh: _t1026.dropFresh | 0, held: _pathJob ? (_pathJob.door || '?') : null },   // ★[T1026] 문마다 일 시작 · 기다림 · 버림(셈만)
   t968: { on: T968_DIST_BG, bgSlices: _probe.t968BgSlices | 0, bgMs: _probe.t968BgMs | 0, bgSliceMax: _probe.t968BgSliceMax | 0, ready: _probe.t968Ready | 0, readyClose: _probe.t968ReadyClose | 0, closeSlices: _probe.t968CloseSlices | 0, frozen: _probe.t968Frozen | 0, waitQ: _probe.t968WaitQ | 0 },   // ★[T968] 셈만
   t977: { same: T977_DIST_SAME, probe: T977_PROBE, runs: _t977.runs },
-  ...(T1503_CLOSE_SLICE ? { t1503s: { forced: _t1503.forced, forcedMs: _t1503.forcedMs, forcedMax: _t1503.forcedMax, waits: _t1503.waits } } : {}),   // ★[T1503] 마감 틱 몫(켬일 때만)
+  ...(T1503_CLOSE_SLICE ? { t1503s: { forced: _t1503.forced, carry: _t1503.carry | 0, forcedMs: _t1503.forcedMs, forcedMax: _t1503.forcedMax, waits: _t1503.waits } } : {}),   // ★[T1503] 마감 틱 몫(켬일 때만)
   ...(T1503_DIST_KEEP ? { t1503: { keep: _t1503.keep, redo: _t1503.redo, nodes: _t1503.nodes, rejudged: _t1503.rejudged, changed: _t1503.changed, ms: _t1503.ms, why: _t1503.why, inject: _t1503.inject, firstMs: _t1503.firstMs, boot: _t1503.boot || null, bootLeft: _t1503.bootLeft, bootNeed: _t1503.bootNeed, bootMs: _t1503.bootMs, bootCpu: _t1503.bootCpu } } : {}),   // ★[T1503] 켬일 때만 칸이 선다
   t1011: { lazy: T1011_BASIS_LAZY, drop: _probe.t1011Drop | 0 },   // ★[T1011] 바탕 확인만(셈만)
   t996: { start: _probe.t996Start | 0, done: _probe.t996Done | 0, same: _probe.t996Same | 0, drop: _probe.t996Drop | 0, slices: _probe.t996Slices | 0, work: _probe.t996Work | 0, sliceMax: _probe.t996SliceMax | 0, ms: _probe.t996Ms | 0, busy: !!_t996Job },   // ★[T996] 바탕 다시 세움(셈만)   // ★[T977] 재는 판 전용 셈(끔 = 빈 목록)
@@ -14507,14 +14507,18 @@ function onGameTick(now) {
   //   ★★[T714] **다음 경계가 왔는데 마감이 아직이면 마감이 먼저**(T690 "다음 경계 앞 마무리" 문법 · 손잡이 `T714_DUE_FIRST` 기본 켬 · `=0` = 종전).
   //     하루가 마감보다 짧으면(빠른 시계 · 무거운 날) 결정 몫 · 번갈아 때문에 마감 몫이 한 틱에 수 ms 로 줄어 마감이 하루의 몇 배를 끈다(실측 4초 하루에 15~120초).
   //     ⇒ 밀린 마감은 이 틱 머리 자리에서 공용 몫을 남김없이 먼저 쓴다(몫 남기기 끔 — 결정 문 · 뒤 문은 그 나머지). 마감이 끝나면 다음 날이 열린다(차례 · 값 그대로).
+  _dayEdge(now);   // ★[T1663] 하루 경계 · 마감 몫(종전 이 자리 글자 그대로 — 하네스가 부르려고 함수로 뺐다)
+}
+function _dayEdge(now) {
   if (T1503_CLOSE_SLICE && _t1503DueForce(now)) return;   // ★[T1503 ⓓ] 다음 날이 왔다 — 남은 마감을 이 틱에 다 닫는다(센다)
   if (state.tickJobs) { const _due = T714_DUE_FIRST && TB.DEC_FIRST && (T731_ON ? _t731Due(now) : gameDayOf(now) > state.lastGameDay); if (_due) { TB.lateBegin(); _probe.t714Due = (_probe.t714Due || 0) + 1; }
     if (!_due && T695_LATE()) { state._t695C = true; return; } state._t695Starved = false; if (!TB.out(TICK_SLICE_MS, 'close')) _drainTickJobs(now); return; }
   if (T731_ON) { _t731Tick(now); return; }   // ★[T731] 켬 = 마을마다 현지 00:00 정산(동 → 서 · 아래 `_t731Tick`) · 끔 = 아래 종전 그대로
   if (state.dayFreeze) return;
   if (T690_DAY_PHASE) { const n = _t690Due(now); if (n) { _t690Open(n, gameDayOf(now) > state.lastGameDay); _drainTickJobs(now); return; } }   // ★[T690] 위상이 온 마을의 생활층(다음 경계 전엔 남은 전부)
-  const day = gameDayOf(now);
+  let day = gameDayOf(now);
   if (day <= state.lastGameDay) return;
+  if (T1503_CLOSE_SLICE && state._t1503Owe) { const d0 = day; day = state.lastGameDay + 1; state._t1503Owe = d0 > day; }   // ★[T1663] 켬 = 마감이 밀려 늦은 날은 건너뛰지 않고 차례대로(끔 = 종전 그대로)
   state.lastGameDay = day;
   _openDayJobs(now);
   if (!TB.out(TICK_SLICE_MS, 'close')) _drainTickJobs(now);
@@ -14618,7 +14622,8 @@ function _t731Tick(now) {
     if (fr) return;
     const L = _t731Order();   // ★[T744] 마을 0(빈 세계 · 새 세계)이면 λ = 0 의 날(세계 경계)로 머리 · 꼬리만 — 종전처럼 econ 날은 간다(T731 은 여기서 멈췄다: test-recut 빈 세계)
     if ((L.length ? _t731LD(L[0], now) : gameDayOf(now)) <= state.t731Day) return;
-    const D = Math.max(state.t731Day + 1, _t731Base(now));   // 하루 넘게 밀렸으면 종전처럼 건너뛴다(따라잡기 0)
+    const _b = _t731Base(now), D = (T1503_CLOSE_SLICE && state._t1503Owe) ? state.t731Day + 1 : Math.max(state.t731Day + 1, _b);   // 하루 넘게 밀렸으면 종전처럼 건너뛴다(따라잡기 0) · ★[T1663] 켬 = 마감이 밀려서 늦은 것이면 다음 날부터 차례대로(건너뛴 날 0 · 다 따라잡으면 빚을 지운다)
+    if (T1503_CLOSE_SLICE) state._t1503Owe = !!state._t1503Owe && _b > D;
     W = state._t731 = { D, list: L, all: state.villages.slice(), extra: state.world.villages.filter((ev) => !state.byEcon.has(ev)), P: null, C: null, wit: [], open: now };
     state.lastGameDay = D; state._t731Anchor = D - (L.length ? (L[0]._lonMid || 0) : 0);
     head = true;
@@ -15120,9 +15125,18 @@ function _t1503Due(now) {
   return hi > W.D;
 }
 function _t1503DueForce(now) { if (!state.tickJobs || !_t1503Due(now)) return false; _t1503ForceClose(now); return true; }
+// ★★[T1663 · T1627 회부 2 · 재민 10-05 "하루에 몰아서 처리하는 일이 있으면 안 된다"] **몰아 닫지 않고 이어 닫는다.**
+//   종전(T1503 ⓓ)은 다음 것이 온 틱에 남은 마감을 몫 ∞ 로 다 닫았다 — 실제 시계 판 셋 중 둘에서 날 1 에 2.7 · 12.6초 한 틱.
+//   이제 다음 것이 와도 남은 마감은 이 틱 머리 자리에서 **틱 몫대로**(T714 "다음 경계가 왔는데 마감이 아직이면 마감이 먼저" 그 문 —
+//   결정 몫을 안 남긴다 · `TB.lateBegin`) 닫고, 다음 날 · 다음 창은 마감이 다 닫힌 뒤에 차례대로 연다(`state.tickJobs` 가 서 있는 동안 안 연다 — 종전 그대로).
+//   밀린 동안 그날 값을 읽는 곳은 지금 나눠 닫는 동안과 같다(몸 결정 얼림 · 대기 큐 — T698 ①). 빚 `state._t1503Owe` = 밀린 날을 건너뛰지 않게(아래 `_t731Tick` · 끔 경계).
+//   가상 시계(한 틱 안에서 시계가 안 흐른다)는 몫이 안 닳아 그 틱에 다 닫는다 — 종전과 같은 답.
 function _t1503ForceClose(now) {
-  const t0 = Date.now(); state._t1503Force = true; _t1503.forced++;
-  try { _drainTickJobs(now); } finally { state._t1503Force = false; }
+  const t0 = Date.now(), C = state.tickCtx;
+  if (C && !C.t1663Due) { C.t1663Due = true; _t1503.forced++; }   // 이 마감에 다음 것이 온 횟수(마감 하나에 한 번)
+  _t1503.carry = (_t1503.carry | 0) + 1; state._t1503Owe = true;
+  TB.lateBegin(); _probe.t714Due = (_probe.t714Due || 0) + 1;
+  if (!TB.out(TICK_SLICE_MS, 'close')) _drainTickJobs(now);
   const d = Date.now() - t0; _t1503.forcedMs += d; if (d > _t1503.forcedMax) _t1503.forcedMax = d;
 }
 // 마감 — 요약 로그 + 계측 적재 + 대기 큐 방류.
@@ -15235,7 +15249,7 @@ function _t1376FailClose(C) {
 function _drainTickJobs(now) {
   const C = state.tickCtx, J = state.tickJobs;
   if (!C || !J) { state.tickJobs = null; state.tickCtx = null; return; }
-  const f0 = Date.now(), _B = (T1503_CLOSE_SLICE && state._t1503Force) ? Infinity : TB.left(TICK_SLICE_MS);   // ★[T687] 끔 = 조각 예산 그대로 · 켬 = 이 틱 남은 몫(문 예산보다 크지 않다) · ★[T1503 ⓓ] 다음 날이 왔다 = 남은 것 다
+  const f0 = Date.now(), _B = TB.left(TICK_SLICE_MS);   // ★[T687] 끔 = 조각 예산 그대로 · 켬 = 이 틱 남은 몫(문 예산보다 크지 않다) · ★[T1663] 다음 날이 와도 몫 ∞ 로 다 닫지 않는다(종전 T1503 ⓓ 걷음)
   C.frames = (C.frames || 0) + 1;
   try {
     do {
@@ -15264,7 +15278,7 @@ function _drainTickJobs(now) {
       //   ⇒ 기다림으로 돌아온 조각은 그 자리에 둔 채 프레임을 닫는다 — 남은 몫은 뒤 차례 문(도적 표본)이 쓴다. 차례 · 값 그대로(언제만).
       //   손잡이 `T714_WAIT_YIELD`(기본 켬 · `=0` = 종전 헛돎).
       if (rv === 'retry' && T714_WAIT_YIELD && state._t714Wait) { _probe.t714Yield = (_probe.t714Yield || 0) + 1; break; }
-    } while (J.length && (TICK_SLICE_MS === 0 || Date.now() - f0 < _B) && !(T1503_CLOSE_SLICE && _B !== Infinity && _t1503Late(J[0], _B - (Date.now() - f0))));   // ★[T1503 ⓒ] 다음 조각이 남은 몫에 안 들면 다음 틱 머리로
+    } while (J.length && (TICK_SLICE_MS === 0 || Date.now() - f0 < _B) && !(T1503_CLOSE_SLICE && _t1503Late(J[0], _B - (Date.now() - f0))));   // ★[T1503 ⓒ] 다음 조각이 남은 몫에 안 들면 다음 틱 머리로
   } catch (e) {
     console.error(`[${state.zoneId}] 🏘️ 마을 econ 틱 실패 (다음 경계에 재시도):`, e.message);
     state.tickJobs = null; state.tickCtx = null; _drainVillageWaitQ();
@@ -26113,7 +26127,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   __t1527: { T1527_ROUTE_KEEP, S: () => JSON.parse(JSON.stringify(_t1527S)), box: () => _t1527Box.size, get: (a, b) => getRoute(a, b), getR: (a, b, ms) => getRouteResumable(a, b, ms),
     fresh: (x0, y0, x1, y1) => { const r = _t1527Rec; _t1527Rec = null; try { return computeRoutePts(x0, y0, x1, y1); } finally { _t1527Rec = r; } }, job: () => _pathJob },
   __t1503: { T1503_DIST_KEEP, T1503_CLOSE_SLICE, T698: T698_BOUNDARY_SLICE, setup: (o) => { for (const k of Object.keys(o || {})) state[k] = o[k]; return state; }, dist: (r, o) => computeAndInjectDistMatrix(r, o), ditch: () => _t1327DitchRedig(),
-    stage: () => { let n = 0; while (_t957DistStage() === 'retry' && n < 1e7) n++; return n; }, bg: () => _t968DistBg(), inval: (cx, cy) => invalidateTradeDistances(cx, cy), specStep: (b) => _t1503SpecStep(b), spec: () => { let n = 0; do { _t1503SpecStep(1e9); n++; } while (state._t1503Spec && !state._t1503Spec.mat && n < 1e6); return !!(state._t1503Spec && state._t1503Spec.mat); }, drain: (now) => _drainTickJobs(now), due: (now) => T1503_CLOSE_SLICE && _t1503DueForce(now),
+    stage: () => { let n = 0; while (_t957DistStage() === 'retry' && n < 1e7) n++; return n; }, bg: () => _t968DistBg(), inval: (cx, cy) => invalidateTradeDistances(cx, cy), specStep: (b) => _t1503SpecStep(b), spec: () => { let n = 0; do { _t1503SpecStep(1e9); n++; } while (state._t1503Spec && !state._t1503Spec.mat && n < 1e6); return !!(state._t1503Spec && state._t1503Spec.mat); }, drain: (now) => _drainTickJobs(now), due: (now) => T1503_CLOSE_SLICE && _t1503DueForce(now), edge: (now) => _dayEdge(now),
     st: () => { const E = state._t598Edge; let done = 0; if (E) for (let i = 0; i < E.done.length; i++) if (E.done[i]) done++; return { s: Object.assign({}, _t1503, { prevD: _t1503.prevD ? _t1503.prevD.size : null, fence: Object.assign({}, _t1503.fence), spec: Object.assign({}, _t1503.spec) }), specReady: !!(state._t1503Spec && state._t1503Spec.mat), stale: state._t1503Stale ? state._t1503Stale.size : 0, keep: !!state._t1503Keep, job: _t957Dist ? { ready: !!_t957Dist.ready, full: !!_t957Dist.full } : null, dirty: !!state.distDirty, edgeNodes: done, cost: _t1503Cost.size, perf: (() => { try { return Object.keys(probeStats()).filter((k) => /^t1503/.test(k)); } catch (e) { return [String(e.message).slice(0, 40)]; } })() }; },
     edgeAll: () => { const E = state._t598Edge, gw = state._t598Gw | 0, ta = state._distCtx && state._distCtx.ta; if (!E || !gw || !ta) return null; const F = { done: new Uint16Array(E.done.length), ok: new Uint16Array(E.ok.length) }; const T0 = ta._t1440M; ta._t1440M = F; let bad = 0, n = 0; try { for (let i = 0; i < E.done.length; i++) { const d0 = E.done[i]; if (!d0) continue; for (let b = 0; b < 9; b++) { if (!(d0 & (1 << b)) || b === 4) continue; n++; if (_t598EdgeOk(ta, i % gw, (i / gw) | 0, ((b / 3) | 0) - 1, (b % 3) - 1, gw) !== !!(E.ok[i] & (1 << b))) bad++; } } } finally { if (T0 === undefined) delete ta._t1440M; else ta._t1440M = T0; } return { n, bad }; } },   // ★[T1503] 하네스 문(읽기 · 부르기만 — 제품 줄은 안 부른다)
   T1519_BRIDGE_SHARE, t1519Stat, t1519SiteStat, __t1519: { rows: (s) => _t1519Rows(s), value: (v, s, R) => _t1519Value(v, s, R), haul: (v, s) => _t1519Haul(v, s), vilDay: (v) => _t1519VilDay(v, _t527Sites() || []), payback: () => _t1519Payback(), price: (e) => _t1519PriceFn(e), V: _t1519V, departs: (n) => _t1519Departs(n) },   // ★[T1519]
