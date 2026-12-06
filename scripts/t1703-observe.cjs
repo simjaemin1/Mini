@@ -12,6 +12,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const COLS = ['id', 'dd', 'res', 'amt', 'from', 'to', 'dist', 'tr', 'bel', 'S0', 'st0', 'pOwn', 'pOwnEnd', 'rOwnN', 'rOwnAmt', 'rAllN', 'rAllAmt', 'pROwn', 'pRAll', 'sameDayOwn',
     'kind', 'ad', 'pArr', 'stArr', 'pA0', 'pA1', 'pA2', 'inSame', 'inOther', 'nInSame', 'nInOther', 'pSale', 'pAfter', 'nSameDay', 'use30', 'inToday', 'tabLag'];
   if (process.env.T1707_X === '1') COLS.push('toFEd', 'toDebt', 'offD', 'offDS', 'offA', 'offAS', 'ret', 'retAmt', 'retBase', 'retHome', 'credit');
+  if (process.env.T1714_X === '1') COLS.push('toCold', 'd4', 'd4res', 'd4qty');
   if (process.env.T1711_X === '1') COLS.push('fAdj', 'fT', 'fS', 'fWin', 'fWs', 'bel1', 'pf1', 'own1');
   const C = Object.fromEntries(COLS.map((k, i) => [k, i]));
   const car = [], pend = new Map(), meta = {}, P707 = new Map();
@@ -49,6 +50,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
     else if (SU > 0 && !(ctx.CAP_TARGET && ctx.CAP_TARGET[r] !== undefined)) { const c = (v._consEMA || {})[r] || 0; tg = c * 30; }
     const nw = T.base * Math.max(0.01, Math.min(T.maxAdj, tg > 0 ? Math.pow(tg / se, T.e) : 0));
     return [cur, nw]; };
+  const X14 = process.env.T1714_X === '1', rr0ok = (to, x, r) => x !== r && (to.storage[x] || 0) > 1;
   const LINK = { food: 3, fuel: 4, cloth: 8, tool: 16, other: 0 };
   const baseOf = (v, r) => { let b = BASE.get(r); if (b == null) { try { b = E._targetV2(v, r, E._targetCtxV2(v)).base || 0; } catch (e) { b = 0; } BASE.set(r, b); } return b; };
   const offerOf = (v, stor, key) => { let o = OFF.get(key); if (o) return o; const w = Object.create(v); w.storage = stor; let ctx; try { ctx = E._targetCtxV2(w); } catch (e) { ctx = undefined; } let all = 0, sur = 0;
@@ -75,6 +77,13 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
       row.__pFd = c.pFrom_at_depart; row.__toObj = to;
       if (X7) { const N = Math.max(1, (to.npcs || []).length); row[C.toFEd] = R6(V1.totalFoodEquivalent(to) / N); try { const fd = V1.foodDebtOf(to); row[C.toDebt] = R6(fd ? fd.mean : 0); } catch (e) { }
         const o = offerOf(to, to.storage, 'd|' + to.name + '|' + d); row[C.offD] = R6(o[0]); row[C.offDS] = R6(o[1]); }
+      if (X14) { row[C.toCold] = (to._fuelCov !== undefined && to._fuelCov < 1) ? R6(to._fuelCov) : 1;
+        try { const fP = c.from._priceCache || E.computeShadowPrices(c.from), tP = to._priceCache || E.computeShadowPrices(to);
+          const gross = E._impactSellV2(view(to, r, st0), r, amt), budget = gross * (1 - 0.03) / (1 + 0.03);
+          let rr = c.returnRes && rr0ok(to, c.returnRes, r) ? c.returnRes : null;
+          if (!rr) { let br = 0; for (const x in tP) { if (x === r || !((to.storage[x] || 0) > 1)) continue; const ra = (fP[x] || 0) / (tP[x] || Infinity); if (ra > br) { br = ra; rr = x; } } }
+          let qty = 0; if (rr) { const w2 = Object.create(to); w2.storage = Object.assign({}, to.storage, { [r]: st0 + amt }); qty = E._impactBuyV2(w2, rr, budget, 0).qty; }
+          row[C.d4] = R6(rr ? qty * (fP[rr] || 0) / amt : 0); row[C.d4res] = rr; row[C.d4qty] = R6(qty); } catch (e) { meta.e14 = String(e).slice(0, 200); } }
       if (X11) { const fv = c.from; try { const ctx = E._targetCtxV2(fv), T = E._targetV2(fv, r, ctx); if (T && T.base > 0) { const N = Math.max(1, fv.npcs.length); row[C.fAdj] = R6(E._priceFromV2(T) / T.base); row[C.fT] = R6(T.target); row[C.fS] = R6(T.sEff); const [wn, ws] = winOf(fv, r, T, ctx, N, fv._consEMA || {}); row[C.fWin] = wn; row[C.fWs] = ws; } } catch (e) { }
         const pb = p11(to, r, to.storage); row[C.bel1] = R6(pb[0] > 0 ? row[C.bel] * pb[1] / pb[0] : NaN); const pf = p11(fv, r, fv.storage); row[C.pf1] = R6(pf[0] > 0 ? (c.pFrom_at_depart || 0) * pf[1] / pf[0] : NaN);
         let sm = 0; const K = 8; for (let k = 0; k < K; k++) { const st = Object.assign({}, to.storage, { [r]: st0 + amt * (k + 0.5) / K }); sm += p11(to, r, st)[1]; } row[C.own1] = R6(pb[0] > 0 ? row[C.bel] * (sm / K) / pb[0] : NaN); }
@@ -110,7 +119,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
       row.push(R6(row.__pFd)); car.push(row);
     }
     // ③ 하루 쓰는 양(짐이 닿는 마을 · 품목만)
-    if (d !== last && DIST) { let pop = 0, fd = 0; for (const v of V) { pop += (v.npcs || []).length; fd += v._fdDeadTot || 0; } daily.push([d, pop, fd]);
+    if (d !== last && DIST) { let pop = 0, fd = 0, cold = 0, emptyV = 0; for (const v of V) { const n = (v.npcs || []).length; pop += n; fd += v._fdDeadTot || 0; if (n && v._fuelCov !== undefined && v._fuelCov < 1) cold++; if (!n) emptyV++; } daily.push([d, pop, fd, cold, emptyV]);
       for (const v of V) { if (!(v.npcs && v.npcs.length)) continue; let ctx; try { ctx = E._targetCtxV2(v); } catch (e) { continue; }
         for (const r of seenRes) { let T; try { T = E._targetV2(v, r, ctx); } catch (e) { continue; } if (!T || !(T.base > 0)) continue; const p = E._priceNowV2(v, r); hAdd(grpOf(r), p / T.base, T.sEff <= 0.1 + 1e-9); } } }
     if (d !== last && X7) { if (!TR) { const v0 = V.find((v) => v.npcs && v.npcs.length); if (v0) TR = Object.keys(E.computeShadowPrices(v0)); }
