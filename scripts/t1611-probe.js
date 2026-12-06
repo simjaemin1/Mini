@@ -462,6 +462,7 @@ const VNAMES = {
   _t1063DayBnd: { post: '(a)=>({vil:a[0]?a[0].length:0})' },
   _oreMineDaily: { post: '()=>({vil:1})' },
   _t957DistStage: { post: '()=>({vil:state.villages.length})' },
+  _t1503ForceClose: { post: '()=>({jobs:0})' }, _t1503Due: { post: '(a,r)=>({due:r?1:0})' },   // ★[T1663] 강제 닫기 · 다음 것이 왔나(켬 판만 불린다)
   _scanExtra: { post: '()=>({})' }, _noteTradeDays: { post: '()=>({vil:state.villages.length})' },
   _t1535Day: { post: '(a)=>({evs:a[0]?a[0].length:0})' }, _t1189PxRecord: { post: '()=>({vil:state.villages.length})' }, _t1306Record: { post: '()=>({vil:state.villages.length})' },
   _lifeHandsIn: { post: '()=>({vil:1})' }, syncVillagePop: { post: '()=>({vil:1})' }, syncVillageJobs: { post: '()=>({vil:1})' }, syncVillageClothes: { post: '()=>({vil:1})' },

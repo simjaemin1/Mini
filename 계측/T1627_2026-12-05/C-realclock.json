@@ -1,0 +1,200 @@
+{
+ "seed": "1020",
+ "days": 45,
+ "over33": 204,
+ "over100": 52,
+ "maxMs": 2691.9,
+ "maxDay": 1,
+ "eventsTop": 45,
+ "tops": {
+  "events": 45,
+  "econ:caravan": 6,
+  "(조각 밖)": 1
+ },
+ "topMx": {
+  "events": 303.1,
+  "(조각 밖)": 2691.9,
+  "econ:caravan": 148.1
+ },
+ "gameTickSumMs": 247722,
+ "gameTickSumMsPerDay": 5505,
+ "childCpuSecTotal": 468.2,
+ "childCpuSecPerDay": 10.4,
+ "longest": [
+  {
+   "d": 1,
+   "ms": 2691.9,
+   "top": "(조각 밖)",
+   "topMs": 0,
+   "fx": null
+  },
+  {
+   "d": 39,
+   "ms": 303.1,
+   "top": "events",
+   "topMs": 288.8,
+   "fx": "L.scanDay (events.js:735) 244.8 ms · 조각 events"
+  },
+  {
+   "d": 34,
+   "ms": 296.6,
+   "top": "events",
+   "topMs": 287.6,
+   "fx": "L.scanDay (events.js:735) 233.7 ms · 조각 events"
+  },
+  {
+   "d": 27,
+   "ms": 275.9,
+   "top": "events",
+   "topMs": 264.1,
+   "fx": "L.scanDay (events.js:735) 218.9 ms · 조각 events"
+  },
+  {
+   "d": 29,
+   "ms": 267.7,
+   "top": "events",
+   "topMs": 255.6,
+   "fx": "L.scanDay (events.js:735) 215.7 ms · 조각 events"
+  },
+  {
+   "d": 31,
+   "ms": 267.3,
+   "top": "events",
+   "topMs": 260.2,
+   "fx": "L.scanDay (events.js:735) 219.5 ms · 조각 events"
+  },
+  {
+   "d": 38,
+   "ms": 263.3,
+   "top": "events",
+   "topMs": 256.2,
+   "fx": "L.scanDay (events.js:735) 229.5 ms · 조각 events"
+  },
+  {
+   "d": 42,
+   "ms": 255.8,
+   "top": "events",
+   "topMs": 249.6,
+   "fx": "L.scanDay (events.js:735) 215.3 ms · 조각 events"
+  },
+  {
+   "d": 43,
+   "ms": 253.7,
+   "top": "events",
+   "topMs": 251.7,
+   "fx": "L.scanDay (events.js:735) 212.3 ms · 조각 events"
+  },
+  {
+   "d": 26,
+   "ms": 252.2,
+   "top": "events",
+   "topMs": 239.9,
+   "fx": "L.scanDay (events.js:735) 200.1 ms · 조각 events"
+  },
+  {
+   "d": 14,
+   "ms": 234,
+   "top": "events",
+   "topMs": 227.7,
+   "fx": "L.scanDay (events.js:735) 189.2 ms · 조각 events"
+  },
+  {
+   "d": 44,
+   "ms": 230.1,
+   "top": "events",
+   "topMs": 228.5,
+   "fx": "L.scanDay (events.js:735) 190 ms · 조각 events"
+  },
+  {
+   "d": 25,
+   "ms": 223,
+   "top": "events",
+   "topMs": 211.6,
+   "fx": "L.scanDay (events.js:735) 178.5 ms · 조각 events"
+  },
+  {
+   "d": 8,
+   "ms": 222,
+   "top": "events",
+   "topMs": 218.6,
+   "fx": "L.scanDay (events.js:735) 183.1 ms · 조각 events"
+  },
+  {
+   "d": 5,
+   "ms": 221.7,
+   "top": "events",
+   "topMs": 207.7,
+   "fx": "L.scanDay (events.js:735) 175.9 ms · 조각 events"
+  },
+  {
+   "d": 6,
+   "ms": 221.6,
+   "top": "events",
+   "topMs": 216.7,
+   "fx": "L.scanDay (events.js:735) 186.1 ms · 조각 events"
+  },
+  {
+   "d": 40,
+   "ms": 217.9,
+   "top": "events",
+   "topMs": 216.3,
+   "fx": "L.scanDay (events.js:735) 188.5 ms · 조각 events"
+  },
+  {
+   "d": 24,
+   "ms": 214.8,
+   "top": "events",
+   "topMs": 203.2,
+   "fx": "L.scanDay (events.js:735) 165.6 ms · 조각 events"
+  },
+  {
+   "d": 4,
+   "ms": 211.6,
+   "top": "events",
+   "topMs": 196.9,
+   "fx": "L.scanDay (events.js:735) 166.3 ms · 조각 events"
+  },
+  {
+   "d": 36,
+   "ms": 209.7,
+   "top": "events",
+   "topMs": 207.5,
+   "fx": "L.scanDay (events.js:735) 175.7 ms · 조각 events"
+  },
+  {
+   "d": 35,
+   "ms": 205.2,
+   "top": "events",
+   "topMs": 196.2,
+   "fx": "L.scanDay (events.js:735) 165.4 ms · 조각 events"
+  },
+  {
+   "d": 15,
+   "ms": 195.3,
+   "top": "events",
+   "topMs": 188.4,
+   "fx": "L.scanDay (events.js:735) 153.3 ms · 조각 events"
+  },
+  {
+   "d": 37,
+   "ms": 194.8,
+   "top": "events",
+   "topMs": 187.8,
+   "fx": "L.scanDay (events.js:735) 160.7 ms · 조각 events"
+  },
+  {
+   "d": 33,
+   "ms": 193.9,
+   "top": "events",
+   "topMs": 192.9,
+   "fx": "L.scanDay (events.js:735) 164.1 ms · 조각 events"
+  },
+  {
+   "d": 41,
+   "ms": 192.3,
+   "top": "events",
+   "topMs": 191,
+   "fx": "L.scanDay (events.js:735) 159.6 ms · 조각 events"
+  }
+ ]
+}
