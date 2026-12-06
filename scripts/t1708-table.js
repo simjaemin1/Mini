@@ -1,5 +1,5 @@
-// @harness-only
-// (@regress 없음 — 표 자 · 판정 0 · 제품 무접촉 · `t1696-bronze-observe.cjs` 가 쓴 JSON(끔 · 켬)을 견줘 마크다운 표로)
+// (표 자 · 제품 무접촉)
+// (회귀 표지 없음 — 표 자 · 판정 0 · 제품 무접촉 · `t1696-bronze-observe.cjs` 가 쓴 JSON(끔 · 켬)을 견줘 마크다운 표로)
 // === scripts/t1708-table.js — T1708 원석 · 금속 파생수요 끔 ↔ 켬 견줌 ==========
 //   node scripts/t1708-table.js <폴더>   (폴더 안 off<시드>.json · on<시드>.json · off<시드>.log · on<시드>.log)
 'use strict';

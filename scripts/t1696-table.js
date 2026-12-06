@@ -1,5 +1,5 @@
-// @harness-only
-// (@regress 없음 — 표 자 · 판정 0 · 제품 무접촉 · 관찰기 `t1696-bronze-observe.cjs` 가 쓴 JSON 을 읽어 마크다운 표로)
+// (표 자 · 제품 무접촉)
+// (회귀 표지 없음 — 표 자 · 판정 0 · 제품 무접촉 · 관찰기 `t1696-bronze-observe.cjs` 가 쓴 JSON 을 읽어 마크다운 표로)
 // === scripts/t1696-table.js — 청동 사슬 고리마다 100날 표 · 막는 까닭 몫 · 마을 너비 · 짐 ==========
 //   node scripts/t1696-table.js <s1020.json> [<s7.json> …]
 'use strict';

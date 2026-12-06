@@ -75,7 +75,7 @@ ok(oOk(O0), '⑤ 남는 시간 문은 \'휴식\' 앞 자리에서만(여덟 자�
 const pa = BAIT('server/villages.js', "(T1451_SITES && j === 'lumberjack' && E.woodActOn(e));", "(T1451_SITES && j === 'lumberjack');");
 const Ba1 = run({ ...ACT, T1451_SITES: '1' }, SIDE(pa, 5)), Ba0 = run(ACT, SIDE(pa, 5)), Baz = run({ ...ACT, T1451_SITES: '1' }, SIDE(pa, 0));
 ok(Ba1.baitN === 1 && !Ba1.err && !sOk(Ba1, Ba0, Baz), '⑥ 미끼 ⓐ — 바꾼 자리 1곳(색인 칸 문 뺌 — 현장 없이 장부만)인 villages 사본은 ② 빨강', JSON.stringify({ zero: Baz.r, baitN: Ba1.baitN }));
-const Bb = run({ T1422_SIDE_WORK: '1', T325_WOOD_ACT: '1' }, LED(BAIT('sim/economy-sim.js', '      if (productionFormulaOff(v, npc.currentJob)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다', '      ')));
+const Bb = run({ T1422_SIDE_WORK: '1', T325_WOOD_ACT: '1' }, LED(BAIT('sim/economy-sim.js', '      if (productionFormulaOff(v, npc.currentJob, npc)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다', '      ')));
 ok(Bb.baitN === 1 && !Bb.err && !lOk(Bb), '⑥ 미끼 ⓑ — 바꾼 자리 1곳(식 닫힘 문 뺌)인 econ 사본은 ③ 빨강(몸 · 식 두 번 셈)', JSON.stringify(Bb));
 const Bc1 = run({ ...FARM, T1451_FARM_CALL: '1' }, FC(BAIT('sim/economy-sim.js', '  if (!t1451CallMul(v)) return Infinity;', '')));
 ok(Bc1.baitN === 1 && !Bc1.err && !fOk(Bc1, F0), '⑥ 미끼 ⓒ — 바꾼 자리 1곳(부름 0 문 뺌)인 econ 사본은 ④ 빨강', JSON.stringify(Bc1));

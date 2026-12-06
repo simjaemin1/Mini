@@ -18993,7 +18993,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     // produceSpecial 분기 — 각 산출에 대해 세금 떼고 storage로
     const addProduce = (r, amt, exactPreserve=false) => {
       if(T1192_FISH_SPECIES&&exactPreserve){if(!(amt>0))return;v.storage[r]=(v.storage[r]||0)+amt;dailyProduction[r]=(dailyProduction[r]||0)+amt;dailyProductionPotential[r]=(dailyProductionPotential[r]||0)+amt;return;}
-      if (productionFormulaOff(v, npc.currentJob, npc)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다 · ★[T1743] 켬 = 몸 없는 광부는 사람마다 연다(끔 = 셋째 칸 안 읽음)
+      // ★[T1743] 셋째 칸 npc — 켬 = 몸 없는 광부는 사람마다 연다(끔 = 안 읽음)
+      if (productionFormulaOff(v, npc.currentJob, npc)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다
       if(T1188_ORE_SPLIT&&r==='ore'){for(const[k,q]of Object.entries(OreGoods.split(amt,oreSourceMix(v))))addProduce(k,q);return;}
       const sm = satMul(r, amt);
       if (!npc._t1422F) {   // ★[T1422] 남는 시간 몫은 잠재 · 여유노동에 안 든다(끔 = 늘 참)

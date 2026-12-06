@@ -18785,9 +18785,9 @@ function _t1743Mark(vil) {
   vil.econ._t1743Bodies = n;
 }
 function _lifeHandsIn(vil) {
-  _t1743Mark(vil);
   _t1195HuntIn(vil);   // ★[T1195] 어제 사냥꾼 몸이 잡은 짐승 → 곳간(econ 틱 바로 앞 · T720 켬이어도 · 끔 = 첫 줄에서 돌아간다)
   _t1196Seats(vil);   // ★[T1196] econ 틱 앞 — 장인 빈 몸 명부(끔 · 랩 = 첫 줄에서 돌아간다)
+  _t1743Mark(vil);   // ★[T1743] 판 자 전용 — 그 마을 광부 몸 수(끔 = 첫 줄에서 돌아간다 · econ 틱 앞)
   _t1422In(vil);   // ★[T1422] 어제 남는 시간 식량 · 땔감 몸 시간 → econ(끔 = 첫 줄에서 돌아간다 · econ 틱 앞)
   if (_bodyFirstOn('lumberjack') && LIFE_ON && _lifeEcon().T325_WOOD_ACT && vil && vil.econ && vil._terrSet && vil._terrSet.size) {
     _lifeVL();

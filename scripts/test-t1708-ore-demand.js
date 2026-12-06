@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @bait 2
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
 // === scripts/test-t1708-ore-demand.js — 청동 사슬: 원석 · 구리 · 주석의 파생수요(`T1708_ORE_DEMAND` · 끔 기본) ===
 //
@@ -99,9 +100,7 @@ const off = run('off'), on = run('on');
 checks(off, on, true);
 for (const a of ['0', '', 'true']) ok(!run(a).on, `① '${a}' = 끔`);
 console.log('미끼(각각 빨강이어야):');
-for (const m of ['offleak', 'metalonly']) {
-  const red = !checks(run('off', m), run('on', m), false);
-  ok(red, `미끼 ${m} 빨강`);
-}
+{ const red = !checks(run('off', 'offleak'), run('on', 'offleak'), false); ok(red, '미끼 offleak — 한 줄 바꾼 사본 → 빨강 · 바꾼 자리 1'); }
+{ const red = !checks(run('off', 'metalonly'), run('on', 'metalonly'), false); ok(red, '미끼 metalonly — 한 줄 바꾼 사본 → 빨강 · 바꾼 자리 1'); }
 console.log(`\n${pass}/${fail}`);
 process.exit(fail ? 1 : 0);

@@ -18,7 +18,7 @@ if(process.env.T1180_MUTANT){
  const old=Module._extensions['.js'],kind=process.env.T1180_MUTANT;
  Module._extensions['.js']=function(m,file){const target=path.join(ROOT,kind==='formula'?'sim/economy-sim.js':'server/villages.js');if(file!==target)return old(m,file);let src=fs.readFileSync(file,'utf8');
   if(kind==='cell'){const hit=src.match(/function _t312Take\(vil, day, key, want\) \{[\s\S]*?\n\}/);assert(hit);src=src.replace(hit[0],"function _t312Take(vil, day, key, want) { return _actTake(_t312Day(vil,day),key,want); }");}
-  else{const needle=kind==='formula'?'if (productionFormulaOff(v, npc.currentJob)) return;':'if (Math.hypot(npc.x - S.tx, npc.y - S.ty) > 44)';assert(src.includes(needle));src=src.replace(needle,kind==='formula'?'if (false) return;':'if (false)');}
+  else{const needle=kind==='formula'?'if (productionFormulaOff(v, npc.currentJob, npc)) return;':'if (Math.hypot(npc.x - S.tx, npc.y - S.ty) > 44)';assert(src.includes(needle));src=src.replace(needle,kind==='formula'?'if (false) return;':'if (false)');}
   m._compile(src,file);
  };
 }

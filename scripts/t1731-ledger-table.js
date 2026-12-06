@@ -1,5 +1,5 @@
-// @harness-only
-// (@regress 없음 — T1731 표 기계 · 판정 0 · 제품 무접촉)
+// (표 자 · 제품 무접촉)
+// (회귀 표지 없음 — T1731 표 기계 · 판정 0 · 제품 무접촉)
 // === scripts/t1731-ledger-table.js — 서버 1020 끔 ↔ 켬 마을 장부(t1696-bronze-observe.cjs 서버 꼴 `ledger` · `tlog`)로 더 죽은 굶어 죽음을 가른다 ===
 //   node scripts/t1731-ledger-table.js <끔.json> <켬.json>  → 마크다운 표(표준 출력)
 //   가르는 차례(마을마다 · 켬 − 끔 굶어 죽음 > 0 인 마을):

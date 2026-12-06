@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @bait 2
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
 // === scripts/test-t1743-mine-nobody.js — 판 자 전용: 몸 없는 광부는 식이 캔다(`T1743_MINE_NOBODY` · 끔 기본) ===
 //
@@ -7,7 +8,7 @@
 //   ② 켬 · 실제 호스트 — 마을 안 광부 차례로 앞의 `_t1743Bodies` 명은 닫힘(몸이 캔다) · 나머지는 열림(식) · 몸 수 칸이 없는 날은 닫힘(종전)
 //      몸 수 ≥ 광부 수(제품 몸 무제한)면 모두 닫힘 = 바뀌는 것 0
 //   ③ 랩(호스트 등록 없음)은 켬이어도 광부 식이 열림 그대로 · 다른 직업(어부)은 손잡이와 무관
-//   ④ 호스트 줄(글자) — `_lifeHandsIn` 첫 줄이 `_t1743Mark(vil)` · 일괄이 몸 없는 광부 수(`_nCut`)만큼 깎는다 · 번들에 손잡이가 실렸다
+//   ④ 호스트 줄(글자) — `_lifeHandsIn` 머리(`_t1196Seats` 다음)에 `_t1743Mark(vil)` · 일괄이 몸 없는 광부 수(`_nCut`)만큼 깎는다 · 번들에 손잡이가 실렸다
 //   ⑤ 미끼(사본 — 정본 파일 무변 · 한 줄만 바꿔 싣는다) — 각각 빨강:
 //      `ignorebodies`(몸 수를 안 봄 — 켬이면 몸 있는 광부도 식이 캠 = 두 번 넣기) · `offleak`(끔에서도 몸 없는 광부 술어가 참)
 //
@@ -71,11 +72,12 @@ console.log('=== T1743 판 자 전용 — 몸 없는 광부는 식이 캔다 ===
 for (const arm of ['off', 'on', 'true', '0', '']) { const r = run(arm); if (r.code !== 0) process.stdout.write(r.out); ok(r.code === 0, `아이 판 '${arm}' 초록`); }
 // ④ 호스트 줄(글자)
 const VS = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
-ok(/function _lifeHandsIn\(vil\) \{\n  _t1743Mark\(vil\);/.test(VS), '④ `_lifeHandsIn` 첫 줄 = `_t1743Mark(vil)`(econ 틱 앞)');
+ok(/function _lifeHandsIn\(vil\) \{\n(?:  [^\n]*\n){0,3}  _t1743Mark\(vil\);/.test(VS), '④ `_lifeHandsIn` 머리(`_t1196Seats` 다음 · econ 틱 앞)에 `_t1743Mark(vil)`');
 ok(VS.includes('const teams = Math.max(1, Math.ceil(_nCut / MINE_TEAM));') && VS.includes('const _cutSkip = _t1743N != null ? !(_t1743N > 0) : _t724Skip, _nCut = _t1743N != null ? _t1743N : nMiner;'), '④ 일괄 = 몸 없는 광부 수만큼(끔 = 종전 `nMiner` · `_t724Skip`)');
 const B = fs.readFileSync(path.join(ROOT, 'sim', 'economy-engine.browser.js'), 'utf8');
 ok(B.includes('T1743_MINE_NOBODY') && B.includes('function t1743FormulaMiner'), '④ 번들에 손잡이가 실렸다');
 console.log('미끼(각각 빨강이어야):');
-for (const m of ['ignorebodies', 'offleak']) { const r = run(m === 'offleak' ? 'off' : 'on', m); ok(r.code !== 0, `미끼 ${m} 빨강`); }
+{ const r = run('on', 'ignorebodies'); ok(r.code !== 0, '미끼 ignorebodies — 몸 수 술어를 늘 참으로 바꾼 사본(켬) → 빨강 · 바꾼 자리 1'); }
+{ const r = run('off', 'offleak'); ok(r.code !== 0, '미끼 offleak — 손잡이 문을 뺀 사본(끔) → 빨강 · 바꾼 자리 1'); }
 console.log(`\n=== ${pass} 통과 · ${fail} 실패 ===`);
 process.exit(fail ? 1 : 0);
