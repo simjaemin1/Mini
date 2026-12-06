@@ -42,7 +42,7 @@ for k in R:
     SUM[k] = dict(W=W, byd=byd, inc=inc, last=last, fe=fe)
 P(f'\n(판 끝 날: ' + ' · '.join(f'{k} {SUM[k]["last"]}' for k in SUM) + ')')
 P('\n## 표 1 — 50날 줄(흐름 = 그 앞 50날 합 · 칸 = 그날)\n')
-cols = ['인구', '출생', '굶어 죽음', '자연 죽음', '식 죽음(dP<0)', '떠남', '굶는 마을-날', '세계 곳간 날치', '곳간 아래 사분위', '나무꾼 평균 합', '집 합', '빈 잠자리', '추운 마을-날', '먹을 것 문 깎음 마을-날', '집 문 막힘 마을-날', '빈 마을']
+cols = ['인구', '출생', '굶어 죽음', '자연 죽음', '식 죽음(dP<0)', '떠남', '굶는 마을-날', '세계 곳간 날치', '곳간 아래 사분위', '나무꾼 평균 합', '집 합', '빈 잠자리', '땔감 모자란 마을-날', '추위 > 0 마을-날', '먹을 것 문 깎음 마을-날', '집 문 막힘 마을-날', '빈 마을']
 P('| 팔 · 날 | ' + ' | '.join(cols) + ' |'); P('|---|' + '---|' * len(cols))
 ROWS = {}
 for k in SUM:
@@ -60,22 +60,23 @@ for k in SUM:
         lj = sum(r[I['lj']] for r in win) / 50
         hs = sum(r[I['housing']] or 0 for r in rows)
         cold = sum(1 for r in win if r[2] > 0 and r[I['fuelCov']] is not None and r[I['fuelCov']] < 1)
+        coldS = sum(1 for r in win if r[2] > 0 and (r[I['cold']] or 0) > 0)
         door = sum(1 for r in win if r[2] > 0 and r[I['t1306R']] is not None and r[I['t1306R']] < 1)
         gate = sum(1 for r in win if r[2] > 0 and r[I['gated']])
         empty = sum(1 for r in rows if r[2] == 0)
-        ROWS[(k, X)] = dict(pop=pop, b=b, fd=fd, nat=nat, form=dd - fd - nat, em=em, stv=stv, wsd=wsd, lq=lq, lj=lj, hs=hs, eb=hs - pop, cold=cold, door=door, gate=gate, empty=empty)
+        ROWS[(k, X)] = dict(pop=pop, b=b, fd=fd, nat=nat, form=dd - fd - nat, em=em, stv=stv, wsd=wsd, lq=lq, lj=lj, hs=hs, eb=hs - pop, cold=cold, coldS=coldS, door=door, gate=gate, empty=empty)
         o = ROWS[(k, X)]
-        P(f'| {k} {X} | {pop:,} | {b:,} | {fd} | {nat} | {o["form"]} | {em} | {stv:,} | {wsd:.3g} | {f3(lq)} | {lj:.0f} | {hs:,.0f} | {hs - pop:,.0f} | {cold:,} | {door:,} | {gate:,} | {empty} |')
+        P(f'| {k} {X} | {pop:,} | {b:,} | {fd} | {nat} | {o["form"]} | {em} | {stv:,} | {wsd:.3g} | {f3(lq)} | {lj:.0f} | {hs:,.0f} | {hs - pop:,.0f} | {cold:,} | {coldS:,} | {door:,} | {gate:,} | {empty} |')
 # ── 표 2 ── 나무꾼 고름 길
 P('\n## 표 2 — 나무꾼 고름 길(피커가 나무꾼을 돌려준 모든 부름 · 출생 배정 + 전환 · 400날)\n')
 P('길: `scaleEnd` = T1545 저울 맨 끝 줄(저울 맨 위가 나무꾼 — 맨 위에서 바로 돌려주는 줄은 식량 일 · 석공만) · `LJ1283a/b` = T1283 나무 모자람 문(나무꾼 0 / 한 사람 몫 ≥ 식량 쪽) · `LJ1148` = T1148 추위 빚 문 · `LJ717` = 기근 문 안 땔감 한 명 · `LJhouse` = 주거 안전망 · `allocEnd` = 끔 판의 실현 배분 맨 끝 · 그 밖 = 표지 없음. 장인 노동목표 줄은 나무꾼을 돌려주지 않는다(코드).\n')
-P('추움 = 그 마을 그날 땔감 충당 `_fuelCov` < 1(그 부름 때 칸 — 전날 연료 단계 값) · 잠자리 모자람 = 인구 − 집 > 0 · 목표 항 = 나무 v2 목표 `max(생존 몫 0.05 × N × 30, 지난 쓰임(가드면 0), 파생) + 지음` 가운데 가장 큰 항.\n')
+P('땔감 모자람 = 그 마을 그날 땔감 충당 `_fuelCov` < 1(추위와 따로 — 공통_짧은 낱말)(그 부름 때 칸 — 전날 연료 단계 값) · 잠자리 모자람 = 인구 − 집 > 0 · 목표 항 = 나무 v2 목표 `max(생존 몫 0.05 × N × 30, 지난 쓰임(가드면 0), 파생) + 지음` 가운데 가장 큰 항.\n')
 for k in R:
     PK = R[k]['pk']
     lj = [x for x in PK if x[2] == 'lumberjack']
     allp = len(PK)
     P(f'\n### {k} — 피커 부름 {allp:,} · 나무꾼 {len(lj):,}({pct(len(lj), allp)}) · 출생 배정 {sum(1 for x in lj if x[16]):,}\n')
-    P('| 길 | 고름 | 출생 배정 | 추운 날 | 잠자리 모자란 날 | 춥거나 모자란 날 | 둘 다 아님 | `_fuelCov` 가운데 | 인구 − 집 가운데 | 나무 값 ÷ 바탕 가운데 · 90 % | 이긴 항(생존 · 지난 쓰임 · 파생 · 지음) |')
+    P('| 길 | 고름 | 출생 배정 | 땔감 모자란 날 | 잠자리 모자란 날 | 땔감이나 잠자리 모자란 날 | 둘 다 아님 | `_fuelCov` 가운데 | 인구 − 집 가운데 | 나무 값 ÷ 바탕 가운데 · 90 % | 이긴 항(생존 · 지난 쓰임 · 파생 · 지음) |')
     P('|---|---|---|---|---|---|---|---|---|---|---|')
     g = C.defaultdict(list)
     for x in lj: g[x[11] or '그 밖'].append(x)
@@ -100,7 +101,7 @@ for k in R:
     gd = C.Counter(x[17][2] for x in lj if isinstance(x[17], list))
     P(f'\n지난 쓰임 가드(`subsGuard(wood, price)`): ' + ' · '.join(f'{"켬(지난 쓰임 0)" if a else "끔"} {b}' for a, b in gd.items()))
     # 50날 줄 나무꾼 고름
-    P('\n50날 줄 나무꾼 고름(춥거나 모자란 날 몫): ' + ' · '.join(f'{X}: {sum(1 for x in lj if X - 50 < x[0] <= X):,}({pct(sum(1 for x in lj if X - 50 < x[0] <= X and ((x[13] is not None and x[13] < 1) or (x[14] is not None and x[14] > 0))), sum(1 for x in lj if X - 50 < x[0] <= X))})' for X in range(50, 401, 50)))
+    P('\n50날 줄 나무꾼 고름(땔감이나 잠자리 모자란 날 몫): ' + ' · '.join(f'{X}: {sum(1 for x in lj if X - 50 < x[0] <= X):,}({pct(sum(1 for x in lj if X - 50 < x[0] <= X and ((x[13] is not None and x[13] < 1) or (x[14] is not None and x[14] > 0))), sum(1 for x in lj if X - 50 < x[0] <= X))})' for X in range(50, 401, 50)))
     # 전환(실제 옮김) 중 나무꾼으로
     SW = R[k]['swl']
     tolj = [x for x in SW if x[4] == 'lumberjack']; frlj = [x for x in SW if x[3] == 'lumberjack']

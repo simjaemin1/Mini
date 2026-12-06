@@ -12,6 +12,12 @@ function rep(c, a, b, tag) { const n = c.split(a).length - 1; if (n !== 1) { con
 const G = 'globalThis.';
 Module.prototype._compile = function (c, f) {
   if (f.endsWith(SIM2)) {
+    // 덧붙임 ① 가르기(계측만 · 제품 무변): PR_REVERT=keep|post|ret — 남은 세 줄 가운데 고른 줄을 종전 글자로 되돌려 싣는다
+    for (const k of (process.env.PR_REVERT || '').split(',').filter(Boolean)) {
+      const M = { keep: ["const target = Math.max(_t1725Subs(a.v, r, subs), buffer);", "const target = Math.max(subs * _t1419Sub(a.v, r, 'ref'), buffer);", 1], post: ["tg = Math.max(_t1725Subs(a.v, r, subs), buf)", "tg = Math.max(subs * _t1419Sub(a.v, r, 'ref'), buf)", 2], ret: ["_t1725Subs(from, r, subs)", "subs * _t1419Sub(from, r, 'ref')", 1] }[k];
+      const n = c.split(M[0]).length - 1; if (n !== M[2]) { console.error('PR_REVERT 자리 ' + n + ': ' + k); process.exit(3); }
+      c = c.split(M[0]).join(M[1]); console.error('[PR_REVERT] ' + k + ' ×' + n);
+    }
     c = rep(c, 'function tickDecay(v) {\n', 'function tickDecay(v) { const __w0 = (v.storage && v.storage.wood) || 0; ' + G + '__td && ' + G + '__td(v); __tdO(v); ' + G + '__tde && ' + G + '__tde(v, __w0); }\nfunction __tdO(v) {\n', 'td');
     c = rep(c, 'function tickSubsistence(v, day) {\n', 'function tickSubsistence(v, day) { const __w0 = (v.storage && v.storage.wood) || 0; __tsO(v, day); ' + G + '__tsb && ' + G + '__tsb(v, __w0 - ((v.storage && v.storage.wood) || 0)); }\nfunction __tsO(v, day) {\n', 'ts');
     c = rep(c, 'while (caravansLaunched + currentlyTrading < spareCap) {', 'while (caravansLaunched + currentlyTrading < spareCap) { ' + G + '__ti && ' + G + '__ti(a, day);', 'tw');
