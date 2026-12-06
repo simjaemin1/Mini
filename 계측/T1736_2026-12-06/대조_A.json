@@ -1,0 +1,61 @@
+{
+ "dir": "/tmp/t1736/A",
+ "segs": [
+  {
+   "from": 0,
+   "to": 200,
+   "sec": 744.8,
+   "code": 0,
+   "at": "2026-12-06T15:28:20.823Z"
+  },
+  {
+   "from": 200,
+   "to": 400,
+   "sec": 937.9,
+   "code": 0,
+   "at": "2026-12-06T15:43:59.106Z"
+  }
+ ],
+ "econ": {
+  "compared": 400,
+  "of": 400,
+  "diffDays": 0,
+  "first": null
+ },
+ "side": {
+  "compared": 400,
+  "of": 400,
+  "diffDays": 200,
+  "first": {
+   "day": 201,
+   "fields": [
+    "_bxQ",
+    "_site"
+   ]
+  }
+ },
+ "eight": {
+  "pop": 3345,
+  "dead": 0,
+  "ever": 51,
+  "weapQ": 165,
+  "expand": 513,
+  "board": 1798,
+  "toolQ": 3183.4,
+  "preserve": 0,
+  "grain": 10377
+ },
+ "baseEight": {
+  "pop": 3345,
+  "dead": 0,
+  "ever": 51,
+  "weapQ": 165,
+  "expand": 513,
+  "board": 1798,
+  "toolQ": 3183.4,
+  "preserve": 0,
+  "grain": 10377
+ },
+ "empty": 0,
+ "baseEmpty": 0
+}
