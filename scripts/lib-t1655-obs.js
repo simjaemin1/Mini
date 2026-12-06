@@ -27,6 +27,8 @@ const SNIP_V = `
   var t0 = cropDayTick; cropDayTick = function(e, nong, day, ck){ try { if (e && !_cropRipe(e, day)) { _cropSky(e, day); if (!_cropDormant(e, day)) { var wd = e.wd || 0, gf = _cropGrowFrac(e, day); var wl = (!e.ps && wd < L_WEEDS.length && gf >= L_WEEDS[wd] + 0.06) ? 1 : 0, pl = e.ps ? 1 : 0, wt = (nong && day - (e.w || e.p) >= L_WATERGAP + 8) ? 1 : 0; var o = H.pen.get(e); if (!o) { o = [0, 0, 0, 0]; H.pen.set(e, o); } o[0]++; if (wl) o[1]++; if (pl) o[2]++; if (wt) o[3]++; } } } catch (er) { H.err(er); } return t0.apply(this, arguments); };
   var n0 = _t1212Note; _t1212Note = function(npc, w){ try { H.note(npc, w); } catch (e) { H.err(e); } return n0.apply(this, arguments); };
   var c0 = _t1560Clear; _t1560Clear = function(){ var r = c0.apply(this, arguments); try { H.clearDec(r); } catch (e) { H.err(e); } return r; };
+  if (H.t82) { var c82 = _t1560Clear; _t1560Clear = function(vil, now, day){ var r = c82.apply(this, arguments); try { H.t82(vil, r, _t1560Vals(vil, now, day), day); } catch (e) { H.err(e); } return r; }; }   // ★[T1682 ④] 개간 고름의 두 값(같은 틱 캐시 — 다시 불러도 같은 답 · 값 무변)
+  H.knobsV = function(){ return { T1560_CLEAR_WHEN: T1560_CLEAR_WHEN, T1606_CLEAR_SMOOTH: T1606_CLEAR_SMOOTH, NPC_CAP_PER_VILLAGE: String(NPC_CAP_PER_VILLAGE), T1238_TERR_V2: T1238_TERR_V2, T1144_LIFE_EVENT: T1144_LIFE_EVENT, t1243On: _t1243On(), t1284On: _t1284On(), t1682: (typeof _t1682Stat !== 'undefined') ? _t1682Stat : null }; };
   var _vm = null; H.vil = function(id){ if (!_vm || _vm.n !== state.villages.length) { _vm = { n: state.villages.length, m: new Map() }; for (var i = 0; i < state.villages.length; i++) _vm.m.set(state.villages[i].dbId, state.villages[i]); } return _vm.m.get(id); };
   H.inField = function(npc, x, y){ var v = H.vil(npc.simVillageId); return !!(v && v._farmSet && v._farmSet.has(Math.floor(x / SZ) + ',' + Math.floor(y / SZ))); };
   H.capInfo = function(){ return { tpd: _lifeTasksPerFarmerDay(), taskSec: LIFE_TASK_SEC, per: _t1221On() ? _t1221DayS() : _lifeTasksPerFarmerDay(), L: _t1221On() ? 1 : 0, dayMs: state.dayMs, dayR: (state.deps && state.deps.dayPhaseRatio) || 0.7, farmWR: SCH_FARMW_R }; };
@@ -122,6 +124,19 @@ let cur = -1;
 // ★[T1667 가벼운 판] T1655_LIGHT=1: 농부 몸 걸음 · 곳간 장부 라벨(호출 스택)은 열흘에 하루(날 % 10 === 0)만 · 날마다 마을 합계 줄을 jsonl 에 덧붙인다(판이 죽어도 남게).
 H.t79 = T79; rec.t79 = { on: T79, h: [], stand0: null, standEnd: null, flags: null, check: { n: 0, bad: 0 }, noBody: 0 };
 H.light = process.env.T1655_LIGHT === '1'; H.sday = () => cur > 0 && cur % 10 === 0;
+// ★[T1682 ④] 켬 = `T1682_OBS=1` — 마을-날 개간 고름(수 · 개간 수 · 두 값 합 · 끝 값)을 `t1682-<팔>-<시드>.clear.jsonl` 에(읽기만 · 값 무변)
+const T82 = process.env.T1682_OBS === '1', t82d = new Map();
+if (T82) H.t82 = (vil, r, v, day) => { const id = vil.dbId; let o = t82d.get(id); if (!o) { o = { n: 0, c: 0, vF: 0, vC: 0, last: null }; t82d.set(id, o); } o.n++; if (r) o.c++; o.vF += v.vF; o.vC += v.vC;
+  o.last = { vF: v.vF, vC: v.vC, call: v.call, F: v.F, gF: v.gFood, gH: v.gHand, S: vil._farmSet ? vil._farmSet.size : 0, pop: (vil.econ && vil.econ.npcs) ? vil.econ.npcs.length : 0 }; };
+function t82flush(day) { if (!T82) return; const rows = []; for (const [id, o] of t82d) rows.push([id, o.n, o.c, o.vF / o.n, o.vC / o.n, o.last]); t82d.clear(); try { fs.appendFileSync(DIR + '/t1682-' + ARM + '-' + SEED + '.clear.jsonl', JSON.stringify({ day, rows }) + '\n'); } catch (e) { H.err(e); } }
+function t82knobs(day) {   // ★[T1682 ②] 판 로그 머리 — 판이 읽은 손잡이 값(env 글자 + 모듈 상수)
+  const K = ['VILLAGE_NPC_CAP', 'VILLAGE_CARAVAN_MAX', 'T1243_FARM_ON', 'T1560_CLEAR_WHEN', 'T1606_CLEAR_SMOOTH', 'T1297_BIRTH_FOOD', 'T1306_BIRTH_GRADE', 'T1374_NO_BYGRAIN', 'T1316_BODY_CLOCK', 'T1316_SUBSTEP', 'T1432_NPC_DEATH', 'T1331_BEAST_SCALE', 'T400_BUILD_ACT', 'T745_VCLOCK', 'T1284_FARM_YIELD', 'T1221_FARM_LABOR', 'T368_FARM_ACT'];
+  const env = {}; for (const k of K) env[k] = process.env[k] == null ? null : process.env[k];
+  let vil = null; try { vil = H.knobsV ? H.knobsV() : null; } catch (e) { vil = { err: String(e) }; }
+  const econ = { T1243_FARM_ON: V1.T1243_FARM_ON, T1297_BIRTH_FOOD: V1.T1297_BIRTH_FOOD, T1306_BIRTH_GRADE: V1.T1306_BIRTH_GRADE, T1374_NO_BYGRAIN: V1.T1374_NO_BYGRAIN, T1284_FARM_YIELD: V1.T1284_FARM_YIELD, T1221_FARM_LABOR: V1.T1221_FARM_LABOR, T368_FARM_ACT: V1.T368_FARM_ACT };
+  rec.knobs = { day, env, econ, vil }; console.log('[T1682 판틀] ' + JSON.stringify(rec.knobs));
+  try { fs.writeFileSync(DIR + '/t1682-' + ARM + '-' + SEED + '.knobs.json', JSON.stringify(rec.knobs, null, 1) + '\n'); } catch (e) { H.err(e); }
+}
 const yrOf = (d) => Math.floor(((d == null ? cur : d) - (rec.day0 == null ? cur : rec.day0)) / YL);
 const MO = () => { let m = 0; try { m = Crops.monthOf(cur) || 0; } catch (e) {} return m; };
 function body(npc) {
@@ -412,7 +427,7 @@ function t79end() {
 const _t = V1.tickVillage;
 V1.tickVillage = function (v, day) {
   if (day !== cur) {
-    if (cur > 0) { flushDay(cur); if (T79) { try { t79flush(cur); } catch (er) { H.err(er); } } if (H.light) dayLine(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
+    if (cur > 0) { flushDay(cur); if (T79) { try { t79flush(cur); } catch (er) { H.err(er); } } if (H.light) dayLine(cur); t82flush(cur); if (cur === 1 || cur === rec.day0) t82knobs(cur); if (cur % (+process.env.T1655_SAVE_EVERY || 100) === 0) { snap(cur); save(); } }
     cur = day; rec.lastDay = day; if (rec.day0 == null) { rec.day0 = day; try { const C = require(path.join(ROOT, 'server', 'calendar')); rec.date0 = { day, label: C.labelOf ? C.labelOf(day) : null, date: C.dateOf ? C.dateOf(day) : null, month: Crops.monthOf(day), cal: require(path.join(ROOT, 'server', 'events')).calendarOf(day) }; } catch (e) { rec.date0 = { err: String(e) }; } }
     if (day === 2 || day === 10 || day === 50 || day % 100 === 0) capSample(day);
     try { if (Crops.monthOf(day) !== Crops.monthOf(day - 1)) winterCensus(day); } catch (e) { H.err(e); }

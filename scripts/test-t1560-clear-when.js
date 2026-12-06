@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2
+// @bait 3
 'use strict';
 // T1560 clear-when: a farmer body clears new land only when new-land value beats that day's field-work value.
 // Worker = fresh module cache; baits rewrite the loaded server/villages.js (exactly one site each).
@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
-const GATE = '&& (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day))';   // body farmer gate in npcLifeTick (the wake mirror has no leading &&)
+const GATE = '&& (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day))';
+const DIRTY = '_t1682Dirty(vil, k);   // ★[T1682 ⓑ]';   // [T1682] the cell-done event in _lifeDoTask0 that tells the call-count memory   // body farmer gate in npcLifeTick (the wake mirror has no leading &&)
 
 if (process.argv.includes('--worker')) {
   const bait = process.env.T1560_BAIT;
@@ -18,10 +19,12 @@ if (process.argv.includes('--worker')) {
     Module._extensions['.js'] = function (m, file) {
       if (file !== path.join(ROOT, 'server/villages.js')) return original(m, file);
       let src = fs.readFileSync(file, 'utf8');
-      assert.strictEqual(src.split(GATE).length - 1, 1, 'exactly one bait site');
+      const site = bait === 'staleCell' ? DIRTY : GATE;
+      assert.strictEqual(src.split(site).length - 1, 1, 'exactly one bait site');
       const repl = bait === 'ignoreField' ? '&& (!T1560_CLEAR_WHEN || (_t1560Stat.q++, _t1560Vals(vil, now, day).vC >= 0))'   // clearing ignores the field value
+        : bait === 'staleCell' ? '// T1682 bait: cell event not told to the call-count memory · '   // a done cell keeps its old answer
         : '&& (_t1560Clear(vil, now, day) || !T1560_CLEAR_WHEN)';   // consults the knob even when off
-      src = src.replace(GATE, repl);
+      src = src.replace(site, repl);
       process.stderr.write('BAIT_SITES=1\n');
       m._compile(src, file);
     };
@@ -94,6 +97,22 @@ if (process.argv.includes('--worker')) {
     assert.strictEqual(flip, 1, '[4] exactly one switch point');
     assert(sw.below.vF < sw.below.vC && sw.above.vF >= sw.above.vC, '[4] switch where v_f crosses v_c');
     assert(vals(0, F).vF === 0 && vals(60, F).vF > vals(0, F).vC, '[4] both sides of the switch exist');
+    // [5] T1682 call-count memory: after a real cell event (headless farm day harvests ripe cells) a new tick's count = a fresh full count
+    {
+      const vil = mk(6, 3, 2, ++seq), t1 = now + 7001;
+      const a = K.vals(vil, t1, D).call;
+      assert.strictEqual(a, 6, '[5] six unclaimed ripe cells call');
+      assert(K.t1682, '[5] the call-count memory exists (T1682)');
+      const ask0 = K.t1682.ask, a2 = K.vals(vil, t1 + 0.5, D).call;   // a new tick, no cell event: no cell is asked again
+      assert.strictEqual(a2, a, '[5] same count on a new tick without events');
+      assert.strictEqual(K.t1682.ask - ask0, 0, '[5] a new tick without events asks no cell again');
+      const did = V.__farmBind().lifeFarmDay(vil, D, 1);
+      assert(did > 0, '[5] the farm day did real cell work (' + did + ')');
+      const b = K.vals(vil, t1 + 1, D).call, fresh = K.vals(Object.assign({}, vil), t1 + 2, D).call;   // a copied village = no memory = the old full count
+      assert.notStrictEqual(fresh, a, '[5] the event changed the true count');
+      assert.strictEqual(b, fresh, '[5] remembered count = fresh full count after a cell event');
+      out.t1682 = { a, b, fresh, did };
+    }
     Object.assign(out, { switchAt: sw.at, vC: sw.below.vC });
   } else throw new Error('case?');
   console.log(JSON.stringify(out));
@@ -115,7 +134,8 @@ const ON = run('on', '1');   // one worker walks lines 2 · 3 · 4 (a red line n
 const lineOk = (n) => { assert.notStrictEqual(ON.status, null); const m = (ON.stderr || '').match(/\[(\d)\][^\n]*/); assert(ON.status === 0 || !m || +m[1] > n, (ON.stderr || '').slice(-1200)); if (ON.status !== 0 && !m) assert.fail((ON.stderr || '').slice(-1200)); };
 check('2 on, field calling — no clearing', () => lineOk(2));
 check('3 on, nothing calling — clearing', () => lineOk(3));
-check('4 continuity — v_f steps <= L_QW x step · one switch where v_f crosses v_c', () => { lineOk(4); assert.strictEqual(ON.status, 0, (ON.stderr || '').slice(-1200)); });
+check('4 continuity — v_f steps <= L_QW x step · one switch where v_f crosses v_c', () => lineOk(4));
+check('5 T1682 call-count memory — a cell event is seen at the next tick', () => { lineOk(5); assert.strictEqual(ON.status, 0, (ON.stderr || '').slice(-1200)); });
 function assertBait(bait, scenario, on, line) {
   const r = run(scenario, on, bait);
   assert.notStrictEqual(r.status, 0, 'bait must turn red');
@@ -124,6 +144,7 @@ function assertBait(bait, scenario, on, line) {
   assert(r.stderr.includes(line), 'red on the intended line ' + line + ': ' + r.stderr.slice(-800));
 }
 check('미끼 ignoreField — 바꾼 자리 1곳: clearing ignores v_f -> check 2 red', () => assertBait('ignoreField', 'on', '1', '[2] field calling: no clearing'));
+check('미끼 staleCell — 바꾼 자리 1곳: cell event not told to the memory -> check 5 red', () => assertBait('staleCell', 'on', '1', '[5] remembered count = fresh full count after a cell event'));
 check('미끼 consultsOff — 바꾼 자리 1곳: knob off still asks -> check 1 red', () => assertBait('consultsOff', 'off', undefined, '[1] off: _t1560Clear never consulted'));
 console.log(`PASS ${pass} FAIL ${fail}`);
 process.exitCode = fail ? 1 : 0;
