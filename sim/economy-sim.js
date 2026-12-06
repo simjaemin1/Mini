@@ -2743,10 +2743,10 @@ function t1641Fed(T, d, D, c) {
 //   ★[T1641 첫 판 고침] 남은 짐은 먹을 것에만 더한다 — 옛 식은 min(먹을 것, 잘 곳)에 짐을 더해, 침상이 모자란 곳도 짐을 진 사람에게는 몫 1 로 보였다(넘치게 받고 · 다시 내보냈다).
 //     길 위 t 날은 잘 곳도 일터도 없는 날이라 몫 0 으로 센다(짐은 굶지 않게만 한다 — 빚이 안 는다). 그래서 걸음 날이 곧 길 값이다: 배부른 두 마을 사이를 오가면 늘 잃고,
 //     떠남은 cᵤ·(H − t) > c·H 일 때만 선다(출생이 멎는 자리 c(N + 1) = 1 과 떠남이 시작하는 자리 사이의 띠를 길 값이 만든다 — 카드 "왜").
-function t1641MB(H, d, D, t, pack, cu, cb) {
+function t1641MB(H, d, D, t, pack, cu, cb, pooled) {   // ★[T1666 가] pooled = cu 가 이미 남은 짐을 받는 곳 곳간에 넣고 n 명이 고르게 나눈 몫(`t1652Q`) — 짐을 따로 더하지 않는다(같은 짐을 두 번 세지 않는다)
   const tt = Math.min(Math.max(0, t), H), dArr = d + Math.max(0, tt - pack), rest = H - tt;
   if (!(D > d)) return 0;
-  const left = Math.max(0, pack - tt), c2 = rest > 0 ? Math.min(1, cu + left / rest, cb == null ? 1 : cb) : 0;
+  const left = Math.max(0, pack - tt), c2 = rest > 0 ? Math.min(1, pooled ? cu : cu + left / rest, cb == null ? 1 : cb) : 0;
   const w = Math.max(0, (D - dArr) / (D - d));   // 길 위 허기가 남은 목숨 몫을 그만큼 덜어 간다(닿은 몸 = 빚 dArr · 빚이 D 에 닿으면 0 — 이어지는 값)
   return w * t1641Fed(rest, dArr, D, c2);
 }
@@ -2851,6 +2851,7 @@ function t1652Model(o, u) {
   const c = (n, dF) => n <= 0 ? 1 : Math.min(cF(n, dF), cB(n));
   return { N, H, F, P, Imp, a, cntF, capF, free, beds, bR, W, Pn, Rf, cF, cB, c };
 }
+function t1666Left(H, t, pack) { return Math.max(0, Math.max(0, pack || 0) - Math.min(Math.max(0, t || 0), H)); }   // ★[T1666 가] 닿은 날 남은 짐(사람-날 · `t1641MB` 의 left 와 같은 셈)
 // q* — 라: 사람마다 제 빚. ds = 떠날 수 있는 사람의 빚 배열 · cands [{ key, t, add, M }](add = 들은 줄 뒤 내가 보낸 사람) · o = { D, pack }
 //   k 번째 = 남은 사람 · 받는 곳 가운데 득(MB − MC)이 가장 큰 짝. 득이 0 을 지나는 자리를 정수 사이에서 곧게 잇는다(이어지는 q*).
 function t1652Q(M, cands, ds, o) {
@@ -2868,7 +2869,7 @@ function t1652Q(M, cands, ds, o) {
       const mc = t1641Fed(H, g.d, D, cH);
       for (const u of cands) {
         const n = u.M.N + (u.add || 0) + (picked.get(u.key) || 0) + 1;
-        const b = t1641MB(H, g.d, D, u.t, pack, u.M.cF(n), u.M.cB(n)) - mc;
+        const b = t1641MB(H, g.d, D, u.t, pack, u.M.cF(n, -t1666Left(H, u.t, pack)), u.M.cB(n), true) - mc;   // ★[T1666 가] 남은 짐은 받는 곳 곳간에 든다(서버 `_t1080Arrive` 가 `to.econ.storage` 에 붓는 그 자리 — 몫 식의 F = `totalFoodEquivalent`) · n 명이 고르게 나눈다 · 짐 0 이면 종전 값
         if (b > bb) { bb = b; bu = u; bg = g; }
       }
     }
@@ -9320,7 +9321,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
-  T1641_LEAVE_MBMC, t1641Model, t1652Model, t1652Q, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
+  T1641_LEAVE_MBMC, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
   T1149, t1149LeanDays, t1149WinterDays, t1149WinterNeed, T1297_BIRTH_FOOD, T1297_FAMINE_DAYS, t1297WinterLeft, t1297NeedDays, T1306_BIRTH_GRADE, t1306Ratio, t1306GradeDP, T1319_AUTUMN_LOOK, T1319_AUTUMN_MIG, t1319AutumnLeft, t1319MigNeedDays, T1346_BIRTH_FLOW, t1346FlowShort, T1373_HOME_CAP, t1373HomeCap, t1373Hcap, T1363_FAMINE_TOOLS, t1363ToolCrit, t1363StoneReady, t1363StoneShort,   // ★[T1373] 땅 상한 = 집터 수 — 하네스가 정본 함수를 그대로 부른다 · ★[T1363] 기근 블록 · 도구 바닥 — 하네스가 정본 함수를 그대로 부른다 · ★[T1346] 흐름 문(하네스가 정본 함수를 그대로 부른다) · ★[T1149] 겨울 골짜기 — 손잡이 갈래 · 달력 셈 · 다가오는 겨울에 모자랄 식량(v2 가을 사 모으기가 읽는다)
   T1179_CROP_SEASON, t1179FieldDay, t1179Standing,   // ★[T1179] 작물 철 — 손잡이 · 밭 하루 · 밭에 선 먹을 것(계측)
   assignNPCJob, assignableJobs, JOB_SWITCH_COOLDOWN,
