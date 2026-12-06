@@ -101,16 +101,24 @@ function look(st) {
   const W = []; for (const v of (st.villages || [])) { if (!v || !v.econ) continue; W.push(woodRow(st, v)); }
   let iso = 0, ab = 0, tr = 0, tOk = 0, tAmt = 0, tAmtAb = 0; const TV = new Map();
   const TL = (st.world && st.world.tradeLog) || [];
+  const TW = [];   // T1684_SW 만: 그날 목재가 오간 교역 기록 {f 보낸 · t 받은 · s 보낸 짐 · b 되사 온 짐 · ab 버림 · n 메모}
   for (let i = TL.length - 1; i >= 0; i--) {
     const t = TL[i]; if (!t || typeof t !== 'object') continue;
     if (seen.has(t)) break; seen.add(t); tr++;
     { const ww = [t.aGave, t.bGave, t.sent, t.bought].some((x) => x && x.res === 'wood') || (Array.isArray(t.basket) && t.basket.some((x) => x && x.res === 'wood')) || (Array.isArray(t.retBasket) && t.retBasket.some((x) => x && x.res === 'wood')); for (const nm of new Set([t.a, t.b, t.from, t.to])) { if (!nm) continue; const q = TV.get(nm) || [0, 0]; q[0]++; if (ww) q[1]++; TV.set(nm, q); } }
+    if (SW && [t.aGave, t.bGave, t.sent, t.bought].some((x) => x && x.res === 'wood')) TW.push({ f: t.from || t.a || null, t: t.to || t.b || null, s: t.sent || t.aGave || null, b: t.bought || t.bGave || null, ab: t.abandoned ? 1 : 0, n: t.note || null });
     if (!t.abandoned) { tOk++; tAmt += (t.sent && +t.sent.amt) || 0; }
     if (t.abandoned) { if (/고립|닫힌 통로/.test(t.note || '')) iso++; else ab++; }
   }
   const pc = cpuMs(); const sgNow = (VX && VX.__t1684ps) ? VX.__t1684ps() : 0, sg = sgNow - sgPrev; sgPrev = sgNow; boot1 = false;
   { let j = 0; for (const v of (st.villages || [])) { if (!v || !v.econ) continue; const q = TV.get(v.name || '') || [0, 0]; W[j].tv = q[0]; W[j].tw = q[1]; j++; } }
-  rec.days.push({ d: lastDay, pop, dead, tickCpuMs: +dTick.toFixed(1), ticks: dTicks, tickMax: +dMax.toFixed(1), over: dOver.slice(), procCpuMs: +(pc - procPrev).toFixed(1), iso, abandonedOther: ab, trades: tr, tradesOk: tOk, tradeAmt: +tAmt.toFixed(1), empty, vp, sp, sc, sf, scl, spg, sg, bn, im, hs, W });
+  if (SW && !rec.geo && d >= 1) {   // T1684_SW 만 · 한 번: 마을 사이 거리(villageDist 와 같은 식 · 읽기만) · infoRange · 대상 후보 top-20(_near20)
+    const es = (st.villages || []).filter((v) => v && v.econ).map((v) => v.econ);
+    const dist = (a, b) => { const w = a._world || b._world, M = w && w._distMatrix; if (M && a._distIdx != null && b._distIdx != null) { const row = M[a._distIdx]; if (row) { const x = row[b._distIdx]; if (x != null) return x; } } return Math.hypot(a.coord.x - b.coord.x, a.coord.y - b.coord.y); };
+    rec.geo = { day: d, infoRange: (st.world && st.world.infoRange) || null, D: es.map((a) => es.map((b) => (a === b ? 0 : r3(dist(a, b))))), near20: es.map((e) => (e._near20 ? e._near20.map((x) => x.name) : null)) };
+  }
+  if (SW && rec.geo && !rec.geo.near20b && d >= 60) { const es = (st.villages || []).filter((v) => v && v.econ).map((v) => v.econ); rec.geo.near20b = es.map((e) => (e._near20 ? e._near20.map((x) => x.name) : null)); }
+  rec.days.push({ d: lastDay, pop, dead, tickCpuMs: +dTick.toFixed(1), ticks: dTicks, tickMax: +dMax.toFixed(1), over: dOver.slice(), procCpuMs: +(pc - procPrev).toFixed(1), iso, abandonedOther: ab, trades: tr, tradesOk: tOk, tradeAmt: +tAmt.toFixed(1), empty, vp, sp, sc, sf, scl, spg, sg, bn, im, hs, W, ...(SW ? { tlw: TW } : {}) });
   procPrev = pc; dTick = 0; dTicks = 0; dMax = 0; dOver = [0, 0, 0, 0]; lastDay = d;
   if (rec.days.length % 10 === 0) save();
 }
