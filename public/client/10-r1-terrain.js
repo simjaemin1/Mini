@@ -787,8 +787,9 @@
     return c;
   }
   //   면 열쇠 — 층 이름에서(서버 `uiCfg.snowSurf.h` 의 열쇠 · 박은 수 0). 부르는 쪽이 surf 를 주면 그것.
+  //   ★[T1673 할 일 1] 덤불 · 약초는 제 면(제 그림의 키 — 서버 `SURF_H.bush` · `.herb`) · 서버가 그 열쇠를 안 실으면 `_snowSurfH` 가 null → 종전 한 값(끔과 같은 길).
   const T1648_SURF = { roof: 'thatch', granary: 'thatch', yard: 'yard', site: 'yard', farm: 'furrow', ditch: 'furrow', bridge: 'plank', prop: 'plank', wall: 'plank', furniture: 'plank',
-                       nature: 'tgrass', bush: 'tgrass', herb: 'tgrass', tree: 'tgrass', rock: 'rock', ore: 'rock' };
+                       nature: 'tgrass', bush: 'bush', herb: 'herb', tree: 'tgrass', rock: 'rock', ore: 'rock' };
   //   위상 — 세계 자리에서 고른다(카메라와 무관): 마당 칸('flat')은 칸 해시로 넷 가운데 하나 · 선 것은 그림 자리(0, 0).
   function _t1648Phase(mode, wx, wy, dw, iw) {
     if (mode === 'flat') { const k = (_t1648Hash(Math.floor(wx / 32), Math.floor(wy / 32), 7) * 4) | 0; return [[0, 0], [41, 77], [83, 23], [17, 105]][k]; }   // 마당 칸 — 칸 해시로 넷 가운데 하나(칸마다 iso 위상을 따로 두면 그림판이 칸 수만큼 늘어 프레임이 +9 ms — 실측)

@@ -68,7 +68,7 @@ console.log('\n=== 적설 정본 하네스 (T487) ===\n');
   // ★[T1648 ②] 물 mm 판(`makeMm` · 켬만)은 카드가 "새 수 0 은 깨진다 · 들이는 수는 다 고증 값"이라 정했다 ⇒ 옛 판(`make`)만 새 수 0 · 새 판은 출처 표의 수 그대로인가를 ①e 가 잰다.
   const cut = body.indexOf('const PRECIP_MM'), bodyOld = cut > 0 ? body.slice(0, cut) : body, bodyMm = cut > 0 ? body.slice(cut) : '';
   const litsOf = (b) => [...new Set((b.match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w$])/g) || []).map(Number))].sort((a, b) => a - b);
-  const mmLits = litsOf(bodyMm), MM_OK = new Set([0, 0.5, 1, 1.24, 1.54, 2, 2.74, 4, 5, 10, 12, 20, 24.9, 30, 31.4, 37.6, 48, 50, 50.9, 51.8, 63.6, 85.3, 97.5, 100, 146, 157.1, 284.8, 295.7, 1000, 65536, 4294967296]);
+  const mmLits = litsOf(bodyMm), MM_OK = new Set([0, 0.5, 1, 1.24, 1.54, 2, 2.74, 4, 5, 10, 12, 20, 24.9, 30, 31.4, 37.6, 48, 50, 50.9, 51.8, 63.6, 85.3, 95, 97.5, 100, 126, 146, 157.1, 284.8, 295.7, 1000, 65536, 4294967296]);   // ★[T1673] + 95 · 126 = 약초 · 덤불 제 그림의 키 cm(`scripts/t1673-plant-h.js` 가 그림에서 다시 잰다)
   ok(bodyMm.length > 0 && mmLits.every((v) => MM_OK.has(v)), '①e ★[T1648 ②] 물 mm 판의 수는 출처 표의 것뿐(부여 R 열둘 · Jennings −1.54/1.24 · DDF 2.74 · ρ 100 · 면 h · 조각 48 · u 16비트)', `[${mmLits.join(', ')}]`);
   const lits = [...new Set((bodyOld.match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w$])/g) || []).map(Number))].sort((a, b) => a - b);
   ok(lits.every((v) => v === 0 || v === 1 || v === 4), '①d ★새 수 0 — 코드의 수는 0·1(문턱·눈금·단위)과 4(표시 자릿수)뿐이다', `[${lits.join(', ')}]`);

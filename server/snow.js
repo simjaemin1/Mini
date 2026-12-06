@@ -145,7 +145,10 @@ function make(W) {
 const PRECIP_MM = [24.9, 37.6, 50.9, 85.3, 97.5, 157.1, 295.7, 284.8, 146.0, 63.6, 51.8, 31.4];   // 기상청 부여 평년 달 강수량 mm
 const MM = Object.freeze({ DDF: 2.74, RHO: 100, NSUB: 48, JEN_A: -1.54, JEN_B: 1.24 });
 // 면마다 거칠기 높이 h(cm) — 표-먼저.md ⓒ 표 그대로(출처 · "가정" 표시는 그 표).
-const SURF_H = Object.freeze({ plank: 1, yard: 5, thatch: 5, sgrass: 10, furrow: 20, rock: 30, tgrass: 50 });
+//   ★[T1673 할 일 1] 덤불 · 약초는 **제 그림의 키**(덮인 몫 식의 h 를 그 식물에서 읽는다 · 둘이 한 키일 까닭이 없다):
+//     키 = 그림 여섯 장의 불투명 높이 평균(그리는 폭 = `NATURE_BASE_W` × 배율 — 덤불 40 × 1.5 · 약초 30 × 1.25 · `40-r2-sprites.js`) ÷ 32 px/m(1칸 = 1 m = 32 px 캐논)
+//     덤불 40.35 px → 126 cm · 약초 30.48 px → 95 cm(`node scripts/t1673-plant-h.js` 가 다시 잰다 — 같은 수가 아니면 빨강).
+const SURF_H = Object.freeze({ plank: 1, yard: 5, thatch: 5, sgrass: 10, furrow: 20, rock: 30, tgrass: 50, herb: 95, bush: 126 });
 const SURF_REF = 'sgrass';   // 스냅 `snow`(0..1) 칸이 읽는 기준 면 = 짧은 풀(땅 기본 · CLM z0g 0.01 m)
 /** 덮인 몫 f(d cm, h cm) = tanh(4d/h) — 0..1 · d ≤ 0 이면 0. */
 function coverOf(dCm, hCm) { return dCm > 0 && hCm > 0 ? Math.tanh(4 * dCm / hCm) : 0; }
