@@ -63,7 +63,7 @@ for (const s of [1020, 42, 7]) for (const t of ['off', 'cr', 'sh']) {
 md += `\n**띠 = 끔 대비 ㉮ · ㉯ 의 최대 |%| (시드 1020 · 42 에서 칸마다).** 시드 7 은 끔 ↔ ㉮ 한 판만이라 띠에서 뺀다(같으면 "도적이 세계에 안 닿는 시드").\n\n`;
 md += `| 칸 | 띠 1020 | 띠 42 | 두 시드 합친 띠 |\n|---|---|---|---|\n`;
 for (const [k, n] of COLS.concat([['lootAmt', '빼앗은 무게'], ['dead', 'deadTot']])) md += `| ${n} | ${bandSeed[k][1020] == null ? '—' : '±' + bandSeed[k][1020].toFixed(1) + ' %'} | ${bandSeed[k][42] == null ? '—' : '±' + bandSeed[k][42].toFixed(1) + ' %'} | ${band[k] || [1020, 42].some((s) => bandSeed[k][s] != null) ? '±' + band[k].toFixed(1) + ' %' : '—'} |\n`;
-{ const a = R('cr', 7), o = R('off', 7); md += `\n시드 7: ${a && o ? (same(a, o) ? 'cr_7 ↔ off_7 d 줄 전부 같음 — 도적이 세계에 안 닿는 시드(띠에서 뺌).' : `cr_7 ↔ off_7 다름(끝 인구 ${f0(a.pop)} vs ${f0(o.pop)}).`) : '아직(cr_7 또는 off_7 미완).'}\n\n`; }
+{ const a = R('cr', 7), o = R('off', 7); md += `\n시드 7: ${a && o ? (same(a, o) ? `cr_7 ↔ off_7 d 줄 730 줄 전부 같음 → 띠에서 뺀다. 다만 카드의 "도적이 세계에 안 닿는 시드"는 **아니다**: 끔 판에도 약탈 ${o.loot} · 싸움 죽음 ${o.war} 이 있고, tools 판은 날 50 부터 갈린다. 시드 7 에서 같은 것은 "뜻 없는 흔들기(㉮) · scale · drifter 가 길 · 도적 판정을 한 번도 바꾸지 않는다" 까지다.` : `cr_7 ↔ off_7 다름(끝 인구 ${f0(a.pop)} vs ${f0(o.pop)}).`) : '아직(cr_7 또는 off_7 미완).'}\n\n`; }
 
 // ---------- 2. tools ----------
 md += `## 2. tools 혼자 (\`T1533_LOOT_TOOLS=tools\`) — 세 시드\n\n`;
