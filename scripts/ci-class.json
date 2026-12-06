@@ -18712,38 +18712,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "나",
-   "maxSec": 14.7,
-   "same5": true,
-   "core": true,
-   "why": "core",
+   "maxSec": 334.6,
+   "same5": null,
+   "core": false,
+   "why": "334.6초 > 60초",
    "runs": [
     {
      "rc": 0,
-     "secs": 14.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 13.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.7,
+     "secs": 334.6,
      "green": true,
      "fails": []
     }
@@ -18751,7 +18727,8 @@
    "dyn": "나",
    "child": [
     "spawnSync node"
-   ]
+   ],
+   "long": true
   },
   "test-t1647-fire-out-cast.js": {
    "cls0": "다",
