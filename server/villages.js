@@ -19502,9 +19502,42 @@ function _t1606Gain(vil) {
   const e = vil.econ, n = (e && e.npcs && e.npcs.length) || 0;
   const food = n > 0 ? Math.max(0, 1 - _lifeEcon().t1260FoodOf(e) / (n * T1606_GLUT_DAYS)) : 0;
   const f = (e && e.counts && e.counts.farmer) || 0, K = f * _landNeed() / T1388_FARMER_SHARE;
-  const hand = K > 0 ? Math.max(0, 1 - vil._farmSet.size / K) : 0;
+  const hand = T1683_HAND_HOURS ? _t1683Hand(vil, f) : K > 0 ? Math.max(0, 1 - vil._farmSet.size / K) : 0;   // ★[T1683] 켬 = 빡빡한 철의 일손 시간(아래 머리말) · 끔 = 이 줄 종전 글자
   _t1606Stat.q++; if (food <= 0) _t1606Stat.food0++; if (hand <= 0) _t1606Stat.hand0++;
   return { food, hand, K, S: vil._farmSet.size };
+}
+// ★★[T1683 2026-12-06 · T1682 회부 1 · PM 결정 "한도는 몸이 실제로 쓰는 일손 표(시간)에서"] **손 몫 = 1 − 지금 밭이 빡빡한 철에 드는 시간 ÷ 그 철 농부가 가진 시간** —
+//   손잡이 `T1683_HAND_HOURS`(끔 기본 · `'1'` 만 · `T1606_CLEAR_SMOOTH` 켬 안에서만 · 끔 = 위 줄 종전 글자 · 농부 × 16칸).
+//   종전 16칸(= `_landNeed` 12 ÷ 농부 몫 0.75)은 "사람 하나를 먹일 땅"을 "농부 하나가 감당하는 넓이"로 돌려 쓴 수다.
+//   켬: 빡빡한 철 = 심는 철(갈이 + 파종) — 칸 하나에 `_t1221Cost(2)`(`_T1221_HA_H` 갈이 300 + 파종 80 h/ha × 칸 ha × 60 분)를 그 밭 갈래(논 · 밭)의 심는 창 날 수에 나눠 쓴다.
+//     심는 창 = 한 해 날 가운데 그 갈래에 여름 작물(청동기 묶음 `T1201_BRONZE_SET` · 겨울 작물 · 박 뺌)을 심을 수 있는 날(`crops.sowableMonth` · `monthOf` — 몸 고르기 `_t1243Memo` 의 그 달력).
+//     하루 드는 시간 = Σ 갈래 (그 갈래 밭 칸 × 칸당 분 ÷ 그 갈래 창 날) · 그 철 농부가 가진 시간 = econ 농부 × 몸 하루 일 분(`_t1221DayS` — 몸 일 한도와 같은 수).
+//     거둠 철(수확 + 탈곡 285 h/ha · 익는 날 퍼짐)은 넉넉해서(농부 하나 밭 489 · 논 324칸 ↔ 심기 216 · 108 — 보고/T1683 표 가) 묶지 않는다 — 안 센다.
+//   농부 수 = econ 농부(`counts.farmer`) — 표 가: 멎은 42곳 모두 농부 몸 = econ 농부. 새 상수 0.
+const T1683_HAND_HOURS = T1606_CLEAR_SMOOTH && process.env.T1683_HAND_HOURS === '1';
+let _t1683W = null;   // { 밭: 심는 창 날, 논: … } — 달력 · 작물 표의 순수 함수(한 번)
+function _t1683Win() {
+  if (_t1683W) return _t1683W;
+  const C = _Crops(), B = C.T1201_BRONZE_SET, W = {};
+  for (const fld of ['밭', '논']) { let n = 0; for (let d = 1; d <= 365; d++) if (C.sowableMonth(fld, C.monthOf(d)).some((id) => B.has(id) && !C.isWinterCrop(id) && id !== 'gourd')) n++; W[fld] = n; }
+  return (_t1683W = W);
+}
+const _t1683Dry = new WeakMap();   // vil → { fs, ds, nF, nD, dry } — 밭 칸 가운데 마른 밭(`_drySet`) 수 · 두 집합 크기가 바뀔 때만 다시 센다
+function _t1683DryN(vil) {
+  const F = vil._farmSet, D = vil._drySet; let m = _t1683Dry.get(vil);
+  if (!m || m.fs !== F || m.ds !== D || m.nF !== F.size || m.nD !== (D ? D.size : 0)) { let dry = 0; if (D) for (const k of F) if (D.has(k)) dry++; m = { fs: F, ds: D, nF: F.size, nD: D ? D.size : 0, dry }; _t1683Dry.set(vil, m); }
+  return m.dry;
+}
+const _t1683Stat = { q: 0, hand0: 0 };
+function _t1683Load(vil) {   // 지금 밭이 심는 철에 하루 드는 분
+  const W = _t1683Win(), dry = _t1683DryN(vil), wet = vil._farmSet.size - dry, c = _t1221Cost(2);
+  return (W['밭'] > 0 ? dry * c / W['밭'] : 0) + (W['논'] > 0 ? wet * c / W['논'] : 0);
+}
+function _t1683Hand(vil, f) {
+  _t1683Stat.q++;
+  const cap = f * _t1221DayS(), h = cap > 0 ? Math.max(0, 1 - _t1683Load(vil) / cap) : 0;
+  if (h <= 0) _t1683Stat.hand0++;
+  return h;
 }
 function _t1560Clear(vil, now, day) { _t1560Stat.q++; const v = _t1560Vals(vil, now, day); const c = v.vC > v.vF; if (c) _t1560Stat.clear++; else _t1560Stat.field++; return c; }
 function _lifeLiveFarmTile(vil, cx, cy, type) {   // 개간 완료 실체화: 영속 행 + 라이브 시각 타일(farmTilesInRect 규약 동형)
@@ -26337,7 +26370,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
     vbFootprint: (t, cx, cy) => _vbFootprint(t, cx, cy) },   // ★[T315] 발자국 정본(순수) — 간격 유도 ⓐ항이 발자국을 덮나 하네스가 직접 본다
   LAND_SCAN_R,   // ★[T135] 부존 스캔 반경 — 나무 층이 생활권 숲 셀 수를 유도할 때 읽는다(사본 0)
   __labProbe: {
-    _t1606Probe: { gain: (vil) => _t1606Gain(vil), need: (vil) => _t1606Need(vil), stat: _t1606Stat, get ON() { return T1606_CLEAR_SMOOTH; }, GLUT: T1606_GLUT_DAYS, get SHARE() { return T1388_FARMER_SHARE; } },   // ★[T1606] 하네스 — 그 함수를 그대로 부른다(사본 0)
+    _t1606Probe: { gain: (vil) => _t1606Gain(vil), need: (vil) => _t1606Need(vil), stat: _t1606Stat, get ON() { return T1606_CLEAR_SMOOTH; }, GLUT: T1606_GLUT_DAYS, get SHARE() { return T1388_FARMER_SHARE; }, get HH() { return T1683_HAND_HOURS; }, t1683: { win: () => _t1683Win(), load: (vil) => _t1683Load(vil), hand: (vil, f) => _t1683Hand(vil, f), stat: _t1683Stat } },   // ★[T1606] 하네스 — 그 함수를 그대로 부른다(사본 0)
     _t1560Probe: { vals: (vil, now, day) => _t1560Vals(vil, now, day), clear: (vil, now, day) => _t1560Clear(vil, now, day), stat: _t1560Stat, t1682: _t1682Stat, get ON() { return T1560_CLEAR_WHEN; }, get L_QW() { return L_QW; } },   // ★[T1560] 하네스 — 그 함수를 그대로 부른다(사본 0)
     // ★[T1468] 랩 땅 굽기 — 같은 규약(최소 주입구 하나 · 정본 고르기 함수를 그대로 부른다 · 굽기가 후보 · 점수 · 막힘 규칙을 다시 적으면 그게 사본이다)
     _t1468Probe: { use: (o) => { const k = { ta: state.ta, villages: state.villages }; if (o) { if ('ta' in o) state.ta = o.ta; if ('villages' in o) state.villages = o.villages; } return k; },

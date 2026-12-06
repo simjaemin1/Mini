@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2
+// @bait 3
 'use strict';
 // T1606 clear-smooth: with T1560_CLEAR_WHEN=1 and T1606_CLEAR_SMOOTH=1 the two stepped clearing gates (food glut step · land-target step)
 // become two continuous factors on the new-cell value: gFood = max(0, 1 - food/(npcs x 120)) · gHand = max(0, 1 - farmCells/(farmers x 16)).
@@ -11,7 +11,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const FOOD_SITE = 'const food = n > 0 ? Math.max(0, 1 - _lifeEcon().t1260FoodOf(e) / (n * T1606_GLUT_DAYS)) : 0;';
-const HAND_SITE = 'const hand = K > 0 ? Math.max(0, 1 - vil._farmSet.size / K) : 0;';
+const HAND_SITE = 'const hand = T1683_HAND_HOURS ? _t1683Hand(vil, f) : K > 0 ? Math.max(0, 1 - vil._farmSet.size / K) : 0;';
+// T1683: with T1683_HAND_HOURS=1 (inside T1606) gHand = 1 - (sowing-season minutes the current fields need per day) / (farmers x body work day).
+const HOURS_SITE = 'const hand = T1683_HAND_HOURS ? _t1683Hand(vil, f) :';
 
 if (process.argv.includes('--worker')) {
   const bait = process.env.T1606_BAIT;
@@ -20,10 +22,11 @@ if (process.argv.includes('--worker')) {
     Module._extensions['.js'] = function (m, file) {
       if (file !== path.join(ROOT, 'server/villages.js')) return original(m, file);
       let src = fs.readFileSync(file, 'utf8');
-      const site = bait === 'glutStep' ? FOOD_SITE : HAND_SITE;
+      const site = bait === 'glutStep' ? FOOD_SITE : bait === 'hours16' ? HOURS_SITE : HAND_SITE;
       assert.strictEqual(src.split(site).length - 1, 1, 'exactly one bait site');
       const repl = bait === 'glutStep' ? 'const food = n > 0 ? (_lifeEcon().t1260FoodOf(e) >= n * T1606_GLUT_DAYS ? 0 : 1) : 0;'   // food gate stays a step
-        : 'const hand = K > 0 ? 1 : 0;';   // hands ignored
+        : bait === 'hours16' ? 'const hand = T1683_HAND_HOURS ? (K > 0 ? Math.max(0, 1 - vil._farmSet.size / K) : 0) :'   // cap back to farmers x 16
+        : 'const hand = T1683_HAND_HOURS ? 1 : K > 0 ? 1 : 0;';   // hands ignored
       src = src.replace(site, repl);
       process.stderr.write('BAIT_SITES=1\n');
       m._compile(src, file);
@@ -119,6 +122,29 @@ if (process.argv.includes('--worker')) {
     assert(big <= 1 / Kc + 1e-9, '[3] gHand step per cell <= 1/K: ' + big);
     assert.strictEqual(gain(Kc, F, 0).hand, 0, '[3] gHand 0 exactly at K');
     Object.assign(out, { bigStep: big });
+  } else if (scenario === 'hours') {
+    assert.strictEqual(J.ON, true, '[5] T1606 knob is on');
+    assert.strictEqual(J.HH, true, '[5] T1683 knob is on');
+    const W = J.t1683.win();
+    assert.strictEqual(W['밭'], 122, '[5] dry-field sowing window = 122 days (crops.js sowableMonth, summer crops)');
+    assert.strictEqual(W['논'], 61, '[5] paddy sowing window = 61 days');
+    const one = mk(1, 1, 0, ++seq), c = J.t1683.load(one) * W['논'];
+    assert(Math.abs(c - 570) < 1e-9, '[5] one paddy cell = prep + sow 380 h/ha = 570 min: ' + c);
+    // a hungry village above the old cap (farmers x 16) still clears: hands come from hours, not from 16
+    const F = 2, over = gate(F * 16 + 8, F, 0);
+    assert(over.dq >= 1, '[5] on: gate asks the gain');
+    assert.strictEqual(over.task, 'clear', '[5] cells > farmers x 16 but sowing hours to spare: still clears');
+    const g = gain(F * 16 + 8, F, 0), exp = 1 - (F * 16 + 8) * 570 / 61 / (F * 1010);
+    assert(Math.abs(g.hand - exp) < 1e-9, '[5] gHand = 1 - load / (farmers x 1010): ' + g.hand + ' vs ' + exp);
+    // the cap sits where the season's hours run out: paddy 108 cells / farmer, dry field 216
+    assert(gain(108, 1, 0).hand > 0, '[5] 108 paddy cells, 1 farmer: hands left');
+    assert.strictEqual(gain(109, 1, 0).hand, 0, '[5] 109 paddy cells, 1 farmer: gHand 0');
+    const dry = (n) => { const v = mk(n, 1, 0, ++seq); v._drySet = new Set(v._farmSet); return J.gain(v).hand; };
+    assert(dry(216) > 0, '[5] 216 dry cells, 1 farmer: hands left');
+    assert.strictEqual(dry(217), 0, '[5] 217 dry cells, 1 farmer: gHand 0');
+    let prev = 1;
+    for (let n = 0; n <= 120; n++) { const h = gain(n, 1, 0).hand; assert(h <= prev + 1e-12, '[5] gHand never rises with cells'); prev = h; }
+    Object.assign(out, { hand: g.hand });
   } else if (scenario === 'starve') {
     assert.strictEqual(J.ON, true, '[4] T1606 knob is on');
     const g = gain(3, 2, 0);
@@ -133,9 +159,10 @@ if (process.argv.includes('--worker')) {
 }
 
 let pass = 0, fail = 0;
-function run(scenario, on, bait) {
+function run(scenario, on, bait, hh) {
   const env = { ...process.env, ENABLE_VILLAGES: '0', VILLAGE_LIFE: '1', T400_BUILD_ACT: '0', T1294_LIFE_MEMO: '0', T1221_FARM_LABOR: '0', T1260_FOOD_READS: '0', T1606_CASE: scenario, T1560_CLEAR_WHEN: '1' };
-  delete env.T1606_CLEAR_SMOOTH; delete env.T1606_BAIT;
+  delete env.T1606_CLEAR_SMOOTH; delete env.T1606_BAIT; delete env.T1683_HAND_HOURS;
+  if (hh) env.T1683_HAND_HOURS = hh;
   if (on !== undefined) env.T1606_CLEAR_SMOOTH = on;
   if (bait) env.T1606_BAIT = bait;
   return spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8' });
@@ -146,18 +173,21 @@ for (const flag of [undefined, '0', '']) check('1 off (' + String(flag) + ') —
 check('2 glut — food >= npcs x 120: gFood 0 · no clearing · falls continuously · 120 = old gate = lab', () => mustPass(run('glut', '1')));
 check('3 no hands — farm cells >= farmers x 16: gHand 0 · no clearing · falls continuously', () => mustPass(run('hands', '1')));
 check('4 starving — granary 0: gFood 1 · clears as T1560 alone', () => mustPass(run('starve', '1')));
-function assertBait(bait, scenario, line) {
-  const r = run(scenario, '1', bait);
+check('5 T1683 hours — gHand = 1 - sowing-season load / (farmers x 1010) · above farmers x 16 still clears', () => mustPass(run('hours', '1', undefined, '1')));
+check('5b T1683 knob without T1606 — stays off', () => { const r = run('off', undefined, undefined, '1'); mustPass(r); });
+function assertBait(bait, scenario, line, hh) {
+  const r = run(scenario, '1', bait, hh);
   assert.notStrictEqual(r.status, 0, 'bait must turn red');
   assert(r.stderr.includes('BAIT_SITES=1'), 'bait really changed one production site');
   assert(r.stderr.includes('AssertionError'), r.stderr.slice(-800));
   assert(r.stderr.includes(line), 'red on the intended line ' + line + ': ' + r.stderr.slice(-800));
   for (const [sc, other] of [['glut', '[2]'], ['hands', '[3]'], ['starve', '[4]']]) {   // exactly one named line red: the other two stay green
     if (sc === scenario) continue;
-    const o = run(sc, '1', bait); assert.strictEqual(o.status, 0, 'only the intended line turns red; ' + other + ' red too: ' + (o.stderr || '').slice(-400));
+    const o = run(sc, '1', bait, hh); assert.strictEqual(o.status, 0, 'only the intended line turns red; ' + other + ' red too: ' + (o.stderr || '').slice(-400));
   }
 }
 check('미끼 glutStep — 바꾼 자리 1곳: food gate stays a step (gFood 1 below glut) -> check 2 red', () => assertBait('glutStep', 'glut', '[2] gFood step per unit food'));
+check('미끼 hours16 — 바꾼 자리 1곳: T1683 켬인데 상한이 농부 x 16 으로 돌아감 -> check 5 red', () => assertBait('hours16', 'hours', '[5] cells > farmers x 16', '1'));
 check('미끼 handIgnored — 바꾼 자리 1곳: gHand forced 1 -> check 3 red', () => assertBait('handIgnored', 'hands', '[3] cells >= farmers x 16'));
 console.log(`PASS ${pass} FAIL ${fail}`);
 process.exitCode = fail ? 1 : 0;
