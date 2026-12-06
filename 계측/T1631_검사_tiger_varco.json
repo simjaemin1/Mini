@@ -1,0 +1,171 @@
+{
+ "spec": {
+  "formatsBest": [
+   ".glb",
+   ".gltf"
+  ],
+  "formatsTaken": [
+   ".fbx",
+   ".obj",
+   ".blend"
+  ],
+  "fileMbMax": 25,
+  "trisTarget": 20000,
+  "trisMax": 30000,
+  "texMax": 2048,
+  "animClasses": [
+   "animals",
+   "char"
+  ],
+  "normTol": 0.005,
+  "groundTolM": 0.01
+ },
+ "items": [
+  "형식",
+  "파일 크기",
+  "면 수",
+  "텍스처 크기",
+  "텍스처 동봉",
+  "UV",
+  "뼈대",
+  "동작",
+  "크기(m)",
+  "앞 방향",
+  "바닥 · 위",
+  "출처.txt"
+ ],
+ "results": [
+  {
+   "file": "tiger_rig.glb",
+   "path": "/tmp/t1631/glb/tiger/tiger_rig.glb",
+   "md5": "0a7ef6b21a3614ae615de14290271118",
+   "bytes": 10502256,
+   "class": "animals",
+   "rows": [
+    {
+     "item": "형식",
+     "value": "glb",
+     "spec": ".glb 권장",
+     "verdict": "통과"
+    },
+    {
+     "item": "파일 크기",
+     "value": "10.5 MB",
+     "spec": "≤ 25 MB",
+     "verdict": "통과"
+    },
+    {
+     "item": "면 수",
+     "value": "삼각형 48,480",
+     "spec": "20,000 안팎(≤ 30,000)",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "텍스처 크기",
+     "value": "Image_0 2048² · Image_1 2048²",
+     "spec": "≤ 2048",
+     "verdict": "통과"
+    },
+    {
+     "item": "텍스처 동봉",
+     "value": "내장 2 · 파일 0",
+     "spec": "모델 안 또는 같은 폴더",
+     "verdict": "통과"
+    },
+    {
+     "item": "UV",
+     "value": "있음",
+     "spec": "텍스처 메시마다",
+     "verdict": "통과"
+    },
+    {
+     "item": "뼈대",
+     "value": "뼈 29",
+     "spec": "1 이상(동물 · 사람)",
+     "verdict": "통과"
+    },
+    {
+     "item": "동작",
+     "value": "0",
+     "spec": "idle · walk · run · eat · die",
+     "verdict": "빠짐"
+    },
+    {
+     "item": "크기(m)",
+     "value": "0.243 × 0.999 × 0.668 (정규화로 보임) · 출처 1.715 m",
+     "spec": "실제 미터 또는 출처.txt 크기",
+     "verdict": "통과"
+    },
+    {
+     "item": "앞 방향",
+     "value": "-y",
+     "spec": "+Y 또는 출처.txt '앞:'",
+     "verdict": "통과"
+    },
+    {
+     "item": "바닥 · 위",
+     "value": "위 +Z · 최저 z -0.000 m",
+     "spec": "최저 z = 0 ± 0.01 m",
+     "verdict": "통과"
+    },
+    {
+     "item": "출처.txt",
+     "value": "있음",
+     "spec": "만든 사람 · 만든 도구 · 쓰임 조건",
+     "verdict": "통과"
+    }
+   ],
+   "pass": false,
+   "missing": [
+    "면 수",
+    "동작"
+   ],
+   "stats": {
+    "tris": 48480,
+    "polys": 48480,
+    "verts": 28233,
+    "dims": [
+     0.2425,
+     0.9987,
+     0.6684
+    ],
+    "minZ": -0.0,
+    "bones": 29,
+    "actions": [],
+    "actionsFound": {},
+    "textures": [
+     {
+      "name": "Image_0",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "sRGB"
+     },
+     {
+      "name": "Image_1",
+      "w": 2048,
+      "h": 2048,
+      "packed": true,
+      "onDisk": false,
+      "colorspace": "Non-Color"
+     }
+    ],
+    "front": "-y",
+    "sizeM": 1.715,
+    "normalized": true,
+    "source": {
+     "만든 사람": "세션(Claude · T1631) — 재민 계정 VARCO 3D(MCP)",
+     "만든 도구": "VARCO 3D(3d.varco.ai) · 플로우 \"제목 없음\" 8403d30c-1861-46b4-be73-f9cc0df1f953 · 등급 CREATOR",
+     "쓰임 조건": "license PRIVATE(가격표의 \"Private 라이선스 — 상업적 이용 가능\" 줄로 보이나 CREATOR 가 어느 줄인지 · 약관 원문 미확인 — 손잡이 뒤에만)",
+     "그림": "GenerateImage → EditImage(고개 펴기: 같은 짐승 · 고개가 몸 방향으로 곧게) — 글은 /tmp/t1631/prompts.json",
+     "3D": "Generate3D 5e674b23 (polygonCount 20000 · quad · textureSize 2048 · tPose 0 · PRIVATE) · Rig 6f69460c (quadruped · 뼈 29)",
+     "동작(Animate inPlace 1)": "stand=cat_stand · walk=cat_walk · trot=cat_trot · gallop=cat_gallop_left_lead · death_dog=dog_death_front (tiger_walk_roar 는 아직 안 받음)",
+     "앞": "-Y",
+     "크기": "앞 축 1.715 m(어깨 1.00 m · 설계/고증_짐승.md 추신 T1631)",
+     "날짜": "2026-12-05 ~ 06"
+    }
+   }
+  }
+ ]
+}
