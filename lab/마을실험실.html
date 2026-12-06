@@ -14987,6 +14987,9 @@ const T1759_K_FOOD_NOW = (typeof process !== 'undefined' && process.env && proce
 // ★[T1760 · 계측 전용 · 켬 후보 아님] `T1760_MOD_IN_K=1` — 출생 줄의 건강 · 행복 · 위신 항(K 밖에 더해짐)의 합이 양수인 날 그 세 항에
 //   `max(0, 1 − (N/K)^θ)`(그날 쓴 K · 같은 θ)를 곱한다 — 건강 · 행복은 자람의 빠르기만 바꾸고 K 를 넘겨 낳지 않게. 합이 음수인 날은 종전. 새 수 0. 미설정 = 종전 바이트(보고 T1760).
 const T1760_MOD_IN_K = (typeof process !== 'undefined' && process.env && process.env.T1760_MOD_IN_K === '1');
+// ★[T1765 · 그림자 전용 · 세계 무변] `T1765_PARTS=1` — 출생 K 식량 칸 닫힘(`_capOf`)의 마지막 부름 항(밭 · 물고기 날것 · 지속 상한 뒤 · 사냥 · 채집 날것 · 상한 뒤 · 먹을 몫)을 모듈 칸 `_t1765Last` 에(관찰기만 읽음).
+const T1765_PARTS = (typeof process !== 'undefined' && process.env && process.env.T1765_PARTS === '1');
+let _t1765Last = null;
 function _t931SeasonSlot(v, raw) {
   let base = raw;
   const O = v._origLand, L = v.land;
@@ -19815,10 +19818,12 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     const _forRawCap = Math.floor((_cf.forager || 0) * 0.5) * JOBS.forager.base * JOBS.forager.landBoost(v);
     const _forCap = (v.land.forageSustain != null && _forRawCap > 0) ? Math.min(_forRawCap, v.land.forageSustain) : _forRawCap;
     // ★[T100] 부양력(prodK)도 **같은 밑변**을 본다 — 산출은 밭인데 K 는 지력이면 인구가 밭 없이 부푼다.
-    const _capFlow = (T1276_FARM_K ? t1276FieldFlow(v) : farmFlowPerDay(v, _cf.farmer || 0) * _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1))   // ★[T1276] 켬 = 몸이 일군 밭의 흐름
+    const _farmC = (T1276_FARM_K ? t1276FieldFlow(v) : farmFlowPerDay(v, _cf.farmer || 0) * _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1));   // ★[T1276] 켬 = 몸이 일군 밭의 흐름
+    const _capFlow = _farmC
                    + _fishCap
                    + (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0)
                    + _forCap * _foodShare;
+    if (T1765_PARTS) _t1765Last = { v, cf: Object.assign({}, _cf), farm: _farmC, fishRaw: _fishRawCap, fish: _fishCap, hunt: (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0), forRaw: _forRawCap, forCap: _forCap, share: _foodShare };   // ★[T1765 · 그림자] 마지막 부름의 항(세계 밖)
     return _capFlow; };
     const _t1763 = (T1753_K_NOW === 4 || T1753_K_NOW === 2) ? (() => {   // ★[T1763 · 계측 전용] "한 사람 더" 읽기(위 머리말) — 값은 사람 단위(들여옴 포함)
       const _k0 = v.counts || {}, _cp = jobCapacity(v), _FJ = ['farmer', 'fisher', 'hunter', 'forager'];
@@ -22729,6 +22734,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_
   DAILY_FOOD_CONSUMPTION,   // ★[T100 4판] 하루 1인 식량 정본 — `k` 유도의 한 항(하네스가 1.0 을 옮겨 적지 않는다)
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
+  t1765Last: () => _t1765Last,   // ★[T1765 · 그림자 전용]
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
   T1759_K_FOOD_NOW,   // ★[T1759] 켬 후보 · 끔 기본   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
