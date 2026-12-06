@@ -1,0 +1,32 @@
+Mini|--date 10/31 --pre 12 --wb 0 --leaf 0 --run 2|main.jsonl
+Mini|--date 9/1 --pre 12 --wb 0 --leaf 0 --run 2|main.jsonl
+Mini|--date 10/31 --pre 12 --wb 0 --leaf 0 --run 3|main.jsonl
+Mini|--date 9/1 --pre 12 --wb 0 --leaf 0 --run 3|main.jsonl
+Mini|--date 10/31 --pre 12 --sockonly --kbps 42.5 --run 2|main.jsonl
+Mini|--date 9/1 --pre 12 --sockonly --kbps 42.5 --run 2|main.jsonl
+Mini|--date 10/31 --pre 12 --sockonly --kbps 42.5 --run 3|main.jsonl
+Mini|--date 9/1 --pre 12 --sockonly --kbps 42.5 --run 3|main.jsonl
+Mini-old|--date 10/31 --pre 12 --sockonly --kbps 42.5 --run 2|old.jsonl
+Mini-old|--date 9/1 --pre 12 --sockonly --kbps 42.5 --run 2|old.jsonl
+Mini-old|--date 10/31 --pre 12 --sockonly --kbps 42.5 --run 3|old.jsonl
+Mini-old|--date 9/1 --pre 12 --sockonly --kbps 42.5 --run 3|old.jsonl
+Mini|--date 10/31 --pre 5 --sockonly --kbps 0 --run 4|main.jsonl
+Mini|--date 10/31 --pre 5 --sockonly --kbps 0 --run 3|main.jsonl
+Mini|--date 9/1 --pre 5 --sockonly --kbps 0 --run 4|main.jsonl
+Mini|--date 9/1 --pre 5 --sockonly --kbps 0 --run 3|main.jsonl
+Mini|--date 10/31 --pre 5 --wb 0 --leaf 0 --sockonly --kbps 0 --run 1|main.jsonl
+Mini-old|--date 10/31 --pre 5 --sockonly --kbps 0 --run 1|old.jsonl
+Mini|--date 9/1 --pre 5 --wb 0 --leaf 0 --sockonly --kbps 0 --run 1|main.jsonl
+Mini-old|--date 9/1 --pre 5 --sockonly --kbps 0 --run 1|old.jsonl
+Mini|--date 10/31 --pre 5 --wb 0 --leaf 0 --sockonly --kbps 0 --run 2|main.jsonl
+Mini-old|--date 10/31 --pre 5 --sockonly --kbps 0 --run 2|old.jsonl
+Mini|--date 9/1 --pre 5 --wb 0 --leaf 0 --sockonly --kbps 0 --run 2|main.jsonl
+Mini-old|--date 9/1 --pre 5 --sockonly --kbps 0 --run 2|old.jsonl
+Mini|--date 10/31 --pre 5 --wb 0 --leaf 0 --sockonly --kbps 0 --run 3|main.jsonl
+Mini-old|--date 10/31 --pre 5 --sockonly --kbps 0 --run 3|old.jsonl
+Mini|--date 9/1 --pre 5 --wb 0 --leaf 0 --sockonly --kbps 0 --run 3|main.jsonl
+Mini-old|--date 9/1 --pre 5 --sockonly --kbps 0 --run 3|old.jsonl
+Mini-old|--date 10/31 --pre 12 --run 2|old.jsonl
+Mini-old|--date 9/1 --pre 12 --run 2|old.jsonl
+Mini-old|--date 10/31 --pre 12 --run 3|old.jsonl
+Mini-old|--date 9/1 --pre 12 --run 3|old.jsonl
