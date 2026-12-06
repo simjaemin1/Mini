@@ -96,6 +96,50 @@ function match(names, hfiles, readH) {
   }
   return hit;
 }
+// ★[T1638 · T1615 회부 2] **제품 소스를 글자로 읽는 하네스** — `test-t1243-farm-on` ⑩ 은 T1518 이 붙어 있던 두 줄 사이에 한 줄을 끼우자 낡은 글자를 읽어 빨강이 됐다(제품 탓이 아님).
+//   이런 하네스는 CI 밖이 많아 야간 한 번에만 돈다 — 올리는 세션이 못 본다. 바뀐 서버 · sim 파일을 `readFileSync` 로 읽는 하네스를 목록에 넣는다.
+//   읽는 꼴 둘: ⓐ 같은 줄 `readFileSync(… 'x.js')` ⓑ `const V = path.join(… 'x.js')` 를 만들고 `readFileSync(V` 로 읽는 것.
+//   ★파일째로 넣으면 land1105~1110 다섯 걸음에서 15 · 16 · 30 · 47 · 96 개가 늘었다(villages.js 167 · zone.js 158 하네스가 읽는다 — 카드: 30 넘게 늘면 줄 범위로) →
+//   **늘 줄 범위로 좁힌다**: 바뀐 덩어리 둘레(옛 글자 앞뒤 2줄 + 새 줄)에 그 하네스가 쥔 글자 조각(14자 이상의 문자열 · 정규식 속 글자 덩이)이 하나라도 있어야 문다.
+const PROD_RE = /^(server|sim)\/[^/]+\.(c|m)?js$/;
+function readerTargets(text, files) {   // 하네스 글자 → 그것이 `readFileSync` 로 읽는 제품 파일들(files 가운데)
+  const out = new Set(); if (!/readFileSync/.test(text)) return out;
+  const lines = text.split('\n');
+  for (const p of files) {
+    const b = path.basename(p).replace(/\./g, '\\.'), dir = p.split('/')[0];
+    const tok = new RegExp(`['"\`](?:[\\w./-]*/)?${b}['"\`]|['"\`]${dir}['"\`]\\s*,\\s*['"\`]${b}['"\`]`);
+    for (const l of lines) {
+      if (!tok.test(l)) continue;
+      if (/readFileSync/.test(l)) { out.add(p); break; }
+      const m = /(?:const|let|var)\s+([\w$]+)\s*=/.exec(l) || /^\s*([\w$]+)\s*=\s*path\.join/.exec(l);
+      if (m && new RegExp('readFileSync\\(\\s*' + m[1].replace(/\$/g, '\\$') + '\\b').test(text)) { out.add(p); break; }
+    }
+  }
+  return out;
+}
+let _codeOnly = null;
+function anchorsOf(text) {   // 하네스가 제품 글자에 대 보는 조각들 — 주석을 걷고, 따옴표 · 정규식 메타를 경계로 자른 14자 이상 덩이(`\.` 같은 이스케이프는 풀어)
+  let src = text; try { _codeOnly = _codeOnly || require('./code-only.js'); src = _codeOnly(text); } catch (e) { /* 주석 걷기 실패 — 원문 그대로 */ }
+  const set = new Set();
+  for (const m of src.matchAll(/(?:[^\\^$*+?()[\]{}|'"`/\n]|\\[.\/()\[\]{}$^*+?|\\-])+/g)) {
+    const a = m[0].replace(/\\([.\/()\[\]{}$^*+?|\\-])/g, '$1').trim();
+    if (a.length >= 14 && /[A-Za-z_]/.test(a)) set.add(a);
+  }
+  return [...set];
+}
+function hunkWindows(diff, oldText) {   // `git diff -U0` 글자 → 덩이마다 { 옛 글자 앞뒤 2줄 + 새 줄 } 글자
+  const old = oldText.split('\n'), out = [];
+  let cur = null, m;
+  for (const raw of diff.split('\n')) {
+    if ((m = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(raw))) {
+      const a = +m[1], b = m[2] === undefined ? 1 : +m[2];
+      const from = b === 0 ? a : a - 1;   // 순수 끼움(b = 0)은 a 가 "앞 줄 번호"
+      cur = { txt: old.slice(Math.max(0, from - 2), from + b + 2).join('\n') + '\n' }; out.push(cur); continue;
+    }
+    if (cur && raw[0] === '+' && !raw.startsWith('+++')) cur.txt += raw.slice(1) + '\n';
+  }
+  return out;
+}
 function plan(root, base) {
   const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });   // ★[T1400] 한글 길 그대로(위 namesFromDiff)
   const mb = git('merge-base', base, 'HEAD').trim();
@@ -135,12 +179,33 @@ function plan(root, base) {
     const hs = hfiles.filter((h) => { const t = readH(h); return re.test(t) && !t.includes(k); });
     flips.push([k, F.file, hs.length]); for (const h of hs) pick.add(h);
   }
+  //   ★[T1638] 제품 소스를 글자로 읽는 하네스(위 머리글)
+  const changedProd = [...new Set(D.files.filter((F) => PROD_RE.test(F.file) && !F.added).map((F) => F.file))];
+  const readerRows = [];
+  if (changedProd.length) {
+    const rt = new Map(); for (const h of hfiles) { const t = readerTargets(readH(h), changedProd); if (t.size) rt.set(h, t); }
+    for (const p of changedProd) {
+      const rs = [...rt].filter(([, t]) => t.has(p)).map(([h]) => h);
+      if (!rs.length) continue;
+      let kept = rs;
+      {
+        let wins = []; try { wins = hunkWindows(git('diff', '-U0', '--no-color', '--no-ext-diff', mb, '--', p), git('show', `${mb}:${p}`)); } catch (e) { wins = []; }
+        const blob = wins.map((w) => w.txt).join('\u0000');
+        //   흔한 조각(읽는 하네스의 1/10 넘게가 쥔 것 — `JSON.stringify` · `process.stderr.write` 같은 내장 글자)은 어느 덩이에나 있어 변별이 없다 → 뺀다.
+        const A = new Map(rs.map((h) => [h, anchorsOf(readH(h))])), df = new Map();
+        for (const as of A.values()) for (const a of as) df.set(a, (df.get(a) || 0) + 1);
+        kept = rs.filter((h) => A.get(h).some((a) => df.get(a) <= Math.max(3, rs.length / 10) && blob.includes(a)));
+      }
+      for (const h of kept) pick.add(h);
+      readerRows.push([p, rs.length, kept.length]);
+    }
+  }
   for (const h of RULE5) if (fs.existsSync(path.join(SD, h))) pick.add(h);
   const list = [...pick].sort();
   const reg = (h) => /^\/\/ @regress([\s]|$)/m.test(readH(h).split('\n').slice(0, 40).join('\n'));
-  return { base, mergeBase: mb.slice(0, 9), flips, files: D.files.map((F) => ({ file: F.file, names: [...F.names].filter(keep).sort(), flips: F.flips || [] })), names: [...all].sort(), hit, used, common, changedHarness: [...new Set(D.harness)].sort(), rule5: RULE5, list, notRegress: list.filter((h) => !reg(h)) };
+  return { base, mergeBase: mb.slice(0, 9), flips, readers: readerRows, files: D.files.map((F) => ({ file: F.file, names: [...F.names].filter(keep).sort(), flips: F.flips || [] })), names: [...all].sort(), hit, used, common, changedHarness: [...new Set(D.harness)].sort(), rule5: RULE5, list, notRegress: list.filter((h) => !reg(h)) };
 }
-module.exports = { namesFromDiff, declNames, match, plan, keep, STOP, RULE5 };
+module.exports = { namesFromDiff, declNames, match, plan, keep, STOP, RULE5, readerTargets, anchorsOf, hunkWindows };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
@@ -157,6 +222,7 @@ if (require.main === module) {
   if (P.used.length) L.push('· 이름 → 하네스 수: ' + P.used.map(([n, k]) => `${n} ${k}`).join(' · '));
   if (P.common.length) L.push('· 흔한 이름(하네스 절반 넘게 — 목록에 안 넣음): ' + P.common.map(([n, k]) => `${n} ${k}`).join(' · '));
   if (P.flips && P.flips.length) L.push('· ★기본값을 뒤집은 손잡이 → 그 파일을 싣고 손잡이를 안 주는 하네스: ' + P.flips.map(([k, f, n]) => `${k}(${path.basename(f)}) ${n}`).join(' · '));
+  if (P.readers && P.readers.length) L.push('· ★제품 소스를 글자로 읽는 하네스(파일 · 읽는 수 → 바뀐 줄 둘레 글자를 쥔 수): ' + P.readers.map(([f, a, k]) => `${f} ${a}→${k}`).join(' · '));
   if (P.changedHarness.length) L.push('· 바뀐 하네스: ' + P.changedHarness.join(' '));
   L.push('· 돌릴 하네스: ' + P.list.join(' '));
   console.log(L.join('\n'));
