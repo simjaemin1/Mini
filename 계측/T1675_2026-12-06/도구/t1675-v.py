@@ -47,6 +47,10 @@ def per_village(D):
                  thr={'옛': t['thr'], '새': dep(5) + bufN * sc, '㉮': dep(8) + bufA * sc, '㉯': dep(11) + bufB * sc, '㉰': t['dep'] + bufN * sc},
                  dep={'옛': t['dep'], '새': dep(5), '㉮': dep(8), '㉯': dep(11), '㉰': t['dep']},
                  buf={'옛': t['buf'], '새': bufN * sc, '㉮': bufA * sc, '㉯': bufB * sc, '㉰': bufN * sc})
+        xs = ser[13]
+        if len(xs) >= 3:   # x' 여유분을 치우침 쌓임(직선 쏠림) ↔ 흩어짐으로 — t1675-a.py 와 같은 꼴
+            mu = (xs[-1] - xs[0]) / (len(xs) - 1); dds = drawdown([x - mu * i for i, x in enumerate(xs)])
+            c['xsplit'] = (w * (ddN - dds) * sc, w * dds * sc, max(0.0, bufN * sc - w * ddN * sc))
         c['door'] = {k: (min(1.0, c['fe'] / (v * unit)) if v > 0 else 1.0) for k, v in c['thr'].items()}
         out.append(c)
     return out, dx
@@ -101,6 +105,14 @@ def main():
     for nm in ten:
         cs = PV[nm][0] if nm in PV else []
         o.append('| %s | %d | %s |' % (nm, len(cs), ' | '.join(str(sum(1 for c in cs if c['door'][t] <= 0.5)) for t in C)))
+    o.append('\n## 같은 상태 새 식 여유분(x\' 고리) 가르기 — 치우침 쌓임 · 흩어짐 · 가뭄 몫(t1675-a.py 와 같은 꼴 · 날치/인)\n')
+    o.append('| 범위 | 해 | 칸 | 여유분 가운데(평균) | 치우침 쌓임 | 흩어짐 | 가뭄 몫 |'); o.append('|---|---|---|---|---|---|---|')
+    for scope, names in (('고비 일곱', NAMES), ('전 마을', list(V))):
+        for yl, lo, hi in (('해 1', 0, 365), ('해 2', 365, 730), ('두 해', 0, 730)):
+            cs = [c for nm in names for c in PV[nm][0] if 'xsplit' in c and lo <= c['d'] < hi]
+            if not cs: continue
+            o.append('| %s | %s | %d | %s (%s) | %s (%s) | %s (%s) | %s (%s) |' % (scope, yl, len(cs), f(med([c['buf']['새'] for c in cs]), 1), f(mean([c['buf']['새'] for c in cs]), 1),
+                     *[x for i in range(3) for x in (f(med([c['xsplit'][i] for c in cs]), 1), f(mean([c['xsplit'][i] for c in cs]), 1))]))
     open(os.path.join(OUTD, '후보_대봄.md'), 'w').write('\n'.join(o) + '\n'); print('\n'.join(o))
 
     # ---- 고비 일곱 한 줄씩(할 일 1 · 2) — 마을마다 해 1 · 해 2
