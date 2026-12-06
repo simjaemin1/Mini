@@ -1,0 +1,12 @@
+server/villages.js:1938:  for (const vil of state.villages) { _t1608Recount(vil); _t1628RecountCells(vil); }
+server/villages.js:4143:    _maxRPx: Math.round((PV_TERR_R + 3) * SZ), _farmN: 0, _dryN: 0,
+server/villages.js:8848:        if (m.type === 'dryfield') { vil._farmSet.delete(k0); vil._drySet.delete(k0); _t1628RecountCells(vil); t1399Bump(vil); }
+server/villages.js:11801:      state.villages.push({ dbId: row.id, name: row.name, ccx: row.cx, ccy: row.cy, housesPx, econ: ev, npcPids: [], _bRows: bRows, _bnd: bnd, _maxRPx: Math.round(maxRPx), _farmN: farmN, _dryN: _t1639DryCount(drySet),
+server/villages.js:11956:          totalFarm += vil._farmN + vil._dryN;
+server/villages.js:14448:function _t1639DryCount(drySet) { return drySet.size; }
+server/villages.js:14449:function _t1628RecountCells(vil) {
+server/villages.js:14450:  if (vil._drySet instanceof Set) vil._dryN = _t1639DryCount(vil._drySet);
+server/villages.js:14541:  } finally { for (const vil of state.villages) { _t1608Recount(vil); _t1628RecountCells(vil); } }
+server/villages.js:19436:  if (type === 'farmland') vil._farmN++; else _t1628RecountCells(vil);
+server/villages.js:26384:          _farmN: (L.farmland || []).length, _dryN: _t1639DryCount(drySet), _frontier: null, _frontDay: -1 };
+server/villages.js:26443:          _farmN: (L.farmland || []).length, _dryN: _t1639DryCount(drySet), _frontier: null, _frontDay: -1 };

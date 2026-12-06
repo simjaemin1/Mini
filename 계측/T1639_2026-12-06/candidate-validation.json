@@ -1,0 +1,11 @@
+{
+  "independentPopulationPredictionDaysSame": 400,
+  "actualCountsErrors": 0,
+  "legacyOtherFieldErrors": 0,
+  "candidateSHA256": "a3d8690329ebbe151bafdf1a7b397965ace5de6f125d53987ca5103d985c8097",
+  "validatedSeed": 1020,
+  "otherSeedsUnchangedUntested": [
+    7,
+    42
+  ]
+}

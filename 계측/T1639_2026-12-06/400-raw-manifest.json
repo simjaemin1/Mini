@@ -1,0 +1,36 @@
+{
+  "directory": "/tmp/sbc-vfbDno",
+  "everyOriginalVerified": true,
+  "files": {
+    "sbc-1020.json": {
+      "rawSHA256": "4ce482665065b0e69db68ef42ac6fef824481fdad0cba1a4861575db93675a27",
+      "rawBytes": 202839,
+      "gzip": "400-raw-sbc-1020.json.gz",
+      "gzipSHA256": "69ddd622b731ebace2c4c05aa49592a1b063806f82df6c620e1f49c512fc27ba"
+    },
+    "sbc-1020.json.sbc.json": {
+      "rawSHA256": "105cca6ce3d0e7864a5dc250a52c35f7750e3313d8a31e925b3291b60c3beb7a",
+      "rawBytes": 398913,
+      "gzip": "400-raw-sbc-1020.json.sbc.json.gz",
+      "gzipSHA256": "b0ecf0e269be83075c51a23511c9823d7ae940166dc977a6a321ca9dea3c900a"
+    },
+    "sbc-1020.json.t740.json": {
+      "rawSHA256": "68639b15cb00e70fbf4d92e334d7ca859aaf315699496e5fdac82ec6969d6019",
+      "rawBytes": 10395900,
+      "gzip": "400-raw-sbc-1020.json.t740.json.gz",
+      "gzipSHA256": "b8c9f0e02ad1427df36360855d3bbe6eea577ed315c5502b3b210137918a00a1"
+    },
+    "sbc-1020.json.counts.json": {
+      "rawSHA256": "5146dd1c77b7a54a4a377b019af6979df6be454ecc33f61e796a65292b4c582b",
+      "rawBytes": 3211993,
+      "gzip": "400-raw-sbc-1020.json.counts.json.gz",
+      "gzipSHA256": "5f547d8e1806429aeb9b28b7adbcb1756d26cc4c7ca13ca6f577c73721a95ae0"
+    },
+    "sbc-1020.log": {
+      "rawSHA256": "7fea912e4bb66ab73dbc3fab447dcaa333ead51eacb662a58b990a9ac5a83be6",
+      "rawBytes": 5414231,
+      "gzip": "400-raw-sbc-1020.log.gz",
+      "gzipSHA256": "3d14ce76fa1209cbd5fc3863c53181e344e84dc0e3498c29610159cc439ab198"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+11757:      let farmN = 0, dryN = 0, hallData = null, maxCellR = 4, shelterCell = null, _t785Row = null;
+11762:          else { dryN++; farmSet.add(cx + ',' + cy); drySet.add(cx + ',' + cy); }
+11773:        else if (b.type === 'dryfield') { dryN++; farmSet.add(b.cx + ',' + b.cy); drySet.add(b.cx + ',' + b.cy); }   // ★[생활 층 100% ③] 밭 셀 구분(논=물대기 대상, 밭=아님 — 랩 field 동형)
+11788:        const _S = _t1471Fit(db, row, { terrSet, potSet, farmSet, drySet, houseCells, housesPx, granList, siteRows, ditchCells, shelterCell, bRows, farmN, dryN });   // 집합 · 배열은 제자리로 거른다
+11789:        shelterCell = _S.shelterCell; farmN = _S.farmN; dryN = _S.dryN;

@@ -1,0 +1,1157 @@
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 3 minutes ago
+
+JOBS
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 146069651426)
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 4 minutes ago
+
+JOBS
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  * 서버 하네스 차례로 (3/3)
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 5 minutes ago
+
+JOBS
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  * 서버 하네스 차례로 (3/3)
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 6 minutes ago
+
+JOBS
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  * 서버 하네스 차례로 (3/3)
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 8 minutes ago
+
+JOBS
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  * 서버 하네스 차례로 (3/3)
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 9 minutes ago
+
+JOBS
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  * 서버 하네스 차례로 (3/3)
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 10 minutes ago
+
+JOBS
+✓ 서버 하네스 3/3 (차례로 · 반드시 초록) in 5m40s (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (3/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* CI 문 (필수 체크 하나) (ID 146072305012)
+✓ batch/resume-nocap-1204 regress-unit · 47642517932
+Triggered via push about 11 minutes ago
+
+JOBS
+✓ 서버 하네스 3/3 (차례로 · 반드시 초록) in 5m40s (ID 146069651426)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (3/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 1/6 (반드시 초록) in 4m48s (ID 146069652211)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (1/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 긴 판 (만진 것만 · 차례로) in 2m6s (ID 146069652414)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 만진 긴 판 고르기 · 차례로 돌기
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 3/6 (반드시 초록) in 3m34s (ID 146069652636)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (3/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 4/6 (반드시 초록) in 5m21s (ID 146069652713)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (4/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 5/6 (반드시 초록) in 4m50s (ID 146069652756)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  - /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (5/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 러너 자가 검사 · 게이트 셋 · 하네스 규약 in 3m36s (ID 146069652828)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 러너 자가 검사 (크래시를 실패로 잡는가)
+  ✓ 게이트 셋 (번들 · 랩 인라인 · 랩 배선 — 서버 0)
+  ✓ 하네스 규약 (test-harness-lint)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 6/6 (반드시 초록) in 6m12s (ID 146069653057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  - ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (6/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 단위 회귀 2/6 (반드시 초록) in 6m22s (ID 146069676689)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ ffmpeg (test-audio ⑭b 이음새 자)
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 분류표 하네스 (2/6)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 지켜보는 하나 (배지 안 깸) in 2m53s (ID 146069683435)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ test-events (단언 초록 · 120 ~ 180초)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 1/3 (차례로 · 반드시 초록) in 5m31s (ID 146069689947)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (1/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) in 49s (ID 146069691091)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 가지가 갈라진 main 판(merge-base) 위에서 새 하네스
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 서버 하네스 2/3 (차례로 · 반드시 초록) in 5m2s (ID 146069693015)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --no-audit --no-fund
+  ✓ 서버 하네스 차례로 (2/3)
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 43s (ID 146069694270)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ CI 문 (필수 체크 하나) in 4s (ID 146072305012)
+  ✓ Set up job
+  ✓ 잡 결과 모으기
+  ✓ Complete job

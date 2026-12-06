@@ -1,0 +1,54 @@
+{
+  "actualDirectory": "/tmp/sbc-vfbDno",
+  "completeness": {
+    "economicFP": {
+      "rows": 400,
+      "unique": 400,
+      "first": 1,
+      "last": 400
+    },
+    "economicOutput": {
+      "rows": 400,
+      "unique": 400,
+      "first": 1,
+      "last": 400
+    },
+    "side": {
+      "rows": 400,
+      "unique": 400,
+      "first": 1,
+      "last": 400
+    },
+    "physicalCounts": {
+      "rows": 400,
+      "unique": 400,
+      "first": 1,
+      "last": 400
+    }
+  },
+  "cells": 20400,
+  "actualChildCap": "1",
+  "countErrors": [],
+  "economicDifferentDays": [],
+  "end": {
+    "eightSame": true,
+    "runHashSame": true
+  },
+  "sideDifferentDaysByField": {
+    "pop": 400,
+    "_dryN": 368
+  },
+  "otherFields": [],
+  "sourceUnchanged": true,
+  "remainingChildren": [],
+  "actualRc": 0,
+  "elapsedSec": 1702.638,
+  "canonicalSHA256": "ef5b86261fd895981ec23579745d856fb06ebfd4fcaf6174cbb8e6b16a8a1dd3",
+  "candidateWritten": true,
+  "candidateSHA256": "a3d8690329ebbe151bafdf1a7b397965ace5de6f125d53987ca5103d985c8097",
+  "candidateChangedLeaves": 1168,
+  "otherSeedsUnchanged": [
+    7,
+    42
+  ]
+}
