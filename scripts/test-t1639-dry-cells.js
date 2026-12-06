@@ -24,8 +24,10 @@ assert.strictEqual(v._dryN,2,'a genuinely new cell increases the count');
 assert.strictEqual(v._dryN,new Set(rows.map(r=>r.cx+','+r.cy)).size,'counter equals physical coordinate inventory');
 if(process.env.T1639_BAIT){assert.strictEqual(sites,1);process.exit(0);}
 console.log('✓ duplicate persisted cells and late native completion count distinct coordinates immediately');
-for(const [name,expected] of [['native','late body completion counts'],['count','seeded duplicate rows']]){
+function bait(name,expected){
  const r=cp.spawnSync(process.execPath,[__filename],{env:{...process.env,T1639_BAIT:name},encoding:'utf8'});
- assert(r.status===1&&/AssertionError/.test(r.stderr)&&r.stderr.includes(expected)&&(r.stderr.match(/T1639_BAIT_SITE=1/g)||[]).length===1&&!/TypeError|ReferenceError|SyntaxError/.test(r.stderr),'미끼 '+name+' — 바꾼 자리 1곳, expected assertion red');
- console.log('✓ 미끼 '+name+' — 바꾼 자리 1곳, intended assertion red');
+ return r.status===1&&/AssertionError/.test(r.stderr)&&r.stderr.includes(expected)&&(r.stderr.match(/T1639_BAIT_SITE=1/g)||[]).length===1&&!/TypeError|ReferenceError|SyntaxError/.test(r.stderr);
 }
+assert(bait('native','late body completion counts'),'미끼 native — 바꾼 자리 1곳, intended assertion red');
+assert(bait('count','seeded duplicate rows'),'미끼 count — 바꾼 자리 1곳, intended assertion red');
+console.log('✓ both single-site baits fail the intended assertions');
