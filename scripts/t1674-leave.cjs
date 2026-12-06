@@ -35,7 +35,7 @@ if (OUT && /zone\.js$/.test(process.argv[1] || '')) {
         q: R3(Q.q), g0: R3(Q.g0), gs, cs, lead, season: X.season(day) });
       gs = null;
     },
-    sent(p, v, dest, out, Q, M, H, packFE, X) {
+    sent(p, v, dest, out, Q, M, H, packFE, X, day) {
       const cu = Q.cand.get(dest); if (!cu) return;
       let same = 0; for (let i = 0; i < out; i++) if (Q.order[i] === dest) same++;
       const pack = Math.min(M.F / M.N, packFE), left = X.t1666Left(H, cu.t, pack);
@@ -79,7 +79,7 @@ globalThis.__t1674X = {
     src = src.replace(A.q0, A.q0 + '  globalThis.__t1674.q0();\n');
     src = src.replace(A.g, '    globalThis.__t1674.g(k, bb, bg ? t1641Fed(H, bg.d, D, cH) : null, bu, bg);\n' + A.g);
     src = src.replace(A.lv, A.lv + '  globalThis.__t1674.leave(v, day, M, cands, Q, H, ds, packFE, globalThis.__t1674X);\n');
-    src = src.replace(A.st, '    globalThis.__t1674.sent(p, v, dest, out, Q, M, H, packFE, globalThis.__t1674X);\n' + A.st);
+    src = src.replace(A.st, '    globalThis.__t1674.sent(p, v, dest, out, Q, M, H, packFE, globalThis.__t1674X, day);\n' + A.st);
     src = src.replace(A.ar, '  { const _r = u && _t1641Row(u); globalThis.__t1674.arr(p, u, day, _r ? t1652Model(Object.assign({ H: t1297NeedDays(day, u) }, _r)) : null); }\n' + A.ar);
     src = src.replace(A.cd, '    out.push({ key: u, t, add: _t1652SentSince(v, u, r.d | 0), hd: r.d | 0, lag, M: t1652Model(Object.assign({ H }, r)) });\n');
     src = src.replace(A.dy, '  globalThis.__t1674.nat(v, day);\n' + A.dy);
