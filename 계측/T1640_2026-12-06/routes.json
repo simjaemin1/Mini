@@ -1,0 +1,7992 @@
+{
+ "농촌14": [
+  {
+   "day": 1,
+   "econDay": 1,
+   "meat": 0,
+   "fish": 8.332799999999999,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 809.8671045760001,
+   "farmers": 0
+  },
+  {
+   "day": 2,
+   "econDay": 2,
+   "meat": 0,
+   "fish": 5.2786926701299075,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 729.4683643210016,
+   "farmers": 0
+  },
+  {
+   "day": 3,
+   "econDay": 3,
+   "meat": 0,
+   "fish": 6.0195924655671895,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 724.0433006771954,
+   "farmers": 0
+  },
+  {
+   "day": 4,
+   "econDay": 4,
+   "meat": 0,
+   "fish": 5.274376235627178,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 626.9210915683744,
+   "farmers": 0
+  },
+  {
+   "day": 5,
+   "econDay": 5,
+   "meat": 0,
+   "fish": 6.0067478705784545,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 636.4256429900847,
+   "farmers": 0
+  },
+  {
+   "day": 6,
+   "econDay": 6,
+   "meat": 0,
+   "fish": 5.251452458457881,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 593.9083971097243,
+   "farmers": 0
+  },
+  {
+   "day": 7,
+   "econDay": 7,
+   "meat": 0,
+   "fish": 5.996569805019218,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 659.188431535629,
+   "farmers": 0
+  },
+  {
+   "day": 8,
+   "econDay": 8,
+   "meat": 0,
+   "fish": 5.230764618607578,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 932.9513205467345,
+   "farmers": 0
+  },
+  {
+   "day": 9,
+   "econDay": 9,
+   "meat": 16.163265,
+   "fish": 5.939497259989339,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 935.299283645044,
+   "farmers": 0
+  },
+  {
+   "day": 10,
+   "econDay": 10,
+   "meat": 0.979592,
+   "fish": 6.121893380726527,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 965.5714035357132,
+   "farmers": 0
+  },
+  {
+   "day": 11,
+   "econDay": 11,
+   "meat": 0,
+   "fish": 6.0557046631432305,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 1372.6769972691536,
+   "farmers": 0
+  },
+  {
+   "day": 12,
+   "econDay": 12,
+   "meat": 0,
+   "fish": 4.830810285329487,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 1278.270101133337,
+   "farmers": 0
+  },
+  {
+   "day": 13,
+   "econDay": 13,
+   "meat": 50.938775,
+   "fish": 5.874502491529214,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 1310.663858690814,
+   "farmers": 0
+  },
+  {
+   "day": 14,
+   "econDay": 14,
+   "meat": 16.163265,
+   "fish": 6.0879980139129595,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 1221.2706993568638,
+   "farmers": 0
+  },
+  {
+   "day": 15,
+   "econDay": 15,
+   "meat": 0,
+   "fish": 6.173845729431218,
+   "gather": {
+    "fruit": 0.09920160099022679,
+    "vegetable": 0.09180470950257592,
+    "mushroom": 0.0528349391975062
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 70.10667783795022,
+   "fdDelta": 0,
+   "foodStock": 856.9726811878575,
+   "farmers": 0
+  },
+  {
+   "day": 16,
+   "econDay": 16,
+   "meat": 36.244898,
+   "fish": 5.407109199141123,
+   "gather": {
+    "fruit": 0.09929331159516526,
+    "vegetable": 0.09188958177641665,
+    "mushroom": 0.05288378441963289
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 806.1899216155065,
+   "farmers": 0
+  },
+  {
+   "day": 17,
+   "econDay": 17,
+   "meat": 6.857144,
+   "fish": 6.2304570542554725,
+   "gather": {
+    "fruit": 0.10011123402980407,
+    "vegetable": 0.0926465164504352,
+    "mushroom": 0.05331941128120618
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1151.1502942758866,
+   "farmers": 0
+  },
+  {
+   "day": 18,
+   "econDay": 18,
+   "meat": 34.77551,
+   "fish": 6.171112526742697,
+   "gather": {
+    "fruit": 0.09915768377972062,
+    "vegetable": 0.09176406694527406,
+    "mushroom": 0.05281154881747548
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1095.0476404652527,
+   "farmers": 0
+  },
+  {
+   "day": 19,
+   "econDay": 19,
+   "meat": 0,
+   "fish": 6.205861403122241,
+   "gather": {
+    "fruit": 0.0997160301201595,
+    "vegetable": 0.09228078061797847,
+    "mushroom": 0.05310892501557883
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1151.6234231161598,
+   "farmers": 0
+  },
+  {
+   "day": 20,
+   "econDay": 20,
+   "meat": 0,
+   "fish": 5.428719526938286,
+   "gather": {
+    "fruit": 0.0996901522973982,
+    "vegetable": 0.09225683235527457,
+    "mushroom": 0.05309514244374017
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1046.2722500231623,
+   "farmers": 0
+  },
+  {
+   "day": 21,
+   "econDay": 21,
+   "meat": 0,
+   "fish": 6.200878116889825,
+   "gather": {
+    "fruit": 0.09963595847695476,
+    "vegetable": 0.0922066794555937,
+    "mushroom": 0.05306627872400754
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 758.580347855675,
+   "farmers": 0
+  },
+  {
+   "day": 22,
+   "econDay": 22,
+   "meat": 0,
+   "fish": 5.416253834458694,
+   "gather": {
+    "fruit": 0.09946123887212056,
+    "vegetable": 0.09204498768443178,
+    "mushroom": 0.0529732227692056
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 740.4422643928203,
+   "farmers": 0
+  },
+  {
+   "day": 23,
+   "econDay": 23,
+   "meat": 0,
+   "fish": 6.141665189093891,
+   "gather": {
+    "fruit": 0.09868452277640372,
+    "vegetable": 0.09132618683019673,
+    "mushroom": 0.05255954247290709
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1189.9379408903158,
+   "farmers": 0
+  },
+  {
+   "day": 24,
+   "econDay": 24,
+   "meat": 0,
+   "fish": 5.3577245648171505,
+   "gather": {
+    "fruit": 0.0983864381248232,
+    "vegetable": 0.09105032863262366,
+    "mushroom": 0.05240078208713954
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1065.8176689462316,
+   "farmers": 0
+  },
+  {
+   "day": 25,
+   "econDay": 25,
+   "meat": 0,
+   "fish": 5.968804453190824,
+   "gather": {
+    "fruit": 0.19181397906703931,
+    "vegetable": 0.17751151645745697,
+    "mushroom": 0.10216044721130242
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1042.7373724532918,
+   "farmers": 0
+  },
+  {
+   "day": 26,
+   "econDay": 26,
+   "meat": 0,
+   "fish": 4.966176565407162,
+   "gather": {
+    "fruit": 0.18239251288799835,
+    "vegetable": 0.16879255469654333,
+    "mushroom": 0.09714255851039294
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 951.7463664419228,
+   "farmers": 0
+  },
+  {
+   "day": 27,
+   "econDay": 27,
+   "meat": 0,
+   "fish": 5.623393177058114,
+   "gather": {
+    "fruit": 0.18071381456856592,
+    "vegetable": 0.1672390272330789,
+    "mushroom": 0.0962484809677643
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 903.5815051961691,
+   "farmers": 0
+  },
+  {
+   "day": 28,
+   "econDay": 28,
+   "meat": 0,
+   "fish": 4.825719999714721,
+   "gather": {
+    "fruit": 0.17723397177878547,
+    "vegetable": 0.16401865625880502,
+    "mushroom": 0.09439511085700325
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 804.1305097518189,
+   "farmers": 0
+  },
+  {
+   "day": 29,
+   "econDay": 29,
+   "meat": 0,
+   "fish": 5.508376333995678,
+   "gather": {
+    "fruit": 0.17701762406667385,
+    "vegetable": 0.1638184403483389,
+    "mushroom": 0.09427988370239247
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 24.267129659494373,
+   "fdDelta": 0,
+   "foodStock": 470.28284531492153,
+   "farmers": 0
+  },
+  {
+   "day": 30,
+   "econDay": 30,
+   "meat": 0,
+   "fish": 5.821145806933308,
+   "gather": {
+    "fruit": 0.18706880895727548,
+    "vegetable": 0.17312016632682659,
+    "mushroom": 0.09963316164606345
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 415.7464904681862,
+   "farmers": 0
+  },
+  {
+   "day": 31,
+   "econDay": 31,
+   "meat": 0,
+   "fish": 5.738619521921889,
+   "gather": {
+    "fruit": 0.184416737637164,
+    "vegetable": 0.170665844675839,
+    "mushroom": 0.09822066400946439
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 597.341245868543,
+   "farmers": 0
+  },
+  {
+   "day": 32,
+   "econDay": 32,
+   "meat": 0,
+   "fish": 5.967537877174221,
+   "gather": {
+    "fruit": 0.19177327627849255,
+    "vegetable": 0.17747384864120017,
+    "mushroom": 0.10213876883780271
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 561.3171689235876,
+   "farmers": 0
+  },
+  {
+   "day": 33,
+   "econDay": 33,
+   "meat": 0,
+   "fish": 5.972541832413475,
+   "gather": {
+    "fruit": 0.19193408378576501,
+    "vegetable": 0.17762266565971216,
+    "mushroom": 0.10222441518609177
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 548.8136410111946,
+   "farmers": 0
+  },
+  {
+   "day": 34,
+   "econDay": 34,
+   "meat": 0,
+   "fish": 5.577178318678971,
+   "gather": {
+    "fruit": 0.17922865016969128,
+    "vegetable": 0.16586460298144123,
+    "mushroom": 0.09545747991607187
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 521.2869201573268,
+   "farmers": 0
+  },
+  {
+   "day": 35,
+   "econDay": 35,
+   "meat": 0,
+   "fish": 5.560235579573486,
+   "gather": {
+    "fruit": 0.1786841769456806,
+    "vegetable": 0.1653607279868516,
+    "mushroom": 0.09516749256306424
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 11.793381647487308,
+   "fdDelta": 0,
+   "foodStock": 598.8192166018962,
+   "farmers": 0
+  },
+  {
+   "day": 36,
+   "econDay": 36,
+   "meat": 0,
+   "fish": 5.662503772849831,
+   "gather": {
+    "fruit": 0.18197067581462023,
+    "vegetable": 0.1684021715818322,
+    "mushroom": 0.09691788737705727
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 490.7073272525331,
+   "farmers": 0
+  },
+  {
+   "day": 37,
+   "econDay": 37,
+   "meat": 0,
+   "fish": 5.546896822590744,
+   "gather": {
+    "fruit": 0.17825552158048436,
+    "vegetable": 0.16496403498103573,
+    "mushroom": 0.09493918999606173
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 541.2057666216803,
+   "farmers": 0
+  },
+  {
+   "day": 38,
+   "econDay": 38,
+   "meat": 0,
+   "fish": 5.528917810265393,
+   "gather": {
+    "fruit": 0.1776777465970909,
+    "vegetable": 0.16442934134727555,
+    "mushroom": 0.09463146607010976
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 383.22764115189847,
+   "farmers": 0
+  },
+  {
+   "day": 39,
+   "econDay": 39,
+   "meat": 0,
+   "fish": 5.52416401356062,
+   "gather": {
+    "fruit": 0.17752497820456453,
+    "vegetable": 0.1642879640130686,
+    "mushroom": 0.09455010136782813
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 586.32398899335,
+   "farmers": 0
+  },
+  {
+   "day": 40,
+   "econDay": 40,
+   "meat": 0,
+   "fish": 5.4604651176327375,
+   "gather": {
+    "fruit": 0.17547794537145292,
+    "vegetable": 0.162393566617158,
+    "mushroom": 0.09345984824496363
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 469.851446186649,
+   "farmers": 0
+  },
+  {
+   "day": 41,
+   "econDay": 41,
+   "meat": 0,
+   "fish": 5.45828677750855,
+   "gather": {
+    "fruit": 0.17540794205835084,
+    "vegetable": 0.16232878304754417,
+    "mushroom": 0.09342256436290476
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 476.77660286567794,
+   "farmers": 0
+  },
+  {
+   "day": 42,
+   "econDay": 42,
+   "meat": 0,
+   "fish": 5.4580466827319905,
+   "gather": {
+    "fruit": 0.17540022635333716,
+    "vegetable": 0.16232164265817225,
+    "mushroom": 0.09341845496546364
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 409.01900872491944,
+   "farmers": 0
+  },
+  {
+   "day": 43,
+   "econDay": 43,
+   "meat": 0,
+   "fish": 5.457872643501141,
+   "gather": {
+    "fruit": 0.1753946334146432,
+    "vegetable": 0.16231646675267336,
+    "mushroom": 0.09341547615692748
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 378.4339197306499,
+   "farmers": 0
+  },
+  {
+   "day": 44,
+   "econDay": 44,
+   "meat": 0,
+   "fish": 5.4829367445186685,
+   "gather": {
+    "fruit": 0.1762000953770199,
+    "vegetable": 0.16306187006001163,
+    "mushroom": 0.09384446655005903
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 308.1219509463549,
+   "farmers": 0
+  },
+  {
+   "day": 45,
+   "econDay": 45,
+   "meat": 0,
+   "fish": 5.483102845176211,
+   "gather": {
+    "fruit": 0.17620543320108487,
+    "vegetable": 0.16306680987330868,
+    "mushroom": 0.09384730948411558
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 290.94646738555207,
+   "farmers": 0
+  },
+  {
+   "day": 46,
+   "econDay": 46,
+   "meat": 0,
+   "fish": 5.482489477922582,
+   "gather": {
+    "fruit": 0.1761857219817828,
+    "vegetable": 0.1630485684059946,
+    "mushroom": 0.09383681125562998
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 271.7488124201458,
+   "farmers": 0
+  },
+  {
+   "day": 47,
+   "econDay": 47,
+   "meat": 0,
+   "fish": 5.454937929984511,
+   "gather": {
+    "fruit": 0.17530032322548197,
+    "vegetable": 0.16222918873061873,
+    "mushroom": 0.09336524639188035
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 456.85837469492554,
+   "farmers": 0
+  },
+  {
+   "day": 48,
+   "econDay": 48,
+   "meat": 0,
+   "fish": 5.4307863114743595,
+   "gather": {
+    "fruit": 0.1745241848742139,
+    "vegetable": 0.16151092254175958,
+    "mushroom": 0.09295187380324499
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 363.2221545293612,
+   "farmers": 0
+  },
+  {
+   "day": 49,
+   "econDay": 49,
+   "meat": 0,
+   "fish": 5.426948749812467,
+   "gather": {
+    "fruit": 0.17440086068457833,
+    "vegetable": 0.16139679392598003,
+    "mushroom": 0.09288619113284516
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 646.6582352584012,
+   "farmers": 0
+  },
+  {
+   "day": 50,
+   "econDay": 50,
+   "meat": 0,
+   "fish": 4.880920004526084,
+   "gather": {
+    "fruit": 0.17428181899151185,
+    "vegetable": 0.16128662848568898,
+    "mushroom": 0.0928227893273062
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 552.6000083341113,
+   "farmers": 0
+  },
+  {
+   "day": 51,
+   "econDay": 51,
+   "meat": 0,
+   "fish": 5.422536822707152,
+   "gather": {
+    "fruit": 0.1742590786409445,
+    "vegetable": 0.1612655837519651,
+    "mushroom": 0.09281067777842429
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 338.00179342097505,
+   "farmers": 0
+  },
+  {
+   "day": 52,
+   "econDay": 52,
+   "meat": 0,
+   "fish": 5.474003744422839,
+   "gather": {
+    "fruit": 0.17591302376882348,
+    "vegetable": 0.16279620372666784,
+    "mushroom": 0.09369157172968327
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 230.74586506420138,
+   "farmers": 0
+  },
+  {
+   "day": 53,
+   "econDay": 53,
+   "meat": 0,
+   "fish": 5.475051901011357,
+   "gather": {
+    "fruit": 0.17594670741309534,
+    "vegetable": 0.16282737577577286,
+    "mushroom": 0.09370951169516054
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 214.94548604435647,
+   "farmers": 0
+  },
+  {
+   "day": 54,
+   "econDay": 54,
+   "meat": 0,
+   "fish": 5.5044890527343675,
+   "gather": {
+    "fruit": 0.176892702084,
+    "vegetable": 0.1637028330777366,
+    "mushroom": 0.09421335004473855
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 197.4246484114737,
+   "farmers": 0
+  },
+  {
+   "day": 55,
+   "econDay": 55,
+   "meat": 0,
+   "fish": 5.5049990183482,
+   "gather": {
+    "fruit": 0.17690909037990477,
+    "vegetable": 0.16371799939289444,
+    "mushroom": 0.09422207847864524
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 390.3380912409765,
+   "farmers": 0
+  },
+  {
+   "day": 56,
+   "econDay": 56,
+   "meat": 0,
+   "fish": 5.503507432344674,
+   "gather": {
+    "fruit": 0.17686115665235505,
+    "vegetable": 0.1636736398070697,
+    "mushroom": 0.09419654889489537
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 370.6611758292489,
+   "farmers": 0
+  },
+  {
+   "day": 57,
+   "econDay": 57,
+   "meat": 0,
+   "fish": 5.503054656812317,
+   "gather": {
+    "fruit": 0.17684660622149967,
+    "vegetable": 0.16366017431795982,
+    "mushroom": 0.09418879931099887
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 351.86199833406073,
+   "farmers": 0
+  },
+  {
+   "day": 58,
+   "econDay": 58,
+   "meat": 0,
+   "fish": 5.5026367899211674,
+   "gather": {
+    "fruit": 0.17683317761754047,
+    "vegetable": 0.16364774700758183,
+    "mushroom": 0.09418164721399026
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 259.6064776331376,
+   "farmers": 0
+  },
+  {
+   "day": 59,
+   "econDay": 59,
+   "meat": 0,
+   "fish": 5.5022222853142,
+   "gather": {
+    "fruit": 0.1768198570642157,
+    "vegetable": 0.16363541969112538,
+    "mushroom": 0.09417455266493091
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 168.35024462042998,
+   "farmers": 0
+  },
+  {
+   "day": 60,
+   "econDay": 60,
+   "meat": 0,
+   "fish": 5.59042960040307,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 61.53737906503635,
+   "farmers": 0
+  },
+  {
+   "day": 61,
+   "econDay": 61,
+   "meat": 0,
+   "fish": 5.606160975097156,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 94.95870832685435,
+   "farmers": 0
+  },
+  {
+   "day": 62,
+   "econDay": 62,
+   "meat": 0,
+   "fish": 5.515282840779801,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 6.992475794643267,
+   "farmers": 1
+  },
+  {
+   "day": 63,
+   "econDay": 63,
+   "meat": 0,
+   "fish": 5.518994213685964,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 113.88073983934046,
+   "farmers": 2
+  },
+  {
+   "day": 64,
+   "econDay": 64,
+   "meat": 0,
+   "fish": 5.254798668405302,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 23.172894626106608,
+   "farmers": 3
+  },
+  {
+   "day": 65,
+   "econDay": 65,
+   "meat": 0,
+   "fish": 5.516083490511078,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 80.2501459882781,
+   "farmers": 4
+  },
+  {
+   "day": 66,
+   "econDay": 66,
+   "meat": 0,
+   "fish": 5.227998117964402,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 7.707622597399888,
+   "farmers": 4
+  },
+  {
+   "day": 67,
+   "econDay": 67,
+   "meat": 0,
+   "fish": 5.503186912955556,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 7.992284403858114,
+   "farmers": 4
+  },
+  {
+   "day": 68,
+   "econDay": 68,
+   "meat": 0,
+   "fish": 5.228055750326038,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 69,
+   "econDay": 69,
+   "meat": 0,
+   "fish": 5.503244991389343,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 70,
+   "econDay": 70,
+   "meat": 0,
+   "fish": 5.238988523038179,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 71,
+   "econDay": 71,
+   "meat": 0,
+   "fish": 5.514299482371248,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 52.16182109572579,
+   "farmers": 4
+  },
+  {
+   "day": 72,
+   "econDay": 72,
+   "meat": 0,
+   "fish": 5.187206790291995,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 73,
+   "econDay": 73,
+   "meat": 0,
+   "fish": 5.4590774356099905,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 74,
+   "econDay": 74,
+   "meat": 0,
+   "fish": 5.187658635517012,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 75,
+   "econDay": 75,
+   "meat": 0,
+   "fish": 5.425861373753135,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 76,
+   "econDay": 76,
+   "meat": 0,
+   "fish": 5.153985493534522,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 77,
+   "econDay": 77,
+   "meat": 0,
+   "fish": 5.407718035660303,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 78,
+   "econDay": 78,
+   "meat": 0,
+   "fish": 5.149977294450704,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 79,
+   "econDay": 79,
+   "meat": 0,
+   "fish": 5.468693506163688,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 80,
+   "econDay": 80,
+   "meat": 0,
+   "fish": 5.231995024436597,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 81,
+   "econDay": 81,
+   "meat": 0,
+   "fish": 5.479638827981253,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 82,
+   "econDay": 82,
+   "meat": 0,
+   "fish": 5.175699818388267,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 83,
+   "econDay": 83,
+   "meat": 0,
+   "fish": 5.443365927711607,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 84,
+   "econDay": 84,
+   "meat": 0,
+   "fish": 5.1695901604066625,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 85,
+   "econDay": 85,
+   "meat": 0,
+   "fish": 5.437871429398226,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 86,
+   "econDay": 86,
+   "meat": 0,
+   "fish": 5.500228987958894,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 87,
+   "econDay": 87,
+   "meat": 0,
+   "fish": 5.499070363045445,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 88,
+   "econDay": 88,
+   "meat": 0,
+   "fish": 5.508625545950602,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 89,
+   "econDay": 89,
+   "meat": 0,
+   "fish": 5.506031602898289,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 90,
+   "econDay": 90,
+   "meat": 0,
+   "fish": 5.23031568903136,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 91,
+   "econDay": 91,
+   "meat": 0,
+   "fish": 5.449838279110537,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 92,
+   "econDay": 92,
+   "meat": 0,
+   "fish": 5.447238821820522,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 4
+  },
+  {
+   "day": 93,
+   "econDay": 93,
+   "meat": 0,
+   "fish": 5.4446409327611205,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 3
+  },
+  {
+   "day": 94,
+   "econDay": 94,
+   "meat": 0,
+   "fish": 5.182741468709261,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 2
+  },
+  {
+   "day": 95,
+   "econDay": 95,
+   "meat": 0,
+   "fish": 5.437799767785668,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 1
+  },
+  {
+   "day": 96,
+   "econDay": 96,
+   "meat": 0,
+   "fish": 5.441694111480267,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 1
+  },
+  {
+   "day": 97,
+   "econDay": 97,
+   "meat": 0,
+   "fish": 5.44565597328294,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 1
+  },
+  {
+   "day": 98,
+   "econDay": 98,
+   "meat": 0,
+   "fish": 5.4477108724098855,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 99,
+   "econDay": 99,
+   "meat": 0,
+   "fish": 5.450044488088085,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 100,
+   "econDay": 100,
+   "meat": 0,
+   "fish": 5.451336007278892,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 101,
+   "econDay": 101,
+   "meat": 0,
+   "fish": 5.451544398299649,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 102,
+   "econDay": 102,
+   "meat": 0,
+   "fish": 5.450444023335107,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 103,
+   "econDay": 103,
+   "meat": 0,
+   "fish": 5.149331784650588,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 67.01424600394049,
+   "farmers": 0
+  },
+  {
+   "day": 104,
+   "econDay": 104,
+   "meat": 0,
+   "fish": 5.44988056166199,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 43.09644590855132,
+   "farmers": 0
+  },
+  {
+   "day": 105,
+   "econDay": 105,
+   "meat": 0,
+   "fish": 5.160738605796206,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 105.05199466653707,
+   "farmers": 0
+  },
+  {
+   "day": 106,
+   "econDay": 106,
+   "meat": 0,
+   "fish": 5.42918784437968,
+   "gather": {
+    "fruit": 0.24593887342652973,
+    "vegetable": 0.22831185519459413,
+    "mushroom": 0.14227521858633718
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 80.97171125958525,
+   "farmers": 0
+  },
+  {
+   "day": 107,
+   "econDay": 107,
+   "meat": 0,
+   "fish": 5.442750903403812,
+   "gather": {
+    "fruit": 0.08218442388886764,
+    "vegetable": 0.07629407268864163,
+    "mushroom": 0.04754354897325279
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 108,
+   "econDay": 108,
+   "meat": 0,
+   "fish": 5.437689177518282,
+   "gather": {
+    "fruit": 0.16429581848864544,
+    "vegetable": 0.15252035026932273,
+    "mushroom": 0.09504485062739047
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 109,
+   "econDay": 109,
+   "meat": 0,
+   "fish": 5.438058342108933,
+   "gather": {
+    "fruit": 0.08211356717441802,
+    "vegetable": 0.07622829444178054,
+    "mushroom": 0.04750255848485958
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 84.05832587581803,
+   "farmers": 0
+  },
+  {
+   "day": 110,
+   "econDay": 110,
+   "meat": 0,
+   "fish": 5.423082411034395,
+   "gather": {
+    "fruit": 0.327168197473373,
+    "vegetable": 0.3037192822961005,
+    "mushroom": 0.1892662439308421
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 151.65906026420262,
+   "farmers": 0
+  },
+  {
+   "day": 111,
+   "econDay": 111,
+   "meat": 0,
+   "fish": 5.431573190661817,
+   "gather": {
+    "fruit": 0.4907730944350214,
+    "vegetable": 0.45559823101135094,
+    "mushroom": 0.28391139763391177
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 669.2986586470787,
+   "farmers": 0
+  },
+  {
+   "day": 112,
+   "econDay": 112,
+   "meat": 0,
+   "fish": 5.42824718009552,
+   "gather": {
+    "fruit": 0.5722179991853457,
+    "vegetable": 0.5312057876396381,
+    "mushroom": 0.3310271360474952
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 638.7927193227612,
+   "farmers": 0
+  },
+  {
+   "day": 113,
+   "econDay": 113,
+   "meat": 0,
+   "fish": 5.036119655090789,
+   "gather": {
+    "fruit": 0.5722210913603056,
+    "vegetable": 0.5312086581911368,
+    "mushroom": 0.3310289248654328
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 518.3812486740969,
+   "farmers": 0
+  },
+  {
+   "day": 114,
+   "econDay": 114,
+   "meat": 0,
+   "fish": 5.449625706525465,
+   "gather": {
+    "fruit": 0.5722955850410124,
+    "vegetable": 0.5312778127343187,
+    "mushroom": 0.33107201933259944
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 491.25159681143964,
+   "farmers": 0
+  },
+  {
+   "day": 115,
+   "econDay": 115,
+   "meat": 0,
+   "fish": 5.4503344849541415,
+   "gather": {
+    "fruit": 0.49060287241395406,
+    "vegetable": 0.4554402092033976,
+    "mushroom": 0.28381292448520556
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 374.3375162160256,
+   "farmers": 0
+  },
+  {
+   "day": 116,
+   "econDay": 116,
+   "meat": 0,
+   "fish": 5.451042664012449,
+   "gather": {
+    "fruit": 0.572444387648322,
+    "vegetable": 0.5314159503083399,
+    "mushroom": 0.3311581013869986
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 349.4851910339996,
+   "farmers": 0
+  },
+  {
+   "day": 117,
+   "econDay": 117,
+   "meat": 0,
+   "fish": 5.484867800414286,
+   "gather": {
+    "fruit": 0.4937113318682304,
+    "vegetable": 0.4583258780483231,
+    "mushroom": 0.28561116297496614
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.00929263111434473,
+   "farmers": 0
+  },
+  {
+   "day": 118,
+   "econDay": 118,
+   "meat": 0,
+   "fish": 5.479351990638685,
+   "gather": {
+    "fruit": 0.4937491959471556,
+    "vegetable": 0.4583610283195438,
+    "mushroom": 0.28563306728000987
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.010326456822576187,
+   "farmers": 0
+  },
+  {
+   "day": 119,
+   "econDay": 119,
+   "meat": 0,
+   "fish": 5.502206740114236,
+   "gather": {
+    "fruit": 0.4131738811614717,
+    "vegetable": 0.3835607360952911,
+    "mushroom": 0.23902038517702892
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.01085382193436934,
+   "farmers": 0
+  },
+  {
+   "day": 120,
+   "econDay": 120,
+   "meat": 0,
+   "fish": 5.465766998593277,
+   "gather": {
+    "fruit": 0.49252504044284995,
+    "vegetable": 0.45722461092305516,
+    "mushroom": 0.2849248954097716
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 439.19025388759115,
+   "farmers": 0
+  },
+  {
+   "day": 121,
+   "econDay": 121,
+   "meat": 0,
+   "fish": 5.4629906980018506,
+   "gather": {
+    "fruit": 0.41022905464209775,
+    "vegetable": 0.3808269722274764,
+    "mushroom": 0.23731680806087227
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 587.163272958109,
+   "farmers": 0
+  },
+  {
+   "day": 122,
+   "econDay": 122,
+   "meat": 0,
+   "fish": 5.461542864286606,
+   "gather": {
+    "fruit": 0.49214440000926335,
+    "vegetable": 0.4568712518857326,
+    "mushroom": 0.28470469556849887
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 736.3573505623903,
+   "farmers": 0
+  },
+  {
+   "day": 123,
+   "econDay": 123,
+   "meat": 0,
+   "fish": 5.096191572335158,
+   "gather": {
+    "fruit": 0.4940118421843734,
+    "vegetable": 0.45860485008242174,
+    "mushroom": 0.2857850076800386
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 517.8537795274929,
+   "farmers": 0
+  },
+  {
+   "day": 124,
+   "econDay": 124,
+   "meat": 0,
+   "fish": 5.470367057811319,
+   "gather": {
+    "fruit": 0.49293955579869847,
+    "vegetable": 0.45760941698718766,
+    "mushroom": 0.2851646918357659
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 492.50438643978094,
+   "farmers": 0
+  },
+  {
+   "day": 125,
+   "econDay": 125,
+   "meat": 0,
+   "fish": 5.477313705453131,
+   "gather": {
+    "fruit": 0.411304603573294,
+    "vegetable": 0.3818254340339111,
+    "mushroom": 0.2379390112821616
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 378.96231309246895,
+   "farmers": 0
+  },
+  {
+   "day": 126,
+   "econDay": 126,
+   "meat": 0,
+   "fish": 5.47725054723113,
+   "gather": {
+    "fruit": 0.493559833045378,
+    "vegetable": 0.4581852375028765,
+    "mushroom": 0.28552352116447643
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 355.95903209170007,
+   "farmers": 0
+  },
+  {
+   "day": 127,
+   "econDay": 127,
+   "meat": 0,
+   "fish": 5.477647384491132,
+   "gather": {
+    "fruit": 0.4113296603313738,
+    "vegetable": 0.381848694915132,
+    "mushroom": 0.2379535065739518
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 240.56384117928627,
+   "farmers": 0
+  },
+  {
+   "day": 128,
+   "econDay": 128,
+   "meat": 0,
+   "fish": 5.4775830314792495,
+   "gather": {
+    "fruit": 0.49358979349151355,
+    "vegetable": 0.4582130506132822,
+    "mushroom": 0.2855408532314388
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 216.2727179070254,
+   "farmers": 0
+  },
+  {
+   "day": 129,
+   "econDay": 129,
+   "meat": 0,
+   "fish": 5.497268199590143,
+   "gather": {
+    "fruit": 0.3225296985485771,
+    "vegetable": 0.3037315329414546,
+    "mushroom": 0.2334277707258063
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 102.54840342106371,
+   "farmers": 0
+  },
+  {
+   "day": 130,
+   "econDay": 130,
+   "meat": 0,
+   "fish": 5.497203261661304,
+   "gather": {
+    "fruit": 0.38703106629785294,
+    "vegetable": 0.36447353403924615,
+    "mushroom": 0.280110015958523
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 125.12767446138197,
+   "farmers": 0
+  },
+  {
+   "day": 131,
+   "econDay": 131,
+   "meat": 0,
+   "fish": 5.498187528463744,
+   "gather": {
+    "fruit": 0.32258363640529153,
+    "vegetable": 0.3037823271101069,
+    "mushroom": 0.23346680773141304
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 187.76612145373065,
+   "farmers": 0
+  },
+  {
+   "day": 132,
+   "econDay": 132,
+   "meat": 0,
+   "fish": 5.494178004441456,
+   "gather": {
+    "fruit": 0.38681807280427255,
+    "vegetable": 0.3642729545558595,
+    "mushroom": 0.2799558639638096
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 251.7237151794366,
+   "farmers": 0
+  },
+  {
+   "day": 133,
+   "econDay": 133,
+   "meat": 0,
+   "fish": 5.494219034264145,
+   "gather": {
+    "fruit": 0.3223508012603766,
+    "vegetable": 0.30356306241663555,
+    "mushroom": 0.2332982955321684
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 139.22631189497287,
+   "farmers": 0
+  },
+  {
+   "day": 134,
+   "econDay": 134,
+   "meat": 0,
+   "fish": 5.494156931923737,
+   "gather": {
+    "fruit": 0.38681658919185835,
+    "vegetable": 0.3642715574135967,
+    "mushroom": 0.27995479021357816
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 115.0949706318393,
+   "farmers": 0
+  },
+  {
+   "day": 135,
+   "econDay": 135,
+   "meat": 0,
+   "fish": 5.494557128052514,
+   "gather": {
+    "fruit": 0.32237063752880746,
+    "vegetable": 0.3035817425575511,
+    "mushroom": 0.23331265184087482
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2.7604507829063465,
+   "farmers": 0
+  },
+  {
+   "day": 136,
+   "econDay": 136,
+   "meat": 0,
+   "fish": 5.482445377818775,
+   "gather": {
+    "fruit": 0.2578935802452801,
+    "vegetable": 0.2428626350260312,
+    "mushroom": 0.18664800107418864
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.010491504611600954,
+   "farmers": 0
+  },
+  {
+   "day": 137,
+   "econDay": 137,
+   "meat": 0,
+   "fish": 5.477069150622309,
+   "gather": {
+    "fruit": 0.19323051236676447,
+    "vegetable": 0.1819683582514513,
+    "mushroom": 0.1398487269264158
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 149.80040461342972,
+   "farmers": 0
+  },
+  {
+   "day": 138,
+   "econDay": 138,
+   "meat": 0,
+   "fish": 4.165881413599756,
+   "gather": {
+    "fruit": 0.3846034762349821,
+    "vegetable": 0.362187432466376,
+    "mushroom": 0.27835307097279877
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 443.4884506925746,
+   "farmers": 0
+  },
+  {
+   "day": 139,
+   "econDay": 139,
+   "meat": 0,
+   "fish": 3.858732509703763,
+   "gather": {
+    "fruit": 0.3200340097692011,
+    "vegetable": 0.30138130168487315,
+    "mushroom": 0.23162153994824763
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 593.1316022705431,
+   "farmers": 0
+  },
+  {
+   "day": 140,
+   "econDay": 140,
+   "meat": 0,
+   "fish": 4.07166956544641,
+   "gather": {
+    "fruit": 0.38394970698046504,
+    "vegetable": 0.36157176718420814,
+    "mushroom": 0.27787991175571664
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 935.1897897636381,
+   "farmers": 0
+  },
+  {
+   "day": 141,
+   "econDay": 141,
+   "meat": 0,
+   "fish": 3.9851566504775016,
+   "gather": {
+    "fruit": 0.3839894274196724,
+    "vegetable": 0.36160917257646774,
+    "mushroom": 0.2779086590419918
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 813.9168213513229,
+   "farmers": 0
+  },
+  {
+   "day": 142,
+   "econDay": 142,
+   "meat": 0,
+   "fish": 4.500359395909294,
+   "gather": {
+    "fruit": 0.38404096769665114,
+    "vegetable": 0.3616577089047669,
+    "mushroom": 0.2779459608222988
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 784.2345121384998,
+   "farmers": 0
+  },
+  {
+   "day": 143,
+   "econDay": 143,
+   "meat": 0,
+   "fish": 4.383970190143443,
+   "gather": {
+    "fruit": 0.3840924590452007,
+    "vegetable": 0.36170619915635777,
+    "mushroom": 0.2779832271911252
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 673.195254782589,
+   "farmers": 0
+  },
+  {
+   "day": 144,
+   "econDay": 144,
+   "meat": 0,
+   "fish": 5.456195339085413,
+   "gather": {
+    "fruit": 0.48993739815685744,
+    "vegetable": 0.4548224310534651,
+    "mushroom": 0.28342794876309685
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 651.938602608299,
+   "farmers": 0
+  },
+  {
+   "day": 145,
+   "econDay": 145,
+   "meat": 0,
+   "fish": 5.07761404885573,
+   "gather": {
+    "fruit": 0.49035358439365484,
+    "vegetable": 0.4552087882425738,
+    "mushroom": 0.28366871179086867
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 540.198420092198,
+   "farmers": 0
+  },
+  {
+   "day": 146,
+   "econDay": 146,
+   "meat": 0,
+   "fish": 5.461019789803981,
+   "gather": {
+    "fruit": 0.49037060823928597,
+    "vegetable": 0.4552245919490982,
+    "mushroom": 0.2836785600565153
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 521.2294843194354,
+   "farmers": 0
+  },
+  {
+   "day": 147,
+   "econDay": 147,
+   "meat": 0,
+   "fish": 5.461208621032468,
+   "gather": {
+    "fruit": 0.4086563035682645,
+    "vegetable": 0.379366943926853,
+    "mushroom": 0.2364069742485353
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 413.1112573997333,
+   "farmers": 0
+  },
+  {
+   "day": 148,
+   "econDay": 148,
+   "meat": 0,
+   "fish": 5.461167397204472,
+   "gather": {
+    "fruit": 0.49038386260084205,
+    "vegetable": 0.4552368963393483,
+    "mushroom": 0.2836862276820572
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 397.1005957956442,
+   "farmers": 0
+  },
+  {
+   "day": 149,
+   "econDay": 149,
+   "meat": 0,
+   "fish": 3.09673239569853,
+   "gather": {
+    "fruit": 0.4119607905808329,
+    "vegetable": 0.3824345905733329,
+    "mushroom": 0.23831861434624982
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 498.68059070221756,
+   "farmers": 0
+  },
+  {
+   "day": 150,
+   "econDay": 150,
+   "meat": 0,
+   "fish": 5.44701981078317,
+   "gather": {
+    "fruit": 0.48911348438842767,
+    "vegetable": 0.45405756912509326,
+    "mushroom": 0.2829513160540563
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 570.991765115837,
+   "farmers": 0
+  },
+  {
+   "day": 151,
+   "econDay": 151,
+   "meat": 0,
+   "fish": 5.093327267026946,
+   "gather": {
+    "fruit": 0.4083515805177431,
+    "vegetable": 0.3790840610949697,
+    "mushroom": 0.2362306924838139
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 466.2999879575826,
+   "farmers": 0
+  },
+  {
+   "day": 152,
+   "econDay": 152,
+   "meat": 0,
+   "fish": 5.450526988605259,
+   "gather": {
+    "fruit": 0.40833459294627283,
+    "vegetable": 0.37906829106275153,
+    "mushroom": 0.23622086520270735
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 165.2787754318802,
+   "farmers": 0
+  },
+  {
+   "day": 153,
+   "econDay": 153,
+   "meat": 0,
+   "fish": 5.474465064030043,
+   "gather": {
+    "fruit": 0.1643681873510332,
+    "vegetable": 0.1525875322849182,
+    "mushroom": 0.09508671589078545
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 61.24263217507677,
+   "farmers": 0
+  },
+  {
+   "day": 154,
+   "econDay": 154,
+   "meat": 0,
+   "fish": 5.467747936918811,
+   "gather": {
+    "fruit": 0.16429879449568685,
+    "vegetable": 0.15252311297893112,
+    "mushroom": 0.09504657224238541
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 45.97048617781649,
+   "farmers": 0
+  },
+  {
+   "day": 155,
+   "econDay": 155,
+   "meat": 0,
+   "fish": 5.4671502992996786,
+   "gather": {
+    "fruit": 0.08214041812686877,
+    "vegetable": 0.07625322092323653,
+    "mushroom": 0.0475180917150316
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 10.540964730187241,
+   "farmers": 0
+  },
+  {
+   "day": 156,
+   "econDay": 156,
+   "meat": 0,
+   "fish": 5.481530174563825,
+   "gather": {
+    "fruit": 0.1642628976781557,
+    "vegetable": 0.1524897889708476,
+    "mushroom": 0.09502580599470101
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 7.326015971188582,
+   "farmers": 0
+  },
+  {
+   "day": 157,
+   "econDay": 157,
+   "meat": 0,
+   "fish": 5.480932211412935,
+   "gather": {
+    "fruit": 0.08212248937367846,
+    "vegetable": 0.07623657716600866,
+    "mushroom": 0.04750771996190615
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.03506739141222189,
+   "farmers": 0
+  },
+  {
+   "day": 158,
+   "econDay": 158,
+   "meat": 0,
+   "fish": 5.480334903098214,
+   "gather": {
+    "fruit": 0.16422707943978052,
+    "vegetable": 0.1524565379099669,
+    "mushroom": 0.09500508520492425
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 106.79882097497276,
+   "farmers": 0
+  },
+  {
+   "day": 159,
+   "econDay": 159,
+   "meat": 0,
+   "fish": 5.479738248900952,
+   "gather": {
+    "fruit": 0.08210459986694475,
+    "vegetable": 0.07621996984235145,
+    "mushroom": 0.04749737091278887
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 69.23039435457234,
+   "farmers": 0
+  },
+  {
+   "day": 160,
+   "econDay": 160,
+   "meat": 0,
+   "fish": 5.464212501758821,
+   "gather": {
+    "fruit": 0.1637439456655969,
+    "vegetable": 0.15200803147113434,
+    "mushroom": 0.0947255931410194
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 322.29583633451887,
+   "farmers": 0
+  },
+  {
+   "day": 161,
+   "econDay": 161,
+   "meat": 0,
+   "fish": 5.46320866017066,
+   "gather": {
+    "fruit": 0.16355614344694172,
+    "vegetable": 0.15183368947975476,
+    "mushroom": 0.09461694987800896
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 296.56331773925905,
+   "farmers": 0
+  },
+  {
+   "day": 162,
+   "econDay": 162,
+   "meat": 0,
+   "fish": 5.4626552244102875,
+   "gather": {
+    "fruit": 0.24530936224306443,
+    "vegetable": 0.22772746256011445,
+    "mushroom": 0.14191104744095367
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 282.74327413883424,
+   "farmers": 0
+  },
+  {
+   "day": 163,
+   "econDay": 163,
+   "meat": 0,
+   "fish": 5.462309145204549,
+   "gather": {
+    "fruit": 0.16352921399797102,
+    "vegetable": 0.15180869012780926,
+    "mushroom": 0.0946013712377341
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 176.68999530576312,
+   "farmers": 0
+  },
+  {
+   "day": 164,
+   "econDay": 164,
+   "meat": 0,
+   "fish": 5.4920675022018415,
+   "gather": {
+    "fruit": 0.4087662299695768,
+    "vegetable": 0.3794689916441122,
+    "mushroom": 0.23647056648410675
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 162.29477979976926,
+   "farmers": 0
+  },
+  {
+   "day": 165,
+   "econDay": 165,
+   "meat": 0,
+   "fish": 5.520334239983816,
+   "gather": {
+    "fruit": 0.32702214907013394,
+    "vegetable": 0.3035837015258581,
+    "mushroom": 0.18918175517879768
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 24.73728445133074,
+   "farmers": 0
+  },
+  {
+   "day": 166,
+   "econDay": 166,
+   "meat": 0,
+   "fish": 5.521128654034815,
+   "gather": {
+    "fruit": 0.40883651225719386,
+    "vegetable": 0.3795342366346646,
+    "mushroom": 0.23651122466755764
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 117.66075169869092,
+   "farmers": 0
+  },
+  {
+   "day": 167,
+   "econDay": 167,
+   "meat": 0,
+   "fish": 5.520859694730941,
+   "gather": {
+    "fruit": 0.32705327677602525,
+    "vegetable": 0.30361259823576403,
+    "mushroom": 0.18919976250353682
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 22.55851957858355,
+   "farmers": 0
+  },
+  {
+   "day": 168,
+   "econDay": 168,
+   "meat": 0,
+   "fish": 5.545413881165883,
+   "gather": {
+    "fruit": 0.5722394908827519,
+    "vegetable": 0.5312257389764796,
+    "mushroom": 0.33103956895776954
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 9.47343627932518,
+   "farmers": 0
+  },
+  {
+   "day": 169,
+   "econDay": 169,
+   "meat": 0,
+   "fish": 5.519770387232643,
+   "gather": {
+    "fruit": 0.32751360823519227,
+    "vegetable": 0.3040399366551955,
+    "mushroom": 0.1894660634671164
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.00019400315007069057,
+   "farmers": 0
+  },
+  {
+   "day": 170,
+   "econDay": 170,
+   "meat": 0,
+   "fish": 5.52136383693483,
+   "gather": {
+    "fruit": 0.4095101937565471,
+    "vegetable": 0.38015963379447376,
+    "mushroom": 0.23690094826530633
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0009024035207405846,
+   "farmers": 0
+  },
+  {
+   "day": 171,
+   "econDay": 171,
+   "meat": 0,
+   "fish": 5.52181551569445,
+   "gather": {
+    "fruit": 0.32763495520342495,
+    "vegetable": 0.3041525864004491,
+    "mushroom": 0.18953626248116226
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 55.39662782710917,
+   "farmers": 0
+  },
+  {
+   "day": 172,
+   "econDay": 172,
+   "meat": 0,
+   "fish": 5.468443992079599,
+   "gather": {
+    "fruit": 0.4056865136042046,
+    "vegetable": 0.3766100058032207,
+    "mushroom": 0.23468895582222762
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 142.478268908086,
+   "farmers": 2
+  },
+  {
+   "day": 173,
+   "econDay": 173,
+   "meat": 0,
+   "fish": 5.466056382511575,
+   "gather": {
+    "fruit": 0.32446947649954283,
+    "vegetable": 0.3012139850098145,
+    "mushroom": 0.18770503845280723
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 66.57991654338103,
+   "farmers": 0
+  },
+  {
+   "day": 174,
+   "econDay": 174,
+   "meat": 0,
+   "fish": 5.528433720529633,
+   "gather": {
+    "fruit": 0.49225836772427517,
+    "vegetable": 0.4569770512662213,
+    "mushroom": 0.284770625697149
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 48.26219181970419,
+   "farmers": 0
+  },
+  {
+   "day": 175,
+   "econDay": 175,
+   "meat": 0,
+   "fish": 5.5189505367067735,
+   "gather": {
+    "fruit": 0.4914139736652247,
+    "vegetable": 0.45619317691788774,
+    "mushroom": 0.28428214517493383
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 29.9028616791679,
+   "farmers": 0
+  },
+  {
+   "day": 176,
+   "econDay": 176,
+   "meat": 0,
+   "fish": 5.5348449576000425,
+   "gather": {
+    "fruit": 0.40951762370080885,
+    "vegetable": 0.3801665312171331,
+    "mushroom": 0.23690524647538264
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 14.804364492569842,
+   "farmers": 0
+  },
+  {
+   "day": 177,
+   "econDay": 177,
+   "meat": 0,
+   "fish": 5.5270349497684155,
+   "gather": {
+    "fruit": 0.49072772287126615,
+    "vegetable": 0.45555611133441765,
+    "mushroom": 0.2838851502617052
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.021699683504286024,
+   "farmers": 0
+  },
+  {
+   "day": 178,
+   "econDay": 178,
+   "meat": 0,
+   "fish": 5.527131134462239,
+   "gather": {
+    "fruit": 0.4907362628020255,
+    "vegetable": 0.45556403918822846,
+    "mushroom": 0.2838900905970762
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.022410796538798478,
+   "farmers": 0
+  },
+  {
+   "day": 179,
+   "econDay": 179,
+   "meat": 0,
+   "fish": 5.542815960630404,
+   "gather": {
+    "fruit": 0.4089389930922898,
+    "vegetable": 0.37962937242697214,
+    "mushroom": 0.23657050965577864
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.02260803902445362,
+   "farmers": 0
+  },
+  {
+   "day": 180,
+   "econDay": 180,
+   "meat": 0,
+   "fish": 4.058602955779914,
+   "gather": {
+    "fruit": 0.48583634892765987,
+    "vegetable": 0.45101531368028486,
+    "mushroom": 0.2810554987823835
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 62.6291436509189,
+   "farmers": 0
+  },
+  {
+   "day": 181,
+   "econDay": 181,
+   "meat": 0,
+   "fish": 4.392397618645304,
+   "gather": {
+    "fruit": 0.40306724697990914,
+    "vegetable": 0.3741784681861272,
+    "mushroom": 0.23317371454981098
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.01626892723013175,
+   "farmers": 0
+  },
+  {
+   "day": 182,
+   "econDay": 182,
+   "meat": 0,
+   "fish": 4.308215981522872,
+   "gather": {
+    "fruit": 0.6449476485113408,
+    "vegetable": 0.5987227317238385,
+    "mushroom": 0.3731011140705539
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.017952106167871,
+   "farmers": 0
+  },
+  {
+   "day": 183,
+   "econDay": 183,
+   "meat": 0,
+   "fish": 4.642183629083688,
+   "gather": {
+    "fruit": 0.5644862459130962,
+    "vegetable": 0.5240281873322941,
+    "mushroom": 0.32655432997361705
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0011912753757595468,
+   "farmers": 0
+  },
+  {
+   "day": 184,
+   "econDay": 184,
+   "meat": 0,
+   "fish": 4.157452048395409,
+   "gather": {
+    "fruit": 0.7087867976715688,
+    "vegetable": 0.65499295366224,
+    "mushroom": 0.36753558018796
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.00305393457457597,
+   "farmers": 0
+  },
+  {
+   "day": 185,
+   "econDay": 185,
+   "meat": 0,
+   "fish": 4.43854914273642,
+   "gather": {
+    "fruit": 0.6202658475824503,
+    "vegetable": 0.5731903597788168,
+    "mushroom": 0.32163376760246487
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.004388732359269716,
+   "farmers": 0
+  },
+  {
+   "day": 186,
+   "econDay": 186,
+   "meat": 0,
+   "fish": 4.719251675788328,
+   "gather": {
+    "fruit": 0.7089319959651784,
+    "vegetable": 0.6551271320350746,
+    "mushroom": 0.3676108715721384
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.02466679178325472,
+   "farmers": 0
+  },
+  {
+   "day": 187,
+   "econDay": 187,
+   "meat": 0,
+   "fish": 5.016229005397333,
+   "gather": {
+    "fruit": 0.6204107539962882,
+    "vegetable": 0.5733242684242883,
+    "mushroom": 0.32170890763478177
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.025985160937817112,
+   "farmers": 0
+  },
+  {
+   "day": 188,
+   "econDay": 188,
+   "meat": 0,
+   "fish": 4.77365057851213,
+   "gather": {
+    "fruit": 0.6145972050597283,
+    "vegetable": 0.5679519426392617,
+    "mushroom": 0.31869433951871523
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 24.955426876178635,
+   "farmers": 0
+  },
+  {
+   "day": 189,
+   "econDay": 189,
+   "meat": 0,
+   "fish": 4.35003894646376,
+   "gather": {
+    "fruit": 0.5269938780442924,
+    "vegetable": 0.4869973282178635,
+    "mushroom": 0.27326835285137735
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0022809510458589788,
+   "farmers": 2
+  },
+  {
+   "day": 190,
+   "econDay": 190,
+   "meat": 0,
+   "fish": 2.0062252545241943,
+   "gather": {
+    "fruit": 0.620689784053259,
+    "vegetable": 0.5735821213100591,
+    "mushroom": 0.3218535963821112
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 54.305133408756845,
+   "farmers": 4
+  },
+  {
+   "day": 191,
+   "econDay": 191,
+   "meat": 0,
+   "fish": 1.7723080360380554,
+   "gather": {
+    "fruit": 0.5314444909720993,
+    "vegetable": 0.49111015892629106,
+    "mushroom": 0.27557618167943565
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.004620917929480746,
+   "farmers": 6
+  },
+  {
+   "day": 192,
+   "econDay": 192,
+   "meat": 0,
+   "fish": 1.471147114221872,
+   "gather": {
+    "fruit": 0.6200596469822675,
+    "vegetable": 0.5729998089099174,
+    "mushroom": 0.32152684397257747
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 114.34115895491584,
+   "farmers": 8
+  },
+  {
+   "day": 193,
+   "econDay": 193,
+   "meat": 0,
+   "fish": 1.3213054489650111,
+   "gather": {
+    "fruit": 0.43801580916313476,
+    "vegetable": 0.4047723088762406,
+    "mushroom": 0.22712950506573615
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 4.617778654421483,
+   "farmers": 9
+  },
+  {
+   "day": 194,
+   "econDay": 194,
+   "meat": 0,
+   "fish": 1.7386378831997544,
+   "gather": {
+    "fruit": 0.5245179646505544,
+    "vegetable": 0.48470932591293375,
+    "mushroom": 0.2719844882694579
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 198.1292735964111,
+   "farmers": 9
+  },
+  {
+   "day": 195,
+   "econDay": 195,
+   "meat": 0,
+   "fish": 1.7161021986001717,
+   "gather": {
+    "fruit": 0.26241125366829626,
+    "vegetable": 0.24249537756493564,
+    "mushroom": 0.1360712031906628
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 57.97355704535524,
+   "farmers": 11
+  },
+  {
+   "day": 196,
+   "econDay": 196,
+   "meat": 0,
+   "fish": 1.722599496864957,
+   "gather": {
+    "fruit": 0.3539664257676749,
+    "vegetable": 0.32710190916714266,
+    "mushroom": 0.18354638671171078
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 123.78221158154928,
+   "farmers": 11
+  },
+  {
+   "day": 197,
+   "econDay": 197,
+   "meat": 0,
+   "fish": 1.452334418206626,
+   "gather": {
+    "fruit": 0.4424346647725708,
+    "vegetable": 0.4088557925090335,
+    "mushroom": 0.22942086639683912
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.012688870396308812,
+   "farmers": 11
+  },
+  {
+   "day": 198,
+   "econDay": 198,
+   "meat": 0,
+   "fish": 1.2815424727506781,
+   "gather": {
+    "fruit": 0.35395408289183,
+    "vegetable": 0.3270905030620446,
+    "mushroom": 0.18353998641468247
+   },
+   "cropFoodEqDelta": 2.6200403858614694,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 474.31296060573635,
+   "farmers": 12
+  },
+  {
+   "day": 199,
+   "econDay": 199,
+   "meat": 0,
+   "fish": 1.40315286493402,
+   "gather": {
+    "fruit": 0.2652575364648885,
+    "vegetable": 0.24512563984129618,
+    "mushroom": 0.13754711978851858
+   },
+   "cropFoodEqDelta": 13.293349164779816,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 400.8336064121458,
+   "farmers": 12
+  }
+ ],
+ "임업5": [
+  {
+   "day": 0,
+   "econDay": 1,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 800.03840032,
+   "farmers": 0
+  },
+  {
+   "day": 2,
+   "econDay": 3,
+   "meat": 3.918368,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 723.0422106818261,
+   "farmers": 0
+  },
+  {
+   "day": 4,
+   "econDay": 5,
+   "meat": 19.591836999999998,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 630.9878338651247,
+   "farmers": 0
+  },
+  {
+   "day": 6,
+   "econDay": 7,
+   "meat": 2.44898,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 2.3908394499308443,
+   "fdDelta": 0,
+   "foodStock": 555.2239641027455,
+   "farmers": 0
+  },
+  {
+   "day": 8,
+   "econDay": 9,
+   "meat": 1.959184,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 13.300423435688751,
+   "fdDelta": 0,
+   "foodStock": 505.16207317544536,
+   "farmers": 0
+  },
+  {
+   "day": 10,
+   "econDay": 11,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 479.3347710138049,
+   "farmers": 0
+  },
+  {
+   "day": 12,
+   "econDay": 13,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 614.4502376288075,
+   "farmers": 0
+  },
+  {
+   "day": 14,
+   "econDay": 15,
+   "meat": 0.489796,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 31.752020838238636,
+   "fdDelta": 0,
+   "foodStock": 508.5716871046926,
+   "farmers": 0
+  },
+  {
+   "day": 16,
+   "econDay": 17,
+   "meat": 24.000000999999997,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.3328815522070938,
+    "vegetable": 0.30880768405186065,
+    "mushroom": 0.576874975841019
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.6648766101297596,
+   "fdDelta": 0,
+   "foodStock": 502.290607812756,
+   "farmers": 0
+  },
+  {
+   "day": 18,
+   "econDay": 19,
+   "meat": 33.79591799999999,
+   "fish": 1.360494570341648,
+   "gather": {
+    "fruit": 0.32760257727650743,
+    "vegetable": 0.30391048259484504,
+    "mushroom": 0.5677266511130304
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 468.30492780423697,
+   "farmers": 0
+  },
+  {
+   "day": 20,
+   "econDay": 21,
+   "meat": 0,
+   "fish": 5.373211872485847,
+   "gather": {
+    "fruit": 0.3246118883321809,
+    "vegetable": 0.3011360791456493,
+    "mushroom": 0.5625438658217835
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 4.933211868328726,
+   "fdDelta": 0,
+   "foodStock": 435.8573341070576,
+   "farmers": 0
+  },
+  {
+   "day": 22,
+   "econDay": 23,
+   "meat": 0,
+   "fish": 5.230744447065523,
+   "gather": {
+    "fruit": 0.31282694290539603,
+    "vegetable": 0.29020341652198156,
+    "mushroom": 0.5421208653181847
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 334.51808941421035,
+   "farmers": 0
+  },
+  {
+   "day": 24,
+   "econDay": 25,
+   "meat": 32.32653,
+   "fish": 4.906485948939954,
+   "gather": {
+    "fruit": 0.2934345226282741,
+    "vegetable": 0.2722134487564721,
+    "mushroom": 0.5085143109606638
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 328.21998904393695,
+   "farmers": 0
+  },
+  {
+   "day": 26,
+   "econDay": 27,
+   "meat": 0,
+   "fish": 4.355227970965732,
+   "gather": {
+    "fruit": 0.2604662998930512,
+    "vegetable": 0.24162947544023278,
+    "mushroom": 0.45138124796031126
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 276.50361068533465,
+   "farmers": 0
+  },
+  {
+   "day": 28,
+   "econDay": 29,
+   "meat": 32.32653,
+   "fish": 4.326653054830235,
+   "gather": {
+    "fruit": 0.25875736462601473,
+    "vegetable": 0.2400441297263923,
+    "mushroom": 0.44841970808419274
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 3.457043771721537,
+   "fdDelta": 0,
+   "foodStock": 363.228584518203,
+   "farmers": 0
+  },
+  {
+   "day": 30,
+   "econDay": 31,
+   "meat": 0,
+   "fish": 4.321088347481424,
+   "gather": {
+    "fruit": 0.25842456488675986,
+    "vegetable": 0.23973539793861087,
+    "mushroom": 0.4478429748880464
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 319.8026276698676,
+   "farmers": 0
+  },
+  {
+   "day": 32,
+   "econDay": 33,
+   "meat": 0,
+   "fish": 4.289814938138261,
+   "gather": {
+    "fruit": 0.2565542450617226,
+    "vegetable": 0.2380003389370633,
+    "mushroom": 0.44460175981701083
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 9.770598303997943,
+   "fdDelta": 0,
+   "foodStock": 775.1675058253062,
+   "farmers": 0
+  },
+  {
+   "day": 34,
+   "econDay": 35,
+   "meat": 0,
+   "fish": 4.292512490209149,
+   "gather": {
+    "fruit": 0.2567155733346298,
+    "vegetable": 0.2381500000101935,
+    "mushroom": 0.4448813374713409
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 6.8771654552656685,
+   "fdDelta": 0,
+   "foodStock": 536.5873450675705,
+   "farmers": 0
+  },
+  {
+   "day": 36,
+   "econDay": 37,
+   "meat": 0,
+   "fish": 5.01916216194127,
+   "gather": {
+    "fruit": 0.300173172472109,
+    "vegetable": 0.2784647619882023,
+    "mushroom": 0.5201922139267162
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.8128292215749156,
+   "fdDelta": 0,
+   "foodStock": 641.6665563664898,
+   "farmers": 0
+  },
+  {
+   "day": 38,
+   "econDay": 39,
+   "meat": 0,
+   "fish": 4.749491393461923,
+   "gather": {
+    "fruit": 0.28404539506909143,
+    "vegetable": 0.2635033393569134,
+    "mushroom": 0.49224319981629466
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 515.2851313490116,
+   "farmers": 0
+  },
+  {
+   "day": 40,
+   "econDay": 41,
+   "meat": 0,
+   "fish": 4.7804885227787315,
+   "gather": {
+    "fruit": 0.2858991918471887,
+    "vegetable": 0.26522307025203634,
+    "mushroom": 0.49545578088150705
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 405.36464456039914,
+   "farmers": 0
+  },
+  {
+   "day": 42,
+   "econDay": 43,
+   "meat": 0,
+   "fish": 4.748009168111416,
+   "gather": {
+    "fruit": 0.2839567499384053,
+    "vegetable": 0.26342110500860494,
+    "mushroom": 0.4920895801360092
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 24.280858540837713,
+   "fdDelta": 0,
+   "foodStock": 363.63658293534553,
+   "farmers": 0
+  },
+  {
+   "day": 44,
+   "econDay": 45,
+   "meat": 0,
+   "fish": 4.795129061336702,
+   "gather": {
+    "fruit": 0.2867747756127363,
+    "vegetable": 0.2660353321302913,
+    "mushroom": 0.4969731445210602
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 577.3500590601753,
+   "farmers": 0
+  },
+  {
+   "day": 46,
+   "econDay": 47,
+   "meat": 0,
+   "fish": 4.709652342038244,
+   "gather": {
+    "fruit": 0.28166280330012977,
+    "vegetable": 0.26129305572498557,
+    "mushroom": 0.4881142309381885
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 230.87053715828503,
+   "farmers": 0
+  },
+  {
+   "day": 48,
+   "econDay": 49,
+   "meat": 0,
+   "fish": 4.747358680819631,
+   "gather": {
+    "fruit": 0.28391784726347113,
+    "vegetable": 0.26338501576043183,
+    "mushroom": 0.49202216282341255
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 197.40474934666798,
+   "farmers": 0
+  },
+  {
+   "day": 50,
+   "econDay": 51,
+   "meat": 0,
+   "fish": 4.720427114932037,
+   "gather": {
+    "fruit": 0.2823071932715718,
+    "vegetable": 0.26189084365702286,
+    "mushroom": 0.4892309418125013
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 308.4453423833399,
+   "farmers": 0
+  },
+  {
+   "day": 52,
+   "econDay": 53,
+   "meat": 0,
+   "fish": 4.723738437005816,
+   "gather": {
+    "fruit": 0.28250522832600783,
+    "vegetable": 0.2620745568911027,
+    "mushroom": 0.4895741313539044
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 379.56999435280153,
+   "farmers": 0
+  },
+  {
+   "day": 54,
+   "econDay": 55,
+   "meat": 0,
+   "fish": 4.727049094396608,
+   "gather": {
+    "fruit": 0.28270322362878925,
+    "vegetable": 0.2622582332483525,
+    "mushroom": 0.4899172520067352
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 276.15455828840373,
+   "farmers": 0
+  },
+  {
+   "day": 56,
+   "econDay": 57,
+   "meat": 0,
+   "fish": 4.730362660613222,
+   "gather": {
+    "fruit": 0.2829013928951618,
+    "vegetable": 0.2624420709882123,
+    "mushroom": 0.49026067413389474
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 169.5247420877368,
+   "farmers": 0
+  },
+  {
+   "day": 58,
+   "econDay": 59,
+   "meat": 0,
+   "fish": 4.732149467299695,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 137.80170364191895,
+   "farmers": 0
+  },
+  {
+   "day": 60,
+   "econDay": 61,
+   "meat": 0,
+   "fish": 4.73078205105122,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 28.650342559226317,
+   "fdDelta": 0,
+   "foodStock": 78.1044622104814,
+   "farmers": 0
+  },
+  {
+   "day": 62,
+   "econDay": 63,
+   "meat": 0,
+   "fish": 4.740007625972084,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 15.918901631054386,
+   "farmers": 0
+  },
+  {
+   "day": 64,
+   "econDay": 65,
+   "meat": 0,
+   "fish": 4.736506700348015,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 66,
+   "econDay": 67,
+   "meat": 0,
+   "fish": 4.779331426978394,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 68,
+   "econDay": 69,
+   "meat": 0,
+   "fish": 4.781571952005476,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 86.80175572699338,
+   "farmers": 0
+  },
+  {
+   "day": 70,
+   "econDay": 71,
+   "meat": 0,
+   "fish": 4.803258369565531,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 20.05803427877775,
+   "farmers": 0
+  },
+  {
+   "day": 72,
+   "econDay": 73,
+   "meat": 0,
+   "fish": 4.759451679950168,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 71.94841607211916,
+   "farmers": 0
+  },
+  {
+   "day": 74,
+   "econDay": 75,
+   "meat": 0,
+   "fish": 4.71209602888094,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 76,
+   "econDay": 77,
+   "meat": 0,
+   "fish": 4.526089399496394,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 78,
+   "econDay": 79,
+   "meat": 0,
+   "fish": 4.5574993358700775,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 80,
+   "econDay": 81,
+   "meat": 0,
+   "fish": 4.532814864275902,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 82,
+   "econDay": 83,
+   "meat": 0,
+   "fish": 4.73458265138438,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 84,
+   "econDay": 85,
+   "meat": 0,
+   "fish": 4.733506562250063,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 86,
+   "econDay": 87,
+   "meat": 0,
+   "fish": 4.729574960492536,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 88,
+   "econDay": 89,
+   "meat": 0,
+   "fish": 4.725647909773379,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 90,
+   "econDay": 91,
+   "meat": 0,
+   "fish": 4.723450226164599,
+   "gather": {
+    "fruit": 0.14124399587575215,
+    "vegetable": 0.13102928342957926,
+    "mushroom": 0.24477213041178897
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 92,
+   "econDay": 93,
+   "meat": 0,
+   "fish": 4.72328866859139,
+   "gather": {
+    "fruit": 0.1342979459134755,
+    "vegetable": 0.12497833756716668,
+    "mushroom": 0.252155146846796
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 94,
+   "econDay": 95,
+   "meat": 0,
+   "fish": 4.723269363093085,
+   "gather": {
+    "fruit": 0.13429739699746615,
+    "vegetable": 0.12497782674319358,
+    "mushroom": 0.2521541162130361
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 96,
+   "econDay": 97,
+   "meat": 0,
+   "fish": 4.723250165431135,
+   "gather": {
+    "fruit": 0.13429685114758327,
+    "vegetable": 0.12497731877257305,
+    "mushroom": 0.2521530913361742
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 0
+  },
+  {
+   "day": 98,
+   "econDay": 99,
+   "meat": 0,
+   "fish": 4.729234822576297,
+   "gather": {
+    "fruit": 0.13446701376477335,
+    "vegetable": 0.1251356729519154,
+    "mushroom": 0.25247258527506916
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 2,
+   "foodStock": 0.00010351232839009116,
+   "farmers": 0
+  },
+  {
+   "day": 100,
+   "econDay": 101,
+   "meat": 0,
+   "fish": 4.770854831530229,
+   "gather": {
+    "fruit": 0.13475205443466964,
+    "vegetable": 0.12540093321945237,
+    "mushroom": 0.2530077719563406
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 2,
+   "foodStock": 0.0006101350192417721,
+   "farmers": 0
+  },
+  {
+   "day": 102,
+   "econDay": 103,
+   "meat": 0,
+   "fish": 4.826341666666565,
+   "gather": {
+    "fruit": 0.13529527695576432,
+    "vegetable": 0.12590645880402979,
+    "mushroom": 0.2540277157361611
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 2,
+   "foodStock": 0.0013287124099168825,
+   "farmers": 0
+  },
+  {
+   "day": 104,
+   "econDay": 105,
+   "meat": 0,
+   "fish": 4.820744518164846,
+   "gather": {
+    "fruit": 0.1355053982721359,
+    "vegetable": 0.12610199874791295,
+    "mushroom": 0.2544222353323093
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 2,
+   "foodStock": 0.002247761254963878,
+   "farmers": 0
+  },
+  {
+   "day": 106,
+   "econDay": 107,
+   "meat": 0,
+   "fish": 4.863703586159174,
+   "gather": {
+    "fruit": 0.13602332798957037,
+    "vegetable": 0.12658398672339022,
+    "mushroom": 0.2553946898480332
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 2,
+   "foodStock": 311.79076079441563,
+   "farmers": 0
+  },
+  {
+   "day": 108,
+   "econDay": 109,
+   "meat": 0,
+   "fish": 4.827423436771636,
+   "gather": {
+    "fruit": 0.1351791455886131,
+    "vegetable": 0.1257983863751684,
+    "mushroom": 0.2538096697955597
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 187.90279305962864,
+   "farmers": 0
+  },
+  {
+   "day": 110,
+   "econDay": 111,
+   "meat": 0,
+   "fish": 4.818451147262059,
+   "gather": {
+    "fruit": 0.13492790049984804,
+    "vegetable": 0.12556457644380875,
+    "mushroom": 0.253337937023914
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 66.65454244672743,
+   "farmers": 0
+  },
+  {
+   "day": 112,
+   "econDay": 113,
+   "meat": 0,
+   "fish": 4.842152385389318,
+   "gather": {
+    "fruit": 0.13507992421526105,
+    "vegetable": 0.12570605047078562,
+    "mushroom": 0.2536233737223193
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0007587175896124123,
+   "farmers": 0
+  },
+  {
+   "day": 114,
+   "econDay": 115,
+   "meat": 0,
+   "fish": 4.1951363841243845,
+   "gather": {
+    "fruit": 0.1346953728751381,
+    "vegetable": 0.12534818507775308,
+    "mushroom": 0.2529013477897611
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 88.03716971757667,
+   "farmers": 0
+  },
+  {
+   "day": 116,
+   "econDay": 117,
+   "meat": 0,
+   "fish": 4.839641340500483,
+   "gather": {
+    "fruit": 0.1355212754656752,
+    "vegetable": 0.12611677414332406,
+    "mushroom": 0.2544520460344848
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0006029737950543867,
+   "farmers": 0
+  },
+  {
+   "day": 118,
+   "econDay": 119,
+   "meat": 0,
+   "fish": 4.201039469650097,
+   "gather": {
+    "fruit": 0.1339696969725328,
+    "vegetable": 0.12467286746732145,
+    "mushroom": 0.25153883317689796
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 272.92934929642763,
+   "farmers": 0
+  },
+  {
+   "day": 120,
+   "econDay": 121,
+   "meat": 0,
+   "fish": 4.5149558309094004,
+   "gather": {
+    "fruit": 0.4036424172124378,
+    "vegetable": 0.3756316444877313,
+    "mushroom": 0.7578709584387269
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 151.0737978249312,
+   "farmers": 0
+  },
+  {
+   "day": 122,
+   "econDay": 123,
+   "meat": 0,
+   "fish": 4.790379204792405,
+   "gather": {
+    "fruit": 0.13441336260864795,
+    "vegetable": 0.12508574491872396,
+    "mushroom": 0.2523718509335326
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 72.9302945551866,
+   "farmers": 1
+  },
+  {
+   "day": 124,
+   "econDay": 125,
+   "meat": 0,
+   "fish": 4.783444446105207,
+   "gather": {
+    "fruit": 0.13432924818351188,
+    "vegetable": 0.12500746761561693,
+    "mushroom": 0.2522139193651989
+   },
+   "cropFoodEqDelta": 2.1342723934997774,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.03086989638403991,
+   "farmers": 0
+  },
+  {
+   "day": 126,
+   "econDay": 127,
+   "meat": 0,
+   "fish": 4.606373508898663,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 227.36752541434046,
+   "farmers": 0
+  },
+  {
+   "day": 128,
+   "econDay": 129,
+   "meat": 0,
+   "fish": 4.760000540148127,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 334.16964696409053,
+   "farmers": 0
+  },
+  {
+   "day": 130,
+   "econDay": 131,
+   "meat": 0,
+   "fish": 4.760024316950606,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 204.05927064714362,
+   "farmers": 0
+  },
+  {
+   "day": 132,
+   "econDay": 133,
+   "meat": 0,
+   "fish": 4.760048236973162,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 195.30879287928542,
+   "farmers": 0
+  },
+  {
+   "day": 134,
+   "econDay": 135,
+   "meat": 0,
+   "fish": 4.7646033579869895,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 153.62221726996572,
+   "farmers": 0
+  },
+  {
+   "day": 136,
+   "econDay": 137,
+   "meat": 0,
+   "fish": 4.81292569106016,
+   "gather": {
+    "fruit": 0.2698383824903312,
+    "vegetable": 0.25111294313601995,
+    "mushroom": 0.506643169401775
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 117.59056810407216,
+   "farmers": 0
+  },
+  {
+   "day": 138,
+   "econDay": 139,
+   "meat": 0,
+   "fish": 4.83824125216222,
+   "gather": {
+    "fruit": 0.2712577083844135,
+    "vegetable": 0.25243377488442753,
+    "mushroom": 0.5093080674150057
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 8.70349968721139,
+   "farmers": 0
+  },
+  {
+   "day": 140,
+   "econDay": 141,
+   "meat": 0,
+   "fish": 4.14367222064461,
+   "gather": {
+    "fruit": 0.40881636433081886,
+    "vegetable": 0.38044654545376916,
+    "mushroom": 0.767585458437509
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 195.70116712072547,
+   "farmers": 0
+  },
+  {
+   "day": 142,
+   "econDay": 143,
+   "meat": 0,
+   "fish": 4.78646314524752,
+   "gather": {
+    "fruit": 0.402532125738682,
+    "vegetable": 0.3745984017105528,
+    "mushroom": 0.755786297294408
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 74.31733903326193,
+   "farmers": 0
+  },
+  {
+   "day": 144,
+   "econDay": 145,
+   "meat": 0,
+   "fish": 4.777842998500406,
+   "gather": {
+    "fruit": 0.40180718837073415,
+    "vegetable": 0.3739237713841529,
+    "mushroom": 0.7544251693394994
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 353.4503257562293,
+   "farmers": 0
+  },
+  {
+   "day": 146,
+   "econDay": 147,
+   "meat": 0,
+   "fish": 4.772895335208469,
+   "gather": {
+    "fruit": 0.40139109963006986,
+    "vegetable": 0.3735365571290507,
+    "mushroom": 0.7536439294121882
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 496.6203206788257,
+   "farmers": 0
+  },
+  {
+   "day": 148,
+   "econDay": 149,
+   "meat": 0,
+   "fish": 4.905297801242513,
+   "gather": {
+    "fruit": 0.4125258863166955,
+    "vegetable": 0.38389864509543015,
+    "mushroom": 0.7745503829917743
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 385.3733436433917,
+   "farmers": 0
+  },
+  {
+   "day": 150,
+   "econDay": 151,
+   "meat": 0,
+   "fish": 4.818478769932928,
+   "gather": {
+    "fruit": 0.27040361793368034,
+    "vegetable": 0.2516389540557203,
+    "mushroom": 0.5077044442057287
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 271.27341176191396,
+   "farmers": 0
+  },
+  {
+   "day": 152,
+   "econDay": 153,
+   "meat": 0,
+   "fish": 4.833654053397587,
+   "gather": {
+    "fruit": 0.2712552252039288,
+    "vegetable": 0.2524314640242967,
+    "mushroom": 0.5093034050448144
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 163.82028505631175,
+   "farmers": 0
+  },
+  {
+   "day": 154,
+   "econDay": 155,
+   "meat": 0,
+   "fish": 4.8381272772542445,
+   "gather": {
+    "fruit": 0.2715062537904228,
+    "vegetable": 0.25266507247756426,
+    "mushroom": 0.5097747313161106
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 383.8108564384415,
+   "farmers": 0
+  },
+  {
+   "day": 156,
+   "econDay": 157,
+   "meat": 0,
+   "fish": 4.855163524297565,
+   "gather": {
+    "fruit": 0.2724622947021875,
+    "vegetable": 0.2535547689132457,
+    "mushroom": 0.5115697746792675
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 269.053088568131,
+   "farmers": 0
+  },
+  {
+   "day": 158,
+   "econDay": 159,
+   "meat": 0,
+   "fish": 4.858097471605119,
+   "gather": {
+    "fruit": 0.2726269420949996,
+    "vegetable": 0.25370799059730387,
+    "mushroom": 0.5118789133427822
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 154.823395182366,
+   "farmers": 0
+  },
+  {
+   "day": 160,
+   "econDay": 161,
+   "meat": 0,
+   "fish": 4.8685299732446445,
+   "gather": {
+    "fruit": 0.273212393712018,
+    "vegetable": 0.254252814788942,
+    "mushroom": 0.5129781456315329
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 41.34036014492852,
+   "farmers": 0
+  },
+  {
+   "day": 162,
+   "econDay": 163,
+   "meat": 0,
+   "fish": 4.903689004415957,
+   "gather": {
+    "fruit": 0.2733868521631002,
+    "vegetable": 0.25441516669270714,
+    "mushroom": 0.5133057053425327
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 17.080084217623217,
+   "farmers": 0
+  },
+  {
+   "day": 164,
+   "econDay": 165,
+   "meat": 0,
+   "fish": 4.9218714065942155,
+   "gather": {
+    "fruit": 0.2740167670524082,
+    "vegetable": 0.25500136862706313,
+    "mushroom": 0.5144884209852334
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0021388278297311426,
+   "farmers": 0
+  },
+  {
+   "day": 166,
+   "econDay": 167,
+   "meat": 0,
+   "fish": 4.871134534229426,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 55.17618909248408,
+   "farmers": 0
+  },
+  {
+   "day": 168,
+   "econDay": 169,
+   "meat": 0,
+   "fish": 4.7996084498803295,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 142.21360246150405,
+   "farmers": 0
+  },
+  {
+   "day": 170,
+   "econDay": 171,
+   "meat": 0,
+   "fish": 4.812437877719822,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 99.82857155053969,
+   "farmers": 0
+  },
+  {
+   "day": 172,
+   "econDay": 173,
+   "meat": 0,
+   "fish": 4.810352469715469,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 19.107309141837526,
+   "farmers": 0
+  },
+  {
+   "day": 174,
+   "econDay": 175,
+   "meat": 0,
+   "fish": 4.8351680522792515,
+   "gather": {
+    "fruit": 0.26868865508384937,
+    "vegetable": 0.2500430010833687,
+    "mushroom": 0.5044844641360816
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.024433791481040246,
+   "farmers": 0
+  },
+  {
+   "day": 176,
+   "econDay": 177,
+   "meat": 0,
+   "fish": 4.8290240074166055,
+   "gather": {
+    "fruit": 0.26791089562306736,
+    "vegetable": 0.24931921425420683,
+    "mushroom": 0.50302415847235
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0020540606171389956,
+   "farmers": 0
+  },
+  {
+   "day": 178,
+   "econDay": 179,
+   "meat": 0,
+   "fish": 4.8171350905678,
+   "gather": {
+    "fruit": 0.13362565338971477,
+    "vegetable": 0.12435269879505485,
+    "mushroom": 0.25089286380218334
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.004306725241625815,
+   "farmers": 0
+  },
+  {
+   "day": 180,
+   "econDay": 181,
+   "meat": 0,
+   "fish": 4.903963572642908,
+   "gather": {
+    "fruit": 0.1360342453083516,
+    "vegetable": 0.12659414643464037,
+    "mushroom": 0.2554151879882075
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.006613976000119408,
+   "farmers": 0
+  },
+  {
+   "day": 182,
+   "econDay": 183,
+   "meat": 0,
+   "fish": 4.905927444636445,
+   "gather": {
+    "fruit": 0.136088722434979,
+    "vegetable": 0.1266448431200961,
+    "mushroom": 0.25551747315549794
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.008937001721047912,
+   "farmers": 0
+  },
+  {
+   "day": 184,
+   "econDay": 185,
+   "meat": 0,
+   "fish": 4.921594206052173,
+   "gather": {
+    "fruit": 0.14698219498383616,
+    "vegetable": 0.1361540881424678,
+    "mushroom": 0.2481893831198811
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.011236948412124009,
+   "farmers": 0
+  },
+  {
+   "day": 186,
+   "econDay": 187,
+   "meat": 0,
+   "fish": 4.915554574647275,
+   "gather": {
+    "fruit": 0.14707776616024057,
+    "vegetable": 0.13624261863677342,
+    "mushroom": 0.24835076151893448
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.00031989570526718694,
+   "farmers": 0
+  },
+  {
+   "day": 188,
+   "econDay": 189,
+   "meat": 0,
+   "fish": 4.167634577845533,
+   "gather": {
+    "fruit": 0.291506041448049,
+    "vegetable": 0.2700309331054981,
+    "mushroom": 0.4922276783978226
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.15409048979297965,
+   "farmers": 0
+  },
+  {
+   "day": 190,
+   "econDay": 191,
+   "meat": 0,
+   "fish": 4.89972830442396,
+   "gather": {
+    "fruit": 0.14660423007479076,
+    "vegetable": 0.13580396772450434,
+    "mushroom": 0.24755116379251793
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 239.03000710228784,
+   "farmers": 0
+  },
+  {
+   "day": 192,
+   "econDay": 193,
+   "meat": 0,
+   "fish": 4.845799135687214,
+   "gather": {
+    "fruit": 0.14499062136630672,
+    "vegetable": 0.13430923278503396,
+    "mushroom": 0.24482647628870455
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 10.196222955390516,
+   "farmers": 0
+  },
+  {
+   "day": 194,
+   "econDay": 195,
+   "meat": 0,
+   "fish": 4.90252628495462,
+   "gather": {
+    "fruit": 0.13638250998545937,
+    "vegetable": 0.12701416835707513,
+    "mushroom": 0.2125186396544475
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 182.15520961345217,
+   "farmers": 0
+  },
+  {
+   "day": 196,
+   "econDay": 197,
+   "meat": 0,
+   "fish": 4.915298863526844,
+   "gather": {
+    "fruit": 0.13622570138848902,
+    "vegetable": 0.1268681312036487,
+    "mushroom": 0.21227429197586456
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 203.67907731263927,
+   "farmers": 0
+  },
+  {
+   "day": 198,
+   "econDay": 199,
+   "meat": 0,
+   "fish": 4.926556556008131,
+   "gather": {
+    "fruit": 0.14630690332612867,
+    "vegetable": 0.13552854489285523,
+    "mushroom": 0.24704910745607803
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.12263889980290098,
+   "farmers": 0
+  }
+ ],
+ "광산1": [
+  {
+   "day": 0,
+   "econDay": 1,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 801.3609015807775,
+   "farmers": 8
+  },
+  {
+   "day": 1,
+   "econDay": 2,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 716.1805668567341,
+   "farmers": 8
+  },
+  {
+   "day": 2,
+   "econDay": 3,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 705.4046174692148,
+   "farmers": 8
+  },
+  {
+   "day": 3,
+   "econDay": 4,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0,
+   "fdDelta": 0,
+   "foodStock": 606.7065290424405,
+   "farmers": 8
+  },
+  {
+   "day": 4,
+   "econDay": 5,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 23.421363200858877,
+   "fdDelta": 0,
+   "foodStock": 618.9717457620469,
+   "farmers": 8
+  },
+  {
+   "day": 5,
+   "econDay": 6,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 589.1504814282872,
+   "farmers": 8
+  },
+  {
+   "day": 6,
+   "econDay": 7,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 650.8139527642047,
+   "farmers": 8
+  },
+  {
+   "day": 7,
+   "econDay": 8,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 574.441900036965,
+   "farmers": 8
+  },
+  {
+   "day": 8,
+   "econDay": 9,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 562.4860354644552,
+   "farmers": 8
+  },
+  {
+   "day": 9,
+   "econDay": 10,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 516.5733373159006,
+   "farmers": 8
+  },
+  {
+   "day": 10,
+   "econDay": 11,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 19.685422805095705,
+   "fdDelta": 0,
+   "foodStock": 566.8159438143773,
+   "farmers": 8
+  },
+  {
+   "day": 11,
+   "econDay": 12,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1447163151735705,
+    "vegetable": 0.13542518988032573,
+    "mushroom": 0.18188081634654973
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 522.9047292778567,
+   "farmers": 8
+  },
+  {
+   "day": 12,
+   "econDay": 13,
+   "meat": 33.306121999999995,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.14421955595272146,
+    "vegetable": 0.13496032376120431,
+    "mushroom": 0.18125648471879
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 541.702911094914,
+   "farmers": 8
+  },
+  {
+   "day": 13,
+   "econDay": 14,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.14643856824414622,
+    "vegetable": 0.13703687028294617,
+    "mushroom": 0.18404536008894642
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 528.5107764678627,
+   "farmers": 8
+  },
+  {
+   "day": 14,
+   "econDay": 15,
+   "meat": 82.775509,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1432873305033131,
+    "vegetable": 0.13408794936204982,
+    "mushroom": 0.18008485506836627
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 89.17911835422836,
+   "fdDelta": 0,
+   "foodStock": 680.8826362487611,
+   "farmers": 8
+  },
+  {
+   "day": 15,
+   "econDay": 16,
+   "meat": 118.04081499999997,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1463141401959094,
+    "vegetable": 0.13692043080589966,
+    "mushroom": 0.1838889777559484
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 675.9606174481829,
+   "farmers": 8
+  },
+  {
+   "day": 16,
+   "econDay": 17,
+   "meat": 3.918368,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.14739507607082508,
+    "vegetable": 0.13793196807406005,
+    "mushroom": 0.18524750805788523
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 660.288861621227,
+   "farmers": 8
+  },
+  {
+   "day": 17,
+   "econDay": 18,
+   "meat": 129.30612,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1441895251985802,
+    "vegetable": 0.13493222105158964,
+    "mushroom": 0.18121874178654243
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 798.3720931659029,
+   "farmers": 8
+  },
+  {
+   "day": 18,
+   "econDay": 19,
+   "meat": 10.285716,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.14496467459763845,
+    "vegetable": 0.13565760404954105,
+    "mushroom": 0.18219295679002812
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 792.978820667167,
+   "farmers": 8
+  },
+  {
+   "day": 19,
+   "econDay": 20,
+   "meat": 7.34694,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.14382964682789343,
+    "vegetable": 0.1345954477124839,
+    "mushroom": 0.18076644328953143
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 732.1171779320761,
+   "farmers": 8
+  },
+  {
+   "day": 20,
+   "econDay": 21,
+   "meat": 0.489796,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.14260416281159286,
+    "vegetable": 0.13344864263108203,
+    "mushroom": 0.17922624353363617
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 15.442208362456427,
+   "fdDelta": 0,
+   "foodStock": 721.425504699411,
+   "farmers": 8
+  },
+  {
+   "day": 21,
+   "econDay": 22,
+   "meat": 34.285714,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1463785072126901,
+    "vegetable": 0.13698066530992986,
+    "mushroom": 0.18396987482373117
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 728.7659892079446,
+   "farmers": 7
+  },
+  {
+   "day": 22,
+   "econDay": 23,
+   "meat": 22.040817,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1379466860373425,
+    "vegetable": 0.12909018673922518,
+    "mushroom": 0.17337268322981178
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 714.4457126385676,
+   "farmers": 7
+  },
+  {
+   "day": 23,
+   "econDay": 24,
+   "meat": 82.77550899999999,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12171072407079181,
+    "vegetable": 0.11389661143589662,
+    "mushroom": 0.1529671746103726
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 766.3074744990734,
+   "farmers": 7
+  },
+  {
+   "day": 24,
+   "econDay": 25,
+   "meat": 48.979591,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1270367397533535,
+    "vegetable": 0.11888068447736,
+    "mushroom": 0.15966096085732756
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 783.1038222976744,
+   "farmers": 7
+  },
+  {
+   "day": 25,
+   "econDay": 26,
+   "meat": 20.081633,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12802605591135213,
+    "vegetable": 0.11980648422832758,
+    "mushroom": 0.16090434264345035
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 770.8846618611589,
+   "farmers": 7
+  },
+  {
+   "day": 26,
+   "econDay": 27,
+   "meat": 8.326532,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12862244743847304,
+    "vegetable": 0.12036458602705358,
+    "mushroom": 0.16165389308415096
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 821.1790538178814,
+   "farmers": 7
+  },
+  {
+   "day": 27,
+   "econDay": 28,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.134883530397978,
+    "vegetable": 0.12622369284324403,
+    "mushroom": 0.169522880616914
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 726.7791416908071,
+   "farmers": 7
+  },
+  {
+   "day": 28,
+   "econDay": 29,
+   "meat": 32.32653,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1352841240883226,
+    "vegetable": 0.12659856748343032,
+    "mushroom": 0.17002635050789186
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 483.9762004690922,
+   "farmers": 7
+  },
+  {
+   "day": 29,
+   "econDay": 30,
+   "meat": 16.653060999999997,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.13634395987159006,
+    "vegetable": 0.1275903593350872,
+    "mushroom": 0.17135836201760152
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 475.8245030027751,
+   "farmers": 7
+  },
+  {
+   "day": 30,
+   "econDay": 31,
+   "meat": 18.122449,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.13711593171175906,
+    "vegetable": 0.12831276878084846,
+    "mushroom": 0.17232858343540147
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 469.58257896994456,
+   "farmers": 6
+  },
+  {
+   "day": 31,
+   "econDay": 32,
+   "meat": 1.959184,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.13186633773571024,
+    "vegetable": 0.12340021099392341,
+    "mushroom": 0.16573084470285765
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 447.57831906198754,
+   "farmers": 6
+  },
+  {
+   "day": 32,
+   "econDay": 33,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12903318133326921,
+    "vegetable": 0.12074894984689202,
+    "mushroom": 0.16217010727877806
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 502.8755844978375,
+   "farmers": 6
+  },
+  {
+   "day": 33,
+   "econDay": 34,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12764248040290263,
+    "vegetable": 0.11944753516302757,
+    "mushroom": 0.16042226136240292
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 413.01580096130823,
+   "farmers": 6
+  },
+  {
+   "day": 34,
+   "econDay": 35,
+   "meat": 18.122449,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1268613735151051,
+    "vegetable": 0.11871657716102246,
+    "mushroom": 0.15944055893143558
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 457.91449805142145,
+   "farmers": 6
+  },
+  {
+   "day": 35,
+   "econDay": 36,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12713886814855602,
+    "vegetable": 0.11897625599115845,
+    "mushroom": 0.15978931677814628
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 384.44801798834885,
+   "farmers": 6
+  },
+  {
+   "day": 36,
+   "econDay": 37,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12702802092188822,
+    "vegetable": 0.11887252541523004,
+    "mushroom": 0.15965000294852102
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 361.167613963121,
+   "farmers": 6
+  },
+  {
+   "day": 37,
+   "econDay": 38,
+   "meat": 16.163265,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12690115970549443,
+    "vegetable": 0.11875380898510277,
+    "mushroom": 0.1594905625870611
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 356.5529893077348,
+   "farmers": 6
+  },
+  {
+   "day": 38,
+   "econDay": 39,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12703138353024554,
+    "vegetable": 0.11887567213628036,
+    "mushroom": 0.15965422910610627
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 366.6924174101143,
+   "farmers": 6
+  },
+  {
+   "day": 39,
+   "econDay": 40,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12670872604551509,
+    "vegetable": 0.11857373001535555,
+    "mushroom": 0.15924871016615322
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 345.53163968348514,
+   "farmers": 6
+  },
+  {
+   "day": 40,
+   "econDay": 41,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12637908460099276,
+    "vegetable": 0.11826525232116249,
+    "mushroom": 0.15883441372031387
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 325.56596552967113,
+   "farmers": 7
+  },
+  {
+   "day": 41,
+   "econDay": 42,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12604000788009997,
+    "vegetable": 0.11794794511736983,
+    "mushroom": 0.15840825893102062
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 305.5940383280177,
+   "farmers": 7
+  },
+  {
+   "day": 42,
+   "econDay": 43,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1258679851456226,
+    "vegetable": 0.11778696664405541,
+    "mushroom": 0.15819205915189147
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 4.940488432476343,
+   "fdDelta": 0,
+   "foodStock": 285.68339386730895,
+   "farmers": 7
+  },
+  {
+   "day": 43,
+   "econDay": 44,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12841448697239347,
+    "vegetable": 0.12016997710840713,
+    "mushroom": 0.1613925264283389
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 266.37579269707794,
+   "farmers": 7
+  },
+  {
+   "day": 44,
+   "econDay": 45,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12625844329885938,
+    "vegetable": 0.11815235647227892,
+    "mushroom": 0.15868279060518126
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 436.5488496129468,
+   "farmers": 7
+  },
+  {
+   "day": 45,
+   "econDay": 46,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12477333769456378,
+    "vegetable": 0.11676259811495171,
+    "mushroom": 0.15681629601301209
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 355.54306217692323,
+   "farmers": 7
+  },
+  {
+   "day": 46,
+   "econDay": 47,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1247170102928201,
+    "vegetable": 0.11670988706390364,
+    "mushroom": 0.156745503208486
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 279.6273347857681,
+   "farmers": 7
+  },
+  {
+   "day": 47,
+   "econDay": 48,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12486181977045313,
+    "vegetable": 0.11684539943499603,
+    "mushroom": 0.15692750111228157
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 229.46955071473636,
+   "farmers": 7
+  },
+  {
+   "day": 48,
+   "econDay": 49,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12482414006333797,
+    "vegetable": 0.11681013885304585,
+    "mushroom": 0.1568801449045065
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 1.6673853171287192,
+   "fdDelta": 0,
+   "foodStock": 211.5501154595859,
+   "farmers": 7
+  },
+  {
+   "day": 49,
+   "econDay": 50,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12700845652079498,
+    "vegetable": 0.11885421709436263,
+    "mushroom": 0.15962541422652446
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 192.4241203733383,
+   "farmers": 7
+  },
+  {
+   "day": 50,
+   "econDay": 51,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12487755370951482,
+    "vegetable": 0.11686012321843703,
+    "mushroom": 0.15694727567382605
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 16.90360499925501,
+   "fdDelta": 0,
+   "foodStock": 224.05238319007134,
+   "farmers": 9
+  },
+  {
+   "day": 51,
+   "econDay": 52,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12474761385422149,
+    "vegetable": 0.11673852580521506,
+    "mushroom": 0.15678396605024728
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 203.42793269400298,
+   "farmers": 9
+  },
+  {
+   "day": 52,
+   "econDay": 53,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12477005761332068,
+    "vegetable": 0.1167595286225822,
+    "mushroom": 0.15681217357627464
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 182.80366863089677,
+   "farmers": 11
+  },
+  {
+   "day": 53,
+   "econDay": 54,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1169696624096257,
+    "vegetable": 0.11005355989995033,
+    "mushroom": 0.14389438234034058
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 191.3128913464528,
+   "farmers": 13
+  },
+  {
+   "day": 54,
+   "econDay": 55,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 160.01866456271887,
+   "farmers": 15
+  },
+  {
+   "day": 55,
+   "econDay": 56,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 142.29599077781864,
+   "farmers": 17
+  },
+  {
+   "day": 56,
+   "econDay": 57,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 265.3492321334676,
+   "farmers": 19
+  },
+  {
+   "day": 57,
+   "econDay": 58,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 245.13730005588587,
+   "farmers": 19
+  },
+  {
+   "day": 58,
+   "econDay": 59,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 183.754699786964,
+   "farmers": 19
+  },
+  {
+   "day": 59,
+   "econDay": 60,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 167.45868956769615,
+   "farmers": 20
+  },
+  {
+   "day": 60,
+   "econDay": 61,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 111.45898500533669,
+   "farmers": 21
+  },
+  {
+   "day": 61,
+   "econDay": 62,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 101.57390771529059,
+   "farmers": 21
+  },
+  {
+   "day": 62,
+   "econDay": 63,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 85.04825834505006,
+   "farmers": 21
+  },
+  {
+   "day": 63,
+   "econDay": 64,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 69.03880815321259,
+   "farmers": 21
+  },
+  {
+   "day": 64,
+   "econDay": 65,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 108.03835050624674,
+   "farmers": 21
+  },
+  {
+   "day": 65,
+   "econDay": 66,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 38.36162505367771,
+   "farmers": 21
+  },
+  {
+   "day": 66,
+   "econDay": 67,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 21.667453352059848,
+   "farmers": 21
+  },
+  {
+   "day": 67,
+   "econDay": 68,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 4.664977997456663,
+   "farmers": 21
+  },
+  {
+   "day": 68,
+   "econDay": 69,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 69,
+   "econDay": 70,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 70,
+   "econDay": 71,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 71,
+   "econDay": 72,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 72,
+   "econDay": 73,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 73,
+   "econDay": 74,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 74,
+   "econDay": 75,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 75,
+   "econDay": 76,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 76,
+   "econDay": 77,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 77,
+   "econDay": 78,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 78,
+   "econDay": 79,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 79,
+   "econDay": 80,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 80,
+   "econDay": 81,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 81,
+   "econDay": 82,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 82,
+   "econDay": 83,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 83,
+   "econDay": 84,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 84,
+   "econDay": 85,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 85,
+   "econDay": 86,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 86,
+   "econDay": 87,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 87,
+   "econDay": 88,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 88,
+   "econDay": 89,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 21
+  },
+  {
+   "day": 89,
+   "econDay": 90,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0,
+   "farmers": 18
+  },
+  {
+   "day": 90,
+   "econDay": 91,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24695206004597392,
+    "vegetable": 0.23109716124924798,
+    "mushroom": 0.31037165523287774
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.0008322914867595119,
+   "farmers": 15
+  },
+  {
+   "day": 91,
+   "econDay": 92,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.23701821876636142,
+    "vegetable": 0.22250689925005357,
+    "mushroom": 0.31750767101681554
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.0017695774388611426,
+   "farmers": 14
+  },
+  {
+   "day": 92,
+   "econDay": 93,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.23742127644050975,
+    "vegetable": 0.22288527992374388,
+    "mushroom": 0.31804760378683794
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.0027107071002269107,
+   "farmers": 14
+  },
+  {
+   "day": 93,
+   "econDay": 94,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12047625118735993,
+    "vegetable": 0.11310015417588891,
+    "mushroom": 0.16138900261098582
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.002416253404076307,
+   "farmers": 13
+  },
+  {
+   "day": 94,
+   "econDay": 95,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.23979545919924838,
+    "vegetable": 0.22511410455439643,
+    "mushroom": 0.3212280396293605
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.003481883635936701,
+   "farmers": 13
+  },
+  {
+   "day": 95,
+   "econDay": 96,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.23993450194105287,
+    "vegetable": 0.22524463447527412,
+    "mushroom": 0.32141430015123895
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.004646205995694453,
+   "farmers": 12
+  },
+  {
+   "day": 96,
+   "econDay": 97,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2404729042210556,
+    "vegetable": 0.22575007335037875,
+    "mushroom": 0.32213553945040996
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.0058157329210295405,
+   "farmers": 12
+  },
+  {
+   "day": 97,
+   "econDay": 98,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24269478857230112,
+    "vegetable": 0.22783592396583371,
+    "mushroom": 0.325111957589507
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.007107606432813533,
+   "farmers": 11
+  },
+  {
+   "day": 98,
+   "econDay": 99,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.1217301088065485,
+    "vegetable": 0.11427724500206594,
+    "mushroom": 0.16306866004207843
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.0071178050893966,
+   "farmers": 11
+  },
+  {
+   "day": 99,
+   "econDay": 100,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2442530496968995,
+    "vegetable": 0.22929878134810974,
+    "mushroom": 0.32719939147152005
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.008524356019104541,
+   "farmers": 11
+  },
+  {
+   "day": 100,
+   "econDay": 101,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12220602187244164,
+    "vegetable": 0.11472402053331257,
+    "mushroom": 0.16370618930014427
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.00863680512700909,
+   "farmers": 10
+  },
+  {
+   "day": 101,
+   "econDay": 102,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24441943726578041,
+    "vegetable": 0.22945498192297753,
+    "mushroom": 0.32742228290052705
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.010239957130281765,
+   "farmers": 9
+  },
+  {
+   "day": 102,
+   "econDay": 103,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.00905624516457754,
+   "farmers": 10
+  },
+  {
+   "day": 103,
+   "econDay": 104,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.12241702098886323,
+    "vegetable": 0.11492210133648385,
+    "mushroom": 0.16398884199406086
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.009366593460361042,
+   "farmers": 9
+  },
+  {
+   "day": 104,
+   "econDay": 105,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 13.046031426325017,
+   "farmers": 9
+  },
+  {
+   "day": 105,
+   "econDay": 106,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2.4564774654134895,
+   "farmers": 10
+  },
+  {
+   "day": 106,
+   "econDay": 107,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.006211840396175924,
+   "farmers": 10
+  },
+  {
+   "day": 107,
+   "econDay": 108,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.005227270923858984,
+   "farmers": 9
+  },
+  {
+   "day": 108,
+   "econDay": 109,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 78.17786898734572,
+   "farmers": 9
+  },
+  {
+   "day": 109,
+   "econDay": 110,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 65.69646666056279,
+   "farmers": 9
+  },
+  {
+   "day": 110,
+   "econDay": 111,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0024739708790759334,
+   "farmers": 10
+  },
+  {
+   "day": 111,
+   "econDay": 112,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0.0014923917023726726,
+   "farmers": 10
+  },
+  {
+   "day": 112,
+   "econDay": 113,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 108.42415809934225,
+   "farmers": 9
+  },
+  {
+   "day": 113,
+   "econDay": 114,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 5.223058017131438,
+   "farmers": 9
+  },
+  {
+   "day": 114,
+   "econDay": 115,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0,
+    "vegetable": 0,
+    "mushroom": 0
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 0,
+   "farmers": 8
+  },
+  {
+   "day": 115,
+   "econDay": 116,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.23919782537051637,
+    "vegetable": 0.22455306055191335,
+    "mushroom": 0.3204274542310346
+   },
+   "cropFoodEqDelta": 0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 0.0018444321653648475,
+   "farmers": 5
+  },
+  {
+   "day": 116,
+   "econDay": 117,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2394855514555923,
+    "vegetable": 0.2248231707542295,
+    "mushroom": 0.3208128897458179
+   },
+   "cropFoodEqDelta": 57.50511375000001,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 1,
+   "foodStock": 314.2755234296062,
+   "farmers": 5
+  },
+  {
+   "day": 117,
+   "econDay": 118,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2518788881653384,
+    "vegetable": 0.23645773174705237,
+    "mushroom": 0.33741490243209815
+   },
+   "cropFoodEqDelta": 177.64523776223677,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 379.8756531721581,
+   "farmers": 5
+  },
+  {
+   "day": 118,
+   "econDay": 119,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2577686465566684,
+    "vegetable": 0.24198689268585197,
+    "mushroom": 0.34530477469346355
+   },
+   "cropFoodEqDelta": 192.77604323881948,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 551.1114827993154,
+   "farmers": 5
+  },
+  {
+   "day": 119,
+   "econDay": 120,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2618307759043561,
+    "vegetable": 0.24580032023674245,
+    "mushroom": 0.3507463700073864
+   },
+   "cropFoodEqDelta": 365.59585154319245,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 791.2903969626209,
+   "farmers": 5
+  },
+  {
+   "day": 120,
+   "econDay": 121,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.26267964285538,
+    "vegetable": 0.24659721574178528,
+    "mushroom": 0.3518835052454518
+   },
+   "cropFoodEqDelta": 91.61222176727995,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 841.9376895603472,
+   "farmers": 5
+  },
+  {
+   "day": 121,
+   "econDay": 122,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25066904256388406,
+    "vegetable": 0.23532195832527888,
+    "mushroom": 0.33579420314068054
+   },
+   "cropFoodEqDelta": 238.9819007508172,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 940.9043851859635,
+   "farmers": 5
+  },
+  {
+   "day": 122,
+   "econDay": 123,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2513681267015171,
+    "vegetable": 0.23597824139326096,
+    "mushroom": 0.3367306905446445
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 889.9184432302781,
+   "farmers": 5
+  },
+  {
+   "day": 123,
+   "econDay": 124,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24313350266687653,
+    "vegetable": 0.22824777801380244,
+    "mushroom": 0.3256996554092607
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 843.8000555227694,
+   "farmers": 5
+  },
+  {
+   "day": 124,
+   "econDay": 125,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.241816367276635,
+    "vegetable": 0.22701128356582062,
+    "mushroom": 0.3239352315926188
+   },
+   "cropFoodEqDelta": 156.8901172313615,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 143.93225565589088,
+   "farmers": 5
+  },
+  {
+   "day": 125,
+   "econDay": 126,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25431988944633976,
+    "vegetable": 0.23874928397003325,
+    "mushroom": 0.3406848478215866
+   },
+   "cropFoodEqDelta": 181.50375917616657,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 343.68716377434083,
+   "farmers": 6
+  },
+  {
+   "day": 126,
+   "econDay": 127,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25319419345059324,
+    "vegetable": 0.2376925081372916,
+    "mushroom": 0.33917687465503954
+   },
+   "cropFoodEqDelta": 181.79157873571057,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 691.6366509172136,
+   "farmers": 6
+  },
+  {
+   "day": 127,
+   "econDay": 128,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2590769570948445,
+    "vegetable": 0.2432151025788336,
+    "mushroom": 0.34705737681031823
+   },
+   "cropFoodEqDelta": 207.87359678468738,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 825.3043907455857,
+   "farmers": 7
+  },
+  {
+   "day": 128,
+   "econDay": 129,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2581926431006631,
+    "vegetable": 0.24238493025776534,
+    "mushroom": 0.3458727570026025
+   },
+   "cropFoodEqDelta": 225.36679061111136,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1029.6004854856906,
+   "farmers": 8
+  },
+  {
+   "day": 129,
+   "econDay": 130,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25397841516465247,
+    "vegetable": 0.23842871627702067,
+    "mushroom": 0.34022741166138337
+   },
+   "cropFoodEqDelta": 259.05005898556556,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1180.651716045074,
+   "farmers": 8
+  },
+  {
+   "day": 130,
+   "econDay": 131,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25416159162719915,
+    "vegetable": 0.2386006778541053,
+    "mushroom": 0.34047279335529285
+   },
+   "cropFoodEqDelta": 340.13498802855383,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1530.788319823254,
+   "farmers": 9
+  },
+  {
+   "day": 131,
+   "econDay": 132,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2534346431731386,
+    "vegetable": 0.23791823644825252,
+    "mushroom": 0.3394989791405064
+   },
+   "cropFoodEqDelta": 154.11510599040048,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1575.1571963359236,
+   "farmers": 9
+  },
+  {
+   "day": 132,
+   "econDay": 133,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.252600676631461,
+    "vegetable": 0.23713532908259607,
+    "mushroom": 0.3383818043691653
+   },
+   "cropFoodEqDelta": 86.30576876340274,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1638.2532456744602,
+   "farmers": 8
+  },
+  {
+   "day": 133,
+   "econDay": 134,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2528842315806472,
+    "vegetable": 0.2374015235246892,
+    "mushroom": 0.33876165226436084
+   },
+   "cropFoodEqDelta": 115.61971398206288,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1762.0093951518954,
+   "farmers": 9
+  },
+  {
+   "day": 134,
+   "econDay": 135,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2510497949014703,
+    "vegetable": 0.23567939929525783,
+    "mushroom": 0.33630425586392876
+   },
+   "cropFoodEqDelta": 191.46115071625263,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1887.8233085602842,
+   "farmers": 9
+  },
+  {
+   "day": 135,
+   "econDay": 136,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25125406617029755,
+    "vegetable": 0.23587116415987117,
+    "mushroom": 0.33657789598812915
+   },
+   "cropFoodEqDelta": 157.04351385123573,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1922.3721413087706,
+   "farmers": 9
+  },
+  {
+   "day": 136,
+   "econDay": 137,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2516250348249785,
+    "vegetable": 0.23621942044793903,
+    "mushroom": 0.3370748425696243
+   },
+   "cropFoodEqDelta": 253.6692247599608,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2138.7958000194594,
+   "farmers": 9
+  },
+  {
+   "day": 137,
+   "econDay": 138,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2547646436680521,
+    "vegetable": 0.23916680834143672,
+    "mushroom": 0.34128063694634575
+   },
+   "cropFoodEqDelta": 333.1773629264226,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2454.097643273442,
+   "farmers": 9
+  },
+  {
+   "day": 138,
+   "econDay": 139,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2458268843490331,
+    "vegetable": 0.23077625877664332,
+    "mushroom": 0.3293076875238884
+   },
+   "cropFoodEqDelta": 43.43085888614041,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2440.2312159057215,
+   "farmers": 9
+  },
+  {
+   "day": 139,
+   "econDay": 140,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2412118417879863,
+    "vegetable": 0.22644376984178305,
+    "mushroom": 0.3231254141829269
+   },
+   "cropFoodEqDelta": 21.7444131297907,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2404.918073081658,
+   "farmers": 9
+  },
+  {
+   "day": 140,
+   "econDay": 141,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2377489085126948,
+    "vegetable": 0.2231928528894686,
+    "mushroom": 0.31848649703618953
+   },
+   "cropFoodEqDelta": 21.7444131297907,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2372.61513429554,
+   "farmers": 9
+  },
+  {
+   "day": 141,
+   "econDay": 142,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24389328708980038,
+    "vegetable": 0.2289610450230779,
+    "mushroom": 0.3267174564198877
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2320.25758517201,
+   "farmers": 9
+  },
+  {
+   "day": 142,
+   "econDay": 143,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.241077250777011,
+    "vegetable": 0.22631741909678585,
+    "mushroom": 0.3229451171633266
+   },
+   "cropFoodEqDelta": 21.794630043194047,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2202.634864063305,
+   "farmers": 9
+  },
+  {
+   "day": 143,
+   "econDay": 144,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24434791974490627,
+    "vegetable": 0.22938784302583037,
+    "mushroom": 0.32732647861338054
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2157.861565014691,
+   "farmers": 9
+  },
+  {
+   "day": 144,
+   "econDay": 145,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24153986550993906,
+    "vegetable": 0.2267517104787183,
+    "mushroom": 0.3235648320831102
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2026.0823076039014,
+   "farmers": 9
+  },
+  {
+   "day": 145,
+   "econDay": 146,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2417120655528919,
+    "vegetable": 0.2269133676618985,
+    "mushroom": 0.32379550985493516
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1988.262412347794,
+   "farmers": 9
+  },
+  {
+   "day": 146,
+   "econDay": 147,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24318146159442736,
+    "vegetable": 0.22829280068048283,
+    "mushroom": 0.3257639007971063
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1863.0037179821318,
+   "farmers": 9
+  },
+  {
+   "day": 147,
+   "econDay": 148,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.24358521065482375,
+    "vegetable": 0.22867183041065087,
+    "mushroom": 0.32630475974250267
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1830.7172768511957,
+   "farmers": 9
+  },
+  {
+   "day": 148,
+   "econDay": 149,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25169529361561704,
+    "vegetable": 0.23628537767996702,
+    "mushroom": 0.33716896067202246
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1710.694174253935,
+   "farmers": 9
+  },
+  {
+   "day": 149,
+   "econDay": 150,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25223261704331795,
+    "vegetable": 0.23678980375495154,
+    "mushroom": 0.3378887547494569
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1682.8448020115495,
+   "farmers": 9
+  },
+  {
+   "day": 150,
+   "econDay": 151,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.252391067644547,
+    "vegetable": 0.23693855329896246,
+    "mushroom": 0.338101013881389
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1655.0863345376983,
+   "farmers": 9
+  },
+  {
+   "day": 151,
+   "econDay": 152,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2517641366531914,
+    "vegetable": 0.2363500058376899,
+    "mushroom": 0.3372611822431731
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1628.01502453045,
+   "farmers": 9
+  },
+  {
+   "day": 152,
+   "econDay": 153,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25190803446629534,
+    "vegetable": 0.23648509358060377,
+    "mushroom": 0.33745394657893113
+   },
+   "cropFoodEqDelta": 21.725634567828365,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1533.908010169499,
+   "farmers": 9
+  },
+  {
+   "day": 153,
+   "econDay": 154,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.25551666421183594,
+    "vegetable": 0.2398727868111113,
+    "mushroom": 0.3422880375278553
+   },
+   "cropFoodEqDelta": 108.65973264286367,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1615.5349162390808,
+   "farmers": 9
+  },
+  {
+   "day": 154,
+   "econDay": 155,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.257017167759961,
+    "vegetable": 0.2412814227950654,
+    "mushroom": 0.34429809983191506
+   },
+   "cropFoodEqDelta": 108.70470536316589,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1608.9614876270205,
+   "farmers": 9
+  },
+  {
+   "day": 155,
+   "econDay": 156,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.2570886754599985,
+    "vegetable": 0.24134855247265163,
+    "mushroom": 0.344393890963149
+   },
+   "cropFoodEqDelta": 132.65529550233805,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1716.437364059146,
+   "farmers": 9
+  },
+  {
+   "day": 156,
+   "econDay": 157,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.3857409076016215,
+    "vegetable": 0.3621241173402978,
+    "mushroom": 0.516735370917764
+   },
+   "cropFoodEqDelta": 87.0178636011151,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1690.7976720211605,
+   "farmers": 9
+  },
+  {
+   "day": 157,
+   "econDay": 158,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.3850334413236523,
+    "vegetable": 0.361459965324245,
+    "mushroom": 0.5157876548670314
+   },
+   "cropFoodEqDelta": 153.4000929554304,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1819.7146801055665,
+   "farmers": 9
+  },
+  {
+   "day": 158,
+   "econDay": 159,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.3852676607267164,
+    "vegetable": 0.3616798447638562,
+    "mushroom": 0.5161014132673808
+   },
+   "cropFoodEqDelta": 88.15398657384594,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1796.9207099526911,
+   "farmers": 9
+  },
+  {
+   "day": 159,
+   "econDay": 160,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.385433345147592,
+    "vegetable": 0.36183538524059655,
+    "mushroom": 0.5163233627650599
+   },
+   "cropFoodEqDelta": 111.03648333120782,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1885.1805247677362,
+   "farmers": 9
+  },
+  {
+   "day": 160,
+   "econDay": 161,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.3837369903383652,
+    "vegetable": 0.3602428888890776,
+    "mushroom": 0.514050939710414
+   },
+   "cropFoodEqDelta": 108.88487966552475,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1882.8539236857698,
+   "farmers": 9
+  },
+  {
+   "day": 161,
+   "econDay": 162,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.512040995472348,
+    "vegetable": 0.48069154676995934,
+    "mushroom": 0.6859259376082637
+   },
+   "cropFoodEqDelta": 154.64586688602776,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2013.386443180998,
+   "farmers": 9
+  },
+  {
+   "day": 162,
+   "econDay": 163,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.5215367275615257,
+    "vegetable": 0.48960590750673844,
+    "mushroom": 0.6986463427987458
+   },
+   "cropFoodEqDelta": 87.14522521196704,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1990.0165960056202,
+   "farmers": 9
+  },
+  {
+   "day": 163,
+   "econDay": 164,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.6524281656122787,
+    "vegetable": 0.61248358404418,
+    "mushroom": 0.8739874447099995
+   },
+   "cropFoodEqDelta": 154.70869759684592,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2119.943901112122,
+   "farmers": 9
+  },
+  {
+   "day": 164,
+   "econDay": 165,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.6523012360342566,
+    "vegetable": 0.6123644256648123,
+    "mushroom": 0.8738174108834408
+   },
+   "cropFoodEqDelta": 156.92076444832765,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2162.439259231881,
+   "farmers": 9
+  },
+  {
+   "day": 165,
+   "econDay": 166,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.6516449124609568,
+    "vegetable": 0.6117482851674287,
+    "mushroom": 0.8729382051823918
+   },
+   "cropFoodEqDelta": 134.0520694995239,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2271.322467839058,
+   "farmers": 9
+  },
+  {
+   "day": 166,
+   "econDay": 167,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.6506785134677183,
+    "vegetable": 0.6108410534594907,
+    "mushroom": 0.8716436249800209
+   },
+   "cropFoodEqDelta": 112.27945176620233,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2286.3697947416913,
+   "farmers": 9
+  },
+  {
+   "day": 167,
+   "econDay": 168,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.6501130228874692,
+    "vegetable": 0.6103101847515018,
+    "mushroom": 0.870886098414969
+   },
+   "cropFoodEqDelta": 43.61030640348872,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2306.507166981928,
+   "farmers": 9
+  },
+  {
+   "day": 168,
+   "econDay": 169,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.6500702049693254,
+    "vegetable": 0.6102699883385505,
+    "mushroom": 0.8708287398813576
+   },
+   "cropFoodEqDelta": 21.80827203463923,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2304.0946852332445,
+   "farmers": 9
+  },
+  {
+   "day": 169,
+   "econDay": 170,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.774264686600089,
+    "vegetable": 0.7268607261960018,
+    "mushroom": 1.0371986536414253
+   },
+   "cropFoodEqDelta": 21.8112037375613,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2265.829491309895,
+   "farmers": 9
+  },
+  {
+   "day": 170,
+   "econDay": 171,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.7898129901658386,
+    "vegetable": 0.7414570928087464,
+    "mushroom": 1.0580270341731766
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2242.7971146843074,
+   "farmers": 9
+  },
+  {
+   "day": 171,
+   "econDay": 172,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.9222704842689989,
+    "vegetable": 0.8658049444157951,
+    "mushroom": 1.2354660119881038
+   },
+   "cropFoodEqDelta": 43.63309998201839,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2301.9226971766057,
+   "farmers": 9
+  },
+  {
+   "day": 172,
+   "econDay": 173,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 0.9383478135649672,
+    "vegetable": 0.8808979474283365,
+    "mushroom": 1.257003071069478
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2242.700281518926,
+   "farmers": 9
+  },
+  {
+   "day": 173,
+   "econDay": 174,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 1.0734699081086723,
+    "vegetable": 1.0077472606734474,
+    "mushroom": 1.4380115258827195
+   },
+   "cropFoodEqDelta": 43.64254788111066,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2194.6756335428295,
+   "farmers": 9
+  },
+  {
+   "day": 174,
+   "econDay": 175,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 1.0727446491688044,
+    "vegetable": 1.0070664053421432,
+    "mushroom": 1.4370399749273537
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2175.8612206700973,
+   "farmers": 9
+  },
+  {
+   "day": 175,
+   "econDay": 176,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 1.074148492655884,
+    "vegetable": 1.0083842992279726,
+    "mushroom": 1.4389205522026982
+   },
+   "cropFoodEqDelta": 21.825448022374985,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2170.8470477216656,
+   "farmers": 9
+  },
+  {
+   "day": 176,
+   "econDay": 177,
+   "meat": 0,
+   "fish": 0,
+   "gather": {
+    "fruit": 1.2035694627467675,
+    "vegetable": 1.129881536456149,
+    "mushroom": 1.612291827238731
+   },
+   "cropFoodEqDelta": 43.65279718840702,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2192.602361193045,
+   "farmers": 10
+  },
+  {
+   "day": 177,
+   "econDay": 178,
+   "meat": 0,
+   "fish": 0.14373982993113385,
+   "gather": {
+    "fruit": 1.2008278975482995,
+    "vegetable": 1.1273078221881996,
+    "mushroom": 1.6086192488789872
+   },
+   "cropFoodEqDelta": 21.829136241070046,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2183.372323885795,
+   "farmers": 10
+  },
+  {
+   "day": 178,
+   "econDay": 179,
+   "meat": 0,
+   "fish": 0.14322081402553927,
+   "gather": {
+    "fruit": 1.1964054091014587,
+    "vegetable": 1.1231560983401445,
+    "mushroom": 1.6026949194575455
+   },
+   "cropFoodEqDelta": 21.83081609160581,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2174.7588987716226,
+   "farmers": 10
+  },
+  {
+   "day": 179,
+   "econDay": 180,
+   "meat": 0,
+   "fish": 0.1434116827874227,
+   "gather": {
+    "fruit": 1.1979184023752398,
+    "vegetable": 1.1245764593726741,
+    "mushroom": 1.604721712896138
+   },
+   "cropFoodEqDelta": 22.924014908665413,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2076.9227220754783,
+   "farmers": 10
+  },
+  {
+   "day": 180,
+   "econDay": 181,
+   "meat": 0,
+   "fish": 0.14357426832366935,
+   "gather": {
+    "fruit": 1.1991998472288086,
+    "vegetable": 1.125779448418881,
+    "mushroom": 1.6064383259612032
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2046.4187261091993,
+   "farmers": 10
+  },
+  {
+   "day": 181,
+   "econDay": 182,
+   "meat": 0,
+   "fish": 0.1437144441154569,
+   "gather": {
+    "fruit": 1.2002985651496891,
+    "vegetable": 1.1268108978956266,
+    "mushroom": 1.60791015951889
+   },
+   "cropFoodEqDelta": 21.835274724020564,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2038.0092343579129,
+   "farmers": 10
+  },
+  {
+   "day": 182,
+   "econDay": 183,
+   "meat": 0,
+   "fish": 0.1426965671061298,
+   "gather": {
+    "fruit": 1.1917300053997424,
+    "vegetable": 1.1187669438446561,
+    "mushroom": 1.5964317868252875
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2005.2758904707323,
+   "farmers": 10
+  },
+  {
+   "day": 183,
+   "econDay": 184,
+   "meat": 0,
+   "fish": 0.1182399896494428,
+   "gather": {
+    "fruit": 1.2732257633540531,
+    "vegetable": 1.1897157085333023,
+    "mushroom": 1.5636955192523159
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1910.8097191056995,
+   "farmers": 10
+  },
+  {
+   "day": 184,
+   "econDay": 185,
+   "meat": 0,
+   "fish": 0.11823458441553306,
+   "gather": {
+    "fruit": 1.2731040555591593,
+    "vegetable": 1.1896019834740048,
+    "mushroom": 1.5635460454205643
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 1901.5616906299304,
+   "farmers": 10
+  },
+  {
+   "day": 185,
+   "econDay": 186,
+   "meat": 0,
+   "fish": 0.11821824301128141,
+   "gather": {
+    "fruit": 1.2728684184666774,
+    "vegetable": 1.1893818016661062,
+    "mushroom": 1.56325665081649
+   },
+   "cropFoodEqDelta": 378.13682360138137,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2231.89046293956,
+   "farmers": 10
+  },
+  {
+   "day": 186,
+   "econDay": 187,
+   "meat": 0,
+   "fish": 0.11591215662560486,
+   "gather": {
+    "fruit": 1.3866483794541553,
+    "vegetable": 1.2956990085583977,
+    "mushroom": 1.7029940173524416
+   },
+   "cropFoodEqDelta": 435.3661271789779,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2685.093926489981,
+   "farmers": 10
+  },
+  {
+   "day": 187,
+   "econDay": 188,
+   "meat": 0,
+   "fish": 0.2415344579093065,
+   "gather": {
+    "fruit": 1.4094335597307592,
+    "vegetable": 1.316989723588722,
+    "mushroom": 1.7309773376161037
+   },
+   "cropFoodEqDelta": 174.43198880479122,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2825.3162012537637,
+   "farmers": 10
+  },
+  {
+   "day": 188,
+   "econDay": 189,
+   "meat": 0,
+   "fish": 0.23658671117964913,
+   "gather": {
+    "fruit": 1.3805080656124933,
+    "vegetable": 1.2899614339325858,
+    "mushroom": 1.6954528714556474
+   },
+   "cropFoodEqDelta": 29.305994677342824,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2782.5281113102546,
+   "farmers": 10
+  },
+  {
+   "day": 189,
+   "econDay": 190,
+   "meat": 0,
+   "fish": 0.23196693835716936,
+   "gather": {
+    "fruit": 1.4888518403886635,
+    "vegetable": 1.3911990105532848,
+    "mushroom": 1.8285138572073694
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2738.150007267771,
+   "farmers": 10
+  },
+  {
+   "day": 190,
+   "econDay": 191,
+   "meat": 0,
+   "fish": 0.23771376076399192,
+   "gather": {
+    "fruit": 1.8030818476254948,
+    "vegetable": 1.6848188747299062,
+    "mushroom": 2.2144313185666724
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2725.977012853332,
+   "farmers": 10
+  },
+  {
+   "day": 191,
+   "econDay": 192,
+   "meat": 0,
+   "fish": 0.2419030138274592,
+   "gather": {
+    "fruit": 1.975936743686115,
+    "vegetable": 1.8463363298892121,
+    "mushroom": 2.426720791675343
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2678.106621249387,
+   "farmers": 10
+  },
+  {
+   "day": 192,
+   "econDay": 193,
+   "meat": 0,
+   "fish": 0.24289517854024234,
+   "gather": {
+    "fruit": 1.9839807392629565,
+    "vegetable": 1.8538527249957102,
+    "mushroom": 2.4365999193229473
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2628.8095171101077,
+   "farmers": 10
+  },
+  {
+   "day": 193,
+   "econDay": 194,
+   "meat": 0,
+   "fish": 0.2421940654124468,
+   "gather": {
+    "fruit": 2.260797131754505,
+    "vegetable": 2.1125129092344848,
+    "mushroom": 2.7765683405197903
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2588.083286835398,
+   "farmers": 10
+  },
+  {
+   "day": 194,
+   "econDay": 195,
+   "meat": 0,
+   "fish": 0.24208861041751562,
+   "gather": {
+    "fruit": 2.4009865613069876,
+    "vegetable": 2.2435074047193617,
+    "mushroom": 2.9487401494378593
+   },
+   "cropFoodEqDelta": 318.07196843751626,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 2862.043020489691,
+   "farmers": 11
+  },
+  {
+   "day": 195,
+   "econDay": 196,
+   "meat": 0,
+   "fish": 0.24169381514537225,
+   "gather": {
+    "fruit": 2.538011170515724,
+    "vegetable": 2.371544658381137,
+    "mushroom": 3.117025125766458
+   },
+   "cropFoodEqDelta": 504.38236912100456,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 3433.463390284046,
+   "farmers": 11
+  },
+  {
+   "day": 196,
+   "econDay": 197,
+   "meat": 0,
+   "fish": 0.2420040947586511,
+   "gather": {
+    "fruit": 2.6894462938251107,
+    "vegetable": 2.513047249838481,
+    "mushroom": 3.3030081859525113
+   },
+   "cropFoodEqDelta": 286.2796863076983,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 3578.193287029133,
+   "farmers": 11
+  },
+  {
+   "day": 197,
+   "econDay": 198,
+   "meat": 0,
+   "fish": 0.24210697589803923,
+   "gather": {
+    "fruit": 2.838826532227139,
+    "vegetable": 2.652629734961289,
+    "mushroom": 3.4864675661953073
+   },
+   "cropFoodEqDelta": 315.06516399555767,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 3849.4154782238784,
+   "farmers": 11
+  },
+  {
+   "day": 198,
+   "econDay": 199,
+   "meat": 0,
+   "fish": 0.24280193035422748,
+   "gather": {
+    "fruit": 2.9842543869184786,
+    "vegetable": 2.7885190706662186,
+    "mushroom": 3.665072878230677
+   },
+   "cropFoodEqDelta": 410.5045841331266,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 4105.167040234632,
+   "farmers": 11
+  },
+  {
+   "day": 199,
+   "econDay": 200,
+   "meat": 0,
+   "fish": 0.24318150940464203,
+   "gather": {
+    "fruit": 3.267747067193597,
+    "vegetable": 3.0534176492883125,
+    "mushroom": 4.0132406946902375
+   },
+   "cropFoodEqDelta": 0.0,
+   "tradeFoodEqDelta": 0.0,
+   "fdDelta": 0,
+   "foodStock": 4028.2329826036716,
+   "farmers": 11
+  }
+ ]
+}

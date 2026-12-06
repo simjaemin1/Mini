@@ -1,0 +1,217 @@
+{
+  "광산1": {
+    "land": {
+      "fertility": 0.3,
+      "arable": 1,
+      "wood": 0.52,
+      "stone": 1.69,
+      "ore": 2.04,
+      "water": 0.08,
+      "game": 0.02,
+      "obsidian": 0,
+      "jade": 0,
+      "oreMix": {
+        "lead": 0.0474,
+        "silver": 0.0084,
+        "sulfur": 0.9442
+      },
+      "oreP": 0.3562,
+      "oreDist": 61.7,
+      "tin": 0,
+      "coastal": false,
+      "size": 138,
+      "baseSize": 138
+    },
+    "_dbgSwitch": {
+      "day": 189,
+      "need": "lumberjack",
+      "did": "lumberjack"
+    },
+    "_fdDeadTot": 21,
+    "_t368FoodTot": 8976.77178762873,
+    "_t368CredTot": 9982.391085392686,
+    "counts": {
+      "farmer": 11,
+      "fisher": 2,
+      "hunter": 0,
+      "lumberjack": 15,
+      "miner": 0,
+      "mason": 6,
+      "smith": 2,
+      "weaponsmith": 0,
+      "armorsmith": 0,
+      "tailor": 1,
+      "forager": 23,
+      "cook": 0,
+      "warrior": 2,
+      "merchant": 0
+    },
+    "tradeStats": {
+      "caravansSent": 76,
+      "caravansRaided": 0,
+      "cargoSent": 4377.467497065312,
+      "cargoLost": 0,
+      "windowStartDay": 0,
+      "foodImported": 171.23959147149944,
+      "exportBy": {
+        "soybean": 545.1852904483544,
+        "millet": 1865.2372553971702,
+        "sorghum": 912.0846335993616,
+        "meat": 131.09752704058687,
+        "wood": 100,
+        "leather": 110.29547707430905,
+        "fur": 7.566983141509278,
+        "weapon": 23.9061170134554,
+        "wheat": 97.54237328669441,
+        "stone": 427.71577219553353,
+        "charcoal": 18.426662874920087,
+        "tool": 50.67845206940809,
+        "clothes": 9.432265980718295,
+        "hemp": 58.39224133126789,
+        "herb": 19.90644561202314
+      },
+      "woodImported": 45.67334602896279
+    }
+  },
+  "임업5": {
+    "land": {
+      "fertility": 0.39,
+      "arable": 1,
+      "wood": 1.36,
+      "stone": 1.92,
+      "ore": 0.05,
+      "water": 0.83,
+      "game": 0.15,
+      "obsidian": 0,
+      "jade": 0,
+      "oreMix": {
+        "lead": 0.85,
+        "silver": 0.15
+      },
+      "oreP": 0.0514,
+      "oreDist": 161.6,
+      "tin": 0,
+      "coastal": false,
+      "size": 138,
+      "baseSize": 138,
+      "_fishBase": 5.17,
+      "fishSustain": 5.17
+    },
+    "_dbgSwitch": {
+      "day": 199,
+      "need": "fisher",
+      "did": null
+    },
+    "_fdDeadTot": 13,
+    "_t368FoodTot": 2.1342723934997774,
+    "_t368CredTot": 23.239787814277225,
+    "counts": {
+      "farmer": 0,
+      "fisher": 13,
+      "hunter": 0,
+      "lumberjack": 0,
+      "miner": 0,
+      "mason": 1,
+      "smith": 0,
+      "weaponsmith": 0,
+      "armorsmith": 0,
+      "tailor": 0,
+      "forager": 2,
+      "cook": 0,
+      "warrior": 0,
+      "merchant": 0
+    },
+    "tradeStats": {
+      "caravansSent": 79,
+      "caravansRaided": 0,
+      "cargoSent": 5438.927327473538,
+      "cargoLost": 0,
+      "windowStartDay": 0,
+      "foodImported": 126.89021005494081,
+      "exportBy": {
+        "soybean": 729.4895438040012,
+        "millet": 1511.9015781440178,
+        "sorghum": 1671.6431349404616,
+        "meat": 203.41001970201413,
+        "fur": 10.67434773663664,
+        "leather": 20.59337872225611,
+        "barley": 92.29470258376617,
+        "wheat": 301.44759459792544,
+        "stone": 218.09192542783725,
+        "bone": 6.353398845734031,
+        "weapon": 5.579129721995621,
+        "hemp": 662.1712219709189,
+        "tool": 5.277351275972535
+      }
+    }
+  },
+  "농촌14": {
+    "land": {
+      "fertility": 0.42,
+      "arable": 1,
+      "wood": 0.45,
+      "stone": 0.25,
+      "ore": 0.1,
+      "water": 0.62,
+      "game": 0.02,
+      "obsidian": 0,
+      "jade": 0,
+      "oreMix": {},
+      "oreP": 0,
+      "oreDist": 0,
+      "tin": 0,
+      "coastal": false,
+      "size": 138,
+      "baseSize": 138,
+      "_fishBase": 5.86,
+      "fishSustain": 5.86
+    },
+    "_dbgSwitch": {
+      "day": 197,
+      "need": "farmer",
+      "did": "farmer"
+    },
+    "_fdDeadTot": 10,
+    "_t368FoodTot": 44.412514863371,
+    "_t368CredTot": 60.45035737786208,
+    "counts": {
+      "farmer": 12,
+      "fisher": 5,
+      "hunter": 0,
+      "lumberjack": 0,
+      "miner": 0,
+      "mason": 2,
+      "smith": 0,
+      "weaponsmith": 0,
+      "armorsmith": 0,
+      "tailor": 0,
+      "forager": 4,
+      "cook": 0,
+      "warrior": 0,
+      "merchant": 0
+    },
+    "tradeStats": {
+      "caravansSent": 92,
+      "caravansRaided": 0,
+      "cargoSent": 7169.206858298251,
+      "cargoLost": 0,
+      "windowStartDay": 0,
+      "foodImported": 106.1671891449319,
+      "exportBy": {
+        "soybean": 1295.2447964689702,
+        "sorghum": 1730.8252217306806,
+        "millet": 2341.538391592977,
+        "meat": 105.10940890686958,
+        "wood": 95.76980526769024,
+        "rice": 11.647776835546065,
+        "wheat": 208.2058519701041,
+        "stone": 484.13043200000004,
+        "hemp": 337.3040690723837,
+        "weapon": 505.0404904760737,
+        "tool": 15.059746890184606,
+        "bone": 39.33086708677058
+      },
+      "woodImported": 3.675692813815006
+    }
+  }
+}
