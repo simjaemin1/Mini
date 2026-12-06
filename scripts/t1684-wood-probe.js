@@ -69,6 +69,9 @@ function install(v) {
   INST.add(st);
 }
 const r3 = (x) => Math.round(x * 1000) / 1000;
+// T1684_SW=1 (진단 판만 · 읽기만): sw 그날 전환 판단 _dbgSwitch {day, need, did} · fd 곳간 식량류 합(food+fish+meat+cooked_food) · hp 계획 주거 _t958Plan · ho econ housing
+const SW = E.T1684_SW === '1';
+function swOf(e) { const s = e.storage || {}; const ds = e._dbgSwitch; return { sw: ds ? [ds.day, ds.need, ds.did] : null, fd: r3((+s.food || 0) + (+s.fish || 0) + (+s.meat || 0) + (+s.cooked_food || 0)), hp: e._t958Plan == null ? null : r3(+e._t958Plan), ho: e.housing == null ? null : r3(+e.housing) }; }
 function cntOf(c) { const o = {}; if (c) for (const k in c) if (c[k]) o[k] = c[k]; return o; }
 function woodRow(st, v) {
   const e = v.econ, c = wcOf(v), w = +((e.storage && e.storage.wood) || 0);
@@ -81,7 +84,7 @@ function woodRow(st, v) {
   const dbg = v._t400Dbg || {};
   let lb = 0; const pl = st.deps && st.deps.players; if (pl && v.npcPids) for (const pid of v.npcPids) { const p = pl.get(pid); if (p && p.simJob === 'lumberjack') lb++; }
   let tn = 0, td = null; const T = v._t325Trees; if (T && T.list) for (const t of T.list) { tn += t.n | 0; const dd = Math.hypot(t.cx - (v.ccx || 0), t.cy - (v.ccy || 0)); if (td == null || dd < td) td = dd; }
-  return { w: r3(w), i: I, o: O, r: res, st: stx, sl: dbg.stall | 0, tk: r3(+dbg.took || 0), lj: (e.counts && e.counts.lumberjack) | 0, lb, K: v._t341K == null ? null : v._t341K, tn, td: td == null ? null : r3(td), lw: e.land ? r3(+e.land.wood || 0) : null, ls: e.land ? r3(+e.land.size || 0) : null, lb0: e.land ? r3(+e.land.baseSize || 0) : null, lq: (e.land && e.land.marginalQ != null) ? r3(+e.land.marginalQ) : null, ll: e.land && e.land.liveLand ? 1 : 0, wol: r3(+e._woodOutLast || 0), cnt: cntOf(e.counts) };
+  return { w: r3(w), i: I, o: O, r: res, st: stx, sl: dbg.stall | 0, tk: r3(+dbg.took || 0), lj: (e.counts && e.counts.lumberjack) | 0, lb, K: v._t341K == null ? null : v._t341K, tn, td: td == null ? null : r3(td), lw: e.land ? r3(+e.land.wood || 0) : null, ls: e.land ? r3(+e.land.size || 0) : null, lb0: e.land ? r3(+e.land.baseSize || 0) : null, lq: (e.land && e.land.marginalQ != null) ? r3(+e.land.marginalQ) : null, ll: e.land && e.land.liveLand ? 1 : 0, wol: r3(+e._woodOutLast || 0), cnt: cntOf(e.counts), ...(SW ? swOf(e) : {}) };
 }
 
 function look(st) {
