@@ -11,7 +11,7 @@
 //      + 켬 = 계측 값 `T1753_K_NOW=marg` 와 같은 날 식량 칸(같은 줄) · 시험 마을(20명)은 그 사이 꼴이라 지금 < marg < 만충 · `T1759_K_FOOD_NOW` 와 같이 켜면 marg 가 이김
 //   ⓒ MOD: 합 양수 · 사람 ≥ K → 0 · 합 음수 · 0 → 1(손대지 않음) · 사람 < K → 1 − (N ÷ K)^θ
 //      + 켬 = 계측 값 `T1760_MOD_IN_K=1` 과 30날 뒤 사람 같음
-//   ⓓ 손잡이 부르는 자리 수(주석 밖): `T1769_K_FOOD_MARG` 정의 줄 2(이름 + env) + 쓰임 3 + 내보냄 1 · `T1769_BIRTH_IN_K` 정의 줄 2 + 쓰임 1 + 내보냄 1
+//   ⓓ 손잡이 부르는 자리 수(주석 밖): `T1769_K_FOOD_MARG` 정의 줄 2(이름 + env) + 쓰임 3 + T1783 밭 채움 문 1(★T1783) + 내보냄 1 · `T1769_BIRTH_IN_K` 정의 줄 2 + 쓰임 1 + 내보냄 1
 //   미끼 둘(바꾼 자리 1곳 세기 · 빨강 줄 단언): ① 켬 갈래가 marg 값을 안 덮음 → ⓑ 빨강 ② MOD 가 합 0 인 날에도 깎음 → ⓒ 빨강
 //
 // 실행: node scripts/test-t1769-k-marg.js  ·  미끼: --bait
@@ -111,7 +111,7 @@ if (process.argv.includes('--bait')) {
   ok(R.b, 'ⓑ marg 손 셈 세 꼴 + 켬 = 계측 값 T1753_K_NOW=marg 같은 날 식량 칸', `손 셈 ${JSON.stringify(S.marg && S.marg.mk)} · 지금 ${p(S.now)} · 끔(만충) ${p(S.off)} · 켬 ${p(S.marg)} · 둘 다 ${p(S.both)} · 계측 ${p(S.margM)} · ⓚ ${p(S.k)} · 계측 둘 ${p(S.kM)}`);
   ok(R.c, 'ⓒ MOD 꼴(사람 ≥ K → 0 · 합 ≤ 0 → 1 · 사람 < K → 여유) + 켬 = 계측 값 T1760_MOD_IN_K 30날 뒤 같음', `비 ${JSON.stringify(S.mod && S.mod.mf)} · 켬 ${p(S.mod)} · 계측 ${p(S.modM)}`);
   const N = sites();
-  ok(N.marg === 6 && N.mod === 4, 'ⓓ 손잡이 부르는 자리(주석 밖) — marg 정의 줄 2 + 쓰임 3 + 내보냄 1 · MOD 정의 줄 2 + 쓰임 1 + 내보냄 1', JSON.stringify(N));
+  ok(N.marg === 7 && N.mod === 4, 'ⓓ 손잡이 부르는 자리(주석 밖) — marg 정의 줄 2 + 쓰임 3 + T1783 문 1 + 내보냄 1 · MOD 정의 줄 2 + 쓰임 1 + 내보냄 1', JSON.stringify(N));
 }
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);
