@@ -12,6 +12,7 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const COLS = ['id', 'dd', 'res', 'amt', 'from', 'to', 'dist', 'tr', 'bel', 'S0', 'st0', 'pOwn', 'pOwnEnd', 'rOwnN', 'rOwnAmt', 'rAllN', 'rAllAmt', 'pROwn', 'pRAll', 'sameDayOwn',
     'kind', 'ad', 'pArr', 'stArr', 'pA0', 'pA1', 'pA2', 'inSame', 'inOther', 'nInSame', 'nInOther', 'pSale', 'pAfter', 'nSameDay', 'use30', 'inToday', 'tabLag'];
   if (process.env.T1707_X === '1') COLS.push('toFEd', 'toDebt', 'offD', 'offDS', 'offA', 'offAS', 'ret', 'retAmt', 'retBase', 'retHome', 'credit');
+  if (process.env.T1711_X === '1') COLS.push('fAdj', 'fT', 'fS', 'fWin', 'fWs', 'bel1', 'pf1', 'own1');
   const C = Object.fromEntries(COLS.map((k, i) => [k, i]));
   const car = [], pend = new Map(), meta = {}, P707 = new Map();
   const inflow = new Map();   // 마을|품목 → [[날, 양, 떠난 마을]]
@@ -29,6 +30,25 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
   const h7 = (k, adj) => { const h = H7[k] || (H7[k] = { bins: {}, n: 0 }); const b = Math.round(Math.log10(Math.max(1e-6, adj)) / 0.02); h.bins[b] = (h.bins[b] || 0) + 1; h.n++; };
   const clsOf = (v, r) => { try { if (V1.t1113IsFood(v, r)) return 'food'; } catch (e) { } if (/^(wood|charcoal|straw|firewood)$/.test(r)) return 'fuel'; if (r === 'clothes' || (V1.CLOTH_MATS || {})[r] != null) return 'cloth'; if (/^(tool|bronze_tool|iron_tool)$/.test(r)) return 'tool'; return 'other'; };
   const add7 = (cat, cl, adj, tr) => { h7(cat + '|' + cl, adj); h7(cat + '|모두', adj); if (tr) { h7('T' + cat + '|' + cl, adj); h7('T' + cat + '|모두', adj); } };
+  // ★[T1711] `T1711_X=1`(T1707_X 위에) — 바닥 칸 목표의 이긴 항 · 생존 몫 ÷ 실제 쓴 양 · 보내는 쪽 값 까닭 · 셈 ㉠㉡㉢ 값(목표 · 값 곡선은 `_targetV2` 의 e · maxAdj · sEff 그대로 · 목표만 갈아 끼움)
+  const X11 = process.env.T1711_X === '1', ORN = { gold: 1, silver: 1, gem: 1, pearl: 1, amber: 1, jade: 1, ivory: 1, tigerhide: 1, iron_relic: 1 }, VARF = { fish: 1, meat: 1, fruit: 1, vegetable: 1, mushroom: 1 };
+  const W11 = {};   // 이긴 항 셈: 'T'+갈래|항 → n
+  const w11 = (k) => { W11[k] = (W11[k] || 0) + 1; };
+  const winOf = (v, r, T, ctx, N, cons) => { if (ctx && ctx.CAP_TARGET && ctx.CAP_TARGET[r] !== undefined) return ['자본재', 0];
+    const SU = E.SUBSISTENCE_PER_NPC || {}, subsT = (SU[r] || 0) * N * 30, buf = ORN[r] ? N * 0.08 : 0, flowT = E.subsGuard(r, 'price') ? 0 : (cons[r] || 0) * 30;
+    let dT = 0, bT = 0; try { dT = V1.derivedInputTarget(v, r) || 0; } catch (e) { } try { bT = V1.buildInputTarget(v, r) || 0; } catch (e) { }
+    const m = Math.max(subsT, buf, flowT, dT), t0 = m + bT; let nm = m <= 0 ? (bT > 0 ? '짓기' : '목표 0') : bT > m ? '짓기' : m === subsT ? '생존 몫 × 30' : m === flowT ? '흐름 × 30' : m === dT ? '파생' : '장식 덧';
+    let ws = 0; if (VARF[r] && Math.abs(T.target - N * 0.6) < 1e-9 && N * 0.6 > t0) nm = '다양성 덧'; else if (T.target < t0 - 1e-9) ws = 1; else if (T.target > t0 + 1e-9) nm = '그 밖(겨울 · 물고기 · 열량)';
+    return [nm, ws]; };
+  const foodNeed = (v, N) => ((E.SUBSISTENCE_PER_NPC || {}).food || 0) * N * 30;
+  // 셈 ㉠ 목표: 먹지 않는 생존 몫 품목 = 지난 30날 쓴 양 × 30 · 먹을 것 = 마을 먹을 것 전부(식량 환산)로 모자람을 읽어 품목 값은 기준값 × 그 비 · 그 밖 = 그대로
+  const p11 = (v, r, stor, eat) => { const w = Object.create(v); w.storage = stor; let ctx, T; try { ctx = E._targetCtxV2(w); T = E._targetV2(w, r, ctx); } catch (e) { return [NaN, NaN]; } if (!T || !(T.base > 0)) return [NaN, NaN];
+    const N = Math.max(1, (v.npcs || []).length), SU = (E.SUBSISTENCE_PER_NPC || {})[r] || 0; let isF = false; try { isF = V1.t1113IsFood(v, r); } catch (e) { }
+    const cur = E._priceFromV2(T); let tg = T.target, se = T.sEff;
+    if (isF) { tg = foodNeed(v, N); se = Math.max(0.1, V1.totalFoodEquivalent(w)); }
+    else if (SU > 0 && !(ctx.CAP_TARGET && ctx.CAP_TARGET[r] !== undefined)) { const c = (v._consEMA || {})[r] || 0; tg = c * 30; }
+    const nw = T.base * Math.max(0.01, Math.min(T.maxAdj, tg > 0 ? Math.pow(tg / se, T.e) : 0));
+    return [cur, nw]; };
   const LINK = { food: 3, fuel: 4, cloth: 8, tool: 16, other: 0 };
   const baseOf = (v, r) => { let b = BASE.get(r); if (b == null) { try { b = E._targetV2(v, r, E._targetCtxV2(v)).base || 0; } catch (e) { b = 0; } BASE.set(r, b); } return b; };
   const offerOf = (v, stor, key) => { let o = OFF.get(key); if (o) return o; const w = Object.create(v); w.storage = stor; let ctx; try { ctx = E._targetCtxV2(w); } catch (e) { ctx = undefined; } let all = 0, sur = 0;
@@ -55,6 +75,9 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
       row.__pFd = c.pFrom_at_depart; row.__toObj = to;
       if (X7) { const N = Math.max(1, (to.npcs || []).length); row[C.toFEd] = R6(V1.totalFoodEquivalent(to) / N); try { const fd = V1.foodDebtOf(to); row[C.toDebt] = R6(fd ? fd.mean : 0); } catch (e) { }
         const o = offerOf(to, to.storage, 'd|' + to.name + '|' + d); row[C.offD] = R6(o[0]); row[C.offDS] = R6(o[1]); }
+      if (X11) { const fv = c.from; try { const ctx = E._targetCtxV2(fv), T = E._targetV2(fv, r, ctx); if (T && T.base > 0) { const N = Math.max(1, fv.npcs.length); row[C.fAdj] = R6(E._priceFromV2(T) / T.base); row[C.fT] = R6(T.target); row[C.fS] = R6(T.sEff); const [wn, ws] = winOf(fv, r, T, ctx, N, fv._consEMA || {}); row[C.fWin] = wn; row[C.fWs] = ws; } } catch (e) { }
+        const pb = p11(to, r, to.storage); row[C.bel1] = R6(pb[0] > 0 ? row[C.bel] * pb[1] / pb[0] : NaN); const pf = p11(fv, r, fv.storage); row[C.pf1] = R6(pf[0] > 0 ? (c.pFrom_at_depart || 0) * pf[1] / pf[0] : NaN);
+        let sm = 0; const K = 8; for (let k = 0; k < K; k++) { const st = Object.assign({}, to.storage, { [r]: st0 + amt * (k + 0.5) / K }); sm += p11(to, r, st)[1]; } row[C.own1] = R6(pb[0] > 0 ? row[C.bel] * (sm / K) / pb[0] : NaN); }
       pend.set(c.id, row);
       { const k = to.name + '|' + r; if (!useH.has(k)) useH.set(k, { prev: st0, hist: [] }); } seenRes.add(r);
     }
@@ -95,11 +118,18 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
         const dead = v._fdDeadTot || 0; let hb = 0; if (dead > S.dead0) hb |= 1; S.dead0 = dead; try { const fd = V1.foodDebtOf(v); if (fd && fd.mean > 0) hb |= 2; } catch (e) { }
         if (v._fuelCov !== undefined && v._fuelCov < 1) hb |= 4; if ((v._coldStress || 0) > 0 && Math.min(1, v._clothCov || 0) < 1) hb |= 8; try { if (V1.t1363ToolCrit(v)) hb |= 16; } catch (e) { }
         S.harm[d] = hb; let ctx; try { ctx = E._targetCtxV2(v); } catch (e) { continue; } const cons = v._consEMA || {}, fl = [], EA = S.eat || (S.eat = {}); for (const r in (v._foodEaten || {})) if (v._foodEaten[r] > 0) EA[r] = d;   // 먹음은 끔 판에서 `_consEMA` 에 안 적힌다(`T263_FOOD_CONS` 끔) → 지난 30날에 먹은 품목도 씀
-        for (const r of TR) { let T; try { T = E._targetV2(v, r, ctx); } catch (e) { continue; } if (!T || !(T.base > 0)) continue; const tr = seenRes.has(r); F7.vd = (F7.vd || 0) + 1; if (tr) F7.tvd = (F7.tvd || 0) + 1; if (!(T.sEff <= 0.1 + 1e-9)) continue; F7.fl = (F7.fl || 0) + 1; if (tr) F7.tfl = (F7.tfl || 0) + 1;
-          const adj = E._priceFromV2(T) / T.base, cl = clsOf(v, r); if (!((cons[r] || 0) > 1e-6) && !(EA[r] != null && d - EA[r] < 30)) { add7('a', cl, adj, tr); continue; } fl.push([r, cl, adj, tr]); }
+        const EE = S.ee || (S.ee = {}); if (X11) { for (const r in EE) EE[r] *= 29 / 30; for (const r in (v._foodEaten || {})) EE[r] = (EE[r] || 0) + (v._foodEaten[r] || 0) / 30; }
+        const NN = v.npcs.length, FE = X11 ? Math.max(0.1, V1.totalFoodEquivalent(v)) : 0, FN = X11 ? foodNeed(v, NN) : 0;
+        for (const r of TR) { let T; try { T = E._targetV2(v, r, ctx); } catch (e) { continue; } if (!T || !(T.base > 0)) continue; const tr = seenRes.has(r);
+          if (X11) { const SU = (E.SUBSISTENCE_PER_NPC || {})[r] || 0; let isF = false; try { isF = V1.t1113IsFood(v, r); } catch (e) { }
+            if (SU > 0) { const u30 = ((cons[r] || 0) + (EE[r] || 0)) * 30; const k = 'R|' + r; if (u30 > 1e-9) h7(k, SU * NN * 30 / u30); else h7(k + '|0', 1); }
+            if (tr) { const a0 = E._priceFromV2(T) / T.base; let tg = T.target, se = T.sEff; if (isF) { tg = FN; se = FE; } else if (SU > 0 && !(ctx.CAP_TARGET && ctx.CAP_TARGET[r] !== undefined)) tg = (cons[r] || 0) * 30;
+              const a1 = Math.max(0.01, Math.min(T.maxAdj, tg > 0 ? Math.pow(tg / se, T.e) : 0)); w11('top0|' + (a0 >= 10 ? 1 : 0)); w11('top1|' + (a1 >= 10 ? 1 : 0)); if (a0 >= 10) w11('top01|' + (a1 >= 10 ? 1 : 0)); } }
+          F7.vd = (F7.vd || 0) + 1; if (tr) F7.tvd = (F7.tvd || 0) + 1; if (!(T.sEff <= 0.1 + 1e-9)) continue; F7.fl = (F7.fl || 0) + 1; if (tr) F7.tfl = (F7.tfl || 0) + 1;
+          const adj = E._priceFromV2(T) / T.base, cl = clsOf(v, r); if (!((cons[r] || 0) > 1e-6) && !(EA[r] != null && d - EA[r] < 30)) { add7('a', cl, adj, tr); if (X11 && tr) { const [wn, ws] = winOf(v, r, T, ctx, NN, cons); w11('a|' + cl + '|' + wn); w11('a|모두|' + wn); if (ws) w11('a|모두|ws'); } continue; } fl.push([r, cl, adj, tr, X11 && tr ? winOf(v, r, T, ctx, NN, cons) : null]); }
         if (fl.length) S.fl.push([d, fl]);
         while (S.fl.length && S.fl[0][0] <= d - 30) { const [d0, L] = S.fl.shift(); let any = 0; for (let k = d0 + 1; k <= d0 + 30; k++) any |= (S.harm[k] || 0);
-          for (const [r, cl, adj, tr] of L) { const lk = LINK[cl]; const cat = !lk ? 'u' : (any & lk) ? 'c' : 'b'; add7(cat, cl, adj, tr); if (cat === 'c') for (const [bit, nm] of [[1, '굶어 죽음'], [2, '먹을 것 빚'], [4, '땔감 모자람'], [8, '옷 없이 추움'], [16, '도구 바닥']]) if (any & lk & bit) h7('k|' + nm, adj); if (cat !== 'c' && any) h7('x|' + cat, adj); } } } } }
+          for (const [r, cl, adj, tr, wn] of L) { const lk = LINK[cl]; const cat = !lk ? 'u' : (any & lk) ? 'c' : 'b'; add7(cat, cl, adj, tr); if (wn) { w11(cat + '|' + cl + '|' + wn[0]); w11(cat + '|모두|' + wn[0]); if (wn[1]) w11(cat + '|모두|ws'); } if (cat === 'c') for (const [bit, nm] of [[1, '굶어 죽음'], [2, '먹을 것 빚'], [4, '땔감 모자람'], [8, '옷 없이 추움'], [16, '도구 바닥']]) if (any & lk & bit) h7('k|' + nm, adj); if (cat !== 'c' && any) h7('x|' + cat, adj); } } } } }
     if (d !== last) { last = d;
       for (const [k, u] of useH) { const [vn, r] = k.split('|'); const v = V.find((x) => x.name === vn); if (!v) continue; const st = (v.storage && v.storage[r]) || 0; const prod = (v.dailyProductionBuf && v.dailyProductionBuf[r]) || 0; const use = Math.max(0, u.prev + prod + (dayIn.get(k) || 0) - st); u.hist.push(use); if (u.hist.length > 30) u.hist.shift(); u.prev = st; }
       dayIn.clear();
@@ -116,5 +146,5 @@ if (OUT && /t17-metrics\.js$/.test(process.argv[1] || '')) {
     }
     return r;
   };
-  process.on('exit', () => { try { meta.useS = [...useH].slice(0, 5).map(([k, u]) => [k, u.prev, u.hist.slice(-5)]); for (const row of car) { row[C.nSameDay] = arrN.get(row.__ak) || 0; } meta.pend = pend.size; meta.cols = [...COLS, 'pFd']; const o = DIST ? { meta, car, daily, hist: Object.fromEntries(H) } : { meta, car }; if (X7) { o.h7 = H7; o.f7 = F7; } fs.writeFileSync(OUT, JSON.stringify(o)); } catch (e) { fs.writeFileSync(OUT + '.err', String(e && e.stack || e)); } });
+  process.on('exit', () => { try { meta.useS = [...useH].slice(0, 5).map(([k, u]) => [k, u.prev, u.hist.slice(-5)]); for (const row of car) { row[C.nSameDay] = arrN.get(row.__ak) || 0; } meta.pend = pend.size; meta.cols = [...COLS, 'pFd']; const o = DIST ? { meta, car, daily, hist: Object.fromEntries(H) } : { meta, car }; if (X7) { o.h7 = H7; o.f7 = F7; } if (X11) o.w11 = W11; fs.writeFileSync(OUT, JSON.stringify(o)); } catch (e) { fs.writeFileSync(OUT + '.err', String(e && e.stack || e)); } });
 }
