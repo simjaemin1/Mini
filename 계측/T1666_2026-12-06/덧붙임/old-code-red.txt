@@ -1,0 +1,6 @@
+# 옛 코드 빨강 — 하네스 = af9e95b6d · 제품(server sim public lab) = b4ba97b42 · 시한 600초
+빨강 ○ | test-t1652-leave-now.js | RC=1 · ✓ 0 · ✗ 1 |   ✗ 정본 함수가 선다(`t1652Model` · `t1652Q` · `t1652Arrived`)
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
+# 옛 코드 빨강 — 하네스 = af9e95b6d · 제품(server sim public lab) = 4fd3ccacd · 시한 600초
+빨강 ○ | test-t1652-leave-now.js | RC=1 · ✓ 11 · ✗ 5 |   ✗ ⑤-ⓐ 짐을 든 사람의 첫 득 = 짐을 받는 곳 곳간에 넣고 n 으로 나눈 몫으로 센 MB − MC(손으로 센 값 · 넷 · 짐 > 0)  [{
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
