@@ -13,6 +13,7 @@
 // 사용: node scripts/test-snow-foot.js
 // =============================================================================
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010 에 붙지 않게
 const path = require('path');
 const fs = require('fs');
 const os = require('os');

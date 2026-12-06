@@ -695,6 +695,7 @@ let RUN9 = null;
       zoneGameDay: () => 12, Lots: { isLot: () => false, reconcile: () => {} },
       weatherFor: (p) => ({ t: (p.x | 0) % 10 }), moveMultOf: (p) => 1,
       T1565_FIRE_FUEL: false, _t1565Phi: () => 0,   // ★[T1565] 플레이어 불 땔감 — 몸 줄이 읽는 이름 둘(끔 기본 · 끔이면 `_t1565Phi` 는 안 불린다 = 종전 바이트)
+      _sf: null, _t1686Foot: () => null,   // ★[T1686] 눈 발길 상자 — 게이지 줄이 읽는 이름 둘(끔 = null · 끔이면 `_t1686Foot` 는 안 불린다 = 종전 바이트)
       T1438_DECAY: false, _t1438Roof: () => 1,   // ★[T1438] 몸 줄 지붕 몫(존 한 자리 · 끔 기본 — 끔이면 칸이 안 선다 · 켠 판은 `test-t1438-decay`)
       _followPayload: (p) => {                       // ★벗의 **x·y** 만 읽는다 — 일곱 단계 중 누구도 안 쓰는 칸(표 그대로)
         const f = p._follow; if (!f) return null; const t = onlineById.get(f.id); if (!t) return null;
