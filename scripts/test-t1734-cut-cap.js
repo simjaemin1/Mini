@@ -15,7 +15,7 @@ const path = require('path'), fs = require('fs'), os = require('os'), cp = requi
 const ROOT = path.join(__dirname, '..'), SIM = path.join(ROOT, 'sim', 'economy-sim.js');
 
 const BAITS = {
-  ga: ["T1734_CUT_CAP ? t1710ForestDay(v) : null);", "true ? t1710ForestDay(v) : null);"],
+  ga: ["stand, T1734_CUT_CAP ? ((T1746_SAPLING_VALUE", "stand, true ? ((T1746_SAPLING_VALUE"],   // ★[T1746] 부르는 줄이 T1746 문을 품게 됨 — 같은 문(T1734 켬/끔)의 새 글자
   na: ["const cut = Math.min(want, dayCap != null ?", "const cut = Math.min(want, false ?"],
   da: ["Math.min(_st, Math.max(0, dayCap))", "Math.max(0, dayCap)"],
 };

@@ -16904,6 +16904,22 @@ function t1665Regrow(v, N0) {
 //   `t1672Cut` 이 큰 나무(무리 장부의 다 자란 그루 = S0 − 그루터기 − 어린나무)를 먼저 베고, 큰 나무가 없을 때만 어린나무를 벤다.
 //   다른 줄(하루 몫 `per` · 벰 상한 · 값)은 안 건드린다 — 품으로는 가까운 어린나무가 싸다(T1739) · 이 팔은 숲 몫이 어디 서나 보는 재료다.
 const T1741_CUT_MATURE = (typeof process !== 'undefined' && process.env && process.env.T1741_CUT_MATURE === '1');
+// ★★[T1746 2026-12-07 · S1 T1744 회부 · PM 카드] **어린나무는 값으로 고른다** — 손잡이 `T1746_SAPLING_VALUE`(끔 기본 · `'1'` 만 켬 ·
+//   `T1734_CUT_CAP` + `T1741_CUT_MATURE` 둘 다 켬일 때만 읽는다 · 끔 = 아래 함수를 안 부름 = 종전 바이트).
+//   켬: 그날 벰 상한(T1734 숲 하루 양)에 하나 더 — 다 자란 그루 전부 + 어린나무는 **그 몫을 곳간에 더한 뒤의 나무 값 ÷ 바탕이 R\* 로 내려올 때까지만**.
+//   R\* = 다 자란 그루 kg ÷ 어린나무 kg(장부 상수 `t1617Trees().Em` ÷ `t1672SapKg()` · 새 수 0) — 어린나무 1 kg 을 오늘 베면 다 자랐을 R\* kg 을 잃으니
+//   "오늘 값 × 지금 kg ≥ 바탕 값 × 다 자란 kg" 인 만큼만 벤다. 값은 값 몫이 읽는 그 곡선(`world.t1650PriceFn` · v2 가 `base` 를 같이 준다) · 곳간에 드는 몫은 세금 뺀 몫.
+//   양이 이어진다(문 0/1 아님): 값 비가 R\* 를 넘는 만큼의 곳간 차가 곧 벨 수 있는 어린나무 양. 곡선이 없으면(값 손잡이 끔) 상한 없음(null → 아래 min 이 안 묶음).
+const T1746_SAPLING_VALUE = (typeof process !== 'undefined' && process.env && process.env.T1746_SAPLING_VALUE === '1');
+function t1746SapCap(v, day, store) {
+  const L = t1672Advance(v, day), T = t1617Trees(), Es = t1672SapKg();
+  const PF = v._world && typeof v._world.t1650PriceFn === 'function' ? v._world.t1650PriceFn(v, 'wood') : null;
+  if (!L || !(Es > 0) || !PF || !(PF.base > 0)) return Infinity;
+  const R = T.Em / Es, keep = Math.max(1e-9, 1 - TAX_RATE), S = Math.max(0, store || 0);
+  const matU = Math.max(0, L.S0 - L.stump - L.sap) * T.Em / T.U, sapU = Math.max(0, L.sap) * Es / T.U;
+  const sR = t1650Target(PF.at, R * PF.base, Math.max(PF.hi || 0, S + (matU + sapU) * keep));   // 값 비가 R* 인 곳간(그 위로는 값 비 < R*)
+  return matU + Math.min(sapU, Math.max(0, (sR - S) / keep - matU));
+}
 const T1672 = { SAP_R: 0.45 };   // chunk.js 어린나무 반경 배수(`entity.r *= 0.45` — 그 파일이 내보내지 않는 글자 · 하네스가 원본 글자와 같은지 본다)
 let _t1672C;
 function _t1672Chunk() { if (_t1672C === undefined) { try { _t1672C = require('../server/chunk'); if (!(_t1672C && _t1672C.REGROW && typeof _t1672C.regrowStageOf === 'function')) _t1672C = null; } catch (e) { _t1672C = null; } } return _t1672C; }
@@ -17096,7 +17112,7 @@ function t1650Plan(v, day) {
     const p = PF.at(Sstar) || 1; v._t1665Clamp = p >= 200 ? 1 : (p <= 0.05 || Sstar >= PF.hi) ? -1 : 0;   // 계측 — 값이 천장(1) · 바닥(−1)에 붙은 날
     if (v._t1665Clamp > 0) v._t1665CapN = (v._t1665CapN || 0) + 1; else if (v._t1665Clamp < 0) v._t1665FloorN = (v._t1665FloorN || 0) + 1;
   }
-  const L = t1650Labor(R.need, Sstar, store, R.days, per, free, stand, T1734_CUT_CAP ? t1710ForestDay(v) : null);   // ★[T1734] 켬 = 그날 벰 상한이 연료 칸과 같은 숲 하루 양을 읽는다(null = 종전 stand ÷ D)
+  const L = t1650Labor(R.need, Sstar, store, R.days, per, free, stand, T1734_CUT_CAP ? ((T1746_SAPLING_VALUE && T1741_CUT_MATURE) ? Math.min(t1710ForestDay(v), t1746SapCap(v, day, store)) : t1710ForestDay(v)) : null);   // ★[T1746] 켬 = 그 상한에 "다 자란 그루 + 값이 R* 로 내려올 때까지의 어린나무"를 더 건다(끔 = 종전) · 켬 = 그날 벰 상한이 연료 칸과 같은 숲 하루 양을 읽는다(null = 종전 stand ÷ D)
   v._t1642L = L; v._t1642Per = per; v._t1642Rest = free > 0 ? 1 - L / free : 1; v._t1642NeedLast = R; v._t1650S = Sstar; v._t1650Alt = alt; v._t1650Stand = stand;
   return L;
 }
@@ -22551,7 +22567,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
-  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE,   // ★[T1672] 종 시계 × k 무리 장부
+  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE, T1746_SAPLING_VALUE, t1746SapCap,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
@@ -23676,7 +23692,7 @@ function _priceNowV2(v, r) {
 //   hi = 값이 바닥(PRICE_ADJ_MIN)에 닿는 곳간(그 위로 값이 안 내린다 — 3구간 경계 sHi 와 같은 식). v1 `t1650Plan` 이 `world.t1650PriceFn` 으로 읽는다(손잡이 `T1650_WOOD_VALUE` 켬만 붙는다).
 function t1650PriceFn(v, r) {
   const T = _targetV2(v, r, _targetCtxV2(v));
-  return { at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
+  return { base: T.base, at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
 }
 function computeShadowPrices(v) {
   if(T1188_ORE_SPLIT)v1.migrateOre(v);

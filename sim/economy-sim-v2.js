@@ -999,7 +999,7 @@ function _priceNowV2(v, r) {
 //   hi = 값이 바닥(PRICE_ADJ_MIN)에 닿는 곳간(그 위로 값이 안 내린다 — 3구간 경계 sHi 와 같은 식). v1 `t1650Plan` 이 `world.t1650PriceFn` 으로 읽는다(손잡이 `T1650_WOOD_VALUE` 켬만 붙는다).
 function t1650PriceFn(v, r) {
   const T = _targetV2(v, r, _targetCtxV2(v));
-  return { at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
+  return { base: T.base, at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
 }
 function computeShadowPrices(v) {
   if(T1188_ORE_SPLIT)v1.migrateOre(v);
