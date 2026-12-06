@@ -14971,8 +14971,9 @@ function _t1748k(k) { return T1748_LAG > 0 ? Math.pow(k, 1 / T1748_LAG) : 0; }
 let _t1748Last = null;
 // ★[T1753 · 계측 전용 · 켬 후보 아님] `T1753_K_NOW=1` — prodK 의 자리 몫(`_cf`)과 fuelK 의 나무꾼 수만 "지금 그 일을 하는 사람"(`v.counts`)으로 읽는다
 //   (곳간 항 · 나눗수 · 들여옴은 안 건드림 — `T1149_WINTER=k` 와 다름). `=shadow` = 종전 그대로 돌고 지금 사람으로 셈한 날값만 모듈 칸 `_t1753Last` 에(세계 밖).
+//   `=food`(★[T1756]) = prodK 의 자리 몫(`_cf`)만 지금 사람 · 땔감 칸은 종전(만충).
 //   미설정 = 종전 글자 그대로(종전 바이트).
-const T1753_K_NOW = (typeof process !== 'undefined' && process.env) ? (process.env.T1753_K_NOW === '1' ? 1 : process.env.T1753_K_NOW === 'shadow' ? 2 : 0) : 0;
+const T1753_K_NOW = (typeof process !== 'undefined' && process.env) ? (process.env.T1753_K_NOW === '1' ? 1 : process.env.T1753_K_NOW === 'shadow' ? 2 : process.env.T1753_K_NOW === 'food' ? 3 : 0) : 0;
 let _t1753Last = null;
 function _t931SeasonSlot(v, raw) {
   let base = raw;
@@ -19807,7 +19808,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
                    + (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0)
                    + _forCap * _foodShare;
     return _capFlow; };
-    const _cf = T1149.k ? (v.counts || {}) : T1753_K_NOW === 1 ? (v.counts || {}) : jobCapacity(v);   // ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
+    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3) ? (v.counts || {}) : jobCapacity(v);   // ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
     const _capFlow = _capOf(_cf);
     if (T1753_K_NOW === 2) _t1753Last = { v, prodNow: (_capOf(v.counts || {}) + dailyImport) / DAILY_FOOD_CONSUMPTION, fuelNow: null };   // ★[T1753 그림자] 지금 사람으로 셈한 prodK 날값(곳간 · 밭 용량 항 없이 — 이 판틀은 그 손잡이 끔)
     _prodKraw = (_capFlow + dailyImport) / DAILY_FOOD_CONSUMPTION;
