@@ -2,9 +2,9 @@
 // @regress
 // @bait 2   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
-// === scripts/test-t1842-craft-wear.js — T1842: 재봉사 수 식(`tailorTarget` → `craftLaborTarget`)의 닳는 몫 = 실제 닳는 줄의 값(`T1842_CRAFT_WEAR` · 끔 기본) ===
+// === scripts/test-t1842-craft-wear.js — T1842: 재봉사 수 식(`tailorTarget` → `craftLaborTarget`)의 닳는 몫 = 실제 닳는 줄의 값(`T1842_CRAFT_WEAR` · T1868 켬 기본 · '0' 만 끔) ===
 //   실제 옷 닳음(sim/economy-sim.js tickVillage `_wear`) = `clothWearDay(v, N)` = N × CLOTH_WEAR_PC × (1 + 2 × 추위) — 켬이면 재봉사 수 식의 마모 몫이 같은 함수.
-//   ① 끔 = 종전 바이트 — 없음 · '0' · 'yes' 에서 재봉사 · 갑옷장이 목표 격자와 작은 세계 120날(옷 곳간 · 직업 셈)이 손잡이 첫 커밋 앞 글자와 같다
+//   ① 끔 = 종전 바이트 — '0' 에서(T1868 켬 기본 뒤 끔은 '0' 만 · 없음 · 'yes' 는 켬 = '1' 과 같은 격자) 재봉사 · 갑옷장이 목표 격자와 작은 세계 120날(옷 곳간 · 직업 셈)이 손잡이 첫 커밋 앞 글자와 같다
 //   ② 곳간 = 목표의 10 배: 켬 = 닳는 것만(손 셈 round(N × 율 ÷ 0.5)) · 끔 = 곳간 비례(손 셈 round(곳간 × 율 ÷ 0.5))
 //   ③ 곳간 < 목표: 켬 · 끔 둘 다 손 셈과 같고 차이 ≤ round((목표 − 곳간) × 율 ÷ 0.5) + 1
 //   ④ 옷감 없는 마을 = 0(켬 · 끔) · ⑤ 켬 작은 세계 120날이 돈다(재봉사 ≤ 끔)
@@ -63,7 +63,7 @@ try {
   ok(o.grid.length === 360 && o.world.snap.length === 72, `앞 글자 판: 격자 ${o.grid.length}점 · 작은 세계(시드 11 · 6마을) 120날 표본 ${o.world.snap.length}줄`);
   const oldG = JSON.stringify([o.grid, o.arm]), oldW = JSON.stringify(o.world.snap);
   let offW = null;
-  for (const [lab, env, w] of [['없음', {}, true], ["'0'", { T1842_CRAFT_WEAR: '0' }, false], ["'yes'", { T1842_CRAFT_WEAR: 'yes' }, false]]) {
+  for (const [lab, env, w] of [["'0'", { T1842_CRAFT_WEAR: '0' }, true]]) {   // ★[T1868] 켬 기본 — 끔은 '0' 만
     const n = run(CHILD(null, null, w), env);
     ok(!n.on && JSON.stringify([n.grid, n.arm]) === oldG && (!w || JSON.stringify(n.world.snap) === oldW), `${lab} = 앞 글자와 같음(재봉사 · 갑옷장이 목표 격자${w ? ' · 세계 120날 옷 곳간 · 직업 셈' : ''})`);
     if (w) offW = n.world;
@@ -73,6 +73,10 @@ try {
   ok(c2off.n > 0 && c2off.offBad === 0, `끔: 곳간 비례 손 셈 round(곳간 × 율 ÷ 0.5)와 같음(${c2off.n}점 · 어긋남 ${c2off.offBad})`);
   const on = run(CHILD(null, null, true), { T1842_CRAFT_WEAR: '1' });
   ok(on.on, "'1' = 켬");
+  for (const [lab, env] of [['없음', {}], ["'yes'", { T1842_CRAFT_WEAR: 'yes' }]]) {   // ★[T1868] 켬 기본 — 없음 · '0' 아닌 값 = '1' 과 같은 격자 · 세계
+    const n = run(CHILD(null, null, true), env);
+    ok(n.on && JSON.stringify([n.grid, n.arm]) === JSON.stringify([on.grid, on.arm]) && JSON.stringify(n.world.snap) === JSON.stringify(on.world.snap), `${lab} = 켬('1' 과 같은 격자 · 세계 120날)`);
+  }
   const c2 = check2(on);
   ok(c2.n > 0 && c2.onBad === 0, `켬: 닳는 것만 손 셈 round(N × 율 ÷ 0.5)와 같음(${c2.n}점 · 어긋남 ${c2.onBad})`);
   { const g = (x, N, c, r) => x.grid.find((q) => q[0] === N && q[1] === c && q[2] === r && q[3] === 'hemp')[4];
