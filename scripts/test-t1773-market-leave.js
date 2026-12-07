@@ -119,6 +119,7 @@ function t1806(st, M, D) {
   let a0 = null, s0 = null, t0 = Date.now(), dPrev = st.world.day | 0, dayAt = 0;
   const iv = setInterval(() => {
     const s = D.stat(), p = T6 ? T6.stat() : { pend: 0, held: 0 };
+    if (process.env.T1806_DBG && Date.now() - (t1806.dbgAt || 0) > 5000) { t1806.dbgAt = Date.now(); fs.writeFileSync(OUT + '.dbg', J({ day: st.world.day | 0, armed, set: s.set, s0, arr: s.arr, held: p.held, pend: p.pend, atom: p.atom, force: FORCE.on, saves: n, last: last && { set: last.set, rows: last.rows, at: last.at } })); }   // [T1837] 미끼 B3 끊을 때 진단
     if ((st.world.day | 0) !== dPrev) { dPrev = st.world.day | 0; dayAt = Date.now(); }
     const early = dayAt > 0 && (process.env.T1806_NOEARLY === '1' || Date.now() - dayAt < 0.35 * (st.dayMs || 60000));   // [T1827] T1806_NOEARLY=1 = 날 머리 35 % 제한 없이(켬 T1827_SNAP_BOUNDARY 로 자정을 넘겨 다시 떠도 되는지)   // 다시 뜨는 동안 econ 자정을 넘지 않게(넘으면 T1517 복원이 판을 거절 — 끔도 같음 · 보고 회부)
     if (a0 == null) { a0 = s.arr; s0 = s.set; }

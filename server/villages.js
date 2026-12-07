@@ -26082,7 +26082,7 @@ const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] }
 //   꺼진 동안(또는 econ 날이 바뀐 뒤 그 마감 원자 저장 전에 끊겨) 벽시계 날이 하나라도 넘으면 세계 날이 D + k 로 먼저 뛰어 스냅 날 D 와 어긋나
 //   `WAR_SNAP: inconsistent world boundary`(war-snapshot-host.js 거절)로 부팅이 멈춘다 — 디스크는 어긋나지 않았다(스냅 · 마을 행 · 메타가 다 D).
 //   켬 = 스냅이 있을 때만 그 뜀을 들고 있다가 스냅 복원 직후 같은 식으로 뛴다(거절 검사 · 저장 길 무변 · 스냅 없는 부팅 · 끔 = 종전 바이트).
-const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY === '1';
+const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';   // ★[T1837 · PM 결정 족보 1211 · 사이 줄 표 깨끗 · ㉤ ㉥] 켬 기본(`'0'` 만 끔)
 let _t1827Jump = null;
 function _t1827JumpNow(W, nd, R) {
   W.day = nd;

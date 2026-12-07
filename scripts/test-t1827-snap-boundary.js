@@ -15,7 +15,9 @@
 //   ㉣ 정말 어긋난 세계(스냅은 날 D 인데 마을 행 · 메타 앵커를 손으로 D + 1 로) → 켬에서도 거절(검사가 살아 있다)
 //   미끼(훅이 villages.js 글자 한 자리만 바꿔 싣는다): B1 켬인데 날 뜀을 미루지 않음 ⇒ ㉠ 켬 빨강
 //
-// 실행: node scripts/test-t1827-snap-boundary.js   (존 열몇 번 · 15 ~ 25분)
+//   [T1837] ㉤ 평시 디스크 · k 1 · 5 — 그 자리 날 뜀 ↔ 부팅 끝으로 미룬 날 뜀(하네스 글자 · 제품 env 0) · 부팅 끝 원자 저장 DB 가 같다(벽시계 도장 빼고) · 미끼 B2(사이 줄이 날을 읽어 금고를 바꿈) 빨강
+//   [T1837] ㉥ 원자 모드 · 날 머리에서 끊고 꺼 둠 k 0 · 1 · 5 → 켬으로 뜬 뒤 3날: 오류 0 · 원자 모드 풀림 · 교전 0 · 닿을 캐러밴 다 닿음 · 사람 · 굶어 죽음 = k 0
+// 실행: node scripts/test-t1827-snap-boundary.js   (존 스무 번쯤 · 35 ~ 45분 · `T1827_PICK=a-on,e1,e1-bait,e5,f` 로 고름)
 'use strict';
 const path = require('path'), fs = require('fs'), os = require('os'), http = require('http');
 const { spawn } = require('child_process');
@@ -25,11 +27,15 @@ const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓'
 const J = (o) => JSON.stringify(o);
 const BAITS = [['B1 켬인데 날 뜀을 미루지 않음', 'if (R.jump > 0 && T1827_SNAP_BOUNDARY && _warSnapPending) {', 'if (false) {']];
 const DAY = 60000;
+//   ㉤ 하네스 글자(제품 env 0): CAP = 부팅 끝 원자 저장 한 번 · DEFER = 스냅 없이도 날 뜀을 부팅 끝으로 · B2 = 사이 줄 하나가 세계 날을 읽어 금고를 바꾼다(미끼)
+const CAP = ['    state.ready = true;', '    if (global.__t1837Cap) global.__t1837Cap({ st: state, R: _t728Stat.restored, save: () => { _warSnapAtomicSave(); try { require(\'./bandits\').t1544Save(); } catch (e) {} } });\n    state.ready = true;'];
+const DEFER = ['if (R.jump > 0 && T1827_SNAP_BOUNDARY && _warSnapPending) {', 'if (R.jump > 0) {'];
+const B2 = ['if (T822_BODY_SEED) _t833Boot();', 'if (T822_BODY_SEED) _t833Boot(); for (const v of state.villages) if (v.econ && v.econ.treasury) v.econ.treasury._cash = (+v.econ.treasury._cash || 0) + (state.world.day | 0);'];
 
 console.log('\n=== T1827 원자 모드 스냅 · 날 넘김 — 다시 떠도 마지막 원자 저장 순간(`T1827_SNAP_BOUNDARY`) ===');
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
-ok(V.includes("const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY === '1';"), "손잡이 `'1'` 만 켬 · 끔 기본");
+ok(V.includes("const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';"), "손잡이 `'0'` 만 끔 · 켬 기본(T1837)");
 ok(V.includes(BAITS[0][1]) && V.includes('else if (R.jump > 0) _t1827JumpNow(W, nd, R);') && /function _t1827JumpNow\(W, nd, R\) \{\n  W\.day = nd;\n/.test(V),
   '끔 = 종전 날 뜀 그대로(같은 몸통 `_t1827JumpNow`) · 켬도 스냅 없는 부팅은 그 자리');
 ok(V.includes("Graph.fail('inconsistent world boundary')") || fs.readFileSync(path.join(ROOT, 'server', 'war-snapshot-host.js'), 'utf8').includes("Graph.fail('inconsistent world boundary')"), '거절 검사(스냅 날 ≠ 세계 날)는 그대로');
@@ -42,9 +48,11 @@ const fs = require('fs'), Module = require('module');
 const OUT = process.env.T1827_OUT, SCN = process.env.T1827_SCN || '', BAIT = process.env.T1827_BAIT || '', FORCE = process.env.T1827_FORCE === '1';
 if (!OUT || !/zone\\.js$/.test(String(process.argv[1] || ''))) return;
 const w = (o) => fs.writeFileSync(OUT, JSON.stringify(o));
-if (BAIT) { const B = JSON.parse(BAIT); const prev = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) {
+if (BAIT) { const B0 = JSON.parse(BAIT), BL = Array.isArray(B0[0]) ? B0 : [B0]; const prev = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) {
   if (!/[\\\\/]server[\\\\/]villages\\.js$/.test(f)) return prev(m, f);
-  let s = fs.readFileSync(f, 'utf8'); const n = s.split(B[0]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n }); process.exit(3); } s = s.replace(B[0], B[1]); return m._compile(s, f); }; }
+  let s = fs.readFileSync(f, 'utf8'); for (const B of BL) { const n = s.split(B[0]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n + ' ' + B[0] }); process.exit(3); } s = s.replace(B[0], B[1]); } return m._compile(s, f); }; }
+//   ㉤ cap — 부팅 끝(state.ready 바로 앞 · 첫 틱 전)에 원자 저장 한 번을 DB 에 쓰고 끝(하네스 글자 덧붙임 · 제품 env 0)
+if (SCN === 'cap') global.__t1837Cap = (C) => { let err = null; try { C.save(); } catch (e) { err = e.message; } const R = C.R || {}; w({ phase: 'cap', err, day: C.st.world.day | 0, jump: R.jump | 0, due: R.due | 0, t1827: R.t1827 || null, meta: R.meta }); process.kill(process.pid, 'SIGKILL'); };
 let V = null, B = null, forced = false, done = false;
 const find = (re) => { for (const k of Object.keys(require.cache)) if (re.test(k)) return require.cache[k].exports; return null; };
 const sum = (o) => { let s = 0; for (const k of Object.keys(o || {})) { const x = o[k]; if (typeof x === 'number' && Number.isFinite(x)) s += x; } return s; };
@@ -58,11 +66,32 @@ const t = setInterval(() => {
   if (FORCE && B && !forced) { const f = B.t1544NeedsCheckpoint; B.t1544NeedsCheckpoint = () => true || f(); forced = true; }
   if (!V || !V.__t1551) return; const st = V.__t1551.st();
   if (SCN === 'day') { if (st.world) w({ day: st.world.day | 0 }); return; }
+  if (SCN === 'run3') { if (!st.ready || !st.world) return; done = true; clearInterval(t); return run3(st); }
   if (SCN === 'read') { const R = V.t728Stat && V.t728Stat().restored; if (!st.world || !st.villages || !st.ready || !R) return;
     done = true; clearInterval(t); w(Object.assign({ phase: 'read', meta: R.meta, jump: R.jump | 0, t1827: R.t1827 || null }, now(st))); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50); return; }
   if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta) return;
   done = true; clearInterval(t); go(st);
 }, 20);
+//   ㉥ run3 — 다시 뜬 뒤 econ 3날 더: 날 뜀 때 닿을 날이 지난 캐러밴이 닿나 · 원자 모드가 마감 저장으로 풀리나 · 사람 · 굶어 죽음
+function run3(st) {
+  const R = (V.t728Stat && V.t728Stat().restored) || {}, d0 = st.world.day | 0;
+  const isDue = (c) => (c.state === 'outbound' && d0 >= c.arriveDay) || (c.state === 'inbound' && d0 >= c.returnArriveDay);
+  const due = (st.world.caravans || []).filter(isDue).map((c) => ({ id: c.id, s: c.state }));
+  const pop = () => st.world.villages.reduce((a, v) => a + (v.npcs || []).length, 0), fd = () => st.world.villages.reduce((a, v) => a + (v._fdDeadTot || 0), 0);
+  const p0 = pop(), f0 = fd(), atom0 = V.__t1806 ? V.__t1806.stat().atom : null; let atomOffDay = null, nSave = 0, atomSaves = 0;
+  const nV = st.villages.filter((v) => v.econ && Number.isFinite(v.dbId)).length, real = st.db.saveVillagesAndMeta.bind(st.db);
+  st.db.saveVillagesAndMeta = function () { nSave++; if (arguments[0].length >= nV) atomSaves++; return real.apply(this, arguments); };
+  const iv = setInterval(() => {
+    const a = V.__t1806 ? V.__t1806.stat().atom : null; if (a === false && atomOffDay == null) atomOffDay = st.world.day | 0;
+    if ((st.world.day | 0) < d0 + 3 || st.tickJobs) return;
+    clearInterval(iv);
+    const left = due.filter((x) => { const c = (st.world.caravans || []).find((y) => y.id === x.id); return c && c.state === x.s; });
+    w({ phase: 'run3', d0, d1: st.world.day | 0, jump: R.jump | 0, rdue: R.due | 0, t1827: R.t1827 || null, due: due.length, dueLeft: left.length, atom0, atomOffDay, atomEnd: V.__t1806 ? V.__t1806.stat().atom : null,
+      saves: nSave, atomSaves, wars: st.war && st.war.WARS ? st.war.WARS.length : null, warBodies: st.warBodies ? st.warBodies.size : null, bandNeed: B && B.t1544NeedsCheckpoint ? !!B.t1544NeedsCheckpoint() : null,
+      p0, p1: pop(), f0, f1: fd() });
+    setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
+  }, 20);
+}
 function go(st) {
   const real = st.db.saveVillagesAndMeta.bind(st.db); let last = null, dPrev = st.world.day | 0, dayAt = 0, nSave = 0;
   const nV = st.villages.filter((v) => v.econ && Number.isFinite(v.dbId)).length;
@@ -122,7 +151,7 @@ const sameB = (a, b) => J(a) === J(b);
   const show = (r) => r && r.A ? J({ want: r.A.want && r.A.want.day, cutDay: r.A.dayNow, saves: r.A.saves, rows: r.A.rows, atom: r.A.atom, rday: r.R && r.R.day, jump: r.R && r.R.jump, t1827: r.R && r.R.t1827,
     refused: r.refused, snapErr: r.snapErr, vOk: r.R ? sameV(r.A.want.v, r.R.v) : null, cOk: r.R ? sameC(r.A.want.c, r.R.c) : null, bOk: r.R ? sameB(r.A.want.b, r.R.b) : null }) : J(r && r.A);
   const same = (r) => !!(r.A && r.R) && r.R.meta === true && sameV(r.A.want.v, r.R.v) && sameC(r.A.want.c, r.R.c) && sameB(r.A.want.b, r.R.b);
-  const ON = { T1827_SNAP_BOUNDARY: '1' }, OFF = { T1827_SNAP_BOUNDARY: '' }, F = { T1827_FORCE: '1' };
+  const ON = { T1827_SNAP_BOUNDARY: '1' }, OFF = { T1827_SNAP_BOUNDARY: '0' }, F = { T1827_FORCE: '1' };
   const pastMidnight = (A) => Math.max(0, (A.left || 0)) + 5000;
 
   console.log('\n② ㉠ 원자 모드 · econ 날이 바뀐 직후(그 마감 원자 저장 전) SIGKILL');
@@ -156,6 +185,55 @@ const sameB = (a, b) => J(a) === J(b);
   console.log('\n⑥ 미끼(훅이 villages.js 글자 한 자리만 바꿔 싣는다)');
   const e1 = await run('e-bait', 'win', Object.assign({}, F, ON), Object.assign({}, F, ON, { T1827_BAIT: J([BAITS[0][1], BAITS[0][2]]) }));
   ok(!same(e1) && e1.refused, '미끼 B1 ' + BAITS[0][0] + ' ⇒ ㉠ 켬 빨강(거절 · 바꾼 자리 villages.js `_t728Restore` 날 뜀 한 곳)', show(e1));
+
+  //   ㉤ ㉥ — T1837(켬 기본 판정 · 날 뜀을 미룬 동안 부팅 줄이 보는 날)
+  const pick = (tag) => !process.env.T1827_PICK || process.env.T1827_PICK.split(',').includes(tag);
+  const dumpDb = (db) => { const D = require(path.join(ROOT, 'node_modules', 'better-sqlite3')); const h = new D(db, { readonly: true }); const o = {};
+    for (const { name } of h.prepare("select name from sqlite_master where type='table'").all()) o[name] = h.prepare('select * from "' + name + '"').all(); h.close(); return o; };
+  //   벽시계 도장(두 팔이 몇 ms 차로 떴다 — 둘 다 1e12 넘는 수 · T1340 지금 기준 상대 시각 `$t` · T1698 벽시계 밀린 알갱이 `act.bk`)은 따로 센다(날과 무관 · 같은 순간에 띄워도 ms 가 다르다)
+  const dpath = (a, b, p, out) => { if (out.length > 5000) return; if (typeof a === 'string' && typeof b === 'string' && /^[\[{]/.test(a)) { try { return dpath(JSON.parse(a), JSON.parse(b), p, out); } catch (e) {} }
+    if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) dpath(a[k], b[k], p + '.' + k, out); return; }
+    if (J(a) !== J(b)) out.push(p + ' ' + String(J(a)).slice(0, 40) + ' ≠ ' + String(J(b)).slice(0, 40)); };
+  const diffDb = (A, B) => { const out = [], raw = []; for (const t of new Set(Object.keys(A).concat(Object.keys(B)))) { if (J(A[t]) === J(B[t])) continue; dpath(A[t], B[t], t, raw); }
+    let clock = 0; for (const d of raw) { const m = / (-?[0-9.e+]+) ≠ (-?[0-9.e+]+)$/.exec(d); if ((m && +m[1] > 1e12 && +m[2] > 1e12) || /\.\$t |\.act\.bk /.test(d)) clock++; else out.push(d); } out.clock = clock; return out; };
+  //   두 팔을 **같은 순간에** 띄운다(같은 벽시계 날 = 같은 k · 디스크 사본 하나씩)
+  const capArms = async (tag, src, arms) => {
+    const rs = await Promise.all(arms.map(async (arm, i) => { const db = copy(tag + '-' + arm.n, src), port = BASE + 40 + 2 * (k++), out = path.join(TMP, tag + '-' + arm.n + '.cap.json');
+      const z = await up(db, port, Object.assign({ T1827_OUT: out, T1827_SCN: 'cap', T1827_BAIT: J(arm.p) }, arm.env || {}), 400000);
+      await until(async () => (readJ(out) ? 1 : null), 380000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x; return { n: arm.n, C: readJ(out), D: dumpDb(db) }; }));
+    return rs; };
+  const metaHasSnap = (() => { try { return dumpDb(S).world_meta.some((r) => String(r.data).includes('"t1517WarSnap"')); } catch (e) { return null; } })();
+  for (const kk of [1, 5]) {
+    if (!pick('e' + kk) && !pick('e' + kk + '-bait')) continue;
+    console.log(`\n⑦ ㉤ 평시 디스크(스냅 ${metaHasSnap ? '있음 ⚠' : '없음'}) · k ≈ ${kk} — 그 자리 날 뜀 ↔ 부팅 끝으로 미룬 날 뜀(하네스 글자) · 부팅 직후 저장에 실리는 것 전부`);
+    const g0 = readJ(path.join(TMP, 'day.json')); const sAt = fs.statSync(S).mtimeMs; const wantAt = sAt + kk * DAY + 3000; if (Date.now() < wantAt) await sleep(wantAt - Date.now());
+    const arms = [{ n: 'here', p: [CAP] }, { n: 'defer', p: [CAP, DEFER] }];
+    if (pick('e' + kk + '-bait')) arms.push({ n: 'here-b2', p: [CAP, B2] }, { n: 'defer-b2', p: [CAP, DEFER, B2] });
+    const r = await capArms('e' + kk, S, arms), by = Object.fromEntries(r.map((x) => [x.n, x]));
+    const d = diffDb(by.here.D, by.defer.D);
+    ok(!!(by.here.C && by.defer.C) && !by.here.C.err && !by.defer.C.err && by.here.C.jump >= 1 && by.here.C.jump === by.defer.C.jump && by.here.C.day === by.defer.C.day && d.length === 0,
+      `★★k ${kk} — 날 뜀 ${by.here.C && by.here.C.jump} · 두 팔 DB(마을 행 전부 · 메타 · 캐러밴 · 도적 · 그 밖 표 전부) 같음(벽시계 도장 ${d.clock}칸 뺌)`, J({ here: by.here.C, defer: by.defer.C, diff: d.slice(0, 6), g0: g0 && g0.day }));
+    if (by['here-b2']) { const d2 = diffDb(by['here-b2'].D, by['defer-b2'].D);
+      ok(d2.length > 0, '미끼 B2 사이 줄 하나가 세계 날을 읽어 금고를 바꿈 ⇒ ㉤ 빨강(바꾼 자리 villages.js 부팅 `_t833Boot` 줄 뒤)', J({ diff: d2.slice(0, 3), n: d2.length })); }
+  }
+  if (pick('f')) {
+    console.log('\n⑧ ㉥ 원자 모드 · 날 머리에서 끊고 꺼 둠(k = 0 · 1 · 5) → 켬으로 뜬 뒤 econ 3날 더');
+    const fdb = path.join(TMP, 'f-act.db'); copy('f-act', S); const out = path.join(TMP, 'f.act.json');
+    let z = await up(fdb, BASE + 30, Object.assign({ T1827_OUT: out, T1827_SCN: 'cross' }, F, ON), 700000); await until(async () => (readJ(out) ? 1 : null), 680000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
+    const A = readJ(out); const cutAt = Date.now(); ok(!!(A && A.want && A.want.atomic), '[상황] 원자 저장 뒤 날 머리에서 끊음', A && J({ day: A.dayNow, left: A.left }));
+    const runF = async (kk, i) => { const db = copy('f' + kk, fdb); const at = kk ? cutAt + (A.left || 0) + (kk - 1) * DAY + 5000 : 0; if (at > Date.now()) await sleep(at - Date.now());
+      const o = path.join(TMP, 'f' + kk + '.run.json'), zz = await up(db, BASE + 32 + 2 * i, Object.assign({ T1827_OUT: o, T1827_SCN: 'run3' }, ON), 900000);
+      await until(async () => (readJ(o) ? 1 : null), 880000, 500); try { zz.c.kill('SIGKILL'); } catch (e) {} await zz.x;
+      const lg = fs.readFileSync(zz.log, 'utf8'); return { kk, R: readJ(o), err: (lg.match(/(TypeError|ReferenceError|RangeError|WAR_SNAP:|Uncaught|실패)[^\n]*/g) || []).slice(0, 3) }; };
+    const fs3 = await Promise.all([runF(0, 0), runF(1, 1), runF(5, 2)]);
+    for (const f of fs3) console.log('    k ' + f.kk + ' ' + J({ R: f.R, err: f.err }));
+    const f0 = fs3[0];
+    for (const f of fs3.slice(1)) { const R = f.R;
+      ok(!!R && f.err.length === 0 && R.jump >= f.kk && R.t1827 === 'after-snap' && R.atomOffDay != null && R.atomEnd === false && R.wars === 0 && R.warBodies === 0 && R.dueLeft === 0
+        && !!f0.R && Math.abs((R.p1 - R.p0) - (f0.R.p1 - f0.R.p0)) <= Math.max(3, 0.05 * R.p0) && Math.abs((R.f1 - R.f0) - (f0.R.f1 - f0.R.f0)) <= 3,
+        `★★k ${f.kk} — 오류 줄 0 · 원자 모드가 마감 저장으로 풀림 · 교전 0 · 날 뜀 때 닿을 캐러밴 ${R ? R.due : '?'} 다 닿음 · 3날 사람 · 굶어 죽음이 k 0 이음과 같은 자리 수`,
+        R && J({ jump: R.jump, atomOffDay: R.atomOffDay, d0: R.d0, dueLeft: R.dueLeft, dP: R.p1 - R.p0, dF: R.f1 - R.f0, dP0: f0.R && f0.R.p1 - f0.R.p0, dF0: f0.R && f0.R.f1 - f0.R.f0 })); }
+  }
 
   console.log(`\n=== T1827: 통과 ${pass} · 실패 ${fail} ===`);
   if (process.env.T1827_KEEP) console.log('TMP ' + TMP); else try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
