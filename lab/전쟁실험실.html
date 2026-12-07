@@ -15691,9 +15691,8 @@ const T1785_BI0 = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'Bi0';
 //   'share' = 식이 읽는 몫으로 센 못 먹는 입 N × max(0, 1 − c(N))(`t1641Leave` 의 M · 그날 떠날 수 있는 사람 N).
 //   'meal'  = 그날 끼니에서 실제로 모자란 식량 ÷ 하루치(`tickVillage` 끼니 줄의 `foodGap` = T1074 `_fdSettle` 의 shortTotal = 필요 − 먹은 몫 · 빚 갚기 몫은 안 셈) — 그날 메모 `v._t1808Gap`.
 //   끔(미설정 · 다른 값 · Ⓑ 아님) = 이 줄들 무동작(종전 바이트).
-//   ★[T1826 · 같은 계측 값에 값 하나 · 끔 기본] 'lack' = 그날 먹을 것이나 잘 곳이 모자란 사람 수 — u = 'meal' 의 그 값 · b = max(0, N − 침상(`t1641Beds`) · 무한이면 0) ·
-//     누가 굶고 누가 한뎃잠인지 짝이 없어 둘을 서로 무관하게 보고 u + b − u·b ÷ N(새 수 0 · b 0 이면 'meal' · u 0 이면 b · 둘 다 N 이면 N · 이어짐 · 판정 116).
-const T1808_Q = (T1752_B && (process.env.T1808_Q === 'share' || process.env.T1808_Q === 'meal' || process.env.T1808_Q === 'lack')) ? process.env.T1808_Q : null;
+//   ★[T1839 걷음] 'lack'(T1826 · u + b − u·b ÷ N · 족보 1206 켬 후보 아님)은 걷었다.
+const T1808_Q = (T1752_B && (process.env.T1808_Q === 'share' || process.env.T1808_Q === 'meal')) ? process.env.T1808_Q : null;
 // ★[T1792 2026-12-07 · S3 · 계측 값 · 손잡이 아님] 'BP4' = Ⓑ 의 줄에서 `Imp`(들여옴 EMA α 0.01)만 읽기 P4 로 — P4 = 지난 H 날 실제 들여옴 평균(주식 넷 · `foodImported` 의 하루 차 ·
 //   날이 모자라면 있는 날 수로) + 그날 길 위 제 캐러밴의 돌아오는 짐 가운데 주식 넷 ÷ H(H = 그날 `t1297NeedDays` · Ⓑ 의 그 H). 다른 항 · α · H 는 Ⓑ 그대로 · 새 수 0 · 끔 · 'B' = 종전 바이트.
 //   하루 들여옴 고리는 그 마을이 본 가장 긴 H 날까지만 둔다(겨울 · 가을 남은 날 ≤ 한 해).
@@ -15971,10 +15970,6 @@ function t1641Cands(v, day, H) {
 // 떠남(인구 식 끝 — 그날 출생 · 죽음 뒤 사람 수로)
 // ★[T1808 · 계측 값] 그날 못 먹는 입 수(위 `T1808_Q` 머리말) — share = N × max(0, 1 − c(N)) · meal = 그날 못 먹은 식량 ÷ 하루치
 function t1808Mouths(v, M) {
-  if (T1808_Q === 'lack') {   // ★[T1826] u + b − u·b ÷ N(위 머리말)
-    const N = Math.max(1, M.N), u = Math.min(N, Math.max(0, v._t1808Gap || 0) / DAILY_FOOD_CONSUMPTION), bd = t1641Beds(v), b = Number.isFinite(bd) ? Math.min(N, Math.max(0, N - bd)) : 0;
-    return u + b - u * b / N;
-  }
   return T1808_Q === 'meal' ? Math.max(0, v._t1808Gap || 0) / DAILY_FOOD_CONSUMPTION : M.N * Math.max(0, 1 - M.c(M.N));
 }
 function t1641Leave(v, day) {
@@ -19705,7 +19700,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   const _fdGap = _fdN ? consumeFood(v, _fdN.need + _fdN.debt) : 0;
   const _fdDay = _fdN ? _fdSettle(_fdE, _fdN.need, _fdN.debt, Math.max(0, _fdN.need + _fdN.debt - _fdGap)) : null;
   const foodGap = _t97 ? _t97.short : _fdDay ? _fdDay.shortTotal : consumeFood(v, foodNeed);  // 남으면 굶주림
-  if (T1808_Q === 'meal' || T1808_Q === 'lack') v._t1808Gap = foodGap;   // ★[T1808 · 계측 값] 그날 못 먹은 식량(하루치 단위 아님 · 떠남이 ÷ 하루치로 읽음 · 끔 = 무동작)
+  if (T1808_Q === 'meal') v._t1808Gap = foodGap;   // ★[T1808 · 계측 값] 그날 못 먹은 식량(하루치 단위 아님 · 떠남이 ÷ 하루치로 읽음 · 끔 = 무동작)
   if (T1419_FOOD_NEED === 'flow') t1419Eat(v, foodNeed - foodGap);   // ★[T1419 (나)] 먹은 흐름(끔 · (가) = 무동작)
   if (T1437_SEEN) t1437Short(v, foodGap);   // ★[T1437] 못 먹은 몫 누계(끔 = 무동작)
   if (T1452_LEDGER) t1452Eat(v, _t52e - totalFoodEquivalent(v), foodGap);   // ★[T1452] 먹은 식량 · 못 먹은 몫(끔 = 무동작)
