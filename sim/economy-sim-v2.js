@@ -2093,6 +2093,7 @@ function* tickTradeV2Steps(world, day) {
 
       // 최고 이익 (자원, 목적지) 검색 — 이미 출장한 조합 제외
       const _crisisA = !!(a.v.surplusEMA && a.v.surplusEMA.food < 0);   // ★식량 pull 게이트(K L488과 동일 신호)
+      const _m94 = T1794_RETURN_VALUE && !T1794_NO_MEMO ? new Map() : null;   // ★[T1794] 이 바퀴의 날 안 메모(갈 곳마다 받아 올 짐 훑기 · 끔 = 안 만듦)
       const _fsMemo = new Map();   // ★P2: 목적지 식량 잉여 여부(4류 중 1이라도 출발게이트 통과) 메모
       const _destHasFood = (bd) => { if (_fsMemo.has(bd)) return _fsMemo.get(bd); const bn = bd.v.npcs.length; let ok = false; for (const fr in FOOD_CLASSES) { const bs = bd.v.storage[fr] || 0; const bt = Math.max((SUBSISTENCE_PER_NPC[fr] || 0) * bn * _t1419Sub(bd.v, fr, 'depart'), bn * 0.3); if (bs > bt) { ok = true; break; } } _fsMemo.set(bd, ok); return ok; };
       let best = null, bestF = null, bestArms = null;   // ★[T530] 무기·갑옷·도구 중 이익 최대 다리(끔이면 안 채운다)
@@ -2128,7 +2129,7 @@ function* tickTradeV2Steps(world, day) {
           //   ★[T233] 세 줄을 `_legProfitPerUnit` 으로 **이름만 올렸다** — 곱·뺄셈 순서 그대로라 비트 동일.
           //     첫째와 둘째가 **같은 함수**를 부르게 하려면 식이 이름을 가져야 한다(사본 금지 · T200 문법).
           const profitPerUnit = _legProfitPerUnit(pFrom, T784_CARGO_AGE ? pTo * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : pTo, transportCostPerUnit, expectedLossRatio);   // ★[T784] 켬 = 도착 날 신선도 곱
-          const totalProfit = profitPerUnit * N_units + (T1791_RET_EV ? _t1791RetEv(world, a, b, N, cand.res, N_units, expectedLossRatio, transportCostPerUnit, lp.mv, dist, _crisisA, day) : 0);   // ★[T1791] 켬 = 받아 올 짐의 값 차를 더한 원정 값(이익 문 · 갈 곳 고르기 · 기회비용 문이 같이 읽는다 · 끔 = 종전)
+          const totalProfit = profitPerUnit * N_units + (T1794_RETURN_VALUE ? _t1794RetValue(world, a, b, N, cand.res, N_units, expectedLossRatio, transportCostPerUnit, lp.mv, dist, _crisisA, day, _m94) : 0);   // ★[T1794] 켬 = 받아 올 짐의 값 차를 더한 원정 값(이익 문 · 갈 곳 고르기 · 기회비용 문이 같이 읽는다 · 끔 = 종전)
           if (totalProfit <= 0) continue;
           if (!best || totalProfit > best.profit) {
             best = {
@@ -2638,14 +2639,15 @@ function _returnGluttedV2(from, r) {
 }
 // ★★[T707] 매도·매수·복귀 — 종전 `_caravanArrive` 의 "평소" 몸통을 **글자 그대로** 이름만 올렸다.
 //   끔 = 도착 자리에서 부른다(종전 바이트) · 켬 = 떠날 때 `settleMarketsV2` 가 찍어 둔 값(도착 때 그림자가격)으로 부른다.
-// ★★[T1791] 떠날 때 고르는 받아 올 짐 — 종전 캐러밴 고리 안 글자를 **이름만 올렸다**(값 · 차례 무변 · 원정 값 계측 팔 `T1791_RET_EV` 가 같은 함수를 부른다).
-function _departRetResV2(a, b, N, giveRes, _crisisA) {
-  let bestReturnRes = null, bestReturnRatio = 0;
+// ★★[T1791 · T1794] 떠날 때 고르는 받아 올 짐 — 종전 캐러밴 고리 안 글자를 이름만 올렸다(값 · 차례 무변 · 손잡이 `T1794_RETURN_VALUE` 가 같은 함수를 부른다).
+// ★★[T1794] 훑기는 한 번 — 갈 곳마다 값 비 첫째 · 둘째(같은 값이면 앞선 것 · `>` 그대로)를 낸다. 내는 짐을 뺀 첫째 = 종전 글자가 고르던 그것(값 · 차례 무변).
+function _departRetScanV2(a, b, N, _crisisA) {
+  const P = [];
   // ★식량 pull(P1): 위기 마을의 귀환재(=대금)는 식량류 1차 콘테스트, 게이트 못 넘으면 전체 폴백.
   for (const _foodOnly of (_crisisA ? [true, false] : [false])) {
+  let b1 = null, r1 = 0, b2 = null, r2 = 0;
   for (const r of TRADABLE) {
     if (_foodOnly && !FOOD_CLASSES[r]) continue;
-    if (r === giveRes) continue;
     // ★A(수입쪽)가 이미 그 재화 글럿이면 수입 안 함 — 수요 없는 걸 계속 실어와 무한 누적(돌 덤핑)되는 것 방지.
     //   연속교역으로 거래가 잦아지면 최저가 이웃에서 잉여를 계속 끌어와 쌓이므로, 자기 목표재고 넘으면 후보 제외.
     const aSubs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
@@ -2661,17 +2663,35 @@ function _departRetResV2(a, b, N, giveRes, _crisisA) {
     if (bStock <= bTarget * 1.0) continue;
     if(T1188_ORE_SPLIT&&OreGoods.isOre(r)&&(!(a.prices[r]>0)||!(b.prices[r]>0)))continue;
     const ratio = _oreQuote(a.prices,r) / _oreQuote(b.prices,r);
-    if (ratio > bestReturnRatio) {
-      bestReturnRatio = ratio;
-      bestReturnRes = r;
-    }
+    if (ratio > r1) { b2 = b1; r2 = r1; b1 = r; r1 = ratio; } else if (ratio > r2) { b2 = r; r2 = ratio; }
   }
-  if (bestReturnRes) break;
+  P.push([b1, b2]);
   }
-  return bestReturnRes;
+  return P;
+}
+function _retPickV2(t, giveRes) { return t[0] === giveRes ? t[1] : t[0]; }   // ★[T1794] 내는 짐을 뺀 첫째
+// ★★[T1791 · T1794] 떠날 때 고르는 받아 올 짐 — 종전 캐러밴 고리 안 글자(굶는 마을은 식량 넷 먼저 겨루고 못 고르면 전체) · `_scan` = 그 갈 곳의 훑기(메모 · 없으면 여기서 훑음).
+function _departRetResV2(a, b, N, giveRes, _crisisA, _scan) {
+  for (const t of (_scan || _departRetScanV2(a, b, N, _crisisA))) { const r = _retPickV2(t, giveRes); if (r) return r; }
+  return null;
+}
+// ★★[T1794] 정산 때 다시 고르는 받아 올 짐의 훑기 — 종전 `_caravanTrade` 안 글자(첫째 · 둘째 · 내는 짐은 부르는 쪽이 뺌 · 값 무변).
+function _settleFbScanV2(from, to, pricesFrom, pricesTo) {
+  let b1 = null, r1 = 0, b2 = null, r2 = 0;
+  for (const r of TRADABLE) {
+    if (_oreBanned(r)) continue;   // ★[2026-08-02f ①-3] 귀환화물로도 원석을 싣지 않는다(발주와 같은 잣대)
+    if (_t1049Floor(r, to)) continue;   // ★[T1049] ⓑ
+    const bStock = v1.seedReserveAvail(to, r);   // ★[T692] 비축 뺀 곳간(끔 = 종전)
+    if (bStock <= 1) continue;
+    if (_returnGluttedV2(from, r)) continue;   // ★return-glut-cap
+    if(T1188_ORE_SPLIT&&OreGoods.isOre(r)&&(!(pricesFrom[r]>0)||!(pricesTo[r]>0)))continue;
+    const ratio = _oreQuote(pricesFrom,r) / _oreQuote(pricesTo,r);
+    if (ratio > r1) { b2 = b1; r2 = r1; b1 = r; r1 = ratio; } else if (ratio > r2) { b2 = r; r2 = ratio; }
+  }
+  return [b1, b2];
 }
 // ★★[T1791] 정산 때 정하는 받아 올 짐 — 종전 `_caravanTrade` 안 글자를 **이름만 올렸다**(값 · 차례 무변). `_quiet` = 계측 팔이 떠나기 전에 부를 때 T1347 훅을 안 부른다.
-function _settleRetResV2(world, c, day, pricesFrom, pricesTo, _quiet) {
+function _settleRetResV2(world, c, day, pricesFrom, pricesTo, _quiet, _fbGet) {
   const _returnGlutted = (r) => _returnGluttedV2(c.from, r);   // ★[T1136] 이름만 올렸다(위 함수 · 값 무변)
   let returnRes = c.returnRes;
   // ★식량 pull(P1b): 위기 발주촌은 도착 시 대금을 식량류로 전환 시도 — 출발 게이트(잉여 30일치)에 막혔어도 도착지 실재(>1)하면 산다.
@@ -2688,20 +2708,8 @@ function _settleRetResV2(world, c, day, pricesFrom, pricesTo, _quiet) {
     if (_bfR) returnRes = _bfR;
   }
   if (!returnRes || _t1049Floor(returnRes, c.to) || !(v1.seedReserveAvail(c.to, returnRes) > 1) || _returnGlutted(returnRes)) {   // ★[T1049] ⓑ 돌 바닥 마을 돌은 귀환 화물로도 안 판다   // ★[T692] 비축 뺀 곳간(끔 = 종전)
-    // 다시 best 찾기 — 귀환 마을 글럿 재화는 제외
-    let bestR = null, bestRatio = 0;
-    for (const r of TRADABLE) {
-      if (r === c.giveRes) continue;
-      if (_oreBanned(r)) continue;   // ★[2026-08-02f ①-3] 귀환화물로도 원석을 싣지 않는다(발주와 같은 잣대)
-      if (_t1049Floor(r, c.to)) continue;   // ★[T1049] ⓑ
-      const bStock = v1.seedReserveAvail(c.to, r);   // ★[T692] 비축 뺀 곳간(끔 = 종전)
-      if (bStock <= 1) continue;
-      if (_returnGlutted(r)) continue;   // ★return-glut-cap
-      if(T1188_ORE_SPLIT&&OreGoods.isOre(r)&&(!(pricesFrom[r]>0)||!(pricesTo[r]>0)))continue;
-      const ratio = _oreQuote(pricesFrom,r) / _oreQuote(pricesTo,r);
-      if (ratio > bestRatio) { bestRatio = ratio; bestR = r; }
-    }
-    returnRes = bestR;
+    // 다시 best 찾기 — 귀환 마을 글럿 재화는 제외(★[T1794] 훑기는 위 함수 · 내는 짐을 뺀 첫째 · 값 무변)
+    returnRes = _retPickV2(_fbGet ? _fbGet() : _settleFbScanV2(c.from, c.to, pricesFrom, pricesTo), c.giveRes);
   }
   // ★★★[T173 2026-09-11 · 이 파일의 유일한 접점] **귀환 화물 우선순위를 밖에서 물어본다.**
   //   여기가 "대금으로 무엇을 실어 오는가"를 정하는 자리다 — 지금 규칙은 `ratio` 최대 하나뿐이고,
@@ -2736,11 +2744,16 @@ function _settleRetResV2(world, c, day, pricesFrom, pricesTo, _quiet) {
   }
   return returnRes;
 }
-// ★★[T1791 계측 팔 · 손잡이 아님 · 끔 기본] 원정 값 = 나가는 짐 이익 + 그 판 값으로 되사 올 짐의 값 차. 받아 올 짐 = 떠날 때 고르는 함수 → 정산 때 고르는 함수(같은 두 함수) ·
-//   양 = 정산의 매도 · 매수 함수(`_impactSellV2` · `_impactBuyV2` — 읽기만) · 값 차 = 나가는 짐과 같은 `_legProfitPerUnit`(되산 평균 값 → 제 마을 값 · 운반 · 손실 같은 식). 새 수 0 · 굶는 마을 갈래 0.
-const T1791_RET_EV = (typeof process !== 'undefined' && process.env && process.env.T1791_RET_EV === '1');
-function _t1791RetEv(world, a, b, N, giveRes, nUnits, loss, tc, mv, dist, crisis, day) {
-  const r = _settleRetResV2(world, { from: a.v, to: b.v, giveRes, returnRes: _departRetResV2(a, b, N, giveRes, crisis) }, day, a.prices, b.prices, true);
+// ★★[T1794 손잡이 · 끔 기본 · 켬 후보 — T1791 계측 팔을 옮김] 원정 값 = 나가는 짐 이익 + 그 판 값으로 되사 올 짐의 값 차(모든 마을 같은 식 · 굶는 마을 갈래 0 · 새 수 0).
+//   받아 올 짐 = 떠날 때 고르는 함수 → 정산 때 고르는 함수(같은 두 함수) · 양 = 정산의 매도 · 매수 함수(`_impactSellV2` · `_impactBuyV2` — 읽기만) · 값 차 = 나가는 짐과 같은 `_legProfitPerUnit`.
+//   `memo` = 날 안 메모(캐러밴 고리 한 바퀴 — 후보 × 갈 곳을 훑는 동안은 어느 곳간 · 값도 안 바뀐다) · 갈 곳마다 두 훑기를 한 번만. 바퀴가 끝나면(떠나거나 멈추면) 버린다.
+const T1794_RETURN_VALUE = (typeof process !== 'undefined' && process.env && process.env.T1794_RETURN_VALUE === '1');
+const T1794_NO_MEMO = (typeof process !== 'undefined' && process.env && process.env.T1794_NO_MEMO === '1');   // 하네스 · 대조 판만(메모 켬 = 메모 끔을 재는 자리)
+function _t1794RetValue(world, a, b, N, giveRes, nUnits, loss, tc, mv, dist, crisis, day, memo) {
+  let m = null;
+  if (memo) { m = memo.get(b); if (!m) memo.set(b, m = {}); }
+  const r = _settleRetResV2(world, { from: a.v, to: b.v, giveRes, returnRes: _departRetResV2(a, b, N, giveRes, crisis, m ? (m.d || (m.d = _departRetScanV2(a, b, N, crisis))) : null) }, day, a.prices, b.prices, true,
+    m ? () => (m.f || (m.f = _settleFbScanV2(a.v, b.v, a.prices, b.prices))) : null);
   if (!r) return 0;
   const budget = _impactSellV2(b.v, giveRes, nUnits * (1 - loss)) * (1 - TAU) / (1 + TAU);
   const buy = _impactBuyV2(b.v, r, budget, v1.seedReserveHeld(b.v, r));
@@ -3741,6 +3754,7 @@ module.exports = {
   tickRecovery, recoveryFoodThreshold, recoveryFoodHave,
   // ★[T299] 둘째 화물·관문의 문 — 하네스와 `lab-wiring-check [H]` 가 엔진 **기본이 끔인지** 실측한다(사본 0)
   cargoTwoOn, cargoTwoGateOn, _legProfitPerUnit,
+  _t1794: { retValue: _t1794RetValue, departRet: _departRetResV2, departScan: _departRetScanV2, settleRet: _settleRetResV2, settleFbScan: _settleFbScanV2, pick: _retPickV2, on: T1794_RETURN_VALUE },   // ★[T1794] 하네스
   killTrader,   // ★[T1461] 행상 피살과 같은 문(짐승에게 쓰러진 캐러반 상인 — 서버가 같은 함수를 부른다 · 사본 0)
   // ★★[T525] 존 경계 넘기 뼈대 — 호스트(존 서버·자)가 **같은 두 함수**로 스텁을 만든다(답하는 쪽 스냅 · 받는 쪽 스텁 · 사본 0)
   T525_CROSS_ZONE, xzoneSnapshot, xzoneStub,
