@@ -115,7 +115,7 @@ function t1806(st, M, D) {
     else if (armed && SCN === 'B2') cut({ why: 'first-after-release', v: x.v, c: x.c, held: armed, rows: rows.length, hasH: armed.ids.every((id) => rows.some((r) => r.id === id)) });
     return r; };
   const realM = st.db.upsertWorldMeta && st.db.upsertWorldMeta.bind(st.db);   // 평시 마감 끝 메타(마을 행은 큐로 한 줄씩) — ⓑ₂ 에서 문보다 마감이 먼저 오면 판정 못 함
-  if (realM) st.db.upsertWorldMeta = function () { const r = realM.apply(this, arguments); if (armed && SCN === 'B2') { w({ phase: 'act', why: 'close-first', ids: all, held: armed }); process.kill(process.pid, 'SIGKILL'); } return r; };
+  if (realM) st.db.upsertWorldMeta = function (zone) { const r = realM.apply(this, arguments); if (armed && SCN === 'B2' && zone === st.zoneId) { w({ phase: 'act', why: 'close-first', ids: all, held: armed }); process.kill(process.pid, 'SIGKILL'); } return r; };
   let a0 = null, s0 = null, t0 = Date.now(), dPrev = st.world.day | 0, dayAt = 0;
   const iv = setInterval(() => {
     const s = D.stat(), p = T6 ? T6.stat() : { pend: 0, held: 0 };
