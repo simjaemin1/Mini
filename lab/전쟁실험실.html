@@ -16916,8 +16916,33 @@ function t1746SapCap(v, day, store) {
   if (!L || !(Es > 0) || !PF || !(PF.base > 0)) return Infinity;
   const R = T.Em / Es, keep = Math.max(1e-9, 1 - TAX_RATE), S = Math.max(0, store || 0);
   const matU = Math.max(0, L.S0 - L.stump - L.sap) * T.Em / T.U, sapU = Math.max(0, L.sap) * Es / T.U;
-  const sR = t1650Target(PF.at, R * PF.base, Math.max(PF.hi || 0, S + (matU + sapU) * keep));   // 값 비가 R* 인 곳간(그 위로는 값 비 < R*)
+  const sR = t1650Target(PF.at, R * (T1828_SAP_FUTURE ? t1828Mem(v, day, PF, S) : PF.base), Math.max(PF.hi || 0, S + (matU + sapU) * keep));   // 값 비가 R* 인 곳간(그 위로는 값 비 < R*) · ★[T1828] 켬 = 앞날 값 = 그 마을 값 기억(끔 = 바탕 값)
   return matU + Math.min(sapU, Math.max(0, (sR - S) / keep - matU));
+}
+// ★★[T1828 계측 값 · 끔 기본 · S1 T1818 회부 1 · PM 카드] `T1828_SAP_FUTURE`(`'1'` 만 켬 · `T1746_SAPLING_VALUE` 켬일 때만 읽힘 — 위 문 안에서만 부름 · 끔 = 종전 바이트).
+//   T1746 문의 오른쪽 "바탕 값 × 다 자란 kg" 의 앞날 값을 **그 마을의 나무 값 기억**으로 — 기억 = 그날(하루 머리 · 문이 부르는 그 차례) 제 나무 값 `PF.at(곳간)` 의 EMA.
+//   α = 1 ÷ (그 마을 종 몫으로 어린나무가 벤 날에서 다 자라는 날 수 — `regrowStageOf('tree', d, 종)` 이 처음 'mature' 인 d 의 종 몫 가중 · T1809 표 3 과 같은 셈 · 새 수 0).
+//   첫 값 = 바탕 값 · 기억은 `v._t1828 = [날, 값]`(마을 평범 칸 · 저장에 실림). 서 있는 몫 문턱 · 벰 상한 · R* · 베기 차례 · 값 곡선은 안 만진다.
+const T1828_SAP_FUTURE = (typeof process !== 'undefined' && process.env && process.env.T1828_SAP_FUTURE === '1');
+const _t1828MD = new Map();
+function t1828MatureDays(v) {
+  const key = v && v.name; if (key == null) return null;
+  if (_t1828MD.has(key)) return _t1828MD.get(key);
+  const L = t1672Ledger(v), C = _t1672Chunk(); let out = null;
+  if (L && C) {
+    let w = 0, t = 0;
+    for (const s of L.keys) { const sp = s === '_' ? null : s; let m = null; for (let d = 0; d < 20000; d++) if (C.regrowStageOf('tree', d, sp) === 'mature') { m = d; break; } if (m != null) { w += L.sh[s] * m; t += L.sh[s]; } }
+    out = t > 0 && w > 0 ? w / t : null;
+  }
+  _t1828MD.set(key, out);
+  return out;
+}
+function t1828Mem(v, day, PF, S) {
+  const D = t1828MatureDays(v); if (!(D > 0)) return PF.base;
+  let m = v._t1828;
+  if (!Array.isArray(m)) m = v._t1828 = [null, PF.base];
+  if (m[0] !== day) { const p = PF.at(S); if (Number.isFinite(p) && p > 0) m[1] += (p - m[1]) / D; m[0] = day; }
+  return m[1];
 }
 const T1672 = { SAP_R: 0.45 };   // chunk.js 어린나무 반경 배수(`entity.r *= 0.45` — 그 파일이 내보내지 않는 글자 · 하네스가 원본 글자와 같은지 본다)
 let _t1672C;
@@ -22566,7 +22591,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
-  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE, T1746_SAPLING_VALUE, t1746SapCap,   // ★[T1672] 종 시계 × k 무리 장부
+  T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE, T1746_SAPLING_VALUE, t1746SapCap, T1828_SAP_FUTURE, t1828MatureDays, t1828Mem,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
