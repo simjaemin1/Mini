@@ -21258,6 +21258,7 @@ function _t1545Ranked(v, world, counts, forageLandMean, cap, h) {
   return _cands;
 }
 function t1545Stat() { return Object.assign({ on: T1545_JOB_SCALE }, _t1545Stat); }
+const T1820_WARRIOR_MIN = (typeof process !== 'undefined' && process.env && process.env.T1820_WARRIOR_MIN === '1');   // ★[T1820] 전사 최소 줄 옮김(아래 함수 안 머리 · 끔 기본)
 function pickDeficitJob_rational(v, world) {
   const N = v.npcs.length || 1;
   const cap = jobCapacity(v);
@@ -21381,6 +21382,9 @@ function pickDeficitJob_rational(v, world) {
   //   ⇒ 석재 결손이면 채집꾼을 **석공보다 먼저** 부른다. 경계도 `>` → `>=` 로 고친다:
   //     livelihood.js 의 FLOOR.stone 이 정확히 0.25 라서, 바위 지형이 전혀 없는 마을(=가장 절실한 마을)이
   //     엡실론 하나 차이로 통째로 제외돼 있었다. 그 바닥값 주석이 이미 "돌은 흔하다 — 누구나 조달"이다.
+  // ★[T1820 · 2026-12-07 · PM "최소는 최소다" · T1815 회부 1 · 2] 손잡이 `T1820_WARRIOR_MIN`('1' 만 켬 · **끔 기본** = 이 줄이 안 선다 = 종전 바이트 · 새 수 0):
+  //   켬 = 아래 전사 줄(평시 목표 · 무기 ≥ 전사 + 1 · 자리 — 재민 확정 3 %)을 기근 블록 뒤 · 돌 채집 · 석공 · 장인 줄 앞에서 읽고, 곳간 40일 문(Claude 가 단 수)은 안 읽는다.
+  if (T1820_WARRIOR_MIN && (counts.warrior || 0) < warriorTarget(v) && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';
   if (t1363StoneShort(v)   // ★[T1363] 식을 이름으로 올렸다(값 · 차례 무변 · 전환 문 `autoSwitchJob` 이 같은 함수를 부른다)
       && hasSlot(v, 'forager', cap, counts)) return 'forager';
   // ★S2 석공(석기 도구 + 저티어 무기[마제석검·활]) — 돌 있으면 충원. masonTarget이 도구+무기 수요 통합.
@@ -21404,7 +21408,7 @@ function pickDeficitJob_rational(v, world) {
   //   warriorTarget 의 평시 상비 3%(재민 확정: "전사를 인구 비례 최소한으로 양성 + 무기도 평시 구비")는
   //   이미 있다 — legacy 는 보는데 rational 만 안 보던 배선 구멍. 게이트는 legacy 안전망과 동형:
   //   무장 가능(무기 재고)·식량 안보(40일)·자리 있음.
-  if ((counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40
+  if (!T1820_WARRIOR_MIN && (counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40   // ★[T1820] 켬 = 위로 옮긴 줄이 읽는다(두 번 안 읽음)
       && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';
   if ((counts.tailor || 0) < tailorTarget(v)) return 'tailor';   // ★의복(2026-07-12): 재봉사 — 스톡-플로우 노동목표(장인 패턴). 옷감 게이트는 tailorTarget 내(옷감 보온-eq<1 → 0 — 요리사 결함[픽커 후보 부재] 재발 방지로 여기 명시 등록)
   // ★주거 압박: 집이 거의 가득(인구 성장 막힘) + 집 지을 목재 부족 → 나무꾼. 집 지어야 인구가 늚 → 고리를 닫는 안전망.
@@ -21423,7 +21427,7 @@ function pickDeficitJob_rational(v, world) {
   if ((v.land.stone || 0) > (STONE_NET_ON ? 0.2499 : 0.25) && (v.storage.stone || 0) < N * 1.5 && hasSlot(v, 'forager', cap, counts)) return 'forager';
   // ★호위 안전망: 행상이 도적에게 죽은 적 있고(tradersKilled) 전사 부족 + 식량 여유면 전사 양성.
   //   → 전사가 무기·갑옷 수요 → 광석·석재 수요 → 채광. (도적→전사→광업 사슬을 닫음)
-  if (v.tradeStats && (v.tradeStats.tradersKilled || 0) > 3 && (counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40 && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';   // ★무기(돌칼/철칼) 있어야 전사 + readiness 목표 이내
+  if (v.tradeStats && (v.tradeStats.tradersKilled || 0) > 3 && (counts.warrior || 0) < warriorTarget(v) && (T1820_WARRIOR_MIN || foodEquiv > N * 40) && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';   // ★무기(돌칼/철칼) 있어야 전사 + readiness 목표 이내
 
   if (_t1545R && _t1545R.length > 0) return _t1545R[0][0];   // ★[T1545 ①] 켬 = 위 값 줄의 맨 위(식량 일 × h · 끔 = 이 줄 무동작)
   const { candidates, period, w } = _ratCandsOf(v, world, counts, forageLandMean, (j) => hasSlot(v, j, cap, counts));
@@ -22523,7 +22527,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   T1333_WS_INPUT, t1333WsFree,   // ★[T1333 ④] 생산 투입재 인구 몫 상한 밖(실험 · 끔 기본) — v2 상한 줄이 부른다
   T1344_BRONZE_STOCK, _t1344BronzeStock, _t1344Mix, _foodSecF, _meltSearch, _oppPrice,   // ★[T1344] 청동 몫 곳간(끔 기본) · 하네스 · 관찰기가 정본 함수를 직접 부른다(읽기 · ⑥ 은 뺀 배합)
   T1398_BRONZE_BAND, _t1398ExportSmiths,
-  T1407_ORE_WORTH, T1407_FOOD_FIRST, _t1407FoodHand,   // ★[T1407] ㉡ 원석 값 = 쓸 곳 + 팔 곳 · ㉢ 굶는 날 수출 주조 손 값 = 식량 일(끔 기본 둘 — v2 · 하네스 · 관찰기가 읽는다)
+  T1820_WARRIOR_MIN, T1407_ORE_WORTH, T1407_FOOD_FIRST, _t1407FoodHand,   // ★[T1407] ㉡ 원석 값 = 쓸 곳 + 팔 곳 · ㉢ 굶는 날 수출 주조 손 값 = 식량 일(끔 기본 둘 — v2 · 하네스 · 관찰기가 읽는다)
   T1385, T1385_BZ, T1385_FRAC, _weaponThin,   // ★[T1385] 청동 사슬 상한 걷기 팔(끔 기본 — 읽기 · 관찰기 · 하네스)
   // ★[2026-08-03a ⑰] 국고 현금 배선 — 하네스가 **산술을 직접 재게** 노출한다(상수 복제 금지).
   //   `_treasuryTopUp` 은 실제 함수 그대로여야 검사가 그 코드를 밟는다(모형을 검사하면 의미가 없다).
