@@ -162,6 +162,7 @@ Module._extensions['.js'] = function (m, filename) {
     let src = fs.readFileSync(filename, 'utf8');
     let patched = 0;
     if (src.split(A).length === 2) { src = src.replace(A, '      const rv = global.__t1578Job ? global.__t1578Job(j, C, state) : j.f();\n'); patched++; }
+    if (global.__t1693xf) { const x = global.__t1693xf(src); if (x) src = x; }   // ★[T1721] t1693 귀(`T1693_COMPOSE=1` · `T1611_REQ=scripts/t1693-ear.js`)가 실렸으면 그 글자 고치기를 먼저(값 무변)
     src = T1590_patchV(src);
     src += '\n;module.exports.__t1578v = function () { return state; };\n';
     if (patched !== 1) { try { console.error(`[t1590b-probe] 조각 귀 자리 ${patched}/1 — 제품 글자가 바뀌었다`); } catch (e) { /* */ } }
@@ -462,6 +463,7 @@ const VNAMES = {
   _t1063DayBnd: { post: '(a)=>({vil:a[0]?a[0].length:0})' },
   _oreMineDaily: { post: '()=>({vil:1})' },
   _t957DistStage: { post: '()=>({vil:state.villages.length})' },
+  tickCaravanBodies: { pre: '(a)=>({at:state._carTickAt||0,jobs:state.tickJobs?1:0})', post: '(a,r,p)=>({bodies:state.caravanBodies?state.caravanBodies.size:0,gapMs:p.at?Math.round(a[0]-p.at):0})' }, tickBodyExits: { post: '()=>({})' }, tickWarBodies: { post: '()=>({})' },   // ★[T1677] 마감 뒤 몸 따라잡기(틱 사이 틈 = 몸이 쉰 시간)
   _t1503ForceClose: { post: '()=>({jobs:0})' }, _t1503Due: { post: '(a,r)=>({due:r?1:0})' },   // ★[T1663] 강제 닫기 · 다음 것이 왔나(켬 판만 불린다)
   _scanExtra: { post: '()=>({})' }, _noteTradeDays: { post: '()=>({vil:state.villages.length})' },
   _t1535Day: { post: '(a)=>({evs:a[0]?a[0].length:0})' }, _t1189PxRecord: { post: '()=>({vil:state.villages.length})' }, _t1306Record: { post: '()=>({vil:state.villages.length})' },
