@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 3
+// @bait 4
 // === scripts/test-t1773-market-leave.js — 장 손님은 닿은 틱에 값을 찍고 닿고 4시간 뒤 떠나며 그때 정산한다(`T1773_MARKET_LEAVE` · 끔 기본 · T1789 · 2026-12-07) ==========
 //
 // ★왜 T1773 · T1775: 종전(T707 · T1182 몸 정본)은 몸이 끝점에 서도 econ 도착은 다음 날 머리 · 정산은 그다음 머리(닿은 때부터 머묾 1.78날 · 정산이 날 머리에 몰림).
@@ -35,6 +35,7 @@ const BAITS = [
   ['B2 정산 뒤 문을 안 부름', "for (const c of Q) _t1789Door(c, 'set');", 'for (const c of Q) void c;'],
   ['B3 [T1806] 원자 모드에서 표를 안 세움', '_t1806Stat.held++; return false; }', '_t1806Stat.held++; _t1775Pend.clear(); return false; }'],
 ];
+const BAIT_T1847 = ['B4 [T1847] 닿는 틱 만남 물음을 뺌', 'if (world.banditMeet) { _raidMeet(world, c, (world.day | 0) + 1); if (c._done) return true; }', 'void 0;', 'econ'];
 const LINGER = 4 / 24;
 
 console.log('\n=== T1789 장 손님 — 닿은 틱 도착 · 닿고 4시간 뒤 정산(`T1773_MARKET_LEAVE`) ===');
@@ -48,8 +49,8 @@ if (!process.env.T1773_OLD) {
     '끔 = 새 갈래 무동작(몸 틱 꼬리 · 귀로 문 · T983 머리 = 손잡이 · 하루 장부 = 켬 갈래 표만)');
   const VC = V.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
   ok((VC.match(/_t1789Tick\(/g) || []).length === 2 && (VC.match(/_t1789Settle\(/g) || []).length === 2 && (VC.match(/t1789: true/g) || []).length === 1, '부르는 곳 — 몸 틱 꼬리 하나 · 귀로 문 하나 · 하루 장부 건너뜀은 켬 동기만');
-  ok(/function t1789ArriveOne\(world, c\) \{\n[^\n]*\n  _caravanArrive\(world, c, world\.day\);\n  return true;\n\}/.test(E2) && V.includes('if (!V2.settleMarketsV2(W, c)) return false;'),
-    '도착 몸통 = 종전 `_caravanArrive`(오늘 econ 날 · 세 값 칸 무변) · 정산 = 종전 `settleMarketsV2` → `_caravanTrade`(찍은 값 · 식 무변 · 때만 다름)');
+  ok(/function t1789ArriveOne\(world, c\) \{\n[^\n]*\n(?:  \/\/[^\n]*T1847[^\n]*\n  if \(world\.banditMeet\) \{ _raidMeet\(world, c, \(world\.day \| 0\) \+ 1\); if \(c\._done\) return true; \}\n)?  _caravanArrive\(world, c, world\.day\);\n  return true;\n\}/.test(E2) && V.includes('if (!V2.settleMarketsV2(W, c)) return false;'),
+    '도착 몸통 = 종전 `_caravanArrive`(오늘 econ 날 · 세 값 칸 무변 · T1847 만남 물음 한 줄은 있어도 됨) · 정산 = 종전 `settleMarketsV2` → `_caravanTrade`(찍은 값 · 식 무변 · 때만 다름)');
 }
 const BASE = require('./lib-port').ports(24, 39500);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1789-'));
@@ -60,7 +61,7 @@ const OUT = process.env.T1789_OUT, SCN = process.env.T1789_SCN || '', BAIT = pro
 if (!OUT || !/zone\\.js$/.test(String(process.argv[1] || ''))) return;
 const w = (o) => fs.writeFileSync(OUT, JSON.stringify(o));
 if (BAIT) { const B = JSON.parse(BAIT); const prev = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) {
-  if (!/[\\\\/]server[\\\\/]villages\\.js$/.test(f)) return prev(m, f);
+  if (!(B[2] === 'econ' ? /[\\\\/]sim[\\\\/]economy-sim-v2\\.js$/ : /[\\\\/]server[\\\\/]villages\\.js$/).test(f)) return prev(m, f);   // [T1847] 셋째 칸 'econ' = econ 파일
   let s = fs.readFileSync(f, 'utf8'); const n = s.split(B[0]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n }); process.exit(3); } s = s.replace(B[0], B[1]); return m._compile(s, f); }; }
 let V = null, done = false, d0 = null;
 const FORCE = { on: process.env.T1789_FORCE === '1' }; let forced = false;   // ★[T1806] 원자 모드 세우기 — 도적 점검 문(t1544NeedsCheckpoint)만 참으로(villages 는 부를 때마다 exports 에서 읽는다)
@@ -79,6 +80,7 @@ const t = setInterval(() => {
     const n = s ? s.set : 0; if ((st.world.day | 0) - d0 >= 6 || n >= 12) { done = true; clearInterval(t);
       w({ phase: 'stat', d0, on: D ? D.on : null, s: s ? Object.assign({}, s, { doorMs: undefined }) : null, ms: s ? s.doorMs : [], t707: st.world._t707Stat ? Object.assign({}, st.world._t707Stat) : null, log: st.world.tradeLog ? st.world.tradeLog.length : null, day: st.world.day | 0 }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); }
     return; }
+  if (SCN === 'M') { if (!st.ready || !st.world) return; done = true; clearInterval(t); return t1847(st); }
   force();
   if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta) return;
   const D = M.__t1789; if (!D) { w({ err: 'no knob' }); done = true; return; }
@@ -100,6 +102,23 @@ const t = setInterval(() => {
     return r; };
   function J(o) { return JSON.stringify(o); }
 }, 20);
+// ★[T1847] 켬 — 하루 한가운데 도착(닿는 틱 · econ t1789ArriveOne)도 끔이 그 도착 날 머리에 하던 바깥길 만남 물음(날 = 오늘 + 1)을 한 번 · 꼭 한 번 받는다
+function t1847(st) {
+  const W = st.world; if (typeof W.banditMeet !== 'function') { w({ err: 'no banditMeet' }); process.kill(process.pid, 'SIGKILL'); return; }
+  let E = null; for (const k of Object.keys(require.cache)) if (/[\\/]sim[\\/]economy-sim-v2\.js$/.test(k)) E = require.cache[k].exports;
+  if (!E || typeof E.t1789ArriveOne !== 'function') { w({ err: 'no t1789ArriveOne' }); process.kill(process.pid, 'SIGKILL'); return; }
+  const m0 = W.banditMeet, a0 = E.t1789ArriveOne, asked = new Map(), arrived = new Map(); let cur = null, dup = 0, after = 0, calls = 0;
+  W.banditMeet = function (c, day) { calls++; const key = c.id + '|' + c.state + '|' + day; asked.set(key, (asked.get(key) || 0) + 1); if (asked.get(key) > 1) dup++;
+    if (cur && cur.id === c.id) cur.asks.push({ day, leg: c.state }); else if (c.state === 'outbound' && arrived.has(c.id)) after++; return m0.apply(this, arguments); };
+  E.t1789ArriveOne = function (world, c) { const rec = { id: c.id, d: world.day | 0, asks: [] }; const prev = cur; cur = rec; let r; try { r = a0.apply(this, arguments); } finally { cur = prev; } if (r) arrived.set(c.id, rec); return r; };
+  const d0 = W.day | 0;
+  const iv = setInterval(() => {
+    if (arrived.size < 10 && (W.day | 0) - d0 < 6) return;
+    clearInterval(iv); const A = [...arrived.values()];
+    w({ phase: 'M', d0, d1: W.day | 0, calls, n: A.length, one: A.filter((a) => a.asks.length === 1 && a.asks[0].leg === 'outbound' && a.asks[0].day === a.d + 1).length, zero: A.filter((a) => !a.asks.length).length, many: A.filter((a) => a.asks.length > 1).length, dup, after, ex: A.slice(0, 3) });
+    process.kill(process.pid, 'SIGKILL');
+  }, 50);
+}
 // ★[T1806] 원자 모드 넷 — A 도착 문이 표만 → 끊으면 마지막 원자 저장 순간 · B 표만 세운 정산 뒤 다음 원자 저장에서 끊음 · B2 표만 세운 정산 뒤 원자 모드 풂 → 첫 저장에서 끊음 · C/C0 원자 모드 곳간 넣기(켬 · 끔)
 function t1806(st, M, D) {
   const all = st.villages.filter((v) => v.econ && Number.isFinite(v.dbId)).map((v) => v.dbId), T6 = M.__t1806;
@@ -232,6 +251,15 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
       const rb3 = await run6('6b3', 'B2', {}, BAITS[2]);
       ok(!same(rb3, 'first-after-release'), '미끼 B3 ' + BAITS[2][0] + ' ⇒ ⑤ⓑ₂ 빨강(바꾼 자리 villages.js `_t1775Flush` 표만 줄)', show(rb3));
     }
+  }
+  if (!process.env.T1806_ONLY || process.env.T1847_ONLY) {
+    console.log('\n⑥ [T1847] 켬 — 하루 한가운데 도착도 그 도착 날 머리 바깥길 만남 물음(날 + 1)을 한 번 · 꼭 한 번');
+    const mRun = async (tag, bait) => { const db = copy(tag, S), out = path.join(TMP, tag + '.json'), ex = { T1789_OUT: out, T1789_SCN: 'M', T1773_MARKET_LEAVE: '1' }; if (bait) ex.T1789_BAIT = J([bait[1], bait[2], bait[3]]);
+      const z = await up(db, BASE + 20 + (k++), ex, 400000); await until(async () => (readJ(out) ? 1 : null), 380000, 500); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x; return readJ(out); };
+    const m1 = await mRun('m-on');
+    ok(!!m1 && m1.n >= 5 && m1.one === m1.n && m1.zero === 0 && m1.many === 0 && m1.dup === 0 && m1.after === 0, '★★켬 — 닿는 틱 도착마다 바깥길 물음 꼭 한 번(날 = 오늘 + 1) · 같은 캐러밴 · 같은 날 물음 둘 0 · 도착 뒤 바깥길 물음 0', J(m1));
+    const m4 = await mRun('m-bait', BAIT_T1847);
+    ok(!!m4 && m4.n >= 5 && m4.zero === m4.n, '미끼 ' + BAIT_T1847[0] + ' ⇒ ⑥ 빨강(물음 0 · 바꾼 자리 sim/economy-sim-v2.js `t1789ArriveOne` 한 줄)', J(m4 && { n: m4.n, one: m4.one, zero: m4.zero }));
   }
   console.log(`\n=== T1789: 통과 ${pass} · 실패 ${fail} ===`);
   if (process.env.T1806_KEEP) console.log('TMP ' + TMP); else try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

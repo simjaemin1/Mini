@@ -25905,6 +25905,8 @@ function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pri
 //   이웃 존 · 경계 · 바구니 캐러밴은 안 받는다(종전 머리 길 그대로). 끔 판은 부르는 곳이 없다.
 function t1789ArriveOne(world, c) {
   if (!world || !c || c._done || c.state !== 'outbound' || c.basket || c._xzHome || c._xzCross || (c.to && c.to._xz)) return false;
+  //   ★[T1847] 끔 길이 이 도착을 치르는 날 머리(오늘 + 1)에 하던 길 위 만남 물음을 닿는 틱에 한 번(같은 날 인자 · 같은 `_raidMeet` — 단 `T.met` · 손실 몫 max 라 두 번 안 셈 · 도착 뒤엔 바깥길이 아니라 날 머리가 다시 안 묻는다)
+  if (world.banditMeet) { _raidMeet(world, c, (world.day | 0) + 1); if (c._done) return true; }
   _caravanArrive(world, c, world.day);
   return true;
 }
