@@ -41,7 +41,8 @@ if (!process.env.T1775_OLD) {
   ok(V.includes("function _t1775Hold() { return !!(state.tickJobs || state._t731 || (state.saveQueue && state.saveQueue.length) || !state.ready); }"), '미루는 문 = 마감 · 현지 자정 창 · 저장 큐 · 준비 전(T1034 꼬리와 같은 셋 + 준비)');
   ok(V.includes("  if (_t1775Pend.size) { _t1775Flush('meta'); return; }") && V.includes("  if (_t1775Pend.size) { if (_t1775Flush('tail')) return 1; if (_t1775Hold()) return 0; }"), 'ⓓ 표가 빈 판 = 두 머리 줄이 무동작(메타 행 길 · T1034 꼬리) — 종전 바이트');
   const VC = V.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n'), nCall = (VC.match(/_t1775SaveNow\(/g) || []).length;
-  ok(nCall === 2, '부르는 곳 0 — 정의 + 하네스 문(내보내기) 뿐(주석 뺌)', nCall);
+  //   ★[T1789] 부르는 곳 0 → 둘 — 장 손님 문(`_t1789Door`) · 켬 T983 머리, 둘 다 손잡이 `T1773_MARKET_LEAVE`(끔 기본) 안에만(끔 = 종전 · 기준선 같음).
+  ok(nCall === 4 && /_t1775SaveNow\(\[a, b\]\.filter\(Boolean\), why\)/.test(VC) && /_t1789Stat\.lastId = vil\.dbId; return !!_t1775SaveNow\(\[vil\], 't983'\)/.test(VC), '부르는 곳 = 정의 + 하네스 문 + 켬 손잡이 안 둘(T1789 장 손님 문 · 켬 T983)(주석 뺌)', nCall);
 }
 const BASE = require('./lib-port').ports(16, 39400);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1775-'));
