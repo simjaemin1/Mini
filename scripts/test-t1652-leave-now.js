@@ -182,7 +182,7 @@ ok(!!wOld && !wOld.err && !wOff.err && wOff.h === wOld.h && wOff.on === false, '
 
 console.log('④ 미끼 둘(이 파일 안 · 바꾼 자리 1곳씩)');
 {
-  const B = copyWith('const nGo = Math.floor(Q.q + 1e-9);', 'const nGo = Math.floor((v._t1652Bait = (v._t1652Bait || 0) + Q.q) + 1e-9); v._t1652Bait -= nGo;', 'baitA');
+  const B = copyWith(': Math.floor(Q.q + 1e-9);   // ★[T1652 가]', ': (() => { const n = Math.floor((v._t1652Bait = (v._t1652Bait || 0) + Q.q) + 1e-9); v._t1652Bait -= n; return n; })();   // ★[T1652 가]', 'baitA');   // ★[T1846] S5 가지는 이 줄이 T1808 갈래의 끔 쪽(`T1808_Q ? … : Math.floor(Q.q + 1e-9)`) — 같은 자리 · 같은 미끼
   const cb = closed(B.f);
   const save = { pass, fail }; const silent = console.log; console.log = () => {};
   let rows; try { rows = judgeClosed(cb, '미끼 ⓐ '); } finally { console.log = silent; pass = save.pass; fail = save.fail; }
