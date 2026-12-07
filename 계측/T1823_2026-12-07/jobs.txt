@@ -1,0 +1,10 @@
+s na 1020
+s na 505
+s ga 1020
+b ga 1020
+s base 1020
+s base 505
+b na 1020
+b na 505
+b base 1020
+b base 505
