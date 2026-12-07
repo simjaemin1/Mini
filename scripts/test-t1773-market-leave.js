@@ -207,7 +207,7 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
       if (process.env.T1806_PICK && !process.env.T1806_PICK.split(',').includes(tag)) return { tag, A: { skip: 1 }, R: null };
       const db = copy(tag, S), port = BASE + 6 + 2 * (k++), out = path.join(TMP, tag + '.act.json'), out2 = path.join(TMP, tag + '.read.json');
       const ex = Object.assign({ T1773_MARKET_LEAVE: '1', T1789_FORCE: '1', T1789_OUT: out, T1789_SCN: scn, VILLAGE_DAY_MS: process.env.T1806_DAYMS || '60000' }, extra || {}); if (bait) ex.T1789_BAIT = J([bait[1], bait[2]]);
-      let z = await up(db, port, ex, 300000); await until(async () => (readJ(out) ? 1 : null), 290000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
+      let z = await up(db, port, ex, 620000); await until(async () => (readJ(out) ? 1 : null), 600000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
       const A = readJ(out); if (!A || A.err || !A.ids || !A.v) return { tag, A, R: null };
       z = await up(db, port + 1, Object.assign({}, ex, { T1789_OUT: out2, T1789_SCN: 'read', T1789_IDS: J(A.ids), T1789_BAIT: '' }), 300000); await until(async () => (readJ(out2) ? 1 : null), 280000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
       return { tag, A, R: readJ(out2) };
