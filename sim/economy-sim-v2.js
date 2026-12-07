@@ -3671,8 +3671,13 @@ const _T416_ARM = (typeof process !== 'undefined' && process.env && process.env.
 //   동기 계약 그대로 한 자리 · target = max(subs×30, buffer, flowT, derivT) 공식 무변(새 수 0 — 이미 있는 흐름 EMA 를 읽을 뿐).
 //   게시판(`who === 'board'`)은 무변. T416 팔(a/b)과 겹치면 통나무 가격 쪽만 이 줄이 이긴다(b 는 이미 무가드).
 const T659_WOOD_FLOW = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T659_WOOD_FLOW : undefined; return x != null && x !== '' && x !== '0'; })();
+// ★[T1814 2026-12-07 · S3 · 계측 값 · 손잡이 아님] `T1814_STONE_FLOW=1` = 위 T659 의 그 꼴을 돌(`stone`)에 — 가격 쪽 가드만 열어 돌 값의 목표가
+//   실제 흐름(`_consEMA.stone` × 30 — 건축 유지 · 집 짓기 · 서버 짓는 크루 · 막석기 · 철검 돌)을 읽는다. 살림 몫 × 30 · 공식 · 세 자리 동기 계약 무변 · 새 수 0 ·
+//   게시판 무변 · 끔(미설정 · `0`) = 종전 비트. 내보낼 문턱(`_exportCandidatesV2`)은 이 술어를 안 부른다(그 목표는 살림 몫 그대로).
+const T1814_STONE_FLOW = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1814_STONE_FLOW : undefined; return x != null && x !== '' && x !== '0'; })();
 function subsGuard(r, who) {
-  if (T659_WOOD_FLOW && r === 'wood' && who === 'price') return false;   // ★[T659] 통나무만 — 가격이 실제 흐름(flowT)을 본다
+  if (T659_WOOD_FLOW && r === 'wood' && who === 'price') return false;
+  if (T1814_STONE_FLOW && r === 'stone' && who === 'price') return false;   // ★[T1814] 돌만 — 가격이 실제 흐름(flowT)을 본다(끔 = 무동작)   // ★[T659] 통나무만 — 가격이 실제 흐름(flowT)을 본다
   if (_T416_ARM === 'b') return false;
   if (_T416_ARM === 'a') return isSubsistenceFlow(r);
   return who === 'board' ? false : isSubsistenceFlow(r);   // 현행: 가격만 가드
@@ -3704,6 +3709,7 @@ module.exports = {
   T489_RUMOR_SPLIT, T468_PORTER, cargoWalkMul, rumorDaySpeed,   // ★[T489 · T496 기본 켬] 소문 분리 — 소문 시계(rumor.js)·짐 배수 · 하네스(⑲)·표가 **이 값**을 읽는다(사본 0)
   T496_CARAVAN_REST,   // ★[T496] 쉬는 짐꾼(캐러밴 = 몸 × 하루 비 · 기본 끔) — 하네스(⑲)·표가 읽는다
   isSubsistenceFlow, subsGuard,   // ★[T416] subs 가드 술어 하나 — 가격 셋·게시판 하나가 같은 문을 부른다
+  T1814_STONE_FLOW,   // ★[T1814] 돌 흐름 계측 값(끔 · 하네스가 읽는다)
   T659_WOOD_FLOW,   // ★[T659] 통나무 흐름 닻 손잡이(기본 끔) — 하네스·자가 읽는다
   T707_MARKET, settleMarketsV2,   // ★[T707] 장마당 떠날 때 정산 — 손잡이(기본 끔) · 정산 문(서버 하루 마감이 econ 조각 첫 자리에서 부른다 · 하네스가 같은 문을 부른다)
   _t1156Specialty,

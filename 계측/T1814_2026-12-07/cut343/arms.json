@@ -1,0 +1,70 @@
+{
+ "바탕343": {
+  "sum": {
+   "inOwn": 28839.88,
+   "inVis": 106600.7,
+   "subs": 29102.54,
+   "maint": 15138.64,
+   "make": 8019.62,
+   "build": 6155.15,
+   "decay": 2333.08,
+   "outOwn": 107263.09,
+   "outSell": 28827.88,
+   "outBasket": 0,
+   "tax": 864.84,
+   "rest": 73859.59,
+   "crew": 0,
+   "mined": 73859.59
+  },
+  "reship": 0.83,
+  "got": 135440.58,
+  "back": 112781.31,
+  "coverMed": 2.16,
+  "tpnMed": 1.2,
+  "pMine": 1.88,
+  "pNo": 2.9,
+  "masonMed": 106,
+  "toolQ": 1.66,
+  "ore": {
+   "ore_copper": 0,
+   "ore_tin": 0
+  },
+  "starve": 0,
+  "hungry": 77,
+  "end": 4040
+ },
+ "Ⓑ419_343": {
+  "sum": {
+   "inOwn": 18198.3,
+   "inVis": 58495.24,
+   "subs": 21582.8,
+   "maint": 12583.12,
+   "make": 30711.48,
+   "build": 4322.04,
+   "decay": 616.23,
+   "outOwn": 58626.01,
+   "outSell": 18216.3,
+   "outBasket": 0,
+   "tax": 545.95,
+   "rest": 68621.48,
+   "crew": 0,
+   "mined": 68621.48
+  },
+  "reship": 0.74,
+  "got": 76693.54,
+  "back": 57065.32,
+  "coverMed": 0.53,
+  "tpnMed": 1.2,
+  "pMine": 2.65,
+  "pNo": 11.74,
+  "masonMed": 92,
+  "toolQ": 1.16,
+  "ore": {
+   "ore_copper": 0,
+   "ore_tin": 0
+  },
+  "starve": 107,
+  "hungry": 1282,
+  "end": 2945
+ }
+}
