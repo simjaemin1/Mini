@@ -20,7 +20,7 @@ for (const a of ARGS) {
   const S = gz(dir, 'stone96.json.gz'), P = gz(dir, 'probe.json.gz'), F = gz(dir, 'food70.json.gz'), FM = gz(dir, 'farm78.json.gz');
   const rows = S.rows.filter((r) => r.d <= CUT), at = new Map(rows.map((r) => [r.v + '|' + r.d, r]));
   const sum = {}; for (const k of K) sum[k] = 0; for (const r of rows) for (const k of K) sum[k] += r[k] || 0;
-  let crew = 0; for (const [k, v] of S.sites || []) if (/economy-sim\.js:2367\|a$/.test(k) && CUT >= 400) crew += v[1];
+  let crew = 0; for (const [k, v] of S.sites || []) if (/economy-sim\.js:(2367|2369)\|a$/.test(k) && CUT >= 400) crew += v[1];   // ★[T1822] T1822 계측 값 두 줄이 v1 머리에 들어 크루 줄이 2367 → 2369
   sum.crew = crew; sum.mined = sum.rest + crew;
   // 다시 나간 몫
   let got = 0, back = 0; const cover = [];
