@@ -26,7 +26,13 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
     let tr = false; try { tr = !!(st.deps.treeCellBlocked && st.deps.treeCellBlocked(ix, iy)); } catch (e) {} if (tr) w.push('tree');
     return w;
   }
-  function pub(x) { const o = Object.assign({}, x); delete o._f; delete o._b; o.loopBodies = x._loopU ? x._loopU.size : 0; delete o._loopU; o.blkSlotBodies = x._blkU ? x._blkU.size : 0; delete o._blkU; return o; }
+  function wblk(st, ix, iy) {   // [T1825] 전쟁 술어 그대로(`_warBlockedCell` — 건물 칸 · 지형 메모 · 나무 메모 · 메모 없으면 살아 있는 술어)
+    if (st._warNoCollide) return false; const k = ix * 65536 + iy, SZ = 32;
+    if (st._warRectCells && st._warRectCells.has(k)) return true;
+    let v = st._warTerrMemo && st._warTerrMemo.get(k); if (v === undefined) { try { v = st.deps.isTerrainBlockedLocal(ix * SZ + SZ / 2, iy * SZ + SZ / 2) ? 1 : 0; } catch (e) { v = 0; } } if (v === 1 || v === true) return true;
+    let w = st._warTreeMemo && st._warTreeMemo.get(k); if (w === undefined) { try { w = st.deps.treeCellBlocked && st.deps.treeCellBlocked(ix, iy) ? 1 : 0; } catch (e) { w = 0; } } return w === 1 || w === true;
+  }
+  function pub(x) { const o = Object.assign({}, x); delete o._f; delete o._b; delete o._r5A; delete o._r5B; o.loopBodies = x._loopU ? x._loopU.size : 0; delete o._loopU; o.blkSlotBodies = x._blkU ? x._blkU.size : 0; delete o._blkU; return o; }
   function bodyOf(st, g) { for (const b of st.warBodies.values()) { if (b.atkGroup === g || b.defGroup === g || b.retGroup === g) return b; } return null; }
   function place(WL, g, u) { const s = u.cmd ? [g.cmd.cx, g.cmd.cy] : WL._muSlotXY(g, u).map((v, k) => v + (k ? u.jy || 0 : u.jx || 0)); const t = g.detour && g.detour.target ? (g.detour.target(s[0], s[1]) || { x: s[0], y: s[1] }) : { x: s[0], y: s[1] }; return { s, t }; }
   function memo(u, rec) {   // 걸음 기억 되풀이 셈(몸마다)
@@ -41,6 +47,8 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
     if (b.retGroup === g) {   // 귀환
       let r = R.get(b); if (!r) { r = { wid: b.w && b.w.id, atk: b.w && b.w.atk && b.w.atk.name, def: b.w && b.w.def && b.w.def.name, d0: dayNow, t0: T, n: g.units.length, calls: 0 }; R.set(b, r); }
       r.d1 = dayNow; r.calls++; r._g = g; r._b = b; for (const u of g.units) if (!u.dead) memo(u, r);
+      if (r.calls % 30 === 1) { const T9 = b._t1089, c = g.commander; (r.tl || (r.tl = [])).push([r.calls, dayNow, r3(g.cmd.cx), r3(g.cmd.cy), c ? r3(c.x) : null, c ? r3(c.y) : null, T9 ? r3(T9.p) : null, r3(b.len), r3(b.prog), T9 ? T9.done || 0 : null, T9 ? r3(T9.prevD) : null, T9 && c ? r3(Math.hypot(T9.end.x / 32 - c.x, T9.end.y / 32 - c.y)) : null, r3(g._t790Walk)]); if (r.tl.length > 400) r.tl.shift(); }   // [T1825] 지휘 자리 줄
+      if (r.calls % 300 === 1 && b._t1089) { const E = b._t1089.end; (r.ul || (r.ul = [])).push([r.calls, g.units.map((u) => u.dead ? null : r3(Math.hypot(E.x / 32 - u.x, E.y / 32 - u.y)))]); if (r.ul.length > 40) r.ul.shift(); }   // [T1825] 몸마다 집 점 거리
       if (r.calls % 300 === 1) snapRet(st, b, g, r);
       return;
     }
@@ -48,6 +56,7 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
     let x = F.get(f);
     if (!x) { x = { wid: b.w && b.w.id, atk: b.w && b.w.atk && b.w.atk.name, def: b.w && b.w.def && b.w.def.name, d0: dayNow, t0: T, ft0: f.t, nA: b.atkGroup ? b.atkGroup.units.length : 0, nB: b.defGroup ? b.defGroup.units.length : 0, calls: 0, notReadyMax: 0, noContactMaxT: 0 }; F.set(f, x); x._f = f; x._b = b; }
     x.calls++; x.t1 = T; x.d1 = dayNow;
+    for (const gg of [b.atkGroup, b.defGroup]) { const R5 = gg && gg._t1825; if (R5 && R5 !== (gg === b.atkGroup ? x._r5A : x._r5B)) { if (gg === b.atkGroup) x._r5A = R5; else x._r5B = R5; t1825Rec(st, gg, R5, x); } }   // [T1825] 옮긴 표적
     const A = f.adv;
     if (A && !A.released && ((A.side === 'A' ? b.atkGroup : b.defGroup) === g)) {
       if (!A.formed && x.formT0 == null) { x.formT0 = Math.round(f.t * 30); x.advSide = A.side; x._blkU = new Set(); for (const u of g.units) { if (u.dead || u.cmd) continue; const s = WL._muSlotXY(g, u).map((v, k) => v + (k ? u.jy || 0 : u.jx || 0)); if (blk(st, s[0], s[1]).length) x._blkU.add(u); } }
@@ -57,6 +66,22 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
     const c0 = (f.contactT != null && f.contactT >= 0) ? f.contactT : x.ft0, nc = (f.t - Math.max(c0, f.gapT != null && f.contactT >= 0 ? -Infinity : -Infinity)) * 30;
     if (!(f.contactT >= 0)) { const v = (f.t - x.ft0) * 30; if (v > x.noContactMaxT) x.noContactMaxT = Math.round(v); }
     for (const u of g.units) if (!u.dead) memo(u, x);
+  }
+  function t1825Rec(st, g, R5, x) {   // [T1825] 대형이 나눈 표적 한 벌 — 옮긴 수 · 못 얻음 · 옮긴 표적끼리 · 다른 표적과 쌍(SEP_R · SLOT_GAP · FORM_R) · 원점 덩이와 안 이어짐(같은 술어 BFS) · 옮긴 거리
+    const MU = st.warLive.MU, mv = R5.moved || [], o = x.t1825 || (x.t1825 = { assigns: 0, blkMax: 0, movedMax: 0, miss: 0, originBlk: 0, pSep: 0, pGap: 0, pForm: 0, rSep: 0, rGap: 0, unconn: 0, ds: [] });
+    o.assigns++; if (R5.blk > o.blkMax) o.blkMax = R5.blk; if (mv.length > o.movedMax) o.movedMax = mv.length; o.miss = Math.max(o.miss, R5.miss || 0); if (R5.originBlk) o.originBlk++;
+    if (!mv.length) return;
+    const cs = Math.cos(g.heading), sn = Math.sin(g.heading), rest = [[g.cmd.cx, g.cmd.cy]];
+    for (const u of g.units) { if (u.dead || u.cmd) continue; const tx = g.cmd.cx + u.slx * cs - u.sly * sn + (u.jx || 0), ty = g.cmd.cy + u.slx * sn + u.sly * cs + (u.jy || 0); if (!blk(st, tx, ty).length) rest.push([tx, ty]); }
+    let pS = 0, pG = 0, pF = 0, rS = 0, rG = 0;
+    for (let i = 0; i < mv.length; i++) { for (let j = i + 1; j < mv.length; j++) { const d = Math.hypot(mv[i][2] - mv[j][2], mv[i][3] - mv[j][3]); if (d < MU.SEP_R) pS++; if (d < MU.SLOT_GAP) pG++; if (d < MU.FORM_R) pF++; }
+      for (const q of rest) { const d = Math.hypot(mv[i][2] - q[0], mv[i][3] - q[1]); if (d < MU.SEP_R) rS++; if (d < MU.SLOT_GAP) rG++; } }
+    o.pSep = Math.max(o.pSep, pS); o.pGap = Math.max(o.pGap, pG); o.pForm = Math.max(o.pForm, pF); o.rSep = Math.max(o.rSep, rS); o.rGap = Math.max(o.rGap, rG);
+    if (o.assigns <= 20) {   // 원점 덩이(4방 · 같은 술어) — 앞 20 벌만(값 셈 비용)
+      const ox = Math.floor(g.cmd.cx), oy = Math.floor(g.cmd.cy), seen = new Set([ox * 65536 + oy]), q = [[ox, oy]], want = new Set(mv.map((m) => Math.floor(m[2]) * 65536 + Math.floor(m[3])));
+      let hit = 0; for (let qi = 0; qi < q.length && seen.size < 60000 && hit < want.size; qi++) { const [a, c] = q[qi]; if (want.has(a * 65536 + c)) hit++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (a + dx) * 65536 + c + dy; if (seen.has(k) || wblk(st, a + dx, c + dy)) continue; seen.add(k); q.push([a + dx, c + dy]); } }   // 너비 우선(앞 판의 깊이 우선 + 상한은 가까운 칸을 못 닿아 거짓 "안 이어짐")
+      let un = 0; for (const k of want) if (!seen.has(k)) un++; o.unconn = Math.max(o.unconn, un); }
+    for (const m of mv) if (o.ds.length < 5000) o.ds.push(r3(Math.hypot(m[2] - m[0], m[3] - m[1])));
   }
   function install(WL) {
     if (!WL || WL._muStepFollow.__t1813) return;

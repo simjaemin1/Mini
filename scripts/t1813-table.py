@@ -41,6 +41,10 @@ for arm in sys.argv[1:]:
     for k, x in sorted(fights.items(), key=lambda kv: (kv[1]['d0'], kv[1]['wid'])):
         form = ('%d' % x['formTicks']) if x.get('formTicks') is not None else ('접촉 먼저' if x.get('engaged') else '안 모임')
         print('교전 d%s W%s %s→%s 편성 A%s/B%s 전진%s 모임틱 %s 못모임최대 %s 무접촉틱최대 %s 끝 %s(live %s) 사상 A%s B%s 막힌슬롯 %s 되풀이몸 %s(%s)' % (x['d0'], x['wid'], x['atk'], x['def'], x.get('startA'), x.get('startB'), x.get('advSide'), form, x.get('notReadyMax'), x.get('noContactMaxT'), x.get('state'), x.get('live'), x.get('deadA'), x.get('deadB'), x.get('blkSlotBodies'), x.get('loopBodies'), x.get('loops')))
+        t5 = x.get('t1825')   # [T1825] 옮긴 표적(대형이 나눈 벌 · 최대)
+        if t5:
+            ds = sorted(t5.get('ds') or [])
+            print('   T1825 벌 %d 막힌슬롯최대 %d 옮김최대 %d 못얻음 %d 원점막힘 %d · 옮긴끼리 SEP %d GAP %d FORM %d · 다른표적과 SEP %d GAP %d · 안이어짐 %d · 옮긴거리 가운데 %s 최대 %s' % (t5['assigns'], t5['blkMax'], t5['movedMax'], t5['miss'], t5['originBlk'], t5['pSep'], t5['pGap'], t5['pForm'], t5['rSep'], t5['rGap'], t5['unconn'], ds[len(ds) // 2] if ds else '-', ds[-1] if ds else '-'))
     for k, r in sorted(rets.items()):
         U = r.get('units') or []
         far = [u for u in U if (u.get('dT') or 0) > 2]
