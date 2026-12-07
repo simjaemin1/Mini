@@ -39,7 +39,7 @@ const BAITS = [
   ['C1 걸음 시계 econ → Date.now()', 'car', 'const _en = T1253_CLOCK_FIX ? _t1253Now() : 0;', 'const _en = T1253_CLOCK_FIX ? Date.now() : 0;'],
   ['C2 몸 시각 econ → 인수 now', 'car', 'const _bn = (T1253_CLOCK_FIX && body._t1182) ? _en : now;', 'const _bn = (T1253_CLOCK_FIX && body._t1182) ? now : now;'],
   ['C3 장 끝 econ → Date.now()', 'car', 'end: (T762_CARAVAN_BODY ? (T1253_CLOCK_FIX ? _t1253Now() : Date.now()) : econDayToMs(D))', 'end: (T762_CARAVAN_BODY ? (T1253_CLOCK_FIX ? Date.now() : Date.now()) : econDayToMs(D))'],
-  ['C5 다시 뜬 몸 걸음 원점 econ → 인수 now', 'car', 'body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;', 'body._t1182At=T1253_CLOCK_FIX ? now : now;if(T1253_CLOCK_FIX)body._t1253N=0;'],
+  ['C5 다시 뜬 몸 걸음 원점 econ → 인수 now', 'car', 'body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY', 'body._t1182At=T1253_CLOCK_FIX ? now : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY'],   // ★[T1698] 자리 글자 = 밀린 알갱이 줄 머리(미끼 뜻 그대로 — 다시 뜬 몸 원점)
   ['C4 장 정산 문 econ → Date.now()', 'car', "if (body.phase !== 'linger' || (T1253_CLOCK_FIX ? _t1253Now() : Date.now()) < body.lingerUntil) return false;", "if (body.phase !== 'linger' || (T1253_CLOCK_FIX ? Date.now() : Date.now()) < body.lingerUntil) return false;"],
   ['A1 장인 머묾 econ → Date.now()', 'art', 'const now = T1258_ARTISAN_CLOCK ? _t1253Now() : now0;', 'const now = T1258_ARTISAN_CLOCK ? Date.now() : now0;'],
   ['A2 장인 머묾 econ → 인수 now', 'art', 'const now = T1258_ARTISAN_CLOCK ? _t1253Now() : now0;', 'const now = T1258_ARTISAN_CLOCK ? now0 : now0;'],
