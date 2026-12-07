@@ -2483,6 +2483,7 @@ const _t1198Stat = { born: 0, bornBeside: 0, bornHome: 0, spawned: 0, orphan: 0,
 //   그 몸의 짐 = 낙하 문(`_bxDie` → `deathDrop` · 플레이어 죽음 캐논의 그 문) · 집 · 사유지 = 마을 것(몸 칸이 아니다 — 그대로 · 빈 침상은 다음 사람) · 촌장 = 명부 맨 앞(`_t529Chief` — 다음 사람이 잇는다).
 //   빼는 몸: 출정 중(`_muster` — 전쟁 실체가 쥔다) · 이미 나가는 몸(`_bxExit`) · 명부에 없는 몸(캐러밴 · 도적 단원 · 마을 밖)은 false(부르는 쪽이 종전 길) — 회부.
 const _t1432Stat = { died: 0, wild: 0, other: 0, person: 0, paired: 0, sameJob: 0, first: 0, lone: 0, skip: 0, events: [] };
+const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD === '1';   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
 function t1432Die(p, source) {
   const vil = p && p.isNpc && p.simVillageId != null ? villageByDbId(p.simVillageId) : null;
   if (!vil || !vil.npcPids || p._muster || p._bxExit) { _t1432Stat.skip++; return false; }
@@ -2499,6 +2500,7 @@ function t1432Die(p, source) {
     const rd = e.npcs.splice(j, 1)[0];
     if (e.counts && rd && rd.currentJob) e.counts[rd.currentJob] = Math.max(0, (e.counts[rd.currentJob] || 0) - 1);   // ★T311 줄(랩 `reapDead` 그 식)
     if (wild) e._wildDeadTot = (e._wildDeadTot || 0) + 1;   // ★[T1315] 랩 `reapDead` 그 칸
+    if (T1861_COLD_DEAD && src === 'extreme:cold') e._coldDeadTot = (e._coldDeadTot || 0) + 1;   // ★[T1861] 켬(`T1518_FUEL_COLD`) = 추위로 죽은 사람 누계(까닭 칸 — 장부 밖이 아니게 · 끔 = 이 줄 무동작)
     delete e._t1197Ix;   // 사람 색인(T1197)을 다시 굽게
     _t1432Stat.person++;
   } else _t1432Stat.lone++;

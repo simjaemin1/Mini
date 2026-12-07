@@ -4935,7 +4935,7 @@ function decideNpcBehavior(npc, now) {
   //     박자를 틱 수로 바꾸는 것은 세계를 바꾸는 일이라 카드 밖이다(보고 §3 · 회부).
   _diceNpc.seed(_SEED.seedOf(_shOf(npc), Math.floor(npc.x / BUILDING_SIZE), Math.floor(npc.y / BUILDING_SIZE), zoneGameDay(), _tick.n));
   npc.nextDecisionAt = now + 500 + _dn() * 1000;
-  if (T1518_FUEL_COLD && npc.simVillageId != null) _t1518NpcCold(npc, now);   // ★[T1518] 켬 = 집 안 마을 몸의 추위 한 걸음(결정 박자 · 굴림 0 · 끔 = 이 줄 무동작)
+  // ★[T1518 → T1861] 추위 한 걸음은 결정 문이 아니라 틱 머리 쓸기(`_t1861Sweep` — 1초마다 살아 있는 마을 몸 모두 · 자는 몸 · 첫 거름이 건너뛰는 몸도)로 옮겼다(끔 = 둘 다 무동작)
   if (npc.simVillageId && SimVillages.t1295S) { const _s = SimVillages.t1295S(npc); if (_s > 1) npc.nextDecisionAt = now + (npc.nextDecisionAt - now) / _s; }   // ★[T1295] 밭 세계 판 시계 농부 몸 = 결정 박자도 게임 분 축(같은 굴림 · 끔 · 운영 시계 = 이 줄 무동작)
   // ① 늑대 시야 안이면 도망 — quadtree로 후보 추리고 종류 필터
   const nearbyMobs = qtMobs ? qtMobs.queryCircle(npc.x, npc.y, NPC_FLEE_RANGE) : Array.from(mobs.values());
@@ -12066,11 +12066,32 @@ function seasonColdNow() {
 //   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
 function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
 const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+// ★★[T1861 2026-12-07 · T1859 회부 1 · 같은 손잡이 `T1518_FUEL_COLD` 안] 집 안 몸에 추위 한 걸음이 0번 닿던 버그 고침.
+//   까닭: 종전 부름 자리는 `decideNpcBehavior` 안이었는데, 집 안에 서 있는 · 자는 몸은 첫 거름(T1322 `_t1322Skip` · T1337 잠 표 · T1348 · T1365 일 표)이
+//   결정 문을 통째로 건너뛰어 그 자리에 한 번도 안 왔다(T1859 판: 부름 583만 번 = 집 밖 582.7만 + 몸마다 첫 부름).
+//   고침: 틱 머리 쓸기(결정 고리 앞 · 1초마다 한 번 `players` 전부 — 결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다)에서 그 몸의 지난 추위 걸음 뒤 1초가 지났으면 한 걸음.
+//   시계 = 지난번 이 문을 지난 때부터(dt 그대로 · 따라잡기 0 — `_t1518NpcCold` 그대로) · 몸 칸만 읽는다(players 한 번) · 추위 식 · 수는 안 만진다.
+const T1861_COLD_MS = 1000;   // 걸음 박자(종전 결정 박자 0.5 ~ 1.5초의 가운데 — 새 수 아님: 결정 문 `500 + 굴림 × 1000` 의 기댓값)
+let _t1518IndoorFn = (p) => isIndoorAt(p);   // ★[T1861] 집 안 술어 — 제품은 `isIndoorAt` 정본 · 하네스(`__t1861Bind`)만 갈아끼운다
+// 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
+function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
+function _t1861Cold(p, now) {
+  if (!p || !p.isNpc || !(p.hp > 0) || p.simVillageId == null) return;
+  if (p._t1518At > 0 && (now - p._t1518At) * _t1861Scale(p) < T1861_COLD_MS) return;
+  _t1518NpcCold(p, now);
+}
+// 쓸기 — 틱마다 한 번 `players` 전부(결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다 — T1861 판 첫 시도: 8날 부름 1.5만 번 · 집 안 0) · 몸마다 박자는 몸의 시간 1초(판 시계 판은 250 ms 하루라 존 1초 = 4날 — 둘째 시도가 4날 쓸기 두 번이었다)
+let _t1861At = 0;
+function _t1861Sweep(now) {
+  if (_t1861At === now) return;   // 틱마다 한 번(몸마다 박자 문은 `_t1861Cold` — 몸의 시간으로 1초)
+  _t1861At = now;
+  for (const p of players.values()) _t1861Cold(p, now);
+}
 function _t1518NpcCold(p, now) {
   const last = p._t1518At; p._t1518At = now;
   const S = SimVillages.t1518Stat; if (S) S.calls++;
   if (!(last > 0) || !(now > last)) return;
-  if (!isIndoorAt(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로
+  if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
   const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
@@ -12080,7 +12101,7 @@ function _t1518NpcCold(p, now) {
   const env = { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: bodyNight(now),
     ...(T1438_DECAY ? { indoorF: _t1438Roof(p, true) } : null), warmth, villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
     cover: coverOf(p), seasonCold: seasonColdNow(), now, month: _m };
-  const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000, env);
+  const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000 * _t1861Scale(p), env);   // ★[T1861] dt = 몸의 시간(판 시계 몸 배율 `t1295S` — 운영 판 1 = 종전 그대로)
   if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
 }
 // ★★★[T1565 2026-12-02 · 덧붙임 둘 12-03 · ★재민 판정 106 "나 — 장작을 넣은 만큼만 타고 다 타면 꺼진다" · T1518 회부 3] 손잡이 `T1565_FIRE_FUEL`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄들이 안 선다 = 종전 바이트)
@@ -18969,7 +18990,10 @@ function __testBind() {
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind };
+// ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
+function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, players, SimVillages,
+  setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
@@ -21362,6 +21386,7 @@ setInterval(() => {
   //     커서의 첫 사람에서 끊겨 **한 명도** 결정을 못 받는다 — 새벽(하루 경계) 조각이 도는 몇 초 동안 깬 주민 168~400 명이 걸음 문 0.
   //     평소(앞쪽 일 < 15ms)엔 머리가 몇 ms 늦게 잡힐 뿐이다(틱이 그만큼 길어질 수 있다 — 표).
   _decT0 = Date.now();   // ★[T562 ④] 생활층 배정도 같은 머리로 묻는다(`decBudgetOver`)
+  if (T1518_FUEL_COLD) _t1861Sweep(now);   // ★[T1861] 켬 = 살아 있는 마을 몸 모두에 추위 한 걸음(1초 박자 · 결정 고리가 안 도는 자는 몸 · 첫 거름이 건너뛰는 몸도 · 끔 = 이 줄 무동작)
   TB.lateBegin();   // ★[T695] 결정 문 머리 — 여기부터는 결정 몫을 남기지 않는다(끔이면 무동작)
   // ★[T689] 몸통 하나(`_decOne` — 종전 몸통 글자 그대로를 `do … while (false)` 로 감쌌다 · `continue` = 이 사람 끝 · `break` = 멈춤(`_stopAt` 이 선다)) ·
   //   끔 = 같은 `for…of` + 멈추면 `break` · 켬 = `Set.forEach`(살아 있는 순회 — 같은 차례) + 멈춤 깃발(멈춘 뒤 사람은 아무것도 안 묻는다 — 시계도 안 읽는다) · 반복 결과 객체 0

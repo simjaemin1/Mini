@@ -37,7 +37,7 @@ V1.tickVillage = function (v, day) {
   try {
     const id = v._t55id != null ? v._t55id : v.id, o = per.get(v.dbId) || per.get(id) || null;
     let lj = 0, fj = 0; for (const q of v.npcs || []) { if (q.currentJob === 'lumberjack') lj++; else if (FOODJ.has(q.currentJob)) fj++; }
-    rows.push([id, (v.npcs || []).length, o ? o.n : 0, o ? o.cold.size : 0, o ? o.hp : 0, o ? r1(o.c) : 0, o ? o.froze : 0, r1(v._fuelCov), lj, fj, r1((v.storage || {}).wood), r1((v.dailyProductionBuf || {}).wood)]);
+    rows.push([id, (v.npcs || []).length, o ? o.n : 0, o ? o.cold.size : 0, o ? o.hp : 0, o ? r1(o.c) : 0, o ? o.froze : 0, r1(v._fuelCov), lj, fj, r1((v.storage || {}).wood), r1((v.dailyProductionBuf || {}).wood), v._coldDeadTot || 0]);
   } catch (e) {}
   return r;
 };
