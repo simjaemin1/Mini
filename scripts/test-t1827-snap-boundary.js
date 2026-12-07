@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 1
+// @bait 2
 // === scripts/test-t1827-snap-boundary.js — 원자 모드(전쟁 · 도적 점검)에서 끊긴 판이 날을 넘겨 다시 떠도 스냅 거절 없이 마지막 원자 저장 순간으로 뜬다(`T1827_SNAP_BOUNDARY` · 끔 기본 · T1827 · 2026-12-07) ==========
 //
 // ★왜: 부팅 차례가 `_t728Restore`(멈춘 동안의 날 뜀 · T728 ⑥) → `_warSnapRestore`(스냅 날 = 세계 날 검사). 꺼진 동안 벽시계 날이 하나라도 넘으면
