@@ -30,8 +30,24 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
         const o = { pid, at: a.map(r3), dHome: H ? r3(Math.hypot(a[0] - H[0], a[1] - H[1])) : null, inNpcs: !!(N && N.has && N.has(pid)), hp: p.hp, maxHp: p.maxHp, jumps: [], writes: 0 }; rec.bodies.push(o); trap(st, p, o, H); }
       save(); } } catch (e) { if (out.notes.length < 20) out.notes.push(String(e && e.stack || e).slice(0, 300)); } return del.apply(this, arguments); };
     M.__t1830 = 1; out.hooked++;
+    // ★[T1840 덧붙임] 풀리는 순간 그 앞 HP — `_warReleasePid` 의 `_setHp(p, max, 'release')` 문을 감싸 바꾸기 전 hp 를 적는다(값 무변 · 그대로 넘김)
+    if (st.deps && st.deps.setHp && !st.deps.setHp.__t1840) { const sh = st.deps.setHp; out.pre = out.pre || [];
+      const f = function (p, v, why) { try { if (why === 'release' && p && out.pre.length < 20000) out.pre.push([st.world && st.world.day, p.id || null, p.simVillageId != null ? p.simVillageId : null, p.hp, p.maxHp || 100]); } catch (_) {} return sh.apply(this, arguments); };
+      f.__t1840 = 1; st.deps.setHp = f; }
   }
+  // ★[T1843] 풀린 몸 뒤따르기 — `_warReleasePid` 끝 줄 `npcs.add(pid)` 를 감싸 잡는다(그 함수만 `_muType = null` · `simWar = false` 를 쓴다 · 켬은 'release' HP 문을 안 부르므로).
+  //   날마다(장부 scanDay) 그 몸: 살았나 · 요양(`_rest`) · hp · 일 몫(요양 0 · 아니면 0.6 + 0.4 × hp율 — villages 날 경계 `labSum` 과 같은 식). 다친 몸은 가득 찰 때까지 · 안 다친 몸은 7날.
+  out.fol = out.fol || []; const fol = new Map();
+  function hookAdd(st) { const N = st && st.deps && st.deps.npcs; if (!N || N.__t1843) return; const add = N.add; const P = st.deps.players;
+    N.add = function (pid) { try { const p = P.get(pid), d = st.world && st.world.day; if (p && p._muType === null && p.simWar === false && !fol.has(pid + '@' + d)) {
+      const r = { pid, d0: d, vid: p.simVillageId != null ? p.simVillageId : null, hp0: p.hp, mx: p.maxHp || 100, days: [] }; fol.set(pid + '@' + d, r); out.fol.push(r); } } catch (_) {} return add.apply(this, arguments); };
+    N.__t1843 = 1; }
+  function folDay(st) { const P = st.deps.players, d = st.world && st.world.day, bx = st.bodyExits;
+    for (const r of fol.values()) { if (r.end) continue; const p = P.get(r.pid); const dd = d - r.d0;
+      if (!p || !(p.hp > 0) || p._bxExit) { const x = bx && bx.get && bx.get(r.pid); r.end = { day: d, why: 'gone', k: x ? x.k : (p ? p._bxExit || 'hp0' : 'nobody') }; continue; }
+      const mx = p.maxHp || 100; r.days.push([d, Math.round(p.hp), p._rest ? 1 : 0, Math.round((p._rest ? 0 : 0.6 + 0.4 * Math.max(0, p.hp) / mx) * 100) / 100]);
+      if ((r.hp0 >= r.mx && dd >= 7) || (r.hp0 < r.mx && p.hp >= mx && dd >= 7) || dd >= 40) r.end = { day: d, why: p.hp >= mx ? 'full' : 'cut' }; } }
   setInterval(() => { try { hook(stOf()); } catch (e) {} }, 50).unref();
-  try { const Ev = require(path.join(ROOT, 'server', 'events')), mk = Ev.createLedger; Ev.createLedger = function () { const L = mk.apply(this, arguments), sd = L.scanDay; L.scanDay = function () { try { hook(stOf()); save(); } catch (e) {} return sd.apply(this, arguments); }; return L; }; } catch (e) { out.notes.push('ev ' + e); }
+  try { const Ev = require(path.join(ROOT, 'server', 'events')), mk = Ev.createLedger; Ev.createLedger = function () { const L = mk.apply(this, arguments), sd = L.scanDay; L.scanDay = function () { try { const st = stOf(); hook(st); hookAdd(st); folDay(st); save(); } catch (e) { if (out.notes.length < 20) out.notes.push('day ' + String(e && e.stack || e).slice(0, 200)); } return sd.apply(this, arguments); }; return L; }; } catch (e) { out.notes.push('ev ' + e); }
   process.on('exit', save);
 }

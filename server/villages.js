@@ -12287,6 +12287,9 @@ const T1531_HOLD_FAST = process.env.T1531_HOLD_FAST === '1';
 //     원점에서 곧게 닿는 점이라 대형 축 차례(원점 → 슬롯 방향 · 먼 슬롯이 더 멀리)가 그대로이고 새 수 0(걸음 = 칸 하나 · 셀 = 칸 단위). 원점 칸이 막혔으면 종전 나선.
 //     못 찾은 표적 기억(`_t804f`)은 목표 칸 열쇠라 표적이 옮겨지면 저절로 다시 묻는다 · 걸음 기억은 저장 밖이라 켜는 판(다시 뜸)엔 옛 표적의 길 · 찾는 중이 없다.
 const T1805_MUSTER_REACH = process.env.T1805_MUSTER_REACH === '1';
+// ★[T1843 2026-12-07 · T1840 덧붙임 · 재민 11-05 "추상 다 없애자"] 손잡이 `T1843_RELEASE_HP`(끔 기본 · `'1'` 만 켬) — 켬 = 출정이 풀릴 때(`_warReleasePid`) HP 를 가득으로 쓰지 않는다:
+//   다친 병사는 다친 채 마을 몸으로 돌아가 있는 회복 길(날 경계 `NPC_HP_DAY` × `npcRegenMul` · hp < 60 % 요양 `SCH_REST_IN`)로 낫는다. 새 수 0 · 끔 = 종전 바이트.
+const T1843_RELEASE_HP = process.env.T1843_RELEASE_HP === '1';
 const _t1805Ray = { gen: null, m: new Map() };
 function _t1805RayPt(ox, oy, tx, ty) {   // 원점 (ox,oy) → 슬롯 (tx,ty) 곧은 줄에서 처음 막힌 칸 바로 앞 점 · 원점이 막혔으면 null
   if (_warBlockedCell(ox, oy)) return null;
@@ -13415,6 +13418,8 @@ function _warCorpsePid(pid) {
 }
 function t1315Stat() { return Object.assign({ on: T1315_WAR_CORPSE }, _t1315Stat, { dropKg: +_t1315Stat.dropKg.toFixed(3) }); }
 // 출정 해제 — _muster/simWar 해제 + npcs.add(AI 복귀) + hp 회복. pid 는 npcPids 유지(syncVillagePop 재수렴).
+const _t1843Stat = { rel: 0, hurt: 0 };
+function t1843Stat() { return Object.assign({ on: T1843_RELEASE_HP }, _t1843Stat); }
 function _warReleasePid(pid) {
   const { players, npcs } = state.deps; const p = players.get(pid); if (!p) return;
   require('./home-population').bindWarBody(p, null);
@@ -13422,7 +13427,8 @@ function _warReleasePid(pid) {
   try { const vil = (p.simVillageId != null) ? state.byDbId.get(p.simVillageId) : null; if (vil && state.war && state.war.warDraftReleasePid) state.war.warDraftReleasePid(vil, pid); } catch (_) { }
   p._muster = false; p._muType = null; p.simWar = false; p._brout = false; p._bcmd = false; p._bt = undefined; p._bside = undefined;
   p._wpx = undefined; p._wpy = undefined;
-  _setHp(p, p.maxHp || 100, 'release'); p.vx = 0; p.vy = 0; npcs.add(pid);   // ★[T942] 문으로
+  if (!T1843_RELEASE_HP) _setHp(p, p.maxHp || 100, 'release'); else { _t1843Stat.rel++; if ((p.hp || 0) < (p.maxHp || 100)) _t1843Stat.hurt++; }   // ★[T1843] 켬 = 다친 채 풀린다(위 손잡이 주석)
+  p.vx = 0; p.vy = 0; npcs.add(pid);   // ★[T942] 문으로
 }
 // ════════════════════════════════════════════════════════════════
 // ★★[T423 2026-09-26 · 군량 = 행위 ⓐ · PM #68] **짐이 먹는다** — 설계_군량_행위 §1-ⓐ 그대로.
@@ -15461,7 +15467,7 @@ function __p3Bind(mock) {
     _t619Region, _t619RedigKeep,   // ★[T619] 쌍 둘레 · 다시 파기 거르개 — 자(`t619-h-audit`)가 **이 함수**로 센다(사본 0)
     _econSameOf, _warEatBySpoil,   // ★[T458] 같은 물건 한 줄 · 상하는 것부터 — 하네스가 **이 함수**로 등가 표를 센다(사본 0)
     _warLootAccept, _warLootPickup,   // ★[T466] 약탈 = 행위 — 하네스가 운영과 같은 훅을 war-core 에 건다
-    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
+    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, t1843Stat, _warReleasePid, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
     _t476Decide, _t476DenVil,   // ★[T476] 토벌 결단 · 소굴 어댑터 — 하네스가 운영과 같은 결단을 부른다
     _warRationLayDownBody, _warBagDrop, _t476DenRefresh, _t476DenSync,   // ★[T748] 켬 전용 일곱 길 — 하네스(`test-moment-lot` ⑨~)가 **이 함수들**을 그대로 부른다(사본 0)
     _t312Deliver, _t347Deliver, _t544PackPut, _t544PackIn, _t368Hold, _t368Deliver,

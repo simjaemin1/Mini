@@ -761,9 +761,10 @@ function createWar(opts) {
     const maxByEngage = WAR_ENGAGE_MAX;
     const cap = Math.min(NV - 2, maxByHome, maxByFood, maxBySupplyDist, maxByEngage);
     let want = WAR_RAID_MIN;
-    for (let f = WAR_RAID_MIN; f <= Math.max(WAR_RAID_MIN, cap); f++) { if (attEff(f) >= targetEff) { want = f; break; } want = f; }
+    let _reach = false;   // ★[T1843 덧붙임 · T1840 회부 2] 목표 전력에 닿았나 — 고리가 못 닿아도 `want` 를 상한까지 올려 종전엔 '목표달성'으로 찍혔다(글자만 · 값 무변)
+    for (let f = WAR_RAID_MIN; f <= Math.max(WAR_RAID_MIN, cap); f++) { if (attEff(f) >= targetEff) { want = f; _reach = true; break; } want = f; }
     let forceCount = Math.min(cap, Math.max(WAR_RAID_MIN, want));
-    let capReason = (forceCount < want) ? (forceCount === maxByFood ? '식량' : forceCount === maxByHome ? '잔류' : forceCount === maxBySupplyDist ? '거리' : '교전상한') : '목표달성';
+    let capReason = (forceCount < want) ? (forceCount === maxByFood ? '식량' : forceCount === maxByHome ? '잔류' : forceCount === maxBySupplyDist ? '거리' : '교전상한') : _reach ? '목표달성' : ('미달·' + (cap === maxByEngage ? '교전상한' : cap === maxByFood ? '식량' : cap === maxByHome ? '잔류' : cap === maxBySupplyDist ? '거리' : '인원'));
     if (forceCount < WAR_RAID_MIN) return { viable: false, capReason: '병력부족' };
     let mode = 'full';
     const oddsOf = (f) => { const pA = attEff(f); return pA / (pA + dEff); };
