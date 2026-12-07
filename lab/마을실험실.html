@@ -25481,8 +25481,12 @@ function _t1794RetValue(world, a, b, N, giveRes, nUnits, loss, tc, mv, dist, cri
   const budget = _impactSellV2(b.v, giveRes, nUnits * (1 - loss)) * (1 - TAU) / (1 + TAU);
   const buy = _impactBuyV2(b.v, r, budget, v1.seedReserveHeld(b.v, r));
   if (!(buy.qty > 0)) return 0;
-  return _legProfitPerUnit(buy.cost / buy.qty, a.prices[r] || 0, T1152_TC ? _t1152Tc(mv, dist, r) : tc, loss) * buy.qty;
+  return _legProfitPerUnit(buy.cost / buy.qty, T1818_RET_HOME_IMPACT ? _t1818HomeP(a.v, r, buy.qty * (1 - loss)) : (a.prices[r] || 0), T1152_TC ? _t1152Tc(mv, dist, r) : tc, loss) * buy.qty;   // ★[T1818] 켬 = 집 값도 적분(끔 = 그날 집 값 그대로)
 }
+// ★★[T1818 계측 값 · 끔 기본 · `'1'` 만 켬 · `T1794_RETURN_VALUE` 켬일 때만 읽힌다] 받아 올 짐의 **집 쪽 값** — 그날 집 값 × 양 대신, 닿는 양을 집 곳간에 더할 때의 값 적분(정산이 쓰는 그 함수 `_impactSellV2` · 새 수 0)
+//   ÷ 닿는 양 = 한 단위 평균 값. 세금 · 길 잃음 · 운반비는 `_legProfitPerUnit` 그대로(차례 무변). 나가는 다리 flat 은 안 만진다. 끔 = 이 함수를 안 부름 = 종전 바이트.
+const T1818_RET_HOME_IMPACT = (typeof process !== 'undefined' && process.env && process.env.T1818_RET_HOME_IMPACT === '1');
+function _t1818HomeP(home, r, q) { return q > 0 ? _impactSellV2(home, r, q) / q : 0; }
 function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pricesFrom, pTo) {
     // ★시장 충격 정산(2026-07-12): 매도 수익 = ∫p(s)ds(재고 증가 방향) — 대량 투하는 가격을 스스로
     //   누름(종전 flat deliveredGive×pTo는 호가 불변 가정 → 소시장 덤핑 과대수익). 재고 가산 '전' 계산.
@@ -26477,6 +26481,7 @@ module.exports = {
   tickRecovery, recoveryFoodThreshold, recoveryFoodHave,
   // ★[T299] 둘째 화물·관문의 문 — 하네스와 `lab-wiring-check [H]` 가 엔진 **기본이 끔인지** 실측한다(사본 0)
   cargoTwoOn, cargoTwoGateOn, _legProfitPerUnit,
+  T1818_RET_HOME_IMPACT, _t1818HomeP,   // ★[T1818] 계측 값(끔 기본) — 하네스
   _t1794: { retValue: _t1794RetValue, departRet: _departRetResV2, departScan: _departRetScanV2, settleRet: _settleRetResV2, settleFbScan: _settleFbScanV2, pick: _retPickV2, touch: _t1794Touch, on: T1794_RETURN_VALUE },   // ★[T1794] 하네스
   killTrader,   // ★[T1461] 행상 피살과 같은 문(짐승에게 쓰러진 캐러반 상인 — 서버가 같은 함수를 부른다 · 사본 0)
   // ★★[T525] 존 경계 넘기 뼈대 — 호스트(존 서버·자)가 **같은 두 함수**로 스텁을 만든다(답하는 쪽 스냅 · 받는 쪽 스텁 · 사본 0)
