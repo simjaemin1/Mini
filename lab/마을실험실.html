@@ -25633,15 +25633,14 @@ function _caravanArrive(world, c, day) {
     const expectedRevenue = deliveredGive * pTo * (1 - TAU);
     const sunkCost = c.giveAmt * c.pFrom_at_depart; // 출발 시 가치
     const rerouted = c._rerouted || 0;
-    const _t50 = T1850_ARRIVE_BEST ? t1850Pick(world, c, day, deliveredGive, outboundLoss, pricesTo, pricesFrom) : null;   // ★[T1850] 켬 = 세 길 가운데 가장 큰 값(위 `t1850Pick` · 끔 = null → 종전 문)
 
     // 손해가 너무 크면 (수익 < 출발 가치의 50%) 재routing 또는 빈손 귀환.
     // 단 재routing 최대 2회 chain 제한 (무한 cascade 방지).
-    if (_t50 ? _t50.k !== 0 : (expectedRevenue < sunkCost * ARRIVE_BAIL_FRAC && rerouted < 2)) {   // ★[T1136] 문턱 수에 이름(0.5 그대로 · 바구니 도착이 같은 수를 읽는다)
+    if (expectedRevenue < sunkCost * ARRIVE_BAIL_FRAC && rerouted < 2) {   // ★[T1136] 문턱 수에 이름(0.5 그대로 · 바구니 도착이 같은 수를 읽는다)
       if (world._tradeAudit) world._tradeAudit.bail++;
       // 1) 다른 마을 검색 — c.to·c.from 제외, 거리 안에서 best
-      let bestAlt = _t50 ? _t50.alt : null;   // ★[T1850] 켬 = 고른 곳(㉡) · ㉢ 이면 null → 아래 빈손 귀환(종전 훑기 · 1.3 배 문은 안 씀)
-      if (!_t50) for (const b of world.villages) {
+      let bestAlt = null;
+      for (const b of world.villages) {
         if (b === c.to || b === c.from) continue;
         if (b.isolated && day < b.isolatedUntilDay) continue;
         // ★[T329] 포위 '상태' 로 거르던 자리 — 이제 위험은 연속이다(위 기대손실의 T). 여기선 안 거른다.
@@ -25925,56 +25924,6 @@ function _t1831OutF(bv, r, q) {
 }
 const T1818_RET_HOME_IMPACT = (typeof process !== 'undefined' && process.env && process.env.T1818_RET_HOME_IMPACT === '1');
 function _t1818HomeP(home, r, q) { return q > 0 ? _impactSellV2(home, r, q) / q : 0; }
-// ★★[T1850 계측 값 · 끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트] 도착 문 = 세 길 가운데 가장 큰 값(정한 수 0.5 · 1.3 · 두 번을 켬 길에서 안 씀).
-//   ㉠ 여기서 팔고 받아 올 짐을 사서 집으로 = 정산의 판 값(`_impactSellV2` × `_t784Arrive` · 둘째 화물도 · × (1 − TAU)) + 받아 올 다리 값
-//      (정산 고르기 `_settleRetResV2` · 양 `_impactBuyV2` · 값 `_legProfitPerUnit(산 값, 집 값, 운반비, 잃음)` — 떠날 때 `_t1794RetValue` 의 꼬리와 같은 함수 · 집 값은 T1818 켬이면 적분)
-//   ㉡ 문이 훑는 마을(같은 거름 · `infoRange`) 가운데 그곳 ㉠ 사슬 − 더 걷는 운반비(`_legRiskV2` — 떠날 때 다리 함수 · 더 걷는 길 잃음도)가 가장 큰 곳
-//   ㉢ 실은 채 집으로 = 받아 올 다리 값과 같은 읽기(산 값 0 · 집 값 · 운반비 · 잃음)
-//   걷는 날 값: 떠날 때 갈 곳 고르기(`totalProfit` 견줌)도 날을 값으로 안 친다(날은 떠날지 말지 문 `lp.mv × tripDays` 에만) → 이 문도 안 친다.
-const T1850_ARRIVE_BEST = (typeof process !== 'undefined' && process.env && process.env.T1850_ARRIVE_BEST === '1');
-const _t1850Stat = { n: 0, k: [0, 0, 0], hops: {} };
-function _t1850Leg(world, c, x, y, d, r) {   // 한 다리 운반비(낱개) · 잃음 — 떠날 때와 같은 함수
-  const R = _legRiskV2(world, { v: x }, { v: y }, d);
-  return { tc: T1152_TC ? _t1152Tc(c._t1152Mv || 0, d, r) : R.transportCostPerUnit, loss: R.expectedLossRatio };
-}
-function _t1850Chain(world, c, bv, bp, pricesFrom, q, q2, dAt, day) {   // ㉠ 사슬(bv 에서 팔고 사서 집으로)
-  let g = _impactSellV2(bv, c.giveRes, q) * (T784_CARGO_AGE ? _t784Arrive(c, c.giveRes, dAt) : 1);
-  if (c.giveRes2 && q2 > 0) g += _impactSellV2(bv, c.giveRes2, q2) * (T784_CARGO_AGE ? _t784Arrive(c, c.giveRes2, dAt) : 1);
-  const net = g * (1 - TAU);
-  const rr = _settleRetResV2(world, { from: c.from, to: bv, giveRes: c.giveRes, returnRes: c.returnRes }, day, pricesFrom, bp, true);
-  if (!rr) return net;
-  const buy = _impactBuyV2(bv, rr, net / (1 + TAU), v1.seedReserveHeld(bv, rr));
-  if (!(buy.qty > 0)) return net;
-  const L = _t1850Leg(world, c, bv, c.from, v1.villageDist(bv, c.from), rr);
-  return net + _legProfitPerUnit(buy.cost / buy.qty, T1818_RET_HOME_IMPACT ? _t1818HomeP(c.from, rr, buy.qty * (1 - L.loss)) : (pricesFrom[rr] || 0), L.tc, L.loss) * buy.qty;
-}
-function _t1850Home(world, c, pricesFrom, r, q) {   // ㉢ 한 품목(실은 채 집으로)
-  if (!(q > 0)) return 0;
-  const L = _t1850Leg(world, c, c.to, c.from, v1.villageDist(c.to, c.from), r);
-  return _legProfitPerUnit(0, T1818_RET_HOME_IMPACT ? _t1818HomeP(c.from, r, q * (1 - L.loss)) : (pricesFrom[r] || 0), L.tc, L.loss) * q;
-}
-function t1850Pick(world, c, day, q, outboundLoss, pricesTo, pricesFrom) {   // → { k: 0 ㉠ · 1 ㉡ · 2 ㉢, alt, vals }
-  const q2 = (c.giveRes2 && c.giveAmt2 > 0) ? c.giveAmt2 * (1 - outboundLoss) : 0;
-  const A = _t1850Chain(world, c, c.to, pricesTo, pricesFrom, q, q2, day, day);
-  const C = _t1850Home(world, c, pricesFrom, c.giveRes, q) + (q2 > 0 ? _t1850Home(world, c, pricesFrom, c.giveRes2, q2) : 0);
-  let alt = null, B = -Infinity;
-  for (const b of world.villages) {   // 문의 다른 곳 훑기와 같은 거름
-    if (b === c.to || b === c.from) continue;
-    if (b.isolated && day < b.isolatedUntilDay) continue;
-    if ((c.from && c.from._grudgeBlock && c.from._grudgeBlock[b.name]) || (b._grudgeBlock && c.from && b._grudgeBlock[c.from.name])) continue;
-    const dH = v1.villageDist(c.to, b);
-    if (dH > (world.infoRange || 400)) continue;
-    const L = _t1850Leg(world, c, c.to, b, dH, c.giveRes);
-    const L2 = q2 > 0 ? _t1850Leg(world, c, c.to, b, dH, c.giveRes2) : null;
-    const val = _t1850Chain(world, c, b, computeShadowPrices(b), pricesFrom, q * (1 - L.loss), q2 * (1 - L.loss), day + travelDaysForDistance(dH), day) - L.tc * q - (L2 ? L2.tc * q2 : 0);
-    if (val > B) { B = val; alt = { v: b, netRev: val, dist: dH }; }
-  }
-  const k = (B > A && B > C) ? 1 : (C > A ? 2 : 0);
-  _t1850Stat.n++; _t1850Stat.k[k]++;
-  if (k === 1) { const h = (c._rerouted || 0) + 1; _t1850Stat.hops[h] = (_t1850Stat.hops[h] || 0) + 1; }
-  return { k, alt: k === 1 ? alt : null, vals: [A, B, C] };
-}
-function t1850Stat() { return { on: T1850_ARRIVE_BEST, n: _t1850Stat.n, k: _t1850Stat.k.slice(), hops: Object.assign({}, _t1850Stat.hops) }; }
 function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pricesFrom, pTo) {
     // ★시장 충격 정산(2026-07-12): 매도 수익 = ∫p(s)ds(재고 증가 방향) — 대량 투하는 가격을 스스로
     //   누름(종전 flat deliveredGive×pTo는 호가 불변 가정 → 소시장 덤핑 과대수익). 재고 가산 '전' 계산.
@@ -26982,7 +26931,7 @@ module.exports = {
   tickRecovery, recoveryFoodThreshold, recoveryFoodHave,
   // ★[T299] 둘째 화물·관문의 문 — 하네스와 `lab-wiring-check [H]` 가 엔진 **기본이 끔인지** 실측한다(사본 0)
   cargoTwoOn, cargoTwoGateOn, _legProfitPerUnit,
-  T1818_RET_HOME_IMPACT, _t1818HomeP, T1831_OUT_IMPACT, _t1831OutF, T1850_ARRIVE_BEST, t1850Pick, t1850Stat,   // ★[T1818] 계측 값(끔 기본) — 하네스
+  T1818_RET_HOME_IMPACT, _t1818HomeP, T1831_OUT_IMPACT, _t1831OutF,   // ★[T1818] 계측 값(끔 기본) — 하네스
   _t1794: { retValue: _t1794RetValue, departRet: _departRetResV2, departScan: _departRetScanV2, settleRet: _settleRetResV2, settleFbScan: _settleFbScanV2, pick: _retPickV2, touch: _t1794Touch, on: T1794_RETURN_VALUE },   // ★[T1794] 하네스
   killTrader,   // ★[T1461] 행상 피살과 같은 문(짐승에게 쓰러진 캐러반 상인 — 서버가 같은 함수를 부른다 · 사본 0)
   // ★★[T525] 존 경계 넘기 뼈대 — 호스트(존 서버·자)가 **같은 두 함수**로 스텁을 만든다(답하는 쪽 스냅 · 받는 쪽 스텁 · 사본 0)
