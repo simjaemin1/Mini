@@ -15008,14 +15008,6 @@ function t1769MargK(fl, N, Fr) {
   return N + lo;
 }
 // MOD 비(순수): 세 항 합 s · 사람 N · 쓴 K → 세 항에 곱할 수(합이 양수인 날만 K 여유 · 그 밖 1)
-// 공유 도구 배수(도구 쓰는 사람 toolDeps 명 · 곳간 도구를 좋은 것부터 나눔 — 맨손 0.25) · ★[T1780] tickVillage 의 셈을 옮김(값 같음)
-function toolMixOf(v, toolDeps, stoneB) {
-  const ni = Math.min(toolDeps, v.storage.iron_tool || 0);            // 철도구(1.8×, 레거시 잔재만 — 신규 생산 0)
-  const nb = Math.min(toolDeps - ni, v.storage.bronze_tool || 0);     // 청동도구(1.4×, 레거시 잔재만 — 신규 생산 0)
-  const ns = Math.min(toolDeps - ni - nb, v.storage.tool || 0);       // ★석기(간돌) — S3: 품질(_toolQ) 배수. 막석기 1.25× ~ 명장석기 1.55×(중심 ~1.4 = 종전 칼리브).
-  const nn = toolDeps - ni - nb - ns;                                 // 맨손(0.25×)
-  return [ni, nb, ns, nn, (ni * 1.8 + nb * 1.4 + ns * stoneB + nn * 0.25) / toolDeps];
-}
 function t1769ModF(s, N, K) { return s > 0 ? Math.max(0, 1 - Math.pow(N / Math.max(1, K), LOGISTIC_THETA)) : 1; }
 function _t931SeasonSlot(v, raw) {
   let base = raw;
@@ -18861,8 +18853,11 @@ function tickVillage(v, day) {
   // ★S3 석기 품질 boost: 마을 석기 품질 EMA(_toolQ, 석공 최고숙련 추종). 첫 틱/미설정 시 종전 1.4로 폴백(칼리브 보존).
   const _stoneToolBoost = (v._toolQ != null) ? v._toolQ : 1.4;
   if (toolDeps > 0) {
-    const [ni, nb, ns, nn, _tb] = toolMixOf(v, toolDeps, _stoneToolBoost);   // ★[T1780] 같은 셈을 함수로(글자 옮김 · 값 같음)
-    toolBoostShared = _tb;
+    const ni = Math.min(toolDeps, v.storage.iron_tool || 0);            // 철도구(1.8×, 레거시 잔재만 — 신규 생산 0)
+    const nb = Math.min(toolDeps - ni, v.storage.bronze_tool || 0);     // 청동도구(1.4×, 레거시 잔재만 — 신규 생산 0)
+    const ns = Math.min(toolDeps - ni - nb, v.storage.tool || 0);       // ★석기(간돌) — S3: 품질(_toolQ) 배수. 막석기 1.25× ~ 명장석기 1.55×(중심 ~1.4 = 종전 칼리브).
+    const nn = toolDeps - ni - nb - ns;                                 // 맨손(0.25×)
+    toolBoostShared = (ni * 1.8 + nb * 1.4 + ns * _stoneToolBoost + nn * 0.25) / toolDeps;
     if (T1617_WOOD_DAY) v._t1617Mix = [ni, nb, ns, nn];   // ★[T1617] 켬 = 한 타 몫 ā 의 가중(위 `toolBoostShared` 와 같은 수 · 끔 = 이 줄 무동작)
   }
   // 봉쇄 = 교역만 차단. 산출 자체는 영향 없음 (자급 마을은 영향 X).
