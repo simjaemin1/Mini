@@ -16,7 +16,7 @@ const tot = (m, i) => { let s = 0; for (const r of m.values()) s += r[i] || 0; r
 const q = (a, f) => { a = a.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor((a.length - 1) * f))] : NaN; };
 const ktot = (d, i) => { const r = K.get(d); if (!r || !r.length || r[0].length <= i) return null; let s = 0; for (const x of r) s += x[i] || 0; return s; };
 const kNear = (d, i) => { for (let e = d; e > d - 5; e--) { const t = ktot(e, i); if (t != null) return t; } return null; };
-const H = ['날', '사람 앞 → 끝', '출생', '죽음 늙어', '굶어', '그 밖(식)', '싸움(_warDeadTot)', '떠남', '장부 밖(출생 − Δ사람 − 죽음 − 떠남)', '1297 닫힌 마을-날', '곳간 날치 가운데', '아래 사분위', '땔감 모자란 마을-날(fc<1)', 'fc 가운데(모자란 날)', '땔감 재고 합(끝날)', 'K 묶음 땔·식·자리(하루 평균 마을)', 'N>fuelK', 'N>slotK', '로지스틱 음수', '건강<0.5 마을-날', 'dP 가운데'];
+const H = ['날', '사람 앞 → 끝', '출생', '죽음 늙어', '굶어', '그 밖(식)', '싸움(_warDeadTot)', '떠남', '장부 밖(출생 − Δ사람 − 죽음 − 떠남)', '장부 밖 − 전사 − 짐승(T1838 관찰기 칸 · 포로는 세계 안에서 옮겨 가 뺌)', '1297 닫힌 마을-날', '곳간 날치 가운데', '아래 사분위', '땔감 모자란 마을-날(fc<1)', 'fc 가운데(모자란 날)', '땔감 재고 합(끝날)', 'K 묶음 땔·식·자리(하루 평균 마을)', 'N>fuelK', 'N>slotK', '로지스틱 음수', '건강<0.5 마을-날', 'dP 가운데'];
 console.log('| ' + H.join(' | ') + ' |'); console.log('|' + H.map(() => '---').join('|') + '|');
 for (const [a, b] of W) {
   const A = near(a - 1), B = near(b); let bs = 0; for (let d = a; d <= b; d++) bs += born.get(d) || 0;
@@ -30,5 +30,5 @@ for (const [a, b] of W) {
       const m = Math.min(sl, pr, fu); if (m === fu) bf++; else if (m === pr) bp++; else bs_++;
       if (N > fu) gtF++; if (N > sl) gtS++; if (lo < 0) lg++; if (he != null && he < 0.5) hl++; } }
   const per = (x) => nk ? (x / nk).toFixed(1) : '–';
-  console.log(`| ${a} ~ ${b} | ${tot(A, 1)} → ${tot(B, 1)} | ${bs} | ${old} | ${st} | ${dead - old - st} | ${war} | ${left} | ${bs - (tot(B, 1) - tot(A, 1)) - dead - left} | ${gc} | ${q(gd, 0.5).toFixed(1)} | ${q(gd, 0.25).toFixed(1)} | ${nk ? fs_ : '–'} | ${fcs.length ? q(fcs, 0.5).toFixed(2) : '–'} | ${wood == null ? '–' : Math.round(wood)} | ${per(bf)} · ${per(bp)} · ${per(bs_)} | ${per(gtF)} | ${per(gtS)} | ${per(lg)} | ${nk ? hl : '–'} | ${q(dp, 0.5).toFixed(3)} |`);
+  console.log(`| ${a} ~ ${b} | ${tot(A, 1)} → ${tot(B, 1)} | ${bs} | ${old} | ${st} | ${dead - old - st} | ${war} | ${left} | ${bs - (tot(B, 1) - tot(A, 1)) - dead - left} | ${(() => { const r0 = [...B.values()][0]; if (!r0 || r0.length < 13) return '–'; const ex = (tot(B, 10) - tot(A, 10)) + (tot(B, 11) - tot(A, 11)); const a0 = [...A.values()][0]; return a0 && a0.length >= 13 ? bs - (tot(B, 1) - tot(A, 1)) - dead - left - ex : '–'; })()} | ${gc} | ${q(gd, 0.5).toFixed(1)} | ${q(gd, 0.25).toFixed(1)} | ${nk ? fs_ : '–'} | ${fcs.length ? q(fcs, 0.5).toFixed(2) : '–'} | ${wood == null ? '–' : Math.round(wood)} | ${per(bf)} · ${per(bp)} · ${per(bs_)} | ${per(gtF)} | ${per(gtS)} | ${per(lg)} | ${nk ? hl : '–'} | ${q(dp, 0.5).toFixed(3)} |`);
 }

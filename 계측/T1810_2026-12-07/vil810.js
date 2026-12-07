@@ -1,6 +1,6 @@
 // T1810 표 5 — 마을 줄. node vil810.js a b <바탕 obs> <켬 obs>(폴더 여럿은 + 로 이음 · 뒤가 덮음) [n=5] — 바탕에서 a~b "그 밖 죽음"(dead − old − starved) 많은 마을 n 곳, 두 팔의 그 기간 줄
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const [a, b] = [+process.argv[2], +process.argv[3]], dirs = [process.argv[4], process.argv[5]], n = +process.argv[6] || 5;
+const [A0, B0] = [+process.argv[2], +process.argv[3]], [a, b] = [A0, B0], dirs = process.argv.slice(4).filter((x) => isNaN(+x)), n = +(process.argv.slice(4).find((x) => !isNaN(+x)) || 5);
 const rdL = (p) => fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : fs.existsSync(p + '.gz') ? zlib.gunzipSync(fs.readFileSync(p + '.gz')).toString() : '';
 function load(dirs) {
   const D = new Map(), V = new Map(), K = new Map();
@@ -13,7 +13,7 @@ function load(dirs) {
   return { D, V, K, near };
 }
 const A = dirs.map(load);
-function row(S, vid) {
+function row(S, vid, a = A0, b = B0) {
   const p = S.near(a - 1), q = S.near(b); const P = p && p.get(vid), Q = q && q.get(vid); if (!P || !Q) return null;
   let born = 0, prev = null; for (let d = a; d <= b; d++) { const r = S.D.get(d) && S.D.get(d).get(vid); if (!r) continue; const bb = r[8] || 0; born += prev == null ? 0 : (bb >= prev ? bb - prev : bb); prev = bb; }
   let fc = 0, fn = 0, fsd = 0, wm = 0, hs = 0, gd = 0, gn = 0, war0 = null, war1 = null;
@@ -21,8 +21,10 @@ function row(S, vid) {
     const v = S.V.get(d) && S.V.get(d).get(vid); if (v && v[11] > 0) { gd += v[12] / v[11]; gn++; } }
   return { N: `${P[1]} → ${Q[1]}`, fc: fn ? (fc / fn).toFixed(2) : '–', fsd, health: fn ? (hs / fn).toFixed(2) : '–', dead: Q[4] - P[4], other: (Q[4] - P[4]) - (Q[6] - P[6]) - (Q[5] - P[5]), st: Q[5] - P[5], old: Q[6] - P[6], war: war1 != null ? war1 - war0 : '–', born, left: Q[7] - P[7], gran: gn ? (gd / gn).toFixed(1) : '–' };
 }
-const B = A[0], last = B.near(b), ids = [...last.keys()];
-const top = ids.map((v) => [v, row(B, v)]).filter((x) => x[1]).sort((x, y) => y[1].other - x[1].other).slice(0, n);
+const RK = (process.env.RANK || '').split('-').map(Number), ra = RK[0] || A0, rb = RK[1] || B0;   // ★[T1838] 줄 세울 기간(RANK=a-b · 없으면 같은 기간)
+const B = A[0], last = B.near(rb), ids = [...last.keys()];
+const top = ids.map((v) => [v, row(B, v, ra, rb)]).filter((x) => x[1]).sort((x, y) => y[1].other - x[1].other).slice(0, n);
 console.log('| 마을 | 팔 | 사람 | 땔감 충당 평균 | 모자란 날 | 건강 평균 | 죽음 합 | 그 밖(식) | 굶어 | 늙어 | 싸움 | 출생 | 떠남 | 곳간 날치 평균 |');
 console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
-for (const [v] of top) for (const [i, S] of A.entries()) { const r = row(S, v); if (!r) continue; console.log(`| ${v} | ${i ? 'T1457 켬' : '바탕'} | ${r.N} | ${r.fc} | ${r.fsd} | ${r.health} | ${r.dead} | ${r.other} | ${r.st} | ${r.old} | ${r.war} | ${r.born} | ${r.left} | ${r.gran} |`); }
+const LB = (process.env.LABELS || '바탕,T1457 켬').split(',');
+for (const [v] of top) for (const [i, S] of A.entries()) { if (process.env.RANK && i === 0) continue; const r = row(S, v); if (!r) continue; console.log(`| ${v} | ${LB[i] || i} | ${r.N} | ${r.fc} | ${r.fsd} | ${r.health} | ${r.dead} | ${r.other} | ${r.st} | ${r.old} | ${r.war} | ${r.born} | ${r.left} | ${r.gran} |`); }
