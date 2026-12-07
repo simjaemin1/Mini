@@ -9,13 +9,13 @@
 //   ② 손 셈 꼴 셋 — 나가는 짐 이익 < 0 이나 받아 올 짐 값 차가 더 커 떠남(그런 출발 ≥ 1 · 출발한 것은 다 받아 올 값 > 0) /
 //      둘 다 합쳐 0 이하는 안 떠남(출발한 원정 값 > 0) / 받아 올 것이 없는 갈 곳(곳간 빈 갈 곳)은 받아 올 값 0 = 종전 셈 그대로
 //   ③ 같은 함수 — 원정 값이 부르는 두 고르는 함수의 부르는 자리 수(글자) · 떠날 때 원정 값이 고른 받아 올 짐 = 실제 출발한 캐러밴의 받아 올 짐
-//   ④ 메모 켬 = 메모 끔 — 같은 60날 세계(세계 지문 · 출발 목록 · 원정 값 하나하나)
+//   ④ 메모 켬 = 메모 끔 — 같은 60날 세계(세계 지문 · 출발 목록 · 원정 값 하나하나 · 메모는 한 마을 고리 내내 살고 떠나면 내보낸 재화만 다시 잰다)
 //   ⑤ 굶는 마을 갈래 없음 — 원정 값 줄에 굶음 신호가 없다(글자) · 굶음 신호만 바꾸고 고른 받아 올 짐이 같으면 같은 원정 값
 //   ⑥ 미끼 둘(메모리 안 글자 바꿈) — 받아 올 값을 0 으로 두는 사본은 ② 빨강 · 메모를 갈 곳 하나로 묶는 사본은 ④ 빨강
 const path = require('path'), fs = require('fs'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), V2 = path.join(ROOT, 'sim', 'economy-sim-v2.js');
 const BAIT_A = ['  return _legProfitPerUnit(buy.cost / buy.qty,', '  return 0 * _legProfitPerUnit(buy.cost / buy.qty,'];
-const BAIT_B = ['  if (memo) { m = memo.get(b); if (!m) memo.set(b, m = {}); }', '  if (memo) { m = memo.get(0); if (!m) memo.set(0, m = {}); }'];
+const BAIT_B = ['  let e = memo.m.get(b);\n  if (!e) memo.m.set(b, e =', '  let e = memo.m.get(0);\n  if (!e) memo.m.set(0, e ='];
 // 아이: 5마을 60날 세계(같은 기계 `createWorldV2` + `tickWorldV2`) — 글자를 바꿔 끼울 수 있게(앞 커밋 글자 · 미끼)
 const CHILD = (src, bait, seed, probe) => `
 const fs=require('fs'),Module=require('module');const P=${JSON.stringify(V2)};
@@ -90,5 +90,6 @@ try {
   { const b = run(CHILD(null, BAIT_B, 7, true), { T1794_RETURN_VALUE: '1' });
     ok(!(same(P[7], b) && JSON.stringify(P[7].opt) === JSON.stringify(b.opt)), '미끼 B(메모를 갈 곳 하나로 묶음) — 바꾼 자리 1 · ④ 빨강(메모 켬 ≠ 메모 끔)'); }
 } catch (e) { fail++; bad.push(String(e && e.message || e)); console.log('  ✗ ' + (e && e.stack || e)); }
+try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (e) { /* 정리 */ }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 if (fail) { for (const b of bad) console.log('  - ' + b); process.exit(1); }
