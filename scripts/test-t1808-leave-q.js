@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 1
+// @bait 2
 // === scripts/test-t1808-leave-q.js — [T1808 · 계측 값] 하루 걷는 수 = min(q*, 그날 못 먹는 입 수)(`T1808_Q=share` | `=meal` · Ⓑ 줄일 때만) ===
 //
 // ★카드(지시/지시_T1808.md 할 일 2):
@@ -10,6 +10,7 @@
 //   ㉣ 끔 = 종전 바이트: 'B' 에 T1808_Q 없음 · '1' 에 T1808_Q=meal(Ⓑ 아님) · 'B' 에 엉뚱한 값 = T1808 앞 가지 머리(합침 커밋)의 같은 160날
 //   ㉤ 켬은 문다: 'B' + meal 의 흉년 판 날별 떠남 ≠ 'B' 홀로
 // ★미끼 하나(이 파일 안 · 바꾼 자리 정확히 1곳): 자르기를 지운 사본(nGo = floor(q*)) → ㉢ 빨강
+// ★[T1826] ㉥ lack 손 셈 · ㉣′ share · meal 닫힌 판 = T1826 앞(9317fe594) · 미끼 둘(겹침 항 u·b ÷ N 을 지운 사본 → ㉥ 빨강).
 // ★옛 코드(T1808 앞)는 `t1808Mouths` 가 없어 ㉠ ㉡ 빨강.
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1808-leave-q.js
@@ -21,6 +22,7 @@ const { spawnSync, execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const F_E = path.join(ROOT, 'sim', 'economy-sim.js');
 const BASE = process.env.T1808_BASE || '94c18ef43';   // T1808 앞 가지 머리(S3 합침 커밋 · 계측 값 없음)
+const BASE2 = process.env.T1826_BASE || '9317fe594';   // T1826 앞 가지 머리(lack 없음)
 const BAIT_FROM = 'const nGo = T1808_Q ? Math.floor(Math.min(Q.q, t1808Mouths(v, M)) + 1e-9) : Math.floor(Q.q + 1e-9);';
 const BAIT_TO = 'const nGo = Math.floor(Q.q + 1e-9);';
 
@@ -29,7 +31,12 @@ if (process.argv[2] === '--unit') {
   const E = require(path.resolve(process.argv[3]));
   if (typeof E.t1808Mouths !== 'function') { process.stdout.write('\n' + JSON.stringify({ err: 'no t1808Mouths' })); process.exit(0); }
   const M = (c) => ({ N: 100, c: () => c });
-  const out = { q: E.T1808_Q, s95: E.t1808Mouths({}, M(0.95)), s100: E.t1808Mouths({}, M(1)), m75: E.t1808Mouths({ _t1808Gap: 7.5 * E.DAILY_FOOD_CONSUMPTION }, M(0.95)), m0: E.t1808Mouths({}, M(0.5)) };
+  const out = { q: E.T1808_Q, s95: E.t1808Mouths({}, M(0.95)), s100: E.t1808Mouths({}, M(1)), m75: E.t1808Mouths({ _t1808Gap: 7.5 * E.DAILY_FOOD_CONSUMPTION }, M(0.95)), m0: E.t1808Mouths({}, M(0.5)), 
+    // ★[T1826] lack — u + b − u·b ÷ N(N 100 · 하루치 U)
+    lB0: E.t1808Mouths({ _t1808Gap: 7.5 * E.DAILY_FOOD_CONSUMPTION }, M(0.95)), lU0: E.t1808Mouths({ housing: 90 }, M(1)), lMap: E.t1808Mouths({ housing: 200, _mapBeds: 80 }, M(1)),
+    lBoth: E.t1808Mouths({ _t1808Gap: 100 * E.DAILY_FOOD_CONSUMPTION, housing: 0 }, M(1)), lMid: E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1)),
+    lJ: Math.max(Math.abs(E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 - 1e-6 }, M(1)) - E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1))),
+      Math.abs(E.t1808Mouths({ _t1808Gap: (20 + 1e-6) * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1)) - E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1)))) };
   process.stdout.write('\n' + JSON.stringify(out)); process.exit(0);
 }
 // ── 아이 — 한 마을 econ 160날(끔 바이트) ──
@@ -105,6 +112,9 @@ ok(!um.err && um.q === 'meal' && Math.abs(um.m75 - 7.5) < 1e-9 && um.m0 === 0, '
 const un = child(['--unit', F_E], { T1641_LEAVE_MBMC: '1', T1808_Q: 'meal' });
 ok(!un.err && un.q === null && !(un.s95 >= 0 && us.q === null), "Ⓑ 아님('1')이면 값이 안 선다(T1808_Q = null)", un);
 
+const ul = child(['--unit', F_E], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'lack' });
+ok(!ul.err && ul.q === 'lack' && Math.abs(ul.lB0 - 7.5) < 1e-9 && Math.abs(ul.lU0 - 10) < 1e-9 && Math.abs(ul.lMap - 20) < 1e-9 && Math.abs(ul.lBoth - 100) < 1e-9 && Math.abs(ul.lMid - 44) < 1e-9 && ul.lJ < 1e-5,
+  '㉥ [T1826] lack — b 0 이면 meal(7.5) · u 0 이면 b(침상 90 → 10 · 지도 침상 80 → 20) · 둘 다 N → N · u 20 · b 30 → 44 · u · b 에 이어짐', ul);
 console.log('② ㉢ 정본 떠남 — 닫힌 두 마을 흉년 판');
 const cm = child(['--closed', F_E], { T1641_LEAVE_MBMC: 'B', T1808_Q: 'meal' });
 judgeC(cm, '');
@@ -122,12 +132,26 @@ for (const [k, q] of [['B', ''], ['1', 'meal'], ['B', 'x']]) {
   ok(!!wo && !wo.err && !wn.err && wo.h === wn.h, `㉣ '${k}' + T1808_Q='${q || '없음'}' = ${BASE} 와 같은 160날`, [wn.h, wo && wo.h]);
 }
 
+console.log('③′ [T1826] share · meal = T1826 앞(' + BASE2 + ') 닫힌 판 같은 떠남');
+{
+  let O2 = null; try { O2 = execFileSync('git', ['show', BASE2 + ':sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch (e) { O2 = null; }
+  const f2 = path.join(ROOT, 'sim', `_t1808_old2_${process.pid}.js`); if (O2) { fs.writeFileSync(f2, O2); tmp.push(f2); }
+  for (const q of ['share', 'meal']) {
+    const a = O2 ? child(['--closed', f2], { T1641_LEAVE_MBMC: 'B', T1808_Q: q }) : null, n = child(['--closed', F_E], { T1641_LEAVE_MBMC: 'B', T1808_Q: q });
+    ok(!!a && !a.err && !n.err && a.sig === n.sig && a.moves === n.moves, `㉣′ B + ${q} 닫힌 판 = ${BASE2}`, [n.moves, n.sig, a && a.sig]);
+  }
+}
 console.log('④ 미끼(이 파일 안 · 바꾼 자리 1곳)');
 {
   const B = copyWith(BAIT_FROM, BAIT_TO, 'bait');
   const r = child(['--closed', B.f], { T1641_LEAVE_MBMC: 'B', T1808_Q: 'meal' });
   const save = { pass, fail }; const s = console.log; console.log = () => {}; let res; try { res = judgeC(r, '미끼 '); } finally { console.log = s; pass = save.pass; fail = save.fail; }
   ok(B.cnt === 1 && !r.err && res === false, '★미끼 바꾼 자리 1곳(자르기를 지운 사본) — ㉢ 빨강', [B.cnt, r.bad, r.bound]);
+}
+{
+  const B = copyWith('    return u + b - u * b / N;', '    return u + b;', 'bait2');
+  const r = child(['--unit', B.f], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'lack' });
+  ok(B.cnt === 1 && !r.err && Math.abs(r.lMid - 44) > 1e-6, '★미끼 둘(T1826 · 겹침 항을 지운 사본) — ㉥ lMid ≠ 44', [B.cnt, r.lMid]);
 }
 console.log(`\n=== T1808 하네스: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
