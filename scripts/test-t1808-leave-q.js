@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 2
+// @bait 3
 // === scripts/test-t1808-leave-q.js — [T1808 · 계측 값] 하루 걷는 수 = min(q*, 그날 못 먹는 입 수)(`T1808_Q=share` | `=meal` · Ⓑ 줄일 때만) ===
 //
 // ★카드(지시/지시_T1808.md 할 일 2):
@@ -11,6 +11,10 @@
 //   ㉤ 켬은 문다: 'B' + meal 의 흉년 판 날별 떠남 ≠ 'B' 홀로
 // ★미끼 하나(이 파일 안 · 바꾼 자리 정확히 1곳): 자르기를 지운 사본(nGo = floor(q*)) → ㉢ 빨강
 // ★[T1826] ㉥ lack 손 셈 · ㉣′ share · meal 닫힌 판 = T1826 앞(9317fe594) · 미끼 둘(겹침 항 u·b ÷ N 을 지운 사본 → ㉥ 빨강).
+// ★[T1834] 계측 값 `T1834_C_ATE`(Bi0 줄 · 못 먹은 입이 있는 날 몫 c(n) ≤ 오늘 먹은 양 ÷ (n × 하루치)):
+//   ㉠′ 끔 = T1834 앞(24a29c95b) 바이트(Bi0 + meal · Bi0 + lack · B + T1834=1 · Bi0 + meal + T1834='x' — 한 마을 160날 · 닫힌 판)
+//   ㉡′ 못 먹은 입 0(줄에 ate 없음) = 종전 모형 · ㉢′ 손 셈(제 마을 t1641Day 줄 · 받는 곳 t1641Cands 들은 줄) · ㉣″ 모자람 → 0 에 이어짐
+//   ㉦ 저장 · 불러오기(JSON 왕복 · 서버 SERIALIZE_SKIP 에 없음) · 미끼 셋(바꾼 자리 1곳 · 몫 상한을 지운 사본 → ㉢′ 빨강)
 // ★옛 코드(T1808 앞)는 `t1808Mouths` 가 없어 ㉠ ㉡ 빨강.
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1808-leave-q.js
@@ -23,6 +27,7 @@ const ROOT = path.resolve(__dirname, '..');
 const F_E = path.join(ROOT, 'sim', 'economy-sim.js');
 const BASE = process.env.T1808_BASE || '94c18ef43';   // T1808 앞 가지 머리(S3 합침 커밋 · 계측 값 없음)
 const BASE2 = process.env.T1826_BASE || '9317fe594';   // T1826 앞 가지 머리(lack 없음)
+const BASE3 = process.env.T1834_BASE || '24a29c95b';   // T1834 앞 가지 머리
 const BAIT_FROM = 'const nGo = T1808_Q ? Math.floor(Math.min(Q.q, t1808Mouths(v, M)) + 1e-9) : Math.floor(Q.q + 1e-9);';
 const BAIT_TO = 'const nGo = Math.floor(Q.q + 1e-9);';
 
@@ -37,6 +42,45 @@ if (process.argv[2] === '--unit') {
     lBoth: E.t1808Mouths({ _t1808Gap: 100 * E.DAILY_FOOD_CONSUMPTION, housing: 0 }, M(1)), lMid: E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1)),
     lJ: Math.max(Math.abs(E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 - 1e-6 }, M(1)) - E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1))),
       Math.abs(E.t1808Mouths({ _t1808Gap: (20 + 1e-6) * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1)) - E.t1808Mouths({ _t1808Gap: 20 * E.DAILY_FOOD_CONSUMPTION, housing: 70 }, M(1)))) };
+  process.stdout.write('\n' + JSON.stringify(out)); process.exit(0);
+}
+// ── 아이 — [T1834] 먹은 양 몫 손 셈 ──
+if (process.argv[2] === '--ate') {
+  const E = require(path.resolve(process.argv[3]));
+  if (typeof E.t1834Ate !== 'function') { process.stdout.write('\n' + JSON.stringify({ err: 'no t1834Ate' })); process.exit(0); }
+  const U = E.DAILY_FOOD_CONSUMPTION;
+  // 곳간 넉넉한 줄: F 큼 → 종전 cF = 1(n ≤ 120)
+  const row = { d: 5, N: 100, F: 100000 * U, P: 100 * U, Imp: 0, cntF: 50, capF: 60, beds: null, bR: 0, H: 10 };
+  const m0 = E.t1641M(row), mA = E.t1641M(Object.assign({}, row, { ate: 60 * U }));
+  const nn = [1, 50, 60, 100, 120];
+  const g0 = nn.map((n) => m0.c(n)), gA = nn.map((n) => mA.c(n));
+  // ㉡′ ate 없음 = 종전(같은 함수 t1652Model 의 c)
+  const old = E.t1652Model(row); const same0 = nn.every((n) => m0.c(n) === old.c(n) && m0.cF(n) === old.cF(n));
+  // ㉣″ ate → N × 하루치 에서 c(N) → 종전
+  const near = E.t1641M(Object.assign({}, row, { ate: 100 * U * (1 - 1e-7) }));
+  const cont = Math.abs(near.c(100) - m0.c(100));
+  // 제 마을: t1641Day 가 오늘 먹은 양을 줄에 싣는다
+  E.setSeed(11);
+  const v = E.createVillage({ name: 'h', initialPop: 40, fertility: 0.8, water: 0.3, game: 0.3, wood: 1, ore: 0, stone: 1, size: 400 });
+  v._t1834Ate = 10 * U; E.t1641Day(v, 5, 40, 0.01, 30 * U, 0);
+  const hr = v._t1641Ring[v._t1641Ring.length - 1];
+  const hM = E.t1641M(Object.assign({ H: 10 }, hr));
+  const v2 = E.createVillage({ name: 'h2', initialPop: 40, fertility: 0.8, water: 0.3, game: 0.3, wood: 1, ore: 0, stone: 1, size: 400 });
+  v2._t1834Ate = null; E.t1641Day(v2, 5, 40, 0.01, 30 * U, 0);
+  const hr2 = v2._t1641Ring[v2._t1641Ring.length - 1];
+  // 받는 곳: 들은 줄(ate 있음)을 t1641Cands 가 같은 함수로 읽는다
+  const a = E.createVillage({ name: 'a', initialPop: 30, fertility: 0.8, water: 0.3, game: 0.3, wood: 1, ore: 0, stone: 1, size: 400 });
+  const b = E.createVillage({ name: 'b', initialPop: 30, fertility: 0.8, water: 0.3, game: 0.3, wood: 1, ore: 0, stone: 1, size: 400 });
+  a._distIdx = 0; b._distIdx = 1; const W = { villages: [a, b], _distMatrix: [[0, 500], [500, 0]] }; a._world = b._world = W;
+  b._t1641Ring = [Object.assign({}, row, { d: 1, N: 30, ate: 15 * U })];
+  const C = E.t1641Cands(a, 10, 10); const dM = C.length ? C[0].M : null;
+  // ㉦ 저장 · 불러오기 — JSON 왕복 뒤 같은 몫
+  const back = JSON.parse(JSON.stringify({ a: v._t1834Ate, R: v._t1641Ring }));
+  const bM = E.t1641M(Object.assign({ H: 10 }, back.R[back.R.length - 1]));
+  const out = { on: E.T1834_C_ATE, g0, gA, same0, cont,
+    hAte: hr.ate / U, hHas2: Object.prototype.hasOwnProperty.call(hr2, 'ate'), hC40: hM.c(40), hC20: hM.c(20), hOld40: E.t1652Model(Object.assign({ H: 10 }, hr)).c(40),
+    dN: C.length, dC30: dM ? dM.c(30) : null, dC31: dM ? dM.c(31) : null, dC10: dM ? dM.c(10) : null,
+    sv: back.a === v._t1834Ate && bM.c(40) === hM.c(40) && bM.c(20) === hM.c(20) };
   process.stdout.write('\n' + JSON.stringify(out)); process.exit(0);
 }
 // ── 아이 — 한 마을 econ 160날(끔 바이트) ──
@@ -92,7 +136,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
 const tmp = [];
 process.on('exit', () => { for (const f of tmp) { try { fs.rmSync(f, { force: true }); } catch (e) {} } });
 const child = (args, env) => {
-  const e = Object.assign({}, process.env); delete e.T1641_LEAVE_MBMC; delete e.T1808_Q; Object.assign(e, env || {});
+  const e = Object.assign({}, process.env); delete e.T1641_LEAVE_MBMC; delete e.T1808_Q; delete e.T1834_C_ATE; Object.assign(e, env || {});
   const r = spawnSync(process.execPath, [__filename].concat(args), { env: e, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 900000 });
   try { return JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (err) { return { err: String(err), tail: String(r.stderr || '').slice(-400) }; }
 };
@@ -152,6 +196,39 @@ console.log('④ 미끼(이 파일 안 · 바꾼 자리 1곳)');
   const B = copyWith('    return u + b - u * b / N;', '    return u + b;', 'bait2');
   const r = child(['--unit', B.f], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'lack' });
   ok(B.cnt === 1 && !r.err && Math.abs(r.lMid - 44) > 1e-6, '★미끼 둘(T1826 · 겹침 항을 지운 사본) — ㉥ lMid ≠ 44', [B.cnt, r.lMid]);
+}
+console.log('⑤ [T1834] 먹은 양 몫(T1834_C_ATE)');
+const judgeA = (r, tag) => ok(!r.err && r.on === true
+  && r.g0.every((x) => x === 1) && Math.abs(r.gA[0] - 1) < 1e-12 && Math.abs(r.gA[1] - 1) < 1e-12 && Math.abs(r.gA[2] - 1) < 1e-12 && Math.abs(r.gA[3] - 0.6) < 1e-12 && Math.abs(r.gA[4] - 0.5) < 1e-12
+  && Math.abs(r.hAte - 10) < 1e-12 && r.hHas2 === false && Math.abs(r.hC40 - 0.25) < 1e-12 && Math.abs(r.hC20 - 0.5) < 1e-12 && r.hOld40 > 0.25 + 1e-6
+  && r.dN === 1 && Math.abs(r.dC30 - 0.5) < 1e-12 && Math.abs(r.dC31 - 15 / 31) < 1e-12 && Math.abs(r.dC10 - 1) < 1e-12,
+  `${tag}㉢′ 손 셈 — 먹은 60 하루치 · n 100 → 0.6 · 120 → 0.5 · 60 이하 → 1 · 제 마을 t1641Day 줄(먹은 10 · n 40 → 0.25 · 20 → 0.5) · 받는 곳 들은 줄(먹은 15 · n 30 → 0.5 · 31 → 15/31 · 10 → 1)`, r);
+const ua = child(['--ate', F_E], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'meal', T1834_C_ATE: '1' });
+judgeA(ua, '');
+ok(!ua.err && ua.same0 === true, '㉡′ 줄에 ate 없음(못 먹은 입 0) = 종전 t1652Model 몫(n 1 · 50 · 60 · 100 · 120)', ua.same0);
+ok(!ua.err && ua.cont < 1e-6, '㉣″ 먹은 양 → N × 하루치(모자람 → 0) 이면 c(N) → 종전', ua.cont);
+const vsrc = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'), sk = (vsrc.match(/const SERIALIZE_SKIP = new Set\(\[[\s\S]*?\]\)/) || [''])[0];
+ok(!ua.err && ua.sv === true && sk.length > 0 && !/_t1834Ate|_t1641Ring/.test(sk), '㉦ 저장 · 불러오기 — JSON 왕복 뒤 같은 몫 · 서버 SERIALIZE_SKIP 에 _t1834Ate · _t1641Ring 없음', [ua.sv, sk.length]);
+const uo = child(['--ate', F_E], { T1641_LEAVE_MBMC: 'B', T1808_Q: 'meal', T1834_C_ATE: '1' });
+ok(!uo.err && uo.on === false && uo.hHas2 === false && uo.hAte == null, "Bi0 아님('B')이면 값이 안 선다 · 줄에 ate 안 실림", [uo.on, uo.hAte]);
+{
+  let O3 = null; try { O3 = execFileSync('git', ['show', BASE3 + ':sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch (e) { O3 = null; }
+  const f3 = path.join(ROOT, 'sim', `_t1808_old3_${process.pid}.js`); if (O3) { fs.writeFileSync(f3, O3); tmp.push(f3); }
+  for (const [k, q, c] of [['Bi0', 'meal', ''], ['Bi0', 'lack', ''], ['B', 'meal', '1'], ['Bi0', 'meal', 'x']]) {
+    const env = Object.assign({ T1641_LEAVE_MBMC: k, T1808_Q: q }, c ? { T1834_C_ATE: c } : {});
+    const wo = O3 ? child(['--world', f3], env) : null, wn = child(['--world', F_E], env);
+    const co = O3 ? child(['--closed', f3], env) : null, cn = child(['--closed', F_E], env);
+    ok(!!wo && !wo.err && !wn.err && wo.h === wn.h && !!co && !co.err && !cn.err && co.sig === cn.sig && co.moves === cn.moves,
+      `㉠′ 끔 '${k}' + ${q} + T1834_C_ATE='${c || '없음'}' = ${BASE3} 와 같은 160날 · 닫힌 판`, [wn.h && wn.h.slice(0, 8), wo && wo.h && wo.h.slice(0, 8), cn.moves, cn.sig, co && co.sig]);
+  }
+  const cA = child(['--closed', F_E], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'meal', T1834_C_ATE: '1' }), cM = child(['--closed', F_E], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'meal' });
+  console.log('  · 닫힌 판 Bi0 + meal 떠남 ' + cM.moves + ' · + T1834_C_ATE ' + cA.moves + (cA.sig !== cM.sig ? ' (날별 다름)' : ' (같음)'));
+}
+{
+  const B = copyWith('  const cF = (n, dF) => n <= 0 ? 1 : Math.min(A.cF(n, dF), E / n);', '  const cF = (n, dF) => n <= 0 ? 1 : A.cF(n, dF);', 'bait3');
+  const r = child(['--ate', B.f], { T1641_LEAVE_MBMC: 'Bi0', T1808_Q: 'meal', T1834_C_ATE: '1' });
+  const save = { pass, fail }; const s = console.log; console.log = () => {}; let res; try { res = judgeA(r, '미끼 '); } finally { console.log = s; pass = save.pass; fail = save.fail; }
+  ok(B.cnt === 1 && !r.err && res === false, '★미끼 셋(T1834 · 바꾼 자리 1곳 · 먹은 양 상한을 지운 사본) — ㉢′ 빨강', [B.cnt, r.gA]);
 }
 console.log(`\n=== T1808 하네스: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
