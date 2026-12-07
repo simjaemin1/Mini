@@ -25034,6 +25034,7 @@ function* tickTradeV2Steps(world, day) {
   for (const a of data) {
     if (_t698n++) yield 'a';   // ★[T698] 쉼표 — 마을 하나 사이(첫 마을 앞은 안 쉰다 · `continue` 와 무관하게 사이마다 한 번)
     const _r84 = T1384_FOOD_ROUTE ? _t1384Resv(world) : null;   // ★[T1384 ②] 길 위의 먹을 것(끔 = null · 아래 받는 값 곱 무동작)
+    const _r63 = (T1863_OUT_OWN_RETURN && T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? _t1863Resv(world) : null;   // ★[T1863] 받는 마을 제 캐러밴의 돌아오는 짐(끔 = null · 아래 T1831 적분 무변)
     // ★3일 게이트·동시8%·가치상한 전부 폐지 — 매일 검사, 조건 되면 연속 교역.
     //   실질 제한은 아래 spareCap(여유노동)뿐 — 마을 글럿도에서 창발(하드 %캡 아님).
     if (a.v.isolated && day < a.v.isolatedUntilDay) continue;
@@ -25140,7 +25141,7 @@ function* tickTradeV2Steps(world, day) {
           //   진짜 정합은 '귀환 leg 기대가치 모델링'과 세트(후속 설계 후보) — 그 전까지 기대는 근사, 정산은 진실.
           //   ★[T233] 세 줄을 `_legProfitPerUnit` 으로 **이름만 올렸다** — 곱·뺄셈 순서 그대로라 비트 동일.
           //     첫째와 둘째가 **같은 함수**를 부르게 하려면 식이 이름을 가져야 한다(사본 금지 · T200 문법).
-          const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio)) : pTo;   // ★[T1831] 켬 = 받는 곳간에 닿는 양을 더할 때의 적분 ÷ 그 자리 값(끔 = pTo 그대로)
+          const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio), _r63 ? _t1136Rv(_r63, b.v, cand.res, day + travelDaysForDistance(dist)) : 0) : pTo;   // ★[T1831] 켬 = 받는 곳간에 닿는 양을 더할 때의 적분 ÷ 그 자리 값(끔 = pTo 그대로)
           const profitPerUnit = _legProfitPerUnit(pFrom, T784_CARGO_AGE ? _pTo31 * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : _pTo31, transportCostPerUnit, expectedLossRatio);   // ★[T784] 켬 = 도착 날 신선도 곱
           const _ret94 = T1794_RETURN_VALUE ? _t1794RetValue(world, a, b, N, cand.res, N_units, expectedLossRatio, transportCostPerUnit, lp.mv, dist, _crisisA, day, _m94) : 0;   // ★[T1794] 켬 = 받아 올 짐의 값 차(끔 = 0)
           const totalProfit = profitPerUnit * N_units + _ret94;   // ★[T1794] 원정 값 — 이익 문 · 갈 곳 고르기 · 기회비용 문이 같이 읽는다(끔 = 종전 값)
@@ -25810,13 +25811,24 @@ function _t1794RetValue(world, a, b, N, giveRes, nUnits, loss, tc, mv, dist, cri
 //   곱 f = (`_impactSellV2(받는 마을, 품목, q)` ÷ q) ÷ (그 자리 한계 값 = 같은 곡선 `_impactF` 의 기울기) 를 건다. 정산(도착)이 쓰는 그 함수 · 새 수 0 · 품목 예외 없음.
 //   07-12 주석(떠날 때 EV 는 flat 유지)이 기다린 "돌아오는 다리 값"(T1794 · T1818)이 있을 때만 읽힌다. 산 값 쪽 · 실을 양 · 되돌아가는 문(0.5)은 안 만진다.
 const T1831_OUT_IMPACT = (typeof process !== 'undefined' && process.env && process.env.T1831_OUT_IMPACT === '1');
-function _t1831OutF(bv, r, q) {
+function _t1831OutF(bv, r, q, q0) {   // ★[T1863] q0 = 우리 짐보다 먼저 그 곳간에 닿을 양(없으면 0 = 종전 식 그대로)
   if (!(q > 0)) return 1;
-  const P = _priceParamsV2(bv, r), S = _impactSegs(P), s = P.sEff;   // 그 자리 한계 값 = `_impactF` 의 기울기(같은 곡선 · 닫힌 꼴)
+  const P = _priceParamsV2(bv, r), S = _impactSegs(P), s = P.sEff, s0 = q0 > 0 ? s + q0 : s;   // 그 자리 한계 값 = `_impactF` 의 기울기(같은 곡선 · 닫힌 꼴)
   const m = S.flat != null ? S.flat : s <= S.sLo ? S.pLo : s >= S.sHi ? S.pHi : S.k * Math.pow(s, -P.e);
   if (!(m > 0)) return 1;
-  const f = ((_impactF(P, S, s + q) - _impactF(P, S, s)) / q) / m;   // = `_impactSellV2(bv, r, q)` ÷ q ÷ 한계 값
+  const f = ((_impactF(P, S, s0 + q) - _impactF(P, S, s0)) / q) / m;   // = `_impactSellV2(bv, r, q)` ÷ q ÷ 한계 값(★[T1863] 켬 = 먼저 닿을 양 뒤에서 판 값)
   return Number.isFinite(f) && f > 0 ? Math.min(1, f) : 1;
+}
+// ★★[T1863 계측 값 · 끔 기본 · PM 카드 T1863] `T1863_OUT_OWN_RETURN`(`'1'` 만 켬 · `T1831_OUT_IMPACT` 켬일 때만 읽힘 · 끔 = 종전 바이트).
+//   왜(T1856): 떠날 때 받는 곳 값이 닿은 날 떨어지는 몫은 곳간 몫 100 % 이고, 곳간이 는 양의 105 ~ 108 % 가 **받는 마을 제 캐러밴이 받아 들고 온 같은 품목**(`_homeDepositV2(…, 'ret')`)이었다.
+//   켬 = T1831 적분을 그 곳간 + **우리 짐이 닿는 날까지 먼저 닿을 그 마을 제 캐러밴의 돌아오는 짐**(낱개 `_returningRes` · `_returningAmt` · 돌아오는 길 `inbound` · 닿는 날 `returnArriveDay`) 뒤에서 읽는다.
+//   있는 예약 장부 꼴(`_t1136RvAdd` · `_t1136Rv` — 받는 마을 → [품목, 양, 닿는 날]) · 그날 `world.caravans` 에서 센다(저장 칸 0) · 새 수 0 · 품목 예외 0.
+//   안 더하는 것: 우리보다 늦게 닿을 짐 · 남의 마을 캐러밴이 그 마을로 가는 짐(몰림 — 미룸) · 아직 받는 곳에서 사지 않은 가는 길 캐러밴의 짐(알 수 없음). 도착 문 · 실을 양 · 산 값 쪽은 안 만진다.
+const T1863_OUT_OWN_RETURN = (typeof process !== 'undefined' && process.env && process.env.T1863_OUT_OWN_RETURN === '1');
+function _t1863Resv(world) {
+  const R = new Map();
+  for (const c of world.caravans || []) if (c.state === 'inbound' && !c._done && c.from && c._returningRes && c._returningAmt > 0) _t1136RvAdd(R, c.from, [{ res: c._returningRes, amt: c._returningAmt }], c.returnArriveDay);
+  return R;
 }
 const T1818_RET_HOME_IMPACT = (typeof process !== 'undefined' && process.env && process.env.T1818_RET_HOME_IMPACT === '1');
 function _t1818HomeP(home, r, q) { return q > 0 ? _impactSellV2(home, r, q) / q : 0; }
@@ -26829,7 +26841,7 @@ module.exports = {
   tickRecovery, recoveryFoodThreshold, recoveryFoodHave,
   // ★[T299] 둘째 화물·관문의 문 — 하네스와 `lab-wiring-check [H]` 가 엔진 **기본이 끔인지** 실측한다(사본 0)
   cargoTwoOn, cargoTwoGateOn, _legProfitPerUnit,
-  T1818_RET_HOME_IMPACT, _t1818HomeP, T1831_OUT_IMPACT, _t1831OutF,   // ★[T1818] 계측 값(끔 기본) — 하네스
+  T1818_RET_HOME_IMPACT, _t1818HomeP, T1831_OUT_IMPACT, _t1831OutF, T1863_OUT_OWN_RETURN, _t1863Resv,   // ★[T1818] 계측 값(끔 기본) — 하네스
   _t1794: { retValue: _t1794RetValue, departRet: _departRetResV2, departScan: _departRetScanV2, settleRet: _settleRetResV2, settleFbScan: _settleFbScanV2, pick: _retPickV2, touch: _t1794Touch, on: T1794_RETURN_VALUE },   // ★[T1794] 하네스
   killTrader,   // ★[T1461] 행상 피살과 같은 문(짐승에게 쓰러진 캐러반 상인 — 서버가 같은 함수를 부른다 · 사본 0)
   // ★★[T525] 존 경계 넘기 뼈대 — 호스트(존 서버·자)가 **같은 두 함수**로 스텁을 만든다(답하는 쪽 스냅 · 받는 쪽 스텁 · 사본 0)
