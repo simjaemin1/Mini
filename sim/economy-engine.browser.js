@@ -24742,7 +24742,8 @@ function* tickTradeV2Steps(world, day) {
           //   진짜 정합은 '귀환 leg 기대가치 모델링'과 세트(후속 설계 후보) — 그 전까지 기대는 근사, 정산은 진실.
           //   ★[T233] 세 줄을 `_legProfitPerUnit` 으로 **이름만 올렸다** — 곱·뺄셈 순서 그대로라 비트 동일.
           //     첫째와 둘째가 **같은 함수**를 부르게 하려면 식이 이름을 가져야 한다(사본 금지 · T200 문법).
-          const profitPerUnit = _legProfitPerUnit(pFrom, T784_CARGO_AGE ? pTo * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : pTo, transportCostPerUnit, expectedLossRatio);   // ★[T784] 켬 = 도착 날 신선도 곱
+          const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio)) : pTo;   // ★[T1831] 켬 = 받는 곳간에 닿는 양을 더할 때의 적분 ÷ 그 자리 값(끔 = pTo 그대로)
+          const profitPerUnit = _legProfitPerUnit(pFrom, T784_CARGO_AGE ? _pTo31 * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : _pTo31, transportCostPerUnit, expectedLossRatio);   // ★[T784] 켬 = 도착 날 신선도 곱
           const _ret94 = T1794_RETURN_VALUE ? _t1794RetValue(world, a, b, N, cand.res, N_units, expectedLossRatio, transportCostPerUnit, lp.mv, dist, _crisisA, day, _m94) : 0;   // ★[T1794] 켬 = 받아 올 짐의 값 차(끔 = 0)
           const totalProfit = profitPerUnit * N_units + _ret94;   // ★[T1794] 원정 값 — 이익 문 · 갈 곳 고르기 · 기회비용 문이 같이 읽는다(끔 = 종전 값)
           if (T1794_RETURN_VALUE && world.onT1794) { try { world.onT1794(day, a, b, cand.res, profitPerUnit * N_units, _ret94, totalProfit, N, N_units, expectedLossRatio, transportCostPerUnit, lp.mv, dist, _crisisA); } catch (e) { /* 계측 */ } }   // ★[T1794] 읽기만 하는 훅(하네스 · 주입 없으면 안 탐)
@@ -25406,6 +25407,19 @@ function _t1794RetValue(world, a, b, N, giveRes, nUnits, loss, tc, mv, dist, cri
 }
 // ★★[T1818 계측 값 · 끔 기본 · `'1'` 만 켬 · `T1794_RETURN_VALUE` 켬일 때만 읽힌다] 받아 올 짐의 **집 쪽 값** — 그날 집 값 × 양 대신, 닿는 양을 집 곳간에 더할 때의 값 적분(정산이 쓰는 그 함수 `_impactSellV2` · 새 수 0)
 //   ÷ 닿는 양 = 한 단위 평균 값. 세금 · 길 잃음 · 운반비는 `_legProfitPerUnit` 그대로(차례 무변). 나가는 다리 flat 은 안 만진다. 끔 = 이 함수를 안 부름 = 종전 바이트.
+// ★★[T1831 계측 값 · 끔 기본 · S1 T1828 덧붙임 · PM 카드] `T1831_OUT_IMPACT`(`'1'` 만 켬 · `T1794_RETURN_VALUE` 켬일 때만 읽힘 · 끔 = 종전 바이트).
+//   떠날 때 원정 값의 나가는 다리 판 값을 "그 자리 값 × 양" 대신 **받는 곳간에 닿을 양(손실 뺀 양)을 더할 때의 적분**으로 — 받는 값 `pTo`(위험 마진 · T1384 · T784 · 세 · 운반비 그대로)에
+//   곱 f = (`_impactSellV2(받는 마을, 품목, q)` ÷ q) ÷ (그 자리 한계 값 = 같은 곡선 `_impactF` 의 기울기) 를 건다. 정산(도착)이 쓰는 그 함수 · 새 수 0 · 품목 예외 없음.
+//   07-12 주석(떠날 때 EV 는 flat 유지)이 기다린 "돌아오는 다리 값"(T1794 · T1818)이 있을 때만 읽힌다. 산 값 쪽 · 실을 양 · 되돌아가는 문(0.5)은 안 만진다.
+const T1831_OUT_IMPACT = (typeof process !== 'undefined' && process.env && process.env.T1831_OUT_IMPACT === '1');
+function _t1831OutF(bv, r, q) {
+  if (!(q > 0)) return 1;
+  const P = _priceParamsV2(bv, r), S = _impactSegs(P), s = P.sEff;   // 그 자리 한계 값 = `_impactF` 의 기울기(같은 곡선 · 닫힌 꼴)
+  const m = S.flat != null ? S.flat : s <= S.sLo ? S.pLo : s >= S.sHi ? S.pHi : S.k * Math.pow(s, -P.e);
+  if (!(m > 0)) return 1;
+  const f = ((_impactF(P, S, s + q) - _impactF(P, S, s)) / q) / m;   // = `_impactSellV2(bv, r, q)` ÷ q ÷ 한계 값
+  return Number.isFinite(f) && f > 0 ? Math.min(1, f) : 1;
+}
 const T1818_RET_HOME_IMPACT = (typeof process !== 'undefined' && process.env && process.env.T1818_RET_HOME_IMPACT === '1');
 function _t1818HomeP(home, r, q) { return q > 0 ? _impactSellV2(home, r, q) / q : 0; }
 function _caravanTrade(world, c, day, deliveredGive, outboundLoss, pricesTo, pricesFrom, pTo) {
@@ -26402,7 +26416,7 @@ module.exports = {
   tickRecovery, recoveryFoodThreshold, recoveryFoodHave,
   // ★[T299] 둘째 화물·관문의 문 — 하네스와 `lab-wiring-check [H]` 가 엔진 **기본이 끔인지** 실측한다(사본 0)
   cargoTwoOn, cargoTwoGateOn, _legProfitPerUnit,
-  T1818_RET_HOME_IMPACT, _t1818HomeP,   // ★[T1818] 계측 값(끔 기본) — 하네스
+  T1818_RET_HOME_IMPACT, _t1818HomeP, T1831_OUT_IMPACT, _t1831OutF,   // ★[T1818] 계측 값(끔 기본) — 하네스
   _t1794: { retValue: _t1794RetValue, departRet: _departRetResV2, departScan: _departRetScanV2, settleRet: _settleRetResV2, settleFbScan: _settleFbScanV2, pick: _retPickV2, touch: _t1794Touch, on: T1794_RETURN_VALUE },   // ★[T1794] 하네스
   killTrader,   // ★[T1461] 행상 피살과 같은 문(짐승에게 쓰러진 캐러반 상인 — 서버가 같은 함수를 부른다 · 사본 0)
   // ★★[T525] 존 경계 넘기 뼈대 — 호스트(존 서버·자)가 **같은 두 함수**로 스텁을 만든다(답하는 쪽 스냅 · 받는 쪽 스텁 · 사본 0)
