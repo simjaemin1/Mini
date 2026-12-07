@@ -3015,17 +3015,19 @@ function _ghostBandOf(b) {   // 색인 후보 — `syncGhostsToNeighbors` 건물
 }
 class _BuildingMap extends Map {
   #band = new Map();
+  ver = 0;
   constructor() { super(); }   // 이터러블을 받지 않는다(Map 생성자가 set 을 부르면 색인이 아직 없다)
   set(k, v) {
     const had = super.has(k);
+    this.ver++;   // ★[T1867] 쓰기 판(집 안 기하 색인이 다시 지을 때를 안다 · 값 무변)
     super.set(k, v);
     const gb = this.#band;
     if (_ghostBandOf(v)) { if (!had || gb.has(k)) gb.set(k, v); else this.#rebuild(); }
     else gb.delete(k);
     return this;
   }
-  delete(k) { this.#band.delete(k); return super.delete(k); }
-  clear() { this.#band.clear(); super.clear(); }
+  delete(k) { this.ver++; this.#band.delete(k); return super.delete(k); }
+  clear() { this.ver++; this.#band.clear(); super.clear(); }
   ghostBand() { return this.#band.values(); }   // 띠 후보(순서 = `buildings` 순서)
   #rebuild() { const gb = this.#band; gb.clear(); for (const [k, v] of super.entries()) if (_ghostBandOf(v)) gb.set(k, v); }
 }
@@ -12072,7 +12074,28 @@ const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
 //   고침: 틱 머리 쓸기(결정 고리 앞 · 1초마다 한 번 `players` 전부 — 결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다)에서 그 몸의 지난 추위 걸음 뒤 1초가 지났으면 한 걸음.
 //   시계 = 지난번 이 문을 지난 때부터(dt 그대로 · 따라잡기 0 — `_t1518NpcCold` 그대로) · 몸 칸만 읽는다(players 한 번) · 추위 식 · 수는 안 만진다.
 const T1861_COLD_MS = 1000;   // 걸음 박자(종전 결정 박자 0.5 ~ 1.5초의 가운데 — 새 수 아님: 결정 문 `500 + 굴림 × 1000` 의 기댓값)
-let _t1518IndoorFn = (p) => isIndoorAt(p);   // ★[T1861] 집 안 술어 — 제품은 `isIndoorAt` 정본 · 하네스(`__t1861Bind`)만 갈아끼운다
+let _t1518IndoorFn = (p) => _t1867Indoor(p);   // ★[T1861] 집 안 술어 — 제품은 `_t1867Indoor`(아래) · 하네스(`__t1861Bind`)만 갈아끼운다
+// ★★[T1867 2026-12-07 · T1864 회부 1 ㉣ · 같은 손잡이 `T1518_FUEL_COLD` 안 — 이 술어는 켬에서만 불린다] 마을 몸의 집 안을 활성 청크에서 뗀다.
+//   까닭(T1864): `isIndoorAt` → `Rooms.underRoofAt` → `findFloorTile` 이 벽 격자 `qtColl`(사람 플레이어 · 관찰자 1,200 px 안 청크만)에서 바닥을 찾아,
+//   플레이어 곁이 아닌 마을 몸은 제 집 안에 서도 집 밖이었다(라이브 꼴 30날 · 밭 세계 모두 0 %). 같은 집이 플레이어가 가까우냐로 지붕이었다 아니었다 = 한 정본에 어긋남.
+//   고침: 같은 술어(`Rooms.roomAt` ∨ `Rooms.villageRoofOf` — 마을 정형 건물 바닥 행의 태그 · 렉트)를 바닥 행에 바로 댄다. 바닥 행은 존 `buildings`(전 존)의
+//   칸 색인에서 꺼낸다(활성 청크와 무관 · 지어진 집 = 바닥 행이 있는 집만 · 큰집 · 곳간 · 쉼터도 같은 술어). 색인은 `buildings` 쓰기 판이 바뀔 때만 다시 짓는다.
+//   플레이어 · 마을 밖 몸 = `isIndoorAt` 그대로(글자 무변 · `findFloorTile` 무변).
+const _t1867Idx = { v: -1, m: new Map() };
+function _t1867Floor(cx, cy, f) {
+  if (_t1867Idx.v !== buildings.ver) {
+    const m = _t1867Idx.m; m.clear(); _t1867Idx.v = buildings.ver;
+    for (const b of buildings.values()) if (b && b.type === 'floor' && isVillageTaggedBuilding(b)) m.set(Math.floor(b.x / BUILDING_SIZE) + ',' + Math.floor(b.y / BUILDING_SIZE) + ',' + (b.floor || 0), b);
+  }
+  return _t1867Idx.m.get(cx + ',' + cy + ',' + f) || null;
+}
+function _t1867Indoor(p) {
+  if (!p || !p.isNpc || p.simVillageId == null || !T526_VILLAGE_INDOOR) return isIndoorAt(p);
+  try {
+    const cx = Math.floor(p.x / BUILDING_SIZE), cy = Math.floor(p.y / BUILDING_SIZE), f = p.floor || 0;
+    return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);
+  } catch (e) { return false; }
+}
 // 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
 function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
 function _t1861Cold(p, now) {
@@ -18991,7 +19014,7 @@ function __testBind() {
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
-function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, players, SimVillages,
+function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
 module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind };
 

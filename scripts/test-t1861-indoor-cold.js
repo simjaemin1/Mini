@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2
+// @bait 4
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게
 // === scripts/test-t1861-indoor-cold.js — T1861 집 안 마을 몸에 추위 한 걸음이 실제로 닿는다(손잡이 `T1518_FUEL_COLD` 안 · 끔 = 종전 바이트) ===
@@ -12,9 +12,14 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //   ④ 박자 — 0.1초마다 불러도 1초에 한 걸음(따라잡기 0).
 //   ⑤ 자리 — 쓸기가 틱의 결정 고리 머리(`TB.lateBegin`) 바로 앞에 한 줄 · `decideNpcBehavior` · 결정 고리(`_decOne`) 안에는 부름이 없다.
 //   ⑥ 끔 — 손잡이 거짓 · 부름 줄이 손잡이로 막힘 · 추위 죽음 까닭 칸 손잡이 거짓.
-//   미끼 둘(제품 한 곳씩 · 바뀐 자리 1곳):
+//   ⑦ [T1867] 사람 플레이어 0 인 존(활성 청크 0)에서 마을 몸의 집 안 = 그 집 바닥 행 기하(`_t1867Indoor`) — 지은 집 렉트 안 ✓ · 마당 ✗ ·
+//      아직 안 지은 집 자리(바닥 행 없음) ✗ · 그 자리 `isIndoorAt`(플레이어 길 정본)은 종전 그대로 거짓 · 마을 밖 몸은 `isIndoorAt` 에 맡김 · 집을 지은 뒤 색인이 새로 섬.
+//   ⑧ [T1867] 끔 — `_t1867Indoor` 는 추위 술어 한 자리(`_t1518IndoorFn`)에서만 불린다(그 술어는 손잡이 켬 쓸기에서만) · 플레이어 길 `isIndoorAt` 글자 무변.
+//   미끼 넷(제품 한 곳씩 · 바뀐 자리 1곳):
 //     after  쓸기를 막음(종전처럼 자는 몸에 안 닿음)                → ⑤ 빨강
 //     catch  박자 문을 뺌(부를 때마다 한 걸음)                         → ④ 빨강
+//     geo    마을 몸도 `isIndoorAt`(활성 청크 바닥 격자)로 되돌림          → ⑦ 빨강
+//     ver    `buildings` 쓰기 판을 안 올림(집을 지어도 색인이 옛 것)          → ⑦ 빨강
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -25,6 +30,8 @@ const SKIP = "  TB.lateBegin();   // ★[T695] 결정 문 머리";
 const BAITS = {
   after: { file: 'server/zone.js', from: "  if (T1518_FUEL_COLD) _t1861Sweep(now);   // ★[T1861]", to: "  if (T1518_FUEL_COLD && false) _t1861Sweep(now);   // ★[T1861]" },
   catch: { file: 'server/zone.js', from: "  if (p._t1518At > 0 && (now - p._t1518At) * _t1861Scale(p) < T1861_COLD_MS) return;", to: "" },
+  geo: { file: 'server/zone.js', from: "    return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);", to: "    return isIndoorAt(p);" },
+  ver: { file: 'server/zone.js', from: "    this.ver++;   // ★[T1867] 쓰기 판", to: "    // ★[T1867] 쓰기 판" },
 };
 if (process.argv.includes('--worker')) {
   const bait = process.env.T1861_BAIT;
@@ -49,6 +56,8 @@ if (process.argv.includes('--worker')) {
   const zsrc = bait ? null : fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
   if (zsrc) { const iC = zsrc.indexOf(CALL), iS = zsrc.indexOf(SKIP), iL = zsrc.indexOf('const _decOne = (pid, _sL) =>'), d0 = zsrc.indexOf('function decideNpcBehavior('), d1 = zsrc.indexOf('\nfunction ', d0 + 10);
     out.place = { call: zsrc.split(CALL).length - 1, before: iC >= 0 && iS > iC && iS - iC < 400 && iL > iS, loopCall: zsrc.slice(iL, iL + 3000).includes('_t1861Cold('), inDecide: zsrc.slice(d0, d1).includes('_t1518NpcCold(') }; }
+  { const z = zsrc || fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
+    out.t1867 = { uses: (z.match(/_t1867Indoor\(/g) || []).length, fn: z.includes("let _t1518IndoorFn = (p) => _t1867Indoor(p);"), body: z.includes("const _night = bodyNight(now), _fire = isNearCampfire(p), _indoor = isIndoorAt(p);"), fieldInd: z.includes("T526_VILLAGE_INDOOR ? { indoor: isIndoorAt(p) } : null") }; }
   out.coldDeadOn = /const T1861_COLD_DEAD = process\.env\.T1518_FUEL_COLD === '1';/.test(fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'));
   let wd = 0; for (let d = 0; d < 400; d++) if (Ev.seasonOf(d) === 'winter') { wd = d; break; }
   out.winterDay = wd;
@@ -68,6 +77,22 @@ if (process.argv.includes('--worker')) {
     out.fireTarget = require('../server/body').CFG ? require('../server/body').CFG.COLD_FIRE_TARGET : null;
     for (const p of [A, B, C, D]) H.players.delete(p.pid);
   }
+  // ⑦ [T1867] 집 안 기하(손잡이와 무관한 술어 — 부르는 자리만 켬) · 사람 플레이어 0 = 활성 청크 0
+  { const S = H.BUILDING_SIZE, hx = 2000, hy = 2000, R = [hx - 5, hy - 5, hx, hy - 2];   // 움집 6×4(`_vbFootprint` 그 꼴)
+    const npc = (cx, cy) => ({ pid: 'g', isNpc: true, simVillageId: 901, x: cx * S + S / 2, y: cy * S + S / 2, floor: 0 });
+    const g = {};
+    g.before = H._t1867Indoor(npc(hx - 3, hy - 4));   // 아직 안 지은 집(바닥 행 없음) — 색인이 이 판으로 선다
+    for (let x = R[0]; x <= R[2]; x++) for (let y = R[1]; y <= R[3]; y++) H.buildings.set('t1867_' + x + '_' + y, { id: 't1867_' + x + '_' + y, type: 'floor', x: x * S + S / 2, y: y * S + S / 2, floor: 0, data: { floor: 0, hut: R.slice() } });
+    H.rebuildSpatial();   // 존 틱의 그 격자 짓기(활성 청크 = 사람 플레이어 · 관찰자 곁 — 여기 0) — 제품 조건 그대로
+    g.inside = H._t1867Indoor(npc(hx - 3, hy - 4)); g.corner = H._t1867Indoor(npc(hx - 5, hy - 2));
+    g.yard = H._t1867Indoor(npc(hx - 3, hy + 1)); g.door = H._t1867Indoor(npc(hx - 3, hy - 1));
+    g.other = H._t1867Indoor(npc(hx + 40, hy + 40));
+    g.isIndoorInside = H.isIndoorAt(npc(hx - 3, hy - 4));   // 플레이어 길 정본 — 활성 청크 0 이라 종전 그대로 거짓
+    const pl = { pid: 'pl', x: (hx - 3) * S + S / 2, y: (hy - 4) * S + S / 2, floor: 0 };
+    g.player = H._t1867Indoor(pl) === H.isIndoorAt(pl);
+    for (const k of [...H.buildings.keys()]) if (String(k).startsWith('t1867_')) H.buildings.delete(k);
+    g.after = H._t1867Indoor(npc(hx - 3, hy - 4));   // 허문 뒤 = 집 밖
+    out.geo = g; }
   console.log = _l;
   process.stdout.write('@@T1861@@' + JSON.stringify(out));
   process.exit(0);
@@ -88,6 +113,11 @@ const A = {
   '④ 박자 — 0.1초마다 10초 불러도 걸음 10 안팎(따라잡기 0)': (on) => { assert(on.steps10s >= 9 && on.steps10s <= 11, `걸음 ${on.steps10s}`); },
   '⑤ 자리 — 쓸기가 결정 고리 머리 앞 · 결정 문 · 결정 고리 안엔 부름 없음': (on, off, base) => { const P = base.place; assert(P && P.call === 1 && P.before && !P.inDecide && !P.loopCall, JSON.stringify(P)); },
   '⑥ 끔 — 손잡이 거짓 · 추위 죽음 까닭 칸도 같은 손잡이': (on, off) => { assert.strictEqual(off.on, false); assert.strictEqual(off.coldDeadOn, true); assert.strictEqual(off.n, undefined); },
+  '⑦ [T1867] 플레이어 0 존 — 지은 집 렉트 안 = 집 안 · 마당 · 문간 · 안 지은 집 · 허문 뒤 = 밖 · isIndoorAt 은 종전 거짓 · 플레이어는 isIndoorAt 그대로': (on) => { const g = on.geo;
+    assert(g && g.inside === true && g.corner === true, '안 ' + JSON.stringify(g)); assert(g.before === false && g.yard === false && g.door === false && g.other === false && g.after === false, '밖 ' + JSON.stringify(g));
+    assert.strictEqual(g.isIndoorInside, false, '활성 청크 0 인데 isIndoorAt 참'); assert.strictEqual(g.player, true, '플레이어 길이 갈림'); },
+  '⑧ [T1867] 끔 — _t1867Indoor 는 추위 술어 한 자리에서만 · 플레이어 몸 틱 · 날씨 칸은 isIndoorAt 글자 그대로': (on, off, base) => { const t = base.t1867;
+    assert(t && t.fn && t.uses === 2 && t.body && t.fieldInd, JSON.stringify(t)); },
 };
 const ON = run('1'), OFF = run(null);
 check('일꾼 둘 rc 0', () => { assert(ON.o && OFF.o, 'worker 출력: ' + (ON.stderr + OFF.stderr).slice(-600)); assert.strictEqual(ON.o.on, true); });
@@ -96,9 +126,12 @@ function baitRed(bait) {
   const B = run('1', bait); assert(/T1861_BAIT_SITES=1/.test(B.stderr), '미끼 자리 1곳 ' + B.stderr.slice(-300)); assert(B.o, '미끼 일꾼 출력');
   if (bait === 'after') { const src = fs.readFileSync(path.join(ROOT, BAITS.after.file), 'utf8').replace(BAITS.after.from, BAITS.after.to);
     const iC = src.indexOf(CALL), iS = src.indexOf(SKIP); assert(!(src.split(CALL).length - 1 === 1 && iS > iC && iC >= 0), '자리 단언이 초록'); return; }
+  if (bait === 'geo' || bait === 'ver') { let red = false; try { A[Object.keys(A).find((k) => k.startsWith('⑦'))](B.o); } catch (e) { red = true; } assert(red, '⑦ 이 초록'); return; }
   let red = false; try { A['④ 박자 — 0.1초마다 10초 불러도 걸음 10 안팎(따라잡기 0)'](B.o); } catch (e) { red = true; } assert(red, '④ 가 초록');
 }
 check('미끼 after — 바꾼 자리 1곳(쓸기를 막음 · 종전처럼 자는 몸에 안 닿음): ⑤ 빨강', () => baitRed('after'));
 check('미끼 catch — 바꾼 자리 1곳(박자 문 뺌): ④ 빨강', () => baitRed('catch'));
+check('미끼 geo — 바꾼 자리 1곳(마을 몸도 isIndoorAt 활성 청크 길): ⑦ 빨강', () => baitRed('geo'));
+check('미끼 ver — 바꾼 자리 1곳(buildings 쓰기 판 안 올림 · 색인이 옛 것): ⑦ 빨강', () => baitRed('ver'));
 console.log(`\n${pass} / ${fail}`);
 process.exit(fail ? 1 : 0);
