@@ -2,7 +2,7 @@
 // T1825 작은 판 — W49 꼴(OFF-d926 날 945): 대형 원점 곁 건물 한 채가 슬롯 43 을 막는다.
 //   T1805 켬(곧은 줄 앞 점) = 막힌 슬롯 표적이 건물 서쪽 벽 앞 몇 점에 겹친다 → 몸 겹침 해소가 밀어내 못 모임.
 //   T1825 켬 = 대형이 표적을 나눔(ⓐ 원점과 이어진 열린 칸 ⓑ 같은 대형 다른 표적과 슬롯 간격 밖 ⓒ 슬롯에서 나선 차례).
-// env: T1825_CASE = w49(건물) | open(막힘 0) · T1805_MUSTER_REACH · T1805_SOURCE_REF(그 커밋의 villages.js) · T1825_BAIT(제품 한 줄 바꾼 미끼: nogap)
+// env: T1825_CASE = w49(건물) | w49o(건물이 원점 칸까지 덮음 · T1830 덧붙임) | open(막힘 0) · T1805_MUSTER_REACH · T1805_SOURCE_REF(그 커밋의 villages.js) · T1825_BAIT(제품 한 줄 바꾼 미끼: nogap · noseed)
 // ★건물 = 막힘 술어의 지형 칸으로 둔다(`_warBlockedCell` 은 렉트 · 지형 · 나무를 한 답으로 본다 — 표적 고르는 길은 셋을 가르지 않는다).
 const Module = require('module'), path = require('path'), fs = require('fs'), cp = require('child_process'), assert = require('assert');
 const root = path.join(__dirname, '..'), VF = path.join(root, 'server/villages.js');
@@ -10,13 +10,14 @@ const compile = Module.prototype._compile;
 Module.prototype._compile = function (src, file) {
   if (file === VF) {
     if (process.env.T1805_SOURCE_REF) { const r = cp.spawnSync('git', ['show', process.env.T1805_SOURCE_REF + ':server/villages.js'], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 }); assert.strictEqual(r.status, 0, r.stderr); src = r.stdout; }
+    if (process.env.T1825_BAIT === 'noseed') { const from = 'let c0 = null; if (f0) {'; assert.strictEqual(src.split(from).length, 2, 'one product mutation'); src = src.replace(from, 'let c0 = null; if (false) {'); }
     if (process.env.T1825_BAIT === 'nogap') { const from = ' || !inR(cx, cy) || near(cx, cy);'; assert.strictEqual(src.split(from).length, 2, 'one product mutation'); src = src.replace(from, ' || !inR(cx, cy);'); }
   }
   return compile.call(this, src, file);
 };
 const base = require(path.join(root, 'scripts/lib-war-snap-fixture')).create(42), WL = base.live, H = base.H, S = H.state, MU = WL.MU;
 const CASE = process.env.T1825_CASE || 'w49';
-const BX = +(process.env.T1825_BX || 63), W = 120, bldg = (cx, cy) => CASE === 'w49' && cx >= BX && cx <= 80 && cy >= 40 && cy <= +(process.env.T1825_BY || 59);
+const BX = CASE === 'w49o' ? 60 : +(process.env.T1825_BX || 63), W = 120, bldg = (cx, cy) => (CASE === 'w49' || CASE === 'w49o') && cx >= BX && cx <= 80 && cy >= 40 && cy <= (CASE === 'w49o' ? 61 : +(process.env.T1825_BY || 59));
 const blk = (cx, cy) => cx < 0 || cy < 0 || cx >= W || cy >= W || bldg(cx, cy);
 S._warNoCollide = false;
 base.deps.isTerrainBlockedLocal = (px, py) => blk(Math.floor(px / 32), Math.floor(py / 32));

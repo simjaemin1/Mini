@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress unit
-// @bait 3
+// @bait 4
 'use strict';
 // T1805 — 막힌 슬롯(호수 안)의 표적: 끔 = 종전 나선(가장 가까운 설 칸 · 건너편 뭍 → 길 없음 → 못 모임) · 켬 `T1805_MUSTER_REACH=1` = 원점에서 곧게 닿는 앞 점(모임).
 //   ⓐ 끔 못 모임 재현(먼 몸 표적이 건너편 · 길 없음 기억) ⓑ 켬 모임 ⓒ 끔 = 미설정 = 'banana' = 옛 코드(origin/main) 바이트 같음 ⓓ 옛 코드 + 켬 env = 못 모임(빨강)
@@ -9,6 +9,7 @@
 //   ㉠ = 위 호수 판 그대로 ㉡ W49 꼴(원점 곁 건물이 슬롯 42 를 막음 · `t1825-muster-child.cjs`): 표적 다 다름 · 옮긴 표적끼리 · 다른 표적과 슬롯 간격 안 쌍 0 ·
 //   다 원점 덩이와 이어짐 · 못 얻은 몸 0 · 3,000틱 안에 모임 ㉡' T1805 켬(곧은 줄 앞 점 · bb866b2e5) = ㉡ 빨강 ㉢ 막힘 0 대형 = 켬 · 끔 · T1805 켬 같은 바이트 ·
 //   W49 꼴 끔 = T1805 끔 바이트 ㉣ 미끼: 겹침 검사(`near`)를 뺀 제품 사본 = ㉡ 빨강.
+// T1830 덧붙임 — ㉤ 원점 칸이 건물 안(w49o): 덩이 씨 = 원점에서 가장 가까운 열린 칸 → ㉡ 와 같은 조건 ㉥ 미끼: 씨 옮김을 뺀 사본 = ㉤ 빨강.
 const assert = require('assert'), cp = require('child_process'), path = require('path');
 function check(name, fn) { fn(); console.log('✓ ' + name); }
 function run(flag, ref = '', bait = '') {
@@ -40,4 +41,6 @@ check("㉡' T1805 켬(곧은 줄 앞 점) = ㉡ 빨강", () => assert.throws(() 
 check('㉢ 막힘 0 대형 = 켬 · 끔 · T1805 켬 같은 바이트 · W49 꼴 끔 = T1805 끔 바이트', () => { const o = run25('open', '1'); assert.strictEqual(o.stat.blocked, 0);
   assert.strictEqual(run25('open', '0').bytes, o.bytes); assert.strictEqual(run25('open', '1', T1805_REF).bytes, o.bytes); assert.strictEqual(run25('w49', '0').bytes, run25('w49', '0', T1805_REF).bytes); });
 check('㉣ 미끼 · 바꾼 자리: 겹침 검사(near)를 뺀 제품 사본 = ㉡ 빨강', () => assert.throws(() => spread(run25('w49', '1', '', 'nogap')), (e) => e instanceof assert.AssertionError && /spread/.test(e.message)));
-console.log('T1805 muster-reach 10/10 PASS');
+check('㉤ [T1830] 원점 칸이 건물 안인 대형 = 표적 다 다름 · 간격 안 쌍 0 · 이어짐 · 못 얻음 0 · 모임', () => spread(run25('w49o', '1')));
+check('㉥ 미끼 · 바꾼 자리: 덩이 씨 옮김(원점 → 가장 가까운 열린 칸)을 뺀 제품 사본 = ㉤ 빨강', () => assert.throws(() => spread(run25('w49o', '1', '', 'noseed')), (e) => e instanceof assert.AssertionError && /spread/.test(e.message)));
+console.log('T1805 muster-reach 12/12 PASS');

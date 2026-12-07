@@ -12317,8 +12317,12 @@ function _t1825Assign(g, key, gen) {
     if (tx < x0) x0 = tx; if (tx > x1) x1 = tx; if (ty < y0) y0 = ty; if (ty > y1) y1 = ty; }
   if (!R.blk) return R;
   _t1825Stat.groups++;
-  const ox = Math.floor(g.cmd.cx), oy = Math.floor(g.cmd.cy);
-  if (_warBlockedCell(g.cmd.cx, g.cmd.cy)) { R.originBlk = true; R.miss = R.blk; _t1825Stat.originBlk++; _t1825Stat.miss += R.blk; return R; }
+  let ox = Math.floor(g.cmd.cx), oy = Math.floor(g.cmd.cy);
+  if (_warBlockedCell(g.cmd.cx, g.cmd.cy)) {   // ★[T1830 덧붙임 · T1825 회부 2] 원점 칸이 막혔으면 덩이 씨 = 원점에서 가장 가까운 열린 칸(존 정본 나선 차례 · 새 수 0)
+    const f0 = state.deps && state.deps.standCellNear; let c0 = null; if (f0) { try { c0 = f0(g.cmd.cx * SZ, g.cmd.cy * SZ, (x, y) => _warBlockedCell(x / SZ, y / SZ)); } catch (_) { c0 = null; } }
+    if (!c0) { R.originBlk = true; R.miss = R.blk; _t1825Stat.originBlk++; _t1825Stat.miss += R.blk; return R; }
+    R.seed = [c0.x / SZ, c0.y / SZ]; _t1825Stat.seedMoved = (_t1825Stat.seedMoved || 0) + 1; ox = Math.floor(c0.x / SZ); oy = Math.floor(c0.y / SZ);
+    x0 = Math.min(x0, ox); x1 = Math.max(x1, ox); y0 = Math.min(y0, oy); y1 = Math.max(y1, oy); }
   // ⓐ 원점 칸에서 4방으로 이어진 열린 칸 — 슬롯 상자 + 나선 반경(24 고리 = 존 정본 상수)만큼 둘레
   const PAD = 25, bx0 = Math.floor(x0) - PAD, bx1 = Math.floor(x1) + PAD, by0 = Math.floor(y0) - PAD, by1 = Math.floor(y1) + PAD, W = bx1 - bx0 + 1;
   const reach = new Uint8Array(W * (by1 - by0 + 1)), q = [ox, oy]; reach[(oy - by0) * W + (ox - bx0)] = 1;
@@ -12333,7 +12337,7 @@ function _t1825Assign(g, key, gen) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = idx.get((gx + i) + ',' + (gy + j)); if (!a) continue;
       for (let t = 0; t < a.length; t += 2) if (Math.hypot(a[t] - x, a[t + 1] - y) < GAP) return true; }
     return false; };
-  put(g.cmd.cx, g.cmd.cy); for (const p of pts) if (!p.b) put(p.tx, p.ty);
+  if (R.seed) put(R.seed[0], R.seed[1]); else put(g.cmd.cx, g.cmd.cy); for (const p of pts) if (!p.b) put(p.tx, p.ty);   // 지휘 몸 표적 = 원점(막혔으면 같은 나선의 가장 가까운 열린 칸 = 덩이 씨)
   const f = state.deps && state.deps.standCellNear;
   for (const p of pts) { if (!p.b) continue;
     let c = null; if (f) { try { c = f(p.tx * SZ, p.ty * SZ, (x, y) => { const cx = x / SZ, cy = y / SZ; return _warBlockedCell(cx, cy) || !inR(cx, cy) || near(cx, cy); }); } catch (_) { c = null; } }

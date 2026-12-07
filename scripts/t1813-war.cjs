@@ -69,7 +69,7 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
   }
   function t1825Rec(st, g, R5, x) {   // [T1825] 대형이 나눈 표적 한 벌 — 옮긴 수 · 못 얻음 · 옮긴 표적끼리 · 다른 표적과 쌍(SEP_R · SLOT_GAP · FORM_R) · 원점 덩이와 안 이어짐(같은 술어 BFS) · 옮긴 거리
     const MU = st.warLive.MU, mv = R5.moved || [], o = x.t1825 || (x.t1825 = { assigns: 0, blkMax: 0, movedMax: 0, miss: 0, originBlk: 0, pSep: 0, pGap: 0, pForm: 0, rSep: 0, rGap: 0, unconn: 0, ds: [] });
-    o.assigns++; if (R5.blk > o.blkMax) o.blkMax = R5.blk; if (mv.length > o.movedMax) o.movedMax = mv.length; o.miss = Math.max(o.miss, R5.miss || 0); if (R5.originBlk) { o.originBlk++; o.missOrigin = Math.max(o.missOrigin || 0, R5.miss || 0); } else o.missSpot = Math.max(o.missSpot || 0, R5.miss || 0);
+    o.assigns++; if (R5.blk > o.blkMax) o.blkMax = R5.blk; if (mv.length > o.movedMax) o.movedMax = mv.length; o.miss = Math.max(o.miss, R5.miss || 0); if (R5.seed) o.seedMoved = (o.seedMoved || 0) + 1; if (R5.originBlk) { o.originBlk++; o.missOrigin = Math.max(o.missOrigin || 0, R5.miss || 0); } else o.missSpot = Math.max(o.missSpot || 0, R5.miss || 0);
     if (!mv.length) return;
     const cs = Math.cos(g.heading), sn = Math.sin(g.heading), rest = [[g.cmd.cx, g.cmd.cy]];
     for (const u of g.units) { if (u.dead || u.cmd) continue; const tx = g.cmd.cx + u.slx * cs - u.sly * sn + (u.jx || 0), ty = g.cmd.cy + u.slx * sn + u.sly * cs + (u.jy || 0); if (!blk(st, tx, ty).length) rest.push([tx, ty]); }

@@ -44,7 +44,7 @@ for arm in sys.argv[1:]:
         t5 = x.get('t1825')   # [T1825] 옮긴 표적(대형이 나눈 벌 · 최대)
         if t5:
             ds = sorted(t5.get('ds') or [])
-            print('   T1825 벌 %d 막힌슬롯최대 %d 옮김최대 %d 못얻음 %d(나선 %s · 원점막힘 %s) 원점막힘벌 %d · 옮긴끼리 SEP %d GAP %d FORM %d · 다른표적과 SEP %d GAP %d · 안이어짐 %d · 옮긴거리 가운데 %s 최대 %s' % (t5['assigns'], t5['blkMax'], t5['movedMax'], t5['miss'], t5.get('missSpot', '?'), t5.get('missOrigin', '?'), t5['originBlk'], t5['pSep'], t5['pGap'], t5['pForm'], t5['rSep'], t5['rGap'], t5['unconn'], ds[len(ds) // 2] if ds else '-', ds[-1] if ds else '-'))
+            print('   T1825 벌 %d 막힌슬롯최대 %d 옮김최대 %d 못얻음 %d(나선 %s · 원점막힘 %s) 원점막힘벌 %d 씨옮김벌 %s · 옮긴끼리 SEP %d GAP %d FORM %d · 다른표적과 SEP %d GAP %d · 안이어짐 %d · 옮긴거리 가운데 %s 최대 %s' % (t5['assigns'], t5['blkMax'], t5['movedMax'], t5['miss'], t5.get('missSpot', '?'), t5.get('missOrigin', '?'), t5['originBlk'], t5.get('seedMoved', 0), t5['pSep'], t5['pGap'], t5['pForm'], t5['rSep'], t5['rGap'], t5['unconn'], ds[len(ds) // 2] if ds else '-', ds[-1] if ds else '-'))
     for k, r in sorted(rets.items()):
         U = r.get('units') or []
         far = [u for u in U if (u.get('dT') or 0) > 2]
