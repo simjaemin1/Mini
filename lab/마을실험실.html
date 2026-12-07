@@ -15004,10 +15004,6 @@ const T1769_BIRTH_IN_K = (typeof process !== 'undefined' && process.env && proce
 //   왜: 밭 칸 ÷ 실제 0.47 → 0.90 · ⓕ 부팅 날 800 91 · 98 · 98 % · 뜬 세계 굶어 죽음 0 · 0(보고 T1777 · PM 결정 T1783).
 //   **`T1769_K_FOOD_MARG` 가 켜져 있을 때만** 탄다(marg 끔이면 무동작). `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 새 수 0. 계측 값 margx 는 옛 판 재현용으로 남는다.
 const T1783_K_FIELD_FULL = (typeof process !== 'undefined' && process.env && process.env.T1783_K_FIELD_FULL === '1');
-// ★[T1798 · 계측 전용 · 2026-12-07] `T1798_P=margx` — `T1641` 켬 + ⓚ₂ 켬(T1769_K_FOOD_MARG + T1783_K_FIELD_FULL)일 때만 · `t1641Day` 의 제 거둠 몫 P(오늘 실제 거둠) 자리에
-//   ⓚ₂ 의 식량 칸(prodK 블록의 `_capOf` — 채움 곱 `t1783FieldMul` 을 부르는 그 줄 · 지금 일꾼 표)을 그대로 넣는다(사본 없음 · 같은 날 · 같은 단위 = 식량등가 / 날).
-//   들여옴(Imp) · 곳간 · 침상 · W(n) 은 그대로. 끔(또는 위 셋 가운데 하나라도 끔) = 이 줄들 무동작(종전 바이트).
-const T1798_P_MARGX = (typeof process !== 'undefined' && process.env && process.env.T1798_P === 'margx');
 // 채움 곱(순수 · 하네스가 손 셈과 맞댐): 그 일을 지금 하는 사람(npcs 가운데 currentJob === job)의 숙련 배수 평균(1 + 0.05 × skills[field] · 없으면 1) × (도구 의존이면 공유 도구 배수) × (1 + 부산물 식량 환산 by)
 function t1783FieldMul(npcs, job, field, toolBoost, toolDep, by) {
   let sk = 0, n = 0;
@@ -19913,7 +19909,6 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   //     정확히 못 세우므로 넣지 않는다(과대평가보다 과소평가). 도구 배수도 뺐다 — fuelK 선례 그대로(용량은
   //     "제대로 된 도구를 갖췄을 때"의 땅 능력이고, 도구 결손은 TOOLBOOT 안전망과 hunger 항이 실시간으로 처리한다).
   let _prodKraw = (dailyFoodProdPotential + dailyImport) / DAILY_FOOD_CONSUMPTION;
-  let _t1798P = null;   // ★[T1798 · 계측 전용] ⓚ₂ 식량 칸 → T1641 의 P(위 머리말 · 끔 = null 이고 안 읽힘)
   if (PRODK_CAP_ON) {
     let _t1777Mul = 1;   // ★[T1777 · 계측 전용] margx 의 밭 몫 곱(위 머리말 · 끔 = 1 이고 안 쓰임)
     const _MX = T1753_K_NOW >= 7 && T1753_K_NOW <= 10;   // ★[T1777 · T1780 · T1783] margx 무리
@@ -19956,7 +19951,6 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     })() : null;
     const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1769_K_FOOD_MARG) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
     const _capFlow = _capOf(_cf);
-    if (T1798_P_MARGX && T1641_LEAVE_MBMC && _t1783) _t1798P = _capOf(v.counts || {});   // ★[T1798 · 계측 전용] 같은 _capOf(채움 곱 든 밭 칸) · 지금 일꾼
     if (T1753_K_NOW === 2) _t1753Last = { v, prodNow: (_capOf(v.counts || {}) + dailyImport) / DAILY_FOOD_CONSUMPTION, fuelNow: null, prodMarg: _t1763.K, freeF: _t1763.free, d1: _t1763.d1, prodFull: (_capOf(jobCapacity(v)) + dailyImport) / DAILY_FOOD_CONSUMPTION };   // ★[T1763] 그림자 — 한 사람 더 읽기 · 빈 식량 자리 · 한 사람 더의 식량 칸 몫 · 만충 읽기   // ★[T1753 그림자] 지금 사람으로 셈한 prodK 날값(곳간 · 밭 용량 항 없이 — 이 판틀은 그 손잡이 끔)
     _prodKraw = (_capFlow + dailyImport) / DAILY_FOOD_CONSUMPTION;
     if (T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1769_K_FOOD_MARG) _prodKraw = _t1763.K;
@@ -20199,7 +20193,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   if (T1374_BIRTH_HARV) { v._t1374Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1374NeedDays(v, day)) { dP = 0; v._t1374Gate = 1; } }   // ★[T1374 ②] 다음 거둠까지(밭 세계 · 끔 = 이 줄 무동작)
   if (T1421_BIRTH_YEAR) { v._t1421Gate = 0; if (dP > 0 && t1421YearFood(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION) { dP = 0; v._t1421Gate = 1; } }   // ★[T1421 ③] 한 해를 내다보는 출생 문(끔 = 이 줄 무동작)
   if (T1346_BIRTH_FLOW) { v._t1346Gate = 0; if (dP > 0 && t1346FlowShort(v)) { dP = 0; v._t1346Gate = 1; } }   // ★[T1346 ⓑ] 흐름 문(위 머리말 · 끔 = 이 줄 무동작)
-  if (T1641_LEAVE_MBMC) dP = t1641Day(v, day, _homeN, _t1641Base, _t1798P != null ? _t1798P : dailyFoodProd, dailyImport);   // ★[T1641] 켬 = 출생은 한 사람 더의 몫 c(N + 1) 하나만 읽는다(위 머리말 · 끔 = 이 줄 무동작)
+  if (T1641_LEAVE_MBMC) dP = t1641Day(v, day, _homeN, _t1641Base, dailyFoodProd, dailyImport);   // ★[T1641] 켬 = 출생은 한 사람 더의 몫 c(N + 1) 하나만 읽는다(위 머리말 · 끔 = 이 줄 무동작)
   v._dpDebug = { K: +K.toFixed(1), logi: +_logiTerm.toFixed(3), hunger: +_hungerTerm.toFixed(3), health: +_healthTerm.toFixed(3), happy: +_happyTerm.toFixed(3), prestige: +_prestigeTerm.toFixed(3), housing: (v.housing !== undefined ? +(+v.housing).toFixed(1) : null), gated: _gated, dP: +dP.toFixed(3) };
   // ΔP 상한
   const maxDelta = _homeN * POP_MAX_DELTA_PCT;
@@ -22871,7 +22865,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1783_K_FIELD_FULL, t1783FieldMul, T1798_P_MARGX,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
