@@ -14856,11 +14856,9 @@ const T931_SLOTK_EMA = !T931_SLOTK_OFF && (typeof process !== 'undefined' && pro
 const T931_SLOTK_SEASON = !T931_SLOTK_OFF && !T931_SLOTK_EMA;   // ★[T943] 켬 기본 — 미설정 · 그 밖 · 브라우저(`process` 없음) = `'season'`
 //   `'season'` 한 걸음 — K 4) 에서 그날 한 번(마을 틱 안 · 땅 배수가 걸린 채). 원래 땅의 자리는 같은 자리 함수를 원래 땅으로 한 번 더 부른다
 //   (v.land 를 그 자리에서 잠깐 바꿔 끼우고 되돌린다 — 읽기만 · `effectiveLandSize` 메모는 size 열쇠라 같은 값).
-// ★[T1748 · 계측 전용 · 켬 후보 아님] `T1748_K_LAG=<λ>` — K 를 이루는 지수평균 다섯(식량 자리 땅 배수 f · 식량 들여옴 · prodK · 나무 들여옴 · fuelK)의
-//   반감기를 λ 배로 읽는다: 남김 몫 k → k^(1/λ)(1 = 종전 글자 그대로 · 0 = 그날 값). 미설정 = 아래 다섯 줄이 종전 글자 그대로 돈다(종전 바이트).
-//   켜면 그날 날값(_slotKraw · _prodKraw · _fuelKraw)을 모듈 칸 `_t1748Last` 에 적는다(세계 밖 — 관측기만 읽음).
+// ★[T1748 · 관측 전용 · 세계 무변] `T1748_K_LAG`(아무 값) — 그날 K 날값(_slotKraw · _prodKraw · _fuelKraw)을 모듈 칸 `_t1748Last` 에 적는다(세계 밖 — 관측기 · ⓚ 하네스 test-t1769 · test-t1783 이 자로 읽음).
+//   ★[T1846] 반감기 λ 배 읽기(계측 값)는 걷었다 — 지수평균 다섯 줄은 main 글자 그대로. 미설정 = 종전 바이트.
 const T1748_LAG = (typeof process !== 'undefined' && process.env && process.env.T1748_K_LAG != null && process.env.T1748_K_LAG !== '') ? +process.env.T1748_K_LAG : null;
-function _t1748k(k) { return T1748_LAG > 0 ? Math.pow(k, 1 / T1748_LAG) : 0; }
 let _t1748Last = null;
 // ★[T1753 · 계측 전용 · 켬 후보 아님] `T1753_K_NOW=1` — prodK 의 자리 몫(`_cf`)과 fuelK 의 나무꾼 수만 "지금 그 일을 하는 사람"(`v.counts`)으로 읽는다
 //   (곳간 항 · 나눗수 · 들여옴은 안 건드림 — `T1149_WINTER=k` 와 다름). `=shadow` = 종전 그대로 돌고 지금 사람으로 셈한 날값만 모듈 칸 `_t1753Last` 에(세계 밖).
@@ -14931,7 +14929,7 @@ function _t931SeasonSlot(v, raw) {
     try { base = totalFoodSlots(v); } finally { v.land = L; }
   }
   const f = base > 0 ? raw / base : 1;
-  v._slotKfEma = v._slotKfEma === undefined ? f : (T1748_LAG == null || T1748_LAG === 1) ? 0.98 * v._slotKfEma + 0.02 * f : (() => { const k = _t1748k(0.98); return k * v._slotKfEma + (1 - k) * f; })();   // 땔감 K 줄의 꼴 · 수
+  v._slotKfEma = v._slotKfEma === undefined ? f : 0.98 * v._slotKfEma + 0.02 * f;   // 땔감 K 줄의 꼴 · 수
   return base * v._slotKfEma;
 }
 // ★★[T932 2026-10-26 · T923 회부 1] **대장장이가 하루를 다 제련에 쓴 날, 그 마을의 하루가 거기서 끝나던 결함** — 손잡이 `T932_SMELT_CONT`(켬 기본 · 되돌림 `=0` = 열셋째 판 바이트).
@@ -19782,7 +19780,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     const recentImport = (v.tradeStats.foodImported || 0) - (v._lastImportSnapshot || 0);
     v._lastImportSnapshot = v.tradeStats.foodImported || 0;
     // EMA — 100일 시간상수
-    v._importEMA = (T1748_LAG == null || T1748_LAG === 1) ? 0.99 * (v._importEMA || 0) + 0.01 * recentImport : (() => { const k = _t1748k(0.99); return k * (v._importEMA || 0) + (1 - k) * recentImport; })();
+    v._importEMA = 0.99 * (v._importEMA || 0) + 0.01 * recentImport;
     if (T1792_P4) (v._t1792Ring || (v._t1792Ring = [])).push(recentImport);
     // ★[T1792] 'BP4' 하루 들여옴 고리(끔 = 이 줄 무동작)
   }
@@ -19866,7 +19864,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     if (T1421_FIELD_CAP) _prodKraw += Math.max(0, t1421FieldCap(v) - t1276FieldFlow(v)) / DAILY_FOOD_CONSUMPTION;   // ★[T1421] 밭 몫 = max(밭 흐름, 갈 수 있는 땅 용량) — 흐름 위 남는 몫만 얹는다(끔 = 무변)
     if (T1149.k) _prodKraw += totalFoodEquivalent(v) / t1149LeanDays(day) / DAILY_FOOD_CONSUMPTION;   // ★[T1149 ⓐ] + 곳간이 다음 봄까지 먹일 사람
   }
-  v._prodKema = v._prodKema === undefined ? _prodKraw : (T1748_LAG == null || T1748_LAG === 1) ? 0.97 * v._prodKema + 0.03 * _prodKraw : (() => { const k = _t1748k(0.97); return k * v._prodKema + (1 - k) * _prodKraw; })();
+  v._prodKema = v._prodKema === undefined ? _prodKraw : 0.97 * v._prodKema + 0.03 * _prodKraw;
   const prodK = v._prodKema;
   // ★도구 마모 — 내구재라 천천히 닳음(반감기 ~19년). 인구 성장으로 1인당 도구가 희석되면 대장간이 보충.
   //   (예전 0.2%/일은 반감기 1.4년 = 비현실적으로 빨라 도구 고갈→붕괴 유발)
@@ -19987,7 +19985,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   if (v.tradeStats) {
     const recentWoodImp = (v.tradeStats.woodImported || 0) - v._woodImpSnap;
     v._woodImpSnap = v.tradeStats.woodImported || 0;
-    v._woodImportEMA = (T1748_LAG == null || T1748_LAG === 1) ? 0.99 * v._woodImportEMA + 0.01 * recentWoodImp : (() => { const k = _t1748k(0.99); return k * v._woodImportEMA + (1 - k) * recentWoodImp; })();
+    v._woodImportEMA = 0.99 * v._woodImportEMA + 0.01 * recentWoodImp;
   }
   // 용량 기준(slotK와 동일 가정: 필요 시 자리를 채울 수 있다) — 연료 게이트(picker)가 위기 시 벌목 충원을 보장하므로 정직.
   //   (실현 흐름 기준은 벌목 인력 스냅샷에 K가 요동 → θ-로지스틱 과격 반응 → K붕괴 나선. 시드42 라 소멸로 확인, 폐기)
@@ -20002,7 +20000,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   //   주민의 부양력 인식은 서서히 갱신(고증: 숲이 줄어드는 걸 몇 계절에 걸쳐 체감). 하락도 상승도 완만.
   const _fuelKraw = woodCapFlow / fuelNeedPC;
   if (T1753_K_NOW === 2 && _t1753Last && _t1753Last.v === v) { const _wn = ((v.counts || {}).lumberjack || 0) * 0.9 * (v.land.wood || 0); _t1753Last.fuelNow = (woodCapFlow - _woodProdCap + (v.land.woodSustain != null ? Math.min(_wn, v.land.woodSustain) : _wn)) / fuelNeedPC; }   // ★[T1753 그림자] 지금 나무꾼으로 셈한 fuelK 날값
-  v._fuelKema = v._fuelKema === undefined ? _fuelKraw : (T1748_LAG == null || T1748_LAG === 1) ? 0.98 * v._fuelKema + 0.02 * _fuelKraw : (() => { const k = _t1748k(0.98); return k * v._fuelKema + (1 - k) * _fuelKraw; })();
+  v._fuelKema = v._fuelKema === undefined ? _fuelKraw : 0.98 * v._fuelKema + 0.02 * _fuelKraw;
   if (T1748_LAG != null) _t1748Last = { v, slotRaw: _slotKraw, prodRaw: _prodKraw, fuelRaw: _fuelKraw };   // ★[T1748] 그날 날값(세계 밖)
   const fuelK = v._fuelKema;
   v._kDbg = { slot: +slotK.toFixed(1), prod: +prodK.toFixed(1), fuel: +fuelK.toFixed(1) };   // ★K 분해 노출: "이 마을은 뭐에 막혔나"(경작지·식량흐름·연료) — 진단·UI 근거
