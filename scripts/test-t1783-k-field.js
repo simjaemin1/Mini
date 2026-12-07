@@ -56,7 +56,7 @@ if (process.env.T1783_CHILD) {
 
 function child(env, mut) {
   const e = Object.assign({}, process.env, { T1783_CHILD: '1', T1748_K_LAG: '1' });
-  for (const k of ['T1783_K_FIELD_FULL', 'T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1759_K_FOOD_NOW', 'T1149_WINTER', 'T1783_MUT']) delete e[k];
+  for (const k of ['T1783_K_FIELD_FULL', 'T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1149_WINTER', 'T1783_MUT']) delete e[k];
   Object.assign(e, env);
   if (mut) e.T1783_MUT = JSON.stringify(mut);
   const r = spawnSync(process.execPath, [__filename], { env: e, encoding: 'utf8', maxBuffer: 1 << 26 });

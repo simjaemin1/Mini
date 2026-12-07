@@ -8,7 +8,7 @@
 // ★재는 것(아이 프로세스 · 손잡이는 실을 때 읽힌다 · 날값은 `T1748_K_LAG=1` 관측의 `t1748Last()`):
 //   ⓐ 둘 다 끔(미설정 · '0') = 종전: 손잡이 거짓 · 같은 날 식량 칸 · 30날 뒤 사람 같음
 //   ⓑ marg 식 손 셈 세 꼴(fl 직선): 지금 값 < 사람 → 지금 값 · 다 메우고도 남음 → 다 메운 값 · 그 사이 → 흐름 = n 인 자리
-//      + 켬 = 계측 값 `T1753_K_NOW=marg` 와 같은 날 식량 칸(같은 줄) · 시험 마을(20명)은 그 사이 꼴이라 지금 < marg < 만충 · `T1759_K_FOOD_NOW` 와 같이 켜면 marg 가 이김
+//      + 켬 = 계측 값 `T1753_K_NOW=marg` 와 같은 날 식량 칸(같은 줄) · 시험 마을(20명)은 그 사이 꼴이라 지금 < marg < 만충 · `T1753_K_NOW=food`(★[T1839] 옛 `T1759_K_FOOD_NOW` 걷음 · 같은 줄) 와 같이 켜면 marg 가 이김
 //   ⓒ MOD: 합 양수 · 사람 ≥ K → 0 · 합 음수 · 0 → 1(손대지 않음) · 사람 < K → 1 − (N ÷ K)^θ
 //      + 켬 = 계측 값 `T1760_MOD_IN_K=1` 과 30날 뒤 사람 같음
 //   ⓓ 손잡이 부르는 자리 수(주석 밖): `T1769_K_FOOD_MARG` 정의 줄 2(이름 + env) + 쓰임 3 + T1783 밭 채움 문 1(★T1783) + 내보냄 1 · `T1769_BIRTH_IN_K` 정의 줄 2 + 쓰임 1 + 내보냄 1
@@ -58,7 +58,7 @@ if (process.env.T1769_CHILD) {
 
 function child(env, mut) {
   const e = Object.assign({}, process.env, { T1769_CHILD: '1', T1748_K_LAG: '1' });
-  for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1759_K_FOOD_NOW', 'T1149_WINTER', 'T1769_MUT']) delete e[k];
+  for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1149_WINTER', 'T1769_MUT']) delete e[k];
   Object.assign(e, env);
   if (mut) e.T1769_MUT = JSON.stringify(mut);
   const r = spawnSync(process.execPath, [__filename], { env: e, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -69,7 +69,7 @@ const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - 
 function runAll(mut) {
   return {
     off: child({}, mut), off0: child({ T1769_K_FOOD_MARG: '0', T1769_BIRTH_IN_K: '0' }, mut),
-    marg: child({ T1769_K_FOOD_MARG: '1' }, mut), margM: child({ T1753_K_NOW: 'marg' }, mut), now: child({ T1759_K_FOOD_NOW: '1' }, mut), both: child({ T1759_K_FOOD_NOW: '1', T1769_K_FOOD_MARG: '1' }, mut),
+    marg: child({ T1769_K_FOOD_MARG: '1' }, mut), margM: child({ T1753_K_NOW: 'marg' }, mut), now: child({ T1753_K_NOW: 'food' }, mut), both: child({ T1753_K_NOW: 'food', T1769_K_FOOD_MARG: '1' }, mut),
     mod: child({ T1769_BIRTH_IN_K: '1' }, mut), modM: child({ T1760_MOD_IN_K: '1' }, mut),
     k: child({ T1769_K_FOOD_MARG: '1', T1769_BIRTH_IN_K: '1' }, mut), kM: child({ T1753_K_NOW: 'marg', T1760_MOD_IN_K: '1' }, mut),
   };

@@ -14885,17 +14885,13 @@ let _t1748Last = null;
 //   땔감 칸 종전 · 새 수 0. `=shadow` 는 이 값 · 빈 식량 자리 · 한 사람 더의 식량 칸 몫도 `_t1753Last` 에 적는다(세계 밖).
 const T1753_K_NOW = (typeof process !== 'undefined' && process.env) ? (process.env.T1753_K_NOW === '1' ? 1 : process.env.T1753_K_NOW === 'shadow' ? 2 : process.env.T1753_K_NOW === 'food' ? 3 : process.env.T1753_K_NOW === 'marg' ? 4 : process.env.T1753_K_NOW === 'real' ? 5 : process.env.T1753_K_NOW === 'hyb' ? 6 : process.env.T1753_K_NOW === 'margx' ? 7 : process.env.T1753_K_NOW === 'margx-i0' ? 8 : process.env.T1753_K_NOW === 'margx-n0' ? 9 : process.env.T1753_K_NOW === 'margxf' ? 10 : 0) : 0;
 let _t1753Last = null;
-// ★[T1759 · 켬 후보 · 끔 기본] `T1759_K_FOOD_NOW=1` — 출생 K 의 식량 칸(prodK)이 일자리가 다 찼을 때의 용량(`jobCapacity`)이 아니라
-//   **지금 그 식량 일을 하는 사람**(`v.counts` — 농 · 어 · 렵 · 채집)으로 셈한다. 땔감 칸(fuelK)은 안 건드린다(부팅 마을 나무꾼 0 → 자람이 멎음 · T1753).
-//   왜: 굶은 마을에서 만충 용량 K 는 실제 흐름이 먹이는 사람의 가운데 3.4배였다(T1748) → 출생이 곳간을 넘어 이어짐. 지금 사람으로 읽으면 ⓡ 부팅 해 1 굶어 죽음 255 · 160 → 39 · 53(T1756).
-//   계측 값 `T1753_K_NOW=food` 와 같은 줄이다(지문 같음 — 하네스 · 보고 T1759). `'1'` 만 켬 · 미설정 · 그 밖 = 종전 글자 그대로(종전 바이트).
-const T1759_K_FOOD_NOW = (typeof process !== 'undefined' && process.env && process.env.T1759_K_FOOD_NOW === '1');
+// ★[T1839 걷음] `T1759_K_FOOD_NOW`(T1759 · 넘어짐 — 같은 줄은 계측 값 `T1753_K_NOW=food`)는 걷었다.
 // ★[T1760 · 계측 전용 · 켬 후보 아님] `T1760_MOD_IN_K=1` — 출생 줄의 건강 · 행복 · 위신 항(K 밖에 더해짐)의 합이 양수인 날 그 세 항에
 //   `max(0, 1 − (N/K)^θ)`(그날 쓴 K · 같은 θ)를 곱한다 — 건강 · 행복은 자람의 빠르기만 바꾸고 K 를 넘겨 낳지 않게. 합이 음수인 날은 종전. 새 수 0. 미설정 = 종전 바이트(보고 T1760).
 const T1760_MOD_IN_K = (typeof process !== 'undefined' && process.env && process.env.T1760_MOD_IN_K === '1');
 // ★★[T1769 · 켬 후보 · 끔 기본 · 묶음 ⓚ = 둘 다 켬] 출생이 굶기 전에 멎게 — 계측 값 둘(T1763 marg · T1760 MOD)을 손잡이로 굳힘(새 수 0 · 식 그대로).
 //   `T1769_K_FOOD_MARG=1` — 출생 K 의 식량 칸 = 계측 값 `T1753_K_NOW=marg` 와 같은 줄(한 사람 더가 빈 식량 자리를 메울 때 흐름 + 들여옴 ≥ n 인 가장 큰 n · 위 T1763 머리말).
-//     `T1759_K_FOOD_NOW` 와 같이 켜지면 marg 가 이긴다(자리 표는 둘 다 지금 사람 · 마지막에 marg 값이 덮음).
+//     `T1753_K_NOW=food` 와 같이 켜지면 marg 가 이긴다(자리 표는 둘 다 지금 사람 · 마지막에 marg 값이 덮음 · ★[T1839] 옛 `T1759_K_FOOD_NOW` 는 걷음).
 //   `T1769_BIRTH_IN_K=1` — 건강 · 행복 · 위신 세 항의 합이 양수인 날 그 세 항에 K 여유 `max(0, 1 − (N ÷ K)^θ)` — 계측 값 `T1760_MOD_IN_K=1` 과 같은 줄.
 //   왜: 일곱 읽기 표(T1759 ~ T1766) 가운데 marg + MOD 가 해 1 굶어 죽음 15 · 0 · 0 · 날 730 94 ~ 96 % · K 밑 날 출생 0.2 % · 뜬 세계 0(보고 T1763 · T1769).
 //   `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 계측 값(`T1753_K_NOW=marg` · `T1760_MOD_IN_K`)은 옛 판 재현용으로 남는다.
@@ -19869,7 +19865,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       const _K = t1769MargK(_fl, _N, _Fr);   // ★[T1769] 같은 풀이를 순수 함수로(글자 옮김 · 값 같음)
       return { K: _K, free: _Fr, d1: _Fr > 0 ? _fl(Math.min(1, _Fr)) - _f0 : 0, now: _f0, fl: _fl, N: _N };
     })() : null;
-    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1759_K_FOOD_NOW || T1769_K_FOOD_MARG) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
+    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1769_K_FOOD_MARG) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
     const _capFlow = _capOf(_cf);
     if (T1798_P_MARGX && T1641_LEAVE_MBMC && _t1783) _t1798P = _capOf(v.counts || {});   // ★[T1798 · 계측 전용] 같은 _capOf(채움 곱 든 밭 칸) · 지금 일꾼
     if (T1753_K_NOW === 2) _t1753Last = { v, prodNow: (_capOf(v.counts || {}) + dailyImport) / DAILY_FOOD_CONSUMPTION, fuelNow: null, prodMarg: _t1763.K, freeF: _t1763.free, d1: _t1763.d1, prodFull: (_capOf(jobCapacity(v)) + dailyImport) / DAILY_FOOD_CONSUMPTION };   // ★[T1763] 그림자 — 한 사람 더 읽기 · 빈 식량 자리 · 한 사람 더의 식량 칸 몫 · 만충 읽기   // ★[T1753 그림자] 지금 사람으로 셈한 prodK 날값(곳간 · 밭 용량 항 없이 — 이 판틀은 그 손잡이 끔)
@@ -22790,7 +22786,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
   T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1783_K_FIELD_FULL, t1783FieldMul, T1798_P_MARGX,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
-  T1759_K_FOOD_NOW,   // ★[T1759] 켬 후보 · 끔 기본   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
+  // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
   HEALTH_PROD_W, happyWorkMul, happyFloor1On, happyWorkWOf, T157_HAPPYWORK_H,   // ★[T157] 건강→작업량 계수 — 하네스가 "행복은 건강과 같은 문법" 을 대조한다(사본 0) · ★[T209] 하한 손잡이(하네스가 되돌림을 건다)
   gardenFloorTopUp, T100_GARDEN, T100_GARDEN_CELLS, T100_GARDEN_FLOOR, T193_LEDGER, T227_EVEN, t100EvenRelease,   // ★[T227] 고르게 — 손잡이·푸는 자리를 하네스가 옮겨 적지 않는다   // ★[T193] 장부 손잡이 — 하네스가 옮겨 적지 않는다   // ★[T100 5판 ⓒ] 텃밭 하한 — 값·손잡이·유도식을 하네스가 다시 계산한다
