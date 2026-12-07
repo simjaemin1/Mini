@@ -88,7 +88,7 @@ function sites() {
   return src.reduce((n, l) => n + (l.match(/\bT1783_K_FIELD_FULL\b/g) || []).length, 0);
 }
 const BAIT = [
-  ['if ((_MX || _t1783) && T1753_K_NOW !== 9) _farmC *= _t1777Mul;', 'if (_MX && T1753_K_NOW !== 9) _farmC *= _t1777Mul;'],
+  ['if (_MX || _t1783) _farmC *= _t1777Mul;', 'if (_MX) _farmC *= _t1777Mul;'],   // ★[T1846] margx-n0 걷음 — 줄 글자만 따라감(미끼 뜻 그대로)
   ['const _t1783 = T1783_K_FIELD_FULL && T1769_K_FOOD_MARG;', 'const _t1783 = T1783_K_FIELD_FULL;'],
 ];
 if (process.argv.includes('--bait')) {

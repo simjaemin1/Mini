@@ -2072,20 +2072,12 @@ let _t1748Last = null;
 //   (곳간 항 · 나눗수 · 들여옴은 안 건드림 — `T1149_WINTER=k` 와 다름). `=shadow` = 종전 그대로 돌고 지금 사람으로 셈한 날값만 모듈 칸 `_t1753Last` 에(세계 밖).
 //   `=food`(★[T1756]) = prodK 의 자리 몫(`_cf`)만 지금 사람 · 땔감 칸은 종전(만충).
 //   미설정 = 종전 글자 그대로(종전 바이트).
-// ★[T1766 · 계측 전용] `T1753_K_NOW=real` — 식량 칸만 실제 거둠 자: K = 들여옴 EMA + a × W(n) ≥ n 인 가장 큰 n ≥ N(없으면 n = N 값) · a = 그 마을 식량 일꾼
-//   (농 · 어 · 렵 + 채집 ½) 한 명당 그날 식량 거둠(`dailyFoodProd`)의 지나온 날(최대 365날 · 오늘 빼고) 평균 · W(n) = 지금 + min(n − N, 빈 식량 자리(같은 ½ 무게)) — T1652 나 · T1765 그림자 K_실 과 같은 줄.
-//   누계 고리 `v._t1766R`([날, 거둠, 일꾼] · 저장에 실림) · 고리가 빈 날(부팅 첫날 · 앞 코드 저장본을 불러온 첫날)은 marg 값. 땔감 · 자리 칸 종전 · 새 수 0.
 // ★[T1777 · 계측 전용] `T1753_K_NOW=margx` — marg 풀이 그대로 · 식량 칸의 밭 몫만 "채운 칸": × 지금 농부 숙련 배수 평균(1 + 0.05 × 기술 · 실제 줄과 같은 식)
 //   × 공유 도구 배수(`toolBoostShared` · 실제 줄이 쓰는 값) × (1 + 농부 부산물의 식량 환산(같은 율 `JOBS.farmer.byproduct` · 같은 자 `totalFoodProductionEquivalent`)). 다른 항 안 더함 · 새 수 0 · 미설정 = 종전 바이트.
-// ★[T1783 · 계측 전용] `T1753_K_NOW=margxf` — margx + 물고기 칸도 채움: 어부 몫 × 지금 어부 숙련 배수 평균 × 공유 도구 배수 → 어장 상한(`fishSustain`) → × (1 + 어부 부산물 식량 환산). 새 수 0 · 미설정 = 종전 바이트.
-// ★[T1780 · 계측 전용 · 임자 가르기] `margx-i0` = margx 에서 들여옴 항 0 · `margx-n0` = margx 에서 새로 들 사람의 밭 몫만 숙련 배수 1(기술 0) ·
-//   도구 배수는 새 사람까지 든 도구 쓰는 사람 수일 때의 공유 값(`toolMixOf` 다시 부름) · 지금 일꾼 몫은 margx 그대로. 새 수 0 · 미설정 = 종전 바이트.
-// ★[T1774 · 계측 전용] `T1753_K_NOW=hyb` — 식량 칸만: 흐름(n) = 들여옴 + a × 지금 식량 일꾼(a = T1766 `v._t1766R` 지난 365날 한 명당 실제 거둠) + [식량 칸(W(n)) − 식량 칸(지금 일꾼)]
-//   (지금 일꾼은 실제로 거둔 대로 · 새로 든 n − N 명 몫만 지금 식량 칸으로) · K = 흐름(n) ≥ n 인 가장 큰 n ≥ N(`t1769MargK` 같은 풀이) · 지나온 날 0 이면 marg 값. 새 수 0 · 미설정 = 종전 바이트.
 // ★[T1763 · 계측 전용] `T1753_K_NOW=marg` — 식량 칸만 "한 사람 더가 빈 식량 자리를 메운다"(T1652 나 의 W(n))로 읽는다: K = 들어온 n − N 명이 빈 식량 자리
 //   (농 · 어 · 렵 · 채집 — 빈 자리 수에 비례해 나눔 · 일 배정 차례는 안 읽음)를 메웠을 때 식량 칸 흐름 + 들여옴 ≥ n 인 가장 큰 n(n ≥ N) · 그런 n 이 없으면 지금 일꾼 값.
 //   땔감 칸 종전 · 새 수 0. `=shadow` 는 이 값 · 빈 식량 자리 · 한 사람 더의 식량 칸 몫도 `_t1753Last` 에 적는다(세계 밖).
-const T1753_K_NOW = (typeof process !== 'undefined' && process.env) ? (process.env.T1753_K_NOW === '1' ? 1 : process.env.T1753_K_NOW === 'shadow' ? 2 : process.env.T1753_K_NOW === 'food' ? 3 : process.env.T1753_K_NOW === 'marg' ? 4 : process.env.T1753_K_NOW === 'real' ? 5 : process.env.T1753_K_NOW === 'hyb' ? 6 : process.env.T1753_K_NOW === 'margx' ? 7 : process.env.T1753_K_NOW === 'margx-i0' ? 8 : process.env.T1753_K_NOW === 'margx-n0' ? 9 : process.env.T1753_K_NOW === 'margxf' ? 10 : 0) : 0;
+const T1753_K_NOW = (typeof process !== 'undefined' && process.env) ? (process.env.T1753_K_NOW === '1' ? 1 : process.env.T1753_K_NOW === 'shadow' ? 2 : process.env.T1753_K_NOW === 'food' ? 3 : process.env.T1753_K_NOW === 'marg' ? 4 : process.env.T1753_K_NOW === 'margx' ? 7 : 0) : 0;
 let _t1753Last = null;
 // ★[T1839 걷음] `T1759_K_FOOD_NOW`(T1759 · 넘어짐 — 같은 줄은 계측 값 `T1753_K_NOW=food`)는 걷었다.
 // ★[T1760 · 계측 전용 · 켬 후보 아님] `T1760_MOD_IN_K=1` — 출생 줄의 건강 · 행복 · 위신 항(K 밖에 더해짐)의 합이 양수인 날 그 세 항에
@@ -5973,7 +5965,7 @@ function tickVillage(v, day) {
   // ★S3 석기 품질 boost: 마을 석기 품질 EMA(_toolQ, 석공 최고숙련 추종). 첫 틱/미설정 시 종전 1.4로 폴백(칼리브 보존).
   const _stoneToolBoost = (v._toolQ != null) ? v._toolQ : 1.4;
   if (toolDeps > 0) {
-    const [ni, nb, ns, nn, _tb] = toolMixOf(v, toolDeps, _stoneToolBoost);   // ★[T1780] 같은 셈을 함수로(글자 옮김 · 값 같음 — margx-n0 이 n 명일 때 다시 부름)
+    const [ni, nb, ns, nn, _tb] = toolMixOf(v, toolDeps, _stoneToolBoost);   // ★[T1780] 같은 셈을 함수로(글자 옮김 · 값 같음)
     toolBoostShared = _tb;
     if (T1617_WOOD_DAY) v._t1617Mix = [ni, nb, ns, nn];   // ★[T1617] 켬 = 한 타 몫 ā 의 가중(위 `toolBoostShared` 와 같은 수 · 끔 = 이 줄 무동작)
   }
@@ -7009,15 +7001,12 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   let _prodKraw = (dailyFoodProdPotential + dailyImport) / DAILY_FOOD_CONSUMPTION;
   if (PRODK_CAP_ON) {
     let _t1777Mul = 1;   // ★[T1777 · 계측 전용] margx 의 밭 몫 곱(위 머리말 · 끔 = 1 이고 안 쓰임)
-    const _MX = T1753_K_NOW >= 7 && T1753_K_NOW <= 10;   // ★[T1777 · T1780 · T1783] margx 무리
-    let _t1780New = 1;
-    const _t1783F = T1753_K_NOW === 10 ? (() => { const _by = totalFoodProductionEquivalent(Object.assign({}, JOBS.fisher.byproduct), v); return Object.assign(t1783FieldMul(v.npcs, 'fisher', 'fishing', toolBoostShared, JOBS.fisher.toolDependent, _by), { by: _by }); })() : null;   // ★[T1783 · 계측 전용] margxf 의 물고기 채움(어부)
+    const _MX = T1753_K_NOW === 7;   // ★[T1777] margx
     const _t1783 = T1783_K_FIELD_FULL && T1769_K_FOOD_MARG;   // ★[T1783] 켬(marg 켬일 때만) = margx 와 같은 밭 채움
-    if (_MX || _t1783) { const _by = totalFoodProductionEquivalent(Object.assign({}, JOBS.farmer.byproduct), v); const _fm = t1783FieldMul(v.npcs, 'farmer', 'farming', toolBoostShared, JOBS.farmer.toolDependent, _by); _t1777Mul = _fm.mul; if (_MX) { v._t1777D = [_fm.skill, toolBoostShared, _by]; _t1780New = 1 + _by; } }   // ★[T1777 · T1783] 채움 곱 = 순수 함수 하나(margx 와 손잡이가 같이 부른다 · 값 같음)
+    if (_MX || _t1783) { const _by = totalFoodProductionEquivalent(Object.assign({}, JOBS.farmer.byproduct), v); const _fm = t1783FieldMul(v.npcs, 'farmer', 'farming', toolBoostShared, JOBS.farmer.toolDependent, _by); _t1777Mul = _fm.mul; if (_MX) v._t1777D = [_fm.skill, toolBoostShared, _by]; }   // ★[T1777 · T1783] 채움 곱 = 순수 함수 하나(margx 와 손잡이가 같이 부른다 · 값 같음)
     const _capOf = (_cf) => {   // ★[T1753] 아래 셈을 자리 표 하나에 대해(종전 글자 그대로 · 그림자 셈이 같은 몸을 다시 부른다)
     const _fishRawCap = (_cf.fisher || 0) * JOBS.fisher.base * (v.land.water || 0);
     let _fishCap = (v.land.fishSustain != null && _fishRawCap > 0) ? Math.min(_fishRawCap, v.land.fishSustain) : _fishRawCap;
-    if (_t1783F) _fishCap = ((v.land.fishSustain != null && _fishRawCap > 0) ? Math.min(_fishRawCap * _t1783F.skill * (JOBS.fisher.toolDependent ? toolBoostShared : 1), v.land.fishSustain) : _fishRawCap * _t1783F.skill * (JOBS.fisher.toolDependent ? toolBoostShared : 1)) * (1 + _t1783F.by);   // ★[T1783 · 계측 전용] margxf = 물고기 칸도 채움(실제 줄: 몫 × 숙련 × 도구 → 어장 상한 → 부산물은 그 몫을 따라감)
     // 채집은 산출이 믹스라 식량환산 비율을 그 마을 실제 믹스(foragerYieldsFor)로 정확히 계산한다 — 임의 계수 없음.
     const _fy = foragerYieldsFor(v);
     let _fySum = 0, _fyFood = 0;
@@ -7027,48 +7016,25 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     const _forCap = (v.land.forageSustain != null && _forRawCap > 0) ? Math.min(_forRawCap, v.land.forageSustain) : _forRawCap;
     // ★[T100] 부양력(prodK)도 **같은 밑변**을 본다 — 산출은 밭인데 K 는 지력이면 인구가 밭 없이 부푼다.
     let _farmC = (T1276_FARM_K ? t1276FieldFlow(v) : farmFlowPerDay(v, _cf.farmer || 0) * _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1));   // ★[T1276] 켬 = 몸이 일군 밭의 흐름
-    if ((_MX || _t1783) && T1753_K_NOW !== 9) _farmC *= _t1777Mul;   // ★[T1777 · 계측 전용] margx = 채운 밭 몫
-    if (T1753_K_NOW === 9) {   // ★[T1780 · 계측 전용] margx-n0 — 지금 농부 몫 × margx 곱 · 새 농부 몫 × 숙련 1 × n 명일 때 공유 도구 × (1 + 부산물)
-      const _k0 = v.counts || {}, _fN = _cf.farmer || 0, _f0 = Math.min(_fN, _k0.farmer || 0);
-      const _add = ['farmer', 'fisher', 'hunter'].reduce((x, j) => x + Math.max(0, (_cf[j] || 0) - (_k0[j] || 0)), 0);
-      const _tbN = (v._toolDeps || 0) + _add > 0 ? toolMixOf(v, (v._toolDeps || 0) + _add, (v._toolQ != null) ? v._toolQ : 1.4)[4] : 1;
-      _farmC = _fN > 0 ? _farmC * (_f0 / _fN * _t1777Mul + (1 - _f0 / _fN) * _tbN * _t1780New) : _farmC;
-    }
+    if (_MX || _t1783) _farmC *= _t1777Mul;   // ★[T1777 · 계측 전용] margx = 채운 밭 몫
     const _capFlow = _farmC
                    + _fishCap
                    + (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0)
                    + _forCap * _foodShare;
     return _capFlow; };
-    const _t1763 = (T1753_K_NOW === 4 || T1753_K_NOW === 2 || T1753_K_NOW === 5 || T1753_K_NOW === 6 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1769_K_FOOD_MARG) ? (() => {   // ★[T1763 · 계측 전용] "한 사람 더" 읽기(위 머리말) — 값은 사람 단위(들여옴 포함)
+    const _t1763 = (T1753_K_NOW === 4 || T1753_K_NOW === 2 || T1753_K_NOW === 7 || T1769_K_FOOD_MARG) ? (() => {   // ★[T1763 · 계측 전용] "한 사람 더" 읽기(위 머리말) — 값은 사람 단위(들여옴 포함)
       const _k0 = v.counts || {}, _cp = jobCapacity(v), _FJ = ['farmer', 'fisher', 'hunter', 'forager'];
       const _fr = _FJ.map((j) => Math.max(0, (_cp[j] || 0) - (_k0[j] || 0))), _Fr = _fr.reduce((x, y) => x + y, 0);
-      const _fl = (m) => { const c = Object.assign({}, _k0); if (_Fr > 0 && m > 0) _FJ.forEach((j, i) => { c[j] = (c[j] || 0) + m * _fr[i] / _Fr; }); return (_capOf(c) + (T1753_K_NOW === 8 ? 0 : dailyImport)) / DAILY_FOOD_CONSUMPTION; };   // ★[T1780] margx-i0 = 들여옴 항 0
+      const _fl = (m) => { const c = Object.assign({}, _k0); if (_Fr > 0 && m > 0) _FJ.forEach((j, i) => { c[j] = (c[j] || 0) + m * _fr[i] / _Fr; }); return (_capOf(c) + dailyImport) / DAILY_FOOD_CONSUMPTION; };
       const _N = Math.max(0, _homeN), _f0 = _fl(0), _g = (m) => _fl(m) - (_N + m);
       const _K = t1769MargK(_fl, _N, _Fr);   // ★[T1769] 같은 풀이를 순수 함수로(글자 옮김 · 값 같음)
       return { K: _K, free: _Fr, d1: _Fr > 0 ? _fl(Math.min(1, _Fr)) - _f0 : 0, now: _f0, fl: _fl, N: _N };
     })() : null;
-    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1769_K_FOOD_MARG) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
+    const _cf = T1149.k ? (v.counts || {}) : (T1753_K_NOW === 1 || T1753_K_NOW === 3 || T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1769_K_FOOD_MARG) ? (v.counts || {}) : jobCapacity(v);   // ★[T1759] 켬 = 지금 식량 일꾼 · ★[T1149 ⓐ] 켬 = 지금 그 일을 하는 사람(끔 = 일자리 만충 가정 — 종전 글자) · ★[T1753] 계측 = 지금 사람만
     const _capFlow = _capOf(_cf);
     if (T1753_K_NOW === 2) _t1753Last = { v, prodNow: (_capOf(v.counts || {}) + dailyImport) / DAILY_FOOD_CONSUMPTION, fuelNow: null, prodMarg: _t1763.K, freeF: _t1763.free, d1: _t1763.d1, prodFull: (_capOf(jobCapacity(v)) + dailyImport) / DAILY_FOOD_CONSUMPTION };   // ★[T1763] 그림자 — 한 사람 더 읽기 · 빈 식량 자리 · 한 사람 더의 식량 칸 몫 · 만충 읽기   // ★[T1753 그림자] 지금 사람으로 셈한 prodK 날값(곳간 · 밭 용량 항 없이 — 이 판틀은 그 손잡이 끔)
     _prodKraw = (_capFlow + dailyImport) / DAILY_FOOD_CONSUMPTION;
-    if (T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1753_K_NOW === 8 || T1753_K_NOW === 9 || T1753_K_NOW === 10 || T1769_K_FOOD_MARG) _prodKraw = _t1763.K;
-    if (T1753_K_NOW === 5 || T1753_K_NOW === 6) {   // ★[T1766 · 계측 전용] real = 실제 거둠 자(위 머리말) · ★[T1774] hyb 도 같은 a 를 쌓는다
-      const _k = v.counts || {}, _cp = jobCapacity(v), _FJ = ['farmer', 'fisher', 'hunter'];
-      const _cnt = _FJ.reduce((x, j) => x + (_k[j] || 0), 0) + 0.5 * (_k.forager || 0), _cap = _FJ.reduce((x, j) => x + (_cp[j] || 0), 0) + 0.5 * (_cp.forager || 0);
-      const _R = Array.isArray(v._t1766R) ? v._t1766R : (v._t1766R = []);
-      while (_R.length && _R[0][0] <= day - 365) _R.shift();
-      let _sp = 0, _sc = 0; for (const e of _R) { _sp += e[1]; _sc += e[2]; }
-      if (T1753_K_NOW === 6) {   // ★[T1774 · 계측 전용] hyb(위 머리말)
-        if (_sc > 0) { const _base = _sp / _sc * _cnt / DAILY_FOOD_CONSUMPTION - (_t1763.now - dailyImport / DAILY_FOOD_CONSUMPTION); _prodKraw = t1769MargK((m) => _t1763.fl(m) + _base, _t1763.N, _t1763.free); v._t1774D = [_sp / _sc * _cnt / DAILY_FOOD_CONSUMPTION, _t1763.now - dailyImport / DAILY_FOOD_CONSUMPTION]; }
-        else _prodKraw = _t1763.K;
-      } else if (_sc > 0) {
-        const _a = _sp / _sc, _imp = dailyImport / DAILY_FOOD_CONSUMPTION, _N = _homeN, _fr = Math.max(0, _cap - _cnt), _u = _a / DAILY_FOOD_CONSUMPTION;
-        const _f0 = _imp + _u * _cnt, _fF = _imp + _u * (_cnt + _fr);
-        _prodKraw = (_f0 < _N || _fr <= 0) ? _f0 : (_fF >= _N + _fr) ? _fF : (_u < 1 ? (_imp + _u * (_cnt - _N)) / (1 - _u) : _fF);
-      } else _prodKraw = _t1763.K;
-      _R.push([day | 0, dailyFoodProd, _cnt]);
-      v._t1766K = _prodKraw; v._t1766D = [_sc > 0 ? _sp / _sc : null, _cnt, _cap, dailyImport, _homeN];   // 관찰기 맞대기용(세계는 이 칸들을 안 읽음 · 쓴 a · 일꾼 · 자리 · 들여옴 EMA · N)
-    }
+    if (T1753_K_NOW === 4 || T1753_K_NOW === 7 || T1769_K_FOOD_MARG) _prodKraw = _t1763.K;
     if (T1421_FIELD_CAP) _prodKraw += Math.max(0, t1421FieldCap(v) - t1276FieldFlow(v)) / DAILY_FOOD_CONSUMPTION;   // ★[T1421] 밭 몫 = max(밭 흐름, 갈 수 있는 땅 용량) — 흐름 위 남는 몫만 얹는다(끔 = 무변)
     if (T1149.k) _prodKraw += totalFoodEquivalent(v) / t1149LeanDays(day) / DAILY_FOOD_CONSUMPTION;   // ★[T1149 ⓐ] + 곳간이 다음 봄까지 먹일 사람
   }
