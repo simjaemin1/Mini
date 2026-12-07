@@ -1,0 +1,10 @@
+TAG=new WT=/tmp/wt1836 bash run.sh fp200 1020
+TAG=old WT=/tmp/wt1836old bash run.sh fp200 1020
+bash run.sh s hs 1020
+bash run.sh s hc 1020
+bash run.sh s hs 505
+bash run.sh s hc 505
+bash run.sh b hs 1020
+bash run.sh b hc 1020
+bash run.sh b hs 505
+bash run.sh b hc 505
