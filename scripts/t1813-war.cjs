@@ -78,7 +78,7 @@ if (process.env.T577_OUT && /zone\.js$/.test(process.argv[1] || '')) {
       for (const q of rest) { const d = Math.hypot(mv[i][2] - q[0], mv[i][3] - q[1]); if (d < MU.SEP_R) rS++; if (d < MU.SLOT_GAP) rG++; } }
     o.pSep = Math.max(o.pSep, pS); o.pGap = Math.max(o.pGap, pG); o.pForm = Math.max(o.pForm, pF); o.rSep = Math.max(o.rSep, rS); o.rGap = Math.max(o.rGap, rG);
     if (o.assigns <= 20) {   // 원점 덩이(4방 · 같은 술어) — 앞 20 벌만(값 셈 비용)
-      const ox = Math.floor(g.cmd.cx), oy = Math.floor(g.cmd.cy), seen = new Set([ox * 65536 + oy]), q = [[ox, oy]], want = new Set(mv.map((m) => Math.floor(m[2]) * 65536 + Math.floor(m[3])));
+      const ox = Math.floor(R5.seed ? R5.seed[0] : g.cmd.cx), oy = Math.floor(R5.seed ? R5.seed[1] : g.cmd.cy), seen = new Set([ox * 65536 + oy]), q = [[ox, oy]], want = new Set(mv.map((m) => Math.floor(m[2]) * 65536 + Math.floor(m[3])));
       let hit = 0; for (let qi = 0; qi < q.length && seen.size < 60000 && hit < want.size; qi++) { const [a, c] = q[qi]; if (want.has(a * 65536 + c)) hit++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (a + dx) * 65536 + c + dy; if (seen.has(k) || wblk(st, a + dx, c + dy)) continue; seen.add(k); q.push([a + dx, c + dy]); } }   // 너비 우선(앞 판의 깊이 우선 + 상한은 가까운 칸을 못 닿아 거짓 "안 이어짐")
       let un = 0; for (const k of want) if (!seen.has(k)) un++; o.unconn = Math.max(o.unconn, un); }
     for (const m of mv) if (o.ds.length < 5000) o.ds.push(r3(Math.hypot(m[2] - m[0], m[3] - m[1])));
