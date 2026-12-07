@@ -12290,6 +12290,9 @@ const T1805_MUSTER_REACH = process.env.T1805_MUSTER_REACH === '1';
 // ★[T1843 2026-12-07 · T1840 덧붙임 · 재민 11-05 "추상 다 없애자"] 손잡이 `T1843_RELEASE_HP`(끔 기본 · `'1'` 만 켬) — 켬 = 출정이 풀릴 때(`_warReleasePid`) HP 를 가득으로 쓰지 않는다:
 //   다친 병사는 다친 채 마을 몸으로 돌아가 있는 회복 길(날 경계 `NPC_HP_DAY` × `npcRegenMul` · hp < 60 % 요양 `SCH_REST_IN`)로 낫는다. 새 수 0 · 끔 = 종전 바이트.
 const T1843_RELEASE_HP = process.env.T1843_RELEASE_HP === '1';
+// ★[T1848 2026-12-07 · T1843 회부 1] 손잡이 `T1848_REST_ANY`(끔 기본 · `'1'` 만 켬) — 켬 = 스폰 안 된(몸 걸음이 안 도는) 마을 몸도 날 경계 회복 줄에서 같은 요양 문(`_restGate`)을 거친다:
+//   hp < 60 % 면 요양(일 몫 0 · 하루 `NPC_HP_DAY.rest` × 약초 × `npcRegenMul`) · 가득이면 일로. 새 수 0 · 끔 = 종전 바이트(그 줄을 안 부름).
+const T1848_REST_ANY = process.env.T1848_REST_ANY === '1';
 const _t1805Ray = { gen: null, m: new Map() };
 function _t1805RayPt(ox, oy, tx, ty) {   // 원점 (ox,oy) → 슬롯 (tx,ty) 곧은 줄에서 처음 막힌 칸 바로 앞 점 · 원점이 막혔으면 null
   if (_warBlockedCell(ox, oy)) return null;
@@ -15467,7 +15470,7 @@ function __p3Bind(mock) {
     _t619Region, _t619RedigKeep,   // ★[T619] 쌍 둘레 · 다시 파기 거르개 — 자(`t619-h-audit`)가 **이 함수**로 센다(사본 0)
     _econSameOf, _warEatBySpoil,   // ★[T458] 같은 물건 한 줄 · 상하는 것부터 — 하네스가 **이 함수**로 등가 표를 센다(사본 0)
     _warLootAccept, _warLootPickup,   // ★[T466] 약탈 = 행위 — 하네스가 운영과 같은 훅을 war-core 에 건다
-    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, t1843Stat, _warReleasePid, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
+    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, t1843Stat, _warReleasePid, _restGate, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
     _t476Decide, _t476DenVil,   // ★[T476] 토벌 결단 · 소굴 어댑터 — 하네스가 운영과 같은 결단을 부른다
     _warRationLayDownBody, _warBagDrop, _t476DenRefresh, _t476DenSync,   // ★[T748] 켬 전용 일곱 길 — 하네스(`test-moment-lot` ⑨~)가 **이 함수들**을 그대로 부른다(사본 0)
     _t312Deliver, _t347Deliver, _t544PackPut, _t544PackIn, _t368Hold, _t368Deliver,
@@ -24110,7 +24113,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
       const regenMul = _lifeEcon().npcRegenMul(econ, vil.npcPids.length);   // ★[T1197] 식은 econ 으로 옮겼다(건강 · 행복 · 식량 배수 — 값 무변 · 날 경계의 몸 게이지 회복이 같은 함수를 읽는다)
       const _as = [];
       let _restN = 0;
-      for (const pid of vil.npcPids) { const a = _pl.get(pid); if (a && a.isNpc) { _as.push(a); if (a._rest && (a.hp || 0) < (a.maxHp || 100)) _restN++; } }
+      for (const pid of vil.npcPids) { const a = _pl.get(pid); if (a && a.isNpc) { _as.push(a); if (T1848_REST_ANY) _restGate(a); if (a._rest && (a.hp || 0) < (a.maxHp || 100)) _restN++; } }   // ★[T1848] 켬 = 스폰 여부와 무관하게 같은 요양 문(`_restGate`) — 날 경계에서
       let _herbMul = 1;   // 약재 치료(§9 2차): 요양자 1인당 일 0.5 소비 → 요양 회복 ×1.6(부분 공급=비례, 없으면 현행)
       if (_restN > 0) {
         const _hN = _restN * 0.5, _hH = (econ.storage && econ.storage.herb) || 0, _hT = Math.min(_hN, _hH);
@@ -24134,6 +24137,14 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   _sub('hp');
   const _lms = Date.now() - _lt0;
   if (_lms > _lifeMax) { _lifeMax = _lms; _lifeMaxName = vil.name; }
+}
+// ★[T1848 2026-12-07 · T1843 회부 1 · PM "같게 한다(한 정본)"] **요양 문 하나** — 드는 문 hp < 최대 × `SCH_REST_IN`(0.6) · 나오는 문 가득(히스테리시스).
+//   몸 걸음(`npcLifeTick` · 스폰된 몸)과 날 경계 회복 줄(손잡이 `T1848_REST_ANY` 켬 = 스폰 안 된 몸도)이 이 함수만 읽는다. 상태 칸은 같은 `_rest`(새 칸 0).
+//   참 = 요양 중(그대로 · 새로 듦) · 거짓 = 일(가득으로 나옴 포함).
+function _restGate(npc) {
+  if (npc._rest) { if ((npc.hp || 0) >= (npc.maxHp || 100)) { npc._rest = 0; return false; } return true; }
+  if (npc.hp != null && npc.hp > 0 && npc.hp < (npc.maxHp || 100) * SCH_REST_IN) { npc._rest = 1; return true; }
+  return false;
 }
 function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도주 뒤·야간 귀가 게이트 앞) — true=일과 소유(레거시 차단)
   if (!LIFE_ON) return false;
@@ -24169,12 +24180,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
   //     현장 목록 · 나무 목록 · 어장 예산 · 작물 달처럼 **econ 날에 묶인 장부**는 `day`(세계 날)를 그대로 쓴다 — 1단계는 econ 경계가 세계 시계다(두 날이 섞이면 같은 장부를 두 번 연다).
   const bday = T720_LON_DAY ? (state.dayMs ? _bodyDay(npc, now) : 0) : day;
   // 요양(랩 a.rest 6298·7526): hp<60% 진입 → 진행 작업 반납·자택 요양. 만피 해제(회복=zone.js 자연 리젠 — 히스테리시스 동형)
-  if (npc._rest) {
-    if ((npc.hp || 0) >= (npc.maxHp || 100)) npc._rest = 0;
-    else { if(npc._t1302Terr){npc._t1302Terr.at=null;npc._t1302Terr.last=null;} if(npc._t1181Haul)npc._t1181Haul.at=null; _lifeDropTask(vil, npc); _lifeGoHome(npc, '요양'); return true; }
-  } else if (npc.hp != null && npc.hp > 0 && npc.hp < (npc.maxHp || 100) * SCH_REST_IN) {
-    npc._rest = 1; if(npc._t1302Terr){npc._t1302Terr.at=null;npc._t1302Terr.last=null;} if(npc._t1181Haul)npc._t1181Haul.at=null; _lifeDropTask(vil, npc); _lifeGoHome(npc, '요양'); return true;
-  }
+  if (_restGate(npc)) { if(npc._t1302Terr){npc._t1302Terr.at=null;npc._t1302Terr.last=null;} if(npc._t1181Haul)npc._t1181Haul.at=null; _lifeDropTask(vil, npc); _lifeGoHome(npc, '요양'); return true; }   // ★[T1848] 문 식은 `_restGate` 하나(날 경계 헤드리스 몸도 같은 함수 · 값 무변)
   if (_t1181Step(vil,npc,now,fv<dayR&&fv>=(npc._dOff||0))) return true;
   const _fishCap = _lifeEcon().T312_FISH_ACT && (npc._t312Kg||0)>0 ? _carryCfg()?.CFG?.CAP_KG : 0;
   if (T1416_CARRY_HOME && T720_LON_DAY && npc._t1416Go && _t720Step(vil, npc, now, fv, dayR, bday, true)) return true;   // ★[T1416 ④] 손이 찬 사냥꾼 — 만재 어부와 같은 곳간 길(아래 줄 · 끔 = 이 줄 안 선다)

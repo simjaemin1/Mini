@@ -701,7 +701,7 @@ function createWar(opts) {
   const WARS = world._warWars, TRIBUTES = world._warTributes;
 
   function stats() { return world._warStats || (world._warStats = { decl: 0, battle: 0, atkWin: 0, defWin: 0, cas: 0, loot: 0, tribute: 0, palisade: 0, weaponLoot: 0, unjust: 0, byCasus: { trade: 0, territory: 0, prestige: 0, feud: 0 }, active: 0, tributes: 0, siege: 0, assault: 0, withdraw: 0, surrender: 0, sortie: 0, walkover: 0, captured: 0, capFreed: 0, escaped: 0, assimilated: 0, ransomed: 0, log: [] }); }   // ★[2파] 작전층 + ★[3파] 포로 카운터(랩 warStats 재동기)
-  function log(day, m) { const st = stats(); if (st && st.log.length < 500) st.log.push('D' + day + ' ' + m); if (userLog) userLog(day, m); }
+  function log(day, m) { const st = stats(); if (st) { if (st.log.length >= 500) st.log.shift(); st.log.push('D' + day + ' ' + m); } if (userLog) userLog(day, m); }   // ★[T1848 · T1843 회부 2] 500줄 순환(가장 오래된 줄을 밀어냄 — 서버 `createWar({ log: null })` 주석 "500줄 순환 버퍼" 그대로) · 종전 = 500줄에서 멈춤
   // ★★[T764 2026-10-15] **원정 짐의 무기 거울**(T403 켬에서만 선다) — 공격 마을 econ 에 "지금 원정 짐에 나가 있는 무기" 합을 적는다(`_warArmsOut`).
   //   진행 중 전쟁(`_warWars`)은 재기동에 안 실린다(T742 회부 1) — 짐(`w._arms`)이 전쟁째 사라지면 반출한 무기가 세계에서 없어진다(소멸).
   //   econ 칸은 `serializeEcon` 이 그대로 싣는다(새 표 0) ⇒ 다시 뜨면 `rebuildFromEcon` 이 거울에서 그때 짐이 쥔 몫을 뺀 나머지를 곳간에 내려놓는다.
