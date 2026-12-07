@@ -14089,8 +14089,6 @@ const T86_GROUP = Object.assign({}, FOOD_GROUP, {
 //   ★채택 = **ii(균등 1/6)**. 시드 1020 만 보면 유도값(i)이 1등이었는데(+0.7%) **시드 42 에서 소멸 2/51**
 //     을 냈다. 셋 중 **세 시드 모두 소멸 0/51 을 지키는 유일한 후보**가 ii 다(보고 §2-d).
 const T86_WMODE = process.env.T86_WMODE || 'ii';
-// ★[T1649] 손잡이 `T1649_PRICE_FLOW`('1' · 끔 기본) — 먹을 것 값표를 곳간 + 흐름 · 열량 하나 · 식단 몫으로(정본 v2 `_t1649Params` 머리말). 여기는 어제 든 양을 남기는 자리만.
-const T1649_PRICE_FLOW = (typeof process !== 'undefined' && process.env && process.env.T1649_PRICE_FLOW === '1');
 const T86_W = (() => {
   if (T86_WMODE === 'ii') { const e = 1 / 6; return { grain: e, meat: e, fish: e, veg: e, fruit: e, forage: e }; }
   if (T86_WMODE === 'iii') { const q = 1 / DIVERSITY_FULL; return { grain: q, meat: q, fish: q, veg: q, fruit: 0, forage: 0 }; }
@@ -18769,7 +18767,6 @@ function tickVillage(v, day) {
   // 1) 각 NPC 일하기 → 산출물 storage에 + skill xp
   //    매일 새 객체 만들지 말고 버퍼 재사용 (GC 부하 ↓)
   const dailyProduction = v.dailyProductionBuf;
-  if (T1649_PRICE_FLOW) { const y = v._t1649Y || (v._t1649Y = {}); for (const r in y) y[r] = 0; for (const r in dailyProduction) if (dailyProduction[r] > 0) y[r] = dailyProduction[r]; }   // ★[T1649] 켬 = 어제 하루 든 양(값표의 흐름 · v2 `_t1649K` · 끔 = 무동작)
   for (const r in dailyProduction) dailyProduction[r] = 0;   // ★NaN 가드: specialty 부산물 키(동적 추가분)까지 전부 리셋 — 어제 값 잔존·NaN 오염 방지
   for (const r of RESOURCES) dailyProduction[r] = 0;
   // ★도구 등급제: 맨손 0.25×(엄청 느림) / 돌도구 1.0×(보통) / 철도구 1.8×(상당히 빠름). 일꾼은 가진 최선의 도구 사용.
@@ -22693,7 +22690,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_W, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
@@ -23742,43 +23739,7 @@ function _t1149Wd(v) {
 // ★[T1725 ⓑ] 생존 몫 항 — 켬 · 나무 = 그날 바란 땔감 통나무 × 같은 날 수(바란 칸이 아직 없으면 0) · 그 밖 · 끔 = 종전 `subs × _t1419Sub` 그대로(동기 계약 세 자리 `_targetV2` · `_priceParamsV2` · `tickDecay` + PM 덧붙임: `_exportCandidatesV2` 남길 양 · 짐 떠난 뒤 값 다시 셈 두 곳 · `_returnGluttedV2`)
 function _t1725Subs(v, r, subs) { return (v1.T1725_WOOD_NEED && r === 'wood') ? (v._t1725Want || 0) * _t1419Sub(v, r, 'ref') : subs * _t1419Sub(v, r, 'ref'); }
 function _t1419Sub(v, r, tag) { return v1.T1419_FOOD_NEED ? v1.t1419Subs(v, r, tag) : 30; }
-// ★★[T1649 2026-12-06 · S5 · T1637 회부 ② · PM 덧붙임 하나] 손잡이 `T1649_PRICE_FLOW`('1' · 끔 기본 — 끔 = 아래 함수를 안 부른다 · 종전 바이트).
-//   왜: 물고기 · 고기는 잡힌 날 다 먹혀 곳간이 늘 0 이다 — 값표가 sEff = max(0.1, 곳간)으로 읽어 (목표 ÷ 0.1)^1.2 가 상한에 붙었다(물고기 ÷ 식량 38.9 · 고기 15.5 ·
-//     표본 71 % 가 재고 ≤ 1 · 날마다 바닥 ↔ 상한). 곳간에 없다 ≠ 모자라다 — 날마다 들어와 날마다 먹히는 것은 넉넉한 것이다.
-//   켬 = 먹을 것 품목(T86 식단 군이 있는 것 · 식량 환산 φ > 0)의 값 = φ × 열량 하나의 값 × 그 군의 식단 몫 m_g:
-//     ① 열량 하나의 값 = 식량 곡선 base × ((쓸 열량 ÷ 댈 열량)^e) — 쓸 양 · 댈 양을 **같은 날 수 T** 로 센다(T = 지금 식량 목표의 날 수 30 · T1152 달력 켬이면 그 H).
-//        쓸 열량 = 생존 몫 × 인구 × T · 댈 열량 = Σ φ × (곳간 × (1 − DECAY_V2)^T + 어제 든 양 × T) — 썩음은 곳간 항에만(마을 곳간이 실제로 썩는 율).
-//        곳간이 0 이면 T 가 약분된다(쓸 양 ÷ 흐름) · 재고 바닥 0.1 없음(흐름이 있으면 0 이 아니다).
-//     ② 식단 몫 m_g ∝ w_g ÷ (w_g + s_g) — T86 효용 Σ w_g log(1 + x_g ÷ x̄_g)(economy-sim.js 109 줄)의 맞바꿈 비 · s_g = 그 군이 댈 열량 몫 · Σ s_g m_g = 1 로 나눈다
-//        (값의 높이는 ① 하나에서 · 고르게 대면 다 1 · 없는 군이 가장 높되 끝이 있다 — 끝 = 1 + s ÷ w).
-//     곡선(시장 충격 정산 `_impactSellV2` · `_impactBuyV2`)은 열량 좌표를 그 품목 낱개 좌표로 옮긴 것 — `T1152_POOL` 의 `_t1152CalParams` 와 같은 꼴(base · target · sEff 를 φ 로).
-//     남긴 줄: 곡선의 상한(식량 maxAdj — 판 표에서 닿는 날 0 · 적분이 끝나려면 있어야 한다) · 하한 PRICE_ADJ_MIN(닿는 날 0). 걷은 줄: 먹을 것의 재고 바닥 0.1 · 품목 제 목표(생존 × 30 · 다양성 덧 0.6N 과 그 문 둘)는 식단 몫이 갈음한다.
-//   먹을 것이 아닌 품목(나무 · 소금 · 연장 …)과 T86 군이 없는 먹을 것(보존식 등)은 종전 길 그대로(이 카드 밖). 곳간 썩음의 과잉 목표(tickDecay)는 종전 목표를 읽는다.
-function _t1649Grp(v, r) { if (!v1.T1649_PRICE_FLOW || !v1.T86_GROUP) return null; const g = v1.T86_GROUP[r]; return g && _t825FoodPer(v, r) > 0 ? g : null; }
-function _t1649K(v) {
-  const w = v._world, day = w ? w.day : 0, N = v.npcs.length || 1;
-  const C = T1152_CAL ? _t1152Cal(day) : null, T = C ? C.H : 30;
-  const Y = v._t1649Y || {}, G = v1.T86_GROUP, W = v1.T86_W, sg = {};
-  let S = 0;
-  for (const r in G) {
-    const phi = _t825FoodPer(v, r); if (!(phi > 0)) continue;
-    const x = phi * (Math.max(0, v.storage[r] || 0) * Math.pow(1 - (DECAY_V2[r] || 0), T) + (Y[r] || 0) * T);
-    if (x > 0) { sg[G[r]] = (sg[G[r]] || 0) + x; S += x; }
-  }
-  const m = {}; let nm = 0;
-  for (const g in W) { const s = S > 0 ? (sg[g] || 0) / S : 0; m[g] = W[g] / (W[g] + s); nm += s * m[g]; }
-  if (nm > 0) for (const g in m) m[g] /= nm;
-  const util = UTILITY_WEIGHT.food || 0.1;
-  return { T, Tc: (SUBSISTENCE_PER_NPC.food || 0) * N * T, S: Math.max(S, 1e-9), m, s: sg, e: C ? C.e : (ELASTICITY.food || 1.0), maxAdj: Math.min(PRICE_ADJ_MAX, 10 * Math.pow(10, util * 2)) };
-}
-function _t1649Params(v, r, g, ctx) {
-  let K = ctx ? ctx._t1649 : null;
-  if (!K) { K = _t1649K(v); if (ctx) ctx._t1649 = K; }
-  const phi = _t825FoodPer(v, r);
-  return { base: (BASE_VALUE_V2.food || 1) * phi * (K.m[g] || 1), e: K.e, target: K.Tc / phi, sEff: K.S / phi, physical: Math.max(0, v.storage[r] || 0), maxAdj: K.maxAdj };
-}
-function _targetV2(v, r, ctx, noFlow) {
-  if (!noFlow && v1.T1649_PRICE_FLOW && !(ctx && ctx._t1649NoFlow)) { const _g = _t1649Grp(v, r); if (_g) return _t1649Params(v, r, _g, ctx); }   // ★[T1649] 켬 = 먹을 것 값표(위 머리말 · 끔 = 이 줄 무동작)
+function _targetV2(v, r, ctx) {
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, ctx); }   // ★[T1152 ① 측정] 열량 하나의 시장(끔 = 이 줄 무동작)
   const N = ctx.N, CAP_TARGET = ctx.CAP_TARGET, CAP_STOCK = ctx.CAP_STOCK;
   const base = BASE_VALUE_V2[r] || 1;
@@ -24055,7 +24016,6 @@ function t1266OreValue(v, H, key, mix, units) {
 //   출발 EV(totalProfit)는 flat+0.95 마진 휴리스틱 유지 — 기대는 근사, 정산은 진실(후속 정합 후보).
 // =============================================================================
 function _priceParamsV2(v, r) {
-  if (v1.T1649_PRICE_FLOW) { const _g = _t1649Grp(v, r); if (_g) return _t1649Params(v, r, _g, null); }   // ★[T1649] 켬 = 정산도 같은 곡선(끔 = 무동작)
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, null); }   // ★[T1152 ① 측정] 정산도 같은 열량 곡선(끔 = 이 줄 무동작)
   // ★★[T726] 켬 — 결정층과 같은 함수 · 같은 상한 둘(위신재 웃돈은 `_targetV2` 안 · 원석은 `_settleParamsV2`). 끔 = 아래 종전 식(main 비트).
   if (T726_ONE_TARGET) return _settleParamsV2(v, r);
@@ -26029,7 +25989,6 @@ function tickDecay(v) {
   // ★★[T726] 켬 — 과잉부패의 목표도 결정층 함수 하나(`_targetV2` — 보유 수요 `N × util × 1.2` 없음 · 다양성 · 유효수요 상한 포함).
   //   끔 = 아래 종전 식(main 비트). 문맥(자본재 커버리지)은 이 마을 부패 앞에서 한 번.
   const _t726 = T726_ONE_TARGET ? _targetCtxV2(v) : null;
-  if (_t726 && v1.T1649_PRICE_FLOW) _t726._t1649NoFlow = true;   // ★[T1649] 썩음의 과잉 목표는 종전 목표(값표 켬과 무관 · 끔 = 무동작)
   for (const [r, baseRate] of Object.entries(DECAY_V2)) {
     const s = v.storage[r] || 0;
     if (s <= 0) continue;

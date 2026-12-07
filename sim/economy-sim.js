@@ -1297,8 +1297,6 @@ const T86_GROUP = Object.assign({}, FOOD_GROUP, {
 //   ★채택 = **ii(균등 1/6)**. 시드 1020 만 보면 유도값(i)이 1등이었는데(+0.7%) **시드 42 에서 소멸 2/51**
 //     을 냈다. 셋 중 **세 시드 모두 소멸 0/51 을 지키는 유일한 후보**가 ii 다(보고 §2-d).
 const T86_WMODE = process.env.T86_WMODE || 'ii';
-// ★[T1649] 손잡이 `T1649_PRICE_FLOW`('1' · 끔 기본) — 먹을 것 값표를 곳간 + 흐름 · 열량 하나 · 식단 몫으로(정본 v2 `_t1649Params` 머리말). 여기는 어제 든 양을 남기는 자리만.
-const T1649_PRICE_FLOW = (typeof process !== 'undefined' && process.env && process.env.T1649_PRICE_FLOW === '1');
 const T86_W = (() => {
   if (T86_WMODE === 'ii') { const e = 1 / 6; return { grain: e, meat: e, fish: e, veg: e, fruit: e, forage: e }; }
   if (T86_WMODE === 'iii') { const q = 1 / DIVERSITY_FULL; return { grain: q, meat: q, fish: q, veg: q, fruit: 0, forage: 0 }; }
@@ -5977,7 +5975,6 @@ function tickVillage(v, day) {
   // 1) 각 NPC 일하기 → 산출물 storage에 + skill xp
   //    매일 새 객체 만들지 말고 버퍼 재사용 (GC 부하 ↓)
   const dailyProduction = v.dailyProductionBuf;
-  if (T1649_PRICE_FLOW) { const y = v._t1649Y || (v._t1649Y = {}); for (const r in y) y[r] = 0; for (const r in dailyProduction) if (dailyProduction[r] > 0) y[r] = dailyProduction[r]; }   // ★[T1649] 켬 = 어제 하루 든 양(값표의 흐름 · v2 `_t1649K` · 끔 = 무동작)
   for (const r in dailyProduction) dailyProduction[r] = 0;   // ★NaN 가드: specialty 부산물 키(동적 추가분)까지 전부 리셋 — 어제 값 잔존·NaN 오염 방지
   for (const r of RESOURCES) dailyProduction[r] = 0;
   // ★도구 등급제: 맨손 0.25×(엄청 느림) / 돌도구 1.0×(보통) / 철도구 1.8×(상당히 빠름). 일꾼은 가진 최선의 도구 사용.
@@ -9901,7 +9898,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_W, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
