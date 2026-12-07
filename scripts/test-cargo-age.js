@@ -153,7 +153,8 @@ const uses = (src.match(/T784_CARGO_AGE \?|if \(T784_CARGO_AGE\)/g) || []).lengt
 ok(uses === 6, '④ 손잡이를 읽는 자리 여섯(첫째 · 둘째 · 섞어 싣기 기대 값 · 첫째 · 둘째 판 값 · T1637 한 단위 더 값)', `${uses}`);
 ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? pTo * _t784F(c2.res, days, day, _elevKmOf(b.v)) : pTo, tc, best.expectedLossRatio)'),
   '④ 섞어 싣기 기대 값(T1344) — 첫째와 같은 꼴 · 끔 = `pTo`');
-ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? pTo * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : pTo, transportCostPerUnit, expectedLossRatio)'),
+ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? _pTo31 * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : _pTo31, transportCostPerUnit, expectedLossRatio)')
+  && src.includes("const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio)) : pTo;"),   // ★[T1858] T1831 계측 값(끔 기본)이 받는 값을 `_pTo31` 로 한 번 거른다 — 끔 = `pTo` 그대로(글자 핀만 따라감)
   '④ 첫째 기대 값 — 도착 쪽 값 × 다리 날 수 신선도 · 끔 = `pTo`');
 ok(src.includes("T784_CARGO_AGE ? ((b.prices && b.prices[c2.res]) || 0) * _t784F(c2.res, travelDaysForDistance(best.dist), day, _elevKmOf(best.b.v)) : ((b.prices && b.prices[c2.res]) || 0)"),
   '④ 둘째 기대 값 — 같은 수레(첫째의 거리) · 끔 = 종전 값');
@@ -234,7 +235,7 @@ ok(!W1.err && W1.t812 === true && WT.t812 === true && O.t812 === true && W0.t812
   '⑦ 없음 · \'1\' · \'true\' = 켬(T820 기본 · 켬끼리 세계 같다) · \'0\' = 끔은 세계를 바꾼다(T812 앞 세계)', W0.fp);
 const S7t = stat(W1);
 ok(S7t.rot === 0, '⑦ 켬 세계 — 도착 때 f = 0 인 짐을 실은 출발 0(시드 7 · 장부 시계로 잰 f)', `짐 ${S7t.n} · f ${S7t.f}`);
-ok(src.includes('pTo * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : pTo,') && src.includes('* _t784F(c2.res, travelDaysForDistance(best.dist), day, _elevKmOf(best.b.v)) :')
+ok(src.includes('_pTo31 * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : _pTo31,') && src.includes('* _t784F(c2.res, travelDaysForDistance(best.dist), day, _elevKmOf(best.b.v)) :')
   && src.includes('return _t784F(res, n, day - n, _elevKmOf(c.to));'), '⑦ 배선 — 첫째 · 둘째 기대 값은 오늘 떠나는 다리 · 도착은 도착 날 − 길 날 수에서 떠난 다리');
 const bs = fs.readFileSync(BUNDLE, 'utf8');
 ok(/modules\["weather"\]=/.test(bs) && /if\(\/\(\^\|\[\/\]\)weather\$\/\.test\(p\)\)return modules\.weather;/.test(bs), '⑦ 번들이 날씨 정본을 싣고 `require` 를 잇는다(없으면 하루 노출 1 = 날 수)');
