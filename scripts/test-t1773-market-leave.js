@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 2
+// @bait 3
 // === scripts/test-t1773-market-leave.js — 장 손님은 닿은 틱에 값을 찍고 닿고 4시간 뒤 떠나며 그때 정산한다(`T1773_MARKET_LEAVE` · 끔 기본 · T1789 · 2026-12-07) ==========
 //
 // ★왜 T1773 · T1775: 종전(T707 · T1182 몸 정본)은 몸이 끝점에 서도 econ 도착은 다음 날 머리 · 정산은 그다음 머리(닿은 때부터 머묾 1.78날 · 정산이 날 머리에 몰림).
@@ -16,18 +16,24 @@
 //      ⓐ 값 찍은 틱(도착 문) ⓑ 정산 틱(정산 문) ⓒ 정산 → 같은 마을에 플레이어 곳간 넣기(T983 → 문) ⓓ 길 약탈로 행상이 죽은 틱(훅이 길목 갱을 꽂는다)
 //   미끼(이 파일 안 · 훅이 villages.js 글자 한 자리만 바꿔 싣는다): B1 머묾 끝 정산 문을 끔 ⇒ ② 빨강 · B2 정산 뒤 문을 안 부름 ⇒ ③ⓑ 빨강(정산 문이 안 선다)
 //   옛 코드 빨강: `T1773_OLD=<트리>` 로 손잡이 없는 villages.js 를 띄우면 ② 켬 판이 빨강(몸 틱 도착 0).
+//   ⑤ [T1806] 원자 모드(훅이 도적 점검 문 `t1544NeedsCheckpoint` 만 참으로 · 하루 60초 — 다시 뜨는 동안 econ 자정을 넘지 않게):
+//      ⓐ 도착 문 = 표만 → SIGKILL → 다시 뜬 판 = 마지막 원자 저장 순간(도착 전) ⓑ 표만 세운 정산 뒤 다음 원자 저장(마감) → 그 순간 = 다시 뜬 판
+//      ⓑ₂ 표만 세운 뒤 원자 모드가 풀림 → 첫 저장이 표를 들고 나감 ⓒ 켬 · 끔 원자 모드 플레이어 곳간 넣기 = T983 부름 안에서 원자 저장(같은 창)
+//      미끼 B3(표를 안 세움 ⇒ ⓑ₂ 빨강) · 옛 코드 빨강 `T1806_OLD=<트리>`(ⓐ 만 — 도착 문 안에서 원자 저장) · `T1806_ONLY=1` ⑤ 만 · `T1806_PICK=6a,6b,…` 고름
 //
 // 실행: node scripts/test-t1773-market-leave.js   (존 열 몇 번 띄움 · 십수 분)
 'use strict';
 const path = require('path'), fs = require('fs'), os = require('os'), http = require('http');
 const { spawn } = require('child_process');
-const ROOT = process.env.T1773_OLD ? path.resolve(process.env.T1773_OLD) : path.join(__dirname, '..');
+const OLD6 = process.env.T1806_OLD ? path.resolve(process.env.T1806_OLD) : null, ONLY6 = !!OLD6 || process.env.T1806_ONLY === '1';
+const ROOT = process.env.T1773_OLD ? path.resolve(process.env.T1773_OLD) : OLD6 || path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const J = (o) => JSON.stringify(o);
 const BAITS = [
   ['B1 머묾 끝 정산 문을 끔', '!(T1773_MARKET_LEAVE && _t1789Settle(body, c))', '!(false)'],
   ['B2 정산 뒤 문을 안 부름', "for (const c of Q) _t1789Door(c, 'set');", 'for (const c of Q) void c;'],
+  ['B3 [T1806] 원자 모드에서 표를 안 세움', '_t1806Stat.held++; return false; }', '_t1806Stat.held++; _t1775Pend.clear(); return false; }'],
 ];
 const LINGER = 4 / 24;
 
@@ -57,6 +63,8 @@ if (BAIT) { const B = JSON.parse(BAIT); const prev = Module._extensions['.js']; 
   if (!/[\\\\/]server[\\\\/]villages\\.js$/.test(f)) return prev(m, f);
   let s = fs.readFileSync(f, 'utf8'); const n = s.split(B[0]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n }); process.exit(3); } s = s.replace(B[0], B[1]); return m._compile(s, f); }; }
 let V = null, done = false, d0 = null;
+const FORCE = { on: process.env.T1789_FORCE === '1' }; let forced = false;   // ★[T1806] 원자 모드 세우기 — 도적 점검 문(t1544NeedsCheckpoint)만 참으로(villages 는 부를 때마다 exports 에서 읽는다)
+const force = () => { if (forced || !FORCE.on) return; for (const k of Object.keys(require.cache)) if (/[\\/]server[\\/]bandits\.js$/.test(k)) { const B = require.cache[k].exports, f = B.t1544NeedsCheckpoint; B.t1544NeedsCheckpoint = () => FORCE.on || f(); forced = true; } };
 const vill = () => { if (V) return V; for (const k of Object.keys(require.cache)) if (/[\\\\/]server[\\\\/]villages\\.js$/.test(k)) return (V = require.cache[k].exports); return null; };
 const sum = (o) => { let s = 0; for (const k of Object.keys(o || {})) { const x = o[k]; if (typeof x === 'number' && Number.isFinite(x)) s += x; } return s; };
 const vsnap = (st, ids) => { const by = new Map(st.villages.map((v) => [v.dbId, v])); const o = {};
@@ -71,8 +79,10 @@ const t = setInterval(() => {
     const n = s ? s.set : 0; if ((st.world.day | 0) - d0 >= 6 || n >= 12) { done = true; clearInterval(t);
       w({ phase: 'stat', d0, on: D ? D.on : null, s: s ? Object.assign({}, s, { doorMs: undefined }) : null, ms: s ? s.doorMs : [], t707: st.world._t707Stat ? Object.assign({}, st.world._t707Stat) : null, log: st.world.tradeLog ? st.world.tradeLog.length : null, day: st.world.day | 0 }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); }
     return; }
+  force();
   if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta) return;
   const D = M.__t1789; if (!D) { w({ err: 'no knob' }); done = true; return; }
+  if (/^(A|B|B2|C|C0|Z)$/.test(SCN)) { if (FORCE.on && !forced) return; done = true; clearInterval(t); return t1806(st, M, D); }
   done = true; clearInterval(t);
   if (SCN === 'k') { st.world.banditMeet = undefined; st.world.banditGang = () => ({ n: 50 }); st.world.raidFight = () => ({ banditsKilled: 0, escKilled: 0, repel: false, traderDead: true }); }
   const real = st.db.saveVillagesAndMeta.bind(st.db); let stage = 0;
@@ -90,6 +100,37 @@ const t = setInterval(() => {
     return r; };
   function J(o) { return JSON.stringify(o); }
 }, 20);
+// ★[T1806] 원자 모드 넷 — A 도착 문이 표만 → 끊으면 마지막 원자 저장 순간 · B 표만 세운 정산 뒤 다음 원자 저장에서 끊음 · B2 표만 세운 정산 뒤 원자 모드 풂 → 첫 저장에서 끊음 · C/C0 원자 모드 곳간 넣기(켬 · 끔)
+function t1806(st, M, D) {
+  const all = st.villages.filter((v) => v.econ && Number.isFinite(v.dbId)).map((v) => v.dbId), T6 = M.__t1806;
+  const real = st.db.saveVillagesAndMeta.bind(st.db); let last = null, armed = null, inC = false, n = 0;
+  const now = () => ({ v: vsnap(st, all), c: csnap(st) });
+  const cut = (o) => { w(Object.assign({ phase: 'act', scn: SCN, ids: all, day: st.world.day | 0, saves: n, t6: T6 ? Object.assign({}, T6.stat(), { gap: undefined, msA: undefined, msP: undefined }) : null }, o)); process.kill(process.pid, 'SIGKILL'); };
+  st.db.saveVillagesAndMeta = function (rows, zone, meta, day) {
+    const r = real(rows, zone, meta, day); n++; const s = D.stat(), x = now();
+    last = { v: x.v, c: x.c, arr: s.arr, set: s.set, rows: rows.length, at: Date.now() };
+    if (SCN === 'A' && /_t1789Door/.test(String(new Error().stack)) && s.last === 'arr') cut({ why: 'arr-saved-in-door', v: x.v, c: x.c, rows: rows.length });
+    if (inC) cut({ why: 't983-save', v: x.v, c: x.c, rows: rows.length });
+    else if (armed && SCN === 'B' && rows.length >= all.length) cut({ why: 'atomic-after-held', v: x.v, c: x.c, held: armed, rows: rows.length });
+    else if (armed && SCN === 'B2') cut({ why: 'first-after-release', v: x.v, c: x.c, held: armed, rows: rows.length });
+    return r; };
+  let a0 = null, s0 = null, t0 = Date.now(), dPrev = st.world.day | 0, dayAt = 0;
+  const iv = setInterval(() => {
+    const s = D.stat(), p = T6 ? T6.stat() : { pend: 0, held: 0 };
+    if ((st.world.day | 0) !== dPrev) { dPrev = st.world.day | 0; dayAt = Date.now(); }
+    const early = dayAt > 0 && Date.now() - dayAt < 0.35 * (st.dayMs || 60000);   // 다시 뜨는 동안 econ 자정을 넘지 않게(넘으면 T1517 복원이 판을 거절 — 끔도 같음 · 보고 회부)
+    if (a0 == null) { a0 = s.arr; s0 = s.set; }
+    if (SCN === 'Z' && early && last && Date.now() - dayAt > +(process.env.T1806_ZMS || 5000) && (!process.env.T1806_ZPRE || last.at < dayAt)) { clearInterval(iv); return cut({ why: 'z', v: last.v, c: last.c, now: now() }); }
+    if (SCN === 'A' && early && last && last.at > dayAt && s.arr > last.arr && p.pend > 0 && p.atom) { clearInterval(iv); const x = now(); return cut({ why: 'arr-held', v: last.v, c: last.c, now: x, lastRows: last.rows }); }
+    if ((SCN === 'B' || SCN === 'B2') && !armed && p.atom && p.held > 0 && s.set > s0 && (!last || s.set > last.set)) { armed = { arr: s.arr, set: s.set, id: s.lastId, held: p.held };
+      if (SCN === 'B2') FORCE.on = false; }
+    if (early && ((SCN === 'C' && p.pend > 0) || (SCN === 'C0' && Date.now() - t0 > 3000))) {
+      if (st.tickJobs || st._t731) return; clearInterval(iv);
+      setImmediate(() => { const vil = st.villages.find((v) => v.econ && Number.isFinite(v.dbId)); const r2 = M.playerVillageDeposit(vil, { wood: 5 }, { wood: 5 });
+        if (!(r2 && r2.ok)) { w({ err: 'deposit ' + JSON.stringify(r2) }); process.kill(process.pid, 'SIGKILL'); }
+        inC = true; const S0 = M.t983Save(vil); inC = false; w({ phase: 'act', why: 'no-save-in-t983', ret: S0, ids: all, t6: T6 ? T6.stat().pend : null }); process.kill(process.pid, 'SIGKILL'); }); }
+  }, 10);
+}
 `);
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't1789', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: '20000' }, extra || {});
@@ -100,7 +141,8 @@ const health = (port) => new Promise((res) => { const q = http.get({ host: '127.
 //   ★[T899 · 하네스 린트 ⑬a] 띄운 뒤 첫 기다림 = 준비 증인(`/health`) — 부팅 길이를 가정하지 않는다(상한 300초 · 정본 존 기동 상한)
 const up = async (db, port, extra, ms) => {
   const env = zoneEnv(db, port, extra); env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim();
-  const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: 'ignore' }); const x = exitOf(c, ms || 600000);
+  const lf = fs.openSync(path.join(TMP, 'z' + port + '.log'), 'a');
+  const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf); const x = exitOf(c, ms || 600000);
   await Promise.race([until(() => health(port), 300000, 500), x]); return { c, x }; };
 const copy = (tag, src) => { const db = path.join(TMP, tag + '.db'); for (const s of ['', '-wal', '-shm']) { try { fs.copyFileSync(src + s, db + s); } catch (e) {} } return db; };
 const readJ = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
@@ -119,6 +161,7 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
   const good = (R) => !!(R && R.s && R.s.arr > 0 && R.s.set > 0 && R.s.stay.length > 0 && q(R.s.stay, 0) >= LINGER - 1e-6 && q(R.s.stay, 0.5) < 0.3);
   const showS = (R) => R && R.s ? J({ day: R.day, arr: R.s.arr, set: R.s.set, dup: R.s.dup, door: R.s.door, retry: R.s.retry, tickMax: R.s.tickMax, stay: [q(R.s.stay, 0), q(R.s.stay, 0.1), q(R.s.stay, 0.5), q(R.s.stay, 0.9)], ms50: q(R.ms, 0.5), msMax: q(R.ms, 1), t707: R.t707 && { settled: R.t707.settled, markets: R.t707.markets } }) : J(R);
 
+  if (!ONLY6) {
   console.log('\n② 켬 · 끔 판(20초 하루 · 몸 정본)');
   const on = await statRun('on', { T1773_MARKET_LEAVE: '1' });
   if (process.env.T1773_OLD) { ok(good(on), '[옛 코드] 켬 판 = 몸 틱 도착 · 장 길이 뒤 정산', showS(on)); }
@@ -154,7 +197,40 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
     const b2 = await run('b2', 'b', BAITS[1]);
     ok(!(b2.A && b2.A.why === 'set'), '미끼 B2 ' + BAITS[1][0] + ' ⇒ ③ⓑ 빨강(정산 문이 안 선다 · 바꾼 자리 villages.js `_t1789Tick` 머리 한 곳)', J(b2.A));
   }
+  }
+  console.log('\n⑤ [T1806] 원자 모드(도적 점검 문을 참으로 세움) — 켬 문은 표만 · 끊으면 마지막 원자 저장 순간');
+  {
+    const near = (x, y) => Math.abs(x - y) < 1e-6;
+    const sameV = (a, b) => !!(a && b) && Object.keys(a).every((id) => a[id] && b[id] && near(a[id].g, b[id].g) && near(a[id].cash, b[id].cash) && a[id].n === b[id].n);
+    const sameC = (a, b) => !!(a && b) && a.length === b.length && a.every((x, i) => { const y = b[i]; return y && x.id === y.id && x.s === y.s && x.rr === y.rr && near(x.ra, y.ra) && x.t7 === y.t7 && near(x.give, y.give) && x.at === y.at; });
+    const run6 = async (tag, scn, extra, bait) => {
+      if (process.env.T1806_PICK && !process.env.T1806_PICK.split(',').includes(tag)) return { tag, A: { skip: 1 }, R: null };
+      const db = copy(tag, S), port = BASE + 6 + 2 * (k++), out = path.join(TMP, tag + '.act.json'), out2 = path.join(TMP, tag + '.read.json');
+      const ex = Object.assign({ T1773_MARKET_LEAVE: '1', T1789_FORCE: '1', T1789_OUT: out, T1789_SCN: scn, VILLAGE_DAY_MS: process.env.T1806_DAYMS || '60000' }, extra || {}); if (bait) ex.T1789_BAIT = J([bait[1], bait[2]]);
+      let z = await up(db, port, ex, 300000); await until(async () => (readJ(out) ? 1 : null), 290000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
+      const A = readJ(out); if (!A || A.err || !A.ids || !A.v) return { tag, A, R: null };
+      z = await up(db, port + 1, Object.assign({}, ex, { T1789_OUT: out2, T1789_SCN: 'read', T1789_IDS: J(A.ids), T1789_BAIT: '' }), 300000); await until(async () => (readJ(out2) ? 1 : null), 280000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
+      return { tag, A, R: readJ(out2) };
+    };
+    const show = (r) => r && r.A ? J({ why: r.A.why, day: r.A.day, rday: r.R && r.R.day, saves: r.A.saves, rows: r.A.rows, held: r.A.held, t6: r.A.t6, vOk: r.R ? sameV(r.A.v, r.R.v) : null, cOk: r.R ? sameC(r.A.c, r.R.c) : null, moved: r.A.now ? !sameC(r.A.now.c, r.A.c) || !sameV(r.A.now.v, r.A.v) : undefined }) : J(r && r.A);
+    const same = (r, want) => !!(r.A && r.R) && r.A.why === want && r.R.meta === true && sameV(r.A.v, r.R.v) && sameC(r.A.c, r.R.c);
+    const rA = await run6('6a', 'A');
+    ok(same(rA, 'arr-held') && !sameC(rA.A.now.c, rA.A.c), '★★ⓐ 원자 모드 · 도착 문 = 표만(원자 저장 안 부름) → SIGKILL → 다시 뜬 판 = 마지막 원자 저장 순간(도착 전 · 반쪽 0)', show(rA));
+    if (!OLD6) {
+      const rB = await run6('6b', 'B');
+      ok(same(rB, 'atomic-after-held'), '★★ⓑ 표만 세운 정산 뒤 다음 원자 저장(마감) 바로 뒤 SIGKILL → 도착 · 정산이 들어 있음(그 순간 = 다시 뜬 판)', show(rB));
+      const rB2 = await run6('6b2', 'B2');
+      ok(same(rB2, 'first-after-release'), '★ⓑ₂ 표만 세운 정산 뒤 원자 모드가 풀림 → 첫 저장 바로 뒤 SIGKILL → 같음(표가 평시 문으로 나감)', show(rB2));
+      const rC = await run6('6c', 'C');
+      ok(same(rC, 't983-save'), '★★ⓒ 켬 · 원자 모드(표 있음) · 플레이어 곳간 넣기 → T983 문 안에서 원자 저장(그 자리) → 같음', show(rC));
+      if (process.env.T1806_PICK && process.env.T1806_PICK.includes('6z')) { const rz = await run6('6z', 'Z', { T1773_MARKET_LEAVE: process.env.T1806_ZON || '' }); ok(same(rz, 'z'), '[진단] 원자 모드 · 마지막 원자 저장 뒤 잠깐 → SIGKILL → 다시 뜬 판', show(rz)); }
+      const rC0 = await run6('6c0', 'C0', { T1773_MARKET_LEAVE: '' });
+      ok(same(rC0, 't983-save'), '★ⓒ 끔 · 원자 모드 · 플레이어 곳간 넣기 → 그 자리 원자 저장(끔 길 · 켬과 같은 창)', show(rC0));
+      const rb3 = await run6('6b3', 'B2', {}, BAITS[2]);
+      ok(!same(rb3, 'first-after-release'), '미끼 B3 ' + BAITS[2][0] + ' ⇒ ⑤ⓑ₂ 빨강(바꾼 자리 villages.js `_t1775Flush` 표만 줄)', show(rb3));
+    }
+  }
   console.log(`\n=== T1789: 통과 ${pass} · 실패 ${fail} ===`);
-  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  if (process.env.T1806_KEEP) console.log('TMP ' + TMP); else try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

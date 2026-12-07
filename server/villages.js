@@ -6513,8 +6513,11 @@ function _t1789Door(c, why) {
   const a = state.byEcon && state.byEcon.get(c.from), b = state.byEcon && state.byEcon.get(c.to);
   _t1789Stat.last = why; _t1789Stat.lastId = c.id;
   const t0 = process.uptime();   // 실제 시계 몫(가상 시계 판도 · hrtime 은 가상 시각에 묶인다)
+  const atom = _warSnapNeedsAtomic();   // ★[T1806] 계측 — 문 ms 를 평시 · 원자 모드로 가른다(값 무변)
   _t1775SaveNow([a, b].filter(Boolean), why);
-  _t1789Stat.door++; if (_t1789Stat.doorMs.length < 50000) _t1789Stat.doorMs.push((process.uptime() - t0) * 1000);
+  const ms = (process.uptime() - t0) * 1000;
+  _t1789Stat.door++; if (_t1789Stat.doorMs.length < 50000) _t1789Stat.doorMs.push(ms);
+  const L = atom ? _t1806Stat.msA : _t1806Stat.msP; if (L.length < 50000) L.push(ms);
 }
 function _t1789Sync(body, c, now) {
   if (c._done) { body._t1789Sync = false; return; }
@@ -6538,6 +6541,7 @@ function _t1789Settle(body, c) {   // 머묾 끝(startReturnLeg) — 그 캐러�
   return true;
 }
 function _t1789Tick(now) {   // 몸 틱 끝(켬만)
+  _t1806Cond();
   if (_t1789Q) { const Q = _t1789Q; _t1789Q = null; for (const c of Q) _t1789Door(c, 'set'); }
   if (_t1789TickN > _t1789Stat.tickMax) _t1789Stat.tickMax = _t1789TickN;
   _t1789TickN = 0;
@@ -6558,13 +6562,35 @@ function _t1789Tick(now) {   // 몸 틱 끝(켬만)
 function _t1775Hold() { return !!(state.tickJobs || state._t731 || (state.saveQueue && state.saveQueue.length) || !state.ready); }
 function _t1775SaveNow(vils, why) {
   _t1775Stat.calls++;
+  if (why === 't983' && T1773_MARKET_LEAVE) _t1806P983 = true;   // ★[T1806] 플레이어 곳간 넣기가 표에 있다 — 원자 모드에서도 표만으로 두지 않는다(끔과 같은 창)
   for (const v of (vils || [])) if (v && v.econ && Number.isFinite(v.dbId)) _t1775Pend.add(v);
   if (!T728_KEEP || !state.db || !state.db.saveVillagesAndMeta || !state.world) return 0;
   if (_t1775Hold()) { _t1775Stat.held++; return 'held'; }
   return _t1775Flush(why) ? 'now' : 0;
 }
+// ★★[T1806 2026-12-07 · S4 · T1801 회부 1 ⓐ] 켬(`T1773_MARKET_LEAVE`) · 원자 모드(`_warSnapNeedsAtomic` — 전쟁 · 전쟁 몸 · 저장 대기 · 도적 점검)에서는
+//   장 손님 문이 원자 저장(온 세계 정확 저장 · 한 번 1.3초)을 부르지 않고 표(`_t1775Pend`)만 세운다 — 도착 · 정산은 그대로 치른다.
+//   표는 ⓐ 다음 마감의 저장 일(`'save'` — 마을 행 전부 + 메타 · 원자 모드면 원자 저장 한 번)이 들고 나가고(그 자리에서 표를 비운다) ·
+//   ⓑ 그 앞에 원자 모드가 끝나면 종전 문(평시)으로 · ⓒ 플레이어 곳간 넣기(T983)는 끔과 같이 그 자리 원자 저장(그 저장이 표도 들고 나감).
+//   끊기면 마지막 원자 저장 한 순간으로 돌아간다(반쪽 0 · 그동안의 다른 모든 것과 같은 창 · 창 ≤ 다음 마감). T1517 저장 길은 안 만짐.
+let _t1806At = null, _t1806P983 = false;
+const _t1806Stat = { held: 0, gap: [], by: {}, msA: [], msP: [] };
+function _t1806Done(kind) {
+  if (_t1806At == null) return;
+  if (_t1806Stat.gap.length < 50000) _t1806Stat.gap.push((_t1789Now() - _t1806At) / state.dayMs);
+  _t1806Stat.by[kind] = (_t1806Stat.by[kind] | 0) + 1; _t1806At = null;
+}
+const _t1806C = { tick: 0, atom: 0, pend: 0, stored: 0, war: 0, body: 0, band: 0 };
+function _t1806Cond() {   // 계측 — 몸 틱마다 원자 모드 넷 갈래(값 무변 · 켬만)
+  const C = _t1806C; C.tick++; if (!T1517_WAR_SNAP) return;
+  const w = !!(state.war && state.war.WARS.length), b = !!(state.warBodies && state.warBodies.size), d = require('./bandits').t1544NeedsCheckpoint();
+  if (_warSnapSavePending) C.pend++; if (_warSnapStored) C.stored++; if (w) C.war++; if (b) C.body++; if (d) C.band++;
+  if (_warSnapSavePending || _warSnapStored || w || b || d) C.atom++;
+}
+function _t1806Close() { if (!_t1775Pend.size) return; _t1806Done('close'); _t1775Pend.clear(); _t1806P983 = false; }   // 마감 저장 일 — 마을 행 전부 + 메타가 곧 나간다(표의 몫을 들고 감)
 function _t1775Flush(why) {   // 표가 있고 미룰 때가 아니면 한 덩이로 적는다(참 = 적었다 · 메타 행도 같이 나갔다)
   if (!_t1775Pend.size || _t1775Hold() || !state.db || !state.db.saveVillagesAndMeta || !state.world || state._t1340Done) return false;
+  if (T1773_MARKET_LEAVE && why !== 't983' && !_t1806P983 && _warSnapNeedsAtomic()) { if (_t1806At == null) _t1806At = _t1789Now(); _t1806Stat.held++; return false; }   // ★[T1806] 켬 · 원자 모드 = 표만(다음 원자 · 마감 저장이 들고 나감 · 플레이어 곳간 넣기는 끔처럼 그 자리)
   if (_warSnapNeedsAtomic()) { if (!_warSnapRequest()) return false; _t1775Stat.war++; }   // T1517 한 덩이 저장이 마을 행 전부 + 메타
   else {
     const day = state.world.day | 0, rows = [];
@@ -6572,6 +6598,8 @@ function _t1775Flush(why) {   // 표가 있고 미룰 때가 아니면 한 덩�
     try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); } catch (e) { _t1775Stat.err++; console.error(`[${state.zoneId}] 🏘️ [T1775] 한 덩이 저장 실패(표는 남긴다):`, e.message); return false; }
     _t728Stat.metaSaves++; _t1775Stat.rows += rows.length;
   }
+  if (_t1806At != null) _t1806Done(_t1806P983 ? 't983' : 'door');
+  _t1806P983 = false;
   _t1775Pend.clear(); _t1775Stat.flush++; if (why !== 'meta') _t1775Stat.now++;
   if (T1034_KEEP) _t1034Dirty = false;
   return true;
@@ -14835,7 +14863,7 @@ function _t731Jobs(now, T) {
       add('events', () => { try { if (!g) g = _scanEventsSteps(); if (!g.next().done) return 'retry'; } catch (e) { console.error(`[${state.zoneId}] 📜 사건 장부 실패(틱은 계속):`, e.message); } });
     } else add('events', () => { try { _scanEventsDaily(); } catch (e) { console.error(`[${state.zoneId}] 📜 사건 장부 실패(틱은 계속):`, e.message); } });
     if (state.deps.dayShelter) add('events', () => { try { state.deps.dayShelter(state.world.day | 0); } catch (e) { console.error(`[${state.zoneId}] 🛖 [T969] 쉼터 백필 실패:`, e.message); } });   // ★[T969] 켬 — 쉼터 백필 = econ 날 자리(존이 넘길 때만 · 끔 = 무동작)
-    add('save', () => { state.saveQueue = V.slice(); });
+    add('save', () => { if (T1773_MARKET_LEAVE && _warSnapNeedsAtomic()) _t1806Close(); state.saveQueue = V.slice(); });
     add('dist', () => {
       if (T957_DIST_SLICE) return _t957DistStage();   // ★[T957] 켬 = 조각 몫만큼씩(아래 손잡이 주석) · 끔 = 아래 종전 줄
       if (!state.distDirty) return;
@@ -15106,7 +15134,7 @@ function _openDayJobs(now, T) {
   if (state.deps.dayShelter) add('events', () => { try { state.deps.dayShelter(state.world.day | 0); } catch (e) { console.error(`[${state.zoneId}] 🛖 [T969] 쉼터 백필 실패:`, e.message); } });   // ★[T969] 켬 — 쉼터 백필 = econ 날 자리(존이 넘길 때만 · 끔 = 무동작)
 
   // ⑨ 저장 큐 — 다음 틱부터 1마을/틱(종전 그대로).
-  add('save', () => { state.saveQueue = C.vils.slice(); });
+  add('save', () => { if (T1773_MARKET_LEAVE && _warSnapNeedsAtomic()) _t1806Close(); state.saveQueue = C.vils.slice(); });
 
   // ⑩ 생활층 — **일틱의 80%**. 마을 경계로 쪼갠다. 한 조각(마을 한 곳)이 중앙 227ms 라
   //   여전히 예산을 넘는다 — 그 사실은 `/perf` 가 그대로 말하고, 그 안의 수술은 회부다(§4).
@@ -26296,6 +26324,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t983Save, t983On: () => T983_GRANARY_SAVE,   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
+  __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
