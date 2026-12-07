@@ -153,11 +153,13 @@ const sameB = (a, b) => J(a) === J(b);
   const same = (r) => !!(r.A && r.R) && r.R.meta === true && sameV(r.A.want.v, r.R.v) && sameC(r.A.want.c, r.R.c) && sameB(r.A.want.b, r.R.b);
   const ON = { T1827_SNAP_BOUNDARY: '1' }, OFF = { T1827_SNAP_BOUNDARY: '0' }, F = { T1827_FORCE: '1' };
   const pastMidnight = (A) => Math.max(0, (A.left || 0)) + 5000;
+  //   [land1113] ㉠ 은 '세계 경계가 지난 뒤 다시 뜸'이 전제다 — 마을의 날은 동쪽 끝 현지 자정에 먼저 넘어가(T731 창) 세계 경계는 그 뒤에 온다. 빠른 상자는 그 사이(이 판 16초)에 다시 떠 날 뜀 0(그대로 뜸 · 값 같음)이 되어 켬 · 끔 판정이 둘 다 안 선다 ⇒ 하루를 기다려 경계를 꼭 넘긴다(새 수 0 — 하루 + 여유).
+  const pastWorld = () => DAY + 4000;
 
   console.log('\n② ㉠ 원자 모드 · econ 날이 바뀐 직후(그 마감 원자 저장 전) SIGKILL');
-  const a1 = await run('a-on', 'win', Object.assign({}, F, ON), Object.assign({}, F, ON));
+  const a1 = await run('a-on', 'win', Object.assign({}, F, ON), Object.assign({}, F, ON), { wait: pastWorld });
   ok(same(a1) && !a1.refused && a1.R.jump >= 1 && a1.R.t1827 === 'after-snap', '★★켬 — 뜬다 · 곳간 합 · 금고 · 명부 · 캐러밴 · 도적 칸 = 마지막 원자 저장 순간 · 날 뜀은 스냅 뒤', show(a1));
-  const a0 = await run('a-off', 'win', Object.assign({}, F, OFF), Object.assign({}, F, OFF));
+  const a0 = await run('a-off', 'win', Object.assign({}, F, OFF), Object.assign({}, F, OFF), { wait: pastWorld });
   ok(!!a0.A && !a0.R && a0.refused, '★끔 — 거절(`WAR_SNAP: inconsistent world boundary` · 옛 코드의 꼴 = 옛 코드 빨강)', show(a0));
 
   console.log('\n③ ㉡ 원자 모드 · 날 머리에서 끊고 자정을 넘겨 다시 뜸');
@@ -183,7 +185,7 @@ const sameB = (a, b) => J(a) === J(b);
   ok(!!d1.A && !d1.R && !!d1.snapErr, '★★켬 — 거절(스냅 검사가 살아 있다 · 어긋난 세계는 안 받는다 · 먼저 걸리는 검사는 몸 · 할당 경계)', show(d1));
 
   console.log('\n⑥ 미끼(훅이 villages.js 글자 한 자리만 바꿔 싣는다)');
-  const e1 = await run('e-bait', 'win', Object.assign({}, F, ON), Object.assign({}, F, ON, { T1827_BAIT: J([BAITS[0][1], BAITS[0][2]]) }));
+  const e1 = await run('e-bait', 'win', Object.assign({}, F, ON), Object.assign({}, F, ON, { T1827_BAIT: J([BAITS[0][1], BAITS[0][2]]) }), { wait: pastWorld });
   ok(!same(e1) && e1.refused, '미끼 B1 ' + BAITS[0][0] + ' ⇒ ㉠ 켬 빨강(거절 · 바꾼 자리 villages.js `_t728Restore` 날 뜀 한 곳)', show(e1));
 
   //   ㉤ ㉥ — T1837(켬 기본 판정 · 날 뜀을 미룬 동안 부팅 줄이 보는 날)
