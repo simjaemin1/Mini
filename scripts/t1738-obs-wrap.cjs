@@ -15,18 +15,18 @@ if (process.env.T577_OUT && process.env.T1738_DAILY === '1' && /zone\.js$/.test(
   const OUT = process.env.T577_OUT + '.t1738.json';
   const E = require(path.join(ROOT, 'sim', 'economy-sim'));
   const Ev = require(path.join(ROOT, 'server', 'events')), mk = Ev.createLedger;
-  const rows = [], seen = new WeakSet(); let last = -1, first = true, keys0 = null, keysN = null;
+  const rows = [], seen = new WeakSet(); let last = -1, first = true, keys0 = null, keysN = null; const vfuel = {};   // [T1787] 마을마다 50날 덩이(절대 날)의 땔감 모자란 날 수
   //   [T1758] 꼬리 열: 땔감 모자란 마을(_fuelCov < 1) · 식량 일꾼(farmer · fisher · hunter · forager) · 나무꾼(lumberjack) · 그 밖 일꾼 · 첫날 · 끝 마을 칸 이름(모든 마을 합집합 — 저장본에 없는 새 칸 찾기)
   const FOODJ = { farmer: 1, fisher: 1, hunter: 1, forager: 1 };
   const keysOf = (V) => { const k = new Set(); for (const v of V) for (const x of Object.keys(v)) k.add(x); return [...k].sort(); };
-  const save = () => { try { fs.writeFileSync(OUT, JSON.stringify({ cols: ['d', 'pop', 'born', 'starveV', 'emptyV', 'fdTot', 'natTot', 'deadTot', 'emigTot', 'foodDays', 'fuelShortV', 'jFood', 'jLumber', 'jOther'], rows, keys0, keysN })); } catch (e) {} };
+  const save = () => { try { fs.writeFileSync(OUT, JSON.stringify({ cols: ['d', 'pop', 'born', 'starveV', 'emptyV', 'fdTot', 'natTot', 'deadTot', 'emigTot', 'foodDays', 'fuelShortV', 'jFood', 'jLumber', 'jOther'], rows, keys0, keysN, vfuel })); } catch (e) {} };
   Ev.createLedger = function () {
     const L = mk.apply(this, arguments), sd = L.scanDay;
     L.scanDay = function (world, day) {
       try { const d = day | 0; if (d !== last) { last = d;
         const V = (world.villages || []).filter((v) => v && !v._xz);
         let pop = 0, born = 0, sv = 0, ev = 0, fd = 0, nat = 0, dead = 0, em = 0, fe = 0, fs_ = 0, jf = 0, jl = 0, jo = 0;
-        for (const v of V) { if (v._fuelCov != null && v._fuelCov < 1) fs_++; for (const q of (v.npcs || [])) { const j = q && q.currentJob; if (!j) continue; if (FOODJ[j]) jf++; else if (j === 'lumberjack') jl++; else jo++; } }
+        for (const v of V) { if (v._fuelCov != null && v._fuelCov < 1) { fs_++; const b = Math.floor((d - 1) / 50); const o = vfuel[v.name] || (vfuel[v.name] = {}); o[b] = (o[b] || 0) + 1; } for (const q of (v.npcs || [])) { const j = q && q.currentJob; if (!j) continue; if (FOODJ[j]) jf++; else if (j === 'lumberjack') jl++; else jo++; } }
         if (first) keys0 = keysOf(V); keysN = keysOf(V);
         for (const v of V) { const ns = v.npcs || []; pop += ns.length; if (!ns.length) ev++; let s = 0;
           for (const q of ns) { if (!q) continue; if (!seen.has(q)) { seen.add(q); born++; } if ((q._fd || 0) > 0) s = 1; }
