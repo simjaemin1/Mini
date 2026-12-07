@@ -154,7 +154,7 @@ ok(uses === 6, '④ 손잡이를 읽는 자리 여섯(첫째 · 둘째 · 섞어
 ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? pTo * _t784F(c2.res, days, day, _elevKmOf(b.v)) : pTo, tc, best.expectedLossRatio)'),
   '④ 섞어 싣기 기대 값(T1344) — 첫째와 같은 꼴 · 끔 = `pTo`');
 ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? _pTo31 * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : _pTo31, transportCostPerUnit, expectedLossRatio)')
-  && src.includes("const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio)) : pTo;"),   // ★[T1858] T1831 계측 값(끔 기본)이 받는 값을 `_pTo31` 로 한 번 거른다 — 끔 = `pTo` 그대로(글자 핀만 따라감)
+  && src.includes("const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio), _r63 ? _t1136Rv(_r63, b.v, cand.res, day + travelDaysForDistance(dist)) : 0) : pTo;"),   // ★[T1858] T1831 계측 값(끔 기본)이 받는 값을 `_pTo31` 로 한 번 거른다 — 끔 = `pTo` 그대로(글자 핀만 따라감)
   '④ 첫째 기대 값 — 도착 쪽 값 × 다리 날 수 신선도 · 끔 = `pTo`');
 ok(src.includes("T784_CARGO_AGE ? ((b.prices && b.prices[c2.res]) || 0) * _t784F(c2.res, travelDaysForDistance(best.dist), day, _elevKmOf(best.b.v)) : ((b.prices && b.prices[c2.res]) || 0)"),
   '④ 둘째 기대 값 — 같은 수레(첫째의 거리) · 끔 = 종전 값');

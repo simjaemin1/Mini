@@ -11,7 +11,7 @@
 //   ㉤ 미끼(메모리 안 글자 바꿈) — 적분을 flat 으로 되돌린 사본은 ㉢ 빨강
 const path = require('path'), fs = require('fs'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), V2 = path.join(ROOT, 'sim', 'economy-sim-v2.js');
-const BAIT = ['pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio)) : pTo;', 'pTo : pTo;'];
+const BAIT = ['pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio), _r63 ? _t1136Rv(_r63, b.v, cand.res, day + travelDaysForDistance(dist)) : 0) : pTo;', 'pTo : pTo;'];
 const CHILD = (src, bait, seed, mode) => `
 const fs=require('fs'),Module=require('module');const P=${JSON.stringify(V2)};
 let s=${src ? `fs.readFileSync(${JSON.stringify(src)},'utf8')` : 'fs.readFileSync(P,\'utf8\')'};
