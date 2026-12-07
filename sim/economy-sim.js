@@ -4642,6 +4642,11 @@ const _firewoodPC = () => (T1135_FUEL_EQ ? FIREWOOD_PC_SRC : FIREWOOD_PC);   // 
 const STRAW_FUEL_PER_FOOD = 0.018;   // ★볏짚·왕겨 연료(고증): 평야 농촌은 아궁이에 짚을 땠다. 도출: 1인 연간 곡물 ~260kg→짚 ~300kg→목재 열량환산 ~210kg
                                      //   vs 연간 연료수요 ~1.2t → 짚이 수요의 ~17% → food 1단위 생산당 0.085×0.2≈0.018 wood-eq. 저장 없이 당일 소진(flow).
                                      //   효과: 농업촌 연료난 완화(수출작 짚도 남음)·광산촌은 여전히 목재 수입 의존 → 마을 유형별 연료 전략 분화(자연).
+// ★[T1815 덧붙임 · 2026-12-07 · T1812 회부 1 · PM "한 불은 한 번만 탄다"] 손잡이 `T1815_FORGE_FIRE_ONCE`('1' 만 켬 · **끔 기본** = 종전 바이트 · 새 수 0):
+//   켬 = 같은 날 같은 마을에서 제련(`smeltFuelTake` · 하루 안에서 연료 단계보다 먼저 돈다 — 생산 줄 `_trySmelt`)이 뺀 연료(숯은 `woodPerCharcoal` 로 통나무로 고침)만큼
+//   연료 단계의 야금공 몫(야금공 × `SMELT_FUEL_PER`)을 덜어 낸다(0 밑 없음) — 둘을 더하지 않고 큰 쪽만 탄다. 끔 = 두 불이 따로 탄다(종전).
+const T1815_FORGE_FIRE_ONCE = (typeof process !== 'undefined' && process.env && process.env.T1815_FORGE_FIRE_ONCE === '1');
+function t1815ForgeShare(v, smelters) { const sm = smelters * SMELT_FUEL_PER, burnt = v._t1815SmeltWood || 0; v._t1815SmeltWood = 0; return Math.max(0, sm - burnt); }
 const SMELT_FUEL_PER = 0.5;    // ★야금공(대장장이·무기장이·갑옷장이) 1인당 제련 연료. 청동 제련은 고온·대량 연료 → 야금촌이 숲을 더 압박(고증)
 const LOW_FUEL_EQ = 0.3;       // ★유령 박멸(§9): 잔가지·나무껍질 = 하급 연료(wood 0.3 등가). 취사·난방에서 장작보다 먼저 소진(검불 먼저 때는 게 상식) → 목재 실절약(손실 절약형 소비). 제련(고온)은 straw와 동일하게 불가 단순화.
 const PEBBLE_STONE_EQ = 0.5;   // ★유령 박멸(§9): 자갈 = 건축 석재 하급 대체(0.5 등가, 기초·구들 채움 한정 ≤절반) — 석재 실절약. 주춧돌·벽체는 여전히 석재(광산 수요 기둥 보존).
@@ -5306,7 +5311,7 @@ function _oreMixToByproduct(mix) {
 //   수율 SMELT_YIELD 는 옛 부산물 총합(_BP_TOTAL 0.33)과 같게 잡아 **총량 중립**이다:
 //   전에는 광부가 광석 1 당 금속 0.33 을 같이 냈다. 이제 같은 0.33 이 제련에서 나온다.
 //   다만 제련에 **대장장이 노동**이 들므로, 대장장이가 모자란 마을은 원석이 쌓인다(그게 맞다).
-//   연료는 기존 야금공 경로(SMELT_FUEL_PER)가 이미 장작을 태우고 있어 따로 안 뺀다.
+//   연료는 T443(켬 기본) 뒤로 `smeltFuelTake` 가 따로 뺀다 — 연료 단계의 야금공 몫(SMELT_FUEL_PER)과 겹친다(T1812 · 한 번만 = `T1815_FORGE_FIRE_ONCE`).
 const SMELT_YIELD = 0.33;
 const SMELT_PER_LABOR = 10.4;    // 대장장이 하루가 다루는 원석량 배수(jdef.base 0.45 기준 → 약 2.7/일)
 const SMELT_MIN_ORE = 0.5;      // 이만큼도 없으면 노를 지피지 않는다
@@ -5391,6 +5396,7 @@ function smeltFuelTake(v, want) {
   if (fromCh > 0) { v.storage.charcoal = ch - fromCh; _cons(v, 'charcoal', fromCh); }
   if (fromWood > 0) { v.storage.wood = Math.max(0, wd - fromWood); _cons(v, 'wood', fromWood); }
   v._smeltFuelCh = (v._smeltFuelCh || 0) + fromCh; v._smeltFuelWood = (v._smeltFuelWood || 0) + fromWood;
+  if (T1815_FORGE_FIRE_ONCE) v._t1815SmeltWood = (v._t1815SmeltWood || 0) + fromCh * wpc + fromWood;   // ★[T1815] 켬 = 그날 제련이 뺀 연료(통나무로 고친 값) — 연료 단계가 읽고 0 으로
   if (can < want) v._smeltShort = (v._smeltShort || 0) + 1;
   return can;
 }
@@ -6962,7 +6968,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   //     한쪽만 보고 "이게 주거 유지 전부"라고 읽으면 안 된다(그 오독이 이번 배치의 회부 사유였다).
   const _maintS = Math.min(v.storage.stone || 0, N * STONE_MAINT_PC);
   if (_maintS > 0) { v.storage.stone -= _maintS; _cons(v, 'stone', _maintS); }   // ★flow-EMA
-  const fuelNeed = _homeN * _firewoodPC() * (1 + FUEL_COLD_W * (v._coldStress || 0)) + smelters * SMELT_FUEL_PER;   // ★한랭 난방 가중(2026-07-12) — 겨울 연료 수요 실물화
+  const fuelNeed = _homeN * _firewoodPC() * (1 + FUEL_COLD_W * (v._coldStress || 0)) + (T1815_FORGE_FIRE_ONCE ? t1815ForgeShare(v, smelters) : smelters * SMELT_FUEL_PER);   // ★[T1815] 켬 = 제련이 이미 뺀 만큼 덜어 냄(위 머리) · ★한랭 난방 가중(2026-07-12) — 겨울 연료 수요 실물화
   // ★볏짚 먼저(공짜 부산물, 당일 소진 — 취사·난방용. 제련은 고온이라 목재만) → 부족분만 목재.
   // ★[T240] 종전(끔)은 `Math.min(상한, 원량)` 그대로 — 넘친 짚은 그날로 사라진다(비트 동일).
   //   켜면 넘친 몫이 `_strawPend` 로 이월되고 다음 날부터 **상한만큼** 탄다(상한은 안 건드린다).
