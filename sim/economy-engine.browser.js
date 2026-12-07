@@ -13780,9 +13780,7 @@ function totalFoodProductionEquivalent(prod, v) {
 }
 
 // 인구 동역학
-// ★[T1745 · 계측 전용 · 켬 후보 아님] `T1745_R=<수>` 이면 r 을 덮어 읽는다(부팅 과도기 민감도 판만) — 미설정 = 0.04 그대로(종전 바이트).
-const _T1745_R = (typeof process !== 'undefined' && process.env && process.env.T1745_R) ? +process.env.T1745_R : NaN;
-const POP_GROWTH_RATE = (_T1745_R > 0) ? _T1745_R : 0.04;             // r — 일일. ★초반 폭발성장(빈 땅 정착): N≪K일 때 ~4%/일(배가 ~18일)
+const POP_GROWTH_RATE = 0.04;             // r — 일일. ★초반 폭발성장(빈 땅 정착): N≪K일 때 ~4%/일(배가 ~18일)
 const HEALTH_POP_W = 0.4;                 // 건강 → 인구 가중(인구 단계 `_healthTerm` = (건강 − 0.5) × 이 수 × N × r) — ★[T1518 덧붙임 둘] 이름만 올림(값 · 자리 그대로) · 땔감 맞바꿈 ρ 가 같은 수를 읽는다
 const POP_MAX_DELTA_PCT = 0.06;           // 일일 변화 상한 (초반 빠른 성장 허용)
 const LOGISTIC_THETA = 4;                 // ★θ-로지스틱: dP=r·N·(1−(N/K)^θ). θ>1이라 K의 ~80%까지 빠르다가 급감(사용자 요청 곡선)
@@ -17276,8 +17274,6 @@ function fishBudgetPerCell(v) {
 //     랩이 세우는 마을은 전부 게임일 0 창설이라 그 한 값이면 서버와 갈리지 않는다.
 //     하네스가 `crops.js` 에서 **다시 유도해 대조**한다(손으로 고치면 빨개진다).
 const SEED_FOOD_DAYS_D0 = 55;        // = crops.daysToFirstHarvest(0) · 게임일 0 = 3월(봄 첫날 · CROP_ANCHOR_MONTH)
-// ★[T1745 · 계측 전용 · 켬 후보 아님] `T1745_SEED_DAYS=<날>` 이면 창설 곳간(사람 × 날치)만 그 날치로 — `seedFoodDays` 의 다른 부름(익음 주기 · 대기분 풂)은 안 건드린다 · 미설정 = 종전 바이트.
-const _T1745_SEED_DAYS = (typeof process !== 'undefined' && process.env && process.env.T1745_SEED_DAYS) ? +process.env.T1745_SEED_DAYS : NaN;
 const SEED_FOOD_DAYS_LEGACY = 45;    // T86 세계의 그 수 — 손잡이를 끄면 이것 그대로다(비트 동일)
 let _cropsMod;
 function _crops() { if (_cropsMod === undefined) { try { _cropsMod = require('../server/crops'); } catch (e) { _cropsMod = null; } } return _cropsMod; }
@@ -18615,7 +18611,7 @@ function createVillage(opts) {
   }
   // 초기 비축 — 비자급 마을(광물/사막)도 교역 시작할 시간. ★45일치(옛 300일치는 글럿→satiation이 식량생산 억제→
   //   부양력 오판·농부 이탈로 초반 인구 진동시켰음). 45일이면 satiation 거의 0(secF~0.1) + 교역 부트스트랩 충분.
-  v.storage.food = initN * (_T1745_SEED_DAYS > 0 ? _T1745_SEED_DAYS : seedFoodDays(opts.bornDay || 0));   // ★[T1745 · 계측 전용] 창설 곳간 날치만 덮어 읽음(익음 주기는 그대로) · 미설정 = 종전   // ★[T100 5판] 45 → **첫 수확까지**(끄면 45 그대로 · 위 `seedFoodDays`)
+  v.storage.food = initN * seedFoodDays(opts.bornDay || 0);   // ★[T100 5판] 45 → **첫 수확까지**(끄면 45 그대로 · 위 `seedFoodDays`)
   v.storage.tool = initN * 3;         // 도구 충분
   v.storage.clothes = initN * 1.1;    // ★의복(2026-07-12): 정착민은 입고 온다(1인 1벌+α) — 옷 0벌 창설이 첫 겨울(day270) 한랭 나선을 만들던 부트스트랩 구멍 봉합(herb·활 시드 동형). 정상상태 수요는 마모(CLOTH_WEAR_PC)가 유지
   v.storage.wood = initN * 8;         // 초기 주거 건축 부트스트랩(사용자 확정: 원값 유지) + 벌채 부산물(deforestCell)은 별도 소량 보충

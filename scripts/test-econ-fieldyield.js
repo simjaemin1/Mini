@@ -401,7 +401,7 @@ console.log('\n⑩ 창설 곳간 — 첫 수확까지(T100 5판 · 여유 0)');
     const v = econ.createVillage({ initialPop: 10, name: '픽스처', fertility: 1.0 });
     ok(Math.abs((v.storage.food || 0) - 450) < 1e-9, '⑩ [끔] 창설 부존 = initN × 45', (v.storage.food || 0).toFixed(1));
   }
-  ok(/v\.storage\.food = initN \* (?:\(_T1745_SEED_DAYS > 0 \? _T1745_SEED_DAYS : )?seedFoodDays\(opts\.bornDay \|\| 0\)\)?;/.test(SRC),   // ★[T1759] T1745 계측 덮어 읽기 꼴(미설정 = 종전 · 숫자 없음)도 받는다
+  ok(/v\.storage\.food = initN \* seedFoodDays\(opts\.bornDay \|\| 0\);/.test(SRC),
     '⑩ 창설 자리가 **한 줄**이고 그 줄에 숫자가 없다(45 를 다시 적으면 빨개진다)');
 }
 
