@@ -479,7 +479,7 @@ function winterCensus(day) {
 }
 function dayLine(day) {   // ★[T1667] 하루 마을 합계 줄 — 마을마다 [id, 인구, econ 농부, 곳간 fe, 죽음 합, 굶음 죽음, 늙음 죽음, 떠남 합, 출생 합, 밭 칸] (rec.ser 의 그날 줄 + 밭 칸)
   try { const rows = []; const L = (H.allVil && H.allVil()) || []; const fs0 = {}; for (const x of L) if (x) fs0[x.dbId] = x._farmSet ? x._farmSet.size : 0;
-    for (const vid in rec.ser) { const a = rec.ser[vid]; const r = a[a.length - 1]; if (r && r[0] === day) rows.push([+vid].concat(r.slice(1), [fs0[vid] || 0])); }
+    for (const vid in rec.ser) { const a = rec.ser[vid]; const r = a[a.length - 1]; if (r && r[0] === day) rows.push([+vid].concat(r.slice(1, 9), [fs0[vid] || 0], r.slice(9))); /* ★[T1838] 밭 칸은 10째 자리 그대로 · 그 뒤에 전사 · 짐승 · 포로 나감 */ }
     fs.appendFileSync(DIR + '/t1655-' + ARM + '-' + SEED + '.days.jsonl', JSON.stringify({ day, rows }) + '\n'); } catch (e) { H.err(e); }
 }
 
@@ -566,7 +566,7 @@ V1.tickVillage = function (v, day) {
   try { if (vid != null) {
     let fe = 0; try { fe = +E().fe(v) || 0; } catch (er) {}
     const c = v.counts || {};
-    (rec.ser[vid] || (rec.ser[vid] = [])).push([day, (v.npcs || []).length, c.farmer || 0, +fe.toFixed(2), v._deadTot || 0, v._fdDeadTot || 0, v._natDeadTot || 0, v._emigTot || 0, bornN.get(v) || 0]);
+    (rec.ser[vid] || (rec.ser[vid] = [])).push([day, (v.npcs || []).length, c.farmer || 0, +fe.toFixed(2), v._deadTot || 0, v._fdDeadTot || 0, v._natDeadTot || 0, v._emigTot || 0, bornN.get(v) || 0, v._warDeadTot || 0, v._wildDeadTot || 0, v._capOutTot || 0]);   // ★[T1838 덧붙임] 끝 셋 = 전사 · 짐승 · 포로 나감 누계(econ 밖 문 · `_deadTot` 에 안 듦 — T1810)
     if ((day - 1) % WIN === 0) (rec.jobs[vid] || (rec.jobs[vid] = {}))[day] = Object.assign({}, c);
   } } catch (e) { H.err(e); }
   return r;
