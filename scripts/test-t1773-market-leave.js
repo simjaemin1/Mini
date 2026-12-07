@@ -49,8 +49,8 @@ if (!process.env.T1773_OLD) {
     '끔 = 새 갈래 무동작(몸 틱 꼬리 · 귀로 문 · T983 머리 = 손잡이 · 하루 장부 = 켬 갈래 표만)');
   const VC = V.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
   ok((VC.match(/_t1789Tick\(/g) || []).length === 2 && (VC.match(/_t1789Settle\(/g) || []).length === 2 && (VC.match(/t1789: true/g) || []).length === 1, '부르는 곳 — 몸 틱 꼬리 하나 · 귀로 문 하나 · 하루 장부 건너뜀은 켬 동기만');
-  ok(/function t1789ArriveOne\(world, c\) \{\n[^\n]*\n  _caravanArrive\(world, c, world\.day\);\n  return true;\n\}/.test(E2) && V.includes('if (!V2.settleMarketsV2(W, c)) return false;'),
-    '도착 몸통 = 종전 `_caravanArrive`(오늘 econ 날 · 세 값 칸 무변) · 정산 = 종전 `settleMarketsV2` → `_caravanTrade`(찍은 값 · 식 무변 · 때만 다름)');
+  ok(/function t1789ArriveOne\(world, c\) \{\n[^\n]*\n(?:  \/\/[^\n]*T1847[^\n]*\n  if \(world\.banditMeet\) \{ _raidMeet\(world, c, \(world\.day \| 0\) \+ 1\); if \(c\._done\) return true; \}\n)?  _caravanArrive\(world, c, world\.day\);\n  return true;\n\}/.test(E2) && V.includes('if (!V2.settleMarketsV2(W, c)) return false;'),
+    '도착 몸통 = 종전 `_caravanArrive`(오늘 econ 날 · 세 값 칸 무변 · T1847 만남 물음 한 줄은 있어도 됨) · 정산 = 종전 `settleMarketsV2` → `_caravanTrade`(찍은 값 · 식 무변 · 때만 다름)');
 }
 const BASE = require('./lib-port').ports(24, 39500);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1789-'));
