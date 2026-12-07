@@ -17834,11 +17834,12 @@ const CLOTH_Q_HAPPY_W = 0.08;      // 고품질 방한 행복 보너스(따뜻�
 const CLOTH_MAT_WARMTH_PER = 3.0;   // 옷 1벌 재료(보온-eq) — 가죽 ~3장 상당. (5.0/마모.006 강화 A/B는 s8 붕괴[pop439→38]로 기각 — 한계 맵에 과중. 가죽 잔여 글럿의 다음 레버는 사냥 부산물율)
 const CLOTH_WEAR_PC = 0.004;        // 1인 일 마모(온화 ~250일 수명, 한랭 ×3 → ~80일)
 const CLOTH_TARGET_PC = 1.2;        // 목표 보유(1인 1벌 + 여벌 0.2) — v2 CAP_TARGET·CAPITAL keep과 동기
-// ★[T1842 2026-12-07 · S1 · 켬 기본 T1868] 재봉사 수 식의 닳는 몫을 실제 닳는 줄과 같은 값으로 — `T1842_CRAFT_WEAR='0'` 만 끔(되돌림 · T1868 전엔 '1' 만 켬).
+// ★[T1842 2026-12-07 · S1 · 끔 기본] 재봉사 수 식의 닳는 몫을 실제 닳는 줄과 같은 값으로 — `T1842_CRAFT_WEAR='1'` 만 켬.
+//   (T1868: 켬 기본을 해 봤으나 서버 기준선 판틀 1020 · 400날에서 굶어 죽음 205 → 305 · 사람 3,345 → 3,225 — 끊는 규칙으로 끔 기본으로 되돌림)
 //   실제 옷은 **사람 수** × CLOTH_WEAR_PC × (1 + 2 × 추위)만큼 닳는다(아래 `clothWearDay` — 곳간 줄 tickVillage 가 부른다).
 //   끔 = 장인 수 식이 **곳간** × 같은 율로 셈(종전 글자) — 곳간이 목표의 10 배면 재봉사도 닳는 것의 10 배(T1841 표: 날 1,825 재봉사 819 · 닳음만 111).
 //   켬 = 그 몫만 `clothWearDay` 로(결손 몫 · 목표 · catchup · 율 그대로 · 새 수 0).
-const T1842_CRAFT_WEAR = process.env.T1842_CRAFT_WEAR !== '0';   // ★[T1868] 켬 기본
+const T1842_CRAFT_WEAR = process.env.T1842_CRAFT_WEAR === '1';
 function clothWearDay(v, N) { return N * CLOTH_WEAR_PC * (1 + 2 * (v._coldStress || 0)); }   // 하루 옷 닳음(사람 수 × 율 × 추위) — 닳는 줄과 재봉사 수 식(켬)이 같은 함수
 const COLD_HEALTH_W = 0.35;         // 한랭 무의복 건강 페널티(연료 0.4 동형·비례 — 옷 없인 떨지만 불이 더 치명)
 const COLD_CLOTHED_HAPPY_W = 0.15;  // 한랭기 의복 충족 행복(따뜻한 겨울)
