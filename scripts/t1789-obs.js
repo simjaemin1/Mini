@@ -20,6 +20,7 @@ setInterval(() => {
   const S = M.__t1789 && M.__t1789.on ? M.__t1789.stat() : null;
   const o = { d, pop: E.reduce((a, v) => a + (v.npcs || []).length, 0), fd: fdNow.reduce((a, b) => a + b, 0), fdV, car: W._caravanIdCounter | 0, tl: L.length, tr: Object.assign({}, tr),
     st7: W._t707Stat ? Object.assign({}, W._t707Stat) : null };
+  const S2 = M.__t1801 ? M.__t1801.stat() : null; if (S2) { o.t1801 = { delta: S2.delta, seq: S2.seq }; o.ms1801 = S2.ms; o.probe = S2.probe; }   // ★[T1801] 문 몫 ms · 계측 판의 옛 꼴 덩이
   if (S) { o.s = { arr: S.arr, set: S.set, door: S.door, retry: S.retry, tickMax: S.tickMax, t983: S.t983 }; o.stay = S.stay; o.ms = S.doorMs; }
-  try { fs.writeFileSync(OUT + '.tmp', JSON.stringify(o)); fs.appendFileSync(OUT, JSON.stringify(Object.assign({}, o, { stay: undefined, ms: undefined })) + '\n'); fs.renameSync(OUT + '.tmp', OUT + '.last.json'); } catch (e) { /* */ }
+  try { fs.writeFileSync(OUT + '.tmp', JSON.stringify(o)); fs.appendFileSync(OUT, JSON.stringify(Object.assign({}, o, { stay: undefined, ms: undefined, ms1801: undefined, probe: undefined })) + '\n'); fs.renameSync(OUT + '.tmp', OUT + '.last.json'); } catch (e) { /* */ }
 }, 1000);
