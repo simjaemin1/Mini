@@ -112,17 +112,19 @@ function t1806(st, M, D) {
     if (SCN === 'A' && /_t1789Door/.test(String(new Error().stack)) && s.last === 'arr') cut({ why: 'arr-saved-in-door', v: x.v, c: x.c, rows: rows.length });
     if (inC) cut({ why: 't983-save', v: x.v, c: x.c, rows: rows.length });
     else if (armed && SCN === 'B' && rows.length >= all.length) cut({ why: 'atomic-after-held', v: x.v, c: x.c, held: armed, rows: rows.length });
-    else if (armed && SCN === 'B2') cut({ why: 'first-after-release', v: x.v, c: x.c, held: armed, rows: rows.length });
+    else if (armed && SCN === 'B2') cut({ why: 'first-after-release', v: x.v, c: x.c, held: armed, rows: rows.length, hasH: armed.ids.every((id) => rows.some((r) => r.id === id)) });
     return r; };
+  const realM = st.db.upsertWorldMeta && st.db.upsertWorldMeta.bind(st.db);   // 평시 마감 끝 메타(마을 행은 큐로 한 줄씩) — ⓑ₂ 에서 문보다 마감이 먼저 오면 판정 못 함
+  if (realM) st.db.upsertWorldMeta = function () { const r = realM.apply(this, arguments); if (armed && SCN === 'B2') { w({ phase: 'act', why: 'close-first', ids: all, held: armed }); process.kill(process.pid, 'SIGKILL'); } return r; };
   let a0 = null, s0 = null, t0 = Date.now(), dPrev = st.world.day | 0, dayAt = 0;
   const iv = setInterval(() => {
     const s = D.stat(), p = T6 ? T6.stat() : { pend: 0, held: 0 };
     if ((st.world.day | 0) !== dPrev) { dPrev = st.world.day | 0; dayAt = Date.now(); }
-    const early = dayAt > 0 && Date.now() - dayAt < 0.35 * (st.dayMs || 60000);   // 다시 뜨는 동안 econ 자정을 넘지 않게(넘으면 T1517 복원이 판을 거절 — 끔도 같음 · 보고 회부)
+    const early = dayAt > 0 && (process.env.T1806_NOEARLY === '1' || Date.now() - dayAt < 0.35 * (st.dayMs || 60000));   // [T1827] T1806_NOEARLY=1 = 날 머리 35 % 제한 없이(켬 T1827_SNAP_BOUNDARY 로 자정을 넘겨 다시 떠도 되는지)   // 다시 뜨는 동안 econ 자정을 넘지 않게(넘으면 T1517 복원이 판을 거절 — 끔도 같음 · 보고 회부)
     if (a0 == null) { a0 = s.arr; s0 = s.set; }
     if (SCN === 'Z' && early && last && Date.now() - dayAt > +(process.env.T1806_ZMS || 5000) && (!process.env.T1806_ZPRE || last.at < dayAt)) { clearInterval(iv); return cut({ why: 'z', v: last.v, c: last.c, now: now() }); }
     if (SCN === 'A' && early && last && last.at > dayAt && s.arr > last.arr && p.pend > 0 && p.atom) { clearInterval(iv); const x = now(); return cut({ why: 'arr-held', v: last.v, c: last.c, now: x, lastRows: last.rows }); }
-    if ((SCN === 'B' || SCN === 'B2') && !armed && p.atom && p.held > 0 && s.set > s0 && (!last || s.set > last.set)) { armed = { arr: s.arr, set: s.set, id: s.lastId, held: p.held };
+    if ((SCN === 'B' || SCN === 'B2') && !armed && p.atom && p.held > 0 && s.set > s0 && (!last || s.set > last.set)) { armed = { arr: s.arr, set: s.set, id: s.lastId, held: p.held, ids: (() => { const c = (st.world.caravans || []).find((x) => x.id === s.lastId); return c ? [st.byEcon.get(c.from), st.byEcon.get(c.to)].filter(Boolean).map((v) => v.dbId) : []; })() };
       if (SCN === 'B2') FORCE.on = false; }
     if (early && ((SCN === 'C' && p.pend > 0) || (SCN === 'C0' && Date.now() - t0 > 3000))) {
       if (st.tickJobs || st._t731) return; clearInterval(iv);

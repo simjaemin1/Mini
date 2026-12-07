@@ -12167,6 +12167,7 @@ function init(deps) {
     if (state._routeWarmPending) { state._routeWarmPending = false; try { _routeWarmBuild(); } catch (e) {} }   // ★[T42 ①ⓑ]
     if (T1340_EXACT && _t1382RtPend) { try { _t1382RtRestore(); } catch (e) { _t1382RtStat.err = e.message; console.error(`[${ZONE_ID}] 🛣️ [T1382] 교역로 줄 되돌림 실패(종전대로 계속):`, e.message); } }   // ★[T1382 ㉤] 부팅 끝 — 부팅이 다시 잰 · 다시 받은 것을 덮는다
     if (_warSnapPending) { _warSnapRestore(_warSnapPending); _warSnapPending = null; _t1167Pend = null; }
+    if (_t1827Jump) { const J = _t1827Jump; _t1827Jump = null; _t1827JumpNow(state.world, J.nd, J.R); }   // ★[T1827] 켬 — 스냅을 저장한 날에서 되살린 뒤 멈춘 동안의 날 뜀(T728 ⑥ 그대로)
     state.ready = true;
     console.log(`[${ZONE_ID}] 🏘️ 마을 시뮬 준비: 마을 ${state.villages.length}, econ 인구 ${world.villages.reduce((s, v) => s + v.npcs.length, 0)}, 스폰 NPC ${npcTotal}, econ day ${world.day}, 게임일 ${state.dayMs / 1000}s${process.env.VILLAGE_DAY_MS ? ' (VILLAGE_DAY_MS 테스트 오버라이드)' : ''}`);
   } catch (e) {
@@ -26076,6 +26077,18 @@ function _t728Meta(checkpoint) {
     ...(T1324_XZ_MIGRATE ? (() => { const P = _t1324Pack(); return P ? { t1324: P } : {}; })() : {}) });   // ★[T1324] 주민 이주 길 위 줄(켬 · 줄이 있을 때만 칸)   // ★[T1321 ⓐ] 답 기다리는 넘김 · 받은 열쇠 · 받은 기록 줄(끔 = 칸 없음)
 }
 const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] };
+// ★★[T1827 2026-12-07 · S4 · T1806 회부 1 · PM 결정 = 버그 · 끔 기본 `T1827_SNAP_BOUNDARY`('1' 만 켬)] **원자 저장 스냅이 있는 판은 날 뜀을 스냅 복원 뒤에 한다.**
+//   왜: 부팅 차례가 `_t728Restore`(멈춘 동안의 날 뜀 — 메타 앵커 날 D + 지금 벽시계 날 − g · T728 ⑥) → … → `_warSnapRestore`(스냅 날 = D 를 세계 날과 견줌).
+//   꺼진 동안(또는 econ 날이 바뀐 뒤 그 마감 원자 저장 전에 끊겨) 벽시계 날이 하나라도 넘으면 세계 날이 D + k 로 먼저 뛰어 스냅 날 D 와 어긋나
+//   `WAR_SNAP: inconsistent world boundary`(war-snapshot-host.js 거절)로 부팅이 멈춘다 — 디스크는 어긋나지 않았다(스냅 · 마을 행 · 메타가 다 D).
+//   켬 = 스냅이 있을 때만 그 뜀을 들고 있다가 스냅 복원 직후 같은 식으로 뛴다(거절 검사 · 저장 길 무변 · 스냅 없는 부팅 · 끔 = 종전 바이트).
+const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY === '1';
+let _t1827Jump = null;
+function _t1827JumpNow(W, nd, R) {
+  W.day = nd;
+  let due = 0; for (const c of (W.caravans || [])) if ((c.state === 'outbound' && nd >= c.arriveDay) || (c.state === 'inbound' && nd >= c.returnArriveDay)) due++;
+  R.due = due;
+}
 function _t728SaveMeta() {
   if (!state.db || !state.db.upsertWorldMeta || !state.world || state._t1340Done) return;
   if (_t1775Pend.size) { _t1775Flush('meta'); return; }   // ★[T1775] 표가 있으면 메타 행만 먼저 나가지 않는다 — 한 덩이로(지금 못 적으면 뒤 꼬리에서 · 표 0 = 무동작)
@@ -26177,11 +26190,8 @@ function _t728Restore() {
   if (M.anchor && Number.isFinite(M.anchor.g) && M.anchor.dayMs === state.dayMs && M.anchor.epoch === state.epoch) {
     const nd = (M.anchor.day | 0) + Math.max(0, Math.floor(state.lastGameDay - M.anchor.g));
     R.jump = Math.max(0, nd - (W.day | 0));
-    if (R.jump > 0) {
-      W.day = nd;
-      let due = 0; for (const c of (W.caravans || [])) if ((c.state === 'outbound' && nd >= c.arriveDay) || (c.state === 'inbound' && nd >= c.returnArriveDay)) due++;
-      R.due = due;
-    }
+    if (R.jump > 0 && T1827_SNAP_BOUNDARY && _warSnapPending) { _t1827Jump = { nd, R }; R.t1827 = 'after-snap'; }   // ★[T1827] 켬 · 원자 저장 스냅이 있다 — 날 뜀은 스냅 복원 뒤로(스냅은 저장한 그 날에서 되살리고 그다음 뛴다)
+    else if (R.jump > 0) _t1827JumpNow(W, nd, R);
   } else if (M.anchor) R.why += (R.why ? ' · ' : '') + `앵커 시계(하루 ${M.anchor.dayMs} · epoch ${M.anchor.epoch})가 지금 시계와 달라 날을 안 뛴다`;
   //   ★[T1340 ①] 같은 벽시계 날 안에 다시 떴다 — 저장 순간의 날 앵커 그대로(부팅이 시계에서 다시 잰 값은 동쪽 끝 창이 앞선 날을 모른다)
   if (T1340_EXACT && M.anchor && Number.isFinite(M.anchor.at) && Number.isFinite(M.anchor.g) && M.anchor.dayMs === state.dayMs && M.anchor.epoch === state.epoch
