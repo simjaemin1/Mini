@@ -1,0 +1,46 @@
+{
+ "seed": "1020",
+ "days": 45,
+ "over33": 160,
+ "over100": 3,
+ "maxMs": 138.3,
+ "maxDay": 1,
+ "eventsTop": 1,
+ "tops": {
+  "events": 1,
+  "caravan_sync": 1,
+  "(조각 밖)": 1
+ },
+ "topMx": {
+  "events": 138.3,
+  "caravan_sync": 106.4,
+  "(조각 밖)": 109.1
+ },
+ "gameTickSumMs": 226247,
+ "gameTickSumMsPerDay": 5028,
+ "childCpuSecTotal": 446.4,
+ "childCpuSecPerDay": 9.9,
+ "longest": [
+  {
+   "d": 1,
+   "ms": 138.3,
+   "top": "events",
+   "topMs": 137.6,
+   "fx": "Z.dayShelter(_shelterBackfill) (zone.js:7401) 133.4 ms · 조각 events"
+  },
+  {
+   "d": 36,
+   "ms": 109.1,
+   "top": "(조각 밖)",
+   "topMs": 0,
+   "fx": null
+  },
+  {
+   "d": 22,
+   "ms": 106.4,
+   "top": "caravan_sync",
+   "topMs": 105.5,
+   "fx": "V._walkResume (villages.js:6246) 104.5 ms · 조각 caravan_sync:resume"
+  }
+ ]
+}

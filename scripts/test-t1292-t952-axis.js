@@ -103,7 +103,7 @@ if (process.argv[2] === '--child') {
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); };
 function child(env, bait) {
-  const E = Object.assign({}, process.env, { T952_XZ_STAY: '1' }, env);
+  const E = Object.assign({}, process.env, { T952_XZ_STAY: '1', T1698_WALK_CARRY: '0' }, env);   // [land1113] ① ~ ③ 의 자(밀린 몫 상한 500ms 뒤 원점 옮김)는 T1698 끔 걸음의 자다 — 켬(기본 · 밀린 걸음을 그날 안에 갚음)은 ④ 가 따로 본다
   for (const k of ['T1253_CLOCK_FIX']) if (!(k in env)) delete E[k];
   const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { encoding: 'utf8', env: E, timeout: 120000, maxBuffer: 1 << 26 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
@@ -151,6 +151,14 @@ if (wall.err) ok(false, '③ 판이 돌았다', wall.err);
 else {
   const { E, L, J } = wall.cases;
   ok(!!E.left && !!L.left && !!J.left && E.t952 && E.t952.d0 > 1e11 && E.t952.at > 1e11, '③ 종전 식(벽시계 경계 축)이 그 몸 시계와 맞다 — E · L · J 다 떠난다(축 옮김 줄이 안 닿는다 — 덤프도 벽시계)', `E ${fmt(E)}`);
+}
+console.log('\n④ [land1113] `T1698_WALK_CARRY` 켬(기본 — 밀린 걸음을 버리지 않고 그날 남은 시간에 갚는다)');
+const carry = child({ T1698_WALK_CARRY: '' });
+if (carry.err) ok(false, '④ 판이 돌았다', carry.err);
+else {
+  const { E, L, J } = carry.cases, D0 = carry.D0;
+  ok(E.phase0 === 'linger' && E.lu === D0 * M + Q && !!E.left && E.left.econ >= E.lu && E.left.day === D0, '④ E — 머묾 끝은 같고(econ 축) 그 끝 앞에는 안 떠나며 같은 날 안에 떠난다(몸 시계가 밀린 만큼 늦다 — 촘촘한 자는 S4 다음 카드)', fmt(E) + ` · 끝 뒤 ${E.left ? (E.left.econ - E.lu).toFixed(0) : '-'}ms`);
+  ok(L.phase0 === 'linger' && !!L.left && L.left.day === D0 && !!J.left && J.left.econ >= J.lu, '④ L — 끝이 이미 지난 도착도 같은 날 안에 떠난다 · J 는 장 끝 뒤에 떠난다', fmt(L) + ` · 도착 뒤 ${L.left ? (L.left.econ - L.econAt).toFixed(0) : '-'}ms`);
 }
 console.log(`\n=== PASS ${pass} / FAIL ${fail} ===`);
 process.exit(fail ? 1 : 0);
