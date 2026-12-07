@@ -4819,6 +4819,12 @@ const CLOTH_Q_HAPPY_W = 0.08;      // 고품질 방한 행복 보너스(따뜻�
 const CLOTH_MAT_WARMTH_PER = 3.0;   // 옷 1벌 재료(보온-eq) — 가죽 ~3장 상당. (5.0/마모.006 강화 A/B는 s8 붕괴[pop439→38]로 기각 — 한계 맵에 과중. 가죽 잔여 글럿의 다음 레버는 사냥 부산물율)
 const CLOTH_WEAR_PC = 0.004;        // 1인 일 마모(온화 ~250일 수명, 한랭 ×3 → ~80일)
 const CLOTH_TARGET_PC = 1.2;        // 목표 보유(1인 1벌 + 여벌 0.2) — v2 CAP_TARGET·CAPITAL keep과 동기
+// ★[T1842 2026-12-07 · S1 · 끔 기본] 재봉사 수 식의 닳는 몫을 실제 닳는 줄과 같은 값으로 — `T1842_CRAFT_WEAR='1'` 만 켬.
+//   실제 옷은 **사람 수** × CLOTH_WEAR_PC × (1 + 2 × 추위)만큼 닳는다(아래 `clothWearDay` — 곳간 줄 tickVillage 가 부른다).
+//   끔 = 장인 수 식이 **곳간** × 같은 율로 셈(종전 글자) — 곳간이 목표의 10 배면 재봉사도 닳는 것의 10 배(T1841 표: 날 1,825 재봉사 819 · 닳음만 111).
+//   켬 = 그 몫만 `clothWearDay` 로(결손 몫 · 목표 · catchup · 율 그대로 · 새 수 0).
+const T1842_CRAFT_WEAR = process.env.T1842_CRAFT_WEAR === '1';
+function clothWearDay(v, N) { return N * CLOTH_WEAR_PC * (1 + 2 * (v._coldStress || 0)); }   // 하루 옷 닳음(사람 수 × 율 × 추위) — 닳는 줄과 재봉사 수 식(켬)이 같은 함수
 const COLD_HEALTH_W = 0.35;         // 한랭 무의복 건강 페널티(연료 0.4 동형·비례 — 옷 없인 떨지만 불이 더 치명)
 const COLD_CLOTHED_HAPPY_W = 0.15;  // 한랭기 의복 충족 행복(따뜻한 겨울)
 const FUEL_COLD_W = 0.6;            // 한랭 난방 연료 가중(겨울 취사+난방 ≈ ×1.6) — 계절 연료 수요의 실물화
@@ -7095,7 +7101,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   // ★S2 야금공(제련 고온·대량 연료) = 대장장이(청동·철 무기) + 갑옷장이. 석공(mason)은 석기·목공(간돌·활)이라 제련 연료 0(고온 화로 없음).
   const smelters = (v.counts.smith || 0) + (v.counts.weaponsmith || 0) + (v.counts.armorsmith || 0);
   // ★의복 마모(2026-07-12) — 입던 옷이 해짐: 기본 + 한랭 가중(겨울 험한 사용·겹쳐 입음). 커버리지는 스탯 항이 소비.
-  const _wear = N * CLOTH_WEAR_PC * (1 + 2 * (v._coldStress || 0));
+  const _wear = clothWearDay(v, N);   // ★[T1842] 식을 함수로 올렸다(값 무변 — 재봉사 수 식 켬이 같은 함수를 부른다)
   _cons(v, 'clothes', Math.min(v.storage.clothes || 0, _wear));   // ★flow-EMA(마모 실차감)
   v.storage.clothes = Math.max(0, (v.storage.clothes || 0) - _wear);
   v._clothCov = Math.min(1.5, (v.storage.clothes || 0) / Math.max(1, N));
@@ -7606,7 +7612,7 @@ function craftLaborTarget(stock, users, dailyOut, opts) {
   const desired = Math.max(minStock, users * buffer);
   const deficit = Math.max(0, desired - stock);
   const out = Math.max(0.05, dailyOut);
-  const need = deficit / (out * catchup) + (stock * decay) / out;   // 결손 보충 + 마모 보충
+  const need = deficit / (out * catchup) + (opts.wearDay != null ? opts.wearDay : stock * decay) / out;   // 결손 보충 + 마모 보충 · ★[T1842] `wearDay` 를 주면 마모 몫은 그 값(실제 닳는 줄 — 안 주면 종전 곳간 × 율)
   return (stock < desired) ? Math.max(1, Math.round(need)) : Math.round(need);
 }
 function toolDepCount(v) {
@@ -8117,6 +8123,7 @@ function armorsmithTarget(v) {
 function tailorTarget(v) {
   let haveW = 0; for (const m in CLOTH_MATS) haveW += (v.storage[m] || 0) * CLOTH_MATS[m];
   if (haveW < 1) return 0;
+  if (T1842_CRAFT_WEAR) return craftLaborTarget(v.storage.clothes || 0, v.npcs.length || 1, 0.5, { buffer: CLOTH_TARGET_PC, catchup: 60, wearDay: clothWearDay(v, v.npcs.length) });   // ★[T1842] 켬 = 마모 몫이 사람 수 × 율(실제 닳는 줄)
   return craftLaborTarget(v.storage.clothes || 0, v.npcs.length || 1, 0.5, { buffer: CLOTH_TARGET_PC, catchup: 60, decay: CLOTH_WEAR_PC * (1 + 2 * (v._coldStress || 0)) });
 }
 // ★요리사 노동목표(유령 박멸 #4) — cooked_food가 rational 픽커에서 죽어 있던 결함 수정(픽커 후보에 cook 부재 → 요리사 0 →
@@ -9749,6 +9756,7 @@ module.exports = { T1545_JOB_SCALE, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger,  
   // ★[T125] 옷감 보온 가중 — `server/villages.js` 가 주민 착장 재질을 고를 때 **읽는다**.
   //   같은 이유(사본 금지)로 이름만 낸다. 값·틱 로직 무접촉 — 이 줄은 시뮬을 한 톨도 안 바꾼다.
   CLOTH_MATS,
+  t1842: () => ({ on: T1842_CRAFT_WEAR, tailorTarget, armorsmithTarget, craftLaborTarget, clothWearDay }),   // ★[T1842] 하네스 · 관찰기 읽기(값 무변)
   // 가치사슬 하네스(scripts/test-valuechain.js)가 상수를 **복제하지 않고** 읽도록 노출.
   _SMELT_PER_LABOR: SMELT_PER_LABOR, _SMELT_YIELD: SMELT_YIELD, _MELT_TOTAL,
   // ★시대 게이트 조회 — v2 원석 상한이 같은 판정을 쓰도록(사본 금지). 금속이 아니면 항상 true.
