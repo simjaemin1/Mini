@@ -12279,6 +12279,25 @@ function _warSnapToSlots(g) {
 //   같은 (cx, cy)(실수 그대로 — 나선 점은 실수 원점에서 돈다)의 답은 같다 ⇒ 기억한 답의 사본을 준다(손잡이 0 · 값 같음). 멈춘 판(씨 42 날 372)의 하루 몫에서
 //   선 대형 병사가 걸음마다 같은 막힌 슬롯을 다시 나선으로 돌던 몫(CPU 30 + 14%)이다. 세대가 바뀌거나 칸이 20만을 넘으면 비운다(비워도 값은 같다).
 const T1531_HOLD_FAST = process.env.T1531_HOLD_FAST === '1';
+// ★★[T1805 2026-12-07 · T1797 회부 · 안 끝나는 교전] 손잡이 `T1805_MUSTER_REACH`(★끔 기본 · `=1` 켬 · 끔 = 종전 글자 — 켜면 걸음이 바뀐다 → 판정).
+//   OFF-d926 날 927 표(보고 T1805 표 1): 못 모인 몸 52 가 다 슬롯 칸이 물(호수)이다. 우회 표적(`det.target`)은 막힌 슬롯을 설 수 있는 **가장 가까운 칸**(나선 `_warStandNear`)으로
+//     옮기는데 그 칸이 호수 건너편이다 — 4방으로 이어져 있어도 걸음 길이 1,543 ~ 1,621칸(꺼냄 56 ~ 61만)이라 재개형 탐색 상한(`ROUTE_MAX_POPS` 25만) 안에 못 찾고
+//     "길 없음"(`_t804f`) · 다시 묻기를 되풀이한다 ⇒ 전진 쪽이 끝내 안 모여 대치 시계가 틱마다 되돌아간다(`f.gapT = f.t`).
+//   켬: 막힌 슬롯은 대형 원점(지휘 자리 `g.cmd`)에서 슬롯 쪽으로 같은 막힘 술어(`_warBlockedCell`)로 한 칸씩 나아가 **처음 막히기 바로 앞 점**으로 옮긴다 —
+//     원점에서 곧게 닿는 점이라 대형 축 차례(원점 → 슬롯 방향 · 먼 슬롯이 더 멀리)가 그대로이고 새 수 0(걸음 = 칸 하나 · 셀 = 칸 단위). 원점 칸이 막혔으면 종전 나선.
+//     못 찾은 표적 기억(`_t804f`)은 목표 칸 열쇠라 표적이 옮겨지면 저절로 다시 묻는다 · 걸음 기억은 저장 밖이라 켜는 판(다시 뜸)엔 옛 표적의 길 · 찾는 중이 없다.
+const T1805_MUSTER_REACH = process.env.T1805_MUSTER_REACH === '1';
+const _t1805Ray = { gen: null, m: new Map() };
+function _t1805RayPt(ox, oy, tx, ty) {   // 원점 (ox,oy) → 슬롯 (tx,ty) 곧은 줄에서 처음 막힌 칸 바로 앞 점 · 원점이 막혔으면 null
+  if (_warBlockedCell(ox, oy)) return null;
+  const M = _t1805Ray, gen = state._warNoCollide ? null : state._warRectCells, k = ox + ',' + oy + '>' + tx + ',' + ty;
+  if (M.gen !== gen || M.m.size > 200000) { M.gen = gen; M.m.clear(); }
+  const v = M.m.get(k); if (v) return { x: v.x, y: v.y };
+  const dx = tx - ox, dy = ty - oy, D = Math.hypot(dx, dy), n = Math.ceil(D);
+  let px = ox, py = oy;
+  for (let i = 1; i <= n; i++) { const f = Math.min(1, i / D), x = ox + dx * f, y = oy + dy * f; if (_warBlockedCell(x, y)) break; px = x; py = y; }
+  M.m.set(k, { x: px, y: py }); return { x: px, y: py };
+}
 const _t1531Hold = require('./war-hold-fast').create(state, SZ);
 const _t1349Stand = { gen: null, m: new Map(), hit: 0, miss: 0 };
 function _warStandNear(cx, cy) {
@@ -12700,7 +12719,9 @@ function _warDetourFor(body, walk) {
   det.clear = (u, tx, ty) => { const MPC = state.warLive.M_PER_CELL; return _warClearLine(u.x * MPC, u.y * MPC, tx * MPC, ty * MPC); };
   if (T790_NO_SNAP) {
     det.walk = (u, tx, ty, st) => _t804Way(u, u.x, u.y, tx, ty, st, body); det.body = body;
-    const target = (tx, ty) => { const blocked = _warBlockedCell(tx, ty); if (T1531_HOLD_FAST) target.meta = blocked; const p = blocked ? _warStandNear(tx, ty) : null; return p ? { x: p.cx, y: p.cy } : { x: tx, y: ty }; };
+    const target = (tx, ty) => { const blocked = _warBlockedCell(tx, ty); if (T1531_HOLD_FAST) target.meta = blocked;
+      if (blocked && T1805_MUSTER_REACH) { const g = [body.atkGroup, body.defGroup, body.retGroup].find((x) => x && x.detour === det); const r = g && g.cmd ? _t1805RayPt(g.cmd.cx, g.cmd.cy, tx, ty) : null; if (r) return r; }   // ★[T1805] 켬 — 원점에서 곧게 닿는 앞 점
+      const p = blocked ? _warStandNear(tx, ty) : null; return p ? { x: p.cx, y: p.cy } : { x: tx, y: ty }; };
     const reuse = (blocked, tx, ty) => {
       if (!blocked || !state.deps.standCellNear) return true;
       const M = _t1349Stand;
