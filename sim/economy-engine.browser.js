@@ -15588,7 +15588,6 @@ const T1752_B = T1641_LEAVE_MBMC && (process.env.T1641_LEAVE_MBMC === 'B' || pro
 //   다른 항 · α · H 는 Ⓑ 그대로 · 새 수 0 · 끔 · 'B' = 종전 바이트.
 const T1785_BI0 = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'Bi0';
 const T1834_C_ATE = T1785_BI0 && process.env.T1834_C_ATE === '1';   // ★[T1834 · 계측 값] 못 먹은 입이 있는 날 몫 c(n) ≤ 오늘 실제로 먹은 양 ÷ (n × 하루치) — 끔 = 종전 바이트 · Bi0 줄에서만 읽음
-const T1836_HARV_READ = (T1785_BI0 && (process.env.T1836_HARV_READ === 's' || process.env.T1836_HARV_READ === 'c')) ? process.env.T1836_HARV_READ : null;   // ★[T1836 · 계측 값] 거둠 읽기에서 철을 뗀다 — 's' = 철 배수로 나눈 일꾼당 거둠의 EMA × 앞 H 날 철 배수 평균 · 'c' = 오늘 일꾼당 거둠 × 앞 H 날 철 배수 평균 ÷ 오늘 철 배수 · 끔 = 종전 바이트 · Bi0 줄에서만 읽음
 // ★[T1808 2026-12-07 · 계측 값 · 손잡이 아님 · 끔 기본] `T1808_Q=share` | `=meal` — Ⓑ 줄(`T1752_B`)일 때만 · 그날 걷는 수 = min(q*, 그날 못 먹는 입 수)의 정수 몫(쌓지 않음 — q* 와 같은 꼴).
 //   q* 는 "어디까지 떠나면 멎는가"로만 남는다 · 누가 · 어디로는 그대로(`t1652Q` 의 order · who). 새 수 0.
 //   'share' = 식이 읽는 몫으로 센 못 먹는 입 N × max(0, 1 − c(N))(`t1641Leave` 의 M · 그날 떠날 수 있는 사람 N).
@@ -15842,33 +15841,6 @@ function t1652Arrived(p, u, day) {
   delete p._t1652Exp;
 }
 // 날 셈(인구 식 안) — 오늘 줄(고리) · 출생. 반환 = 그날 dP(≥ 0)
-// ★★[T1836 2026-12-07 · 지시 T1836 · 계측 값 `T1836_HARV_READ`] 거둠 기억에서 철을 뗀다(가을을 기억한 채 겨울을 읽지 않게)
-//   철 배수 M(철) = 지금 일 넷 무게 × v2 `SEASON_MULT`(T1419 `_t1419Parts` · `_t1419FlowAt` 그 함수 — 사본 0 · 오늘 철 대비가 아니라 철 배수 그 자체로 읽으려고 m0 = {} 로 부름).
-//   's' = EMA(오늘 일꾼당 거둠 ÷ M(오늘))(α = 1 ÷ H — Ⓑ 줄 그대로) × 앞 H 날 M 평균 · 'c' = 오늘 일꾼당 거둠 × 앞 H 날 M 평균 ÷ M(오늘).
-//   철 표는 v2 가 `t1836Season` 으로 건넨다 — T1419 의 전역 표(`_t1419SM`)는 부르는 동안만 바꾸고 되돌린다(T1419 · T1452 줄에 새는 것 0). 기억 = `v._t1836s`(저장에 실림 · 새 마을 첫 값 = 첫날 거둠).
-let _t1836SM = null;
-function t1836Season(tbl) { _t1836SM = tbl || null; }
-function t1836Mul(v, d0, H) {   // { m0: M(오늘), mf: 앞 H 날 M 평균 } · 못 셈 = null
-  const keep = _t1419SM; _t1419SM = _t1836SM;
-  try {
-    const F = _t1419Parts(v, d0); if (!F) return null;
-    const G = Object.assign({}, F, { P: 1, I: 0, m0: {}, farmW: false });
-    const C = _t1149C(), s0 = C && typeof C.seasonOf === 'function' ? C.seasonOf(d0) : 'spring';
-    const n = Math.max(1, Math.round(H || 1));
-    let S = 0, left = n;
-    for (const [s, k] of _t1419Segs(d0, n)) { const len = Math.min(k, left); if (!(len > 0)) break; S += len * _t1419FlowAt(G, s); left -= len; }
-    return { m0: _t1419FlowAt(G, s0), mf: S / (n - left) };
-  } finally { _t1419SM = keep; }
-}
-function t1836Read(v, day, H, cntF, P0, P) {
-  const K = t1836Mul(v, day, H);
-  if (!K || !(K.m0 > 0)) return P;
-  const x = cntF > 0 ? P0 / cntF : null;
-  if (T1836_HARV_READ === 'c') return x == null ? 0 : x * K.mf / K.m0 * cntF;
-  const al = Math.min(1, 1 / Math.max(1, H));
-  if (x != null) { const xs = x / K.m0; v._t1836s = v._t1836s == null ? xs : (1 - al) * v._t1836s + al * xs; }
-  return v._t1836s == null ? 0 : v._t1836s * K.mf * cntF;
-}
 function t1641Day(v, day, homeN, base, prod, imp) {
   const cap = jobCapacity(v), k = v.counts || {};
   const capF = T1641_FOODJ.reduce((s, j) => s + (cap[j] || 0), 0) + 0.5 * (cap.forager || 0);
@@ -15880,7 +15852,6 @@ function t1641Day(v, day, homeN, base, prod, imp) {
     if (cntF > 0) { const x = P / cntF; v._t1694a = v._t1694a == null ? x : (1 - al) * v._t1694a + al * x; }
     if (v._t1694a != null) P = v._t1694a * cntF;
   }
-  if (T1836_HARV_READ) P = t1836Read(v, day, H0, cntF, P0, P);   // ★[T1836] 줄의 P(= a × 일꾼)를 철을 뗀 읽기로(제 마을 · 받는 곳이 다 이 줄을 읽는다 · 끔 = 무동작)
   const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P, Imp: T1785_BI0 ? 0 : T1792_P4 ? t1792P4(v, H0) : T1816_P1 ? t1816P1(v, H0, imp) : Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님) · ★[T1694 Ⓐ] 'A' = 한 사람 거둠 EMA × 그날 일꾼
   if (T1834_C_ATE && v._t1834Ate != null) row.ate = v._t1834Ate;   // ★[T1834] 못 먹은 입이 있던 날 오늘 먹은 양(끔 · 없음 = 줄에 안 실림)
   if (T1752_D) row.Pt = P0;   // ★[T1752 Ⓓ] 오늘 실제 거둠(이 값에서만 줄에 실린다)
@@ -22754,7 +22725,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1649_PRICE_FLOW, T86_GROUP, T86_
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
-  T1641_LEAVE_MBMC, T1694_A, T1694_ALPHA, T1752_B, T1752_D, T1808_Q, t1808Mouths, T1834_C_ATE, t1834Ate, T1836_HARV_READ, t1836Season, t1836Mul, t1836Read, T1816_P1, t1816P1, t1792P4, t1792Road, t1641M, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
+  T1641_LEAVE_MBMC, T1694_A, T1694_ALPHA, T1752_B, T1752_D, T1808_Q, t1808Mouths, T1834_C_ATE, t1834Ate, T1816_P1, t1816P1, t1792P4, t1792Road, t1641M, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
   T1149, t1149LeanDays, t1149WinterDays, t1149WinterNeed, T1297_BIRTH_FOOD, T1297_FAMINE_DAYS, t1297WinterLeft, t1297NeedDays, T1306_BIRTH_GRADE, t1306Ratio, t1306GradeDP, T1319_AUTUMN_LOOK, T1319_AUTUMN_MIG, t1319AutumnLeft, t1319MigNeedDays, T1346_BIRTH_FLOW, t1346FlowShort, T1373_HOME_CAP, t1373HomeCap, t1373Hcap, T1363_FAMINE_TOOLS, t1363ToolCrit, t1363StoneReady, t1363StoneShort,   // ★[T1373] 땅 상한 = 집터 수 — 하네스가 정본 함수를 그대로 부른다 · ★[T1363] 기근 블록 · 도구 바닥 — 하네스가 정본 함수를 그대로 부른다 · ★[T1346] 흐름 문(하네스가 정본 함수를 그대로 부른다) · ★[T1149] 겨울 골짜기 — 손잡이 갈래 · 달력 셈 · 다가오는 겨울에 모자랄 식량(v2 가을 사 모으기가 읽는다)
   T1179_CROP_SEASON, t1179FieldDay, t1179Standing,   // ★[T1179] 작물 철 — 손잡이 · 밭 하루 · 밭에 선 먹을 것(계측)
   assignNPCJob, assignableJobs, JOB_SWITCH_COOLDOWN,
@@ -23201,7 +23172,6 @@ const SEASON_MULT = {
 };
 if (T1373_NO_SEASON_YIELD) for (const _s of SEASONS) for (const _k of Object.keys(SEASON_MULT[_s])) SEASON_MULT[_s][_k] = 1;   // ★[T1373 ⑤] 켬 = 네 철 여섯 칸 다 1(위 표 글자는 그대로 — `test-t931-slotk-ema` 가 글자에서 읽는다)
 if (v1.T1419_FOOD_NEED || v1.T1619_BIRTH_AHEAD) v1.t1419Season(SEASON_MULT);   // ★[T1419] 켬 = 버틸 날 함수가 철 배수를 읽는다(끔 = 이 줄 무동작) · ★[T1619] 출생 문(장부 첫 해 흐름)도
-if (v1.T1836_HARV_READ) v1.t1836Season(SEASON_MULT);   // ★[T1836] 켬 = 철을 뗀 거둠 읽기가 철 배수를 읽는다(제 표 · T1419 표는 안 건드림 · 끔 = 이 줄 무동작)
 // ★★[T570 재민 10-02] 계절 = **달력 정본** `server/calendar.js` 의 달(기상청 봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2 ·
 //   게임일 0 = 1년 3월 1일 · 윤년 4/100/400) — 이 줄 하나가 econ 의 계절이다(사본 0 · `events.seasonOf` 도 같은 함수를 부른다).
 //   되돌림 `T570_CALENDAR=0` = 옛 줄(`day % 365` · 경계 90/180/270) 글자 그대로(`calendar.legacySeasonOf`).
