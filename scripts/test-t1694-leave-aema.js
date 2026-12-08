@@ -13,6 +13,7 @@
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1694-leave-aema.js
 'use strict';
+if (process.env.T1419_FOOD_NEED == null) process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(seen) 전 세계 — 끔 줄을 옛 econ(seen 끔 기본)과 같은 세계로 견준다(되돌림 글자 '0')
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
