@@ -1,0 +1,71 @@
+{
+  "archive": "on60-warm.tar.zst",
+  "archiveSHA256": "a010f082dba340350a806d778bfd1bfcb358ac3cdf7605b00c68c7d33fa25b05",
+  "filesVerified": true,
+  "files": {
+    "on60-warm/progress.json": {
+      "bytes": 658,
+      "sha256": "23ac5dae7b0648b8750ea4973af8ebab814fc08c591f5c277ebdedeb19298e13"
+    },
+    "on60-warm/progress.txt": {
+      "bytes": 122,
+      "sha256": "23614492931c13897818b5f6e7ce1c520c7dbae04f8d5d554337abcdb2aa82c7"
+    },
+    "on60-warm/seg-0.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "on60-warm/seg-0.json.clear.json": {
+      "bytes": 366948,
+      "sha256": "9249f5c9038e5a6d975051dca1caaa7d0b0d090f84f05d16b92abe1557feec41"
+    },
+    "on60-warm/warm-1020.json": {
+      "bytes": 30111,
+      "sha256": "f57db5ae20a9843106a5c5ca224eaf2d63b86b9ffe4fb268925ee84ca9d8985c"
+    },
+    "on60-warm/seg-0.log": {
+      "bytes": 1096623,
+      "sha256": "a1fe848312e309e1de0a0da3d01fc4ec1d61c6a7c176317d67aa65ee613d96d6"
+    },
+    "on60-warm/w.db": {
+      "bytes": 138956800,
+      "sha256": "edacdcf27eb6930f7d673ed06d51b87049c6d59ceca3224c14125828aeb037d2"
+    },
+    "on60-warm/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "16c44174450c349219e8d24e034591d733ff3de8bbe083a4dc5eda4ab40a5ba8"
+    },
+    "on60-warm/warm-1020.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "on60-warm/seg-0.json.t740.json": {
+      "bytes": 1567218,
+      "sha256": "1fa82e306e879cb75efdf72f139c7320837203d06ac0c2870c8ff76e72d38ae2"
+    },
+    "on60-warm/warm-1020.json.clear.json": {
+      "bytes": 366948,
+      "sha256": "9249f5c9038e5a6d975051dca1caaa7d0b0d090f84f05d16b92abe1557feec41"
+    },
+    "on60-warm/seg-0.json.sbc.json": {
+      "bytes": 60349,
+      "sha256": "9397dc7408dab8a106bac5d0ad5b74a6540205f9f1ff954591a6144dc9fa4d19"
+    },
+    "on60-warm/warm-1020.json.t740.json": {
+      "bytes": 1567218,
+      "sha256": "1fa82e306e879cb75efdf72f139c7320837203d06ac0c2870c8ff76e72d38ae2"
+    },
+    "on60-warm/warm-1020.json.sbc.json": {
+      "bytes": 728,
+      "sha256": "1f1d536ced14798c9476014a483f234febbef1d3d8ddf017600860a6ca37626b"
+    },
+    "on60-warm/w.db-wal": {
+      "bytes": 67712232,
+      "sha256": "b72c1de7d24e3d61a57604631f3bc3dc6dd30df828dc44bb40f7dc73eec99f6c"
+    },
+    "on60-warm/seg-0.json": {
+      "bytes": 30111,
+      "sha256": "f57db5ae20a9843106a5c5ca224eaf2d63b86b9ffe4fb268925ee84ca9d8985c"
+    }
+  }
+}

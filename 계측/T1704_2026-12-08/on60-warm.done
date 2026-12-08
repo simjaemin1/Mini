@@ -1,0 +1,19 @@
+{
+  "rc": 0,
+  "elapsedSec": 460.204,
+  "endUTC": "2026-12-08T08:54:13Z",
+  "sourcesUnchanged": true,
+  "sources": {
+    "server/villages.js": "e08edbefaa4c2669c9f2c013ecf094668e3e4f10b67faadb50a49f47110da022",
+    "server/zone.js": "8d030d4d8a5fe78fb54d46302d216f1764cdd89ee12ee431a9731b9e681ed6fb",
+    "server/bandits.js": "3c19bcf38ba138834705b4930905eeb7206c23de1434d2048717f9eeaf7e6c61",
+    "server/war-snapshot-host.js": "766b8207b4bf627dfd55dae90da7bfeeae7a8070de778363eebe7be911d2a496",
+    "server/village-site-rows.js": "10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61",
+    "server/zone-local-db.js": "da48e3b47f033015dc21e19106c8151db662d68bf4c29c83f8de5ab85a0a70ba",
+    "sim/economy-sim.js": "867d79093460cfe3f590027940bd1b072c94a5144d7cc70a9b34148fe1de965a",
+    "sim/economy-sim-v2.js": "8c30f5dcbd4107ed72e905c9a334a032e33b5db2d68cf1e0e355ac28b73bbfed",
+    "sim/war-core.js": "9692c15634a4bb489d43c77ac94b88c8a645b31444f70221db5261037caa5055"
+  },
+  "childrenBeforeCleanup": [],
+  "childrenAfterCleanup": []
+}

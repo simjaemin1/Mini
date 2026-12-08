@@ -1,0 +1,31 @@
+{
+  "archive": "baseline42.tar.zst",
+  "archiveSHA256": "55b0d326579d88d919094e3fc1d3b74ae42712fc339b542c49ba3943b21be7a8",
+  "filesVerified": true,
+  "files": {
+    "sbc-l4IGiX/sbc-42.json.t740.json": {
+      "bytes": 10404791,
+      "sha256": "1027b3072e96287a3b10b01769ff5689f09c539f1392c29cdd3446d6e4e59f4c"
+    },
+    "sbc-l4IGiX/sbc-42.json.sbc.json": {
+      "bytes": 398914,
+      "sha256": "488bd93db328e567aa1dffc6a747a683fa6e1192d5625f65ad58e961a9eeba0d"
+    },
+    "sbc-l4IGiX/sbc-42.json": {
+      "bytes": 203464,
+      "sha256": "5a4fdd6f2a56e14e0090a389324c8e182a2c4db1f6b06d94803dd80a9fcb0429"
+    },
+    "sbc-l4IGiX/sbc-42.log": {
+      "bytes": 5802510,
+      "sha256": "ea9506da78c355c1465d70540546e3ccc31d93a58d644e45fce2e7cb1a241652"
+    },
+    "sbc-l4IGiX/sbc-42.json.counts.json": {
+      "bytes": 3215052,
+      "sha256": "c4e0e39f9636a8589e44d8b58d30308f93ec1704eadb2389b4a7704cef8939d3"
+    },
+    "sbc-l4IGiX/sbc-42.fd-deaths.json": {
+      "bytes": 3479,
+      "sha256": "88518dfbfd00041ae4f6aa02fe5cf2c5a66992a78b109537254b968b3c513a96"
+    }
+  }
+}

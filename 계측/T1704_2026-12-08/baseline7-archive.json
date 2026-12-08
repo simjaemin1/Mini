@@ -1,0 +1,31 @@
+{
+  "archive": "baseline7.tar.zst",
+  "archiveSHA256": "4d0421061598bd02754a32c5d7b30d2bfcd99a000e1192b682a76b69d5431075",
+  "filesVerified": true,
+  "files": {
+    "sbc-kZrpbs/sbc-7.json.t740.json": {
+      "bytes": 10414777,
+      "sha256": "4a04a47d8b519e6416d687efdd1526561b60a9963176fcd5070357ad9db3cf62"
+    },
+    "sbc-kZrpbs/sbc-7.json.sbc.json": {
+      "bytes": 398914,
+      "sha256": "5dbf6e7be4354a77e48ce798a54faaf0baa9e1d6b59766ca19a73f741ed6a0d3"
+    },
+    "sbc-kZrpbs/sbc-7.json.counts.json": {
+      "bytes": 3212936,
+      "sha256": "3dce0f092d2ddee86442486b69516e67d178a81debe915d4af06f4a8eedab66b"
+    },
+    "sbc-kZrpbs/sbc-7.fd-deaths.json": {
+      "bytes": 3464,
+      "sha256": "f266438567dbb5f9ef83a3cf2852860d22aa3e259f5b60d7591bbd4dc5c75516"
+    },
+    "sbc-kZrpbs/sbc-7.log": {
+      "bytes": 5512338,
+      "sha256": "d46108960dfc37d616d9d5301e5a00fded66694ec8b6e1671742154973991230"
+    },
+    "sbc-kZrpbs/sbc-7.json": {
+      "bytes": 202936,
+      "sha256": "17f86812e97db0c04b1cda14a189ce8b0401f914df9a0d395eddb8060f3cc111"
+    }
+  }
+}

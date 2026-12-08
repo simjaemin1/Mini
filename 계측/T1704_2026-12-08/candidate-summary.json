@@ -1,0 +1,35 @@
+{
+  "originalUnchanged": true,
+  "originalSHA256": "ef5b86261fd895981ec23579745d856fb06ebfd4fcaf6174cbb8e6b16a8a1dd3",
+  "candidateSHA256": "ba12d0024ca18ea7e96b2618c97e2ac292045cd9e451e017aa4adf4695468b4b",
+  "totalChangedLeaves": 3520,
+  "seeds": {
+    "7": {
+      "changedLeaves": 1172,
+      "popLeaves": 400,
+      "dryLeaves": 372,
+      "aggregateLeaves": 400,
+      "outsidePopDry": 0,
+      "economicSame": true,
+      "eightSame": true
+    },
+    "42": {
+      "changedLeaves": 1180,
+      "popLeaves": 400,
+      "dryLeaves": 380,
+      "aggregateLeaves": 400,
+      "outsidePopDry": 0,
+      "economicSame": true,
+      "eightSame": true
+    },
+    "1020": {
+      "changedLeaves": 1168,
+      "popLeaves": 400,
+      "dryLeaves": 368,
+      "aggregateLeaves": 400,
+      "outsidePopDry": 0,
+      "economicSame": true,
+      "eightSame": true
+    }
+  }
+}

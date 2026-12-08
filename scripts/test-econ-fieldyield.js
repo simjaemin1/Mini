@@ -350,9 +350,11 @@ if (!process.env.T100_CHILD) {
     ok(run({ T100_FIELD_YIELD: '1', T193_LEDGER: '1', T240_STRAW_CARRY: '1', T100_MUT_MOD: MUTNAME }) !== 0,
       '⑦ ★★★이월 나머지를 **버리면 ⑳ 이 빨개진다**(질량 항등식의 파수꾼 — 종전 버림으로 되돌아가는 판)');
   } finally { if (madeF) { try { fs.unlinkSync(MUTPATH); } catch (e) { console.log('  ⚠변조 사본 정리 실패: ' + MUTPATH); } } }
-  const mutated = VSRC.replace('  _fieldBridge(vil);\n  const bo = {',
-    '  _fieldBridge(vil); vil.econ.storage.food += 1;\n  const bo = {');
-  ok(mutated !== VSRC && bites(mutated),
+  // [T1704] Mutate the native completion region, independent of its adjacent cancellation guard.
+  const farmBegin = VSRC.indexOf('function _lifeLiveFarmTile('), farmEnd = VSRC.indexOf('\n}', farmBegin) + 2;
+  const farmRegion = VSRC.slice(farmBegin, farmEnd), farmAnchor = '  _fieldBridge(vil);';
+  const mutated = VSRC.slice(0, farmBegin) + farmRegion.replace(farmAnchor, farmAnchor + ' vil.econ.storage.food += 1;') + VSRC.slice(farmEnd);
+  ok(farmRegion.split(farmAnchor).length === 2 && mutated !== VSRC && bites(mutated),
     '⑦ ★★개간 절에 **곳간 가산 한 줄**을 넣으면 ⑥의 감지기가 **문다**(감지기 자기검사)');
 } else { console.log('  (자식 프로세스 — ⑦ 건너뜀)'); }
 
@@ -1002,7 +1004,7 @@ console.log('\n⑰ 공간 브리지 [T198] — 두 칸을 손잡이 뒤에 심�
   ok(setLines.length === 2 && setLines.every((l) => /^\s*if \(/.test(l)),
     '⑰ ★★두 칸을 심는 자리가 **각각 한 줄**이고 둘 다 분모 검사를 지난다(0 나눗셈 0)', `${setLines.length}줄`);
   const callN = (VCODE.match(/_fieldBridge\(/g) || []).length - 1;   // 선언 1 제외
-  ok(callN === 6, '⑰ ★심는 자리가 **한 함수**로 모였다(부팅 · 개간 · 랩 attach · 랩 tickDay + 하네스 주입구 + [T1471] 옮김 뒤 다시 심기 — 사본 0)', `${callN}곳`);   // ★[land1098] 5 → 6: T1471 덧붙임 셋 `_t1471Relocate` 끝줄이 같은 함수를 한 번 더 부른다(그 손잡이 안 · 사본 아님)
+  ok(callN === 7, '⑰ ★심는 자리가 **한 함수**로 모였다(부팅 · 개간 · 랩 attach · 랩 tickDay · 하네스 주입구 · T1471 옮김 · T1704 옛 중복 종류 복원 — 사본 0)', `${callN}곳`);
   ok(/if \(!T198_BRIDGE\) return;/.test(VCODE) && VCODE.indexOf('ec._fieldCells = f;') < VCODE.indexOf('if (!T198_BRIDGE) return;'),
     '⑰ ★★★손잡이는 **두 칸만** 가른다 — `_fieldCells` 는 그 앞에서 종전대로 심긴다(T100 무접촉)');
   ok(!/0\.\d|[^_a-zA-Z0-9.]\d+\.\d+/.test((VCODE.split('function _fieldBridge')[1] || '').split('\n}')[0]),

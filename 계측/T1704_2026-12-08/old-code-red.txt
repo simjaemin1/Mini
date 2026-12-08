@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = 4c85e1cdb · 제품(server sim public lab) = aa329657b · 시한 60초
+빨강 ○ | test-t1704-clear-once.js | RC=1 · ✓ 0 · ✗ 1 | ✗ clear-once: AssertionError [ERR_ASSERTION]: ✗ clear-once: AssertionError [ERR_ASSERTION]: ledger completion retires the walking body before arrival
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0

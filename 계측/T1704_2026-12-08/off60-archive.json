@@ -1,0 +1,71 @@
+{
+  "archive": "off60.tar.zst",
+  "archiveSHA256": "23c283b0a20090a0c617561fd639d7815e196c03d880d462046c32f878481841",
+  "filesVerified": true,
+  "files": {
+    "off60/progress.json": {
+      "bytes": 653,
+      "sha256": "d730be89df1c49fa65d9241ad28692b23616df398ae3406f4d48cb5b9270ffa7"
+    },
+    "off60/off-1020.json.t740.json": {
+      "bytes": 1567218,
+      "sha256": "cd14a2877d8b0f1f66607ee85ed139a6e142f7830174e5d87154e8e31ccd1ea7"
+    },
+    "off60/off-1020.json.clear.json": {
+      "bytes": 373889,
+      "sha256": "468f8b8ec7a1745264b686c51de4440ce766b9163b52e4299d25110074c8ea06"
+    },
+    "off60/progress.txt": {
+      "bytes": 121,
+      "sha256": "fce6ce9ac48dbe7dc0c8e3fb33523143e8db8365f9c412423b2905fa17ffc2df"
+    },
+    "off60/seg-0.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "off60/seg-0.json.clear.json": {
+      "bytes": 373889,
+      "sha256": "468f8b8ec7a1745264b686c51de4440ce766b9163b52e4299d25110074c8ea06"
+    },
+    "off60/seg-0.log": {
+      "bytes": 1096578,
+      "sha256": "467ba2bba49f716015e272ca782917a92ffb7dd6a1886da523e5f4ff42a2298c"
+    },
+    "off60/off-1020.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "off60/w.db": {
+      "bytes": 138919936,
+      "sha256": "5341bb8a8879d361d1cb92174f48ada380b23b273e949cd6efd8112b351cbff7"
+    },
+    "off60/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "29fc7feabb06080ebe9d3fb2ffb932c2719357399849c4c8c1ef54983980f15d"
+    },
+    "off60/seg-0.json.t740.json": {
+      "bytes": 1567218,
+      "sha256": "cd14a2877d8b0f1f66607ee85ed139a6e142f7830174e5d87154e8e31ccd1ea7"
+    },
+    "off60/seg-0.json.sbc.json": {
+      "bytes": 60349,
+      "sha256": "9397dc7408dab8a106bac5d0ad5b74a6540205f9f1ff954591a6144dc9fa4d19"
+    },
+    "off60/off-1020.json.sbc.json": {
+      "bytes": 728,
+      "sha256": "1f1d536ced14798c9476014a483f234febbef1d3d8ddf017600860a6ca37626b"
+    },
+    "off60/off-1020.json": {
+      "bytes": 30107,
+      "sha256": "a0f520fe5c0de6fe0d662707d177a6e639db0bfefc2740c116d117f2ab2bc6e8"
+    },
+    "off60/w.db-wal": {
+      "bytes": 67683392,
+      "sha256": "86762a58bb5a1fd35e418a9b80357ab121a4eb9162a3d2c4c5ccab04b37c2d0b"
+    },
+    "off60/seg-0.json": {
+      "bytes": 30107,
+      "sha256": "a0f520fe5c0de6fe0d662707d177a6e639db0bfefc2740c116d117f2ab2bc6e8"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "existingRowsUnchanged": 539,
+  "changedExistingRows": [
+    "test-econ-fieldyield.js"
+  ],
+  "addedRows": [
+    "test-t1704-clear-once.js"
+  ],
+  "bothFiveGreen": true,
+  "coreShards": 6,
+  "serverShards": 3,
+  "officialGeneratorBytesSame": true,
+  "workflowSHA256": "649077a4e05cac6944d63e1b8d501211cc0ea69bb353ade836f16a4a176d38c1"
+}

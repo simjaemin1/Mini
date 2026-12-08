@@ -1,0 +1,16 @@
+{
+  "days": 60,
+  "cells": 3060,
+  "allRawSideBytesSame": true,
+  "economicFingerprintsSame": true,
+  "allPerVillageCountsSame": true,
+  "clearingTaskTotalsSame": true,
+  "eightSame": true,
+  "runHashSame": true,
+  "actualFlags": [
+    "unset",
+    "0"
+  ],
+  "actualChildCap": "unset",
+  "dayMs": 250
+}

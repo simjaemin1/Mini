@@ -1,0 +1,71 @@
+{
+  "archive": "before60.tar.zst",
+  "archiveSHA256": "41e566c37fb1ba1a7a7e89a1acbedb379a0258ce2270a7056447ce29772ead6b",
+  "filesVerified": true,
+  "files": {
+    "before60/progress.json": {
+      "bytes": 632,
+      "sha256": "6a09aaedcba8fb8f5660958805a027c57aab41b4b82ac950ad1afd626b64f5be"
+    },
+    "before60/before-1020.json.t740.json": {
+      "bytes": 1567218,
+      "sha256": "cd14a2877d8b0f1f66607ee85ed139a6e142f7830174e5d87154e8e31ccd1ea7"
+    },
+    "before60/progress.txt": {
+      "bytes": 124,
+      "sha256": "f0fd290e5276b6f45ff285b87fcb06ff359ee349d63eb13866f54b8787c86dab"
+    },
+    "before60/seg-0.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "before60/seg-0.json.clear.json": {
+      "bytes": 373874,
+      "sha256": "05e45f908323d81c05c0cf0bc9e9a98ff06ada03f8254452a01db7aefd812578"
+    },
+    "before60/seg-0.log": {
+      "bytes": 1095739,
+      "sha256": "dd0f8ee177e815114faf937824b6a30b9b964149f6f798f33a98ba050a40adfb"
+    },
+    "before60/w.db": {
+      "bytes": 138919936,
+      "sha256": "09c604e293e128669b71dc763cd7f7a8b91fa677458c8cd033be8b2765ca2645"
+    },
+    "before60/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "b5265bf33b08185ffa12a3a6fb56b436e9cce005deb3ece0d809ede1d9b37392"
+    },
+    "before60/seg-0.json.t740.json": {
+      "bytes": 1567218,
+      "sha256": "cd14a2877d8b0f1f66607ee85ed139a6e142f7830174e5d87154e8e31ccd1ea7"
+    },
+    "before60/seg-0.json.sbc.json": {
+      "bytes": 60349,
+      "sha256": "9397dc7408dab8a106bac5d0ad5b74a6540205f9f1ff954591a6144dc9fa4d19"
+    },
+    "before60/before-1020.json.sbc.json": {
+      "bytes": 728,
+      "sha256": "1f1d536ced14798c9476014a483f234febbef1d3d8ddf017600860a6ca37626b"
+    },
+    "before60/before-1020.json.clear.json": {
+      "bytes": 373874,
+      "sha256": "05e45f908323d81c05c0cf0bc9e9a98ff06ada03f8254452a01db7aefd812578"
+    },
+    "before60/w.db-wal": {
+      "bytes": 67683392,
+      "sha256": "da26166640aa70c6a032592166aa545da73708de0624e76429460cc8b9f0abdb"
+    },
+    "before60/seg-0.json": {
+      "bytes": 30110,
+      "sha256": "56625f56e0e3248c0895bbc1c5e4fdf537fe26173b0065265e8b62990f9a26a7"
+    },
+    "before60/before-1020.json": {
+      "bytes": 30110,
+      "sha256": "56625f56e0e3248c0895bbc1c5e4fdf537fe26173b0065265e8b62990f9a26a7"
+    },
+    "before60/before-1020.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    }
+  }
+}
