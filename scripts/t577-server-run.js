@@ -199,6 +199,8 @@ if (require.main === module) (async () => {
     while (q.length) { const [s, k] = q.shift(); res.push(await runOne(s, k)); }
   }));
   res.sort((a, b) => SEEDS.indexOf(a.seed) - SEEDS.indexOf(b.seed));
+  // ★[T1667] 판 요약 첫 줄 — 존이 실제로 본 몸 상한(아이 env `VILLAGE_NPC_CAP` · 없음 = 무제한) + 마지막 날 마을 최대 몸 수(값 무변 · 읽기만)
+  for (const r of res) if (r.o && r.o.env) console.log(`  존이 본 몸 상한: 시드 ${r.seed} — ${r.o.env.VILLAGE_NPC_CAP == null ? '무제한(Infinity · 아이 env 에 없음)' : r.o.env.VILLAGE_NPC_CAP} · 마을 최대 몸 ${r.o.env.maxBodiesPerVil != null ? r.o.env.maxBodiesPerVil : '?'}`);
   for (const r of res) {
     ok(r.up.ok, `시드 ${r.seed} — 존이 떴다`, r.up.ok ? '' : r.up.why);
     ok(!!r.o && r.o.days >= DAYS, `시드 ${r.seed} — **${DAYS}일을 끝까지 돌았다**(판 JSON)`, r.o ? `${r.o.days}일 · ${r.sec}초` : `JSON 없음 — 로그 ${r.logf}`);

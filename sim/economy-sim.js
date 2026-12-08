@@ -1045,6 +1045,12 @@ function t1468SlotIdx(v) { return Math.max(0, Math.floor((v.land.size - (v.land.
 //     `_dPAccum` 음수 → "기아 사망" 고리가 가장 늙은 사람부터 지움)이다 — 나이 · 굶음 · 싸움 · 짐승이 아닌 식의 죽음.
 //   켬 — 그 음수 몫을 0 으로(태어남 쪽 식 · K 셈 · 다른 몫은 그대로 · 새 수 0). 죽음은 있는 길만: 자연사(T1206) · 굶음(식량 빚 T1074) · 싸움 · 짐승.
 const T1457_NO_K_DEATH = (typeof process !== 'undefined' && process.env && process.env.T1457_NO_K_DEATH === '1');
+// ★★[T1838 2026-12-07 · PM 족보 1212 · 판정 73 범위(죽는 까닭 = 나이 · 굶음 · 싸움 · 짐승) · T1810 회부 1] 손잡이 `T1838_HEALTH_NO_DEL`(끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트) — **건강 항도 사람을 지우지 않는다.**
+//   T1810: 기준 건강 0.17 ~ 0.23 이라 건강 항 `(h − 0.5) × HEALTH_POP_W × N × r`(인구 줄)이 늘 음수 · N 이 K 에 닿으면 dP 가 음수 → 기아 사망 고리가 가장 늙은 사람을 지웠다(T1457 켬 팔 dP 음수 마을-날 1,270 이 다 그 항 하나 탓).
+//   켬 — 음수 건강 항은 그날 나머지 몫(로지스틱 + 자연사 맞춤 + 위신 · 행복)의 양수 쪽 = 출생만 깎고 0 밑으로 끌지 않는다(T1075 불행 항 "출생을 먼저 깎는다" 꼴 · 연속 · 새 수 0).
+//   나머지가 이미 0 이하면 건강 항을 안 더한다. 양수 건강 항 · 다른 항 · K 셈 · 기아 사망 고리 자체는 그대로.
+const T1838_HEALTH_NO_DEL = (typeof process !== 'undefined' && process.env && process.env.T1838_HEALTH_NO_DEL === '1');
+function t1838AddHealth(base, h) { return h < 0 ? (base > 0 ? Math.max(0, base + h) : base) : base + h; }   // 나머지 몫 base 에 건강 항 h 를 얹는다(켬만 부른다)
 const T1426_EXPAND_PRICE = (typeof process !== 'undefined' && process.env && process.env.T1426_EXPAND_PRICE === '1');
 function t1426ExpandPx(v) {   // 나무 · 돌의 식량 환산(그날 그림자 값) · 없으면 null(종전 정적 값)
   const p = v._priceCache;
@@ -7400,13 +7406,14 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     _prestigeTerm = Math.min(PRESTIGE_MOD_CAP, (stats.prestige || 0) * PRESTIGE_GROWTH_W) * _homeN * POP_GROWTH_RATE;
     if (T1760_MOD_IN_K || T1769_BIRTH_IN_K) { const _s = _happyTerm + _healthTerm + _prestigeTerm; if (_s > 0) { const _f = t1769ModF(_s, _homeN, K); _happyTerm *= _f; _healthTerm *= _f; _prestigeTerm *= _f; } }   // ★[T1760 · 계측 전용] 세 항 합이 양수인 날 K 여유를 곱한다(음수인 날 · 끔 = 종전)
     if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && _happyTerm < 0) {   // ★[T1075 ④] 불행은 죽이지 않는다 — 출생을 먼저 깎고 남는 몫은 이탈 압력
-      const _oth = dP + _healthTerm + _prestigeTerm, _aft = _oth + _happyTerm;
+      const _oth = T1838_HEALTH_NO_DEL ? t1838AddHealth(dP + _prestigeTerm, _healthTerm) : dP + _healthTerm + _prestigeTerm, _aft = _oth + _happyTerm;   // ★[T1838] 켬 = 음수 건강 항은 출생만 깎는다(끔 = 종전 식 그대로)
       dP = _oth > 0 ? Math.max(0, _aft) : _oth;
       if (T1405_BIRTH && T1205_HAPPY && _oth > 0) dP = Math.min(dP, t1405BirthCap(t1405BirthH(stats.happinessSlow, stats.happinessBurden, v._t1134E), _oth, T1206_NAT_DEATH ? (v._natExp || 0) : 0));   // ★[T1405 ㉡] 붐빔이 0.25 에 닿기 전에 출생 = 자연사(위 머리말 · 끔 = 이 줄 무동작)
       _t1075Emig = _oth > 0 ? Math.max(0, -_aft) : -_happyTerm;
       if (T1134_HAPPY_TARGET && !(stats.happiness < T1134_EMIG_H)) _t1075Emig = 0;   // ★[T1134] 이탈은 h < 0.25 일 때만(그 위는 출생만 깎인다)
       if (T1205_HAPPY) _t1075Emig = _homeN * t1205Par().k2 * Math.max(0, T1134_EMIG_H - stats.happiness);   // ★[T1205] 떠나기 = 인구 × k₂ × (0.25 − h)(연속 · 출생 깎고 남은 몫과 무관)
-    } else dP += _happyTerm + _healthTerm + _prestigeTerm;
+    } else if (T1838_HEALTH_NO_DEL) dP = t1838AddHealth(dP + _happyTerm + _prestigeTerm, _healthTerm);   // ★[T1838] 켬 = 같은 문(위 머리말)
+    else dP += _happyTerm + _healthTerm + _prestigeTerm;
     v.lastStats = stats;
   }
   // ★주거 성장 게이트: 집이 부족하면(_homeN≥주거) 인구가 더 못 늚. 감소는 식량(famine)만 — 집 부족으론 안 죽음.
@@ -10055,6 +10062,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   T1135_FUEL_EQ, FIREWOOD_PC_SRC, woodShareD, woodFormulaOff,   // ★[T1135] 땔감 평형(끔 기본 · `'1'` 켬) · 고증 d · 나무꾼 분자 · 수식 목재 걷어냄
   T1468_LAB_LAND, t1468Table, t1468Row,   // ★[T1468] 랩 땅을 지도에(끔 기본) — 하네스
   T1457_NO_K_DEATH,   // ★[T1457] 식이 사람을 지우지 않는다(끔 기본) — 하네스
+  T1838_HEALTH_NO_DEL, t1838AddHealth,   // ★[T1838] 건강 항도 사람을 지우지 않는다(끔 기본) — 하네스
   T1426_EXPAND_PRICE, t1426ExpandPx, EXPAND_PRICE_FOODEQ,   // ★[T1426 ④] 땅값 셈을 그날 그림자 값으로(끔 기본) — 하네스
   T1046_WOOD_SHARE,   // ★[T1046] 나무꾼 안전망 = 출생 문과 같은 주거 상한(끔 기본 · `'1'` 켬)
   T932_SMELT_CONT, t932Stat,   // ★[T932] 제련 날 마을 하루 결함 손잡이(켬 기본) + 계측 칸(관찰기 `t932-smelt-probe` 가 읽는다 — 행동 무관)
