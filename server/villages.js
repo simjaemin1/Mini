@@ -6082,7 +6082,7 @@ function routeDebug(opts) {
     }
     out.audit = { n, mismatch: bad, first };
   }
-  if (o.invalidate) { invalidateTradeDistances(0, 0); out.invalidated = true; }   // ★진짜 훅을 부른다(사본 금지)
+  if (o.invalidate) { if (T1440_ROAD_RULE) invalidateTradeDistances(); else invalidateTradeDistances(0, 0); out.invalidated = true; }   // ★[T1940] 길 규칙 켬 — 칸 (0,0) 을 준 부름은 "그 칸이 바뀌었다"(둘레만 잊음)로 읽힌다 · 이 문의 뜻(통째 무효화)은 칸 없는 부름(끔 = 종전)   // ★진짜 훅을 부른다(사본 금지)
   return out;
 }
 // ★[T85] 쌍 키 · 콜드 시작 · 완주 뒤처리를 **한 곳**에 둔다 — 동기 문과 재개형 문이 같은 이걸 쓴다.
