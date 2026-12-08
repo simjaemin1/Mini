@@ -9,7 +9,7 @@
 //   ③ v2 값 — 켬이면 통나무 · 돌 값이 오른다 · T1213 끔 판의 값은 T1207 끔 판과 같은 수(말뚝 모자람이 생존 목표보다 작을 때 — 큰 쪽 항이 안 보이는 그 자리)
 //   ④ 땅의 차례 — 숯가마는 땅 몫(`_t1207Need`)까지 뺀 잉여로만 굽는다(같은 곳간 · 땅 몫이 있으면 덜 태운다) · 땅(말뚝)이 보는 잉여는 비축 · 집 몫 뒤 그대로
 //   ⑤ 다리 남은 몫 — 다리 크루 하루(`_t527BridgeDay`)가 econ 칸 `_t1213Bridge` 에 남은 단계 몫을 적는다(표 그대로) · 끔이면 칸 없음
-//   ⑥ 글자 — v2 목표 세 자리 `+ buildT` · 다리 크루 두 자리 · 숯가마 한 자리 `woodSpareAfterLand` · 손잡이 한 줄
+//   ⑥ 글자 — v2 목표 세 자리 `+ buildT`(★[T1725] 생존 몫 항은 `_t1725Subs(v, r, subs)` — 끔 = 같은 연산) · 다리 크루 두 자리 · 숯가마 한 자리 `woodSpareAfterLand` · 손잡이 한 줄
 //
 // 실행: node scripts/test-t1213-terr-supply.js
 'use strict';
@@ -106,9 +106,9 @@ process.stdout.write(JSON.stringify({ a, other: other.econ._t1213Bridge === unde
 console.log('\n⑥ 글자');   // ★[land1091 · PM] T1419 가 결정층 · 정산 두 자리의 `subs * 30` 을 `subs * _t1419Sub(v, r, 'ref')`(끔 = 30)로 바꿨다 — 두 꼴을 다 센다(부패 자리도 ★T1493 에서 같은 함수로 — 세 자리 다)
 {
   const V2S = rd('sim/economy-sim-v2.js'), ES = rd('sim/economy-sim.js'), VS = rd('server/villages.js');
-  ok((V2S.match(/target = _fishTarget\(v,r,Math\.max\(subs \* (?:30|_t1419Sub\(v, r, 'ref'\)), buffer, flowT, derivT\) \+ buildT\);/g) || []).length === 3
+  ok((V2S.match(/target = _fishTarget\(v,r,Math\.max\((?:subs \* (?:30|_t1419Sub\(v, r, 'ref'\))|_t1725Subs\(v, r, subs\)), buffer, flowT, derivT\) \+ buildT\);/g) || []).length === 3
     && (V2S.match(/const buildT = v1\.buildInputTarget \? v1\.buildInputTarget\(v, r\) : 0;/g) || []).length === 3
-    && !/Math\.max\(subs \* (?:30|_t1419Sub\(v, r, 'ref'\)), buffer, flowT, derivT\)\);/.test(V2S), '★v2 목표 세 자리(결정층 · 정산 · 부패) — 짓는 항을 **더한다**(동기 계약 · 남은 `max` 단독 자리 0)');
+    && !/Math\.max\((?:subs \* (?:30|_t1419Sub\(v, r, 'ref'\))|_t1725Subs\(v, r, subs\)), buffer, flowT, derivT\)\);/.test(V2S), '★v2 목표 세 자리(결정층 · 정산 · 부패) — 짓는 항을 **더한다**(동기 계약 · 남은 `max` 단독 자리 0)');
   ok((ES.match(/process\.env\.T1213_DERIV_ADD/g) || []).length === 1 && /const T1213_ON = \(typeof process !== 'undefined' && process\.env && process\.env\.T1207_TERR_REAL === '1' && process\.env\.T1213_DERIV_ADD !== '0'\);/.test(ES)
     && !/T1213_[A-Z_]+ = process\.env/.test(VS), '손잡이 한 줄(econ) — T1207 켬에 묶임 · 생활층은 econ 칸을 읽는다');
   ok(/const spare = woodSpareAfterLand\(v\);/.test(ES) && /room = k === 'wood' \? Math\.max\(0, E\.woodSpareAfterLand\(vil\.econ\)\)/.test(VS)
