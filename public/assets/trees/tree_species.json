@@ -4,6 +4,12 @@
  "_그루터기": "stump01 — 종 공통 하나. 벤 자리는 종을 안 묻는다.",
  "_단계": "성목(sprites) · 철 판(sprites_autumn·sprites_winter) · 열매판(summer·autumn) · 묘목(sapling) · 그루터기(공통).",
  "_철판": "[T487] 성목판과 **같은 나무**의 철 모습이다 — `sprites_autumn` = 가을 잎(열매 없음 · `_f`) · `sprites_winter` = 잎 없는 가지(`_w`). 줄 순서가 `sprites` 와 같다(i 번째가 같은 그루). 칸이 없는 종은 사철 그대로다(소나무·잣나무 = 상록 침엽 · 버드나무 가을 = 가을 잎 재질 없음). 열매가 달린 날은 열매판이 먼저다. [T1629] 클라는 손잡이 `T1629_LEAF_SEASON`(켬 기본 · welcome `uiCfg.leafSeason`)이 켜져 있으면 달력에서 이 칸을 읽고(철 경계 앞 며칠에 걸쳐 나무 자리 차례로 넘어간다) · 끄면(`=0`) 종전대로 `T487_SNOW` 가 켜졌을 때(서버가 적설 칸을 보낼 때)만 읽는다.",
+ "_잎날": "[T1653] 잎 날짜 — 물듦 시작(`start` 달-일) · 길이(`len` 일 · 나무마다 어긋나는 폭) · 낙엽 다 짐(`fall`). 종 칸 `leaf` 가 있으면 그것, 없으면 `_잎날_공통`. 값의 출처: 종 공통: 고증 §2 \"한 줄\"(북한산 평년 시작 10/15 · 80 % 10/28 → 길이 13일 · 광릉 낙엽 11월 중순) · §2 근거 1. 참나무: §1 표 oak 줄(전국 50 % 10/31 → 시작 10/21 · 길이 20) · §2 근거 2(홍릉 참나무 20일 안팎) · 낙엽 광릉 11월 중순. 클라는 서버 welcome `uiCfg.leafSeason.dates` 가 켜져 있을 때만 읽는다(끔 = T1629 종전 날짜).",
+ "_잎날_공통": {
+  "start": "10-15",
+  "len": 13,
+  "fall": "11-15"
+ },
  "_퇴역": [
   "tree14_a"
  ],
@@ -30,6 +36,10 @@
     "tree09_a",
     "tree10_a"
    ],
+   "over": [
+    "tree09_r",
+    "tree10_r"
+   ],
    "sapling": "sap_chestnut"
   },
   "grape": {
@@ -48,6 +58,9 @@
    "autumn": [
     "tree15_a"
    ],
+   "over": [
+    "tree15_r"
+   ],
    "sapling": "sap_grape"
   },
   "hazel": {
@@ -65,6 +78,9 @@
    "summer": [],
    "autumn": [
     "tree13_a"
+   ],
+   "over": [
+    "tree13_r"
    ],
    "sapling": "sap_hazel"
   },
@@ -119,7 +135,17 @@
     "tree07_a",
     "tree08_a"
    ],
-   "sapling": "sap_oak"
+   "over": [
+    "tree06_r",
+    "tree07_r",
+    "tree08_r"
+   ],
+   "sapling": "sap_oak",
+   "leaf": {
+    "start": "10-21",
+    "len": 20,
+    "fall": "11-15"
+   }
   },
   "pine": {
    "ko": "소나무",

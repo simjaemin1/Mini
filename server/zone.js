@@ -9567,7 +9567,7 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1631_FOX_SHEET === '0' ? {} : { foxSheet: true }),   // [T1631 · T1904] 여우(`red_fox`)를 VARCO 그림판으로(`/assets/animals/red_fox/`) — 켬 기본(`'0'` 만 끔 · PM T1904) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 여우 값은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
-      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
+      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1, ...Trees.leafPack() } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
       ...(_t507On() ? { t507Verbs: true } : {}),
       ...(SimVillages.T1207_TERR_REAL ? { t1207: true } : {}),   // [T1207] 땅 우클릭에 '영토 넓히기'(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1238_ON ? { t1238: true } : {}),   // [T1238] 끌어 고르기 · 칸 진척 · 취소 · 뽑기 · 빠지는 칸 · 남의 작물 확인(끔이면 칸이 없다 · welcome 바이트 동일)
@@ -12019,6 +12019,14 @@ function _frostNow(now) {
 //   ⚠접속 첫 묶음 줄이기(`T1529_WELCOME_BOX`)는 건물 · 지형 · 짐승 칸만 다룬다 — `uiCfg` · `calendar` 는 켬 · 끔 어느 쪽에서도 그대로 실린다(맞물림 0).
 const T1629_LEAF = process.env.T1629_LEAF_SEASON !== '0';
 const T1629_LEAF_DAYS = 10;
+// ★★[T1653 2026-12-05 · 고증 `설계/고증_단풍낙엽.md` · T1646] **잎 날짜를 달력의 날로** — 손잡이 `T1653_LEAF_DATES`(켬 기본 · `'0'` 만 끔 · 서버 env 하나 → welcome `uiCfg.leafSeason.dates = 1`).
+//   끔이면 그 칸이 없다 ⇒ welcome 바이트 = T1629 · 클라 수관은 T1629 날짜(철 경계 앞 `days` 날 · 8/23 ~ 9/1 물듦 · 11/22 ~ 12/1 낙엽) 그대로 · 화소 같음.
+//   켬이면 클라가 종 표(`tree_species.json` 의 `leaf` · `_잎날_공통`)의 물듦 시작 · 길이 · 낙엽 날을 서버 달력의 달 · 일에서 읽는다(서버는 그날의 판을 셈하지 않는다 · 새 칸 0). 달력 ON(`T570_CALENDAR`)일 때만 의미가 있다(꺼진 옛 달력엔 달 · 일이 없어 클라가 T1629 길로 돌아간다).
+const T1653_LEAF_DATES = process.env.T1653_LEAF_DATES !== '0';
+// ★★[T1658 2026-12-05 · T1653 회부 1] **열매는 그 나무의 그때 잎 위에 얹는다** — 손잡이 `T1658_FRUIT_OVER`(켬 기본 · `'0'` 만 끔 · 서버 env 하나 → welcome `uiCfg.leafSeason.fruit = 1`).
+//   끔이면 그 칸이 없다 ⇒ welcome 바이트 = T1653 · 클라는 열매 달린 나무를 종전 `_a`(가을 잎 + 열매 한 장)로 그린다 · 화소 같음. 켬이면 클라가 그 나무의 그날 철 판(초록 · 가을 잎 · 낙엽 뒤엔 빈 가지)을 고르고
+//   그 위에 열매만 투명 판(`tree_species.json` 의 `over` 칸 · `_r`)을 얹는다 — 잎이 진 판 위에는 열매를 안 얹는다. 서버 열매 비트(`fs` · `fruitNow`)는 무변(서버는 그림을 안 고른다).
+const T1658_FRUIT_OVER = process.env.T1658_FRUIT_OVER !== '0';
 function weatherNow() {
   const now = Date.now();
   if (_wxHint.v && now - _wxHint.at < 1000) return _wxHint.v;

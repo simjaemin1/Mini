@@ -24,6 +24,8 @@
 // 사용: ZDB=/tmp/e2e-nature.db node scripts/e2e-nature.js
 // =============================================================================
 'use strict';
+process.env.T1653_LEAF_DATES = '0';   // [T1653] 이 하네스는 열매판 ↔ 그 철 잎 판의 **같은 그루 번호**를 잰다(철 경계 길 · T1629) — 잎 날짜(달력의 날 · 켬 기본)는 `test-leaf-dates.js` 가 잰다. 끔 = 종전
+process.env.T1658_FRUIT_OVER = '0';   // [T1658] 열매 나무를 종전 `_a`(가을 잎 + 열매 한 장)로 재는 하네스 — 열매를 철 판 위에 얹는 길(켬 기본)은 `test-leaf-fruit.js` 가 잰다. 끔 = 종전 · 화소 같음
 if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트(존 설정 · central 기본) — 띄우는 동안 이 기계에서 혼자 쥔다(나란히 돌면 줄 선다 · `lib-port.hold`)
 const path = require('path');
 const fs = require('fs');
@@ -230,6 +232,7 @@ function diffCountNoEnts(a, b, ents) {
       // ★★[T129] 높이 규격은 **성목에만** 건다. `kind=tree` 안에 이제 세 종류가 산다:
       //   성목(3~8m) · 묘목(0.4~1.6m) · 그루터기(0.3~1.2m). 셋에 한 자를 대면
       //   묘목이 "규격 미달 나무"로 빨개진다 — 자가 틀린 것이지 그림이 틀린 게 아니다.
+      if (/_r$/.test(k)) continue;   // [T1658] 열매만 투명 판(`over` 칸) — 열매 알파 상자에 맞춘 판이라 키가 나무 키가 아니다(짝 성목판이 이 자를 이미 선다 · 틀 맞춤은 test-leaf-fruit)
       const st = TSTAGE[k] || 'adult';
       const band = { adult: [3.0, 8.0], sapling: [0.4, 1.6], stump: [0.3, 1.2] }[st];
       if (!(a.m >= band[0] && a.m <= band[1])) badSize.push(`${k}=${a.m}m(${st} ${band[0]}~${band[1]})`);
