@@ -1985,9 +1985,10 @@ function _t1404Leave(g, day) {   // 비축 0 이 `BDT_STARVE` 날 — 그 땅이
   log(day, `도적단#${g.id} 먹을 것이 떨어져 ${ex}명이 마을로 떠난다(이 땅이 먹이는 수 ${cap} · 몸 ${body} · 사람 기록 ${rec}) — ${g.n}명 남음 [T1404 ㉢]`);
   return ex;
 }
-function _t1404Where(g, each) {   // ㉢ 갈라짐(· T1469 옮김) 자리 — 정보 반경 안 털 것 많은 마을부터(이미 단이 사는 마을 둘레는 뺀다 — 소굴 이격 그 수) 그 둘레 숨을 자리 · `each` 가 있으면 자리마다 묻는다(참 = 고름)
+function _t1404Where(g, each, denSkip) {   // ㉢ 갈라짐(· T1469 옮김) 자리 — 정보 반경 안 털 것 많은 마을부터(이미 단이 사는 마을 둘레는 뺀다 — 소굴 이격 그 수) 그 둘레 숨을 자리 · `each` 가 있으면 자리마다 묻는다(참 = 고름)
   const sep = BDT_DEN_SEP;   // 소굴 이격(마을 둘레를 뺄 때 · 자리를 고를 때 같은 수)
-  const L = _t1404Rich(g.camp.cx, g.camp.cy, (v) => S.GANGS.some((o) => Math.hypot(o.camp.cx - v.ccx, o.camp.cy - v.ccy) < sep) || S.ROAD.some((r) => Math.hypot(r.g.camp.cx - v.ccx, r.g.camp.cy - v.ccy) < sep));
+  const L = _t1404Rich(g.camp.cx, g.camp.cy, (v) => S.GANGS.some((o) => Math.hypot(o.camp.cx - v.ccx, o.camp.cy - v.ccy) < sep) || S.ROAD.some((r) => Math.hypot(r.g.camp.cx - v.ccx, r.g.camp.cy - v.ccy) < sep)
+    || (denSkip && S.DENS.some((D) => !D.cleared && D.id !== g.den && Math.hypot(D.cx - v.ccx, D.cy - v.ccy) < sep)));   // ★[T1927 · T1913 회부 1] T1469 옮김만: 단이 흩어진 빈 소굴 둘레도 뺀다(옮긴 소굴 둘이 한 자리에 서지 않게 · 제 소굴은 옮겨 가니 뺌 · ㉢ 갈라짐 · 끔 = 종전 줄)
   let camp = null; for (const { v } of L) { camp = campSpot(v.ccx, v.ccy, true, sep); if (camp && (!each || each(camp, v))) break; camp = null; }
   return camp;
 }
@@ -2024,8 +2025,8 @@ function _t1469Move(g, day) {   // 비축 0 이 `BDT_STARVE` 날 — 옮길 자�
   const st = _t1469St(), H = S.host; st.door++;
   if (g.t1469 && g.t1469.moved) { st.again++; return false; }
   let camp = null;
-  if (T1469_DEN_MOVE === 'feed') { camp = _t1404Where(g, (c) => _t1469Feeds(g, c)); if (camp) st.feedPick++; }
-  if (!camp) { camp = _t1404Where(g); if (camp) st.lootPick++; }
+  if (T1469_DEN_MOVE === 'feed') { camp = _t1404Where(g, (c) => _t1469Feeds(g, c), true); if (camp) st.feedPick++; }
+  if (!camp) { camp = _t1404Where(g, null, true); if (camp) st.lootPick++; }
   if (!camp) { st.none++; return false; }
   const from = { cx: g.camp.cx, cy: g.camp.cy };
   const pids = ((S.bodies && S.bodies.get(g.id)) || []).filter((pid) => H.players.has(pid));

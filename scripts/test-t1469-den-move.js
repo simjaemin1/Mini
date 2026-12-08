@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 6   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 7   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1469-den-move.js — 도적 소굴은 털 것이 없어지면 옮긴다(T1469 · 손잡이 `T1469_DEN_MOVE` 끔 기본 · T1404 ㉢ 문 위) ====
 //
 // ★왜 [지시 T1469 · ★재민 11-23 판정 82 "나" · T1404 회부 6]
@@ -26,7 +26,8 @@ const R = (p) => require(path.join(ROOT, p));
 const DOOR = 'if (T1469_DEN_MOVE && g.zero >= BDT_STARVE && _t1469Move(g, day)) continue;';
 const BAITS = {
   teleport: { at: ['S.ROAD.push({ g, vid: null, d0: day, len, ppd, pids: walk, t1404: 1 });', 'S.ROAD.push({ g, vid: null, d0: day, len: 0, ppd, pids: walk, t1404: 1 });   // 미끼 ⓐ — 순간이동(장부 길 0)'] },
-  same: { at: ['  if (!camp) { camp = _t1404Where(g); if (camp) st.lootPick++; }', '  if (!camp) { camp = { cx: g.camp.cx, cy: g.camp.cy }; if (camp) st.lootPick++; }   // 미끼 ⓑ — 지금 자리를 다시 고른다'] },
+  same: { at: ['  if (!camp) { camp = _t1404Where(g, null, true); if (camp) st.lootPick++; }', '  if (!camp) { camp = { cx: g.camp.cx, cy: g.camp.cy }; if (camp) st.lootPick++; }   // 미끼 ⓑ — 지금 자리를 다시 고른다'] },
+  denKeep: { at: ['  if (!camp) { camp = _t1404Where(g, null, true); if (camp) st.lootPick++; }', '  if (!camp) { camp = _t1404Where(g, null, false); if (camp) st.lootPick++; }   // 미끼 ⓖ — [T1927] 빈 소굴 둘레를 안 뺀다(종전)'] },
   sep: { at: ['  const sep = BDT_DEN_SEP;', '  const sep = 0;   // 미끼 ⓒ — 이격 250칸을 어긴다'] },
   pile: { at: ["delete d._bandit; d._left = day; P.pile.ownerId = 'public'; P.gid = null; d._t1469 = g.id;", "for (const k of Object.keys(d)) delete d[k]; P.pile.ownerId = 'public'; P.gid = null; d._t1469 = g.id;   // 미끼 ⓓ — 옛 은거지 짐이 사라진다"] },
   early: { at: [DOOR, 'if (T1469_DEN_MOVE && g.zero >= 0 && _t1469Move(g, day)) continue;   // 미끼 ⓔ — 문이 안 섰는데 옮긴다'] },
@@ -81,6 +82,7 @@ if (process.argv[2] === '--child') {   // ── 아이 판 ──────�
   B._t765Probe.setHost(host, db);
   B._t1039Probe.reset();
   B._t1079Probe.install();
+  if (SUB === 'den') B._t1078Probe.dens().push({ id: 77, cx: 230, cy: 230, sc: 0, dv: 0, dr: 0, gen: 0, next: 1e9, cleared: 0 });   // ★[T1927] 목촌 곁 빈 소굴(단 없음 · 재결성 안 함) — 옮긴 소굴이 그 둘레에 서면 안 된다
   const gangs = () => B._t1039Probe.gangs(), road = () => B._t1039Probe.road();
   const P9 = B._t1469Probe;
   const A = { jumps: 0, maxStep: 0 };
@@ -142,10 +144,10 @@ const OFF = { T1404_DEN_ROUTE: '1', T1404_GANG_SIZE: '1' };
 const hyp = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const FROM = [3380, 420], MOK = [200, 200], NEI = [3400, 200], SET = [3550, 450];
 function rows(bait) {
-  const K = { move: child('move', ON, bait), fed: child('fed', ON, bait), save: child('save', ON, bait), off: child('move', OFF, bait) };
+  const K = { move: child('move', ON, bait), fed: child('fed', ON, bait), save: child('save', ON, bait), off: child('move', OFF, bait), den: child('den', ON, bait) };
   const L = [];
   const err = Object.entries(K).filter(([, o]) => !o || o.err || o.baitErr).map(([k, o]) => k + ':' + ((o && (o.err || o.baitErr)) || 'null'));
-  L.push(['0', err.length === 0, '[전제] 네 판이 다 돌았다(옮김 · 비축 있는 단 · 저장 · 끔)', err.join(' | ')]);
+  L.push(['0', err.length === 0, '[전제] 다섯 판이 다 돌았다(옮김 · 비축 있는 단 · 저장 · 끔 · 빈 소굴)', err.join(' | ')]);
   const D = (K.move && K.move.days) || [];
   const dep = D.find((x) => x.onRoad), arr = D.find((x) => x.inG && x.t1469 && x.t1469.at != null);
   const t9 = arr ? arr.t1469 : null, from = FROM;
@@ -169,6 +171,9 @@ function rows(bait) {
   const O = (K.off && K.off.days) || [], ol = O[O.length - 1];
   L.push(['⑤a', !!ol && O.every((x) => !x.onRoad) && !ol.st9 && K.off.on === '' && ol.st4 && ol.st4.leave >= 1 && K.off.save && !K.off.save.st9 && K.off.save.gangs.every((g) => !g.t1469),
     '⑤a 끔 — 옮김 0 · T1469 셈 칸 · 저장 칸이 안 선다 · 같은 판이 문에서 ㉢ 로 흩어진다(종전)', short({ last: ol && { d: ol.d, n: ol.n, leave: ol.st4 && ol.st4.leave }, save: K.off.save })]);
+  const N = (K.den && K.den.days) || [], nl = N[N.length - 1], DEN = [230, 230];
+  L.push(['⑥a', N.length > 0 && N.every((x) => !x.camp || hyp(x.camp, DEN) >= 250) && !!nl && !!nl.st9 && nl.st9.moved === 0 && nl.st9.none >= 1,
+    '⑥a [T1927 · T1913 회부 1] 털 것 많은 목촌 곁에 단이 흩어진 빈 소굴이 있으면 그 둘레(이격 250칸)는 안 고른다 — 다른 자리가 없으면 안 옮긴다(옮긴 소굴 둘이 한 자리에 서지 않는다)', short({ last: nl && { d: nl.d, camp: nl.camp, st9: nl.st9 } })]);
   return L;
 }
 console.log('\n=== T1469 — 도적 소굴은 털 것이 없어지면 옮긴다(`T1469_DEN_MOVE` 끔 기본 · T1404 ㉢ 문 위) ===');
@@ -179,14 +184,14 @@ console.log('\n=== T1469 — 도적 소굴은 털 것이 없어지면 옮긴다(
   const blk = a > 0 && b > a ? code.slice(a, b).replace(/'[^']*'|`[^`]*`/g, '').replace(/SZ \/ 2/g, '') : '';
   const num = /[^\w.'"`](?:[2-9]|\d{2,})(?:\.\d+)?(?![\w])/;
   ok(a > 0 && b > a && !num.test(blk), '⓪ 정적 · T1469 덩이에 새 수 0(0 · 1 말고 수 글자 없음 — 이격 · 문 날은 도적 층 이름으로만)', a > 0 && b > a ? (blk.match(num) || [''])[0] : '덩이 없음');
-  ok(/function _t1404Split\(g, k, day\) \{[\s\S]{0,400}const camp = _t1404Where\(g\);/.test(src) && (src.match(/campSpot\(v\.ccx, v\.ccy, true, /g) || []).length === 1 && /camp = _t1404Where\(g\); if \(camp\) st\.lootPick\+\+;/.test(src),
+  ok(/function _t1404Split\(g, k, day\) \{[\s\S]{0,400}const camp = _t1404Where\(g\);/.test(src) && (src.match(/campSpot\(v\.ccx, v\.ccy, true, /g) || []).length === 1 && /camp = _t1404Where\(g, null, true\); if \(camp\) st\.lootPick\+\+;/.test(src),
     '⓪ 정적 · 자리 고르기 함수 하나 — ㉢ 갈라짐과 T1469 옮김이 같은 `_t1404Where`(이격 쓰는 숨을 자리 부름은 그 안 한 곳 · 사본 0)');
 }
 const MAIN = rows();
 for (const [, c, m, d] of MAIN) ok(c, m, d);
 console.log('\n  ── 미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언)');
 const SRC = fs.readFileSync(BFILE, 'utf8');
-const RED = { teleport: ['①b', '④b'], same: ['①a', '①b', '④b'], sep: ['①a', '①b', '④b'], pile: ['②a'], early: ['①b', '②a', '④a', '④b'], offMove: ['⑤a'] };   // ④b = 떠난 다음 날 길 위 — 사본이 일찍 닿거나(순간이동 · 가까운 자리) 일찍 떠나면 저장 때 이미 닿았다
+const RED = { teleport: ['①b', '④b'], same: ['①a', '①b', '④b', '⑥a'], sep: ['①a', '①b', '④b', '⑥a'], denKeep: ['⑥a'], pile: ['②a'], early: ['①b', '②a', '④a', '④b'], offMove: ['⑤a'] };   // ④b = 떠난 다음 날 길 위 — 사본이 일찍 닿거나(순간이동 · 가까운 자리) 일찍 떠나면 저장 때 이미 닿았다
 const BR = {};
 for (const [name, Bt] of Object.entries(BAITS)) {
   const n = SRC.split(Bt.at[0]).length - 1;
@@ -197,6 +202,7 @@ const red = (k) => `{${(BR[k].red || []).join(', ')}}`, okB = (k) => BR[k].n ===
 ok(okB('teleport'), '미끼 ⓐ — 순간이동으로 옮기는 사본(장부 길 0) → 빨강 줄이 꼭 {①b, ④b}', `바꾼 자리 ${BR.teleport.n} · 빨강 ${red('teleport')}`);
 ok(okB('same'), '미끼 ⓑ — 지금 자리를 다시 고르는 사본 → 빨강 줄이 꼭 {①a, ①b, ④b}', `바꾼 자리 ${BR.same.n} · 빨강 ${red('same')}`);
 ok(okB('sep'), '미끼 ⓒ — 이격 250칸을 어기는 사본 → 빨강 줄이 꼭 {①a, ①b, ④b}', `바꾼 자리 ${BR.sep.n} · 빨강 ${red('sep')}`);
+ok(okB('denKeep'), '미끼 ⓖ — [T1927] 빈 소굴 둘레를 안 빼는 사본(종전 줄) → 빨강 줄이 꼭 {⑥a}', `바꾼 자리 ${BR.denKeep.n} · 빨강 ${red('denKeep')}`);
 ok(okB('pile'), '미끼 ⓓ — 옛 은거지 짐이 사라지는 사본 → 빨강 줄이 꼭 {②a}', `바꾼 자리 ${BR.pile.n} · 빨강 ${red('pile')}`);
 ok(okB('early'), '미끼 ⓔ — 문이 안 섰는데 옮기는 사본 → 빨강 줄이 꼭 {①b, ②a, ④a, ④b}', `바꾼 자리 ${BR.early.n} · 빨강 ${red('early')}`);
 ok(okB('offMove'), '미끼 ⓕ — 끔에서도 옮기는 사본 → 빨강 줄이 꼭 {⑤a}', `바꾼 자리 ${BR.offMove.n} · 빨강 ${red('offMove')}`);
