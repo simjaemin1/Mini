@@ -7734,7 +7734,7 @@ function _caravanSyncSweep(S) {
     despawnCaravanNpc(body);
     bodies.delete(id);
     S.removed++;
-    console.log(`[${state.zoneId}] 🐂 캐러밴#${id} ${killed ? '행상 사망(약탈 주사위) — 실체 소멸' : '귀환 완료 — 상인 회수'}${body.delayedDays ? ` (차단 지연 누계 ${body.delayedDays}일)` : ''}`);
+    console.log(`[${state.zoneId}] 🐂 캐러밴#${id} ${killed ? '행상 빠짐(집 마을 사람 줄에 없음 — 약탈 · 늙어 죽음 · 떠남 · 전사 · 포로 귀향) — 실체 소멸' : '귀환 완료 — 상인 회수'}${body.delayedDays ? ` (차단 지연 누계 ${body.delayedDays}일)` : ''}`);
   }
   return S;
 }
