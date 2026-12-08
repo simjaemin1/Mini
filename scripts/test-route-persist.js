@@ -164,6 +164,17 @@ async function runDays(n, sink) {
   return null;
 }
 
+// ★[T1952] 길 규칙 켬 env — 규칙이 그 자리에서 고친 쌍은 뒤에서 처음부터 다시 판다(줄 `t1952`). 감사(③ · ⑧)는 **그 줄이 빈 뒤**에 본다.
+//   끔이면 `/routedbg` 에 `t1952` 칸이 없다 — 기다림 0 · 아래 ③b 는 "끔 — 해당 없음"(종전 59 줄 그대로).
+async function waitT1952(tag) {
+  let R = await jget(`http://localhost:${ZPORT}/routedbg`);
+  if (!R.t1952) return null;
+  const t0 = Date.now();
+  while (R.t1952.q > 0 && Date.now() - t0 < 400000) { await sleep(2000); R = await jget(`http://localhost:${ZPORT}/routedbg`); }
+  console.log(`    ↳ [T1952] ${tag} — 고친 쌍 줄 남은 ${R.t1952.q} · 고친 쌍 ${R.t1952.fixed} · 다시 판 ${R.t1952.dug}(바뀜 ${R.t1952.changed}) · 기다림 ${Math.round((Date.now() - t0) / 1000)}초`);
+  return R.t1952;
+}
+
 (async () => {
   console.log('\n=== 교역로 캐시 영속 — 한 번 판 길은 재기동해도 남는다 ===');
   // ★씨앗이 없으면 **스스로 만든다**(족보 ㊾ 의 러너판 · T49 가 `test-site-memo` 에서 판 길).
@@ -180,6 +191,7 @@ async function runDays(n, sink) {
   // ── 1판: 첫 부팅 — 콜드가 쌓인다 ────────────────────────────────────────
   if (!await up()) { console.log('  ✗ 1판 기동 실패'); process.exit(1); }
   const P1 = await runDays(DAYS);
+  const Q1 = await waitT1952('1판 감사 앞');
   const R1 = await jget(`http://localhost:${ZPORT}/routedbg`);
   const A1 = await jget(`http://localhost:${ZPORT}/routedbg?audit=8`);
   const pr1 = P1 && P1.econTick ? P1.econTick.probe : {};
@@ -189,6 +201,12 @@ async function runDays(n, sink) {
   ok(A1.audit && A1.audit.n >= 5, '① [상황] 감사가 실제로 돌았다(재계산 표본)', `${A1.audit ? A1.audit.n : 0}쌍`);
   ok(A1.audit && A1.audit.mismatch === 0, '③ ★★캐시 경로가 재계산과 **비트 동일**',
     A1.audit ? `불일치 ${A1.audit.mismatch}/${A1.audit.n}${A1.audit.first ? ' · 첫 사례 ' + A1.audit.first : ''}` : '감사 실패');
+  if (Q1) {   // ★[T1952] 켬 — 고친 쌍 전부가 처음부터 판 길과 바이트 같다(줄이 빈 뒤)
+    const A3b = await jget(`http://localhost:${ZPORT}/routedbg?audit1952=1`, 300000);
+    const B = A3b.audit1952 || {};
+    ok(Q1.q === 0 && (B.n | 0) > 0, '③b [상황] 길 규칙이 그 자리에서 고친 쌍이 있었고 · 다시 파는 줄이 비었다(자명 통과 금지)', `고친 쌍 ${B.n | 0}(사라진 쌍 ${B.miss | 0}) · 줄 ${Q1.q}`);
+    ok(B.mismatch === 0, '③b ★★고친 쌍은 줄이 비면 **처음부터 판 길과 바이트 같다**(★[T1952] 미끼 noq = 줄에 안 넣는 사본 → 빨강)', `불일치 ${B.mismatch}/${B.n}${B.first ? ' · 첫 사례 ' + B.first : ''}`);
+  } else console.log('  ③b 끔 — 해당 없음(길 규칙 끔 · 고친 쌍 줄 없음)');
   // ★★[T42-b] **기본값이 안전한가**를 여기서 한 번 못 박는다(이 판은 오버라이드가 없다).
   //   ⑦ 은 재기 좋게 예산을 줄여 잰다 — 그러면 "실제로 배포되는 값"은 아무도 안 본 채 지나간다.
   //   0 이면 T42 1차의 그 동작(매 프레임 쉼 없이)으로 돌아간다. 그 회귀를 이 한 줄이 막는다.
@@ -612,6 +630,7 @@ async function runDays(n, sink) {
   //     `sim/_path-core-test.js`(→ `scripts/test-path-core.js`)가 커널의 **형태**를 재고,
   //     여기서는 **이 세계의 전 쌍**을 잰다. 둘이 짝이다.
   //   ★`budget=1` = 한 노드마다 놓았다 이어 간다 = 순서 보존의 가장 센 증거.
+  await waitT1952('⑧ 앞');
   {
     const RS = await jget(`http://localhost:${ZPORT}/routedbg?resume=${W0.warmTotal + 50}&budget=1`, 900000);
     const R = RS.resume || {};
@@ -658,6 +677,19 @@ async function runDays(n, sink) {
       '⑩ 재개형 문을 여는 자리가 `_routeBegin` **하나**다(사본 0 · 격자 scratch 를 쓰는 문)', `밖의 scratch 없는 문 ${_outside.length}`);
   }
   await down();
+
+  // ── ★[T1952] 미끼 — 고친 쌍을 줄에 안 넣는 사본(`T1952_BAIT=noq`) → ③b 가 빨개야 한다(켬 env 만 · 끔은 해당 없음) ──
+  if (Q1) {
+    cp(SEED_C, CDB); cp(SEED_Z, ZDB);
+    if (!await up(false, { T1952_BAIT: 'noq' })) { ok(false, '③b 미끼 판 기동'); }
+    else {
+      await runDays(DAYS);
+      await sleep(5000);
+      const A = (await jget(`http://localhost:${ZPORT}/routedbg?audit1952=1`, 300000)).audit1952 || {};
+      ok((A.n | 0) > 0 && A.mismatch > 0, '③b ★미끼 noq(바꾼 자리 하나 — 고친 쌍을 줄에 안 넣음) → 고친 쌍이 처음부터 판 길과 다르다(빨강)', `고친 쌍 ${A.n | 0} · 불일치 ${A.mismatch | 0}`);
+      await down();
+    }
+  }
 
   console.log(`\n=== ${pass} 통과 / ${fail} 실패 ===\n`);
   process.exit(fail ? 1 : 0);
