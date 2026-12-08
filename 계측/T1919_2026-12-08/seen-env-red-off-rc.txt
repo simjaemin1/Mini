@@ -1,0 +1,6 @@
+test-t1641-leave-mbmc.js 0
+test-t1652-leave-now.js 0
+test-t1805-muster-reach.js 1
+test-t1694-leave-aema.js 0
+test-t1752-leave-bd.js 0
+done
