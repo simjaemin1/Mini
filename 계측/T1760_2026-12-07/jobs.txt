@@ -1,0 +1,6 @@
+r 1020
+r 7
+r 505
+f 505
+settled 1020 /tmp/t1735/lab-hanbando-1020-d800.v8.gz
+settled 505 /tmp/t1759/lab-hanbando-505-d800.v8.gz

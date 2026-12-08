@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 3   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-touched-harness.js — 만진 함수 → 하네스 목록(`touched-harness.js`)이 바뀐 이름을 무는 하네스를 고르나 [T1356 ④] ==========
 //   임시 git 저장소(제품 파일 하나 · 하네스 다섯)에서 갈림점 뒤 네 곳을 바꾸고 고른 목록을 본다 — 하네스 도구 검사(제품 무관):
 //   ① 함수 몸통 속 한 줄(들여쓴 줄) → 둘레 함수 이름(`@@ … @@` 머리)으로 그 함수를 부르는 하네스를 고른다
@@ -67,5 +67,33 @@ const bait = (FROM, TO) => { const n = SRC.split(FROM).length - 1; let Q = null,
   ok(B.n === 1 && !!B.Q && !B.Q.list.includes('test-uses-env.js') && B.Q.list.includes('test-uses-alpha.js'), '미끼 — env 손잡이를 안 뽑는 사본 → ③ 빨강(GAMMA_KNOB 하네스 빠짐 · ① 은 그대로)', `바꾼 자리 ${B.n} · 사본 목록 ${B.Q ? B.Q.list.join(' ') : B.err}`);
 }
 try { fs.rmSync(R, { recursive: true, force: true }); } catch (e) { /* 임시 */ }
+
+// ── ⑦ [T1638 · T1615 회부 2] 제품 소스를 `readFileSync` 로 읽는 하네스 — 바뀐 줄 둘레 글자를 쥔 것만 고른다(둘째 임시 저장소) ──────────────
+//   T1518 이 붙어 있던 두 줄 사이에 한 줄을 끼우자 그 두 줄을 이어 읽던 `test-t1243-farm-on` ⑩ 이 낡았다 — 제품 탓이 아니라 하네스가 낡은 글자를 읽은 것.
+//   ⓐ 같은 줄 `readFileSync(… 'src.js')` 로 읽는 하네스 · ⓑ 변수에 길을 담아 읽는 하네스 → 끼운 자리 둘레 글자를 쥐면 든다 · ⓒ 먼 자리 글자만 쥔 하네스 · ⓓ 읽지 않고 `require` 만 하는 하네스는 안 든다.
+const R2 = fs.mkdtempSync(path.join(os.tmpdir(), 't1638-th-'));
+const git2 = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: R2, encoding: 'utf8' });
+const put2 = (f, s) => { fs.mkdirSync(path.dirname(path.join(R2, f)), { recursive: true }); fs.writeFileSync(path.join(R2, f), s); };
+const S0 = ['// 머리 줄', 'const ALPHA_MARKER_LINE = 1;', 'const BETA_MARKER_LINE = 2;'];
+for (let i = 0; i < 40; i++) S0.push(`const FILLER_${i}_NOTHING = ${i};`);
+S0.push('const FAR_AWAY_LINE_HERE = 3;', 'module.exports = {};');
+put2('server/src.js', S0.join('\n'));
+put2('scripts/test-read-pair.js', "// @regress\nconst fs = require('fs'), path = require('path');\nconst T = fs.readFileSync(path.join(__dirname, '..', 'server', 'src.js'), 'utf8');\nconsole.log(/const ALPHA_MARKER_LINE = 1;\\s*const BETA_MARKER_LINE = 2;/.test(T));\n");
+put2('scripts/test-read-var.js', "// @regress\nconst fs = require('fs'), path = require('path');\nconst SRC = path.join(__dirname, '..', 'server', 'src.js');\nconst T = fs.readFileSync(SRC, 'utf8');\nconsole.log(T.includes('const BETA_MARKER_LINE = 2;'));\n");
+put2('scripts/test-read-far.js', "// @regress\nconst fs = require('fs'), path = require('path');\nconst T = fs.readFileSync(path.join(__dirname, '..', 'server', 'src.js'), 'utf8');\nconsole.log(T.includes('const FAR_AWAY_LINE_HERE = 3;'));\n");
+put2('scripts/test-require-only.js', "// @regress\n// const ALPHA_MARKER_LINE = 1; 를 글자로 읽지는 않는다\nrequire('../server/src.js');\n");
+git2('init', '-q', '-b', 'main'); git2('add', '-A'); git2('commit', '-q', '-m', 'base'); git2('checkout', '-q', '-b', 'work');
+const S1 = S0.slice(); S1.splice(2, 0, 'const INSERTED_BETWEEN_THEM = 9;');   // 두 줄 사이에 한 줄 — 둘레 글자를 이어 읽던 하네스만 낡는다
+put2('server/src.js', S1.join('\n'));
+function planOf2(src) { const m = new Module(TH, module); m.filename = TH; m.paths = Module._nodeModulePaths(path.dirname(TH)); m._compile(src, TH); return m.exports.plan(R2, 'main'); }
+{
+  const Q = planOf2(SRC), LQ = Q.list.filter((h) => /^test-(read|require)-/.test(h));
+  ok(JSON.stringify(LQ) === JSON.stringify(['test-read-pair.js', 'test-read-var.js']), '⑦ 소스를 읽는 하네스 가운데 끼운 자리 둘레 글자를 쥔 둘만 든다(같은 줄 읽기 · 변수로 읽기) — 먼 자리만 쥔 것 · require 만 하는 것은 안 든다', LQ.join(' '));
+  ok(JSON.stringify(Q.readers) === JSON.stringify([['server/src.js', 3, 2]]), '⑦ 표 줄 — 파일 · 읽는 수 3 → 문 수 2', JSON.stringify(Q.readers));
+  const n = SRC.split('const changedProd = [...new Set(D.files.filter((F) => PROD_RE.test(F.file)').length - 1;
+  let B = null, err = ''; if (n === 1) { try { B = planOf2(SRC.replace('const changedProd = [...new Set(D.files.filter((F) => PROD_RE.test(F.file)', 'const changedProd = [...new Set(D.files.filter((F) => false')); } catch (e) { err = String(e.message || e).slice(0, 100); } }
+  ok(n === 1 && !!B && !B.list.includes('test-read-pair.js') && !B.list.includes('test-read-var.js'), '미끼 — 소스 읽는 하네스를 안 보는 사본 → ⑦ 빨강(끼운 자리 둘레를 읽던 둘이 빠진다)', `바꾼 자리 ${n} ${err}`);
+}
+try { fs.rmSync(R2, { recursive: true, force: true }); } catch (e) { /* 임시 */ }
 console.log(`\n=== test-touched-harness 결과: ${pass} 통과 / ${fail} 실패 ===`);
 process.exit(fail ? 1 : 0);

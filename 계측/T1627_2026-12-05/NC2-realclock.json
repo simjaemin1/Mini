@@ -1,0 +1,81 @@
+{
+ "seed": "1020",
+ "days": 45,
+ "over33": 182,
+ "over100": 8,
+ "maxMs": 12646.4,
+ "maxDay": 1,
+ "eventsTop": 0,
+ "tops": {
+  "econ:caravan": 5,
+  "(조각 밖)": 2,
+  "caravan_sync": 1
+ },
+ "topMx": {
+  "caravan_sync": 12646.4,
+  "econ:caravan": 151.6,
+  "(조각 밖)": 123.3
+ },
+ "gameTickSumMs": 237813,
+ "gameTickSumMsPerDay": 5285,
+ "childCpuSecTotal": 450.6,
+ "childCpuSecPerDay": 10,
+ "longest": [
+  {
+   "d": 1,
+   "ms": 12646.4,
+   "top": "caravan_sync",
+   "topMs": 617.2,
+   "fx": "Z.dayShelter(_shelterBackfill) (zone.js:7401) 127.9 ms · 조각 events"
+  },
+  {
+   "d": 38,
+   "ms": 151.6,
+   "top": "econ:caravan",
+   "topMs": 150.7,
+   "fx": null
+  },
+  {
+   "d": 32,
+   "ms": 134.8,
+   "top": "econ:caravan",
+   "topMs": 131,
+   "fx": null
+  },
+  {
+   "d": 43,
+   "ms": 126.7,
+   "top": "econ:caravan",
+   "topMs": 125.8,
+   "fx": null
+  },
+  {
+   "d": 37,
+   "ms": 123.3,
+   "top": "(조각 밖)",
+   "topMs": 0,
+   "fx": null
+  },
+  {
+   "d": 42,
+   "ms": 115.8,
+   "top": "econ:caravan",
+   "topMs": 114.8,
+   "fx": null
+  },
+  {
+   "d": 39,
+   "ms": 113.5,
+   "top": "(조각 밖)",
+   "topMs": 0,
+   "fx": null
+  },
+  {
+   "d": 28,
+   "ms": 111.4,
+   "top": "econ:caravan",
+   "topMs": 110.3,
+   "fx": null
+  }
+ ]
+}

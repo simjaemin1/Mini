@@ -1,0 +1,75 @@
+{
+ "arrived": 711,
+ "stat": {
+  "days": 20400,
+  "qSum": 1523.631760942419,
+  "out": 733,
+  "fail": 0,
+  "noCand": 51,
+  "bothDays": 1,
+  "births": 0,
+  "re30": 54,
+  "arrived": 711,
+  "over": 128,
+  "overOut": 9,
+  "overRe30": 6,
+  "reOut": 74,
+  "qMs": 0,
+  "qMax": 0
+ },
+ "over": {
+  "arrivals": 128,
+  "overRe30": 6,
+  "overOut": 9,
+  "groups": 43,
+  "peopleTogether": {
+   "hist": {
+    "1": 9,
+    "2": 10,
+    "3": 3,
+    "4": 6,
+    "5": 6,
+    "6": 1,
+    "7": 2,
+    "8": 2,
+    "9": 1,
+    "10": 2,
+    "23": 1
+   },
+   "median": 3,
+   "p90": 8,
+   "max": 23
+  },
+  "villagesTogether": {
+   "hist": {
+    "1": 29,
+    "2": 12,
+    "3": 2
+   },
+   "median": 1,
+   "max": 3
+  },
+  "plainGroups": {
+   "n": 149,
+   "peopleMedian": 1,
+   "p90": 6
+  },
+  "split": {
+   "alone": 9,
+   "sameVillage": 54,
+   "diffVillage": 65
+  }
+ },
+ "pairs": {
+  "pairs": 22,
+  "people": 238,
+  "share": 0.3347
+ },
+ "pick": {
+  "농촌4:277": {
+   "N": 90,
+   "out": 0,
+   "born": 0
+  }
+ }
+}

@@ -33,6 +33,7 @@ if (process.env.T1074_FOOD_DEBT == null) process.env.T1074_FOOD_DEBT = '0';
 if (process.env.T858_NO_SHIELD == null) process.env.T858_NO_SHIELD = '0';
 // ★[T1220-K4] 행복 식(T1205 · land1051 켬 기본)이 이 판 세계(시드 7 · 200날)를 바꿔 ⓐ 미끼(받을 양 축 0/96) · ④ 전제(짝 36 < 40)가 안 섰다 — 이 하네스는 상한 절삭 · 탐색만 잰다(행복 밖) · 끔으로 묶는다
 if (process.env.T1205_HAPPY == null) process.env.T1205_HAPPY = '0';
+if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[land1116] T1842 재봉사 수 고침 켬 기본 — 켬이면 이 판 세계의 직업 길이 달라져 자명 통과 금지 줄(표본)이 안 선다(끔 전제 · 다루는 것은 재봉사가 아님)
 if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
 const path = require('path');
 const fs = require('fs');

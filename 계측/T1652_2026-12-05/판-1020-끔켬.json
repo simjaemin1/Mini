@@ -1,0 +1,197 @@
+{
+ "off": {
+  "out": 0,
+  "born": 4577,
+  "fdel": 298,
+  "fdd": 8,
+  "bornLeave": 0,
+  "big": 0,
+  "bigNF": 0,
+  "bigNFbed": 0,
+  "starveFdd": 0,
+  "starveOut": 0,
+  "road": {
+   "rows": 0,
+   "n": 0,
+   "arrived": 0,
+   "dead": 0,
+   "t41": {
+    "n": 0,
+    "arrived": 0,
+    "dead": 0
+   }
+  },
+  "logDead": 0,
+  "logArr": 0,
+  "empty": 0,
+  "firstEmpty": null,
+  "pop": 4404,
+  "stat": {
+   "days": 0,
+   "qSum": 0,
+   "out": 0,
+   "fail": 0,
+   "noCand": 0,
+   "bothDays": 0,
+   "births": 0,
+   "re30": 0,
+   "arrived": 0,
+   "over": 0,
+   "overOut": 0,
+   "overRe30": 0,
+   "reOut": 0,
+   "qMs": 0,
+   "qMax": 0
+  }
+ },
+ "on": {
+  "out": 3374,
+  "born": 4704,
+  "fdel": 0,
+  "fdd": 3,
+  "bornLeave": 6,
+  "big": 111,
+  "bigNF": 5,
+  "bigNFbed": 5,
+  "starveFdd": 0,
+  "starveOut": 7,
+  "road": {
+   "rows": 664,
+   "n": 3374,
+   "arrived": 3374,
+   "dead": 0,
+   "t41": {
+    "n": 3374,
+    "arrived": 3374,
+    "dead": 0
+   }
+  },
+  "logDead": 0,
+  "logArr": 119,
+  "empty": 1,
+  "firstEmpty": 367,
+  "pop": 4916,
+  "stat": {
+   "days": 20367,
+   "qSum": 4565.211592561467,
+   "out": 3374,
+   "fail": 0,
+   "noCand": 51,
+   "bothDays": 27,
+   "births": 0,
+   "re30": 1280,
+   "arrived": 3374,
+   "over": 901,
+   "overOut": 504,
+   "overRe30": 404,
+   "reOut": 1651,
+   "qMs": 0,
+   "qMax": 0
+  }
+ },
+ "curve": {
+  "어촌2": {
+   "off": [
+    8,
+    101,
+    211,
+    214,
+    212
+   ],
+   "on": [
+    8,
+    35,
+    102,
+    202,
+    247
+   ],
+   "onMax": 267,
+   "onEnd": 247,
+   "bend": false,
+   "onOut": 45,
+   "onBorn": 193
+  },
+  "임업2": {
+   "off": [
+    8,
+    30,
+    42,
+    162,
+    205
+   ],
+   "on": [
+    8,
+    78,
+    78,
+    199,
+    283
+   ],
+   "onMax": 286,
+   "onEnd": 283,
+   "bend": false,
+   "onOut": 18,
+   "onBorn": 190
+  },
+  "농촌1": {
+   "off": [
+    8,
+    36,
+    72,
+    184,
+    195
+   ],
+   "on": [
+    8,
+    29,
+    29,
+    70,
+    175
+   ],
+   "onMax": 176,
+   "onEnd": 176,
+   "bend": false,
+   "onOut": 18,
+   "onBorn": 171
+  },
+  "임업1": {
+   "off": [
+    8,
+    24,
+    24,
+    150,
+    172
+   ],
+   "on": [
+    8,
+    35,
+    41,
+    163,
+    169
+   ],
+   "onMax": 169,
+   "onEnd": 169,
+   "bend": false,
+   "onOut": 0,
+   "onBorn": 153
+  }
+ },
+ "pick": [
+  "어촌2",
+  "임업2",
+  "농촌1",
+  "임업1"
+ ],
+ "derived": {
+  "re30Share": 0.3793716656787196,
+  "overShare": 0.26704208654416123,
+  "overReShare": 0.5593784683684795,
+  "overRe30Share": 0.4483906770255272,
+  "popRatio": 1.1162579473206176,
+  "offStarve": 8,
+  "onRoadDead": 0,
+  "stop": {
+   "re30": true,
+   "road": false
+  }
+ }
+}
