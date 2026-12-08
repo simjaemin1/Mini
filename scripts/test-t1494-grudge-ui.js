@@ -283,7 +283,7 @@ if (process.argv[2] === '--child') {
   let pass = 0, fail = 0;
   const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? ` — ${String(x).slice(0, 700)}` : '')); };
   const run = (kind, bait, mode) => {
-    const r = spawnSync(process.execPath, [__filename, '--child', kind, bait || '-', mode || '-'], { encoding: 'utf8', timeout: 240000, maxBuffer: 1 << 26 });
+    const r = spawnSync(process.execPath, [__filename, '--child', kind, bait || '-', mode || '-'], { encoding: 'utf8', timeout: 240000, maxBuffer: 1 << 26, env: Object.assign({}, process.env, { T1520_PUNISH_FLOW: '' }) });   // ★[T1914] 밖 env 의 T1520(토벌 흐름 덧붙임 — 제 하네스 test-t1520)이 T1494 팔에 얹히지 않게
     const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
     if (!line) return { err: `아이 출력 없음 rc=${r.status} ${String(r.stderr || '').slice(-400)}` };
     try { return JSON.parse(line.slice(2)); } catch (e) { return { err: 'JSON ' + e.message }; }

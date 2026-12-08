@@ -317,7 +317,7 @@ else if (process.argv[2] === '--zone') zoneChild(process.argv[3], process.argv[4
 else main();
 
 function run(kind, bait, mode) {
-  const r = spawnSync(process.execPath, [__filename, '--' + kind, bait || '-', mode || '-'], { encoding: 'utf8', timeout: 240000, maxBuffer: 64 * 1024 * 1024, env: Object.assign({}, process.env) });
+  const r = spawnSync(process.execPath, [__filename, '--' + kind, bait || '-', mode || '-'], { encoding: 'utf8', timeout: 240000, maxBuffer: 64 * 1024 * 1024, env: Object.assign({}, process.env, { T1520_PUNISH_FLOW: '' }) });   // ★[T1914] 밖 env 의 T1520(토벌 흐름 덧붙임 — 제 하네스 test-t1520)이 T1447 팔에 얹히지 않게
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `아이 출력 없음(rc ${r.status}) ${String(r.stderr || '').slice(-600)}` };
   return JSON.parse(line.slice(2));

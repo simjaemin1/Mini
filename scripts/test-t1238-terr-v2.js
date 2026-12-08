@@ -599,7 +599,7 @@ if (MODE === 'zone') { let o; try { o = runZone(); } catch (e) { o = { err: e.st
 let pass = 0, fail = 0;
 const ok = (c, msg, extra) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg + (extra !== undefined ? '  ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : '')); } };
 const sec = (t) => console.log('\n' + t);
-const child = (mode, env) => { const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename], { cwd: ROOT, env: Object.assign({}, process.env, { T1238_CHILD: mode }, env), encoding: 'utf8', timeout: 300000, maxBuffer: 64 << 20 });
+const child = (mode, env) => { const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename], { cwd: ROOT, env: Object.assign({}, process.env, { T1447_PERSON_GRUDGE: '', T1520_PUNISH_FLOW: '' }, { T1238_CHILD: mode }, env),   /* ★[T1914] 원한 켬이면 남의 영토 벌점이 원한으로 갈린다(판정 55) — 이 하네스는 T1238 벌점 자 · 원한은 제 하네스 */ encoding: 'utf8', timeout: 300000, maxBuffer: 64 << 20 });
   const l = (r.stdout || '').split('\n').find((x) => x.startsWith('@@T1238 ')); if (!l) { console.log((r.stdout || '').slice(-3000), (r.stderr || '').slice(-3000)); return null; } return JSON.parse(l.slice(8)); };
 const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-9);
 
