@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @bait 3
-// === scripts/test-t1424-deer.js — 사슴(`deer`) VARCO 그림판 (T1424 · ★재민 11-21 "저번 사슴 모델처럼 다른 모델도 클로드 세션이 담당" · 손잡이 `T1424_DEER_SHEET` 끔 기본) ===
+// === scripts/test-t1424-deer.js — 사슴(`deer`) VARCO 그림판 (T1424 · ★재민 11-21 "저번 사슴 모델처럼 다른 모델도 클로드 세션이 담당" · 손잡이 `T1424_DEER_SHEET` — T1631 부터 켬 기본 · `'0'` 만 끔) ===
 //
 // ★왜: 사슴 그림판은 세션이 VARCO 3D 를 직접 몰아 만든 첫 몸이다. 그림판(8방향 × 동작 여섯) · 크기 · 끔 · 켬을 **기계가** 잰다 —
 //   "돌려 봤다"가 아니라 이 파일이 말한다. 굽기(블렌더)는 안 돌린다 — 굽기가 남긴 산물과 클라 정본 함수(잘라 와서 vm)를 잰다(test-model-intake 와 같은 길).
 //
-//  ① 그림판 규격 — 시트 여섯(서기 4 · 걷기 8 · 뛰기 6 · 풀 뜯기 4 · 쓰러짐 6 · 누움 1) · PNG 크기 = 프레임 × 판 수 · 행 여덟 · 칸마다 그림 · 같은 화소 webp 쌍
+//  ① 그림판 규격 — 시트 여섯(서기 4 · 걷기 8 · 뛰기 4 · 풀 뜯기 4 · 쓰러짐 6 · 누움 1) · PNG 크기 = 프레임 × 판 수 · 행 여덟 · 칸마다 그림 · 같은 화소 webp 쌍
 //  ② ★메타 크기 = 고증 어깨높이 — `설계/고증_짐승.md` 사슴 추신의 어깨 범위(80~100 cm)를 그 파일에서 읽어 와(사본 0) 메타 몸길이에서 셈한 어깨가 범위 안 · 가운데(0.90)
 //  ③ 목록 — `index.json` 에 deer 줄(제 폴더) · 이웃(고라니 · 멧돼지) 줄은 그대로
 //  ④ ★끔 — 손잡이가 없으면 사슴 · 늑대 그리기가 종전과 호출 · 속성 차례까지 같다(sha1 · test-model-intake 와 같은 자) · 목록 요청 0 · 목록에 deer 줄이 있어도
@@ -28,7 +28,7 @@ const say = (m) => console.log(m);
 // ── 하네스가 쥔 모델 단위 두 수 — 굽기가 `deer_rig.glb` 에서 잰 것(계측/T1424_검사_varco.json · 보고/T1424 §크기) ──
 //   앞 축(코 끝 → 꼬리 끝) 0.9241 · 어깨(등 꼭대기) 0.652. 메타 몸길이(= 앞 축 × 굽기 배)에서 어깨를 셈한다(다른 크기로 구우면 둘이 같이 달라진다).
 const MODEL_FRONT = 0.9241, MODEL_SHOULDER = 0.652;
-const SHEETS = { body_idle: ['idle', 4], body_walk: ['walk', 8], body_run: ['run', 6], body_eat: ['eat', 4], body_die: ['die', 6], body_lie: ['lie', 1] };
+const SHEETS = { body_idle: ['idle', 4], body_walk: ['walk', 8], body_run: ['run', 4], body_eat: ['eat', 4], body_die: ['die', 6], body_lie: ['lie', 1] };
 const OLD_SHA = '1d560ddace373c96880d414301b6eb54a532ed56';   // test-model-intake ④ 와 같은 자 — 66bf163d 의 drawMobIso(사슴 · 늑대 갈래)가 그리던 호출 · 속성 쓰기 차례
 
 // 고증 줄(`설계/고증_짐승.md` 사슴 추신)에서 어깨높이 범위 — 사본 0
@@ -52,7 +52,7 @@ function artifactChecks(A) {
   if (!m) { add('meta', false, '① 사슴 메타를 못 읽음'); return R; }
   const names = Object.keys(m.sheets || {}).sort();
   add('sheets', names.join(' ') === Object.keys(SHEETS).sort().join(' ') && names.every((k) => m.sheets[k].clip === SHEETS[k][0]
-    && m.clips[SHEETS[k][0]] && m.clips[SHEETS[k][0]].frames === SHEETS[k][1]), '① 시트 여섯 · 클립별 판 수(서기 4 · 걷기 8 · 뛰기 6 · 풀 뜯기 4 · 쓰러짐 6 · 누움 1)', names.join(' '));
+    && m.clips[SHEETS[k][0]] && m.clips[SHEETS[k][0]].frames === SHEETS[k][1]), '① 시트 여섯 · 클립별 판 수(서기 4 · 걷기 8 · 뛰기 4 · 풀 뜯기 4 · 쓰러짐 6 · 누움 1)', names.join(' '));
   const dimBad = Object.keys(SHEETS).filter((k) => {
     const p = path.join(A, 'deer', k + '.png'); if (!fs.existsSync(p)) return true;
     const [w, h] = ihdr(p); return w !== m.frameW * SHEETS[k][1] || h !== m.frameH * 8;
@@ -84,8 +84,8 @@ function artifactChecks(A) {
   const sc = m.source && m.source.scale;
   add('size-consistent', sc && Math.abs(m.lengthM - MODEL_FRONT * sc) < 0.002 && Math.abs(m.heightM - 0.998 * sc) < 0.005 && m.source.sizeSrc && /고증_짐승/.test(m.source.sizeSrc)
     && m.clips.walk.strideM > 0.5 && m.clips.run.strideM > m.clips.walk.strideM, '② 몸 전체가 한 배(길이 = 앞 축 × 굽기 배 · 키 = 뿔 끝 × 배) · 출처 글에 고증 줄 · 보폭도 그 배', `배 ${sc} · 길이 ${m.lengthM} · 키 ${m.heightM}`);
-  add('stride', m.clips.walk.frames === 8 && m.clips.run.frames === 6 && Object.values(m.clips.walk.slipCm || {}).length === 4 && Object.values(m.clips.run.slipCm || {}).length === 4,
-    '② 걷기 · 뛰기 = 판 수 · 발 넷의 미끄러짐 칸(걸음 재기 한 벌)', m.clips.walk && `보폭 ${m.clips.walk.strideM} · ${m.clips.run.strideM} m`);
+  add('stride', m.clips.walk.frames === 8 && m.clips.run.frames === 4 && Object.values(m.clips.walk.slipCm || {}).length === 4 && Object.values(m.clips.run.slipCm || {}).length === 4 && Math.max(...Object.values(m.clips.run.slipCm)) < 10,
+    '② 걷기 8 · 뛰기 4(T1631 — 속보 `deer_trot` · 질주 13 m/s 에서 판마다 1.3 장 이상) · 발 넷의 미끄러짐 칸 · 뛰기 미끄러짐 10 cm 밑(옛 갤럽 18.8)', m.clips.walk && `보폭 ${m.clips.walk.strideM} · ${m.clips.run.strideM} m`);
   return R;
 }
 
@@ -206,8 +206,8 @@ const redIds = (R) => R.filter((r) => !r.ok).map((r) => r.id).sort();
   {
     const Z = rd('server/zone.js');
     const reads = Z.split('process.env.T1424_DEER_SHEET').length - 1;
-    ok(reads === 1 && Z.includes("...(process.env.T1424_DEER_SHEET === '1' ? { deerSheet: true } : {})"), "⑥ 읽는 자리 하나 · '1' 만 켬 · 끄면 칸이 없다(welcome 바이트 동일)", `${reads}곳`);
-    ok(/function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)\); \}/.test(S40), '⑥ 클라 — 사슴 손잡이는 `modelSpriteOn` 한 곳(산 몸 · 그림자 · 주검이 다 그 문을 지난다)');
+    ok(reads === 1 && Z.includes("...(process.env.T1424_DEER_SHEET === '0' ? {} : { deerSheet: true })"), "⑥ 읽는 자리 하나 · '0' 만 끔(켬 기본 · T1631) · 끄면 칸이 없다(welcome 바이트 동일)", `${reads}곳`);
+    ok(/function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)(?: \|\| \(uiCfg\.\w+Sheet && type === '\w+'\))*\); \}/.test(S40), '⑥ 클라 — 사슴 손잡이는 `modelSpriteOn` 한 곳(산 몸 · 그림자 · 주검이 다 그 문을 지난다)');
     const G = require(path.join(ROOT, 'server', 'gimg-map.js')), map = G.build().map;
     const bad = Object.keys(SHEETS).filter((k) => !new RegExp('^/assets/animals/deer/' + k + '\\.webp\\?v=[0-9a-f]{10}$').test(map['/assets/animals/deer/' + k + '.png'] || ''));
     ok(bad.length === 0 && /\?v=[0-9a-f]{10}$/.test(map['/assets/animals/deer/deer_meta.json'] || ''), '⑥ 그림 문 — 사슴 시트 여섯이 webp 쌍둥이 주소 + 내용 해시로 · 메타도 해시 주소', bad.join(' '));
