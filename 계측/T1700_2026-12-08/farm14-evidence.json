@@ -1,0 +1,1251 @@
+{
+ "bodyZeroWithCropIntervals": [
+  [
+   98,
+   188
+  ]
+ ],
+ "departures": [
+  {
+   "day": 91,
+   "name": "농촌14",
+   "id": "n753",
+   "to": "fisher",
+   "counts": {
+    "farmer": 3,
+    "fisher": 21,
+    "hunter": 0,
+    "lumberjack": 0,
+    "miner": 0,
+    "mason": 0,
+    "smith": 0,
+    "weaponsmith": 0,
+    "armorsmith": 0,
+    "tailor": 0,
+    "forager": 0,
+    "cook": 0,
+    "warrior": 0,
+    "merchant": 0
+   },
+   "trace": {
+    "gates": [
+     8423
+    ],
+    "filters": [
+     {
+      "job": "farmer",
+      "score": 0.6930000000000001,
+      "cap": 55,
+      "count": 4,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "fisher",
+      "score": 0.744,
+      "cap": 21,
+      "count": 20,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "hunter",
+      "score": 0.0147,
+      "cap": 0,
+      "count": 0,
+      "included": false,
+      "why": "slot_full"
+     },
+     {
+      "job": "forager",
+      "score": 0.09683333333333333,
+      "cap": 41,
+      "count": 0,
+      "included": true,
+      "why": null
+     }
+    ],
+    "prices": {},
+    "costs": [
+     {
+      "id": "n753",
+      "job": "farmer",
+      "cost": 36.96
+     }
+    ],
+    "N": 24,
+    "cap": {
+     "farmer": 55,
+     "fisher": 21,
+     "hunter": 0,
+     "lumberjack": 18,
+     "miner": 4,
+     "forager": 41,
+     "mason": 1000000000,
+     "smith": 1000000000,
+     "weaponsmith": 0,
+     "armorsmith": 1000000000,
+     "tailor": 1000000000,
+     "cook": 1000000000,
+     "warrior": 1000000000,
+     "merchant": 0
+    },
+    "counts": {
+     "farmer": 4,
+     "fisher": 20,
+     "hunter": 0,
+     "lumberjack": 0,
+     "miner": 0,
+     "mason": 0,
+     "smith": 0,
+     "weaponsmith": 0,
+     "armorsmith": 0,
+     "tailor": 0,
+     "forager": 0,
+     "cook": 0,
+     "warrior": 0,
+     "merchant": 0
+    },
+    "foodEquiv": 0,
+    "land": {
+     "fertility": 0.462,
+     "arable": 1,
+     "wood": 0.45,
+     "stone": 0.25,
+     "ore": 0.1,
+     "water": 0.62,
+     "game": 0.021,
+     "obsidian": 0,
+     "jade": 0,
+     "oreMix": {},
+     "oreP": 0,
+     "oreDist": 0,
+     "tin": 0,
+     "coastal": false,
+     "size": 138,
+     "baseSize": 138,
+     "_fishBase": 5.86,
+     "fishSustain": 5.86
+    },
+    "rank": [
+     [
+      "farmer",
+      0.6930000000000001
+     ],
+     [
+      "fisher",
+      0.744
+     ],
+     [
+      "forager",
+      0.09683333333333333
+     ]
+    ],
+    "kind": "famine_food_per_day"
+   },
+   "standing": {
+    "cells": 56,
+    "futureFoodPerDay": 11.559960648296666,
+    "ripe": 0,
+    "unresolvedReady": 0
+   },
+   "counterfactual": {
+    "status": "defined",
+    "baseFarm": 0.6930000000000001,
+    "bonus": 11.559960648296666,
+    "topJob": "fisher",
+    "top": 0.744,
+    "flip": true,
+    "scoreUnit": "famine_food_per_day"
+   }
+  },
+  {
+   "day": 92,
+   "name": "농촌14",
+   "id": "n754",
+   "to": "fisher",
+   "counts": {
+    "farmer": 3,
+    "fisher": 20,
+    "hunter": 0,
+    "lumberjack": 0,
+    "miner": 0,
+    "mason": 1,
+    "smith": 0,
+    "weaponsmith": 0,
+    "armorsmith": 0,
+    "tailor": 0,
+    "forager": 0,
+    "cook": 0,
+    "warrior": 0,
+    "merchant": 0
+   },
+   "trace": {
+    "gates": [
+     8423
+    ],
+    "filters": [
+     {
+      "job": "farmer",
+      "score": 0.63,
+      "cap": 55,
+      "count": 4,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "fisher",
+      "score": 0.8555999999999999,
+      "cap": 24,
+      "count": 19,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "hunter",
+      "score": 0.013999999999999999,
+      "cap": 0,
+      "count": 0,
+      "included": false,
+      "why": "slot_full"
+     },
+     {
+      "job": "forager",
+      "score": 0.09520833333333334,
+      "cap": 41,
+      "count": 0,
+      "included": true,
+      "why": null
+     }
+    ],
+    "prices": {},
+    "costs": [
+     {
+      "id": "n754",
+      "job": "farmer",
+      "cost": 33.6
+     }
+    ],
+    "N": 24,
+    "cap": {
+     "farmer": 55,
+     "fisher": 24,
+     "hunter": 0,
+     "lumberjack": 19,
+     "miner": 4,
+     "forager": 41,
+     "mason": 1000000000,
+     "smith": 1000000000,
+     "weaponsmith": 0,
+     "armorsmith": 1000000000,
+     "tailor": 1000000000,
+     "cook": 1000000000,
+     "warrior": 1000000000,
+     "merchant": 0
+    },
+    "counts": {
+     "farmer": 4,
+     "fisher": 19,
+     "hunter": 0,
+     "lumberjack": 0,
+     "miner": 0,
+     "mason": 1,
+     "smith": 0,
+     "weaponsmith": 0,
+     "armorsmith": 0,
+     "tailor": 0,
+     "forager": 0,
+     "cook": 0,
+     "warrior": 0,
+     "merchant": 0
+    },
+    "foodEquiv": 0,
+    "land": {
+     "fertility": 0.42,
+     "arable": 1,
+     "wood": 0.47250000000000003,
+     "stone": 0.25,
+     "ore": 0.1,
+     "water": 0.713,
+     "game": 0.02,
+     "obsidian": 0,
+     "jade": 0,
+     "oreMix": {},
+     "oreP": 0,
+     "oreDist": 0,
+     "tin": 0,
+     "coastal": false,
+     "size": 138,
+     "baseSize": 138,
+     "_fishBase": 5.86,
+     "fishSustain": 5.86
+    },
+    "rank": [
+     [
+      "farmer",
+      0.63
+     ],
+     [
+      "fisher",
+      0.8555999999999999
+     ],
+     [
+      "forager",
+      0.09520833333333334
+     ]
+    ],
+    "kind": "famine_food_per_day"
+   },
+   "standing": {
+    "cells": 58,
+    "futureFoodPerDay": 11.86220196861283,
+    "ripe": 0,
+    "unresolvedReady": 0
+   },
+   "counterfactual": {
+    "status": "defined",
+    "baseFarm": 0.63,
+    "bonus": 11.86220196861283,
+    "topJob": "fisher",
+    "top": 0.8555999999999999,
+    "flip": true,
+    "scoreUnit": "famine_food_per_day"
+   }
+  },
+  {
+   "day": 93,
+   "name": "농촌14",
+   "id": "n755",
+   "to": "fisher",
+   "counts": {
+    "farmer": 2,
+    "fisher": 21,
+    "hunter": 0,
+    "lumberjack": 0,
+    "miner": 0,
+    "mason": 1,
+    "smith": 0,
+    "weaponsmith": 0,
+    "armorsmith": 0,
+    "tailor": 0,
+    "forager": 0,
+    "cook": 0,
+    "warrior": 0,
+    "merchant": 0
+   },
+   "trace": {
+    "gates": [
+     8423
+    ],
+    "filters": [
+     {
+      "job": "farmer",
+      "score": 0.63,
+      "cap": 55,
+      "count": 3,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "fisher",
+      "score": 0.8555999999999999,
+      "cap": 24,
+      "count": 20,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "hunter",
+      "score": 0.013999999999999999,
+      "cap": 0,
+      "count": 0,
+      "included": false,
+      "why": "slot_full"
+     },
+     {
+      "job": "forager",
+      "score": 0.09520833333333334,
+      "cap": 41,
+      "count": 0,
+      "included": true,
+      "why": null
+     }
+    ],
+    "prices": {},
+    "costs": [
+     {
+      "id": "n755",
+      "job": "farmer",
+      "cost": 33.6
+     }
+    ],
+    "N": 24,
+    "cap": {
+     "farmer": 55,
+     "fisher": 24,
+     "hunter": 0,
+     "lumberjack": 19,
+     "miner": 4,
+     "forager": 41,
+     "mason": 1000000000,
+     "smith": 1000000000,
+     "weaponsmith": 0,
+     "armorsmith": 1000000000,
+     "tailor": 1000000000,
+     "cook": 1000000000,
+     "warrior": 1000000000,
+     "merchant": 0
+    },
+    "counts": {
+     "farmer": 3,
+     "fisher": 20,
+     "hunter": 0,
+     "lumberjack": 0,
+     "miner": 0,
+     "mason": 1,
+     "smith": 0,
+     "weaponsmith": 0,
+     "armorsmith": 0,
+     "tailor": 0,
+     "forager": 0,
+     "cook": 0,
+     "warrior": 0,
+     "merchant": 0
+    },
+    "foodEquiv": 0,
+    "land": {
+     "fertility": 0.42,
+     "arable": 1,
+     "wood": 0.47250000000000003,
+     "stone": 0.25,
+     "ore": 0.1,
+     "water": 0.713,
+     "game": 0.02,
+     "obsidian": 0,
+     "jade": 0,
+     "oreMix": {},
+     "oreP": 0,
+     "oreDist": 0,
+     "tin": 0,
+     "coastal": false,
+     "size": 138,
+     "baseSize": 138,
+     "_fishBase": 5.86,
+     "fishSustain": 5.86
+    },
+    "rank": [
+     [
+      "farmer",
+      0.63
+     ],
+     [
+      "fisher",
+      0.8555999999999999
+     ],
+     [
+      "forager",
+      0.09520833333333334
+     ]
+    ],
+    "kind": "famine_food_per_day"
+   },
+   "standing": {
+    "cells": 59,
+    "futureFoodPerDay": 12.062742755313456,
+    "ripe": 0,
+    "unresolvedReady": 0
+   },
+   "counterfactual": {
+    "status": "defined",
+    "baseFarm": 0.63,
+    "bonus": 12.062742755313456,
+    "topJob": "fisher",
+    "top": 0.8555999999999999,
+    "flip": true,
+    "scoreUnit": "famine_food_per_day"
+   }
+  },
+  {
+   "day": 94,
+   "name": "농촌14",
+   "id": "n756",
+   "to": "fisher",
+   "counts": {
+    "farmer": 1,
+    "fisher": 21,
+    "hunter": 0,
+    "lumberjack": 0,
+    "miner": 0,
+    "mason": 1,
+    "smith": 0,
+    "weaponsmith": 0,
+    "armorsmith": 0,
+    "tailor": 0,
+    "forager": 0,
+    "cook": 0,
+    "warrior": 0,
+    "merchant": 0
+   },
+   "trace": {
+    "gates": [
+     8423
+    ],
+    "filters": [
+     {
+      "job": "farmer",
+      "score": 0.63,
+      "cap": 55,
+      "count": 2,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "fisher",
+      "score": 0.8555999999999999,
+      "cap": 24,
+      "count": 20,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "hunter",
+      "score": 0.013999999999999999,
+      "cap": 0,
+      "count": 0,
+      "included": false,
+      "why": "slot_full"
+     },
+     {
+      "job": "forager",
+      "score": 0.09520833333333334,
+      "cap": 41,
+      "count": 0,
+      "included": true,
+      "why": null
+     }
+    ],
+    "prices": {},
+    "costs": [
+     {
+      "id": "n756",
+      "job": "farmer",
+      "cost": 33.6
+     }
+    ],
+    "N": 23,
+    "cap": {
+     "farmer": 55,
+     "fisher": 24,
+     "hunter": 0,
+     "lumberjack": 19,
+     "miner": 4,
+     "forager": 41,
+     "mason": 1000000000,
+     "smith": 1000000000,
+     "weaponsmith": 0,
+     "armorsmith": 1000000000,
+     "tailor": 1000000000,
+     "cook": 1000000000,
+     "warrior": 1000000000,
+     "merchant": 0
+    },
+    "counts": {
+     "farmer": 2,
+     "fisher": 20,
+     "hunter": 0,
+     "lumberjack": 0,
+     "miner": 0,
+     "mason": 1,
+     "smith": 0,
+     "weaponsmith": 0,
+     "armorsmith": 0,
+     "tailor": 0,
+     "forager": 0,
+     "cook": 0,
+     "warrior": 0,
+     "merchant": 0
+    },
+    "foodEquiv": 0,
+    "land": {
+     "fertility": 0.42,
+     "arable": 1,
+     "wood": 0.47250000000000003,
+     "stone": 0.25,
+     "ore": 0.1,
+     "water": 0.713,
+     "game": 0.02,
+     "obsidian": 0,
+     "jade": 0,
+     "oreMix": {},
+     "oreP": 0,
+     "oreDist": 0,
+     "tin": 0,
+     "coastal": false,
+     "size": 138,
+     "baseSize": 138,
+     "_fishBase": 5.86,
+     "fishSustain": 5.86
+    },
+    "rank": [
+     [
+      "farmer",
+      0.63
+     ],
+     [
+      "fisher",
+      0.8555999999999999
+     ],
+     [
+      "forager",
+      0.09520833333333334
+     ]
+    ],
+    "kind": "famine_food_per_day"
+   },
+   "standing": {
+    "cells": 59,
+    "futureFoodPerDay": 11.949076268292044,
+    "ripe": 0,
+    "unresolvedReady": 0
+   },
+   "counterfactual": {
+    "status": "defined",
+    "baseFarm": 0.63,
+    "bonus": 11.949076268292044,
+    "topJob": "fisher",
+    "top": 0.8555999999999999,
+    "flip": true,
+    "scoreUnit": "famine_food_per_day"
+   }
+  },
+  {
+   "day": 172,
+   "name": "농촌14",
+   "id": "nv54.5",
+   "to": "fisher",
+   "counts": {
+    "farmer": 1,
+    "fisher": 16,
+    "hunter": 0,
+    "lumberjack": 0,
+    "miner": 0,
+    "mason": 1,
+    "smith": 0,
+    "weaponsmith": 0,
+    "armorsmith": 0,
+    "tailor": 0,
+    "forager": 5,
+    "cook": 0,
+    "warrior": 0,
+    "merchant": 0
+   },
+   "trace": {
+    "gates": [
+     8423
+    ],
+    "filters": [
+     {
+      "job": "farmer",
+      "score": 0.63,
+      "cap": 55,
+      "count": 2,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "fisher",
+      "score": 0.8555999999999999,
+      "cap": 24,
+      "count": 15,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "hunter",
+      "score": 0.013999999999999999,
+      "cap": 0,
+      "count": 0,
+      "included": false,
+      "why": "slot_full"
+     },
+     {
+      "job": "forager",
+      "score": 0.09520833333333334,
+      "cap": 41,
+      "count": 5,
+      "included": true,
+      "why": null
+     }
+    ],
+    "prices": {},
+    "costs": [
+     {
+      "id": "nv54.5",
+      "job": "farmer",
+      "cost": 35.28
+     },
+     {
+      "id": "nv98.19",
+      "job": "farmer",
+      "cost": 35.28
+     }
+    ],
+    "N": 23,
+    "cap": {
+     "farmer": 55,
+     "fisher": 24,
+     "hunter": 0,
+     "lumberjack": 19,
+     "miner": 4,
+     "forager": 41,
+     "mason": 1000000000,
+     "smith": 1000000000,
+     "weaponsmith": 0,
+     "armorsmith": 1000000000,
+     "tailor": 1000000000,
+     "cook": 1000000000,
+     "warrior": 1000000000,
+     "merchant": 0
+    },
+    "counts": {
+     "farmer": 2,
+     "fisher": 15,
+     "hunter": 0,
+     "lumberjack": 0,
+     "miner": 0,
+     "mason": 1,
+     "smith": 0,
+     "weaponsmith": 0,
+     "armorsmith": 0,
+     "tailor": 0,
+     "forager": 5,
+     "cook": 0,
+     "warrior": 0,
+     "merchant": 0
+    },
+    "foodEquiv": 142.478268908086,
+    "land": {
+     "fertility": 0.42,
+     "arable": 1,
+     "wood": 0.47250000000000003,
+     "stone": 0.25,
+     "ore": 0.1,
+     "water": 0.713,
+     "game": 0.02,
+     "obsidian": 0,
+     "jade": 0,
+     "oreMix": {},
+     "oreP": 0,
+     "oreDist": 0,
+     "tin": 0,
+     "coastal": false,
+     "size": 138,
+     "baseSize": 138,
+     "_fishBase": 5.86,
+     "fishSustain": 5.86
+    },
+    "rank": [
+     [
+      "farmer",
+      0.63
+     ],
+     [
+      "fisher",
+      0.8555999999999999
+     ],
+     [
+      "forager",
+      0.09520833333333334
+     ]
+    ],
+    "kind": "famine_food_per_day"
+   },
+   "standing": {
+    "cells": 59,
+    "futureFoodPerDay": 9.936804895592235,
+    "ripe": 0,
+    "unresolvedReady": 0
+   },
+   "counterfactual": {
+    "status": "defined",
+    "baseFarm": 0.63,
+    "bonus": 9.936804895592235,
+    "topJob": "fisher",
+    "top": 0.8555999999999999,
+    "flip": true,
+    "scoreUnit": "famine_food_per_day"
+   }
+  },
+  {
+   "day": 172,
+   "name": "농촌14",
+   "id": "nv98.19",
+   "to": "fisher",
+   "counts": {
+    "farmer": 0,
+    "fisher": 17,
+    "hunter": 0,
+    "lumberjack": 0,
+    "miner": 0,
+    "mason": 1,
+    "smith": 0,
+    "weaponsmith": 0,
+    "armorsmith": 0,
+    "tailor": 0,
+    "forager": 5,
+    "cook": 0,
+    "warrior": 0,
+    "merchant": 0
+   },
+   "trace": {
+    "gates": [
+     8423
+    ],
+    "filters": [
+     {
+      "job": "farmer",
+      "score": 0.63,
+      "cap": 55,
+      "count": 1,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "fisher",
+      "score": 0.8555999999999999,
+      "cap": 24,
+      "count": 16,
+      "included": true,
+      "why": null
+     },
+     {
+      "job": "hunter",
+      "score": 0.013999999999999999,
+      "cap": 0,
+      "count": 0,
+      "included": false,
+      "why": "slot_full"
+     },
+     {
+      "job": "forager",
+      "score": 0.09520833333333334,
+      "cap": 41,
+      "count": 5,
+      "included": true,
+      "why": null
+     }
+    ],
+    "prices": {},
+    "costs": [
+     {
+      "id": "nv98.19",
+      "job": "farmer",
+      "cost": 35.28
+     }
+    ],
+    "N": 23,
+    "cap": {
+     "farmer": 55,
+     "fisher": 24,
+     "hunter": 0,
+     "lumberjack": 19,
+     "miner": 4,
+     "forager": 41,
+     "mason": 1000000000,
+     "smith": 1000000000,
+     "weaponsmith": 0,
+     "armorsmith": 1000000000,
+     "tailor": 1000000000,
+     "cook": 1000000000,
+     "warrior": 1000000000,
+     "merchant": 0
+    },
+    "counts": {
+     "farmer": 1,
+     "fisher": 16,
+     "hunter": 0,
+     "lumberjack": 0,
+     "miner": 0,
+     "mason": 1,
+     "smith": 0,
+     "weaponsmith": 0,
+     "armorsmith": 0,
+     "tailor": 0,
+     "forager": 5,
+     "cook": 0,
+     "warrior": 0,
+     "merchant": 0
+    },
+    "foodEquiv": 142.478268908086,
+    "land": {
+     "fertility": 0.42,
+     "arable": 1,
+     "wood": 0.47250000000000003,
+     "stone": 0.25,
+     "ore": 0.1,
+     "water": 0.713,
+     "game": 0.02,
+     "obsidian": 0,
+     "jade": 0,
+     "oreMix": {},
+     "oreP": 0,
+     "oreDist": 0,
+     "tin": 0,
+     "coastal": false,
+     "size": 138,
+     "baseSize": 138,
+     "_fishBase": 5.86,
+     "fishSustain": 5.86
+    },
+    "rank": [
+     [
+      "farmer",
+      0.63
+     ],
+     [
+      "fisher",
+      0.8555999999999999
+     ],
+     [
+      "forager",
+      0.09520833333333334
+     ]
+    ],
+    "kind": "famine_food_per_day"
+   },
+   "standing": {
+    "cells": 59,
+    "futureFoodPerDay": 9.936804895592235,
+    "ripe": 0,
+    "unresolvedReady": 0
+   },
+   "counterfactual": {
+    "status": "defined",
+    "baseFarm": 0.63,
+    "bonus": 9.936804895592235,
+    "topJob": "fisher",
+    "top": 0.8555999999999999,
+    "flip": true,
+    "scoreUnit": "famine_food_per_day"
+   }
+  }
+ ],
+ "end": {
+  "day": 200,
+  "name": "농촌14",
+  "id": 43,
+  "bodyFarmers": 12,
+  "econFarmers": 12,
+  "cells": 51,
+  "ripe": 0,
+  "crops": [
+   [
+    "418,592",
+    "soybean",
+    68,
+    1
+   ],
+   [
+    "431,561",
+    "soybean",
+    68,
+    1
+   ],
+   [
+    "432,561",
+    "soybean",
+    69,
+    1
+   ],
+   [
+    "422,565",
+    "soybean",
+    69,
+    1
+   ],
+   [
+    "433,560",
+    "soybean",
+    70,
+    1
+   ],
+   [
+    "422,567",
+    "soybean",
+    70,
+    1
+   ],
+   [
+    "423,564",
+    "soybean",
+    71,
+    1
+   ],
+   [
+    "419,592",
+    "soybean",
+    71,
+    0.7999999999999998
+   ],
+   [
+    "417,594",
+    "soybean",
+    72,
+    1
+   ],
+   [
+    "433,559",
+    "soybean",
+    72,
+    1
+   ],
+   [
+    "434,559",
+    "soybean",
+    73,
+    1
+   ],
+   [
+    "424,563",
+    "soybean",
+    73,
+    1
+   ],
+   [
+    "416,595",
+    "soybean",
+    74,
+    1
+   ],
+   [
+    "434,558",
+    "soybean",
+    74,
+    1
+   ],
+   [
+    "435,558",
+    "soybean",
+    75,
+    1
+   ],
+   [
+    "425,563",
+    "soybean",
+    75,
+    1
+   ],
+   [
+    "418,593",
+    "soybean",
+    76,
+    0.95
+   ],
+   [
+    "435,557",
+    "soybean",
+    76,
+    1
+   ],
+   [
+    "424,564",
+    "soybean",
+    77,
+    1
+   ],
+   [
+    "434,557",
+    "soybean",
+    77,
+    1
+   ],
+   [
+    "415,596",
+    "soybean",
+    78,
+    1
+   ],
+   [
+    "437,557",
+    "soybean",
+    78,
+    1
+   ],
+   [
+    "438,557",
+    "soybean",
+    79,
+    1
+   ],
+   [
+    "426,562",
+    "barnyard_millet",
+    79,
+    1
+   ],
+   [
+    "414,597",
+    "barnyard_millet",
+    80,
+    0.2999999999999999
+   ],
+   [
+    "439,557",
+    "barnyard_millet",
+    80,
+    1
+   ],
+   [
+    "431,566",
+    "soybean",
+    81,
+    1
+   ],
+   [
+    "419,593",
+    "barnyard_millet",
+    81,
+    0.2999999999999999
+   ],
+   [
+    "440,557",
+    "barnyard_millet",
+    82,
+    1
+   ],
+   [
+    "420,567",
+    "barnyard_millet",
+    82,
+    1
+   ],
+   [
+    "436,557",
+    "soybean",
+    83,
+    1
+   ],
+   [
+    "425,562",
+    "barnyard_millet",
+    83,
+    1
+   ],
+   [
+    "417,595",
+    "barnyard_millet",
+    84,
+    0.8999999999999999
+   ],
+   [
+    "441,557",
+    "barnyard_millet",
+    84,
+    1
+   ],
+   [
+    "438,556",
+    "soybean",
+    85,
+    1
+   ],
+   [
+    "426,559",
+    "barnyard_millet",
+    85,
+    1
+   ],
+   [
+    "418,594",
+    "barnyard_millet",
+    86,
+    0.25
+   ],
+   [
+    "442,557",
+    "barnyard_millet",
+    86,
+    1
+   ],
+   [
+    "437,556",
+    "soybean",
+    87,
+    1
+   ],
+   [
+    "426,557",
+    "barnyard_millet",
+    87,
+    1
+   ],
+   [
+    "416,596",
+    "barnyard_millet",
+    88,
+    1
+   ],
+   [
+    "439,556",
+    "barnyard_millet",
+    88,
+    1
+   ],
+   [
+    "426,555",
+    "soybean",
+    89,
+    1
+   ],
+   [
+    "425,564",
+    "barnyard_millet",
+    89,
+    1
+   ],
+   [
+    "415,597",
+    "barnyard_millet",
+    90,
+    0.25
+   ],
+   [
+    "440,556",
+    "barnyard_millet",
+    90,
+    1
+   ],
+   [
+    "432,560",
+    "soybean",
+    91,
+    1
+   ],
+   [
+    "426,556",
+    "barnyard_millet",
+    91,
+    1
+   ],
+   [
+    "412,598",
+    "soybean",
+    92,
+    1
+   ],
+   [
+    "443,557",
+    "soybean",
+    92,
+    1
+   ],
+   [
+    "430,565",
+    "soybean",
+    93,
+    1
+   ]
+  ],
+  "fd": 10
+ }
+}
