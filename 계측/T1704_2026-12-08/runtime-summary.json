@@ -1,0 +1,109 @@
+{
+  "before60": {
+    "command": [
+      "node",
+      "scripts/t1308-long-run.js",
+      "60",
+      "1020",
+      "--every",
+      "60",
+      "--dir",
+      "/workspace/scratch/t1704/before60",
+      "--tag",
+      "before"
+    ],
+    "node": "v22.23.4",
+    "elapsedSec": 427.087,
+    "actualChildren": [
+      {
+        "from": 0,
+        "to": 60,
+        "actualChildFlag": "unset",
+        "actualChildCap": "unset",
+        "dayMs": 250
+      }
+    ]
+  },
+  "off60": {
+    "command": [
+      "node",
+      "scripts/t1308-long-run.js",
+      "60",
+      "1020",
+      "--every",
+      "60",
+      "--dir",
+      "/workspace/scratch/t1704/off60",
+      "--tag",
+      "off"
+    ],
+    "node": "v22.23.4",
+    "elapsedSec": 450.582,
+    "actualChildren": [
+      {
+        "from": 0,
+        "to": 60,
+        "actualChildFlag": "0",
+        "actualChildCap": "unset",
+        "dayMs": 250
+      }
+    ]
+  },
+  "on60-warm": {
+    "command": [
+      "node",
+      "scripts/t1308-long-run.js",
+      "60",
+      "1020",
+      "--every",
+      "60",
+      "--dir",
+      "/workspace/scratch/t1704/on60-warm",
+      "--tag",
+      "warm"
+    ],
+    "node": "v22.23.4",
+    "elapsedSec": 460.204,
+    "actualChildren": [
+      {
+        "from": 0,
+        "to": 60,
+        "actualChildFlag": "1",
+        "actualChildCap": "unset",
+        "dayMs": 250
+      }
+    ]
+  },
+  "on60-cold": {
+    "command": [
+      "node",
+      "scripts/t1308-long-run.js",
+      "60",
+      "1020",
+      "--every",
+      "32",
+      "--dir",
+      "/workspace/scratch/t1704/on60-cold",
+      "--tag",
+      "cold"
+    ],
+    "node": "v22.23.4",
+    "elapsedSec": 504.883,
+    "actualChildren": [
+      {
+        "from": 0,
+        "to": 32,
+        "actualChildFlag": "1",
+        "actualChildCap": "unset",
+        "dayMs": 250
+      },
+      {
+        "from": 32,
+        "to": 60,
+        "actualChildFlag": "1",
+        "actualChildCap": "unset",
+        "dayMs": 250
+      }
+    ]
+  }
+}

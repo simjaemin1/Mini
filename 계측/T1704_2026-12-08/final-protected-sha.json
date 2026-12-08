@@ -1,0 +1,8 @@
+{
+  "server/villages.js": "e08edbefaa4c2669c9f2c013ecf094668e3e4f10b67faadb50a49f47110da022",
+  "server/zone-local-db.js": "da48e3b47f033015dc21e19106c8151db662d68bf4c29c83f8de5ab85a0a70ba",
+  "scripts/test-t1704-clear-once.js": "126a3098f3cc8efb34ea5c0607a19010a734824c484bcf1cb26f582fdcf83a01",
+  "scripts/test-econ-fieldyield.js": "e1e5cd5a3b2c5eb490b064ee782881c6be75902d1ff8540294dadd429e96602e",
+  "scripts/ci-class.json": "4f98f2a3c75560210e79506de7703600e2765a443b890ee3bfdf3923e5b7a0a8",
+  ".github/workflows/regress-unit.yml": "649077a4e05cac6944d63e1b8d501211cc0ea69bb353ade836f16a4a176d38c1"
+}

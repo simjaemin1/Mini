@@ -1,0 +1,12 @@
+{
+  "off": {
+    "fullRawSideJSONBytesSame": true,
+    "bytes": 1567218,
+    "sha256": "cd14a2877d8b0f1f66607ee85ed139a6e142f7830174e5d87154e8e31ccd1ea7"
+  },
+  "resume": {
+    "fullRawSideJSONBytesSame": true,
+    "bytes": 1567218,
+    "sha256": "1fa82e306e879cb75efdf72f139c7320837203d06ac0c2870c8ff76e72d38ae2"
+  }
+}

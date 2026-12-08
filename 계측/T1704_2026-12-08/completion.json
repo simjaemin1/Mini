@@ -1,0 +1,14 @@
+{
+  "card": "T1704",
+  "session": "GPT2",
+  "branch": "batch/resume-nocap-1204",
+  "sourceCIHead": "20d612957e9e782ad3c6d240732605f380daf255",
+  "sourceCIRun": 48024564606,
+  "ciJobsGreen": 15,
+  "protectedCodeDiffFromCI": [],
+  "activeSimulationProcesses": [],
+  "tokenCommandExecutions": 1,
+  "tokenSinceUTC": "2026-12-08T07:14",
+  "reportSHA256": "1c697448f86717e49da8c1ab7c3c03eb05ed9efa5fc45bce252c74f96c03c22d",
+  "originalSHA256": "ef5b86261fd895981ec23579745d856fb06ebfd4fcaf6174cbb8e6b16a8a1dd3"
+}

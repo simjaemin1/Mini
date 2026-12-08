@@ -1,0 +1,2389 @@
+{
+  "actualChildCap": "unset (Infinity)",
+  "dayMs": 250,
+  "offVersusOriginal": {
+    "allRawSideDifferences": [],
+    "economicDifferentDays": [],
+    "endRunHashSame": true,
+    "eightSame": true
+  },
+  "onRestartD32": {
+    "allRawSideDifferences": [],
+    "economicDifferentDays": [],
+    "endRunHashSame": true,
+    "eightSame": true
+  },
+  "onVersusOff": {
+    "allRawSideDifferences": [
+      {
+        "day": 11,
+        "field": "_claim",
+        "differentVillages": 2
+      },
+      {
+        "day": 11,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 12,
+        "field": "_claim",
+        "differentVillages": 2
+      },
+      {
+        "day": 12,
+        "field": "_clearCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 13,
+        "field": "_claim",
+        "differentVillages": 2
+      },
+      {
+        "day": 13,
+        "field": "_clearCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 14,
+        "field": "_claim",
+        "differentVillages": 3
+      },
+      {
+        "day": 14,
+        "field": "_clearCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 14,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 15,
+        "field": "_claim",
+        "differentVillages": 4
+      },
+      {
+        "day": 15,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 16,
+        "field": "_claim",
+        "differentVillages": 5
+      },
+      {
+        "day": 16,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 16,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 16,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 17,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 17,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 17,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 17,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 18,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 18,
+        "field": "_clearCrew",
+        "differentVillages": 4
+      },
+      {
+        "day": 19,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 19,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 19,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 19,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 20,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 20,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 20,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 21,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 21,
+        "field": "_clearCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 21,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 22,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 22,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 22,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 23,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 23,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 23,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 23,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 23,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 23,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 23,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 23,
+        "field": "_mCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 24,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 24,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_mCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 24,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 25,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 25,
+        "field": "_clearCrew",
+        "differentVillages": 4
+      },
+      {
+        "day": 25,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 25,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 25,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 25,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 25,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 25,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 26,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 26,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 26,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 26,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 26,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 26,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 27,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 27,
+        "field": "_clearCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 27,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 27,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 27,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 27,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 27,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 27,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 28,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 28,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 28,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 28,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 28,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 28,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 28,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 29,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 29,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 29,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 29,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 29,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 29,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 29,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 30,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 30,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 30,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 31,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 31,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 31,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 31,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 31,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 31,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 31,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 32,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 32,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 32,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 32,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 32,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 32,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 32,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 32,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 33,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 33,
+        "field": "_crop",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_drySet",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_farmSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 33,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 34,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 34,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_dCl",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 34,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 34,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 34,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 35,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 35,
+        "field": "_clearCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 35,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 35,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 35,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 35,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 35,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 35,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 35,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 35,
+        "field": "_t427R",
+        "differentVillages": 1
+      },
+      {
+        "day": 36,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 36,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 36,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 36,
+        "field": "_dCl",
+        "differentVillages": 2
+      },
+      {
+        "day": 36,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 36,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 36,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 36,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 36,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 36,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 36,
+        "field": "_t427R",
+        "differentVillages": 2
+      },
+      {
+        "day": 37,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 37,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 37,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 37,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 37,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 37,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 37,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 37,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 37,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 37,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 37,
+        "field": "_t427R",
+        "differentVillages": 2
+      },
+      {
+        "day": 38,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 38,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 38,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 38,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 38,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 38,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 38,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 38,
+        "field": "_farmArr",
+        "differentVillages": 3
+      },
+      {
+        "day": 38,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 38,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 38,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 38,
+        "field": "_t427R",
+        "differentVillages": 2
+      },
+      {
+        "day": 39,
+        "field": "_buildCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 39,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 39,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 39,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 39,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 39,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 39,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 39,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 39,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 39,
+        "field": "_jobSites",
+        "differentVillages": 1
+      },
+      {
+        "day": 39,
+        "field": "_t325Trees",
+        "differentVillages": 1
+      },
+      {
+        "day": 39,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 40,
+        "field": "_claim",
+        "differentVillages": 6
+      },
+      {
+        "day": 40,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 40,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 40,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 40,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 40,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 40,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 40,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 40,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 41,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 41,
+        "field": "_claim",
+        "differentVillages": 7
+      },
+      {
+        "day": 41,
+        "field": "_clearCrew",
+        "differentVillages": 4
+      },
+      {
+        "day": 41,
+        "field": "_crop",
+        "differentVillages": 2
+      },
+      {
+        "day": 41,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 41,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 41,
+        "field": "_drySet",
+        "differentVillages": 2
+      },
+      {
+        "day": 41,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 41,
+        "field": "_farmSet",
+        "differentVillages": 2
+      },
+      {
+        "day": 41,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 41,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 41,
+        "field": "_potSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 41,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 42,
+        "field": "_claim",
+        "differentVillages": 7
+      },
+      {
+        "day": 42,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 42,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 42,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 42,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 42,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 42,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 42,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 42,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 42,
+        "field": "_frontDay",
+        "differentVillages": 1
+      },
+      {
+        "day": 42,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 42,
+        "field": "_mCl",
+        "differentVillages": 2
+      },
+      {
+        "day": 42,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 42,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 43,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 43,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 43,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 43,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 43,
+        "field": "_dCl",
+        "differentVillages": 2
+      },
+      {
+        "day": 43,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 43,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 43,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 43,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 43,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 43,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 43,
+        "field": "_potSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 43,
+        "field": "_t427R",
+        "differentVillages": 4
+      },
+      {
+        "day": 44,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 44,
+        "field": "_clearCrew",
+        "differentVillages": 6
+      },
+      {
+        "day": 44,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 44,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 44,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 44,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 44,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 44,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 44,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 44,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 45,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 45,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 45,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 45,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 45,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 45,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 45,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 45,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 45,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 45,
+        "field": "_potSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 45,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 46,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 46,
+        "field": "_clearCrew",
+        "differentVillages": 3
+      },
+      {
+        "day": 46,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 46,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 46,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 46,
+        "field": "_farmArr",
+        "differentVillages": 3
+      },
+      {
+        "day": 46,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 46,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 46,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 47,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 47,
+        "field": "_clearCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 47,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 47,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 47,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 47,
+        "field": "_farmArr",
+        "differentVillages": 5
+      },
+      {
+        "day": 47,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 47,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 47,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 47,
+        "field": "_t427R",
+        "differentVillages": 4
+      },
+      {
+        "day": 48,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 48,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 48,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 48,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 48,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 48,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 48,
+        "field": "_farmArr",
+        "differentVillages": 4
+      },
+      {
+        "day": 48,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 48,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 48,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 48,
+        "field": "_mTk",
+        "differentVillages": 3
+      },
+      {
+        "day": 48,
+        "field": "_potSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 48,
+        "field": "_t325Trees",
+        "differentVillages": 1
+      },
+      {
+        "day": 48,
+        "field": "_t427R",
+        "differentVillages": 4
+      },
+      {
+        "day": 49,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 49,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 49,
+        "field": "_clearCrew",
+        "differentVillages": 4
+      },
+      {
+        "day": 49,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 49,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 49,
+        "field": "_dTk",
+        "differentVillages": 3
+      },
+      {
+        "day": 49,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 49,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 49,
+        "field": "_farmArr",
+        "differentVillages": 5
+      },
+      {
+        "day": 49,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 49,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 49,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 50,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 50,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 50,
+        "field": "_clearCrew",
+        "differentVillages": 6
+      },
+      {
+        "day": 50,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 50,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 50,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 50,
+        "field": "_farmArr",
+        "differentVillages": 4
+      },
+      {
+        "day": 50,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 50,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 50,
+        "field": "_t325Trees",
+        "differentVillages": 1
+      },
+      {
+        "day": 50,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 51,
+        "field": "_buildCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 51,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 51,
+        "field": "_clearCrew",
+        "differentVillages": 9
+      },
+      {
+        "day": 51,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 51,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 51,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 51,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 51,
+        "field": "_farmArr",
+        "differentVillages": 3
+      },
+      {
+        "day": 51,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 51,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 51,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 51,
+        "field": "_t719N",
+        "differentVillages": 1
+      },
+      {
+        "day": 52,
+        "field": "_buildCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 52,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 52,
+        "field": "_clearCrew",
+        "differentVillages": 7
+      },
+      {
+        "day": 52,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 52,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 52,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 52,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 52,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 52,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 52,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 52,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 52,
+        "field": "_t719N",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_buildCrew",
+        "differentVillages": 2
+      },
+      {
+        "day": 53,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 53,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 53,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 53,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 53,
+        "field": "_farmArr",
+        "differentVillages": 3
+      },
+      {
+        "day": 53,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 53,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 53,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 53,
+        "field": "_t719N",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 54,
+        "field": "_clearCrew",
+        "differentVillages": 6
+      },
+      {
+        "day": 54,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 54,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 54,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 54,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 54,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 54,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 54,
+        "field": "_t719N",
+        "differentVillages": 1
+      },
+      {
+        "day": 55,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 55,
+        "field": "_clearCrew",
+        "differentVillages": 6
+      },
+      {
+        "day": 55,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 55,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 55,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 55,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 55,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 55,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 55,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 55,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 55,
+        "field": "_mTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 55,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 56,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 56,
+        "field": "_clearCrew",
+        "differentVillages": 4
+      },
+      {
+        "day": 56,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 56,
+        "field": "_dTk",
+        "differentVillages": 1
+      },
+      {
+        "day": 56,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 56,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 56,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 56,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 56,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 56,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 56,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 56,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 57,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 57,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 57,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 57,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 57,
+        "field": "_dCl",
+        "differentVillages": 2
+      },
+      {
+        "day": 57,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 57,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 57,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 57,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 57,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 57,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 57,
+        "field": "_frontier",
+        "differentVillages": 2
+      },
+      {
+        "day": 57,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 57,
+        "field": "_t427R",
+        "differentVillages": 3
+      },
+      {
+        "day": 58,
+        "field": "_buildCrew",
+        "differentVillages": 1
+      },
+      {
+        "day": 58,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 58,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 58,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 58,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 58,
+        "field": "_dryN",
+        "differentVillages": 1
+      },
+      {
+        "day": 58,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 58,
+        "field": "_farmArr",
+        "differentVillages": 2
+      },
+      {
+        "day": 58,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 58,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 58,
+        "field": "_frontier",
+        "differentVillages": 1
+      },
+      {
+        "day": 58,
+        "field": "_jobSites",
+        "differentVillages": 1
+      },
+      {
+        "day": 58,
+        "field": "_mTk",
+        "differentVillages": 3
+      },
+      {
+        "day": 58,
+        "field": "_t325Trees",
+        "differentVillages": 1
+      },
+      {
+        "day": 58,
+        "field": "_t427R",
+        "differentVillages": 2
+      },
+      {
+        "day": 59,
+        "field": "_claim",
+        "differentVillages": 9
+      },
+      {
+        "day": 59,
+        "field": "_clearCrew",
+        "differentVillages": 6
+      },
+      {
+        "day": 59,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 59,
+        "field": "_dCl",
+        "differentVillages": 2
+      },
+      {
+        "day": 59,
+        "field": "_dTk",
+        "differentVillages": 3
+      },
+      {
+        "day": 59,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 59,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 59,
+        "field": "_farmArr",
+        "differentVillages": 1
+      },
+      {
+        "day": 59,
+        "field": "_farmN",
+        "differentVillages": 2
+      },
+      {
+        "day": 59,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 59,
+        "field": "_mTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 59,
+        "field": "_potSet",
+        "differentVillages": 1
+      },
+      {
+        "day": 59,
+        "field": "_t325Trees",
+        "differentVillages": 1
+      },
+      {
+        "day": 59,
+        "field": "_t427R",
+        "differentVillages": 2
+      },
+      {
+        "day": 60,
+        "field": "_claim",
+        "differentVillages": 8
+      },
+      {
+        "day": 60,
+        "field": "_clearCrew",
+        "differentVillages": 5
+      },
+      {
+        "day": 60,
+        "field": "_crop",
+        "differentVillages": 3
+      },
+      {
+        "day": 60,
+        "field": "_dCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 60,
+        "field": "_dTk",
+        "differentVillages": 2
+      },
+      {
+        "day": 60,
+        "field": "_dryN",
+        "differentVillages": 2
+      },
+      {
+        "day": 60,
+        "field": "_drySet",
+        "differentVillages": 3
+      },
+      {
+        "day": 60,
+        "field": "_farmArr",
+        "differentVillages": 3
+      },
+      {
+        "day": 60,
+        "field": "_farmN",
+        "differentVillages": 1
+      },
+      {
+        "day": 60,
+        "field": "_farmSet",
+        "differentVillages": 3
+      },
+      {
+        "day": 60,
+        "field": "_mCl",
+        "differentVillages": 1
+      },
+      {
+        "day": 60,
+        "field": "_mTk",
+        "differentVillages": 3
+      },
+      {
+        "day": 60,
+        "field": "_t427R",
+        "differentVillages": 2
+      }
+    ],
+    "economicDifferentDays": [],
+    "endRunHashSame": true,
+    "eightSame": true
+  },
+  "arms": {
+    "before": {
+      "cells": 3060,
+      "countErrors": [],
+      "totals": {
+        "walkMin": 708478.2703125,
+        "workMin": 108287.735625,
+        "staleWalkMin": 598462.5389062499,
+        "staleWorkMin": 86015.79,
+        "completedDuplicateWalkMin": 386687.0559375,
+        "completedDuplicateWorkMin": 86015.79,
+        "completionCalls": 8141,
+        "duplicateCompletionCalls": 14,
+        "bodyDuplicateCompletionCalls": 14,
+        "staleTasksCancelled": 0
+      },
+      "duplicateCoordinatesAtEnd": 14,
+      "maxMoreThanTwo": 0,
+      "maxDuplicateCoordinates": 14,
+      "cancelled": 0,
+      "finalEight": {
+        "pop": 1757,
+        "dead": 0,
+        "ever": 51,
+        "weapQ": 57,
+        "expand": 0,
+        "board": 385,
+        "toolQ": 2364.4,
+        "preserve": 0,
+        "grain": 7322.6
+      }
+    },
+    "off": {
+      "cells": 3060,
+      "countErrors": [],
+      "totals": {
+        "walkMin": 708478.2703125,
+        "workMin": 108287.735625,
+        "staleWalkMin": 598462.5389062499,
+        "staleWorkMin": 86015.79,
+        "completedDuplicateWalkMin": 386687.0559375,
+        "completedDuplicateWorkMin": 86015.79,
+        "completionCalls": 8141,
+        "duplicateCompletionCalls": 14,
+        "bodyDuplicateCompletionCalls": 14,
+        "staleTasksCancelled": 0
+      },
+      "duplicateCoordinatesAtEnd": 14,
+      "maxMoreThanTwo": 0,
+      "maxDuplicateCoordinates": 14,
+      "cancelled": 0,
+      "finalEight": {
+        "pop": 1757,
+        "dead": 0,
+        "ever": 51,
+        "weapQ": 57,
+        "expand": 0,
+        "board": 385,
+        "toolQ": 2364.4,
+        "preserve": 0,
+        "grain": 7322.6
+      }
+    },
+    "warm": {
+      "cells": 3060,
+      "countErrors": [],
+      "totals": {
+        "walkMin": 374783.085,
+        "workMin": 48383.88187499999,
+        "staleWalkMin": 0,
+        "staleWorkMin": 0,
+        "completedDuplicateWalkMin": 0,
+        "completedDuplicateWorkMin": 0,
+        "completionCalls": 8129,
+        "duplicateCompletionCalls": 0,
+        "bodyDuplicateCompletionCalls": 0,
+        "staleTasksCancelled": 112
+      },
+      "duplicateCoordinatesAtEnd": 0,
+      "maxMoreThanTwo": 0,
+      "maxDuplicateCoordinates": 0,
+      "cancelled": 112,
+      "finalEight": {
+        "pop": 1757,
+        "dead": 0,
+        "ever": 51,
+        "weapQ": 57,
+        "expand": 0,
+        "board": 385,
+        "toolQ": 2364.4,
+        "preserve": 0,
+        "grain": 7322.6
+      }
+    },
+    "cold": {
+      "cells": 3060,
+      "countErrors": [],
+      "totals": {
+        "walkMin": 374783.08499999996,
+        "workMin": 48383.881875,
+        "staleWalkMin": 0,
+        "staleWorkMin": 0,
+        "completedDuplicateWalkMin": 0,
+        "completedDuplicateWorkMin": 0,
+        "completionCalls": 8129,
+        "duplicateCompletionCalls": 0,
+        "bodyDuplicateCompletionCalls": 0,
+        "staleTasksCancelled": 112
+      },
+      "duplicateCoordinatesAtEnd": 0,
+      "maxMoreThanTwo": 0,
+      "maxDuplicateCoordinates": 0,
+      "cancelled": 112,
+      "finalEight": {
+        "pop": 1757,
+        "dead": 0,
+        "ever": 51,
+        "weapQ": 57,
+        "expand": 0,
+        "board": 385,
+        "toolQ": 2364.4,
+        "preserve": 0,
+        "grain": 7322.6
+      }
+    }
+  }
+}
