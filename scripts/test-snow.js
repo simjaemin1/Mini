@@ -3,7 +3,7 @@
 // === scripts/test-snow.js — 적설 정본 하네스 [T487 2026-09-28] ==========================
 //
 // ★대상: `server/snow.js`(적설 = 세계 상태) + `zone.js` 스냅 접점(`T487_SNOW` 손잡이 하나) +
-//   클라 네 자리(지면·수관·배지·눈발)가 **그 한 칸**만 읽는지.
+//   클라 세 자리(지면·배지·눈발)가 **그 한 칸**만 읽는지 · 수관은 [T1629] 잎 철 끔(`T1629_LEAF_SEASON=0`)일 때만 그 칸을 본다(켬 기본 = 달력).
 //   `test-weather` 옆에 선다(그건 하늘을 재고, 이건 땅에 남는 것을 잰다).
 //
 // ★★이 하네스는 **판정보다 표**가 본체다(카드 ① "헤드리스 자: 한 해 365일 snow 곡선 3시드 · 표").
@@ -212,7 +212,9 @@ const CURVE = [];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ⑦ 클라 접점 — 네 자리가 **그 한 칸**(`myWeather.snow`)만 본다 · 끔(칸 없음)이면 넷 다 종전 길
+// ⑦ 클라 접점 — 세 자리(지면 · 배지 · 눈발)가 **그 한 칸**(`myWeather.snow`)만 본다 · 끔(칸 없음)이면 셋 다 종전 길
+//    ★[T1629 2026-12-04 · ★재민 판정 114] 수관(넷째 자리)은 적설에서 갈라졌다 — 잎 철 손잡이 `T1629_LEAF_SEASON`(켬 기본)이면 달력에서만 읽고
+//      적설 칸을 안 본다 · 끔(`=0`)이면 종전 그대로 이 칸을 본다(⑦f · ⑦f2 — 뜻이 바뀐 자리를 둘로 갈라 잰다 · 화소는 `e2e-leaf-season`).
 //    ★구조로 자른다(함수 본문 · 분기) — 글자 수로 안 자른다. 화소로는 `e2e-snow`(@pixel)가 잰다.
 // ─────────────────────────────────────────────────────────────────────────────
 {
@@ -225,15 +227,31 @@ const CURVE = [];
   ok(/road > 0/.test(sa), '⑦b 지면 제외 규칙 — 길(`road > 0`)은 안 칠한다', sa.replace(/\s+/g, ' ').slice(0, 90));
   const bake = fnBody(C, '_bakeGroundTile');
   const calls = bake.split('\n').filter((l) => /_gtSnowAlpha\(/.test(l));
-  ok(calls.length === 2 && calls.every((l) => /_gtDiamond\(g, sx, sy, ICE_COLOR, _gtSnowAlpha\(_st\), gm\)/.test(l)),
+  // ★[T1630] 글자만 바뀐 단언 — 땅도 다른 층과 **같은 함수**(`_snowCover(자리)`)를 읽게 칸 가운데 세계 px(`cxw · cyw`)를 넘긴다
+  //   (다음 자리: 불 곁 "덜 쌓임" · 존 이음매 보간이 자리를 읽는다). 뜻(두 자리 · `ICE_COLOR` · 값 = 적설)은 그대로 — 느슨하게 안 했다.
+  ok(calls.length === 2 && calls.every((l) => /_gtDiamond\(g, sx, sy, ICE_COLOR, _gtSnowAlpha\(_st, cxw, cyw\), gm\)/.test(l)),
     '⑦c 지면 굽기에서 적설은 **두 자리**(산터·땅)뿐이고 색은 세계 리터럴 `ICE_COLOR`(판 토큰 0 · T66)', `${calls.length}자리`);
   // 물·바위 갈래에는 없다 — `if (isWater) {…} else if (isRock) {…} else {…}` 의 앞 둘을 잘라 본다
   const wAt = bake.indexOf('if (isWater) {'), rAt = bake.indexOf('} else if (isRock) {'), eAt = bake.indexOf('} else {', rAt);
   ok(wAt > 0 && rAt > wAt && eAt > rAt && !/_gtSnowAlpha/.test(bake.slice(wAt, eAt)), '⑦d 물·바위 갈래엔 적설이 **없다**(제외 규칙 표 그대로)');
   const kf = L.split('\n').filter((l) => /_gtSnowNow\(\)/.test(l));
-  ok(kf.length === 1 && /_gtSnowNow\(\) > 0 \? 's' \+ _gtSnowNow\(\) : ''/.test(kf[0]), '⑦e 지문(`_kf`) — 적설이 0·끔이면 **빈 글자**(지문 그대로 ⇒ 다시 안 굽는다)');
+  // ★[T1630 ④] 글자만 바뀐 단언 — 적설은 지문(`_kf`)에서 빠지고 **존 값이 바뀐 존**(넓이 + 섞는 띠)에 걸친 타일만 프레임 머리가 버린다
+  //   (핸드오프 때 화면 전체를 다시 굽지 않게 · 값이 그대로면 다시 안 굽는다 — 뜻은 종전 그대로: 적설 0 · 끔이면 아무것도 안 버린다).
+  const zt = fnBody(T, '_t1630ZoneTick'), fr = fnBody(T, '_t1630Frame');
+  ok(kf.length === 0 && /prev\.get\(z\) !== v/.test(zt) && /_groundTiles\.delete\(k\)/.test(zt) && /_t1630ZoneTick\(\)/.test(fr),
+    '⑦e 지문(`_kf`)엔 적설이 없다 — 존 적설이 바뀐 존에 걸친 타일만 다시 굽는다(그대로면 · 끔이면 안 버린다)');
   const sl = fnBody(S, '_seasonList');
-  ok(/myWeather\.snow === undefined\) return null/.test(sl) && /myCalendar\.season/.test(sl), '⑦f 수관: 끔(칸 없음)이면 철 판을 안 본다 · 철은 달력 정본(`myCalendar.season`)');
+  // ★[T1629] 켬 갈래(`if (W > 0) {…}` 블록 · W = `_t1629Days()` = welcome `uiCfg.leafSeason.days`)와 그 뒤 끔 갈래를 구조로 자른다(글자 수로 안 자른다)
+  const blockEnd = (src, open) => { let d = 0; for (let j = open; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}') { d--; if (!d) return j; } } return -1; };
+  const onAt = sl.indexOf('if (W > 0) {'), onEnd = onAt >= 0 ? blockEnd(sl, sl.indexOf('{', onAt)) : -1;
+  const onPart = onEnd > onAt ? sl.slice(onAt, onEnd + 1) : '', offPart = onEnd > onAt ? sl.slice(onEnd + 1) : '';
+  ok(onAt > 0 && /const W = _t1629Days\(\)/.test(sl.slice(0, onAt)) && /myCalendar/.test(onPart) && /_t1629Season\(/.test(onPart) && !/myWeather/.test(onPart),
+    '⑦f 수관(켬 · `T1629_LEAF_SEASON` 기본): 철 판은 달력 정본(`myCalendar`)에서만 고른다 — 적설 칸(`myWeather`)을 **안 본다**', onPart.replace(/\s+/g, ' ').slice(0, 90));
+  ok(/myWeather\.snow === undefined\) return null/.test(offPart) && /myCalendar\.season/.test(offPart),
+    '⑦f2 수관(끔 · `T1629_LEAF_SEASON=0`): 종전 T487 길 그대로 — 적설 칸이 없으면 철 판을 안 본다 · 철은 달력 정본(`myCalendar.season`)', offPart.replace(/\s+/g, ' ').slice(0, 90));
+  const ss = fnBody(S, '_t1629Season');
+  ok(/dayOfSeason/.test(ss) && /seasonDays/.test(ss) && /hsh/.test(ss) && !/myWeather|Date\.now|Math\.random|performance\./.test(ss),
+    '⑦f3 넘어가는 차례는 서버 달력 칸(`dayOfSeason` · `seasonDays`)과 나무 자리 해시뿐 — 적설 · 벽시계 · 주사위 0', ss.replace(/\s+/g, ' ').slice(0, 90));
   ok(!/_[fw]'|'_f|'_w|\+ '_/.test(S), '⑦g 수관: 클라가 접미(`_f`·`_w`)를 **안 읽는다** — 칸 이름으로만 고른다(T148-B)');
   const badge = H.split('\n').filter((l) => /const tR = /.test(l));
   ok(badge.length === 1 && /myWeather\.snow !== undefined/.test(badge[0]) && /myWeather\.tempC/.test(badge[0]), '⑦h 배지: ℃ 한 칸은 켬일 때만 · 수는 툴팁의 그 `tempC`', badge.map((l) => l.trim()).join(''));

@@ -24,6 +24,8 @@
 // 사용: ZDB=/tmp/e2e-nature.db node scripts/e2e-nature.js
 // =============================================================================
 'use strict';
+process.env.T1653_LEAF_DATES = '0';   // [T1653] 이 하네스는 열매판 ↔ 그 철 잎 판의 **같은 그루 번호**를 잰다(철 경계 길 · T1629) — 잎 날짜(달력의 날 · 켬 기본)는 `test-leaf-dates.js` 가 잰다. 끔 = 종전
+process.env.T1658_FRUIT_OVER = '0';   // [T1658] 열매 나무를 종전 `_a`(가을 잎 + 열매 한 장)로 재는 하네스 — 열매를 철 판 위에 얹는 길(켬 기본)은 `test-leaf-fruit.js` 가 잰다. 끔 = 종전 · 화소 같음
 if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트(존 설정 · central 기본) — 띄우는 동안 이 기계에서 혼자 쥔다(나란히 돌면 줄 선다 · `lib-port.hold`)
 const path = require('path');
 const fs = require('fs');
@@ -230,6 +232,7 @@ function diffCountNoEnts(a, b, ents) {
       // ★★[T129] 높이 규격은 **성목에만** 건다. `kind=tree` 안에 이제 세 종류가 산다:
       //   성목(3~8m) · 묘목(0.4~1.6m) · 그루터기(0.3~1.2m). 셋에 한 자를 대면
       //   묘목이 "규격 미달 나무"로 빨개진다 — 자가 틀린 것이지 그림이 틀린 게 아니다.
+      if (/_r$/.test(k)) continue;   // [T1658] 열매만 투명 판(`over` 칸) — 열매 알파 상자에 맞춘 판이라 키가 나무 키가 아니다(짝 성목판이 이 자를 이미 선다 · 틀 맞춤은 test-leaf-fruit)
       const st = TSTAGE[k] || 'adult';
       const band = { adult: [3.0, 8.0], sapling: [0.4, 1.6], stump: [0.3, 1.2] }[st];
       if (!(a.m >= band[0] && a.m <= band[1])) badSize.push(`${k}=${a.m}m(${st} ${band[0]}~${band[1]})`);
@@ -877,12 +880,20 @@ function diffCountNoEnts(a, b, ents) {
         const live = treesOf('chestnut').filter((r) => r.fruitNow)[0] || treesOf('chestnut')[0];
         const plate = await page.evaluate((a) => (window.__treeSpriteFor ? window.__treeSpriteFor(a[0], a[1], a[2], a[3]) : null),
           [live.sp, live.x, live.y, !!live.fruitNow]);
-        const plateOff = await page.evaluate((a) => (window.__treeSpriteFor ? window.__treeSpriteFor(a[0], a[1], a[2], false) : null),
-          [live.sp, live.x, live.y]);
+        // ★[T1629 2026-12-04 · 잎 철 켬 기본 — ★재민 판정 114] 열매가 없는 날의 판은 **그 철의 잎 판**이다 — 잎 철(welcome `uiCfg.leafSeason`)이 켜져 있으면
+        //   가을 한가운데는 가을 잎(`sprites_autumn`) · 끄면(`T1629_LEAF_SEASON=0` · T487 끔) 종전 성목판. 종전 판정("성목판 목록 안")을 **같은 그루 번호의 판 하나**로 좁혔다
+        //   (열매판의 번호 = 성목판의 번호 — 종 표 `_철판` · 손으로 안 적는다). 철 판 그림이 아직이면 그 판은 성목판이다(빈 칸 번쩍임 0) — 받아질 때까지 기다린다.
+        const leafOn = await page.evaluate(() => { const u = window.__uiCfg ? window.__uiCfg() : null; return !!(u && u.leafSeason && u.leafSeason.days > 0); }).catch(() => false);
+        const calNow = await page.evaluate(() => (window.__calendar ? window.__calendar() : null)).catch(() => null);
+        const leafSlot = (leafOn && calNow && calNow.season === 'autumn') ? 'sprites_autumn' : (leafOn && calNow && calNow.season === 'winter') ? 'sprites_winter' : 'sprites';
+        const noFruitWant = (sp, fp) => { const e = TBL2[sp], i = (e.autumn || []).indexOf(fp); return i < 0 ? null : (e[leafSlot] || e.sprites)[i]; };
+        const plateUntil = async (a, want) => { let got = null; for (let k = 0; k < 40; k++) { got = await page.evaluate((b) => (window.__treeSpriteFor ? window.__treeSpriteFor(b[0], b[1], b[2], false) : null), a); if (got === want) break; await sleep(500); } return got; };
+        const offWant = noFruitWant('chestnut', plate);
+        const plateOff = await plateUntil([live.sp, live.x, live.y], offWant);
         ok(!!plate && TBL2.chestnut.autumn.includes(plate),
           `★★★열매ⓙ **세계가 실은 그 비트로 화면이 열매판을 고른다** — ${live.id} fruitNow=${live.fruitNow} → \`${plate}\` (표의 \`autumn\`)`);
-        ok(!!plateOff && TBL2.chestnut.sprites.includes(plateOff) && plateOff !== plate,
-          `★★열매ⓙ 비트가 false 면 **성목판**이다 — \`${plateOff}\`(표의 \`sprites\`) ≠ \`${plate}\``);
+        ok(!!plateOff && plateOff === offWant && plateOff !== plate,
+          `★★열매ⓙ 비트가 false 면 **그 철의 잎 판**이다(잎 철 ${leafOn ? '켬' : '끔'} · ${calNow ? calNow.label : '?'} → 표의 \`${leafSlot}\` · 같은 그루 번호) — \`${plateOff}\` = \`${offWant}\` ≠ \`${plate}\``);
         const pineLive = treesOf('pine')[0];
         if (pineLive) {
           const pp = await page.evaluate((a) => window.__treeSpriteFor(a[0], a[1], a[2], true), [pineLive.sp, pineLive.x, pineLive.y]);
@@ -903,12 +914,12 @@ function diffCountNoEnts(a, b, ents) {
             if (!T3) continue;
             const op = await page.evaluate((a) => (window.__treeSpriteFor ? window.__treeSpriteFor(a[0], a[1], a[2], a[3]) : null),
               [T3.sp, T3.x, T3.y, !!T3.fruitNow]);
-            const opOff = await page.evaluate((a) => (window.__treeSpriteFor ? window.__treeSpriteFor(a[0], a[1], a[2], false) : null),
-              [T3.sp, T3.x, T3.y]);
+            const opWant = noFruitWant(T3.sp, op);   // ★[T1629] 그 철의 잎 판 · 같은 그루 번호(위 열매ⓙ 와 같은 자)
+            const opOff = await plateUntil([T3.sp, T3.x, T3.y], opWant);
             ok(!!op && (TBL2[T3.sp].autumn || []).includes(op),
               `★★★심기⑥ **심은 ${TR.koOf(T3.sp)}가 종이 맞는 열매판으로 선다** — \`${op}\` (표 \`${T3.sp}.autumn\`)`);
-            ok(!!opOff && TBL2[T3.sp].sprites.includes(opOff) && opOff !== op,
-              `★★심기⑥ 열매가 없으면 **${TR.koOf(T3.sp)} 성목판**이다 — \`${opOff}\` (표 \`${T3.sp}.sprites\`) ≠ \`${op}\``);
+            ok(!!opOff && opOff === opWant && opOff !== op,
+              `★★심기⑥ 열매가 없으면 **${TR.koOf(T3.sp)} 그 철의 잎 판**이다(표 \`${T3.sp}.${leafSlot}\` · 같은 그루 번호) — \`${opOff}\` = \`${opWant}\` ≠ \`${op}\``);
           }
         }
         // ── ★★[T194] **되감기 0** — 숲에서 실클라가 직접 걷는다(서버-클라 미러 검사) ────────
