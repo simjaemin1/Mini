@@ -1,0 +1,791 @@
+{
+ "made": "2026-12-04T21:33:34.433Z",
+ "rows": [
+  {
+   "mode": "off",
+   "scene": "A",
+   "sceneKo": "가을 한가운데",
+   "n": 3,
+   "wire": 26145546,
+   "req": 928,
+   "seasonN": 0,
+   "seasonBytes": 0,
+   "imgBytes": 24724130,
+   "imgN": 861,
+   "wires": [
+    26145544,
+    26145546,
+    26145546
+   ],
+   "drawn": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "mode": "off",
+   "scene": "E",
+   "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+   "n": 3,
+   "wire": 26145545,
+   "req": 928,
+   "seasonN": 0,
+   "seasonBytes": 0,
+   "imgBytes": 24724130,
+   "imgN": 861,
+   "wires": [
+    26145545,
+    26145545,
+    26145552
+   ],
+   "drawn": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "mode": "on",
+   "scene": "A",
+   "sceneKo": "가을 한가운데",
+   "n": 3,
+   "wire": 28577882,
+   "req": 936,
+   "seasonN": 8,
+   "seasonBytes": 2432336,
+   "imgBytes": 27156466,
+   "imgN": 869,
+   "wires": [
+    28577881,
+    28577882,
+    28577882
+   ],
+   "drawn": [
+    55,
+    55,
+    55
+   ]
+  },
+  {
+   "mode": "on",
+   "scene": "E",
+   "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+   "n": 3,
+   "wire": 28990406,
+   "req": 946,
+   "seasonN": 18,
+   "seasonBytes": 2844860,
+   "imgBytes": 27568990,
+   "imgN": 879,
+   "wires": [
+    28990406,
+    28990406,
+    28990412
+   ],
+   "drawn": [
+    62,
+    62,
+    62
+   ]
+  }
+ ],
+ "raw": [
+  {
+   "mode": "off",
+   "at": "2026-12-04T21:31:35.680Z",
+   "cells": [
+    {
+     "scene": "A",
+     "sceneKo": "가을 한가운데",
+     "day": 229,
+     "run": 1,
+     "wireBytes": 26145544,
+     "requests": 928,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 861,
+       "bytes": 24724130
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644832
+      }
+     },
+     "seasonImgN": 0,
+     "seasonImgBytes": 0,
+     "seasonImgs": [],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 0,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 0,
+      "scrPickedSeason": 0,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 0,
+      "day": 229,
+      "season": "autumn",
+      "dos": 46,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "A",
+     "sceneKo": "가을 한가운데",
+     "day": 229,
+     "run": 2,
+     "wireBytes": 26145546,
+     "requests": 928,
+     "byType": {
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 861,
+       "bytes": 24724130
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644834
+      }
+     },
+     "seasonImgN": 0,
+     "seasonImgBytes": 0,
+     "seasonImgs": [],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 0,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 0,
+      "scrPickedSeason": 0,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 0,
+      "day": 229,
+      "season": "autumn",
+      "dos": 46,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "A",
+     "sceneKo": "가을 한가운데",
+     "day": 229,
+     "run": 3,
+     "wireBytes": 26145546,
+     "requests": 928,
+     "byType": {
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Image": {
+       "n": 861,
+       "bytes": 24724130
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644834
+      }
+     },
+     "seasonImgN": 0,
+     "seasonImgBytes": 0,
+     "seasonImgs": [],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 0,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 0,
+      "scrPickedSeason": 0,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 0,
+      "day": 229,
+      "season": "autumn",
+      "dos": 46,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "E",
+     "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+     "day": 273,
+     "run": 1,
+     "wireBytes": 26145545,
+     "requests": 928,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Image": {
+       "n": 861,
+       "bytes": 24724130
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644833
+      }
+     },
+     "seasonImgN": 0,
+     "seasonImgBytes": 0,
+     "seasonImgs": [],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 0,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 0,
+      "scrPickedSeason": 0,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 0,
+      "day": 273,
+      "season": "autumn",
+      "dos": 90,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "E",
+     "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+     "day": 273,
+     "run": 2,
+     "wireBytes": 26145545,
+     "requests": 928,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 861,
+       "bytes": 24724130
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644833
+      }
+     },
+     "seasonImgN": 0,
+     "seasonImgBytes": 0,
+     "seasonImgs": [],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 0,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 0,
+      "scrPickedSeason": 0,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 0,
+      "day": 273,
+      "season": "autumn",
+      "dos": 90,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "E",
+     "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+     "day": 273,
+     "run": 3,
+     "wireBytes": 26145552,
+     "requests": 928,
+     "byType": {
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 861,
+       "bytes": 24724130
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644840
+      }
+     },
+     "seasonImgN": 0,
+     "seasonImgBytes": 0,
+     "seasonImgs": [],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 0,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 0,
+      "scrPickedSeason": 0,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 0,
+      "day": 273,
+      "season": "autumn",
+      "dos": 90,
+      "W": 1280,
+      "H": 720
+     }
+    }
+   ]
+  },
+  {
+   "mode": "on",
+   "at": "2026-12-04T21:33:34.318Z",
+   "cells": [
+    {
+     "scene": "A",
+     "sceneKo": "가을 한가운데",
+     "day": 229,
+     "run": 1,
+     "wireBytes": 28577881,
+     "requests": 936,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 869,
+       "bytes": 27156466
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644833
+      }
+     },
+     "seasonImgN": 8,
+     "seasonImgBytes": 2432336,
+     "seasonImgs": [
+      "tree09_f.webp",
+      "tree10_f.webp",
+      "tree15_f.webp",
+      "tree13_f.webp",
+      "tree14_f.webp",
+      "tree06_f.webp",
+      "tree07_f.webp",
+      "tree08_f.webp"
+     ],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 269,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 55,
+      "scrPickedSeason": 55,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 10,
+      "day": 229,
+      "season": "autumn",
+      "dos": 46,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "A",
+     "sceneKo": "가을 한가운데",
+     "day": 229,
+     "run": 2,
+     "wireBytes": 28577882,
+     "requests": 936,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Image": {
+       "n": 869,
+       "bytes": 27156466
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644834
+      }
+     },
+     "seasonImgN": 8,
+     "seasonImgBytes": 2432336,
+     "seasonImgs": [
+      "tree09_f.webp",
+      "tree10_f.webp",
+      "tree15_f.webp",
+      "tree13_f.webp",
+      "tree14_f.webp",
+      "tree06_f.webp",
+      "tree07_f.webp",
+      "tree08_f.webp"
+     ],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 269,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 55,
+      "scrPickedSeason": 55,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 10,
+      "day": 229,
+      "season": "autumn",
+      "dos": 46,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "A",
+     "sceneKo": "가을 한가운데",
+     "day": 229,
+     "run": 3,
+     "wireBytes": 28577882,
+     "requests": 936,
+     "byType": {
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 869,
+       "bytes": 27156466
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644834
+      }
+     },
+     "seasonImgN": 8,
+     "seasonImgBytes": 2432336,
+     "seasonImgs": [
+      "tree09_f.webp",
+      "tree10_f.webp",
+      "tree15_f.webp",
+      "tree13_f.webp",
+      "tree14_f.webp",
+      "tree06_f.webp",
+      "tree07_f.webp",
+      "tree08_f.webp"
+     ],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 269,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 55,
+      "scrPickedSeason": 55,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 10,
+      "day": 229,
+      "season": "autumn",
+      "dos": 46,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "E",
+     "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+     "day": 273,
+     "run": 1,
+     "wireBytes": 28990406,
+     "requests": 946,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 879,
+       "bytes": 27568990
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644834
+      }
+     },
+     "seasonImgN": 18,
+     "seasonImgBytes": 2844860,
+     "seasonImgs": [
+      "tree09_f.webp",
+      "tree10_f.webp",
+      "tree15_f.webp",
+      "tree13_f.webp",
+      "tree14_f.webp",
+      "tree06_f.webp",
+      "tree07_f.webp",
+      "tree08_f.webp",
+      "tree09_w.webp",
+      "tree10_w.webp",
+      "tree15_w.webp",
+      "tree13_w.webp",
+      "tree14_w.webp",
+      "tree06_w.webp",
+      "tree07_w.webp",
+      "tree08_w.webp",
+      "tree11_w.webp",
+      "tree12_w.webp"
+     ],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 315,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 62,
+      "scrPickedSeason": 62,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 10,
+      "day": 273,
+      "season": "autumn",
+      "dos": 90,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "E",
+     "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+     "day": 273,
+     "run": 2,
+     "wireBytes": 28990406,
+     "requests": 946,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 879,
+       "bytes": 27568990
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644834
+      }
+     },
+     "seasonImgN": 18,
+     "seasonImgBytes": 2844860,
+     "seasonImgs": [
+      "tree09_f.webp",
+      "tree10_f.webp",
+      "tree15_f.webp",
+      "tree13_f.webp",
+      "tree14_f.webp",
+      "tree06_f.webp",
+      "tree07_f.webp",
+      "tree08_f.webp",
+      "tree09_w.webp",
+      "tree10_w.webp",
+      "tree15_w.webp",
+      "tree13_w.webp",
+      "tree14_w.webp",
+      "tree06_w.webp",
+      "tree07_w.webp",
+      "tree08_w.webp",
+      "tree11_w.webp",
+      "tree12_w.webp"
+     ],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 315,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 62,
+      "scrPickedSeason": 62,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 10,
+      "day": 273,
+      "season": "autumn",
+      "dos": 90,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "scene": "E",
+     "sceneKo": "가을 끝 이틀 앞(다음 철 미리 받기 구간)",
+     "day": 273,
+     "run": 3,
+     "wireBytes": 28990412,
+     "requests": 946,
+     "byType": {
+      "Document": {
+       "n": 1,
+       "bytes": 10040
+      },
+      "Stylesheet": {
+       "n": 1,
+       "bytes": 13009
+      },
+      "Script": {
+       "n": 43,
+       "bytes": 753533
+      },
+      "Image": {
+       "n": 879,
+       "bytes": 27568990
+      },
+      "Fetch": {
+       "n": 22,
+       "bytes": 644840
+      }
+     },
+     "seasonImgN": 18,
+     "seasonImgBytes": 2844860,
+     "seasonImgs": [
+      "tree09_f.webp",
+      "tree10_f.webp",
+      "tree15_f.webp",
+      "tree07_f.webp",
+      "tree13_f.webp",
+      "tree14_f.webp",
+      "tree06_f.webp",
+      "tree08_f.webp",
+      "tree09_w.webp",
+      "tree10_w.webp",
+      "tree15_w.webp",
+      "tree13_w.webp",
+      "tree14_w.webp",
+      "tree06_w.webp",
+      "tree07_w.webp",
+      "tree08_w.webp",
+      "tree11_w.webp",
+      "tree12_w.webp"
+     ],
+     "evidence": {
+      "known": 447,
+      "knownBroad": 323,
+      "knownDrawnSeason": 315,
+      "scr": 92,
+      "scrBroad": 63,
+      "scrDrawnSeason": 62,
+      "scrPickedSeason": 62,
+      "scrConifer": 29,
+      "scrConiferDrawnSeason": 0,
+      "on": 10,
+      "day": 273,
+      "season": "autumn",
+      "dos": 90,
+      "W": 1280,
+      "H": 720
+     }
+    }
+   ]
+  }
+ ]
+}

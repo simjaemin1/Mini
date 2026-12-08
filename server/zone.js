@@ -9546,7 +9546,8 @@ async function _acceptConnection(ws, req, C) {
     lots: Lots.viewAll(player, player.inventory, zoneGameDay()),
     // ★[정비 배치] 클라 손잡이 — 서버 env 가 정본이다(클라 상수 금지 · `carryCfg` 와 같은 규약).
     uiCfg: {
-      ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
+      ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
+      ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX } } : null),   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
@@ -9566,6 +9567,7 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1631_FOX_SHEET === '0' ? {} : { foxSheet: true }),   // [T1631 · T1904] 여우(`red_fox`)를 VARCO 그림판으로(`/assets/animals/red_fox/`) — 켬 기본(`'0'` 만 끔 · PM T1904) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 여우 값은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
+      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1, ...Trees.leafPack() } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
       ...(_t507On() ? { t507Verbs: true } : {}),
       ...(SimVillages.T1207_TERR_REAL ? { t1207: true } : {}),   // [T1207] 땅 우클릭에 '영토 넓히기'(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1238_ON ? { t1238: true } : {}),   // [T1238] 끌어 고르기 · 칸 진척 · 취소 · 뽑기 · 빠지는 칸 · 남의 작물 확인(끔이면 칸이 없다 · welcome 바이트 동일)
@@ -11925,6 +11927,17 @@ function _snowNow(day) {
   if (_e2eSnow !== null) return _e2eSnow;
   try { return require('./snow').snowAt(day); } catch (e) { return 0; }
 }
+// ★★[T1630 ④ 2026-12-05] 이음매 섞기 — 이웃 존 클라(관측 소켓)는 이 존 적설을 welcome `weather.snow` 로만 받았다(날이 바뀌면 낡는다).
+//   켬이면 값이 바뀔 때 관측자에게만 한 줄(`{ type: 'snow', snow }`) — 플레이어는 종전 `gauges` 로 받는다 · 끔 = 이 함수를 안 부른다(종전 바이트).
+let _t1630ObsV = null;
+function _t1630ObsSnow() {
+  if (!observers.size) { _t1630ObsV = null; return; }
+  const v = _snowNow(gameDayNow());
+  if (v === _t1630ObsV) return;
+  _t1630ObsV = v;
+  const str = JSON.stringify({ type: 'snow', snow: v });
+  for (const ws of observers.keys()) rawSend(ws, str);
+}
 // ★★[T500 2026-09-28] **겨울 이펙트 셋 — 눈보라 · 입김 · 서리**(재민 눈 · T487 회부).
 //   서버가 얹는 것은 **서리 한 칸**(`frost` 0..1)뿐이다 — 눈보라(`wind`·`precip`)·입김(`tempC`)은 이미 스냅에 있는 칸을
 //   클라가 읽는다(세계 값은 다 있다 — 카드 머리).
@@ -11941,6 +11954,24 @@ function _frostNow(now) {
   const p = night ? 0 : Math.min(worldPhase(now), WORLD.dayPhaseRatio);
   try { return require('./snow').frostAt(day, night, p); } catch (e) { return 0; }
 }
+// ★★[T1629 2026-12-04 · ★재민 판정 114 = 나 "단풍과 겨울 빈 가지만 먼저 켜고 눈은 손본 뒤"] **잎 철 손잡이 — 수관 철 판을 적설 칸에서 가른다.**
+//   손잡이 `T1629_LEAF_SEASON` · **켬 기본**(`'0'` 만 끔) · 읽는 곳은 **서버 env 하나**(클라 상수 0 — `uiCfg` 규약) → welcome `uiCfg.leafSeason = { days }`.
+//   끔이면 칸이 없다 ⇒ welcome 바이트 = 종전 · 클라 수관은 종전 T487 길(서버가 적설 칸 `snow` 를 보낼 때만 철 판) 그대로.
+//   서버는 그날의 판을 셈하지 않는다(화면만) — 클라가 서버 달력(`calendar` · welcome 과 `sim_village_day` 에 이미 실린다 · 새 칸 0)과
+//     나무 자리로 그날의 판을 고른다(`public/client/40-r2-sprites.js` `_t1629Season`). 같은 나무는 누구 화면에서나 같은 날 같은 판이다.
+//   `days` = 철 경계 앞 몇 날에 걸쳐 나무마다 차례로 넘어가나(연속 원칙 — 철 바뀌는 날 한 번에 바꾸지 않는다 · 하루에 약 1/days).
+//     값 10 = 카드의 "물드는 열흘". 종별 단풍 · 낙엽 철의 고증은 `설계/고증_*` 에 없다(미확인) ⇒ 모든 종이 같은 철 경계(지금 값)와 같은 `days` 를 쓴다.
+//   ⚠접속 첫 묶음 줄이기(`T1529_WELCOME_BOX`)는 건물 · 지형 · 짐승 칸만 다룬다 — `uiCfg` · `calendar` 는 켬 · 끔 어느 쪽에서도 그대로 실린다(맞물림 0).
+const T1629_LEAF = process.env.T1629_LEAF_SEASON !== '0';
+const T1629_LEAF_DAYS = 10;
+// ★★[T1653 2026-12-05 · 고증 `설계/고증_단풍낙엽.md` · T1646] **잎 날짜를 달력의 날로** — 손잡이 `T1653_LEAF_DATES`(켬 기본 · `'0'` 만 끔 · 서버 env 하나 → welcome `uiCfg.leafSeason.dates = 1`).
+//   끔이면 그 칸이 없다 ⇒ welcome 바이트 = T1629 · 클라 수관은 T1629 날짜(철 경계 앞 `days` 날 · 8/23 ~ 9/1 물듦 · 11/22 ~ 12/1 낙엽) 그대로 · 화소 같음.
+//   켬이면 클라가 종 표(`tree_species.json` 의 `leaf` · `_잎날_공통`)의 물듦 시작 · 길이 · 낙엽 날을 서버 달력의 달 · 일에서 읽는다(서버는 그날의 판을 셈하지 않는다 · 새 칸 0). 달력 ON(`T570_CALENDAR`)일 때만 의미가 있다(꺼진 옛 달력엔 달 · 일이 없어 클라가 T1629 길로 돌아간다).
+const T1653_LEAF_DATES = process.env.T1653_LEAF_DATES !== '0';
+// ★★[T1658 2026-12-05 · T1653 회부 1] **열매는 그 나무의 그때 잎 위에 얹는다** — 손잡이 `T1658_FRUIT_OVER`(켬 기본 · `'0'` 만 끔 · 서버 env 하나 → welcome `uiCfg.leafSeason.fruit = 1`).
+//   끔이면 그 칸이 없다 ⇒ welcome 바이트 = T1653 · 클라는 열매 달린 나무를 종전 `_a`(가을 잎 + 열매 한 장)로 그린다 · 화소 같음. 켬이면 클라가 그 나무의 그날 철 판(초록 · 가을 잎 · 낙엽 뒤엔 빈 가지)을 고르고
+//   그 위에 열매만 투명 판(`tree_species.json` 의 `over` 칸 · `_r`)을 얹는다 — 잎이 진 판 위에는 열매를 안 얹는다. 서버 열매 비트(`fs` · `fruitNow`)는 무변(서버는 그림을 안 고른다).
+const T1658_FRUIT_OVER = process.env.T1658_FRUIT_OVER !== '0';
 function weatherNow() {
   const now = Date.now();
   if (_wxHint.v && now - _wxHint.at < 1000) return _wxHint.v;
@@ -12292,7 +12323,10 @@ function doFireFeed(player, id, item) {
   sendFacility(player);
   return true;
 }
-if (T1565_FIRE_FUEL) { const _ffT1 = setInterval(() => { try { _ffSweep(); } catch (e) {} }, 5000); if (_ffT1.unref) _ffT1.unref(); }
+// ★[T1630 ③] 켬(`T487_SNOW`)이면 5초 쓸기마다 타는 불의 세기를 방송한다 — 클라가 불 곁 눈을 받은 두 값 사이에서 이어 붙인다(꺼짐은 종전 `_ffExpire` 방송).
+//   끔 = 이 줄 무동작(종전 바이트) · 보내는 것은 종전 `building_updated` 꼴 그대로(새 칸 0).
+function _t1630FireCast() { for (const b of _ffSet.values()) { if (buildings.get(b.id) === b && b.data && b.data.fire && b.data.fire.lit) { try { broadcast({ type: 'building_updated', building: { id: b.id, data: b.data } }); } catch (e) {} } } }
+if (T1565_FIRE_FUEL) { const _ffT1 = setInterval(() => { try { _ffSweep(); if (T487_SNOW) _t1630FireCast(); } catch (e) {} }, 5000); if (_ffT1.unref) _ffT1.unref(); }
 function isNearCampfire(p) {
   const near = qtBuildings ? qtBuildings.queryCircle(p.x, p.y, 100) : Array.from(buildings.values());
   for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (!T1565_FIRE_FUEL || _ffNear(b, _ffNowFn())) return true; } }
@@ -21364,7 +21398,7 @@ setInterval(() => {
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
   //   값은 절대 게임일의 순수 함수라 이 줄이 없어도 답은 같다 — 이 줄은 **하루 한 번**을 제 자리에 세울 뿐이다.
-  if (T487_SNOW) { try { require('./snow').at(gameDayNow()); } catch (e) {} }
+  if (T487_SNOW) { try { require('./snow').at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); }   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
 
   // === 14.49-e3-perf5: idle zone skip ===
   // 사람 player(isNpc=false) + observer 모두 0명이면 tick 풀 처리 skip.

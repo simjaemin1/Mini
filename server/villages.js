@@ -6621,6 +6621,7 @@ function t1034Flush() {
   //   현지 자정 창(T731 · 동 → 서로 마을마다 정산)이 열려 있다 — econ 날은 이미 N+1 인데 아직 안 넘은 마을 행은 N 이다(같은 뜻 · 창이 닫히고 저장 큐가 빈 틱에 T728 이 쓴다)
   if (state._t731) { _t1034Stat.waitW++; return 0; }
   if (!state.ready || !state.db || !state.db.upsertWorldMeta || !state.world) return 0;
+  if (T1916_SNAP_ONE && _warSnapNeedsAtomic()) { _t1916Stat.t1034Hold++; return 0; }   // ★[T1916] 원자 모드 = 표만(다음 원자 저장이 메타째 쓴다)
   _t1034Dirty = false;
   const t0 = process.hrtime.bigint();
   try { _t728SaveMeta(); } catch (e) { _t1034Stat.err++; console.error(`[${state.zoneId}] 🐂 [T1034] 캐러밴 메타 행 저장 실패(마감 저장이 뒤에 쓴다):`, e.message); return 0; }
@@ -20478,6 +20479,7 @@ function t1005Mark(vil, why) {
 function t1005Flush() {
   if (!T1005_VIL_SAVE || !_t1005Dirty.size || state.tickJobs) return 0;
   if (_warSnapNeedsAtomic()) {
+    if (T1916_SNAP_ONE) { _t1916Stat.t1005Hold++; return 0; }   // ★[T1916] 표만 — 다음 원자 저장이 들고 나간다
     const n = _t1005Dirty.size, first = _t1005Dirty.values().next().value;
     if (!_vilRowSave(first, _t1005Stat, _t1005Dirty)) return 0;
     _t1005Dirty.clear(); _t1005Stat.flush++; return n;
@@ -26094,12 +26096,17 @@ function _warSnapEarly() {
   if (!M.anchor || M.anchor.day !== state.world.day) require('./war-snapshot').fail('snapshot/meta/world day mismatch');
   _warSnapPending = M.t1517WarSnap; _warSnapStored = true;
 }
-// ★★[T1903 2026-12-08 · S5 · 끔 기본 `T1903_SNAP_CHEAP=1` 켬] 겹친 원자 저장 합치기 — 원자 모드(전쟁 · 도적 점검)에서 날 마감마다 원자 저장이 세 번 잇달아 돌았다
+// ★★[T1903 2026-12-08 · S5 · ★[T1916] 켬 기본(`T1903_SNAP_CHEAP=0` 만 끔)] 겹친 원자 저장 합치기 — 원자 모드(전쟁 · 도적 점검)에서 날 마감마다 원자 저장이 세 번 잇달아 돌았다
 //   (틱 꼬리 T1005 표 → 다음 틱 머리 저장 큐 → T1034 메타 표 · 한 번 약 1초 · 1020 날 46 뒤 하루 3번). 원자 저장 한 번은 **마을 행 전부 + 메타**를 한 거래로 지금 값으로 쓴다 —
 //   그 앞에 쌓인 "쓸 일" 표(저장 큐 · T1005 표 · T1034 메타 표)는 그 저장이 이미 더 늦은 값으로 덮었다. 켬 = 원자 저장이 성공하면 그 표 셋을 지운다(다음 바뀜이 다시 표한다).
 //   또 켬 = 원자 저장 뒤 `_warSnapStored` 를 방금 꾸린 메타의 칸 표지로 세운다(종전은 20 MB 메타 글을 JSON.parse 해 칸을 찾았다 · 한 번 약 0.085초).
-//   저장 꼴 · 계약(같은 순간 · 정확 꾸림 · 종료 저장 · 날 마감 원자 저장)은 그대로 — 바뀌는 것은 같은 값을 다시 쓰는 횟수뿐. 끔 = 이 줄 0(종전 바이트).
-const T1903_SNAP_CHEAP = process.env.T1903_SNAP_CHEAP === '1';
+//   저장 꼴 · 계약(같은 순간 · 정확 꾸림 · 종료 저장 · 날 마감 원자 저장)은 그대로 — 바뀌는 것은 같은 값을 다시 쓰는 횟수뿐. `=0` = 이 줄 0(종전 바이트).
+const T1903_SNAP_CHEAP = process.env.T1903_SNAP_CHEAP !== '0';
+// ★★[T1916 2026-12-08 · S5 · 같은 손잡이의 값 `'2'`(= `'1'` 의 합치기 + 이것)] 날 마감 원자 저장 한 번 — 원자 모드에서 T1005 틱 꼬리 표 · T1034 메타 표는 원자 저장을 부르지 않고
+//   표를 들고 있다가 다음 원자 저장(날 마감 저장 큐 · 플레이어 곳간 넣기 T983 · 종료 저장)이 같이 쓴다(`_t1903Absorb`). T1806 장 손님 문과 같은 꼴.
+//   끊기면 마지막 원자 저장 순간으로 뜬다(반쪽 0 · T1827 경계 · T1034 같은 날 규약 그대로 — 원자 저장은 행 전부 + 메타 한 거래). 값 `'1'`(기본) · `'0'` = 이 줄 0 — 값 `'2'` 는 끔 기본(켜야 켬).
+const T1916_SNAP_ONE = process.env.T1903_SNAP_CHEAP === '2';
+const _t1916Stat = { t1005Hold: 0, t1034Hold: 0 };
 const _t1903Stat = { saves: 0, queue: 0, t1005: 0, t1034: 0 };
 let _t1903LastSnap = false;   // 마지막 `_t728Meta` 가 전쟁 스냅 칸(`t1517WarSnap`)을 실었나 — 원자 저장의 `_warSnapStored` 를 메타 글 다시 파싱 없이
 function _t1903Absorb() {
@@ -26518,7 +26525,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
-  __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP }, _t1903Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
+  __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP, one: T1916_SNAP_ONE }, _t1903Stat, _t1916Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
   t1025On: () => T1025_EV_CORPSE, t1025Pending, noteVillageBuilt, noteStarved,   // ★[T1025] 사건 대기 줄 곁 칸 · 사체 장부 미룸(zone.js) · 탐침(`t1005-vil-kill-probe ev`)이 줄을 읽고 완공 · 굶음 줄을 세운다(행동 대신 · 관측 손)
