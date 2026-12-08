@@ -1,0 +1,22 @@
+{
+  "sourceRef": "aa329657b",
+  "actualChildCap": "unset",
+  "dayMs": 250,
+  "completionCalls": 8141,
+  "duplicateCompletionCalls": 14,
+  "duplicateCellsAtEnd": 14,
+  "moreThanTwoCellsAtEnd": 0,
+  "crossVillageCellsMax": 0,
+  "categories": {
+    "prior-day-task-after-headless": 14
+  },
+  "allClearBodyMinutes": 816766.0059374999,
+  "avoidableAfterAlreadyFarmBodyMinutes": 684478.32890625,
+  "avoidablePercent": 83.80347907851434,
+  "siteOnlyAllMinutes": 108287.735625,
+  "siteOnlyAvoidableMinutes": 86015.79,
+  "siteOnlyAvoidablePercent": 79.43262411347517,
+  "completedDuplicateTasksTotalMinutes": 472702.84593749995,
+  "unit": "Native capped active-step elapsed time / actual game day milliseconds * 1440. Walking plus on-site; excludes sleeping/other branches. Avoidable means steps after the coordinate was already farmland, including unfinished tasks at D60.",
+  "completedDuplicateTasksPercent": 57.87494123178185
+}

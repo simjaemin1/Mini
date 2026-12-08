@@ -1,0 +1,380 @@
+[
+  {
+    "day": 24,
+    "tick": 178,
+    "name": "광산1",
+    "cx": 2126,
+    "cy": 2102,
+    "type": "dryfield",
+    "pid": "p7",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 11,
+      "tick": 81,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 3,
+      "startDay": 10,
+      "startBodyDay": 7068902410,
+      "concurrent": false,
+      "walkMin": 12671.9690625,
+      "workMin": 6527.9840625,
+      "staleWalkMin": 12671.9690625,
+      "staleWorkMin": 6527.9840625
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 27,
+    "tick": 204,
+    "name": "어촌11",
+    "cx": 1712,
+    "cy": 2751,
+    "type": "dryfield",
+    "pid": "p537",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 15,
+      "tick": 111,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 5,
+      "startDay": 13,
+      "startBodyDay": 7068902412,
+      "concurrent": false,
+      "walkMin": 13439.967187499999,
+      "workMin": 7295.9821875,
+      "staleWalkMin": 13439.967187499999,
+      "staleWorkMin": 7295.9821875
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 29,
+    "tick": 217,
+    "name": "광산1",
+    "cx": 2134,
+    "cy": 2126,
+    "type": "dryfield",
+    "pid": "p874",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 15,
+      "tick": 111,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 1,
+      "startDay": 10,
+      "startBodyDay": 7068902409,
+      "concurrent": false,
+      "walkMin": 21503.947500000002,
+      "workMin": 6143.985,
+      "staleWalkMin": 21503.947500000002,
+      "staleWorkMin": 6143.985
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 33,
+    "tick": 251,
+    "name": "광산1",
+    "cx": 2135,
+    "cy": 2127,
+    "type": "dryfield",
+    "pid": "p1371",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 27,
+      "tick": 201,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 14,
+      "startDay": 24,
+      "startBodyDay": 7068902423,
+      "concurrent": false,
+      "walkMin": 7295.9821875,
+      "workMin": 6719.98359375,
+      "staleWalkMin": 7295.9821875,
+      "staleWorkMin": 6719.98359375
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 34,
+    "tick": 255,
+    "name": "어촌6",
+    "cx": 2023,
+    "cy": 3920,
+    "type": "dryfield",
+    "pid": "p1224",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 16,
+      "tick": 118,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 7,
+      "startDay": 15,
+      "startBodyDay": 7068902414,
+      "concurrent": false,
+      "walkMin": 23231.94328125,
+      "workMin": 4415.98921875,
+      "staleWalkMin": 23231.94328125,
+      "staleWorkMin": 4415.98921875
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 35,
+    "tick": 267,
+    "name": "어촌14",
+    "cx": 1784,
+    "cy": 656,
+    "type": "dryfield",
+    "pid": "p930",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 14,
+      "tick": 104,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 4,
+      "startDay": 11,
+      "startBodyDay": 7068902410,
+      "concurrent": false,
+      "walkMin": 28991.92921875,
+      "workMin": 6719.98359375,
+      "staleWalkMin": 28991.92921875,
+      "staleWorkMin": 6719.98359375
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 44,
+    "tick": 334,
+    "name": "어촌11",
+    "cx": 1707,
+    "cy": 2751,
+    "type": "dryfield",
+    "pid": "p1624",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 31,
+      "tick": 231,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 15,
+      "startDay": 28,
+      "startBodyDay": 7068902428,
+      "concurrent": false,
+      "walkMin": 18047.955937500003,
+      "workMin": 5183.98734375,
+      "staleWalkMin": 18047.955937500003,
+      "staleWorkMin": 5183.98734375
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 47,
+    "tick": 354,
+    "name": "어촌14",
+    "cx": 1796,
+    "cy": 668,
+    "type": "dryfield",
+    "pid": "p1322",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 18,
+      "tick": 134,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 10,
+      "startDay": 16,
+      "startBodyDay": 7068902415,
+      "concurrent": false,
+      "walkMin": 40895.900156250005,
+      "workMin": 4223.9896875,
+      "staleWalkMin": 40895.900156250005,
+      "staleWorkMin": 4223.9896875
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 48,
+    "tick": 360,
+    "name": "농촌3",
+    "cx": 2015,
+    "cy": 3588,
+    "type": "dryfield",
+    "pid": "p651",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 11,
+      "tick": 81,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 2,
+      "startDay": 10,
+      "startBodyDay": 7068902410,
+      "concurrent": false,
+      "walkMin": 49151.88,
+      "workMin": 5375.986875,
+      "staleWalkMin": 49151.88,
+      "staleWorkMin": 5375.986875
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 52,
+    "tick": 391,
+    "name": "농촌3",
+    "cx": 2016,
+    "cy": 3561,
+    "type": "farmland",
+    "pid": "p1471",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 34,
+      "tick": 253,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 11,
+      "startDay": 18,
+      "startBodyDay": 7068902417,
+      "concurrent": false,
+      "walkMin": 43391.894062499996,
+      "workMin": 6143.985,
+      "staleWalkMin": 23615.94234375,
+      "staleWorkMin": 6143.985
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 53,
+    "tick": 397,
+    "name": "어촌11",
+    "cx": 1737,
+    "cy": 2744,
+    "type": "dryfield",
+    "pid": "p1527",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 21,
+      "tick": 156,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 12,
+      "startDay": 19,
+      "startBodyDay": 7068902418,
+      "concurrent": false,
+      "walkMin": 45887.887968749994,
+      "workMin": 3263.99203125,
+      "staleWalkMin": 45887.887968749994,
+      "staleWorkMin": 3263.99203125
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 56,
+    "tick": 419,
+    "name": "광산1",
+    "cx": 2111,
+    "cy": 2100,
+    "type": "dryfield",
+    "pid": "p1681",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 38,
+      "tick": 283,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 17,
+      "startDay": 33,
+      "startBodyDay": 7068902433,
+      "concurrent": false,
+      "walkMin": 23999.94140625,
+      "workMin": 8063.9803125,
+      "staleWalkMin": 23999.94140625,
+      "staleWorkMin": 8063.9803125
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 56,
+    "tick": 425,
+    "name": "어촌2",
+    "cx": 1672,
+    "cy": 368,
+    "type": "dryfield",
+    "pid": "p2614",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 41,
+      "tick": 306,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 20,
+      "startDay": 36,
+      "startBodyDay": 7068902435,
+      "concurrent": false,
+      "walkMin": 21503.947500000002,
+      "workMin": 8447.979375,
+      "staleWalkMin": 16703.959218750002,
+      "staleWorkMin": 8447.979375
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  },
+  {
+    "day": 60,
+    "tick": 448,
+    "name": "광산1",
+    "cx": 2107,
+    "cy": 2130,
+    "type": "dryfield",
+    "pid": "p8",
+    "category": "prior-day-task-after-headless",
+    "first": {
+      "day": 30,
+      "tick": 223,
+      "pid": null,
+      "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:22:78)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at _lifeClearDay (/workspace/Mini-T1531/server/villages.js:17208:5)\n    at _lifeHeadlessDay (/workspace/Mini-T1531/server/villages.js:17397:33)\n    at _lifeDailySteps (/workspace/Mini-T1531/server/villages.js:23983:11)\n    at _lifeDailySteps.next (<anonymous>)\n    at /workspace/Mini-T1531/server/villages.js:14901:23\n    at Object.g [as f] (/workspace/Mini-T1531/server/villages.js:14666:96)\n    at _drainTickJobs (/workspace/Mini-T1531/server/villages.js:15268:20)\n    at _t731Tick (/workspace/Mini-T1531/server/villages.js:14652:40)"
+    },
+    "task": {
+      "id": 16,
+      "startDay": 29,
+      "startBodyDay": 7068902429,
+      "concurrent": false,
+      "walkMin": 36671.91046875,
+      "workMin": 7487.98171875,
+      "staleWalkMin": 36671.91046875,
+      "staleWorkMin": 7487.98171875
+    },
+    "call": "Error\n    at Object.complete (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:20:300)\n    at _lifeLiveFarmTile (/workspace/Mini-T1531/server/villages.js:19430:29)\n    at Object.npcLifeTick (/workspace/Mini-T1531/server/villages.js:24123:7)\n    at V.npcLifeTick (/workspace/Mini-T1531/계측/T1704_2026-12-08/clear-observe.js:31:221)\n    at decideNpcBehavior (/workspace/Mini-T1531/server/zone.js:4897:66)\n    at npcStep (/workspace/Mini-T1531/server/zone.js:6374:77)\n    at _decOne (/workspace/Mini-T1531/server/zone.js:21056:10)\n    at /workspace/Mini-T1531/server/zone.js:21083:178\n    at Immediate.pump [as _onImmediate] (/workspace/Mini-T1531/scripts/t745-vclock.js:110:17)\n    at process.processImmediate (node:internal/timers:484:21)"
+  }
+]

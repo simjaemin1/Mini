@@ -1,0 +1,31 @@
+{
+  "label": "baseline7",
+  "command": [
+    "node",
+    "scripts/server-baseline-check.js",
+    "--make",
+    "/workspace/Mini-T1531/\uacc4\uce21/T1704_2026-12-08/observed7.json",
+    "--days",
+    "400",
+    "--seeds",
+    "7",
+    "--par",
+    "1",
+    "--vclock"
+  ],
+  "timeoutSec": 3600,
+  "startUTC": "2026-12-08T07:32:08Z",
+  "sources": {
+    "server/villages.js": "dac881720df854e88c8e496442e9b0b5f38a40e293ee10bd5882c713ba73daa5",
+    "server/zone.js": "8d030d4d8a5fe78fb54d46302d216f1764cdd89ee12ee431a9731b9e681ed6fb",
+    "server/bandits.js": "3c19bcf38ba138834705b4930905eeb7206c23de1434d2048717f9eeaf7e6c61",
+    "server/war-snapshot-host.js": "766b8207b4bf627dfd55dae90da7bfeeae7a8070de778363eebe7be911d2a496",
+    "server/village-site-rows.js": "10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61",
+    "server/zone-local-db.js": "401c50493df18eff96727fa053573269de11be79b8804e0f70178959f00d6b81",
+    "sim/economy-sim.js": "867d79093460cfe3f590027940bd1b072c94a5144d7cc70a9b34148fe1de965a",
+    "sim/economy-sim-v2.js": "8c30f5dcbd4107ed72e905c9a334a032e33b5db2d68cf1e0e355ac28b73bbfed",
+    "sim/war-core.js": "9692c15634a4bb489d43c77ac94b88c8a645b31444f70221db5261037caa5055"
+  },
+  "activeLocalSimulationBefore": [],
+  "node": "v22.23.4"
+}
