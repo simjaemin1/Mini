@@ -438,6 +438,20 @@ const _wdSentinel = (type, gid) => ({ px: -99, py: -99, type, gid, hp: MOB_DEF[t
 const SW = { mobs: [_wdSentinel('🐺', -1), _wdSentinel('🐯', -2)], agents: [], gameRich: null, crop: new Map(), forestCells: [], huntCells: [], day: '', V: null, _gid: 1e9 };
 let _wdCov = null, _wdVer = 0, _wcF = null;
 const _wdAg = new WeakMap(), _wdPredPool = [];
+// ═══ [D] ★[T1917] 몸짓 칸 `_ps` 를 그림판 종에도 — 사슴(🦌 → `deer` · 손잡이 `T1424_DEER_SHEET`) · 호랑이(🐯 → `tiger` · `T1631_TIGER_SHEET`) ═══
+//   종 손잡이(켬 기본 · `'0'` 만 끔 — welcome 칸과 같은 술어 · 부팅 때 읽는다)가 끔이면 그 종 그림자엔 칸이 안 선다(틱 바이트 종전).
+//   상태를 읽기만 한다 — 짐승 행동 · 굴림(`_rw`) · 세계 값 0. 값은 고라니 길(`_wdPose`)과 같은 뜻: 1 엎드림 · 2 뜯기(머리 숙임) · 0 그 밖(클라가 속도로).
+//   🦌: 잠 `sleep` → 1 · 풀뜯기 중 서 있음(`graze` · `pause > 0`) → 2 · 경계 `alert` 는 서서 얼어붙기라 0(고라니의 "숨을 곳에서 엎드림"은 고라니만).
+//   🐯: 잠 `sleep` · 늘어짐 `rest`(포식 뒤 · 추격 포기 뒤 — 블록이 제자리에 둔다) → 1 · 사체에 닿아 먹는 `feed`(사체 1 m 안 — 다가가는 걸음은 0) → 2.
+//   여우(`red_fox`)는 블록 종이 아니다(레거시 배회 몹 — 멈춤은 1.5초 서기뿐) → 칸 없음(보고 §1).
+const _T1917 = { '🦌': process.env.T1424_DEER_SHEET !== '0', '🐯': process.env.T1631_TIGER_SHEET !== '0' };
+function _t1917Pose(lm) {
+  if (lm.st === 'sleep') return 1;
+  if (lm.type === '🦌') return (lm.st === 'graze' && lm.pause > 0) ? 2 : 0;
+  if (lm.st === 'rest') return 1;
+  if (lm.st === 'feed') { const c = lm.tgt; return (c && Math.hypot(c.px - lm.px, c.py - lm.py) <= 1) ? 2 : 0; }
+  return 0;
+}
 const _wdStats = { runs: 0, skips: 0, cut: 0, maxN: 0, lastN: 0, habitat: 0, scanned: 0, riverside: 0 };
 /** 그 자리(px)의 야생 서식 — 호스트가 주면 그것(하네스의 가짜 땅), 아니면 정본 `chunk._wildClass`(사본 0). */
 function _wdClassOf(px, py) {
@@ -791,6 +805,7 @@ function _syncLab(lm, liveSet, list) {
   const rl = Math.hypot(dxp, dyp), rSpd = rl * H.TICK_HZ;
   sh.vx = rl > 1e-9 ? (dxp / rl) * rSpd * 32 : 0; sh.vy = rl > 1e-9 ? (dyp / rl) * rSpd * 32 : 0;   // px/s(클라 facing)
   H.setMobHp(sh, Math.max(1, Math.round(lm.hp * HP_SCALE)), 'wild'); lm._lsh = sh.hp;   // ★[T954] 존 몹 hp 는 존의 짐승 HP 문으로(조용한 낱말 · 하한 1 은 이 식 그대로)
+  if (_T1917[lm.type]) sh._ps = _t1917Pose(lm);   // ★[T1917] 그림판 종 몸짓 칸(머리말 [D]) · 종 손잡이 끔 = 안 선다
   H.chunkManager.updateMobChunk(sh);
   liveSet.add(lm);
   // 계측: 상태 전이(도주·돌진) + 종별 최고 실측 속도(검증: 🦌 질주 ≈13m/s=416px/s). <60 가드=텔레포트성 잡값 배제

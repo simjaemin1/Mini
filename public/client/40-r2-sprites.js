@@ -13,7 +13,8 @@
   //   `T1237_WATER_DEER`)면 `T1194` 미리보기 손잡이와 따로 그린다(`modelSpriteOn`). 그림자 = 메타 몸 크기(`lengthM` · `widthM`)를 땅 위 타원으로 그 행(여덟 방향)에
   //   눕혀 아이소 화면에 비춘 꼴(`modelShadow` — 옛 사슴 타원 대신 · 주검도 같은 크기). 몸짓 = 서버 `ps`(1 엎드림 `lie` · 2 풀 뜯기 `eat` — 뛸 때 말고).
   //   목록 · 메타 · 시트는 그림 문(T1123 `_gfetch` · `_gsrc`)을 지나 매니페스트(T1131 — webp 쌍둥이 · `?v=`)가 정한 주소로 받는다.
-  const _mdl = { idx: null, tried: false, sp: new Map(), anim: new Map(), seen: new Map(), dead: new Map() };
+  const _mdl = { idx: null, tried: false, sp: new Map(), anim: new Map(), seen: new Map(), dead: new Map(), hit: new Map() };
+  const T1917_HIT_FLASH = (() => { try { return new URLSearchParams(location.search).get('T1917_HIT_FLASH') === '1'; } catch (e) { return false; } })();   // ★[T1917 덧] 맞을 때 번쩍 — 끔 기본(재민이 그림 보고 정함)
   function modelSpriteIndex() {
     if (_mdl.idx || _mdl.tried) return _mdl.idx;
     _mdl.tried = true;
@@ -91,6 +92,12 @@
     const k = modelClipFrame(e, mob);
     const dx = Math.round(x - m.anchorX), dy = Math.round(y - m.anchorY);
     ctx.drawImage(e.imgs[k.clip], k.frame * fw, row * fh, fw, fh, dx, dy, fw, fh);
+    if (T1917_HIT_FLASH && mob.mid != null) {   // ★[T1917 덧] 맞을 때 번쩍 — 주소 꼬리표 `?T1917_HIT_FLASH=1`(클라만 · 끔 기본 · 끄면 이 줄이 안 돈다)
+      const h = _mdl.hit.get(mob.mid), now = performance.now();   // hp 가 줄어든 순간(틱 `hp` · `mob_damaged` 둘 다 같은 칸)부터 0.1초 — 같은 판을 '더하기'로 한 번 더(투명 화소는 0 을 더함 = 그림 밖은 그대로)
+      if (h && mob.hp < h.hp) h.t = now;
+      if (!h) _mdl.hit.set(mob.mid, { hp: mob.hp, t: -Infinity }); else h.hp = mob.hp;
+      if (h && now - h.t < 100) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.7; ctx.drawImage(e.imgs[k.clip], k.frame * fw, row * fh, fw, fh, dx, dy, fw, fh); ctx.restore(); }
+    }
     if (mob.mid != null) _mdl.seen.set(mob.mid, { type: mob.type, x: mob.x, y: mob.y, row });   // [T1210] 주검이 제 방향을 찾는 자리(세계 좌표)
     if (!window.__mdlDbg) window.__mdlDbg = {};
     window.__mdlDbg[mob.mid != null ? mob.mid : mob.type] = { type: mob.type, row, dx, dy, fw, fh, clip: k.clip, frame: k.frame };   // 진단 훅(하네스 · 화면 대조)

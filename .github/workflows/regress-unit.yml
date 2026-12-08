@@ -221,6 +221,7 @@ jobs:
               test-t1838-health-no-del.js
               test-t1843-release-hp.js
               test-t1848-rest-any.js
+              test-t1917-pose.js
               test-t772-leg.js
               test-t958-house-real.js
               test-t976-want-capped.js

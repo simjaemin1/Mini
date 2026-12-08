@@ -45,7 +45,7 @@ require(path.join(ROOT,'server','zone.js'));`);
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e.message).slice(0, 200)));
   pg.on('console', (m) => { if (m.type() === 'error') errs.push('[console] ' + m.text().slice(0, 200)); });
-  await pg.goto(`http://localhost:${CPORT}/`); await sleep(2000);
+  await pg.goto(`http://localhost:${CPORT}/${process.env.QS ? '?' + process.env.QS : ''}`);   // [T1917] QS = 주소 꼬리표(클라 손잡이 · 예: T1917_HIT_FLASH=1) await sleep(2000);
   try { const b = await pg.$('#enter'); if (b) await b.click(); } catch (e) {}
   await sleep(20000);
   await pg.evaluate(() => { window.__terrain19.freezeT = 0.30; window.__terrain19.windOff = true; });   // shot-fixedcam 과 같은 고정(물결 · 바람)
@@ -79,6 +79,10 @@ require(path.join(ROOT,'server','zone.js'));`);
     out.mobs.shotc = scr(px + 200, py + 120);
     return out;
   }, [TYPE, WD || DS, WITH]);
+  if (process.env.HITDRIP === '1') await pg.evaluate(() => {   // [T1917] 곁 몸(shotside)의 hp 를 50 ms 마다 1 씩 줄인다(0.1초 번쩍이 찍히게 · 30 에서 되감음)
+    const c = [...conns.values()].find((z) => z.role === 'primary') || [...conns.values()][0];
+    setInterval(() => { const m = c.mobs.get('shotside'); if (m) m.hp = m.hp > 2 ? m.hp - 1 : 30; }, 50);
+  });
   await sleep(3500);
   await pg.screenshot({ path: OUT + '_full.png' });
   const dbg = await pg.evaluate(() => (window.__mdlDbg ? JSON.parse(JSON.stringify(window.__mdlDbg)) : null));
