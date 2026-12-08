@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
 // @bait 2
-// === scripts/test-t1903-snap-cheap.js — 겹친 원자 저장 합치기(`T1903_SNAP_CHEAP` · 끔 기본 · T1903 · 2026-12-08) ===========================
+// === scripts/test-t1903-snap-cheap.js — 겹친 원자 저장 합치기(`T1903_SNAP_CHEAP` · T1916 부터 켬 기본 · `=0` 만 끔 · T1903 · 2026-12-08) ===========================
 //
 // ★왜: 원자 모드(전쟁 · 도적 점검 — 1020 서버 판은 날 46 부터 끝까지)에서 날 마감마다 원자 저장(마을 행 전부 + 메타 20 MB · 한 번 약 1초)이 세 번 잇달아 돌았다
 //   (틱 꼬리 T1005 표 → 다음 틱 머리 저장 큐 → T1034 메타 표). 켬 = 원자 저장이 성공하면 그 앞에 쌓인 쓸 일 표 셋을 지운다(그 저장이 이미 더 늦은 값으로 덮었다).
 //
 // 지키는 것(하루 60초 · 마을 6 · 훅이 도적 점검 문 `t1544NeedsCheckpoint` 를 참으로 세워 원자 모드를 만든다 · T1827 하네스 꼴):
-//   ① 글자 — 손잡이 `'1'` 만 켬 · 끔 갈래 = 종전 글자(메타 다시 파싱 · 표 그대로)
+//   ① 글자 — 손잡이 `'0'` 만 끔(T1916 켬 기본) · 끔 갈래 = 종전 글자(메타 다시 파싱 · 표 그대로)
 //   ② 끔 · 켬 나란히 날 1 → 3(날마다 한가운데 메타 저장 문을 한 번 더 두드려 같은 날 둘째 요청을 만든다) — 켬은 원자 저장(마을 행 전부를 한 번에 쓰는 저장)이 끔보다 적다 · 날 마감마다 적어도 한 번은 쓴다 ·
 //      ★합친 횟수(`__t1903.stat().saves`) = 디스크에 실제로 쓴 원자 저장 수(합치기는 쓴 저장 뒤에만)
 //   ③ 켬 · 하루 한가운데(날 머리 40 ~ 70 %) SIGKILL → 켬으로 다시 뜸: 거절 0 · 곳간 합 · 금고 · 명부 · 캐러밴 · 도적 칸 = 마지막 원자 저장 순간
@@ -34,8 +34,8 @@ const DAY = 60000;
 console.log('\n=== T1903 겹친 원자 저장 합치기(`T1903_SNAP_CHEAP`) ===');
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
-ok(V.includes("const T1903_SNAP_CHEAP = process.env.T1903_SNAP_CHEAP === '1' || process.env.T1903_SNAP_CHEAP === '2';") && V.includes("const T1916_SNAP_ONE = process.env.T1903_SNAP_CHEAP === '2';"),
-  "손잡이 `'1'` · `'2'` 만 켬(끔 기본) · `'2'` 만 표만 들기");
+ok(V.includes("const T1903_SNAP_CHEAP = process.env.T1903_SNAP_CHEAP !== '0';") && V.includes("const T1916_SNAP_ONE = process.env.T1903_SNAP_CHEAP === '2';"),
+  "손잡이 — 합치기 켬 기본(`'0'` 만 끔 · T1916) · `'2'` 만 표만 들기(끔 기본)");
 ok(V.split(SAVE_LINE).length === 2 && V.includes("_warSnapStored = T1903_SNAP_CHEAP ? _t1903LastSnap : Object.prototype.hasOwnProperty.call(JSON.parse(meta), 't1517WarSnap');"),
   '끔 갈래 = 종전(표를 안 지움 · 메타 글을 다시 파싱해 스냅 칸을 찾음)');
 ok(V.split(HEAD_LINE).length === 2 && V.split('if (T1916_SNAP_ONE').length === 3, "[T1916] 틱 머리 원자 저장 문은 그대로 한 곳 · 값 '2' 갈래는 두 곳(T1005 틱 꼬리 · T1034 메타 표)");
