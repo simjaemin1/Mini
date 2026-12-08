@@ -23207,6 +23207,10 @@ function* _t1331DaySteps(vil, day) {
     const r = B.gameRatio(vid), h = B.W.hab.get(vid);
     if (r != null && h && h.base != null && vil.econ && vil.econ.land) vil.econ.land.game = +(h.base * r).toFixed(2);
   }
+  if (_lifeEcon().T1936_HUNT_SEEN && vil.econ) {   // ★[T1936] 켬 = 사냥꾼이 쫓을 수 있는 몸(이 무리터에 집을 둔 몸)으로 사냥 땅 무게를 날마다 — 바닥 없음(끔 = 이 칸이 안 선다 · econ 종전 글자)
+    const h = B.W.hab.get(vid), n = B.nOf(vid), base = (h && h.base != null) ? h.base : (vil.econ.land ? vil.econ.land.game : 0);
+    vil.econ._t1936Game = !h ? 0 : (h.N0 > 0 ? base * Math.min(1, n / h.N0) : (n > 0 ? base : 0));
+  }
   const u = process.cpuUsage(u0), us = u.user + u.system;
   _t1331Stat.cpuUs += us; if (us > _t1331Stat.cpuMax) _t1331Stat.cpuMax = us;
 }
