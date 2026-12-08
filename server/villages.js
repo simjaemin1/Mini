@@ -12417,7 +12417,87 @@ function _warSnapToSlots(g) {
 //   같은 (cx, cy)(실수 그대로 — 나선 점은 실수 원점에서 돈다)의 답은 같다 ⇒ 기억한 답의 사본을 준다(손잡이 0 · 값 같음). 멈춘 판(씨 42 날 372)의 하루 몫에서
 //   선 대형 병사가 걸음마다 같은 막힌 슬롯을 다시 나선으로 돌던 몫(CPU 30 + 14%)이다. 세대가 바뀌거나 칸이 20만을 넘으면 비운다(비워도 값은 같다).
 const T1531_HOLD_FAST = process.env.T1531_HOLD_FAST === '1';
+// ★★[T1805 2026-12-07 · T1797 회부 · 안 끝나는 교전] 손잡이 `T1805_MUSTER_REACH`(★[T1883] 켬 기본 · `=0` 끔(되돌림) = 종전 글자 — 버그 고침 · 족보 1185 · 1197 · 1203 · 1214 · 1262).
+//   OFF-d926 날 927 표(보고 T1805 표 1): 못 모인 몸 52 가 다 슬롯 칸이 물(호수)이다. 우회 표적(`det.target`)은 막힌 슬롯을 설 수 있는 **가장 가까운 칸**(나선 `_warStandNear`)으로
+//     옮기는데 그 칸이 호수 건너편이다 — 4방으로 이어져 있어도 걸음 길이 1,543 ~ 1,621칸(꺼냄 56 ~ 61만)이라 재개형 탐색 상한(`ROUTE_MAX_POPS` 25만) 안에 못 찾고
+//     "길 없음"(`_t804f`) · 다시 묻기를 되풀이한다 ⇒ 전진 쪽이 끝내 안 모여 대치 시계가 틱마다 되돌아간다(`f.gapT = f.t`).
+//   켬: 막힌 슬롯은 대형 원점(지휘 자리 `g.cmd`)에서 슬롯 쪽으로 같은 막힘 술어(`_warBlockedCell`)로 한 칸씩 나아가 **처음 막히기 바로 앞 점**으로 옮긴다 —
+//     원점에서 곧게 닿는 점이라 대형 축 차례(원점 → 슬롯 방향 · 먼 슬롯이 더 멀리)가 그대로이고 새 수 0(걸음 = 칸 하나 · 셀 = 칸 단위). 원점 칸이 막혔으면 종전 나선.
+//     못 찾은 표적 기억(`_t804f`)은 목표 칸 열쇠라 표적이 옮겨지면 저절로 다시 묻는다 · 걸음 기억은 저장 밖이라 켜는 판(다시 뜸)엔 옛 표적의 길 · 찾는 중이 없다.
+const T1805_MUSTER_REACH = process.env.T1805_MUSTER_REACH !== '0';
+// ★[T1843 2026-12-07 · T1840 덧붙임 · 재민 11-05 "추상 다 없애자"] 손잡이 `T1843_RELEASE_HP`(끔 기본 · `'1'` 만 켬) — 켬 = 출정이 풀릴 때(`_warReleasePid`) HP 를 가득으로 쓰지 않는다:
+//   다친 병사는 다친 채 마을 몸으로 돌아가 있는 회복 길(날 경계 `NPC_HP_DAY` × `npcRegenMul` · hp < 60 % 요양 `SCH_REST_IN`)로 낫는다. 새 수 0 · 끔 = 종전 바이트.
+const T1843_RELEASE_HP = process.env.T1843_RELEASE_HP === '1';
+// ★[T1848 2026-12-07 · T1843 회부 1] 손잡이 `T1848_REST_ANY`(끔 기본 · `'1'` 만 켬) — 켬 = 스폰 안 된(몸 걸음이 안 도는) 마을 몸도 날 경계 회복 줄에서 같은 요양 문(`_restGate`)을 거친다:
+//   hp < 60 % 면 요양(일 몫 0 · 하루 `NPC_HP_DAY.rest` × 약초 × `npcRegenMul`) · 가득이면 일로. 새 수 0 · 끔 = 종전 바이트(그 줄을 안 부름).
+const T1848_REST_ANY = process.env.T1848_REST_ANY === '1';
+const _t1805Ray = { gen: null, m: new Map() };
+function _t1805RayPt(ox, oy, tx, ty) {   // 원점 (ox,oy) → 슬롯 (tx,ty) 곧은 줄에서 처음 막힌 칸 바로 앞 점 · 원점이 막혔으면 null
+  if (_warBlockedCell(ox, oy)) return null;
+  const M = _t1805Ray, gen = state._warNoCollide ? null : state._warRectCells, k = ox + ',' + oy + '>' + tx + ',' + ty;
+  if (M.gen !== gen || M.m.size > 200000) { M.gen = gen; M.m.clear(); }
+  const v = M.m.get(k); if (v) return { x: v.x, y: v.y };
+  const dx = tx - ox, dy = ty - oy, D = Math.hypot(dx, dy), n = Math.ceil(D);
+  let px = ox, py = oy;
+  for (let i = 1; i <= n; i++) { const f = Math.min(1, i / D), x = ox + dx * f, y = oy + dy * f; if (_warBlockedCell(x, y)) break; px = x; py = y; }
+  M.m.set(k, { x: px, y: py }); return { x: px, y: py };
+}
 const _t1531Hold = require('./war-hold-fast').create(state, SZ);
+// ★★[T1825 2026-12-07 · T1813 회부 · W49] 켬(`T1805_MUSTER_REACH` 기본 · `=0` 이면 안 불림)일 때만 — 막힌 슬롯의 표적을 대형 전체로 한 번에 나눈다(끔 = 위 글자 그대로 · 이 절은 안 불림).
+//   T1813 OFF-d926 날 945 W49: 건물이 원점 곁 슬롯 43 을 막자 곧은 줄 앞 점(`_t1805RayPt`)이 원점 곁 몇 점에 겹쳐 `_muSeparate` 가 5 몸을 밀어내 끝내 안 모였다.
+//   표적 = 존 정본 나선(`deps.standCellNear` · 슬롯에서 고리 차례 = 가까운 차례)이 내는 점 가운데 처음으로
+//     ⓐ 대형 원점 칸에서 4방으로 이어진 열린 칸(같은 술어 `_warBlockedCell` · 슬롯 상자 + 나선 반경 안 BFS)이고
+//     ⓑ 같은 대형의 다른 표적(안 막힌 슬롯 점 · 지휘 원점 · 앞서 옮긴 표적)과 슬롯 간격(`MU.SLOT_GAP`) 안에 안 드는 점.
+//   못 얻으면(나선 24 고리 안에 없음 · 원점 칸이 막힘) 종전 켬 글자(곧은 줄 앞 점 → 나선)로 — 그 수만 `_t1825Stat.miss` 에 센다. 새 수 0.
+const _t1825Stat = { assign: 0, groups: 0, moved: 0, miss: 0, originBlk: 0 };
+function _t1825Assign(g, key, gen) {
+  const WL = state.warLive, MU = WL.MU, cs = Math.cos(g.heading), sn = Math.sin(g.heading);
+  const R = { key, gen, m: new Map(), moved: [], miss: 0, originBlk: false, blk: 0 };
+  g._t1825 = R; _t1825Stat.assign++;
+  const pts = []; let x0 = g.cmd.cx, x1 = g.cmd.cx, y0 = g.cmd.cy, y1 = g.cmd.cy;
+  for (const u of g.units) { if (u.dead || u.cmd) continue;
+    const tx = g.cmd.cx + u.slx * cs - u.sly * sn + (u.jx || 0), ty = g.cmd.cy + u.slx * sn + u.sly * cs + (u.jy || 0);
+    const b = _warBlockedCell(tx, ty); pts.push({ tx, ty, b }); if (b) R.blk++;
+    if (tx < x0) x0 = tx; if (tx > x1) x1 = tx; if (ty < y0) y0 = ty; if (ty > y1) y1 = ty; }
+  if (!R.blk) return R;
+  _t1825Stat.groups++;
+  let ox = Math.floor(g.cmd.cx), oy = Math.floor(g.cmd.cy);
+  if (_warBlockedCell(g.cmd.cx, g.cmd.cy)) {   // ★[T1830 덧붙임 · T1825 회부 2] 원점 칸이 막혔으면 덩이 씨 = 원점에서 가장 가까운 열린 칸(존 정본 나선 차례 · 새 수 0)
+    const f0 = state.deps && state.deps.standCellNear; let c0 = null; if (f0) { try { c0 = f0(g.cmd.cx * SZ, g.cmd.cy * SZ, (x, y) => _warBlockedCell(x / SZ, y / SZ)); } catch (_) { c0 = null; } }
+    if (!c0) { R.originBlk = true; R.miss = R.blk; _t1825Stat.originBlk++; _t1825Stat.miss += R.blk; return R; }
+    R.seed = [c0.x / SZ, c0.y / SZ]; _t1825Stat.seedMoved = (_t1825Stat.seedMoved || 0) + 1; ox = Math.floor(c0.x / SZ); oy = Math.floor(c0.y / SZ);
+    x0 = Math.min(x0, ox); x1 = Math.max(x1, ox); y0 = Math.min(y0, oy); y1 = Math.max(y1, oy); }
+  // ⓐ 원점 칸에서 4방으로 이어진 열린 칸 — 슬롯 상자 + 나선 반경(24 고리 = 존 정본 상수)만큼 둘레
+  const PAD = 25, bx0 = Math.floor(x0) - PAD, bx1 = Math.floor(x1) + PAD, by0 = Math.floor(y0) - PAD, by1 = Math.floor(y1) + PAD, W = bx1 - bx0 + 1;
+  const reach = new Uint8Array(W * (by1 - by0 + 1)), q = [ox, oy]; reach[(oy - by0) * W + (ox - bx0)] = 1;
+  for (let i = 0; i < q.length; i += 2) { const cx = q[i], cy = q[i + 1];
+    for (let d = 0; d < 4; d++) { const nx = cx + (d === 0 ? 1 : d === 1 ? -1 : 0), ny = cy + (d === 2 ? 1 : d === 3 ? -1 : 0);
+      if (nx < bx0 || nx > bx1 || ny < by0 || ny > by1) continue; const k = (ny - by0) * W + (nx - bx0);
+      if (reach[k]) continue; if (_warBlockedCell(nx + 0.5, ny + 0.5)) { reach[k] = 2; continue; } reach[k] = 1; q.push(nx, ny); } }
+  const inR = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y); return ix >= bx0 && ix <= bx1 && iy >= by0 && iy <= by1 && reach[(iy - by0) * W + (ix - bx0)] === 1; };
+  // ⓑ 같은 대형의 다른 표적 — 안 막힌 슬롯 점 · 지휘 원점 · 앞서 옮긴 표적(칸 색인 · 3×3 이웃)
+  const GAP = MU.SLOT_GAP, idx = new Map(), put = (x, y) => { const k = Math.floor(x / GAP) + ',' + Math.floor(y / GAP); const a = idx.get(k); if (a) a.push(x, y); else idx.set(k, [x, y]); };
+  const near = (x, y) => { const gx = Math.floor(x / GAP), gy = Math.floor(y / GAP);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = idx.get((gx + i) + ',' + (gy + j)); if (!a) continue;
+      for (let t = 0; t < a.length; t += 2) if (Math.hypot(a[t] - x, a[t + 1] - y) < GAP) return true; }
+    return false; };
+  if (R.seed) put(R.seed[0], R.seed[1]); else put(g.cmd.cx, g.cmd.cy); for (const p of pts) if (!p.b) put(p.tx, p.ty);   // 지휘 몸 표적 = 원점(막혔으면 같은 나선의 가장 가까운 열린 칸 = 덩이 씨)
+  const f = state.deps && state.deps.standCellNear;
+  for (const p of pts) { if (!p.b) continue;
+    let c = null; if (f) { try { c = f(p.tx * SZ, p.ty * SZ, (x, y) => { const cx = x / SZ, cy = y / SZ; return _warBlockedCell(cx, cy) || !inR(cx, cy) || near(cx, cy); }); } catch (_) { c = null; } }
+    if (!c) { R.miss++; _t1825Stat.miss++; continue; }
+    const t = { x: c.x / SZ, y: c.y / SZ }; put(t.x, t.y); R.m.set(p.tx + ',' + p.ty, t); R.moved.push([p.tx, p.ty, t.x, t.y]); _t1825Stat.moved++; }
+  return R;
+}
+function _t1825Pick(g, tx, ty) {   // 막힌 슬롯 (tx,ty) 의 표적 · 없으면 null(→ 종전 켬 글자)
+  if (!g || !g.cmd || !g.units || !state.warLive) return null;
+  const gen = state._warNoCollide ? null : state._warRectCells;
+  let alive = 0; for (const u of g.units) if (!u.dead) alive++;
+  const key = g.cmd.cx + ',' + g.cmd.cy + ',' + g.heading + ',' + g.units.length + ',' + alive;
+  let R = g._t1825; const k = tx + ',' + ty;
+  if (!R || R.key !== key || R.gen !== gen || (!R.m.has(k) && !R._tried)) { R = _t1825Assign(g, key, gen); if (!R.m.has(k)) R._tried = true; }
+  const t = R.m.get(k); return t ? { x: t.x, y: t.y } : null;
+}
 const _t1349Stand = { gen: null, m: new Map(), hit: 0, miss: 0 };
 function _warStandNear(cx, cy) {
   if (!_warBlockedCell(cx, cy)) return { cx, cy };
@@ -12838,7 +12918,9 @@ function _warDetourFor(body, walk) {
   det.clear = (u, tx, ty) => { const MPC = state.warLive.M_PER_CELL; return _warClearLine(u.x * MPC, u.y * MPC, tx * MPC, ty * MPC); };
   if (T790_NO_SNAP) {
     det.walk = (u, tx, ty, st) => _t804Way(u, u.x, u.y, tx, ty, st, body); det.body = body;
-    const target = (tx, ty) => { const blocked = _warBlockedCell(tx, ty); if (T1531_HOLD_FAST) target.meta = blocked; const p = blocked ? _warStandNear(tx, ty) : null; return p ? { x: p.cx, y: p.cy } : { x: tx, y: ty }; };
+    const target = (tx, ty) => { const blocked = _warBlockedCell(tx, ty); if (T1531_HOLD_FAST) target.meta = blocked;
+      if (blocked && T1805_MUSTER_REACH) { const g = [body.atkGroup, body.defGroup, body.retGroup].find((x) => x && x.detour === det); const r = g && g.cmd ? (_t1825Pick(g, tx, ty) || _t1805RayPt(g.cmd.cx, g.cmd.cy, tx, ty)) : null; if (r) return r; }   // ★[T1805] 켬 — ★[T1825] 대형이 나눈 표적(이어짐 · 안 겹침 · 가까움) · 못 얻으면 원점에서 곧게 닿는 앞 점
+      const p = blocked ? _warStandNear(tx, ty) : null; return p ? { x: p.cx, y: p.cy } : { x: tx, y: ty }; };
     const reuse = (blocked, tx, ty) => {
       if (!blocked || !state.deps.standCellNear) return true;
       const M = _t1349Stand;
@@ -13484,7 +13566,8 @@ function _warReleasePid(pid) {
   try { const vil = (p.simVillageId != null) ? state.byDbId.get(p.simVillageId) : null; if (vil && state.war && state.war.warDraftReleasePid) state.war.warDraftReleasePid(vil, pid); } catch (_) { }
   p._muster = false; p._muType = null; p.simWar = false; p._brout = false; p._bcmd = false; p._bt = undefined; p._bside = undefined;
   p._wpx = undefined; p._wpy = undefined;
-  _setHp(p, p.maxHp || 100, 'release'); p.vx = 0; p.vy = 0; npcs.add(pid);   // ★[T942] 문으로
+  if (!T1843_RELEASE_HP) _setHp(p, p.maxHp || 100, 'release');   // ★[T1843] 켬 = 다친 채 풀린다(위 손잡이 주석)
+  p.vx = 0; p.vy = 0; npcs.add(pid);   // ★[T942] 문으로
 }
 // ════════════════════════════════════════════════════════════════
 // ★★[T423 2026-09-26 · 군량 = 행위 ⓐ · PM #68] **짐이 먹는다** — 설계_군량_행위 §1-ⓐ 그대로.
@@ -15533,7 +15616,7 @@ function __p3Bind(mock) {
     _t619Region, _t619RedigKeep,   // ★[T619] 쌍 둘레 · 다시 파기 거르개 — 자(`t619-h-audit`)가 **이 함수**로 센다(사본 0)
     _econSameOf, _warEatBySpoil,   // ★[T458] 같은 물건 한 줄 · 상하는 것부터 — 하네스가 **이 함수**로 등가 표를 센다(사본 0)
     _warLootAccept, _warLootPickup,   // ★[T466] 약탈 = 행위 — 하네스가 운영과 같은 훅을 war-core 에 건다
-    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
+    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, _warReleasePid, _restGate, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
     _t476Decide, _t476DenVil,   // ★[T476] 토벌 결단 · 소굴 어댑터 — 하네스가 운영과 같은 결단을 부른다
     _warRationLayDownBody, _warBagDrop, _t476DenRefresh, _t476DenSync,   // ★[T748] 켬 전용 일곱 길 — 하네스(`test-moment-lot` ⑨~)가 **이 함수들**을 그대로 부른다(사본 0)
     _t312Deliver, _t347Deliver, _t544PackPut, _t544PackIn, _t368Hold, _t368Deliver,
@@ -24259,7 +24342,7 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
       const regenMul = _lifeEcon().npcRegenMul(econ, vil.npcPids.length);   // ★[T1197] 식은 econ 으로 옮겼다(건강 · 행복 · 식량 배수 — 값 무변 · 날 경계의 몸 게이지 회복이 같은 함수를 읽는다)
       const _as = [];
       let _restN = 0;
-      for (const pid of vil.npcPids) { const a = _pl.get(pid); if (a && a.isNpc) { _as.push(a); if (a._rest && (a.hp || 0) < (a.maxHp || 100)) _restN++; } }
+      for (const pid of vil.npcPids) { const a = _pl.get(pid); if (a && a.isNpc) { _as.push(a); if (T1848_REST_ANY) _restGate(a); if (a._rest && (a.hp || 0) < (a.maxHp || 100)) _restN++; } }   // ★[T1848] 켬 = 스폰 여부와 무관하게 같은 요양 문(`_restGate`) — 날 경계에서
       let _herbMul = 1;   // 약재 치료(§9 2차): 요양자 1인당 일 0.5 소비 → 요양 회복 ×1.6(부분 공급=비례, 없으면 현행)
       if (_restN > 0) {
         const _hN = _restN * 0.5, _hH = (econ.storage && econ.storage.herb) || 0, _hT = Math.min(_hN, _hH);
@@ -24283,6 +24366,14 @@ function* _lifeDailySteps(vil) {   // 게임일 경계: 크루·클레임 재대
   _sub('hp');
   const _lms = Date.now() - _lt0;
   if (_lms > _lifeMax) { _lifeMax = _lms; _lifeMaxName = vil.name; }
+}
+// ★[T1848 2026-12-07 · T1843 회부 1 · PM "같게 한다(한 정본)"] **요양 문 하나** — 드는 문 hp < 최대 × `SCH_REST_IN`(0.6) · 나오는 문 가득(히스테리시스).
+//   몸 걸음(`npcLifeTick` · 스폰된 몸)과 날 경계 회복 줄(손잡이 `T1848_REST_ANY` 켬 = 스폰 안 된 몸도)이 이 함수만 읽는다. 상태 칸은 같은 `_rest`(새 칸 0).
+//   참 = 요양 중(그대로 · 새로 듦) · 거짓 = 일(가득으로 나옴 포함).
+function _restGate(npc) {
+  if (npc._rest) { if ((npc.hp || 0) >= (npc.maxHp || 100)) { npc._rest = 0; return false; } return true; }
+  if (npc.hp != null && npc.hp > 0 && npc.hp < (npc.maxHp || 100) * SCH_REST_IN) { npc._rest = 1; return true; }
+  return false;
 }
 function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도주 뒤·야간 귀가 게이트 앞) — true=일과 소유(레거시 차단)
   if (!LIFE_ON) return false;
@@ -24318,12 +24409,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
   //     현장 목록 · 나무 목록 · 어장 예산 · 작물 달처럼 **econ 날에 묶인 장부**는 `day`(세계 날)를 그대로 쓴다 — 1단계는 econ 경계가 세계 시계다(두 날이 섞이면 같은 장부를 두 번 연다).
   const bday = T720_LON_DAY ? (state.dayMs ? _bodyDay(npc, now) : 0) : day;
   // 요양(랩 a.rest 6298·7526): hp<60% 진입 → 진행 작업 반납·자택 요양. 만피 해제(회복=zone.js 자연 리젠 — 히스테리시스 동형)
-  if (npc._rest) {
-    if ((npc.hp || 0) >= (npc.maxHp || 100)) npc._rest = 0;
-    else { if(npc._t1302Terr){npc._t1302Terr.at=null;npc._t1302Terr.last=null;} if(npc._t1181Haul)npc._t1181Haul.at=null; _lifeDropTask(vil, npc); _lifeGoHome(npc, '요양'); return true; }
-  } else if (npc.hp != null && npc.hp > 0 && npc.hp < (npc.maxHp || 100) * SCH_REST_IN) {
-    npc._rest = 1; if(npc._t1302Terr){npc._t1302Terr.at=null;npc._t1302Terr.last=null;} if(npc._t1181Haul)npc._t1181Haul.at=null; _lifeDropTask(vil, npc); _lifeGoHome(npc, '요양'); return true;
-  }
+  if (_restGate(npc)) { if(npc._t1302Terr){npc._t1302Terr.at=null;npc._t1302Terr.last=null;} if(npc._t1181Haul)npc._t1181Haul.at=null; _lifeDropTask(vil, npc); _lifeGoHome(npc, '요양'); return true; }   // ★[T1848] 문 식은 `_restGate` 하나(날 경계 헤드리스 몸도 같은 함수 · 값 무변)
   if (_t1181Step(vil,npc,now,fv<dayR&&fv>=(npc._dOff||0))) return true;
   const _fishCap = _lifeEcon().T312_FISH_ACT && (npc._t312Kg||0)>0 ? _carryCfg()?.CFG?.CAP_KG : 0;
   if (T1416_CARRY_HOME && T720_LON_DAY && npc._t1416Go && _t720Step(vil, npc, now, fv, dayR, bday, true)) return true;   // ★[T1416 ④] 손이 찬 사냥꾼 — 만재 어부와 같은 곳간 길(아래 줄 · 끔 = 이 줄 안 선다)
