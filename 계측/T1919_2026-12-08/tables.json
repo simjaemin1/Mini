@@ -1,0 +1,161 @@
+{"same":{
+"n-1020~g-1020":
+{"rowsA":40800,"rowsB":40800,"same":40800,"first":null,"endA":{"d":800,"N":6640},"endB":{"d":800,"N":6640}}
+,
+"n-7~g-7":
+{"rowsA":40800,"rowsB":40800,"same":40800,"first":null,"endA":{"d":800,"N":6211},"endB":{"d":800,"N":6211}}
+,
+"n-42~g-42":
+{"rowsA":40800,"rowsB":40800,"same":40800,"first":null,"endA":{"d":800,"N":6530},"endB":{"d":800,"N":6530}}
+,
+"ln~lg":
+{"rowsA":93075,"rowsB":93075,"same":93075,"first":null,"endA":{"d":2625,"N":10439},"endB":{"d":2625,"N":10439}}
+},"kfuel":{
+"1020":
+{"T":{"a":{"dK":940,"by":{"slot":41,"prod":388,"fuel":511,"none":0},"cold":870,"y1dK":250,"fd":0,"nat":78,"Nend":0},"o":{"dK":1037,"by":{"slot":25,"prod":431,"fuel":581,"none":0},"cold":944,"y1dK":250,"fd":0,"nat":69,"Nend":0},"n":{"dK":1019,"by":{"slot":33,"prod":365,"fuel":621,"none":0},"cold":957,"y1dK":250,"fd":0,"nat":75,"Nend":0}},"oMinusA":{"dK":97,"fuel":70,"prod":43,"slot":-16,"cold":74},"nMinusA":{"dK":79,"fuel":110,"prod":-23,"slot":-8,"cold":87}}
+,
+"7":
+{"T":{"a":{"dK":954,"by":{"slot":11,"prod":211,"fuel":732,"none":0},"cold":867,"y1dK":244,"fd":10,"nat":71,"Nend":0},"o":{"dK":1020,"by":{"slot":16,"prod":365,"fuel":639,"none":0},"cold":921,"y1dK":244,"fd":11,"nat":69,"Nend":0},"n":{"dK":863,"by":{"slot":3,"prod":224,"fuel":636,"none":0},"cold":792,"y1dK":244,"fd":11,"nat":67,"Nend":0}},"oMinusA":{"dK":66,"fuel":-93,"prod":154,"slot":5,"cold":54},"nMinusA":{"dK":-91,"fuel":-96,"prod":13,"slot":-8,"cold":-75}}
+,
+"42":
+{"T":{"a":{"dK":1002,"by":{"slot":77,"prod":352,"fuel":573,"none":0},"cold":913,"y1dK":352,"fd":3,"nat":72,"Nend":0},"o":{"dK":975,"by":{"slot":34,"prod":368,"fuel":573,"none":0},"cold":870,"y1dK":352,"fd":25,"nat":70,"Nend":0},"n":{"dK":1032,"by":{"slot":51,"prod":293,"fuel":688,"none":0},"cold":958,"y1dK":352,"fd":10,"nat":69,"Nend":0}},"oMinusA":{"dK":-27,"fuel":0,"prod":16,"slot":-43,"cold":-43},"nMinusA":{"dK":30,"fuel":115,"prod":-59,"slot":-26,"cold":45}}
+},"loaded":
+{
+ "la-1020": {
+  "days": [
+   801,
+   2625
+  ],
+  "starve": 0,
+  "empty": 0,
+  "emptyNames": [],
+  "endN": 10475,
+  "fdMed": 82.42,
+  "famGatePct": 0.1,
+  "fake": null
+ },
+ "ln-1020": {
+  "days": [
+   801,
+   2625
+  ],
+  "starve": 0,
+  "empty": 0,
+  "emptyNames": [],
+  "endN": 10439,
+  "fdMed": 94.94,
+  "famGatePct": 0.1,
+  "fake": null
+ },
+ "lf-1020": {
+  "days": [
+   801,
+   2625
+  ],
+  "starve": 0,
+  "empty": 0,
+  "emptyNames": [],
+  "endN": 10538,
+  "fdMed": 81.66,
+  "famGatePct": 0.2,
+  "fake": {
+   "res": "rice",
+   "village": "어촌2",
+   "before": 1509.9450355711688,
+   "after": 1469.9450355711688,
+   "day": 800
+  }
+ }
+}
+,"seed7":
+{
+ "dBorn": -179,
+ "dGatedDays": 1427,
+ "gateExplained": -134,
+ "villagesLosing": 26,
+ "ofLossInGatedMore": -282,
+ "ofLossNoGatedMore": -95,
+ "top": [
+  {
+   "k": "광산3",
+   "dBorn": -53,
+   "dGated": 191,
+   "lostAtGate": -37.29047619047619,
+   "dFam": 239,
+   "hcA": 116,
+   "hcS": 57,
+   "dLumbShare": 0.037
+  },
+  {
+   "k": "농촌14",
+   "dBorn": -34,
+   "dGated": 111,
+   "lostAtGate": -15.857142857142856,
+   "dFam": 168,
+   "hcA": 83,
+   "hcS": 48,
+   "dLumbShare": -0.008
+  },
+  {
+   "k": "농촌15",
+   "dBorn": -29,
+   "dGated": 204,
+   "lostAtGate": -32.81739130434782,
+   "dFam": 164,
+   "hcA": 112,
+   "hcS": 72,
+   "dLumbShare": 0.0543
+  },
+  {
+   "k": "농촌6",
+   "dBorn": -25,
+   "dGated": 132,
+   "lostAtGate": -25.707865168539325,
+   "dFam": 187,
+   "hcA": 125,
+   "hcS": 98,
+   "dLumbShare": -0.027
+  },
+  {
+   "k": "농촌9",
+   "dBorn": -24,
+   "dGated": 3,
+   "lostAtGate": -6.6000000000000005,
+   "dFam": 117,
+   "hcA": 90,
+   "hcS": 66,
+   "dLumbShare": -0.021
+  },
+  {
+   "k": "농촌4",
+   "dBorn": -22,
+   "dGated": 0,
+   "lostAtGate": 0,
+   "dFam": 296,
+   "hcA": 147,
+   "hcS": 120,
+   "dLumbShare": 0.0107
+  },
+  {
+   "k": "농촌16",
+   "dBorn": -20,
+   "dGated": 200,
+   "lostAtGate": -46.0377358490566,
+   "dFam": 11,
+   "hcA": 132,
+   "hcS": 109,
+   "dLumbShare": 0.0017
+  },
+  {
+   "k": "어촌15",
+   "dBorn": -19,
+   "dGated": 174,
+   "lostAtGate": -23.4468085106383,
+   "dFam": 118,
+   "hcA": 111,
+   "hcS": 98,
+   "dLumbShare": 0.0754
+  }
+ ]
+}
+}
