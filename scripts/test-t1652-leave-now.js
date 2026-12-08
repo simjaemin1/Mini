@@ -22,6 +22,7 @@
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1652-leave-now.js
 'use strict';
+if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 이 하네스의 끔 = origin/main 대조(끈 세계 전제)가 켬 기본이면 갈린다(다루는 것은 야금공 불이 아님 · 끈 판 초록)
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
