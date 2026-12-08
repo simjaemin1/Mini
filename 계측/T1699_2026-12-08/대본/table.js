@@ -31,6 +31,8 @@ function cat(label) {
   if (fn === 'tickVillage' && ln >= 6680) return '− 먹음 econ 약초';
   if (fn === 'tickDecay') return '− 썩음';
   if (fn === '_lifeDailySteps') return '− 약초(몸 요양)';
+  if (fn === '_t1080Pack') return '− 이주 짐 꾸림(떠나는 몸)';
+  if (fn === '_t1080Arrive') return '+ 이주 짐 부림(닿은 몸)';
   if (/tribute|Tribute|공물/.test(label)) return '± 공물';
   if (/seed|Seed|sow|Sow|plant/.test(label)) return '− 씨';
   if (/tax|Tax/.test(label)) return '− 세금';
@@ -87,8 +89,8 @@ J.in0_99 = { IN, INt };
 // ── ③ 어부 · 채집 몸 ──
 const kgFish = WG.kgOf('fish'), uFish = K.econUnitsOf('fish', 1);
 const itemU = (it) => K.econUnitsOf(it, 1) || 0;
-function handSplit(pred, job) {
-  const o = { caught: 0, caughtU: 0, toGran: 0, eat: 0, gone: 0, other: {}, bodyDays: 0, econFE: 0, econDays: 0, sites: {} };
+function handSplit(pred, job, items) {   // items: 그 일의 제 잡이 품목만(다른 품목 · '*' 는 따로 셈)
+  const o = { caught: 0, caughtU: 0, toGran: 0, eat: 0, gone: 0, other: {}, bodyDays: 0, econFE: 0, econDays: 0, sites: {}, offItem: {} };
   for (const r of LED) { if (!pred(r)) continue;
     o.bodyDays += (r.jobB && r.jobB[job]) || 0; o.econDays += (r.jobE && r.jobE[job]) || 0;
     for (const [k, a] of Object.entries(r.fl)) if (k.startsWith('addProduce') && k.split('|')[1] === job) o.econFE += a[0];
@@ -96,10 +98,12 @@ function handSplit(pred, job) {
       const parts = k.split('|'); const it = parts[parts.length - 1], jb = parts[parts.length - 2], site = parts[0];
       if (jb !== job) continue;
       const q = a[2], u = it === '*' ? a[0] : q * itemU(it);
+      if (items && !items.includes(it)) { o.offItem[site.split(':')[0] + '|' + it] = (o.offItem[site.split(':')[0] + '|' + it] || 0) + u; continue; }
       o.sites[site + '|' + it] = (o.sites[site + '|' + it] || 0) + u;
       if (u > 0 && it !== '*') { o.caught += q; o.caughtU += u; continue; }
       const fn = site.split(':')[0];
-      if (/Granary|Deliver|Deposit|Give|Put/.test(fn)) o.toGran += -u;
+      if (/[Dd]eath|_bxDie/.test(site)) o.gone += -u;
+      else if (/Granary|Deliver|Deposit|Give|Put/.test(fn)) o.toGran += -u;
       else if (/[Ee]at|[Mm]eal|[Hh]unger|Food|_t1316|_lifeEat/.test(fn)) o.eat += -u;
       else if (/^(GONE|LEFT|SWAP)$/.test(site) || parts.includes('DEL')) o.gone += -u;
       else o.other[site] = (o.other[site] || 0) - u;
@@ -108,14 +112,15 @@ function handSplit(pred, job) {
   return o;
 }
 p('\n### 어부 몸 — 잡은 것과 간 곳(세계 · 날 0 ~ 129)\n');
-const FI = handSplit(() => true, 'fisher'); J.fisher = FI;
-const FO = handSplit(() => true, 'forager'); J.forager = FO;
+const FI = handSplit(() => true, 'fisher', ['fish']); J.fisher = FI;
+const FO = handSplit(() => true, 'forager', ['mushroom', 'berry', 'herb', 'nut', 'walnut', 'acorn', 'chestnut', 'wild_greens']); J.forager = FO;
 for (const [nm, o, kgPer] of [['어부', FI, kgFish], ['채집꾼', FO, null]]) {
   const oth = Object.values(o.other).reduce((s, v) => s + v, 0);
   const left = o.caughtU - o.toGran - o.eat - o.gone - oth;
   p(`- ${nm} 몸-날 ${f0(o.bodyDays)} · 잡음 ${f0(o.caught)} 개(${f1(o.caughtU)} FE${kgPer ? ' · ' + f0(o.caught * kgPer) + ' kg' : ''}) → 몸-날당 ${o.bodyDays ? (kgPer ? (o.caught * kgPer / o.bodyDays).toFixed(2) + ' kg' : (o.caughtU / o.bodyDays).toFixed(3) + ' FE') : '—'}`);
   p(`  - 간 곳(FE 몫): 곳간 ${pc(o.toGran, o.caughtU)} % · 손에서 먹음 ${pc(o.eat, o.caughtU)} % · 사라짐(죽음 · 바꿔침 · 지움) ${pc(o.gone, o.caughtU)} % · 그 밖 ${pc(oth, o.caughtU)} % · 손에 남음 ${pc(left, o.caughtU)} %`);
   p(`  - 같은 마을 · 같은 날 econ 식 ${nm} 산출: ${f1(o.econFE)} FE(${kgPer ? f0(o.econFE * (K.DAY_KCAL || 2450) / 495) + ' kg · ' : ''}econ 사람-날 ${f0(o.econDays)} · 사람-날당 ${o.econDays ? (o.econFE / o.econDays).toFixed(3) : '—'} FE)`);
+  p('  - 제 잡이 아닌 손 쓰기(따로 · FE · \'*\' = 떠난 · 바꿔친 손 전체 어림): ' + (Object.entries(o.offItem).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).map(([k, v]) => `\`${k}\` ${f1(v)}`).join(' · ') || '없음'));
   p('  - 손 쓰기 자리: ' + Object.entries(o.sites).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8).map(([k, v]) => `\`${k}\` ${f1(v)}`).join(' · '));
 }
 // 어부 마을 × 창(같은 날 · 같은 마을) 상위 10
