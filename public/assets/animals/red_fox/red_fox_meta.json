@@ -117,10 +117,17 @@
   },
   "walk": {
    "durS": 0.889,
+   "footlock": 1.0,
    "fps": 8.999,
    "frames": 8,
    "loop": true,
    "slipCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 0.0,
+    "toe.R": 0.0
+   },
+   "slipCm0": {
     "f_toe.L": 12.69,
     "f_toe.R": 11.52,
     "toe.L": 2.71,
@@ -133,6 +140,12 @@
      2.222
     ]
    ],
+   "stanceDevCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 0.0,
+    "toe.R": 0.0
+   },
    "stanceS": {
     "f_toe.L": 0.638,
     "f_toe.R": 0.6903,
