@@ -7421,7 +7421,7 @@ function _t1440Tick() {
     }
   }
   let _t1899U = 0; if (T1492_ROAD_SLICE && SimVillages.t1899ApplyStep) { try { const _b = _t1440Budget(); _t1899U = SimVillages.t1899ApplyStep(_b > 0 ? Math.max(0.5, Math.min(_b, TB.left(_b))) : 0) || 0; } catch (e) {} }   // ★[T1899] 놓은 뒤 새 길 저장 — 판정보다 먼저 · 같은 틱 몫에서
-  if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { const _lb = _t1440Budget(), _lb2 = (T1492_ROAD_SLICE && _lb > 0) ? _lb - _t1899U : _lb; if (!(T1492_ROAD_SLICE && _lb > 0 && _lb2 < 0.5)) SimVillages.t1466LandStep(_lb2); } catch (e) {} } return; }   // ★[T1914] 켬 — 저장 몫을 쓴 틱은 굽기 몫에서 뺀다(같은 틱 몫 · 다 썼으면 이 틱은 안 굽는다)   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
+  if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { const _lb = _t1440Budget(), _lb2 = (T1492_ROAD_SLICE && _lb > 0) ? ((SimVillages.villagesBusy && SimVillages.villagesBusy()) ? 0 : Math.min(_lb - _t1899U, TB.out(_lb, 't1466land') ? 0 : TB.left(_lb))) : _lb; if (!(T1492_ROAD_SLICE && _lb > 0 && _lb2 < 0.5)) SimVillages.t1466LandStep(_lb2); } catch (e) {} } return; }   // ★[T1940] 켬 — 굽기는 하루 마감이 열려 있지 않을 때만 · 틱 공용 몫의 남은 몫 안에서만(제 몫 16 ms 를 따로 쓰면 뒤 차례 주민 결정 문이 잘리고 → 다음 틱 결정 몫을 앞에 남겨 → 하루 마감이 틱마다 1 ms 만 받아 첫 마감이 길잡이 표 굽기 내내 멎었다 · onb Q14 · Q19)   // ★[T1914] 켬 — 저장 몫을 쓴 틱은 굽기 몫에서 뺀다(같은 틱 몫 · 다 썼으면 이 틱은 안 굽는다)   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
   const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = _t1899U;   // ★[T1899] 저장에 쓴 몫을 판정 몫에서 뺀다(끔 = 0)   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
   if (T1492_ROAD_SLICE && B < B0) _t1492Z.tbCut++;
   let _t1492Ch = false;
