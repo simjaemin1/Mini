@@ -2294,7 +2294,7 @@ function woodSpare(v) {
 //   T1207 켬 판(11-04c 3시드 × 800날): 넓히려 한 날의 99.6% 가 통나무 막힘 · 나무꾼 −20% — 말뚝 모자람이 v2 목표에서 생존 목표와 **큰 쪽**으로만
 //   합쳐져(`max`) 값이 안 움직였다. 이 절은 T1207 이 켜진 판에서만 선다(`T1207_TERR_REAL=1` · 끔 = 이 절 전부 0 = 종전 비트).
 //   `T1213_DERIV_ADD=0` 은 재는 자 전용(T1207 켬 · 이 절 끔 — 카드 T1213 의 앞 판을 같은 판 자로 잰다).
-const T1213_ON = (typeof process !== 'undefined' && process.env && process.env.T1207_TERR_REAL === '1' && process.env.T1213_DERIV_ADD !== '0');
+const T1213_ON = (typeof process !== 'undefined' && process.env && (process.env.T1207_TERR_REAL === '1' || process.env.T1722_SITE_NEED === '1') && process.env.T1213_DERIV_ADD !== '0');   // ★[T1722 2026-12-08 · 끔 기본] `T1722_SITE_NEED=1` 이면 T1207 없이도 선다 — 걸린 집터 몫(`houseBuildWant`)이 v2 나무 목표에 얹힌다(말뚝 항 `_t1207Need` 는 T1207 이 적으니 0 그대로 · 다리 · 숯 항도 같이 선다)
 //   ① 땅의 차례 — 1인 비축 → 집 몫 → **땅 몫**(그날 못 치른 말뚝 `_t1207Need` — 서버 생활층이 적는다) → 숯가마 · 다리.
 //     땅(말뚝)은 `woodSpare`(비축 · 집 몫 뒤)를 그대로 쓰고, 숯가마 · 다리 크루는 땅 몫까지 뺀 잉여를 쓴다(배수 0 · 순서만).
 function landWoodShare(v) { return (T1213_ON && v && v._t1207Need > 0) ? v._t1207Need : 0; }

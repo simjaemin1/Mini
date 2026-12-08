@@ -71,7 +71,11 @@ function install(v) {
 const r3 = (x) => Math.round(x * 1000) / 1000;
 // T1684_SW=1 (진단 판만 · 읽기만): sw 그날 전환 판단 _dbgSwitch {day, need, did} · fd 곳간 식량류 합(food+fish+meat+cooked_food) · gs 곳간 돌 · hp 계획 주거 _t958Plan · ho econ housing
 const SW = E.T1684_SW === '1';
-function swOf(e) { const s = e.storage || {}; const ds = e._dbgSwitch; return { sw: ds ? [ds.day, ds.need, ds.did] : null, fd: r3((+s.food || 0) + (+s.fish || 0) + (+s.meat || 0) + (+s.cooked_food || 0)), gs: r3(+s.stone || 0), hp: e._t958Plan == null ? null : r3(+e._t958Plan), ho: e.housing == null ? null : r3(+e.housing) }; }
+// ★[T1722 · 읽기만] 같은 SW 칸에 더함: pw 그 마을 교역 결정이 그날 적은 값표의 나무 값(`_priceCache.wood` — 교역 고리가 쓴 그 표 · 새로 셈 안 함) · pd 그 표의 날 ·
+//   bt v2 나무 목표에 얹는 짓는 몫(`buildInputTarget(v,'wood')` — T1722_SITE_NEED/T1207 끔이면 0) · hw 그 가운데 집 몫(`houseBuildWant(v,'wood')`)
+let _V1 = null; function v1m() { if (_V1 === null) { try { _V1 = require(path.join(__dirname, '..', 'sim', 'economy-sim.js')); } catch (er) { _V1 = false; } } return _V1; }
+function swOf(e) { const s = e.storage || {}; const ds = e._dbgSwitch; const P = e._priceCache, M = v1m(); let bt = null, hw = null; if (M) { try { bt = r3(M.buildInputTarget(e, 'wood')); hw = r3(M.houseBuildWant(e, 'wood')); } catch (er) {} }
+  return { sw: ds ? [ds.day, ds.need, ds.did] : null, fd: r3((+s.food || 0) + (+s.fish || 0) + (+s.meat || 0) + (+s.cooked_food || 0)), gs: r3(+s.stone || 0), hp: e._t958Plan == null ? null : r3(+e._t958Plan), ho: e.housing == null ? null : r3(+e.housing), pw: P && P.wood != null ? r3(+P.wood) : null, pd: e._priceCacheDay == null ? null : e._priceCacheDay, bt, hw }; }
 function cntOf(c) { const o = {}; if (c) for (const k in c) if (c[k]) o[k] = c[k]; return o; }
 function woodRow(st, v) {
   const e = v.econ, c = wcOf(v), w = +((e.storage && e.storage.wood) || 0);
