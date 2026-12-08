@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
 // @bait 1   ← [T1815] 미끼 판정 줄에 바꾼 자리 수(연료 단계 땔감 수요 한 줄을 종전 `+ smelters * SMELT_FUEL_PER` 로 되돌린 사본 · lint ⑲b)
-// === scripts/test-t1815-forge-fire.js — 야금공의 불은 한 번만 탄다(`T1815_FORGE_FIRE_ONCE` · 끔 기본) [T1815 덧붙임] ====
+// === scripts/test-t1815-forge-fire.js — 야금공의 불은 한 번만 탄다(`T1815_FORGE_FIRE_ONCE` · ★[T1875] 켬 기본 · 끔 = `=0`) [T1815 덧붙임] ====
 // ★왜(T1812 회부 1): 같은 날 같은 마을에서 연료 단계가 대장장이마다 통나무 0.5(`SMELT_FUEL_PER`)를 곳간에서 빼고,
 //   제련(`smeltFuelTake` · T443 켬 기본)이 숯(없으면 통나무)을 또 뺐다 — 한 불이 두 번 탔다.
 //   켬 = 그날 제련이 뺀 연료(숯은 `woodPerCharcoal` 로 통나무로 고침)만큼 연료 단계의 야금공 몫을 덜어 낸다(0 밑 없음 — 둘 가운데 큰 쪽만 탄다).
@@ -38,12 +38,13 @@ let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 const CASES = [[0, 0], [0.8, 0], [5, 0], [0.8, 1], [0.81, 0]];
-const run = (on, mod) => { const env = Object.assign({}, process.env, { T1815_SUB: mod || ECON, T1815_CASES: JSON.stringify(CASES) }); delete env.T1815_FORGE_FIRE_ONCE; if (on) env.T1815_FORGE_FIRE_ONCE = '1';
+const run = (on, mod) => { const env = Object.assign({}, process.env, { T1815_SUB: mod || ECON, T1815_CASES: JSON.stringify(CASES) }); env.T1815_FORGE_FIRE_ONCE = on ? '1' : '0';
   return JSON.parse(execFileSync(process.execPath, [__filename], { env, encoding: 'utf8', cwd: ROOT, timeout: 120000 }).trim().split('\n').pop()); };
 const S = require(path.join(ROOT, 'server', 'smelt-uses'));
 const wpc = S.woodPerCharcoal(), per = S.fuelPerOre().charcoal;
 console.log(`\n=== 야금공의 불은 한 번만 (T1815 · 통나무/숯 ${wpc} · 원석 1 = 숯 ${per}) ===\n`);
 const on = run(true), off = run(false);
+const runDef = () => { const env = Object.assign({}, process.env, { T1815_SUB: ECON, T1815_CASES: JSON.stringify(CASES) }); delete env.T1815_FORGE_FIRE_ONCE; return JSON.parse(execFileSync(process.execPath, [__filename], { env, encoding: 'utf8', cwd: ROOT, timeout: 120000 }).trim().split('\n').pop()); };
 const share = (r) => r.smiths * 0.5, eq = (r) => r.smW + r.smCh * wpc;
 ok(on[0].smiths === 10 && near(on[0].dWood, 5) && near(off[0].dWood, 5) && on[0].smW === 0, '① 안 녹인 날 = 0.5 × 대장장이 10 = 5 (켬 = 끔)', `켬 ${on[0].dWood} · 끔 ${off[0].dWood}`);
 const e1 = 0.8 * per * wpc;   // 원석 0.8 · 숯 0 → 제련 통나무 = 0.8 × 2 × 1.5
@@ -51,8 +52,9 @@ ok(near(on[1].smW, e1) && e1 < 5 && near(on[1].dWood, 5) && near(off[1].dWood, e
 ok(on[2].smW > 5 && near(on[2].dWood, on[2].smW) && near(off[2].dWood, off[2].smW + 5), '③ 녹인 연료 ≥ 몫 → 켬 = 제련 연료만 · 끔 = 제련 + 5', `제련 ${on[2].smW.toFixed(2)} · 켬 ${on[2].dWood.toFixed(2)} · 끔 ${off[2].dWood.toFixed(2)}`);
 const e3 = 1 * wpc + (0.8 * per - 1) * wpc;   // 숯 1 먼저 · 모자란 숯 0.6 은 통나무로
 ok(near(on[3].smCh, 1) && near(eq(on[3]), e3) && near(on[3].dWood, on[3].smW + (5 - e3)), `④ 숯 1 을 쓴 날도 통나무로 고쳐(${e3.toFixed(2)}) 덜어 냄 → 켬 = ${(on[3].smW + 5 - e3).toFixed(2)}`, `켬 ${on[3].dWood.toFixed(4)} · 끔 ${off[3].dWood.toFixed(4)}`);
-ok(off.every((r) => near(r.dWood, r.smW + share(r))), '⑤ 끔(기본) = 두 불 합(제련 통나무 + 0.5 × 대장장이 · 종전)', off.map((r) => r.dWood.toFixed(2)).join(' · '));
+ok(off.every((r) => near(r.dWood, r.smW + share(r))), '⑤ 끔(`=0`) = 두 불 합(제련 통나무 + 0.5 × 대장장이 · 종전)', off.map((r) => r.dWood.toFixed(2)).join(' · '));
 ok(Math.abs(on[4].dWood - on[1].dWood) < 0.05 && Math.abs(off[4].dWood - off[1].dWood) < 0.1, '⑥ 원석 0.80 → 0.81 이면 하루 통나무도 조금만(튀는 자리 0)', `켬 ${on[1].dWood.toFixed(3)} → ${on[4].dWood.toFixed(3)}`);
+{ const d = runDef(); ok(JSON.stringify(d) === JSON.stringify(on) && JSON.stringify(d) !== JSON.stringify(off), '⑧ [T1875] env 없음(기본) = 켬 · ≠ 끔(=0)', `기본 ${d[1].dWood.toFixed(4)} · 켬 ${on[1].dWood.toFixed(4)} · 끔 ${off[1].dWood.toFixed(4)}`); }
 { // ⑦ 미끼 — 연료 단계 한 줄을 종전 글자로 되돌린 사본은 켬에서도 두 번 탄다(② 가 문다)
   const src = fs.readFileSync(ECON, 'utf8'), a = '+ (T1815_FORGE_FIRE_ONCE ? t1815ForgeShare(v, smelters) : smelters * SMELT_FUEL_PER);', na = src.split(a).length - 1;
   const bait = path.join(path.dirname(ECON), `._t1815-bait-${process.pid}.js`);

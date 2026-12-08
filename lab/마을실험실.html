@@ -17844,10 +17844,10 @@ const _firewoodPC = () => (T1135_FUEL_EQ ? FIREWOOD_PC_SRC : FIREWOOD_PC);   // 
 const STRAW_FUEL_PER_FOOD = 0.018;   // ★볏짚·왕겨 연료(고증): 평야 농촌은 아궁이에 짚을 땠다. 도출: 1인 연간 곡물 ~260kg→짚 ~300kg→목재 열량환산 ~210kg
                                      //   vs 연간 연료수요 ~1.2t → 짚이 수요의 ~17% → food 1단위 생산당 0.085×0.2≈0.018 wood-eq. 저장 없이 당일 소진(flow).
                                      //   효과: 농업촌 연료난 완화(수출작 짚도 남음)·광산촌은 여전히 목재 수입 의존 → 마을 유형별 연료 전략 분화(자연).
-// ★[T1815 덧붙임 · 2026-12-07 · T1812 회부 1 · PM "한 불은 한 번만 탄다"] 손잡이 `T1815_FORGE_FIRE_ONCE`('1' 만 켬 · **끔 기본** = 종전 바이트 · 새 수 0):
+// ★[T1815 덧붙임 · 2026-12-07 · T1812 회부 1 · PM "한 불은 한 번만 탄다"] 손잡이 `T1815_FORGE_FIRE_ONCE`(★[T1875] **켬 기본** · `=0` 만 끔 = 종전 바이트 · 새 수 0):
 //   켬 = 같은 날 같은 마을에서 제련(`smeltFuelTake` · 하루 안에서 연료 단계보다 먼저 돈다 — 생산 줄 `_trySmelt`)이 뺀 연료(숯은 `woodPerCharcoal` 로 통나무로 고침)만큼
 //   연료 단계의 야금공 몫(야금공 × `SMELT_FUEL_PER`)을 덜어 낸다(0 밑 없음) — 둘을 더하지 않고 큰 쪽만 탄다. 끔 = 두 불이 따로 탄다(종전).
-const T1815_FORGE_FIRE_ONCE = (typeof process !== 'undefined' && process.env && process.env.T1815_FORGE_FIRE_ONCE === '1');
+const T1815_FORGE_FIRE_ONCE = (typeof process !== 'undefined' && process.env && process.env.T1815_FORGE_FIRE_ONCE !== '0');   // ★[T1875] 켬 기본(T1871 가짜 일 띠 안 · 두 번 세던 것을 한 번으로) — 되돌림 `T1815_FORGE_FIRE_ONCE=0`
 function t1815ForgeShare(v, smelters) { const sm = smelters * SMELT_FUEL_PER, burnt = v._t1815SmeltWood || 0; v._t1815SmeltWood = 0; return Math.max(0, sm - burnt); }
 const SMELT_FUEL_PER = 0.5;    // ★야금공(대장장이·무기장이·갑옷장이) 1인당 제련 연료. 청동 제련은 고온·대량 연료 → 야금촌이 숲을 더 압박(고증)
 const LOW_FUEL_EQ = 0.3;       // ★유령 박멸(§9): 잔가지·나무껍질 = 하급 연료(wood 0.3 등가). 취사·난방에서 장작보다 먼저 소진(검불 먼저 때는 게 상식) → 목재 실절약(손실 절약형 소비). 제련(고온)은 straw와 동일하게 불가 단순화.
