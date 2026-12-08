@@ -1,0 +1,4 @@
+base1020 {"hoFc":274,"hoCold":321,"ho":351,"lgFuel":748,"lg":811}
+base42 {"hoFc":320,"hoCold":327,"ho":358,"lgFuel":650,"lg":696}
+noK1020 {"hoFc":591,"hoCold":715,"ho":762,"lgFuel":0,"lg":0}
+noK42 {"hoFc":652,"hoCold":680,"ho":734,"lgFuel":0,"lg":0}

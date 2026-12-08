@@ -5,7 +5,7 @@
 const fs = require('fs'), zlib = require('zlib');
 const load = (f) => JSON.parse((f.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(f)) : fs.readFileSync(f)).toString());
 const P = (x, d = 1) => (x == null || !isFinite(x)) ? '—' : x.toFixed(d);
-const pct = (a, b) => b > 0 ? (100 * a / b).toFixed(1) + ' %' : '—';
+const pct = (a, b) => b !== 0 && b != null ? (100 * a / b).toFixed(1) + ' %' : '—';
 const runs = process.argv.slice(2).map((s) => { const i = s.indexOf('='); return { name: s.slice(0, i), J: load(s.slice(i + 1)) }; });
 
 const out = [];
@@ -19,7 +19,7 @@ for (const { name, J } of runs) {
   let dsHealthy = 0, dsFd30 = 0, dsFc1 = 0, dsCold = 0, dsStarv = 0, dsBirthWin = 0, dsDays = 0, dsDaysBirth = 0;
   const fdBand = { '≤3': 0, '3~14': 0, '14~30': 0, '30~90': 0, '>90': 0 };
   const kArg = { slot: 0, prod: 0, fuel: 0 }, kArgNf = { slot: 0, fuel: 0 };
-  let negLg = 0, negHl = 0, negPr = 0, posNe = 0, posHp = 0;
+  let negLg = 0, negHl = 0, negPr = 0, posNe = 0, posHp = 0, dsLgNeg = 0, dsHlOnly = 0, dsHlNeg = 0;
   let healthyLg = 0, healthyHl = 0;
   // 띠 — 출생률(K = 온 K · K' = min(자리 · 땔감) — 지우는 K)
   const band = (key) => BANDS.map(() => ({ b: 0, n: 0, ds: 0, vd: 0 }));
@@ -62,6 +62,7 @@ for (const { name, J } of runs) {
       const ks = o.ks[t], kp = o.kp[t], kf = o.kf[t];
       kArg[ks <= kp && ks <= kf ? 'slot' : kp <= kf ? 'prod' : 'fuel'] += d;
       kArgNf[ks <= kf ? 'slot' : 'fuel'] += d;
+      if (o.lg[t] < 0) dsLgNeg += d; else if (o.hl[t] < 0) dsHlOnly += d; if (o.hl[t] < 0) dsHlNeg += d;
       negLg += Math.min(0, o.lg[t]) * d; negHl += Math.min(0, o.hl[t]) * d; negPr += Math.min(0, o.pr[t]) * d; posNe += Math.max(0, o.ne[t]) * d; posHp += o.hp[t] * d;
       let bw = 0; for (let u = Math.max(0, t - W); u <= Math.min(L - 1, t + W); u++) bw += o.b[u];
       dsBirthWin += bw; if (bw > 0) dsDaysBirth++;
@@ -71,7 +72,7 @@ for (const { name, J } of runs) {
   }
   emptyMax = Math.max(...emptyByDay);
   Object.assign(R, { ds, df, dn, dw, dww, b, de, end, empty, emptyMax, vd, coldVd, coldShortVd, dsHealthy, dsFd30, dsFc1, dsCold, dsStarv, dsDays, dsDaysBirth, dsBirthWin,
-    fdBand, kArg, kArgNf, negLg, negHl, negPr, posNe, posHp, healthyLg, healthyHl, bandK, bandKnf, over, overNf, crossN, crossUp, crossDown,
+    fdBand, kArg, kArgNf, negLg, negHl, negPr, posNe, dsLgNeg, dsHlOnly, dsHlNeg, posHp, healthyLg, healthyHl, bandK, bandKnf, over, overNf, crossN, crossUp, crossDown,
     top: vill.sort((a, c) => c.ds - a.ds).slice(0, 6), knobs: J.knobs });
   S[name] = R;
 }
@@ -91,9 +92,9 @@ out.push('\nK 를 누른 칸(식의 죽음 수 · 온 K = min(자리 · 생산 �
 out.push('| 판 | 온 K: 자리 | 생산 | 땔감 | K\': 자리 | 땔감 |'); out.push('|---|---|---|---|---|---|');
 for (const n of names) { const R = S[n], a = R.kArg, c = R.kArgNf; out.push(`| ${n} | ${a.slot}(${pct(a.slot, R.ds)}) | ${a.prod}(${pct(a.prod, R.ds)}) | ${a.fuel}(${pct(a.fuel, R.ds)}) | ${c.slot}(${pct(c.slot, R.ds)}) | ${c.fuel}(${pct(c.fuel, R.ds)}) |`); }
 out.push('\n그날 dP 의 음수 몫(식의 죽음 수로 무게 · 사람/날 합):\n');
-out.push('| 판 | logi 음수(K\' 넘김) | health 음수(추위 · 병 · 약초) | prestige 음수 | 자연사 맞춤 +ne | happy | logi 몫 | health 몫 | 멀쩡한 마을만: logi · health |');
-out.push('|---|---|---|---|---|---|---|---|---|');
-for (const n of names) { const R = S[n], neg = R.negLg + R.negHl + R.negPr; out.push(`| ${n} | ${P(R.negLg)} | ${P(R.negHl)} | ${P(R.negPr)} | +${P(R.posNe)} | ${P(R.posHp)} | ${pct(R.negLg, neg)} | ${pct(R.negHl, neg)} | ${P(R.healthyLg)} · ${P(R.healthyHl)} |`); }
+out.push('| 판 | logi 음수(K\' 넘김) | health 음수(추위 · 병 · 약초) | prestige 음수 | 자연사 맞춤 +ne | happy(음수면 출생만 깎음 — 6644 · 죽이지 않는다) | logi 몫 | health 몫 | 멀쩡한 마을만: logi · health | 죽음 날 logi < 0 | logi 0 · health 만 < 0 | health < 0 인 날 |');
+out.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+for (const n of names) { const R = S[n], neg = R.negLg + R.negHl + R.negPr; out.push(`| ${n} | ${P(R.negLg)} | ${P(R.negHl)} | ${P(R.negPr)} | +${P(R.posNe)} | ${P(R.posHp)} | ${pct(R.negLg, neg)} | ${pct(R.negHl, neg)} | ${P(R.healthyLg)} · ${P(R.healthyHl)} | ${R.dsLgNeg}(${pct(R.dsLgNeg, R.ds)}) | ${R.dsHlOnly}(${pct(R.dsHlOnly, R.ds)}) | ${R.dsHlNeg}(${pct(R.dsHlNeg, R.ds)}) |`); }
 out.push('\n## 출생은 K 앞에서 멎는가 — K ÷ 사람 띠(사람 1,000명당 하루 출생 · 식의 죽음)\n');
 out.push('| 판 | K | ' + BANDS.map((x) => `${x[2]} 출생 · 식`).join(' | ') + ' |'); out.push('|---|---|' + BANDS.map(() => '---').join('|') + '|');
 for (const n of names) for (const [lab, key] of [['온 K', 'bandK'], ["K'(지우는)", 'bandKnf']]) {
