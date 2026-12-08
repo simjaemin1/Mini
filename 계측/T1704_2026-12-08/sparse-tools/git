@@ -1,0 +1,13 @@
+#!/bin/bash
+# Materialize code, excluding only the large measurement/report directories.
+# pm-old-code-red itself and every product/harness file remain unchanged.
+set -eu
+real=/usr/bin/git
+if [ "$#" = 6 ] && [ "$1" = worktree ] && [ "$2" = add ] && [ "$3" = -q ] && [ "$4" = --detach ]; then
+  "$real" worktree add --no-checkout -q --detach "$5" "$6"
+  printf '/**\n!/계측/**\n!/보고/**\n' | "$real" -C "$5" sparse-checkout set --no-cone --stdin
+  "$real" -C "$5" read-tree -mu HEAD
+  test -f "$5/scripts/test-t1704-clear-once.js"
+else
+  exec "$real" "$@"
+fi
