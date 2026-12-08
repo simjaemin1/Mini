@@ -7354,7 +7354,7 @@ function _t1440Gate(player, piece, how, meta, opts) {
 //   놓은 뒤 — 새 길 저장 · 이 조각에서 길이 지나는 칸 · 남의 사유지 길이 지나는 칸 · 그 칸의 막는 것 표시
 function _t1440Done(g, player) {
   if (!g || !g.job) return;
-  try { _t1440Zs.applied += SimVillages.t1440Apply(g.job) | 0; } catch (e) {}
+  try { _t1440Zs.applied += (T1492_ROAD_SLICE ? SimVillages.t1440Apply(g.job, true) : SimVillages.t1440Apply(g.job)) | 0; } catch (e) {}   // ★[T1899] 켬 = 저장을 줄에(틱 몫 · `_t1440Tick`)
   for (const [cid] of g.other || []) _t1440PassClaim(claims.get(cid), true, player);
 }
 //   사유지 칸이 "길이 지나는 칸"이 됐다 — 저장 칸 하나(행 0) · 표에 · 주인에게 알림 · 그 칸의 막는 것(이미 선 것)은 표시
@@ -7417,8 +7417,9 @@ function _t1440Tick() {
       try { if (SimVillages.t1440VilJob(tc.vil, id, e.px, e.py, tc.why !== 'passCell')) _t1440Zs.vilJob++; } catch (x) {}
     }
   }
+  let _t1899U = 0; if (T1492_ROAD_SLICE && SimVillages.t1899ApplyStep) { try { const _b = _t1440Budget(); _t1899U = SimVillages.t1899ApplyStep(_b > 0 ? Math.max(0.5, Math.min(_b, TB.left(_b))) : 0) || 0; } catch (e) {} }   // ★[T1899] 놓은 뒤 새 길 저장 — 판정보다 먼저 · 같은 틱 몫에서
   if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { SimVillages.t1466LandStep(_t1440Budget()); } catch (e) {} } return; }   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
-  const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = 0;   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
+  const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = _t1899U;   // ★[T1899] 저장에 쓴 몫을 판정 몫에서 뺀다(끔 = 0)   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
   if (T1492_ROAD_SLICE && B < B0) _t1492Z.tbCut++;
   let _t1492Ch = false;
   while (_t1440Q.length) {

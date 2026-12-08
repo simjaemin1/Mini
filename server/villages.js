@@ -11545,6 +11545,7 @@ function _t1440Boot(ZONE) {
   RC.set = (k, v) => { _set(k, v); try { if (v) { RoadRule.rIndex(k, v); RoadRule.firstSet(k, v); } else RoadRule.rUnindex(k); } catch (e) {} return RC; };
   RC.delete = (k) => { const r = _del(k); try { RoadRule.rUnindex(k); } catch (e) {} return r; };
   RC.clear = () => { _clr(); try { RoadRule.rClear(); } catch (e) {} };
+  if (T1492_ROAD_SLICE) { const _get = RC.get.bind(RC), _has = RC.has.bind(RC); RC.get = (k) => { if (_t1899.pend.size && _t1899.pend.has(k)) _t1899Force(k); return _get(k); }; RC.has = (k) => { if (_t1899.pend.size && _t1899.pend.has(k)) _t1899Force(k); return _has(k); }; }   // ★[T1899] 켬 — 저장 줄에 선 쌍을 읽으면 그 쌍부터
   RoadRule.bindRoutes({ cellsOf: _t1327Cells, routeOf: (k) => RC.get(k) });
   RoadRule.bindJudge({ terrBlk: (x, y) => { const ta = state._distCtx && state._distCtx.ta; return ta ? ta.isBlocked(x, y) : false; }, routeTemp: _t1440RouteTemp, ends: _t1440Ends, multiBegin: t1466MultiBegin, multiStep: t1466MultiStep, multiFree: _t1466Release, wver: _t1466Wv });   // ★[T1466] 한 번 훑기 문 셋(끔 = 판정이 안 부른다)
   let rows = [];
@@ -11574,15 +11575,18 @@ function _t1440Flush() {
 //   ② 헐렸다 — 처음 길이 그 칸 둘레를 지나고 지금 길이 처음 길보다 긴 쌍(돌아가던 쌍)도 버린다(더 짧은 길이 다시 열렸을 수 있다 · 다시 판 길이 처음 길이면 되돌아온다)
 function _t1440Check(keys, box, removed) {
   const drop = new Set();
+  //   ★[T1899] 저장 줄에 선 쌍(켬에서만 선다)은 줄의 새 길로 본다(읽어서 저장을 끌어오지 않는다) · 버리면 줄에서도 뺀다 — 줄이 비었으면(끔 · 늘) 종전 그대로
+  const P1899 = _t1899.pend, peek = (key) => (P1899.size && P1899.has(key)) ? P1899.get(key).pts : state.routeCache.get(key);
+  if (P1899.size) keys = new Set([...keys, ...P1899.keys()]);
   for (const key of keys) {
-    const pts = state.routeCache.get(key); if (!pts) continue;
+    const pts = peek(key); if (!pts) continue;
     if (!RoadRule.clearRoute(pts, box)) drop.add(key); else _t1440S.keep++;
   }
   if (removed && removed.length) {
     const rs = new Set(removed), rb = RoadRule.pieceBox({ cells: removed, edges: [] });
     for (const [key, f] of RoadRule._F) {
       if (drop.has(key) || !f.pts) continue;
-      const cur = state.routeCache.get(key); if (!cur) continue;
+      const cur = peek(key); if (!cur) continue;
       if (RoadRule.plen(cur) <= f.len + 0.5) continue;
       let hit = false;
       for (let i = 1; i < f.pts.length && !hit; i++) {
@@ -11594,6 +11598,7 @@ function _t1440Check(keys, box, removed) {
     }
   }
   for (const key of drop) {
+    if (P1899.size) P1899.delete(key);   // ★[T1899] 줄의 새 길도 버린다(한 번에 저장한 뒤 버린 것과 같은 끝)
     state.routeCache.delete(key);
     if (state.db && state.db.deleteTradeRoute) { try { state.db.deleteTradeRoute(state.zoneId, key); } catch (e) {} }   // 영속 캐시도 그 쌍만(T42 `clearTradeRoutes` 는 끔 갈래에)
   }
@@ -11624,25 +11629,59 @@ function t1440Step(job, budgetMs) {
   }
   const c0 = job.cpu; const r = RoadRule.judgeStep(job, budgetMs); _t1440S.judgeCpu += job.cpu - c0; return r; }
 //   판정이 구한 새 길을 저장(보호 · 내줌 둘 다 — 통과한 쌍만 · 걸음 5 에서 길이 없으면 null = 그 쌍은 교역 0) · 반환 = 저장한 쌍 수
-function t1440Apply(job) {
+// ═══ ★★[T1899 2026-12-08 · S1 · PM 결정 족보 1277 · 재민 판정 79 · 재민 10-05 "몰아서 처리 금지"] 놓은 뒤 새 길 저장을 틱 몫으로 — `T1492_ROAD_SLICE` 켬 안에서만 ═══
+//   나뉜 동안: ① 아직 저장 안 된 쌍은 길 표에 옛 길 그대로다(걷는 몸은 제 길 사본을 쥐니 종전과 같다). ② 누가 그 쌍의 길을 읽으면(길 표 get · has — 출발 · 판정 · 버림 검사) 그 쌍부터 그 자리에서 저장한다.
+//   ③ 같은 쌍의 새 저장이 뒤에 또 오면 앞의 것은 건너뛴다(마지막 판정이 이긴다 = 한 번에 저장한 끝 상태). 존 `_t1440Tick` 이 틱 남은 몫으로 `t1899ApplyStep` 을 부른다(한 번에 쌍 하나 이상).
+//   끔(또는 `defer` 없이 부름 — 마을 터 고르기 · 하네스) = 아래 `t1440Apply` 종전 한 번에 저장(같은 차례 · 같은 값).
+const _t1899 = { q: [], pend: new Map(), st: { queued: 0, done: 0, forced: 0, skipped: 0, steps: 0, maxQ: 0, cpu: 0 } };
+function _t1440ApplyOne(job, key, pts) {
+  if (job.fast && job.fast.indexOf('c') >= 0 && job.fs && job.fs.keys.has(key)) {   // ★[T1466 ㉰] 한 번 훑기로 끝난 쌍은 길을 저장하지 않고 버린다 — 그 쌍의 다음 출발이 늘 길 구하기로 판다(부분 무효화와 같은 몫)
+    state.routeCache.delete(key);
+    if (state.db && state.db.deleteTradeRoute) { try { state.db.deleteTradeRoute(state.zoneId, key); } catch (e) {} }
+    _t1466S.defer = (_t1466S.defer | 0) + 1; return 1;
+  }
+  if (T1520_FLOW && job.t1520Owner && pts) _t1520DetourNote(job, key, state.routeCache.get(key), pts);   // ★[T1520 덧붙임 셋 ③] 비켜 놓은 길 — 옛 길과의 차를 조각 주인에게 적어 둔다
+  state.routeCache.set(key, pts || null);   // 길 표는 감싼 set 이 고친다(처음 길은 이미 있다 — 안 바뀐다)
+  if (!pts) { _t1440S.noRoute = (_t1440S.noRoute | 0) + 1; console.log(`[${state.zoneId}] 🛤️ [T1440] 걸음 5 — 쌍 ${key} 길 없음(교역 0)`); }
+  if (state.db && state.db.upsertTradeRoute) { try { state.db.upsertTradeRoute(state.zoneId, key, state._routeSig || (state._routeSig = _routeSig()), pts ? JSON.stringify(pts) : null); } catch (e) {} }
+  return 1;
+}
+function t1440Apply(job, defer) {
   if (!job || job.verdict === 'free' || job._applied) return 0;
   job._applied = true;
-  let n = 0;
-  for (const [key, pts] of job.res) {
-    if (job.fast && job.fast.indexOf('c') >= 0 && job.fs && job.fs.keys.has(key)) {   // ★[T1466 ㉰] 한 번 훑기로 끝난 쌍은 길을 저장하지 않고 버린다 — 그 쌍의 다음 출발이 늘 길 구하기로 판다(부분 무효화와 같은 꼴)
-      state.routeCache.delete(key);
-      if (state.db && state.db.deleteTradeRoute) { try { state.db.deleteTradeRoute(state.zoneId, key); } catch (e) {} }
-      _t1466S.defer = (_t1466S.defer | 0) + 1; n++; continue;
-    }
-    if (T1520_FLOW && job.t1520Owner && pts) _t1520DetourNote(job, key, state.routeCache.get(key), pts);   // ★[T1520 덧붙임 셋 ③] 비켜 놓은 길 — 옛 길과의 차를 조각 주인에게 적어 둔다
-    state.routeCache.set(key, pts || null);   // 길 표는 감싼 set 이 고친다(처음 길은 이미 있다 — 안 바뀐다)
-    if (!pts) { _t1440S.noRoute = (_t1440S.noRoute | 0) + 1; console.log(`[${state.zoneId}] 🛤️ [T1440] 걸음 5 — 쌍 ${key} 길 없음(교역 0)`); }
-    if (state.db && state.db.upsertTradeRoute) { try { state.db.upsertTradeRoute(state.zoneId, key, state._routeSig || (state._routeSig = _routeSig()), pts ? JSON.stringify(pts) : null); } catch (e) {} }
-    n++;
+  if (defer && T1492_ROAD_SLICE) {   // ★[T1899] 켬 — 줄에 넣고 센다(저장은 `t1899ApplyStep` · 읽히면 그 자리에서)
+    for (const [key, pts] of job.res) { _t1899.pend.set(key, { job, pts }); _t1899.q.push({ job, key }); _t1899.st.queued++; }
+    if (_t1899.q.length > _t1899.st.maxQ) _t1899.st.maxQ = _t1899.q.length;
+    for (const [, s] of job.stepOf) _t1440S['st' + s] = (_t1440S['st' + s] | 0) + 1;
+    return job.res.size;
   }
+  let n = 0;
+  for (const [key, pts] of job.res) n += _t1440ApplyOne(job, key, pts);
   _t1440S.applied += n;
   for (const [, s] of job.stepOf) _t1440S['st' + s] = (_t1440S['st' + s] | 0) + 1;
   return n;
+}
+function _t1899One(key) {   // 그 쌍의 맨 뒤 저장 하나(앞선 것은 건너뜀)
+  const p = _t1899.pend.get(key); if (!p) return false;
+  _t1899.pend.delete(key);
+  _t1440S.applied += _t1440ApplyOne(p.job, key, p.pts);
+  _t1899.st.done++;
+  return true;
+}
+function _t1899Force(key) { if (_t1899One(key)) _t1899.st.forced++; }   // 길 표에서 읽혔다 — 그 쌍부터
+function t1899ApplyStep(budgetMs) {   // 존 틱이 부른다 — 쓴 CPU ms
+  if (!_t1899.q.length) return 0;
+  const c0 = _t1440Cpu(); let used = 0;
+  _t1899.st.steps++;
+  while (_t1899.q.length) {
+    const it = _t1899.q.shift(), p = _t1899.pend.get(it.key);
+    if (!p || p.job !== it.job) { _t1899.st.skipped++; continue; }   // 읽혀 이미 저장 · 또는 뒤 판정이 같은 쌍을 다시 냄
+    _t1899One(it.key);
+    used = _t1440Cpu() - c0;
+    if (budgetMs > 0 && used >= budgetMs) break;
+  }
+  _t1899.st.cpu += used;
+  return used;
 }
 //   마을 터 고르기(정해진 것 8) — 그 렉트가 길을 닫으면 참(그 자리는 안 고른다) · 보호면 새 길을 저장하고 거짓 · 길에 안 닿으면 거짓
 //   NPC 마을 터 고르기(정해진 것 4 — PM 결정): 마을 건물 급이지만 걸음 2 까지만(주인 없는 구조물까지만 밀어내는 자리) — 걸음 3 이상이 드는 자리면 참(그 자리는 안 고른다)
@@ -26301,7 +26340,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
-  t1440Touch, t1440Judge, t1440Step, t1440Apply, t1440Flush: () => _t1440Flush(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
+  t1440Touch, t1440Judge, t1440Step, t1440Apply, t1899ApplyStep, t1899Stat: () => Object.assign({ q: _t1899.q.length, pend: _t1899.pend.size }, _t1899.st), t1440Flush: () => _t1440Flush(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   __t1440: { setup: (o) => { for (const n of ['deps', 'world', 'villages', 'byDbId', 'byEcon', 'caravanBodies', 'pathfind', 'dayMs', 'zoneId', 'db', 'roads']) if (o && n in o) state[n] = o[n]; state._distCtx = { ta: o.ta, ZONE: o.ZONE }; state._route = null; state.routeCache = new Map(); _t1440Boot(o.ZONE); },
   route: (...a) => computeRoutePts(...a), getRoute: (a, b) => getRoute(a, b), cells: _t1327Cells, flush: () => _t1440Flush(), validate: (w) => _t1440Validate(w || 'test'), siteCloses: (...a) => _t1440SiteCloses(...a), reroute: (b, p) => _t1440Reroute(b, p), stepPx: (...a) => _t1440StepPx(...a),
   blocked: (...a) => caravanBlockedResponse(...a), walk1182: (...a) => _t1182Walk(...a), setBodyPts: (b, pts) => setBodyPts(b, pts), walkFor: (a, b, ms) => _walkFor(a, b, ms), state: () => state, S: _t1440S, pend: _t1440Pend },
