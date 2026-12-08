@@ -20,7 +20,13 @@ const K = (x, y) => y * 65536 + x;                              // 칸 열쇠
 const KX = (k) => k % 65536, KY = (k) => (k / 65536) | 0;
 const EK = (cx, cy, side) => K(cx, cy) * 2 + (side === 'E' ? 1 : 0);   // 변 열쇠 — N = (cx,cy) 윗변 · E = (cx,cy) 오른변(zone `_edgeScan` 꼴)
 const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };   // 판정 시간(ms) — 가상 시계 판에서도 흐르는 CPU 시간
-const plen = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return L; };
+const _plen = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return L; };
+//   ★[T1914] 켬(`T1492_ROAD_SLICE` — 존이 `setPlenMemo`) — 길 점 배열마다 길이를 한 번만 잰다(같은 배열 = 같은 값 · 길 표의 길은 고쳐 쓰지 않고 갈아 끼운다) · 판정 한 번에 쌍 수백 × 점 수백을 여러 번 재던 몫(첫 칸 12 ms)
+//   ⚠배열을 그 자리에서 고치는 곳(push · splice)이 있으면 틀린다 — 그래서 점 수까지 열쇠에 둔다(늘어나면 다시 잰다)
+let PLEN_MEMO = null;
+function setPlenMemo(v) { PLEN_MEMO = v ? new WeakMap() : null; }
+function plenWarm(pts) { if (PLEN_MEMO && pts && pts.length >= 64) { plen(pts); _segIdx(pts); } }   // ★[T1914] 마디 상자 색인도(아래 `_segsNear`)   // 길 표에 길이 설 때 미리(판정 첫 몫이 차갑지 않게 · 같은 값)
+const plen = (pts) => { if (!PLEN_MEMO || !pts || pts.length < 64) return _plen(pts); const o = PLEN_MEMO.get(pts); if (o && o.n === pts.length) return o.L; const L = _plen(pts); PLEN_MEMO.set(pts, { n: pts.length, L }); return L; };
 const MULT = 3;                      // 돌아갈 길 = 처음 길 × 3 안(T1406 자)
 const REPAIR_PAD = [16, 48];         // 줄기 고쳐 잇기 상자 둘레(칸) — 구현 상한(넘는 돌아감은 마디 다시 구하기 · 코스 격자)
 const REPAIR_MAX_NODES = 600000;     // 칸 A* 상한(상자 하나)
@@ -196,10 +202,13 @@ function isMarked(id) { return S.marked.has(id); }
 
 // ── ② 길 표(역색인) ────────────────────────────────────────────────────
 const B8 = (x, y) => K(x >> 3, y >> 3);
-const R = { pid: new Map(), keys: [], blocks: new Map(), pairBlocks: [], ver: 0, cellsOf: null, routeOf: null };
+const R = { pid: new Map(), keys: [], blocks: new Map(), pairBlocks: [], ver: 0, cellsOf: null, routeOf: null, viewOf: null };
+//   ★[T1914] 저장 줄 전용 역색인(`T1492_ROAD_SLICE` 켬 · 마을 시뮬 `_t1899` 줄에 선 쌍의 **새 길**이 갈린 곳의 칸 상자) — 줄에 넣을 때 한 번 적고 저장(또는 버림)되면 지운다 · 끔 = 늘 비었다
+const RP = { of: new Map(), lazy: new Set() };   // lazy = 줄에 섰지만 상자를 아직 안 적은 쌍(늘 후보 — 틱 몫이 적는다)
 function _pid(key) { let i = R.pid.get(key); if (i === undefined) { i = R.keys.length; R.keys.push(key); R.pid.set(key, i); } return i; }
 //   ctx = { cellsOf(a, b, fn) — 길 줄이 지나는 칸(villages `_t1327Cells`) · routeOf(key) → pts | null | undefined }
-function bindRoutes(ctx) { R.cellsOf = ctx.cellsOf; R.routeOf = ctx.routeOf; }
+function bindRoutes(ctx) { R.cellsOf = ctx.cellsOf; R.routeOf = ctx.routeOf; R.viewOf = ctx.viewOf || null; }   // ★[T1914] viewOf = 판정 쪽 읽기(줄에 선 쌍은 줄의 새 길 · 저장을 끌어오지 않는다) — 없으면 routeOf
+const _rv = (k) => (R.viewOf ? R.viewOf(k) : R.routeOf(k));
 function _segCells(a, b, fn) { R.cellsOf(a, b, (cx, cy) => { fn(cx, cy); return false; }); }
 function rIndex(key, pts) {
   rUnindex(key);
@@ -217,9 +226,60 @@ function rUnindex(key) {
   R.pairBlocks[i] = null; R.ver++; st.rDel++;
 }
 function rClear() { R.blocks.clear(); R.pairBlocks = []; R.ver++; }
+//   ★[T1914] 줄에 선 쌍의 새 길 상자(칸 · ±1) — `base` = 길 표의 지금 길(역색인 `R.blocks` 에 이미 든 길): 둘이 같은 앞 · 뒤 마디는 그쪽 덩이가 이미 후보를 내므로
+//   **갈린 가운데 마디의 점 상자만** 적는다(판정은 닿은 창만 갈아 끼운다 · 칸을 걷지 않는다 — 놓는 틱에 쌍 수백 × 칸 수십을 걷던 몫 21 ms) · 후보가 넓은 쪽으로만 틀린다 = 닿음 검사는 새 길로 다시 한다
+const _ptEq = (p, q) => p === q || (p && q && p.x === q.x && p.y === q.y);
+function pIndex(key, pts, base) {
+  pUnindex(key);
+  if (!pts || pts.length < 2) return;
+  let lo = 0, hi = pts.length - 1;
+  if (base && base.length >= 2 && R.pairBlocks[R.pid.get(key)]) {
+    const n = Math.min(pts.length, base.length);
+    while (lo < n - 1 && _ptEq(pts[lo], base[lo]) && _ptEq(pts[lo + 1], base[lo + 1])) lo++;
+    let k = 0; while (k < n - 1 && pts.length - 2 - k > lo && _ptEq(pts[pts.length - 2 - k], base[base.length - 2 - k]) && _ptEq(pts[pts.length - 1 - k], base[base.length - 1 - k])) k++;
+    hi = pts.length - 1 - k;
+  }
+  st.pIdx = (st.pIdx | 0) + 1; st.pSeg = (st.pSeg | 0) + Math.max(0, hi - lo);
+  if (hi <= lo) return;   // 길 표의 길과 같다 — 그쪽 덩이가 후보를 낸다
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let s = lo; s <= hi; s++) { const x = Math.floor(pts[s].x / SZ), y = Math.floor(pts[s].y / SZ); if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  RP.of.set(key, [x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+}
+function pUnindex(key) { RP.of.delete(key); RP.lazy.delete(key); }
+function pLazy(key) { RP.of.delete(key); RP.lazy.add(key); }
+//   상자(칸 [x0, y0, x1, y1])에 닿는 줄 쌍 — 덩이 후보(8×8 · ±1 칸)보다 넓게
+function _pHit(x0, y0, x1, y1, fn) { for (const k of RP.lazy) fn(k); for (const [k, b] of RP.of) if (b[0] <= x1 + 8 && b[2] >= x0 - 8 && b[1] <= y1 + 8 && b[3] >= y0 - 8) fn(k); }
+function pClear() { RP.of.clear(); RP.lazy.clear(); }
+function pSize() { return RP.of.size + RP.lazy.size; }
 //   마디마다 지나는 칸(조각 상자 ±1 안 마디만) — [[마디 번호, 칸 집합]…]
+//   ★[T1914] 켬(`setPlenMemo` 와 같은 문) — 길 점 배열마다 마디 상자 색인(16×16 칸 덩이 → 마디 번호)을 한 번 세워 상자 둘레 마디만 본다(같은 마디 · 같은 차례 = 같은 답)
+//     쌍 수백 × 점 수백의 상자 거르기가 닿는 쌍 모으기의 8할이었다(판 P2b 프로파일)
+const _SI = new WeakMap();
+function _segIdxHas(pts) { const o = _SI.get(pts); return !!(o && o.n === pts.length); }   // 세운 색인만 쓴다(첫 물음에 세우면 거르기 한 번보다 비싸다 — 길 표에 설 때 · 줄 상자를 적을 때 세운다)
+function _segIdx(pts) {
+  let o = _SI.get(pts); if (o && o.n === pts.length) return o.M;
+  const M = new Map();
+  for (let s = 1; s < pts.length; s++) {
+    const a = pts[s - 1], b = pts[s];
+    const ax = Math.floor(a.x / SZ), ay = Math.floor(a.y / SZ), bx = Math.floor(b.x / SZ), by = Math.floor(b.y / SZ);
+    for (let gy = Math.min(ay, by) >> 4; gy <= Math.max(ay, by) >> 4; gy++) for (let gx = Math.min(ax, bx) >> 4; gx <= Math.max(ax, bx) >> 4; gx++) { const k = gy * 65536 + gx, L = M.get(k); if (L) L.push(s); else M.set(k, [s]); }
+  }
+  _SI.set(pts, { n: pts.length, M }); return M;
+}
 function _segsNear(pts, box) {
   const [x0, y0, x1, y1] = box, out = [];
+  if (PLEN_MEMO && pts.length >= 64 && _segIdxHas(pts)) {
+    const M = _segIdx(pts), S2 = new Set();
+    for (let gy = (y0 - 1) >> 4; gy <= (y1 + 1) >> 4; gy++) for (let gx = (x0 - 1) >> 4; gx <= (x1 + 1) >> 4; gx++) { const L = M.get(gy * 65536 + gx); if (L) for (const s of L) S2.add(s); }
+    for (const s of [...S2].sort((p, q) => p - q)) {
+      const a = pts[s - 1], b = pts[s];
+      const ax = Math.floor(a.x / SZ), ay = Math.floor(a.y / SZ), bx = Math.floor(b.x / SZ), by = Math.floor(b.y / SZ);
+      if (Math.max(ax, bx) < x0 - 1 || Math.min(ax, bx) > x1 + 1 || Math.max(ay, by) < y0 - 1 || Math.min(ay, by) > y1 + 1) continue;
+      const C = new Set(); _segCells(a, b, (cx, cy) => { C.add(K(cx, cy)); });
+      out.push([s, C]);
+    }
+    return out;
+  }
   for (let s = 1; s < pts.length; s++) {
     const a = pts[s - 1], b = pts[s];
     const ax = Math.floor(a.x / SZ), ay = Math.floor(a.y / SZ), bx = Math.floor(b.x / SZ), by = Math.floor(b.y / SZ);
@@ -239,20 +299,30 @@ function _segTouch(C, piece) {
 function rTouching(piece) {
   const box = pieceBox(piece), cand = new Set();
   for (let y = (box[1] - 1) >> 3; y <= (box[3] + 1) >> 3; y++) for (let x = (box[0] - 1) >> 3; x <= (box[2] + 1) >> 3; x++) { const L = R.blocks.get(K(x, y)); if (L) for (const i of L) cand.add(i); }
+  if (RP.of.size || RP.lazy.size) _pHit(box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1, (k) => cand.add(_pid(k)));   // ★[T1914] 줄에 선 쌍은 새 길 상자로도 후보
   const out = [];
   for (const i of cand) {
-    const key = R.keys[i], pts = R.routeOf ? R.routeOf(key) : null; if (!pts) continue;
+    const key = R.keys[i], pts = R.routeOf ? _rv(key) : null; if (!pts) continue;
     let s0 = -1, s1 = -1;
     for (const [s, C] of _segsNear(pts, box)) if (_segTouch(C, piece)) { if (s0 < 0) s0 = s; s1 = s; }
     if (s0 >= 0) out.push({ key, pts, i0: s0 - 1, i1: s1 });
   }
   return out;
 }
+//   ★[T1914] 조각에 닿는 쌍이 하나라도 있나(첫 쌍에서 멈춘다 — 존 고름 문이 비켜 가게 · 고를 것 없음만 가를 때 · 답은 `rTouching(piece).length > 0` 과 같다)
+function rAny(piece) {
+  const box = pieceBox(piece), seen = new Set();
+  const one = (i) => { if (seen.has(i)) return false; seen.add(i); const pts = R.routeOf ? _rv(R.keys[i]) : null; if (!pts) return false; for (const [, C] of _segsNear(pts, box)) if (_segTouch(C, piece)) return true; return false; };
+  for (let y = (box[1] - 1) >> 3; y <= (box[3] + 1) >> 3; y++) for (let x = (box[0] - 1) >> 3; x <= (box[2] + 1) >> 3; x++) { const L = R.blocks.get(K(x, y)); if (L) for (const i of L) if (one(i)) return true; }
+  let hit = false; if (RP.of.size || RP.lazy.size) _pHit(box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1, (k) => { if (!hit && one(_pid(k))) hit = true; });
+  return hit;
+}
 //   칸 열쇠들 둘레(±1 칸)의 8×8 덩이에 든 쌍 열쇠 — 부분 무효화의 후보(`_t1440Flush`)
 function rNear(cells) {
   const B = new Set(), out = new Set();
   for (const c of cells) { const x = KX(c), y = KY(c); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) B.add(B8(x + dx, y + dy)); }
   for (const b of B) { const L = R.blocks.get(b); if (L) for (const i of L) out.add(R.keys[i]); }
+  if ((RP.of.size || RP.lazy.size) && cells.length) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const c of cells) { const x = KX(c), y = KY(c); if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } _pHit(x0 - 1, y0 - 1, x1 + 1, y1 + 1, (k) => out.add(k)); }   // ★[T1914] 줄에 선 쌍은 새 길 상자로도 후보
   return out;
 }
 function rStats() { let refs = 0; for (const L of R.blocks.values()) refs += L.length; return { pairs: R.pairBlocks.filter(Boolean).length, blocks: R.blocks.size, refs }; }
@@ -427,6 +497,16 @@ function* fixRouteG(pts, blk, step4, Y, fm) {   // ★[T1492] 생성기 · fm = 
 function clearRoute(pts, box, M) {
   if (!pts || pts.length < 2) return true;
   const cb = M ? (x, y) => cellBlkM(x, y, M) : cellBlk, eb = M ? (fx, fy, tx, ty) => edgeStepM(fx, fy, tx, ty, M) : edgeStep;
+  if (box && PLEN_MEMO && pts.length >= 64 && _segIdxHas(pts)) {   // ★[T1914] 켬 — 마디 상자 색인으로 상자 둘레 마디만(같은 마디 · 같은 답)
+    const SI = _segIdx(pts), S2 = new Set();
+    for (let gy = Math.floor(box[1] - 3) >> 4; gy <= Math.floor(box[3] + 3) >> 4; gy++) for (let gx = Math.floor(box[0] - 3) >> 4; gx <= Math.floor(box[2] + 3) >> 4; gx++) { const L = SI.get(gy * 65536 + gx); if (L) for (const i of L) S2.add(i); }
+    for (const i of [...S2].sort((p, q) => p - q)) {
+      const a = pts[i - 1], b = pts[i];
+      const ax = a.x / SZ, ay = a.y / SZ, bx = b.x / SZ, by = b.y / SZ; if (Math.max(ax, bx) < box[0] - 2 || Math.min(ax, bx) > box[2] + 2 || Math.max(ay, by) < box[1] - 2 || Math.min(ay, by) > box[3] + 2) continue;
+      if (!clearLine(R.cellsOf, a, b, cb, eb)) return false;
+    }
+    return true;
+  }
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
     if (box) { const ax = a.x / SZ, ay = a.y / SZ, bx = b.x / SZ, by = b.y / SZ; if (Math.max(ax, bx) < box[0] - 2 || Math.min(ax, bx) > box[2] + 2 || Math.max(ay, by) < box[1] - 2 || Math.min(ay, by) > box[3] + 2) continue; }
@@ -752,7 +832,9 @@ function judgeStep(job, budgetMs) {
       }
   }
   try {
+    let pairsNow = false;
     if (job.phase === 'pairs') {
+      pairsNow = true;
       job.touch = rTouching(piece);
       if (!job.touch.length) { job.verdict = 'free'; job.phase = 'done'; return true; }
       const G = new Map();
@@ -773,6 +855,7 @@ function judgeStep(job, budgetMs) {
       for (const m of pinned) job.q.push({ k: 'pin', m, s: 1 });   // ★[T1470]
       if (job.fast) { _fastPairs(job); const at = new Map(job.groups.map((g, i) => [g, i])); job.q.sort((x, y) => at.get(x.g) - at.get(y.g)); }   // ★[T1466] 떠나는 마을 차수 · (한 칸 조각이면) 차수 큰 무리부터 — 줄을 그 차례로(일은 그대로)
     }
+    if (pairsNow && job.slice && job.phase === 'run' && over()) return false;   // ★[T1914] 켬 — 닿는 쌍 모으기(한 덩어리)로 몫을 다 썼으면 일은 다음 몫부터(첫 칸 틱이 몫을 넘던 자리)
     //   일 줄(깊이 먼저) — 걸음 1: 줄기 고쳐 잇기 → 마디 다시 구하기 → 쌍 전체 · 못 하면 그 쌍은 걸음 2(쌍 전체) → 3 → 4 → 5 를 그 자리에서 내려간다
     let did = 0;
     while (job.phase === 'run') {
@@ -826,7 +909,7 @@ function judgeRebegin(job) {
 //   낡았나 — 구조물 표가 바뀌었거나(판 번호) · 닿은 쌍의 길이 갈렸다(다른 쌍의 길이 새로 서는 것은 이 판정과 무관)
 function stale(job) {
   if (job.sVer !== S.ver) return true;
-  if (job.touch && R.routeOf) for (const m of job.touch) if (R.routeOf(m.key) !== (m.ref || m.pts)) return true;
+  if (job.touch && R.routeOf) for (const m of job.touch) if (_rv(m.key) !== (m.ref || m.pts)) return true;   // ★[T1914] 줄에 선 쌍은 줄의 새 길로 본다(끌어오지 않는다)
   return false;
 }
 //   ★[T1466] 기억한 답을 다시 써도 되나(존 판정 메모) — T1440 낡음(표 판 · 닿은 쌍의 길 물건) 더하기: 그 조각에 새로 닿은 쌍(쌍 열쇠 모음) · 세계 판(칸 값 판 · 지형 판 — 마을 시뮬이 준다)
@@ -850,9 +933,9 @@ module.exports = {
   ON, MULT, K, EK, KX, KY, plen, M1, M2,
   init, sAdd, sDel, sGet, claimsUse, claimsDirty, claimAt, cellBlkM, edgeStepM, cellBlk, edgeStep, stepBlk, stepBlk8, stepPhys8, uAtCell, uAtEdge, hasAny,
   pieceCell, pieceEdge, pieceRect, pieceCells, pieceBox, edgeCells, mark, unmark, isMarked,
-  bindRoutes, rIndex, rUnindex, rClear, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
+  bindRoutes, setPlenMemo, plenWarm, rIndex, rUnindex, rClear, rAny, pIndex, pUnindex, pLazy, pClear, pSize, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
   firstUse, firstGet, firstSet, firstCount,
   bindJudge, judgeBegin, judgeStep, judgeNow, stale, staleMemo, stats, cpuList, fastFree, pinOf,
   fixDoomedG, fixRouteG, judgeRebegin, drive: _drive, yo: _yo,   // ★[T1492] 끊어 도는 덩어리(마을 시뮬 한 번 훑기의 과녁마다 몸 칸 길) · 낡은 판정 다시 세우기
-  _S: S, _R: R, _F: F, _st: st,
+  _S: S, _R: R, _F: F, _st: st, _segsNear,   // ★[T1914] 하네스(마디 상자 색인 = 종전 거르기)
 };

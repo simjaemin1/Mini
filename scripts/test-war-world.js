@@ -190,6 +190,7 @@ function _run(opts) {
     _warPerf: { ring: new Array(3000).fill(0), i: 0, n: 0, max: 0, soldiers: 0, soldiersMax: 0, fighting: 0 },
     _t476Stat: null, _t476Kill: null, ledger: null,   // ★[T476] 판마다 새 결단 장부(모듈 상태가 판 사이로 새지 않게)
   });
+  if (SimVillages.__t1440 && SimVillages.__t1440.boot) SimVillages.__t1440.boot({ zoneWidth: 1 << 17, zoneHeight: 1 << 17 });   // ★[T1914] 길 규칙 켬 env — 꾸민 세계도 길 표 부팅을 거친다(끔 = 아무것도 안 함)
   const WL = WarLive.createWarLive({
     BC, dayOf: () => world.day, cellPx: SZ, pxPerM: SZ, tickHz: 30,
     resolveBattle: (w, day, pre) => { counts.resolve++; war.warResolveBattle(w, day, pre); },

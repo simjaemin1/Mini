@@ -7308,9 +7308,10 @@ function _t1440Ask(player, sig, text) {
 const _T1440_CHOOSE = new Set(['claim', 'lot', 'retake']);
 const _T1440_ROAD_Q = '이 칸에는 길이 지나갑니다. 비켜 가게 할까요(기본), 길을 그대로 둘까요?';
 function _t1440Choose(player, piece, sig) {
-  const touch = RoadRule.rTouching(piece);
-  if (!touch.length) return null;   // 길에 안 닿는다 — 고를 것 없음(아래 판정 = free)
   const ch = player._t1440Road || '';
+  if (T1492_ROAD_SLICE && ch !== 'keep:' + sig) { if (!RoadRule.rAny(piece)) return null; }   // ★[T1914] 켬 — 닿나만 볼 때는 첫 쌍에서 멈춘다(같은 답 · 놓는 틱에 쌍 수백의 마디 칸을 다시 걷던 몫)
+  const touch = (T1492_ROAD_SLICE && ch !== 'keep:' + sig) ? null : RoadRule.rTouching(piece);
+  if (touch && !touch.length) return null;   // 길에 안 닿는다 — 고를 것 없음(아래 판정 = free)
   if (ch === 'avoid:' + sig) { if (player._t1440RoadN !== ch) { player._t1440RoadN = ch; _t1440Zs.road.avoid++; } return null; }   // 비켜 가게 — 아래 판정 그대로(줄에 서면 같은 메시지가 같은 고름을 싣고 다시 온다 · 셈은 한 번)
   if (ch === 'keep:' + sig) {
     player._t1440Road = null;
@@ -7401,7 +7402,7 @@ function _t1440Build(player, piece, how) {
     }
     return _t1440Ask(player, sig, vil != null ? '이 칸은 길이 지나는 칸입니다. 여기에 세운 막는 것은 길을 닫는 조각이 되고, 이 마을 사람들이 치웁니다.' : '이 칸은 길이 지나는 칸입니다. 여기에 세운 막는 것은 길을 닫는 조각이 되고, 누구든 치울 수 있습니다.');
   }
-  if (!priv && !_t1440VilOwner(player.playerId) && RoadRule.rTouching(piece).length > 0) { _t1440Zs.roadNote++; send(player.ws, { type: 'notice', text: '여기는 길입니다. 사유지가 아닌 땅의 길 위에 세운 것은 누구든 치울 수 있습니다.' }); }
+  if (!priv && !_t1440VilOwner(player.playerId) && (T1492_ROAD_SLICE ? RoadRule.rAny(piece) : RoadRule.rTouching(piece).length > 0)) { _t1440Zs.roadNote++; send(player.ws, { type: 'notice', text: '여기는 길입니다. 사유지가 아닌 땅의 길 위에 세운 것은 누구든 치울 수 있습니다.' }); }
   return null;
 }
 //   완공 행이 움집터의 표시를 물려받는다(움집 벽 · 바닥 · 앵커 — 표시는 놓을 때 한 번 정한다)
@@ -7420,7 +7421,7 @@ function _t1440Tick() {
     }
   }
   let _t1899U = 0; if (T1492_ROAD_SLICE && SimVillages.t1899ApplyStep) { try { const _b = _t1440Budget(); _t1899U = SimVillages.t1899ApplyStep(_b > 0 ? Math.max(0.5, Math.min(_b, TB.left(_b))) : 0) || 0; } catch (e) {} }   // ★[T1899] 놓은 뒤 새 길 저장 — 판정보다 먼저 · 같은 틱 몫에서
-  if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { SimVillages.t1466LandStep(_t1440Budget()); } catch (e) {} } return; }   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
+  if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { const _lb = _t1440Budget(), _lb2 = (T1492_ROAD_SLICE && _lb > 0) ? _lb - _t1899U : _lb; if (!(T1492_ROAD_SLICE && _lb > 0 && _lb2 < 0.5)) SimVillages.t1466LandStep(_lb2); } catch (e) {} } return; }   // ★[T1914] 켬 — 저장 몫을 쓴 틱은 굽기 몫에서 뺀다(같은 틱 몫 · 다 썼으면 이 틱은 안 굽는다)   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
   const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = _t1899U;   // ★[T1899] 저장에 쓴 몫을 판정 몫에서 뺀다(끔 = 0)   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
   if (T1492_ROAD_SLICE && B < B0) _t1492Z.tbCut++;
   let _t1492Ch = false;
@@ -7464,7 +7465,7 @@ function _t1440PeekMsg(player, m) {
   if (!piece) { send(player.ws, { type: 't1440_peek', key, st: 'free' }); return; }
   if (m.what !== 'rect' || m.kind === 'hut') {   // 플레이어 구조물 · 움집터 — 판정 없음
     let pass = false, priv = false; for (const k of _t1440PCells(piece)) { const o = RoadRule.claimAt(RoadRule.KX(k), RoadRule.KY(k)); if (o) { priv = true; if (o.pass) pass = true; } }
-    send(player.ws, { type: 't1440_peek', key, st: pass ? 'closing' : (!priv && RoadRule.rTouching(piece).length > 0 ? 'road' : 'free') }); return;
+    send(player.ws, { type: 't1440_peek', key, st: pass ? 'closing' : (!priv && (T1492_ROAD_SLICE ? RoadRule.rAny(piece) : RoadRule.rTouching(piece).length > 0) ? 'road' : 'free') }); return;
   }
   const job = _t1440Job(piece, _t1440Sig(piece), { cls: 4, max: m.npc ? 2 : 5, early: !!m.npc });   // 짓기 문과 같은 메타(같은 판정 메모)
   if (job.phase !== 'done') SimVillages.t1440Step(job, _t1440Budget());
@@ -7551,7 +7552,7 @@ function _t1440FreeToBreak(b, player) {
   const tc = b.data && b.data.t1440c;
   if (tc) return (tc.vil == null || _t1440Member(player, tc.vil)) ? 'mark' : false;
   const r = _t1440Row.get(b.id);
-  return (r && r.piece && r.cls === 'U' && RoadRule.rTouching(r.piece).length > 0) ? 'road' : false;
+  return (r && r.piece && r.cls === 'U' && (T1492_ROAD_SLICE ? RoadRule.rAny(r.piece) : RoadRule.rTouching(r.piece).length > 0)) ? 'road' : false;
 }
 if (T1440_ROAD_RULE) _t1440ZoneBoot();
 // 마을 장인 몸의 작업 자리(T1196 · 존 시설 목록 — 반경 안 가장 가까운 그 창의 시설) // ★[T1454] 켬 — 고장 난 시설은 고르지 않는다 · 고른 시설의 걸리는 시간 배수(m — 몸이 그 자리에서 머무는 제작 시간에 곱한다 · 같은 식)

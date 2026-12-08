@@ -93,7 +93,7 @@ console.log('=== T1899 놓은 뒤 새 길 저장을 틱 몫으로 ===');
 const Im = run('imm', '-', ON), Of = run('off', '-', OFF), Df = run('def', '-', ON), Fo = run('force', '-', ON);
 const same = (a, b) => !!(a && b && !a.err && !b.err && JSON.stringify(a.table) === JSON.stringify(b.table) && JSON.stringify(a.db) === JSON.stringify(b.db));
 const mOff = (m) => !!(m && !m.err && m.knob === 0 && m.q0 === 0 && m.steps.length === 0 && m.st.queued === 0 && same(m, Im));
-const mDef = (m) => !!(m && !m.err && m.knob === 1 && m.res >= 2 && m.q0 === m.res && m.steps.length === m.res && m.steps.every((x) => x === 1) && same(m, Im));
+const mDef = (m) => !!(m && !m.err && m.knob === 1 && m.res >= 2 && m.q0 === m.res && m.steps.every((x) => x === 0 || x === 1) && m.steps.filter((x) => x === 1).length === m.res && m.steps.length <= 2 * m.res && same(m, Im));   // ★[T1914] 몫 앞쪽은 줄 상자 적기(쌍마다 한 번 · 저장 0)일 수 있다
 const mFo = (m) => !!(m && !m.err && m.knob === 1 && m.q0 === m.res && m.forced === 1 && m.pend === m.res - 1 && m.got === m.newOf);
 ok(!!(Im && !Im.err && Im.res >= 2), '판 바탕 — 판정이 쌍 둘 이상의 새 길을 낸다', Im.err || JSON.stringify({ v: Im.v, res: Im.res }));
 ok(mOff(Of), '① 끔 — defer 로 불러도 한 번에 저장(줄 0) · 길 표 · DB = 한 번에 저장', Of.err || JSON.stringify({ q0: Of.q0, st: Of.st, same: same(Of, Im) }));
