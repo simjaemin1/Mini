@@ -48,6 +48,11 @@
 #                                    3.4 ~ 5.7초를 건너뛴다(T1210 회부 4 "이은 자리 머리 들림").
 #   --bend=<키>=<뼈>:<도>,…        : 그 클립의 판마다 뼈를 제 X 축(옆 축 — 목뼈는 몸 옆)으로 더 돌린다(풀 뜯기 = 서기 동작 위에 목 · 머리 숙임).
 #   --loop=<키>=0|1                 : 고리 여부(없으면 아래 `CLIP_TABLE`) — 풀 뜯기는 서기처럼 돈다.
+#   --footlock=<키>=<세기>         : [T1904 · 호랑이 발 끌림] 걷기 · 뛰기 클립에서 **디딤 동안 발끝을 땅에 묶는다**(굽기 때 IK) — 발마다 디딤 구간에서
+#                                    발끝의 앞 축 자리를 "제 빠르기로 곧게 뒤로 가는 선"(그 디딤의 최소제곱 선)으로 옮기고, 다리 사슬(발끝 뼈 + 위 셋 ·
+#                                    늘이기 0)을 블렌더 IK 로 따라가게 한다. 세기 0~1 = 옮김 몫 · 들린 동안은 디딤 끝 옮김에서 다음 디딤 첫 옮김으로 곧게 잇는다(끊김 0).
+#                                    보폭 · 제 빠르기는 그대로(판 넘김 자가 안 바뀐다) · 메타 `slipCm` = 묶은 뒤 잰 값 · `slipCm0` = 묶기 전 · `footlock` = 세기.
+#                                    주지 않으면 종전 굽기와 바이트 같음(사슴 · 여우 판 화소 차 0 — T1904).
 #   새 클립 키 `lie`(엎드림 · 한 판) — 검사기 동작 이름표(`model-check.ACTIONS` — 받는 이름 다섯)엔 없다: 받는 동작이 아니라 굽는 쪽이 짓는 클립이다.
 # =============================================================================
 
@@ -79,13 +84,13 @@ def _args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     o = {"model": None, "name": None, "class": "animals", "front": None, "length": None, "height": None, "sizeSrc": None,
          "out": None, "preview": None, "previewDir": 1, "respec": None, "respecOut": None, "naive": None, "noSheet": False, "raw": None,
-         "anim": [], "clip": {}, "frames": {}, "face": {}, "species": None, "key": {}, "bend": {}, "loop": {}}
+         "anim": [], "clip": {}, "frames": {}, "face": {}, "species": None, "key": {}, "bend": {}, "loop": {}, "footlock": {}}
     for x in a:
         if not x.startswith("--"):
             o["model"] = x
             continue
         k, _, v = x[2:].partition("=")
-        if k in ("anim", "clip", "frames", "face", "key", "bend", "loop"):     # [T1210] <키>=<값> · [T1237] key · bend · loop
+        if k in ("anim", "clip", "frames", "face", "key", "bend", "loop", "footlock"):     # [T1210] <키>=<값> · [T1237] key · bend · loop · [T1904] footlock
             ck, _, cv = v.partition("=")
             if ck not in CLIP_TABLE:
                 raise SystemExit(f"[model] --{k}: 클립 키 '{ck}' 를 모른다(키 {' · '.join(CLIP_TABLE)})")
@@ -95,6 +100,7 @@ def _args():
             elif k == "key": o["key"][ck] = cv
             elif k == "bend": o["bend"][ck] = [(b, float(a)) for b, _, a in (t.partition(":") for t in cv.split(","))]
             elif k == "loop": o["loop"][ck] = cv not in ("0", "false", "")
+            elif k == "footlock": o["footlock"][ck] = float(cv)
             else: o["face"][ck] = tuple(cv.split(">"))
             continue
         if k == "species": o["species"] = v
@@ -500,6 +506,145 @@ for c in CLIPS:
         print(f"[model] {c['key']} 몸 돌림 — 첫 판 방향 {c['face']['turnDeg']:+.1f}° · 가운데 {c['face']['shiftM']} m 를 쉬는 자세로 · 판마다 남는 돌음 {c['face']['driftDeg']}°")
 
 
+# ═══════════════ [T1904] 발 묶기(디딤 동안 발끝을 땅에) ═══════════════
+_FL_EMPTY = {}
+
+
+def _fl_feet():
+    """발끝 뼈마다 과녁 빈 물체(뼈대 자식 · 뼈대 공간 자리) — 처음 한 번. IK 제약은 묶는 판에서만 달고 끝나면 뗀다(`_fl_off`):
+    달아 두기만 해도(세기 0 · 꺼 둠이어도) 서기 · 쓰러짐 판 화소가 몇 개 흔들린다 — 묶기 없는 판은 종전과 바이트 같아야 한다."""
+    if _FL_EMPTY:
+        return _FL_EMPTY
+    for f in mg.feet(ARM, ARM_BASE):
+        e = bpy.data.objects.new("FL_" + f, None); scene.collection.objects.link(e)
+        e.parent = ARM; e.matrix_parent_inverse = M.Identity(4)
+        _FL_EMPTY[f] = [e, None]
+    return _FL_EMPTY
+
+
+def _fl_off():
+    for v in _FL_EMPTY.values():
+        if v[1] is not None:
+            ARM.pose.bones[v[1].name.split("|", 1)[1]].constraints.remove(v[1]); v[1] = None
+
+
+def _fl_on(f, e):
+    v = _FL_EMPTY[f]
+    if v[1] is None:
+        con = ARM.pose.bones[f].constraints.new('IK'); con.name = "FL|" + f
+        con.target = e; con.chain_count = 4; con.use_stretch = False; con.use_tail = True
+        v[1] = con
+
+
+def _fl_build(c, strength):
+    """한 고리 [t0, t0 + P) 를 칸마다 재어 발마다 앞 축 옮김 δ(칸) 표를 만든다(모델 단위 · 디딤 밖 0)."""
+    act = bpy.data.actions[c["action"]]
+    a, b = c["segs"][0]; P = b - a
+    F = mg.feet(ARM, ARM_BASE); fv = mg.front_vec((fx, fy))
+    n = max(8, int(round(P * mg.fps() * mg.STEP_Q)))
+    _fl_feet(); _fl_off()
+    pos = {f: [] for f in F}
+    for i in range(n):
+        _rest_bones(); mg.set_time(ARM, act, a + i * P / n, wrap=True)
+        p = mg.points(ARM, F, ARM_BASE)
+        for f in F:
+            pos[f].append(p[f][1].copy())
+    g = mg.loop_gait(ARM, act, a, P, (fx, fy), ARM_BASE)
+    v = g["speed"]; dt = P / n
+    D = {}
+    for f in F:
+        segs = mg._stances([q.z for q in pos[f]])
+        d = [0.0] * n
+        if segs:
+            s0, _s1, ln = max(segs, key=lambda s: s[2])
+            idx = [(s0 + k) % n for k in range(ln)]
+            fw = [pos[f][i].dot(fv) for i in idx]
+            cc = sum(fw[k] + v * k * dt for k in range(ln)) / ln
+            for k, i in enumerate(idx):
+                d[i] = strength * ((cc - v * k * dt) - fw[k])
+            sw = n - ln                                   # 들린 칸 — 디딤 끝 옮김에서 다음 디딤 첫 옮김으로 곧게(끊김 0 · 발이 공중에서 따라감)
+            dA, dB = d[idx[-1]], d[idx[0]]
+            for k in range(1, sw + 1):
+                d[(idx[-1] + k) % n] = dA + (dB - dA) * k / (sw + 1)
+        D[f] = d
+    c["footlock"] = {"t0": a, "P": P, "n": n, "D": D, "fv": fv, "strength": strength}
+
+
+def _fl_apply(c, t):
+    """그 때 t 의 자세(동작만 얹힌) 위에 — 발마다 발끝을 δ 만큼 앞 축으로 옮긴 자리로 IK."""
+    L = c.get("footlock")
+    if not L:
+        return
+    bpy.context.view_layer.update()
+    u = ((t - L["t0"]) % L["P"]) / L["P"] * L["n"]
+    i0 = int(math.floor(u)) % L["n"]; i1 = (i0 + 1) % L["n"]; fr = u - math.floor(u)
+    inv = ARM_BASE.inverted()
+    p = mg.points(ARM, list(L["D"]), ARM_BASE)
+    for f, d in L["D"].items():
+        dd = d[i0] * (1 - fr) + d[i1] * fr
+        e = _FL_EMPTY[f][0]
+        if abs(dd) < 1e-9:
+            continue
+        e.location = inv @ (p[f][1] + L["fv"] * dd)
+        _fl_on(f, e)
+    bpy.context.view_layer.update()
+    if os.environ.get("T1904_FLDBG"):
+        q = mg.points(ARM, list(L["D"]), ARM_BASE)
+        for f in L["D"]:
+            e, con = _FL_EMPTY[f]
+            if con is not None:
+                L.setdefault("err", {}).setdefault(f, []).append(((ARM_BASE @ e.location) - q[f][1]).length * S * 100)
+
+
+def _fl_measure(c):
+    """묶은 뒤 같은 자로 다시 잰다 — 발마다 미끄러짐(디딤 양 끝 · `model_gait` 식) + 디딤 안 선에서 가장 먼 칸(cm)."""
+    L = c["footlock"]; act = bpy.data.actions[c["action"]]
+    F = list(L["D"]); fv = L["fv"]; n = L["n"]; P = L["P"]; dt = P / n
+    pos = {f: [] for f in F}
+    for i in range(n):
+        t = L["t0"] + i * P / n
+        _fl_off(); _rest_bones(); mg.set_time(ARM, act, t, wrap=True); _fl_apply(c, t)
+        p = mg.points(ARM, F, ARM_BASE)
+        for f in F:
+            pos[f].append(p[f][1].copy())
+    _fl_off()
+    out = {}
+    for f in F:
+        segs = mg._stances([q.z for q in pos[f]])
+        if not segs:
+            continue
+        s0, s1, ln = max(segs, key=lambda s: s[2])
+        back = -(pos[f][s1] - pos[f][s0]).dot(fv)
+        out[f] = {"back": back, "stanceS": (ln - 1) * dt, "idx": [(s0 + k) % n for k in range(ln)]}
+    v = sum(o["back"] / o["stanceS"] for o in out.values() if o["stanceS"] > 0) / max(1, len(out))
+    v0 = c["gait"]["speedMps"] / S
+    res = {}
+    for f, o in out.items():
+        fw = [pos[f][i].dot(fv) for i in o["idx"]]
+        cc = sum(fw[k] + v0 * k * dt for k in range(len(fw))) / len(fw)
+        dev = max(abs(fw[k] - (cc - v0 * k * dt)) for k in range(len(fw)))
+        res[f] = {"slip": abs(o["back"] - v0 * o["stanceS"]) * S * 100, "dev": dev * S * 100}
+    return res
+
+
+for c in CLIPS:
+    if c["action"] is None or c["key"] not in OPT["footlock"] or "gait" not in c:
+        continue
+    _fl_build(c, OPT["footlock"][c["key"]])
+    m = _fl_measure(c)
+    c["gait"]["slipCm0"] = c["gait"]["slipCm"]
+    c["gait"]["slipCm"] = {f: round(m[f]["slip"], 2) for f in sorted(m)}
+    c["gait"]["stanceDevCm"] = {f: round(m[f]["dev"], 2) for f in sorted(m)}
+    c["gait"]["footlock"] = c["footlock"]["strength"]
+    if c["footlock"].get("err"):
+        print("[model] 발 묶기 과녁 어긋남 최대(cm):", {f: round(max(v), 1) for f, v in c["footlock"]["err"].items()})
+    print(f"[model] {c['key']} 발 묶기 세기 {c['footlock']['strength']} — 미끄러짐(cm) {c['gait']['slipCm0']} → {c['gait']['slipCm']} · 디딤 안 선에서 최대 {c['gait']['stanceDevCm']}")
+
+
+if os.environ.get("T1904_MEASURE_ONLY"):                          # [T1904] 재기만(굽지 않고 발 묶기 수만 찍고 끝)
+    raise SystemExit(0)
+
+
 # [T1237] 키 클립의 몸 돌림 — 키마다 몸 방향 · 가운데를 쉬는 자세의 것으로 **뿌리 뼈에 구워**(보간이 원천의 돎을 안 따라 돌게) · 판마다 나머지를 한 번 더(`_face_frame`)
 def _keyed_face():
     RB = mg.root_bone(ARM)
@@ -567,7 +712,7 @@ def _face_frame(clip):
     ARM.matrix_basis = M.Translation(c_r) @ M.Rotation(h_r - h, 4, 'Z') @ M.Translation(-cc) @ ARM_BASE
 
 
-def pose(clip, fi):
+def pose(clip, fi, lock=True):
     if ARM is None:
         return
     if clip.get("keyed"):                                      # [T1237] 키 클립 — 키 자세 사이를 보간
@@ -583,7 +728,11 @@ def pose(clip, fi):
         return
     ARM.matrix_basis = clip["comp"] @ ARM_BASE if clip.get("comp") is not None else ARM_BASE   # [T1210] 몸 돌림은 모델 공간에서(왼쪽 곱)
     _rest_bones()                                                # [T1237] 앞 클립의 손 자세가 키 없는 뼈에 남지 않게
+    if _FL_EMPTY:
+        _fl_off()                                                # [T1904] 앞 클립의 발 묶기를 끈다(묶기 없는 굽기엔 제약 자체가 없다)
     mg.set_time(ARM, bpy.data.actions[clip["action"]], clip["times"][fi], wrap=clip["loop"])
+    if lock:
+        _fl_apply(clip, clip["times"][fi])                       # [T1904] 디딤 발끝 묶기(--footlock 준 클립만)
     if clip["key"] in OPT["bend"]:                            # [T1237] 동작 위에 굽힘(풀 뜯기 = 서기 + 목 숙임)
         _set_pose({pb.name: pb.matrix_basis.copy() for pb in ARM.pose.bones})
         _bend(clip["key"])
@@ -659,12 +808,22 @@ if OPT["noSheet"]:
 
 # ═══════════════ 공유 프레임 상자 ═══════════════
 UMIN = WMIN = 1e18; UMAX = WMAX = -1e18
+_FL_BOX = [None]                                       # [T1904] 상자는 발 묶기 **전** 자세로 잰다(묶기가 서기 · 쓰러짐 판까지 옮기지 않게) — 묶은 판은 그 상자 안이어야 한다
 for c in CLIPS:
     for d in range(DIRS):
         for fi in range(c["frames"]):
-            pose(c, fi); set_dir(d)
+            pose(c, fi, lock=False); set_dir(d)
             a, b, c2, d2 = screen_box(MESHES)
             UMIN = min(UMIN, a); UMAX = max(UMAX, b); WMIN = min(WMIN, c2); WMAX = max(WMAX, d2)
+            if c.get("footlock"):
+                pose(c, fi); set_dir(d)
+                q = screen_box(MESHES)
+                _FL_BOX[0] = q if _FL_BOX[0] is None else (min(_FL_BOX[0][0], q[0]), max(_FL_BOX[0][1], q[1]), min(_FL_BOX[0][2], q[2]), max(_FL_BOX[0][3], q[3]))
+if _FL_BOX[0] is not None:
+    a, b, c2, d2 = _FL_BOX[0]
+    if a < UMIN - 1e-6 or b > UMAX + 1e-6 or c2 < WMIN - 1e-6 or d2 > WMAX + 1e-6:
+        raise SystemExit(f"[model] 발 묶기 판이 묶기 전 상자 밖이다 u[{a:.1f},{b:.1f}] w[{c2:.1f},{d2:.1f}] — 상자 u[{UMIN:.1f},{UMAX:.1f}] w[{WMIN:.1f},{WMAX:.1f}]")
+    print(f"[model] 발 묶기 판 상자 u[{a:.1f},{b:.1f}] w[{c2:.1f},{d2:.1f}] — 묶기 전 상자 안")
 
 
 def _ceil_ss(v):

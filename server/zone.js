@@ -9561,7 +9561,7 @@ async function _acceptConnection(ws, req, C) {
       ...(waterDeerOn() ? { waterDeer: true } : {}),   // [T1237 · T1255] 고라니 공통 부팅 술어 — 끔이면 칸이 없다(welcome 바이트 동일)
       ...(process.env.T1424_DEER_SHEET === '0' ? {} : { deerSheet: true }),   // [T1424 · T1631] 사슴을 VARCO 그림판으로(`/assets/animals/deer/`) — 켬 기본(`'0'` 만 끔) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 사슴 값(속도 · hp · 드롭)은 안 닿는다
       ...(process.env.T1631_TIGER_SHEET === '1' ? { tigerSheet: true } : {}),   // [T1631] 호랑이를 VARCO 그림판으로(`/assets/animals/tiger/`) — 끔 기본('1' 만 켬) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 호랑이 값은 안 닿는다
-      ...(process.env.T1631_FOX_SHEET === '1' ? { foxSheet: true } : {}),   // [T1631] 여우(`red_fox`)를 VARCO 그림판으로(`/assets/animals/red_fox/`) — 끔 기본('1' 만 켬) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 여우 값은 안 닿는다
+      ...(process.env.T1631_FOX_SHEET === '0' ? {} : { foxSheet: true }),   // [T1631 · T1904] 여우(`red_fox`)를 VARCO 그림판으로(`/assets/animals/red_fox/`) — 켬 기본(`'0'` 만 끔 · PM T1904) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 여우 값은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
       ...(_t507On() ? { t507Verbs: true } : {}),
