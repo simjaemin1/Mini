@@ -2113,6 +2113,15 @@ const T1929_FAMINE_MF = (typeof process !== 'undefined' && process.env && proces
 const T1936_HUNT_SEEN = (typeof process !== 'undefined' && process.env && process.env.T1936_HUNT_SEEN === '1');
 function t1936On(v) { return !!(T1936_HUNT_SEEN && v && typeof v._t1936Game === 'number' && huntActOn(v)); }
 function _t1936G(v) { return t1936On(v) ? v._t1936Game : v.land.game; }   // 켬 = 몸에서 읽은 사냥 땅 무게 · 끔 = `land.game`
+// ★[T1936 ③ · T1949 · PM 족보 1331] 전환 문의 나가는 쪽(옮길 사람 · 지금 일의 떠날 값)도 같은 읽기 — 켬 · 사냥꾼 = 실현 고기 0 이면 0 · 아니면 기회비용의 땅 무게를 무리터 몸(`_t1936Game`)으로.
+//   `opportunityCost` 자체는 안 바꾼다 — 대장장이 주조 문(T1407 `_t1407FoodHand` · T1449 `_t1449Hand`)도 그 함수를 읽어서(보고 T1949 §1) 전환 문 세 자리에서만 이것을 부른다. 끔 = 그 자리 종전 글자.
+function _t1936Opp(n, v, w) {
+  const c = opportunityCost(n, v, w);
+  if (!(n && n.currentJob === 'hunter' && t1936On(v))) return c;
+  const e = v._allocEma; if (!(e && e.meat > 0)) return 0;
+  const g = (v.land && v.land.game) || 0;
+  return g > 0 ? c * v._t1936Game / g : 0;   // 사냥꾼 줄은 `L.game` 에 곧게 비례(그 줄 하나뿐) — 같은 식에 땅 무게만 갈아 끼움
+}
 // ★★[T1783 · 켬 후보 · 끔 기본 · 묶음 ⓚ₂ = T1769 둘 + 이것] `T1783_K_FIELD_FULL=1` — 출생 K 의 식량 칸에서 밭 몫만 "채운 칸": 계측 값 `T1753_K_NOW=margx`(T1777) 와 같은 줄
 //   (× 지금 농부 숙련 배수 평균 × 공유 도구 배수 `toolBoostShared` × (1 + 농부 부산물의 식량 환산) — 셈은 순수 함수 `t1783FieldMul` 하나 · margx 도 같은 함수를 부른다).
 //   왜: 밭 칸 ÷ 실제 0.47 → 0.90 · ⓕ 부팅 날 800 91 · 98 · 98 % · 뜬 세계 굶어 죽음 0 · 0(보고 T1777 · PM 결정 T1783).
@@ -8891,7 +8900,7 @@ function _t1580Cost(p, v, w, h, counts, G) {   // 전환 문 잃는 쪽 — 그 
     const own = t1580Val(v, j, w, h, Math.max(0, (counts[j] || 0) - 1), sk);
     return j === 'mason' ? Math.max(opportunityCost(p, v, w), own) : own;
   }
-  return opportunityCost(p, v, w) * (_T1085_FOOD[j] ? h : 1) * ((JOBS[j] && JOBS[j].toolDependent) ? _t1580ToolRel(v, toolDepCount(v) - 1) : 1);   // 도구 일 = 마지막 한 사람의 몫
+  return (T1936_HUNT_SEEN ? _t1936Opp(p, v, w) : opportunityCost(p, v, w)) * (_T1085_FOOD[j] ? h : 1) * ((JOBS[j] && JOBS[j].toolDependent) ? _t1580ToolRel(v, toolDepCount(v) - 1) : 1);   // 도구 일 = 마지막 한 사람의 몫 · ★[T1949]
 }
 function pickDeficitJob_rational(v, world) {
   const N = v.npcs.length || 1;
@@ -9214,7 +9223,7 @@ function _t1226FlexBody(v, day, world, interval, multi) {
       if (T.wait[t] && (T.counts[t] || 0) >= 1) { _t1226Stat.waitFirst++; return; }   // 사람 없던 일 — 첫 한 명의 실현이 설 때까지
       if (_T1085_FOOD[t] === undefined && p._chiefAssignDay != null && p._chiefAssignDay === p.lastJobChangeDay && day - p._chiefAssignDay < JOB_SWITCH_COOLDOWN) return;
       const vt0 = _t1226V(T, p, t, Dt), vt = vt0 !== null ? _t1226In(vt0, ne1(t), mvIn[t]) : _needValueOf(v, t, T.w) * _t1226Sk(p, t, Dt);
-      const vc0 = _t1226V(T, p, c, Dt), vc = vc0 !== null ? _t1226Out(vc0, ne1(c), mvOut[c]) : opportunityCost(p, v, T.w);
+      const vc0 = _t1226V(T, p, c, Dt), vc = vc0 !== null ? _t1226Out(vc0, ne1(c), mvOut[c]) : (T1936_HUNT_SEEN ? _t1936Opp(p, v, T.w) : opportunityCost(p, v, T.w));   // ★[T1949]
       const net = _t1226Net(vt, vc, N, Dt, since);
       if (T1226_DIAG) ev.push([c, t, +vt.toFixed(3), +vc.toFixed(3), Dt, +net.toFixed(2)]);
       if (net > bestNet) { bestNet = net; best = t; }
@@ -9326,7 +9335,7 @@ function autoSwitchJob(v, day, world) {
       if (!(n._chiefAssignDay != null && n._chiefAssignDay === n.lastJobChangeDay && _T1085_FOOD[need]
         && (_t1085Hunger === null ? (_t1085Hunger = _t1085Hungry(v)) : _t1085Hunger))) continue;
     }
-    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);   // ★[T1580 ②] 켬 = 한 자(먹을 것 몫에 h)
+    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : (T1936_HUNT_SEEN ? _t1936Opp(n, v, w) : opportunityCost(n, v, w));   // ★[T1949] 켬 = 사냥꾼 떠날 값도 실제 잡힌 것   // ★[T1580 ②] 켬 = 한 자(먹을 것 몫에 h)
     if (cost < bestCost) { bestCost = cost; bestIdx = i; }
   }
   if (bestIdx >= 0) {
