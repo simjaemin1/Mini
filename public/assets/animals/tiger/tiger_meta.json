@@ -91,10 +91,17 @@
   },
   "run": {
    "durS": 0.344,
+   "footlock": 1.0,
    "fps": 23.256,
    "frames": 8,
    "loop": true,
    "slipCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 2.97,
+    "toe.R": 0.0
+   },
+   "slipCm0": {
     "f_toe.L": 33.44,
     "f_toe.R": 10.4,
     "toe.L": 62.39,
@@ -107,6 +114,12 @@
      1.842
     ]
    ],
+   "stanceDevCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 2.05,
+    "toe.R": 0.0
+   },
    "stanceS": {
     "f_toe.L": 0.0417,
     "f_toe.R": 0.0625,
@@ -117,10 +130,17 @@
   },
   "walk": {
    "durS": 0.867,
+   "footlock": 1.0,
    "fps": 9.227,
    "frames": 8,
    "loop": true,
    "slipCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 0.0,
+    "toe.R": 0.0
+   },
+   "slipCm0": {
     "f_toe.L": 11.19,
     "f_toe.R": 46.8,
     "toe.L": 40.8,
@@ -133,6 +153,12 @@
      1.3
     ]
    ],
+   "stanceDevCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 0.0,
+    "toe.R": 0.0
+   },
    "stanceS": {
     "f_toe.L": 0.1358,
     "f_toe.R": 0.4387,

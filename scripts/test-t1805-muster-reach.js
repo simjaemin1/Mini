@@ -3,7 +3,7 @@
 // @bait 4
 'use strict';
 // T1805 — 막힌 슬롯(호수 안)의 표적: 끔 = 종전 나선(가장 가까운 설 칸 · 건너편 뭍 → 길 없음 → 못 모임) · 켬 `T1805_MUSTER_REACH=1` = 원점에서 곧게 닿는 앞 점(모임).
-//   ⓐ 끔 못 모임 재현(먼 몸 표적이 건너편 · 길 없음 기억) ⓑ 켬 모임 ⓒ 끔 = 미설정 = 'banana' = 옛 코드(origin/main) 바이트 같음 ⓓ 옛 코드 + 켬 env = 못 모임(빨강)
+//   ⓐ 끔 못 모임 재현(먼 몸 표적이 건너편 · 길 없음 기억) ⓑ 켬 모임 ⓒ 끔 = 미설정 = 'banana' = 옛 코드(land1117 앞 main 3f1945097) 바이트 같음 ⓓ 옛 코드 + 켬 env = 못 모임(빨강)
 //   미끼 둘: 제품에서 켬 줄을 지운 사본 → ⓑ 빨강 · 끔 기본을 켬으로 바꾼 사본 → ⓒ 빨강.
 // T1825 — 켬의 막힌 슬롯 표적을 대형이 나눔(ⓐ 원점과 이어진 열린 칸 ⓑ 같은 대형 다른 표적과 슬롯 간격 밖 ⓒ 슬롯에서 나선 차례).
 //   ㉠ = 위 호수 판 그대로 ㉡ W49 꼴(원점 곁 건물이 슬롯 42 를 막음 · `t1825-muster-child.cjs`): 표적 다 다름 · 옮긴 표적끼리 · 다른 표적과 슬롯 간격 안 쌍 0 ·
@@ -19,11 +19,13 @@ function run(flag, ref = '', bait = '') {
   assert.strictEqual(r.status, 0, r.stderr); return JSON.parse(r.stdout);
 }
 function mustered(r) { assert(r.answer.ready >= 0, 'group must muster'); assert(r.answer.tg.far.tgt[0] > 40, 'far slot target on the near shore'); assert.strictEqual(r.answer.tg.far.f, null, 'no remembered no-path'); }
+// ★[T1805 하네스 · 족보 1299] 옛 코드 = land1117 앞 main(`T1805` 없음) 못 박음 — `origin/main` 은 land1117 뒤 켬 코드라 ⓓ 가 빨강이 됐다(T1805_REF 와 같은 꼴).
+const OLD_REF = '3f1945097';
 const off = run('0'), on = run('1');
 check('ⓐ 끔 = 못 모임(먼 몸 표적이 건너편 뭍 · 길 없음 기억)', () => { assert.strictEqual(off.answer.ready, -1); assert(off.answer.tg.far.tgt[0] < 20); assert.deepStrictEqual(off.answer.tg.far.f, [19, 41]); });
 check('ⓑ 켬 = 모임', () => mustered(on));
-check('ⓒ [T1883 켬 기본] `=0` = 옛 코드 바이트 · 미설정 = banana = 켬 바이트', () => { assert.strictEqual(run('0', 'origin/main').bytes, off.bytes); for (const fl of [undefined, 'banana']) assert.strictEqual(run(fl).bytes, on.bytes); assert.notStrictEqual(on.bytes, off.bytes); });
-check('ⓓ 옛 코드 + 켬 env = 빨강', () => assert.throws(() => mustered(run('1', 'origin/main')), (e) => e instanceof assert.AssertionError && /muster/.test(e.message)));
+check('ⓒ [T1883 켬 기본] `=0` = 옛 코드 바이트 · 미설정 = banana = 켬 바이트', () => { assert.strictEqual(run('0', OLD_REF).bytes, off.bytes); for (const fl of [undefined, 'banana']) assert.strictEqual(run(fl).bytes, on.bytes); assert.notStrictEqual(on.bytes, off.bytes); });
+check('ⓓ 옛 코드 + 켬 env = 빨강', () => assert.throws(() => mustered(run('1', OLD_REF)), (e) => e instanceof assert.AssertionError && /muster/.test(e.message)));
 check('미끼 · 바꾼 자리: 켬 줄 지운 제품 사본 = 빨강', () => assert.throws(() => mustered(run('1', '', 'noray')), (e) => e instanceof assert.AssertionError && /muster/.test(e.message)));
 check('미끼 · 바꾼 자리: 켬 기본을 끔 기본(`=== \'1\'`)으로 되돌린 제품 사본 = 빨강', () => assert.throws(() => assert.strictEqual(run(undefined, '', 'default').bytes, on.bytes, 'ON default bytes'), (e) => e instanceof assert.AssertionError && /ON default bytes/.test(e.message)));
 function run25(cs, flag, ref = '', bait = '') {
