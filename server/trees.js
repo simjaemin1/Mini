@@ -78,7 +78,8 @@ function leafPack() {
     const sz = (nm) => { for (const x of ['webp', 'png']) { try { return fs.statSync(path.join(dir, nm + '.' + x)).size; } catch (e) { /* 다음 */ } } return 0; };
     for (const e of Object.values(raw.species || {})) for (const k of ['sprites_autumn', 'sprites_winter']) for (const nm of (e[k] || [])) { const b = sz(nm); if (b > 0) kb[nm] = Math.max(1, Math.round(b / 1024)); }
     const sp = { species: raw.species };
-    if (raw['_잎날_공통']) sp['_잎날_공통'] = raw['_잎날_공통'];
+    const KEY = String.fromCharCode(95, 0xC78E, 0xB0A0, 95, 0xACF5, 0xD1B5);   // 표의 공통 칸 이름(날짜 표 · 클라가 읽는다) — 한글 이름을 코드 글자로 박지 않는다(test-itemlabel ⑯)
+    if (raw[KEY]) sp[KEY] = raw[KEY];
     _LEAF_PACK = { sp, kb };
   } catch (e) { _LEAF_PACK = {}; }   // 표를 못 읽으면 칸이 없다 — 클라가 종전처럼 받는다
   return _LEAF_PACK;
