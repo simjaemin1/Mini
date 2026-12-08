@@ -1,0 +1,39 @@
+{
+ "arm": "kb",
+ "edits": [
+  {
+   "file": "sim/economy-sim.js",
+   "from": "if (!R || R.h < Y) b = _t1437Dr || 0;",
+   "to": "if (!R || R.h < Y) b = 158;",
+   "n": 1
+  }
+ ],
+ "compiled": [
+  "sim/economy-sim.js",
+  "sim/equilibrium.js",
+  "sim/economy-sim-v2.js",
+  "sim/war-core.js",
+  "sim/battle-core.js",
+  "sim/army-morale.js"
+ ],
+ "lean": {
+  "gap": 158,
+  "after": {
+   "year": 3,
+   "month": 12,
+   "dom": 11,
+   "doy": 344,
+   "yearLen": 365,
+   "isLeap": false
+  },
+  "until": {
+   "year": 4,
+   "month": 5,
+   "dom": 18,
+   "doy": 138,
+   "yearLen": 366,
+   "isLeap": true
+  },
+  "harvestDays": 207
+ }
+}
