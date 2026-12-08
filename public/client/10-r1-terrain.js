@@ -406,7 +406,6 @@
     }
     _t1686Inv(ch);
   }
-  window.__t1686Recv = _t1686Recv;
   //   프레임 머리 — 화면 안 몸이 칸을 바꾸면 +1(0.2초에 한 번 훑는다 · 눈이 없으면 0)
   function _t1686Tick() {
     if (!_t1686F() || typeof conns === 'undefined') return;
@@ -424,8 +423,9 @@
     for (const id of Array.from(_t1686.ent.keys())) if (!seen.has(id)) _t1686.ent.delete(id);
     _t1686Inv(ch);
   }
-  window.__snowFootAt = (lx, ly) => { const o = _t1686Off(), wx = o[0] + lx * 32 + 16, wy = o[1] + ly * 32 + 16, n = _t1686NAt(wx, wy), d = _snowCmAt(wx, wy);
-    return { n, ratio: _t1686Ratio(n), cm: d === null ? null : d * _t1686Ratio(n), cover: d === null ? null : _snowCoverOf(d * _t1686Ratio(n), 'sgrass'), foot: !!_t1686F(), st: Object.assign({}, _t1686.st), size: _t1686.n.size }; };
+  //   ★[T1945] 창 노출(`window.__snowFootAt`)은 99-main 에서(최상위 실행문 규약)
+  function _t1686FootAt(lx, ly) { const o = _t1686Off(), wx = o[0] + lx * 32 + 16, wy = o[1] + ly * 32 + 16, n = _t1686NAt(wx, wy), d = _snowCmAt(wx, wy);
+    return { n, ratio: _t1686Ratio(n), cm: d === null ? null : d * _t1686Ratio(n), cover: d === null ? null : _snowCoverOf(d * _t1686Ratio(n), 'sgrass'), foot: !!_t1686F(), st: Object.assign({}, _t1686.st), size: _t1686.n.size }; }
   function _snowSurfH(surf) {
     const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null;
     const h = S && S.h ? S.h[surf || S.ref] : undefined;
