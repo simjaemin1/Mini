@@ -3195,6 +3195,16 @@ if(T1188_ORE_SPLIT)for(const k of OreGoods.ids)DECAY_EXCESS_MULT[k]=DECAY_EXCESS
 const CLAY_DAILY_PC = 0.02;        // 1인당 일일 진흙(장독 유지 — 광산촌 부산물 흐름 스케일)
 const POTTERY_DECAY_SAVE = 0.3;    // 완전 충족 시 부패 −30%(질그릇 밀폐 — 상한)
 const POTTERY_FOODS = { food: 1, cooked_food: 1, fish: 1, meat: 1, fruit: 1, vegetable: 1, mushroom: 1, wheat: 1, rice: 1, barley: 1 };
+// ★★[T1742 2026-12-07 · 지시 T1742 · S16 T1729 · T1740 표] 손잡이 `T1742_CROP_ROT`(끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트) — **밭 작물은 쌓인 양으로 더 빨리 안 썩는다.**
+//   아래 과잉 가속(곳간 ÷ (목표 × xm) − 1 만큼 율 × (1 + 5 × 과잉))은 "쓰지도 않으면서 쌓인 것"을 깎는 장치다. 한 해 한 번 거두는 밭 작물은 다음 거둠까지
+//     쌓아 두는 것이 쓰임이라(밭 세계 1020 판: 썩음 ÷ 거둠 콩 67 % · 보리 36 % · 밀 31 % — 콩은 한 사람 9날치부터 가속 · 보고 T1729 §3 · T1740 §1) 그 항을 걷는다.
+//   켬 — 밭 작물 품목(작물 표 청동기 묶음의 곡식 · 콩 갈래 · 박 · 들깨)은 과잉 0(기본 율 × 옹기 몫만). `DECAY_V2` 에 칸이 없던 새 작물 여섯은
+//     가까운 품목의 있는 기본 율을 그대로 받는다(피 · 율무 · 조 = 기장 · 팥 · 들깨 = 콩 · 박 = 채소 — 새 수 0). 작물이 아닌 품목(food · 물고기 · 고기 · 나무 …)은 그대로.
+//   기본 율 값(0.001 ~ 0.0012/날 · 한 해 30 ~ 35 %)은 안 바꾼다(고증 조사는 따로).
+const T1742_CROP_ROT = (typeof process !== 'undefined' && process.env && process.env.T1742_CROP_ROT === '1');
+const T1742_CROPS = { soybean: null, sorghum: null, millet: null, barley: null, wheat: null, rice: null,
+  barnyard_millet: 'millet', adlay: 'millet', foxtail_millet: 'millet', azuki: 'soybean', perilla: 'soybean', gourd: 'vegetable' };   // 품목 → 기본 율을 받을 품목(null = 제 칸)
+if (T1742_CROP_ROT) for (const [k, p] of Object.entries(T1742_CROPS)) if (p && DECAY_V2[k] == null && DECAY_V2[p] != null) DECAY_V2[k] = DECAY_V2[p];
 function tickDecay(v) {
   const _t52r = v1.T1452_LEDGER ? v1.totalFoodEquivalent(v) : 0;   // ★[T1452] 썩음 앞 곳간(그날 썩은 식량 = 차 · 끔 = 무동작)
   if(T1188_ORE_SPLIT)v1.migrateOre(v);
@@ -3235,7 +3245,7 @@ function tickDecay(v) {
     // excess: target × mult 초과분은 비례 가속(쥐·곰팡이·도둑). 부패성 식량은 mult 낮아 ~60일에서 cap.
     const xm = DECAY_EXCESS_MULT[r] || 10;
     if (r === 'wood' && v1.T1650_WOOD_VALUE) v._t1665Dec = [Math.max(1, target * xm), baseRate];   // ★[T1665 가] 켬 = 순값 S* 가 읽는 이 식의 문턱 · 기본 율(끔 = 무동작)
-    const excess = _founding ? 0 : Math.max(0, s / Math.max(1, target * xm) - 1);
+    const excess = (_founding || (T1742_CROP_ROT && Object.prototype.hasOwnProperty.call(T1742_CROPS, r))) ? 0 : Math.max(0, s / Math.max(1, target * xm) - 1);   // ★[T1742] 켬 = 밭 작물은 과잉 0(위 머리말)
     // ★★[2026-08-03e 곳간 음수 수리 — 재민 검증 세션 실측] rate 는 **1을 못 넘는다.**
     //   부패는 있는 것보다 많이 못 썩는다 — 그런데 이 줄이 무클램프라, 목표재고가 ~1인
     //   마을(인구 0 플레이어 마을)에 큰 재고를 넣으면 excess≈s−1 → rate>1 → s×(1−rate)<0.
@@ -3824,7 +3834,7 @@ module.exports = {
   // 시장 충격 정산 헬퍼(1b) — 프로브·자가검증용 노출
   _priceParamsV2, _impactSegs, _impactF, _impactBuyV2, _impactSellV2,
   // ★[T726] 목표 한 함수(결정층 식 정본) — 하네스 · 관찰기가 같은 문을 부른다
-  T726_ONE_TARGET, _targetCtxV2, _targetV2, _priceFromV2, _oreCapV2, _priceOfV2, _priceNowV2, _settleParamsV2, tickDecay,
+  T1742_CROP_ROT, T1742_CROPS, T726_ONE_TARGET, _targetCtxV2, _targetV2, _priceFromV2, _oreCapV2, _priceOfV2, _priceNowV2, _settleParamsV2, tickDecay,
   // 기온 모델(2026-07-12) — 생활층(밤낮 시간 곡선)·프로브용 노출
   temperatureAt, CLIMATE, seasonOf, _t1148Ahead,   // ★[T1148] 다가오는 겨울 끝까지(하네스가 부른다)
     // ★[T570] seasonOf = 달력 정본 위임(events·test-calendar ④ 가 이걸 견준다)
