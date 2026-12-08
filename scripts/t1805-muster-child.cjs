@@ -10,7 +10,7 @@ Module.prototype._compile = function (src, file) {
   if (file === VF) {
     if (process.env.T1805_SOURCE_REF) { const r = cp.spawnSync('git', ['show', process.env.T1805_SOURCE_REF + ':server/villages.js'], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 }); assert.strictEqual(r.status, 0, r.stderr); src = r.stdout; }
     const bait = process.env.T1805_BAIT;
-    if (bait) { const from = bait === 'noray' ? 'if (r) return r; }   // ★[T1805]' : "process.env.T1805_MUSTER_REACH === '1'"; const to = bait === 'noray' ? '}   // ★[T1805]' : "process.env.T1805_MUSTER_REACH !== '0'"; assert.strictEqual(src.split(from).length, 2, 'one product mutation'); src = src.replace(from, to); }
+    if (bait) { const from = bait === 'noray' ? 'if (r) return r; }   // ★[T1805]' : "process.env.T1805_MUSTER_REACH !== '0'"; const to = bait === 'noray' ? '}   // ★[T1805]' : "process.env.T1805_MUSTER_REACH === '1'"; assert.strictEqual(src.split(from).length, 2, 'one product mutation'); src = src.replace(from, to); }
   }
   return compile.call(this, src, file);
 };
