@@ -1965,10 +1965,12 @@
       g.save();
       g.transform(1, 0, sh, 1, -sh * c.y, 0);          // 밑동(c.y) 고정 전단
       g.drawImage(im, c.x - an.ox * sc, c.y - an.oy * sc * vy, im.naturalWidth * sc, im.naturalHeight * sc * vy);
+      _snowOver(g, im, c.x - an.ox * sc, c.y - an.oy * sc * vy, im.naturalWidth * sc, im.naturalHeight * sc * vy, _snowCover(s.x, s.y), 'cap', 'nature');   // ★[T1630] 같은 전단 안
       g.restore();
       return;
     }
     g.drawImage(im, c.x - an.ox * sc, c.y - an.oy * sc * vy, im.naturalWidth * sc, im.naturalHeight * sc * vy);
+    _snowOver(g, im, c.x - an.ox * sc, c.y - an.oy * sc * vy, im.naturalWidth * sc, im.naturalHeight * sc * vy, _snowCover(s.x, s.y), 'cap', 'nature');   // ★[T1630] 풀 · 꽃 · 갈대 · 바위 윗면 눈
   }
 
   // ★[재민 확정 안개 게이트] 이번 프레임에 **실제로 그린** 개체의 자리 — 하네스 계측기.

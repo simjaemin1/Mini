@@ -18,7 +18,7 @@ RAW="${RAW:-/var/tmp/t1503w}"; NEAR="${NEAR:-$RAW/wt-near}"; tag="$1"; kind="$2"
 [ -e "$RAW/done/$tag.done" ] && { echo "skip $tag"; exit 0; }
 D="$RAW/raw/$tag"; rm -rf "$D"; mkdir -p "$D" "$RAW/done"
 PT="$RAW/tmp-$tag"; rm -rf "$PT"; mkdir -p "$PT"; chmod 1777 "$PT"
-plan="1020:400"; base="계측/서버기준선_2026-12-08_seen.json"; extra=""; make=""; days=""; pre=""
+plan="1020:400"; base="계측/서버기준선_2026-12-09_famine.json"; extra=""; make=""; days=""; pre=""
 needs=""
 for kv in "$@"; do case "$kv" in needs=*) needs="${kv#needs=}";; esac; done
 if [ -n "$needs" ]; then while [ ! -e "$RAW/done/$needs.done" ]; do sleep 20; done; fi   # 앞 판(기준선 만들기 등)이 끝나야 도는 판
