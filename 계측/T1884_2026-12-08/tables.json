@@ -1,0 +1,1022 @@
+{
+ "arms": {
+  "a1020": {
+   "st": {
+    "1": {
+     "pop": 7443,
+     "fd": 0,
+     "dead": 485,
+     "born": 1359,
+     "grDays": 7.813782345828296,
+     "rotHarv": 0.03082955059616314,
+     "xShare": 0.11793351784866266,
+     "farm": 0.30119642337559205,
+     "tail": 0.01327838915835246,
+     "cov": 1.244698174749997,
+     "gp": 3.1017695342465696,
+     "cp": 1.0172397808219176,
+     "trade": 5331341.431,
+     "nv": 51,
+     "popMean": 7127.865753424658
+    },
+    "3": {
+     "pop": 9088,
+     "fd": 0,
+     "dead": 1460,
+     "born": 3979,
+     "grDays": 8.141206095950704,
+     "rotHarv": 0.039036299329434775,
+     "xShare": 0.20918878990913398,
+     "farm": 0.26760332239371354,
+     "tail": 0.011872621624916252,
+     "cov": 1.3092148518646967,
+     "gp": 3.701901917808222,
+     "cp": 0.9511747671232872,
+     "trade": 9562701.551999995,
+     "nv": 51,
+     "popMean": 8697.805479452054
+    },
+    "5": {
+     "pop": 10475,
+     "fd": 0,
+     "dead": 2731,
+     "born": 6637,
+     "grDays": 8.962556372315037,
+     "rotHarv": 0.05154106580454114,
+     "xShare": 0.3488053943413822,
+     "farm": 0.26953702389426715,
+     "tail": 0.011501830837254524,
+     "cov": 1.3574491997357536,
+     "gp": 4.75644293150685,
+     "cp": 0.9177251780821921,
+     "trade": 17480992.669999998,
+     "nv": 51,
+     "popMean": 10268.52602739726
+    }
+   },
+   "meta": {
+    "arm": "a",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "a7": {
+   "st": {
+    "1": {
+     "pop": 7329,
+     "fd": 0,
+     "dead": 775,
+     "born": 1759,
+     "grDays": 6.610770091417656,
+     "rotHarv": 0.026815539567132875,
+     "xShare": 0.10359582783573999,
+     "farm": 0.2753109168084815,
+     "tail": 0.013471822858595935,
+     "cov": 1.248478737554525,
+     "gp": 5.018543643835618,
+     "cp": 1.0231766849315063,
+     "trade": 4514462.312999998,
+     "nv": 51,
+     "popMean": 7003.1506849315065
+    },
+    "3": {
+     "pop": 9145,
+     "fd": 0,
+     "dead": 1880,
+     "born": 4680,
+     "grDays": 8.062669108802623,
+     "rotHarv": 0.04109339048734399,
+     "xShare": 0.24761764581209567,
+     "farm": 0.2712871374075848,
+     "tail": 0.012016134419624753,
+     "cov": 1.3384664466860678,
+     "gp": 3.926850821917808,
+     "cp": 0.9451277808219182,
+     "trade": 10126188.43899999,
+     "nv": 51,
+     "popMean": 8735.51506849315
+    },
+    "5": {
+     "pop": 10447,
+     "fd": 0,
+     "dead": 3219,
+     "born": 7321,
+     "grDays": 8.815601320953384,
+     "rotHarv": 0.04973074367634427,
+     "xShare": 0.3304564193062229,
+     "farm": 0.26980122570327675,
+     "tail": 0.01176412188341866,
+     "cov": 1.366234334717886,
+     "gp": 4.897063863013695,
+     "cp": 0.9032562465753429,
+     "trade": 17153576.381000016,
+     "nv": 51,
+     "popMean": 10210.520547945205
+    }
+   },
+   "meta": {
+    "arm": "a",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "b1020": {
+   "st": {
+    "1": {
+     "pop": 7458,
+     "fd": 0,
+     "dead": 512,
+     "born": 1401,
+     "grDays": 7.863114239742559,
+     "rotHarv": 0.011340913358314603,
+     "xShare": 0.13542755771030107,
+     "farm": 0.3026842759348967,
+     "tail": 0.013271894571884657,
+     "cov": 1.2309706098454196,
+     "gp": 3.553469424657532,
+     "cp": 1.031499561643836,
+     "trade": 5474811.32,
+     "nv": 51,
+     "popMean": 7129.495890410959
+    },
+    "3": {
+     "pop": 9077,
+     "fd": 0,
+     "dead": 1299,
+     "born": 3807,
+     "grDays": 8.099993059380854,
+     "rotHarv": 0.015849450987218756,
+     "xShare": 0.2607751146367839,
+     "farm": 0.2748965782364692,
+     "tail": 0.011992411160807704,
+     "cov": 1.3058954527248834,
+     "gp": 3.083223095890411,
+     "cp": 0.965302712328767,
+     "trade": 9755852.970999999,
+     "nv": 51,
+     "popMean": 8680.375342465753
+    },
+    "5": {
+     "pop": 10506,
+     "fd": 0,
+     "dead": 2476,
+     "born": 6413,
+     "grDays": 8.98713497049305,
+     "rotHarv": 0.018122116515224287,
+     "xShare": 0.32200223333940303,
+     "farm": 0.27108737596582055,
+     "tail": 0.011865233711450115,
+     "cov": 1.3820443846447164,
+     "gp": 4.601244931506851,
+     "cp": 0.8944981917808223,
+     "trade": 15009476.192999996,
+     "nv": 51,
+     "popMean": 10281.909589041095
+    }
+   },
+   "meta": {
+    "arm": "b",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "wheat: 0.0012, rice: 0.0012, barley: 0.0012,",
+      "to": "wheat: 0.000433488, rice: 0.000433488, barley: 0.000433488,",
+      "n": 1,
+      "value": true
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "b7": {
+   "st": {
+    "1": {
+     "pop": 7344,
+     "fd": 0,
+     "dead": 694,
+     "born": 1693,
+     "grDays": 6.47869825708061,
+     "rotHarv": 0.009881462186217537,
+     "xShare": 0.09720445913872919,
+     "farm": 0.272397009677678,
+     "tail": 0.013406781218773405,
+     "cov": 1.253606080765297,
+     "gp": 4.841494575342466,
+     "cp": 1.0187870958904102,
+     "trade": 4368784.622000002,
+     "nv": 51,
+     "popMean": 7005.246575342466
+    },
+    "3": {
+     "pop": 9212,
+     "fd": 0,
+     "dead": 1702,
+     "born": 4569,
+     "grDays": 7.561055688232741,
+     "rotHarv": 0.013407532573545985,
+     "xShare": 0.18394378173031262,
+     "farm": 0.26414791283150124,
+     "tail": 0.012049619683878727,
+     "cov": 1.3046181448648027,
+     "gp": 3.8488507671232908,
+     "cp": 0.9875426849315064,
+     "trade": 9583636.675999999,
+     "nv": 51,
+     "popMean": 8767.4
+    },
+    "5": {
+     "pop": 10573,
+     "fd": 0,
+     "dead": 2997,
+     "born": 7225,
+     "grDays": 9.300500993095621,
+     "rotHarv": 0.01791999297965687,
+     "xShare": 0.320668009930939,
+     "farm": 0.2737766243958782,
+     "tail": 0.011817610410476267,
+     "cov": 1.389346071862897,
+     "gp": 4.9521417260274,
+     "cp": 0.8894630958904117,
+     "trade": 15740547.043999992,
+     "nv": 51,
+     "popMean": 10360.901369863013
+    }
+   },
+   "meta": {
+    "arm": "b",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "wheat: 0.0012, rice: 0.0012, barley: 0.0012,",
+      "to": "wheat: 0.000433488, rice: 0.000433488, barley: 0.000433488,",
+      "n": 1,
+      "value": true
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "c1020": {
+   "st": {
+    "1": {
+     "pop": 7379,
+     "fd": 0,
+     "dead": 531,
+     "born": 1341,
+     "grDays": 8.51263978858924,
+     "rotHarv": 0.0021714670929079073,
+     "xShare": 0.11525276062887509,
+     "farm": 0.3054744699547002,
+     "tail": 0.013232963334923822,
+     "cov": 1.2472744049139493,
+     "gp": 3.4691838630136953,
+     "cp": 1.013314493150685,
+     "trade": 4759659.364000003,
+     "nv": 51,
+     "popMean": 7068.276712328767
+    },
+    "3": {
+     "pop": 9081,
+     "fd": 0,
+     "dead": 1528,
+     "born": 4040,
+     "grDays": 8.113837903314613,
+     "rotHarv": 0.0028647177017865366,
+     "xShare": 0.21639534213106426,
+     "farm": 0.2660515738166611,
+     "tail": 0.012072051330975355,
+     "cov": 1.3352801114546984,
+     "gp": 3.2886782739726033,
+     "cp": 0.9310634520547942,
+     "trade": 10293547.391999997,
+     "nv": 51,
+     "popMean": 8687.109589041096
+    },
+    "5": {
+     "pop": 10512,
+     "fd": 0,
+     "dead": 2787,
+     "born": 6730,
+     "grDays": 8.943063641552511,
+     "rotHarv": 0.0035126495525412116,
+     "xShare": 0.3401566911286981,
+     "farm": 0.2735793416284649,
+     "tail": 0.011828068430294771,
+     "cov": 1.4004405845305805,
+     "gp": 5.037427890410964,
+     "cp": 0.8735657808219177,
+     "trade": 16090061.547999999,
+     "nv": 51,
+     "popMean": 10256.772602739726
+    }
+   },
+   "meta": {
+    "arm": "c",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "wheat: 0.0012, rice: 0.0012, barley: 0.0012,",
+      "to": "wheat: 0.0000831353, rice: 0.0000831353, barley: 0.0000831353,",
+      "n": 1,
+      "value": true
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "c7": {
+   "st": {
+    "1": {
+     "pop": 7341,
+     "fd": 0,
+     "dead": 739,
+     "born": 1735,
+     "grDays": 6.6380577577986655,
+     "rotHarv": 0.0018755041773946756,
+     "xShare": 0.09236438776707585,
+     "farm": 0.27331308454034936,
+     "tail": 0.013253219113675486,
+     "cov": 1.24136171782548,
+     "gp": 4.7592657260273965,
+     "cp": 1.0398677534246574,
+     "trade": 3729199.36,
+     "nv": 51,
+     "popMean": 6966.309589041096
+    },
+    "3": {
+     "pop": 9229,
+     "fd": 0,
+     "dead": 1780,
+     "born": 4664,
+     "grDays": 8.328820782316612,
+     "rotHarv": 0.002779809253943658,
+     "xShare": 0.23947855799702253,
+     "farm": 0.270115590964205,
+     "tail": 0.012241657816058406,
+     "cov": 1.3282969008417935,
+     "gp": 4.7791061095890415,
+     "cp": 0.9465743013698625,
+     "trade": 9208852.706999999,
+     "nv": 51,
+     "popMean": 8814.501369863014
+    },
+    "5": {
+     "pop": 10318,
+     "fd": 0,
+     "dead": 3237,
+     "born": 7210,
+     "grDays": 9.322870905214188,
+     "rotHarv": 0.003849474282916664,
+     "xShare": 0.38145185024310485,
+     "farm": 0.269186128453045,
+     "tail": 0.011503929456004187,
+     "cov": 1.356718833227921,
+     "gp": 5.238908438356168,
+     "cp": 0.914519424657534,
+     "trade": 17164727.300999995,
+     "nv": 51,
+     "popMean": 10166.627397260274
+    }
+   },
+   "meta": {
+    "arm": "c",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "wheat: 0.0012, rice: 0.0012, barley: 0.0012,",
+      "to": "wheat: 0.0000831353, rice: 0.0000831353, barley: 0.0000831353,",
+      "n": 1,
+      "value": true
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "d1020": {
+   "st": {
+    "1": {
+     "pop": 7692,
+     "fd": 0,
+     "dead": 503,
+     "born": 1626,
+     "grDays": 7.366854264170567,
+     "rotHarv": 0.029891370579208144,
+     "xShare": 0.10825314422565849,
+     "farm": 0.3032407072213614,
+     "tail": 0.006868650071144353,
+     "cov": 1.2301288429192128,
+     "gp": 3.3563043013698652,
+     "cp": 1.0175048767123285,
+     "trade": 5400799.144000002,
+     "nv": 51,
+     "popMean": 7189.704109589041
+    },
+    "3": {
+     "pop": 9536,
+     "fd": 0,
+     "dead": 1657,
+     "born": 4624,
+     "grDays": 7.806688443791947,
+     "rotHarv": 0.03999302389762623,
+     "xShare": 0.2238173552410483,
+     "farm": 0.2724152890530791,
+     "tail": 0.006321283930752689,
+     "cov": 1.288130919664737,
+     "gp": 4.130338356164387,
+     "cp": 0.9813821643835617,
+     "trade": 13299259.998999987,
+     "nv": 51,
+     "popMean": 9112.939726027398
+    },
+    "5": {
+     "pop": 10794,
+     "fd": 0,
+     "dead": 3004,
+     "born": 7229,
+     "grDays": 8.591254400592922,
+     "rotHarv": 0.04686125722791314,
+     "xShare": 0.2997892861995062,
+     "farm": 0.2701813481446594,
+     "tail": 0.00540460212024105,
+     "cov": 1.3084195941270633,
+     "gp": 4.584328904109591,
+     "cp": 0.9589670684931503,
+     "trade": 20837216.376999993,
+     "nv": 51,
+     "popMean": 10563.802739726027
+    }
+   },
+   "meta": {
+    "arm": "d",
+    "edits": [
+     {
+      "file": "sim/economy-sim.js",
+      "from": "const CLOTH_WEAR_PC = 0.004;",
+      "to": "const CLOTH_WEAR_PC = 0.00137;",
+      "n": 1,
+      "value": true
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "d7": {
+   "st": {
+    "1": {
+     "pop": 7427,
+     "fd": 0,
+     "dead": 772,
+     "born": 1854,
+     "grDays": 6.764986266325569,
+     "rotHarv": 0.027401554463644465,
+     "xShare": 0.0862397540129783,
+     "farm": 0.2744467747615234,
+     "tail": 0.007223636686600746,
+     "cov": 1.2722005942048864,
+     "gp": 4.693233972602741,
+     "cp": 0.9859869315068496,
+     "trade": 4957615.231,
+     "nv": 51,
+     "popMean": 7033.227397260274
+    },
+    "3": {
+     "pop": 9333,
+     "fd": 0,
+     "dead": 1976,
+     "born": 4964,
+     "grDays": 7.827100182149363,
+     "rotHarv": 0.03903107402181891,
+     "xShare": 0.20276875932589844,
+     "farm": 0.2649668512956035,
+     "tail": 0.006424779712839265,
+     "cov": 1.3143076147529018,
+     "gp": 4.494545369863012,
+     "cp": 0.9561644383561643,
+     "trade": 10985455.511999993,
+     "nv": 51,
+     "popMean": 8915.82191780822
+    },
+    "5": {
+     "pop": 10517,
+     "fd": 0,
+     "dead": 3413,
+     "born": 7585,
+     "grDays": 9.189643814776076,
+     "rotHarv": 0.05048177788270387,
+     "xShare": 0.34755130382658783,
+     "farm": 0.268095282940035,
+     "tail": 0.005615958128349977,
+     "cov": 1.3117308836578796,
+     "gp": 5.849461534246581,
+     "cp": 0.9584375616438359,
+     "trade": 18916047.815000013,
+     "nv": 51,
+     "popMean": 10327.712328767124
+    }
+   },
+   "meta": {
+    "arm": "d",
+    "edits": [
+     {
+      "file": "sim/economy-sim.js",
+      "from": "const CLOTH_WEAR_PC = 0.004;",
+      "to": "const CLOTH_WEAR_PC = 0.00137;",
+      "n": 1,
+      "value": true
+     },
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "daily": 1
+   }
+  },
+  "ka1020": {
+   "st": {
+    "1": {
+     "pop": 7376,
+     "fd": 0,
+     "dead": 633,
+     "born": 1440,
+     "grDays": 7.59535181670282,
+     "rotHarv": 0.03087715877114701,
+     "xShare": 0.11620028696995219,
+     "farm": 0.30177595676160984,
+     "tail": 0.013265794706963057,
+     "cov": 1.2450749107128631,
+     "gp": 3.087849150684934,
+     "cp": 1.0183084657534238,
+     "trade": 5359512.239999996,
+     "nv": 51,
+     "popMean": 7055.1205479452055
+    },
+    "3": {
+     "pop": 9160,
+     "fd": 0,
+     "dead": 1700,
+     "born": 4291,
+     "grDays": 7.98862423580786,
+     "rotHarv": 0.03914298905820414,
+     "xShare": 0.21754023073631268,
+     "farm": 0.2699153794258777,
+     "tail": 0.01200335107560374,
+     "cov": 1.299555092100098,
+     "gp": 3.8631688493150684,
+     "cp": 0.9839203835616437,
+     "trade": 9953862.582,
+     "nv": 51,
+     "popMean": 8800.282191780821
+    },
+    "5": {
+     "pop": 10538,
+     "fd": 0,
+     "dead": 2846,
+     "born": 6815,
+     "grDays": 8.773651451888403,
+     "rotHarv": 0.04819065244339554,
+     "xShare": 0.31785746575039464,
+     "farm": 0.2712387120657258,
+     "tail": 0.01119472445693017,
+     "cov": 1.3722309919592952,
+     "gp": 5.209157945205478,
+     "cp": 0.9046169315068495,
+     "trade": 17466688.54399999,
+     "nv": 51,
+     "popMean": 10331.676712328766
+    }
+   },
+   "meta": {
+    "arm": "ka",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "fake": {
+     "res": "rice",
+     "village": "어촌2",
+     "before": 1509.9450355711688,
+     "after": 1469.9450355711688,
+     "day": 800
+    },
+    "daily": 1
+   }
+  },
+  "ka7": {
+   "st": {
+    "1": {
+     "pop": 7329,
+     "fd": 0,
+     "dead": 775,
+     "born": 1759,
+     "grDays": 6.610769409196343,
+     "rotHarv": 0.026808534508885474,
+     "xShare": 0.10343958406622433,
+     "farm": 0.2753109168084815,
+     "tail": 0.013471822858595935,
+     "cov": 1.2484787387281662,
+     "gp": 5.018552739726029,
+     "cp": 1.0231768219178072,
+     "trade": 4514463.461999996,
+     "nv": 51,
+     "popMean": 7003.1506849315065
+    },
+    "3": {
+     "pop": 9207,
+     "fd": 0,
+     "dead": 1854,
+     "born": 4716,
+     "grDays": 8.368165852069078,
+     "rotHarv": 0.040737533442537124,
+     "xShare": 0.23854226872328144,
+     "farm": 0.27134582544522456,
+     "tail": 0.011742643656519449,
+     "cov": 1.3369797778286692,
+     "gp": 3.840244027397261,
+     "cp": 0.9470768767123285,
+     "trade": 10081880.091999996,
+     "nv": 51,
+     "popMean": 8745.317808219179
+    },
+    "5": {
+     "pop": 10394,
+     "fd": 0,
+     "dead": 3305,
+     "born": 7354,
+     "grDays": 9.13999932653454,
+     "rotHarv": 0.0509413830049362,
+     "xShare": 0.34106609737198845,
+     "farm": 0.2740696238855642,
+     "tail": 0.011183769340900722,
+     "cov": 1.3494381103262205,
+     "gp": 4.931320849315069,
+     "cp": 0.9319590958904113,
+     "trade": 18119304.646,
+     "nv": 51,
+     "popMean": 10201.427397260273
+    }
+   },
+   "meta": {
+    "arm": "ka",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "fake": {
+     "res": "rice",
+     "village": "어촌2",
+     "before": 1844.757964708366,
+     "after": 1804.757964708366,
+     "day": 800
+    },
+    "daily": 1
+   }
+  },
+  "kb1020": {
+   "st": {
+    "1": {
+     "pop": 7411,
+     "fd": 0,
+     "dead": 473,
+     "born": 1315,
+     "grDays": 7.839875320469572,
+     "rotHarv": 0.03135653137111864,
+     "xShare": 0.123617148084298,
+     "farm": 0.3020739342282438,
+     "tail": 0.01310129208292652,
+     "cov": 1.2427384638758154,
+     "gp": 2.942677917808221,
+     "cp": 1.0140375068493148,
+     "trade": 5299698.317000004,
+     "nv": 51,
+     "popMean": 7105.0191780821915
+    },
+    "3": {
+     "pop": 9171,
+     "fd": 0,
+     "dead": 1374,
+     "born": 3976,
+     "grDays": 8.509387634936212,
+     "rotHarv": 0.04481883420460005,
+     "xShare": 0.2733725725459933,
+     "farm": 0.27908301251135237,
+     "tail": 0.011807731744474808,
+     "cov": 1.2962028877267695,
+     "gp": 3.569821863013697,
+     "cp": 0.9624350958904107,
+     "trade": 10532438.929000001,
+     "nv": 51,
+     "popMean": 8745.372602739726
+    },
+    "5": {
+     "pop": 10476,
+     "fd": 0,
+     "dead": 2626,
+     "born": 6533,
+     "grDays": 8.577208571974035,
+     "rotHarv": 0.047823597719662235,
+     "xShare": 0.3015360860629115,
+     "farm": 0.2717451309101781,
+     "tail": 0.011644705932601546,
+     "cov": 1.3657323460791015,
+     "gp": 4.0699981643835645,
+     "cp": 0.9100017808219177,
+     "trade": 17479631.63300002,
+     "nv": 51,
+     "popMean": 10263.232876712329
+    }
+   },
+   "meta": {
+    "arm": "kb",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "fake": {
+     "res": "clothes",
+     "village": "어촌2",
+     "before": 382.2207360185234,
+     "after": 377.2207360185234,
+     "day": 800
+    },
+    "daily": 1
+   }
+  },
+  "kb7": {
+   "st": {
+    "1": {
+     "pop": 7329,
+     "fd": 0,
+     "dead": 775,
+     "born": 1759,
+     "grDays": 6.610770091417656,
+     "rotHarv": 0.026815539567132875,
+     "xShare": 0.10359582783573999,
+     "farm": 0.2753109168084815,
+     "tail": 0.013471822858595935,
+     "cov": 1.2479646147526549,
+     "gp": 5.018543643835618,
+     "cp": 1.0234417808219183,
+     "trade": 4514462.312999998,
+     "nv": 51,
+     "popMean": 7003.1506849315065
+    },
+    "3": {
+     "pop": 9145,
+     "fd": 0,
+     "dead": 1880,
+     "born": 4680,
+     "grDays": 8.062669108802623,
+     "rotHarv": 0.04109339038026391,
+     "xShare": 0.24761764626940666,
+     "farm": 0.2712871374075848,
+     "tail": 0.012016134419624753,
+     "cov": 1.3382401658730227,
+     "gp": 3.926850821917808,
+     "cp": 0.9452501643835607,
+     "trade": 10126192.53199999,
+     "nv": 51,
+     "popMean": 8735.51506849315
+    },
+    "5": {
+     "pop": 10515,
+     "fd": 0,
+     "dead": 3196,
+     "born": 7366,
+     "grDays": 8.65003490252021,
+     "rotHarv": 0.05027485735830939,
+     "xShare": 0.33203053025444756,
+     "farm": 0.26915955310906803,
+     "tail": 0.011742516394823165,
+     "cov": 1.378116956511277,
+     "gp": 5.236571561643838,
+     "cp": 0.8996338356164387,
+     "trade": 17457149.384,
+     "nv": 51,
+     "popMean": 10247.972602739726
+    }
+   },
+   "meta": {
+    "arm": "kb",
+    "edits": [
+     {
+      "file": "sim/economy-sim-v2.js",
+      "from": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1)",
+      "to": "const rate = Math.min(0.95, baseRate * (1 + excess * 5) * (POTTERY_FOODS[r] ? _potMul : 1));\n    if (globalThis.__t1884R) globalThis.__t1884",
+      "n": 1,
+      "value": false
+     }
+    ],
+    "compiled": [
+     "sim/economy-sim.js",
+     "sim/equilibrium.js",
+     "sim/economy-sim-v2.js",
+     "sim/war-core.js",
+     "sim/battle-core.js",
+     "sim/army-morale.js"
+    ],
+    "rB": 0.0004334883857105565,
+    "rC": 0.00008313525731373783,
+    "startDay": 800,
+    "fake": {
+     "res": "clothes",
+     "village": "임업2",
+     "before": 425.05008966830087,
+     "after": 420.05008966830087,
+     "day": 800
+    },
+    "daily": 1
+   }
+  }
+ }
+}

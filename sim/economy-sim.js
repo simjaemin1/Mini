@@ -2747,7 +2747,7 @@ function t1306GradeDP(v, dP, homeN, day) {   // ★[T1306] 단계 문 — 표지
 //   ★[첫 판 고침 12-05 · 켬 400날 판이 오가기로 무너짐(떠남 8.8만 ~ 11만 · 끝 인구 3,600 → 1,280)] 다섯 자리를 고쳤다(아래 각 줄 ★):
 //     ① 거둠 P(n) 오목 — 받는 곳은 빈 자리만큼만 거둠이 늘고 · 자리보다 많은 마을은 떠날수록 남는 몫이 오른다 ② 잘 곳 = 지평 동안 오르는 침상의 평균(주거가 늦게 쫓는 판)
 //     ③ 남은 짐은 먹을 것에만 · 길 위 날은 몫 0(걸음 날이 길 값 — 오가면 늘 잃는다) ④ 흐름 = 일손 1인 흐름 × 오늘 일손(사람이 들고 나는 날 바로) ⑤ 받는 곳 사람 = 들은 줄 + 그 뒤 닿는 사람(`_t1641In`).
-const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && ['1', 'A', 'B', 'D', 'Bi0', 'BP4'].includes(process.env.T1641_LEAVE_MBMC));   // ★[T1816] 'BP1' = 계측 값(Ⓑ − Imp 만 지평 길이 EMA · 아래)   // ★[T1792] 'BP4' = 계측 값(Ⓑ − Imp 만 읽기 P4 · 아래)   // ★[T1785] 'Bi0' = 계측 값(Ⓑ − 들여옴 EMA 항 · 아래)   // ★[T1694] 'A' = 켬 + 팔 Ⓐ(아래) · ★[T1752] 'B' · 'D' = 켬 + 팔 Ⓑ · Ⓓ
+const T1641_LEAVE_MBMC = (typeof process !== 'undefined' && !!process.env && ['1', 'A', 'B', 'Bi0'].includes(process.env.T1641_LEAVE_MBMC));   // ★[T1816] 'BP1' = 계측 값(Ⓑ − Imp 만 지평 길이 EMA · 아래)   // ★[T1785] 'Bi0' = 계측 값(Ⓑ − 들여옴 EMA 항 · 아래)   // ★[T1694] 'A' = 켬 + 팔 Ⓐ(아래) · ★[T1752] 'B' · 'D' = 켬 + 팔 Ⓑ · Ⓓ
 // ★★[T1694 2026-12-07 · PM 답 · 팔 Ⓐ] 같은 손잡이의 새 값 `T1641_LEAVE_MBMC=A`(켬 · '1' 은 종전 켬 그대로 · 끔 = 종전 바이트) — 마을 한 날 줄의 거둠 흐름 P 를
 //   **식량 일꾼 한 사람의 거둠 a = 그날 거둠 ÷ 그날 식량 일꾼(cntF)의 EMA**(α 0.01 = `_importEMA` 의 그 α · 마을 첫날 값에서 · 일꾼 0 인 날은 안 고침) × **그날 일꾼 cntF**(식의 W(N) — 사람이 느는 것은 그날 바로 읽는다)로 둔다.
 //   왜: 원식은 그날 하루 거둠을 지평 H 내내의 흐름으로 읽어, 도구를 내준 날 · 날씨로 하루 꺼진 거둠 한 번에 마을의 9 할이 떠났다(T1674 · 큰 날 23 가운데 14). 총량 EMA 는 부팅 30날 세 배 자람을 못 따라왔다(T1694 표 Ⓔ).
@@ -2756,9 +2756,9 @@ const T1694_A = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'A';
 const T1694_ALPHA = 0.01;          // a EMA 의 α — `_importEMA` 와 같은 값(카드가 준 값 · 새 상수 0)
 // ★★[T1752 2026-12-07 · S3 T1750 회부 1 · 3 답] 같은 손잡이의 새 값 둘(끔 · 미설정 · '1' · 'A' = 종전 바이트 · 새 수 0):
 //   'B' = 팔 Ⓑ — Ⓐ 의 줄에서 a EMA 의 α 만 그날 1 ÷ H(H = `t1297NeedDays` — 곳간 항 F ÷ H 와 같은 지평).
-//   'D' = 팔 Ⓓ — 남을 때 몫 = min(Ⓐ 가 본 몫, 오늘 실제 몫): Rf_Ⓓ(n, dF) = min(Rf_Ⓐ(n, dF), 곳간(짐 낸 뒤) + 그날 거둠(n 명 일 배정) + 그날 들여옴).
+//   (T1876 걷음) 'D' = 팔 Ⓓ — 남을 때 몫 = min(Ⓐ 가 본 몫, 오늘 실제 몫): Rf_Ⓓ(n, dF) = min(Rf_Ⓐ(n, dF), 곳간(짐 낸 뒤) + 그날 거둠(n 명 일 배정) + 그날 들여옴).
 //     줄에 오늘 거둠 `Pt` 를 더 싣고(이 값에서만) 출생 · 떠남 · 받는 곳이 같은 모형(`t1641M`)을 읽는다. T1750 §5 정적 식 그대로(`scripts/t1694-recount.js` 팔 D).
-const T1752_B = T1641_LEAVE_MBMC && (process.env.T1641_LEAVE_MBMC === 'B' || process.env.T1641_LEAVE_MBMC === 'Bi0' || process.env.T1641_LEAVE_MBMC === 'BP4');   // ★[T1785] 'Bi0' 도 Ⓑ 의 줄(α = 1 ÷ H) 그대로
+const T1752_B = T1641_LEAVE_MBMC && (process.env.T1641_LEAVE_MBMC === 'B' || process.env.T1641_LEAVE_MBMC === 'Bi0');   // ★[T1785] 'Bi0' 도 Ⓑ 의 줄(α = 1 ÷ H) 그대로
 // ★[T1785 2026-12-06 · S3 · 계측 값 · 손잡이 아님] 'Bi0' = Ⓑ 의 몫 셈에서 들여옴 EMA 항(줄의 `Imp`)만 0 — 들여온 덩어리는 닿는 날 곳간 F 에 들어가 F ÷ H 로 이미 세므로(PM 결정 · 족보 1155).
 //   다른 항 · α · H 는 Ⓑ 그대로 · 새 수 0 · 끔 · 'B' = 종전 바이트.
 const T1785_BI0 = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'Bi0';
@@ -2769,29 +2769,7 @@ const T1785_BI0 = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'Bi0';
 //   끔(미설정 · 다른 값 · Ⓑ 아님) = 이 줄들 무동작(종전 바이트).
 //   ★[T1839 걷음] 'lack'(T1826 · u + b − u·b ÷ N · 족보 1206 켬 후보 아님)은 걷었다.
 const T1808_Q = (T1752_B && (process.env.T1808_Q === 'share' || process.env.T1808_Q === 'meal')) ? process.env.T1808_Q : null;
-// ★[T1792 2026-12-07 · S3 · 계측 값 · 손잡이 아님] 'BP4' = Ⓑ 의 줄에서 `Imp`(들여옴 EMA α 0.01)만 읽기 P4 로 — P4 = 지난 H 날 실제 들여옴 평균(주식 넷 · `foodImported` 의 하루 차 ·
-//   날이 모자라면 있는 날 수로) + 그날 길 위 제 캐러밴의 돌아오는 짐 가운데 주식 넷 ÷ H(H = 그날 `t1297NeedDays` · Ⓑ 의 그 H). 다른 항 · α · H 는 Ⓑ 그대로 · 새 수 0 · 끔 · 'B' = 종전 바이트.
-//   하루 들여옴 고리는 그 마을이 본 가장 긴 H 날까지만 둔다(겨울 · 가을 남은 날 ≤ 한 해).
-const T1792_P4 = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'BP4';
-const T1792_FOUR = ['food', 'cooked_food', 'fish', 'meat'];   // `foodImported` 가 세는 넷(v2 `_homeDepositV2` 의 그 목록)
-function t1792P4(v, H) {   // 읽기 P4(위) — 고리 `_t1792Ring`(하루 들여옴 · 날마다 한 칸)
-  const R = v._t1792Ring || [], h = Math.max(1, H);
-  v._t1792Hmax = Math.max(v._t1792Hmax || 0, Math.ceil(h));
-  if (R.length > v._t1792Hmax) R.splice(0, R.length - v._t1792Hmax);
-  const n = Math.min(R.length, Math.ceil(h)); let q = 0; for (let i = R.length - n; i < R.length; i++) q += R[i];
-  return (n ? q / n : 0) + t1792Road(v) / h;
-}
-function t1792Road(v) {   // 그날 길 위 제 캐러밴의 돌아오는 짐 가운데 주식 넷(P4 · ★[T1816] 함수로 뺌 · BP1 은 T1839 에서 걷음)
-  let road = 0;
-  for (const c of ((v._world && v._world.caravans) || [])) {
-    if (!c || c.from !== v || c._done || c.state !== 'inbound') continue;
-    const list = c._retBasket ? c._retBasket.filter((x) => !x.back) : (c._returningRes ? [{ res: c._returningRes, amt: c._returningAmt }] : []);
-    for (const x of list) if (x.amt > 0 && T1792_FOUR.includes(x.res)) road += x.amt;
-  }
-  return road;
-}
-// ★[T1839 걷음] 'BP1'(T1816 · Imp 만 지평 EMA · 읽기 줄 멈춤)은 걷었다 — 길 위 짐 셈 `t1792Road` 는 'BP4' 가 쓴다.
-const T1752_D = T1641_LEAVE_MBMC && process.env.T1641_LEAVE_MBMC === 'D';
+// ★[T1876 걷음] 'BP4'(T1792 · Imp 만 읽기 P4 · 길 위 짐 `t1792Road`)와 'D'(T1752 팔 Ⓓ)는 걷었다 — 내린 팔(족보 1195 ㉰ · 1142). 'BP1' 은 T1839 에서 걷음.
 const T1641_EMA = 0.05;            // 하루 거둠 흐름 P 의 EMA α(econ `surplusEMA` 의 그 0.05)
 const T1641_PACK_FE = 25 / 0.7;    // 제 짐 상한(먹인 사람-날) = carry CAP_KG 25 ÷ food 0.7 kg(weights.js) — 호스트가 `world.t1641PackFE` 를 주면 그것
 const T1641_RING = 60;             // 들은 줄 고리(날)
@@ -2945,14 +2923,9 @@ function t1652Model(o, u) {
   const c = (n, dF) => n <= 0 ? 1 : Math.min(cF(n, dF), cB(n));
   return { N, H, F, P, Imp, a, cntF, capF, free, beds, bR, W, Pn, Rf, cF, cB, c };
 }
-// ★[T1752] 줄 → 모형. 'D' 이고 줄에 오늘 거둠 Pt 가 있으면 Ⓓ(위 머리말) · 그 밖은 t1652Model 그대로
+// ★[T1752] 줄 → 모형(출생 · 떠남 · 받는 곳이 같은 문을 부른다)
 function t1641M(o, u) {
-  const A = t1652Model(o, u);
-  if (!T1752_D || o.Pt == null) return A;
-  const T = t1652Model(Object.assign({}, o, { P: o.Pt }), u);
-  const Rf = (n, dF) => Math.min(A.Rf(n, dF), Math.max(0, A.F - (dF || 0)) + T.Pn(n));
-  const cF = (n, dF) => n <= 0 ? 1 : Math.min(1, Rf(n, dF) / n);
-  return Object.assign({}, A, { Rf, cF, c: (n, dF) => n <= 0 ? 1 : Math.min(cF(n, dF), A.cB(n)) });
+  return t1652Model(o, u);   // ★[T1876] 팔 Ⓓ 걷음 — 한 모형
 }
 function t1666Left(H, t, pack) { return Math.max(0, Math.max(0, pack || 0) - Math.min(Math.max(0, t || 0), H)); }   // ★[T1666 가] 닿은 날 남은 짐(사람-날 · `t1641MB` 의 left 와 같은 셈)
 // q* — 라: 사람마다 제 빚. ds = 떠날 수 있는 사람의 빚 배열 · cands [{ key, t, add, M }](add = 들은 줄 뒤 내가 보낸 사람) · o = { D, pack }
@@ -3004,14 +2977,13 @@ function t1641Day(v, day, homeN, base, prod, imp) {
   const capF = T1641_FOODJ.reduce((s, j) => s + (cap[j] || 0), 0) + 0.5 * (cap.forager || 0);
   const cntF = T1641_FOODJ.reduce((s, j) => s + (k[j] || 0), 0) + 0.5 * (k.forager || 0);
   let P = Math.max(0, prod || 0);
-  const P0 = P, H0 = (T1752_B) ? t1297NeedDays(day, v) : 0;
-  if (T1694_A || T1752_B || T1752_D) {   // ★[T1694 Ⓐ] P = a 의 EMA × 그날 일꾼(위 머리말 · 끔 · '1' = 이 줄 무동작) · ★[T1752] 'B' = α 만 1 ÷ 그날 H · 'D' = Ⓐ 그대로(+ 줄에 오늘 거둠 Pt)
+  const H0 = (T1752_B) ? t1297NeedDays(day, v) : 0;
+  if (T1694_A || T1752_B) {   // ★[T1694 Ⓐ] P = a 의 EMA × 그날 일꾼(위 머리말 · 끔 · '1' = 이 줄 무동작) · ★[T1752] 'B' = α 만 1 ÷ 그날 H
     const al = T1752_B ? Math.min(1, 1 / Math.max(1, H0)) : T1694_ALPHA;
     if (cntF > 0) { const x = P / cntF; v._t1694a = v._t1694a == null ? x : (1 - al) * v._t1694a + al * x; }
     if (v._t1694a != null) P = v._t1694a * cntF;
   }
-  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P, Imp: T1785_BI0 ? 0 : T1792_P4 ? t1792P4(v, H0) : Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님) · ★[T1694 Ⓐ] 'A' = 한 사람 거둠 EMA × 그날 일꾼
-  if (T1752_D) row.Pt = P0;   // ★[T1752 Ⓓ] 오늘 실제 거둠(이 값에서만 줄에 실린다)
+  const row = { d: day | 0, N: homeN, F: totalFoodEquivalent(v), P, Imp: T1785_BI0 ? 0 : Math.max(0, imp || 0), cntF, capF, beds: t1641Beds(v), bR: t1641BedRate(v, homeN) };   // ★[T1652 나] P = 오늘 식량 거둠(EMA 아님) · ★[T1694 Ⓐ] 'A' = 한 사람 거둠 EMA × 그날 일꾼
   const R = Array.isArray(v._t1641Ring) ? v._t1641Ring : (v._t1641Ring = []);
   if (R.length && (R[R.length - 1].d | 0) === (day | 0)) R[R.length - 1] = row; else R.push(row);
   while (R.length > T1641_RING) R.shift();
@@ -7168,8 +7140,6 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     v._lastImportSnapshot = v.tradeStats.foodImported || 0;
     // EMA — 100일 시간상수
     v._importEMA = 0.99 * (v._importEMA || 0) + 0.01 * recentImport;
-    if (T1792_P4) (v._t1792Ring || (v._t1792Ring = [])).push(recentImport);
-    // ★[T1792] 'BP4' 하루 들여옴 고리(끔 = 이 줄 무동작)
   }
   const dailyImport = v._importEMA || 0;
   // ★부양력은 생산 *잠재력*으로 — satiation(창고 글럿 시 여가)이 실제생산을 줄여도 K는 안 낮아짐.
@@ -10041,7 +10011,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
   T1188_ORE_SPLIT, OreGoods, oreTotal, oreReserveTotal, oreValue, oreSourceMix, migrateOre, takeOre,
-  T1641_LEAVE_MBMC, T1694_A, T1694_ALPHA, T1752_B, T1752_D, T1808_Q, t1808Mouths, t1792P4, t1792Road, t1641M, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
+  T1641_LEAVE_MBMC, T1694_A, T1694_ALPHA, T1752_B, T1808_Q, t1808Mouths, t1641M, t1641Model, t1652Model, t1652Q, t1666Left, t1652Arrived, t1641Birth, t1641Fed, t1641MB, t1641Q, t1641Beds, t1641RoadStart, t1641RoadDebt, t1641Arrive, t1641Day, t1641Cands, t1641Leave, _t1641Stat,   // ★[T1641] 떠남 · 출생 같은 몫(하네스 · 호스트가 같은 함수를 부른다)
   T1149, t1149LeanDays, t1149WinterDays, t1149WinterNeed, T1297_BIRTH_FOOD, T1297_FAMINE_DAYS, t1297WinterLeft, t1297NeedDays, T1306_BIRTH_GRADE, t1306Ratio, t1306GradeDP, T1319_AUTUMN_LOOK, T1319_AUTUMN_MIG, t1319AutumnLeft, t1319MigNeedDays, T1346_BIRTH_FLOW, t1346FlowShort, T1373_HOME_CAP, t1373HomeCap, t1373Hcap, T1363_FAMINE_TOOLS, t1363ToolCrit, t1363StoneReady, t1363StoneShort,   // ★[T1373] 땅 상한 = 집터 수 — 하네스가 정본 함수를 그대로 부른다 · ★[T1363] 기근 블록 · 도구 바닥 — 하네스가 정본 함수를 그대로 부른다 · ★[T1346] 흐름 문(하네스가 정본 함수를 그대로 부른다) · ★[T1149] 겨울 골짜기 — 손잡이 갈래 · 달력 셈 · 다가오는 겨울에 모자랄 식량(v2 가을 사 모으기가 읽는다)
   T1179_CROP_SEASON, t1179FieldDay, t1179Standing,   // ★[T1179] 작물 철 — 손잡이 · 밭 하루 · 밭에 선 먹을 것(계측)
   assignNPCJob, assignableJobs, JOB_SWITCH_COOLDOWN,
