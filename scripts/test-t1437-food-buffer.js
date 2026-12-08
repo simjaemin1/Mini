@@ -56,6 +56,8 @@ const fdAt = (d) => { for (let k = 1; k < PATH.length; k++) { const [a, x] = PAT
 // ── 아이 판 ────────────────────────────────────────────────────────────────────────────
 if (ARM) {
   for (const k of KNOBS) delete process.env[k];
+  process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(미설정 = seen) — 아이 팔의 바탕은 끔(되돌림 글자 '0') · 켜는 팔만 아래에서 갈음
+  if (ARM === 'dflt') delete process.env.T1419_FOOD_NEED;   // ★[T1926] 미설정 팔 — 켬 기본 = seen
   if (ARM === 'seen' || ARM === 'harv') process.env.T1419_FOOD_NEED = ARM;
   else if (ARM.startsWith('k:')) process.env.T1419_FOOD_NEED = ARM.slice(2);
   else if (ARM === 'reads') { process.env.T1419_FOOD_NEED = 'seen'; process.env.T1437_READS = 'house,mine'; }
@@ -191,7 +193,7 @@ console.log('\n① 손잡이 — `\'seen\'` 이 켬');
 const K = ['k:1', 'k:SEEN', 'k:true'].map((a) => child(a));
 const A = { off: child('off'), harv: child('harv'), seen: child('seen'), reads: child('reads'), readsOff: child('readsOff'), bufat: child('bufat'), ruler: child('ruler') };
 ok(A.seen.knob === 'seen' && A.seen.seen === true && A.harv.knob === 'harv' && A.harv.seen === false && A.off.knob === '' && A.off.seen === false && K.every((x) => x.knob === '' && x.seen === false),
-  '① `seen` 만 켬 · 없음 · `1` · `SEEN` · `true` = 끔 · `harv` = (가) 그대로', J([A.off.knob, A.harv.knob, A.seen.knob, ...K.map((x) => x.knob)]));
+  '① `seen` 만 켬 · `0` · `1` · `SEEN` · `true` = 끔 · `harv` = (가) 그대로', J([A.off.knob, A.harv.knob, A.seen.knob, ...K.map((x) => x.knob)]));
 ok(A.readsOff.reads && !A.readsOff.reads.house && !A.readsOff.reads.mine && A.reads.reads && A.reads.reads.house && A.reads.reads.mine, '① 재는 팔 `T1437_READS` — 손잡이 끔이면 안 선다 · 켬이면 house · mine', J({ off: A.readsOff.reads, on: A.reads.reads }));
 
 console.log('\n② 끔 = 종전');
