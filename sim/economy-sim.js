@@ -2097,6 +2097,12 @@ const T1760_MOD_IN_K = (typeof process !== 'undefined' && process.env && process
 //   `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 계측 값(`T1753_K_NOW=marg` · `T1760_MOD_IN_K`)은 옛 판 재현용으로 남는다.
 const T1769_K_FOOD_MARG = (typeof process !== 'undefined' && process.env && process.env.T1769_K_FOOD_MARG === '1');
 const T1769_BIRTH_IN_K = (typeof process !== 'undefined' && process.env && process.env.T1769_BIRTH_IN_K === '1');
+// ★★[T1929 · 끔 기본 · S16 T1928 회부 2 · PM 결정 족보 1310] `T1929_FAMINE_MF=1` — 기근 블록(곳간 N × 30날 밑 · `pickDeficitJob_rational`)의 땅 무게 넷 가운데
+//   상한이 있는 일(어부 = `land.fishSustain` · 채집 = `land.forageSustain` — `_t1624Sus` 가 읽는 것)에 지금 그 일 사람 수에서 **한 사람 더의 몫** `_t1624MF` 를 곱한다
+//   (저울 길과 같은 읽기 · 저울 상태에 안 기댐 — 순수 함수). 왜: 끔 길 블록은 땅 무게로만 골라(어부 `water × 1.2` 1.79 > 농부 1.67) 이미 다 찬 어장으로
+//   굶는 마을 사람을 더 보냈다(T1918 어촌9 · 어부 8 → 47 · 어획 그대로). 사냥 · 농부는 상한 칸이 없어 1(곱 없음). 저울 켬은 블록을 건너뛰어 안 닿는다.
+//   `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 새 수 0.
+const T1929_FAMINE_MF = (typeof process !== 'undefined' && process.env && process.env.T1929_FAMINE_MF === '1');
 // ★★[T1783 · 켬 후보 · 끔 기본 · 묶음 ⓚ₂ = T1769 둘 + 이것] `T1783_K_FIELD_FULL=1` — 출생 K 의 식량 칸에서 밭 몫만 "채운 칸": 계측 값 `T1753_K_NOW=margx`(T1777) 와 같은 줄
 //   (× 지금 농부 숙련 배수 평균 × 공유 도구 배수 `toolBoostShared` × (1 + 농부 부산물의 식량 환산) — 셈은 순수 함수 `t1783FieldMul` 하나 · margx 도 같은 함수를 부른다).
 //   왜: 밭 칸 ÷ 실제 0.47 → 0.90 · ⓕ 부팅 날 800 91 · 98 · 98 % · 뜬 세계 굶어 죽음 0 · 0(보고 T1777 · PM 결정 T1783).
@@ -8958,6 +8964,7 @@ function pickDeficitJob_rational(v, world) {
       ['hunter',  v.land.game      * 0.7],
       ['forager', forageLandMean   * 0.25],
     ].filter(([j]) => hasSlot(v, j, cap, counts));
+    if (T1929_FAMINE_MF) for (const o of foodOpts) if (o[0] === 'fisher' || o[0] === 'forager') o[1] *= _t1624MF(v, o[0], counts[o[0]] || 0);   // ★[T1929] 켬 = 상한 있는 일은 한 사람 더의 몫으로(위 손잡이 머리말 · 끔 = 무동작)
     if (T1408_FARM_VALUE && (counts.farmer || 0) > 0) for (const o of foodOpts) if (o[0] === 'farmer') o[1] = t1276FieldFlow(v) / counts.farmer;   // ★[T1408 ㉡] 켬 = 농부 한 사람이 밭에서 낸 하루 식량(밭 흐름 ÷ 농부 · 어부 · 사냥꾼 · 채집꾼은 수식 하루 산출 그대로 — 같은 축)
     if (T1421_FARM_DIV && T1408_FARM_VALUE && (counts.farmer || 0) > 0) for (const o of foodOpts) if (o[0] === 'farmer') o[1] = Math.max(v._t1276H || 0, v._t1276Stand || 0) / t1421FarmDays(v, counts.farmer);   // ★[T1421 ⑤] 켬 = 기근 블록 농부 칸도 같은 나눗수(한 해 밭 식량 ÷ 자라는 날 × 농부 · ÷ 밭 일손 날 · 끔 = 위 ÷ 365 줄)
     if (T1156_SPECIALTY_JOB && _t1156Quote) {
@@ -10109,7 +10116,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
