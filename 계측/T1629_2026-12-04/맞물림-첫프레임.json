@@ -1,0 +1,847 @@
+{
+ "chromium-A-cold": {
+  "browser": "158.0.8127.36",
+  "day": 229,
+  "which": "A",
+  "mode": "cold",
+  "serverClockOk": false,
+  "loadPre": "2.47 3.24 3.71",
+  "loadPost": "2.94 3.31 3.73",
+  "at": "2026-12-04T19:42:31.237Z",
+  "framesAll": 202,
+  "framesInWorld": 192,
+  "framesInWorldWithTrees": 192,
+  "firstWorldFrameMs": 1072,
+  "firstTreeFrameMs": 1072,
+  "firstOkFrameMs": 2730,
+  "lastNotOkFrameMs": 2494,
+  "badFramesAfterFirstTree": 17,
+  "byCategory": {
+   "noTable": 4,
+   "missPlate": 13,
+   "ok": 175
+  },
+  "badSpanMs": 1422,
+  "settled": {
+   "picked": 265,
+   "drawn": 265,
+   "trees": 443,
+   "season": "autumn"
+  },
+  "sample": [
+   {
+    "ms": 1072,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1429,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1548,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1672,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1786,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1833,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1866,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1894,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1925,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1961,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1994,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 2093,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   }
+  ]
+ },
+ "chromium-W-cold": {
+  "browser": "158.0.8127.36",
+  "day": 320,
+  "which": "W",
+  "mode": "cold",
+  "serverClockOk": false,
+  "loadPre": "3.65 3.48 3.76",
+  "loadPost": "3.47 3.45 3.75",
+  "at": "2026-12-04T19:43:45.404Z",
+  "framesAll": 197,
+  "framesInWorld": 190,
+  "framesInWorldWithTrees": 190,
+  "firstWorldFrameMs": 530,
+  "firstTreeFrameMs": 530,
+  "firstOkFrameMs": 2276,
+  "lastNotOkFrameMs": 2209,
+  "badFramesAfterFirstTree": 14,
+  "byCategory": {
+   "noTable": 4,
+   "missPlate": 10,
+   "ok": 176
+  },
+  "badSpanMs": 1680,
+  "settled": {
+   "picked": 319,
+   "drawn": 319,
+   "trees": 443,
+   "season": "winter"
+  },
+  "sample": [
+   {
+    "ms": 530,
+    "tbl": 0,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 948,
+    "tbl": 0,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1297,
+    "tbl": 0,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1495,
+    "tbl": 0,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1578,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 1643,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 1675,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 1711,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 1781,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 1827,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 1893,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 2008,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   }
+  ]
+ },
+ "chromium-A-warm": {
+  "browser": "158.0.8127.36",
+  "day": 229,
+  "which": "A",
+  "mode": "warm",
+  "serverClockOk": true,
+  "loadPre": "3.48 3.45 3.74",
+  "loadPost": "3.75 3.52 3.76",
+  "at": "2026-12-04T19:44:14.250Z",
+  "framesAll": 205,
+  "framesInWorld": 197,
+  "framesInWorldWithTrees": 197,
+  "firstWorldFrameMs": 759,
+  "firstTreeFrameMs": 759,
+  "firstOkFrameMs": 1222,
+  "lastNotOkFrameMs": 1062,
+  "badFramesAfterFirstTree": 3,
+  "byCategory": {
+   "noTable": 3,
+   "ok": 194
+  },
+  "badSpanMs": 303,
+  "settled": {
+   "picked": 265,
+   "drawn": 265,
+   "trees": 443,
+   "season": "autumn"
+  },
+  "sample": [
+   {
+    "ms": 759,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 916,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1062,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1222,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1285,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1330,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1376,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1425,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1466,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1513,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1565,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 1618,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   }
+  ]
+ },
+ "webkit-A-cold": {
+  "browser": "WebKitGTK 2.52.6",
+  "day": 229,
+  "clientCalendarDay": 229,
+  "welcomeDayIsWanted": true,
+  "which": "A",
+  "mode": "cold",
+  "serverClockOk": true,
+  "loadPre": "3.13 3.35 3.69",
+  "loadPost": "3.05 3.31 3.67",
+  "at": "2026-12-04T19:45:22.189Z",
+  "framesAll": 43,
+  "framesInWorld": 42,
+  "framesInWorldWithTrees": 42,
+  "firstWorldFrameMs": 1841,
+  "firstTreeFrameMs": 1841,
+  "firstOkFrameMs": 3141,
+  "lastNotOkFrameMs": 2531,
+  "badFramesAfterFirstTree": 2,
+  "byCategory": {
+   "noTable": 1,
+   "missPlate": 1,
+   "ok": 40
+  },
+  "badSpanMs": 690,
+  "settled": {
+   "picked": 265,
+   "drawn": 265,
+   "trees": 443,
+   "season": "autumn"
+  },
+  "sample": [
+   {
+    "ms": 1841,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 2531,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 3141,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 3551,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 3799,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 4152,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 4314,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 4502,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 4678,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 4932,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 5146,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   },
+   {
+    "ms": 5270,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 265
+   }
+  ]
+ },
+ "webkit-W-cold": {
+  "browser": "WebKitGTK 2.52.6",
+  "day": 320,
+  "clientCalendarDay": 320,
+  "welcomeDayIsWanted": true,
+  "which": "W",
+  "mode": "cold",
+  "serverClockOk": true,
+  "loadPre": "3.33 3.36 3.68",
+  "loadPost": "3.62 3.43 3.70",
+  "at": "2026-12-04T19:45:43.536Z",
+  "framesAll": 42,
+  "framesInWorld": 41,
+  "framesInWorldWithTrees": 41,
+  "firstWorldFrameMs": 1533,
+  "firstTreeFrameMs": 1533,
+  "firstOkFrameMs": 2759,
+  "lastNotOkFrameMs": 2176,
+  "badFramesAfterFirstTree": 2,
+  "byCategory": {
+   "noTable": 1,
+   "missPlate": 1,
+   "ok": 39
+  },
+  "badSpanMs": 643,
+  "settled": {
+   "picked": 319,
+   "drawn": 319,
+   "trees": 443,
+   "season": "winter"
+  },
+  "sample": [
+   {
+    "ms": 1533,
+    "tbl": 0,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 2176,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 0
+   },
+   {
+    "ms": 2759,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 3491,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 3672,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 3797,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 3973,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 4167,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 4343,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 4572,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 4765,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   },
+   {
+    "ms": 4938,
+    "tbl": 1,
+    "cal": "winter",
+    "ls": 1,
+    "n": 443,
+    "picked": 319,
+    "drawn": 319
+   }
+  ]
+ },
+ "chromium-A-cold-rerun": {
+  "browser": "158.0.8127.36",
+  "day": 229,
+  "clientCalendarDay": 229,
+  "welcomeDayIsWanted": true,
+  "which": "A",
+  "mode": "cold",
+  "serverClockOk": true,
+  "loadPre": "2.17 2.99 3.52",
+  "loadPost": "2.40 3.01 3.52",
+  "at": "2026-12-04T19:47:18.943Z",
+  "framesAll": 196,
+  "framesInWorld": 190,
+  "framesInWorldWithTrees": 190,
+  "firstWorldFrameMs": 781,
+  "firstTreeFrameMs": 781,
+  "firstOkFrameMs": 2245,
+  "lastNotOkFrameMs": 2114,
+  "badFramesAfterFirstTree": 13,
+  "byCategory": {
+   "noTable": 4,
+   "missPlate": 9,
+   "ok": 177
+  },
+  "badSpanMs": 1333,
+  "settled": {
+   "picked": 265,
+   "drawn": 265,
+   "trees": 443,
+   "season": "autumn"
+  },
+  "sample": [
+   {
+    "ms": 781,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1116,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1338,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1550,
+    "tbl": 0,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 0,
+    "drawn": 0
+   },
+   {
+    "ms": 1611,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1656,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1694,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1727,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1779,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1843,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1902,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   },
+   {
+    "ms": 1981,
+    "tbl": 1,
+    "cal": "autumn",
+    "ls": 1,
+    "n": 443,
+    "picked": 265,
+    "drawn": 0
+   }
+  ]
+ }
+}
