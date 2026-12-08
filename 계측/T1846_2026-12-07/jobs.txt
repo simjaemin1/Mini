@@ -1,0 +1,10 @@
+TAG=new WT=/tmp/wt1846b bash run.sh fp200 1020
+TAG=old WT=/tmp/wt1846a bash run.sh fp200 1020
+TAG=new WT=/tmp/wt1846b bash run.sh fpa na 1020
+TAG=old WT=/tmp/wt1846a bash run.sh fpa na 1020
+TAG=head WT=/home/user/Mini bash run.sh fp0 1020
+TAG=main WT=/tmp/wt1846m bash run.sh fp0 1020
+bash run.sh s na 1020
+bash run.sh s na 505
+bash run.sh b na 1020
+bash run.sh b na 505

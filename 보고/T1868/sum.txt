@@ -1,0 +1,18 @@
+test-clothes-tiers exit 0 0s :: === 15건 중 PASS 15 · FAIL 0 ===
+test-clothes exit 0 0s :: === 33건 중 PASS 33 · FAIL 0 ===
+test-npc-clothes exit 0 1s :: === test-npc-clothes 결과: 통과 18 · 실패 0 ===
+test-picker-tables exit 0 0s :: 결과: PASS
+test-t1046-wood-share exit 0 1s :: === 12건 중 PASS 12 · FAIL 0 ===
+test-t1113-low-happy exit 0 0s :: === T1113: 통과 20 · 실패 0 ===
+test-t1205-happy exit 0 1s :: === T1205 행복 식: 통과 30 · 실패 0 ===
+test-t1347-fetch exit 1 67s :: 
+test-t1818-ret-home exit 0 37s :: 결과: 20 통과 · 0 실패
+test-t1831-out-impact exit 0 35s :: 결과: 23 통과 · 0 실패
+test-t1842-craft-wear exit 1 13s :: 결과: 12 통과 · 2 실패
+test-village-found exit 0 3s :: === 마을 건립 하네스: 51 통과 / 0 실패 ✅ ===
+test-harness-lint exit 0 59s :: === 102건 중 PASS 102 · FAIL 0 ===
+test-body-fields exit 0 2s :: === 14 통과 / 0 실패 ===
+test-hp-src exit 0 2s :: === 54 통과 / 0 실패 ===
+test-coll-grid exit 0 21s :: === 결과: 20 PASS / 0 FAIL ===
+test-lon-day exit 0 1s :: === 22건 중 PASS 22 · FAIL 0 ===
+test-ci-list exit 0 0s :: === test-ci-list 결과: 16 통과 / 0 실패 ===
