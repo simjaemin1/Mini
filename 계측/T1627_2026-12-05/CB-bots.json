@@ -1,0 +1,139 @@
+{
+ "reqSlow": 114,
+ "reqSlowMax": 647,
+ "reqSlowOnOver100Tick": 72,
+ "reqLost": 0,
+ "gaps": 53733,
+ "gaps100": 1969,
+ "maxAll": 337,
+ "maxOnOver100Tick": 296,
+ "nOnOver100Tick": 2341,
+ "maxOnNoLongTick": 337,
+ "nNoLongTick": 43670,
+ "nNoLongTickGt200Events": 3,
+ "bots": 20,
+ "ticksOver100": 103,
+ "ticksOver100WithGap": 94,
+ "perTick": [
+  {
+   "d": 1,
+   "ms": 436,
+   "maxGap": 91,
+   "bots": 20
+  },
+  {
+   "d": 34,
+   "ms": 284,
+   "maxGap": 296,
+   "bots": 20
+  },
+  {
+   "d": 3,
+   "ms": 283,
+   "maxGap": 296,
+   "bots": 20
+  },
+  {
+   "d": 27,
+   "ms": 281,
+   "maxGap": 292,
+   "bots": 20
+  },
+  {
+   "d": 36,
+   "ms": 277,
+   "maxGap": 109,
+   "bots": 20
+  },
+  {
+   "d": 6,
+   "ms": 274,
+   "maxGap": 282,
+   "bots": 20
+  },
+  {
+   "d": 30,
+   "ms": 271,
+   "maxGap": 282,
+   "bots": 20
+  },
+  {
+   "d": 25,
+   "ms": 269,
+   "maxGap": 276,
+   "bots": 20
+  },
+  {
+   "d": 4,
+   "ms": 266,
+   "maxGap": 279,
+   "bots": 20
+  },
+  {
+   "d": 5,
+   "ms": 261,
+   "maxGap": 272,
+   "bots": 20
+  },
+  {
+   "d": 24,
+   "ms": 260,
+   "maxGap": 271,
+   "bots": 20
+  },
+  {
+   "d": 20,
+   "ms": 259,
+   "maxGap": 269,
+   "bots": 20
+  },
+  {
+   "d": 44,
+   "ms": 258,
+   "maxGap": 265,
+   "bots": 20
+  },
+  {
+   "d": 23,
+   "ms": 254,
+   "maxGap": 264,
+   "bots": 20
+  },
+  {
+   "d": 11,
+   "ms": 251,
+   "maxGap": 262,
+   "bots": 20
+  },
+  {
+   "d": 16,
+   "ms": 245,
+   "maxGap": 257,
+   "bots": 20
+  },
+  {
+   "d": 40,
+   "ms": 244,
+   "maxGap": 255,
+   "bots": 20
+  },
+  {
+   "d": 13,
+   "ms": 239,
+   "maxGap": 251,
+   "bots": 20
+  },
+  {
+   "d": 1,
+   "ms": 235,
+   "maxGap": 0,
+   "bots": 0
+  },
+  {
+   "d": 19,
+   "ms": 232,
+   "maxGap": 244,
+   "bots": 20
+  }
+ ]
+}

@@ -12,7 +12,7 @@
 //   ⑤ 이관 한 거래 — `_t1433CompactAll` 이 둘째 마을에서 죽으면 DB 가 통째로 앞 그대로 · 성공하면 마을마다 묶음 행 하나(겹친 칸의 진 쪽 · 같은 칸 두 행이 빠진다 ·
 //      죽은 행이 더 멀면 증거) · 다시 부르면 쓰기 0
 //   ⑥ 존 부팅(씨앗 세계 사본 + 마을마다 영토 행 · 같은 칸 두 행 · 두 마을이 가진 칸) — 끔 부팅 지문 = 켬 부팅(이관) = 이관한 DB 끔 부팅(되돌림) = 이관한 DB 켬 다시 부팅(쓰기 0) ·
-//      이관 뒤 칸 행 0 · 묶음 행 = 영토 있는 마을 수 · 이관 도구 `--forward` 행 = 부팅 이관 행 · `--back` 한 DB 의 종전 로드(칸 행 SQL — 옛 코드의 글자) = 끔 부팅 영토 지문
+//      이관 뒤 칸 행 0 · 묶음 행 = 영토 있는 마을 수 · 이관 도구 `--forward`(끔 부팅 뒤 DB · T1887) 행 = 부팅 이관 행 · `--back` 한 DB 의 종전 로드(칸 행 SQL — 옛 코드의 글자) = 끔 부팅 영토 지문
 //   ⑦ 미끼 셋(한 자리만 바꾼 사본 · 정본 파일 무변): rmkeep(풀린 칸의 뺌 토막을 안 쓴다 → ③ 빨강) · twice(켬에서도 칸 행을 같이 적는다 → ③ 빨강) ·
 //      skipmig(부팅 이관을 건너뛴다 → ⑥ 빨강)
 //
@@ -235,7 +235,8 @@ else {
       for (let i = 10; i < 15; i++) ins.run(vs[1].id, a[i].cx, a[i].cy);
       d.exec('COMMIT'); d.exec('PRAGMA wal_checkpoint(TRUNCATE)'); d.close(); }
     const r0 = rowsOf(F);
-    const A = boot(F, 'A-off', {});
+    const DBA = path.join(W, 'A.db');   // ★[T1887] 끔 부팅 뒤 DB — 도구 `--forward` 의 입력(아래 이관 도구 줄)
+    const A = boot(F, 'A-off', {}, DBA);
     const DBB = path.join(W, 'B.db'), DBD = path.join(W, 'D.db');
     const B = boot(F, 'B-on', { T1433_TERR_SEQ: '1' }, DBB);
     const rB = rowsOf(DBB);
@@ -250,15 +251,18 @@ else {
     ok(dAC.length === 0, '이관한 DB 를 끔으로 띄워도 같은 지문(되돌림 = 손잡이만 끈다)', dAC.slice(0, 6).join(' · '));
     ok(dAD.length === 0 && rD.seqHash === rB.seqHash && rD.maxId === rB.maxId && /그대로 \d+ ·/.test(D.log), '이관한 DB 켬 다시 부팅 = 같은 지문 · 쓰기 0(묶음 행 · 마지막 id 그대로)', J({ rB, rD }));
     //   이관 도구 — `--forward` 행 = 부팅 이관 행 · `--back` 의 옛 글자 로드 = 끔 부팅 영토
+    //   ★[T1887 2026-12-08] `--forward` 는 **끔 부팅을 한 번 지난 DB**(DBA)에 건다 — 부팅은 이관 앞에 땅 맞춤(T1471 `T1471_LAND_FIT` · 11-30 켬 기본)으로 산 · 물 칸 영토 행을
+    //     걷는데(끔 부팅도 같은 행을 지운다) 도구는 존 땅(state.ta)이 없어 그 칸을 못 가른다. 살찐 사본 F 에 바로 걸면 산 · 물 칸(이 사본에서 25,396 칸)까지 실어
+    //     묶음 행 글이 갈린다(행 수 · 마지막 id 는 같음 — 야간 12-07 빨강). 도구 규칙(되읽기 · T569 · 차례 · 증거)의 대조는 땅 맞춤이 끝난 행 위에서 한다.
     const FW = path.join(W, 'fw.db'), BK = path.join(W, 'bk.db');
-    execFileSync(process.execPath, ['--no-warnings', path.join(__dirname, 't1433-terr-migrate.js'), '--forward', F, '--out', FW], { cwd: ROOT, stdio: 'ignore' });
+    execFileSync(process.execPath, ['--no-warnings', path.join(__dirname, 't1433-terr-migrate.js'), '--forward', DBA, '--out', FW], { cwd: ROOT, stdio: 'ignore' });
     execFileSync(process.execPath, ['--no-warnings', path.join(__dirname, 't1433-terr-migrate.js'), '--back', DBB, '--out', BK], { cwd: ROOT, stdio: 'ignore' });
     const rF = rowsOf(FW), rK = rowsOf(BK);
     const lg = legacyTerr(BK), dl = [];
     for (const x of lg) { const a = (A.dump || []).find((v) => v.id === x.id); if (!a || a.terr !== x.terr || a.terrH !== x.terrH || a.terrO !== x.terrO) dl.push(x.id); }
     const seqDiff = (() => { const q = (f) => { const { DatabaseSync } = require('node:sqlite'); const d = new DatabaseSync(f); const o = d.prepare("SELECT village_id, cx, cy, floors, data FROM village_buildings WHERE type='terrseq' ORDER BY village_id").all().map((r) => J(r)); d.close(); return o; };
       const a = q(FW), b = q(DBB); return a.length === b.length && a.every((s, i) => s === b[i]); })();
-    ok(rF.terr === 0 && rF.seq === rB.seq && seqDiff, '이관 도구 `--forward` 의 묶음 행 = 부팅 이관 묶음 행(같은 글 · 같은 증거)', J({ rF, rB }));
+    ok(rF.terr === 0 && rF.seq === rB.seq && seqDiff, '이관 도구 `--forward`(끔 부팅 뒤 DB — 땅 맞춤 T1471 지난 행) 의 묶음 행 = 부팅 이관 묶음 행(같은 글 · 같은 증거)', J({ rF, rB, fatTerr: r0.terr, offTerr: rowsOf(DBA).terr }));
     ok(rK.seq === 0 && rK.terr > 0 && dl.length === 0 && lg.length === nV, '`--back` 한 DB 를 옛 코드 글자(칸 행 SQL · id 차례 · T569)로 읽은 영토 = 끔 부팅 영토(모인 것 · 차례)', J({ rK, diff: dl.slice(0, 5) }));
     // ⑦ 미끼 셋째 — 이관을 건너뛰는 사본으로 켬 부팅
     const MB = BAITS.skipmig, DBM = path.join(W, 'M.db');

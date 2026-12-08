@@ -77,7 +77,8 @@ function finish(world, L, day) {
     seed: SEED || null, days: day, villages: V.length,
     env: { T315_MAPBEDS: process.env.T315_MAPBEDS || null, T627_TRIP_DAY: process.env.T627_TRIP_DAY || null,   // ★[T914] 판 자가 집 행위 켬 판에 주는 두 기본값이 판 JSON 에 남는다
            VILLAGE_DAY_MS: process.env.VILLAGE_DAY_MS || null,
-           VILLAGE_NPC_CAP: process.env.VILLAGE_NPC_CAP || null, ENABLE_BANDITS: process.env.ENABLE_BANDITS || null,
+           VILLAGE_NPC_CAP: process.env.VILLAGE_NPC_CAP || null, maxBodiesPerVil: Math.max(0, ...V.map((v) => (v.npcPids || []).length)),   // ★[T1667] 존이 본 몸 상한 줄(러너 첫 줄)이 읽는다 · 지문 밖(env)
+           ENABLE_BANDITS: process.env.ENABLE_BANDITS || null,
            cand: Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(T577_(?!SEED$|DAYS$|OUT$|DIR$|PAR$|TAG$)|VILLAGE_LIFE$|ENABLE_BANDITS$|VILLAGE_CARAVAN_MAX$|T513_DAY_SLICE$|WAR_MINDAY$|T766_[A-Z_]+$)/.test(k))) },
     eight: { pop, dead, ever, weapQ: +weapQ.toFixed(0), expand, board: boardBase + (S.reqOpened || 0),   // ★[T1308] 이어 돈 판 = 앞 마디 게시 수 밑 + 이 마디(끊김 없는 판은 밑 0 = 종전)
              toolQ: +toolQ.toFixed(1), preserve: +presStock.toFixed(1), grain: +grain.toFixed(1) },

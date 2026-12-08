@@ -27,7 +27,7 @@ const V1F = 'sim/economy-sim.js', V2F = 'sim/economy-sim-v2.js', VSF = 'server/v
 // 미끼 — 이름: [파일 · 바꿀 글자(그 파일에 정확히 1곳) · 새 글자 · 돌릴 팔]
 const BAITS = {
   old30: [V1F, "  if (foodEquiv < N * t1419Days(v, null, 30, 'famine')) {", '  if (foodEquiv < N * 30) {', 'harv'],
-  const: [V1F, '  const d = Math.max(1, best / C) + _b;', '  const d = 30;', 'harv'],   // ★[T1437] 핀 — (가) 몸통 줄이 'seen' 여유분을 더한다(판정 무변 · 같은 자리)
+  const: [V1F, '  const d = _y ? T1297_FAMINE_DAYS : _a + _b;', '  const d = 30;', 'harv'],   // ★[T1437] 핀 — (가) 몸통 줄이 'seen' 여유분을 더한다(판정 무변 · 같은 자리) · ★[T1907] 'seen' 링 한 해 전 30날 줄과 한 줄
   offcall: [V1F, '  if (!T1419_FOOD_NEED) return legacy;', '  if (!T1419_FOOD_NEED) { foodNeedDays(v, day == null ? 0 : day); return legacy; }', 'off'],
 };
 const KNOBS = ['T1419_FOOD_NEED', 'T1297_BIRTH_FOOD', 'T1306_BIRTH_GRADE', 'T1306_MIGRATE_FOOD', 'T1319_AUTUMN_LOOK', 'T1346_BIRTH_FLOW', 'T1243_FARM_ON', 'T1374_BIRTH_HARV', 'T1374_FAMINE_HARV', 'T1373_NO_SEASON_YIELD', 'T570_CALENDAR', 'T726_ONE_TARGET', 'T1152_MARKET', 'T1156_SPECIALTY_JOB', 'T1384_MINE_FOOD', 'T1384_FOOD_KEEP'];
@@ -145,13 +145,14 @@ const SITES = [
   [V1F, "dailyCons * (T1419_FOOD4[resourceKey] ? t1419Days(v, null, 30, 'ref') : 30)", 1, '값의 기준(v1 유보)'],
   [V1F, "r === 'food' && T1419_FOOD_NEED ? t1419Days(v, null, 0, 'ref') * DAILY_FOOD_CONSUMPTION : RESERVE", 2, '값의 기준(v1 거래소 · 시세)'],
   [V2F, "function _t1419Sub(v, r, tag) { return v1.T1419_FOOD_NEED ? v1.t1419Subs(v, r, tag) : 30; }", 1, '값의 기준 · 출발 문(v2 한 함수)'],
-  [V2F, "Math.max(subs * _t1419Sub(v, r, 'ref'), buffer, flowT, derivT)", 3, '값의 기준(결정층 · 정산 · 부패 — ★T1493 족보 935 맞춤)'],
+  [V2F, "function _t1725Subs(v, r, subs) { return (v1.T1725_WOOD_NEED && r === 'wood') ? (v._t1725Want || 0) * _t1419Sub(v, r, 'ref') : subs * _t1419Sub(v, r, 'ref'); }", 1, '값의 기준 · T1725 생존 몫 항(★[T1846] S5 가지 — 위 자리 일곱이 이 한 겹을 거쳐 같은 한 함수를 읽는다 · 끔 = subs × 그 함수)'],
+  [V2F, "Math.max(_t1725Subs(v, r, subs), buffer, flowT, derivT)", 3, '값의 기준(결정층 · 정산 · 부패 — ★T1493 족보 935 맞춤)'],
   [V2F, "v.surplusEMA.food * _t1419Sub(v, 'food', 'ref')", 2, '값의 기준(적자 선반영)'],
-  [V2F, "Math.max(subs * _t1419Sub(a.v, r, 'ref'), buffer)", 1, '값의 기준(수출 보유)'],
+  [V2F, "Math.max(_t1725Subs(a.v, r, subs), buffer)", 1, '값의 기준(수출 보유)'],
   [V2F, "N * _t1419Sub(a.v, 'food', 'ref') * 1.2", 1, '값의 기준(T1384 사본)'],
-  [V2F, "tg = Math.max(subs * _t1419Sub(a.v, r, 'ref'), buf)", 2, '값의 기준(출발 직후 값)'],
+  [V2F, "tg = Math.max(_t1725Subs(a.v, r, subs), buf)", 2, '값의 기준(출발 직후 값)'],
   [V2F, "aSubs * _t1419Sub(a.v, r, 'ref')", 1, '값의 기준(귀로 사는 쪽)'],
-  [V2F, "subs * _t1419Sub(from, r, 'ref')", 1, '값의 기준(귀환 글럿)'],
+  [V2F, "_t1725Subs(from, r, subs)", 1, '값의 기준(귀환 글럿)'],
   [V2F, "bn * _t1419Sub(bd.v, fr, 'depart')", 1, '출발 문(그곳 식량)'],
   [V2F, "bSubs * _t1419Sub(b.v, r, 'depart')", 1, '출발 문(귀로 파는 쪽)'],
   [V2F, "v1.T1419_FOOD_NEED ? v1.t1419Days(v, null, 30, 'famine') : 30; // the famine block", 1, '기근 문(T1156 사본)'],

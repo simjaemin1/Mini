@@ -1,0 +1,17 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 3a7f247e6)
+· 바뀐 코드 파일 12 · 이름 34(물린 것 13 · 흔한 이름 뺌 0) · 바뀐 하네스 3 · 규약 다섯 · **돌릴 하네스 100**(@regress 아님 2: e2e-xzone-caravan.js test-assets-audit.js)
+  sim/economy-sim.js: _T1580_OUT _T1580_P _T1602_JOBS _ratCandsOf _t1545Ranked _t1580Cost _t1580ForageMF _t1580ForageParts _t1580Gain _t1580MasonUse _t1580PerTool _t1580Q _t1580Stat _t1580StonePrem _t1580StoneUse _t1580ToolAvgRel _t1580ToolGain _t1580ToolGap _t1580ToolRel _t1580ToolStock _t1602ItemVal allocBasketOf allocRealCandidates autoSwitchJob pickDeficitJob_rational t1545Stat t1580Val
+  계측/T1580_2026-12-03/diag.js: diag
+  계측/T1580_2026-12-03/mk.js: (이름 없음)
+  계측/T1580_2026-12-03/mk2.js: (이름 없음)
+  계측/T1580_2026-12-03/trace-jobs.js: trace-jobs
+  계측/T1602_2026-12-04/mk.js: (이름 없음)
+  계측/T1602_2026-12-04/mk_diag2.js: mk_diag2
+  계측/T1602_2026-12-04/mk_pan.js: mk_pan
+  계측/T1602_2026-12-04/probe.js: probe
+  계측/T1602_2026-12-04/probe2.js: probe2
+  계측/T1602_2026-12-04/probe3.js: probe3
+  계측/T1602_2026-12-04/trace-jobs.js: trace-jobs
+· 이름 → 하네스 수: _T1602_JOBS 1 · _ratCandsOf 1 · _t1545Ranked 1 · _t1580Cost 2 · _t1580Gain 1 · _t1602ItemVal 1 · allocBasketOf 1 · allocRealCandidates 6 · autoSwitchJob 4 · diag 4 · pickDeficitJob_rational 5 · probe 80 · t1580Val 1
+· 바뀐 하네스: test-t1545-job-scale.js test-t1555-birth-scale.js test-t1580-stone-ruler.js
+· 돌릴 하네스: e2e-audio-probe.js e2e-charsprite.js e2e-metallurgy.js e2e-mountain.js e2e-mtfoot.js e2e-nature.js e2e-onboarding.js e2e-ui.js e2e-verbs.js e2e-waterperf.js e2e-xzone-caravan.js test-armory-worth.js test-assets-audit.js test-audio.js test-body-fields.js test-body.js test-bridge-act.js test-bridge-sprite.js test-build-act.js test-car-fast.js test-cargo-age.js test-charsheet.js test-chunk-gates.js test-claim-v2.js test-coll-grid.js test-day-deaths.js test-dusk-stamp.js test-econ-fast.js test-econ-fieldyield.js test-far-trees.js test-farm-act.js test-fell-loot.js test-fish-act.js test-forage-act.js test-handoff-body.js test-harness-lint.js test-hp-src.js test-hunt-port.js test-itemlabel.js test-lab-alloc.js test-lab-happywork.js test-local-clocks.js test-local-midnight.js test-lon-day.js test-map-editor.js test-move-soa.js test-onb-blackbox.js test-picker-tables.js test-regrow.js test-resume-one.js test-resume-slice.js test-return-resume.js test-route-persist.js test-save-race.js test-site-memo.js test-slot-keep.js test-stone-real.js test-t1046-wood-share.js test-t1087-crew-cap.js test-t1143-no-dissolve.js test-t1144-life-event.js test-t1146-stone-rule.js test-t1198-birth-body.js test-t1213-terr-supply.js test-t1224-econ-farm.js test-t1226-job-flex.js test-t1229-field-grow.js test-t1238-terr-v2.js test-t1243-farm-on.js test-t1266-ore-body.js test-t1325-one-rot.js test-t1328-ore-zero.js test-t1363-famine-tools.js test-t1398-bronze-band.js test-t1403-small-hut.js test-t1408-farm-4000.js test-t1421-farm-4000b.js test-t1439-call-carry.js test-t1451-farm-side-wood.js test-t1545-job-scale.js test-t1551-pair-slice.js test-t1552-save-on.js test-t1555-birth-scale.js test-t1580-stone-ruler.js test-t1584-bld.js test-t766-dissolve.js test-t772-leg.js test-t807-quote-exec.js test-t835-quote-weight.js test-t860-catch-dry.js test-t877-dry-fix.js test-t965-want-start.js test-t976-want-capped.js test-t988-trade-words.js test-t999-trade-cap.js test-vil-fast.js test-village-found.js test-war-world.js test-wood-act.js test-wood-step1.js

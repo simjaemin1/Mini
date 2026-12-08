@@ -97,6 +97,7 @@ const TREES_SHIM = "require=function(p){var K=modules.hbPack&&modules.hbPack.tre
 const hbPack = fs.existsSync(path.join(root, 'sim/lab-hanbando-pack.json')) ? rd('sim/lab-hanbando-pack.json').trim() : 'null';
 // ★[T1642 ㉯] 랩 숲 끝 거리 표(`sim/t1642-forest.json` — `scripts/t1642-forest-table.js` 가 지도에서 뽑는다) — econ `T1642_WOOD_SHARE` 켬이 `window.__T1642_FOREST` 로 읽는다(끔이면 안 읽어 결과 무변).
 const t1642Forest = fs.existsSync(path.join(root, 'sim/t1642-forest.json')) ? rd('sim/t1642-forest.json').trim() : 'null';
+const t1650Forest = fs.existsSync(path.join(root, 'sim/t1650-forest.json')) ? rd('sim/t1650-forest.json').trim() : 'null';   // ★[T1650 ㉰] 보로노이 표 — econ `T1650_WOOD_VALUE` 켬이 `window.__T1650_FOREST` 로 읽는다
 const VSRC = rd('server/villages.js');
 const _lc = VSRC.match(/const LIFE_CREW = (\d+)/), _lp = VSRC.match(/const LIFE_STAGE_PDAY = (\d+)/);
 if (!_lc || !_lp) { console.error('[build] server/villages.js 에서 LIFE_CREW · LIFE_STAGE_PDAY 줄을 못 찾았다 — 굽기를 멈춘다(T1056)'); process.exit(1); }
@@ -131,6 +132,7 @@ ${wrap('sharedLabRules', sharedLabRules)}${wrapNoWin('cal', cal)}${wrap('era', e
   modules["treesData"]=${treesData};
   modules["hbPack"]=${hbPack};
   root.__T1642_FOREST=${t1642Forest};
+  root.__T1650_FOREST=${t1650Forest};
 ${wrapNoWin('cropcal', cropcal)}${wrapNoWin('events', events)}${wrapNoWin('crops', crops)}${wrapNoWin('wts', wts)}${wrap('hut', hut)}${wrap('stoneu', stoneu)}${wrap('granst', granst)}${wrap('smeltu', smeltu)}${wrapNoWin('zcfg', zcfg)}${wrapNoWin('vlayout', vlayout)}${wrapNoWin('salt', salt)}${wrapNoWin('tidal', tidal)}${wrapNoWin('animals', animals)}${wrapNoWin('gmeat', gmeat)}${wrapNoWin('spoil', spoil)}${wrapNoWin('lots', lots)}${wrapNoWin('weather', weather)}${wrapNoWin('carry', carry)}${wrapNoWin('body', body)}${wrapNoWin('movem', movem)}${wrapNoWin('equil', equil)}${wrapStr('trees', TREES_SHIM, trees)}${wrapStr('labHb', '', labHb)}${wrapNoWin('kcal',fishMods.kcal)}${wrap('v1', econ1)}${wrap('v2', econ2)}
   root.EconEngine=Object.assign({},modules.v1,modules.v2); root.EconEngine.Rules=modules.sharedLabRules; root.EconEngine.WarRuleValues=${JSON.stringify(warRuleValues)}; root.EconEngine.Era=modules.era; root.EconEngine.Calendar=modules.cal; root.EconEngine.Layout=modules.vlayout; root.EconEngine.Crops=modules.crops; root.EconEngine.ZoneCfg=modules.zcfg; root.EconEngine.LifeCrew=${JSON.stringify(LIFE)}; root.EconEngine.LabLand=modules.labLand; root.EconEngine.LabHanbando=modules.labHb; root.EconEngine.HanbandoPack=modules.hbPack;
 })(typeof window!=='undefined'?window:globalThis);

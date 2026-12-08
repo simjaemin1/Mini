@@ -1,0 +1,316 @@
+{
+ "_": "model_render.py 산물 — 손편집 금지. 규약은 그 파일이 정본(사람 시트 char_meta.json 과 같은 문법).",
+ "anchorX": 18.0,
+ "anchorY": 22.915,
+ "clips": {
+  "die": {
+   "durS": 1.3,
+   "face": {
+    "bones": [
+     "spine.001",
+     "spine.006"
+    ],
+    "driftDeg": [
+     0.0,
+     35.5
+    ],
+    "shiftM": 0.0148,
+    "turnDeg": 4.56
+   },
+   "fps": 3.846,
+   "frames": 6,
+   "loop": false,
+   "srcS": [
+    [
+     0.0,
+     1.3
+    ]
+   ]
+  },
+  "eat": {
+   "bend": [
+    [
+     "spine.004",
+     10.0
+    ],
+    [
+     "spine.005",
+     45.0
+    ],
+    [
+     "spine.006",
+     -25.0
+    ]
+   ],
+   "durS": 3.4333,
+   "fps": 1.165,
+   "frames": 4,
+   "loop": true,
+   "srcS": [
+    [
+     0.0,
+     3.4333
+    ]
+   ]
+  },
+  "idle": {
+   "durS": 3.4333,
+   "fps": 1.165,
+   "frames": 4,
+   "loop": true,
+   "srcS": [
+    [
+     0.0,
+     3.4333
+    ]
+   ]
+  },
+  "lie": {
+   "durS": 0.1,
+   "face": {
+    "bones": [
+     "spine.001",
+     "spine.006"
+    ],
+    "driftDeg": [
+     0.0,
+     0.0
+    ],
+    "shiftM": 0.0741,
+    "turnDeg": 23.79
+   },
+   "fps": 10.0,
+   "frames": 1,
+   "loop": true,
+   "srcS": [
+    [
+     1.2,
+     1.3
+    ]
+   ]
+  },
+  "run": {
+   "durS": 0.3333,
+   "fps": 24.002,
+   "frames": 8,
+   "loop": true,
+   "slipCm": {
+    "f_toe.L": 0.4,
+    "f_toe.R": 2.77,
+    "toe.L": 9.1,
+    "toe.R": 3.83
+   },
+   "speedMps": 3.5343,
+   "srcS": [
+    [
+     0.0,
+     0.3333
+    ]
+   ],
+   "stanceS": {
+    "f_toe.L": 0.1042,
+    "f_toe.R": 0.0937,
+    "toe.L": 0.1146,
+    "toe.R": 0.0833
+   },
+   "strideM": 1.178
+  },
+  "walk": {
+   "durS": 0.889,
+   "footlock": 1.0,
+   "fps": 8.999,
+   "frames": 8,
+   "loop": true,
+   "slipCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 0.0,
+    "toe.R": 0.0
+   },
+   "slipCm0": {
+    "f_toe.L": 12.69,
+    "f_toe.R": 11.52,
+    "toe.L": 2.71,
+    "toe.R": 3.13
+   },
+   "speedMps": 0.4809,
+   "srcS": [
+    [
+     1.333,
+     2.222
+    ]
+   ],
+   "stanceDevCm": {
+    "f_toe.L": 0.0,
+    "f_toe.R": 0.0,
+    "toe.L": 0.0,
+    "toe.R": 0.0
+   },
+   "stanceS": {
+    "f_toe.L": 0.638,
+    "f_toe.R": 0.6903,
+    "toe.L": 0.1778,
+    "toe.R": 0.1464
+   },
+   "strideM": 0.4275
+  }
+ },
+ "dirOrder": "d = round(atan2(fy,fx)/(PI/4)) mod 8 — 월드 방향. d=0 은 +x(동).",
+ "dirs": 8,
+ "frameH": 37,
+ "frameW": 36,
+ "heightM": 0.4311,
+ "layers": [
+  "body"
+ ],
+ "lengthM": 0.6547,
+ "ppu": 45.2548,
+ "pxPerMeterH": 32.0,
+ "renderPpu": 135.7645,
+ "rowOrder": "행 0 = 방향 0, 위에서 아래로. 열 = 프레임 0..n-1, 왼쪽에서 오른쪽으로.",
+ "shape": {
+  "celBands": 4,
+  "edgeA": 0.6,
+  "edgeK": 0.78,
+  "inkPx": 1,
+  "src": "public/assets/char/char_meta.json shape(사람 시트와 같은 붓)"
+ },
+ "sheets": {
+  "body_die": {
+   "clip": "die",
+   "cols": 6,
+   "h": 296,
+   "layer": "body",
+   "rows": 8,
+   "w": 216
+  },
+  "body_eat": {
+   "clip": "eat",
+   "cols": 4,
+   "h": 296,
+   "layer": "body",
+   "rows": 8,
+   "w": 144
+  },
+  "body_idle": {
+   "clip": "idle",
+   "cols": 4,
+   "h": 296,
+   "layer": "body",
+   "rows": 8,
+   "w": 144
+  },
+  "body_lie": {
+   "clip": "lie",
+   "cols": 1,
+   "h": 296,
+   "layer": "body",
+   "rows": 8,
+   "w": 36
+  },
+  "body_run": {
+   "clip": "run",
+   "cols": 8,
+   "h": 296,
+   "layer": "body",
+   "rows": 8,
+   "w": 288
+  },
+  "body_walk": {
+   "clip": "walk",
+   "cols": 8,
+   "h": 296,
+   "layer": "body",
+   "rows": 8,
+   "w": 288
+  }
+ },
+ "source": {
+  "actions": {
+   "die": "die|fox_death_dog.glb",
+   "eat": "eat|fox_stand.glb",
+   "idle": "idle|fox_stand.glb",
+   "lie": "lie|fox_death_dog.glb",
+   "run": "run|fox_gallop.glb",
+   "walk": "walk|fox_walk.glb"
+  },
+  "anims": {
+   "die": {
+    "bytes": 12060940,
+    "file": "fox_death_dog.glb",
+    "md5": "8fe3b9758390bba96f0822d43904df33",
+    "restOffset": [
+     -0.05855,
+     0.11749,
+     0.0
+    ]
+   },
+   "eat": {
+    "bytes": 12097428,
+    "file": "fox_stand.glb",
+    "md5": "fbff4b6829dd43dc19f8c65cef719a0d",
+    "restOffset": [
+     -0.01011,
+     0.08703,
+     -0.0
+    ]
+   },
+   "idle": {
+    "bytes": 12097428,
+    "file": "fox_stand.glb",
+    "md5": "fbff4b6829dd43dc19f8c65cef719a0d",
+    "restOffset": [
+     -0.01011,
+     0.08703,
+     -0.0
+    ]
+   },
+   "lie": {
+    "bytes": 12060940,
+    "file": "fox_death_dog.glb",
+    "md5": "8fe3b9758390bba96f0822d43904df33",
+    "restOffset": [
+     -0.05855,
+     0.11749,
+     0.0
+    ]
+   },
+   "run": {
+    "bytes": 12051984,
+    "file": "fox_gallop.glb",
+    "md5": "f4ff2b757bc775032cc55982bf99498b",
+    "restOffset": [
+     0.01117,
+     0.07538,
+     0.0
+    ]
+   },
+   "walk": {
+    "bytes": 12087004,
+    "file": "fox_walk.glb",
+    "md5": "4dae7d97294ec8d662878ab28ac3a0de",
+    "restOffset": [
+     -0.02484,
+     0.01163,
+     0.0
+    ]
+   }
+  },
+  "bones": 29,
+  "bpy": "5.0.1",
+  "bytes": 12027460,
+  "file": "fox_rig.glb",
+  "front": "-y",
+  "frontSrc": "인자",
+  "md5": "fe4e91d1c95e9825f7b07fe9c279e9fb",
+  "scale": 0.656876,
+  "sizeSrc": "VARCO 여우(T1631) — 앞 축(코–꼬리끝) 0.6547 m · 이 모델(앞 축 0.9967 · 어깨(등 꼭대기) 0.5328 · 높이 0.656 단위) → 어깨 0.35 m · 높이 0.431 m · 설계/고증_짐승.md 추신 T1631: 붉은여우 어깨 가운데 0.35 m — 이 몸은 다리가 길어 머리–몸은 범위 밑 → 어깨에 맞춤(사슴과 같은 법)",
+  "srcTris": 59917,
+  "tris": 59917,
+  "variant": "원본"
+ },
+ "species": "red_fox",
+ "ss": 3,
+ "widthM": 0.2613,
+ "zsq": 0.8165
+}

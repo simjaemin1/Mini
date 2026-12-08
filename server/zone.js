@@ -3015,17 +3015,19 @@ function _ghostBandOf(b) {   // 색인 후보 — `syncGhostsToNeighbors` 건물
 }
 class _BuildingMap extends Map {
   #band = new Map();
+  ver = 0;
   constructor() { super(); }   // 이터러블을 받지 않는다(Map 생성자가 set 을 부르면 색인이 아직 없다)
   set(k, v) {
     const had = super.has(k);
+    this.ver++;   // ★[T1867] 쓰기 판(집 안 기하 색인이 다시 지을 때를 안다 · 값 무변)
     super.set(k, v);
     const gb = this.#band;
     if (_ghostBandOf(v)) { if (!had || gb.has(k)) gb.set(k, v); else this.#rebuild(); }
     else gb.delete(k);
     return this;
   }
-  delete(k) { this.#band.delete(k); return super.delete(k); }
-  clear() { this.#band.clear(); super.clear(); }
+  delete(k) { this.ver++; this.#band.delete(k); return super.delete(k); }
+  clear() { this.ver++; this.#band.clear(); super.clear(); }
   ghostBand() { return this.#band.values(); }   // 띠 후보(순서 = `buildings` 순서)
   #rebuild() { const gb = this.#band; gb.clear(); for (const [k, v] of super.entries()) if (_ghostBandOf(v)) gb.set(k, v); }
 }
@@ -4935,7 +4937,7 @@ function decideNpcBehavior(npc, now) {
   //     박자를 틱 수로 바꾸는 것은 세계를 바꾸는 일이라 카드 밖이다(보고 §3 · 회부).
   _diceNpc.seed(_SEED.seedOf(_shOf(npc), Math.floor(npc.x / BUILDING_SIZE), Math.floor(npc.y / BUILDING_SIZE), zoneGameDay(), _tick.n));
   npc.nextDecisionAt = now + 500 + _dn() * 1000;
-  if (T1518_FUEL_COLD && npc.simVillageId != null) _t1518NpcCold(npc, now);   // ★[T1518] 켬 = 집 안 마을 몸의 추위 한 걸음(결정 박자 · 굴림 0 · 끔 = 이 줄 무동작)
+  // ★[T1518 → T1861] 추위 한 걸음은 결정 문이 아니라 틱 머리 쓸기(`_t1861Sweep` — 1초마다 살아 있는 마을 몸 모두 · 자는 몸 · 첫 거름이 건너뛰는 몸도)로 옮겼다(끔 = 둘 다 무동작)
   if (npc.simVillageId && SimVillages.t1295S) { const _s = SimVillages.t1295S(npc); if (_s > 1) npc.nextDecisionAt = now + (npc.nextDecisionAt - now) / _s; }   // ★[T1295] 밭 세계 판 시계 농부 몸 = 결정 박자도 게임 분 축(같은 굴림 · 끔 · 운영 시계 = 이 줄 무동작)
   // ① 늑대 시야 안이면 도망 — quadtree로 후보 추리고 종류 필터
   const nearbyMobs = qtMobs ? qtMobs.queryCircle(npc.x, npc.y, NPC_FLEE_RANGE) : Array.from(mobs.values());
@@ -7579,6 +7581,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   dayShelter: process.env.T969_SHELTER_DAY !== '0' ? (d) => _t969ShelterDay(d) : null,   // ★[T969] 켬 — 쉼터 백필을 econ 날 자리(하루 마감)에서(아래 · 끔 = 안 넘긴다) · ★[T974 10-28] 켬 기본 · 되돌림 `=0`
   dayRoads: T990_ECON_DAY ? () => Roads.dayTick() : null,   // ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
   dayBandits: process.env.T986_BANDIT_DAY !== '0' ? () => Bandits.dayTick() : null,   // ★[T986] 켬 — 도적 하루를 econ 날 자리(하루 마감 — 날을 올린 econ 머리 바로 뒤)에서(`bandits.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 존 틱이 종전대로 부른다) · ★[T990 10-28] 켬 기본 · 되돌림 `=0`
+  dayBanditsAfter: Bandits.T1851_BANDIT_AFTER ? (m) => Bandits.t1851After(m) : null,   // ★[T1851] 켬 — 도적 걸음 몫을 하루 조각의 `econ:caravan` 뒤로(`bandits.js T1851` 머리 · 끔 = 안 넘긴다 = 종전)
   ioBusy, ioQuietMs,   // ★[T42-b] 배경 작업이 '한가한가'를 판단할 때 **날아가는 쓰기**도 본다
   clearTreesInCells,   // ★영토 개간 — 마을 안엔 숲이 없다
   // ★[T19 2026-09-02] 마을이 **하나 늘었다**는 통지. 온보딩이 그 마을의 도착 지점을 그때 굽는다
@@ -9559,7 +9562,9 @@ async function _acceptConnection(ws, req, C) {
       charRunMin: parseFloat(process.env.CHAR_RUN_MIN || '') || 102,
       ...(process.env.T1194_MODEL_SPRITES === '1' ? { modelSprites: true } : {}),   // [T1194] 받은 3D 모델을 구운 짐승 서 있기 그림(`/assets/animals/` · `scripts/model_render.py`) — 끔 기본 · 끔이면 칸이 없다(welcome 바이트 동일)
       ...(waterDeerOn() ? { waterDeer: true } : {}),   // [T1237 · T1255] 고라니 공통 부팅 술어 — 끔이면 칸이 없다(welcome 바이트 동일)
-      ...(process.env.T1424_DEER_SHEET === '1' ? { deerSheet: true } : {}),   // [T1424] 사슴을 VARCO 그림판으로(`/assets/animals/deer/`) — 끔 기본 · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 사슴 값(속도 · hp · 드롭)은 안 닿는다
+      ...(process.env.T1424_DEER_SHEET === '0' ? {} : { deerSheet: true }),   // [T1424 · T1631] 사슴을 VARCO 그림판으로(`/assets/animals/deer/`) — 켬 기본(`'0'` 만 끔) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 사슴 값(속도 · hp · 드롭)은 안 닿는다
+      ...(process.env.T1631_TIGER_SHEET === '0' ? {} : { tigerSheet: true }),   // [T1631 · T1910] 호랑이를 VARCO 그림판으로(`/assets/animals/tiger/` · 발 묶기 판 T1904) — 켬 기본(`'0'` 만 끔 · PM T1910) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 호랑이 값은 안 닿는다
+      ...(process.env.T1631_FOX_SHEET === '0' ? {} : { foxSheet: true }),   // [T1631 · T1904] 여우(`red_fox`)를 VARCO 그림판으로(`/assets/animals/red_fox/`) — 켬 기본(`'0'` 만 끔 · PM T1904) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 여우 값은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
       ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1, ...Trees.leafPack() } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
@@ -12097,11 +12102,53 @@ function seasonColdNow() {
 //   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
 function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
 const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+// ★★[T1861 2026-12-07 · T1859 회부 1 · 같은 손잡이 `T1518_FUEL_COLD` 안] 집 안 몸에 추위 한 걸음이 0번 닿던 버그 고침.
+//   까닭: 종전 부름 자리는 `decideNpcBehavior` 안이었는데, 집 안에 서 있는 · 자는 몸은 첫 거름(T1322 `_t1322Skip` · T1337 잠 표 · T1348 · T1365 일 표)이
+//   결정 문을 통째로 건너뛰어 그 자리에 한 번도 안 왔다(T1859 판: 부름 583만 번 = 집 밖 582.7만 + 몸마다 첫 부름).
+//   고침: 틱 머리 쓸기(결정 고리 앞 · 1초마다 한 번 `players` 전부 — 결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다)에서 그 몸의 지난 추위 걸음 뒤 1초가 지났으면 한 걸음.
+//   시계 = 지난번 이 문을 지난 때부터(dt 그대로 · 따라잡기 0 — `_t1518NpcCold` 그대로) · 몸 칸만 읽는다(players 한 번) · 추위 식 · 수는 안 만진다.
+const T1861_COLD_MS = 1000;   // 걸음 박자(종전 결정 박자 0.5 ~ 1.5초의 가운데 — 새 수 아님: 결정 문 `500 + 굴림 × 1000` 의 기댓값)
+let _t1518IndoorFn = (p) => _t1867Indoor(p);   // ★[T1861] 집 안 술어 — 제품은 `_t1867Indoor`(아래) · 하네스(`__t1861Bind`)만 갈아끼운다
+// ★★[T1867 2026-12-07 · T1864 회부 1 ㉣ · 같은 손잡이 `T1518_FUEL_COLD` 안 — 이 술어는 켬에서만 불린다] 마을 몸의 집 안을 활성 청크에서 뗀다.
+//   까닭(T1864): `isIndoorAt` → `Rooms.underRoofAt` → `findFloorTile` 이 벽 격자 `qtColl`(사람 플레이어 · 관찰자 1,200 px 안 청크만)에서 바닥을 찾아,
+//   플레이어 곁이 아닌 마을 몸은 제 집 안에 서도 집 밖이었다(라이브 꼴 30날 · 밭 세계 모두 0 %). 같은 집이 플레이어가 가까우냐로 지붕이었다 아니었다 = 한 정본에 어긋남.
+//   고침: 같은 술어(`Rooms.roomAt` ∨ `Rooms.villageRoofOf` — 마을 정형 건물 바닥 행의 태그 · 렉트)를 바닥 행에 바로 댄다. 바닥 행은 존 `buildings`(전 존)의
+//   칸 색인에서 꺼낸다(활성 청크와 무관 · 지어진 집 = 바닥 행이 있는 집만 · 큰집 · 곳간 · 쉼터도 같은 술어). 색인은 `buildings` 쓰기 판이 바뀔 때만 다시 짓는다.
+//   플레이어 · 마을 밖 몸 = `isIndoorAt` 그대로(글자 무변 · `findFloorTile` 무변).
+const _t1867Idx = { v: -1, m: new Map() };
+function _t1867Floor(cx, cy, f) {
+  if (_t1867Idx.v !== buildings.ver) {
+    const m = _t1867Idx.m; m.clear(); _t1867Idx.v = buildings.ver;
+    for (const b of buildings.values()) if (b && b.type === 'floor' && isVillageTaggedBuilding(b)) m.set(Math.floor(b.x / BUILDING_SIZE) + ',' + Math.floor(b.y / BUILDING_SIZE) + ',' + (b.floor || 0), b);
+  }
+  return _t1867Idx.m.get(cx + ',' + cy + ',' + f) || null;
+}
+function _t1867Indoor(p) {
+  if (!p || !p.isNpc || p.simVillageId == null || !T526_VILLAGE_INDOOR) return isIndoorAt(p);
+  try {
+    const cx = Math.floor(p.x / BUILDING_SIZE), cy = Math.floor(p.y / BUILDING_SIZE), f = p.floor || 0;
+    return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);
+  } catch (e) { return false; }
+}
+// 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
+function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
+function _t1861Cold(p, now) {
+  if (!p || !p.isNpc || !(p.hp > 0) || p.simVillageId == null) return;
+  if (p._t1518At > 0 && (now - p._t1518At) * _t1861Scale(p) < T1861_COLD_MS) return;
+  _t1518NpcCold(p, now);
+}
+// 쓸기 — 틱마다 한 번 `players` 전부(결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다 — T1861 판 첫 시도: 8날 부름 1.5만 번 · 집 안 0) · 몸마다 박자는 몸의 시간 1초(판 시계 판은 250 ms 하루라 존 1초 = 4날 — 둘째 시도가 4날 쓸기 두 번이었다)
+let _t1861At = 0;
+function _t1861Sweep(now) {
+  if (_t1861At === now) return;   // 틱마다 한 번(몸마다 박자 문은 `_t1861Cold` — 몸의 시간으로 1초)
+  _t1861At = now;
+  for (const p of players.values()) _t1861Cold(p, now);
+}
 function _t1518NpcCold(p, now) {
   const last = p._t1518At; p._t1518At = now;
   const S = SimVillages.t1518Stat; if (S) S.calls++;
   if (!(last > 0) || !(now > last)) return;
-  if (!isIndoorAt(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로
+  if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
   const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
@@ -12111,7 +12158,7 @@ function _t1518NpcCold(p, now) {
   const env = { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: bodyNight(now),
     ...(T1438_DECAY ? { indoorF: _t1438Roof(p, true) } : null), warmth, villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
     cover: coverOf(p), seasonCold: seasonColdNow(), now, month: _m };
-  const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000, env);
+  const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000 * _t1861Scale(p), env);   // ★[T1861] dt = 몸의 시간(판 시계 몸 배율 `t1295S` — 운영 판 1 = 종전 그대로)
   if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
 }
 // ★★★[T1565 2026-12-02 · 덧붙임 둘 12-03 · ★재민 판정 106 "나 — 장작을 넣은 만큼만 타고 다 타면 꺼진다" · T1518 회부 3] 손잡이 `T1565_FIRE_FUEL`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄들이 안 선다 = 종전 바이트)
@@ -12197,12 +12244,17 @@ function _ffTouch(b, now) {
     }
     const wasLit = !!(f && f.lit);
     _ffAdvance(b, t); _ffCommit(b, t);
-    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, false); }   // 안 보는 사이 다 탔다(꺼짐을 지금 적는다)
+    if (!b._ffS.lumps.length && wasLit) { _ffStat.out++; _ffSave(b, true); }    // 안 보는 사이 다 탔다(꺼짐을 지금 적는다 · ★[T1647] 방송도 한 길 — `_ffExpire` 와 같은 둘)
     else if (!f || !f.v) _ffSave(b, false);                                       // 옛 꼴을 새 꼴로 적는다
   }
   return b.data.fire;
 }
 function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); }
+// ★[T1647] 꺼짐은 이 한 길로만 난다(쓸기 · 불의 창 셈 · 땔감 넣기 · 안 보는 사이 다 탄 불) — 다 탔고 아직 타는 것으로 적혀 있으면 꺼짐을 적고 · 저장하고 · **방송한다**. 길마다 다른 것은 "언제 부르나" 뿐이다.
+function _ffOutIfDry(b, t) {
+  if (b._ffS.lumps.length || !(b.data.fire && b.data.fire.lit)) return false;
+  _ffExpire(b, t); return true;
+}
 // 5초 쓸기 — 타는 불 전부를 지금까지 태워 다 탄 것은 끈다(꺼짐 저장 · 방송) · 세기 s 를 새로 적어 둔다(몸이 읽는 값)
 function _ffSweep() {
   const now = _ffNowFn(), t = _ffT(now);
@@ -12240,7 +12292,7 @@ function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(
 function _ffView(b, now) {
   if (!_ffTouch(b, now)) return null;
   const t = _ffT(now);
-  _ffAdvance(b, t); _ffCommit(b, t);
+  _ffAdvance(b, t); if (!_ffOutIfDry(b, t)) _ffCommit(b, t);   // ★[T1647] 창을 연 사람의 셈이 불을 끄면 쓸기와 같은 꺼짐(방송 포함)
   const S = b._ffS;
   return { lit: S.lumps.length > 0, hrs: S.lumps.length ? +_ffForecastH(b, t).toFixed(2) : 0, s: +b._ffSv.toFixed(3), items: FireFuel.groupBy(S.lumps) };
 }
@@ -12262,7 +12314,7 @@ function doFireFeed(player, id, item) {
   if ((player.inventory[key] || 0) < 1) { send(player.ws, { type: 'notice', text: `넣을 ${ITEM_LABEL_SERVER[key] || key}이(가) 없습니다.` }); return false; }
   const now = _ffNowFn(), t = _ffT(now);
   _ffTouch(b, now);
-  _ffAdvance(b, t);
+  _ffAdvance(b, t); _ffOutIfDry(b, t);   // ★[T1647] 넣기 직전에 이미 다 타 있었으면 꺼짐을 먼저 알린다(그 뒤 붙음이 따라온다)
   consumeItem(player, key, 1);
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
@@ -18998,7 +19050,10 @@ function __testBind() {
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind };
+// ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
+function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
+  setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
@@ -21391,6 +21446,7 @@ setInterval(() => {
   //     커서의 첫 사람에서 끊겨 **한 명도** 결정을 못 받는다 — 새벽(하루 경계) 조각이 도는 몇 초 동안 깬 주민 168~400 명이 걸음 문 0.
   //     평소(앞쪽 일 < 15ms)엔 머리가 몇 ms 늦게 잡힐 뿐이다(틱이 그만큼 길어질 수 있다 — 표).
   _decT0 = Date.now();   // ★[T562 ④] 생활층 배정도 같은 머리로 묻는다(`decBudgetOver`)
+  if (T1518_FUEL_COLD) _t1861Sweep(now);   // ★[T1861] 켬 = 살아 있는 마을 몸 모두에 추위 한 걸음(1초 박자 · 결정 고리가 안 도는 자는 몸 · 첫 거름이 건너뛰는 몸도 · 끔 = 이 줄 무동작)
   TB.lateBegin();   // ★[T695] 결정 문 머리 — 여기부터는 결정 몫을 남기지 않는다(끔이면 무동작)
   // ★[T689] 몸통 하나(`_decOne` — 종전 몸통 글자 그대로를 `do … while (false)` 로 감쌌다 · `continue` = 이 사람 끝 · `break` = 멈춤(`_stopAt` 이 선다)) ·
   //   끔 = 같은 `for…of` + 멈추면 `break` · 켬 = `Set.forEach`(살아 있는 순회 — 같은 차례) + 멈춤 깃발(멈춘 뒤 사람은 아무것도 안 묻는다 — 시계도 안 읽는다) · 반복 결과 객체 0

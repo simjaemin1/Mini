@@ -1,6 +1,8 @@
 {
- "_": "model_render.py 산물 — 종 키 → 메타 경로(이 폴더 기준). 클라는 손잡이 T1194_MODEL_SPRITES(미리보기 · 모든 종) 또는 T1237_WATER_DEER(고라니) · T1424_DEER_SHEET(사슴 — 끔 기본)가 켜졌을 때만 읽는다.",
+ "_": "model_render.py 산물 — 종 키 → 메타 경로(이 폴더 기준). 클라는 손잡이 T1194_MODEL_SPRITES(미리보기 · 모든 종) 또는 T1237_WATER_DEER(고라니) · T1424_DEER_SHEET(사슴 — 켬 기본) · T1631_TIGER_SHEET(호랑이 — 켬 기본 · T1910) · T1631_FOX_SHEET(여우 — 켬 기본 · T1904)가 켜졌을 때만 읽는다.",
  "deer": "deer/deer_meta.json",
+ "red_fox": "red_fox/red_fox_meta.json",
+ "tiger": "tiger/tiger_meta.json",
  "water_deer": "water_deer/water_deer_meta.json",
  "wild_boar": "wild_boar/wild_boar_meta.json"
 }

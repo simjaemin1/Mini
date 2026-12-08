@@ -1,0 +1,68 @@
+{
+ "off": {
+  "d0": 0,
+  "d": 60,
+  "pop30": 1177,
+  "pop": 1567,
+  "fd": 0,
+  "fdVD": 0,
+  "trips": 1391,
+  "tripsPerDay": 23.18,
+  "trade": {
+   "food": 27423,
+   "wood": 14808,
+   "tool": 34
+  },
+  "settledHead": {
+   "settled": 1358,
+   "days": 58
+  },
+  "doorPerDay": null,
+  "doorMs": null,
+  "stay": null
+ },
+ "on": {
+  "d0": 0,
+  "d": 60,
+  "pop30": 1175,
+  "pop": 1566,
+  "fd": 0,
+  "fdVD": 0,
+  "trips": 1383,
+  "tripsPerDay": 23.05,
+  "trade": {
+   "food": 29280,
+   "wood": 13769,
+   "tool": 49
+  },
+  "settledHead": {
+   "settled": 1372,
+   "days": 1372
+  },
+  "s": {
+   "arr": 1485,
+   "set": 1372,
+   "door": 2857,
+   "retry": 0,
+   "tickMax": 3,
+   "t983": 0
+  },
+  "doorPerDay": 47.6,
+  "doorMs": {
+   "p50": 31.411,
+   "max": 4111.126
+  },
+  "stay": {
+   "n": 1372,
+   "p10": 0.192,
+   "p50": 0.219,
+   "p90": 0.236
+  }
+ },
+ "tripRatio": 0.994,
+ "pop30": [
+  1177,
+  1175,
+  "-0.17%"
+ ]
+}
