@@ -105,7 +105,8 @@ if (PIN_EPOCH) {
   const W0 = require(path.join(ROOT, 'server', 'zone-config')).WORLD;
   const tgt = val('--start', 'day') === 'day' ? 0 : W0.dayPhaseRatio;
   const pinMs = 180000 + (+val('--warm-db', '0')) * 1000;   // 기동(존 약 20초) + 로비 + 데우기 — 놓치면 종전처럼 하루(24분)를 더 기다린다
-  W0.worldEpoch = Math.round(Date.now() + pinMs - tgt * W0.dayLengthMs);
+  const L0 = W0.dayLengthMs, at = Math.round(Date.now() + pinMs - tgt * L0);
+  W0.worldEpoch = (at % L0) - L0;   // 기점을 (−하루, 0] 에 — 종전(0)과 같은 날 수 근처(지난 하루 안 옮김)라 날 수 · 계절 셈이 종전 꼴 · 지금 phase 가 음수로 안 간다
   ENV0.E2E_WORLD_EPOCH = String(W0.worldEpoch);
   ENV0.NODE_OPTIONS = `${ENV0.NODE_OPTIONS ? ENV0.NODE_OPTIONS + ' ' : ''}-r ${path.join(__dirname, 'lib-epoch-pin.js')}`;
 }
