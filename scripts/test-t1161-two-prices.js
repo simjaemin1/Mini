@@ -14,6 +14,7 @@ if (process.env.T1074_FOOD_DEBT == null) process.env.T1074_FOOD_DEBT = '0';   //
 if (process.env.T858_NO_SHIELD == null) process.env.T858_NO_SHIELD = '0';
 // ★[T1220-K4] 행복 식(T1205 · land1051 켬 기본)이 이 판 세계(시드 7 · 120날)를 바꿔 ④-2 자명 통과 금지 문턱(성사 실행 > 10)이 6 으로 내려갔다 — 이 하네스는 두 칸 = 전 표만 잰다(행복 밖) · 끔으로 묶는다
 if (process.env.T1205_HAPPY == null) process.env.T1205_HAPPY = '0';
+if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[land1116] T1842 재봉사 수 고침 켬 기본 — 켬이면 이 판 세계의 직업 길이 달라져 자명 통과 금지 줄(표본)이 안 선다(끔 전제 · 다루는 것은 재봉사가 아님)
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

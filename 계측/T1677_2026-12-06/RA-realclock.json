@@ -1,0 +1,102 @@
+{
+ "seed": "1020",
+ "days": 45,
+ "over33": 249,
+ "over100": 11,
+ "maxMs": 184.9,
+ "maxDay": 23,
+ "eventsTop": 4,
+ "tops": {
+  "wx": 6,
+  "events": 4,
+  "econ:trade": 1
+ },
+ "topMx": {
+  "econ:trade": 157.7,
+  "events": 147.5,
+  "wx": 184.9
+ },
+ "gameTickSumMs": 226962,
+ "gameTickSumMsPerDay": 5044,
+ "childCpuSecTotal": 445.2,
+ "childCpuSecPerDay": 9.9,
+ "longest": [
+  {
+   "d": 23,
+   "ms": 184.9,
+   "top": "wx",
+   "topMs": 173.6,
+   "fx": "V._t1063DayBnd (villages.js:3785) 173.4 ms · 조각 wx"
+  },
+  {
+   "d": 1,
+   "ms": 157.7,
+   "top": "econ:trade",
+   "topMs": 151.2,
+   "fx": null
+  },
+  {
+   "d": 1,
+   "ms": 147.5,
+   "top": "events",
+   "topMs": 146.6,
+   "fx": "Z.dayShelter(_shelterBackfill) (zone.js:7401) 142.2 ms · 조각 events"
+  },
+  {
+   "d": 25,
+   "ms": 126.5,
+   "top": "wx",
+   "topMs": 122.8,
+   "fx": "V._t1063DayBnd (villages.js:3785) 122.5 ms · 조각 wx"
+  },
+  {
+   "d": 38,
+   "ms": 125.5,
+   "top": "events",
+   "topMs": 113.5,
+   "fx": "V._t1189PxRecord (villages.js:24978) 77.3 ms · 조각 events"
+  },
+  {
+   "d": 24,
+   "ms": 117.3,
+   "top": "wx",
+   "topMs": 115,
+   "fx": "V._t1063DayBnd (villages.js:3785) 114.8 ms · 조각 wx"
+  },
+  {
+   "d": 22,
+   "ms": 116.4,
+   "top": "wx",
+   "topMs": 108.5,
+   "fx": "V._t1063DayBnd (villages.js:3785) 108.3 ms · 조각 wx"
+  },
+  {
+   "d": 24,
+   "ms": 112.6,
+   "top": "events",
+   "topMs": 105,
+   "fx": "L.scanDay (events.js:735) 78.4 ms · 조각 events"
+  },
+  {
+   "d": 26,
+   "ms": 111.1,
+   "top": "wx",
+   "topMs": 104.1,
+   "fx": "V._t1063DayBnd (villages.js:3785) 103.9 ms · 조각 wx"
+  },
+  {
+   "d": 32,
+   "ms": 110.8,
+   "top": "events",
+   "topMs": 96.7,
+   "fx": "L.scanDay (events.js:735) 58.9 ms · 조각 events"
+  },
+  {
+   "d": 21,
+   "ms": 107.9,
+   "top": "wx",
+   "topMs": 95.4,
+   "fx": "V._t1063DayBnd (villages.js:3785) 95.2 ms · 조각 wx"
+  }
+ ]
+}
