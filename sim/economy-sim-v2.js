@@ -1271,7 +1271,6 @@ function tickSubsistence(v, day) {
     const have = v.storage[r] || 0;
     const take = Math.min(need, have);
     v.storage[r] = have - take;
-    if (T1822_STONE_FLOW2 && r === 'stone') v1._cons(v, 'stone', take);   // ★[T1822] 살림 몫 돌을 흐름에(끔 = 무동작)
     // 부족분은 누락 (NPC는 그 자원 없이 살아감 — 효용 손실로 모델링 가능하지만 단순화)
   }
   // ★무기·갑옷 마모 = 전사(사용자) 비례 — 인구 전체가 아님(내구 자본). 전사 1명당 0.01/일.
@@ -1366,17 +1365,6 @@ function _legRiskV2(world, a, b, dist) {   // a · b = 마을 칸({ v }) — 몸
 const EXPORT_FOODR = { food: 1, fish: 1, meat: 1, cooked_food: 1 };
 const EXPORT_CAPITAL = { tool: 1, bronze_tool: 1, iron_tool: 1, clothes: 1 };   // ★도구=자본재(돌·청동·철). 팔아치우면 생산 0.25×로 붕괴 → 1인당 1개 보유 후 잉여만. ★의복도 자본재(1인 1벌 — 팔면 동상)
 const EXPORT_WEAPONR = { weapon: 1, armor: 1 };      // ★무기·갑옷=전사 장비. 전사 수만큼 보유(팔면 전사 무장해제).
-// ★[T1822] 가격 쪽(`_priceParamsV2` 종전 식 · `computeShadowPrices` · `tickDecay` 동기 계약)과 같은 목표 — 내보낼 문턱이 돌에 한해 부른다(`T1814_STONE_FLOW=2` 에서만).
-function _t1822PriceTarget(v, r) {
-  const N = v.npcs.length || 1;
-  const util = (T1188_ORE_SPLIT&&OreGoods.isOre(r))||FishGoods.isItem(r)?(UTILITY_WEIGHT[r]??0):(UTILITY_WEIGHT[r]||0.1);
-  const subs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
-  const flowT = subsGuard(r, 'price') ? 0 : ((v._consEMA || {})[r] || 0) * 30;
-  const buffer = ORNAMENTAL[r] ? N * LUX_TARGET_PC : N * (util * 1.2);
-  const derivT = v1.derivedInputTarget ? v1.derivedInputTarget(v, r) : 0;
-  const buildT = v1.buildInputTarget ? v1.buildInputTarget(v, r) : 0;
-  return _fishTarget(v,r,Math.max(_t1725Subs(v, r, subs), buffer, flowT, derivT) + buildT);
-}
 function _exportCandidatesV2(a, N) {   // a = 마을 칸({ v }) — 몸통 줄은 종전 고리 그대로(들여쓰기까지 · 바이트 같은 줄 — test-seed-reserve ⓔ ⓕ 와 그 미끼가 글자로 잡는다)
       const FOODR = EXPORT_FOODR, CAPITAL = EXPORT_CAPITAL, WEAPONR = EXPORT_WEAPONR;
       const warN = (a.v.counts && a.v.counts.warrior) || 0;
@@ -1387,7 +1375,7 @@ function _exportCandidatesV2(a, N) {   // a = 마을 칸({ v }) — 몸통 줄�
         const stock = v1.seedReserveAvail(a.v, r);   // ★[T692] 곳간 − 시딩 비축(끔 = `a.v.storage[r] || 0` 그대로)
         const subs = (SUBSISTENCE_PER_NPC[r] || 0) * N;
         const buffer = N * 0.8 * _orePart(r);
-        const target = (T1822_STONE_FLOW2 && r === 'stone') ? _t1822PriceTarget(a.v, r) : Math.max(_t1725Subs(a.v, r, subs), buffer);   // ★[T1822] 돌은 가격 쪽과 같은 목표(× 0.8 은 아래 그대로 · 끔 = 종전 식)
+        const target = Math.max(_t1725Subs(a.v, r, subs), buffer);
         let keep, thresh;
         if (FOODR[r]) { keep = target * 1.2; thresh = target * 1.4; }       // 식량: 36일치 보유(>기근30), 42일치 초과만 수출
         else if (CAPITAL[r]) { keep = N * 1.2; thresh = N * 1.5; }          // 도구: 1.2개/명 보유, 1.5개/명 초과만 수출(덤핑 금지)
@@ -3794,14 +3782,8 @@ const _T416_ARM = (typeof process !== 'undefined' && process.env && process.env.
 //   동기 계약 그대로 한 자리 · target = max(subs×30, buffer, flowT, derivT) 공식 무변(새 수 0 — 이미 있는 흐름 EMA 를 읽을 뿐).
 //   게시판(`who === 'board'`)은 무변. T416 팔(a/b)과 겹치면 통나무 가격 쪽만 이 줄이 이긴다(b 는 이미 무가드).
 const T659_WOOD_FLOW = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T659_WOOD_FLOW : undefined; return x != null && x !== '' && x !== '0'; })();
-// ★[T1814 2026-12-07 · S3 · 계측 값 · 손잡이 아님] `T1814_STONE_FLOW=1` = 위 T659 의 그 꼴을 돌(`stone`)에 — 가격 쪽 가드만 열어 돌 값의 목표가
-//   실제 흐름(`_consEMA.stone` × 30 — 건축 유지 · 집 짓기 · 서버 짓는 크루 · 막석기 · 철검 돌)을 읽는다. 살림 몫 × 30 · 공식 · 세 자리 동기 계약 무변 · 새 수 0 ·
-//   게시판 무변 · 끔(미설정 · `0`) = 종전 비트. 내보낼 문턱(`_exportCandidatesV2`)은 이 술어를 안 부른다(그 목표는 살림 몫 그대로).
-const T1822_STONE_FLOW2 = (typeof process !== 'undefined' && process.env) ? process.env.T1814_STONE_FLOW === '2' : false;   // ★[T1822] '2' = '1' + 살림 몫 · 석공 돌을 흐름에 · 내보낼 문턱이 가격 쪽 목표(끔 · '1' = 무동작)
-const T1814_STONE_FLOW = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1814_STONE_FLOW : undefined; return x != null && x !== '' && x !== '0'; })();
 function subsGuard(r, who) {
-  if (T659_WOOD_FLOW && r === 'wood' && who === 'price') return false;
-  if (T1814_STONE_FLOW && r === 'stone' && who === 'price') return false;   // ★[T1814] 돌만 — 가격이 실제 흐름(flowT)을 본다(끔 = 무동작)   // ★[T659] 통나무만 — 가격이 실제 흐름(flowT)을 본다
+  if (T659_WOOD_FLOW && r === 'wood' && who === 'price') return false;   // ★[T659] 통나무만 — 가격이 실제 흐름(flowT)을 본다
   if (_T416_ARM === 'b') return false;
   if (_T416_ARM === 'a') return isSubsistenceFlow(r);
   return who === 'board' ? false : isSubsistenceFlow(r);   // 현행: 가격만 가드
@@ -3833,8 +3815,6 @@ module.exports = {
   T489_RUMOR_SPLIT, T468_PORTER, cargoWalkMul, rumorDaySpeed,   // ★[T489 · T496 기본 켬] 소문 분리 — 소문 시계(rumor.js)·짐 배수 · 하네스(⑲)·표가 **이 값**을 읽는다(사본 0)
   T496_CARAVAN_REST,   // ★[T496] 쉬는 짐꾼(캐러밴 = 몸 × 하루 비 · 기본 끔) — 하네스(⑲)·표가 읽는다
   isSubsistenceFlow, subsGuard,   // ★[T416] subs 가드 술어 하나 — 가격 셋·게시판 하나가 같은 문을 부른다
-  T1822_STONE_FLOW2, _t1822PriceTarget, tickSubsistence,   // ★[T1822] 계측 값 · 가격 쪽 목표(하네스가 읽는다)
-  T1814_STONE_FLOW,   // ★[T1814] 돌 흐름 계측 값(끔 · 하네스가 읽는다)
   T659_WOOD_FLOW,   // ★[T659] 통나무 흐름 닻 손잡이(기본 끔) — 하네스·자가 읽는다
   T707_MARKET, settleMarketsV2,
   t1789ArriveOne,   // ★[T1789] 몸이 바깥길 끝점에 닿은 틱의 econ 도착(서버 손잡이 `T1773_MARKET_LEAVE` 만 부른다 · 끔 = 부르는 곳 없음)   // ★[T707] 장마당 떠날 때 정산 — 손잡이(기본 끔) · 정산 문(서버 하루 마감이 econ 조각 첫 자리에서 부른다 · 하네스가 같은 문을 부른다)

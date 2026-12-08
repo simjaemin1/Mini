@@ -2385,8 +2385,6 @@ function stoneRealPer(kind) {   // 한 개당 재료(econ 재화만) — kind: '
   const raw = kind === 'tool' ? S.perTool() : kind === 'stoneSword' ? S.perStoneSword() : kind === 'crude' ? S.perCrudeTool() : null;
   return raw ? _econOnly(raw) : null;
 }
-// ★[T1822 2026-12-07 · S3 · 계측 값 · 손잡이 아님] `T1814_STONE_FLOW=2`(v2 의 T1814 값과 같은 env · '1' · 끔 = 무동작) — 석공 석기 · 마제석검 돌을 `_cons` 흐름에 찍는다(레시피 무변).
-const T1822_MASON_FLOW = (typeof process !== 'undefined' && process.env) ? process.env.T1814_STONE_FLOW === '2' : false;
 function stoneRealOn() { return T419_STONE_REAL && !!_stoneUses(); }
 // 계획도 같은 한 작업일의 실제 투입량을 읽는다. 옛 0.2 재료 문턱은 OFF에만 남긴다.
 function stoneWorkStock(v) {
@@ -6443,7 +6441,6 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       const amt = jdef.base * skillMul;
       // ★[T419] 켬이면 돌 단가를 `stone-uses.js` 표에서 유도한다 — 한 자루당 돌 qty 개 × 오늘 만든 자루 수. 끔 = 종전 식(비트 동일).
       const _t419 = stoneRealOn();
-      const _t1822 = _t419 || T1822_MASON_FLOW;   // ★[T1822 · 계측 값] `T1814_STONE_FLOW=2` 면 석공이 쓴 돌을 흐름(`_cons`)에만 찍는다(레시피 · 단가는 종전 그대로 · 끔 = `_t419` 그대로)
       const _stCost = _t419 ? (stoneRealPer('tool').stone || 0) * (amt * _toolTaper) : 0.2 * _toolTaper;
       const _swCost = _t419 ? (stoneRealPer('stoneSword').stone || 0) * (amt * WEAPON_LABOR_MULT) : 0.5;   // ★[T419] 마제석검 한 번 가는 데 드는 돌(끔 = 0.5 · 게이트도 같은 수)
       const _qSkill = 1 - WEAP_Q_SKILL_SPAN + WEAP_Q_SKILL_SPAN * (skillLvl / 10);   // 스킬 기여(0.4~1.0)
@@ -6466,7 +6463,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       const wAmt = amt * WEAPON_LABOR_MULT;   // ★무기 노동 3배 → 산출 1/3
       if (_needStoneSword) {
         // (0) 마제석검 우선 — 전사 근접무장 결손(무산지 마을 주력 무기).
-        v.storage.stone -= _swCost; if (_t1822) _cons(v, 'stone', _swCost);   // ★마제석검(간돌 검) — 청동 자격 없는 마을의 주력 자급 무기(저품질, 전사용)
+        v.storage.stone -= _swCost; if (_t419) _cons(v, 'stone', _swCost);   // ★마제석검(간돌 검) — 청동 자격 없는 마을의 주력 자급 무기(저품질, 전사용)
         v._stoneWeaponMade = (v._stoneWeaponMade || 0) + wAmt;
         v._swordMadeToday = (v._swordMadeToday || 0) + wAmt;   // ★근접검 비중 EMA 입력(검 제작)
         const wq = WEAP_Q_STONE * _qSkill;   // 마제석검 품질 = 석재등급(0.5) × 스킬
@@ -6475,7 +6472,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       } else if (_toolTaper > 0 && (v.storage.stone || 0) >= _stCost) {
         // (a) 석기 도구 — 커버리지 부족분(e2 taper). _toolTaper>0이고 돌 있으면 제작.
         const tAmt = amt * _toolTaper;
-        v.storage.stone -= _stCost; if (_t1822) _cons(v, 'stone', _stCost); v._stoneToolMade = (v._stoneToolMade || 0) + tAmt;
+        v.storage.stone -= _stCost; if (_t419) _cons(v, 'stone', _stCost); v._stoneToolMade = (v._stoneToolMade || 0) + tAmt;
         // ★S3 도구 품질 = 막석기(TOOL_Q_BASE) + 숙련폭(TOOL_Q_SPAN×skill/10) → 막석기 1.25× ~ 명장석기 1.55×.
         const tq = TOOL_Q_BASE + TOOL_Q_SPAN * (skillLvl / 10);
         v._toolQnum = (v._toolQnum || 0) + tq * tAmt; v._toolQden = (v._toolQden || 0) + tAmt;
@@ -6491,7 +6488,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
         const _spare = 1 - _toolTaper;
         if (_spare > 0.02 && (_armoryShort || _needStoneSword) && (v.storage.stone || 0) >= _swCost * _spare) {
           const sAmt = wAmt * _spare;
-          v.storage.stone -= _swCost * _spare; if (_t1822) _cons(v, 'stone', _swCost * _spare);
+          v.storage.stone -= _swCost * _spare; if (_t419) _cons(v, 'stone', _swCost * _spare);
           v._stoneWeaponMade = (v._stoneWeaponMade || 0) + sAmt;
           v._swordMadeToday = (v._swordMadeToday || 0) + sAmt;
           const wq2 = WEAP_Q_STONE * _qSkill;
@@ -6501,7 +6498,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
         workNPC(npc);
       } else if (_armoryShort) {
         // (a2) 도구 포화 → 마제석검으로 마을 병기고 축적(무산지 마을 주력 무기 재고). 청동 자격 마을은 대장장이 청동검이 담당(여기 미해당).
-        v.storage.stone -= _swCost; if (_t1822) _cons(v, 'stone', _swCost);
+        v.storage.stone -= _swCost; if (_t419) _cons(v, 'stone', _swCost);
         v._stoneWeaponMade = (v._stoneWeaponMade || 0) + wAmt;
         v._swordMadeToday = (v._swordMadeToday || 0) + wAmt;
         const wq = WEAP_Q_STONE * _qSkill;
@@ -10151,7 +10148,6 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   createVillage,
   createNPC,
   tickVillage,
-  T1822_MASON_FLOW,   // ★[T1822] 계측 값(하네스가 읽는다)
   _cons,   // ★flow-EMA 소비 계측(v2 옹기 진흙 등 v2 소재 소비처용)
   T692_SEED_RESERVE, seedReserveHeld, seedReserveAvail,   // ★[T692] 시딩 가산 몫 비축(기본 끔) — v2 수출 두 문 · 하네스 · 계측기가 같은 함수를 부른다
   adjustGuildTax,
