@@ -1,0 +1,58 @@
+{
+ "OFF": {
+  "files": 3,
+  "d0": 1131,
+  "d1": 1191,
+  "pop0": 7497,
+  "pop1": 7739,
+  "fd": 0,
+  "em": 476,
+  "dead": 479,
+  "arr": 1660,
+  "aband": 65,
+  "amt": 143626,
+  "daySmed": 35.31,
+  "daySmax": 77.6,
+  "gv1": 36,
+  "rr": {
+   "reroute": 0,
+   "rerouteFail": 0,
+   "siteClose": 0,
+   "siteProt": 0,
+   "granClose": 0,
+   "keep": 0,
+   "drop": 0,
+   "touch": 0,
+   "applied": 0,
+   "judgeCpu": 0
+  }
+ },
+ "ON": {
+  "files": 3,
+  "d0": 1131,
+  "d1": 1191,
+  "pop0": 7497,
+  "pop1": 7701,
+  "fd": 0,
+  "em": 443,
+  "dead": 449,
+  "arr": 1803,
+  "aband": 66,
+  "amt": 157150,
+  "daySmed": 37.55,
+  "daySmax": 75.98,
+  "gv1": 40,
+  "rr": {
+   "reroute": 3,
+   "rerouteFail": 0,
+   "siteClose": 0,
+   "siteProt": 4,
+   "granClose": 0,
+   "keep": 1590,
+   "drop": 2,
+   "touch": 94052,
+   "applied": 14,
+   "judgeCpu": 67.8
+  }
+ }
+}
