@@ -36,6 +36,7 @@ const flowAt = (d, C) => C * (0.9 + 0.5 * Math.sin(2 * Math.PI * d / 365));
 // ── 아이 판 ─────────────────────────────────────────────────────────────────────
 if (ARM) {
   for (const k of KNOBS) delete process.env[k];
+  process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(미설정 = seen) — 아이 팔의 바탕은 끔(되돌림 글자 '0') · 켜는 팔만 아래에서 갈음
   if (ARM === 'on') { process.env.T1297_BIRTH_FOOD = '1'; process.env.T1619_BIRTH_AHEAD = '1'; }
   else if (ARM === 'off') process.env.T1297_BIRTH_FOOD = '1';
   else if (ARM === 'nobirth') process.env.T1619_BIRTH_AHEAD = '1';
