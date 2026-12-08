@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @bait 2
-// === scripts/test-t1631-beasts.js — 호랑이(`tiger`) · 여우(`red_fox`) VARCO 그림판 (T1631 · ★재민 12-04 "사슴 좋아. 계속 만들어도 될듯" · 손잡이 `T1631_TIGER_SHEET` · `T1631_FOX_SHEET` — '1' 만 켬) ===
+// === scripts/test-t1631-beasts.js — 호랑이(`tiger`) · 여우(`red_fox`) VARCO 그림판 (T1631 · ★재민 12-04 "사슴 좋아. 계속 만들어도 될듯" · 손잡이 `T1631_TIGER_SHEET`(T1910) · `T1631_FOX_SHEET`(T1904) — 둘 다 켬 기본 · `'0'` 만 끔) ===
 //
 // ★왜: test-t1424-deer 와 같은 자를 종마다 댄다 — 굽기(블렌더)는 안 돌린다 · 굽기가 남긴 산물과 클라 정본 함수(잘라 와서 vm)를 잰다.
 //  ① 그림판 규격 — 종마다 시트 여섯(서기 4 · 걷기 8 · 뛰기 8 · 풀 뜯기 4 · 쓰러짐 6 · 누움 1) · PNG 크기 = 프레임 × 판 수 · 행 여덟 · 칸마다 그림 · 같은 화소 webp 쌍
@@ -9,7 +9,7 @@
 //  ③ 목록 — `index.json` 에 tiger · red_fox 줄(제 폴더) · 이웃(사슴 · 고라니 · 멧돼지) 줄 그대로
 //  ④ ★끔 — 손잡이가 없으면(사슴 손잡이는 켬 기본이어도) 호랑이 · 여우 그리기가 T1631 전(main 66bf… 길과 같은 갈래)과 호출 · 속성 차례까지 같다(sha1) · 요청 0
 //  ⑤ 켬 — 종마다 시트를 읽는다(방향 여덟 = 행 0 ~ 7) · 한 종 손잡이는 그 종만
-//  ⑥ 서버 손잡이 글자(종마다 읽는 자리 하나 · '1' 만 켬) · 그림 문(`gimg-map` — webp 쌍 · 해시 주소)
+//  ⑥ 서버 손잡이 글자(종마다 읽는 자리 하나 · 두 종 다 '0' 만 끔(여우 T1904 · 호랑이 T1910)) · 그림 문(`gimg-map` — webp 쌍 · 해시 주소)
 // 실행: node scripts/test-t1631-beasts.js   (몇 초 · 서버 안 띄움)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] 서버 파일(gimg-map)을 부르므로 central 없이 — 닿지 않는 주소
@@ -26,8 +26,8 @@ const say = (m) => console.log(m);
 // ── 종 표 — 모델 단위 두 수는 굽기 전에 `*_rig.glb` 에서 잰 것(앞 축 = 코 끝 → 꼬리 끝 · 어깨 = 앞다리 위 등 꼭대기 · 보고/T1631 §크기) ──
 //   어깨 가운데는 `설계/고증_짐승.md` 추신 T1631(호랑이 약 100 cm · 여우 0.35 m)
 const SP = {
-  tiger: { knob: 'tigerSheet', env: 'T1631_TIGER_SHEET', front: 0.9987, shoulder: 0.5824, mid: 1.00, hp: 130 },
-  red_fox: { knob: 'foxSheet', env: 'T1631_FOX_SHEET', front: 0.9967, shoulder: 0.5328, mid: 0.35, hp: 18 },
+  tiger: { knob: 'tigerSheet', env: 'T1631_TIGER_SHEET', on: true, front: 0.9987, shoulder: 0.5824, mid: 1.00, hp: 130 },
+  red_fox: { knob: 'foxSheet', env: 'T1631_FOX_SHEET', on: true, front: 0.9967, shoulder: 0.5328, mid: 0.35, hp: 18 },
 };
 const SHEETS = { body_idle: ['idle', 4], body_walk: ['walk', 8], body_run: ['run', 8], body_eat: ['eat', 4], body_die: ['die', 6], body_lie: ['lie', 1] };
 const OLD_SHA = { tiger: null, red_fox: null };   // 아래 ④ — T1631 전 클라(git 의 손잡이 없는 modelSpriteOn 줄)로 그린 차례를 같은 판에서 셈한다
@@ -192,7 +192,8 @@ const redIds = (R) => R.filter((r) => !r.ok).map((r) => r.id).sort();
     const Z = rd('server/zone.js');
     for (const [key, S] of Object.entries(SP)) {
       const reads = Z.split('process.env.' + S.env).length - 1;
-      ok(reads === 1 && Z.includes(`...(process.env.${S.env} === '1' ? { ${S.knob}: true } : {})`), `⑥ ${key} — 읽는 자리 하나 · '1' 만 켬(끔 기본) · 끄면 칸이 없다(welcome 바이트 동일)`, `${reads}곳`);
+      const want = S.on ? `...(process.env.${S.env} === '0' ? {} : { ${S.knob}: true })` : `...(process.env.${S.env} === '1' ? { ${S.knob}: true } : {})`;   // [T1904 · T1910] 여우 · 호랑이 켬 기본(`'0'` 만 끔)
+      ok(reads === 1 && Z.includes(want), `⑥ ${key} — 읽는 자리 하나 · ${S.on ? "'0' 만 끔(켬 기본 · T1904)" : "'1' 만 켬(끔 기본)"} · 끄면 칸이 없다(welcome 바이트 동일)`, `${reads}곳`);
     }
     ok(/function modelSpriteOn\(type\) \{ return !!\([^\n]*\(uiCfg\.tigerSheet && type === 'tiger'\) \|\| \(uiCfg\.foxSheet && type === 'red_fox'\)\); \}/.test(S40), '⑥ 클라 — 두 손잡이는 `modelSpriteOn` 한 곳(산 몸 · 그림자 · 주검이 다 그 문을 지난다)');
     const G = require(path.join(ROOT, 'server', 'gimg-map.js')), map = G.build().map;

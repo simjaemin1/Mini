@@ -2,11 +2,19 @@
 const Graph = require('./war-snapshot');
 const PathCore = require('../sim/path-core');
 const BC = require('./body-cols');
+const SS = require('./stand-skip');
 const Home = require('./home-population'), Granary = require('./granary-lots'), Lots = require('./lots');
 const MEMORY = ['_warTickAt', '_bxTickAt', '_warRects', '_warRectCells', '_warRectAt', '_warTerrMemo', '_warTreeMemo', '_warWaterMemo', '_t1330Path', '_t1381G', '_t1349', '_t1338WalkLive', '_warNoCollide', '_warStat', '_warThreatOn', '_t1094St', 'bodyExits'];
 function records(root) { return root.records.concat(root.t1544 ? root.t1544.bodies : []); }
 const BODY_LOCAL = new Set(['ws', '_t1145S']);
 const PID_KEYS = new Set(['pid', 'agent', '_warPid', 'ownerPid']);
+// ★[T1908 · T1608 글자 그대로 — GPT 2 가지 `batch/resume-nocap-1204` 61645a283] 정확 저장으로 되살린 몸에 첫 거름 칸(`stand-skip` T1322) —
+//   종전엔 존 `spawnNpc` 만 칸을 줘서, 원자 모드(도적 단 · 전쟁)에서 다시 뜬 마을 몸은 칸 없이 서 있는 몸도 틱마다 걸음 문을 다 탔다(하루 걸음 문 60배 · T1902).
+function ensureBodySlot(p) {
+  if (!SS.ON) return;
+  const s = SS.slot(p.pid);
+  if (s < 0 || SS.own[s] !== p) SS.install(p);
+}
 function index(state) {
   const external = new Map(), objects = new Map(), tokens = new Map(), people = [];
   const add = (o, k) => { if (o && typeof o === 'object') { external.set(o, k); objects.set(k, o); } };
@@ -142,7 +150,7 @@ function prepareBodies(snapshot, state) {
   }
   for (const slots of byVillage.values()) for (let i = 0; i < slots.length; i++) if (slots[i] === undefined) Graph.fail('non-contiguous saved body slots');
   for (const [v, slots] of byVillage) v.npcPids = slots;
-  for (const [p, npc] of bodies) { playerMap.set(p.pid, p); BC.w(p, p.x, p.y); if (npc) state.deps.npcs.add(p.pid); else state.deps.npcs.delete(p.pid); }
+  for (const [p, npc] of bodies) { playerMap.set(p.pid, p); ensureBodySlot(p); BC.w(p, p.x, p.y); if (npc) state.deps.npcs.add(p.pid); else state.deps.npcs.delete(p.pid); }   // ★[T1908] 부팅 몸 칸 — 뒤 `restore` 기록 고리(T1608 자리)도 같은 몸이면 그대로 둔다(같은 칸 · 두 번 불러도 같음)
   if (Number.isFinite(root.nextPid)) state.deps.t1372Pid.set(root.nextPid);
   return bodies.length;
 }
@@ -210,6 +218,7 @@ function restore(snapshot, state, bindings, now) {
     for (const k of Object.keys(p)) if (!BODY_LOCAL.has(k)) delete p[k];
     for (const k of Object.keys(data)) p[k] = data[k];
     BC.w(p, data.x, data.y);
+    ensureBodySlot(p);
     if (npc) state.deps.npcs.add(p.pid); else state.deps.npcs.delete(p.pid);
     Home.bindWarBody(p, resident); Granary.restoreBodySnapshot(p, bag); Lots.restoreNpcSnapshot(p, lots);
   }
