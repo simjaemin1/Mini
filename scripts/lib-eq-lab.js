@@ -51,6 +51,7 @@ const FN_SLOTS = {
   'forageTakeFn': (world) => require(path.join(ROOT, 'server', 'trees')).attachToWorld(world),   // 나무 층(T135) — `attachToWorld` 가 `forageRealItems` · `forageTakeFn` 을 단다
   'priceFn': (world) => require(path.join(ROOT, 'sim', 'economy-sim-v2')).attachWorldFnsV2(world, 'price'),          // v2 값표(`createWorldV2` 그 줄)
   'netExportFn': (world) => require(path.join(ROOT, 'sim', 'economy-sim-v2')).attachWorldFnsV2(world, 'netExport'), // v2 순수출가(같은 문 · 되살린 세계를 닫는다)
+  't1650PriceFn': (world) => { const f = require(path.join(ROOT, 'sim', 'economy-sim-v2')).attachWorldFnsV2({}).t1650PriceFn; if (f) world.t1650PriceFn = f; },   // ★[T1744] 나무 값 곡선(T1650 켬만) — `attachWorldFnsV2` 인자 없는 문이 다는 그 함수만 옮겨 단다
 };
 function stripFns(root) {   // 세계 그래프의 함수 칸을 떼어 낸다 → [[객체, 열쇠, 함수, 경로]] (되돌리기용)
   const out = [], seen = new Set(), stk = [[root, '']];

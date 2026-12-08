@@ -51,6 +51,7 @@ const ROT = 0.002;
 // ── 아이 판 ─────────────────────────────────────────────────────────────────────
 if (ARM) {
   for (const k of KNOBS) delete process.env[k];
+  process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(미설정 = seen) — 아이 팔의 바탕은 끔(되돌림 글자 '0') · 켜는 팔만 아래에서 갈음
   if (ARM === 'ahead' || ARM === 'harv' || ARM === 'seen') process.env.T1419_FOOD_NEED = ARM;
   else if (ARM.startsWith('k:')) process.env.T1419_FOOD_NEED = ARM.slice(2);
   else if (ARM === 'aheadFarm') { process.env.T1419_FOOD_NEED = 'ahead'; process.env.T1243_FARM_ON = '1'; }
