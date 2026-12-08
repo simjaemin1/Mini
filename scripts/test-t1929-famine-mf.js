@@ -2,7 +2,7 @@
 // @regress
 // @bait 2
 'use strict';
-// === scripts/test-t1929-famine-mf.js — T1929 기근 블록이 다 찬 어장으로 사람을 보내지 않게(끔 기본 `T1929_FAMINE_MF`) ===
+// === scripts/test-t1929-famine-mf.js — T1929 기근 블록이 다 찬 어장으로 사람을 보내지 않게(켬 기본 `T1929_FAMINE_MF` · 되돌림 `=0` · T1935) ===
 //   기근 마을(곳간 0 · 자리 열림) · 땅 무게는 어부(물 1.49 × 1.2 = 1.79)가 농부(비옥 1.11 × 1.5 = 1.67)를 이김 · 도구 넉넉(석공 문 안 탐).
 //   ① 끔 — 어장이 다 찬(`fishSustain` 아주 작음) 마을에서도 새 사람은 어부(종전 바이트 = 땅 무게만).
 //   ② 켬 — 같은 마을에서 새 사람은 농부(어부 무게 × 한 사람 더 몫 `_t1624MF` = 0).
@@ -18,7 +18,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const BAITS = {
   nomf: { file: 'sim/economy-sim.js', from: "o[1] *= _t1624MF(v, o[0], counts[o[0]] || 0);", to: "o[1] *= 1;" },
-  offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1929_FAMINE_MF === '1');", to: "true);" },
+  offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1929_FAMINE_MF !== '0');", to: "true);" },
 };
 if (process.argv.includes('--worker')) {
   const bait = process.env.T1929_BAIT;
@@ -67,17 +67,17 @@ const A = {
   onMarg: (on) => { assert.strictEqual(on.half, 'farmer', '한 사람 더 몫 0.5 → 농부'); assert.strictEqual(on.ten, 'fisher', '한 사람 더 몫 1 → 어부'); },
 };
 console.log('=== test-t1929-famine-mf ===');
-const R0 = run(null), R1 = run('1'), Rz = run('0');
+const R0 = run('0'), R1 = run('1'), Ru = run(null);   // ★[T1935] 켬 기본 — `=0` 이 끔 · 미설정 = 켬
 console.log('  끔', JSON.stringify(R0.o), '\n  켬', JSON.stringify(R1.o));
-check('① 끔 — 다 찬 어장에서도 기근 블록은 어부(종전 · 땅 무게만)', () => A.off(R0.o));
-check('① 끔 `=0` 도 같은 답(미설정과 같음)', () => assert.deepStrictEqual(Rz.o, R0.o));
+check('① 끔(`=0`) — 다 찬 어장에서도 기근 블록은 어부(종전 · 땅 무게만)', () => A.off(R0.o));
+check('① 미설정 = 켬(기본 · `=1` 과 같은 답)', () => assert.deepStrictEqual(Ru.o, R1.o));
 check('② 켬 — 다 찬 어장이면 새 사람은 농부', () => A.onFull(R1.o));
 check('③ 켬 — 상한 없는 어장은 끔과 같은 답(어부)', () => A.onOpen(R1.o, R0.o));
 check('④ 켬 — 한 사람 더 몫 0.5 이면 농부 · 1 이면 어부(문턱 아님)', () => A.onMarg(R1.o));
 check('[자명 통과 금지] 판 마을이 기근 블록 안이다(곳간 0 · 사람 8 · 어부 셋)', () => { assert.strictEqual(R0.o.N, 8); assert.strictEqual(R0.o.nf, 3); });
 const EXPECT = { nomf: 'onFull', offdiff: 'off' };
 function baitRed(b) {
-  const r1 = run('1', b), r0 = run(null, b);
+  const r1 = run('1', b), r0 = run('0', b);
   assert(r1.stderr.includes('T1929_BAIT_SITES=1') && r0.stderr.includes('T1929_BAIT_SITES=1'), '미끼가 제품 한 곳을 바꿨다');
   let red = false; try { A[EXPECT[b]](b === 'offdiff' ? r0.o : r1.o, r0.o); } catch (e) { red = true; }
   assert(red, '그 단언이 빨강이어야 한다: ' + EXPECT[b]);
