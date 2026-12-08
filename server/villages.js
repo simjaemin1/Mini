@@ -1905,6 +1905,10 @@ function _t747Restore() {
     for (const pid of vil.npcPids) { const p = P.get(pid); if (p && p.inventory && p.inventory.ore_chunk > 0) held += p.inventory.ore_chunk; }
     vil._t724HeldKg = held;
   }
+  if (T1704_CLEAR_ONCE) for (const vil of state.villages) for (const pid of vil.npcPids || []) {
+    const npc = state.deps.players.get(pid), t = npc && npc._lifeTask;
+    if (t && t.k === 'clear' && vil._farmSet.has(t.cx + ',' + t.cy)) _t1704DropClear(vil, npc);
+  }
   _t747Stat.restored = R;
   console.log(`[${state.zoneId}] 🏘️ [T747] 몸 칸 되돌림 — 마을 ${R.villages} · 몸 ${R.bodies} · 손 든 몸 ${R.hands} · 진행 작업 이음 ${R.task} · 풂 ${R.taskDrop} · 직업 다시 맞춤 ${R.jobMiss} · 남은 손 ${R.extraHands}`);
   return R;
@@ -1935,7 +1939,7 @@ function _t740Restore() {
   }
   //   클라 영토 페이로드의 반경도 같은 값으로(페이로드는 이 줄 앞에서 행으로 다시 잰 반경을 실었다)
   for (const e of (state.clientPayload || [])) { const v = state.byDbId && state.byDbId.get(e.id); if (v && v._maxRPx != null) e.r = v._maxRPx; }
-  for (const vil of state.villages) { _t1608Recount(vil); _t1628RecountCells(vil); }
+  for (const vil of state.villages) { if (T1704_CLEAR_ONCE) _t1704RestoreClear(vil); _t1608Recount(vil); _t1628RecountCells(vil); }
   _t740Stat.restored = R;
   console.log(`[${state.zoneId}] 🏘️ [T740] 메모리 전용 마을 칸 되돌림 — 마을 ${R.villages} · 작물 ${R.crop} · 장 ${R.mkt} · 집터 ${R.site} · 의뢰 집터 ${R.psite}`);
   return R;
@@ -15487,6 +15491,8 @@ function banditHost() {
 //   구DB(terr 행 없음)=생활층 휴면. 재부팅: 진행 중 터는 housesite 행으로 복원(단계는 1부터 —
 //   village_buildings 갱신 API 부재 관용). 좌표·야간 귀가·늑대 도주는 기존 계약 유지.
 // =============================================================================
+// [T1704] Default OFF: retire clearing work as soon as its cell is farmland.
+const T1704_CLEAR_ONCE = process.env.T1704_CLEAR_ONCE === '1';
 const LIFE_ON = process.env.VILLAGE_LIFE !== '0';
 // ★★[T198 2026-09-12] **죽은 다리 둘을 손잡이 뒤에 살린다.**
 //   econ 은 `_paddyShare`(논 프리미엄 `economy-sim.js:2203`)와 `_clearedFrac`(개간 완료율 `:2244` 산출 ·
@@ -16885,6 +16891,41 @@ function lifeDebug() {   // ★[직접 서버 디버깅 — 사용자 요청] zo
               dormant: out.filter(v => !v.terr).length, noFarmer: out.filter(v => !(v.jobs && v.jobs.farmer)).length,
               ...(T707_ON ? { t707: Object.assign({}, _t707Stat) } : {}), ...(T772_ON ? { t772: Object.assign({}, _t772Stat) } : {}), ...(T1144_VERIFY ? { t1144: Object.assign({}, _t1144Stat) } : {}) },   // ★[T1154] verify 판만 — 사건 셋 셈(증인 `t1144-witness`)   // ★[T707] 켬만 — 장 · 명부 · 몸 없는 장 · 정산 누계
     villages: out };
+}
+// A daily ledger completion can beat a body still walking to the same cell.
+function _t1704DropClear(vil, npc) {
+  const t = npc._lifeTask;
+  if (!t || t.k !== 'clear') return;
+  _t1323Touch(npc);   // Wake deferred movement state before changing its task/target.
+  _lifeDropTask(vil, npc);
+  npc._workT = null;
+  if (npc.targetX === t.px && npc.targetY === t.py) {
+    npc.targetX = npc.x; npc.targetY = npc.y; npc.gatherTarget = null;
+  }
+}
+function _t1704RetireCell(vil, cx, cy, actor) {
+  for (const pid of vil.npcPids || []) {
+    const npc = state.deps.players.get(pid), t = npc && npc._lifeTask;
+    if (npc !== actor && t && t.k === 'clear' && t.cx === cx && t.cy === cy) _t1704DropClear(vil, npc);
+  }
+}
+// Restore may contain old duplicate rows and a task already completed by the ledger.
+// Keep existing Set order/identity; SQLite's earliest farm row owns the cell type.
+function _t1704RestoreClear(vil) {
+  const farms = vil._farmSet, dry = new Set();
+  if (!(farms instanceof Set) || !(vil._drySet instanceof Set)) return;
+  state.db.eachVillageCell(vil.dbId, 'farm', (cx, cy, type) => {
+    const k = cx + ',' + cy; if (farms.has(k) && type === 'dryfield') dry.add(k);
+  });
+  let changed = false;
+  for (const k of vil._drySet) if (!dry.has(k)) { vil._drySet.delete(k); changed = true; }
+  for (const k of dry) if (!vil._drySet.has(k)) { vil._drySet.add(k); changed = true; }
+  if (vil._farmN !== farms.size - dry.size) changed = true;
+  if (changed) { vil._farmN = farms.size - dry.size; vil._farmArr = null; _t1628RecountCells(vil); _fieldBridge(vil); t1399Bump(vil); }
+  for (const pid of vil.npcPids || []) {
+    const npc = state.deps.players.get(pid), t = npc && npc._lifeTask;
+    if (t && t.k === 'clear' && farms.has(t.cx + ',' + t.cy)) _t1704DropClear(vil, npc);
+  }
 }
 function _lifeDropTask(vil, npc) {   // 진행 중 작업 즉시 반납(요양 진입·반일 퇴근·야간 — 크루 카운터·클레임 정리. 일일 자가치유의 즉시판)
   const t = npc._lifeTask; if (!t) return null;
@@ -19426,7 +19467,11 @@ function _t1560Vals(vil, now, day) {   // 같은 틱(같은 `now`)의 마을 답
   return { vF, vC, call, F };
 }
 function _t1560Clear(vil, now, day) { _t1560Stat.q++; const v = _t1560Vals(vil, now, day); const c = v.vC > v.vF; if (c) _t1560Stat.clear++; else _t1560Stat.field++; return c; }
-function _lifeLiveFarmTile(vil, cx, cy, type) {   // 개간 완료 실체화: 영속 행 + 라이브 시각 타일(farmTilesInRect 규약 동형)
+function _lifeLiveFarmTile(vil, cx, cy, type, actor) {
+  if (T1704_CLEAR_ONCE && (vil._farmSet.has(cx + ',' + cy) || state.db.getVillageFarmCell(vil.dbId, cx, cy))) {
+    _t1704RetireCell(vil, cx, cy, actor);
+    return;
+  }   // 개간 완료 실체화: 영속 행 + 라이브 시각 타일(farmTilesInRect 규약 동형)
   vil._mCl = (vil._mCl || 0) + 1;   // ★[LIFE_* 튜닝 계측] 오늘 개간된 셀 수(실걸음·LOD 배치 공통 싱크)
   const rowid = state.db.insertVillageBuilding({ village_id: vil.dbId, type, cx, cy, floors: 0, data: null });
   vil._farmSet.add(cx + ',' + cy); t1399Bump(vil); vil._potSet.delete(cx + ',' + cy); vil._frontier = null; vil._farmArr = null;
@@ -19438,6 +19483,7 @@ function _lifeLiveFarmTile(vil, cx, cy, type) {   // 개간 완료 실체화: �
   //   회계가 아니다: 생활 층은 `storage` 를 여전히 안 만진다(`villages.js:4617` 규약 그대로).
   //   ★[T198] "계열"이라 적어 둔 두 칸(`_clearedFrac`·`_paddyShare`)도 **이 한 줄이** 심는다(손잡이 뒤).
   _fieldBridge(vil);
+  if (T1704_CLEAR_ONCE) _t1704RetireCell(vil, cx, cy, actor);
   const bo = { id: `vb${rowid}`, dbId: null, sim: true, type: 'farmland', ownerId: `npc_simvil_${vil.dbId}`, ownerName: `${vil.name} 경작지`, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2, data: { sim: 1, dry: type === 'dryfield' ? 1 : 0 }, floor: 0, villageId: vil.dbId };
   try { if (state.deps.chunkManager) state.deps.chunkManager.insertBuilding(bo); state.deps.broadcast({ type: 'buildings_spawn', buildings: [bo] }); } catch (e) {}
 }
@@ -24036,6 +24082,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
   }
   const vil = state.byDbId && state.byDbId.get(npc.simVillageId);
   if (!vil || !vil._terrSet || !vil._terrSet.size) return false;
+  if (T1704_CLEAR_ONCE && npc._lifeTask && npc._lifeTask.k === 'clear' && vil._farmSet.has(npc._lifeTask.cx + ',' + npc._lifeTask.cy)) _t1704DropClear(vil, npc);
   _lifeVL();
   // ★[곳간②] 곳간행(운반·저장·인출)은 스케줄보다 우선 — 짐을 든 채 딴 데로 가지 않는다.
   //   단 밤(취침 구간)엔 중단하고 귀가시킨다(랩: 황혼 이후 저장은 바로 귀가 — 밤 헛걸음 제거).
@@ -24118,7 +24165,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     npc.behavior = 'wander'; npc.targetX = t.px; npc.targetY = t.py;
     const dayMs = state.dayMs || 600000;
     if (t.k === 'clear' && t.prog >= (_t1221On() ? _t1221ClearS(vil, t.cx + ',' + t.cy) * dayMs / 1440 : dayMs / LIFE_CLEAR_PDAY)) {   // ★[T1221 ⓪] 켬 = 칸 개간 시간(실초 = 게임분)
-      _lifeLiveFarmTile(vil, t.cx, t.cy, t.f === '밭' ? 'dryfield' : 'farmland');
+      _lifeLiveFarmTile(vil, t.cx, t.cy, t.f === '밭' ? 'dryfield' : 'farmland', npc);
       if (_t1243On()) { const _m = _t1221ClearS(vil, t.cx + ',' + t.cy); _t1243CStat.bodyCells++; _t1243CStat.bodyMin += _m; if (_t1243ClearedM2(vil, t.cx + ',' + t.cy) > 0) _t1243CStat.deducted++; }   // ★[T1243 추신 5] 계측
       if (npc.simJob === 'farmer') _t1212Note(npc, _t1221On() ? _t1221ClearS(vil, t.cx + ',' + t.cy) : 1);   // ★[T1212 ②] 몸이 한 개간 칸(그날 몫 · ★T1221 켬 = 초)
       vil._claim.delete(t.cx + ',' + t.cy); vil._clearCrew = Math.max(0, vil._clearCrew - 1); t1399Bump(vil); npc._lifeTask = null;

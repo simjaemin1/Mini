@@ -1,9 +1,10 @@
 # Generate an INACTIVE patch; never write products while frozen boards run.
 from pathlib import Path
-import difflib
+import difflib,subprocess
 root=Path(__file__).resolve().parents[2]
 changes={}
-def load(n):changes[n]=[(root/n).read_text(),(root/n).read_text()]
+def load(n):
+ source=subprocess.check_output(['git','show','aa329657bbbb023e537d87c9cde3fdc81d5942dd:'+n],cwd=root,text=True);changes[n]=[source,source]
 def replace(n,a,b):
  old,new=changes[n];assert new.count(a)==1,(n,a,new.count(a));changes[n]=[old,new.replace(a,b)]
 v='server/villages.js';d='server/zone-local-db.js';load(v);load(d)
@@ -12,6 +13,7 @@ replace(v,'function _lifeDropTask(vil, npc) {', '''// A daily ledger completion 
 function _t1704DropClear(vil, npc) {
   const t = npc._lifeTask;
   if (!t || t.k !== 'clear') return;
+  _t1323Touch(npc);   // Wake deferred movement state before changing its task/target.
   _lifeDropTask(vil, npc);
   npc._workT = null;
   if (npc.targetX === t.px && npc.targetY === t.py) {
@@ -27,18 +29,16 @@ function _t1704RetireCell(vil, cx, cy, actor) {
 // Restore may contain old duplicate rows and a task already completed by the ledger.
 // Keep existing Set order/identity; SQLite's earliest farm row owns the cell type.
 function _t1704RestoreClear(vil) {
-  const farms = new Set(), dry = new Set();
+  const farms = vil._farmSet, dry = new Set();
+  if (!(farms instanceof Set) || !(vil._drySet instanceof Set)) return;
   state.db.eachVillageCell(vil.dbId, 'farm', (cx, cy, type) => {
-    const k = cx + ',' + cy; farms.add(k); if (type === 'dryfield') dry.add(k);
+    const k = cx + ',' + cy; if (farms.has(k) && type === 'dryfield') dry.add(k);
   });
   let changed = false;
-  for (const [set, want] of [[vil._farmSet, farms], [vil._drySet, dry]]) {
-    if (!(set instanceof Set)) continue;
-    for (const k of set) if (!want.has(k)) { set.delete(k); changed = true; }
-    for (const k of want) if (!set.has(k)) { set.add(k); changed = true; }
-  }
+  for (const k of vil._drySet) if (!dry.has(k)) { vil._drySet.delete(k); changed = true; }
+  for (const k of dry) if (!vil._drySet.has(k)) { vil._drySet.add(k); changed = true; }
   if (vil._farmN !== farms.size - dry.size) changed = true;
-  if (changed) { vil._farmN = farms.size - dry.size; vil._farmArr = null; _t1628RecountCells(vil); _fieldBridge(vil); }
+  if (changed) { vil._farmN = farms.size - dry.size; vil._farmArr = null; _t1628RecountCells(vil); _fieldBridge(vil); t1399Bump(vil); }
   for (const pid of vil.npcPids || []) {
     const npc = state.deps.players.get(pid), t = npc && npc._lifeTask;
     if (t && t.k === 'clear' && farms.has(t.cx + ',' + t.cy)) _t1704DropClear(vil, npc);

@@ -1,0 +1,3 @@
+✓ native ledger/body completion, crew ownership, legacy restore and SQLite projection
+✓ default OFF equals explicit OFF and retains duplicate behavior
+✓ both single-site baits fail the intended assertions

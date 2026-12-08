@@ -20,6 +20,7 @@ const path = require('path');
 
 const ZONE_ID = process.env.ZONE_ID || 'hanbando';
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', `world-${ZONE_ID}.db`);
+const T1704_CLEAR_ONCE = process.env.T1704_CLEAR_ONCE === '1';
 const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA busy_timeout = 5000');
@@ -838,11 +839,29 @@ function insertVillage(v) {
   return r.lastInsertRowid;
 }
 function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); }
+// No migration: old rows remain intact. Read the earliest farm row for each cell.
+let _t1704FarmCell;
+function getVillageFarmCell(villageId, cx, cy) {
+  if (!_t1704FarmCell) _t1704FarmCell = db.prepare("SELECT * FROM village_buildings WHERE village_id = ? AND cx = ? AND cy = ? AND type IN ('farmland','dryfield') ORDER BY id LIMIT 1");
+  return _t1704FarmCell.get(villageId, cx | 0, cy | 0);
+}
+function _t1704FarmRows(rows) {
+  const first = new Map();
+  for (const r of rows) if (r.type === 'farmland' || r.type === 'dryfield') {
+    const k = r.village_id + ':' + r.cx + ',' + r.cy, old = first.get(k);
+    if (!old || r.id < old.id) first.set(k, r);
+  }
+  return rows.filter(r => (r.type !== 'farmland' && r.type !== 'dryfield') || first.get(r.village_id + ':' + r.cx + ',' + r.cy) === r);
+}
 function insertVillageBuilding(b) {
+  if (T1704_CLEAR_ONCE && (b.type === 'farmland' || b.type === 'dryfield')) {
+    const old = getVillageFarmCell(b.village_id, b.cx, b.cy);
+    if (old) return old.id;
+  }
   const r = stmtInsertVillageBuilding.run(b.village_id, b.type, b.cx | 0, b.cy | 0, b.floors | 0, b.data || null, Date.now());
   return r.lastInsertRowid;
 }
-function getVillageBuildings(villageId) { return stmtGetVillageBuildings.all(villageId); }
+function getVillageBuildings(villageId) { const rows = stmtGetVillageBuildings.all(villageId); return T1704_CLEAR_ONCE ? _t1704FarmRows(rows) : rows; }
 // ★[T785] 회관 행 `data` 갈아 끼우기 — 마을 칸(촌장 · 곳간 문 · 가입 문 · 소개 · 전쟁)이 사는 자리(새 표 0 · 새 열 0).
 //   문장은 처음 부를 때 만든다(끔 = 아무도 안 부른다 = 준비 0 · main 바이트).
 let stmtUpdVbData = null;
@@ -859,6 +878,16 @@ function eachVillageCell(villageId, kind, fn) {
     const S = new Set();
     for (const r of _t1433S().rows.iterate(villageId)) TerrRows.replay([r], S);
     for (const k of S) { const ci = k.indexOf(','); fn(+k.slice(0, ci), +k.slice(ci + 1)); }
+    return;
+  }
+  if (T1704_CLEAR_ONCE && (kind === 'farm' || kind === 'other')) {
+    const seen = new Set();
+    for (const r of st.iterate(villageId)) {
+      const arr = Array.isArray(r), other = kind === 'other';
+      const type = arr ? r[other ? 0 : 2] : r.type, cx = arr ? r[other ? 1 : 0] : r.cx, cy = arr ? r[other ? 2 : 1] : r.cy;
+      if (type === 'farmland' || type === 'dryfield') { const k = cx + ',' + cy; if (seen.has(k)) continue; seen.add(k); }
+      if (arr) fn(r[0], r[1], r[2]); else fn(r.cx, r.cy, r.type);
+    }
     return;
   }
   for (const r of st.iterate(villageId)) { if (Array.isArray(r)) fn(r[0], r[1], r[2]); else fn(r.cx, r.cy, r.type); }
@@ -1027,12 +1056,13 @@ function t1331Load(zone) {
   return { bodies, hab, meta: m ? m.data : null };
 }
 function getVillageFarthest(villageId, ccx, ccy) { return stmtVbFar.all(villageId, ccx, ccx, ccy, ccy, ccx, ccx, ccy, ccy, villageId); }   // [T1176] 순번 인자 — 질의 속 `?` 순서대로
-function getVillageFarmInCellRect(cx0, cx1, cy0, cy1) { return stmtGetVillageFarmInCellRect.all(cx0, cx1, cy0, cy1); }
+function getVillageFarmInCellRect(cx0, cx1, cy0, cy1) { const rows = stmtGetVillageFarmInCellRect.all(cx0, cx1, cy0, cy1); return T1704_CLEAR_ONCE ? _t1704FarmRows(rows) : rows; }
 
 console.log(`[${ZONE_ID}/db] 로컬 zone DB 준비됨: ${DB_PATH}`);
 
 _walStart();   // ★[T696] 표를 다 세운 뒤가 아니어도 된다(체크포인트는 표와 무관)
 module.exports = {
+  getVillageFarmCell,
   db, walTick, walPerf,   // ★[T696]
   getResources, insertResource, updateResourceHp, deleteResource,
   getBuildings, getBuildingsInRect, insertBuilding, updateBuildingData, deleteBuilding,

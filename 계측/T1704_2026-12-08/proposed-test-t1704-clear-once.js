@@ -20,6 +20,7 @@ Module.prototype._compile=function(src,file){
 };
 function testCase(){
  const on=process.env.T1704_CLEAR_ONCE==='1',H=require('./test-t1587-midday-resume'),M=H.loadV(null,null),T=H.world(M),v=T.vils[0];
+ const touched=[];T.deps.t1322Touch=npc=>{assert(npc._lifeTask,'wake precedes task mutation');touched.push(npc.pid);};
  const rows=[],target=(pid,cx=2127)=>({pid,x:5,y:7,targetX:cx*32+16,targetY:2102*32+16,_workT:12,_lifeTask:{k:'clear',cx,cy:2102,px:cx*32+16,py:2102*32+16,prog:5}});
  const a=target('a'),b=target('b'),other=target('other',2128);T.players.set('a',a);T.players.set('b',b);T.players.set('other',other);
  Object.assign(v,{npcPids:['a','b','other'],_farmSet:new Set(),_drySet:new Set(),_potSet:new Set(['2127,2102']),_claim:new Set(['2127,2102','2128,2102']),_clearCrew:3,_farmN:0,_dryN:0});
@@ -27,6 +28,7 @@ function testCase(){
  H.quiet(()=>M.V.__t1704.plant(v,2127,2102,'dryfield'));
  assert.strictEqual(a._lifeTask===null,on,'ledger completion retires the walking body before arrival');
  assert.strictEqual(b._lifeTask===null,on,'all other bodies at that cell retire');
+ assert.strictEqual(touched.length,on?2:0,'cancelled bodies wake deferred movement before writes');
  assert(other._lifeTask,'unrelated cell keeps its task');
  assert.strictEqual(v._clearCrew,on?1:3,'release exactly the cancelled crews');
  assert.strictEqual(v._claim.has('2127,2102'),!on);
@@ -38,7 +40,7 @@ function testCase(){
   const task=other._lifeTask;H.quiet(()=>M.V.__t1704.plant(v,2128,2102,'dryfield',other));
   assert.strictEqual(other._lifeTask,task,'completing actor retains native cleanup ownership');assert.strictEqual(v._clearCrew,1);
   const stale=target('stale');stale.targetX=900;stale.targetY=901;v.npcPids.push('stale');T.players.set('stale',stale);v._clearCrew++;
-  const farm=v._farmSet,dry=v._drySet;v._drySet.add('999,999');v._farmSet.add('999,999');v._farmN=9;
+  const farm=v._farmSet,dry=v._drySet;v._drySet.add('999,999');v._farmN=9;
   H.quiet(()=>M.V.__t1704.restore(v));
   assert.strictEqual(stale._lifeTask,null,'legacy restored stale task is retired');assert.strictEqual(stale.targetX,900,'unrelated movement target remains');
   assert.strictEqual(v._farmSet,farm);assert.strictEqual(v._drySet,dry);assert(!dry.has('999,999'),'legacy set agrees with read projection');assert.strictEqual(v._farmN,0,'legacy inflated paddy count follows distinct rows');
