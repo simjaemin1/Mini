@@ -44,8 +44,9 @@
     return e.ok ? e : null;
   }
   /** [T1237] 이 종을 받은 모델 시트로 그리나 — `T1194` 미리보기(모든 종 · 끔 기본) 또는 고라니(`T1237` — 이 종의 그림은 시트뿐).
-   *  ★[T1424 · ★재민 11-21 VARCO 사슴] 사슴(`deer`)도 제 손잡이 `uiCfg.deerSheet`(서버 `T1424_DEER_SHEET=1` · 끔 기본)가 켜지면 시트로 — 끄면 칸이 없어 종전 도형 그대로. */
-  function modelSpriteOn(type) { return !!(uiCfg.modelSprites || (uiCfg.waterDeer && type === 'water_deer') || (uiCfg.deerSheet && type === 'deer')); }
+   *  ★[T1631] 호랑이(`tiger` · `uiCfg.tigerSheet` ← 서버 `T1631_TIGER_SHEET`) · 여우(`red_fox` · `uiCfg.foxSheet` ← `T1631_FOX_SHEET`)도 제 손잡이 — '1' 만 켬 · 끄면 칸이 없어 종전 그리기 그대로.
+   *  ★[T1424 · ★재민 11-21 VARCO 사슴] 사슴(`deer`)도 제 손잡이 `uiCfg.deerSheet`(서버 `T1424_DEER_SHEET` · 켬 기본 — `'0'` 만 끔 · T1631)가 켜지면 시트로 — 끄면 칸이 없어 종전 도형 그대로. */
+  function modelSpriteOn(type) { return !!(uiCfg.modelSprites || (uiCfg.waterDeer && type === 'water_deer') || (uiCfg.deerSheet && type === 'deer') || (uiCfg.tigerSheet && type === 'tiger') || (uiCfg.foxSheet && type === 'red_fox')); }
   /** [T1237] 발밑 — 그 종이 그려지는 갈래의 옛 그림자 가운데(사슴 · 늑대 y + 5 · 카탈로그 종 y + 6 · 크기 표) · 산 몸 · 주검이 같은 식. */
   function modelFootDy(type) {
     if (type === 'deer' || type === 'wolf') return 5;

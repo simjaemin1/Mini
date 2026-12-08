@@ -5,7 +5,7 @@ MAP=$1; SEED=$2; DOOR=$3; TAG=$4; DAYS=${DAYS:-400}
 WT=${T1586W:-/root/t1641w}/$MAP; S=$WT/scripts; R=${OUTROOT:-/root/t1694runs}; HERE=$(cd "$(dirname "$0")" && pwd)
 D=$R/srv/$MAP-$SEED-$DOOR-$TAG; mkdir -p $D/tmp $R/rc-$MAP-L${LANE:-1}; find $D -maxdepth 1 -type f -delete
 cd $WT
-unset T1792_OUT T1781_OUT T1778_OUT T1770_OUT T1532_EPS T1532_EPS_VIL T1297_BIRTH_FOOD T1306_BIRTH_GRADE T1449_NUDGE T1641_LEAVE_MBMC T1452_SHADOW T1656_OUT T1666_OUT T1666_ARR T1674_OUT
+unset T1822_PATH_OUT T1796_STONE_OUT T1792_OUT T1781_OUT T1778_OUT T1770_OUT T1532_EPS T1532_EPS_VIL T1297_BIRTH_FOOD T1306_BIRTH_GRADE T1449_NUDGE T1641_LEAVE_MBMC T1452_SHADOW T1656_OUT T1666_OUT T1666_ARR T1674_OUT
 export VILLAGE_CARAVAN_MAX=0 T577_DIR=$D T577_TAG=run T577_PAR=1 T745_VCLOCK=1 T699_ROUTE_CACHE=$R/rc-$MAP-L${LANE:-1} TMPDIR=$D/tmp
 export T1449_CURVE_OUT=$D/curve.json T1641_OUT=$D/probe.json.gz
 if [ "$DOOR" = on ]; then export T1297_BIRTH_FOOD=1 T1306_BIRTH_GRADE=1; fi
@@ -19,6 +19,8 @@ REQ="--require $S/t745-vclock.js --require $S/t1449-vil-curve.cjs --require $HER
 [ "${FARM78:-0}" = 1 ] && { export T1778_OUT=$D/farm78.json.gz; REQ="$REQ --require $HERE/t1778-farm.cjs"; }   # ★[T1778] 농부 곱 항 · 도구 · 실제 들여옴(읽기만)
 [ "${JOB81:-0}" = 1 ] && { export T1781_OUT=$D/job81.json.gz; REQ="$REQ --require $HERE/t1781-job.cjs"; }   # ★[T1781] 직업을 바꾸는 줄 · 읽은 값 · 옮김 · 도구 캐러밴(읽기만)
 [ "${IMP92:-0}" = 1 ] && { export T1792_OUT=$D/imp92.json.gz; REQ="$REQ --require $HERE/t1792-imp.cjs"; }   # ★[T1792] 곳간에 닿은 들여옴 · 길 위 제 짐(읽기만)
+[ "${STONE96:-0}" = 1 ] && { export T1796_STONE_OUT=$D/stone96.json.gz; REQ="$REQ --require $HERE/t1796-stone.cjs"; }   # ★[T1796] 곳간 돌이 드나드는 줄 · 돌 목표 항(읽기만)
+[ "${PATH22:-0}" = 1 ] && { export T1822_PATH_OUT=$D/path22.json.gz; REQ="$REQ --require $HERE/t1822-path.cjs"; }   # ★[T1822] 돌 짐의 길 · 원정 값(읽기만)
 export NODE_OPTIONS="--max-old-space-size=3072 $REQ"
 T0=$(date +%s)
 node scripts/t577-server-run.js $DAYS $SEED > $D/run.log 2>&1
