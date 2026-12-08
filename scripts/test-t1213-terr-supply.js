@@ -109,12 +109,29 @@ console.log('\n⑥ 글자');   // ★[land1091 · PM] T1419 가 결정층 · 정
   ok((V2S.match(/target = _fishTarget\(v,r,Math\.max\(subs \* (?:30|_t1419Sub\(v, r, 'ref'\)), buffer, flowT, derivT\) \+ buildT\);/g) || []).length === 3
     && (V2S.match(/const buildT = v1\.buildInputTarget \? v1\.buildInputTarget\(v, r\) : 0;/g) || []).length === 3
     && !/Math\.max\(subs \* (?:30|_t1419Sub\(v, r, 'ref'\)), buffer, flowT, derivT\)\);/.test(V2S), '★v2 목표 세 자리(결정층 · 정산 · 부패) — 짓는 항을 **더한다**(동기 계약 · 남은 `max` 단독 자리 0)');
-  ok((ES.match(/process\.env\.T1213_DERIV_ADD/g) || []).length === 1 && /const T1213_ON = \(typeof process !== 'undefined' && process\.env && process\.env\.T1207_TERR_REAL === '1' && process\.env\.T1213_DERIV_ADD !== '0'\);/.test(ES)
-    && !/T1213_[A-Z_]+ = process\.env/.test(VS), '손잡이 한 줄(econ) — T1207 켬에 묶임 · 생활층은 econ 칸을 읽는다');
+  ok((ES.match(/process\.env\.T1213_DERIV_ADD/g) || []).length === 1 && /const T1213_ON = \(typeof process !== 'undefined' && process\.env && \(process\.env\.T1207_TERR_REAL === '1' \|\| process\.env\.T1722_SITE_NEED === '1'\) && process\.env\.T1213_DERIV_ADD !== '0'\);/.test(ES)
+    && !/T1213_[A-Z_]+ = process\.env/.test(VS), '손잡이 한 줄(econ) — T1207 켬 **또는** T1722_SITE_NEED 켬에 묶임(★T1722) · 생활층은 econ 칸을 읽는다');
   ok(/const spare = woodSpareAfterLand\(v\);/.test(ES) && /room = k === 'wood' \? Math\.max\(0, E\.woodSpareAfterLand\(vil\.econ\)\)/.test(VS)
     && /t\.kind==='bridge'\?E\.woodSpareAfterLand\(vil\.econ\):E\.woodSpare\(vil\.econ\)/.test(VS), '★땅 몫 뒤 — 숯가마 · 다리(일괄 · 몸) 셋 · 땅(말뚝)은 `woodSpare` 그대로');
   ok(/function houseWoodShare\(v\) \{\s*if \(!T400_BUILD_ACT \|\| !v \|\| !v\.npcs \|\| v\.housing === undefined\) return 0;\s*return houseBuildWant\(v, 'wood'\);/.test(ES),
     '집 몫(T400 켬)과 짓는 수요가 한 몸통(`houseBuildWant`) — 사본 0');
+}
+
+console.log('\n⑦ ★[T1722 2026-12-08] `T1722_SITE_NEED=1` 이 T1207 없이 짓는 항을 세운다(끔 기본 · `T1213_DERIV_ADD=0` 이 끈다)');
+{
+  // 미끼: 다리 몫(_t1213Bridge)을 단 마을 — 문이 서면 목재 5 · 돌 2 가 목표에 얹히고, 안 서면 0. 옛 코드(문이 T1207 에만 묶임)에서는 ㉯ 칸이 0 이라 빨강.
+  const js = `const M=require(${EP});const v=()=>({storage:{wood:0,charcoal:0},npcs:[],_t1213Bridge:{wood:5,stone:2}});console.log(JSON.stringify({w:M.buildInputTarget(v(),'wood'),s:M.buildInputTarget(v(),'stone')}));`;
+  const R = {
+    off: probe({ T1207_TERR_REAL: '0', T1722_SITE_NEED: '' }, js),
+    site: probe({ T1207_TERR_REAL: '0', T1722_SITE_NEED: '1' }, js),
+    site0: probe({ T1207_TERR_REAL: '0', T1722_SITE_NEED: '1', T1213_DERIV_ADD: '0' }, js),
+    terr: probe({ T1207_TERR_REAL: '1', T1722_SITE_NEED: '' }, js),
+  };
+  ok(R.off.w === 0 && R.off.s === 0, '끔(두 손잡이 다 없음) = 짓는 항 0(종전)', R.off);
+  ok(R.site.w === 5 && R.site.s === 2, '★`T1722_SITE_NEED=1` 만으로 짓는 항이 선다(목재 5 · 돌 2)', R.site);
+  ok(R.site0.w === 0 && R.site0.s === 0, '`T1213_DERIV_ADD=0` 은 T1722 켬도 끈다', R.site0);
+  ok(R.terr.w === 5 && R.terr.s === 2, 'T1207 켬 길은 그대로', R.terr);
+  ok(R.site.w !== R.off.w, '★자명 통과 금지 — 미끼가 두 팔을 가른다', [R.off.w, R.site.w]);
 }
 
 console.log(`\n=== T1213: ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===`);
