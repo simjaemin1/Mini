@@ -95,6 +95,12 @@ Events.createLedger = function (...a) {
             game: +((v.land && v.land.game) || 0).toFixed(3), pm: pr.m != null ? +(+pr.m).toFixed(3) : null, ph: pr.h != null ? +(+pr.h).toFixed(3) : null,
             jin: jin.get(v) || null, leg, blk, body, led: +led.toFixed(1), ledC, wcell: wn ? +(wpx / wn / 32).toFixed(1) : null });
         }
+        // [T1930] 종별 몸 판 몸 — 어느 마을 닿는 거리 안 ↔ 밖 · 그날 CPU 초(process.cpuUsage · 가상 시계 무관)
+        const bsp = {}; const vc = ((s && s.villages) || []).map((vl) => ({ x: vl.ccx * 32 + 16, y: vl.ccy * 32 + 16, R: Math.max(vl._maxRPx || 800, 800) + 1000 }));
+        for (const b2 of bb) { if (b2.cx == null) continue; const x = b2.cx * 32 + 16, y = b2.cy * 32 + 16; let nr = 0; for (const c of vc) if (Math.hypot(x - c.x, y - c.y) < c.R) { nr = 1; break; } const o = bsp[b2.sp] || (bsp[b2.sp] = [0, 0]); o[nr ? 0 : 1]++; }
+        const cu = process.cpuUsage(), cpuS = G.__t1930Cu ? +(((cu.user - G.__t1930Cu.user) + (cu.system - G.__t1930Cu.system)) / 1e6).toFixed(2) : null; G.__t1930Cu = cu;
+        let up = null; try { up = +fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]; } catch (e) {} const wallS = (G.__t1930Up != null && up != null) ? +(up - G.__t1930Up).toFixed(1) : null; G.__t1930Up = up;
+        fs.appendFileSync(OUT.replace(/\.jsonl$/, '') + '.day.jsonl', JSON.stringify({ d, bsp, bodies: bb.length, cpuS, wallS }) + '\n');
         bod.clear(); jin.clear();
         fs.appendFileSync(OUT, JSON.stringify({ d, inj, bw: !!BW, ivN, ivErr, rows }) + '\n');
         day = d;
