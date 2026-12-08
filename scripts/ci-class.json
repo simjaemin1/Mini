@@ -19569,15 +19569,15 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 120.1,
+   "maxSec": 387.0,
    "same5": null,
    "core": false,
-   "why": "서버 120.1초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 387초 > 60초 — CI 밖(야간 · 전수)",
    "runs": [
     {
-     "rc": 124,
-     "secs": 120.1,
-     "green": false,
+     "rc": 0,
+     "secs": 387.0,
+     "green": true,
      "fails": []
     }
    ],
@@ -19585,7 +19585,8 @@
    "child": [
     "spawnSync node",
     "spawn node"
-   ]
+   ],
+   "long": true
   },
   "test-t1908-snap-ss-install.js": {
    "cls0": "다",
