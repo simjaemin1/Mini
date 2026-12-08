@@ -13556,8 +13556,6 @@ function _warCorpsePid(pid) {
 }
 function t1315Stat() { return Object.assign({ on: T1315_WAR_CORPSE }, _t1315Stat, { dropKg: +_t1315Stat.dropKg.toFixed(3) }); }
 // 출정 해제 — _muster/simWar 해제 + npcs.add(AI 복귀) + hp 회복. pid 는 npcPids 유지(syncVillagePop 재수렴).
-const _t1843Stat = { rel: 0, hurt: 0 };
-function t1843Stat() { return Object.assign({ on: T1843_RELEASE_HP }, _t1843Stat); }
 function _warReleasePid(pid) {
   const { players, npcs } = state.deps; const p = players.get(pid); if (!p) return;
   require('./home-population').bindWarBody(p, null);
@@ -13565,7 +13563,7 @@ function _warReleasePid(pid) {
   try { const vil = (p.simVillageId != null) ? state.byDbId.get(p.simVillageId) : null; if (vil && state.war && state.war.warDraftReleasePid) state.war.warDraftReleasePid(vil, pid); } catch (_) { }
   p._muster = false; p._muType = null; p.simWar = false; p._brout = false; p._bcmd = false; p._bt = undefined; p._bside = undefined;
   p._wpx = undefined; p._wpy = undefined;
-  if (!T1843_RELEASE_HP) _setHp(p, p.maxHp || 100, 'release'); else { _t1843Stat.rel++; if ((p.hp || 0) < (p.maxHp || 100)) _t1843Stat.hurt++; }   // ★[T1843] 켬 = 다친 채 풀린다(위 손잡이 주석)
+  if (!T1843_RELEASE_HP) _setHp(p, p.maxHp || 100, 'release');   // ★[T1843] 켬 = 다친 채 풀린다(위 손잡이 주석)
   p.vx = 0; p.vy = 0; npcs.add(pid);   // ★[T942] 문으로
 }
 // ════════════════════════════════════════════════════════════════
@@ -15615,7 +15613,7 @@ function __p3Bind(mock) {
     _t619Region, _t619RedigKeep,   // ★[T619] 쌍 둘레 · 다시 파기 거르개 — 자(`t619-h-audit`)가 **이 함수**로 센다(사본 0)
     _econSameOf, _warEatBySpoil,   // ★[T458] 같은 물건 한 줄 · 상하는 것부터 — 하네스가 **이 함수**로 등가 표를 센다(사본 0)
     _warLootAccept, _warLootPickup,   // ★[T466] 약탈 = 행위 — 하네스가 운영과 같은 훅을 war-core 에 건다
-    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, t1843Stat, _warReleasePid, _restGate, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
+    _t1531Hold, T1531_HOLD_FAST, _warSnapToSlots, _warStandNear, _warPathNext, _warReleaseAdv, _warDetourFor, _t1825Stat, _warReleasePid, _restGate, _t1330Stat, _t1330Memo, _t1338Stat,   // ★[T541] 막힌 슬롯 → 설 수 있는 가장 가까운 칸 · 막힌 곧은 걸음 → 걸음 경로 — 하네스가 **이 함수들**을 부른다
     _t476Decide, _t476DenVil,   // ★[T476] 토벌 결단 · 소굴 어댑터 — 하네스가 운영과 같은 결단을 부른다
     _warRationLayDownBody, _warBagDrop, _t476DenRefresh, _t476DenSync,   // ★[T748] 켬 전용 일곱 길 — 하네스(`test-moment-lot` ⑨~)가 **이 함수들**을 그대로 부른다(사본 0)
     _t312Deliver, _t347Deliver, _t544PackPut, _t544PackIn, _t368Hold, _t368Deliver,
