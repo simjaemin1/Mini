@@ -1,0 +1,12 @@
+프로파일 초 · 표본 시간 61.6초
+1. 22.6 % · (garbage collector) :0
+2. 9.6 % · _t1340Enc server/villages.js:1651
+3. 7.5 % · _enemyWithin server/war-live.js:446
+4. 6.7 % · get server/war-live.js:92
+5. 5.5 % · get server/war-live.js:91
+6. 4.2 % · serializeEcon server/villages.js:1963
+7. 3.9 % · exec :0
+8. 3.5 % · canon scripts/t740-side-hook.js:102
+9. 3.2 % · updateMorale sim/battle-core.js:531
+10. 3.0 % · _muSeparate server/war-live.js:224
+묶음: 전쟁(파일 · 함수 이름에 war) 36.8 % · 그 밖(node · GC · idle) 29.3 % · 서버(server/) 23.7 % · econ(sim/) 5.4 % · 관찰기 · 판 자 훅 4.8 %

@@ -585,7 +585,7 @@ console.log('\n⑫ [T561] 명부가 몸의 그날을 본다 · 몸이 하루 1�
   //   ① 글자 — 손잡이 한 자리 · 몸의 칸 · 같은 문턱 · 끔 = 옛 줄
   ok((VC.match(/process\.env\.T561_ROSTER_BODY/g) || []).length === 1 && /const T561_ROSTER_BODY = process\.env\.T561_ROSTER_BODY !== '0';/.test(VC),
     '⑫ ★손잡이 `T561_ROSTER_BODY` 는 **한 자리**에서 읽힌다 · `=== \'1\'` 이라야 켜진다(기본 끔)');
-  const fit = fnOf('_t561Fit'), gate = (VC.match(/\} else if \(npc\.hp != null && npc\.hp > 0 && npc\.hp < \(npc\.maxHp \|\| 100\) \* SCH_REST_IN\) \{/) || [''])[0];
+  const fit = fnOf('_t561Fit'), gate = (fnOf('_restGate').match(/if \(npc\.hp != null && npc\.hp > 0 && npc\.hp < \(npc\.maxHp \|\| 100\) \* SCH_REST_IN\) \{/) || [''])[0];   // ★[T1877] 스케줄 게이트 요양 문턱이 문 하나 `_restGate`(T1848)로 옮겨 갔다 — 같은 식을 그 함수에서 읽는다
   ok(/if \(!p \|\| p\.isDown\) return false;/.test(fit) && /if \(p\._rest\) return false;/.test(fit)
      && /if \(p\.hp != null && p\.hp < \(p\.maxHp \|\| 100\) \* SCH_REST_IN\) return false;/.test(fit) && gate.length > 0
      && !/0\.6|Math\.random|hunger|thirst/.test(fit),

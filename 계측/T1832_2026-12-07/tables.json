@@ -1,0 +1,1508 @@
+{
+ "바탕": {
+  "ga": {
+   "clothes": {
+    "n": 5,
+    "q": 80.91,
+    "pr": 12.6
+   },
+   "leather": {
+    "n": 63,
+    "q": 2960.88,
+    "pr": 15379.35
+   },
+   "stone": {
+    "n": 116,
+    "q": 7782.24,
+    "pr": 14222.15
+   },
+   "rice": {
+    "n": 193,
+    "q": 12832.18,
+    "pr": 35213.22
+   },
+   "wood": {
+    "n": 155,
+    "q": 13270.23,
+    "pr": 73240.86
+   },
+   "먹을 것": {
+    "n": 81,
+    "q": 5216.6,
+    "pr": 10005.29
+   },
+   "weapon": {
+    "n": 15,
+    "q": 180.44,
+    "pr": 126.46
+   },
+   "wheat": {
+    "n": 131,
+    "q": 8721.14,
+    "pr": 41429.37
+   },
+   "barley": {
+    "n": 122,
+    "q": 5124.77,
+    "pr": 6656.79
+   },
+   "hide": {
+    "n": 65,
+    "q": 4185.7,
+    "pr": 1895.3
+   },
+   "seaweed": {
+    "n": 3,
+    "q": 139.59,
+    "pr": 8712.84
+   },
+   "salmon": {
+    "n": 10,
+    "q": 304.81,
+    "pr": 15794.09
+   },
+   "fur": {
+    "n": 28,
+    "q": 1069.81,
+    "pr": 23415.64
+   },
+   "herb": {
+    "n": 15,
+    "q": 720.38,
+    "pr": 487.02
+   },
+   "honey": {
+    "n": 8,
+    "q": 278.17,
+    "pr": 22734.97
+   },
+   "hemp": {
+    "n": 20,
+    "q": 1386.4,
+    "pr": 5183.83
+   },
+   "shrimp": {
+    "n": 3,
+    "q": 140.58,
+    "pr": 8250.76
+   },
+   "crab": {
+    "n": 5,
+    "q": 179.64,
+    "pr": 13907.17
+   },
+   "charcoal": {
+    "n": 2,
+    "q": 69.18,
+    "pr": 3357.74
+   }
+  },
+  "byVil": {
+   "광산2": {
+    "clothes": 1,
+    "stone": 11,
+    "wheat": 1,
+    "먹을 것": 1,
+    "hide": 2,
+    "weapon": 3,
+    "barley": 6,
+    "rice": 1,
+    "leather": 1,
+    "wood": 2
+   },
+   "광산4": {
+    "leather": 2,
+    "seaweed": 2,
+    "wheat": 1,
+    "salmon": 7,
+    "shrimp": 2,
+    "먹을 것": 7,
+    "crab": 3,
+    "barley": 1,
+    "stone": 3,
+    "rice": 1,
+    "wood": 1
+   },
+   "어촌1": {
+    "stone": 9,
+    "salmon": 3,
+    "rice": 6,
+    "fur": 1,
+    "crab": 2,
+    "wheat": 1,
+    "wood": 1,
+    "먹을 것": 1,
+    "hide": 1,
+    "charcoal": 1
+   },
+   "광산6": {
+    "rice": 8,
+    "wheat": 7,
+    "barley": 4,
+    "stone": 2,
+    "hemp": 1,
+    "wood": 7,
+    "leather": 1
+   },
+   "임업1": {
+    "wood": 24,
+    "fur": 4,
+    "rice": 2
+   },
+   "임업2": {
+    "wood": 23,
+    "rice": 12
+   },
+   "임업3": {
+    "먹을 것": 5,
+    "leather": 6,
+    "honey": 1,
+    "rice": 8,
+    "fur": 4,
+    "wood": 1,
+    "stone": 1,
+    "wheat": 4
+   },
+   "농촌1": {
+    "stone": 6,
+    "fur": 5,
+    "leather": 6,
+    "rice": 1,
+    "wheat": 4,
+    "먹을 것": 5,
+    "wood": 2,
+    "barley": 1
+   },
+   "임업4": {
+    "wood": 5,
+    "rice": 2,
+    "fur": 2,
+    "leather": 4,
+    "barley": 1,
+    "stone": 2
+   },
+   "임업6": {
+    "weapon": 5,
+    "hide": 4,
+    "wheat": 2,
+    "herb": 1,
+    "rice": 4,
+    "barley": 3,
+    "honey": 1,
+    "leather": 2,
+    "wood": 4,
+    "stone": 4
+   },
+   "농촌3": {
+    "먹을 것": 1,
+    "leather": 2,
+    "weapon": 1,
+    "barley": 7,
+    "rice": 8,
+    "stone": 1,
+    "wood": 4,
+    "honey": 1,
+    "charcoal": 1,
+    "wheat": 3,
+    "hide": 1
+   },
+   "어촌4": {
+    "wheat": 4,
+    "herb": 1,
+    "clothes": 1,
+    "rice": 7,
+    "barley": 4,
+    "먹을 것": 1,
+    "wood": 4,
+    "hide": 2,
+    "stone": 4
+   },
+   "농촌5": {
+    "먹을 것": 2,
+    "barley": 3,
+    "stone": 5,
+    "rice": 10,
+    "hemp": 2,
+    "wheat": 7,
+    "leather": 1
+   },
+   "어촌5": {
+    "먹을 것": 3,
+    "rice": 8,
+    "hide": 2,
+    "wheat": 9,
+    "barley": 5,
+    "leather": 1,
+    "fur": 1,
+    "stone": 1
+   },
+   "어촌11": {
+    "stone": 3,
+    "wood": 3,
+    "rice": 12,
+    "leather": 1,
+    "먹을 것": 1,
+    "barley": 2,
+    "wheat": 7,
+    "hide": 1
+   },
+   "어촌13": {
+    "rice": 7,
+    "wheat": 7,
+    "barley": 3,
+    "wood": 7,
+    "herb": 2,
+    "hemp": 2,
+    "hide": 1
+   },
+   "어촌16": {
+    "wheat": 4,
+    "hide": 4,
+    "stone": 4,
+    "barley": 8,
+    "rice": 6,
+    "먹을 것": 2,
+    "weapon": 1,
+    "leather": 1
+   },
+   "농촌8": {
+    "barley": 3,
+    "wood": 5,
+    "rice": 5,
+    "leather": 3,
+    "stone": 7,
+    "hide": 2,
+    "wheat": 4,
+    "먹을 것": 1
+   },
+   "농촌12": {
+    "rice": 6,
+    "wheat": 1,
+    "wood": 5,
+    "hemp": 3,
+    "herb": 1,
+    "stone": 4,
+    "hide": 5,
+    "fur": 1
+   },
+   "농촌19": {
+    "barley": 1,
+    "wood": 5,
+    "hide": 2,
+    "rice": 2,
+    "wheat": 1,
+    "stone": 4,
+    "hemp": 1
+   },
+   "농촌21": {
+    "hide": 2,
+    "wheat": 8,
+    "stone": 3,
+    "rice": 5,
+    "wood": 6,
+    "barley": 1,
+    "hemp": 2
+   },
+   "농촌22": {
+    "leather": 1,
+    "fur": 1,
+    "wheat": 1
+   },
+   "어촌2": {
+    "hide": 4,
+    "wheat": 1,
+    "leather": 2,
+    "herb": 1,
+    "barley": 2,
+    "rice": 1,
+    "wood": 18,
+    "honey": 1
+   },
+   "임업5": {
+    "leather": 3,
+    "먹을 것": 22,
+    "fur": 3,
+    "barley": 1,
+    "stone": 1
+   },
+   "농촌2": {
+    "wheat": 9,
+    "rice": 10,
+    "stone": 2,
+    "hemp": 1,
+    "barley": 4,
+    "wood": 3
+   },
+   "어촌7": {
+    "먹을 것": 2,
+    "wheat": 1,
+    "herb": 1,
+    "barley": 7,
+    "hide": 4,
+    "rice": 4,
+    "stone": 1,
+    "weapon": 2,
+    "hemp": 1
+   },
+   "어촌9": {
+    "barley": 5,
+    "herb": 1,
+    "wheat": 2,
+    "rice": 4,
+    "stone": 3,
+    "먹을 것": 7,
+    "hide": 2,
+    "fur": 1,
+    "clothes": 1,
+    "hemp": 1,
+    "weapon": 1,
+    "leather": 1
+   },
+   "어촌10": {
+    "stone": 8,
+    "먹을 것": 4,
+    "wheat": 1,
+    "seaweed": 1,
+    "herb": 1,
+    "honey": 2,
+    "leather": 2,
+    "fur": 1,
+    "rice": 2,
+    "wood": 4,
+    "barley": 3,
+    "shrimp": 1
+   },
+   "어촌15": {
+    "hide": 3,
+    "먹을 것": 2,
+    "wheat": 6,
+    "leather": 1,
+    "herb": 1,
+    "barley": 4,
+    "rice": 6,
+    "stone": 3,
+    "wood": 2,
+    "weapon": 1,
+    "honey": 1
+   },
+   "농촌6": {
+    "clothes": 1,
+    "wheat": 2,
+    "fur": 2,
+    "barley": 8,
+    "먹을 것": 3,
+    "hide": 3,
+    "stone": 4,
+    "rice": 2,
+    "leather": 2
+   },
+   "농촌11": {
+    "rice": 3,
+    "leather": 1,
+    "wheat": 2,
+    "wood": 2,
+    "stone": 3,
+    "hemp": 1
+   },
+   "농촌13": {
+    "leather": 5,
+    "wood": 3,
+    "먹을 것": 3,
+    "honey": 1,
+    "hide": 6,
+    "stone": 5,
+    "barley": 3,
+    "rice": 3,
+    "hemp": 1
+   },
+   "농촌16": {
+    "rice": 8,
+    "wheat": 7,
+    "barley": 2,
+    "leather": 4,
+    "wood": 3,
+    "stone": 3,
+    "hide": 2,
+    "hemp": 1
+   },
+   "어촌6": {
+    "먹을 것": 2,
+    "weapon": 1,
+    "barley": 4,
+    "rice": 9,
+    "stone": 1,
+    "wood": 2,
+    "wheat": 5,
+    "fur": 1,
+    "leather": 2,
+    "hemp": 1
+   },
+   "농촌7": {
+    "herb": 1,
+    "wheat": 6,
+    "rice": 7,
+    "leather": 2,
+    "barley": 4,
+    "stone": 3,
+    "hide": 2,
+    "wood": 2,
+    "먹을 것": 2
+   },
+   "농촌4": {
+    "wheat": 4,
+    "barley": 7,
+    "herb": 1,
+    "hide": 6,
+    "stone": 3,
+    "rice": 3,
+    "leather": 3,
+    "먹을 것": 1
+   },
+   "어촌14": {
+    "wheat": 4,
+    "barley": 9,
+    "herb": 1,
+    "leather": 1,
+    "clothes": 1,
+    "rice": 4,
+    "hide": 1,
+    "stone": 1
+   },
+   "농촌17": {
+    "herb": 2,
+    "wheat": 3,
+    "wood": 7,
+    "rice": 5,
+    "fur": 1,
+    "barley": 5,
+    "leather": 1,
+    "hemp": 1
+   },
+   "어촌8": {
+    "barley": 1,
+    "먹을 것": 3,
+    "stone": 1,
+    "hide": 3,
+    "wheat": 2,
+    "leather": 1,
+    "rice": 1,
+    "hemp": 1
+   }
+  },
+  "nSurpDays": 2174,
+  "na": {
+   "어촌14": [
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 23,
+     "born": 1,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 1,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 30,
+     "born": 7,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 30,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    }
+   ],
+   "임업5": [
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 29,
+     "born": 6,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 29,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 29,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 35,
+     "born": 6,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    }
+   ],
+   "광산5": [
+    {
+     "N": 56,
+     "born": 22,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 1,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 83,
+     "born": 27,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 102,
+     "born": 19,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 131,
+     "born": 29,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 134,
+     "born": 3,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 134,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 134,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    }
+   ]
+  },
+  "mine": [
+   {
+    "imp": 342.26,
+    "own": 10,
+    "ownRes": "stone 7 · wood 2 · barley 1",
+    "ownFoodHome": 1583.89,
+    "vis": 4,
+    "visFood": 0
+   },
+   {
+    "imp": 648.15,
+    "own": 15,
+    "ownRes": "stone 9 · wood 2 · rice 1 · leather 1",
+    "ownFoodHome": 1788.97,
+    "vis": 9,
+    "visFood": 0
+   },
+   {
+    "imp": 793.05,
+    "own": 17,
+    "ownRes": "stone 12 · wood 2 · barley 1 · hide 1",
+    "ownFoodHome": 2213.84,
+    "vis": 18,
+    "visFood": 0
+   },
+   {
+    "imp": 1146.18,
+    "own": 16,
+    "ownRes": "stone 8 · wheat 3 · hide 2 · rice 1",
+    "ownFoodHome": 2320.95,
+    "vis": 33,
+    "visFood": 0
+   },
+   {
+    "imp": 1318.08,
+    "own": 23,
+    "ownRes": "stone 10 · rice 8 · wheat 4 · wood 1",
+    "ownFoodHome": 2074.82,
+    "vis": 57,
+    "visFood": 0
+   },
+   {
+    "imp": 1360.69,
+    "own": 12,
+    "ownRes": "stone 10 · wood 2",
+    "ownFoodHome": 739.51,
+    "vis": 26,
+    "visFood": 0
+   },
+   {
+    "imp": 1226.6,
+    "own": 10,
+    "ownRes": "stone 9 · wood 1",
+    "ownFoodHome": 646.39,
+    "vis": 20,
+    "visFood": 400
+   }
+  ]
+ },
+ "팔2": {
+  "ga": {
+   "wheat": {
+    "n": 230,
+    "q": 11697.91,
+    "pr": 35097.43
+   },
+   "barley": {
+    "n": 44,
+    "q": 1604.99,
+    "pr": 15430.72
+   },
+   "wood": {
+    "n": 130,
+    "q": 10328.14,
+    "pr": 75571.91
+   },
+   "rice": {
+    "n": 254,
+    "q": 12788.09,
+    "pr": 42149.43
+   },
+   "먹을 것": {
+    "n": 36,
+    "q": 3447.86,
+    "pr": 35773.98
+   },
+   "stone": {
+    "n": 65,
+    "q": 4950.77,
+    "pr": 25731.58
+   },
+   "leather": {
+    "n": 73,
+    "q": 4744.47,
+    "pr": 40689.03
+   },
+   "charcoal": {
+    "n": 11,
+    "q": 481.66,
+    "pr": 3787.69
+   },
+   "hemp": {
+    "n": 37,
+    "q": 1678.44,
+    "pr": 113.61
+   },
+   "salmon": {
+    "n": 4,
+    "q": 98.87,
+    "pr": 14924.45
+   },
+   "fur": {
+    "n": 45,
+    "q": 1482.98,
+    "pr": 40071.12
+   },
+   "hide": {
+    "n": 26,
+    "q": 1717.2,
+    "pr": 2077.23
+   },
+   "clothes": {
+    "n": 4,
+    "q": 94.94,
+    "pr": 6453.26
+   },
+   "honey": {
+    "n": 10,
+    "q": 444.44,
+    "pr": 22705.78
+   },
+   "crab": {
+    "n": 3,
+    "q": 63.41,
+    "pr": 5953.58
+   },
+   "seaweed": {
+    "n": 2,
+    "q": 53.37,
+    "pr": 5845
+   },
+   "tool": {
+    "n": 1,
+    "q": 32.09,
+    "pr": 187.29
+   }
+  },
+  "byVil": {
+   "광산2": {
+    "wheat": 10,
+    "stone": 6,
+    "rice": 8,
+    "honey": 2,
+    "wood": 1,
+    "leather": 1,
+    "barley": 2
+   },
+   "광산4": {
+    "barley": 1,
+    "salmon": 4,
+    "wheat": 3,
+    "wood": 3,
+    "stone": 8,
+    "rice": 4,
+    "crab": 3,
+    "seaweed": 2,
+    "hide": 1,
+    "clothes": 1
+   },
+   "임업1": {
+    "wood": 13,
+    "leather": 8,
+    "fur": 7,
+    "honey": 1,
+    "wheat": 1
+   },
+   "임업2": {
+    "wood": 16,
+    "rice": 13,
+    "wheat": 1
+   },
+   "임업3": {
+    "rice": 5,
+    "barley": 1,
+    "leather": 5,
+    "fur": 6,
+    "먹을 것": 4,
+    "wheat": 4,
+    "stone": 1,
+    "wood": 4
+   },
+   "농촌1": {
+    "wood": 10,
+    "fur": 10,
+    "leather": 10
+   },
+   "농촌3": {
+    "먹을 것": 6,
+    "wheat": 10,
+    "rice": 8,
+    "wood": 2,
+    "barley": 2,
+    "leather": 2
+   },
+   "어촌5": {
+    "wheat": 12,
+    "rice": 14,
+    "먹을 것": 3,
+    "leather": 1
+   },
+   "어촌6": {
+    "stone": 3,
+    "wheat": 9,
+    "leather": 5,
+    "barley": 1,
+    "rice": 8,
+    "hemp": 2,
+    "wood": 1,
+    "hide": 1
+   },
+   "어촌7": {
+    "wood": 3,
+    "stone": 1,
+    "wheat": 2,
+    "rice": 1,
+    "leather": 1
+   },
+   "어촌9": {
+    "leather": 2,
+    "rice": 7,
+    "wood": 1,
+    "hemp": 3,
+    "stone": 4,
+    "wheat": 7,
+    "fur": 1,
+    "honey": 1,
+    "hide": 1,
+    "barley": 1
+   },
+   "어촌10": {
+    "wood": 2,
+    "rice": 4,
+    "wheat": 12,
+    "barley": 3,
+    "먹을 것": 3,
+    "honey": 1,
+    "stone": 3,
+    "hemp": 2
+   },
+   "어촌14": {
+    "wheat": 7,
+    "rice": 7,
+    "stone": 5,
+    "barley": 2,
+    "먹을 것": 1,
+    "wood": 2,
+    "honey": 1,
+    "leather": 1,
+    "hemp": 1,
+    "charcoal": 1
+   },
+   "농촌6": {
+    "barley": 4,
+    "rice": 9,
+    "wheat": 10,
+    "leather": 3,
+    "hemp": 1,
+    "hide": 1,
+    "stone": 2
+   },
+   "농촌7": {
+    "charcoal": 1,
+    "rice": 4,
+    "barley": 4,
+    "wood": 9,
+    "wheat": 6,
+    "먹을 것": 3,
+    "hide": 2,
+    "stone": 1
+   },
+   "농촌12": {
+    "hemp": 6,
+    "rice": 5,
+    "wheat": 1,
+    "hide": 6,
+    "wood": 1
+   },
+   "농촌16": {
+    "barley": 1,
+    "wheat": 3,
+    "rice": 13,
+    "charcoal": 2,
+    "wood": 5,
+    "hemp": 1,
+    "leather": 1,
+    "hide": 2,
+    "honey": 1,
+    "fur": 1
+   },
+   "농촌17": {
+    "먹을 것": 1,
+    "wheat": 10,
+    "rice": 12,
+    "wood": 3,
+    "leather": 1,
+    "barley": 1,
+    "honey": 1,
+    "hide": 1
+   },
+   "농촌21": {
+    "barley": 1,
+    "wheat": 9,
+    "rice": 13,
+    "honey": 1,
+    "wood": 1,
+    "hide": 1,
+    "hemp": 1,
+    "leather": 1
+   },
+   "농촌22": {
+    "먹을 것": 2,
+    "wheat": 11,
+    "rice": 10,
+    "barley": 4,
+    "leather": 1,
+    "fur": 1,
+    "stone": 1
+   },
+   "광산6": {
+    "stone": 6,
+    "먹을 것": 1,
+    "rice": 11,
+    "wheat": 12
+   },
+   "어촌2": {
+    "wood": 18,
+    "rice": 10,
+    "wheat": 2
+   },
+   "임업4": {
+    "먹을 것": 3,
+    "fur": 8,
+    "leather": 7,
+    "stone": 3,
+    "wood": 4,
+    "wheat": 4,
+    "charcoal": 1
+   },
+   "임업5": {
+    "wood": 7,
+    "rice": 2,
+    "leather": 5,
+    "fur": 5,
+    "stone": 6,
+    "wheat": 2,
+    "honey": 1,
+    "먹을 것": 1,
+    "charcoal": 1
+   },
+   "농촌4": {
+    "wood": 5,
+    "rice": 8,
+    "wheat": 8,
+    "hemp": 2,
+    "barley": 3,
+    "leather": 1,
+    "stone": 1
+   },
+   "농촌5": {
+    "rice": 10,
+    "wheat": 10,
+    "leather": 2,
+    "wood": 1,
+    "stone": 2,
+    "barley": 3,
+    "먹을 것": 2
+   },
+   "어촌11": {
+    "barley": 3,
+    "rice": 12,
+    "wheat": 9,
+    "clothes": 1,
+    "hide": 1,
+    "leather": 2,
+    "hemp": 1
+   },
+   "어촌12": {
+    "rice": 11,
+    "wheat": 11,
+    "먹을 것": 5,
+    "barley": 1,
+    "leather": 1,
+    "stone": 1
+   },
+   "어촌15": {
+    "charcoal": 1,
+    "hemp": 4,
+    "rice": 3,
+    "wood": 3,
+    "leather": 2,
+    "wheat": 5,
+    "hide": 3
+   },
+   "어촌16": {
+    "rice": 9,
+    "wheat": 8,
+    "wood": 6,
+    "barley": 2,
+    "charcoal": 2,
+    "leather": 1,
+    "stone": 1,
+    "hemp": 1
+   },
+   "농촌8": {
+    "wood": 4,
+    "rice": 10,
+    "leather": 2,
+    "wheat": 7,
+    "hide": 2,
+    "barley": 1,
+    "fur": 2,
+    "stone": 1
+   },
+   "농촌13": {
+    "wheat": 10,
+    "rice": 12,
+    "barley": 1,
+    "wood": 2,
+    "hemp": 1,
+    "leather": 1,
+    "fur": 1,
+    "charcoal": 1,
+    "stone": 1
+   },
+   "어촌13": {
+    "hide": 4,
+    "hemp": 7,
+    "wood": 2,
+    "rice": 5,
+    "fur": 1,
+    "leather": 1
+   },
+   "농촌20": {
+    "wheat": 6,
+    "rice": 5,
+    "hemp": 2,
+    "stone": 2,
+    "barley": 1,
+    "fur": 1,
+    "leather": 2,
+    "clothes": 1
+   },
+   "농촌15": {
+    "stone": 4,
+    "먹을 것": 1,
+    "wheat": 4,
+    "barley": 1,
+    "wood": 1,
+    "clothes": 1,
+    "fur": 1,
+    "leather": 1,
+    "charcoal": 1
+   },
+   "어촌8": {
+    "wheat": 4,
+    "hemp": 2,
+    "stone": 2,
+    "tool": 1,
+    "rice": 1
+   },
+   "어촌3": {
+    "leather": 1
+   },
+   "농촌19": {
+    "leather": 1
+   }
+  },
+  "nSurpDays": 2052,
+  "na": {
+   "어촌14": [
+    {
+     "N": 23,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 30,
+     "born": 7,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 54,
+     "born": 25,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 1,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 54,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 60,
+     "born": 6,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 65,
+     "born": 5,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 65,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    }
+   ],
+   "임업5": [
+    {
+     "N": 60,
+     "born": 25,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 71,
+     "born": 11,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 79,
+     "born": 8,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 89,
+     "born": 10,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 99,
+     "born": 10,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 104,
+     "born": 5,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 104,
+     "born": 0,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    }
+   ],
+   "광산5": [
+    {
+     "N": 60,
+     "born": 20,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 1,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 78,
+     "born": 18,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 89,
+     "born": 11,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 101,
+     "born": 12,
+     "inn": 0,
+     "out": 0,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    },
+    {
+     "N": 117,
+     "born": 13,
+     "inn": 4,
+     "out": 1,
+     "fd": 0,
+     "nat": 0,
+     "src": "어촌3 4",
+     "srcDays": 2.46,
+     "srcC": 0.97
+    },
+    {
+     "N": 124,
+     "born": 6,
+     "inn": 14,
+     "out": 13,
+     "fd": 0,
+     "nat": 0,
+     "src": "어촌3 9 · 농촌20 4 · 농촌21 1",
+     "srcDays": 3.91,
+     "srcC": 0.91
+    },
+    {
+     "N": 104,
+     "born": 0,
+     "inn": 0,
+     "out": 20,
+     "fd": 0,
+     "nat": 0,
+     "src": "",
+     "srcDays": null,
+     "srcC": null
+    }
+   ]
+  },
+  "mine": [
+   {
+    "imp": 464.65,
+    "own": 10,
+    "ownRes": "stone 5 · leather 2 · fur 1 · 먹을 것 1",
+    "ownFoodHome": 2260.92,
+    "vis": 6,
+    "visFood": 0
+   },
+   {
+    "imp": 739.98,
+    "own": 17,
+    "ownRes": "stone 7 · hide 3 · rice 2 · leather 2",
+    "ownFoodHome": 967.72,
+    "vis": 10,
+    "visFood": 0
+   },
+   {
+    "imp": 874.61,
+    "own": 18,
+    "ownRes": "hide 6 · stone 5 · leather 2 · rice 2",
+    "ownFoodHome": 1382.75,
+    "vis": 7,
+    "visFood": 0
+   },
+   {
+    "imp": 874.56,
+    "own": 16,
+    "ownRes": "hide 8 · stone 4 · wood 1 · wheat 1",
+    "ownFoodHome": 1522.79,
+    "vis": 15,
+    "visFood": 0
+   },
+   {
+    "imp": 911.77,
+    "own": 9,
+    "ownRes": "hide 6 · rice 2 · stone 1",
+    "ownFoodHome": 52.58,
+    "vis": 15,
+    "visFood": 0
+   },
+   {
+    "imp": 752.75,
+    "own": 7,
+    "ownRes": "stone 3 · hide 2 · leather 1 · hemp 1",
+    "ownFoodHome": 217.69,
+    "vis": 20,
+    "visFood": 200
+   },
+   {
+    "imp": 658.76,
+    "own": 7,
+    "ownRes": "hide 4 · leather 2 · stone 1",
+    "ownFoodHome": 120.49,
+    "vis": 10,
+    "visFood": 0
+   }
+  ]
+ }
+}
