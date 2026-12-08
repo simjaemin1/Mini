@@ -15104,11 +15104,19 @@ function buildActOn(v) { return !!(T400_BUILD_ACT && v && v._t400Live); }
 // ★[T488 2026-09-28] 집이 오늘 올릴 수 있는 양(수용력 인분 · **목재 제약 전**) — 모자란 집(`N × HOUSE_BUFFER − housing`)과
 //   여유노동 상한(`N × HOUSE_BUILD_MAX × slack` · slack 은 곳간 식량 여유) 중 작은 쪽. 집 증축 절이 이것에 목재 제약을 얹고,
 //   숯가마의 "잉여 통나무"는 이것 × 통나무 단가를 **집 몫**으로 먼저 뺀다(`houseWoodShare`) — 같은 함수 · 새 수 0.
+// ★★[T1874 2026-12-08 · S4 · T1862 표 · 족보 1239 · 1242 연속 원칙] 손잡이 `T1874_SLACK_LINE=1`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 종전 계단 글자 그대로 = 바이트 같음).
+//   종전 slack 은 곳간 식량 일치(fe ÷ N)가 25 · 40 을 한 톨 넘는 날 0.15 → 0.5 → 1.0 으로 튄다(그날 올릴 집이 세 배 남짓 튐).
+//   켬 = 같은 두 문턱 사이를 곧은 선으로 잇는다 — 25 일치 이하 0.15 · 40 일치 이상 1.0 · 사이 0.15 + 0.85 × (일치 − 25) ÷ 15(새 수 0 · 0.5 는 안 쓴다).
+//   양 끝(25 이하 · 40 초과)은 종전 값 그대로. 재는 팔 둘과 함께면: 'house' T1452 는 장부가 없는 날 받는 종전 값 자리에 이 선을 넣고,
+//   T1437 은 제 자로 읽은 두 문턱(`t1437Read` 25 · 40) 사이를 같은 꼴로 잇는다(둘 다 끔 = 그 팔 종전 글자 그대로).
+const T1874_SLACK_LINE = typeof process !== 'undefined' && !!process.env && process.env.T1874_SLACK_LINE === '1';
+function t1874Line(fe, N, lo, hi) { const r = fe / N; return r >= hi ? 1.0 : (r <= lo ? 0.15 : 0.15 + 0.85 * (r - lo) / (hi - lo)); }
 function houseDayBuild(v, N, fe) {
   const houseTarget = N * HOUSE_BUFFER;
   if (!(v.housing < houseTarget)) return 0;
-  const slack = T1452_READS.house ? t1452Slack(v, fe > N * 40 ? 1.0 : (fe > N * 25 ? 0.5 : 0.15))   // ★[T1452 재는 팔 'house'] 창 안 골을 바로(끔 = 아래 줄)
-    : T1437_READS.house ? (fe > N * t1437Read(v, 40, 'house') ? 1.0 : (fe > N * t1437Read(v, 25, 'house') ? 0.5 : 0.15))   // ★[T1437 재는 팔 'house'] 같은 자(끔 = 아래 종전 줄)
+  const slack = T1452_READS.house ? t1452Slack(v, T1874_SLACK_LINE ? t1874Line(fe, N, 25, 40) : (fe > N * 40 ? 1.0 : (fe > N * 25 ? 0.5 : 0.15)))   // ★[T1452 재는 팔 'house'] 창 안 골을 바로(끔 = 아래 줄)   // ★[T1874] 켬 = 종전 값 자리에 곧은 선
+    : T1437_READS.house ? (T1874_SLACK_LINE ? t1874Line(fe, N, t1437Read(v, 25, 'house'), t1437Read(v, 40, 'house')) : (fe > N * t1437Read(v, 40, 'house') ? 1.0 : (fe > N * t1437Read(v, 25, 'house') ? 0.5 : 0.15)))   // ★[T1437 재는 팔 'house'] 같은 자(끔 = 아래 종전 줄)   // ★[T1874] 켬 = 그 자의 두 문턱 사이 곧은 선
+    : T1874_SLACK_LINE ? t1874Line(fe, N, 25, 40)   // ★[T1874] 켬 = 곧은 선(끔 = 아래 종전 계단)
     : fe > N * 40 ? 1.0 : (fe > N * 25 ? 0.5 : 0.15);
   return Math.min(houseTarget - v.housing, N * HOUSE_BUILD_MAX * slack);
 }
@@ -22888,7 +22896,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   T435_GRANARY_ACT, granaryEconMaterials,   // ★[T435] 곳간 증설 재료 — 생활층·하네스가 표를 옮겨 적지 않게
   T1050_LAB_HOUSE, crewPerLoad, houseCrewDay, labHouseAttach, labHouseDay, labHouseWorldDay, labSiteNew, labSiteCrewDay, labCrewDbg,   // ★[T1050] 집 크루 하루 정본(서버 생활층 · 랩 몸 없는 마을이 같은 함수) · 손잡이 · ★[T1056] 몸 없는 크루의 집터 하루(t17 · t176 · 랩 HTML 둘이 같은 함수)
   T1213_ON, houseBuildWant, landWoodShare, woodSpareAfterLand, buildInputTarget,   // ★[T1213] 땅의 차례 · 짓는 파생수요(v2 목표 세 자리 · 생활층 다리 크루가 같은 함수를 부른다)
-  T400_BUILD_ACT, T1054_DECAY_WOOD, T527_BRIDGE_ACT, T537_SHORTCUT, buildActOn, houseDayBuild, houseWoodShare, woodSpare, T497_HUT_COST, hutPillarsArm, T517_HUT_STONE, hutStoneUnits, actFromGranary, actMaterialsPlaced, returnActMaterials, hutEconMaterials, hutEconStage, hutStageCount, hutCapPerHut, houseCostPerCap,   // ★[T400] 집 행위 — 하네스·생활층이 표·유도를 옮겨 적지 않게 내준다
+  T400_BUILD_ACT, T1054_DECAY_WOOD, T527_BRIDGE_ACT, T537_SHORTCUT, buildActOn, houseDayBuild, T1874_SLACK_LINE, t1874Line, houseWoodShare, woodSpare, T497_HUT_COST, hutPillarsArm, T517_HUT_STONE, hutStoneUnits, actFromGranary, actMaterialsPlaced, returnActMaterials, hutEconMaterials, hutEconStage, hutStageCount, hutCapPerHut, houseCostPerCap,   // ★[T400] 집 행위 — 하네스·생활층이 표·유도를 옮겨 적지 않게 내준다
   actToGranary, woodToGranary, woodActOn, woodRegrowR, woodRegrowPerDay, T325_WOOD_ACT,
   T17_MSY, fishMsyDayClose,   // ★[T923] 어장 MSY 상한 켬 기본 — 자(t17)가 켬/끔을 글자로 다시 적지 않고 엔진에게 묻는다(사본 0) · 마을 하루 마감(V2 가 부른다)
   mineToGranary, mineDemandLeft, mineActOn, T724_MINE_ACT, T1266_ORE_BODY,   // ★[T1266] 광부 원석 양 = 몸이 친 만큼(끔 기본)
