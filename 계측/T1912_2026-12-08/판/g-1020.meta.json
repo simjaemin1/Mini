@@ -1,0 +1,12 @@
+{
+ "arm": "f30",
+ "edits": [
+  {
+   "file": "sim/economy-sim.js",
+   "from": "const _dd = day == null ? ((v && v._world && v._world.day) || 0) : day, _d = foodNeedDays(v, _dd);",
+   "to": "if (legacy != null && T1419_SITE[tag] === '기근 문') return legacy;   // [T1912 훅 f30]\n  const _dd = day == null ? ((v && v._world && v._world.day) || 0) : day, _d = foodNeedDays(v, _dd);",
+   "n": 1,
+   "sites": null
+  }
+ ]
+}
