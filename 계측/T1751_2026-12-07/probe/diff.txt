@@ -1,0 +1,49 @@
+# keep2/pc/d61.s0.json ↔ keep2/pL/first.s60.json · 몸 71 · 칸 다 같은 몸 0 · pid 다른 자리 0
+## 값이 다른 칸(몸 수): playerId 71 · x 3 · y 3 · _lifeAct 3 · _lifeActAt 3 · _rdK 3 · _rdMul 3
+## 앞에만 있는 칸(뒤에서 빔): 없음
+## 뒤에만 있는 칸: _t1145S 71
+## 보기
+- playerId: 마을 3 몸 0: "npc_hanbando_17_a0uc" ↔ "npc_hanbando_17_ca9y"
+- _t1145S: 마을 3 몸 0: undefined ↔ -1
+- x: 마을 3 몸 1: 45200 ↔ 45470.550857093076
+- y: 마을 3 몸 1: 24848 ↔ 25507.30354495501
+- _lifeAct: 마을 3 몸 1: "사냥" ↔ "수색"
+- _lifeActAt: 마을 3 몸 1: 1767225615033.2966 ↔ 1767225615166.6296
+- _rdK: 마을 3 몸 1: 1699300 ↔ 1745256
+- _rdMul: 마을 3 몸 1: 1.15 ↔ 1
+# keep2/pL/exit.s0.json ↔ keep2/pL/first.s60.json · 몸 71 · 칸 다 같은 몸 0 · pid 다른 자리 0
+## 값이 다른 칸(몸 수): nextDecisionAt 71 · _pathAt 71 · _stuckPos 71 · _t540StepAt 71 · _hd 71 · _t540DecAt 71 · _rdK 64 · x 63 · y 63 · path 61 · _pathFor 61 · _t670Tk 61 · _t791P 61 · targetX 60 · targetY 60 · _t670TkX 60 · _t670TkY 60 · _t791Px 60 · _t791Py 60 · _stCx 59 · _stCy 58 · _lifeAct 47 · _lifeActAt 47 · _rdMul 41 · _jobT 24 · _t1212N 21 · _fOutD 19 · _huntSpd 14 · _huntOn 14 · _t1393Own 14
+## 앞에만 있는 칸(뒤에서 빔): 없음
+## 뒤에만 있는 칸: _t1145S 71 · _fOutD 3 · _farmK 3 · _t1212N 3 · _t724Site 1
+# keep2/pc/d62.s0.json ↔ keep2/pL/d62.s60.json · 몸 71 · 칸 다 같은 몸 0 · pid 다른 자리 0
+## 값이 다른 칸(몸 수): playerId 71 · _esk 19 · x 7 · y 7 · nextDecisionAt 7 · _stuckPos 7 · _lifeActAt 7 · _rdK 7 · _stCx 7 · _stCy 7 · _rdMul 5 · pathIndex 4 · _lastAStarAt 4 · path 3 · _t791P 3 · _t791Pn 3 · _t791Px 3 · _t791Py 3 · _lifeAct 3
+## 앞에만 있는 칸(뒤에서 빔): 없음
+## 뒤에만 있는 칸: _t1145S 71
+# keep2/pc/d61.s0.json ↔ keep2/pL/first.s60.json · sv · 다른 칸 17
+v3._bxSeen: 뒤에서 빔 {"dead":0,"kill":0} ↔ undefined
+v3._gameTot0: 뒤에서 빔 127900 ↔ undefined
+v3._baseGame: 뒤에서 빔 0.74 ↔ undefined
+v3._t368HlBody: 뒤에서 빔 60 ↔ undefined
+v3._t1195Got: 뒤에서 빔 69 ↔ undefined
+v8._bxSeen: 뒤에서 빔 {"dead":0,"kill":0} ↔ undefined
+v8._gameTot0: 뒤에서 빔 41700 ↔ undefined
+v8._baseGame: 뒤에서 빔 0.53 ↔ undefined
+v8._t368HlBody: 뒤에서 빔 60 ↔ undefined
+v8._t1195Got: 뒤에서 빔 10 ↔ undefined
+v8._t720C: 뒤에서 빔 {"go":19,"done":19,"give":0,"hall":0} ↔ undefined
+v8._t1351In: 뒤에서 빔 {"d":7068902459,"u":1.0130009357182115} ↔ undefined
+v49._bxSeen: 뒤에서 빔 {"dead":0,"kill":0} ↔ undefined
+v49._gameTot0: 뒤에서 빔 100800 ↔ undefined
+v49._baseGame: 뒤에서 빔 0.6 ↔ undefined
+v49._t368HlBody: 뒤에서 빔 60 ↔ undefined
+v49._t1195Got: 뒤에서 빔 21 ↔ undefined
+# keep2/pc/d61.s0.json ↔ keep2/pL/first.s60.json · world · 다른 칸 9
+world.caravans:  [{"id":1387,"trader":{"id":"n513","age":24.16438356164379,"currentJob":"farmer","skills":{"farming":0,"fishing ↔ [{"id":1387,"trader":{"id":"n513","age":24.16438356164379,"currentJob":"farmer","skills":{"farming":0,"fishing
+world.cropFoodEq: 뒤에서 빔 {"adlay":1,"azuki":0.606122,"barley":0.902041,"barnyard_millet":0.971429,"buckwheat":0.902041,"cabbage":0.0530 ↔ undefined
+world._effDemCache:  {"day":61,"stock":{"stone":5657.813511697926,"ore_silver":8.645063027413899,"ore_sulfur":115.77439660192111,"t ↔ {"day":61,"stock":{"stone":5657.813511697926,"ore_silver":8.645063027413899,"ore_sulfur":115.77439660192111,"t
+world._nevCache:  {"day":61,"px":{"$M":[[{"id":"v52","name":"광산1","land":{"fertility":0.33,"arable":1,"wood":0.52,"stone":1.69," ↔ {"day":61,"px":{"$M":[[{"id":"v52","name":"광산1","land":{"fertility":0.33,"arable":1,"wood":0.52,"stone":1.69,"
+world._t368OwnOf: 뒤에서 빔 {"adlay":1,"azuki":0.606122,"barley":0.902041,"barnyard_millet":0.971429,"buckwheat":0.902041,"cabbage":0.0530 ↔ undefined
+world._t368Own: 뒤에서 빔 [["adlay",1],["azuki",0.606122],["barnyard_millet",0.971429],["buckwheat",0.902041],["cabbage",0.053061],["chi ↔ undefined
+world._tradeAudit: 뒤에서 빔 {"n":1592,"rs":{"$len":1592,"head":[1.053,1.053,1.053,1.053,1.053]},"bail":141,"reroute":133} ↔ undefined
+world._pullStats:  {"crisisReturns":624,"crisisFoodReturns":333} ↔ {"crisisReturns":26,"crisisFoodReturns":7}
+world._t707Stat:  {"settled":1451,"days":57} ↔ {"settled":35,"days":1}

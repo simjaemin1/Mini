@@ -1,0 +1,107 @@
+{
+ "바탕": {
+  "sum": {
+   "inOwn": 34389.11,
+   "inVis": 138813.99,
+   "subs": 38259.86,
+   "maint": 19766.89,
+   "make": 10405.38,
+   "build": 7048.47,
+   "decay": 4780.02,
+   "outOwn": 139190.76,
+   "outSell": 34734.05,
+   "outBasket": 0,
+   "tax": 1027.13,
+   "rest": 94556.48,
+   "crew": 7794.18,
+   "mined": 102350.66
+  },
+  "reship": 0.83,
+  "got": 173203.1,
+  "back": 143451.75,
+  "coverMed": 2.13,
+  "tpnMed": 1.2,
+  "pMine": 1.65,
+  "pNo": 2.72,
+  "masonMed": 114,
+  "masonD400": 246,
+  "toolQ": 1.54,
+  "ore": {
+   "ore_copper": 0,
+   "ore_tin": 0
+  },
+  "starve": 1,
+  "hungry": 620,
+  "end": 4290
+ },
+ "Ⓐ흐름": {
+  "sum": {
+   "inOwn": 31469.17,
+   "inVis": 124361.18,
+   "subs": 35543.52,
+   "maint": 18567.21,
+   "make": 9664.64,
+   "build": 6755.13,
+   "decay": 3020.13,
+   "outOwn": 125856.81,
+   "outSell": 30933.68,
+   "outBasket": 0,
+   "tax": 926.25,
+   "rest": 86882.41,
+   "crew": 7418.09,
+   "mined": 94300.5
+  },
+  "reship": 0.8,
+  "got": 155830.35,
+  "back": 124340.97,
+  "coverMed": 1.63,
+  "tpnMed": 1.2,
+  "pMine": 1.68,
+  "pNo": 3.12,
+  "masonMed": 117,
+  "masonD400": 215,
+  "toolQ": 1.6,
+  "ore": {
+   "ore_copper": 0,
+   "ore_tin": 0
+  },
+  "starve": 4,
+  "hungry": 307,
+  "end": 4219
+ },
+ "팔2": {
+  "sum": {
+   "inOwn": 34273.08,
+   "inVis": 89624.04,
+   "subs": 41392,
+   "maint": 21653.85,
+   "make": 11183.34,
+   "build": 7624.71,
+   "decay": 1135.11,
+   "outOwn": 89861.57,
+   "outSell": 34298.02,
+   "outBasket": 0,
+   "tax": 1024.07,
+   "rest": 86443.28,
+   "crew": 8590.79,
+   "mined": 95034.07
+  },
+  "reship": 0.74,
+  "got": 123897.13,
+  "back": 91812.02,
+  "coverMed": 0.72,
+  "tpnMed": 2.11,
+  "pMine": 2.05,
+  "pNo": 3.61,
+  "masonMed": 114,
+  "masonD400": 397,
+  "toolQ": 1.46,
+  "ore": {
+   "ore_copper": 0,
+   "ore_tin": 0
+  },
+  "starve": 65,
+  "hungry": 1129,
+  "end": 4717
+ }
+}

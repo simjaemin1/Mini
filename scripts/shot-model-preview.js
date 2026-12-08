@@ -35,7 +35,7 @@ require(path.join(ROOT,'server','zone.js'));`);
   boot(path.join(ROOT, 'server', 'central.js'), { PORT: '' + CPORT, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
   await sleep(2000);
   boot(W, { PORT: '' + ZPORT, ZONE_ID: 'hanbando', DB_PATH: path.join(TMP, 'shot.db'), CENTRAL_URL: `http://localhost:${CPORT}`,
-    ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ...(KNOB ? { T1194_MODEL_SPRITES: '1' } : {}), ...(WD ? { T1237_WATER_DEER: '1' } : {}), ...(DS ? { T1424_DEER_SHEET: '1' } : {}),
+    ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ...(KNOB ? { T1194_MODEL_SPRITES: '1' } : {}), ...(WD ? { T1237_WATER_DEER: '1' } : {}), ...(DS ? { T1424_DEER_SHEET: '1' } : { T1424_DEER_SHEET: '0' }),
     WRAP_ZONE_PATCH: JSON.stringify({ mainSquare: { x: CX * 32 + 16, y: CY * 32 + 16, name: '고정' } }) });
   await waitHttp(`http://localhost:${ZPORT}/health`); await sleep(2500);
   const { chromium } = require('playwright');
