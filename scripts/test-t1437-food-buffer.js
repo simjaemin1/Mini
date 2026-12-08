@@ -191,9 +191,11 @@ const expect = (() => {
 
 console.log('\n① 손잡이 — `\'seen\'` 이 켬');
 const K = ['k:1', 'k:SEEN', 'k:true'].map((a) => child(a));
+const DF = child('dflt');
+ok(DF.knob === 'seen' && DF.seen === true, '★① [T1926] 미설정 = `seen`(켬 기본) · 되돌림 `0` = 끔(off 팔)', J({ knob: DF.knob, seen: DF.seen }));
 const A = { off: child('off'), harv: child('harv'), seen: child('seen'), reads: child('reads'), readsOff: child('readsOff'), bufat: child('bufat'), ruler: child('ruler') };
 ok(A.seen.knob === 'seen' && A.seen.seen === true && A.harv.knob === 'harv' && A.harv.seen === false && A.off.knob === '' && A.off.seen === false && K.every((x) => x.knob === '' && x.seen === false),
-  '① `seen` 만 켬 · `0` · `1` · `SEEN` · `true` = 끔 · `harv` = (가) 그대로', J([A.off.knob, A.harv.knob, A.seen.knob, ...K.map((x) => x.knob)]));
+  '① `seen` 만 켬 · `0` · `1` · `SEEN` · `true` = 끔 · `harv` = (가) 그대로(T1926: 없음 = seen 은 위 줄)', J([A.off.knob, A.harv.knob, A.seen.knob, ...K.map((x) => x.knob)]));
 ok(A.readsOff.reads && !A.readsOff.reads.house && !A.readsOff.reads.mine && A.reads.reads && A.reads.reads.house && A.reads.reads.mine, '① 재는 팔 `T1437_READS` — 손잡이 끔이면 안 선다 · 켬이면 house · mine', J({ off: A.readsOff.reads, on: A.reads.reads }));
 
 console.log('\n② 끔 = 종전');

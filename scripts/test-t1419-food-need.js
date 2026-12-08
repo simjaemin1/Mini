@@ -194,7 +194,9 @@ const lint = (src) => {   // src = { 파일: 글자 } → { miss: 자리 수 어
 console.log('\n① 손잡이 — `\'harv\'` · `\'flow\'` 만 켬');
 const K = ['k:1', 'k:true', 'k:HARV'].map((a) => child(a));
 const A = { off: child('off'), harv: child('harv'), flow: child('flow') };
-ok(A.off.knob === '' && A.harv.knob === 'harv' && A.flow.knob === 'flow' && K.every((x) => x.knob === ''), '① `0` · `1` · `true` · `HARV` = 끔 · `harv` · `flow` 만 켬', J([A.off.knob, A.harv.knob, A.flow.knob, ...K.map((x) => x.knob)]));
+const DF = child('dflt');
+ok(DF.knob === 'seen', '★① [T1926] 미설정 = `seen`(켬 기본) · 되돌림 `0` = 끔(아래 off 팔)', J(DF.knob));
+ok(A.off.knob === '' && A.harv.knob === 'harv' && A.flow.knob === 'flow' && K.every((x) => x.knob === ''), '① `0` · `1` · `true` · `HARV` = 끔 · `harv` · `flow` 만 켬(T1926: 없음 = seen 은 위 줄)', J([A.off.knob, A.harv.knob, A.flow.knob, ...K.map((x) => x.knob)]));
 
 console.log('\n② 끔 = 종전');
 {

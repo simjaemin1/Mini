@@ -3190,7 +3190,8 @@ const T1374_BIRTH_HARV = T1243_FARM_ON && (typeof process !== 'undefined' && pro
 const T1374_FAMINE_HARV = T1243_FARM_ON && (typeof process !== 'undefined' && process.env) && process.env.T1374_FAMINE_HARV === '1';
 function t1374NeedDays(v, day) { if (T1419_FOOD_NEED) return t1419Days(v, day, null, 'birth'); const n = v && typeof v._t1374Next === 'number' ? v._t1374Next - day : 0; return Math.max(T1297_FAMINE_DAYS, n > 0 ? n : 0); }   // ★[T1419] 켬 = 한 함수(아래 머리말)
 // ★★★[T1419 2026-11-21 · 지시 T1419 · 재민 11-21 "왜 30날치까지만 사오는 규칙이 있는데..? 그런 상한 좀 두지 말라니까..?"] 손잡이 `T1419_FOOD_NEED`
-//   (끔 기본 · `'harv'` = (가) · `'flow'` = (나) · 그 밖 = 끔 = 종전 바이트 — 끔이면 `t1419Days` 가 종전 수를 그대로 돌려주고 필요 날 함수를 안 부른다)
+//   ★[T1926 · PM 판정 37 켬 기본 · 족보 1306] 손잡이 표: 미설정 = `'seen'`(켬 기본) · `'0'`(또는 아래 넷 밖의 아무 글자) = 끔 = 종전 바이트(되돌림) · `'harv'` = (가) · `'flow'` = (나) · `'seen'` · `'ahead'`.
+//   (옛 글: 끔 기본 · `'harv'` = (가) · `'flow'` = (나) · 그 밖 = 끔 = 종전 바이트 — 끔이면 `t1419Days` 가 종전 수를 그대로 돌려주고 필요 날 함수를 안 부른다)
 //   식량 "30날치"가 사는 판정 자리(전수 — 보고 T1419 §1)가 다 `t1419Days(마을, 날, 종전 수, 자리)` 하나를 읽는다 — 일곱 갈래(`T1419_SITE`):
 //     값의 기준 · 기근 문 · 출생 문 · 이주 문 · 갈무리 · 전환 빠르기 · 출발 문.
 //   (가) `'harv'` — **다음 먹을 것이 들어올 때까지 버틸 날** `foodNeedDays(마을, 날)`(마을 · 날마다 한 번 셈):
@@ -3205,7 +3206,7 @@ function t1374NeedDays(v, day) { if (T1419_FOOD_NEED) return t1419Days(v, day, n
 //     값의 기준만 "지난 30날 실제 먹은 흐름"(`_t1419Eat` — 먹은 식량 환산 EMA · `_consEMA` 와 같은 창 29/30 · 1/30) — 날로 = 30 × 먹은 흐름 ÷ 하루 먹을 것.
 //   T1374 · T1297 · T1319 · T1346 의 날 수 함수(`t1374NeedDays` · `t1297NeedDays` · `t1319MigNeedDays`)는 켬이면 이 함수를 읽는다(둘이 다른 답을 내는 세계 0).
 //   새 수 0 — 1(내일) · 한 해(달력) · 철 배수(v2 표) · 일 정본 · 흐름 창(`_consEMA` 의 30). 판정 밖(부패 물리 `tickDecay` · 몸 낫기 `npcRegenMul`)은 안 건드린다(보고 §1 다음 거리).
-const T1419_FOOD_NEED = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1419_FOOD_NEED : undefined; return x === 'harv' || x === 'flow' || x === 'seen' || x === 'ahead' ? x : ''; })();   // ★[T1437] 'seen' = (가) + 겪은 낙폭(T1437 머리말) · ★[T1452] 'ahead' = 앞날 장부(T1452 머리말)
+const T1419_FOOD_NEED = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1419_FOOD_NEED : undefined; if (x == null) return 'seen'; return x === 'harv' || x === 'flow' || x === 'seen' || x === 'ahead' ? x : ''; })();   // ★[T1437] 'seen' = (가) + 겪은 낙폭(T1437 머리말) · ★[T1452] 'ahead' = 앞날 장부(T1452 머리말)
 const T1419_SITE = { ref: '값의 기준', famine: '기근 문', mason: '기근 문', rescue: '기근 문', foodsec: '기근 문', birth: '출생 문', mig: '이주 문', keep: '갈무리', switch: '전환 빠르기', pace: '전환 빠르기', depart: '출발 문' };
 const T1419_FOOD4 = { food: 1, fish: 1, meat: 1, cooked_food: 1 };   // 식량 4류(v2 `FOOD_CLASSES` 와 같은 넷 — 값의 기준 · 출발 문이 이 넷의 생존 목표만 걷는다 · 그 밖 생존필수재는 30 그대로)
 const _T1419_WIN = 30;   // (나) 흐름 창 — `_consEMA` 의 그 수(29/30 · 1/30) · 새 수 아님
@@ -3298,7 +3299,7 @@ function t1419Days(v, day, legacy, tag) {   // ★[T1419] 식량 날 수 한 함
 function t1419Subs(v, r, tag) { return T1419_FOOD4[r] ? t1419Days(v, null, 30, tag) : 30; }   // v2 생존 목표 날 — 식량 4류만 한 함수 · 그 밖(나무 · 돌 · 도구 …)은 30 그대로(다음 거리)
 function t1419Stat() { return { calls: _t1419St.calls, tags: Object.assign({}, _t1419St.tags) }; }
 // ★★★[T1437 2026-11-22 · 지시 T1437 · 재민 판정 37 "그래 좋아..." — 식량 여유분은 마을이 겪은 만큼] 손잡이 값 `T1419_FOOD_NEED=seen`
-//   (끔 기본 — `harv` · `flow` · 끔은 이 절을 한 줄도 안 부른다 = 종전 바이트)
+//   (★[T1926] 켬 기본 — 미설정 = `seen` · 되돌림 `T1419_FOOD_NEED=0` · `harv` · `flow` · 끔은 이 절을 한 줄도 안 부른다 = 종전 바이트)
 //   버틸 날 = (가)의 날 수(`foodNeedDays` 위 몸통 그대로) **+ 겪은 낙폭 날 수**(`t1437Buf`):
 //     ⓐ 마을마다 고리 하나(`v._t1437` — 저장 줄 `serializeEcon` 이 칸째 싣는다 · 랩 통째 저장본도 칸째): 날마다 마을 틱 머리(`t1437Day`)에서
 //        그날 아침 곳간 날치(곳간 식량 환산 ÷ 하루 먹을 것)에서 **지금까지 못 먹은 날치**(끼니 줄의 모자람 `foodGap` ÷ 그날 하루 먹을 것 · 누계 `u`)를 뺀 값 하나를 넣는다.
