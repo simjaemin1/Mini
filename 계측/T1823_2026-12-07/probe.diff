@@ -1,0 +1,21 @@
+diff --git a/sim/economy-sim.js b/sim/economy-sim.js
+index a30feb775..e0f6879b6 100644
+--- a/sim/economy-sim.js
++++ b/sim/economy-sim.js
+@@ -3086,7 +3086,7 @@ function t1641Leave(v, day) {
+   const H = t1297NeedDays(day, v);
+   const M = t1641M(Object.assign({}, r0, { N: Math.max(1, free.length), F: totalFoodEquivalent(v), H }));
+   const cands = t1641Cands(v, day, H);
+-  if (!cands.length) { _t1641Stat.noCand++; v._t1641Q = 0; return 0; }
++  if (!cands.length) { _t1641Stat.noCand++; v._t1641Q = 0; if (globalThis.__t1823) globalThis.__t1823(v, day, M, cands, null, null, 0, 0, 0, DAILY_FOOD_CONSUMPTION); return 0; }
+   const packFE = (v._world && v._world.t1641PackFE > 0) ? v._world.t1641PackFE : T1641_PACK_FE;
+   const ds = free.map((p) => (T1074_FOOD_DEBT ? (p._fd || 0) : 0));
+   const _t0 = Date.now();
+@@ -3095,6 +3095,7 @@ function t1641Leave(v, day) {
+   v._t1641Q = Q.q; _t1641Stat.qSum += Q.q;
+   if ((v._t1641B || 0) > 0 && Q.q > 0) _t1641Stat.bothDays++;
+   const nGo = T1808_Q ? Math.floor(Math.min(Q.q, t1808Mouths(v, M)) + 1e-9) : Math.floor(Q.q + 1e-9);   // ★[T1652 가] 오늘 q* 의 정수 몫만 — 소수는 쌓지 않는다 · ★[T1808 · 계측 값] min(q*, 못 먹는 입)
++  if (globalThis.__t1823) globalThis.__t1823(v, day, M, cands, ds, Q, nGo, t1197DieDays(), Math.min(M.F / M.N, packFE), DAILY_FOOD_CONSUMPTION, T1808_Q ? t1808Mouths(v, M) : null);
+   let out = 0;
+   while (go && out < nGo && v.npcs.length > POP_MIN) {
+     const dW = Q.who[out], dest = Q.order[out];

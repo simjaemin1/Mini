@@ -25,13 +25,14 @@ const cache = new Map();
 const chunk = (cx, cy) => { const k = cx + ',' + cy; let a = cache.get(k); if (!a) { try { a = CH.generateChunkResources(ZID, BIOME, cx, cy, CS, null) || []; } catch (e) { a = []; } cache.set(k, a); if (cache.size > 4000) cache.delete(cache.keys().next().value); } return a; };
 const QS = []; if (R > 0) for (let i = 0; i <= 20; i++) QS.push(i * 5); else for (let i = 0; i <= 100; i++) QS.push(i);
 const out = { card: 'T1642', src: 'server/chunk.js generateChunkResources · sim/lab-hanbando-pack.json ccx ccy', R, unit: 'm', q: QS, villages: {} };
+let SP = null;
 const VOR = R > 0 ? null : (() => {   // ★[T1650 ㉰] 지도 전체 그루 → 가장 가까운 마을(같은 거리는 pack 차례 앞)
   const Z = ZONES[ZID], nx = Math.ceil(Z.zoneWidth / CS), ny = Math.ceil(Z.zoneHeight / CS), C = pack.villages.map((v) => [v.ccx * SZ + SZ / 2, v.ccy * SZ + SZ / 2]);
-  const D = pack.villages.map(() => []); let n = 0;
+  const D = pack.villages.map(() => []); let n = 0; SP = pack.villages.map(() => ({}));   // ★[T1672] 종별 그루 수(그 그루의 `sp` — 서버 `regrowStageOf(…, sp)` 가 종별 햇수를 읽는다)
   for (let cy = 0; cy < ny; cy++) for (let cx = 0; cx < nx; cx++) for (const r of chunk(cx, cy)) {
     if (!TYPES[r.type]) continue;
     let bi = -1, bd = Infinity; for (let i = 0; i < C.length; i++) { const dd = Math.hypot(r.x - C[i][0], r.y - C[i][1]); if (dd < bd) { bd = dd; bi = i; } }
-    D[bi].push(bd / SZ); n++;
+    D[bi].push(bd / SZ); n++; const sk = r.sp || '_'; SP[bi][sk] = (SP[bi][sk] || 0) + 1;
   }
   process.stdout.write(`지도 ${nx}×${ny} 청크 · 그루 ${n}\n`);
   return D;
@@ -48,7 +49,7 @@ for (const v of pack.villages) {
   d.sort((a, b) => a - b);
   const S0 = d.length;
   const Q = S0 ? QS.map((p) => { const x = p / 100 * (S0 - 1), i = Math.floor(x), f = x - i; return +((d[i] + (i + 1 < S0 ? f * (d[i + 1] - d[i]) : 0))).toFixed(2); }) : null;
-  out.villages[v.name] = { S0, Q };
+  out.villages[v.name] = SP ? { S0, Q, sp: SP[pack.villages.indexOf(v)] } : { S0, Q };   // ★[T1672] 보로노이 표만 종별 수(`sp` · 키 = 종 id · 종 없는 그루 '_')
   process.stdout.write(`${v.name} S0 ${S0} Q50 ${Q ? Q[(Q.length - 1) / 2] : '—'}\n`);
 }
 if (VOR) { out.card = 'T1642 · T1650 보로노이'; out.R = Math.max(...Object.values(out.villages).map((x) => (x.Q ? x.Q[x.Q.length - 1] : 0))); }   // R = 표에 없는 마을의 숲 끝(가장 먼 칸 끝 — 랩 51곳은 다 있다)
