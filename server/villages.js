@@ -14795,7 +14795,7 @@ function _t731Jobs(now, T) {
     W.P = state.econV2.tickWorldV2Parts(state.world);   // econ 정본 조각 한 벌(`tickWorldV2` 가 부르는 그것 — 조각 손잡이와 무관하게 켬 판은 조각으로만 간다)
     addH('econ', () => { mute(() => W.P.head()); W.headDone = true; }, 'econ:head');   // ★[T755] 머리 뒤 ~ 꼬리 = 전쟁 몸 쉼(onGameTick)
     if (state.deps.dayRoads) addH('roads', () => { try { state.deps.dayRoads(); } catch (e) { console.error(`[${state.zoneId}] 🛤️ [T990] 길 하루 실패:`, e.message); } });   // ★[T990] 켬 — 길의 하루 = 날을 올린 머리 바로 뒤(도적 하루 앞 · `roads.js dayTick` 머리 주석 · 끔 = 존 틱이 정한다)
-    if (state.deps.dayBandits) addH('bandit', () => { try { state.deps.dayBandits(); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T986] 도적 하루 실패:`, e.message); } });   // ★[T986] 켬 — 도적 하루 = 날을 올린 머리 바로 뒤(마을 조각 앞 · `bandits.js dayTick` 머리 주석 · 끔 = 존 틱이 부른다)
+    if (state.deps.dayBandits) addH('bandit', () => { try { if (state.deps.dayBanditsAfter) state.deps.dayBanditsAfter('defer'); state.deps.dayBandits(); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T986] 도적 하루 실패:`, e.message); } });   // ★[T986] 켬 — 도적 하루 = 날을 올린 머리 바로 뒤(마을 조각 앞 · `bandits.js dayTick` 머리 주석 · 끔 = 존 틱이 부른다)
     addH('life', () => { for (const k in _lifeSub) _lifeSub[k] = 0; for (const k in _lifeSubMax) delete _lifeSubMax[k]; _lifeMax = 0; _lifeMaxName = ''; });
   }
   const _popOne = (vil) => {
@@ -14828,6 +14828,7 @@ function _t731Jobs(now, T) {
       add('econ', () => { let done = false; mute(() => { if (!g) g = W.P.tradeSteps(); done = g.next().done; }); return done ? undefined : 'retry'; }, 'econ:trade');
     } else add('econ', () => mute(() => W.P.trade()), 'econ:trade');
     add('econ', () => mute(() => W.P.caravans()), 'econ:caravan');
+    if (state.deps.dayBanditsAfter) add('bandit', () => { try { state.deps.dayBanditsAfter('run'); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T1851] 도적 걸음 몫 실패:`, e.message); } }, 'bandit:after');   // ★[T1851] 켬 — 도적 걸음 몫(나간 단 끝 · 고르기)은 오늘 떠남 · 만남 뒤(끔 = deps 없음 = 조각 0)
     add('econ', () => { mute(() => { W.P.tail(); _econDayWar(); }); _econDayAfter(); }, 'econ:tail');
     if (state.xzone) add('xzone', () => _xzDayOut());
     const V = W.all.filter((v) => state.villages.includes(v));
