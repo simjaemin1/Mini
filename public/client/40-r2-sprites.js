@@ -354,9 +354,9 @@
   //   `sp` 가 없으면(옛 저장 · `T135_TREES=0`) **종전 그대로** 열두 장 해시 — 되돌림 = 비트 동일.
   const TREE_SPECIES = { ok: false, byId: null };     // 표 원본(그대로 둔다 — 클라가 다시 안 적는다)
   const _spriteCache = new Map();                     // 이름 → Image (한 번만 만든다)
-  function _sprite(name) {
+  function _sprite(name, hi) {
     let im = _spriteCache.get(name);
-    if (!im) { im = new Image(); _gsrc(im, '/assets/trees/' + name + '.png'); _spriteCache.set(name, im); }
+    if (!im) { im = new Image(); if (hi) { try { im.fetchPriority = 'high'; } catch (e) {} } _gsrc(im, '/assets/trees/' + name + '.png'); _spriteCache.set(name, im); }   // [T1947] hi = 철 잎 판 먼저(켬일 때만 · 이름 · 그림 같음 — 받는 차례만)
     return im;
   }
   // ★열매가 달린 판의 키 이름은 **표가 들고 있다**. 지금 표엔 `autumn` 뿐이지만 오디는 여름에 익는다 —
@@ -405,6 +405,8 @@
       const _spGot = (j) => {
         if (!j || !j.species) return;
         TREE_SPECIES.byId = j.species; TREE_SPECIES.dflt = j['_잎날_공통'] || null; TREE_SPECIES.ok = true;   // [T1653] 잎 날짜 공통 칸
+        // ★[T1947] 켬 — 그날 서는 철 판부터 청한다(아래 여름 잎 · 열매 · 묘목 줄보다 앞 · 높은 차례). 끔 = 무동작(철 판은 아래 줄 끝에서 종전처럼).
+        try { if (_t1947On()) { const W0 = _t1629Days(); if (W0 > 0 && typeof myCalendar !== 'undefined' && myCalendar) _t1629Preload(myCalendar, W0); } } catch (err) {}
         // 표가 말하는 그림만 미리 만든다(열다섯 + 가을판 + 묘목 여덟) — 이름을 여기서 짓지 않는다.
         for (const e of Object.values(j.species)) {
           for (const n of (e.sprites || [])) _sprite(n);
@@ -512,11 +514,24 @@
   function _t1629Preload(C, W) {
     if (C === _t1629PreCal || !TREE_SPECIES.ok) return;
     _t1629PreCal = C;
+    const hi = _t1947On(), sps = hi ? _t1947Species() : Object.values(TREE_SPECIES.byId);
     for (const k of _t1629Slots(C, W)) {
       if (_t1629PreSlot.has(k)) continue;
       _t1629PreSlot.add(k);
-      for (const x of Object.values(TREE_SPECIES.byId)) for (const nm of (x[k] || [])) _sprite(nm);
+      for (const x of sps) for (const nm of (x[k] || [])) _sprite(nm, hi);
     }
+  }
+  // ★★[T1947 2026-12-09 · T1939 회부 2] 철 잎 판을 나무 그림 줄 맨 앞에 — 손잡이 = 서버 welcome `uiCfg.leafSeason.first`(T1947_LEAF_FIRST · **끔 기본** · 칸이 없으면 이 길 전부 무동작 = 종전).
+  //   느린 망에서 철 잎으로 바뀌는 때가 503초였다(철 판이 줄 맨 뒤 — 그림 38 MB 와 한 몫을 나눴다). 켬: 그날 서는 철 판(`_t1629Slots` — 가을 · 겨울 칸)을 높은 차례로(`_sprite(…, true)`)
+  //   · 화면 안 나무가 많은 종부터 청한다. 받는 차례만 바뀐다 — 고르기 · 이름 · 그림 · 화소는 같다(여름 잎 · 열매 · 묘목 판은 종전 차례 · 낮은 차례 그대로 = 철 판 뒤).
+  function _t1947On() { const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null; return !!(L && L.days > 0 && L.first); }
+  function _t1947Species() {   // 종 차례: 화면 안 나무 수 ↓ · 아는 나무 수 ↓ · 표 차례(안정 정렬)
+    const ents = Object.entries(TREE_SPECIES.byId), on = {}, kn = {};
+    try {
+      const w = window.innerWidth, h = window.innerHeight;
+      for (const t of _t1629Trees()) { kn[t[0]] = (kn[t[0]] | 0) + 1; const s = window.__w2s ? window.__w2s(t[1], t[2]) : null; if (s && s.px > 0 && s.px < w && s.py > 0 && s.py < h + 60) on[t[0]] = (on[t[0]] | 0) + 1; }
+    } catch (e) {}
+    return ents.map((e, i) => [e, i]).sort((a, b) => ((on[b[0][0]] | 0) - (on[a[0][0]] | 0)) || ((kn[b[0][0]] | 0) - (kn[a[0][0]] | 0)) || (a[1] - b[1])).map((x) => x[0][1]);
   }
   // ★★[T1629 첫 프레임 · 맞물림 ⑥] 접속 직후 철 판이 빠진 채(성목판 = 여름 잎) 그려지는 프레임을 없앤다 — 가을 · 겨울에 냉캐시로 접속하면 크롬 9 ~ 13 프레임(1.0 ~ 1.7 초).
   //   길: 세계 첫 그림(`render()` 머리)을 **지금 철 판 그림이 다 올 때까지** 미룬다(이 게임의 "welcome 뒤 첫 그림 전에 준비를 마친다" 꼴 — 마을 그림 `_vilFinish` · 게임 그림 문과 같은 규약).
