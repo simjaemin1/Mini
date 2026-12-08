@@ -97,6 +97,18 @@ const CAP_MIN = +val('--cap', '30');
 const PB = +val('--port', '3010');
 const OUT = val('--out', null);
 const ALIGN = !argv.includes('--no-align');
+// ★[T1910] 첫 새벽 기다림 고정 — 세계 시계 기점(`worldEpoch` · 종전 0 = 벽시계)을 판마다 못 박아, 띄운 뒤 PIN 초에 목표 phase(새벽 0 · 밤 해질녘)가 오게 한다.
+//   종전엔 띄운 벽시계 때에 따라 0 ~ 24분을 기다려 혼자 판이 2,169 ~ 2,883초로 갈렸다(러너 시한 2,400초 · T1888). 판 뜻(목표 phase 에 도착 · 세계 시계 그대로 흐름)은 같고
+//   도착 앞 세계가 산 시간만 늘 PIN 초로 같아진다. 아이(central · zone)는 같은 기점을 `scripts/lib-epoch-pin.js` 프리로드로 받는다. `--no-pin-epoch` = 종전(기점 0).
+const PIN_EPOCH = ALIGN && !argv.includes('--no-pin-epoch');
+if (PIN_EPOCH) {
+  const W0 = require(path.join(ROOT, 'server', 'zone-config')).WORLD;
+  const tgt = val('--start', 'day') === 'day' ? 0 : W0.dayPhaseRatio;
+  const pinMs = 180000 + (+val('--warm-db', '0')) * 1000;   // 기동(존 약 20초) + 로비 + 데우기 — 놓치면 종전처럼 하루(24분)를 더 기다린다
+  W0.worldEpoch = Math.round(Date.now() + pinMs - tgt * W0.dayLengthMs);
+  ENV0.E2E_WORLD_EPOCH = String(W0.worldEpoch);
+  ENV0.NODE_OPTIONS = `${ENV0.NODE_OPTIONS ? ENV0.NODE_OPTIONS + ' ' : ''}-r ${path.join(__dirname, 'lib-epoch-pin.js')}`;
+}
 const HEADED = argv.includes('--headed');
 // ★창은 작게, 눈은 크게 — 헤드리스 렌더(SwiftShader)는 물가에서 1280×800 에 **3fps** 까지 떨어진다(실측 · 보고 §자).
 //   클라 이동은 프레임 dt 를 0.1초로 자르므로(`31-m-move loop`) 그 fps 면 걸음이 1/3 로 깎인다 — 세계가 아니라 계측기의 사실이다.

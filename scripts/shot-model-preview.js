@@ -10,6 +10,7 @@
 //   TYPE=deer(게임 칸 · 기본) · CX · CY(내 자리 셀 · 기본 = 농촌5 옆 풀밭 1388 · 2101) · HOUR(시계 오프셋 · 6 = 낮 12시 무렵) · KNOB=0 = 종전 그림
 //   ★[T1237] WD=1 = 존을 `T1237_WATER_DEER=1` 로(welcome `waterDeer` — 고라니 시트는 T1194 와 따로 선다) · 몸짓 둘을 더 세운다(엎드림 `ps` 1 · 풀 뜯기 `ps` 2)
 //   ★[T1242] WITH=<종> = 사람 오른쪽(옆모습 고라니의 맞은편 · 같은 땅선)에 다른 종 하나(예: deer — 지금 게임 사슴 그림)를 세워 크기를 견준다
+//   ★[T1910] WITH=<종>,<종>… = 여럿(같은 땅선을 따라 2 m 씩 더 오른쪽) — 세 짐승 한 장면
 //   ★[T1424] DS=1 = 존을 `T1424_DEER_SHEET=1` 로(welcome `deerSheet` — 사슴이 VARCO 그림판으로 · 몸짓 둘도 세운다) · DS=0(기본) = 종전 도형 사슴 — TYPE=deer 로 켬/끔 한 쌍을 찍는다
 //   ⚠e2e 처럼 central 3010 · zone 3020 을 띄운다 — 다른 e2e · 블렌더와 같이 돌리지 않는다.
 // =============================================================================
@@ -68,7 +69,7 @@ require(path.join(ROOT,'server','zone.js'));`);
     put('shotrun', 330, -30, { vx: 158, vy: -158, _fvx: 1, _fvy: -1 });
     put('shothurt', 60, 150, { hp: 9, _fvx: -1, _fvy: 1 });
     if (WD) { put('shotlie', 295, -155, { ps: 1, _fvx: 1, _fvy: 1 }); put('shoteat', 395, -55, { ps: 2, _fvx: 1, _fvy: 0 }); }   // [T1237] 몸짓 — 엎드림 · 풀 뜯기(화면 오른쪽 — 내 자리 왼쪽 위는 땅이 늦게 선다)
-    if (WITH) put('shotwith', 34, -34, { type: WITH, _fvx: 1, _fvy: -1 });   // [T1242] 사람 오른쪽 같은 땅선(화면 +68 px) — 옆모습
+    if (WITH) String(WITH).split(',').forEach((w, i) => put(i ? 'shotwith' + i : 'shotwith', 34 + i * 64, -34 - i * 64, { type: w, _fvx: 1, _fvy: -1 }));   // [T1242] 사람 오른쪽 같은 땅선(화면 +68 px) — 옆모습 · [T1910] 쉼표로 여럿 = 같은 땅선을 따라 2 m 씩 더 오른쪽
 
     c.corpses.set('shotc', { cid: 'shotc', mobType: TYPE, x: px + 200, y: py + 120, drops: {} });
     const cv = document.querySelector('canvas'), mi = w2i(myAbsPredicted.x, myAbsPredicted.y);
