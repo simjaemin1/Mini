@@ -133,6 +133,8 @@ const Spoil = require('./spoil');
 // ★★[T1438 2026-11-22] 구조물 낡음 정본(재료 빠르기 · 부위 · 한 값 · 수리 몫 — `decay.js`) · 손잡이 `T1438_DECAY`(끔 기본 · 끔이면 아래 `_t1438*` 줄이 하나도 안 돈다)
 const Decay = require('./decay');
 const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `Bandits.init()` 복원이 청크 건물 올리기에서 읽는다 · 종전 자리는 아래 T1438 절 · T1498 회부 1)
+// ★[T2002] 지붕 아래를 활성 청크에서 뗀다(마을이 지은 집부터 · 끔 기본) — 머리에 둔다(TDZ · 아래 T2002 절 `_t2002FloorAt` · `_t2002Indoor`)
+const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE === '1';
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
@@ -12187,7 +12189,7 @@ function _t1867Floor(cx, cy, f) {
     const m = _t1867Idx.m; m.clear(); _t1867Idx.v = buildings.ver;
     for (const b of buildings.values()) if (b && b.type === 'floor' && isVillageTaggedBuilding(b)) m.set(Math.floor(b.x / BUILDING_SIZE) + ',' + Math.floor(b.y / BUILDING_SIZE) + ',' + (b.floor || 0), b);
   }
-  return _t1867Idx.m.get(cx + ',' + cy + ',' + f) || null;
+  return _t1867Idx.m.get(cx + ',' + cy + ',' + f) || (T2002_ROOF_ANYWHERE ? _t2002DbFloor(cx, cy, f) : null);   // ★[T2002] 켬 = 메모리에 없으면(청크가 꺼진 집) 그 칸 DB 행(아래 T2002 절)
 }
 function _t1867Indoor(p) {
   if (!p || !p.isNpc || p.simVillageId == null || !T526_VILLAGE_INDOOR) return isIndoorAt(p);
@@ -12195,6 +12197,49 @@ function _t1867Indoor(p) {
     const cx = Math.floor(p.x / BUILDING_SIZE), cy = Math.floor(p.y / BUILDING_SIZE), f = p.floor || 0;
     return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);
   } catch (e) { return false; }
+}
+// ★★[T2002 2026-12-09 · S3 · 손잡이 `T2002_ROOF_ANYWHERE` 끔 기본] 지붕 아래 · 지붕 몫이 "플레이어가 곁에 있나"에 따라 갈리던 것을 마을이 지은 집부터 뗀다.
+//   뿌리(이 카드 표 `계측/T2002_2026-12-09/읽는자리_표.md`): 바닥 행 조회. 두 겹으로 활성 청크에 묶여 있다.
+//     ㉠ `findFloorTile` 이 벽 격자 `qtColl`(사람 플레이어 · 관찰자 1,200 px 안 청크만)을 본다 — `isIndoorAt` → `Rooms.underRoofAt` → `villageRoofAt`, 그리고 `_t1438Roof` 의 발자국 찾기.
+//     ㉡ 바닥 행 자체가 청크가 켜질 때만 DB 에서 메모리(`buildings`)로 올라오고(`materializeBuildingsInChunk`) 꺼질 때 내려간다(`deactivateChunk`)
+//        ⇒ T1867 색인 `_t1867Floor`(전 `buildings`)도 라이브에서는 곁에서만 행을 찾는다(하네스는 행을 메모리에만 넣어 못 봤다).
+//   켬: 메모리에서 못 찾은 마을 정형 바닥 행(`hut` · `bld` · `gran` 태그)을 그 칸 DB 행(같은 `buildings` 표 · 청크가 켜지면 올라올 바로 그 행)에서 읽는다.
+//     메모 = 칸 → 행(게임 날 · `buildings` 쓰기 판이 바뀌면 비운다 · 메모리에 안 올린다 · 쓰기 0). 곁이면 `findFloorTile` 이 먼저 같은 행을 찾는다 ⇒ 곁 값은 끔 · 켬 같다.
+//     플레이어 방(`Rooms.roomAt`)은 그대로다(방 기억 = 설계 한 장 · 다음 카드).
+//   끔: 두 함수가 종전 함수 그대로(`findFloorTile` · `isIndoorAt`) ⇒ 미설정 세계 바이트 같음. `isIndoorAt` 글자 무변.
+const _t2002Memo = { day: NaN, ver: -1, m: new Map() };
+const _t2002S = { ask: 0, db: 0, hit: 0, miss: 0 };
+const _t2002VilFloor = (cx, cy, f) => _t1867Floor(cx, cy, f);   // 마을 정형 바닥 행 — 메모리(곁 · 막 지은 집) → (켬) DB 그 칸(청크가 꺼져도)
+function _t2002DbFloor(cx, cy, f) {
+  _t2002S.ask++;
+  const day = Math.floor(gameDayNow());
+  if (_t2002Memo.day !== day || _t2002Memo.ver !== buildings.ver) { _t2002Memo.m.clear(); _t2002Memo.day = day; _t2002Memo.ver = buildings.ver; }
+  const key = cx + ',' + cy + ',' + f, M = _t2002Memo.m;
+  if (M.has(key)) { _t2002S.hit++; return M.get(key); }
+  _t2002S.db++;
+  let out = null, rows = [];
+  try { rows = db.getBuildingsInRect(cx * BUILDING_SIZE, cy * BUILDING_SIZE, (cx + 1) * BUILDING_SIZE, (cy + 1) * BUILDING_SIZE) || []; } catch (e) { rows = []; }
+  for (const row of rows) {
+    if (row.type !== 'floor') continue;
+    let d = null; try { d = row.data ? JSON.parse(row.data) : null; } catch (e) { d = null; }
+    const fl = (d && typeof d.floor === 'number') ? d.floor : 0;
+    if (fl !== f || Math.floor(row.x / BUILDING_SIZE) !== cx || Math.floor(row.y / BUILDING_SIZE) !== cy) continue;
+    const b = { id: `b${row.id}`, type: 'floor', x: row.x, y: row.y, floor: fl, data: d };
+    if (!isVillageTaggedBuilding(b)) continue;
+    out = b; break;
+  }
+  if (!out) _t2002S.miss++;
+  M.set(key, out);
+  return out;
+}
+function _t2002FloorAt(cx, cy, fl) {
+  const f = findFloorTile(cx, cy, fl);
+  return (f || !T2002_ROOF_ANYWHERE) ? f : _t2002VilFloor(cx, cy, fl);
+}
+function _t2002Indoor(p) {
+  if (isIndoorAt(p)) return true;   // 곁(활성 청크) · 플레이어 방 = 종전 정본 그대로
+  if (!T2002_ROOF_ANYWHERE || !T526_VILLAGE_INDOOR) return false;
+  try { const cx = Math.floor(p.x / BUILDING_SIZE), cy = Math.floor(p.y / BUILDING_SIZE), f = p.floor || 0; return Rooms.villageRoofOf(_t2002VilFloor(cx, cy, f), cx, cy); } catch (e) { return false; }
 }
 // 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
 function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
@@ -12238,7 +12283,7 @@ function _ffEcon() { return { v1: require('../sim/economy-sim'), v2: require('..
 function _ffManaged(b) { return !!b && b.type === 'campfire' && !b.hearth && !(b.data && b.data._camp1079) && (b.floor | 0) === 0; }
 let _ffTFn = (now) => gameDayT(now).t;   // 불의 시계 = 몸 기온이 쓰는 그 게임 날(소수 · 서버가 꺼진 동안은 안 간다) — 테스트가 갈아끼우는 한 곳
 function _ffT(now) { return _ffTFn(now); }
-let _ffRoofFn = (b) => _t1438Roof(b, isIndoorAt(b));   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
+let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));   // ★[T2002] 켬 = 마을 집 발자국은 활성 청크 없이도(끔 = 종전 글자)   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
 let _ffPlayersFn = () => players.values();              // 곁 사람 목록(접속한 플레이어 몸) — 마을 사람 몸은 안 센다(회부)
 // 한 사람의 하루 땔감(단) — econ 두 함수 그대로(`t1518FuelPC` × 그날 그 자리 `coldStressAt`)
 const _ffPCMemo = new Map();   // (날 · 고도) → 하루 땔감 — 같은 값을 날마다 다시 안 센다
@@ -14647,7 +14692,7 @@ function _t1438Roof(p, indoor) {
   if (!indoor) return 0;
   const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S), fl = p.floor || 0;
   if (Rooms.roomAt(cx, cy, fl)) return 1;
-  const ft = findFloorTile(cx, cy, fl), d = ft && ft.data, R = d && (d.hut || d.bld || d.gran);
+  const ft = _t2002FloorAt(cx, cy, fl), d = ft && ft.data, R = d && (d.hut || d.bld || d.gran);   // ★[T2002] 켬 = 못 찾으면 마을 바닥 색인(끔 = `findFloorTile` 그대로)
   if (!Array.isArray(R)) return 1;
   const v = _t1438RoofOfTag(R);
   return v == null ? 1 : v;
@@ -19135,7 +19180,11 @@ function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKey
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind };
+// ★[T2002] 하네스 묶음(`test-t2002-roof-anywhere`) — 플레이어 0 존 ↔ 곁에 선 존을 같은 제품 길(`updateActiveChunks` · `rebuildSpatialIndex`)로 세운다
+function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,
+  ffRoof: (b) => _ffRoofFn(b), ffEnv: (b, day) => _ffEnv(b, day), buildings, chunkManager, db, players, SimVillages, BUILDING_SIZE, Rooms,
+  updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {

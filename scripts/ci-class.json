@@ -22552,6 +22552,53 @@
    "child": [
     "spawnSync node"
    ]
+  },
+  "test-t2002-roof-anywhere.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 5.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "cls": "다",
+   "maxSec": 5.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "why0": "존 · listen",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true,
+   "srv": true
   }
  },
  "at": "2026-12-09"
