@@ -33,7 +33,7 @@ if (__B) { const M = require('module'), fs = require('fs'), _l = M._extensions['
   M._extensions['.js'] = function (m, f) { if (f === __B.file) { const s = fs.readFileSync(f, 'utf8'); const n = s.split(__B.a).length - 1; if (n !== 1) { process.stdout.write(JSON.stringify({ baitN: n }) + '\\n'); process.exit(0); } m._compile(s.split(__B.a).join(__B.b), f); return; } return _l(m, f); }; }
 `;
 const kid = (env, js, bait) => {
-  const e = Object.assign({}, process.env, { ENABLE_VILLAGES: '0', T1503_DIST_KEEP: '', T1503_CLOSE_SLICE: '', T698_BOUNDARY_SLICE: '', T731_LOCAL_MIDNIGHT: '0', T1440_ROAD_RULE: '', T598_ROUTE_COST: '' }, env);
+  const e = Object.assign({}, process.env, { ENABLE_VILLAGES: '0', T1503_DIST_KEEP: '', T1503_CLOSE_SLICE: '', T698_BOUNDARY_SLICE: '', T731_LOCAL_MIDNIGHT: '0', T1440_ROAD_RULE: '0', T598_ROUTE_COST: '' }, env);
   if (bait) e.T1503_BAIT = JSON.stringify(Object.assign({ file: VF }, bait));
   try { return lastJson(execFileSync(process.execPath, ['-e', PRE + js], { env: e, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26, timeout: 120000 })); }
   catch (er) { return { err: String(er.stderr || er.message).slice(-600) }; }
