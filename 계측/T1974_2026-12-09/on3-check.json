@@ -1,0 +1,95 @@
+{
+ "base": "계측/서버기준선_2026-12-09_famine.json",
+ "plan": {
+  "7": 400,
+  "42": 400,
+  "1020": 400
+ },
+ "seeds": [
+  1020,
+  7,
+  42
+ ],
+ "sec": 2328,
+ "per": {
+  "7": {
+   "seed": 7,
+   "code": 0,
+   "sec": 2328
+  },
+  "42": {
+   "seed": 42,
+   "code": 0,
+   "sec": 2233
+  },
+  "1020": {
+   "seed": 1020,
+   "code": 0,
+   "sec": 2246
+  }
+ },
+ "res": {
+  "7": {
+   "same": false,
+   "sideDay": 42,
+   "sideFields": [
+    "_claim",
+    "_clearCrew"
+   ],
+   "econDay": 47,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  },
+  "42": {
+   "same": false,
+   "sideDay": 46,
+   "sideFields": [
+    "_claim",
+    "_clearCrew"
+   ],
+   "econDay": 88,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  },
+  "1020": {
+   "same": false,
+   "sideDay": 34,
+   "sideFields": [
+    "_claim",
+    "_clearCrew",
+    "_dCl",
+    "_dryN"
+   ],
+   "econDay": 43,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  }
+ }
+}

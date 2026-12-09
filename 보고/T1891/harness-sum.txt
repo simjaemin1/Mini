@@ -1,0 +1,5 @@
+test-t1440-road-rule rc=0 23s 결과: 34 통과 · 0 실패
+test-t1466-road-fast rc=0 9s 결과: 18 통과 · 0 실패
+test-t1470-road-pin rc=0 3s 결과: 11 통과 · 0 실패
+test-t1492-road-slice rc=0 14s 결과: 13 통과 · 0 실패
+fp done 363s
