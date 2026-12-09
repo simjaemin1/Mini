@@ -8475,6 +8475,48 @@
     "execFileSync node"
    ]
   },
+  "test-snow-foot.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "가",
+   "maxSec": 0,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-snow.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
