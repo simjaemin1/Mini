@@ -16,6 +16,8 @@
 //
 // 실행: node scripts/test-bandit-walk.js
 'use strict';
+// ★[T1932] 이 하네스는 도적 살림 묶음(T1404 넷 · T1460 · T1469) 앞 세계를 잰다 — 부르는 쪽이 값을 주면 그 값이 먼저(켬 기본이 되어도 끈 세계로).
+for (const k of ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1404_RAID_LURK', 'T1460_DEN_LAND', 'T1469_DEN_MOVE']) if (process.env[k] == null) process.env[k] = '0';
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
