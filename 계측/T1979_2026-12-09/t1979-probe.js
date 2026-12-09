@@ -84,9 +84,9 @@ const rd = () => { try { return fs.readFileSync(OUT, 'utf8').trim().split('\n').
   let seq = 0, dir = 1; const wiv = setInterval(() => { seq++; if (seq % 60 === 0) dir = -dir; send(B, { type: 'input', seq, vx: dir, vy: 0 }); }, 33);
   // ★[T1984 덧] T1979_MODE=dayclose — 봇 하나만 걷고 날 경계 한 번을 넘긴다(그 뒤 90초) · 상한 30분
   if (process.env.T1979_MODE === 'dayclose') {
-    R.calm = [Date.now() + 5000, Date.now() + 20000]; const lim = Date.now() + 30 * 60000; R.days = [];
-    let dayAt = null;
-    while (Date.now() < lim) { await sleep(10000); const o = await look({}); if (o) R.days.push([Date.now(), o.wday]); if (o && o.wday > R.day0 && !dayAt) dayAt = Date.now(); if (dayAt && Date.now() - dayAt > 90000) break; }
+    R.calm = [Date.now() + 5000, Date.now() + 20000]; const lim = Date.now() + 40 * 60000; R.days = [];
+    let dayAt = null, svAt = null;   // svAt = 존 시계와 탐침 시계가 달라 탐침이 처음 본 때로 잰다
+    while (Date.now() < lim) { await sleep(10000); const o = await look({}); if (o) R.days.push([Date.now(), o.wday]); if (o && o.wday > R.day0 && !dayAt) dayAt = Date.now(); if (dayAt) { if (!svAt && rd().some((x) => x.k === 'sv')) svAt = Date.now(); if (svAt && Date.now() - svAt > 20000) break; if (Date.now() - dayAt > 600000) break; } }   // 날이 바뀐 뒤 원자 저장이 하나 나오고 20초 · 없으면 10분
     R.dayAt = dayAt; clearInterval(wiv); await sleep(1000);
     R.mark = []; R.ticks = ticks; R.obs = rd(); R.stat = ((await look({})) || {}).stat;
     fs.writeFileSync(`${DDIR}/result.json`, JSON.stringify(R));
