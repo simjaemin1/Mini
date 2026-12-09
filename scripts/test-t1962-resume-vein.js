@@ -109,5 +109,16 @@ if (B1) { const R = run(B1); ok(!(R.oreCk && R.oreCk.o === 123456.5) && R.oreShu
 if (B2) { const R = run(B2); ok(R.veinCk === null && R.after !== R.want, '④ 미끼 B2(장부 칸 안 실음 · 바꾼 자리 = get) ⇒ ② · ③ 빨강(뜬 장부가 저장 뒤 재고)', J([R.veinCk, R.after === R.want])); }
 if (B3) { const R = run(B3); ok(R.after === R.want && R.dirty.length === 0, '④ 미끼 B3(다시 뜰 때 더럽히기 뺌 · 바꾼 자리 = mark) ⇒ ③ 장부는 같고 더럽힘 줄만 빨강', J([R.after === R.want, R.dirty.length])); }
 
+// ⑤ [T1970] 시계 꼴 둘 — 길 닳음 오프셋(`zone.t1382RoadOff`) · 어장 번짐 시계(`zone.t1382Fish`)도 원자 저장에 값 · 종료 저장에 값 · 그 밖 null · 넣기 되돌림
+for (const [nm, v, back] of [['zone.t1382RoadOff', '_t1001RoadOff', (o) => o.o], ['zone.t1382Fish', '_fishTickAt', (o) => o.at]]) {
+  const code = stmt(ZONE, "if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('" + nm + "',");
+  const C = { shuttingDown: false }; C[v] = 1767329027530.5; const B = {};
+  try { new Function('SimVillages', 'process', 'C', code.replace(/shuttingDown/g, 'C.shuttingDown').replaceAll(v, 'C.' + v))({ t742Bind: (n, get, set) => { B[n] = { get, set }; } }, { env: {} }, C); } catch (e) {}
+  const b = B[nm]; if (!b) { ok(false, `⑤ ${nm} 묶음 문 찾음`); continue; }
+  const ck = b.get(CK); C.shuttingDown = true; const sh = b.get(null); C.shuttingDown = false; const no = b.get(null);
+  C[v] = 5; if (ck) b.set(enc(ck));
+  ok(ck && back(ck) === 1767329027530.5 && sh && back(sh) === 1767329027530.5 && no === null && C[v] === 1767329027530.5, `⑤ ${nm} — 원자 저장 · 종료 저장에 값 · 그 밖 null · 다시 뜨면 되돌림`, J([ck, sh, no, C[v]]));
+}
+
 console.log(`\n=== T1962 끊고 뜬 광맥 장부: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
