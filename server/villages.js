@@ -149,9 +149,8 @@ const { seedRand: _t340Rng, pidHash: _pidHash, seedOf: _seedOf, makeStream: _mak
 //   식은 `village-kin.js` 의 `ON` 하나(사본 0 — T785 땐 같은 식 두 벌이었다).
 const VillageKin = require('./village-kin');
 const T785 = VillageKin.ON;
-const BC = require('./body-cols');   // ★[T1145] 몸 x · y 열 정본(손잡이 `T1145_XY_COLS` · 끔 = 아래 쓰기 자리가 종전 글자 그대로) — 이 파일의 몸 x · y 쓰기 자리 전부가 켬이면 쓰기 길(`BC.w`)로
-const T1145_XY_COLS = BC.ON;
-const T1554_W = BC.DOOR;   // ★[T1554] 자리 쓰기 문 — 아래 몸 x · y 쓰기 자리는 `BC.DOOR`(T1145 켬 또는 깬 몸 줄 ③)이면 쓰기 길(`BC.w` — 깨움 문) · 끔 = 종전 글자
+const BC = require('./body-cols');   // ★[T1554] 자리 쓰기 문(`BC.w` — 깨움 문) · T1145 열 손잡이는 T1922 에서 걷음
+const T1554_W = BC.DOOR;   // ★[T1554] 자리 쓰기 문 — 아래 몸 x · y 쓰기 자리는 `BC.DOOR`(깬 몸 줄 ③)이면 쓰기 길(`BC.w` — 깨움 문) · 끔 = 종전 글자
 const TB = require('./tick-budget');   // ★[T687] 한 틱 공용 예산(손잡이 `T687_SHARED_BUDGET` · 끔 = 문마다 제 예산 그대로)
 //   ★[T687 ②] 같은 손잡이로 하루 마감 통짜를 더 잘게 — 생활층 한 마을의 갈래 경계 쉼표 · 사냥 밴드 짓기 뒤 · 인구 재동기 마을 하나씩(차례 그대로 · 끔 = 종전 글자)
 const T687_ON = TB.ON;

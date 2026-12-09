@@ -58,11 +58,11 @@ const T995_CONTACT_REACH = _t995On('T995_CONTACT_REACH'), T995_DRY_STANDOFF = _t
 //   켬: 마중 한 걸음이 막힌 칸이면 축별로 미끄러지고 둘 다 막히면 그 자리(villages `_warWalkGroupTo` 의 원점 걸음 줄과 같은 꼴 · 술어 = 호스트 `blockedCell`). 새 수 0.
 //   같은 손잡이가 battle-core 클램프(갇힌 몸은 걸어 나온다)와 villages 포진점(막혔으면 설 수 있는 가장 가까운 칸)을 켠다.
 const T1019_UNTRAP = typeof process !== 'undefined' && !!process.env && process.env.T1019_UNTRAP !== '0';   // ★[T1019 10-31] 켬 기본 후보 · 되돌림 `=0`
-// ★[T1145] 몸 x · y 열 정본(손잡이 `T1145_XY_COLS` · 끔 = 이 파일 무변 동작 — 아래 덮기 줄들이 안 열린다) — 병사 · 대형 병사의 x · y 쓰기는 몸에 쓴다 ⇒ 켬이면
-//   묶은 뒤 같은 칸에 **같은 읽기 식 · 같은 쓰기 식**의 접근자를 한 번 더 덮어 쓰기만 쓰기 길(`server/body-cols.js` `wx` · `wy` — 열 · 몸 칸)로 보낸다(종전 줄 글자 무변 · 브라우저엔 `require` 가 없어 늘 끔).
+// ★[T1554] 자리 쓰기 문(깬 몸 줄 ③ · 끔 = 이 파일 무변 동작 — 아래 덮기 줄들이 안 열린다) — 병사 · 대형 병사의 x · y 쓰기는 몸에 쓴다 ⇒ 켬이면
+//   묶은 뒤 같은 칸에 **같은 읽기 식 · 같은 쓰기 식**의 접근자를 한 번 더 덮어 쓰기만 쓰기 길(`server/body-cols.js` `wx` · `wy` — 깨움 문)로 보낸다(종전 줄 글자 무변 · 브라우저엔 `require` 가 없어 늘 끔).
+//   (T1145 열 손잡이 `T1145_XY_COLS` 는 T1922 에서 걷음 — 함수 이름 `_t1145Bind` · `d1145` 는 내력 그대로)
 const _BC = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./body-cols.js') : null;
-const T1145_XY_COLS = !!(_BC && _BC.ON);
-const T1554_W = !!(_BC && _BC.DOOR);   // ★[T1554] 자리 쓰기 문 — 병사 · 대형 병사 x · y 쓰기를 쓰기 길로(T1145 켬 또는 깬 몸 줄 ③ · 끔 = 종전 글자)
+const T1554_W = !!(_BC && _BC.DOOR);   // ★[T1554] 자리 쓰기 문 — 병사 · 대형 병사 x · y 쓰기를 쓰기 길로(깬 몸 줄 ③ · 끔 = 종전 글자)
 function _t1145Bind(o, p, k, m) {   // 읽기 = 종전 식(`p.x / k` · `/ m`) · 쓰기 = 종전 식의 수를 쓰기 길로(`v * k` · `v * m * k` — 같은 연산 · 같은 차례)
   if (m === 1) {
     Object.defineProperty(o, 'x', { get() { return p.x / k; }, set(v) { _BC.wx(p, v * k); }, enumerable: true, configurable: true });
