@@ -6949,12 +6949,20 @@ const _T1382_RKEYS = ['routeCache', 'routeRedigQ', '_routeRedigGen', '_routeRedi
   '_routePrimed', '_routePrimedKeys', 'walkCache', '_distBasis', 'distDirty', '_distIncrFrom'];
 const _t1382RtStat = { packed: 0, keys: 0, restored: 0, skip: {}, err: null };
 let _t1382RtPend = null;
+// ★★[T1942 2026-12-08 · S5 · T1951 부터 켬 기본 · `T1942_SNAP_LEAN=0` 끔] 원자 모드의 **돌고 있는 원자 저장**(날 마감 등 · `checkpoint` 있음)은 큰 캐시 셋
+//   (교역로 `routeCache` · 걸음 `walkCache` · 거리 바탕 `_distBasis` — 정확 꼴 메타의 약 9.7 MB)을 `vil.t1382Rt` 에 안 싣는다. 종료 저장(`_t1340Shut`)은 종전 그대로.
+//   다시 뜬 판: 교역로는 영속 교역로 줄이 · 걸음 캐시는 `t1340.st` 사본이 · 거리 바탕은 부팅 셈이 채운다. 길 메모(`ec` · `rb`) · 거리 행렬 · 교역 기록 · 서명은 그대로 싣는다
+//   — 그것까지 빼면 다시 뜬 판의 교역 거리가 갈린다(T1942 판 C: 날 63 광산1 · 광산3 행 거리 −24 ~ −36). `=0` = 이 줄 0(종전 바이트).
+const T1942_SNAP_LEAN = process.env.T1942_SNAP_LEAN !== '0';   // ★[T1951 2026-12-09] 켬 기본('0' 만 끔) — 로컬 꼴 뜬 세계 날 71 → 74 네 팔 · 끊고 다시 뜨기 둘(LEAN 켬 · 끔 같음)
+const _T1942_LEAN_KEYS = new Set(['routeCache', 'walkCache', '_distBasis']);
+const _t1942Stat = { lean: 0 };
 let _t1382DsKeep = null;   // ★[T1382 ㉤] 종료 저장의 도랑 지문(다시 뜬 판 첫 환호 적재 한 번만 본다)
 function _t1382RtTake(checkpoint) {
   const _t1382RtStatOut = checkpoint ? structuredClone(_t1382RtStat) : _t1382RtStat;
   if ((!checkpoint && !state._t1340Shut) || !T1340_EXACT) return null;
   const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())), T = new Map(), o = {};
-  for (const k of _T1382_RKEYS) { if (!(k in state)) continue; try { o[k] = _t1372Enc(state[k], C, T, 0); _t1382RtStatOut.keys++; } catch (e) { _t1382RtStatOut.skip[k] = e.message; } }
+  const lean = T1942_SNAP_LEAN && !!checkpoint; if (lean) _t1942Stat.lean++;   // ★[T1942] 돌고 있는 원자 저장만
+  for (const k of _T1382_RKEYS) { if (!(k in state)) continue; if (lean && _T1942_LEAN_KEYS.has(k)) continue; try { o[k] = _t1372Enc(state[k], C, T, 0); _t1382RtStatOut.keys++; } catch (e) { _t1382RtStatOut.skip[k] = e.message; } }
   const W = state.world; let dm = null;
   if (W && Array.isArray(W._distMatrix)) dm = W._distMatrix.map((r) => Array.from(r, (n) => (Number.isFinite(n) ? n : String(n))));
   _t1382RtStatOut.packed++;
@@ -26672,6 +26680,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
+  __t1942: { stat: () => Object.assign({ on: T1942_SNAP_LEAN }, _t1942Stat) },   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
   __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP, one: T1916_SNAP_ONE }, _t1903Stat, _t1916Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)

@@ -1,0 +1,54 @@
+표본 243.0초 · 파일 4
+계통: 걸음 ① 커널 앞문 _wwPre 25.5 %(61.9초) · 걸음 ④ 결정 문 _decOne(첫 거름 포함) 10.8 %(26.3초) · 결정 9.7 %(23.7초) · 걸음 ② 이동 문 _moveOne 9.1 %(22.1초) · 걸음 ③ 다섯 걸음 쓸기 _sweepOne 8.3 %(20.2초) · 존 틱 몸통(나머지) 7.3 %(17.8초) · 걸음 ⑤ 밀어내기 sepNpcs 5.6 %(13.6초) · 공간 색인 4.3 %(10.6초) · GC 2.9 %(7.1초) · 캐러밴 2.9 %(7.0초) · 저장(DB · 스냅) 2.7 %(6.4초) · econ 날 마감 · 틱 1.9 %(4.5초) · 그 밖 1.8 %(4.3초) · 마을 사람 걸음 1.6 %(3.8초) · 길 자국(roads) 1.4 %(3.4초) · 길 찾기 1.4 %(3.3초) · 방송 · 시야 1.4 %(3.3초) · 마을 틱 몸통(나머지) 1.0 %(2.4초) · 관찰기 · 판 자 훅 0.3 %(0.7초) · 집 짓기 0.1 %(0.2초) · 짐승(몹) 0.1 %(0.2초) · 도적 · 전쟁 0.1 %(0.1초) · 생활 층(npcLifeTick) 0.0 %(0.0초) · (program) 0.0 %(0.0초) · 몸마다 활성 판정 0.0 %(0.0초) · 쉼(idle) 0.0 %(0.0초)
+자기 시간 위:
+  1. 15.1 % _wwPreOne server/zone.js:20896
+  2. 8.2 % _sweepOne server/zone.js:22166
+  3. 6.3 % (익명) server/zone.js:21296
+  4. 6.3 % _wwPre server/zone.js:20912
+  5. 5.9 % _moveOne server/zone.js:21713
+  6. 3.4 % sepNpcs server/zone.js:5675
+  7. 2.9 % _t1322Skip server/zone.js:6513
+  8. 2.9 % (garbage collector) :0
+  9. 2.8 % _t1348Walk server/zone.js:6264
+  10. 2.3 % _rebuildSpatialInc server/zone.js:1638
+포함 시간 위:
+  1. 100.0 % (root) :0
+  2. 97.0 % processImmediate node:internal/timers:436
+  3. 97.0 % pump scripts/t745-vclock.js:100
+  4. 96.5 % (익명) file:///home/user/t1933/tools/t1933-tick.cjs:17
+  5. 94.8 % (익명) server/zone.js:21296
+  6. 25.5 % _wwPre server/zone.js:20912
+  7. 21.1 % _decOne server/zone.js:21419
+  8. 16.7 % _wwPreOne server/zone.js:20896
+  9. 11.5 % _t1322Skip server/zone.js:6513
+  10. 9.2 % _moveOne server/zone.js:21713
+  11. 8.3 % _sweepOne server/zone.js:22166
+  12. 7.3 % npcStep server/zone.js:6548
+  13. 6.3 % onGameTick server/villages.js:14654
+  14. 5.6 % sepNpcs server/zone.js:5675
+  15. 4.5 % decideNpcBehavior server/zone.js:4922
+  16. 4.5 % _t1348Walk server/zone.js:6264
+  17. 3.8 % rebuildSpatialIndex server/zone.js:1736
+  18. 3.4 % tickCaravanBodies server/villages.js:7492
+  19. 3.3 % _wwPost server/zone.js:20969
+  20. 3.2 % npcLifeTick server/villages.js:24378
+  21. 3.1 % _rebuildSpatialInc server/zone.js:1638
+  22. 2.9 % (garbage collector) :0
+  23. 2.8 % stampEntityPx server/roads.js:155
+  24. 2.8 % stampCell server/roads.js:118
+  25. 2.6 % _warSnapRequest server/villages.js:26111
+  26. 2.6 % _warSnapAtomicSave server/villages.js:26117
+  27. 2.5 % _t1348Dec server/zone.js:6177
+  28. 2.3 % drain server/awake-list.js:84
+  29. 2.0 % t1295S server/villages.js:18146
+  30. 1.8 % t1348Farm server/villages.js:17871
+  31. 1.6 % W.step server/walk-wasm.js:48
+  32. 1.5 % wasm-function[5] wasm://wasm/4e8a109e:1
+  33. 1.5 % _t1182Walk server/villages.js:7435
+  34. 1.5 % _t1295Walk server/zone.js:5878
+  35. 1.4 % _t316WalkAlways server/zone.js:5900
+  36. 1.4 % _dayEdge server/villages.js:14734
+  37. 1.4 % _t731Tick server/villages.js:14840
+  38. 1.3 % updateActiveChunks server/zone.js:861
+  39. 1.3 % slot server/stand-skip.js:111
+  40. 1.3 % _t1453ViewTick server/zone.js:1521

@@ -3,6 +3,7 @@
 // @bait 8   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
 if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[land1116] T1842 재봉사 수 고침 켬 기본 — 켬이면 ⑪ 짧은 랩 판의 표본 세계가 달라져 '뒤로 간 마을-해 0'이 1/51(농촌18 해 1 · 단당 일손 −2 %)로 선다(끔 전제 · 켠 세계에서 ⑪ 을 다시 고르는 것은 다음 카드)
+if (process.env.T1929_FAMINE_MF == null) process.env.T1929_FAMINE_MF = '0';   // ★[land1122 · PM 12-09] T1929 굶는 해 고침 켬 기본(land1121) — 켬이면 ⑪ 짧은 랩 판의 표본 세계가 달라져 '뒤로 간 마을-해'가 1/51(농촌15 해 1)이 된다. 이 하네스는 끈 세계 표본을 잰다(=0 이면 44/0 · 새 세계의 ⑪ 은 S1 회부)
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿는다
 // === scripts/test-t1642-wood-share.js — T1642: 나무 일을 "필요한 만큼만 · 하루의 몫으로"(손잡이 `T1642_WOOD_SHARE` · `T1617_WOOD_DAY` 켬 안 · 끔 기본) ===
 //   식(sim/economy-sim.js 의 `T1642` 블록 머리 주석 ㉮ ~ ㉱): H(d) = q·W ÷ (2d/v + c·q) · L = max(0, (지평 쓸 나무 − 곳간) ÷ 남은 날 − 나무꾼 몫) ÷ (H 단 × 땅).
