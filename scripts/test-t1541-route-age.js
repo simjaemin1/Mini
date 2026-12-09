@@ -30,7 +30,7 @@ if (__B) { const M = require('module'), fs = require('fs'), _l = M._extensions['
   M._extensions['.js'] = function (m, f) { if (f === __B.file) { let s = fs.readFileSync(f, 'utf8'); for (const [a, b] of (__B.ab || [[__B.a, __B.b]])) { const n = s.split(a).length - 1; if (n !== 1) { process.stdout.write(JSON.stringify({ baitN: n }) + '\\n'); process.exit(0); } s = s.replace(a, b); } m._compile(s, f); return; } return _l(m, f); }; }
 `;
 const kid = (env, js, bait) => {
-  const e = Object.assign({}, process.env, { ENABLE_VILLAGES: '0', T1541_ROUTE_AGE: '', T1527_ROUTE_KEEP: '', T1503_DIST_KEEP: '', T1503_CLOSE_SLICE: '', T1440_ROAD_RULE: '', T598_ROUTE_COST: '', T619_LOCAL_H: '' }, env);
+  const e = Object.assign({}, process.env, { ENABLE_VILLAGES: '0', T1541_ROUTE_AGE: '', T1527_ROUTE_KEEP: '', T1503_DIST_KEEP: '', T1503_CLOSE_SLICE: '', T1440_ROAD_RULE: '0', T598_ROUTE_COST: '', T619_LOCAL_H: '' }, env);
   if (bait) e.T1541_BAIT = JSON.stringify(Object.assign({ file: VF }, bait));
   try { return lastJson(execFileSync(process.execPath, ['-e', PRE + js], { env: e, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26, timeout: 180000 })); }
   catch (er) { return { err: String(er.stderr || er.message).slice(-800) }; }

@@ -1,0 +1,21 @@
+test-t1440-road-rule rc=0 21s 결과: 34 통과 · 0 실패
+test-t1447-grudge rc=0 20s 결과: 47 통과 · 0 실패
+test-t1494-grudge-ui rc=0 20s 결과: 31 통과 · 0 실패
+test-t1520-punish-flow rc=0 20s 결과: 40 통과 · 0 실패
+test-t1520-anyone rc=0 2s 결과: 21 통과 · 0 실패
+test-t1535-trace rc=0 13s 결과: 24 통과 · 0 실패
+test-t1551-pair-slice rc=0 3s === 17건 중 PASS 17 · FAIL 0 · 미끼 2 ===
+test-t1541-route-age rc=0 2s === 19건 중 PASS 19 · FAIL 0 · 미끼 5/5 ===
+test-t1503-day-close rc=0 9s 결과: PASS 50/50
+test-t1466-road-fast rc=0 6s 결과: 18 통과 · 0 실패
+test-t1470-road-pin rc=0 1s 결과: 11 통과 · 0 실패
+test-t1492-road-slice rc=0 10s 결과: 13 통과 · 0 실패
+test-t1899-apply-slice rc=0 2s 결과: 7 통과 · 0 실패
+test-t1914-judge-view rc=0 3s 결과: 7 통과 · 0 실패
+test-t1527-route-keep rc=0 9s === 21건 중 PASS 21 · FAIL 0 · 미끼 6/6 ===
+test-route-persist rc=0 874s === 65 통과 / 0 실패 ===
+test-t1495-beast-why rc=0 6s 17 통과 · 0 실패
+test-village-view rc=0 32s 결과: PASS 132 · FAIL 0
+test-t1238-terr-v2 rc=0 6s === T1238: 117건 중 PASS 117 · FAIL 0 ===
+
+[exited with code 0]
