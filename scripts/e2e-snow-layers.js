@@ -36,6 +36,7 @@
 //   판(`snowCm`)을 따로 찍는다(㉧ 덤불 · 약초 자리 · ㉣ 나무 자리). 문턱은 그대로(선 것 윗면 띠) + 같은 곡선(0.3 몫 = 0.30 ± 0.05 — 제 키 판이라 면이 같다).
 // ★[T1686 ③ PM 결정] ㉧ 덤불 · 약초는 **그 식물의 화소만**(끔 판 그 그림의 알파 불투명 화소 ∩ 켬 판 주인) 잰다 · 기준 "같은 곡선 0.30 ± 0.05" 그대로 ·
 //   켬 판은 끔 판과 **같은 시작 DB 의 새 사본**에서 띄운다(이어 띄우면 덤불이 따여 없어졌다) · 첫 눈 계단(0.05 · 0.1 · 0.2)을 재서 적는다(판정 아님).
+// ★[T1972] ㉧ 의 "같은 곡선 0.30 ± 0.05" → "제 키 0.3 은 덜 덮임(0 < 몫 ≤ 0.7)"('cap' 그리기는 f < 1 에서 윗가장자리만 희어져 몫이 그림마다 다르다 · `plantJudge` 주석) · ㉧ 선 칸은 식물에서 4 ~ 9칸(내 몸 상자 밖)
 // ★미끼 ⑤(@bait) — 덤불을 짧은 풀 면으로 읽는 사본(`bush: 'bush'` → `'sgrass'` · 바꾼 자리 1) → ㉧ 덤불 줄 빨강(같은 곡선이 갈린다)
 // ★미끼 ② — 이음매 섞기를 끊은 사본(제 존 값만 · 바꾼 자리 1 · `route`) → ④ "이음매 이어짐" 줄이 빨강 · `SNOW_SEAM_SHOTS=1` 이면 이음매 그림 두 장을 계측 폴더에 쓴다
 //
@@ -346,7 +347,10 @@ function plantJudge(map, caps, pc, bad0, nm, offMap) {
   const s = stats(map, pc, bad)[nm];
   if (!s || s.n < 150) return null;
   const w = whiten(nm, s);
-  return { s, w, same: Math.abs(w.frac - 0.30) <= 0.05, masked: !!(offMap && offMap.ownA) };
+  //   ★[T1972] "같은 곡선 0.30 ± 0.05" → "제 키 0.3 은 덜 덮임(0 < 몫 ≤ 0.7)": 식물은 'cap' 그리기라 덮인 몫 f < 1 에서는 윗가장자리 화소(e = 1)만 t < f 로 희어지고 f = 1 에서 다 희어진다
+  //     (T1686 보고 덧붙임 5 · 문턱 th = 1 − e(1 − t)) ⇒ 0.3 의 휘도 몫은 그 그림의 윗가장자리 몫이 정하지 0.30 이 아니다(약초 0.405 · T1648 이 다른 층에서 "같은 곡선"을 걷은 까닭과 같다).
+  //     제 키를 잘못 읽으면(미끼 ⑤ 덤불 h 10) 0.3 깊이에서 이미 다 덮여 몫이 1 언저리 → 이 줄이 가른다.
+  return { s, w, same: w.frac > 0 && w.frac <= 0.7, masked: !!(offMap && offMap.ownA) };
 }
 
 // ══ ★[T1648 ⑤ 2026-12-05] 깊이 판 — 덮인 화소 = 눈 빛 · 세계 자리 무늬(켬 판 존을 그대로 쓴다 · `T487_SNOW=1` 이면 서버가 `snowCm` 을 싣는다) ══
@@ -741,11 +745,17 @@ async function phase34(browser, z, central) {
       if (Math.hypot(ox + r.x - zx - vx, oy + r.y - zy - vy) > 1400) continue; all.push([ox + r.x - zx, oy + r.y - zy]);
       if (r.type === 'berry_bush' || r.type === 'herb') pts.push([ox + r.x - zx, oy + r.y - zy, r.type === 'herb' ? 1 : 0]); } }
     let best = null, bs = -1;
-    for (const p of pts) { let b = 0, h = 0; for (const q of pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) { if (q[2]) h++; else b++; } const sc = Math.min(b, 4) + Math.min(h, 4) + 0.01 * (b + h); if (sc > bs) { bs = sc; best = { x: p[0], y: p[1], bush: b, herb: h }; } }
+    //   ★[T1972] 앞을 가리는 것이 없는 덤불 · 약초만 — 그보다 아래(앞에 그려지는) 다른 자원(나무 · 바위)이 가로 96 px · 아래 160 px 안에 있으면 그 식물이 가려진다(T1972 첫 판 p 덤불 화소 3)
+    const hid = (p) => all.some((q) => (q[0] !== p[0] || q[1] !== p[1]) && Math.abs(q[0] - p[0]) < 96 && q[1] > p[1] - 8 && q[1] - p[1] < 160);
+    //   ★[T1972] 건물 곁(192 px 안) 덤불은 뺀다 — 둘째 판 p 덤불은 곳간 사다리 밑이라 마을 몸이 오가며 판마다 화소가 바뀌어(잡음) 185 화소가 다 셈 밖이었다
+    const BL = window.__getAllBuildings().map((b) => [b.wx - zx, b.wy - zy]), busy = (p) => BL.some((b) => Math.hypot(b[0] - p[0], b[1] - p[1]) < 192);
+    const cand = pts.filter((p) => !hid(p) && !busy(p)), use = cand.length ? cand : pts.filter((p) => !hid(p)).length ? pts.filter((p) => !hid(p)) : pts;
+    for (const p of use) { let b = 0, h = 0; for (const q of pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) { if (q[2]) h++; else b++; } const sc = Math.min(b, 4) + Math.min(h, 4) + 0.01 * (b + h); if (sc > bs) { bs = sc; best = { x: p[0], y: p[1], bush: b, herb: h, open: cand.length }; } }
     if (!best) return { all: pts.length };
     const B = new Set(window.__getAllBuildings().map((b) => Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32)));
     const c0 = [Math.floor(best.x / 32), Math.floor(best.y / 32)];
-    for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    //   ★[T1972] 선 칸은 덤불 · 약초에서 4 ~ 9칸 — 1 ~ 3칸이면 식물이 화면 가운데 내 몸 상자(±75 × −100 ~ +20 px · `entMask`)에 들어가 잡음으로 다 빠졌다(T1963 p 덤불 겹침 188 → 잴 화소 0)
+    for (let r = 4; r <= 9; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
       const cx = c0[0] + dx, cy = c0[1] + dy, t = window.__tileStateAt(cx, cy);
       if (!t || t.kind !== 'land' || t.road || B.has(cx + ',' + cy)) continue;
@@ -754,8 +764,9 @@ async function phase34(browser, z, central) {
     }
     return Object.assign(best, { all: pts.length });
   }, [V.cx * 32 + 16, V.cy * 32 + 16]);
-  ok(!!PS && PS.bush + PS.herb > 0 && PS.lx != null, '전제: ㉧ 덤불 · 약초 자리 — 덤불 · 약초가 선 곳 곁 빈 땅(제 키 판은 끔 지도에 그 층이 선 자리마다)', PS ? `마을 둘레 덤불 · 약초 ${PS.all} · 둘레 덤불 ${PS.bush} · 약초 ${PS.herb} · 선 칸 ${PS.lx != null ? [PS.lx, PS.ly].join(',') : '없음'}` : '없음');
-  if (PS && PS.lx != null) SC.push({ id: 'p', x: PS.lx, y: PS.ly, abs: [PS.zx + PS.lx, PS.zy + PS.ly] });
+  ok(!!PS && PS.bush + PS.herb > 0 && PS.lx != null, '전제: ㉧ 덤불 · 약초 자리 — 덤불 · 약초가 선 곳 곁 빈 땅(제 키 판은 끔 지도에 그 층이 선 자리마다)', PS ? `마을 둘레 덤불 · 약초 ${PS.all} · 둘레 덤불 ${PS.bush} · 약초 ${PS.herb} · 선 칸 ${PS.lx != null ? [PS.lx, PS.ly].join(',') : '없음'} · 안 가린 덤불 · 약초 ${PS.open}` : '없음');
+  //   ★[T1972] p 자리는 덤불 · 약초 판정만 — 마을 밖 덤불로 옮기니 화면 가장자리에 걸친 나무 수관 · 풀(윗면 띠가 화면 밖)이 (나) 에 들어와 빨강이 됐다. 다른 층은 v · b · h · t 가 본다(p 는 표 재료로만)
+  if (PS && PS.lx != null) SC.push({ id: 'p', x: PS.lx, y: PS.ly, abs: [PS.zx + PS.lx, PS.zy + PS.ly], plantOnly: true });
   ok(ROAD.length === 15, '전제: 길 띠 다섯 칸을 골랐다(땅 · 건물 없음)', `${ROAD.length / 3}칸`);
   const OFF = await tour(E, [null], '끔');
   const hkOff = Object.values(OFF).map((o) => o.hk).filter(Boolean);
@@ -849,6 +860,7 @@ async function phase34(browser, z, central) {
     for (const [nm, s] of Object.entries(st)) {
       (table[nm] = table[nm] || []).push({ at: sc.id, n: s.n, up: s.up, L: s.L.map((x) => +x.toFixed(2)) });
       if (s.n < 150) { say(`    · ${sc.id} ${KIND[nm] || nm}: 잴 화소 ${s.n} — 셈 밖`); continue; }
+      if (sc.plantOnly && !PLANTS.includes(nm)) { say(`    · ${sc.id} ${KIND[nm] || nm}: 덤불 · 약초 자리 — 표 재료(판정 밖 · 다른 자리가 본다) · 휘도 ${s.L.map((x) => x.toFixed(1)).join(' → ')}`); continue; }
       const k = map.names.indexOf(nm);
       if (!OFF[sc.id]) { say(`    · ${sc.id} ${KIND[nm] || nm}: 표 재료(판정 밖) — 휘도 ${s.L.map((x) => x.toFixed(1)).join(' → ')} · 희어진 화소 ${s.up}/${s.n}`); continue; }
       // (가) 적설 0 = 끔 — 같은 화소(두 판 잡음 밖)
@@ -872,8 +884,8 @@ async function phase34(browser, z, central) {
         const r = plantJudge(map, on.caps, pc, bad, nm, OFF[sc.id] && OFF[sc.id].map);
         if (!r) { say(`    · ${sc.id} ${KIND[nm]}: 제 키 판 잴 화소 150 아래 — 셈 밖`); continue; }
         (plantSeen[nm] = plantSeen[nm] || []).push(sc.id);
-        ok(r.masked && r.w.ok && r.same && pc.every((c) => c.set && c.still), `★(나) ${sc.id} ${KIND[nm]} — 제 키(h ${SNOWM.SURF_H[nm]} cm) 깊이에서 희어진다 · 단조 · 이어짐 · 같은 곡선(그 식물 화소만 — 끔 판 알파)`,
-          `깊이 ${pc.map((c) => c.cm).join(' · ')} cm · 화소 ${r.s.n} · 휘도 ${r.s.L.map((x) => x.toFixed(1)).join(' → ')} · 몫(0.3) ${r.w.frac.toFixed(3)} · 큰가 ${r.w.big} 단조 ${r.w.mono} 이어짐 ${r.w.cont} 같은 곡선 ${r.same}`);
+        ok(r.masked && r.w.ok && r.same && pc.every((c) => c.set && c.still), `★(나) ${sc.id} ${KIND[nm]} — 제 키(h ${SNOWM.SURF_H[nm]} cm) 깊이에서 희어진다 · 단조 · 이어짐 · 0.3 은 덜 덮임(그 식물 화소만 — 끔 판 알파)`,
+          `깊이 ${pc.map((c) => c.cm).join(' · ')} cm · 화소 ${r.s.n} · 휘도 ${r.s.L.map((x) => x.toFixed(1)).join(' → ')} · 몫(0.3) ${r.w.frac.toFixed(3)} · 큰가 ${r.w.big} 단조 ${r.w.mono} 이어짐 ${r.w.cont} 덜 덮임 ${r.same}`);
         continue;
       }
       const w = whiten(nm, s);
