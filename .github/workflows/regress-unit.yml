@@ -555,7 +555,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-09 · 서버 59종 · 잡 3개(합 초 306 · 307 · 304 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-09 · 서버 60종 · 잡 3개(합 초 307 · 307 · 308 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/3'
             list: >-
@@ -569,15 +569,15 @@ jobs:
               test-jungwon-boot.js
               test-physical-stone-cycle.js
               test-preserve-carry.js
-              test-t1065-tool-gate.js
-              test-t1066-village-fire.js
               test-t1128-kcal-tidy.js
               test-t1146-stone-rule.js
               test-t1186-blade-wear.js
               test-t1440-road-rule.js
               test-t1454-slow.js
               test-t1492-road-slice.js
+              test-t1984-door-journal.js
               test-t1989-wall-stay.js
+              test-terraincache.js
               test-zone-fauna.js
           - srv: '2/3'
             list: >-
@@ -590,7 +590,8 @@ jobs:
               test-regrow.js
               test-reset-world.js
               test-shelter.js
-              test-spoil2.js
+              test-t1065-tool-gate.js
+              test-t1066-village-fire.js
               test-t1093-shelter-roof.js
               test-t1125-welcome.js
               test-t1126-rock-yield.js
@@ -600,7 +601,6 @@ jobs:
               test-t2002-roof-anywhere.js
               test-t989-chunk-save.js
               test-weight.js
-              test-well.js
           - srv: '3/3'
             list: >-
               test-doors.js
@@ -609,6 +609,7 @@ jobs:
               test-guest-identity.js
               test-hall-units.js
               test-mob-hp-door.js
+              test-spoil2.js
               test-t1118-rack-age.js
               test-t1120-next-tool.js
               test-t1132-hall-view.js
@@ -620,7 +621,7 @@ jobs:
               test-t1520-punish-flow.js
               test-t1535-trace.js
               test-t1536-decay-rest.js
-              test-terraincache.js
+              test-well.js
               test-xhost-env.js
         # </ci-class srv>
     env:
