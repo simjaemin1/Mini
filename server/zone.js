@@ -144,7 +144,8 @@ const _t1989 = { byId: new Map(), byEdge: new Map(), st: { boot: 0, bootMs: 0, k
 //     (닫힘은 T1989 표 · 같은 술어) · ⓔ 부팅 때 DB 플레이어 바닥을 시드로 첫 틱에 한 번 판정. 표를 고치는 DB 문은 T1989 의 감싼 문 위에 한 겹 더(메모리에 없는 벽 · 문 · 바닥이 바뀌면 그 자리 방을 다시 본다).
 //   저장 칸 0(방은 벽 · 문 · 바닥에서 파생 — `rooms.js` 머리 규약). 방 안 불 · 상자 · 마을 집(T2002 길)은 안 만진다.
 const T2023_ROOM_STAY = process.env.T2023_ROOM_STAY === '1' && T1989_WALL_STAY;
-const _t2023 = { byId: new Map(), byCell: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0, keepRoom: 0, touch: 0, seed: 0 } };   // id → 바닥 꼴 · 칸 열쇠 → Set(id)
+const _t2023 = { byId: new Map(), byCell: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0, keepRoom: 0, touch: 0, seed: 0, dbEdge: 0, dbEdgeHit: 0 } };   // id → 바닥 꼴 · 칸 열쇠 → Set(id)
+const _t2033Memo = { ver: -1, m: new Map() };   // ★[T2033 덧] 꺼진 칸 DB 변 기억(buildings.ver 로 무름) — 머리에 둔다(TDZ · 부팅 insert 감쌈이 먼저 부름)
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
@@ -19097,7 +19098,7 @@ function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_F
   updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
 // ★[T1989] 하네스 문(읽기 · 청크 끄고 켜기 — `scripts/test-t1989-wall-stay.js`)
 function __t1989Bind() { return { T1989_WALL_STAY, _t1989, deactivateChunk, activateChunk, isBlockedByWall, findEdgeWall, buildings, db, BUILDING_SIZE, chunkManager, _tryBuildAt, _t1423BreakE, _t1423Ent, doDismantleBuilding, claims, active: () => activeChunkKeys }; }
-function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex() }); }   // ★[T2023] 하네스 묶음
+function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex(), wss, players, qtCollOn: () => !!qtColl, activeKeys: () => activeChunkKeys }); }   // ★[T2023] 하네스 묶음
 module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind, __t2023Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
@@ -20572,6 +20573,7 @@ function _edgeScan(cx, cy, side, floor, roomMode) {
       _t1989.st.hit++; return true;
     }
   }
+  if (roomMode && T2023_ROOM_STAY && !_t2033Live(cx, cy) && _t2033DbEdge(cx, cy, side, floor)) return true;   // ★[T2033 덧] 켬 — 방 판정만 · 꺼진 칸의 표 밖 벽 · 문(마을 · public)은 그 칸 DB 행
   // Phase 5-K: 경계 너머 ghost 벽 (이웃 zone 건물 미러) — local cell → 절대 cell 비교
   if (ghostBuildings.size) {
     const acx = cx + Math.floor(ZONE.worldOffsetX / BUILDING_SIZE);
@@ -20650,6 +20652,25 @@ function findFloorTile(cx, cy, floor) {
   }
   return null;
 }
+// ── ★[T2033 덧 · PM 결정(족보 1436)] 표 밖 벽에 기댄 플레이어 방 — 꺼진 칸을 방으로 다시 판정할 때 메모리 · T1989 표에 없는 변은 그 칸 DB 행(마을 · public 벽 · 문)을 본다
+//   (S3 T2002 가 지붕에서 쓴 길 · `db.getBuildingsInRect` = 색인 `idx_buildings_xy` · 칸 메모 — 건물 판이 바뀌거나 이 존이 DB 를 쓰면 비움). 걸음 술어(roomMode 아님)는 안 탄다.
+function _t2033Live(cx, cy) { return activeChunkKeys.has(chunkManager.keyOf(Math.floor(cx * BUILDING_SIZE / chunkManager.chunkSize), Math.floor(cy * BUILDING_SIZE / chunkManager.chunkSize))); }
+function _t2033DbEdge(cx, cy, side, floor) {
+  if (_t2033Memo.ver !== buildings.ver) { _t2033Memo.m.clear(); _t2033Memo.ver = buildings.ver; }
+  const key = (cy * 65536 + cx) * 4 + (side === 'N' ? 0 : side === 'E' ? 1 : 2) + ':' + (floor | 0), M = _t2033Memo.m;
+  if (M.has(key)) return M.get(key);
+  let hit = false, rows = [];
+  try { rows = db.getBuildingsInRect(cx * BUILDING_SIZE, cy * BUILDING_SIZE, (cx + 1) * BUILDING_SIZE, (cy + 1) * BUILDING_SIZE) || []; } catch (e) { rows = []; }
+  for (const r of rows) {
+    if (r.type !== 'wall' && r.type !== 'door') continue;
+    if (buildings.has('b' + r.id) || _t1989.byId.has('b' + r.id)) continue;   // 메모리 · 벽 표 것은 위에서 이미 봤다
+    let d = {}; try { d = r.data ? (JSON.parse(r.data) || {}) : {}; } catch (e) {}
+    if (((typeof d.floor === 'number' ? d.floor : 0) | 0) !== (floor | 0) || d.damaged || (d.side || 'N') !== side) continue;
+    hit = true; break;
+  }
+  _t2023.st.dbEdge++; if (hit) _t2023.st.dbEdgeHit++;
+  M.set(key, hit); return hit;
+}
 // ── ★[T2023] 바닥 표(T1989 꼴 그대로 · 벽 · 문 대신 바닥) ──
 function _t2023K(cx, cy, floor) { return (cy * 65536 + cx) * 8 + ((floor | 0) & 7); }
 function _t2023Ok(b) { return b && b.type === 'floor' && _t1989Mine(b.ownerId) && !isVillageTaggedBuilding(b); }
@@ -20680,9 +20701,9 @@ function _t2023Boot() {
   //   DB 문 셋 — T1989 감싼 문 위에 한 겹. 메모리에 없는 벽 · 문 · 바닥이 생기거나 바뀌거나 지워지면 그 자리 방을 다시 본다(다음 틱 `roomsFlush`).
   const _ins = db.insertBuilding, _upd = db.updateBuildingData, _del = db.deleteBuilding;
   const _of = (id) => _t2023.byId.get('b' + id) || _t1989.byId.get('b' + id) || null;
-  const _touch = (e) => { if (e && !buildings.has(e.id)) { _t2023.st.touch++; try { roomsTouchBuilding(e); } catch (x) {} } };
+  const _touch = (e) => { _t2033Memo.ver = -1; if (e && !buildings.has(e.id)) { _t2023.st.touch++; try { roomsTouchBuilding(e); } catch (x) {} } };
   db.insertBuilding = function (b) {
-    const dbId = _ins.call(db, b);
+    const dbId = _ins.call(db, b); _t2033Memo.ver = -1;
     if (b && b.type === 'floor') { try { let d = {}; try { d = JSON.parse(b.data || '{}') || {}; } catch (e) {} if (_t2023Put({ id: 'b' + dbId, dbId, type: 'floor', ownerId: b.owner_id, ownerName: b.owner_name, x: b.x, y: b.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) _t2023.st.ins++; } catch (e) {} }
     return dbId;
   };

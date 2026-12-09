@@ -88,7 +88,7 @@ const scope = (bl, qt) => {
   const buildings = new Map(bl.map((b) => [b.id, b]));
   //   ★[T703] T689(`T689_GC` · 기본 끔)가 술어 글자에 손잡이 하나와 빌려 쓰는 칸 둘을 넣었다 — 제품 머리(zone.js)와 같은 뜻으로 넘긴다(켬이면 같은 답인지도 이 판이 잰다)
   return new Function('qtColl', 'buildings', 'BUILDING_SIZE', 'ghostBuildings', 'ZONE', '_walk', 'DEBUG_COLLIDER', 'ZONE_ID', 'isBlockedByStairSide', 'isTerrainBlockedLocal',
-    'T689_GC', '_t689WOC', '_t689WNC', 'T1238_ON', '_t1441Wv', '_t1441NpcPass', 'T1989_WALL_STAY', '_t1989', '_t1989K', 'T2023_ROOM_STAY', '_t2023', '_t2023K',
+    'T689_GC', '_t689WOC', '_t689WNC', 'T1238_ON', '_t1441Wv', '_t1441NpcPass', 'T1989_WALL_STAY', '_t1989', '_t1989K', 'T2023_ROOM_STAY', '_t2023', '_t2023K', '_t2033Live', '_t2033DbEdge',
     SRC + '\nreturn { isBlockedByWall, findFloorTile, findCellFence, hasFloorSupportAt, straightPathClear };')(
     qt, buildings, SZ, new Map(), { worldOffsetX: 0, worldOffsetY: 0 }, { wallQ: 0 }, false, 't', () => false, () => false,
     process.env.T689_GC === '1', { cx: 0, cy: 0 }, { cx: 0, cy: 0 },
@@ -99,7 +99,9 @@ const scope = (bl, qt) => {
     //   ★[T1989] 벽 술어에 꺼진 청크 플레이어 벽 표(존 머리 `_t1989` · 끔 = 안 읽음) — 이 판의 건물은 다 메모리에 있어 빈 표가 제품과 같은 뜻
     process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byEdge: new Map(), st: { hit: 0 } }, () => 0,
     //   ★[T2023] 바닥 술어에 꺼진 청크 플레이어 바닥 표(존 머리 `_t2023` · 끔 = 안 읽음) — 이 판의 건물은 다 메모리에 있어 빈 표가 제품과 같은 뜻
-    process.env.T2023_ROOM_STAY === '1' && process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byCell: new Map(), st: { hit: 0 } }, () => 0);
+    process.env.T2023_ROOM_STAY === '1' && process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byCell: new Map(), st: { hit: 0 } }, () => 0,
+    //   ★[T2033 덧] 방 판정 갈래에 꺼진 칸 DB 변(존 머리 `_t2033Live` · `_t2033DbEdge`) — 이 판은 방 판정을 안 부르고 칸이 다 살아 있어 "늘 삶"이 제품과 같은 뜻
+    () => true, () => false);
 };
 const tree = (bl, keep) => { const q = new Quadtree(0, 0, W, H); for (const b of bl) if (keep(b)) q.insert({ x: b.x, y: b.y, ref: b }); return q; };
 
