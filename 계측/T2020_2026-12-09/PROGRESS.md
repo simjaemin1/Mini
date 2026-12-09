@@ -10,3 +10,5 @@ chain4(probe2 + srv gate) armed 13:50
 [chain3] 첫화면 그림 끝 14:07
 [chain3] 코너 그림 끝 14:15
 [chain4] probe2 끝 14:28
+[chain4] srv 끝 14:34
+chain5(long gate + lack-order x10) launched 14:35
