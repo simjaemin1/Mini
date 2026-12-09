@@ -36,3 +36,42 @@
 === 12건 중 PASS 12 · FAIL 0 ===
   [소요] 207초
   ✓ RC=0
+##### test-t1392-first-lot.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 49초
+  ✓ RC=0
+##### test-t1403-small-hut.js #####
+=== 19건 중 PASS 19 · FAIL 0 ===
+  [소요] 85초
+  ✓ RC=0
+##### test-t1351-mine-clock.js #####
+4 통과 · 0 실패
+4 통과 · 0 실패
+  [소요] 366초
+  ✓ RC=0
+##### test-t1403-walk-arrow.js #####
+=== 21건 중 PASS 21 · FAIL 0 ===
+  [소요] 76초
+  ✓ RC=0
+##### test-t1903-snap-cheap.js #####
+=== T1903: 통과 14 · 실패 0 ===
+  [소요] 392초
+  ✓ RC=0
+##### test-t1642-wood-share.js #####
+=== T1642: 통과 44 · 실패 0 ===
+  [소요] 541초
+  ✓ RC=0
+##### test-t1942-snap-lean.js #####
+  ✓ [상황 · 자명 통과 금지] 끔 — 원자 저장이 날마다 있고 큰 캐시 셋을 싣는다 · 교역로 쌍이 있다  {"atomic":2,"shut":1,"keysA":["routeCache","walkCache","_distBasis"],"keysS":["routeCache","walkCache","_distBasis"],"memoA":[true,true],"len":2997369,"rc":[15,15],"stat":{"on":false,"lean":0},"code":0}
+=== T1942: 통과 11 · 실패 0 ===
+  [소요] 181초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 12: test-harness-lint.js test-nippon-boot.js test-seed-hp.js test-t1342-gate-home.js test-t1345-body-day.js test-t1392-first-lot.js test-t1403-small-hut.js test-t1351-mine-clock.js test-t1403-walk-arrow.js test-t1903-snap-cheap.js test-t1642-wood-share.js test-t1942-snap-lean.js
+  실패 1: test-t1582-lack-order.js(rc=1)
+  걸린 시간 상위(초): test-t1642-wood-share.js 541 · test-t1903-snap-cheap.js 392 · test-t1351-mine-clock.js 366 · test-t1582-lack-order.js 265 · test-t1345-body-day.js 207 · test-t1942-snap-lean.js 181 · test-t1403-small-hut.js 85 · test-t1342-gate-home.js 80 · test-t1403-walk-arrow.js 76 · test-nippon-boot.js 62
+  걸린 시간 합: 하네스 2392초 · 러너 전체 1222초(그 사이 = 배수 · 정리 기다림 · 머리)
+  나란히(T1288): -j 2 · 배수 쉼 없음(남은 포트는 lib-port 가 피한다)
+  배수(T1161): 쉼 0번 × 8초 · 건넘 0번(앞 판이 남긴 아이 없음)
+exit 1

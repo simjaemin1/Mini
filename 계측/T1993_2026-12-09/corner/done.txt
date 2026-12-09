@@ -1,0 +1,5 @@
+corner off r1 09:34:06
+corner on r1 09:39:35
+corner off r2 09:45:09
+corner on r2 09:50:38
+J5 09:53:20

@@ -12,3 +12,8 @@ G2 core 끝 08:30
 G3 srv 끝 08:42
 G5 named 끝 08:43
 G3 srv 57/57 통과 08:50 · G5 첫 판은 경로 오타(scripts/scripts) → chain3 에서 다시 · G4 long 돎
+G4 long 끝 09:03
+G4 long 끝 09:09
+G5 named 끝 10:07
+addendum in 10:07:29
+addendum out 10:07:29
