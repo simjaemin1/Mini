@@ -13192,8 +13192,11 @@ function _warWorld(fight) {
     hold(ctx, u, e) { return fight.holder === u.side && !!e.ctl && !(T790_NO_SNAP && u._t1183Shooter === e); },   // 추격 없음 — 물러나는(대형으로 돌아간) 적은 지키는 쪽이 쫓지 않는다
     flee(ctx, u) {      // 자기 마을 쪽 · 다 왔으면 적 본대 반대쪽
       const h = fight.home[u.side];
+      if (T2003_FLEE_WALK && h) { const w = _t2003Flee(fight, ctx, u, h, dirTo); if (w) return w; }   // ★[T2003] 켬 — 달아나는 걸음 길(끔 = 아래 곧은 걸음 글자 그대로)
+      else {
       const r = h ? dirTo(u.x, u.y, h.x, h.y) : null;
       if (r && r.d > 2) return r;
+      }
       const c = ctx._cen[u.side === 'A' ? 'B' : 'A'];
       const a = (c && c.n) ? dirTo(c.x, c.y, u.x, u.y) : null;
       return a || { dx: 0, dy: 0 };
@@ -14650,6 +14653,24 @@ function _warReleaseAdv(f, A, g) {
 //   대치 시계를 되감는다(대치 0) · 대형에 남은 두 몸(ctl)은 싸우는 몸이라 궤주 정산(`fighting === 0`)도 안 열린다 → 날 384 ~ 영영 교전.
 //   켬 = 궤주 몸은 죽은 몸처럼 "모임"에서 뺀다(궤주 · 철수의 뜻은 그대로 — 대형 정본 술어 `routing` 만 읽음). 궤주 몸이 없는 대형은 술어가 같다.
 const T1987_ROUT_HOME = process.env.T1987_ROUT_HOME !== '0';   // ★[T1992] 켬 기본(버그 고침 · PM 결정 족보 1383) · 되돌림 `T1987_ROUT_HOME=0`
+// ★★[T2003 2026-12-09 · S9 · T1992 후보를 제 손잡이로] 손잡이 `T2003_FLEE_WALK`(끔 기본 · 미설정 · `0` · 그 밖 = 끔 = 곧은 걸음 종전 글자 · `T1987` 와 따로).
+//   궤주 몸은 집 점(`fight.home` = 마을 중심 · 건물 안일 수 있음)으로 곧게 달아나다 벽 · 건물에 붙어 떤다(눈에 보이는 버그).
+//   `path` = T1992 후보 그대로: 집 점이 막힌 칸이면 설 수 있는 가장 가까운 칸(`_warStandNear`) · 곧은 줄이 막혔으면 행군과 같은 걸음 길(`_warPathNext`) · 판정 0.5초 메모(전진 걸음과 같은 수).
+//   `1` = 위 + 손 안 적이 있는 동안은 있는 달아남 방향 식(적 본대 무게중심 반대쪽 · flee 끝 줄과 같은 식)을 먼저 — "손 안" = 근접 다가섬 거리 15 m(battle-core 근접 절 `d<15` 그대로 · 새 수 0).
+const T2003_FLEE_WALK = (process.env.T2003_FLEE_WALK === '1' || process.env.T2003_FLEE_WALK === 'path') ? process.env.T2003_FLEE_WALK : '';
+function _t2003Flee(fight, ctx, u, h, dirTo) {
+  if (u._t2003T == null || fight.t - u._t2003T >= 0.5) {
+    u._t2003T = fight.t; const MPC = state.warLive.M_PER_CELL;
+    const o = _warBlockedCell(Math.floor(h.x / MPC), Math.floor(h.y / MPC)) ? _warStandNear(h.x / MPC, h.y / MPC) : null;
+    u._t2003H = o ? { x: o.cx * MPC, y: o.cy * MPC } : h;
+    u._t2003C = _warClearLine(u.x, u.y, u._t2003H.x, u._t2003H.y);
+    if (T2003_FLEE_WALK === '1') { let near = false; for (const e of ctx.units) { if (e.side === u.side || !(e.hp > 0) || e.routing) continue; const dx = e.x - u.x, dy = e.y - u.y; if (dx * dx + dy * dy < 15 * 15) { near = true; break; } } u._t2003A = near; }
+  }
+  if (u._t2003A) { const c = ctx._cen[u.side === 'A' ? 'B' : 'A']; const a = (c && c.n) ? dirTo(c.x, c.y, u.x, u.y) : null; if (a) return a; }
+  const H = u._t2003H, q = dirTo(u.x, u.y, H.x, H.y);
+  if (q && q.d > 2) { if (u._t2003C) return q; const n = _warPathNext(u, H.x, H.y, fight); return (n && dirTo(u.x, u.y, n.x, n.y)) || q; }
+  return null;
+}
 function _warGroupReady(g) {
   if (!g || !g.units) return false;
   return g.units.every(u => { if (u.dead || (u.bu && u.bu.hp <= 0)) return true; if (T1987_ROUT_HOME && u.bu && u.bu.routing) return true; const t = _t790Place(g, u); return Math.hypot(t[0]-u.x, t[1]-u.y) <= (u.cmd ? state.warLive.MU.FOLLOW_SNAP : state.warLive.MU.FORM_R); });
