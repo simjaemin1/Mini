@@ -4262,7 +4262,8 @@ const _T598E = T598_ROUTE_EDGE || T1327_ROUTE_FIX;   // 이웃 잇기 규칙이 
 //   켬: ⓐ 교역로 격자(`ensureRouteGrid`)가 구조물 표를 본다 — 칸(울타리 · 발자국 · 개인 사유지)은 막힌 칸 · 변(벽 · 문)은 이웃 잇기 · 칸 BFS · 곧은 줄 검사가 넘지 않는다
 //        (거리행렬 · econ 은 지형 그대로 — 교역 거리는 이 카드 밖). ⓑ 길 표(쌍이 지나는 칸 → 쌍)를 캐시에 두고 구조물이 서거나 헐린 칸을 지나던 쌍만 버린다(전부 버리던 줄은 끔 갈래).
 //      ⓒ 판정 문(`t1440Judge` · `t1440Step` · `t1440Apply`) — 존의 짓기 문과 마을의 터 고르기가 부른다. ⓓ 가는 도중 막히면 그 자리에서 목적 마을까지 다시 구해 잇는다(되돌아오지 않는다).
-const T1440_ROAD_RULE = process.env.T1440_ROAD_RULE === '1';
+const T1440_ROAD_RULE = process.env.T1440_ROAD_RULE !== '0';   // ★[T1974] 켬 기본(되돌림 `=0` — 한 벌이 다 꺼진다)
+const _T1974_LOG = process.env.T1440_ROAD_RULE === '1' || process.env.T1440_LOG === '1';   // ★[T1974] 켬 기본 뒤로 길 규칙 · 원한 줄은 `=1` 을 적었거나 `T1440_LOG=1` 일 때만 찍는다(미설정 켬 = 새 표준 출력 줄 0 · land1122 T1467 꼴) · 끔(`=0`)은 종전대로
 // ★★[T1503 2026-11-27 · T1489 회부 1 · T1495 회부 1 · 손잡이 `T1503_DIST_KEEP`('1' 만 켬 · ★기본 끔 = 아래 갈래 하나도 안 닿는다 = main 글자 그대로)] **환호 적재가 거리를 안 바꾸면 거리행렬을 통째로 다시 세지 않는다.**
 //   종전(켬 · 끔 둘 다 `T1327_ROUTE_FIX` 켬 기본): 부팅 직후 환호 적재(`refreshDitchCells` → `_t1327DitchRedig`)가 이웃 잇기 메모(`_t598Edge`)를 통째로 비우고 `distDirty` 를 세워
 //     전쌍 BFS 를 다시 돈다(51마을 12.6초 셈 · 날 경계가 배경 셈보다 먼저 오면 첫 마감이 떠안아 11 ~ 40초 — 보고/T1489 · T1495).
@@ -7175,7 +7176,7 @@ function startReturnLeg(body, now) { // 도착 머묾(linger) 종료 → 귀환 
 //   유일하게 통행이 보장된 길 = 걸어온 역경로. (벽 인지 행렬은 Stage 5 정밀화 인계 — 모듈 헤더 참조)
 function isolateCaravanReturn(body, p, now) {
   const c = body.c, world = state.world;
-  if (T1440_ROAD_RULE) { _t1440S.iso = (_t1440S.iso | 0) + 1; console.log(`[${state.zoneId}] 🛤️ [T1440] ⚠ 고립 귀환 — 그 자리에서 다시 구한 길도 없다(규칙상 안 생긴다 · 수를 센다)`); }   // ★[T1440] 켬 · 로그 · 수
+  if (T1440_ROAD_RULE) { _t1440S.iso = (_t1440S.iso | 0) + 1; if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${state.zoneId}] 🛤️ [T1440] ⚠ 고립 귀환 — 그 자리에서 다시 구한 길도 없다(규칙상 안 생긴다 · 수를 센다)`); }   // ★[T1440] 켬 · 로그 · 수
   // ★★[T533] 이웃 존이 낀 몸(팔 켬 + 호스트 — 끔이면 두 줄 다 안 닿는다) — 받은 몸은 기록이 아직 econ 에 안 들었다(다음 경계에 든다 · 여기선 안 가른다) ·
   //   이웃 존 캐러밴은 집이 경계 너머라 이 존 곳간으로 못 돌린다 ⇒ 넘어온 경계 칸으로 되짚어 집 존에 돌려준다(`_xzIsolate`).
   if (c && c._xzPending) { body.repairFailN = 0; return; }
@@ -7250,7 +7251,7 @@ function _t1440Reroute(body, p) {
   let pushed = 0;
   if (extraPx > body.pxPerDay * 0.05) { pushed = Math.max(1, Math.ceil(extraPx / Math.max(1, body.pxPerDay))); _clockPush(body.c, pushed, body.phase); body.arriveAt += pushed * state.dayMs; body.delayedDays += pushed; }
   _t1440S.reroute++;
-  console.log(`[${state.zoneId}] 🐂 캐러밴#${body.c.id} [T1440] 국소 재경로 실패 → 그 자리에서 다시 구해 잇는다(연장 ${Math.round(extraPx)}px${pushed ? `, econ 도착 +${pushed}일` : ''})`);
+  if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${state.zoneId}] 🐂 캐러밴#${body.c.id} [T1440] 국소 재경로 실패 → 그 자리에서 다시 구해 잇는다(연장 ${Math.round(extraPx)}px${pushed ? `, econ 도착 +${pushed}일` : ''})`);
   return true;
 }
 // §5.5b 1단계 — 이동 중 차단: 로컬 A*(벽 인지 — 활성 청크는 건물이 메모리에 로드됨) 재경로 →
@@ -11203,14 +11204,14 @@ function _t1440RouteTemp(piece, x0, y0, x1, y1, M, bound) {   // 그 조각을 �
 //     같은 막힌 칸 · 같은 이웃 잇기 · 같은 칸 값 · 같은 스냅 · 같은 몸 칸 잇기(`_routeFinish`) · 같은 줄 검사(`clearRoute`) — 다른 것은 직선 편향 h 와 꺼냄 상한이 없다는 것뿐).
 //   재개형 — 판정 몫(틱 슬라이서 16ms)마다 조각을 표에 잠깐 넣고('__t1440tmp' — T1440 `_t1440RouteTemp` 와 같은 열쇠 · 판 번호 안 오름) 민 뒤 뺀다(몫 사이에 캐러밴 길 구하기가 조각을 안 본다).
 //   버퍼(코스 칸 수만큼 · 한 벌 17 MB 꼴)는 한 벌을 돌려 쓴다 — 쓰는 중이면 새로 짓고 끝나면 놓는다.
-const T1466_ROAD_FAST = (() => { const v = (typeof process !== 'undefined' && process.env && process.env.T1466_ROAD_FAST) || ''; return (T1440_ROAD_RULE && v && v !== '0') ? (v === '1' ? 'ad' : v) : ''; })();   // '1' = 고른 팔(㉮ + ㉱) · 그 밖 = 팔 글자(재기 — a · d · c · n)
+const T1466_ROAD_FAST = (() => { const v = (typeof process !== 'undefined' && process.env && process.env.T1466_ROAD_FAST != null && process.env.T1466_ROAD_FAST !== '') ? process.env.T1466_ROAD_FAST : '1';   /* ★[T1974] 켬 기본(미설정 · 빈 글자 = '1' · 되돌림 `=0`) */ return (T1440_ROAD_RULE && v && v !== '0') ? (v === '1' ? 'ad' : v) : ''; })();   // '1' = 고른 팔(㉮ + ㉱) · 그 밖 = 팔 글자(재기 — a · d · c · n)
 let _t1466Gv = 0;   // ★[T1466] 지형 판(칸 없는 무효화 · 도랑 — 판정 메모가 본다)
 const _t1466S = { multi: 0, pops: 0, cpu: 0, slices: 0, targets: 0, reach: 0, fin: 0, alloc: 0, free: 0 };
 // ═══ ★★[T1492 2026-11-30 · 재민 판정 79 · T1466 회부 1] 판정이 틱을 막지 않게 — 손잡이 `T1492_ROAD_SLICE`('1' 만 켬 · 끔 기본 · T1440 · T1466 켬 위에서만 뜻) ═══
 //   켬 = 판정(`job.slice`)의 덩어리가 몫 안에서 선다(RoadRule 생성기 — 줄 당기기 · 끊김 보기 · 칸 A* · 한 번 훑기 과녁마다 몸 칸 길) · 같은 판정 안 셈 기억 ·
 //     도는 도중 구조물 표가 바뀌면 바뀐 곳에 안 닿는 셈을 넘기고 다시 세운다(`RoadRule.judgeRebegin`) · 지형 판이 바뀌면 처음부터. 답은 끔과 같다(하네스 ①).
 //   끔 = 생성기를 한 번에 끝까지(종전 차례 · 종전 값 — 끈 판 같음).
-const T1492_ROAD_SLICE = !!T1466_ROAD_FAST && (typeof process !== 'undefined' && process.env && process.env.T1492_ROAD_SLICE === '1');
+const T1492_ROAD_SLICE = !!T1466_ROAD_FAST && (typeof process !== 'undefined' && process.env && process.env.T1492_ROAD_SLICE !== '0');   // ★[T1974] 켬 기본(되돌림 `=0`)
 const _t1492S = { restart: 0, restartAll: 0, finSlices: 0 };
 const _T1466_DX = [1, -1, 0, 0, 1, 1, -1, -1], _T1466_DY = [0, 0, 1, -1, 1, -1, 1, -1], _T1466_W = [100, 100, 100, 100, 140, 140, 140, 140];   // = path-core DIRS8 차례 · ORTHO 100 · DIAG 140
 let _t1466Pool = null;
@@ -11652,7 +11653,7 @@ function _t1440Boot(ZONE) {
   let rows = [];
   try { rows = (state.db && state.db.t1440FirstAll) ? state.db.t1440FirstAll(state.zoneId) : []; } catch (e) {}
   RoadRule.firstUse(rows, (k, len, pts) => { if (state.db && state.db.t1440FirstPut) state.db.t1440FirstPut(state.zoneId, k, len, JSON.stringify(pts)); });
-  console.log(`[${state.zoneId}] 🛤️ [T1440] 처음 길 — 길이 · 줄 ${rows.length}쌍 물려받음(길 표는 캐시를 채우며 선다)`);
+  if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${state.zoneId}] 🛤️ [T1440] 처음 길 — 길이 · 줄 ${rows.length}쌍 물려받음(길 표는 캐시를 채우며 선다)`);
 }
 //   존 DB 문(구조물 행이 서고 · 헐리고 · 부서졌다)이 그 칸을 알린다 — 메모는 바로 · 쌍은 모아 두었다 마을 틱 머리(또는 판정 · 길 구하기 앞)에서 한 번
 const _t1440Pend = { cells: new Set(), removed: new Set() };
@@ -11712,7 +11713,7 @@ function _t1440Validate(why) {
   _t1440Pend.cells.clear(); _t1440Pend.removed.clear();
   const n = _t1440Check([...state.routeCache.keys()], null, null);
   _t1440S.validate = (_t1440S.validate | 0) + 1; _t1440S.validateDrop = (_t1440S.validateDrop | 0) + n;
-  console.log(`[${state.zoneId}] 🛤️ [T1440] 물려받은 길 ${state.routeCache.size + n}쌍을 구조물 표로 봄(${why}) — 막힌 ${n}쌍 버림`);
+  if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${state.zoneId}] 🛤️ [T1440] 물려받은 길 ${state.routeCache.size + n}쌍을 구조물 표로 봄(${why}) — 막힌 ${n}쌍 버림`);
   return n;
 }
 //   판정 문 — 존(짓기 · 사유지 · 미리보기)과 마을(터 고르기)이 부른다. 흐름은 `road-rule.js` 머리 ④.
@@ -11745,7 +11746,7 @@ function _t1440ApplyOne(job, key, pts, old) {
   if (_T1959_BAIT.has('long') && pts && pts.length > 1) { const bk = pts.slice().reverse(); pts = pts.concat(bk, pts, bk, pts); }   // @bait 미끼 'long' — 규칙에 어긋난 길(처음 길 × 5)을 캐시에 남기는 사본(⑧ 켬 step1ok 줄이 빨개야 · 다시 파는 줄에도 안 넣는다)
   state.routeCache.set(key, pts || null);   // 길 표는 감싼 set 이 고친다(처음 길은 이미 있다 — 안 바뀐다)
   if (pts && !_T1959_BAIT.has('long')) _t1952Add(key);   // ★[T1952] 켬(이 함수는 길 규칙 켬에서만 불린다) · 그 자리 고친 길 — 뒤에서 처음부터 다시 판다
-  if (!pts) { _t1440S.noRoute = (_t1440S.noRoute | 0) + 1; console.log(`[${state.zoneId}] 🛤️ [T1440] 걸음 5 — 쌍 ${key} 길 없음(교역 0)`); }
+  if (!pts) { _t1440S.noRoute = (_t1440S.noRoute | 0) + 1; if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${state.zoneId}] 🛤️ [T1440] 걸음 5 — 쌍 ${key} 길 없음(교역 0)`); }
   if (state.db && state.db.upsertTradeRoute) { try { state.db.upsertTradeRoute(state.zoneId, key, state._routeSig || (state._routeSig = _routeSig()), pts ? JSON.stringify(pts) : null); } catch (e) {} }
   return 1;
 }
