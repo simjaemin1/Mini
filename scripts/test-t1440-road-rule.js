@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @bait 10   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+if (process.env.T1470_ROAD_PIN == null) process.env.T1470_ROAD_PIN = '0';   // ★[T1974] 길 규칙 한 벌 켬 기본 — T1470(길의 못)이 켜지면 ⑫c "그대로 둠" 알림에 '이 땅은 길의 못이 됩니다.' 한 줄이 더 붙는다. 이 하네스는 T1470 끈 T1440 을 잰다(길의 못은 test-t1470-road-pin)
 // === scripts/test-t1440-road-rule.js — 처음 길: 보호는 땅의 권리에서 · 길은 사유지와 마을 것을 비켜 간다 · 주인 없는 땅의 길 위 것은 부순다(T1440 셋째 판 · 손잡이 `T1440_ROAD_RULE` 끔 기본) ====
 //
 // ★왜 [지시 T1440 셋째 판 · ★재민 11-22 판정 47 · 48 · 49 · 50 · 정본 `설계/길막기_코너케이스_2026-11-22.md` §7]
@@ -501,7 +502,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, info) => { if (c) pass++; else fail++; console.log(`${c ? '  ✓' : '  ✗'} ${name}${info ? ' — ' + info : ''}`); };
 const run = (mode, bait, env) => {
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, mode, bait || '-'], { cwd: ROOT, encoding: 'utf8', timeout: 900000, maxBuffer: 64 << 20,
-    env: Object.assign({}, process.env, { T1440_ROAD_RULE: '', T1423_NO_BUILD: '', T1423_BLOCK_REACT: '' }, env || {}) });
+    env: Object.assign({}, process.env, { T1440_ROAD_RULE: '0', T1423_NO_BUILD: '', T1423_BLOCK_REACT: '' }, env || {}) });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `rc ${r.status} · ${String(r.stderr || '').slice(-900)}` };
   return JSON.parse(line.slice(2));

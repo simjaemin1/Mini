@@ -47,7 +47,7 @@ const _ffSet = new Map();   // 타는 불 목록(id → 건물) — 놓기 · �
 let _ffNowFn = () => Date.now();   // 테스트가 시계를 박는 한 곳
 const T1238_ON = !!SimVillages.T1238_TERR_V2;
 const T1440_ROAD_RULE = !!SimVillages.T1440_ROAD_RULE;
-const T1470_ROAD_PIN = T1440_ROAD_RULE && process.env.T1470_ROAD_PIN === '1';   // ★[T1470] 길을 받아들인 땅은 길의 못(끔 기본 · 끔 = T1440 바이트 · T1440 켬 위에서만)   // ★[T1440] 처음 길 — 놓는 순간 판정 · 길을 닫는 조각만 보호가 없다(villages.js 가 정한다 · '1' 만 켬 · 끔 기본 · 끔 = 모듈도 안 싣는다)
+const T1470_ROAD_PIN = T1440_ROAD_RULE && process.env.T1470_ROAD_PIN !== '0';   // ★[T1974] 켬 기본(되돌림 `=0`)   // ★[T1470] 길을 받아들인 땅은 길의 못(끔 기본 · 끔 = T1440 바이트 · T1440 켬 위에서만)   // ★[T1440] 처음 길 — 놓는 순간 판정 · 길을 닫는 조각만 보호가 없다(villages.js 가 정한다 · '1' 만 켬 · 끔 기본 · 끔 = 모듈도 안 싣는다)
 const RoadRule = T1440_ROAD_RULE ? require('./road-rule') : null;
 const T1423_BLOCK_REACT = !!SimVillages.T1423_BLOCK_REACT;   // ★[T1423 ⓑ] 길을 막으면 세계가 치운다(villages.js 가 정한다 · '1' 만 켬 · 끔 기본) · 맨 위에 둔다(지을 때 표를 고치는 줄이 읽는다)   // ★[T1238] 영토 v2 손잡이(villages.js 가 정한다 — T1207 켬 위에서만) · 맨 위에 둔다(부팅 중 콜라이더 술어가 읽어도 TDZ 0)
 const T1197_BODY = process.env.T1074_FOOD_DEBT !== '0' && process.env.T1197_MEAL_BODY === '1'; // ★[PM land1049] 끔 기본(`=1` 켬) — 켬 판 서버 1020 400날 인구 3,617 → 1,848 · 빈 마을 1 → 15(사냥 · 식사 몸 같이 · 가상 시계) · 켤 날 T1209 ·   // ★[T1197] econ `T1197_MEAL_BODY` 와 같은 글자(켬 기본 · `=0` 끔 · T1074 끔이면 안 선다) — 마을 몸 허기 면제 자리(`_gaugeStep`)
@@ -172,6 +172,8 @@ const Membership = require('./membership');   // ★[T11 2026-09-02] 마을 소�
 const Claims = require('./claims');           // ★[T45 2026-09-02] 사유지 v2 — 종류 영속·인접·연결성·부재 상태기(정본 하나)
 const Grudge = require('./grudge');           // ★[T1447] 마을이 사람에게 품는 원한(손잡이 `T1447_PERSON_GRUDGE` · 끔 기본 — 끔 = 셈 0)
 const T1447_PERSON_GRUDGE = Grudge.ON;
+const _T1974_LOG = process.env.T1440_ROAD_RULE === '1' || process.env.T1440_LOG === '1';   // ★[T1974] 켬 기본 뒤로 길 규칙 · 원한 줄은 `=1` 을 적었거나 `T1440_LOG=1` 일 때만 찍는다(미설정 켬 = 새 표준 출력 줄 0 · land1122 T1467 꼴) · 끔(`=0`)은 종전대로
+const _T1974_GLOG = process.env.T1447_PERSON_GRUDGE === '1' || process.env.T1440_LOG === '1';   // ★[T1974] 원한 줄도 같은 꼴
 const T1520_ZONE = Grudge.FLOW;              // ★[T1520] 토벌 흐름 · 잃은 값 원한(`T1520_PUNISH_FLOW` — T1447 켬 위에서만 · 끔 = 아래 T1520 줄 무동작)
 const Deeds = require('./deeds');             // ★[T1305] 사유지 돌봄(마을 무관 선포 · 숫자 상한 대신 돌봄) — 손잡이 `T1305_DEEDS`(끔 기본 · 끔 = 아무 데서도 안 부른다)
 const _T1341_ON = !!require('./events').T1341_OWN_HOUSE;   // ★[T1341] 제 집 줄기 · 의뢰 갚음 0(끔 기본 · 값은 `events.js` 한 자리) — 클레임 문 · 납품 알림 두 자리만 읽는다
@@ -7267,7 +7269,7 @@ function _t1440ZoneBoot() {
   _t1440Booting = false;
   n.cpuMs = +(_t1440Cpu() - c0).toFixed(1);
   _t1440Zs.boot = n;
-  console.log(`[${ZONE_ID}] 🛤️ [T1440] 구조물 표 — 행 ${n.rows}(마을 것 ${n.V} · 사유지 안 ${n.P} · 주인 없는 땅 ${n.U} · 표시 ${n.marked}) · 사유지 ${n.claims}(길이 지나는 칸 ${n.pass}) · ${n.cpuMs}ms CPU`);
+  if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${ZONE_ID}] 🛤️ [T1440] 구조물 표 — 행 ${n.rows}(마을 것 ${n.V} · 사유지 안 ${n.P} · 주인 없는 땅 ${n.U} · 표시 ${n.marked}) · 사유지 ${n.claims}(길이 지나는 칸 ${n.pass}) · ${n.cpuMs}ms CPU`);
   _t1492Load();   // ★[T1492 ④] 다시 켜기 전 확인 중이던 선포
 }
 //   판정 하나(조각 서명 + 걸음 메타마다 · 끝난 것도 낡으면 다시)
@@ -7308,9 +7310,10 @@ function _t1440Ask(player, sig, text) {
 const _T1440_CHOOSE = new Set(['claim', 'lot', 'retake']);
 const _T1440_ROAD_Q = '이 칸에는 길이 지나갑니다. 비켜 가게 할까요(기본), 길을 그대로 둘까요?';
 function _t1440Choose(player, piece, sig) {
-  const touch = RoadRule.rTouching(piece);
-  if (!touch.length) return null;   // 길에 안 닿는다 — 고를 것 없음(아래 판정 = free)
   const ch = player._t1440Road || '';
+  if (T1492_ROAD_SLICE && ch !== 'keep:' + sig) { if (!RoadRule.rAny(piece)) return null; }   // ★[T1914] 켬 — 닿나만 볼 때는 첫 쌍에서 멈춘다(같은 답 · 놓는 틱에 쌍 수백의 마디 칸을 다시 걷던 몫)
+  const touch = (T1492_ROAD_SLICE && ch !== 'keep:' + sig) ? null : RoadRule.rTouching(piece);
+  if (touch && !touch.length) return null;   // 길에 안 닿는다 — 고를 것 없음(아래 판정 = free)
   if (ch === 'avoid:' + sig) { if (player._t1440RoadN !== ch) { player._t1440RoadN = ch; _t1440Zs.road.avoid++; } return null; }   // 비켜 가게 — 아래 판정 그대로(줄에 서면 같은 메시지가 같은 고름을 싣고 다시 온다 · 셈은 한 번)
   if (ch === 'keep:' + sig) {
     player._t1440Road = null;
@@ -7356,7 +7359,7 @@ function _t1440Gate(player, piece, how, meta, opts) {
 //   놓은 뒤 — 새 길 저장 · 이 조각에서 길이 지나는 칸 · 남의 사유지 길이 지나는 칸 · 그 칸의 막는 것 표시
 function _t1440Done(g, player) {
   if (!g || !g.job) return;
-  try { _t1440Zs.applied += SimVillages.t1440Apply(g.job) | 0; } catch (e) {}
+  try { _t1440Zs.applied += (T1492_ROAD_SLICE ? SimVillages.t1440Apply(g.job, true) : SimVillages.t1440Apply(g.job)) | 0; } catch (e) {}   // ★[T1899] 켬 = 저장을 줄에(틱 몫 · `_t1440Tick`)
   for (const [cid] of g.other || []) _t1440PassClaim(claims.get(cid), true, player);
 }
 //   사유지 칸이 "길이 지나는 칸"이 됐다 — 저장 칸 하나(행 0) · 표에 · 주인에게 알림 · 그 칸의 막는 것(이미 선 것)은 표시
@@ -7401,7 +7404,7 @@ function _t1440Build(player, piece, how) {
     }
     return _t1440Ask(player, sig, vil != null ? '이 칸은 길이 지나는 칸입니다. 여기에 세운 막는 것은 길을 닫는 조각이 되고, 이 마을 사람들이 치웁니다.' : '이 칸은 길이 지나는 칸입니다. 여기에 세운 막는 것은 길을 닫는 조각이 되고, 누구든 치울 수 있습니다.');
   }
-  if (!priv && !_t1440VilOwner(player.playerId) && RoadRule.rTouching(piece).length > 0) { _t1440Zs.roadNote++; send(player.ws, { type: 'notice', text: '여기는 길입니다. 사유지가 아닌 땅의 길 위에 세운 것은 누구든 치울 수 있습니다.' }); }
+  if (!priv && !_t1440VilOwner(player.playerId) && (T1492_ROAD_SLICE ? RoadRule.rAny(piece) : RoadRule.rTouching(piece).length > 0)) { _t1440Zs.roadNote++; send(player.ws, { type: 'notice', text: '여기는 길입니다. 사유지가 아닌 땅의 길 위에 세운 것은 누구든 치울 수 있습니다.' }); }
   return null;
 }
 //   완공 행이 움집터의 표시를 물려받는다(움집 벽 · 바닥 · 앵커 — 표시는 놓을 때 한 번 정한다)
@@ -7419,8 +7422,9 @@ function _t1440Tick() {
       try { if (SimVillages.t1440VilJob(tc.vil, id, e.px, e.py, tc.why !== 'passCell')) _t1440Zs.vilJob++; } catch (x) {}
     }
   }
-  if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { SimVillages.t1466LandStep(_t1440Budget()); } catch (e) {} } return; }   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
-  const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = 0;   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
+  let _t1899U = 0; if (T1492_ROAD_SLICE && SimVillages.t1899ApplyStep) { try { const _b = _t1440Budget(); _t1899U = SimVillages.t1899ApplyStep(_b > 0 ? Math.max(0.5, Math.min(_b, TB.left(_b))) : 0) || 0; } catch (e) {} }   // ★[T1899] 놓은 뒤 새 길 저장 — 판정보다 먼저 · 같은 틱 몫에서
+  if (!_t1440Q.length) { if (SimVillages.T1466_ROAD_FAST) { try { const _lb = _t1440Budget(), _lb2 = (T1492_ROAD_SLICE && _lb > 0) ? ((SimVillages.villagesBusy && SimVillages.villagesBusy()) ? 0 : Math.min(_lb - _t1899U, TB.out(_lb, 't1466land') ? 0 : TB.left(_lb))) : _lb; if (!(T1492_ROAD_SLICE && _lb > 0 && _lb2 < 0.5)) SimVillages.t1466LandStep(_lb2); } catch (e) {} } return; }   // ★[T1940] 켬 — 굽기는 하루 마감이 열려 있지 않을 때만 · 틱 공용 몫의 남은 몫 안에서만(제 몫 16 ms 를 따로 쓰면 뒤 차례 주민 결정 문이 잘리고 → 다음 틱 결정 몫을 앞에 남겨 → 하루 마감이 틱마다 1 ms 만 받아 첫 마감이 길잡이 표 굽기 내내 멎었다 · onb Q14 · Q19)   // ★[T1914] 켬 — 저장 몫을 쓴 틱은 굽기 몫에서 뺀다(같은 틱 몫 · 다 썼으면 이 틱은 안 굽는다)   // ★[T1466 ㉱] 줄이 비었을 때만 — 길잡이 표 굽기(몫 안 · 다 구웠으면 바로 나온다)
+  const B0 = _t1440Budget(), B = (T1492_ROAD_SLICE && B0 > 0) ? Math.max(0.5, Math.min(B0, TB.left(B0))) : B0; let used = _t1899U;   // ★[T1899] 저장에 쓴 몫을 판정 몫에서 뺀다(끔 = 0)   // ★[T1492 ②] 틱 공용 예산의 남은 몫(하한 0.5 ms — 판정 몫 하한 그 수)
   if (T1492_ROAD_SLICE && B < B0) _t1492Z.tbCut++;
   let _t1492Ch = false;
   while (_t1440Q.length) {
@@ -7463,7 +7467,7 @@ function _t1440PeekMsg(player, m) {
   if (!piece) { send(player.ws, { type: 't1440_peek', key, st: 'free' }); return; }
   if (m.what !== 'rect' || m.kind === 'hut') {   // 플레이어 구조물 · 움집터 — 판정 없음
     let pass = false, priv = false; for (const k of _t1440PCells(piece)) { const o = RoadRule.claimAt(RoadRule.KX(k), RoadRule.KY(k)); if (o) { priv = true; if (o.pass) pass = true; } }
-    send(player.ws, { type: 't1440_peek', key, st: pass ? 'closing' : (!priv && RoadRule.rTouching(piece).length > 0 ? 'road' : 'free') }); return;
+    send(player.ws, { type: 't1440_peek', key, st: pass ? 'closing' : (!priv && (T1492_ROAD_SLICE ? RoadRule.rAny(piece) : RoadRule.rTouching(piece).length > 0) ? 'road' : 'free') }); return;
   }
   const job = _t1440Job(piece, _t1440Sig(piece), { cls: 4, max: m.npc ? 2 : 5, early: !!m.npc });   // 짓기 문과 같은 메타(같은 판정 메모)
   if (job.phase !== 'done') SimVillages.t1440Step(job, _t1440Budget());
@@ -7538,7 +7542,7 @@ function _t1440Break(id, by, W) {
     if (h === 'online') _t1440Zs.vpOn += VP_BREAK_FENCE; else _t1440Zs.vpOff += VP_BREAK_FENCE;
     }
   } else if (own && _t1440VilOwner(own)) { try { _t1440Zs.grudge += SimVillages.t1440Grudge(own, []) | 0; } catch (x) {} }
-  console.log(`[${ZONE_ID}] 🛤️ [T1440] ${r.mark ? '길을 닫는 조각' : '길 위 주인 없는 것'}(${r.type} @${e.cx},${e.cy} · ${r.ownerName || own}) — ${vn} 캐러밴이 부수고 지나감`);
+  if (!T1440_ROAD_RULE || _T1974_LOG) console.log(`[${ZONE_ID}] 🛤️ [T1440] ${r.mark ? '길을 닫는 조각' : '길 위 주인 없는 것'}(${r.type} @${e.cx},${e.cy} · ${r.ownerName || own}) — ${vn} 캐러밴이 부수고 지나감`);
   return true;
 }
 //   마을 일감(villages.js `_t1423Day` — T1423 소식 · 일감 사다리 그대로) — 마을 땅 위 길이 지나는 칸의 막는 것(vm 표시)만
@@ -7550,7 +7554,7 @@ function _t1440FreeToBreak(b, player) {
   const tc = b.data && b.data.t1440c;
   if (tc) return (tc.vil == null || _t1440Member(player, tc.vil)) ? 'mark' : false;
   const r = _t1440Row.get(b.id);
-  return (r && r.piece && r.cls === 'U' && RoadRule.rTouching(r.piece).length > 0) ? 'road' : false;
+  return (r && r.piece && r.cls === 'U' && (T1492_ROAD_SLICE ? RoadRule.rAny(r.piece) : RoadRule.rTouching(r.piece).length > 0)) ? 'road' : false;
 }
 if (T1440_ROAD_RULE) _t1440ZoneBoot();
 // 마을 장인 몸의 작업 자리(T1196 · 존 시설 목록 — 반경 안 가장 가까운 그 창의 시설) // ★[T1454] 켬 — 고장 난 시설은 고르지 않는다 · 고른 시설의 걸리는 시간 배수(m — 몸이 그 자리에서 머무는 제작 시간에 곱한다 · 같은 식)
@@ -8269,7 +8273,7 @@ const server = http.createServer((req, res) => {
         ? SimVillages.routeDebug({ audit: parseInt(u.searchParams.get('audit') || '0', 10) || 0, invalidate: u.searchParams.get('invalidate') === '1',
             // ★[T85] `?resume=N&budget=K` — 캐시 N 쌍을 **재개형으로 다시 파서** 비트 동일인지 본다.
             resume: parseInt(u.searchParams.get('resume') || '0', 10) || 0,
-            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0 })
+            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1' })   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
         : { err: 'routeDebug 미탑재' }));
     } catch (e) { res.end(JSON.stringify({ err: e.message })); }
     return;
@@ -9567,7 +9571,7 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1631_FOX_SHEET === '0' ? {} : { foxSheet: true }),   // [T1631 · T1904] 여우(`red_fox`)를 VARCO 그림판으로(`/assets/animals/red_fox/`) — 켬 기본(`'0'` 만 끔 · PM T1904) · 끔이면 칸이 없다(welcome 바이트 동일) · 서버 여우 값은 안 닿는다
       ...(T1438_DECAY ? { t1438: { types: Decay.typesList() } } : {}),   // [T1438] 구조물 낡음 — 우클릭 손질 줄 · 부위별 내구(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(process.env.T492_SEASON_AMB === 'on' ? { seasonAmb: true } : {}),   // [T492] 계절 환경음 손잡이 — 끔이면 칸이 없다(welcome 바이트 동일)
-      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1, ...Trees.leafPack() } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
+      ...(T1629_LEAF ? { leafSeason: { days: T1629_LEAF_DAYS, ...(T1653_LEAF_DATES ? { dates: 1, ...Trees.leafPack() } : {}), ...(T1658_FRUIT_OVER ? { fruit: 1 } : {}), ...(T1947_LEAF_FIRST ? { first: 1 } : {}), ...(T1967_LEAF_TODAY ? { today: 1 } : {}) } } : {}),   // [T1629 · ★재민 판정 114 · 켬 기본] 활엽 수관 철 판(가을 물듦 · 겨울 빈 가지)을 적설 칸이 아니라 달력에서 · 철 경계 앞 `days` 날에 걸쳐 나무 자리 차례로(40-r2 `_t1629Season`) — 되돌림 `T1629_LEAF_SEASON=0` 이면 칸이 없다(welcome 바이트 동일 · 수관은 종전 T487 길)
       ...(_t507On() ? { t507Verbs: true } : {}),
       ...(SimVillages.T1207_TERR_REAL ? { t1207: true } : {}),   // [T1207] 땅 우클릭에 '영토 넓히기'(끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1238_ON ? { t1238: true } : {}),   // [T1238] 끌어 고르기 · 칸 진척 · 취소 · 뽑기 · 빠지는 칸 · 남의 작물 확인(끔이면 칸이 없다 · welcome 바이트 동일)
@@ -12027,6 +12031,13 @@ const T1653_LEAF_DATES = process.env.T1653_LEAF_DATES !== '0';
 //   끔이면 그 칸이 없다 ⇒ welcome 바이트 = T1653 · 클라는 열매 달린 나무를 종전 `_a`(가을 잎 + 열매 한 장)로 그린다 · 화소 같음. 켬이면 클라가 그 나무의 그날 철 판(초록 · 가을 잎 · 낙엽 뒤엔 빈 가지)을 고르고
 //   그 위에 열매만 투명 판(`tree_species.json` 의 `over` 칸 · `_r`)을 얹는다 — 잎이 진 판 위에는 열매를 안 얹는다. 서버 열매 비트(`fs` · `fruitNow`)는 무변(서버는 그림을 안 고른다).
 const T1658_FRUIT_OVER = process.env.T1658_FRUIT_OVER !== '0';
+// ★★[T1947 2026-12-09 · T1939 회부 2] **철 잎 판을 나무 그림 줄 맨 앞에** — 손잡이 `T1947_LEAF_FIRST`(**켬 기본**[T1967] · `'0'` 만 끔 · 서버 env 하나 → welcome `uiCfg.leafSeason.first = 1` · 클라 상수 0).
+//   느린 망(42 KB/s)에서 철 잎으로 바뀌는 때가 503초였다 — 나무 그림 50장(8.4 MB)이 게임 그림 전체(38 MB)와 한 몫을 나눠 쓰는데 철 잎 판이 줄 맨 뒤였다.
+//   켬이면 클라가 그날 서는 철 판(가을 · 겨울 · 종 표의 칸)을 높은 차례(`fetchPriority = 'high'`)로 · 화면 안 나무의 종부터 청한다. 받는 차례만 바뀐다 — 그림 · 이름 · 고르기 · 화소는 같다. 끔이면 칸이 없다 = welcome 바이트 종전.
+const T1947_LEAF_FIRST = process.env.T1947_LEAF_FIRST !== '0';   // ★[T1967 · PM 켬 기본] 미설정 = 켬 · `'0'` 만 끔(되돌리기 `T1947_LEAF_FIRST=0` → welcome 에 `first` 칸 없음 = 바이트 종전)
+// ★★[T1967 2026-12-09 · T1947 덧붙임] **그날 안 서는 철 판 · 철 판이 대신하는 여름 잎 판은 줄 맨 뒤로** — 손잡이 `T1967_LEAF_TODAY`(**끔 기본** · `'1'` 만 켬 · `T1947_LEAF_FIRST` 가 켜져 있을 때만 뜻이 있다 · welcome `uiCfg.leafSeason.today = 1`).
+//   받는 차례만 바뀐다(받는 그림 집합 · 이름 · 화소 같음 · 서버 값 0). 끔 = 칸 없음 = welcome 바이트 종전.
+const T1967_LEAF_TODAY = process.env.T1967_LEAF_TODAY === '1';
 function weatherNow() {
   const now = Date.now();
   if (_wxHint.v && now - _wxHint.at < 1000) return _wxHint.v;
@@ -16530,7 +16541,7 @@ function _t1447Raze(pid, cells, vname, bodies) {
     for (const [k, n] of box) { const G = _spawnGroundItems({ x: e.px, y: e.py, floor: 0 }, k, [{ n, kg: +(Weights.kgOfOrDefault(k) * n).toFixed(3) }]); drops += G.length; }   // 상자 짐 — 그 자리 바닥(분해는 짐에 넣는다 · 부서지면 바닥)
   }
   _t1447Z.razed = (_t1447Z.razed || 0) + razed;
-  console.log(`[${ZONE_ID}] ⚔️ [T1447] ${vname} 토벌대가 ${pid} 사유지의 건물 ${razed}채를 부숨(친 횟수 ${hits})`);
+  if (!T1447_PERSON_GRUDGE || _T1974_GLOG) console.log(`[${ZONE_ID}] ⚔️ [T1447] ${vname} 토벌대가 ${pid} 사유지의 건물 ${razed}채를 부숨(친 횟수 ${hits})`);
   return { razed, hits, drops };
 }
 function _t1447Unclaim(pid, keys) {
