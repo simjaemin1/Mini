@@ -43,6 +43,7 @@ const CONS_LINE = "  if (T692_SEED_RESERVE && r === 'wood' && v._seedReserve > 0
 const CAP_LINE = '  if (T692_SEED_RESERVE && v._seedReserve > 0) v._seedReserve = Math.min(v._seedReserve, v.storage.wood || 0);';
 const CAND_LINE = '        const stock = v1.seedReserveAvail(a.v, r);';
 const BUY_LINE = '      const _buy = _impactBuyV2(c.to, returnRes, _budget, v1.seedReserveHeld(c.to, returnRes));';
+const RET94_LINE = '  const buy = _impactBuyV2(b.v, r, budget, v1.seedReserveHeld(b.v, r));';   // ★[T1794] 받아 올 짐 값(끔 기본 `T1794_RETURN_VALUE`)도 정산과 같은 비축 문으로 되사 감 수량을 센다
 
 // 아이 프로세스 — env 를 바꿔 v1 · v2 를 새로 적재하고 값을 JSON 으로 돌려준다(손잡이는 적재 때 읽는다)
 //   mutate: [파일, 찾을 글자, 바꿀 글자] — 적재 때 그 사본 글자만 바꾼다(미끼 — 디스크 무변 · T659 · T683 하네스 그 문법)
@@ -164,7 +165,7 @@ ok((S1.split('process.env.T692_SEED_RESERVE').length - 1) === 1 && (S2.split('T6
 ok(S1.includes(SET_LINE) && S1.indexOf(SET_LINE) > S1.indexOf('function createVillage(') && (S1.split('v._seedReserve = _woodBonus').length - 1) === 1, 'ⓔ 비축이 서는 자리 하나 — `createVillage` LANDFIT 가산 줄');
 ok(S1.includes(CONS_LINE) && S1.includes(CAP_LINE) && (S1.split('v._seedReserve = Math.').length - 1) === 2, 'ⓔ 줄어드는 자리 하나(`_cons`) · 깎는 자리 하나(`tickVillage` 머리) — 그 밖에 비축을 쓰는 줄 0');
 //   ★[T1347] 여섯째 = 받아 올 짐 파는 쪽 문(`_t1347Sells` — 종전 받아 올 짐 문의 "비축 뺀 곳간 > 1" 그대로 · 같은 함수를 부른다 · 끔 기본 `T1347_FETCH`)
-ok((S2.split('v1.seedReserveAvail(').length - 1) === 6 && S2.includes(CAND_LINE) && S2.includes('v1.seedReserveAvail(v, r) > 1 && !_t1347Ordered(v, r, day)') && (S2.split('v1.seedReserveHeld(').length - 1) === 1 && S2.includes(BUY_LINE), 'ⓔ v2 곳간 읽기 여섯(발주 후보 · 출발 때 귀환 후보 · 도착 무효 판정 · 다시 고르기 · 귀환 당김 훅 · 받아 올 짐 파는 쪽 문) · 되사 감 수량 한 자리');
+ok((S2.split('v1.seedReserveAvail(').length - 1) === 6 && S2.includes(CAND_LINE) && S2.includes('v1.seedReserveAvail(v, r) > 1 && !_t1347Ordered(v, r, day)') && (S2.split('v1.seedReserveHeld(').length - 1) === 2 && S2.includes(BUY_LINE) && S2.includes(RET94_LINE), 'ⓔ v2 곳간 읽기 여섯(발주 후보 · 출발 때 귀환 후보 · 도착 무효 판정 · 다시 고르기 · 귀환 당김 훅 · 받아 올 짐 파는 쪽 문) · 되사 감 수량 두 자리(정산 · T1794 받아 올 짐 값 — 같은 비축 문)');
 ok(S2.includes('const qty = Math.min(Math.max(0, s0 - s1), P.physical - (held || 0));'), 'ⓔ `_impactBuyV2` — 안 파는 몫만 물리 재고에서 뺀다(값 · 비용 식 무변)');
 
 console.log('\nⓕ 3사본 — 번들 · 랩');

@@ -176,7 +176,7 @@ Ev.createLedger = function () {
   L.scanDay = function (world, day) {
     try {
       const d = day | 0;
-      if (d !== last) {
+      if (d !== last && process.env.T1627_NO_SIDE !== '1') {   // ★[T1627] `T1627_NO_SIDE=1` — 날 지문을 안 뜬다(실제 시계 틱 길이를 잴 때 · 이 자가 하루 160 ms 를 장부 문 안에서 먹는다 · 기본 = 종전)
         last = d;
         const st = getSt();
         if (st) {

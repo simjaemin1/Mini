@@ -136,7 +136,7 @@ ok(k1.H === 3650 * 4 && k1.hist === 366 && Math.abs(k1.f1 - k1.H / 365) < 1e-9 &
 ok(k0.H === undefined && k0.hist === 0, '⑧ T1276 — 끔 = 기록 0(종전)');
 ok(k1.S > 0 && Math.abs(k1.S - k1.exp) < 1e-9 && k0.S === 0, '⑧ T1276 — 선 작물 식량 = 심은 칸마다 정본 수확 낱개(비옥 · 물 · 품질) × 낱개 값 · 끔 = 0', `${k1.S.toFixed(2)} 단위`);
 const ES = fs.readFileSync(path.join(ROOT, 'sim', 'economy-sim.js'), 'utf8');
-const capRe = /const _capFlow = \(T1276_FARM_K \? t1276FieldFlow\(v\) : farmFlowPerDay\(v, _cf\.farmer \|\| 0\) \* _paddyMul \* \(v\._clearedFrac != null \? v\._clearedFrac : 1\)\)/;
+const capRe = /(?:const _capFlow|let _farmC) = \(T1276_FARM_K \? t1276FieldFlow\(v\) : farmFlowPerDay\(v, _cf\.farmer \|\| 0\) \* _paddyMul \* \(v\._clearedFrac != null \? v\._clearedFrac : 1\)\)/;   // ★[T1846] S5 가지는 이 다리를 `_capOf` 안 `let _farmC = …` 로 옮김(T1753 · T1777) — 같은 식 · 이름만
 const strawRe = /\+ \(T1276_FARM_K \? t1276FieldFlow\(v\) : \(dailyProductionPotential\.food \|\| 0\)\) \* STRAW_FUEL_PER_FOOD/;
 ok(capRe.test(ES) && strawRe.test(ES), '⑧ T1276 — K 의 식량 흐름(prodK 농사 몫) · 땔감 볏짚 몫이 밭 흐름 하나를 읽는다(사본 0)');
 { const B = LB.swap(ES, '(T1276_FARM_K ? t1276FieldFlow(v) : farmFlowPerDay(v, _cf.farmer || 0) * _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1))', 'farmFlowPerDay(v, _cf.farmer || 0) * _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1)'), bait = B.src;
@@ -194,13 +194,23 @@ ok(z0.knob && z0.s1 === z0.L / 250 && z0.s0 === 1 && z0.sH === 1 && z0.sNoVil ==
   '⑩ T1295 — 배율 = 운영 하루 ÷ 판 하루(밭 세계 · 존 · 농부 몸 · 판 시계만) · 그 밖(존 없음 · 사냥꾼 · 운영 시계 · 밭 끔 · `T1295_FARM_CLOCK=0`) = 1', `${z0.s1}`);
 ok(Math.abs(z0.wp - 0.4) < 1e-9 && z0.wpH === null && z0.wpLive === null && zN.wp === null, '⑩ T1295 — 해 몫 = 몸의 날 축((지금 − 기점) ÷ 판 하루의 남은 몫) · 배율 1 이면 null(종전 하늘 `worldPhase`)', `${z0.wp}`);
 const ZS10 = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
-const five10 = (ZS10) => /npc\.nextDecisionAt = now \+ 500 \+ _dn\(\) \* 1000;\n(?:  if \(T1518_FUEL_COLD && npc\.simVillageId != null\) _t1518NpcCold\(npc, now\);[^\n]*\n)?  if \(npc\.simVillageId && SimVillages\.t1295S\) \{ const _s = SimVillages\.t1295S\(npc\); if \(_s > 1\) npc\.nextDecisionAt = now \+ \(npc\.nextDecisionAt - now\) \/ _s; \}/.test(ZS10)
-  && /now - npc\._lastAStarAt < \(isVil && SimVillages\.t1295S \? 2000 \/ SimVillages\.t1295S\(npc\) : 2000\)/.test(ZS10) && (ZS10.match(/now - npc\._pathAt > _t1295Stale\(npc\)/g) || []).length === 2
-  && /_ph95 = _w95 != null \? _w95 : _t670Ph;/.test(ZS10) && /if \(p\.simVillageId && _t1295Walk\(p, moveDt\)\) \{/.test(ZS10);
+//   ★[T1638 · T1615 회부 1] 다섯 자리 읽기 = "서로 붙어 있는 줄"이 아니라 **"다섯 자리가 같은 배율 식(`SimVillages.t1295S`) 하나를 읽는다"** — 줄 사이에 한 줄이 끼어도(T1518 이 결정 박자 두 줄 사이에 한 줄을 끼워 이 단언이
+//   낡은 글자를 읽어 빨강이 됐다 — 제품 탓이 아니었다) 안 깨지고 · 한 자리가 다른 식을 읽으면 빨강이다. 자리마다 제 줄 하나(또는 둘) 글자를 따로 센다(붙어 있음 · 앞뒤 줄은 안 본다).
+const PLACES10 = [   // [자리, 글자, 셀 수]
+  ['결정 박자', /const _s = SimVillages\.t1295S\(npc\); if \(_s > 1\) npc\.nextDecisionAt = now \+ \(npc\.nextDecisionAt - now\) \/ _s;/g, 1],
+  ['A* 간격', /now - npc\._lastAStarAt < \(isVil && SimVillages\.t1295S \? 2000 \/ SimVillages\.t1295S\(npc\) : 2000\)/g, 1],
+  ['길 묵음 둘', /now - npc\._pathAt > _t1295Stale\(npc\)/g, 2],
+  ['길 묵음 식', /function _t1295Stale\(npc\) \{ const s = \(npc\.simVillageId && SimVillages\.t1295S\) \? SimVillages\.t1295S\(npc\) : 1; return s > 1 \? 5000 \/ s : 5000; \}/g, 1],
+  ['밤 귀가 해 몫', /_ph95 = _w95 != null \? _w95 : _t670Ph;/g, 1],
+  ['이동 문', /if \(p\.simVillageId && _t1295Walk\(p, moveDt\)\) \{/g, 1],
+  ['걸음 식', /function _t1295Walk\(p, dt, sub\) \{\n[\s\S]{0,400}?const s = SimVillages\.t1295S \? SimVillages\.t1295S\(p\) : 1;/g, 1],
+];
+const five10 = (ZS10) => PLACES10.every(([, re, n]) => (ZS10.match(re) || []).length === n);
 ok(five10(ZS10),
   '⑩ T1295 — 존 다섯 자리(결정 박자 · A* 간격 · 길 묵음 둘 · 밤 귀가 해 몫 · 이동 문)가 같은 배율 하나를 읽는다(같은 굴림 · 배율 1 = 종전 값)');
 { const B = LB.swap(ZS10, 'if (_s > 1) npc.nextDecisionAt = now + (npc.nextDecisionAt - now) / _s; }', 'if (_s > 1) npc.nextDecisionAt = now + (npc.nextDecisionAt - now); }');   // [T1615] 결정 박자만 배율을 안 읽는 사본(다섯 중 한 자리)
   ok(B.n === 1 && B.src !== ZS10 && !five10(B.src), '⑩ T1295 미끼 — 존 다섯 자리 중 결정 박자 한 자리만 배율을 안 나누는 사본은 빨강(T1518 줄을 끼워도 허용 정규식이 느슨하지 않다)', `바꾼 자리 ${B.n}`); }
+{ const mid = ZS10.replace(/(npc\.nextDecisionAt = now \+ 500 \+ _dn\(\) \* 1000;\n)/, '$1  /* 끼운 줄 */ void 0;\n'); ok(mid !== ZS10 && five10(mid), '⑩ T1295 — 결정 박자 둘레에 줄이 더 끼어도(T1518 꼴) 다섯 자리 읽기는 안 깨진다(붙은 줄을 안 읽는다)', `끼운 사본 ${mid !== ZS10}`); }
 ok(/now - t\.at < \(t\.draw \? G_DRAWW : G_STOREW\) \/ t1295S\(npc\)/.test(VS) && /now - S\.at < G_STOREW \/ t1295S\(npc\)/.test(VS) && VS.includes("now + (9000 + (_pidHash(npc.pid) % 7) * 1500) / t1295S(npc);") && VS.includes('npc._jobT = now + (9000 + (h % 7) * 1500) / t1295S(npc);')
   && /const _w95 = t1295Wp\(npc, now\);/.test(VS) && /const _w95g = t1295Wp\(npc, now\);/.test(VS),
   '⑩ T1295 — 생활층 넷(곳간 사다리 머묾 둘 · 일감 없는 쉼 둘)과 해 몫 둘이 같은 축 · 일 머묾(`_t1243MinMs`)은 종전 그대로');

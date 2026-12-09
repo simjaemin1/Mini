@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 3   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다 — 미끼 하나에 판정 줄 하나)
+// @bait 5   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다 — 미끼 하나에 판정 줄 하나)
 // === scripts/test-t1437-food-buffer.js — 식량 여유분은 마을이 겪은 만큼(`T1419_FOOD_NEED=seen` · 끔 기본 · 재민 판정 37) ===
 //
 // ★지키는 것(존을 부팅하지 않는다 — econ 정본 함수 · 작은 세계(8마을 · 40날 · 정본 `tickWorldV2`) · 꾸민 마을의 400날 고리 · 날짜 · 벽시계 0 — 판 날만 센다):
 //   ① 손잡이 — `'seen'` 이 켬(`T1437_SEEN`) · 없음 · `'SEEN'` · `'1'` = 끔 · `'harv'` = (가) 그대로(겪은 낙폭 0) · 재는 팔 `T1437_READS` 는 손잡이 끔이면 안 선다
 //   ② 끔 = 종전 — 작은 세계 40날에 고리 칸(`_t1437`) 0 · 가뭄 날 안 받음 · (가) 판도 고리 0
-//   ③ 새 마을 = 날씨 정본의 가장 긴 가뭄 — v2 `WEATHER_KINDS` 의 가뭄 `days` 끝(지금 14 — 이 파일은 그 수를 옮겨 적지 않는다) ·
+//   ③ 새 마을 — ★[T1907] 링이 한 해를 다 겪기 전엔 버틸 날 = 종전 30날(`T1297_FAMINE_DAYS` · 칸 여유분 = 30 − (가)) · 값 함수 `t1437Buf` 의 링 빈 값 = 날씨 정본의 가장 긴 가뭄 — v2 `WEATHER_KINDS` 의 가뭄 `days` 끝(지금 14 — 이 파일은 그 수를 옮겨 적지 않는다) ·
 //      켬 작은 세계 40날: 산 마을마다 고리 40칸 · 여유분 = 그 가뭄 날 · 버틸 날 = (가) + 그 날
 //   ④ 자 — 꾸민 마을(사람 30) 400날 고리: 곳간 날치 길을 손으로 놓고(꼭대기 → 바닥 둘 · 곳간 0 에 못 먹은 날 열) ·
 //      여유분 = 지난 365날 칸의 꼭대기 → 그 뒤 바닥 가장 깊은 차(이 파일이 따로 셈) · 못 먹은 몫이 바닥을 더 판다(곳간만 본 차보다 크다) ·
@@ -17,8 +17,11 @@
 //   ⑦ 재는 팔(`T1437_READS=house,mine`) — 집 짓기 40 · 25 · 광부 길 6 · 18 이 버틸 날 ÷ 30 배로 · 끔 손잡이면 종전 수 ·
 //      여유분 자리(`T1437_BUF_AT=ref` — 값의 기준만 + 여유분 · 문들은 (가)) · 카드 글자 자(`T1437_RULER=stock` — 못 먹은 몫을 안 센다)
 //   ⑧ 글자 — 부르는 자리(틱 머리 · 끼니 줄 · (가) 몸통 · v2 가뭄 줄)가 다 한 곳씩
+//   ⑩ ★[T1919] 자리마다 읽는 날(판정 37 뜻 풀이 · PM) — 고리가 가득 찬 마을(꾸민 마을 400날)에서 "지금 기근이냐" 네 자리(famine · mason · rescue · foodsec) = 종전 30 ·
+//      "얼마나 쌓을지" 자리(keep · ref · birth) = 깊어진 목표((가) + 여유분) · `harv` 는 안 닿음(네 자리도 (가))
 //   ⑨ 미끼 셋(이 파일 안 · 바꾼 자리가 정확히 1곳인지 센다 · 정본 파일 무변 — 한 줄만 바꾼 사본을 아이에 싣는다):
-//      zero(낙폭을 0 으로 → ④ 빨강) · nodrought(새 마을에 가뭄 날 안 씀 → ③ 빨강) · nosave(저장 줄이 고리를 건너뜀 → ⑥ 빨강)
+//      zero(낙폭을 0 으로 → ④ 빨강) · nodrought(새 마을에 가뭄 날 안 씀 → ③ 빨강) · young(링 한 해 전 30날 걷음 → ③ 빨강 · T1907) · nosave(저장 줄이 고리를 건너뜀 → ⑥ 빨강) ·
+//      nofam(T1919 기근 문 줄을 뺀 사본 → ⑩ 빨강)
 //
 // 실행: node scripts/test-t1437-food-buffer.js
 'use strict';
@@ -33,6 +36,8 @@ const V1F = 'sim/economy-sim.js', V2F = 'sim/economy-sim-v2.js', VSF = 'server/v
 const BAITS = {
   zero: [V1F, '    b = dd;\n  }\n  if (R) { R.b = b; R.bd = d0; }', '    b = 0;\n  }\n  if (R) { R.b = b; R.bd = d0; }', 'seen'],
   nodrought: [V1F, '  if (!R || R.h < Y) b = _t1437Dr || 0;', '  if (!R || R.h < Y) b = 0;', 'seen'],
+  young: [V1F, '(!v._t1437 || v._t1437.h < _t1437Year(d0))', '(!v._t1437)', 'seen'],   // ★[T1907] 링 한 해 전 30날을 걷는 사본(링이 생긴 날부터 가뭄 날 몫)
+  nofam: [V1F, "  if (T1437_SEEN && legacy != null && T1419_SITE[tag] === '기근 문') return legacy;", '', 'seen'],   // ★[T1919] 기근 문 넷을 깊어진 목표로 되돌린 사본
   nosave: [VSF, "  '_forageActItems',   // ★[T475]", "  '_forageActItems', '_t1437',   // ★[T475]", 'seen'],
 };
 const KNOBS = ['T1419_FOOD_NEED', 'T1437_READS', 'T1437_BUF_AT', 'T1437_RULER', 'T1297_BIRTH_FOOD', 'T1306_BIRTH_GRADE', 'T1306_MIGRATE_FOOD', 'T1319_AUTUMN_LOOK', 'T1346_BIRTH_FLOW', 'T1243_FARM_ON', 'T1374_BIRTH_HARV', 'T1374_FAMINE_HARV', 'T570_CALENDAR', 'T726_ONE_TARGET', 'T728_RESTART_KEEP'];
@@ -51,6 +56,8 @@ const fdAt = (d) => { for (let k = 1; k < PATH.length; k++) { const [a, x] = PAT
 // ── 아이 판 ────────────────────────────────────────────────────────────────────────────
 if (ARM) {
   for (const k of KNOBS) delete process.env[k];
+  process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(미설정 = seen) — 아이 팔의 바탕은 끔(되돌림 글자 '0') · 켜는 팔만 아래에서 갈음
+  if (ARM === 'dflt') delete process.env.T1419_FOOD_NEED;   // ★[T1926] 미설정 팔 — 켬 기본 = seen
   if (ARM === 'seen' || ARM === 'harv') process.env.T1419_FOOD_NEED = ARM;
   else if (ARM.startsWith('k:')) process.env.T1419_FOOD_NEED = ARM.slice(2);
   else if (ARM === 'reads') { process.env.T1419_FOOD_NEED = 'seen'; process.env.T1437_READS = 'house,mine'; }
@@ -87,8 +94,9 @@ if (ARM) {
         for (let d = 0; d < 40; d++) V2.tickWorldV2(w);
         const live = w.villages.filter((v) => (v.npcs || []).length > 0);
         out.world = { live: live.length, pop: live.reduce((a, v) => a + v.npcs.length, 0), keyed: w.villages.filter((v) => '_t1437' in v).length,
-          rings: live.map((v) => v._t1437 ? v._t1437.h : null), bufs: live.map((v) => v._t1437 ? v._t1437.b : null),
-          need: live.map((v) => v._t1419N ? r6(v._t1419N.d) : null), day: w.day, stat: E.t1419Stat() };
+          rings: live.map((v) => v._t1437 ? v._t1437.h : null), need: live.map((v) => v._t1419N ? r6(v._t1419N.d) : null),
+          bufC: live.map((v) => v._t1419N ? r6(v._t1419N.b) : null), harv: live.map((v) => v._t1419N ? r6(v._t1419N.d - v._t1419N.b) : null),
+          bufs: live.map((v) => r6(E.t1437Buf(v, w.day))), day: w.day, stat: E.t1419Stat() };   // ★[T1907] bufs = 정본 함수가 돌려주는 링 빈 값(가뭄 날 · 'ahead' 가 읽음)
       });
     } catch (e) { out.world = { err: String((e && e.stack) || e).slice(0, 300) }; }
     // 꾸민 마을 — 사람 30 · 400날 고리(위 PATH)
@@ -112,10 +120,11 @@ if (ARM) {
           }
         };
         const v = mk();
-        walk(v, 1, 30); S.b30 = r6(E.t1437Buf(v, 30)); S.h30 = v._t1437.h;
+        walk(v, 1, 30); S.b30 = r6(E.t1437Buf(v, 30)); S.h30 = v._t1437.h; S.n30 = r6(E.foodNeedDays(v, 30));
         walk(v, 31, DH);
         S.h = v._t1437.h; S.buf = r6(E.t1437Buf(v, DH));
         S.need = r6(E.foodNeedDays(v, DH));   // 이 팔의 버틸 날(seen = (가) + 여유분 · harv = (가))
+        v._world = { day: DH }; S.sites = {}; for (const t of ['famine', 'mason', 'rescue', 'foodsec', 'keep', 'ref', 'switch']) S.sites[t] = r6(E.t1419Days(v, DH, 30, t)); S.sites.birth = r6(E.t1419Days(v, DH, null, 'birth'));   // ★[T1919] 자리마다 읽는 날(고리 가득)
         S.u = r6(v._t1437.u);
         S.repeat = r6(E.t1437Buf(v, DH));   // 같은 날 다시 — 같은 값(고리 무변)
         S.dayTwice = (() => { const x = v._t1437.x.slice(), i = v._t1437.i; E.t1437Day(v, DH); return v._t1437.i === i && v._t1437.x.every((y, k) => y === x[k]); })();
@@ -141,7 +150,7 @@ if (ARM) {
         // 재는 팔 — 여유분 자리(`T1437_BUF_AT=ref`) · 카드 글자 자(`T1437_RULER=stock`)
         if (ARM === 'bufat') {
           const g = mk(); walk(g, 1, 30); g._world = { day: 30 };
-          S.bufat = { ref: r6(E.t1419Days(g, 30, 30, 'ref')), famine: r6(E.t1419Days(g, 30, 30, 'famine')), depart: r6(E.t1419Days(g, 30, 30, 'depart')), b: r6(E.t1437Buf(g, 30)) };
+          S.bufat = { ref: r6(E.t1419Days(g, 30, 30, 'ref')), famine: r6(E.t1419Days(g, 30, 30, 'famine')), depart: r6(E.t1419Days(g, 30, 30, 'depart')), b: r6(E.t1437Buf(g, 30)), bC: g._t1419N ? r6(g._t1419N.b) : null };   // ★[T1907] 날 30 = 링 한 해 전 — 칸 여유분 bC = 30 − (가)
         }
         if (ARM === 'ruler') S.ruler = { u: r6(v._t1437.u), buf: S.buf };
         // 재는 팔 — 집 짓기 · 광부 길 수
@@ -182,9 +191,11 @@ const expect = (() => {
 
 console.log('\n① 손잡이 — `\'seen\'` 이 켬');
 const K = ['k:1', 'k:SEEN', 'k:true'].map((a) => child(a));
+const DF = child('dflt');
+ok(DF.knob === 'seen' && DF.seen === true, '★① [T1926] 미설정 = `seen`(켬 기본) · 되돌림 `0` = 끔(off 팔)', J({ knob: DF.knob, seen: DF.seen }));
 const A = { off: child('off'), harv: child('harv'), seen: child('seen'), reads: child('reads'), readsOff: child('readsOff'), bufat: child('bufat'), ruler: child('ruler') };
 ok(A.seen.knob === 'seen' && A.seen.seen === true && A.harv.knob === 'harv' && A.harv.seen === false && A.off.knob === '' && A.off.seen === false && K.every((x) => x.knob === '' && x.seen === false),
-  '① `seen` 만 켬 · 없음 · `1` · `SEEN` · `true` = 끔 · `harv` = (가) 그대로', J([A.off.knob, A.harv.knob, A.seen.knob, ...K.map((x) => x.knob)]));
+  '① `seen` 만 켬 · `0` · `1` · `SEEN` · `true` = 끔 · `harv` = (가) 그대로(T1926: 없음 = seen 은 위 줄)', J([A.off.knob, A.harv.knob, A.seen.knob, ...K.map((x) => x.knob)]));
 ok(A.readsOff.reads && !A.readsOff.reads.house && !A.readsOff.reads.mine && A.reads.reads && A.reads.reads.house && A.reads.reads.mine, '① 재는 팔 `T1437_READS` — 손잡이 끔이면 안 선다 · 켬이면 house · mine', J({ off: A.readsOff.reads, on: A.reads.reads }));
 
 console.log('\n② 끔 = 종전');
@@ -195,14 +206,15 @@ console.log('\n② 끔 = 종전');
   ok(H.live >= 6 && H.keyed === 0 && A.harv.dr === null && H.stat && H.stat.calls > 0, '★② (가)(`harv`) — 고리 칸 0 · 가뭄 날 안 받음(여유분 0 = T1419 (가) 그대로)', J({ keyed: H.keyed, dr: A.harv.dr }));
 }
 
-console.log('\n③ 새 마을 = 날씨 정본의 가장 긴 가뭄');
+console.log('\n③ 새 마을 — 링 한 해 전 = 종전 30날(T1907) · 링 빈 값 = 날씨 정본의 가장 긴 가뭄');
 {
   const T = A.seen.table || [], top = T.length ? Math.max(...T.map((d) => d[d.length - 1])) : null;
   ok(T.length >= 1 && top > 0 && A.seen.dr === top, `★③ 가뭄 날 = v2 \`WEATHER_KINDS\` 가뭄 \`days\` 끝(표에서 ${top} — 이 파일은 그 수를 안 적는다)`, J({ table: T, got: A.seen.dr }));
   const W = A.seen.world || {}, S = A.seen.syn || {};
   ok(!W.err && W.live >= 6 && W.keyed === W.live && W.rings.every((h) => h === 40), '③ 켬 작은 세계 40날 — 산 마을마다 고리 40칸(하루 한 칸)', J({ err: W.err, live: W.live, keyed: W.keyed, rings: W.rings }));
-  ok(W.bufs && W.bufs.length === W.live && W.bufs.every((b) => b === top) && W.need.every((n) => n != null && n >= 1 + top), '★③ 한 해 안 된 마을 — 여유분 = 가뭄 날 · 버틸 날 ≥ 1 + 가뭄 날', J({ bufs: W.bufs, need: W.need }));
-  ok(S.h30 === 30 && S.b30 === top, '③ 꾸민 마을 날 30(고리 30칸) — 여유분 = 가뭄 날(겪은 낙폭이 이미 15 여도 한 해 전엔 안 쓴다)', J({ h30: S.h30, b30: S.b30 }));
+  ok(W.bufs && W.bufs.length === W.live && W.bufs.every((b) => b === top), '③ `t1437Buf` 의 링 빈 값 = 가뭄 날(값 함수 그대로 · \'ahead\' 가 읽음)', J({ bufs: W.bufs }));
+  ok(W.need && W.need.length === W.live && W.need.every((n) => n === 30) && W.bufC.every((b, i) => b != null && near(b + W.harv[i], 30, 1e-6)), '★③ [T1907] 한 해 안 된 마을 — 버틸 날 = 종전 30날(`T1297_FAMINE_DAYS`) · 칸 여유분 = 30 − (가)', J({ need: W.need, bufC: W.bufC, harv: W.harv }));
+  ok(S.h30 === 30 && S.b30 === top && S.n30 === 30, '③ 꾸민 마을 날 30(고리 30칸) — 버틸 날 30 · 겪은 낙폭(이미 15 여도)은 한 해 전엔 안 쓴다', J({ h30: S.h30, b30: S.b30, n30: S.n30 }));
 }
 
 console.log('\n④ 자 — 지난 한 해 꼭대기 → 그 뒤 바닥(못 먹은 몫까지)');
@@ -236,7 +248,7 @@ console.log('\n⑦ 재는 팔 — 같은 자로 읽은 집 짓기 · 광부 길 
   ok(R.nd > 1 && near(R.h40, 40 * R.nd / 30) && near(R.h25, 25 * R.nd / 30) && near(R.m6, 6 * R.nd / 30) && near(R.m18, 18 * R.nd / 30), '★⑦ 켬(house,mine) — 40 · 25 · 6 · 18 × 버틸 날 ÷ 30', J(R));
   ok(Sx.h40 === 40 && Sx.h25 === 25 && Sx.m6 === 6 && Sx.m18 === 18, '⑦ 재는 팔 끔(seen 만) — 종전 수 그대로', J(Sx));
   const B = (A.bufat.syn || {}).bufat || {};
-  ok(B.b > 0 && near(B.ref - B.famine, B.b) && near(B.depart, B.famine) && A.bufat.knob === 'seen', '★⑦ 여유분 자리(`T1437_BUF_AT=ref`) — 값의 기준만 (가) + 여유분 · 기근 문 · 출발 문 = (가)', J(B));
+  ok(B.bC > 0 && B.ref === 30 && near(B.ref - B.depart, B.bC) && B.famine === 30 && A.bufat.knob === 'seen', '★⑦ 여유분 자리(`T1437_BUF_AT=ref`) — 값의 기준만 (가) + 여유분(링 한 해 전 = 30) · 출발 문 = (가) · 기근 문 = 종전 30(T1919 — 이 팔이 안 닿음)', J(B));
   const U = (A.ruler.syn || {}).ruler || {};
   ok(U.u === 0 && near(U.buf, expect.stockOnly, 1e-9), `★⑦ 카드 글자 자(\`T1437_RULER=stock\`) — 못 먹은 몫을 안 센다(누계 0 · 여유분 = 곳간만 본 낙폭 ${expect.stockOnly})`, J(U));
 }
@@ -245,14 +257,26 @@ console.log('\n⑧ 글자 — 부르는 자리가 한 곳씩');
 {
   const L = [
     [V1F, '  if (T1437_SEEN) t1437Day(v, day);', 1, '틱 머리 칸'], [V1F, '  if (T1437_SEEN) t1437Short(v, foodGap);', 1, '끼니 줄 모자람'],
-    [V1F, '  const _b = T1437_SEEN ? t1437Buf(v, d0) : 0;', 1, '(가) 몸통 + 여유분'], [V1F, '  const d = Math.max(1, best / C) + _b;', 1, '(가) 몸통 + 여유분'],
-    [V2F, 'if (v1.T1437_SEEN || v1.T1452_LEDGER) v1.t1437Drought(WEATHER_KINDS);', 1, 'v2 가뭄 줄'],   // ★[T1452] 앞날 장부도 같은 가뭄 날을 받는다(한 줄)
+    [V1F, '  const _y = T1437_SEEN && (!v._t1437 || v._t1437.h < _t1437Year(d0)), _a = Math.max(1, best / C);', 1, '(가) 몸통 — 링 한 해 전(T1907)'],
+    [V1F, '  const _b = T1437_SEEN ? (_y ? T1297_FAMINE_DAYS - _a : t1437Buf(v, d0)) : 0;', 1, '(가) 몸통 + 여유분'], [V1F, '  const d = _y ? T1297_FAMINE_DAYS : _a + _b;', 1, '(가) 몸통 + 여유분'],
+    [V2F, 'if (v1.T1437_SEEN || v1.T1452_LEDGER) v1.t1437Drought(WEATHER_KINDS);', 1, 'v2 가뭄 줄'],
+    [V1F, "  if (T1437_SEEN && legacy != null && T1419_SITE[tag] === '기근 문') return legacy;", 1, '기근 문 넷 = 종전 30(T1919)'],   // ★[T1452] 앞날 장부도 같은 가뭄 날을 받는다(한 줄)
   ];
   const bad = L.filter(([f, s, n]) => SRC[f].split(s).length - 1 !== n).map(([f, s, n, t]) => `${t}(${SRC[f].split(s).length - 1}/${n})`);
   ok(bad.length === 0, '★⑧ 틱 머리 · 끼니 줄 · (가) 몸통 · v2 가뭄 줄 — 한 곳씩', bad.join(' · '));
   const x = SRC[V1F], i0 = x.lastIndexOf('\n', x.indexOf('★★★[T1437')) + 1, i1 = x.indexOf('\n', x.indexOf('function t1437Read('));
   const sec = require('./code-only.js')(x.slice(i0, i1)), top = ((A.seen.table || []).map((d) => d[d.length - 1]));
   ok(i0 > 0 && i1 > i0 && sec.indexOf('t1437Drought') >= 0 && !top.some((t) => new RegExp('\\b' + t + '\\b').test(sec)), `⑧ v1 T1437 절(코드 · 주석 뺌)에 가뭄 날 글자(${top.join(' · ')}) 0 — 표에서 읽는다`);
+}
+
+console.log('\n⑩ [T1919] 자리마다 읽는 날 — 고리 가득 찬 마을');
+{
+  const S = A.seen.syn || {}, Hh = A.harv.syn || {}, X = S.sites || {}, Y = Hh.sites || {};
+  const FAM = ['famine', 'mason', 'rescue', 'foodsec'], DEEP = ['keep', 'ref', 'switch', 'birth'];
+  ok(S.h === 366 && S.buf > 0 && S.need > 30, '⑩ [전제] 고리 가득(366칸) · 여유분 > 0 · 깊어진 목표 > 30(같으면 아래가 자명 통과다)', J({ h: S.h, buf: S.buf, need: S.need }));
+  ok(FAM.every((t) => X[t] === 30), '★⑩ seen — "지금 기근이냐" 네 자리(famine · mason · rescue · foodsec) = 종전 30날', J(X));
+  ok(DEEP.every((t) => near(X[t], S.need, 1e-9)), '★⑩ seen — "얼마나 쌓을지" 자리(keep · ref · switch · birth) = 깊어진 목표((가) + 여유분)', J({ sites: X, need: S.need }));
+  ok(FAM.concat(DEEP).every((t) => near(Y[t], Hh.need, 1e-9)) && Hh.need < 30, '⑩ harv — 네 자리도 (가) 그대로(T1919 줄이 안 닿음)', J({ sites: Y, need: Hh.need }));
 }
 
 console.log('\n⑨ 미끼 — 한 줄만 바꾼 사본');
@@ -265,6 +289,14 @@ console.log('\n⑨ 미끼 — 한 줄만 바꾼 사본');
   {
     const n = cnt('nodrought'), R = child(BAITS.nodrought[3], 'nodrought'), W = R.world || {};
     ok(n === 1 && W.live >= 6 && !(W.bufs || []).every((b) => b === A.seen.dr), `★미끼 nodrought — 새 마을에 가뭄 날을 안 쓰는 사본 → ③ 빨강(바꾼 자리 ${n})`, J({ bufs: W.bufs }));
+  }
+  {
+    const n = cnt('young'), R = child(BAITS.young[3], 'young'), W = R.world || {};
+    ok(n === 1 && W.live >= 6 && !(W.need || []).every((x) => x === 30), `★미끼 young — 링 한 해 전 30날을 걷는 사본 → ③ [T1907] 빨강(바꾼 자리 ${n})`, J({ need: W.need }));
+  }
+  {
+    const n = cnt('nofam'), R = child(BAITS.nofam[3], 'nofam'), X = (R.syn || {}).sites || {};
+    ok(n === 1 && X.famine != null && X.famine !== 30, `★미끼 nofam — T1919 기근 문 줄을 뺀 사본 → ⑩ 빨강(기근 문 ${X.famine} · 바꾼 자리 ${n})`, J(X));
   }
   {
     const n = cnt('nosave'), R = child(BAITS.nosave[3], 'nosave'), P = R.save || {};

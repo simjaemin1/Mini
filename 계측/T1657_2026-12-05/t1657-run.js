@@ -151,11 +151,14 @@ function sharedSlow(kbps) {
     const heldMs = hd ? +/기다림 (\d+)ms/.exec(hd.x)[1] : (q && q.firstHeldT != null && q.doneT != null ? q.doneT - q.firstHeldT : null);
     out.res.leafHoldMs = snap.leaf ? (cap ? 3000 : (heldMs != null ? heldMs : 0)) : null;
     out.res.leafCapHit = snap.leaf ? !!cap : null;
+    out.res.leafGaveUp = snap.leaf ? !!LF.cons.find((c) => /철 판 어림/.test(c.x)) : null; out.res.leafCons = LF.cons.map((c) => c.x).slice(0, 6);
     out.res.leafHoldFrames = q ? q.held : null;
     if (!snap.leaf) { out.res.summerFirst = null; out.res.summerFirstWhy = '단풍 끔 — 철 판을 고르지 않음'; }
     else if (!q || !q.fr) { out.res.summerFirst = null; out.res.summerFirstWhy = '그린 프레임 표본 0(나무 · 종 표 없음)'; }
     else { out.res.summerFirst = q.miss > 0; out.res.summerFirstWhy = `표본 ${q.fr} 프레임 · 덜 그린 ${q.miss}(최대 ${q.maxPickedMissing}그루) · 다 맞은 ${q.ok}`; out.res.leafMissFrames = q.miss; out.res.leafFirstOkSec = q.firstOkT != null && snap.tClick != null ? +((q.firstOkT - snap.tClick) / 1000).toFixed(2) : null; }
     out.res.leafKB = +(LF.bytes / 1024).toFixed(1); out.res.leafFiles = LF.fin; out.res.leafStarted = LF.started;   // 받은 바이트(본문 · 진행 중 포함) · 다 받은 파일 수 · 청한 파일 수
+    out.res.tClick = snap.tClick;
+    try { out.res.hw = await E.exA('return window.__hw || null;'); out.res.rt = await E.exA(`return performance.getEntriesByType('resource').filter((r) => /tree_species|gimg-map|tree\\d|_r\\.|_a\\.|autumn|winter/i.test(r.name)).slice(0, 60).map((r) => [r.name.replace(/^.*\\//, '').slice(0, 40), Math.round(r.startTime), Math.round(r.responseEnd), r.transferSize | 0]);`); } catch (e) {}
     out.res.shots = SHOT ? { first: shot1, swapped: shot2 } : undefined;
     out.zoneErr = (world.z._o.match(/[^\n]*(?:Error|Exception|Uncaught|FATAL)[^\n]*/g) || []).slice(0, 4);
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 700); }

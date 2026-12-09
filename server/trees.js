@@ -67,6 +67,23 @@ function _spKo() {
   } catch (e) { /* 표가 없으면 아이디로 — 옛 사본으로 돌아가지 않는다 */ }
   return _SP_KO;
 }
+// ★★[T1669 2026-12-06 · T1657 회부 2] **종 표를 welcome 에 싣는다**(손잡이 `T1653_LEAF_DATES` 안 — 끔이면 칸이 없다 = welcome 바이트 종전) — 9/1 처럼 받을 철 판이 없는 날도
+//   클라가 종 표(`tree_species.json`)를 따로 받으려고 첫 그림을 1.3 ~ 1.6초 미뤘다(그림도 느린 망). 같은 파일을 그대로 읽어 첫 묶음에 같이 싣는다(사본 0 · 정본은 그 파일 하나) —
+//   `sp` = 클라가 쓰는 두 칸(`species` · `_잎날_공통`)만 · `kb` = 철 판(가을 · 겨울)마다 받는 바이트(KB — 클라가 "남은 몫 ÷ 받는 빠르기"를 어림한다 · 쓰는 확장자는 webp 쌍둥이 · 없으면 png).
+let _LEAF_PACK = null;
+function leafPack() {
+  if (_LEAF_PACK) return _LEAF_PACK;
+  try {
+    const fs = require('fs'), raw = JSON.parse(fs.readFileSync(_SPECIES_JSON, 'utf8')), dir = path.dirname(_SPECIES_JSON), kb = {};
+    const sz = (nm) => { for (const x of ['webp', 'png']) { try { return fs.statSync(path.join(dir, nm + '.' + x)).size; } catch (e) { /* 다음 */ } } return 0; };
+    for (const e of Object.values(raw.species || {})) for (const k of ['sprites_autumn', 'sprites_winter']) for (const nm of (e[k] || [])) { const b = sz(nm); if (b > 0) kb[nm] = Math.max(1, Math.round(b / 1024)); }
+    const sp = { species: raw.species };
+    const KEY = String.fromCharCode(95, 0xC78E, 0xB0A0, 95, 0xACF5, 0xD1B5);   // 표의 공통 칸 이름(날짜 표 · 클라가 읽는다) — 한글 이름을 코드 글자로 박지 않는다(test-itemlabel ⑯)
+    if (raw[KEY]) sp[KEY] = raw[KEY];
+    _LEAF_PACK = { sp, kb };
+  } catch (e) { _LEAF_PACK = {}; }   // 표를 못 읽으면 칸이 없다 — 클라가 종전처럼 받는다
+  return _LEAF_PACK;
+}
 function koOf(id) { return _spKo()[id] || id; }
 // 표가 몇 종을 덮나 — 하네스가 "전제: 실제로 읽었다"를 이 값으로 잰다(0 이면 자명 통과다)
 function koSourceSize() { return Object.keys(_spKo()).length; }
@@ -290,7 +307,7 @@ function attachToWorld(world) {
 
 module.exports = {
   attachToWorld, forageTake, annualFruitBudget, treeCountOf, SIZE_MEAN,
-  ON, get, ids, fruitIds, koOf, koSourceSize, woodOf, charOf, fruitOf, fruitYieldOf, isFruitTree,
+  ON, get, ids, fruitIds, koOf, leafPack, koSourceSize, woodOf, charOf, fruitOf, fruitYieldOf, isFruitTree,
   matureYearsOf, fruitItems, fruitSeasonOf, seasonOfDay, yearDays, yearOfDay,
   speciesAt, stageYearsOf, fruitSettle, fruitTake, fellOK,
   MATURE_MODE, _axes: DATA._axes,
