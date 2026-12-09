@@ -354,9 +354,11 @@
   //   `sp` 가 없으면(옛 저장 · `T135_TREES=0`) **종전 그대로** 열두 장 해시 — 되돌림 = 비트 동일.
   const TREE_SPECIES = { ok: false, byId: null };     // 표 원본(그대로 둔다 — 클라가 다시 안 적는다)
   const _spriteCache = new Map();                     // 이름 → Image (한 번만 만든다)
-  function _sprite(name, hi) {
+  const _hiNames = new Set();                         // [T1967] 높은 차례로 청한 이름(다시 올리지 않으려고)
+  function _sprite(name, hi, boost) {
     let im = _spriteCache.get(name);
-    if (!im) { im = new Image(); if (hi) { try { im.fetchPriority = 'high'; } catch (e) {} } _gsrc(im, '/assets/trees/' + name + '.png'); _spriteCache.set(name, im); }   // [T1947] hi = 철 잎 판 먼저(켬일 때만 · 이름 · 그림 같음 — 받는 차례만)
+    if (im && boost && hi && !_hiNames.has(name) && !(im.complete && im.naturalHeight)) im = null;   // [T1967] 낮은 차례로 이미 청했으나 아직 안 왔고 오늘 쓰게 됐다 → 같은 주소를 높은 차례로 다시 청한다(같은 요청이 올라간다 · 새 바이트 0)
+    if (!im) { im = new Image(); if (hi) { _hiNames.add(name); try { im.fetchPriority = 'high'; } catch (e) {} } _gsrc(im, '/assets/trees/' + name + '.png'); _spriteCache.set(name, im); }   // [T1947] hi = 철 잎 판 먼저(켬일 때만 · 이름 · 그림 같음 — 받는 차례만)
     return im;
   }
   // ★열매가 달린 판의 키 이름은 **표가 들고 있다**. 지금 표엔 `autumn` 뿐이지만 오디는 여름에 익는다 —
@@ -409,13 +411,14 @@
         try { if (_t1947On()) { const W0 = _t1629Days(); if (W0 > 0 && typeof myCalendar !== 'undefined' && myCalendar) _t1629Preload(myCalendar, W0); } } catch (err) {}
         // 표가 말하는 그림만 미리 만든다(열다섯 + 가을판 + 묘목 여덟) — 이름을 여기서 짓지 않는다.
         for (const e of Object.values(j.species)) {
-          for (const n of (e.sprites || [])) _sprite(n);
+          for (const n of (e.sprites || [])) { if (!_t1967Late.has(n)) _sprite(n); }   // [T1967] 철 판이 대신하는 여름 잎 판은 맨 뒤(켬일 때만 `_t1967Late` 가 찬다 · 끔 = 빈 집합 = 종전)
           for (const n of ((e.over && e.over.length && _t1658On()) ? e.over : (_fruitList(e) || []))) _sprite(n);   // [T1658] 켬 = 열매만 투명 판(`_a` 는 안 받는다) · 끔 = 종전 `_a`
           if (e.sapling) _sprite(e.sapling);
         }
         try { _mt3Chunk.clear(); _mt3Sig = ''; } catch (err) {}
         // ★[T1629 첫 프레임] 표가 섰고 달력이 이미 있으면 철 판 받기를 **지금** 시작한다(첫 나무 그리기를 기다리지 않는다) — 끔 = `_t1629Days() = 0` = 무동작
         try { const W = _t1629Days(); if (W > 0 && typeof myCalendar !== 'undefined' && myCalendar) _t1629Preload(myCalendar, W); } catch (err) {}
+        try { _t1967Flush(); } catch (err) {}   // [T1967] 그날 안 서는 철 판 · 대신 받는 여름 잎 판은 위 모든 줄 뒤에(끔 = 비었다)
       };
       if (_spEmb) _spGot(_spEmb);   // 같은 판 안에서 선다(비동기 한 틱도 안 기다린다)
       else _gfetch('/assets/trees/tree_species.json').then((r) => r.json()).then(_spGot).catch(() => {});
@@ -514,6 +517,7 @@
   function _t1629Preload(C, W) {
     if (C === _t1629PreCal || !TREE_SPECIES.ok) return;
     _t1629PreCal = C;
+    if (_t1947On() && _t1967On()) { _t1967Preload(C, W); return; }   // [T1967] 켬 — 그날 서는 철 판만 앞 · 나머지는 맨 뒤
     const hi = _t1947On(), sps = hi ? _t1947Species() : Object.values(TREE_SPECIES.byId);
     for (const k of _t1629Slots(C, W)) {
       if (_t1629PreSlot.has(k)) continue;
@@ -532,6 +536,58 @@
       for (const t of _t1629Trees()) { kn[t[0]] = (kn[t[0]] | 0) + 1; const s = window.__w2s ? window.__w2s(t[1], t[2]) : null; if (s && s.px > 0 && s.px < w && s.py > 0 && s.py < h + 60) on[t[0]] = (on[t[0]] | 0) + 1; }
     } catch (e) {}
     return ents.map((e, i) => [e, i]).sort((a, b) => ((on[b[0][0]] | 0) - (on[a[0][0]] | 0)) || ((kn[b[0][0]] | 0) - (kn[a[0][0]] | 0)) || (a[1] - b[1])).map((x) => x[0][1]);
+  }
+  // ★★[T1967 2026-12-09 · T1947 덧붙임] **그날 안 서는 철 판 · 철 판이 대신하는 여름 잎 판은 줄 맨 뒤로** — 손잡이 = 서버 welcome `uiCfg.leafSeason.today`(T1967_LEAF_TODAY · 끔 기본 · `first` 도 켜져 있을 때만).
+  //   받는 차례만 바뀐다(청하는 그림 집합 · 이름 · 그림 · 화소는 그대로 — "안 받기"가 아니라 "맨 뒤로 미루기"). 차례: ① 그날 서는 철 판(높은 차례 · 화면 안 종부터) → ② 침엽 · 그날 쓰는 여름 잎 · 열매 · 줄기(종전 줄) → ③ 그날 안 서는 철 판 + 철 판이 대신하는 여름 잎 판.
+  //   '그날 서는'은 **이 클라가 아는 나무가 그날 실제로 고르는 판**이다(`_seasonList` 한 곳 — 그리는 `_speciesPick` 과 같은 식 · 단풍 날 · 빈 가지 날 · 넘어가는 날 모두 · 새 문턱 0).
+  //   아는 나무가 하나도 없으면(아직 안 왔다) 종마다 나무 자리 몫 u(0 ~ 1)를 훑어 **그 종의 어느 나무라도 고를 수 있는 판**을 서는 것으로 센다(넉넉한 쪽).
+  //   ★그림이 비는 프레임을 막는 두 가지: ⓐ 그리려는 철 판이 아직 안 왔으면 그 자리에서 높은 차례로 다시 청한다(`_speciesImg` — 나중에 알려진 나무 · 날이 넘어간 날) ⓑ 날이 넘어가면(새 달력) 다시 훑어 새로 서는 판을 높은 차례로 올린다(`_sprite(…, true, true)`).
+  const _t1967Late = new Set();            // 여름 잎 판 가운데 맨 뒤로 미룬 이름(`_spGot` 의 여름 잎 줄이 건너뛴다)
+  const _t1967Tail = [];                   // 맨 뒤에 청할 이름 차례
+  let _t1967Flushed = false, _t1967Key = null, _t1967Live = false, _t1967Used = null;
+  function _t1967On() { const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null; return !!(L && L.days > 0 && L.today); }
+  function _t1967Scan(C, W) {              // 그날 서는 판 이름 집합 `used` · 맨 뒤로 미룰 여름 잎 판 `late`
+    const used = new Set(), late = new Set(), T = _t1629Trees();
+    if (T.length) {                        // 아는 나무가 그날 실제로 고르는 판
+      const seen = new Map();              // 종 → 성목판을 고른 나무가 있나(true) · 철 판만 고르나(false)
+      for (const t of T) {
+        const e = TREE_SPECIES.byId[t[0]]; if (!e) continue;
+        const grown = e.sprites || []; if (!grown.length) continue;
+        const h = _treeHash(t[1], t[2]), i = Math.min(grown.length - 1, (h * grown.length) | 0), sl = _seasonList(e, h, C), nm = (sl && sl[i]) ? sl[i] : grown[i];
+        used.add(nm); seen.set(t[0], !!seen.get(t[0]) || nm === grown[i]);
+      }
+      for (const [id, summer] of seen) { const e = TREE_SPECIES.byId[id]; if (!summer) for (const nm of (e.sprites || [])) late.add(nm); else for (const nm of (e.sprites || [])) used.add(nm); }
+      return { used, late };
+    }
+    for (const e of Object.values(TREE_SPECIES.byId)) {   // 종 단위 — 그 종의 어느 나무라도 고를 수 있는 판
+      let summer = false; const N = 256;
+      for (let i = 0; i <= N; i++) { const k = _T487_SEASON_SLOT[_t1629Season(C, i === N ? 0.9999999 : i / N, 1, W, e)]; if (k && Array.isArray(e[k]) && e[k].length) { for (const nm of e[k]) used.add(nm); } else summer = true; }
+      for (const nm of (e.sprites || [])) { if (summer) used.add(nm); else late.add(nm); }
+    }
+    return { used, late };
+  }
+  function _t1967Names(x, ks) {            // 첫 그림 문(`_t1629Hold`)이 기다릴 철 판 이름 — 끔 = 종전(칸 전부) · 켬 = 그날 서는 판만(맨 뒤로 미룬 판을 기다리지 않는다)
+    const o = [];
+    for (const k of ks) for (const nm of (x[k] || [])) if (!_t1967Live || !_t1967Used || _t1967Used.has(nm)) o.push(nm);
+    return o;
+  }
+  function _t1967Flush() { _t1967Flushed = true; while (_t1967Tail.length) _sprite(_t1967Tail.shift()); }
+  function _t1967Preload(C, W) {
+    const key = C.season + '|' + (C.dayOfSeason | 0) + '|' + (C.month | 0) + '-' + (C.dom | 0);
+    if (key === _t1967Key) return;
+    const again = _t1967Key !== null; _t1967Key = key; _t1967Live = true;
+    const sc = _t1967Scan(C, W); _t1967Used = sc.used;
+    const slots = _t1629Slots(C, W), sps = _t1947Species(), front = [];
+    for (const x of sps) {
+      for (const k of slots) for (const nm of (x[k] || [])) { if (sc.used.has(nm)) front.push(nm); else _t1967Tail.push(nm); }   // 이미 청한 이름이면 `_sprite` 가 안 만든다(차례 안 바뀜)
+      for (const nm of (x.sprites || [])) {
+        if (sc.late.has(nm)) { if (!_t1967Late.has(nm)) { _t1967Late.add(nm); _t1967Tail.push(nm); } }
+        else if (again && sc.used.has(nm)) _sprite(nm, true, true);   // 날이 넘어가 여름 잎 판이 다시 서면(겨울 끝 → 봄) 아직 안 왔으면 올린다
+      }
+    }
+    for (const nm of front) _sprite(nm, true, again);
+    try { window.__t1967 = { key, front: front.length, tail: _t1967Tail.length, late: _t1967Late.size, lateList: Array.from(_t1967Late), trees: _t1629Trees().length }; } catch (e) {}   // 하네스 훅(읽기 전용)
+    if (_t1967Flushed) _t1967Flush();
   }
   // ★★[T1629 첫 프레임 · 맞물림 ⑥] 접속 직후 철 판이 빠진 채(성목판 = 여름 잎) 그려지는 프레임을 없앤다 — 가을 · 겨울에 냉캐시로 접속하면 크롬 9 ~ 13 프레임(1.0 ~ 1.7 초).
   //   길: 세계 첫 그림(`render()` 머리)을 **지금 철 판 그림이 다 올 때까지** 미룬다(이 게임의 "welcome 뒤 첫 그림 전에 준비를 마친다" 꼴 — 마을 그림 `_vilFinish` · 게임 그림 문과 같은 규약).
@@ -584,13 +640,13 @@
     else {
       if (!ks) { ks = _t1629Slots(C, W); if (!ks.length) { _t1629HoldDone = true; return false; } }   // [T1653] 날짜 길 — 받을 칸은 종 표(칸 셋)를 안 뒤에 정해진다 · Preload 와 같은 한 곳
       _t1629Preload(C, W);
-      for (const x of Object.values(TREE_SPECIES.byId)) { for (const k of ks) for (const nm of (x[k] || [])) { const im = _sprite(nm); if (!im.src || !im.complete) { why = '철 판 그림'; break; } } if (why) break; }
+      for (const x of Object.values(TREE_SPECIES.byId)) { for (const nm of _t1967Names(x, ks)) { const im = _sprite(nm); if (!im.src || !im.complete) { why = '철 판 그림'; break; } } if (why) break; }
     }
     if (!why) { _t1629HoldDone = true; console.log(`[T1629] 첫 그림 전 철 판 기다림 ${waited}ms`); return false; }
     if (why === '철 판 그림') {                                       // [T1669] 어림 — 남은 몫 ÷ 받은 빠르기가 남은 기다림 안일 때만 기다린다(서버가 몫을 안 실었으면 종전)
       const KB = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.leafSeason) ? uiCfg.leafSeason.kb : null;
       let left = 0, known = !!KB;
-      if (KB) for (const x of Object.values(TREE_SPECIES.byId)) for (const k of ks) for (const nm of (x[k] || [])) { const im = _sprite(nm); if (!im.src || !im.complete) { if (KB[nm] > 0) left += KB[nm]; else known = false; } }
+      if (KB) for (const x of Object.values(TREE_SPECIES.byId)) for (const nm of _t1967Names(x, ks)) { const im = _sprite(nm); if (!im.src || !im.complete) { if (KB[nm] > 0) left += KB[nm]; else known = false; } }
       const est = known ? _t1669Wait(left, _t1669Speed(now, T1629_HOLD_MS), T1629_HOLD_MS - waited) : null;
       if (est && !est.wait) { _t1629HoldDone = true; console.log(`[T1629] 철 판 어림 ${Math.round(est.eta)}ms 가 남은 몫 ${T1629_HOLD_MS - waited}ms 밖(남은 ${left}KB · ${_t1669R.toFixed(0)}KB/s) — 안 미루고 그린다`); return false; }
     }
@@ -656,7 +712,7 @@
     const nm = _speciesPick(sp, hsh, fruitNow);
     if (!nm) return null;
     // ★[T487] 철 판인데 아직 안 받은 그림이면 이번 프레임은 성목판(빈 칸 번쩍임 0).
-    if (_pkSeason) { const im = _sprite(nm); if (im.complete && im.naturalHeight) return im; return _sprite(_pkGrown); }
+    if (_pkSeason) { const im = _sprite(nm, _t1967Live, _t1967Live); if (im.complete && im.naturalHeight) return im; return _sprite(_pkGrown); }   // [T1967] 켬 = 그리려는 철 판이 아직 안 왔으면 높은 차례로 다시 청한다(이미 높거나 왔으면 무동작)
     return _sprite(nm);
   }
 
