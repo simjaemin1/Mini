@@ -25179,7 +25179,7 @@ function _initLedger() {
     onChronicle: (e) => { try { state.db.insertVillageChronicle(zone, e); } catch (err) {} },
     onRequest: (r, kind) => {
       try {
-        if (kind === 'open') state.db.upsertVillageRequest(zone, r);
+        if (kind === 'open' || kind === 'qty') state.db.upsertVillageRequest(zone, r);   // ★[T1979 덧] 'qty' = 받은 만큼으로 닫은 양(장부 `revalidate`)
         else state.db.deleteVillageRequest(zone, r.vid, r.item);
       } catch (err) {}
     },
