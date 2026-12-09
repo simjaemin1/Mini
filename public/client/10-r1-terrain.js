@@ -383,7 +383,7 @@
   //   서버가 `foot` 을 안 실으면(끔 · 옛 서버) 비 = 1 · 길 칸은 T487 그대로(눈 0) ⇒ 종전 화소.
   const _t1686 = { n: new Map(), zid: null, ent: new Map(), at: 0, st: { recv: 0, local: 0, inv: 0 } };
   function _t1686F() { const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null; return S && S.foot ? S.foot : null; }
-  function _t1686Ratio(n) { const F = _t1686F(); if (!F || !(n > 0)) return 1; return F.RHO0 / (F.RHO_C - (F.RHO_C - F.RHO0) * Math.pow(1 - F.A, n)); }
+  function _t1686Ratio(n) { const F = _t1686F(); if (!F || !(n > 0)) return 1; return F.RHO0 / (F.RHO_C - (F.RHO_C - F.RHO0) * Math.pow(1 - F.A, n)) * Math.pow(1 - (F.B || 0), n); }   // ★[T1963] 흩어짐 (1 − b)ⁿ — 서버 `snow-foot.js depthRatio` 사본(옛 서버 = b 없음 = T1686 식)
   function _t1686Off() { const c = (typeof conns !== 'undefined') ? conns.get(primaryZoneId) : null; return c && c.meta ? [c.meta.worldOffsetX || 0, c.meta.worldOffsetY || 0] : [0, 0]; }
   function _t1686NAt(wx, wy) { if (!_t1686.n.size || _t1686.zid !== primaryZoneId) return 0; const o = _t1686Off(); return _t1686.n.get(Math.floor((wx - o[0]) / 32) + ',' + Math.floor((wy - o[1]) / 32)) || 0; }
   function _t1686Inv(cells) {
