@@ -15,6 +15,7 @@
 //     `famine` 굶어 죽음까지 막음 → ④ 빨강 · `lab` 번들에서 손잡이 줄을 뺀 사본 → ⑤ 빨강
 // 실행: node scripts/test-t1457-no-k-death.js   (아이 일곱 · 약 70초)
 'use strict';
+if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[T1898] land1116 T1842 재봉사 수 고침 켬 기본 — 켬이면 굶긴 마을 2 의 직업 길이 달라져 ④ 식량 빚 죽음 표본이 0 이 된다(끔 전제 · 다루는 것은 재봉사가 아님 · T1842 켬이면 0 · 끔이면 1)
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
