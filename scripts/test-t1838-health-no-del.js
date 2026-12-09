@@ -12,6 +12,7 @@
 //   미끼 둘: `del` 켬에서도 건강 항을 다 더함 → ③ 빨강 · `lab` 번들에서 손잡이 줄을 뺀 사본 → ⑤ 빨강
 // 실행: node scripts/test-t1838-health-no-del.js   (아이 넷)
 'use strict';
+for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2034] 머리 env — 이 하네스는 ⓚ₂ 끈 세계(출생 K 종전)의 수를 잰다 · ⓚ₂ 켬 기본 뒤에도 끈 세계로
 if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[T1878] land1116 이 `T1842_CRAFT_WEAR` 를 켬 기본으로 — ③ 전제(T1457 만 켬 · 식 죽음 > 0)는 끈 세계 표본(켬이면 8 마을 260날 식 죽음 0) · 아이도 이 env 를 물려받는다
 const path = require('path');
 const fs = require('fs');

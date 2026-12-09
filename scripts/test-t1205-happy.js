@@ -12,6 +12,7 @@
 //   ⑥ 과잉 이탈 0 — 떠남 압력이 그날 필요한 수보다 커도 h 가 0.25 에 닿는 그 사람에서 멈춘다(한 사람 덜 떠나면 0.25 밑)
 //   ⑦ 끔 — `T1205_HAPPY=0` 판은 다르다(되돌림 문이 산다) · 끔 판의 마을 칸에 T1205 칸이 안 선다
 'use strict';
+for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2034] 머리 env — 이 하네스는 ⓚ₂ 끈 세계(출생 K 종전)의 수를 잰다 · ⓚ₂ 켬 기본 뒤에도 끈 세계로
 const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
