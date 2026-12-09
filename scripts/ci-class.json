@@ -19569,14 +19569,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 387.0,
+   "maxSec": 387,
    "same5": null,
    "core": false,
    "why": "서버 387초 > 60초 — CI 밖(야간 · 전수)",
    "runs": [
     {
      "rc": 0,
-     "secs": 387.0,
+     "secs": 387,
      "green": true,
      "fails": []
     }
@@ -19700,14 +19700,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 199.0,
+   "maxSec": 199,
    "same5": null,
    "core": false,
    "why": "서버 199초 > 60초 — CI 밖(야간 · 전수)",
    "runs": [
     {
      "rc": 0,
-     "secs": 199.0,
+     "secs": 199,
      "green": true,
      "fails": []
     }
@@ -19718,6 +19718,48 @@
     "spawn node"
    ],
    "long": true
+  },
+  "test-t1962-resume-vein.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -22249,5 +22291,5 @@
    "srv": true
   }
  },
- "at": "2026-12-08"
+ "at": "2026-12-09"
 }
