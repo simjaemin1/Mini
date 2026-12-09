@@ -94,7 +94,7 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
     say({ name, snow: w && w.snow, snowCm: w && w.snowCm, precip: w && w.precip, cal: await page.evaluate(() => (document.getElementById('calBadge') || {}).textContent).catch(() => null), cover: cov, hidUI: hid, ...(meta || {}) });
     return buf;
   };
-  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('walk') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field') || STEPS.includes('fall') || STEPS.includes('frame')) {
+  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('walk') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field') || STEPS.includes('fall') || STEPS.includes('frame') || STEPS.includes('pick')) {
     const S = await session(null, DAYN);
     await L.warp(S.page, SP.v1); await reveal(S.page, SP.v1); await sleep(2000);
     if (STEPS.includes('deep')) { await goDay(S.page, DAYN); await snap(S.page, 'deep-after', { day: DAYN }); }
@@ -152,6 +152,9 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
       const rafMs = (pg) => pg.evaluate(() => new Promise((res) => { const a = []; let t0 = performance.now(), l = t0; const f = (t) => { a.push(t - l); l = t; if (t - t0 < 6000) requestAnimationFrame(f); else { a.shift(); a.sort((x, y) => x - y); res({ n: a.length, mean: +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(2), p50: +a[a.length >> 1].toFixed(2), p95: +a[Math.floor(a.length * 0.95)].toFixed(2), max: +a[a.length - 1].toFixed(2) }); } }; requestAnimationFrame(f); }));
       const DRY = +(process.env.FRAME_DRY || 200); await L.warp(S.page, SP.v1); await sleep(1500);
       for (const [nm, d] of [['snow', DAYN], ['dry', DRY], ['snow', DAYN], ['dry', DRY]]) { const w = await goDay(S.page, d, 0.3); await sleep(2500); say({ frame: nm, day: d, snowCm: w && w.snowCm, ...(await rafMs(S.page)) }); }
+    }
+    if (STEPS.includes('pick')) {   // ★[T1997 덧] 고른 날 낮(위상 0.1 · 첫 마을 한복판) — PICK_DAYS="날:이름,날:이름"(예: 269:first,1439:half)
+      for (const it of (process.env.PICK_DAYS || '').split(',').filter(Boolean)) { const [d, nm] = it.split(':'); await goDay(S.page, +d); await snap(S.page, 'pick-' + (nm || d) + '-' + d, { day: +d }); }
     }
     if (STEPS.includes('melt')) for (const d of [1037, 1038, 1039, 1040]) { await goDay(S.page, d); await snap(S.page, 'melt-' + d, { day: d }); }
     if (STEPS.includes('shallow')) { await goDay(S.page, 1019); await snap(S.page, 'shallow-1019', { day: 1019 }); }

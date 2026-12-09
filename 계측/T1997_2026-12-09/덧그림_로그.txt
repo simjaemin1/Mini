@@ -1,0 +1,8 @@
+{"v1":"농촌1","spot":[14032,78312]}
+(node:10696) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[econ-sim-v2] specialty.js 통합: 276종 → 총 296 TRADABLE
+{"name":"pick-first-269","snow":0.0708,"snowCm":0.1773,"precip":0,"cal":"1년 11월 25일 (가을)","cover":{"at":{"zone":0.0708,"keep":1,"cover":0.0708,"cm":0.1773},"surf":{"plank":0.61,"yard":0.141,"thatch":0.141,"sgrass":0.071,"furrow":0.035,"rock":0.024,"tgrass":0.014},"st":{"Q":64,"P":128,"gl":7,"theta":44,"lv":67,"miss":132,"cull":346395,"drawn":145072}},"hidUI":23,"day":269}
+{"name":"pick-half-708","snow":0.7604,"snowCm":2.4928,"precip":0.0048,"cal":"3년 2월 7일 (겨울)","cover":{"at":{"zone":0.7604,"keep":1,"cover":0.7604,"cm":2.4928},"surf":{"plank":1,"yard":0.964,"thatch":0.964,"sgrass":0.76,"furrow":0.461,"rock":0.321,"tgrass":0.197},"st":{"Q":64,"P":128,"gl":10,"theta":44,"lv":89,"miss":260,"cull":524244,"drawn":225929}},"hidUI":23,"day":708}
+{"name":"pick-half-1439","snow":0.9658,"snowCm":5.0639,"precip":0,"cal":"5년 2월 7일 (겨울)","cover":{"at":{"zone":0.9658,"keep":1,"cover":0.9658,"cm":5.0639},"surf":{"plank":1,"yard":0.999,"thatch":0.999,"sgrass":0.966,"furrow":0.767,"rock":0.588,"tgrass":0.384},"st":{"Q":64,"P":128,"gl":12,"theta":44,"lv":100,"miss":266,"cull":734087,"drawn":321373}},"hidUI":23,"day":1439}
+{"errs":[]}
