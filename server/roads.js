@@ -152,7 +152,11 @@ function pavedNear(cx, cy, R, except) {
   return false;
 }
 // 이동 개체 편승 스탬프 — 셀 변경 시에만(개체 캐시 ent._rdK) + 보행 배속 캐시(ent._rdMul)
+// ★[T1686] 눈 온 뒤 발길 — 존이 `T487_SNOW` 켬에서만 건다(`snow-foot.js` · 길 장부 손잡이와 무관 — 길을 꺼도 센다). 끔 = null · 이 줄 무동작.
+let _stepHook = null;
+function setStepHook(fn) { _stepHook = (typeof fn === 'function') ? fn : null; }
 function stampEntityPx(ent, x, y) {
+  if (_stepHook) _stepHook(ent, x, y);
   if (!S.ready) return;
   const cx = (x / SZ) | 0, cy = (y / SZ) | 0, k = cy * S.cellsW + cx;
   if (ent._rdK === k) return;
@@ -775,7 +779,8 @@ function t1382Load(o) {
 // ★[T566] 다져진 길 셀 수 · 키(읽기만 — 존의 부팅 걷기 · 자)
 function pavedCount() { return S.ready ? S.paved.size : 0; }
 function pavedKeys() { return S.ready ? [...S.paved] : []; }
-module.exports = { t1382Dump, t1382Load,   // ★[T1382 ㉡] 길 닳음 모듈 메모리(존 종료 저장 · 다시 뜬 판)
+module.exports = { setStepHook,   // ★[T1686]
+  t1382Dump, t1382Load,   // ★[T1382 ㉡] 길 닳음 모듈 메모리(존 종료 저장 · 다시 뜬 판)
   T1448, t1448Mem, clientRoadsBox,   // ★[T1448] 배열 장부 손잡이 · 메모리 · 보이는 구역만(서버 문)
   rollSeq: () => S.rollSeq,   // ★[T1529] 하루 경계 번호(존이 소켓 청크 적바림에 적는다 · 방송 `seq` 와 견준다)
   SPD,   // ★[T1241] 사건 시뮬 걸음 토막이 칸 빠르기를 읽는다(도장 없이 — `levelOf` 등급 → 배율 · 읽기만)

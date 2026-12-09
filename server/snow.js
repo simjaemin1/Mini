@@ -127,4 +127,112 @@ function make(W) {
   return { T0, accOf, meltOf, stepOf, at, snowAt, replay, frostOf, frostAt, memo: () => ({ day: _d, v: _v }) };
 }
 
-module.exports = Object.assign(make(require('./weather')), { make });
+// ══════════════════════════════════════════════════════════════════════════════════════
+// ★★[T1648 할 일 2 · T1660 할 일 1 2026-12-05] **물 높이 mm 판** — `makeMm(W)` (켬 = zone.js `T487_SNOW` 만 이 판을 읽는다)
+//   위 `make` 는 **그대로**다(끔 = 종전 바이트 · T500 서리만 켠 판 · 옛 하네스가 그 판을 읽는다). 이 판은 같은 API 이름에 새 뜻:
+//   │ 항            │ 값                                            │ 어디서 왔나(출처 줄은 `계측/T1648_2026-12-05/표-먼저.md`)          │
+//   │ 눈금          │ S = 쌓인 눈의 **물 높이 mm**(SWE · 위 끝 없음)  │ 카드 T1648 "적설을 물 높이 mm 로"                              │
+//   │ 강도 → mm     │ mm = v · 2·R[m] / (N[m] · p[m])               │ 기상청 부여 평년(1991–2020) 달 강수량 R 열둘(`PRECIP_MM`) · N · p 는 weather.js 그 표 │
+//   │ 비 · 눈 가름   │ 하루 굽이 48조각 k 마다 p(T_k) > u ⇒ 눈       │ p = 1/(1+e^(−1.54+1.24·T)) Jennings et al. 2018 Nat.Commun. 9:1148 식 2 · Supp.Tab.2 │
+//   │  u            │ 강수 해시 `_h(SEED+PRECIP_OFF, d)` 아래 16비트 │ T1660 — 그날 이미 뽑힌 수(새 주사위 0) · 강도는 위 비트(얽힘 r = −0.025) │
+//   │ 녹음          │ DDF · (1/48) Σ max(0, T_k) · DDF = 2.74       │ USDA NRCS NEH 630 ch.11 mm/℃·일(범위 1.6–6.0) · 하루 굽이의 0 ℃ 위 시간 │
+//   │ 깊이          │ cm = mm · (1000/ρ) / 10 · ρ = 100 kg/m³       │ Niu & Yang 2007 ρnew(갓 온 눈 · 다져짐 0 — 회부)                │
+//   │ 덮인 몫       │ f = tanh(4·d / h) · h = 면의 거칠기 높이 cm    │ Yang 1997 · Niu & Yang 2007 식 3 · z0 = h/10(Counehan 1971)     │
+//   결산 순서는 위와 같다(그날 낮이 녹이고 · 그날 강수가 쌓는다): S(d+1) = max(0, S(d) − 녹음(d)) + 쌓임(d) · S(0) = 0.
+//   ★결정론: 재료가 전부 날의 순수 함수 ⇒ S(d) 도 그렇다 · 메모(`at`)와 재생(`replay`)은 같은 `stepOf` 라 비트까지 같다.
+//   ★서리(T500): "아침 적설 = 0" 뜻 그대로(S 는 눈이 다 녹으면 정확히 0 이다 — `max(0, …)` + 쌓임 0) · 서리 녹음은 **서리 제 식**(k = 1 · 위 `make` 와 같음).
+//   ★문턱 0: 비 · 눈 가름은 조각마다 p 와 u 를 견줄 뿐이고(여러 날 모으면 기대 몫 = p 평균) · 덮인 몫은 d 의 매끈한 함수다.
+const PRECIP_MM = [24.9, 37.6, 50.9, 85.3, 97.5, 157.1, 295.7, 284.8, 146.0, 63.6, 51.8, 31.4];   // 기상청 부여 평년 달 강수량 mm
+const MM = Object.freeze({ DDF: 2.74, RHO: 100, NSUB: 48, JEN_A: -1.54, JEN_B: 1.24 });
+// 면마다 거칠기 높이 h(cm) — 표-먼저.md ⓒ 표 그대로(출처 · "가정" 표시는 그 표).
+//   ★[T1673 할 일 1] 덤불 · 약초는 **제 그림의 키**(덮인 몫 식의 h 를 그 식물에서 읽는다 · 둘이 한 키일 까닭이 없다):
+//     키 = 그림 여섯 장의 불투명 높이 평균(그리는 폭 = `NATURE_BASE_W` × 배율 — 덤불 40 × 1.5 · 약초 30 × 1.25 · `40-r2-sprites.js`) ÷ 32 px/m(1칸 = 1 m = 32 px 캐논)
+//     덤불 40.35 px → 126 cm · 약초 30.48 px → 95 cm(`node scripts/t1673-plant-h.js` 가 다시 잰다 — 같은 수가 아니면 빨강).
+const SURF_H = Object.freeze({ plank: 1, yard: 5, thatch: 5, sgrass: 10, furrow: 20, rock: 30, tgrass: 50, herb: 95, bush: 126 });
+const SURF_REF = 'sgrass';   // 스냅 `snow`(0..1) 칸이 읽는 기준 면 = 짧은 풀(땅 기본 · CLM z0g 0.01 m)
+/** 덮인 몫 f(d cm, h cm) = tanh(4d/h) — 0..1 · d ≤ 0 이면 0. */
+function coverOf(dCm, hCm) { return dCm > 0 && hCm > 0 ? Math.tanh(4 * dCm / hCm) : 0; }
+/** 깊이 cm(f 의 역 — 하네스 · 세움 문이 덮인 몫에서 깊이를 되짚는다). f ≥ 1 이면 h(다 덮인 첫 깊이의 넉 배 쯤 — 위 끝을 지어내지 않는다). */
+function depthOfCover(f, hCm) { if (!(f > 0)) return 0; if (f >= 1) return hCm; return hCm / 4 * Math.atanh(f); }
+const pSnowOf = (T) => 1 / (1 + Math.exp(MM.JEN_A + MM.JEN_B * T));
+
+function makeMm(W) {
+  const T0 = 0;
+  let _Cr;
+  const monthOf = (d) => { if (_Cr === undefined) { try { _Cr = require('./crops'); } catch (e) { _Cr = null; } } return _Cr ? _Cr.monthOf(d) : 0; };
+  /** 그날의 u — 강수 해시의 아래 16비트(0..1). */
+  function splitU(day) {
+    const H = W._internals && W._internals._h;
+    if (typeof H !== 'function') return 1;           // 못 물면 눈 0(거짓말을 지어내지 않는다)
+    return ((H(W.CFG.SEED + W.PRECIP_OFF, day | 0) * 4294967296) & 0xffff) / 65536;
+  }
+  /** 그날 하루 굽이 — 눈 조각 몫 · 0 ℃ 위 도일(℃·일). */
+  function _curve(day) {
+    const u = splitU(day);
+    let n = 0, dd = 0;
+    for (let k = 0; k < MM.NSUB; k++) {
+      const T = W.tempAtT(day + (k + 0.5) / MM.NSUB, 0);
+      if (T === null || T === undefined) return null;
+      if (pSnowOf(T) > u) n++;
+      dd += Math.max(0, T - T0);
+    }
+    return { fs: n / MM.NSUB, dd: dd / MM.NSUB };
+  }
+  /** 그날 강수의 물 mm(비 · 눈 합). */
+  function precipMmOf(day) {
+    const v = W.precipAt(day);
+    if (!(v > 0)) return 0;
+    const m = monthOf(day);
+    if (!(m >= 1 && m <= 12)) return 0;
+    const i = m - 1, p = W.precipPOfMonth(m);
+    return p > 0 ? v * 2 * (PRECIP_MM[i] / W.PRECIP_DAYS[i]) / p : 0;
+  }
+  function accOf(day) { const mm = precipMmOf(day); if (!(mm > 0)) return 0; const c = _curve(day); return c ? c.fs * mm : 0; }
+  function meltOf(day) { const c = _curve(day); return c ? MM.DDF * c.dd : 0; }
+  function stepOf(prev, day) {
+    const mm = precipMmOf(day), c = _curve(day);
+    if (!c) return prev;
+    return Math.max(0, prev - MM.DDF * c.dd) + (mm > 0 ? c.fs * mm : 0);
+  }
+  let _d = 0, _v = 0;
+  /** 날 `day` 내내 쌓인 눈의 물 mm(날것). */
+  function at(day) {
+    const d = Math.max(0, day | 0);
+    if (d < _d) { _d = 0; _v = 0; }
+    while (_d < d) { _v = stepOf(_v, _d); _d++; }
+    return _v;
+  }
+  function replay(day) { let v = 0; for (let d = 0; d < Math.max(0, day | 0); d++) v = stepOf(v, d); return v; }
+  /** 물 mm(넷째 자리 — 스냅 문법). */
+  function snowAt(day) { return +at(day).toFixed(4); }
+  /** 눈 깊이 cm(넷째 자리). */
+  function depthCmAt(day) { return +(at(day) * (1000 / MM.RHO) / 10).toFixed(4); }
+  /** 그 면의 덮인 몫(0..1 · 넷째 자리) — `surf` 는 SURF_H 열쇠 또는 h cm 수. */
+  function coverAt(day, surf) { const h = typeof surf === 'number' ? surf : SURF_H[surf || SURF_REF]; return +coverOf(at(day) * (1000 / MM.RHO) / 10, h).toFixed(4); }
+  // ── 서리(T500) — 뜻 그대로: 아침 적설 = 0 일 때만 · 서리 녹음 = 서리 제 식(k = 1 · 낮 정오 기온) ──
+  const _frostMelt = (d) => { const tD = W.tempAt(d, false, 0); return (tD === null || tD === undefined) ? 0 : Math.max(0, tD - T0); };
+  function _frostFormed(dn, sMorning) {
+    if (sMorning !== 0) return 0;
+    const tN = W.tempAt(dn, true, 0), tD = W.tempAt(dn, false, 0);
+    if (tN === null || tN === undefined || tD === null || tD === undefined) return 0;
+    if (!(tN < T0)) return 0;
+    const span = tD - tN;
+    return span > 0 ? Math.min(1, (T0 - tN) / span) : 1;
+  }
+  function frostOf(day) { const d = Math.max(0, day | 0); return _frostFormed(d, stepOf(at(d), d)); }
+  function frostAt(day, night, phase) {
+    const d = Math.max(0, day | 0), s = at(d);
+    let f;
+    if (night) f = (s === 0) ? _frostFormed(d, stepOf(s, d)) : 0;
+    else {
+      if (d === 0) return 0;
+      f = _frostFormed(d - 1, s);
+      if (f > 0 && _frostMelt(d) * Math.max(0, +phase || 0) >= f) f = 0;
+    }
+    return +f.toFixed(4);
+  }
+  return { T0, unit: 'mm', accOf, meltOf, stepOf, at, snowAt, replay, frostOf, frostAt, depthCmAt, coverAt, splitU, precipMmOf, memo: () => ({ day: _d, v: _v }) };
+}
+
+const _W = require('./weather');
+module.exports = Object.assign(make(_W), { make, makeMm, mm: makeMm(_W), coverOf, depthOfCover, SURF_H, SURF_REF, MM, PRECIP_MM });

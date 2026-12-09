@@ -211,8 +211,10 @@ const OFFS = [[5, -9], [-9, 5], [8, -6], [-6, 8], [11, -3], [-3, 11], [7, 1], [1
   const w0 = await setSnow(E.page, 0);
   ok(!!w0 && w0.snow === 0, `적설 0 을 세웠다 — 스냅 snow=${w0 && w0.snow}`);
   const onKeys = w0 ? Object.keys(w0).sort() : [];
-  ok(onKeys.length === offKeys.length + 1 && onKeys.filter((k) => k !== 'snow').join() === offKeys.join(),
-    `★켬 판 스냅 = 끔 판 칸 + \`snow\` 하나(나머지 칸 이름 동일 · ${offKeys.length}→${onKeys.length})`);
+  //   ★[T1945] 켬 칸은 `snow` + `snowCm`(T1648 ② 깊이 cm · 켬만) 둘 — 끔 판 칸은 그대로(끔 = main)
+  const ON_ONLY = ['snow', 'snowCm'];
+  ok(onKeys.length === offKeys.length + ON_ONLY.length && ON_ONLY.every((k) => onKeys.includes(k)) && onKeys.filter((k) => !ON_ONLY.includes(k)).join() === offKeys.join(),
+    `★켬 판 스냅 = 끔 판 칸 + \`snow\` · \`snowCm\` 둘(나머지 칸 이름 동일 · ${offKeys.length}→${onKeys.length})`);
   ok(await still(E.page, [BOX, RBOX], 'on0'), '재는 상자 둘이 섰다(켬 · 적설 0)');
   BOX = innerOf(await boxOf(E.page, G.cells)); RBOX = innerOf(await boxOf(E.page, Rd.cells));
   const ON0 = await grab(E.page, 'snow-0');
