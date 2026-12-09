@@ -97,7 +97,7 @@ const scope = (bl, qt) => {
     //   ★[T1441 ②] 문 술어에 걷는 NPC 의 마을 한 칸(존 머리 `_t1441Wv` — 사람 · 끔 = 늘 null) — 이 판의 걸음은 사람이라 null 이 제품과 같은 뜻
     null, () => false,
     //   ★[T1989] 벽 술어에 꺼진 청크 플레이어 벽 표(존 머리 `_t1989` · 끔 = 안 읽음) — 이 판의 건물은 다 메모리에 있어 빈 표가 제품과 같은 뜻
-    process.env.T1989_WALL_STAY === '1', { byId: new Map(), byEdge: new Map(), st: { hit: 0 } }, () => 0);
+    process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byEdge: new Map(), st: { hit: 0 } }, () => 0);
 };
 const tree = (bl, keep) => { const q = new Quadtree(0, 0, W, H); for (const b of bl) if (keep(b)) q.insert({ x: b.x, y: b.y, ref: b }); return q; };
 

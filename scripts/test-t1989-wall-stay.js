@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @bait 2   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
-// === scripts/test-t1989-wall-stay.js — 플레이어가 세운 벽은 보는 사람이 없어도 벽(T1989 · 손잡이 `T1989_WALL_STAY` 끔 기본) ==========
+// === scripts/test-t1989-wall-stay.js — 플레이어가 세운 벽은 보는 사람이 없어도 벽(T1989 · 손잡이 `T1989_WALL_STAY` 켬 기본(T2013) · 되돌림 `=0`) ==========
 //
 // ★왜 [지시 T1989 · S4 T1983 회부 2 · PM 결정(족보 1380)] T1983 판: 청크가 꺼지면 `deactivateChunk` 가 플레이어 벽을 메모리에서 내리고, 꺼진 청크에서도
 //   걷는 몸의 걸음 술어(`_edgeScan`)는 메모리 건물만 봐서 플레이어가 떠난 사이 · 서버가 다시 뜬 뒤 마을 사람이 그 벽을 지났다(9명 10번 · 곁에 있으면 0).
@@ -110,7 +110,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
 const TMPD = require('./lib-tmp').dir('t1989');
 function run(arm, phase, db) {
   const env = Object.assign({}, process.env); delete env.T1989_WALL_STAY;
-  if (arm !== 'off') env.T1989_WALL_STAY = '1';
+  if (arm === 'off') env.T1989_WALL_STAY = '0';   // ★[T2013] 켬 기본 — 켬 · 미끼 팔은 미설정(= 켬), 끔 팔은 되돌림 `=0`
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, 'child', phase, db, arm], { cwd: ROOT, env, encoding: 'utf8', timeout: 300000, maxBuffer: 64 << 20 });
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `아이 결과 없음(코드 ${r.status}) ${String(r.stderr || '').slice(-400)}` };
