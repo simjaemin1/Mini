@@ -1,0 +1,28 @@
+// T1892 표: node an92.js
+const fs = require('fs'); const R = '/home/user/t1892'; const J = (f) => { try { return JSON.parse(fs.readFileSync(f)); } catch (e) { return null; } };
+const C = { d: 0, i: 1, n: 2, fe: 3, fd: 4, wood: 5, ch: 6, sm: 7, emig: 8, bz: 9, smW: 10, smC: 11, jobs: 12 };
+const load = (tag) => { let o = J(`${R}/${tag}.json`); if (!o) { const dir = require('path').dirname(`${R}/${tag}`), base = require('path').basename(tag) + '.json.'; const fl = fs.readdirSync(dir).filter((f) => f.startsWith(base)); if (fl.length) { o = { names: null, fake: null, rows: [] }; for (const f of fl) { const x = J(dir + '/' + f); if (!x) continue; o.names = o.names || x.names; o.rows.push(...x.rows); } } } if (!o) return null; const by = {}; for (const r of o.rows) (by[r[0]] || (by[r[0]] = []))[r[1]] = r; return { o, by, days: Object.keys(by).map(Number).sort((a, b) => a - b) }; };
+const sbcDir = (tag) => { const t = fs.readFileSync(`${R}/${tag}.txt`, 'utf8'); const m = /판 (\/tmp\/sbc-[A-Za-z0-9]+)/.exec(t); return m && m[1]; };
+const run = (tag) => { const d = sbcDir(tag); return d ? { j: J(d + '/sbc-1020.json'), fd: J(d + '/sbc-1020.fd-deaths.json'), txt: fs.readFileSync(`${R}/${tag}.txt`, 'utf8') } : null; };
+const A = ['off', 'on', 'fw', 'fr', 'fc'], NM = { off: '정본 꼴(=0)', on: '켬', fw: '㉮ =0 + 통나무', fr: '㉯ =0 + 쌀 40', fc: '㉰ =0 + 숯' };
+const L = {}, RN = {}; for (const a of A) { L[a] = load(a); try { RN[a] = run(a); } catch (e) { RN[a] = null; } }
+console.log('### 띠 표(날 400)\n'); console.log('| 팔 | 가짜 일 | 사람 | 굶어 죽음 누계 | 빈 마을(마을 · 빈 날) | 견줌 결과 |'); console.log('|---|---|---|---|---|---|');
+console.log('| 정본 파일(12-08) | - | 3,225 | 305(족보 1249 켬 판 수) | 0 | - |');
+for (const a of A) { const r = RN[a]; if (!r || !r.j) { console.log(`| ${NM[a]} | (아직) |`); continue; } const j = r.j, f = L[a] && L[a].o.fake;
+  const emp = (j.emptyDay || []).map((x, i) => x == null ? null : `${j.names[i]} ${x}`).filter(Boolean).join(' · ') || '0';
+  const res = (/(○|✗) 시드 1020[^\n]*/.exec(r.txt) || [''])[0].slice(0, 90);
+  console.log(`| ${NM[a]} | ${f ? `${f.v} ${f.key} ${(+f.have).toFixed(1)} 가운데 ${(+f.take).toFixed(1)}(${f.why})` : '-'} | ${j.eight.pop} | ${r.fd && r.fd.fdDeadTot} | ${(j.emptyDay || []).filter((x) => x != null).length}${emp !== '0' ? '(' + emp + ')' : ''} | ${res} |`); }
+// 빈 마을 날 줄(켬 판 · 정본 꼴과 나란히)
+const on = L.on, off = L.off; if (on && RN.on && RN.on.j) { const j = RN.on.j; const E = (j.emptyDay || []).map((x, i) => [i, x]).filter(([i, x]) => x != null);
+  for (const [vi, ed] of E) { console.log(`\n### 빈 마을 ${j.names[vi]}(켬 날 ${ed} 에 빔) — 켬 ↔ 정본 꼴\n`); console.log('| 날 | 사람 켬 · 끔 | 식량/사람 | 굶어 죽음 누계 | 통나무 | 숯 | 야금공 | 떠남 누계 | 대장장이·농부·어부·채집·사냥·나무꾼(켬) |'); console.log('|---|---|---|---|---|---|---|---|---|');
+    const ds = [1, 6, 10, 30, 60, 100, 150, 200]; for (let d = ed - 60; d <= ed; d += 10) ds.push(d); ds.push(ed - 1);
+    for (const d of [...new Set(ds)].filter((d) => d >= 1).sort((a, b) => a - b)) { const x = on.by[d] && on.by[d][vi], y = off && off.by[d] && off.by[d][vi]; if (!x) continue; const p = (k) => `${x[C[k]]} · ${y ? y[C[k]] : '-'}`;
+      console.log(`| ${d} | ${p('n')} | ${p('fe')} | ${p('fd')} | ${p('wood')} | ${p('ch')} | ${p('sm')} | ${p('emig')} | ${x[12].join('·')} |`); } } }
+// 날 6 처음 갈린 것
+if (on && off) { for (const d of on.days) { if (!off.by[d]) break; const diffs = []; for (let i = 0; i < on.by[d].length; i++) { const x = on.by[d][i], y = off.by[d][i]; if (!x || !y) continue; for (const k of Object.keys(C)) { if (k === 'd' || k === 'i') continue; if (JSON.stringify(x[C[k]]) !== JSON.stringify(y[C[k]])) diffs.push(`${on.o.names[i]}.${k} ${JSON.stringify(y[C[k]])}→${JSON.stringify(x[C[k]])}`); } } if (diffs.length) { console.log(`\n관찰기 칸이 처음 갈린 날 ${d}: ${diffs.slice(0, 8).join(' · ')}${diffs.length > 8 ? ` …(${diffs.length})` : ''}`); break; } } }
+// 뜬 세계
+const FR = { off: load('fr/off'), on: load('fr/on') }; const frS = (x, d) => { const rs = x.by[d] || []; let n = 0, fd = 0, wood = 0, emig = 0, bz = 0, smW = 0, smC = 0, sm = 0, emp = 0; for (const r of rs) { if (!r) continue; n += r[2]; fd += r[4]; wood += r[5]; emig += r[8]; bz += r[9]; smW += r[10]; smC += r[11]; sm += r[7]; if (!r[2]) emp++; } return { n, fd, wood, emig, bz, smW, smC, sm, emp }; };
+if (FR.off || FR.on) { console.log('\n### 사람이 다 찬 서버 세계(FR-d1130 · 60날)\n'); console.log('| 날 | 사람 끔 · 켬 | 굶어 죽음(1,130 뒤) 끔 · 켬 | 빈 마을 끔 · 켬 | 떠남(1,130 뒤) 끔 · 켬 | 제련 통나무(1,130 뒤) 끔 · 켬 | 제련 숯(1,130 뒤) 끔 · 켬 | 곳간 통나무 합 끔 · 켬 | 부은 청동(1,130 뒤) 끔 · 켬 | 야금공 끔 · 켬 |'); console.log('|---|---|---|---|---|---|---|---|---|---|');
+  const d0 = Math.min(...[FR.off, FR.on].filter(Boolean).map((x) => x.days[0])); const b = {}; for (const k of ['off', 'on']) if (FR[k]) b[k] = frS(FR[k], FR[k].days[0]);
+  for (const d of [1131, 1140, 1150, 1160, 1170, 1180, 1190, 1191]) { const s = {}; for (const k of ['off', 'on']) if (FR[k] && FR[k].by[d]) s[k] = frS(FR[k], d); if (!s.off && !s.on) continue; const g = (k, f) => s[k] ? f(s[k], b[k]) : '-';
+    console.log(`| ${d} | ${g('off', (x) => x.n)} · ${g('on', (x) => x.n)} | ${g('off', (x, y) => x.fd - y.fd)} · ${g('on', (x, y) => x.fd - y.fd)} | ${g('off', (x) => x.emp)} · ${g('on', (x) => x.emp)} | ${g('off', (x, y) => x.emig - y.emig)} · ${g('on', (x, y) => x.emig - y.emig)} | ${g('off', (x, y) => (x.smW - y.smW).toFixed(1))} · ${g('on', (x, y) => (x.smW - y.smW).toFixed(1))} | ${g('off', (x, y) => (x.smC - y.smC).toFixed(1))} · ${g('on', (x, y) => (x.smC - y.smC).toFixed(1))} | ${g('off', (x) => x.wood.toFixed(0))} · ${g('on', (x) => x.wood.toFixed(0))} | ${g('off', (x, y) => (x.bz - y.bz).toFixed(1))} · ${g('on', (x, y) => (x.bz - y.bz).toFixed(1))} | ${g('off', (x) => x.sm)} · ${g('on', (x) => x.sm)} |`); } }

@@ -23,7 +23,7 @@ const HAND = [
   ['server/tick-budget.js', "function begin(ms) {", '범인 ②의 짝 — 한 틱 공용 몫 머리(T687)', '★닿음(②와 같은 갈래 · 그대로 둠)'],
   ['server/tick-budget.js', "const r = _end - Date.now() - _rsvNow();", '범인 ②의 짝 — 남은 몫(T687)', '★닿음(②와 같은 갈래 · 그대로 둠)'],
   ['server/tick-budget.js', "const rv = _rsvNow(), r = _end - Date.now();", '범인 ②의 짝 — 몫 바닥(T687)', '★닿음(②와 같은 갈래 · 그대로 둠)'],
-  ['server/zone.js', "  const now = Date.now();\n  if (BC.VERIFY) BC.check(players);", '존 30Hz 틱 머리 시각 — `SimVillages.onGameTick(now)` → `tickCaravanBodies(now)`(범인 ①의 원천)', '★닿음(①을 거쳐) — 켬은 T1182 몸만 이 값 대신 econ 날 시계를 쓴다'],
+  ['server/zone.js', "  const now = Date.now();\n  const _tickHr0 = process.hrtime();", '존 30Hz 틱 머리 시각 — `SimVillages.onGameTick(now)` → `tickCaravanBodies(now)`(범인 ①의 원천)', '★닿음(①을 거쳐) — 켬은 T1182 몸만 이 값 대신 econ 날 시계를 쓴다'],
   ['server/villages.js', "end: (T762_CARAVAN_BODY ? (T1253_CLOCK_FIX ? _t1253Now() : Date.now())", '장 끝 시각(T707 장 · T1182 켬 = 장부 도착을 동기한 벽시각 + 하루 4/24)', '★닿을 수 있음(같은 갈래) — 다음 날 머리 장 정산이 견준다 · 시드 42 첫 갈림엔 안 닿음(이 둘만 고친 판은 그대로 갈림 — 보고 §1-③) · 켬 = econ 날 시계'],
   ['server/villages.js', "if (leg === 'market') { if (body.phase !== 'linger' || (T1253_CLOCK_FIX ? _t1253Now() : Date.now()) < body.lingerUntil)", '장 정산 문(머리) — 지금 < 장 끝 이면 정산을 하루 미룬다', '★닿을 수 있음(위와 짝) · 켬 = econ 날 시계'],
   ['server/villages.js', "body.lingerUntil = ((T1253_CLOCK_FIX && body._t1182) ? _t1253Now() : now) + state.dayMs * CARAVAN_LINGER_DAY_FRAC;", '도착 몸 머묾 끝(동기 `now` = 창 연 벽시각 + 1게임시간)', '★닿을 수 있음(장 기록이 없는 몸 · T707 끔) · 켬 = econ 날 시계'],
