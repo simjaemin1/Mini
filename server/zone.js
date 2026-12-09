@@ -20926,7 +20926,7 @@ function _t67Put(i, p) {   // 슬롯 i 의 몸이 갈래 3 으로 본 자리 · 
   _t67R[i] = p; _t67X[i] = p.x; _t67Y[i] = p.y; _t67G[i] = _wwTbGen;
 }
 const _t67st = { ticks: 0, skip: 0, sweep: 0 };   // 관측(`/perf` walk.t1467 — 켬 판만)
-if (T1467_STILL) { console.log(`[${ZONE_ID}] 🧍 T1467 서 있는 몸 건넘 켬 — 커널 준비 · 이동 문 · 계단·HP 바퀴`); process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🧍 T1467 건넘 셈 ${JSON.stringify(_t67st)}`); } catch (e) {} }); }   // 켬 판만(끔 = 이 줄 무동작)
+if (T1467_STILL && (process.env.T1467_STILL === '1' || process.env.T1467_LOG === '1')) { console.log(`[${ZONE_ID}] 🧍 T1467 서 있는 몸 건넘 켬 — 커널 준비 · 이동 문 · 계단·HP 바퀴`); process.on('exit', () => { try { console.log(`[${ZONE_ID}] 🧍 T1467 건넘 셈 ${JSON.stringify(_t67st)}`); } catch (e) {} }); }   // ★[land1122 · PM 12-09] 켬 기본 뒤로는 `T1467_STILL=1` 을 적었거나 `T1467_LOG=1` 일 때만 찍는다 — 미설정 켬에서 표준 출력에 찍히면 아이 판 출력을 JSON 으로 읽는 서버 하네스가 깨진다(가지 CI 서버 묶음 셋 빨강) · 끔 = 이 줄 무동작
 function _wwPreOne(p) {   // 종전 `_wwPre` 고리 몸통 글자 그대로(`continue` → `return`) — 끔이면 고리가, 켬이면 `forEach` 가 부른다
   const _si = T774_ACTIVE_COL ? _t774I++ : 0;   // ★[T774] 슬롯 번호(players 차례 — 공간 색인과 같은 차례)
   if (p.handingOff || !p.isNpc || p.simCaravan || p.simWar) return;
