@@ -16,6 +16,7 @@
 //
 // 실행: node scripts/test-t1545-job-scale.js     env: T1545_MAIN(대조 나무 · 기본 = merge-base 워크트리)
 'use strict';
+if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 이 하네스의 끔 = origin/main 대조(끈 세계 전제)가 켬 기본이면 갈린다(다루는 것은 야금공 불이 아님 · 끈 판 초록)
 const path = require('path'), fs = require('fs'), os = require('os');
 const { execFileSync, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
