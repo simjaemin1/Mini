@@ -129,6 +129,14 @@ const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `B
 // ★[T2002] 지붕 아래를 활성 청크에서 뗀다(마을이 지은 집부터) — 머리에 둔다(TDZ · 아래 T2002 절 `_t2002FloorAt` · `_t2002Indoor`)
 //   ★[T2009 2026-12-09 · PM 결정 · 족보 1406] **켬 기본**(보는 사람 유무로 지붕 답이 바뀌는 것은 버그) · 되돌림 `T2002_ROOF_ANYWHERE=0`(= 종전 함수 그대로)
 const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE !== '0';
+// ★★[T1989 2026-12-09 · S4 T1983 회부 2 · PM 결정(족보 1380)] 플레이어가 세운 막는 것은 보는 사람이 없어도 막는다 — 손잡이 `T1989_WALL_STAY`(★[T2013] 켬 기본 · `=0` 만 끔 · 끔 = 아래 갈래가 하나도 안 닿는다 = 종전 바이트).
+//   뿌리(T1983 판): 청크가 꺼지면 `deactivateChunk` 가 플레이어 벽까지 메모리에서 내리고, 꺼진 청크에서도 걷는 몸(`_t316WalkAlways`)의 걸음 술어 `_edgeScan` 은 메모리 건물만 봐서
+//     플레이어가 떠난 사이 · 서버가 다시 뜬 뒤 마을 사람이 그 벽을 지나다녔다(뚫고 지난 몸 ㉯ 9명 · ㉰ 9명 ↔ 곁에 있으면 0).
+//   켬: 머무는 표(`_t1989`) — 플레이어 막는 것(`_edgeScan` 이 막는다고 보는 종류 그대로 = 벽 · 문)을 부팅 때 DB 에서 먼저 올리고(ⓑ) DB 문 셋으로 고치며,
+//     청크가 꺼질 때 내리는 메모리 몸의 그 순간 data 를 넘겨받는다(ⓐ). `_edgeScan` 은 메모리 판에서 못 찾았을 때만 이 표를 본다(메모리에 있는 것은 메모리가 정본 — 두 번 안 센다).
+//   그림 · 틱 · 방 · 방송은 종전대로 청크를 따른다(이 표는 걸음 술어만 본다).
+const T1989_WALL_STAY = process.env.T1989_WALL_STAY !== '0';   // ★[T2013] 켬 기본(PM 족보 1411) · 되돌림 `T1989_WALL_STAY=0`
+const _t1989 = { byId: new Map(), byEdge: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0 } };   // id → 건물 꼴 · 변 열쇠 → Set(id)
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
@@ -1095,6 +1103,7 @@ function deactivateChunk(cx, cy, liveKeys) {
     const _bs = Array.from(c.buildings.values());
     for (const b of _bs) {
       if (b.type === 'stair') stairRemoved = true;
+      if (T1989_WALL_STAY) _t1989Keep(b);   // ★[T1989 ⓐ] 켬 — 플레이어 막는 것은 걸음 표에 남는다(내리는 그 순간 data)
       buildings.delete(b.id);
       chunkManager.removeBuilding(b);
     }
@@ -7440,6 +7449,7 @@ function _t1440FreeToBreak(b, player) {
   return (r && r.piece && r.cls === 'U' && (T1492_ROAD_SLICE ? RoadRule.rAny(r.piece) : RoadRule.rTouching(r.piece).length > 0)) ? 'road' : false;
 }
 if (T1440_ROAD_RULE) _t1440ZoneBoot();
+if (T1989_WALL_STAY) _t1989Boot();   // ★[T1989 ⓑ] 켬 — 마을 층 init 앞 · 플레이어 막는 것을 DB 에서 먼저 올린다
 // 마을 장인 몸의 작업 자리(T1196 · 존 시설 목록 — 반경 안 가장 가까운 그 창의 시설) // ★[T1454] 켬 — 고장 난 시설은 고르지 않는다 · 고른 시설의 걸리는 시간 배수(m — 몸이 그 자리에서 머무는 제작 시간에 곱한다 · 같은 식)
 const _t1454Safe = (f, d) => { try { return f(); } catch (e) { return d; } };   // ★[T1454] 마을 init 안(낡음 표가 서기 전)에 불려도 종전 값
 function _facilityNearDep(kind, x, y, r) { const ty = Facility.KIND_TYPES[kind] || []; let best = null, bd = Infinity; for (const b of _facilities()) { if (!ty.includes(b.type) || (b.floor | 0) !== 0) continue; if (T1454_SLOW && !(_t1454Safe(() => _t1454X(b), 1) > 0)) continue; const d = Math.hypot(b.x - x, b.y - y); if (d <= r && d < bd) { bd = d; best = b; } } return best ? Object.assign({ x: best.x, y: best.y, type: best.type, id: best.id }, T1454_SLOW ? { m: _t1454Safe(() => (_t1454Slow(best) || {}).mult || 1, 1) } : {}) : null; }
@@ -18911,7 +18921,7 @@ function __testBind() {
     T1240_KILL_ONCE, mobLive,   // ★[T1240] 한 짐승 한 번 잡기(하네스가 진짜 술어를 본다)
     npcs, _physicalRocksInCircle, _physicalStoneHit, _npcGatherResource,
     claims, buildings, players, BUILDING_SIZE, Specialty, tryAssignJob, tryVillageBoard, JOB_KR_NPC, tryVillageSiteGive,   // ★[T1189 ⑤]   // ★[T1085] 촌장 일 맡기기(하네스가 진짜 문을 부른다)
-    _t738Adopt, _t738: () => _t738, observers, isPositionActive: (x, y) => isPositionActive(x, y), _t774: () => ({ X: _t774X, Y: _t774Y, n: _t774N, src: _t774Src, ref: _spInc.ref, act: _spInc.act, hit: _t774Stat.hit, miss: _t774Stat.miss, same: _t774Src === activeChunkKeys }),   // ★[T774] 활성 열 증인(읽기)
+    _t738Adopt, _t738: () => _t738, _t1989: () => _t1989, _t1989On: T1989_WALL_STAY, observers, isPositionActive: (x, y) => isPositionActive(x, y), _t774: () => ({ X: _t774X, Y: _t774Y, n: _t774N, src: _t774Src, ref: _spInc.ref, act: _spInc.act, hit: _t774Stat.hit, miss: _t774Stat.miss, same: _t774Src === activeChunkKeys }),   // ★[T774] 활성 열 증인(읽기)
       // ★[T738] SoA x·y 증인(`scripts/t738-witness.js` · 읽기 · 부르기만)
     FURNACE_STAGES, FURNACE_KINDS, FURNACE_FUEL_PER_ORE, CHARCOAL_KILN_STAGES, CHARCOAL_KILN_YIELD, CHARCOAL_KILN_WOOD,
     tryFurnaceStart, tryFurnaceAdvance, tryFurnaceSmelt,
@@ -19075,7 +19085,9 @@ function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T186
 function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,
   ffRoof: (b) => _ffRoofFn(b), ffEnv: (b, day) => _ffEnv(b, day), buildings, chunkManager, db, players, SimVillages, BUILDING_SIZE, Rooms,
   updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind };
+// ★[T1989] 하네스 문(읽기 · 청크 끄고 켜기 — `scripts/test-t1989-wall-stay.js`)
+function __t1989Bind() { return { T1989_WALL_STAY, _t1989, deactivateChunk, activateChunk, isBlockedByWall, findEdgeWall, buildings, db, BUILDING_SIZE, chunkManager, _tryBuildAt, _t1423BreakE, _t1423Ent, doDismantleBuilding, claims, active: () => activeChunkKeys }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
@@ -20538,6 +20550,17 @@ function _edgeScan(cx, cy, side, floor, roomMode) {
     const bcy = Math.floor(b.y / BUILDING_SIZE);
     if (bcx === cx && bcy === cy && bSide === side) return true;
   }
+  if (T1989_WALL_STAY && _t1989.byId.size) {   // ★[T1989] 켬 — 메모리에 없는(잠든 청크 · 아직 안 올린) 플레이어 막는 것. 술어는 위 순회 그대로
+    const S = _t1989.byEdge.get(_t1989K(cx, cy, side, floor));
+    if (S) for (const id of S) {
+      if (buildings.has(id)) continue;   // 메모리 몸은 위에서 이미 봤다
+      const b = _t1989.byId.get(id); if (!b) continue;
+      if (b.data?.damaged) continue;
+      if (!roomMode && b.type === 'door' && b.data?.open) continue;
+      if (_t1441Wv != null && !roomMode && b.type === 'door' && _t1441NpcPass(b)) continue;
+      _t1989.st.hit++; return true;
+    }
+  }
   // Phase 5-K: 경계 너머 ghost 벽 (이웃 zone 건물 미러) — local cell → 절대 cell 비교
   if (ghostBuildings.size) {
     const acx = cx + Math.floor(ZONE.worldOffsetX / BUILDING_SIZE);
@@ -20549,6 +20572,55 @@ function _edgeScan(cx, cy, side, floor, roomMode) {
     }
   }
   return false;
+}
+// ── ★[T1989] 머무는 표 — 플레이어 막는 것(벽 · 문 · `_edgeScan` 의 그 둘) ─────────────────────────────
+//   플레이어 것 = 마을 · 공용 · 도적 주인이 아닌 것(`_t1440Break` 벌점 문의 그 거름 · 새 목록 0). 변 열쇠 = 칸 · 변(N · E · 그 밖) · 층.
+//   표에서 빠지는 길 = DB 문 둘뿐(아래 감싸기): `db.deleteBuilding`(헐기 `doDismantleBuilding` · 부수기 `_t1423BreakE` — 몸 · 캐러밴 · 깨어 있든 잠들었든 ·
+//     낡아 무너짐 `_t1438RemoveTag` · `_t1438DropRow`) · `db.updateBuildingData`(부서짐 `damaged` · 문 여닫힘 — 술어가 data 를 읽는다).
+function _t1989K(cx, cy, side, floor) { return ((cy * 65536 + cx) * 4 + (side === 'N' ? 0 : side === 'E' ? 1 : 2)) * 8 + ((floor | 0) & 7); }
+function _t1989Mine(ownerId) { const o = String(ownerId || ''); return !!o && !_t1440VilOwner(o) && o !== 'public' && !o.startsWith('bandit'); }
+function _t1989Of(b) { return { id: b.id, dbId: b.dbId, type: b.type, ownerId: b.ownerId, ownerName: b.ownerName, x: b.x, y: b.y, data: b.data || {}, floor: b.floor | 0 }; }
+function _t1989Put(b) {
+  if (!b || (b.type !== 'wall' && b.type !== 'door') || !_t1989Mine(b.ownerId)) return false;
+  _t1989Del(b.id, true);
+  const e = _t1989Of(b), k = _t1989K(Math.floor(e.x / BUILDING_SIZE), Math.floor(e.y / BUILDING_SIZE), e.data.side, e.floor);
+  e._k = k; _t1989.byId.set(e.id, e);
+  let S = _t1989.byEdge.get(k); if (!S) _t1989.byEdge.set(k, S = new Set()); S.add(e.id);
+  return true;
+}
+function _t1989Del(id, quiet) {
+  const e = _t1989.byId.get(id); if (!e) return null;
+  _t1989.byId.delete(id); const S = _t1989.byEdge.get(e._k); if (S) { S.delete(id); if (!S.size) _t1989.byEdge.delete(e._k); }
+  return e;
+}
+function _t1989Keep(b) { if (_t1989Put(b)) _t1989.st.kept++; }   // 내리는 메모리 몸 → 그 순간 data(같은 꼴 · 열쇠)
+function _t1989Boot() {
+  const c0 = process.cpuUsage(); let n = 0;   // CPU 시간(가상 시계 판에서도 흐른다)
+  try {
+    const rows = db.db.prepare("SELECT id, type, owner_id, owner_name, x, y, data FROM buildings WHERE type IN ('wall', 'door')").all();
+    for (const r of rows) {
+      if (!_t1989Mine(r.owner_id)) continue;
+      let d = {}; try { d = r.data ? (JSON.parse(r.data) || {}) : {}; } catch (e) {}
+      if (_t1989Put({ id: 'b' + r.id, dbId: r.id, type: r.type, ownerId: r.owner_id, ownerName: r.owner_name, x: r.x, y: r.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) n++;
+    }
+  } catch (e) { console.error(`[${ZONE_ID}] 🧱 [T1989] 머무는 표 부팅 읽기 실패(계속):`, e.message); }
+  _t1989.st.boot = n; { const c = process.cpuUsage(c0); _t1989.st.bootMs = (c.user + c.system) / 1000; }
+  //   DB 문 셋 — 잠든 청크 것까지 그 자리에서 고친다(누가 부르든). 메모리에 없는 것이 바뀌면 그 청크 콜라이더 세대를 올린다(닿는 칸 기억 · 문 표 도장).
+  const _ins = db.insertBuilding, _upd = db.updateBuildingData, _del = db.deleteBuilding;
+  db.insertBuilding = function (b) {
+    const dbId = _ins.call(db, b);
+    if (b && (b.type === 'wall' || b.type === 'door') && _t1989Mine(b.owner_id)) { try { let d = {}; try { d = JSON.parse(b.data || '{}') || {}; } catch (e) {} if (_t1989Put({ id: 'b' + dbId, dbId, type: b.type, ownerId: b.owner_id, ownerName: b.owner_name, x: b.x, y: b.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) _t1989.st.ins++; } catch (e) {} }
+    return dbId;
+  };
+  db.updateBuildingData = function (id, dataJson) {
+    _upd.call(db, id, dataJson);
+    const e = _t1989.byId.get('b' + id);
+    if (e) { try { let d = {}; try { d = JSON.parse(dataJson || '{}') || {}; } catch (x) {} e.data = d; _t1989.st.upd++; if (!buildings.has(e.id)) _collBump(e); } catch (x) {} }
+  };
+  db.deleteBuilding = function (id) {
+    _del.call(db, id);
+    const e = _t1989Del('b' + id); if (e) { _t1989.st.del++; if (!buildings.has(e.id)) _collBump(e); }
+  };
 }
 function findEdgeWall(cx, cy, side, floor) { return _edgeScan(cx, cy, side, floor, false); }
 function findEdgeBoundary(cx, cy, side, floor) { return _edgeScan(cx, cy, side, floor, true); }
