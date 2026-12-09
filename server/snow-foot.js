@@ -12,10 +12,14 @@
 //   │ a         │ 0.045 (한 번 지날 때 칸 넓이 가운데 발이 누르는 몫) │ 신 바닥 0.27 × 0.11 m ≈ 0.03 m² × 칸(1 m)을 지나는 발자국 1.4(걸음 0.7 m) ÷ 칸 1 m² │
 //   │ 한 걸음    │ ρ ← ρ + a · (ρ_c − ρ)                       │ 걸음마다 ρ_c 로 이어 다가간다(문턱 0 · 계단 0)                      │
 //   │ n 걸음 뒤  │ ρ(n) = ρ_c − (ρ_c − ρ₀)(1 − a)ⁿ             │ 위 걸음을 n 번                                                     │
-//   │ 깊이       │ d = 물 높이 ÷ ρ = d_풀밭 · ρ₀ / ρ(n)        │ 물(SWE)은 밟아도 그대로 — 눈은 얇아질 뿐 남는다                      │
+//   │ 깊이(T1686)│ d = 물 높이 ÷ ρ = d_풀밭 · ρ₀ / ρ(n)        │ 물(SWE)은 밟아도 그대로 — 눈은 얇아질 뿐 남는다(바닥 27 %)            │
+//   │ ★b(T1963)  │ 0.03 (한 번 지날 때 칸에서 흩어져 사라지는 눈 몫) │ 재민 판정 122 "잦은 길만 흙이 드러남" — 신이 차 올리고 끌고 가는 눈. 길가 둔덕은 안 만든다(사라짐) │
+//   │ 물(T1963)  │ W(n) = W_풀밭 · (1 − b)ⁿ                    │ 걸음마다 남은 눈의 b 가 흩어진다(문턱 0 · 계단 0 · n → ∞ 이면 0)      │
+//   │ 깊이(T1963)│ d = d_풀밭 · ρ₀ / ρ(n) · (1 − b)ⁿ            │ 4번 0.61 · 10번 0.37 · 30번 0.13 · 100번 0.013(흙) — 아래 `depthRatio` │
 //   │ 녹음       │ 지금 식 그대로(물 mm · 도일) — 새 항 0       │ 다진 칸도 같은 물 mm 가 같은 때 녹는다(밀도는 녹음에 안 든다)         │
-//   │ 새 눈      │ 남은 물 W 위에 ΔW(ρ₀)가 얹힌다: ρ' = (W + ΔW) / (W/ρ + ΔW/ρ₀) → n' = ρ 의 역 │ 다짐이 새 눈 몫만큼 풀린다(0 으로 뚝 끊지 않는다) │
-//   ⇒ 흙이 드러나는 것은 발길이 아니라 녹음에서 나온다 — 발길은 깊이를 d · ρ₀/ρ_c(27 %)까지만 줄인다.
+//   │ 새 눈      │ 남은 물 W 위에 ΔW(ρ₀)가 얹힌다: 칸 깊이 비 r' = (W · r(n) + ΔW) / (W + ΔW) → n' = r 의 역 │ 다짐 · 흩어짐이 새 눈 몫만큼 풀린다(0 으로 뚝 끊지 않는다) · b = 0 이면 T1686 의 섞인 밀도 식과 같다 │
+//   ⇒ (T1686) 흙은 녹음에서만 나왔다 — 발길은 깊이를 27 % 까지만 줄였다.
+//   ⇒ ★(T1963 · 판정 122) 많이 밟힌 칸은 가장 깊은 날에도 흙빛 — 깊이 비가 밟은 수에 따라 이어서 0 으로 간다. 가끔 다닌 칸(몇 번)은 흰 채 조금 얇다.
 //   ⇒ 그리기(클라)의 덮인 몫은 지금 식 tanh(4 · d ÷ h) 그대로 · d 만 위 깊이(얇은 다진 눈은 덮인 몫이 낮다 — 흙빛이 섞여 보인다).
 //
 // ── ★싣기(PM 결정 ①) — 화면 상자 한 칸 한 바이트 ──────────────────────────────────────────
@@ -24,7 +28,7 @@
 'use strict';
 
 const RHO0 = require('./snow').MM.RHO;   // 100 — 새 눈(이미 있는 수)
-const FOOT = Object.freeze({ RHO0, RHO_C: 370, A: 0.045, U: 22, V: 28 });
+const FOOT = Object.freeze({ RHO0, RHO_C: 370, A: 0.045, B: 0.03, U: 22, V: 28 });   // ★[T1963] B = 걸음마다 흩어져 사라지는 눈 몫(클라도 이 값을 welcome `snowSurf.foot` 으로 받는다)
 
 function rhoOf(n) { return FOOT.RHO_C - (FOOT.RHO_C - FOOT.RHO0) * Math.pow(1 - FOOT.A, Math.max(0, n)); }
 function nOfRho(rho) {
@@ -32,8 +36,16 @@ function nOfRho(rho) {
   if (rho >= FOOT.RHO_C) return 1e6;
   return Math.log((FOOT.RHO_C - rho) / (FOOT.RHO_C - FOOT.RHO0)) / Math.log(1 - FOOT.A);
 }
-/** 다진 칸 깊이 ÷ 옆 풀밭 깊이(0.27 .. 1). */
-function depthRatio(n) { return FOOT.RHO0 / rhoOf(n); }
+/** 다진 칸 깊이 ÷ 옆 풀밭 깊이(1 → 0 · 이어짐 · ★[T1963] 흩어짐 (1 − b)ⁿ). */
+function depthRatio(n) { const k = Math.max(0, n); return FOOT.RHO0 / rhoOf(k) * Math.pow(1 - FOOT.B, k); }
+/** depthRatio 의 역(단조 줄어듦 · 이분법) — 새 눈 섞기에서 칸 깊이 비를 n 으로 되돌린다. */
+function nOfRatio(r) {
+  if (!(r < 1)) return 0;
+  if (!(r > depthRatio(1e6))) return 1e6;
+  let lo = 0, hi = 1; while (depthRatio(hi) > r && hi < 1e6) hi *= 2;
+  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (depthRatio(m) > r) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
 /** 상자 칸 차례 — 클라와 같은 식(사본은 `10-r1-terrain.js _t1686Box`). cb(dx, dy, i). */
 function eachBox(cb) {
   let i = 0;
@@ -61,7 +73,7 @@ function make(deps) {
         if (!(rem + dW > 0)) S.m.clear();          // 눈이 다 녹았다 — 발길도 없다(흙)
         else if (dW > 0) {                          // 새 눈 — 다짐이 새 눈 몫만큼 풀린다
           for (const [k, n] of S.m) {
-            const r = rhoOf(n), mix = (rem + dW) / (rem / r + dW / FOOT.RHO0), n2 = nOfRho(mix);
+            const n2 = nOfRatio((rem * depthRatio(n) + dW) / (rem + dW));   // ★[T1963] 칸 깊이 = 남은 눈(다짐 · 흩어짐) + 새 눈(ρ₀)
             if (n2 < 1e-3) S.m.delete(k); else S.m.set(k, n2);
           }
         }
@@ -108,4 +120,4 @@ function make(deps) {
   return { step, stepEntityPx, nAt, box, dayTick, save, load, size: () => S.m.size, steps: () => S.steps, _S: S };
 }
 
-module.exports = { FOOT, rhoOf, nOfRho, depthRatio, eachBox, BOX_N, make };
+module.exports = { FOOT, rhoOf, nOfRho, nOfRatio, depthRatio, eachBox, BOX_N, make };
