@@ -1,0 +1,97 @@
+{
+  "head": "fb455b08d511533e1e4af5fbe46558642f7221d6",
+  "sourceMerge": "26d1103584b8faa65985eba110b256df316985e5",
+  "runId": 48207112133,
+  "jobs": [
+    {
+      "id": 147973900491,
+      "name": "바뀐 자리 (문서만이면 아래 잡 건너뜀)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658855,
+      "name": "지켜보는 하나 (배지 안 깸)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658856,
+      "name": "긴 판 (만진 것만 · 차례로)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658860,
+      "name": "러너 자가 검사 · 게이트 셋 · 하네스 규약",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658899,
+      "name": "옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658903,
+      "name": "단위 회귀 5/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658910,
+      "name": "단위 회귀 4/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658911,
+      "name": "단위 회귀 6/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658934,
+      "name": "서버 하네스 1/3 (차례로 · 반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658947,
+      "name": "서버 하네스 3/3 (차례로 · 반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658949,
+      "name": "단위 회귀 2/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658962,
+      "name": "서버 하네스 2/3 (차례로 · 반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658994,
+      "name": "단위 회귀 1/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147974658998,
+      "name": "단위 회귀 3/6 (반드시 초록)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147979744363,
+      "name": "CI 문 (필수 체크 하나)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

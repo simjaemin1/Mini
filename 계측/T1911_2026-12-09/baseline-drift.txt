@@ -1,0 +1,12 @@
+a6a87d7b0 land1121: 서버 기준선 정본을 famine 파일로(test-sbc-blind · 판틀 셋) — 세 시드 사람 4,347 · 4,841 · 4,509 · 굶어 죽음 0 · 0 · 0 · 빈 0 · T1929_FAMINE_MF=0 은 seen 정본 같음 1/1
+0912e7bfe [승인 대기 · T1935] 켬 기본 T1929_FAMINE_MF(미설정 = 켬 · =0 되돌림) — =0 = seen 정본 1020:400 같음 1/1 · 랩 6,934 · 7,033 · 6,902(=0 6,640 · 6,211 · 6,530) · 하네스 8/0 · 미끼 2/2
+bcc81380a Merge remote-tracking branch 'origin/main' into HEAD
+24ab9781c land1119: 서버 기준선 정본을 seen 파일로(공통.md 지금 정본 줄 · test-sbc-blind · 판틀 셋)
+d1fcb7f69 [승인 대기 · T1926] ★켬 기본: T1419_FOOD_NEED 미설정 = seen(판정 37) · 되돌림 T1419_FOOD_NEED=0 — 이 커밋만 빼면 끔 기본
+448bb8f01 [승인 대기 · T1929] 끔 기본 T1929_FAMINE_MF — 기근 블록 어부 · 채집 무게 × 한 사람 더 몫(_t1624MF) · 하네스 8/0 · 미끼 2/2 · 번들 · 랩 다시 구움 (판 도는 중)
+dc7b63995 [승인 대기 · T1919] 판정 37: seen 의 기근 문 네 자리(famine · mason · rescue · foodsec)는 종전 30날 — t1419Days seen 길 한 줄 · 켬 채비 수
+de7e42662 Merge branch 'main' of https://github.com/simjaemin1/Mini into batch/tin-map-why-1203
+3ef0d9b0e [승인 대기 · T1907] 판정 37 seen: 링이 한 해 겪기 전엔 종전 30날(T1905 ㉮ · 끔 = 종전) · 하네스 · 둘째 해 귀속
+2111:const T1929_FAMINE_MF = (typeof process !== 'undefined' && process.env && process.env.T1929_FAMINE_MF !== '0');
+3221:const T1419_FOOD_NEED = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1419_FOOD_NEED : undefined; if (x == null) return 'seen'; return x === 'harv' || x === 'flow' || x === 'seen' || x === 'ahead' ? x : ''; })();   // ★[T1437] 'seen' = (가) + 겪은 낙폭(T1437 머리말) · ★[T1452] 'ahead' = 앞날 장부(T1452 머리말)
+23:const BASE = path.join(ROOT, '계측', '서버기준선_2026-12-09_famine.json');   // ★[land1121] 정본 12-09 famine(T1929_FAMINE_MF 켬 기본 · 앞 정본은 `서버기준선_2026-12-08_seen.json` · 그 앞 `서버기준선_2026-12-08_land1117.json`)

@@ -1,0 +1,30 @@
+{
+  "canonical": "/workspace/Mini-T1531/계측/서버기준선_2026-12-09_famine.json",
+  "canonicalSHA256": "3b892849e9f1934e89c207ea723935e50ec33f783f9f3ec559c9b74a5e1d3aa5",
+  "originalUnchanged": true,
+  "actualDirectory": "/tmp/sbc-FG269j",
+  "actualChildCap": "1",
+  "actualDayMs": 250,
+  "days": 400,
+  "cells": 20400,
+  "countErrors": [],
+  "comparisonRc": 1,
+  "elapsedSec": 1537.157,
+  "sourcesUnchanged": true,
+  "byKind": {
+    "pop": 400,
+    "side-aggregate": 400,
+    "dry": 368
+  },
+  "changedPopLeaves": 400,
+  "changedDryLeaves": 368,
+  "changedOtherLeaves": 0,
+  "sideAggregateLeaves": 400,
+  "sideKeysSame": true,
+  "sideAddedKeys": [],
+  "sideRemovedKeys": [],
+  "economicDifferentDays": [],
+  "endEightDifferences": [],
+  "runHashSame": true,
+  "stopRequired": false
+}

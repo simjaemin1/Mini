@@ -1,0 +1,33 @@
+{
+  "label": "sbc400",
+  "command": [
+    "node",
+    "scripts/server-baseline-check.js",
+    "\uacc4\uce21/\uc11c\ubc84\uae30\uc900\uc120_2026-12-08_land1117.json",
+    "--days",
+    "400",
+    "--seeds",
+    "1020",
+    "--par",
+    "1",
+    "--vclock"
+  ],
+  "timeoutSec": 3600,
+  "startUTC": "2026-12-09T01:42:30Z",
+  "sourceRoot": "/workspace/Mini-T1531",
+  "head": "fb455b08d511533e1e4af5fbe46558642f7221d6",
+  "observerSHA256": "0a21f12ed0475437038b6ed107f1463640e84c3194a1e3e4768bfdfe6deea61c",
+  "sources": {
+    "server/villages.js": "cea032f12aaab6fd92585f5376430e3626df1962de3cc1f73b5d286f6e89c46c",
+    "server/zone.js": "98e60886bb3d07463e2fde52015421777fc47f32e70e73e8b451741e2fe4e196",
+    "server/bandits.js": "74f03b36041c022c16dd9b94a355957d972da6e8081474a8e7e03abb58086c3f",
+    "server/war-snapshot-host.js": "2c4a3561f57607e7638f91f71ec1b2108ec660c7b8feccec05859e8822e5f3cb",
+    "server/village-site-rows.js": "10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61",
+    "server/zone-local-db.js": "e8f927a32f15e1063e7c0b71ecfeb71e15c80689336e1f5947c10f4772a54f68",
+    "sim/economy-sim.js": "a1f20bc8a67600818a0b1c110585ca2556f02e217a49b1b4bef89abe842d4557",
+    "sim/economy-sim-v2.js": "c78e3f338a7b09f22a954f96c0800cc8559e438dde08efcaf21eaaf526381257",
+    "sim/war-core.js": "62d4fb6d2b43546bfd75b35eb94f8f71c6831ffcd5ef60236ddd52a580376105"
+  },
+  "activeLocalSimulationBefore": [],
+  "node": "v22.23.4"
+}

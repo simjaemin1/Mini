@@ -1,0 +1,7 @@
+{
+  "broadMergeWhitespaceCheck": "failed during lazy fetch of excluded main measurement blobs: No space left on device",
+  "broadExitCode": "not separately captured",
+  "countedAsPass": false,
+  "narrowCheck": "git diff --check origin/main HEAD -- server sim public lab scripts .github",
+  "narrowResult": "pass, zero output lines"
+}

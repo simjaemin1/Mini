@@ -1,0 +1,77 @@
+{
+  "main60": {
+    "cells": 3060,
+    "populationFieldAbsentCells": 3060,
+    "populationCacheErrors": 0,
+    "dryCacheErrors": 137,
+    "hashErrors": 0,
+    "popExamples": [],
+    "dryExamples": [
+      {
+        "day": 24,
+        "name": "광산1",
+        "dryN": 333,
+        "set": 332,
+        "physical": 332
+      },
+      {
+        "day": 25,
+        "name": "광산1",
+        "dryN": 339,
+        "set": 338,
+        "physical": 338
+      },
+      {
+        "day": 26,
+        "name": "광산1",
+        "dryN": 345,
+        "set": 344,
+        "physical": 344
+      },
+      {
+        "day": 27,
+        "name": "광산1",
+        "dryN": 351,
+        "set": 350,
+        "physical": 350
+      },
+      {
+        "day": 28,
+        "name": "광산1",
+        "dryN": 357,
+        "set": 356,
+        "physical": 356
+      },
+      {
+        "day": 28,
+        "name": "어촌11",
+        "dryN": 102,
+        "set": 101,
+        "physical": 101
+      },
+      {
+        "day": 29,
+        "name": "광산1",
+        "dryN": 363,
+        "set": 362,
+        "physical": 362
+      },
+      {
+        "day": 29,
+        "name": "어촌11",
+        "dryN": 106,
+        "set": 105,
+        "physical": 105
+      }
+    ]
+  },
+  "merged60": {
+    "cells": 3060,
+    "populationFieldAbsentCells": 0,
+    "populationCacheErrors": 0,
+    "dryCacheErrors": 0,
+    "hashErrors": 0,
+    "popExamples": [],
+    "dryExamples": []
+  }
+}

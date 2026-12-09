@@ -1,0 +1,68 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 6f8562151)
+· 바뀐 코드 파일 62 · 이름 89(물린 것 36 · 흔한 이름 뺌 0) · 바뀐 하네스 7 · 규약 다섯 · **돌릴 하네스 157**(@regress 아님 2: e2e-first30.js test-physical-stone-cycle.js)
+  server/bandits.js: t1544NeedsCheckpoint
+  server/village-site-rows.js: village-site-rows
+  server/villages.js: T1704_CLEAR_ONCE _T1340_VKEYS _bxCapField _econDayAfter _lifeLiveFarmTile _siteRise _t1382PreSpawn _t1471RelocVil _t1560Clear _t1608ExitPack _t1608ExitRestore _t1608Recount _t1628RecountCells _t1639DryCount _t1704DropClear _t1704RestoreClear _t1704RetireCell _t740Pack _t740Restore _t747Restore _warSnapNeedsAtomic lifeDebug npcLifeTick onGameTick syncVillagePop tickPerf villageQualityAt
+  server/war-snapshot-host.js: pack
+  server/zone-local-db.js: T1704_CLEAR_ONCE _t1704FarmRows eachVillageCell getBuildingsInRect getVillageBuildings getVillageFarmCell getVillageFarmInCellRect insertBuilding insertVillageBuilding stmtInsertBuildingId updateVillageState
+  server/zone.js: NPC_PER_VILLAGE _acceptConnection _t1608NpcRebuild _t969Sh
+  계측/T1608_2026-12-04/analyze-profile5.js: analyze-profile5
+  계측/T1608_2026-12-04/assert-cut.js: assert-cut
+  계측/T1608_2026-12-04/assert-phase-semantics.js: assert-phase-semantics
+  계측/T1608_2026-12-04/bots3.js: bots3
+  계측/T1608_2026-12-04/cpu-profile-hook.js: cpu-profile-hook
+  계측/T1608_2026-12-04/db-diagnose.js: db-diagnose
+  계측/T1608_2026-12-04/diagnose.js: diagnose
+  계측/T1608_2026-12-04/frame-audit.js: frame-audit
+  계측/T1608_2026-12-04/harness-body-draft.js: harness-body-draft
+  계측/T1608_2026-12-04/midcut-phase-hook.js: midcut-phase-hook
+  계측/T1608_2026-12-04/midcut-resume-hook.js: midcut-resume-hook
+  계측/T1608_2026-12-04/near-valid-hook.js: near-valid-hook
+  계측/T1608_2026-12-04/near-valid-probe.js: near-valid-probe
+  계측/T1608_2026-12-04/nocut-archived-same-phase.js: nocut-archived-same-phase
+  계측/T1608_2026-12-04/phase-timing-proof.js: phase-timing-proof
+  계측/T1608_2026-12-04/prepare-branch.js: prepare-branch
+  계측/T1608_2026-12-04/propose-pop-current.js: propose-pop-current
+  계측/T1608_2026-12-04/same-phase-cmp.js: same-phase-cmp
+  계측/T1608_2026-12-04/seen-sync-probe.js: seen-sync-probe
+  계측/T1608_2026-12-04/site-cmp.js: site-cmp
+  계측/T1608_2026-12-04/site-fold-cmp.js: site-fold-cmp
+  계측/T1608_2026-12-04/war-memory-probe.js: war-memory-probe
+  계측/T1608_2026-12-04/war-trace-hook.js: war-trace-hook
+  계측/T1608_2026-12-04/warm-control-cmp.js: warm-control-cmp
+  계측/T1608_2026-12-04/zone-phase-probe.js: zone-phase-probe
+  계측/T1621_2026-12-04/corners.js: corners
+  계측/T1621_2026-12-04/diagnose400.js: diagnose400
+  계측/T1621_2026-12-04/pop-hook.js: pop-hook
+  계측/T1621_2026-12-04/propose-and-audit.js: propose-and-audit
+  계측/T1628_2026-12-04/diagnose400.js: diagnose400
+  계측/T1628_2026-12-04/old-product-loader.js: old-product-loader
+  계측/T1628_2026-12-04/pop-hook.js: pop-hook
+  계측/T1628_2026-12-04/propose-and-audit.js: propose-and-audit
+  계측/T1628_2026-12-04/trace-hook.js: trace-hook
+  계측/T1639_2026-12-06/analyze-first.js: analyze-first
+  계측/T1639_2026-12-06/audit400.js: audit400
+  계측/T1639_2026-12-06/audit60.js: audit60
+  계측/T1639_2026-12-06/counts-hook.js: counts-hook
+  계측/T1639_2026-12-06/dry-trace.js: dry-trace
+  계측/T1639_2026-12-06/official-side.js: official-side
+  계측/T1639_2026-12-06/ready400.js: ready400
+  계측/T1704_2026-12-08/audit-baseline.js: audit-baseline
+  계측/T1704_2026-12-08/audit-candidate.js: audit-candidate
+  계측/T1704_2026-12-08/audit-off60.js: audit-off60
+  계측/T1704_2026-12-08/audit-runtime.js: audit-runtime
+  계측/T1704_2026-12-08/audit60.js: audit60
+  계측/T1704_2026-12-08/clear-observe-v1.js: clear-observe-v1
+  계측/T1704_2026-12-08/clear-observe.js: clear-observe
+  계측/T1704_2026-12-08/counts-hook.js: counts-hook
+  계측/T1704_2026-12-08/official-side.js: official-side
+  계측/T1704_2026-12-08/proposed-test-t1704-clear-once.js: proposed-test-t1704-clear-once
+  계측/T1911_2026-12-09/audit400.js: audit400
+  계측/T1911_2026-12-09/audit60.js: audit60
+  계측/T1911_2026-12-09/clear-observe.js: clear-observe
+  계측/T1911_2026-12-09/counts-hook.js: counts-hook
+  계측/T1911_2026-12-09/official-side.js: official-side
+· 이름 → 하네스 수: T1704_CLEAR_ONCE 1 · _acceptConnection 1 · _bxCapField 1 · _econDayAfter 1 · _lifeLiveFarmTile 4 · _t1382PreSpawn 1 · _t1560Clear 1 · _t1608ExitRestore 1 · _t1608Recount 2 · _t1628RecountCells 2 · _t1639DryCount 1 · _t1704RestoreClear 1 · _t1704RetireCell 1 · _t740Pack 1 · _t740Restore 1 · _t747Restore 10 · _t969Sh 1 · _warSnapNeedsAtomic 6 · corners 2 · eachVillageCell 3 · getBuildingsInRect 2 · getVillageBuildings 1 · getVillageFarmCell 1 · getVillageFarmInCellRect 1 · insertBuilding 4 · insertVillageBuilding 18 · lifeDebug 3 · npcLifeTick 19 · onGameTick 13 · pack 31 · syncVillagePop 30 · t1544NeedsCheckpoint 6 · tickPerf 2 · updateVillageState 3 · village-site-rows 1 · villageQualityAt 1
+· ★제품 소스를 글자로 읽는 하네스(파일 · 읽는 수 → 바뀐 줄 둘레 글자를 쥔 수): server/bandits.js 16→0 · server/villages.js 175→49 · server/war-snapshot-host.js 2→0 · server/zone-local-db.js 10→6 · server/zone.js 163→21
+· 바뀐 하네스: test-econ-fieldyield.js test-t1587-midday-resume.js test-t1587-nocap-resume.js test-t1621-current-pop.js test-t1628-pop-tail.js test-t1639-dry-cells.js test-t1704-clear-once.js
+· 돌릴 하네스: e2e-first30.js e2e-forage-village.js e2e-guild.js test-arms-body.js test-assault-miss.js test-audio.js test-bandit-all.js test-bandit-body.js test-bandit-camp.js test-bandit-walk.js test-battle-fast.js test-body-exit.js test-body-fields.js test-body-seed-restart.js test-build-act.js test-cand-walk.js test-cell-memo.js test-claim-v2.js test-coll-grid.js test-crops.js test-deforest-game.js test-downed.js test-drop-kg.js test-dusk-stamp.js test-econ-fast.js test-econ-fieldyield.js test-farm-act.js test-farm-life.js test-fell-loot.js test-fish-act.js test-fishing.js test-forage-act.js test-granary-add.js test-guest-identity.js test-guest-rejoin.js test-handoff-body.js test-harness-lint.js test-headless-parity.js test-hp-src.js test-lab-army-morale.js test-local-clocks.js test-local-midnight-window.js test-lon-day.js test-moment-lot.js test-move-soa.js test-newcomers.js test-nippon-boot.js test-onboarding.js test-physical-stone-cycle.js test-psite-server.js test-recut.js test-regrow-block.js test-regrow.js test-road-day.js test-road-tail.js test-route-persist.js test-seed-hp.js test-server-market.js test-site-memo.js test-t1001-econ-day.js test-t1044-scram-walk.js test-t1060-scram-hold.js test-t1080-road-life.js test-t1089-ret-walk.js test-t1094-arms-trip.js test-t1094-carry-cap.js test-t1118-rack-age.js test-t1125-welcome.js test-t1133-bag-persist.js test-t1163-welcome-sig.js test-t1166-npc-lot-persist.js test-t1167-war-persist.js test-t1180-produce-defaults.js test-t1181-build-defaults.js test-t1182-caravan-body.js test-t1187-names.js test-t1188-ore-split.js test-t1197-meal-body.js test-t1198-birth-body.js test-t1212-farm-clock.js test-t1221-farm-labor.js test-t1226-job-flex.js test-t1237-water-deer.js test-t1238-terr-v2.js test-t1257-seed-handoff.js test-t1266-ore-body.js test-t1268-econ-clock.js test-t1273-clock-rest.js test-t1315-war-corpse.js test-t1321-xz-beast.js test-t1321-xz-keep.js test-t1322-prefilter.js test-t1324-xz-migrate.js test-t1331-beast-body.js test-t1337-wake.js test-t1358-terr-stake.js test-t1391-unhappy-bandit.js test-t1399-tok.js test-t1404-bandit-live.js test-t1415-wakeq.js test-t1422-side-work.js test-t1423-block-react.js test-t1429-hunt-body3.js test-t1432-npc-death.js test-t1433-terr-rows.js test-t1438-decay.js test-t1439-call-carry.js test-t1440-road-rule.js test-t1441-village-rules.js test-t1448-road-grid.js test-t1451-farm-side-wood.js test-t1460-den-land.js test-t1461-beast-unseen.js test-t1469-den-move.js test-t1492-road-slice.js test-t1493-road-box.js test-t1497-lab-map.js test-t1503-day-close.js test-t1516-body-first.js test-t1528-body-first.js test-t1529-road-drop.js test-t1531-bandit-snapshot.js test-t1536-decay-rest.js test-t1560-clear-smooth.js test-t1560-clear-when.js test-t1567-fish-spot.js test-t1584-bld.js test-t1587-midday-resume.js test-t1587-nocap-resume.js test-t1621-current-pop.js test-t1628-pop-tail.js test-t1639-dry-cells.js test-t1641-leave-mbmc.js test-t1652-leave-now.js test-t1694-leave-aema.js test-t1698-walk-carry.js test-t1704-clear-once.js test-t1773-market-leave.js test-t1827-snap-boundary.js test-t1851-bandit-after.js test-t1903-snap-cheap.js test-t1908-snap-ss-install.js test-t772-leg.js test-t835-quote-weight.js test-t969-shelter-day.js test-terr-backfill.js test-terrain-memo.js test-tick-slicer.js test-village-boot-mem.js test-villager-stuck.js test-war-snapshot-contract.js test-war-snapshot-corners.js test-war-snapshot-data.js test-war-world.js test-winter.js test-wood-act.js test-wood-step1.js

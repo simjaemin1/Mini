@@ -1,0 +1,51 @@
+Refreshing run status every 60 seconds. Press Ctrl+C to quit.
+
+* batch/resume-nocap-1204 regress-unit · 48207112133
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ 바뀐 자리 (문서만이면 아래 잡 건너뜀) in 1m0s (ID 147973900491)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ 코드가 바뀌었나(지시 · 보고 · 인계 · 회부 밖)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* 지켜보는 하나 (배지 안 깸) (ID 147974658855)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run npm ci --no-audit --no-fund
+  * test-events (단언 초록 · 120 ~ 180초)
+  * Post Run actions/checkout@v4
+* 긴 판 (만진 것만 · 차례로) (ID 147974658856)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run npm ci --no-audit --no-fund
+  * 만진 긴 판 고르기 · 차례로 돌기
+  * Post Run actions/checkout@v4
+* 러너 자가 검사 · 게이트 셋 · 하네스 규약 (ID 147974658860)
+* 옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강) (ID 147974658899)
+* 단위 회귀 5/6 (반드시 초록) (ID 147974658903)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * ffmpeg (test-audio ⑭b 이음새 자)
+  * /srv/durango 쓰기 자리 (배포 스크립트 하네스)
+  * Run actions/setup-node@v4
+  * Run npm ci --no-audit --no-fund
+  * 분류표 하네스 (5/6)
+  * Post Run actions/checkout@v4
+* 단위 회귀 4/6 (반드시 초록) (ID 147974658910)
+* 단위 회귀 6/6 (반드시 초록) (ID 147974658911)
+* 서버 하네스 1/3 (차례로 · 반드시 초록) (ID 147974658934)
+* 서버 하네스 3/3 (차례로 · 반드시 초록) (ID 147974658947)
+* 단위 회귀 2/6 (반드시 초록) (ID 147974658949)
+* 서버 하네스 2/3 (차례로 · 반드시 초록) (ID 147974658962)
+* 단위 회귀 1/6 (반드시 초록) (ID 147974658994)
+* 단위 회귀 3/6 (반드시 초록) (ID 147974658998)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+바뀐 자리 (문서만이면 아래 잡 건너뜀): .github#4
+
+failed to get jobs: HTTP 502: Server Error (https://api.github.com/repos/simjaemin1/Mini/actions/runs/48207112133/jobs?per_page=100)
