@@ -1,0 +1,15 @@
+== F42o 농촌9 비기 앞 100날 (빈 날 349 )
+{"bin": "249-274", "pop": [23, 23], "stock": [712.2, 634.7], "harvest": 412, "imp": 0, "ate_or_out": 490, "starve": 0, "leave": 0, "sent": 12, "raided": 0}
+{"bin": "274-299", "pop": [23, 22], "stock": [634.7, 437.6], "harvest": 188, "imp": 159, "ate_or_out": 544, "starve": 0, "leave": 0, "sent": 11, "raided": 0}
+{"bin": "299-324", "pop": [22, 22], "stock": [437.6, 388.5], "harvest": 129, "imp": 280, "ate_or_out": 458, "starve": 0, "leave": 0, "sent": 12, "raided": 0}
+{"bin": "324-349", "pop": [22, 22], "stock": [388.5, 258.3], "harvest": 149, "imp": 138, "ate_or_out": 417, "starve": 0, "leave": 0, "sent": 6, "raided": 0}
+== F42o 농촌10 비기 앞 100날 (빈 날 371 )
+{"bin": "271-296", "pop": [19, 19], "stock": [404.5, 545.4], "harvest": 93, "imp": 677, "ate_or_out": 629, "starve": 0, "leave": 0, "sent": 11, "raided": 0}
+{"bin": "296-321", "pop": [19, 19], "stock": [545.4, 756.1], "harvest": 138, "imp": 1297, "ate_or_out": 1224, "starve": 0, "leave": 0, "sent": 12, "raided": 0}
+{"bin": "321-346", "pop": [19, 19], "stock": [756.1, 761.2], "harvest": 177, "imp": 665, "ate_or_out": 836, "starve": 0, "leave": 0, "sent": 13, "raided": 0}
+{"bin": "346-371", "pop": [19, 19], "stock": [761.2, 806.6], "harvest": 151, "imp": 472, "ate_or_out": 578, "starve": 0, "leave": 0, "sent": 11, "raided": 0}
+== F42o 농촌18 비기 앞 100날 (빈 날 350 )
+{"bin": "250-275", "pop": [19, 19], "stock": [433.7, 711.9], "harvest": 123, "imp": 646, "ate_or_out": 491, "starve": 0, "leave": 0, "sent": 9, "raided": 0}
+{"bin": "275-300", "pop": [19, 19], "stock": [711.9, 582], "harvest": 105, "imp": 548, "ate_or_out": 783, "starve": 0, "leave": 0, "sent": 10, "raided": 0}
+{"bin": "300-325", "pop": [19, 19], "stock": [582, 567], "harvest": 71, "imp": 539, "ate_or_out": 626, "starve": 0, "leave": 0, "sent": 12, "raided": 0}
+{"bin": "325-350", "pop": [19, 19], "stock": [567, 386.5], "harvest": 43, "imp": 59, "ate_or_out": 283, "starve": 0, "leave": 0, "sent": 7, "raided": 0}
