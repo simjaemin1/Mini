@@ -1,0 +1,2 @@
+off {"pop": 3345, "dead": 0, "ever": 51, "weapQ": 165, "expand": 513, "board": 1798, "toolQ": 3183.4, "preserve": 0, "grain": 10377} empty 0 dissolved 0 fdDeadTot 205
+on {"pop": 3635, "dead": 1, "ever": 51, "weapQ": 241, "expand": 651, "board": 1967, "toolQ": 3343.5, "preserve": 0, "grain": 12888.5} empty 1 dissolved 0 fdDeadTot 364

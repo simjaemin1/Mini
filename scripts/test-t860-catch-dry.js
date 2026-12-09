@@ -18,6 +18,7 @@
 if (process.env.T1457_NO_K_DEATH == null) process.env.T1457_NO_K_DEATH = '0'; if (process.env.T1838_HEALTH_NO_DEL == null) process.env.T1838_HEALTH_NO_DEL = '0';   // ★[T1954] 끈 세계(식이 사람을 지우는 판)를 재는 하네스 — 묶음 ⓓᶠ 켬 기본 뒤에도 끈 세계로
 if (process.env.T1205_HAPPY == null) process.env.T1205_HAPPY = '0';   // ★[T1240] T1205 행복 식 켬 기본(land1053 `cb8577b9` 착지) — 켬이면 이 판 세계의 잡이가 갈려 ⑤ 전제(보존식이 실제로 선다 · 끔 0.00 → 켬 0.00)가 안 선다 · 재는 것은 잡은 날 말리기지 행복이 아니다 — t924 · t988(T1220-K1)과 같은 까닭으로 끔(단언 무변)
 if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[land1116] T1842 재봉사 수 고침 켬 기본 — 켬이면 이 판 세계의 직업 길이 달라져 자명 통과 금지 줄(표본)이 안 선다(끔 전제 · 다루는 것은 재봉사가 아님)
+if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 켬이면 이 판 세계의 땔감 · 직업 길이 달라져 자명 통과 금지 줄(표본)이 안 선다(끔 전제 · 다루는 것은 야금공 불이 아님 · 끈 판 초록)
 if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
 const path = require('path');
 const fs = require('fs');
