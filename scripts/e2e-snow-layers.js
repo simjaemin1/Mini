@@ -82,7 +82,7 @@ const cfg=require(path.join(ROOT,'server','zone-config'));
 const d=86400000; cfg.WORLD.dayLengthMs=d; cfg.WORLD.worldEpoch=Date.now()-Math.round(d*0.25);
 require(path.join(ROOT,'server','zone.js'));`);
 const ZENV = { PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
-  VILLAGE_MAX: '2', VILLAGE_LIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1' };
+  VILLAGE_MAX: '2', VILLAGE_LIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', T487_SNOW: '0' };   // ★[T1980] 눈 켬 기본 — 끔 판은 `=0` 으로 박는다(켬 판은 `=1` 을 덧씀)
 
 // ── 날 — 정본이 말한다(박음 0) ─────────────────────────────────────────────────
 const cal = (d) => Ev.calendarOf(d);

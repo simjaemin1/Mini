@@ -134,7 +134,7 @@ function bindRun(bind, SF) {   // 묶음 문을 가짜 문맥에 싣는다(존 �
   const B = {}; let day = 0, cm = 5;
   const sf = SF.make({ zoneId: 'z', cellsW: 100, cellsH: 100, mod: fakeMod({}), day: () => day, cmNow: () => cm, db: null });
   const C = { _sf: sf, ZONE_ID: 'z' };
-  new Function('SnowFoot', 'SimVillages', 'C', 'console', 'let _t1980Pend = null; const _t1980Stat = { out: 0, cp: 0, restored: 0, bytes: 0 }; let _sf = C._sf; const ZONE_ID = C.ZONE_ID;\n' + bind + '\nC.pend = () => _t1980Pend; C.setSf = (x) => { _sf = x; };')
+  new Function('SnowFoot', 'SimVillages', 'C', 'console', 'let _t1980Pend = null; const _t1980Stat = { out: 0, cp: 0, restored: 0, bytes: 0 }; const _t1980Say = false; let _sf = C._sf; const ZONE_ID = C.ZONE_ID;\n' + bind + '\nC.pend = () => _t1980Pend; C.setSf = (x) => { _sf = x; };')
     .call({}, SF, { t742Bind: (n, get, set) => { B[n] = { get, set }; } }, C, { log() {} });
   return { B, C, sf };
 }
