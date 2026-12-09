@@ -8,6 +8,7 @@
 //   ⓒ 끔 = 궤주 몸이 벽에 붙어 떪(≥ 1) · `path` · `1` = 붙음 0 · 다 건물 둘레(집 중심 6 m 안)에 닿음
 //   ⓓ `path` · `1` 승패 · 사상(산 · 죽음 칸) = 끔과 같음 · 궤주 뒤 죽음 ≤ 끔 ⓔ 궤주 없는 판 = 켬 · 끔 같은 바이트
 //   미끼(바꾼 자리): 켬 갈래(`if (T2003_FLEE_WALK && h)`)를 지운 제품 사본 → ⓒ 빨강.
+if (process.env.T1462_MORALE == null) process.env.T1462_MORALE = '0';   // [T2027] 도적·전투 묶음 켬 기본 — 사기(T1462) 켬이면 벽 판 궤주 몸이 집 고리에 못 닿는다 · 이 하네스는 사기 끈 세계를 잰다
 const assert = require('assert'), cp = require('child_process'), path = require('path');
 function check(name, fn) { fn(); console.log('✓ ' + name); }
 function run(flag, o = {}) {
