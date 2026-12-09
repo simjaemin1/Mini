@@ -99,7 +99,7 @@ const scope = (bl, qt) => {
     //   ★[T1989] 벽 술어에 꺼진 청크 플레이어 벽 표(존 머리 `_t1989` · 끔 = 안 읽음) — 이 판의 건물은 다 메모리에 있어 빈 표가 제품과 같은 뜻
     process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byEdge: new Map(), st: { hit: 0 } }, () => 0,
     //   ★[T2023] 바닥 술어에 꺼진 청크 플레이어 바닥 표(존 머리 `_t2023` · 끔 = 안 읽음) — 이 판의 건물은 다 메모리에 있어 빈 표가 제품과 같은 뜻
-    process.env.T2023_ROOM_STAY === '1' && process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byCell: new Map(), st: { hit: 0 } }, () => 0,
+    process.env.T2023_ROOM_STAY !== '0' && process.env.T1989_WALL_STAY !== '0', { byId: new Map(), byCell: new Map(), st: { hit: 0 } }, () => 0,   // [T2033] 켬 기본
     //   ★[T2033 덧] 방 판정 갈래에 꺼진 칸 DB 변(존 머리 `_t2033Live` · `_t2033DbEdge`) — 이 판은 방 판정을 안 부르고 칸이 다 살아 있어 "늘 삶"이 제품과 같은 뜻
     () => true, () => false);
 };

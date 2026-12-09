@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @bait 3   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
-// === scripts/test-t2023-room-stay.js — 플레이어가 자리를 떠도 제 집은 "방"으로 남는다(T2023 · 손잡이 `T2023_ROOM_STAY` 끔 기본) ==========
+// === scripts/test-t2023-room-stay.js — 플레이어가 자리를 떠도 제 집은 "방"으로 남는다(T2023 · 손잡이 `T2023_ROOM_STAY` 켬 기본 · T2033 · `=0` 끔) ==========
 //
 // ★왜 [지시 T2023 · S3 T2002 설계 한 장 ⓐ ⓒ ⓔ · PM 결정(족보 1424)] 청크가 꺼지면 `roomsDropChunk` 가 그 청크 바닥의 방을 지우고,
 //   방 판정의 바닥 입력(`findFloorTile`)은 메모리만 봐서 제 집 답(`roomAt` · `isIndoorAt` · 지붕 몫)이 곁 = 방 · 멀리 = 밖으로 갈렸다.
@@ -18,7 +18,7 @@
 //   판 b(같은 DB 로 다시 뜸 · 청크 안 켬): ⑦ 첫 `roomsFlush`(첫 틱) 뒤 ① 집 · ⑤ 2층 방이 섬 = 다시 띄움(켬) · 끔은 밖 · ⑥ 집은 없음
 //   판 v(새 DB · T2033 덧): ⑨ 서쪽 변 둘이 이웃 마을 벽(`npc_9` DB 행 · T1989 표 밖)인 2 × 2 플레이어 방 — 청크가 꺼진 사이 그 방 바닥이 DB 문으로 바뀌어 다시 판정돼도 방(그 칸 DB 행을 봄)
 // 미끼: ㉠ 끔 팔(종전)은 ② ④ ⑤ ⑦ 이 밖 · ㉡ 켬인데 ⓐ 남김 갈래를 끈 사본(`false &&`) → ② 가 밖 · ㉢ 켬인데 덧 DB 변 갈래를 끈 사본 → ⑨ 가 밖
-// 숫자 하나 박지 않음(세계 수 무관 · 끔 = 손잡이 미설정 · T1989 는 켬 기본 그대로)
+// 숫자 하나 박지 않음(세계 수 무관 · 켬 = 손잡이 미설정 · 끔 = `T2023_ROOM_STAY=0`(T2033) · T1989 는 켬 기본 그대로)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010 에 붙지 않게
 const path = require('path');
@@ -224,7 +224,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
 const TMPD = require('./lib-tmp').dir('t2023');
 function run(arm, phase, db) {
   const env = Object.assign({}, process.env); delete env.T2023_ROOM_STAY; delete env.T1989_WALL_STAY;
-  if (arm !== 'off') env.T2023_ROOM_STAY = '1';
+  if (arm === 'off') env.T2023_ROOM_STAY = '0';   // [T2033] 켬 기본 — 켬 · 미끼 팔은 미설정
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, 'child', phase, db, arm], { cwd: ROOT, env, encoding: 'utf8', timeout: 300000, maxBuffer: 64 << 20 });
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `아이 결과 없음(코드 ${r.status}) ${String(r.stderr || '').slice(-400)}` };

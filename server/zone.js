@@ -137,13 +137,13 @@ const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE !== '0';
 //   그림 · 틱 · 방 · 방송은 종전대로 청크를 따른다(이 표는 걸음 술어만 본다).
 const T1989_WALL_STAY = process.env.T1989_WALL_STAY !== '0';   // ★[T2013] 켬 기본(PM 족보 1411) · 되돌림 `T1989_WALL_STAY=0`
 const _t1989 = { byId: new Map(), byEdge: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0 } };   // id → 건물 꼴 · 변 열쇠 → Set(id)
-// ★★[T2023 2026-12-09 · S3 T2002 설계 한 장 ⓐ ⓒ ⓔ · PM 결정(족보 1424)] 플레이어 방 기억 — 손잡이 `T2023_ROOM_STAY`('1' 만 켬 · ★끔 기본 · `T1989_WALL_STAY` 켬 위에서만)
+// ★★[T2023 2026-12-09 · S3 T2002 설계 한 장 ⓐ ⓒ ⓔ · PM 결정(족보 1424)] 플레이어 방 기억 — 손잡이 `T2023_ROOM_STAY`(★[T2033] 켬 기본 · `=0` 끔 · `T1989_WALL_STAY=0` 이어도 끔)
 //   뿌리: 청크가 꺼지면 `roomsDropChunk` 가 그 청크 바닥의 방을 지우고, 방 판정의 바닥 입력(`findFloorTile`)은 메모리(`qtColl`)만 봐서
 //     플레이어가 곁에 있을 때와 멀리 있을 때 · 서버를 다시 띄운 뒤 제 집 답(`roomAt` · `isIndoorAt` · 지붕 몫)이 달랐다(곁 = 방 · 멀리 = 밖).
 //   켬: ⓐ 꺼지는 청크의 플레이어 바닥 방은 안 지운다 · ⓒ 플레이어 바닥(계단 자동 바닥 포함 — 둘 다 `floor` 행)을 T1989 와 같은 꼴 표로 남겨 `findFloorTile` 이 본다
 //     (닫힘은 T1989 표 · 같은 술어) · ⓔ 부팅 때 DB 플레이어 바닥을 시드로 첫 틱에 한 번 판정. 표를 고치는 DB 문은 T1989 의 감싼 문 위에 한 겹 더(메모리에 없는 벽 · 문 · 바닥이 바뀌면 그 자리 방을 다시 본다).
 //   저장 칸 0(방은 벽 · 문 · 바닥에서 파생 — `rooms.js` 머리 규약). 방 안 불 · 상자 · 마을 집(T2002 길)은 안 만진다.
-const T2023_ROOM_STAY = process.env.T2023_ROOM_STAY === '1' && T1989_WALL_STAY;
+const T2023_ROOM_STAY = process.env.T2023_ROOM_STAY !== '0' && T1989_WALL_STAY;   // ★[T2033] 켬 기본(미설정 = 켬 · 되돌림 `T2023_ROOM_STAY=0`)
 const _t2023 = { byId: new Map(), byCell: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0, keepRoom: 0, touch: 0, seed: 0, dbEdge: 0, dbEdgeHit: 0 } };   // id → 바닥 꼴 · 칸 열쇠 → Set(id)
 const _t2033Memo = { ver: -1, m: new Map() };   // ★[T2033 덧] 꺼진 칸 DB 변 기억(buildings.ver 로 무름) — 머리에 둔다(TDZ · 부팅 insert 감쌈이 먼저 부름)
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
