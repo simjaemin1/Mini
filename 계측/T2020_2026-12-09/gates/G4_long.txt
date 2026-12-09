@@ -27,3 +27,46 @@
   [소요] 385초
   ✓ RC=0
 ##### test-t1351-mine-clock.js #####
+4 통과 · 0 실패
+4 통과 · 0 실패
+  [소요] 459초
+  ✓ RC=0
+##### test-t1392-first-lot.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 50초
+  ✓ RC=0
+##### test-t1403-small-hut.js #####
+=== 19건 중 PASS 19 · FAIL 0 ===
+  [소요] 87초
+  ✓ RC=0
+##### test-t1403-walk-arrow.js #####
+=== 21건 중 PASS 21 · FAIL 0 ===
+  [소요] 78초
+  ✓ RC=0
+##### test-t1582-lack-order.js #####
+  ✓ [전제] 순간 이동이 됐고 · 접속 때 목적지 상자 건물 0(전부 lack) · lack 청크 ≥ 3(상자 안 ≥ 2 · 밖 ≥ 1) · 심은 길이 왔다 · 상자 안 통 ≥ 2 · 상자 밖 통 ≥ 2(빈 통과 금지)  lack 청크 5 (안 3 · 밖 2) · 통 안 2 밖 2 · 길 칸 1038 · 접속 때 가진 0 · 자리 점수 1032
+  ✓ [전제] 순간 이동이 됐고 · 심은 길이 왔다(길이 없으면 아래가 자명 통과다)  길 뒤 1038 · 앞 0
+=== T1582: 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 2370초
+  ✓ RC=0
+##### test-t1642-wood-share.js #####
+=== T1642: 통과 44 · 실패 0 ===
+  [소요] 532초
+  ✓ RC=0
+##### test-t1903-snap-cheap.js #####
+=== T1903: 통과 14 · 실패 0 ===
+  [소요] 405초
+  ✓ RC=0
+##### test-t1942-snap-lean.js #####
+  ✓ [상황 · 자명 통과 금지] 끔 — 원자 저장이 날마다 있고 큰 캐시 셋을 싣는다 · 교역로 쌍이 있다  {"atomic":2,"shut":1,"keysA":["routeCache","walkCache","_distBasis"],"keysS":["routeCache","walkCache","_distBasis"],"memoA":[true,true],"len":2995503,"rc":[15,15],"stat":{"on":false,"lean":0},"code":0}
+=== T1942: 통과 11 · 실패 0 ===
+  [소요] 180초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 13: test-harness-lint.js test-nippon-boot.js test-seed-hp.js test-t1342-gate-home.js test-t1345-body-day.js test-t1351-mine-clock.js test-t1392-first-lot.js test-t1403-small-hut.js test-t1403-walk-arrow.js test-t1582-lack-order.js test-t1642-wood-share.js test-t1903-snap-cheap.js test-t1942-snap-lean.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-t1582-lack-order.js 2370 · test-t1642-wood-share.js 532 · test-t1351-mine-clock.js 459 · test-t1903-snap-cheap.js 405 · test-t1345-body-day.js 385 · test-t1942-snap-lean.js 180 · test-t1342-gate-home.js 91 · test-t1403-small-hut.js 87 · test-t1403-walk-arrow.js 78 · test-nippon-boot.js 64
+  걸린 시간 합: 하네스 4797초 · 러너 전체 4814초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 2번 × 8초 · 건넘 12번(앞 판이 남긴 아이 없음)
+exit 0

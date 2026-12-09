@@ -23,3 +23,15 @@ chain5(long gate + lack-order x10) launched 14:35
 [chain5] lack-order 9 끝 14:43 rc=1
 [chain5] lack-order 10 끝 14:43 rc=1
 lack-order 하네스 고침(겹침 기준선) 뒤 chain6 10판 시작 14:46 (첫 시도는 주석이 R.held 를 삼켜 TypeError — lo10_broken)
+[chain6] lack-order 1 끝 14:50 0빨강 rc=0
+[chain6] lack-order 2 끝 14:55 0빨강 rc=0
+[chain6] lack-order 3 끝 15:00 0빨강 rc=0
+[chain6] lack-order 4 끝 15:04 0빨강 rc=0
+[chain6] lack-order 5 끝 15:09 0빨강 rc=0
+[chain6] lack-order 6 끝 15:14 0빨강 rc=0
+[chain6] lack-order 7 끝 15:18 0빨강 rc=0
+[chain6] lack-order 8 끝 15:23 0빨강 rc=0
+[chain6] lack-order 9 끝 15:27 0빨강 rc=0
+[chain6] lack-order 10 끝 15:32 0빨강 rc=0
+[chain5] long 끝 15:55
+long 게이트 13/0 · lack-order 10/10 · chain7(full 긴 판 끔/켬 + greet 600s) 시작 15:55
