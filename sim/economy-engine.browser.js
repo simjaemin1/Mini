@@ -14921,7 +14921,9 @@ function _t1936G(v) { return t1936On(v) ? v._t1936Game : v.land.game; }   // 켬
 //   `window` = 서버가 날마다 싣는 "마지막으로 짐승이 든 뒤 지난 날" `v._t1973Empty` 가 고기 기억 창(전환 간격 × `L_ALLOC_WIN` · 서버 세계 21날) 이상이면 빈손(0).
 //   `real`   = 사냥꾼 ≥ 1 명이 창 넘게 이어진 마을(`v._t1973HDays`)은 떠날 값 = min(비율 길 값, 고기 기억 ÷ 사냥꾼 수 × 고기 값) — 문턱 없이 0 으로 이어진다.
 //   그 칸이 없는 세계(몸 판 밖 · 랩 · 손잡이 끔이면 서버가 안 실음)는 두 팔 다 종전 글자. 미설정 · 그 밖 = 종전 바이트. 새 수 0.
-const T1973_HUNT_EMPTY = (typeof process !== 'undefined' && process.env && (process.env.T1973_HUNT_EMPTY === 'window' || process.env.T1973_HUNT_EMPTY === 'real')) ? process.env.T1973_HUNT_EMPTY : '';
+const T1973_HUNT_EMPTY = (typeof process !== 'undefined' && process.env && (process.env.T1973_HUNT_EMPTY === 'window' || process.env.T1973_HUNT_EMPTY === 'real' || process.env.T1973_HUNT_EMPTY === 'food')) ? process.env.T1973_HUNT_EMPTY : '';
+//   ★[T1986 · PM 족보 1377] `food` = `real` 과 같은 문 · 같은 칸 · 곱하는 값만 고기 값 `w('meat')`(재고 0 이면 상한에 붙음) 대신 고기의 먹을 것 몫 × 먹을 것 값
+//     `storageFoodPer(v, 'meat') × w('food')` — `_t1602ItemVal` 의 먹는 값(`eat`)과 같은 식 · 농부 떠날 값(`opportunityCost` farmer 줄)이 읽는 `w('food')` 그 자. 가죽 · 뼈 등은 안 넣음. 새 수 0.
 function _t1973Win(v) { const W = v && v._world; return ((W && W.autoSwitchInterval) || 7) * allocRealWin(); }   // 고기 기억 창(`allocRealCandidates` 의 win 과 같은 식)
 function _t1936Opp(n, v, w) {
   const c = opportunityCost(n, v, w);
@@ -14930,9 +14932,9 @@ function _t1936Opp(n, v, w) {
   const e = v._allocEma; if (!(e && e.meat > 0)) return 0;
   const g = (v.land && v.land.game) || 0;
   const r = g > 0 ? c * v._t1936Game / g : 0;   // 사냥꾼 줄은 `L.game` 에 곧게 비례(그 줄 하나뿐) — 같은 식에 땅 무게만 갈아 끼움
-  if (T1973_HUNT_EMPTY === 'real' && typeof v._t1973HDays === 'number' && v._t1973HDays >= _t1973Win(v)) {   // ★[T1973 real] 한 사람 몫(든 고기 기억 ÷ 사냥꾼) × 고기 값
+  if ((T1973_HUNT_EMPTY === 'real' || T1973_HUNT_EMPTY === 'food') && typeof v._t1973HDays === 'number' && v._t1973HDays >= _t1973Win(v)) {   // ★[T1973 real] 한 사람 몫(든 고기 기억 ÷ 사냥꾼) × 고기 값
     const h = (v.counts && v.counts.hunter) || 0;
-    if (h >= 1) return Math.min(r, e.meat / h * (typeof w === 'function' ? w('meat') : 1));
+    if (h >= 1) return Math.min(r, e.meat / h * (T1973_HUNT_EMPTY === 'food' ? storageFoodPer(v, 'meat') * (typeof w === 'function' ? w('food') : 1) : (typeof w === 'function' ? w('meat') : 1)));   // ★[T1986 food] 먹을 것 자
   }
   return r;
 }
