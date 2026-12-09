@@ -1470,6 +1470,10 @@
         const c2 = toScreen(w2i(item.rcx + 32, item.rcy + 32).x, w2i(item.rcx + 32, item.rcy + 32).y);
         const d2 = toScreen(w2i(item.rcx, item.rcy + 32).x, w2i(item.rcx, item.rcy + 32).y);
         ctx.fillStyle = item.lv >= 2 ? 'rgba(168,134,88,0.42)' : 'rgba(150,124,86,0.26)';
+        if (_t1686F()) {   // ★[T1963 · 판정 122] 눈 발길이 켜진 서버 — 길 틴트도 그 칸 땅 눈 아래로 숨는다(발길 0 길 = 둘레처럼 흼 · 많이 밟혀 흙이 드러난 만큼만 틴트). 끔 · 옛 서버 = 위 줄 그대로
+          const _rw = item.rcx + 16, _rh = item.rcy + 16, _rd = _snowCmAt(_rw, _rh);
+          if (_rd > 0) { const _ra = (item.lv >= 2 ? 0.42 : 0.26) * (1 - _snowCoverOf(_rd * _t1686Ratio(_t1686NAt(_rw, _rh)), 'sgrass')); ctx.fillStyle = item.lv >= 2 ? `rgba(168,134,88,${_ra})` : `rgba(150,124,86,${_ra})`; }
+        }
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(d2.x, d2.y); ctx.closePath(); ctx.fill();
       } else if (item.kind === 'mtseg') {
         _mtDraw(ctx, item, toScreen);
