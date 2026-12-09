@@ -24497,6 +24497,16 @@ function _escortOfV2(world, a, b, N_units) {   // a · b = 마을 칸({ v }) · 
   return escort;
 }
 // ★★[T1136] 한 다리의 운반비 · 기대 손실 — 종전 첫째 화물 안쪽 고리의 줄을 **이름만 올렸다**(값 · 부르는 차례 무변 · 바구니가 같은 함수를 부른다 · 사본 0).
+// ★★[T1978 2026-12-09 · S9] 짝 장부 위험(호스트 `world.banditPairRisk` — 켬만 설치 · 랩 · 끔 = 안 불림). 아래 갱 줄과 같은 식에서 상수 0.6 자리만 그 짝의 위험 기억 r(0 ~ 0.6 · 털림 +0.15 · 날 ×0.985)로:
+//   손실 = max(바탕, (1 − repelP) × r). repelP 는 종전 그대로(길목 표의 단 머릿수 · 전사 상한) — 길목 표에 단이 없으면 repelP 0. r 0 이면 바탕 그대로.
+function _t1978Loss(world, av, bv, base) {
+  const r = +world.banditPairRisk(av, bv) || 0;
+  if (!(r > 0)) return base;
+  const _g = world.banditGang ? world.banditGang(av, bv) : null, gn = _g && _g.n > 0 ? _g.n : 0;
+  const _escEst = Math.min((av.counts && av.counts.warrior) || 0, Math.ceil(gn * 1.5));
+  const _repelP = gn > 0 ? Math.max(0, Math.min(1, (_escEst - gn) / Math.max(1, gn * 0.5))) : 0;
+  return Math.max(base, (1 - _repelP) * r);
+}
 function _legRiskV2(world, a, b, dist) {   // a · b = 마을 칸({ v }) — 몸통 줄은 종전 안쪽 고리 그대로(들여쓰기까지 · 바이트 같은 줄 — test-econ-fast 허용 꼴이 글자로 잡는다)
           const transportCostPerUnit = (TRANSPORT_COST_PER_1000 * dist / 1000) * haulMul();   // ★말 사역(⑥): 닫힌 시대엔 ×1 = 비트 동일
           // ★도적 길목(§도적): 호스트(지형층)가 '이 마을쌍 경로 30m 내 도적단' 위험을 주입 — econ은 지형을 모름(계약).
@@ -24509,6 +24519,7 @@ function _legRiskV2(world, a, b, dist) {   // a · b = 마을 칸({ v }) — 몸
           //   미설치(평시·랩)면 T=0 이라 곱이 1 — **종전 비트 동일**.
           { const _ta = a.v._warThreat || 0, _tb = b.v._warThreat || 0;
             if (_ta > 0 || _tb > 0) expectedLossRatio = 1 - (1 - expectedLossRatio) * (1 - _ta) * (1 - _tb); }
+          const _t1978B = expectedLossRatio;   // ★[T1978] 갱 줄 앞 손실(켬에서 아래 짝 장부 줄이 읽음 · 끔 = 안 읽힘)
           // ★[위험 인지 방어 피드백 — 통합 발주] 경로에 실제 갱이 있으면 손실을 '호위 충분성'으로 재추정.
           //   호위≥격퇴규모(1.5×갱)→repelP≈1(손실↓·교역 유지) · 호위≤갱→repelP≈0(손실↑ → 음수 EV → 자동 포기/기피).
           //   전사의 한계가치=교역손실 감소분이 profitPerUnit에 창발 반영(총비용 항 없이 한계 프레임 유지). 정산(_raidScrum)과 정합.
@@ -24522,6 +24533,7 @@ function _legRiskV2(world, a, b, dist) {   // a · b = 마을 칸({ v }) — 몸
               expectedLossRatio = Math.max(expectedLossRatio, (1 - _repelP) * 0.6);   // 격퇴 실패 기대손실(_raidScrum 정산 0.25~0.85 중앙 근사) — baseline 초과분만 채택
             }
           }
+          if (world.banditPairRisk) expectedLossRatio = _t1978Loss(world, a.v, b.v, _t1978B);   // ★[T1978] 켬(서버만 설치) = 짝 장부 위험으로 갈음(소굴 원 0.6 대신)
   return { transportCostPerUnit, expectedLossRatio };
 }
 // ★★[T1136] 내보낼 후보(잉여) — 종전 첫째 화물 고리 안의 후보 고르기를 **이름만 올렸다**(값 · 차례 무변 · 바구니가 받는 마을 쪽 내보낼 몫에도 같은 함수를 부른다 · 사본 0).
@@ -26681,6 +26693,7 @@ function netExportValue(world, from, res, room) {
     const banditX0 = world.banditRouteRisk ? (world.banditRouteRisk(from, b) || 0) : 0;
     const raidProb = Math.min(RAID_MAX, RAID_BASE + banditX0 + (dist / 100) * (world.raidPer100 || RAID_PER_100));
     let expectedLossRatio = raidProb * 0.5;
+    const _t1978B = expectedLossRatio;   // ★[T1978] 갱 줄 앞(켬만 읽음)
     if (world.banditGang) {
       const _g = world.banditGang(from, b);
       if (_g && _g.n > 0) {
@@ -26690,6 +26703,7 @@ function netExportValue(world, from, res, room) {
         expectedLossRatio = Math.max(expectedLossRatio, (1 - _repelP) * 0.6);
       }
     }
+    if (world.banditPairRisk) expectedLossRatio = _t1978Loss(world, from, b, _t1978B);   // ★[T1978] 켬 = 발주 EV 와 같은 짝 장부 읽기
     const net = pTo * (1 - TAU) * (1 - expectedLossRatio) - (T1152_TC ? _t1152Tc(_nevMv(), dist, res) : (TRANSPORT_COST_PER_1000 * dist / 1000) * haulMul());   // ★말 사역(⑥) — 발주 EV 와 같은 항·같은 배수 · ★[T1152 ②] 켬 = 같은 유도식(그날 가장 값싼 생산자)
     if (net > best) best = net;
   }
@@ -26970,6 +26984,7 @@ if(v1.T1192_FISH_SPECIES)for(const [id,it]of Object.entries(v1.FishGoods.items()
  ELASTICITY[id]=ELASTICITY[parent]||1;DECAY_EXCESS_MULT[id]=DECAY_EXCESS_MULT[parent]||3;
 }
 module.exports = {
+  _t1978Probe: { legRisk: (world, a, b, dist) => _legRiskV2(world, a, b, dist), loss: (world, av, bv, base) => _t1978Loss(world, av, bv, base) },   // ★[T1978] 하네스 문(운영 함수 그대로 · 사본 0)
   _t1188Probe:{budgetPart:_orePart,returnGlutted:_returnGluttedV2,exportCandidates:_exportCandidatesV2,quote:_oreQuote},
   createWorldV2, attachWorldFnsV2,
   coldStressAt, coldStressOfNight,   // ★[T1565] 그 자리 · 그날의 한랭 스트레스 — 존의 플레이어 불 땔감
