@@ -165,6 +165,13 @@ const T1404_DEN_ROUTE = !!process.env && process.env.T1404_DEN_ROUTE === '1';
 const T1404_GANG_FORAGE = !!process.env && (process.env.T1404_GANG_FORAGE === '1' || process.env.T1404_GANG_FORAGE === 'tool') ? process.env.T1404_GANG_FORAGE : '';
 const T1404_GANG_SIZE = !!process.env && process.env.T1404_GANG_SIZE === '1';
 const T1404_RAID_LURK = T1104_WALK && !!process.env && process.env.T1404_RAID_LURK === '1';
+// ★★[T1978 2026-12-09 · S9 · T1975 · PM 판정 112 "들은 것만 안다"] 손잡이 `T1978_PAIR_RISK`(끔 기본 · 미설정 · `0` = 아래 줄이 하나도 안 닿는다 = 종전 글자 · 새 수 0).
+//   종전: 마을이 길의 도적 위험을 "소굴 450칸 원(`BDT_RAID_R`) 안을 지나는 길이면 다 단 있음"(`S.pairs`)으로 읽는다 → 호위 0 이면 소굴 곁 모든 짝이 0.6(T1975: 광산1 둘레 스무 짝 · 실제 털린 짝은 하나).
+//   켬: 짝 장부 `S.t1978` — 'A|B'(두 끝이 하나를 같이 읽는다 = 캐러밴이 닿을 때 두 마을이 아는 것을 합침) → 위험 기억 r. 식은 마을 위험 기억 `_banditRisk` 의 그 줄을 짝으로 옮긴 꼴:
+//     털림(`onBanditLoot` · 그 짝 어느 끝 캐러밴이든) r = min(0.6, r + `BDT_RISK_UP`) · 날마다 r ×`BDT_RISK_DK`(< 0.005 면 0) — 새 수 0.
+//   econ 은 `world.banditPairRisk(a, b)` 로 읽는다(`_legRiskV2` · 앞 값 고리 — 갱 있음 0.6 대신 r · 원 가점 `banditRouteRisk` 0). 팔 =1 안 털린 짝 r 0 · =2 max(r, 떠나는 마을 `_banditRisk`).
+//   안 만짐: 호위 청하는 줄(단 × 1.5 · `_escortOfV2`) · 약탈 정산 · 단이 서는 자리 · 토벌. 장부는 저장 밖(다시 뜬 세계는 0 에서 — 회부).
+const T1978_PAIR_RISK = (!!process.env && (process.env.T1978_PAIR_RISK === '1' || process.env.T1978_PAIR_RISK === '2')) ? +process.env.T1978_PAIR_RISK : 0;
 // ★★[T1851 2026-12-07 · S4 · T1849 표] 손잡이 `T1851_BANDIT_AFTER=1`(끔 기본 · 끔 = 아래 줄이 하나도 안 닿는다 = 종전 글자 · 새 수 0).
 //   현지 자정 창 하루 조각(villages `_t731Jobs`)에서 도적 하루(T986 자리)는 `econ:head` 바로 뒤 · `econ:trade`(떠남) · `econ:caravan`(길 위 만남) 앞이다.
 //   1날 구간 캐러밴은 그 차례에서 늘 "지나는 날"에야 보이고(고르기 `passed`), 나간 단은 그날 만남 물음보다 먼저 `gone` 으로 접힌다(T1849 · 약탈 0).
@@ -602,6 +609,7 @@ const S = {
   ROAD: [],          // ★[T1039 walk] 은거지로 가는 단(켬만 찬다) — {g(단 — 아직 `GANGS` 밖), vid(떠난 마을 dbId), d0(떠난 날), len(장부 길 px), ppd(하루 걸음 px), pids(같이 걷는 몸)}
   WALK: [],          // ★[T765] 길 위 장부(켬만 찬다) — {npc(econ 항목 그대로), from·to(마을 dbId), d0(떠난 날), len(길 px), ppd(하루 걸음 px), pid(같이 걷는 몸|null)}
   pairs: new Map(),  // 'A|B'(econ name 정렬) → [gang,...] — econ 훅 O(1) 조회 테이블
+  t1978: new Map(),  // ★[T1978] 켬 — 짝 장부 'A|B' → { r: 위험 기억 · n: 털림 누계 · d: 마지막 털린 날 }(끔 = 빈 채)
   pairSig: '',
   _routes: null,     // { sig, pts:[{x,y}셀] } — 유한쌍 교역로 표본(마을 구성 변경 시만 재수집) · ★T453: 거리장을 만든 뒤 pts 는 null(서명만)
   routeField: null, routeFieldSig: '', // 코스해상도 L1 거리장
@@ -919,9 +927,17 @@ function _t1551PairSync() {   // ★[T1551] 켬 · 길을 새로 파 달라고 �
   if (pend.size) { host.wantRoutes([...pend.values()]); if (_t1551B.full !== S._t1551Lg) { S._t1551Lg = _t1551B.full; console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 길 없는 쌍 ${pend.size}쌍 데우기 줄에(어제 값 ${_t1551B.yday} · 건너뜀 ${_t1551B.skip} 누계)`); } }
   else if (S._t1551Lg !== -1 && S._t1551Lg !== undefined) { S._t1551Lg = -1; console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 기다리던 쌍 다 섬(누계 ${_t1551B.ready})`); }
 }
+function _t1978Hit(k, day) {   // ★[T1978] 짝 위험 기억 — 마을 `_banditRisk` 피해 줄(+BDT_RISK_UP · 위 0.6)을 짝으로
+  const e = S.t1978.get(k) || { r: 0, n: 0, d: -1 };
+  e.r = Math.min(0.6, e.r + BDT_RISK_UP); e.n++; e.d = day; S.t1978.set(k, e);
+}
+function _t1978Decay() {   // ★[T1978] 짝 위험 기억 삭음 — 마을 `_banditRisk` 삭음 줄(×BDT_RISK_DK · 0.005 밑 0) 그대로
+  for (const e of S.t1978.values()) if (e.r) e.r = e.r < 0.005 ? 0 : e.r * BDT_RISK_DK;
+}
 function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 도달 — 여기서 배선만. 도적 0이면 risk 0 = 완전 무해)
   const world = S.host.world;
   world.banditRouteRisk = (va, vb) => {
+    if (T1978_PAIR_RISK) return 0;   // ★[T1978] 켬 = 소굴 원 가점 안 읽음(짝 장부가 갈음 · 아래 `banditPairRisk`)
     if (!S.GANGS.length) return 0;
     const k = va.name < vb.name ? va.name + '|' + vb.name : vb.name + '|' + va.name;
     return S.pairs.has(k) ? BDT_RT_X : 0;
@@ -935,12 +951,17 @@ function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 �
   if (T1079_CAMP) world.banditArmed = (g) => armsHeld(g);   // ★[T1079 ⑤] econ `_raidScrum` 이 단의 무기 짐을 읽는 문(손에 든 수 · 끔 = 설치 0 → econ 종전 atk 19)
   if (T1104_WALK) world.banditMeet = (c, day) => _t1104Meet(c, day);
   if (T1431_RAID_BATTLE) world.raidFight = (c, g, leg, day) => _t1431Fight(c, g, leg, day);   // ★[T1431] econ 약탈 판이 몸 전투로(끔 = 설치 0 → econ `_raidScrum` 그대로)   // ★[T1104 ①] econ 캐러밴 하루마다 — 오늘 길목에서 그 캐러밴을 만난 단(끔 = 설치 0 → econ 종전 도착 판)
+  if (T1978_PAIR_RISK) world.banditPairRisk = (va, vb) => {   // ★[T1978] 켬만 설치(끔 · 랩 = 없음 → econ 종전 줄)
+    const e = S.t1978.get(va.name < vb.name ? va.name + '|' + vb.name : vb.name + '|' + va.name), r = e ? e.r : 0;
+    return T1978_PAIR_RISK === 2 ? Math.max(r, va._banditRisk || 0) : r;
+  };
   world.onBanditLoot = (victim, other, res, amt, day, gang) => {   // ★[T1104] 여섯째 = 싸운 단(econ 이 준다 · 켬에서만 읽는다)
     if (!(amt > 0)) return;
     const k = victim.name < other.name ? victim.name + '|' + other.name : other.name + '|' + victim.name;
     const _walk = T1104_WALK && !!gang;   // ★[T1104] 켬 = 노획은 싸운 단의 몸이 나른다(길목 표의 단 몫 나눔 대신 그 단 하나)
     const gs = _walk ? [gang] : S.pairs.get(k);
     if (!gs || !gs.length) return;
+    if (T1978_PAIR_RISK) _t1978Hit(k, day);   // ★[T1978] 짝 장부 — 그 짝 어느 끝 캐러밴이든 털리면(아래 마을 기억 줄과 같은 차례 · 같은 문 `amt > 0` · 단 있음)
     // ★★[T521 2026-09-29 · 캐논 "실물이 정본"] 팔 `T521_GANG_ARMS`(끔) — 턴 무기·갑옷·도구는 **장물아비에게 안 넘긴다**:
     //   실물 그대로 단의 짐(`g.arms` · 소굴 저장)에 든다. 손에 드는 것은 한 사람 한 무기(= min(인원, 무기) — 전쟁 계획·전투가 같은 규칙으로 읽는다).
     //   식량·잡화는 종전 그대로 환산(`BDT_FENCE_*`). 끔이면 이 줄은 한 번도 안 돈다(비트 동일).
@@ -1106,6 +1127,7 @@ function daily(day) { // 하루 1회(villages econ 틱 직후): 위기 추적→
     }
     if (e._banditRisk) e._banditRisk = e._banditRisk < 0.005 ? 0 : e._banditRisk * BDT_RISK_DK; // 위험 기억 감쇠
   }
+  if (T1978_PAIR_RISK) _t1978Decay();   // ★[T1978] 짝 장부 삭음(마을 기억과 같은 날 · 같은 차례)
   for (const dn of S.DENS) { // ── ③원천 소굴 재결성: 비면 카운트다운(30~60일·시드 해시) → 4~6명 ──
     if (dn.cleared) continue;
     if (S.GANGS.some(g => g.den === dn.id)) { dn.next = 0; continue; }
@@ -2632,7 +2654,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { t1851After, T1851_BANDIT_AFTER, _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Checkpoint, t1544NeedsCheckpoint, t1544Stage, t1544Finish, t1544Ready: () => S.ready && !_warSnapPending, t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { t1978: () => ({ on: T1978_PAIR_RISK, pairs: [...S.t1978].map(([k, e]) => [k, +e.r.toFixed(4), e.n, e.d]) }), _t1978Probe: { hit: (k, day) => _t1978Hit(k, day), decay: () => _t1978Decay(), map: () => S.t1978, pairs: () => S.pairs }, t1851After, T1851_BANDIT_AFTER, _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Checkpoint, t1544NeedsCheckpoint, t1544Stage, t1544Finish, t1544Ready: () => S.ready && !_warSnapPending, t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,
@@ -2671,7 +2693,7 @@ module.exports = { t1851After, T1851_BANDIT_AFTER, _t1551Probe: { pairSync: () =
   _t1391Probe: { bandit: (vil, npc, day, arm) => _t1391Bandit(vil, npc, day, arm), wait: (day) => _t1391Wait(day), camp: (vil, day) => _t1391Camp(vil, day), loot: (world, v) => _t1391Loot(world, v),
     leave: (econV, npc, day) => _t1075Leave(econV, npc, day), arrive: (day) => _t1039Arrive(day), form: (vil, size, day, why) => formGang(vil, size, day, why), get UB() { return T1391_UB; }, get RICH() { return T1391_DEN_RICH; } },
   _t1039Probe: { daily: (day) => daily(day), syncBodies: (boot) => syncBodies(boot), arrive: (day) => _t1039Arrive(day), road: () => S.ROAD, gangs: () => S.GANGS, pairs: () => S.pairs,
-    reset: () => { S.GANGS = []; S.ROAD = []; S.DENS = []; S.bodies = new Map(); S.pairs = new Map(); S.pairSig = ''; if (S.pairPend) S.pairPend = null; S._fixtured = false; S._routes = null; S.routeField = null; S.routeFieldSig = ''; S.seq = 1; } },   // 하네스 문 — 운영 함수 그대로(사본 0)
+    reset: () => { S.GANGS = []; S.ROAD = []; S.DENS = []; S.bodies = new Map(); S.pairs = new Map(); S.t1978 = new Map(); S.pairSig = ''; if (S.pairPend) S.pairPend = null; S._fixtured = false; S._routes = null; S.routeField = null; S.routeFieldSig = ''; S.seq = 1; } },   // 하네스 문 — 운영 함수 그대로(사본 0)
   // ★[T765] 하네스 문 — 운영 함수 그대로(사본 0): 호스트 · 저장소를 꽂고 해체 걷기 · 닿기 · 저장 · 복원을 부른다
   _t765Probe: { setHost: (h, db) => { const k = { host: S.host, db: S.db }; S.host = h; if (db !== undefined) S.db = db; return k; }, walk: (vil, day) => _t577Walk(vil, day), arrive: (day) => _t765Arrive(day), home: (pid, npc, cell) => _t1079Home(pid, npc, cell), leave: (econV, npc, day) => _t1075Leave(econV, npc, day),   // ★[T1109] 불행 이탈 한 사람 — 걷기 문 그대로(하네스 `test-cand-walk` ⑨)
     t1079St: () => _t1079St(),   // ★[T1108] 해산 몸 걷기 문 그대로(하네스 `test-t1080-road-life` ⑧)
