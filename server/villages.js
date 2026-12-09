@@ -23368,6 +23368,13 @@ function* _t1331DaySteps(vil, day) {
   if (_lifeEcon().T1936_HUNT_SEEN && vil.econ) {   // ★[T1936] 켬 = 사냥꾼이 쫓을 수 있는 몸(이 무리터에 집을 둔 몸)으로 사냥 땅 무게를 날마다 — 바닥 없음(끔 = 이 칸이 안 선다 · econ 종전 글자)
     const h = B.W.hab.get(vid), n = B.nOf(vid), base = (h && h.base != null) ? h.base : (vil.econ.land ? vil.econ.land.game : 0);
     vil.econ._t1936Game = !h ? 0 : (h.N0 > 0 ? base * Math.min(1, n / h.N0) : (n > 0 ? base : 0));
+    if (_lifeEcon().T1973_HUNT_EMPTY) {   // ★[T1973] 켬 = 마지막으로 짐승이 든 뒤 지난 날 · 사냥꾼이 이어 있은 날(econ 떠날 값이 읽는다 · 끔 = 이 칸이 안 선다)
+      const e = vil.econ, got = vil._t1195Got || 0;   // 든 마리 누계(`_t1195Put`)
+      if (typeof e._t1973Empty !== 'number' || e._t1973G0 === undefined) { e._t1973Empty = 0; e._t1973HDays = 0; }   // 첫날(되읽은 세계 포함) = 든 날로 본다(창만큼 유예)
+      else if (got > e._t1973G0) e._t1973Empty = 0; else e._t1973Empty++;
+      e._t1973G0 = got;
+      e._t1973HDays = ((e.counts && e.counts.hunter) || 0) > 0 ? (e._t1973HDays || 0) + 1 : 0;
+    }
   }
   const u = process.cpuUsage(u0), us = u.user + u.system;
   _t1331Stat.cpuUs += us; if (us > _t1331Stat.cpuMax) _t1331Stat.cpuMax = us;
