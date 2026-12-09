@@ -14108,6 +14108,51 @@ function _foodSecF(v) {   // 식량 안보 ramp(40 → 80 일치) — `masonTarg
   const _foodDays = totalFoodEquivalent(v) / (v.npcs.length || 1);
   return Math.max(0, Math.min(1, (_foodDays - 40) / 40));
 }
+// ★[T1708] 대장장이 주조 문의 청동 병기고 한도 — 주조 줄(대장장이 갈래)의 식을 글자 그대로 함수로 올렸다(값 무변).
+//   원석 · 금속 파생수요(`t1708OreDemand`)가 "뒤 고리가 쓸 양"을 이 한도에서 읽는다 — 문과 수요가 한 식(사본 0).
+function bronzeArmoryCap(v, _secF) {
+  const _bronzeArmoryCap = (_secF > MELEE_ARMORY_SECF || T1385_POOR)   // ★[T1385 ㉱] 켬 = 굶는 마을도 병기고 몫(끔 = 종전 갈래)
+    ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : (v.npcs.length || 0) * MELEE_ARMORY_PC) * T1385_FRAC   // ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로) · ★[T1449] 크기 팔 켬 = 쥘 사람
+    : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 취약 마을 = 전사 커버리지만
+  return _bronzeArmoryCap;
+}
+// ★★[T1708 2026-12-06] **원석 · 구리 · 주석도 파생수요다** — 손잡이 `T1708_ORE_DEMAND`(끔 기본 · `=1` 만 켬 · 끔 = 이 함수가 안 불린다 = 종전 비트).
+//   T1696: 원석 · 금속의 값 목표가 지난 30날 소비(`flowT`) 하나라, 녹임 · 부음이 한 번 줄면 값이 바닥으로 가고 · 원석은 값만으로 산출 배수를 받아(`SAT_ALWAYS`)
+//   캐는 양이 0 이 되고 · 다시 소비가 준다(0 에 갇힘 — 주석 마을 광부 표본 94 · 96 % 가 배수 0.05 밑). 숯(T463)과 같은 문을 세운다:
+//   "재료가 없어 작업을 못 해도 실제 레시피 투입은 수요다".
+//   뒤 고리부터: 칼 모자람 = 주조 문이 보는 그 한도(`bronzeArmoryCap`) − 그 문이 보는 칼 곳간(T1344 켬 · 잘 먹는 마을 = 청동 근접검 곳간)
+//     · ★[T1449] 값 문 켬이면 그 문이 재는 빈 자리(쥘 사람 − 든 청동 · `t1449SwordWorth(…,'bronze').unmet`) — 붓는 결정은 그대로 값 문이 한다.
+//   금속 목표 = 칼 모자람 × 자루당 금속(`_MELT_TOTAL` ÷ 한 번 부음의 자루 = 1) × 배합 몫(구리 · 주석만 든 가상 곳간으로 `_meltSearch` — 주조와 같은 탐색 · 기준가(`_alloyDeriv` 처럼)).
+//   원석 목표(종류별 칸 `ore_copper` · `ore_tin`) = (금속 목표 − 금속 곳간)⁺ ÷ 수율 `SMELT_YIELD`. 섞인 원석(T1188 끔)은 금속마다 ÷ (수율 × 조성 몫) 가운데 큰 것.
+//   문: 대장장이가 있거나 땅에 구리 · 주석이 있는 마을만(숯 줄의 문과 같은 결 — 둘 다 없으면 0). 새 수 0.
+const T1708_ORE_DEMAND = (typeof process !== 'undefined' && process.env && process.env.T1708_ORE_DEMAND === '1');
+function t1708SwordGap(vil) {
+  const v = vil, secF = _foodSecF(v);
+  if (T1449_ARMORY_WORTH) return Math.max(0, t1449ChampSlots(vil) - _t1344BronzeStock(vil));   // `t1449SwordWorth(…,'bronze')` 의 unmet 과 같은 두 항(값표는 안 읽는다 — 값 → 목표 → 값 고리)
+  let stock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);
+  if (T1344_BRONZE_STOCK && secF > MELEE_ARMORY_SECF) stock = _t1344BronzeStock(vil);
+  return Math.max(0, bronzeArmoryCap(v, secF) - stock);
+}
+function t1708OreDemand(v, r) {
+  if (!v || !v.storage || !(v.npcs && v.npcs.length)) return 0;
+  const metal = r === 'copper' || r === 'tin' ? r : (T1188_ORE_SPLIT ? ({ ore_copper: 'copper', ore_tin: 'tin' })[r] : (r === 'ore' ? '*' : null));
+  if (!metal) return 0;
+  if (metal !== '*' && _ERA_METAL(metal) && !_eraKnows(metal)) return 0;
+  const lm = (v.land && v.land.oreMix) || {};   // 땅 조성(지도) — `oreSourceMix` 는 조성이 없으면 세계 몫(POOL)으로 떨어져 모든 마을에 구리가 있는 셈이 된다
+  if (!(((v.counts && v.counts.smith) || 0) > 0 || (lm.copper || 0) > 0 || (lm.tin || 0) > 0)) return 0;
+  const gap = t1708SwordGap(v);
+  if (!(gap > 0)) return 0;
+  const best = _meltSearch({ copper: _MELT_TOTAL, tin: _MELT_TOTAL }, (k) => (BASE_VALUE[k] > 0 ? BASE_VALUE[k] : 1));   // 기준가 — 시장가를 쓰면 이 목표가 값을 올리고 그 값이 다시 목표를 부른다(`_alloyDeriv` 와 같은 까닭 · 값 → 목표 → 값 고리)
+  if (!best || !(best.bronzeness > 0)) return 0;
+  const perSword = _MELT_TOTAL / ((JOBS.smith.base || 0.45) * WEAPON_LABOR_MULT);
+  const want = (k) => gap * perSword * (best.mix[k] || 0);
+  if (r === 'copper' || r === 'tin') return want(r);
+  const short = (k) => Math.max(0, want(k) - (v.storage[k] || 0));
+  if (metal !== '*') return short(metal) / SMELT_YIELD;
+  const om = oreMixOf(v) || {};
+  let m = 0; for (const k of ['copper', 'tin']) { if ((om[k] || 0) > 0) m = Math.max(m, short(k) / (SMELT_YIELD * om[k])); }
+  return m;
+}
 // ★청동 위세품화 — 청동검은 방어뿐 아니라 *위세*(엘리트 표지). 종전에도 _weapQ>0.7 위세 기여가 있었으나(약함) 청동 희소화로
 //   청동검 보유 마을=소수 엘리트가 되도록 위세 가중을 명시 상수화(주석 희소 반영: 청동검은 귀한 위세재).
 const WEAP_BRONZE_PRESTIGE_W = 0.5;    // 청동검(_weapQ>0.7 고품질) 위세 기여 계수 — 종전 하드코딩 0.3 → 0.5(주석 희소 프리미엄)
@@ -17861,6 +17906,11 @@ const _firewoodPC = () => (T1135_FUEL_EQ ? FIREWOOD_PC_SRC : FIREWOOD_PC);   // 
 const STRAW_FUEL_PER_FOOD = 0.018;   // ★볏짚·왕겨 연료(고증): 평야 농촌은 아궁이에 짚을 땠다. 도출: 1인 연간 곡물 ~260kg→짚 ~300kg→목재 열량환산 ~210kg
                                      //   vs 연간 연료수요 ~1.2t → 짚이 수요의 ~17% → food 1단위 생산당 0.085×0.2≈0.018 wood-eq. 저장 없이 당일 소진(flow).
                                      //   효과: 농업촌 연료난 완화(수출작 짚도 남음)·광산촌은 여전히 목재 수입 의존 → 마을 유형별 연료 전략 분화(자연).
+// ★[T1815 덧붙임 · 2026-12-07 · T1812 회부 1 · PM "한 불은 한 번만 탄다"] 손잡이 `T1815_FORGE_FIRE_ONCE`(★[T1875] **켬 기본** · `=0` 만 끔 = 종전 바이트 · 새 수 0):
+//   켬 = 같은 날 같은 마을에서 제련(`smeltFuelTake` · 하루 안에서 연료 단계보다 먼저 돈다 — 생산 줄 `_trySmelt`)이 뺀 연료(숯은 `woodPerCharcoal` 로 통나무로 고침)만큼
+//   연료 단계의 야금공 몫(야금공 × `SMELT_FUEL_PER`)을 덜어 낸다(0 밑 없음) — 둘을 더하지 않고 큰 쪽만 탄다. 끔 = 두 불이 따로 탄다(종전).
+const T1815_FORGE_FIRE_ONCE = (typeof process !== 'undefined' && process.env && process.env.T1815_FORGE_FIRE_ONCE !== '0');   // ★[T1875] 켬 기본(T1871 가짜 일 띠 안 · 두 번 세던 것을 한 번으로) — 되돌림 `T1815_FORGE_FIRE_ONCE=0`
+function t1815ForgeShare(v, smelters) { const sm = smelters * SMELT_FUEL_PER, burnt = v._t1815SmeltWood || 0; v._t1815SmeltWood = 0; return Math.max(0, sm - burnt); }
 const SMELT_FUEL_PER = 0.5;    // ★야금공(대장장이·무기장이·갑옷장이) 1인당 제련 연료. 청동 제련은 고온·대량 연료 → 야금촌이 숲을 더 압박(고증)
 const LOW_FUEL_EQ = 0.3;       // ★유령 박멸(§9): 잔가지·나무껍질 = 하급 연료(wood 0.3 등가). 취사·난방에서 장작보다 먼저 소진(검불 먼저 때는 게 상식) → 목재 실절약(손실 절약형 소비). 제련(고온)은 straw와 동일하게 불가 단순화.
 const PEBBLE_STONE_EQ = 0.5;   // ★유령 박멸(§9): 자갈 = 건축 석재 하급 대체(0.5 등가, 기초·구들 채움 한정 ≤절반) — 석재 실절약. 주춧돌·벽체는 여전히 석재(광산 수요 기둥 보존).
@@ -18531,7 +18581,7 @@ function _oreMixToByproduct(mix) {
 //   수율 SMELT_YIELD 는 옛 부산물 총합(_BP_TOTAL 0.33)과 같게 잡아 **총량 중립**이다:
 //   전에는 광부가 광석 1 당 금속 0.33 을 같이 냈다. 이제 같은 0.33 이 제련에서 나온다.
 //   다만 제련에 **대장장이 노동**이 들므로, 대장장이가 모자란 마을은 원석이 쌓인다(그게 맞다).
-//   연료는 기존 야금공 경로(SMELT_FUEL_PER)가 이미 장작을 태우고 있어 따로 안 뺀다.
+//   연료는 T443(켬 기본) 뒤로 `smeltFuelTake` 가 따로 뺀다 — 연료 단계의 야금공 몫(SMELT_FUEL_PER)과 겹친다(T1812 · 한 번만 = `T1815_FORGE_FIRE_ONCE`).
 const SMELT_YIELD = 0.33;
 const SMELT_PER_LABOR = 10.4;    // 대장장이 하루가 다루는 원석량 배수(jdef.base 0.45 기준 → 약 2.7/일)
 const SMELT_MIN_ORE = 0.5;      // 이만큼도 없으면 노를 지피지 않는다
@@ -18616,6 +18666,7 @@ function smeltFuelTake(v, want) {
   if (fromCh > 0) { v.storage.charcoal = ch - fromCh; _cons(v, 'charcoal', fromCh); }
   if (fromWood > 0) { v.storage.wood = Math.max(0, wd - fromWood); _cons(v, 'wood', fromWood); }
   v._smeltFuelCh = (v._smeltFuelCh || 0) + fromCh; v._smeltFuelWood = (v._smeltFuelWood || 0) + fromWood;
+  if (T1815_FORGE_FIRE_ONCE) v._t1815SmeltWood = (v._t1815SmeltWood || 0) + fromCh * wpc + fromWood;   // ★[T1815] 켬 = 그날 제련이 뺀 연료(통나무로 고친 값) — 연료 단계가 읽고 0 으로
   if (can < want) v._smeltShort = (v._smeltShort || 0) + 1;
   return can;
 }
@@ -18826,6 +18877,21 @@ function _ironWeaponCapable(v) {
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
 }
+// ★★[T1964 · 끔 기본 · S2 · PM 족보 1348 · 재민 물음 "마른 들 땅 수"(한 장 `/mnt/project-files/T1931/마른들_한장.md`)] `T1964_DRY_LAND=<지력>`
+//   마른 들 = **돌 · 광맥이 바닥값뿐인 평지(land.stone ≤ 돌 바닥 0.25 · land.ore ≤ 광맥 바닥 0.10 — `server/livelihood.js` FLOOR)이면서 지력이 0.6 아래인 땅.**
+//   0.6 = 셀 지력 장에서 강물이 안 닿는 마른 셀 평균(서버 villages.js 지력 주석 "마른 마을 ~0.33 → 0.46")과 물가 평지(0.75 ~)의 빈 틈 — 지금 세계 51 마을 가운데 이 조건은 여섯(평지 0.42 ~ 0.44)만 잡는다.
+//   그 땅의 지력을 손잡이 값으로 올린다(그보다 높으면 안 건드림). 이름이 아니라 땅으로 가른다 · 서버 · 랩이 같은 `createVillage` 를 부르므로 같은 값을 읽는다.
+//   자리 = 마을을 다 만든 뒤(`return v` 앞) — 첫 사람 수 · 첫 일 · 첫 곳간은 창설 지력 그대로(T1931 · T1950 · T1953 ㉳ 훅이 첫 틱 앞에 바꾸던 것과 같은 때).
+//   ★[T1976] 켬 기본: 미설정 = 0.72 · `=0` · 숫자 아님 = 무동작(T1964 앞 바이트 = 되돌림).
+const T1964_DRY_LAND = (() => { const raw = typeof process !== 'undefined' && process.env ? process.env.T1964_DRY_LAND : undefined; if (raw == null || raw === '') return 0.72; const x = parseFloat(raw); return Number.isFinite(x) && x > 0 ? x : 0; })();   // ★[T1976] 켬 기본 0.72(재민 카드 ① · 고증 낮은 끝) · `=0` 되돌림(끔) · 숫자 아님 = 끔
+const T1964_DRY_CUT = 0.6, T1964_ORE_FLOOR = 0.10;
+function t1964IsDry(L) { return !!L && (L.stone || 0) <= STONE_FLOOR_LAND + 1e-9 && (L.ore || 0) <= T1964_ORE_FLOOR + 1e-9 && (L.fertility || 0) < T1964_DRY_CUT; }
+function t1964DryLand(v, val) {
+  const F = val != null ? val : T1964_DRY_LAND, L = v && v.land;
+  if (!(F > 0) || !t1964IsDry(L) || !(L.fertility < F)) return false;
+  Object.defineProperty(v, '_t1964From', { value: L.fertility, writable: true, configurable: true, enumerable: false });   // 열거 안 됨 = 저장 줄 무변
+  L.fertility = F; return true;
+}
 function createVillage(opts) {
   if (T635_SHELL_ORNAMENT) _t635Init();   // ★[T635 ①] 끔이면 한 줄도 안 돈다
   const baseSize = opts.size ?? 50;
@@ -19014,6 +19080,7 @@ function createVillage(opts) {
   //   서버 `land._fishBase` 의 사본이 저장된다. 열거를 끄면 저장 줄 · JSON 바이트가 종전과 같다(메모리에만 · 다시 뜬 마을은 저장된 `land.fishSustain` 이 이미 있다).
   if (T17_MSY && opts.fishSustain != null) Object.defineProperty(v, '_fishMsySeed', { value: opts.fishSustain, writable: true, configurable: true, enumerable: false });
   if (T731_LOCAL_MIDNIGHT) _t731StreamInit(v);   // ★[T744] 켬 = 마을 흐름 씨를 **만드는 순간**에 — 그 세계의 씨(`setSeed`)로(첫 틱까지 미루면 그 사이 만든 다른 세계의 씨를 받았다)
+  if (T1964_DRY_LAND > 0) t1964DryLand(v);   // ★[T1964] 끔 기본 · 미설정 = 한 줄도 안 돈다(아래 손잡이 머리말)
   migrateOre(v);
   return v;
 }
@@ -19501,9 +19568,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       // ★청동 병기고 비중 상한 — 청동은 병기고의 BRONZE_ARMORY_FRAC까지만(나머지 석기). swordStock이 그 한도 미만일 때만 청동 제작 → 청동마을도 석기 다수·청동 소수(엘리트).
       //   ★식량 안보 게이트: 잘 먹는 마을만 병기고까지 청동 확충, 취약 마을은 전사 실수요(BUFFER)까지만(식량·생존 우선).
       let _smSwordStock = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);   // ★[T1344] `let` — 켬 · 잘 먹는 마을 · 오늘 배합이 청동이면 아래(`_melt` 뒤)에서 청동 근접검으로 선다(값은 종전 식 그대로)
-      const _bronzeArmoryCap = (_secF > MELEE_ARMORY_SECF || T1385_POOR)   // ★[T1385 ㉱] 켬 = 굶는 마을도 병기고 몫(끔 = 종전 갈래)
-        ? (T1449_ARMORY_SIZE ? t1449ArmoryTarget(v) : (v.npcs.length || 0) * MELEE_ARMORY_PC) * T1385_FRAC   // ★[T1385 ㉮] 켬 = 병기고 전체(끔 = BRONZE_ARMORY_FRAC 그대로) · ★[T1449] 크기 팔 켬 = 쥘 사람
-        : Math.max(2, (v.counts.warrior || 0) * MELEE_COV_BUFFER);   // 취약 마을 = 전사 커버리지만
+      const _bronzeArmoryCap = bronzeArmoryCap(v, _secF);   // ★[T1708] 식을 함수로 올렸다(글자 그대로 · 값 무변) — 원석 · 금속 파생수요(`t1708OreDemand`)가 같은 함수를 부른다(사본 0)
       // ★청동 희소성: 청동검은 *청동 경제 자격* 마을(주석 산지·교역 허브)만 + 병기고 청동 한도 미만일 때. 흘러든 트레이스 주석뿐이거나 청동 한도 도달 마을은 석공 마제석검.
       // ★★[재민 확정] 청동검/철검/석검의 **이산 분기 3개를 연속 곡선 하나로** 바꾼다.
       //   대장장이는 마을 재고 비율대로 배합한다 → 주석 넉넉하면 좋은 검, 조금이면 무른 검, 없으면 순동.
@@ -20210,7 +20275,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   //     한쪽만 보고 "이게 주거 유지 전부"라고 읽으면 안 된다(그 오독이 이번 배치의 회부 사유였다).
   const _maintS = Math.min(v.storage.stone || 0, N * STONE_MAINT_PC);
   if (_maintS > 0) { v.storage.stone -= _maintS; _cons(v, 'stone', _maintS); }   // ★flow-EMA
-  const fuelNeed = _homeN * _firewoodPC() * (1 + FUEL_COLD_W * (v._coldStress || 0)) + smelters * SMELT_FUEL_PER;   // ★한랭 난방 가중(2026-07-12) — 겨울 연료 수요 실물화
+  const fuelNeed = _homeN * _firewoodPC() * (1 + FUEL_COLD_W * (v._coldStress || 0)) + (T1815_FORGE_FIRE_ONCE ? t1815ForgeShare(v, smelters) : smelters * SMELT_FUEL_PER);   // ★[T1815] 켬 = 제련이 이미 뺀 만큼 덜어 냄(위 머리) · ★한랭 난방 가중(2026-07-12) — 겨울 연료 수요 실물화
   // ★볏짚 먼저(공짜 부산물, 당일 소진 — 취사·난방용. 제련은 고온이라 목재만) → 부족분만 목재.
   // ★[T240] 종전(끔)은 `Math.min(상한, 원량)` 그대로 — 넘친 짚은 그날로 사라진다(비트 동일).
   //   켜면 넘친 몫이 `_strawPend` 로 이월되고 다음 날부터 **상한만큼** 탄다(상한은 안 건드린다).
@@ -21037,6 +21102,10 @@ function _t1532Held(v) {   // 하루 끝 섞음 뒤 — 오늘 판 무기는 판
   v._t1532OutT = 0;
 }
 function derivedInputTarget(v, r) {
+  const base = _derivedInputTarget0(v, r);
+  return T1708_ORE_DEMAND ? Math.max(base, t1708OreDemand(v, r)) : base;   // ★[T1708] 켬 = 뒤 고리가 쓸 양과 큰 쪽(합금 발주 · 구리 파생과 두 번 세지 않는다) · 끔 = 종전 그대로
+}
+function _derivedInputTarget0(v, r) {
   // 재료가 없어 작업을 못 해도 도구 결손의 실제 레시피 투입은 수요다(숯 파생수요와 같은 문).
   if (r === 'stone' && stoneRealOn() && v && v.storage) {
     if (!(v.npcs && v.npcs.length)) return 0;
@@ -21698,6 +21767,7 @@ function _t1545Ranked(v, world, counts, forageLandMean, cap, h) {
   _cands.sort((a, b) => b[1] - a[1]);
   return _cands;
 }
+const T1820_WARRIOR_MIN = (typeof process !== 'undefined' && process.env && process.env.T1820_WARRIOR_MIN === '1');   // ★[T1820] 전사 최소 줄 옮김(아래 함수 안 머리 · 끔 기본)
 // ★[T1580 ① ②] 피커 값 줄(실현 배분 값 c → 저울 값) — 채집꾼 = 채소 몫에만 h + 돌 몫 프리미엄 · 다른 식량 일 × h · 도구 일 = 한 사람 더 ÷ 1인 평균(도구).
 //   ★[T1624 ③] 전환 문도 이 함수를 부른다(한 자) — 들어올 사람 td = 지금 도구 일꾼(옮기는 사람이 도구 일에서 오면 하나 뺀다) · 나갈 사람 td = 하나 뺀 수 · nF = 채집꾼 수(나갈 채집꾼은 하나 뺀 수).
 function _t1624Tf(v, job, c, w, h, period, td, nF, stat) {
@@ -21952,6 +22022,9 @@ function pickDeficitJob_rational(v, world) {
   //   ⇒ 석재 결손이면 채집꾼을 **석공보다 먼저** 부른다. 경계도 `>` → `>=` 로 고친다:
   //     livelihood.js 의 FLOOR.stone 이 정확히 0.25 라서, 바위 지형이 전혀 없는 마을(=가장 절실한 마을)이
   //     엡실론 하나 차이로 통째로 제외돼 있었다. 그 바닥값 주석이 이미 "돌은 흔하다 — 누구나 조달"이다.
+  // ★[T1820 · 2026-12-07 · PM "최소는 최소다" · T1815 회부 1 · 2] 손잡이 `T1820_WARRIOR_MIN`('1' 만 켬 · **끔 기본** = 이 줄이 안 선다 = 종전 바이트 · 새 수 0):
+  //   켬 = 아래 전사 줄(평시 목표 · 무기 ≥ 전사 + 1 · 자리 — 재민 확정 3 %)을 기근 블록 뒤 · 돌 채집 · 석공 · 장인 줄 앞에서 읽고, 곳간 40일 문(Claude 가 단 수)은 안 읽는다.
+  if (T1820_WARRIOR_MIN && (counts.warrior || 0) < warriorTarget(v) && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';
   if (t1363StoneShort(v)   // ★[T1363] 식을 이름으로 올렸다(값 · 차례 무변 · 전환 문 `autoSwitchJob` 이 같은 함수를 부른다)
       && hasSlot(v, 'forager', cap, counts)) return 'forager';
   // ★S2 석공(석기 도구 + 저티어 무기[마제석검·활]) — 돌 있으면 충원. masonTarget이 도구+무기 수요 통합.
@@ -21975,7 +22048,7 @@ function pickDeficitJob_rational(v, world) {
   //   warriorTarget 의 평시 상비 3%(재민 확정: "전사를 인구 비례 최소한으로 양성 + 무기도 평시 구비")는
   //   이미 있다 — legacy 는 보는데 rational 만 안 보던 배선 구멍. 게이트는 legacy 안전망과 동형:
   //   무장 가능(무기 재고)·식량 안보(40일)·자리 있음.
-  if ((counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40
+  if (!T1820_WARRIOR_MIN && (counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40   // ★[T1820] 켬 = 위로 옮긴 줄이 읽는다(두 번 안 읽음)
       && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';
   if ((counts.tailor || 0) < tailorTarget(v)) return 'tailor';   // ★의복(2026-07-12): 재봉사 — 스톡-플로우 노동목표(장인 패턴). 옷감 게이트는 tailorTarget 내(옷감 보온-eq<1 → 0 — 요리사 결함[픽커 후보 부재] 재발 방지로 여기 명시 등록)
   // ★주거 압박: 집이 거의 가득(인구 성장 막힘) + 집 지을 목재 부족 → 나무꾼. 집 지어야 인구가 늚 → 고리를 닫는 안전망.
@@ -21994,7 +22067,7 @@ function pickDeficitJob_rational(v, world) {
   if ((v.land.stone || 0) > (STONE_NET_ON ? 0.2499 : 0.25) && (v.storage.stone || 0) < N * 1.5 && hasSlot(v, 'forager', cap, counts)) return 'forager';
   // ★호위 안전망: 행상이 도적에게 죽은 적 있고(tradersKilled) 전사 부족 + 식량 여유면 전사 양성.
   //   → 전사가 무기·갑옷 수요 → 광석·석재 수요 → 채광. (도적→전사→광업 사슬을 닫음)
-  if (v.tradeStats && (v.tradeStats.tradersKilled || 0) > 3 && (counts.warrior || 0) < warriorTarget(v) && foodEquiv > N * 40 && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';   // ★무기(돌칼/철칼) 있어야 전사 + readiness 목표 이내
+  if (v.tradeStats && (v.tradeStats.tradersKilled || 0) > 3 && (counts.warrior || 0) < warriorTarget(v) && (T1820_WARRIOR_MIN || foodEquiv > N * 40) && (v.storage.weapon || 0) >= (counts.warrior || 0) + 1 && hasSlot(v, 'warrior', cap, counts)) return 'warrior';   // ★무기(돌칼/철칼) 있어야 전사 + readiness 목표 이내
 
   if (_t1545R && _t1545R.length > 0) return _t1545R[0][0];   // ★[T1545 ①] 켬 = 위 값 줄의 맨 위(식량 일 × h · 끔 = 이 줄 무동작)
   const { candidates, period, w } = _ratCandsOf(v, world, counts, forageLandMean, (j) => hasSlot(v, j, cap, counts));
@@ -23079,7 +23152,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1964_DRY_LAND, T1964_DRY_CUT, t1964IsDry, t1964DryLand, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
@@ -23099,14 +23172,14 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   // ★유효 제련 조성(2026-08-02b) — v2 가격 상한·교역 층이 **같은 함수**를 쓰도록 노출(사본 금지).
   //   _trySmelt·smeltTarget 은 하네스(scripts/test-oremix.js)가 실제 제련을 돌려 보려고 노출한다.
   oreMixOf, foldOreMix, _trySmelt, smeltTarget,
-  derivedInputTarget,   // ★[2026-08-02f ①-2] 구리 파생 투입수요 — v2 가 가격 target 에 얹는다(단일 진실)
+  derivedInputTarget, T1708_ORE_DEMAND, t1708OreDemand, t1708SwordGap, bronzeArmoryCap,   // ★[T1708] 원석 · 금속 파생수요(끔 기본) · ★[2026-08-02f ①-2] 구리 파생 투입수요 — v2 가 가격 target 에 얹는다(단일 진실)
   T1449_ARMORY_WORTH, T1449_ARMORY_BUY, T1449_ARMORY_SIZE, t1449SwordWorth, t1449ChampSlots, t1449ArmoryTarget, t1449SmithSlots, _t1449CastWorth, _t1449Hand, _t1449R,   // ★[T1449] 값 주조 · 사 모으는 문 · 병기고 크기(하네스 · 계측 · v2 가 같은 함수를 부른다 · 사본 0)
   T1532_CAST_SOLD, t1532Unsold, t1532SellWait, t1532Pw, t1532Sold, t1532In, t1532Moved, _t1532F, _t1532Take, _t1532Held,   // ★[T1532] 수출 주조는 팔릴 것만(끔 기본 · 읽기 · v2 교역 훅 · 하네스)
   T1333_ALLOY_ORDER, T1333_EXPORT_CAST, COPPER_DERIV_ON, _t1333ExportCast,   // ★[T1333] 합금 발주 · 수출 주조 손잡이(끔 기본) · 구리 파생 손잡이(읽기) · 수출 주조 판정(하네스가 정본을 직접 부른다)
   T1333_WS_INPUT, t1333WsFree,   // ★[T1333 ④] 생산 투입재 인구 몫 상한 밖(실험 · 끔 기본) — v2 상한 줄이 부른다
   T1344_BRONZE_STOCK, _t1344BronzeStock, _t1344Mix, _foodSecF, _meltSearch, _oppPrice,   // ★[T1344] 청동 몫 곳간(끔 기본) · 하네스 · 관찰기가 정본 함수를 직접 부른다(읽기 · ⑥ 은 뺀 배합)
   T1398_BRONZE_BAND, _t1398ExportSmiths,
-  T1407_ORE_WORTH, T1407_FOOD_FIRST, _t1407FoodHand,   // ★[T1407] ㉡ 원석 값 = 쓸 곳 + 팔 곳 · ㉢ 굶는 날 수출 주조 손 값 = 식량 일(끔 기본 둘 — v2 · 하네스 · 관찰기가 읽는다)
+  T1820_WARRIOR_MIN, T1407_ORE_WORTH, T1407_FOOD_FIRST, _t1407FoodHand,   // ★[T1407] ㉡ 원석 값 = 쓸 곳 + 팔 곳 · ㉢ 굶는 날 수출 주조 손 값 = 식량 일(끔 기본 둘 — v2 · 하네스 · 관찰기가 읽는다)
   T1385, T1385_BZ, T1385_FRAC, _weaponThin,   // ★[T1385] 청동 사슬 상한 걷기 팔(끔 기본 — 읽기 · 관찰기 · 하네스)
   // ★[2026-08-03a ⑰] 국고 현금 배선 — 하네스가 **산술을 직접 재게** 노출한다(상수 복제 금지).
   //   `_treasuryTopUp` 은 실제 함수 그대로여야 검사가 그 코드를 밟는다(모형을 검사하면 의미가 없다).
