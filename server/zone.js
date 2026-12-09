@@ -133,8 +133,9 @@ const Spoil = require('./spoil');
 // ★★[T1438 2026-11-22] 구조물 낡음 정본(재료 빠르기 · 부위 · 한 값 · 수리 몫 — `decay.js`) · 손잡이 `T1438_DECAY`(끔 기본 · 끔이면 아래 `_t1438*` 줄이 하나도 안 돈다)
 const Decay = require('./decay');
 const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `Bandits.init()` 복원이 청크 건물 올리기에서 읽는다 · 종전 자리는 아래 T1438 절 · T1498 회부 1)
-// ★[T2002] 지붕 아래를 활성 청크에서 뗀다(마을이 지은 집부터 · 끔 기본) — 머리에 둔다(TDZ · 아래 T2002 절 `_t2002FloorAt` · `_t2002Indoor`)
-const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE === '1';
+// ★[T2002] 지붕 아래를 활성 청크에서 뗀다(마을이 지은 집부터) — 머리에 둔다(TDZ · 아래 T2002 절 `_t2002FloorAt` · `_t2002Indoor`)
+//   ★[T2009 2026-12-09 · PM 결정 · 족보 1406] **켬 기본**(보는 사람 유무로 지붕 답이 바뀌는 것은 버그) · 되돌림 `T2002_ROOF_ANYWHERE=0`(= 종전 함수 그대로)
+const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE !== '0';
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
@@ -12208,7 +12209,7 @@ function _t1867Indoor(p) {
     return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);
   } catch (e) { return false; }
 }
-// ★★[T2002 2026-12-09 · S3 · 손잡이 `T2002_ROOF_ANYWHERE` 끔 기본] 지붕 아래 · 지붕 몫이 "플레이어가 곁에 있나"에 따라 갈리던 것을 마을이 지은 집부터 뗀다.
+// ★★[T2002 2026-12-09 · S3 · 손잡이 `T2002_ROOF_ANYWHERE` — T2009 부터 켬 기본 · 되돌림 `=0`] 지붕 아래 · 지붕 몫이 "플레이어가 곁에 있나"에 따라 갈리던 것을 마을이 지은 집부터 뗀다.
 //   뿌리(이 카드 표 `계측/T2002_2026-12-09/읽는자리_표.md`): 바닥 행 조회. 두 겹으로 활성 청크에 묶여 있다.
 //     ㉠ `findFloorTile` 이 벽 격자 `qtColl`(사람 플레이어 · 관찰자 1,200 px 안 청크만)을 본다 — `isIndoorAt` → `Rooms.underRoofAt` → `villageRoofAt`, 그리고 `_t1438Roof` 의 발자국 찾기.
 //     ㉡ 바닥 행 자체가 청크가 켜질 때만 DB 에서 메모리(`buildings`)로 올라오고(`materializeBuildingsInChunk`) 꺼질 때 내려간다(`deactivateChunk`)
@@ -19188,7 +19189,7 @@ function __testBind() {
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
-function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
+function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
 // ★[T2002] 하네스 묶음(`test-t2002-roof-anywhere`) — 플레이어 0 존 ↔ 곁에 선 존을 같은 제품 길(`updateActiveChunks` · `rebuildSpatialIndex`)로 세운다
 function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,

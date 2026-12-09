@@ -3,7 +3,7 @@
 // @bait 3
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다
-// === scripts/test-t2002-roof-anywhere.js — T2002 마을 집 "지붕 아래"가 플레이어가 곁에 있나와 무관하다(손잡이 `T2002_ROOF_ANYWHERE` · 끔 기본) ===
+// === scripts/test-t2002-roof-anywhere.js — T2002 마을 집 "지붕 아래"가 플레이어가 곁에 있나와 무관하다(손잡이 `T2002_ROOF_ANYWHERE` · ★[T2009] 켬 기본 · 끔 = `=0` 되돌림) ===
 //   뿌리(카드 표 `계측/T2002_2026-12-09/읽는자리_표.md`): 바닥 행 조회가 활성 청크에 두 겹으로 묶임 —
 //     ㉠ `findFloorTile` 이 벽 격자 `qtColl`(활성 청크)만 본다 ㉡ 바닥 행 자체가 청크가 켜질 때만 DB → 메모리로 올라오고 꺼질 때 내려간다(T1867 색인도 곁에서만 행을 찾음).
 //   판(제품 길 그대로): 마을 움집 바닥 행 6×4(`hut` 태그)를 **DB 에만** 쓴다(라이브의 꺼진 청크 꼴) → [먼] 플레이어 0 → [곁] 플레이어가 집 안에 섬(`updateActiveChunks` 가
@@ -18,7 +18,7 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //   ⑤ 끔 — DB 길 부름 0(`_t2002S.ask`) · 켬은 먼 때에 부름 > 0
 //   ⑥ 켬 — 플레이어가 깐 바닥(태그 없음 · 꺼진 청크)은 DB 길이 안 집는다(플레이어 방은 이 카드 밖 · 설계 한 장)
 //   ⑦ 바닥 걸음 곱 — 마을 바닥은 낡지 않아 세 때 다 1(끔 · 켬) — 고침 대상 아님(표 · PM 읽음 ① 의 셋째 자리)
-//   ⑧ 글자 — `isIndoorAt` 몸통 종전 그대로 · 끔 갈래는 종전 함수(`findFloorTile` · `isIndoorAt`)
+//   ⑧ 글자 — `isIndoorAt` 몸통 종전 그대로 · 끔 갈래는 종전 함수(`findFloorTile` · `isIndoorAt`) · [T2009] 미설정 = 켬
 //   미끼 둘(제품 한 곳씩 · 바꾼 자리 1곳):
 //     db   메모리에 없으면 DB 를 안 봄(T1867 색인 그대로)   → ① 빨강
 //     gate 손잡이 문을 뺌(끔에서도 DB 길)                     → 끔 판 ③ · ⑤ 빨강
@@ -68,7 +68,7 @@ if (process.argv.includes('--worker')) {
   H.players.delete('t2002pl'); H.updateActive(); H.rebuildSpatial(); out.gone = read('떠남');
   const z = fs.readFileSync(ZF, 'utf8');
   out.text = { isIndoor: z.split(ISINDOOR).length - 1, off1: z.includes('return (f || !T2002_ROOF_ANYWHERE) ? f : _t2002VilFloor(cx, cy, fl);'),
-    off2: z.includes('let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));'), knob: /const T2002_ROOF_ANYWHERE = process\.env\.T2002_ROOF_ANYWHERE === '1';/.test(z) };
+    off2: z.includes('let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));'), knob: /const T2002_ROOF_ANYWHERE = process\.env\.T2002_ROOF_ANYWHERE !== '0';/.test(z) };
   console.log = _l;
   process.stdout.write('@@T2002@@' + JSON.stringify(out));
   process.exit(0);
@@ -77,7 +77,7 @@ let pass = 0, fail = 0;
 function check(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + ' — ' + (e && e.message)); } }
 function run(flag, bait) {
   const env = Object.assign({}, process.env); delete env.T2002_ROOF_ANYWHERE; delete env.T2002_BAIT;
-  if (flag) env.T2002_ROOF_ANYWHERE = flag; if (bait) env.T2002_BAIT = bait;
+  if (flag != null) env.T2002_ROOF_ANYWHERE = flag; if (bait) env.T2002_BAIT = bait;
   const r = spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 240000 });
   let o = null; try { const s = r.stdout || '', i = s.lastIndexOf('@@T2002@@'); o = i >= 0 ? JSON.parse(s.slice(i + 9)) : null; } catch (e) { o = null; }
   return { o, stderr: r.stderr || '', status: r.status };
@@ -96,19 +96,19 @@ const A = {
   '⑤ 끔 — DB 길 부름 0 · 켬은 먼 때 부름 > 0': (on, off) => { assert.strictEqual(off.gone.ask, 0, `끔 ${off.gone.ask}`); assert(on.far.ask > 0, `켬 ${on.far.ask}`); },
   '⑥ 켬 — 플레이어가 깐 바닥(태그 없음 · 꺼진 청크)은 DB 길이 안 집는다': (on) => { assert(T3(on).every((x) => x.pfloor === false), show(on, 'pfloor')); },
   '⑦ 바닥 걸음 곱 — 마을 바닥은 낡지 않아 세 때 다 1(끔 · 켬 · 고침 대상 아님)': (on, off) => { assert(T3(on).concat(T3(off)).every((x) => x.walk === 1), show(on, 'walk') + ' / ' + show(off, 'walk')); },
-  '⑧ 글자 — isIndoorAt 몸통 종전 그대로 · 끔 갈래는 종전 함수 · 손잡이 끔 기본': (on) => { const t = on.text; assert(t.isIndoor === 1 && t.off1 && t.off2 && t.knob, JSON.stringify(t)); },
+  '⑧ 글자 — isIndoorAt 몸통 종전 그대로 · 끔 갈래는 종전 함수 · [T2009] 미설정 = 켬': (on, off, unset) => { const t = on.text; assert(t.isIndoor === 1 && t.off1 && t.off2 && t.knob, JSON.stringify(t)); assert(unset && unset.on === true, '미설정 손잡이 ' + (unset && unset.on)); },
 };
-const ON = run('1'), OFF = run(null);
+const ON = run('1'), OFF = run('0'), UNSET = run(null);
 check('일꾼 둘 rc 0 · 손잡이 켬 · 끔', () => { assert(ON.o && OFF.o, '일꾼 출력: ' + (ON.stderr + OFF.stderr).slice(-600)); assert.strictEqual(ON.o.on, true); assert.strictEqual(OFF.o.on, false); });
-if (ON.o && OFF.o) for (const k of Object.keys(A)) check(k, () => A[k](ON.o, OFF.o));
+if (ON.o && OFF.o) for (const k of Object.keys(A)) check(k, () => A[k](ON.o, OFF.o, UNSET.o));
 if (ON.o) console.log(`     켬: 불 ${show(ON.o, 'fire')} · 몸 ${show(ON.o, 'body')} · 상자 w ${show(ON.o, 'chestW')}`);
 if (OFF.o) console.log(`     끔: 불 ${show(OFF.o, 'fire')} · 몸 ${show(OFF.o, 'body')} · 상자 w ${show(OFF.o, 'chestW')} · 집 안 ${show(OFF.o, 'in1867')}`);
 function baitRed(bait, key, flag) {
   const B = run(flag === undefined ? '1' : flag, bait); assert(/T2002_BAIT_SITES=1/.test(B.stderr), '미끼 자리 1곳 ' + B.stderr.slice(-300)); assert(B.o, '미끼 일꾼 출력');
-  let red = false; try { const f = A[Object.keys(A).find((k) => k.startsWith(key))]; if (flag === null) f(ON.o, B.o); else f(B.o, OFF.o); } catch (e) { red = true; } assert(red, key + ' 이 초록');
+  let red = false; try { const f = A[Object.keys(A).find((k) => k.startsWith(key))]; if (flag === '0') f(ON.o, B.o); else f(B.o, OFF.o); } catch (e) { red = true; } assert(red, key + ' 이 초록');
 }
 check('미끼 db — 바꾼 자리 1곳(메모리에 없으면 DB 를 안 봄 · T1867 색인 그대로): ① 빨강', () => baitRed('db', '①'));
-check('미끼 gate — 바꾼 자리 1곳(손잡이 문을 뺌 · 끔에서도 DB 길): 끔 판 ③ 빨강', () => baitRed('gate', '③', null));
-check('미끼 gate — 바꾼 자리 1곳(같은 사본): 끔 판 ⑤ 빨강(DB 길 부름 > 0)', () => baitRed('gate', '⑤', null));
+check('미끼 gate — 바꾼 자리 1곳(손잡이 문을 뺌 · 끔에서도 DB 길): 끔 판 ③ 빨강', () => baitRed('gate', '③', '0'));
+check('미끼 gate — 바꾼 자리 1곳(같은 사본): 끔 판 ⑤ 빨강(DB 길 부름 > 0)', () => baitRed('gate', '⑤', '0'));
 console.log(`\n${pass} / ${fail}`);
 process.exit(fail ? 1 : 0);
