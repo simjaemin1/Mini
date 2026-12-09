@@ -20104,7 +20104,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 112.5,
+     "secs": 156.0,
      "green": true,
      "fails": []
     }
@@ -20115,10 +20115,10 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 112.5,
+   "maxSec": 156.0,
    "same5": null,
    "core": false,
-   "why": "서버 112.5초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 156.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
   "test-t721-apply.js": {
