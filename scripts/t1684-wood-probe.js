@@ -69,6 +69,7 @@ function install(v) {
   INST.add(st);
 }
 const r3 = (x) => Math.round(x * 1000) / 1000;
+// ★[T1900 · 읽기만] 마을 줄에 누계 넷: fdd 굶어 죽음 `_fdDeadTot` · ndd 늙어 죽음 `_natDeadTot` · emg 떠남 `_emigTot` · dtt 모든 죽음 `_deadTot`(엔진이 이미 세는 칸)
 // T1684_SW=1 (진단 판만 · 읽기만): sw 그날 전환 판단 _dbgSwitch {day, need, did} · fd 곳간 식량류 합(food+fish+meat+cooked_food) · gs 곳간 돌 · hp 계획 주거 _t958Plan · ho econ housing
 const SW = E.T1684_SW === '1';
 // ★[T1722 · 읽기만] 같은 SW 칸에 더함: pw 그 마을 교역 결정이 그날 적은 값표의 나무 값(`_priceCache.wood` — 교역 고리가 쓴 그 표 · 새로 셈 안 함) · pd 그 표의 날 ·
@@ -88,7 +89,7 @@ function woodRow(st, v) {
   const dbg = v._t400Dbg || {};
   let lb = 0; const pl = st.deps && st.deps.players; if (pl && v.npcPids) for (const pid of v.npcPids) { const p = pl.get(pid); if (p && p.simJob === 'lumberjack') lb++; }
   let tn = 0, td = null; const T = v._t325Trees; if (T && T.list) for (const t of T.list) { tn += t.n | 0; const dd = Math.hypot(t.cx - (v.ccx || 0), t.cy - (v.ccy || 0)); if (td == null || dd < td) td = dd; }
-  return { w: r3(w), i: I, o: O, r: res, st: stx, sl: dbg.stall | 0, tk: r3(+dbg.took || 0), lj: (e.counts && e.counts.lumberjack) | 0, lb, K: v._t341K == null ? null : v._t341K, tn, td: td == null ? null : r3(td), lw: e.land ? r3(+e.land.wood || 0) : null, ls: e.land ? r3(+e.land.size || 0) : null, lb0: e.land ? r3(+e.land.baseSize || 0) : null, lq: (e.land && e.land.marginalQ != null) ? r3(+e.land.marginalQ) : null, ll: e.land && e.land.liveLand ? 1 : 0, wol: r3(+e._woodOutLast || 0), cnt: cntOf(e.counts), ...(SW ? swOf(e) : {}) };
+  return { w: r3(w), i: I, o: O, r: res, st: stx, sl: dbg.stall | 0, tk: r3(+dbg.took || 0), lj: (e.counts && e.counts.lumberjack) | 0, lb, K: v._t341K == null ? null : v._t341K, tn, td: td == null ? null : r3(td), lw: e.land ? r3(+e.land.wood || 0) : null, ls: e.land ? r3(+e.land.size || 0) : null, lb0: e.land ? r3(+e.land.baseSize || 0) : null, lq: (e.land && e.land.marginalQ != null) ? r3(+e.land.marginalQ) : null, ll: e.land && e.land.liveLand ? 1 : 0, wol: r3(+e._woodOutLast || 0), cnt: cntOf(e.counts), fdd: e._fdDeadTot | 0, ndd: e._natDeadTot | 0, emg: e._emigTot | 0, dtt: e._deadTot | 0, ...(SW ? swOf(e) : {}) };
 }
 
 function look(st) {
