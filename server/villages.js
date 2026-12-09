@@ -14498,9 +14498,15 @@ function _warReleaseAdv(f, A, g) {
   A.released = true; state.warLive.setSideCtl(f, A.side, false); _warSnapGate('advance-released', f);
 }
 // [T1183] 원정 시작은 실제 지휘 몸과 병사가 슬롯에 모인 뒤다.
+// ★★[T1987 2026-12-09 · S9 · T1978 덧 · 안 끝나는 교전 W7 임업2→광산5] 손잡이 `T1987_ROUT_HOME`(끔 기본 · 미설정 = 아래 글자 그대로 · 새 수 0).
+//   까닭: 대치 뒤 다시 붙은 돌격(`_warEngage` → `f.adv` 새로 · `formed` 없음)이 "모였나" 문에서 **궤주한 몸**도 제 슬롯을 기다린다.
+//   궤주 몸은 집(`fight.home`)으로 곧게 달아나다 벽에 붙어 슬롯에 영영 못 돌아온다 → 문이 안 열리고 그 줄이 틱마다 `f.gapT = f.t` 로
+//   대치 시계를 되감는다(대치 0) · 대형에 남은 두 몸(ctl)은 싸우는 몸이라 궤주 정산(`fighting === 0`)도 안 열린다 → 날 384 ~ 영영 교전.
+//   켬 = 궤주 몸은 죽은 몸처럼 "모임"에서 뺀다(궤주 · 철수의 뜻은 그대로 — 대형 정본 술어 `routing` 만 읽음). 궤주 몸이 없는 대형은 술어가 같다.
+const T1987_ROUT_HOME = process.env.T1987_ROUT_HOME === '1';
 function _warGroupReady(g) {
   if (!g || !g.units) return false;
-  return g.units.every(u => { if (u.dead || (u.bu && u.bu.hp <= 0)) return true; const t = _t790Place(g, u); return Math.hypot(t[0]-u.x, t[1]-u.y) <= (u.cmd ? state.warLive.MU.FOLLOW_SNAP : state.warLive.MU.FORM_R); });
+  return g.units.every(u => { if (u.dead || (u.bu && u.bu.hp <= 0)) return true; if (T1987_ROUT_HOME && u.bu && u.bu.routing) return true; const t = _t790Place(g, u); return Math.hypot(t[0]-u.x, t[1]-u.y) <= (u.cmd ? state.warLive.MU.FOLLOW_SNAP : state.warLive.MU.FORM_R); });
 }
 function _warAdvanceMarch(body) {
   const f = body.fight, A = f && f.adv; if (!A || A.released) return;

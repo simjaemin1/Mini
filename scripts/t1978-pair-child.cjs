@@ -9,7 +9,7 @@ function load(rel, edit) {   // 제품 글자(또는 옛 코드)를 제자리 �
   if (edit) { const s2 = edit(src); if (s2 === src) throw new Error('bait did not apply: ' + rel); src = s2; }
   const m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(src, file); require.cache[file] = m; return m.exports;
 }
-const B = load('server/bandits.js', BAIT === 'nohit' ? (s) => s.replace("    if (T1978_PAIR_RISK) _t1978Hit(k, day);", '    ') : null);
+const B = load('server/bandits.js', BAIT === 'nohit' ? (s) => s.replace("    if (T1978_PAIR_RISK) _t1978Hit(k, day);", '    ') : BAIT === 'noload' ? (s) => s.replace(/  if \(T1978_PAIR_RISK && Array\.isArray\(T\.t1978\)\)[^\n]*\n/, '') : null);
 const E = load('sim/economy-sim-v2.js', BAIT === 'noread' ? (s) => s.replace('          if (world.banditPairRisk) expectedLossRatio = _t1978Loss(world, a.v, b.v, _t1978B);', '') : null);
 const out = { has: { probe: !!B._t1978Probe, eprobe: !!E._t1978Probe } };
 const V = (name, w) => ({ name, counts: { warrior: w || 0 }, _banditRisk: 0, storage: {} });
@@ -37,4 +37,18 @@ out.after2Leg = snap();
 // 랩 꼴: 훅 없는 세계(단 없음) — env 와 상관없이 같은 값
 out.lab = { AB: +E._t1978Probe.legRisk({}, { v: V('A마을') }, { v: V("B마을") }, 500).expectedLossRatio.toFixed(6) };
 // 끔 바이트 대조용: 갱 줄 결과 그대로(이 판의 모든 값)
+// ★[T1987 덧] 죽었다 뜬 세계 — 하루 저장 줄(T1544 칸)로 저장 → 장부를 비움(= 새 프로세스의 빈 장부) → 그 줄로 되살림 → 짝 위험이 같은가
+{ const cap = [];
+  B._t765Probe.setHost({ world: W, villages: [], players: new Map(), t1544Pack: () => null, t1544Spawn: () => false, t1544VilPids: () => new Set() }, { upsertBanditState: (z, data) => cap.push(data) });
+  const _l = console.log; console.log = () => {};
+  try {
+    B._t765Probe.save(12);
+    const ledger = () => (B.t1978 ? B.t1978().pairs : null);
+    const before = { ledger: ledger(), leg: snap() };
+    if (B._t1978Probe) B._t1978Probe.map().clear();
+    const mid = { ledger: ledger(), leg: snap() };
+    B._t765Probe.restore({ data: cap[0], day: 12 });
+    out.reload = { data: cap[0], before, mid, after: { ledger: ledger(), leg: snap() } };
+  } finally { console.log = _l; }
+}
 process.stdout.write('\nT1978JSON ' + JSON.stringify(out) + '\n');

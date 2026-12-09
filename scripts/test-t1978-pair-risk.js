@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress unit
-// @bait 2
+// @bait 3
 'use strict';
 // T1978 — 마을이 길의 도적 위험을 "그 짝에서 실제로 털린 일"(짝 장부)로 읽는다 · 손잡이 `T1978_PAIR_RISK`(끔 기본 · =1 안 털린 짝 0 · =2 떠나는 마을 위험 기억 바탕).
 //   ⓐ 끔(미설정 · `0` · banana) = 같은 답 · 훅 설치 0 · 소굴 원 읽기 그대로(길목 표 짝 0.6 · 원 가점 0.15)
@@ -11,6 +11,7 @@
 //   ⓕ =2: 안 털린 짝은 떠나는 마을의 `_banditRisk` 를 바탕으로(곁 짝이 오름 · 맞은편 마을 쪽은 그 마을 기억)
 //   ⓖ 랩(훅 없는 세계 · 단 없음) 값 = 켬 · 끔 같음 · 브라우저 엔진 묶음에 설치 줄 없음
 //   미끼 둘(바꾼 자리): 털림 장부 줄을 지운 bandits 사본 → ⓒ 빨강 · econ 의 짝 장부 읽기 줄을 지운 사본 → ⓒ 빨강.
+//   ⓗ [T1987 덧] 짝 장부가 도적 저장 줄(T1544 칸)에 실려 죽었다 뜬 세계에서 같은 짝 위험 · 끔 = 칸 없음 · 미끼: 되살림 줄을 지운 사본 → ⓗ 빨강.
 const assert = require('assert'), cp = require('child_process'), path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
 function check(name, fn) { fn(); console.log('✓ ' + name); }
@@ -43,7 +44,7 @@ check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글�
     let cut = now.replace(/\/\/ ★★\[T1978 [\s\S]*?\nconst T1978_PAIR_RISK[^\n]*\n/, '').replace(/\/\/ ★★\[T1978 [\s\S]*?\n\}\n(?=function _legRiskV2)/, '');
     cut = cut.replace(/function _t1978Hit[\s\S]*?\n\}\nfunction _t1978Decay[\s\S]*?\n\}\n/, '');
     cut = cut.replace(/  if \(T1978_PAIR_RISK\) world\.banditPairRisk = [\s\S]*?\n  \};\n/, '');
-    cut = cut.replace(' S.t1978 = new Map();', '').replace(/module\.exports = \{ t1978: [^\n]*?pairs: \(\) => S\.pairs \}, /, 'module.exports = { ');
+    cut = cut.replace(' if (T1978_PAIR_RISK) S.t1978 = new Map();', '').replace(/module\.exports = \{ t1978: [^\n]*?pairs: \(\) => S\.pairs \}, /, 'module.exports = { ');
     const old = cp.execFileSync('git', ['show', `${REF}:${rel}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e9 });
     assert.strictEqual(strip(cut), strip(old), rel);
   }
@@ -73,4 +74,15 @@ check('ⓖ 랩 값 무변 · 엔진 묶음에 설치 줄 없음', () => {
 });
 check('미끼 · 바꾼 자리: 털림 장부 줄을 지운 bandits 사본 = ⓒ 빨강', () => assert.throws(() => onlyRaided(run('1', 'nohit')), assert.AssertionError));
 check('미끼 · 바꾼 자리: econ 짝 장부 읽기 줄을 지운 사본 = ⓒ 빨강', () => assert.throws(() => onlyRaided(run('1', 'noread')), assert.AssertionError));
+// ★[T1987 덧] 짝 장부를 도적 저장 줄(T1544 칸)에 — 죽었다 뜬 세계(저장 줄 → 빈 장부 → 되살림)에서 짝 위험이 같다 · 끔은 칸 없음
+function reloadSame(r) {
+  assert(r.reload.mid.leg.AB < r.reload.before.leg.AB, 'reload: emptied ledger drops the raided pair (the probe sees the ledger)');
+  assert.deepStrictEqual(r.reload.after.ledger, r.reload.before.ledger, 'reload: ledger');
+  assert.deepStrictEqual(r.reload.after.leg, r.reload.before.leg, 'reload: pair risk');
+}
+check('ⓗ [T1987 덧] =1 · =2 죽었다 뜬 세계 = 같은 짝 장부 · 같은 짝 위험(T1544 저장 줄 `t1544.t1978`) · 끔 = 저장 줄에 칸 없음', () => {
+  for (const r of [on1, on2]) { reloadSame(r); assert(JSON.parse(r.reload.data).t1544.t1978.length === 1); }
+  assert(!/t1978/.test(off.reload.data), 'off: no slot'); assert.deepStrictEqual(off.reload.after, off.reload.before);
+});
+check('미끼 · 바꾼 자리: 저장 줄의 짝 장부 되살림 줄을 지운 bandits 사본 = ⓗ 빨강', () => assert.throws(() => reloadSame(run('1', 'noload')), (e) => e instanceof assert.AssertionError && /reload: ledger/.test(e.message)));
 console.log('T1978 pair risk: all green');
