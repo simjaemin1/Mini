@@ -65,7 +65,12 @@ console.log('\n=== 적설 정본 하네스 (T487) ===\n');
     '①b 쌓임은 `precipAt` + **밤** 기온, 녹음은 **낮** 기온을 읽는다');
   ok(!/process\.env/.test(body), '①c 이 파일에 손잡이 0 — 켜고 끄는 것은 `zone.js` `T487_SNOW` 하나(카드 "손잡이 하나")');
   // 새 수 0 — 코드의 수 리터럴을 전부 모은다. 0·1 은 문턱(0℃)·눈금(상한 1)·단위 계수, 4 는 **표시 자릿수**(`precip` 과 같은 toFixed(4)).
-  const lits = [...new Set((body.match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w$])/g) || []).map(Number))].sort((a, b) => a - b);
+  // ★[T1648 ②] 물 mm 판(`makeMm` · 켬만)은 카드가 "새 수 0 은 깨진다 · 들이는 수는 다 고증 값"이라 정했다 ⇒ 옛 판(`make`)만 새 수 0 · 새 판은 출처 표의 수 그대로인가를 ①e 가 잰다.
+  const cut = body.indexOf('const PRECIP_MM'), bodyOld = cut > 0 ? body.slice(0, cut) : body, bodyMm = cut > 0 ? body.slice(cut) : '';
+  const litsOf = (b) => [...new Set((b.match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w$])/g) || []).map(Number))].sort((a, b) => a - b);
+  const mmLits = litsOf(bodyMm), MM_OK = new Set([0, 0.5, 1, 1.24, 1.54, 2, 2.74, 4, 5, 10, 12, 20, 24.9, 30, 31.4, 37.6, 48, 50, 50.9, 51.8, 63.6, 85.3, 95, 97.5, 100, 126, 146, 157.1, 284.8, 295.7, 1000, 65536, 4294967296]);   // ★[T1673] + 95 · 126 = 약초 · 덤불 제 그림의 키 cm(`scripts/t1673-plant-h.js` 가 그림에서 다시 잰다)
+  ok(bodyMm.length > 0 && mmLits.every((v) => MM_OK.has(v)), '①e ★[T1648 ②] 물 mm 판의 수는 출처 표의 것뿐(부여 R 열둘 · Jennings −1.54/1.24 · DDF 2.74 · ρ 100 · 면 h · 조각 48 · u 16비트)', `[${mmLits.join(', ')}]`);
+  const lits = [...new Set((bodyOld.match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w$])/g) || []).map(Number))].sort((a, b) => a - b);
   ok(lits.every((v) => v === 0 || v === 1 || v === 4), '①d ★새 수 0 — 코드의 수는 0·1(문턱·눈금·단위)과 4(표시 자릿수)뿐이다', `[${lits.join(', ')}]`);
   // ★자명 통과 금지 — 같은 자로 "수 하나 넣은 판"을 재면 잡는다
   const bait = body.replace('Math.max(0, tD - T0)', 'Math.max(0, tD - T0) * 0.35');
@@ -167,19 +172,19 @@ const CURVE = [];
   ok(/const T487_SNOW = process\.env\.T487_SNOW === '1';/.test(zsrc), "⑤ 손잡이 `T487_SNOW` — 기본 **끔**(`=== '1'` 일 때만 켬)");
   const wn = fnOf('weatherNow');
   ok(wn.length > 0 && /hintOf\(/.test(wn), '⑤b 전제: `weatherNow` 본문을 통째로 집었다', `${wn.split('\n').length}줄`);
-  const snowLines = wn.split('\n').filter((l) => /\bsnow\b|_snowNow/.test(l));
-  ok(snowLines.length === 1 && /if \(T487_SNOW && v\) v\.snow = /.test(snowLines[0]),
+  const snowLines = wn.split('\n').filter((l) => /\bsnow\b|_snowNow|_snowWire/.test(l));
+  ok(snowLines.length === 1 && /if \(T487_SNOW && v\) (v\.snow = |Object\.assign\(v, _snowWire\()/.test(snowLines[0]),
     '⑤c ★스냅의 `snow` 칸은 **한 줄**이고 그 줄은 손잡이 안이다 ⇒ 끔이면 스냅 객체가 종전과 같다', snowLines.map((l) => l.trim()).join(' | '));
   const wf = fnOf('weatherFor');
   ok(wf.length > 0 && !/snow/.test(wf), '⑤d `weatherFor`(초당 gauges)는 **안 고쳤다** — `weatherNow` 를 펼쳐 싣는 자리라 칸이 저절로 따라간다');
   // 결산 한 줄 · 테스트 문 — 둘 다 손잡이/E2E 안
-  const settle = zsrc.split('\n').filter((l) => /require\('\.\/snow'\)\.at\(/.test(l));
+  const settle = zsrc.split('\n').filter((l) => /(require\('\.\/snow'\)|_snowMod\(\))\.at\(/.test(l));   // ★[T1648 ②] 켬 = 물 mm 판(`_snowMod`)
   ok(settle.length === 1 && /if \(T487_SNOW\)/.test(settle[0]), '⑤e 게임일 결산 한 줄도 손잡이 안이다(끔 = 부르지도 않는다)', settle.map((l) => l.trim()).join(' | '));
   ok(/else if \(E2E_GIVE && msg\.type === '__e2e_snow'\)/.test(zsrc), '⑤f 적설을 세우는 문은 **테스트 전용**(`E2E_GIVE`)이다 — 기본 부팅엔 그 분기가 없다');
   // ★자명 통과 금지 — 같은 자로 "손잡이 없이 싣는 판"을 재면 잡는다
-  const baitWn = wn.replace('if (T487_SNOW && v) v.snow = ', 'if (v) v.snow = ');
-  const baitLines = baitWn.split('\n').filter((l) => /\bsnow\b|_snowNow/.test(l));
-  ok(!(baitLines.length === 1 && /if \(T487_SNOW && v\) v\.snow = /.test(baitLines[0])), '⑤g 자명 통과 금지 — 손잡이를 벗기면 ⑤c 가 **빨개진다**');
+  const baitWn = wn.replace('if (T487_SNOW && v) v.snow = ', 'if (v) v.snow = ').replace('if (T487_SNOW && v) Object.assign(v, _snowWire(', 'if (v) Object.assign(v, _snowWire(');
+  const baitLines = baitWn.split('\n').filter((l) => /\bsnow\b|_snowNow|_snowWire/.test(l));
+  ok(!(baitLines.length === 1 && /if \(T487_SNOW && v\) (v\.snow = |Object\.assign\(v, _snowWire\()/.test(baitLines[0])), '⑤g 자명 통과 금지 — 손잡이를 벗기면 ⑤c 가 **빨개진다**');
   // `weather.js` 무접촉(T484 자리) — 이 카드가 날씨 정본에 `snow` 를 안 심었다
   const wsrc = codeOnly(fs.readFileSync(R('server/weather.js'), 'utf8'));
   ok(!/\bsnow\b/i.test(wsrc), '⑤h `weather.js` 에 적설 0 — 기온·강수는 **읽기만** 한다(T484 · 세션7 자리)');
@@ -226,10 +231,12 @@ const CURVE = [];
   ok(/myWeather\.snow > 0/.test(sn) && !/myCalendar|season|day/.test(sn), '⑦ 지면: 적설은 서버 값 하나를 **읽기만** 한다(날짜→눈 매핑 사본 0)', sn.replace(/\s+/g, ' ').slice(0, 90));
   ok(/road > 0/.test(sa), '⑦b 지면 제외 규칙 — 길(`road > 0`)은 안 칠한다', sa.replace(/\s+/g, ' ').slice(0, 90));
   const bake = fnBody(C, '_bakeGroundTile');
-  const calls = bake.split('\n').filter((l) => /_gtSnowAlpha\(/.test(l));
+  const calls = bake.split('\n').filter((l) => /_gtSnowPaint\(/.test(l));
+  // ★[T1648 ③] 땅 칸 눈은 `_gtSnowPaint` 한 함수 — 끔 · 깊이 없음이면 그 안에서 종전 줄(`_gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(st, wx, wy), gm)`) 그대로다.
+  const gsp = fnBody(T, '_gtSnowPaint');
   // ★[T1630] 글자만 바뀐 단언 — 땅도 다른 층과 **같은 함수**(`_snowCover(자리)`)를 읽게 칸 가운데 세계 px(`cxw · cyw`)를 넘긴다
   //   (다음 자리: 불 곁 "덜 쌓임" · 존 이음매 보간이 자리를 읽는다). 뜻(두 자리 · `ICE_COLOR` · 값 = 적설)은 그대로 — 느슨하게 안 했다.
-  ok(calls.length === 2 && calls.every((l) => /_gtDiamond\(g, sx, sy, ICE_COLOR, _gtSnowAlpha\(_st, cxw, cyw\), gm\)/.test(l)),
+  ok(calls.length === 2 && calls.every((l) => /_gtSnowPaint\(g, sx, sy, _st, cxw, cyw, gm, X0, Y0\)/.test(l)) && /_gtDiamond\(g, sx, sy, ICE_COLOR, _gtSnowAlpha\(st, wx, wy\), gm\)/.test(gsp),
     '⑦c 지면 굽기에서 적설은 **두 자리**(산터·땅)뿐이고 색은 세계 리터럴 `ICE_COLOR`(판 토큰 0 · T66)', `${calls.length}자리`);
   // 물·바위 갈래에는 없다 — `if (isWater) {…} else if (isRock) {…} else {…}` 의 앞 둘을 잘라 본다
   const wAt = bake.indexOf('if (isWater) {'), rAt = bake.indexOf('} else if (isRock) {'), eAt = bake.indexOf('} else {', rAt);

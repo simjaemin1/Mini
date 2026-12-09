@@ -1,0 +1,5 @@
+# 옛 코드 빨강 — 하네스 = f98eea717 · 제품(server sim public lab) = 454ced879 · 시한 1800초
+빨강(크래시) △ | test-snow-foot.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '/tmp/ocr.cVMMpL/w/server/snow-foot.js'
+빨강(크래시) △ | e2e-snow-foot.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '/tmp/ocr.cVMMpL/w/server/snow-foot.js'
+# 합: 빨강 0 · 크래시 2 · 초록 0 · 모름 0 · 제품 무관 0
+rc=0

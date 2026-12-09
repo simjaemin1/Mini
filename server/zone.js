@@ -9547,7 +9547,7 @@ async function _acceptConnection(ws, req, C) {
     // ★[정비 배치] 클라 손잡이 — 서버 env 가 정본이다(클라 상수 금지 · `carryCfg` 와 같은 규약).
     uiCfg: {
       ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
-      ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX } } : null),   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
+      ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX }, snowSurf: { h: require('./snow').SURF_H, ref: require('./snow').SURF_REF, foot: require('./snow-foot').FOOT } } : null),   // ★[T1648 ②] 면마다 거칠기 높이 h cm(덮인 몫 tanh(4d/h) — 클라 박은 수 0)   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
@@ -9967,7 +9967,16 @@ function handlePlayerInput(player, raw) {
   else if (E2E_GIVE && msg.type === '__e2e_snow') {
     // ★[T487] 테스트 전용 — 적설을 세운다(0..1 · null = 세계 값으로 되돌림). 손잡이 끔이면 스냅에 칸이 없으니 **아무 일도 없다**.
     //   사계 스크린샷 "겨울(적설 1)"·픽셀 하네스 눈 0/1 이 이 문을 쓴다(세계 값은 `snow.js` 곡선 표가 잰다).
+    const _t1686Only = Array.isArray(msg.foot) && !('snow' in msg) && !('snowCm' in msg) && !('snowMm' in msg);   // ★[T1686] 발길만 세우는 줄은 적설을 안 건드린다
+    if (!_t1686Only) {
     _e2eSnow = (msg.snow === null || msg.snow === undefined) ? null : Math.max(0, Math.min(1, +msg.snow || 0));
+    if (T487_SNOW) _e2eSnowCm = (msg.snowCm === null || msg.snowCm === undefined) ? null : Math.max(0, +msg.snowCm || 0);   // ★[T1648 ②] 깊이로 세움(켬만)
+    if (T487_SNOW && msg.snowMm !== null && msg.snowMm !== undefined) _e2eSnowCm = Math.max(0, +msg.snowMm || 0) * (1000 / require('./snow').MM.RHO) / 10;   // ★[T1648 ⑤] 물 mm 로 세움(켬만 — 하네스 "mm ↔ cm 같은 그림")
+    }
+    if (_sf && Array.isArray(msg.foot)) {   // ★[T1686] 테스트 전용 · 켬만 — 칸 발길을 세운다 [[lx, ly, n], …](n 0 = 지움) · 다음 게이지에 상자를 다시 싣는다
+      for (const f of msg.foot) { const k = (f[1] | 0) * Math.ceil(ZONE.zoneWidth / 32) + (f[0] | 0); if (+f[2] > 0) _sf._S.m.set(k, +f[2]); else _sf._S.m.delete(k); }
+      for (const q of players.values()) q._sfAt = 0, q._sfC = null;
+    }
     _wxHint = { at: 0, v: null };   // 힌트 캐시를 즉시 무효화(`__e2e_clock` 과 같은 문법)
     send(player.ws, { type: 'notice', text: `🧪 적설 세움 — ${JSON.stringify(_e2eSnow)} · ${JSON.stringify(weatherNow())}` });
   }
@@ -11923,19 +11932,65 @@ let _wxHint = { at: 0, v: null };
 //   ⚠`weather.js`(T484 · 세션7) 무접촉 — 기온·강수는 **읽기만** 한다.
 const T487_SNOW = process.env.T487_SNOW === '1';
 let _e2eSnow = null;   // ★테스트 전용(`__e2e_snow` · E2E_GIVE) — 적설을 세운다. null = 세계 값 그대로
+let _e2eSnowCm = null; // ★[T1648 ②] 테스트 전용 · 켬만 — 깊이 cm 로 세운다(`__e2e_snow` 의 `snowCm`). null = 세움 없음
+// ★★[T1648 ② 2026-12-05] 켬(`T487_SNOW`)이면 **물 mm 판**(`snow.js makeMm` — 쌓임 · 녹음 mm · 깊이 cm · 덮인 몫 tanh(4d/h))을 읽는다.
+//   끔이면 종전 판(`snow.js` 기본 — 0..1 눈금) 그대로다: T500 서리만 켠 판의 "snow = 0" 도 종전 값이다(끔 = 종전 바이트).
+function _snowMod() { const S = require('./snow'); return T487_SNOW ? S.mm : S; }
+/** 그 판의 날것 값(끔 0..1 · 켬 물 mm) — 서리의 "snow = 0" 과 결산만 읽는다(0 인가 · 바뀌었나). */
 function _snowNow(day) {
   if (_e2eSnow !== null) return _e2eSnow;
-  try { return require('./snow').snowAt(day); } catch (e) { return 0; }
+  if (_e2eSnowCm !== null) return _e2eSnowCm;
+  try { return _snowMod().snowAt(day); } catch (e) { return 0; }
+}
+/** ★[T1648 ②] 켬만 — 스냅에 싣는 두 칸: `snow` = 기준 면(짧은 풀 h 10 cm)의 덮인 몫 0..1 · `snowCm` = 눈 깊이 cm. */
+function _snowWire(day) {
+  const S = require('./snow'), h = S.SURF_H[S.SURF_REF];
+  let cm;
+  if (_e2eSnowCm !== null) cm = _e2eSnowCm;
+  else if (_e2eSnow !== null) cm = S.depthOfCover(_e2eSnow, h);
+  else { try { cm = S.mm.depthCmAt(day); } catch (e) { cm = 0; } }
+  const snow = _e2eSnow !== null ? _e2eSnow : +S.coverOf(cm, h).toFixed(4);
+  return { snow, snowCm: +(+cm || 0).toFixed(4) };
+}
+// ★★[T1686 2026-12-06 · PM 결정 ①] **눈 온 뒤 발길 — 서버가 칸마다 센다**(`server/snow-foot.js` 머리 표 · 켬만 · 끔 = 모듈을 안 싣는다 ⇒ 종전 바이트).
+//   셈 = 발길 도장 `Roads.stampEntityPx` 머리의 걸이(`setStepHook` — 플레이어 · 마을 몸 · 사냥꾼 · 캐러밴 · 행군 같이) · 저장 = world_meta 한 행(하루 · 30초 · 종료).
+//   싣기 = `gauges` 에 `snowFoot`(화면 상자 한 칸 한 바이트) — 10초에 한 번 또는 6칸 넘게 옮겼을 때 · 땅에 눈이 없거나 상자 발길이 다 0 이면 안 싣는다(+0 B ·
+//   전에 실었던 소켓엔 한 번 `null` 로 거둔다). 스냅 사이는 클라가 화면 안 몸의 걸음을 같은 식으로 더해 잇는다(다음 스냅 값으로 맞춘다).
+const SnowFoot = T487_SNOW ? require('./snow-foot') : null;
+let _sf = null;
+function _t1686Init() {
+  if (!SnowFoot || _sf) return;
+  _sf = SnowFoot.make({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Math.ceil(ZONE.zoneHeight / 32), mod: require('./snow').mm,
+    day: () => gameDayNow(), cmNow: () => _snowWire(gameDayNow()).snowCm, db });
+  const n = _sf.load();
+  let _sfErr = 0;
+  Roads.setStepHook((ent, x, y) => { try { _sf.stepEntityPx(ent, x, y); } catch (e) { if (_sfErr++ < 3) console.error(`[${ZONE_ID}] ❄️ [T1686] 발길 셈 실패:`, e && e.stack); } });   // 눈 발길이 틱을 못 깨게
+  console.log(`[${ZONE_ID}] ❄️ [T1686] 눈 발길 장부 — 다시 실은 칸 ${n} · ρ₀ ${SnowFoot.FOOT.RHO0} · ρ_c ${SnowFoot.FOOT.RHO_C} · a ${SnowFoot.FOOT.A} · 상자 ${SnowFoot.BOX_N}칸`);
+  const t = setInterval(() => { try { _sf.save(); } catch (e) {} }, 30000); if (t.unref) t.unref();
+}
+if (SnowFoot) setImmediate(_t1686Init);
+function _t1686Foot(p, now) {
+  if (!_sf) return null;
+  try { return _t1686FootBody(p, now); } catch (e) { if (!_t1686Foot.err) { _t1686Foot.err = 1; console.error(`[${ZONE_ID}] ❄️ [T1686] 발길 상자 실패:`, e && e.stack); } return null; }
+}
+function _t1686FootBody(p, now) {
+  const cx = (p.x / 32) | 0, cy = (p.y / 32) | 0;
+  const moved = !p._sfC || Math.max(Math.abs(cx - p._sfC[0]), Math.abs(cy - p._sfC[1])) >= 6;
+  if (!moved && now - (p._sfAt || 0) < 10000) return null;
+  p._sfAt = now;
+  const b = _sf.box(cx, cy);
+  if (!b) { if (p._sfOn) { p._sfOn = false; p._sfC = null; return { snowFoot: null }; } return null; }
+  p._sfC = [cx, cy]; p._sfOn = true;
+  return { snowFoot: b };
 }
 // ★★[T1630 ④ 2026-12-05] 이음매 섞기 — 이웃 존 클라(관측 소켓)는 이 존 적설을 welcome `weather.snow` 로만 받았다(날이 바뀌면 낡는다).
 //   켬이면 값이 바뀔 때 관측자에게만 한 줄(`{ type: 'snow', snow }`) — 플레이어는 종전 `gauges` 로 받는다 · 끔 = 이 함수를 안 부른다(종전 바이트).
 let _t1630ObsV = null;
 function _t1630ObsSnow() {
   if (!observers.size) { _t1630ObsV = null; return; }
-  const v = _snowNow(gameDayNow());
-  if (v === _t1630ObsV) return;
-  _t1630ObsV = v;
-  const str = JSON.stringify({ type: 'snow', snow: v });
+  const str = JSON.stringify(Object.assign({ type: 'snow' }, _snowWire(gameDayNow())));   // ★[T1648 ②] 덮인 몫 + 깊이 cm
+  if (str === _t1630ObsV) return;
+  _t1630ObsV = str;
   for (const ws of observers.keys()) rawSend(ws, str);
 }
 // ★★[T500 2026-09-28] **겨울 이펙트 셋 — 눈보라 · 입김 · 서리**(재민 눈 · T487 회부).
@@ -11977,7 +12032,7 @@ function weatherNow() {
   if (_wxHint.v && now - _wxHint.at < 1000) return _wxHint.v;
   let v = null;
   try { const _dt = gameDayT(now); v = require('./weather').hintOf(gameDayNow(), bodyNight(now), 0, _dt.t, _dt.ph); } catch (e) { v = null; }   // ★[T484 ①] 그 시각의 ℃
-  if (T487_SNOW && v) v.snow = _snowNow(gameDayNow());   // ★[T487] 칸 하나(켬만)
+  if (T487_SNOW && v) Object.assign(v, _snowWire(gameDayNow()));   // ★[T487] 칸(켬만) · ★[T1648 ②] snow = 기준 면 덮인 몫 · snowCm = 깊이 cm
   if (T500_WINTER_FX && v) v.frost = _frostNow(now);     // ★[T500] 칸 하나(켬만)
   _wxHint = { at: now, v };
   return v;
@@ -12706,7 +12761,19 @@ setInterval(() => {
 //   (econ 날이 벽시계 날보다 늦은 순간 · 길 감쇠 날이 하루 늦어 같은 칸이 6.97 : 7 → 등급 0 : 1 → 몸 빠르기 1 : 1.1 · 다시 뜬 6분 뒤 첫 몸 갈림). 끔 = 종전.
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', () => (shuttingDown && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
 //   같은 꼴 — 광맥 리젠 시각 오프셋(`_t1001OreOff` — 첫 부름에 벽시계 − econ 날 × 하루로 굳는다)
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382OreOff', () => (shuttingDown && Number.isFinite(_t1001OreOff) ? { o: _t1001OreOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001OreOff = v.o; });
+//   ★[T1962 · S5 T1951 회부 1] 원자 저장(하루 한가운데 체크포인트 — `checkpoint` 인자)에도 싣는다 — 종료 저장에만 실어, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 다시 뜬 순간에 오프셋을 새로 굳혀
+//     그날 광맥 리젠 시각이 어긋났다(셀 재고 → 타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382OreOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001OreOff) ? { o: _t1001OreOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001OreOff = v.o; });
+//   ★[T1962 · S5 T1951 회부 1] 광맥 장부(`minedCells`)도 원자 저장에 싣는다 — 장부 DB 줄은 주기 쓰기(T735 `_vein.flush('period')` · `SAVE_INTERVAL_MS`)로 원자 저장 밖에서 나가,
+//     날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판이 저장 순간보다 **뒤의** 셀 재고(그 사이 몸 광부가 판 몫)를 읽었다(광산2 셀 2010,220 첫 타 재고 842.53 ↔ 839.96 →
+//     타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 켬 = 원자 저장 순간의 장부를 메타 칸으로 싣고, 다시 뜨면 DB 에서 읽은 장부를 그것으로 갈아 끼운 뒤
+//     갈린 셀을 더럽혀(다음 주기 쓰기에 DB 도 맞춘다) 렌더 거울도 다시 적는다. 종료 저장은 칸 없음(종료 flush 가 DB 를 맞춘다 = 종전). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1962Vein', (checkpoint) => (checkpoint && !shuttingDown ? [...minedCells].map(([k, r]) => [k, r.s, r.t, r.w || 0, r.kg || 0]) : null), (v) => {
+  if (!Array.isArray(v)) return;
+  const keys = new Set(minedCells.keys()); minedCells.clear();
+  for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1]) && Number.isFinite(e[2])) { minedCells.set(e[0], { s: e[1], t: e[2], w: +e[3] || 0, kg: +e[4] || 0 }); keys.add(e[0]); }
+  for (const k of keys) { if (_vein) _vein.mark(k); try { const p = k.split('_'), r = minedCells.get(k); if (p.length === 2) Soil.mirrorOre(+p[0], +p[1], r ? r.s : Specialty.ORE_K, Specialty.ORE_K); } catch (e) { } }
+});
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Ord', () => (shuttingDown ? [...players.keys()] : null), (v) => { if (Array.isArray(v)) _t1382OrdPend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Gate', () => (shuttingDown ? _t1382GateTake() : null), (v) => { if (v && v.z) _t1382GatePend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Bld', () => (shuttingDown ? _t1382BldTake() : null), (v) => { if (v && Array.isArray(v.L)) _t1382BldPend = v; });
@@ -21398,7 +21465,7 @@ setInterval(() => {
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
   //   값은 절대 게임일의 순수 함수라 이 줄이 없어도 답은 같다 — 이 줄은 **하루 한 번**을 제 자리에 세울 뿐이다.
-  if (T487_SNOW) { try { require('./snow').at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); }   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
+  if (T487_SNOW) { try { _snowMod().at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); if (_sf) { try { _sf.dayTick(); _sf.save(); } catch (e) {} } }   // ★[T1686] 발길 장부 하루(새 눈이면 다짐이 풀린다)   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
 
   // === 14.49-e3-perf5: idle zone skip ===
   // 사람 player(isNpc=false) + observer 모두 0명이면 tick 풀 처리 skip.
@@ -22185,6 +22252,7 @@ setInterval(() => {
         //   틱(30Hz)에 얹으면 초당 30번 보낼 이유가 없는 것을 30번 보낸다.
         //   ⚠키는 **따라갈 때만** 실린다 — 끈 그 순간에 한 번 `null` 을 실어 화살을 거둔다.
         ...(_followPayload(p) || {}),
+        ...(_sf ? (_t1686Foot(p, now) || {}) : {}),   // ★[T1686] 눈 발길 상자(켬만 · 실을 것이 없으면 칸 0)
       });
     }
   }
@@ -23067,6 +23135,7 @@ function gracefulShutdown(signal) {
   _shutdownFlush();
 }
 function _shutdownFlush() {
+  if (_sf) { try { _sf.save(); } catch (e) {} }   // ★[T1686] 눈 발길 장부(켬만)
   if (Deeds.ON || T1438_DECAY) _t1402Save(Date.now());   // ★[T1438] 같은 시계 · ★[T1402] 곱게 내린 판 — 꺼진 시간의 시작을 정확히
   if (_vein) { try { const n = _vein.flush('shutdown'); console.log(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 — ${n} 셀 · ${_veinDigest()}`); } catch (e) { console.error(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 실패:`, e.message); } }
   try {
