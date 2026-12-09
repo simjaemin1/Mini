@@ -31,7 +31,7 @@ const a = Z.indexOf('  const needPath = !npc.path'), b = Z.indexOf('  const arri
 const seg = Z.slice(a, b) + '  const arrived = followNpcPath(npc, speedMult);\n  return arrived;\n';
 ok(/\|\| \(T1294_ARRIVED_PATH && needPath && _t1294Arrived\(npc, targetKey\)\);/.test(seg) && /  if \(needPath && !_skip\) \{\n    const p = computeNpcPath\(npc, now\);/.test(seg) && /npc\._pathAt = now;/.test(seg), '길 토막 글자를 떴다(`_skip` 끝 손잡이 항 · 묻는 문 글자 그대로(계측기 닻) · 종전 쓰기 넷)');
 const mk = (src, knob, arrSrc) => {
-  const ctx = { Math, Object, SimVillages: {}, T370_PATH_REUSE: false, T1294_ARRIVED_PATH: knob, T791_PATH_MIR: true, T1145_XY_COLS: false, T1554_W: false, T738_SOA_XY: false, MOVE_SPEED: 64, NPC_WALK_MULT: 1, GEN: 0, _t1294Stat: { strict: 0, knob: 0 } };
+  const ctx = { Math, Object, SimVillages: {}, T370_PATH_REUSE: false, T1294_ARRIVED_PATH: knob, T791_PATH_MIR: true, T1554_W: false, T738_SOA_XY: false, MOVE_SPEED: 64, NPC_WALK_MULT: 1, GEN: 0, _t1294Stat: { strict: 0, knob: 0 } };
   vm.createContext(ctx);
   vm.runInContext(fLt.replace(/^function /, 'function ') + fStale + fMir + fFol + fCmp + (arrSrc || fArr) + 'function _t1294Gen() { return GEN; }\n' +
     'function step(npc, now, targetKey, speedMult) {\n' + src + '}\n', ctx);
@@ -143,7 +143,7 @@ console.log('\n⑥ 몸 모양 하나로');
   v8.setFlagsFromString('--allow-natives-syntax');
   const same = new Function('a', 'b', 'return %HaveSameMap(a, b)');
   const sh = fn('function _t671Shape(p) {');
-  const ctx = { _t316Econ: false, T1140_STUCK_INLINE: false, T1140_HOT_ORDER: false, T1144_LIFE_EVENT: true, T1241_DES: false, T1393_HUNT_CHASE: false, T1422_SIDE: false, T1451_SITES_Z: false, T1502_ACT_FIX_Z: false, require };   // ★[T1502] `_t671Shape` 손잡이 한 줄(끔 = 칸 안 섬)   // ★[T1422] `_t671Shape` 손잡이 한 줄(끔 = 칸 안 섬)   // ★[land1087 · PM] T1393 이 `_t671Shape` 에 손잡이 한 줄을 더했다(끔 = 칸 안 섬 — 몸 모양 무변)
+  const ctx = { _t316Econ: false, T1144_LIFE_EVENT: true, T1241_DES: false, T1393_HUNT_CHASE: false, T1422_SIDE: false, T1451_SITES_Z: false, T1502_ACT_FIX_Z: false, require };   // ★[T1502] `_t671Shape` 손잡이 한 줄(끔 = 칸 안 섬)   // ★[T1422] `_t671Shape` 손잡이 한 줄(끔 = 칸 안 섬)   // ★[land1087 · PM] T1393 이 `_t671Shape` 에 손잡이 한 줄을 더했다(끔 = 칸 안 섬 — 몸 모양 무변)
   vm.createContext(ctx); vm.runInContext(sh + 'this.f = _t671Shape;', ctx);
   const mkB = () => { const p = { pid: 'x', x: 1, y: 2 }; ctx.f(p); return p; };
   const A = mkB(), F = mkB(), C = mkB(), D = mkB(), K = mkB();

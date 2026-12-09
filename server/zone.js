@@ -73,15 +73,8 @@ const _ZONE_SH = _SEED.pidHash(process.env.ZONE_ID || 'hanbando');   // 존 신�
 // ★[2026-08-03e 배치 12 · 테스트 전용 손잡이] 기본 OFF. `E2E_GIVE=1` 일 때만 `__e2e_give` 분기가 산다(입력 핸들러 참조).
 const E2E_GIVE = (process.env.E2E_GIVE === '1');
 const Wildlife = require('./wildlife'); // §4-4 동물 AI 블록(마을실험실 이식) — 야생 5종 생태. ENABLE_WILDLIFE=0 → 완전 no-op
-// ★★[T1145 2026-11-04 · 손잡이 `T1145_XY_COLS`(기본 끔 · `'1'` 켬 · `verify` = 켬 + 틱마다 견줌 · 끔 = 아래 갈래가 한 번도 안 열린다 = 종전 글자 · 종전 값)]
-//   **몸 x · y 를 열 정본으로** — 정본 · 칸 · 쓰기 길은 `server/body-cols.js` 머리 주석. 이 파일 몫: 낳을 때 칸 받기(`spawnNpc`) · `players` 넣기 · 빼기에 칸 묶기 ·
-//   x · y 쓰기 자리 전부를 쓰기 길(`BC.w` · `wx` · `wy`)로 · 걸음 문의 뜨거운 읽기(걸음 커널 모으기 · 서 있는 몸 거름 · 활성 열 · 따라가기 · 막힘)를 열에서.
-//   거울(몸 x · y 칸)은 아직 안 옮긴 읽기 자리 몫으로 같은 수를 든다(설계 `설계/설계_T1145_몸열_정본.md`). 새 수 0 · 판정 0.
-const BC = require('./body-cols');
-const T1145_XY_COLS = BC.ON, _xyC = BC.C;
-const T1554_W = BC.DOOR;   // ★[T1554] 자리 쓰기 문 — 몸 x · y 쓰기 자리는 `BC.DOOR`(T1145 켬 또는 깬 몸 줄 ③)이면 쓰기 길(`BC.w` — 깨움 문) · 끔 = 종전 글자(읽기 자리는 `T1145_XY_COLS` 그대로)
-function _xyX(p) { const s = p._t1145S; return s >= 0 ? _xyC.X[s] : p.x; }   // 열(칸이 없는 몸 = 사람 · 돌려준 몸은 몸 칸)
-function _xyY(p) { const s = p._t1145S; return s >= 0 ? _xyC.Y[s] : p.y; }
+const BC = require('./body-cols');   // ★[T1554] 깨움 문(자리 쓰기 길) — T1145 열 손잡이는 T1922 에서 걷음
+const T1554_W = BC.DOOR;   // ★[T1554] 자리 쓰기 문 — 몸 x · y 쓰기 자리는 `BC.DOOR`(깬 몸 줄 ③)이면 쓰기 길(`BC.w` — 깨움 문) · 끔 = 종전 글자
 // ★★[2026-08-26 재민 확정] `ENABLE_WILDLIFE=0` 의 뜻 = **적대 개체 전부 OFF**.
 //   왜 의미를 넓혔나: 종전엔 이 플래그가 `wildlife.js`(§4-4 생태 블록)만 껐고
 //   **레거시 `mobs`(늑대·자칼 무리)는 그대로 살아 있었다.** 그래서 `ENABLE_WILDLIFE=0` 으로
@@ -133,6 +126,9 @@ const Spoil = require('./spoil');
 // ★★[T1438 2026-11-22] 구조물 낡음 정본(재료 빠르기 · 부위 · 한 값 · 수리 몫 — `decay.js`) · 손잡이 `T1438_DECAY`(끔 기본 · 끔이면 아래 `_t1438*` 줄이 하나도 안 돈다)
 const Decay = require('./decay');
 const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `Bandits.init()` 복원이 청크 건물 올리기에서 읽는다 · 종전 자리는 아래 T1438 절 · T1498 회부 1)
+// ★[T2002] 지붕 아래를 활성 청크에서 뗀다(마을이 지은 집부터) — 머리에 둔다(TDZ · 아래 T2002 절 `_t2002FloorAt` · `_t2002Indoor`)
+//   ★[T2009 2026-12-09 · PM 결정 · 족보 1406] **켬 기본**(보는 사람 유무로 지붕 답이 바뀌는 것은 버그) · 되돌림 `T2002_ROOF_ANYWHERE=0`(= 종전 함수 그대로)
+const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE !== '0';
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
@@ -1595,11 +1591,6 @@ function _t774Put(i, p) {
 }
 function _t774Act(p, i) {
   const S = _spInc;
-  if (T1145_XY_COLS) {   // ★[T1145] 켬 — 같은 식 · x · y 는 열에서(끔 = 아래 종전 두 줄)
-    const px = _xyX(p), py = _xyY(p);
-    if (i < _t774N && S.ref[i] === p && _t774X[i] === px && _t774Y[i] === py && _t774Src === activeChunkKeys) { _t774Stat.hit++; return S.act[i]; }
-    _t774Stat.miss++; return isPositionActive(px, py);
-  }
   if (i < _t774N && S.ref[i] === p && _t774X[i] === p.x && _t774Y[i] === p.y && _t774Src === activeChunkKeys) { _t774Stat.hit++; return S.act[i]; }
   _t774Stat.miss++; return isPositionActive(p.x, p.y);
 }
@@ -2343,7 +2334,6 @@ function walkPerf(reset) {
               ejPerStep: _walk.steps ? +(_walk.ej / _walk.steps).toFixed(4) : 0,
               terrPerStep: _walk.steps ? +(_walk.terrQ / _walk.steps).toFixed(2) : 0,
               wallPerStep: _walk.steps ? +(_walk.wallQ / _walk.steps).toFixed(2) : 0 };
-  if (T1145_XY_COLS) o.xyc = BC.perf(reset);   // ★[T1145] 열 칸 수 · 받기 · 다시 쓰기 · 돌려주기 · 견줌(`verify`) — 끔 = 칸 없음(종전 바이트)
   if (_WW) { o.ww = { mode: T461_WALK_WASM, ticks: _wwStat.ticks, steps: _wwStat.steps, bad: _wwStat.bad, badTicks: _wwStat.badTicks, gateBad: _wwStat.gateBad, sample: _wwStat.sample.slice(), memMB: +(_WW.bytes() / 1048576).toFixed(2) };
     if (T672_WALK_CUT) { o.ww.t672 = { treeHit: _wwTC.hit, treeMiss: _wwTC.miss, treeBad: _wwTC.treeBad, still: _wwTC.still, stillBad: _wwTC.stillBad, k: _wwTC.k };   // ★[T672] 관측
       if (reset) { _wwTC.hit = 0; _wwTC.miss = 0; _wwTC.treeBad = 0; _wwTC.still = 0; _wwTC.stillBad = 0; } }
@@ -2974,11 +2964,6 @@ function getHardcodedTerrainForZone() {
 
 // === 상태 ===
 const players = require('./stand-skip').newPlayers();      // pid -> { ws, x, y, vx, vy, name, inventory, handingOff } · ★[T1348 ⓐ] 켬 = 같은 Map + 쓰기마다 첫 거름 칸의 "몸 같음" 표(`stand-skip` PMap · 끔 `T1348_LOOP=0` = 종전 `new Map()`)
-if (T1145_XY_COLS) BC.bindMap(players);   // ★[T1145] 빼면 칸을 돌려주고 · 돌려준 몸을 다시 넣으면 다시 받는다(끔 = 무동작)
-if (BC.VERIFY) {   // ★[T1145 견줌] 셈을 로그 한 줄로(60초마다 · 끝날 때 — T791 견줌과 같은 꼴 · 누계 · `/perf` 는 따로)
-  const _out = () => { const o = BC.perf(false); console.log(`[T1145 견줌] 틱 ${o.ticks} · 칸 견줌 ${o.checks} · 다름 ${o.bad} · 지도 밖 칸 ${o.stale} · 칸 없는 주민 ${o.noSlot} · 칸 ${o.n} · 산 칸 ${o.live} · 받기 ${o.alloc} · 다시 쓰기 ${o.reuse} · 돌려주기 ${o.release}` + (o.ex.length ? ' ' + JSON.stringify(o.ex) : '')); };
-  setInterval(_out, 60000).unref(); process.on('exit', _out);
-}
 const observers = new Map();    // ws -> { viewerX, viewerY, lastSeen }
 // ★[T537 2026-09-30] **지은 다리 복원** — 존 DB `village_bridges` 의 완공 행(`done`)이 세운 셀을 부팅 때 다시 올린다(같은 `addBridgeCells` · 새 길 0).
 //   손잡이와 무관하게 읽는다 — 다리는 이미 선 사물이다(행이 없으면 = 끔으로 한 번도 안 지은 존 = 종전 그대로 · 시딩 836셀).
@@ -4437,7 +4422,6 @@ function _t671Shape(p) {
   p._t733F = undefined;   // ★[T733 ②] 손에 남긴 걷는 채집 몫(villages.js `_t347Deliver` · `_t733NewForage` — 손잡이 `T733_FELL_LOOT` 켬일 때만 값이 든다)
   p._t1196J = undefined; p._t1196W = undefined;   // ★[T1196] 장인 몸이 든 작업표 번호 · 걸음 칸(villages.js `_t1196Step` — 손잡이 `T1196_ARTISAN_ACT` 켬 · 실제 몸 호스트에서만 값이 든다)
   p._t724Site = undefined; p._t724T = undefined;   // ★[T724] 광부 몸의 그날 셀 · 선 때(villages.js `_t724BodyStep` — 손잡이 `T724_MINE_ACT` 켬일 때만 값이 든다)
-  if (T1140_STUCK_INLINE && !T1140_HOT_ORDER) { p._t1140Sx = undefined; p._t1140Sy = undefined; p._t1140Sa = undefined; }   // ★[T1140 ③-다] 막힘 칸 셋(차례 리터럴엔 이미 있다 · 끔 = 이 줄 무동작)
   p._t1302Terr = undefined;   // T1302: physical territory clearing cargo
   if (T1393_HUNT_CHASE) p._t1393Own = undefined;   // ★[T1393] 사냥판이 쥔 몸 표지(wildlife `_t1393Tick` — 켬일 때만 서는 칸 · test-body-fields 규약)
   if (T1393_HUNT_CHASE && process.env.T1416_CARRY_HOME === '1') { p._t1416H = undefined; p._t1416Go = undefined; p._t1416C = undefined; p._t1416Sp = undefined; }   // ★[T1416 ④] 사냥꾼 손 · 곳간 길 표지 · 둔 몫 · 실은 종(켬일 때만 서는 칸 · test-body-fields 규약)
@@ -4460,28 +4444,6 @@ function _t671Shape(p) {
   p._lastFishAt = undefined; p.simCaravan = undefined; p.kgLedger = undefined; p._granTask = undefined; p._bdtGid = undefined; p._t1078Fed = undefined; p._t1294G = undefined;
 }
 const T1144_LIFE_EVENT = process.env.T1144_LIFE_EVENT !== '0';   // ★[T1144 · T1154] villages.js 와 같은 손잡이(켬 기본 · `'0'` 만 끔) — 이 파일은 몸 칸 하나만
-// ★★[T1140 ③-가 2026-11-04 · 손잡이 `T1140_HOT_ORDER`(기본 끔 · `'1'` 만 켬 · 끔 = 아래 함수가 안 불린다 = 종전 글자)] **걸음 머리 칸을 x · y 곁에** — T791 회부 2 의 남은 몫.
-//   T806 ③ 이 걸음 몸통 칸을 객체 안(리터럴)에 넣었다. 그 칸들은 리터럴 **뒤쪽**(30 번째 칸 뒤)에 있다 — 틱 머리 공간 색인이 몸마다 이미 짚는 x · y 칸(앞 줄)과 다른 캐시 줄이다.
-//   T1140 ① 표본: 걸음 몸통의 첫 짚기 줄 셋(막힘 서 있음 판정 · 결정 문 `canadiaVillage` · `nextDecisionAt` · 도착 뒤 첫 줄)이 낮 `npcStep` 의 ≈ 28 % — 셈이 아니라 그 틱에 처음 짚는 칸 몫이다.
-//   ★T1140 ③ 판(다 켬 둘 ↔ 끔 둘 · 대조 보정): **값 0** — 객체 안 차례로는 첫 짚기가 안 빠졌다(보고/T1140 §3 · 켬 제안 안 함).
-//   켬이면 T806 켬 리터럴과 **같은 칸 · 같은 값 · 같은 평가 차례(값 식 중 부르는 것은 `Date.now()` 하나)** 를 차례만 바꿔 짓는다: 걸음 머리 · 막힘 · 길 · 따라가기가 짚는 칸을 맨 앞에.
-//   다른 것은 키 차례뿐이다 — 몸 키를 차례로 도는 · `in` · 펼침 · `JSON.stringify(몸)` 자리 0(T671 §2 · T806 §3 그 전수 · T1140 다시 grep 0). 새 수 0 · 새 몸 칸 0.
-const T1140_HOT_ORDER = process.env.T1140_HOT_ORDER === '1';
-const T1140_STUCK_INLINE = process.env.T1140_STUCK_INLINE === '1';   // ★[T1140 ③-다] 막힘 칸을 몸 안에(`_t1140Detect` 머리 주석 · 끔 = 종전 `_stuckPos`)
-//   ★[T1140 ③-다] `_t1140Sx` · `_t1140Sy` · `_t1140Sa` 세 칸은 `T1140_STUCK_INLINE` 의 막힘 칸이다(아래 `_t1140Detect`) — 이 리터럴엔 늘 둔다(끔이면 값 `undefined` 그대로 · 읽는 자리 0).
-function _t1140Lit(pid, npcId, name, color, cx, cy, opts) {
-  return {
-    pid, x: cx, y: cy, vx: 0, vy: 0, isNpc: true, canadiaVillage: undefined, nextDecisionAt: 0,
-    _t540StepAt: undefined, simEvacUntil: undefined, simLonOff: undefined, behavior: 'wander', canadiaTask: undefined, targetX: cx, targetY: cy, path: undefined,
-    pathIndex: undefined, _t791P: undefined, _t791Pn: undefined, _t791Px: undefined, _t791Py: undefined, _stuckPos: undefined, _stuckN: undefined, _t1140Sx: undefined, _t1140Sy: undefined, _t1140Sa: undefined, _t670TkX: undefined,
-    _t670TkY: undefined, _t670Tk: undefined, _pathFor: undefined, _pathAt: undefined, _huntSpd: undefined, gatherTarget: undefined, harvestTarget: undefined, fightTarget: undefined,
-    npcHomeX: undefined, npcHomeY: undefined, npcBedX: undefined, npcBedY: undefined, _t720: undefined, simVillageId: undefined, _lifeAct: undefined, _lifeActAt: undefined,
-    playerId: npcId, ws: null, name, color, inventory: { wood: 0, stone: 0, berry: 0, fiber: 0, meat_raw: 0, hide: 0, seed_berry: 2 }, tools: {}, equipped: null, equipment: [],
-    equipSlots: {}, craftSkill: {}, hp: PLAYER_MAX_HP, maxHp: PLAYER_MAX_HP, hunger: HUNGER_MAX, thirst: THIRST_MAX, vp: 0, tribeId: opts.villageId || null,
-    tribeName: opts.villageName || null, pvpEnabled: false, lastAttackAt: 0, lastDamagedAt: 0, handingOff: false, lastSeen: Date.now(), npcJob: undefined, myClaim: undefined,
-    simJob: undefined,
-  };
-}
 function spawnNpc(opts = {}) {
   // 위치: opts.x/y 우선, 없으면 zone 내부 랜덤 (클레임 충돌 안 나는 곳)
   let cx, cy;
@@ -4525,7 +4487,7 @@ function spawnNpc(opts = {}) {
   //   객체 밖 속성 배열에 살아, 틱마다 그 배열을 처음 짚는 몫이 줄 하나 ≈0.13 µs 였다. 켬이면 그 칸들을 리터럴에 미리 둔다(값 `undefined` = 없을 때와 같은 읽기 ·
   //   몸 키를 차례로 도는 · `in` · `delete` · 펼침 자리 0 — 보고/T806 §3) — 값 · 판정 무변 · 키 차례만 다르다(넷째 줄 아래 · `_t671Shape` 가 세우는 칸은 같은 값 그대로 ·
   //   켬에서 키가 늘어나는 것은 다섯 — `simEvacUntil` · `canadiaVillage` · `canadiaTask` · `harvestTarget` · `fightTarget`(값 `undefined` · 없는 칸 읽기와 같은 답)).
-  const player = T1140_HOT_ORDER ? _t1140Lit(pid, npcId, name, color, cx, cy, opts) : T806_HOT_INOBJ ? {   // ★[T1140 ③-가] 켬 = 같은 칸 · 차례만(위 함수)
+  const player = T806_HOT_INOBJ ? {
     pid, playerId: npcId, ws: null,
     name, color,
     x: cx, y: cy, vx: 0, vy: 0,
@@ -4576,7 +4538,6 @@ function spawnNpc(opts = {}) {
   player.npcWorkX = opts.npcWorkX != null ? opts.npcWorkX : null;
   player.npcWorkY = opts.npcWorkY != null ? opts.npcWorkY : null;
   if (T671_SHAPE) _t671Shape(player);   // ★[T671 ②] 몸 모양 고정(끔 = 종전 그대로)
-  if (T1145_XY_COLS) BC.alloc(player);   // ★[T1145] 몸 번호 = 칸 — 이 몸의 x · y 는 이제 열이 정본(끔 = 무동작)
   if (T1322_PF) SS.install(player);   // ★[T1322] 첫 거름 칸(pid → 칸 · 몸 칸 0 · 끔 = 무동작)
   players.set(pid, player);
   npcs.add(pid);
@@ -5484,28 +5445,6 @@ function followNpcPath(npc, speedMult) {
   npc.vy = (dy / dd) * speed;
   return false;
 }
-// ★[T1145] 켬 — `followNpcPath` 와 같은 식 · 같은 차례 · 같은 쓰기에서 몸 x · y 만 열에서 읽는다(`followNpcPath` 글자 무변 · 바인딩 되묶기 한 줄 · 끔 = 무동작).
-function _t1145Follow(npc, speedMult) {
-  const P = npc.path, M = P === npc._t791P;
-  if (!P || npc.pathIndex >= (M ? npc._t791Pn : P.length)) return true;
-  let wx, wy;
-  if (M && npc.pathIndex === 0) { wx = npc._t791Px; wy = npc._t791Py; } else { const wp = P[npc.pathIndex]; wx = wp.x; wy = wp.y; }
-  const dx = wx - _xyX(npc), dy = wy - _xyY(npc);
-  if (_t671Lt(dx, dy, 10)) {
-    npc.pathIndex++;
-    if (npc.pathIndex >= (M ? npc._t791Pn : P.length)) {
-      npc.vx = 0; npc.vy = 0;
-      return true;
-    }
-    return false;
-  }
-  const dd = Math.hypot(dx, dy);
-  const speed = MOVE_SPEED * (speedMult || NPC_WALK_MULT);
-  npc.vx = (dx / dd) * speed;
-  npc.vy = (dy / dd) * speed;
-  return false;
-}
-if (T1145_XY_COLS) followNpcPath = _t1145Follow;
 // stuck 감지: lastPos·lastPosAt 비교. 1.5s간 5px도 못 움직였으면 stuck.
 // ★★[2026-08-04c 배치 17 ②] **도착해서 서 있는 것은 stuck 이 아니다** — 낚시터 방황의 마지막 원인.
 //   stuck 의 정의는 "가려는데 못 간다"인데, 이 함수는 위치만 봐서 **목표에 도착해 가만히 선 NPC**도 stuck 으로
@@ -5520,33 +5459,6 @@ if (T1145_XY_COLS) followNpcPath = _t1145Follow;
 //     stuck 감지는 종전대로 작동한다.
 // ★[T670 ①] `_stuckPos` 를 **제자리에서 덮어쓴다**(새 객체 0) — 이 객체를 읽는 곳은 `detectStuck` 하나뿐이다(서버 전체 `_stuckPos` 6자리 · 바깥 참조 0) ⇒ 값·순서 같다.
 function _t670Stuck(npc, now) { const S = npc._stuckPos; if (S) { S.x = npc.x; S.y = npc.y; S.at = now; } else npc._stuckPos = { x: npc.x, y: npc.y, at: now }; }
-// ★★[T1140 ③-다 2026-11-04 · 손잡이 `T1140_STUCK_INLINE`(기본 끔 · `'1'` 만 켬 · 끔 = 아래 두 함수가 안 불린다 = 종전 글자)] **막힘 칸을 몸 안에** — T700 회부 2(뜨거운 칸)의 한 손.
-//   종전 `_stuckPos` 는 몸 밖 객체 하나({x, y, at}) — 서 있는 몸이 틱마다 그 객체를 짚고(쓰기 셋) 걷는 몸이 읽는다. T700 은 그릇을 `Float64Array(3)` 로 바꿨다(역시 몸 밖 객체 · 값 0).
-//   켬이면 같은 세 수를 몸 칸 셋(`_t1140Sx` · `_t1140Sy` · `_t1140Sa` — 차례 리터럴(`T1140_HOT_ORDER`)에서는 막힘 판정이 짚는 칸 곁)에 둔다.
-//   같은 답인 까닭: `_stuckPos` 를 읽고 쓰는 자리는 서버 전체에서 `_t670Stuck` · `detectStuck` 둘(+ 모양 선언)뿐이다 — 그 둘을 같은 차례 · 같은 수로 옮겼다.
-//   ★T1140 ③ 판: **값 0**(막힘 줄 그대로 · 보고/T1140 §3 · 켬 제안 안 함).
-//     "없음"(`!npc._stuckPos`) = `_t1140Sa === undefined`(`now` 는 늘 수). 값은 그릇 변환 없이 그대로(−0 · NaN · `undefined` 위치까지 같다 — T700 의 Float64Array 와 달리 `undefined` 도 그대로).
-function _t1140St(npc, now) { npc._t1140Sx = npc.x; npc._t1140Sy = npc.y; npc._t1140Sa = now; }
-function _t1140Detect(npc, now) {
-  if (npc.targetX != null && npc.targetY != null
-      && (!npc.path || npc.pathIndex >= (npc.path === npc._t791P ? npc._t791Pn : npc.path.length))
-      && _t671Lt(npc.x - npc.targetX, npc.y - npc.targetY, 12)) {
-    _t1140St(npc, now);
-    npc._stuckN = 0;
-    return false;
-  }
-  if (npc._t1140Sa === undefined) { _t1140St(npc, now); return false; }
-  if (_t671Gt(npc.x - npc._t1140Sx, npc.y - npc._t1140Sy, 5)) {
-    _t1140St(npc, now);
-    npc._stuckN = 0;
-    return false;
-  }
-  if (now - npc._t1140Sa > 1500) {
-    _t1140St(npc, now);
-    return true;
-  }
-  return false;
-}
 function detectStuck(npc, now) {
   if (npc.targetX != null && npc.targetY != null
       && (!npc.path || npc.pathIndex >= (npc.path === npc._t791P ? npc._t791Pn : npc.path.length))   // ★[T791 ②] 길 거울(끔 = 배열 길이 그대로)
@@ -5570,35 +5482,6 @@ function detectStuck(npc, now) {
   }
   return false;
 }
-if (T1140_STUCK_INLINE) detectStuck = _t1140Detect;   // ★[T1140 ③-다] 켬 = 같은 세 수 · 몸 칸(위 `_t1140Detect` · 부르는 자리 · `detectStuck` 글자 무변 — 끔 = 이 줄 무동작)
-// ★[T1145] 켬 — `detectStuck` · `_t670Stuck` 과 같은 식 · 같은 차례 · 같은 쓰기에서 몸 x · y 만 열에서 읽는다(머리에서 한 번 — 몸 칸 읽기는 부작용 0 · 이 함수 안에 x · y 쓰기 0).
-//   `detectStuck` 글자 무변(바인딩 되묶기 한 줄 · T1140 ③-다 와 같은 꼴) · T1140 ③-다 켬이면 그쪽이 먼저(이 줄 무동작).
-function _t1145Stuck(npc, now, x, y) { const S = npc._stuckPos; if (S) { S.x = x; S.y = y; S.at = now; } else npc._stuckPos = { x, y, at: now }; }
-function _t1145Detect(npc, now) {
-  const x = _xyX(npc), y = _xyY(npc);
-  if (npc.targetX != null && npc.targetY != null
-      && (!npc.path || npc.pathIndex >= (npc.path === npc._t791P ? npc._t791Pn : npc.path.length))
-      && _t671Lt(x - npc.targetX, y - npc.targetY, 12)) {
-    _t1145Stuck(npc, now, x, y);
-    npc._stuckN = 0;
-    return false;
-  }
-  if (!npc._stuckPos) {
-    npc._stuckPos = { x, y, at: now };
-    return false;
-  }
-  if (_t671Gt(x - npc._stuckPos.x, y - npc._stuckPos.y, 5)) {
-    _t1145Stuck(npc, now, x, y);
-    npc._stuckN = 0;
-    return false;
-  }
-  if (now - npc._stuckPos.at > 1500) {
-    _t1145Stuck(npc, now, x, y);
-    return true;
-  }
-  return false;
-}
-if (T1145_XY_COLS && !T1140_STUCK_INLINE) detectStuck = _t1145Detect;
 // stuck 해소: path·target 비우고 짧은 wander 방향 + 다음 decide 트리거
 // ★[생활 층 100% ①] 주민은 목표 유지·즉시 재경로(랩엔 랜덤 회피가 없다 — 경로가 벽 변을 인지하니 재탐색이 정답).
 //   A* 쿨다운·경로 캐시를 무효화해 다음 틱에 새 경로(스무딩 포함). 3연속 stuck만 현행 랜덤 회피 폴백(만능 방어).
@@ -5854,7 +5737,7 @@ function _t1499Blocked(x, y, ox, oy, p) {
 }
 function _t1499Walk(p, dt, s, P, M, n) {
   const ST = _t1499Stat; ST.calls++;
-  let x = _xyX(p), y = _xyY(p), left = dt, moved = 0, cx = Math.floor(x / 32), cy = Math.floor(y / 32), blk = 0;
+  let x = p.x, y = p.y, left = dt, moved = 0, cx = Math.floor(x / 32), cy = Math.floor(y / 32), blk = 0;
   const hs = p._huntSpd > 0 ? p._huntSpd : 1;
   while (left > 0 && p.pathIndex < n) {
     let wx, wy; if (M && p.pathIndex === 0) { wx = p._t791Px; wy = p._t791Py; } else { const w = P[p.pathIndex]; wx = w.x; wy = w.y; }
@@ -5886,7 +5769,7 @@ function _t1295Walk(p, dt, sub) {
   const P = p.path, M = P === p._t791P, n = P ? (M ? p._t791Pn : P.length) : 0;
   if (!P || !(p.pathIndex < n)) return true;   // 갈 길 없음 — 선다
   if (T1499_VW) return _t1499Walk(p, dt, s, P, M, n);   // ★[T1499] 켬 = 칸마다 차례로(아래 종전 줄 안 탐)
-  let x = _xyX(p), y = _xyY(p), left = dt, moved = 0;   // T1145 열이면 열에서(끔 = 몸 칸)
+  let x = p.x, y = p.y, left = dt, moved = 0;
   while (left > 0 && p.pathIndex < n) {
     let wx, wy; if (M && p.pathIndex === 0) { wx = p._t791Px; wy = p._t791Py; } else { const w = P[p.pathIndex]; wx = w.x; wy = w.y; }
     const dx = wx - x, dy = wy - y, d = Math.hypot(dx, dy), v = _desSpeed(x, y) * s * (p._huntSpd > 0 ? p._huntSpd : 1);   // px/실초(게임 분 축) · ★[T1326] 사냥꾼 배속(잠행 · 추적 — `npcStep` 이 곱하는 그 칸)
@@ -6104,7 +5987,7 @@ function _t1294Arrived(npc, targetKey) {
   const P = npc.path; if (!P || npc._pathFor !== targetKey) return false;
   const M = P === npc._t791P, n = M ? npc._t791Pn : P.length;
   if (!(npc.pathIndex >= n)) return false;
-  if (M && n === 1 && npc.pathIndex === 1 && !T1145_XY_COLS && !T738_SOA_XY && Object.is(npc.vx, 0) && Object.is(npc.vy, 0)
+  if (M && n === 1 && npc.pathIndex === 1 && !T738_SOA_XY && Object.is(npc.vx, 0) && Object.is(npc.vy, 0)
       && Object.is(npc._t791Px, npc.targetX) && Object.is(npc._t791Py, npc.targetY) && _t671Lt(npc.targetX - npc.x, npc.targetY - npc.y, 10)) { _t1294Stat.strict++; return true; }
   if (T1294_ARRIVED_PATH && npc._t1294G === _t1294Gen() && typeof npc.targetX === 'number' && typeof npc.targetY === 'number' && _t671Lt(npc.targetX - npc.x, npc.targetY - npc.y, 48)) { _t1294Stat.knob++; return true; }
   return false;
@@ -6122,7 +6005,7 @@ function _t1294Arrived(npc, targetKey) {
 //     어긋남을 센다(어긋나면 그 몸은 종전 걸음 문 — 견줌 판은 늘 종전 답). 기본 켬은 PM 판정(회부).
 //   켜지는 조건: 다른 손잡이가 걸음 문 글자를 바꾸지 않을 때만(T738 · T791 견줌 · T1140 · T1145 · T370 · T1294 ⓐ · T1241 사건 갈래 · T670 끔 · T791 거울 끔이면 무동작).
 const SS = require('./stand-skip');
-const T1322_PF = SS.ON && !T738_SOA_XY && T670_SKIP_IDLE && !T791_VERIFY && !T1140_STUCK_INLINE && !T1145_XY_COLS && !T370_PATH_REUSE && !T1294_ARRIVED_PATH && T791_PATH_MIR && !T1241_DES && process.env.T1316_SUBSTEP !== '1' && process.env.T1499_VCLOCK_WALK !== '1';   // ★[T1323] T1316 토막 걸음(한 틱 여러 걸음 · 끔 기본) 켬 판엔 무동작
+const T1322_PF = SS.ON && !T738_SOA_XY && T670_SKIP_IDLE && !T791_VERIFY && !T370_PATH_REUSE && !T1294_ARRIVED_PATH && T791_PATH_MIR && !T1241_DES && process.env.T1316_SUBSTEP !== '1' && process.env.T1499_VCLOCK_WALK !== '1';   // ★[T1323] T1316 토막 걸음(한 틱 여러 걸음 · 끔 기본) 켬 판엔 무동작
 const T1322_VERIFY = T1322_PF && SS.VERIFY;
 // ★★[T1337 2026-11-16 · µs 여섯째 · 손잡이 `T1337_WAKE`(켬 기본 · `'0'` 끔 · `'verify'` 켬 + 건너려는 결정을 실제로 돌려 견줌)] **잠 깨움 표 — 결정 문까지 건넌다**(T1323 회부 1).
 //   T1323 진단: 밤 결정의 95 % 가 몸 칸 무동작(취침 79 %) · 결정 시간의 82 %. 첫 거름(T1322) 표 1(침대 목표 그대로) 몸이 결정 시각이 되어도
@@ -12197,7 +12080,7 @@ function _t1867Floor(cx, cy, f) {
     const m = _t1867Idx.m; m.clear(); _t1867Idx.v = buildings.ver;
     for (const b of buildings.values()) if (b && b.type === 'floor' && isVillageTaggedBuilding(b)) m.set(Math.floor(b.x / BUILDING_SIZE) + ',' + Math.floor(b.y / BUILDING_SIZE) + ',' + (b.floor || 0), b);
   }
-  return _t1867Idx.m.get(cx + ',' + cy + ',' + f) || null;
+  return _t1867Idx.m.get(cx + ',' + cy + ',' + f) || (T2002_ROOF_ANYWHERE ? _t2002DbFloor(cx, cy, f) : null);   // ★[T2002] 켬 = 메모리에 없으면(청크가 꺼진 집) 그 칸 DB 행(아래 T2002 절)
 }
 function _t1867Indoor(p) {
   if (!p || !p.isNpc || p.simVillageId == null || !T526_VILLAGE_INDOOR) return isIndoorAt(p);
@@ -12205,6 +12088,49 @@ function _t1867Indoor(p) {
     const cx = Math.floor(p.x / BUILDING_SIZE), cy = Math.floor(p.y / BUILDING_SIZE), f = p.floor || 0;
     return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);
   } catch (e) { return false; }
+}
+// ★★[T2002 2026-12-09 · S3 · 손잡이 `T2002_ROOF_ANYWHERE` — T2009 부터 켬 기본 · 되돌림 `=0`] 지붕 아래 · 지붕 몫이 "플레이어가 곁에 있나"에 따라 갈리던 것을 마을이 지은 집부터 뗀다.
+//   뿌리(이 카드 표 `계측/T2002_2026-12-09/읽는자리_표.md`): 바닥 행 조회. 두 겹으로 활성 청크에 묶여 있다.
+//     ㉠ `findFloorTile` 이 벽 격자 `qtColl`(사람 플레이어 · 관찰자 1,200 px 안 청크만)을 본다 — `isIndoorAt` → `Rooms.underRoofAt` → `villageRoofAt`, 그리고 `_t1438Roof` 의 발자국 찾기.
+//     ㉡ 바닥 행 자체가 청크가 켜질 때만 DB 에서 메모리(`buildings`)로 올라오고(`materializeBuildingsInChunk`) 꺼질 때 내려간다(`deactivateChunk`)
+//        ⇒ T1867 색인 `_t1867Floor`(전 `buildings`)도 라이브에서는 곁에서만 행을 찾는다(하네스는 행을 메모리에만 넣어 못 봤다).
+//   켬: 메모리에서 못 찾은 마을 정형 바닥 행(`hut` · `bld` · `gran` 태그)을 그 칸 DB 행(같은 `buildings` 표 · 청크가 켜지면 올라올 바로 그 행)에서 읽는다.
+//     메모 = 칸 → 행(게임 날 · `buildings` 쓰기 판이 바뀌면 비운다 · 메모리에 안 올린다 · 쓰기 0). 곁이면 `findFloorTile` 이 먼저 같은 행을 찾는다 ⇒ 곁 값은 끔 · 켬 같다.
+//     플레이어 방(`Rooms.roomAt`)은 그대로다(방 기억 = 설계 한 장 · 다음 카드).
+//   끔: 두 함수가 종전 함수 그대로(`findFloorTile` · `isIndoorAt`) ⇒ 미설정 세계 바이트 같음. `isIndoorAt` 글자 무변.
+const _t2002Memo = { day: NaN, ver: -1, m: new Map() };
+const _t2002S = { ask: 0, db: 0, hit: 0, miss: 0 };
+const _t2002VilFloor = (cx, cy, f) => _t1867Floor(cx, cy, f);   // 마을 정형 바닥 행 — 메모리(곁 · 막 지은 집) → (켬) DB 그 칸(청크가 꺼져도)
+function _t2002DbFloor(cx, cy, f) {
+  _t2002S.ask++;
+  const day = Math.floor(gameDayNow());
+  if (_t2002Memo.day !== day || _t2002Memo.ver !== buildings.ver) { _t2002Memo.m.clear(); _t2002Memo.day = day; _t2002Memo.ver = buildings.ver; }
+  const key = cx + ',' + cy + ',' + f, M = _t2002Memo.m;
+  if (M.has(key)) { _t2002S.hit++; return M.get(key); }
+  _t2002S.db++;
+  let out = null, rows = [];
+  try { rows = db.getBuildingsInRect(cx * BUILDING_SIZE, cy * BUILDING_SIZE, (cx + 1) * BUILDING_SIZE, (cy + 1) * BUILDING_SIZE) || []; } catch (e) { rows = []; }
+  for (const row of rows) {
+    if (row.type !== 'floor') continue;
+    let d = null; try { d = row.data ? JSON.parse(row.data) : null; } catch (e) { d = null; }
+    const fl = (d && typeof d.floor === 'number') ? d.floor : 0;
+    if (fl !== f || Math.floor(row.x / BUILDING_SIZE) !== cx || Math.floor(row.y / BUILDING_SIZE) !== cy) continue;
+    const b = { id: `b${row.id}`, type: 'floor', x: row.x, y: row.y, floor: fl, data: d };
+    if (!isVillageTaggedBuilding(b)) continue;
+    out = b; break;
+  }
+  if (!out) _t2002S.miss++;
+  M.set(key, out);
+  return out;
+}
+function _t2002FloorAt(cx, cy, fl) {
+  const f = findFloorTile(cx, cy, fl);
+  return (f || !T2002_ROOF_ANYWHERE) ? f : _t2002VilFloor(cx, cy, fl);
+}
+function _t2002Indoor(p) {
+  if (isIndoorAt(p)) return true;   // 곁(활성 청크) · 플레이어 방 = 종전 정본 그대로
+  if (!T2002_ROOF_ANYWHERE || !T526_VILLAGE_INDOOR) return false;
+  try { const cx = Math.floor(p.x / BUILDING_SIZE), cy = Math.floor(p.y / BUILDING_SIZE), f = p.floor || 0; return Rooms.villageRoofOf(_t2002VilFloor(cx, cy, f), cx, cy); } catch (e) { return false; }
 }
 // 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
 function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
@@ -12248,7 +12174,7 @@ function _ffEcon() { return { v1: require('../sim/economy-sim'), v2: require('..
 function _ffManaged(b) { return !!b && b.type === 'campfire' && !b.hearth && !(b.data && b.data._camp1079) && (b.floor | 0) === 0; }
 let _ffTFn = (now) => gameDayT(now).t;   // 불의 시계 = 몸 기온이 쓰는 그 게임 날(소수 · 서버가 꺼진 동안은 안 간다) — 테스트가 갈아끼우는 한 곳
 function _ffT(now) { return _ffTFn(now); }
-let _ffRoofFn = (b) => _t1438Roof(b, isIndoorAt(b));   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
+let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));   // ★[T2002] 켬 = 마을 집 발자국은 활성 청크 없이도(끔 = 종전 글자)   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
 let _ffPlayersFn = () => players.values();              // 곁 사람 목록(접속한 플레이어 몸) — 마을 사람 몸은 안 센다(회부)
 // 한 사람의 하루 땔감(단) — econ 두 함수 그대로(`t1518FuelPC` × 그날 그 자리 `coldStressAt`)
 const _ffPCMemo = new Map();   // (날 · 고도) → 하루 땔감 — 같은 값을 날마다 다시 안 센다
@@ -14657,7 +14583,7 @@ function _t1438Roof(p, indoor) {
   if (!indoor) return 0;
   const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S), fl = p.floor || 0;
   if (Rooms.roomAt(cx, cy, fl)) return 1;
-  const ft = findFloorTile(cx, cy, fl), d = ft && ft.data, R = d && (d.hut || d.bld || d.gran);
+  const ft = _t2002FloorAt(cx, cy, fl), d = ft && ft.data, R = d && (d.hut || d.bld || d.gran);   // ★[T2002] 켬 = 못 찾으면 마을 바닥 색인(끔 = `findFloorTile` 그대로)
   if (!Array.isArray(R)) return 1;
   const v = _t1438RoofOfTag(R);
   return v == null ? 1 : v;
@@ -19143,9 +19069,13 @@ function __testBind() {
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
-function __t1861Bind() { return { T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
+function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind };
+// ★[T2002] 하네스 묶음(`test-t2002-roof-anywhere`) — 플레이어 0 존 ↔ 곁에 선 존을 같은 제품 길(`updateActiveChunks` · `rebuildSpatialIndex`)로 세운다
+function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,
+  ffRoof: (b) => _ffRoofFn(b), ffEnv: (b, day) => _ffEnv(b, day), buildings, chunkManager, db, players, SimVillages, BUILDING_SIZE, Rooms,
+  updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
@@ -20971,7 +20901,7 @@ const _wwStill = [], _wwStill0 = [];    // 서 있는 몸(차례대로) · 견�
 const _wwNoRes = [];                    // 빈 목록의 정체(새 배열을 틱마다 안 만든다 — 나무 열 열쇠가 서게)
 const _wwTC = { src: null, rx: null, gen: -1, k: 0, hit: 0, miss: 0, treeBad: 0, still: 0, stillBad: 0 };
 function _wwIsStill(p, i) {   // 커널 `terr()` 와 같은 칸 셈(정수 · 타일 2비트) — 구웠고(1) 안 막힘(2 아님)
-  const x = T1145_XY_COLS ? _xyX(p) : p.x, y = T1145_XY_COLS ? _xyY(p) : p.y;   // ★[T1145] 켬 = 열
+  const x = p.x, y = p.y;
   //   ★[T1278] 서 있는 몸 답 기억 — 슬롯 i(players 차례 · T774 슬롯)에 지난 답을 둔다. 같은 몸 · 같은 x · y · 같은 지형 비트 세대면 지난 답 그대로.
   //     지형 비트는 커널이 0(모름) → 1 · 2 로 한 번만 쓰고, 지우는 곳은 `clearTerrain` 둘뿐(세대 `_wwTbGen` 을 올린다) ⇒ 1 · 2 와 범위 밖 답은 세대 안에서 안 바뀐다.
   //     0(아직 안 구움)은 기억하지 않는다(뒤에 구워지면 답이 바뀐다). 답 · 차례 · 커널에 넘기는 것이 종전과 같다(결과 바이트 같음).
@@ -21010,7 +20940,7 @@ let _wwCut = false;   // ★[T689] `_wwPreOne` 이 읽는 그 틱의 `cut`(forEa
 //   계단·낙하·게이지·HP 바퀴는 마을 몸의 다섯 걸음이 다 무동작인 몸(계단 없는 존 · 0층 · 안 떨어짐 · 허기 · 갈증 꽉 · 몸 허기 손잡이 끔)을 건넌다(슬롯 번호는 센다).
 //   결정 문 몫(서 있는 몸 첫 거름)은 T1415 깨움 줄(`T1415_WAKEQ`)이 한다 — 이 손잡이는 결정 문 밖 세 덩이.
 //   안 서는 판: 커널 끔 · 견줌 · 서 있는 몸 거름 끔 · 열 칸(T1145) · 사건 갈래(T1241) · 몸 시계(T1316) — 그 판엔 무동작. 판 시계 밭 몸(`t1295S` > 1 — 이동 문이 길을 걷는 몸)은 늘 종전 길.
-const T1467_STILL = process.env.T1467_STILL !== '0' && _wwOn && T672_WALK_CUT && T774_ACTIVE_COL && !T1145_XY_COLS && !T1241_DES && process.env.T1316_BODY_CLOCK !== '1' && process.env.T1499_VCLOCK_WALK !== '1';
+const T1467_STILL = process.env.T1467_STILL !== '0' && _wwOn && T672_WALK_CUT && T774_ACTIVE_COL && !T1241_DES && process.env.T1316_BODY_CLOCK !== '1' && process.env.T1499_VCLOCK_WALK !== '1';
 const _t67Q = [], _t67R = [];
 let _t67Qi = 0, _t67X = T1467_STILL ? new Float64Array(1024) : null, _t67Y = T1467_STILL ? new Float64Array(1024) : null, _t67G = T1467_STILL ? new Float64Array(1024) : null;
 function _t67Put(i, p) {   // 슬롯 i 의 몸이 갈래 3 으로 본 자리 · 지형 세대
@@ -21054,7 +20984,7 @@ function _wwPre(moveDt) {
   const X = _WW.X, Y = _WW.Y, VX = _WW.VX, VY = _WW.VY, RD = _WW.RD;
   for (let i = 0; i < n; i++) {
     const p = _wwList[i], m = p._rdMul;
-    if (T1145_XY_COLS) { X[i] = _xyX(p); Y[i] = _xyY(p); } else { X[i] = p.x; Y[i] = p.y; }   // ★[T1145] 켬 = 열에서 모은다
+    X[i] = p.x; Y[i] = p.y;
     VX[i] = p.vx; VY[i] = p.vy; RD[i] = ((m && m !== 1) ? m : 1) * _streamWalkMul(p);   // ★[T585] 커널도 같은 배율(길 × 개울)
   }
   const RX = _WW.RX, RY = _WW.RY, RR = _WW.RR;
@@ -21421,7 +21351,6 @@ function _tickMsStats(reset) {
 
 setInterval(() => {
   const now = Date.now();
-  if (BC.VERIFY) BC.check(players);   // ★[T1145 견줌] 틱 머리 — 쓴 칸 전부 거울 = 열(비트) · 칸의 몸이 지도에 있나 · 주민 몸이 칸을 가졌나(`/perf walk.xyc` · 끔 · 켬 = 무동작)
   const _tickHr0 = process.hrtime();   // ★[T284 ④] 틱 본문 소요 계측(관측자)
   TB.begin(SimVillages.tickSliceMs ? SimVillages.tickSliceMs() : 0);   // ★★[T687] 한 틱 공용 몫 = 마을 하루 마감 예산 그 수(30Hz 한 프레임의 절반) — 켬일 때만 · 문들이 차례로 남은 몫을 쓴다
   // ★★[T153 2026-09-07 재민 확정] **틱 빚 — 잘라 낸 몫을 버리지 않고 다음 틱에 얹는다.**
@@ -22712,8 +22641,7 @@ const _saveStats = { saved: 0, skippedClean: 0, skippedSuperseded: 0, ms: 0 };
 const AW = require('./awake-list');
 const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1498_AW2 = SS.AW_ON && AW.LEVEL >= 2, T1498_AWV = T1498_AW1 && AW.VERIFY;
 // ★★[T1554 ② 본체] 값 3 = ① + ② + 잠든 몸 거름(공간 색인 · 밀기) — 깨움 = 자리 쓰기 문 하나(`body-cols` `w` · `wx` · `wy` · `BC.DOOR`) + players 쓰기 판 + 활성 집합 바뀜.
-//   ★[T1584] T1145 켬(`bindMap`)도 이제 PMap 문을 지난다(`body-cols.js bindMap` — 지도 제 꼴의 쓰기) ⇒ 같이 켜도 ③ 이 선다.
-const T1554_Z = T1498_AW1 && AW.LEVEL >= 3, T1554_ZV = T1554_Z && AW.VERIFY;   // ★[T1584] T1145 켬도 선다 — `bindMap` 이 PMap 문을 지난다(T1554 회부 2 막음)
+const T1554_Z = T1498_AW1 && AW.LEVEL >= 3, T1554_ZV = T1554_Z && AW.VERIFY;
 // ★★[T1584] 값 4 = ③ + 건물 훑기 건넘(청크 건물 지도 쓰기 판 · `chunk.js` 머리) — 판정 · 까닭은 `_rebuildSpatialInc` 건물 문 머리
 const _CK = require('./chunk');
 const T1584_B = T1498_AW1 && AW.LEVEL >= 4 && _CK.BV_ON, T1584_BV = T1584_B && AW.VERIFY;
