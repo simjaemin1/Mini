@@ -5377,6 +5377,9 @@ function createLedger(opts) {
       if (req.filled > 0) {
         // 이미 일부를 받았다 — 조건을 바꾸지 않는다. 받은 만큼으로 닫는다("그만하면 됐네").
         req.qty = req.filled;
+        //   ★[T1979 덧 · 늘 켬 · 세계 값 무변] 받은 만큼으로 닫은 양을 호스트 영속에도 알린다 — 안 알리면 그날 안에 서버가 죽었다 뜰 때 옛 양으로 다시 열린다(T1965 회부 1).
+        //   새 갈래 'qty'(호스트가 'open' 처럼 그 의뢰 행을 덮어 쓴다 · 'open' 을 세는 읽기 훅은 안 센다).
+        if (onRequest) { try { onRequest(req, 'qty'); } catch (e) {} }
         continue;
       }
       // 아무도 안 냈다 — 거둔다. 다음 게시 때 지금 재고로 다시 계산된다(ⓐⓑⓒ).
