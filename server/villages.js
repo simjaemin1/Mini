@@ -1575,13 +1575,13 @@ const _T728_KEEP_KEYS = new Set(['_forageActItems', '_priceCache', '_priceCacheD
 //     · 공사 중인 집터 `_site` · 의뢰 집터 `_psite` 의 **단계**와 놓인 자재(`mat` · T400) — 종전 "단계 1부터 — 관용"(진척 · 자재 소멸). 켬이면 그 단계 · 그 자재로 다시 선다.
 //     · T400 그날 크루 명부 `_t400Crew` · 계측 셋 — 마감이 정한 명부라 다시 뜨면 다음 마감까지 몸이 집터로 안 갔다.
 //     · 착공한 곳간 `_granPend`(자리 · 완공 날) — 종전: 착공이 사라져 다른 자리에서 6일을 다시 셌다.
-// ★★[T2005 2026-12-09 · S16 T1991 회부 1 · PM 결정 "반경을 자라게"] 손잡이 `T2005_RADIUS_GROW`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄들이 안 선다 = 종전 바이트)
+// ★★[T2005 2026-12-09 · S16 T1991 회부 1 · PM 결정 "반경을 자라게"] 손잡이 `T2005_RADIUS_GROW`(★[T2026] 켬 기본 — 미설정 = 켬 · 되돌림 `=0` · 끔 = 아래 줄들이 안 선다 = 종전 바이트 · 정본 `계측/서버기준선_2026-12-09_radius.json` · 앞 정본 dry 는 `=0`)
 //   까닭: 마을 반경 `_maxRPx`(처음 부팅 = 가장 먼 마을 행 + 3칸 · 경계 + 2칸)가 곁 칸(T740)에 묶여 돌고 있는 동안 안 자랐다 —
 //   뒤에 바깥에 지은 집(밭 세계 날 1,039: 1,147 채 가운데 381 채)이 완충 0 "들판"이었다(T1991 · 추위 죽음 넷 · 화면 글 "들판이라").
 //   켬 ① 마을 행이 설 때(`insertVillageBuilding` · 영토 묶음 행 `insertTerrSeq`) `_maxRPx = max(지금, round((그 칸까지 거리 + 3) × SZ))` — 부팅 식 그대로 · 줄지 않는다.
 //      끊지 않은 판과 다시 뜬 판은 같은 때 같은 값으로 자란다(값은 곁 칸에 이미 실림).
 //   켬 ② 다시 뜰 때(`_t740Restore`) 저장 값과 이 부팅이 지금 행으로 잰 값의 큰 쪽 — 끔으로 돈 세계를 켬으로 이을 때만 바뀐다.
-const T2005_RADIUS_GROW = process.env.T2005_RADIUS_GROW === '1';
+const T2005_RADIUS_GROW = process.env.T2005_RADIUS_GROW !== '0';   // ★[T2026] 켬 기본
 const _t2005Stat = { grow: 0, bootGrow: 0, rows: 0 };
 function _t2005Grow(vid, cx, cy) {
   const vil = state.byDbId && state.byDbId.get(vid);

@@ -2,7 +2,7 @@
 // @regress
 // @bait 2
 'use strict';
-// === scripts/test-t2005-radius-grow.js — T2005 마을 반경이 자란다(`T2005_RADIUS_GROW` 끔 기본 · S16 T1991 회부 1) ===
+// === scripts/test-t2005-radius-grow.js — T2005 마을 반경이 자란다(`T2005_RADIUS_GROW` 켬 기본 · 되돌림 `=0` · T2026 · S16 T1991 회부 1) ===
 //   정본 함수를 그대로 부른다(`__labProbe._t2005Probe.wrap` · `_t740Probe.setup/serialize/restore`) — 반경 식을 하네스가 다시 적지 않고 값만 본다.
 //   ① 끔 기본(env 없는 자식) · 끔 = 행이 서도 반경 그대로 · 다시 뜨면 저장 값 그대로(종전)
 //   ② 켬 — 집 행이 서면 반경 ≥ 그 집 + 3칸 · 가까운 행은 안 바꿈(줄지 않음) · 영토 묶음 행(더함 · 증거)도 · 뺌은 안 셈
@@ -74,21 +74,22 @@ function run(env0, bait) {
   return { o: JSON.parse(m[1]), stderr: r.stderr || '' };
 }
 console.log('\n=== T2005 마을 반경이 자란다 ===');
-const R0 = run({}), R1 = run({ T2005_RADIUS_GROW: '1' });
+const R0 = run({ T2005_RADIUS_GROW: '0' }), R1 = run({});   // ★[T2026] 켬 기본 — env 없는 자식 = 켬 · 되돌림 `=0`
 const A = {
   off: (o) => { assert.strictEqual(o.on, false); assert.strictEqual(o.afterHouse, 2000); assert.strictEqual(o.afterSeq, 2000); assert.strictEqual(o.offWorld, 1991, '끔 = 저장 값'); },
   grow: (o) => { assert.strictEqual(o.afterHouse, 73 * SZ, '집 70칸 + 3'); assert.strictEqual(o.afterNear, 73 * SZ, '가까운 행은 그대로'); assert.strictEqual(o.afterSeq, 83 * SZ, '영토 더함 80칸 + 3 · 뺌 100칸 안 셈'); },
   same: (o) => { assert.strictEqual(o.resumed, o.uninterrupted); },
   boot: (o) => { assert.strictEqual(o.offWorld, 2336, '끔 세계를 켬으로 이으면 큰 쪽'); },
 };
-check('① 끔 기본(env 없는 자식) · 행이 서도 · 다시 떠도 종전 값', () => A.off(R0.o));
+check('① 되돌림 `=0` · 행이 서도 · 다시 떠도 종전 값', () => A.off(R0.o));
+check('①b 켬 기본(env 없는 자식 = 켬)', () => assert.strictEqual(R1.o.on, true));
 check('② 켬 — 집 + 3칸 · 가까운 행 그대로 · 영토 묶음 행', () => A.grow(R1.o));
 check('③ 켬 — 끊지 않은 판 = 다시 뜬 판', () => A.same(R1.o));
 check('④ 켬 — 끔으로 돈 세계를 이으면 지금 행 값', () => A.boot(R1.o));
 function baitRed(fn) { let red = false; try { fn(); } catch (e) { red = true; } assert(red, '그 단언이 빨강이어야 한다'); }
 check('미끼 nogrow — 바꾼 자리 1곳(행이 서도 안 키움): ② 빨강', () => {
-  const r = run({ T2005_RADIUS_GROW: '1' }, 'nogrow'); assert(r.stderr.includes('T2005_BAIT_SITES=1')); baitRed(() => A.grow(r.o)); });
+  const r = run({}, 'nogrow'); assert(r.stderr.includes('T2005_BAIT_SITES=1')); baitRed(() => A.grow(r.o)); });
 check('미끼 noboot — 바꾼 자리 1곳(다시 뜰 때 큰 쪽 안 고름): ④ 빨강', () => {
-  const r = run({ T2005_RADIUS_GROW: '1' }, 'noboot'); assert(r.stderr.includes('T2005_BAIT_SITES=1')); baitRed(() => A.boot(r.o)); });
+  const r = run({}, 'noboot'); assert(r.stderr.includes('T2005_BAIT_SITES=1')); baitRed(() => A.boot(r.o)); });
 console.log(`=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
