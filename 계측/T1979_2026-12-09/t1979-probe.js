@@ -82,6 +82,17 @@ const rd = () => { try { return fs.readFileSync(OUT, 'utf8').trim().split('\n').
   const ticks = []; const B = await open(`username=&name=t1979walk&color=%23ffffff`, (t) => ticks.push(t));
   send(B, { type: 'teleport_debug', x: VX + 400, y: VY + 200 }); await sleep(1500);
   let seq = 0, dir = 1; const wiv = setInterval(() => { seq++; if (seq % 60 === 0) dir = -dir; send(B, { type: 'input', seq, vx: dir, vy: 0 }); }, 33);
+  // ★[T1984 덧] T1979_MODE=dayclose — 봇 하나만 걷고 날 경계 한 번을 넘긴다(그 뒤 90초) · 상한 30분
+  if (process.env.T1979_MODE === 'dayclose') {
+    R.calm = [Date.now() + 5000, Date.now() + 20000]; const lim = Date.now() + 30 * 60000; R.days = [];
+    let dayAt = null;
+    while (Date.now() < lim) { await sleep(10000); const o = await look({}); if (o) R.days.push([Date.now(), o.wday]); if (o && o.wday > R.day0 && !dayAt) dayAt = Date.now(); if (dayAt && Date.now() - dayAt > 90000) break; }
+    R.dayAt = dayAt; clearInterval(wiv); await sleep(1000);
+    R.mark = []; R.ticks = ticks; R.obs = rd(); R.stat = ((await look({})) || {}).stat;
+    fs.writeFileSync(`${DDIR}/result.json`, JSON.stringify(R));
+    console.log(JSON.stringify({ bootS: R.bootS, day0: R.day0, dayAt: R.dayAt, days: R.days.slice(-3), ticks: ticks.length, sv: R.obs.filter((x) => x.k === 'sv').length }));
+    process.exit(0);
+  }
   const A = await open(`username=&name=t1979trade&color=%23ffffff`); const pid = A.welcome.playerId; R.pid = pid;
   send(A, { type: 'teleport_debug', x: VX, y: VY }); await sleep(1500);
   send(A, { type: '__e2e_give', kgs: { fish: Array(120).fill(1.2) }, items: { berry: 200, pillar: 6, rafter: 8, thatch: 8, plank: 16 }, tools: ['hammer'], quiet: true }); await sleep(3000);
