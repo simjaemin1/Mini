@@ -20175,6 +20175,28 @@
    "core": true,
    "why": "core"
   },
+  "test-t2019-dist-cache.js": {
+   "cls0": "나",
+   "why0": "딸린 프로세스(spawnSync node)",
+   "cls": "나",
+   "maxSec": 199.2,
+   "same5": null,
+   "core": false,
+   "why": "199.2초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 199.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "long": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
