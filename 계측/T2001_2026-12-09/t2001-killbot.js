@@ -43,7 +43,7 @@ const VM=require(${JSON.stringify(path.join(ROOT, 'server', 'villages.js'))});
 const LDB=require(${JSON.stringify(path.join(ROOT, 'server', 'zone-local-db.js'))});
 const D=process.env.PROBE_DIR; let H=null;
 // 얹기가 쓰는 행(그 행의 곳간 = 얹은 뒤 값)을 잡는다 — 부팅 전에 감싼다
-{ const real=LDB.updateVillageState; const cap={}; LDB.updateVillageState=function(id,econ){ const r=real.apply(this,arguments); if(/_t2001Replay/.test(new Error().stack||'')){ try{ const s=JSON.parse(econ).storage||{}; const o={}; for(const k of Object.keys(s)) if(typeof s[k]==='number') o[k]=s[k]; cap[id]=o; fs.writeFileSync(D+'/replay-cap.json',JSON.stringify(cap)); }catch(e){} } return r; }; }
+{ const real=LDB.updateVillageState; const cap={}, side={}; LDB.updateVillageState=function(id,econ){ const r=real.apply(this,arguments); if(/_t2001Replay/.test(new Error().stack||'')){ try{ const s=JSON.parse(econ).storage||{}; const o={}; for(const k of Object.keys(s)) if(typeof s[k]==='number') o[k]=s[k]; cap[id]=o; fs.writeFileSync(D+'/replay-cap.json',JSON.stringify(cap)); const E1=JSON.parse(econ); side[id]={ hw: E1._t728HuntWk||null, keys: Object.keys(E1).sort() }; fs.writeFileSync(D+'/replay-side.json',JSON.stringify(side)); }catch(e){} } return r; }; }
 // 사람 저장(central HTTP) — 부른 때 → 닿은 때 ms 를 적는다 · T2001_SLOW ms 만큼 늦춰 보낼 수 있다(창 재현)
 { const CC=require(${JSON.stringify(path.join(ROOT, 'server', 'central-client'))}); const realU=CC.updatePlayer; const SLOW=+(process.env.T2001_SLOW||0);
   CC.updatePlayer=function(id,patch){ const t0=Date.now(); const args=arguments; const go=()=>realU.apply(CC,args); const pr=SLOW?new Promise((r)=>setTimeout(r,SLOW)).then(go):go();
@@ -81,7 +81,7 @@ const downP = (p, sig) => new Promise((r) => { if (!p || p.exitCode !== null) re
 function dbRead(VID) {   // 죽은 뒤 — 존 DB: 그 마을 행 곳간 · 일지 줄(그 마을) · 문별 차 합
   const db = new (require('node:sqlite').DatabaseSync)(`${DDIR}/w.db`);
   try { const o = { storage: {}, lines: 0, doors: {}, sum: {} }; const row = db.prepare('SELECT econ_state FROM villages WHERE id = ?').get(VID);
-    try { const s = JSON.parse(row.econ_state).storage || {}; for (const [k, v] of Object.entries(s)) if (typeof v === 'number') o.storage[k] = v; } catch (e) {}
+    try { const E0 = JSON.parse(row.econ_state); const s = E0.storage || {}; for (const [k, v] of Object.entries(s)) if (typeof v === 'number') o.storage[k] = v; o.hw = E0._t728HuntWk || null; o.keys = Object.keys(E0).sort(); } catch (e) {}
     const has = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='village_door_journal'").get(); o.table = has;
     if (has) for (const r of db.prepare('SELECT vid, door, data FROM village_door_journal ORDER BY vid, seq').all()) { if (r.vid !== VID) { o.other = (o.other || 0) + 1; continue; } o.lines++; o.doors[r.door] = (o.doors[r.door] || 0) + 1;
       const J = JSON.parse(r.data); for (const [k, ab] of Object.entries(J.s || {})) o.sum[k] = (o.sum[k] || 0) + ((ab[1] == null ? 0 : ab[1]) - (ab[0] == null ? 0 : ab[0])); }
@@ -100,7 +100,7 @@ const add = (a, b) => { const d = Object.assign({}, a); for (const [k, x] of Obj
   await upZ('zone1');
   let L0 = null; for (let i = 0; i < 120; i++) { L0 = await look({ vils: true }); if (L0 && !L0.nov && L0.vils && L0.vils.length) break; await sleep(2000); }
   R.day0 = L0.wday; R.atomic = L0.atomic;
-  const vil = L0.vils.slice().sort((a, b) => (b.n - a.n) || (b.food - a.food))[0]; R.vil = vil; const VID = vil.vid;
+  const vil = (process.env.T2001_VID && L0.vils.find((x) => x.vid === +process.env.T2001_VID)) || L0.vils.slice().sort((a, b) => (b.n - a.n) || (b.food - a.food))[0]; R.vil = vil; const VID = vil.vid;   // ★[T2011] T2001_VID = 고른 마을(사냥꾼 작업 셀 `_t728HuntWk` 이 있는 마을)
   const VX = vil.ccx * 32 + 16 + 64, VY = vil.ccy * 32 + 16;
   const A = await open(`username=&name=t2001kill&color=%23ffffff`); const pid = A.welcome.playerId, tok = A.welcome.guestToken; R.pid = pid;
   send(A, { type: 'teleport_debug', x: VX, y: VY }); await sleep(1500);
@@ -141,6 +141,8 @@ const add = (a, b) => { const d = Object.assign({}, a); for (const [k, x] of Obj
   await close(B2);
   // 판정
   const exp = add(R.db.storage, R.db.sum), got = R.after.cap ? R.after.cap[VID] : null;
+  const SD = (() => { try { return JSON.parse(fs.readFileSync(`${DDIR}/replay-side.json`, 'utf8'))[VID]; } catch (e) { return null; } })();
+  R.hw = SD ? { before: R.db.hw ? R.db.hw.length : 0, replay: SD.hw ? SD.hw.length : 0, same: JSON.stringify(SD.hw) === JSON.stringify(R.db.hw), keysOnlyBefore: (R.db.keys || []).filter((k) => !SD.keys.includes(k)), keysOnlyReplay: SD.keys.filter((k) => !(R.db.keys || []).includes(k)) } : null;
   R.check = {
     journal: R.db.lines, doors: R.db.doors,
     replayExact: got ? Object.keys(sub(got, exp)).length === 0 : (R.db.lines === 0 ? 'no-journal' : false), replayDiff: got ? sub(got, exp) : null,
@@ -154,6 +156,6 @@ const add = (a, b) => { const d = Object.assign({}, a); for (const [k, x] of Obj
     const s2 = add(mapK(sub(invB, n > T.length ? R.inv0 : invA)), R.db.sum); const big = Object.entries(s2).filter(([, x]) => Math.abs(x) >= 1); R.check.conserve = { n, sum: s2, big }; }
   fs.writeFileSync(`${DDIR}/result.json`, JSON.stringify(R, null, 1));
   fs.writeFileSync(`${DDIR}/result.json`, JSON.stringify(R, null, 1));
-  console.log(JSON.stringify({ knob: R.knob, kill: KILL, vil: VID, atomic: R.atomic, takes: R.takes, req: R.req, trades: R.trades.length, sv1: R.obs1, check: R.check, rep: R.after.rep }));
+  console.log(JSON.stringify({ knob: R.knob, kill: KILL, vil: VID, atomic: R.atomic, takes: R.takes, req: R.req, trades: R.trades.length, sv1: R.obs1, check: R.check, rep: R.after.rep, hw: R.hw }));
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

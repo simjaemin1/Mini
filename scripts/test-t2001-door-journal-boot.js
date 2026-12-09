@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 2
+// @bait 3
 // === scripts/test-t2001-door-journal-boot.js — 다시 뜰 때 문 일지를 얹는다(T2001 · 곳간 거래 일지 셋째 걸음 · 2026-12-09) ======
 //
 // ★왜: 켬(`T1984_DOOR_JOURNAL=1`) · 원자 모드에서 플레이어 곳간 문은 온 세계 원자 저장 대신 일지 한 줄만 쓴다(T1996). 존이 그 뒤 죽으면 마을 행은 마지막
@@ -15,6 +15,8 @@
 //   ⑤ ㉣ 부팅 뒤 첫 문 = 일지 길(원자 저장 0 · 일지 1 — 부팅 base)
 //   ⑥ 얹기 ms(일지 0 · 27 · 300줄)
 //   ⑦ 미끼(훅이 글자 한 자리만 바꿔 싣는다): M1 얹기 줄을 뺌 ⇒ ② ㉠ 빨강 · M2 지우기를 얹기와 다른 트랜잭션으로(행은 맨 UPDATE · 지우기는 다음 틱) ⇒ ③ ㉡ 빨강(두 번 얹힘)
+//      · M3 얹기를 켬 갈래로만 ⇒ ⑧ 빨강
+//   ⑧ ★[T2011 · T2001 회부 2] 켬으로 문 → SIGKILL → `T1984_DOOR_JOURNAL=0` 으로 다시 뜸: 손잡이와 상관없이 표가 있으면 얹는다(합 보존 · 일지 0) · 끔 부팅 뒤 첫 문 = 원자 저장(일지 길 아님)
 // 실행: node scripts/test-t2001-door-journal-boot.js   (존 열넷 · 사슬 다섯 나란히 · 약 3 ~ 5분)
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -23,10 +25,11 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const J = (o) => JSON.stringify(o);
-const REPLAY_LINE = '  if (T1984_DOOR_JOURNAL) _t2001Replay(G);';
+const REPLAY_LINE = '  if (T1984_DOOR_JOURNAL || (state.db && state.db.doorJournalOn && state.db.doorJournalOn())) _t2001Replay(G);';   // ★[T2011] 손잡이와 상관없이 표가 있으면
 const WRITE_LINE = '      db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day);   // 행 쓰기 + 이 마을 일지 지움(한 트랜잭션)';
 const BAITS = {
   m1: ['M1 얹기 줄을 뺌', 'villages', REPLAY_LINE, '  if (false) _t2001Replay(G);'],
+  m3: ['M3 얹기를 켬 갈래로만(T2001 꼴 · `=0` 부팅은 안 얹음)', 'villages', REPLAY_LINE, '  if (T1984_DOOR_JOURNAL) _t2001Replay(G);'],
   m2: ['M2 지우기를 얹기와 다른 트랜잭션으로', 'villages', WRITE_LINE,
     "      db.db.prepare('UPDATE villages SET econ_state = ?, population = ?, day = ? WHERE id = ?').run(serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day, vil.dbId); { const _v = vil.dbId; setImmediate(() => db.clearDoorJournal(state.zoneId, _v)); }"],
 };
@@ -37,7 +40,7 @@ const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'), Z =
 {
   const boot = V.slice(V.indexOf('function _t732Boot()'), V.indexOf('function _t728Restore()'));
   const iA = boot.indexOf('G.attach(v, sv, null)'), iR = boot.indexOf(REPLAY_LINE), iH = boot.indexOf('setLotHook(G.hooks)');
-  ok(iA > 0 && iR > iA && iH > iR, '얹기 줄 = `_t732Boot` 장부 붙이기 고리 뒤 · 훅 꽂기 앞 · 켬 갈래만', J({ iA, iR, iH }));
+  ok(iA > 0 && iR > iA && iH > iR, '얹기 줄 = `_t732Boot` 장부 붙이기 고리 뒤 · 훅 꽂기 앞 · 켬 또는 일지 표가 있을 때', J({ iA, iR, iH }));
   ok(V.split(REPLAY_LINE).length === 2 && V.split(WRITE_LINE).length === 2, '미끼 자리 둘이 한 곳씩');
   const relic = Z.slice(Z.indexOf('function doSellIronRelic'), Z.indexOf('function doCraft(player'));
   ok(/t1996RelicBegin\(player\.x, player\.y, SHOP_RANGE_PX\)/.test(relic) && relic.indexOf('t1996RelicBegin') < relic.indexOf('_t732DoorBegin(player') && /t983Save\(r\.village, _tj\)/.test(relic) && /const \{ best, bestD \} = _relicPick\(px, py, maxDistPx\);/.test(V), '위세품 문 들머리(장부 문 앞 · 같은 마을 고르기 함수)');
@@ -126,7 +129,7 @@ const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: '
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2001', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T1984_DOOR_JOURNAL: '1' }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
 const readJ = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
-let PORT = require('./lib-port').ports(14, 40200), nRun = 0;
+let PORT = require('./lib-port').ports(18, 40200), nRun = 0;
 const run = async (tag, db, extra) => {
   const out = path.join(TMP, tag + '.json'), port = PORT + (nRun++);
   const env = zoneEnv(db, port, Object.assign({ T2001_OUT: out }, extra)); env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim();
@@ -160,12 +163,14 @@ const expectOf = (d1, R1) => { const E = {}; for (const vid of new Set(R1.jr.map
     ins.run('hanbando', xid, m + 1, 0, Date.now(), 'plant-bad', J({ s: { food: [f0, f0 + 7] }, t: {}, ops: [], bad: ['tx'] }));
     ins.run('hanbando', xid, m + 2, 0, Date.now(), 'plant-neg', J({ s: { food: [f0, f0 - 1e6] }, t: {}, ops: [], bad: [] }));
   } finally { d.close(); } };
-  const [A, B, C, E, M] = await Promise.all([
+  const [A, B, C, E, M, F, Gc] = await Promise.all([
     chain('a', [['d1', DOORS], ['b2', BOOT]]),
     chain('b', [['d1', DOORS], ['die', DIE], ['b3', BOOT, plant]]),
     chain('c', [['d1', DOORS], ['b2', Object.assign({ T2001_BAIT: J(BAITS.m1.slice(1)) }, BOOT)]]),
     chain('e', [['d1', DOORS], ['die', Object.assign({ T2001_BAIT: J(BAITS.m2.slice(1)) }, DIE)], ['b3', Object.assign({ T2001_BAIT: J(BAITS.m2.slice(1)) }, BOOT)]]),
     chain('m', [['d1', DOORS]]),
+    chain('f', [['d1', DOORS], ['b2', Object.assign({ T1984_DOOR_JOURNAL: '0' }, BOOT)]]),
+    chain('g', [['d1', DOORS], ['b2', Object.assign({ T1984_DOOR_JOURNAL: '0', T2001_BAIT: J(BAITS.m3.slice(1)) }, BOOT)]]),
   ]);
   //   ⑥ 얹기 ms — 일지 0 · 27 · 300줄(같은 마을 · 같은 줄을 seq 만 늘려 복제)
   const mk = (n) => { const db = path.join(TMP, 'm' + n + '.db'); copyDb(path.join(TMP, 'm.db'), db); const d = new DatabaseSync(db); try {
@@ -209,11 +214,23 @@ const expectOf = (d1, R1) => { const E = {}; for (const vid of new Set(R1.jr.map
   console.log('\n⑥ 얹기 ms');
   const ms = (r) => r && r.rep ? +(+r.rep.ms).toFixed(2) : null;
   ok([m0, m27, m300].every((r) => r && r.rep && r.rep.runs === 1) && m27.rep.lines === 27 && m300.rep.lines === 300, '일지 0 · 27 · 300줄 얹기(ms)', J({ l0: ms(m0), l27: ms(m27), l300: ms(m300), neg300: m300.rep && m300.rep.neg }));
+  console.log('\n⑧ 켬으로 죽은 세계를 `=0` 으로 다시 띄움(T2011)');
+  {
+    const EXPF = expectOf(F.d1, F.d1Db), vf = Object.keys(EXPF).map(Number), capF = (F.b2 && F.b2.cap) || {};
+    const misF = vf.map((v) => [v, sameS(capF[v], EXPF[v])]).filter((x) => x[1].length || !capF[x[0]]);
+    ok(!!(F.b2 && F.b2.rep) && F.b2.rep.runs === 1 && vf.length === 2 && misF.length === 0, '★★`=0` 부팅도 얹는다 — 얹은 곳간 = 마지막 행 + 문 몫(두 마을 · 합 보존)', J({ vids: vf, mis: misF, rep: F.b2 && F.b2.rep && { lines: F.b2.rep.lines, vils: F.b2.rep.vils }, err: F.b2 && F.b2.err }));
+    const bfF = ((F.b2 && F.b2.doors) || []).find((d) => d.name === 'boot-first-sell') || {};
+    ok(F.b2 && F.b2.nJ0 === 0 && bfF.atomic === 1 && bfF.journal === 0 && F.b2Db.jr.length === 0, '`=0` 얹은 뒤 일지 0 · 끔 부팅 뒤 첫 문 = 원자 저장(일지 길 아님)', J({ nJ0: F.b2 && F.b2.nJ0, bf: bfF, left: F.b2Db.jr.length }));
+  }
   console.log('\n⑦ 미끼');
   const capC = (C.b2 && C.b2.cap) || {}, EXPC = expectOf(C.d1, C.d1Db);
   ok(!Object.keys(EXPC).every((v) => capC[v] && sameS(capC[v], EXPC[v]).length === 0), `미끼 ${BAITS.m1[0]} ⇒ ② ★★ 빨강(바꾼 자리 villages.js _t732Boot 한 곳)`, J({ cap: Object.keys(capC), err: C.b2 && C.b2.err }));
   const EXPE = expectOf(E.d1, E.d1Db), fe = Object.keys(EXPE).map(Number).sort((a, b) => a - b)[0], vidsE = (E.b3 && E.b3.rep && E.b3.rep.vids) || [];
   ok(!!(E.b3 && E.b3.rep) && vidsE.includes(fe), `미끼 ${BAITS.m2[0]} ⇒ ③ ★★ 빨강(첫 마을이 다시 얹힘 · 바꾼 자리 villages.js _t2001Replay 한 곳)`, J({ first: fe, vids: vidsE, code: E.b3 && E.b3.code }));
+  {
+    const EXPG = expectOf(Gc.d1, Gc.d1Db), capG = (Gc.b2 && Gc.b2.cap) || {};
+    ok(!Object.keys(EXPG).every((v) => capG[v] && sameS(capG[v], EXPG[v]).length === 0), `미끼 ${BAITS.m3[0]} ⇒ ⑧ ★★ 빨강(바꾼 자리 villages.js _t732Boot 한 곳)`, J({ cap: Object.keys(capG), runs: Gc.b2 && Gc.b2.rep && Gc.b2.rep.runs }));
+  }
   console.log(`\n=== T2001: 통과 ${pass} · 실패 ${fail} ===`);
   process.exit(fail ? 1 : 0);
 })();

@@ -20677,7 +20677,7 @@ function _t2001Replay(G) {
     _t2001Stat.err++; console.error(`[${state.zoneId}] 🧺 [T2001] 일지 얹기 실패 — 존을 멈춘다(남은 일지는 다음 부팅에 얹힌다):`, e && e.stack || e); process.exit(70);
   }
   finally { _t2001Stat.ms += Number(process.hrtime.bigint() - t0) / 1e6; }
-  _t1996Mark(state.villages);   // 부팅 base = 읽은 행 · 얹고 쓴 행
+  if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // 부팅 base = 읽은 행 · 얹고 쓴 행(★[T2011] 끔으로 얹었으면 base 를 안 세운다 — 끔 = 문이 일지를 안 탄다)
 }
 // ★[T983] 거래 순간 곳간 행 저장 — 부르는 자리(zone.js): 곳간 넣기 · 기부 · 거래소 · 납품 · 촌장 꺼내기 · 철기 위세품 팔기. 인자 = 마을 객체 · dbId · 마을 이름 중 하나.
 function t983Save(v, tok) {
@@ -26564,7 +26564,7 @@ function _t732Boot() {
     if (sv) { saved++; _t732Saved.delete(v); }
     if (G.attach(v, sv, null)) n++;
   }
-  if (T1984_DOOR_JOURNAL) _t2001Replay(G);   // ★[T2001] 켬 = 마지막 행 위에 그 뒤 문 일지를 얹고(마을마다 행 쓰기 = 일지 지움 한 트랜잭션) · 부팅 base 를 세운다(끔 = 이 줄이 첫 비교에서 빠진다)
+  if (T1984_DOOR_JOURNAL || (state.db && state.db.doorJournalOn && state.db.doorJournalOn())) _t2001Replay(G);   // ★[T2011] 손잡이와 상관없이 일지 표가 있으면 얹는다(켬으로 돌다 죽은 세계를 `=0` 으로 띄워도 문 몫을 안 잃음 · 표 없음 = 이 줄이 첫 비교에서 빠진다)   // ★[T2001] 켬 = 마지막 행 위에 그 뒤 문 일지를 얹고(마을마다 행 쓰기 = 일지 지움 한 트랜잭션) · 부팅 base 를 세운다(끔 = 이 줄이 첫 비교에서 빠진다)
   if (state.econV2 && typeof state.econV2.setLotHook === 'function') state.econV2.setLotHook(G.hooks);
   try { require('../sim/war-core').setLotHook(G.hooks); } catch (e) {}
   try { const E1 = _lifeEcon(); if (E1 && typeof E1.setLotHook === 'function') E1.setLotHook(G.hooks); } catch (e) {}   // ★[T748] econ 고르게 대기 칸(T227 — `_t368Pend` · `_t100Pend`)
