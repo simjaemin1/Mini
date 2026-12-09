@@ -18380,13 +18380,14 @@ function tryVillageDeposit(player, buildingId, want, _donVil) {
     if (_sp) { send(player.ws, { type: 'notice', text: `🏘️ ${_sp}` }); return; }
   }
   const _uo = T725_HALL ? _unitsOfFor(player) : undefined;   // ★[T725 ①] 끄면 종전 개수 × 환산율
+  const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vil, _donVil ? 'donate' : 'hall') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만 토큰 · 끔 = null)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null;
   try { r = SimVillages.playerVillageDeposit(vil, player.inventory, want || {}, _uo); }
   finally { _t732DoorEnd(_d732, player, !!(r && r.ok), vil, _uo); }   // ★[T732] 낸 로트를 곳간 장부에 그 나이째(던져도 문은 닫는다 · 끄면 무동작)
   if (!r.ok) { send(player.ws, { type: 'notice', text: `🏘️ ${r.err}` }); return; }
   if (T725_HALL) { for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n); Carry.reconcile(player, player.inventory); }   // ★[T725 ①] 낸 개체를 장부에서 뺀다
-  if (SimVillages.t983Save) SimVillages.t983Save(vil);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작)
+  if (SimVillages.t983Save) SimVillages.t983Save(vil, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작) · ★[T1996] 토큰이 살아 있으면 일지 한 줄
   savePlayer(player);
   sendInventory(player);
   const kv = Object.entries(r.taken).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
@@ -18621,10 +18622,11 @@ function _memberLine(player, vid) {
 function tryVillageWithdraw(player, vid, res, qty) {
   const fin = (r) => {
     if (!r || !r.ok) { send(player.ws, { type: 'notice', text: `🏘️ ${(r && r.err) || '곳간을 열지 못했습니다.'}` }); return r; }
-    if (SimVillages.t983Save) SimVillages.t983Save(vid | 0);   // ★[T983] 곳간 행도 이 순간에(사람 저장 `_afterWithdraw` 보다 먼저 · 끔 = 무동작)
+    if (SimVillages.t983Save) SimVillages.t983Save(vid | 0, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장 `_afterWithdraw` 보다 먼저 · 끔 = 무동작) · ★[T1996] 기다림(then)으로 온 판은 토큰이 이미 죽어 종전 길
     _afterWithdraw(player, r);
     return r;
   };
+  const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'withdraw') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
   const r = Membership.withdrawChief(player, vid | 0, res, qty);
   if (r && typeof r.then === 'function') {
     return r.then(fin).catch(() => { send(player.ws, { type: 'notice', text: '🏘️ 곳간을 열지 못했습니다. 잠시 뒤 다시 해 보십시오.' }); return null; });
@@ -18777,6 +18779,7 @@ function tryVillageTradeExec(player, vid, giveRes, takeRes, qty, want, numeraire
   const _sp = _spoiledGuardRes(player, giveRes);   // ★[부패] 상한 것은 거래소가 안 받는다
   if (_sp) { send(player.ws, { type: 'notice', text: `🏪 ${_sp}` }); return; }
   const _uo = _unitsOfFor(player);
+  const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'trade') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
   try { r = SimVillages.villageTradeExec(vid | 0, player.x, player.y, player.inventory, giveRes, takeRes, qty, _uo, want, Membership.feeRateOf(player, vid | 0), Membership.feeOweOf(player, vid | 0)); }   // ★[T1151] 끝수 장부   // ★[T1137] 수수료율
@@ -18786,7 +18789,7 @@ function tryVillageTradeExec(player, vid, giveRes, takeRes, qty, want, numeraire
   // ★내준 개체를 장부에서 **실제로 뺀다** — 위 환산은 `peekKg`(보기)였다. 안 빼면 무게가 안 준다.
   for (const [it, n] of Object.entries(r.gaveItems || {})) Carry.takeKg(player, it, n);
   Carry.reconcile(player, player.inventory);
-  if (SimVillages.t983Save) SimVillages.t983Save(vid | 0);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작)
+  if (SimVillages.t983Save) SimVillages.t983Save(vid | 0, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작) · ★[T1996] 토큰이 살아 있으면 일지 한 줄
   savePlayer(player);
   sendInventory(player);
   const gave = Object.entries(r.gaveItems || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
@@ -18806,6 +18809,7 @@ function tryVillageDeliver(player, vid, item, want) {
   const _sp = _spoiledGuardItems(player, [item]);   // ★[부패] 게시판 납품도 같은 판정(같은 함수)
   if (_sp) { send(player.ws, { type: 'notice', text: `📋 ${_sp}` }); return; }
   const _uo = _unitsOfFor(player);
+  const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'deliver') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
   try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo); }
@@ -18813,7 +18817,7 @@ function tryVillageDeliver(player, vid, item, want) {
   if (r.err) { send(player.ws, { type: 'notice', text: `📋 ${r.err}` }); return; }
   for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n);   // ★납품한 개체를 장부에서 뺀다
   Carry.reconcile(player, player.inventory);
-  if (SimVillages.t983Save) SimVillages.t983Save(vid | 0);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작)
+  if (SimVillages.t983Save) SimVillages.t983Save(vid | 0, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작) · ★[T1996] 토큰이 살아 있으면 일지 한 줄
   savePlayer(player);
   sendInventory(player);
   const gave = Object.entries(r.taken || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');

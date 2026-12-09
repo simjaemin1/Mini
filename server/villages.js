@@ -6678,7 +6678,7 @@ function _t1775Flush(why) {   // 표가 있고 미룰 때가 아니면 한 덩�
   else {
     const day = state.world.day | 0, rows = [];
     for (const v of _t1775Pend) rows.push({ id: v.dbId, econ: serializeEcon(v.econ), pop: v.econ.npcs.length, day });
-    try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); } catch (e) { _t1775Stat.err++; console.error(`[${state.zoneId}] 🏘️ [T1775] 한 덩이 저장 실패(표는 남긴다):`, e.message); return false; }
+    try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); if (T1984_DOOR_JOURNAL) _t1996Mark(_t1775Pend); } catch (e) { _t1775Stat.err++; console.error(`[${state.zoneId}] 🏘️ [T1775] 한 덩이 저장 실패(표는 남긴다):`, e.message); return false; }
     _t728Stat.metaSaves++; _t1775Stat.rows += rows.length;
   }
   if (_t1806At != null) _t1806Done(_t1806P983 ? 't983' : 'door');
@@ -12279,7 +12279,7 @@ function init(deps) {
     // 신규 시딩분의 econ_state 최초 저장 (트랜잭션 밖 — 시딩 자체는 이미 원자적)
     for (const vil of state.villages) {
       const row = dbRows.find(r => r.id === vil.dbId);
-      if (row && !row.econ_state) db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, world.day);
+      if (row && !row.econ_state) { db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, world.day); if (T1984_DOOR_JOURNAL) _t1996Mark([vil]); }   // ★[T1996] 켬 = 행이 쓰인 순간의 곳간 값
     }
 
     // --- Stage 2: NPC 스폰 (부팅은 목표치까지 한 번에 — 클라 접속 전) ---
@@ -14852,7 +14852,7 @@ function onGameTick(now) {
     try { if (_warSnapRequest()) state.saveQueue = []; } catch (e) { console.error(`[${state.zoneId}] WAR_SNAP atomic save failed:`, e.message); }
   } else if (state.saveQueue && state.saveQueue.length) {
     const vil = state.saveQueue.shift();
-    try { state.db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day); } catch (e) { console.error(`[${state.zoneId}] 🏘️ 마을 저장 실패(재큐):`, e.message); state.saveQueue.push(vil); }
+    try { state.db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day); if (T1984_DOOR_JOURNAL) _t1996Mark([vil]); } catch (e) { console.error(`[${state.zoneId}] 🏘️ 마을 저장 실패(재큐):`, e.message); state.saveQueue.push(vil); }
     if (T728_KEEP && !state.saveQueue.length) { try { _t728SaveMeta(); } catch (e) { console.error(`[${state.zoneId}] 🏘️ [T728] 메타 행 저장 실패:`, e.message); } }   // ★[T728] 그날 마을 행이 다 적힌 순간의 world 메타
   }
   // ★★[2026-08-26 재민 확정 · 테스트 전용] **게임일 정지.**
@@ -20587,9 +20587,57 @@ function cropAtCell(cx, cy) {
   return e ? e.c : null;
 }
 function villageByDbId(dbId) { return (state.byDbId && state.byDbId.get(dbId | 0)) || null; }
+// ★★[T1996 2026-12-09 · 손잡이 `T1984_DOOR_JOURNAL` — '1' 만 켬 · 끔 = 아래를 아무도 안 탄다(문은 토큰 null · 표 안 생김 · 세계 값 · 저장 바이트 무변)]
+//   곳간 거래 일지 둘째 걸음(쓰는 쪽 · S5 T1979 후보 B · T1984 설계 한 장). 원자 모드(`_warSnapNeedsAtomic`)에서 플레이어 곳간 문(거래소 팔기 · 사기 ·
+//   게시판 납품 · 회관 넣기 · 기부 · 꺼내기)은 온 세계 원자 저장(1.3 ~ 1.6초 · 존 모두가 멈춤 · T1979) 대신 그 문이 곳간에 한 일
+//   (`granary-lots.journalEnd` — 칸 값 a→b · 로트 차례)을 일지 표에 한 줄 쓴다. 마을 행이 쓰이면 DB 가 같은 트랜잭션에서 그 마을 일지를 지운다.
+//   ⚠ 이 카드는 반쪽 — 다시 뜰 때 일지를 얹는 문(부팅)은 다음 카드(T1996 PM 결정). 그래서 켬 기본으로 두지 않는다.
+//   옛 길(지금 길 = 원자 저장)로 떨어지는 조건(T1984 설계 §5): ① 일지 표지(`bad` — 되돌린 문 · 다른 마을 장부 · 사람의 눈 · 숫자 아닌 칸)
+//   ② `base`(그 마을 행이 마지막으로 쓰인 순간의 곳간 값 — 여섯 쓰기 자리 뒤 `_t1996Mark`) + 앞 일지 차 + 이 문 차 < 0 인 칸(또는 base 없음 — 부팅 뒤 첫 행 쓰기 전)
+//   ③ 마감 중(`tickJobs` · `_t731`) ④ 곳간 · 국고 밖 칸을 바꾸는 문(위세품 · 집터 · 구제 한 끼 — 토큰을 안 받는다) ⑤ T732 끔(장부 없음 → 토큰 null).
+//   들머리(`t1996Begin`)와 쓰기(`t983Save(v, tok)`)는 같은 동기 턴 — 턴이 끝나면(마이크로태스크) 쓰지 않은 토큰은 버린다(그 사이 econ 틱 · await 0).
+const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL === '1';
+const _t1996Stat = { begin: 0, journal: 0, bytes: 0, maxBytes: 0, ms: 0, maxMs: 0, drop: 0, old: { bad: 0, base: 0, noBase: 0, close: 0, tok: 0, err: 0 }, last: null };
+let _t1996Tok = null, _t1996Seq = null;
+function _t1996Nums(o) { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const x = o[k]; if (typeof x === 'number') out[k] = x; } return out; }
+function _t1996Mark(vils) { for (const vil of vils) { if (!vil || !vil.econ) continue; vil._t1996B = _t1996Nums(vil.econ.storage); vil._t1996S = {}; } }
+function _t1996VilOf(v) { return (v && typeof v === 'object') ? (v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null) : typeof v === 'number' ? villageByDbId(v) : null; }
+function t1996Begin(v, door) {
+  if (!T1984_DOOR_JOURNAL || !state.ready || !state.db || !state.db.appendDoorJournal || !_warSnapNeedsAtomic()) return null;
+  const vil = _t1996VilOf(v); if (!vil || !vil.econ || vil.dbId == null) return null;
+  const G = _t732GranMod(); if (!G || !G.journalBegin || !G.journalBegin(vil.econ)) return null;
+  const tok = { vil, door: String(door || ''), live: true };
+  _t1996Tok = tok; _t1996Stat.begin++;
+  queueMicrotask(() => { if (!tok.live) return; tok.live = false; _t1996Stat.drop++; if (_t1996Tok === tok) { _t1996Tok = null; G.journalEnd(); } });   // 쓰지 않은 문(거절 · 던짐) — 턴 끝에 버린다
+  return tok;
+}
+function _t1996Write(tok) {
+  const G = _t732GranMod();
+  if (!tok.live || _t1996Tok !== tok || !G) { _t1996Stat.old.tok++; return false; }
+  tok.live = false; _t1996Tok = null;
+  const J = G.journalEnd(), vil = tok.vil;
+  if (!J || (J.bad && J.bad.length)) { _t1996Stat.old.bad++; return false; }
+  if (state.tickJobs || state._t731) { _t1996Stat.old.close++; return false; }
+  const B = vil._t1996B, S = vil._t1996S || (vil._t1996S = {});
+  if (!B) { _t1996Stat.old.noBase++; return false; }
+  for (const [k, ab] of Object.entries(J.s || {})) { const d = (ab[1] == null ? 0 : ab[1]) - (ab[0] == null ? 0 : ab[0]); if ((B[k] || 0) + (S[k] || 0) + d < -1e-9) { _t1996Stat.old.base++; return false; } }
+  const t0 = process.hrtime.bigint();
+  try {
+    if (_t1996Seq == null) _t1996Seq = (state.db.doorJournalMaxSeq ? state.db.doorJournalMaxSeq() : 0);
+    const js = JSON.stringify(J);
+    state.db.appendDoorJournal(state.zoneId, vil.dbId, ++_t1996Seq, state.world ? state.world.day | 0 : 0, tok.door, js);
+    for (const [k, ab] of Object.entries(J.s || {})) S[k] = (S[k] || 0) + ((ab[1] == null ? 0 : ab[1]) - (ab[0] == null ? 0 : ab[0]));
+    const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+    _t1996Stat.journal++; _t1996Stat.bytes += js.length; if (js.length > _t1996Stat.maxBytes) _t1996Stat.maxBytes = js.length; _t1996Stat.ms += ms; if (ms > _t1996Stat.maxMs) _t1996Stat.maxMs = ms;
+    _t1996Stat.last = { vid: vil.dbId, door: tok.door, seq: _t1996Seq, bytes: js.length };
+    _t983Stat.n++;
+    return true;
+  } catch (e) { _t1996Stat.old.err++; console.error(`[${state.zoneId}] 🏘️ [T1996] 일지 쓰기 실패(종전 원자 저장으로):`, e.message); return false; }
+}
 // ★[T983] 거래 순간 곳간 행 저장 — 부르는 자리(zone.js): 곳간 넣기 · 기부 · 거래소 · 납품 · 촌장 꺼내기 · 철기 위세품 팔기. 인자 = 마을 객체 · dbId · 마을 이름 중 하나.
-function t983Save(v) {
+function t983Save(v, tok) {
   if (!T983_GRANARY_SAVE) return false;
+  if (tok && _t1996Write(tok)) return true;   // ★[T1996] 켬 · 원자 모드 · 옛 길 조건 0 = 일지 한 줄(온 세계 저장 대신) · 아니면 아래 종전 길
   if (T1773_MARKET_LEAVE) {   // ★[T1789] 켬 = 마을 한 행도 한 덩이 문으로(하루 안 정산 뒤 마을 행만 나가 "곳간은 정산 뒤 · 캐러밴은 정산 전" 반쪽이 서지 않게 · 끔 = 아래 종전 길)
     const vil = (v && typeof v === 'object') ? (v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null) : typeof v === 'number' ? villageByDbId(v) : (state.villages || []).find((x) => x.name === v) || null;
     if (!vil || !vil.econ || vil.dbId == null) { _t983Stat.miss++; return false; }
@@ -20612,7 +20660,7 @@ function _vilRowSave(v, S, mark) {
     if (_warSnapNeedsAtomic()) {
       const saved = _warSnapRequest(); if (!saved) { S.skipClose++; if (mark) mark.add(vil); return false; }
       js = { length: saved.rowBytes.get(vil.dbId) || 0 };
-    } else { js = serializeEcon(vil.econ); state.db.updateVillageState(vil.dbId, js, vil.econ.npcs.length, state.world.day); }
+    } else { js = serializeEcon(vil.econ); state.db.updateVillageState(vil.dbId, js, vil.econ.npcs.length, state.world.day); if (T1984_DOOR_JOURNAL) _t1996Mark([vil]); }
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
     S.n++; S.ms += ms; if (ms > S.maxMs) S.maxMs = ms;
     S.bytes += js.length; if (js.length > S.maxBytes) S.maxBytes = js.length;
@@ -26292,6 +26340,7 @@ function _warSnapAtomicSave() {
     for (const v of state.villages) if (v.econ && Number.isFinite(v.dbId)) rows.push({ id: v.dbId, econ: serializeEcon(v.econ, checkpoint), pop: v.econ.npcs.length, day: state.world.day });
     const meta = _t728Meta(checkpoint);
     state.db.saveVillagesAndMeta(rows, state.zoneId, meta, state.world.day | 0);
+    if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // ★[T1996] 켬 = 온 세계 행이 쓰인 순간의 곳간 값
     _warSnapStored = T1903_SNAP_CHEAP ? _t1903LastSnap : Object.prototype.hasOwnProperty.call(JSON.parse(meta), 't1517WarSnap');   // ★[T1903] 켬 = 방금 꾸린 칸 표지(같은 뜻 · 메타 글을 다시 파싱하지 않는다)
     return { rowBytes: new Map(rows.map((r) => [r.id, r.econ.length])) };
   } finally {
@@ -26580,6 +26629,7 @@ function t728Shutdown(capMs, done) {
         const rows = [];
         for (const vil of state.villages) { if (!vil.econ || !Number.isFinite(vil.dbId)) continue; rows.push({ id: vil.dbId, econ: serializeEcon(vil.econ), pop: vil.econ.npcs.length, day: state.world.day }); }
         state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), state.world.day | 0);
+        if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // ★[T1996]
         state.saveQueue = []; n = rows.length;
         if (T1331_BEAST_BODY) _t1331Save();   // ★[T1331] 켬만 — 짐승 몸 표도 같은 경계에서(끔 = 무동작)
         if (T1544_BANDIT_SAVE) { try { const B = require('./bandits'); if (B.t1544Save) B.t1544Save(); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T1544] 종료 도적 저장 실패:`, e.message); } }   // ★[T1544] 도적 몸도 같은 경계에서(끔 = 무동작)
@@ -26683,7 +26733,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   _actDay, _actTake,   // ★[T334] 예산 장부 몸통(어부 전용 — T341 이 나무에서 걷어냈다) — 하네스가 규칙을 옮겨 적지 않게 내준다
   _t341TripsPerDay, _t341TreesPerLoad, _t398Cells,   // ★[T341] 하루 왕복 수·짐당 그루 — **걸음이 정한다**(하네스가 유도를 다시 계산해 대조한다) · ★[T398] 나무꾼 후보 셀(고리 · 자·하네스가 이 함수를 부른다)
  
-  t983Save, t983On: () => T983_GRANARY_SAVE,   // ★[T983] 거래 순간 곳간 행 저장
+  t983Save, t983On: () => T983_GRANARY_SAVE,
+  t1996Begin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), on: () => T1984_DOOR_JOURNAL, base: (vid) => { const v = villageByDbId(vid); return v ? { B: v._t1996B || null, S: v._t1996S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
