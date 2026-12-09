@@ -74,7 +74,7 @@ if (process.argv.includes('--worker')) {
   const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
   const mat = world._distMatrix, Bs = P._distProbe.basis, blk = P._distProbe.distBlk;
   const out = { knob: P._distProbe.T2019_DIST_CACHE, ms, mat: sha(fbytes(mat)), fin: mat.every((r) => r.every((d) => isFinite(d))), blk: sha(Buffer.from(blk.buffer)), judged: blk.reduce((s, v) => s + (v ? 1 : 0), 0),
-    bmat: Bs ? sha(fbytes(Bs.mat)) : null, bblk: Bs ? sha(Buffer.from(Bs.blk.buffer)) : null, S: P._distProbe.t2019S, tag: L.filter((l) => /T2019/.test(l)).join(' | ').slice(0, 400) };
+    bmat: Bs ? sha(fbytes(Bs.mat)) : null, bblk: Bs ? sha(Buffer.from(Bs.blk.buffer)) : null, S: P._distProbe.t2019S, dirOf: P._distProbe.t2019Dir({ dbPath: '/a/b/w.db' }), dirMem: P._distProbe.t2019Dir({ dbPath: ':memory:' }), dirNone: P._distProbe.t2019Dir(undefined), lines: L.length, tag: L.filter((l) => /T2019/.test(l)).join(' | ').slice(0, 400) };
   console.log = _l;
   _l('T2019JSON ' + JSON.stringify(out));
   process.exit(0);
@@ -84,14 +84,27 @@ let pass = 0, fail = 0;
 const check = (name, fn) => { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + ' — ' + (e && e.message ? e.message.split('\n')[0] : e)); } };
 const LT = require('./lib-tmp');
 const BASE = LT.dir('t2019');
-function run(o) {
+function envOf(o) {
   const env = Object.assign({}, process.env); delete env.T2019_DIST_CACHE; delete env.T2019_BAIT; delete env.T2019_MOVE; delete env.T2019_TERR;
   if (o.dir) env.T2019_DIST_CACHE = o.dir; if (o.bait) env.T2019_BAIT = o.bait; if (o.move) env.T2019_MOVE = '1'; if (o.terr) env.T2019_TERR = '1';
-  const r = spawnSync(process.execPath, [__filename, '--worker'], { env, encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 });
-  const m = /T2019JSON (.*)/.exec(r.stdout || '');
-  return { o: m ? JSON.parse(m[1]) : null, stderr: r.stderr || '', status: r.status };
+  return env;
 }
+const parse = (stdout, stderr, status) => { const m = /T2019JSON (.*)/.exec(stdout || ''); return { o: m ? JSON.parse(m[1]) : null, stderr: stderr || '', status }; };
+function run(o) {
+  const r = spawnSync(process.execPath, [__filename, '--worker'], { env: envOf(o), encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 });
+  return parse(r.stdout, r.stderr, r.status);
+}
+function runPar(list) {   // ★[T2030] 나란히 — 같은 폴더를 여럿이 함께(존 둘 · 러너 둘 꼴)
+  const { spawn } = require('child_process');
+  const ps = list.map((o) => new Promise((res) => { const ch = spawn(process.execPath, [__filename, '--worker'], { env: envOf(o) }); let so = '', se = ''; ch.stdout.on('data', (b) => { so += b; }); ch.stderr.on('data', (b) => { se += b; }); ch.on('exit', (c) => res(parse(so, se, c))); }));
+  return Promise.all(ps);
+}
+const tmps = (d) => { try { return fs.readdirSync(d).filter((f) => /\.tmp-/.test(f)); } catch (e) { return []; } };
 const files = (d) => { try { return fs.readdirSync(d).filter((f) => /^dist-.*\.json\.gz$/.test(f)).sort(); } catch (e) { return []; } };
+if (process.argv[2] === '--par') {   // ★[T2030] 나란히 판 — 일꾼 여럿을 함께 띄워 다 끝나면 결과를 JSON 한 줄로
+  runPar(JSON.parse(process.argv[3])).then((rs) => { console.log('T2019PAR ' + JSON.stringify(rs)); process.exit(0); });
+} else main();
+function main() {
 console.log('=== T2019 교역 거리행렬 디스크 표 ===');
 
 function suite() {
@@ -104,12 +117,22 @@ function suite() {
   const PM = run({ move: true }), AM = run({ dir: D, bait, move: true });
   const f2 = files(D);
   let C = null, C2 = null;
-  if (f1.length) { fs.writeFileSync(path.join(D, f1[0]), 'garbage'); C = run({ dir: D, bait }); C2 = run({ dir: D, bait }); }
-  const TT = run({ dir: D, bait, terr: true }), PT = run({ terr: true }); const f3 = files(D);
+  if (f2.length) { fs.writeFileSync(path.join(D, f2[0]), 'garbage'); C = run({ dir: D, bait, move: true }); C2 = run({ dir: D, bait, move: true }); }
+  const TT = run({ dir: D, bait, move: true, terr: true }), PT = run({ move: true, terr: true }); const f3 = files(D);
   return { D, P0, A, B, PM, AM, C, C2, TT, PT, f1, f2, f3 };
 }
 const S = suite();
 const { P0, A, B, PM, AM, C, C2, TT, PT, f1, f2, f3 } = S;
+const Z0 = run({ dir: '0' });
+const DP = path.join(BASE, 'par'); fs.mkdirSync(DP, { recursive: true });
+const DR = path.join(BASE, 'rw'); fs.mkdirSync(DR, { recursive: true });
+const NWF = path.join(BASE, 'not-a-dir'); fs.writeFileSync(NWF, 'x');
+const NW = run({ dir: NWF });
+function runParSync(list) { const r = spawnSync(process.execPath, [__filename, '--par', JSON.stringify(list)], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 26 }); const m = /T2019PAR (.*)/.exec(r.stdout || ''); if (!m) { console.log('  ✗ 나란히 판 출력 없음 ' + (r.stderr || '').slice(-400)); process.exit(1); } return JSON.parse(m[1]); }
+const PAR = runParSync([{ dir: DP }, { dir: DP }, { dir: DP }]), PARF = files(DP), PART = tmps(DP), PAR2 = run({ dir: DP });
+const PT0 = run({ terr: true });
+run({ dir: DR });   // 읽는 쪽 몫(옮기지 않은 세계 파일)
+const RW = runParSync([{ dir: DR, terr: true }, { dir: DR }]);
 for (const [k, r] of Object.entries({ P0, A, B, PM, AM, C, C2, TT, PT })) if (!r || !r.o) { console.log('  ✗ 일꾼 출력 없음 ' + k + ' ' + (r && r.stderr || '').slice(-400)); process.exit(1); }
 console.log(`  짓기(미설정) ${P0.o.ms}ms · 켬 첫 판 ${A.o.ms}ms(열쇠 ${A.o.S.keyMs}ms · 쓰기 ${A.o.S.writeMs}ms) · 켬 둘째 판 ${B.o.ms}ms(읽기 ${B.o.S.readMs}ms · 증서 ${B.o.S.q}칸 ${B.o.S.checkMs}ms) · 파일 ${B.o.S.bytes}B`);
 check('① 미설정 — 손잡이 \'\' · 파일 0 · 디스크 셈 0', () => {
@@ -124,22 +147,39 @@ check('③ 켬 둘째 판 — 맞음 1 · 씀 0 · 읽은 표 = 지은 표 = 미
   assert.strictEqual(B.o.mat, P0.o.mat, 'mat'); assert.strictEqual(B.o.blk, P0.o.blk, 'memo'); assert.strictEqual(B.o.judged, P0.o.judged, 'judged');
   assert.strictEqual(B.o.bmat, P0.o.bmat, 'basis mat'); assert.strictEqual(B.o.bblk, P0.o.bblk, 'basis memo'); assert(/디스크 표 · BFS 0/.test(B.o.tag), B.o.tag);
 });
-check('④ 마을 하나를 옮김 — 빗나감 · 지음(파일 2) · 표 = 옮긴 세계 미설정 표 ≠ 옛 표', () => {
-  assert.strictEqual(AM.o.S.hit, 0, 'hit'); assert.strictEqual(AM.o.S.miss, 1); assert.strictEqual(f2.length, 2, 'files ' + f2);
+check('④ 마을 하나를 옮김 — 빗나감 · 지음 · 같은 존 옛 열쇠 파일은 지움(파일 1 · 지움 1) · 표 = 옮긴 세계 미설정 표 ≠ 옛 표', () => {
+  assert.strictEqual(AM.o.S.hit, 0, 'hit'); assert.strictEqual(AM.o.S.miss, 1); assert.strictEqual(f2.length, 1, 'files ' + f2); assert.notStrictEqual(f2[0], f1[0]); assert.strictEqual(AM.o.S.gone, 1, 'gone');
   assert.strictEqual(AM.o.mat, PM.o.mat); assert.notStrictEqual(PM.o.mat, P0.o.mat, '옮김이 표를 바꿔야 잰다');
 });
 check('⑤ 깨진 파일 — 깨짐 1 · 지음 · 다시 씀 · 표 = 미설정 표 · 그다음 판은 읽음', () => {
-  assert(C && C.o.S.bad === 1 && C.o.S.miss === 1 && C.o.S.wrote === 1, JSON.stringify(C && C.o.S)); assert.strictEqual(C.o.mat, P0.o.mat);
-  assert(C2 && C2.o.S.hit === 1, 'hit after rewrite'); assert.strictEqual(C2.o.mat, P0.o.mat);
+  assert(C && C.o.S.bad === 1 && C.o.S.miss === 1 && C.o.S.wrote === 1, JSON.stringify(C && C.o.S)); assert.strictEqual(C.o.mat, PM.o.mat);
+  assert(C2 && C2.o.S.hit === 1, 'hit after rewrite'); assert.strictEqual(C2.o.mat, PM.o.mat);
 });
 check('⑥ 지형 술어가 다름(같은 열쇠) — 증서가 달라 빗나감 · 지음 · 같은 열쇠 파일을 갈아 씀 · 표 = 미설정 그 지형 표 ≠ 옛 표', () => {
-  assert.strictEqual(TT.o.S.hit, 0); assert.strictEqual(TT.o.S.stale, 1, 'stale'); assert.strictEqual(TT.o.S.miss, 1); assert.strictEqual(TT.o.S.wrote, 1); assert.strictEqual(f3.length, 2, 'files ' + f3);
-  assert.strictEqual(TT.o.mat, PT.o.mat); assert.notStrictEqual(TT.o.mat, P0.o.mat);
+  assert.strictEqual(TT.o.S.hit, 0); assert.strictEqual(TT.o.S.stale, 1, 'stale'); assert.strictEqual(TT.o.S.miss, 1); assert.strictEqual(TT.o.S.wrote, 1); assert.strictEqual(f3.length, 1, 'files ' + f3);
+  assert.strictEqual(TT.o.mat, PT.o.mat); assert.notStrictEqual(TT.o.mat, PM.o.mat);
 });
-check('⑦ 글자 — 부팅 줄(끔 = 종전 부름)', () => {
+check('⑦ 글자 — 부팅 줄이 폴더를 고름(빈 글자 = 종전 부름) · 손잡이 글자', () => {
   const src = fs.readFileSync(VF, 'utf8');
+  assert.strictEqual(src.split('    T2019_DIST_CACHE = _t2019Dir(db);').length - 1, 1);
   assert.strictEqual(src.split('    try { if (T2019_DIST_CACHE) computeAndInjectDistMatrix(undefined, { t2019: 1 }); else computeAndInjectDistMatrix(); } catch (e) {').length - 1, 1);
-  assert(/const T2019_DIST_CACHE = process\.env\.T2019_DIST_CACHE \|\| '';/.test(src));
+});
+check('⑧ 기본 폴더 — 미설정 = 끔(켬 커밋 앞) · :memory: · DB 없음 = 끔 · `=0` = 끔(파일 0)', () => {
+  assert.strictEqual(P0.o.dirOf, '');   // ★[T2030] 켬 커밋 앞 — 미설정 = 끔 assert.strictEqual(P0.o.dirMem, ''); assert.strictEqual(P0.o.dirNone, '');
+  assert.strictEqual(Z0.o.dirOf, ''); assert.strictEqual(Z0.o.knob, ''); assert.strictEqual(Z0.o.S.hit + Z0.o.S.miss + Z0.o.S.wrote, 0); assert.strictEqual(Z0.o.mat, P0.o.mat);
+  assert.strictEqual(P0.o.knob, ''); assert.strictEqual(P0.o.S.hit + P0.o.S.miss + P0.o.S.wrote + P0.o.S.bad, 0);
+});
+check('⑨ 둘 나란히(셋) — 빈 폴더에 함께 적음: 깨짐 0 · 표 다 같음 · 파일 1 · 임시 파일 0 · 다음 판 읽음', () => {
+  for (const r of PAR) { assert(r.o, '일꾼 ' + r.stderr.slice(-200)); assert.strictEqual(r.o.S.bad, 0, 'bad'); assert.strictEqual(r.o.mat, P0.o.mat); }
+  assert.strictEqual(PARF.length, 1, 'files ' + PARF); assert.strictEqual(PART.length, 0, 'tmp ' + PART);
+  assert(PAR2.o && PAR2.o.S.hit === 1 && PAR2.o.mat === P0.o.mat, 'hit after par');
+});
+check('⑩ 읽는 쪽과 적는 쪽 나란히(갈아 쓰는 중) — 깨짐 0 · 읽은 쪽 표 = 미설정 표', () => {
+  for (const r of RW) { assert(r.o, '일꾼 ' + r.stderr.slice(-200)); assert.strictEqual(r.o.S.bad, 0, 'bad ' + JSON.stringify(r.o.S)); }
+  assert.strictEqual(RW[0].o.mat, PT0.o.mat); assert.strictEqual(RW[1].o.mat, P0.o.mat);
+});
+check('⑪ 못 씀(폴더 자리가 파일) — 조용히 종전: 씀 0 · 꼬리표 "쓰기 못 함" · 표 = 미설정 표 · 표준 출력 새 줄 0', () => {
+  assert(NW.o, NW.stderr.slice(-300)); assert.strictEqual(NW.o.S.wrote, 0); assert(/쓰기 못 함/.test(NW.o.tag), NW.o.tag); assert.strictEqual(NW.o.mat, P0.o.mat); assert.strictEqual(NW.o.lines, P0.o.lines);
 });
 
 function baitRun(bait, move) {   // 미끼 판: 새 폴더 · 짓기(미끼) → 둘째 판(미끼 · 옮김이면 옮긴 세계)
@@ -155,3 +195,4 @@ check('미끼 mat — 바꾼 자리 1곳(읽은 행렬을 안 옮김): ③ 빨�
 
 console.log(`\n${pass} / ${fail}`);
 process.exit(fail ? 1 : 0);
+}

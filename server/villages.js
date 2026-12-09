@@ -4612,7 +4612,15 @@ function* _t977Verify(B0, isBlk, gw, _pr) {
 //   맞으면: 행렬 · 코스 칸 메모(`_distBlk`) · 이웃 잇기 메모(`_t598Edge`)를 그 판 BFS 가 남긴 그대로 놓는다 — 뒤 줄(바탕 · 주입 · T1503 · 소문 · 로그)은 종전 그대로.
 //   쓰기는 임시 파일 → 이름 바꾸기 · 깨진 파일은 버리고 짓는다. 부팅 부름 한 자리만(`opts.t2019` — 부팅 줄이 켬일 때만 준다 · 두 메모가 빈 때만).
 //   무효화 · 덧짓기 셈은 적지 않는다(보고/T2019 §2 — 그 셈의 메모 칸은 부팅 BFS 와 달라 다음 부팅에 그 메모를 놓으면 종전과 갈린다).
-const T2019_DIST_CACHE = process.env.T2019_DIST_CACHE || '';
+const _T2019_ENV = process.env.T2019_DIST_CACHE;
+const T2019_OFF = !_T2019_ENV || _T2019_ENV === '0';   // ★[T2030] 손잡이 글자 — `=0` 끔 · `=<폴더>` 그 폴더 · 미설정(아래 `_t2019Dir`)
+let T2019_DIST_CACHE = T2019_OFF ? '' : _T2019_ENV;   // ★[T2030] 부팅 줄이 고른 폴더(`_t2019Dir`) — 빈 글자면 이 길 무동작
+//   ★[T2030] 부팅 줄이 쓸 폴더 — `=0` · 미설정이면 '' · `=<폴더>` 면 그 폴더. 기본 폴더(켬 커밋)는 세계 DB 곁 `.dist-cache/`(존 DB `server/zone-local-db.js` `DB_PATH` 를 `dbPath` 로 받음 · `:memory:` · 없음 = '')
+function _t2019Dir(db) {
+  if (_T2019_ENV === '0') return '';
+  if (_T2019_ENV) return _T2019_ENV;
+  return '';
+}
 const T2019_VER = 'T2019/2';
 const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, bytes: 0, why: null };
 const _T2019_FN = ['isBlocked', 'isBridgeCell'];
@@ -4675,7 +4683,7 @@ function _t2019Read(key, M, n, W, H) {   // → { mat, blk, ed, eo, C } | null(�
   } catch (e) { _t2019S.bad++; _t2019S.why = '깨짐(' + e.message + ')'; return null; }
 }
 function _t2019Write(key, mat, blk, E, R) {
-  const t0 = Date.now(), fs = require('fs'), f = _t2019Path(key), tmp = f + '.tmp-' + process.pid;
+  const t0 = Date.now(), fs = require('fs'), f = _t2019Path(key), tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);   // ★[T2030] 임시 이름은 프로세스 · 판마다 따로(둘 나란히 적기 — 이름 바꾸기는 원자라 읽는 쪽은 옛 것이나 새 것 통째만 본다)
   try {
     fs.mkdirSync(T2019_DIST_CACHE, { recursive: true });
     const m = {}; for (const fn of Object.keys(R.m)) m[fn] = { q: _t2019Z(R.m[fn].q), a: _t2019Z(R.m[fn].a) };
@@ -4684,7 +4692,10 @@ function _t2019Write(key, mat, blk, E, R) {
     const z = require('zlib').gzipSync(Buffer.from(JSON.stringify(J)));
     fs.writeFileSync(tmp, z); fs.renameSync(tmp, f);
     _t2019S.wrote++; _t2019S.bytes = z.length; _t2019S.file = f; _t2019S.writeMs = Date.now() - t0;
-  } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} console.warn(`[${state.zoneId}] 🏘️ [T2019] 거리행렬 디스크 표 쓰기 실패(판은 그대로):`, e.message); }
+    //   ★[T2030] 같은 존의 옛 열쇠 파일은 새로 적을 때 지운다(파일 수 상한 없음 · 남의 존 · 임시 파일 · 다른 꼴 이름은 안 건드림 · 지우기 실패는 조용히)
+    try { const pre = 'dist-' + state.zoneId + '-', me = require('path').basename(f);
+      for (const n of fs.readdirSync(T2019_DIST_CACHE)) if (n !== me && n.startsWith(pre) && /^[0-9a-f]{24}\.json\.gz$/.test(n.slice(pre.length))) { try { fs.unlinkSync(require('path').join(T2019_DIST_CACHE, n)); _t2019S.gone = (_t2019S.gone | 0) + 1; } catch (e3) {} } } catch (e4) {}
+  } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} _t2019S.why = '쓰기 못 함(' + (e.code || e.message) + ')'; }   // ★[T2030] 못 쓰면 조용히(판은 그대로 · 거리행렬 줄 꼬리표로만)
 }
 const _t2019Zero = (a) => { for (let i = 0; i < a.length; i++) if (a[i]) return false; return true; };
 function computeAndInjectDistMatrix(reason, opts) {
@@ -4861,7 +4872,7 @@ function* _distMatrixGen(reason, opts) {
     pairs++; sumR += r; if (r > maxR) maxR = r; if (r > 1.02) longer++; if (d > maxD) maxD = d;
   }
   if (_t55) { _t1455V.distJobs = (_t1455V.distJobs | 0) + 1; _t1455V.distMs = (_t1455V.distMs || 0) + (Date.now() - t0); _t1455V.distRuns = (_t1455V.distRuns | 0) + _srcRuns; _t1455V.distCpuMs = +((_t1455V.distCpuMs || 0) + (_t55.cpu0 ? (process.cpuUsage(_t55.cpu0).user + process.cpuUsage(_t55.cpu0).system) / 1000 : 0)).toFixed(2); }   // ★[T1455]
-  console.log(`[${state.zoneId}] 🏘️ 교역 BFS 거리행렬${reason ? `(${reason})` : ''}${_prev ? `[증분 ${INCR}→${M} · 소스 ${_srcRuns}회]` : ''}${_t55 ? `[★T1455 다리 몫 ${_t55.pairs}쌍 · 소스 ${_srcRuns}회]` : ''}${_same ? '[★T977 같은 격자 · BFS 0]' : ''}${_t19 ? (_t19.got ? `[★T2019 디스크 표 · BFS 0 · 증서 ${_t2019S.q}칸 ${_t2019S.checkMs}ms · 읽기 ${_t2019S.readMs}ms]` : `[★T2019 지음 → 적음 ${_t2019S.writeMs}ms · ${_t2019S.why}]`) : ''}${_p03 ? `[★T1503 소스만 ${_p03.length}]` : ''}: ${M}마을 ${pairs + unreach}쌍 ${Date.now() - t0}ms (그리드 ${gw}×${gh}·step ${DIST_STEP}셀·지형판정 ${sampled}·다리구제 ${bridgeSaved}) — 유클리드 대비 평균 ×${pairs ? (sumR / pairs).toFixed(2) : '-'} 최대 ×${maxR.toFixed(2)} 우회쌍(>1.02배) ${longer} · 최장 ${maxD.toFixed(0)} · 도달불능 ${unreach}쌍`);
+  console.log(`[${state.zoneId}] 🏘️ 교역 BFS 거리행렬${reason ? `(${reason})` : ''}${_prev ? `[증분 ${INCR}→${M} · 소스 ${_srcRuns}회]` : ''}${_t55 ? `[★T1455 다리 몫 ${_t55.pairs}쌍 · 소스 ${_srcRuns}회]` : ''}${_same ? '[★T977 같은 격자 · BFS 0]' : ''}${_t19 ? (_t19.got ? `[★T2019 디스크 표 · BFS 0 · 증서 ${_t2019S.q}칸 ${_t2019S.checkMs}ms · 읽기 ${_t2019S.readMs}ms]` : `[★T2019 지음 → ${_t2019S.wrote ? `적음 ${_t2019S.writeMs}ms` : '안 적음'} · ${_t2019S.why}]`) : ''}${_p03 ? `[★T1503 소스만 ${_p03.length}]` : ''}: ${M}마을 ${pairs + unreach}쌍 ${Date.now() - t0}ms (그리드 ${gw}×${gh}·step ${DIST_STEP}셀·지형판정 ${sampled}·다리구제 ${bridgeSaved}) — 유클리드 대비 평균 ×${pairs ? (sumR / pairs).toFixed(2) : '-'} 최대 ×${maxR.toFixed(2)} 우회쌍(>1.02배) ${longer} · 최장 ${maxD.toFixed(0)} · 도달불능 ${unreach}쌍`);
   if (M > 1 && pairs === 0) console.warn(`[${state.zoneId}] 🏘️ ⚠ 전 마을 상호 고립(BFS 도달 불능) — 지형 병리: 교역 전무 예상`);
   if (_pr) _t977End(_pr);   // ★[T977] 재는 판 전용
 }
@@ -12373,6 +12384,7 @@ function init(deps) {
 
     // --- 교역 거리 행렬(BFS·지형) 계산·주입 — 시딩·복원 공통(지형 정적, 부팅 1회. 소요는 로그에) ---
     state._distCtx = { ta, ZONE };
+    T2019_DIST_CACHE = _t2019Dir(db);   // ★[T2030] 부팅 줄이 폴더를 고른다(빈 글자 = 종전 부름)
     try { if (T2019_DIST_CACHE) computeAndInjectDistMatrix(undefined, { t2019: 1 }); else computeAndInjectDistMatrix(); } catch (e) { console.warn(`[${ZONE_ID}] 🏘️ BFS 거리행렬 실패 — 유클리드 폴백으로 계속:`, e.message); }
 
     // 신규 시딩분의 econ_state 최초 저장 (트랜잭션 밖 — 시딩 자체는 이미 원자적)
@@ -27090,7 +27102,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
       gen: (reason, opts) => _distMatrixGen(reason, opts),   // ★[T957] 하네스가 한 양보씩 민다(`test-distmatrix` ⑥)
       setup: (ta, ZONE, world, econ) => { state._distCtx = { ta, ZONE }; state.world = world; state.econ = econ; },
       get DIST_STEP() { return DIST_STEP; },
-      T2019_DIST_CACHE, t2019S: _t2019S, get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
+      get T2019_DIST_CACHE() { return T2019_DIST_CACHE; }, t2019Dir: (db) => _t2019Dir(db), t2019S: _t2019S, get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
       blkReset: () => { if (state._distBlk) state._distBlk.fill(0); },   // ★[T977] 무효화 훅의 그 한 줄(`invalidateTradeDistances` · 코스 격자 메모만)
       basisReset: () => { state._distBasis = null; },   // ★[T977] 하네스 — 바탕 없이 센 셈(기준)
       get basis() { return state._distBasis; },
