@@ -18860,8 +18860,8 @@ function _ironWeaponCapable(v) {
 //   0.6 = 셀 지력 장에서 강물이 안 닿는 마른 셀 평균(서버 villages.js 지력 주석 "마른 마을 ~0.33 → 0.46")과 물가 평지(0.75 ~)의 빈 틈 — 지금 세계 51 마을 가운데 이 조건은 여섯(평지 0.42 ~ 0.44)만 잡는다.
 //   그 땅의 지력을 손잡이 값으로 올린다(그보다 높으면 안 건드림). 이름이 아니라 땅으로 가른다 · 서버 · 랩이 같은 `createVillage` 를 부르므로 같은 값을 읽는다.
 //   자리 = 마을을 다 만든 뒤(`return v` 앞) — 첫 사람 수 · 첫 일 · 첫 곳간은 창설 지력 그대로(T1931 · T1950 · T1953 ㉳ 훅이 첫 틱 앞에 바꾸던 것과 같은 때).
-//   미설정 · 0 · 숫자 아님 = 무동작(종전 바이트). 켬 기본 커밋은 재민 답 · PM 착지 뒤.
-const T1964_DRY_LAND = (() => { const x = typeof process !== 'undefined' && process.env ? parseFloat(process.env.T1964_DRY_LAND || '') : NaN; return Number.isFinite(x) && x > 0 ? x : 0; })();
+//   ★[T1976] 켬 기본: 미설정 = 0.72 · `=0` · 숫자 아님 = 무동작(T1964 앞 바이트 = 되돌림).
+const T1964_DRY_LAND = (() => { const raw = typeof process !== 'undefined' && process.env ? process.env.T1964_DRY_LAND : undefined; if (raw == null || raw === '') return 0.72; const x = parseFloat(raw); return Number.isFinite(x) && x > 0 ? x : 0; })();   // ★[T1976] 켬 기본 0.72(재민 카드 ① · 고증 낮은 끝) · `=0` 되돌림(끔) · 숫자 아님 = 끔
 const T1964_DRY_CUT = 0.6, T1964_ORE_FLOOR = 0.10;
 function t1964IsDry(L) { return !!L && (L.stone || 0) <= STONE_FLOOR_LAND + 1e-9 && (L.ore || 0) <= T1964_ORE_FLOOR + 1e-9 && (L.fertility || 0) < T1964_DRY_CUT; }
 function t1964DryLand(v, val) {

@@ -2,9 +2,9 @@
 // @regress
 // @bait 1
 'use strict';
-// === scripts/test-t1964-dry-land.js — T1964 마른 들 땅 수 손잡이(끔 기본 `T1964_DRY_LAND=<지력>`) ===
+// === scripts/test-t1964-dry-land.js — T1964 마른 들 땅 수 손잡이(`T1964_DRY_LAND=<지력>` · ★T1976 켬 기본 0.72 · 되돌림 `=0`) ===
 //   마른 들 = 돌 · 광맥이 바닥값뿐인 평지(land.stone ≤ 0.25 · land.ore ≤ 0.10)이면서 지력이 0.6 아래인 땅 → 지력을 손잡이 값으로.
-//   ① 미설정 = 마른 들 마을의 지력이 창설 값 그대로(종전 바이트) · `_t1964From` 칸 없음.
+//   ① `=0` = 마른 들 마을의 지력이 창설 값 그대로(T1964 앞 바이트) · `_t1964From` 칸 없음 · 숫자 아님도 끔 · ⑥ 미설정 = 켬 0.72 와 같은 답.
 //   ② 켬(0.72) — 마른 들(지력 0.42 평지)은 0.72 로 · 창설 지력은 열거 안 되는 칸에 남음(저장 줄 `Object.keys` 무변).
 //   ③ 켬 — 가르는 것은 땅이다(이름 아님): 같은 지력 0.42 라도 돌이 많은 땅(광산 · 임업 꼴) · 광맥이 있는 땅 · 지력 0.75 평지는 안 바뀜 · 이름이 '농촌'이 아니어도 마른 들이면 바뀜.
 //   ④ 값보다 이미 높은 지력은 내리지 않는다(0.55 평지에 문을 0.5 로 직접 불러도 그대로) · 0 · 숫자 아님 = 끔.
@@ -66,12 +66,13 @@ const A = {
 };
 console.log('=== test-t1964-dry-land ===');
 const Ru = run(null), R0 = run('0'), Rx = run('abc'), R1 = run('0.72');
-console.log('  끔', JSON.stringify(Ru.o), '\n  켬', JSON.stringify(R1.o));
-check('① 미설정 = 마른 들 지력 창설 값 그대로 · 칸 없음', () => A.off(Ru.o));
-check('① `=0` · 숫자 아님 = 미설정과 같은 답', () => { assert.deepStrictEqual(R0.o, Ru.o); assert.deepStrictEqual(Rx.o, Ru.o); });
+console.log('  끔', JSON.stringify(R0.o), '\n  켬', JSON.stringify(R1.o));
+check('① `=0` = 마른 들 지력 창설 값 그대로 · 칸 없음', () => A.off(R0.o));
+check('① 숫자 아님 = `=0` 과 같은 답(끔)', () => assert.deepStrictEqual(Rx.o, R0.o));
+check('⑥ 미설정 = 켬 0.72(기본 · `=0.72` 와 같은 답)', () => assert.deepStrictEqual(Ru.o, R1.o));
 check('② 켬 0.72 — 마른 들 0.42 → 0.72 · 창설 값은 열거 안 되는 칸에', () => A.onDry(R1.o));
 check('③ 켬 — 땅으로 가른다(돌 · 광맥 · 물가 평지는 그대로 · 이름 무관)', () => A.onLand(R1.o));
-check('④ 값보다 높은 지력은 내리지 않는다(문을 0.5 로 직접 부름)', () => A.onNoLower(Ru.o));
+check('④ 값보다 높은 지력은 내리지 않는다(문을 0.5 로 직접 부름)', () => A.onNoLower(R0.o));
 check('⑤ 번들 · 랩 두 장에 같은 손잡이 글자', () => {
   const needle = 'function t1964IsDry(L) {';
   for (const f of ['sim/economy-engine.browser.js', 'lab/마을실험실.html', 'lab/전쟁실험실.html']) assert(fs.readFileSync(path.join(ROOT, f), 'utf8').includes(needle), f);
