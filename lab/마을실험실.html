@@ -15025,7 +15025,9 @@ function _t1936G(v) { return t1936On(v) ? v._t1936Game : v.land.game; }   // 켬
 //   `window` = 서버가 날마다 싣는 "마지막으로 짐승이 든 뒤 지난 날" `v._t1973Empty` 가 고기 기억 창(전환 간격 × `L_ALLOC_WIN` · 서버 세계 21날) 이상이면 빈손(0).
 //   `real`   = 사냥꾼 ≥ 1 명이 창 넘게 이어진 마을(`v._t1973HDays`)은 떠날 값 = min(비율 길 값, 고기 기억 ÷ 사냥꾼 수 × 고기 값) — 문턱 없이 0 으로 이어진다.
 //   그 칸이 없는 세계(몸 판 밖 · 랩 · 손잡이 끔이면 서버가 안 실음)는 두 팔 다 종전 글자. 미설정 · 그 밖 = 종전 바이트. 새 수 0.
-const T1973_HUNT_EMPTY = (typeof process !== 'undefined' && process.env && (process.env.T1973_HUNT_EMPTY === 'window' || process.env.T1973_HUNT_EMPTY === 'real' || process.env.T1973_HUNT_EMPTY === 'food')) ? process.env.T1973_HUNT_EMPTY : '';
+//   ★★[T1994 · 켬 기본 · 승인 대기 · PM 족보 1385] 미설정 = `food` · `=0` 만 되돌림(종전 바이트) · `window` · `real` 은 값으로 남김(권하지 않음).
+//     지금 기본 세계(몸 판 짐승 `T1331_BEAST_BODY` 끔)는 서버 칸 `_t1973HDays` · `_t1936Game` 이 안 서서 켬 = 끔(정본 road 1020:400 같음 · fp200 세 시드 · 보고 T1994).
+const T1973_HUNT_EMPTY = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1973_HUNT_EMPTY : undefined; if (x === undefined || x === null || x === '') return 'food'; return (x === 'window' || x === 'real' || x === 'food') ? x : ''; })();
 //   ★[T1986 · PM 족보 1377] `food` = `real` 과 같은 문 · 같은 칸 · 곱하는 값만 고기 값 `w('meat')`(재고 0 이면 상한에 붙음) 대신 고기의 먹을 것 몫 × 먹을 것 값
 //     `storageFoodPer(v, 'meat') × w('food')` — `_t1602ItemVal` 의 먹는 값(`eat`)과 같은 식 · 농부 떠날 값(`opportunityCost` farmer 줄)이 읽는 `w('food')` 그 자. 가죽 · 뼈 등은 안 넣음. 새 수 0.
 function _t1973Win(v) { const W = v && v._world; return ((W && W.autoSwitchInterval) || 7) * allocRealWin(); }   // 고기 기억 창(`allocRealCandidates` 의 win 과 같은 식)

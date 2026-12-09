@@ -22,7 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const BAITS = {
   fallback: { file: 'sim/economy-sim.js', from: "if (!any && job === 'hunter' && t1936On(v)) { out.push([job, 0]); continue; }", to: "" },
   offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1936_HUNT_SEEN !== '0');", to: "true);" },
-  leave: { file: 'sim/economy-sim.js', from: "const e = v._allocEma; if (!(e && e.meat > 0)) return 0;", to: "" },
+  leave: { file: 'sim/economy-sim.js', from: "const e = v._allocEma; if (!(e && e.meat > 0)) return 0;", to: "const e = v._allocEma || {};" },   // ★[T1994] 칸 선언은 남김(food 줄이 e 를 읽는다)
   t1973window: { file: 'sim/economy-sim.js', from: "if (T1973_HUNT_EMPTY === 'window' && typeof v._t1973Empty === 'number' && v._t1973Empty >= _t1973Win(v)) return 0;", to: "" },
   t1986food: { file: 'sim/economy-sim.js', from: "T1973_HUNT_EMPTY === 'food' ? storageFoodPer(v, 'meat') * (typeof w === 'function' ? w('food') : 1) : ", to: "" },
   t1973real: { file: 'sim/economy-sim.js', from: "if (h >= 1) return Math.min(r, e.meat / h * (T1973_HUNT_EMPTY", to: "if (false) return Math.min(r, e.meat / h * (T1973_HUNT_EMPTY" },
@@ -112,17 +112,18 @@ check('③ 켬 · 짐승이 돌아옴 — 다시 사냥꾼(실현 고기 있음 
 check('④ 켬 · 사냥꾼이 나갔는데 실제 고기 0 — 땅 무게가 커도 사냥꾼 아님(폴백 안 감)', () => A.onReal0(R1.o));
 check('⑤ 켬 · 서버 칸 없는 마을(몸 판 밖) — 종전 답', () => { const off = R0.o; const on = R1.o.none; const o2 = Object.assign({}, off.none); o2.on = false; assert.deepStrictEqual(on, o2); });
 check('⑥ [T1949] 켬 · 사냥꾼이 나갔는데 실제 고기 0 — 전환 문이 사냥꾼을 먼저 옮김 · 끔 = 사냥꾼 아닌 사람', () => { A.onLeave(R1.o); A.offLeave(R0.o); });
-const RW = run(null, null, 'window'), RR = run(null, null, 'real'), RF = run(null, null, 'food');   // ★[T1986] food   // ★[T1973] 두 팔(켬 길 `T1936_HUNT_SEEN` 기본 위)
-console.log('  T1973 미설정', JSON.stringify(R1.o.t73), '\n  T1973 window', JSON.stringify(RW.o.t73), '\n  T1973 real', JSON.stringify(RR.o.t73), '\n  T1986 food', JSON.stringify(RF.o.t73));
+const RW = run(null, null, 'window'), RR = run(null, null, 'real'), RF = run(null, null, 'food'), R73off = run(null, null, '0');   // ★[T1986] food · ★[T1994] 켬 기본 = 미설정이 food · 끔 = `'0'`   // ★[T1986] food   // ★[T1973] 두 팔(켬 길 `T1936_HUNT_SEEN` 기본 위)
+console.log('  T1973 끔(=0)', JSON.stringify(R73off.o.t73), '\n  T1973 미설정', JSON.stringify(R1.o.t73), '\n  T1973 window', JSON.stringify(RW.o.t73), '\n  T1973 real', JSON.stringify(RR.o.t73), '\n  T1986 food', JSON.stringify(RF.o.t73));
 A.t73Off = (o) => { assert.strictEqual(o.t73.knob, ''); assert(o.t73.empty.meat > 0 && o.t73.empty.meat < 0.01, '꼬리가 0 위 · 작음'); assert.notStrictEqual(o.t73.empty.from, 'hunter', '종전 = 꼬리 때문에 사냥꾼이 안 빠짐'); };
 A.t73Win = (o) => { assert.strictEqual(o.t73.empty.from, 'hunter', '창 넘게 빈손 = 사냥꾼이 먼저'); assert.notStrictEqual(o.t73.fresh.from, 'hunter', '창 안 = 종전'); };
 A.t73Real = (o) => { assert.strictEqual(o.t73.empty.from, 'hunter', '한 사람 몫(꼬리 ÷ 2) = 사냥꾼이 먼저'); assert.notStrictEqual(o.t73.fresh.from, 'hunter', '창 안 = 종전'); };
-check('⑦ [T1973] 미설정 · 고기 기억 꼬리(0 위) — 서버 칸을 둬도 사냥꾼이 안 빠짐(종전 · T1969 뿌리)', () => A.t73Off(R1.o));
+check('⑦ [T1973] 끔(`=0`) · 고기 기억 꼬리(0 위) — 서버 칸을 둬도 사냥꾼이 안 빠짐(종전 · T1969 뿌리)', () => A.t73Off(R73off.o));
+check('⑦b [T1994] 미설정 = food(`=food` 과 같은 답)', () => { assert.strictEqual(R1.o.t73.knob, 'food'); assert.deepStrictEqual(R1.o.t73, RF.o.t73); });
 check('⑧ [T1973 window] 창 넘게 든 짐승 0 = 사냥꾼이 먼저 · 창 안 = 종전', () => A.t73Win(RW.o));
 check('⑨ [T1973 real] 사냥꾼 날이 창을 채움 = 한 사람 몫으로 사냥꾼이 먼저 · 창 안 = 종전', () => A.t73Real(RR.o));
 A.t86Food = (o) => { assert.strictEqual(o.t73.cap.from, 'hunter', '고기 값 상한 마을 · 먹을 것 자 = 사냥꾼이 먼저'); assert.strictEqual(o.t73.empty.from, 'hunter'); assert.notStrictEqual(o.t73.fresh.from, 'hunter', '창 안 = 종전'); };
 check('⑪ [T1986] 고기 값 상한(200) 마을 · 꼬리 0.01 — real 은 안 빠짐(몫 × 상한 값) · food 는 빠짐(몫 × 먹을 것 값) · food 창 안 = 종전', () => { assert.notStrictEqual(RR.o.t73.cap.from, 'hunter', 'real = 상한 고기 값이 몫을 키움(T1973 임업1 꼴)'); A.t86Food(RF.o); });
-check('⑩ [T1973] 두 팔 · 서버 칸 없는 마을(none) · 손잡이 밖 답 = 미설정과 같음', () => { for (const R of [RW, RR, RF]) { assert.deepStrictEqual(R.o.t73.none, R1.o.t73.none); const a = Object.assign({}, R.o); const b = Object.assign({}, R1.o); delete a.t73; delete b.t73; assert.deepStrictEqual(a, b); } });
+check('⑩ [T1973] 두 팔 · 서버 칸 없는 마을(none) · 손잡이 밖 답 = 미설정과 같음', () => { for (const R of [RW, RR, RF, R73off]) { assert.deepStrictEqual(R.o.t73.none, R1.o.t73.none); const a = Object.assign({}, R.o); const b = Object.assign({}, R1.o); delete a.t73; delete b.t73; assert.deepStrictEqual(a, b); } });
 check('[자명 통과 금지] 판 마을: 사람 8 · 끔 후보가 사냥꾼(땅 무게 1위)', () => { assert.strictEqual(R0.o.zero.N, 8); assert.strictEqual(R0.o.zero.cand, 'hunter'); });
 const EXPECT = { fallback: 'onReal0', offdiff: 'off', leave: 'onLeave' };
 function baitRed(b) {
