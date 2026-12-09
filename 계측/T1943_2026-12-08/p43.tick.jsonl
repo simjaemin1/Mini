@@ -1,0 +1,4 @@
+{"hook":"t1933","file":"/home/user/wt/server/zone.js","line":21296,"ok":true,"sw":0}
+{"d":70,"n":38912,"sumS":205.09,"maxMs":3963,"maxPh":0.825,"p99Ms":10}
+{"d":71,"n":43008,"sumS":246.57,"maxMs":4605.3,"maxPh":0.825,"p99Ms":11}
+{"d":72,"n":4479,"sumS":20.86,"maxMs":46,"maxPh":0.805,"p99Ms":12}
