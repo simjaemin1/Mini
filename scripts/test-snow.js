@@ -284,5 +284,56 @@ const CURVE = [];
   ok(frame.length === 0, '⑦l ★철 판은 짝 성목판과 **틀이 같다**(배포 w·h·앵커 동일 ⇒ 그린 자리에서 줄기가 안 움직인다)', frame.join(' ') || '전수 일치');
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ⑧ ★[T1997 2026-12-09 · S3] 먼 날 · 뒤로 물음 — 메모가 "늘 0 인 여름 첫날"부터 굴려도 **날 0 부터와 비트 같다**(늘 켬 · 값 무변)
+//    ㉠ 날 0 ~ 스무 해 + 123만 날 앞뒤 두 해 — 날마다 `at(d)` = 날 0 부터 한 걸음씩 접은 값(= `replay`) · 앞으로 · 뒤로 · 뛰어서(두 모형 + 서리)
+//    ㉡ 123만 날 · 8.8억 날 첫 물음 50 ms 밑(종전: 날 0 부터 → mm 판 19 초)
+//    ㉣ 미끼 — 옮기는 날을 겨울 첫날로 바꾼 사본(바꾼 자리 1) → ㉠ 빨강
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  const W = require(R('server/weather.js'));
+  const YRS = 20, N = Math.ceil(YRS * 365.25) + 1, FAR = 1230000, HALF = 2 * 366;
+  /** 날 0 부터 한 걸음씩 접은 값(= `replay(d)` 정의 그대로) — [0, N) 와 [FAR − HALF, FAR + HALF] 두 창 */
+  const refOf = (mk) => { const m = mk(W), a = new Float64Array(N), b = new Float64Array(2 * HALF + 1); let v = 0;
+    for (let d = 0; d <= FAR + HALF; d++) { if (d < N) a[d] = v; if (d >= FAR - HALF) b[d - FAR + HALF] = v; v = m.stepOf(v, d); } return { m, a, b }; };
+  const days = []; for (let d = 0; d < N; d++) days.push(d); for (let d = FAR - HALF; d <= FAR + HALF; d++) days.push(d);
+  let seed = 1997; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+  const jump = days.slice(); for (let i = jump.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = jump[i]; jump[i] = jump[j]; jump[j] = t; }
+  const orders = { 앞으로: days, 뒤로: days.slice().reverse(), 뛰어서: jump };
+  /** 한 모형 사본(mk)을 세 차례로 물어 첫 어긋난 날을 낸다(없으면 null) */
+  const check = (mk, ref) => { const out = {};
+    for (const [nm, ord] of Object.entries(orders)) { const m = mk(W); let bad = null, n = 0;
+      for (const d of ord) { const want = d < N ? ref.a[d] : ref.b[d - FAR + HALF]; const got = m.at(d); n++; if (!Object.is(got, want)) { bad = { d, got, want }; break; } }
+      out[nm] = { bad, n }; } return out; };
+  const fmt = (o) => Object.entries(o).map(([k, r]) => `${k} ${r.bad ? `✗ 날 ${r.bad.d} ${r.bad.got}≠${r.bad.want}` : r.n + '날'}`).join(' · ');
+  const t0 = Date.now(), R1 = refOf(Snow.make), R2 = refOf(Snow.makeMm);
+  const c1 = check(Snow.make, R1), c2 = check(Snow.makeMm, R2);
+  const allOk = (o) => Object.values(o).every((r) => !r.bad);
+  ok(allOk(c1), `⑧㉠ 0..1 판 — 날 0 ~ ${YRS}해 + 123만 날 ±두 해 날마다 \`at(d)\` = 날 0 부터 접은 값(비트 같음)`, fmt(c1));
+  ok(allOk(c2), `⑧㉠b 물 mm 판 — 같은 자`, fmt(c2));
+  // replay 자체도 같은 접기인가(표본) — 접은 값이 `replay` 정의와 다르면 위 줄이 뜻을 잃는다
+  const sm = [0, 1, 400, 2922, N - 1].every((d) => Object.is(R1.m.replay(d), R1.a[d]) && Object.is(R2.m.replay(d), R2.a[d]));
+  ok(sm, '⑧㉠c 접은 값 = `replay(d)`(날 0 · 1 · 400 · 2,922 · 스무 해 끝)');
+  // 서리 — 메모가 없다(`at` 을 쓴다) ⇒ 뛰어 물은 사본 = 앞으로 한 걸음씩 민 사본(종전 길 · 한 해 안 걸음이라 안 옮긴다)
+  { const A = Snow.makeMm(W), B = Snow.makeMm(W), A1 = Snow.make(W), B1 = Snow.make(W); let bad = null;
+    for (const d of days) { A.at(d); A1.at(d); }
+    for (const d of jump) { for (const [night, ph] of [[true, 0], [false, 0.5]]) {
+      if (!Object.is(A.frostAt(d, night, ph), B.frostAt(d, night, ph)) || !Object.is(A1.frostAt(d, night, ph), B1.frostAt(d, night, ph))) { bad = d; break; } } if (bad !== null) break; }
+    ok(bad === null, '⑧㉠d 서리(두 판 · 밤 · 낮 반나절) — 뛰어 물은 사본 = 앞으로 민 사본', bad === null ? `${jump.length}날` : `✗ 날 ${bad}`); }
+  console.log(`     (㉠ 자 ${((Date.now() - t0) / 1000).toFixed(1)}초 · 여름 첫날 = 해 안 날 ${Snow._t1997Doy()})`);
+  // ㉡ 첫 물음 — 새 사본(메모 날 0)에 먼 날을 바로 묻는다 · 날씨는 이미 데워진 존과 같게(위에서 썼다)
+  const ms = (f) => { const t = process.hrtime.bigint(); f(); return Number(process.hrtime.bigint() - t) / 1e6; };
+  const q = [];
+  for (const mk of [Snow.make, Snow.makeMm]) for (const d of [FAR, 8.8e8]) { const m = mk(W); let v; const t = ms(() => { v = m.at(d); }); q.push({ u: mk === Snow.make ? '0..1' : 'mm', d, t, v }); }
+  ok(q.every((r) => r.t < 50), '⑧㉡ 먼 날 첫 물음 50 ms 밑(123만 날 · 8.8억 날 · 두 판)', q.map((r) => `${r.u}@${r.d} ${r.t.toFixed(1)}ms=${r.v}`).join(' · '));
+  // ㉣ 미끼 — 옮기는 날을 겨울 첫날로(바꾼 자리 1) · 같은 디렉터리 이름으로 컴파일(./weather · ./events 를 그대로 문다)
+  { const file = R('server/snow.js'), src = fs.readFileSync(file, 'utf8');
+    const pat = ".season !== 'summer'", n = src.split(pat).length - 1;
+    const M = new (require('module'))(file + '.t1997bait', module); M.filename = file; M.paths = require('module')._nodeModulePaths(path.dirname(file));
+    M._compile(src.replace(pat, ".season !== 'winter'"), file);
+    const B = M.exports; const cb = check(B.makeMm, R2), cb1 = check(B.make, R1);
+    ok(n === 1 && !allOk(cb) && !allOk(cb1) && allOk(c2), '★미끼 — 옮기는 날을 겨울 첫날로 바꾼 사본 → ⑧㉠ 빨강(정본 초록)', `바꾼 자리 ${n} · 사본 여름 자리 = 해 안 날 ${B._t1997Doy()} · mm ${fmt(cb)}`); }
+}
+
 console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
 process.exit(fail ? 1 : 0);

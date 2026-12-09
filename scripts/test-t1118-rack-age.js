@@ -20,8 +20,7 @@
 //
 // 실행: node scripts/test-t1118-rack-age.js
 'use strict';
-// ★[T1980] 눈 켬 기본 — 이 하네스는 마을 끈 존(`ENABLE_VILLAGES=0` · 날 2초)이라 게임일이 1970 부터 센 수(약 8.8억)가 되어 눈 모형(`snow.mm.at`)이 날 0 부터 셈하다 멎는다 · 눈과 무관한 판이니 끔으로 박는다(문턱 안 넓힘)
-if (process.env.T487_SNOW == null) process.env.T487_SNOW = '0';
+// ★[T1997] T1980 이 박았던 눈 끔 머리(`T487_SNOW='0'`)를 걷었다 — 날 번호가 1970 부터 센 수(약 8.8억)여도 눈 모형이 여름 첫날부터 굴려 첫 물음이 ms 단위(`test-snow` ⑧㉡)
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
 const path = require('path');
 const fs = require('fs');
