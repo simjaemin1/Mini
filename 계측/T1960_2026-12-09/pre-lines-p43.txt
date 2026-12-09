@@ -1,0 +1,38 @@
+표본 241.33초 · _wwPre 포함 56.64초(23.5 %) · _wwPre 자기 10.86 · _wwPreOne 자기 28.74
+_wwPreOne 자기 시간 줄:
+  zone.js:20898 10.11
+  zone.js:5903 6.32
+  zone.js:20852 6.07
+  zone.js:20906 2.52
+  zone.js:20905 1.87
+  zone.js:20904 1.27
+  zone.js:20908 0.17
+  zone.js:20855 0.07
+  zone.js:20910 0.07
+  zone.js:20897 0.06
+  zone.js:5901 0.06
+  zone.js:20896 0.04
+  zone.js:5902 0.03
+  zone.js:20848 0.03
+  zone.js:20909 0.02
+_wwPre 자기 시간 줄:
+  zone.js:20920 4.26
+  zone.js:20930 2.34
+  zone.js:20932 2.24
+  zone.js:2665 1.41
+  zone.js:20931 0.36
+  zone.js:20913 0.07
+  zone.js:2666 0.04
+  zone.js:2667 0.04
+  zone.js:2668 0.04
+  zone.js:20929 0.02
+자식:
+  One→ _streamWalkMul zone.js:2655 5.22
+  One→ _t316WalkAlways zone.js:5900 3.86
+  Pre→ W.step walk-wasm.js:48 2.92
+  One→ _wwIsStill zone.js:20847 2.58
+  Pre→ _streamWalkMul zone.js:2655 2.38
+  One→ _t774Act zone.js:1594 0.07
+  Pre→ _t774Act zone.js:1594 0.00
+  One→ isStreamCell streams.js:260 0.00
+  Pre→ W.trees walk-wasm.js:47 0.00
