@@ -688,6 +688,7 @@
   }
   // 그 종의 **지금 판 이름** — 열매가 달렸으면 열매판, 아니면 (켬이면) 철 판, 아니면 성목판. 판 번호는 자리 해시(종전 그대로).
   //   ★[T1629] 고르기(이름)와 그리기(그림을 받았나)를 가른다 — 하네스가 "그날 무엇을 고르나"를 그리는 이 함수에 묻는다(`__leafPlates`).
+  let _pkE = null, _pkI = 0;   // [T1967] 마지막으로 고른 종 · 판 번호(성목판도 아직 안 왔을 때 이미 온 다른 철 판을 찾는 데만 쓴다)
   let _pkGrown = null, _pkSeason = false, _pkOver = null;   // `_speciesPick` 의 곁 값 — 프레임마다 나무 수만큼 불린다(개체를 안 만든다) · _pkOver = 그 위에 얹을 열매 판 이름([T1658])
   function _speciesPick(sp, hsh, fruitNow, cal) {
     _pkGrown = null; _pkSeason = false; _pkOver = null;
@@ -697,7 +698,7 @@
     const grown = e.sprites || [];
     if (!grown.length) return null;
     const i = Math.min(grown.length - 1, (hsh * grown.length) | 0);
-    _pkGrown = grown[i];
+    _pkGrown = grown[i]; _pkE = e; _pkI = i;
     let ov = null;
     if (fruitNow) {
       ov = (e.over && e.over[i] && _t1658On()) ? e.over[i] : null;   // ★[T1658] 켬 — 열매 판은 철 판 위에 얹는다(아래)
@@ -712,7 +713,13 @@
     const nm = _speciesPick(sp, hsh, fruitNow);
     if (!nm) return null;
     // ★[T487] 철 판인데 아직 안 받은 그림이면 이번 프레임은 성목판(빈 칸 번쩍임 0).
-    if (_pkSeason) { const im = _sprite(nm, _t1967Live, _t1967Live); if (im.complete && im.naturalHeight) return im; return _sprite(_pkGrown); }   // [T1967] 켬 = 그리려는 철 판이 아직 안 왔으면 높은 차례로 다시 청한다(이미 높거나 왔으면 무동작)
+    if (_pkSeason) {
+      const im = _sprite(nm, _t1967Live, _t1967Live); if (im.complete && im.naturalHeight) return im;
+      const g = _sprite(_pkGrown); if (!_t1967Live || (g.complete && g.naturalHeight)) return g;
+      // ★[T1967] 성목판도 맨 뒤로 미뤘다가 아직 안 왔다(날이 넘어가 이 나무가 다른 철 판으로 바뀐 때) — 그림이 비느니 **이미 온 다른 철 판**(같은 번호)을 잠깐 그린다
+      for (const k of ['sprites_autumn', 'sprites_winter']) { const l = _pkE && _pkE[k]; if (l && l[_pkI] && l[_pkI] !== nm) { const a = _spriteCache.get(l[_pkI]); if (a && a.complete && a.naturalHeight) return a; } }
+      return g;
+    }   // [T1967] 켬 = 그리려는 철 판이 아직 안 왔으면 높은 차례로 다시 청한다(이미 높거나 왔으면 무동작)   // [T1967] 켬 = 그리려는 철 판이 아직 안 왔으면 높은 차례로 다시 청한다(이미 높거나 왔으면 무동작)
     return _sprite(nm);
   }
 
