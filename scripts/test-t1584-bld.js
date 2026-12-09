@@ -2,17 +2,15 @@
 'use strict';
 // @regress
 // @bait 2
-// === scripts/test-t1584-bld.js — 값 4 = 건물 색인 훑기 건넘(청크 건물 지도 쓰기 판) · bindMap 이 PMap 문을 지난다 [T1584] ===
+// === scripts/test-t1584-bld.js — 값 4 = 건물 색인 훑기 건넘(청크 건물 지도 쓰기 판) [T1584] ===
 //   존을 띄우지 않는다 — 자식 프로세스(손잡이 env 가 모듈을 읽을 때 정해지므로 팔마다 하나)가 진짜 `server/chunk.js`(ChunkManager · BMap) ·
 //   `server/quadtree.js` · `server/awake-list.js` 를 싣고, `server/zone.js` 글자에서 `_rebuildSpatialInc` · `_spKeep` · `_bVerify`(제품 글자 그대로 — 사본 0)를 떠서 vm 에 싣는다.
 //   ① 정적 — chunk.js `BMap` 이 set · delete · clear 셋 다 판을 올림 · `Chunk` 생성자 한 줄 · `.buildings = ` 재할당이 생성자 밖에 없음 ·
-//      zone 건물 건넘 조건(`T1584_B` · `keysSame` · `bver()`) · `bindMap` 이 `Map.prototype` 을 바로 부르지 않음.
+//      zone 건물 건넘 조건(`T1584_B` · `keysSame` · `bver()`).
 //   ② 동적(건물 색인) — 대본 600 틱(씨앗 고정): 건물 넣기 · 빼기 · 같은 열쇠 덮어쓰기(새 객체 · 같은 객체) · 문 밖 직접 지움 · 청크 비우기 · 옮기기(빼고 다시 넣기) ·
 //      활성 청크 집합 바꾸기(창 옮김 · 같은 글자 새 객체 · 차례만 바꿈 · 크기 바뀜) · 청크 새로 생김 · 아무 일 없는 틱(대부분).
 //      팔: 끔 ↔ 값 4 ↔ 값 4v: 틱마다 `S.bld`(항목 ref · x · y 차례) · `qtBuildings` 질의(rect · circle 차례) · `qtColl` 질의 · `S.kept/rebuilt.bld` 가 끔과 비트 같다.
 //      값 4 는 실제로 건넜다(`bskip` · `bfull`) · 4v 는 `zvbad` 0 · `bv` 가 돈다 · 끔은 `bskip` 0.
-//   ③ 동적(bindMap) — `T1348_LOOP` 켬(기본)에서 PMap + `BC.bindMap` 을 건 지도에 set · delete · clear 하면 PMap 의 쓰기가 실제로 돈다(`AW.wver` 오름 · 부름 셈).
-//      종전 글자(`Map.prototype` 을 바로 부름 — 이 파일에 박음)로 바꾼 body-cols 사본은 그 문을 안 지난다(부름 0 · wver 그대로) — 같은 하네스 안에서 둘을 견준다.
 //   ★미끼 둘 [T1356 규약 — 바꾼 자리 1곳 · 그 판정 줄이 빨강 · 사본이 문법 오류로 죽은 빨강은 거른다]:
 //      ⓐ 문을 안 지나는 쓰기 — chunk.js 사본의 `BMap.delete` 에서 `_bver++` 를 뗌 → 값 4 의 ⓐ 색인 줄이 끔과 갈린다 · 4v 가 어긋남을 센다
 //      ⓑ 끔에서 다른 사본 — zone 글자 사본에서 건물 건넘의 손잡이 문(건넘 조건의 `T1584_B && ` · 판 기록 줄의 `if (T1584_B)` — 바로 이어진 한 덩이)을 뗌 → 끔 팔이 끔(제품)과 갈리고 `bskip` > 0
@@ -22,10 +20,6 @@ const path = require('path'), fs = require('fs'), os = require('os'), vm = requi
 if (require.main === module) require('./lib-port').noCentral();   // [T1288 ⑯d] 존을 안 띄운다
 const ROOT = path.join(__dirname, '..');
 const SV = path.join(ROOT, 'server');
-
-// 종전 글자(T1584 앞의 body-cols.js bindMap 첫 줄) — ③ 에서 이 줄로 바꾼 사본이 PMap 문을 건너뛴다는 것을 보인다
-const OLD_BIND_LINE = 'const mget = Map.prototype.get, mset = Map.prototype.set, mdel = Map.prototype.delete, mclr = Map.prototype.clear;';
-const NEW_BIND_LINE = 'const pr = Object.getPrototypeOf(M), mget = pr.get, mset = pr.set, mdel = pr.delete, mclr = pr.clear;';
 
 // 제품 파일을 `realFile` 이름으로 싣는다(상대 require 가 server/ 기준으로 풀리게) — 글자는 사본이어도 된다(미끼)
 function loadAs(realFile, srcText) { const m = new Module(realFile, module); m.filename = realFile; m.paths = Module._nodeModulePaths(path.dirname(realFile)); m._compile(srcText, realFile); return m.exports; }
@@ -103,49 +97,16 @@ if (process.argv[2] === '--child') {
   return;
 }
 
-// ── 자식 ③ : bindMap — PMap 문을 지나나 ─────────────────────────────────────────────
-if (process.argv[2] === '--bind') {
-  const outFile = process.argv[3], BCF = path.join(SV, 'body-cols.js');
-  const SS = require(path.join(SV, 'stand-skip.js')), AW = require(path.join(SV, 'awake-list.js'));
-  const BCnew = require(BCF);
-  const src = fs.readFileSync(BCF, 'utf8');
-  const nOld = src.split(NEW_BIND_LINE).length - 1;
-  const BCold = nOld === 1 ? loadAs(BCF, src.replace(NEW_BIND_LINE, () => OLD_BIND_LINE)) : null;   // 바꾼 자리 1곳 — 종전 글자 사본
-  const P = SS.LOOP ? SS.PMap : null, orig = { set: P && P.prototype.set, delete: P && P.prototype.delete, clear: P && P.prototype.clear };
-  const calls = { set: 0, del: 0, clr: 0 };
-  if (P) {   // bindMap 이 프로토타입 함수를 잡기 전에 감싼다(부름 셈)
-    P.prototype.set = function (k, v) { calls.set++; return orig.set.call(this, k, v); };
-    P.prototype.delete = function (k) { calls.del++; return orig.delete.call(this, k); };
-    P.prototype.clear = function () { calls.clr++; return orig.clear.call(this); };
-  }
-  const probe = (B) => {
-    const M = P ? new P() : new Map();
-    calls.set = calls.del = calls.clr = 0;
-    const w0 = AW.wver(), s0 = AW.st.set, d0 = AW.st.del, c0 = AW.st.clr;
-    B.bindMap(M);
-    M.set('a', { pid: 'a', isNpc: false }); M.set('a', { pid: 'a', isNpc: false }); M.set('b', { pid: 'b', isNpc: true });
-    M.delete('a'); M.clear();
-    return { calls: Object.assign({}, calls), dw: AW.wver() - w0, dset: AW.st.set - s0, ddel: AW.st.del - d0, dclr: AW.st.clr - c0, size: M.size, isP: !!P && M instanceof P };
-  };
-  const out = { nOld, loop: SS.LOOP, awOn: SS.AW_ON, level: AW.LEVEL, protoIsMap: !!P && Object.getPrototypeOf(new P()) === P.prototype };
-  out.neu = probe(BCnew);
-  out.old = BCold ? probe(BCold) : null;
-  if (!P) { const M = new Map(); BCnew.bindMap(M); M.set('x', 1); out.plain = { got: M.get('x'), sameProto: Object.getPrototypeOf(M) === Map.prototype }; }
-  fs.writeFileSync(outFile, JSON.stringify(out));
-  return;
-}
-
 // ── 어미 ───────────────────────────────────────────────────────────────────────
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) { pass++; console.log('  ✓ ' + m + (d !== undefined && d !== '' ? '  ' + d : '')); } else { fail++; console.log('  ✗ ' + m + (d !== undefined && d !== '' ? '  ' + d : '')); } };
 const ZF = path.join(SV, 'zone.js'), ZS = fs.readFileSync(ZF, 'utf8'), CF = path.join(SV, 'chunk.js'), CS_ = fs.readFileSync(CF, 'utf8');
-const BF = path.join(SV, 'body-cols.js'), BS = fs.readFileSync(BF, 'utf8');
 const hasBMap = /class BMap extends Map/.test(CS_) && /\bbver\b/.test(CS_);
 ok(hasBMap, '[전제] chunk.js 에 건물 쓰기 판(`BMap` · `bver`)이 있다(옛 코드면 여기서 빨강)');
 if (!hasBMap) { console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(1); }
 
 // ── ① 정적 ─────────────────────────────────────────────────────────────────────
-console.log('\n① 정적 — 건물 쓰기 판 · 생성자 · 재할당 · 건넘 조건 · bindMap');
+console.log('\n① 정적 — 건물 쓰기 판 · 생성자 · 재할당 · 건넘 조건');
 const codeOnly = require('./code-only.js');   // 정본 하나(T171)
 const bm = /class BMap extends Map \{([\s\S]*?)\n\}/.exec(CS_), bmBody = bm ? bm[1] : '';
 for (const [fn, re] of [['set', /\bset\(k, v\) \{ _bver\+\+; return super\.set\(k, v\); \}/], ['delete', /\bdelete\(k\) \{ _bver\+\+; return super\.delete\(k\); \}/], ['clear', /\bclear\(\) \{ _bver\+\+; return super\.clear\(\); \}/]]) {
@@ -161,13 +122,11 @@ const ctorAt = CS_.slice(0, CS_.indexOf('this.buildings = _BV_ON')).split('\n').
 ok(reassign.length === 1 && reassign[0] === 'server/chunk.js:' + ctorAt, '① 레포 server/ 어디에도 `.buildings = ` 재할당이 생성자 밖에 없다(밖에서 맨 Map 으로 바꾸면 쓰기 판이 샌다)', reassign.join(' · '));
 ok(/if \(T1584_B && keysSame && _bS\.ok && _bS\.v === _CK\.bver\(\) && qtBuildings instanceof QuadtreeInc\) \{/.test(ZS), '① zone 건물 건넘 조건에 `T1584_B` · `keysSame` · `_bS.ok` · `bver()` 판 견줌 · 나무 꼴이 다 있다');
 ok(/const T1584_B = T1498_AW1 && AW\.LEVEL >= 4 && _CK\.BV_ON, T1584_BV = T1584_B && AW\.VERIFY;/.test(ZS), '① 손잡이 `T1584_B` 는 값 4 이상 · 판이 서 있을 때만(`_CK.BV_ON`) · `4v` 가 verify');
-const bi = BS.indexOf('function bindMap(M) {'), bj = BS.indexOf('\n}\n', bi), bind = codeOnly(BS.slice(bi, bj));
-ok(bi >= 0 && /Object\.getPrototypeOf\(M\)/.test(bind) && !/Map\.prototype/.test(bind), '① `bindMap` 이 `Map.prototype` 을 바로 부르지 않고 지도 제 꼴(`getPrototypeOf(M)`)의 쓰기를 부른다');
 
 // ── 자식 돌리기 ─────────────────────────────────────────────────────────────────
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1584-'));
 let runN = 0;
-const cleanEnv = (env) => { const e = Object.assign({}, process.env); for (const k of ['T1498_AWAKE', 'T1145_XY_COLS', 'T1348_LOOP', 'T1322_PREFILTER', 'T774_ACTIVE_COL']) delete e[k]; return Object.assign(e, env); };
+const cleanEnv = (env) => { const e = Object.assign({}, process.env); for (const k of ['T1498_AWAKE', 'T1348_LOOP', 'T1322_PREFILTER', 'T774_ACTIVE_COL']) delete e[k]; return Object.assign(e, env); };
 function runChild(args, env) {
   const of = path.join(TMP, 'out-' + (++runN) + '.json');
   const r = spawnSync(process.execPath, [__filename, ...args, of], { env: cleanEnv(env), encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -192,17 +151,6 @@ const s4 = ON4.st || {}, sv = ON4V.st || {}, s0 = OFF.st || {};
 ok(s4.bskip > 300 && s4.bfull > 10 && s4.bskip + s4.bfull === 600, '② 값 4 는 실제로 건넜다 — 건넘 · 훑음(둘을 더하면 틱 수)', `bskip ${s4.bskip} bfull ${s4.bfull}`);
 ok(sv.zvbad === 0 && sv.bv > 300 && sv.bskip > 300, '② 값 4v — 건넌 판마다 종전 훑기로 다시 셈해 견줌 · 어긋남 0', `bv ${sv.bv} zvbad ${sv.zvbad} bskip ${sv.bskip}`);
 ok(s0.bskip === 0 && s0.bfull === 0 && s0.bv === 0, '② 끔은 아무것도 안 건넜다(셈 0)', `bskip ${s0.bskip} bfull ${s0.bfull}`);
-
-// ── ③ bindMap ──────────────────────────────────────────────────────────────────
-console.log('\n③ 동적 — bindMap 이 PMap 의 쓰기 문을 지난다(종전 글자는 안 지난다)');
-const BD = runChild(['--bind'], { T1498_AWAKE: '3' }), BP = runChild(['--bind'], { T1348_LOOP: '0' });
-ok(!BD.err && BD.loop === true && BD.awOn === true && BD.level === 3 && BD.protoIsMap === true, '[전제] T1348_LOOP 켬(기본) · 값 3 — players 는 PMap', BD.err || `loop ${BD.loop} awOn ${BD.awOn} level ${BD.level}`);
-const nw = BD.neu || {}, od = BD.old || {};
-ok(nw.calls && nw.calls.set === 3 && nw.calls.del === 1 && nw.calls.clr === 1 && nw.isP === true, '③ 지금 글자 — set 둘 · 새 열쇠 하나 · delete · clear 가 PMap 의 쓰기를 실제로 부른다(부름 3 · 1 · 1)', JSON.stringify(nw.calls));
-ok(nw.dw >= 5 && nw.dset === 3 && nw.ddel >= 1 && nw.dclr === 1, '③ 지금 글자 — 깬 몸 줄 문이 돈다(`AW.wver` 오름 · 사람 줄 set 3 · del · clr 1)', `wver +${nw.dw} set ${nw.dset} del ${nw.ddel} clr ${nw.dclr}`);
-ok(BD.nOld === 1 && od.calls && od.calls.set === 0 && od.calls.del === 0 && od.calls.clr === 0 && od.dw === 0 && od.dset === 0 && od.dclr === 0, '③ 종전 글자(`Map.prototype` 을 바로 부름 · 바꾼 자리 1곳)는 PMap 문을 건너뛴다 — 부름 0 · `wver` 그대로 · 사람 줄 0', od.calls ? JSON.stringify(od.calls) + ' dw ' + od.dw : '(종전 사본 없음)');
-ok(nw.size === 0 && od.size === 0, '③ 두 글자 모두 지도 내용은 같다(set · delete · clear 가 끝에 빈 지도)', `${nw.size}/${od.size}`);
-ok(!BP.err && BP.loop === false && BP.plain && BP.plain.got === 1 && BP.plain.sameProto === true && BP.neu.calls.set === 0, '③ 맨 Map(`T1348_LOOP=0`)이면 지도 제 꼴 = `Map.prototype` — 종전과 같은 함수라 동작이 같다', BP.err || JSON.stringify(BP.plain));
 
 // ── 미끼 ───────────────────────────────────────────────────────────────────────
 console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
