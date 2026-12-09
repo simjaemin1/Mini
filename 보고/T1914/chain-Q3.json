@@ -1,0 +1,1254 @@
+{
+ "day": 10,
+ "np": 1,
+ "knobs": {
+  "rule": "1",
+  "fast": "1",
+  "slice": "1",
+  "t1899": "",
+  "pin": "1"
+ },
+ "road": {
+  "key": "1_14",
+  "cells": [
+   [
+    474,
+    1759
+   ],
+   [
+    474,
+    1758
+   ],
+   [
+    474,
+    1757
+   ],
+   [
+    474,
+    1756
+   ],
+   [
+    474,
+    1755
+   ],
+   [
+    474,
+    1754
+   ],
+   [
+    474,
+    1753
+   ],
+   [
+    474,
+    1752
+   ]
+  ],
+  "sum": 2130,
+  "n": [
+   295,
+   295,
+   295,
+   287,
+   287,
+   287,
+   287,
+   97
+  ],
+  "seedA": [
+   475,
+   1759
+  ],
+  "seedB": [
+   473,
+   1752
+  ],
+  "offA": [
+   [
+    475,
+    1758
+   ],
+   [
+    475,
+    1757
+   ]
+  ],
+  "offB": [
+   [
+    472,
+    1752
+   ],
+   [
+    471,
+    1752
+   ]
+  ]
+ },
+ "ppl": [],
+ "rows": [
+  {
+   "who": 0,
+   "k": 0,
+   "kind": "road",
+   "at": [
+    474,
+    1759
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 65,
+   "q": 0,
+   "tmax": 36.6,
+   "ok": true,
+   "gc": 28,
+   "gtb": {
+    "clearRoute": 2.9,
+    "t1440Judge": 3.8,
+    "t1440Step": 16.1
+   },
+   "apply": [
+    0.5
+   ],
+   "bk": {
+    "rNear": 0,
+    "clearRoute": 2.9,
+    "t1440Judge": 3.8,
+    "t1440Step": 23.7,
+    "t1899ApplyStep": 0,
+    "t1440Apply": 0.4
+   },
+   "note": [
+    "길을 확인하고 있습니다. 확인이 끝나면 놓습니다.",
+    "개인 사유지를 두었습니다(내 땅 2칸 — 안 돌보면 버티는 날 24000일 → 6000일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 1,
+   "kind": "road",
+   "at": [
+    474,
+    1758
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 37.3,
+   "q": 0,
+   "tmax": 20.1,
+   "ok": true,
+   "gc": 17.1,
+   "gtb": {
+    "t1440Step": 9,
+    "t1440Apply": 1.6
+   },
+   "apply": [
+    1.6
+   ],
+   "bk": {
+    "rNear": 0.3,
+    "clearRoute": 7.6,
+    "pIndex": 6.8,
+    "t1899ApplyStep": 128.3,
+    "rIndex": 56.4,
+    "firstSet": 0.1,
+    "upsertTradeRoute": 7.6,
+    "t1440Judge": 0,
+    "t1440Step": 9,
+    "t1440Apply": 1.6
+   },
+   "note": [
+    "개인 사유지를 두었습니다(내 땅 3칸 — 안 돌보면 버티는 날 6000일 → 2667일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 2,
+   "kind": "road",
+   "at": [
+    474,
+    1757
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 35.8,
+   "q": 0,
+   "tmax": 21.7,
+   "ok": true,
+   "gc": 14.1,
+   "gtb": {
+    "t1440Step": 9.1
+   },
+   "apply": [
+    0.1
+   ],
+   "bk": {
+    "rIndex": 75.1,
+    "firstSet": 0.3,
+    "upsertTradeRoute": 12.7,
+    "t1899ApplyStep": 115.9,
+    "t1440Judge": 0,
+    "t1440Step": 9.1,
+    "t1440Apply": 0.1,
+    "rNear": 0.1,
+    "clearRoute": 5.1,
+    "pIndex": 1.1
+   },
+   "note": [
+    "개인 사유지를 두었습니다(내 땅 4칸 — 안 돌보면 버티는 날 2667일 → 1500일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 3,
+   "kind": "road",
+   "at": [
+    474,
+    1756
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 46.2,
+   "q": 0,
+   "tmax": 16.4,
+   "ok": true,
+   "gc": 29.8,
+   "gtb": {
+    "t1440Step": 17.1
+   },
+   "apply": [
+    0.1
+   ],
+   "bk": {
+    "rIndex": 49.4,
+    "firstSet": 0.2,
+    "upsertTradeRoute": 9.2,
+    "t1899ApplyStep": 81.4,
+    "t1440Judge": 0,
+    "t1440Step": 25.2,
+    "t1440Apply": 0.1
+   },
+   "note": [
+    "길을 확인하고 있습니다. 확인이 끝나면 놓습니다.",
+    "개인 사유지를 두었습니다(내 땅 5칸 — 안 돌보면 버티는 날 1500일 → 960일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 4,
+   "kind": "road",
+   "at": [
+    474,
+    1755
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 34.5,
+   "q": 0,
+   "tmax": 17.1,
+   "ok": true,
+   "gc": 17.4,
+   "gtb": {
+    "t1440Step": 16.3
+   },
+   "apply": [
+    1.4
+   ],
+   "bk": {
+    "rNear": 0.1,
+    "clearRoute": 4.8,
+    "pIndex": 1.2,
+    "rIndex": 62.4,
+    "firstSet": 0.2,
+    "upsertTradeRoute": 9.7,
+    "t1899ApplyStep": 108.3,
+    "t1440Judge": 0,
+    "t1440Step": 18.5,
+    "t1440Apply": 1.4
+   },
+   "note": [
+    "길을 확인하고 있습니다. 확인이 끝나면 놓습니다.",
+    "개인 사유지를 두었습니다(내 땅 6칸 — 안 돌보면 버티는 날 960일 → 667일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 5,
+   "kind": "road",
+   "at": [
+    474,
+    1754
+   ],
+   "ticks": 2,
+   "s": 0.07,
+   "cpu": 53.2,
+   "q": 1,
+   "tmax": 19.5,
+   "ok": true,
+   "gc": 17.2,
+   "gtb": {
+    "t1440Step": 16
+   },
+   "apply": [
+    0.2
+   ],
+   "bk": {
+    "rNear": 0.1,
+    "clearRoute": 3,
+    "pIndex": 1.8,
+    "t1899ApplyStep": 133.6,
+    "rIndex": 80.6,
+    "firstSet": 0.2,
+    "upsertTradeRoute": 15.6,
+    "t1440Judge": 0,
+    "t1440Step": 23,
+    "t1440Apply": 0.2
+   },
+   "note": [
+    "길을 확인하고 있습니다. 확인이 끝나면 놓습니다.",
+    "개인 사유지를 두었습니다(내 땅 7칸 — 안 돌보면 버티는 날 667일 → 490일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 6,
+   "kind": "road",
+   "at": [
+    474,
+    1753
+   ],
+   "ticks": 6,
+   "s": 0.2,
+   "cpu": 120.2,
+   "q": 1,
+   "tmax": 20.3,
+   "ok": true,
+   "gc": 21.8,
+   "gtb": {
+    "t1440Step": 18.6
+   },
+   "apply": [
+    0.1
+   ],
+   "bk": {
+    "rNear": 0.1,
+    "clearRoute": 3.8,
+    "pIndex": 14.2,
+    "t1899ApplyStep": 201.2,
+    "rIndex": 88.9,
+    "firstSet": 0.3,
+    "upsertTradeRoute": 18.5,
+    "t1440Judge": 0,
+    "t1440Step": 25.9,
+    "t1440Apply": 0.1
+   },
+   "note": [
+    "길을 확인하고 있습니다. 확인이 끝나면 놓습니다.",
+    "개인 사유지를 두었습니다(내 땅 8칸 — 안 돌보면 버티는 날 490일 → 375일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 7,
+   "kind": "road",
+   "at": [
+    474,
+    1752
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 29.8,
+   "q": 0,
+   "tmax": 12.7,
+   "ok": true,
+   "gc": 17,
+   "gtb": {
+    "t1440Step": 16
+   },
+   "apply": [
+    0.2
+   ],
+   "bk": {
+    "rNear": 0.1,
+    "clearRoute": 3.5,
+    "pIndex": 1.6,
+    "rIndex": 77.5,
+    "firstSet": 0.2,
+    "upsertTradeRoute": 10.9,
+    "t1899ApplyStep": 115.8,
+    "t1440Judge": 0,
+    "t1440Step": 23.9,
+    "t1440Apply": 0.2
+   },
+   "note": [
+    "길을 확인하고 있습니다. 확인이 끝나면 놓습니다.",
+    "개인 사유지를 두었습니다(내 땅 9칸 — 안 돌보면 버티는 날 375일 → 296일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 8,
+   "kind": "off",
+   "at": [
+    475,
+    1758
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 27.9,
+   "q": 0,
+   "tmax": 18.2,
+   "ok": true,
+   "gc": 9.6,
+   "gtb": {
+    "t1440Step": 1.2
+   },
+   "apply": [],
+   "bk": {
+    "rNear": 0.1,
+    "clearRoute": 4.8,
+    "pIndex": 1.4,
+    "t1899ApplyStep": 118.6,
+    "rIndex": 73.5,
+    "firstSet": 0.2,
+    "upsertTradeRoute": 10.5,
+    "t1440Judge": 0.4,
+    "t1440Step": 1.2
+   },
+   "note": [
+    "개인 사유지를 두었습니다(내 땅 10칸 — 안 돌보면 버티는 날 296일 → 240일)."
+   ],
+   "fw": {}
+  },
+  {
+   "who": 0,
+   "k": 9,
+   "kind": "off",
+   "at": [
+    475,
+    1757
+   ],
+   "ticks": 1,
+   "s": 0.03,
+   "cpu": 22.2,
+   "q": 0,
+   "tmax": 18.1,
+   "ok": true,
+   "gc": 3.9,
+   "gtb": {},
+   "apply": [],
+   "bk": {
+    "rIndex": 11.2,
+    "firstSet": 0,
+    "upsertTradeRoute": 5.6,
+    "t1899ApplyStep": 19.7,
+    "t1440Judge": 0,
+    "t1440Step": 0.4,
+    "rNear": 0,
+    "clearRoute": 1.4
+   },
+   "note": [
+    "개인 사유지를 두었습니다(내 땅 11칸 — 안 돌보면 버티는 날 240일 → 198일)."
+   ],
+   "fw": {}
+  }
+ ],
+ "err": null,
+ "baseTick": {
+  "n": 72,
+  "p50": 40.88,
+  "p99": 15052.59,
+  "max": 15052.6
+ },
+ "qlen": [
+  [
+   1,
+   36.6,
+   295,
+   {
+    "t1440Step": 7.6
+   }
+  ],
+  [
+   2,
+   23.4,
+   295,
+   {
+    "clearRoute": 4.4,
+    "pIndex": 4.8,
+    "t1899ApplyStep": 18.1
+   }
+  ],
+  [
+   3,
+   24.6,
+   295,
+   {
+    "pIndex": 1.6,
+    "t1899ApplyStep": 24.6
+   }
+  ],
+  [
+   4,
+   20.4,
+   282,
+   {
+    "rIndex": 16.4,
+    "t1899ApplyStep": 20.4
+   }
+  ],
+  [
+   5,
+   16.9,
+   274,
+   {
+    "rIndex": 15.6,
+    "t1899ApplyStep": 16.9
+   }
+  ],
+  [
+   6,
+   16,
+   236,
+   {
+    "rIndex": 11.2,
+    "upsertTradeRoute": 1.6,
+    "t1899ApplyStep": 16
+   }
+  ],
+  [
+   7,
+   16.1,
+   204,
+   {
+    "rIndex": 9.1,
+    "upsertTradeRoute": 4.1,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   8,
+   20.1,
+   218,
+   {
+    "clearRoute": 3.2,
+    "rIndex": 4.1,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   9,
+   18.4,
+   183,
+   {
+    "rIndex": 13.8,
+    "upsertTradeRoute": 1.5,
+    "t1899ApplyStep": 18.4
+   }
+  ],
+  [
+   10,
+   16.1,
+   131,
+   {
+    "rIndex": 10.9,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   11,
+   19.4,
+   106,
+   {
+    "rIndex": 12.9,
+    "upsertTradeRoute": 4.1,
+    "t1899ApplyStep": 19.3
+   }
+  ],
+  [
+   12,
+   16,
+   69,
+   {
+    "rIndex": 11.1,
+    "upsertTradeRoute": 1.8,
+    "t1899ApplyStep": 16
+   }
+  ],
+  [
+   13,
+   16.5,
+   28,
+   {
+    "rIndex": 11.4,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.4
+   }
+  ],
+  [
+   14,
+   16.4,
+   0,
+   {
+    "rIndex": 10.2,
+    "upsertTradeRoute": 1.1,
+    "t1899ApplyStep": 13.6
+   }
+  ],
+  [
+   15,
+   21.7,
+   133,
+   {
+    "clearRoute": 5.1,
+    "pIndex": 1.1,
+    "rIndex": 4.8,
+    "t1899ApplyStep": 16
+   }
+  ],
+  [
+   16,
+   16.3,
+   111,
+   {
+    "rIndex": 13.3,
+    "upsertTradeRoute": 1,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   17,
+   16.4,
+   74,
+   {
+    "rIndex": 9.2,
+    "upsertTradeRoute": 4.5,
+    "t1899ApplyStep": 16.4
+   }
+  ],
+  [
+   18,
+   16.1,
+   64,
+   {
+    "rIndex": 3.2,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   19,
+   16.2,
+   31,
+   {
+    "rIndex": 11.2,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.2
+   }
+  ],
+  [
+   20,
+   16.1,
+   1,
+   {
+    "rIndex": 12.3,
+    "upsertTradeRoute": 1.3,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   21,
+   17.1,
+   0,
+   {}
+  ],
+  [
+   22,
+   16.4,
+   148,
+   {
+    "t1440Step": 8.1
+   }
+  ],
+  [
+   23,
+   21.6,
+   143,
+   {
+    "clearRoute": 4.8,
+    "pIndex": 1.2,
+    "rIndex": 1.4,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   24,
+   16.7,
+   112,
+   {
+    "rIndex": 12.6,
+    "upsertTradeRoute": 1.3,
+    "t1899ApplyStep": 16.6
+   }
+  ],
+  [
+   25,
+   18.4,
+   95,
+   {
+    "rIndex": 13.9,
+    "upsertTradeRoute": 3,
+    "t1899ApplyStep": 18.4
+   }
+  ],
+  [
+   26,
+   16.5,
+   66,
+   {
+    "rIndex": 11.4,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.5
+   }
+  ],
+  [
+   27,
+   16.5,
+   49,
+   {
+    "rIndex": 6.1,
+    "t1899ApplyStep": 16.5
+   }
+  ],
+  [
+   28,
+   16.3,
+   10,
+   {
+    "rIndex": 11,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   29,
+   17.1,
+   190,
+   {
+    "rIndex": 6.1,
+    "t1899ApplyStep": 7.9,
+    "t1440Step": 2.2,
+    "t1440Apply": 1.4
+   }
+  ],
+  [
+   30,
+   19.7,
+   190,
+   {
+    "clearRoute": 3,
+    "pIndex": 1.2,
+    "t1899ApplyStep": 16.2
+   }
+  ],
+  [
+   31,
+   26.3,
+   166,
+   {
+    "rIndex": 17.9,
+    "upsertTradeRoute": 1.2,
+    "t1899ApplyStep": 26.3
+   }
+  ],
+  [
+   32,
+   16.6,
+   129,
+   {
+    "rIndex": 9.6,
+    "upsertTradeRoute": 4.2,
+    "t1899ApplyStep": 16.6
+   }
+  ],
+  [
+   33,
+   17.8,
+   106,
+   {
+    "rIndex": 14.7,
+    "upsertTradeRoute": 1.2,
+    "t1899ApplyStep": 17.8
+   }
+  ],
+  [
+   34,
+   16.1,
+   68,
+   {
+    "rIndex": 11,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   35,
+   16.1,
+   30,
+   {
+    "rIndex": 10.9,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   36,
+   19.5,
+   7,
+   {
+    "rIndex": 11.8,
+    "upsertTradeRoute": 5.1,
+    "t1899ApplyStep": 18.9
+   }
+  ],
+  [
+   37,
+   16.3,
+   286,
+   {
+    "rIndex": 4.7,
+    "t1899ApplyStep": 5.7,
+    "t1440Step": 6.4
+   }
+  ],
+  [
+   38,
+   23.8,
+   286,
+   {
+    "clearRoute": 3.8,
+    "pIndex": 7.7,
+    "t1899ApplyStep": 19.7
+   }
+  ],
+  [
+   39,
+   16,
+   286,
+   {
+    "pIndex": 5.6,
+    "t1899ApplyStep": 16
+   }
+  ],
+  [
+   40,
+   18.8,
+   286,
+   {
+    "t1899ApplyStep": 18.8
+   }
+  ],
+  [
+   41,
+   30.4,
+   254,
+   {
+    "rIndex": 9.7,
+    "upsertTradeRoute": 4,
+    "t1899ApplyStep": 30.4
+   }
+  ],
+  [
+   42,
+   16.3,
+   211,
+   {
+    "rIndex": 11.2,
+    "upsertTradeRoute": 1.8,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   43,
+   16.1,
+   169,
+   {
+    "rIndex": 11.2,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   44,
+   16.9,
+   137,
+   {
+    "rIndex": 12.2,
+    "upsertTradeRoute": 1.4,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   45,
+   17,
+   101,
+   {
+    "rIndex": 11.2,
+    "upsertTradeRoute": 1.8,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   46,
+   20.3,
+   74,
+   {
+    "rIndex": 11.1,
+    "upsertTradeRoute": 4.7,
+    "t1899ApplyStep": 19.4
+   }
+  ],
+  [
+   47,
+   17.1,
+   36,
+   {
+    "rIndex": 10.7,
+    "upsertTradeRoute": 1.9,
+    "t1899ApplyStep": 16.2
+   }
+  ],
+  [
+   48,
+   16.3,
+   0,
+   {
+    "rIndex": 11.7,
+    "upsertTradeRoute": 1.4,
+    "t1899ApplyStep": 15.7
+   }
+  ],
+  [
+   49,
+   10.6,
+   190,
+   {
+    "t1440Step": 3.8
+   }
+  ],
+  [
+   50,
+   28.5,
+   183,
+   {
+    "clearRoute": 3.5,
+    "pIndex": 1.6,
+    "rIndex": 11.4,
+    "t1899ApplyStep": 24.5
+   }
+  ],
+  [
+   51,
+   27,
+   148,
+   {
+    "rIndex": 22.8,
+    "upsertTradeRoute": 1.4,
+    "t1899ApplyStep": 27
+   }
+  ],
+  [
+   52,
+   16.1,
+   112,
+   {
+    "rIndex": 9.2,
+    "upsertTradeRoute": 4.3,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   53,
+   16.3,
+   69,
+   {
+    "rIndex": 11.4,
+    "upsertTradeRoute": 1.7,
+    "t1899ApplyStep": 16.3
+   }
+  ],
+  [
+   54,
+   16.1,
+   37,
+   {
+    "rIndex": 11.7,
+    "upsertTradeRoute": 1.5,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   55,
+   15.9,
+   0,
+   {
+    "rIndex": 11.1,
+    "upsertTradeRoute": 1.6,
+    "t1899ApplyStep": 15.8
+   }
+  ],
+  [
+   56,
+   12.7,
+   190,
+   {
+    "t1440Step": 7.9
+   }
+  ],
+  [
+   57,
+   22.2,
+   190,
+   {
+    "clearRoute": 3.6,
+    "pIndex": 1.1,
+    "t1899ApplyStep": 18.1
+   }
+  ],
+  [
+   58,
+   16.2,
+   163,
+   {
+    "rIndex": 9.5,
+    "upsertTradeRoute": 1.3,
+    "t1899ApplyStep": 16.2
+   }
+  ],
+  [
+   59,
+   18.2,
+   155,
+   {
+    "rIndex": 14.3,
+    "upsertTradeRoute": 3.3,
+    "t1899ApplyStep": 18.1
+   }
+  ],
+  [
+   60,
+   16.1,
+   117,
+   {
+    "rIndex": 11.1,
+    "upsertTradeRoute": 1.9,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   61,
+   17.4,
+   84,
+   {
+    "rIndex": 13.5,
+    "upsertTradeRoute": 1.3,
+    "t1899ApplyStep": 17.4
+   }
+  ],
+  [
+   62,
+   16.1,
+   46,
+   {
+    "rIndex": 11.1,
+    "upsertTradeRoute": 1.8,
+    "t1899ApplyStep": 16.1
+   }
+  ],
+  [
+   63,
+   18.2,
+   26,
+   {
+    "clearRoute": 1.2,
+    "rIndex": 14,
+    "t1899ApplyStep": 16.5
+   }
+  ],
+  [
+   64,
+   16.3,
+   7,
+   {
+    "rIndex": 9,
+    "upsertTradeRoute": 5.2,
+    "t1899ApplyStep": 16.2
+   }
+  ],
+  [
+   65,
+   16.3,
+   0,
+   {
+    "rIndex": 2.2,
+    "t1899ApplyStep": 3.4
+   }
+  ],
+  [
+   66,
+   16.2,
+   0,
+   {}
+  ],
+  [
+   67,
+   16.2,
+   0,
+   {}
+  ],
+  [
+   68,
+   16.1,
+   0,
+   {}
+  ],
+  [
+   69,
+   16.4,
+   0,
+   {}
+  ],
+  [
+   70,
+   18.1,
+   0,
+   {
+    "clearRoute": 1.4
+   }
+  ]
+ ],
+ "qTick": {
+  "n": 70,
+  "p50": 16.47,
+  "p99": 36.63,
+  "max": 36.6,
+  "over33": 1
+ },
+ "t1899": {
+  "q": 0,
+  "pend": 0,
+  "unx": 0,
+  "queued": 1489,
+  "done": 1477,
+  "forced": 0,
+  "skipped": 12,
+  "steps": 61,
+  "maxQ": 295,
+  "cpu": 1022.4400000000896,
+  "peek": 2331
+ },
+ "fwEnd": {},
+ "rr": {
+  "pIdx": 1489,
+  "pSeg": 3933,
+  "rIdx": 3403
+ },
+ "zs": {
+  "boot": {
+   "rows": 0,
+   "U": 0,
+   "V": 0,
+   "P": 0,
+   "marked": 0,
+   "claims": 0,
+   "pass": 0,
+   "cpuMs": 0.4
+  },
+  "ins": 6104,
+  "upd": 204,
+  "del": 102,
+  "claimSet": 11,
+  "claimDel": 0,
+  "reclass": 0,
+  "gate": {
+   "claim": 16
+  },
+  "free": 2,
+  "prot": 8,
+  "yield": 0,
+  "ask": 0,
+  "confirm": 0,
+  "refuse": 0,
+  "pend": 6,
+  "pendDone": 6,
+  "pendTicks": [
+   [
+    2,
+    23.5
+   ],
+   [
+    2,
+    25.1
+   ],
+   [
+    2,
+    18.4
+   ],
+   [
+    3,
+    22.8
+   ],
+   [
+    7,
+    25.4
+   ],
+   [
+    2,
+    23.8
+   ]
+  ],
+  "peek": 0,
+  "peekWait": 0,
+  "roadNote": 0,
+  "close": 0,
+  "closeVil": 0,
+  "marks": 0,
+  "passOwn": 0,
+  "passOther": 0,
+  "passMarked": 0,
+  "passVil": 0,
+  "breaks": 0,
+  "breakU": 0,
+  "breakMark": 0,
+  "breakPass": 0,
+  "vilSkip": 0,
+  "vilJob": 0,
+  "vilBreak": 0,
+  "vpOn": 0,
+  "vpOff": 0,
+  "grudge": 0,
+  "freeBreak": 0,
+  "applied": 1489,
+  "inherit": 0,
+  "claimState": 0,
+  "unclaimNote": 0,
+  "cls": {
+   "U": 0,
+   "V": 6308,
+   "P": 0
+  },
+  "road": {
+   "ask": 0,
+   "avoid": 8,
+   "keep": 0,
+   "keepCells": 0
+  }
+ }
+}

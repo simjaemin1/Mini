@@ -916,8 +916,8 @@ function _t1551PairSync() {   // ★[T1551] 켬 · 길을 새로 파 달라고 �
     }
   }
   const _d = host.world ? (host.world.day | 0) : -1;
-  if (pend.size) { host.wantRoutes([...pend.values()]); if (_t1551B.full !== S._t1551Lg) { S._t1551Lg = _t1551B.full; console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 길 없는 쌍 ${pend.size}쌍 데우기 줄에(어제 값 ${_t1551B.yday} · 건너뜀 ${_t1551B.skip} 누계)`); } }
-  else if (S._t1551Lg !== -1 && S._t1551Lg !== undefined) { S._t1551Lg = -1; console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 기다리던 쌍 다 섬(누계 ${_t1551B.ready})`); }
+  if (pend.size) { host.wantRoutes([...pend.values()]); if (_t1551B.full !== S._t1551Lg) { S._t1551Lg = _t1551B.full; if (process.env.T1440_ROAD_RULE === '0' || process.env.T1440_ROAD_RULE === '1' || process.env.T1440_LOG === '1') console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 길 없는 쌍 ${pend.size}쌍 데우기 줄에(어제 값 ${_t1551B.yday} · 건너뜀 ${_t1551B.skip} 누계)`); } }
+  else if (S._t1551Lg !== -1 && S._t1551Lg !== undefined) { S._t1551Lg = -1; if (process.env.T1440_ROAD_RULE === '0' || process.env.T1440_ROAD_RULE === '1' || process.env.T1440_LOG === '1') console.log(`[${S.zoneId}] 🏴 [T1551] day ${_d} 길목 표 — 기다리던 쌍 다 섬(누계 ${_t1551B.ready})`); }
 }
 function installHooks() { // econ 계약 훅(★v2 주사위는 이미 서버 도달 — 여기서 배선만. 도적 0이면 risk 0 = 완전 무해)
   const world = S.host.world;
