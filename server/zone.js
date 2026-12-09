@@ -12761,7 +12761,19 @@ setInterval(() => {
 //   (econ 날이 벽시계 날보다 늦은 순간 · 길 감쇠 날이 하루 늦어 같은 칸이 6.97 : 7 → 등급 0 : 1 → 몸 빠르기 1 : 1.1 · 다시 뜬 6분 뒤 첫 몸 갈림). 끔 = 종전.
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', () => (shuttingDown && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
 //   같은 꼴 — 광맥 리젠 시각 오프셋(`_t1001OreOff` — 첫 부름에 벽시계 − econ 날 × 하루로 굳는다)
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382OreOff', () => (shuttingDown && Number.isFinite(_t1001OreOff) ? { o: _t1001OreOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001OreOff = v.o; });
+//   ★[T1962 · S5 T1951 회부 1] 원자 저장(하루 한가운데 체크포인트 — `checkpoint` 인자)에도 싣는다 — 종료 저장에만 실어, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 다시 뜬 순간에 오프셋을 새로 굳혀
+//     그날 광맥 리젠 시각이 어긋났다(셀 재고 → 타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382OreOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001OreOff) ? { o: _t1001OreOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001OreOff = v.o; });
+//   ★[T1962 · S5 T1951 회부 1] 광맥 장부(`minedCells`)도 원자 저장에 싣는다 — 장부 DB 줄은 주기 쓰기(T735 `_vein.flush('period')` · `SAVE_INTERVAL_MS`)로 원자 저장 밖에서 나가,
+//     날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판이 저장 순간보다 **뒤의** 셀 재고(그 사이 몸 광부가 판 몫)를 읽었다(광산2 셀 2010,220 첫 타 재고 842.53 ↔ 839.96 →
+//     타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 켬 = 원자 저장 순간의 장부를 메타 칸으로 싣고, 다시 뜨면 DB 에서 읽은 장부를 그것으로 갈아 끼운 뒤
+//     갈린 셀을 더럽혀(다음 주기 쓰기에 DB 도 맞춘다) 렌더 거울도 다시 적는다. 종료 저장은 칸 없음(종료 flush 가 DB 를 맞춘다 = 종전). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1962Vein', (checkpoint) => (checkpoint && !shuttingDown ? [...minedCells].map(([k, r]) => [k, r.s, r.t, r.w || 0, r.kg || 0]) : null), (v) => {
+  if (!Array.isArray(v)) return;
+  const keys = new Set(minedCells.keys()); minedCells.clear();
+  for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1]) && Number.isFinite(e[2])) { minedCells.set(e[0], { s: e[1], t: e[2], w: +e[3] || 0, kg: +e[4] || 0 }); keys.add(e[0]); }
+  for (const k of keys) { if (_vein) _vein.mark(k); try { const p = k.split('_'), r = minedCells.get(k); if (p.length === 2) Soil.mirrorOre(+p[0], +p[1], r ? r.s : Specialty.ORE_K, Specialty.ORE_K); } catch (e) { } }
+});
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Ord', () => (shuttingDown ? [...players.keys()] : null), (v) => { if (Array.isArray(v)) _t1382OrdPend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Gate', () => (shuttingDown ? _t1382GateTake() : null), (v) => { if (v && v.z) _t1382GatePend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Bld', () => (shuttingDown ? _t1382BldTake() : null), (v) => { if (v && Array.isArray(v.L)) _t1382BldPend = v; });
