@@ -4628,7 +4628,7 @@ function _t2019Dir(db) {
   if (!p || p === ':memory:') return '';
   return require('path').join(require('path').dirname(require('path').resolve(p)), '.dist-cache');
 }
-const T2019_VER = 'T2019/2';
+const T2019_VER = 'T2019/3';
 const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, bytes: 0, why: null };
 const _T2019_FN = ['isBlocked', 'isBridgeCell'];
 function _t2019Key(gw, gh, villages, ZONE) {
@@ -4679,23 +4679,23 @@ function _t2019Read(key, M, n, W, H) {   // → { mat, blk, ed, eo, C } | null(�
   let raw; try { raw = fs.readFileSync(f); } catch (e) { _t2019S.why = '없음'; return null; }
   try {
     const J = JSON.parse(require('zlib').gunzipSync(raw).toString('utf8'));
-    if (!J || J.v !== T2019_VER || J.key !== key || J.n !== n || J.W !== W || J.H !== H || !Array.isArray(J.mat) || J.mat.length !== M) throw new Error('꼴');
+    if (!J || J.v !== T2019_VER || J.key !== key || J.n !== n || J.W !== W || J.H !== H || !Array.isArray(J.mat) || J.mat.length !== M || !Array.isArray(J.sc) || J.sc.length !== 2) throw new Error('꼴');
     const mat = J.mat.map((r) => { if (!Array.isArray(r) || r.length !== M) throw new Error('줄'); return r.map((d) => (d === null ? Infinity : (typeof d === 'number' ? d : NaN))); });
     for (const r of mat) for (const d of r) if (Number.isNaN(d)) throw new Error('수');
     const nb = (W * H + 7) >> 3, C = { W, H, m: {}, out: new Map(J.out || []) };
     for (const fn of _T2019_FN) if (J.m && J.m[fn]) C.m[fn] = { q: _t2019Un(J.m[fn].q, Uint8Array, nb), a: _t2019Un(J.m[fn].a, Uint8Array, nb) };
-    const got = { mat, blk: _t2019Un(J.blk, Int8Array, n), ed: J.ed ? _t2019Un(J.ed, Uint16Array, n) : null, eo: J.eo ? _t2019Un(J.eo, Uint16Array, n) : null, C };
+    const got = { mat, blk: _t2019Un(J.blk, Int8Array, n), ed: J.ed ? _t2019Un(J.ed, Uint16Array, n) : null, eo: J.eo ? _t2019Un(J.eo, Uint16Array, n) : null, C, sc: J.sc.map((x) => x | 0) };
     _t2019S.readMs = Date.now() - t0; _t2019S.bytes = raw.length;
     return got;
   } catch (e) { _t2019S.bad++; _t2019S.why = '깨짐(' + e.message + ')'; return null; }
 }
-function _t2019Write(key, mat, blk, E, R) {
+function _t2019Write(key, mat, blk, E, R, sc) {
   const t0 = Date.now(), fs = require('fs'), f = _t2019Path(key), tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);   // ★[T2030] 임시 이름은 프로세스 · 판마다 따로(둘 나란히 적기 — 이름 바꾸기는 원자라 읽는 쪽은 옛 것이나 새 것 통째만 본다)
   try {
     fs.mkdirSync(T2019_DIST_CACHE, { recursive: true });
     const m = {}; for (const fn of Object.keys(R.m)) m[fn] = { q: _t2019Z(R.m[fn].q), a: _t2019Z(R.m[fn].a) };
     const J = { v: T2019_VER, key, zone: state.zoneId, n: blk.length, W: R.W, H: R.H, mat: mat.map((r) => r.map((d) => (isFinite(d) ? d : null))), blk: _t2019Z(blk),
-      ed: E ? _t2019Z(E.done) : null, eo: E ? _t2019Z(E.ok) : null, m, out: [...R.out] };
+      ed: E ? _t2019Z(E.done) : null, eo: E ? _t2019Z(E.ok) : null, m, out: [...R.out], sc };   // ★[T2030] sc = 그 판 거리행렬 줄의 지형판정 · 다리구제 셈(읽는 판도 줄이 바이트 같게)
     const z = require('zlib').gzipSync(Buffer.from(JSON.stringify(J)));
     fs.writeFileSync(tmp, z); fs.renameSync(tmp, f);
     _t2019S.wrote++; _t2019S.bytes = z.length; _t2019S.file = f; _t2019S.writeMs = Date.now() - t0;
@@ -4852,7 +4852,8 @@ function* _distMatrixGen(reason, opts) {
   if (_spec) { _spec.mat = mat; _spec.node = srcNode; if (_pr) _t977End(_pr); return; }   // ★[T1503 덧붙임] 그림자 표 — 여기서 끝(주입 · 바탕 · 소문 · 덤프 0)
   // ★[T968] 다 셌다 — `hold` 면 주입 앞에서 한 번 더 선다(`'_ready'` · 하루 마감 ⑪ 이 이어 주입한다 · 주입 자리가 종전과 같다)
   if (_pr) _pr.hash = _t977Hash(mat);
-  if (_t19 && _t19.rec) _t2019Write(_t19.key, mat, blk, (T598_ROUTE_COST || _T598E) ? state._t598Edge : null, _t19.rec.R);   // ★[T2019] 지은 표 · 그 판 메모 · 증서를 적는다
+  if (_t19 && _t19.rec) _t2019Write(_t19.key, mat, blk, (T598_ROUTE_COST || _T598E) ? state._t598Edge : null, _t19.rec.R, [sampled, bridgeSaved]);
+  if (_t19 && _t19.got) { sampled = _t19.got.sc[0]; bridgeSaved = _t19.got.sc[1]; }   // ★[T2030] 읽은 판 — 지은 판의 셈을 놓는다(test-nippon-boot ⓕ 다리구제 · 거리행렬 줄 바이트 같음)   // ★[T2019] 지은 표 · 그 판 메모 · 증서를 적는다
   if (_basisOnly) {   // ★[T996] 바탕만 바꾸고 끝(주입 · 덤프 · 소문 캐시 · 세계 행렬 무접촉)
     state._distBasis = { coords: villages.map((v) => [v.coord.x, v.coord.y]), mat: mat.map((r) => r.slice()), blk: blk.slice() };
     _probe.t996Done = (_probe.t996Done | 0) + 1; if (_same) _probe.t996Same = (_probe.t996Same | 0) + 1; _probe.t996Ms = Date.now() - t0;
