@@ -2417,7 +2417,7 @@ function t1518NpcColdStep(p, dt, env) {
   const f = t1518HearthF(p);
   if (f == null || !(dt > 0)) return -1;
   const B = _bodyMod(); if (!B || !B.coldStep) return -1;
-  const ctx = Object.assign({}, env, { nearFire: false, fireF: f, indoor: true });
+  const ctx = Object.assign(Object.assign({}, env, { nearFire: false, fireF: f, indoor: true }), { villageFuelF: f });   // ★[T1958] 마을 미기후 몫도 같은 화덕 세기(집집이 같은 몫 · body 가 T1958 손잡이 없으면 안 읽음)
   B.coldStep(p, dt, ctx);
   B.hpDebtStep(p, dt);
   const b = B.ensure(p), S = t1518Stat;
