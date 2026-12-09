@@ -173,10 +173,10 @@ async function runTele(env, bait, opts) {
   const C = sock('name=t1582c'); await C.ready; await sleep(1500);
   R.cWelIn = (C.wel.buildings || []).filter((b) => boxKeys(best.x, best.y).includes(bck(b))).length;   // 접속 때(광장) 이미 가진 목적지 상자 건물(0 이어야 — 전부 lack)
   R.dest = best;
-  const mark = C.log.length, t0 = Date.now(); C.send({ type: 'teleport_debug', x: best.x, y: best.y });
+  const mark = C.log.length, dupPre = C.dup, t0 = Date.now(); C.send({ type: 'teleport_debug', x: best.x, y: best.y });
   let arrived = false; for (let k = 0; k < 120 && !arrived; k++) { await sleep(25); arrived = !!(C.pos && Math.abs(C.pos[0] - best.x) < 1 && Math.abs(C.pos[1] - best.y) < 1); }
   R.arrived = arrived; await sleep(opts.settle || 4500);
-  R.msgs = C.log.slice(mark); R.dup = C.dup; R.held = C.held; R.t0 = t0; R.log = (bt.z._o.match(/\[T15[0-9][0-9]\][^\n]*/g) || []).slice(0, 2);
+  R.msgs = C.log.slice(mark); R.dupPre = dupPre; R.dup = C.dup - dupPre;   // ★[T2020] 겹침은 순간 이동 요청 뒤 것만 센다 — 접속 때(welcome 와 켜짐 방송이 광장 청크를 겹쳐 보내는 판 · 15판에 4번) 것은 이 하네스가 재는 차례가 아니다(제품 쪽 따로 회부) R.held = C.held; R.t0 = t0; R.log = (bt.z._o.match(/\[T15[0-9][0-9]\][^\n]*/g) || []).slice(0, 2);
   for (const S of [C, O1, O2]) S.close();
   return R;
 }
@@ -241,12 +241,12 @@ async function runWake(O) {   // O: { sock 이 쓸 서버 환경은 호출 쪽�
   B.send({ type: '__e2e_body', hunger: 0, thirst: 0, hp: 3, quiet: true });
   let down = false; for (let k = 0; k < 800 && !down; k++) { await sleep(100); down = B.log.some((m) => m.type === 'player_down_state' && m.dpid === B.pid && m.isDown); }
   R.down = down; if (!down) { R.why = '안 쓰러짐'; B.close(); O3.close(); return R; }
-  const mark = B.log.length; B.send({ type: 'respawn_choice' });
+  const mark = B.log.length, dupPre = B.dup; B.send({ type: 'respawn_choice' });
   let wake = null; for (let k = 0; k < 100 && !wake; k++) { await sleep(100); wake = B.log.slice(mark).find((m) => m.type === 'down_wake') || null; }
   R.wake = wake; if (!wake) { R.why = 'down_wake 없음'; B.close(); O3.close(); return R; }
   let resp = null; for (let k = 0; k < 250 && !resp; k++) { await sleep(100); resp = B.log.slice(mark).find((m) => m.type === 'player_respawn' && m.rpid === B.pid) || null; }
   R.resp = resp; await sleep(1000);
-  R.msgs = B.log.slice(); R.mark = mark; R.dup = B.dup; B.close(); O3.close();
+  R.msgs = B.log.slice(); R.mark = mark; R.dup = B.dup - dupPre; B.close(); O3.close();
   return R;
 }
 function judgeB(R) {
