@@ -1470,6 +1470,10 @@
         const c2 = toScreen(w2i(item.rcx + 32, item.rcy + 32).x, w2i(item.rcx + 32, item.rcy + 32).y);
         const d2 = toScreen(w2i(item.rcx, item.rcy + 32).x, w2i(item.rcx, item.rcy + 32).y);
         ctx.fillStyle = item.lv >= 2 ? 'rgba(168,134,88,0.42)' : 'rgba(150,124,86,0.26)';
+        if (_t1686F()) {   // ★[T1963 · 판정 122] 눈 발길이 켜진 서버 — 길 틴트도 그 칸 땅 눈 아래로 숨는다(발길 0 길 = 둘레처럼 흼 · 많이 밟혀 흙이 드러난 만큼만 틴트). 끔 · 옛 서버 = 위 줄 그대로
+          const _rw = item.rcx + 16, _rh = item.rcy + 16, _rd = _snowCmAt(_rw, _rh);
+          if (_rd > 0) { const _ra = (item.lv >= 2 ? 0.42 : 0.26) * (1 - _snowCoverOf(_rd * _t1686Ratio(_t1686NAt(_rw, _rh)), 'sgrass')); ctx.fillStyle = item.lv >= 2 ? `rgba(168,134,88,${_ra})` : `rgba(150,124,86,${_ra})`; }
+        }
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(d2.x, d2.y); ctx.closePath(); ctx.fill();
       } else if (item.kind === 'mtseg') {
         _mtDraw(ctx, item, toScreen);
@@ -1841,8 +1845,8 @@
       } else if (item.kind === 'hutroof') {
         // ★v3 반수혈 움집 지붕 — 베이크 스프라이트 1장(전 움집 공용). 앵커=지붕 로컬 원점 iso.
         const s = toScreen(item.iso.x, item.iso.y);
-        { const _rimg = item.img || _hutRoofC; ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
-          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof'); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
+        { const _rimg = item.img || _hutRoofC; if (item.gran || !_snowHides(_rimg, 'roof', 'roof', _snowCover(item.wx, item.wy), item.wx, item.wy)) ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[T1648 ④] 눈이 지붕을 통째로 덮으면 밑 이엉은 안 그린다   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
+          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof', item.wx, item.wy); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
       } else if (item.kind === 'stair_cell') {
         // 14.49-e7ah: stair cell N의 8 sub-step만 그림. z-sort 정확.
         const s = toScreen(item.iso.x, item.iso.y);

@@ -1,0 +1,9 @@
+<<<<<<< origin/batch/leaf-dates-1205
+        if (_pkOver) {   // ★[T1658] 열매만 투명 판 — 잎 판 상자와 중심이 같고 같은 배율(후처리가 그렇게 잘랐다)
+          const _o = _sprite(_pkOver);
+          if (_o.complete && _o.naturalHeight) { const _oh = _dh * (_o.naturalHeight / _img.naturalHeight), _ow = _oh * (_o.naturalWidth / _o.naturalHeight); ctx.drawImage(_o, x - _ow / 2, y - _dh / 2 - _oh / 2, _ow, _oh); }
+        }
+        _snowOver(ctx, _img, x - _dw / 2, y - _dh, _dw, _dh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', 'tree');   // ★[T1630] 수관 · 빈 가지 윗면 눈(먼 나무 띠도 이 함수)
+=======
+        _snowOver(ctx, _img, x - _dw / 2, y - _dh, _dw, _dh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', 'tree', seedX != null ? seedX : x, seedY != null ? seedY : y);   // ★[T1630] 수관 · 빈 가지 윗면 눈(먼 나무 띠도 이 함수)
+>>>>>>> HEAD

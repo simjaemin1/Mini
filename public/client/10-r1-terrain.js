@@ -357,9 +357,91 @@
   }
   function _t1630Own() { const v = _t1630ZV(primaryZoneId); return v !== null ? v : _gtSnowNow(); }
   function _t1630W() { return (typeof handoffCommit === 'number' && handoffCommit > 0) ? handoffCommit : 0; }
-  function _snowZoneAt(wx, wy) {
+  function _snowZoneAt(wx, wy) { return _t1630Blend(wx, wy, _t1630ZV, _t1630Own); }
+  // ★★[T1648 ② 2026-12-05] **깊이 판** — 서버 켬(`T487_SNOW`)이면 스냅에 `snowCm`(눈 깊이 cm · `server/snow.js makeMm`)이 같이 온다.
+  //   `snow` 칸의 뜻은 "기준 면(짧은 풀 h 10 cm)의 덮인 몫 0..1" 이다(위 읽는 자리 전부 0..1 로 그대로 읽는다).
+  //   면마다 덮인 몫 = tanh(4·d / h) · h = 서버 `uiCfg.snowSurf.h[면]`(cm · 박은 수 0). 그리기(할 일 3)는 아래 셋을 읽는다:
+  //     `_snowCmAt(wx, wy)`        자리의 깊이 cm(존 이음매에서 깊이를 넓이로 섞는다 — `_snowZoneAt` 과 같은 상자)
+  //     `_snowCoverOf(dCm, surf)`  면 `surf`(plank · yard · thatch · sgrass · furrow · rock · tgrass)의 덮인 몫 0..1
+  //     `_snowCoverSurf(wx, wy, surf)` = `_snowCoverOf(_snowCmAt(자리), surf)` × 불 곁 남는 몫(`_snowKeepAt`)
+  //   서버가 `snowCm` 을 안 보내면(끔 · 옛 서버) 깊이 = null ⇒ 덮인 몫은 `snow` 칸 그대로(종전).
+  function _t1630ZCm(zid) {
+    const c = (zid && typeof conns !== 'undefined') ? conns.get(zid) : null, v = c ? c.snowCm : undefined;
+    return (typeof v === 'number' && v === v) ? (v > 0 ? v : 0) : null;
+  }
+  function _t1630OwnCm() {
+    const v = _t1630ZCm(primaryZoneId);
+    if (v !== null) return v;
+    return (typeof myWeather !== 'undefined' && myWeather && typeof myWeather.snowCm === 'number') ? Math.max(0, myWeather.snowCm) : 0;
+  }
+  function _snowHasCm() { return typeof myWeather !== 'undefined' && !!myWeather && typeof myWeather.snowCm === 'number'; }
+  function _snowCmAt(wx, wy) { return _snowHasCm() ? _t1630Blend(wx, wy, _t1630ZCm, _t1630OwnCm) : null; }
+  // ★★[T1686 2026-12-06 · PM 결정 ① ②] **눈 발길 — 칸마다 다진 눈은 흰 채 얇다**(정본 = 서버 `server/snow-foot.js` · 같은 식 · 수는 `uiCfg.snowSurf.foot` — 박은 수 0).
+  //   깊이 = 자리 깊이 × ρ₀ / ρ(n) · ρ(n) = ρ_c − (ρ_c − ρ₀)(1 − a)ⁿ · 덮인 몫은 지금 식 tanh(4d/h) 그대로(d 만 이 깊이 · 흙은 녹음에서만).
+  //   n = 서버 상자(`gauges.snowFoot` — 화면 상자 한 칸 한 바이트 · 10초 또는 6칸)가 정본 · 스냅 사이엔 화면 안 몸(나 · `c.others`)이 칸을 바꿀 때 +1(같은 식) ·
+  //     다음 스냅이 상자 안을 서버 값으로 맞춘다(하루 한 번 계단 0 · 걸음마다 소켓 0). 바뀐 칸이 걸친 땅 타일만 버린다(`_gtInvalidateCells`).
+  //   서버가 `foot` 을 안 실으면(끔 · 옛 서버) 비 = 1 · 길 칸은 T487 그대로(눈 0) ⇒ 종전 화소.
+  const _t1686 = { n: new Map(), zid: null, ent: new Map(), at: 0, st: { recv: 0, local: 0, inv: 0 } };
+  function _t1686F() { const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null; return S && S.foot ? S.foot : null; }
+  function _t1686Ratio(n) { const F = _t1686F(); if (!F || !(n > 0)) return 1; return F.RHO0 / (F.RHO_C - (F.RHO_C - F.RHO0) * Math.pow(1 - F.A, n)) * Math.pow(1 - (F.B || 0), n); }   // ★[T1963] 흩어짐 (1 − b)ⁿ — 서버 `snow-foot.js depthRatio` 사본(옛 서버 = b 없음 = T1686 식)
+  function _t1686Off() { const c = (typeof conns !== 'undefined') ? conns.get(primaryZoneId) : null; return c && c.meta ? [c.meta.worldOffsetX || 0, c.meta.worldOffsetY || 0] : [0, 0]; }
+  function _t1686NAt(wx, wy) { if (!_t1686.n.size || _t1686.zid !== primaryZoneId) return 0; const o = _t1686Off(); return _t1686.n.get(Math.floor((wx - o[0]) / 32) + ',' + Math.floor((wy - o[1]) / 32)) || 0; }
+  function _t1686Inv(cells) {
+    if (!cells.length || typeof conns === 'undefined' || typeof _groundTiles === 'undefined') return;
+    const c = conns.get(primaryZoneId); if (c) { _gtInvalidateCells(c, cells, 2); _t1686.st.inv += cells.length / 2; }
+  }
+  function _t1686Recv(sf) {
+    _t1686.st.recv++;
+    const ch = [];
+    if (_t1686.zid !== primaryZoneId) { _t1686.n.clear(); _t1686.ent.clear(); _t1686.zid = primaryZoneId; }
+    if (!sf) { for (const k of _t1686.n.keys()) { const u = k.indexOf(','); ch.push(+k.slice(0, u), +k.slice(u + 1)); } _t1686.n.clear(); _t1686Inv(ch); return; }
+    const F = _t1686F(); if (!F || !sf.b || !sf.c) return;
+    const raw = atob(sf.b); let i = 0;
+    for (let v = -F.V; v <= F.V; v++) for (let u = -F.U; u <= F.U; u++) {   // 차례 = 서버 `snow-foot.js eachBox`
+      if ((u + v) & 1) continue;
+      const x = sf.c[0] + (u + v) / 2, y = sf.c[1] + (v - u) / 2, q = raw.charCodeAt(i++), k = x + ',' + y, o = _t1686.n.get(k) || 0;
+      if (o === q) continue;
+      if (q) _t1686.n.set(k, q); else _t1686.n.delete(k);
+      ch.push(x, y);
+    }
+    _t1686Inv(ch);
+  }
+  //   프레임 머리 — 화면 안 몸이 칸을 바꾸면 +1(0.2초에 한 번 훑는다 · 눈이 없으면 0)
+  function _t1686Tick() {
+    if (!_t1686F() || typeof conns === 'undefined') return;
+    const now = performance.now(); if (now - _t1686.at < 200) return; _t1686.at = now;
+    const c = conns.get(primaryZoneId); if (!c || !(_t1630OwnCm() > 0)) return;
+    if (_t1686.zid !== primaryZoneId) { _t1686.n.clear(); _t1686.ent.clear(); _t1686.zid = primaryZoneId; }
+    const seen = new Set(), ch = [];
+    const visit = (id, lx, ly) => {
+      const k = lx + ',' + ly, p = _t1686.ent.get(id); seen.add(id); _t1686.ent.set(id, k);
+      if (p === undefined || p === k) return;
+      _t1686.n.set(k, (_t1686.n.get(k) || 0) + 1); _t1686.st.local++; ch.push(lx, ly);
+    };
+    if (c.others) for (const o of c.others.values()) if (o && Number.isFinite(o.x)) visit('o' + o.pid, Math.floor(o.x / 32), Math.floor(o.y / 32));
+    const me = window.__camCellLocal ? window.__camCellLocal() : null; if (me) visit('@me', me[0], me[1]);
+    for (const id of Array.from(_t1686.ent.keys())) if (!seen.has(id)) _t1686.ent.delete(id);
+    _t1686Inv(ch);
+  }
+  //   ★[T1945] 창 노출(`window.__snowFootAt`)은 99-main 에서(최상위 실행문 규약)
+  function _t1686FootAt(lx, ly) { const o = _t1686Off(), wx = o[0] + lx * 32 + 16, wy = o[1] + ly * 32 + 16, n = _t1686NAt(wx, wy), d = _snowCmAt(wx, wy);
+    return { n, ratio: _t1686Ratio(n), cm: d === null ? null : d * _t1686Ratio(n), cover: d === null ? null : _snowCoverOf(d * _t1686Ratio(n), 'sgrass'), foot: !!_t1686F(), st: Object.assign({}, _t1686.st), size: _t1686.n.size }; }
+  function _snowSurfH(surf) {
+    const S = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.snowSurf) ? uiCfg.snowSurf : null;
+    const h = S && S.h ? S.h[surf || S.ref] : undefined;
+    return (typeof h === 'number' && h > 0) ? h : null;
+  }
+  function _snowCoverOf(dCm, surf) { const h = _snowSurfH(surf); return (h && dCm > 0) ? Math.tanh(4 * dCm / h) : 0; }
+  function _snowCoverSurf(wx, wy, surf) {
+    const d = _snowCmAt(wx, wy);
+    if (d === null || _snowSurfH(surf) === null) return _snowCover(wx, wy);   // 깊이 없음 = 종전 한 값
+    if (!(d > 0)) return 0;
+    const k = _snowKeepAt(wx, wy);
+    return k > 0 ? _snowCoverOf(d, surf) * (k < 1 ? k : 1) : 0;
+  }
+  function _t1630Blend(wx, wy, zvOf, ownOf) {
     if (_t1630NoSnow) return 0;
-    const own = _t1630Own(), w = _t1630W();
+    const own = ownOf(), w = _t1630W();
     if (!(w > 0) || !_t1630Z.live.size || typeof zonesMeta === 'undefined') return own;
     const x0 = wx - w, x1 = wx + w, y0 = wy - w, y1 = wy + w, pm = zonesMeta[primaryZoneId];
     if (pm) { const px = pm.worldOffsetX || 0, py = pm.worldOffsetY || 0;
@@ -369,7 +451,7 @@
       const m = zonesMeta[zid], zx = m.worldOffsetX || 0, zy = m.worldOffsetY || 0;
       const ox = Math.min(x1, zx + (m.zoneWidth || 0)) - Math.max(x0, zx); if (!(ox > 0)) continue;
       const oy = Math.min(y1, zy + (m.zoneHeight || 0)) - Math.max(y0, zy); if (!(oy > 0)) continue;
-      const zv = zid === primaryZoneId ? null : _t1630ZV(zid), v = zv !== null ? zv : own;   // 소켓에서 바로 읽는다(주 존이 막 바뀐 프레임에도 — 프레임 머리 표는 한 프레임 늦다 · 1판 실측 1e-4)
+      const zv = zid === primaryZoneId ? null : zvOf(zid), v = zv !== null ? zv : own;   // 소켓에서 바로 읽는다(주 존이 막 바뀐 프레임에도 — 프레임 머리 표는 한 프레임 늦다 · 1판 실측 1e-4)
       acc += ox * oy * v; area += ox * oy;
     }
     const A = 4 * w * w;
@@ -586,9 +668,11 @@
   }
   /** 그림 위에 눈을 얹는다 — 그 그림을 그린 **바로 뒤** 같은 대상 · 같은 자리 · 같은 크기로(지금 globalAlpha · 변환을 그대로 받는다).
    *  a = `_snowCover(자리)` — 0 이면 첫 줄에서 돌아간다(끔 = 종전 화소). layer = 하네스 이름(계측만). */
-  function _snowOver(g, img, dx, dy, dw, dh, a, mode, layer) {
+  //   ★[T1648 ③] wx · wy = 그 그림이 선 세계 자리 · surf = 면 열쇠(없으면 층 이름에서) — 깊이 판(`snowCm` 이 옴)이면 `_t1648Over`(덮인 화소 = 눈 빛).
+  function _snowOver(g, img, dx, dy, dw, dh, a, mode, layer, wx, wy, surf) {
     if (_t1630St.probe && img) _t1630St.probe.push({ L: layer, img, x: dx, y: dy, w: dw != null ? dw : (img.naturalWidth || img.width), h: dh != null ? dh : (img.naturalHeight || img.height), a, g: g === ctx, ga: g.globalAlpha });
     if (!(a > 0) || !img) return;
+    if (wx != null && _snowHasCm()) { _t1648Over(g, img, dx, dy, dw, dh, mode, layer, wx, wy, surf); return; }
     const tw = _t1630Twin(img, mode);
     if (!tw) return;
     const ga = g.globalAlpha;
@@ -597,12 +681,214 @@
     g.globalAlpha = ga;
     _t1630St.n[layer] = (_t1630St.n[layer] || 0) + 1;
   }
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ★★[T1648 ③ 2026-12-05 · ★재민 판정 117 "눈 온 날은 지붕 · 풀밭 · 마당이 다 하얗고"] **덮인 화소 = 눈 빛 · 안 덮인 화소 = 제 빛**
+  //   T1630 은 층마다 고르게 α = 적설(0.25)만큼 희게 섞었다 — "서리 낀 마을". 이제 깊이 판(서버가 `snowCm` 을 보낼 때 = 켬)에서는
+  //   면마다 덮인 몫 f = `_snowCoverSurf(자리, 면)`(tanh(4·d/h) × 불 곁 남는 몫)만큼의 **화소가 통째로 눈**이 되고 나머지는 제 빛 그대로다.
+  //   어느 화소가 먼저 덮이나 = 문턱 θ(화소) < f 인 화소 — θ 는 화소마다 박힌 수 하나(0..1 · 등수로 고르게 ⇒ 덮인 화소 몫 = f):
+  //     땅(굽는 타일) — θ = 세계 무늬 N(iso 화면 자리) · N = 주기 128 px 의 이어지는 값 잡음(32 · 16 · 4 px 세 겹)을 등수로 편 것 — **낮은 곳(N 작음)부터**.
+  //       타일 원점에 맞춰 무늬를 민다(`_gtMask` 와 같은 문법) ⇒ 카메라 · 프레임 · 존과 무관(존 이음매에서도 같은 세계 무늬 · 누가 봐도 같은 화소).
+  //     그림(지붕 · 마당 · 밭 · 판자 · 나무 · 바위 …) — θ = 등수(0.6 · 그림 제 밝기 등수 + 0.4 · 세계 무늬) — 그림의 어두운 결(이랑 골 · 이엉 골 · 판 틈)이
+  //       **먼저** 덮인다(낮은 곳) · 세계 무늬는 마당 칸이면 칸 해시로 고른 위상(넷) · 선 것은 그림 자리(0, 0)로 읽는다.
+  //       'cap'(윗면 띠) · 'lit'(빛 받은 면) · 'soil' 은 T1630 마스크 몫 e 를 문턱에 싣는다: θ' = 1 − e·(1 − θ) — 위가 막힌 화소 · 그늘 벽은 늦게(e 0 = 안 덮임).
+  //   눈 빛: `ICE_COLOR` × 그 화소 제 밝기의 그늘(아래 그림의 결 · 물매 그늘이 눈 위에 비친다) · 그늘일수록 푸르게(R ↓ · B ↑) — 새 그림판 0.
+  //   덮인 몫 눈금은 1/64(T1648_Q) — 화소가 덮이는 한 걸음이 그림의 1/64 이하(깊이에 대해 단조 · 튐 ≤ 1/64).
+  //   ★끔 · 옛 서버(`snowCm` 없음) = T1630 길 그대로(`_snowOver` 종전 줄 · `_gtDiamond`) ⇒ 끔 = 종전 바이트. 깊이 0 ⇒ f 0 ⇒ 아무것도 안 그린다.
+  //   ★길 · 물 · 지붕 아래 · 불 곁은 T1630 그대로(같은 게이트 `a` · `_t1630NoSnow` · `_snowKeepAt`).
+  //   ★계산: 그림 × 모드 × 위상마다 θ 를 한 번 굽고(`_t1648Ent`), 눈금 q 마다 눈 판을 한 번 굽는다(그림마다 넷까지 들고 있음) — 그릴 때는 drawImage 한 번(종전과 같다).
+  // ═══════════════════════════════════════════════════════════════════════════
+  const T1648_Q = 64, T1648_P = 128, T1648_KEEP = 4;
+  const _t1648 = { N: null, raw: null, gpat: new Map(), ent: new WeakMap(), qf: {}, st: { theta: 0, lv: 0, gl: 0, miss: 0, cull: 0, drawn: 0 } };
+  function _t1648Hash(x, y, s) {
+    let v = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0;
+    v = Math.imul(v ^ (v >>> 13), 1274126177); v ^= v >>> 16;
+    return (v >>> 0) / 4294967296;
+  }
+  //   세계 무늬 — 주기 P(128 px) 로 이어 붙는 값 잡음 · iso 땅은 세로가 반이라 세로를 두 배로 읽는다(땅 위에서 둥근 얼룩).
+  function _t1648Noise() {
+    if (_t1648.N) return _t1648.N;
+    const P = T1648_P, n = P * P, raw = new Float32Array(n);
+    const oct = (x, y, per, s) => {
+      const k = P / per, gx = x / per, gy = y / per, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const H = (i, j) => _t1648Hash(((i % k) + k) % k, ((j % k) + k) % k, s);
+      const a = H(x0, y0), b = H(x0 + 1, y0), c = H(x0, y0 + 1), d = H(x0 + 1, y0 + 1);
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
+    for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) raw[y * P + x] = 0.5 * oct(x, 2 * y, 32, 1) + 0.3 * oct(x, 2 * y, 16, 2) + 0.2 * oct(x, 2 * y, 4, 3);
+    const idx = new Uint32Array(n); for (let i = 0; i < n; i++) idx[i] = i;
+    idx.sort((a, b) => raw[a] - raw[b] || a - b);
+    const N = new Float32Array(n); for (let i = 0; i < n; i++) N[idx[i]] = (i + 0.5) / n;
+    _t1648.raw = raw; _t1648.N = N;
+    return N;
+  }
+  function _t1648Shade(sh, I, out, j) {   // 눈 빛 — 그늘(sh < 1)일수록 어둡고 푸르게
+    const u = 1 - sh;
+    out[j] = Math.max(0, I[0] * sh - 26 * u); out[j + 1] = Math.max(0, I[1] * sh - 8 * u); out[j + 2] = Math.min(255, I[2] * sh + 14 * u);
+  }
+  //   땅 눈 판(눈금 q) — P×P · 덮인 화소 = 불투명 눈 빛(잡음 비탈로 그늘) · 안 덮인 화소 = 투명.
+  function _t1648GroundLv(q) {
+    let c = _t1648.gpat.get(q);
+    if (c) return c;
+    const P = T1648_P, N = _t1648Noise(), raw = _t1648.raw, I = _t1630Ice(), f = q / T1648_Q;
+    c = document.createElement('canvas'); c.width = P; c.height = P;
+    const g = c.getContext('2d'), id = g.createImageData(P, P), d = id.data;
+    for (let y = 0, i = 0; y < P; y++) for (let x = 0; x < P; x++, i++) {
+      const j = i * 4;
+      if (!(N[i] < f)) { d[j + 3] = 0; continue; }
+      const xm = (x + P - 1) % P, xp = (x + 1) % P, ym = (y + P - 1) % P, yp = (y + 1) % P;
+      const slope = (raw[ym * P + xm] - raw[yp * P + xp]) * 6;   // 빛은 왼쪽 위에서 — 위로 오르는 비탈이 밝다
+      _t1648Shade(Math.max(0.8, Math.min(1, 0.94 + slope)), I, d, j); d[j + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+    _t1648.gpat.set(q, c); _t1648.st.gl++;
+    return c;
+  }
+  /** 땅 칸 눈(굽기 안) — 깊이 판이면 세계 무늬 화소로, 아니면 T487/T1630 종전 다이아(`_gtDiamond`) 그대로. X0 · Y0 = 타일 원점(iso px). */
+  function _gtSnowPaint(g, sx, sy, st, wx, wy, gm, X0, Y0) {
+    if (!_snowHasCm()) { _gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(st, wx, wy), gm); return; }
+    if (st && st.road > 0 && !_t1686F()) return;   // 길 — 발길 장부가 없으면(끔 · 옛 서버) T487 그대로 · ★[T1686] 있으면 길도 땅이다(발길 0 = 옆 풀밭과 같은 깊이)
+    const d = _snowCmAt(wx, wy) * _t1686Ratio(_t1686NAt(wx, wy)), q = d > 0 ? Math.round(_snowCoverOf(d, 'sgrass') * T1648_Q) : 0;
+    if (!(q > 0)) return;
+    const lv = _t1648GroundLv(Math.min(T1648_Q, q)), P = T1648_P;
+    const m = new DOMMatrix(); m.e = -(((X0 % P) + P) % P); m.f = -(((Y0 % P) + P) % P);
+    for (const c of gm ? [g, gm] : [g]) {
+      const pat = c.createPattern(lv, 'repeat'); pat.setTransform(m);
+      c.fillStyle = pat; _diaPath(c, sx, sy, true); c.fill();   // 투과율 캔버스(gm)는 같은 화소를 지운다(덮인 화소 = 잎 투과 0)
+    }
+  }
+  //   그림 × 모드 × 위상 — 문턱 θ'(화소) 와 눈 빛 · 알파를 한 번 굽는다.
+  function _t1648Ent(img, mode, ph) {
+    let m = _t1648.ent.get(img);
+    if (!m) { m = {}; _t1648.ent.set(img, m); }
+    const key = mode + ph[0] + ',' + ph[1];
+    if (m[key] !== undefined) return m[key];
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!(iw > 0 && ih > 0)) return null;
+    if (_t1630St.budget <= 0) { _t1630St.wait++; return null; }
+    _t1630St.budget--;
+    let e = false;
+    try { e = _t1648Bake(img, mode, ph, iw, ih); } catch (err) { e = false; }
+    m[key] = e; _t1648.st.theta++;
+    return e;
+  }
+  function _t1648Bake(img, mode, ph, iw, ih) {
+    const sc = mode === 'cap' ? Math.min(1, T1630_CAP_RES / Math.max(iw, ih)) : 1;
+    const w = Math.max(1, Math.round(iw * sc)), h = Math.max(1, Math.round(ih * sc)), n = w * h;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    const A = new Float32Array(n), L = new Float32Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { A[i] = d[j + 3] / 255; L[i] = (d[j] * 0.30 + d[j + 1] * 0.59 + d[j + 2] * 0.11) / 255; }
+    const lit = mode === 'lit' || mode === 'cap' || mode === 'roof';
+    let Amax = 1;
+    if (!lit) { Amax = 0; for (let i = 0; i < n; i++) if (A[i] > Amax) Amax = A[i]; Amax = Math.max(0.5, Amax); }
+    let Lref = 1;
+    { const hist = new Uint32Array(256); let cnt = 0;
+      for (let i = 0; i < n; i++) if (A[i] > 0.5) { hist[Math.min(255, (L[i] * 255) | 0)]++; cnt++; }
+      for (let b = 0, acc = 0; b < 256 && cnt; b++) { acc += hist[b]; if (acc >= cnt * 0.9) { Lref = Math.max(1 / 255, (b + 0.5) / 255); break; } } }
+    const ss = (a, b, x) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
+    const yTop = ((img._oy != null ? img._oy : ih / 2) - 16 - 3) * sc;
+    const K = Math.max(2, Math.round(h * 0.04));
+    const E = new Float32Array(n), Ao = new Float32Array(n), id = [];
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {   // e = T1630 마스크 몫(눈이 앉을 수 있는 정도) · Ao = 덮였을 때 알파
+      let e = 0, ao = 0;
+      if (A[i] > 0) {
+        if (mode === 'flat' || mode === 'soil') { ao = Math.min(1, 3 * A[i] / Amax); e = 1; if (mode === 'soil') { const k = Math.max(0, Math.min(1, y + 0.5 - yTop)); ao *= k; e = k; } }
+        else { ao = A[i]; e = 1;
+          if (mode === 'lit') e = ss(0.5, 0.62, L[i] / Lref);
+          else if (mode === 'cap') { let o = 0; for (let k = 1; k <= K; k++) o += y - k >= 0 ? 1 - A[i - k * w] : 1; e = o / K; } }
+      }
+      E[i] = e; Ao[i] = ao; if (e > 0 && ao > 0) id.push(i);
+    }
+    //   문턱 — 그림 제 밝기 등수(어두운 결 = 낮은 곳 먼저) 0.6 + 세계 무늬 0.4 → 다시 등수로 편다
+    const N = _t1648Noise(), P = T1648_P, ox = ph[0], oy = ph[1], m = id.length;
+    const lr = new Float32Array(n);
+    { const o = id.slice().sort((a, b) => L[a] - L[b] || a - b); for (let r = 0; r < m; r++) lr[o[r]] = (r + 0.5) / m; }
+    const sc2 = new Float32Array(n);
+    for (const i of id) { const x = i % w, y = (i / w) | 0; sc2[i] = 0.6 * lr[i] + 0.4 * N[(((y + oy) % P + P) % P) * P + (((x + ox) % P + P) % P)]; }
+    const o2 = id.slice().sort((a, b) => sc2[a] - sc2[b] || a - b);
+    const th = new Float32Array(n).fill(2);
+    for (let r = 0; r < m; r++) { const i = o2[r], t = (r + 0.5) / m; th[i] = 1 - E[i] * (1 - t); }   // e < 1 이면 늦게 · e 0 이면 안 덮임
+    const I = _t1630Ice(), rgb = new Uint8ClampedArray(n * 4);
+    for (let i = 0; i < n; i++) {
+      if (!(th[i] < 2)) continue;
+      const r = L[i] / Lref, sh = mode === 'roof' ? Math.min(1, 0.55 + 0.45 * r) : lit ? Math.min(1, 0.72 + 0.28 * r) : Math.min(1, 0.86 + 0.14 * r);   // 결 · 그늘이 눈 위에 비친다
+      _t1648Shade(sh, I, rgb, i * 4); rgb[i * 4 + 3] = Math.round(Ao[i] * 255);
+    }
+    return { w, h, th, rgb, lv: new Map() };
+  }
+  function _t1648Lv(ent, q) {
+    let c = ent.lv.get(q);
+    if (c) { ent.lv.delete(q); ent.lv.set(q, c); return c; }   // 최근 쓴 것을 뒤로(넷까지 들고 있다)
+    if (_t1630St.budget <= 0) { _t1630St.wait++; return null; }
+    _t1630St.budget--;
+    const { w, h, th, rgb } = ent, f = q / T1648_Q;
+    c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), id = g.createImageData(w, h), d = id.data;
+    for (let i = 0, n = w * h; i < n; i++) if (th[i] < f) { const j = i * 4; d[j] = rgb[j]; d[j + 1] = rgb[j + 1]; d[j + 2] = rgb[j + 2]; d[j + 3] = rgb[j + 3]; }
+    g.putImageData(id, 0, 0);
+    ent.lv.set(q, c); _t1648.st.lv++;
+    //   ★[T1648 ④] 그릴 판은 ImageBitmap 으로 바꿔 든다 — 2D 캔버스 판을 그대로 drawImage 하면 크롬이 프레임마다 판을 다시 올린다
+    //     (지붕 · 도랑 · 곳간 판 29번이 4.2 ms — 실측 `계측/T1648_2026-12-05/프레임-층.json`). 바뀌기 전까지는 캔버스 판을 그린다(같은 화소).
+    if (typeof createImageBitmap === 'function') createImageBitmap(c).then((bm) => { if (ent.lv.get(q) === c) ent.lv.set(q, bm); }).catch(() => {});
+    if (ent.lv.size > T1648_KEEP) ent.lv.delete(ent.lv.keys().next().value);
+    return c;
+  }
+  //   면 열쇠 — 층 이름에서(서버 `uiCfg.snowSurf.h` 의 열쇠 · 박은 수 0). 부르는 쪽이 surf 를 주면 그것.
+  //   ★[T1673 할 일 1] 덤불 · 약초는 제 면(제 그림의 키 — 서버 `SURF_H.bush` · `.herb`) · 서버가 그 열쇠를 안 실으면 `_snowSurfH` 가 null → 종전 한 값(끔과 같은 길).
+  const T1648_SURF = { roof: 'thatch', granary: 'thatch', yard: 'yard', site: 'yard', farm: 'furrow', ditch: 'furrow', bridge: 'plank', prop: 'plank', wall: 'plank', furniture: 'plank',
+                       nature: 'tgrass', bush: 'bush', herb: 'herb', tree: 'tgrass', rock: 'rock', ore: 'rock' };
+  //   위상 — 세계 자리에서 고른다(카메라와 무관): 마당 칸('flat')은 칸 해시로 넷 가운데 하나 · 선 것은 그림 자리(0, 0).
+  function _t1648Phase(mode, wx, wy, dw, iw) {
+    if (mode === 'flat') { const k = (_t1648Hash(Math.floor(wx / 32), Math.floor(wy / 32), 7) * 4) | 0; return [[0, 0], [41, 77], [83, 23], [17, 105]][k]; }   // 마당 칸 — 칸 해시로 넷 가운데 하나(칸마다 iso 위상을 따로 두면 그림판이 칸 수만큼 늘어 프레임이 +9 ms — 실측)
+    return [0, 0];   // 선 것(지붕 · 나무 · 바위 …)은 그림에 박힌 무늬 — 그림이 세계 자리에 서 있으니 같이 박힌다(위상을 늘리면 θ 굽기가 그만큼 는다)
+  }
+  //   화면 밖 칠 거르기(회부 7) — 지금 변환으로 그 상자가 캔버스에 닿지 않으면 그리지 않는다(기울인 변환 · 전단은 거르지 않는다).
+  function _snowOffscreen(g, dx, dy, dw, dh) {
+    const cv = g.canvas; if (!cv) return false;
+    const m = g.getTransform(); if (m.b || m.c) return false;
+    const x0 = m.a * dx + m.e, x1 = x0 + m.a * dw, y0 = m.d * dy + m.f, y1 = y0 + m.d * dh;
+    return (x0 < x1 ? x1 : x0) < 0 || (x0 < x1 ? x0 : x1) > cv.width || (y0 < y1 ? y1 : y0) < 0 || (y0 < y1 ? y0 : y1) > cv.height;
+  }
+  /** ★[T1648 ④] 눈이 그 그림을 통째로 덮나(깊이 판 · 'flat' 마당 · 'roof' 지붕만 — 덮인 몫 눈금이 끝 · 눈 판이 섰다) —
+   *  참이면 부르는 쪽이 밑 그림을 안 그린다(같은 자리를 두 번 칠하지 않는다 · 덮인 화소 = 눈 빛 그대로 · 가장자리 반투명 몇 화소만 다르다).
+   *  끔 · 깊이 없음 · 덜 덮임 = 거짓(종전대로 그린다). a = 그 자리 `_snowCover` 게이트(실내 · 불 곁 0). */
+  function _snowHides(img, mode, layer, a, wx, wy) {
+    if (!(a > 0) || !img || wx == null || !_snowHasCm() || (mode !== 'flat' && mode !== 'roof')) return false;
+    const sf = T1648_SURF[layer] || 'sgrass';
+    if (Math.round(_snowCoverSurf(wx, wy, sf) * T1648_Q) < T1648_Q) return false;
+    const m = _t1648.ent.get(img), e = m && m[mode + _t1648Phase(mode, wx, wy)];
+    return !!(e && e.lv.has(T1648_Q));
+  }
+  function _t1648Over(g, img, dx, dy, dw, dh, mode, layer, wx, wy, surf) {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (dw == null) dw = iw; if (dh == null) dh = ih;
+    if (_snowOffscreen(g, dx, dy, dw, dh)) { _t1648.st.cull++; return; }
+    const sf = surf || T1648_SURF[layer] || 'sgrass';
+    //   불 · 이웃 존이 없으면 덮인 몫은 면에만 달렸다 — 프레임마다 면 하나에 한 번 셈(`_t1630Frame` 이 비운다 · 같은 값)
+    let q;
+    if (!_t1630FL.length && !_t1630Z.live.size) { q = _t1648.qf[sf]; if (q === undefined) q = _t1648.qf[sf] = Math.round(_snowCoverSurf(wx, wy, sf) * T1648_Q); }
+    else q = Math.round(_snowCoverSurf(wx, wy, sf) * T1648_Q);
+    if (!(q > 0)) return;
+    const ph = _t1648Phase(mode, wx, wy, dw, iw);
+    const ent = _t1648Ent(img, mode, ph);
+    if (!ent) return;
+    let lv = _t1648Lv(ent, q > T1648_Q ? T1648_Q : q);
+    if (!lv) { _t1648.st.miss++; let best = 0; for (const k of ent.lv.keys()) if (Math.abs(k - q) < Math.abs(best - q) || !best) best = k; lv = best ? ent.lv.get(best) : null; if (!lv) return; }
+    g.drawImage(lv, dx, dy, dw, dh);
+    _t1648.st.drawn++;
+    _t1630St.n[layer] = (_t1630St.n[layer] || 0) + 1;
+  }
   //   프레임 머리(34-m-renderloop `render()` 첫 줄) — 마스크 몫을 채우고 셈을 넘긴다 · 하네스 훅은 여기서 한 번 단다(최상위 실행문 0 — T0-b).
   //     그리기 0 · 화소 0 — 끔에서도 돈다(셈만 0 으로 넘긴다).
   function _t1630Frame() {
     _t1630ZoneTick();   // ★[T1630 ④] 존 값이 바뀐 존의 땅 타일만 버린다(그리기 0)
+    _t1686Tick();       // ★[T1686] 화면 안 몸 걸음 → 칸 발길 +1(서버 스냅 사이 · 끔 = 첫 줄에서 돌아간다)
     _t1630FireTick();   // ★[T1630 ③] 타는 불 목록 · 세기(그리기 0)
     _t1630St.budget = T1630_TWIN_PER_FRAME;
+    _t1648.qf = {};   // ★[T1648 ④] 면마다 덮인 몫 눈금 — 프레임마다 새로
     _t1630St.nLast = _t1630St.n; _t1630St.n = {};
     if (_t1630St.probe) { _t1630St.probeLast = _t1630St.probe; _t1630St.probe = []; }
     if (_t1630St.hook) return;
@@ -611,7 +897,10 @@
     //   opt.probe = true → 다음 프레임부터 층마다 **그린 자리**(눈이 0 이어도 — 그림이 그려진 상자)를 적는다 · false → 끈다.
     //   opt.raw = true → 탐침 기록 그대로(그림 객체 포함 · 페이지 안에서만 쓴다).
     //   ★[T1630 ③ ④] 하네스 훅(읽기 전용) — 자리 값 셋 · 불 목록 · 존 값.
-    window.__snowAt = (wx, wy) => ({ zone: _snowZoneAt(wx, wy), keep: _snowKeepAt(wx, wy), cover: _snowCover(wx, wy) });
+    window.__snowAt = (wx, wy) => ({ zone: _snowZoneAt(wx, wy), keep: _snowKeepAt(wx, wy), cover: _snowCover(wx, wy), cm: _snowCmAt(wx, wy) });   // ★[T1648 ②] cm = 자리 깊이(켬만 · 끔 null)
+    window.__snowCoverSurf = (wx, wy, surf) => _snowCoverSurf(wx, wy, surf);
+    window.__snowCoverOf = (d, surf) => _snowCoverOf(d, surf);   // ★[T1648 ⑤] 면마다 덮인 몫 식(하네스 ⓐ ⓑ)
+    window.__snowT1648 = () => Object.assign({ Q: T1648_Q, P: T1648_P, gl: _t1648.gpat.size }, _t1648.st);   // ★[T1648 ③ ④] 셈(θ 굽기 · 눈금 판 · 거른 칠 · 그린 칠)
     window.__snowFire = () => ({ R: _t1630FireR(), fires: _t1630FL.slice(), st: Object.assign({}, _t1630FSt) });
     window.__snowZones = () => ({ own: _t1630Own(), w: _t1630W(), primary: primaryZoneId, live: Array.from(_t1630Z.live), drop: _t1630Z.drop });
     window.__snowLayers = (opt) => {
