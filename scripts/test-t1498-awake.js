@@ -87,7 +87,7 @@ if (process.argv[2] === '--child') {
     qtMobs: { queryCircle: () => [] }, AOI_RADIUS: 300, MOVE_PARAMS: { model: 'accel' }, T1453_VIEW_SEND: false, T1493_ROAD_BOX: false, _t1453ViewTick: () => {},
     Friends: { isFriend: () => false }, Membership: { memberOf: () => false }, _t787Label: () => '', getEquippedEquipment: () => null, getEquippedTool: () => null, Carry: { carrierOf: () => false },
     out: { saved, sent }, console,
-    npcs: new Set(), isPositionActive: (x, y) => x < 520, isTerrainBlockedLocal: () => false, isBlockedByWall: () => false, T676_STAMP: true, T1322_PF: false, T1145_XY_COLS: false, T1554_W: false, BC: null, _t1322Touch: () => {},
+    npcs: new Set(), isPositionActive: (x, y) => x < 520, isTerrainBlockedLocal: () => false, isBlockedByWall: () => false, T676_STAMP: true, T1322_PF: false, T1554_W: false, BC: null, _t1322Touch: () => {},
     T1498_AW2: SS.AW_ON && AW.LEVEL >= 2, T1554_Z: false, T1599_Q: false, T1599_QV: false, T823_FREEZE_SHELL: true, Fishing: { CFG: { WIN_LAT_MS: 40, BIG_KG: 3 } }, _fishLand: (p, f) => { p._fish = null; sent.push('land ' + p.pid); },
     _fishStats: (p) => (p._fst || (p._fst = { missed: 0, maxMissedKg: 0 })),
   };

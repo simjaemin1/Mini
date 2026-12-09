@@ -27,7 +27,7 @@ const t0 = Date.now(), el = () => ((Date.now() - t0) / 60000).toFixed(1) + '분'
 
 // 본 틱 setInterval 줄(T1951 관찰기가 감싸는 줄) — 글자로 찾는다(줄 번호를 박지 않는다)
 const ZL = fs.readFileSync(path.join(ROOT, 'server/zone.js'), 'utf8').split('\n');
-let LINE = 0; for (let i = 0; i < ZL.length - 2; i++) if (ZL[i] === 'setInterval(() => {' && ZL[i + 1].trim() === 'const now = Date.now();' && ZL[i + 2].includes('BC.VERIFY')) { LINE = i + 1; break; }
+let LINE = 0; for (let i = 0; i < ZL.length - 2; i++) if (ZL[i] === 'setInterval(() => {' && ZL[i + 1].trim() === 'const now = Date.now();' && ZL[i + 2].includes('_tickHr0')) { LINE = i + 1; break; }
 ok(LINE > 0, `본 틱 줄 찾음(${LINE})`);
 const OBS51 = path.join(ROOT, '계측/T1951_2026-12-09/t1951-obs.cjs'), OBSD = path.join(__dirname, 't1970-day-obs.cjs');
 ok(fs.existsSync(OBS51), 'T1951 관찰기 있음');
