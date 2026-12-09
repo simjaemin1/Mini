@@ -18,3 +18,7 @@ G5 named 끝 10:07
 addendum in 10:07:29
 addendum out 10:07:29
 [2차] 합침 origin/main 6bfb8d0b2 완료 10:3x · 충돌 2(분류표·yml 뜻 갈림 0) · 첫 그림 표 재실행 불요(main 쪽 변경 = 눈 그림 · 불 · 1440 · 날씨 와이어 — 환영 · 첫 묶음 경로 0) · 눈(T487_SNOW) 끔 기본 · 이 판들은 env 안 줌 = 끔 · chain5 시작
+[2차] core 끝 10:39
+[2차] srv 끝 10:52
+[2차] named 끝 10:53
+[2차] long 끝 11:17
