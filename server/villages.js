@@ -6871,11 +6871,11 @@ const _T1382_RKEYS = ['routeCache', 'routeRedigQ', '_routeRedigGen', '_routeRedi
   '_routePrimed', '_routePrimedKeys', 'walkCache', '_distBasis', 'distDirty', '_distIncrFrom'];
 const _t1382RtStat = { packed: 0, keys: 0, restored: 0, skip: {}, err: null };
 let _t1382RtPend = null;
-// ★★[T1942 2026-12-08 · S5 · 끔 기본 `T1942_SNAP_LEAN=1` 켬] 원자 모드의 **돌고 있는 원자 저장**(날 마감 등 · `checkpoint` 있음)은 큰 캐시 셋
+// ★★[T1942 2026-12-08 · S5 · T1951 부터 켬 기본 · `T1942_SNAP_LEAN=0` 끔] 원자 모드의 **돌고 있는 원자 저장**(날 마감 등 · `checkpoint` 있음)은 큰 캐시 셋
 //   (교역로 `routeCache` · 걸음 `walkCache` · 거리 바탕 `_distBasis` — 정확 꼴 메타의 약 9.7 MB)을 `vil.t1382Rt` 에 안 싣는다. 종료 저장(`_t1340Shut`)은 종전 그대로.
 //   다시 뜬 판: 교역로는 영속 교역로 줄이 · 걸음 캐시는 `t1340.st` 사본이 · 거리 바탕은 부팅 셈이 채운다. 길 메모(`ec` · `rb`) · 거리 행렬 · 교역 기록 · 서명은 그대로 싣는다
-//   — 그것까지 빼면 다시 뜬 판의 교역 거리가 갈린다(T1942 판 C: 날 63 광산1 · 광산3 행 거리 −24 ~ −36). 끔 = 이 줄 0(종전 바이트).
-const T1942_SNAP_LEAN = process.env.T1942_SNAP_LEAN === '1';
+//   — 그것까지 빼면 다시 뜬 판의 교역 거리가 갈린다(T1942 판 C: 날 63 광산1 · 광산3 행 거리 −24 ~ −36). `=0` = 이 줄 0(종전 바이트).
+const T1942_SNAP_LEAN = process.env.T1942_SNAP_LEAN !== '0';   // ★[T1951 2026-12-09] 켬 기본('0' 만 끔) — 로컬 꼴 뜬 세계 날 71 → 74 네 팔 · 끊고 다시 뜨기 둘(LEAN 켬 · 끔 같음)
 const _T1942_LEAN_KEYS = new Set(['routeCache', 'walkCache', '_distBasis']);
 const _t1942Stat = { lean: 0 };
 let _t1382DsKeep = null;   // ★[T1382 ㉤] 종료 저장의 도랑 지문(다시 뜬 판 첫 환호 적재 한 번만 본다)

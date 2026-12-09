@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
 // @bait 2
-// === scripts/test-t1942-snap-lean.js — 돌고 있는 원자 저장에서 큰 캐시 셋 빼기(`T1942_SNAP_LEAN` · 끔 기본 · T1942 · 2026-12-08) =====================
+// === scripts/test-t1942-snap-lean.js — 돌고 있는 원자 저장에서 큰 캐시 셋 빼기(`T1942_SNAP_LEAN` · T1951 부터 켬 기본 · T1942 · 2026-12-08) =====================
 //
 // ★왜: 원자 모드(전쟁 · 도적 점검)의 날 마감 원자 저장 한 번에 메타가 약 20 MB 이고 그 반이 `vil.t1382Rt` 의 교역로 · 걸음 · 거리 바탕 캐시다.
 //   켬 = 돌고 있는 원자 저장(`checkpoint` 있음)은 그 셋을 안 싣는다. 종료 저장은 종전 그대로. 길 메모(`ec` · `rb`) · 거리 행렬 · 교역 기록은 그대로 싣는다.
@@ -32,7 +32,7 @@ const KEYS = ['routeCache', 'walkCache', '_distBasis'];
 console.log('\n=== T1942 돌고 있는 원자 저장에서 큰 캐시 셋 빼기(`T1942_SNAP_LEAN`) ===');
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
-ok(V.includes("const T1942_SNAP_LEAN = process.env.T1942_SNAP_LEAN === '1';"), "손잡이 `'1'` 만 켬(끔 기본)");
+ok(V.includes("const T1942_SNAP_LEAN = process.env.T1942_SNAP_LEAN !== '0';"), "손잡이 켬 기본 · `'0'` 만 끔(T1951)");
 ok(V.includes("const _T1942_LEAN_KEYS = new Set(['routeCache', 'walkCache', '_distBasis']);") && V.split(LEAN_LINE).length === 2 && V.split(EC_LINE).length === 2,
   '빼는 칸은 셋 · 돌고 있는 원자 저장(`checkpoint`)만 · 길 메모 줄은 그대로');
 const TMP = require('./lib-tmp').dir('t1942');
