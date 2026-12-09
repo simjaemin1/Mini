@@ -63,8 +63,8 @@ function zoneChild(bait, mode) {
   const TMP = require('./lib-tmp').file('t1535z', '.db');
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39880)), DB_PATH: TMP,
     ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1065_TOOL_GATE: '0', T1447_VALUE: 'shadow' });
-  if (mode === 'zoff') delete process.env.T1447_PERSON_GRUDGE; else process.env.T1447_PERSON_GRUDGE = '1';
-  delete process.env.T1520_PUNISH_FLOW; delete process.env.T1438_DECAY;
+  if (mode === 'zoff') process.env.T1447_PERSON_GRUDGE = '0'; else process.env.T1447_PERSON_GRUDGE = '1';
+  process.env.T1520_PUNISH_FLOW = '0'; delete process.env.T1438_DECAY;
   baitHook(bait);
   const un = quiet();
   process.on('uncaughtException', fail);
@@ -178,7 +178,7 @@ function zoneChild(bait, mode) {
 
 // ── ㉯ 마을 · 장부 아이 ──────────────────────────────────────────────────────────
 function vilChild(bait) {
-  process.env.T1447_PERSON_GRUDGE = '1'; delete process.env.T1520_PUNISH_FLOW;
+  process.env.T1447_PERSON_GRUDGE = '1'; process.env.T1520_PUNISH_FLOW = '0';
   Object.assign(process.env, { ENABLE_VILLAGES: '0' });
   baitHook(bait);
   const un = quiet();
