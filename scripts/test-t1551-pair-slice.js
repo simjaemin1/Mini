@@ -148,7 +148,7 @@ if (__B) { const M = require('module'), fs = require('fs'), _l = M._extensions['
   M._extensions['.js'] = function (m, f) { if (f === __B.file) { let s = fs.readFileSync(f, 'utf8'); const n = s.split(__B.a).length - 1; if (n !== 1) { process.stdout.write(JSON.stringify({ baitN: n }) + '\\n'); process.exit(0); } s = s.replace(__B.a, __B.b); m._compile(s, f); return; } return _l(m, f); }; }
 `;
 const kid = (env, js, bait) => {
-  const e = Object.assign({}, process.env, { ENABLE_VILLAGES: '0', T1541_ROUTE_AGE: '', T1527_ROUTE_KEEP: '', T1503_DIST_KEEP: '', T1503_CLOSE_SLICE: '', T1440_ROAD_RULE: '', T598_ROUTE_COST: '', T619_LOCAL_H: '', T1551_PAIR_SLICE: '', VILLAGE_ROUTE_WARM: '' }, env);
+  const e = Object.assign({}, process.env, { ENABLE_VILLAGES: '0', T1541_ROUTE_AGE: '', T1527_ROUTE_KEEP: '', T1503_DIST_KEEP: '', T1503_CLOSE_SLICE: '', T1440_ROAD_RULE: '0', T598_ROUTE_COST: '', T619_LOCAL_H: '', T1551_PAIR_SLICE: '', VILLAGE_ROUTE_WARM: '' }, env);
   if (bait) e.T1551_BAIT = JSON.stringify(Object.assign({ file: BF }, bait));
   try { const s = execFileSync(process.execPath, ['-e', PRE + js], { env: e, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26, timeout: 240000 }).toString(); return JSON.parse(s.split('\n').filter((l) => l.startsWith('{')).pop()); }
   catch (er) { return { err: String(er.stderr || er.message).slice(process.env.T1551_DBG ? -4000 : -800) }; }

@@ -70,7 +70,7 @@ const fakeE2 = { shadowPricesOf: (e, keys) => { const o = {}; for (const k of ke
 
 // ── ㉯ 마을 아이 ─────────────────────────────────────────────────────────────
 function vilChild(bait, mode) {
-  if (mode === 'voff') delete process.env.T1447_PERSON_GRUDGE; else process.env.T1447_PERSON_GRUDGE = '1';
+  if (mode === 'voff') process.env.T1447_PERSON_GRUDGE = '0'; else process.env.T1447_PERSON_GRUDGE = '1';
   process.env.T1447_VALUE = 'shadow';   // 값 축 — 꾸민 값표를 그림자 값 자리로 준다(기본 축 '시세'는 마을 곳간 형편이 드는 econ 이 필요하다)
   Object.assign(process.env, { ENABLE_VILLAGES: '1' });
   baitHook(bait);
@@ -198,7 +198,7 @@ function zoneChild(bait, mode) {
   const TMP = require('./lib-tmp').file('t1447z', '.db');   // [T1400] 제 DB 는 판 끝에 지운다
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39860)), DB_PATH: TMP,
     ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1065_TOOL_GATE: '0' });
-  if (mode === 'zoff') delete process.env.T1447_PERSON_GRUDGE; else process.env.T1447_PERSON_GRUDGE = '1';
+  if (mode === 'zoff') process.env.T1447_PERSON_GRUDGE = '0'; else process.env.T1447_PERSON_GRUDGE = '1';
   process.env.T1447_VALUE = 'shadow';
   baitHook(bait);
   const _log = console.log; console.log = () => {}; console.warn = () => {}; console.error = () => {};
@@ -317,7 +317,7 @@ else if (process.argv[2] === '--zone') zoneChild(process.argv[3], process.argv[4
 else main();
 
 function run(kind, bait, mode) {
-  const r = spawnSync(process.execPath, [__filename, '--' + kind, bait || '-', mode || '-'], { encoding: 'utf8', timeout: 240000, maxBuffer: 64 * 1024 * 1024, env: Object.assign({}, process.env, { T1520_PUNISH_FLOW: '' }) });   // ★[T1914] 밖 env 의 T1520(토벌 흐름 덧붙임 — 제 하네스 test-t1520)이 T1447 팔에 얹히지 않게
+  const r = spawnSync(process.execPath, [__filename, '--' + kind, bait || '-', mode || '-'], { encoding: 'utf8', timeout: 240000, maxBuffer: 64 * 1024 * 1024, env: Object.assign({}, process.env, { T1520_PUNISH_FLOW: '0' }) });   // ★[T1914] 밖 env 의 T1520(토벌 흐름 덧붙임 — 제 하네스 test-t1520)이 T1447 팔에 얹히지 않게
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `아이 출력 없음(rc ${r.status}) ${String(r.stderr || '').slice(-600)}` };
   return JSON.parse(line.slice(2));

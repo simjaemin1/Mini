@@ -158,7 +158,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, why) => { if (c) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (why ? '\n      ' + String(why).slice(0, 1200) : '')); } };
 const ON = { T1466_ROAD_FAST: '1' };
 function run(scen, bait, env) {
-  const r = spawnSync(process.execPath, [__filename, '--child', scen, bait || '-'], { env: Object.assign({}, process.env, { T1466_ROAD_FAST: '', T1492_ROAD_SLICE: '', T1470_ROAD_PIN: '' }, env || {}),   /* ★[T1914] 밖 env(켬 한 벌)가 팔에 얹히지 않게 — 팔은 제 env 로만 */ encoding: 'utf8', maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [__filename, '--child', scen, bait || '-'], { env: Object.assign({}, process.env, { T1466_ROAD_FAST: '0', T1492_ROAD_SLICE: '0', T1470_ROAD_PIN: '0' }, env || {}),   /* ★[T1914] 밖 env(켬 한 벌)가 팔에 얹히지 않게 — 팔은 제 env 로만 */ encoding: 'utf8', maxBuffer: 64 << 20 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: 'no output · ' + String(r.stderr || '').slice(-900) };
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: 'bad json' }; }

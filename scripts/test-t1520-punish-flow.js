@@ -121,7 +121,7 @@ function calcChild(bait) {
 // ── ㉯ 마을 아이 ─────────────────────────────────────────────────────────────
 function vilChild(bait, mode) {
   process.env.T1447_PERSON_GRUDGE = '1'; process.env.T1447_VALUE = 'shadow';
-  if (mode === 'voff') delete process.env.T1520_PUNISH_FLOW; else process.env.T1520_PUNISH_FLOW = '1';
+  if (mode === 'voff') process.env.T1520_PUNISH_FLOW = '0'; else process.env.T1520_PUNISH_FLOW = '1';
   Object.assign(process.env, { ENABLE_VILLAGES: '1' });
   baitHook(bait);
   const un = quiet();
@@ -248,7 +248,7 @@ function zoneChild(bait, mode) {
   const TMP = require('./lib-tmp').file('t1520z', '.db');
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39870)), DB_PATH: TMP,
     ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1065_TOOL_GATE: '0', T1447_PERSON_GRUDGE: '1', T1447_VALUE: 'shadow' });
-  if (mode === 'zoff') delete process.env.T1520_PUNISH_FLOW; else process.env.T1520_PUNISH_FLOW = '1';
+  if (mode === 'zoff') process.env.T1520_PUNISH_FLOW = '0'; else process.env.T1520_PUNISH_FLOW = '1';
   if (mode === 'zdecay') process.env.T1438_DECAY = '1';
   baitHook(bait);
   const un = quiet();
