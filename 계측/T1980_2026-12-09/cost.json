@@ -1,0 +1,54 @@
+[
+ {
+  "run": "f-off1",
+  "core": 0.307,
+  "lagMaxMed": 22.1,
+  "lagMax": 30.4,
+  "dumps": 0,
+  "dumpMs": [],
+  "dumpBytes": [],
+  "cells": 0,
+  "wal": 84999752
+ },
+ {
+  "run": "f-off2",
+  "core": 0.309,
+  "lagMaxMed": 21.4,
+  "lagMax": 45.1,
+  "dumps": 0,
+  "dumpMs": [],
+  "dumpBytes": [],
+  "cells": 0,
+  "wal": 116179912
+ },
+ {
+  "run": "f-on1",
+  "core": 0.308,
+  "lagMaxMed": 22.3,
+  "lagMax": 26.9,
+  "dumps": 1,
+  "dumpMs": [
+   0.836
+  ],
+  "dumpBytes": [
+   67385
+  ],
+  "cells": 7678,
+  "wal": 85007992
+ },
+ {
+  "run": "f-on2",
+  "core": 0.311,
+  "lagMaxMed": 22.2,
+  "lagMax": 28.7,
+  "dumps": 1,
+  "dumpMs": [
+   1.008
+  ],
+  "dumpBytes": [
+   68331
+  ],
+  "cells": 7757,
+  "wal": 84999752
+ }
+]
