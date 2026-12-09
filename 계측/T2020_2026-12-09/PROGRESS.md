@@ -35,3 +35,5 @@ lack-order 하네스 고침(겹침 기준선) 뒤 chain6 10판 시작 14:46 (첫
 [chain6] lack-order 10 끝 15:32 0빨강 rc=0
 [chain5] long 끝 15:55
 long 게이트 13/0 · lack-order 10/10 · chain7(full 긴 판 끔/켬 + greet 600s) 시작 15:55
+[chain7] full wb=0 끝 16:16
+[chain7] full wb=1 끝 16:36
