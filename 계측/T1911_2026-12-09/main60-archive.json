@@ -1,0 +1,71 @@
+{
+  "archive": "main60.tar.zst",
+  "archiveSHA256": "b62812f4a0b271b5dc601a4c1f06da983de0b7abd527330c05a4a5b7406a28f3",
+  "filesVerified": true,
+  "files": {
+    "main60/progress.json": {
+      "bytes": 706,
+      "sha256": "ecc4ab48a876c5e521c0fb11f524adc002508dfcdaab8c19dfb5e587f824c0ac"
+    },
+    "main60/main-1020.json.t740.json": {
+      "bytes": 1548318,
+      "sha256": "da9397c32218abc81b2eab7953c9faeebba6b344665015c18a22d5a53359d4ba"
+    },
+    "main60/progress.txt": {
+      "bytes": 122,
+      "sha256": "27a7f4373d1699f7c2c7494fffb398b507317e0e67bd5007d99e351dc643010f"
+    },
+    "main60/seg-0.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "main60/seg-0.json.clear.json": {
+      "bytes": 347660,
+      "sha256": "1f73402157bf7ae6771cbbec3352285229df699624adc1c6ade63f3d86d1622e"
+    },
+    "main60/seg-0.log": {
+      "bytes": 1095198,
+      "sha256": "3d7bc0ada43a8b007b7f93d85f9dcfe6b289b37642d0ab16331be479c71cddf8"
+    },
+    "main60/w.db": {
+      "bytes": 138760192,
+      "sha256": "6ef875ec0707d6acfb41a8a9cb8c9f5bac433a0c7c5a4dc54c29f87cfb225e37"
+    },
+    "main60/w.db-shm": {
+      "bytes": 32768,
+      "sha256": "eec92068ebf863fb431dbb11a2cb0b62fcd4e4b9f1d3d44598ed56109b21efed"
+    },
+    "main60/seg-0.json.t740.json": {
+      "bytes": 1548318,
+      "sha256": "da9397c32218abc81b2eab7953c9faeebba6b344665015c18a22d5a53359d4ba"
+    },
+    "main60/seg-0.json.sbc.json": {
+      "bytes": 60349,
+      "sha256": "9d1dfab7e3edd863c391d7c9e525c3ff1993f1cab179103005d3cbf327469d19"
+    },
+    "main60/main-1020.json": {
+      "bytes": 30128,
+      "sha256": "2c65118bdd6e411f548ab2c0e2a34d59ef1a719dfe4461f2fb0908875f9ca749"
+    },
+    "main60/main-1020.json.sbc.json": {
+      "bytes": 728,
+      "sha256": "1f1d536ced14798c9476014a483f234febbef1d3d8ddf017600860a6ca37626b"
+    },
+    "main60/main-1020.fd-deaths.json": {
+      "bytes": 457,
+      "sha256": "3fa69d45bbe5f3aeecc16c58d7acb01d424b998c074e5fea4933141f4768846e"
+    },
+    "main60/w.db-wal": {
+      "bytes": 68078912,
+      "sha256": "687361e5b020d5f706770286145702ed98a675eb9c5af9428e575e14100044a0"
+    },
+    "main60/seg-0.json": {
+      "bytes": 30128,
+      "sha256": "2c65118bdd6e411f548ab2c0e2a34d59ef1a719dfe4461f2fb0908875f9ca749"
+    },
+    "main60/main-1020.json.clear.json": {
+      "bytes": 347660,
+      "sha256": "1f73402157bf7ae6771cbbec3352285229df699624adc1c6ade63f3d86d1622e"
+    }
+  }
+}

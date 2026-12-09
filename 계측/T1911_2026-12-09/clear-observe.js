@@ -39,5 +39,5 @@ if(process.env.T577_OUT){
   const villages=w.villages.map(e=>{const v=st.villages.find(v=>v.econ===e);return{name:e.name,pop:v.pop,econ:e.npcs.length,roster:e.npcs.map(n=>n.id??n.pid).length,bodies:v.npcPids.length,dryN:v._dryN,drySet:v._drySet.size,physicalDry:dry.get(v.dbId)?.size||0};});
   const dup=[...groups].filter(([,g])=>g.length>1);days.push({d,villages,duplicateCoordinates:dup.map(([key,g])=>({key,rows:g.length,types:[...new Set(g.map(r=>r.type))],ids:g.map(r=>r.id)})),moreThanTwo:dup.filter(([,g])=>g.length>2).length,crossVillageCoordinates:[...globalGroups].filter(([,g])=>g.size>1).length});return scan.call(this,w,d,...rest);
  };return L;};
- process.on('exit',()=>{const serial=[...tasks.values()].map(({task,...m})=>m);fs.writeFileSync(process.env.T577_OUT+'.clear.json',JSON.stringify({actualChildCap:process.env.VILLAGE_NPC_CAP??'unset',dayMs:S()?.dayMs,flag:process.env.T1704_CLEAR_ONCE??'unset',totals,events,cancellations,tasks:serial,days}));});
+ process.on('exit',()=>{const serial=[...tasks.values()].map(({task,...m})=>m);fs.writeFileSync(process.env.T577_OUT+'.clear.json',JSON.stringify({sourceRoot:root,actualChildCap:process.env.VILLAGE_NPC_CAP??'unset',dayMs:S()?.dayMs,flag:process.env.T1704_CLEAR_ONCE??'unset',totals,events,cancellations,tasks:serial,days}));});
 }

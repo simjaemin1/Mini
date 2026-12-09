@@ -1,0 +1,9 @@
+{
+  "sourceTest": "scripts/test-t1908-snap-ss-install.js",
+  "sourceLog": "test-t1908-snap-ss-install.js.txt",
+  "fixture": "6 villages, cap3, day60000, forced bandit checkpoint makes atomic exact save",
+  "nativePrepareBodiesEqualsMain": true,
+  "productPath145Edited": false,
+  "onlyT1608RestoreLoop": {"registeredBodies":18,"bodies":18,"restoredFilterRows":18,"filterRows":18,"sameVillageAndBodyValuesAsBothSites":true},
+  "answer": "Yes after full boot/restore in this small atomic-save fixture. It does not assert that slots exist immediately after prepareBodies, before restore runs. Main's S4 early installation is preserved."
+}

@@ -1,0 +1,13 @@
+scripts/t1653-pics.js:112: new blank line at EOF.
+scripts/t1658-pics.js:130: new blank line at EOF.
+scripts/t1939-pics.js:130: new blank line at EOF.
+scripts/test-t1565-fire-fuel.js:194: trailing whitespace.
++      const b = mkFire('co' + rho + '_' + n, FX + 11000, FY + 11000, lumpData([])); 
+scripts/test-t1808-leave-q.js:34: trailing whitespace.
++  const out = { q: E.T1808_Q, s95: E.t1808Mouths({}, M(0.95)), s100: E.t1808Mouths({}, M(1)), m75: E.t1808Mouths({ _t1808Gap: 7.5 * E.DAILY_FOOD_CONSUMPTION }, M(0.95)), m0: E.t1808Mouths({}, M(0.5)), 
+계측/T1593_2026-12-04/도구/runs/OFF_1020/run.tail.txt:19: new blank line at EOF.
+계측/T1593_2026-12-04/도구/runs/OFF_42/run.tail.txt:19: new blank line at EOF.
+계측/T1593_2026-12-04/도구/runs/OFF_7/run.tail.txt:19: new blank line at EOF.
+계측/T1593_2026-12-04/도구/runs/ON_1020/run.tail.txt:19: new blank line at EOF.
+계측/T1593_2026-12-04/도구/runs/ON_42/run.tail.txt:19: new blank line at EOF.
+계측/T1593_2026-12-04/도구/runs/ON_7/run.tail.txt:19: new blank line at EOF.
