@@ -110,6 +110,13 @@ function make(deps) {
     const a = []; for (const [k, n] of S.m) a.push(k, +n.toFixed(3));
     try { deps.db.upsertWorldMeta(KEY, JSON.stringify({ day: S.day, m: a }), S.day | 0); S.dirty = false; return true; } catch (e) { return false; }
   }
+  /** ★[T1980] 세계 저장 묶음(`t742Bind`) 칸 — 장부를 그 순간 그대로(n 은 끝자리까지 · 옛 행 `save` 는 소수 셋째 자리). */
+  function dump() { const a = []; for (const [k, n] of S.m) a.push(k, n); return { day: S.day, m: a }; }
+  function restore(o) {
+    if (!o || !Array.isArray(o.m)) return -1;
+    S.m.clear(); for (let i = 0; i + 1 < o.m.length; i += 2) S.m.set(o.m[i], o.m[i + 1]); S.day = (o.day === null || o.day === undefined) ? null : o.day; S.dirty = false; _roll(deps.day());
+    return S.m.size;
+  }
   function load() {
     if (!deps.db) return 0;
     let row = null; try { row = deps.db.getWorldMeta(KEY); } catch (e) { row = null; }
@@ -117,7 +124,7 @@ function make(deps) {
     try { const o = JSON.parse(row.data); S.m.clear(); for (let i = 0; i + 1 < o.m.length; i += 2) S.m.set(o.m[i], o.m[i + 1]); S.day = o.day; _roll(deps.day()); } catch (e) { return 0; }
     return S.m.size;
   }
-  return { step, stepEntityPx, nAt, box, dayTick, save, load, size: () => S.m.size, steps: () => S.steps, _S: S };
+  return { step, stepEntityPx, nAt, box, dayTick, save, load, dump, restore, size: () => S.m.size, steps: () => S.steps, _S: S };
 }
 
 module.exports = { FOOT, rhoOf, nOfRho, nOfRatio, depthRatio, eachBox, BOX_N, make };
