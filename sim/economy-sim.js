@@ -5939,6 +5939,21 @@ function _ironWeaponCapable(v) {
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
 }
+// ★★[T1964 · 끔 기본 · S2 · PM 족보 1348 · 재민 물음 "마른 들 땅 수"(한 장 `/mnt/project-files/T1931/마른들_한장.md`)] `T1964_DRY_LAND=<지력>`
+//   마른 들 = **돌 · 광맥이 바닥값뿐인 평지(land.stone ≤ 돌 바닥 0.25 · land.ore ≤ 광맥 바닥 0.10 — `server/livelihood.js` FLOOR)이면서 지력이 0.6 아래인 땅.**
+//   0.6 = 셀 지력 장에서 강물이 안 닿는 마른 셀 평균(서버 villages.js 지력 주석 "마른 마을 ~0.33 → 0.46")과 물가 평지(0.75 ~)의 빈 틈 — 지금 세계 51 마을 가운데 이 조건은 여섯(평지 0.42 ~ 0.44)만 잡는다.
+//   그 땅의 지력을 손잡이 값으로 올린다(그보다 높으면 안 건드림). 이름이 아니라 땅으로 가른다 · 서버 · 랩이 같은 `createVillage` 를 부르므로 같은 값을 읽는다.
+//   자리 = 마을을 다 만든 뒤(`return v` 앞) — 첫 사람 수 · 첫 일 · 첫 곳간은 창설 지력 그대로(T1931 · T1950 · T1953 ㉳ 훅이 첫 틱 앞에 바꾸던 것과 같은 때).
+//   미설정 · 0 · 숫자 아님 = 무동작(종전 바이트). 켬 기본 커밋은 재민 답 · PM 착지 뒤.
+const T1964_DRY_LAND = (() => { const x = typeof process !== 'undefined' && process.env ? parseFloat(process.env.T1964_DRY_LAND || '') : NaN; return Number.isFinite(x) && x > 0 ? x : 0; })();
+const T1964_DRY_CUT = 0.6, T1964_ORE_FLOOR = 0.10;
+function t1964IsDry(L) { return !!L && (L.stone || 0) <= STONE_FLOOR_LAND + 1e-9 && (L.ore || 0) <= T1964_ORE_FLOOR + 1e-9 && (L.fertility || 0) < T1964_DRY_CUT; }
+function t1964DryLand(v, val) {
+  const F = val != null ? val : T1964_DRY_LAND, L = v && v.land;
+  if (!(F > 0) || !t1964IsDry(L) || !(L.fertility < F)) return false;
+  Object.defineProperty(v, '_t1964From', { value: L.fertility, writable: true, configurable: true, enumerable: false });   // 열거 안 됨 = 저장 줄 무변
+  L.fertility = F; return true;
+}
 function createVillage(opts) {
   if (T635_SHELL_ORNAMENT) _t635Init();   // ★[T635 ①] 끔이면 한 줄도 안 돈다
   const baseSize = opts.size ?? 50;
@@ -6127,6 +6142,7 @@ function createVillage(opts) {
   //   서버 `land._fishBase` 의 사본이 저장된다. 열거를 끄면 저장 줄 · JSON 바이트가 종전과 같다(메모리에만 · 다시 뜬 마을은 저장된 `land.fishSustain` 이 이미 있다).
   if (T17_MSY && opts.fishSustain != null) Object.defineProperty(v, '_fishMsySeed', { value: opts.fishSustain, writable: true, configurable: true, enumerable: false });
   if (T731_LOCAL_MIDNIGHT) _t731StreamInit(v);   // ★[T744] 켬 = 마을 흐름 씨를 **만드는 순간**에 — 그 세계의 씨(`setSeed`)로(첫 틱까지 미루면 그 사이 만든 다른 세계의 씨를 받았다)
+  if (T1964_DRY_LAND > 0) t1964DryLand(v);   // ★[T1964] 끔 기본 · 미설정 = 한 줄도 안 돈다(아래 손잡이 머리말)
   migrateOre(v);
   return v;
 }
@@ -10197,7 +10213,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1964_DRY_LAND, T1964_DRY_CUT, t1964IsDry, t1964DryLand, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
