@@ -128,11 +128,11 @@ function buildFat(src, dst, perVil) {
 }
 function rangeInc(a, b) { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; }
 
-function boot(dbPath, tag) {
+function boot(dbPath, tag, landFit) {
   const out = `/tmp/tvbm-${tag}.json`;
   try { fs.unlinkSync(out); } catch (e) {}
   execFileSync(process.execPath, [path.join(__dirname, 't538-boot-mem.js'), '--boot', dbPath, String(HEAP_LIMIT), out],
-    { cwd: ROOT, stdio: 'ignore', env: Object.assign({}, process.env, { T1471_LAND_FIT: '0' /* land1100 땅 맞춤 켬 · T1591 — 약속은 부팅 = 종전 로드(땅 맞춤 이전); 땅 맞춤은 T1471 하네스가 잰다 */, T538_DUMP: '1', T538_PORT: process.env.TVBM_PORT || '4930', T538_AFTER_MS: '3000' }), timeout: 30 * 60 * 1000 });
+    { cwd: ROOT, stdio: 'ignore', env: Object.assign({}, process.env, { T1471_LAND_FIT: landFit || '0' /* land1100 땅 맞춤 켬 · T1591 — 약속은 부팅 = 종전 로드(땅 맞춤 이전); 땅 맞춤은 T1471 하네스가 잰다 */, T538_DUMP: '1', T538_PORT: process.env.TVBM_PORT || '4930', T538_AFTER_MS: '3000' }), timeout: 30 * 60 * 1000 });
   return JSON.parse(fs.readFileSync(out, 'utf8'));
 }
 // 종전 로드가 쥐는 힙 — 50마을 `SELECT *` 행을 실물화 끝까지 쥐던 그 꼴(자식 · 넉넉한 힙 · gc 뒤 heapUsed)
@@ -172,6 +172,9 @@ function checkCase(label, dbPath) {
   ok(F.total >= 1000000, '[상황] 살찐 DB 가 서울 사본만큼 크다(village_buildings ≥ 100만 행 · 자명 통과 금지)', `${F.total}`);
 
   const fat = checkCase('살찐 DB', FAT);
+  //   ★[T1604] 땅 맞춤(`T1471_LAND_FIT`) 켠 부팅의 RSS 최고 — 끈 부팅 대비 **더 쥔 양만 찍는다**(상한 숫자는 PM 몫 · 문턱 없음 · 뜬 것만 확인).
+  { const on = boot(FAT, 'fatfit', '1');
+    ok(!on.died && on.rssMax > 0, '[T1604] 땅 맞춤 켠 부팅도 **뜬다**(RSS 재기 — 상한 없음)', on.died ? `죽음 ${on.fatal || JSON.stringify(on.exit)}` : `땅 맞춤 부팅 RSS +${on.rssMax - fat.B.rssMax} MB vs 끔(켬 ${on.rssMax}MB · 끔 ${fat.B.rssMax}MB · heap ${on.heapMax} vs ${fat.B.heapMax}MB)`); }
   checkCase('씨앗 세계', SEED_Z);
 
   console.log('\n── 자명 통과 금지 ──');

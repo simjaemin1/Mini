@@ -29,7 +29,8 @@ const PARTS = [line(Z, 'function _t671Lt('), line(Z, 'function _t671Gt('), line(
   line(Z, 'let _t1322PhNow = NaN'), fn(Z, 'function _t1322Dusk(s, now) {'), fn(Z, 'function _t1322Skip(s, pid, now) {'), fn(Z, 'function _t1322Check(npc, s, now) {'), ...T37];
 const SRC0 = PARTS.join('\n');
 const DAY = 40000, RATIO = 0.7, EPOCH = 0, BS = 32, R = 250;
-const loadSS = (pf, wk) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + SSRC + '\n})')(m, m.exports, require, { env: { T1322_PREFILTER: pf, T1337_WAKE: wk } }); return m.exports; };
+const SSREQ = require('module').createRequire(path.join(ROOT, 'server', 'stand-skip.js'));   // ★[land1109] stand-skip 이 `./awake-raw` 를 싣는다(T1603) — 소스 글자를 돌릴 때 require 를 server/ 기준으로 푼다(하네스 폴더 기준이면 못 찾는다)
+const loadSS = (pf, wk) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + SSRC + '\n})')(m, m.exports, SSREQ, { env: { T1322_PREFILTER: pf, T1337_WAKE: wk } }); return m.exports; };
 const phase = (now) => ((now / DAY) % 1 + 1) % 1, fvOf = (now, lon) => { const v = (phase(now) + lon) % 1; return v < 0 ? v + 1 : v; };
 const bdayOf = (now, lon) => Math.floor(now / DAY + lon);
 // 생활층 대역의 잠 깨움 판정 — 아래 `life` 의 취침 갈래가 몸 칸 무동작인 조건 그대로(미끼 ⓑ = 끼니를 안 본다)

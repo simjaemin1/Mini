@@ -1,0 +1,14 @@
+caravan 틱 100 날 100 >16ms 100 >33 100 >100 99 합 89974
+5 2091.3 49 V._walkResume 1652.9 · V._walkNodeCell 418.2 · V._t1320ChainOf 7.6 · V._caravanNpcs 5.4
+7 1794.9 54 V._walkResume 1436.9 · V._walkNodeCell 325.3 · V._t1320ChainOf 20.7 · V._caravanNpcs 4.5
+41 1678.6 71 V._walkResume 1294.6 · V._walkNodeCell 344.7 · V._t1320ChainOf 19.7 · V._caravanNpcs 7.3
+20 1636.3 85 V._walkResume 1064.8 · V._walkNodeCell 533.2 · V._t1320ChainOf 14.7 · V.setBodyPts 8.5
+13 1587.8 62 V._walkResume 1007.9 · V._walkNodeCell 548.1 · V._t1320ChainOf 11.2 · V._caravanNpcs 8.5
+14 1586.3 89 V._walkResume 959.0 · V._walkNodeCell 587.1 · V._t1320ChainOf 18.3 · V._t661Path 5.4
+16 1489.5 83 V._walkResume 923.8 · V._walkNodeCell 535.6 · V._t1320ChainOf 13.8 · V._caravanSyncOne 5.4
+30 1420.5 85 V._walkResume 955.8 · V._walkNodeCell 435.5 · V._t1320ChainOf 14.1 · V._caravanSyncOne 3.4
+job 5 caravan_sync 2058.66 V._walkResume 1644.7/558.56 · V._walkNodeCell 396.36/8.72 · V._t1320ChainOf 6.6/0.72
+job 7 caravan_sync 1655.67 V._walkResume 1397.4/1000.21 · V._walkNodeCell 229.61/12.28 · V._t1320ChainOf 19.56/14.27
+job 41 caravan_sync 1086.31 V._walkResume 924.08/614.29 · V._walkNodeCell 135.68/6.33 · V._t1320ChainOf 12.95/4.17
+job 9 caravan_sync 1040.28 V._walkResume 648.13/74.62 · V._walkNodeCell 373.85/11.94 · V._caravanNpcs 6.73/1.92
+job 13 caravan_sync 950.78 V._walkResume 696.92/111.6 · V._walkNodeCell 229.45/10.41 · V._caravanNpcs 8.49/4.2

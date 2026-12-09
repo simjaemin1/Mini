@@ -1,9 +1,10 @@
 // === server/awake-list.js — 깬 몸 줄 (T1498 · 2026-12-01 · S4) =====================================================================
 //
-// ★손잡이 `T1498_AWAKE` — **끔 기본**(빈 글자 · '0') · 값 = 옮긴 바퀴 수(카드 덧붙임 둘 "바퀴 차례"):
+// ★손잡이 `T1498_AWAKE` — **켬 기본 '3'**(T1603 · 읽는 자리 하나 `awake-raw.js`) · 끔 = '0' 또는 빈 글자 · 값 = 옮긴 바퀴 수(카드 덧붙임 둘 "바퀴 차례"):
 //     '1' = 바퀴 ① 방송 · 저장이 사람 줄만 돈다(몸 전부를 베끼고 · 훑고 · `isNpc` 로 거르던 것을 안 한다)
 //     뒤 바퀴(② 색인 · 밀기의 활성 밖 거름 · ③ 커널 준비 · 이동 · 계단 · HP · ④ 결정)는 이 값을 올려 얹는다 — 지금은 ① 까지(보고 T1498 12-01).
 //     '3' = ① + 잠든 몸 거름(공간 색인 · 밀기 — T1554) · '4' = ③ + 건물 색인 훑기 건넘(청크 건물 지도 쓰기 판 — T1584 · `chunk.js` 머리)
+//     '5' = ④ + 밀기 고요 건넘(지난 판에 아무도 안 밀었고 9칸 버킷이 그대로인 몸 — T1599 · `zone.js sepNpcs` 머리)
 //   끝에 'v' 를 붙이면(예 '1v') verify — 줄을 쓰되 틱마다 종전 길(players 전부를 훑어 거름)로 다시 셈해 견주고 어긋남을 센다(행동 = 줄 길).
 //   끔이면 이 모듈은 아무것도 안 만든다 — `stand-skip` PMap 의 쓰기 문이 `ON` 거짓에서 한 글자도 안 돈다(= 종전 바이트).
 //
@@ -18,8 +19,8 @@
 //              번호는 몸이 빠지거나(어느 몸이든) 사람이 들 때만 다시 센다(한 바퀴 — 그 틱만 종전 값).
 // ★새 수 0 · 시간으로 건너뛰기 0 · 몸 칸 0(몸 모양 그대로 — T1467 ㉲ 나).
 'use strict';
-const RAW = (typeof process !== 'undefined' && process.env && process.env.T1498_AWAKE || '').trim();
-const LEVEL = /^[1-4]v?$/.test(RAW) ? +RAW[0] : 0;
+const RAW = require('./awake-raw');
+const LEVEL = /^[1-5]v?$/.test(RAW) ? +RAW[0] : 0;
 const ON = LEVEL > 0, VERIFY = ON && /v$/.test(RAW);
 const H = new Map();          // pid → 사람일 수 있는 몸(players 차례)
 let src = null, bad = true;   // bad = 줄 차례를 모른다(다시 지음)
@@ -85,6 +86,6 @@ function drain(BC) {
   for (let i = 0; i < W.length; i++) { const p = W[i]; if (!p || !p.isNpc) continue; const s = Z.slot(p.pid); if (s >= 0 && s < Z.a.length && Z.own[s] === p) { if (Z.a[s]) st.zwake++; Z.a[s] = 0; } }
   st.zdrain += W.length; W.length = 0; if (BC) BC.wakeReset();
 }
-Object.assign(st, { zfast: 0, zfull: 0, zskip: 0, zwake: 0, zdrain: 0, sfast: 0, sskip: 0, zv: 0, zvbad: 0, bskip: 0, bfull: 0, bv: 0 });   // ★[T1584] 건물 훑기 건넘 · 훑음 · 견줌
+Object.assign(st, { zfast: 0, zfull: 0, zskip: 0, zwake: 0, zdrain: 0, sfast: 0, sskip: 0, zv: 0, zvbad: 0, bskip: 0, bfull: 0, bv: 0, qskip: 0, qeval: 0, qmv: 0, qv: 0 });   // ★[T1599] 밀기 고요 건넘 · 셈 · 옮김(버킷 바뀜) · 견줌   // ★[T1584] 건물 훑기 건넘 · 훑음 · 견줌
 function wver() { return wv; }
 module.exports = { RAW, LEVEL, ON, VERIFY, attach, onSet, onDel, onClear, list, at, verify, st, H, Z, bindSleep, sleep, wake, drain, wver, _vbad };

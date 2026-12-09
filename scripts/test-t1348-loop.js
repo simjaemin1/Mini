@@ -19,7 +19,8 @@ const ok = (c, m, d) => { if (c) { pass++; console.log('  ✓ ' + m + (d !== und
 const Z = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
 const SSRC0 = fs.readFileSync(path.join(ROOT, 'server', 'stand-skip.js'), 'utf8');
 const _SEED = require(path.join(ROOT, 'server', 'seed-rand.js'));
-const loadSS = (src, env) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + src + '\n})')(m, m.exports, require, { env }); return m.exports; };
+const SSREQ = require('module').createRequire(path.join(ROOT, 'server', 'stand-skip.js'));   // ★[land1109] stand-skip 이 `./awake-raw` 를 싣는다(T1603) — 소스 글자를 돌릴 때 require 를 server/ 기준으로 푼다(하네스 폴더 기준이면 못 찾는다)
+const loadSS = (src, env) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + src + '\n})')(m, m.exports, SSREQ, { env }); return m.exports; };
 const MISS = [];   // 못 찾은 존 글자(옛 코드 · 이름 바뀜) — 던지지 않고 ✗ 줄로 낸다
 const fn = (src, head) => { const i = src.indexOf(head); if (i < 0) { MISS.push(head); return ''; } const j = src.indexOf('\n}\n', i); return src.slice(i, j + 3); };
 const line = (src, head) => { const i = src.indexOf(head); if (i < 0) { MISS.push(head); return ''; } return src.slice(i, src.indexOf('\n', i) + 1); };

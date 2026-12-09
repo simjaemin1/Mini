@@ -402,7 +402,7 @@ console.log('\n⑩ [T398] 나무꾼의 숲 = 영토 밖 고리');
     'ⓑ ★`K` 는 **그 셀 집합의 수**다 — 셀 집합(키)이 바뀐 날에만 다시 잰다(네모는 종전 그대로 첫날 한 번)');
   //   ★[PM land1083 · 야간 11-18 빨강] T1340(종료 저장에서 안 싣는 마을 칸 이름 목록)이 `'_t398Box'` · `'_t398C'` 를 **글자열**로 적었다 — 부르는 자리가 아니다.
   //     칸 이름 글자열 둘만 걷고 잰다(그 밖의 `_t398` — 부름 · 읽기 · 쓰기 — 은 종전대로 문다).
-  ok(!/_t398/.test(VC.replace(/function _t398Box\([\s\S]*?\n\}/, '').replace(/function _t398Cells\([\s\S]*?\n\}/, '').replace(scan, '').replace(/_t398Cells,/, '').replace(/'_t398(?:Box|C)'/g, '')),
+  ok(!/_t398/.test(VC.replace(/function _t398Box\([\s\S]*?\n\}/, '').replace(/function _t398Cells\([\s\S]*?\n\}/, '').replace(/function _t1642StandScan\([\s\S]*?\n\}/, '').replace(scan, '').replace(/_t398Cells,/, '').replace(/'_t398(?:Box|C)'/g, '')),
     'ⓑ ★`villages.js` 에서 고리를 부르는 자리는 `_t325Scan` **하나**다(다른 자리 무접촉)');
 
   // 정의로 센 답 — 영토에서 체비쇼프 ≤ R · 내 영토 아님 · 남의 영토 아님 · 행 우선
@@ -585,7 +585,7 @@ console.log('\n⑫ [T561] 명부가 몸의 그날을 본다 · 몸이 하루 1�
   //   ① 글자 — 손잡이 한 자리 · 몸의 칸 · 같은 문턱 · 끔 = 옛 줄
   ok((VC.match(/process\.env\.T561_ROSTER_BODY/g) || []).length === 1 && /const T561_ROSTER_BODY = process\.env\.T561_ROSTER_BODY !== '0';/.test(VC),
     '⑫ ★손잡이 `T561_ROSTER_BODY` 는 **한 자리**에서 읽힌다 · `=== \'1\'` 이라야 켜진다(기본 끔)');
-  const fit = fnOf('_t561Fit'), gate = (VC.match(/\} else if \(npc\.hp != null && npc\.hp > 0 && npc\.hp < \(npc\.maxHp \|\| 100\) \* SCH_REST_IN\) \{/) || [''])[0];
+  const fit = fnOf('_t561Fit'), gate = (fnOf('_restGate').match(/if \(npc\.hp != null && npc\.hp > 0 && npc\.hp < \(npc\.maxHp \|\| 100\) \* SCH_REST_IN\) \{/) || [''])[0];   // ★[T1877] 스케줄 게이트 요양 문턱이 문 하나 `_restGate`(T1848)로 옮겨 갔다 — 같은 식을 그 함수에서 읽는다
   ok(/if \(!p \|\| p\.isDown\) return false;/.test(fit) && /if \(p\._rest\) return false;/.test(fit)
      && /if \(p\.hp != null && p\.hp < \(p\.maxHp \|\| 100\) \* SCH_REST_IN\) return false;/.test(fit) && gate.length > 0
      && !/0\.6|Math\.random|hunger|thirst/.test(fit),

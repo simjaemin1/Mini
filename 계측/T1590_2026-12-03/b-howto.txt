@@ -1,0 +1,11 @@
+T1590b howto (measurement only; product code untouched)
+Run 1 (clean timing, ~483 s, seed 1020 x 100 days):
+  cd /home/user/Mini && (RAW=/var/tmp/t1590b nohup bash scripts/t1590b-run.sh 1020 100 >/dev/null 2>&1 &)
+  done marker: /var/tmp/t1590b/done/s1020.done  ("rc seconds"; rc=3 'no checkpoint' is a harmless T1578 artifact)
+Table: RAW=/var/tmp/t1590b node scripts/t1590b-table.js 1020   -> b-table.md, b-table.json
+Run 2 (profiler attribution, days<=40 only, 1 ms sampling, ms inflated; 1265 s):
+  (RAW=/var/tmp/t1590b/p2 T1590_PROF=1 T1590_PROFN=caravan_sync,events T1590_PROFMAX=40 T1590_PROFUS=1000 nohup bash scripts/t1590b-run.sh 1020 100 >/dev/null 2>&1 &)
+  raw prof lines: /var/tmp/t1590b/p2/raw/s1020.prof.jsonl ; summary: b-prof.json
+Notes: rig pins T640_BOOT_SLICE=0 (synchronous ~140 s boot); day 0 ticks excluded from all tables.
+  Time axis = process.uptime() (virtual clock binds hrtime). CPU shared with another agent's run, so ms are noisy.
+  Raw data stays in /var/tmp/t1590b.

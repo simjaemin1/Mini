@@ -1,0 +1,66 @@
+[
+  {
+    "farm": 0,
+    "clock": 0,
+    "rows": [
+      {
+        "dayMs": 250,
+        "hunter": 1,
+        "player": 1
+      },
+      {
+        "dayMs": 1440000,
+        "hunter": 1,
+        "player": 1
+      }
+    ]
+  },
+  {
+    "farm": 0,
+    "clock": 1,
+    "rows": [
+      {
+        "dayMs": 250,
+        "hunter": 5760,
+        "player": 1
+      },
+      {
+        "dayMs": 1440000,
+        "hunter": 1,
+        "player": 1
+      }
+    ]
+  },
+  {
+    "farm": 1,
+    "clock": 0,
+    "rows": [
+      {
+        "dayMs": 250,
+        "hunter": 5760,
+        "player": 1
+      },
+      {
+        "dayMs": 1440000,
+        "hunter": 1,
+        "player": 1
+      }
+    ]
+  },
+  {
+    "farm": 1,
+    "clock": 1,
+    "rows": [
+      {
+        "dayMs": 250,
+        "hunter": 5760,
+        "player": 1
+      },
+      {
+        "dayMs": 1440000,
+        "hunter": 1,
+        "player": 1
+      }
+    ]
+  }
+]

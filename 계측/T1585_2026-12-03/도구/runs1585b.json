@@ -1,0 +1,19 @@
+[
+ {
+  "tag": "DOOR_7",
+  "seed": 7,
+  "days": 730,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1"
+  }
+ },
+ {
+  "tag": "OFF_7",
+  "seed": 7,
+  "days": 730,
+  "probe": 1,
+  "env": {}
+ }
+]

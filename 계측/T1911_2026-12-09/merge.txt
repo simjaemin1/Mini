@@ -1,0 +1,12 @@
+Auto-merging .github/workflows/regress-unit.yml
+CONFLICT (content): Merge conflict in .github/workflows/regress-unit.yml
+Auto-merging scripts/ci-class.json
+CONFLICT (content): Merge conflict in scripts/ci-class.json
+Auto-merging scripts/test-econ-fieldyield.js
+Auto-merging server/bandits.js
+Auto-merging server/villages.js
+Auto-merging server/war-snapshot-host.js
+CONFLICT (content): Merge conflict in server/war-snapshot-host.js
+Auto-merging server/zone-local-db.js
+Auto-merging server/zone.js
+Automatic merge failed; fix conflicts and then commit the result.

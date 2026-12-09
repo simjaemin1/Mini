@@ -1,0 +1,76 @@
+{
+ "dir": "/tmp/t1738/W",
+ "segs": [
+  {
+   "from": 0,
+   "to": 250,
+   "sec": 966.8,
+   "code": 0,
+   "at": "2026-12-06T16:05:46.603Z"
+  },
+  {
+   "from": 250,
+   "to": 500,
+   "sec": 1681.4,
+   "code": 0,
+   "at": "2026-12-06T16:33:48.849Z"
+  },
+  {
+   "from": 500,
+   "to": 730,
+   "sec": 3896.2,
+   "code": 0,
+   "at": "2026-12-06T17:38:46.436Z"
+  },
+  {
+   "from": 730,
+   "to": 731,
+   "sec": 52.5,
+   "code": 0,
+   "at": "2026-12-06T17:39:39.990Z"
+  }
+ ],
+ "econ": {
+  "compared": 400,
+  "of": 400,
+  "diffDays": 0,
+  "first": null
+ },
+ "side": {
+  "compared": 400,
+  "of": 400,
+  "diffDays": 150,
+  "first": {
+   "day": 251,
+   "fields": [
+    "_bxQ",
+    "_site",
+    "_t435Sum"
+   ]
+  }
+ },
+ "eight": {
+  "pop": 5302,
+  "dead": 0,
+  "ever": 51,
+  "weapQ": 561,
+  "expand": 3997,
+  "board": 3207,
+  "toolQ": 8284.3,
+  "preserve": 0,
+  "grain": 15077.4
+ },
+ "baseEight": {
+  "pop": 3345,
+  "dead": 0,
+  "ever": 51,
+  "weapQ": 165,
+  "expand": 513,
+  "board": 1798,
+  "toolQ": 3183.4,
+  "preserve": 0,
+  "grain": 10377
+ },
+ "empty": 0,
+ "baseEmpty": 0
+}

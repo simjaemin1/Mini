@@ -1,0 +1,17 @@
+{
+ "seed": "1020",
+ "days": 45,
+ "ticksOver33": 250,
+ "ticksOver100": 52,
+ "carTicks": 0,
+ "maxTick": {
+  "ms": 324.41,
+  "d": 38
+ },
+ "cpuSumMs": 252230,
+ "carTotalMs": 0,
+ "coveredByNamedPct": 0,
+ "groups": [],
+ "fns": [],
+ "perTick": []
+}

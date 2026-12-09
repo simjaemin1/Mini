@@ -80,7 +80,8 @@ const T1211_STOCK_FE = process.env.T1211_STOCK_FE !== '0';
 //      어느 마을이든 · 드는 문 전부(`/가입` · `/소속` · `/수락` · 첫 의뢰 권함 · 길드원 앉히기)가 같은 술어(`coolLeft`)를 묻는다 · 세운 사람(창설)은 문이 아니라 행위라 안 묻는다.
 //   ⓒ **인정 구성원** = 그 마을 사람이고 + 기여(온보딩 계량기 하나 · `contribOf`) ≥ `N_MEMBER`(12 그대로) — 또는 그 마을 촌장. 탈퇴해도 기여는 남는다(다시 들면 곧 인정).
 //      쓰이는 자리 둘: 영토 안 개인 사유지(존 `tryClaim` — 새로 · 넓히기) · 거래소 수수료 할인(`feeRateOf`).
-const T1490_NEAR_NOW = process.env.T1490_NEAR_NOW === '1';
+// ★[T1604] 기본 켬(`'0'` 만 끔 = 종전 표시 사본 읽기). 도착 직후(재접속 · 접속 직후 마을 안 · 존 건넘) 표시 사본은 비어 있고 클라 브리핑(700ms 박자 · 마을책 마감 뒤)이 와야 차는데, 그 사이 `/인출` 등은 몸이 마을 안인데도 "너무 멉니다" 를 받았다 — 켬 = 요청 순간 몸을 근접 정본에 묻는다.
+const T1490_NEAR_NOW = process.env.T1490_NEAR_NOW !== '0';
 const T1137 = process.env.T1137_MEMBER_OPEN !== '0';
 let H = null;
 function init(host) { H = host || {}; return true; }
@@ -262,6 +263,7 @@ function _nearVil(player, vid) {
   const V = H && H.SimVillages;
   if (!V || !V.villageWithdrawGate) return { err: '마을을 찾지 못했습니다.' };
   if (vid != null) return V.villageWithdrawGate(vid | 0, player.x, player.y);
+  if (V.villageNearestGate) { const g = V.villageNearestGate(player.x, player.y); return g.err ? { err: '마을에서 너무 멉니다. 들고 싶은 마을 가까이 가십시오.' } : g; }   // ★[T1604] 몸이 선 자리 정본 — 목록 사본에 기대지 않는다
   const list = (V.clientVillages && V.clientVillages()) || [];
   let best = null;
   for (const c of list) { const g = V.villageWithdrawGate(c.id | 0, player.x, player.y); if (!g.err) { const d = Math.hypot((g.vil.ccx | 0) * 32 - player.x, (g.vil.ccy | 0) * 32 - player.y); if (!best || d < best.d) best = { g, d }; } }

@@ -143,6 +143,18 @@
         }
       }
     }
+    // ③'' ★[T1565] 켬(`uiCfg.fire`) — 모닥불(마을 화덕 · 은거지 불 아님 = 서버가 `data.fire` 를 단 것)을 누르면 "땔감 넣기" · 남은 땔감 줄
+    if (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) {
+      for (const c of conns.values()) {
+        if (!c.meta) continue;
+        const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+        for (const b of c.buildings.values()) {
+          if (b.type !== 'campfire' || !b.data || !b.data.fire) continue;
+          const absX = ox + b.x, absY = oy + b.y;
+          if (Math.abs(absX - wx) <= 22 && Math.abs(absY - wy) <= 22) return { kind: 'fire', id: b.id, obj: b, absX, absY };
+        }
+      }
+    }
     // ③' ★[T1402 판정 22] 켬(`uiCfg.deeds.split`) — 내 움집(다 지은 집)을 누르면 "본거지로 삼기" 한 줄(새 창 0 · 상자 · 터가 먼저 맞는다)
     if (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.deeds && uiCfg.deeds.split) {
       const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || null;
@@ -405,6 +417,22 @@
                    send: () => openInvWithContainer(b.id) });
       }
       if (t1438On() && t1438Decays(b)) out.push({ label: '손질…', send: () => t1438Peek(b) });   // ★[T1438]
+    }
+    if (t.kind === 'fire') {   // ★[T1565] 불 — 타는 덩이 줄(꺼졌으면 그 말) + "땔감 넣기 ▸ 품목(개수)"(가진 타는 품목마다 한 줄 · 한 번에 한 개) — 넣을 수 있는 품목 표는 서버 것(`uiCfg.fire.items`)
+      const f = (t.obj && t.obj.data && t.obj.data.fire) || {};
+      const lumps = {}; for (const l of (f.lumps || [])) lumps[l[0]] = (lumps[l[0]] || 0) + 1;
+      const burning = Object.keys(lumps).map((k) => `${itemKo(k)} ${lumps[k]}`).join(' · ');
+      out.push(f.lit === false
+        ? { label: '꺼진 모닥불 — 땔감을 넣으면 붙습니다', send: () => showNotice('불이 꺼져 있습니다. 땔감을 넣으면 다시 붙습니다.') }
+        : { label: `타는 것 ${burning || '—'} · 꺼질 때까지 약 ${Math.round((+f.hrs || 0) * 10) / 10}시간 · 세기 ${(+f.s || 0).toFixed(2)}`, send: () => showNotice('넣을 때 · 켤 때 센 값입니다 — 불 창(불 곁에 서면 뜸)에 지금 값이 있습니다.') });
+      const feedable = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire && uiCfg.fire.items) || ['wood'];
+      let any = false;
+      for (const k of feedable) {
+        const have = (typeof inventory !== 'undefined' && inventory && inventory[k]) | 0;
+        if (have > 0) { any = true; out.push({ label: `땔감 넣기 ▸ ${itemKo(k)} (${have})`, send: () => sendPrimary({ type: 'fire_feed', id: t.id, item: k }) }); }
+      }
+      if (!any) out.push({ label: '땔감 넣기 — 넣을 수 있는 것이 없습니다', send: () => showNotice('통나무 · 잔가지 · 판자 · 숯 · 풀 같은 타는 것을 가지고 와서 넣으십시오.') });
+      return out;
     }
     if (t.kind === 'home') {   // ★[T1402 판정 22 · 23] 본거지 — 지금 본거지면 표지 한 줄 · 아니면 삼기(뜸 · 땅 문은 서버가 본다)
       const M = window.__deedsMeter || null;
@@ -862,6 +890,7 @@
     }
     if (t.kind === 'item') return lab(t.obj && (t.obj.item || t.obj.type));
     if (t.kind === 'site' || t.kind === 'chest') return lab(t.obj && t.obj.type) || lab(t.obj && ('item_' + t.obj.type));
+    if (t.kind === 'fire') return (t.obj && t.obj.data && t.obj.data.fire && t.obj.data.fire.lit === false) ? '꺼진 모닥불' : '모닥불';   // ★[T1565]
     return null;
   }
   function verbTagHide() { if (_tagEl) _tagEl.hidden = true; }

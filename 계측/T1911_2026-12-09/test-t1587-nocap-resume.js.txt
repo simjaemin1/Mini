@@ -1,0 +1,68 @@
+=== T1587/T1608 nocap: local roster order, pid, body and cargo ===
+✓ roster
+✓ bodyCargo
+✓ twice
+✓ nextDay
+✓ bootPop
+✓ mapOrder
+✓ savedSeedState
+✓ teamCache
+✓ treeAlias
+✓ treeAliasPropagation
+✓ frameDerived
+✓ treeDistinct
+✓ treeOldMissing
+✓ treeExactContextOnly
+✓ siteRows
+✓ siteAdopt
+✓ siteDeleted
+✓ siteRefSaved
+✓ siteBootMigration
+✓ siteNewAndValid
+✓ siteFloor
+[hanbando/db] buildings.village_id 컬럼 추가됨 (§4-4 Stage 4A)
+[hanbando/db] 로컬 zone DB 준비됨: :memory:
+✓ rebuildIdentity
+✓ rebuildData
+✓ rebuildFresh
+✓ rebuildPlayer
+✓ rebuildPublic
+✓ rebuildCleared
+✓ shelterPhase
+✓ shelterGetter
+✓ shelterInvalidAtomic
+✓ shelterOldMissing
+✓ 미끼 index — 바꾼 자리 1곳; 명부/짐만 빨강 (index: roster,bodyCargo)
+✓ 미끼 order — 바꾼 자리 1곳; 명부/짐만 빨강 (order: roster,bodyCargo)
+✓ DENS-only exact save gate and cold owner retain countdown/alias/RNG without spawning
+✓ bodyExits-only save/cold retains corpse identity/position/cargo/expiry/order without allocation or draws
+✓ owner exit bookkeeping retains first death/road event, pending queue, cause counters and destination identity across two boots
+=== 36/36 ===
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

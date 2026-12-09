@@ -1,0 +1,346 @@
+{
+ "_": "model_render.py 산물 — 손편집 금지. 규약은 그 파일이 정본(사람 시트 char_meta.json 과 같은 문법).",
+ "anchorX": 36.5,
+ "anchorY": 55.473,
+ "clips": {
+  "die": {
+   "durS": 1.2,
+   "face": {
+    "bones": [
+     "spine.001",
+     "spine.006"
+    ],
+    "keyShiftM": [
+     0.0045,
+     0.462,
+     0.4814,
+     0.4814,
+     0.4661
+    ],
+    "keyTurnDeg": [
+     -1.0,
+     125.1,
+     126.1,
+     125.4,
+     120.3
+    ],
+    "per": "키마다 뿌리 뼈 + 판마다 나머지"
+   },
+   "fps": 4.167,
+   "frames": 6,
+   "keys": [
+    [
+     "idle",
+     0.0,
+     0.0
+    ],
+    [
+     "die",
+     2.85,
+     0.3
+    ],
+    [
+     "die",
+     3.25,
+     0.55
+    ],
+    [
+     "die",
+     6.0,
+     0.9
+    ],
+    [
+     "die",
+     6.4,
+     1.2
+    ]
+   ],
+   "loop": false
+  },
+  "eat": {
+   "bend": [
+    [
+     "spine.006",
+     15.0
+    ],
+    [
+     "neck.001",
+     10.0
+    ],
+    [
+     "neck.002",
+     50.0
+    ],
+    [
+     "head",
+     -50.0
+    ]
+   ],
+   "durS": 3.7333,
+   "fps": 1.071,
+   "frames": 4,
+   "loop": true,
+   "srcS": [
+    [
+     0.0,
+     3.7333
+    ]
+   ]
+  },
+  "idle": {
+   "durS": 3.7333,
+   "fps": 1.071,
+   "frames": 4,
+   "loop": true,
+   "srcS": [
+    [
+     0.0,
+     3.7333
+    ]
+   ]
+  },
+  "lie": {
+   "durS": 0.1,
+   "face": {
+    "bones": [
+     "spine.001",
+     "spine.006"
+    ],
+    "driftDeg": [
+     0.0,
+     0.0
+    ],
+    "shiftM": 0.4859,
+    "turnDeg": 131.13
+   },
+   "fps": 10.0,
+   "frames": 1,
+   "loop": true,
+   "srcS": [
+    [
+     4.6,
+     4.7
+    ]
+   ]
+  },
+  "run": {
+   "cycle": {
+    "k": 4,
+    "periodS": 0.7167,
+    "seamCm": 3.12
+   },
+   "durS": 0.7167,
+   "fps": 5.581,
+   "frames": 4,
+   "loop": true,
+   "slipCm": {
+    "f_hoof.L": 0.06,
+    "f_hoof.R": 3.95,
+    "r_hoof.L": 4.49,
+    "r_hoof.R": 1.53
+   },
+   "speedMps": 1.7941,
+   "srcS": [
+    [
+     0.9278,
+     1.6444
+    ]
+   ],
+   "stanceS": {
+    "f_hoof.L": 0.3428,
+    "f_hoof.R": 0.3428,
+    "r_hoof.L": 0.27,
+    "r_hoof.R": 0.3116
+   },
+   "strideM": 1.2858
+  },
+  "walk": {
+   "cycle": {
+    "k": 3,
+    "periodS": 1.0667,
+    "seamCm": 4.52
+   },
+   "durS": 1.0667,
+   "fps": 7.5,
+   "frames": 8,
+   "loop": true,
+   "slipCm": {
+    "f_hoof.L": 2.06,
+    "f_hoof.R": 0.19,
+    "r_hoof.L": 0.09,
+    "r_hoof.R": 2.35
+   },
+   "speedMps": 0.873,
+   "srcS": [
+    [
+     0.6463,
+     1.7129
+    ]
+   ],
+   "stanceS": {
+    "f_hoof.L": 0.6275,
+    "f_hoof.R": 0.617,
+    "r_hoof.L": 0.617,
+    "r_hoof.R": 0.6275
+   },
+   "strideM": 0.9312
+  }
+ },
+ "dirOrder": "d = round(atan2(fy,fx)/(PI/4)) mod 8 — 월드 방향. d=0 은 +x(동).",
+ "dirs": 8,
+ "frameH": 74,
+ "frameW": 73,
+ "heightM": 1.3779,
+ "layers": [
+  "body"
+ ],
+ "lengthM": 1.276,
+ "ppu": 45.2548,
+ "pxPerMeterH": 32.0,
+ "renderPpu": 135.7645,
+ "rowOrder": "행 0 = 방향 0, 위에서 아래로. 열 = 프레임 0..n-1, 왼쪽에서 오른쪽으로.",
+ "shape": {
+  "celBands": 4,
+  "edgeA": 0.6,
+  "edgeK": 0.78,
+  "inkPx": 1,
+  "src": "public/assets/char/char_meta.json shape(사람 시트와 같은 붓)"
+ },
+ "sheets": {
+  "body_die": {
+   "clip": "die",
+   "cols": 6,
+   "h": 592,
+   "layer": "body",
+   "rows": 8,
+   "w": 438
+  },
+  "body_eat": {
+   "clip": "eat",
+   "cols": 4,
+   "h": 592,
+   "layer": "body",
+   "rows": 8,
+   "w": 292
+  },
+  "body_idle": {
+   "clip": "idle",
+   "cols": 4,
+   "h": 592,
+   "layer": "body",
+   "rows": 8,
+   "w": 292
+  },
+  "body_lie": {
+   "clip": "lie",
+   "cols": 1,
+   "h": 592,
+   "layer": "body",
+   "rows": 8,
+   "w": 73
+  },
+  "body_run": {
+   "clip": "run",
+   "cols": 4,
+   "h": 592,
+   "layer": "body",
+   "rows": 8,
+   "w": 292
+  },
+  "body_walk": {
+   "clip": "walk",
+   "cols": 8,
+   "h": 592,
+   "layer": "body",
+   "rows": 8,
+   "w": 584
+  }
+ },
+ "source": {
+  "actions": {
+   "eat": "eat|deer_stand.glb",
+   "idle": "idle|deer_stand.glb",
+   "lie": "lie|deer_death_horse.glb",
+   "run": "run|deer_trot.glb",
+   "walk": "walk|deer_walk.glb"
+  },
+  "anims": {
+   "die": {
+    "bytes": 9789328,
+    "file": "deer_death_horse.glb",
+    "md5": "0c0e24fb1e32a878a18502a4e08fb503",
+    "restOffset": [
+     0.01343,
+     0.01013,
+     0.0
+    ]
+   },
+   "eat": {
+    "bytes": 9704916,
+    "file": "deer_stand.glb",
+    "md5": "14775d752ea3a646cdcb378bfc529292",
+    "restOffset": [
+     0.0029,
+     0.00841,
+     -0.0
+    ]
+   },
+   "idle": {
+    "bytes": 9704916,
+    "file": "deer_stand.glb",
+    "md5": "14775d752ea3a646cdcb378bfc529292",
+    "restOffset": [
+     0.0029,
+     0.00841,
+     -0.0
+    ]
+   },
+   "lie": {
+    "bytes": 9789328,
+    "file": "deer_death_horse.glb",
+    "md5": "0c0e24fb1e32a878a18502a4e08fb503",
+    "restOffset": [
+     0.01343,
+     0.01013,
+     0.0
+    ]
+   },
+   "run": {
+    "bytes": 9694720,
+    "file": "deer_trot.glb",
+    "md5": "1502eb68c27d4213a122e7ff061a613f",
+    "restOffset": [
+     0.00459,
+     -0.00113,
+     -0.0
+    ]
+   },
+   "walk": {
+    "bytes": 9701956,
+    "file": "deer_walk.glb",
+    "md5": "93871f588f9c8e9ba60cb3f57bf4c2bf",
+    "restOffset": [
+     -0.00484,
+     -0.06104,
+     -0.0
+    ]
+   }
+  },
+  "bones": 39,
+  "bpy": "5.0.1",
+  "bytes": 9621460,
+  "file": "deer_rig.glb",
+  "front": "-y",
+  "frontSrc": "인자",
+  "md5": "0d65cae37fc187fa77b46833b5c6d6b8",
+  "scale": 1.380705,
+  "sizeSrc": "★재민 11-21 VARCO 사슴(T1424) — 앞 축(코–꼬리끝) 1.276 m · 이 모델(앞 축 0.9241 · 곧은 머리–몸 0.897 · 어깨 0.652 · 뿔 끝 0.998 단위) → 어깨 0.90 m · 곧은 머리–몸 1.238 m · 뿔 끝 1.378 m · 설계/고증_짐승.md 추신 T1424: 대륙사슴 만주아종 수컷 어깨 80–100 cm(「삼지연 사슴」 · 가운데 90 · 영문 위키 75–110) · 머리–몸 1.5–1.7 m(「백암 사슴」) — 이 몸은 다리가 길어(어깨÷머리–몸 0.73 ↔ 고증 0.47–0.67) 둘을 다 가운데에 못 맞춘다 → 자세에 덜 흔들리는 어깨에 맞춤(머리–몸을 1.6 m 에 맞추면 --length 1.648 · 어깨 1.17 m)",
+  "srcTris": 49981,
+  "tris": 49981,
+  "variant": "원본"
+ },
+ "species": "deer",
+ "ss": 3,
+ "widthM": 0.4671,
+ "zsq": 0.8165
+}

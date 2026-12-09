@@ -1,0 +1,6 @@
+shadow off 1020
+shadow on 1020
+shadow off 7
+shadow on 7
+shadow off 505
+shadow on 505

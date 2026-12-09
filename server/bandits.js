@@ -165,6 +165,13 @@ const T1404_DEN_ROUTE = !!process.env && process.env.T1404_DEN_ROUTE === '1';
 const T1404_GANG_FORAGE = !!process.env && (process.env.T1404_GANG_FORAGE === '1' || process.env.T1404_GANG_FORAGE === 'tool') ? process.env.T1404_GANG_FORAGE : '';
 const T1404_GANG_SIZE = !!process.env && process.env.T1404_GANG_SIZE === '1';
 const T1404_RAID_LURK = T1104_WALK && !!process.env && process.env.T1404_RAID_LURK === '1';
+// ★★[T1851 2026-12-07 · S4 · T1849 표] 손잡이 `T1851_BANDIT_AFTER=1`(끔 기본 · 끔 = 아래 줄이 하나도 안 닿는다 = 종전 글자 · 새 수 0).
+//   현지 자정 창 하루 조각(villages `_t731Jobs`)에서 도적 하루(T986 자리)는 `econ:head` 바로 뒤 · `econ:trade`(떠남) · `econ:caravan`(길 위 만남) 앞이다.
+//   1날 구간 캐러밴은 그 차례에서 늘 "지나는 날"에야 보이고(고르기 `passed`), 나간 단은 그날 만남 물음보다 먼저 `gone` 으로 접힌다(T1849 · 약탈 0).
+//   켬 = 도적 하루 가운데 T1104 걸음 몫(`_t1104Day` — 나간 단 끝 · 돌아옴 · 고르기)만 그날 `econ:caravan` 조각 **뒤**(villages 가 부르는 `t1851After('run')`)로 미룬다.
+//   조각 없는 종전 마감(econ 하루 다 끝난 뒤 도적 하루)과 같은 차례다. 위기 추적 · 이탈 · 재결성 · 유지비 · 토벌 · 길목 표는 제자리(T986 자리 — 마을 결산 앞).
+//   미룸은 villages 가 그 조각 길에서 `t1851After('defer')` 를 도적 하루 바로 앞에 부를 때만 선다 — 다른 길(조각 없는 마감 · T986 끔)은 종전 그대로 하루 안에서 돈다.
+const T1851_BANDIT_AFTER = T1104_WALK && !!process.env && process.env.T1851_BANDIT_AFTER === '1';
 // ★★[T1431 2026-11-22 · 세션6 · ★재민 11-22 판정 35 "도적과 npc의 싸움도 전투실험실처럼 물리적인 전투가 일어나야 해 … 캐러밴이 도적과 일정 거리 안에 들어오면 전투 모드..
 //    전력 차이+낮은 행복(사기)면 바로 짐 버리고 도주.. 그렇지 않으면 싸움.."] **도적과 캐러밴은 몸으로 싸운다** — 손잡이 `T1431_RAID_BATTLE=1`(끔 기본 · 끔 = 아래 갈래가 안 닿는다 = 종전 글자).
 //   켬: econ 약탈 판(`_raidOut` · `_raidIn`)이 `_raidScrum`(식이 정한 per-entity 스크럼 — 털리면 행상 하나가 그 자리에서 쓰러짐) 대신 호스트 문 `world.raidFight` 를 부른다 —
@@ -292,6 +299,8 @@ function _t765Arrive(day) {   // 길 위 장부 — 닿은 사람을 받는 마�
     const npc = w.npc;
     if (w.lastDay == null && npc && Number.isFinite(npc.age) && day > w.d0) npc.age += (day - w.d0) / 365;   // ★[T1080] 길 위 칸이 선 줄은 날마다 늙었다(`_walkRoadDay` — 두 번 늙기 0)   // ★[T1049 ④] 길 위에서도 늙는다 — econ 하루 늙기(`economy-sim.js` `n.age += 1 / 365`)를 걸은 날 수만큼(장부 안은 econ 밖이라 종전엔 그 날들이 빠졌다 · 새 수 0)
     if (w.t1342Seen && S.host.t1342Tell) S.host.t1342Tell(w, to);   // ★[T1342] 문 앞에서 돌아온 사람 — 본 것을 집 마을에 전한다(끔 = 칸 없음 · 안 불림)
+    if (w.t1641) _t1641Join(w);   // ★[T1641 ③] 길 위 허기 그대로 받는 마을 사람이 된다
+    if (w.t1641) { const E = _t1641E(); if (E && typeof E.t1652Arrived === 'function') E.t1652Arrived(npc, to.econ, day); }   // ★[T1652] 닿은 날 · 들은 몫 대 닿은 날 몫(계측 칸)
     _econJoin(to, npc);
     if (to.econ._banditized) S.stats.t765IntoDis = (S.stats.t765IntoDis || 0) + 1;   // 걷는 사이 받는 마을도 해체됐다(그래도 그 마을에 붙는다 · 표에만)
     const joined = S.host.t765Join ? S.host.t765Join(w.pid, to, w.npc) : false;
@@ -327,6 +336,10 @@ function _nearLive(vil, cx, cy) {   // 가장 가까운 산 마을(해체 표 �
 //   켬 = `T1080_ROAD_LIFE`(호스트 · 켬 기본) — 바깥 손잡이(`T577_CAND_WALK` · `T1079_BANDIT_CAMP`)가 꺼져 있으면 장부가 안 차니 한 번도 안 불린다.
 function _t1080On() { return !!(S.host && S.host.t1080On && S.host.t1080On() && S.host.t1080Pick && S.host.t1080RoadDay); }
 function _walkLife(day, to, pack, why) { return _t1080On() ? { dep: day, to0: to, pack: pack || {}, h: 100, hp: 100, lastDay: day, why } : {}; }
+// ★[T1641 ③] 길 위 몸 = 굶던 그 몸 — 빚 → 길 위 허기 · HP(econ `t1641RoadStart` — T1197 거울의 역) · 닿으면 그 허기 그대로 빚으로(`_t765Arrive`)
+function _t1641E() { try { return require('../sim/economy-sim'); } catch (e) { return null; } }
+function _t1641Road(npc, life) { const E = _t1641E(); if (!life || !E || typeof E.t1641RoadStart !== 'function') return { t1641: 1 }; const r = E.t1641RoadStart(npc); return { t1641: 1, h: r.h, hp: r.hp, roadHp: r.hp }; }
+function _t1641Join(w) { const E = _t1641E(); if (!w.npc || !E || typeof E.t1641Arrive !== 'function') return; E.t1641Arrive(w.npc, w._st && w._st.h != null ? w._st.h : w.h, w.roadHp != null ? w.roadHp : w.hp); }
 function _walkRoadDay(w, day) {
   w.lastDay = day;
   const to0 = S.host.villages.find((v) => v.dbId === w.to);
@@ -353,9 +366,14 @@ function _t577Walk(vil, day) {   // ⓐ 남은 사람 → 가장 가까운 산 �
 // ★★[T1075 ④ · ★[T1109] 걷기 문 하나 위로] 불행 이탈 한 사람 — econ 이 고른 사람(가장 젊은 자유민)이 **몸으로** 이웃 마을까지 걷는다.
 //   문은 해체 남은 사람과 같은 `walkToVillage`(받는 마을 고르기 · 명부에서 빼기 · 제 짐 · 몸 걷기 · 길 위 하루 · 저장 줄 하나) · 까닭 'unhappy' · 장부 표지 `t1075`.
 //   몸 문(`t765Depart`)이 없거나 받을 마을이 없으면 0 — econ 은 그 사람을 그대로 둔다(순간이동 0 · 소멸 0).
-function _t1075Leave(econV, npc, day) {   // econ 이 그날(`day`)을 준다
+function _t1075Leave(econV, npc, day, destE) {   // econ 이 그날(`day`)을 준다 · ★[T1641] destE = econ 이 MB = MC 로 고른 받는 마을(econ) — 있으면 행복 · 4일 · 곳간 문을 안 탄다
   if (!S.host || !S.host.t765Depart) return false;
   const vil = S.host.villages.find((x) => x.econ === econV); if (!vil) return false;
+  if (destE && S.host.t1641On && S.host.t1641On()) {   // ★[T1641] 켬 — 길은 econ 이 행렬 · 교역로가 있는 곳만 골랐다(호스트 `t1641Lag`) · 걷기 문 하나 그대로
+    const to = S.host.villages.find((x) => x.econ === destE); if (!to || !to.econ || to.econ._banditized) return false;
+    vil._t1641Walk = 1;
+    try { return walkToVillage(vil, [npc], day != null ? day | 0 : (S.host.world ? S.host.world.day | 0 : 0), 'unhappy', null, to) > 0; } finally { vil._t1641Walk = 0; }
+  }
   if (T1391_UB === 'all') return _t1391Bandit(vil, npc, day != null ? day | 0 : (S.host.world ? S.host.world.day | 0 : 0), 'all');   // ★[T1391] `all` = 받는 곳을 안 고르고 도적(끔 = 이 줄 무동작)
   const _hOf = (x) => (x && x.econ && x.econ.lastStats && typeof x.econ.lastStats.happiness === 'number') ? x.econ.lastStats.happiness : null;
   const _heard = !!(S.host.t1312On && S.host.t1312On());   // ★[T1312] 켬 = 받는 곳 고르기가 들은 행복(T7 도달 일수 앞)으로 이미 걸렀다 — 받는 마을 **오늘** 행복을 다시 읽지 않는다(소식 텔레포트 0)
@@ -499,11 +517,18 @@ function walkToVillage(vil, people, day, why, accept, dest) {   // dest = 호스
   if (S.host.t765Depart) {   // ★[T765] 길 위 장부 — econ 은 닿는 날 붙는다(`_t765Arrive`) · 몸은 지금 같이 떠난다
     for (const npc of moved) if (e.counts && npc && npc.currentJob) e.counts[npc.currentJob] = Math.max(0, (e.counts[npc.currentJob] || 0) - 1);
     const L = S.host.t765Depart(vil, best, moved.length, moved);
-    const PK = life && S.host.t1080Pack ? S.host.t1080Pack(vil, moved.length) : null;   // ★[T1080] 제 짐(그 곳간 먹을 것을 고르게 · 25kg 까지)
+    const t41 = !!(unhappy && vil._t1641Walk);   // ★[T1641] 켬 떠남 — 제 짐은 제 몫(곳간 ÷ 마을 사람 수) · 길 위 몸은 굶던 그 몸
+    const PK = life && S.host.t1080Pack ? S.host.t1080Pack(vil, moved.length, t41 ? e.npcs.length + moved.length : undefined) : null;   // ★[T1080] 제 짐(그 곳간 먹을 것을 고르게 · 25kg 까지)
     for (let i = 0; i < moved.length; i++) S.WALK.push(Object.assign({ npc: moved[i], from: vil.dbId, to: best.dbId, d0: day, len: L.len, ppd: L.ppd, pid: L.pids[i] != null ? L.pids[i] : null },
-      unhappy ? { t1075: 1 } : {}, _walkLife(day, best.dbId, PK ? PK.bags[i] : null, why)));
+      unhappy ? { t1075: 1 } : {}, _walkLife(day, best.dbId, PK ? PK.bags[i] : null, why), t41 ? _t1641Road(moved[i], life) : {}));
     if (unhappy) {   // ★[T1075] 해체 셈(`t577Walk` · `t765Rows`)과 따로 센다
       S.stats.t1075Leave = (S.stats.t1075Leave || 0) + moved.length;
+      if (t41) {   // ★[T1652 바] 켬 떠남도 길 장부에 한 줄(같은 날 · 같은 길이면 그 줄에 더한다) — 닿음 · 길에서 죽음 · 받은 마을을 가린다(끔 = 이 갈래 0)
+        const R = S.t765Rows || (S.t765Rows = []), g0 = R.find((r) => r.t1641 && r.d0 === day && r.fromId === vil.dbId && r.toId === best.dbId);
+        if (g0) { g0.n += moved.length; g0.bodied += L.pids.length; }
+        else R.push({ d0: day, from: vil.name, fromId: vil.dbId, to: best.name, toId: best.dbId, n: moved.length, bodied: L.pids.length, t1641: 1, why,
+          cells: Math.round(bd), routeCells: Math.round(L.len / SZ), eta: L.ppd > 0 ? day + Math.ceil(Math.max(0, L.len - 0.5) / L.ppd) : null });
+      }
       log(day, `${vil.name} 불행 이탈 ${moved.length}명 → ${best.name}(${Math.round(bd)}셀) [T1075] — 몸 ${L.pids.length} · 길 ${Math.round(L.len / SZ)}셀 · 길 위 장부`);
       return moved.length;
     }
@@ -1186,7 +1211,7 @@ function daily(day) { // 하루 1회(villages econ 틱 직후): 위기 추적→
     log(day, `${vil.name} 토벌대 ${sent}명 파견 → 도적단#${bg.id}(거리 ${bd | 0}셀)${T1104_WALK ? _t1104SupTxt(bg) : ''}`);
   }
   pairSync();
-  if (T1104_WALK) { _t1104SupDay(day); _t1104Day(day); }   // ★[T1104] 원정 몸(돌아옴 · 단이 사라진 원정) · 단의 걸음(길목으로 나감 · 돌아옴 · 더미에 내림) — 길목 표가 오늘 것이 된 뒤
+  if (T1104_WALK) { _t1104SupDay(day); if (T1851_BANDIT_AFTER && S._t1851Defer) { S._t1851Defer = false; S._t1851Due = day; } else _t1104Day(day); }   // ★[T1851] 켬 + 조각 길 = 걸음 몫은 `econ:caravan` 뒤(`t1851After`)   // ★[T1104] 원정 몸(돌아옴 · 단이 사라진 원정) · 단의 걸음(길목으로 나감 · 돌아옴 · 더미에 내림) — 길목 표가 오늘 것이 된 뒤
   S.stats.gangs = S.GANGS.length;
   S.stats.members = S.GANGS.reduce((a, g) => a + g.n, 0);
   S.stats.dens = S.DENS.filter(d => !d.cleared).length;
@@ -2411,6 +2436,7 @@ function t1544Finish() {
   const G = _gl(); if (G) for (const [g, lots] of R.lots) G.restoreGangSnapshot(g, lots);
   installHooks();
   if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && host.world) host.world.t1075Emigrate = _t1075Leave;
+  if (host.world && host.t1641On && host.t1641On()) { host.world.t1075Emigrate = _t1075Leave; host.world.t1641Lag = host.t1641Lag; }   // ★[T1641] 켬 = 떠남 몸 문 · 받는 곳 소식 늦음(끔 = 안 단다)
   _warSnapPending = null;
   return true;
 }
@@ -2471,6 +2497,7 @@ function bindHost() {
 }
 function _bindRest(host, day0) {
   installHooks();
+  if (host.world && host.t1641On && host.t1641On()) { host.world.t1075Emigrate = _t1075Leave; host.world.t1641Lag = host.t1641Lag; }   // ★[T1641] 켬 = 떠남 몸 문 · 받는 곳 소식 늦음(끔 = 안 단다)
   if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && host.world) host.world.t1075Emigrate = _t1075Leave;   // ★[T1134] 목표 행복 판도 같은 몸 문   // ★[T1075 ④] 불행 이탈 몸 문(끔 = 안 단다 · 걷기 문 `walkToVillage` 하나)
   pairSync();
   S.lastDay = day0; // 다음 econ 경계부터 데일리(재부팅 당일 이중 실행 방지) · ★[T640] 조각 판이면 부팅 날(그 사이 넘긴 경계는 다음 틱이 잇는다)
@@ -2580,6 +2607,11 @@ function onGameTick() {
 //     현지 자정 창이면 날을 올린 econ 머리(`econ:head`) **바로 뒤 · 마을 조각 앞** · 종전 마감이면 econ 1일 틱 조각 바로 뒤.
 //     이 줄 머리 주석("villages econ 틱이 world.day를 민 직후")의 그 자리를 조각 차례로 박은 것이다(가상 시계 종전 판은 머리 틱에 든 마을 몇 곳 뒤였다).
 //     그날(`world.day`)에 한 번 · 새 수 0.
+function t1851After(mode) {   // ★[T1851] villages 조각 길만 부른다 — 'defer' = 오늘 도적 하루의 걸음 몫을 미룬다 · 'run' = `econ:caravan` 뒤에 그 몫을 돈다(오늘 것이 있으면 한 번)
+  if (!T1851_BANDIT_AFTER || !ENABLED) return;
+  if (mode === 'defer') { S._t1851Defer = true; return; }
+  if (mode === 'run') { S._t1851Defer = false; if (S._t1851Due != null) { const d = S._t1851Due; S._t1851Due = null; _t1104Day(d); } }
+}
 function dayTick() {
   if (!ENABLED || !T986_BANDIT_DAY || S._boot || !S.ready) return;   // 부팅 표본 · 결합 전이면 그날은 건너뛴다(틱 쪽이 결합을 잇는다)
   _dayRun(S.host.world.day);
@@ -2602,7 +2634,7 @@ function _dayRun(day) {
   }
 }
 
-module.exports = { _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Checkpoint, t1544NeedsCheckpoint, t1544Stage, t1544Finish, t1544Ready: () => S.ready && !_warSnapPending, t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
+module.exports = { t1851After, T1851_BANDIT_AFTER, _t1551Probe: { pairSync: () => pairSync(), choke: (g, a, b) => _t1104Choke(g, a, b), pend: () => S.pairPend, sig: () => S.pairSig }, T1551_PAIR_SLICE, t1551Pairs: () => ({ pairs: S.pairs ? [...S.pairs].map(([k, gs]) => [k, gs.map((g) => g.id)]) : [], pend: S.pairPend ? [...S.pairPend.keys()] : [] }), t1551Stat: () => Object.assign({ on: T1551_PAIR_SLICE, pendNow: S.pairPend ? S.pairPend.size : 0 }, _t1551B), t1544Checkpoint, t1544NeedsCheckpoint, t1544Stage, t1544Finish, t1544Ready: () => S.ready && !_warSnapPending, t1544Rows, t1544Save, T1544_BANDIT_SAVE, t1187OpenDay: (vil) => _bdtOpenDay(vil), init, onGameTick, dayTick, t986: () => ({ on: T986_BANDIT_DAY, lastDay: S.lastDay }), clientCamps, stats: () => S.stats, incomingFood, t766On: () => T766_INCOMING, t1143On: () => T1143_NO_DISSOLVE, armsHeld, ARMS_RES, lotsBoot, gangs: () => S.GANGS,
   t765: () => ({ on: T577_WALK, road: S.WALK.length, rows: (S.t765Rows || []).map((r) => Object.assign({}, r)) }),   // ★[T765] 길 위 장부 증인(관측 자 `t765-obs` · 하네스)
   walkToVillage,   // ★[T1080 · T1108] 걷기 문 하나(해체 남은 사람 · T1079 해산 몸 · T1075 불행 이탈)
   t1080: () => ({ on: _t1080On(), road: S.WALK.length, dead: S.stats.t1080Dead || 0, reroute: S.stats.t1080Reroute || 0, roadDays: S.stats.t1080RoadDays || 0,

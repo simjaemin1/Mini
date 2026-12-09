@@ -82,7 +82,7 @@ function stampSites(src) {
 (async () => {
   console.log(`\n=== 일터 깨움 표 한 번 판정 = 판정 = 결정 문 — 시드 ${SEED} · ${DAYS}날 · ${out} ===`);
   { const vm = require('vm'), SRC = fs.readFileSync(path.join(ROOT, 'server', 'stand-skip.js'), 'utf8');
-    const L = (env) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + SRC + '\n})')(m, m.exports, require, { env }); return m.exports; };
+    const L = (env) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + SRC + '\n})')(m, m.exports, require('module').createRequire(path.join(ROOT, 'server', 'stand-skip.js')), { env }); return m.exports; };   // ★[land1109] `./awake-raw`(T1603)를 server/ 기준으로
     const a = L({}), b = L({ T1399_TOK: '1' }), c = L({ T1399_TOK: 'verify' }), d = L({ T1322_PREFILTER: '0', T1399_TOK: '1' });
     ok(!a.TOK_ON && b.TOK_ON && !b.TOK_VERIFY && c.TOK_ON && c.TOK_VERIFY && !d.TOK_ON, '⑤ 손잡이 `T1399_TOK` — 끔 기본 · `1` 켬 · `verify` 켬 + 견줌 · 첫 거름 끔이면 무동작'); }
   const SP = stampSites();

@@ -1,0 +1,14 @@
+caravan 틱 3184 날 45 >16ms 862 >33 3 >100 0 합 50058
+16 39.5 1 V._walkResume 35.6 · V.getRouteResumable 3.8 · V._caravanSyncOne 0.0 · V._t929RetWait 0.0
+18 36.9 2 V._walkResume 36.2 · V._t1320ChainOf 0.3 · V._caravanSyncOne 0.2 · V._t661Path 0.0
+13 35.7 1 V._walkResume 21.2 · V._caravanNpcs 12.2 · V._t1320ChainOf 1.9 · V.spawnCaravanBody 0.1
+14 31.0 2 V._walkResume 29.9 · V._t1320ChainOf 0.4 · V.getRouteResumable 0.2 · V._caravanSyncOne 0.2
+34 30.3 1 V._walkResume 30.2 · V._caravanSyncOne 0.0 · V._t929RetWait 0.0 · V._walkFor 0.0
+27 29.7 1 V._walkResume 29.6 · V.spawnCaravanBody 0.0 · V.newJob 0.0 · V._caravanSyncOne 0.0
+39 28.0 1 V._walkResume 27.9 · V.spawnCaravanBody 0.0 · V._caravanSyncOne 0.0 · V._walkFor 0.0
+23 26.2 1 V._walkResume 26.1 · V._caravanSyncOne 0.0 · V._walkFor 0.0 · V._t929RetWait 0.0
+job 16 caravan_sync:resume 39.49 V._walkResume 35.57/35.57 · V.getRouteResumable 3.77/3.77 · V._caravanSyncOne 0.04/0.04
+job 18 caravan_sync:resume 35.98 V._walkResume 35.88/35.88 · V._t707Open 0.03/0.03 · V._walkFor 0.02/0.02
+job 13 caravan_sync 35.71 V._walkResume 21.21/13.56 · V._caravanNpcs 12.24/12.24 · V._t1320ChainOf 1.93/1.92
+job 34 caravan_sync:resume 30.31 V._walkResume 30.2/30.2 · V._caravanSyncOne 0.03/0.03 · V._t929RetWait 0.02/0.02
+job 27 caravan_sync 29.71 V._walkResume 29.59/29.59 · V.spawnCaravanBody 0.03/0.03 · V.newJob 0.02/0.02

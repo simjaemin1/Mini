@@ -694,6 +694,7 @@ let RUN9 = null;
       wearEquipment: (p, slot) => { p._wear = (p._wear || 0) + 1; },
       zoneGameDay: () => 12, Lots: { isLot: () => false, reconcile: () => {} },
       weatherFor: (p) => ({ t: (p.x | 0) % 10 }), moveMultOf: (p) => 1,
+      T1565_FIRE_FUEL: false, _t1565Phi: () => 0,   // ★[T1565] 플레이어 불 땔감 — 몸 줄이 읽는 이름 둘(끔 기본 · 끔이면 `_t1565Phi` 는 안 불린다 = 종전 바이트)
       T1438_DECAY: false, _t1438Roof: () => 1,   // ★[T1438] 몸 줄 지붕 몫(존 한 자리 · 끔 기본 — 끔이면 칸이 안 선다 · 켠 판은 `test-t1438-decay`)
       _followPayload: (p) => {                       // ★벗의 **x·y** 만 읽는다 — 일곱 단계 중 누구도 안 쓰는 칸(표 그대로)
         const f = p._follow; if (!f) return null; const t = onlineById.get(f.id); if (!t) return null;
@@ -2310,7 +2311,7 @@ console.log('\n㉒ T676 활성 판정 비트 · 서로 비키기 버킷 다시 �
   // ── ③ 서로 비키기: 제품 글자(`sepNpcs` · `_sepPut`) 두 벌 — 켬(버킷 다시 쓰기) · 끔 — 같은 몸들을 300틱 돌려 좌표를 비트로 견준다
   //   ★[T1498] 판 머리 `T1498_AW2 = false, AW = null` — 밀기 사람 줄 손잡이(제품 기본 끔 그대로 · 몸통이 읽는 이름)
   const mkSep = (on, put) => new Function('npcs', 'players', 'isPositionActive', 'isTerrainBlockedLocal', 'isBlockedByWall', 'T676_STAMP',
-    T1145P + 'const T1498_AW2 = false, AW = null, T1554_Z = false, T1584_B = false, T1584_BV = false;\nconst SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64; const _sepG = new Map(), _sepUsed = [], _sepMovers = [];\n' + (put || body('_sepPut')) + '\n' + body('sepNpcs') + '\nreturn sepNpcs;');
+    T1145P + 'const T1498_AW2 = false, AW = null, T1554_Z = false, T1584_B = false, T1584_BV = false, T1599_Q = false;\nconst SEP_SOFT_PX = 27.2, SEP_BODY_PX = 16, SEP_BK = 64; const _sepG = new Map(), _sepUsed = [], _sepMovers = [];\n' + (put || body('_sepPut')) + '\n' + body('sepNpcs') + '\nreturn sepNpcs;');
   const world = (seed) => { rs = seed; const P = new Map(), N = new Set();
     for (let i = 0; i < 700; i++) { const v = i % 7; const p = { pid: 'q' + i, isNpc: true, hp: v === 6 ? 0 : 10, handingOff: false, floor: i % 13 === 0 ? 1 : 0,
       x: 3000 + rnd() * 900 + (v === 5 ? 20000 : 0), y: 3000 + rnd() * 900, simCaravan: i % 17 === 0, simWar: false, canadiaVillage: null };

@@ -105,7 +105,7 @@ class PMap extends Map {
   clear() { if (WQ_ON) qAll('clr'); super.clear(); A.GN.fill(1); if (AW_ON) AW.onClear(); }
 }
 // ★[T1498] 깬 몸 줄(`server/awake-list.js` · 손잡이 `T1498_AWAKE` 끔 기본) — players 쓰기 문이 곧 사람 줄의 깨움 문이다(PMap 이 있을 때만 · `T1348_LOOP=0` 이면 안 선다)
-const AW = LOOP && (typeof process !== 'undefined' && process.env && process.env.T1498_AWAKE || '').trim() ? require('./awake-list') : null, AW_ON = !!(AW && AW.ON);   // 끔(빈 글자)이면 모듈도 안 싣는다
+const AW = LOOP && require('./awake-raw') ? require('./awake-list') : null, AW_ON = !!(AW && AW.ON);   // 끔(빈 글자)이면 모듈도 안 싣는다
 function newPlayers() { const m = LOOP ? new PMap() : new Map(); _players = m; if (AW_ON) AW.attach(m); return m; }
 function newNpcs() { return LOOP ? new OrdSet() : new Set(); }
 function slot(pid) { const s = slotOf.get(pid); return s === undefined ? -1 : s; }

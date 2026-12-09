@@ -1,0 +1,4 @@
+✓ duplicate persisted cells and late native completion count distinct coordinates immediately
+✓ both single-site baits fail the intended assertions
+(node:1870) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

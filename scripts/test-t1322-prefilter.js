@@ -27,7 +27,8 @@ const PARTS = [line('function _t671Lt('), line('function _t671Gt('), line('funct
   line('let _t1322PhNow = NaN'), fn('function _t1322Dusk(s, now) {'), fn('function _t1322Skip(s, pid, now) {'), fn('function _t1322Check(npc, s, now) {')];
 const SRC0 = PARTS.join('\n');
 const DAY = 240000, RATIO = 0.7, EPOCH = 1000;
-const loadSS = (mode) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + SSRC + '\n})')(m, m.exports, require, { env: { T1322_PREFILTER: mode } }); return m.exports; };
+const SSREQ = require('module').createRequire(path.join(ROOT, 'server', 'stand-skip.js'));   // ★[land1109] stand-skip 이 `./awake-raw` 를 싣는다(T1603) — 소스 글자를 돌릴 때 require 를 server/ 기준으로 푼다(하네스 폴더 기준이면 못 찾는다)
+const loadSS = (mode) => { const m = { exports: {} }; vm.runInThisContext('(function (module, exports, require, process) {' + SSRC + '\n})')(m, m.exports, SSREQ, { env: { T1322_PREFILTER: mode } }); return m.exports; };
 function world(mode, src) {
   const SS = loadSS(mode), PF = SS.ON;
   const ctx = {

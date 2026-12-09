@@ -895,6 +895,7 @@
     if (msg.type === 'welcome') {
       // 끊김 측정: promote 보낸 뒤 welcome 도착까지 걸린 시간 + welcome 처리 시간
       const _wStart = performance.now();
+      if (msg.weather && typeof msg.weather.snow === 'number') c.snowV = msg.weather.snow;   // ★[T1630 ④] 그 존 적설(관측 소켓도 — 이음매 섞기 · 끔 = 칸 없음)
       if (!msg.observer) evBriefedDay.clear();   // ★[T1503 · T1489 회부 3 · T1495 회부 3] 새 몸(다시 접속 · 존 넘김)이면 "오늘 brief 한 마을" 표를 비운다 — 마을 번호는 존마다 1 부터라(닛폰 1 ~ 36 ⊂ 한반도) 옛 존 번호가 새 존 마을 brief 를 막았다
       if (c._t1125W) {   // ★[T1125 ③] 받는 중이 끝났다 — 걸린 때 · 바이트 한 줄(실기 콘솔) · 주 소켓이면 감시 기준을 지금으로(틱 · pong 은 이 welcome 바로 뒤에 줄 서 있다 — T439 승격 규칙과 같은 꼴)
         const w = c._t1125W; c._t1125W = null;
@@ -1498,6 +1499,7 @@
       if (b) {
         b.data = msg.building.data;
         if (b.type === 'door') clWallMapBuiltAt = 0; // door state 변경 → cache 재빌드
+        if (b.type === 'campfire') _t1630FireRecv(b);   // ★[T1630 ③] 불 세기 — 받은 두 값 사이를 받은 사이 시간에 걸쳐 잇는다
       }
     } else if (msg.type === 'ground_item_added') {
       if (c.groundItems) c.groundItems.set(msg.gi.id, msg.gi);
@@ -1639,6 +1641,8 @@
         return;
       }
       c.others.delete(msg.pid);
+    } else if (msg.type === 'snow') {
+      if (typeof msg.snow === 'number') c.snowV = msg.snow;   // ★[T1630 ④] 이웃 존 적설이 바뀐 날(관측 소켓 · 서버 켬만)
     } else if (msg.type === 'gauges') {
       // ★[T61] HP — 자연 회복은 다른 메시지를 안 낸다(§0-ⓐ). 이 한 줄이 없으면 화면 숫자가 낡는다.
       if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; }
@@ -1648,7 +1652,7 @@
       if (typeof msg.cold === 'boolean') myCold = msg.cold;
       // ★★[신체 상태 §8.3] 서버가 정본이다. 클라는 **그린다**(단계도 서버가 매겨 보낸다 —
       //   여기서 다시 양자화하면 히스테리시스가 두 벌이 되어 깜빡임이 되살아난다).
-      if (msg.weather) { myWeather = msg.weather; window.__weather = msg.weather; }   // ★[온도] 바깥 날씨 + 마을 완충
+      if (msg.weather) { myWeather = msg.weather; window.__weather = msg.weather; if (typeof msg.weather.snow === 'number') c.snowV = msg.weather.snow; }   // ★[온도] 바깥 날씨 + 마을 완충 · ★[T1630 ④] 소켓마다 적설
       // ★★[T147 2026-09-07] 따라가는 벗의 자리 — 새 창구 0(초당 하나 나가는 이 메시지에 얹혀 온다).
       //   ⚠`'follow' in msg` 로 본다: `null` 이 **화살을 거두라는 말**이라 `if (msg.follow)` 로는 못 읽는다.
       //   ⚠자리는 T110 외침 화살(`__downedCries`)과 **따로** 둔다 — 둘이 같이 떠야 한다(뜻이 다르다).

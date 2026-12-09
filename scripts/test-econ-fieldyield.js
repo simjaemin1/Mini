@@ -460,8 +460,12 @@ console.log('\n⑫ 켠 팔의 잠재 — 밭이 낸 식량이 **잠재에도** �
   //     ⓑ T1188 광종 원석 — 손으로 든 원석(`_t1188InByItem`)을 **광종 칸마다** 접는 줄(켜면 T724 `.ore` 한 칸 대신 · 같은 줄의 `else` 가 그 `.ore` 줄이다)
   //   ★[T1202 · land1049 합침 · T1195 사냥 실제] 자리가 **하나 더** — 사냥 장부 다리(`_t1195InByItem` — 몸이 잡아 들여온 고기 · 가죽 · 뿔 · 뼈를 품목별로 잠재 · 실현에 같은 `q` ·
   //     켠 호스트에서 사냥꾼은 `addProduce` 를 안 탄다 ⇒ 이중 0). 수만 올리지 않고 아래 한 줄로 이름을 못 박는다(같은 규약).
-  ok(hits.length === 13, '⑫ 잠재를 건드리는 자리는 **열셋**이다(선언 1 · 쓰기 10 · 읽기 2 · ★T312 어부 · ★T325 나무꾼 · ★T374 채집 · ★T368 밭 · ★T724 광부 · ★T1192 어종 · ★T1188 광종 · ★T1195 사냥)', `실제 ${hits.length}`);
-  ok(writes.length === 10, '⑫ ★쓰는 곳 **열** — `addProduce`(끈 팔) · T183(밭) · ★T312(어부) · ★T325(나무꾼) · ★T374(채집) · ★T368(밭 품목) · ★T724(광부) · ★T1192(어종 몸 kg) · ★T1188(광종) · ★T1195(사냥)', `실제 ${writes.length}`);
+  //   ★[T1642 · land1111 게이트 빨강 ⑫] 자리가 **하나 더** — 몫 일 나무(`v._t1642L * v._t1642Per` — 집집이 하루의 L 몫을 나무에 · 손잡이 `T1642_WOOD_SHARE` 끔 기본).
+  //     `addProduce` 와 같은 꼴: 잠재에는 감산 전 `amt` · 실현에는 같은 `amt` 에 같은 감산 곱 — 잠재 쪽 배수 0. 수만 올리지 않고 아래 한 줄로 이름을 못 박는다(같은 규약).
+  ok(hits.length === 14, '⑫ 잠재를 건드리는 자리는 **열넷**이다(선언 1 · 쓰기 11 · 읽기 2 · ★T312 어부 · ★T325 나무꾼 · ★T374 채집 · ★T368 밭 · ★T724 광부 · ★T1192 어종 · ★T1188 광종 · ★T1195 사냥 · ★T1642 몫 일 나무)', `실제 ${hits.length}`);
+  ok(writes.length === 11, '⑫ ★쓰는 곳 **열하나** — `addProduce`(끈 팔) · T183(밭) · ★T312(어부) · ★T325(나무꾼) · ★T374(채집) · ★T368(밭 품목) · ★T724(광부) · ★T1192(어종 몸 kg) · ★T1188(광종) · ★T1195(사냥) · ★T1642(몫 일 나무)', `실제 ${writes.length}`);
+  ok(/let amt = v\._t1642L \* v\._t1642Per; const sm = satMul\('wood', amt\);\s*\n\s*_potA \+= amt; _actA \+= amt \* sm; dailyProductionPotential\.wood = \(dailyProductionPotential\.wood \|\| 0\) \+ amt;\s*\n\s*amt \*= _hpm \* _hwm \* _prodMul \* sm \* \(v\._laborMul \|\| 1\);/.test(C),
+    '⑫ ★★[T1642] 열한째 자리가 **몫 일 나무 다리**다(잠재 = 감산 전 `amt` 그대로 · 실현 = 같은 `amt` 에 `addProduce` 와 같은 감산 곱 · 잠재 쪽 배수 0)');
   ok(/if \(T1195_HUNT_REAL && v\._t1195InByItem\) \{\s*\n\s*for \(const \[k, q\] of Object\.entries\(v\._t1195InByItem\)\) \{ if \(!\(q > 0\)\) continue; dailyProductionPotential\[k\] = \(dailyProductionPotential\[k\] \|\| 0\) \+ q; dailyProduction\[k\] = \(dailyProduction\[k\] \|\| 0\) \+ q; \}/.test(C),
     '⑫ ★★[T1195] 열째 자리가 **사냥 장부 다리**다(품목별 · 잠재 · 실현에 같은 `q` · 배수 0)');
   ok(/if\(T1192_FISH_SPECIES&&exactPreserve\)\{if\(!\(amt>0\)\)return;v\.storage\[r\]=\(v\.storage\[r\]\|\|0\)\+amt;dailyProduction\[r\]=\(dailyProduction\[r\]\|\|0\)\+amt;dailyProductionPotential\[r\]=\(dailyProductionPotential\[r\]\|\|0\)\+amt;return;\}/.test(C),
@@ -494,7 +498,7 @@ console.log('\n⑫ 켠 팔의 잠재 — 밭이 낸 식량이 **잠재에도** �
     '⑫ 텃밭을 끈 판에서도 오늘치로 비운다(누적 누수 차단)');
   ok(!hits.some(([, l]) => /farmFlowPerDay|JOBS\.farmer\.base/.test(l)),
     '⑫ ★잠재를 채우는 자리에 **추상식이 없다**(4판이 걷어낸 `base × 지력` 으로 잠재를 메우지 않는다 — 사본 0)');
-  ok(/const _capFlow = \(T1276_FARM_K \? t1276FieldFlow\(v\) : farmFlowPerDay\(v, _cf\.farmer \|\| 0\)/.test(C),   // ★[T1276] 켬 갈래만 밭 흐름(끔 = 종전 용량 다리)
+  ok(/(?:const _capFlow|let _farmC) = \(T1276_FARM_K \? t1276FieldFlow\(v\) : farmFlowPerDay\(v, _cf\.farmer \|\| 0\)/.test(C),   // ★[T1276] 켬 갈래만 밭 흐름(끔 = 종전 용량 다리) · ★[T1846] S5 가지는 용량 다리를 `_capOf` 안 `let _farmC = …` 로 옮김(ⓚ₂ 채움 곱이 그 몫에 곱해짐) — 같은 식 · 이름만
     '⑫ 그 추상식이 사는 곳은 **`PRODK_CAP` 의 용량 다리** 하나다(T100 4판이 밭 밑변으로 갈아 끼운 그 자리 · 무변)');
 
   // ⓒ 기능 — 잠재가 실제로 움직이나(`_kDbg.fuel` 의 볏짚 다리로 본다 · 상수 사본 0)

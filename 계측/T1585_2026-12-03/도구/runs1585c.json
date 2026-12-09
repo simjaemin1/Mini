@@ -1,0 +1,28 @@
+[
+ {
+  "tag": "DECAY_1020",
+  "seed": 1020,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1536_DECAY_REST": "2"
+  }
+ },
+ {
+  "tag": "DECAY_7",
+  "seed": 7,
+  "days": 400,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1536_DECAY_REST": "2"
+  }
+ }
+]

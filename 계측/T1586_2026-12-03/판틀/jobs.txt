@@ -1,0 +1,42 @@
+bash /root/t1586runs/srv.sh old 1020 on base
+bash /root/t1586runs/srv.sh new 1020 on base
+bash /root/t1586runs/srv.sh old 1020 off base
+bash /root/t1586runs/srv.sh new 1020 off base
+bash /root/t1586runs/srv.sh old 7 on base
+bash /root/t1586runs/srv.sh new 7 on base
+bash /root/t1586runs/srv.sh old 42 on base
+bash /root/t1586runs/srv.sh new 42 on base
+bash /root/t1586runs/srv.sh old 7 off base
+bash /root/t1586runs/srv.sh new 7 off base
+bash /root/t1586runs/srv.sh old 42 off base
+bash /root/t1586runs/srv.sh new 42 off base
+bash /root/t1586runs/srv.sh old 1020 on v01 광산2
+bash /root/t1586runs/srv.sh new 1020 on v01 광산2
+bash /root/t1586runs/srv.sh old 7 on v01 광산2
+bash /root/t1586runs/srv.sh new 7 on v01 광산2
+bash /root/t1586runs/srv.sh old 42 on v01 광산2
+bash /root/t1586runs/srv.sh new 42 on v01 광산2
+bash /root/t1586runs/srv.sh old 1020 on v02 광산3
+bash /root/t1586runs/srv.sh new 1020 on v02 광산3
+bash /root/t1586runs/srv.sh old 7 on v02 광산3
+bash /root/t1586runs/srv.sh new 7 on v02 광산3
+bash /root/t1586runs/srv.sh old 42 on v02 광산3
+bash /root/t1586runs/srv.sh new 42 on v02 광산3
+bash /root/t1586runs/srv.sh old 1020 on v03 광산4
+bash /root/t1586runs/srv.sh new 1020 on v03 광산4
+bash /root/t1586runs/srv.sh old 7 on v03 광산4
+bash /root/t1586runs/srv.sh new 7 on v03 광산4
+bash /root/t1586runs/srv.sh old 42 on v03 광산4
+bash /root/t1586runs/srv.sh new 42 on v03 광산4
+bash /root/t1586runs/srv.sh old 1020 on v04 어촌1
+bash /root/t1586runs/srv.sh new 1020 on v04 어촌1
+bash /root/t1586runs/srv.sh old 7 on v04 어촌1
+bash /root/t1586runs/srv.sh new 7 on v04 어촌1
+bash /root/t1586runs/srv.sh old 42 on v04 어촌1
+bash /root/t1586runs/srv.sh new 42 on v04 어촌1
+bash /root/t1586runs/srv.sh old 1020 on v05 광산5
+bash /root/t1586runs/srv.sh new 1020 on v05 광산5
+bash /root/t1586runs/srv.sh old 7 on v05 광산5
+bash /root/t1586runs/srv.sh new 7 on v05 광산5
+bash /root/t1586runs/srv.sh old 42 on v05 광산5
+bash /root/t1586runs/srv.sh new 42 on v05 광산5

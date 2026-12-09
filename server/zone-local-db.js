@@ -449,6 +449,27 @@ function _seedHp() {
 function upsertSeedHp(key, type, hp) { _seedHp().up.run(key, type, hp); }
 function getAllSeedHp() { return _seedHp().all.all(); }
 function deleteSeedHp(key) { if (!key) return 0; try { return _seedHp().del.run(key).changes || 0; } catch (e) { return 0; } }
+// ★★[T1616] 깎인 나무의 깎은 몫(cm²) — 켠 팔만(`T1616_FELL_WORK=1`). 표는 **처음 부를 때** 짓는다 — 끄면 존이 이 문을 한 번도 안 부르므로 DB 가 한 바이트도 안 바뀐다.
+//   나무 행의 `hp` 는 안 건드린다(끔이 이 DB 를 다시 열면 온전한 나무 · 이 표는 끔이 안 보는 칸). res_key = 시드 키 또는 'd'+DB 행 id.
+let _fellCutStmts = null;
+function _fellCut() {
+  if (_fellCutStmts) return _fellCutStmts;
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS fell_cut (
+      res_key TEXT PRIMARY KEY,
+      cut     REAL NOT NULL
+    );
+  `);
+  _fellCutStmts = {
+    up: db.prepare('INSERT INTO fell_cut (res_key, cut) VALUES (?, ?) ON CONFLICT(res_key) DO UPDATE SET cut=excluded.cut'),
+    all: db.prepare('SELECT res_key, cut FROM fell_cut'),
+    del: db.prepare('DELETE FROM fell_cut WHERE res_key = ?'),
+  };
+  return _fellCutStmts;
+}
+function upsertFellCut(key, cut) { _fellCut().up.run(key, cut); }
+function getAllFellCut() { return _fellCut().all.all(); }
+function deleteFellCut(key) { if (!key) return 0; try { return _fellCut().del.run(key).changes || 0; } catch (e) { return 0; } }
 
 // === §4-4 Stage 1: NPC 마을 시뮬 (server/villages.js) — 추가 전용 스키마 ===
 // 기존 테이블 불변. CREATE TABLE IF NOT EXISTS라 구DB에도 마이그레이션 안전.
@@ -1072,6 +1093,7 @@ module.exports = {
   upsertMinedCell, getAllMinedCells, deleteMinedCell,
   upsertFishCell, getAllFishCells, deleteFishCell,
   upsertSeedHp, getAllSeedHp, deleteSeedHp,   // ★[T978] 덜 벤 시드 자연물의 남은 hp(켠 팔만 · 표는 처음 쓸 때)
+  upsertFellCut, getAllFellCut, deleteFellCut,   // ★[T1616] 깎인 나무의 깎은 몫(켠 팔만 · 표는 처음 쓸 때)
   upsertPickedSeed, getAllPickedSeeds, deletePickedSeed,   // ★[T495] 부분 수확 — 개체에 남은 단위(켠 팔만 · 표는 처음 쓸 때)
   // §4-4 마을 시뮬 (villages.js)
   getWorldMeta, upsertWorldMeta, saveVillagesAndMeta,   // ★[T728]

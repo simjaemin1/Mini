@@ -111,7 +111,7 @@ try {
 } catch (e) { ok(false, '시트 풀기', e.message); }
 // [T1210] 고라니 — 걸음 값 · 칸마다 그림 · ★[T1237 · ★재민 11-09 "새 종"] 제 칸(water_deer) · 키 쓰러짐 1 ~ 1.5초 · 풀 뜯기 · 엎드림 · 뛰기 판 수 · webp 쌍둥이
 {
-  ok(idx.water_deer === 'water_deer/water_deer_meta.json' && !('deer' in idx), '[T1237] 목록 — 고라니는 제 칸 water_deer(사슴 칸 별칭 없음 — 사슴 자리는 옛 도형 그대로)', JSON.stringify(Object.keys(idx)));
+  ok(idx.water_deer === 'water_deer/water_deer_meta.json' && !(idx.deer && /water_deer/.test(idx.deer)), '[T1237] 목록 — 고라니는 제 칸 water_deer(사슴 칸이 고라니 시트를 가리키는 별칭 없음 — ★[T1424] 사슴 칸은 제 `deer/` 시트 · test-t1424-deer 가 잰다)', JSON.stringify(Object.keys(idx)));
   const m = JSON.parse(fs.readFileSync(path.join(A, idx.water_deer), 'utf8'));
   const SIX = ['idle', 'walk', 'run', 'eat', 'die', 'lie'];
   ok(!m.species && m.source && m.source.anims && SIX.every((k) => m.source.anims[k] && /^[0-9a-f]{32}$/.test(m.source.anims[k].md5)),
@@ -163,6 +163,16 @@ try {
     const kb = (n) => Math.round(n / 1024);
     ok(tw.length === 6 && tw.every((r) => r[1]), '★[T1237] 시트 여섯 다 같은 화소 webp 쌍둥이(잠금 자 화소 해시 같음)', `png ${kb(tw.reduce((a, r) => a + r[2], 0))} KB → webp ${kb(tw.reduce((a, r) => a + r[3], 0))} KB`);
   } catch (e) { ok(false, 'webp 쌍둥이', e.message); }
+}
+
+// ★[T1424 · ★재민 11-21 VARCO 사슴] 사슴(`deer`) = 세션이 VARCO 3D 를 몰아 만든 첫 몸 — 제 폴더 `deer/` · 같은 굽기 길(`--anim` 넷 + 먹기 · 쓰러짐 · 누움) · 크기는 고증 어깨 0.90 m(앞 축 1.276 m).
+//   그림판 규격 · 끔 · 켬 · 미끼는 `test-t1424-deer` 가 잰다 — 여기엔 "같은 받는 길을 지난 산물" 한 줄만(원천 동작 지문 · 크기 줄 · 출처 글).
+{
+  const dm = JSON.parse(fs.readFileSync(path.join(A, idx.deer), 'utf8'));
+  const SIXD = ['idle', 'walk', 'run', 'eat', 'die', 'lie'];
+  ok(idx.deer === 'deer/deer_meta.json' && dm.species === 'deer' && dm.source && dm.source.anims && SIXD.every((k) => dm.source.anims[k] && /^[0-9a-f]{32}$/.test(dm.source.anims[k].md5))
+    && dm.lengthM === 1.276 && /T1424/.test(dm.source.sizeSrc) && dm.source.bones === 39 && SIXD.every((k) => dm.clips[k]) && dm.clips.run.strideM > dm.clips.walk.strideM,
+    '[T1424] 사슴 메타 — 제 칸 deer · 클립 여섯의 원천 동작 파일 지문(md5) · 앞 축 1.276 m(어깨 0.90 — 출처 글 T1424) · 뼈 39 · 뛰기 보폭 > 걷기', Object.keys((dm.source && dm.source.anims) || {}).join(' '));
 }
 
 console.log('\n⑤ 클라(정본 함수를 잘라 vm 에서)');
@@ -248,7 +258,8 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 
   // ═══ [T1210] 사슴 · 늑대 옛 도형 갈래 — ★[T1237] 고라니가 제 칸(water_deer)으로 가서 사슴 칸엔 시트가 없다 ═══
   const DM = JSON.parse(fs.readFileSync(path.join(A, idx.water_deer), 'utf8'));
-  const WFILES = { '/assets/animals/index.json': idx, ['/assets/animals/' + idx.water_deer]: DM };
+  const idxNoDeer = Object.assign({}, idx); delete idxNoDeer.deer;   // ★[T1424] 사슴 칸 시트가 목록에 든 뒤에도 이 줄들은 "사슴 칸에 시트가 없을 때의 옛 도형 갈래"를 잰다 — 사슴 시트 쪽은 test-t1424-deer
+  const WFILES = { '/assets/animals/index.json': idxNoDeer, ['/assets/animals/' + idx.water_deer]: DM };
   const MOBS4 = [
     { mid: 1, type: 'deer', _fvx: 1, _fvy: 0, hp: 30, maxHp: 30 },
     { mid: 2, type: 'deer', _fvx: -1, _fvy: 1, hp: 12, maxHp: 30, vx: -40, vy: 40 },
@@ -371,7 +382,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
   {
     const RL = rd('public/client/34-m-renderloop.js');
     ok(/if \(!\(modelSpriteOn\(item\.co\.mobType\) && drawModelCorpse\(s\.x, s\.y, item\.co\)\)\) \{[^\n]*\n\s+ctx\.font = '24px sans-serif';\n\s+ctx\.textAlign = 'center';\n\s+ctx\.textBaseline = 'middle';\n\s+ctx\.fillText\('×', s\.x, s\.y\);\n\s+\}/.test(RL)
-      && /function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\)\); \}/.test(S40),
+      && /function modelSpriteOn\(type\) \{ return !!\(uiCfg\.modelSprites \|\| \(uiCfg\.waterDeer && type === 'water_deer'\) \|\| \(uiCfg\.deerSheet && type === 'deer'\)(?: \|\| \(uiCfg\.\w+Sheet && type === '\w+'\))*\); \}/.test(S40),
       "[T1210 · T1237] 주검 자리 — 손잡이 둘(T1194 미리보기 · 고라니 `waterDeer` — `modelSpriteOn` 한 곳)이 꺼지면(또는 시트가 없으면) '×' 그 줄 그대로 · 켜고 쓰러짐이 있으면 그림");
   }
 

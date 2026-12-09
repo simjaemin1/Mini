@@ -1,0 +1,2708 @@
+{
+ "out": [
+  {
+   "v": "광산1",
+   "d": 304,
+   "feDays": 25.75,
+   "toolsEve": 24.4,
+   "toolsMorn": 0,
+   "perUserBefore": 1.44,
+   "perUserAfter": 0,
+   "sold": 24.24,
+   "got": [
+    [
+     "임업3",
+     "fur",
+     42.55,
+     1577.39
+    ]
+   ],
+   "ptool": 2.329,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산1",
+   "d": 366,
+   "feDays": 9.47,
+   "toolsEve": 10.22,
+   "toolsMorn": 3.93,
+   "perUserBefore": 0.57,
+   "perUserAfter": 0.22,
+   "sold": 6.13,
+   "got": [
+    [
+     "임업3",
+     "leather",
+     43.97,
+     531.91
+    ]
+   ],
+   "ptool": 4.46,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산7",
+   "d": 86,
+   "feDays": 31.51,
+   "toolsEve": 16.05,
+   "toolsMorn": 0,
+   "perUserBefore": 0.73,
+   "perUserAfter": 0,
+   "sold": 15.93,
+   "got": [
+    [
+     "임업2",
+     "leather",
+     100,
+     412.2
+    ]
+   ],
+   "ptool": 3.741,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산7",
+   "d": 118,
+   "feDays": 40.69,
+   "toolsEve": 11.41,
+   "toolsMorn": 0,
+   "perUserBefore": 0.57,
+   "perUserAfter": 0,
+   "sold": 11.29,
+   "got": [
+    [
+     "임업2",
+     "wheat",
+     69.53,
+     1000
+    ]
+   ],
+   "ptool": 4.445,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산7",
+   "d": 216,
+   "feDays": 29.1,
+   "toolsEve": 15.44,
+   "toolsMorn": 0,
+   "perUserBefore": 0.97,
+   "perUserAfter": 0,
+   "sold": 15.32,
+   "got": [
+    [
+     "농촌5",
+     "hemp",
+     100,
+     214.36
+    ]
+   ],
+   "ptool": 3.076,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산7",
+   "d": 376,
+   "feDays": 21.32,
+   "toolsEve": 34.13,
+   "toolsMorn": 0.48,
+   "perUserBefore": 1.22,
+   "perUserAfter": 0.02,
+   "sold": 33.46,
+   "got": [
+    [
+     "농촌3",
+     "hemp",
+     52.3,
+     7.52
+    ]
+   ],
+   "ptool": 2.612,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌3",
+   "d": 304,
+   "feDays": 31.66,
+   "toolsEve": 85.16,
+   "toolsMorn": 31.44,
+   "perUserBefore": 1.98,
+   "perUserAfter": 0.73,
+   "sold": 53.32,
+   "got": [
+    [
+     "어촌6",
+     "stone",
+     56.7,
+     4.26
+    ]
+   ],
+   "ptool": 1.859,
+   "pStone": 4.26,
+   "stoneCost": 2.13,
+   "cheap": true,
+   "stone10": {
+    "got": 56.7,
+    "masonDays": 20,
+    "toTools": 4,
+    "shipped": 0,
+    "rest": 52.7,
+    "outLines": []
+   }
+  },
+  {
+   "v": "어촌11",
+   "d": 213,
+   "feDays": 25.27,
+   "toolsEve": 55,
+   "toolsMorn": 12.36,
+   "perUserBefore": 2.29,
+   "perUserAfter": 0.52,
+   "sold": 42.41,
+   "got": [
+    [
+     "임업3",
+     "meat",
+     100,
+     0.46
+    ]
+   ],
+   "ptool": 1.679,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌1",
+   "d": 303,
+   "feDays": 23.51,
+   "toolsEve": 52.99,
+   "toolsMorn": 0,
+   "perUserBefore": 0.84,
+   "perUserAfter": 0,
+   "sold": 52.56,
+   "got": [
+    [
+     "어촌11",
+     "rice",
+     49.02,
+     1200
+    ]
+   ],
+   "ptool": 3.386,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌1",
+   "d": 376,
+   "feDays": 13.36,
+   "toolsEve": 48.45,
+   "toolsMorn": 21.93,
+   "perUserBefore": 0.68,
+   "perUserAfter": 0.31,
+   "sold": 26.09,
+   "got": [
+    [
+     "임업3",
+     "rice",
+     100,
+     1200
+    ]
+   ],
+   "ptool": 3.92,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산5",
+   "d": 339,
+   "feDays": 5.42,
+   "toolsEve": 51.91,
+   "toolsMorn": 3.54,
+   "perUserBefore": 0.67,
+   "perUserAfter": 0.05,
+   "sold": 47.72,
+   "got": [
+    [
+     "농촌2",
+     "hemp",
+     49.91,
+     3.98
+    ]
+   ],
+   "ptool": 3.989,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산5",
+   "d": 380,
+   "feDays": 0,
+   "toolsEve": 35.12,
+   "toolsMorn": 0,
+   "perUserBefore": 0.49,
+   "perUserAfter": 0,
+   "sold": 34.72,
+   "got": [
+    [
+     "광산7",
+     "rice",
+     71.95,
+     1200
+    ]
+   ],
+   "ptool": 4.911,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 204,
+   "feDays": 5.49,
+   "toolsEve": 29.33,
+   "toolsMorn": 0,
+   "perUserBefore": 0.7,
+   "perUserAfter": 0,
+   "sold": 28.96,
+   "got": [
+    [
+     "농촌1",
+     "fur",
+     20.92,
+     8.5
+    ]
+   ],
+   "ptool": 3.857,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 206,
+   "feDays": 20.09,
+   "toolsEve": 2.76,
+   "toolsMorn": 0,
+   "perUserBefore": 0.07,
+   "perUserAfter": 0,
+   "sold": 2.41,
+   "got": [
+    [
+     "농촌2",
+     "rice",
+     54.97,
+     1200
+    ]
+   ],
+   "ptool": 20.16,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 226,
+   "feDays": 22.48,
+   "toolsEve": 18.71,
+   "toolsMorn": 0,
+   "perUserBefore": 0.35,
+   "perUserAfter": 0,
+   "sold": 18.28,
+   "got": [
+    [
+     "어촌11",
+     "wheat",
+     36.95,
+     1.99
+    ]
+   ],
+   "ptool": 6.219,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 256,
+   "feDays": 16.29,
+   "toolsEve": 30.41,
+   "toolsMorn": 0,
+   "perUserBefore": 0.51,
+   "perUserAfter": 0,
+   "sold": 29.93,
+   "got": [
+    [
+     "농촌1",
+     "fur",
+     45.24,
+     1577.39
+    ]
+   ],
+   "ptool": 4.827,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 282,
+   "feDays": 22.47,
+   "toolsEve": 29.58,
+   "toolsMorn": 0,
+   "perUserBefore": 0.49,
+   "perUserAfter": 0,
+   "sold": 29.11,
+   "got": [
+    [
+     "농촌5",
+     "wheat",
+     41.96,
+     1000
+    ]
+   ],
+   "ptool": 4.921,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 292,
+   "feDays": 17.57,
+   "toolsEve": 9.98,
+   "toolsMorn": 0,
+   "perUserBefore": 0.17,
+   "perUserAfter": 0,
+   "sold": 9.51,
+   "got": [
+    [
+     "임업3",
+     "leather",
+     63.27,
+     792.45
+    ]
+   ],
+   "ptool": 10.407,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌22",
+   "d": 324,
+   "feDays": 7.96,
+   "toolsEve": 33.38,
+   "toolsMorn": 0,
+   "perUserBefore": 0.51,
+   "perUserAfter": 0,
+   "sold": 32.9,
+   "got": [
+    [
+     "임업3",
+     "leather",
+     43.86,
+     792.45
+    ]
+   ],
+   "ptool": 4.783,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌10",
+   "d": 399,
+   "feDays": 21.02,
+   "toolsEve": 69.86,
+   "toolsMorn": 0,
+   "perUserBefore": 1.25,
+   "perUserAfter": 0,
+   "sold": 69.41,
+   "got": [
+    [
+     "어촌9",
+     "fur",
+     15.25,
+     1577.39
+    ]
+   ],
+   "ptool": 2.57,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌9",
+   "d": 147,
+   "feDays": 42.31,
+   "toolsEve": 14.96,
+   "toolsMorn": 0,
+   "perUserBefore": 0.83,
+   "perUserAfter": 0,
+   "sold": 14.84,
+   "got": [
+    [
+     "농촌13",
+     "hemp",
+     61.87,
+     10.9
+    ]
+   ],
+   "ptool": 3.415,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌9",
+   "d": 397,
+   "feDays": 16.94,
+   "toolsEve": 42.65,
+   "toolsMorn": 0,
+   "perUserBefore": 1.78,
+   "perUserAfter": 0,
+   "sold": 42.45,
+   "got": [
+    [
+     "임업5",
+     "fur",
+     23.73,
+     20.13
+    ]
+   ],
+   "ptool": 2.006,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌12",
+   "d": 277,
+   "feDays": 33.34,
+   "toolsEve": 13.72,
+   "toolsMorn": 0,
+   "perUserBefore": 0.72,
+   "perUserAfter": 0,
+   "sold": 13.57,
+   "got": [
+    [
+     "농촌18",
+     "meat",
+     60.26,
+     339.17
+    ]
+   ],
+   "ptool": 3.768,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌12",
+   "d": 309,
+   "feDays": 26.16,
+   "toolsEve": 9.49,
+   "toolsMorn": 0,
+   "perUserBefore": 0.53,
+   "perUserAfter": 0,
+   "sold": 9.34,
+   "got": [
+    [
+     "어촌13",
+     "stone",
+     100,
+     5.16
+    ]
+   ],
+   "ptool": 4.695,
+   "pStone": 5.16,
+   "stoneCost": 2.58,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 19,
+    "toTools": 3.8,
+    "shipped": 92,
+    "rest": 4.2,
+    "outLines": [
+     "310 own → 어촌3 92"
+    ]
+   }
+  },
+  {
+   "v": "어촌4",
+   "d": 262,
+   "feDays": 32.36,
+   "toolsEve": 59.63,
+   "toolsMorn": 0,
+   "perUserBefore": 2.13,
+   "perUserAfter": 0,
+   "sold": 59.24,
+   "got": [
+    [
+     "농촌7",
+     "honey",
+     28.76,
+     792.45
+    ]
+   ],
+   "ptool": 1.767,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌2",
+   "d": 168,
+   "feDays": 44.21,
+   "toolsEve": 63.73,
+   "toolsMorn": 27.46,
+   "perUserBefore": 2.45,
+   "perUserAfter": 1.06,
+   "sold": 35.97,
+   "got": [
+    [
+     "임업2",
+     "wood",
+     100,
+     3.34
+    ]
+   ],
+   "ptool": 1.602,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌2",
+   "d": 180,
+   "feDays": 35.3,
+   "toolsEve": 38.89,
+   "toolsMorn": 17.52,
+   "perUserBefore": 1.5,
+   "perUserAfter": 0.67,
+   "sold": 20.99,
+   "got": [
+    [
+     "농촌11",
+     "wood",
+     100,
+     897.01
+    ]
+   ],
+   "ptool": 2.263,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌2",
+   "d": 352,
+   "feDays": 18.95,
+   "toolsEve": 159.9,
+   "toolsMorn": 0,
+   "perUserBefore": 1.48,
+   "perUserAfter": 0,
+   "sold": 159.05,
+   "got": [
+    [
+     "임업1",
+     "wood",
+     100,
+     1053.7
+    ]
+   ],
+   "ptool": 2.279,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌3",
+   "d": 142,
+   "feDays": 30.24,
+   "toolsEve": 40.5,
+   "toolsMorn": 0,
+   "perUserBefore": 1.01,
+   "perUserAfter": 0,
+   "sold": 40.09,
+   "got": [
+    [
+     "임업1",
+     "wood",
+     47.35,
+     964.01
+    ]
+   ],
+   "ptool": 2.974,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌3",
+   "d": 162,
+   "feDays": 20.49,
+   "toolsEve": 31.23,
+   "toolsMorn": 1.75,
+   "perUserBefore": 0.61,
+   "perUserAfter": 0.03,
+   "sold": 29.02,
+   "got": [
+    [
+     "농촌16",
+     "wheat",
+     17.16,
+     16.85
+    ],
+    [
+     "농촌17",
+     "wheat",
+     25.21,
+     16.85
+    ]
+   ],
+   "ptool": 4.229,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌3",
+   "d": 188,
+   "feDays": 28.94,
+   "toolsEve": 33.69,
+   "toolsMorn": 0,
+   "perUserBefore": 0.5,
+   "perUserAfter": 0,
+   "sold": 33.13,
+   "got": [
+    [
+     "임업1",
+     "fur",
+     88.56,
+     1577.39
+    ]
+   ],
+   "ptool": 4.854,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌3",
+   "d": 189,
+   "feDays": 28.37,
+   "toolsEve": 2.54,
+   "toolsMorn": 0,
+   "perUserBefore": 0.04,
+   "perUserAfter": 0,
+   "sold": 1.98,
+   "got": [
+    [
+     "농촌2",
+     "rice",
+     69.51,
+     7.06
+    ]
+   ],
+   "ptool": 30.539,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌3",
+   "d": 228,
+   "feDays": 28.17,
+   "toolsEve": 46.41,
+   "toolsMorn": 4.73,
+   "perUserBefore": 0.5,
+   "perUserAfter": 0.05,
+   "sold": 40.94,
+   "got": [
+    [
+     "어촌11",
+     "hide",
+     56.56,
+     50.24
+    ]
+   ],
+   "ptool": 4.843,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌3",
+   "d": 326,
+   "feDays": 0,
+   "toolsEve": 63.67,
+   "toolsMorn": 9.12,
+   "perUserBefore": 0.52,
+   "perUserAfter": 0.07,
+   "sold": 53.76,
+   "got": [
+    [
+     "농촌16",
+     "stone",
+     100,
+     11.47
+    ]
+   ],
+   "ptool": 4.73,
+   "pStone": 11.47,
+   "stoneCost": 5.74,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 103,
+    "toTools": 20.6,
+    "shipped": 79.4,
+    "rest": 0,
+    "outLines": [
+     "328 own → 농촌17 100",
+     "329 own → 농촌17 100",
+     "330 bought → 농촌2 421",
+     "334 own → 농촌18 100",
+     "335 own → 농촌18 100"
+    ]
+   }
+  },
+  {
+   "v": "어촌3",
+   "d": 327,
+   "feDays": 0,
+   "toolsEve": 11.95,
+   "toolsMorn": 5.4,
+   "perUserBefore": 0.1,
+   "perUserAfter": 0.04,
+   "sold": 5.79,
+   "got": [
+    [
+     "농촌16",
+     "stone",
+     100,
+     2.58
+    ],
+    [
+     "농촌22",
+     "stone",
+     100,
+     2.58
+    ]
+   ],
+   "ptool": 15.171,
+   "pStone": 2.58,
+   "stoneCost": 1.29,
+   "cheap": false,
+   "stone10": {
+    "got": 200,
+    "masonDays": 105,
+    "toTools": 21,
+    "shipped": 179,
+    "rest": 0,
+    "outLines": [
+     "328 own → 농촌17 100",
+     "329 own → 농촌17 100",
+     "330 bought → 농촌2 421",
+     "334 own → 농촌18 100",
+     "335 own → 농촌18 100",
+     "337 own → 농촌8 100"
+    ]
+   }
+  },
+  {
+   "v": "어촌3",
+   "d": 337,
+   "feDays": 0,
+   "toolsEve": 24.52,
+   "toolsMorn": 6,
+   "perUserBefore": 0.2,
+   "perUserAfter": 0.05,
+   "sold": 17.75,
+   "got": [
+    [
+     "농촌8",
+     "hemp",
+     25.31,
+     30.94
+    ]
+   ],
+   "ptool": 9.172,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌17",
+   "d": 272,
+   "feDays": 18.52,
+   "toolsEve": 42.08,
+   "toolsMorn": 0,
+   "perUserBefore": 0.66,
+   "perUserAfter": 0,
+   "sold": 41.53,
+   "got": [
+    [
+     "임업3",
+     "wood",
+     72.59,
+     1053.7
+    ]
+   ],
+   "ptool": 4.023,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌17",
+   "d": 342,
+   "feDays": 0,
+   "toolsEve": 55.65,
+   "toolsMorn": 0,
+   "perUserBefore": 0.56,
+   "perUserAfter": 0,
+   "sold": 55.09,
+   "got": [
+    [
+     "어촌8",
+     "stone",
+     100,
+     2.17
+    ],
+    [
+     "농촌19",
+     "stone",
+     100,
+     2.17
+    ],
+    [
+     "농촌22",
+     "hemp",
+     60.36,
+     15.75
+    ]
+   ],
+   "ptool": 4.49,
+   "pStone": 2.17,
+   "stoneCost": 1.09,
+   "cheap": false,
+   "stone10": {
+    "got": 200,
+    "masonDays": 79,
+    "toTools": 15.8,
+    "shipped": 184.2,
+    "rest": 0,
+    "outLines": [
+     "342 own → 농촌22 100",
+     "342 own → 농촌9 100",
+     "346 own → 농촌16 100",
+     "348 own → 어촌3 100",
+     "350 own → 어촌5 100",
+     "350 own → 어촌8 57"
+    ]
+   }
+  },
+  {
+   "v": "농촌17",
+   "d": 343,
+   "feDays": 0,
+   "toolsEve": 3.03,
+   "toolsMorn": 1.39,
+   "perUserBefore": 0.03,
+   "perUserAfter": 0.01,
+   "sold": 1.11,
+   "got": [
+    [
+     "농촌22",
+     "hemp",
+     79.1,
+     0.57
+    ]
+   ],
+   "ptool": 34.426,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌18",
+   "d": 152,
+   "feDays": 42.56,
+   "toolsEve": 9.62,
+   "toolsMorn": 2.9,
+   "perUserBefore": 0.53,
+   "perUserAfter": 0.16,
+   "sold": 6.6,
+   "got": [
+    [
+     "어촌5",
+     "stone",
+     100,
+     0.33
+    ],
+    [
+     "농촌17",
+     "herb",
+     25.35,
+     0.73
+    ]
+   ],
+   "ptool": 4.651,
+   "pStone": 0.33,
+   "stoneCost": 0.17,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 20,
+    "toTools": 4,
+    "shipped": 96,
+    "rest": 0,
+    "outLines": [
+     "152 own → 농촌1 100",
+     "152 bought → 농촌22 45",
+     "154 own → 농촌9 100",
+     "154 bought → 어촌13 64",
+     "154 bought → 농촌10 15",
+     "154 bought → 농촌11 6",
+     "154 bought → 농촌16 2",
+     "154 bought → 농촌17 36",
+     "154 bought → 농촌19 3",
+     "154 bought → 농촌21 2",
+     "155 bought → 어촌3 53",
+     "160 own → 농촌20 17"
+    ]
+   }
+  },
+  {
+   "v": "농촌19",
+   "d": 202,
+   "feDays": 28.71,
+   "toolsEve": 67.09,
+   "toolsMorn": 22.75,
+   "perUserBefore": 1.86,
+   "perUserAfter": 0.63,
+   "sold": 43.95,
+   "got": [
+    [
+     "임업2",
+     "wood",
+     100,
+     885.79
+    ]
+   ],
+   "ptool": 1.94,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌19",
+   "d": 209,
+   "feDays": 26.98,
+   "toolsEve": 89.81,
+   "toolsMorn": 0,
+   "perUserBefore": 2.14,
+   "perUserAfter": 0,
+   "sold": 89.38,
+   "got": [
+    [
+     "농촌2",
+     "stone",
+     100,
+     419.49
+    ]
+   ],
+   "ptool": 1.762,
+   "pStone": 419.49,
+   "stoneCost": 209.75,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 40,
+    "toTools": 8,
+    "shipped": 92,
+    "rest": 0,
+    "outLines": [
+     "211 own → 농촌11 100",
+     "213 own → 농촌18 100",
+     "214 bought → 농촌21 46",
+     "219 own → 농촌11 100"
+    ]
+   }
+  },
+  {
+   "v": "농촌19",
+   "d": 268,
+   "feDays": 17.36,
+   "toolsEve": 35.44,
+   "toolsMorn": 12.04,
+   "perUserBefore": 0.52,
+   "perUserAfter": 0.18,
+   "sold": 26.06,
+   "got": [
+    [
+     "어촌13",
+     "wood",
+     100,
+     1053.7
+    ]
+   ],
+   "ptool": 4.734,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌19",
+   "d": 280,
+   "feDays": 16.77,
+   "toolsEve": 34.47,
+   "toolsMorn": 5.16,
+   "perUserBefore": 0.5,
+   "perUserAfter": 0.07,
+   "sold": 28.77,
+   "got": [
+    [
+     "농촌1",
+     "wheat",
+     100,
+     23.62
+    ],
+    [
+     "농촌21",
+     "stone",
+     100,
+     9.46
+    ]
+   ],
+   "ptool": 4.877,
+   "pStone": 9.46,
+   "stoneCost": 4.73,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 50,
+    "toTools": 10,
+    "shipped": 90,
+    "rest": 0,
+    "outLines": [
+     "283 own → 농촌10 100",
+     "285 own → 어촌11 100",
+     "285 own → 농촌9 100",
+     "286 bought → 어촌15 160",
+     "290 own → 농촌20 100",
+     "290 own → 어촌13 100",
+     "290 bought → 농촌18 70"
+    ]
+   }
+  },
+  {
+   "v": "농촌19",
+   "d": 281,
+   "feDays": 15.41,
+   "toolsEve": 7.18,
+   "toolsMorn": 3.24,
+   "perUserBefore": 0.1,
+   "perUserAfter": 0.05,
+   "sold": 3.41,
+   "got": [
+    [
+     "농촌12",
+     "stone",
+     100,
+     1.23
+    ]
+   ],
+   "ptool": 14.774,
+   "pStone": 1.23,
+   "stoneCost": 0.62,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 50,
+    "toTools": 10,
+    "shipped": 90,
+    "rest": 0,
+    "outLines": [
+     "283 own → 농촌10 100",
+     "285 own → 어촌11 100",
+     "285 own → 농촌9 100",
+     "286 bought → 어촌15 160",
+     "290 own → 농촌20 100",
+     "290 own → 어촌13 100",
+     "290 bought → 농촌18 70"
+    ]
+   }
+  },
+  {
+   "v": "농촌19",
+   "d": 301,
+   "feDays": 19.43,
+   "toolsEve": 35.59,
+   "toolsMorn": 10.6,
+   "perUserBefore": 0.49,
+   "perUserAfter": 0.15,
+   "sold": 24.45,
+   "got": [
+    [
+     "어촌13",
+     "herb",
+     100,
+     2.64
+    ]
+   ],
+   "ptool": 4.913,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌20",
+   "d": 52,
+   "feDays": 13.21,
+   "toolsEve": 34.26,
+   "toolsMorn": 0.23,
+   "perUserBefore": 1.49,
+   "perUserAfter": 0.01,
+   "sold": 33.9,
+   "got": [
+    [
+     "임업2",
+     "stone",
+     38.15,
+     262.75
+    ]
+   ],
+   "ptool": 2.27,
+   "pStone": 262.75,
+   "stoneCost": 131.38,
+   "cheap": true,
+   "stone10": {
+    "got": 38.15,
+    "masonDays": 12,
+    "toTools": 2.4,
+    "shipped": 35.75,
+    "rest": 0,
+    "outLines": [
+     "54 own → 어촌12 10",
+     "53 bought → 농촌2 10",
+     "54 bought → 농촌2 5",
+     "56 own → 농촌19 91",
+     "56 bought → 광산6 6",
+     "56 bought → 농촌12 2",
+     "58 bought → 농촌12 0"
+    ]
+   }
+  },
+  {
+   "v": "농촌20",
+   "d": 103,
+   "feDays": 11.39,
+   "toolsEve": 23.09,
+   "toolsMorn": 2.54,
+   "perUserBefore": 1.1,
+   "perUserAfter": 0.12,
+   "sold": 20.42,
+   "got": [
+    [
+     "농촌18",
+     "wheat",
+     100,
+     9.64
+    ]
+   ],
+   "ptool": 2.807,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌20",
+   "d": 278,
+   "feDays": 19.26,
+   "toolsEve": 14.97,
+   "toolsMorn": 0,
+   "perUserBefore": 0.68,
+   "perUserAfter": 0,
+   "sold": 14.81,
+   "got": [
+    [
+     "농촌21",
+     "wheat",
+     59.35,
+     98.7
+    ]
+   ],
+   "ptool": 3.928,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌20",
+   "d": 379,
+   "feDays": 1.42,
+   "toolsEve": 18.8,
+   "toolsMorn": 3.6,
+   "perUserBefore": 0.7,
+   "perUserAfter": 0.13,
+   "sold": 15.05,
+   "got": [
+    [
+     "농촌21",
+     "herb",
+     100,
+     2.32
+    ]
+   ],
+   "ptool": 3.865,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌14",
+   "d": 289,
+   "feDays": 45.42,
+   "toolsEve": 40.91,
+   "toolsMorn": 0,
+   "perUserBefore": 2.92,
+   "perUserAfter": 0,
+   "sold": 40.78,
+   "got": [
+    [
+     "농촌8",
+     "hemp",
+     39.68,
+     25.41
+    ]
+   ],
+   "ptool": 1.416,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌14",
+   "d": 306,
+   "feDays": 30.57,
+   "toolsEve": 13.85,
+   "toolsMorn": 0,
+   "perUserBefore": 0.99,
+   "perUserAfter": 0,
+   "sold": 13.73,
+   "got": [
+    [
+     "어촌4",
+     "barley",
+     79,
+     504.77
+    ]
+   ],
+   "ptool": 3.023,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌21",
+   "d": 192,
+   "feDays": 41.99,
+   "toolsEve": 58.3,
+   "toolsMorn": 0,
+   "perUserBefore": 2.33,
+   "perUserAfter": 0,
+   "sold": 58.07,
+   "got": [
+    [
+     "농촌12",
+     "wood",
+     96.71,
+     540.39
+    ]
+   ],
+   "ptool": 1.658,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌21",
+   "d": 274,
+   "feDays": 24.83,
+   "toolsEve": 61.53,
+   "toolsMorn": 19.64,
+   "perUserBefore": 0.79,
+   "perUserAfter": 0.25,
+   "sold": 41.35,
+   "got": [
+    [
+     "임업1",
+     "wood",
+     100,
+     3.43
+    ]
+   ],
+   "ptool": 3.542,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌13",
+   "d": 254,
+   "feDays": 22.8,
+   "toolsEve": 44.6,
+   "toolsMorn": 0,
+   "perUserBefore": 0.99,
+   "perUserAfter": 0,
+   "sold": 44.12,
+   "got": [
+    [
+     "농촌2",
+     "wood",
+     100,
+     1053.7
+    ]
+   ],
+   "ptool": 3.019,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌13",
+   "d": 387,
+   "feDays": 8.32,
+   "toolsEve": 189.41,
+   "toolsMorn": 0,
+   "perUserBefore": 1.58,
+   "perUserAfter": 0,
+   "sold": 188.67,
+   "got": [
+    [
+     "어촌12",
+     "clothes",
+     53.03,
+     1367.51
+    ]
+   ],
+   "ptool": 2.18,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌15",
+   "d": 341,
+   "feDays": 8.06,
+   "toolsEve": 45.65,
+   "toolsMorn": 0,
+   "perUserBefore": 1.01,
+   "perUserAfter": 0,
+   "sold": 45.28,
+   "got": [
+    [
+     "농촌7",
+     "wheat",
+     32.28,
+     104.31
+    ]
+   ],
+   "ptool": 2.97,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌15",
+   "d": 357,
+   "feDays": 2.45,
+   "toolsEve": 31.98,
+   "toolsMorn": 15.68,
+   "perUserBefore": 0.5,
+   "perUserAfter": 0.24,
+   "sold": 15.93,
+   "got": [
+    [
+     "어촌7",
+     "hemp",
+     100,
+     0.49
+    ]
+   ],
+   "ptool": 4.876,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌15",
+   "d": 373,
+   "feDays": 5.49,
+   "toolsEve": 33.13,
+   "toolsMorn": 0,
+   "perUserBefore": 0.53,
+   "perUserAfter": 0,
+   "sold": 32.76,
+   "got": [
+    [
+     "어촌7",
+     "rice",
+     26.93,
+     1200
+    ]
+   ],
+   "ptool": 4.704,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌15",
+   "d": 384,
+   "feDays": 12.6,
+   "toolsEve": 32.43,
+   "toolsMorn": 0,
+   "perUserBefore": 0.48,
+   "perUserAfter": 0,
+   "sold": 32.03,
+   "got": [
+    [
+     "농촌4",
+     "clothes",
+     24.95,
+     944.25
+    ]
+   ],
+   "ptool": 4.986,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "임업4",
+   "d": 393,
+   "feDays": 5.82,
+   "toolsEve": 61.7,
+   "toolsMorn": 0,
+   "perUserBefore": 0.57,
+   "perUserAfter": 0,
+   "sold": 61.09,
+   "got": [
+    [
+     "농촌15",
+     "rice",
+     87.47,
+     517.99
+    ]
+   ],
+   "ptool": 4.439,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "임업4",
+   "d": 399,
+   "feDays": 7.71,
+   "toolsEve": 19.27,
+   "toolsMorn": 0,
+   "perUserBefore": 0.18,
+   "perUserAfter": 0,
+   "sold": 18.67,
+   "got": [
+    [
+     "농촌7",
+     "food",
+     100,
+     1000
+    ]
+   ],
+   "ptool": 9.961,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "광산6",
+   "d": 369,
+   "feDays": 0,
+   "toolsEve": 65.14,
+   "toolsMorn": 14,
+   "perUserBefore": 0.7,
+   "perUserAfter": 0.15,
+   "sold": 50.6,
+   "got": [
+    [
+     "농촌11",
+     "stone",
+     51.04,
+     17.28
+    ]
+   ],
+   "ptool": 3.849,
+   "pStone": 17.28,
+   "stoneCost": 8.64,
+   "cheap": true,
+   "stone10": {
+    "got": 51.04,
+    "masonDays": 78,
+    "toTools": 15.6,
+    "shipped": 35.44,
+    "rest": 0,
+    "outLines": [
+     "371 own → 농촌19 100",
+     "371 own → 어촌13 62"
+    ]
+   }
+  },
+  {
+   "v": "광산6",
+   "d": 379,
+   "feDays": 0,
+   "toolsEve": 25.93,
+   "toolsMorn": 8.9,
+   "perUserBefore": 0.28,
+   "perUserAfter": 0.1,
+   "sold": 16.51,
+   "got": [
+    [
+     "어촌15",
+     "stone",
+     100,
+     419.49
+    ]
+   ],
+   "ptool": 7.335,
+   "pStone": 419.49,
+   "stoneCost": 209.75,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 44,
+    "toTools": 8.8,
+    "shipped": 91.2,
+    "rest": 0,
+    "outLines": [
+     "380 own → 농촌21 100",
+     "381 own → 농촌21 97"
+    ]
+   }
+  },
+  {
+   "v": "광산6",
+   "d": 391,
+   "feDays": 0,
+   "toolsEve": 34.04,
+   "toolsMorn": 11.77,
+   "perUserBefore": 0.48,
+   "perUserAfter": 0.17,
+   "sold": 21.86,
+   "got": [
+    [
+     "어촌5",
+     "herb",
+     100,
+     3.09
+    ]
+   ],
+   "ptool": 5.019,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌5",
+   "d": 147,
+   "feDays": 73.62,
+   "toolsEve": 44.62,
+   "toolsMorn": 10.29,
+   "perUserBefore": 2.79,
+   "perUserAfter": 0.64,
+   "sold": 34.16,
+   "got": [
+    [
+     "임업2",
+     "stone",
+     100,
+     1.59
+    ]
+   ],
+   "ptool": 1.463,
+   "pStone": 1.59,
+   "stoneCost": 0.8,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 20,
+    "toTools": 4,
+    "shipped": 96,
+    "rest": 0,
+    "outLines": [
+     "149 own → 농촌18 100",
+     "151 own → 농촌18 100",
+     "153 own → 농촌1 100",
+     "157 own → 어촌8 16"
+    ]
+   }
+  },
+  {
+   "v": "어촌5",
+   "d": 390,
+   "feDays": 13.24,
+   "toolsEve": 41.18,
+   "toolsMorn": 11.41,
+   "perUserBefore": 0.58,
+   "perUserAfter": 0.16,
+   "sold": 29.37,
+   "got": [
+    [
+     "농촌1",
+     "stone",
+     100,
+     3.94
+    ]
+   ],
+   "ptool": 4.393,
+   "pStone": 3.94,
+   "stoneCost": 1.97,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 40,
+    "toTools": 8,
+    "shipped": 92,
+    "rest": 0,
+    "outLines": [
+     "391 own → 농촌8 100",
+     "393 own → 광산6 100",
+     "393 bought → 어촌12 72"
+    ]
+   }
+  },
+  {
+   "v": "농촌8",
+   "d": 298,
+   "feDays": 11.56,
+   "toolsEve": 83.26,
+   "toolsMorn": 5.15,
+   "perUserBefore": 1.13,
+   "perUserAfter": 0.07,
+   "sold": 77.59,
+   "got": [
+    [
+     "농촌1",
+     "rice",
+     62.63,
+     26.8
+    ]
+   ],
+   "ptool": 2.762,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌8",
+   "d": 312,
+   "feDays": 10.19,
+   "toolsEve": 28.29,
+   "toolsMorn": 0,
+   "perUserBefore": 0.36,
+   "perUserAfter": 0,
+   "sold": 27.79,
+   "got": [
+    [
+     "농촌4",
+     "stone",
+     100,
+     2.23
+    ],
+    [
+     "농촌15",
+     "stone",
+     100,
+     2.23
+    ]
+   ],
+   "ptool": 6.102,
+   "pStone": 2.23,
+   "stoneCost": 1.12,
+   "cheap": false,
+   "stone10": {
+    "got": 200,
+    "masonDays": 67,
+    "toTools": 13.4,
+    "shipped": 186.6,
+    "rest": 0,
+    "outLines": [
+     "312 own → 농촌16 100",
+     "312 own → 농촌9 100",
+     "312 bought → 어촌10 188",
+     "312 bought → 어촌16 240",
+     "314 own → 농촌17 100",
+     "321 own → 농촌7 100"
+    ]
+   }
+  },
+  {
+   "v": "농촌8",
+   "d": 374,
+   "feDays": 17.54,
+   "toolsEve": 152.1,
+   "toolsMorn": 37.7,
+   "perUserBefore": 1.58,
+   "perUserAfter": 0.39,
+   "sold": 113.75,
+   "got": [
+    [
+     "농촌17",
+     "hemp",
+     100,
+     2.51
+    ]
+   ],
+   "ptool": 2.174,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌9",
+   "d": 98,
+   "feDays": 20.33,
+   "toolsEve": 13.93,
+   "toolsMorn": 0.43,
+   "perUserBefore": 0.61,
+   "perUserAfter": 0.02,
+   "sold": 13.38,
+   "got": [
+    [
+     "농촌10",
+     "wheat",
+     48.3,
+     26.84
+    ]
+   ],
+   "ptool": 4.261,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌9",
+   "d": 254,
+   "feDays": 31.8,
+   "toolsEve": 7.48,
+   "toolsMorn": 3.01,
+   "perUserBefore": 0.53,
+   "perUserAfter": 0.21,
+   "sold": 4.35,
+   "got": [
+    [
+     "어촌8",
+     "hide",
+     88.11,
+     0.68
+    ]
+   ],
+   "ptool": 4.652,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌10",
+   "d": 231,
+   "feDays": 32.51,
+   "toolsEve": 13.2,
+   "toolsMorn": 0,
+   "perUserBefore": 0.69,
+   "perUserAfter": 0,
+   "sold": 13.08,
+   "got": [
+    [
+     "농촌12",
+     "stone",
+     100,
+     262.75
+    ]
+   ],
+   "ptool": 3.871,
+   "pStone": 262.75,
+   "stoneCost": 131.38,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 10,
+    "toTools": 2,
+    "shipped": 98,
+    "rest": 0,
+    "outLines": [
+     "234 bought → 농촌18 178"
+    ]
+   }
+  },
+  {
+   "v": "농촌10",
+   "d": 379,
+   "feDays": 0,
+   "toolsEve": 22.23,
+   "toolsMorn": 0,
+   "perUserBefore": 0.82,
+   "perUserAfter": 0,
+   "sold": 22.08,
+   "got": [
+    [
+     "농촌18",
+     "rice",
+     62.31,
+     1200
+    ]
+   ],
+   "ptool": 3.437,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌10",
+   "d": 397,
+   "feDays": 0,
+   "toolsEve": 10.48,
+   "toolsMorn": 0.47,
+   "perUserBefore": 0.62,
+   "perUserAfter": 0.03,
+   "sold": 9.85,
+   "got": [
+    [
+     "농촌18",
+     "herb",
+     100,
+     1.95
+    ]
+   ],
+   "ptool": 4.208,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌11",
+   "d": 178,
+   "feDays": 38.95,
+   "toolsEve": 20.84,
+   "toolsMorn": 0,
+   "perUserBefore": 0.77,
+   "perUserAfter": 0,
+   "sold": 20.62,
+   "got": [
+    [
+     "농촌19",
+     "stone",
+     100,
+     419.49
+    ]
+   ],
+   "ptool": 3.597,
+   "pStone": 419.49,
+   "stoneCost": 209.75,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 27,
+    "toTools": 5.4,
+    "shipped": 78,
+    "rest": 16.6,
+    "outLines": [
+     "183 own → 농촌21 78"
+    ]
+   }
+  },
+  {
+   "v": "농촌11",
+   "d": 188,
+   "feDays": 26.35,
+   "toolsEve": 25.2,
+   "toolsMorn": 0,
+   "perUserBefore": 0.76,
+   "perUserAfter": 0,
+   "sold": 24.94,
+   "got": [
+    [
+     "임업2",
+     "wood",
+     100,
+     646.06
+    ]
+   ],
+   "ptool": 3.623,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌11",
+   "d": 208,
+   "feDays": 24.94,
+   "toolsEve": 60.18,
+   "toolsMorn": 0,
+   "perUserBefore": 1.28,
+   "perUserAfter": 0,
+   "sold": 59.82,
+   "got": [
+    [
+     "임업1",
+     "wood",
+     100,
+     829.45
+    ]
+   ],
+   "ptool": 2.523,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌11",
+   "d": 240,
+   "feDays": 17.26,
+   "toolsEve": 26.11,
+   "toolsMorn": 1.46,
+   "perUserBefore": 0.48,
+   "perUserAfter": 0.03,
+   "sold": 24.25,
+   "got": [
+    [
+     "농촌21",
+     "wheat",
+     58.89,
+     14.41
+    ]
+   ],
+   "ptool": 4.989,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌11",
+   "d": 258,
+   "feDays": 17.35,
+   "toolsEve": 30.29,
+   "toolsMorn": 1.84,
+   "perUserBefore": 0.5,
+   "perUserAfter": 0.03,
+   "sold": 28.01,
+   "got": [
+    [
+     "농촌21",
+     "hide",
+     100,
+     50.24
+    ]
+   ],
+   "ptool": 4.898,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌11",
+   "d": 277,
+   "feDays": 18.77,
+   "toolsEve": 34.83,
+   "toolsMorn": 0,
+   "perUserBefore": 0.46,
+   "perUserAfter": 0,
+   "sold": 34.32,
+   "got": [
+    [
+     "농촌12",
+     "wheat",
+     100,
+     43.62
+    ]
+   ],
+   "ptool": 5.132,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌11",
+   "d": 278,
+   "feDays": 18.96,
+   "toolsEve": 2.43,
+   "toolsMorn": 0.63,
+   "perUserBefore": 0.03,
+   "perUserAfter": 0.01,
+   "sold": 1.29,
+   "got": [
+    [
+     "농촌18",
+     "stone",
+     100,
+     1.99
+    ]
+   ],
+   "ptool": 33.36,
+   "pStone": 1.99,
+   "stoneCost": 1,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 70,
+    "toTools": 14,
+    "shipped": 86,
+    "rest": 0,
+    "outLines": [
+     "278 own → 어촌13 100",
+     "278 own → 농촌12 100",
+     "280 own → 농촌19 100",
+     "280 own → 농촌20 100",
+     "282 own → 농촌10 57",
+     "282 bought → 농촌2 31"
+    ]
+   }
+  },
+  {
+   "v": "농촌11",
+   "d": 295,
+   "feDays": 10.56,
+   "toolsEve": 36.12,
+   "toolsMorn": 6.22,
+   "perUserBefore": 0.46,
+   "perUserAfter": 0.08,
+   "sold": 29.37,
+   "got": [
+    [
+     "농촌12",
+     "stone",
+     100,
+     5.38
+    ]
+   ],
+   "ptool": 5.143,
+   "pStone": 5.38,
+   "stoneCost": 2.69,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 71,
+    "toTools": 14.2,
+    "shipped": 85.8,
+    "rest": 0,
+    "outLines": [
+     "296 own → 농촌20 67",
+     "300 own → 농촌21 100",
+     "300 bought → 농촌18 359",
+     "304 own → 어촌13 100",
+     "305 own → 어촌13 100"
+    ]
+   }
+  },
+  {
+   "v": "농촌11",
+   "d": 337,
+   "feDays": 0,
+   "toolsEve": 49.96,
+   "toolsMorn": 16.66,
+   "perUserBefore": 0.49,
+   "perUserAfter": 0.16,
+   "sold": 32.73,
+   "got": [
+    [
+     "농촌12",
+     "stone",
+     100,
+     4.32
+    ]
+   ],
+   "ptool": 4.944,
+   "pStone": 4.32,
+   "stoneCost": 2.16,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 61,
+    "toTools": 12.2,
+    "shipped": 87.8,
+    "rest": 0,
+    "outLines": [
+     "339 own → 농촌10 100",
+     "340 own → 농촌10 47",
+     "343 bought → 농촌2 85",
+     "345 bought → 어촌13 131"
+    ]
+   }
+  },
+  {
+   "v": "농촌11",
+   "d": 347,
+   "feDays": 0,
+   "toolsEve": 33.88,
+   "toolsMorn": 16.68,
+   "perUserBefore": 0.36,
+   "perUserAfter": 0.18,
+   "sold": 16.69,
+   "got": [
+    [
+     "농촌20",
+     "stone",
+     100,
+     419.49
+    ]
+   ],
+   "ptool": 6.083,
+   "pStone": 419.49,
+   "stoneCost": 209.75,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 22,
+    "toTools": 4.4,
+    "shipped": 95.6,
+    "rest": 0,
+    "outLines": [
+     "348 own → 농촌19 100",
+     "349 own → 어촌13 100",
+     "350 own → 농촌12 100",
+     "351 own → 농촌12 100",
+     "352 own → 농촌21 100",
+     "353 own → 농촌21 100"
+    ]
+   }
+  },
+  {
+   "v": "농촌11",
+   "d": 348,
+   "feDays": 0,
+   "toolsEve": 18.16,
+   "toolsMorn": 2.86,
+   "perUserBefore": 0.19,
+   "perUserAfter": 0.03,
+   "sold": 14.81,
+   "got": [
+    [
+     "광산6",
+     "stone",
+     100,
+     1.12
+    ],
+    [
+     "어촌12",
+     "stone",
+     100,
+     1.12
+    ],
+    [
+     "농촌9",
+     "stone",
+     100,
+     1.12
+    ],
+    [
+     "농촌10",
+     "stone",
+     100,
+     1.12
+    ]
+   ],
+   "ptool": 9.481,
+   "pStone": 1.12,
+   "stoneCost": 0.56,
+   "cheap": false,
+   "stone10": {
+    "got": 400,
+    "masonDays": 21,
+    "toTools": 4.2,
+    "shipped": 395.8,
+    "rest": 0,
+    "outLines": [
+     "348 own → 농촌19 100",
+     "349 own → 어촌13 100",
+     "350 own → 농촌12 100",
+     "351 own → 농촌12 100",
+     "352 own → 농촌21 100",
+     "353 own → 농촌21 100"
+    ]
+   }
+  },
+  {
+   "v": "농촌11",
+   "d": 399,
+   "feDays": 0.81,
+   "toolsEve": 81.86,
+   "toolsMorn": 39.82,
+   "perUserBefore": 0.78,
+   "perUserAfter": 0.38,
+   "sold": 41.43,
+   "got": [
+    [
+     "농촌12",
+     "herb",
+     94.06,
+     2.7
+    ]
+   ],
+   "ptool": 3.571,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌7",
+   "d": 147,
+   "feDays": 46.09,
+   "toolsEve": 27.53,
+   "toolsMorn": 2.87,
+   "perUserBefore": 2.12,
+   "perUserAfter": 0.22,
+   "sold": 24.53,
+   "got": [
+    [
+     "농촌6",
+     "hide",
+     100,
+     15.01
+    ]
+   ],
+   "ptool": 1.774,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌12",
+   "d": 190,
+   "feDays": 46.42,
+   "toolsEve": 46.77,
+   "toolsMorn": 4.47,
+   "perUserBefore": 2.13,
+   "perUserAfter": 0.2,
+   "sold": 42.06,
+   "got": [
+    [
+     "농촌11",
+     "wood",
+     100,
+     2.89
+    ]
+   ],
+   "ptool": 1.77,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌12",
+   "d": 204,
+   "feDays": 37.01,
+   "toolsEve": 65.87,
+   "toolsMorn": 0,
+   "perUserBefore": 2.35,
+   "perUserAfter": 0,
+   "sold": 65.54,
+   "got": [
+    [
+     "농촌19",
+     "wood",
+     100,
+     761.26
+    ]
+   ],
+   "ptool": 1.648,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌12",
+   "d": 286,
+   "feDays": 18.45,
+   "toolsEve": 75.78,
+   "toolsMorn": 0,
+   "perUserBefore": 1.11,
+   "perUserAfter": 0,
+   "sold": 75.26,
+   "got": [
+    [
+     "농촌21",
+     "wood",
+     100,
+     1053.7
+    ]
+   ],
+   "ptool": 2.781,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌12",
+   "d": 392,
+   "feDays": 12.63,
+   "toolsEve": 87.85,
+   "toolsMorn": 26.22,
+   "perUserBefore": 0.84,
+   "perUserAfter": 0.25,
+   "sold": 61.01,
+   "got": [
+    [
+     "농촌11",
+     "stone",
+     76.4,
+     2.67
+    ],
+    [
+     "농촌21",
+     "herb",
+     100,
+     3.01
+    ]
+   ],
+   "ptool": 3.376,
+   "pStone": 2.67,
+   "stoneCost": 1.34,
+   "cheap": false,
+   "stone10": {
+    "got": 76.4,
+    "masonDays": 56,
+    "toTools": 11.2,
+    "shipped": 65.2,
+    "rest": 0,
+    "outLines": [
+     "393 own → 광산6 100"
+    ]
+   }
+  },
+  {
+   "v": "농촌12",
+   "d": 393,
+   "feDays": 11.89,
+   "toolsEve": 28.67,
+   "toolsMorn": 11.72,
+   "perUserBefore": 0.28,
+   "perUserAfter": 0.11,
+   "sold": 16.36,
+   "got": [
+    [
+     "어촌13",
+     "bone",
+     47.03,
+     2.41
+    ]
+   ],
+   "ptool": 7.393,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌6",
+   "d": 124,
+   "feDays": 50.42,
+   "toolsEve": 21.96,
+   "toolsMorn": 7.79,
+   "perUserBefore": 1.16,
+   "perUserAfter": 0.41,
+   "sold": 14.05,
+   "got": [
+    [
+     "임업6",
+     "rice",
+     51.35,
+     2.76
+    ]
+   ],
+   "ptool": 2.711,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌6",
+   "d": 340,
+   "feDays": 30.09,
+   "toolsEve": 42.08,
+   "toolsMorn": 3.43,
+   "perUserBefore": 2.34,
+   "perUserAfter": 0.19,
+   "sold": 38.49,
+   "got": [
+    [
+     "농촌13",
+     "weapon",
+     99.81,
+     4.54
+    ]
+   ],
+   "ptool": 1.656,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "농촌4",
+   "d": 149,
+   "feDays": 52.34,
+   "toolsEve": 52.18,
+   "toolsMorn": 23.55,
+   "perUserBefore": 2.61,
+   "perUserAfter": 1.18,
+   "sold": 28.46,
+   "got": [
+    [
+     "어촌9",
+     "hemp",
+     100,
+     4.86
+    ]
+   ],
+   "ptool": 1.533,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌8",
+   "d": 151,
+   "feDays": 35.42,
+   "toolsEve": 23.69,
+   "toolsMorn": 0,
+   "perUserBefore": 1.39,
+   "perUserAfter": 0,
+   "sold": 23.56,
+   "got": [
+    [
+     "어촌3",
+     "leather",
+     34.92,
+     49.72
+    ]
+   ],
+   "ptool": 2.378,
+   "pStone": null,
+   "stoneCost": null,
+   "cheap": null,
+   "stone10": null
+  },
+  {
+   "v": "어촌8",
+   "d": 338,
+   "feDays": 0,
+   "toolsEve": 21.33,
+   "toolsMorn": 3.09,
+   "perUserBefore": 0.74,
+   "perUserAfter": 0.11,
+   "sold": 18.08,
+   "got": [
+    [
+     "어촌4",
+     "stone",
+     34.12,
+     12.93
+    ]
+   ],
+   "ptool": 3.719,
+   "pStone": 12.93,
+   "stoneCost": 6.47,
+   "cheap": true,
+   "stone10": {
+    "got": 34.12,
+    "masonDays": 18,
+    "toTools": 3.6,
+    "shipped": 30.52,
+    "rest": 0,
+    "outLines": [
+     "339 own → 어촌5 100",
+     "341 own → 농촌17 100",
+     "343 own → 농촌9 100"
+    ]
+   }
+  },
+  {
+   "v": "어촌8",
+   "d": 353,
+   "feDays": 0,
+   "toolsEve": 27.83,
+   "toolsMorn": 4.61,
+   "perUserBefore": 1.03,
+   "perUserAfter": 0.17,
+   "sold": 23.05,
+   "got": [
+    [
+     "어촌5",
+     "stone",
+     100,
+     3.52
+    ]
+   ],
+   "ptool": 2.937,
+   "pStone": 3.52,
+   "stoneCost": 1.76,
+   "cheap": false,
+   "stone10": {
+    "got": 100,
+    "masonDays": 19,
+    "toTools": 3.8,
+    "shipped": 96.2,
+    "rest": 0,
+    "outLines": [
+     "354 own → 농촌8 100",
+     "356 own → 농촌17 47",
+     "362 own → 농촌8 85"
+    ]
+   }
+  },
+  {
+   "v": "어촌8",
+   "d": 369,
+   "feDays": 0,
+   "toolsEve": 11.68,
+   "toolsMorn": 0,
+   "perUserBefore": 0.49,
+   "perUserAfter": 0,
+   "sold": 14.9,
+   "got": [
+    [
+     "농촌9",
+     "hide",
+     23.64,
+     50.24
+    ],
+    [
+     "임업4",
+     "hide",
+     26.52,
+     1.82
+    ],
+    [
+     "농촌22",
+     "stone",
+     100,
+     11.4
+    ]
+   ],
+   "ptool": 4.967,
+   "pStone": 11.4,
+   "stoneCost": 5.7,
+   "cheap": true,
+   "stone10": {
+    "got": 100,
+    "masonDays": 17,
+    "toTools": 3.4,
+    "shipped": 86,
+    "rest": 10.6,
+    "outLines": [
+     "371 own → 농촌22 86"
+    ]
+   }
+  }
+ ],
+ "tot": {
+  "got": 2956.4100000000003,
+  "tools": 227.79999999999998,
+  "out": 2644.5099999999993,
+  "rest": 84.1
+ },
+ "cheap": 11,
+ "stoneN": 26,
+ "starving": 76,
+ "empty": 18
+}

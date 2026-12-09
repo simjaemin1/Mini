@@ -1,0 +1,113 @@
+[
+ {
+  "tag": "NEW_1020",
+  "seed": 1020,
+  "days": 730,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1619_BIRTH_AHEAD": "1"
+  }
+ },
+ {
+  "tag": "NEW_7",
+  "seed": 7,
+  "days": 730,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1619_BIRTH_AHEAD": "1"
+  }
+ },
+ {
+  "tag": "NEW_42",
+  "seed": 42,
+  "days": 730,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1619_BIRTH_AHEAD": "1"
+  }
+ },
+ {
+  "tag": "NEWDECAY_42",
+  "seed": 42,
+  "days": 730,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1619_BIRTH_AHEAD": "1",
+   "T1438_DECAY": "1",
+   "T1454_SLOW": "1",
+   "T1536_DECAY_REST": "2"
+  }
+ },
+ {
+  "tag": "LS_HOUSE_OFF",
+  "seed": 1020,
+  "days": 200,
+  "probe": 1,
+  "env": {
+   "T400_BUILD_ACT": "1"
+  }
+ },
+ {
+  "tag": "LS_HOUSE_DOOR",
+  "seed": 1020,
+  "days": 200,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T400_BUILD_ACT": "1"
+  }
+ },
+ {
+  "tag": "LS_HOUSE_NEW",
+  "seed": 1020,
+  "days": 200,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1619_BIRTH_AHEAD": "1",
+   "T400_BUILD_ACT": "1"
+  }
+ },
+ {
+  "tag": "LS_NOBANDIT_OFF",
+  "seed": 1020,
+  "days": 200,
+  "probe": 1,
+  "env": {
+   "ENABLE_BANDITS": "0"
+  }
+ },
+ {
+  "tag": "LS_NOBANDIT_DOOR",
+  "seed": 1020,
+  "days": 200,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "ENABLE_BANDITS": "0"
+  }
+ },
+ {
+  "tag": "LS_NOBANDIT_NEW",
+  "seed": 1020,
+  "days": 200,
+  "probe": 1,
+  "env": {
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1619_BIRTH_AHEAD": "1",
+   "ENABLE_BANDITS": "0"
+  }
+ }
+]

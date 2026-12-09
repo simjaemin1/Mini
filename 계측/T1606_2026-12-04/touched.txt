@@ -1,0 +1,171 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 3a7f247e6)
+· 바뀐 코드 파일 3 · 이름 10(물린 것 6 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 27**(@regress 아님 1: test-physical-stone-cycle.js)
+  scripts/lib-t1606-obs.js: lib-t1606-obs
+  server/villages.js: T1606_CLEAR_SMOOTH T1606_GLUT_DAYS _t1560Vals _t1606Gain _t1606Need _t1606Stat npcLifeTick t1348Farm
+  계측/T1606_2026-12-04/noop.js: noop
+· 이름 → 하네스 수: T1606_CLEAR_SMOOTH 1 · T1606_GLUT_DAYS 1 · _t1560Vals 1 · _t1606Gain 1 · npcLifeTick 19 · t1348Farm 3
+· 바뀐 하네스: test-t1560-clear-smooth.js
+· 돌릴 하네스: test-bandit-all.js test-body-fields.js test-build-act.js test-coll-grid.js test-forage-act.js test-harness-lint.js test-headless-parity.js test-hp-src.js test-lon-day.js test-move-soa.js test-physical-stone-cycle.js test-server-market.js test-t1337-wake.js test-t1348-loop.js test-t1365-work.js test-t1399-tok.js test-t1422-side-work.js test-t1439-call-carry.js test-t1451-farm-side-wood.js test-t1503-day-close.js test-t1516-body-first.js test-t1560-clear-smooth.js test-t1560-clear-when.js test-t1567-fish-spot.js test-terr-backfill.js test-villager-stuck.js test-wood-act.js
+##### test-bandit-all.js #####
+결과: PASS (32 통과 · 0 실패)
+결과: PASS (32 통과 · 0 실패)
+  [소요] 4초
+  ✓ RC=0
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23466 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 507 · 걸음 문 안 281 · 문 밖 226(표 내림 91 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-build-act.js #####
+  ✓ ④ [전제] 판 안에서 집이 실제로 선다(0 이면 아래가 자명 통과다)  집 3·0·6
+  [소요] 4초
+  ✓ RC=0
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 13초
+  ✓ RC=0
+##### test-forage-act.js #####
+=== 결과: 251 PASS / 0 FAIL ===
+  ✓ ⓔ ★미끼 — kcal 문 한 줄을 뺀 몸통은 **벌집을 넣는다**(ⓐ 가 빨갛다 · 자명 통과 아님) · 미끼 바꾼 자리 1  정본 berry_bush·herb·mushroom_patch·greens_patch · 미끼 berry_bush·herb·mushroom_patch·beehive·greens_patch
+  ✓ ⓔ [자명 통과 금지] `else` 를 지운 미끼(손이 하루에 두 번 든다)면 갈래 검사가 **문다** · 미끼 바꾼 자리 1  문다
+  ✓ ㉑ [전제 · 자명 통과 금지] 판이 한도에 걸린다 — 1짐 × 짐당 개체 × econ 2 < 군락 40 · 끔은 T561 칸이 안 선다  짐 1 · 짐당 13 · 한도 26 · 딴 26
+=== 결과: 251 PASS / 0 FAIL ===
+  [소요] 17초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 89초
+  ✓ RC=0
+##### test-headless-parity.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1498649 · net 113491 · wildlife 151030
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1924789
+=== 54 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-move-soa.js #####
+  ✓ ② ★적중·실패 수까지 같다(메모가 같은 순서로 같은 칸을 채운다)  miss 39923/39923 = 39923/39923
+=== 결과: 287 PASS / 0 FAIL ===
+  ✓ ㉒ ① [자] 읽기만 판정이 멤버 쓰기·넣기를 문다(지역 대입은 통과)
+  ✓ ㉓ⓐ [자명 통과 금지] 차례만 뒤집은 가짜는 문다(같은 집합이어도)  길이 2
+  ✓ ㉓ⓓ [자명 통과 금지] 켬 갈래 차례를 뒤집은 사본은 문다  n2,pl,pl,n1
+=== 결과: 287 PASS / 0 FAIL ===
+  [소요] 73초
+  ✓ RC=0
+##### test-physical-stone-cycle.js #####
+  [찌꺼기] /tmp 에서 죽은 판 이름 DB 3개 지움(3 MB)
+PASS unobserved canonical rock → actual hit/body/movement/timed storage
+  [소요] 4초
+  ✓ RC=0
+##### test-server-market.js #####
+=== 28건 중 PASS 28 · FAIL 0 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-t1337-wake.js #####
+=== T1337 잠 깨움 11 통과 · 0 실패 ===
+=== T1337 잠 깨움 11 통과 · 0 실패 ===
+  [소요] 35초
+  ✓ RC=0
+##### test-t1348-loop.js #####
+=== T1348 고리 거울 · 걷는 몸 커널 20 통과 · 0 실패 ===
+=== T1348 고리 거울 · 걷는 몸 커널 20 통과 · 0 실패 ===
+  [소요] 97초
+  ✓ RC=0
+##### test-t1365-work.js #####
+=== T1365 일터 깨움 7 통과 · 0 실패 ===
+=== T1365 일터 깨움 7 통과 · 0 실패 ===
+  [소요] 499초
+  ✓ RC=0
+##### test-t1399-tok.js #####
+=== T1399 일터 깨움 표 9 통과 · 0 실패 ===
+=== T1399 일터 깨움 표 9 통과 · 0 실패 ===
+  [소요] 681초
+  ✓ RC=0
+##### test-t1422-side-work.js #####
+10 통과 · 0 실패
+10 통과 · 0 실패
+  [소요] 3초
+  ✓ RC=0
+##### test-t1439-call-carry.js #####
+9 통과 · 0 실패
+9 통과 · 0 실패
+  [소요] 1초
+  ✓ RC=0
+##### test-t1451-farm-side-wood.js #####
+10 통과 · 0 실패
+10 통과 · 0 실패
+  [소요] 2초
+  ✓ RC=0
+##### test-t1503-day-close.js #####
+결과: PASS 46/46
+  [소요] 9초
+  ✓ RC=0
+##### test-t1516-body-first.js #####
+PASS ON with legacy hand delivery
+PASS 미끼 early — 바꾼 자리 1곳: 일괄을 앞당기면 몸 차례 단언 빨강
+PASS 미끼 held — 바꾼 자리 1곳: 운반 중인 몫을 빼면 보존 단언 빨강
+PASS 18 FAIL 0
+  [소요] 3초
+  ✓ RC=0
+##### test-t1560-clear-smooth.js #####
+PASS 4 starving — granary 0: gFood 1 · clears as T1560 alone
+PASS 미끼 glutStep — 바꾼 자리 1곳: food gate stays a step (gFood 1 below glut) -> check 2 red
+PASS 미끼 handIgnored — 바꾼 자리 1곳: gHand forced 1 -> check 3 red
+PASS 8 FAIL 0
+  [소요] 2초
+  ✓ RC=0
+##### test-t1560-clear-when.js #####
+PASS 4 continuity — v_f steps <= L_QW x step · one switch where v_f crosses v_c
+PASS 미끼 ignoreField — 바꾼 자리 1곳: clearing ignores v_f -> check 2 red
+PASS 미끼 consultsOff — 바꾼 자리 1곳: knob off still asks -> check 1 red
+PASS 8 FAIL 0
+  [소요] 1초
+  ✓ RC=0
+##### test-t1567-fish-spot.js #####
+PASS ⓒ 켬은 자취가 다르다(같은 세계 · 자명 통과 아님)
+PASS 미끼 ① 끔에서 새 갈래를 타는 사본 → "끔 = 종전 줄 그대로(자취)" 빨강
+PASS 미끼 ② 저울에서 걷는 값을 뺀 사본 → "ⓑ 찬 물이 너무 멀면 안 옮긴다" 빨강
+PASS 11 FAIL 0
+  [소요] 2초
+  ✓ RC=0
+##### test-terr-backfill.js #####
+  ✓ npcLifeTick: 백필 후 통과(백필 전이면 차단)
+  ✓ _lifeDaily: 백필 후 통과(백필 전이면 차단)
+  ✓ _lifeGranAdd: 백필 후 통과(백필 전이면 차단)
+결과: PASS (전 항목)
+  [소요] 1초
+  ✓ RC=0
+##### test-villager-stuck.js #####
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+##### test-wood-act.js #####
+=== 결과: 159 PASS / 0 FAIL ===
+  ✓ ⑪ [전제 · 자명 통과 금지] 판이 한도에 걸린다 — 하루 4짐(낮 42초 ÷ 왕복 10초) · 짐당 2그루 · 한 짐 8단(정본이 낸 수)  짐 4 · 2그루 · 8단
+=== 결과: 159 PASS / 0 FAIL ===
+  [소요] 9초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 27: test-bandit-all.js test-body-fields.js test-build-act.js test-coll-grid.js test-forage-act.js test-harness-lint.js test-headless-parity.js test-hp-src.js test-lon-day.js test-move-soa.js test-physical-stone-cycle.js test-server-market.js test-t1337-wake.js test-t1348-loop.js test-t1365-work.js test-t1399-tok.js test-t1422-side-work.js test-t1439-call-carry.js test-t1451-farm-side-wood.js test-t1503-day-close.js test-t1516-body-first.js test-t1560-clear-smooth.js test-t1560-clear-when.js test-t1567-fish-spot.js test-terr-backfill.js test-villager-stuck.js test-wood-act.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-t1399-tok.js 681 · test-t1365-work.js 499 · test-t1348-loop.js 97 · test-harness-lint.js 89 · test-move-soa.js 73 · test-t1337-wake.js 35 · test-forage-act.js 17 · test-coll-grid.js 13 · test-t1503-day-close.js 9 · test-wood-act.js 9
+  걸린 시간 합: 하네스 1557초 · 러너 전체 1566초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 27번(앞 판이 남긴 아이 없음)

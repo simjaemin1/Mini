@@ -11,8 +11,8 @@
 //   ① 끔 = 갈라진 main(`git merge-base HEAD origin/main` 워크트리) — 5마을 300날 세계 지문(마을마다 사람 · 직업 수 · 곳간)이 같다.
 //   ② h 의 꼴 — 곳간 ↓ → h ↑(단조) · d = D 면 2 · 곳간을 1 % 바꾸면 h 도 그 언저리만(튀는 자리 0 · 0.5 ~ 400일치 훑기).
 //   ③ 피커 부호 — 같은 마을 · 같은 땅에서 곳간만 줄이면 피커가 고른 일이 비식량 → 식량 쪽으로만 옮겨 간다(되돌아오지 않는다) · 곳간 바닥 마을에서 밭이 가장 값지면 농부(굶는 마을이 밭을 빼는 자리 0).
-//   ④ 켬 300날 판 — 사람마다 90일 안에 앞 직업으로 되돌아간 몫(떨림 ÷ 전환) ≤ 5 %(랩 800날 끔 판 6.6 % 밑) · 인구 > 0.
-//   ⑤ 미끼(자명 통과 금지 · 바꾼 자리) — 문턱을 남긴 h(30일치에서 계단) · 굶을 때 밭을 빼는 사본 · 날마다 뒤집히는 사본(전환 문이 늘 옮긴다) · 끔에서도 도는 사본.
+//   ④ 켬 300날 판 — 사람마다 31일 안에 앞 직업으로 되돌아간 몫(떨림 ÷ 전환 · [T1637] 철 따라 31날 넘게 있다가 돌아온 것은 계절 일 — 안 센다) ≤ 5 %(랩 800날 끔 판 6.6 % 밑) · 인구 > 0.
+//   ⑤ 미끼(자명 통과 금지 · 바꾼 자리) — 문턱을 남긴 h(30일치에서 계단) · 굶을 때 밭을 빼는 사본 · 날마다 뒤집히는 사본(잃는 쪽 값 0 — 전환 문이 늘 옮긴다 · [T1602] 옛 `if (false)` 사본은 문이 거의 안 조이는 세계라 안 물어 갈았다) · 끔에서도 도는 사본.
 //
 // 실행: node scripts/test-t1545-job-scale.js     env: T1545_MAIN(대조 나무 · 기본 = merge-base 워크트리)
 'use strict';
@@ -22,6 +22,7 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const WD = fs.mkdtempSync(path.join(os.tmpdir(), 't1545-'));
+const FLIP_DAYS = 31;   // [T1637 PM 결정] 앞 직업으로 31날 안에 되돌아온 것만 떨림 — 철 따라 31날 넘게 있다가 돌아온 것은 계절 일이라 안 센다(종전 90날)
 
 // ── 아이: 한 판(econ 만) ──
 if (process.env.T1545_CHILD) {
@@ -30,7 +31,7 @@ if (process.env.T1545_CHILD) {
   if (MUT) {
     const Module = require('module'); const _c = Module.prototype._compile; const SIM = path.join('sim', 'economy-sim.js');
     Module.prototype._compile = function (content, filename) {
-      if (filename.endsWith(SIM)) { const n = content.split(MUT[0]).length - 1; if (n !== 1) { process.stdout.write(JSON.stringify({ mutErr: n })); process.exit(0); } content = content.replace(MUT[0], MUT[1]); globalThis.__mutN = n; }
+      if (filename.endsWith(SIM)) { let tot = 0; for (const [from, to] of (Array.isArray(MUT[0]) ? MUT : [MUT])) { const n = content.split(from).length - 1; if (n !== 1) { process.stdout.write(JSON.stringify({ mutErr: n })); process.exit(0); } content = content.replace(from, to); tot += n; } globalThis.__mutN = tot; }   // ★[T1637] MUT 이 [[from,to],…] 면 여러 자리(바꾼 자리 = 합 · 각 자리 정확히 1)
       return _c.call(this, content, filename);
     };
   }
@@ -45,7 +46,7 @@ if (process.env.T1545_CHILD) {
       V2.tickWorldV2(w);
       for (const v of w.villages) for (const p of v.npcs) {
         const k = v.name + '|' + p.id, L = last.get(k);
-        if (L !== undefined && L !== p.currentJob) { sw++; const J = lastJob.get(k); if (J && J.job === p.currentJob && d - J.d <= 90) flip++; lastJob.set(k, { job: L, d }); }
+        if (L !== undefined && L !== p.currentJob) { sw++; const J = lastJob.get(k); if (J && J.job === p.currentJob && d - J.d <= FLIP_DAYS) flip++; lastJob.set(k, { job: L, d }); }
         last.set(k, p.currentJob);
       }
     }
@@ -112,15 +113,19 @@ ok(F.length > 30 && F[F.length - 1] === true && back === 0, '③ 피커 — 곳�
 const lastPick = (S.seq || []).slice(-1)[0];
 // ④ 켬 판 떨림
 const C = child('run', { T1545_JOB_SCALE: '1' });
-ok(C.pop > 0 && C.sw > 0 && C.flip / C.sw <= 0.05, '④ 켬 300날 — 90일 안에 앞 직업으로 되돌아간 몫(떨림 ÷ 전환) ≤ 5 %(랩 800날 끔 판 몫 6.6 % 밑 — 보고 §3) · 인구 > 0', `켬 ${C.flip}/${C.sw} · 끔 ${A.flip}/${A.sw} · 사람 ${C.pop} · ${A.pop}`);
+ok(C.pop > 0 && C.sw > 0 && C.flip / C.sw <= 0.05, '④ 켬 300날 — 31일 안에 앞 직업으로 되돌아간 몫(떨림 ÷ 전환 · 31날 넘게 있다 돌아온 것은 계절 일이라 안 센다 — T1637 PM 결정) ≤ 5 % · 인구 > 0', `켬 ${C.flip}/${C.sw} · 끔 ${A.flip}/${A.sw} · 사람 ${C.pop} · ${A.pop}`);
 // ⑤ 미끼
 let b;
 b = child('shape', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['  return 1 + t1419Days(v, null, 30, \'famine\') / d;', '  return d < t1419Days(v, null, 30, \'famine\') ? 1e9 : 1;']) });
 { const h = b.hs || []; let j = 0; for (let i = 1; i < h.length; i++) j = Math.max(j, h[i - 1][1] / h[i][1]); ok(b.mut === 1 && j >= 1.02, `⑤ 미끼 문턱-남김(30일치에서 계단인 h) — 문다(바꾼 자리 ${b.mut})`, `가장 큰 걸음 비 ${j.toExponential(2)}`); }
 b = child('shape', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['  _cands.sort((a, b) => b[1] - a[1]);\n  return _cands;', '  if (h > 2) _cands = _cands.filter((c) => !_T1085_FOOD[c[0]]);\n  _cands.sort((a, b) => b[1] - a[1]);\n  return _cands;']) });
 { const f = b.food || []; ok(b.mut === 1 && f.length && f[f.length - 1] !== true, `⑤ 미끼 굶을 때 식량 일을 빼는 사본 — 문다(바꾼 자리 ${b.mut})`, `바닥에서 고른 일 ${JSON.stringify((b.seq || []).slice(-1)[0])} · 바른 판 ${JSON.stringify(lastPick)}`); }
-b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['      if (!(gain > bestCost)) {', '      if (false) {']) });
-ok(b.mut === 1 && b.flip > C.flip && b.sw > C.sw, `⑤ 미끼 날마다 뒤집히는 사본(전환 문이 늘 옮긴다) — 문다(바꾼 자리 ${b.mut})`, `떨림 ${b.flip} · 전환 ${b.sw} · 바른 판 ${C.flip} · ${C.sw}`);
+// ★[T1602 · ㉮ 전제가 바뀜] 옛 사본(`if (!(gain > bestCost))` → `if (false)` = 얻는 쪽 문을 늘 통과)은 T1602 뒤 안 문다: 문이 막은 날이 101번 중 4(T1602 앞 8)뿐이라 문을 없애도 떨림 2 · 전환 99(바른 판 3 · 96) — 문이 거의 안 조이는 세계가 됐다(저울이 채집을 제 값으로 재서 피커가 안 흔들린다).
+// ★[T1624 · 전제가 바뀜] 잃는 쪽 글자가 `_t1580Cost(n, v, w, _h80, counts)` → `_t1580Cost(n, v, w, _h80, counts, _g24)` 로 바뀌었다(문이 피커와 같은 실현 값 표 `_g24` 를 읽는다) — 위 ⑤ 미끼의 바꿀 글자를 새 글자에 맞췄다(같은 뜻 · 잃는 쪽 0).
+//   그래서 같은 문을 무는 더 센 사본으로 갈았다 — 잃는 쪽 값을 0 으로(`cost = 0` → 얻는 쪽이 늘 이겨 문이 늘 옮기고 · 옮길 사람도 맨 앞 사람) · 떨림 몫이 ④ 의 5 % 를 넘어야 문다(④ 가 이 사본을 정말 잡는지까지 잰다).
+// ★[T1637 · 31날 세기로 바뀜] ④ 가 31날 안만 떨림으로 세는데 전환 쿨다운이 30날(`JOB_SWITCH_COOLDOWN`)이라, 잃는 쪽 0 만으로는 31날 안에 되돌아오는 사람이 없다(0/99) — 사본이 쿨다운도 0 으로(둘 다 정확히 1곳씩 · 바꾼 자리 2) 해야 ④ 가 문다.
+b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify([['const JOB_SWITCH_COOLDOWN = 30;', 'const JOB_SWITCH_COOLDOWN = 0;'], ['    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);', '    const cost = 0;']]) });
+ok(b.mut === 2 && b.flip > C.flip && b.sw > C.sw && b.flip / b.sw > 0.05, `⑤ 미끼 날마다 뒤집히는 사본(전환 쿨다운 0 · 잃는 쪽 값 0 — 전환 문이 늘 옮긴다 · 떨림 몫 > 5 %) — 문다(바꾼 자리 ${b.mut} = 2곳 · 각 1)`, `떨림 ${b.flip} · 전환 ${b.sw} · 바른 판 ${C.flip} · ${C.sw}`);
 b = child('run', { T1545_MUT: JSON.stringify(["const T1545_JOB_SCALE = (_T1545_ENV === '1' || _T1545_ENV === '2');", 'const T1545_JOB_SCALE = true;']) });
 ok(b.mut === 1 && b.print !== M.print, `⑤ 미끼 끔에서도 도는 사본 — 문다(바꾼 자리 ${b.mut} · main 지문과 다르다)`);
 
