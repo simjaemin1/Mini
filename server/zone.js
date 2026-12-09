@@ -137,6 +137,14 @@ const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE !== '0';
 //   그림 · 틱 · 방 · 방송은 종전대로 청크를 따른다(이 표는 걸음 술어만 본다).
 const T1989_WALL_STAY = process.env.T1989_WALL_STAY !== '0';   // ★[T2013] 켬 기본(PM 족보 1411) · 되돌림 `T1989_WALL_STAY=0`
 const _t1989 = { byId: new Map(), byEdge: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0 } };   // id → 건물 꼴 · 변 열쇠 → Set(id)
+// ★★[T2023 2026-12-09 · S3 T2002 설계 한 장 ⓐ ⓒ ⓔ · PM 결정(족보 1424)] 플레이어 방 기억 — 손잡이 `T2023_ROOM_STAY`('1' 만 켬 · ★끔 기본 · `T1989_WALL_STAY` 켬 위에서만)
+//   뿌리: 청크가 꺼지면 `roomsDropChunk` 가 그 청크 바닥의 방을 지우고, 방 판정의 바닥 입력(`findFloorTile`)은 메모리(`qtColl`)만 봐서
+//     플레이어가 곁에 있을 때와 멀리 있을 때 · 서버를 다시 띄운 뒤 제 집 답(`roomAt` · `isIndoorAt` · 지붕 몫)이 달랐다(곁 = 방 · 멀리 = 밖).
+//   켬: ⓐ 꺼지는 청크의 플레이어 바닥 방은 안 지운다 · ⓒ 플레이어 바닥(계단 자동 바닥 포함 — 둘 다 `floor` 행)을 T1989 와 같은 꼴 표로 남겨 `findFloorTile` 이 본다
+//     (닫힘은 T1989 표 · 같은 술어) · ⓔ 부팅 때 DB 플레이어 바닥을 시드로 첫 틱에 한 번 판정. 표를 고치는 DB 문은 T1989 의 감싼 문 위에 한 겹 더(메모리에 없는 벽 · 문 · 바닥이 바뀌면 그 자리 방을 다시 본다).
+//   저장 칸 0(방은 벽 · 문 · 바닥에서 파생 — `rooms.js` 머리 규약). 방 안 불 · 상자 · 마을 집(T2002 길)은 안 만진다.
+const T2023_ROOM_STAY = process.env.T2023_ROOM_STAY === '1' && T1989_WALL_STAY;
+const _t2023 = { byId: new Map(), byCell: new Map(), st: { boot: 0, bootMs: 0, kept: 0, ins: 0, upd: 0, del: 0, hit: 0, keepRoom: 0, touch: 0, seed: 0 } };   // id → 바닥 꼴 · 칸 열쇠 → Set(id)
 const T1454_SLOW = Decay.SLOW_ON;   // ★[T1454] 낡은 시설은 느려진다(`T1438_DECAY` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1454 절)
 const _t1454S = { slow: 0, broken: 0, multSum: 0, n: 0, wellOff: 0, razeBack: 0, back: 0 };
 const T1536_REST = Decay.REST_ON;   // ★[T1536] 낡으면 제 기능을 덜 한다(나머지 — 바닥 · 계단 걸음 · 움집 화덕)(`T1438` · `T1454` 켬 안에서만 · 끔 기본) — 머리에 둔다(TDZ · 아래 T1536 절)
@@ -1094,7 +1102,7 @@ function deactivateChunk(cx, cy, liveKeys) {
   //   DB엔 그대로 남음 → 재활성 시 materializeBuildingsInChunk가 다시 로드(buildings_spawn).
   //   플레이어가 놓은 건물도 메모리에서만 내림(DB 보존) — 비활성 청크라 곁에 사람 없음.
   if (c.buildings.size) {
-    roomsDropChunk(c);   // ★[배치 18 ①] 건물을 내리기 전에 그 청크 방부터 내린다
+    roomsDropChunk(c);   // ★[배치 18 ①] 건물을 내리기 전에 그 청크 방부터 내린다 · ★[T2023 ⓐ] 켬 — 플레이어 바닥의 방은 남긴다(그 안에서 건너뜀)
     broadcast({ type: 'buildings_removed', ids: Array.from(c.buildings.keys()) });
     // 아직 안 보낸 큐의 이 청크 건물은 빼기 (보내자마자 제거되는 낭비·불일치 방지)
     if (_buildingSendQueue.length) { const _k = chunkManager.keyOf(cx, cy); _buildingSendQueue = _buildingSendQueue.filter(b => b._chunkKey !== _k); }
@@ -1103,7 +1111,8 @@ function deactivateChunk(cx, cy, liveKeys) {
     const _bs = Array.from(c.buildings.values());
     for (const b of _bs) {
       if (b.type === 'stair') stairRemoved = true;
-      if (T1989_WALL_STAY) _t1989Keep(b);   // ★[T1989 ⓐ] 켬 — 플레이어 막는 것은 걸음 표에 남는다(내리는 그 순간 data)
+      if (T1989_WALL_STAY) _t1989Keep(b);
+      if (T2023_ROOM_STAY) _t2023Keep(b);   // ★[T2023 ⓒ] 켬 — 플레이어 바닥은 바닥 표에 남는다   // ★[T1989 ⓐ] 켬 — 플레이어 막는 것은 걸음 표에 남는다(내리는 그 순간 data)
       buildings.delete(b.id);
       chunkManager.removeBuilding(b);
     }
@@ -7450,6 +7459,7 @@ function _t1440FreeToBreak(b, player) {
 }
 if (T1440_ROAD_RULE) _t1440ZoneBoot();
 if (T1989_WALL_STAY) _t1989Boot();   // ★[T1989 ⓑ] 켬 — 마을 층 init 앞 · 플레이어 막는 것을 DB 에서 먼저 올린다
+if (T2023_ROOM_STAY) _t2023Boot();   // ★[T2023 ⓒ] 켬 — T1989 뒤 · DB 플레이어 바닥을 표에 · DB 문 한 겹 더(방 시드는 `Rooms.init` 뒤 `_t2023Seed`)
 // 마을 장인 몸의 작업 자리(T1196 · 존 시설 목록 — 반경 안 가장 가까운 그 창의 시설) // ★[T1454] 켬 — 고장 난 시설은 고르지 않는다 · 고른 시설의 걸리는 시간 배수(m — 몸이 그 자리에서 머무는 제작 시간에 곱한다 · 같은 식)
 const _t1454Safe = (f, d) => { try { return f(); } catch (e) { return d; } };   // ★[T1454] 마을 init 안(낡음 표가 서기 전)에 불려도 종전 값
 function _facilityNearDep(kind, x, y, r) { const ty = Facility.KIND_TYPES[kind] || []; let best = null, bd = Infinity; for (const b of _facilities()) { if (!ty.includes(b.type) || (b.floor | 0) !== 0) continue; if (T1454_SLOW && !(_t1454Safe(() => _t1454X(b), 1) > 0)) continue; const d = Math.hypot(b.x - x, b.y - y); if (d <= r && d < bd) { bd = d; best = b; } } return best ? Object.assign({ x: best.x, y: best.y, type: best.type, id: best.id }, T1454_SLOW ? { m: _t1454Safe(() => (_t1454Slow(best) || {}).mult || 1, 1) } : {}) : null; }
@@ -19087,7 +19097,8 @@ function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_F
   updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
 // ★[T1989] 하네스 문(읽기 · 청크 끄고 켜기 — `scripts/test-t1989-wall-stay.js`)
 function __t1989Bind() { return { T1989_WALL_STAY, _t1989, deactivateChunk, activateChunk, isBlockedByWall, findEdgeWall, buildings, db, BUILDING_SIZE, chunkManager, _tryBuildAt, _t1423BreakE, _t1423Ent, doDismantleBuilding, claims, active: () => activeChunkKeys }; }
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind };
+function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex() }); }   // ★[T2023] 하네스 묶음
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind, __t2023Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
@@ -20633,7 +20644,65 @@ function findFloorTile(cx, cy, floor) {
     if ((b.floor || 0) !== floor) continue;
     if (Math.floor(b.x / BUILDING_SIZE) === cx && Math.floor(b.y / BUILDING_SIZE) === cy) return b;
   }
+  if (T2023_ROOM_STAY && _t2023.byId.size) {   // ★[T2023 ⓒ] 켬 — 메모리에 없는(잠든 청크 · 아직 안 올린) 플레이어 바닥
+    const S = _t2023.byCell.get(_t2023K(cx, cy, floor));
+    if (S) for (const id of S) { if (buildings.has(id)) continue; const b = _t2023.byId.get(id); if (b) { _t2023.st.hit++; return b; } }
+  }
   return null;
+}
+// ── ★[T2023] 바닥 표(T1989 꼴 그대로 · 벽 · 문 대신 바닥) ──
+function _t2023K(cx, cy, floor) { return (cy * 65536 + cx) * 8 + ((floor | 0) & 7); }
+function _t2023Ok(b) { return b && b.type === 'floor' && _t1989Mine(b.ownerId) && !isVillageTaggedBuilding(b); }
+function _t2023Put(b) {
+  if (!_t2023Ok(b)) return false;
+  _t2023Del(b.id, true);
+  const e = { id: b.id, dbId: b.dbId, type: 'floor', ownerId: b.ownerId, ownerName: b.ownerName, x: b.x, y: b.y, data: b.data || {}, floor: b.floor | 0 };
+  e._k = _t2023K(Math.floor(e.x / BUILDING_SIZE), Math.floor(e.y / BUILDING_SIZE), e.floor);
+  _t2023.byId.set(e.id, e); let S = _t2023.byCell.get(e._k); if (!S) _t2023.byCell.set(e._k, S = new Set()); S.add(e.id);
+  return true;
+}
+function _t2023Del(id) {
+  const e = _t2023.byId.get(id); if (!e) return null;
+  _t2023.byId.delete(id); const S = _t2023.byCell.get(e._k); if (S) { S.delete(id); if (!S.size) _t2023.byCell.delete(e._k); }
+  return e;
+}
+function _t2023Keep(b) { if (_t2023Put(b)) _t2023.st.kept++; }
+function _t2023Boot() {
+  const c0 = process.cpuUsage(); let n = 0;
+  try {
+    const rows = db.db.prepare("SELECT id, owner_id, owner_name, x, y, data FROM buildings WHERE type = 'floor'").all();
+    for (const r of rows) {
+      let d = {}; try { d = r.data ? (JSON.parse(r.data) || {}) : {}; } catch (e) {}
+      if (_t2023Put({ id: 'b' + r.id, dbId: r.id, type: 'floor', ownerId: r.owner_id, ownerName: r.owner_name, x: r.x, y: r.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) n++;
+    }
+  } catch (e) { console.error(`[${ZONE_ID}] 🏠 [T2023] 바닥 표 부팅 읽기 실패(계속):`, e.message); }
+  _t2023.st.boot = n; { const c = process.cpuUsage(c0); _t2023.st.bootMs = (c.user + c.system) / 1000; }
+  //   DB 문 셋 — T1989 감싼 문 위에 한 겹. 메모리에 없는 벽 · 문 · 바닥이 생기거나 바뀌거나 지워지면 그 자리 방을 다시 본다(다음 틱 `roomsFlush`).
+  const _ins = db.insertBuilding, _upd = db.updateBuildingData, _del = db.deleteBuilding;
+  const _of = (id) => _t2023.byId.get('b' + id) || _t1989.byId.get('b' + id) || null;
+  const _touch = (e) => { if (e && !buildings.has(e.id)) { _t2023.st.touch++; try { roomsTouchBuilding(e); } catch (x) {} } };
+  db.insertBuilding = function (b) {
+    const dbId = _ins.call(db, b);
+    if (b && b.type === 'floor') { try { let d = {}; try { d = JSON.parse(b.data || '{}') || {}; } catch (e) {} if (_t2023Put({ id: 'b' + dbId, dbId, type: 'floor', ownerId: b.owner_id, ownerName: b.owner_name, x: b.x, y: b.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) _t2023.st.ins++; } catch (e) {} }
+    return dbId;
+  };
+  db.updateBuildingData = function (id, dataJson) {
+    _upd.call(db, id, dataJson);
+    const f = _t2023.byId.get('b' + id); if (f) { try { f.data = JSON.parse(dataJson || '{}') || {}; } catch (x) {} _t2023.st.upd++; }
+    _touch(_of(id));
+  };
+  db.deleteBuilding = function (id) {
+    const e = _of(id);
+    _del.call(db, id);
+    if (_t2023Del('b' + id)) _t2023.st.del++;
+    _touch(e);
+  };
+}
+//   ⓔ 부팅 시드 — DB 플레이어 바닥 칸을 층마다 큐에 넣는다(첫 틱 `roomsFlush` 가 판정 · 판정 입력은 T1989 표 + 바닥 표라 청크가 안 켜져도 선다)
+function _t2023Seed() {
+  const by = new Map();
+  for (const e of _t2023.byId.values()) { if (buildings.has(e.id)) continue; const f = e.floor | 0; if (!by.has(f)) by.set(f, []); by.get(f).push([Math.floor(e.x / BUILDING_SIZE), Math.floor(e.y / BUILDING_SIZE)]); }
+  for (const [f, L] of by) { _roomQueue(L, f); _t2023.st.seed += L.length; }
 }
 // 마을 정형 건물인가 — 발자국 렉트 태그(data.hut/bld/gran)가 그 표식이다(villages.js 가 전 행에 찍는다).
 //   이 태그가 있으면 **현행 렉트 컷어웨이 경로**가 정본이고 방 시스템은 손대지 않는다(회귀 0).
@@ -20653,6 +20722,7 @@ function _roomsApply(res) {
 //   ⇒ **다음 틱으로 미룬다.** 시드만 모아 두고 rebuildSpatialIndex() 직후에 한 번에 처리한다.
 //     지연은 한 틱(≈33ms)이라 사람 눈엔 없고, 연속 건축(벽 여러 장)은 자연히 한 번에 묶인다.
 const _roomPending = new Map();   // floor → Set("cx,cy")
+if (T2023_ROOM_STAY) _t2023Seed();   // ★[T2023 ⓔ] 켬 — `Rooms.init` · `_roomPending` 이 선 뒤(TDZ) · 첫 틱 판정
 function _roomQueue(cells, floor) {
   const f = floor | 0;
   if (!_roomPending.has(f)) _roomPending.set(f, new Set());
@@ -20697,6 +20767,7 @@ function roomsDropChunk(c) {
   const gone = [];
   for (const b of c.buildings.values()) {
     if (b.type !== 'floor') continue;
+    if (T2023_ROOM_STAY && _t2023Ok(b)) { _t2023.st.keepRoom++; continue; }   // ★[T2023 ⓐ] 켬 — 플레이어 바닥의 방은 남긴다(판정 입력은 T1989 표 + 바닥 표)
     const id = Rooms.roomIdAt(Math.floor(b.x / BUILDING_SIZE), Math.floor(b.y / BUILDING_SIZE), b.floor || 0);
     if (id && Rooms.dropRoom(id)) gone.push(id);
   }
