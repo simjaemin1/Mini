@@ -13,3 +13,4 @@ test-t1471-map-gate.js | 지도 고침 문 — 이 가지의 지도 ↔ 갈라�
 test-road-day-off.js | 끔 팔(T1529_WELCOME_BOX='0' — 예전 글자 그대로)을 재는 하네스라 옛 제품 위에서도 초록 · T1553 · PM land1103
 test-t1163-welcome-sig.js | 끔 팔(T1529_WELCOME_BOX='0' 을 박음 — 종전 서명 그대로)만 재는 하네스라 옛 제품 위에서도 초록 · T1609 회부 4 · PM 12-05
 e2e-t1163-welcome-sig.js | 위와 같다(끔 팔 화면 판) · T1609 회부 4 · PM 12-05
+test-t1970-resume-full.js | 세계 tgz(/mnt/project-files/worlds/T1879/live-d70b.tgz)가 있는 상자에서만 판을 돌림 — CI 는 건너뜀(RC 0 · 표지 없음)이라 옛 제품 위 빨강을 못 냄 · 저장 · 다시 뜸 코드를 만진 착지 때 PM 이 착지 트리에서 돌림(land1126 · 족보 1370)
