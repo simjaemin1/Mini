@@ -2,7 +2,7 @@
 // (@regress 없음 — 러너 밖 · T2001 ③ 죽였다 띄운 봇 판 · 제품 무변) 로컬 꼴 뜬 세계(live-d70b · ck 71)를 벽시계 그대로 띄우고(원자 모드 = 도적 점검 문 참 · T1979 판틀)
 //   봇 하나가 그 마을 곳간과 팔기 · 사기 · 납품을 섞어 거래하다 KILL 번째 거래 뒤(사람 저장이 central 에 닿게 2초) 존을 SIGKILL → 같은 DB 로 다시 띄운다.
 //   판정: ① 얹은 곳간(얹기가 쓴 행) = 죽은 DB 행 + 그 마을 일지 차 합(품목마다) ② 사람 행 가방(central) 죽기 전 = 다시 뜬 뒤.
-// 쓰는 법: T1984_DOOR_JOURNAL=1|미설정 T2001_KILL=<번째> node 계측/T2001_2026-12-09/t2001-killbot.js <판 폴더> <ck 폴더>
+// 쓰는 법: T1984_DOOR_JOURNAL=미설정(켬 · T2011)|0(끔) T2001_KILL=<번째> node 계측/T2001_2026-12-09/t2001-killbot.js <판 폴더> <ck 폴더>
 'use strict';
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
@@ -96,7 +96,7 @@ const add = (a, b) => { const d = Object.assign({}, a); for (const [k, x] of Obj
   C = boot([path.join(ROOT, 'server', 'central.js')], Object.assign({}, process.env, { PORT: String(CPORT), DB_PATH: `${DDIR}/central.db`, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' }), 'central');
   if (!(await FB.waitUp(C, /central server up on/, { name: 'central' })).ok) throw new Error('central 기동 실패');
   const upZ = async (tag) => { Z = boot(['-r', path.join(ROOT, 'scripts', 't577-server-hook.js'), WRAP], zoneEnv(), tag); if (!(await FB.waitUp(Z, /zone server up on/, { name: 'zone', capMs: 900000 })).ok) throw new Error('zone 기동 실패'); };
-  const R = { knob: process.env.T1984_DOOR_JOURNAL || null, kill: KILL };
+  const R = { knob: process.env.T1984_DOOR_JOURNAL == null ? 'unset(on)' : process.env.T1984_DOOR_JOURNAL, kill: KILL };
   await upZ('zone1');
   let L0 = null; for (let i = 0; i < 120; i++) { L0 = await look({ vils: true }); if (L0 && !L0.nov && L0.vils && L0.vils.length) break; await sleep(2000); }
   R.day0 = L0.wday; R.atomic = L0.atomic;

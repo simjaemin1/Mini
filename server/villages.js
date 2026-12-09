@@ -20602,12 +20602,12 @@ function villageByDbId(dbId) { return (state.byDbId && state.byDbId.get(dbId | 0
 //   곳간 거래 일지 둘째 걸음(쓰는 쪽 · S5 T1979 후보 B · T1984 설계 한 장). 원자 모드(`_warSnapNeedsAtomic`)에서 플레이어 곳간 문(거래소 팔기 · 사기 ·
 //   게시판 납품 · 회관 넣기 · 기부 · 꺼내기)은 온 세계 원자 저장(1.3 ~ 1.6초 · 존 모두가 멈춤 · T1979) 대신 그 문이 곳간에 한 일
 //   (`granary-lots.journalEnd` — 칸 값 a→b · 로트 차례)을 일지 표에 한 줄 쓴다. 마을 행이 쓰이면 DB 가 같은 트랜잭션에서 그 마을 일지를 지운다.
-//   ⚠ 이 카드는 반쪽 — 다시 뜰 때 일지를 얹는 문(부팅)은 다음 카드(T1996 PM 결정). 그래서 켬 기본으로 두지 않는다.
+//   ★[T2001] 다시 뜰 때 얹는 문(`_t2001Replay`) · ★[T2011] 켬 기본(PM 결정: 곳간 거래마다 존 모두 1.4초 멈춤 = 버그 · 값 무변 — 원자 모드 밖에선 아무 문도 일지를 안 탄다).
 //   옛 길(지금 길 = 원자 저장)로 떨어지는 조건(T1984 설계 §5): ① 일지 표지(`bad` — 되돌린 문 · 다른 마을 장부 · 사람의 눈 · 숫자 아닌 칸)
 //   ② `base`(그 마을 행이 마지막으로 쓰인 순간의 곳간 값 — 여섯 쓰기 자리 뒤 `_t1996Mark`) + 앞 일지 차 + 이 문 차 < 0 인 칸(또는 base 없음 — 부팅 뒤 첫 행 쓰기 전)
 //   ③ 마감 중(`tickJobs` · `_t731`) ④ 곳간 · 국고 밖 칸을 바꾸는 문(위세품 · 집터 · 구제 한 끼 — 토큰을 안 받는다) ⑤ T732 끔(장부 없음 → 토큰 null).
 //   들머리(`t1996Begin`)와 쓰기(`t983Save(v, tok)`)는 같은 동기 턴 — 턴이 끝나면(마이크로태스크) 쓰지 않은 토큰은 버린다(그 사이 econ 틱 · await 0).
-const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL === '1';
+const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL !== '0';   // ★[T2011] 켬 기본(미설정 = 켬 · `=0` 되돌림 — 남은 일지는 끔으로 떠도 얹는다 · `_t732Boot`)
 const _t1996Stat = { begin: 0, journal: 0, bytes: 0, maxBytes: 0, ms: 0, maxMs: 0, drop: 0, old: { bad: 0, base: 0, noBase: 0, close: 0, tok: 0, err: 0 }, last: null };
 let _t1996Tok = null, _t1996Seq = null;
 function _t1996Nums(o) { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const x = o[k]; if (typeof x === 'number') out[k] = x; } return out; }

@@ -36,7 +36,7 @@ const BAITS = [
 console.log('\n=== T1996 켬이면 플레이어 곳간 문이 일지 한 줄(`T1984_DOOR_JOURNAL`) ===');
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'), Z = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8'), D = fs.readFileSync(path.join(ROOT, 'server', 'zone-local-db.js'), 'utf8');
-ok(V.includes("const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL === '1';"), "손잡이 '1' 만 켬(끔 기본)");
+ok(V.includes("const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL !== '0';"), "손잡이 켬 기본 · '0' 만 끔(T2011)");
 {
   const doors = ["t1996Begin(vil, _donVil ? 'donate' : 'hall')", "t1996Begin(vid | 0, 'withdraw')", "t1996Begin(vid | 0, 'trade')", "t1996Begin(vid | 0, 'deliver')"];
   const toks = (Z.match(/SimVillages\.t983Save\([^)]*, _tj\)/g) || []).length;
@@ -174,7 +174,8 @@ const brief = (r) => r && (r.err ? r.err : J({ doors: (r.doors || []).map((d) =>
 
 (async () => {
   const ON = { T1984_DOOR_JOURNAL: '1' };
-  const [off, on, n732, b1, b2, b3] = await Promise.all([run('off', BASE, {}), run('on', BASE + 1, ON), run('n732', BASE + 2, Object.assign({ T732_MOMENT_LOT: '0' }, ON)),
+  const [off, on, n732, b1, b2, b3] = await Promise.all([run('off', BASE, { T1984_DOOR_JOURNAL: '0' }),   // ★[T2011] 켬 기본 — 끔 판은 '0'
+    run('on', BASE + 1, ON), run('n732', BASE + 2, Object.assign({ T732_MOMENT_LOT: '0' }, ON)),
     run('b1', BASE + 3, Object.assign({ T1996_BAIT: J(BAITS[0].slice(1)) }, ON)), run('b2', BASE + 4, Object.assign({ T1996_BAIT: J(BAITS[1].slice(1)) }, ON)), run('b3', BASE + 5, Object.assign({ T1996_BAIT: J(BAITS[2].slice(1)) }, ON))]);
   if (process.env.T1996_DUMP) console.log(JSON.stringify({ off, on, n732 }, null, 1).slice(0, 30000));
   const D6 = ['sell', 'buy', 'deliver', 'donate', 'hall', 'withdraw'];
