@@ -151,6 +151,7 @@ function kidEnv({ seed, port, db, out, days }) {
       ZONE_ID: process.env.T577_ZONE || 'hanbando', PORT: String(port), DB_PATH: db,   // ★[T1471] `T577_ZONE` — 다른 존 판(닛폰 · 끔 = 종전 한반도)
       ENABLE_VILLAGES: '1', CENTRAL_URL: 'http://localhost:1',
       VILLAGE_DAY_MS: process.env.VILLAGE_DAY_MS || '250',
+      T2019_DIST_CACHE: process.env.T2019_DIST_CACHE || require('path').join(os.tmpdir(), 'durango-dist-cache'),   // ★[T2030] 판 러너 — 부팅 거리 표 디스크 캐시를 판마다 다른 판 폴더가 아닌 한 곳에(교역로 캐시 꼴 · `=0` 이면 끔 그대로 넘김)
       T315_MAPBEDS: KID_MAPBEDS,   // ★[T914] 집 행위 켬 판 기본 '1'(지은 침상이 묶는다) · 끔 판 기본 '0'(종전)
       ...(KID_TRIPDAY != null ? { T627_TRIP_DAY: KID_TRIPDAY } : {}),   // ★[T914] 집 행위 켬 판 기본 '1'(크루 몫 = 정본 운영 하루) · 끔 판은 안 준다(종전)
       ...(KID_WAL != null ? { T696_WAL: KID_WAL } : {}),   // ★[T941] 가상 시계 판 기본 '0'(WAL 일꾼 끔 — 값 무변 · 디스크) · 벽시계 판은 안 준다(종전)

@@ -164,8 +164,8 @@ check('⑦ 글자 — 부팅 줄이 폴더를 고름(빈 글자 = 종전 부름)
   assert.strictEqual(src.split('    T2019_DIST_CACHE = _t2019Dir(db);').length - 1, 1);
   assert.strictEqual(src.split('    try { if (T2019_DIST_CACHE) computeAndInjectDistMatrix(undefined, { t2019: 1 }); else computeAndInjectDistMatrix(); } catch (e) {').length - 1, 1);
 });
-check('⑧ 기본 폴더 — 미설정 = 끔(켬 커밋 앞) · :memory: · DB 없음 = 끔 · `=0` = 끔(파일 0)', () => {
-  assert.strictEqual(P0.o.dirOf, '');   // ★[T2030] 켬 커밋 앞 — 미설정 = 끔 assert.strictEqual(P0.o.dirMem, ''); assert.strictEqual(P0.o.dirNone, '');
+check('⑧ 기본 폴더 — 미설정 = 세계 DB 곁 .dist-cache · :memory: · DB 없음 = 끔 · `=0` = 끔(파일 0)', () => {
+  assert.strictEqual(P0.o.dirOf, path.join('/a/b', '.dist-cache'));   // ★[T2030] 켬 기본 assert.strictEqual(P0.o.dirMem, ''); assert.strictEqual(P0.o.dirNone, '');
   assert.strictEqual(Z0.o.dirOf, ''); assert.strictEqual(Z0.o.knob, ''); assert.strictEqual(Z0.o.S.hit + Z0.o.S.miss + Z0.o.S.wrote, 0); assert.strictEqual(Z0.o.mat, P0.o.mat);
   assert.strictEqual(P0.o.knob, ''); assert.strictEqual(P0.o.S.hit + P0.o.S.miss + P0.o.S.wrote + P0.o.S.bad, 0);
 });

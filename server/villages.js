@@ -4601,7 +4601,7 @@ function* _t977Verify(B0, isBlk, gw, _pr) {
   }
   return true;
 }
-// ★★[T2019 2026-12-09 · 손잡이 `T2019_DIST_CACHE=<폴더>` · 끔 기본(미설정 = 아래 줄들 무동작 · 부팅 부름 글자 그대로)] **부팅 거리행렬을 디스크에서 읽는다.**
+// ★★[T2019 2026-12-09 · 손잡이 `T2019_DIST_CACHE=<폴더>` · ★[T2030] 켬 기본(미설정 = 세계 DB 곁 `.dist-cache/` · 되돌림 `=0` = 종전 부름 글자 그대로)] **부팅 거리행렬을 디스크에서 읽는다.**
 //   부팅 전쌍 BFS(51마을 1,275쌍)는 서버를 띄울 때마다 20 ~ 27초다 — 같은 지형 · 같은 마을 자리면 같은 표를 다시 짓는다.
 //   표가 읽는 것(보고/T2019 §1): 마을 이름 · 좌표 · 격자 꼴 · 짓는 코드 · 그리고 지형 술어 두 개의 답뿐이다 — `ta.isBlocked`(바위 · 물 − 다리(시딩 + 마을이 지은 것) · 그때 환호)와
 //     `ta.isBridgeCell`(코스 칸 다리 구제 · `coarseOpen`). 이웃 잇기(`_t598EdgeOk` · T1327 켬 기본)도 같은 `isBlocked` 로 몸 칸을 본다. 플레이어 구조물 · 날 · 철은 안 읽는다
@@ -4613,13 +4613,15 @@ function* _t977Verify(B0, isBlk, gw, _pr) {
 //   쓰기는 임시 파일 → 이름 바꾸기 · 깨진 파일은 버리고 짓는다. 부팅 부름 한 자리만(`opts.t2019` — 부팅 줄이 켬일 때만 준다 · 두 메모가 빈 때만).
 //   무효화 · 덧짓기 셈은 적지 않는다(보고/T2019 §2 — 그 셈의 메모 칸은 부팅 BFS 와 달라 다음 부팅에 그 메모를 놓으면 종전과 갈린다).
 const _T2019_ENV = process.env.T2019_DIST_CACHE;
-const T2019_OFF = !_T2019_ENV || _T2019_ENV === '0';   // ★[T2030] 손잡이 글자 — `=0` 끔 · `=<폴더>` 그 폴더 · 미설정(아래 `_t2019Dir`)
+const T2019_OFF = !_T2019_ENV || _T2019_ENV === '0';   // ★[T2030] 손잡이 글자 — `=0` 끔 · `=<폴더>` 그 폴더 · ★미설정 = 켬 기본(부팅 줄이 세계 DB 곁 폴더를 고름 · 아래 `_t2019Dir`)
 let T2019_DIST_CACHE = T2019_OFF ? '' : _T2019_ENV;   // ★[T2030] 부팅 줄이 고른 폴더(`_t2019Dir`) — 빈 글자면 이 길 무동작
 //   ★[T2030] 부팅 줄이 쓸 폴더 — `=0` · 미설정이면 '' · `=<폴더>` 면 그 폴더. 기본 폴더(켬 커밋)는 세계 DB 곁 `.dist-cache/`(존 DB `server/zone-local-db.js` `DB_PATH` 를 `dbPath` 로 받음 · `:memory:` · 없음 = '')
 function _t2019Dir(db) {
   if (_T2019_ENV === '0') return '';
   if (_T2019_ENV) return _T2019_ENV;
-  return '';
+  const p = db && db.dbPath;   // ★[T2030 · PM 결정 족보 1431] 켬 기본 — 세계 DB 곁(`<DB 폴더>/.dist-cache/` · .gitignore) · `:memory:` · DB 없음 = 끔
+  if (!p || p === ':memory:') return '';
+  return require('path').join(require('path').dirname(require('path').resolve(p)), '.dist-cache');
 }
 const T2019_VER = 'T2019/2';
 const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, bytes: 0, why: null };
