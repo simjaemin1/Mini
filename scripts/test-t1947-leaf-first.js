@@ -11,7 +11,7 @@
 //   (다) 켬 ↔ 끔 = 청하는 그림의 **집합이 같다**(차례만 다르다 → 맨 끝 화면 같음) · 세 날 모두
 //   (라) 받을 철 판이 없는 날(9/1)은 켬도 끔과 **차례까지 같다**(철 판이 없으니 바뀔 것 0)
 //   (마) 종 차례: 화면 안 나무가 있는 종의 철 판이 먼저 · 연속 — 나무 한 그루가 화면에 들어오면 그 종만 앞으로 가고 나머지의 차례는 그대로(입력을 조금 바꾸면 출력이 조금)
-//   (바) 손잡이: 서버 `T1947_LEAF_FIRST` 는 끔 기본(`=== '1'` 만 켬) · welcome `leafSeason.first` 한 칸 · 클라 글자에 env 이름 0 · 칸 없으면 클라 켬 길 무동작
+//   (바) 손잡이: 서버 `T1947_LEAF_FIRST` 는 켬 기본(`!== '0'` · `'0'` 만 끔 — T1967 에서 켬 기본으로 올림) · welcome `leafSeason.first` 한 칸 · 클라 글자에 env 이름 0 · 칸 없으면 클라 켬 길 무동작
 // ★미끼 셋(파일 안 · 사본의 바꾼 자리 1곳을 세고 · 어느 줄이 빨강인지 단언한다):
 // ★덧붙임 T1967(`T1967_LEAF_TODAY` · 끔 기본): (사) 켬 = 그날 서는 철 판만 앞(높은 차례) · 그날 안 서는 철 판 · 철 판이 대신하는 여름 잎 판은 **맨 뒤** · 청하는 집합은 `first` 만 켠 판과 같다 — 10/31 앞 여섯 장 1,559 KB(보고 T1947 의 쓰는 철 판 여섯 장 1,559,354 바이트) · 1/15 앞 열 장
 //   (아) 날이 넘어가면(10/31 → 11/20 달력) 새로 쓰게 된 판은 높은 차례로 다시 청한다(그림이 비는 프레임 방지) · (자) 손잡이: `today` 칸 하나 · 끔 기본 · `first` 없으면 무동작 · 클라 글자에 env 이름 0
@@ -93,10 +93,10 @@ function checks(src) {
     put('마', a[0] === 'grape' && b.indexOf('mulberry') < a.indexOf('mulberry') && JSON.stringify(restA) === JSON.stringify(restB) && b.indexOf('mulberry') === 1 && first0(WA) !== undefined,
       `화면 안 종 차례 ${a.join('·')} → 산뽕 한 그루 더 ${b.join('·')}`); }
   // (바) 손잡이 글자
-  { const srv = /const T1947_LEAF_FIRST = process\.env\.T1947_LEAF_FIRST === '1';/.test(ZONE) && /\.\.\.\(T1947_LEAF_FIRST \? \{ first: 1 \} : \{\}\)/.test(ZONE);
+  { const srv = /const T1947_LEAF_FIRST = process\.env\.T1947_LEAF_FIRST !== '0';/.test(ZONE) && /\.\.\.\(T1947_LEAF_FIRST \? \{ first: 1 \} : \{\}\)/.test(ZONE);
     const clientEnv = /T1947_LEAF_FIRST/.test(src.replace(/\/\/[^\n]*/g, ''));
     const off = world(src, { cal: dayCal(10, 31), first: false }); off.api.ensure();
-    put('바', srv && !clientEnv && off.calls.every((c) => !c[1]), `서버 끔 기본 · 칸 한 줄 ${srv} · 클라 코드에 env 이름 ${clientEnv ? '있음' : '0'} · 칸 없으면 높은 차례 ${off.calls.filter((c) => c[1]).length}`); }
+    put('바', srv && !clientEnv && off.calls.every((c) => !c[1]), `서버 켬 기본('0' 만 끔) · 칸 한 줄 ${srv} · 클라 코드에 env 이름 ${clientEnv ? '있음' : '0'} · 칸 없으면 높은 차례 ${off.calls.filter((c) => c[1]).length}`); }
   // (사) 켬(+ today) = 그날 서는 철 판만 앞 · 안 서는 철 판 · 대신하는 여름 잎 판은 맨 뒤 · 집합은 first 만 켠 판과 같다
   //     두 길: 나무를 하나도 모를 때(종 단위 — 어느 나무라도 고를 수 있는 판) · 나무를 알 때(그 나무가 실제로 고르는 판 — `_speciesPick` 에 묻는다)
   { const kb = (n) => PACK.kb[n] || 0; let bad = 0, why = '', info = [];
@@ -129,7 +129,7 @@ function checks(src) {
   return R;
 }
 const NAMES = { 가: '끔 = 청하는 차례가 종전과 같다(세 날 · 높은 차례 0)', 나: '켬 10/31 = 철 판 18장이 맨 앞 · 전부 높은 차례 · 그 밖은 0', 다: '켬 ↔ 끔 = 청하는 그림 집합이 같다(차례만 다르다)', 라: '받을 철 판 없는 날(9/1) = 켬도 차례까지 같다',
-  마: '종 차례 — 화면 안 나무의 종이 먼저 · 한 그루 변화 = 그 종만 이동', 바: '손잡이 — 끔 기본 · 칸 하나 · 클라 상수 0 · 칸 없으면 무동작',
+  마: '종 차례 — 화면 안 나무의 종이 먼저 · 한 그루 변화 = 그 종만 이동', 바: '손잡이 — 켬 기본(`=0` 만 끔) · 칸 하나 · 클라 상수 0 · 칸 없으면 무동작',
   사: '[T1967] 켬 = 그날 서는 철 판만 앞 · 안 서는 철 판 · 대신하는 여름 잎 판은 맨 뒤 · 집합 같음', 아: '[T1967] 날 넘김 = 새로 서는 판을 높은 차례로 다시 청함', 자: '[T1967] 손잡이 — 끔 기본 · 칸 하나 · first 없으면 무동작' };
 
 say('[원본 — 철 잎 판 먼저 받기]');

@@ -12027,10 +12027,10 @@ const T1653_LEAF_DATES = process.env.T1653_LEAF_DATES !== '0';
 //   끔이면 그 칸이 없다 ⇒ welcome 바이트 = T1653 · 클라는 열매 달린 나무를 종전 `_a`(가을 잎 + 열매 한 장)로 그린다 · 화소 같음. 켬이면 클라가 그 나무의 그날 철 판(초록 · 가을 잎 · 낙엽 뒤엔 빈 가지)을 고르고
 //   그 위에 열매만 투명 판(`tree_species.json` 의 `over` 칸 · `_r`)을 얹는다 — 잎이 진 판 위에는 열매를 안 얹는다. 서버 열매 비트(`fs` · `fruitNow`)는 무변(서버는 그림을 안 고른다).
 const T1658_FRUIT_OVER = process.env.T1658_FRUIT_OVER !== '0';
-// ★★[T1947 2026-12-09 · T1939 회부 2] **철 잎 판을 나무 그림 줄 맨 앞에** — 손잡이 `T1947_LEAF_FIRST`(**끔 기본** · `'1'` 만 켬 · 서버 env 하나 → welcome `uiCfg.leafSeason.first = 1` · 클라 상수 0).
+// ★★[T1947 2026-12-09 · T1939 회부 2] **철 잎 판을 나무 그림 줄 맨 앞에** — 손잡이 `T1947_LEAF_FIRST`(**켬 기본**[T1967] · `'0'` 만 끔 · 서버 env 하나 → welcome `uiCfg.leafSeason.first = 1` · 클라 상수 0).
 //   느린 망(42 KB/s)에서 철 잎으로 바뀌는 때가 503초였다 — 나무 그림 50장(8.4 MB)이 게임 그림 전체(38 MB)와 한 몫을 나눠 쓰는데 철 잎 판이 줄 맨 뒤였다.
 //   켬이면 클라가 그날 서는 철 판(가을 · 겨울 · 종 표의 칸)을 높은 차례(`fetchPriority = 'high'`)로 · 화면 안 나무의 종부터 청한다. 받는 차례만 바뀐다 — 그림 · 이름 · 고르기 · 화소는 같다. 끔이면 칸이 없다 = welcome 바이트 종전.
-const T1947_LEAF_FIRST = process.env.T1947_LEAF_FIRST === '1';
+const T1947_LEAF_FIRST = process.env.T1947_LEAF_FIRST !== '0';   // ★[T1967 · PM 켬 기본] 미설정 = 켬 · `'0'` 만 끔(되돌리기 `T1947_LEAF_FIRST=0` → welcome 에 `first` 칸 없음 = 바이트 종전)
 // ★★[T1967 2026-12-09 · T1947 덧붙임] **그날 안 서는 철 판 · 철 판이 대신하는 여름 잎 판은 줄 맨 뒤로** — 손잡이 `T1967_LEAF_TODAY`(**끔 기본** · `'1'` 만 켬 · `T1947_LEAF_FIRST` 가 켜져 있을 때만 뜻이 있다 · welcome `uiCfg.leafSeason.today = 1`).
 //   받는 차례만 바뀐다(받는 그림 집합 · 이름 · 화소 같음 · 서버 값 0). 끔 = 칸 없음 = welcome 바이트 종전.
 const T1967_LEAF_TODAY = process.env.T1967_LEAF_TODAY === '1';

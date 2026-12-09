@@ -525,7 +525,7 @@
       for (const x of sps) for (const nm of (x[k] || [])) _sprite(nm, hi);
     }
   }
-  // ★★[T1947 2026-12-09 · T1939 회부 2] 철 잎 판을 나무 그림 줄 맨 앞에 — 손잡이 = 서버 welcome `uiCfg.leafSeason.first`(T1947_LEAF_FIRST · **끔 기본** · 칸이 없으면 이 길 전부 무동작 = 종전).
+  // ★★[T1947 2026-12-09 · T1939 회부 2] 철 잎 판을 나무 그림 줄 맨 앞에 — 손잡이 = 서버 welcome `uiCfg.leafSeason.first`(T1947_LEAF_FIRST · **켬 기본**[T1967] · 되돌림 `=0` 이면 칸이 없다 = 이 길 전부 무동작 = 종전).
   //   느린 망에서 철 잎으로 바뀌는 때가 503초였다(철 판이 줄 맨 뒤 — 그림 38 MB 와 한 몫을 나눴다). 켬: 그날 서는 철 판(`_t1629Slots` — 가을 · 겨울 칸)을 높은 차례로(`_sprite(…, true)`)
   //   · 화면 안 나무가 많은 종부터 청한다. 받는 차례만 바뀐다 — 고르기 · 이름 · 그림 · 화소는 같다(여름 잎 · 열매 · 묘목 판은 종전 차례 · 낮은 차례 그대로 = 철 판 뒤).
   function _t1947On() { const L = (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.leafSeason : null; return !!(L && L.days > 0 && L.first); }
