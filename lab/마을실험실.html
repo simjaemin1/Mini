@@ -15012,7 +15012,9 @@ const T1929_FAMINE_MF = (typeof process !== 'undefined' && process.env && proces
 //       ② 땅 무게를 읽는 곳(실현 배분 후보 · 사냥꾼 0 명 폴백 · 기근 블록 · 식량 일꾼 0 강제 전환 · 무기 없는 전사 되돌리기)은 `land.game` 대신
 //          서버가 날마다 싣는 `v._t1936Game` = 무리터 바탕 × (지금 몸 ÷ 처음 몸)(바닥 없음 — 사냥꾼이 쫓을 수 있는 몸 = 그 마을 무리터에 집을 둔 몸) — 몸 0 = 0 · 몸이 돌아오면 다시 선다.
 //   서버가 그 칸을 안 실은 마을(몸 판 밖 · 랩)은 종전 글자. `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 새 수 0.
-const T1936_HUNT_SEEN = (typeof process !== 'undefined' && process.env && process.env.T1936_HUNT_SEEN === '1');
+//   ★[T1955 · 켬 기본 · 승인 대기 · PM 족보 1339] 미설정 · 그 밖 = 켬 · `=0` 만 되돌림(종전 바이트). 지금 기본 세계(몸 판 짐승 `T1331_BEAST_BODY` 끔)는 서버 칸 `_t1936Game` 이 안 서서
+//     켬 = 끔(정본 famine 1020:400 같음 1/1 · fp200 1020 · 7 · 42 200/200 · 보고 T1955) — 밭 세계(몸 판)를 켜는 날 저절로 따라온다(k1000 45날 사냥꾼-날 −30 % · 보고 T1949).
+const T1936_HUNT_SEEN = (typeof process !== 'undefined' && process.env && process.env.T1936_HUNT_SEEN !== '0');
 function t1936On(v) { return !!(T1936_HUNT_SEEN && v && typeof v._t1936Game === 'number' && huntActOn(v)); }
 function _t1936G(v) { return t1936On(v) ? v._t1936Game : v.land.game; }   // 켬 = 몸에서 읽은 사냥 땅 무게 · 끔 = `land.game`
 // ★[T1936 ③ · T1949 · PM 족보 1331] 전환 문의 나가는 쪽(옮길 사람 · 지금 일의 떠날 값)도 같은 읽기 — 켬 · 사냥꾼 = 실현 고기 0 이면 0 · 아니면 기회비용의 땅 무게를 무리터 몸(`_t1936Game`)으로.

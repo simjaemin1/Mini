@@ -2,7 +2,7 @@
 // @regress
 // @bait 3
 'use strict';
-// === scripts/test-t1936-hunt-seen.js — T1936 사냥꾼은 잡히는 만큼만 나간다(끔 기본 `T1936_HUNT_SEEN` · 사냥 실물 `T1195_HUNT_REAL=1` 세계) ===
+// === scripts/test-t1936-hunt-seen.js — T1936 사냥꾼은 잡히는 만큼만 나간다(켬 기본(T1955 · 되돌림 `=0`) `T1936_HUNT_SEEN` · 사냥 실물 `T1195_HUNT_REAL=1` 세계) ===
 //   마을: 사냥 땅 무게가 가장 큼(game 2.5 × 0.7 > 비옥 0.3 × 1.5 · 물 0.2 × 1.2) · 행위 호스트 묶음(`bindProductionActs` — `huntActOn` 참).
 //   서버가 싣는 칸 `v._t1936Game`(무리터 몸에서 읽은 사냥 땅 무게)을 0(짐승 0) · 2.5(짐승이 돌아옴)로 둔다.
 //   ① 끔 — 네 줄(실현 배분 후보 · 실현 고기 0 폴백 · 기근 블록 · 강제 전환 · 무기 없는 전사) 모두 사냥꾼(종전 — `land.game` 만) · 칸을 둬도 같은 답.
@@ -21,7 +21,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const BAITS = {
   fallback: { file: 'sim/economy-sim.js', from: "if (!any && job === 'hunter' && t1936On(v)) { out.push([job, 0]); continue; }", to: "" },
-  offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1936_HUNT_SEEN === '1');", to: "true);" },
+  offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1936_HUNT_SEEN !== '0');", to: "true);" },
   leave: { file: 'sim/economy-sim.js', from: "const e = v._allocEma; if (!(e && e.meat > 0)) return 0;", to: "" },
 };
 if (process.argv.includes('--worker')) {
@@ -89,10 +89,10 @@ const A = {
   onNone: (o, off) => { assert.deepStrictEqual(o.none, Object.assign({}, off.none), '서버 칸 없는 마을은 종전 답'); },
 };
 console.log('=== test-t1936-hunt-seen ===');
-const R0 = run(null), R1 = run('1'), Rz = run('0');
+const R0 = run('0'), R1 = run('1'), Rn = run(null);   // ★[T1955] 켬 기본 — 끔 = `=0`
 console.log('  끔', JSON.stringify(R0.o.zero), '\n  켬 짐승 0', JSON.stringify(R1.o.zero), '\n  켬 돌아옴', JSON.stringify(R1.o.back));
 check('① 끔 — 다섯 자리 모두 사냥꾼(종전 · land.game) · 서버 칸 0/2.5 를 둬도 같은 답', () => A.off(R0.o));
-check('① 끔 `=0` 도 같은 답(미설정과 같음)', () => assert.deepStrictEqual(Rz.o, R0.o));
+check('① [T1955] 미설정 = 켬(`=1` 과 같은 답)', () => assert.deepStrictEqual(Rn.o, R1.o));
 check('② 켬 · 짐승 0 — 후보 · 기근 블록 · 실현 폴백 · 강제 전환 · 무기 없는 전사 모두 사냥꾼 안 뽑음', () => A.onZero(R1.o));
 check('③ 켬 · 짐승이 돌아옴 — 다시 사냥꾼(실현 고기 있음 포함)', () => A.onBack(R1.o));
 check('④ 켬 · 사냥꾼이 나갔는데 실제 고기 0 — 땅 무게가 커도 사냥꾼 아님(폴백 안 감)', () => A.onReal0(R1.o));
@@ -101,7 +101,7 @@ check('⑥ [T1949] 켬 · 사냥꾼이 나갔는데 실제 고기 0 — 전환 �
 check('[자명 통과 금지] 판 마을: 사람 8 · 끔 후보가 사냥꾼(땅 무게 1위)', () => { assert.strictEqual(R0.o.zero.N, 8); assert.strictEqual(R0.o.zero.cand, 'hunter'); });
 const EXPECT = { fallback: 'onReal0', offdiff: 'off', leave: 'onLeave' };
 function baitRed(b) {
-  const r1 = run('1', b), r0 = run(null, b);
+  const r1 = run('1', b), r0 = run('0', b);
   assert(r1.stderr.includes('T1936_BAIT_SITES=1') && r0.stderr.includes('T1936_BAIT_SITES=1'), '미끼가 제품 한 곳을 바꿨다');
   let red = false; try { A[EXPECT[b]](b === 'offdiff' ? r0.o : r1.o); } catch (e) { red = true; }
   assert(red, '그 단언이 빨강이어야 한다: ' + EXPECT[b]);
