@@ -24227,14 +24227,26 @@ function t1650PriceFn(v, r) {
 //   연장(tool · bronze_tool · iron_tool) 한 자루 값을 그 마을에서 그 연장이 제 수명 동안 더 내는 먹을 것(`t1580ToolGain` · 식량 단위) × 그 마을 먹을 것 값 아래로 안 매긴다.
 //   두 곳에 같은 바닥: ⓐ 그림자 값(`computeShadowPrices` · `shadowPricesOf` — 플레이어 견적 · 마을 결정이 읽는 값) ⓑ 파는 쪽 정산(`_impactBuyV2` — 찾아온 상인 · 되사 가는 짐).
 //   결손 없는 마을 · 다른 품목 = 종전 값. 새 수 0(0.02 · 0.4 · 0.25 · 1.4 는 T1580 의 값). 끔 = 이 함수를 안 부름 = 종전 바이트.
-const T1995_TOOL_USE_FLOOR = (typeof process !== 'undefined' && process.env && process.env.T1995_TOOL_USE_FLOOR === '1');
+// ★[T2000] 값 `sell` = 파는 자리에만 — 정산(`_impactBuyV2`) 바닥과 플레이어가 그 마을에서 연장을 사는 견적(`server/trade.js` 가 `t1995SellPx` 로 받을 것 칸에) ·
+//   그림자 값 표(`computeShadowPrices` · `shadowPricesOf` — 마을 결정층이 읽는 칸)는 안 올린다. `=1` = T1995 그대로(두 곳 다) · 그 밖 = 끔.
+const T1995_MODE = (() => { const r = typeof process !== 'undefined' && process.env ? process.env.T1995_TOOL_USE_FLOOR : undefined; return r === '1' ? '1' : (r === 'sell' ? 'sell' : null); })();
+const T1995_TOOL_USE_FLOOR = T1995_MODE != null;   // 정산 바닥(두 값 다)
+const T1995_PX_FLOOR = T1995_MODE === '1';          // 그림자 값 표 바닥(`=1` 만)
 const _T1995_TOOLS = { tool: 1, bronze_tool: 1, iron_tool: 1 };
-const _t1995Stat = { floorN: 0, bindN: 0, heldQ: 0, soldAtFloorQ: 0, pxN: 0, pxBind: 0 };
+const _t1995Stat = { floorN: 0, bindN: 0, heldQ: 0, soldAtFloorQ: 0, pxN: 0, pxBind: 0, qN: 0, qBind: 0 };
 function _t1995Floor(v, ctx) {   // 0 = 바닥 없음
   if (!(v1.t1580ToolGap(v) > 0)) return 0;
   const g = v1.t1580ToolGain(v);
   if (!(g > 0)) return 0;
   return g * _priceFromV2(_targetV2(v, 'food', ctx || _targetCtxV2(v)));
+}
+// ★[T2000] `sell` — 플레이어가 그 마을에서 연장 r 을 받을(마을이 팔) 때의 한 자루 값 = max(그림자 값, 바닥) · 그 밖(끔 · `=1` · 연장 아님) = p 그대로
+function t1995SellPx(v, r, p) {
+  if (T1995_MODE !== 'sell' || !_T1995_TOOLS[r]) return p;
+  const X = _t1995Floor(v);
+  _t1995Stat.qN++;
+  if (X > 0 && p < X) { _t1995Stat.qBind++; return X; }
+  return p;
 }
 function _t1995Px(v, prices, ctx) {   // 그림자 값표의 연장 칸에 바닥(있는 칸만)
   let X = null;
@@ -24256,7 +24268,7 @@ function computeShadowPrices(v) {
     const cap = _oreCapV2(v, (k) => prices[k]);
     if (cap != null) prices.ore = Math.min(prices.ore, cap);
   }
-  if (T1995_TOOL_USE_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
+  if (T1995_PX_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
   return prices;
 }
 // ★[T1161 · K13] 값표의 **몇 칸만** — `computeShadowPrices(v)` 의 그 칸과 같은 값(같은 함수 · 같은 차례 · 새 수 0).
@@ -24290,7 +24302,7 @@ function shadowPricesOf(v, keys) {
     const cap = _oreCapV2(v, (k) => own.call(prices, k) ? prices[k] : base(k));
     if (cap != null) prices.ore = Math.min(prices.ore, cap);
   }
-  if (T1995_TOOL_USE_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
+  if (T1995_PX_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
   return prices;
 }
 
@@ -27084,7 +27096,7 @@ module.exports = {
   tickWorldV2, tickWorldV2Parts,   // ★[T513] 하루 틱 조각(서버 하루 마감이 여러 프레임에 흘린다 · 정본 한 벌)
   WEATHER_KINDS,   // ★[T1437] 날씨 정본 표(하네스가 가장 긴 가뭄 날을 옮겨 적지 않는다 · 값 무변)
   computeShadowPrices,
-  T1995_TOOL_USE_FLOOR, t1995Floor: _t1995Floor, t1995Stat: () => Object.assign({}, _t1995Stat),   // ★[T1995] 연장 쓰는 값 바닥(끔 기본)
+  T1995_TOOL_USE_FLOOR, T1995_MODE, t1995SellPx, t1995Floor: _t1995Floor, t1995Stat: () => Object.assign({}, _t1995Stat),   // ★[T1995] 연장 쓰는 값 바닥(끔 기본)
   t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
   t1532Offered,   // ★[T1532] 오늘 내놓은 무기(하네스)
