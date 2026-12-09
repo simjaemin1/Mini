@@ -5385,7 +5385,7 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
     _pathJob = null;
     const pts = (T1541_ROUTE_AGE && J.fz !== undefined) ? J.fz : _routeFinish(J, path);   // ★[T1541] 켬 · 끝 줄을 몫으로 다 이었으면 그 길(아래 고리 머리 · 같은 길)
     if (J.rec) _t1527Put(String(key).replace(/^redig:/, ''), J.rec, pts, x0, y0, x1, y1);   // ★[T1527] 켬만
-    return { done: true, pts, workMs: J.workMs, sliceMax: J.sliceMax, slices: J.slices };
+    return { done: true, pts: (_T1959_BAIT.has('res') && pts && pts.length > 2) ? pts.map((p, i) => (i === pts.length >> 1 ? { x: p.x + SZ, y: p.y } : p)) : pts, workMs: J.workMs, sliceMax: J.sliceMax, slices: J.slices };   // @bait 미끼 'res' — 재개형이 한 칸 틀린 사본(⑧ 켬 재개형 = 동기 문 줄이 빨개야)
   };
   for (;;) {
     //   ★[T1541 ④] 켬 · A* 가 끝난 뒤 끝 줄(T1327 몸 칸 잇기 — 긴 길이면 한 번에 수백 ms · T1503 · T1527 회부 3 의 통짜 조각)을 이음 하나마다 몫을 보며 끊고 잇는다.
@@ -5608,7 +5608,8 @@ function _routeWarmStep() {
 //   · 그 길을 걷고 있는 캐러밴: 다시 파기 · 무효화와 같다 — 몸은 출발 때 받은 꺾은 줄을 그대로 가고, 새 길은 다음 출발부터.
 //   · 다시 뜬 판: 줄은 메모리에만 있다(표지를 저장에 안 싣는다 — PM 결정) — 줄이 비기 전에 끄면 그 쌍은 고친 길(규칙에 맞는 길)로 남고 다음 고침 · 무효화 때 다시 판다.
 const _t1952Q = [], _t1952In = new Set(), _t1952Ver = new Map();
-const _T1952_BAIT = process.env.T1952_BAIT || '';   // @bait 미끼 — 'noq' = 고친 쌍을 줄에 안 넣는 사본(test-route-persist ③b 가 빨개야 한다)
+const _T1952_BAIT = process.env.T1952_BAIT || '';
+const _T1959_BAIT = new Set(String(process.env.T1959_BAIT || '').split(',').filter(Boolean));   // @bait 미끼 — 'res'(재개형 한 칸 틀림) · 'long'(규칙에 어긋난 길을 캐시에) · test-route-persist ⑧ 켬 두 줄   // @bait 미끼 — 'noq' = 고친 쌍을 줄에 안 넣는 사본(test-route-persist ③b 가 빨개야 한다)
 const _t1952Fixed = new Set();   // 고친 쌍(감사 문 · 하네스가 읽는다 · 500 까지)
 const _t1952S = { add: 0, again: 0, dug: 0, changed: 0, same: 0, none: 0, gone: 0, pend: 0, restart: 0, byDay: {}, dl: [] };
 let _t1952Cur = null;   // { key, ver }
@@ -6103,7 +6104,7 @@ function routeDebug(opts) {
   //   ⚠재개형은 진짜 `_routeResume` 문을 쓴다. auditNodes 는 감사 전용 노드 조각 크기(운영 기본 무변).
   if (o.resume > 0 && state.routeCache) {
     const bud = Math.max(1, o.budget | 0);
-    let n = 0, bad = 0, first = '', slices = 0, maxSlices = 0;
+    let n = 0, bad = 0, first = '', slices = 0, maxSlices = 0, syBad = 0, syFirst = '';
     for (const [key, pts] of state.routeCache) {
       if (n >= o.resume) break;
       const p = key.split('_'); const a = state.byDbId.get(+p[0]), b = state.byDbId.get(+p[1]);
@@ -6123,8 +6124,17 @@ function routeDebug(opts) {
       const same = JSON.stringify(re || null) === JSON.stringify(pts || null);
       n++; slices += k; if (k > maxSlices) maxSlices = k;
       if (!same) { bad++; if (!first) first = key; }
+      if (T1440_ROAD_RULE) {   // ★[T1959] 켬 — 재개형 ↔ 동기 문을 같은 규칙 판에서 둘 다 새로 파 견준다(캐시 길은 내력 — 곁에 집이 서도 안 옮긴다 · PM 결정)
+        const sy = _computeRoutePts1(a.ccx * SZ + SZ / 2, a.ccy * SZ + SZ / 2, b.ccx * SZ + SZ / 2, b.ccy * SZ + SZ / 2);
+        if (JSON.stringify(re || null) !== JSON.stringify(sy || null)) { syBad++; if (!syFirst) syFirst = key; }
+      }
     }
     out.resume = { n, mismatch: bad, first, budget: bud, slices, maxSlices };
+    if (T1440_ROAD_RULE) {   // ★[T1959] 켬 — 캐시 길 전 쌍이 지금 규칙에 맞나(`_t1440Step1Ok` — 처음 길 × MULT 안)
+      let rn = 0, rb = 0, rFirst = '';
+      for (const [key, pts] of state.routeCache) { if (!pts) continue; rn++; if (!_t1440Step1Ok(key, pts)) { rb++; if (!rFirst) rFirst = key; } }
+      Object.assign(out.resume, { syncMismatch: syBad, syncFirst: syFirst, ruleN: rn, ruleBad: rb, ruleFirst: rFirst });
+    }
   }
   //   ★[T1952] 켬 · 규칙이 고친 쌍 전부를 처음부터 다시 판 길과 견준다(줄이 빈 뒤 = 다 갈아 끼웠다)
   if (o.audit1952 && T1440_ROAD_RULE && state.routeCache) {
@@ -11724,8 +11734,9 @@ function _t1440ApplyOne(job, key, pts, old) {
     _t1466S.defer = (_t1466S.defer | 0) + 1; return 1;
   }
   if (T1520_FLOW && job.t1520Owner && pts) _t1520DetourNote(job, key, arguments.length > 3 ? old : state.routeCache.get(key), pts);   // ★[T1914] old(넷째 인자) = 줄에서 갈아 끼운 앞 판정의 길   // ★[T1520 덧붙임 셋 ③] 비켜 놓은 길 — 옛 길과의 차를 조각 주인에게 적어 둔다
+  if (_T1959_BAIT.has('long') && pts && pts.length > 1) { const bk = pts.slice().reverse(); pts = pts.concat(bk, pts, bk, pts); }   // @bait 미끼 'long' — 규칙에 어긋난 길(처음 길 × 5)을 캐시에 남기는 사본(⑧ 켬 step1ok 줄이 빨개야 · 다시 파는 줄에도 안 넣는다)
   state.routeCache.set(key, pts || null);   // 길 표는 감싼 set 이 고친다(처음 길은 이미 있다 — 안 바뀐다)
-  if (pts) _t1952Add(key);   // ★[T1952] 켬(이 함수는 길 규칙 켬에서만 불린다) · 그 자리 고친 길 — 뒤에서 처음부터 다시 판다
+  if (pts && !_T1959_BAIT.has('long')) _t1952Add(key);   // ★[T1952] 켬(이 함수는 길 규칙 켬에서만 불린다) · 그 자리 고친 길 — 뒤에서 처음부터 다시 판다
   if (!pts) { _t1440S.noRoute = (_t1440S.noRoute | 0) + 1; console.log(`[${state.zoneId}] 🛤️ [T1440] 걸음 5 — 쌍 ${key} 길 없음(교역 0)`); }
   if (state.db && state.db.upsertTradeRoute) { try { state.db.upsertTradeRoute(state.zoneId, key, state._routeSig || (state._routeSig = _routeSig()), pts ? JSON.stringify(pts) : null); } catch (e) {} }
   return 1;

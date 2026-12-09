@@ -637,8 +637,16 @@ async function waitT1952(tag) {
     ok((R.n | 0) >= W0.warmTotal, '⑧ [상황] 전 쌍을 실제로 다시 팠다(표본이 아니다)', `${R.n}쌍 / 선계산 ${W0.warmTotal}쌍`);
     ok((R.maxSlices | 0) > 100, '⑧ [상황] 예산 1노드가 실제로 잘게 쪼갰다 — 한 번에 끝났으면 자명 통과다',
       `한 쌍 최대 ${R.maxSlices}조각 · 합 ${R.slices}조각`);
-    ok(R.mismatch === 0, '★★⑧ **전 쌍이 비트 동일** — 재개형이 동기 문과 같은 길을 낸다',
-      `불일치 ${R.mismatch}/${R.n}${R.first ? ' · 첫 사례 ' + R.first : ''}`);
+    if (R.syncMismatch === undefined) {   // 끔 — 종전 글자 그대로
+      ok(R.mismatch === 0, '★★⑧ **전 쌍이 비트 동일** — 재개형이 동기 문과 같은 길을 낸다',
+        `불일치 ${R.mismatch}/${R.n}${R.first ? ' · 첫 사례 ' + R.first : ''}`);
+    } else {   // ★[T1959] 길 규칙 켬 — 이미 난 길은 그대로 둔다(곁에 집이 서도 안 옮긴다 · PM 결정). 재개형 ↔ 동기 문은 같은 규칙 판에서 둘 다 새로 파 견주고, 캐시 길은 "지금 규칙에 맞음"으로 본다
+      ok(R.syncMismatch === 0, '★★⑧ 켬 **전 쌍이 비트 동일** — 같은 규칙 판에서 재개형이 동기 문과 같은 길을 낸다',
+        `불일치 ${R.syncMismatch}/${R.n}${R.syncFirst ? ' · 첫 사례 ' + R.syncFirst : ''}`);
+      ok((R.ruleN | 0) >= W0.warmTotal && R.ruleBad === 0, '★★⑧ 켬 캐시 길 **전 쌍이 지금 규칙에 맞는다**(step1ok — 처음 길 × 3 안)',
+        `어긋남 ${R.ruleBad}/${R.ruleN}${R.ruleFirst ? ' · 첫 사례 ' + R.ruleFirst : ''}`);
+      console.log(`    ↳ ⑧ 표(판정 아님) — 캐시 길 ≠ 지금 새로 판 길 ${R.mismatch}/${R.n}(곁 구조물이 바뀐 뒤 — 이미 난 길은 그대로)`);
+    }
   }
 
   // ── ⑨ 한 조각이 **예산 안**에 든다 — 이 카드의 수(數) ────────────────────────
@@ -687,6 +695,19 @@ async function waitT1952(tag) {
       await sleep(5000);
       const A = (await jget(`http://localhost:${ZPORT}/routedbg?audit1952=1`, 300000)).audit1952 || {};
       ok((A.n | 0) > 0 && A.mismatch > 0, '③b ★미끼 noq(바꾼 자리 하나 — 고친 쌍을 줄에 안 넣음) → 고친 쌍이 처음부터 판 길과 다르다(빨강)', `고친 쌍 ${A.n | 0} · 불일치 ${A.mismatch | 0}`);
+      await down();
+    }
+  }
+  // ── ★[T1959] 미끼 둘(켬 env 만) — 'res' 재개형이 한 칸 틀린 사본 → ⑧ 켬 재개형 = 동기 문 줄이 빨개야 · 'long' 규칙에 어긋난 길(처음 길 × 5)을 캐시에 남기는 사본 → ⑧ 켬 step1ok 줄이 빨개야 ──
+  if (Q1) {
+    cp(SEED_C, CDB); cp(SEED_Z, ZDB);
+    if (!await up(false, { T1959_BAIT: 'res,long' })) { ok(false, '⑧ 켬 미끼 판 기동'); }
+    else {
+      await runDays(DAYS);
+      await sleep(5000);
+      const R = (await jget(`http://localhost:${ZPORT}/routedbg?resume=40&budget=50`, 600000)).resume || {};
+      ok((R.n | 0) > 0 && R.syncMismatch > 0, '⑧ ★미끼 res(바꾼 자리 하나 — 재개형 끝 길 가운데 점 한 칸) → 재개형 ≠ 동기 문(빨강)', `불일치 ${R.syncMismatch | 0}/${R.n | 0}`);
+      ok(R.ruleBad > 0, '⑧ ★미끼 long(바꾼 자리 하나 — 고친 길을 처음 길 × 5 로 캐시에) → 규칙에 어긋난 캐시 길(빨강)', `어긋남 ${R.ruleBad | 0}/${R.ruleN | 0}`);
       await down();
     }
   }
