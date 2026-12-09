@@ -54,7 +54,7 @@ console.log('\n② 서 있는 몸 답 기억 — 기억 길 = 새로 셈');
   ok((src.match(/_WW\.clearTerrain\(\)/g) || []).length === 2 && (src.match(/_WW\.clearTerrain\(\); _wwTbGen\+\+;/g) || []).length === 2, '`clearTerrain` 두 자리가 세대를 올린다');
   ok(/_wwIsStill\(p, T774_ACTIVE_COL \? _si : undefined\)/.test(src), '부르는 곳은 T774 슬롯을 넘긴다(끔이면 기억 없음)');
   const make = (bump) => {
-    const ctx = { Math, Float64Array, Uint32Array, Uint8Array, T1145_XY_COLS: false, T1554_W: false, _xyX: null, _xyY: null, _WW: { zw: 3200, zh: 3200, tw: 100, TB: new Uint8Array(100 * 100 * 2 / 8) } };
+    const ctx = { Math, Float64Array, Uint32Array, Uint8Array, T1554_W: false, _WW: { zw: 3200, zh: 3200, tw: 100, TB: new Uint8Array(100 * 100 * 2 / 8) } };
     vm.createContext(ctx);
     vm.runInContext(decl[0].replace(/^let /gm, 'var ') + fIs + fGrow + `\nfunction clear(){ _WW.TB.fill(0); ${bump ? '_wwTbGen++;' : ''} }\nfunction fresh(p){ const x=p.x,y=p.y; if(!(x>0&&y>0&&x<_WW.zw&&y<_WW.zh)) return false; const b=(Math.floor(y/32)*_WW.tw+Math.floor(x/32))<<1; return ((_WW.TB[b>>3]>>(b&7))&3)===1; }`, ctx);
     return ctx;
