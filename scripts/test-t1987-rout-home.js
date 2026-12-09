@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress unit
-// @bait 2
+// @bait 1
 'use strict';
 // T1987 — 안 끝나는 교전(W7 임업2→광산5 · 날 384 ~): 대치 뒤 다시 붙은 돌격의 "모였나" 문(`_warGroupReady`)이 궤주 몸의 슬롯을 기다려
 //   그 줄이 틱마다 대치 시계를 되감고(`f.gapT = f.t`) · 대형에 남은 몸은 싸우는 몸이라 궤주 정산도 안 열린다.
@@ -8,11 +8,6 @@
 //   ⓐ 끔(미설정 · 0 · banana) = 맞물림 재현(10분 안 끝 0 · 대치 시계 0 · 궤주 8 그대로 · 대형 못 모임) ⓑ 켬 = 모임 → 끝남(궤주 정산) → 귀환이 끝나 궤주 8 이 다 집(전쟁 몸 풀림)
 //   ⓑ' 켬 · 첫 교전(대치 전) 판도 끝남 ⓒ 끔 = 옛 코드(T1987 앞 5423aab29) 바이트 ⓓ 궤주 없는 판 = 켬 · 끔 · 옛 코드 같은 바이트(사상 · 승패 무변)
 //   미끼(바꾼 자리): 켬 줄(모임에서 궤주 몸 빼기)을 지운 제품 사본 → ⓑ 빨강.
-// T1992 — 같은 손잡이 안 달아나는 걸음: 집 점이 막힌 칸(건물 안)이면 `_warStandNear` 설 칸 · 곧은 줄이 막혔으면 `_warPathNext` 걸음 길(새 수 0).
-//   판: 집 = fixture 마을 건물(8×8) 안 · 건물 동쪽 벽(x 106 · y 97 ~ 103) 이 궤주 몸과 집 사이.
-//   ⓔ 끔 = 궤주 8 이 벽에 붙어 떪(미끼 구실) · 켬 = 붙음 0 · 다 건물 둘레(집 중심 6 m 안)에 닿음
-//   ⓕ 켬 궤주 판의 승패 · 사상(산 · 죽음 칸) = T1987 한 줄 코드(bdd556acc) 켬과 같음(끝 틱 · 남은 hp 는 조금 다를 수 있음 — 보고에 적음)
-//   미끼(바꾼 자리): 달아나는 걸음 켬 갈래를 지운 제품 사본 → ⓔ 빨강.
 const assert = require('assert'), cp = require('child_process'), path = require('path');
 function check(name, fn) { fn(); console.log('✓ ' + name); }
 function run(flag, o = {}) {
@@ -39,10 +34,4 @@ check('ⓓ 궤주 없는 판 = 켬 · 끔 · 옛 코드 같은 바이트(사상 
   const n0 = run(undefined, { cs: 'none' }); assert(n0.answer.end, 'no-rout fixture ends');
   assert.strictEqual(run('1', { cs: 'none' }).bytes, n0.bytes); assert.strictEqual(run(undefined, { cs: 'none', ref: OLD_REF }).bytes, n0.bytes); });
 check('미끼 · 바꾼 자리: 켬 줄(모임에서 궤주 몸 빼기)을 지운 제품 사본 = ⓑ 빨강', () => assert.throws(() => ends(run('1', { bait: 'nogate' })), (e) => e instanceof assert.AssertionError && /ends: /.test(e.message)));
-function homeward(r) { const F = r.answer.fleeAt; assert.strictEqual(F.stuck, 0, 'flee: no router stuck on the wall'); assert(F.minD.every((d) => d <= 6), 'flee: every router reached the building ring'); }
-check('ⓔ [T1992] 끔 = 궤주 8 이 벽에 붙어 떪 · 켬 = 붙음 0 · 다 건물 둘레에 닿음', () => { assert.strictEqual(off.answer.fleeAt.stuck, 8); assert(off.answer.fleeAt.minD.every((d) => d > 6)); homeward(on); });
-check('ⓕ [T1992] 켬 궤주 판 승패 · 사상 = T1987 한 줄 코드(bdd556acc) 켬과 같음', () => {
-  const old = run('1', { ref: 'bdd556acc' }).answer, a = on.answer, live = (x) => x.map((u) => u[0]);
-  assert.deepStrictEqual([a.end.why, a.end.winner], [old.end.why, old.end.winner]); assert.deepStrictEqual(live(a.A), live(old.A)); assert.deepStrictEqual(live(a.B), live(old.B)); });
-check('미끼 · 바꾼 자리: 달아나는 걸음 켬 갈래를 지운 제품 사본 = ⓔ 빨강', () => assert.throws(() => homeward(run('1', { bait: 'noflee' })), (e) => e instanceof assert.AssertionError && /flee: /.test(e.message)));
-console.log('T1987 rout-home 9/9 PASS');
+console.log('T1987 rout-home 6/6 PASS');

@@ -13192,19 +13192,8 @@ function _warWorld(fight) {
     hold(ctx, u, e) { return fight.holder === u.side && !!e.ctl && !(T790_NO_SNAP && u._t1183Shooter === e); },   // 추격 없음 — 물러나는(대형으로 돌아간) 적은 지키는 쪽이 쫓지 않는다
     flee(ctx, u) {      // 자기 마을 쪽 · 다 왔으면 적 본대 반대쪽
       const h = fight.home[u.side];
-      if (T1987_ROUT_HOME && h) {   // ★[T1987 · T1992 ①] 켬 — 집 점이 막힌 칸(건물 안)이면 설 수 있는 가장 가까운 칸(`_warStandNear`)으로 · 곧은 줄이 막혔으면 행군과 같은 걸음 길(`_warPathNext`) · 판정은 전진 걸음과 같은 0.5초 메모(끔 = 아래 곧은 걸음 글자 그대로)
-        if (u._t1992T == null || fight.t - u._t1992T >= 0.5) {
-          u._t1992T = fight.t; const MPC = state.warLive.M_PER_CELL;
-          const o = _warBlockedCell(Math.floor(h.x / MPC), Math.floor(h.y / MPC)) ? _warStandNear(h.x / MPC, h.y / MPC) : null;
-          u._t1992H = o ? { x: o.cx * MPC, y: o.cy * MPC } : h;
-          u._t1992C = _warClearLine(u.x, u.y, u._t1992H.x, u._t1992H.y);
-        }
-        const H = u._t1992H, q = dirTo(u.x, u.y, H.x, H.y);
-        if (q && q.d > 2) { if (u._t1992C) return q; const n = _warPathNext(u, H.x, H.y, fight); return (n && dirTo(u.x, u.y, n.x, n.y)) || q; }
-      } else {
       const r = h ? dirTo(u.x, u.y, h.x, h.y) : null;
       if (r && r.d > 2) return r;
-      }
       const c = ctx._cen[u.side === 'A' ? 'B' : 'A'];
       const a = (c && c.n) ? dirTo(c.x, c.y, u.x, u.y) : null;
       return a || { dx: 0, dy: 0 };
