@@ -11931,10 +11931,12 @@ let _wxHint = { at: 0, v: null };
 // ★★[T487 2026-09-28] **적설 — 세계가 겨울을 안다**(재민 실기 "겨울에도 전혀 티가 안 난다").
 //   정본은 `server/snow.js` 하나다(쌓임 = 밤 강수·밤 기온 < 0℃ · 녹음 = 낮 기온 ℃ 비례 · 새 수 0 — 그 파일 머리 표).
 //   여기는 **스냅에 칸 하나**를 얹을 뿐이다(`welcome`·`gauges` 가 같은 이 함수를 탄다 — 사본 0).
-//   ★손잡이 하나 `T487_SNOW` · 기본 **끔** · 끔이면 아래 한 줄이 아무것도 안 한다 ⇒ 스냅 바이트 동일
+//   ★손잡이 하나 `T487_SNOW` · 기본 ~~끔~~ → ★[T1980] **켬**(`=0` 끔) · 끔이면 아래 한 줄이 아무것도 안 한다 ⇒ 스냅 바이트 동일
 //     (클라는 `snow` 칸이 **있는가**로 켬을 안다 — 지면·수관·배지 ℃ 가 전부 그 한 칸을 본다).
 //   ⚠`weather.js`(T484 · 세션7) 무접촉 — 기온·강수는 **읽기만** 한다.
-const T487_SNOW = process.env.T487_SNOW === '1';
+//   ★★[T1980 2026-12-09 · S3 · PM 결정(판정 114 · 117 · 122 뒤 켬 채비 T1972 · T1980)] **켬 기본** — 미설정 = 켬 · `T487_SNOW=0` 만 끔(되돌림).
+//     켬이면 깊이 면(T1648) · 층 눈(T1630) · 제 키 면(T1673) · 발길 장부(T1686 · T1963 · 세계 저장 묶음 T1980)가 따라 켜진다. 값(econ)은 안 닿음(famine 정본 켬 1/1).
+const T487_SNOW = process.env.T487_SNOW !== '0';
 let _e2eSnow = null;   // ★테스트 전용(`__e2e_snow` · E2E_GIVE) — 적설을 세운다. null = 세계 값 그대로
 let _e2eSnowCm = null; // ★[T1648 ②] 테스트 전용 · 켬만 — 깊이 cm 로 세운다(`__e2e_snow` 의 `snowCm`). null = 세움 없음
 // ★★[T1648 ② 2026-12-05] 켬(`T487_SNOW`)이면 **물 mm 판**(`snow.js makeMm` — 쌓임 · 녹음 mm · 깊이 cm · 덮인 몫 tanh(4d/h))을 읽는다.
@@ -11957,21 +11959,29 @@ function _snowWire(day) {
   return { snow, snowCm: +(+cm || 0).toFixed(4) };
 }
 // ★★[T1686 2026-12-06 · PM 결정 ①] **눈 온 뒤 발길 — 서버가 칸마다 센다**(`server/snow-foot.js` 머리 표 · 켬만 · 끔 = 모듈을 안 싣는다 ⇒ 종전 바이트).
-//   셈 = 발길 도장 `Roads.stampEntityPx` 머리의 걸이(`setStepHook` — 플레이어 · 마을 몸 · 사냥꾼 · 캐러밴 · 행군 같이) · 저장 = world_meta 한 행(하루 · 30초 · 종료).
+//   셈 = 발길 도장 `Roads.stampEntityPx` 머리의 걸이(`setStepHook` — 플레이어 · 마을 몸 · 사냥꾼 · 캐러밴 · 행군 같이) · 저장 = ★[T1980] 세계 저장 묶음(`zone.t1980SnowFoot` · 날 마감 메타 · 원자 저장 · 종료) + 종료 때 world_meta 한 행(옛 세계 잇기).
 //   싣기 = `gauges` 에 `snowFoot`(화면 상자 한 칸 한 바이트) — 10초에 한 번 또는 6칸 넘게 옮겼을 때 · 땅에 눈이 없거나 상자 발길이 다 0 이면 안 싣는다(+0 B ·
 //   전에 실었던 소켓엔 한 번 `null` 로 거둔다). 스냅 사이는 클라가 화면 안 몸의 걸음을 같은 식으로 더해 잇는다(다음 스냅 값으로 맞춘다).
 const SnowFoot = T487_SNOW ? require('./snow-foot') : null;
+const _t1980Say = process.env.T487_SNOW === '1';   // ★[T1980] 켬 기본 — 미설정(= 켬)이면 부팅 줄을 안 찍는다(표준 출력 새 줄 0) · `=1` 로 준 판만 종전처럼 찍는다
 let _sf = null;
 function _t1686Init() {
   if (!SnowFoot || _sf) return;
   _sf = SnowFoot.make({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Math.ceil(ZONE.zoneHeight / 32), mod: require('./snow').mm,
     day: () => gameDayNow(), cmNow: () => _snowWire(gameDayNow()).snowCm, db });
-  const n = _sf.load();
+  //   ★[T1980] 세계 저장 묶음에 실린 장부가 먼저 왔으면 그것(세계가 돌아간 그 순간) · 아니면 옛 world_meta 행(T1980 앞에 저장된 세계 · 종료 저장)을 한 번 읽어 잇는다
+  const n = _t1980Pend ? _sf.restore(_t1980Pend) : _sf.load(); if (_t1980Pend) { _t1980Stat.restored++; _t1980Pend = null; }
   let _sfErr = 0;
   Roads.setStepHook((ent, x, y) => { try { _sf.stepEntityPx(ent, x, y); } catch (e) { if (_sfErr++ < 3) console.error(`[${ZONE_ID}] ❄️ [T1686] 발길 셈 실패:`, e && e.stack); } });   // 눈 발길이 틱을 못 깨게
-  console.log(`[${ZONE_ID}] ❄️ [T1686] 눈 발길 장부 — 다시 실은 칸 ${n} · ρ₀ ${SnowFoot.FOOT.RHO0} · ρ_c ${SnowFoot.FOOT.RHO_C} · a ${SnowFoot.FOOT.A} · 상자 ${SnowFoot.BOX_N}칸`);
-  const t = setInterval(() => { try { _sf.save(); } catch (e) {} }, 30000); if (t.unref) t.unref();
+  if (_t1980Say) console.log(`[${ZONE_ID}] ❄️ [T1686] 눈 발길 장부 — 다시 실은 칸 ${n} · ρ₀ ${SnowFoot.FOOT.RHO0} · ρ_c ${SnowFoot.FOOT.RHO_C} · a ${SnowFoot.FOOT.A} · 상자 ${SnowFoot.BOX_N}칸`);
+  //   ★[T1980] 30초 저장 걷음 — 장부는 세계 저장 묶음(아래 `zone.t1980SnowFoot`)과 같은 순간에만 나간다(종료 저장 `_shutdownFlush` 의 world_meta 행은 둠)
 }
+//   ★★[T1980 2026-12-09 · S3 · T1972 회부 1 · PM 결정] 발길 장부를 세계 저장 묶음(T742 메타 칸 · 날 마감 메타 · 원자 저장 · 종료 저장 셋 다)에 싣는다 — 종전엔 게임 틱마다 · 30초마다
+//     world_meta 제 행으로 나가(T1972: CPU +40 ~ 48 % · WAL 4분 210 MB) SIGKILL 뒤 장부는 죽기 한 틱 앞 · 세계는 마지막 세계 저장 순간이라 그날 발길이 두 번 찍혔다.
+//     다시 뜨면 묶음에서 되돌린다(장부 = 세계가 돌아간 순간). 눈 끔 = 모듈 없음 ⇒ 칸 안 섬(종전 바이트).
+let _t1980Pend = null; const _t1980Stat = { out: 0, cp: 0, restored: 0, bytes: 0 };
+if (SnowFoot) SimVillages.t742Bind('zone.t1980SnowFoot', (checkpoint) => { if (!_sf) return _t1980Pend; const o = _sf.dump(); _t1980Stat.out++; if (checkpoint) _t1980Stat.cp++; _t1980Stat.bytes = o.m.length; return o; },
+  (v) => { if (!v || !Array.isArray(v.m)) return; if (_sf) { _sf.restore(v); _t1980Stat.restored++; if (_t1980Say) console.log(`[${ZONE_ID}] ❄️ [T1980] 눈 발길 장부 되돌림(세계 저장 묶음) — ${_sf.size()}칸`); } else _t1980Pend = v; });
 if (SnowFoot) setImmediate(_t1686Init);
 function _t1686Foot(p, now) {
   if (!_sf) return null;
@@ -21485,7 +21495,7 @@ setInterval(() => {
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
   //   값은 절대 게임일의 순수 함수라 이 줄이 없어도 답은 같다 — 이 줄은 **하루 한 번**을 제 자리에 세울 뿐이다.
-  if (T487_SNOW) { try { _snowMod().at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); if (_sf) { try { _sf.dayTick(); _sf.save(); } catch (e) {} } }   // ★[T1686] 발길 장부 하루(새 눈이면 다짐이 풀린다)   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
+  if (T487_SNOW) { try { _snowMod().at(gameDayNow()); } catch (e) {} _t1630ObsSnow(); if (_sf) { try { _sf.dayTick(); } catch (e) {} } }   // ★[T1686] 발길 장부 하루(새 눈이면 다짐이 풀린다)   // ★[T1980] 틱마다 저장 걷음(장부는 세계 저장 묶음으로만)   // ★[T1630 ④] 관측자에게 이 존 적설이 바뀐 날 한 줄
 
   // === 14.49-e3-perf5: idle zone skip ===
   // 사람 player(isNpc=false) + observer 모두 0명이면 tick 풀 처리 skip.

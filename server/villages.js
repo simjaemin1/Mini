@@ -7829,7 +7829,7 @@ function _caravanSyncSweep(S) {
     despawnCaravanNpc(body);
     bodies.delete(id);
     S.removed++;
-    console.log(`[${state.zoneId}] 🐂 캐러밴#${id} ${killed ? '행상 사망(약탈 주사위) — 실체 소멸' : '귀환 완료 — 상인 회수'}${body.delayedDays ? ` (차단 지연 누계 ${body.delayedDays}일)` : ''}`);
+    console.log(`[${state.zoneId}] 🐂 캐러밴#${id} ${killed ? '행상 빠짐(집 마을 사람 줄에 없음 — 약탈 · 늙어 죽음 · 떠남 · 전사 · 포로 귀향) — 실체 소멸' : '귀환 완료 — 상인 회수'}${body.delayedDays ? ` (차단 지연 누계 ${body.delayedDays}일)` : ''}`);
   }
   return S;
 }
@@ -14649,9 +14649,15 @@ function _warReleaseAdv(f, A, g) {
   A.released = true; state.warLive.setSideCtl(f, A.side, false); _warSnapGate('advance-released', f);
 }
 // [T1183] 원정 시작은 실제 지휘 몸과 병사가 슬롯에 모인 뒤다.
+// ★★[T1987 2026-12-09 · S9 · T1978 덧 · 안 끝나는 교전 W7 임업2→광산5] 손잡이 `T1987_ROUT_HOME`(★[T1992] 켬 기본 · `=0` 끔(되돌림) = 아래 켬 줄이 안 닿는다 = 종전 글자 · 새 수 0).
+//   까닭: 대치 뒤 다시 붙은 돌격(`_warEngage` → `f.adv` 새로 · `formed` 없음)이 "모였나" 문에서 **궤주한 몸**도 제 슬롯을 기다린다.
+//   궤주 몸은 집(`fight.home`)으로 곧게 달아나다 벽에 붙어 슬롯에 영영 못 돌아온다 → 문이 안 열리고 그 줄이 틱마다 `f.gapT = f.t` 로
+//   대치 시계를 되감는다(대치 0) · 대형에 남은 두 몸(ctl)은 싸우는 몸이라 궤주 정산(`fighting === 0`)도 안 열린다 → 날 384 ~ 영영 교전.
+//   켬 = 궤주 몸은 죽은 몸처럼 "모임"에서 뺀다(궤주 · 철수의 뜻은 그대로 — 대형 정본 술어 `routing` 만 읽음). 궤주 몸이 없는 대형은 술어가 같다.
+const T1987_ROUT_HOME = process.env.T1987_ROUT_HOME !== '0';   // ★[T1992] 켬 기본(버그 고침 · PM 결정 족보 1383) · 되돌림 `T1987_ROUT_HOME=0`
 function _warGroupReady(g) {
   if (!g || !g.units) return false;
-  return g.units.every(u => { if (u.dead || (u.bu && u.bu.hp <= 0)) return true; const t = _t790Place(g, u); return Math.hypot(t[0]-u.x, t[1]-u.y) <= (u.cmd ? state.warLive.MU.FOLLOW_SNAP : state.warLive.MU.FORM_R); });
+  return g.units.every(u => { if (u.dead || (u.bu && u.bu.hp <= 0)) return true; if (T1987_ROUT_HOME && u.bu && u.bu.routing) return true; const t = _t790Place(g, u); return Math.hypot(t[0]-u.x, t[1]-u.y) <= (u.cmd ? state.warLive.MU.FOLLOW_SNAP : state.warLive.MU.FORM_R); });
 }
 function _warAdvanceMarch(body) {
   const f = body.fight, A = f && f.adv; if (!A || A.released) return;
@@ -23455,6 +23461,13 @@ function* _t1331DaySteps(vil, day) {
   if (_lifeEcon().T1936_HUNT_SEEN && vil.econ) {   // ★[T1936] 켬 = 사냥꾼이 쫓을 수 있는 몸(이 무리터에 집을 둔 몸)으로 사냥 땅 무게를 날마다 — 바닥 없음(끔 = 이 칸이 안 선다 · econ 종전 글자)
     const h = B.W.hab.get(vid), n = B.nOf(vid), base = (h && h.base != null) ? h.base : (vil.econ.land ? vil.econ.land.game : 0);
     vil.econ._t1936Game = !h ? 0 : (h.N0 > 0 ? base * Math.min(1, n / h.N0) : (n > 0 ? base : 0));
+    if (_lifeEcon().T1973_HUNT_EMPTY) {   // ★[T1973] 켬 = 마지막으로 짐승이 든 뒤 지난 날 · 사냥꾼이 이어 있은 날(econ 떠날 값이 읽는다 · 끔 = 이 칸이 안 선다)
+      const e = vil.econ, got = vil._t1195Got || 0;   // 든 마리 누계(`_t1195Put`)
+      if (typeof e._t1973Empty !== 'number' || e._t1973G0 === undefined) { e._t1973Empty = 0; e._t1973HDays = 0; }   // 첫날(되읽은 세계 포함) = 든 날로 본다(창만큼 유예)
+      else if (got > e._t1973G0) e._t1973Empty = 0; else e._t1973Empty++;
+      e._t1973G0 = got;
+      e._t1973HDays = ((e.counts && e.counts.hunter) || 0) > 0 ? (e._t1973HDays || 0) + 1 : 0;
+    }
   }
   const u = process.cpuUsage(u0), us = u.user + u.system;
   _t1331Stat.cpuUs += us; if (us > _t1331Stat.cpuMax) _t1331Stat.cpuMax = us;
