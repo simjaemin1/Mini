@@ -121,7 +121,7 @@ function calcChild(bait) {
 // ── ㉯ 마을 아이 ─────────────────────────────────────────────────────────────
 function vilChild(bait, mode) {
   process.env.T1447_PERSON_GRUDGE = '1'; process.env.T1447_VALUE = 'shadow';
-  if (mode === 'voff') delete process.env.T1520_PUNISH_FLOW; else process.env.T1520_PUNISH_FLOW = '1';
+  if (mode === 'voff') process.env.T1520_PUNISH_FLOW = '0'; else process.env.T1520_PUNISH_FLOW = '1';
   Object.assign(process.env, { ENABLE_VILLAGES: '1' });
   baitHook(bait);
   const un = quiet();
@@ -236,6 +236,7 @@ function vilChild(bait, mode) {
   // ②e 걸어서 가는 길 — 마을 하나 가운데(200,200)와 동쪽 (208,200) 사이에 남북으로 긴 막힌 띠(x 204 ~ 207 · y 188 ~ 211) — 곧은 줄 256px · 몸 길은 띠를 돌아간다
   deps.moveSpeed = 64;   // 걸음 정본(2 m/s) — 위 ②b 의 느린 세계를 되돌린다
   SV.__t1520.dist({ ta: { isBlocked: (x, y) => x >= 204 && x <= 207 && y >= 188 && y <= 211, isWater: () => false, isRock: () => false, forestMult: () => 1, fert: () => 0.5 }, ZONE: { zoneWidth: 1200 * 32, zoneHeight: 1200 * 32 } });
+  if (SV.__t1440 && SV.__t1440.boot) SV.__t1440.boot({ zoneWidth: 1200 * 32, zoneHeight: 1200 * 32 });   // ★[T1914] 길 규칙 켬 env — 꾸민 세계도 길 표 부팅을 거친다(끔 = 아무것도 안 함)
   const gs0 = G.harmOf(V1.econ, 'gS'); SV.t1520Harm(V1, 'gS', { wood: 3 }, 'gather', '통나무', 208 * 32 + 16, 200 * 32 + 16); const gS = G.harmOf(V1.econ, 'gS') - gs0;
   const lgS = SV.t1447Stat().log.filter((x) => / gS$/.test(x) && /gather/.test(x)).pop() || '', mS = /걸음 (\d+)px/.exec(lgS);
   out.e = { L: mS ? +mS[1] : null, hyp: 256, g: gS };
@@ -247,7 +248,7 @@ function zoneChild(bait, mode) {
   const TMP = require('./lib-tmp').file('t1520z', '.db');
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39870)), DB_PATH: TMP,
     ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1065_TOOL_GATE: '0', T1447_PERSON_GRUDGE: '1', T1447_VALUE: 'shadow' });
-  if (mode === 'zoff') delete process.env.T1520_PUNISH_FLOW; else process.env.T1520_PUNISH_FLOW = '1';
+  if (mode === 'zoff') process.env.T1520_PUNISH_FLOW = '0'; else process.env.T1520_PUNISH_FLOW = '1';
   if (mode === 'zdecay') process.env.T1438_DECAY = '1';
   baitHook(bait);
   const un = quiet();

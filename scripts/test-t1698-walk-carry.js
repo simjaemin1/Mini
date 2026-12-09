@@ -61,6 +61,7 @@ if (process.argv[2] === '--child') {
         spawnNpc: (o) => { const p = { pid: 'n' + (++nid), x: o.x, y: o.y, hp: 100, hunger: 100, thirst: 100, name: o.name }; players.set(p.pid, p); npcs.set(p.pid, p); return p; },
         xzonePost: () => new Promise(() => {}) },
       caravanBodies: new Map(), _carTickAt: undefined });
+    if (V.__t1440 && V.__t1440.boot) V.__t1440.boot({ zoneWidth: 1 << 17, zoneHeight: 1 << 17 });   // ★[T1914] 길 규칙 켬 env — 꾸민 세계도 길 표 부팅을 거친다(끔 = 아무것도 안 함)
     let wall = W0, k = 0, dayEnd = LEFT, phase = 'day';
     const setClock = () => { CLK = BASE + wall; S.epoch = E0; };
     setClock();
