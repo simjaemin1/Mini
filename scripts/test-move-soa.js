@@ -113,10 +113,10 @@ const body = (name) => {
   for (let k = j; k < Z.length; k++) { if (Z[k] === '{') d++; else if (Z[k] === '}') { d--; if (!d) return Z.slice(i, k + 1); } }
   return '';
 };
-// ★[T1145] 열 손잡이 — 아래 절들이 뜬 제품 글자가 읽는 이름(`BC` · `T1145_XY_COLS` · `_xyC` · `_xyX` · `_xyY`)을 제품 모듈 · 제품 글자 그대로 싣는다(사본 0 · 손잡이는 이 프로세스 env `T1145_XY_COLS`)
+// ★[T1554] 깨움 문 — 아래 절들이 뜬 제품 글자가 읽는 이름(`BC` · `T1554_W`)을 제품 모듈 그대로 싣는다(사본 0) · [T1922] T1145 열 손잡이(`T1145_XY_COLS` · `_xyC` · `_xyX` · `_xyY`)는 걷음
 globalThis.__T1145BC = require(path.join(ROOT, 'server', 'body-cols.js'));
 //   ★[T1322] 같은 머리에 첫 거름 손잡이 이름(`T1322_PF` 끔 · `_t1322Touch` 무동작) — 걸음 뒷일 · 밀기 글자의 표 내리기 줄이 묻는 이름
-const T1145P = 'const BC = globalThis.__T1145BC, T1145_XY_COLS = BC.ON, T1554_W = BC.DOOR, _xyC = BC.C;\nconst T1322_PF = false; function _t1322Touch() {}\n' + body('_xyX') + '\n' + body('_xyY') + '\n';
+const T1145P = 'const BC = globalThis.__T1145BC, T1554_W = BC.DOOR;\nconst T1322_PF = false; function _t1322Touch() {}\n';   // [T1922] T1145 열 손잡이 걷음 — `BC`(깨움 문) · `T1554_W` 만 남는다
 
 console.log('\n③ 남은 할당 — 걸음 하나의 계수(T340 자를 그대로 다시 댄다)');
 {
@@ -1998,14 +1998,10 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
     if (k === 3) { x = ZW - rnd() * 3; }                          // 동쪽 끝 — 클램프
     if (k === 4) { y = rnd() * 2; x = 5000 + rnd() * 100; }       // 북쪽 끝(빙하 안)
     a.push({ pid: 'n' + i, isNpc: true, x, y, vx: 0, vy: 0, _rdMul: [undefined, 1, 1.1, 1.15, 0][i % 5], floor: 0 }); } return a; };
-  //   ★[T1145] 켬 — 판 몸마다 칸(존 `spawnNpc` 와 같은 문 · 그 뒤 x · y 정본 = 열) · 판 끝에 돌려준다(존 `players` 빼기와 같은 문) · 끔 = 무동작
-  const colOn = (...arrs) => { if (globalThis.__T1145BC.ON) for (const a of arrs) for (const p of a) globalThis.__T1145BC.alloc(p); };
-  const colOff = (...arrs) => { if (globalThis.__T1145BC.ON) for (const a of arrs) for (const p of a) globalThis.__T1145BC.release(p); };
   const velOf = (i, t, p) => { const a = h32(i, t >> 5, 3) / 4294967296 * 2 * Math.PI, sp = 64 * [0.6, 1, 2.5][h32(i, t >> 7, 5) % 3];
     return (i % 10 === 3) ? [sp, 0] : (i % 10 === 4) ? [0, -sp] : [Math.cos(a) * sp, Math.sin(a) * sp]; };
   for (const N of [1329, 2656]) {
     const A = mkNpcs(N, 12345 + N), B = mkNpcs(N, 12345 + N);
-    colOn(A, B);
     const WA = mkWalk(), WB = mkWalk();
     const move = mkMove(WA);
     const players = new Map(B.map((p) => [p.pid, p]));
@@ -2021,20 +2017,17 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
       stB += stamps.length;
       if (sa.length !== stamps.length || sa.some((v, j) => !Object.is(v, stamps[j]))) tickBad++;
     }
-    let bad = 0, nd = 0, dirty = 0, colBad = 0;
-    const BCm = globalThis.__T1145BC, colOf = (p) => p._t1145S >= 0 && Object.is(BCm.C.X[p._t1145S], p.x) && Object.is(BCm.C.Y[p._t1145S], p.y);   // ★[T1145] 켬 — 거울 = 열(비트)
+    let bad = 0, nd = 0, dirty = 0;
     for (let i = 0; i < N; i++) {
       if (!sameF64(A[i].x, B[i].x) || !sameF64(A[i].y, B[i].y) || !sameF64(A[i].vx, B[i].vx) || !sameF64(A[i].vy, B[i].vy)) bad++;
       if (A[i].nextDecisionAt !== B[i].nextDecisionAt) nd++; if (!!A[i].dirty !== !!B[i].dirty) dirty++;
-      if (BCm.ON && (!colOf(A[i]) || !colOf(B[i]))) colBad++;
     }
-    ok(bad === 0 && tickBad === 0 && nd === 0 && dirty === 0 && colBad === 0, `⑳-${N} ★1,000틱 뒤 ${N}명 x·y·vx·vy **비트 동일** · 답압 스탬프 차례·좌표 틱마다 같음 · 클램프·dirty 같음` + (BCm.ON ? ' · [T1145 켬] 두 판 몸 x · y 거울 = 열' : ''),
-       `어긋남 ${bad} · 스탬프 틀린 틱 ${tickBad} · nextDecisionAt ${nd} · dirty ${dirty} · 스탬프 ${stA}/${stB}` + (BCm.ON ? ` · 거울≠열 ${colBad}` : ''));
+    ok(bad === 0 && tickBad === 0 && nd === 0 && dirty === 0, `⑳-${N} ★1,000틱 뒤 ${N}명 x·y·vx·vy **비트 동일** · 답압 스탬프 차례·좌표 틱마다 같음 · 클램프·dirty 같음`,
+       `어긋남 ${bad} · 스탬프 틀린 틱 ${tickBad} · nextDecisionAt ${nd} · dirty ${dirty} · 스탬프 ${stA}/${stB}`);
     ok(WA.steps === WB.steps && WA.ej === WB.ej && WA.ejQ === WB.ejQ && WA.ejFail === WB.ejFail && WA.ej > 0 && WA.ejFail >= 0,
        `⑳-${N} 걸음·탈출 계수가 같다(커널이 센 것을 더한다 · 탈출 ${WA.ej}번은 실제로 일어났다)`);
     const moved = A.filter((p, i) => p.x !== mkNpcs(N, 12345 + N)[i].x).length;
     ok(moved > N * 0.8, `⑳-${N} [자명 통과 금지] 몸이 실제로 움직였다`, `${moved}/${N}`);
-    colOff(A, B);
   }
   // 자명 통과 금지 — 커널 산술 한 끝을 비틀면 게이트가 문다(가짜 앞문: 길 배속을 1.1 → 1.1000000000000003)
   {
@@ -2108,7 +2101,6 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
         MV + '\nreturn movePlayerStep;')(terr, (nx, ny, ox, oy) => wallJs(nx, ny, ox, oy), treeX, null, iceBand, Roads, clamp, ZONE,
         64, 1 / 30, WA, new Map(), null, { slide: true }, () => null, 'test', () => {}, 256, () => 1, false, null, false, null);
       const A = mkNpcs(N, 999 + N), B = mkNpcs(N, 999 + N), C = mkNpcs(N, 999 + N);
-      colOn(A, B, C);
       const fB = mkCut(new Map(B.map((p) => [p.pid, p])), WB, R, mkWW(), true, opt.still), fC = mkCut(new Map(C.map((p) => [p.pid, p])), WC, R, mkWW(), false);
       let tickBad = 0, stillTicks = 0;
       for (let t = 0; t < T; t++) {
@@ -2123,9 +2115,6 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
       }
       let bad = 0; for (let i = 0; i < N; i++) for (const k of ['x', 'y', 'vx', 'vy']) if (!sameF64(A[i][k], B[i][k]) || !sameF64(C[i][k], B[i][k])) { bad++; break; }
       let nd = 0; for (let i = 0; i < N; i++) if (A[i].nextDecisionAt !== B[i].nextDecisionAt || !!A[i].dirty !== !!B[i].dirty) nd++;
-      const BCm = globalThis.__T1145BC;   // ★[T1145] 켬 — 세 판 몸 x · y 거울 = 열(비트 · 어긋나면 `bad` 에 더한다)
-      if (BCm.ON) for (const a of [A, B, C]) for (const p of a) if (!(p._t1145S >= 0) || !Object.is(BCm.C.X[p._t1145S], p.x) || !Object.is(BCm.C.Y[p._t1145S], p.y)) bad++;
-      colOff(A, B, C);
       return { bad, tickBad, nd, WB, WC, tc: fB.tc, stillTicks };
     };
     for (const N of [1329, 2656]) {
