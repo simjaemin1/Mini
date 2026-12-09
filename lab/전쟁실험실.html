@@ -24481,9 +24481,8 @@ function _impactBuyV2(v, r, budget, held) {   // ★[T692] held = 곳간 가운�
   if (!(budget > 0) || P.physical <= 0) return { qty: 0, cost: 0 };
   const S = _impactSegs(P), s0 = P.sEff, F0 = _impactF(P, S, s0);
   const s1 = _impactSolveS1(P, S, s0, budget);
-  const cap = P.physical - (held || 0);
-  const qty = Math.min(Math.max(0, s0 - s1), cap);
-  if (T1995_TOOL_USE_FLOOR && _T1995_TOOLS[r]) { const f = _t1995Buy(v, P, S, s0, budget, cap, qty); if (f) return f; }   // ★[T1995] 켬 = 결손 마을은 쓰는 값 밑으로 안 판다(끔 = 무동작)
+  const qty = Math.min(Math.max(0, s0 - s1), P.physical - (held || 0));
+  if (T1995_TOOL_USE_FLOOR && _T1995_TOOLS[r]) { const f = _t1995Buy(v, P, S, s0, budget, P.physical - (held || 0), qty); if (f) return f; }   // ★[T1995] 켬 = 결손 마을은 쓰는 값 밑으로 안 판다(끔 = 무동작)
   if (qty <= 0) return { qty: 0, cost: 0 };
   return { qty, cost: F0 - _impactF(P, S, s0 - qty) };
 }
