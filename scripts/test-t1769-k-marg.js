@@ -56,9 +56,12 @@ if (process.env.T1769_CHILD) {
   process.exit(0);
 }
 
-function child(env, mut) {
+function child(env, mut, raw) {
   const e = Object.assign({}, process.env, { T1769_CHILD: '1', T1748_K_LAG: '1' });
-  for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1149_WINTER', 'T1769_MUT']) delete e[k];
+  for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1149_WINTER', 'T1769_MUT']) delete e[k];
+  if (!raw) {
+    for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) e[k] = '0';   // ★[T2034] 머리 env — ⓚ₂ 켬 기본 뒤에도 이 하네스의 "미설정" 은 끈 세계(셋 '0') · 진짜 미설정은 raw
+  }
   Object.assign(e, env);
   if (mut) e.T1769_MUT = JSON.stringify(mut);
   const r = spawnSync(process.execPath, [__filename], { env: e, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -68,6 +71,7 @@ const good = (x) => !!x && !x.err && x.mutErr == null && Number.isFinite(x.prodR
 const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 1e-6;
 function runAll(mut) {
   return {
+    un: child({}, mut, true), on3: child({ T1769_K_FOOD_MARG: '1', T1769_BIRTH_IN_K: '1', T1783_K_FIELD_FULL: '1' }, mut),
     off: child({}, mut), off0: child({ T1769_K_FOOD_MARG: '0', T1769_BIRTH_IN_K: '0' }, mut),
     marg: child({ T1769_K_FOOD_MARG: '1' }, mut), margM: child({ T1753_K_NOW: 'marg' }, mut), now: child({ T1753_K_NOW: 'food' }, mut), both: child({ T1753_K_NOW: 'food', T1769_K_FOOD_MARG: '1' }, mut),
     mod: child({ T1769_BIRTH_IN_K: '1' }, mut), modM: child({ T1760_MOD_IN_K: '1' }, mut),
@@ -77,7 +81,8 @@ function runAll(mut) {
 function check(S) {
   const R = {};
   const all = Object.values(S).every(good);
-  R.a = all && !S.off.marg && !S.off.mod && !S.off0.marg && !S.off0.mod && S.off.prodRaw === S.off0.prodRaw && S.off.pop === S.off0.pop;
+  R.a = all && !S.off.marg && !S.off.mod && !S.off0.marg && !S.off0.mod && S.off.prodRaw === S.off0.prodRaw && S.off.pop === S.off0.pop
+    && S.un.marg && S.un.mod && S.un.prodRaw === S.on3.prodRaw && S.un.pop === S.on3.pop;   // ★[T2034] 진짜 미설정 = 셋 켬
   // 손 셈: fl = 8 + 0.5m · N 10 → 지금 8 < 10 → 8 / fl = 20 + 1.5m · Fr 6 → 29 ≥ 16 → 29 / fl = 12 + 0.5m → 12 + 0.5m = 10 + m → m = 4 → 14 / 빈 자리 0 → 지금 12
   const mk = S.marg && S.marg.mk;
   R.b = all && !!mk && near(mk[0], 8) && near(mk[1], 29) && Math.abs(mk[2] - 14) < 1e-9 && near(mk[3], 12)
@@ -107,7 +112,7 @@ if (process.argv.includes('--bait')) {
   for (const [k, x] of Object.entries(S)) if (!good(x)) console.log('   ' + k + ' ' + JSON.stringify(x));
   const R = check(S);
   const p = (x) => x && JSON.stringify({ prod: x.prodRaw, pop: x.pop });
-  ok(R.a, 'ⓐ 둘 다 끔(미설정 · \'0\') = 종전', `미설정 ${p(S.off)} · '0' ${p(S.off0)}`);
+  ok(R.a, 'ⓐ 둘 다 \'0\' = 종전 · 진짜 미설정 = 셋 켬(T2034)', `머리 env ${p(S.off)} · '0' ${p(S.off0)} · 미설정 ${p(S.un)} · 셋 켬 ${p(S.on3)}`);
   ok(R.b, 'ⓑ marg 손 셈 세 꼴 + 켬 = 계측 값 T1753_K_NOW=marg 같은 날 식량 칸', `손 셈 ${JSON.stringify(S.marg && S.marg.mk)} · 지금 ${p(S.now)} · 끔(만충) ${p(S.off)} · 켬 ${p(S.marg)} · 둘 다 ${p(S.both)} · 계측 ${p(S.margM)} · ⓚ ${p(S.k)} · 계측 둘 ${p(S.kM)}`);
   ok(R.c, 'ⓒ MOD 꼴(사람 ≥ K → 0 · 합 ≤ 0 → 1 · 사람 < K → 여유) + 켬 = 계측 값 T1760_MOD_IN_K 30날 뒤 같음', `비 ${JSON.stringify(S.mod && S.mod.mf)} · 켬 ${p(S.mod)} · 계측 ${p(S.modM)}`);
   const N = sites();
