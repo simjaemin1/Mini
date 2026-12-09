@@ -1,0 +1,57 @@
+test-bridge-act.js rc=0 9s 
+test-claim-v2.js rc=0 11s === PASS 100 / FAIL 0 ===
+test-donate.js rc=0 16s === 42건 중 PASS 42 · FAIL 0 ===
+test-doors.js rc=0 5s === 문 전수 하네스: 45 통과 / 0 실패 ✅ ===
+test-drop-kg.js rc=0 8s === 56건 중 PASS 56 · FAIL 0 ===
+test-emptystart.js rc=0 15s === 41건 중 PASS 41 · FAIL 0 ===
+test-fishing.js rc=0 54s === 120건 중 PASS 120 · FAIL 0 ===
+test-fixture-reap.js rc=0 3s === 15건 중 PASS 15 · FAIL 0 ===
+test-food-sick.js rc=0 17s === 42건 중 PASS 42 · FAIL 0 ===
+test-game-meat.js rc=0 9s === 54건 중 PASS 54 · FAIL 0 ===
+test-granary-age.js rc=0 30s === 31건 중 PASS 31 · FAIL 0 ===
+test-granary-item.js rc=0 11s === 42건 중 PASS 42 · FAIL 0 ===
+test-granary-rot.js rc=0 11s === 28건 중 PASS 28 · FAIL 0 ===
+test-guest-identity.js rc=0 17s === 게스트 영속 신원 하네스: 117 통과 / 0 실패 ✅ ===
+test-guest-rejoin.js rc=0 55s === 30건 중 PASS 30 · FAIL 0 ===
+test-hall-units.js rc=0 15s === 23건 중 PASS 23 · FAIL 0 ===
+test-jungwon-boot.js rc=0 30s === 38건 중 PASS 38 · FAIL 0 ===
+test-member-open.js rc=0 20s   ✓ [상황] 한 개를 내도 한 개 이상 받는 짝이 있다(자명 통과 금지)  {"it":"berry","res":"fruit",
+test-mob-hp-door.js rc=0 4s === 19건 중 PASS 19 · FAIL 0 ===
+test-physical-stone-cycle.js rc=0 4s PASS unobserved canonical rock → actual hit/body/movement/timed storage
+test-preserve-carry.js rc=0 18s === 결과: 41 PASS / 0 FAIL ===
+test-preserve.js rc=0 6s === 결과: 70 PASS / 0 FAIL ===
+test-regrow.js rc=0 19s === 101건 중 PASS 101 · FAIL 0 ===
+test-reset-world.js rc=0 41s === PASS 69 / FAIL 0 ===
+test-shelter.js rc=0 56s === PASS 47 / FAIL 0 ===
+test-spoil2.js rc=0 4s === 결과: 38 PASS / 0 FAIL ===
+test-t1065-tool-gate.js rc=0 3s === T1065: 통과 43 · 실패 0 ===
+test-t1066-village-fire.js rc=0 4s === 통과 14 · 실패 0 ===
+test-t1093-shelter-roof.js rc=0 40s 결과: 19 통과 · 0 실패
+test-t1118-rack-age.js rc=0 18s === 결과: 50 PASS / 0 FAIL ===
+test-t1120-next-tool.js rc=0 6s === T1120: 85건 중 PASS 85 · FAIL 0 ===
+test-t1125-welcome.js rc=0 13s === 26건 중 PASS 26 · FAIL 0 ===
+test-t1126-rock-yield.js rc=0 10s === T1126: 52건 중 PASS 52 · FAIL 0 ===
+test-t1128-kcal-tidy.js rc=0 5s === 24건 중 PASS 24 · FAIL 0 ===
+test-t1132-hall-view.js rc=0 10s === 18건 중 PASS 18 · FAIL 0 ===
+test-t1146-stone-rule.js rc=0 8s === T1146: 45건 중 PASS 45 · FAIL 0 ===
+test-t1163-welcome-sig.js rc=0 8s === T1163 welcome 지형 서명: 통과 18 · 실패 0 ===
+test-t1186-blade-wear.js rc=0 5s === T1186: 40건 중 PASS 40 · FAIL 0 ===
+test-t1238-terr-v2.js rc=0 7s === T1238: 117건 중 PASS 117 · FAIL 0 ===
+test-t1405-leave-rare.js rc=0 36s 
+test-t1423-block-react.js rc=0 6s 결과: 20 통과 · 0 실패
+test-t1438-decay.js rc=0 13s 결과: 24 통과 · 0 실패
+test-t1440-road-rule.js rc=1 27s 결과: 33 통과 · 1 실패
+test-t1447-grudge.js rc=0 24s 결과: 47 통과 · 0 실패
+test-t1454-slow.js rc=0 17s 결과: 28 통과 · 0 실패
+test-t1492-road-slice.js rc=0 13s 결과: 13 통과 · 0 실패
+test-t1494-grudge-ui.js rc=0 21s 결과: 31 통과 · 0 실패
+test-t1520-punish-flow.js rc=0 22s 결과: 40 통과 · 0 실패
+test-t1535-trace.js rc=0 16s 결과: 24 통과 · 0 실패
+test-t1536-decay-rest.js rc=0 10s 결과: 31 통과 · 0 실패
+test-t1647-fire-out-cast.js rc=0 4s === test-t1647-fire-out-cast: 9 통과 / 0 실패 ===
+test-t989-chunk-save.js rc=0 22s === 통과 9 · 실패 0 ===
+test-terraincache.js rc=0 3s === PASS 26 / FAIL 0 ===
+test-weight.js rc=0 41s === 64건 중 PASS 64 · FAIL 0 ===
+test-well.js rc=0 2s 
+test-xhost-env.js rc=0 7s === PASS 33 / FAIL 0 ===
+test-zone-fauna.js rc=0 46s === 39건 중 PASS 39 · FAIL 0 ===

@@ -1,0 +1,7 @@
+test-t1827-snap-boundary.js rc=124 900s 
+test-t1773-market-leave.js rc=124 900s 
+test-resume-one.js rc=1 411s === 9 통과 / 3 실패 ===
+test-route-persist.js rc=0 609s === 59 통과 / 0 실패 ===
+test-t1775-save-now.js rc=0 358s === T1775: 통과 12 · 실패 0 ===
+test-onb-blackbox.js rc=0 363s === 23건 중 PASS 23 · FAIL 0 ===
+test-village-only.js rc=0 287s === 결과: 106 통과 · 0 실패 ===

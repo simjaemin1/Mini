@@ -1,0 +1,6 @@
+[hanbando] 🐂 교역로 캐시 복원: 1083쌍 (A* 를 그만큼 안 돈다)
+[hanbando] 🛤️ [T1440] 물려받은 길 1083쌍을 구조물 표로 봄(T42 영속) — 막힌 0쌍 버림
+[hanbando] 🐂 [T699] 교역로 디스크 캐시 1275쌍 적음(routes_hanbando_c3ff805a33979c23.json)
+[hanbando] 🐂 교역로 캐시 복원: 1083쌍 (A* 를 그만큼 안 돈다)
+[hanbando] 🛤️ [T1440] 물려받은 길 1083쌍을 구조물 표로 봄(T42 영속) — 막힌 0쌍 버림
+[hanbando] 🐂 [T699] 교역로 디스크 캐시 1275쌍 적음(routes_hanbando_c3ff805a33979c23.json)
