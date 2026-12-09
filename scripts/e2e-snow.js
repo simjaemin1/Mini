@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @nightly C   ← 야간 세 밤 분할(T238) · `run-regress.sh --list "nightly C"`
+// @bait 1
 // @pixel    ← ★[T104] **프레임을 화소로 잰다**(`page.screenshot` → `PNG.sync.read`).
 //              렌더 층(`3x-r*`·`34-m-renderloop`·`37-r1-*`·지면 굽기)을 만지는 카드는 이 표를 전수로 돌려라.
 // =============================================================================
@@ -16,7 +17,10 @@
 //
 // ★자명 통과 금지 — 판정마다 **없으면 떨어질 반례**를 같이 잰다:
 //   ⓐ 0 판 = 끔(바이트 동일)      ↔ 반례: 같은 상자에서 적설 1 은 **크게** 다르다
-//   ⓑ 눈이 땅을 희게 한다          ↔ 반례: 길을 깐 상자는 거의 안 변한다(제외 규칙이 실제로 산다)
+//   ⓑ 눈이 땅을 희게 한다          ↔ (T487 반례 "길은 눈을 안 입는다"는 T1686 · 판정 117 로 걷힘)
+//   ★ⓑ′[T1963 · 재민 판정 122 "잦은 길만 흙이 드러남"] 가장 깊은 날(7.2 cm) 길 뙈기에 발길을 세운다(시험 문 `__e2e_snow` foot):
+//       발길 0 = 둘레(시험 뙈기)와 같이 흼 · 가끔(4번) = 덜 희지만 흼 · 많이(100번) = 흙빛(흰 몫이 발길 0 의 1/4 아래)
+//   ★미끼(@bait) — 흩어짐 (1 − b)ⁿ 을 뺀 클라 사본(`_t1686Ratio` 한 자리 · `route` 로 싣는다 · 파일 무접촉) → ⓑ′ "많이 = 흙빛" 줄 빨강
 //   ⓒ 되돌리면 그대로 돌아온다     ↔ 결정론(같은 적설 두 프레임 동일)
 //   ④ 배지 ℃ 한 칸                  ↔ 끔 판 본문엔 ℃ 가 없다 · 영하는 `−`(U+2212)
 //
@@ -77,8 +81,10 @@ function meanLum(p, box) {
 const ICE = (() => { const m = fs.readFileSync(path.join(ROOT, 'public', 'client', '00-const.js'), 'utf8').match(/const ICE_COLOR = '#([0-9a-f]{6})'/i);
   return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; })();
 
-async function enter(browser) {
-  const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
+async function enter(browser, route) {
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  if (route) await ctx.route(route.glob, route.fn);
+  const page = await ctx.newPage();
   page.on('pageerror', (e) => say('  [클라 오류] ' + String(e.message).slice(0, 160)));
   await page.goto(`http://localhost:${CPORT}/`);
   // ★[T84] 로비 버튼은 **id** 로 집는다 · 살아나고 손잡이가 걸린 뒤에 누른다(e2e-tilestate 와 같은 기다림)
@@ -243,9 +249,37 @@ const OFFS = [[5, -9], [-9, 5], [8, -6], [-6, 8], [11, -3], [-3, 11], [7, 1], [1
   say(`    적설 0 → 1  시험 상자 |Δ| ${d01.toFixed(2)} · 휘도 ${L0.toFixed(1)} → ${L1.toFixed(1)} (ICE_COLOR 휘도 ${Lice.toFixed(1)})`);
   ok(ICE !== null, `전제: 세계 리터럴 ICE_COLOR 를 소스에서 읽었다 (${ICE && ICE.join(',')})`);
   ok(L1 > L0 + (Lice - L0) * 0.5, `★★ⓑ 눈이 땅을 **희게** 한다 — 풀빛에서 얼음빛까지의 절반을 넘는다 (${L0.toFixed(1)} → ${L1.toFixed(1)})`);
-  const dR = meanAbsDiff(ON0r, ON1, RBOX);
-  say(`    길 상자 |Δ| ${dR.toFixed(2)}  (시험 상자 ${d01.toFixed(2)})`);
-  ok(dR < d01 / 5, `★★ⓑ 반례 — **길은 눈을 안 입는다**(제외 규칙) · 길 |Δ| ${dR.toFixed(2)} < 시험의 1/5 ${(d01 / 5).toFixed(2)}`);
+  // ★ⓑ′[T1963 · 판정 122] 가장 깊은 날 · 길 뙈기 발길 0 / 4 / 100 — 흰 몫 = (휘도 − 맨땅 휘도) ÷ (얼음빛 − 맨땅 휘도)
+  const LR0 = meanLum(ON0r, RBOX);
+  const whiteOf = (P, bx, L0x) => (meanLum(P, bx) - L0x) / (Lice - L0x);
+  const setCm = async (page, cm) => { await page.evaluate((x) => window.__sendPrimary({ type: '__e2e_snow', snowCm: x }), cm);
+    for (let i = 0; i < 30; i++) { const w = await page.evaluate(() => (window.__wx ? window.__wx() : null)); if (w && Math.abs((w.snowCm || 0) - cm) < 1e-3) return true; await sleep(300); } return false; };
+  const setFoot = async (page, n) => { await page.evaluate((c) => window.__sendPrimary({ type: '__e2e_snow', foot: c }), Rd.cells.map(([a, b]) => [a, b, n])); await sleep(2600); };
+  const footRow = async (page, n, tag) => { await setFoot(page, n); await still(page, [BOX, RBOX], tag); const P = await grab(page, tag);
+    const h = await page.evaluate(([a, b]) => (window.__snowFootAt ? window.__snowFootAt(a, b) : null), Rd.cells[12]); return { n, wR: whiteOf(P, RBOX, LR0), wG: whiteOf(P, BOX, L0), foot: h ? h.n : null, cm: h ? h.cm : null }; };
+  ok(await setCm(E.page, 7.2), '전제: 가장 깊은 날 깊이(7.2 cm)를 세웠다');
+  const FR = [];
+  for (const n of [0, 4, 100]) FR.push(await footRow(E.page, n, 'foot-' + n));
+  say('    ' + FR.map((r) => `발길 ${r.n}(장부 ${r.foot} · ${r.cm == null ? '-' : r.cm.toFixed(2)} cm): 길 흰 몫 ${r.wR.toFixed(3)} · 둘레 ${r.wG.toFixed(3)}`).join(' · '));
+  const [F0, F4, F100] = FR;
+  ok(F0.foot === 0 && F4.foot === 4 && F100.foot === 100, `전제: 길 뙈기 발길 장부가 0 · 4 · 100 으로 섰다 (${FR.map((r) => r.foot).join(' · ')})`);
+  ok(F0.wG > 0.5 && Math.abs(F0.wR - F0.wG) < 0.2 * F0.wG, `★★ⓑ′ 발길 0 인 길 = 둘레와 같이 희다 (길 ${F0.wR.toFixed(3)} · 둘레 ${F0.wG.toFixed(3)})`);
+  ok(F4.wR < F0.wR && F4.wR > 0.5 * F0.wR, `★★ⓑ′ 가끔 다닌 길(4번) = 덜 희지만 희다 (발길 0 ${F0.wR.toFixed(3)} > 4번 ${F4.wR.toFixed(3)} > 절반 ${(0.5 * F0.wR).toFixed(3)})`);
+  ok(F100.wR < 0.25 * F0.wR, `★★ⓑ′ 많이 밟힌 길(100번) = 흙빛 (흰 몫 ${F100.wR.toFixed(3)} < 발길 0 의 1/4 ${(0.25 * F0.wR).toFixed(3)})`);
+  // ★미끼 — 흩어짐을 뺀 클라 사본(T1686 식 · 바닥 27 %) → "많이 = 흙빛" 줄 빨강
+  {
+    const tf = fs.readFileSync(path.join(ROOT, 'public', 'client', '10-r1-terrain.js'), 'utf8');
+    const from = ' * Math.pow(1 - (F.B || 0), n); }';
+    const nb = tf.split(from).length - 1;
+    const E3 = await enter(browser, { glob: '**/client/10-r1-terrain.js*', fn: (rt) => rt.fulfill({ status: 200, contentType: 'application/javascript', body: tf.replace(from, '; }') }) });
+    await FX.setClock(E3.page, { day: DAY, night: false }); await warp(E3.page, SPOT[0], SPOT[1]); await setCm(E3.page, 7.2);
+    const B100 = await footRow(E3.page, 100, 'bait-foot-100');
+    ok(nb === 1 && !(B100.wR < 0.25 * F0.wR) && F100.wR < 0.25 * F0.wR, `★미끼 — 흩어짐을 뺀 클라 사본 → "많이 밟힌 길 = 흙빛" 줄 빨강(정본 초록) · 바꾼 자리 ${nb} · 사본 흰 몫 ${B100.wR.toFixed(3)}`);
+    await E3.page.context().close();
+  }
+  await setFoot(E.page, 0);
+  const wR1 = await setSnow(E.page, 1);   // 적설 1(깊이 세움 거둠) — 아래 ⓒ 는 ON1 과 같은 판을 다시 찍는다
+  ok(!!wR1 && wR1.snow === 1 && await still(E.page, [BOX, RBOX], 'on1-again'), '적설 1 로 되돌렸다(발길 0 · 깊이 세움 거둠)');
   const ON1b = await grab(E.page, 'snow-1b');
   ok(meanAbsDiff(ON1, ON1b, BOX) === 0, 'ⓒ 결정론 — 같은 적설 두 프레임이 같다');
   const wb = await setSnow(E.page, 0);
