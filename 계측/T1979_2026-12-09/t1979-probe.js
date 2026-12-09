@@ -60,7 +60,7 @@ function zoneEnv() {
   const env = T577.kidEnv({ seed: 1020, port: HPORT, db: `${DDIR}/w.db`, out: `${DDIR}/run.json`, days: 600 });
   Object.assign(env, { CENTRAL_URL: `http://localhost:${CPORT}`, E2E_GIVE: '1', PROBE_DIR: DDIR, T1979_OUT: OUT, T577_STATE: `${DDIR}/state.json`,
     T577_RESUMED: '1', T740_FORCE_JUMP: '0', T1308_KEEP_IN: path.join(CK, 'keep-71.json'), T740_CLOCK_AT: String(S0.at) });
-  env.NODE_OPTIONS = require(path.join(ROOT, 'scripts', 'lib-heap')).withHeap(['--require ' + OBS, '--require ' + path.join(ROOT, 'scripts', 't740-side-hook.js'), '--require ' + path.join(ROOT, 'scripts', 't1308-keep-hook.js')].join(' '));
+  env.NODE_OPTIONS = require(path.join(ROOT, 'scripts', 'lib-heap')).withHeap(['--require ' + OBS, '--require ' + path.join(ROOT, 'scripts', 't740-side-hook.js'), '--require ' + path.join(ROOT, 'scripts', 't1308-keep-hook.js')].concat(process.env.T1979_EXTRA_REQ ? ['--require ' + process.env.T1979_EXTRA_REQ] : []).join(' '));   // ★[T1996 덧] 덧 훅(미설정 = 종전)
   return env;
 }
 const rd = () => { try { return fs.readFileSync(OUT, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch (e) { return []; } };
