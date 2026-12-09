@@ -20611,7 +20611,8 @@ const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL !== '0';   // ★[T201
 const _t1996Stat = { begin: 0, journal: 0, bytes: 0, maxBytes: 0, ms: 0, maxMs: 0, drop: 0, old: { bad: 0, base: 0, noBase: 0, close: 0, tok: 0, err: 0 }, last: null };
 let _t1996Tok = null, _t1996Seq = null;
 function _t1996Nums(o) { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const x = o[k]; if (typeof x === 'number') out[k] = x; } return out; }
-function _t1996Mark(vils) { for (const vil of vils) { if (!vil || !vil.econ) continue; vil._t1996B = _t1996Nums(vil.econ.storage); vil._t1996S = {}; } }
+const _t1996BS = new WeakMap();   // ★[T2011] 마을 → { B: 행이 쓰인 순간 곳간 값 · S: 그 뒤 일지 차 } — 마을 객체 밖에(켬 기본에서 마을 칸 지문 · 직렬화 무변)
+function _t1996Mark(vils) { for (const vil of vils) { if (!vil || !vil.econ) continue; _t1996BS.set(vil, { B: _t1996Nums(vil.econ.storage), S: {} }); } }
 function _t1996VilOf(v) { return (v && typeof v === 'object') ? (v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null) : typeof v === 'number' ? villageByDbId(v) : null; }
 function t1996Begin(v, door) {
   if (!T1984_DOOR_JOURNAL || !state.ready || !state.db || !state.db.appendDoorJournal || !_warSnapNeedsAtomic()) return null;
@@ -20631,7 +20632,7 @@ function _t1996Write(tok) {
   const J = G.journalEnd(), vil = tok.vil;
   if (!J || (J.bad && J.bad.length)) { _t1996Stat.old.bad++; return false; }
   if (state.tickJobs || state._t731) { _t1996Stat.old.close++; return false; }
-  const B = vil._t1996B, S = vil._t1996S || (vil._t1996S = {});
+  const BS = _t1996BS.get(vil), B = BS && BS.B, S = BS ? BS.S : {};
   if (!B) { _t1996Stat.old.noBase++; return false; }
   for (const [k, ab] of Object.entries(J.s || {})) { const d = (ab[1] == null ? 0 : ab[1]) - (ab[0] == null ? 0 : ab[0]); if ((B[k] || 0) + (S[k] || 0) + d < -1e-9) { _t1996Stat.old.base++; return false; } }
   const t0 = process.hrtime.bigint();
@@ -26787,7 +26788,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   _t341TripsPerDay, _t341TreesPerLoad, _t398Cells,   // ★[T341] 하루 왕복 수·짐당 그루 — **걸음이 정한다**(하네스가 유도를 다시 계산해 대조한다) · ★[T398] 나무꾼 후보 셀(고리 · 자·하네스가 이 함수를 부른다)
  
   t983Save, t983On: () => T983_GRANARY_SAVE,
-  t1996Begin, t1996RelicBegin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, base: (vid) => { const v = villageByDbId(vid); return v ? { B: v._t1996B || null, S: v._t1996S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
+  t1996Begin, t1996RelicBegin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, baseRaw: (vid, x) => { const v = villageByDbId(vid); if (!v) return null; const o = _t1996BS.get(v) || null; if (x === null) _t1996BS.delete(v); else if (x) _t1996BS.set(v, x); return o; },   // ★[T2011] 하네스 — 그 마을 base 를 빼고(null) · 돌려놓는다(앞 값)
+    base: (vid) => { const v = villageByDbId(vid); return v ? { B: (_t1996BS.get(v) || {}).B || null, S: (_t1996BS.get(v) || {}).S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },

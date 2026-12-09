@@ -122,7 +122,7 @@ function go(st, H) {
   //   ② 그 사이 NPC 가 곳간을 채운 뒤(행 밖) 사람이 그 새 몫까지 받아 간다 — base 의 곡식보다 많이
   { let have = 0; synth('c2-base', () => { GL.doorBegin(); E.storage.food = (+E.storage.food || 0) - (have + 20); GL.doorEnd(true); },
     () => { const B = Vv.__t1996.base(VID); have = B && B.B ? (B.B.food || 0) + (B.S && B.S.food || 0) : 0; out.cond.c2have = have; E.storage.food = (+E.storage.food || 0) + have + 50; }); }
-  { let keep = null; synth('c0-nobase', () => { GL.doorBegin(); E.storage.food = (+E.storage.food || 0) - 1; GL.doorEnd(true); }, () => { keep = vil._t1996B; delete vil._t1996B; }, () => { if (!vil._t1996B) vil._t1996B = keep; }); }
+  { let keep = null; synth('c0-nobase', () => { GL.doorBegin(); E.storage.food = (+E.storage.food || 0) - 1; GL.doorEnd(true); }, () => { keep = Vv.__t1996.baseRaw(vil.dbId, null); }, () => { if (keep && !Vv.__t1996.baseRaw(vil.dbId)) Vv.__t1996.baseRaw(vil.dbId, keep); }); }   // ★[T2011] base 는 마을 밖 WeakMap
   synth('c3-close', () => { st._t731 = true; GL.doorBegin(); E.storage.food = (+E.storage.food || 0) - 1; GL.doorEnd(true); });
   st._t731 = false;
   // ── ㉣ 행이 쓰이면 그 마을 일지 0 ──
