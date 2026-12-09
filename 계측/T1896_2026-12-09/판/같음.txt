@@ -1,0 +1,4 @@
+{"same":13,"diff":0,"miss":0,"bad":[],"capSeen":null}
+led 다름
+top 같음 450 줄
+led: fl 열쇠의 economy-sim-v2 줄번호(탐침 주입으로 밀림)만 다르고 값 663 줄 전부 같음
