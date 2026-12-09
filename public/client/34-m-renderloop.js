@@ -1841,8 +1841,8 @@
       } else if (item.kind === 'hutroof') {
         // ★v3 반수혈 움집 지붕 — 베이크 스프라이트 1장(전 움집 공용). 앵커=지붕 로컬 원점 iso.
         const s = toScreen(item.iso.x, item.iso.y);
-        { const _rimg = item.img || _hutRoofC; ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
-          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof'); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
+        { const _rimg = item.img || _hutRoofC; if (item.gran || !_snowHides(_rimg, 'roof', 'roof', _snowCover(item.wx, item.wy), item.wx, item.wy)) ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[T1648 ④] 눈이 지붕을 통째로 덮으면 밑 이엉은 안 그린다   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
+          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof', item.wx, item.wy); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
       } else if (item.kind === 'stair_cell') {
         // 14.49-e7ah: stair cell N의 8 sub-step만 그림. z-sort 정확.
         const s = toScreen(item.iso.x, item.iso.y);

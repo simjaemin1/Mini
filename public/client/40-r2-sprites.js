@@ -284,7 +284,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.20)';
     ctx.beginPath(); ctx.ellipse(x, y + 3, w * 0.42, w * 0.16, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(im, x - w / 2, y - hh + 5, w, hh);
-    _snowOver(ctx, im, x - w / 2, y - hh + 5, w, hh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', cls);   // ★[T1630] 바위 · 덤불 · 약초 · 광맥 윗면 눈
+    _snowOver(ctx, im, x - w / 2, y - hh + 5, w, hh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', cls, seedX != null ? seedX : x, seedY != null ? seedY : y);   // ★[T1630] 바위 · 덤불 · 약초 · 광맥 윗면 눈
     return true;
   }
   // ★[다리 스프라이트 — 에셋 9차] scripts/bridge_render.py 산출물(256², 알파).
@@ -320,7 +320,7 @@
   function _snowCellSprite(key, wx, wy, toScreenFn, mode, layer) {
     const im = BRIDGE_SPRITES[key]; if (!im) return;
     const p = w2i(wx, wy), s = toScreenFn(p.x, p.y);
-    _snowOver(ctx, im, s.x - BRIDGE_DRAW_PX / 2, s.y - BRIDGE_DRAW_PX / 2, BRIDGE_DRAW_PX, BRIDGE_DRAW_PX, _snowCover(wx, wy), mode, layer);
+    _snowOver(ctx, im, s.x - BRIDGE_DRAW_PX / 2, s.y - BRIDGE_DRAW_PX / 2, BRIDGE_DRAW_PX, BRIDGE_DRAW_PX, _snowCover(wx, wy), mode, layer, wx, wy);
   }
   function drawCellSpriteAt(key, sx, sy) {
     const im = BRIDGE_SPRITES[key]; if (!im || !im.complete || !im.naturalHeight) return false;
@@ -677,7 +677,7 @@
     ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
     const dh = h * scale, dw = dh * (img.naturalWidth / img.naturalHeight);
     ctx.drawImage(img, x - dw / 2, y - dh, dw, dh);
-    _snowOver(ctx, img, x - dw / 2, y - dh, dw, dh, _snowCover(wx, wy), 'cap', 'tree');   // ★[T1630] 그루터기 · 묘목 윗면 눈(나무와 같은 문법)
+    _snowOver(ctx, img, x - dw / 2, y - dh, dw, dh, _snowCover(wx, wy), 'cap', 'tree', wx, wy);   // ★[T1630] 그루터기 · 묘목 윗면 눈(나무와 같은 문법)
     return true;
   }
   function drawStumpIso(x, y, r, h, seedX, seedY) {
@@ -721,7 +721,7 @@
           const _o = _sprite(_pkOver);
           if (_o.complete && _o.naturalHeight) { const _oh = _dh * (_o.naturalHeight / _img.naturalHeight), _ow = _oh * (_o.naturalWidth / _o.naturalHeight); ctx.drawImage(_o, x - _ow / 2, y - _dh / 2 - _oh / 2, _ow, _oh); }
         }
-        _snowOver(ctx, _img, x - _dw / 2, y - _dh, _dw, _dh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', 'tree');   // ★[T1630] 수관 · 빈 가지 윗면 눈(먼 나무 띠도 이 함수)
+        _snowOver(ctx, _img, x - _dw / 2, y - _dh, _dw, _dh, _snowCover(seedX != null ? seedX : x, seedY != null ? seedY : y), 'cap', 'tree', seedX != null ? seedX : x, seedY != null ? seedY : y);   // ★[T1630] 수관 · 빈 가지 윗면 눈(먼 나무 띠도 이 함수)
         _treeDraw.n++; _treeDraw.h = h; _treeDraw.px = _dh; _treeDraw.aspect = _img.naturalWidth / _img.naturalHeight;
         return;
       }
