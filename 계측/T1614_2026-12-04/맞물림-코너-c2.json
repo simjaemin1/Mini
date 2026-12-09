@@ -1,0 +1,128 @@
+{
+ "scene": "날 655 위상 0.35(낮) · 존 둘 모두 손잡이 셋 켬 · 마을 시뮬 0 · 같은 worldEpoch",
+ "corridor": {
+  "seam": 480000,
+  "wy": 132912,
+  "from": 479640,
+  "to": 480360
+ },
+ "start": [
+  479640,
+  132912
+ ],
+ "wxStart": {
+  "snow": 0.2508,
+  "frost": 0,
+  "tempC": 4.6
+ },
+ "crossed": true,
+ "samples": 155,
+ "before": 113,
+ "after": 42,
+ "srvXrange": [
+  479640,
+  480512
+ ],
+ "srvXafterMin": 480257,
+ "snowBefore": [
+  0.2508
+ ],
+ "snowAfter": [
+  0
+ ],
+ "frostAfter": [
+  0
+ ],
+ "nonNumericSnowSamples": 0,
+ "maxSnowJumpBetweenSamples": 0.2508,
+ "around": [
+  {
+   "t": 29882,
+   "z": "hanbando",
+   "sx": 480245,
+   "sy": 132307,
+   "snow": 0.2508,
+   "frost": 0,
+   "tempC": 4.6
+  },
+  {
+   "t": 30002,
+   "z": "hanbando",
+   "sx": 480249,
+   "sy": 132303,
+   "snow": 0.2508,
+   "frost": 0,
+   "tempC": 4.6
+  },
+  {
+   "t": 30126,
+   "z": "hanbando",
+   "sx": 480255,
+   "sy": 132297,
+   "snow": 0.2508,
+   "frost": 0,
+   "tempC": 4.6
+  },
+  {
+   "t": 30249,
+   "z": "nippon",
+   "sx": 480257,
+   "sy": 132295,
+   "snow": 0,
+   "frost": 0,
+   "tempC": 10.4
+  },
+  {
+   "t": 30445,
+   "z": "nippon",
+   "sx": 480263,
+   "sy": 132289,
+   "snow": 0,
+   "frost": 0,
+   "tempC": 10.4
+  },
+  {
+   "t": 30587,
+   "z": "nippon",
+   "sx": 480272,
+   "sy": 132280,
+   "snow": 0,
+   "frost": 0,
+   "tempC": 10.4
+  },
+  {
+   "t": 30777,
+   "z": "nippon",
+   "sx": 480280,
+   "sy": 132272,
+   "snow": 0,
+   "frost": 0,
+   "tempC": 10.4
+  }
+ ],
+ "wxAfterFull": {
+  "cold": 0.6719,
+  "ko": "추움",
+  "emo": "❄️",
+  "night": false,
+  "tempC": 10.4,
+  "snow": 0,
+  "frost": 0,
+  "shelter": 0,
+  "cut": 0,
+  "insC": 0,
+  "wind": 0.74,
+  "exp": 0,
+  "precip": 0,
+  "wet": 0,
+  "cover": 0,
+  "indoor": false
+ },
+ "calAfter": "2년 12월 16일 (겨울)",
+ "health": {
+  "hanbando": "{\"zone\":\"hanbando\",\"players\":0,\"humans\":0,\"cap\":150,\"observers\":1,\"resources\":14,\"buildings\":3,\"mobs\":299,\"claims\":0,\"villages\":null,\"tickP50Ms\":0.534,\"day\":655,\"calendar\":\"2년 12월 16일 (겨울)\",\"latency_ms\":0,\"uptime\":39.606952353}",
+  "nippon": "{\"zone\":\"nippon\",\"players\":193,\"humans\":1,\"cap\":150,\"observers\":0,\"resources\":75,\"buildings\":0,\"mobs\":300,\"claims\":0,\"villages\":null,\"tickP50Ms\":0.551,\"day\":655,\"calendar\":\"2년 12월 16일 (겨울)\",\"latency_ms\":0,\"uptime\":39.618710198}"
+ },
+ "errs": [],
+ "pic": "계측/T1614_2026-12-04/맞물림/c2-after-cross.jpg"
+}

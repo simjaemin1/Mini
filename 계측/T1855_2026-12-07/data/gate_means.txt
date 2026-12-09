@@ -1,0 +1,18 @@
+/tmp/t1855/p42_off.people.jsonl
+  101-150 dP=0.276 gated=0.884 hunger=0.000 happyT=0.274 K=106.465 risk=0.000 hap=0.787 riskVD=0
+  151-200 dP=0.413 gated=0.780 hunger=0.000 happyT=0.288 K=107.249 risk=0.000 hap=0.780 riskVD=0
+/tmp/t1855/p42_on.people.jsonl
+  101-150 dP=0.212 gated=0.915 hunger=0.000 happyT=0.259 K=106.723 risk=0.028 hap=0.780 riskVD=300
+  151-200 dP=0.137 gated=0.913 hunger=0.000 happyT=0.245 K=106.676 risk=0.015 hap=0.784 riskVD=300
+/tmp/t1855/p1020_off.people.jsonl
+  101-150 dP=0.448 gated=0.840 hunger=0.000 happyT=0.296 K=107.381 risk=0.000 hap=0.799 riskVD=0
+  151-200 dP=0.410 gated=0.838 hunger=0.000 happyT=0.322 K=108.293 risk=0.000 hap=0.802 riskVD=0
+/tmp/t1855/p1020_on.people.jsonl
+  101-150 dP=0.350 gated=0.881 hunger=0.000 happyT=0.283 K=106.841 risk=0.019 hap=0.800 riskVD=419
+  151-200 dP=0.290 gated=0.872 hunger=0.000 happyT=0.298 K=108.334 risk=0.013 hap=0.812 riskVD=450
+/tmp/t1855/p7_off.people.jsonl
+  101-150 dP=0.292 gated=0.902 hunger=0.000 happyT=0.275 K=106.407 risk=0.000 hap=0.806 riskVD=0
+  151-200 dP=0.312 gated=0.821 hunger=0.000 happyT=0.267 K=107.531 risk=0.000 hap=0.811 riskVD=0
+/tmp/t1855/p7_on.people.jsonl
+  101-150 dP=0.312 gated=0.892 hunger=0.000 happyT=0.274 K=106.575 risk=0.025 hap=0.802 riskVD=250
+  151-200 dP=0.532 gated=0.746 hunger=0.000 happyT=0.316 K=107.654 risk=0.012 hap=0.809 riskVD=250

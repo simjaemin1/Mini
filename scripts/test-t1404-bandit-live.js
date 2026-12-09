@@ -186,6 +186,7 @@ const KN = ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1404_RA
 const child = (sub, knobs, bait, extra) => {
   const env = Object.assign({}, process.env, { T1404H_SUB: sub });
   for (const k of KN.concat(['T1391_UNHAPPY_BANDIT', 'T1391_DEN_RICH', 'T1143_NO_DISSOLVE', 'BANDIT_FIXTURE', 'VILLAGE_NPC_CAP', 'T1078_BANDIT_ALL', 'T1039_BANDIT_BODY', 'T1079_BANDIT_CAMP', 'T1104_BANDIT_WALK', 'T627_TRIP_DAY', 'BANDIT_BODIES', 'T521_GANG_ARMS'])) delete env[k];
+  for (const k of KN.concat(['T1460_DEN_LAND', 'T1469_DEN_MOVE'])) env[k] = '0';   // ★[T1932] 지운 칸 = 끔이 아니게 될 날(켬 기본)을 위해 — 끔은 `=0` 으로 적는다 · 켠 팔은 아래 knobs 가 덮는다
   Object.assign(env, knobs || {}, extra || {});
   const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 300000 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));

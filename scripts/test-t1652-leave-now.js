@@ -22,6 +22,7 @@
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1652-leave-now.js
 'use strict';
+if (process.env.T1419_FOOD_NEED == null) process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(seen) 전 세계 — 끔 줄을 옛 econ(seen 끔 기본)과 같은 세계로 견준다(되돌림 글자 '0')
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -182,7 +183,7 @@ ok(!!wOld && !wOld.err && !wOff.err && wOff.h === wOld.h && wOff.on === false, '
 
 console.log('④ 미끼 둘(이 파일 안 · 바꾼 자리 1곳씩)');
 {
-  const B = copyWith('const nGo = Math.floor(Q.q + 1e-9);', 'const nGo = Math.floor((v._t1652Bait = (v._t1652Bait || 0) + Q.q) + 1e-9); v._t1652Bait -= nGo;', 'baitA');
+  const B = copyWith(': Math.floor(Q.q + 1e-9);   // ★[T1652 가]', ': (() => { const n = Math.floor((v._t1652Bait = (v._t1652Bait || 0) + Q.q) + 1e-9); v._t1652Bait -= n; return n; })();   // ★[T1652 가]', 'baitA');   // ★[T1846] S5 가지는 이 줄이 T1808 갈래의 끔 쪽(`T1808_Q ? … : Math.floor(Q.q + 1e-9)`) — 같은 자리 · 같은 미끼
   const cb = closed(B.f);
   const save = { pass, fail }; const silent = console.log; console.log = () => {};
   let rows; try { rows = judgeClosed(cb, '미끼 ⓐ '); } finally { console.log = silent; pass = save.pass; fail = save.fail; }

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // @regress
-// @bait 7   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 8   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
+if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[land1116] T1842 재봉사 수 고침 켬 기본 — 켬이면 ⑪ 짧은 랩 판의 표본 세계가 달라져 '뒤로 간 마을-해 0'이 1/51(농촌18 해 1 · 단당 일손 −2 %)로 선다(끔 전제 · 켠 세계에서 ⑪ 을 다시 고르는 것은 다음 카드)
+if (process.env.T1929_FAMINE_MF == null) process.env.T1929_FAMINE_MF = '0';   // ★[land1122 · PM 12-09] T1929 굶는 해 고침 켬 기본(land1121) — 켬이면 ⑪ 짧은 랩 판의 표본 세계가 달라져 '뒤로 간 마을-해'가 1/51(농촌15 해 1)이 된다. 이 하네스는 끈 세계 표본을 잰다(=0 이면 44/0 · 새 세계의 ⑪ 은 S1 회부)
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿는다
 // === scripts/test-t1642-wood-share.js — T1642: 나무 일을 "필요한 만큼만 · 하루의 몫으로"(손잡이 `T1642_WOOD_SHARE` · `T1617_WOOD_DAY` 켬 안 · 끔 기본) ===
 //   식(sim/economy-sim.js 의 `T1642` 블록 머리 주석 ㉮ ~ ㉱): H(d) = q·W ÷ (2d/v + c·q) · L = max(0, (지평 쓸 나무 − 곳간) ÷ 남은 날 − 나무꾼 몫) ÷ (H 단 × 땅).
@@ -26,6 +28,11 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //   ★[T1665 가 · 회부 ①] ㉑ 썩음 율 ↑ → 순값 S* ↓(이어지게 · 튐 0) ㉒ 썩음 0 이면 순 S* = 총 S*(같은 비트 · 순수 식 · 하루 머리 둘 다)
 //   ㉓ 랩 = 서버 같은 답 — 같은 econ 칸(나무꾼 몫 `_woodOutLast` · 몫 일 `_t1642L × _t1642Per`)을 넣으면 랩 `t1665Regrow` 와 서버 줄 `woodRegrowR(vil.econ, …)` · `woodRegrowPerDay` 가 같은 r · g(= 독립 4((나무꾼 몫 + 몫 일) ÷ w̄) ÷ K)
 //   미끼 둘 더 — (바) 살아남을 몫을 1 로(순값 → 총) → ㉑ 빨강 / (사) 서버 h 를 `_woodOutLast` 로 되돌림 → ㉓ · ⑱ 빨강.
+//   ★[T1672 할 일 1] 랩 숲이 서버 종 시계 × k 로 다시 자란다(k = 서버 `chunk.REGROW.REGROW_K()` · 무리 장부 · 손잡이 `T1650_WOOD_VALUE` 안 · 판 k 4 · 8):
+//   ㉔ 랩에서 벤 그루가 어린나무 · 큰 나무로 돌아오는 날 = 서버 `regrowStageOf('tree', 날, 종)` 가 처음 그 단계를 내는 날 = 독립 ⌈종별 햇수(`trees.stageYearsOf`) × 해 길이(`events.yearDaysOf`) ÷ k⌉ — 종마다
+//   ㉕ k 를 두 배(4 → 8)로 하면 돌아오는 날이 절반(±1날 · 올림) ㉖ k 미설정 = T1665 그대로(k = 0 · 무리 장부 안 생김 · T341 이 돈다) · k > 0 이면 T341 안 돈다
+//   ㉗ 어린나무 한 그루 kg = 서버 묘목 무게(`fell-work.massKg(0.45 r, 'sapling')` 독립 · 0.45 = chunk.js 글자) · 돌아온 어린나무부터 벤다 · 남은 그루 단 = 큰 나무 × Em + 어린나무 × 묘목 kg
+//   미끼 하나 더 — (아) k 를 무시한 사본(경과 날 ÷ k — 종 시계 × 1) → ㉔ · ㉕ 빨강.
 //   미끼 둘 더 — (다) 켬인데 값 후보(`_ratCandsOf` 나무꾼 줄)가 자리 문을 건너뛰어 다시 나무꾼을 고르는 사본 → ⑬ 빨강 / (라) 값 몫 대신 나간 흐름 평균으로 되돌린 사본 → ⑨ · ⑯ 빨강.
 const fs = require('fs');
 const path = require('path');
@@ -44,8 +51,9 @@ BAITS.ljcand = { file: ECON_REL, from: "else if (slot('lumberjack')) candidates.
 BAITS.flowback = { file: ECON_REL, from: 'Sstar = D ? t1665NetTarget(pf, alt / per, PF.hi, R.need, D[0], D[1], ((v._consEMA && v._consEMA.wood) || 0) + (v._t1665ExpEMA || 0)) : t1650Target(pf, alt / per, PF.hi);', to: 'Sstar = Math.max(0, v._t1650Flow || 0) * R.days;' };   // ★[T1650 덧붙임 (라)] 값 몫 대신 나간 흐름 평균(옛 T1650 — 흐름을 적는 자리가 없으니 0 에 갇힌다)
 BAITS.noregrow = { file: ECON_REL, from: 'const r = woodRegrowR(v, e.S0, wBar);', to: 'const r = 0;' };   // ★[T1665 (마)] 랩 숲 다시 자람을 끔
 BAITS.gross = { file: ECON_REL, from: 'return Math.exp(I / fl);', to: 'return 1;' };   // ★[T1665 가 (바)] 살아남을 몫 = 1(순값 → 총 S*)
+BAITS.ignorek = { file: ECON_REL, from: "const c = Q.st[Q.si], g = C.regrowStageOf('tree', day - c[0], sp);", to: "const c = Q.st[Q.si], g = C.regrowStageOf('tree', (day - c[0]) / t1672K(), sp);" };   // ★[T1672 (아)] k 무시(그루터기 끝이 k 1 날)
 BAITS.woodout = { file: ECON_REL, from: 'const day = T1650_WOOD_VALUE ? t1665CutH(v) : ', to: 'const day = ' };   // ★[T1665 회부 ① (사)] 서버 h 를 `_woodOutLast` 로 되돌림(켬 = 나무꾼 0 → r = 0)
-const BAIT_NAMES = { gross: ['㉑ 썩음 율 ↑ → 순값 S* ↓'], woodout: ['㉓ 랩 = 서버 같은 답', '⑱ 벤 만큼 숲이 줄고 서버 식대로'], noregrow: ['⑱ 벤 만큼 숲이 줄고 서버 식대로', '⑲ 지속 가능한 양으로 베면 숲 끝 거리가 멎는다'], ljcand: ['⑬ 켬 = 나무꾼 머릿수 0'], flowback: ['⑨ 나무 값 ↑ → 일손 ↑', '⑯ 처음 흐름 0 인 두 마을'], leak: ['⑦ 끔 = 종전 바이트(T1617 켬'], floor: ['④ 왕복 수가 정수를 넘는 자리', '④ 하루 몫 = 독립 재계산'] };
+const BAIT_NAMES = { ignorek: ['㉔ 랩에서 벤 그루가 돌아오는 날 = 서버', '㉕ k 를 두 배로 하면 돌아오는 날이 절반'], gross: ['㉑ 썩음 율 ↑ → 순값 S* ↓'], woodout: ['㉓ 랩 = 서버 같은 답', '⑱ 벤 만큼 숲이 줄고 서버 식대로'], noregrow: ['⑱ 벤 만큼 숲이 줄고 서버 식대로', '⑲ 지속 가능한 양으로 베면 숲 끝 거리가 멎는다'], ljcand: ['⑬ 켬 = 나무꾼 머릿수 0'], flowback: ['⑨ 나무 값 ↑ → 일손 ↑', '⑯ 처음 흐름 0 인 두 마을'], leak: ['⑦ 끔 = 종전 바이트(T1617 켬'], floor: ['④ 왕복 수가 정수를 넘는 자리', '④ 하루 몫 = 독립 재계산'] };
 
 // ───────────────────────────────── 아이 — 손잡이 값마다 새 프로세스 · 한 줄 JSON ─────────────────────────────────
 if (process.argv.includes('--worker')) {
@@ -187,6 +195,32 @@ if (process.argv.includes('--worker')) {
           return { wol, L, per, S0: e.S0, N0, wBar, labR, labG, srvR, srvG };
         }); }
     }
+    {   // ★[T1672 ㉔ ~ ㉗] 종 시계 × k — 표 마을 하나 · 0날에 10그루 · 날마다 단계 · 서버 함수로 종마다 그 날을 같이 센다
+      const Tb = E.t1642Table(), Tr = E.t1617Trees(), name = Object.keys((Tb && Tb.villages) || {}).find((n) => Tb.villages[n].S0 > 200);
+      const K = E.t1672K ? E.t1672K() : null;
+      out.t1672 = { K, has: typeof E.t1672Advance };
+      if (name && K > 0) {
+        const C = require('../server/chunk'), v = { name }, Em = Tr.Em;
+        E.t1642CutDay(v, 10 * Em / Tr.U, 0);
+        const L = v._t1672, lab = {}, stump0 = L.stump;
+        for (let d = 1; d < 8000; d++) { E.t1672Advance(v, d); for (const s of L.keys) { const Q = L.q[s], x = lab[s] || (lab[s] = [null, null]); if (x[0] == null && Q.sa.length > 0) x[0] = d; if (x[1] == null && Q.ai > 0) x[1] = d; } }
+        const srv = {}; for (const s of L.keys) { let a = null, b = null; for (let d = 0; d < 80000; d++) { const g = C.regrowStageOf('tree', d, s === '_' ? null : s); if (a == null && g !== 'stump') a = d; if (g === 'mature') { b = d; break; } } srv[s] = [a, b]; }
+        out.t1672.ret = { name, keys: L.keys, lab, srv, stump0, sh: L.sh };
+        // ㉗ 어린나무부터 벤다 — 새 마을 · 0날 S0/4 그루 · 첫 종이 어린나무로 선 날(서버 날)에 그 어린나무 kg 의 반을 베어 본다
+        const v2 = { name }, e = Tb.villages[name]; E.t1642CutDay(v2, (e.S0 / 4) * Em / Tr.U, 0);
+        const day = Math.min(...L.keys.map((s) => srv[s][0]));
+        {
+          E.t1672Advance(v2, day); const L2 = v2._t1672, sap0 = L2.sap, stump0b = L2.stump, unitsStand = E.t1650StandUnits(v2), N0 = E.t1665Standing(v2);
+          const cutKg = sap0 * E.t1672SapKg() / 2, trees = E.t1672Cut(v2, day, cutKg);
+          out.t1672.sap = { day, sap0, stump0: stump0b, unitsStand, N0, cutKg, trees, sap1: L2.sap, stump1: L2.stump, EmS: E.t1672SapKg(), Em, U: Tr.U, S0: e.S0, SAP_R: E.T1672.SAP_R };
+        }
+        const v3 = { name }; for (let d = 0; d < 100; d++) { v3._t1642L = 1; v3._t1642Per = 1; E.t1642CutDay(v3, 1, d); }
+        out.t1672.t341 = { g: v3._t1665G === undefined ? 'none' : v3._t1665G, back: v3._t1665Back === undefined ? 'none' : v3._t1665Back, led: !!v3._t1672 };
+      } else if (name && out.knob50) {
+        const v3 = { name }; for (let d = 0; d < 100; d++) { v3._t1642L = 1; v3._t1642Per = 1; E.t1642CutDay(v3, 1, d); }
+        out.t1672.t341 = { g: v3._t1665G === undefined ? 'none' : v3._t1665G, back: v3._t1665Back === undefined ? 'none' : v3._t1665Back, led: !!v3._t1672 };
+      }
+    }
     out.consts = { CAP_KG: E.T1642.CAP_KG, MOVE_PX_S: E.T1642.MOVE_PX_S, PX_PER_M: E.T1642.PX_PER_M, STUMP_Y: E.T1642.STUMP_Y };
   }
   process.stdout.write(JSON.stringify(out) + '\n', () => process.exit(0));   // 큰 한 줄 — 다 쓴 뒤 끝낸다(곧바로 exit 하면 파이프에서 잘린다)
@@ -217,9 +251,11 @@ function runLab() {
 }
 
 // ───────────────────────────────── 어미 ─────────────────────────────────
-function run(t1617, t1642, bait, t1650) {
+function run(t1617, t1642, bait, t1650, k) {
   const env = Object.assign({}, process.env);
   delete env.T1617_WOOD_DAY; delete env.T1642_WOOD_SHARE; delete env.T1642_BAIT; delete env.T1650_WOOD_VALUE;
+  delete env.T1107_REGROW_K; delete env.T1135_REGROW_K; delete env.T1135_FUEL_EQ;   // ★[T1672] 서버 k 손잡이 셋(`REGROW.REGROW_K`)은 판마다 정한다
+  if (k !== undefined) env.T1107_REGROW_K = k;
   if (t1650 !== undefined) env.T1650_WOOD_VALUE = t1650;
   if (t1617 !== undefined) env.T1617_WOOD_DAY = t1617;
   if (t1642 !== undefined) env.T1642_WOOD_SHARE = t1642;
@@ -431,6 +467,41 @@ const A = {
     }
     assert(L[0].srvR > 0, '나무꾼 0 · 몫 일만 벤 날도 다시 자란다');
   },
+  '㉔ 랩에서 벤 그루가 돌아오는 날 = 서버 `regrowStageOf` × k 의 날(종마다 · 어린나무 · 큰 나무 · 독립 ⌈햇수 × 해 ÷ k⌉)': (o) => {
+    const Tr = require(path.join(ROOT, 'server', 'trees')), Ev = require(path.join(ROOT, 'server', 'events')), CH = require(path.join(ROOT, 'server', 'chunk')), Y = Ev.yearDaysOf();
+    for (const [run, k] of [['k4', 4], ['k8', 8]]) {
+      const t = o[run].t1672; assert.strictEqual(t.K, k, run + ' 랩 k = 서버 REGROW_K'); const R = t.ret; assert(R && R.keys.length >= 1, run + ' 장부');
+      assert(close(R.stump0, 10, 1e-9), run + ' 0날 벤 그루 10 = 그루터기 ' + R.stump0);
+      for (const s of R.keys) {
+        const g = Tr.stageYearsOf(s, CH.REGROW.TREE_STUMP_Y(), CH.REGROW.TREE_FULL_Y()), want = [Math.ceil(g[0] * Y / k - 1e-9), Math.ceil(g[1] * Y / k - 1e-9)];
+        assert.deepStrictEqual(R.lab[s], R.srv[s], run + ' ' + s + ' 랩 ' + R.lab[s] + ' = 서버 ' + R.srv[s]);
+        assert.deepStrictEqual(R.srv[s], want, run + ' ' + s + ' 서버 ' + R.srv[s] + ' = 독립 ' + want + '(햇수 ' + g + ' · 해 ' + Y + ')');
+      }
+    }
+  },
+  '㉕ k 를 두 배로 하면 돌아오는 날이 절반(4 → 8 · ±1날)': (o) => {
+    const a = o.k4.t1672.ret, b = o.k8.t1672.ret;
+    for (const s of a.keys) for (const i of [0, 1]) { const d4 = a.lab[s][i], d8 = b.lab[s][i]; assert(d4 > 2 && Math.abs(d8 - d4 / 2) <= 1, s + ' ' + ['어린나무', '큰 나무'][i] + ' k4 ' + d4 + ' · k8 ' + d8); }
+  },
+  '㉖ k 미설정 = T1665 그대로(k 0 · 장부 없음 · T341 돈다) · k > 0 = T341 안 돈다': (o) => {
+    for (const run of ['v50', 'v50no42']) { const t = o[run].t1672; if (!t) continue; assert.strictEqual(t.K, 0, run + ' k 0'); if (t.t341) { assert(!t.t341.led, run + ' 장부 없음'); assert(t.t341.g !== 'none', run + ' T341 g 적힘'); } }
+    assert(o.v50.t1672 && o.v50.t1672.t341, 'v50 표 마을 판');
+    for (const run of ['k4', 'k8']) { const t = o[run].t1672.t341; assert(t.led && t.g === 'none' && t.back === 'none', run + ' T341 안 돎 · 장부 ' + JSON.stringify(t)); }
+    for (const run of ['on', 'a1', 'off']) assert(!(o[run] && o[run].t1672 && o[run].t1672.K > 0), run + ' 켬 밖 k 0');
+  },
+  '㉗ 어린나무 kg = 서버 묘목 무게 · 돌아온 어린나무부터 벤다 · 남은 그루 단 = 큰 나무 Em + 어린나무 묘목 kg': (o) => {
+    const csrc = fs.readFileSync(path.join(ROOT, 'server', 'chunk.js'), 'utf8');
+    for (const run of ['k4', 'k8']) {
+      const x = o[run].t1672.sap; assert(x, run + ' 어린나무 판');
+      assert(csrc.includes("else if (outType === 'sapling') { entity.r *= " + x.SAP_R + ';'), 'SAP_R 사본 ' + x.SAP_R + ' = chunk.js 글자');
+      let sm = 0, n = 0; for (let r = 4; r <= 20; r++) { sm += FW.massKg(r * 0.45, 'sapling', 1, x.U); n++; }
+      assert(close(x.EmS, sm / n, 1e-12) && x.EmS < x.Em, run + ' 묘목 kg ' + x.EmS + ' = 독립 ' + sm / n);
+      assert(x.sap0 > 0 && close(x.sap0 + x.stump0, x.S0 / 4, 1e-9), run + ' 그 날 어린나무 ' + x.sap0 + ' + 그루터기 ' + x.stump0 + ' = 벤 그루');
+      assert(close(x.N0, x.S0 - x.stump0, 1e-9), run + ' 어린나무도 선 그루(서버 _T325_TYPES)');
+      assert(close(x.unitsStand, ((x.S0 - x.stump0 - x.sap0) * x.Em + x.sap0 * x.EmS) / x.U, 1e-9), run + ' 남은 그루 단');
+      assert(close(x.trees, x.sap0 / 2, 1e-9) && close(x.sap1, x.sap0 / 2, 1e-9) && close(x.stump1, x.stump0 + x.sap0 / 2, 1e-9), run + ' 반 kg = 어린나무 반 그루 ' + x.trees + ' · ' + x.sap1);
+    }
+  },
   '⑦ 번들 · 랩 두 벌 = 장부와 같은 글자(T1642 블록)': (o, P) => {
     const a = P.econSrc.indexOf('const T1642_WOOD_SHARE'), e = P.econSrc.indexOf('}\n', P.econSrc.indexOf('function t1642CutDay')) + 2;
     assert(a > 0 && e > a, '블록 표지'); const block = P.econSrc.slice(a, e);
@@ -445,7 +516,8 @@ const P = {
 };
 function gather(bait) {
   const R = { on: run('1', '1', bait), a1: run('1', undefined, bait), a1zero: run('1', '0', bait), a1junk: run('1', 'yes', bait), off: run(undefined, undefined, bait), offOn: run(undefined, '1', bait),
-    v50: run('1', '1', bait, '1'), v50zero: run('1', '1', bait, '0'), v50junk: run('1', '1', bait, 'yes'), v50no42: run('1', undefined, bait, '1') };
+    v50: run('1', '1', bait, '1'), v50zero: run('1', '1', bait, '0'), v50junk: run('1', '1', bait, 'yes'), v50no42: run('1', undefined, bait, '1'),
+    k4: run('1', '1', bait, '1', '4'), k8: run('1', '1', bait, '1', '8') };
   const o = {}; for (const k in R) o[k] = R[k].o; return { runs: Object.values(R), o };
 }
 function evaluate(o) { const red = []; for (const [name, fn] of Object.entries(A)) { try { fn(o, P); } catch (e) { red.push([name, e && e.message]); } } return red; }
@@ -459,7 +531,7 @@ assert(Object.values(real.o).every((x) => x), '열 판이 다 돈다: ' + real.r
 const redReal = evaluate(real.o);
 for (const name of Object.keys(A)) { const r = redReal.find((x) => x[0] === name); if (r) { fail++; console.log('  ✗ ' + name + ' — ' + r[1]); } else { pass++; console.log('  ✓ ' + name); } }
 
-console.log('\n⑧ 미끼 일곱 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
+console.log('\n⑧ 미끼 여덟 — 사본이 빨강이어야 한다(바뀐 곳이 정확히 한 곳 · 어느 단언이 빨강인가)');
 const judge = (bait) => {
   const g = gather(bait); g.o.lab = real.o.lab; const sites = g.runs.every((r) => /T1642_BAIT_SITES=1/.test(r.stderr));
   const red = Object.values(g.o).every((x) => x) && g.o.on.has ? evaluate(g.o).map((x) => x[0]) : ['(판 죽음: ' + g.runs.map((r) => r.status + ':' + r.stderr.slice(-200)).join(' | ') + ')'];
@@ -467,6 +539,7 @@ const judge = (bait) => {
   return { sites, red, want, hit: sites && want.every((w) => red.some((n) => n.startsWith(w))) };
 };
 const ok = (c, msg) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg); } };
+const J8 = judge('ignorek');
 const J1 = judge('leak'), J2 = judge('floor'), J3 = judge('ljcand'), J4 = judge('flowback'), J5 = judge('noregrow'), J6 = judge('gross'), J7 = judge('woodout');
 ok(J1.hit, '미끼 (가) 끔이 샘(손잡이 없으면 켬) — 바꾼 자리 ' + (J1.sites ? 1 : '?') + ' · 빨강 ' + J1.red.length + '줄 · 포함: ' + J1.want.join(' · ') + ' · 빨강: ' + J1.red.join(' / '));
 ok(J2.hit, '미끼 (나) 왕복에 floor 를 되살림 — 바꾼 자리 ' + (J2.sites ? 1 : '?') + ' · 빨강 ' + J2.red.length + '줄 · 포함: ' + J2.want.join(' · ') + ' · 빨강: ' + J2.red.join(' / '));
@@ -475,5 +548,6 @@ ok(J4.hit, '미끼 (라) 값 몫 대신 나간 흐름 평균으로 되돌림 —
 ok(J5.hit, '미끼 (마) 랩 숲 다시 자람을 끔(r = 0) — 바꾼 자리 ' + (J5.sites ? 1 : '?') + ' · 빨강 ' + J5.red.length + '줄 · 포함: ' + J5.want.join(' · ') + ' · 빨강: ' + J5.red.join(' / '));
 ok(J6.hit, '미끼 (바) 살아남을 몫 = 1(순값 → 총 S*) — 바꾼 자리 ' + (J6.sites ? 1 : '?') + ' · 빨강 ' + J6.red.length + '줄 · 포함: ' + J6.want.join(' · ') + ' · 빨강: ' + J6.red.join(' / '));
 ok(J7.hit, '미끼 (사) 서버 h 를 `_woodOutLast` 로 되돌림 — 바꾼 자리 ' + (J7.sites ? 1 : '?') + ' · 빨강 ' + J7.red.length + '줄 · 포함: ' + J7.want.join(' · ') + ' · 빨강: ' + J7.red.join(' / '));
+ok(J8.hit, '미끼 (아) k 를 무시(경과 날 ÷ k) — 바꾼 자리 ' + (J8.sites ? 1 : '?') + ' · 빨강 ' + J8.red.length + '줄 · 포함: ' + J8.want.join(' · ') + ' · 빨강: ' + J8.red.join(' / '));
 console.log(`\n=== T1642: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);

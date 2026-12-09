@@ -244,7 +244,7 @@ if (ARM) {
 
 // ── 어미 판 ──────────────────────────────────────────────────────────────────────────────
 function child(arm, mut) {
-  const env = Object.assign({}, process.env, { T1347_HARNESS_ARM: arm, T1347_MUTANT: mut || '' });
+  const env = Object.assign({}, process.env, { T1347_HARNESS_ARM: arm, T1347_MUTANT: mut || '', T1842_CRAFT_WEAR: '0' });   // ★[T1868] 끔 전제 — R4 표본 세계는 재봉사 수 고침 끔에서 고른 것(켬 기본에선 금속 받아 온 줄 18 → 17)
   const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26 });
   const line = String(r.stdout || '').trim().split('\n').filter((l) => l.startsWith('{')).pop();
   if (r.status !== 0 || !line) return { arm, crash: (String(r.stderr || '') + String(r.stdout || '')).slice(-400) };
