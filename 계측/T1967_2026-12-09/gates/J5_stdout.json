@@ -1,0 +1,26 @@
+{
+ "켬기본_leafSeason_first": 1,
+ "끔_first": 0,
+ "줄수": {
+  "켬기본_존": 713,
+  "끔_존": 713,
+  "켬기본_central": 32,
+  "끔_central": 32
+ },
+ "켬에만_있는_줄_존": [
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자Gq#v (anon_oTek#UEGq#v) tribe=없음 spawn=(#,#)",
+  "[hanbando] + 여행자Gq#v (p#) @ (#, #)  total=#",
+  "[hanbando] - 여행자Gq#v (p#)  total=#"
+ ],
+ "켬에만_있는_줄_central": [
+  "[central] 게스트 신원 발급: anon_oTek#UEGq#v"
+ ],
+ "끔에만_있는_줄_존": [
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자nkT# (anon_SD#OhER-nkT#) tribe=없음 spawn=(#,#)",
+  "[hanbando] + 여행자nkT# (p#) @ (#, #)  total=#",
+  "[hanbando] - 여행자nkT# (p#)  total=#"
+ ],
+ "끔에만_있는_줄_central": [
+  "[central] 게스트 신원 발급: anon_SD#OhER-nkT#"
+ ]
+}

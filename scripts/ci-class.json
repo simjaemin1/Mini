@@ -5285,7 +5285,19 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 4.1,
+     "secs": 3.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3,
      "green": true,
      "fails": []
     },
@@ -5297,19 +5309,7 @@
     },
     {
      "rc": 0,
-     "secs": 4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 4,
+     "secs": 3.1,
      "green": true,
      "fails": []
     }
@@ -22400,6 +22400,48 @@
     "spawn node"
    ],
    "long": true
+  },
+  "test-t1947-leaf-first.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   }
  },
  "at": "2026-12-09"
