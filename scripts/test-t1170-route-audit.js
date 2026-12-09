@@ -15,6 +15,7 @@ function run(mutant) {
   };
   state._distCtx = {ta:{isBlocked:()=>false,isWater:()=>false},ZONE:{zoneWidth:4096,zoneHeight:4096}};
   state._route = null;
+  if (T1440_ROAD_RULE) { if (!state.routeCache) state.routeCache = new Map(); _t1440Boot(state._distCtx.ZONE); }   // ★[T1914] 길 규칙 켬 env — 꾸민 세계도 길 표 부팅을 거친다(끔 = 그대로)
   const a={dbId:1,ccx:4,ccy:4},b={dbId:2,ccx:100,ccy:100};
   state.byDbId=new Map([[1,a],[2,b]]);
   const pts=computeRoutePts(a.ccx*SZ+SZ/2,a.ccy*SZ+SZ/2,b.ccx*SZ+SZ/2,b.ccy*SZ+SZ/2);
