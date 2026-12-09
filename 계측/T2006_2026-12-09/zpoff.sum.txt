@@ -1,0 +1,12 @@
+프로파일 120초 · 표본 시간 120.4초
+1. 43.0 % · _kill :0
+2. 10.5 % · _wwPreOne server/zone.js:21094
+3. 5.8 % · _sweepOne server/zone.js:22365
+4. 4.8 % · _moveOne server/zone.js:21911
+5. 2.5 % · _wwPre server/zone.js:21110
+6. 2.5 % · (익명) server/zone.js:21494
+7. 1.2 % · (garbage collector) :0
+8. 1.2 % · sepNpcs server/zone.js:5686
+9. 1.2 % · _t1322Skip server/zone.js:6524
+10. 1.1 % · updateActiveChunks server/zone.js:871
+묶음: 서버(server/) 49.7 % · 그 밖(node · GC · idle) 48.9 % · econ(sim/) 0.7 % · 관찰기 · 판 자 훅 0.4 % · 전쟁(파일 · 함수 이름에 war) 0.2 %
