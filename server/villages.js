@@ -1704,6 +1704,8 @@ const _T1340_VKEYS = ['_otIdx', '_otIdxDay',   // ★[T1382] 기타직 순번 �
   '_t1238Use', '_t1238UseDirty', '_t1238UseSaved', '_t733Gr', '_t717PkIn'];
 //   서버 state: 틱 사이 시각(첫 틱의 dt) · 차례 기억 · 걸음 캐시
 const _T1340_SKEYS = ['_bxTickAt', '_carTickAt', '_warTickAt', '_t1282D', '_t695W', '_t714Wait', '_t1253Edge', '_routeUsed', '_walkSegFar', 'walkCache', '_oreWarm'];
+//   ★[T1961 덧] 가벼운 원자 저장(`T1942_SNAP_LEAN` · 돌고 있는 원자 저장만)은 걸음 캐시 둘째 사본(`walkCache` — 로컬 꼴 세계 약 12 MB)도 안 싣는다. 종료 저장은 그대로.
+const _T1340_SKEYS_LEAN = _T1340_SKEYS.filter((k) => k !== 'walkCache');
 //   ★[T1340 ③′] 닿음 기억 도장 — 상자 안 벽 · 다리 세대(`deps.collGenAround`)는 존 모듈의 셈이라 다시 뜨면 0 부터 다시 오른다. 저장한 기억은 저장 순간의 벽으로 넓힌 것이고
 //     다시 뜬 세계의 벽은 같다(같은 DB) ⇒ 첫 틱(부팅이 벽을 다 세운 뒤)에 그 기억의 도장을 지금 세대로 다시 찍는다. 안 찍으면 첫 물음이 기억을 버리고 처음부터 넓혀(여러 틱)
 //     한 번에 돈 판보다 늦게 닿는다(T1340 §1 — 다시 뜬 다음 날 몸 자리가 갈린 자리).
@@ -1722,7 +1724,7 @@ function _t1340EconPack(checkpoint) {
   const _t1340StatOut = checkpoint ? structuredClone(_t1340Stat) : _t1340Stat;
   const W = state.world; if (!W) return null;
   const nm = (x) => (x && x.name != null ? x.name : null), o = {};
-  if (checkpoint || state._t1340Shut) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.st = _t1340PackObj(state, _T1340_SKEYS, C, _t1340StatOut.stSkip || (_t1340StatOut.stSkip = {})); o.at = C.at; }   // ★[T1340 ⑤] 종료 저장만
+  if (checkpoint || state._t1340Shut) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.st = _t1340PackObj(state, (T1942_SNAP_LEAN && checkpoint) ? _T1340_SKEYS_LEAN : _T1340_SKEYS, C, _t1340StatOut.stSkip || (_t1340StatOut.stSkip = {})); o.at = C.at; }   // ★[T1340 ⑤] 종료 저장만
   try { if (W._effDemCache) o.eff = JSON.parse(JSON.stringify(W._effDemCache)); } catch (e) {}
   const C = W._nevCache;
   if (C) { try { o.nev = { day: C.day, px: C.px ? [...C.px].map(([b, t]) => [nm(b), t]) : null, val: C.val ? [...C.val] : null, mv: C.mv ? [...C.mv].map(([b, x]) => [nm(b), x]) : null }; JSON.stringify(o.nev); } catch (e) { delete o.nev; } }
