@@ -136,7 +136,7 @@ function checks(src) {
   }
   put('자1', offBad === 0 && offSl === 0, `끔 · 종전 식과 다른 (날 × 나무) ${offBad} · 받는 칸 ${offSl}`);
   const gate = /T1653_LEAF_DATES\s*=\s*process\.env\.T1653_LEAF_DATES\s*!==\s*'0'/.test(ZONE)
-    && /leafSeason:\s*\{\s*days:\s*T1629_LEAF_DAYS,\s*\.\.\.\(T1653_LEAF_DATES\s*\?\s*\{\s*dates:\s*1(?:,\s*\.\.\.Trees\.leafPack\(\))?\s*\}\s*:\s*\{\}\)\s*(?:,\s*\.\.\.\(T1658_FRUIT_OVER\s*\?\s*\{\s*fruit:\s*1\s*\}\s*:\s*\{\}\)\s*)?\}/.test(ZONE);   // [T1658] 뒤에 열매 칸 손잡이가 붙을 수 있다 · [T1669] `dates` 와 함께 종 표 꾸러미(`Trees.leafPack()`)가 같은 손잡이 안에 실린다
+    && /leafSeason:\s*\{\s*days:\s*T1629_LEAF_DAYS,\s*\.\.\.\(T1653_LEAF_DATES\s*\?\s*\{\s*dates:\s*1(?:,\s*\.\.\.Trees\.leafPack\(\))?\s*\}\s*:\s*\{\}\)\s*(?:,\s*\.\.\.\(T1658_FRUIT_OVER\s*\?\s*\{\s*fruit:\s*1\s*\}\s*:\s*\{\}\)\s*)?(?:,\s*\.\.\.\(T1947_LEAF_FIRST\s*\?\s*\{\s*first:\s*1\s*\}\s*:\s*\{\}\)\s*)?(?:,\s*\.\.\.\(T1967_LEAF_TODAY\s*\?\s*\{\s*today:\s*1\s*\}\s*:\s*\{\}\)\s*)?\}/.test(ZONE);   // [T1658] 뒤에 열매 칸 손잡이가 붙을 수 있다 · [T1947] 그 뒤에 받는 차례 칸(`first`) · [T1669] `dates` 와 함께 종 표 꾸러미(`Trees.leafPack()`)가 같은 손잡이 안에 실린다
   put('자2', gate, '서버 칸 `dates` 는 손잡이(켬 기본 · `0` 만 끔) 뒤에만');
   return R;
 }

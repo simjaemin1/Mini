@@ -5285,7 +5285,19 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 4.1,
+     "secs": 3.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3,
      "green": true,
      "fails": []
     },
@@ -5297,19 +5309,7 @@
     },
     {
      "rc": 0,
-     "secs": 4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 4,
+     "secs": 3.1,
      "green": true,
      "fails": []
     }
@@ -19694,6 +19694,48 @@
    ],
    "dyn": "가"
   },
+  "test-t1947-leaf-first.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t1929-famine-mf.js": {
    "cls0": "나",
    "runs": [
@@ -19848,6 +19890,50 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t1979-req-qty.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 4.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 5.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t721-apply.js": {
    "cls0": "나",
