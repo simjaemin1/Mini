@@ -4874,7 +4874,13 @@ function* _distMatrixGen(reason, opts) {
     pairs++; sumR += r; if (r > maxR) maxR = r; if (r > 1.02) longer++; if (d > maxD) maxD = d;
   }
   if (_t55) { _t1455V.distJobs = (_t1455V.distJobs | 0) + 1; _t1455V.distMs = (_t1455V.distMs || 0) + (Date.now() - t0); _t1455V.distRuns = (_t1455V.distRuns | 0) + _srcRuns; _t1455V.distCpuMs = +((_t1455V.distCpuMs || 0) + (_t55.cpu0 ? (process.cpuUsage(_t55.cpu0).user + process.cpuUsage(_t55.cpu0).system) / 1000 : 0)).toFixed(2); }   // ★[T1455]
-  console.log(`[${state.zoneId}] 🏘️ 교역 BFS 거리행렬${reason ? `(${reason})` : ''}${_prev ? `[증분 ${INCR}→${M} · 소스 ${_srcRuns}회]` : ''}${_t55 ? `[★T1455 다리 몫 ${_t55.pairs}쌍 · 소스 ${_srcRuns}회]` : ''}${_same ? '[★T977 같은 격자 · BFS 0]' : ''}${_t19 ? (_t19.got ? `[★T2019 디스크 표 · BFS 0 · 증서 ${_t2019S.q}칸 ${_t2019S.checkMs}ms · 읽기 ${_t2019S.readMs}ms]` : `[★T2019 지음 → ${_t2019S.wrote ? `적음 ${_t2019S.writeMs}ms` : '안 적음'} · ${_t2019S.why}]`) : ''}${_p03 ? `[★T1503 소스만 ${_p03.length}]` : ''}: ${M}마을 ${pairs + unreach}쌍 ${Date.now() - t0}ms (그리드 ${gw}×${gh}·step ${DIST_STEP}셀·지형판정 ${sampled}·다리구제 ${bridgeSaved}) — 유클리드 대비 평균 ×${pairs ? (sumR / pairs).toFixed(2) : '-'} 최대 ×${maxR.toFixed(2)} 우회쌍(>1.02배) ${longer} · 최장 ${maxD.toFixed(0)} · 도달불능 ${unreach}쌍`);
+  console.log(`[${state.zoneId}] 🏘️ 교역 BFS 거리행렬${reason ? `(${reason})` : ''}${_prev ? `[증분 ${INCR}→${M} · 소스 ${_srcRuns}회]` : ''}${_t55 ? `[★T1455 다리 몫 ${_t55.pairs}쌍 · 소스 ${_srcRuns}회]` : ''}${_same ? '[★T977 같은 격자 · BFS 0]' : ''}${_p03 ? `[★T1503 소스만 ${_p03.length}]` : ''}: ${M}마을 ${pairs + unreach}쌍 ${Date.now() - t0}ms (그리드 ${gw}×${gh}·step ${DIST_STEP}셀·지형판정 ${sampled}·다리구제 ${bridgeSaved}) — 유클리드 대비 평균 ×${pairs ? (sumR / pairs).toFixed(2) : '-'} 최대 ×${maxR.toFixed(2)} 우회쌍(>1.02배) ${longer} · 최장 ${maxD.toFixed(0)} · 도달불능 ${unreach}쌍`);
+  // ★[T2030 · 멈춤 규칙 — 서버 하네스(test-nippon-boot ⓕ0)가 이 줄 꼴을 읽는다] T2019 꼬리표는 표준 출력이 아니라 캐시 폴더의 기록 파일 `dist-cache.log` 에
+  //   한 줄로 적는다(못 쓰면 조용히 · 하네스는 `_distProbe.t2019S.tag` 로도 읽음). 표준 출력 줄은 종전과 바이트 같음.
+  if (_t19) {
+    _t2019S.tag = _t19.got ? `[★T2019 디스크 표 · BFS 0 · 증서 ${_t2019S.q}칸 ${_t2019S.checkMs}ms · 읽기 ${_t2019S.readMs}ms]` : `[★T2019 지음 → ${_t2019S.wrote ? `적음 ${_t2019S.writeMs}ms` : '안 적음'} · ${_t2019S.why}]`;
+    try { require('fs').appendFileSync(require('path').join(T2019_DIST_CACHE, 'dist-cache.log'), `${new Date().toISOString()} ${state.zoneId} pid ${process.pid} ${_t2019S.tag}\n`); } catch (e5) {}
+  }
   if (M > 1 && pairs === 0) console.warn(`[${state.zoneId}] 🏘️ ⚠ 전 마을 상호 고립(BFS 도달 불능) — 지형 병리: 교역 전무 예상`);
   if (_pr) _t977End(_pr);   // ★[T977] 재는 판 전용
 }

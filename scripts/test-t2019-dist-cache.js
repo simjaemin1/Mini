@@ -74,7 +74,7 @@ if (process.argv.includes('--worker')) {
   const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
   const mat = world._distMatrix, Bs = P._distProbe.basis, blk = P._distProbe.distBlk;
   const out = { knob: P._distProbe.T2019_DIST_CACHE, ms, mat: sha(fbytes(mat)), fin: mat.every((r) => r.every((d) => isFinite(d))), blk: sha(Buffer.from(blk.buffer)), judged: blk.reduce((s, v) => s + (v ? 1 : 0), 0),
-    bmat: Bs ? sha(fbytes(Bs.mat)) : null, bblk: Bs ? sha(Buffer.from(Bs.blk.buffer)) : null, S: P._distProbe.t2019S, dirOf: P._distProbe.t2019Dir({ dbPath: '/a/b/w.db' }), dirMem: P._distProbe.t2019Dir({ dbPath: ':memory:' }), dirNone: P._distProbe.t2019Dir(undefined), lines: L.length, tag: L.filter((l) => /T2019/.test(l)).join(' | ').slice(0, 400) };
+    bmat: Bs ? sha(fbytes(Bs.mat)) : null, bblk: Bs ? sha(Buffer.from(Bs.blk.buffer)) : null, S: P._distProbe.t2019S, dirOf: P._distProbe.t2019Dir({ dbPath: '/a/b/w.db' }), dirMem: P._distProbe.t2019Dir({ dbPath: ':memory:' }), dirNone: P._distProbe.t2019Dir(undefined), lines: L.length, tag: String(P._distProbe.t2019S.tag || ''), outTag: L.filter((l) => /T2019/.test(l)).join(' | ').slice(0, 400), logTail: (() => { try { const k = P._distProbe.T2019_DIST_CACHE; return k ? fs.readFileSync(path.join(k, 'dist-cache.log'), 'utf8').trim().split('\n').pop() : ''; } catch (e) { return ''; } })() };
   console.log = _l;
   _l('T2019JSON ' + JSON.stringify(out));
   process.exit(0);
@@ -146,6 +146,10 @@ check('③ 켬 둘째 판 — 맞음 1 · 씀 0 · 읽은 표 = 지은 표 = 미
   assert.strictEqual(B.o.S.hit, 1, 'hit'); assert.strictEqual(B.o.S.wrote, 0); assert.strictEqual(B.o.S.miss, 0);
   assert.strictEqual(B.o.mat, P0.o.mat, 'mat'); assert.strictEqual(B.o.blk, P0.o.blk, 'memo'); assert.strictEqual(B.o.judged, P0.o.judged, 'judged');
   assert.strictEqual(B.o.bmat, P0.o.bmat, 'basis mat'); assert.strictEqual(B.o.bblk, P0.o.bblk, 'basis memo'); assert(/디스크 표 · BFS 0/.test(B.o.tag), B.o.tag);
+});
+check('⑫ [T2030 멈춤 규칙] 표준 출력에 T2019 꼬리표 0 · 줄 수 미설정과 같음 · 꼬리표는 폴더의 dist-cache.log 끝 줄', () => {
+  for (const [k, r] of Object.entries({ P0, A, B, PM, AM, C, C2, TT, PT })) { assert.strictEqual(r.o.outTag, '', k + ' ' + r.o.outTag); assert.strictEqual(r.o.lines, P0.o.lines, k + ' lines'); }
+  assert(/T2019 지음 → 적음/.test(A.o.logTail), 'A log ' + A.o.logTail); assert(/T2019 디스크 표 · BFS 0/.test(B.o.logTail), 'B log ' + B.o.logTail);
 });
 check('④ 마을 하나를 옮김 — 빗나감 · 지음 · 같은 존 옛 열쇠 파일은 지움(파일 1 · 지움 1) · 표 = 옮긴 세계 미설정 표 ≠ 옛 표', () => {
   assert.strictEqual(AM.o.S.hit, 0, 'hit'); assert.strictEqual(AM.o.S.miss, 1); assert.strictEqual(f2.length, 1, 'files ' + f2); assert.notStrictEqual(f2[0], f1[0]); assert.strictEqual(AM.o.S.gone, 1, 'gone');
