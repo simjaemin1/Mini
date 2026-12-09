@@ -1,0 +1,101 @@
+[
+[
+"관찰기 · 판 자 훅",
+"scripts/(t1879|t740|t722|t1308|t1902|t577-server-hook)",
+true
+],
+[
+"저장(DB · 스냅)",
+"(sqlite|better-sqlite|serialize|_warSnap|SaveMeta|_vilRowSave|updateVillageState|t1034Flush|t1005Flush|saveVillages|_t1340Enc|_t1340Pack|_t740Pack|_t728Meta|_t742MetaOut|[Ss]ave[A-Z(]|\\bsave)",
+true
+],
+[
+"econ 날 마감 · 틱",
+"(_drainTickJobs|_openDayJobs|_t731Tick|tickVillage|economy-sim|/sim/|_dayEdge)",
+true
+],
+[
+"길 찾기",
+"(computeNpcPath|path-core|routePath|pathStep|smoothPath|localPath|straightPathClear|findPath|astar|aStar|_routeWarmStep|_routeRedig|_t678Tick|lineClear)",
+true
+],
+[
+"결정",
+"(decideNpcBehavior|_t1348Dec|_t1322Grant|t1295S|t1348Farm|_lifeNeedClear|t719Reach)",
+true
+],
+[
+"생활 층(npcLifeTick)",
+"(npcLifeTick|_life[A-Z])",
+true
+],
+[
+"걸음 ③ 다섯 걸음 쓸기 _sweepOne",
+"_sweepOne",
+true
+],
+[
+"걸음 ① 커널 앞문 _wwPre",
+"_wwPre",
+true
+],
+[
+"걸음 ② 이동 문 _moveOne",
+"_moveOne",
+true
+],
+[
+"걸음 ④ 결정 문 _decOne(첫 거름 포함)",
+"_decOne",
+true
+],
+[
+"걸음 ⑤ 밀어내기 sepNpcs",
+"sepNpcs",
+true
+],
+[
+"집 짓기",
+"(_t400|[Hh]ouse|[Cc]rew|(?<!re)[Bb]uild|_site)"
+],
+[
+"캐러밴",
+"(tickCaravanBodies|[Cc]aravan|_t1182|_escort|_t1136)"
+],
+[
+"도적 · 전쟁",
+"([Bb]andit|bandits\\.js|tickWarBodies|war-|[Ww]ar[A-Z]|_t1544|_t1440)"
+],
+[
+"짐승(몹)",
+"(wildlife|[Mm]ob|[Bb]east|[Aa]nimal|_t1393|hunt)"
+],
+[
+"방송 · 시야",
+"(_t1453ViewTick|[Bb]roadcast|send|visible|_t1529)"
+],
+[
+"길 자국(roads)",
+"(roads\\.js)"
+],
+[
+"공간 색인",
+"(rebuildSpatialIndex|_rebuildSpatialInc|quadtree|updateActiveChunks|spatial)"
+],
+[
+"마을 사람 걸음",
+"(_wwPre|_moveOne|_sweepOne|_t1322|npcStep|_decOne|sepNpcs|_t1295Walk|_t1348Walk|walk-wasm|wasm|_stairStep|_wwPost|_streamWalkMul|_t316WalkAlways|stand-skip|awake-list|_gaugeStep|_wwIsStill|isBlockedByWall|isTerrainBlocked|_inputTOStep)"
+],
+[
+"몸마다 활성 판정",
+"(_needAct|_t774Act)"
+],
+[
+"존 틱 몸통(나머지)",
+"zone\\.js"
+],
+[
+"마을 틱 몸통(나머지)",
+"villages\\.js"
+]
+]

@@ -1950,7 +1950,7 @@ function cropSprite(stage, crop) {
       if (!isWater && _st && _st.geo) {
         _gtPaintState(g, sx, sy, _st, _lcx, _lcy, _pat, _bio, gm); nState++;
         if (GT_ZONE_TINT > 0) _gtDiamond(g, sx, sy, zMeta.groundColor, GT_ZONE_TINT * 0.5, gm);
-        _gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(_st, cxw, cyw), gm);   // ★[T487] 적설 — 산터도 땅이다(10-r1-terrain 규칙 표)
+        _gtSnowPaint(g, sx, sy, _st, cxw, cyw, gm, X0, Y0);   // ★[T1648 ③] 깊이 판이면 세계 무늬 화소   // ★[T487] 적설 — 산터도 땅이다(10-r1-terrain 규칙 표)
         if (_gtFrostAlpha(_st) > 0) _frostCells.push(sx, sy);       // ★[T500] 서리 — 적설과 같은 자리(칠은 셀 마감 뒤 경로 하나로 한 번)
         continue;
       }
@@ -1989,7 +1989,7 @@ function cropSprite(stage, crop) {
         // ★[T487] 적설 — 틴트 **위**에 맨 마지막(규칙 표는 10-r1-terrain `_gtSnowAlpha`).
         //   왜 위인가(실측 · e2e-snow 1판): 틴트 아래에 두면 적설 1 에서 텍스처가 다 덮인 흰 바탕 위로
         //   반투명 틴트 두 겹의 **다이아몬드 이음새가 격자로** 드러났다. 맨 위 불투명 한 겹(α≥0.999 는 부풀림)은 그 이음새를 덮는다.
-        _gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(_st, cxw, cyw), gm);
+        _gtSnowPaint(g, sx, sy, _st, cxw, cyw, gm, X0, Y0);   // ★[T1648 ③] 깊이 판이면 세계 무늬 화소
         if (_gtFrostAlpha(_st) > 0) _frostCells.push(sx, sy);       // ★[T500] 서리 — 적설 바로 뒤 같은 자리(둘이 한 칸에 겹치는 판은 없다 · 서버가 가른다)
       }
     }

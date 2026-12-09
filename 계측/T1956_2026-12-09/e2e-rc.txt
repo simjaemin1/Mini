@@ -1,0 +1,5 @@
+e2e-snow.js 1
+e2e-snow-foot.js 0
+e2e-leaf-season.js 0
+e2e-nature.js 0
+done
