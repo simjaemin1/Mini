@@ -11,7 +11,7 @@
 //   ⓔ 눈 없는 날 스냅 +0 B(게이지에 `snowFoot` 칸 0 — 전에 실은 소켓엔 거둠 `null` 한 줄 16 B) · 눈 있는 날 한 화면 실측 바이트
 //   ⓕ 끔 = 종전 — 이 하네스는 켬만 띄운다: 끔은 `e2e-snow-layers` (라)(끔 판 = 옛 클라 화소) · `test-snow-foot` ⑥ 이 본다
 // ★미끼(@bait) — 길 이름표로 눈을 벗기는 사본(`_gtSnowPaint` 길 줄을 종전 꼴로 · 바꾼 자리 1 · `route`) → ⓐ 빨강
-// 그림(판정용 · `SNOW_FOOT_SHOTS=<폴더>` 일 때만 · 판정 밖): 길 띠 셋(발길 0 · 10 · 100)을 가장 깊은 날 · 녹는 날 · 사흘 뒤 깊이에서
+// 그림(판정용 · `SNOW_FOOT_SHOTS=<폴더>` 일 때만 · 판정 밖): 길 띠 셋(★[T1963] 발길 0 · 4 · 111 = 하루 밟은 수)을 가장 깊은 날 · 녹는 날 · 사흘 뒤 깊이에서 · 고치기 앞 식 ↔ 뒤 식
 // 사용: node scripts/e2e-snow-foot.js
 // =============================================================================
 'use strict';
@@ -153,21 +153,22 @@ async function judgeA(E, SPOT, R, G) {
     if (b.pxR > a.pxR + 6 || b.pxG > a.pxG + 6) pxMono = false;
   }
   //   한 걸음씩(0 → 100) 클라 식 = 서버 식 · 한 걸음 차 ≤ 첫 걸음 몫(계단 0)
-  const fine = await E.page.evaluate(() => { const F = uiCfg.snowSurf.foot, o = []; for (let n = 0; n <= 100; n++) o.push(F.RHO0 / (F.RHO_C - (F.RHO_C - F.RHO0) * Math.pow(1 - F.A, n))); return o; });
+  const fine = await E.page.evaluate(() => { const F = uiCfg.snowSurf.foot, o = []; for (let n = 0; n <= 100; n++) o.push(F.RHO0 / (F.RHO_C - (F.RHO_C - F.RHO0) * Math.pow(1 - F.A, n)) * Math.pow(1 - (F.B || 0), n)); return o; });   // ★[T1963] 흩어짐 (1 − b)ⁿ
   let fineOk = true; for (let n = 0; n <= 100; n++) { if (Math.abs(fine[n] - SF.depthRatio(n)) > 1e-12) fineOk = false; if (n && fine[n - 1] - fine[n] > 1 - SF.depthRatio(1) + 1e-12) fineOk = false; }
-  ok(mono && pxMono && maxD <= step1 + 1e-9 && fineOk && rows2[rows2.length - 1].cmR > 0, 'ⓑ 발길이 늘수록 깊이가 이어져 준다(단조 · 한 걸음 차 ≤ 첫 걸음 몫 · 눈 화소 안 는다 · 클라 식 = 서버 식 · 0 까지는 안 간다)',
+  ok(mono && pxMono && maxD <= step1 + 1e-9 && fineOk && rows2[rows2.length - 1].cmR > 0, 'ⓑ 발길이 늘수록 깊이가 이어져 준다(단조 · 한 걸음 차 ≤ 첫 걸음 몫 · 눈 화소 안 는다 · 클라 식 = 서버 식 · ★[T1963] 0 으로 이어 가되 끊지 않는다)',
     rows2.map((r) => `n ${r.n}: ${r.cmR.toFixed(2)} cm ${r.pxR}px`).join(' · '));
   const g40 = rows2.find((r) => r.n === 40);
   ok(g40.cmG < rows2[0].cmG && g40.pxG < rows2[0].pxG, 'ⓒ 길 아닌 칸도 밟으면 준다(n 40)', `풀밭 칸 ${rows2[0].cmG.toFixed(2)} → ${g40.cmG.toFixed(2)} cm · 눈 화소 ${rows2[0].pxG} → ${g40.pxG}`);
   // ⓓ 두 창
-  await setFoot(E.page, [[R[0], R[1], 20], [G[0], G[1], 5]]);
+  //   ★[T1963] R 발길 20 → 10 — 새 식에서 n 20 은 4 cm 땅의 덮인 몫 눈금이 20.47(반올림 문턱 20.5 바로 밑)이라 두 창의 깊이 소수 끝자리 차가 눈금 하나(화소 ~20)로 갈렸다. n 10 = 33.96(T1686 때 n 20 의 34.9 와 같은 자리)
+  await setFoot(E.page, [[R[0], R[1], 10], [G[0], G[1], 5]]);
   const E2 = await enter(browser);
   await warp(E2.page, SPOT.x, SPOT.y); await setCm(E2.page, 4); await sleep(12000);   // 둘째 창의 첫 상자(10초) · 같은 자리
   await warp(E.page, SPOT.x, SPOT.y); await sleep(12000);
   const p1 = await shot(E.page), p2 = await shot(E2.page);
   const h1 = [await atCell(E.page, R), await atCell(E.page, G)], h2 = [await atCell(E2.page, R), await atCell(E2.page, G)];
   const s1 = [await snowPx(E.page, p1, A.base, R), await snowPx(E.page, p1, A.base, G)], s2 = [await snowPx(E2.page, p2, A.base, R), await snowPx(E2.page, p2, A.base, G)];
-  ok(h1[0].n === h2[0].n && h1[1].n === h2[1].n && h1[0].n === 20 && [0, 1].every((i) => Math.abs(s1[i] - s2[i]) <= Math.max(3, 0.02 * s1[i])), 'ⓓ 같은 자리 두 창 = 같은 발길 · 같은 눈 화소(서버 상자)',
+  ok(h1[0].n === h2[0].n && h1[1].n === h2[1].n && h1[0].n === 10 && [0, 1].every((i) => Math.abs(s1[i] - s2[i]) <= Math.max(3, 0.02 * s1[i])), 'ⓓ 같은 자리 두 창 = 같은 발길 · 같은 눈 화소(서버 상자)',
     `창 1 n ${h1.map((h) => h.n).join('/')} 화소 ${s1.join('/')} · 창 2 n ${h2.map((h) => h.n).join('/')} 화소 ${s2.join('/')}`);
   await E2.ctx.close().catch(() => {});
   // ⓔ 스냅 바이트 — 마을 한가운데 상자(R · G 발길 둘 + 걸은 칸) · 눈 없는 날
@@ -177,21 +178,27 @@ async function judgeA(E, SPOT, R, G) {
   const after = E.foot.filter((f) => f.at > t0);
   ok(maxB > 0 && maxB <= Math.ceil(SF.BOX_N / 3) * 4 + 60 && after.length >= 8 && after.every((f) => !f.has || f.bytes <= 20), 'ⓔ 스냅 — 눈 있는 날 상자 한 칸 한 바이트 · 눈 없는 날 +0 B(게이지 칸 0)',
     `실은 칸 ${maxB} B(상자 ${SF.BOX_N}칸 · base64) · 게이지 ${E.foot.length}통 중 실은 것 ${fb.length} · 눈 없앤 뒤 ${after.length}통 중 실은 것 ${after.filter((f) => f.has && f.bytes > 20).length}(거둠 ${after.filter((f) => f.has && f.bytes <= 20).length})`);
-  // 그림(판정 밖) — 길 띠 셋(발길 0 · 10 · 100 · 각 띠 6칸)을 가장 깊은 날(7.2 cm) · 녹는 날(0.96 cm) · 사흘 뒤(0 cm)
+  // 그림(판정 밖) — 길 띠 셋을 가장 깊은 날(7.2 cm) · 녹는 날(0.96 cm) · 사흘 뒤(0 cm)
+  //   ★[T1963 · 판정 122] 띠 = 발길 0 · 4 · 111(하루 밟은 수 — T1686 진짜 발길 판: 걸은 칸 가운데 값 4번 · 밭 가운데 111번 · 한 칸 최대 125번).
+  //   같은 자리 · 같은 띠를 고치기 앞 식(흩어짐 b 0 = T1686 · 클라 `uiCfg.snowSurf.foot.B` 를 0 으로)과 뒤 식으로 한 장씩 → `-앞` · `-뒤`.
   if (SHOTS) {
+    const PFX = process.env.SNOW_FOOT_SHOTS_PFX || 'T1963', BANDS = [[2, 0], [4, 4], [6, 111]];
     const cam = pick.cam, band = [];
-    for (const [k, n] of [[2, 0], [4, 10], [6, 100]]) for (let i = -5; i <= 5; i++) band.push([cam[0] + i, cam[1] + k, n]);
+    for (const [k, n] of BANDS) for (let i = -5; i <= 5; i++) band.push([cam[0] + i, cam[1] + k, n]);
     await E.page.evaluate((f) => window.__roadFeed(f), band.flatMap((b) => [b[0], b[1], 2]));
-    await setFoot(E.page, band);
-    for (const [nm, cm] of [['1-가장깊은날-7.2cm', 7.2], ['2-녹는날-0.96cm', 0.96], ['3-사흘뒤-0cm', 0]]) {
+    const B0 = SF.FOOT.B;
+    const setB = (b) => E.page.evaluate((x) => { uiCfg.snowSurf.foot = Object.assign({}, uiCfg.snowSurf.foot, { B: x }); }, b);
+    const clip = { x: 200, y: 200, width: 1000, height: 560 };
+    const scenes = [['1-가장깊은날-7.2cm', 7.2, band], ['2-녹는날-0.96cm', 0.96, band], ['3-사흘뒤-0cm', 0, band], ['4-외딴길-발길0-7.2cm', 7.2, band.map((b) => [b[0], b[1], 0])]];
+    for (const [nm, cm, feet] of scenes) for (const [tag, b] of [['앞', 0], ['뒤', B0]]) {
+      await setB(b); await setFoot(E.page, feet.map((f) => [f[0], f[1], 0])); await setFoot(E.page, feet);   // 지웠다 다시 세워 칸을 다시 굽는다(클라 식이 바뀐 것)
       await setCm(E.page, cm); await sleep(2500);
-      const b = await E.page.screenshot({ type: 'jpeg', quality: 70, clip: { x: 200, y: 200, width: 1000, height: 560 } });
-      fs.writeFileSync(path.join(SHOTS, `T1686-${nm}.jpg`), b);
+      const hs = []; for (const [k] of BANDS) hs.push(await atCell(E.page, [cam[0], cam[1] + k]));
+      say(`    그림 ${nm}-${tag}: ` + hs.map((h, i) => `띠 ${i + 1} 발길 ${h.n} → ${h.cm == null ? '-' : h.cm.toFixed(2)} cm`).join(' · '));
+      fs.writeFileSync(path.join(SHOTS, `${PFX}-${nm}-${tag}.jpg`), await E.page.screenshot({ type: 'jpeg', quality: 70, clip }));
     }
-    // 외딴 길 — 발길 0 인 길 띠(이름표만) · 가장 깊은 날
-    await setFoot(E.page, band.map((b) => [b[0], b[1], 0])); await setCm(E.page, 7.2); await sleep(2500);
-    fs.writeFileSync(path.join(SHOTS, 'T1686-4-외딴길-발길0-7.2cm.jpg'), await E.page.screenshot({ type: 'jpeg', quality: 70, clip: { x: 200, y: 200, width: 1000, height: 560 } }));
-    say(`    그림 넷 → ${SHOTS}`);
+    await setB(B0);
+    say(`    그림 여덟(넷 × 앞 · 뒤) → ${SHOTS}`);
   }
   await E.ctx.close().catch(() => {});
   // ★미끼 — 길 이름표로 눈을 벗기는 사본 → ⓐ 빨강
