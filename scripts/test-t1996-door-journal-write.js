@@ -7,7 +7,7 @@
 //   그 문은 곳간에 한 일(`granary-lots.journalEnd`)만 일지 표에 한 줄 쓰고, 마을 행이 쓰이면 DB 가 같은 트랜잭션에서 그 마을 일지를 지운다.
 //   (다시 뜰 때 얹기는 다음 카드 — 이 하네스는 쓰는 쪽만 본다.)
 // 지키는 것(존 하나 · 마을 6 · 하루 10분 · 훅이 도적 점검 문 `t1544NeedsCheckpoint` 를 참으로 세워 원자 모드 · T1942 하네스 꼴):
-//   ① 글자 — 손잡이 '1' 만 켬 · 문 다섯 자리가 들머리 토큰을 넘김 · 위세품 · 집터 자재 · 구제 한 끼 · 집터 의뢰는 토큰 없음(옛 길)
+//   ① 글자 — 손잡이 '1' 만 켬 · 문 여섯 자리가 들머리 토큰을 넘김(T2001 위세품 더함) · 집터 자재 · 구제 한 끼 · 집터 의뢰는 토큰 없음(옛 길)
 //   ② ㉠ 끔(미설정): 문마다 원자 저장 1번 · 일지 표가 안 생김
 //   ③ ㉡ 켬: 첫 문(부팅 뒤 base 없음)은 옛 길 원자 저장 → 그 뒤 문 여섯 꼴(팔기 · 사기 · 납품 · 회관 넣기 · 기부 · 꺼내기)마다 원자 저장 0 + 일지 1줄
 //   ④ ㉢ 옛 길 조건: ① 일지 표지(되돌린 문) ② base + 앞 일지 + 이 문 차 < 0 ③ 마감 중(`_t731`) ⑤ T732 끔(다른 존 · 토큰 null) — 각각 원자 저장 1 · 일지 0 · 셈 칸
@@ -40,10 +40,10 @@ ok(V.includes("const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL === '1'
 {
   const doors = ["t1996Begin(vil, _donVil ? 'donate' : 'hall')", "t1996Begin(vid | 0, 'withdraw')", "t1996Begin(vid | 0, 'trade')", "t1996Begin(vid | 0, 'deliver')"];
   const toks = (Z.match(/SimVillages\.t983Save\([^)]*, _tj\)/g) || []).length;
-  ok(doors.every((d) => Z.split(d).length === 2) && toks === 4, '문 자리 넷(회관 넣기 · 기부 한 본문 · 꺼내기 · 거래소 · 납품)이 들머리 토큰을 넘긴다', 'toks=' + toks);
+  ok(doors.every((d) => Z.split(d).length === 2) && toks === 5, '문 자리 다섯(회관 넣기 · 기부 한 본문 · 꺼내기 · 거래소 · 납품 · T2001 위세품)이 들머리 토큰을 넘긴다', 'toks=' + toks);
   const relic = Z.slice(Z.indexOf('function doSellIronRelic'), Z.indexOf('function doCraft(player'));
   const site = Z.slice(Z.indexOf('function tryVillageSiteGive'), Z.indexOf('function tryVillageSiteGive') + 2500);
-  ok(!/t1996Begin/.test(relic) && /t983Save\(r\.village\)/.test(relic) && /t983Save\(g\.vil\)/.test(site) && !/t1005Save\([^)]*_tj/.test(Z), '④ 위세품 · 집터 자재 · 구제 한 끼 · 집터 의뢰는 토큰 없음(옛 길)');
+  ok(/t1996RelicBegin\(player\.x, player\.y, SHOP_RANGE_PX\)/.test(relic) && /t983Save\(r\.village, _tj\)/.test(relic) && /t983Save\(g\.vil\)/.test(site) && !/t1005Save\([^)]*_tj/.test(Z), '④ 집터 자재 · 구제 한 끼 · 집터 의뢰는 토큰 없음(옛 길) · 위세품은 T2001 부터 들머리(같은 마을 고르기)');
   ok(D.split(DEL_LINE).length === 2 && D.split(TX_LINE).length === 2 && V.split(BASE_LINE).length === 2, '미끼 자리 셋이 한 곳씩');
 }
 const TMP = require('./lib-tmp').dir('t1996');
