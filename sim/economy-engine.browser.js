@@ -5274,6 +5274,9 @@ function createLedger(opts) {
       if (req.filled > 0) {
         // 이미 일부를 받았다 — 조건을 바꾸지 않는다. 받은 만큼으로 닫는다("그만하면 됐네").
         req.qty = req.filled;
+        //   ★[T1979 덧 · 늘 켬 · 세계 값 무변] 받은 만큼으로 닫은 양을 호스트 영속에도 알린다 — 안 알리면 그날 안에 서버가 죽었다 뜰 때 옛 양으로 다시 열린다(T1965 회부 1).
+        //   새 갈래 'qty'(호스트가 'open' 처럼 그 의뢰 행을 덮어 쓴다 · 'open' 을 세는 읽기 훅은 안 센다).
+        if (onRequest) { try { onRequest(req, 'qty'); } catch (e) {} }
         continue;
       }
       // 아무도 안 냈다 — 거둔다. 다음 게시 때 지금 재고로 다시 계산된다(ⓐⓑⓒ).
@@ -14915,12 +14918,30 @@ function t1936On(v) { return !!(T1936_HUNT_SEEN && v && typeof v._t1936Game === 
 function _t1936G(v) { return t1936On(v) ? v._t1936Game : v.land.game; }   // 켬 = 몸에서 읽은 사냥 땅 무게 · 끔 = `land.game`
 // ★[T1936 ③ · T1949 · PM 족보 1331] 전환 문의 나가는 쪽(옮길 사람 · 지금 일의 떠날 값)도 같은 읽기 — 켬 · 사냥꾼 = 실현 고기 0 이면 0 · 아니면 기회비용의 땅 무게를 무리터 몸(`_t1936Game`)으로.
 //   `opportunityCost` 자체는 안 바꾼다 — 대장장이 주조 문(T1407 `_t1407FoodHand` · T1449 `_t1449Hand`)도 그 함수를 읽어서(보고 T1949 §1) 전환 문 세 자리에서만 이것을 부른다. 끔 = 그 자리 종전 글자.
+// ★★[T1973 · 끔 기본 · S8 T1969 · PM 결정 족보 1359] `T1973_HUNT_EMPTY` — 위 떠날 값의 "빈손" 판정을 고기 기억(EMA) 대신 실제 잡은 것으로(`T1936_HUNT_SEEN` 켬 길 안에서만).
+//   왜: 고기 기억은 접힘마다 (1 − a) 를 곱해 한 번 고기를 잡은 마을은 0 에 안 닿는다 — 밭 세계 임업1 은 200날 잡은 고기 0 인데 기억 0.013 이 남아
+//     빈손 가지를 못 타고 떠날 값 1.74 ~ 1.83 → 전환 문이 늘 글럿 장인 0.005 · 농부 0.013 을 먼저 옮겨 사냥꾼 9 명이 그대로였다(보고 T1969).
+//   `window` = 서버가 날마다 싣는 "마지막으로 짐승이 든 뒤 지난 날" `v._t1973Empty` 가 고기 기억 창(전환 간격 × `L_ALLOC_WIN` · 서버 세계 21날) 이상이면 빈손(0).
+//   `real`   = 사냥꾼 ≥ 1 명이 창 넘게 이어진 마을(`v._t1973HDays`)은 떠날 값 = min(비율 길 값, 고기 기억 ÷ 사냥꾼 수 × 고기 값) — 문턱 없이 0 으로 이어진다.
+//   그 칸이 없는 세계(몸 판 밖 · 랩 · 손잡이 끔이면 서버가 안 실음)는 두 팔 다 종전 글자. 미설정 · 그 밖 = 종전 바이트. 새 수 0.
+//   ★★[T1994 · 켬 기본 · 승인 대기 · PM 족보 1385] 미설정 = `food` · `=0` 만 되돌림(종전 바이트) · `window` · `real` 은 값으로 남김(권하지 않음).
+//     지금 기본 세계(몸 판 짐승 `T1331_BEAST_BODY` 끔)는 서버 칸 `_t1973HDays` · `_t1936Game` 이 안 서서 켬 = 끔(정본 road 1020:400 같음 · fp200 세 시드 · 보고 T1994).
+const T1973_HUNT_EMPTY = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T1973_HUNT_EMPTY : undefined; if (x === undefined || x === null || x === '') return 'food'; return (x === 'window' || x === 'real' || x === 'food') ? x : ''; })();
+//   ★[T1986 · PM 족보 1377] `food` = `real` 과 같은 문 · 같은 칸 · 곱하는 값만 고기 값 `w('meat')`(재고 0 이면 상한에 붙음) 대신 고기의 먹을 것 몫 × 먹을 것 값
+//     `storageFoodPer(v, 'meat') × w('food')` — `_t1602ItemVal` 의 먹는 값(`eat`)과 같은 식 · 농부 떠날 값(`opportunityCost` farmer 줄)이 읽는 `w('food')` 그 자. 가죽 · 뼈 등은 안 넣음. 새 수 0.
+function _t1973Win(v) { const W = v && v._world; return ((W && W.autoSwitchInterval) || 7) * allocRealWin(); }   // 고기 기억 창(`allocRealCandidates` 의 win 과 같은 식)
 function _t1936Opp(n, v, w) {
   const c = opportunityCost(n, v, w);
   if (!(n && n.currentJob === 'hunter' && t1936On(v))) return c;
+  if (T1973_HUNT_EMPTY === 'window' && typeof v._t1973Empty === 'number' && v._t1973Empty >= _t1973Win(v)) return 0;   // ★[T1973 window] 창 안에 든 짐승 0 = 빈손
   const e = v._allocEma; if (!(e && e.meat > 0)) return 0;
   const g = (v.land && v.land.game) || 0;
-  return g > 0 ? c * v._t1936Game / g : 0;   // 사냥꾼 줄은 `L.game` 에 곧게 비례(그 줄 하나뿐) — 같은 식에 땅 무게만 갈아 끼움
+  const r = g > 0 ? c * v._t1936Game / g : 0;   // 사냥꾼 줄은 `L.game` 에 곧게 비례(그 줄 하나뿐) — 같은 식에 땅 무게만 갈아 끼움
+  if ((T1973_HUNT_EMPTY === 'real' || T1973_HUNT_EMPTY === 'food') && typeof v._t1973HDays === 'number' && v._t1973HDays >= _t1973Win(v)) {   // ★[T1973 real] 한 사람 몫(든 고기 기억 ÷ 사냥꾼) × 고기 값
+    const h = (v.counts && v.counts.hunter) || 0;
+    if (h >= 1) return Math.min(r, e.meat / h * (T1973_HUNT_EMPTY === 'food' ? storageFoodPer(v, 'meat') * (typeof w === 'function' ? w('food') : 1) : (typeof w === 'function' ? w('meat') : 1)));   // ★[T1986 food] 먹을 것 자
+  }
+  return r;
 }
 // ★★[T1783 · 켬 후보 · 끔 기본 · 묶음 ⓚ₂ = T1769 둘 + 이것] `T1783_K_FIELD_FULL=1` — 출생 K 의 식량 칸에서 밭 몫만 "채운 칸": 계측 값 `T1753_K_NOW=margx`(T1777) 와 같은 줄
 //   (× 지금 농부 숙련 배수 평균 × 공유 도구 배수 `toolBoostShared` × (1 + 농부 부산물의 식량 환산) — 셈은 순수 함수 `t1783FieldMul` 하나 · margx 도 같은 함수를 부른다).
@@ -22954,7 +22975,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
