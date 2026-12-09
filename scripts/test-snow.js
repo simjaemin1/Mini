@@ -169,7 +169,8 @@ const CURVE = [];
 {
   const zsrc = codeOnly(fs.readFileSync(R('server/zone.js'), 'utf8'));
   const fnOf = (name) => { const at = zsrc.indexOf('\nfunction ' + name + '('); const end = zsrc.indexOf('\n}\n', at); return at >= 0 && end > at ? zsrc.slice(at, end + 3) : ''; };
-  ok(/const T487_SNOW = process\.env\.T487_SNOW === '1';/.test(zsrc), "⑤ 손잡이 `T487_SNOW` — 기본 **끔**(`=== '1'` 일 때만 켬)");
+  //   ★[T1980] 켬 기본으로 바뀜(PM 결정 · T1972 · T1980 켬 채비) — 미설정 = 켬 · `'0'` 만 끔
+  ok(/const T487_SNOW = process\.env\.T487_SNOW !== '0';/.test(zsrc), "⑤ 손잡이 `T487_SNOW` — ★[T1980] 기본 **켬**(`'0'` 일 때만 끔)");
   const wn = fnOf('weatherNow');
   ok(wn.length > 0 && /hintOf\(/.test(wn), '⑤b 전제: `weatherNow` 본문을 통째로 집었다', `${wn.split('\n').length}줄`);
   const snowLines = wn.split('\n').filter((l) => /\bsnow\b|_snowNow|_snowWire/.test(l));

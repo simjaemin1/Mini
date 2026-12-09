@@ -94,7 +94,7 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
     say({ name, snow: w && w.snow, snowCm: w && w.snowCm, precip: w && w.precip, cal: await page.evaluate(() => (document.getElementById('calBadge') || {}).textContent).catch(() => null), cover: cov, hidUI: hid, ...(meta || {}) });
     return buf;
   };
-  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('walk') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field')) {
+  if (STEPS.includes('deep') || STEPS.includes('deepfoot') || STEPS.includes('walk') || STEPS.includes('melt') || STEPS.includes('shallow') || STEPS.includes('fire') || STEPS.includes('night') || STEPS.includes('field') || STEPS.includes('fall') || STEPS.includes('frame')) {
     const S = await session(null, DAYN);
     await L.warp(S.page, SP.v1); await reveal(S.page, SP.v1); await sleep(2000);
     if (STEPS.includes('deep')) { await goDay(S.page, DAYN); await snap(S.page, 'deep-after', { day: DAYN }); }
@@ -137,6 +137,21 @@ const wxOf = (page) => page.evaluate(() => (window.__wx ? window.__wx() : null))
       say({ npcs: await S.page.evaluate(() => (window.__getNpcs ? window.__getNpcs() : null)).catch(() => null), me: await S.page.evaluate(() => (window.__getSrvAbs ? window.__getSrvAbs() : null)).catch(() => null) });
       say({ walk: { W, cells: vill.length, sum: vill.reduce((a, b) => a + b, 0), top: vill.slice(0, 10), p50: vill[vill.length >> 1], types, plaza: maxIn(ccx, ccy, 3), homeFront: homeN.slice(0, 8), homes: homes.length, field,
         ratio: { plaza: +SF.depthRatio(maxIn(ccx, ccy, 3)).toFixed(3), home: +SF.depthRatio(homeN[0] || 0).toFixed(3), field: field ? +SF.depthRatio(field.n).toFixed(3) : null, top: +SF.depthRatio(vill[0] || 0).toFixed(3) } } });
+    }
+    // ★[T1972 덧] 눈이 내리는 날 마을 — 낮(위상 .3) · 밤(위상 .85 · 다시 입장) · 내림 세움 `__rainForce({ precip })`(클라 그림만 · 서버 무변) · `FALL_P`(기본 0.7)
+    const FALLP = +(process.env.FALL_P || 0.7), fallOn = (pg) => pg.evaluate((p) => { if (typeof window.__rainForce === 'function') window.__rainForce({ precip: p }); }, FALLP).catch(() => {});
+    if (STEPS.includes('fall')) {
+      await goDay(S.page, DAYN, 0.3); await fallOn(S.page); await sleep(2500); await snap(S.page, 'fall-day', { day: DAYN, ph: 0.3, precip: FALLP });
+      fs.writeFileSync(PH, '0.85'); await sleep(900);
+      const N = await session(null, DAYN, true); await L.warp(N.page, SP.v1); await reveal(N.page, SP.v1); await sleep(2000);
+      await goDay(N.page, DAYN, 0.85); await fallOn(N.page); await sleep(2500); await snap(N.page, 'fall-night', { day: DAYN, ph: 0.85, precip: FALLP });
+      say({ errsFall: N.errs.slice(0, 5) }); await N.ctx.close(); fs.writeFileSync(PH, '0.1');
+    }
+    // ★[T1972 ④] 클라 프레임 ms — 같은 자리 · 눈 쌓인 날(DAYN) ↔ 눈 없는 날(`FRAME_DRY` 기본 200) · rAF 간격 6초 두 번(헤드리스 소프트웨어 그림 — 견줌만)
+    if (STEPS.includes('frame')) {
+      const rafMs = (pg) => pg.evaluate(() => new Promise((res) => { const a = []; let t0 = performance.now(), l = t0; const f = (t) => { a.push(t - l); l = t; if (t - t0 < 6000) requestAnimationFrame(f); else { a.shift(); a.sort((x, y) => x - y); res({ n: a.length, mean: +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(2), p50: +a[a.length >> 1].toFixed(2), p95: +a[Math.floor(a.length * 0.95)].toFixed(2), max: +a[a.length - 1].toFixed(2) }); } }; requestAnimationFrame(f); }));
+      const DRY = +(process.env.FRAME_DRY || 200); await L.warp(S.page, SP.v1); await sleep(1500);
+      for (const [nm, d] of [['snow', DAYN], ['dry', DRY], ['snow', DAYN], ['dry', DRY]]) { const w = await goDay(S.page, d, 0.3); await sleep(2500); say({ frame: nm, day: d, snowCm: w && w.snowCm, ...(await rafMs(S.page)) }); }
     }
     if (STEPS.includes('melt')) for (const d of [1037, 1038, 1039, 1040]) { await goDay(S.page, d); await snap(S.page, 'melt-' + d, { day: d }); }
     if (STEPS.includes('shallow')) { await goDay(S.page, 1019); await snap(S.page, 'shallow-1019', { day: 1019 }); }
