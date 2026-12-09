@@ -199,14 +199,17 @@ console.log('\n=== T1984 문 일지 — 적고 다시 밟기 ===');
 const G = fs.readFileSync(SV('granary-lots.js'), 'utf8');
 ok(/journalBegin, journalEnd, journalReplay,/.test(G), '① 세 함수를 내보낸다(granary-lots)');
 {
-  // ★[T1996] 쓰는 쪽 배선이 들어왔다 — journalBegin · journalEnd 는 villages.js 의 T1996 문(t1996Begin · _t1996Write · 끔 기본 `T1984_DOOR_JOURNAL`)에서만 · journalReplay 는 아직 0(부팅 얹기는 다음 카드)
+  // ★[T1996] 쓰는 쪽 배선이 들어왔다 — journalBegin · journalEnd 는 villages.js 의 T1996 문(t1996Begin · _t1996Write · 끔 기본 `T1984_DOOR_JOURNAL`)에서만 · ★[T2001] journalReplay 는 부팅 얹기 `_t2001Replay` 하나
   const VS = fs.readFileSync(SV('villages.js'), 'utf8');
   const callers = fs.readdirSync(path.join(ROOT, 'server')).filter((f) => f.endsWith('.js') && f !== 'granary-lots.js' && f !== 'villages.js').filter((f) => /journal(Begin|End|Replay)\s*\(/.test(fs.readFileSync(SV(f), 'utf8')));
   const a = VS.indexOf('function t1996Begin('), b = VS.indexOf('function t983Save(');
   const at = []; { const re = /journal(Begin|End|Replay)\s*\(/g; let m; while ((m = re.exec(VS))) at.push(m.index); }
   const vLines = at;
-  const vOk = !/journalReplay\s*\(/.test(VS) && a > 0 && b > a && at.length > 0 && at.every((i) => i > a && i < b);   // 다 t1996Begin ~ _t1996Write 안
-  ok(callers.length === 0 && vOk, '① 제품 파일에서 부르는 곳 = villages.js T1996 문(끔 기본)뿐 · journalReplay 0', (callers.join(',') || '없음') + ` · villages 줄 ${vLines.length}`);
+  // ★[T2001] journalReplay 는 부팅 얹기 `_t2001Replay`(끔 기본 · _t732Boot 에서만) 안에서만
+  const ra = VS.indexOf('function _t2001Replay('), rb = ra > 0 ? VS.indexOf('\n}', ra) : -1;
+  const rp = []; { const re = /journalReplay\s*\(/g; let m; while ((m = re.exec(VS))) rp.push(m.index); }
+  const vOk = a > 0 && b > a && at.length > 0 && at.every((i) => (i > a && i < b) || (ra > 0 && i > ra && i < rb)) && rp.length === 1 && rp[0] > ra && rp[0] < rb;   // 쓰기 = t1996Begin ~ _t1996Write 안 · 얹기 = _t2001Replay 안 하나
+  ok(callers.length === 0 && vOk, '① 제품 파일에서 부르는 곳 = villages.js T1996 문 · T2001 부팅 얹기(끔 기본)뿐', (callers.join(',') || '없음') + ` · villages 줄 ${vLines.length} · 얹기 ${rp.length}`);
   ok(/function _kNow\(\) \{ return _rpK != null \? _rpK : _tickK != null \? _tickK : _now\(\); \}/.test(G) && /function _nowFrac\(\) \{ if \(_rpNf != null\) return _rpNf; return \(T789 && _tickK != null \? _tickK : _now\(\)\) \/ _day\(\); \}/.test(G),
     '① 평소 순간 함수 = 종전 식(다시 밟는 순간 null 이면 그대로)');
 }
