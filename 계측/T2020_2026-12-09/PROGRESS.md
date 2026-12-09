@@ -12,3 +12,14 @@ chain4(probe2 + srv gate) armed 13:50
 [chain4] probe2 끝 14:28
 [chain4] srv 끝 14:34
 chain5(long gate + lack-order x10) launched 14:35
+[chain5] lack-order 1 끝 14:36 rc=1
+[chain5] lack-order 2 끝 14:36 rc=1
+[chain5] lack-order 3 끝 14:37 rc=1
+[chain5] lack-order 4 끝 14:38 rc=1
+[chain5] lack-order 5 끝 14:39 rc=1
+[chain5] lack-order 6 끝 14:40 rc=1
+[chain5] lack-order 7 끝 14:41 rc=1
+[chain5] lack-order 8 끝 14:42 rc=1
+[chain5] lack-order 9 끝 14:43 rc=1
+[chain5] lack-order 10 끝 14:43 rc=1
+lack-order 하네스 고침(겹침 기준선) 뒤 chain6 10판 시작 14:46 (첫 시도는 주석이 R.held 를 삼켜 TypeError — lo10_broken)

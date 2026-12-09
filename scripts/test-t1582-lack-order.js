@@ -176,7 +176,7 @@ async function runTele(env, bait, opts) {
   const mark = C.log.length, dupPre = C.dup, t0 = Date.now(); C.send({ type: 'teleport_debug', x: best.x, y: best.y });
   let arrived = false; for (let k = 0; k < 120 && !arrived; k++) { await sleep(25); arrived = !!(C.pos && Math.abs(C.pos[0] - best.x) < 1 && Math.abs(C.pos[1] - best.y) < 1); }
   R.arrived = arrived; await sleep(opts.settle || 4500);
-  R.msgs = C.log.slice(mark); R.dupPre = dupPre; R.dup = C.dup - dupPre;   // ★[T2020] 겹침은 순간 이동 요청 뒤 것만 센다 — 접속 때(welcome 와 켜짐 방송이 광장 청크를 겹쳐 보내는 판 · 15판에 4번) 것은 이 하네스가 재는 차례가 아니다(제품 쪽 따로 회부) R.held = C.held; R.t0 = t0; R.log = (bt.z._o.match(/\[T15[0-9][0-9]\][^\n]*/g) || []).slice(0, 2);
+  R.msgs = C.log.slice(mark); R.dupPre = dupPre; R.dup = C.dup - dupPre; R.held = C.held; R.t0 = t0; R.log = (bt.z._o.match(/\[T15[0-9][0-9]\][^\n]*/g) || []).slice(0, 2);   // ★[T2020] 겹침은 순간 이동 요청 뒤 것만 센다 — 접속 때(welcome 와 켜짐 방송이 광장 청크를 겹쳐 보내는 판 · 15판에 4번) 것은 이 하네스가 재는 차례가 아니다(제품 쪽 따로 회부) R.held = C.held; R.t0 = t0; R.log = (bt.z._o.match(/\[T15[0-9][0-9]\][^\n]*/g) || []).slice(0, 2);
   for (const S of [C, O1, O2]) S.close();
   return R;
 }
