@@ -12759,7 +12759,9 @@ setInterval(() => {
 //   손잡이 `T1340_RESUME_EXACT` 안 · 종료 저장에만 값(T742 줄 `zone.t1382Fish`) · 끔 = 종전 글자.
 // ★[T1382 덧붙임 둘] 길 닳음 날 오프셋(`_t1001RoadOff` — 프로세스 첫 부름에 벽시계 날 − econ 날로 굳는다) — 다시 뜬 판은 다시 뜬 순간에 굳혀 한 날 어긋났다
 //   (econ 날이 벽시계 날보다 늦은 순간 · 길 감쇠 날이 하루 늦어 같은 칸이 6.97 : 7 → 등급 0 : 1 → 몸 빠르기 1 : 1.1 · 다시 뜬 6분 뒤 첫 몸 갈림). 끔 = 종전.
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', () => (shuttingDown && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
+//   ★[T1970 · T1962 회부 2] 원자 저장(`checkpoint`)에도 싣는다 — 오프셋 꼴(23 B 밑)이라 OreOff 와 같은 꼴. 종료 저장에만 실려, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은
+//     첫 길 닳음 부름에 오프셋을 다시 뜬 순간으로 새로 굳혔다(다시 뜬 첫 틱 묶음 지문: 안 끊은 판 값 ↔ 비어 있음). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
 //   같은 꼴 — 광맥 리젠 시각 오프셋(`_t1001OreOff` — 첫 부름에 벽시계 − econ 날 × 하루로 굳는다)
 //   ★[T1962 · S5 T1951 회부 1] 원자 저장(하루 한가운데 체크포인트 — `checkpoint` 인자)에도 싣는다 — 종료 저장에만 실어, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 다시 뜬 순간에 오프셋을 새로 굳혀
 //     그날 광맥 리젠 시각이 어긋났다(셀 재고 → 타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
@@ -12779,7 +12781,9 @@ if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Gate
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Bld', () => (shuttingDown ? _t1382BldTake() : null), (v) => { if (v && Array.isArray(v.L)) _t1382BldPend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Tick', () => (shuttingDown ? { n: _tick.n } : null), (v) => { if (v && Number.isFinite(v.n)) _t1382TickPend = v.n; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382TB', () => (shuttingDown ? _t1382TbTake() : null), (v) => { if (v && v.z) _t1382TbPend = v; });
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Fish', () => (shuttingDown ? { at: _fishTickAt } : null), (v) => { if (v && Number.isFinite(v.at)) _fishTickAt = v.at; });
+//   ★[T1970 · T1962 회부 2] 어장 번짐 시계도 원자 저장(`checkpoint`)에 싣는다 — 시계 꼴(20 B). 종료 저장에만 실려, 원자 저장에서 다시 뜬 판은 `_fishTickAt` 이 부팅 순간으로 새로 굳었다
+//     (다시 뜬 첫 틱 묶음 지문: 안 끊은 판 ↔ 다름). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Fish', (checkpoint) => ((shuttingDown || checkpoint) ? { at: _fishTickAt } : null), (v) => { if (v && Number.isFinite(v.at)) _fishTickAt = v.at; });
 
 // 바이옴별 어종 — ★v1 의 목록을 **그대로 쓴다**(어종 확장은 이번 범위 밖 = 회부).
 // ★★[T59 2026-09-03] 표를 **`fishing.js` 로 옮겼다** — 여기 있어서 아무도 못 물어봤고,

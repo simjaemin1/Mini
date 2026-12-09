@@ -55,7 +55,7 @@ const bsnap = () => { const S = B && B.stats ? B.stats() : {}; return { gangs: B
 const rc = (st) => (st.routeCache && st.routeCache.size) | 0;
 const now = (st) => ({ v: vsnap(st), c: csnap(st), b: bsnap(), day: st.world.day | 0, rc: rc(st) });
 const rt = (meta) => { try { const M = JSON.parse(meta); const s = M.t742 && M.t742['vil.t1382Rt']; if (typeof s !== 'string') return null; const X = JSON.parse(s);
-  return { len: meta.length, keys: Object.keys(X.o || {}), ec: !!(X.ec && X.ec.done), rb: !!(X.rb && X.rb.blk), dm: Array.isArray(X.dm), tl: Array.isArray(X.tl) }; } catch (e) { return { err: e.message }; } };
+  return { len: meta.length, keys: Object.keys(X.o || {}), ec: !!(X.ec && X.ec.done), rb: !!(X.rb && X.rb.blk), dm: Array.isArray(X.dm), tl: Array.isArray(X.tl), st: (M.t1340 && M.t1340.st) ? Object.keys(M.t1340.st) : null }; } catch (e) { return { err: e.message }; } };
 const t = setInterval(() => {
   if (done) return;
   if (!V) V = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!B) B = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
@@ -120,6 +120,7 @@ const memo = (s) => !!(s && s.rt) && s.rt.ec && s.rt.rb && s.rt.dm && s.rt.tl;
   ok(!!c0 && at(c0).length >= 2 && at(c0).every(hasAll) && at(c0).some((s) => s.rc > 0), '[상황 · 자명 통과 금지] 끔 — 원자 저장이 날마다 있고 큰 캐시 셋을 싣는다 · 교역로 쌍이 있다', J(brief(c0)));
   ok(!!c1 && at(c1).length >= 2 && at(c1).every(hasNone) && at(c1).every(memo), '★★켬 — 돌고 있는 원자 저장은 셋이 없고 · 길 메모 · 거리 행렬 · 교역 기록은 있다', J(brief(c1)));
   ok(!!c1 && sh(c1).length >= 1 && sh(c1).every(hasAll) && sh(c1).every(memo), '★★켬 — 종료 저장은 셋이 다 있다(종전 그대로)', J(brief(c1)));
+  ok(!!c1 && at(c1).length >= 2 && at(c1).every((s) => s.rt && Array.isArray(s.rt.st) && !s.rt.st.includes('walkCache')) && sh(c1).length >= 1 && sh(c1).every((s) => s.rt && Array.isArray(s.rt.st) && s.rt.st.includes('walkCache')), '★켬 — 걸음 캐시 둘째 사본(`t1340.st.walkCache`)도 돌고 있는 원자 저장엔 없고 · 종료 저장엔 있다(T1961 덧)', J(c1 && { a: at(c1).map((s) => s.rt && s.rt.st), s: sh(c1).map((s) => s.rt && s.rt.st) }));
   ok(!!(c0 && c1 && c1.stat) && c1.stat.on && c1.stat.lean === at(c1).length && sz(c1) < sz(c0), '★켬 — 뺀 셈 = 원자 저장 수 · 원자 메타가 끔보다 작다', J({ off: sz(c0), on: sz(c1), lean: c1 && c1.stat && c1.stat.lean, atomic: at(c1).length }));
   ok(!(cb1 && sh(cb1).length >= 1 && sh(cb1).every(hasAll)), `미끼 B1 ${BAITS[0][0]} ⇒ ② 종료 줄 빨강(바꾼 자리 villages.js \`_t1382RtTake\` 한 곳)`, J(brief(cb1)));
   ok(!(cb2 && at(cb2).length && at(cb2).every(memo)), `미끼 B2 ${BAITS[1][0]} ⇒ ② 원자 줄 빨강(바꾼 자리 villages.js \`_t1382RtTake\` 길 메모 한 곳)`, J(brief(cb2)));
