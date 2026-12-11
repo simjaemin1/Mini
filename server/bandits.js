@@ -161,17 +161,21 @@ const T1187_NAME_FREE = process.env.T1187_NAME_FREE === '1';   // ★[T1187] 아
 //                            그날 장부가 그 길목을 지나는 캐러밴을 만난다(T1104 만남 식 · 싸움 · 호위 셈은 econ 그대로). 길목 = 길목 표(`S.pairs`)의 쌍 중 지나간 캐러밴이 가장 많았던 곳
 //                            (단이 본 것 · 기억 감쇠 = `BDT_RISK_DK` 그 수 · 처음엔 가장 가까운 길목). 몸 판 · 판 자 같은 답: 몸 있는 단원은 다 그 길목 칸에 서야 하고(T1184)
 //                            몸 없는 단원(가시 몸 상한 밖 — 판 자)은 장부로 선다. 토벌대가 오면(`g._sup`) 은거지로 돌아간다.
-const T1404_DEN_ROUTE = !!process.env && process.env.T1404_DEN_ROUTE === '1';
-const T1404_GANG_FORAGE = !!process.env && (process.env.T1404_GANG_FORAGE === '1' || process.env.T1404_GANG_FORAGE === 'tool') ? process.env.T1404_GANG_FORAGE : '';
-const T1404_GANG_SIZE = !!process.env && process.env.T1404_GANG_SIZE === '1';
-const T1404_RAID_LURK = T1104_WALK && !!process.env && process.env.T1404_RAID_LURK === '1';
+// ★★[T2027 2026-12-09 · S9 · 재민 판정 16 · 77 · 82 · 93 · 35 · 78 / 113 · PM 족보 1378 · 1428] **도적 켬 묶음 = 켬 기본** — 손잡이 여덟(이 파일) + battle-core 둘(`T1462_MORALE` · `T1549_FIGHT_LEN`).
+//   [T2027] 미설정 = 묶음 값(`계측/T1992_2026-12-09/도적묶음-env.txt` 글자 그대로) · 손잡이마다 `=0` = 종전(끔) · 그 밖 값은 종전 읽기 그대로(`1` · `tool` · `feed` · `2` …).
+//   되돌림(묶음 통째): `T1404_DEN_ROUTE=0 T1404_GANG_FORAGE=0 T1404_GANG_SIZE=0 T1404_RAID_LURK=0 T1460_DEN_LAND=0 T1469_DEN_MOVE=0 T1431_RAID_BATTLE=0 T1462_MORALE=0 T1549_FIGHT_LEN=0 T1978_PAIR_RISK=0`.
+const _t2027Env = (k, on) => (!!process.env && process.env[k] !== undefined) ? process.env[k] : on;   // 미설정 = 묶음 값 · 설정 = 그 글자(종전 읽기)
+const T1404_DEN_ROUTE = _t2027Env('T1404_DEN_ROUTE', '1') === '1';   // ★[T2027] 켬 기본 · `=0` 끔
+const T1404_GANG_FORAGE = (_t2027Env('T1404_GANG_FORAGE', '1') === '1' || _t2027Env('T1404_GANG_FORAGE', '1') === 'tool') ? _t2027Env('T1404_GANG_FORAGE', '1') : '';   // ★[T2027] 켬 기본 `1` · `=0` 끔
+const T1404_GANG_SIZE = _t2027Env('T1404_GANG_SIZE', '1') === '1';   // ★[T2027] 켬 기본 · `=0` 끔
+const T1404_RAID_LURK = T1104_WALK && _t2027Env('T1404_RAID_LURK', '1') === '1';   // ★[T2027] 켬 기본 · `=0` 끔
 // ★★[T1978 2026-12-09 · S9 · T1975 · PM 판정 112 "들은 것만 안다"] 손잡이 `T1978_PAIR_RISK`(끔 기본 · 미설정 · `0` = 아래 줄이 하나도 안 닿는다 = 종전 글자 · 새 수 0).
 //   종전: 마을이 길의 도적 위험을 "소굴 450칸 원(`BDT_RAID_R`) 안을 지나는 길이면 다 단 있음"(`S.pairs`)으로 읽는다 → 호위 0 이면 소굴 곁 모든 짝이 0.6(T1975: 광산1 둘레 스무 짝 · 실제 털린 짝은 하나).
 //   켬: 짝 장부 `S.t1978` — 'A|B'(두 끝이 하나를 같이 읽는다 = 캐러밴이 닿을 때 두 마을이 아는 것을 합침) → 위험 기억 r. 식은 마을 위험 기억 `_banditRisk` 의 그 줄을 짝으로 옮긴 꼴:
 //     털림(`onBanditLoot` · 그 짝 어느 끝 캐러밴이든) r = min(0.6, r + `BDT_RISK_UP`) · 날마다 r ×`BDT_RISK_DK`(< 0.005 면 0) — 새 수 0.
 //   econ 은 `world.banditPairRisk(a, b)` 로 읽는다(`_legRiskV2` · 앞 값 고리 — 갱 있음 0.6 대신 r · 원 가점 `banditRouteRisk` 0). 팔 =1 안 털린 짝 r 0 · =2 max(r, 떠나는 마을 `_banditRisk`).
 //   안 만짐: 호위 청하는 줄(단 × 1.5 · `_escortOfV2`) · 약탈 정산 · 단이 서는 자리 · 토벌. 장부는 저장 밖(다시 뜬 세계는 0 에서 — 회부).
-const T1978_PAIR_RISK = (!!process.env && (process.env.T1978_PAIR_RISK === '1' || process.env.T1978_PAIR_RISK === '2')) ? +process.env.T1978_PAIR_RISK : 0;
+const T1978_PAIR_RISK = (_t2027Env('T1978_PAIR_RISK', '1') === '1' || _t2027Env('T1978_PAIR_RISK', '1') === '2') ? +_t2027Env('T1978_PAIR_RISK', '1') : 0;   // ★[T2027] 켬 기본 `1` · `=0` 끔
 // ★★[T1851 2026-12-07 · S4 · T1849 표] 손잡이 `T1851_BANDIT_AFTER=1`(끔 기본 · 끔 = 아래 줄이 하나도 안 닿는다 = 종전 글자 · 새 수 0).
 //   현지 자정 창 하루 조각(villages `_t731Jobs`)에서 도적 하루(T986 자리)는 `econ:head` 바로 뒤 · `econ:trade`(떠남) · `econ:caravan`(길 위 만남) 앞이다.
 //   1날 구간 캐러밴은 그 차례에서 늘 "지나는 날"에야 보이고(고르기 `passed`), 나간 단은 그날 만남 물음보다 먼저 `gone` 으로 접힌다(T1849 · 약탈 0).
@@ -187,7 +191,7 @@ const T1851_BANDIT_AFTER = T1104_WALK && !!process.env && process.env.T1851_BAND
 //     전투실험실 그 코어)으로 싸운다(진 쪽이 궤주 · 쓰러진 몸만 죽는다). 씨 = (날 · 캐러밴 · 단) 해시(주사위 0).
 //   거리: 길목에 선 단은 그 길목 칸에서 `ENGAGE_R`(50칸 — 전쟁 층 `WAR_ENGAGE_R`) 안을 지나는 캐러밴을 만난다(T1404 ㉣ 만남 식의 "같은 칸"이 "거리 안"으로 — 반대 방향 길의 길목이 단 곁이면 그 캐러밴도).
 //   몸: 판 자(몸 상한 1)와 몸 세계가 같은 한 판(battle-core 를 머리 없이 · 표준 배치 간격 = 그 거리) — 죽은 몸은 종전 문(도적 = T1078 · 호위 · 행상 = econ 사람 줄)으로 걷힌다.
-const T1431_RAID_BATTLE = !!process.env && process.env.T1431_RAID_BATTLE === '1';
+const T1431_RAID_BATTLE = _t2027Env('T1431_RAID_BATTLE', '1') === '1';   // ★[T2027] 켬 기본 · `=0` 끔
 // ★★[T1551 2026-12-01 · 손잡이 `T1551_PAIR_SLICE`(켬 기본 · '0' 이면 끔) · 끔 = 아래 `_t1551*` 줄 무동작 · `pairSync` · `_t1104Choke` 종전 글자 그대로]
 //   **길목 표는 있는 길만 읽는다 — 없는 쌍은 틱에 나눠 파는 줄로.** (T1543 · T1541 회부 2 · 재민 10-05 "하루에 몰아서 처리하는 일이 있으면 안 된다")
 //   T1543(S14): 단 줄이 바뀌는 날 `pairSync` 가 마을 쌍 1,226쌍의 길을 `host.getRoute`(동기 · 예산 없는 A*)로 한꺼번에 달라 했다 — 울타리 낀 세계에서 마감 114.7 ~ 148.6초.
@@ -238,7 +242,7 @@ const T1404_ECON = { bare: 0.25, stone: 1.4, bronze: 1.4, iron: 1.8, skill: 0.05
 //   ② 먹는 것은 그날 은거지 둘레에 있던 사람만 — 길목에 나간 단(`t1104.st` ≠ 'camp') · 은거지 밖을 걷는 몸은 그날 사냥 · 채집 몫이 없다(T1404 회부 7 의 추상을 걷는다).
 //      몸 없는 단원(판 자 · 몸 상한 밖)은 장부로 하되 "몸 없음"으로 센다. 짐승 몸 층(T1331 · T1393)에서 도적 몸이 실제로 사냥하는 길은 이 카드에 없다(회부).
 //   ③ 직업 · 크기 규칙은 그대로 — 사냥 · 채집 자리 · 산출은 ㉡ 식 · 떠남은 ㉢ 문(비축 0 열흘 · 그 땅이 먹이는 수를 넘는 사람) 그대로.
-const T1460_DEN_LAND = !!process.env && process.env.T1460_DEN_LAND === '1';
+const T1460_DEN_LAND = _t2027Env('T1460_DEN_LAND', '1') === '1';   // ★[T2027] 켬 기본 · `=0` 끔
 // ★★[T1469 2026-11-23 · S15 · ★재민 11-23 판정 82 "나" · T1404 회부 6] **도적 소굴은 털 것이 없어지면 옮긴다** — 손잡이 `T1469_DEN_MOVE`(끔 기본 · 끔 = 아래 갈래가 하나도 안 닿는다 = 종전 글자).
 //   값 `1` = 털 것 차례 · `feed` = 털 것 차례에서 그 둘레가 단을 다 먹이는 자리 먼저(T1460 둘레 실물 · 없으면 털 것 차례 — 두 팔을 재서 표).
 //   ① 때 = 있는 문 그대로(비축 0 이 `BDT_STARVE` 날) — 문이 서면 흩어지기(㉢) · 굶기 전에 먼저 옮길 자리를 찾는다. 이미 한 번 옮긴 단 · 옮길 자리가 없으면 종전 줄(㉢ 또는 굶음).
@@ -246,7 +250,7 @@ const T1460_DEN_LAND = !!process.env && process.env.T1460_DEN_LAND === '1';
 //   ③ 몸으로 간다 — 단원 몸이 다 걷는다(T1104 걸음 문 · 길 찾기 그대로) · 단은 길 위 장부(`S.ROAD`)에 있다가 닿는 날 선다(몸 없는 판 = 걸음 날 수만큼 뒤).
 //   ④ 옛 은거지에는 짐 더미가 남는다 — 몸마다 제 무기(한 사람 한 자루 — `_t1079Hand`)만 지고 나머지는 그 자리 더미(누구나 줍는다 — 흩어진 단의 더미 그 꼴).
 //   ⑤ 단은 그 단이다 — 번호 · 토벌 표적(`_sup`) · 소굴 번호가 따라간다(소굴 자리도 옮긴다). 옛 자리로 오는 토벌대는 빈 은거지를 만난다(그대로 둔다).
-const T1469_DEN_MOVE = !!process.env && (process.env.T1469_DEN_MOVE === '1' || process.env.T1469_DEN_MOVE === 'feed') ? process.env.T1469_DEN_MOVE : '';
+const T1469_DEN_MOVE = (_t2027Env('T1469_DEN_MOVE', '1') === '1' || _t2027Env('T1469_DEN_MOVE', '1') === 'feed') ? _t2027Env('T1469_DEN_MOVE', '1') : '';   // ★[T2027] 켬 기본 `1` · `=0` 끔
 // ★★[T1533 2026-11-30 · S15 · T1496 회부 2 · 3 · 4 · 5 · ★재민 판정 93 "그래 나"] **도적이 빼앗은 도구는 쓴다 · 떠돌이는 석기를 쥐고 온다 · 길목 ↔ 사냥은 한 저울** —
 //   손잡이 `T1533_LOOT_TOOLS`(끔 기본 · `'1'` 만 켬 · 도적 묶음 넷 + `T1460_DEN_LAND` 켬 위에서만 선다 · 끔 = 아래 갈래가 하나도 안 닿는다 = 종전 글자). 새 수 0:
 //   ① 빼앗은 도구(`tool` · `bronze_tool` · `iron_tool`)는 품목 그대로 단의 짐 — 만난 자리 더미(T1459 `_t1459Add` 그 줄) → 몸이 걸어와 진다(`_t1459Go` · `_t1459PickDay`) →

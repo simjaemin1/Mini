@@ -99,9 +99,9 @@ if (process.env.T602_NEW_FISH === '1') Object.assign(KCAL_PER_KG, {
 //   (날것 · 살 — 도살 드롭은 뼈 없는 살코기라 가식부 1.0 · 단백질 23.0g · 지방 2.42g/100g). 위 `meat_raw` 주석 "1,200~1,600" 의 아래 끝과 같다.
 //   ⚠국가표준식품성분표(농진청)의 사슴 줄은 이번 판 못 찾았다(조회 오류 — 보고 표) · 곰 고기도 같은 품목(meat_game)이라 이 줄을 먹는다(곰 성분 미확인).
 //     ★[T694] 켬(`T694_GAME_MEAT=1`)이면 곰 드롭은 곰고기(`meat_bear`)라 아래 제 줄을 먹는다.
-//   ⚠곳간·거래 값은 안 바뀐다 — meat_game 은 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 줄이 없어
-//     넣기·꺼내기·거래소·게시판·보상 환산(`econUnitsOf`·`itemsOf`)이 이 품목을 아예 안 다룬다(`test-drop-kg` 가 잰다).
-//     ★[T694] 켬이면 그 표에 줄이 선다(`villages.js` T694 블록 · `test-game-meat` 가 잰다).
+//   ★곳간·거래 — [T694] 켬(기본)이면 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 `meat_game` 줄이 서서 넣기·꺼내기·거래소·게시판·
+//     보상 환산(`econUnitsOf`·`itemsOf`)이 이 열량으로 다룬다(`villages.js` T694 블록 · `test-game-meat` 가 잰다 · T2036 봇 판이 곳간 · 거래소에서 확인).
+//     `T694_GAME_MEAT=0` 되돌림이면 줄이 없어 아예 안 다룬다(`test-drop-kg` 가 잰다). [T2043 글자 고침 — 옛 글은 "줄이 없어 안 바뀐다"]
 if (require('./animals').dropKgOn()) KCAL_PER_KG.meat_game = 1200;   // USDA FDC 173855 — 120 kcal/100g
 // ★★[T694 2026-10-11 · 손잡이 `T694_GAME_MEAT=1` — 없음 = 끔 = 이 줄이 없다(main 바이트)] **곰고기(`meat_bear`)의 열량 줄** — 위 T647 줄의 회부 ①("곰 고기도 사슴 열량").
 //   값 = **USDA FoodData Central · SR Legacy "Game meat, bear, raw"(FDC ID 173845 · NDB 17146)** 161 kcal/100g × 10 = 1,610 kcal/kg
