@@ -117,7 +117,8 @@ function suite() {
   const PM = run({ move: true }), AM = run({ dir: D, bait, move: true });
   const f2 = files(D);
   let C = null, C2 = null;
-  if (f2.length) { fs.writeFileSync(path.join(D, f2[0]), 'garbage'); C = run({ dir: D, bait, move: true }); C2 = run({ dir: D, bait, move: true }); }
+  const fNew = f2.find((f) => !f1.includes(f));   // ★[T2040] 옛 열쇠 파일도 남으니 옮긴 세계 파일을 골라 깬다
+  if (fNew) { fs.writeFileSync(path.join(D, fNew), 'garbage'); C = run({ dir: D, bait, move: true }); C2 = run({ dir: D, bait, move: true }); }
   const TT = run({ dir: D, bait, move: true, terr: true }), PT = run({ move: true, terr: true }); const f3 = files(D);
   return { D, P0, A, B, PM, AM, C, C2, TT, PT, f1, f2, f3 };
 }
@@ -152,8 +153,8 @@ check('⑫ [T2030 멈춤 규칙] 표준 출력에 T2019 꼬리표 0 · 줄 수 �
   assert(P0.o.bfsLine && /다리구제/.test(P0.o.bfsLine), 'P0 line'); for (const [k, r] of Object.entries({ A, B })) assert.strictEqual(r.o.bfsLine, P0.o.bfsLine, k + ' 거리행렬 줄(ms 빼고) — 지형판정 · 다리구제 셈까지 같음');
   assert(/T2019 지음 → 적음/.test(A.o.logTail), 'A log ' + A.o.logTail); assert(/T2019 디스크 표 · BFS 0/.test(B.o.logTail), 'B log ' + B.o.logTail);
 });
-check('④ 마을 하나를 옮김 — 빗나감 · 지음 · 같은 존 옛 열쇠 파일은 지움(파일 1 · 지움 1) · 표 = 옮긴 세계 미설정 표 ≠ 옛 표', () => {
-  assert.strictEqual(AM.o.S.hit, 0, 'hit'); assert.strictEqual(AM.o.S.miss, 1); assert.strictEqual(f2.length, 1, 'files ' + f2); assert.notStrictEqual(f2[0], f1[0]); assert.strictEqual(AM.o.S.gone, 1, 'gone');
+check('④ 마을 하나를 옮김 — 빗나감 · 지음 · 옛 열쇠 파일도 남음(T2040 존당 최근 4 열쇠 — 파일 2 · 지움 0) · 표 = 옮긴 세계 미설정 표 ≠ 옛 표', () => {
+  assert.strictEqual(AM.o.S.hit, 0, 'hit'); assert.strictEqual(AM.o.S.miss, 1); assert.strictEqual(f2.length, 2, 'files ' + f2); assert(f2.includes(f1[0]), 'old kept'); assert.strictEqual(AM.o.S.gone | 0, 0, 'gone');
   assert.strictEqual(AM.o.mat, PM.o.mat); assert.notStrictEqual(PM.o.mat, P0.o.mat, '옮김이 표를 바꿔야 잰다');
 });
 check('⑤ 깨진 파일 — 깨짐 1 · 지음 · 다시 씀 · 표 = 미설정 표 · 그다음 판은 읽음', () => {
@@ -161,7 +162,7 @@ check('⑤ 깨진 파일 — 깨짐 1 · 지음 · 다시 씀 · 표 = 미설정
   assert(C2 && C2.o.S.hit === 1, 'hit after rewrite'); assert.strictEqual(C2.o.mat, PM.o.mat);
 });
 check('⑥ 지형 술어가 다름(같은 열쇠) — 증서가 달라 빗나감 · 지음 · 같은 열쇠 파일을 갈아 씀 · 표 = 미설정 그 지형 표 ≠ 옛 표', () => {
-  assert.strictEqual(TT.o.S.hit, 0); assert.strictEqual(TT.o.S.stale, 1, 'stale'); assert.strictEqual(TT.o.S.miss, 1); assert.strictEqual(TT.o.S.wrote, 1); assert.strictEqual(f3.length, 1, 'files ' + f3);
+  assert.strictEqual(TT.o.S.hit, 0); assert.strictEqual(TT.o.S.stale, 1, 'stale'); assert.strictEqual(TT.o.S.miss, 1); assert.strictEqual(TT.o.S.wrote, 1); assert.strictEqual(f3.length, 2, 'files ' + f3);
   assert.strictEqual(TT.o.mat, PT.o.mat); assert.notStrictEqual(TT.o.mat, PM.o.mat);
 });
 check('⑦ 글자 — 부팅 줄이 폴더를 고름(빈 글자 = 종전 부름) · 손잡이 글자', () => {
