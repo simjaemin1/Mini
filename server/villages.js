@@ -3752,8 +3752,8 @@ function villageQualityAt(px, py, maxDistPx) {
 //     목표를 깎으므로, 세상에 철기가 늘수록 값이 **저절로** 떨어진다.
 const RELIC_PAY_PREF = ['food', 'hide', 'stone', 'wood', 'herb', 'jade', 'obsidian'];   // 대금으로 받을 재화(플레이어에게 쓸모 순)
 const RELIC_PAY_KEEP = { food: 20 };   // 마을이 남겨 둬야 하는 몫(1인당) — 곳간을 비워 굶기지 않는다
-function lifeSellIronRelic(px, py, maxDistPx, opts) {
-  if (!state.ready) return { err: '마을이 돌지 않고 있습니다.' };
+// ★[T2001] 가까운 마을 고르기를 함수로 뺐다(값 무변 · 같은 고리 그대로) — 위세품 문 들머리(`t1996RelicBegin`)가 문 앞에서 같은 마을을 고른다.
+function _relicPick(px, py, maxDistPx) {
   let best = null, bestD = (maxDistPx != null ? maxDistPx : Infinity);
   for (const v of state.villages) {
     if (!v.econ) continue;
@@ -3761,6 +3761,11 @@ function lifeSellIronRelic(px, py, maxDistPx, opts) {
     const d = Math.hypot(cx - px, cy - py);
     if (d < bestD) { bestD = d; best = v; }
   }
+  return { best, bestD };
+}
+function lifeSellIronRelic(px, py, maxDistPx, opts) {
+  if (!state.ready) return { err: '마을이 돌지 않고 있습니다.' };
+  const { best, bestD } = _relicPick(px, py, maxDistPx);
   if (!best) return { err: '근처에 거래할 마을이 없습니다.' };
   const e = best.econ;
   const N = (e.npcs && e.npcs.length) || 1;
@@ -4624,6 +4629,105 @@ function* _t977Verify(B0, isBlk, gw, _pr) {
   }
   return true;
 }
+// ★★[T2019 2026-12-09 · 손잡이 `T2019_DIST_CACHE=<폴더>` · ★[T2030] 켬 기본(미설정 = 세계 DB 곁 `.dist-cache/` · 되돌림 `=0` = 종전 부름 글자 그대로)] **부팅 거리행렬을 디스크에서 읽는다.**
+//   부팅 전쌍 BFS(51마을 1,275쌍)는 서버를 띄울 때마다 20 ~ 27초다 — 같은 지형 · 같은 마을 자리면 같은 표를 다시 짓는다.
+//   표가 읽는 것(보고/T2019 §1): 마을 이름 · 좌표 · 격자 꼴 · 짓는 코드 · 그리고 지형 술어 두 개의 답뿐이다 — `ta.isBlocked`(바위 · 물 − 다리(시딩 + 마을이 지은 것) · 그때 환호)와
+//     `ta.isBridgeCell`(코스 칸 다리 구제 · `coarseOpen`). 이웃 잇기(`_t598EdgeOk` · T1327 켬 기본)도 같은 `isBlocked` 로 몸 칸을 본다. 플레이어 구조물 · 날 · 철은 안 읽는다
+//     (울타리 · 벽은 `_distCtx.ta` 술어 밖 · 구조물을 읽는 T598 비용 갈래(집채 발자국)와 T1440 길 격자 어댑터는 이 길을 안 탄다).
+//   ⇒ 열쇠 = 파일 꼴 판 번호 + 존 · 격자 꼴 + 짓는 함수 글자 + 갈래 손잡이 + 마을 이름 · 좌표. 그 열쇠의 파일에는 **그 판 BFS 가 물은 지형 술어 칸과 답 전부**(증서)를 함께 적는다.
+//     읽을 때 증서의 칸을 지금 술어로 다시 묻는다 — 다 같으면 같은 코드가 같은 답만 받아 같은 차례로 돈다 = 같은 행렬 · 같은 메모(T977 바탕 증서와 같은 꼴의 논증).
+//     하나라도 다르면 종전 BFS(그리고 새 증서로 다시 적음).
+//   맞으면: 행렬 · 코스 칸 메모(`_distBlk`) · 이웃 잇기 메모(`_t598Edge`)를 그 판 BFS 가 남긴 그대로 놓는다 — 뒤 줄(바탕 · 주입 · T1503 · 소문 · 로그)은 종전 그대로.
+//   쓰기는 임시 파일 → 이름 바꾸기 · 깨진 파일은 버리고 짓는다. 부팅 부름 한 자리만(`opts.t2019` — 부팅 줄이 켬일 때만 준다 · 두 메모가 빈 때만).
+//   무효화 · 덧짓기 셈은 적지 않는다(보고/T2019 §2 — 그 셈의 메모 칸은 부팅 BFS 와 달라 다음 부팅에 그 메모를 놓으면 종전과 갈린다).
+const _T2019_ENV = process.env.T2019_DIST_CACHE;
+const T2019_OFF = !_T2019_ENV || _T2019_ENV === '0';   // ★[T2030] 손잡이 글자 — `=0` 끔 · `=<폴더>` 그 폴더 · ★미설정 = 켬 기본(부팅 줄이 세계 DB 곁 폴더를 고름 · 아래 `_t2019Dir`)
+let T2019_DIST_CACHE = T2019_OFF ? '' : _T2019_ENV;   // ★[T2030] 부팅 줄이 고른 폴더(`_t2019Dir`) — 빈 글자면 이 길 무동작
+//   ★[T2030] 부팅 줄이 쓸 폴더 — `=0` · 미설정이면 '' · `=<폴더>` 면 그 폴더. 기본 폴더(켬 커밋)는 세계 DB 곁 `.dist-cache/`(존 DB `server/zone-local-db.js` `DB_PATH` 를 `dbPath` 로 받음 · `:memory:` · 없음 = '')
+function _t2019Dir(db) {
+  if (_T2019_ENV === '0') return '';
+  if (_T2019_ENV) return _T2019_ENV;
+  const p = db && db.dbPath;   // ★[T2030 · PM 결정 족보 1431] 켬 기본 — 세계 DB 곁(`<DB 폴더>/.dist-cache/` · .gitignore) · `:memory:` · DB 없음 = 끔
+  if (!p || p === ':memory:') return '';
+  return require('path').join(require('path').dirname(require('path').resolve(p)), '.dist-cache');
+}
+const T2019_VER = 'T2019/3';
+const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, bytes: 0, why: null };
+const _T2019_FN = ['isBlocked', 'isBridgeCell'];
+function _t2019Key(gw, gh, villages, ZONE) {
+  const t0 = Date.now(), C = require('crypto').createHash('sha256');
+  C.update(T2019_VER + '|' + state.zoneId + '|' + ZONE.zoneWidth + 'x' + ZONE.zoneHeight + '|' + SZ + '|' + DIST_STEP + '|' + ROUTE_SNAP_R + '|' + gw + 'x' + gh + '|');
+  C.update([T598_ROUTE_COST, T598_ROUTE_EDGE, T1327_ROUTE_FIX, _T598E].map((b) => (b ? 1 : 0)).join('') + '|');
+  for (const f of [_distMatrixGen, _distSnap, coarseOpen, _t598EdgeOk, _t598Anchor, _t598Arrays]) { C.update(f.toString()); C.update('|'); }
+  C.update(JSON.stringify(villages.map((v) => [v.name, v.coord.x, v.coord.y])));
+  _t2019S.keyMs = Date.now() - t0;
+  return C.digest('hex');
+}
+function _t2019Path(key) { return require('path').join(T2019_DIST_CACHE, 'dist-' + state.zoneId + '-' + key.slice(0, 24) + '.json.gz'); }
+//   증서 기록기 — 술어 둘만 감싼다(답은 그대로 돌려준다 · 다른 칸은 원래 어댑터로) · 칸은 몸 칸 격자 비트(물음 · 답) — 격자 밖 칸은 따로 표
+function _t2019Rec(ta, W, H) {
+  const R = { W, H, m: {}, out: new Map() };
+  const w = Object.create(ta);
+  for (const fn of _T2019_FN) {
+    const f = ta[fn]; if (typeof f !== 'function') continue;
+    const A = R.m[fn] = { q: new Uint8Array((W * H + 7) >> 3), a: new Uint8Array((W * H + 7) >> 3) };
+    w[fn] = function (x, y) {
+      const v = f.call(ta, x, y), b = !!v;
+      if (Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < W && y < H) { const i = y * W + x, k = i >> 3, s = 1 << (i & 7); if (!(A.q[k] & s)) { A.q[k] |= s; if (b) A.a[k] |= s; } }
+      else R.out.set(fn + ':' + x + ',' + y, b);
+      return v;
+    };
+  }
+  return { ta: w, R };
+}
+function _t2019Check(ta, C) {   // 증서의 칸을 지금 술어로 — 다 같으면 참
+  const t0 = Date.now(); let n = 0, ok = true;
+  try {
+    for (const fn of _T2019_FN) {
+      const A = C.m[fn]; if (!A) continue; const f = ta[fn]; if (typeof f !== 'function') { ok = false; break; }
+      for (let k = 0; k < A.q.length && ok; k++) { const q = A.q[k]; if (!q) continue;
+        for (let s = 0; s < 8; s++) if (q & (1 << s)) { const i = (k << 3) + s; n++; if (!!f.call(ta, i % C.W, (i / C.W) | 0) !== !!(A.a[k] & (1 << s))) { ok = false; break; } } }
+      if (!ok) break;
+    }
+    if (ok) for (const [k, b] of C.out) { const c = k.indexOf(':'), fn = k.slice(0, c), [x, y] = k.slice(c + 1).split(',').map(Number); n++; if (typeof ta[fn] !== 'function' || !!ta[fn](x, y) !== b) { ok = false; break; } }
+  } catch (e) { ok = false; }
+  _t2019S.q = n; _t2019S.checkMs = Date.now() - t0;
+  return ok;
+}
+const _t2019Z = (a) => require('zlib').deflateSync(Buffer.from(a.buffer, a.byteOffset, a.byteLength)).toString('base64');
+function _t2019Un(b64, Ctor, n) { const b = require('zlib').inflateSync(Buffer.from(b64, 'base64')); const a = new Ctor(n); if (b.length !== a.byteLength) throw new Error('길이'); new Uint8Array(a.buffer).set(b); return a; }
+function _t2019Read(key, M, n, W, H) {   // → { mat, blk, ed, eo, C } | null(없음 · 깨짐 · 꼴 다름 — 그 판은 짓는다)
+  const t0 = Date.now(), f = _t2019Path(key), fs = require('fs');
+  _t2019S.file = f;
+  let raw; try { raw = fs.readFileSync(f); } catch (e) { _t2019S.why = '없음'; return null; }
+  try {
+    const J = JSON.parse(require('zlib').gunzipSync(raw).toString('utf8'));
+    if (!J || J.v !== T2019_VER || J.key !== key || J.n !== n || J.W !== W || J.H !== H || !Array.isArray(J.mat) || J.mat.length !== M || !Array.isArray(J.sc) || J.sc.length !== 2) throw new Error('꼴');
+    const mat = J.mat.map((r) => { if (!Array.isArray(r) || r.length !== M) throw new Error('줄'); return r.map((d) => (d === null ? Infinity : (typeof d === 'number' ? d : NaN))); });
+    for (const r of mat) for (const d of r) if (Number.isNaN(d)) throw new Error('수');
+    const nb = (W * H + 7) >> 3, C = { W, H, m: {}, out: new Map(J.out || []) };
+    for (const fn of _T2019_FN) if (J.m && J.m[fn]) C.m[fn] = { q: _t2019Un(J.m[fn].q, Uint8Array, nb), a: _t2019Un(J.m[fn].a, Uint8Array, nb) };
+    const got = { mat, blk: _t2019Un(J.blk, Int8Array, n), ed: J.ed ? _t2019Un(J.ed, Uint16Array, n) : null, eo: J.eo ? _t2019Un(J.eo, Uint16Array, n) : null, C, sc: J.sc.map((x) => x | 0) };
+    _t2019S.readMs = Date.now() - t0; _t2019S.bytes = raw.length;
+    return got;
+  } catch (e) { _t2019S.bad++; _t2019S.why = '깨짐(' + e.message + ')'; return null; }
+}
+function _t2019Write(key, mat, blk, E, R, sc) {
+  const t0 = Date.now(), fs = require('fs'), f = _t2019Path(key), tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);   // ★[T2030] 임시 이름은 프로세스 · 판마다 따로(둘 나란히 적기 — 이름 바꾸기는 원자라 읽는 쪽은 옛 것이나 새 것 통째만 본다)
+  try {
+    fs.mkdirSync(T2019_DIST_CACHE, { recursive: true });
+    const m = {}; for (const fn of Object.keys(R.m)) m[fn] = { q: _t2019Z(R.m[fn].q), a: _t2019Z(R.m[fn].a) };
+    const J = { v: T2019_VER, key, zone: state.zoneId, n: blk.length, W: R.W, H: R.H, mat: mat.map((r) => r.map((d) => (isFinite(d) ? d : null))), blk: _t2019Z(blk),
+      ed: E ? _t2019Z(E.done) : null, eo: E ? _t2019Z(E.ok) : null, m, out: [...R.out], sc };   // ★[T2030] sc = 그 판 거리행렬 줄의 지형판정 · 다리구제 셈(읽는 판도 줄이 바이트 같게)
+    const z = require('zlib').gzipSync(Buffer.from(JSON.stringify(J)));
+    fs.writeFileSync(tmp, z); fs.renameSync(tmp, f);
+    _t2019S.wrote++; _t2019S.bytes = z.length; _t2019S.file = f; _t2019S.writeMs = Date.now() - t0;
+    //   ★[T2030] 같은 존의 옛 열쇠 파일은 새로 적을 때 지운다(파일 수 상한 없음 · 남의 존 · 임시 파일 · 다른 꼴 이름은 안 건드림 · 지우기 실패는 조용히)
+    try { const pre = 'dist-' + state.zoneId + '-', me = require('path').basename(f);
+      for (const n of fs.readdirSync(T2019_DIST_CACHE)) if (n !== me && n.startsWith(pre) && /^[0-9a-f]{24}\.json\.gz$/.test(n.slice(pre.length))) { try { fs.unlinkSync(require('path').join(T2019_DIST_CACHE, n)); _t2019S.gone = (_t2019S.gone | 0) + 1; } catch (e3) {} } } catch (e4) {}
+  } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} _t2019S.why = '쓰기 못 함(' + (e.code || e.message) + ')'; }   // ★[T2030] 못 쓰면 조용히(판은 그대로 · 거리행렬 줄 꼬리표로만)
+}
+const _t2019Zero = (a) => { for (let i = 0; i < a.length; i++) if (a[i]) return false; return true; };
 function computeAndInjectDistMatrix(reason, opts) {
   const g = _distMatrixGen(reason, opts);
   while (!g.next().done) { /* 동기 문 — 양보를 그 자리에서 잇는다 */ }
@@ -4639,7 +4743,7 @@ function _distSnap(v, isBlk, gw, gh) {
     return -1; // 구제 불가 — 이 마을은 전쌍 Infinity(아래 로그에 잡힘)
 }
 function* _distMatrixGen(reason, opts) {
-  const { ta, ZONE } = state._distCtx;
+  const { ta: _ta0, ZONE } = state._distCtx;
   const world = state.world;
   const villages = world.villages;
   const M = villages.length;
@@ -4648,6 +4752,16 @@ function* _distMatrixGen(reason, opts) {
   const cellsW = Math.ceil(ZONE.zoneWidth / SZ), cellsH = Math.ceil(ZONE.zoneHeight / SZ);
   const gw = Math.ceil(cellsW / DIST_STEP), gh = Math.ceil(cellsH / DIST_STEP);
   const half = DIST_STEP >> 1;
+  //   ★[T2019] 부팅 부름 · 켬 · 메모가 빈 때만 — 열쇠 파일의 증서가 지금 술어와 맞으면 그 판 표를 놓는다(아래 BFS 0) · 아니면 술어 둘을 감싼 어댑터로 BFS 를 돌아 증서를 적는다(끔 = `ta` 가 종전 어댑터 그대로)
+  const _t19 = (T2019_DIST_CACHE && opts && opts.t2019 && !opts.basisOnly && !opts.t1503spec && !T598_ROUTE_COST && !_ta0._t1440M && !_ta0.edgeBlk && !_ta0._t1440Mul
+    && (!state._distBlk || _t2019Zero(state._distBlk)) && (!state._t598Edge || (_t2019Zero(state._t598Edge.done) && _t2019Zero(state._t598Edge.ok)))) ? { key: _t2019Key(gw, gh, villages, ZONE), got: null, rec: null } : null;
+  if (_t19) {
+    _t2019S.key = _t19.key; const W4 = gw * DIST_STEP, H4 = gh * DIST_STEP;
+    const g = _t2019Read(_t19.key, M, gw * gh, W4, H4);
+    if (g && _t2019Check(_ta0, g.C)) { _t19.got = g; _t2019S.hit++; }
+    else { if (g) { _t2019S.stale++; _t2019S.why = '증서 다름'; } _t2019S.miss++; _t19.rec = _t2019Rec(_ta0, W4, H4); }
+  }
+  const ta = (_t19 && _t19.rec) ? _t19.rec.ta : _ta0;
   // 0=미판정 1=열림 2=차단.
   // ★★[2026-08-03e 배치 12 — 실측 개선] 이 메모를 **호출 간에도** 유지한다.
   //   종전 주석은 "재계산 시엔 새로 — 어댑터가 미래에 건물을 반영해도 안전"이었다. 그 안전은
@@ -4670,6 +4784,7 @@ function* _distMatrixGen(reason, opts) {
     if (blk[i] === 0) { sampled++; const v = _pr ? _t977Samp(_pr, ta, gx, gy) : coarseOpen(ta, gx, gy); if (v === 2) bridgeSaved++; blk[i] = v ? 1 : 2; }
     return blk[i] === 2;
   };
+  if (_t19 && _t19.got) blk.set(_t19.got.blk);   // ★[T2019] 그 판 BFS 의 코스 칸 메모(아래 스냅은 메모를 읽어 판정 0)
   // 마을 → 코스 노드. 중심 코스 셀이 차단이면 근방 반경 6노드(=24셀) 나선 스냅(findOpenCenter와 같은 구제).
   const srcNode = villages.map(v => _distSnap(v, isBlk, gw, gh));   // ★[T1455] 스냅을 이름만 올렸다(`_distSnap` — 다리 몫 쌍 고르기가 같은 함수를 부른다 · 값 · 차례 무변)
   // ★증분 판정 — 기존 행렬이 정확히 K×K 여야 재사용한다(아니면 전쌍).
@@ -4703,9 +4818,11 @@ function* _distMatrixGen(reason, opts) {
   if (_p03) { const W0 = _b03; for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) mat[i][j] = W0[i][j]; for (const s0 of _p03) for (let j = s0 + 1; j < M; j++) mat[s0][j] = mat[j][s0] = Infinity; _t1503.inject++; }
   const dist = new Int32Array(gw * gh);
   if (T598_ROUTE_COST || _T598E) _t598Arrays(gw, gh);
+  if (_t19 && _t19.got && state._t598Edge && _t19.got.ed && _t19.got.ed.length === state._t598Edge.done.length) { state._t598Edge.done.set(_t19.got.ed); state._t598Edge.ok.set(_t19.got.eo); }   // ★[T2019] 그 판 이웃 잇기 메모
+  if (_t19 && _t19.got) for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) mat[i][j] = _t19.got.mat[i][j];   // ★[T2019] 디스크 표(아래 BFS 0)
   const DIRS = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1, 14], [-1, 1, 14], [-1, -1, 14]];
   let _srcRuns = 0, _pops = 0;   // ★[T957] 양보 알갱이 셈(노드 `PATH_STEP_NODES` 개마다 한 번)
-  const _s0 = (_same ? M : (_prev ? INCR : 0)), _sN = _t55 ? _t55.src.length : (_p03 ? _p03.length : M - _s0);   // ★[T1455] 쌍 일 = 고른 소스만(끔 = 종전 차례 그대로)
+  const _s0 = (_same ? M : (_prev ? INCR : 0)), _sN = (_t19 && _t19.got) ? 0 : (_t55 ? _t55.src.length : (_p03 ? _p03.length : M - _s0));   // ★[T2019] 디스크 표면 소스 0(끔 = 종전 식)   // ★[T1455] 쌍 일 = 고른 소스만(끔 = 종전 차례 그대로)
   for (let _si = 0; _si < _sN; _si++) {
     const s = _t55 ? _t55.src[_si] : (_p03 ? _p03[_si] : _s0 + _si);
     if (_pr) _t977Seg(_pr);
@@ -4758,6 +4875,8 @@ function* _distMatrixGen(reason, opts) {
   if (_spec) { _spec.mat = mat; _spec.node = srcNode; if (_pr) _t977End(_pr); return; }   // ★[T1503 덧붙임] 그림자 표 — 여기서 끝(주입 · 바탕 · 소문 · 덤프 0)
   // ★[T968] 다 셌다 — `hold` 면 주입 앞에서 한 번 더 선다(`'_ready'` · 하루 마감 ⑪ 이 이어 주입한다 · 주입 자리가 종전과 같다)
   if (_pr) _pr.hash = _t977Hash(mat);
+  if (_t19 && _t19.rec) _t2019Write(_t19.key, mat, blk, (T598_ROUTE_COST || _T598E) ? state._t598Edge : null, _t19.rec.R, [sampled, bridgeSaved]);
+  if (_t19 && _t19.got) { sampled = _t19.got.sc[0]; bridgeSaved = _t19.got.sc[1]; }   // ★[T2030] 읽은 판 — 지은 판의 셈을 놓는다(test-nippon-boot ⓕ 다리구제 · 거리행렬 줄 바이트 같음)   // ★[T2019] 지은 표 · 그 판 메모 · 증서를 적는다
   if (_basisOnly) {   // ★[T996] 바탕만 바꾸고 끝(주입 · 덤프 · 소문 캐시 · 세계 행렬 무접촉)
     state._distBasis = { coords: villages.map((v) => [v.coord.x, v.coord.y]), mat: mat.map((r) => r.slice()), blk: blk.slice() };
     _probe.t996Done = (_probe.t996Done | 0) + 1; if (_same) _probe.t996Same = (_probe.t996Same | 0) + 1; _probe.t996Ms = Date.now() - t0;
@@ -4785,6 +4904,12 @@ function* _distMatrixGen(reason, opts) {
   }
   if (_t55) { _t1455V.distJobs = (_t1455V.distJobs | 0) + 1; _t1455V.distMs = (_t1455V.distMs || 0) + (Date.now() - t0); _t1455V.distRuns = (_t1455V.distRuns | 0) + _srcRuns; _t1455V.distCpuMs = +((_t1455V.distCpuMs || 0) + (_t55.cpu0 ? (process.cpuUsage(_t55.cpu0).user + process.cpuUsage(_t55.cpu0).system) / 1000 : 0)).toFixed(2); }   // ★[T1455]
   console.log(`[${state.zoneId}] 🏘️ 교역 BFS 거리행렬${reason ? `(${reason})` : ''}${_prev ? `[증분 ${INCR}→${M} · 소스 ${_srcRuns}회]` : ''}${_t55 ? `[★T1455 다리 몫 ${_t55.pairs}쌍 · 소스 ${_srcRuns}회]` : ''}${_same ? '[★T977 같은 격자 · BFS 0]' : ''}${_p03 ? `[★T1503 소스만 ${_p03.length}]` : ''}: ${M}마을 ${pairs + unreach}쌍 ${Date.now() - t0}ms (그리드 ${gw}×${gh}·step ${DIST_STEP}셀·지형판정 ${sampled}·다리구제 ${bridgeSaved}) — 유클리드 대비 평균 ×${pairs ? (sumR / pairs).toFixed(2) : '-'} 최대 ×${maxR.toFixed(2)} 우회쌍(>1.02배) ${longer} · 최장 ${maxD.toFixed(0)} · 도달불능 ${unreach}쌍`);
+  // ★[T2030 · 멈춤 규칙 — 서버 하네스(test-nippon-boot ⓕ0)가 이 줄 꼴을 읽는다] T2019 꼬리표는 표준 출력이 아니라 캐시 폴더의 기록 파일 `dist-cache.log` 에
+  //   한 줄로 적는다(못 쓰면 조용히 · 하네스는 `_distProbe.t2019S.tag` 로도 읽음). 표준 출력 줄은 종전과 바이트 같음.
+  if (_t19) {
+    _t2019S.tag = _t19.got ? `[★T2019 디스크 표 · BFS 0 · 증서 ${_t2019S.q}칸 ${_t2019S.checkMs}ms · 읽기 ${_t2019S.readMs}ms]` : `[★T2019 지음 → ${_t2019S.wrote ? `적음 ${_t2019S.writeMs}ms` : '안 적음'} · ${_t2019S.why}]`;
+    try { require('fs').appendFileSync(require('path').join(T2019_DIST_CACHE, 'dist-cache.log'), `${new Date().toISOString()} ${state.zoneId} pid ${process.pid} ${_t2019S.tag}\n`); } catch (e5) {}
+  }
   if (M > 1 && pairs === 0) console.warn(`[${state.zoneId}] 🏘️ ⚠ 전 마을 상호 고립(BFS 도달 불능) — 지형 병리: 교역 전무 예상`);
   if (_pr) _t977End(_pr);   // ★[T977] 재는 판 전용
 }
@@ -6700,7 +6825,7 @@ function _t1775Flush(why) {   // 표가 있고 미룰 때가 아니면 한 덩�
   else {
     const day = state.world.day | 0, rows = [];
     for (const v of _t1775Pend) rows.push({ id: v.dbId, econ: serializeEcon(v.econ), pop: v.econ.npcs.length, day });
-    try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); } catch (e) { _t1775Stat.err++; console.error(`[${state.zoneId}] 🏘️ [T1775] 한 덩이 저장 실패(표는 남긴다):`, e.message); return false; }
+    try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); if (T1984_DOOR_JOURNAL) _t1996Mark(_t1775Pend); } catch (e) { _t1775Stat.err++; console.error(`[${state.zoneId}] 🏘️ [T1775] 한 덩이 저장 실패(표는 남긴다):`, e.message); return false; }
     _t728Stat.metaSaves++; _t1775Stat.rows += rows.length;
   }
   if (_t1806At != null) _t1806Done(_t1806P983 ? 't983' : 'door');
@@ -12297,12 +12422,13 @@ function init(deps) {
 
     // --- 교역 거리 행렬(BFS·지형) 계산·주입 — 시딩·복원 공통(지형 정적, 부팅 1회. 소요는 로그에) ---
     state._distCtx = { ta, ZONE };
-    try { computeAndInjectDistMatrix(); } catch (e) { console.warn(`[${ZONE_ID}] 🏘️ BFS 거리행렬 실패 — 유클리드 폴백으로 계속:`, e.message); }
+    T2019_DIST_CACHE = _t2019Dir(db);   // ★[T2030] 부팅 줄이 폴더를 고른다(빈 글자 = 종전 부름)
+    try { if (T2019_DIST_CACHE) computeAndInjectDistMatrix(undefined, { t2019: 1 }); else computeAndInjectDistMatrix(); } catch (e) { console.warn(`[${ZONE_ID}] 🏘️ BFS 거리행렬 실패 — 유클리드 폴백으로 계속:`, e.message); }
 
     // 신규 시딩분의 econ_state 최초 저장 (트랜잭션 밖 — 시딩 자체는 이미 원자적)
     for (const vil of state.villages) {
       const row = dbRows.find(r => r.id === vil.dbId);
-      if (row && !row.econ_state) db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, world.day);
+      if (row && !row.econ_state) { db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, world.day); if (T1984_DOOR_JOURNAL) _t1996Mark([vil]); }   // ★[T1996] 켬 = 행이 쓰인 순간의 곳간 값
     }
 
     // --- Stage 2: NPC 스폰 (부팅은 목표치까지 한 번에 — 클라 접속 전) ---
@@ -14902,7 +15028,7 @@ function onGameTick(now) {
     try { if (_warSnapRequest()) state.saveQueue = []; } catch (e) { console.error(`[${state.zoneId}] WAR_SNAP atomic save failed:`, e.message); }
   } else if (state.saveQueue && state.saveQueue.length) {
     const vil = state.saveQueue.shift();
-    try { state.db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day); } catch (e) { console.error(`[${state.zoneId}] 🏘️ 마을 저장 실패(재큐):`, e.message); state.saveQueue.push(vil); }
+    try { state.db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day); if (T1984_DOOR_JOURNAL) _t1996Mark([vil]); } catch (e) { console.error(`[${state.zoneId}] 🏘️ 마을 저장 실패(재큐):`, e.message); state.saveQueue.push(vil); }
     if (T728_KEEP && !state.saveQueue.length) { try { _t728SaveMeta(); } catch (e) { console.error(`[${state.zoneId}] 🏘️ [T728] 메타 행 저장 실패:`, e.message); } }   // ★[T728] 그날 마을 행이 다 적힌 순간의 world 메타
   }
   // ★★[2026-08-26 재민 확정 · 테스트 전용] **게임일 정지.**
@@ -20637,9 +20763,92 @@ function cropAtCell(cx, cy) {
   return e ? e.c : null;
 }
 function villageByDbId(dbId) { return (state.byDbId && state.byDbId.get(dbId | 0)) || null; }
+// ★★[T1996 2026-12-09 · 손잡이 `T1984_DOOR_JOURNAL` — '1' 만 켬 · 끔 = 아래를 아무도 안 탄다(문은 토큰 null · 표 안 생김 · 세계 값 · 저장 바이트 무변)]
+//   곳간 거래 일지 둘째 걸음(쓰는 쪽 · S5 T1979 후보 B · T1984 설계 한 장). 원자 모드(`_warSnapNeedsAtomic`)에서 플레이어 곳간 문(거래소 팔기 · 사기 ·
+//   게시판 납품 · 회관 넣기 · 기부 · 꺼내기)은 온 세계 원자 저장(1.3 ~ 1.6초 · 존 모두가 멈춤 · T1979) 대신 그 문이 곳간에 한 일
+//   (`granary-lots.journalEnd` — 칸 값 a→b · 로트 차례)을 일지 표에 한 줄 쓴다. 마을 행이 쓰이면 DB 가 같은 트랜잭션에서 그 마을 일지를 지운다.
+//   ★[T2001] 다시 뜰 때 얹는 문(`_t2001Replay`) · ★[T2011] 켬 기본(PM 결정: 곳간 거래마다 존 모두 1.4초 멈춤 = 버그 · 값 무변 — 원자 모드 밖에선 아무 문도 일지를 안 탄다).
+//   옛 길(지금 길 = 원자 저장)로 떨어지는 조건(T1984 설계 §5): ① 일지 표지(`bad` — 되돌린 문 · 다른 마을 장부 · 사람의 눈 · 숫자 아닌 칸)
+//   ② `base`(그 마을 행이 마지막으로 쓰인 순간의 곳간 값 — 여섯 쓰기 자리 뒤 `_t1996Mark`) + 앞 일지 차 + 이 문 차 < 0 인 칸(또는 base 없음 — 부팅 뒤 첫 행 쓰기 전)
+//   ③ 마감 중(`tickJobs` · `_t731`) ④ 곳간 · 국고 밖 칸을 바꾸는 문(위세품 · 집터 · 구제 한 끼 — 토큰을 안 받는다) ⑤ T732 끔(장부 없음 → 토큰 null).
+//   들머리(`t1996Begin`)와 쓰기(`t983Save(v, tok)`)는 같은 동기 턴 — 턴이 끝나면(마이크로태스크) 쓰지 않은 토큰은 버린다(그 사이 econ 틱 · await 0).
+const T1984_DOOR_JOURNAL = process.env.T1984_DOOR_JOURNAL !== '0';   // ★[T2011] 켬 기본(미설정 = 켬 · `=0` 되돌림 — 남은 일지는 끔으로 떠도 얹는다 · `_t732Boot`)
+const _t1996Stat = { begin: 0, journal: 0, bytes: 0, maxBytes: 0, ms: 0, maxMs: 0, drop: 0, old: { bad: 0, base: 0, noBase: 0, close: 0, tok: 0, err: 0 }, last: null };
+let _t1996Tok = null, _t1996Seq = null;
+function _t1996Nums(o) { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const x = o[k]; if (typeof x === 'number') out[k] = x; } return out; }
+const _t1996BS = new WeakMap();   // ★[T2011] 마을 → { B: 행이 쓰인 순간 곳간 값 · S: 그 뒤 일지 차 } — 마을 객체 밖에(켬 기본에서 마을 칸 지문 · 직렬화 무변)
+function _t1996Mark(vils) { for (const vil of vils) { if (!vil || !vil.econ) continue; _t1996BS.set(vil, { B: _t1996Nums(vil.econ.storage), S: {} }); } }
+function _t1996VilOf(v) { return (v && typeof v === 'object') ? (v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null) : typeof v === 'number' ? villageByDbId(v) : null; }
+function t1996Begin(v, door) {
+  if (!T1984_DOOR_JOURNAL || !state.ready || !state.db || !state.db.appendDoorJournal || !_warSnapNeedsAtomic()) return null;
+  const vil = _t1996VilOf(v); if (!vil || !vil.econ || vil.dbId == null) return null;
+  const G = _t732GranMod(); if (!G || !G.journalBegin || !G.journalBegin(vil.econ)) return null;
+  const tok = { vil, door: String(door || ''), live: true };
+  _t1996Tok = tok; _t1996Stat.begin++;
+  queueMicrotask(() => { if (!tok.live) return; tok.live = false; _t1996Stat.drop++; if (_t1996Tok === tok) { _t1996Tok = null; G.journalEnd(); } });   // 쓰지 않은 문(거절 · 던짐) — 턴 끝에 버린다
+  return tok;
+}
+// ★[T2001] 위세품 문 들머리 — 끔이면 바로 null(고르기도 안 돈다) · 켬이면 `lifeSellIronRelic` 과 같은 고리로 마을을 골라 토큰.
+function t1996RelicBegin(px, py, maxDistPx) { if (!T1984_DOOR_JOURNAL || !state.ready) return null; const { best } = _relicPick(px, py, maxDistPx); return best ? t1996Begin(best, 'relic') : null; }
+function _t1996Write(tok) {
+  const G = _t732GranMod();
+  if (!tok.live || _t1996Tok !== tok || !G) { _t1996Stat.old.tok++; return false; }
+  tok.live = false; _t1996Tok = null;
+  const J = G.journalEnd(), vil = tok.vil;
+  if (!J || (J.bad && J.bad.length)) { _t1996Stat.old.bad++; return false; }
+  if (state.tickJobs || state._t731) { _t1996Stat.old.close++; return false; }
+  const BS = _t1996BS.get(vil), B = BS && BS.B, S = BS ? BS.S : {};
+  if (!B) { _t1996Stat.old.noBase++; return false; }
+  for (const [k, ab] of Object.entries(J.s || {})) { const d = (ab[1] == null ? 0 : ab[1]) - (ab[0] == null ? 0 : ab[0]); if ((B[k] || 0) + (S[k] || 0) + d < -1e-9) { _t1996Stat.old.base++; return false; } }
+  const t0 = process.hrtime.bigint();
+  try {
+    if (_t1996Seq == null) _t1996Seq = (state.db.doorJournalMaxSeq ? state.db.doorJournalMaxSeq() : 0);
+    const js = JSON.stringify(J);
+    state.db.appendDoorJournal(state.zoneId, vil.dbId, ++_t1996Seq, state.world ? state.world.day | 0 : 0, tok.door, js);
+    for (const [k, ab] of Object.entries(J.s || {})) S[k] = (S[k] || 0) + ((ab[1] == null ? 0 : ab[1]) - (ab[0] == null ? 0 : ab[0]));
+    const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+    _t1996Stat.journal++; _t1996Stat.bytes += js.length; if (js.length > _t1996Stat.maxBytes) _t1996Stat.maxBytes = js.length; _t1996Stat.ms += ms; if (ms > _t1996Stat.maxMs) _t1996Stat.maxMs = ms;
+    _t1996Stat.last = { vid: vil.dbId, door: tok.door, seq: _t1996Seq, bytes: js.length };
+    _t983Stat.n++;
+    return true;
+  } catch (e) { _t1996Stat.old.err++; console.error(`[${state.zoneId}] 🏘️ [T1996] 일지 쓰기 실패(종전 원자 저장으로):`, e.message); return false; }
+}
+// ★★[T2001 2026-12-09 · S5 · T1996 회부 1] 다시 뜰 때 문 일지를 얹는다 — `_t732Boot` 의 장부 붙이기 고리 바로 뒤(장부 훅 꽂기 앞 · econ 이 곳간을 처음 만지는 첫 틱 머리).
+//   마을마다 seq 차례로 `journalReplay`(들머리가 비트로 같으면 적은 뒤 값 · 아니면 차만큼 — 그 사이 NPC 몫은 세계의 다른 것처럼 마지막 행으로 돌아간다) →
+//   그 마을 행을 한 번 쓴다(`updateVillageState` — 표가 있으면 행 쓰기 + 그 마을 일지 지우기가 한 트랜잭션 · T1996) → 다음 마을. 얹다가 죽으면 쓴 마을은 일지가 없고
+//   남은 마을만 다음 부팅에 얹힌다(두 번 얹힘 0). 부팅은 못 고르므로 밟다가 음수인 칸은 0 에서 자르고 한 줄 로그 · 옛 길 표지(`bad`) 줄은 건너뛰고 한 줄 로그(셈은 `_t2001Stat`).
+//   끝에 온 마을 base(`_t1996Mark`)를 세운다 — 읽은 행(또는 얹고 쓴 행) = 디스크의 마지막 행 · 부팅 뒤 첫 문이 옛 길(noBase)을 타지 않는다.
+const _t2001Stat = { runs: 0, lines: 0, vils: 0, vids: [], skip: 0, neg: 0, negKeys: [], orphan: 0, ms: 0, err: 0 };
+function _t2001Replay(G) {
+  const t0 = process.hrtime.bigint(); _t2001Stat.runs++;
+  try {
+    const db = state.db, rows = (db && db.doorJournalOn && db.doorJournalOn() && db.getDoorJournal) ? db.getDoorJournal(state.zoneId) : [];
+    const by = new Map(); for (const r of rows) { if (!by.has(r.vid)) by.set(r.vid, []); by.get(r.vid).push(r); }
+    for (const [vid, list] of by) {
+      const vil = villageByDbId(vid);
+      if (!vil || !vil.econ) { _t2001Stat.orphan += list.length; console.warn(`[${state.zoneId}] 🧺 [T2001] 일지 ${list.length}줄의 마을 #${vid} 이 없다 — 지운다`); db.clearDoorJournal(state.zoneId, vid); continue; }
+      list.sort((a, b) => a.seq - b.seq);
+      for (const r of list) {
+        let J = null; try { J = JSON.parse(r.data); } catch (e) { J = null; }
+        const R = J ? G.journalReplay(vil.econ, J) : { ok: false, why: 'parse', neg: [] };
+        if (!R.ok) { _t2001Stat.skip++; console.warn(`[${state.zoneId}] 🧺 [T2001] 일지 줄 건너뜀 — ${vil.name} seq ${r.seq} ${r.door || ''} (${R.why})`); continue; }
+        _t2001Stat.lines++;
+        for (const k of (R.neg || [])) { _t2001Stat.neg++; if (_t2001Stat.negKeys.length < 50) _t2001Stat.negKeys.push(vil.name + ':' + k); console.warn(`[${state.zoneId}] 🧺 [T2001] 얹은 곳간 음수 → 0 — ${vil.name} ${k} ${(+vil.econ.storage[k]).toFixed(3)} (seq ${r.seq} ${r.door || ''})`); vil.econ.storage[k] = 0; }
+      }
+      db.updateVillageState(vil.dbId, serializeEcon(vil.econ), vil.econ.npcs.length, state.world.day);   // 행 쓰기 + 이 마을 일지 지움(한 트랜잭션)
+      _t2001Stat.vils++; if (_t2001Stat.vids.length < 50) _t2001Stat.vids.push(vil.dbId);
+    }
+    if (rows.length) console.log(`[${state.zoneId}] 🧺 [T2001] 문 일지 얹음 — ${rows.length}줄 · 마을 ${_t2001Stat.vils} · 건너뜀 ${_t2001Stat.skip} · 음수 자름 ${_t2001Stat.neg}`);
+  } catch (e) {   // 부르는 쪽(`_t732Boot` 두 자리)은 던짐을 삼키고 장부 없이 계속한다 — 그러면 다음 원자 저장이 남은 일지를 지워 문 몫이 조용히 사라진다. 그래서 여기서 멈춘다(다시 띄우면 남은 마을만 얹힌다).
+    _t2001Stat.err++; console.error(`[${state.zoneId}] 🧺 [T2001] 일지 얹기 실패 — 존을 멈춘다(남은 일지는 다음 부팅에 얹힌다):`, e && e.stack || e); process.exit(70);
+  }
+  finally { _t2001Stat.ms += Number(process.hrtime.bigint() - t0) / 1e6; }
+  if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // 부팅 base = 읽은 행 · 얹고 쓴 행(★[T2011] 끔으로 얹었으면 base 를 안 세운다 — 끔 = 문이 일지를 안 탄다)
+}
 // ★[T983] 거래 순간 곳간 행 저장 — 부르는 자리(zone.js): 곳간 넣기 · 기부 · 거래소 · 납품 · 촌장 꺼내기 · 철기 위세품 팔기. 인자 = 마을 객체 · dbId · 마을 이름 중 하나.
-function t983Save(v) {
+function t983Save(v, tok) {
   if (!T983_GRANARY_SAVE) return false;
+  if (tok && _t1996Write(tok)) return true;   // ★[T1996] 켬 · 원자 모드 · 옛 길 조건 0 = 일지 한 줄(온 세계 저장 대신) · 아니면 아래 종전 길
   if (T1773_MARKET_LEAVE) {   // ★[T1789] 켬 = 마을 한 행도 한 덩이 문으로(하루 안 정산 뒤 마을 행만 나가 "곳간은 정산 뒤 · 캐러밴은 정산 전" 반쪽이 서지 않게 · 끔 = 아래 종전 길)
     const vil = (v && typeof v === 'object') ? (v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null) : typeof v === 'number' ? villageByDbId(v) : (state.villages || []).find((x) => x.name === v) || null;
     if (!vil || !vil.econ || vil.dbId == null) { _t983Stat.miss++; return false; }
@@ -20662,7 +20871,7 @@ function _vilRowSave(v, S, mark) {
     if (_warSnapNeedsAtomic()) {
       const saved = _warSnapRequest(); if (!saved) { S.skipClose++; if (mark) mark.add(vil); return false; }
       js = { length: saved.rowBytes.get(vil.dbId) || 0 };
-    } else { js = serializeEcon(vil.econ); state.db.updateVillageState(vil.dbId, js, vil.econ.npcs.length, state.world.day); }
+    } else { js = serializeEcon(vil.econ); state.db.updateVillageState(vil.dbId, js, vil.econ.npcs.length, state.world.day); if (T1984_DOOR_JOURNAL) _t1996Mark([vil]); }
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
     S.n++; S.ms += ms; if (ms > S.maxMs) S.maxMs = ms;
     S.bytes += js.length; if (js.length > S.maxBytes) S.maxBytes = js.length;
@@ -26349,6 +26558,7 @@ function _warSnapAtomicSave() {
     for (const v of state.villages) if (v.econ && Number.isFinite(v.dbId)) rows.push({ id: v.dbId, econ: serializeEcon(v.econ, checkpoint), pop: v.econ.npcs.length, day: state.world.day });
     const meta = _t728Meta(checkpoint);
     state.db.saveVillagesAndMeta(rows, state.zoneId, meta, state.world.day | 0);
+    if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // ★[T1996] 켬 = 온 세계 행이 쓰인 순간의 곳간 값
     _warSnapStored = T1903_SNAP_CHEAP ? _t1903LastSnap : Object.prototype.hasOwnProperty.call(JSON.parse(meta), 't1517WarSnap');   // ★[T1903] 켬 = 방금 꾸린 칸 표지(같은 뜻 · 메타 글을 다시 파싱하지 않는다)
     return { rowBytes: new Map(rows.map((r) => [r.id, r.econ.length])) };
   } finally {
@@ -26520,6 +26730,7 @@ function _t732Boot() {
     if (sv) { saved++; _t732Saved.delete(v); }
     if (G.attach(v, sv, null)) n++;
   }
+  if (T1984_DOOR_JOURNAL || (state.db && state.db.doorJournalOn && state.db.doorJournalOn())) _t2001Replay(G);   // ★[T2011] 손잡이와 상관없이 일지 표가 있으면 얹는다(켬으로 돌다 죽은 세계를 `=0` 으로 띄워도 문 몫을 안 잃음 · 표 없음 = 이 줄이 첫 비교에서 빠진다)   // ★[T2001] 켬 = 마지막 행 위에 그 뒤 문 일지를 얹고(마을마다 행 쓰기 = 일지 지움 한 트랜잭션) · 부팅 base 를 세운다(끔 = 이 줄이 첫 비교에서 빠진다)
   if (state.econV2 && typeof state.econV2.setLotHook === 'function') state.econV2.setLotHook(G.hooks);
   try { require('../sim/war-core').setLotHook(G.hooks); } catch (e) {}
   try { const E1 = _lifeEcon(); if (E1 && typeof E1.setLotHook === 'function') E1.setLotHook(G.hooks); } catch (e) {}   // ★[T748] econ 고르게 대기 칸(T227 — `_t368Pend` · `_t100Pend`)
@@ -26637,6 +26848,7 @@ function t728Shutdown(capMs, done) {
         const rows = [];
         for (const vil of state.villages) { if (!vil.econ || !Number.isFinite(vil.dbId)) continue; rows.push({ id: vil.dbId, econ: serializeEcon(vil.econ), pop: vil.econ.npcs.length, day: state.world.day }); }
         state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), state.world.day | 0);
+        if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // ★[T1996]
         state.saveQueue = []; n = rows.length;
         if (T1331_BEAST_BODY) _t1331Save();   // ★[T1331] 켬만 — 짐승 몸 표도 같은 경계에서(끔 = 무동작)
         if (T1544_BANDIT_SAVE) { try { const B = require('./bandits'); if (B.t1544Save) B.t1544Save(); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T1544] 종료 도적 저장 실패:`, e.message); } }   // ★[T1544] 도적 몸도 같은 경계에서(끔 = 무동작)
@@ -26740,7 +26952,9 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   _actDay, _actTake,   // ★[T334] 예산 장부 몸통(어부 전용 — T341 이 나무에서 걷어냈다) — 하네스가 규칙을 옮겨 적지 않게 내준다
   _t341TripsPerDay, _t341TreesPerLoad, _t398Cells,   // ★[T341] 하루 왕복 수·짐당 그루 — **걸음이 정한다**(하네스가 유도를 다시 계산해 대조한다) · ★[T398] 나무꾼 후보 셀(고리 · 자·하네스가 이 함수를 부른다)
  
-  t983Save, t983On: () => T983_GRANARY_SAVE,   // ★[T983] 거래 순간 곳간 행 저장
+  t983Save, t983On: () => T983_GRANARY_SAVE,
+  t1996Begin, t1996RelicBegin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, baseRaw: (vid, x) => { const v = villageByDbId(vid); if (!v) return null; const o = _t1996BS.get(v) || null; if (x === null) _t1996BS.delete(v); else if (x) _t1996BS.set(v, x); return o; },   // ★[T2011] 하네스 — 그 마을 base 를 빼고(null) · 돌려놓는다(앞 값)
+    base: (vid) => { const v = villageByDbId(vid); return v ? { B: (_t1996BS.get(v) || {}).B || null, S: (_t1996BS.get(v) || {}).S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
@@ -27037,6 +27251,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
       gen: (reason, opts) => _distMatrixGen(reason, opts),   // ★[T957] 하네스가 한 양보씩 민다(`test-distmatrix` ⑥)
       setup: (ta, ZONE, world, econ) => { state._distCtx = { ta, ZONE }; state.world = world; state.econ = econ; },
       get DIST_STEP() { return DIST_STEP; },
+      get T2019_DIST_CACHE() { return T2019_DIST_CACHE; }, t2019Dir: (db) => _t2019Dir(db), t2019S: _t2019S, get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
       blkReset: () => { if (state._distBlk) state._distBlk.fill(0); },   // ★[T977] 무효화 훅의 그 한 줄(`invalidateTradeDistances` · 코스 격자 메모만)
       basisReset: () => { state._distBasis = null; },   // ★[T977] 하네스 — 바탕 없이 센 셈(기준)
       get basis() { return state._distBasis; },
