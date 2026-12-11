@@ -23299,6 +23299,98 @@
    ],
    "srv": true
   },
+  "test-t2055-roof-near.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 7,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2071-fire-on-floor.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "srv": true
+  },
   "test-t2058-tile-memo.js": {
    "cls0": "나",
    "why0": "child_process",
