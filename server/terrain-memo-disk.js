@@ -86,6 +86,7 @@ function load(o) {
     for (let i = 0; i < b.length; i++) memo[i] |= b[i];   // 새 메모(빈 판) 위에 — 같은 열쇠 = 같은 답이라 겹친 칸도 같다
     _S.hit++; _S.loaded = J.n | 0; _S.bytes = raw.length; _S.readMs = Date.now() - t0;
     try { const now = new Date(); fs.utimesSync(f, now, now); } catch (e) {}
+    if (o.bump) o.bump(o.dir, f);   // ★[T2069] 읽은 파일 = 가장 새것(적은 · 읽은 차례 · `cache-order.json`)
     _ctx.base = _computed(memo);
     _tag(`T2058 tile hit ${K.key.slice(0, 12)} · 칸 ${_S.loaded} · ${(raw.length / 1048576).toFixed(2)}MB · 열쇠 ${K.ms}ms(파일 ${K.files.length} · env ${K.env.length}) · 읽기 ${_S.readMs}ms`);
   } catch (e) {

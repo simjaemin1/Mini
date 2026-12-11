@@ -2476,7 +2476,7 @@ const _computeRockCell = (tx, ty) => (typeof _terrain.isRockCellLocal === 'funct
 const T2058_TILE_MEMO = process.env.T2058_TILE_MEMO === '1';
 let _t2058 = null;
 if (T2058_TILE_MEMO && _TERR_CACHE) {
-  try { const P = SimVillages.__labProbe._distProbe; _t2058 = require('./terrain-memo-disk').load({ dir: P.t2019Dir(db), zoneId: ZONE_ID, ZONE, cache: _TERR_CACHE, terrain: _terrain, fnText: [_computeWaterCell, _computeRockCell, _t333Prebake].map(String).join('\n'), log: P.t2040Log, prune: P.t2040Prune }); } catch (e) { _t2058 = null; }
+  try { const P = SimVillages.__labProbe._distProbe; _t2058 = require('./terrain-memo-disk').load({ dir: P.t2019Dir(db), zoneId: ZONE_ID, ZONE, cache: _TERR_CACHE, terrain: _terrain, fnText: [_computeWaterCell, _computeRockCell, _t333Prebake].map(String).join('\n'), log: P.t2040Log, prune: P.t2040Prune, bump: P.t2040Bump }); } catch (e) { _t2058 = null; }
 }
 function isWaterTileLocal(localX, localY) {
   _walk.waterQ++;   // ★[T324] 관측 전용 — 문자열 키 해시가 몇 번 도는지(추신 3 후보 2)

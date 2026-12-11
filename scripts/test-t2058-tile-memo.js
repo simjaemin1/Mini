@@ -58,7 +58,7 @@ if (process.argv.includes('--worker')) {
   let ctx = null;
   if (dir) {
     const P = R('server/villages').__labProbe._distProbe;
-    ctx = D.load({ dir, zoneId: Z, ZONE, cache, terrain: T, fnText: process.env.T2058T_FN || 'fn-A', log: P.t2040Log, prune: P.t2040Prune });
+    ctx = D.load({ dir, zoneId: Z, ZONE, cache, terrain: T, fnText: process.env.T2058T_FN || 'fn-A', log: P.t2040Log, prune: P.t2040Prune, bump: P.t2040Bump });
   }
   // 물음 — 강 한 점(폭 424 인 첫 점 · 사본은 2424) 둘레 ±24 타일 상자 + 무작위(고정 씨) 20,000 타일 · 더 묻기(⑧)면 둘째 무작위 20,000
   const t = T.ZONE_TERRAIN[Z];

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4
+// @bait 6
 // @date-ok 기록 파일 줄 상한 픽스처(옛 줄의 날짜는 그냥 글자)
 'use strict';
 // === scripts/test-t2040-seed-cache.js — T2040 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE=1` · 끔 기본) ===
@@ -18,13 +18,18 @@
 //   ⑩ 못 쓰는 폴더(파일 경로) — 조용히(쓰기 못 함 꼬리표만) · 지문 · 줄 같음
 //   ⑪ 둘 나란히(셋) 한 폴더 — 깨짐 0 · 파일 1 · 임시 파일 0 · 지문 셋 다 같음
 //   ⑫ 글자 — 손잡이는 `=== '1'` 만 켬(끔 기본)
-//   ⑬ 판마다 다른 경로 값 손잡이(러너 `T577_OUT` · `T577_DIR`)는 열쇠 밖 — 둘째 판이 읽음 · 값 손잡이를 더하면 빗나감
+//   ⑬ [T2069] 뺀 이름(러너 `T577_OUT` · `T577_DIR`)은 열쇠 밖 — 둘째 판이 읽음 · 실린 파일이 읽는 손잡이(`T697_DAY_GC=1`)를 더하면 빗나감 · 아무 파일도 이름을 안 가진 env((T99·99_FAKE — 글자에 없는 이름))는 열쇠 밖(읽음)
+//   ⑮ [T2069] 머리말 밖 env(`XLAYOUT_SHIFT` — 사본의 배치 코드가 읽어 답을 바꿈) — 빗나감 · 지문 = 그 env 의 끔 지문 ≠ 없을 때 지문
+//   ⑰ [T2069 덧 · T2058 회부 2] 최근 4 = 적은 · 읽은 차례(`cache-order.json`) — 방금 적은 파일의 고친 때를 2026-01-01 로 돌려도(가상 시계 판) 다음 판에 남고, 가장 먼저 적은 것이 나감
+//   ⑯ [T2069] 실린 파일에 env 를 통째로 훑는 자리(표 밖)가 있으면 — 시딩 표를 안 씀(파일 0 · 기록 줄) · 지문 = 끔 지문
 //   ⑭ [T2058 덧 · 회부 3] 마을 행 0 + 지은 다리가 있는 세계(존이 넘기는 세계 층 `t2040World`) — 다리 없는 세계가 적은 표를 안 씀(빗나감) · 지문 = 그 세계의 끔 지문 · 같은 다리 세계 둘째 판은 읽음
-//   미끼 넷(제품 한 곳씩 · 바꾼 자리 1곳):
+//   미끼 여섯(제품 한 곳씩 · 바꾼 자리 1곳):
 //     files  열쇠에서 실린 모듈 파일 내용을 뺌   → ④ 빨강(바뀐 지형 파일인데 옛 표를 읽음)
 //     cert   읽을 때 증명을 안 봄               → ⑤ 빨강(술어가 다른데 옛 표를 읽음)
 //     fert   읽은 판이 비옥도 마당을 안 되돌림  → ③ 빨강(시딩 뒤 상태가 다름)
 //     world  열쇠에서 세계 층(다리 · 환호)을 뺌  → ⑭ 빨강(다리 세계가 다리 없는 표를 읽음)
+//     envpre env 칸을 옛 머리말 셋으로 되돌림     → ⑮ 빨강(머리말 밖 env 가 답을 바꾸는데 옛 표를 읽음)
+//     order  최근 4 를 고친 때로만 고름           → ⑰ 빨강(가상 시계 판이 방금 적은 파일이 먼저 나감)
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -32,17 +37,20 @@ const crypto = require('crypto');
 const { spawnSync, spawn } = require('child_process');
 const ROOT0 = path.resolve(__dirname, '..');
 const BAITS = {
-  files: { from: "  for (const f of Object.keys(require.cache).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`)).sort()) { try { C.update(`\\n${path.relative(root, f)}:`); C.update(fs.readFileSync(f)); } catch (e) {} }\n  _t2040S.keyMs", to: "  _t2040S.keyMs" },
+  files: { from: "  for (const f of files) { try { C.update(`\\n${path.relative(root, f)}:`); C.update(fs.readFileSync(f)); } catch (e) {} }", to: "" },
   cert: { from: "if (g && _t2040Check(ta, g.sam)) { _t40.got = g;", to: "if (g) { _t40.got = g;" },
   fert: { from: "if (_t40.got.fert && ta.prepareFert) ta.prepareFert(", to: "if (false) ta.prepareFert(" },
+  envpre: { from: "  const envK = Object.keys(process" + ".env).filter((k) => !Object.prototype.hasOwnProperty.call(_T2040_ENV_OUT, k) && (tok.has(k) || pre.some((p) => (p instanceof RegExp ? p.test(k) : k.startsWith(p))))).sort();", to: "  const envK = Object.keys(process" + ".env).filter((k) => /^(T\\d+_|VILLAGE_|TERRAIN_)/.test(k)).sort();" },   // ★글자를 이어 붙임 — 이 하네스도 실린 파일이라 통째 훑기 꼴이 글자로 있으면 ⑯ 규칙에 걸린다
+  order: { from: "    L.sort((a, b) => b[1] - a[1] || b[2] - a[2] || (a[0] < b[0] ? -1 : 1));", to: "    L.sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : 1));" },
   world: { from: "C.update('|W' + (ta && typeof ta.t2040World === 'function' ? JSON.stringify(ta.t2040World()) : '없음'));", to: "C.update('|W없음');" },
 };
 const K = 5;   // 세계 하나 = 후보 다섯 곳
 
 if (process.argv.includes('--worker')) {
-  const ROOT = process.env.T2040T_ROOT || ROOT0;
+  const A = JSON.parse(process.argv[process.argv.indexOf('--worker') + 1] || '{}');   // ★[T2069] 판 고르기는 argv 로(env 는 이제 실린 파일이 이름을 가진 것이면 열쇠에 든다 — 하네스 파일도 실린다)
+  const ROOT = A.root || ROOT0;
   const VF = path.join(ROOT, 'server', 'villages.js');
-  const bait = process.env.T2040T_BAIT;
+  const bait = A.bait;
   if (bait) {
     const B = BAITS[bait], Module = require('module'), original = Module._extensions['.js'];
     Module._extensions['.js'] = function (m, file) {
@@ -59,7 +67,7 @@ if (process.argv.includes('--worker')) {
   const T = R('server/terrain'); if (T.setZonesMeta) T.setZonesMeta(ZONES);
   const Z = 'hanbando', ZONE = ZONES[Z];
   const all = T.siteCandidates(Z) || [];
-  const off = +(process.env.T2040T_W || 0) * K;
+  const off = +(A.w || 0) * K;
   T.siteCandidates = () => all.slice(off, off + K);   // 세계 = 후보 조각
   const db = R('server/zone-local-db');
   const V = R('server/villages'), P = V.__labProbe, D = P._distProbe;
@@ -71,9 +79,9 @@ if (process.argv.includes('--worker')) {
   const _mb = new Map();
   const blk0 = (x, y) => { const k = Math.floor(x / SZ) * 65536 + Math.floor(y / SZ); let v = _mb.get(k); if (v === undefined) { v = isRock(x, y) || isWater(x, y); _mb.set(k, v); } return v; };
   const c0 = T.siteCandidates(Z)[0], cx0 = Math.round(c0.x / SZ), cy0 = Math.round(c0.y / SZ);
-  const blk = process.env.T2040T_TERR === '1' ? (x, y) => (Math.abs(Math.floor(x / SZ) - cx0) <= 40 && Math.abs(Math.floor(y / SZ) - cy0) <= 40 && ((Math.floor(x / SZ) + Math.floor(y / SZ)) % 3 === 0)) || blk0(x, y) : blk0;
+  const blk = A.terr ? (x, y) => (Math.abs(Math.floor(x / SZ) - cx0) <= 40 && Math.abs(Math.floor(y / SZ) - cy0) <= 40 && ((Math.floor(x / SZ) + Math.floor(y / SZ)) % 3 === 0)) || blk0(x, y) : blk0;
   //   ★[⑭] 지은 다리 세계 — 후보 조각에서 먼 물 칸 둘(시딩이 안 묻는 자리 · 증명 표본이 못 잡는 곳 = 열쇠만으로 갈려야 한다)
-  const _br = process.env.T2040T_BRIDGE === '1' ? [7, 7, 8, 7] : null, _brS = new Set(_br ? ['7,7', '8,7'] : []);
+  const _br = A.bridge ? [7, 7, 8, 7] : null, _brS = new Set(_br ? ['7,7', '8,7'] : []);
   const deps = { isTerrainBlockedLocal: blk, isWaterTileLocal: isWater };
   if (_br) Object.assign(deps, { isBridgeLocal: (x, y) => _brS.has(Math.floor(x / SZ) + ',' + Math.floor(y / SZ)), t2040World: () => ({ br: _br.slice(), dt: [] }) });
   const ta = P.makeTerrainAdapter(T, ZONE, deps);
@@ -100,25 +108,21 @@ function envOf(o) {
   env.DB_PATH = path.join(BASE, 'db', `w${++wn}-${process.pid}.db`); env.ZONE_ID = 'hanbando';
   env.T2019_DIST_CACHE = o.dir || '0';
   if (o.on) env.T2040_SEED_CACHE = '1';
-  if (o.w) env.T2040T_W = String(o.w);
-  if (o.terr) env.T2040T_TERR = '1';
-  if (o.root) env.T2040T_ROOT = o.root;
-  if (o.bait) env.T2040T_BAIT = o.bait;
-  if (o.bridge) env.T2040T_BRIDGE = '1';
   if (o.extra) Object.assign(env, o.extra);
   return env;
 }
+function argOf(o) { return JSON.stringify({ w: o.w || 0, terr: !!o.terr, root: o.root || null, bait: o.bait || null, bridge: !!o.bridge }); }
 function parse(stdout) { const m = /T2040JSON (.*)/.exec(stdout || ''); return m ? JSON.parse(m[1]) : null; }
 fs.mkdirSync(path.join(BASE, 'db'), { recursive: true });
 function run(o) {
-  const r = spawnSync(process.execPath, [path.join(o.root || ROOT0, 'scripts', path.basename(__filename)), '--worker'], { env: envOf(o), encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 26 });
+  const r = spawnSync(process.execPath, [path.join(o.root || ROOT0, 'scripts', path.basename(__filename)), '--worker', argOf(o)], { env: envOf(o), encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 26 });
   const out = parse(r.stdout);
   if (!out) console.log('  (일꾼 출력 없음) ' + (r.stderr || '').slice(-600));
   return out;
 }
 function runPar(list) {
   return Promise.all(list.map((o) => new Promise((res) => {
-    const ch = spawn(process.execPath, [__filename, '--worker'], { env: envOf(o) });
+    const ch = spawn(process.execPath, [__filename, '--worker', argOf(o)], { env: envOf(o) });
     let so = ''; ch.stdout.on('data', (d) => { so += d; }); ch.on('close', () => res(parse(so)));
   })));
 }
@@ -128,14 +132,15 @@ let pass = 0, fail = 0;
 function check(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + '  ' + (e && e.message || e).toString().slice(0, 300)); } }
 
 // 지형 한 바이트를 바꾼 트리(server · sim(out 빼고) · public 다섯 파일 · node_modules 잇기) — 그 트리에서 하네스 자신도 돈다
-function copyTree() {
-  const T = path.join(BASE, 'tree');
+function copyTree(name, mut) {
+  const T = path.join(BASE, name || 'tree');
   fs.rmSync(T, { recursive: true, force: true }); fs.mkdirSync(path.join(T, 'public'), { recursive: true }); fs.mkdirSync(path.join(T, 'scripts'), { recursive: true });
   fs.cpSync(path.join(ROOT0, 'server'), path.join(T, 'server'), { recursive: true });
   fs.cpSync(path.join(ROOT0, 'sim'), path.join(T, 'sim'), { recursive: true, filter: (s) => !s.startsWith(path.join(ROOT0, 'sim', 'out')) });
   for (const f of ['coast-shape.js', 'dir-word.js', 'move-model.js', 'soil-base.js', 'terrain-sig.js']) fs.copyFileSync(path.join(ROOT0, 'public', f), path.join(T, 'public', f));
   for (const f of [path.basename(__filename), 'lib-tmp.js']) fs.copyFileSync(path.join(ROOT0, 'scripts', f), path.join(T, 'scripts', f));
   try { fs.symlinkSync(fs.realpathSync(path.join(ROOT0, 'node_modules')), path.join(T, 'node_modules')); } catch (e) {}
+  if (mut) { mut(T); return T; }
   const J = path.join(T, 'server', 'hanbando-terrain.json');
   const s = fs.readFileSync(J, 'utf8'), a = '"width":424}', i = s.indexOf(a);
   assert(i > 0, 'terrain byte site');
@@ -153,6 +158,13 @@ function copyTree() {
   const FT = run({ root: TR }), AT = run({ dir: Dm, on: 1, root: TR });
   const sT = seeds(Dm);
   const FP = run({ terr: 1 }), AP = run({ dir: Dm, on: 1, terr: 1 });
+  // ⑮ 머리말 밖 env 가 답을 바꾸는 사본 · ⑯ env 통째 훑기 사본
+  const TE = copyTree('tree-env', (T) => { const f = path.join(T, 'server', 'village-layout.js'), src = fs.readFileSync(f, 'utf8'), a = '  function generate(terrain, ccx, ccy, pop, opts) {\n'; assert.strictEqual(src.split(a).length, 2, 'layout site'); fs.writeFileSync(f, src.replace(a, a + "    if (process.env.XLAYOUT_SHIFT === '1') pop = pop + 7;\n")); });
+  const XSH = { XLAYOUT_SHIFT: '1' };
+  const De2 = path.join(BASE, 'envx'); const FE0 = run({ root: TE }), FE1 = run({ root: TE, extra: XSH });
+  const AE0 = run({ dir: De2, on: 1, root: TE }), AE1 = run({ dir: De2, on: 1, root: TE, extra: XSH });
+  const TS = copyTree('tree-scan', (T) => { const f = path.join(T, 'server', 'fertility.js'); fs.appendFileSync(f, '\nvoid Object.keys(process' + '.env).length;\n'); });
+  const Ds = path.join(BASE, 'scan'); fs.mkdirSync(Ds, { recursive: true }); const FS0 = run({ root: TS }), AS0 = run({ dir: Ds, on: 1, root: TS });
   const sP = seeds(Dm);
   // 깨진 파일
   const Dc = path.join(BASE, 'corrupt'); run({ dir: Dc, on: 1 }); for (const f of seeds(Dc)) fs.writeFileSync(path.join(Dc, f), 'garbage');
@@ -165,6 +177,11 @@ function copyTree() {
   for (let w = 2; w <= 7; w++) { KW.push(run({ dir: Dk, on: 1, w })); await new Promise((r) => setTimeout(r, 30)); }
   const sK = seeds(Dk); const K7 = run({ dir: Dk, on: 1, w: 7 }); await new Promise((r) => setTimeout(r, 30)); const K3 = run({ dir: Dk, on: 1, w: 3 });
   const sK2 = seeds(Dk).map((f) => [f, fs.statSync(path.join(Dk, f)).mtimeMs]).sort((a, b) => b[1] - a[1]);
+  // ⑰ 적은 차례(가상 시계 판의 고친 때 2026-01-01)
+  const ordRun = (bait) => { const d = path.join(BASE, 'ord' + (bait ? '-' + bait : '')); fs.rmSync(d, { recursive: true, force: true }); const R = [];
+    for (const w of [2, 3, 4, 5]) { R.push(run({ dir: d, on: 1, w, bait })); if (w === 5) { const f = R[R.length - 1].S.file, t = new Date('2026-01-01T00:00:00Z'); fs.utimesSync(f, t, t); } }
+    R.push(run({ dir: d, on: 1, w: 6, bait })); return { R, left: seeds(d) }; };
+  const ORD = ordRun(null);
   // 줄 상한
   const Dl = path.join(BASE, 'log'); fs.mkdirSync(Dl, { recursive: true });
   fs.writeFileSync(path.join(Dl, 'dist-cache.log'), Array.from({ length: 900 }, (_, i) => `2026-01-01T00:00:00.000Z hanbando pid 0 [옛 줄 ${i} ${'x'.repeat(60)}]`).join('\n') + '\n');
@@ -179,11 +196,12 @@ function copyTree() {
   const De = path.join(BASE, 'envk');
   const E1 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'a', 'x.json'), T577_DIR: path.join(BASE, 'a') } });
   const E2 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T577_DIR: path.join(BASE, 'b') } });
-  const E3 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T9999_FAKE: '1' } });
+  const E3 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), ['T99' + '99_FAKE']: '1' } });   // 이름을 이어 붙임 — 이 하네스 글자에 그 낱말이 있으면 열쇠에 든다
+  const E4 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T697_DAY_GC: '1' } });
   // 마을 행 0 + 지은 다리 세계(⑭)
   const Dw = path.join(BASE, 'world'); const FW = run({ bridge: 1 });
   const W1 = run({ dir: Dw, on: 1 }), W2 = run({ dir: Dw, on: 1, bridge: 1 }), W3 = run({ dir: Dw, on: 1, bridge: 1 });
-  for (const [k, r] of Object.entries({ FW, W1, W2, W3, E1, E2, E3, F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
+  for (const [k, r] of Object.entries({ FE0, FE1, AE0, AE1, FS0, AS0, E4, FW, W1, W2, W3, E1, E2, E3, F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
   console.log(`  끔 시딩 ${F0.ms}ms · 켬 첫 판 ${A1.ms}ms(열쇠 ${A1.S.keyMs}ms · 쓰기 ${A1.S.writeMs}ms · 표본 ${A1.S.sam}칸) · 켬 둘째 판 ${A2.ms}ms(읽기 ${A2.S.readMs}ms · 증명 ${A2.S.q}칸 ${A2.S.checkMs}ms) · 마을 ${F0.n}`);
   check('① 끔 — 표 셈 0 · 시딩 파일 0(폴더가 있어도)', () => {
     assert.strictEqual(F0.on, false); for (const r of [F0, F0d]) assert.strictEqual(r.S.hit + r.S.miss + r.S.wrote + r.S.bad, 0); assert.strictEqual(seeds(Dm).filter((f) => false).length, 0);
@@ -228,8 +246,23 @@ function copyTree() {
     assert(PAR.every((r) => r && r.S.bad === 0 && r.fp === F0.fp), JSON.stringify(PAR.map((r) => r && [r.S.hit, r.S.bad, r.fp === F0.fp])));
     assert.strictEqual(sQ.length, 1, 'files ' + sQ); assert.strictEqual(tQ.length, 0, 'tmp ' + tQ);
   });
-  check('⑬ 경로 값 손잡이(T577_OUT · T577_DIR — 판마다 다름)는 열쇠 밖: 둘째 판 읽음 · 값 손잡이(T9999_FAKE=1)를 더하면 빗나감', () => {
-    assert.strictEqual(E1.S.wrote, 1); assert.strictEqual(E2.S.hit, 1, 'path knob changed key'); assert.strictEqual(E2.fp, F0.fp); assert.strictEqual(E3.S.hit, 0, 'value knob ignored'); assert.strictEqual(E3.fp, F0.fp);
+  check('⑬ 뺀 이름(T577_OUT · T577_DIR)은 열쇠 밖: 둘째 판 읽음 · 이름 없는 env(글자에 없는 가짜 이름)도 읽음 · 실린 파일이 읽는 손잡이(T697_DAY_GC=1)는 빗나감', () => {
+    assert.strictEqual(E1.S.wrote, 1); assert.strictEqual(E2.S.hit, 1, 'path knob changed key'); assert.strictEqual(E2.fp, F0.fp);
+    assert.strictEqual(E3.S.hit, 1, '아무도 안 읽는 env 가 열쇠에 듦'); assert.strictEqual(E3.fp, F0.fp);
+    assert.strictEqual(E4.S.hit, 0, '읽히는 손잡이가 열쇠 밖'); assert.strictEqual(E4.fp, F0.fp); assert(E4.S.env > E3.S.env, 'env ' + E3.S.env + ' → ' + E4.S.env);
+  });
+  check('⑮ 머리말 밖 env(XLAYOUT_SHIFT — 사본 배치가 읽음) — 빗나감 · 지문 = 그 env 끔 지문 ≠ 없을 때', () => {
+    assert.notStrictEqual(FE1.fp, FE0.fp, '그 env 가 답을 바꿔야 이 줄이 뜻이 있다'); assert.strictEqual(AE0.S.wrote, 1); assert.strictEqual(AE0.fp, FE0.fp);
+    assert.strictEqual(AE1.S.hit, 0, '머리말 밖 env 가 열쇠 밖'); assert.strictEqual(AE1.fp, FE1.fp);
+  });
+  check('⑰ 최근 4 = 적은 · 읽은 차례 — 고친 때가 2026-01-01 인 방금 적은 w5 는 남고 가장 먼저 적은 w2 가 나감', () => {
+    const nm = (r) => path.basename(r.S.file);
+    assert(ORD.R.every((r) => r && r.S.wrote === 1)); assert.strictEqual(ORD.left.length, 4, 'files ' + ORD.left);
+    assert(ORD.left.includes(nm(ORD.R[3])), 'w5 가 나감(고친 때 순)'); assert(!ORD.left.includes(nm(ORD.R[0])), 'w2 가 남음');
+  });
+  check('⑯ 표 밖 env 통째 훑기가 실리면 시딩 표 안 씀 — 파일 0 · 지문 = 끔 지문 · 기록 줄', () => {
+    assert.strictEqual(AS0.S.hit + AS0.S.miss + AS0.S.wrote, 0, JSON.stringify(AS0.S)); assert(/통째로 훑는/.test(AS0.S.why), AS0.S.why); assert.strictEqual(seeds(Ds).length, 0); assert.strictEqual(AS0.fp, FS0.fp);
+    assert(/시딩 표 안 씀/.test(fs.readFileSync(path.join(Ds, 'dist-cache.log'), 'utf8')));
   });
   check('⑭ 마을 행 0 + 지은 다리 세계 — 다리 없는 세계가 적은 표를 안 씀(빗나감 · 지음) · 지문 = 다리 세계 끔 지문 · 둘째 다리 판은 읽음', () => {
     assert.strictEqual(W1.S.wrote, 1); assert.strictEqual(W2.S.hit, 0, '다리 세계가 다리 없는 표를 읽음'); assert.strictEqual(W2.S.miss, 1); assert.strictEqual(W2.S.wrote, 1);
@@ -252,6 +285,13 @@ function copyTree() {
   check('미끼 fert — 바꾼 자리 1곳(읽은 판이 비옥도 마당을 안 되돌림): ③ 빨강', () => {
     const d = baitDir('fert'); run({ dir: d, on: 1, bait: 'fert' }); const o = run({ dir: d, on: 1, bait: 'fert' });
     assert(o.S.hit === 1 && o.fp !== F0.fp, '③ 이 빨강이 아님');
+  });
+  check('미끼 envpre — 바꾼 자리 1곳(env 칸을 옛 머리말 셋으로): ⑮ 빨강(머리말 밖 env 가 답을 바꾸는데 옛 표를 읽음)', () => {
+    const d = baitDir('envpre'); run({ dir: d, on: 1, bait: 'envpre', root: TE }); const o = run({ dir: d, on: 1, bait: 'envpre', root: TE, extra: XSH });
+    assert(o.S.hit === 1 && o.fp !== FE1.fp, '⑮ 가 빨강이 아님');
+  });
+  check('미끼 order — 바꾼 자리 1곳(최근 4 를 고친 때로만): ⑰ 빨강', () => {
+    const o = ordRun('order'); assert(!o.left.includes(path.basename(o.R[3].S.file)), '⑰ 이 빨강이 아님');
   });
   check('미끼 world — 바꾼 자리 1곳(열쇠에서 세계 층을 뺌): ⑭ 빨강(다리 세계가 다리 없는 표를 읽음)', () => {
     const d = baitDir('world'); run({ dir: d, on: 1, bait: 'world' }); const o = run({ dir: d, on: 1, bait: 'world', bridge: 1 });
