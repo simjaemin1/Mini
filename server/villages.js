@@ -2510,7 +2510,7 @@ const _t1198Stat = { born: 0, bornBeside: 0, bornHome: 0, spawned: 0, orphan: 0,
 //   그 몸의 짐 = 낙하 문(`_bxDie` → `deathDrop` · 플레이어 죽음 캐논의 그 문) · 집 · 사유지 = 마을 것(몸 칸이 아니다 — 그대로 · 빈 침상은 다음 사람) · 촌장 = 명부 맨 앞(`_t529Chief` — 다음 사람이 잇는다).
 //   빼는 몸: 출정 중(`_muster` — 전쟁 실체가 쥔다) · 이미 나가는 몸(`_bxExit`) · 명부에 없는 몸(캐러밴 · 도적 단원 · 마을 밖)은 false(부르는 쪽이 종전 길) — 회부.
 const _t1432Stat = { died: 0, wild: 0, other: 0, person: 0, paired: 0, sameJob: 0, first: 0, lone: 0, skip: 0, events: [] };
-const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD === '1';   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
+const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
 function t1432Die(p, source) {
   const vil = p && p.isNpc && p.simVillageId != null ? villageByDbId(p.simVillageId) : null;
   if (!vil || !vil.npcPids || p._muster || p._bxExit) { _t1432Stat.skip++; return false; }
@@ -3569,7 +3569,7 @@ function syncVillageClothes(vil, players, econMod) {
 //   까닭: 마을 몸 집 안 추위(`zone.js _t1518NpcCold` · T1518)는 장비 칸(`equipSlots`)만 읽어 방한 0 이었다 — 위 T125 가 곳간 옷 벌수만큼 붙이는 `_simCloth` 는 그림에만 쓰였다(T2074 `맨몸.md`).
 //   켬 = 장비 칸에 옷이 없고 `_simCloth`(재질 이름)가 붙은 몸은 그 재질 옷 한 벌이 플레이어에게 주는 방한(`clothes.warmthOf(mat)` 정본 · 새 수 0). 안 붙은 몸(벌수 < 사람) = 0 그대로.
 //   다시 뜸: `_simCloth` 는 저장 밖이고 날 마감(`_popOne`)에서만 붙는다 → 켬이면 그 마을의 첫 추위 걸음에서 이 프로세스에 한 번 `syncVillageClothes` 를 부른다(같은 함수 · 같은 곳간 · 같은 순서).
-const T2078_NPC_CLOTH_WARM = process.env.T2078_NPC_CLOTH_WARM === '1';
+const T2078_NPC_CLOTH_WARM = (process.env.T2078_NPC_CLOTH_WARM != null && process.env.T2078_NPC_CLOTH_WARM !== '') ? process.env.T2078_NPC_CLOTH_WARM === '1' : (process.env.T1518_FUEL_COLD == null || process.env.T1518_FUEL_COLD === '');   // ★[T2100] 미설정 = 몸 추위 묶음이 미설정 켬일 때 켬(옛 env 줄 `T1518_FUEL_COLD=1` · `'0'` = 종전 끔)
 const _t2078Done = new Set(), _t2078W = new Map(), t2078Stat = { sync: 0, warm: 0, bare: 0 };
 function t2078Warmth(p) {
   if (!T2078_NPC_CLOTH_WARM || !p || p.simVillageId == null) return 0;

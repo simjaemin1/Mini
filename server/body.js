@@ -753,17 +753,22 @@ function _weather() {
 //   `T1958_COLD_SHELTER=<몫>` — 땔감 재고 0 인 마을의 미기후 몫(지금 `COLD_VILLAGE_SHELTER` 0.65). 마을의 불 땐 집 몫 `ctx.villageFuelF`(0..1 · 마을 몸 = 그 마을 화덕 세기 — 집집이 같은 몫)에 따라
 //     이 몫과 0.65 사이를 곧게 잇는다. 칸이 없으면(플레이어 — 자리로 마을을 안 고른다 · 종전 호출부) 0.65 그대로.
 //   `0.30` · `0.65` 를 env 로 주면 바이트 같다(잇는 식의 기울기 0).
-const _T1958_ON = process.env.T1518_FUEL_COLD === '1';
-const _t1958Env = (k) => { if (!_T1958_ON || process.env[k] == null || process.env[k] === '') return null; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };
-const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE');
+// ★★[T2100 2026-12-12 · 재민 판정 121 "불 꺼진 집에서 겨울밤을 자면 체력이 깎인다" · PM 결정 S = 0 · 몸 추위만 켬 기본] 몸 추위 묶음 미설정 = 켬:
+//   `T1518_FUEL_COLD` 미설정 = 켬 · `'0'` = 끔 · `'1'` = 옛 env 줄(종전 뜻 — 아래 수 손잡이 · T2045 · T2078 은 적은 것만 · 안 적으면 종전 끔).
+//   미설정 켬의 수: `T1958_COLD_HOUSE` 1.0 · `T1958_COLD_SHELTER` 0(S = 0) · `T2045_COLD_OVER` 켬 · `T2078_NPC_CLOTH_WARM` 켬(villages.js). 하나만 `'0'`/값을 주면 그것만 바뀐다.
+const _T2100_ENV = process.env.T1518_FUEL_COLD;   // ★[T2100]
+const _T2100_LEGACY = _T2100_ENV === '1';         // 옛 env 줄(종전 뜻)
+const _T1958_ON = _T2100_ENV !== '0';             // ★[T2100] 미설정 = 켬(종전 `=== '1'`)
+const _t1958Env = (k, dflt) => { if (!_T1958_ON) return null; if (process.env[k] == null || process.env[k] === '') return _T2100_LEGACY ? null : dflt; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };   // ★[T2100] 미설정 켬 = dflt(옛 env 줄 = null 종전)
+const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE', 1.0);
 // ★★[T2045 2026-12-11 · S16 · 재민 판정 121 줄기 · T2037 팔 ㉣ · 끔 기본] 손잡이 `T2045_COLD_OVER`(`'1'` 만 켬 · 미설정 · `0` = 아래 줄들이 안 선다 = 종전 바이트)
 //   까닭(T2037): 극단 HP 빠르기는 이미 깊이 비례(`extremeness`)인데, 추위 상태 `b.cold` 가 1 에서 잘려 "1 에 붙은 집"과 "한데 맨몸"이 같은 빠르기였다.
 //   켬 ① 몸에 칸 하나 `coldU` — 잘리지 않은 추위. `cold` 가 1 아래면 u = cold(같은 값), 1 에 붙은 동안에만 같은 수렴으로 1 위를 따라간다(`coldStep`).
 //   켬 ② 추위 축의 극단 정도만 u 로: e = min(1, (u − 문턱) ÷ (U − 문턱)) · 문턱 = 지금 `STAGE_AT.cold[2]` · U = `T2045_U`(미설정 1.15).
 //   게이지 · 단계 · 감정 · 틱 묶음은 `cold`(0 ~ 1) 그대로 — u 는 저장에만 실린다(`toSave` · 1 위일 때만 칸이 선다).
-const T2045_COLD_OVER = process.env.T2045_COLD_OVER === '1';
+const T2045_COLD_OVER = (process.env.T2045_COLD_OVER != null && process.env.T2045_COLD_OVER !== '') ? process.env.T2045_COLD_OVER === '1' : (_T1958_ON && !_T2100_LEGACY);   // ★[T2100] 미설정 = 몸 추위 묶음을 따름(켬) · 옛 env 줄 = 종전 끔
 const T2045_U = (() => { const v = parseFloat(process.env.T2045_U); return Number.isFinite(v) && v > 1 ? v : 1.15; })();
-const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER');
+const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER', 0);   // ★[T2100] 미설정 켬 = S 0(PM · 집은 바람만 막음)
 const _t1958Cl = (x) => Math.max(0, Math.min(1, Number(x) || 0));
 function coldTarget(ctx) {
   const c = ctx || {};
