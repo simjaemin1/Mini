@@ -20713,7 +20713,30 @@
    "maxSec": 2.9,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "child_process"
+  },
+  "test-t2077-resume-100.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 854.9,
+   "same5": null,
+   "core": false,
+   "why": "854.9초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 854.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
