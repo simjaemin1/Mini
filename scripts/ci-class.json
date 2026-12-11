@@ -20399,6 +20399,48 @@
    "why": "서버 156.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
+  "test-t2042-door-debt.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 347.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 347.7,
+   "same5": null,
+   "core": false,
+   "why": "서버 347.7초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2063-kill-boot.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 300.0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 300.0,
+   "same5": null,
+   "core": false,
+   "why": "서버 300.0초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2002-roof-anywhere.js": {
    "cls0": "다",
    "runs": [
@@ -20445,52 +20487,6 @@
    ],
    "inproc": true,
    "srv": true
-  },
-  "test-t2003-flee-walk.js": {
-   "cls0": "나",
-   "why0": "child_process",
-   "cls": "나",
-   "maxSec": 15,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 14.9,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 15,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 13.9,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "spawnSync node",
-    "spawnSync git"
-   ]
   },
   "test-t2019-dist-cache.js": {
    "cls0": "나",
@@ -20560,27 +20556,6 @@
    ],
    "srv": true
   },
-  "test-t2042-door-debt.js": {
-   "cls0": "다",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 347.7,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawn node"
-   ],
-   "cls": "다",
-   "maxSec": 347.7,
-   "same5": null,
-   "core": false,
-   "why": "서버 347.7초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
-  },
   "test-t2043-game-preserve.js": {
    "cls0": "나",
    "runs": [
@@ -20624,52 +20599,6 @@
    "same5": true,
    "core": true,
    "why": "core"
-  },
-  "test-t2046-decay-far.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 10,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 10,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 10,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 10,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 9,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 10,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawnSync node"
-   ],
-   "srv": true
   },
   "test-t2060-have-short.js": {
    "cls0": "나",
@@ -23348,6 +23277,197 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2003-flee-walk.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 15,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 14.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 15,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 13.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node",
+    "spawnSync git"
+   ]
+  },
+  "test-t2046-decay-far.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 10,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 10,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2061-scale-house-first.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 2.9,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "why0": "child_process"
+  },
+  "test-t2077-resume-100.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 854.9,
+   "same5": null,
+   "core": false,
+   "why": "854.9초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 854.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
+  },
+  "test-t2075-fish-sell.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.4,
+   "same5": null,
+   "core": false,
+   "why": "3판만 잼"
   }
  },
  "at": "2026-12-11"
