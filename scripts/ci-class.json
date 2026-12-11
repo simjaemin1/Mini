@@ -20441,6 +20441,29 @@
    "why": "서버 300.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
+  "test-t2089-launch-now.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 87.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "left": true,
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 87.8,
+   "same5": null,
+   "core": false,
+   "why": "서버 87.8초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2002-roof-anywhere.js": {
    "cls0": "다",
    "runs": [
