@@ -12432,6 +12432,7 @@ function doFireFeed(player, id, item) {
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
   sendInventory(player);
+  if (canPersist(player)) savePlayer(player);   // ★[T2092 · T2088 두 배] 가방도 다른 일처럼 바로 쓴다 — 종전엔 불 행만 바로 쓰고 가방은 다음 저장까지 기다려, 그 사이 강제 종료면 땔감이 불에도 가방에도 있었다(T1565 켬 갈래 안 · 끔 = 무동작)
   send(player.ws, { type: 'notice', text: `🔥 ${ITEM_LABEL_SERVER[key] || key} 한 개를 넣었습니다 — 꺼질 때까지 약 ${Math.max(0, Math.round(b.data.fire.hrs * 10) / 10)}시간` });
   sendFacility(player);
   return true;
