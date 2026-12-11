@@ -18831,7 +18831,7 @@ function tryVillageChronicle(player, vid, year) {
 //     신선도 배율은 그대로 곱한다(부패 배치의 규약 — 시든 것은 더 적은 단위어치다).
 function _unitsOfFor(player) {
   const today = zoneGameDay();
-  return (item, n) => {
+  return SimVillages.t2081Wrap((item, n) => {   // ★[T2081] 켬 = 칸의 NPC 단위로 나눈다(보존식 2.5 · 조리식 1.12 · 끔 = 이 함수 그대로)
     const std = Weights.kgOfOrDefault(item);
     const kg = Carry.peekKg(player, item, n);
     const byKcal = Kcal.econUnitsOf(item, n, kg);
@@ -18839,7 +18839,7 @@ function _unitsOfFor(player) {
     if (!Lots.isLot(item)) return base;
     const off = Spoil.peekOffer(item, Lots.of(player, item), n, today);
     return +(base * Spoil.nutritionMult(off.fresh)).toFixed(SimVillages.T1128_KCAL_TIDY ? 6 : 4);   // ★[T1128 문 10] 켬 = 여섯 자리(곳간 레코드 개수가 반올림에 안 깎인다 · `kcal.econUnitsOf` 자릿수와 같다 · 끔 = 종전 넷)
-  };
+  });
 }
 // ★상함은 **배율이 아니라 거절**이다 — 0 단위로 조용히 넘기면 화면엔 "그 양으론 한 개도 못
 //   바꾼다 — 더 내야 한다"가 뜬다. 원인이 정반대인 거짓말이다(거래소 배치가 똑같은 자리에서
