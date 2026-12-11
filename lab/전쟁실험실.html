@@ -27448,7 +27448,7 @@ const T1549_WIND={spear:0.40, pike:0.45, greataxe:0.50, dagger:0.35, champion:0.
 const T1549_ARC={spear:0.30, pike:0.22, greataxe:1.00, dagger:0.55, champion:0.70, militia:0.60, archer:0.50, slinger:0.50};    // 부채꼴 반각(rad)
 const T1549_PARRY=0.6, T1549_PARRY_ARC=0.7, T1549_RT0=0.26, T1549_TURN0=7.0, T1549_VIEW=1.75;
 const T1549_ST_REC=0.20, T1549_ST_SWING=0.002, T1549_ST_BLOCK=0.008;   // 지구력: 쉼 초당 · 휘두름 세기 1 당 · 막은 세기 1 당
-function _t1549Arms(ctx){ if(ctx._t1549)return ctx._t1549; const x=_bcKnob('T1549_FIGHT_LEN');
+function _t1549Arms(ctx){ if(ctx._t1549)return ctx._t1549; const x=_t2027Knob('T1549_FIGHT_LEN');
   const S={on:!!x, k:1, dir:false, rt:T1549_RT0, turn:T1549_TURN0, n:{sw:0,hit:0,blk:0,miss:0}};
   if(x)for(const kv of String(x).split(',')){ const p=kv.split(/[=:]/), a=(p[0]||'').trim(); if(!a)continue; if(p.length<2)S[a]=true; else { const v=parseFloat(p[1]); if(Number.isFinite(v))S[a]=v; } }
   return (ctx._t1549=S); }
@@ -27655,6 +27655,10 @@ function _bcKnob(name){ const g=(typeof window!=='undefined')?window:null;
   if(g&&g[name]!==undefined&&g[name]!==null)return String(g[name]);
   if(typeof process!=='undefined'&&process.env&&process.env[name]!==undefined)return String(process.env[name]);
   return null; }
+// ★★[T2027 2026-12-09 · 재민 판정 78 / 113 · PM 족보 1428] 싸움 식 두 손잡이 켬 기본 — 미설정 = 도적 켬 묶음 값(서버 · 브라우저 랩 같음) · `0` = 종전(끔 · 미설정 때 글자 그대로) · 그 밖 값 = 종전 읽기.
+//   전쟁 교전에도 그대로 든다(싸움 식 정본 하나 · 판정 113 은 싸움 일반).
+const _T2027_ON={T1462_MORALE:'self,nodesp,wound,nocommit,instant,breaknow', T1549_FIGHT_LEN:'k=0.45'};
+function _t2027Knob(name){ const x=_bcKnob(name); if(x===null)return _T2027_ON[name]; if(x==='0')return null; return x; }
 function rationMrlW(){ const x=_bcKnob('T295_RATION_MRL'); if(x===null)return 0; const n=parseFloat(x); return Number.isFinite(n)&&n>0?n:0; }
 // ★★[T1462 2026-11-23 · ★재민 11-23 "도적이라고 다르면 안 돼.. 혹시 전투실험실도 문제가 있는 건 아니지..?"] **싸움의 사기 — 고를 수 있는 팔**(손잡이 `T1462_MORALE` · 끔 기본 · 끔 = 이 파일 바이트 같은 동작).
 //   값 = 팔 이름을 쉼표로(브라우저 랩 `window.T1462_MORALE` · 서버 env) · 새 수 0 — 있는 항을 걷거나 세는 법을 고치는 것만:
@@ -27668,7 +27672,7 @@ function rationMrlW(){ const x=_bcKnob('T295_RATION_MRL'); if(x===null)return 0;
 //     breaknow 궤주 문턱 밑이면 그 걸음에 꺾인다(종전 = 초당 (문턱 − 사기) × `M_BREAKRATE` 몫의 확률)
 //     norally  꺾인 몸이 싸움 중에 다시 돌아오지 않는다(종전 = 사기가 `M_RALLY` 위 + 곁 적 0 이면 다시 싸움에 든다)
 //   판(싸움) 하나마다 한 번 읽어 `ctx._t1462` 에 둔다(판 중간에 안 바뀐다 · 랩은 판을 새로 열 때 고른다).
-function _t1462Arms(ctx){ if(ctx._t1462)return ctx._t1462; const x=_bcKnob('T1462_MORALE'); const S={}; if(x)for(const k of String(x).split(','))if(k)S[k.trim()]=true; return (ctx._t1462=S); }
+function _t1462Arms(ctx){ if(ctx._t1462)return ctx._t1462; const x=_t2027Knob('T1462_MORALE'); const S={}; if(x)for(const k of String(x).split(','))if(k)S[k.trim()]=true; return (ctx._t1462=S); }
 //   붙기 전 사기 목표(만나는 순간 판단 — `sim/caravan-battle.js decide` 가 이 함수 하나를 읽는다 · 식을 따로 갖지 않는다):
 //     곁 아군 fN · 보이는 적 eN · 편 칸 armyMrl — 교전 · 다친 몫 · 사상률 · 전염 · 대형 항은 0(아직 안 붙었다 · 길 위 행렬). 팔(self)은 손잡이 그대로.
 function _t1462Odds(A,fN,eN){ return M_KODDS*((A.self?fN+1:fN)-eN)/(fN+eN+1); }   // 수 우열 항 — 싸움 안(`updateMorale`) · 붙기 전(`preMorale`)이 같은 한 줄(㉮ self 도 여기)

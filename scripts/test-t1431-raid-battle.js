@@ -19,6 +19,7 @@
 //   미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언): 거리 밖에서도 전투가 서는 사본 · 밀리고 사기 낮은데 싸우는 사본 · 달아난 사람이 죽는 사본 · 짐이 사라지는 사본
 // 실행: node scripts/test-t1431-raid-battle.js
 'use strict';
+for (const k of ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1404_RAID_LURK', 'T1460_DEN_LAND', 'T1469_DEN_MOVE', 'T1431_RAID_BATTLE', 'T1462_MORALE', 'T1549_FIGHT_LEN', 'T1978_PAIR_RISK']) if (process.env[k] == null) process.env[k] = '0';   // [T2027] 도적 묶음 켬 기본 — 이 하네스는 묶음 앞(끈) 세계를 잰다 · 끔 팔은 '0' 으로
 const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
@@ -124,7 +125,7 @@ if (process.argv[2] === '--child') {   // ── 아이 판(미끼는 모듈을 
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const child = (bait) => {
-  const env = Object.assign({}, process.env); delete env.T1431_RAID_BATTLE;
+  const env = Object.assign({}, process.env); env.T1431_RAID_BATTLE = '0';   // [T2027] 끔 = '0'(미설정 = 켬)
   const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 300000 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   try { const o = JSON.parse(line.slice(2)); return Array.isArray(o) ? o : [['0', false, '[전제] ' + JSON.stringify(o), '']]; } catch (e) { return [['0', false, '[전제] 아이 판이 돌았다', `rc ${r.status} · ${(r.stderr || '').slice(-400)}`]]; }
@@ -132,7 +133,7 @@ const child = (bait) => {
 //   T1404 꾸민 세계(길목 단 ↔ 하루 길 캐러밴) — 그 하네스 아이 판을 손잡이만 켜서 빌린다
 const t1404 = (knobs, sub) => {
   const env = Object.assign({}, process.env, { T1404H_SUB: sub || 'lurk', T1404_RAID_LURK: '1' }, knobs || {});
-  for (const k of ['T1431_RAID_BATTLE', 'T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'BANDIT_BODIES']) if (!(knobs && k in knobs)) delete env[k];
+  for (const k of ['T1431_RAID_BATTLE', 'T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'BANDIT_BODIES']) if (!(knobs && k in knobs)) { if (k === 'BANDIT_BODIES') delete env[k]; else env[k] = '0'; }   // [T2027] 묶음 손잡이 끔 = '0'(미설정 = 켬)
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test-t1404-bandit-live.js'), '--child', '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 300000 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: `rc ${r.status} · ${(r.stderr || '').slice(-300)}` }; }
@@ -143,9 +144,9 @@ for (const [, c, m, d] of MAIN) ok(c, m, d);
 //   ③ 서버
 {
   const src = fs.readFileSync(path.join(ROOT, 'server', 'bandits.js'), 'utf8');
-  ok(/const T1431_RAID_BATTLE = !!process\.env && process\.env\.T1431_RAID_BATTLE === '1';/.test(src) && /if \(T1431_RAID_BATTLE\) world\.raidFight = \(c, g, leg, day\) => _t1431Fight\(c, g, leg, day\);/.test(src)
+  ok(/const T1431_RAID_BATTLE = _t2027Env\('T1431_RAID_BATTLE', '1'\) === '1';/.test(src) && /if \(T1431_RAID_BATTLE\) world\.raidFight = \(c, g, leg, day\) => _t1431Fight\(c, g, leg, day\);/.test(src)
     && /if \(T1431_RAID_BATTLE\) \{ if \(!_cb\(\)\.inRange\(/.test(src) && /else if \(Math\.floor\(C\.x \/ SZ\) !== cx \|\| Math\.floor\(C\.y \/ SZ\) !== cy\) continue;/.test(src),
-    '③a 정적 · 손잡이 끔 기본(`=== \'1\'`) · 켬일 때만 econ 문(`world.raidFight`) · 길목 만남은 켬 = 거리 문(`inRange`) · 끔 = 종전 "같은 칸" 줄 그대로');
+    '③a 정적 · 손잡이 켬 기본([T2027] `_t2027Env(…, \'1\') === \'1\'` · `=0` 끔) · 켬일 때만 econ 문(`world.raidFight`) · 길목 만남은 켬 = 거리 문(`inRange`) · 끔 = 종전 "같은 칸" 줄 그대로');
   const on1 = t1404({ T1431_RAID_BATTLE: '1' }), on2 = t1404({ T1431_RAID_BATTLE: '1' }), off = t1404({});
   const r1 = on1.raids && on1.raids[0], r2 = on2.raids && on2.raids[0], rf = off.raids && off.raids[0];
   const L1 = r1 && r1.loss ? r1.loss.outbound : null;
