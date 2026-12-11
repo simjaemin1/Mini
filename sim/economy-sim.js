@@ -10146,6 +10146,7 @@ function computeVillagePrices(v) {
       w._rsCache = c; w._rsCacheDay = w.day;
     }
     ws = w._rsCache;
+    if (w._t1625Ws) { const _k = w._t1625Ws(v); if (_k) ws = _k; }   // ★[T1625] 켬(v2 `T1625_KNOWN_WORLD` 이 장부를 세운 세계만) = 이 마을이 아는 마을들의 곳간 · 사람 합(모르는 마을은 빠진다) · 끔 = 칸 없음 = 무동작
   }
   for (const r of Object.keys(RESERVE_PC)) {
     const reserve = _villageReserveOf(v, cons, r, ws, N);   // ★[T1520] 두 줄을 함수로 올렸다(산수 · 차례 그대로 — 곳간 식량을 덜어 본 값 `foodPriceCurve` 가 같이 부른다)

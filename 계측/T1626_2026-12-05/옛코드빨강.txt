@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = dee17612 · 제품(server sim public lab) = 1e032f36 · 시한 600초
+빨강 ○ | test-t1625-known-world.js | RC=1 · ✓ 2 · ✗ 21 |   ✗ ⓐ 끔(기본): 손잡이 거짓 · 장부 0 · v1 훅 0 · 전쟁 문 0 · 캐러밴 칸 0(캐러밴은 떴다)  {"ledger":false,"hook":"undefined","war
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0
