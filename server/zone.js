@@ -849,6 +849,36 @@ let prevActiveChunkKeys = new Set();
 //   집 여러채여도 분산됨. 걷는 속도면 큐가 안 쌓여 즉시.)
 let _buildingSendQueue = [];
 const BUILDING_SEND_PER_TICK = 120;
+// ★★[T2044 2026-12-11 · T2020 회부 1] **접속 첫 묶음(welcome)에 이미 실린 건물은 같은 줄의 켜짐 방송에서 그 소켓만 뺀다.**
+//   뿌리: 청크가 막 켜져 `_buildingSendQueue` 가 아직 덜 빠진 틱에 사람이 접속하면, welcome 은 켜진 청크 건물 전부(큐에 남은 것까지 · `activeChunkBuildings` · `_t1453WelBlds`)를 싣고
+//   위 드레인의 `broadcast` 는 큐에 남은 같은 건물을 `players` 에 든 그 소켓에도 보낸다(광장 604채 ≈ 120 KB 가 두 번 — 30판 중 5).
+//   고침: welcome 을 짓는 자리(`_t2044Mark`)가 그 소켓에 "welcome 에 실린 id"를 적고, 아래 드레인(`_t2044Cast`)이 그 소켓 몫에서만 그 id 를 한 번 빼고 보낸다 —
+//   적바림이 없는 소켓(이미 있던 손님 · 관측 소켓 · 승격 전)은 종전 글자 그대로(같은 글자 한 줄 · 같은 늦춤). 청크가 꺼지면 그 청크 id 는 적바림에서 뺀다(다시 켜지면 켜짐 방송이 와야 한다) · 큐가 비면 적바림을 거둔다.
+//   값 무변: 소켓이 쥐는 건물 id 집합은 같다(welcome 에 있는 것은 방송에서 빠지고 · 없는 것은 방송이 그대로). 되돌림 `T2044_WELCOME_ONCE=0` = 종전 `broadcast` 그대로.
+const T2044_WELCOME_ONCE = process.env.T2044_WELCOME_ONCE !== '0';
+const _t2044Socks = new Set();   // 적바림(`ws._t2044` = welcome 에 실렸고 아직 방송에서 안 뺀 건물 id 집합)이 선 소켓
+function _t2044Mark(ws, blds) {   // welcome 의 건물 몫을 짓는 자리에서 부른다 — 받은 배열을 그대로 돌려준다
+  if (T2044_WELCOME_ONCE && ws && blds && blds.length && _buildingSendQueue.length) { ws._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(ws); }
+  return blds;
+}
+function _t2044Clear() { for (const ws of _t2044Socks) delete ws._t2044; _t2044Socks.clear(); }
+function _t2044Cast(batch) {   // `broadcast({ type: 'buildings_spawn', buildings: batch })` 와 같은 글자 · 같은 늦춤 — 적바림 선 소켓만 몫에서 빠진 것을 뺀다
+  const full = JSON.stringify({ type: 'buildings_spawn', buildings: batch }), jobs = [];
+  const one = (ws) => {
+    if (!ws) return;
+    const S = ws._t2044; if (!S) { jobs.push([ws, full]); return; }
+    let keep = null;
+    for (let i = 0; i < batch.length; i++) {
+      const b = batch[i];
+      if (S.has(b.id)) { S.delete(b.id); if (!keep) keep = batch.slice(0, i); } else if (keep) keep.push(b);
+    }
+    if (!keep) jobs.push([ws, full]); else if (keep.length) jobs.push([ws, JSON.stringify({ type: 'buildings_spawn', buildings: keep })]);
+  };
+  for (const p of players.values()) one(p.ws);
+  for (const ws of observers.keys()) one(ws);
+  const go = () => { for (let i = 0; i < jobs.length; i++) rawSend(jobs[i][0], jobs[i][1]); };
+  if (LATENCY_MS > 0) setTimeout(go, LATENCY_MS); else go();
+}
 // ★★★[T432 2026-09-26 · ★PM 결정(위임) · 캐논 ⓑ① "관측자 없어도 실걸음"의 나머지 반] **마을 청크는 몸이 있으면 켜진다.**
 //   T410 이 idle 문을 열었더니 기본 손잡이의 주민은 **청크 문 둘**(결정·이동 — 활성 청크 안의 몸만)에 섰다(걸음 0 → 0) —
 //   이 함수가 사람·관측자 둘레만 켜서다. 손잡이 `T432_BODY_CHUNKS`(기본 **끔** · 켬은 값 뒤 PM · 되돌림 = 끔).
@@ -931,7 +961,9 @@ function updateActiveChunks() {
   //   틱당 120채씩 나눠 보내 클라가 안 멈춤. 걷는 속도면 큐가 비어있어 영향 없음.
   if (_buildingSendQueue.length) {
     const batch = _buildingSendQueue.splice(0, BUILDING_SEND_PER_TICK);
-    broadcast({ type: 'buildings_spawn', buildings: batch });
+    if (_t2044Socks.size) _t2044Cast(batch);   // ★[T2044] welcome 에 실린 건물은 그 소켓 몫에서 한 번 뺀다(적바림 선 소켓이 없으면 아래 한 줄 그대로)
+    else broadcast({ type: 'buildings_spawn', buildings: batch });
+    if (!_buildingSendQueue.length && _t2044Socks.size) _t2044Clear();   // 큐가 비면 적바림을 거둔다(옛 id 가 훗날 켜짐 방송을 막지 않게)
   }
 }
 
@@ -1098,6 +1130,7 @@ function deactivateChunk(cx, cy, liveKeys) {
     broadcast({ type: 'buildings_removed', ids: Array.from(c.buildings.keys()) });
     // 아직 안 보낸 큐의 이 청크 건물은 빼기 (보내자마자 제거되는 낭비·불일치 방지)
     if (_buildingSendQueue.length) { const _k = chunkManager.keyOf(cx, cy); _buildingSendQueue = _buildingSendQueue.filter(b => b._chunkKey !== _k); }
+    if (_t2044Socks.size) { for (const ws of _t2044Socks) { const S = ws._t2044; if (S) for (const id of c.buildings.keys()) S.delete(id); } }   // ★[T2044] 꺼진 청크 id 는 적바림에서 뺀다 — 다시 켜지면 켜짐 방송이 이 소켓에도 와야 한다
     // 실제 메모리 해제 — buildings Map + chunk에서 제거. (snapshot 후 순회: removeBuilding이 c.buildings 변형)
     let stairRemoved = false;
     const _bs = Array.from(c.buildings.values());
@@ -8929,7 +8962,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1455_BRIDGE_DECAY && _t1455Site.size ? { t1455: _t1455Payload() } : {}),   // ★[T1455] 마을 다리 낡음(칸 · 배수 · 끊김 — 끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1441_NO_OUTSIDER_BUILD ? { t1441: 1 } : {}),   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬에서만 칸이 선다)
       ditches: ditchPayload(),         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,...] — 마을 소유 사물(부팅 후 불변)이라 welcome 1회
-      buildings: (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
+      buildings: _t2044Mark(ws, (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings()),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
       rooms: Rooms.allRooms().map(Rooms.wireRoom),   // ★[배치 18 ①] 방은 서버가 판정한다 — 클라는 받아 쓰기만(사본 방지)
       worldClock: Object.assign({
         epoch: WORLD.worldEpoch,
@@ -9473,7 +9506,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1455_BRIDGE_DECAY && _t1455Site.size ? { t1455: _t1455Payload() } : {}),   // ★[T1455] 마을 다리 낡음(칸 · 배수 · 끊김 — 끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1441_NO_OUTSIDER_BUILD ? { t1441: 1 } : {}),   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬에서만 칸이 선다)
     ditches: ditchPayload(),         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,...] — 마을 소유 사물(부팅 후 불변)이라 welcome 1회
-    buildings: (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
+    buildings: _t2044Mark(ws, (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings()),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
     rooms: Rooms.allRooms().map(Rooms.wireRoom),   // ★[배치 18 ①] 방은 서버가 판정한다 — 클라는 받아 쓰기만(사본 방지)
     groundItems: Array.from(groundItems.values()), // Phase 14.23
     mobs: (_t1529On(url) ? _t1529Mobs(player.x, player.y) : Array.from(mobs.values())).map(m => ({ mid: m.mid, type: m.type, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, tameOwner: m.tameOwner || null, tameOwnerName: m.tameOwnerName || null })),   // ★[T1529 ⓒ] 켬 = 첫 틱이 보낼 원 안만
