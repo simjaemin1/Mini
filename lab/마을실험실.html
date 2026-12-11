@@ -19225,6 +19225,7 @@ function tickVillage(v, day) {
   if (T1452_LEDGER) t1452Day(v, day);   // ★[T1452] 앞날 장부 — 어제 칸 · 오늘 하루 차 예상(빈 마을 = 지움 · 끔 = 무동작)
   migrateOre(v);
   if (t1226On()) { v._t1226F0 = (v.counts && v.counts.farmer) || 0; v._t1226F0d = day; }   // ★[T1226 ⑫] 켬 = 이 마을 틱 머리 농부 수(이웃 피커가 마을 차례와 무관하게 읽는다 · 끔 = 무동작)
+  if (T2094_MASON_REAL_OUT) t2094Close(v);   // ★[T2094] 켬 = 어제 석공이 낸 석기를 누계 칸에(덮음 ≤ 2.5 날만 · 끔 = 무동작)
   if (v.npcs.length === 0) return;
 
   // ★flow-EMA 일 경계 폴드(2026-07-12): 어제 _consDay → _consEMA(α=1/30, ~30일 관성 — prodK EMA 동형).
@@ -19467,7 +19468,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       if (r === 'food') v._grainToday = (v._grainToday || 0) + amt;   // ★오늘 곡물 실생산 → 볏짚 연료(아래 연료 블록)
       const tax = amt * TAX_RATE;
       if (T1179_CROP_SEASON && T1179_ITEMS[r] && npc.currentJob === 'farmer') t1179Accrue(v, r, amt - tax);   // ★[T1179] 켬 = 밭에 선 작물로(익는 날 곳간에 · 위 `T1179_CROP_SEASON` 주석)
-      else v.storage[r] = (v.storage[r] || 0) + (amt - tax);
+      else { v.storage[r] = (v.storage[r] || 0) + (amt - tax); if (T2094_MASON_REAL_OUT && r === 'tool') v._t2094Day = (v._t2094Day || 0) + (amt - tax); }   // ★[T2094] 켬 = 그날 곳간에 든 석기(세금 뒤) — 마을 석공 실제 낸 양 누계로(아래 `t2094Close` · 끔 = 무동작)
       v.treasury[r] = (v.treasury[r] || 0) + tax;
       dailyProduction[r] = (dailyProduction[r] || 0) + amt;   // ★NaN 가드(유령 감사서 발견): 버퍼 리셋은 v1 RESOURCES 키만 돌아 specialty 부산물(wheat 등)이 undefined+amt=NaN 영구 오염 — 흐름 진단·식량환산 편입의 지뢰였음
       if (npc._t1422F && v._t1422SP) v._t1422SP[r] = (v._t1422SP[r] || 0) + amt;   // ★[T1422] 그날 남는 시간 산출(실현 배분 접기가 뺀다)
@@ -20870,6 +20871,20 @@ function toolDepCount(v) {
 //   도구(석기) 수요: 사용마모+감가를 메우는 흐름(구 smithTarget 로직) — 인구·도구의존 비례.
 //   무기 수요: 청동/철 없는 마을(금속 미보유)에서 전사·사냥꾼용 마제석검·활을 석공이 공급(저티어 자급 무기).
 //   석공 있으면 도구·무기 대량 공급 → 농부가 자급에 시간 안 써 농사 전념(분업).
+// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(끔 기본 · '1' 만 켬 · 새 수 0).
+//   S2 T2087: 정본 1020 농촌 석공 하루 순 석기 0.23 · 0.31 · 0.35(칼 먼저 · 덮음 깎임 · 세금) → 식이 석공을 30 ~ 50 % 적게 불렀다.
+//   누계 칸 `v._t2094 = [곳간에 든 석기 누계, 석공-날 누계]` — 석공이 있고 석기 곳간 ÷ 도구 쓰는 이 ≤ 2.5(TOOL_GLUT_X · 깎임 없는 날)인 날만 더한다.
+//   그날 든 석기는 `v._t2094Day`(생산 줄이 쌓고 이튿날 틱 머리에서 닫는다). 둘 다 마을 객체 칸이라 econ 저장(serializeEcon 전부 칸)에 실린다.
+const T2094_MASON_REAL_OUT = (typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '1');
+function t2094Close(v) {
+  const made = v._t2094Day || 0; v._t2094Day = 0;
+  let ma = 0, td = 0; for (const n of v.npcs) { const j = n && n.currentJob; if (j === 'mason') ma++; if (JOBS[j] && JOBS[j].toolDependent) td++; }
+  if (ma <= 0) return;
+  const s = v.storage || {}; const ts = (s.tool || 0) + (s.bronze_tool || 0) + (s.iron_tool || 0);
+  if (ts / Math.max(1, td) > TOOL_GLUT_X) return;   // 덮음 깎임(`_toolTaper`)이 걸린 날은 석공이 덜 내도록 깎인 날 — 실제 낼 힘으로 안 센다
+  const c = v._t2094 || (v._t2094 = [0, 0]); c[0] += made; c[1] += ma;
+}
+function t2094Out(v) { const c = v._t2094; return (c && c[0] > 0 && c[1] > 0) ? c[0] / c[1] : 0.5; }
 function toolDesiredStock(v) { return toolDepCount(v) * 1.15; }
 function masonTarget(v) {
   const N = v.npcs.length || 1;
@@ -20882,7 +20897,8 @@ function masonTarget(v) {
   const perMasonOut = 0.5;   // 석공 1인 일일 석기 산출(≈base 0.4×숙련) 근사
   const desired = toolDesiredStock(v);   // 목표 도구재고(커버리지 1 + 버퍼)
   const deficit = Math.max(0, desired - toolStock);
-  let need = wearPerDay / perMasonOut + deficit / (perMasonOut * 50);   // 도구: 마모 보충 + 결손 catchup(50일)
+  const _t2094p = T2094_MASON_REAL_OUT ? t2094Out(v) : perMasonOut;   // ★[T2094] 켬 = 이 마을 석공이 실제로 낸 하루 석기(누계 ÷ 누계 · 없으면 0.5) · 끔 = 종전 0.5
+  let need = wearPerDay / _t2094p + deficit / (_t2094p * 50);   // 도구: 마모 보충 + 결손 catchup(50일)
   // ★무기 수요분 — 금속(구리/주석/철) *없는* 마을만 석공이 무기 공급(있으면 대장장이가 청동검). ★전사만 1.2배 목표(석공=전사 마제석검 담당). 사냥꾼 활은 자가제작(archery)으로 자급하므로 석공 노동목표서 제외.
   //   ★S3: 무기 노동 3배(WEAPON_LABOR_MULT) → 석공 1인 무기 산출 ≈ 0.17/일. 목표 노동에 반영(과소충원 방지).
   // ★청동 희소성: 청동 자격(주석 산지·교역 허브) 없는 마을은 석공이 마제석검 공급(무산지=석기 무장). 자격 있으면 대장장이 청동검.
@@ -23167,6 +23183,7 @@ function computeVillagePrices(v) {
 }
 
 module.exports = { t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
+  T2094_MASON_REAL_OUT, t2094Close, t2094Out,   // ★[T2094]
   T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
