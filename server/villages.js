@@ -20240,6 +20240,22 @@ if (_spec() && _spec().T877_ON) Object.assign(PV_DEPOSIT_MAP, { dried_oyster: 'd
 if (process.env.T694_GAME_MEAT !== '0' && require('./game-meat').on()) Object.assign(PV_DEPOSIT_MAP, {
   meat_game: 'meat_game', meat_bear: 'meat_game', meat_game_cooked: 'cooked_food', meat_bear_cooked: 'cooked_food',
 });
+// ★★[T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 이 두 줄 무동작(종전 바이트)] **사냥이 내주는 것 중 곳간 · 거래소가 못 받던 것.**
+//   ⓐ 훈제 사냥 고기(`game-meat.js` ⑤) → econ `smoked_meat` 칸에 **열량으로** 접는다(곰고기 → 사슴·들짐승고기 꼴 · 단위 = `kcal.econUnitsOf`).
+//     ★순서가 계약이다: `smoked_meat` 칸의 대표 품목(`toEcon`)은 위 종전 줄(훈제육)이 그대로 맡는다.
+//   ⓑ 가죽 붙이 — **econ 에 같은 id 의 재화가 이미 있는 것만**(T302 · T328 항등 줄 꼴 · 새 재화 0):
+//     · `leather`(무두질 가죽) — econ 사냥꾼 부산물 0.10 · 무두질 저축(hide → leather) · 옷감(`CLOTH_MATS`)
+//     · `fur`(모피) — econ 사냥꾼 부산물 0.05 · 옷감(`CLOTH_MATS` 1.5)
+//     · `bone`(뼈) — econ `RESOURCES` · 사냥꾼 부산물 0.10 · 활 티어 투입(무기장)
+//     · `feather`(깃털) — econ 사냥꾼 부산물 0.03 · 화살 깃
+//     ⚠`horn`(뿔) · `ivory`(상아)는 econ 에 재화가 없다 — 줄을 안 만든다(econ 에 품목을 더하는 일은 재민 칸 · 보고/T2043 표).
+//     단위 = 열량이 없는 물건이라 kg ÷ 표준 kg(= 개수 · `zone._unitsOfFor` 종전 갈래 — 나무 · 돌과 같다).
+//     ★ⓑ 는 **끔 기본**(`T2043_HIDE_LINES=1` 만 켬) — 플레이어 없는 세계에서도 게시판이 이 넷의 의뢰를 연다(econ 날 지문 400/400 같음 ·
+//       판 끝 게시 수 1020:400 1,986 → 2,433 · 보고/T2043 §3) ⇒ 정본 판 JSON 이 갈려 PM 끊는 규칙 ① 로 끔. ⓐ 는 `fromEcon` 을 안 늘려 켬 기본 그대로.
+if (process.env.T2043_GAME_PRESERVE !== '0') {
+  { const _GM = require('./game-meat'); if (typeof _GM.smokeItems === 'function') for (const k of Object.keys(_GM.smokeItems())) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = 'smoked_meat'; }
+  if (process.env.T2043_HIDE_LINES === '1') for (const k of ['leather', 'fur', 'bone', 'feather']) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = k;
+}
 // ★★[T1128 2026-11-04 · ★재민 11-03 문 9-a ㄱ · 손잡이 `T1128_KCAL_TIDY` 켬 기본 · `=0` = 이 줄 무동작] **어종별 건어물 · 생선 절임** — econ 에 종별 칸이 없다(새 재화는 재민 칸) ⇒
 //   말린 것은 `dried_fish`(건어물) · 절인 것은 `pickled_veg`(절임) 칸으로 **열량으로** 접는다(곰고기 → 사슴·들짐승고기 꼴 · 단위 = `kcal.econUnitsOf`).
 //   ★순서가 계약이다: 두 칸의 대표 품목(`toEcon`)은 위 종전 줄(`dried_fish` · `pickled_veg`)이 그대로 맡는다(이 줄은 그 뒤에 선다).

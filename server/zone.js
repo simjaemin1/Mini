@@ -3532,7 +3532,8 @@ const FOOD_EFFECTS = {
 // ★★[T647 · 손잡이 `T636_DROP_KG` — 없음 = 켬 · `=0` = 종전] **사체 고기를 손에서 먹는다.** 도살 드롭 `meat_game`(사슴·들짐승고기)은
 //   여태 이 표에 없어 "먹을 수 없는 아이템"이었다(T636 회부 ③). 효과는 **날고기 줄 그대로**(날 살 · 갈증 0 · HP −3 — 새 수 0) ·
 //   포만은 아래 열량 유도 한 줄이 `kcal.js` 의 meat_game 줄(USDA 사슴 날것 1,200kcal/kg)에서 채운다.
-//   곳간·거래 값은 안 바뀐다 — meat_game 은 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 줄이 없다(넣기·거래·게시판이 이 품목을 안 다룬다).
+//   곳간·거래 — [T694] 켬(기본)이면 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 meat_game 줄이 있다(넣기·거래·게시판이 열량으로 다룬다 · `T694_GAME_MEAT=0` 이면 없다).
+//   훈제는 [T2043] `game-meat.js` ⑤ (훈제 사냥 고기 · 켬 기본 · `T2043_GAME_PRESERVE=0` 이면 종전 — 훈제는 meat_raw 만). [T2043 글자 고침]
 if (dropKgOn()) FOOD_EFFECTS.meat_game = Object.assign({}, FOOD_EFFECTS.meat_raw);
 // ★★[부패·보존 배치 2026-08-31] **보존식 4종** — 목록은 `spoil.PRESERVED_ITEMS` 가 정본이고
 //   여기서는 **효과만** 붙인다(품목 이름을 두 벌로 적지 않는다).
@@ -3556,6 +3557,8 @@ for (const [k, v] of Object.entries(require('./tidal').driedEffects())) PRESERVE
 // ★★[T1128 · 손잡이 `T1128_KCAL_TIDY` 켬 기본 · `=0` = 이 줄 무동작] 어종별 건어물 · 생선 절임 — 효과는 **그 가공의 줄 그대로**(말린 것 = 건어물 · 절인 것 = 절임 · 새 수 0).
 //   포만은 아래 열량 유도 한 줄이 채운다(넣은 그 종 한 마리의 열량 — `kcal.js` §3 · `fish-preserve.js`).
 { const _FP = require('./fish-preserve'); if (_FP.ON) for (const [k, it] of Object.entries(_FP.items())) if (!PRESERVED_EFFECTS[k]) PRESERVED_EFFECTS[k] = Object.assign({}, PRESERVED_EFFECTS[it.kind === 'dry' ? 'dried_fish' : 'pickled_veg']); }
+// ★★[T2043 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 빈 표] 훈제 사냥 고기 — 효과는 훈제육 줄 그대로(새 수 0 · 포만은 아래 열량 유도 · `game-meat.js` ⑤).
+for (const k of Object.keys(require('./game-meat').smokeItems())) if (!PRESERVED_EFFECTS[k]) PRESERVED_EFFECTS[k] = Object.assign({}, PRESERVED_EFFECTS.smoked_meat);
 for (const k of Object.keys(Spoil.PRESERVED_ITEMS)) {
   if (PRESERVED_EFFECTS[k]) FOOD_EFFECTS[k] = PRESERVED_EFFECTS[k];
 }

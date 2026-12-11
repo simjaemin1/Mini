@@ -1,0 +1,519 @@
+{
+ "arms": [],
+ "dest": [
+  {
+   "what": "모닥불 놓기(item_campfire)",
+   "msg": {
+    "type": "place_building",
+    "itemType": "item_campfire",
+    "atX": 27424,
+    "atY": 112176
+   },
+   "notices": [],
+   "replies": [],
+   "invChanged": true,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "갈무리 메뉴",
+   "msg": {
+    "type": "preserve_menu_ask"
+   },
+   "notices": [],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★고기 훈제(smoke_meat · 사슴·들짐승고기 1)",
+   "msg": {
+    "type": "preserve",
+    "recipe": "smoke_meat",
+    "amount": 1
+   },
+   "notices": [
+    "meat_raw이(가) 모자랍니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "훈제 받기",
+   "msg": {
+    "type": "craft_collect",
+    "buildingId": "b10632"
+   },
+   "notices": [
+    "받을 것이 없습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★곳간에 내기(훈제)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "smoked_meat_game": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★곳간에 내기(가죽)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "leather": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "곳간에 내기(뼈)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "bone": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "곳간에 내기(깃털)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "feather": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "곳간에 내기(뿔 — econ 없음)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "horn": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "거래소 시세",
+   "msg": {
+    "type": "village_trade",
+    "vid": 10
+   },
+   "notices": [],
+   "replies": [
+    "village_trade {\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":851.3,\"stock\":0,\"sell\":0,\"mine\":3,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\"],\"canGive\":true,\"canTake\":true,\"num\":843.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":610.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\""
+   ],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★마을에 팔기(모피 → 먹을 것)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "fur",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "마을에 팔기(뼈 → 먹을 것)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "bone",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "마을에 팔기(가죽 → 먹을 것)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "leather",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "마을에 팔기(뿔 — econ 없음)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "horn",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "게시판 보기",
+   "msg": {
+    "type": "village_board",
+    "vid": 10
+   },
+   "notices": [],
+   "replies": [
+    "village_board {\"type\":\"village_board\",\"board\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"rows\":[],\"news\":[]}}"
+   ],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  }
+ ],
+ "startinfo": null,
+ "err": null,
+ "arm": "off",
+ "villages": {
+  "forest": [
+   10,
+   "임업1"
+  ]
+ },
+ "destStart": {
+  "inv": {},
+  "me": {
+   "pid": "p409",
+   "x": 27376,
+   "y": 112176,
+   "hp": 100,
+   "floor": 0,
+   "vx": 0,
+   "vy": 0,
+   "name": "여행자2tJ6",
+   "color": "#5a9ae0",
+   "maxHp": 100,
+   "tribeName": null,
+   "fr": 0,
+   "mb": 0,
+   "clothes": null,
+   "tool": null,
+   "carrier": 0
+  }
+ },
+ "wood": {
+  "got": 5,
+  "tries": 2,
+  "sec": 2,
+  "notices": [
+   "조잡한 돌도끼을(를) 만들어 가방에 넣었습니다."
+  ]
+ },
+ "preserveMenu": [
+  {
+   "key": "dry_fish",
+   "label": "생선 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "fish",
+   "out": "dried_fish",
+   "outKo": "건어물",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 45
+  },
+  {
+   "key": "dry_fruit",
+   "label": "과실 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "berry",
+   "out": "dried_fruit",
+   "outKo": "말린 과실",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 45
+  },
+  {
+   "key": "smoke_meat",
+   "label": "고기 훈제",
+   "kind": "cook",
+   "facilityKo": "모닥불·화덕",
+   "from": "meat_raw",
+   "out": "smoked_meat",
+   "outKo": "훈제육",
+   "days": 0.01,
+   "needs": {
+    "wood": 1
+   },
+   "shelfDays": 40
+  },
+  {
+   "key": "pickle_veg",
+   "label": "남새 절임",
+   "kind": "tool",
+   "facilityKo": "작업대",
+   "from": "vegetable",
+   "out": "pickled_veg",
+   "outKo": "절임",
+   "days": 2,
+   "needs": {
+    "salt": 1
+   },
+   "shelfDays": 50
+  },
+  {
+   "key": "pickle_fish",
+   "label": "생선 절임",
+   "kind": "tool",
+   "facilityKo": "작업대",
+   "from": "fish",
+   "out": "pickled_fish",
+   "outKo": "생선 절임",
+   "days": 2,
+   "needs": {
+    "salt": 1
+   },
+   "shelfDays": 50
+  },
+  {
+   "key": "dry_oyster",
+   "label": "굴 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "oyster",
+   "out": "dried_oyster",
+   "outKo": "건굴",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 45
+  },
+  {
+   "key": "dry_seaweed",
+   "label": "해조 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "seaweed",
+   "out": "dried_seaweed",
+   "outKo": "마른 미역",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 180
+  }
+ ],
+ "anchor": [
+  28528,
+  112528,
+  "임업1",
+  8,
+  8,
+  2.25
+ ],
+ "walkToCenter": {
+  "dist": 150
+ },
+ "destEnd": {
+  "inv": {
+   "wood": 5,
+   "pebble": 4,
+   "twig": 3,
+   "fiber": 2,
+   "meat_game": 3,
+   "leather": 2,
+   "bone": 2,
+   "horn": 1,
+   "fur": 2,
+   "feather": 2
+  },
+  "other": {
+   "conn_hello": 1,
+   "grudge_me": 1,
+   "deeds_meter": 1,
+   "resources_spawn": 30,
+   "buildings_spawn": 8,
+   "welcome_head": 1,
+   "gauges": 72,
+   "mob_removed": 113,
+   "pong": 36,
+   "tools": 4,
+   "resource_update": 1,
+   "resource_removed": 1,
+   "craft_queue": 1,
+   "road_drop": 1,
+   "resources_removed": 5,
+   "village_trade": 1,
+   "village_board": 1
+  }
+ }
+}

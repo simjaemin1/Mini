@@ -6651,7 +6651,8 @@ const DERIVED_KG = {
 //     ★여기 수를 안 적는다 — 이 파일의 `kgOf` 를 넘겨 그쪽이 곱한다(별칭이 먼저 서야 곰고기 kg 가 잡힌다 — 차례가 계약).
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   // ★[PM 10-11] 번들(econ 브라우저)은 모르는 require 에 `{}` 를 준다 — `on` 이 함수인지 먼저 본다
-  if (_GM && typeof _GM.on === 'function' && _GM.on()) { Object.assign(ITEM_ALIAS, _GM.ALIAS); Object.assign(DERIVED_KG, _GM.weightMap(kgOf)); } }
+  if (_GM && typeof _GM.on === 'function' && _GM.on()) { Object.assign(ITEM_ALIAS, _GM.ALIAS); Object.assign(DERIVED_KG, _GM.weightMap(kgOf));
+    if (typeof _GM.smokeWeightMap === 'function') Object.assign(DERIVED_KG, _GM.smokeWeightMap(kgOf)); } }   // ★[T2043] 훈제 사냥 고기 = 원물 kg × 훈제 잔량비(`game-meat.js` ⑤ · 끔 = 빈 표)
 
 // ── 정본 접근자 ─────────────────────────────────────────────────────────────
 //   순서: 별칭 → specialty(정본) → 코어 표 → 플레이어 전용 유도값.
@@ -9179,6 +9180,39 @@ function cookMap() {
   for (const [raw, r] of Object.entries(RAW)) o[r.cooked] = { cost: { [raw]: 1 }, produces: { [r.cooked]: 1 }, label: r.cookedKo, item: true };
   return o;
 }
+// ── ⑤ 훈제 [T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` — 켬 기본(위 `on()` 이 켜진 판에서) · `=0` = 이 칸들이 빈 표 = 종전 바이트] ──
+//   왜: 사냥한 고기(`meat_game` · `meat_bear`)는 훈제 레시피(`spoil.PRESERVE.smoke_meat` `from: 'meat_raw'`)를 못 탔다(T2036 봇 판 — 갈 곳 4/11).
+//   ★결과물은 그 레시피 그대로(훈제 · 모닥불 · 땔감 1 · 날 수 · 보관일 · 갈증) — **레시피 줄을 새로 안 쓴다.** `from` 에 사냥 고기를 더하고
+//     산출만 넣은 고기를 따른다(`outBy` — 어종별 건어물 T1128 과 같은 문법 · `spoil.resolveFrom` 이 푼다).
+//   ★왜 `smoked_meat` 를 그대로 내지 않나: 훈제육 1개의 열량 = 레시피 첫 원물 `meat_raw` 1개(1,500 kcal — `kcal._preservedKcal`) ·
+//     사슴·들짐승고기 1개는 1,200 kcal 라 1 → 1 로 훈제육을 내면 1개마다 300 kcal 가 공짜로 분다(곰고기 1,610 은 110 이 준다).
+//     ⇒ 산출 = 원물마다 훈제 품목 하나(열량 = 넣은 그 고기 한 개 — `kcal._preservedKcal` outBy 갈래 · 수를 여기 안 적는다).
+//   · 무게 = 원물 kg × (훈제육 kg ÷ 날고기 kg) — 이 세계가 이미 쓰는 훈제 잔량비(`specialty.smoked_meat.weight` 0.62 ÷ `meat_raw` 1.0).
+//   · 보관일 · 먹기 효과 = 훈제육 줄 그대로(`spoil.PRESERVED_ITEMS.smoked_meat` · `zone.PRESERVED_EFFECTS.smoked_meat`).
+//   · 곳간 · 거래소 = econ `smoked_meat` 칸으로 **열량으로** 접는다(곰고기 → 사슴·들짐승고기 · 어종 건어물 → 건어물 꼴 · `villages.PV_DEPOSIT_MAP`).
+//   ⚠econ 에 새 재화 0 · NPC 는 이 레시피를 안 탄다(플레이어 시설 대기열 `zone.doPreserve` 만 부른다).
+function preserveOn() {
+  if (typeof process !== 'undefined' && process.env && process.env.T2043_GAME_PRESERVE === '0') return false;
+  return on();
+}
+function smokedId(raw) { return 'smoked_' + raw; }
+function _rawKo(raw) {
+  const r = RAW[raw]; if (r && r.ko) return r.ko;
+  try { const sp = require('./specialty').RESOURCES[raw]; if (sp && sp.ko) return sp.ko; } catch (e) { /* 없음 */ }
+  return raw;
+}
+// 원물 → 훈제 품목(`spoil.PRESERVE.smoke_meat.outBy`) — 꺼짐이면 빈 표
+function smokeOutBy() { const o = {}; if (!preserveOn()) return o; for (const raw of Object.keys(RAW)) o[raw] = smokedId(raw); return o; }
+// 훈제 품목 표 — id → { ko, from }
+function smokeItems() { const o = {}; if (!preserveOn()) return o; for (const raw of Object.keys(RAW)) o[smokedId(raw)] = { ko: '훈제 ' + _rawKo(raw), from: raw }; return o; }
+// 훈제 품목 kg — weights 가 제 `kgOf` 를 넘긴다(맞물림 금지)
+function smokeWeightMap(kgOf) {
+  const o = {}; if (!preserveOn()) return o;
+  const a = kgOf('smoked_meat'), b = kgOf('meat_raw');
+  if (!(a > 0 && b > 0)) return o;
+  for (const [id, it] of Object.entries(smokeItems())) { const k = kgOf(it.from); if (k > 0) o[id] = k * a / b; }
+  return o;
+}
 // ★★zone.js 접점은 **이 한 줄뿐이다**(`GameMeat.install({...})` — `tidal.install` 바로 아래). 이미 있는 줄은 안 덮는다.
 function install(tables) {
   if (!on()) return false;
@@ -9189,7 +9223,7 @@ function install(tables) {
   return true;
 }
 
-module.exports = { LB_G, RAW, ALIAS, on, yieldOf, weightMap, shelfMap, lotItems, foodMap, labelMap, cookMap, install };
+module.exports = { LB_G, RAW, ALIAS, on, yieldOf, weightMap, shelfMap, lotItems, foodMap, labelMap, cookMap, install, preserveOn, smokedId, smokeOutBy, smokeItems, smokeWeightMap };
 
 ;return module.exports;})();
   modules["spoil"]=(function(){var module={exports:{}};Object.defineProperty(module,"exports",{get:function(){return modules["spoil"];},set:function(v){modules["spoil"]=v;}});module.exports={};var exports=module.exports;var require=req;var window=undefined;
@@ -9499,6 +9533,17 @@ const PRESERVE = {
     PRESERVE.dry_fish.outBy = _FP.outBy('dry');
     PRESERVE.pickle_fish.outBy = _FP.outBy('pickle');
     PRESERVE.pickle_fish.out = 'pickled_fish';   // 이름 없는 잡어(`fish`)를 절이면 생선 절임(남새 절임이 아니다)
+  } }
+// ★★[T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 이 블록 무동작(종전 바이트)] **사냥 고기도 훈제를 탄다.**
+//   `smoke_meat` 줄(시설 · 날 수 · 땔감)은 그대로 — `from` 에 사냥 고기를 더하고 산출만 넣은 고기를 따른다(`outBy` · 위 어종 건어물과 같은 문법).
+//   `from[0]` 은 `meat_raw` 그대로다 — 훈제육(`smoked_meat`)의 열량은 종전처럼 날고기 한 개(`kcal._preservedKcal`).
+//   품목 · 까닭(왜 훈제육으로 안 내나 — 열량 1,200 ≠ 1,500)은 `game-meat.js` ⑤ 가 정본이다 · 보관일은 훈제육 곡선 그대로.
+{ let _GM = null; try { _GM = require('./game-meat'); } catch (e) { _GM = null; }
+  if (_GM && typeof _GM.preserveOn === 'function' && _GM.preserveOn()) {
+    const _sm = PRESERVED_ITEMS.smoked_meat.shelf, _ob = _GM.smokeOutBy();
+    for (const [id, it] of Object.entries(_GM.smokeItems())) { PRESERVED_ITEMS[id] = { ko: it.ko, shelf: _sm }; SHELF_DAYS[id] = _sm; }
+    PRESERVE.smoke_meat.from = [PRESERVE.smoke_meat.from, ...Object.keys(_ob)];
+    PRESERVE.smoke_meat.outBy = _ob;
   } }
 
 // 이 레시피를 지금 걸 수 있나 — **상한 재료는 못 넣는다**(상한 걸 말려도 상한 것이다).
@@ -12644,9 +12689,9 @@ if (process.env.T602_NEW_FISH === '1') Object.assign(KCAL_PER_KG, {
 //   (날것 · 살 — 도살 드롭은 뼈 없는 살코기라 가식부 1.0 · 단백질 23.0g · 지방 2.42g/100g). 위 `meat_raw` 주석 "1,200~1,600" 의 아래 끝과 같다.
 //   ⚠국가표준식품성분표(농진청)의 사슴 줄은 이번 판 못 찾았다(조회 오류 — 보고 표) · 곰 고기도 같은 품목(meat_game)이라 이 줄을 먹는다(곰 성분 미확인).
 //     ★[T694] 켬(`T694_GAME_MEAT=1`)이면 곰 드롭은 곰고기(`meat_bear`)라 아래 제 줄을 먹는다.
-//   ⚠곳간·거래 값은 안 바뀐다 — meat_game 은 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 줄이 없어
-//     넣기·꺼내기·거래소·게시판·보상 환산(`econUnitsOf`·`itemsOf`)이 이 품목을 아예 안 다룬다(`test-drop-kg` 가 잰다).
-//     ★[T694] 켬이면 그 표에 줄이 선다(`villages.js` T694 블록 · `test-game-meat` 가 잰다).
+//   ★곳간·거래 — [T694] 켬(기본)이면 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 `meat_game` 줄이 서서 넣기·꺼내기·거래소·게시판·
+//     보상 환산(`econUnitsOf`·`itemsOf`)이 이 열량으로 다룬다(`villages.js` T694 블록 · `test-game-meat` 가 잰다 · T2036 봇 판이 곳간 · 거래소에서 확인).
+//     `T694_GAME_MEAT=0` 되돌림이면 줄이 없어 아예 안 다룬다(`test-drop-kg` 가 잰다). [T2043 글자 고침 — 옛 글은 "줄이 없어 안 바뀐다"]
 if (require('./animals').dropKgOn()) KCAL_PER_KG.meat_game = 1200;   // USDA FDC 173855 — 120 kcal/100g
 // ★★[T694 2026-10-11 · 손잡이 `T694_GAME_MEAT=1` — 없음 = 끔 = 이 줄이 없다(main 바이트)] **곰고기(`meat_bear`)의 열량 줄** — 위 T647 줄의 회부 ①("곰 고기도 사슴 열량").
 //   값 = **USDA FoodData Central · SR Legacy "Game meat, bear, raw"(FDC ID 173845 · NDB 17146)** 161 kcal/100g × 10 = 1,610 kcal/kg
