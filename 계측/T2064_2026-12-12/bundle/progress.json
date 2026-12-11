@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "tag": "bundle",
+ "seed": 1020,
+ "days": 800,
+ "every": 100,
+ "dir": "/tmp/t2064/bundle",
+ "ck": 800,
+ "segs": [
+  {
+   "from": 0,
+   "to": 100,
+   "sec": 245.9,
+   "code": 0,
+   "at": "2026-12-11T16:56:09.500Z"
+  },
+  {
+   "from": 100,
+   "to": 200,
+   "sec": 232.2,
+   "code": 0,
+   "at": "2026-12-11T17:00:02.507Z"
+  },
+  {
+   "from": 200,
+   "to": 300,
+   "sec": 375.9,
+   "code": 0,
+   "at": "2026-12-11T17:06:19.170Z"
+  },
+  {
+   "from": 300,
+   "to": 400,
+   "sec": 600.2,
+   "code": 0,
+   "at": "2026-12-11T17:16:20.510Z"
+  },
+  {
+   "from": 400,
+   "to": 500,
+   "sec": 964,
+   "code": 0,
+   "at": "2026-12-11T17:32:26.540Z"
+  },
+  {
+   "from": 500,
+   "to": 600,
+   "sec": 1184.4,
+   "code": 0,
+   "at": "2026-12-11T17:52:12.770Z"
+  },
+  {
+   "from": 600,
+   "to": 700,
+   "sec": 1674.3,
+   "code": 0,
+   "at": "2026-12-11T18:20:10.041Z"
+  },
+  {
+   "from": 700,
+   "to": 800,
+   "sec": 1755.9,
+   "code": 0,
+   "at": "2026-12-11T18:49:27.822Z"
+  }
+ ],
+ "done": true,
+ "env": {
+  "T1769_BIRTH_IN_K": "1",
+  "T2064_OUT": "/tmp/t2064/bundle/obs",
+  "T745_VCLOCK": "1",
+  "NODE_OPTIONS": "--require /tmp/t2064/obs64.cjs",
+  "T1545_JOB_SCALE": "1",
+  "T1783_K_FIELD_FULL": "1",
+  "T699_ROUTE_CACHE": "/tmp/durango-route-cache",
+  "VILLAGE_CARAVAN_MAX": "0",
+  "T400_BUILD_ACT": "0",
+  "T1769_K_FOOD_MARG": "1"
+ },
+ "started": "2026-12-11T16:52:03.382Z",
+ "tries": 0,
+ "ended": "2026-12-11T18:49:28.142Z"
+}
