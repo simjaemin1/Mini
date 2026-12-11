@@ -3562,6 +3562,27 @@ function syncVillageClothes(vil, players, econMod) {
   }
 }
 
+// ★★[T2078 2026-12-12 · S16 T2074 덧 · PM 결정 "화면에 옷을 입은 마을 사람은 몸 추위도 그 옷만큼 덜 탄다"] 손잡이 `T2078_NPC_CLOTH_WARM`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄이 안 선다 = 종전 바이트)
+//   까닭: 마을 몸 집 안 추위(`zone.js _t1518NpcCold` · T1518)는 장비 칸(`equipSlots`)만 읽어 방한 0 이었다 — 위 T125 가 곳간 옷 벌수만큼 붙이는 `_simCloth` 는 그림에만 쓰였다(T2074 `맨몸.md`).
+//   켬 = 장비 칸에 옷이 없고 `_simCloth`(재질 이름)가 붙은 몸은 그 재질 옷 한 벌이 플레이어에게 주는 방한(`clothes.warmthOf(mat)` 정본 · 새 수 0). 안 붙은 몸(벌수 < 사람) = 0 그대로.
+//   다시 뜸: `_simCloth` 는 저장 밖이고 날 마감(`_popOne`)에서만 붙는다 → 켬이면 그 마을의 첫 추위 걸음에서 이 프로세스에 한 번 `syncVillageClothes` 를 부른다(같은 함수 · 같은 곳간 · 같은 순서).
+const T2078_NPC_CLOTH_WARM = process.env.T2078_NPC_CLOTH_WARM === '1';
+const _t2078Done = new Set(), _t2078W = new Map(), t2078Stat = { sync: 0, warm: 0, bare: 0 };
+function t2078Warmth(p) {
+  if (!T2078_NPC_CLOTH_WARM || !p || p.simVillageId == null) return 0;
+  if (!_t2078Done.has(p.simVillageId)) {
+    _t2078Done.add(p.simVillageId);
+    const vil = state.byDbId && state.byDbId.get(p.simVillageId);
+    if (vil && state.deps && state.deps.players) { syncVillageClothes(vil, state.deps.players, state.econ); t2078Stat.sync++; }
+  }
+  const m = p._simCloth;
+  if (!m) { t2078Stat.bare++; return 0; }
+  let w = _t2078W.get(m);
+  if (w === undefined) { w = 0; try { w = +require('./clothes').warmthOf(m) || 0; } catch (e) { w = 0; } _t2078W.set(m, w); }
+  t2078Stat.warm++;
+  return w;
+}
+
 // =============================================================================
 // Stage 4A — 건물 실물화 ①: 회관·집 → 기존 buildings 테이블(wall/floor 행).
 //   · owner 'npc_simvil_<dbId>' — zone.js 부팅 wipe("owner_id LIKE 'npc_%'", ~1001행)가 매 부팅
@@ -27068,6 +27089,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   villageNear: _villageNear,   // ★[T1132] 회관 패널 보기 · 기부 = 마을 화면 · 게시판 · 거래소와 같은 술어 하나(260px · 함수 그대로 — 사본 0)
   t1315Stat, _warCorpsePid, _warFallPid, T1315_WAR_CORPSE,   // ★[T1315] 전장 몸 누운 몸 — 판 자(`t577-server-hook` 켬 칸) · 하네스가 같은 문을 부른다
   bodyExitStats, noteBodyExit, tickBodyExits,   // ★[T590] 줄어드는 몸 — 판 자(`t577-server-hook`)가 까닭별 수를 읽는다 · 하네스가 같은 문을 부른다
+  T2078_NPC_CLOTH_WARM, t2078Warmth, t2078Stat,   // ★[T2078] 마을 몸 옷 방한(끔 기본)
   t1518HearthF, t1518Stat, t1518NpcColdStep,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기)
   t1197BodyStep, __t1197: { person: _t1197Person, meal: _t1197BodyMeal, dieBody: _t1197DieBody, stat: _t1197Stat, on: _t1197On },
   __t1198: { sync: _t1198Sync, jobs: _t1198Jobs, stat: _t1198Stat, on: _t1198On },   // ★[T1198] 명부 ↔ 몸 1:1 — 판 자가 셈을 읽는다   // ★[T1197] 몸 게이지 — 존 `_gaugeStep` 이 흘림을 부른다 · 하네스가 같은 문을 부른다
