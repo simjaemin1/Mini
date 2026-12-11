@@ -20882,6 +20882,14 @@ function _t2001Replay(G) {
   finally { _t2001Stat.ms += Number(process.hrtime.bigint() - t0) / 1e6; }
   if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // 부팅 base = 읽은 행 · 얹고 쓴 행(★[T2011] 끔으로 얹었으면 base 를 안 세운다 — 끔 = 문이 일지를 안 탄다)
 }
+// ★[T2042] 문이 사람 몫을 걸 마을의 dbId — `t983Save` 와 같은 인자(마을 객체 · econ · dbId · 이름) · 못 찾으면 null(사람 몫을 안 건다 = 종전)
+function t2042VidOf(v) {
+  let vil = null;
+  if (v && typeof v === 'object') vil = v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null;
+  else if (typeof v === 'number') vil = villageByDbId(v);
+  else if (typeof v === 'string') vil = (state.villages || []).find((x) => x.name === v) || null;
+  return vil && vil.dbId != null ? vil.dbId | 0 : null;
+}
 // ★[T983] 거래 순간 곳간 행 저장 — 부르는 자리(zone.js): 곳간 넣기 · 기부 · 거래소 · 납품 · 촌장 꺼내기 · 철기 위세품 팔기. 인자 = 마을 객체 · dbId · 마을 이름 중 하나.
 function t983Save(v, tok) {
   if (!T983_GRANARY_SAVE) return false;
@@ -26990,6 +26998,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   _t341TripsPerDay, _t341TreesPerLoad, _t398Cells,   // ★[T341] 하루 왕복 수·짐당 그루 — **걸음이 정한다**(하네스가 유도를 다시 계산해 대조한다) · ★[T398] 나무꾼 후보 셀(고리 · 자·하네스가 이 함수를 부른다)
  
   t983Save, t983On: () => T983_GRANARY_SAVE,
+  t2042VidOf,   // ★[T2042] 사람 빚을 걸 마을
   t1996Begin, t1996RelicBegin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, baseRaw: (vid, x) => { const v = villageByDbId(vid); if (!v) return null; const o = _t1996BS.get(v) || null; if (x === null) _t1996BS.delete(v); else if (x) _t1996BS.set(v, x); return o; },   // ★[T2011] 하네스 — 그 마을 base 를 빼고(null) · 돌려놓는다(앞 값)
     base: (vid) => { const v = villageByDbId(vid); return v ? { B: (_t1996BS.get(v) || {}).B || null, S: (_t1996BS.get(v) || {}).S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
