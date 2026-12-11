@@ -23219,8 +23219,8 @@ function zonePublicMeta() {
 }
 
 server.listen(PORT, () => {
-  if (_t2058) { try { require('./terrain-memo-disk').save(); } catch (e) {} _t2058 = null; }   // ★[T2058] 부팅 끝 — 굽기(배경) 앞 · 끔이면 무동작
   _t333Prebake();   // ★[T333] 기동을 막지 않고 배경으로 굽는다(위 주석)
+  if (_t2058) { try { require('./terrain-memo-disk').save(); } catch (e) {} _t2058 = null; }   // ★[T2058] 부팅 끝 — 굽기는 위 줄이 첫 조각을 `setTimeout` 에 걸었을 뿐(아직 0칸)이라 이 메모 = 부팅이 센 칸 · 끔이면 무동작
   _t1138Prebake();  // ★[T1138] 문 그래프 표 — 마을 묻기 창 먼저(배경 · 위 `_t678Tick` 곁 머리글)
   _t565Start();     // ★[T565] 큰 지도도 같은 결 — 배경에서 한 번(한 조각 4ms 까지)
   console.log(`[${ZONE_ID}] 🌏 zone server up on :${PORT}  latency=${LATENCY_MS}ms (RTT≈${LATENCY_MS*2}ms)  [netcode=K19 입력1개=1스텝]`);
