@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 3
+// @bait 4
 // @date-ok 기록 파일 줄 상한 픽스처(옛 줄의 날짜는 그냥 글자)
 'use strict';
 // === scripts/test-t2040-seed-cache.js — T2040 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE=1` · 끔 기본) ===
@@ -19,10 +19,12 @@
 //   ⑪ 둘 나란히(셋) 한 폴더 — 깨짐 0 · 파일 1 · 임시 파일 0 · 지문 셋 다 같음
 //   ⑫ 글자 — 손잡이는 `=== '1'` 만 켬(끔 기본)
 //   ⑬ 판마다 다른 경로 값 손잡이(러너 `T577_OUT` · `T577_DIR`)는 열쇠 밖 — 둘째 판이 읽음 · 값 손잡이를 더하면 빗나감
-//   미끼 셋(제품 한 곳씩 · 바꾼 자리 1곳):
+//   ⑭ [T2058 덧 · 회부 3] 마을 행 0 + 지은 다리가 있는 세계(존이 넘기는 세계 층 `t2040World`) — 다리 없는 세계가 적은 표를 안 씀(빗나감) · 지문 = 그 세계의 끔 지문 · 같은 다리 세계 둘째 판은 읽음
+//   미끼 넷(제품 한 곳씩 · 바꾼 자리 1곳):
 //     files  열쇠에서 실린 모듈 파일 내용을 뺌   → ④ 빨강(바뀐 지형 파일인데 옛 표를 읽음)
 //     cert   읽을 때 증명을 안 봄               → ⑤ 빨강(술어가 다른데 옛 표를 읽음)
 //     fert   읽은 판이 비옥도 마당을 안 되돌림  → ③ 빨강(시딩 뒤 상태가 다름)
+//     world  열쇠에서 세계 층(다리 · 환호)을 뺌  → ⑭ 빨강(다리 세계가 다리 없는 표를 읽음)
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +35,7 @@ const BAITS = {
   files: { from: "  for (const f of Object.keys(require.cache).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`)).sort()) { try { C.update(`\\n${path.relative(root, f)}:`); C.update(fs.readFileSync(f)); } catch (e) {} }\n  _t2040S.keyMs", to: "  _t2040S.keyMs" },
   cert: { from: "if (g && _t2040Check(ta, g.sam)) { _t40.got = g;", to: "if (g) { _t40.got = g;" },
   fert: { from: "if (_t40.got.fert && ta.prepareFert) ta.prepareFert(", to: "if (false) ta.prepareFert(" },
+  world: { from: "C.update('|W' + (ta && typeof ta.t2040World === 'function' ? JSON.stringify(ta.t2040World()) : '없음'));", to: "C.update('|W없음');" },
 };
 const K = 5;   // 세계 하나 = 후보 다섯 곳
 
@@ -69,7 +72,11 @@ if (process.argv.includes('--worker')) {
   const blk0 = (x, y) => { const k = Math.floor(x / SZ) * 65536 + Math.floor(y / SZ); let v = _mb.get(k); if (v === undefined) { v = isRock(x, y) || isWater(x, y); _mb.set(k, v); } return v; };
   const c0 = T.siteCandidates(Z)[0], cx0 = Math.round(c0.x / SZ), cy0 = Math.round(c0.y / SZ);
   const blk = process.env.T2040T_TERR === '1' ? (x, y) => (Math.abs(Math.floor(x / SZ) - cx0) <= 40 && Math.abs(Math.floor(y / SZ) - cy0) <= 40 && ((Math.floor(x / SZ) + Math.floor(y / SZ)) % 3 === 0)) || blk0(x, y) : blk0;
-  const ta = P.makeTerrainAdapter(T, ZONE, { isTerrainBlockedLocal: blk, isWaterTileLocal: isWater });
+  //   ★[⑭] 지은 다리 세계 — 후보 조각에서 먼 물 칸 둘(시딩이 안 묻는 자리 · 증명 표본이 못 잡는 곳 = 열쇠만으로 갈려야 한다)
+  const _br = process.env.T2040T_BRIDGE === '1' ? [7, 7, 8, 7] : null, _brS = new Set(_br ? ['7,7', '8,7'] : []);
+  const deps = { isTerrainBlockedLocal: blk, isWaterTileLocal: isWater };
+  if (_br) Object.assign(deps, { isBridgeLocal: (x, y) => _brS.has(Math.floor(x / SZ) + ',' + Math.floor(y / SZ)), t2040World: () => ({ br: _br.slice(), dt: [] }) });
+  const ta = P.makeTerrainAdapter(T, ZONE, deps);
   const t0 = Date.now();
   const rows = D.seed(db, T, ta, ZONE);
   const ms = Date.now() - t0;
@@ -97,6 +104,7 @@ function envOf(o) {
   if (o.terr) env.T2040T_TERR = '1';
   if (o.root) env.T2040T_ROOT = o.root;
   if (o.bait) env.T2040T_BAIT = o.bait;
+  if (o.bridge) env.T2040T_BRIDGE = '1';
   if (o.extra) Object.assign(env, o.extra);
   return env;
 }
@@ -172,7 +180,10 @@ function copyTree() {
   const E1 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'a', 'x.json'), T577_DIR: path.join(BASE, 'a') } });
   const E2 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T577_DIR: path.join(BASE, 'b') } });
   const E3 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T9999_FAKE: '1' } });
-  for (const [k, r] of Object.entries({ E1, E2, E3, F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
+  // 마을 행 0 + 지은 다리 세계(⑭)
+  const Dw = path.join(BASE, 'world'); const FW = run({ bridge: 1 });
+  const W1 = run({ dir: Dw, on: 1 }), W2 = run({ dir: Dw, on: 1, bridge: 1 }), W3 = run({ dir: Dw, on: 1, bridge: 1 });
+  for (const [k, r] of Object.entries({ FW, W1, W2, W3, E1, E2, E3, F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
   console.log(`  끔 시딩 ${F0.ms}ms · 켬 첫 판 ${A1.ms}ms(열쇠 ${A1.S.keyMs}ms · 쓰기 ${A1.S.writeMs}ms · 표본 ${A1.S.sam}칸) · 켬 둘째 판 ${A2.ms}ms(읽기 ${A2.S.readMs}ms · 증명 ${A2.S.q}칸 ${A2.S.checkMs}ms) · 마을 ${F0.n}`);
   check('① 끔 — 표 셈 0 · 시딩 파일 0(폴더가 있어도)', () => {
     assert.strictEqual(F0.on, false); for (const r of [F0, F0d]) assert.strictEqual(r.S.hit + r.S.miss + r.S.wrote + r.S.bad, 0); assert.strictEqual(seeds(Dm).filter((f) => false).length, 0);
@@ -220,6 +231,10 @@ function copyTree() {
   check('⑬ 경로 값 손잡이(T577_OUT · T577_DIR — 판마다 다름)는 열쇠 밖: 둘째 판 읽음 · 값 손잡이(T9999_FAKE=1)를 더하면 빗나감', () => {
     assert.strictEqual(E1.S.wrote, 1); assert.strictEqual(E2.S.hit, 1, 'path knob changed key'); assert.strictEqual(E2.fp, F0.fp); assert.strictEqual(E3.S.hit, 0, 'value knob ignored'); assert.strictEqual(E3.fp, F0.fp);
   });
+  check('⑭ 마을 행 0 + 지은 다리 세계 — 다리 없는 세계가 적은 표를 안 씀(빗나감 · 지음) · 지문 = 다리 세계 끔 지문 · 둘째 다리 판은 읽음', () => {
+    assert.strictEqual(W1.S.wrote, 1); assert.strictEqual(W2.S.hit, 0, '다리 세계가 다리 없는 표를 읽음'); assert.strictEqual(W2.S.miss, 1); assert.strictEqual(W2.S.wrote, 1);
+    assert.strictEqual(W2.fp, FW.fp); assert.strictEqual(W3.S.hit, 1, '같은 다리 세계는 읽어야'); assert.strictEqual(W3.fp, FW.fp); assert.notStrictEqual(W1.S.key, W2.S.key);
+  });
   check('⑫ 글자 — 손잡이는 `=== \'1\'` 만 켬', () => {
     const src = fs.readFileSync(path.join(ROOT0, 'server', 'villages.js'), 'utf8');
     assert(src.includes("const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE === '1';"));
@@ -237,6 +252,10 @@ function copyTree() {
   check('미끼 fert — 바꾼 자리 1곳(읽은 판이 비옥도 마당을 안 되돌림): ③ 빨강', () => {
     const d = baitDir('fert'); run({ dir: d, on: 1, bait: 'fert' }); const o = run({ dir: d, on: 1, bait: 'fert' });
     assert(o.S.hit === 1 && o.fp !== F0.fp, '③ 이 빨강이 아님');
+  });
+  check('미끼 world — 바꾼 자리 1곳(열쇠에서 세계 층을 뺌): ⑭ 빨강(다리 세계가 다리 없는 표를 읽음)', () => {
+    const d = baitDir('world'); run({ dir: d, on: 1, bait: 'world' }); const o = run({ dir: d, on: 1, bait: 'world', bridge: 1 });
+    assert(o.S.hit === 1, '⑭ 가 빨강이 아님');
   });
   console.log(`\n${pass} / ${fail}`);
   process.exit(fail ? 1 : 0);
