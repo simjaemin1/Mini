@@ -23319,6 +23319,38 @@
     "spawn node"
    ],
    "long": true
+  },
+  "test-t2075-fish-sell.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.4,
+   "same5": null,
+   "core": false,
+   "why": "3판만 잼"
   }
  },
  "at": "2026-12-11"
