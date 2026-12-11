@@ -85,7 +85,7 @@ const fails = (n, seg) => { try { return (fs.readFileSync(path.join(D(n), `seg-$
     made = n > 0;
     ok(made, '[상황] 옛 꼴 저장본 — 장부 칸 없음 · 길 위 캐러밴 세 칸 `{}`', `캐러밴 ${n}`);
   } else ok(false, '[상황] 옛 꼴 저장본 — B 체크포인트 없음');
-  const [C, Dd] = await Promise.all([run(['6', '1020', '--cuts', '4', '--tag', 'C', '--dir', D('C')], { T2073_PROBE_OUT: path.join(D('C'), 'p') }), made ? run(['--resume', D('D')]) : Promise.resolve({ code: -1 })]);
+  const [C, Dd] = await Promise.all([run(['6', '1020', '--cuts', '4', '--tag', 'C', '--dir', D('C')], { T1625_KNOWN_WORLD: '0', T2073_PROBE_OUT: path.join(D('C'), 'p') })   /* ★[T2095] 켬 기본 — 끔 팔은 '0' */, made ? run(['--resume', D('D')]) : Promise.resolve({ code: -1 })]);
   const metaC = fs.existsSync(path.join(D('C'), 'ck', 'w.db')) ? metaOf(path.join(D('C'), 'ck', 'w.db')) : null;
   const XC = P('C', 'exit').find((o) => o.day === 4);
   ok(C.code === 0 && !!metaC && !metaC.includes('k1625') && !metaC.includes('_t1625'), 'ⓒ 끔 체크포인트 메타에 새 칸 0(`k1625` · `_t1625` 글자 없음)', metaC ? `메타 ${(metaC.length / 1e6).toFixed(1)} MB · 코드 ${C.code}` : `코드 ${C.code}`);

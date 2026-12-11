@@ -152,7 +152,7 @@ function child(scen, env, mutate) {
   } catch (e) { return { err: String((e.stderr || e.message || '')).split('\n').slice(0, 3).join(' / ') }; }
 }
 const A1 = { T1625_KNOWN_WORLD: '1' }, A2 = { T1625_KNOWN_WORLD: '2' };
-const OFF = { T1625_KNOWN_WORLD: '' };
+const OFF = { T1625_KNOWN_WORLD: '0' };   // ★[T2095] 켬 기본 — 끔 팔은 '0'(미설정 = ㉯ 2)
 
 // 판정 — 미끼도 같은 판정을 탄다
 const quietVerdict = (R) => ({ quiet: !!R && !R.err && R.fresh === 0 && R.car === 0 && R.dayLate > R.day0 + 30,
@@ -162,11 +162,12 @@ const monoVerdict = (R) => !!R && !R.err && R.unit === 10 && R.dec === 0 && R.da
 console.log('[T1625 · T1626] 마을은 제가 들은 것만 안다 — 아는 것 장부 · 팔 둘(㉮ 접점만 · ㉯ + 이웃 사슬)');
 // ⓐ 끔
 {
-  const R = child('off', OFF), R3 = child('off', { T1625_KNOWN_WORLD: '3' });
-  ok(!R.err && R.knob === false && R.arm === 0 && R.ledger === false && R.hook === 'undefined' && R.war === 'undefined' && R.carFields === 0 && R.caravans > 0, 'ⓐ 끔(기본): 손잡이 거짓 · 장부 0 · v1 훅 0 · 전쟁 문 0 · 캐러밴 칸 0(캐러밴은 떴다)', JSON.stringify(R));
-  ok(!R3.err && R3.knob === false && R3.ledger === false && R3.war === 'undefined', 'ⓐ 밖의 값(`3`)도 끔', JSON.stringify(R3));
+  const R = child('off', OFF), R3 = child('off', { T1625_KNOWN_WORLD: '3' }), RU = child('off', { T1625_KNOWN_WORLD: '' });
+  ok(!R.err && R.knob === false && R.arm === 0 && R.ledger === false && R.hook === 'undefined' && R.war === 'undefined' && R.carFields === 0 && R.caravans > 0, 'ⓐ 끔(`=0` · 되돌림): 손잡이 거짓 · 장부 0 · v1 훅 0 · 전쟁 문 0 · 캐러밴 칸 0(캐러밴은 떴다)', JSON.stringify(R));
+  ok(!RU.err && RU.knob === true && RU.arm === 2 && RU.ledger === true, 'ⓐ [T2095] 미설정(빈 값) = 켬 ㉯ 2(켬 기본)', JSON.stringify(RU));
+  ok(!R3.err && R3.knob === true && R3.arm === 2 && R3.ledger === true, 'ⓐ 밖의 값(`3`)도 ㉯ 2(T2095 — `=0` · `=1` 만 따로)', JSON.stringify(R3));
   const B = fs.readFileSync(path.join(ROOT, 'sim', 'economy-engine.browser.js'), 'utf8');
-  ok(B.includes("process.env.T1625_KNOWN_WORLD === '1' || process.env.T1625_KNOWN_WORLD === '2'") && B.includes(WS_LINE.trim()), 'ⓐ 번들에 손잡이 · 읽는 줄이 실렸다(빈 env = 끔)');
+  ok(B.includes("return e === '0' ? 0 : e === '1' ? 1 : 2;") && B.includes(WS_LINE.trim()), 'ⓐ 번들에 손잡이 · 읽는 줄이 실렸다(빈 env = 켬 ㉯ · T2095)');
   let inl = true; try { execFileSync(process.execPath, [path.join(ROOT, 'sim', 'inline-engine.js'), '--check', path.join(ROOT, 'lab', '마을실험실.html'), path.join(ROOT, 'lab', '전쟁실험실.html')], { stdio: 'ignore' }); } catch (e) { inl = false; }
   ok(inl, 'ⓐ 랩 두 벌 인라인 = 번들(inline-engine --check)');
 }
