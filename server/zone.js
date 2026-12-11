@@ -37,6 +37,7 @@ const WebSocket = require('ws');
 const http = require('http');
 const { ZONES, WORLD, isNight, worldPhase, darknessLevel, findZoneAt, worldDistance, worldDeltaX, HANDOFF_COMMIT, T720_LON_DAY, SUNRISE_FRAC, phaseAdd, localPhase, T761_CLOCKS } = require('./zone-config');   // ★[T720] 경도 하루 1단계 손잡이 · 시각 한 식   // ★[T604 추신3] HANDOFF_COMMIT 정본 = zone-config(해안 지킴과 한 자리)
 const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
+require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);   // ★[T2097] 끔 기본 — 켬('1')이면 꺼져 있던 만큼 세계 시계 기점을 민다(다른 무엇이 epoch 를 읽기 전 · 끔 = 무동작)
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
@@ -12440,6 +12441,7 @@ function doFireFeed(player, id, item) {
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
   sendInventory(player);
+  if (canPersist(player)) savePlayer(player);   // ★[T2092 · T2088 두 배] 가방도 다른 일처럼 바로 쓴다 — 종전엔 불 행만 바로 쓰고 가방은 다음 저장까지 기다려, 그 사이 강제 종료면 땔감이 불에도 가방에도 있었다(T1565 켬 갈래 안 · 끔 = 무동작)
   send(player.ws, { type: 'notice', text: `🔥 ${ITEM_LABEL_SERVER[key] || key} 한 개를 넣었습니다 — 꺼질 때까지 약 ${Math.max(0, Math.round(b.data.fire.hrs * 10) / 10)}시간` });
   sendFacility(player);
   return true;

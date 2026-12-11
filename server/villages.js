@@ -27039,6 +27039,7 @@ function _t728Restore() {
   const row = state.db && state.db.getWorldMeta ? state.db.getWorldMeta(state.zoneId) : null;
   if (!row) { R.why = '메타 행 없음(첫 부팅 · 끔에서 켬으로)'; _t728Stat.restored = R; console.log(`[${state.zoneId}] 🏘️ [T728] 재기동 영속 — 마을 곁 칸 ${R.side} · ${R.why}`); return R; }
   const M = JSON.parse(row.data), W = state.world;
+  require('./t2097-resume').fixAnchor(M);   // ★[T2097] 켬이고 부팅이 시계를 밀었으면 앵커(epoch · at)도 같은 만큼(끔 = 무동작)
   if (T742_ZONE && M.t742) _t742MetaIn(M.t742);   // ★[T742] 날과 무관하게 넣는다(그 칸들은 제 날 칸을 들고 있다 · 위 `T742_ZONE` 주석)
   R.day = M.anchor ? M.anchor.day : null;
   // 번호 계수기는 언제나 앞으로만(겹친 번호 0 이 먼저다) · 난수와 캐러밴은 **그 날의 메타일 때만**(다른 날이면 이미 도착한 짐을 되살리게 된다 — 생성 금지)
