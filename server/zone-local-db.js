@@ -839,10 +839,30 @@ const stmtUpsertWorldMeta = db.prepare('INSERT INTO world_meta (zone, data, day,
 function getWorldMeta(zone) { return stmtGetWorldMeta.get(zone) || null; }
 function upsertWorldMeta(zone, dataJson, day) { stmtUpsertWorldMeta.run(zone, dataJson, day | 0, Date.now()); }
 // ★[T728] 마을 행 여럿 + 메타 행을 **한 트랜잭션**으로(종료 저장 · 하루 저장 끝) — 반쯤 쓰인 판이 남지 않게
+// ★★[T1996 · 곳간 거래 일지 · 손잡이 `T1984_DOOR_JOURNAL`(villages.js) — 표는 처음 쓸 때 만든다 · 표가 없으면 아래 두 함수는 종전 문장 그대로]
+//   플레이어 곳간 문이 원자 모드에서 온 세계 저장 대신 쓰는 "문 하나의 넣고 빼기" 줄(`granary-lots.journalEnd` 값). 마을 행이 쓰이면
+//   **같은 트랜잭션에서** 그 마을 일지를 지운다(행에 든 문과 일지에 든 문이 겹치거나 비는 순간 0).
+let _djOn = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'village_door_journal'").get();
+let _djIns = null, _djDel = null, _djAll = null, _djMax = null;
+function _djPrep() {
+  if (!_djOn) { db.exec('CREATE TABLE IF NOT EXISTS village_door_journal (zone TEXT NOT NULL, vid INTEGER NOT NULL, seq INTEGER NOT NULL, day INTEGER, at INTEGER, door TEXT, data TEXT NOT NULL, PRIMARY KEY (zone, vid, seq))'); _djOn = true; }
+  if (!_djIns) {
+    _djIns = db.prepare('INSERT INTO village_door_journal (zone, vid, seq, day, at, door, data) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    _djDel = db.prepare('DELETE FROM village_door_journal WHERE vid = ?');
+    _djAll = db.prepare('SELECT zone, vid, seq, day, at, door, data FROM village_door_journal WHERE zone = ? ORDER BY vid, seq');
+    _djMax = db.prepare('SELECT MAX(seq) AS m FROM village_door_journal');
+  }
+}
+function appendDoorJournal(zone, vid, seq, day, door, data) { _djPrep(); _djIns.run(String(zone), vid | 0, seq | 0, day | 0, Date.now(), door == null ? null : String(door), String(data)); return true; }
+function getDoorJournal(zone) { if (!_djOn) return []; _djPrep(); return _djAll.all(String(zone)); }
+function clearDoorJournal(zone, vid) { if (!_djOn) return 0; _djPrep(); return _djDel.run(vid | 0).changes; }
+function doorJournalMaxSeq() { if (!_djOn) return 0; _djPrep(); const r = _djMax.get(); return (r && r.m) | 0; }
+function doorJournalOn() { return _djOn; }
 function saveVillagesAndMeta(rows, zone, metaJson, day) {
+  if (_djOn) _djPrep();   // ★[T1996] 표가 있을 때만(문장 준비는 트랜잭션 밖)
   db.exec('BEGIN IMMEDIATE');
   try {
-    for (const r of rows) stmtUpdateVillageState.run(r.econ, r.pop | 0, r.day | 0, r.id);
+    for (const r of rows) { stmtUpdateVillageState.run(r.econ, r.pop | 0, r.day | 0, r.id); if (_djOn) _djDel.run(r.id | 0); }   // ★[T1996] 그 행의 일지도 같은 트랜잭션에서
     if (metaJson != null) stmtUpsertWorldMeta.run(zone, metaJson, day | 0, Date.now());
     db.exec('COMMIT');
   } catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
@@ -855,7 +875,13 @@ function insertVillage(v) {
   const r = stmtInsertVillage.run(v.zone, v.name, v.cx | 0, v.cy | 0, v.population | 0, v.econ_state || null, v.day | 0, Date.now());
   return r.lastInsertRowid;
 }
-function updateVillageState(id, econState, population, day) { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); }
+function updateVillageState(id, econState, population, day) {
+  if (!_djOn) { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); return; }   // 표 없음 = 종전 한 문장
+  _djPrep();   // ★[T1996] 표가 있으면 행 쓰기 + 그 마을 일지 지우기를 한 트랜잭션으로
+  db.exec('BEGIN IMMEDIATE');
+  try { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); _djDel.run(id | 0); db.exec('COMMIT'); }
+  catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+}
 function insertVillageBuilding(b) {
   const r = stmtInsertVillageBuilding.run(b.village_id, b.type, b.cx | 0, b.cy | 0, b.floors | 0, b.data || null, Date.now());
   return r.lastInsertRowid;
@@ -1052,6 +1078,7 @@ console.log(`[${ZONE_ID}/db] 로컬 zone DB 준비됨: ${DB_PATH}`);
 _walStart();   // ★[T696] 표를 다 세운 뒤가 아니어도 된다(체크포인트는 표와 무관)
 module.exports = {
   db, walTick, walPerf,   // ★[T696]
+  dbPath: DB_PATH,   // ★[T2030] 세계 DB 자리 — 부팅 거리 표 디스크 캐시 기본 폴더(`villages.js` `_t2019Dir` · 곁 `.dist-cache/`)
   getResources, insertResource, updateResourceHp, deleteResource,
   getBuildings, getBuildingsInRect, insertBuilding, updateBuildingData, deleteBuilding,
   getMobs, insertMob, updateMobState, deleteMob,
@@ -1064,6 +1091,7 @@ module.exports = {
   upsertPickedSeed, getAllPickedSeeds, deletePickedSeed,   // ★[T495] 부분 수확 — 개체에 남은 단위(켠 팔만 · 표는 처음 쓸 때)
   // §4-4 마을 시뮬 (villages.js)
   getWorldMeta, upsertWorldMeta, saveVillagesAndMeta,   // ★[T728]
+  appendDoorJournal, getDoorJournal, clearDoorJournal, doorJournalMaxSeq, doorJournalOn,   // ★[T1996] 곳간 거래 일지(켬에서만 쓴다 · 표는 처음 쓸 때)
   t1331Save, t1331Load,   // ★[T1331] 짐승 몸 표(켬만 부른다 · 표는 처음 부를 때)
   getVillagesByZone, insertVillage, updateVillageState, insertVillageBuilding, getVillageBuildings, updateVillageBuildingData,
   getVillageFarmInCellRect, getVillageStructRows,
