@@ -2205,7 +2205,9 @@ const T1783_K_FIELD_FULL = !(typeof process !== 'undefined' && process.env && pr
 //     ⓚ₂ marg(`T1769_K_FOOD_MARG`)와 밭 채움(`T1783_K_FIELD_FULL`)이 켜져 있을 때만 탄다.
 //   ㈎ `T2072_K_BIRTH_NOW=1` — 출생 쪽 곱(`t1769ModF` · ⓚ₂ `T1769_BIRTH_IN_K` 블록 안)이 읽는 K 를 min(K, 그날 먹을 것 K `_prodKraw` · EMA 앞)으로. 죽음 쪽(로지스틱)은 K(EMA) 그대로.
 const T2072_K_TOOL_SHARE = (typeof process !== 'undefined' && process.env && process.env.T2072_K_TOOL_SHARE === '1');
-const T2072_K_BIRTH_NOW = (typeof process !== 'undefined' && process.env && process.env.T2072_K_BIRTH_NOW === '1');
+//   ㈎′ `T2072_K_BIRTH_NOW=gate`(T2076 · 계측 팔) — ㈎ 에 더해 문 K 의 먹을 것 몫(prodK)을 min(33날 EMA, 그날 먹을 것 K)으로(로지스틱 · 문 둘 다 이 K 를 읽음 · EMA 칸 자체는 그대로 쌓임).
+const T2072_K_BIRTH_NOW = (typeof process !== 'undefined' && process.env && (process.env.T2072_K_BIRTH_NOW === '1' || process.env.T2072_K_BIRTH_NOW === 'gate'));
+const T2072_K_GATE_NOW = (typeof process !== 'undefined' && process.env && process.env.T2072_K_BIRTH_NOW === 'gate');
 function t2072ToolMix(st, deps, stoneQ) {   // 도구 쓰는 사람 deps 에게 곳간 도구를 좋은 것부터 나눈 배수(생산 줄 `toolBoostShared` 와 같은 식 · deps 0 = 1)
   if (!(deps > 0)) return { tb: 1.0, ni: 0, nb: 0, ns: 0, nn: 0 };
   const ni = Math.min(deps, st.iron_tool || 0);            // 철도구(1.8×, 레거시 잔재만 — 신규 생산 0)
@@ -7366,7 +7368,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     if (T1149.k) _prodKraw += totalFoodEquivalent(v) / t1149LeanDays(day) / DAILY_FOOD_CONSUMPTION;   // ★[T1149 ⓐ] + 곳간이 다음 봄까지 먹일 사람
   }
   v._prodKema = v._prodKema === undefined ? _prodKraw : 0.97 * v._prodKema + 0.03 * _prodKraw;
-  const prodK = v._prodKema;
+  const prodK = T2072_K_GATE_NOW ? Math.min(v._prodKema, Math.max(POP_MIN, _prodKraw)) : v._prodKema;   // ★[T2072 ㈎′ · T2076] gate = 문 K 먹을 것 몫이 그날 값을 함께 읽음(끔 = 종전)
   // ★도구 마모 — 내구재라 천천히 닳음(반감기 ~19년). 인구 성장으로 1인당 도구가 희석되면 대장간이 보충.
   //   (예전 0.2%/일은 반감기 1.4년 = 비현실적으로 빨라 도구 고갈→붕괴 유발)
   // ★도구 마모 현실화 — 청동기 도구는 소모품(부러지고 갈아야 함). 돌<청동<철 순 내구(반감기 돌~1.3·청동~2·철~3년).
@@ -10272,7 +10274,7 @@ module.exports = { t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,  
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1964_DRY_LAND, T1964_DRY_CUT, t1964IsDry, t1964DryLand, T1783_K_FIELD_FULL, t1783FieldMul, T2072_K_TOOL_SHARE, T2072_K_BIRTH_NOW, t2072ToolMix, t2072Added,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1964_DRY_LAND, T1964_DRY_CUT, t1964IsDry, t1964DryLand, T1783_K_FIELD_FULL, t1783FieldMul, T2072_K_TOOL_SHARE, T2072_K_BIRTH_NOW, T2072_K_GATE_NOW, t2072ToolMix, t2072Added,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다

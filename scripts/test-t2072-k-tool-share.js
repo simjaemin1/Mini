@@ -32,7 +32,7 @@ if (process.env.T2072_CHILD === '1') {
   };
   const log = console.log; console.log = () => {};
   const E = require(SIM);
-  const out = { K: [E.T2072_K_TOOL_SHARE, E.T2072_K_BIRTH_NOW] };
+  const out = { K: [E.T2072_K_TOOL_SHARE, E.T2072_K_BIRTH_NOW, E.T2072_K_GATE_NOW] };
   try {
     if (typeof E.t2072ToolMix === 'function') {
       out.mix = [E.t2072ToolMix({ tool: 10 }, 10, 1.4).tb, E.t2072ToolMix({ tool: 10 }, 40, 1.4).tb, E.t2072ToolMix({ tool: 10, iron_tool: 2, bronze_tool: 3 }, 20, 1.4).tb, E.t2072ToolMix({ tool: 10 }, 0, 1.4).tb];
@@ -40,7 +40,7 @@ if (process.env.T2072_CHILD === '1') {
     }
     const v = E.createVillage({ name: '시험', initialPop: 20, fertility: 1, water: 0.5, game: 0.6, wood: 1, ore: 0.5, stone: 0.25 });
     v.storage.tool = +process.env.T2072_TOOLS; v.storage.iron_tool = 0; v.storage.bronze_tool = 0;
-    E.tickVillage(v, 100); const L = E.t1748Last ? E.t1748Last() : null; out.r1 = L && L.prodRaw;
+    E.tickVillage(v, 100); const L = E.t1748Last ? E.t1748Last() : null; out.r1 = L && L.prodRaw; out.k1 = v._dpDebug && v._dpDebug.K;
     for (let d = 101; d < 130; d++) E.tickVillage(v, d);
     out.traj = [v.npcs.length, +(v.storage.food || 0).toFixed(6), +(v.housing || 0).toFixed(6), JSON.stringify(v.counts)];
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 300); }
@@ -97,6 +97,12 @@ ok(cnt(S, PROD_NEW) === 1 && cnt(S, 'toolBoostShared = _tb;') === 1, 'ⓔ 생산
 const BUN = fs.readFileSync(path.join(ROOT, 'sim', 'economy-engine.browser.js'), 'utf8');
 ok(cnt(BUN, SHARE_LINE) === 1 && cnt(BUN, PROD_NEW) === 1, 'ⓔ 번들이 같은 줄을 싣는다');
 for (const lab of ['마을실험실.html', '전쟁실험실.html']) { const p = path.join(ROOT, 'lab', lab); const L = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; ok(cnt(L, SHARE_LINE) === 1 && cnt(L, PROD_NEW) === 1, `ⓔ 랩 ${lab} 인라인 = 번들`); }
+
+console.log('\nⓖ T2076 계측 팔 `T2072_K_BIRTH_NOW=gate`(문 K 먹을 것 몫 = min(EMA, 그날 값))');
+const GT = child({ T2072_K_TOOL_SHARE: '1', T2072_K_BIRTH_NOW: 'gate' }, 5);
+ok(!GT.err && GT.K[1] === true && GT.K[2] === true && U.K[2] === false && BN.K[2] === false, 'ⓖ gate = 출생 쪽 그날 K 켬 + 문 K 켬 · 미설정 · =1 은 문 K 끔', GT.err || JSON.stringify([GT.K, U.K, BN.K]));
+ok(cnt(S, "process.env.T2072_K_BIRTH_NOW === 'gate'") === 2 && cnt(S, '  const prodK = T2072_K_GATE_NOW ? Math.min(v._prodKema, Math.max(POP_MIN, _prodKraw)) : v._prodKema;') === 1, 'ⓖ gate 읽기 · prodK 줄 하나');
+ok(!!GT.traj && GT.traj[0] > 0 && Number.isFinite(GT.k1) && Number.isFinite(BN.k1) && GT.k1 <= BN.k1 + 1e-9, 'ⓖ gate 30날 판이 돌고 첫 날 문 K ≤ =1 의 문 K', `gate ${GT.k1} · =1 ${BN.k1}`);
 
 console.log('\nⓕ 미끼');
 //   ★바꾼 자리 = 찾을 글자가 정본 파일에 있는 수(1 이 아니면 사본이 엉뚱한 줄을 바꾼다)
