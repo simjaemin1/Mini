@@ -20,6 +20,7 @@
 // 실행: node scripts/test-t1641-leave-mbmc.js
 'use strict';
 for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2034] 머리 env — 이 하네스는 ⓚ₂ 끈 세계(출생 K 종전)의 수를 잰다 · ⓚ₂ 켬 기본 뒤에도 끈 세계로
+if (process.env.T1457_NO_K_DEATH == null) process.env.T1457_NO_K_DEATH = '0'; if (process.env.T1838_HEALTH_NO_DEL == null) process.env.T1838_HEALTH_NO_DEL = '0';   // ★[T1954] 끈 세계(식이 사람을 지우는 판)를 재는 하네스 — 묶음 ⓓᶠ 켬 기본 뒤에도 끈 세계로
 if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 이 하네스의 끔 = origin/main 대조(끈 세계 전제)가 켬 기본이면 갈린다(다루는 것은 야금공 불이 아님 · 끈 판 초록)
 if (process.env.T1419_FOOD_NEED == null) process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(seen) 전 세계 — 끔 줄을 옛 econ(seen 끔 기본)과 같은 세계로 견준다(되돌림 글자 '0')
 const fs = require('fs');

@@ -12,7 +12,7 @@ RAW="${RAW:-/var/tmp/t1527w}"; tag="$1"; kind="$2"; arm="$3"; shift 3
 [ -e "$RAW/done/$tag.done" ] && { echo "skip $tag"; exit 0; }
 D="$RAW/raw/$tag"; rm -rf "$D"; mkdir -p "$D" "$RAW/done"
 PT="$RAW/tmp-$tag"; rm -rf "$PT"; mkdir -p "$PT"; chmod 1777 "$PT"
-plan="1020:400"; base="계측/서버기준선_2026-12-09_dry.json"; extra=""; days=""
+plan="1020:400"; base="계측/서버기준선_2026-12-09_radius.json"; extra=""; days=""
 for kv in "$@"; do case "$kv" in plan=*) plan="${kv#plan=}";; days=*) days="${kv#days=}";; full=1) extra="$extra T1527_FULL=1";; *) extra="$extra $kv";; esac; done
 case "$arm" in off) ARMENV="";; keep) ARMENV="T1527_ROUTE_KEEP=1";; *) echo "arm?" >&2; exit 2;; esac
 P="--require $ROOT/scripts/t1503-probe.js --require $ROOT/scripts/t1527-probe.js"
