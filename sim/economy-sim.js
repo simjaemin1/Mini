@@ -730,7 +730,13 @@ function _cons(v, r, amt) { if (!(amt > 0)) return; const d = v._consDay || (v._
 //     · 수출 두 문(v2 발주 후보 · 귀환 화물로 되사 감)은 **곳간 − 비축**(`seedReserveAvail`)만 본다 — 비축은 수레로 안 나간다.
 //     · 비축이 다 쓰이면(0) 종전과 같다. 날 기한은 두지 않는다(새 날 수 0) · 통나무 하나 · 인구 0 터(가산 0)는 안 선다.
 const T692_SEED_RESERVE = (typeof process !== 'undefined' && process.env && process.env.T692_SEED_RESERVE === '1');
+// ★★[T2062] **집 문 닫힌 마을의 집 나무는 안 판다** — 손잡이 `T2062_HOUSE_RESERVE`(**기본 끔** · `=1` 만 켬 · 끔이면 아래 한 줄이 안 서 종전 비트).
+//   켜면 하루 머리 집 문(`_gated` · `tickVillage`)이 닫힌 날 그 마을의 모자란 집 칸(주거 목표 `사람 × HOUSE_BUFFER` − 주거) × `HOUSE_WOOD` 를
+//   `v._t2062Res` 에 적고(열린 날 0), 수출 문이 보는 비축(`seedReserveHeld` — 첫 짐 후보 · 되사 감 · 발주 사 감 세 문)에 더한다(곳간을 넘지 않는다 · 새 수 0).
+//   마을 안 쓰임(땔감 · 집 · 생존 인출)은 손대지 않는다 — 수레로만 안 나간다.
+const T2062_HOUSE_RESERVE = (typeof process !== 'undefined' && process.env && process.env.T2062_HOUSE_RESERVE === '1');
 function seedReserveHeld(v, r) {   // 곳간 가운데 비축으로 쥔 양 — 끔 · 통나무 밖 · 비축 없음이면 0
+  if (T2062_HOUSE_RESERVE && r === 'wood' && v && v._t2062Res > 0) return Math.min(((T692_SEED_RESERVE && v._seedReserve > 0) ? v._seedReserve : 0) + v._t2062Res, Math.max(0, (v.storage && v.storage[r]) || 0));   // ★[T2062] 켬 = 시딩 비축 + 모자란 집 나무
   if (!T692_SEED_RESERVE || r !== 'wood' || !(v && v._seedReserve > 0)) return 0;
   return Math.min(v._seedReserve, Math.max(0, (v.storage && v.storage[r]) || 0));
 }
@@ -7558,6 +7564,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   const _hcap = t1373Hcap(v);   // ★완공 계약: 맵 완공 침대(_mapBeds)가 상한(3사본 동기화) · ★[T1373 ⓑ] 켬 = 집터 수 × 가구원도(위 머리말 · 끔 = 종전 두 칸 min 그대로)
   const _gated = (dP > 0 && _hcap !== Infinity && _homeN >= _hcap);
   if (_gated) dP = 0;
+  if (T2062_HOUSE_RESERVE) v._t2062Res = _gated ? Math.max(0, _homeN * HOUSE_BUFFER - (v.housing !== undefined ? v.housing : _homeN)) * HOUSE_WOOD : 0;   // ★[T2062] 켬 = 닫힌 날 모자란 집 나무(위 `seedReserveHeld` 머리말 · 끔 = 무동작)
   if (T1555_BIRTH_SCALE && dP > 0) { const _h = t1545Hunger(v); v._t1555H = _h; dP = dP / _h; }   // ★[T1555] 출생도 같은 저울 — 늘림 ÷ h(T1545 머리말 아래 · 끔 = 이 줄 무동작)
   // ★[T1149 ⓑ] 출생에 곳간 문 — 곳간이 다가오는 겨울을 한 사람 더 먹일 만큼일 때만(위 `T1149` 주석) · 막힌 날 표지 `_t1149Gate`(표 기계가 센다)
   if (T1149.birth) { v._t1149Gate = 0; if (dP > 0 && totalFoodEquivalent(v) < (_homeN + 1) * DAILY_FOOD_CONSUMPTION * t1149WinterDays(day)) { dP = 0; v._t1149Gate = 1; } }
@@ -10313,7 +10320,7 @@ module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t15
   createNPC,
   tickVillage,
   _cons,   // ★flow-EMA 소비 계측(v2 옹기 진흙 등 v2 소재 소비처용)
-  T692_SEED_RESERVE, seedReserveHeld, seedReserveAvail,   // ★[T692] 시딩 가산 몫 비축(기본 끔) — v2 수출 두 문 · 하네스 · 계측기가 같은 함수를 부른다
+  T692_SEED_RESERVE, T2062_HOUSE_RESERVE, seedReserveHeld, seedReserveAvail,   // ★[T692] 시딩 가산 몫 비축(기본 끔) — v2 수출 두 문 · 하네스 · 계측기가 같은 함수를 부른다
   adjustGuildTax,
   tickMigration,
   processEvents,
