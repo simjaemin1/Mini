@@ -297,7 +297,7 @@ const A = child('run', {}), M = child('run', {}, MAIN);
 ok(A.print && A.print === M.print, 'ⓒ 끔 = 갈라진 main — 5마을 300날 세계 지문(사람 · 직업 수 · 곳간)이 같다', A.print === M.print ? `사람 ${A.pop}` : `${(A.print || A.err || '').slice(0, 120)} ≠ ${(M.print || M.err || '').slice(0, 120)}`);
 // 미끼(자명 통과 금지 · 바꾼 자리가 정확히 1)
 const BA = ['if (!T1545_JOB_SCALE && STONE_NET_ON', 'if (STONE_NET_ON'];   // 돌 그물 앞 return 복원
-const BB = ['const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);', 'const cost = opportunityCost(n, v, w);'];   // 전환 문 잃는 쪽을 옛 자(h 없음)로
+const BB = ['const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : (T1936_HUNT_SEEN ? _t1936Opp(n, v, w) : opportunityCost(n, v, w));', 'const cost = opportunityCost(n, v, w);'];   // 전환 문 잃는 쪽을 옛 자(h 없음)로   // ★[T2081 덧] T1949(fb9f1bb82)가 이 줄 끔 갈래에 `T1936_HUNT_SEEN` 을 끼워 옛 바늘이 0 번 맞아 미끼가 빨강이었다 — 바늘만 지금 글자로(뜻 같음 · 제품 무접촉)
 { const b = child('door', { T1545_JOB_SCALE: '1', T1580_FOOD: '0', T1580_MUT: JSON.stringify(BA) });
   ok(b.mut === 1 && !pOK(b), `미끼 돌 그물 앞 return 복원 — ⓐ′ 가 문다(바꾼 자리 ${b.mut} · ⓐ 는 [T1624] 뒤 안 문다 — 머리말)`, `첫 고름 ${b.pick} · 농부→채집꾼 ${b.toForager} · 이탈 ${b.fromForager}`); }
 { const b = child('door', { T1545_JOB_SCALE: '1', T1580_FOOD: '0', T1580_MUT: JSON.stringify(BB) });

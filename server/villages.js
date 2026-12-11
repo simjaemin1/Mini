@@ -20441,6 +20441,23 @@ const PV_DEPOSIT_RATE = (() => { const x = parseFloat(process.env.VILLAGE_DEPOSI
 let _Kc = null;
 function _kcal() { if (_Kc === null) { try { _Kc = require('./kcal'); } catch (e) { _Kc = false; } } return _Kc || null; }
 function playerVillageDepositMap() { return PV_DEPOSIT_MAP; }
+// ★★[T2081 2026-12-12 · S8 · PM 결정 "단위는 NPC 쪽이 정본 · 플레이어 넣는 쪽이 맞춘다"] **넣는 단위 = 그 칸의 NPC 단위** — 손잡이 `T2081_GAME_EAT`('1' 만 · 끔 = 받은 함수 그대로 = 종전 바이트).
+//   플레이어 넣기 단위(`_unitsOfFor` — 거래소 · 게시판 · 곳간 · 회관이 같이 쓰는 환산 하나)는 열량 ÷ 하루치(2,450 kcal)다.
+//   그런데 NPC 가 쓰는 칸 단위가 하루치가 아닌 칸이 있다: 보존식 칸(`smoked_meat` · `dried_fish` …) 1 = 원물 2.5 단위(`PRESERVE_FOOD_FACTOR` — 먹을 때 × 2.5) ·
+//   조리식 `cooked_food` 1 = 1.12 단위(`COOKED_FACTOR` — 먹을 때 × 1.12). 플레이어 훈제 6 kg 이 하루치 단위로 들면 NPC 가 그 칸을 × 2.5 로 먹어 열량이 불었다.
+//   켜면 열량으로 잰 품목만(`econUnitsOf` > 0) 칸의 NPC 단위로 나눈다(먹는 쪽 배수 · 값 식 · 몫 상한 무접촉 · 새 수 0). 낱개 어종 품목(T1192 제 칸)은 넣기가 개수라 안 만진다.
+function t2081Per(item) {
+  const E = _lifeEcon(); if (!E.T2081_GAME_EAT) return 1;
+  const col = PV_DEPOSIT_MAP[item]; if (!col) return 1;
+  const K = _kcal(); if (!K || !(K.econUnitsOf(item, 1) > 0)) return 1;
+  if (col === 'cooked_food') return K.COOKED_FACTOR;
+  if (Array.isArray(E.PRESERVED_FOODS) && E.PRESERVED_FOODS.includes(col) && !require('./fish-goods').isItem(col)) return E.preservedFactor(col);
+  return 1;
+}
+function t2081Wrap(unitsOf) {
+  if (typeof unitsOf !== 'function' || !_lifeEcon().T2081_GAME_EAT) return unitsOf;
+  return (item, n) => { const u = unitsOf(item, n); const per = t2081Per(item); return (per !== 1 && Number.isFinite(+u)) ? +(u / per).toFixed(6) : u; };
+}
 // ★★[T2051] **곳간이 받는 종류 — 넣기 표에서 읽는다**(글자에 종류를 박지 않는다 · 가죽 줄 `T2043_HIDE_LINES` 처럼 표가 넓어지면 말도 따라 넓어진다).
 //   묶음: econ 곳간 식량 몫이 있는 칸(`economy-sim.storageFoodPer` > 0) = 먹을 것 · 나무 · 돌 · 특산 갈래 광물(`specialty` mineral · 원석 · 철) = 광물 ·
 //   그 밖 칸은 제 이름(`events.koRes`) — 표의 차례대로 · 같은 말은 한 번. 표는 부팅 뒤 안 바뀐다(한 번 짓고 둔다).
@@ -27068,7 +27085,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   lifeRequestPlayerSite, villageOwningCell,
   // ★★[2026-08-03e 배치 12] 플레이어 마을 건립 — zone.js `village_site` 완공 훅이 소비.
   //   `playerVillageAt` 은 재고 UI 의 권한/조회 진입점(회관 셀 → 그 마을).
-  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap, pvKindsText,
+  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap, pvKindsText, t2081Per, t2081Wrap,   // ★[T2081] 넣는 단위 = 칸의 NPC 단위(끔 = 받은 함수 그대로)
+
   playerVillages, villageByDbId,   // ★[T19] 사람이 세운 마을 — 이방인 받기 자격 판정이 읽는다
   shelterOf, hasShelter, addShelter, ensureShelter, pickShelterSpot, villageOfCell,   // ★[T62] 공용 쉼터 — 좌표 정본 하나
   cropAtCell,   // ★[T91 · T79c 회부 1] 그 칸의 작물 — claim 페이로드가 이걸 싣는다(사본 0)
