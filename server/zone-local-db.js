@@ -908,7 +908,8 @@ function saveVillagesAndMeta(rows, zone, metaJson, day) {
   const _pd = _pdStage.size > 0; if (_pd) _pdPrep();   // ★[T2042] 걸린 사람 몫이 있을 때만(없으면 종전 문장 그대로)
   db.exec('BEGIN IMMEDIATE');
   try {
-    for (const r of rows) { stmtUpdateVillageState.run(r.econ, r.pop | 0, r.day | 0, r.id); if (_djOn) _djDel.run(r.id | 0); if (_pd) _pdFlush(r.id | 0); }   // ★[T1996] 그 행의 일지도 같은 트랜잭션에서 · ★[T2042] 그 마을 곳간에 든 사람 몫도
+    for (const r of rows) { stmtUpdateVillageState.run(r.econ, r.pop | 0, r.day | 0, r.id); if (_djOn) _djDel.run(r.id | 0); }   // ★[T1996] 그 행의 일지도 같은 트랜잭션에서
+    if (_pd) for (const r of rows) _pdFlush(r.id | 0);   // ★[T2042] 그 마을 곳간에 든 사람 몫도 같은 트랜잭션에서
     if (metaJson != null) stmtUpsertWorldMeta.run(zone, metaJson, day | 0, Date.now());
     db.exec('COMMIT');
   } catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
@@ -923,14 +924,20 @@ function insertVillage(v) {
   return r.lastInsertRowid;
 }
 function updateVillageState(id, econState, population, day) {
-  const _pd = _pdStage.size > 0 && _pdStage.has(id | 0);   // ★[T2042] 그 마을에 걸린 사람 몫(없으면 아래 종전 두 갈래 그대로)
-  if (!_djOn && !_pd) { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); return; }   // 표 없음 = 종전 한 문장
-  if (_djOn) _djPrep();   // ★[T1996] 표가 있으면 행 쓰기 + 그 마을 일지 지우기를 한 트랜잭션으로
-  if (_pd) _pdPrep();
+  if (_pdStage.size && _pdStage.has(id | 0)) return _pdRowTx(id, econState, population, day);   // ★[T2042] 그 마을에 걸린 사람 몫이 있으면 아래 갈래(없으면 종전 두 갈래 그대로)
+  if (!_djOn) { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); return; }   // 표 없음 = 종전 한 문장
+  _djPrep();   // ★[T1996] 표가 있으면 행 쓰기 + 그 마을 일지 지우기를 한 트랜잭션으로
   db.exec('BEGIN IMMEDIATE');
-  try { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); if (_djOn) _djDel.run(id | 0); if (_pd) _pdFlush(id | 0); db.exec('COMMIT'); }
+  try { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); _djDel.run(id | 0); db.exec('COMMIT'); }
   catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
-  if (_pd) _pdDone(id | 0);
+}
+// ★[T2042] 행 쓰기 + (표가 있으면) 그 마을 일지 지우기 + 그 마을에 걸린 사람 몫 → 빚 줄 — 한 트랜잭션
+function _pdRowTx(id, econState, population, day) {
+  if (_djOn) _djPrep(); _pdPrep();
+  db.exec('BEGIN IMMEDIATE');
+  try { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); if (_djOn) _djDel.run(id | 0); _pdFlush(id | 0); db.exec('COMMIT'); }
+  catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+  _pdDone(id | 0);
 }
 function insertVillageBuilding(b) {
   const r = stmtInsertVillageBuilding.run(b.village_id, b.type, b.cx | 0, b.cy | 0, b.floors | 0, b.data || null, Date.now());
