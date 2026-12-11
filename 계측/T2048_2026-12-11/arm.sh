@@ -23,7 +23,7 @@ if S!='-': env['T1958_COLD_SHELTER']=S
 import os
 if os.environ.get('REV')=='1':
   for k in 'T1842_CRAFT_WEAR T1805_MUSTER_REACH T1424_DEER_SHEET T1631_FOX_SHEET T1631_TIGER_SHEET T1419_FOOD_NEED T1929_FAMINE_MF T1467_STILL T1942_SNAP_LEAN T1903_SNAP_CHEAP'.split(): env[k]='0'
-p['env']=env; p['dir']=R+'/run'; p['days']=int(os.environ.get('DAYS','1096')); p['cuts']=[x for x in c['cuts'] if x < p['days']]; p['done']=False; p['tries']=0
+p['env']=env; p['dir']=R+'/run'; p['days']=int(os.environ.get('DAYS','1096')); p['cuts']=[x for x in c['cuts'] if x < p['days'] and (os.environ.get('NOCUT')!='1' or x<=1000)]; p['done']=False; p['tries']=0   # NOCUT=1: 날 1000 뒤 마디 없음(날 1050 체크포인트 복사 = 디스크 600 MB 가 없음)
 json.dump(p,open(R+'/run/progress.json','w'),ensure_ascii=False,indent=1)
 PY
 mkdir -p $R/obs; cd /home/user/Mini
