@@ -25,6 +25,7 @@
 //
 // 실행: node scripts/test-t1384-mine-food.js
 'use strict';
+if (process.env.T1625_KNOWN_WORLD == null) process.env.T1625_KNOWN_WORLD = '0';   // ★[T2095] 들은 것만 안다 켬 기본 전의 판(켬이면 받는 마을 값 · 곳간을 아는 값으로 읽어 이 하네스의 상황이 바뀐다)
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
