@@ -2465,6 +2465,7 @@ function t1544Finish() {
   if (T1978_PAIR_RISK) { if (!(S.t1978 instanceof Map)) S.t1978 = new Map(); } else delete S.t1978;   // ★[T1987 덧] 켬 = 실린 장부(없으면 빈 장부) · 끔 = 칸 없음
   _bTick = R.tick; _bTickKeep = R.keep; _diceB.state = R.dice;
   for (const [g, P] of R.links) _t1079Bind(g, P);
+  if (Array.isArray(R.t2077)) for (const [g, M] of R.t2077) if (g && M instanceof Map) Object.defineProperty(g, '_t1404M', { value: M, writable: true, configurable: true, enumerable: false });   // ★[T2077 · 2026-12-12] 단이 본 길목 통행 기억(`_t1404M` · T1404 ㉣ · 숨은 칸이라 원자 저장 그래프가 못 봤다 — 다시 뜨면 비어 단이 다른 길목을 골랐다 · 서버 기준선 1020 날 100 에서 끊어 이은 판이 날 101 부터 갈림 · 보고 T2077). 싣기 · 되살림만(안 끊은 판 값 무변)
   const G = _gl(); if (G) for (const [g, lots] of R.lots) G.restoreGangSnapshot(g, lots);
   installHooks();
   if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && host.world) host.world.t1075Emigrate = _t1075Leave;
@@ -2480,7 +2481,7 @@ function _t1544Dump(exact = false, checkpoint) {   // 저장 줄 칸 — 몸 줄
   if (exact) {
     if (S._boot) require('./war-snapshot').fail('unfinished bandit boot');
     const G = _gl(checkpoint), gangs = [...S.GANGS, ...S.ROAD.map(r => r.g)];
-    return { bodies, map: S.bodies, state: Object.fromEntries(Object.entries(S).filter(([k]) => k !== 'host' && k !== 'db' && k !== 'bodies')), tick: _bTick, keep: _bTickKeep, dice: _diceB.state, links: gangs.filter(g=>g._t1079).map(g=>[g,g._t1079]), lots: G ? gangs.map(g=>[g,G.snapshotGang(g)]) : [] };
+    return { bodies, map: S.bodies, state: Object.fromEntries(Object.entries(S).filter(([k]) => k !== 'host' && k !== 'db' && k !== 'bodies')), tick: _bTick, keep: _bTickKeep, dice: _diceB.state, links: gangs.filter(g=>g._t1079).map(g=>[g,g._t1079]), t2077: gangs.filter(g=>g._t1404M).map(g=>[g,g._t1404M]), lots: G ? gangs.map(g=>[g,G.snapshotGang(g)]) : [] };
   }
   const map = S.bodies ? [...S.bodies].map(([gid, pids]) => [gid, pids.slice()]) : [];
   const Z = S.t1459, piles = Z && Z.piles.size ? [...Z.piles.values()].map((P) => JSON.parse(JSON.stringify(P))) : null;   // ★[T1572] 길 위 더미(만난 자리 · 단이 걸어가 실을 짐) — 있을 때만 칸이 선다(없음 = T1552 바이트)

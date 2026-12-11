@@ -12845,7 +12845,11 @@ if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Tick
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382TB', () => (shuttingDown ? _t1382TbTake() : null), (v) => { if (v && v.z) _t1382TbPend = v; });
 //   ★[T1970 · T1962 회부 2] 어장 번짐 시계도 원자 저장(`checkpoint`)에 싣는다 — 시계 꼴(20 B). 종료 저장에만 실려, 원자 저장에서 다시 뜬 판은 `_fishTickAt` 이 부팅 순간으로 새로 굳었다
 //     (다시 뜬 첫 틱 묶음 지문: 안 끊은 판 ↔ 다름). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Fish', (checkpoint) => ((shuttingDown || checkpoint) ? { at: _fishTickAt } : null), (v) => { if (v && Number.isFinite(v.at)) _fishTickAt = v.at; });
+//   ★[T2077 · 2026-12-12 · PM 결정 "다시 뜬 판 = 끊지 않은 판"] 쉼터 백필 시계(`_t969Sh.next` · 판 수 `_shBackfillTries` — T969 날 자리)도 싣는다.
+//     종전: 다시 뜨면 둘이 처음 값(null · 0)으로 서서, 끊지 않은 판이 판 수 상한(20)으로 멈춘 백필을 다시 돌렸다 — 서버 기준선 1020 날 100 에서 끊어 이은 판이
+//     날 102 에 농촌5 쉼터를 새로 세워(끊지 않은 판은 끝까지 없음) 날 103 장부 지문부터 갈렸다(보고 T2077). 읽기 · 되살림만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t2077Shelter', (checkpoint) => ((shuttingDown || checkpoint) && T969_SHELTER_DAY ? { n: _t969Sh.next, t: _shBackfillTries } : null), (v) => { if (v && (v.n === null || Number.isFinite(v.n)) && Number.isFinite(v.t)) { _t969Sh.next = v.n; _shBackfillTries = v.t; } });
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Fish',(checkpoint) => ((shuttingDown || checkpoint) ? { at: _fishTickAt } : null), (v) => { if (v && Number.isFinite(v.at)) _fishTickAt = v.at; });
 
 // 바이옴별 어종 — ★v1 의 목록을 **그대로 쓴다**(어종 확장은 이번 범위 밖 = 회부).
 // ★★[T59 2026-09-03] 표를 **`fishing.js` 로 옮겼다** — 여기 있어서 아무도 못 물어봤고,

@@ -21719,6 +21719,22 @@ const _T1545_ENV = (typeof process !== 'undefined' && process.env) ? process.env
 const T1545_JOB_SCALE = (_T1545_ENV === '1' || _T1545_ENV === '2');
 const T1555_BIRTH_SCALE = _T1545_ENV === '2';   // ★[T1555] 출생 저울(위 머리말 · '2' 만)
 const _t1545Stat = { picks: 0, foodPicks: 0, fall: 0, looks: 0, switches: 0, holds: 0 };
+// ★★[T2061 · 2026-12-12 · PM 결정 · S1 T2056 덧] 손잡이 `T2061_SCALE_HOUSE_FIRST` **기본 끔** — 집 안전망(아래 피커 `★주거 압박` 줄)을 곳간이 넉넉한 마을에서 앞으로 당긴다.
+//   왜: 저울 켬(`T1545_JOB_SCALE`)은 값 차례 맨 위가 먹을 것 일이면 곳간이 넉넉해도 그 일을 바로 돌려주고(`_t1545R` 줄), 집 안전망 줄은 `!T1545_JOB_SCALE` 로 닫혀
+//     있어 나무꾼이 서지 않는다 → 집이 안 늘고 출생 집 문(`_gated`)이 마을-날 90 % 를 막는다(T2056: 첫 100날 나무꾼 명-날 17,176 → 965 · 날 100 사람 −37 %).
+//   '1' = 저울 켬일 때만: 곳간(피커의 foodEquiv)이 기근 문턱(사람 × `t1419Days(…, 30, 'famine')` — 기근 블록과 같은 줄 · 새 수 0) 이상이고 집 안전망 조건이 서면
+//         저울 값 줄보다 먼저 나무꾼. 저울이 꺼져 있으면 아무 일도 없음.
+//   '2' = 저울 끔일 때만(덧 · 정본 세계에서 같은 당김의 뜻): 같은 조건이면 기근 블록 · 장인 문 앞에서 나무꾼. 저울 켬이면 아무 일도 없음.
+//   미설정 · '0' = 이 줄 무동작(종전 비트). 집 안전망 조건 = 아래 피커 줄의 첫 갈래를 그대로 옮긴 `t2061HouseNet`(그 줄은 안 건드린다).
+const _T2061_ENV = (typeof process !== 'undefined' && process.env) ? process.env.T2061_SCALE_HOUSE_FIRST : undefined;
+const T2061_SCALE_HOUSE_FIRST = (_T2061_ENV === '1' && T1545_JOB_SCALE) ? 1 : (_T2061_ENV === '2' && !T1545_JOB_SCALE) ? 2 : 0;
+const _t2061Stat = { looks: 0, picks: 0 };
+function t2061HouseNet(v, N, cap, counts) {   // 아래 피커 `★주거 압박` 줄의 조건(저울 문 `!T1545_JOB_SCALE` 만 뺌 · 같은 _hPick · 같은 woodEarly 갈래)
+  const _hPick = T1046_WOOD_SHARE ? t1373Hcap(v) : (T958_HOUSE_REAL && v._t958Plan !== undefined) ? v._t958Plan : v.housing;
+  return ((v.housing !== undefined && N >= _hPick * 0.95 && (v.storage.wood || 0) < N * 2)
+       || (woodEarlyOn() && (woodEarlyMode() === 1 || _t663Birth) && (v.storage.wood || 0) < ((v._consEMA && v._consEMA.wood) || 0) * 30))
+      && hasSlot(v, 'lumberjack', cap, counts);
+}
 function t1545Hunger(v, foodEquiv) {   // h = 1 + D ÷ d(위 머리말)
   const N = v.npcs.length || 1;
   const fe = foodEquiv === undefined ? totalFoodEquivalent(v) : foodEquiv;
@@ -21908,6 +21924,10 @@ function pickDeficitJob_rational(v, world) {
         && hasSlot(v, 'forager', cap, counts)) return 'forager';
   }
 
+  if (T2061_SCALE_HOUSE_FIRST && foodEquiv >= N * t1419Days(v, null, 30, 'famine')) {   // ★[T2061] 켬 = 곳간 넉넉한 마을은 집 안전망을 먼저(위 머리말 · 끔 = 이 줄 무동작)
+    _t2061Stat.looks++;
+    if (t2061HouseNet(v, N, cap, counts)) { _t2061Stat.picks++; return 'lumberjack'; }
+  }
   let _t1545R = null;   // ★[T1545] 켬 = 아래 값 줄이 매긴 차례(맨 끝 정렬이 같은 것을 쓴다 — 한 저울)
   if (T1545_JOB_SCALE) {   // ★[T1545 ①] 켬 = 기근 블록 대신 값 — 식량 일 값 × h 가 가장 크면 그 식량 일(위 머리말 · 끔 = 이 줄 무동작)
     const _r = _t1545R = _t1545Ranked(v, world, counts, forageLandMean, cap, t1545Hunger(v, foodEquiv));
@@ -23046,7 +23066,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+module.exports = { T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
