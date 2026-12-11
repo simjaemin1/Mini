@@ -21,3 +21,4 @@
 [chainB] probe1 끝 03:22
 [chainB] probe2 끝 03:36
 [chainD] ocr 끝 03:40
+[chainC] core2 끝 14:19
