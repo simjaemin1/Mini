@@ -12286,7 +12286,7 @@ function _ffEcon() { return { v1: require('../sim/economy-sim'), v2: require('..
 function _ffManaged(b) { return !!b && b.type === 'campfire' && !b.hearth && !(b.data && b.data._camp1079) && (b.floor | 0) === 0; }
 let _ffTFn = (now) => gameDayT(now).t;   // 불의 시계 = 몸 기온이 쓰는 그 게임 날(소수 · 서버가 꺼진 동안은 안 간다) — 테스트가 갈아끼우는 한 곳
 function _ffT(now) { return _ffTFn(now); }
-let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));   // ★[T2002] 켬 = 마을 집 발자국은 활성 청크 없이도(끔 = 종전 글자)   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
+let _ffRoofFn = (b) => _t2083Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));   // ★[T2083] 낡음 끔 = 몸 실내 갈래와 같은 값(실내 1 · 밖 0 — 이엉 나이를 안 읽는다)   // ★[T2002] 켬 = 마을 집 발자국은 활성 청크 없이도(끔 = 종전 글자)   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
 let _ffPlayersFn = () => players.values();              // 곁 사람 목록(접속한 플레이어 몸) — 마을 사람 몸은 안 센다(회부)
 // 한 사람의 하루 땔감(단) — econ 두 함수 그대로(`t1518FuelPC` × 그날 그 자리 `coldStressAt`)
 const _ffPCMemo = new Map();   // (날 · 고도) → 하루 땔감 — 같은 값을 날마다 다시 안 센다
@@ -14704,6 +14704,9 @@ function _t1438RoofOfTag(R) {
   try { const h = SimVillages.t1438HouseAt ? SimVillages.t1438HouseAt(R) : null; return h ? h.roof : null; } catch (e) { return null; }
 }
 //   몸이 선 칸의 지붕 몫 — 실내가 아니면 0 · 벽으로 닫힌 방 = 1(벽 하나하나가 따로 낡아 0 이면 방이 풀린다) · 마을 정형 발자국 = 그 지붕 값 · 모르면 1
+//   ★[T2083] 지붕 몫 정본 하나 — 낡음(`T1438_DECAY`) 끔 세계에서는 아무것도 안 낡는다: 실내 1 · 밖 0(몸 `body.js` 의 indoorF 없는 갈래와 같은 값).
+//   켬 = `_t1438Roof` 그대로(이엉 나이 · 마을 집 지붕 값). 불 땔감 길(`_ffRoofFn`)이 낡음 끔에서도 나이를 읽던 샘을 막는다(T2071 회부 1).
+function _t2083Roof(p, indoor) { return T1438_DECAY ? _t1438Roof(p, indoor) : (indoor ? 1 : 0); }
 function _t1438Roof(p, indoor) {
   if (!indoor) return 0;
   const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S), fl = p.floor || 0;
@@ -17187,7 +17190,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
-    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && b.type === 'floor') || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
+    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2083] 움집 가운데('움집' 행 자리 = 화덕 자리 · 행은 그대로)도 연다   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
     }
@@ -19241,7 +19244,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }

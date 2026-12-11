@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2
+// @bait 4
 // === scripts/test-t2071-fire-on-floor.js — 집 안 바닥 칸 위에 모닥불(노지)을 놓는다 (T2071 · `T2071_FIRE_ON_FLOOR` 끔 기본) ==========
 // ★왜 [지시 T2071 · T2055 §0] 방(rooms.js)은 칸 전부에 바닥이 깔려야 서는데, 짓기 문의 같은 칸 충돌("이미 0F에 건축물이 있습니다")이
 //   바닥 칸 위 모닥불을 막아 플레이어 지붕 아래 불(ρ > 0)이 실제 길로 안 생겼다. 고침 = 켬에서 1층의 바닥 ↔ 모닥불 짝만 충돌에서 뺀다(한 줄).
@@ -10,6 +10,8 @@
 //   ⓓ (T1565 켬) 불이 다 타면 곁(100 px 안) 플레이어에게 "🔥 불이 꺼졌습니다" 한 줄 · 먼 사람은 없음
 //   끔 판: ⓔ 종전 — 바닥 칸 위 모닥불 거절 "이미 0F에 건축물이 있습니다" · 놓인 불 0
 // 미끼: ㉠ 충돌 문 한 줄을 뺀 사본 → ⓐ 빨강(거절) ㉡ 꺼짐 알림 부름을 뺀 사본 → ⓓ 빨강(글 0)
+// [T2083] ⓗ 움집 가운데 칸(화덕 자리)에 불 · ⓘ 낡음 끔에서 지은 지 0 · 30 · 180날 움집의 불 지붕 몫이 같다(1) · ⓙ 끔 = 가운데 칸 거절
+//   미끼 ㉢ 불 길을 `_t1438Roof`(나이 읽음)로 되돌린 사본 → ⓘ 빨강 ㉣ '움집' 행 짝을 뺀 사본 → ⓗ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -19,8 +21,10 @@ const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..');
 const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const BAITS = {
-  b1: [["    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && b.type === 'floor') || (type === 'floor' && b.type === 'campfire'))) continue;", '    // 미끼 ㉠']],
+  b1: [["    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;", '    // 미끼 ㉠']],
   b2: [['_ffSave(b, true); _ffOutSay(b); }', '_ffSave(b, true); }']],
+  b3: [['let _ffRoofFn = (b) => _t2083Roof(b, ', 'let _ffRoofFn = (b) => _t1438Roof(b, ']],   // ★[T2083] 불 길이 다시 이엉 나이를 읽는 사본
+  b4: [["(b.type === 'floor' || b.type === 'hut')", "b.type === 'floor'"]],   // ★[T2083] 움집 가운데 칸을 다시 막는 사본
 };
 function child(dbFile, arm) {
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39870)), DB_PATH: dbFile, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
@@ -44,8 +48,9 @@ function child(dbFile, arm) {
   const out = { on: !!F.T2071_FIRE_ON_FLOOR, ff: !!F.T1565_FIRE_FUEL };
   try {
     let P = null;
-    for (let ky = 3; ky < CM.colsY - 5 && !P; ky++) for (let kx = 3; kx < CM.colsX - 5 && !P; kx++) { const x = kx * cs + 8, y = ky * cs + 8; let ok = true; for (let dy = -2; dy < 8 && ok; dy++) for (let dx = -10; dx < 8 && ok; dx++) if (blk(x + dx, y + dy)) ok = false; if (ok) P = [x, y]; }
+    for (let ky = 3; ky < CM.colsY - 5 && !P; ky++) for (let kx = 3; kx < CM.colsX - 5 && !P; kx++) { const x = kx * cs + 8, y = ky * cs + 8; let ok = true; for (let dy = -2; dy < 8 && ok; dy++) for (let dx = -10; dx < 17 && ok; dx++) if (blk(x + dx, y + dy)) ok = false; if (ok) P = [x, y]; }
     const [x0, y0] = P, ck = [Math.floor(x0 / cs), Math.floor(y0 / cs)];
+    B.activateChunk(ck[0] + 1, ck[1]); B.active().add(CM.keyOf(ck[0] + 1, ck[1]));   // ★[T2083] 움집(동쪽 칸)이 청크를 넘어도 색인에 든다
     B.activateChunk(ck[0], ck[1]); B.active().add(CM.keyOf(ck[0], ck[1])); B.rebuildIdx();   // 활성 칸(플레이어가 선 칸과 같은 셈) · 색인이 서 있어야 짓기 문의 충돌 칸이 운영과 같다(T2055 — 색인 없는 판은 충돌을 못 봄)
     let n = 0;
     for (let dy = 0; dy < 5; dy++) for (let dx = 0; dx < 5; dx++) n += bld('floor', x0 + dx, y0 + dy);
@@ -81,6 +86,25 @@ function child(dbFile, arm) {
       out.d = { near: notes.slice(k0), far: cn, lit: f.data.fire.lit };
       B.players.delete(A.pid); B.players.delete(C.pid);
     }
+    // ⓗ [T2083] 움집 — 운영 굴착 · 세 단계(`tryHutStart` · `tryHutAdvance`) → 가운데 칸(화덕 자리 · '움집' 행 칸)에 불 → 지은 지 0 · 30 · 180날의 불 지붕 몫
+    {
+      Object.assign(A.inventory, { pillar: 6, rafter: 8, fiber: 6, thatch: 8 }); A.toolItems.push({ id: 'pk1', type: 'pickaxe', d: 999 });
+      const hx = x0 + 12, hy = y0 + 3; A.x = hx * S + S / 2; A.y = hy * S + S / 2;
+      H.tryHutStart(A, A.x, A.y);
+      const site = () => Array.from(B.buildings.values()).filter((b) => (b.type === 'hut_site' || b.type === 'hut') && b.ownerId === 'test_A').pop();
+      for (let i = 0; i < 4 && site() && site().type === 'hut_site'; i++) H.tryHutAdvance(A, site().id);
+      const h = site(); B.rebuildIdx(); B.roomsFlush(); B.roomsFlush();
+      const fc = h ? [Math.floor(h.x / S), Math.floor(h.y / S)] : null;
+      const hn = notes.length;
+      const placed = h && h.type === 'hut' ? bld('campfire', fc[0], fc[1]) : 0; B.rebuildIdx();
+      const f = Array.from(B.buildings.values()).find((b) => b.type === 'campfire' && b.ownerId === 'test_A' && Math.floor(b.x / S) === (fc || [])[0] && Math.floor(b.y / S) === (fc || [])[1]);
+      out.h = { hut: h && h.type, floors: Array.from(B.buildings.values()).filter((b) => b.type === 'floor' && b.ownerId === 'test_A' && b.data && Array.isArray(b.data.hut)).length, placed, note: notes.slice(hn).join(' | '),
+        hutRow: !!(h && B.buildings.get(h.id)), indoor: f ? !!B.isIndoorAt(f) : null, ages: [] };
+      if (f && h) {
+        const R2 = Zone.__t2002Bind();
+        for (const age of [0, 30, 180]) { h.data.dkT = H._t1438Now() - age; out.h.ages.push({ age, ff: +(+R2.ffRoof(f)).toFixed(6), raw: +(+B._t1438Roof(f, true)).toFixed(6), env: +(+F._ffEnv(f, 320).rho).toFixed(6) }); }
+      }
+    }
     done(out);
   } catch (e) { done({ err: String(e && e.stack || e).slice(0, 600) }); }
 }
@@ -111,11 +135,22 @@ const D_ = (o) => o && o.d && o.d.lit === false && o.d.near.some((t) => /불이 
 ok(D_(ON), 'ⓓ (T1565 켬) 불이 다 타면 곁 플레이어에게 "🔥 불이 꺼졌습니다" · 300 px 사람은 없음', JSON.stringify(ON.d));
 for (const [nm, o] of [['끔', OFF], ['T1565 만 켬', OFF1]]) ok(o.placed === 0 && o.fires === 0 && /이미 0F에 건축물이 있습니다/.test(o.note) && o.a.room === 25 && o.c.fire === 1 && o.c.floor === 0,
   `ⓔ ${nm} = 종전 — 바닥 칸 위 불 거절("이미 0F에 건축물이 있습니다") · 불 위 바닥도 거절`, `${o.placed} · ${o.note} · ${JSON.stringify(o.c)}`);
+// ⓗ [T2083] 움집 가운데 칸 · 낡음 끔에서 나이 안 읽음
+const HUT = (o) => o && o.h && o.h.hut === 'hut' && o.h.floors === 24 && o.h.placed === 1 && o.h.hutRow === true && o.h.indoor === true;
+ok(HUT(ON), 'ⓗ ★움집(운영 굴착 · 세 단계 · 바닥 24) 가운데 칸(화덕 자리 · \'움집\' 행 칸)에 불이 놓이고 · 움집 행 그대로 · 불 자리 실내', JSON.stringify(ON.h && Object.assign({}, ON.h, { ages: undefined })));
+const AGE = (o) => o && o.h && o.h.ages.length === 3 && o.h.ages.every((a) => a.ff === 1 && a.env === 1);
+const RAWLOW = (o) => o && o.h && o.h.ages.length === 3 && o.h.ages[1].raw < 1 && o.h.ages[2].raw < o.h.ages[1].raw;
+ok(RAWLOW(ON), '[전제] ★자명 통과 금지 — 나이를 실제로 바꿨다(낡음 셈 `_t1438Roof` 는 30 · 180날에 1 밑으로 내려간다)', JSON.stringify(ON.h && ON.h.ages.map((a) => [a.age, a.raw])));
+ok(AGE(ON), 'ⓘ ★★낡음 끔 — 지은 지 0 · 30 · 180날 움집의 불 지붕 몫이 같다(1 · 땔감 식 ρ 도 1)', JSON.stringify(ON.h && ON.h.ages));
+ok(OFF.h && OFF.h.hut === 'hut' && OFF.h.placed === 0 && /이미 0F에 건축물이 있습니다/.test(OFF.h.note), 'ⓙ 끔 = 종전 — 움집 가운데 칸 불 거절', `${OFF.h && OFF.h.placed} · ${OFF.h && OFF.h.note}`);
 console.log('\n미끼');
 const zsrc = fs.readFileSync(ZFILE, 'utf8');
 const k1 = LB.count(zsrc, BAITS.b1[0][0]), k2 = LB.count(zsrc, BAITS.b2[0][0]);
-const M1 = run('b1', BOTH), M2 = run('b2', BOTH);
+const k3 = LB.count(zsrc, BAITS.b3[0][0]), k4 = LB.count(zsrc, BAITS.b4[0][0]);
+const M1 = run('b1', BOTH), M2 = run('b2', BOTH), M3 = run('b3', BOTH), M4 = run('b4', BOTH);
 ok(k1 === 1 && !M1.err && !A_(M1), '미끼 ㉠ — 바꾼 자리 1곳(충돌 문 한 줄 뺌) → ⓐ 빨강', `${k1} · ${M1.placed}`);
 ok(k2 === 1 && !M2.err && A_(M2) && !D_(M2), '미끼 ㉡ — 바꾼 자리 1곳(꺼짐 알림 부름 뺌) → ⓓ 빨강', `${k2} · ${JSON.stringify(M2.d)}`);
+ok(k3 === 1 && !M3.err && HUT(M3) && !AGE(M3), '미끼 ㉢ — 바꾼 자리 1곳(불 길을 낡음 셈으로 되돌림) → ⓘ 빨강', `${k3} · ${JSON.stringify(M3.h && M3.h.ages)}`);
+ok(k4 === 1 && !M4.err && A_(M4) && !HUT(M4), '미끼 ㉣ — 바꾼 자리 1곳(움집 행 짝 뺌) → ⓗ 빨강', `${k4} · ${M4.h && M4.h.placed}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
