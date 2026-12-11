@@ -1,0 +1,3225 @@
+{
+ "items": [
+  [
+   "meat_game",
+   6
+  ],
+  [
+   "smoked_meat_game",
+   6
+  ],
+  [
+   "meat_game_cooked",
+   6
+  ],
+  [
+   "crucian",
+   64
+  ],
+  [
+   "mandarin",
+   76
+  ],
+  [
+   "catfish",
+   64
+  ],
+  [
+   "barbel",
+   53
+  ],
+  [
+   "sweetfish",
+   47
+  ],
+  [
+   "minnow",
+   53
+  ],
+  [
+   "berry",
+   72
+  ],
+  [
+   "herb",
+   12
+  ],
+  [
+   "wood",
+   540
+  ],
+  [
+   "stone",
+   300
+  ],
+  [
+   "leather",
+   1
+  ],
+  [
+   "fur",
+   5
+  ],
+  [
+   "bone",
+   2
+  ],
+  [
+   "crude_axe",
+   1
+  ]
+ ],
+ "per": [
+  {
+   "vil": "농촌1",
+   "vid": 13,
+   "dist": 150,
+   "inv0": {},
+   "rows": [
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 사슴·들짐승고기 4을(를) 내고 곡식 371을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 4개만 받았습니다. 쌓인 수수료 0.2 — 1이 되면 받습니다. · 곡식 371 · 곳간 나이째(가장 늙은 몫 신선도 0.93)",
+     "gotFood": 371,
+     "gave": -22,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 310.57456,
+       "spread": 0.1,
+       "avgRatio": 236.978701,
+       "priceGive": 633.957277,
+       "priceTake": 1.670106,
+       "stock": 1487.01,
+       "cap": 371,
+       "maxGive": 1,
+       "give": 2.917764,
+       "take": 371,
+       "capped": true,
+       "numGive": 379.6,
+       "numTake": 1,
+       "capU": 371,
+       "giveUnitsPicked": 2.918,
+       "giveUsed": 4,
+       "giveUsedUnits": 1.945,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 4,
+       "feeOweBefore": 0,
+       "feeOwe": 0.2,
+       "giveItems": 6,
+       "giveUnits": 2.918
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 137을(를) 받았습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 137 · 곳간 나이째(가장 늙은 몫 신선도 0.84)",
+     "gotFood": 137,
+     "gave": 6,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 82.609852,
+       "spread": 0.1,
+       "avgRatio": 47.030023,
+       "priceGive": 237.958231,
+       "priceTake": 2.356778,
+       "stock": 1116.01,
+       "cap": 279,
+       "maxGive": 11,
+       "give": 2.91603,
+       "take": 137,
+       "capped": false,
+       "numGive": 101,
+       "numTake": 1,
+       "capU": 279,
+       "giveUnitsPicked": 2.916,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.2,
+       "feeOwe": 0.5,
+       "giveItems": 6,
+       "giveUnits": 2.916
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 56을(를) 받았습니다. 쌓인 수수료 0.8 — 1이 되면 받습니다. · 곡식 56 · 곳간 나이째(가장 늙은 몫 신선도 0.84)",
+     "gotFood": 56,
+     "gave": 6,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 25.775731,
+       "spread": 0.1,
+       "avgRatio": 19.517449,
+       "priceGive": 86.883405,
+       "priceTake": 2.757882,
+       "stock": 979.01,
+       "cap": 244,
+       "maxGive": 36,
+       "give": 2.91429,
+       "take": 56,
+       "capped": false,
+       "numGive": 31.5,
+       "numTake": 1,
+       "capU": 244,
+       "giveUnitsPicked": 2.914,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.5,
+       "feeOwe": 0.8,
+       "giveItems": 6,
+       "giveUnits": 2.914
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": null,
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "round": 2
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.234971,
+       "spread": 0.1,
+       "avgRatio": 0.234824,
+       "priceGive": 0.850035,
+       "priceTake": 2.959869,
+       "stock": 923.01,
+       "cap": 230,
+       "maxGive": 7903,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.2872,
+       "numTake": 1,
+       "capU": 230,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.8,
+       "feeOwe": 0.4,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.234971,
+       "spread": 0.1,
+       "avgRatio": 0.234824,
+       "priceGive": 0.850035,
+       "priceTake": 2.959869,
+       "stock": 923.01,
+       "cap": 230,
+       "maxGive": 7903,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.2872,
+       "numTake": 1,
+       "capU": 230,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.8,
+       "feeOwe": 0.4,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.234971,
+       "spread": 0.1,
+       "avgRatio": 0.234824,
+       "priceGive": 0.850035,
+       "priceTake": 2.959869,
+       "stock": 923.01,
+       "cap": 230,
+       "maxGive": 7903,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.2872,
+       "numTake": 1,
+       "capU": 230,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.8,
+       "feeOwe": 0.4,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    }
+   ],
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":13,\"name\":\"농촌1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":1504,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":812.2,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":752,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":571.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":571.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":571.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":451.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":379.6,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":359.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":251.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":179.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":151.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":119.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":119.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":119.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":5.634,\"stock\":31.37,\"sell\":34,\"mine\":26,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":3.271,\"stock\":32.23,\"sell\":7,\"mine\":0,\"glut\":false},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":2.652,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":2.455,\"stock\":12.51,\"sell\":3,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":1.198,\"stock\":63.95,\"sell\":15,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":1.092,\"stock\":51.62,\"sell\":13,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":1487.01,\"sell\":371,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":0.9209,\"stock\":124.92,\"sell\":31,\"mine\":0,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":0.509,\"stock\":79.35,\"sell\":1939,\"mine\":50,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.1097,\"stock\":419.09,\"sell\":169,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":0.0675,\"stock\":668.1,\"sell\":167,\"mine\":0,\"glut\":false},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.05972,\"stock\":0.16,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_crab\",\"ko\":\"건 게\",\"item\":\"dried_crab\",\"give\":[\"dried_crab\"],\"canGive\":true,\"canTake\":true,\"num\":0.03515,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.02395,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.01856,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.01625,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.01198,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":0.008981,\"stock\":0,\"sell\":0,\"mine\":290,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.007485,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_shrimp\",\"ko\":\"건 새우\",\"item\":\"dried_shrimp\",\"give\":[\"dried_shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":0.006546,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.005988,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.005988,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.0"
+   ]
+  },
+  {
+   "vil": "어촌2",
+   "vid": 9,
+   "dist": 150,
+   "inv0": {},
+   "rows": [
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 1094을(를) 받았습니다. 쌓인 수수료 0.3 — 1이 되면 받습니다. · 곡식 1094 · 곳간 나이째(가장 늙은 몫 신선도 0.91)",
+     "gotFood": 1094,
+     "gave": -20,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 522.571056,
+       "spread": 0.1,
+       "avgRatio": 400.867567,
+       "priceGive": 633.957277,
+       "priceTake": 0.992578,
+       "stock": 4377.09,
+       "cap": 1094,
+       "maxGive": 2,
+       "give": 2.921578,
+       "take": 1094,
+       "capped": true,
+       "numGive": 638.7,
+       "numTake": 1,
+       "capU": 1094,
+       "giveUnitsPicked": 2.922,
+       "giveUsed": 6,
+       "giveUsedUnits": 2.922,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0,
+       "feeOwe": 0.3,
+       "giveItems": 6,
+       "giveUnits": 2.922
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 344을(를) 받았습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 344 · 곳간 나이째(가장 늙은 몫 신선도 0.91)",
+     "gotFood": 344,
+     "gave": 6,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 180.712724,
+       "spread": 0.1,
+       "avgRatio": 117.837161,
+       "priceGive": 309.589706,
+       "priceTake": 1.401676,
+       "stock": 3283.09,
+       "cap": 820,
+       "maxGive": 14,
+       "give": 2.919844,
+       "take": 344,
+       "capped": false,
+       "numGive": 220.9,
+       "numTake": 1,
+       "capU": 820,
+       "giveUnitsPicked": 2.92,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.3,
+       "feeOwe": 0.6,
+       "giveItems": 6,
+       "giveUnits": 2.92
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 168을(를) 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습니다. · 곡식 168 · 곳간 나이째(가장 늙은 몫 신선도 0.91)",
+     "gotFood": 168,
+     "gave": 6,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 73.843657,
+       "spread": 0.1,
+       "avgRatio": 57.906888,
+       "priceGive": 144.475711,
+       "priceTake": 1.600779,
+       "stock": 2939.09,
+       "cap": 734,
+       "maxGive": 33,
+       "give": 2.918108,
+       "take": 168,
+       "capped": false,
+       "numGive": 90.25,
+       "numTake": 1,
+       "capU": 734,
+       "giveUnitsPicked": 2.918,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.9,
+       "giveItems": 6,
+       "giveUnits": 2.918
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.382512,
+       "spread": 0.1,
+       "avgRatio": 0.38239,
+       "priceGive": 0.803159,
+       "priceTake": 1.717933,
+       "stock": 2771.09,
+       "cap": 692,
+       "maxGive": 14300,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.4675,
+       "numTake": 1,
+       "capU": 692,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.9,
+       "feeOwe": 0.5,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.382512,
+       "spread": 0.1,
+       "avgRatio": 0.38239,
+       "priceGive": 0.803159,
+       "priceTake": 1.717933,
+       "stock": 2771.09,
+       "cap": 692,
+       "maxGive": 14300,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.4675,
+       "numTake": 1,
+       "capU": 692,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.9,
+       "feeOwe": 0.5,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.382512,
+       "spread": 0.1,
+       "avgRatio": 0.38239,
+       "priceGive": 0.803159,
+       "priceTake": 1.717933,
+       "stock": 2771.09,
+       "cap": 692,
+       "maxGive": 14300,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.4675,
+       "numTake": 1,
+       "capU": 692,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.9,
+       "feeOwe": 0.5,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 9
+     },
+     "round": 3
+    }
+   ],
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":9,\"name\":\"어촌2\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":2531,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":1719,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":1367,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":1265,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":961.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":961.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":759.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":638.7,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":604.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":422.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":302.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":254.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":201.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":201.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":201.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":127.1,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":true},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":4.68,\"stock\":21.07,\"sell\":5,\"mine\":0,\"glut\":false},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":4.462,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":2.262,\"stock\":45.91,\"sell\":11,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":2.003,\"stock\":91.67,\"sell\":24,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":1.149,\"stock\":226.97,\"sell\":52,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":4377.09,\"sell\":1094,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":0.8992,\"stock\":239.11,\"sell\":62,\"mine\":0,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":0.8092,\"stock\":155.87,\"sell\":3879,\"mine\":50,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":false,\"num\":0.5952,\"stock\":690.02,\"sell\":172,\"mine\":0,\"glut\":false},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.09964,\"stock\":0.23,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_crab\",\"ko\":\"건 게\",\"item\":\"dried_crab\",\"give\":[\"dried_crab\"],\"canGive\":true,\"canTake\":true,\"num\":0.05915,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.0403,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.03123,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.02735,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.02156,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.02015,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":0.01511,\"stock\":0,\"sell\":0,\"mine\":290,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.01259,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_shrimp\",\"ko\":\"건 새우\",\"item\":\"dried_shrimp\",\"give\":[\"dried_shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":0.01101,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.01007,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.01007,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.01007,\"stock\":0,"
+   ]
+  },
+  {
+   "vil": "임업1",
+   "vid": 10,
+   "dist": 150,
+   "inv0": {},
+   "rows": [
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 사슴·들짐승고기 2을(를) 내고 곡식 324을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 2개만 받았습니다. 쌓인 수수료 0.1 — 1이 되면 받습니다. · 곡식 324 · 곳간 나이째(가장 늙은 몫 신선도 0.84)",
+     "gotFood": 324,
+     "gave": -24,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 494.472995,
+       "spread": 0.1,
+       "avgRatio": 432.389386,
+       "priceGive": 633.957277,
+       "priceTake": 1.04898,
+       "stock": 1297.26,
+       "cap": 324,
+       "maxGive": 0,
+       "give": 2.916218,
+       "take": 324,
+       "capped": true,
+       "numGive": 604.4,
+       "numTake": 1,
+       "capU": 324,
+       "giveUnitsPicked": 2.916,
+       "giveUsed": 2,
+       "giveUsedUnits": 0.972,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 2,
+       "feeOweBefore": 0,
+       "feeOwe": 0.1,
+       "giveItems": 6,
+       "giveUnits": 2.916
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 191을(를) 받았습니다. 쌓인 수수료 0.4 — 1이 되면 받습니다. · 곡식 191 · 곳간 나이째(가장 늙은 몫 신선도 0.84)",
+     "gotFood": 191,
+     "gave": 6,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 158.434822,
+       "spread": 0.1,
+       "avgRatio": 65.743565,
+       "priceGive": 286.764653,
+       "priceTake": 1.480897,
+       "stock": 973.26,
+       "cap": 243,
+       "maxGive": 4,
+       "give": 2.914481,
+       "take": 191,
+       "capped": false,
+       "numGive": 193.6,
+       "numTake": 1,
+       "capU": 243,
+       "giveUnitsPicked": 2.914,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.1,
+       "feeOwe": 0.4,
+       "giveItems": 6,
+       "giveUnits": 2.914
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 55을(를) 받았습니다. 쌓인 수수료 0.7 — 1이 되면 받습니다. · 곡식 55 · 곳간 나이째(가장 늙은 몫 신선도 0.84)",
+     "gotFood": 55,
+     "gave": 6,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 26.542686,
+       "spread": 0.1,
+       "avgRatio": 19.004548,
+       "priceGive": 62.441436,
+       "priceTake": 1.924766,
+       "stock": 782.26,
+       "cap": 195,
+       "maxGive": 27,
+       "give": 2.912747,
+       "take": 55,
+       "capped": false,
+       "numGive": 32.44,
+       "numTake": 1,
+       "capU": 195,
+       "giveUnitsPicked": 2.913,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.4,
+       "feeOwe": 0.7,
+       "giveItems": 6,
+       "giveUnits": 2.913
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "smoked_meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game_cooked",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "crucian",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "mandarin",
+     "qty": 76,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "catfish",
+     "qty": 64,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "barbel",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "sweetfish",
+     "qty": 47,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "minnow",
+     "qty": 53,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "berry",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 1.87423,
+       "spread": 0.1,
+       "avgRatio": 1.858179,
+       "priceGive": 4.812209,
+       "priceTake": 2.100736,
+       "stock": 727.26,
+       "cap": 181,
+       "maxGive": 946,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 2.291,
+       "numTake": 1,
+       "capU": 181,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.7,
+       "feeOwe": 0.3,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 1.87423,
+       "spread": 0.1,
+       "avgRatio": 1.858179,
+       "priceGive": 4.812209,
+       "priceTake": 2.100736,
+       "stock": 727.26,
+       "cap": 181,
+       "maxGive": 946,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 2.291,
+       "numTake": 1,
+       "capU": 181,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.7,
+       "feeOwe": 0.3,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 1.87423,
+       "spread": 0.1,
+       "avgRatio": 1.858179,
+       "priceGive": 4.812209,
+       "priceTake": 2.100736,
+       "stock": 727.26,
+       "cap": 181,
+       "maxGive": 946,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 2.291,
+       "numTake": 1,
+       "capU": 181,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 13,
+       "feeOweBefore": 0.7,
+       "feeOwe": 0.3,
+       "giveItems": 12,
+       "giveUnits": 0.118
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그만큼 갖고 있지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "그만큼 갖고 있지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "leather",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "fur",
+     "qty": 5,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "bone",
+     "qty": 2,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "crude_axe",
+     "qty": 1,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "이 마을은 그 물건을 거래하지 않습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "이 마을은 그 물건을 거래하지 않습니다."
+      },
+      "vid": 10
+     },
+     "round": 3
+    }
+   ],
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":1930,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":1293,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":1197,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":909.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":909.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":742.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":718.4,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":604.4,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":572,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":567.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":286,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":240.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":190.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":190.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":190.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":188.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":95.51,\"stock\":0.3,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":29.71,\"stock\":6.85,\"sell\":4,\"mine\":26,\"glut\":false},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":22.66,\"stock\":0.06,\"sell\":0,\"mine\":290,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":4.588,\"stock\":5.7,\"sell\":102,\"mine\":50,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":4.483,\"stock\":17.09,\"sell\":4,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":2.864,\"stock\":26.99,\"sell\":6,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":2.218,\"stock\":24.96,\"sell\":6,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":2.199,\"stock\":47.15,\"sell\":11,\"mine\":0,\"glut\":false},{\"res\":\"ore_silver\",\"ko\":\"은 광석\",\"item\":\"ore_silver\",\"give\":[\"ore_silver\"],\"canGive\":true,\"canTake\":true,\"num\":1.465,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":1297.26,\"sell\":324,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":0.6838,\"stock\":103.65,\"sell\":23,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":false,\"num\":0.1197,\"stock\":350.99,\"sell\":87,\"mine\":0,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.06466,\"stock\":154.48,\"sell\":62,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.03813,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.02588,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.02111,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.01907,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.01258,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.009533,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.009533,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.009533,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_obsidian\",\"ko\":\"흑요석 원석\",\"item\":\"ore_obsidian\",\"give\":[\"ore_obsidian\"],\"canGive\":true,\"canTake\":true,\"num\":0.009533,\"stock"
+   ]
+  }
+ ],
+ "next": {
+  "vil": "농촌1",
+  "item": "meat_game",
+  "waitMin": 25,
+  "t0": 1797010240862,
+  "rows": [
+   {
+    "item": "meat_game",
+    "qty": 6,
+    "quote": {},
+    "quoteNotice": "",
+    "exec": "농촌1 거래소에서 사슴·들짐승고기 7을(를) 내고 곡식 68을(를) 받았습니다. 그 가운데 1개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.1 — 1이 되면 받습니다. · 곡식 68 · 곳간 나이째(가장 늙은 몫 신선도 0.83)",
+    "gotFood": 68,
+    "gave": 7,
+    "quoteRaw": {
+     "type": "village_trade_quote",
+     "quote": {
+      "ok": true,
+      "giveRes": "meat_game",
+      "takeRes": "food",
+      "ratio": 51.013407,
+      "spread": 0.1,
+      "avgRatio": 35.940619,
+      "priceGive": 190.414205,
+      "priceTake": 3.053971,
+      "stock": 911.08,
+      "cap": 227,
+      "maxGive": 16,
+      "give": 1.913502,
+      "take": 68,
+      "capped": false,
+      "numGive": 62.35,
+      "numTake": 1,
+      "capU": 227,
+      "giveUnitsPicked": 1.914,
+      "feeRate": 0.05,
+      "fee": 1,
+      "giveTotal": 7,
+      "feeOweBefore": 0.8,
+      "feeOwe": 0.1,
+      "giveItems": 6,
+      "giveUnits": 1.914
+     },
+     "vid": 13
+    },
+    "round": 1
+   },
+   {
+    "item": "meat_game",
+    "qty": 6,
+    "quote": {},
+    "quoteNotice": "",
+    "exec": "그만큼 갖고 있지 않습니다.",
+    "gotFood": 0,
+    "gave": 0,
+    "quoteRaw": {
+     "type": "village_trade_quote",
+     "quote": {
+      "err": "그만큼 갖고 있지 않습니다."
+     },
+     "vid": 13
+    },
+    "round": 2
+   },
+   {
+    "item": "meat_game",
+    "qty": 6,
+    "quote": null,
+    "quoteNotice": "마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다.",
+    "exec": "마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다. / 그만큼 갖고 있지 않습니다.",
+    "gotFood": 0,
+    "gave": 0,
+    "round": 3
+   }
+  ]
+ },
+ "err": null
+}
