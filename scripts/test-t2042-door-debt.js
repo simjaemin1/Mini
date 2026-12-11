@@ -47,7 +47,7 @@ const Z = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8'), D = fs.
   const iSet = Z.indexOf('  players.set(pid, player);\n  C.pid = pid;'), iSt = Z.indexOf('if (T2042_DOOR_DEBT) _t2042Settle(player);', iSet), iAcc = Z.lastIndexOf('function _acceptConnection', iSet), iTk = Z.lastIndexOf('if (_takeover && T890_TAKEOVER_BODY)', iSet);
   ok(iAcc > 0 && iTk > iAcc && iSet > iTk && iSt > iSet && iSt - iSet < 300, '들어옴 = `_acceptConnection` 이 몸(행 · 승계)을 세운 뒤 `players.set` 바로 아래에서 맞춘다', J({ iAcc, iTk, iSet, iSt }));
   ok(D.split(FLUSH_J).length === 2 && Z.split(CMP_LINE).length === 2, '미끼 자리 둘이 한 곳씩');
-  ok(/const T2042_DOOR_DEBT = process\.env\.T2042_DOOR_DEBT === '1' && process\.env\.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;/.test(Z), "손잡이 = '1' 만 켬 · `T1984_DOOR_JOURNAL=0` · `T927_BODY_VER=0` 이면 함께 꺼짐");
+  ok(/const T2042_DOOR_DEBT = process\.env\.T2042_DOOR_DEBT !== '0' && process\.env\.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;/.test(Z), "손잡이 = 켬 기본(T2050) · '0' 만 끔 · `T1984_DOOR_JOURNAL=0` · `T927_BODY_VER=0` 이면 함께 꺼짐");
 }
 
 const TMP = require('./lib-tmp').dir('t2042');
@@ -208,10 +208,10 @@ const judge = (d, l) => {
     const base = { T2042_PID: pid };
     const d = await run(tag + '-door', db, Object.assign({ T2042_MODE: 'door' }, base, doorEnv));
     const dDb = fs.existsSync(db) ? debtRows(db) : null;
-    const l = await run(tag + '-login', db, Object.assign({ T2042_MODE: 'login' }, base, loginEnv || {}, { T2042_DOOR_DEBT: doorEnv.T2042_DOOR_DEBT || '', T2042_BAIT: (loginEnv && loginEnv.T2042_BAIT) || doorEnv.T2042_BAIT || '' }));
+    const l = await run(tag + '-login', db, Object.assign({ T2042_MODE: 'login' }, base, loginEnv || {}, { T2042_DOOR_DEBT: doorEnv.T2042_DOOR_DEBT || '0', T2042_BAIT: (loginEnv && loginEnv.T2042_BAIT) || doorEnv.T2042_BAIT || '' }));
     return { tag, d, dDb, l, j: judge(d, l), lDb: fs.existsSync(db) ? debtRows(db) : null };
   };
-  const ON = { T2042_DOOR_DEBT: '1', T2042_ATOMIC: '1' }, OFF = { T2042_DOOR_DEBT: '', T2042_ATOMIC: '1' };
+  const ON = { T2042_DOOR_DEBT: '1', T2042_ATOMIC: '1' }, OFF = { T2042_DOOR_DEBT: '0', T2042_ATOMIC: '1' };   // ★[T2050] 켬 기본 — 끔 팔은 '0'
   const jobs = [];
   for (const door of ['deliver', 'buy']) for (const k of ['P1', 'P2', 'P3a', 'P3b', 'P4']) jobs.push(['on-' + door + '-' + k, Object.assign({ T2042_DOOR: door, T2042_KILL: k }, ON)]);
   for (const door of ['deliver', 'buy']) for (const k of ['P1', 'P2', 'P3a', 'P4']) jobs.push(['off-' + door + '-' + k, Object.assign({ T2042_DOOR: door, T2042_KILL: k }, OFF)]);

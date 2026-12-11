@@ -13,7 +13,7 @@ fs.writeFileSync(HOOK, `'use strict';
 const fs = require('fs'), Module = require('module');
 const OUT = process.env.MS_OUT, N = +process.env.MS_N, ATOMIC = process.env.MS_ATOMIC === '1';
 if (!OUT || !/zone\\.js$/.test(String(process.argv[1] || ''))) return;
-const K = "const T2042_DOOR_DEBT = process.env.T2042_DOOR_DEBT === '1' && process.env.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;";
+const K = "const T2042_DOOR_DEBT = process.env.T2042_DOOR_DEBT !== '0' && process.env.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;";
 const prev = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) {
   if (!/[\\\\/]server[\\\\/]zone\\.js$/.test(f)) return prev(m, f);
   let s = fs.readFileSync(f, 'utf8'); if (s.split(K).length !== 2) { fs.writeFileSync(OUT, JSON.stringify({ err: 'K' })); process.exit(3); }

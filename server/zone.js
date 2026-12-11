@@ -1813,14 +1813,14 @@ function canPersist(player) {
 //     `_bodyInto` 가 사람에 얹으므로 넘기기 페이로드 · 로그인 · 승계 · 승격이 **같은 몸 버전**을 잇는다(도착 존은 출발 존의 마지막 차례 위에서 센다).
 //     central 은 들어온 몸 버전이 행의 몸 버전보다 **작으면** 안 쓴다(`stale` — server/central.js 조건부 쓰기 한 자리). 같으면 종전대로 쓴다.
 const T927_BODY_VER = process.env.T927_BODY_VER !== '0';
-// ★★[T2042 2026-12-11 · S5 · T2031 덧 설계 ⓐ · 손잡이 `T2042_DOOR_DEBT` — '1' 만 켬 · 끔 기본 = 아래를 아무도 안 탄다(문 · 저장 · 접속 바이트 무변)]
+// ★★[T2042 2026-12-11 · S5 · T2031 덧 설계 ⓐ · 손잡이 `T2042_DOOR_DEBT` — ★[T2050] 켬 기본(미설정 = 켬 · PM 결정: 납품 두 번 · 산 물건 사라짐 = 버그 · 값 무변) · `=0` 되돌림 = 아래를 아무도 안 탄다(문 · 저장 · 접속 종전 바이트)]
 //   곳간 문(팔기 · 사기 · 납품 · 넣기 · 기부 · 꺼내기 · 위세품)은 곳간 쪽을 존 DB 에 동기로 적고(일지 줄 · 마을 행 · 원자 저장) 사람 쪽은 central 에 HTTP 로 보낸다.
 //   그 사이(P2 곳간 커밋 ~ 사람 저장 보냄 · P3 보냈으나 central 이 아직 안 씀)에 존이 죽으면 다시 뜬 곳간은 문 몫을 갖고 사람 행은 문 앞 가방이라
 //   납품이 두 번 · 산 물건이 사라진다(T2031 표). 켜면 문이 사람 몫(가방 차 · 그 문 뒤 저장이 실을 몸 버전 `sv` — T927)을 그 마을에 걸고
 //   (`_t2042Stage` → `db.debtStage`), 곳간이 디스크에 드는 쓰기가 같은 트랜잭션에서 빚 줄로 적는다(zone-local-db). central 이 그 저장을 썼다고 답하면 지우고(`_t2042Ack`),
 //   다시 뜬 뒤 그 사람이 들어오면 central 행 `sv` 와 견준다(`_t2042Settle`): 행 `sv` ≥ 줄 `sv` = central 이 썼다 → 지움 · < = 못 썼다 → 가방 차를 얹고 저장(얹은 줄 `sv` 위로).
 //   `T1984_DOOR_JOURNAL=0` · `T927_BODY_VER=0`(몸 버전 없음)이면 함께 꺼진다. 문은 동기 그대로(central 을 안 기다린다).
-const T2042_DOOR_DEBT = process.env.T2042_DOOR_DEBT === '1' && process.env.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;
+const T2042_DOOR_DEBT = process.env.T2042_DOOR_DEBT !== '0' && process.env.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;
 const _t2042 = { stage: 0, skip: 0, ack: 0, ackRows: 0, settle: 0, applied: 0, covered: 0, waiting: 0, clamp: 0, sweep: 0, sweepDel: 0, last: null };
 const _t2042Sv = new WeakMap();      // 저장 행(patch) → 그 행이 실은 몸 버전(평시 저장은 tools_json 을 다시 안 읽는다)
 const _t2042Settled = new Map();     // pid → 이 프로세스에서 얹은 가장 큰 빚 sv(얹은 저장이 닿기 전에 다시 들어와도 두 번 0)
