@@ -1803,6 +1803,88 @@ function canPersist(player) {
 //     `_bodyInto` 가 사람에 얹으므로 넘기기 페이로드 · 로그인 · 승계 · 승격이 **같은 몸 버전**을 잇는다(도착 존은 출발 존의 마지막 차례 위에서 센다).
 //     central 은 들어온 몸 버전이 행의 몸 버전보다 **작으면** 안 쓴다(`stale` — server/central.js 조건부 쓰기 한 자리). 같으면 종전대로 쓴다.
 const T927_BODY_VER = process.env.T927_BODY_VER !== '0';
+// ★★[T2042 2026-12-11 · S5 · T2031 덧 설계 ⓐ · 손잡이 `T2042_DOOR_DEBT` — '1' 만 켬 · 끔 기본 = 아래를 아무도 안 탄다(문 · 저장 · 접속 바이트 무변)]
+//   곳간 문(팔기 · 사기 · 납품 · 넣기 · 기부 · 꺼내기 · 위세품)은 곳간 쪽을 존 DB 에 동기로 적고(일지 줄 · 마을 행 · 원자 저장) 사람 쪽은 central 에 HTTP 로 보낸다.
+//   그 사이(P2 곳간 커밋 ~ 사람 저장 보냄 · P3 보냈으나 central 이 아직 안 씀)에 존이 죽으면 다시 뜬 곳간은 문 몫을 갖고 사람 행은 문 앞 가방이라
+//   납품이 두 번 · 산 물건이 사라진다(T2031 표). 켜면 문이 사람 몫(가방 차 · 그 문 뒤 저장이 실을 몸 버전 `sv` — T927)을 그 마을에 걸고
+//   (`_t2042Stage` → `db.debtStage`), 곳간이 디스크에 드는 쓰기가 같은 트랜잭션에서 빚 줄로 적는다(zone-local-db). central 이 그 저장을 썼다고 답하면 지우고(`_t2042Ack`),
+//   다시 뜬 뒤 그 사람이 들어오면 central 행 `sv` 와 견준다(`_t2042Settle`): 행 `sv` ≥ 줄 `sv` = central 이 썼다 → 지움 · < = 못 썼다 → 가방 차를 얹고 저장(얹은 줄 `sv` 위로).
+//   `T1984_DOOR_JOURNAL=0` · `T927_BODY_VER=0`(몸 버전 없음)이면 함께 꺼진다. 문은 동기 그대로(central 을 안 기다린다).
+const T2042_DOOR_DEBT = process.env.T2042_DOOR_DEBT === '1' && process.env.T1984_DOOR_JOURNAL !== '0' && T927_BODY_VER;
+const _t2042 = { stage: 0, skip: 0, ack: 0, ackRows: 0, settle: 0, applied: 0, covered: 0, waiting: 0, clamp: 0, sweep: 0, sweepDel: 0, last: null };
+const _t2042Sv = new WeakMap();      // 저장 행(patch) → 그 행이 실은 몸 버전(평시 저장은 tools_json 을 다시 안 읽는다)
+const _t2042Settled = new Map();     // pid → 이 프로세스에서 얹은 가장 큰 빚 sv(얹은 저장이 닿기 전에 다시 들어와도 두 번 0)
+function _t2042Snap(player) {
+  if (!T2042_DOOR_DEBT || !canPersist(player) || !player.inventory) return null;
+  const inv = {}; for (const k of Object.keys(player.inventory)) { const x = player.inventory[k]; if (typeof x === 'number') inv[k] = x; }
+  return { inv, eq: (player.equipment || []).map((e) => e && e.id).filter((x) => x != null) };
+}
+function _t2042Stage(snap, player, v, door) {
+  if (!snap) return false;
+  const vid = SimVillages.t2042VidOf ? SimVillages.t2042VidOf(v) : null;
+  if (vid == null) { _t2042.skip++; return false; }
+  const inv = player.inventory || {}, d = {};
+  for (const k of new Set([...Object.keys(snap.inv), ...Object.keys(inv)])) { const a = snap.inv[k] || 0, b = typeof inv[k] === 'number' ? inv[k] : 0, x = +(b - a).toFixed(6); if (Math.abs(x) > 1e-9) d[k] = x; }
+  const now = new Set((player.equipment || []).map((e) => e && e.id)), eqOut = snap.eq.filter((id) => !now.has(id));
+  if (!Object.keys(d).length && !eqOut.length) return false;
+  const sv = (+player._saveVer || 0) + 1;   // 바로 뒤 `savePlayer` 가 실을 몸 버전(`_savePatch` 가 하나 올린다)
+  db.debtStage(ZONE_ID, vid, player.playerId, sv, door, JSON.stringify(eqOut.length ? { d, eqOut } : { d }));
+  _t2042.stage++; _t2042.last = { vid, pid: player.playerId, sv, door };
+  return true;
+}
+// central 이 이 저장을 썼다(ok) — 그 몸 버전까지의 걸린 몫 · 빚 줄을 지운다
+function _t2042Ack(playerId, patch, r) {
+  if (!T2042_DOOR_DEBT || !(r && r.ok)) return;
+  let sv = _t2042Sv.get(patch);
+  if (sv == null) { try { sv = JSON.parse(patch.tools_json).sv; } catch (e) { sv = null; } }
+  if (!Number.isFinite(+sv)) return;
+  const n = db.debtAck(ZONE_ID, playerId, +sv); _t2042.ack++; _t2042.ackRows += n;
+}
+// 그 사람이 이 존에 들어왔다(몸 = central 행 또는 산 몸) — 빚 줄을 몸 버전과 견준다
+function _t2042Settle(player) {
+  if (!T2042_DOOR_DEBT || !canPersist(player) || !db.debtHas(player.playerId)) return 0;
+  const pid = player.playerId, rows = db.debtGet(ZONE_ID, pid); if (!rows.length) return 0;
+  _t2042.settle++;
+  const sv0 = +player._saveVer || 0, done = _t2042Settled.get(pid) || 0, covered = [], apply = [];
+  for (const r of rows) { if (r.sv <= sv0) covered.push(r.id); else if (r.sv <= done) _t2042.waiting++; else apply.push(r); }
+  if (covered.length) { db.debtDel(covered, pid); _t2042.covered += covered.length; }
+  if (!apply.length) return 0;
+  const inv = player.inventory || (player.inventory = {}), today = zoneGameDay(), touched = new Set(); let mx = 0;
+  for (const r of apply) {
+    let D = null; try { D = JSON.parse(r.data); } catch (e) { D = null; }
+    if (!D) continue;
+    for (const [k, x] of Object.entries(D.d || {})) {
+      let v = +((+inv[k] || 0) + x).toFixed(6);
+      if (v < -1e-9) { _t2042.clamp++; console.warn(`[${ZONE_ID}] ★[T2042] 빚을 얹다 가방이 모자람 → 0 — ${pid} ${k} ${v} (sv ${r.sv} ${r.door || ''})`); v = 0; }
+      if (Math.abs(v) < 1e-9) delete inv[k]; else inv[k] = v;
+      touched.add(k);
+    }
+    for (const id of (D.eqOut || [])) { const i = (player.equipment || []).findIndex((e) => e && e.id === id); if (i >= 0) player.equipment.splice(i, 1); for (const s in (player.equipSlots || {})) if (player.equipSlots[s] === id) delete player.equipSlots[s]; }
+    if (r.sv > mx) mx = r.sv; _t2042.applied++;
+  }
+  try { Carry.reconcile(player, inv); for (const k of touched) if (Lots.isLot(k)) Lots.reconcile(player, k, inv, today); } catch (e) {}
+  _t2042Settled.set(pid, mx);
+  if ((+player._saveVer || 0) < mx) player._saveVer = mx;   // 얹은 저장이 얹은 줄 sv 위로 실리게(그 저장이 닿으면 행 sv ≥ 줄 sv — 다음 접속에 두 번 0)
+  console.log(`[${ZONE_ID}] ★[T2042] 들어온 사람의 빚 ${apply.length}줄을 얹음 — ${pid} (몸 버전 ${sv0} < 빚 ${mx} · 덮인 줄 ${covered.length})`);
+  savePlayer(player);
+  return apply.length;
+}
+// 다시 뜬 뒤 한 번 — 빚 줄이 있는 사람의 central 행을 읽어 central 이 이미 쓴(행 sv ≥ 줄 sv) 줄만 지운다(얹기는 그 사람이 들어올 때만)
+async function _t2042Sweep() {
+  if (!T2042_DOOR_DEBT) return 0;
+  let n = 0;
+  for (const pid of db.debtPids()) {
+    let row = null; try { row = await central.getPlayer(pid); } catch (e) { row = null; }
+    if (!row) continue;
+    let sv = null; try { sv = JSON.parse(row.tools_json).sv; } catch (e) { sv = null; }
+    if (!Number.isFinite(+sv)) continue;
+    const ids = db.debtGet(ZONE_ID, pid).filter((r) => r.sv <= +sv).map((r) => r.id);
+    if (ids.length) n += db.debtDel(ids, pid);
+  }
+  _t2042.sweep++; _t2042.sweepDel += n;
+  if (n) console.log(`[${ZONE_ID}] ★[T2042] 부팅 뒤 central 이 이미 쓴 빚 ${n}줄을 지움`);
+  return n;
+}
 function serializeBody(p) {
   const o = {
     toolItems: p.toolItems || [],
@@ -1985,6 +2067,7 @@ function savePlayer(player, extra = {}) {
   //   (새 칸 0 · 몸 칸은 그대로 — 언 몸 = 페이로드). 넘기기 전 저장(`fireHandoff` — `last_zone: 도착 존` · 입구 좌표)은 다른 존을 가리키므로 그대로 지나간다.
   //   넘기기가 실패하면(`_t564HandoffFail`) `handingOff = false` 라 그 뒤 저장은 종전대로 이 존 자리를 쓴다. 끔(`=0`) = 이 줄이 첫 비교에서 빠진다(종전 바이트).
   if (T823_FREEZE_SHELL && player.handingOff && (pt.last_zone == null || pt.last_zone === ZONE_ID)) { delete pt.last_zone; delete pt.last_x; delete pt.last_y; }
+  if (T2042_DOOR_DEBT) _t2042Sv.set(pt, +player._saveVer || 0);   // ★[T2042] 이 행이 실은 몸 버전(닿으면 그까지의 빚을 지운다)
   return _saveSend(player.playerId, pt);
 }
 // ★[T843] 받는 존이 이 몸을 받았나 — 이미 있는 칸 둘로만 안다(새 칸 0). ACK 기다림 표(`outgoingHandoffs` — 받는 존 준비 응답이 OK 여야 토큰을 주며 선다)에
@@ -2032,7 +2115,7 @@ function _saveSend(playerId, patch) {
   //   실제로 그렇게 깨졌다: `e2e-rumor ⑦` 복귀 브리핑이 "부재 0일"(`인계/Z-존서버.md ## T42.`).
   if (T916_SAVE_RETRY) return _t940Track(playerId, _t916Send(playerId, patch));   // ★[T916] 못 닿은 저장은 줄에 남겨 다시 보낸다(아래 · 끔 = 이 줄이 첫 비교에서 빠진다)
   _savesInFlight++;
-  return _t940Track(playerId, central.updatePlayer(playerId, patch).then((r) => { _t927Stale(playerId, patch, r); return r; }, e =>
+  return _t940Track(playerId, central.updatePlayer(playerId, patch).then((r) => { _t927Stale(playerId, patch, r); if (T2042_DOOR_DEBT) _t2042Ack(playerId, patch, r); return r; }, e =>
     console.warn(`[${process.env.ZONE_ID || 'zone'}] central save 실패 (${playerId}):`, e.message)
   ).finally(() => { _savesInFlight--; _savesDoneAt = Date.now(); }));
 }
@@ -2083,6 +2166,7 @@ function _t916Send(playerId, patch) {
   _savesInFlight++;
   return central.updatePlayer(playerId, patch).then((r) => {
     _t916.stat.landed++; _t916Landed(playerId, seq, _t927Stale(playerId, patch, r) ? null : patch);   // ★[T927] 안 쓴 저장은 몸 칸 기준(base)을 안 옮긴다(행 몸이 다른 존의 것)
+    if (T2042_DOOR_DEBT) _t2042Ack(playerId, patch, r);   // ★[T2042] central 이 썼으면 그 몸 버전까지의 빚을 지운다
     if (_t916.pending) _t916Flush();   // ★② central 이 돌아왔다 — 남은 줄을 바로 보낸다
     return r;
   }, (e) => {
@@ -2101,6 +2185,7 @@ async function _t916Resend(row) {
   catch (e) { return 'down'; }
   finally { _savesInFlight--; _savesDoneAt = Date.now(); }
   try { db.saveQueueDel(row.player_id, row.seq); } catch (e) {}
+  if (T2042_DOOR_DEBT) _t2042Ack(row.player_id, patch, res);   // ★[T2042] 다시 보낸 저장이 닿았다(몸 칸에서 버전을 읽는다)
   if (res && res.ok) { _t916.stat.resent++; if (patch.tools_json != null && !((_t916.landed.get(row.player_id) || 0) > row.seq)) _t916.base.set(row.player_id, _t916Sha(patch.tools_json)); console.log(`[${ZONE_ID}] ★[T916] 못 닿았던 저장을 다시 보냈다 (${row.player_id} · 차례 ${row.seq})`); return 'ok'; }
   if (res && res.reason === 'stale') { _t916.stat.stale++; console.log(`[${ZONE_ID}] ★[T916] 못 닿았던 저장을 버렸다 — central 몸 칸이 그 뒤 바뀌었다 (${row.player_id} · 차례 ${row.seq})`); return 'stale'; }
   _t916.stat.other++; console.warn(`[${ZONE_ID}] ★[T916] 다시 보낸 저장을 central 이 안 받았다 (${row.player_id}):`, JSON.stringify(res).slice(0, 120)); return 'other';
@@ -9320,6 +9405,7 @@ async function _acceptConnection(ws, req, C) {
   C.stage = 'spawn'; _connFailPoint('spawn');
   players.set(pid, player);
   C.pid = pid;   // ★뒤에서 던지면 이 반쪽 등록을 치워야 한다(안 치우면 유령 몸이 남는다)
+  if (T2042_DOOR_DEBT) _t2042Settle(player);   // ★[T2042] 이 존에 남은 이 사람의 곳간 문 빚 — 몸 버전과 견줘 얹거나 지운다(welcome 앞 · 끔 = 무동작)
   // ★★[T529] 새 사람이 도착하면 촌장이 **걸어온다** — 줄에 세우는 것까지만 여기(판정·걸음은 `villages.js` 생활층 정본).
   //   손잡이 `T529_CHIEF_WALKS` 는 `chiefGreetAsk` 가 부를 때 읽는다(끔 = false = 이 줄은 아무것도 안 한다).
   if (_t529Vid != null) { try { if (SimVillages.chiefGreetAsk) SimVillages.chiefGreetAsk(_t529Vid, pid); } catch (e) {} }
@@ -12452,6 +12538,7 @@ function doSellIronRelic(player, id) {
   const q = (inst.attrs && inst.attrs.__q != null) ? inst.attrs.__q : (inst.q != null ? inst.q / 100 : 1);
   let r;
   const _tj = SimVillages.t1996RelicBegin ? SimVillages.t1996RelicBegin(player.x, player.y, SHOP_RANGE_PX) : null;   // ★[T2001] 위세품 문 들머리(켬 · 원자 모드만 · 끔 = null)
+  const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방 · 장비(끔 = null)
   const _d732 = T732_MOMENT ? _t732DoorBegin(player, []) : null;   // ★[T732] 대금은 곳간에서 나온다(끄면 null)
   try { r = SimVillages.lifeSellIronRelic(player.x, player.y, SHOP_RANGE_PX, { quality: q }); }
   catch (e) { _t732DoorEnd(_d732, player, false); send(player.ws, { type: 'notice', text: `팔지 못했습니다(${e.message}).` }); return; }
@@ -12467,6 +12554,7 @@ function doSellIronRelic(player, id) {
   send(player.ws, { type: 'notice',
     text: `🗡️ ${r.village}에 철기를 넘겼습니다. 받은 것은 ${parts.join(' · ') || '없음'}이고, 이 마을 철기는 ${r.relics}점이 되었습니다.` });
   console.log(`[${ZONE_ID}] 🗡️ ${player.name} → ${r.village} 철제 위세품 판매 (값 ${r.price} · 대금가치 ${r.paidValue})`);
+  if (_pd) _t2042Stage(_pd, player, r.village, 'relic');   // ★[T2042] 사람 몫(대금 · 넘긴 철기)을 이 마을에 건다
   if (SimVillages.t983Save) SimVillages.t983Save(r.village, _tj);   // ★[T983] 대금이 나간 곳간 행도 이 순간에(이름으로 찾는다 · 끔 = 무동작) · ★[T2001] 토큰이 살아 있으면 일지 한 줄
   if (canPersist(player)) savePlayer(player);   // ★[배치 14 ②] 정본 술어 — 영속 게스트도 저장된다
 }
@@ -18335,12 +18423,14 @@ function tryVillageDeposit(player, buildingId, want, _donVil) {
   }
   const _uo = T725_HALL ? _unitsOfFor(player) : undefined;   // ★[T725 ①] 끄면 종전 개수 × 환산율
   const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vil, _donVil ? 'donate' : 'hall') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만 토큰 · 끔 = null)
+  const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방(끔 = null)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null;
   try { r = SimVillages.playerVillageDeposit(vil, player.inventory, want || {}, _uo); }
   finally { _t732DoorEnd(_d732, player, !!(r && r.ok), vil, _uo); }   // ★[T732] 낸 로트를 곳간 장부에 그 나이째(던져도 문은 닫는다 · 끄면 무동작)
   if (!r.ok) { send(player.ws, { type: 'notice', text: `🏘️ ${r.err}` }); return; }
   if (T725_HALL) { for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n); Carry.reconcile(player, player.inventory); }   // ★[T725 ①] 낸 개체를 장부에서 뺀다
+  if (_pd) _t2042Stage(_pd, player, vil, _donVil ? 'donate' : 'hall');   // ★[T2042] 사람 몫을 이 마을에 건다
   if (SimVillages.t983Save) SimVillages.t983Save(vil, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작) · ★[T1996] 토큰이 살아 있으면 일지 한 줄
   savePlayer(player);
   sendInventory(player);
@@ -18574,15 +18664,19 @@ function _memberLine(player, vid) {
 // ★[T769] 꺼내기 = 촌장만 — 판정이 그 자리에서 서면 동기(종전 문과 같은 때) · 길드 촌장을 central 에 물으면 그 뒤 · 실물 길 · 뒷정리는 같은 정본.
 //   ★[T779] 손잡이 밖이다(옛 소속 · 기여 한도 갈래는 걷었다).
 function tryVillageWithdraw(player, vid, res, qty) {
+  let _pdSync = true;   // ★[T2042] 판정이 그 자리에서 섰나(아래 · 기다림이면 거짓)
   const fin = (r) => {
     if (!r || !r.ok) { send(player.ws, { type: 'notice', text: `🏘️ ${(r && r.err) || '곳간을 열지 못했습니다.'}` }); return r; }
+    if (_pd && _pdSync) _t2042Stage(_pd, player, vid | 0, 'withdraw');   // ★[T2042] 사람 몫을 이 마을에 건다(기다림(then)으로 온 판은 그 사이 가방이 바뀌었을 수 있어 안 건다 = 종전)
     if (SimVillages.t983Save) SimVillages.t983Save(vid | 0, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장 `_afterWithdraw` 보다 먼저 · 끔 = 무동작) · ★[T1996] 기다림(then)으로 온 판은 토큰이 이미 죽어 종전 길
     _afterWithdraw(player, r);
     return r;
   };
   const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'withdraw') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
+  const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방(끔 = null)
   const r = Membership.withdrawChief(player, vid | 0, res, qty);
   if (r && typeof r.then === 'function') {
+    _pdSync = false;
     return r.then(fin).catch(() => { send(player.ws, { type: 'notice', text: '🏘️ 곳간을 열지 못했습니다. 잠시 뒤 다시 해 보십시오.' }); return null; });
   }
   return fin(r);
@@ -18734,6 +18828,7 @@ function tryVillageTradeExec(player, vid, giveRes, takeRes, qty, want, numeraire
   if (_sp) { send(player.ws, { type: 'notice', text: `🏪 ${_sp}` }); return; }
   const _uo = _unitsOfFor(player);
   const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'trade') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
+  const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방(끔 = null)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
   try { r = SimVillages.villageTradeExec(vid | 0, player.x, player.y, player.inventory, giveRes, takeRes, qty, _uo, want, Membership.feeRateOf(player, vid | 0), Membership.feeOweOf(player, vid | 0)); }   // ★[T1151] 끝수 장부   // ★[T1137] 수수료율
@@ -18743,6 +18838,7 @@ function tryVillageTradeExec(player, vid, giveRes, takeRes, qty, want, numeraire
   // ★내준 개체를 장부에서 **실제로 뺀다** — 위 환산은 `peekKg`(보기)였다. 안 빼면 무게가 안 준다.
   for (const [it, n] of Object.entries(r.gaveItems || {})) Carry.takeKg(player, it, n);
   Carry.reconcile(player, player.inventory);
+  if (_pd) _t2042Stage(_pd, player, vid | 0, 'trade');   // ★[T2042] 사람 몫을 이 마을에 건다(아래 곳간 쓰기가 같은 트랜잭션에서 빚 줄로)
   if (SimVillages.t983Save) SimVillages.t983Save(vid | 0, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작) · ★[T1996] 토큰이 살아 있으면 일지 한 줄
   savePlayer(player);
   sendInventory(player);
@@ -18764,6 +18860,7 @@ function tryVillageDeliver(player, vid, item, want) {
   if (_sp) { send(player.ws, { type: 'notice', text: `📋 ${_sp}` }); return; }
   const _uo = _unitsOfFor(player);
   const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'deliver') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
+  const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방(끔 = null)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
   try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo); }
@@ -18771,6 +18868,7 @@ function tryVillageDeliver(player, vid, item, want) {
   if (r.err) { send(player.ws, { type: 'notice', text: `📋 ${r.err}` }); return; }
   for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n);   // ★납품한 개체를 장부에서 뺀다
   Carry.reconcile(player, player.inventory);
+  if (_pd) _t2042Stage(_pd, player, vid | 0, 'deliver');   // ★[T2042] 사람 몫을 이 마을에 건다
   if (SimVillages.t983Save) SimVillages.t983Save(vid | 0, _tj);   // ★[T983] 곳간 행도 이 순간에(사람 저장보다 먼저 · 끔 = 무동작) · ★[T1996] 토큰이 살아 있으면 일지 한 줄
   savePlayer(player);
   sendInventory(player);
@@ -18934,6 +19032,7 @@ function __testBind() {
     _furnaceClaimOf, _furnaceCanUse, isTerrainBlockedLocal, isWaterTileLocal,
     isBridgeTileLocal, addBridgeCells, bridgePayload, bridgeCellCount: () => BRIDGE_CELLS.size,   // ★[T527] 지은 다리 하네스
     t1519Cross,   // ★[T1519] 하네스
+    _t2042Settle, _t2042Sweep, t2042: () => Object.assign({ on: T2042_DOOR_DEBT, db: db.debtStat() }, _t2042), parseBody, _bodyInto, savePlayer, canPersist,   // ★[T2042] 사람 빚 하네스(들어옴 = 행 → 몸 → 맞춤)
     t1455Apply, t1455Cut, t1455Stat, _t1455Site, _t1455Cell, _t1455Pend, _t1455PendTick: () => { _t1455PendN = TICK_HZ - 1; _t1455PendTick(); }, _t1455Payload, _streamWalkMul, _t1455BodyOn, _t1455BlkBit: (cx, cy) => { if (!_BLK_BITS) return null; const b = (cy * _WT_W + cx) << 1; return (_BLK_BITS[b >> 3] >> (b & 7)) & 3; },   // ★[T1455] 하네스
     bigmapStat, bigmapClassAt: (cx, cy) => { const b = _bm.bake; const p = b ? b.pixelOf(cx, cy) : -1; return p >= 0 ? b.idx[p] : null; },   // ★[T565] 큰 지도 하네스(읽기만)
     newClaimId: () => `c${nextClaimId++}`,
@@ -23122,6 +23221,7 @@ server.listen(PORT, () => {
   _t333Prebake();   // ★[T333] 기동을 막지 않고 배경으로 굽는다(위 주석)
   _t1138Prebake();  // ★[T1138] 문 그래프 표 — 마을 묻기 창 먼저(배경 · 위 `_t678Tick` 곁 머리글)
   _t565Start();     // ★[T565] 큰 지도도 같은 결 — 배경에서 한 번(한 조각 4ms 까지)
+  if (T2042_DOOR_DEBT && db.debtPids().length) setTimeout(() => { _t2042Sweep().catch(() => {}); }, 3000);   // ★[T2042] 남은 빚 줄 가운데 central 이 이미 쓴 것만 지움(끔 = 무동작)
   console.log(`[${ZONE_ID}] 🌏 zone server up on :${PORT}  latency=${LATENCY_MS}ms (RTT≈${LATENCY_MS*2}ms)  [netcode=K19 입력1개=1스텝]`);
   console.log(`        biome=${ZONE.biome}  rect=(${ZONE.worldOffsetX},${ZONE.worldOffsetY},${ZONE.zoneWidth}x${ZONE.zoneHeight})  neighbors=W:${NEIGHBOR.hasWest?'✓':'∅'} E:${NEIGHBOR.hasEast?'✓':'∅'} N:${NEIGHBOR.hasNorth?'✓':'∅'} S:${NEIGHBOR.hasSouth?'✓':'∅'}`);
 });
