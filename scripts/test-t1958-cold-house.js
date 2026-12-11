@@ -4,7 +4,7 @@
 'use strict';
 // === scripts/test-t1958-cold-house.js — T1958 불 꺼진 집의 곱 · 땔감 없는 마을의 미기후 몫(끔 기본 수 손잡이 둘 · `T1518_FUEL_COLD` 켬 길 안 · 판정 121) ===
 //   `Body.coldTarget` 정본 한 함수를 판마다 자식 프로세스에서 부른다(손잡이는 모듈 적재 때 읽는 상수). 폴백 경로(`day` 없음 · 날씨 표 무관)로 겨울밤 · 마을 한복판 · 집 안.
-//   ① 끔 — `T1518_FUEL_COLD` 없이 두 손잡이를 줘도 값이 다 같다(켬 길 밖에선 안 읽음) · 손잡이 값 null.
+//   ① 끔 — `T1518_FUEL_COLD=0`(T2100 뒤 미설정 = 켬) 이면 두 손잡이를 줘도 값이 다 같다(켬 길 밖에선 안 읽음) · 손잡이 값 null.
 //   ② 켬 길 · 손잡이 미설정 = 끔과 같은 값(식 그대로).
 //   ③ 켬 길 · 곱 0.30 · 몫 0.65 를 env 로 줘도 값이 다 같다(잇는 식 기울기 0).
 //   ④ 곱 1.0 — 불 꺼진 집(f 0)은 0.30 의 3.33 배 · f 1 은 종전 · f 0.5 는 둘 사이 가운데(문턱 0).
@@ -20,7 +20,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const BAITS = {
   noease: { file: 'server/body.js', from: "(CFG.COLD_INDOOR_MULT - T1958_COLD_HOUSE) * _t1958Cl(c.fireF)", to: "(CFG.COLD_INDOOR_MULT - T1958_COLD_HOUSE) * 0" },
-  offread: { file: 'server/body.js', from: "const _T1958_ON = process.env.T1518_FUEL_COLD === '1';", to: "const _T1958_ON = true;" },
+  offread: { file: 'server/body.js', from: "const _T1958_ON = _T2100_ENV !== '0';", to: "const _T1958_ON = true;" },
 };
 if (process.argv.includes('--worker')) {
   const bait = process.env.T1958_BAIT;
@@ -75,18 +75,20 @@ const A = {
   },
 };
 console.log('=== test-t1958-cold-house ===');
-const R0 = run({}), Rk = run({ T1958_COLD_HOUSE: '1.0', T1958_COLD_SHELTER: '0' });
+const R0 = run({ T1518_FUEL_COLD: '0' }), Rk = run({ T1518_FUEL_COLD: '0', T1958_COLD_HOUSE: '1.0', T1958_COLD_SHELTER: '0' });   // ★[T2100] 끔 팔 = '0'(미설정은 이제 켬)
+const Ru = run({}), Rhs = run({ T1518_FUEL_COLD: '1', T1958_COLD_HOUSE: '1.0', T1958_COLD_SHELTER: '0' });
 const R1 = run({ T1518_FUEL_COLD: '1' }), Rid = run({ T1518_FUEL_COLD: '1', T1958_COLD_HOUSE: '0.30', T1958_COLD_SHELTER: '0.65' });
 const Rh = run({ T1518_FUEL_COLD: '1', T1958_COLD_HOUSE: '1.0' }), Rs = run({ T1518_FUEL_COLD: '1', T1958_COLD_SHELTER: '0' });
 console.log('  끔', JSON.stringify(R0.o), '\n  곱 1.0', JSON.stringify(Rh.o), '\n  몫 0', JSON.stringify(Rs.o));
 check('[자명 통과 금지] 겨울밤 마을 한복판 바깥 목표 > 0 · 집 안 < 바깥', () => { assert(R0.o.outVil > 0); assert(R0.o.in0 < R0.o.outVil); });
-check('① 끔 — `T1518_FUEL_COLD` 없이 두 손잡이를 줘도 값 같음 · 손잡이 null', () => A.off(Rk.o, R0.o));
+check('① 끔 — `T1518_FUEL_COLD=0` 이면 두 손잡이를 줘도 값 같음 · 손잡이 null', () => A.off(Rk.o, R0.o));
 check('② 켬 길 · 손잡이 미설정 = 끔과 같은 값', () => A.off(R1.o, R0.o));
 check('③ 켬 길 · 곱 0.30 · 몫 0.65 = 바이트 같음', () => assert.deepStrictEqual(vals(Rid.o), vals(R0.o)));
 check('④ 곱 1.0 — f 0 = 0.30 의 3.33 배 · f 0.5 = 곱 0.65 · f 1 = 종전', () => A.house(Rh.o, R0.o));
 check('④ 곱 1.0 — f 0.5 는 둘 사이(문턱 0)', () => { assert(Rh.o.in5 < Rh.o.in0 && Rh.o.in5 > R0.o.in5, `${R0.o.in5} < ${Rh.o.in5} < ${Rh.o.in0}`); });
 check('⑤ 몫 0 — 땔감 0 마을 바깥 = 완충 없음(들판 값) · 1 = 종전 · 칸 없음 = 종전', () => {
   assert.strictEqual(Rs.o.outV0, R0.o.wildOut, '땔감 0 = 완충 없음'); assert.strictEqual(Rs.o.outV1, R0.o.outVil); assert.strictEqual(Rs.o.outVil, R0.o.outVil); });
+check('⑦ [T2100] 미설정 = 켬 기본(곱 1.0 · 몫 0) = 옛 켬 길 + 두 손잡이와 값 같음', () => { assert.strictEqual(Ru.o.house, 1); assert.strictEqual(Ru.o.shelter, 0); assert.deepStrictEqual(vals(Ru.o), vals(Rhs.o)); assert.notDeepStrictEqual(vals(Ru.o), vals(R0.o), '미설정 ≠ 끔'); });
 check('⑥ 마을 밖 불 없는 집(플레이어)도 같은 곱', () => assert(Math.abs(Rh.o.wild0 / R0.o.wild0 - 1 / 0.30) < 0.01, `${Rh.o.wild0} ÷ ${R0.o.wild0}`));
 function baitRed(b, fn) {
   let red = false; try { fn(); } catch (e) { red = true; }
@@ -96,7 +98,7 @@ check('미끼 noease — 바꾼 자리 1곳(f 를 안 봄): ④ "f 0.5 = 곱 0.6
   const r = run({ T1518_FUEL_COLD: '1', T1958_COLD_HOUSE: '1.0' }, 'noease'); assert(r.stderr.includes('T1958_BAIT_SITES=1'));
   baitRed('noease', () => A.house(r.o, R0.o)); });
 check('미끼 offread — 바꾼 자리 1곳(켬 길 밖에서도 읽음): ① 빨강', () => {
-  const r = run({ T1958_COLD_HOUSE: '1.0', T1958_COLD_SHELTER: '0' }, 'offread'); assert(r.stderr.includes('T1958_BAIT_SITES=1'));
+  const r = run({ T1518_FUEL_COLD: '0', T1958_COLD_HOUSE: '1.0', T1958_COLD_SHELTER: '0' }, 'offread'); assert(r.stderr.includes('T1958_BAIT_SITES=1'));
   baitRed('offread', () => A.off(r.o, R0.o)); });
 console.log(`=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
