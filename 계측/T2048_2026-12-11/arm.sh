@@ -2,7 +2,7 @@
 # T2048 arm.sh (T2005 · T2012 판틀 /tmp/t1954/t2005arm.sh 그대로 + T2048 관찰기 · T2045_COLD_OVER · T2048_FAKE)
 # arm.sh <팔 이름> <HOUSE 또는 -> <SHELTER 또는 -> — k1000 → 날 1,096(T1867 ⓒ₁ 판틀 그대로 + T1958 손잡이 + 밤 관찰기) · 한 팔
 set -e
-a=$1; H=$2; S=$3; R=/home/user/t2048/$a
+a=$1; H=$2; S=$3; R=${T2048_ROOT:-/home/user/t2048}/$a
 mkdir -p $R && cd $R && [ -d run ] || tar xzf /mnt/project-files/worlds/T1776/k1000.tgz
 python3 - "$R" "$H" "$S" "$a" <<'PY'
 import json,sys,os
@@ -13,7 +13,8 @@ for k,v in list(env.items()):
   if isinstance(v,str) and old in v: env[k]=v.replace(old,R)
 env['NODE_OPTIONS']=env['NODE_OPTIONS']+' --require /home/user/Mini/계측/T1991_2026-12-09/t1991-night.cjs --require /home/user/Mini/계측/T2048_2026-12-11/t2048-obs.cjs'
 env['T2048_OBS']=R+'/obs'; env['T2048_ARM']=a
-for k in ('T2045_COLD_OVER','T2048_FAKE','T2002_ROOF_ANYWHERE','T1987_ROUT_HOME','T1989_WALL_STAY'):
+if os.environ.get('T2070_PRE'): env['NODE_OPTIONS']=env['NODE_OPTIONS']+' --require '+os.environ['T2070_PRE']
+for k in ('T2045_COLD_OVER','T2048_FAKE','T2002_ROOF_ANYWHERE','T1987_ROUT_HOME','T1989_WALL_STAY','T745_VCLOCK','T2070_DARK_VIL'):
   env.pop(k,None)
   if os.environ.get(k): env[k]=os.environ[k]
 env['T1991_NOBS']=R+'/obs'; env['T2005_RADIUS_GROW']=os.environ.get('T2005','0'); env['T1991_ARM']=a; env['T1991_RUNM']=(H if H!='-' else '0.30')
