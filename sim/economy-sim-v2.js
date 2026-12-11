@@ -1267,6 +1267,7 @@ function tickSubsistence(v, day) {
   for (const [r, perNpc] of Object.entries(SUBSISTENCE_PER_NPC)) {
     if (r === 'food') continue; // v1 tickVillage가 처리
     if (r === 'wood' && v1.T1725_WOOD_NEED) continue;   // ★[T1725 ⓐ] 켬 = 나무는 안 당긴다(효과 0 당김 · 끔 = 무동작)
+    if (v1.T2093_SUBSIST_NO_FOOD && v1.t2093DietEats(v, r)) continue;   // ★[T2093] 켬 = 식단이 먹는 칸은 안 당긴다(먹은 만큼만 열량 · 끔 = 무동작)
     const need = N * perNpc;
     const have = v.storage[r] || 0;
     const take = Math.min(need, have);
@@ -3818,7 +3819,7 @@ if(v1.T1192_FISH_SPECIES)for(const [id,it]of Object.entries(v1.FishGoods.items()
  BASE_VALUE_V2[id]=v1.BASE_VALUE[id];UTILITY_WEIGHT[id]=0;SUBSISTENCE_PER_NPC[id]=0;DECAY_V2[id]=DECAY_V2[parent];
  ELASTICITY[id]=ELASTICITY[parent]||1;DECAY_EXCESS_MULT[id]=DECAY_EXCESS_MULT[parent]||3;
 }
-module.exports = {
+module.exports = { tickSubsistence,   // ★[T2093] 하네스가 정본 자급 인출을 부른다(읽기 · 부르기만)
   _t1978Probe: { legRisk: (world, a, b, dist) => _legRiskV2(world, a, b, dist), loss: (world, av, bv, base) => _t1978Loss(world, av, bv, base) },   // ★[T1978] 하네스 문(운영 함수 그대로 · 사본 0)
   _t1188Probe:{budgetPart:_orePart,returnGlutted:_returnGluttedV2,exportCandidates:_exportCandidatesV2,quote:_oreQuote},
   createWorldV2, attachWorldFnsV2,
