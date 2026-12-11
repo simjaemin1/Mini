@@ -18,3 +18,6 @@
 [chain] probe 시작 18:24
 [chain] probe 끝 18:55
 [chain] lo 시작 18:55
+- touched-harness origin/main = 410(뒤집은 손잡이가 zone.js 를 싣는 하네스 359 를 다 고름) · core/srv/long/이름 하네스로 249 덮음 · 남은 161(e2e 87 등)은 사슬 뒤 따로 -j 2 (touched_rem_list.txt) — chain 의 touched 단계는 .done 으로 건너뜀 19:24
+[chain] 10 끝 19:51
+[chain] slow 시작 19:51
