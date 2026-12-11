@@ -68,7 +68,9 @@ if (process.env.T988_SUB) {   // ── 아이 판 ──
     const L = Events.createLedger({ econV2, vidOf: (v, i) => i, depositMap: V.playerVillageDepositMap() });
     L.prime(world);
     const D = L.deliverable;
-    const GIVES = [...D.items.entries()].filter(([, its]) => its.length > 1).map(([r]) => r).slice(0, 2);
+    //   ★[T2043] 훈제 사냥 고기 둘이 `smoked_meat` 칸에 들어 그 칸도 "아이템 둘 이상" 이 됐다 — 이 판의 낼 것 둘(익힌 음식 · 사슴·들짐승고기)을 그대로 두려고 그 둘은 센 데서 뺀다(판 세계 무변 · 글자 고침)
+    const _t2043 = new Set(Object.keys(require(path.join(ROOT, 'server', 'game-meat.js')).smokeItems()));
+    const GIVES = [...D.items.entries()].filter(([, its]) => its.filter((it) => !_t2043.has(it)).length > 1).map(([r]) => r).slice(0, 2);
     //   무게 다른 짐 — `test-t835-quote-weight` 그 글자(아이템마다 기준 무게 · 낱개마다 앞이 무겁다) · ★기준 무게는 낼 것 아이템 정본 순서로 **미리** 준다:
     //     T835 처럼 처음 부를 때 주면 켬(“더 내야 한다” 를 가리려 가진 것 끝까지 잰다)과 끔이 아이템을 처음 부르는 차례가 달라 두 판의 짐이 갈린다(같은 세계가 아니다)
     const W0 = {}; let k = 0;

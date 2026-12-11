@@ -30,15 +30,16 @@ function onlyRaided(r) {
   assert.strictEqual(r.after1.AB, Math.max(BASE, 0.15), 'raided pair = max(base, 0.15)');
   assert.strictEqual(r.after1.AC, BASE, 'side pair stays at base');
 }
-check('ⓐ 끔(미설정 · 0 · banana) = 같은 답 · 설치 0 · 원 읽기 그대로', () => {
-  for (const f of [undefined, 'banana']) assert.deepStrictEqual(run(f), off);
+check('ⓐ 끔(0 · banana) = 같은 답 · 설치 0 · 원 읽기 그대로 · ★[T2027] 미설정 = 켬 1 과 같은 답', () => {
+  for (const f of ['banana']) assert.deepStrictEqual(run(f), off);
+  assert.deepStrictEqual(run(undefined), on1);   // [T2027] 도적 묶음 켬 기본 — 미설정은 이제 =1
   assert.strictEqual(off.installed, false); assert.deepStrictEqual(off.ledger, []);
   assert.strictEqual(off.before.AB, 0.6); assert.strictEqual(off.before.AC, 0.6); assert.strictEqual(off.before.route, 0.15);
   assert.deepStrictEqual(off.after2Leg.AC, 0.6);
 });
-check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글자와 같다)', () => {
+check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글자와 같다 · ★[T2027] 켬 기본 머리 줄과 묶음 일곱 손잡이 줄은 견주기에서 뺀다)', () => {
   const REF = '2dd237ecc';   // 이 가지의 T1978 앞(main 7df3f4e16 을 합친 자리)
-  const strip = (s) => s.split('\n').filter((l) => !/T1978|_t1978/.test(l) && !/\[T1551\] day \$\{_d\} 길목 표/.test(l)).join('\n');   // ★[T1992] land1127(길 규칙) 이 그 뒤에 바꾼 길목 표 로그 두 줄은 견주기에서 뺀다(T1978 무관)
+  const strip = (s) => s.split('\n').filter((l) => !/T1978|_t1978/.test(l) && !/\[T2027|_t2027Env|^const (T1404_DEN_ROUTE|T1404_GANG_FORAGE|T1404_GANG_SIZE|T1404_RAID_LURK|T1431_RAID_BATTLE|T1460_DEN_LAND|T1469_DEN_MOVE) = /.test(l) && !/\[T1551\] day \$\{_d\} 길목 표/.test(l)).join('\n');   // ★[T1992] land1127(길 규칙) 이 그 뒤에 바꾼 길목 표 로그 두 줄은 견주기에서 뺀다(T1978 무관)
   for (const rel of ['server/bandits.js', 'sim/economy-sim-v2.js']) {
     const now = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     let cut = now.replace(/\/\/ ★★\[T1978 [\s\S]*?\nconst T1978_PAIR_RISK[^\n]*\n/, '').replace(/\/\/ ★★\[T1978 [\s\S]*?\n\}\n(?=function _legRiskV2)/, '');

@@ -386,7 +386,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   const v = vil.econ;
   if (giveRes === takeRes) return { err: '같은 물건끼리는 바꿀 수 없습니다.' };
   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
-  if (!canIn.has(giveRes)) return { err: '곳간이 받지 않는 물건입니다.' };
+  if (!canIn.has(giveRes)) return { err: '이 마을은 그 물건을 거래하지 않습니다.' };   // ★[T2054] 실행 쪽(`exchange` · T2051)과 같은 말 — 거래 표 밖 물건(뿔 · 상아 …)
   if (!canOut.has(takeRes)) {
     return { err: lockedRewards(ledger, vid).has(takeRes)
       ? '그것은 게시판 부탁의 삯으로 잡아 둔 것이라 마을이 팔 수 없습니다.'
@@ -584,7 +584,7 @@ function exchange(a) {
   if (have < q0) {
     return { ok: false, err: wantTake > 0
       ? `${Events.koRes(takeRes)} ${wantTake}개를 받으려면 ${Events.koRes(giveRes)} ${q0}개가 있어야 하는데 그만큼 없습니다.`
-      : '그만큼 갖고 있지 않습니다.' };
+      : (D.items && !D.items.has(giveRes) ? '이 마을은 그 물건을 거래하지 않습니다.' : '그만큼 갖고 있지 않습니다.') };   // ★[T2051] 거래 표에 없는 물건(뿔 · 상아 …)은 "없다" 가 아니라 "안 다룬다"(같은 자리 · 판정 차례 무변)
   }
 
   const u0 = _units(_pick(q0));

@@ -853,19 +853,67 @@ function _djPrep() {
     _djMax = db.prepare('SELECT MAX(seq) AS m FROM village_door_journal');
   }
 }
-function appendDoorJournal(zone, vid, seq, day, door, data) { _djPrep(); _djIns.run(String(zone), vid | 0, seq | 0, day | 0, Date.now(), door == null ? null : String(door), String(data)); return true; }
+function appendDoorJournal(zone, vid, seq, day, door, data) {
+  _djPrep();
+  if (_pdStage.size && _pdStage.has(vid | 0)) {   // ★[T2042] 그 마을에 걸린 사람 몫이 있으면 일지 줄과 한 트랜잭션(없으면 종전 한 문장)
+    _pdPrep(); db.exec('BEGIN IMMEDIATE');
+    try { _djIns.run(String(zone), vid | 0, seq | 0, day | 0, Date.now(), door == null ? null : String(door), String(data)); _pdFlush(vid | 0); db.exec('COMMIT'); }
+    catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+    _pdDone(vid | 0); return true;
+  }
+  _djIns.run(String(zone), vid | 0, seq | 0, day | 0, Date.now(), door == null ? null : String(door), String(data)); return true;
+}
 function getDoorJournal(zone) { if (!_djOn) return []; _djPrep(); return _djAll.all(String(zone)); }
 function clearDoorJournal(zone, vid) { if (!_djOn) return 0; _djPrep(); return _djDel.run(vid | 0).changes; }
 function doorJournalMaxSeq() { if (!_djOn) return 0; _djPrep(); const r = _djMax.get(); return (r && r.m) | 0; }
 function doorJournalOn() { return _djOn; }
+// ★★[T2042 2026-12-11 · S5 · T2031 덧 설계 ⓐ · 손잡이 `T2042_DOOR_DEBT`(zone.js) — 이 아래는 손잡이를 모른다: 걸린 몫(`debtStage`)이 없으면 아무 문장도 안 돈다 · 표는 처음 쓸 때]
+//   사람 빚 = 곳간 문 하나가 사람 가방에 한 일(가방 차 · 그 문 뒤 사람 저장이 실을 몸 버전 `sv`). 문은 몫을 그 마을에 **걸어** 두고(메모리),
+//   그 마을 곳간이 디스크에 들어가는 쓰기(일지 줄 · 마을 행 · 원자 저장 · 마감 저장)가 **같은 트랜잭션에서** 빚 줄로 적는다 — 곳간 쪽이 디스크에 들고
+//   사람 쪽이 central 에 아직 없는 틈(T2031 P2 · P3)에서 죽으면, 다시 뜬 존이 그 사람이 들어올 때 central 행 `sv` 와 견줘 얹거나(행 `sv` < 줄 `sv`) 지운다(≥).
+//   central 이 그 저장을 썼다고 답하면(ok) `sv` 까지의 빚을 지운다(평시에 표가 거의 빈 채로 남는다).
+let _pdOn = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'player_door_debt'").get();
+let _pdIns = null, _pdAck = null, _pdGet = null, _pdDelId = null, _pdCnt = null;
+const _pdStage = new Map();   // vid → [{ zone, pid, sv, door, data }] — 곳간이 아직 디스크에 안 든 문의 사람 몫
+const _pdPids = new Map();    // pid → 표에 든 빚 줄 수(부팅 때 표에서 · 그 뒤 적고 지울 때) — 없는 사람은 DB 를 안 묻는다
+function _pdPrep() {
+  if (!_pdOn) { db.exec('CREATE TABLE IF NOT EXISTS player_door_debt (id INTEGER PRIMARY KEY, zone TEXT NOT NULL, pid TEXT NOT NULL, sv INTEGER NOT NULL, vid INTEGER, at INTEGER, door TEXT, data TEXT NOT NULL)'); db.exec('CREATE INDEX IF NOT EXISTS idx_player_door_debt ON player_door_debt (zone, pid, sv)'); _pdOn = true; }
+  if (!_pdIns) {
+    _pdIns = db.prepare('INSERT INTO player_door_debt (zone, pid, sv, vid, at, door, data) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    _pdAck = db.prepare('DELETE FROM player_door_debt WHERE zone = ? AND pid = ? AND sv <= ?');
+    _pdGet = db.prepare('SELECT id, zone, pid, sv, vid, at, door, data FROM player_door_debt WHERE zone = ? AND pid = ? ORDER BY sv, id');
+    _pdDelId = db.prepare('DELETE FROM player_door_debt WHERE id = ?');
+    _pdCnt = db.prepare('SELECT COUNT(*) AS n FROM player_door_debt WHERE pid = ?');
+  }
+}
+if (_pdOn) { try { for (const r of db.prepare('SELECT pid, COUNT(*) AS n FROM player_door_debt GROUP BY pid').all()) _pdPids.set(String(r.pid), r.n | 0); } catch (e) {} }
+function _pdFlush(vid) { const L = _pdStage.get(vid); if (!L) return 0; for (const x of L) _pdIns.run(x.zone, x.pid, x.sv | 0, vid | 0, Date.now(), x.door, x.data); return L.length; }   // 트랜잭션 안에서만 부른다
+function _pdDone(vid) { const L = _pdStage.get(vid); if (!L) return; _pdStage.delete(vid); for (const x of L) _pdPids.set(x.pid, (_pdPids.get(x.pid) || 0) + 1); }   // COMMIT 뒤
+function debtStage(zone, vid, pid, sv, door, data) { const k = vid | 0; if (!_pdStage.has(k)) _pdStage.set(k, []); _pdStage.get(k).push({ zone: String(zone), pid: String(pid), sv: sv | 0, door: door == null ? null : String(door), data: String(data) }); return true; }
+function debtHas(pid) { return (_pdPids.get(String(pid)) || 0) > 0; }
+function debtGet(zone, pid) { if (!_pdOn || !debtHas(pid)) return []; _pdPrep(); return _pdGet.all(String(zone), String(pid)).map((r) => Object.assign({}, r)); }
+function _pdRecount(pid) { const n = (_pdCnt.get(String(pid)) || {}).n | 0; if (n) _pdPids.set(String(pid), n); else _pdPids.delete(String(pid)); }
+// central 이 이 사람의 몸 버전 sv 저장을 썼다 — 걸린 몫(메모리)과 빚 줄(표) 가운데 sv 이하를 지운다. 돌려줌 = 지운 줄 수
+function debtAck(zone, pid, sv) {
+  pid = String(pid); let n = 0;
+  if (_pdStage.size) for (const [k, L] of _pdStage) { const K = L.filter((x) => !(x.pid === pid && x.sv <= sv)); n += L.length - K.length; if (!K.length) _pdStage.delete(k); else if (K.length !== L.length) _pdStage.set(k, K); }
+  if (_pdOn && debtHas(pid)) { _pdPrep(); n += _pdAck.run(String(zone), pid, sv | 0).changes; _pdRecount(pid); }
+  return n;
+}
+function debtDel(ids, pid) { if (!_pdOn || !ids || !ids.length) return 0; _pdPrep(); let n = 0; db.exec('BEGIN IMMEDIATE'); try { for (const id of ids) n += _pdDelId.run(id).changes; db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; } if (pid != null) _pdRecount(pid); return n; }
+function debtPids() { return [..._pdPids.keys()]; }
+function debtStat() { let st = 0; for (const L of _pdStage.values()) st += L.length; let rows = 0, bytes = 0; if (_pdOn) { try { const r = db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(data) + LENGTH(pid) + LENGTH(zone) + COALESCE(LENGTH(door), 0)), 0) AS b FROM player_door_debt').get(); rows = r.n | 0; bytes = r.b | 0; } catch (e) {} } return { on: _pdOn, staged: st, rows, bytes, pids: _pdPids.size }; }
 function saveVillagesAndMeta(rows, zone, metaJson, day) {
   if (_djOn) _djPrep();   // ★[T1996] 표가 있을 때만(문장 준비는 트랜잭션 밖)
+  const _pd = _pdStage.size > 0; if (_pd) _pdPrep();   // ★[T2042] 걸린 사람 몫이 있을 때만(없으면 종전 문장 그대로)
   db.exec('BEGIN IMMEDIATE');
   try {
     for (const r of rows) { stmtUpdateVillageState.run(r.econ, r.pop | 0, r.day | 0, r.id); if (_djOn) _djDel.run(r.id | 0); }   // ★[T1996] 그 행의 일지도 같은 트랜잭션에서
+    if (_pd) for (const r of rows) _pdFlush(r.id | 0);   // ★[T2042] 그 마을 곳간에 든 사람 몫도 같은 트랜잭션에서
     if (metaJson != null) stmtUpsertWorldMeta.run(zone, metaJson, day | 0, Date.now());
     db.exec('COMMIT');
   } catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+  if (_pd) for (const r of rows) _pdDone(r.id | 0);
 }
 function getBanditState(zone) { return stmtGetBanditState.get(zone) || null; }
 function upsertBanditState(zone, dataJson, day) { stmtUpsertBanditState.run(zone, dataJson, day | 0, Date.now()); }
@@ -876,11 +924,20 @@ function insertVillage(v) {
   return r.lastInsertRowid;
 }
 function updateVillageState(id, econState, population, day) {
+  if (_pdStage.size && _pdStage.has(id | 0)) return _pdRowTx(id, econState, population, day);   // ★[T2042] 그 마을에 걸린 사람 몫이 있으면 아래 갈래(없으면 종전 두 갈래 그대로)
   if (!_djOn) { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); return; }   // 표 없음 = 종전 한 문장
   _djPrep();   // ★[T1996] 표가 있으면 행 쓰기 + 그 마을 일지 지우기를 한 트랜잭션으로
   db.exec('BEGIN IMMEDIATE');
   try { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); _djDel.run(id | 0); db.exec('COMMIT'); }
   catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+}
+// ★[T2042] 행 쓰기 + (표가 있으면) 그 마을 일지 지우기 + 그 마을에 걸린 사람 몫 → 빚 줄 — 한 트랜잭션
+function _pdRowTx(id, econState, population, day) {
+  if (_djOn) _djPrep(); _pdPrep();
+  db.exec('BEGIN IMMEDIATE');
+  try { stmtUpdateVillageState.run(econState, population | 0, day | 0, id); if (_djOn) _djDel.run(id | 0); _pdFlush(id | 0); db.exec('COMMIT'); }
+  catch (e) { try { db.exec('ROLLBACK'); } catch (x) {} throw e; }
+  _pdDone(id | 0);
 }
 function insertVillageBuilding(b) {
   const r = stmtInsertVillageBuilding.run(b.village_id, b.type, b.cx | 0, b.cy | 0, b.floors | 0, b.data || null, Date.now());
@@ -1092,6 +1149,7 @@ module.exports = {
   // §4-4 마을 시뮬 (villages.js)
   getWorldMeta, upsertWorldMeta, saveVillagesAndMeta,   // ★[T728]
   appendDoorJournal, getDoorJournal, clearDoorJournal, doorJournalMaxSeq, doorJournalOn,   // ★[T1996] 곳간 거래 일지(켬에서만 쓴다 · 표는 처음 쓸 때)
+  debtStage, debtHas, debtGet, debtAck, debtDel, debtPids, debtStat,   // ★[T2042] 사람 빚(걸린 몫이 없으면 무동작 · 표는 처음 쓸 때)
   t1331Save, t1331Load,   // ★[T1331] 짐승 몸 표(켬만 부른다 · 표는 처음 부를 때)
   getVillagesByZone, insertVillage, updateVillageState, insertVillageBuilding, getVillageBuildings, updateVillageBuildingData,
   getVillageFarmInCellRect, getVillageStructRows,

@@ -1,0 +1,522 @@
+{
+ "arms": [],
+ "dest": [
+  {
+   "what": "모닥불 놓기(item_campfire)",
+   "msg": {
+    "type": "place_building",
+    "itemType": "item_campfire",
+    "atX": 27424,
+    "atY": 112176
+   },
+   "notices": [],
+   "replies": [],
+   "invChanged": true,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "갈무리 메뉴",
+   "msg": {
+    "type": "preserve_menu_ask"
+   },
+   "notices": [],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 5,
+    "meat_game": 3,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★고기 훈제(smoke_meat · 사슴·들짐승고기 1)",
+   "msg": {
+    "type": "preserve",
+    "recipe": "smoke_meat",
+    "amount": 1
+   },
+   "notices": [
+    "모닥불에 고기 훈제을(를) 걸었습니다. meat_game 1(신선)으로 훈제 사슴·들짐승고기 1개를 만듭니다.(신선도 그대로) · 0.01일(1분)"
+   ],
+   "replies": [],
+   "invChanged": true,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "훈제 받기",
+   "msg": {
+    "type": "craft_collect",
+    "buildingId": "b10632"
+   },
+   "notices": [
+    "모닥불에서 고기 훈제(훈제 사슴·들짐승고기 ×1)을(를) 받았습니다."
+   ],
+   "replies": [],
+   "invChanged": true,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2,
+    "smoked_meat_game": 1
+   }
+  },
+  {
+   "what": "★곳간에 내기(훈제)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "smoked_meat_game": 1
+    }
+   },
+   "notices": [
+    "임업1 곳간에 훈제 사슴·들짐승고기 1을(를) 내놓았습니다. 대가는 없습니다."
+   ],
+   "replies": [],
+   "invChanged": true,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★곳간에 내기(가죽)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "leather": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "곳간에 내기(뼈)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "bone": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "곳간에 내기(깃털)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "feather": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "곳간에 내기(뿔 — econ 없음)",
+   "msg": {
+    "type": "village_donate",
+    "vid": 10,
+    "want": {
+     "horn": 1
+    }
+   },
+   "notices": [
+    "넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "거래소 시세",
+   "msg": {
+    "type": "village_trade",
+    "vid": 10
+   },
+   "notices": [],
+   "replies": [
+    "village_trade {\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":851.3,\"stock\":0,\"sell\":0,\"mine\":2,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":610.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":585.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":585.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":527.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":508.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":484.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":390.4,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":370.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":362.4,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":358.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":296.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":234.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":234.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":211.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":205.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":204.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":172.8,\"stock\":0.49,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":156.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":156.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":156.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":87.84,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":66.96,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":38.67,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":360,\"sell\":90,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":0.752,\"stock\":40,\"sell\":10,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":0.6022,\"stock\":64,\"sell\":16,\"mine\":4,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":0.06507,\"stock\":4,\"sell\":102,\"mine\":0,\"glut\":true},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.06507,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.04415,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.03602,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.03253,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":31.45,\"sell\":7,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_silver\",\"ko\":\"은 광석\",\"item\":\"ore_silver\",\"give\":[\"ore_silver\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":5.55,\"sell\":1,\"mine\":0,\"glut\":true},{\"res\":\"ore_obsidian\",\"ko\":\"흑요석 원석\",\"item\":\"ore_obsidian\",\"give\":[\"ore_obsidian\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_tin\",\"ko\":\"주석 광석\",\"item\":\"ore_tin\",\"give\":[\"ore_tin\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_sulfur\",\"ko\":\"유황 광석\",\"item\":\"ore_sulfur\",\"give\":[\"ore_sulfur\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_tungsten\",\"ko\":\"텅스텐 광석\",\"item\":\"ore_tungsten\",\"give\":[\"ore_tungsten\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_salt\",\"ko\":\"소금 광석\",\"item\":\"ore_salt\",\"give\":[\"ore_salt\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_phosphate\",\"ko\":\"인광석 광석\",\"item\":\"ore_phosphate\",\"give\":[\"ore_phosphate\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_nitrate\",\"ko\":\"초석 광석\",\"item\":\"ore_nitrate\",\"give\":[\"ore_nitrate\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_cobalt\",\"ko\":\"코발트 광석\",\"item\":\"ore_cobalt\",\"give\":[\"ore_cobalt\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_diamond\",\"ko\":\"다이아몬드 광석\",\"item\":\"ore_diamond\",\"give\":[\"ore_diamond\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_granite\",\"ko\":\"화강암 광석\",\"item\":\"ore_granite\",\"give\":[\"ore_granite\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_marble\",\"ko\":\"대리석 광석\",\"item\":\"ore_marble\",\"give\":[\"ore_marble\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_ruby\",\"ko\":\"루비 광석\",\"item\":\"ore_ruby\",\"give\":[\"ore_ruby\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_emerald\",\"ko\":\"에메랄드 광석\",\"item\":\"ore_emerald\",\"give\":[\"ore_emerald\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_bauxite\",\"ko\":\"보크사이트 광석\",\"item\":\"ore_bauxite\",\"give\":[\"ore_bauxite\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_manganese\",\"ko\":\"망간 광석\",\"item\":\"ore_manganese\",\"give\":[\"ore_manganese\"],\"canGive\":true,\"canTake\":true,\"num\":0.01627,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_carp\",\"ko\":\"잉어 절임\",\"item\":\"pickled_carp\",\"give\":[\"pickled_carp\"],\"canGive\":true,\"canTake\":true,\"num\":0.01615,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_cod\",\"ko\":\"대구 절임\",\"item\":\"pickled_cod\",\"give\":[\"pickled_cod\"],\"canGive\":true,\"canTake\":true,\"num\":0.01362,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_carp\",\"ko\":\"건 잉어\",\"item\":\"dried_carp\",\"give\":[\"dried_carp\"],\"canGive\":true,\"canTake\":true,\"num\":0.01317,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_cod\",\"ko\":\"건 대구\",\"item\":\"dried_cod\",\"give\":[\"dried_cod\"],\"canGive\":true,\"canTake\":true,\"num\":0.01111,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_coal\",\"ko\":\"석탄 광석\",\"item\":\"ore_coal\",\"give\":[\"ore_coal\"],\"canGive\":true,\"canTake\":true,\"num\":0.01074,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_catfish\",\"ko\":\"메기 절임\",\"item\":\"pickled_catfish\",\"give\":[\"pickled_catfish\"],\"canGive\":true,\"canTake\":true,\"num\":0.007493,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_snakehead\",\"ko\":\"가물치 절임\",\"item\":\"pickled_snakehead\",\"give\":[\"pickled_snakehead\"],\"canGive\":true,\"canTake\":true,\"num\":0.007493,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_trout\",\"ko\":\"송어 절임\",\"item\":\"pickled_trout\",\"give\":[\"pickled_trout\"],\"canGive\":true,\"canTake\":true,\"num\":0.006217,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_catfish\",\"ko\":\"건 메기\",\"item\":\"dried_catfish\",\"give\":[\"dried_catfish\"],\"canGive\":true,\"canTake\":true,\"num\":0.006113,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_snakehead\",\"ko\":\"건 가물치\",\"item\":\"dried_snakehead\",\"give\":[\"dried_snakehead\"],\"canGive\":true,\"canTake\":true,\"num\":0.006113,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_limestone\",\"ko\":\"석회암 광석\",\"item\":\"ore_limestone\",\"give\":[\"ore_limestone\"],\"canGive\":true,\"canTake\":true,\"num\":0.005368,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_trout\",\"ko\":\"건 송어\",\"item\":\"dried_trout\",\"give\":[\"dried_trout\"],\"canGive\":true,\"canTake\":true,\"num\":0.005072,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_fish\",\"ko\":\"생선 절임\",\"item\":\"pickled_fish\",\"give\":[\"pickled_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.004496,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_octopus\",\"ko\":\"문어 절임\",\"item\":\"pickled_octopus\",\"give\":[\"pickled_octopus\"],\"canGive\":true,\"canTake\":true,\"num\":0.00433,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_pollock\",\"ko\":\"명태 절임\",\"item\":\"pickled_pollock\",\"give\":[\"pickled_pollock\"],\"canGive\":true,\"canTake\":true,\"num\":0.00386,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_barbel\",\"ko\":\"누치 절임\",\"item\":\"pickled_barbel\",\"give\":[\"pickled_barbel\"],\"canGive\":true,\"canTake\":true,\"num\":0.003747,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_eel\",\"ko\":\"뱀장어 절임\",\"item\":\"pickled_eel\",\"give\":[\"pickled_eel\"],\"canGive\":true,\"canTake\":true,\"num\":0.003747,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_mandarin\",\"ko\":\"쏘가리 절임\",\"item\":\"pickled_mandarin\",\"give\":[\"pickled_mandarin\"],\"canGive\":true,\"canTake\":true,\"num\":0.003747,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_octopus\",\"ko\":\"건 문어\",\"item\":\"dried_octopus\",\"give\":[\"dried_octopus\"],\"canGive\":true,\"canTake\":true,\"num\":0.003532,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_pollock\",\"ko\":\"북어\",\"item\":\"dried_pollock\",\"give\":[\"dried_pollock\"],\"canGive\":true,\"canTake\":true,\"num\":0.003149,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_barbel\",\"ko\":\"건 누치\",\"item\":\"dried_barbel\",\"give\":[\"dried_barbel\"],\"canGive\":true,\"canTake\":true,\"num\":0.003057,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_eel\",\"ko\":\"건 뱀장어\",\"item\":\"dried_eel\",\"give\":[\"dried_eel\"],\"canGive\":true,\"canTake\":true,\"num\":0.003057,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_mandarin\",\"ko\":\"건 쏘가"
+   ],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "★마을에 팔기(모피 → 먹을 것)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "fur",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "마을에 팔기(뼈 → 먹을 것)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "bone",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "마을에 팔기(가죽 → 먹을 것)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "leather",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "마을에 팔기(뿔 — econ 없음)",
+   "msg": {
+    "type": "village_trade_exec",
+    "vid": 10,
+    "give": "horn",
+    "take": "food",
+    "qty": 1
+   },
+   "notices": [
+    "그만큼 갖고 있지 않습니다."
+   ],
+   "replies": [],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  },
+  {
+   "what": "게시판 보기",
+   "msg": {
+    "type": "village_board",
+    "vid": 10
+   },
+   "notices": [],
+   "replies": [
+    "village_board {\"type\":\"village_board\",\"board\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"rows\":[],\"news\":[]}}"
+   ],
+   "invChanged": false,
+   "inv": {
+    "wood": 4,
+    "meat_game": 2,
+    "leather": 2,
+    "bone": 2,
+    "horn": 1,
+    "fur": 2,
+    "feather": 2
+   }
+  }
+ ],
+ "startinfo": null,
+ "err": null,
+ "arm": "on",
+ "villages": {
+  "forest": [
+   10,
+   "임업1"
+  ]
+ },
+ "destStart": {
+  "inv": {},
+  "me": {
+   "pid": "p409",
+   "x": 27376,
+   "y": 112176,
+   "hp": 100,
+   "floor": 0,
+   "vx": 0,
+   "vy": 0,
+   "name": "여행자FIcd",
+   "color": "#5a9ae0",
+   "maxHp": 100,
+   "tribeName": null,
+   "fr": 0,
+   "mb": 0,
+   "clothes": null,
+   "tool": null,
+   "carrier": 0
+  }
+ },
+ "wood": {
+  "got": 5,
+  "tries": 2,
+  "sec": 2,
+  "notices": [
+   "조잡한 돌도끼을(를) 만들어 가방에 넣었습니다."
+  ]
+ },
+ "preserveMenu": [
+  {
+   "key": "dry_fish",
+   "label": "생선 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "fish",
+   "out": "dried_fish",
+   "outKo": "건어물",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 45
+  },
+  {
+   "key": "dry_fruit",
+   "label": "과실 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "berry",
+   "out": "dried_fruit",
+   "outKo": "말린 과실",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 45
+  },
+  {
+   "key": "smoke_meat",
+   "label": "고기 훈제",
+   "kind": "cook",
+   "facilityKo": "모닥불·화덕",
+   "from": "meat_raw",
+   "out": "smoked_meat",
+   "outKo": "훈제육",
+   "days": 0.01,
+   "needs": {
+    "wood": 1
+   },
+   "shelfDays": 40
+  },
+  {
+   "key": "pickle_veg",
+   "label": "남새 절임",
+   "kind": "tool",
+   "facilityKo": "작업대",
+   "from": "vegetable",
+   "out": "pickled_veg",
+   "outKo": "절임",
+   "days": 2,
+   "needs": {
+    "salt": 1
+   },
+   "shelfDays": 50
+  },
+  {
+   "key": "pickle_fish",
+   "label": "생선 절임",
+   "kind": "tool",
+   "facilityKo": "작업대",
+   "from": "fish",
+   "out": "pickled_fish",
+   "outKo": "생선 절임",
+   "days": 2,
+   "needs": {
+    "salt": 1
+   },
+   "shelfDays": 50
+  },
+  {
+   "key": "dry_oyster",
+   "label": "굴 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "oyster",
+   "out": "dried_oyster",
+   "outKo": "건굴",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 45
+  },
+  {
+   "key": "dry_seaweed",
+   "label": "해조 말리기",
+   "kind": "dry",
+   "facilityKo": "건조대",
+   "from": "seaweed",
+   "out": "dried_seaweed",
+   "outKo": "마른 미역",
+   "days": 3,
+   "needs": {},
+   "shelfDays": 180
+  }
+ ],
+ "anchor": [
+  28528,
+  112528,
+  "임업1",
+  8,
+  8,
+  2.25
+ ],
+ "walkToCenter": {
+  "dist": 150
+ },
+ "destEnd": {
+  "inv": {
+   "wood": 4,
+   "pebble": 4,
+   "twig": 3,
+   "fiber": 2,
+   "meat_game": 2,
+   "leather": 2,
+   "bone": 2,
+   "horn": 1,
+   "fur": 2,
+   "feather": 2
+  },
+  "other": {
+   "conn_hello": 1,
+   "grudge_me": 1,
+   "deeds_meter": 1,
+   "resources_spawn": 30,
+   "buildings_spawn": 8,
+   "welcome_head": 1,
+   "gauges": 70,
+   "mob_removed": 81,
+   "pong": 35,
+   "tools": 4,
+   "resource_update": 1,
+   "resource_removed": 1,
+   "craft_queue": 2,
+   "equipment": 1,
+   "dishes": 1,
+   "road_drop": 1,
+   "resources_removed": 5,
+   "village_trade": 1,
+   "village_board": 1
+  }
+ }
+}
