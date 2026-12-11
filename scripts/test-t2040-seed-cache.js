@@ -21,6 +21,7 @@
 //   ⑬ [T2069] 뺀 이름(러너 `T577_OUT` · `T577_DIR`)은 열쇠 밖 — 둘째 판이 읽음 · 실린 파일이 읽는 손잡이(`T697_DAY_GC=1`)를 더하면 빗나감 · 아무 파일도 이름을 안 가진 env((T99·99_FAKE — 글자에 없는 이름))는 열쇠 밖(읽음)
 //   ⑮ [T2069] 머리말 밖 env(`XLAYOUT_SHIFT` — 사본의 배치 코드가 읽어 답을 바꿈) — 빗나감 · 지문 = 그 env 의 끔 지문 ≠ 없을 때 지문
 //   ⑰ [T2069 덧 · T2058 회부 2] 최근 4 = 적은 · 읽은 차례(`cache-order.json`) — 방금 적은 파일의 고친 때를 2026-01-01 로 돌려도(가상 시계 판) 다음 판에 남고, 가장 먼저 적은 것이 나감
+//   ⑱ [T2069] 유한 아닌 수(±Infinity · NaN) · −0 이 표 왕복을 그대로 건넘(로컬 기본 세계의 `lp._seaDistPx` = Infinity 로 표를 못 적었다)
 //   ⑯ [T2069] 실린 파일에 env 를 통째로 훑는 자리(표 밖)가 있으면 — 시딩 표를 안 씀(파일 0 · 기록 줄) · 지문 = 끔 지문
 //   ⑭ [T2058 덧 · 회부 3] 마을 행 0 + 지은 다리가 있는 세계(존이 넘기는 세계 층 `t2040World`) — 다리 없는 세계가 적은 표를 안 씀(빗나감) · 지문 = 그 세계의 끔 지문 · 같은 다리 세계 둘째 판은 읽음
 //   미끼 여섯(제품 한 곳씩 · 바꾼 자리 1곳):
@@ -259,6 +260,12 @@ function copyTree(name, mut) {
     const nm = (r) => path.basename(r.S.file);
     assert(ORD.R.every((r) => r && r.S.wrote === 1)); assert.strictEqual(ORD.left.length, 4, 'files ' + ORD.left);
     assert(ORD.left.includes(nm(ORD.R[3])), 'w5 가 나감(고친 때 순)'); assert(!ORD.left.includes(nm(ORD.R[0])), 'w2 가 남음');
+  });
+  check('⑱ 유한 아닌 수 · −0 왕복 — Infinity · −Infinity · NaN · −0 이 그대로 · 보통 글자는 그대로', () => {
+    const D = require(path.join(ROOT0, 'server', 'villages.js')).__labProbe._distProbe;
+    const x = { a: Infinity, b: [-Infinity, NaN, -0, 0, 1.5], c: { d: 'Inf', e: '\u0000x' } };
+    const y = JSON.parse(JSON.stringify(x, D.t2040Rep), D.t2040Rev);
+    assert(D.t2040Same(x, y), JSON.stringify(y)); assert(Object.is(y.b[2], -0) && Number.isNaN(y.b[1]) && y.a === Infinity);
   });
   check('⑯ 표 밖 env 통째 훑기가 실리면 시딩 표 안 씀 — 파일 0 · 지문 = 끔 지문 · 기록 줄', () => {
     assert.strictEqual(AS0.S.hit + AS0.S.miss + AS0.S.wrote, 0, JSON.stringify(AS0.S)); assert(/통째로 훑는/.test(AS0.S.why), AS0.S.why); assert.strictEqual(seeds(Ds).length, 0); assert.strictEqual(AS0.fp, FS0.fp);

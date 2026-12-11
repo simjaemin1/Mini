@@ -4693,7 +4693,7 @@ const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrot
 //     (`require.cache` — 지형 JSON · 지형 · 배치 · 비옥도 · 부존 코드 · 존 술어 · xzone-geo `_geoKey` 와 같은 꼴) → 지형 파일 한 바이트 · 코드 한 글자가 바뀌어도 빗나감.
 //   증명 = 지을 때 술어 여섯(isBlocked · isWater · isRock · isOre · isBridgeCell · forestMult)의 물음을 칸 해시 1/64 로 표본(답째) 적고, 읽을 때 지금 술어로 다시 묻는다
 //     — 하나라도 다르면(마을이 지은 다리 · 환호처럼 열쇠 밖 세계 상태가 술어에 든 판) 빗나감 · 짓는다.
-//   못 담는 값(유한 아닌 수 · 배열 · 평범한 객체 밖)이 있으면 적지 않는다(왕복 검사 — JSON 이 바이트 그대로 되돌리는 것만).
+//   못 담는 값(배열 · 평범한 객체 밖 — 유한 아닌 수 · −0 은 표시 글자로 담는다 · T2069)이 있으면 적지 않는다(왕복 검사 — JSON 이 바이트 그대로 되돌리는 것만).
 //   꼬리표는 표준 출력이 아니라 폴더의 `dist-cache.log`(T2030 멈춤 규칙과 같음).
 const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE !== '0';   // ★[T2069 · PM 족보 1480] 켬 기본 — 미설정 = 켬 · 되돌림 `=0`(값 무변 캐시 · 끔 = 종전 시딩 길 바이트)
 const T2040_VER = 'T2040/2';   // ★[T2069] 2 = env 칸 규칙 바뀜
@@ -4829,7 +4829,10 @@ function _t2040Same(a, b) {   // JSON 왕복이 값을 그대로 되돌렸나(�
   return true;
 }
 const _T2040_NZ = '\u0000-0';   // −0 표시(JSON 은 −0 을 0 으로 적는다 — 배치의 방향 칸(axis)에 −0 이 들고, atan2 처럼 부호를 읽는 셈이 있어 그대로 되돌린다)
-const _t2040Rep = (k, v) => (Object.is(v, -0) ? _T2040_NZ : v), _t2040Rev = (k, v) => (v === _T2040_NZ ? -0 : v);
+//   ★[T2069] 유한 아닌 수도 같은 꼴로(로컬 기본 세계는 부존 `lp._seaDistPx` 가 Infinity — 바다 없는 마을 · JSON 은 null 로 적어 왕복이 갈려 표를 못 적었다)
+const _T2040_NUM = { '\u0000Inf': Infinity, '\u0000-Inf': -Infinity, '\u0000NaN': NaN };
+const _t2040Rep = (k, v) => (typeof v !== 'number' ? v : Object.is(v, -0) ? _T2040_NZ : v === Infinity ? '\u0000Inf' : v === -Infinity ? '\u0000-Inf' : Number.isNaN(v) ? '\u0000NaN' : v);
+const _t2040Rev = (k, v) => (v === _T2040_NZ ? -0 : (typeof v === 'string' && v.charCodeAt(0) === 0 && Object.prototype.hasOwnProperty.call(_T2040_NUM, v)) ? _T2040_NUM[v] : v);
 function _t2040Path(dir, key) { return require('path').join(dir, 'seed-' + state.zoneId + '-' + key.slice(0, 24) + '.json.gz'); }
 function _t2040Read(dir, key, n) {   // → { plan, fert, sam } | null
   const t0 = Date.now(), fs = require('fs'), f = _t2040Path(dir, key);
@@ -27499,7 +27502,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
       gen: (reason, opts) => _distMatrixGen(reason, opts),   // ★[T957] 하네스가 한 양보씩 민다(`test-distmatrix` ⑥)
       setup: (ta, ZONE, world, econ) => { state._distCtx = { ta, ZONE }; state.world = world; state.econ = econ; },
       get DIST_STEP() { return DIST_STEP; },
-      get T2019_DIST_CACHE() { return T2019_DIST_CACHE; }, t2019Dir: (db) => _t2019Dir(db), t2040Prune: _t2040Prune, t2040Log: _t2040Log, t2040Bump: _t2040Bump, t2040Order: _t2040Order, t2019S: _t2019S, t2040S: _t2040S, get T2040_SEED_CACHE() { return T2040_SEED_CACHE; }, T2040_KEEP, T2040_LOG_MAX, seed: (db, terrain, ta, ZONE) => seedVillages(db, terrain, ta, ZONE), get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
+      get T2019_DIST_CACHE() { return T2019_DIST_CACHE; }, t2019Dir: (db) => _t2019Dir(db), t2040Prune: _t2040Prune, t2040Log: _t2040Log, t2040Bump: _t2040Bump, t2040Order: _t2040Order, t2040Rep: _t2040Rep, t2040Rev: _t2040Rev, t2040Same: _t2040Same, t2019S: _t2019S, t2040S: _t2040S, get T2040_SEED_CACHE() { return T2040_SEED_CACHE; }, T2040_KEEP, T2040_LOG_MAX, seed: (db, terrain, ta, ZONE) => seedVillages(db, terrain, ta, ZONE), get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
       blkReset: () => { if (state._distBlk) state._distBlk.fill(0); },   // ★[T977] 무효화 훅의 그 한 줄(`invalidateTradeDistances` · 코스 격자 메모만)
       basisReset: () => { state._distBasis = null; },   // ★[T977] 하네스 — 바탕 없이 센 셈(기준)
       get basis() { return state._distBasis; },
