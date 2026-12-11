@@ -40,6 +40,7 @@ const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
+const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -12241,8 +12242,8 @@ function _ffForecastH(b, t) {
 // 지금 상태를 건물 data 에 적는다(저장 · 방송은 부르는 쪽 몫) — 타는 불 목록에 들고 난다
 function _ffCommit(b, t) {
   const S = b._ffS, lit = S.lumps.length > 0;
-  const s = lit ? FireFuel.sOf(S.lumps, _ffEnv(b, Math.floor(t + 1e-12))) : 0;
-  b._ffSv = s;
+  const _env = lit ? _ffEnv(b, Math.floor(t + 1e-12)) : null, s = lit ? FireFuel.sOf(S.lumps, _env) : 0;
+  b._ffSv = s; b._ffRho = _env ? _env.rho : 0;   // ★[T2055] 지붕 몫도 적어 둔다(`_ffNear` 가 읽음)
   b.data.fire = { v: 2, lumps: FireFuel.pack(S.lumps), at: Math.round(S.at * 1e9) / 1e9, lit, hrs: lit ? +_ffForecastH(b, t).toFixed(3) : 0, s: +s.toFixed(4) };
   if (lit) _ffSet.set(b.id, b); else _ffSet.delete(b.id);
 }
@@ -12285,7 +12286,7 @@ function _ffSweep() {
     if (buildings.get(id) !== b || !b._ffS) { _ffSet.delete(id); continue; }
     _ffAdvance(b, t);
     if (!b._ffS.lumps.length) _ffExpire(b, t);
-    else { const keep = b.data.fire; b._ffSv = FireFuel.sOf(b._ffS.lumps, _ffEnv(b, Math.floor(t + 1e-12))); if (keep) keep.s = +b._ffSv.toFixed(4); }
+    else { const keep = b.data.fire, _env = _ffEnv(b, Math.floor(t + 1e-12)); b._ffSv = FireFuel.sOf(b._ffS.lumps, _env); b._ffRho = _env.rho; if (keep) keep.s = +b._ffSv.toFixed(4); }
   }
 }
 let _ffSweptAt = -1e9;
@@ -12310,7 +12311,9 @@ function _t1565Phi(p, now) {
   return best;
 }
 // "불 곁"(100 px 안 · 종전 참/거짓) — 켬: 타는 불이고 세기 s ≥ 1 일 때만(s < 1 이면 안쪽도 φ 가 1 밑이라 `_t1565Phi` 가 잇는다)
-function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(b, now) && b._ffSv >= 1); }
+//   ★[T2055 · PM 결정 "지붕 아래 붙은 불은 불 곁"] 지붕 아래(ρ > 0)에선 s = P·g/D 가 식의 꼴로 1 에 못 닿는다(ρ 1 이면 s = P/(P+D_지붕) < 1) —
+//     그래서 타는 지붕 아래 불은 s 와 상관없이 불 곁(종전 참). 한데 불(ρ 0)은 그대로 s ≥ 1 일 때만. 끔은 이 줄에 안 온다(바이트 같음).
+function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(b, now) && (b._ffSv >= 1 || (T2055_ROOF_NEAR && b._ffRho > 0))); }
 // 불의 창 줄 · 우클릭 동사가 읽는 지금 값(없으면 null)
 function _ffView(b, now) {
   if (!_ffTouch(b, now)) return null;
@@ -19126,7 +19129,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
