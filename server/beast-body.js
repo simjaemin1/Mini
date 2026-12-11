@@ -231,9 +231,38 @@ function create(opt) {
     }
     return { born, died };
   }
+  // ── ★[T2029 2026-12-09 · S8 · PM 권고 갈래 · 재민 답 전] `T2029_BEAST_REENTER`(끔 기본 · `'1'` 만 켬) — 문턱 둘(받는 쪽 2 % 미만 · 주는 쪽 30 % 초과)을 걷고
+  //   **어린 몸의 흩어짐**으로 잇는다: 이 무리터(주는 쪽)의 어린 몸이 종 · 암수별 흩어지는 나이 창 [a0, a1) 안에서 하루 위험 d = −ln(1 − p) ÷ (a1 − a0) 로 떠날 마음을 먹고,
+  //   맞닿은 이웃 무리터 하나(굴림)로 가는데 그쪽이 찰수록 덜 든다(받을 몫 = 1 − n/K · 꽉 차면 0 → 안 떠나고 남는다 = 다음 박자에 또 굴림).
+  //   p · 창은 고증(보고/T2029 고증 표): 노루 p .45 창 300 ~ 450날(Wahlström & Liberg 1995) · 멧돼지 수 .48 창 300 ~ 480 · 암 .16 창 210 ~ 330(Keuling 외 2010 · Truvé & Lemel 2003) ·
+  //   토끼 p .34 창 120 ~ 180(Avril 외 2014 · Caillol 1992). 주는 쪽 밀도는 안 읽는다(Long 외 2005 · Avril 외 2011 — 밀도가 흩어지는 몫을 안 바꿈).
+  //   박자(14일)를 바꿔도 같은 양: 굴림 확률 = 1 − exp(−d × 지난 박자와 창이 겹친 날 수). 몸은 실제로 걷는다(`b.walk` · 종전 걸어 옴 길) · 생성 0 · 난 날 · 암수 그대로.
+  const T2029 = process.env.T2029_BEAST_REENTER === '1';
+  const T2029_D = { deer: [[0.45, 300, 450], [0.45, 300, 450]], wild_boar: [[0.16, 210, 330], [0.48, 300, 480]], arctic_hare: [[0.34, 120, 180], [0.34, 120, 180]] };   // 종 → [암, 수] = [p, a0, a1]
+  const S_REENTER = 0x2029a1, S_REPICK = 0x2029a2, S_REACC = 0x2029a3;
+  function _reenter(v, day) {
+    const s = W.homes.get(v), h = W.hab.get(v); if (!s || !s.size || !h || !h.adj || !h.adj.length) return 0;
+    const dt = Math.max(1, day - (h.t29 != null ? h.t29 : day - 14)); h.t29 = day;
+    let sent = 0;
+    for (const id of [...s]) {
+      const b = W.bodies.get(id); if (!b || b.mat || b.tr || b.walk || !(b.born >= 0)) continue;
+      const tab = T2029_D[b.sp]; if (!tab) continue;
+      const [p, a0, a1] = tab[b.sex ? 1 : 0];
+      const age = day - b.born, ov = Math.min(age, a1) - Math.max(age - dt, a0); if (!(ov > 0)) continue;
+      const q = 1 - Math.exp(Math.log(1 - p) / (a1 - a0) * ov);
+      if (u01(h32(b.id, day, S_REENTER)) >= q) continue;
+      const a = h.adj[h32(b.id, day, S_REPICK) % h.adj.length], Ka = Kof(a[0]);
+      if (!(Ka > 0)) continue;
+      const room = 1 - nOf(a[0]) / Ka; if (!(room > 0)) continue;
+      if (u01(h32(b.id, day, S_REACC)) >= room) continue;
+      b.walk = { to: a[0], at: a[2] }; W.st.walkers++; W.st.re29 = (W.st.re29 | 0) + 1; sent++;   // ★생성 0 — 이 몸이 이웃 맞닿은 칸으로 걸어 간다(닿으면 그 무리터 몸 · `_walkOn`)
+    }
+    return sent;
+  }
   // ── ⓑ 14일 — 빈 무리터(밀도 < 2/K칸)에 30% 넘는 이웃 무리터의 몸이 걸어 온다(몫 = 2/칸 × 칸 수 ÷ 환율 · 남는 몫은 다음 14일로)
   function resettle(v, day) {
     if (adjDirty) _adjBuild();
+    if (T2029) return _reenter(v, day);
     const h = W.hab.get(v); if (!h || !h.set.size || !h.adj || !h.adj.length) return 0;
     const K = Kof(v); if (!(K > 0)) return 0;
     if (nOf(v) / K >= RESET_DEP / L_GAMEMAX) return 0;

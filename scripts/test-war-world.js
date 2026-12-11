@@ -39,6 +39,7 @@
 //
 // 실행: node scripts/test-war-world.js          (서버 절 건너뛰기: WAR_WORLD_NO_SERVER=1)
 'use strict';
+for (const k of ['T1462_MORALE', 'T1549_FIGHT_LEN']) if (process.env[k] == null) process.env[k] = '0';   // [T2027] 전투 묶음 켬 기본 — 사기(T1462) · 싸움 길이(T1549)가 켜지면 ⓔ 철수 판 · ⓤ 전멸 판이 궤주로 끝난다 · 이 하네스는 둘 다 끈 세계를 잰다
 // [T1183] 아래 30초 목 판은 종전 틱 시계다. 정본 하루 팔은 별도 판으로 잰다.
 if (process.env.WW_PHYSICAL !== '1') {
 process.env.T790_NO_SNAP = '0'; // 옛 슬롯·정해진 시드 사상 픽스처. 새 걸음은 test-t1183-physical-war에서 검증한다.
