@@ -20293,7 +20293,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 156.0,
+     "secs": 156,
      "green": true,
      "fails": []
     }
@@ -20304,7 +20304,7 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 156.0,
+   "maxSec": 156,
    "same5": null,
    "core": false,
    "why": "서버 156.0초 > 60초 — CI 밖(야간 · 전수)",
@@ -23042,6 +23042,52 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2003-flee-walk.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 15,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 14.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 15,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 13.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node",
+    "spawnSync git"
+   ]
   }
  },
  "at": "2026-12-09"
