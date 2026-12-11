@@ -582,7 +582,7 @@ function exchange(a) {
   if (have < q0) {
     return { ok: false, err: wantTake > 0
       ? `${Events.koRes(takeRes)} ${wantTake}개를 받으려면 ${Events.koRes(giveRes)} ${q0}개가 있어야 하는데 그만큼 없습니다.`
-      : '그만큼 갖고 있지 않습니다.' };
+      : (D.items && !D.items.has(giveRes) ? '이 마을은 그 물건을 거래하지 않습니다.' : '그만큼 갖고 있지 않습니다.') };   // ★[T2051] 거래 표에 없는 물건(뿔 · 상아 …)은 "없다" 가 아니라 "안 다룬다"(같은 자리 · 판정 차례 무변)
   }
 
   const u0 = _units(_pick(q0));

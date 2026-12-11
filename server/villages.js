@@ -20412,6 +20412,27 @@ const PV_DEPOSIT_RATE = (() => { const x = parseFloat(process.env.VILLAGE_DEPOSI
 let _Kc = null;
 function _kcal() { if (_Kc === null) { try { _Kc = require('./kcal'); } catch (e) { _Kc = false; } } return _Kc || null; }
 function playerVillageDepositMap() { return PV_DEPOSIT_MAP; }
+// ★★[T2051] **곳간이 받는 종류 — 넣기 표에서 읽는다**(글자에 종류를 박지 않는다 · 가죽 줄 `T2043_HIDE_LINES` 처럼 표가 넓어지면 말도 따라 넓어진다).
+//   묶음: econ 곳간 식량 몫이 있는 칸(`economy-sim.storageFoodPer` > 0) = 먹을 것 · 나무 · 돌 · 특산 갈래 광물(`specialty` mineral · 원석 · 철) = 광물 ·
+//   그 밖 칸은 제 이름(`events.koRes`) — 표의 차례대로 · 같은 말은 한 번. 표는 부팅 뒤 안 바뀐다(한 번 짓고 둔다).
+let _pvKinds = null;
+function pvKindsText() {
+  if (_pvKinds) return _pvKinds;
+  const E = _lifeEcon(), S = _spec(), Ev = require('./events'), v0 = { storage: {} }, out = [];
+  const say = (w) => { if (w && out.indexOf(w) < 0) out.push(w); };
+  for (const res of Object.values(PV_DEPOSIT_MAP)) {
+    let f = 0; try { f = +E.storageFoodPer(v0, res) || 0; } catch (e) { f = 0; }
+    const cat = S && S.RESOURCES && S.RESOURCES[res] && S.RESOURCES[res].category;
+    if (f > 0) say('먹을 것');
+    else if (res === 'wood') say('나무');
+    else if (res === 'stone') say('돌');
+    else if (cat === 'mineral' || res === 'ore' || res === 'iron' || /^ore_/.test(res)) say('광물');
+    else say(Ev.koRes(res));
+  }
+  const _jo = (w) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return (c >= 0 && c < 11172 && c % 28) ? '과' : '와'; };   // 받침 있으면 '과'
+  _pvKinds = out.length > 1 ? out.slice(0, -1).join(', ') + _jo(out[out.length - 2]) + ' ' + out[out.length - 1] : (out[0] || '먹을 것');
+  return _pvKinds;
+}
 // 반환: { ok, moved: {econRes: qty}, err }
 // ★★[무게 배치 2026-08-27] `unitsOf(item, n)` — **개체 무게를 재화 단위로 환산**하는 선택 콜백.
 //   왜 여기인가: 실물 이동의 정본이 이 함수 하나라, 여기에 얹으면 **게시판 납품과 거래소가 같은 환산**을 쓴다.
@@ -20435,7 +20456,7 @@ function playerVillageDeposit(vil, inventory, want, unitsOf) {
     const u = Number.isFinite(units) && units > 0 ? units : put;
     moved[res] = +((moved[res] || 0) + u * PV_DEPOSIT_RATE).toFixed(_t1128On() ? 6 : 3);   // ★[T1128 문 10] 켬 = 여섯 자리(레코드 개수가 반올림에 안 깎인다 · 끔 = 종전 셋)
   }
-  if (!Object.keys(taken).length) return { ok: false, err: '넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다.' };
+  if (!Object.keys(taken).length) return { ok: false, err: `넣을 수 있는 물건이 없습니다. 곳간은 ${pvKindsText()}만 받습니다.` };   // ★[T2051] 받는 종류는 표에서 읽는다(종전 글자 "먹을 것과 나무, 돌, 광물" 은 표가 넓어지면 거짓말)
   for (const [item, q] of Object.entries(taken)) inventory[item] -= q;
   for (const [res, q] of Object.entries(moved)) v.storage[res] = +((v.storage[res] || 0) + q).toFixed(_t1128On() ? 6 : 3);   // ★[T1128 문 10]
   return { ok: true, moved, taken };
@@ -27008,7 +27029,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   lifeRequestPlayerSite, villageOwningCell,
   // ★★[2026-08-03e 배치 12] 플레이어 마을 건립 — zone.js `village_site` 완공 훅이 소비.
   //   `playerVillageAt` 은 재고 UI 의 권한/조회 진입점(회관 셀 → 그 마을).
-  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap,
+  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap, pvKindsText,
   playerVillages, villageByDbId,   // ★[T19] 사람이 세운 마을 — 이방인 받기 자격 판정이 읽는다
   shelterOf, hasShelter, addShelter, ensureShelter, pickShelterSpot, villageOfCell,   // ★[T62] 공용 쉼터 — 좌표 정본 하나
   cropAtCell,   // ★[T91 · T79c 회부 1] 그 칸의 작물 — claim 페이로드가 이걸 싣는다(사본 0)
