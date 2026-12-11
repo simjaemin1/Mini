@@ -1897,6 +1897,9 @@ function _t747Pack(vil, checkpoint) {
   return (T1340_EXACT && (checkpoint || state._t1340Shut) && state.deps.t1372Pid) ? { rows, sh, np: state.deps.t1372Pid.get() } : { rows, sh };   // ★[T1382 ㉠] 종료 저장만 — 몸 번호 계수기(끔 = 종전 꼴)
 }
 const _t747Stat = { restored: null };
+// ★[T2063] 저장 순간 몸 칸 전부(`$all` · T1340 ②)로 되살린 마을 몸 — 종료 저장의 첫 거름 표 행(`zone.t1372SS`)은 같은 종료 저장에서 되살린 몸에만 건다.
+//   강제로 죽은(SIGKILL) 판은 종료 저장이 없어 앞 종료 때의 표 행이 메타에 남고, 그 판이 하루 중에 다시 쓴 마을 행(`$all` 없음)의 몸은 `_stuckPos` 없이 선다 → 표만 걸리면 깨울 때 죽었다.
+const _t2063Ex = new WeakSet();
 function _t747Restore() {
   const P = state.deps && state.deps.players;
   const R = { villages: 0, bodies: 0, jobMiss: 0, hands: 0, extraHands: 0, task: 0, taskDrop: 0, moved: 0, hpLow: 0 };
@@ -1926,7 +1929,7 @@ function _t747Restore() {
       if (S.inventory && typeof S.inventory === 'object') { b.inventory = S.inventory; let any = false; for (const k in S.inventory) if (S.inventory[k] > 0 && k !== 'seed_berry') any = true; if (any) R.hands++; }
       for (const k of ['oreLedger', '_t312U', '_t312Kg', '_t1180FullFish', '_t1181Haul', '_t1181Returns', '_t1302Terr', '_t368H', '_t368N', '_t1243S', '_t717L', '_t733F', '_farmK', '_fOutD', '_workSite', '_jobN', '_fishSpotX', '_fishSpotY', '_t340N', '_t724Site', '_huntBud', '_huntKil', '_sh', '_hd', '_half', '_t1416H', '_t1416C', '_t1416Go', '_t1416Sp'])
         if (k in S) b[k] = S[k];
-      if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.bodyKeys += _t1340UnpackObj(b, S.$all, C); _t1340Stat.bodies++; if (S.$ltn && b._lifeTask === undefined) b._lifeTask = null; }   // ★[T1340 ②] 몸 칸 전부(시각은 차로 · 진행 일 시각도 그대로)
+      if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.bodyKeys += _t1340UnpackObj(b, S.$all, C); _t1340Stat.bodies++; _t2063Ex.add(b); if (S.$ltn && b._lifeTask === undefined) b._lifeTask = null; }   // ★[T1340 ②] 몸 칸 전부(시각은 차로 · 진행 일 시각도 그대로)
       else {
       if(b._t1302Terr){b._t1302Terr.at=null;b._t1302Terr.last=null;}
       if(b._t1181Haul)b._t1181Haul.at=null;   // 재기동 중 시공·체류 적산 없음
@@ -20455,6 +20458,11 @@ if (process.env.T2043_GAME_PRESERVE !== '0') {
 //   곳간 레코드는 넣은 그 품목을 든다(T768 `it`) — 꺼내면 넣은 그 품목 그대로 · 개수 그대로(T1128 문 10 · `playerVillageWithdraw`).
 { const _FP = require('./fish-preserve'); if (_FP.ON) for (const [k, it] of Object.entries(_FP.items())) if(require('./fish-goods').ON)PV_DEPOSIT_MAP[k]=k;else if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = it.kind === 'dry' ? 'dried_fish' : 'pickled_veg'; }
 {const E=_lifeEcon();if(E.T1188_ORE_SPLIT)for(const k of E.OreGoods.ids)PV_DEPOSIT_MAP[k]=k;}
+// ★★[T2075 2026-12-12 · PM 결정 "낚은 물고기를 못 내는 것은 빠진 것" · 손잡이 `T2075_FISH_SELL=1` 켬 · 끔 기본 = 이 줄 무동작] **낚은 종 물고기를 있는 `fish` 칸으로 접는다**(새 econ 칸 0 · 게시 수 안 갈림 — 이미 fromEcon 에 있는 칸).
+//   왜: 플레이어 낚시(`zone.js _fishLand`)는 가방에 종 이름(붕어 · 메기 …)으로 넣는데 이 표에 그 이름이 없어 곳간 넣기 · 거래소 어디에도 못 냈다(T2060 봇 — "그만큼 갖고 있지 않습니다").
+//   단위: econ `fish` 1 = 하루치 열량(`kcal.js` §4 `FOOD_RES` · `DAY_KCAL` 2,450) — 종 물고기 n 마리의 단위는 `kcal.econUnitsOf(종, n, 실제 kg)` 가 그 종 열량으로 낸다(새 수 0 · 넣기 · 거래소가 이미 쓰는 짝).
+//   이미 제 칸이 있는 종(연어 · 새우 · 게 · 굴 …)은 그 줄이 먼저다(`!PV_DEPOSIT_MAP[k]` — 덮지 않는다). 대표 품목(`toEcon`)은 종전 `fish` 그대로(이 줄은 그 뒤에 선다).
+if (process.env.T2075_FISH_SELL === '1') { const _FG = require('./fish-goods'); if (_FG.ON && typeof _FG.species === 'function') for (const k of _FG.species()) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = 'fish'; }
 const PV_DEPOSIT_RATE = (() => { const x = parseFloat(process.env.VILLAGE_DEPOSIT_RATE || '1'); return (isFinite(x) && x > 0) ? x : 1; })();
 // ★[T59] 열량 정본 — 늦게 부른다(맞물림 금지 · `forage`·`spoil` 과 같은 규약).
 let _Kc = null;
@@ -27044,6 +27052,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1372NoRestamp: () => { state._t1340Restamp = false; },
   //   ★[T1372 ⓑ] 첫 거름 표 행의 임자 — 마을 몸은 pid 가 아니라 (마을 · 자리)로 싣고 되찾는다(다시 뜬 판은 마을 몸을 마을 차례로 새 pid 로 낳는다 — 태어남 · 죽음이 있던 판은 pid 가 다르다)
   t1372Where: (pid) => { const P = state.deps && state.deps.players, p = P && P.get(pid); if (!p || p.simCaravan || !p.simVillageId) return null; const vil = state.byDbId && state.byDbId.get(p.simVillageId); const i = vil && vil.npcPids ? vil.npcPids.indexOf(pid) : -1; return i >= 0 ? { v: vil.dbId, i } : null; },
+  t2063Exact: (p) => _t2063Ex.has(p),   // ★[T2063] 이 몸이 저장 순간 몸 칸 전부로 되살았나(위 `_t2063Ex`)
   t1372PidAt: (v, i) => { const vil = state.byDbId && state.byDbId.get(v); return vil && vil.npcPids ? (vil.npcPids[i] ?? null) : null; },   // ★[T1372 ⓒ] 존이 벽 세대를 저장 값으로 되돌렸다 — 닿음 기억 도장은 저장 그대로(T1340 ③′ 다시 찍기 안 함)
   t742Bind, t742On: () => T742_ZONE, t742Stat: () => _t742Stat,   // ★[T742] 존 · 모듈 메모리 영속(손잡이 · 거는 문 · 계측)   // ★[T740] 메모리 전용 마을 칸 영속(손잡이 · 계측)
   T1241_SCH: { SCH_HALF_R, SCH_FARMW_R },   // ★[T1241] 사건 시뮬이 걸음 토막 끝을 일과 문턱에 맞춘다(읽기만 · 사본 0)
