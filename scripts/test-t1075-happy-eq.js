@@ -7,6 +7,7 @@
 //         ⑤ 불행은 죽이지 않는다 — 불행 마을의 기근 고리 죽음 0 · 압력은 출생을 깎고 남는 몫은 이탈(길 문이 있을 때만 · 없으면 아무도 안 떠난다)
 //         ⑥ 끔 = H 칸이 안 선다(손잡이 기본 끔)
 'use strict';
+if (process.env.T1457_NO_K_DEATH == null) process.env.T1457_NO_K_DEATH = '0'; if (process.env.T1838_HEALTH_NO_DEL == null) process.env.T1838_HEALTH_NO_DEL = '0';   // ★[T1954] 끈 세계(식이 사람을 지우는 판)를 재는 하네스 — 묶음 ⓓᶠ 켬 기본 뒤에도 끈 세계로
 // ★[T1147] 판 꾸밈 — 이 하네스는 T1075 평형 모델을 잰다. T1134 목표 행복이 켬 기본이 되어 T1134 가 이기므로 이 판은 그것을 끈다(단언 무변 · T1134 는 test-happy-converge).
 process.env.T1134_HAPPY_TARGET = process.env.T1134_HAPPY_TARGET || '0';
 process.env.T1197_MEAL_BODY = process.env.T1197_MEAL_BODY || '0';   // ★[T1197] 이 하네스의 ④ 사망 계단 · ⑤ 이탈은 T1074 빚 죽음 판(하루 1명 · 14일)으로 짰다 — 켬(몸 게이지) 판은 `test-t1197-meal-body`

@@ -13,6 +13,7 @@
 //
 // 실행: node scripts/test-body-exit.js
 'use strict';
+if (process.env.T1457_NO_K_DEATH == null) process.env.T1457_NO_K_DEATH = '0'; if (process.env.T1838_HEALTH_NO_DEL == null) process.env.T1838_HEALTH_NO_DEL = '0';   // ★[T1954] 끈 세계(식이 사람을 지우는 판)를 재는 하네스 — 묶음 ⓓᶠ 켬 기본 뒤에도 끈 세계로
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const R = (p) => require(path.join(ROOT, p));
