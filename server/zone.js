@@ -41,6 +41,7 @@ const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-le
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
+const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR === '1';   // ★[T2071] 끔 기본 — 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -12362,7 +12363,15 @@ function _ffTouch(b, now) {
   }
   return b.data.fire;
 }
-function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); }
+function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); _ffOutSay(b); }
+// ★[T2071 덧] 꺼질 때 알림 — 종전 "불 곁"(100 px · 같은 1층) 안의 플레이어에게 한 줄(켬에서만 이 길에 온다 · 그림만 사라지던 것)
+function _ffOutSay(b) {
+  for (const p of players.values()) {
+    if (!p || p.isNpc || !p.ws || (p.floor | 0) !== (b.floor | 0) || Math.hypot(b.x - p.x, b.y - p.y) >= 100) continue;
+    _ffStat.outSaid = (_ffStat.outSaid || 0) + 1;
+    try { send(p.ws, { type: 'notice', text: '🔥 불이 꺼졌습니다' }); } catch (e) {}
+  }
+}
 // ★[T1647] 꺼짐은 이 한 길로만 난다(쓸기 · 불의 창 셈 · 땔감 넣기 · 안 보는 사이 다 탄 불) — 다 탔고 아직 타는 것으로 적혀 있으면 꺼짐을 적고 · 저장하고 · **방송한다**. 길마다 다른 것은 "언제 부르나" 뿐이다.
 function _ffOutIfDry(b, t) {
   if (b._ffS.lumps.length || !(b.data.fire && b.data.fire.lit)) return false;
@@ -17178,6 +17187,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
+    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && b.type === 'floor') || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
     }
@@ -19231,7 +19241,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
