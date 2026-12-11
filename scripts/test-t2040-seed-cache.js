@@ -18,6 +18,7 @@
 //   ⑩ 못 쓰는 폴더(파일 경로) — 조용히(쓰기 못 함 꼬리표만) · 지문 · 줄 같음
 //   ⑪ 둘 나란히(셋) 한 폴더 — 깨짐 0 · 파일 1 · 임시 파일 0 · 지문 셋 다 같음
 //   ⑫ 글자 — 손잡이는 `=== '1'` 만 켬(끔 기본)
+//   ⑬ 판마다 다른 경로 값 손잡이(러너 `T577_OUT` · `T577_DIR`)는 열쇠 밖 — 둘째 판이 읽음 · 값 손잡이를 더하면 빗나감
 //   미끼 셋(제품 한 곳씩 · 바꾼 자리 1곳):
 //     files  열쇠에서 실린 모듈 파일 내용을 뺌   → ④ 빨강(바뀐 지형 파일인데 옛 표를 읽음)
 //     cert   읽을 때 증명을 안 봄               → ⑤ 빨강(술어가 다른데 옛 표를 읽음)
@@ -96,6 +97,7 @@ function envOf(o) {
   if (o.terr) env.T2040T_TERR = '1';
   if (o.root) env.T2040T_ROOT = o.root;
   if (o.bait) env.T2040T_BAIT = o.bait;
+  if (o.extra) Object.assign(env, o.extra);
   return env;
 }
 function parse(stdout) { const m = /T2040JSON (.*)/.exec(stdout || ''); return m ? JSON.parse(m[1]) : null; }
@@ -165,7 +167,12 @@ function copyTree() {
   // 셋 나란히
   const Dq = path.join(BASE, 'par'); const PAR = await runPar([{ dir: Dq, on: 1 }, { dir: Dq, on: 1 }, { dir: Dq, on: 1 }]); const sQ = seeds(Dq), tQ = tmps(Dq);
 
-  for (const [k, r] of Object.entries({ F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
+  // 판마다 다른 경로 손잡이(러너의 판 폴더 · 출력 파일)는 열쇠 밖 · 값 손잡이는 열쇠 안
+  const De = path.join(BASE, 'envk');
+  const E1 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'a', 'x.json'), T577_DIR: path.join(BASE, 'a') } });
+  const E2 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T577_DIR: path.join(BASE, 'b') } });
+  const E3 = run({ dir: De, on: 1, extra: { T577_OUT: path.join(BASE, 'b', 'y.json'), T9999_FAKE: '1' } });
+  for (const [k, r] of Object.entries({ E1, E2, E3, F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
   console.log(`  끔 시딩 ${F0.ms}ms · 켬 첫 판 ${A1.ms}ms(열쇠 ${A1.S.keyMs}ms · 쓰기 ${A1.S.writeMs}ms · 표본 ${A1.S.sam}칸) · 켬 둘째 판 ${A2.ms}ms(읽기 ${A2.S.readMs}ms · 증명 ${A2.S.q}칸 ${A2.S.checkMs}ms) · 마을 ${F0.n}`);
   check('① 끔 — 표 셈 0 · 시딩 파일 0(폴더가 있어도)', () => {
     assert.strictEqual(F0.on, false); for (const r of [F0, F0d]) assert.strictEqual(r.S.hit + r.S.miss + r.S.wrote + r.S.bad, 0); assert.strictEqual(seeds(Dm).filter((f) => false).length, 0);
@@ -209,6 +216,9 @@ function copyTree() {
   check('⑪ 셋 나란히 한 폴더 — 깨짐 0 · 시딩 파일 1 · 임시 파일 0 · 지문 셋 다 끔 지문', () => {
     assert(PAR.every((r) => r && r.S.bad === 0 && r.fp === F0.fp), JSON.stringify(PAR.map((r) => r && [r.S.hit, r.S.bad, r.fp === F0.fp])));
     assert.strictEqual(sQ.length, 1, 'files ' + sQ); assert.strictEqual(tQ.length, 0, 'tmp ' + tQ);
+  });
+  check('⑬ 경로 값 손잡이(T577_OUT · T577_DIR — 판마다 다름)는 열쇠 밖: 둘째 판 읽음 · 값 손잡이(T9999_FAKE=1)를 더하면 빗나감', () => {
+    assert.strictEqual(E1.S.wrote, 1); assert.strictEqual(E2.S.hit, 1, 'path knob changed key'); assert.strictEqual(E2.fp, F0.fp); assert.strictEqual(E3.S.hit, 0, 'value knob ignored'); assert.strictEqual(E3.fp, F0.fp);
   });
   check('⑫ 글자 — 손잡이는 `=== \'1\'` 만 켬', () => {
     const src = fs.readFileSync(path.join(ROOT0, 'server', 'villages.js'), 'utf8');

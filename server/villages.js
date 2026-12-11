@@ -4705,7 +4705,9 @@ function _t2040Key(hard, picked, opts, ZONE) {
   for (const m of ['./village-layout', './fertility', './sustain', './terrain', './terrain-tilecache']) { try { require(m); } catch (e) {} }   // 늦게 실리는 모듈도 열쇠에 들게
   C.update(T2040_VER + '|' + state.zoneId + '|' + ZONE.zoneWidth + 'x' + ZONE.zoneHeight + '|' + SZ + '|' + INITIAL_POP + '|' + (T1238_TERR_V2 ? 1 : 0) + '|' + JSON.stringify(opts) + '|');
   C.update(JSON.stringify(hard)); C.update('|'); C.update(JSON.stringify(picked));
-  for (const k of Object.keys(process.env).filter((k) => /^(T\d+_|VILLAGE_|TERRAIN_)/.test(k) && !/^(T2040_|T2019_DIST_CACHE$|T577_PORT_BASE$)/.test(k)).sort()) C.update(`\n${k}=${process.env[k]}`);
+  //   ★값이 절대 경로인 손잡이(판 폴더 · 출력 파일 · 캐시 자리 — `T577_DIR` · `T577_OUT` 처럼 판마다 다르다)는 뺀다: 시딩이 읽는 입력이 아니라 쓰는 자리다.
+  //     (입력 파일을 `require` 로 싣는 손잡이라면 그 파일 내용이 아래 모듈 줄에 든다 · fs 로 읽는 입력이라면 증명 표본이 지형 술어 차이를 잡는다 — 회부에 적음)
+  for (const k of Object.keys(process.env).filter((k) => /^(T\d+_|VILLAGE_|TERRAIN_)/.test(k) && !/^(T2040_|T2019_DIST_CACHE$|T577_PORT_BASE$)/.test(k) && !/^([A-Za-z]:)?[\\/]/.test(process.env[k])).sort()) C.update(`\n${k}=${process.env[k]}`);
   const root = path.join(__dirname, '..');
   for (const f of Object.keys(require.cache).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`)).sort()) { try { C.update(`\n${path.relative(root, f)}:`); C.update(fs.readFileSync(f)); } catch (e) {} }
   _t2040S.keyMs = Date.now() - t0;
