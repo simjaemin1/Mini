@@ -20310,6 +20310,28 @@
    "why": "서버 156.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
+  "test-t2019-dist-cache.js": {
+   "cls0": "나",
+   "why0": "딸린 프로세스(spawnSync node)",
+   "cls": "나",
+   "maxSec": 199.2,
+   "same5": null,
+   "core": false,
+   "why": "199.2초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 199.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "long": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -22973,6 +22995,52 @@
     "spawnSync node"
    ],
    "inproc": true,
+   "srv": true
+  },
+  "test-t2023-room-stay.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 9.7,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
    "srv": true
   }
  },
