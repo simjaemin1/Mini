@@ -20637,6 +20637,11 @@ if (process.env.T2043_GAME_PRESERVE !== '0') {
 //   곳간 레코드는 넣은 그 품목을 든다(T768 `it`) — 꺼내면 넣은 그 품목 그대로 · 개수 그대로(T1128 문 10 · `playerVillageWithdraw`).
 { const _FP = require('./fish-preserve'); if (_FP.ON) for (const [k, it] of Object.entries(_FP.items())) if(require('./fish-goods').ON)PV_DEPOSIT_MAP[k]=k;else if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = it.kind === 'dry' ? 'dried_fish' : 'pickled_veg'; }
 {const E=_lifeEcon();if(E.T1188_ORE_SPLIT)for(const k of E.OreGoods.ids)PV_DEPOSIT_MAP[k]=k;}
+// ★★[T2075 2026-12-12 · PM 결정 "낚은 물고기를 못 내는 것은 빠진 것" · 손잡이 `T2075_FISH_SELL=1` 켬 · 끔 기본 = 이 줄 무동작] **낚은 종 물고기를 있는 `fish` 칸으로 접는다**(새 econ 칸 0 · 게시 수 안 갈림 — 이미 fromEcon 에 있는 칸).
+//   왜: 플레이어 낚시(`zone.js _fishLand`)는 가방에 종 이름(붕어 · 메기 …)으로 넣는데 이 표에 그 이름이 없어 곳간 넣기 · 거래소 어디에도 못 냈다(T2060 봇 — "그만큼 갖고 있지 않습니다").
+//   단위: econ `fish` 1 = 하루치 열량(`kcal.js` §4 `FOOD_RES` · `DAY_KCAL` 2,450) — 종 물고기 n 마리의 단위는 `kcal.econUnitsOf(종, n, 실제 kg)` 가 그 종 열량으로 낸다(새 수 0 · 넣기 · 거래소가 이미 쓰는 짝).
+//   이미 제 칸이 있는 종(연어 · 새우 · 게 · 굴 …)은 그 줄이 먼저다(`!PV_DEPOSIT_MAP[k]` — 덮지 않는다). 대표 품목(`toEcon`)은 종전 `fish` 그대로(이 줄은 그 뒤에 선다).
+if (process.env.T2075_FISH_SELL === '1') { const _FG = require('./fish-goods'); if (_FG.ON && typeof _FG.species === 'function') for (const k of _FG.species()) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = 'fish'; }
 const PV_DEPOSIT_RATE = (() => { const x = parseFloat(process.env.VILLAGE_DEPOSIT_RATE || '1'); return (isFinite(x) && x > 0) ? x : 1; })();
 // ★[T59] 열량 정본 — 늦게 부른다(맞물림 금지 · `forage`·`spoil` 과 같은 규약).
 let _Kc = null;
