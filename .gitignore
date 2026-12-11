@@ -72,3 +72,6 @@ __pycache__/
 
 # 세션 번호(인계/공통.md "세션 번호" — 세션마다 다르다 · 올리지 않는다)
 .session
+
+# ★[T2030] 부팅 교역 거리 표 디스크 캐시 기본 폴더(세계 DB 곁 · `server/villages.js` `_t2019Dir`)
+.dist-cache/

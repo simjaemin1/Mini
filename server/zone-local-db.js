@@ -1078,6 +1078,7 @@ console.log(`[${ZONE_ID}/db] 로컬 zone DB 준비됨: ${DB_PATH}`);
 _walStart();   // ★[T696] 표를 다 세운 뒤가 아니어도 된다(체크포인트는 표와 무관)
 module.exports = {
   db, walTick, walPerf,   // ★[T696]
+  dbPath: DB_PATH,   // ★[T2030] 세계 DB 자리 — 부팅 거리 표 디스크 캐시 기본 폴더(`villages.js` `_t2019Dir` · 곁 `.dist-cache/`)
   getResources, insertResource, updateResourceHp, deleteResource,
   getBuildings, getBuildingsInRect, insertBuilding, updateBuildingData, deleteBuilding,
   getMobs, insertMob, updateMobState, deleteMob,
