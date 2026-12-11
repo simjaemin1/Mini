@@ -1,0 +1,25 @@
+{
+ "tag": "v0c",
+ "src": "/root/t2069/w100/ck/w.db",
+ "health": 20.66,
+ "welcome": 21.11,
+ "fp": [
+  {
+   "tag": "boot",
+   "t": 18.82729751,
+   "n": 51,
+   "vs": "8b43d56e1b66a3380972e03d6840cf12a41110e45c3984c4c7591bf999396f9f",
+   "econ": "b45423f35e81af338c19c4102c3d1e4f10f9fd6d53a55c20b5cb12cc7c6fcbd0",
+   "day": 20686
+  },
+  {
+   "tag": "t30",
+   "t": 52.232812807,
+   "n": 51,
+   "vs": "8b43d56e1b66a3380972e03d6840cf12a41110e45c3984c4c7591bf999396f9f",
+   "econ": "33a644e4f3e0da2195b40b2e9ff2745af1544087c9af03576d15a7a37c4b7a61",
+   "day": 20686
+  }
+ ],
+ "dead": false
+}
