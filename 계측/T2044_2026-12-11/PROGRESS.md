@@ -9,3 +9,7 @@
 - [ ] probe 30판 / 정본 1020:400 / core / 서버 / lack-order 열 판
 - [ ] 덧붙임 첫 의뢰(T1879 live-d100b)
 - [ ] 보고
+[chainA] harness 끝 02:57 === T2044: 12건 중 PASS 11 · FAIL 1 ===
+- [03:03] chainH(하네스 2차: 미끼 ② 고침) 돌고 있음 → chainB(ci 표 · probe 15+15 · core · srv · lack-order x10 · long)이 harness2.done 뒤에 이어 돈다(단계별 .done · 죽으면 `setsid nohup bash 계측/T2044_2026-12-11/chainB.sh &` 로 다시)
+- baseline: chainA(base_on.txt · done_base_on) 따로 돈다
+- 덧붙임 첫 의뢰: first-request.js 끝(임업3 wood×2 nearest 0.4s · 농촌17 wood×3 5s · 농촌5 광석 2개 새 사람 못 냄 → 새 사람이 낼 수 있는 의뢰 2개)

@@ -13,7 +13,7 @@
 //   ⑤ P1 이 welcome + 뒤 방송으로 받은 id 의 수 = 집합 크기(한 번씩).
 //   미끼 둘(이 파일 안 · 바꾼 자리 정확히 1 · 사본은 존 아이 프리로드가 컴파일 직전 글자를 바꾼다 — 파일 무변):
 //      ① 끔 기본 사본(`T2044_WELCOME_ONCE !== '0'` → `=== '1'` — env 없음이 되돌림이 된다) → Ⓐ ② 빨강
-//      ② 모든 손님에게 적는 사본(welcome 이 새 소켓만이 아니라 `players` 전부에 "이미 실림" 적바림을 붙인다) → ④ 빨강(이미 있던 P0 이 방송을 잃는다)
+//      ② 모든 손님에게 적는 사본(welcome 이 새 소켓만이 아니라 `players` · 관측 소켓 전부에 "이미 실림" 적바림을 붙인다) → ④ 빨강(이미 있던 P0 이 방송을 잃는다)
 // ★자명 통과 금지 — 되돌림 팔의 겹침 ≥ 100 · P1 welcome 건물 ≥ 100 · P0 이 방송으로 받은 건물 ≥ 300 · 미끼마다 어느 단언이 빨강인지 센다.
 // 실행: node scripts/test-t2044-welcome-once.js   (존 기동 여섯 · 약 9분)
 'use strict';
@@ -131,7 +131,7 @@ function judge(R, OLD, label) {   // R = 이 팔 · OLD = 같은 box 손잡이�
     { const from = "const T2044_WELCOME_ONCE = process.env.T2044_WELCOME_ONCE !== '0';", to = "const T2044_WELCOME_ONCE = process.env.T2044_WELCOME_ONCE === '1';";
       const n = LB.count(ZSRC, from), r = await runArm({}, { from, to }), j = judge(r, OFF, 'Ⓐ'), red = j.filter((x) => !x.c).map((x) => x.id);
       ok(n === 1 && !r.why && red.includes('once'), '미끼 ① 끔 기본 사본(env 없음이 되돌림이 된다) → Ⓐ "또 받지 않는다" 빨강', `바꾼 자리 ${n} · 빨강 ${red.join(',') || '없음'}${r.why ? ' · ' + r.why : ''}`); }
-    { const from = 'ws._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(ws);', to = 'for (const p of players.values()) if (p.ws) { p.ws._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(p.ws); }';
+    { const from = 'ws._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(ws);', to = 'for (const p of players.values()) if (p.ws) { p.ws._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(p.ws); } for (const o of observers.keys()) { o._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(o); }';
       const n = LB.count(ZSRC, from), r = await runArm({}, { from, to }), j = judge(r, OFF, 'Ⓐ'), red = j.filter((x) => !x.c).map((x) => x.id);
       ok(n === 1 && !r.why && red.includes('p0') && !red.includes('once'), '미끼 ② 모든 손님에게 적는 사본(P0 도 "이미 실림"으로 방송을 잃는다) → Ⓐ "P0 방송 그대로" 빨강(또 받지 않는다는 초록)', `바꾼 자리 ${n} · 빨강 ${red.join(',') || '없음'}${r.why ? ' · ' + r.why : ''}`); }
   } finally { await stopAll(); }
