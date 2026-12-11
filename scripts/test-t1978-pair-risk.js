@@ -47,6 +47,14 @@ check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글�
     cut = cut.replace(/function _t1978Hit[\s\S]*?\n\}\nfunction _t1978Decay[\s\S]*?\n\}\n/, '');
     cut = cut.replace(/  if \(T1978_PAIR_RISK\) world\.banditPairRisk = [\s\S]*?\n  \};\n/, '');
     cut = cut.replace(' if (T1978_PAIR_RISK) S.t1978 = new Map();', '').replace(/module\.exports = \{ t1978: [^\n]*?pairs: \(\) => S\.pairs \}, /, 'module.exports = { ');
+    //   ★[T2095 · S9] econ 쪽은 T1625(들은 것만 안다 · T2052 합침)가 귀환 짐 고르기 고리를 다시 짜(`_departRetSideBV2(b, r, _k)` 로 `_k` 를 꿴 줄 · 파는 마을 값 `_bP`)
+    //     T1978 앞 글자(REF)와 줄 단위로 견줄 수 없다 → econ 은 "T1978 이 표지 단 자리에만 있다"(걷은 글자에 T1978 낱말 0 · 머리 덩이가 있었고 걷힘)로 본다. 도적 쪽은 종전대로 REF 글자 견줌.
+    if (rel === 'sim/economy-sim-v2.js') {
+      const rest = strip(cut);
+      assert.ok(!/T1978|_t1978|banditPairRisk/.test(rest), rel + ' — 걷은 글자에 T1978 낱말이 남음');
+      assert.ok(now.length - cut.length > 0 && /\/\/ ★★\[T1978 /.test(now) && !/\/\/ ★★\[T1978 /.test(cut), rel + ' — T1978 머리 덩이를 걷지 못함');
+      continue;
+    }
     const old = cp.execFileSync('git', ['show', `${REF}:${rel}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e9 });
     assert.strictEqual(strip(cut), strip(old), rel);
   }

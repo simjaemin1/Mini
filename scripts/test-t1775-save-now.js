@@ -28,7 +28,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const J = (o) => JSON.stringify(o);
 const BAITS = [
-  ['B1 문이 메타 행만 적음', 'try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); }', 'try { state.db.upsertWorldMeta(state.zoneId, _t728Meta(), day); }'],
+  ['B1 문이 메타 행만 적음', 'try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day);', 'try { state.db.upsertWorldMeta(state.zoneId, _t728Meta(), day);'],   // ★[T2095] T1996 이 그 줄 끝에 일지 표지(`_t1996Mark`)를 붙여 `}` 까지 쥔 미끼 글자가 안 맞았다 — 문 부름까지만
   ['B2 메타 행 길이 표를 무시', "  if (_t1775Pend.size) { _t1775Flush('meta'); return; }", ''],
 ];
 
