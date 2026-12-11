@@ -20332,6 +20332,29 @@
    ],
    "long": true
   },
+  "test-t2040-seed-cache.js": {
+   "cls0": "나",
+   "why0": "딸린 프로세스(spawnSync node)",
+   "cls": "나",
+   "maxSec": 101.0,
+   "same5": null,
+   "core": false,
+   "why": "101.0초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 101.0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "long": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
