@@ -53,6 +53,7 @@ function child() {
   { const r = V.playerVillageDeposit({ econ: { storage: {} } }, { horn: 1 }, { horn: 1 }); out.depErr = r.err || ''; }
   const T = require(path.join(ROOT, 'server/trade.js')), L = { deliverable: D };
   out.trErr = {}; for (const k of ['horn', 'leather', 'smoked_meat']) { const r = T.exchange({ ledger: L, econV2: null, vil: { econ: { storage: {} } }, vid: 0, inventory: { [k]: 1 }, giveRes: k, takeRes: 'food', giveQty: 3 }); out.trErr[k] = r.err || ''; }
+  out.qErr = {}; for (const k of ['horn']) { let r = {}; try { r = T.quote(L, null, { econ: { storage: {} } }, 0, k, 'food', 1) || {}; } catch (e) { r = { err: 'THROW ' + e.message }; } out.qErr[k] = r.err || ''; }   // ★[T2054] 견적 쪽 같은 말
   process.stdout.write('@@' + JSON.stringify(out) + '\n');
 }
 
@@ -129,6 +130,7 @@ function parent() {
   ok(/곳간은 .+만 받습니다/.test(A0.depErr) && A0.depErr.indexOf(A0.kinds) >= 0 && A0.kinds.indexOf('무두질 가죽') < 0, '★곳간 거절 — 받는 종류를 표에서 읽어 말한다(기본 판: 가죽 붙이 넷 없음)', A0.depErr);
   ok(['무두질 가죽', '모피', '뼈', '깃털'].every((w) => A.kinds.indexOf(w) >= 0), '가죽 줄 켠 판은 그 말에 넷이 든다(표가 넓어지면 말도 따라)', A.kinds);
   ok(A0.trErr.horn === '이 마을은 그 물건을 거래하지 않습니다.', '★거래 표에 없는 물건(뿔)을 팔 때 — "거래하지 않습니다"(종전 "그만큼 갖고 있지 않습니다" 는 1 개를 쥔 사람에게 틀린 말)', A0.trErr.horn);
+  ok(A0.qErr.horn === '이 마을은 그 물건을 거래하지 않습니다.', '★[T2054] 견적 쪽도 같은 말(종전 "곳간이 받지 않는 물건입니다.")', A0.qErr.horn);
   ok(A0.trErr.smoked_meat === '그만큼 갖고 있지 않습니다.', '거래 표에 있는 물건을 가진 것보다 많이 — 종전 글 그대로', A0.trErr.smoked_meat);
 
   console.log('\n[미끼 — 빨강이어야 한다 · 바꾼 자리 하나씩]');

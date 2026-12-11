@@ -384,7 +384,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   const v = vil.econ;
   if (giveRes === takeRes) return { err: '같은 물건끼리는 바꿀 수 없습니다.' };
   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
-  if (!canIn.has(giveRes)) return { err: '곳간이 받지 않는 물건입니다.' };
+  if (!canIn.has(giveRes)) return { err: '이 마을은 그 물건을 거래하지 않습니다.' };   // ★[T2054] 실행 쪽(`exchange` · T2051)과 같은 말 — 거래 표 밖 물건(뿔 · 상아 …)
   if (!canOut.has(takeRes)) {
     return { err: lockedRewards(ledger, vid).has(takeRes)
       ? '그것은 게시판 부탁의 삯으로 잡아 둔 것이라 마을이 팔 수 없습니다.'
