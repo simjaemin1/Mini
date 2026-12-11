@@ -16,8 +16,8 @@ if (process.argv[2] === '--worker') {
   const arm = a.arm || { kind: 'prod' };
   if (arm.at > 0) B.STAGE_AT.cold[2] = arm.at;
   const AT = B.STAGE_AT.cold[2], R = B.CFG.EXTREME_HP_COLD, K = 1 - Math.exp(-1 / Math.max(1, B.CFG.COLD_TAU_SEC));
-  const p = { hp: 100, body: null }; B.ensure ? B.ensure(p) : null;
-  let hpE = null, u = 0, cmax = 0, umax = 0, tmax = 0, above = 0, at1 = 0, dead = null, hp1 = null;
+  const p = { hp: 100, body: null }; if (a.hunger != null) p.hunger = a.hunger; B.ensure ? B.ensure(p) : null;   // ★[T2047] 배부름 고정(목마름 100)
+  let hpMin = 100, hpE = null, u = 0, cmax = 0, umax = 0, tmax = 0, above = 0, at1 = 0, dead = null, hp1 = null;
   const N = a.two ? 2160 : 720;
   for (let s = 0; s < N; s++) {
     const tt = s / 1440, t = a.D + 0.75 + tt, hr = (18 + tt * 24) % 24, night = hr >= 18 || hr < 6;
@@ -39,10 +39,12 @@ if (process.argv[2] === '--worker') {
     if (a.regen && p.hp > 0 && p.hp < 100) { const rm = B.recoverMult(p), ex = B.extremeHpRate(p).rate; if (rm > 0 && ex <= 0) p.hp = Math.min(100, p.hp + 2 * 1 * 5 * rm); }   // ★[T2045 덧] zone `_hpRegenStep` 식 그대로(배부름 · 목마름 100 고정 · 극단 감소 중엔 멈춤 · 걸음 dt 1)
     if (p.hp <= 0 && dead == null) dead = s;
     if (s < 720) { if (c > cmax) cmax = c; if (u > umax) umax = u; if (tgt > tmax) tmax = tgt; if (c > AT) above++; if (c >= 0.9999) at1++; }
+    if (a.vilRegen && s % 1440 === 360 && p.hp > 0 && p.hp < 100) p.hp = Math.min(100, p.hp + (p.hp < 60 ? 18 : 6));   // ★[T2047 덧] 마을 사람 날 경계(자정) 회복 — econ `NPC_HP_DAY` 요양 18(hp < 60 %) · 근무 6 · npcRegenMul = 1 로 둠
+    if (s < 720 && p.hp < hpMin) hpMin = Math.max(0, p.hp);
     if (s === 719) hp1 = Math.max(0, p.hp);
     if (s === 1439) hpE = Math.max(0, p.hp);
   }
-  process.stdout.write('@@' + JSON.stringify({ hpE, hp: hp1, hp2: a.two ? Math.max(0, p.hp) : null, dead, cmax: +cmax.toFixed(3), umax: +umax.toFixed(3), tmax: +tmax.toFixed(3), above, at1, AT }));
+  process.stdout.write('@@' + JSON.stringify({ hpMin, hpE, hp: hp1, hp2: a.two ? Math.max(0, p.hp) : null, dead, cmax: +cmax.toFixed(3), umax: +umax.toFixed(3), tmax: +tmax.toFixed(3), above, at1, AT }));
   process.exit(0);
 }
 const D = 1037, WIND = 0.48, EL = [0, 0.8895, 1.6587], TL = ['−4 ℃', '−10 ℃', '−15 ℃'];
@@ -57,11 +59,21 @@ const ROWS = [
 if (process.env.T2037_VIL) ROWS.push({ key: 'vil0.3', label: '마을 사람 · 집 몫 0.3 · 옷(방한 30)', mode: 'in', S: '0.3', warmth: 30 }, { key: 'vil0.3g', label: '마을 사람 · 집 몫 0.3 · 갖옷(55)', mode: 'in', S: '0.3', warmth: 55 });
 function one(row, el, arm, two) {
   const env = Object.assign({}, process.env, { T1518_FUEL_COLD: '1', T1958_COLD_HOUSE: '1.0' }, row.S ? { T1958_COLD_SHELTER: row.S } : {});
-  const o = spawnSync(process.execPath, [__filename, '--worker', JSON.stringify({ D, el, wind: WIND, mode: row.mode, warmth: row.warmth || 0, arm, two, regen: !!row.regen })], { env, encoding: 'utf8' });
+  const o = spawnSync(process.execPath, [__filename, '--worker', JSON.stringify({ D, el, wind: WIND, mode: row.mode, warmth: row.warmth || 0, arm, two, regen: !!(row.regen || process.env.T2037_REGEN), hunger: process.env.T2037_HUNGER ? +process.env.T2037_HUNGER : null, vilRegen: !!process.env.T2037_VILREGEN })], { env, encoding: 'utf8' });
   const m = /@@(.*)$/.exec(o.stdout || ''); return m ? JSON.parse(m[1]) : { err: (o.stderr || '').slice(-300) };
 }
 const MODE = process.argv[2] || 'arms';
 const out = [];
+if (MODE === 'sweep') {   // ★[T2047] 실제 회복(T2037_REGEN) 몫 훑기 — 칸 = 밤 최저 / 아침 · 둘째 아침(이틀 이어질 때)
+  const arm = JSON.parse(process.env.T2037_ARM || '{"kind":"prod"}');
+  const SH = (process.env.T2037_SH || '0.3,0.35,0.4').split(','), EL4 = [0, 0.8895, 1.1861, 1.6587], T4 = ['−4 ℃', '−10 ℃', '−12 ℃', '−15 ℃'];
+  const f1 = (c) => c.dead != null && c.dead < 720 ? `死(${(c.dead / 60).toFixed(1)}h)` : `${c.hpMin} / ${c.hp}`;
+  const f2 = (c) => c.dead != null ? `死(${(c.dead / 60).toFixed(0)}h)` : String(c.hp2);
+  console.log('| 집 몫 | ' + T4.map((t) => t + ' 최저 / 아침').join(' | ') + ' | ' + T4.map((t) => t + ' 둘째 아침').join(' | ') + ' |'); console.log('|---' + '|---'.repeat(8) + '|');
+  for (const S of SH) { const cs = EL4.map((el) => one({ mode: 'in', S, warmth: +(process.env.T2037_WARMTH || 0) }, el, arm, true)); out.push({ S, cs });
+    console.log(`| ${S} | ` + cs.map(f1).join(' | ') + ' | ' + cs.map(f2).join(' | ') + ' |'); }
+  process.stdout.write('\n@@' + JSON.stringify(out) + '\n'); process.exit(0);
+}
 if (MODE === 'sheet') {   // 한 장 후보 찾기: 팔 하나 × 집 몫 여럿 × 밤 최저 −4 · −10 · −12 · −15 ℃ — 첫 밤 깎인 양(死 = 그 밤 죽음)
   const arm = JSON.parse(process.env.T2037_ARM || '{"kind":"prod"}');
   const SH = (process.env.T2037_SH || '0.25,0.3,0.35,0.4').split(','), EL4 = [0, 0.8895, 1.1861, 1.6587], T4 = ['−4 ℃', '−10 ℃', '−12 ℃', '−15 ℃'];
