@@ -20,7 +20,7 @@ console.log(`\n## 3. 닫힌 마을(날 101 ~ 400 절반 넘게 닫힘 · 들어�
 const sites={};for(const x of st.slice(0,5)){const L=O.LED[x.n]||{};console.log(`### ${x.n} — 집 문 닫힌 날 ${Math.round(x.g*100)} % · 들어온 나무(tradeLog) ${x.inn.toFixed(0)}\n\n| 줄 | 듦 | 남 |\n|---|---|---|`);for(const [s,[a,b]] of Object.entries(L).sort((p,q)=>(q[1][0]+q[1][1])-(p[1][0]+p[1][1])).slice(0,12)){console.log(`| ${s} | ${a.toFixed(1)} | ${b.toFixed(1)} |`);sites[s]=1;}console.log('');}
 fs.writeFileSync(D+'/sites.txt',Object.keys(sites).join('\n'));
 // 4. 갈래 합(위 다섯 · 32 곳 전부)
-{const cat=s=>/economy-sim\.js:7401$/.test(s)?'불':/economy-sim\.js:7447$/.test(s)?'집':/v2\.js:(2895|2208|1273)$/.test(s)?'되팖':/v2\.js:2852$/.test(s)?'실어옴':/economy-sim\.js:6494$/.test(s)?'제 벌목':/v2\.js:2962$/.test(s)?'세금':'그밖';
+{const cat=s=>/economy-sim\.js:7401$/.test(s)?'불':/economy-sim\.js:7447$/.test(s)?'집':/v2\.js:(2895|2208)$/.test(s)?"되팖":/v2\.js:1273$/.test(s)?"생존 인출":/v2\.js:2852$/.test(s)?'실어옴':/economy-sim\.js:6494$/.test(s)?'제 벌목':/v2\.js:2962$/.test(s)?'세금':'그밖';
 for(const [lab,set] of [['위 다섯',st.slice(0,5)],['닫힌 '+st.length+' 곳 전부',st]]){const A={};for(const x of set){for(const [s,[a,b]] of Object.entries(O.LED[x.n]||{})){const c=cat(s);A[c]=A[c]||[0,0];A[c][0]+=a;A[c][1]+=b;}}
 const out=Object.values(A).reduce((t,v)=>t+v[1],0),inn=Object.values(A).reduce((t,v)=>t+v[0],0);
 console.log(`\n### 갈래 합 — ${lab} (듦 ${inn.toFixed(0)} · 남 ${out.toFixed(0)})\n\n| 갈래 | 듦 | 남 | 남 가운데 몫 |\n|---|---|---|---|`);
