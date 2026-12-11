@@ -64,10 +64,13 @@ async function walkTo(C, x, y) {
 async function sell(C, vid, item, qty, invKey) {
   const q = await ask(C, { type: 'village_trade_quote', vid, give: item, take: 'food', qty });
   const qr = q.replies.find((r) => /quote/.test(r.type)) || null;
-  const food0 = +C.inv.food || 0, have0 = +C.inv[invKey || item] || 0;
+  const _keys = String(invKey || item).split('+'), _have = () => _keys.reduce((a, k) => a + (+C.inv[k] || 0), 0);
+  const stk = async () => { const b = await ask(C, { type: 'village_trade', vid }, 1000); for (const m of b.replies) { const rows = (m.trade && m.trade.rows) || []; const row = rows.find((x) => x.res === item); if (row) return { stock: row.stock, num: row.num }; } return null; };
+  const st0 = await stk();
+  const food0 = +C.inv.food || 0, have0 = _have();
   const x = await ask(C, { type: 'village_trade_exec', vid, give: item, take: 'food', qty }, 2500);
   const r = { item, qty, quote: qr ? { take: qr.take, cap: qr.cap, capped: qr.capped, why: qr.why, giveUsed: qr.giveUsed, fee: qr.fee, err: qr.err } : null, quoteNotice: q.notices.join(' / ').slice(0, 300),
-    exec: x.notices.join(' / ').slice(0, 300), gotFood: (+C.inv.food || 0) - food0, gave: have0 - (+C.inv[invKey || item] || 0), invKey };
+    exec: x.notices.join(' / ').slice(0, 300), gotFood: (+C.inv.food || 0) - food0, gave: have0 - _have(), invKey, st0, st1: await stk() };
   if (qr && JSON.stringify(qr).length < 4000) r.quoteRaw = qr;
   return r;
 }
@@ -75,7 +78,7 @@ async function sell(C, vid, item, qty, invKey) {
 (async () => {
   const c = boot('central.js', { PORT: '3010', DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
   const up = FB.waitUp(c, /central server up on/, { name: 'central' });
-  const inv = ITEMS.map(([k, n, iv]) => `${iv}:${n * (NEXT && NEXT.split(':')[1] === k ? 8 : 4) + 2}`).join(',');   // 하루 뒤 판에 쓸 품목은 두 배
+  const inv = ITEMS.filter(([k, n, iv]) => iv.indexOf('+') < 0).map(([k, n, iv]) => `${iv}:${n * (NEXT && NEXT.split(':')[1] === k ? 8 : 4) + 2}`).concat(process.env.T2060_EXTRA_INV ? [process.env.T2060_EXTRA_INV] : []).join(',');   // 섞은 품목(+)의 가방은 T2060_EXTRA_INV 로   // 하루 뒤 판에 쓸 품목은 두 배
   const z = boot('zone.js', { PORT: '3020', ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: 'http://localhost:3010', T1517_WAR_SNAP: process.env.T2054_SEED_DB ? '0' : undefined,
     ZONE_TEST_INV: inv, NODE_OPTIONS: `--require ${path.join(__dirname, 'hook60.cjs')} --require ${OBS}`, T2060_HOOK_LOG: path.join(OUT, 'hook.log'), T2036_OBS: path.join(OUT, 'obs.jsonl') });
   const zu = FB.waitUp(z, /zone server up on/, { name: 'zone', capMs: 900000 });
