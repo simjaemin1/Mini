@@ -19,3 +19,5 @@
 - 사슬이 죽으면: `setsid nohup bash 계측/T2044_2026-12-11/chain{B,D,E}.sh &` (단계마다 .done 으로 건너뜀) · baseline 은 chainA.sh 안 baseline 줄만 다시
 - 남은 것: 결과 읽기 → 보고 · 토큰 줄(session-tokens --since 2026-12-11T02:42) · 첫 의뢰 표 (first-request.js 결과) → /mnt/project-files/T2044/ 에는 보일 것 없음(그림 0)
 [chainB] probe1 끝 03:22
+[chainB] probe2 끝 03:36
+[chainD] ocr 끝 03:40

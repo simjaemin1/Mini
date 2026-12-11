@@ -1,1 +1,3 @@
 # 옛 코드 빨강 — 하네스 = cb118ecd7 · 제품(server sim public lab) = e66e30f65 · 시한 1800초
+모름(시한) | test-t2044-welcome-once.js | RC=124 · ✓ 8 · ✗ 2 |   ✗ Ⓐ ★P1 이 welcome 에 실린 건물을 welcome 뒤 방송으로 또 받지 않는다  또 받음 660 · 겹침 660
+# 합: 빨강 0 · 크래시 0 · 초록 0 · 모름 1 · 제품 무관 0
