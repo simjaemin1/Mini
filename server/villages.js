@@ -20406,6 +20406,22 @@ if (_spec() && _spec().T877_ON) Object.assign(PV_DEPOSIT_MAP, { dried_oyster: 'd
 if (process.env.T694_GAME_MEAT !== '0' && require('./game-meat').on()) Object.assign(PV_DEPOSIT_MAP, {
   meat_game: 'meat_game', meat_bear: 'meat_game', meat_game_cooked: 'cooked_food', meat_bear_cooked: 'cooked_food',
 });
+// ★★[T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 이 두 줄 무동작(종전 바이트)] **사냥이 내주는 것 중 곳간 · 거래소가 못 받던 것.**
+//   ⓐ 훈제 사냥 고기(`game-meat.js` ⑤) → econ `smoked_meat` 칸에 **열량으로** 접는다(곰고기 → 사슴·들짐승고기 꼴 · 단위 = `kcal.econUnitsOf`).
+//     ★순서가 계약이다: `smoked_meat` 칸의 대표 품목(`toEcon`)은 위 종전 줄(훈제육)이 그대로 맡는다.
+//   ⓑ 가죽 붙이 — **econ 에 같은 id 의 재화가 이미 있는 것만**(T302 · T328 항등 줄 꼴 · 새 재화 0):
+//     · `leather`(무두질 가죽) — econ 사냥꾼 부산물 0.10 · 무두질 저축(hide → leather) · 옷감(`CLOTH_MATS`)
+//     · `fur`(모피) — econ 사냥꾼 부산물 0.05 · 옷감(`CLOTH_MATS` 1.5)
+//     · `bone`(뼈) — econ `RESOURCES` · 사냥꾼 부산물 0.10 · 활 티어 투입(무기장)
+//     · `feather`(깃털) — econ 사냥꾼 부산물 0.03 · 화살 깃
+//     ⚠`horn`(뿔) · `ivory`(상아)는 econ 에 재화가 없다 — 줄을 안 만든다(econ 에 품목을 더하는 일은 재민 칸 · 보고/T2043 표).
+//     단위 = 열량이 없는 물건이라 kg ÷ 표준 kg(= 개수 · `zone._unitsOfFor` 종전 갈래 — 나무 · 돌과 같다).
+//     ★ⓑ 는 **끔 기본**(`T2043_HIDE_LINES=1` 만 켬) — 플레이어 없는 세계에서도 게시판이 이 넷의 의뢰를 연다(econ 날 지문 400/400 같음 ·
+//       판 끝 게시 수 1020:400 1,986 → 2,433 · 보고/T2043 §3) ⇒ 정본 판 JSON 이 갈려 PM 끊는 규칙 ① 로 끔. ⓐ 는 `fromEcon` 을 안 늘려 켬 기본 그대로.
+if (process.env.T2043_GAME_PRESERVE !== '0') {
+  { const _GM = require('./game-meat'); if (typeof _GM.smokeItems === 'function') for (const k of Object.keys(_GM.smokeItems())) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = 'smoked_meat'; }
+  if (process.env.T2043_HIDE_LINES === '1') for (const k of ['leather', 'fur', 'bone', 'feather']) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = k;
+}
 // ★★[T1128 2026-11-04 · ★재민 11-03 문 9-a ㄱ · 손잡이 `T1128_KCAL_TIDY` 켬 기본 · `=0` = 이 줄 무동작] **어종별 건어물 · 생선 절임** — econ 에 종별 칸이 없다(새 재화는 재민 칸) ⇒
 //   말린 것은 `dried_fish`(건어물) · 절인 것은 `pickled_veg`(절임) 칸으로 **열량으로** 접는다(곰고기 → 사슴·들짐승고기 꼴 · 단위 = `kcal.econUnitsOf`).
 //   ★순서가 계약이다: 두 칸의 대표 품목(`toEcon`)은 위 종전 줄(`dried_fish` · `pickled_veg`)이 그대로 맡는다(이 줄은 그 뒤에 선다).
@@ -20417,6 +20433,27 @@ const PV_DEPOSIT_RATE = (() => { const x = parseFloat(process.env.VILLAGE_DEPOSI
 let _Kc = null;
 function _kcal() { if (_Kc === null) { try { _Kc = require('./kcal'); } catch (e) { _Kc = false; } } return _Kc || null; }
 function playerVillageDepositMap() { return PV_DEPOSIT_MAP; }
+// ★★[T2051] **곳간이 받는 종류 — 넣기 표에서 읽는다**(글자에 종류를 박지 않는다 · 가죽 줄 `T2043_HIDE_LINES` 처럼 표가 넓어지면 말도 따라 넓어진다).
+//   묶음: econ 곳간 식량 몫이 있는 칸(`economy-sim.storageFoodPer` > 0) = 먹을 것 · 나무 · 돌 · 특산 갈래 광물(`specialty` mineral · 원석 · 철) = 광물 ·
+//   그 밖 칸은 제 이름(`events.koRes`) — 표의 차례대로 · 같은 말은 한 번. 표는 부팅 뒤 안 바뀐다(한 번 짓고 둔다).
+let _pvKinds = null;
+function pvKindsText() {
+  if (_pvKinds) return _pvKinds;
+  const E = _lifeEcon(), S = _spec(), Ev = require('./events'), v0 = { storage: {} }, out = [];
+  const say = (w) => { if (w && out.indexOf(w) < 0) out.push(w); };
+  for (const res of Object.values(PV_DEPOSIT_MAP)) {
+    let f = 0; try { f = +E.storageFoodPer(v0, res) || 0; } catch (e) { f = 0; }
+    const cat = S && S.RESOURCES && S.RESOURCES[res] && S.RESOURCES[res].category;
+    if (f > 0) say('먹을 것');
+    else if (res === 'wood') say('나무');
+    else if (res === 'stone') say('돌');
+    else if (cat === 'mineral' || res === 'ore' || res === 'iron' || /^ore_/.test(res)) say('광물');
+    else say(Ev.koRes(res));
+  }
+  const _jo = (w) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return (c >= 0 && c < 11172 && c % 28) ? '과' : '와'; };   // 받침 있으면 '과'
+  _pvKinds = out.length > 1 ? out.slice(0, -1).join(', ') + _jo(out[out.length - 2]) + ' ' + out[out.length - 1] : (out[0] || '먹을 것');
+  return _pvKinds;
+}
 // 반환: { ok, moved: {econRes: qty}, err }
 // ★★[무게 배치 2026-08-27] `unitsOf(item, n)` — **개체 무게를 재화 단위로 환산**하는 선택 콜백.
 //   왜 여기인가: 실물 이동의 정본이 이 함수 하나라, 여기에 얹으면 **게시판 납품과 거래소가 같은 환산**을 쓴다.
@@ -20440,7 +20477,7 @@ function playerVillageDeposit(vil, inventory, want, unitsOf) {
     const u = Number.isFinite(units) && units > 0 ? units : put;
     moved[res] = +((moved[res] || 0) + u * PV_DEPOSIT_RATE).toFixed(_t1128On() ? 6 : 3);   // ★[T1128 문 10] 켬 = 여섯 자리(레코드 개수가 반올림에 안 깎인다 · 끔 = 종전 셋)
   }
-  if (!Object.keys(taken).length) return { ok: false, err: '넣을 수 있는 물건이 없습니다. 곳간은 먹을 것과 나무, 돌, 광물만 받습니다.' };
+  if (!Object.keys(taken).length) return { ok: false, err: `넣을 수 있는 물건이 없습니다. 곳간은 ${pvKindsText()}만 받습니다.` };   // ★[T2051] 받는 종류는 표에서 읽는다(종전 글자 "먹을 것과 나무, 돌, 광물" 은 표가 넓어지면 거짓말)
   for (const [item, q] of Object.entries(taken)) inventory[item] -= q;
   for (const [res, q] of Object.entries(moved)) v.storage[res] = +((v.storage[res] || 0) + q).toFixed(_t1128On() ? 6 : 3);   // ★[T1128 문 10]
   return { ok: true, moved, taken };
@@ -20844,6 +20881,14 @@ function _t2001Replay(G) {
   }
   finally { _t2001Stat.ms += Number(process.hrtime.bigint() - t0) / 1e6; }
   if (T1984_DOOR_JOURNAL) _t1996Mark(state.villages);   // 부팅 base = 읽은 행 · 얹고 쓴 행(★[T2011] 끔으로 얹었으면 base 를 안 세운다 — 끔 = 문이 일지를 안 탄다)
+}
+// ★[T2042] 문이 사람 몫을 걸 마을의 dbId — `t983Save` 와 같은 인자(마을 객체 · econ · dbId · 이름) · 못 찾으면 null(사람 몫을 안 건다 = 종전)
+function t2042VidOf(v) {
+  let vil = null;
+  if (v && typeof v === 'object') vil = v.econ ? v : (state.byEcon && state.byEcon.get(v)) || null;
+  else if (typeof v === 'number') vil = villageByDbId(v);
+  else if (typeof v === 'string') vil = (state.villages || []).find((x) => x.name === v) || null;
+  return vil && vil.dbId != null ? vil.dbId | 0 : null;
 }
 // ★[T983] 거래 순간 곳간 행 저장 — 부르는 자리(zone.js): 곳간 넣기 · 기부 · 거래소 · 납품 · 촌장 꺼내기 · 철기 위세품 팔기. 인자 = 마을 객체 · dbId · 마을 이름 중 하나.
 function t983Save(v, tok) {
@@ -26953,6 +26998,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   _t341TripsPerDay, _t341TreesPerLoad, _t398Cells,   // ★[T341] 하루 왕복 수·짐당 그루 — **걸음이 정한다**(하네스가 유도를 다시 계산해 대조한다) · ★[T398] 나무꾼 후보 셀(고리 · 자·하네스가 이 함수를 부른다)
  
   t983Save, t983On: () => T983_GRANARY_SAVE,
+  t2042VidOf,   // ★[T2042] 사람 빚을 걸 마을
   t1996Begin, t1996RelicBegin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, baseRaw: (vid, x) => { const v = villageByDbId(vid); if (!v) return null; const o = _t1996BS.get(v) || null; if (x === null) _t1996BS.delete(v); else if (x) _t1996BS.set(v, x); return o; },   // ★[T2011] 하네스 — 그 마을 base 를 빼고(null) · 돌려놓는다(앞 값)
     base: (vid) => { const v = villageByDbId(vid); return v ? { B: (_t1996BS.get(v) || {}).B || null, S: (_t1996BS.get(v) || {}).S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
@@ -27013,7 +27059,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   lifeRequestPlayerSite, villageOwningCell,
   // ★★[2026-08-03e 배치 12] 플레이어 마을 건립 — zone.js `village_site` 완공 훅이 소비.
   //   `playerVillageAt` 은 재고 UI 의 권한/조회 진입점(회관 셀 → 그 마을).
-  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap,
+  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap, pvKindsText,
   playerVillages, villageByDbId,   // ★[T19] 사람이 세운 마을 — 이방인 받기 자격 판정이 읽는다
   shelterOf, hasShelter, addShelter, ensureShelter, pickShelterSpot, villageOfCell,   // ★[T62] 공용 쉼터 — 좌표 정본 하나
   cropAtCell,   // ★[T91 · T79c 회부 1] 그 칸의 작물 — claim 페이로드가 이걸 싣는다(사본 0)

@@ -92,6 +92,39 @@ function cookMap() {
   for (const [raw, r] of Object.entries(RAW)) o[r.cooked] = { cost: { [raw]: 1 }, produces: { [r.cooked]: 1 }, label: r.cookedKo, item: true };
   return o;
 }
+// ── ⑤ 훈제 [T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` — 켬 기본(위 `on()` 이 켜진 판에서) · `=0` = 이 칸들이 빈 표 = 종전 바이트] ──
+//   왜: 사냥한 고기(`meat_game` · `meat_bear`)는 훈제 레시피(`spoil.PRESERVE.smoke_meat` `from: 'meat_raw'`)를 못 탔다(T2036 봇 판 — 갈 곳 4/11).
+//   ★결과물은 그 레시피 그대로(훈제 · 모닥불 · 땔감 1 · 날 수 · 보관일 · 갈증) — **레시피 줄을 새로 안 쓴다.** `from` 에 사냥 고기를 더하고
+//     산출만 넣은 고기를 따른다(`outBy` — 어종별 건어물 T1128 과 같은 문법 · `spoil.resolveFrom` 이 푼다).
+//   ★왜 `smoked_meat` 를 그대로 내지 않나: 훈제육 1개의 열량 = 레시피 첫 원물 `meat_raw` 1개(1,500 kcal — `kcal._preservedKcal`) ·
+//     사슴·들짐승고기 1개는 1,200 kcal 라 1 → 1 로 훈제육을 내면 1개마다 300 kcal 가 공짜로 분다(곰고기 1,610 은 110 이 준다).
+//     ⇒ 산출 = 원물마다 훈제 품목 하나(열량 = 넣은 그 고기 한 개 — `kcal._preservedKcal` outBy 갈래 · 수를 여기 안 적는다).
+//   · 무게 = 원물 kg × (훈제육 kg ÷ 날고기 kg) — 이 세계가 이미 쓰는 훈제 잔량비(`specialty.smoked_meat.weight` 0.62 ÷ `meat_raw` 1.0).
+//   · 보관일 · 먹기 효과 = 훈제육 줄 그대로(`spoil.PRESERVED_ITEMS.smoked_meat` · `zone.PRESERVED_EFFECTS.smoked_meat`).
+//   · 곳간 · 거래소 = econ `smoked_meat` 칸으로 **열량으로** 접는다(곰고기 → 사슴·들짐승고기 · 어종 건어물 → 건어물 꼴 · `villages.PV_DEPOSIT_MAP`).
+//   ⚠econ 에 새 재화 0 · NPC 는 이 레시피를 안 탄다(플레이어 시설 대기열 `zone.doPreserve` 만 부른다).
+function preserveOn() {
+  if (typeof process !== 'undefined' && process.env && process.env.T2043_GAME_PRESERVE === '0') return false;
+  return on();
+}
+function smokedId(raw) { return 'smoked_' + raw; }
+function _rawKo(raw) {
+  const r = RAW[raw]; if (r && r.ko) return r.ko;
+  try { const sp = require('./specialty').RESOURCES[raw]; if (sp && sp.ko) return sp.ko; } catch (e) { /* 없음 */ }
+  return raw;
+}
+// 원물 → 훈제 품목(`spoil.PRESERVE.smoke_meat.outBy`) — 꺼짐이면 빈 표
+function smokeOutBy() { const o = {}; if (!preserveOn()) return o; for (const raw of Object.keys(RAW)) o[raw] = smokedId(raw); return o; }
+// 훈제 품목 표 — id → { ko, from }
+function smokeItems() { const o = {}; if (!preserveOn()) return o; for (const raw of Object.keys(RAW)) o[smokedId(raw)] = { ko: '훈제 ' + _rawKo(raw), from: raw }; return o; }
+// 훈제 품목 kg — weights 가 제 `kgOf` 를 넘긴다(맞물림 금지)
+function smokeWeightMap(kgOf) {
+  const o = {}; if (!preserveOn()) return o;
+  const a = kgOf('smoked_meat'), b = kgOf('meat_raw');
+  if (!(a > 0 && b > 0)) return o;
+  for (const [id, it] of Object.entries(smokeItems())) { const k = kgOf(it.from); if (k > 0) o[id] = k * a / b; }
+  return o;
+}
 // ★★zone.js 접점은 **이 한 줄뿐이다**(`GameMeat.install({...})` — `tidal.install` 바로 아래). 이미 있는 줄은 안 덮는다.
 function install(tables) {
   if (!on()) return false;
@@ -102,4 +135,4 @@ function install(tables) {
   return true;
 }
 
-module.exports = { LB_G, RAW, ALIAS, on, yieldOf, weightMap, shelfMap, lotItems, foodMap, labelMap, cookMap, install };
+module.exports = { LB_G, RAW, ALIAS, on, yieldOf, weightMap, shelfMap, lotItems, foodMap, labelMap, cookMap, install, preserveOn, smokedId, smokeOutBy, smokeItems, smokeWeightMap };
