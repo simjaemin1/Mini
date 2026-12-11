@@ -1,0 +1,663 @@
+{
+ "items": [
+  [
+   "fish",
+   357,
+   "mandarin+catfish+barbel+sweetfish+minnow+crucian"
+  ]
+ ],
+ "per": [
+  {
+   "vil": "농촌1",
+   "vid": 13,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.007485
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.007485
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.006124,
+       "spread": 0.1,
+       "avgRatio": 0.006123,
+       "priceGive": 0.0125,
+       "priceTake": 1.670106,
+       "stock": 1487.01,
+       "cap": 371,
+       "maxGive": 70711,
+       "give": 54.096429,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.007485,
+       "numTake": 1,
+       "capU": 371,
+       "giveUnitsPicked": 54.096,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 17,
+       "giveTotal": 374,
+       "feeOweBefore": 0,
+       "feeOwe": 0.85,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.007485
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.007485
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.006124,
+       "spread": 0.1,
+       "avgRatio": 0.006123,
+       "priceGive": 0.0125,
+       "priceTake": 1.670106,
+       "stock": 1487.01,
+       "cap": 371,
+       "maxGive": 70711,
+       "give": 54.096429,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.007485,
+       "numTake": 1,
+       "capU": 371,
+       "giveUnitsPicked": 54.096,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 17,
+       "giveTotal": 374,
+       "feeOweBefore": 0,
+       "feeOwe": 0.85,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.007485
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.007485
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.006124,
+       "spread": 0.1,
+       "avgRatio": 0.006123,
+       "priceGive": 0.0125,
+       "priceTake": 1.670106,
+       "stock": 1487.01,
+       "cap": 371,
+       "maxGive": 70711,
+       "give": 54.096429,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.007485,
+       "numTake": 1,
+       "capU": 371,
+       "giveUnitsPicked": 54.096,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 17,
+       "giveTotal": 374,
+       "feeOweBefore": 0,
+       "feeOwe": 0.85,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 13
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":13,\"name\":\"농촌1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":1504,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":812.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":752,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":571.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":571.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":571.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":451.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":379.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":359.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":251.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":179.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":151.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":119.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":119.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":119.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":5.634,\"stock\":31.37,\"sell\":34,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":3.271,\"stock\":32.23,\"sell\":7,\"mine\":0,\"glut\":false},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":2.652,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":2.455,\"stock\":12.51,\"sell\":3,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":1.198,\"stock\":63.95,\"sell\":15,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":1.092,\"stock\":51.62,\"sell\":13,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":1487.01,\"sell\":371,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":0.9209,\"stock\":124.92,\"sell\":31,\"mine\":0,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":0.509,\"stock\":79.35,\"sell\":1939,\"mine\":0,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.1097,\"stock\":419.09,\"sell\":169,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":0.0675,\"stock\":668.1,\"sell\":167,\"mine\":0,\"glut\":false},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.05972,\"stock\":0.16,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_crab\",\"ko\":\"건 게\",\"item\":\"dried_crab\",\"give\":[\"dried_crab\"],\"canGive\":true,\"canTake\":true,\"num\":0.03515,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.02395,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.01856,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.01625,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.01198,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":0.008981,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\",\"anchovy\",\"carp\",\"cod\",\"herring\",\"octopus\",\"pollock\",\"sardine\",\"squid\",\"trout\",\"barbel\",\"catfish\",\"crucian\",\"eel\",\"loach\",\"mandarin\",\"minnow\",\"snakehead\",\"sweetfish\"],\"canGive\":true,\"canTake\":true,\"num\":0.007485,\"stock\":0,\"sell\":0,\"mine\":2868,\"glut\":true},{\"res\":\"dried_shrimp\",\"ko\":\"건 새우\",\"item\":\"dried_shrimp\",\"give\":[\"dried_shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":0.006546,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.005988,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.0059"
+   ]
+  },
+  {
+   "vil": "어촌2",
+   "vid": 9,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.01217
+     },
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.009959,
+       "spread": 0.1,
+       "avgRatio": 0.009958,
+       "priceGive": 0.0125,
+       "priceTake": 1.026968,
+       "stock": 4371.96,
+       "cap": 1092,
+       "maxGive": 128008,
+       "give": 54.096429,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.01217,
+       "numTake": 1,
+       "capU": 1092,
+       "giveUnitsPicked": 54.096,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 17,
+       "giveTotal": 374,
+       "feeOweBefore": 0,
+       "feeOwe": 0.85,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.01217
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.01217
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.009959,
+       "spread": 0.1,
+       "avgRatio": 0.009958,
+       "priceGive": 0.0125,
+       "priceTake": 1.026968,
+       "stock": 4371.96,
+       "cap": 1092,
+       "maxGive": 128008,
+       "give": 54.096429,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.01217,
+       "numTake": 1,
+       "capU": 1092,
+       "giveUnitsPicked": 54.096,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 17,
+       "giveTotal": 374,
+       "feeOweBefore": 0,
+       "feeOwe": 0.85,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.01217
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.01217
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.009959,
+       "spread": 0.1,
+       "avgRatio": 0.009958,
+       "priceGive": 0.0125,
+       "priceTake": 1.026968,
+       "stock": 4371.96,
+       "cap": 1092,
+       "maxGive": 128008,
+       "give": 54.096429,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.01217,
+       "numTake": 1,
+       "capU": 1092,
+       "giveUnitsPicked": 54.096,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 17,
+       "giveTotal": 374,
+       "feeOweBefore": 0,
+       "feeOwe": 0.85,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 9
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":9,\"name\":\"어촌2\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":2446,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":1703,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":1321,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":1223,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":929.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":929.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":733.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":617.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":584.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":408.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":292.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":245.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":194.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":194.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":194.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":122.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":4.312,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":4.039,\"stock\":24.25,\"sell\":6,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":2.198,\"stock\":46.9,\"sell\":11,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":1.776,\"stock\":101.2,\"sell\":27,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":1.067,\"stock\":241.04,\"sell\":56,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":4371.96,\"sell\":1092,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":0.8173,\"stock\":258.62,\"sell\":67,\"mine\":0,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":0.7669,\"stock\":162.7,\"sell\":4083,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":false,\"num\":0.6334,\"stock\":637.16,\"sell\":159,\"mine\":0,\"glut\":false},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.09347,\"stock\":0.23,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_crab\",\"ko\":\"건 게\",\"item\":\"dried_crab\",\"give\":[\"dried_crab\"],\"canGive\":true,\"canTake\":true,\"num\":0.05717,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.03895,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.03019,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.02643,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.02084,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.01947,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":0.01461,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\",\"anchovy\",\"carp\",\"cod\",\"herring\",\"octopus\",\"pollock\",\"sardine\",\"squid\",\"trout\",\"barbel\",\"catfish\",\"crucian\",\"eel\",\"loach\",\"mandarin\",\"minnow\",\"snakehead\",\"sweetfish\"],\"canGive\":true,\"canTake\":true,\"num\":0.01217,\"stock\":0,\"sell\":0,\"mine\":2868,\"glut\":true},{\"res\":\"dried_shrimp\",\"ko\":\"건 새우\",\"item\":\"dried_shrimp\",\"give\":[\"dried_shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":0.01065,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.009737,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.009737,\"stock\":0,"
+   ]
+  },
+  {
+   "vil": "임업1",
+   "vid": 10,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 누치 179을(를) 내고 곡식 323을(를) 받았습니다. 마을 재고가 모자라 357개 가운데 171개만 받았습니다. 그 가운데 8개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.55 — 1이 되면 받습니다. · 곡식 323 · 곳간 나이째(가장 늙은 몫 신선도 0.84)",
+     "gotFood": 323,
+     "gave": -2689,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 0,
+      "num": 183.4
+     },
+     "st1": {
+      "stock": 27.12,
+      "num": 0.008198
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 150.041956,
+       "spread": 0.1,
+       "avgRatio": 150.041956,
+       "priceGive": 198.111649,
+       "priceTake": 1.080307,
+       "stock": 1293.97,
+       "cap": 323,
+       "maxGive": 25,
+       "give": 54.096429,
+       "take": 323,
+       "capped": true,
+       "numGive": 183.4,
+       "numTake": 1,
+       "capU": 323,
+       "giveUnitsPicked": 54.096,
+       "giveUsed": 171,
+       "giveUsedUnits": 25.912,
+       "feeRate": 0.05,
+       "fee": 8,
+       "giveTotal": 179,
+       "feeOweBefore": 0,
+       "feeOwe": 0.55,
+       "giveItems": 357,
+       "giveUnits": 54.096
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 27.12,
+      "num": 0.008198
+     },
+     "st1": {
+      "stock": 27.12,
+      "num": 0.008198
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.006707,
+       "spread": 0.1,
+       "avgRatio": 0.006706,
+       "priceGive": 0.0125,
+       "priceTake": 1.524788,
+       "stock": 970.97,
+       "cap": 242,
+       "maxGive": 42103,
+       "give": 70.76479599999999,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.008198,
+       "numTake": 1,
+       "capU": 242,
+       "giveUnitsPicked": 70.765,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 18,
+       "giveTotal": 375,
+       "feeOweBefore": 0.55,
+       "feeOwe": 0.4,
+       "giveItems": 357,
+       "giveUnits": 70.765
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "fish",
+     "qty": 357,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+     "st0": {
+      "stock": 27.12,
+      "num": 0.008198
+     },
+     "st1": {
+      "stock": 27.12,
+      "num": 0.008198
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.006707,
+       "spread": 0.1,
+       "avgRatio": 0.006706,
+       "priceGive": 0.0125,
+       "priceTake": 1.524788,
+       "stock": 970.97,
+       "cap": 242,
+       "maxGive": 42103,
+       "give": 70.76479599999999,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.008198,
+       "numTake": 1,
+       "capU": 242,
+       "giveUnitsPicked": 70.765,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 18,
+       "giveTotal": 375,
+       "feeOweBefore": 0.55,
+       "feeOwe": 0.4,
+       "giveItems": 357,
+       "giveUnits": 70.765
+      },
+      "vid": 10
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":1916,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":1256,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":1163,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":883.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":883.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":720.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":697.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":586.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":562.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":555.4,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":277.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":233.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":185.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":185.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":185.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\",\"anchovy\",\"carp\",\"cod\",\"herring\",\"octopus\",\"pollock\",\"sardine\",\"squid\",\"trout\",\"barbel\",\"catfish\",\"crucian\",\"eel\",\"loach\",\"mandarin\",\"minnow\",\"snakehead\",\"sweetfish\"],\"canGive\":true,\"canTake\":true,\"num\":183.4,\"stock\":0,\"sell\":0,\"mine\":2868,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":91.85,\"stock\":0.31,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":23.43,\"stock\":8.32,\"sell\":9,\"mine\":0,\"glut\":false},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":22.01,\"stock\":0.21,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":4.018,\"stock\":6.58,\"sell\":102,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":3.949,\"stock\":19.47,\"sell\":4,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":3.182,\"stock\":24.66,\"sell\":6,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":2.457,\"stock\":22.86,\"sell\":5,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":1.854,\"stock\":56.37,\"sell\":14,\"mine\":0,\"glut\":false},{\"res\":\"ore_silver\",\"ko\":\"은 광석\",\"item\":\"ore_silver\",\"give\":[\"ore_silver\"],\"canGive\":true,\"canTake\":true,\"num\":1.423,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":1293.97,\"sell\":323,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":0.7357,\"stock\":97.26,\"sell\":22,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":false,\"num\":0.1174,\"stock\":354.9,\"sell\":88,\"mine\":0,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.09125,\"stock\":148.35,\"sell\":60,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.03703,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.02513,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.0205,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.01851,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.01222,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.009257,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.009257,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.009257,\"stock\":"
+   ]
+  }
+ ],
+ "next": {
+  "vil": "농촌1",
+  "item": "fish",
+  "waitMin": 30,
+  "t0": 1797014719111,
+  "rows": [
+   {
+    "item": "fish",
+    "qty": 357,
+    "quote": {},
+    "quoteNotice": "",
+    "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+    "gotFood": 0,
+    "gave": 0,
+    "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+    "st0": {
+     "stock": 0,
+     "num": 0.00714
+    },
+    "st1": {
+     "stock": 0,
+     "num": 0.00714
+    },
+    "quoteRaw": {
+     "type": "village_trade_quote",
+     "quote": {
+      "ok": true,
+      "giveRes": "fish",
+      "takeRes": "food",
+      "ratio": 0.005842,
+      "spread": 0.1,
+      "avgRatio": 0.005841,
+      "priceGive": 0.0125,
+      "priceTake": 1.750608,
+      "stock": 1467.43,
+      "cap": 366,
+      "maxGive": 73117,
+      "give": 54.096429,
+      "take": 0,
+      "capped": false,
+      "numGive": 0.00714,
+      "numTake": 1,
+      "capU": 366,
+      "giveUnitsPicked": 54.096,
+      "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+      "feeRate": 0.05,
+      "fee": 17,
+      "giveTotal": 374,
+      "feeOweBefore": 0,
+      "feeOwe": 0.85,
+      "giveItems": 357,
+      "giveUnits": 54.096
+     },
+     "vid": 13
+    },
+    "round": 1
+   },
+   {
+    "item": "fish",
+    "qty": 357,
+    "quote": {},
+    "quoteNotice": "",
+    "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+    "gotFood": 0,
+    "gave": 0,
+    "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+    "st0": {
+     "stock": 0,
+     "num": 0.00714
+    },
+    "st1": {
+     "stock": 0,
+     "num": 0.00714
+    },
+    "quoteRaw": {
+     "type": "village_trade_quote",
+     "quote": {
+      "ok": true,
+      "giveRes": "fish",
+      "takeRes": "food",
+      "ratio": 0.005842,
+      "spread": 0.1,
+      "avgRatio": 0.005841,
+      "priceGive": 0.0125,
+      "priceTake": 1.750608,
+      "stock": 1467.43,
+      "cap": 366,
+      "maxGive": 73117,
+      "give": 54.096429,
+      "take": 0,
+      "capped": false,
+      "numGive": 0.00714,
+      "numTake": 1,
+      "capU": 366,
+      "giveUnitsPicked": 54.096,
+      "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+      "feeRate": 0.05,
+      "fee": 17,
+      "giveTotal": 374,
+      "feeOweBefore": 0,
+      "feeOwe": 0.85,
+      "giveItems": 357,
+      "giveUnits": 54.096
+     },
+     "vid": 13
+    },
+    "round": 2
+   },
+   {
+    "item": "fish",
+    "qty": 357,
+    "quote": {},
+    "quoteNotice": "",
+    "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+    "gotFood": 0,
+    "gave": 0,
+    "invKey": "mandarin+catfish+barbel+sweetfish+minnow+crucian",
+    "st0": {
+     "stock": 0,
+     "num": 0.00714
+    },
+    "st1": {
+     "stock": 0,
+     "num": 0.00714
+    },
+    "quoteRaw": {
+     "type": "village_trade_quote",
+     "quote": {
+      "ok": true,
+      "giveRes": "fish",
+      "takeRes": "food",
+      "ratio": 0.005842,
+      "spread": 0.1,
+      "avgRatio": 0.005841,
+      "priceGive": 0.0125,
+      "priceTake": 1.750608,
+      "stock": 1467.43,
+      "cap": 366,
+      "maxGive": 73117,
+      "give": 54.096429,
+      "take": 0,
+      "capped": false,
+      "numGive": 0.00714,
+      "numTake": 1,
+      "capU": 366,
+      "giveUnitsPicked": 54.096,
+      "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+      "feeRate": 0.05,
+      "fee": 17,
+      "giveTotal": 374,
+      "feeOweBefore": 0,
+      "feeOwe": 0.85,
+      "giveItems": 357,
+      "giveUnits": 54.096
+     },
+     "vid": 13
+    },
+    "round": 3
+   }
+  ]
+ },
+ "err": null
+}

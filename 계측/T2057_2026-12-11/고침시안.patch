@@ -1,0 +1,307 @@
+diff --git a/public/client/50-i-panel.js b/public/client/50-i-panel.js
+index e1e1f2b26..17528b423 100644
+--- a/public/client/50-i-panel.js
++++ b/public/client/50-i-panel.js
+@@ -1164,7 +1164,7 @@ function itemKo(k) {
+         // 이 수는 전부 **서버가 낸 것**이다(여기서 비율로 다시 나누면 그게 사본이다).
+         //   ★[T988] 서버가 그 판의 말(`why` · `wantShort`)을 실어 보내면 그 말을 그린다 — 칸이 없으면(서버 `T988_TRADE_WORDS=0`) 종전 글자 그대로.
+         if (trQuote.wantCapped) h += `<div class="tr-warn">${trQuote.why || `마을이 지금 내줄 수 있는 ${tk}은(는) ${trQuote.cap}개까지입니다`}</div>`;
+-        else if (trQuote.giveNeeded > 0 && trQuote.wantShort) {   // ★[T988] 절삭돼 받을 양에 못 닿는다 — 낼 양 축의 그 두 줄(실제로 낼 · 받을 것)
++        else if (trQuote.giveNeeded > 0 && trQuote.wantShort && !trQuote.haveShort) {   // ★[T2057] 가진 것이 모자란 판은 "n개만 받는다" 를 안 그린다(실행은 거절)   // ★[T988] 절삭돼 받을 양에 못 닿는다 — 낼 양 축의 그 두 줄(실제로 낼 · 받을 것)
+           h += `<div class="tr-line">${gk} <b>${trQuote.giveNeeded}</b> ${tk} <b>${trQuote.takeAtNeeded}</b></div>`;
+           h += `<div class="tr-warn">마을이 내줄 수 있는 것은 ${trQuote.cap}개까지라 ${trQuote.giveNeeded}개만 받습니다.</div>`;
+         } else if (trQuote.giveNeeded > 0) {
+@@ -1180,6 +1180,7 @@ function itemKo(k) {
+       if (trQuote.fee > 0) h += `<div class="tr-line">수수료 ${gk} <b>${trQuote.fee}</b> — 마을 곳간에 들어갑니다<span class="bd-dim"> (${Math.round(trQuote.feeRate * 1000) / 10}% · 모두 ${trQuote.giveTotal}개를 냅니다)</span></div>`;
+       if (trQuote.feeRate > 0 && trQuote.feeOwe > 0) h += `<div class="tr-line bd-dim">쌓인 수수료 ${trQuote.feeOwe} — 1이 되면 받습니다</div>`;   // ★[T1151] 끝수 장부(이 거래 뒤 · 서버 값 그대로)
+       if (trQuote.feeShort) h += `<div class="tr-warn">${trQuote.feeShort}</div>`;
++      if (trQuote.haveShort) h += `<div class="tr-warn">${trQuote.haveShort}</div>`;   // ★[T2057] 받을 양 축 — 가진 것이 모자라면(실행과 같은 말)
+       // ★상한 경고는 **낼 양 축의 말**이다 — 받을 양 축에선 위 `wantCapped` 가 그 자리를 맡는다.
+       if (!wantAxis && trQuote.why) h += `<div class="tr-warn">${trQuote.why}</div>`;   // ★[T988] 실행이 거절할 판 — 실행과 같은 말(칸이 없으면 아래 종전 줄)
+       else if (!wantAxis && trQuote.capped) h += `<div class="tr-warn">마을이 내줄 수 있는 것은 ${trQuote.cap}개까지라 ${trQuote.giveUsed != null ? trQuote.giveUsed : trQuote.maxGive}개만 받습니다.</div>`;   // ★[T807] 켬 = 실행이 실제로 받을 낱개(`giveUsed`) · 끔 = 칸 없음 = 종전
+@@ -1199,7 +1200,8 @@ function itemKo(k) {
+     } else h += '<div class="tr-line">…</div>';
+     // ★[T69 · 캐논 §3 순서] 낼 것 → 받을 것 → **받을 개수** → 내야 할 양. 그래서 받을 개수가 앞이다.
+     //   종전 "낼 개수"도 남긴다 — kg 물건(로트)은 낼 양으로 묻는 게 맞다.
+-    const _canGo = trGive && trTake && trQuote && trQuote.ok && !trQuote.feeShort   // ★[T1137] 수수료까지 못 내면 단추를 안 연다(실행도 같은 말로 막는다)
++    const _canGo = trGive && trTake && trQuote && trQuote.ok && !trQuote.feeShort && !trQuote.haveShort   // ★[T2057] 가진 것이 모자란 받을 양 주문도 안 연다
++        // ★[T1137] 수수료까지 못 내면 단추를 안 연다(실행도 같은 말로 막는다)
+       && (trAxis === 'want' ? (trQuote.giveNeeded > 0) : (trQuote.take > 0));
+     h += `<div class="tr-qty"><span class="bd-dim">받을 개수</span>`
+       + `<input id="trWant" type="number" min="0" value="${trWant}"></div>`;
+diff --git a/scripts/ci-class.json b/scripts/ci-class.json
+index 972c5b8e1..ac55bbd06 100644
+--- a/scripts/ci-class.json
++++ b/scripts/ci-class.json
+@@ -20558,6 +20558,38 @@
+    "core": true,
+    "why": "core"
+   },
++  "test-t2057-game-meat-value.js": {
++   "cls0": "나",
++   "runs": [
++    {
++     "rc": 0,
++     "secs": 0.4,
++     "green": true,
++     "fails": []
++    },
++    {
++     "rc": 0,
++     "secs": 0.4,
++     "green": true,
++     "fails": []
++    },
++    {
++     "rc": 0,
++     "secs": 0.4,
++     "green": true,
++     "fails": []
++    }
++   ],
++   "dyn": "나",
++   "child": [
++    "spawnSync node"
++   ],
++   "cls": "나",
++   "maxSec": 0.4,
++   "same5": null,
++   "core": false,
++   "why": "3판만 잼"
++  },
+   "test-t721-apply.js": {
+    "cls0": "나",
+    "why0": "child_process",
+diff --git a/scripts/test-granary-age.js b/scripts/test-granary-age.js
+index 08871244b..8f9e5832b 100644
+--- a/scripts/test-granary-age.js
++++ b/scripts/test-granary-age.js
+@@ -22,6 +22,7 @@
+ //
+ // 실행: node scripts/test-granary-age.js
+ 'use strict';
++if (process.env.T2057_GAME_MEAT_VALUE == null) process.env.T2057_GAME_MEAT_VALUE = '0';   // ★[T2057] 종전 값 세계 전제 — 이 하네스는 곰고기 · 사냥 고기 칸을 거래소 짝(낼 것 · 받을 것)으로 쓴다(재는 것은 곳간 로트 차례 · 값이 아니다). 켬(사냥 고기 = 고기 값)이면 그 짝이 "한 개도 못 바꾼다" 로 서 거래 자체가 안 일어난다
+ if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
+ const path = require('path');
+ const fs = require('fs');
+diff --git a/scripts/test-granary-item.js b/scripts/test-granary-item.js
+index ab587d421..4cf5bddfc 100644
+--- a/scripts/test-granary-item.js
++++ b/scripts/test-granary-item.js
+@@ -18,6 +18,7 @@
+ //
+ // 실행: node scripts/test-granary-item.js
+ 'use strict';
++if (process.env.T2057_GAME_MEAT_VALUE == null) process.env.T2057_GAME_MEAT_VALUE = '0';   // ★[T2057] 종전 값 세계 전제 — 이 하네스는 곰고기 · 사냥 고기 칸을 거래소 짝(낼 것 · 받을 것)으로 쓴다(재는 것은 곳간 로트 차례 · 값이 아니다). 켬(사냥 고기 = 고기 값)이면 그 짝이 "한 개도 못 바꾼다" 로 서 거래 자체가 안 일어난다
+ // ★[T1208-K3 2026-11-07] 픽스처 — ⑥ 랩 세계(5마을 · 200일 · 씨 7)는 출생 = 몸(T1198 · land1049 켬 기본)이면 122일째 습지에서 econ 말리기(`preserveRecord`)가 들어와
+ //   대구 레코드에서 `dried_cod` 레코드가 난다(78 레코드-날) — ⑥ 의 "품목이 바뀐 레코드 0" 자가 그것을 센다. 이 하네스가 재는 것은 대구 레코드의 먹기 · 싣기 길이라
+ //   판 세계를 T1198 앞(`=0` — 출생 몸 끔 · 종전 몸 동기)으로 묶는다. 부르는 쪽이 값을 주면 그 값이 먼저(켬 세계에서 말린 것을 어떻게 셀지는 보고 T1208-K3 회부).
+diff --git a/scripts/test-granary-rot.js b/scripts/test-granary-rot.js
+index 44f16f32e..6a344d671 100644
+--- a/scripts/test-granary-rot.js
++++ b/scripts/test-granary-rot.js
+@@ -18,6 +18,7 @@
+ //
+ // 실행: node scripts/test-granary-rot.js
+ 'use strict';
++if (process.env.T2057_GAME_MEAT_VALUE == null) process.env.T2057_GAME_MEAT_VALUE = '0';   // ★[T2057] 종전 값 세계 전제 — 이 하네스는 곰고기 · 사냥 고기 칸을 거래소 짝(낼 것 · 받을 것)으로 쓴다(재는 것은 곳간 로트 차례 · 값이 아니다). 켬(사냥 고기 = 고기 값)이면 그 짝이 "한 개도 못 바꾼다" 로 서 거래 자체가 안 일어난다
+ if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
+ const path = require('path');
+ const fs = require('fs');
+diff --git a/scripts/test-t2057-game-meat-value.js b/scripts/test-t2057-game-meat-value.js
+new file mode 100644
+index 000000000..dfcce3fe4
+--- /dev/null
++++ b/scripts/test-t2057-game-meat-value.js
+@@ -0,0 +1,86 @@
++#!/usr/bin/env node
++// @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
++// @bait 1
++// === scripts/test-t2057-game-meat-value.js — 사냥 고기 값 = 그 마을 고기 값 × 열량 비(T2057 · 손잡이 `T2057_GAME_MEAT_VALUE` 켬 기본 · `=0` = 종전) · 정본 모듈 · 자식 판 · 미끼 하나 =====
++//
++// ★왜 [T2054 회부 1 · T2057 봇] econ `meat_game` 칸은 아무 NPC 도 안 만들어 곳간이 늘 0 → 값이 빈 곳간 꼭대기(먹을 것의 수백 배)에 섰다.
++//   날 100 뜬 세계 봇: 사슴·들짐승고기 4 → 곡식 371 · 6 → 1,094 · 2 → 324(마을 곡식 몫 상한까지). PM 결정 = 고기와 같은 먹을 것.
++//   ① [상황] 켬 — 플레이어가 닿는 값(`events.t2057PricesOf` · `t2057View`)에서 `meat_game` = 그 마을 `meat` 값 · 다른 칸 무접촉 · 끔 = 정본 값 그대로
++//   ② ★열량 비 — 같은 마을 · 같은 값에서 사슴·들짐승고기 한 개로 받는 곡식 ÷ 날고기 한 개로 받는 곡식 = 1,200 ÷ 1,500 kcal/kg(새 수 0 · 단위가 열량이라 저절로)
++//   ③ 거래소 견적 · 실행이 같은 값(견적 받을 양 = 실행 받은 양) · 시세표(`trade.board`) 행 값도 고기 값 · 게시판 약속 두 자리가 같은 눈(`t2057View(priceView(…))` 글자)
++//   ④ 받을 양 축 — 가진 것이 모자라면 견적이 실행과 같은 말(`haveShort` "… 있어야 하는데 그만큼 없습니다") · 끔 = 칸 없음
++//   ⑤ 되돌림 `=0` — 값 · 견적 다 종전(빈 곳간 꼭대기 값)
++// 미끼(MUT · 빨강이어야 한다 · 바꾼 자리): self(`t2057View` 가 고기 칸 대신 제 칸을 읽음 → ① ②)
++// 실행: node scripts/test-t2057-game-meat-value.js   (존 0 · DB 0 · 몇 초)
++'use strict';
++const path = require('path'), fs = require('fs'), Module = require('module'), { spawnSync } = require('child_process');
++const ROOT = path.join(__dirname, '..');
++const MODE = process.env.T2057_TB_MODE || '';
++const MUT_SWAP = { self: ['events.js', 'q[k] = p[T2057_AS[k]];', 'q[k] = p[k];'] };
++if (MODE) child(); else parent();
++
++function child() {
++  const MUT = process.env.T2057_MUTANT || '';
++  if (MUT) {   // 메모리 안 글자 바꿈(정본 파일 무접촉)
++    const [f, needle, rep] = MUT_SWAP[MUT];
++    const orig = Module.prototype._compile;
++    Module.prototype._compile = function (src, fn) { if (fn.endsWith(path.sep + f)) { if (src.indexOf(needle) < 0) throw new Error('미끼 바꾼 자리 못 찾음 ' + MUT); src = src.split(needle).join(rep); } return orig.call(this, src, fn); };
++  }
++  const V = require(path.join(ROOT, 'server/villages.js')), Ev = require(path.join(ROOT, 'server/events.js')), T = require(path.join(ROOT, 'server/trade.js')), K = require(path.join(ROOT, 'server/kcal.js'));
++  // 값표 — 날 100 뜬 세계 어촌2 꼴(먹을 것 0.99 · 고기 0.02 → 너무 싸 곡식 0 이 되니 고기 2 로 둔다 · 사냥 고기 634 = 빈 곳간 꼭대기)
++  const P = { food: 1, meat: 2, meat_game: 634, wood: 0.5, smoked_meat: 3 };
++  const econV2 = { computeShadowPrices: () => Object.assign({}, P), shadowPricesOf: (v, keys) => { const o = {}; for (const k of keys) if (P[k] !== undefined) o[k] = P[k]; return o; } };
++  const D = Ev.buildDeliverable(V.playerVillageDepositMap()), L = { deliverable: D };
++  const uo = (item, n) => { const b = K.econUnitsOf(item, n); return b > 0 ? b : n; };
++  const vil = () => ({ name: '시험마을', econ: { storage: { food: 100000, meat: 50, wood: 1000 } } });
++  const out = { on: Ev.T2057_GAME_MEAT_VALUE };
++  out.view = Ev.t2057PricesOf(econV2, {}, ['meat_game', 'food']);
++  out.view2 = Ev.t2057PricesOf(econV2, {}, ['meat_game', 'meat', 'wood']);
++  out.full = Ev.t2057View(econV2.computeShadowPrices());
++  const ex = (item, n) => { const v = vil(), inv = { [item]: n }; const r = T.exchange({ ledger: L, econV2, vil: v, vid: 0, inventory: inv, giveRes: D.toEcon.has(item) ? item : V.playerVillageDepositMap()[item], takeRes: 'food', giveQty: n, unitsOf: uo, deposit: V.playerVillageDeposit }); return { ok: !!r.ok, take: r.take, err: r.err || '' }; };
++  const qt = (item, n) => { const v = vil(); const res = V.playerVillageDepositMap()[item]; const q = T.quote(L, econV2, v, 0, res, 'food', uo(item, n), { inventory: { [item]: n }, unitsOf: uo, giveCount: n }); return { take: q.take, err: q.err || '' }; };
++  out.ex = { game1: ex('meat_game', 1), raw1: ex('meat_raw', 1), game27: ex('meat_game', 27), raw27: ex('meat_raw', 27), game270: ex('meat_game', 270), raw270: ex('meat_raw', 270) };
++  out.qt = { game27: qt('meat_game', 27) };
++  { const b = T.board(L, econV2, vil(), 0, { meat_game: 3 }, 'food'); const row = (b.rows || []).find((r) => r.res === 'meat_game'); out.boardNum = row ? row.num : null; }
++  { const v = vil(); const q = T.quote(L, econV2, v, 0, 'meat_game', 'food', uo('meat_game', 1), { want: 400, inventory: { meat_game: 2 }, unitsOf: uo }); out.haveShort = q.haveShort || null; out.giveNeeded = q.giveNeeded; }
++  out.reqSrc = (fs.readFileSync(path.join(ROOT, 'server/events.js'), 'utf8').match(/prices = t2057View\(priceView\(v, day\)\)/g) || []).length;
++  out.kcal = { game: K.kcalOf('meat_game'), raw: K.kcalOf('meat_raw'), ug: K.econUnitsOf('meat_game', 1), ur: K.econUnitsOf('meat_raw', 1) };
++  process.stdout.write('@@' + JSON.stringify(out) + '\n');
++}
++
++function parent() {
++  let pass = 0, fail = 0;
++  const ok = (c, msg, ex) => { if (c) { pass++; console.log(`  ✓ ${msg}${ex != null ? '  ' + ex : ''}`); } else { fail++; console.log(`  ✗ ${msg}${ex != null ? '  ' + ex : ''}`); } };
++  const run = (env) => {
++    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: Object.assign({}, process.env, { T2057_TB_MODE: '1' }, env), encoding: 'utf8', maxBuffer: 1 << 26 });
++    const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
++    if (!line) { console.log(String(r.stderr || '').slice(-1500)); return null; }
++    return JSON.parse(line.slice(2));
++  };
++  const verdicts = (A) => ({ view: !!A && A.view.meat_game === 2 && A.view.food === 1 && A.view2.wood === 0.5 && A.full.meat_game === 2 && A.full.smoked_meat === 3,
++    ratio: !!A && A.ex.game270.ok && A.ex.raw270.ok && Math.abs(A.ex.game270.take / A.ex.raw270.take - A.kcal.game / A.kcal.raw) < 0.01 });
++  console.log('[① · ② · ③ 켬(미설정)]');
++  const A = run({ T2057_GAME_MEAT_VALUE: '' });
++  ok(A && A.on, '손잡이 미설정 = 켬', A && A.on);
++  ok(A && A.view.meat_game === 2 && A.view.food === 1 && !('meat' in A.view), '★① 사냥 고기 칸 = 그 마을 고기 값(634 → 2) · 물은 칸만 돌려준다(고기 칸은 안 샘)', A && JSON.stringify(A.view));
++  ok(A && A.view2.wood === 0.5 && A.full.smoked_meat === 3 && A.full.food === 1 && A.full.meat_game === 2, '다른 칸 무접촉 · 전 표도 같은 눈', A && JSON.stringify(A.full));
++  ok(A && Math.abs(A.ex.game270.take / A.ex.raw270.take - A.kcal.game / A.kcal.raw) < 0.01, `★② 열량 비 — 사슴·들짐승고기 270 ÷ 날고기 270 으로 받는 곡식 = ${A && A.kcal.game} ÷ ${A && A.kcal.raw} kcal(받는 곡식은 낱개라 내림 · 27 개 판 ${A && A.ex.game27.take} ÷ ${A && A.ex.raw27.take})`, A && `${A.ex.game270.take} ÷ ${A.ex.raw270.take}`);
++  ok(A && A.qt.game27.take === A.ex.game27.take, '③ 견적 받을 양 = 실행 받은 양(같은 값 눈)', A && `${A.qt.game27.take} · ${A.ex.game27.take}`);
++  ok(A && A.boardNum != null && Math.abs(A.boardNum - 2) < 1e-6, '③ 시세표 행 값 = 고기 값(기준 곡식)', A && A.boardNum);
++  ok(A && A.reqSrc === 2, '③ 게시판 약속 두 자리가 같은 눈(`t2057View(priceView(v, day))`)', A && A.reqSrc);
++  ok(A && /있어야 하는데 그만큼 없습니다\.$/.test(A.haveShort || '') && A.giveNeeded > 2, '④ 받을 양 축 · 가진 것 모자람 — 견적이 실행과 같은 말', A && A.haveShort);
++
++  console.log('\n[⑤ 되돌림 `T2057_GAME_MEAT_VALUE=0` — 종전]');
++  const O = run({ T2057_GAME_MEAT_VALUE: '0' });
++  ok(O && !O.on && O.view.meat_game === 634 && O.full.meat_game === 634, '값 = 정본 그대로(빈 곳간 꼭대기)', O && O.view.meat_game);
++  ok(O && O.ex.game27.take > A.ex.game27.take * 50, '종전 — 사냥 고기 27 이 곡식을 수십 배 넘게 받는다', O && `${O.ex.game27.take} ↔ 켬 ${A && A.ex.game27.take}`);
++  ok(O && O.haveShort == null, '받을 양 축 말 칸 없음(종전 글자)', O && O.haveShort);
++
++  console.log('\n[미끼 — 빨강이어야 한다 · 바꾼 자리 하나]');
++  const vA = verdicts(A);
++  ok(vA.view && vA.ratio, '본 판 판정 둘 다 참', JSON.stringify(vA));
++  const M = run({ T2057_GAME_MEAT_VALUE: '', T2057_MUTANT: 'self' }), vM = M ? verdicts(M) : null;
++  ok(vM && !vM.view && !vM.ratio, '미끼 self(사냥 고기 칸이 제 값을 읽음) → ① ② 빨강 · 바꾼 자리 `events.t2057View`', JSON.stringify(vM));
++  console.log(`\n=== T2057 사냥 고기 값: ${pass} 통과 / ${fail} 실패 ===`);
++  process.exit(fail ? 1 : 0);
++}
+diff --git a/server/events.js b/server/events.js
+index eb9dd360e..96eeb216e 100644
+--- a/server/events.js
++++ b/server/events.js
+@@ -400,6 +400,26 @@ const T1341_OWN_HOUSE = !!(typeof process !== 'undefined' && process.env && proc
+ function pricesFreshOf(econV2, v, keys) {
+   return (T1161_TWO_PRICES && typeof econV2.shadowPricesOf === 'function') ? econV2.shadowPricesOf(v, keys) : econV2.computeShadowPrices(v);
+ }
++// ★★[T2057 2026-12-11 · PM 결정 · 손잡이 `T2057_GAME_MEAT_VALUE` 켬 기본 · `=0` = 종전(이 두 함수가 받은 값을 그대로 돌려준다)] **사냥 고기는 마을에게 고기와 같은 먹을 것.**
++//   econ `meat_game` 칸은 아무 NPC 도 안 만들어 곳간이 늘 0 → 정본 값이 빈 곳간 꼭대기(먹을 것의 수백 배)에 섰고, 플레이어가 고기 몇 kg 으로 곡식 수백 ~ 천을 받았다(보고/T2057).
++//   플레이어가 닿는 값(거래소 견적 · 실행 · 시세표 · 게시판 약속)에서만 그 칸을 그 마을 고기(`meat`) 값으로 읽는다 — 두 칸 다 단위가 열량(한 사람 하루치 · `kcal.econUnitsOf`)이라
++//   낱개 값 = 고기 값 × 열량 비(사냥 고기 1,200 ÷ 날고기 1,500 kcal/kg) · 새 수 0. 곰고기 · 훈제 둘은 이미 `meat_game` · `smoked_meat` 칸으로 접힌다(T694 · T2043).
++//   ⚠econ 은 한 줄도 안 바뀐다(NPC 교역은 하루 캐시 · 이 두 함수는 값을 새로 매기지 않고 칸 하나를 다른 칸 값으로 읽을 뿐).
++const T2057_GAME_MEAT_VALUE = !(typeof process !== 'undefined' && process.env && process.env.T2057_GAME_MEAT_VALUE === '0');
++const T2057_AS = { meat_game: 'meat' };
++function t2057View(p) {
++  if (!T2057_GAME_MEAT_VALUE || !p) return p;
++  let q = p;
++  for (const k in T2057_AS) if (p[k] !== undefined && p[T2057_AS[k]] !== undefined) { if (q === p) q = Object.assign({}, p); q[k] = p[T2057_AS[k]]; }
++  return q;
++}
++function t2057PricesOf(econV2, v, keys) {
++  if (!T2057_GAME_MEAT_VALUE || !keys.some((k) => T2057_AS[k])) return pricesFreshOf(econV2, v, keys);
++  const add = keys.filter((k) => T2057_AS[k] && keys.indexOf(T2057_AS[k]) < 0).map((k) => T2057_AS[k]);
++  const q = t2057View(pricesFreshOf(econV2, v, keys.concat(add)));
++  for (const k of add) delete q[k];   // 물은 칸만 돌려준다(빌린 고기 칸은 안 샌다 · 전 표 길과 같은 꼴)
++  return q;
++}
+ // ── ★★[T133 2026-09-06] **장부가 값을 묻는 시점** — 세션1 T130 이 잡은 계측 시점 결함 ────────
+ //   증상: 곡물 가격 사건(시드 1020 800일 · 급등 1,815 · 급락 2,110)의 **21.1%**(급등의 38.5%)가
+ //   "문 앞에 온 짐을 못 본 빈 곳간"의 값이었다. 표본 `d61 어촌5 wheat ×4.14` — 그날 재고는
+@@ -997,7 +1017,7 @@ function createLedger(opts) {
+         if (!d.short || s.reqs.has(item)) continue;
+         if (!DEL.fromEcon.has(item)) continue;                 // 낼 수 없는 의뢰는 의뢰가 아니라 벽이다
+         if (d.reqClosedDay != null && (day - d.reqClosedDay) < cfg.REQ_COOLDOWN) continue;
+-        if (!prices) prices = priceView(v, day);
++        if (!prices) prices = t2057View(priceView(v, day));   // ★[T2057] 약속의 값도 같은 눈(켬 · 사냥 고기 칸 = 고기 값)
+         const req = makeRequest(s, v, item, prices, day);
+         if (!req) continue;
+         s.reqs.set(item, req);
+@@ -1019,7 +1039,7 @@ function createLedger(opts) {
+           best = item; be = e;
+         }
+         if (best) {
+-          if (!prices) prices = priceView(v, day);
++          if (!prices) prices = t2057View(priceView(v, day));   // ★[T2057]
+           const req = makeRequest(s, v, best, prices, day);
+           if (req) {
+             req.fit = 'daily';   // 부족 래치가 아니라 날마다 쓰는 것(장부 · 하네스가 가른다)
+@@ -1673,5 +1693,5 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, briefLine
+   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
+   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
+   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
+-  buildDeliverable, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
++  buildDeliverable, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty, t2057View, t2057PricesOf, T2057_GAME_MEAT_VALUE,
+   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)
+diff --git a/server/trade.js b/server/trade.js
+index c5dc342df..359b4dedc 100644
+--- a/server/trade.js
++++ b/server/trade.js
+@@ -110,6 +110,7 @@ function tradableOut(ledger, vid) {
+ //   그 품목 재고를 잠깐 크게 늘려 보고 **값이 그래도 안 움직이면** 바닥이다.
+ //   (`planSliced` 와 같은 문법 — 재고를 건드렸다가 `finally` 로 되돌린다. 계산이지 거래가 아니다.)
+ function gluttedAt(econV2, v, res, stock) {
++  if (Events.T2057_GAME_MEAT_VALUE && res === 'meat_game') res = 'meat';   // ★[T2057] 그 칸 값은 고기 칸이 정한다 — 바닥도 고기 칸에서 잰다
+   const st = v.storage || {};
+   const before = +st[res] || 0;
+   const p0 = +Events.pricesFreshOf(econV2, v, [res])[res] || 0;   // ★[T1161] 그 칸만(같은 값)
+@@ -127,7 +128,7 @@ function gluttedAt(econV2, v, res, stock) {
+ //   ★표시 세 칸이면 충분하다: 시세(기준 품목 환산) · 마을이 **사줄 여력** · 마을이 **팔 재고**.
+ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {
+   const v = vil.econ;
+-  const prices = Events.pricesFresh(econV2, v);   // ★지금 재고의 함수 — 하루 캐시가 아니다(머리 주석)
++  const prices = Events.t2057View(Events.pricesFresh(econV2, v));   // ★지금 재고의 함수 — 하루 캐시가 아니다(머리 주석) · ★[T2057] 사냥 고기 칸 = 고기 값(켬)
+   const D = ledger.deliverable;
+   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
+   // ★★[T69 · 캐논 §3① · 재민 확정 2026-09-03] 기준 품목은 **요청마다 온다.**
+@@ -193,7 +194,7 @@ function planSliced(econV2, v, giveRes, takeRes, giveQty, cap) {
+   _t732Pause(true);   // ★[T732] 조각 계획은 계산이다 — 장부 멈춤(끄면 무동작)
+   try {
+     for (let i = 0; i < n; i++) {
+-      const p = Events.pricesFreshOf(econV2, v, [giveRes, takeRes]);   // ★[T1161 · K13] 두 칸만 — 전 표의 그 두 칸과 같은 값(정본 `shadowPricesOf`)
++      const p = Events.t2057PricesOf(econV2, v, [giveRes, takeRes]);   // ★[T1161 · K13] 두 칸만 — 전 표의 그 두 칸과 같은 값(정본 `shadowPricesOf`)
+       const pA = +p[giveRes] || 0, pB = +p[takeRes] || 0;
+       if (!(pA > 0) || !(pB > 0)) break;
+       const r = (pA * (1 - s)) / (pB * (1 + s));
+@@ -391,7 +392,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
+       : '마을이 내주지 않는 물건입니다.' };
+   }
+   // ★`planSliced` 의 첫 조각과 **같은 표**를 봐야 표시된 한계비율이 실제 첫 조각과 일치한다.
+-  const prices = Events.pricesFreshOf(econV2, v, [giveRes, takeRes, CFG.NUMERAIRE]);   // ★[T1161] 읽는 세 칸(낼 것 · 받을 것 · 기준 품목 — 아래 `numGive` · `numTake`)만 · 전 표의 그 칸과 같은 값
++  const prices = Events.t2057PricesOf(econV2, v, [giveRes, takeRes, CFG.NUMERAIRE]);   // ★[T1161] 읽는 세 칸(낼 것 · 받을 것 · 기준 품목 — 아래 `numGive` · `numTake`)만 · 전 표의 그 칸과 같은 값
+   const pA = +prices[giveRes] || 0, pB = +prices[takeRes] || 0;
+   if (!(pA > 0) || !(pB > 0)) return { err: '이 마을에는 그 물건의 시세가 없습니다.' };
+   const s = CFG.SPREAD;
+@@ -511,6 +512,9 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
+     out.feeRate = _fr; out.fee = fee; out.giveTotal = n + fee; out.feeOweBefore = F.before; out.feeOwe = F.owe;   // ★[T1151] 끝수 장부(쌓인 것 · 이 거래 뒤)
+     if (fee > 0 && _G && _G.have < n + fee) out.feeShort = `수수료 ${Events.koRes(giveRes)} ${fee}개까지 내려면 ${n + fee}개가 있어야 하는데 ${_G.have}개뿐입니다.`;
+   }
++  //   ★[T2057] 받을 양 축 — 내야 할 낱개가 가진 것보다 많으면 견적도 실행과 같은 말을 싣는다(실행 "… 있어야 하는데 그만큼 없습니다" · 화면 단추는 이 칸이 서면 안 열린다).
++  //     사냥 고기 값이 고기 값으로 내려와(위 `t2057PricesOf`) 처음 드러난 판 — 종전엔 내야 할 낱개가 늘 1 언저리였다(되돌림 `T2057_GAME_MEAT_VALUE=0` = 칸 없음).
++  if (Events.T2057_GAME_MEAT_VALUE && want > 0 && _G && out.giveNeeded > _G.have) out.haveShort = `${Events.koRes(takeRes)} ${want}개를 받으려면 ${Events.koRes(giveRes)} ${out.giveNeeded}개가 있어야 하는데 그만큼 없습니다.`;
+   return out;
+ }
+ // ★★[T1137 2026-11-04 · ★재민 11-03] **거래소 수수료 = 물건** — 그 낱개는 값을 매기지 않고 그 마을 곳간에 그대로 들어간다
