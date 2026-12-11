@@ -23372,6 +23372,27 @@
    "core": false,
    "why": "서버 181.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
+  },
+  "test-t2097-resume-at-stop.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 420.0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 420.0,
+   "same5": null,
+   "core": false,
+   "why": "서버 420.0초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   }
  },
  "at": "2026-12-11"
