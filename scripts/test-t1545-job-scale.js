@@ -125,7 +125,7 @@ b = child('shape', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify(['  _cands.
 // ★[T1624 · 전제가 바뀜] 잃는 쪽 글자가 `_t1580Cost(n, v, w, _h80, counts)` → `_t1580Cost(n, v, w, _h80, counts, _g24)` 로 바뀌었다(문이 피커와 같은 실현 값 표 `_g24` 를 읽는다) — 위 ⑤ 미끼의 바꿀 글자를 새 글자에 맞췄다(같은 뜻 · 잃는 쪽 0).
 //   그래서 같은 문을 무는 더 센 사본으로 갈았다 — 잃는 쪽 값을 0 으로(`cost = 0` → 얻는 쪽이 늘 이겨 문이 늘 옮기고 · 옮길 사람도 맨 앞 사람) · 떨림 몫이 ④ 의 5 % 를 넘어야 문다(④ 가 이 사본을 정말 잡는지까지 잰다).
 // ★[T1637 · 31날 세기로 바뀜] ④ 가 31날 안만 떨림으로 세는데 전환 쿨다운이 30날(`JOB_SWITCH_COOLDOWN`)이라, 잃는 쪽 0 만으로는 31날 안에 되돌아오는 사람이 없다(0/99) — 사본이 쿨다운도 0 으로(둘 다 정확히 1곳씩 · 바꾼 자리 2) 해야 ④ 가 문다.
-b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify([['const JOB_SWITCH_COOLDOWN = 30;', 'const JOB_SWITCH_COOLDOWN = 0;'], ['    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : opportunityCost(n, v, w);', '    const cost = 0;']]) });
+b = child('run', { T1545_JOB_SCALE: '1', T1545_MUT: JSON.stringify([['const JOB_SWITCH_COOLDOWN = 30;', 'const JOB_SWITCH_COOLDOWN = 0;'], ['    const cost = T1545_JOB_SCALE ? _t1580Cost(n, v, w, _h80, counts, _g24) : (T1936_HUNT_SEEN ? _t1936Opp(n, v, w) : opportunityCost(n, v, w));', '    const cost = 0;']]) });   // ★[T2081 덧] T1949(fb9f1bb82)가 끔 갈래에 `T1936_HUNT_SEEN` 을 끼워 옛 바늘이 0 번 맞았다 — 바늘만 지금 글자로(t1580 과 같은 까닭 · 뜻 같음)
 ok(b.mut === 2 && b.flip > C.flip && b.sw > C.sw && b.flip / b.sw > 0.05, `⑤ 미끼 날마다 뒤집히는 사본(전환 쿨다운 0 · 잃는 쪽 값 0 — 전환 문이 늘 옮긴다 · 떨림 몫 > 5 %) — 문다(바꾼 자리 ${b.mut} = 2곳 · 각 1)`, `떨림 ${b.flip} · 전환 ${b.sw} · 바른 판 ${C.flip} · ${C.sw}`);
 b = child('run', { T1545_MUT: JSON.stringify(["const T1545_JOB_SCALE = (_T1545_ENV === '1' || _T1545_ENV === '2');", 'const T1545_JOB_SCALE = true;']) });
 ok(b.mut === 1 && b.print !== M.print, `⑤ 미끼 끔에서도 도는 사본 — 문다(바꾼 자리 ${b.mut} · main 지문과 다르다)`);

@@ -835,7 +835,7 @@ function consumeFood(v, need) {
     v.storage.cooked_food -= eff; remaining -= eff * 1.12; eaten.cooked_food = (eaten.cooked_food || 0) + eff;
   }
   // 2) fish/meat
-  for (const r of ['fish', 'meat']) {
+  for (const r of (T2081_GAME_EAT ? ['fish', 'meat', 'meat_game'] : ['fish', 'meat'])) {   // ★[T2081] 켬 = 판 사냥 고기도 고기 바로 뒤(끔 = 종전 둘)
     if (remaining > 0 && v.storage[r] > 0) {
       const eff = Math.min(remaining, v.storage[r]);
       v.storage[r] -= eff; remaining -= eff; eaten[r] = (eaten[r] || 0) + eff;
@@ -923,6 +923,7 @@ function consumeFood(v, need) {
 function totalFoodEquivalent(v) {
   if (T1243_FARM_ON) return storageFoodEquivalent(v);
   let total = v.storage.food + v.storage.fish + v.storage.meat + v.storage.cooked_food * 1.12;
+  if (T2081_GAME_EAT) total += v.storage.meat_game || 0;   // ★[T2081] 켬 = 판 사냥 고기도 식량(끔 = 무동작)
   for (const r of Object.keys(FORAGE_FOOD_FACTOR)) {
     total += (v.storage[r] || 0) * FORAGE_FOOD_FACTOR[r];
   }
@@ -943,6 +944,7 @@ function storageFoodPer(v, r) {
   const K = _kcalM();
   if (!K || r.startsWith('seed_')) return 0;
   if (K.isFoodRes(r)) return r === 'cooked_food' ? K.COOKED_FACTOR : 1;
+  if (T2081_GAME_EAT && r === 'meat_game') return 1;   // ★[T2081] 켬 = 칸 단위 그대로 하루치(끔 = 아래 열량 폴백 0.49)
   if (PRESERVED_FOODS.includes(r)) return preservedFactor(r);
   if (Object.prototype.hasOwnProperty.call(FORAGE_FOOD_FACTOR, r)) return FORAGE_FOOD_FACTOR[r];
   if (RAW_GRAINS.includes(r)) return _rawGrainF(r); // 상태·도정 정본, 한 번만
@@ -1335,6 +1337,12 @@ const T86_GROUP = Object.assign({}, FOOD_GROUP, {
   salmon: 'fish', shrimp: 'fish', crab: 'fish', oyster: 'fish', seaweed: 'fish',
   grape: 'fruit', chestnut: 'forage', walnut: 'forage', acorn: 'forage',
 });
+// ★★[T2081 2026-12-12 · S8 · PM 결정] **판 사냥 고기도 먹는다** — 손잡이 하나 `T2081_GAME_EAT`('1' 만 켬 · 끔 = 아래 줄이 아무것도 안 함 = 종전 바이트).
+//   플레이어가 곳간 · 거래소에 낸 사냥 고기는 econ `meat_game` 칸에 열량 단위(1 = 하루치 2,450 kcal — `kcal.econUnitsOf`)로 드는데,
+//   그 칸을 만드는 NPC 도 먹는 NPC 도 없어(이 파일에 `meat_game` 0 줄) 곳간에서 썩기만 했다(T2075 판뒤 표).
+//   켜면 `meat` 와 같은 자리에 선다(새 수 0): 식단 예산 `meat` 군 · 열량 환산 1 · 사다리 `meat` 바로 뒤 · K 합계 · `storageFoodPer` 1.
+const T2081_GAME_EAT = (typeof process !== 'undefined' && process.env && process.env.T2081_GAME_EAT === '1');
+if (T2081_GAME_EAT) T86_GROUP.meat_game = 'meat';
 // ★군별 몫 w_g — **새 수를 짓지 않는다.** `server/specialty.js` 의 `contributes.subsistence` 를
 //   군별로 평균 내어 정규화한 값이다(§0-ⓑ 표). 후보 셋을 시드 1020 으로 걸러 이것이 채택됐다.
 //     grain  밀1·쌀1·보리0.9·기장0.9 → 0.950      meat   훈제육0.8            → 0.800
@@ -1368,6 +1376,7 @@ function _t86Factor(r) {
   if (T635_SEA_SPECIES && _t635Sea[r] != null) return _t635Sea[r];   // ★[T635 ②] 나눠 낸 종 = 그 kg 만큼의 fish
   if (r === 'cooked_food') return 1.12;
   if (r === 'food' || r === 'fish' || r === 'meat') return 1;
+  if (T2081_GAME_EAT && r === 'meat_game') return 1;   // ★[T2081] 켬 = 칸 단위가 이미 하루치(끔 = 아래 줄 → 0 = 후보 밖)
   if (RAW_GRAINS.indexOf(r) >= 0) return _rawGrainF(r);   // ★[T1243 추신 1] 켬 = 열량 정본 × 상태 몫 · 끔 = 0.72
   return FORAGE_FOOD_FACTOR[r] || 0;
 }
@@ -10189,7 +10198,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+module.exports = { T2081_GAME_EAT, T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
