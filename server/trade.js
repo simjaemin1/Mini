@@ -513,6 +513,9 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
     out.feeRate = _fr; out.fee = fee; out.giveTotal = n + fee; out.feeOweBefore = F.before; out.feeOwe = F.owe;   // ★[T1151] 끝수 장부(쌓인 것 · 이 거래 뒤)
     if (fee > 0 && _G && _G.have < n + fee) out.feeShort = `수수료 ${Events.koRes(giveRes)} ${fee}개까지 내려면 ${n + fee}개가 있어야 하는데 ${_G.have}개뿐입니다.`;
   }
+  //   ★[T2060 · T2057 시안에서 뗌] 받을 양 축 — 내야 할 낱개가 가진 것보다 많으면 견적도 실행과 같은 말을 싣는다(실행 "… 있어야 하는데 그만큼 없습니다" · 화면 단추는 이 칸이 서면 안 열린다).
+  //     종전엔 견적이 이 판을 말하지 않아 단추가 열리고 실행에서야 거절됐다(낼 낱개 값이 커서 내야 할 낱개가 늘 1 언저리라 드물었다 · test-t988 이 잡음). 값 무변 — 견적 칸 하나.
+  if (want > 0 && _G && out.giveNeeded > _G.have) out.haveShort = `${Events.koRes(takeRes)} ${want}개를 받으려면 ${Events.koRes(giveRes)} ${out.giveNeeded}개가 있어야 하는데 그만큼 없습니다.`;
   return out;
 }
 // ★★[T1137 2026-11-04 · ★재민 11-03] **거래소 수수료 = 물건** — 그 낱개는 값을 매기지 않고 그 마을 곳간에 그대로 들어간다
