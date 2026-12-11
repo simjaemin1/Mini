@@ -37,7 +37,7 @@ if (process.env.T1128_SUB === 'table') {
   out.generic = { pOut: g.out, pK: K.kcalOf(g.out), dOut: gd.out, dK: K.kcalOf(gd.out), veg: K.kcalOf('pickled_veg'), vegOut: S.PRESERVE.pickle_veg.out };
   out.ratio = { dry: W.kgOf('dried_fish') / W.kgOf('fish'), pickle: W.kgOf('pickled_veg') / W.kgOf('vegetable') };
   out.shelf = { dried: S.shelfOf('dried_fish'), pickled: S.shelfOf('pickled_veg') };
-  out.nItems = Object.keys(S.PRESERVED_ITEMS).length;
+  { const _t2043 = new Set(Object.keys(require(path.join(ROOT, 'server', 'game-meat.js')).smokeItems())); out.nItems = Object.keys(S.PRESERVED_ITEMS).filter((k) => !_t2043.has(k)).length; }   // ★[T2043] 훈제 사냥 고기 둘(그 손잡이 몫 · `test-t2043-game-preserve`)은 이 장부의 품목 수 밖 — 글자 고침
   // ③ 9-b 손 값 — 낚는 순간 장부값(존이 부르는 그 함수 · 끔이면 종전 식)
   const hand = (id, kg) => (V.T1128_KCAL_TIDY ? V._t1128HandUnits(K, id, kg) : (+K.econUnitsOf('fish', 1, kg) || 0));
   const carpKg = require(SV('freshfish.js')).kgOf('carp');

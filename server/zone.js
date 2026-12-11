@@ -3627,7 +3627,8 @@ const FOOD_EFFECTS = {
 // ★★[T647 · 손잡이 `T636_DROP_KG` — 없음 = 켬 · `=0` = 종전] **사체 고기를 손에서 먹는다.** 도살 드롭 `meat_game`(사슴·들짐승고기)은
 //   여태 이 표에 없어 "먹을 수 없는 아이템"이었다(T636 회부 ③). 효과는 **날고기 줄 그대로**(날 살 · 갈증 0 · HP −3 — 새 수 0) ·
 //   포만은 아래 열량 유도 한 줄이 `kcal.js` 의 meat_game 줄(USDA 사슴 날것 1,200kcal/kg)에서 채운다.
-//   곳간·거래 값은 안 바뀐다 — meat_game 은 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 줄이 없다(넣기·거래·게시판이 이 품목을 안 다룬다).
+//   곳간·거래 — [T694] 켬(기본)이면 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 meat_game 줄이 있다(넣기·거래·게시판이 열량으로 다룬다 · `T694_GAME_MEAT=0` 이면 없다).
+//   훈제는 [T2043] `game-meat.js` ⑤ (훈제 사냥 고기 · 켬 기본 · `T2043_GAME_PRESERVE=0` 이면 종전 — 훈제는 meat_raw 만). [T2043 글자 고침]
 if (dropKgOn()) FOOD_EFFECTS.meat_game = Object.assign({}, FOOD_EFFECTS.meat_raw);
 // ★★[부패·보존 배치 2026-08-31] **보존식 4종** — 목록은 `spoil.PRESERVED_ITEMS` 가 정본이고
 //   여기서는 **효과만** 붙인다(품목 이름을 두 벌로 적지 않는다).
@@ -3651,6 +3652,8 @@ for (const [k, v] of Object.entries(require('./tidal').driedEffects())) PRESERVE
 // ★★[T1128 · 손잡이 `T1128_KCAL_TIDY` 켬 기본 · `=0` = 이 줄 무동작] 어종별 건어물 · 생선 절임 — 효과는 **그 가공의 줄 그대로**(말린 것 = 건어물 · 절인 것 = 절임 · 새 수 0).
 //   포만은 아래 열량 유도 한 줄이 채운다(넣은 그 종 한 마리의 열량 — `kcal.js` §3 · `fish-preserve.js`).
 { const _FP = require('./fish-preserve'); if (_FP.ON) for (const [k, it] of Object.entries(_FP.items())) if (!PRESERVED_EFFECTS[k]) PRESERVED_EFFECTS[k] = Object.assign({}, PRESERVED_EFFECTS[it.kind === 'dry' ? 'dried_fish' : 'pickled_veg']); }
+// ★★[T2043 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 빈 표] 훈제 사냥 고기 — 효과는 훈제육 줄 그대로(새 수 0 · 포만은 아래 열량 유도 · `game-meat.js` ⑤).
+for (const k of Object.keys(require('./game-meat').smokeItems())) if (!PRESERVED_EFFECTS[k]) PRESERVED_EFFECTS[k] = Object.assign({}, PRESERVED_EFFECTS.smoked_meat);
 for (const k of Object.keys(Spoil.PRESERVED_ITEMS)) {
   if (PRESERVED_EFFECTS[k]) FOOD_EFFECTS[k] = PRESERVED_EFFECTS[k];
 }
@@ -14659,7 +14662,7 @@ function _t1438T0(b) {
   if (d && Number.isFinite(d.dkT)) return d.dkT;
   if (d && d.dk && Number.isFinite(d.dk.t)) return d.dk.t;
   const ms = _t1438DayMs(), ep = _t1438Meta ? _t1438Meta.epoch / ms : 0;
-  if (!Number.isFinite(b._born)) b._born = Date.now();   // 메모리에서 막 지은 것(행을 아직 다시 안 읽었다) — 처음 본 순간(하루 조각이 하루 안에 본다 · 메모리만)
+  if (!Number.isFinite(b._born)) b._born = (buildings.get(b.id) !== b && b.dbId) ? _t2046Created(b.dbId) : Date.now();   // ★[T2046 ②] 메모리 몸이 아닌 것(머무는 표 항목 등) = 그 행의 created_at · 메모리에서 막 지은 것(행을 아직 다시 안 읽었다) — 처음 본 순간(하루 조각이 하루 안에 본다 · 메모리만)
   const born = _t1438Up(b._born) / ms;
   return born > ep ? born : ep;
 }
@@ -14825,7 +14828,40 @@ function _t1438Collapse(a, P, now) {   // 플레이어 움집 — 앵커 둘레�
 }
 //   하루 조각 — 메모리 건물을 하루에 한 바퀴(틱마다 ⌈건물 수 × 틱 ÷ 하루⌉ 개) · 쓰기는 0 에 닿은 것뿐
 let _t1438It = null;
+// ★[T2046] 머무는 표 항목의 낡음(`T1438_DECAY` 켬 안에서만 — 끔이면 아래가 한 줄도 안 불린다)
+//   ② 표 항목은 태어난 시각(`_born`)을 싣는다 — 내리는 메모리 몸의 값 · 부팅 행의 `created_at`. 없는 항목(DB 문이 만든 것)은 처음 읽을 때 그 행의 `created_at`.
+//   ① 표 갈래(`_edgeScan`)는 `damaged` 곁에 지금 낡음을 읽는다(0 = 부서진 것) — 쓰기 0 · 메모리에 안 올린다 · 부서짐은 깨어 적재(`_t1438Eval` 'load')가 적는다.
+//   방은 판정 때만 다시 본다 — 하루 조각이 표 항목도 하루 한 바퀴 읽어, 처음 0 에 닿은 것의 둘레를 다시 판정시킨다(`roomsTouchBuilding` · 메모리 하루 조각과 같은 박자).
+let _t2046CreatedQ = null;
+function _t2046Created(dbId) {
+  try { if (!_t2046CreatedQ) _t2046CreatedQ = db.db.prepare('SELECT created_at FROM buildings WHERE id = ?'); const r = _t2046CreatedQ.get(dbId); if (r && Number.isFinite(+r.created_at)) return +r.created_at; } catch (e) {}
+  return Date.now();
+}
+let _t2046Day = -1;   // 낡음 날(정수) — 하루 조각이 틱마다 적는다 · 표 항목의 답은 그날 한 번만 센다(메모리 하루 조각과 같은 하루 박자 · 걸음 질의마다 시계를 안 읽는다)
+function _t2046Out(b) {
+  if (b._t2046Out) return true;
+  if (b._t2046D === _t2046Day) return b._t2046V;
+  const H = _t1438Kind(b) ? _t1438Hp(b) : null, v = !!H && H.hp <= 0;
+  b._t2046D = _t2046Day; b._t2046V = v; return v;
+}
+const _t2046S = { tab: 0, out: 0, laps: 0 };
+let _t2046It = null;
+function _t2046TabSlice() {
+  _t2046Day = Math.floor(_t1438Now());
+  const n = _t1989.byId.size; if (!n) return;
+  const per = Math.max(1, Math.ceil(n * TICK_MS / _t1438DayMs()));
+  for (let i = 0; i < per; i++) {
+    if (!_t2046It) _t2046It = _t1989.byId.values();
+    const r = _t2046It.next();
+    if (r.done) { _t2046It = null; _t2046S.laps++; break; }
+    const e = r.value;
+    if (buildings.has(e.id) || e._t2046Out || (e.data && e.data.damaged)) continue;
+    _t2046S.tab++;
+    if (_t2046Out(e)) { e._t2046Out = 1; _t2046S.out++; try { roomsTouchBuilding(e); } catch (x) {} }
+  }
+}
 function _t1438Slice() {
+  _t2046TabSlice();   // ★[T2046 ①] 머무는 표 항목 — 메모리가 비어도 돈다
   const n = buildings.size; if (!n) return;
   const per = Math.max(1, Math.ceil(n * TICK_MS / _t1438DayMs()));
   const now = _t1438Now();
@@ -19203,7 +19239,7 @@ function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_F
   updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
 // ★[T1989] 하네스 문(읽기 · 청크 끄고 켜기 — `scripts/test-t1989-wall-stay.js`)
 function __t1989Bind() { return { T1989_WALL_STAY, _t1989, deactivateChunk, activateChunk, isBlockedByWall, findEdgeWall, buildings, db, BUILDING_SIZE, chunkManager, _tryBuildAt, _t1423BreakE, _t1423Ent, doDismantleBuilding, claims, active: () => activeChunkKeys }; }
-function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex(), wss, players, qtCollOn: () => !!qtColl, activeKeys: () => activeChunkKeys }); }   // ★[T2023] 하네스 묶음
+function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex(), wss, players, qtCollOn: () => !!qtColl, activeKeys: () => activeChunkKeys, T1438_DECAY, _t2046S, _t2046Lap: () => { const l0 = _t2046S.laps; for (let i = 0; i < _t1989.byId.size + 2 && _t2046S.laps === l0; i++) _t2046TabSlice(); return _t2046S.laps - l0; } }); }   // ★[T2023] 하네스 묶음
 module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind, __t2023Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
@@ -20673,6 +20709,7 @@ function _edgeScan(cx, cy, side, floor, roomMode) {
       if (buildings.has(id)) continue;   // 메모리 몸은 위에서 이미 봤다
       const b = _t1989.byId.get(id); if (!b) continue;
       if (b.data?.damaged) continue;
+      if (T1438_DECAY && _t2046Out(b)) continue;   // ★[T2046 ①] 낡음 켬 — 잠든 사이 0 에 닿은 것도 부서진 것(읽기만 · 메모리에 안 올린다 · 깨어 적재가 부서짐을 적는다)
       if (!roomMode && b.type === 'door' && b.data?.open) continue;
       if (_t1441Wv != null && !roomMode && b.type === 'door' && _t1441NpcPass(b)) continue;
       _t1989.st.hit++; return true;
@@ -20697,7 +20734,7 @@ function _edgeScan(cx, cy, side, floor, roomMode) {
 //     낡아 무너짐 `_t1438RemoveTag` · `_t1438DropRow`) · `db.updateBuildingData`(부서짐 `damaged` · 문 여닫힘 — 술어가 data 를 읽는다).
 function _t1989K(cx, cy, side, floor) { return ((cy * 65536 + cx) * 4 + (side === 'N' ? 0 : side === 'E' ? 1 : 2)) * 8 + ((floor | 0) & 7); }
 function _t1989Mine(ownerId) { const o = String(ownerId || ''); return !!o && !_t1440VilOwner(o) && o !== 'public' && !o.startsWith('bandit'); }
-function _t1989Of(b) { return { id: b.id, dbId: b.dbId, type: b.type, ownerId: b.ownerId, ownerName: b.ownerName, x: b.x, y: b.y, data: b.data || {}, floor: b.floor | 0 }; }
+function _t1989Of(b) { return { id: b.id, dbId: b.dbId, type: b.type, ownerId: b.ownerId, ownerName: b.ownerName, x: b.x, y: b.y, data: b.data || {}, floor: b.floor | 0, ...((T1438_DECAY && Number.isFinite(b._born)) ? { _born: b._born } : null) }; }   // ★[T2046 ②] 낡음 켬 = 태어난 시각을 싣는다(없으면 `_t1438T0` 이 '방금 지음'으로 읽었다)
 function _t1989Put(b) {
   if (!b || (b.type !== 'wall' && b.type !== 'door') || !_t1989Mine(b.ownerId)) return false;
   _t1989Del(b.id, true);
@@ -20715,11 +20752,11 @@ function _t1989Keep(b) { if (_t1989Put(b)) _t1989.st.kept++; }   // 내리는 �
 function _t1989Boot() {
   const c0 = process.cpuUsage(); let n = 0;   // CPU 시간(가상 시계 판에서도 흐른다)
   try {
-    const rows = db.db.prepare("SELECT id, type, owner_id, owner_name, x, y, data FROM buildings WHERE type IN ('wall', 'door')").all();
+    const rows = db.db.prepare("SELECT id, type, owner_id, owner_name, x, y, data, created_at FROM buildings WHERE type IN ('wall', 'door')").all();   // ★[T2046 ②] created_at = 낡음 태어난 시각(켬에서만 싣는다)
     for (const r of rows) {
       if (!_t1989Mine(r.owner_id)) continue;
       let d = {}; try { d = r.data ? (JSON.parse(r.data) || {}) : {}; } catch (e) {}
-      if (_t1989Put({ id: 'b' + r.id, dbId: r.id, type: r.type, ownerId: r.owner_id, ownerName: r.owner_name, x: r.x, y: r.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) n++;
+      if (_t1989Put({ id: 'b' + r.id, dbId: r.id, type: r.type, ownerId: r.owner_id, ownerName: r.owner_name, x: r.x, y: r.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0, _born: r.created_at })) n++;
     }
   } catch (e) { console.error(`[${ZONE_ID}] 🧱 [T1989] 머무는 표 부팅 읽기 실패(계속):`, e.message); }
   _t1989.st.boot = n; { const c = process.cpuUsage(c0); _t1989.st.bootMs = (c.user + c.system) / 1000; }
@@ -20783,6 +20820,7 @@ function _t2023Put(b) {
   if (!_t2023Ok(b)) return false;
   _t2023Del(b.id, true);
   const e = { id: b.id, dbId: b.dbId, type: 'floor', ownerId: b.ownerId, ownerName: b.ownerName, x: b.x, y: b.y, data: b.data || {}, floor: b.floor | 0 };
+  if (T1438_DECAY && Number.isFinite(b._born)) e._born = b._born;   // ★[T2046 ②] 낡음 켬 = 태어난 시각(걸음 배율 · 낡음 읽기가 쓴다)
   e._k = _t2023K(Math.floor(e.x / BUILDING_SIZE), Math.floor(e.y / BUILDING_SIZE), e.floor);
   _t2023.byId.set(e.id, e); let S = _t2023.byCell.get(e._k); if (!S) _t2023.byCell.set(e._k, S = new Set()); S.add(e.id);
   return true;
@@ -20796,10 +20834,10 @@ function _t2023Keep(b) { if (_t2023Put(b)) _t2023.st.kept++; }
 function _t2023Boot() {
   const c0 = process.cpuUsage(); let n = 0;
   try {
-    const rows = db.db.prepare("SELECT id, owner_id, owner_name, x, y, data FROM buildings WHERE type = 'floor'").all();
+    const rows = db.db.prepare("SELECT id, owner_id, owner_name, x, y, data, created_at FROM buildings WHERE type = 'floor'").all();   // ★[T2046 ②]
     for (const r of rows) {
       let d = {}; try { d = r.data ? (JSON.parse(r.data) || {}) : {}; } catch (e) {}
-      if (_t2023Put({ id: 'b' + r.id, dbId: r.id, type: 'floor', ownerId: r.owner_id, ownerName: r.owner_name, x: r.x, y: r.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0 })) n++;
+      if (_t2023Put({ id: 'b' + r.id, dbId: r.id, type: 'floor', ownerId: r.owner_id, ownerName: r.owner_name, x: r.x, y: r.y, data: d, floor: typeof d.floor === 'number' ? d.floor : 0, _born: r.created_at })) n++;
     }
   } catch (e) { console.error(`[${ZONE_ID}] 🏠 [T2023] 바닥 표 부팅 읽기 실패(계속):`, e.message); }
   _t2023.st.boot = n; { const c = process.cpuUsage(c0); _t2023.st.bootMs = (c.user + c.system) / 1000; }
