@@ -20425,7 +20425,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 300,
+     "secs": 300.0,
      "green": true,
      "fails": []
     }
@@ -20435,7 +20435,7 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 300,
+   "maxSec": 300.0,
    "same5": null,
    "core": false,
    "why": "서버 300.0초 > 60초 — CI 밖(야간 · 전수)",
