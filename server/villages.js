@@ -4760,6 +4760,7 @@ const _T2040_ENV_SCAN = {
   'xzone-geo.js': [/^(T\d+_|VILLAGE_|TERRAIN_)/],   // `_geoKey` — 같은 머리말만 해시
   'villages.js': [],                                 // 이 열쇠 줄 자신(아래 `Object.keys(process.env)` — 위 규칙으로 고른 이름만)
   'terrain-memo-disk.js': ['ZONE_HOST_'],            // T2058 메모 열쇠 — 표(`DYN_ENV`)의 머리말만
+  't577-server-hook.js': [/^(T577_|VILLAGE_LIFE$|ENABLE_BANDITS$|VILLAGE_CARAVAN_MAX$|T513_DAY_SLICE$|WAR_MINDAY$|T766_)/],   // 판 자 훅(-r) — 판 JSON `env.cand` 에 적으려고 그 거름 글자로만 훑음(시딩엔 안 씀 · 같은 거름을 열쇠에)
 };
 function _t2040Key(hard, picked, opts, ZONE, ta) {
   const t0 = Date.now(), fs = require('fs'), path = require('path'), C = require('crypto').createHash('sha1');
