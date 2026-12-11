@@ -11982,11 +11982,18 @@ function extremeness(axis, sev) {
  *   ★추위 축도 **여기서** 계산한다. `weather.js` 는 목표점(℃→0..1)만 만들고 HP 는 모른다 —
  *     추위발 감소를 저쪽에 따로 두면 그게 곧 두 번째 합산기다(사본 금지).
  */
+/** ★[T2045] 추위 축 극단 정도 — u(잘리지 않은 추위 · 없으면 cold)로 · 문턱에서 0 · U 에서 1 · 그 위 1. */
+function _t2045E(b) {
+  const at = extremeAt('cold'), c = b ? b.cold : 0;
+  const u = b && Number.isFinite(b.coldU) && b.coldU > 1 && c >= 1 ? b.coldU : c;
+  if (!(u > at)) return 0;
+  return Math.max(0, Math.min(1, (u - at) / Math.max(1e-9, T2045_U - at)));
+}
 function extremeHpRate(p) {
   const sev = severity(p);
   let rate = 0; const parts = [];
   for (const a of DRAIN_AXES) {
-    const e = extremeness(a, sev[a]);
+    const e = (T2045_COLD_OVER && a === 'cold') ? _t2045E(p.body) : extremeness(a, sev[a]);   // ★[T2045] 추위 축만 잘리지 않은 u 로
     if (e <= 0) continue;
     const r = CFG[DRAIN_R[a]] || 0;
     if (!(r > 0)) continue;
@@ -12142,6 +12149,13 @@ function _weather() {
 const _T1958_ON = process.env.T1518_FUEL_COLD === '1';
 const _t1958Env = (k) => { if (!_T1958_ON || process.env[k] == null || process.env[k] === '') return null; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };
 const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE');
+// ★★[T2045 2026-12-11 · S16 · 재민 판정 121 줄기 · T2037 팔 ㉣ · 끔 기본] 손잡이 `T2045_COLD_OVER`(`'1'` 만 켬 · 미설정 · `0` = 아래 줄들이 안 선다 = 종전 바이트)
+//   까닭(T2037): 극단 HP 빠르기는 이미 깊이 비례(`extremeness`)인데, 추위 상태 `b.cold` 가 1 에서 잘려 "1 에 붙은 집"과 "한데 맨몸"이 같은 빠르기였다.
+//   켬 ① 몸에 칸 하나 `coldU` — 잘리지 않은 추위. `cold` 가 1 아래면 u = cold(같은 값), 1 에 붙은 동안에만 같은 수렴으로 1 위를 따라간다(`coldStep`).
+//   켬 ② 추위 축의 극단 정도만 u 로: e = min(1, (u − 문턱) ÷ (U − 문턱)) · 문턱 = 지금 `STAGE_AT.cold[2]` · U = `T2045_U`(미설정 1.15).
+//   게이지 · 단계 · 감정 · 틱 묶음은 `cold`(0 ~ 1) 그대로 — u 는 저장에만 실린다(`toSave` · 1 위일 때만 칸이 선다).
+const T2045_COLD_OVER = process.env.T2045_COLD_OVER === '1';
+const T2045_U = (() => { const v = parseFloat(process.env.T2045_U); return Number.isFinite(v) && v > 1 ? v : 1.15; })();
 const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER');
 const _t1958Cl = (x) => Math.max(0, Math.min(1, Number(x) || 0));
 function coldTarget(ctx) {
@@ -12356,6 +12370,14 @@ function coldStep(p, dtSec, ctx) {
   const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
   const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
   const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
+  if (T2045_COLD_OVER) {   // ★[T2045] 잘리지 않은 추위 u — 잘리기 전 값으로 같은 수렴 · cold = u 를 0 ~ 1 로 자른 값 · cold 가 1 아래면 u = cold(칸 지움)
+    //   ⚠u 가 1 위에서 내려오는 동안 cold 는 1 에 더 머문다(끔보다 게이지가 최대 약 0.03 늦게 내려옴 · 단계는 같음 · T2045 보고). 끔 식 그대로 cold 를 두면 봇 팔표와 HP 5 갈림(몫 0.2 −10 ℃ 19 ↔ 14).
+    const u0 = Number.isFinite(b.coldU) && b.coldU > 1 ? b.coldU : b.cold;
+    const uN = Math.max(0, u0 + (tgt - u0) * k);
+    b.cold = Math.max(0, Math.min(1, uN));
+    if (uN > 1) b.coldU = uN; else delete b.coldU;
+    return tgt;
+  }
   b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
   return tgt;
 }
@@ -12436,6 +12458,7 @@ function toSave(p) {
   const o = { cold: +b.cold.toFixed(4), fatigue: +b.fatigue.toFixed(4), injury: +b.injury.toFixed(4), morale: +b.morale.toFixed(4), stam: +b.stam.toFixed(4), wet: +(b.wet || 0).toFixed(4), deadDay: Number.isFinite(b.deadDay) ? b.deadDay : null };
   // ★[T705] 배탈은 유도값이 아니다(먹은 이력) — 앓는 중이면 [P, B] 를 싣는다. 끄면 이 칸이 없다.
   if (T705_SICK && b.sick && (b.sick.P > 0 || b.sick.B > 0)) o.sick = [+b.sick.P.toFixed(6), +b.sick.B.toFixed(6)];
+  if (T2045_COLD_OVER && Number.isFinite(b.coldU) && b.coldU > 1) o.coldU = +b.coldU.toFixed(4);   // ★[T2045] 1 위일 때만 칸이 선다
   return o;
 }
 function fromSave(p, saved) {
@@ -12451,6 +12474,7 @@ function fromSave(p, saved) {
     const P = Number(saved.sick[0]), B = Number(saved.sick[1]);
     if (P > 0 || B > 0) b.sick = { P: P > 0 ? P : 0, B: B > 0 ? B : 0, at: Date.now() };
   }
+  if (T2045_COLD_OVER) { if (Number.isFinite(saved.coldU) && saved.coldU > 1 && b.cold >= 1) b.coldU = saved.coldU; else delete b.coldU; }   // ★[T2045] 잘리지 않은 추위 — 1 위로 저장된 것만(끔 = 이 줄 없음)
   return b;
 }
 // dirty — §8.3 "Δ>0.01 이면 갱신". 주기 저장의 판정에도 쓴다.
@@ -12466,7 +12490,7 @@ function dirtySince(p, snap) {
 function snapshot(p) { const b = ensure(p); return { hunger: p.hunger, thirst: p.thirst, cold: b.cold, fatigue: b.fatigue, injury: b.injury, morale: b.morale, wet: b.wet }; }
 
 module.exports = {
-  CFG, CURVES, AXES, KO, EMO, STAGE_AT, T1958_COLD_HOUSE, T1958_COLD_SHELTER,   // ★[T1958] 손잡이 값(하네스가 읽음 · 끔 = null)
+  CFG, CURVES, AXES, KO, EMO, STAGE_AT, T1958_COLD_HOUSE, T1958_COLD_SHELTER, T2045_COLD_OVER, T2045_U,   // ★[T1958] 손잡이 값(하네스가 읽음 · 끔 = null)
   lerpCurve, xWhereBelow, ensure, severity, effects, stageOf, moodles,
   RECOVER, EFFECT_AXES, RECOVER_AXES, recoverMult, recoverParts, canSprint, stamina, coldTarget, warmthInsC, decayRate,
   decayStep, t508Info,       // ★[T508] 감쇠 꼴·옷 ℃ 두 팔 — 계측기·하네스가 **이것을** 부른다(사본 0)

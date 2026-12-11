@@ -17,7 +17,7 @@ if (process.argv[2] === '--worker') {
   if (arm.at > 0) B.STAGE_AT.cold[2] = arm.at;
   const AT = B.STAGE_AT.cold[2], R = B.CFG.EXTREME_HP_COLD, K = 1 - Math.exp(-1 / Math.max(1, B.CFG.COLD_TAU_SEC));
   const p = { hp: 100, body: null }; B.ensure ? B.ensure(p) : null;
-  let u = 0, cmax = 0, umax = 0, tmax = 0, above = 0, at1 = 0, dead = null, hp1 = null;
+  let hpE = null, u = 0, cmax = 0, umax = 0, tmax = 0, above = 0, at1 = 0, dead = null, hp1 = null;
   const N = a.two ? 2160 : 720;
   for (let s = 0; s < N; s++) {
     const tt = s / 1440, t = a.D + 0.75 + tt, hr = (18 + tt * 24) % 24, night = hr >= 18 || hr < 6;
@@ -36,11 +36,13 @@ if (process.argv[2] === '--worker') {
       if (e > 0) p.body.hpDebt += R * e; else p.body.hpDebt = 0;
     }
     const n = B.takeHpDamage(p); p.hp -= n;
+    if (a.regen && p.hp > 0 && p.hp < 100) { const rm = B.recoverMult(p), ex = B.extremeHpRate(p).rate; if (rm > 0 && ex <= 0) p.hp = Math.min(100, p.hp + 2 * 1 * 5 * rm); }   // ★[T2045 덧] zone `_hpRegenStep` 식 그대로(배부름 · 목마름 100 고정 · 극단 감소 중엔 멈춤 · 걸음 dt 1)
     if (p.hp <= 0 && dead == null) dead = s;
     if (s < 720) { if (c > cmax) cmax = c; if (u > umax) umax = u; if (tgt > tmax) tmax = tgt; if (c > AT) above++; if (c >= 0.9999) at1++; }
     if (s === 719) hp1 = Math.max(0, p.hp);
+    if (s === 1439) hpE = Math.max(0, p.hp);
   }
-  process.stdout.write('@@' + JSON.stringify({ hp: hp1, hp2: a.two ? Math.max(0, p.hp) : null, dead, cmax: +cmax.toFixed(3), umax: +umax.toFixed(3), tmax: +tmax.toFixed(3), above, at1, AT }));
+  process.stdout.write('@@' + JSON.stringify({ hpE, hp: hp1, hp2: a.two ? Math.max(0, p.hp) : null, dead, cmax: +cmax.toFixed(3), umax: +umax.toFixed(3), tmax: +tmax.toFixed(3), above, at1, AT }));
   process.exit(0);
 }
 const D = 1037, WIND = 0.48, EL = [0, 0.8895, 1.6587], TL = ['−4 ℃', '−10 ℃', '−15 ℃'];
@@ -55,7 +57,7 @@ const ROWS = [
 if (process.env.T2037_VIL) ROWS.push({ key: 'vil0.3', label: '마을 사람 · 집 몫 0.3 · 옷(방한 30)', mode: 'in', S: '0.3', warmth: 30 }, { key: 'vil0.3g', label: '마을 사람 · 집 몫 0.3 · 갖옷(55)', mode: 'in', S: '0.3', warmth: 55 });
 function one(row, el, arm, two) {
   const env = Object.assign({}, process.env, { T1518_FUEL_COLD: '1', T1958_COLD_HOUSE: '1.0' }, row.S ? { T1958_COLD_SHELTER: row.S } : {});
-  const o = spawnSync(process.execPath, [__filename, '--worker', JSON.stringify({ D, el, wind: WIND, mode: row.mode, warmth: row.warmth || 0, arm, two })], { env, encoding: 'utf8' });
+  const o = spawnSync(process.execPath, [__filename, '--worker', JSON.stringify({ D, el, wind: WIND, mode: row.mode, warmth: row.warmth || 0, arm, two, regen: !!row.regen })], { env, encoding: 'utf8' });
   const m = /@@(.*)$/.exec(o.stdout || ''); return m ? JSON.parse(m[1]) : { err: (o.stderr || '').slice(-300) };
 }
 const MODE = process.argv[2] || 'arms';
@@ -64,8 +66,8 @@ if (MODE === 'sheet') {   // 한 장 후보 찾기: 팔 하나 × 집 몫 여럿
   const arm = JSON.parse(process.env.T2037_ARM || '{"kind":"prod"}');
   const SH = (process.env.T2037_SH || '0.25,0.3,0.35,0.4').split(','), EL4 = [0, 0.8895, 1.1861, 1.6587], T4 = ['−4 ℃', '−10 ℃', '−12 ℃', '−15 ℃'];
   console.log('| 집 몫 | ' + T4.join(' | ') + ' | 둘째 밤(−15) |'); console.log('|---|---|---|---|---|---|');
-  for (const S of SH) { const row = { mode: 'in', S }; const cs = EL4.map((el) => one(row, el, arm, true)); out.push({ S, cs });
-    console.log(`| ${S} | ` + cs.map((c) => c.dead != null && c.dead < 720 ? '死' : String(100 - c.hp)).join(' | ') + ` | ${cs[3].dead != null ? '死' : 100 - cs[3].hp2} |`); }
+  for (const S of SH) { const row = { mode: 'in', S, regen: !!process.env.T2037_REGEN }; const cs = EL4.map((el) => one(row, el, arm, true)); out.push({ S, cs });
+    console.log(`| ${S} | ` + cs.map((c) => c.dead != null && c.dead < 720 ? '死' : String(100 - c.hp)).join(' | ') + ` | ${cs[3].dead != null ? '死(' + (cs[3].dead / 60).toFixed(0) + 'h)' : 100 - cs[3].hp2} | 첫 아침 ${cs[3].hp} · 저녁 ${cs[3].hpE} |`); }
   process.stdout.write('\n@@' + JSON.stringify(out) + '\n'); process.exit(0);
 }
 
