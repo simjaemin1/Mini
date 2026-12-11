@@ -1575,6 +1575,27 @@ const _T728_KEEP_KEYS = new Set(['_forageActItems', '_priceCache', '_priceCacheD
 //     · 공사 중인 집터 `_site` · 의뢰 집터 `_psite` 의 **단계**와 놓인 자재(`mat` · T400) — 종전 "단계 1부터 — 관용"(진척 · 자재 소멸). 켬이면 그 단계 · 그 자재로 다시 선다.
 //     · T400 그날 크루 명부 `_t400Crew` · 계측 셋 — 마감이 정한 명부라 다시 뜨면 다음 마감까지 몸이 집터로 안 갔다.
 //     · 착공한 곳간 `_granPend`(자리 · 완공 날) — 종전: 착공이 사라져 다른 자리에서 6일을 다시 셌다.
+// ★★[T2005 2026-12-09 · S16 T1991 회부 1 · PM 결정 "반경을 자라게"] 손잡이 `T2005_RADIUS_GROW`(★[T2026] 켬 기본 — 미설정 = 켬 · 되돌림 `=0` · 끔 = 아래 줄들이 안 선다 = 종전 바이트 · 정본 `계측/서버기준선_2026-12-09_radius.json` · 앞 정본 dry 는 `=0`)
+//   까닭: 마을 반경 `_maxRPx`(처음 부팅 = 가장 먼 마을 행 + 3칸 · 경계 + 2칸)가 곁 칸(T740)에 묶여 돌고 있는 동안 안 자랐다 —
+//   뒤에 바깥에 지은 집(밭 세계 날 1,039: 1,147 채 가운데 381 채)이 완충 0 "들판"이었다(T1991 · 추위 죽음 넷 · 화면 글 "들판이라").
+//   켬 ① 마을 행이 설 때(`insertVillageBuilding` · 영토 묶음 행 `insertTerrSeq`) `_maxRPx = max(지금, round((그 칸까지 거리 + 3) × SZ))` — 부팅 식 그대로 · 줄지 않는다.
+//      끊지 않은 판과 다시 뜬 판은 같은 때 같은 값으로 자란다(값은 곁 칸에 이미 실림).
+//   켬 ② 다시 뜰 때(`_t740Restore`) 저장 값과 이 부팅이 지금 행으로 잰 값의 큰 쪽 — 끔으로 돈 세계를 켬으로 이을 때만 바뀐다.
+const T2005_RADIUS_GROW = process.env.T2005_RADIUS_GROW !== '0';   // ★[T2026] 켬 기본
+const _t2005Stat = { grow: 0, bootGrow: 0, rows: 0 };
+function _t2005Grow(vid, cx, cy) {
+  const vil = state.byDbId && state.byDbId.get(vid);
+  if (!vil || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
+  const r = Math.round((Math.hypot(cx - vil.ccx, cy - vil.ccy) + 3) * SZ);
+  if (r > (vil._maxRPx || 0)) { vil._maxRPx = r; _t2005Stat.grow++; }
+}
+function _t2005Wrap(db) {
+  if (!T2005_RADIUS_GROW || !db || db.__t2005) return; db.__t2005 = true;
+  const ins = db.insertVillageBuilding;
+  if (typeof ins === 'function') db.insertVillageBuilding = function (b) { const r = ins.apply(this, arguments); try { _t2005Stat.rows++; if (b) _t2005Grow(b.village_id, b.cx | 0, b.cy | 0); } catch (e) {} return r; };
+  const seq = db.insertTerrSeq;
+  if (typeof seq === 'function') db.insertTerrSeq = function (vid, ccx, ccy, ops) { const r = seq.apply(this, arguments); try { for (const o of (ops || [])) if (Array.isArray(o) && o[0] !== TerrRows.DEL) _t2005Grow(vid, +o[1], +o[2]); } catch (e) {} return r; };
+}
 const T740_SIDE = process.env.T740_SIDE_KEEP !== '0';   // ★[PM 10-14] 켬 기본(T728 과 같은 곁 칸 문법 · 다시 뜰 때만) · 되돌림 `=0`
 const _T740_KEYS = ['_crop', '_mkt', '_potSet', '_siteMissDay', '_siteDirty', '_siteRejS', '_siteRejL', '_maxRPx', '_hEvD', '_mineLvl', '_t724Hit', '_t724Cut', '_granStock',
   '_mCl', '_mSt', '_mTk', '_dCl', '_dSt', '_dTk', '_gameTook', '_hlDay',   // 계측 셈 여덟
@@ -1927,12 +1948,14 @@ function _t740Restore() {
   const R = { villages: 0, keys: {}, crop: 0, mkt: 0, site: 0, psite: 0 };
   for (const vil of state.villages) {
     const e = vil.econ; if (!e || !_t862Has(e, '_t740Side')) continue;
+    const _r2005 = vil._maxRPx;   // ★[T2005] 켬 = 이 부팅이 지금 행으로 잰 반경(아래에서 저장 값과 큰 쪽)
     const S = e._t740Side; _t862Drop(e, '_t740Side');
     if (!S || typeof S !== 'object') continue;
     R.villages++;
     for (const k of _T740_KEYS) if (k in S) { vil[k] = _t740Dec(S[k]); R.keys[k] = (R.keys[k] || 0) + 1; }
     if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.vilKeys += _t1340UnpackObj(vil, S.$all, C); }   // ★[T1340 ③]
     if (T1340_EXACT && S.$all) state._t1340Restamp = true;   // ★[T1340 ③] 닿음 기억(`_t427R` · `_t719N`)의 도장은 첫 틱에 지금 벽 세대로(아래 `_t1340RestampNow`)
+    if (T2005_RADIUS_GROW && Number.isFinite(_r2005) && !(vil._maxRPx >= _r2005)) { vil._maxRPx = _r2005; _t2005Stat.bootGrow++; }   // ★[T2005] 저장 값이 지금 행보다 작으면(끔 세계를 켬으로 이음) 큰 쪽 — 켬으로 늘 돈 세계는 저장 값 ≥ 이 값이라 그대로(다시 뜬 판 = 끊지 않은 판)
     if (vil._crop instanceof Map) R.crop += vil._crop.size;
     if (vil._mkt) R.mkt++;
     //   공사 중이던 마을 집터 — 저장된 단계로 지금 선다(종전: 다음 하루 마감에 단계 1로). 행(`housesite`)이 없으면(그새 완공) 세우지 않는다.
@@ -2418,7 +2441,7 @@ function t1518NpcColdStep(p, dt, env) {
   const f = t1518HearthF(p);
   if (f == null || !(dt > 0)) return -1;
   const B = _bodyMod(); if (!B || !B.coldStep) return -1;
-  const ctx = Object.assign({}, env, { nearFire: false, fireF: f, indoor: true });
+  const ctx = Object.assign(Object.assign({}, env, { nearFire: false, fireF: f, indoor: true }), { villageFuelF: f });   // ★[T1958] 마을 미기후 몫도 같은 화덕 세기(집집이 같은 몫 · body 가 T1958 손잡이 없으면 안 읽음)
   B.coldStep(p, dt, ctx);
   B.hpDebtStep(p, dt);
   const b = B.ensure(p), S = t1518Stat;
@@ -12233,6 +12256,7 @@ function init(deps) {
     const db = require('./zone-local-db'); // zone.js와 같은 싱글턴 (require 캐시)
     const terrain = require('./terrain');
     state.db = db;
+    if (T2005_RADIUS_GROW) _t2005Wrap(db);   // ★[T2005] 켬 = 마을 행이 설 때 반경을 키운다(아래 손잡이 주석)
     const ta = makeTerrainAdapter(terrain, ZONE, deps);
   state.ta = ta;   // ★[생활 층] 런타임 지형 판정(개간 적격·신축 부지·물거리 EDT)용 유지 — 시딩 후에도 사용
 
@@ -27198,6 +27222,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
     // ★[T740] 메모리 전용 마을 칸 영속 하네스용 — 같은 규약(최소 주입구 하나 · 정본 함수를 그대로 부른다 · 하네스가 실을 칸 · 되돌림 규칙을 다시 적으면 그게 사본이다)
     // ★[T742] 존 · 모듈 메모리 하네스용 — 거는 문 · 메타 이름표 칸 왕복을 정본 그대로 부른다
     _t742Probe: { out: () => _t742MetaOut(), in: (x) => _t742MetaIn(x), names: () => [..._t742Reg.keys()], pend: () => _t742Pend, get T742_ZONE() { return T742_ZONE; } },
+    // ★[T2005] 반경 자람 하네스용 — 거는 문 · 셈 · 손잡이(정본 함수 그대로)
+    _t2005Probe: { wrap: (db) => _t2005Wrap(db), stat: () => Object.assign({}, _t2005Stat), get ON() { return T2005_RADIUS_GROW; } },
     _t740Probe: {
       setup: (o) => { const K = ['deps', 'villages', 'byDbId', 'byEcon', 'clientPayload', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; },
       enc: (x) => _t740Enc(x), dec: (x) => _t740Dec(x), pack: (vil) => _t740Pack(vil), restore: () => _t740Restore(), savedPsite: (vil, r) => _t740SavedPsite(vil, r),

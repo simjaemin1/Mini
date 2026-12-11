@@ -1,0 +1,38 @@
+{
+ "base": "계측/서버기준선_2026-12-09_dry.json",
+ "plan": {
+  "42": 400
+ },
+ "seeds": [
+  42
+ ],
+ "sec": 1252,
+ "per": {
+  "42": {
+   "seed": 42,
+   "code": 0,
+   "sec": 1252
+  }
+ },
+ "res": {
+  "42": {
+   "same": false,
+   "sideDay": 1,
+   "sideFields": [
+    "_maxRPxG"
+   ],
+   "econDay": 367,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  }
+ }
+}
