@@ -23252,6 +23252,73 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2061-scale-house-first.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 2.9,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "why0": "child_process"
+  },
+  "test-t2077-resume-100.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 854.9,
+   "same5": null,
+   "core": false,
+   "why": "854.9초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 854.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
   }
  },
  "at": "2026-12-11"
