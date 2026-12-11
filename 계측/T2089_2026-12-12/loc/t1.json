@@ -1,0 +1,18 @@
+{
+ "tag": "t1",
+ "src": "/root/t2069/w100/ck/w.db",
+ "t0abs": 1797024925111,
+ "health": 11.74,
+ "welcome": 12.23,
+ "fp": [
+  {
+   "tag": "boot",
+   "t": 9.891836107,
+   "n": 51,
+   "vs": "8b43d56e1b66a3380972e03d6840cf12a41110e45c3984c4c7591bf999396f9f",
+   "econ": "8ec45b8e3d09788c77c75aa4cff44041221fe8a67ed82bc33ab79fe1ad2131a9",
+   "day": 20693
+  }
+ ],
+ "dead": false
+}
