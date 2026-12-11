@@ -6388,7 +6388,7 @@ function _t1322FlushAll() { const A = SS.A, n = SS.count(); for (let s = 0; s < 
 //     걷는 몸 표(표 종류 3)의 길 배열은 그 몸의 `path`(T1340 ② 가 `_t791P` 와 같은 배열로 되살린다 — 표를 줄 때 술어가 같은 것을 본다)로.
 //   도장은 그대로 몸에 내린다(종전 T1340 ⑦) — 표가 산 동안 몸 칸은 안 읽힌다는 것이 거름의 전제이고, 깨울 때 표가 같은 값을 다시 쓴다.
 let _t1372SSSnap = null, _t1372SSPend = null;
-const _t1372SSStat = { snap: 0, rows: 0, applied: 0, miss: 0, path: 0 };
+const _t1372SSStat = { snap: 0, rows: 0, applied: 0, miss: 0, path: 0, stale: 0 };
 function _t1372SSTake() {
   if (SS.WQ_ON) SS.qAll('snap');   // ★[T1415 ②] 표 행을 뜨기 앞 — 주차 몸 칸을 다 쓴다
   const A = SS.A, n = SS.count(), rows = [], K = Object.keys(A).filter((k) => k !== 'GN');
@@ -6476,6 +6476,7 @@ function _t1372SSApply() {
     const pid = r.w ? (SimVillages.t1372PidAt ? SimVillages.t1372PidAt(r.w.v, r.w.i) : null) : r.pid;
     const s = pid != null ? SS.slot(pid) : -1, p = s >= 0 ? SS.own[s] : null;
     if (!p || p.pid !== pid || players.get(pid) !== p || (!r.w && !p.simCaravan)) { _t1372SSStat.miss++; continue; }
+    if (r.w && SimVillages.t2063Exact && !SimVillages.t2063Exact(p)) { _t1372SSStat.stale++; continue; }   // ★[T2063] 앞 종료 저장의 표 행 — 이 몸은 그 뒤(강제 종료 전) 하루 중 쓴 마을 행으로 섰다(몸 칸 `$all` 없음 · `_stuckPos` 없음) → 표 없이(종전 걸음 문)
     if (+r.TK === 3 && !(Array.isArray(p.path) && p.path === p._t791P && p.path.length === +r.PN)) { _t1372SSStat.path++; continue; }   // 길이 같은 길이 아니면 표 없이(종전 길)
     for (const k of Object.keys(r)) { if (k === 'pid' || k === 'w' || !(k in A)) continue; const v = r[k]; A[k][s] = typeof v === 'number' ? v : Number(v); }
     //   ★[T1382] 틱 번호(VT) — 종전엔 옛 프로세스 틱 번호 그대로라 둘째 틱에 모든 표가 '빠짐'(`gap`)으로 깨어 몸 칸이 한꺼번에 찍혔다(한 번에 돈 판은 계속 미룸).
@@ -6483,7 +6484,7 @@ function _t1372SSApply() {
     if (r.VTd != null && Number.isFinite(+r.VTd)) A.VT[s] = (_tick.n - 1) + (+r.VTd);
     SS.WPA[s] = +r.TK === 3 ? p.path : null; A.WK[s] = 0; _t1372SSStat.applied++;   // ★[T1399] 판정 표는 넘기지 않는다(마을 도장은 프로세스마다 0 부터 — 다시 뜬 판의 첫 결정이 다시 판정)
   }
-  console.log(`[${ZONE_ID}] 🦶 [T1372] 첫 거름 표 되살림 — ${_t1372SSStat.applied}/${rows.length} · 몸 없음 ${_t1372SSStat.miss} · 길 다름 ${_t1372SSStat.path}`);
+  console.log(`[${ZONE_ID}] 🦶 [T1372] 첫 거름 표 되살림 — ${_t1372SSStat.applied}/${rows.length} · 몸 없음 ${_t1372SSStat.miss} · 길 다름 ${_t1372SSStat.path}${_t1372SSStat.stale ? ` · 앞 종료 표(T2063) ${_t1372SSStat.stale}` : ''}`);
 }
 // 해 질 녘(표 2) — 걸음 문 밤 귀가 갈래의 해 몫 식 그대로(`_t670Ph` 틱 메모 · 판 시계 몸은 판 하루 축)
 let _t1322PhNow = NaN, _t1322Ph95 = 0;
@@ -12855,7 +12856,11 @@ if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Tick
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382TB', () => (shuttingDown ? _t1382TbTake() : null), (v) => { if (v && v.z) _t1382TbPend = v; });
 //   ★[T1970 · T1962 회부 2] 어장 번짐 시계도 원자 저장(`checkpoint`)에 싣는다 — 시계 꼴(20 B). 종료 저장에만 실려, 원자 저장에서 다시 뜬 판은 `_fishTickAt` 이 부팅 순간으로 새로 굳었다
 //     (다시 뜬 첫 틱 묶음 지문: 안 끊은 판 ↔ 다름). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Fish', (checkpoint) => ((shuttingDown || checkpoint) ? { at: _fishTickAt } : null), (v) => { if (v && Number.isFinite(v.at)) _fishTickAt = v.at; });
+//   ★[T2077 · 2026-12-12 · PM 결정 "다시 뜬 판 = 끊지 않은 판"] 쉼터 백필 시계(`_t969Sh.next` · 판 수 `_shBackfillTries` — T969 날 자리)도 싣는다.
+//     종전: 다시 뜨면 둘이 처음 값(null · 0)으로 서서, 끊지 않은 판이 판 수 상한(20)으로 멈춘 백필을 다시 돌렸다 — 서버 기준선 1020 날 100 에서 끊어 이은 판이
+//     날 102 에 농촌5 쉼터를 새로 세워(끊지 않은 판은 끝까지 없음) 날 103 장부 지문부터 갈렸다(보고 T2077). 읽기 · 되살림만 더한다(안 끊은 판 값 무변 · 늘 켬).
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t2077Shelter', (checkpoint) => ((shuttingDown || checkpoint) && T969_SHELTER_DAY ? { n: _t969Sh.next, t: _shBackfillTries } : null), (v) => { if (v && (v.n === null || Number.isFinite(v.n)) && Number.isFinite(v.t)) { _t969Sh.next = v.n; _shBackfillTries = v.t; } });
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Fish',(checkpoint) => ((shuttingDown || checkpoint) ? { at: _fishTickAt } : null), (v) => { if (v && Number.isFinite(v.at)) _fishTickAt = v.at; });
 
 // 바이옴별 어종 — ★v1 의 목록을 **그대로 쓴다**(어종 확장은 이번 범위 밖 = 회부).
 // ★★[T59 2026-09-03] 표를 **`fishing.js` 로 옮겼다** — 여기 있어서 아무도 못 물어봤고,
