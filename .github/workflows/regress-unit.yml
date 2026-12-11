@@ -91,7 +91,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-09 · core 410종 · 잡 6개(합 초 383 · 383 · 383 · 383 · 383 · 383)
+        # 분류표 2026-12-11 · core 410종 · 잡 6개(합 초 383 · 383 · 383 · 383 · 383 · 383)
         include:
           - shard: '1/6'
             list: >-
@@ -555,7 +555,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-09 · 서버 60종 · 잡 3개(합 초 307 · 307 · 308 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-11 · 서버 60종 · 잡 3개(합 초 307 · 307 · 308 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/3'
             list: >-
