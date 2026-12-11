@@ -22,3 +22,17 @@
 [chainB] probe2 끝 03:36
 [chainD] ocr 끝 03:40
 [chainC] core2 끝 14:19
+[chainC] srv 끝 14:28
+[chainC] lack-order 1 14:33 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 2 14:39 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 3 14:45 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 4 14:51 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 5 14:56 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 6 15:02 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 7 15:08 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 8 15:13 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 9 15:19 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] lack-order 10 15:25 === T1582: 22건 중 PASS 22 · FAIL 0 ===
+[chainC] 10 끝 15:25
+[chainC] ci2 끝 15:29
+[chainC] long 끝 16:54
