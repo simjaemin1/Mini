@@ -49,7 +49,7 @@ if (process.argv[2] === '--child') {
     return _c.call(this, content, filename);
   };
   const BC = require(BCF);
-  const arm = (a) => { if (a) process.env.T1549_FIGHT_LEN = a; else delete process.env.T1549_FIGHT_LEN; };
+  const arm = (a) => { process.env.T1549_FIGHT_LEN = a || '0';   /* [T2027] 켬 기본 — 끔은 '0' */ };
   const mk = (s) => { s = (s >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
   const HALF = () => 0.5;
   const SC = [[{ militia: 20 }, { dagger: 20 }], [{ spear: 20 }, { spear: 20 }], [{ spear: 30, archer: 10, champion: 3 }, { spear: 20, dagger: 15, archer: 10 }], [{ spear: 2, form: 'circle' }, { dagger: 3 }], [{ greataxe: 8 }, { spear: 6, archer: 4, form: 'wall' }], [{ militia: 1 }, { dagger: 1 }]];
@@ -70,7 +70,7 @@ if (process.argv[2] === '--child') {
   function swing(P, atk, shBrk) { const sw = { t0: 0, t1: 0, atk, shBrk, r: 0.5 }; BC._t1549Strike(P.ctx, P.T, P.A, sw); }
   const L = [];
   // ① 끔
-  delete process.env.T1462_MORALE; arm(null); const f0 = fp();
+  process.env.T1462_MORALE = '0'; arm(null); const f0 = fp();
   L.push(['①', f0 === FP_OFF, '① 끔 = 바이트 같음 — 싸움 꼴 여섯 × 씨 넷의 판 지문이 T1549 전 코어와 같다', `${f0} ↔ ${FP_OFF}`]);
   // ② ㉠ k
   { arm('k=0.5'); const C = BC.createContext(); C.rng = HALF; BC._t1549Arms(C);
@@ -124,7 +124,7 @@ if (process.argv[2] === '--child') {
       v.sort((a, b) => a - b); return { ttk: v.length ? +v[Math.floor(v.length / 2)].toFixed(2) : null, lose: lN ? Math.round(100 * lD / lN) : null, win: wN ? Math.round(100 * wD / wN) : null }; };
     const good = (r) => (r.ttk == null || r.ttk >= 4) && r.lose != null && r.lose <= 50 && r.win <= 15;
     arm('k=0.45'); process.env.T1462_MORALE = 'self,nodesp,wound,nocommit,instant,breaknow'; const a1 = run({ militia: 20 }, { dagger: 20 }), a2 = run({ spear: 20 }, { spear: 20 });
-    arm(null); delete process.env.T1462_MORALE; const o1 = run({ militia: 20 }, { dagger: 20 }), o2 = run({ spear: 20 }, { spear: 20 });
+    arm(null); process.env.T1462_MORALE = '0'; const o1 = run({ militia: 20 }, { dagger: 20 }), o2 = run({ spear: 20 }, { spear: 20 });
     L.push(['⑨', good(a1) && good(a2) && !good(o1) && !good(o2), '⑨ 과녁(권고 k=0.45 · 사기 팔 다 · 8판) — ⓐ 한 몸이 죽기까지 가운데 ≥ 4초(죽은 몸이 있으면) · ⓑ 진 편 죽음 ≤ 50 % · 이긴 편 죽음 ≤ 15 %(민병 20 ↔ 석검 20 · 창 20 ↔ 20) · 끔은 안 선다', short({ a1, a2, o1, o2 })]); }
   process.stdout.write('@@' + JSON.stringify(L) + '\n');
   process.exit(0);
@@ -133,7 +133,7 @@ if (process.argv[2] === '--child') {
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const child = (bait) => {
-  const env = Object.assign({}, process.env); delete env.T1549_FIGHT_LEN; delete env.T1462_MORALE;
+  const env = Object.assign({}, process.env); env.T1549_FIGHT_LEN = '0'; env.T1462_MORALE = '0';   // [T2027] 켬 기본 — 아이는 끈 세계에서 시작
   const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 600000 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   try { const o = JSON.parse(line.slice(2)); return Array.isArray(o) ? o : [['0', false, '[전제] ' + JSON.stringify(o), '']]; } catch (e) { return [['0', false, '[전제] 아이 판이 돌았다', `rc ${r.status} · ${(r.stderr || '').slice(-400)}`]]; }
@@ -142,7 +142,7 @@ console.log('\n=== T1549 — 싸움 길이(`T1549_FIGHT_LEN` 끔 기본 · battl
 for (const [, c, m, d] of child()) ok(c, m, d);
 {
   const src = fs.readFileSync(BCF, 'utf8');
-  ok(/function _t1549Arms\(ctx\)\{ if\(ctx\._t1549\)return ctx\._t1549; const x=_bcKnob\('T1549_FIGHT_LEN'\);/.test(src) && /ctx\._t1549=null;/.test(src) && (src.match(/_bcKnob\('T1549_FIGHT_LEN'\)/g) || []).length === 1 && /if\(_T\.dir\)\{ _t1549Pre\(/.test(src),
+  ok(/function _t1549Arms\(ctx\)\{ if\(ctx\._t1549\)return ctx\._t1549; const x=_t2027Knob\('T1549_FIGHT_LEN'\);/.test(src) && /ctx\._t1549=null;/.test(src) && (src.match(/_t2027Knob\('T1549_FIGHT_LEN'\)/g) || []).length === 1 && /if\(_T\.dir\)\{ _t1549Pre\(/.test(src),
     '⑩ 정적 · 손잡이는 battle-core 한 곳(`_bcKnob` — env · 브라우저 window) · 판마다 다시 읽음 · dir 갈래는 `_T.dir` 뒤에만');
 }
 console.log('\n  ── 미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언)');
