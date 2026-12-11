@@ -20579,6 +20579,16 @@
    "core": true,
    "why": "core"
   },
+  "test-t2073-known-save.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "러너 한 판 470초 > 60초(안 돌림)",
+   "logSec": 470
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
