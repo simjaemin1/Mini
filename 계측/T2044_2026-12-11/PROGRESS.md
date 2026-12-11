@@ -15,3 +15,7 @@
 - 덧붙임 첫 의뢰: first-request.js 끝(임업3 wood×2 nearest 0.4s · 농촌17 wood×3 5s · 농촌5 광석 2개 새 사람 못 냄 → 새 사람이 낼 수 있는 의뢰 2개)
 [chainH] harness 끝 03:06 === T2044: 12건 중 PASS 12 · FAIL 0 ===
 [chainB] ci 끝 03:08
+- [03:12] 하네스 2차 12/0 · ci 표/yml/test-ci-list 16/0(1차 cap 120 에 빨 → chainD 가 cap 1200 으로 다시) · 돌아가는 사슬: chainB(probe1→probe2→core→srv→lack-order10→long) · chainD(옛 코드 빨강 e66e30f65 → ci2) · chainE(touched-harness --run, chainD 뒤) · chainA(baseline 1020:400 → base_on.txt)
+- 사슬이 죽으면: `setsid nohup bash 계측/T2044_2026-12-11/chain{B,D,E}.sh &` (단계마다 .done 으로 건너뜀) · baseline 은 chainA.sh 안 baseline 줄만 다시
+- 남은 것: 결과 읽기 → 보고 · 토큰 줄(session-tokens --since 2026-12-11T02:42) · 첫 의뢰 표 (first-request.js 결과) → /mnt/project-files/T2044/ 에는 보일 것 없음(그림 0)
+[chainB] probe1 끝 03:22

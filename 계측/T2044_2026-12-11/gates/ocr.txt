@@ -1,0 +1,1 @@
+# 옛 코드 빨강 — 하네스 = cb118ecd7 · 제품(server sim public lab) = e66e30f65 · 시한 1800초
