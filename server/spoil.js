@@ -305,6 +305,17 @@ const PRESERVE = {
     PRESERVE.pickle_fish.outBy = _FP.outBy('pickle');
     PRESERVE.pickle_fish.out = 'pickled_fish';   // 이름 없는 잡어(`fish`)를 절이면 생선 절임(남새 절임이 아니다)
   } }
+// ★★[T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 이 블록 무동작(종전 바이트)] **사냥 고기도 훈제를 탄다.**
+//   `smoke_meat` 줄(시설 · 날 수 · 땔감)은 그대로 — `from` 에 사냥 고기를 더하고 산출만 넣은 고기를 따른다(`outBy` · 위 어종 건어물과 같은 문법).
+//   `from[0]` 은 `meat_raw` 그대로다 — 훈제육(`smoked_meat`)의 열량은 종전처럼 날고기 한 개(`kcal._preservedKcal`).
+//   품목 · 까닭(왜 훈제육으로 안 내나 — 열량 1,200 ≠ 1,500)은 `game-meat.js` ⑤ 가 정본이다 · 보관일은 훈제육 곡선 그대로.
+{ let _GM = null; try { _GM = require('./game-meat'); } catch (e) { _GM = null; }
+  if (_GM && typeof _GM.preserveOn === 'function' && _GM.preserveOn()) {
+    const _sm = PRESERVED_ITEMS.smoked_meat.shelf, _ob = _GM.smokeOutBy();
+    for (const [id, it] of Object.entries(_GM.smokeItems())) { PRESERVED_ITEMS[id] = { ko: it.ko, shelf: _sm }; SHELF_DAYS[id] = _sm; }
+    PRESERVE.smoke_meat.from = [PRESERVE.smoke_meat.from, ...Object.keys(_ob)];
+    PRESERVE.smoke_meat.outBy = _ob;
+  } }
 
 // 이 레시피를 지금 걸 수 있나 — **상한 재료는 못 넣는다**(상한 걸 말려도 상한 것이다).
 //   반환: { ok, err } · `fresh` 는 부르는 쪽이 `ofAges` 로 이미 잰 값이다.
