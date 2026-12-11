@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
 // @bait 7   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
-// === scripts/test-t1469-den-move.js — 도적 소굴은 털 것이 없어지면 옮긴다(T1469 · 손잡이 `T1469_DEN_MOVE` 끔 기본 · T1404 ㉢ 문 위) ====
+// === scripts/test-t1469-den-move.js — 도적 소굴은 털 것이 없어지면 옮긴다(T1469 · 손잡이 `T1469_DEN_MOVE` · T2027 뒤 켬 기본 · 이 하네스는 묶음 열을 '0' 으로 두고 팔마다 켠다 · T1404 ㉢ 문 위) ====
 //
 // ★왜 [지시 T1469 · ★재민 11-23 판정 82 "나" · T1404 회부 6]
 //   소굴은 부팅에 한 번 고르고 저장에서 되살린다 — 털 것이 없어져도 그 자리다. 비축 0 열흘 문(㉢)이 서면 단이 통째로 흩어졌다.
@@ -133,6 +133,7 @@ const KN = ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1404_RA
 const child = (sub, knobs, bait) => {
   const env = Object.assign({}, process.env, { T1469H_SUB: sub });
   for (const k of KN.concat(['T1391_UNHAPPY_BANDIT', 'T1391_DEN_RICH', 'T1143_NO_DISSOLVE', 'BANDIT_FIXTURE', 'VILLAGE_NPC_CAP', 'T1078_BANDIT_ALL', 'T1039_BANDIT_BODY', 'T1079_BANDIT_CAMP', 'T1104_BANDIT_WALK', 'T627_TRIP_DAY', 'BANDIT_BODIES', 'T521_GANG_ARMS'])) delete env[k];
+  for (const k of KN.concat(['T1431_RAID_BATTLE', 'T1978_PAIR_RISK', 'T1462_MORALE', 'T1549_FIGHT_LEN'])) env[k] = '0';   // [land1140 · T2027] 도적 묶음이 미설정 = 켬이라 끔 팔은 '0' 으로 못 박는다(종전 미설정 세계)
   Object.assign(env, knobs || {});
   const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 300000 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
