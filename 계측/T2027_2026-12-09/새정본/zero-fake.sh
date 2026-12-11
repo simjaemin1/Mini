@@ -1,0 +1,3 @@
+cd /home/user/bg
+env T1404_DEN_ROUTE=0 T1404_GANG_FORAGE=0 T1404_GANG_SIZE=0 T1404_RAID_LURK=0 T1460_DEN_LAND=0 T1469_DEN_MOVE=0 T1431_RAID_BATTLE=0 T1462_MORALE=0 T1549_FIGHT_LEN=0 T1978_PAIR_RISK=0 TMPDIR=/tmp/t2027s3/zero node scripts/server-baseline-check.js 계측/서버기준선_2026-12-09_radius.json --plan 1020:400 --par 1 --vclock > /tmp/t2027s3/zero.out 2>&1; echo "rc=$?" >> /tmp/t2027s3/zero.out
+env T1857_FAKE=29:농촌3:rice:40 NODE_OPTIONS="--require /home/user/bg/계측/T2018_2026-12-09/t1857-fake.cjs" TMPDIR=/tmp/t2027s3/fake node scripts/server-baseline-check.js 계측/서버기준선_2026-12-09_radius.json --plan 1020:400,7:400,42:400 --par 1 --vclock > /tmp/t2027s3/fake.out 2>&1; echo "rc=$?" >> /tmp/t2027s3/fake.out
