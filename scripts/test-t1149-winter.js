@@ -9,7 +9,6 @@
 //         ⑥ 끔 = 무동작(표지 칸이 안 선다 · 값 · 후보 그대로)
 //         ⑦ 식량 수출 문턱 그대로(여름 37일치 = 안 판다 — 갈래가 문턱 사슬을 안 끊는다)
 'use strict';
-for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2034] 머리 env — 이 하네스는 ⓚ₂ 끈 세계(출생 K 종전)의 수를 잰다 · ⓚ₂ 켬 기본 뒤에도 끈 세계로
 const path = require('path');
 const { execFileSync } = require('child_process');
 let pass = 0, fail = 0;

@@ -54,12 +54,9 @@ if (process.env.T1783_CHILD) {
   process.exit(0);
 }
 
-function child(env, mut, raw) {
+function child(env, mut) {
   const e = Object.assign({}, process.env, { T1783_CHILD: '1', T1748_K_LAG: '1' });
   for (const k of ['T1783_K_FIELD_FULL', 'T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1753_K_NOW', 'T1760_MOD_IN_K', 'T1149_WINTER', 'T1783_MUT']) delete e[k];
-  if (!raw) {
-    for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) e[k] = '0';   // ★[T2034] 머리 env — ⓚ₂ 켬 기본 뒤에도 이 하네스의 "미설정" 은 끈 세계(셋 '0') · 진짜 미설정은 raw
-  }
   Object.assign(e, env);
   if (mut) e.T1783_MUT = JSON.stringify(mut);
   const r = spawnSync(process.execPath, [__filename], { env: e, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -70,7 +67,6 @@ const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - 
 const M = { T1769_K_FOOD_MARG: '1' };
 function runAll(mut) {
   return {
-    un: child({}, mut, true), on3: child({ T1769_K_FOOD_MARG: '1', T1769_BIRTH_IN_K: '1', T1783_K_FIELD_FULL: '1' }, mut),
     off: child({}, mut), off0: child({ T1783_K_FIELD_FULL: '0' }, mut), mOff: child(M, mut), mOff0: child(Object.assign({ T1783_K_FIELD_FULL: '0' }, M), mut),
     on: child(Object.assign({ T1783_K_FIELD_FULL: '1' }, M), mut), onM: child({ T1753_K_NOW: 'margx' }, mut),
     k2: child({ T1783_K_FIELD_FULL: '1', T1769_K_FOOD_MARG: '1', T1769_BIRTH_IN_K: '1' }, mut), k2M: child({ T1753_K_NOW: 'margx', T1760_MOD_IN_K: '1' }, mut),
@@ -79,8 +75,7 @@ function runAll(mut) {
 }
 function check(S) {
   const R = {}, all = Object.values(S).every(good);
-  R.a = all && !S.off.on && !S.off0.on && S.off.prodRaw === S.off0.prodRaw && S.off.pop === S.off0.pop && S.mOff.prodRaw === S.mOff0.prodRaw && S.mOff.pop === S.mOff0.pop
-    && S.un.on && S.un.prodRaw === S.on3.prodRaw && S.un.pop === S.on3.pop;   // ★[T2034] 진짜 미설정 = 셋 켬
+  R.a = all && !S.off.on && !S.off0.on && S.off.prodRaw === S.off0.prodRaw && S.off.pop === S.off0.pop && S.mOff.prodRaw === S.mOff0.prodRaw && S.mOff.pop === S.mOff0.pop;
   // 손 셈: 농부 0 → 1 × 1.3 × 1.2 = 1.56 · 기술 0 · 도구 1 → 1 × 1 × 1.2 = 1.2(옛 칸 × (1 + 부산물)) · (1.2 + 1.5) ÷ 2 × 1.4 × 1.25 = 2.3625(어부는 안 셈) · 도구 안 씀 → 1.5 × 1 × 1 = 1.5
   const fm = S.on.fm;
   R.b = all && !!fm && near(fm[0], 1.56) && near(fm[1], 1.2) && near(fm[2], 2.3625) && near(fm[3], 1.5)
@@ -107,7 +102,7 @@ if (process.argv.includes('--bait')) {
   for (const [k, x] of Object.entries(S)) if (!good(x)) console.log('   ' + k + ' ' + JSON.stringify(x));
   const R = check(S);
   const p = (x) => x && JSON.stringify({ prod: x.prodRaw, pop: x.pop });
-  ok(R.a, 'ⓐ 끔(머리 env · \'0\') = 종전(marg 켬 위에서도) · 진짜 미설정 = 셋 켬(T2034)', `미설정 ${p(S.un)} · 셋 켬 ${p(S.on3)} · 머리 env ${p(S.off)} · '0' ${p(S.off0)} · marg ${p(S.mOff)} · marg + '0' ${p(S.mOff0)}`);
+  ok(R.a, 'ⓐ 끔(미설정 · \'0\') = 종전(marg 켬 위에서도)', `미설정 ${p(S.off)} · '0' ${p(S.off0)} · marg ${p(S.mOff)} · marg + '0' ${p(S.mOff0)}`);
   ok(R.b, 'ⓑ 채움 곱 손 셈 + 켬(marg 위) = 계측 값 margx 같은 날 식량 칸 · ⓚ₂ = margx + MOD 30날 뒤 같음', `손 셈 ${JSON.stringify(S.on && S.on.fm)} · marg ${p(S.mOff)} · 켬 ${p(S.on)} · margx ${p(S.onM)} · ⓚ₂ ${p(S.k2)} · margx + MOD ${p(S.k2M)}`);
   ok(R.c, 'ⓒ marg 끔이면 무동작(손잡이만 켬 = 끔)', `손잡이만 ${p(S.solo)} · 끔 ${p(S.off)}`);
   const n = sites();

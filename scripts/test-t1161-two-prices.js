@@ -10,7 +10,6 @@
 //   ⑤ 빠름 — 두 칸이 전 표보다 빠르다(보고 칸 · 단언은 3배 이상)
 // 실행: node scripts/test-t1161-two-prices.js   (존 안 띄움 · 약 1분)
 'use strict';
-for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2034] 머리 env — 이 하네스는 ⓚ₂ 끈 세계(출생 K 종전)의 수를 잰다 · ⓚ₂ 켬 기본 뒤에도 끈 세계로
 if (process.env.T1074_FOOD_DEBT == null) process.env.T1074_FOOD_DEBT = '0';   // 거래소 형제 하네스(t988 · t835)와 같은 판 세계
 if (process.env.T858_NO_SHIELD == null) process.env.T858_NO_SHIELD = '0';
 // ★[T1220-K4] 행복 식(T1205 · land1051 켬 기본)이 이 판 세계(시드 7 · 120날)를 바꿔 ④-2 자명 통과 금지 문턱(성사 실행 > 10)이 6 으로 내려갔다 — 이 하네스는 두 칸 = 전 표만 잰다(행복 밖) · 끔으로 묶는다

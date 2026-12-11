@@ -20,7 +20,6 @@
 //
 // 실행: node scripts/test-t1226-job-flex.js   (존 안 띄움 · 몇 초)
 'use strict';
-for (const k of ['T1769_K_FOOD_MARG', 'T1769_BIRTH_IN_K', 'T1783_K_FIELD_FULL']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2034] 머리 env — 이 하네스는 ⓚ₂ 끈 세계(출생 K 종전)의 수를 잰다 · ⓚ₂ 켬 기본 뒤에도 끈 세계로
 const path = require('path');
 const fs = require('fs');
 const ROOT = path.join(__dirname, '..');
