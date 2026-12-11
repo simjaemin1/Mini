@@ -6383,7 +6383,7 @@ function _t1322FlushAll() { const A = SS.A, n = SS.count(); for (let s = 0; s < 
 //     걷는 몸 표(표 종류 3)의 길 배열은 그 몸의 `path`(T1340 ② 가 `_t791P` 와 같은 배열로 되살린다 — 표를 줄 때 술어가 같은 것을 본다)로.
 //   도장은 그대로 몸에 내린다(종전 T1340 ⑦) — 표가 산 동안 몸 칸은 안 읽힌다는 것이 거름의 전제이고, 깨울 때 표가 같은 값을 다시 쓴다.
 let _t1372SSSnap = null, _t1372SSPend = null;
-const _t1372SSStat = { snap: 0, rows: 0, applied: 0, miss: 0, path: 0 };
+const _t1372SSStat = { snap: 0, rows: 0, applied: 0, miss: 0, path: 0, stale: 0 };
 function _t1372SSTake() {
   if (SS.WQ_ON) SS.qAll('snap');   // ★[T1415 ②] 표 행을 뜨기 앞 — 주차 몸 칸을 다 쓴다
   const A = SS.A, n = SS.count(), rows = [], K = Object.keys(A).filter((k) => k !== 'GN');
@@ -6471,6 +6471,7 @@ function _t1372SSApply() {
     const pid = r.w ? (SimVillages.t1372PidAt ? SimVillages.t1372PidAt(r.w.v, r.w.i) : null) : r.pid;
     const s = pid != null ? SS.slot(pid) : -1, p = s >= 0 ? SS.own[s] : null;
     if (!p || p.pid !== pid || players.get(pid) !== p || (!r.w && !p.simCaravan)) { _t1372SSStat.miss++; continue; }
+    if (r.w && SimVillages.t2063Exact && !SimVillages.t2063Exact(p)) { _t1372SSStat.stale++; continue; }   // ★[T2063] 앞 종료 저장의 표 행 — 이 몸은 그 뒤(강제 종료 전) 하루 중 쓴 마을 행으로 섰다(몸 칸 `$all` 없음 · `_stuckPos` 없음) → 표 없이(종전 걸음 문)
     if (+r.TK === 3 && !(Array.isArray(p.path) && p.path === p._t791P && p.path.length === +r.PN)) { _t1372SSStat.path++; continue; }   // 길이 같은 길이 아니면 표 없이(종전 길)
     for (const k of Object.keys(r)) { if (k === 'pid' || k === 'w' || !(k in A)) continue; const v = r[k]; A[k][s] = typeof v === 'number' ? v : Number(v); }
     //   ★[T1382] 틱 번호(VT) — 종전엔 옛 프로세스 틱 번호 그대로라 둘째 틱에 모든 표가 '빠짐'(`gap`)으로 깨어 몸 칸이 한꺼번에 찍혔다(한 번에 돈 판은 계속 미룸).
@@ -6478,7 +6479,7 @@ function _t1372SSApply() {
     if (r.VTd != null && Number.isFinite(+r.VTd)) A.VT[s] = (_tick.n - 1) + (+r.VTd);
     SS.WPA[s] = +r.TK === 3 ? p.path : null; A.WK[s] = 0; _t1372SSStat.applied++;   // ★[T1399] 판정 표는 넘기지 않는다(마을 도장은 프로세스마다 0 부터 — 다시 뜬 판의 첫 결정이 다시 판정)
   }
-  console.log(`[${ZONE_ID}] 🦶 [T1372] 첫 거름 표 되살림 — ${_t1372SSStat.applied}/${rows.length} · 몸 없음 ${_t1372SSStat.miss} · 길 다름 ${_t1372SSStat.path}`);
+  console.log(`[${ZONE_ID}] 🦶 [T1372] 첫 거름 표 되살림 — ${_t1372SSStat.applied}/${rows.length} · 몸 없음 ${_t1372SSStat.miss} · 길 다름 ${_t1372SSStat.path}${_t1372SSStat.stale ? ` · 앞 종료 표(T2063) ${_t1372SSStat.stale}` : ''}`);
 }
 // 해 질 녘(표 2) — 걸음 문 밤 귀가 갈래의 해 몫 식 그대로(`_t670Ph` 틱 메모 · 판 시계 몸은 판 하루 축)
 let _t1322PhNow = NaN, _t1322Ph95 = 0;
