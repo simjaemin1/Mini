@@ -4685,7 +4685,7 @@ const T2019_VER = 'T2019/3';
 const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, bytes: 0, why: null };
 
 // =============================================================================
-// ★★[T2040 2026-12-11] 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE` — '1' 만 켬 · ★기본 끔 · 끔 = 시딩 길 바이트 같음)
+// ★★[T2040 2026-12-11] 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE` — ★T2069 켬 기본(미설정 = 켬 · `=0` 끔) · 끔 = 시딩 길 바이트 같음)
 //   무엇: 빈 세계 시딩(`seedVillages`)의 마을마다 지형 · 자리만 읽는 몫 — 큰집 자리(`findOpenCenter`) · 배치(`VillageLayout.generate`) ·
 //     부존(`extractLandParamsApprox`) · 곳간 자리(`pickGranarySpot`) — 를 T2019 거리 표와 같은 폴더(`_t2019Dir` · `T2019_DIST_CACHE=0` 이면 이것도 끔)에
 //     `seed-<존>-<열쇠>.json.gz` 로 적고 다음 빈 세계 부팅이 읽는다. 이름 짓기 · DB 행 넣기 · 길 칸 빼기(`_t1406PathCell`) · 로그 줄은 늘 그 판에서 돈다.
@@ -4695,7 +4695,7 @@ const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrot
 //     — 하나라도 다르면(마을이 지은 다리 · 환호처럼 열쇠 밖 세계 상태가 술어에 든 판) 빗나감 · 짓는다.
 //   못 담는 값(유한 아닌 수 · 배열 · 평범한 객체 밖)이 있으면 적지 않는다(왕복 검사 — JSON 이 바이트 그대로 되돌리는 것만).
 //   꼬리표는 표준 출력이 아니라 폴더의 `dist-cache.log`(T2030 멈춤 규칙과 같음).
-const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE === '1';
+const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE !== '0';   // ★[T2069 · PM 족보 1480] 켬 기본 — 미설정 = 켬 · 되돌림 `=0`(값 무변 캐시 · 끔 = 종전 시딩 길 바이트)
 const T2040_VER = 'T2040/2';   // ★[T2069] 2 = env 칸 규칙 바뀜
 //   ★폴더에 남길 열쇠 수(존 · 갈래마다) = 4 — 한 상자에서 같은 존의 다른 세계가 함께 도는 일은 기준선 판 · 하네스 판 · 첫 손님 판 · 러너 판 넷 남짓이라
 //     넷이면 서로 안 지우고, 파일 하나가 0.2 MB(거리 표) · 수 MB(시딩 표) 남짓이라 넷이어도 작다(T2030 회부 1).

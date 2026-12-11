@@ -2471,9 +2471,9 @@ if (_TERR_CACHE) console.log(`[${ZONE_ID}] 🗺️ 타일 지형 메모 ON — $
 // ★[T345] 메모가 부를 계산 함수 둘 — **한 번만 만든다**(걸음마다 만들던 클로저를 이것으로 바꾸었다).
 const _computeWaterCell = (tx, ty) => _terrain.isWaterCellLocal(ZONE_ID, tx * 32 + 16, ty * 32 + 16);
 const _computeRockCell = (tx, ty) => (typeof _terrain.isRockCellLocal === 'function') && _terrain.isRockCellLocal(ZONE_ID, tx * 32 + 16, ty * 32 + 16);
-// ★★[T2058 2026-12-11] 손잡이 `T2058_TILE_MEMO`('1' 만 켬 · ★기본 끔 · 끔 = 아래 두 줄 무동작 = 종전 바이트) — 이 메모를 디스크 표에서 깔고(첫 물음 전 · 여기) 부팅 끝(listen)에 적는다.
+// ★★[T2058 2026-12-11 · T2069 켬 기본] 손잡이 `T2058_TILE_MEMO`(미설정 = 켬 · `=0` 끔 = 아래 두 줄 무동작 = 종전 바이트) — 이 메모를 디스크 표에서 깔고(첫 물음 전 · 여기) 부팅 끝(listen)에 적는다.
 //   폴더 = T2019 거리 표 폴더(`T2019_DIST_CACHE=0` · `:memory:` 이면 끔) · 열쇠 · 증명 · 적는 규칙은 `terrain-memo-disk.js` 머리말(열쇠에 아래 함수 셋의 글자가 든다).
-const T2058_TILE_MEMO = process.env.T2058_TILE_MEMO === '1';
+const T2058_TILE_MEMO = process.env.T2058_TILE_MEMO !== '0';   // ★[T2069 · PM 족보 1480] 켬 기본 — 미설정 = 켬 · 되돌림 `=0`(값 무변 캐시)
 let _t2058 = null;
 if (T2058_TILE_MEMO && _TERR_CACHE) {
   try { const P = SimVillages.__labProbe._distProbe; _t2058 = require('./terrain-memo-disk').load({ dir: P.t2019Dir(db), zoneId: ZONE_ID, ZONE, cache: _TERR_CACHE, terrain: _terrain, fnText: [_computeWaterCell, _computeRockCell, _t333Prebake].map(String).join('\n'), log: P.t2040Log, prune: P.t2040Prune, bump: P.t2040Bump }); } catch (e) { _t2058 = null; }

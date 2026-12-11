@@ -3,7 +3,7 @@
 // @bait 3
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288 꼴] 존은 안 띄우지만(zone.js 글자만 읽음) 린트 ⑯d 자가 존 파일 이름을 띄우는 것으로 본다 — 머리 줄 하나로 맞춘다
-// === scripts/test-t2058-tile-memo.js — T2058 지형 타일 메모 디스크 표(손잡이 `T2058_TILE_MEMO=1` · 끔 기본 · `server/terrain-memo-disk.js`) ===
+// === scripts/test-t2058-tile-memo.js — T2058 지형 타일 메모 디스크 표(손잡이 `T2058_TILE_MEMO` · T2069 켬 기본 · `server/terrain-memo-disk.js`) ===
 //   딸린 프로세스마다 실지형(hanbando) 타일 메모(`terrain-tilecache` · 존 크기 그대로)를 새로 짓고, 정해 둔 타일 물음(강 한 점 둘레 상자 + 무작위 20,000 타일)을
 //   zone.js 와 같은 셈(`isWaterCellLocal / isRockCellLocal(존, 타일 가운데)`)으로 묻는다. 견주는 지문 = 답 차례 전부 · 메모 바이트 전부 · 셈 부름 수.
 //   ① 끔(표 안 부름) — 파일 0 · 답 지문 = 바탕
@@ -16,7 +16,7 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288 꼴]
 //   ⑧ 읽은 판이 새 타일을 더 물으면 합친 메모를 같은 열쇠로 다시 씀 — 다음 판은 두 물음 모두 셈 0
 //   ⑨ 존 · 갈래마다 최근 4 열쇠(T2040 와 같은 `_t2040Prune` · 접두 `tile-<존>-`) — 다섯 열쇠 뒤 파일 4
 //   ⑩ 열쇠 표 — 닫힘 파일 여덟(지형 JSON · zone-config · terrain · terrain-gen · segindex · region-profiles · minerals · tilecache) · env 에 지형 손잡이(T574_* · TERRAIN_SEG_INDEX · WORLD_SCALE · T1406_BRIDGES)
-//   ⑪ 글자 — 손잡이 `=== '1'` 만 켬 · zone.js 가 셈 함수 셋의 글자를 열쇠에 넘기고 listen 둘째 줄(굽기 조각을 건 뒤 · 0칸)에서 적음
+//   ⑪ 글자 — 켬 기본(T2069 · 미설정 = 켬 · `=0` 끔) · zone.js 가 셈 함수 셋의 글자를 열쇠에 넘기고 listen 둘째 줄(굽기 조각을 건 뒤 · 0칸)에서 적음
 //   미끼 셋(제품 `server/terrain-memo-disk.js` 한 곳씩 · 바꾼 자리 1곳):
 //     files  열쇠에서 닫힘 파일 내용을 뺌    → ④ 빨강(바뀐 지형인데 옛 메모를 읽음)
 //     env    열쇠에서 env 값을 뺌            → ⑤ 빨강
@@ -165,9 +165,9 @@ function copyTree() {
     assert.deepStrictEqual(F0.files, want); assert.strictEqual(F0.why, null);
     for (const k of ['T574_REGION', 'T574_S0', 'T574_NEW_ITEMS', 'TERRAIN_SEG_INDEX', 'T697_DAY_GC', 'WORLD_SCALE', 'T1406_BRIDGES']) assert(F0.env.includes(k), 'env ' + k);
   });
-  check('⑪ 글자 — 손잡이 `=== \'1\'` 만 켬 · zone.js 가 셈 함수 셋을 열쇠에 넘김 · listen 둘째 줄(굽기 조각을 건 뒤 · 0칸)에서 적음', () => {
+  check('⑪ 글자 — 켬 기본(미설정 = 켬 · `=0` 끔) · zone.js 가 셈 함수 셋을 열쇠에 넘김 · listen 둘째 줄(굽기 조각을 건 뒤 · 0칸)에서 적음', () => {
     const z = fs.readFileSync(path.join(ROOT0, 'server', 'zone.js'), 'utf8');
-    assert(z.includes("const T2058_TILE_MEMO = process.env.T2058_TILE_MEMO === '1';"));
+    assert(z.includes("const T2058_TILE_MEMO = process.env.T2058_TILE_MEMO !== '0';"));
     assert(z.includes("fnText: [_computeWaterCell, _computeRockCell, _t333Prebake].map(String).join('\\n')"));
     assert(/server\.listen\(PORT, \(\) => \{\n  _t333Prebake\(\);[^\n]*\n  if \(_t2058\) \{ try \{ require\('\.\/terrain-memo-disk'\)\.save\(\);/.test(z));
   });

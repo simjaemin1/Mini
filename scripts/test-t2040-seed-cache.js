@@ -3,10 +3,10 @@
 // @bait 6
 // @date-ok 기록 파일 줄 상한 픽스처(옛 줄의 날짜는 그냥 글자)
 'use strict';
-// === scripts/test-t2040-seed-cache.js — T2040 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE=1` · 끔 기본) ===
+// === scripts/test-t2040-seed-cache.js — T2040 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE` · T2069 켬 기본 = 미설정 · 끔 `=0`) ===
 //   정본 시딩(`seedVillages` — `_distProbe.seed`)을 실지형(hanbando) · 마을 후보 몇 곳(세계마다 다른 조각) · 새 SQLite DB 로 딸린 프로세스마다 한 번씩 돈다.
 //   견주는 지문 = DB 의 마을 · 건물 행 전부 + 돌려준 줄(이름 · 자리 · 부존 · 배치 — −0 까지) + 시딩 뒤 비옥도 마당 상자(`ta.fertBox()` — T742 메타 이름표가 싣는 값).
-//   ① 끔(미설정) — 시딩 표 셈 0 · 시딩 파일 0
+//   ① 끔(`=0`) — 시딩 표 셈 0 · 시딩 파일 0
 //   ② 켬 첫 판 — 빗나감 1 · 씀 1 · 지문 = 끔 지문
 //   ③ 켬 둘째 판 — 읽음 1 · 지음 0 · 지문 = 끔 지문 · 표준 출력 줄(ms 빼고) = 끔 줄
 //   ④ 지형 파일 한 바이트(복사한 트리의 hanbando-terrain.json 첫 강 폭 424 → 425) — 열쇠가 달라 빗나감 · 지음 · 지문 = 그 트리의 끔 지문
@@ -17,7 +17,7 @@
 //   ⑨ 기록 파일 줄 상한 — 70 KB 로 부풀린 `dist-cache.log` 가 한 판 뒤 256 줄 이하 · 끝 줄 = 이 판 꼬리표
 //   ⑩ 못 쓰는 폴더(파일 경로) — 조용히(쓰기 못 함 꼬리표만) · 지문 · 줄 같음
 //   ⑪ 둘 나란히(셋) 한 폴더 — 깨짐 0 · 파일 1 · 임시 파일 0 · 지문 셋 다 같음
-//   ⑫ 글자 — 손잡이는 `=== '1'` 만 켬(끔 기본)
+//   ⑫ 글자 — 켬 기본(`!== '0'` · T2069) · 켬 판은 다 미설정으로 돈다(②가 미설정 = 켬을 본다)
 //   ⑬ [T2069] 뺀 이름(러너 `T577_OUT` · `T577_DIR`)은 열쇠 밖 — 둘째 판이 읽음 · 실린 파일이 읽는 손잡이(`T697_DAY_GC=1`)를 더하면 빗나감 · 아무 파일도 이름을 안 가진 env((T99·99_FAKE — 글자에 없는 이름))는 열쇠 밖(읽음)
 //   ⑮ [T2069] 머리말 밖 env(`XLAYOUT_SHIFT` — 사본의 배치 코드가 읽어 답을 바꿈) — 빗나감 · 지문 = 그 env 의 끔 지문 ≠ 없을 때 지문
 //   ⑰ [T2069 덧 · T2058 회부 2] 최근 4 = 적은 · 읽은 차례(`cache-order.json`) — 방금 적은 파일의 고친 때를 2026-01-01 로 돌려도(가상 시계 판) 다음 판에 남고, 가장 먼저 적은 것이 나감
@@ -107,7 +107,7 @@ function envOf(o) {
   for (const k of Object.keys(env)) if (/^(T2040_|T2040T_|T2019_DIST_CACHE$)/.test(k)) delete env[k];
   env.DB_PATH = path.join(BASE, 'db', `w${++wn}-${process.pid}.db`); env.ZONE_ID = 'hanbando';
   env.T2019_DIST_CACHE = o.dir || '0';
-  if (o.on) env.T2040_SEED_CACHE = '1';
+  if (!o.on) env.T2040_SEED_CACHE = '0';   // ★[T2069] 켬 기본 — 켬 팔 = 미설정(기본 그대로) · 끔 팔 = '0'
   if (o.extra) Object.assign(env, o.extra);
   return env;
 }
@@ -203,7 +203,7 @@ function copyTree(name, mut) {
   const W1 = run({ dir: Dw, on: 1 }), W2 = run({ dir: Dw, on: 1, bridge: 1 }), W3 = run({ dir: Dw, on: 1, bridge: 1 });
   for (const [k, r] of Object.entries({ FE0, FE1, AE0, AE1, FS0, AS0, E4, FW, W1, W2, W3, E1, E2, E3, F0, F0d, A1, A2, FT, AT, FP, AP, C1, C2, FB, X0: X[0], X1: X[1], X2: X[2], X3: X[3], LG, NW, K7, K3 })) if (!r) { console.log('  ✗ 일꾼 출력 없음 ' + k); process.exit(1); }
   console.log(`  끔 시딩 ${F0.ms}ms · 켬 첫 판 ${A1.ms}ms(열쇠 ${A1.S.keyMs}ms · 쓰기 ${A1.S.writeMs}ms · 표본 ${A1.S.sam}칸) · 켬 둘째 판 ${A2.ms}ms(읽기 ${A2.S.readMs}ms · 증명 ${A2.S.q}칸 ${A2.S.checkMs}ms) · 마을 ${F0.n}`);
-  check('① 끔 — 표 셈 0 · 시딩 파일 0(폴더가 있어도)', () => {
+  check('① 끔(=0) — 표 셈 0 · 시딩 파일 0(폴더가 있어도)', () => {
     assert.strictEqual(F0.on, false); for (const r of [F0, F0d]) assert.strictEqual(r.S.hit + r.S.miss + r.S.wrote + r.S.bad, 0); assert.strictEqual(seeds(Dm).filter((f) => false).length, 0);
     assert(F0.n >= 3, '마을 ' + F0.n); assert.strictEqual(F0d.fp, F0.fp);
   });
@@ -268,9 +268,9 @@ function copyTree(name, mut) {
     assert.strictEqual(W1.S.wrote, 1); assert.strictEqual(W2.S.hit, 0, '다리 세계가 다리 없는 표를 읽음'); assert.strictEqual(W2.S.miss, 1); assert.strictEqual(W2.S.wrote, 1);
     assert.strictEqual(W2.fp, FW.fp); assert.strictEqual(W3.S.hit, 1, '같은 다리 세계는 읽어야'); assert.strictEqual(W3.fp, FW.fp); assert.notStrictEqual(W1.S.key, W2.S.key);
   });
-  check('⑫ 글자 — 손잡이는 `=== \'1\'` 만 켬', () => {
+  check('⑫ 글자 — 켬 기본(미설정 = 켬 · `=0` 끔)', () => {
     const src = fs.readFileSync(path.join(ROOT0, 'server', 'villages.js'), 'utf8');
-    assert(src.includes("const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE === '1';"));
+    assert(src.includes("const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE !== '0';"));
   });
   // 미끼
   function baitDir(n) { const d = path.join(BASE, 'bait-' + n); fs.rmSync(d, { recursive: true, force: true }); return d; }
