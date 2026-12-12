@@ -20811,6 +20811,50 @@
    "core": true,
    "why": "core"
   },
+  "test-t2117-village-hearth-fuel.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 5,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
