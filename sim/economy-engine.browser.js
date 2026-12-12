@@ -9805,10 +9805,10 @@ function _meanDay(t) {
 //   (실제 시계 판 T2139 m2: 1분에 창 918번 · 날 마감 머리 · 꼬리 교역 1.4 · 1.6초 · 마을 생활 틱 `noteNow`).
 //   창을 옮기는 규칙 · 바탕 값(`base`) · 더하는 차례는 그대로 두고, 하루치 값(`dayExposure` — 같은 (날, 고도, 완충) = 같은 수 · 주사위 0)만 떠난 창 둘에서 꺼내 쓴다
 //   ⇒ 같은 수를 같은 차례로 더한다 = 누적 값 비트 같음. 기억은 떠난 창 둘까지(창 하나 = 표 한 벌 길이 · 새 수 0).
-function _t2139Dx(t, day) {
+function _t2139Dx(t, last) {
   const M = t.mem;
-  if (M) for (const m of M) { const i = day - m.a; if (i >= 0 && i < m.dx.length) return m.dx[i]; }
-  return dayExposure(day, t.e, t.w);
+  if (M) for (const m of M) { const i = last - m.a; if (i >= 0 && i < m.dx.length) return m.dx[i]; }
+  return dayExposure(last - t.sh, t.e, t.w);   // ★[T2133 합침] 표는 밀림(sh)마다 따로 — 기억도 그 표의 밀림으로 센 하루치(글자는 T2133 하네스 닻 그대로)
 }
 function cumExposure(day, elevKm, damp) {
   const x = Number(day);
