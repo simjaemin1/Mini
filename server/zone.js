@@ -10071,6 +10071,9 @@ function handlePlayerInput(player, raw) {
     for (const k of ['cold', 'fatigue', 'injury', 'morale']) {
       if (typeof msg[k] === 'number') b[k] = Math.max(0, Math.min(1, msg[k]));
     }
+    // ★[T2126] 추위를 세우면 잘리지 않은 추위(`coldU` · T2045 켬 기본 뒤)도 함께 지운다 — 안 지우면 다음 걸음이 옛 u(> 1)에서 수렴을 이어
+    //   방금 0 으로 세운 cold 가 곧장 1 로 돌아갔다(e2e-ui ⑥ 전제 · ⑨ⓑ · ⑩ⓑ 빨강). `E2E_GIVE` 문 안 — 운영 부팅엔 도달 0(값 무변).
+    if (typeof msg.cold === 'number') delete b.coldU;
     send(player.ws, { type: 'gauges', hunger: Math.round(player.hunger), thirst: Math.round(player.thirst),
       vp: Math.round(player.vp || 0), cold: !!player._cold, body: Body.selfPayload(player) });
     // ★[T11] 소속도 세울 수 있게 한다 — `test-handoff-body` 가 **존을 넘어 소속이 사는지**를 재려면

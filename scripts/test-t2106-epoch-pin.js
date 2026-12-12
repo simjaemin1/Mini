@@ -2,6 +2,7 @@
 // @regress
 // @bait 1
 // @date-ok 주입 고정 시각(② 의 now0 — 판마다 같은 시각에서 셈)
+// @old-red-also scripts/lib-epoch-pin.js (T2126 — 재는 고침이 제품이 아니라 이 판 도구라, 옛 판에서는 도구도 옛 것으로 되돌려야 빨강이 선다 · `@harness-only` 는 못 담 — `../server/zone-config` 를 불러 test-harness-lint ⑳ 이 막는다)
 // === scripts/test-t2106-epoch-pin.js — 세계 시각 못 박기(`lib-epoch-pin` `todShift` · `E2E_NOW_SHIFT_MS`) [T2106 덧] ===
 //   제품 0 · 그림 판(`shot-*`) 도구의 자. 볼 것:
 //   ① 이름 · 수 → 시: day 12 · night 1 · dusk = 해 짐(낮 몫 끝) 48분 전 · 모르는 이름은 던짐.
