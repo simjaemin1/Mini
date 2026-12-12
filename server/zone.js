@@ -7850,8 +7850,13 @@ if (_T566_ON && Roads.pavedCount && Roads.pavedCount()) {
   _t566Stat.bootPavedMs = Date.now() - _t0;
   console.log(`[${ZONE_ID}] ★[T566] 부팅 — 다져진 길 ${_pk.size}셀 위 나무 ${_t566Stat.bootPavedCut}그루를 걷었다(둘레는 안 걷는다 · 리젠만 막는다 · ${_t566Stat.bootPavedMs}ms)`);
 }
+// ★★[T2132 · PM 결정 족보 1548 · 손잡이 없음] 아래 줄은 `Roads.init`(되돌림 **앞** · 벽시계 날 축)이 센 "꺼진 사이 풀린 칸"이다. 길 닳음 메모리를 되돌린 판(T1382 ㉡)은
+//   되돌린 상태가 그 칸을 다졌다고 보고 날 축도 저장한 날에서 잇는다(위 T2132) ⇒ 꺼진 사이 풀린 칸은 0 — 되돌림이 서면 이 줄이 넣은 몫을 걷는다(`_t2132DropBoot`).
+//   종전: 다진 칸 둘레 나무 136,192칸을 풀었다(live-d100b 1,474틱 · 합 13.2초 · 장부 씨 81,415). 되돌림 없는 부팅(옛 DB · `T1340_RESUME_EXACT=0`)은 종전 그대로.
+let _t2132BootN = 0;
+function _t2132DropBoot() { if (!_t2132BootN) return; const n = Math.min(_t2132BootN * 2, _t566RelPend.length); _t566RelPend.splice(0, n); _t566Stat.t2132Drop = _t2132BootN; _t566Stat.bootUnpaved = 0; console.log(`[${ZONE_ID}] ★[T2132] 길 닳음 되돌림 — 부팅이 벽시계 축으로 센 풀린 길 ${_t2132BootN}셀은 안 푼다(되돌린 칸은 다진 그대로)`); _t2132BootN = 0; }
 if (_T566_ON && Roads._S && Roads._S.bootUnpaved && Roads._S.bootUnpaved.length) {
-  { const W = _t566W(); for (const k of Roads._S.bootUnpaved) _t566RelPend.push(k % W, (k / W) | 0); }
+  { const W = _t566W(); for (const k of Roads._S.bootUnpaved) _t566RelPend.push(k % W, (k / W) | 0); _t2132BootN = Roads._S.bootUnpaved.length; }
   _t566Stat.bootUnpaved = Roads._S.bootUnpaved.length;
   console.log(`[${ZONE_ID}] ★[T566] 부팅 — 꺼진 사이 등급 2 아래로 내려간 길 ${_t566Stat.bootUnpaved}셀 — 시계가 서면 둘레를 푼다`);
 }
@@ -21790,7 +21795,7 @@ function _t1382MobRestore(o) {
 }
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Mob', () => (shuttingDown ? _t1382MobTake() : null), (v) => { if (v) _t1382MobRestore(v); });
 // ★[T1382 ㉡] 길 닳음 모듈 메모리 — 종료 저장에만 값 · 받는 즉시 건다(메타 읽기 = 마을 부팅 안 · 교역로 미리 파기보다 앞 — 같은 코스 지도로 판다)
-if (process.env.T1340_RESUME_EXACT !== '0' && Roads.t1382Dump) SimVillages.t742Bind('zone.t1382Roads', () => (shuttingDown ? Roads.t1382Dump() : null), (v) => { if (v && Roads.t1382Load(v)) console.log(`[${ZONE_ID}] 🛤️ [T1382] 길 닳음 되돌림 — 셀 ${v.cells.length} · 코스 ${v.coarse.length} · 다진 길 ${v.paved.length}`); });
+if (process.env.T1340_RESUME_EXACT !== '0' && Roads.t1382Dump) SimVillages.t742Bind('zone.t1382Roads', () => (shuttingDown ? Roads.t1382Dump() : null), (v) => { if (v && Roads.t1382Load(v)) { console.log(`[${ZONE_ID}] 🛤️ [T1382] 길 닳음 되돌림 — 셀 ${v.cells.length} · 코스 ${v.coarse.length} · 다진 길 ${v.paved.length}`); _t2132DropBoot(); } });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1372CG', () => (shuttingDown ? (_t1372CgStat.saved++, { g: [..._collGen], all: _collGenAll, br: _bridgeGen }) : null), (v) => { if (v && Array.isArray(v.g)) _t1372CgPend = v; });
 function _t1372CgApply() {
   const v = _t1372CgPend; _t1372CgPend = null; if (!v) return;
