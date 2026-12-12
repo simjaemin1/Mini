@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
-// @bait 4   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 5   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1422-side-work.js — 남는 시간에 하는 일: 쉬러 가기 전 문 하나(T1422) =====================================
 //
 // 지키는 것(서버 0 · 몇 초 · 운영 문 그대로 부른다):
@@ -28,10 +28,11 @@ const BAIT = (file, needle, rep) => `const __M=require('module'),__c=__M.prototy
 __M.prototype._compile=function(c,f){if(f===__F){globalThis.__baitN=c.split(${JSON.stringify(needle)}).length-1;if(globalThis.__baitN===1)c=c.replace(${JSON.stringify(needle)},${JSON.stringify(rep)});}return __c.call(this,c,f);};`;
 // ── ① 손잡이 ──
 const KC = `const V=require('./server/villages'),E=require('./sim/economy-sim');console.log(JSON.stringify({v:V.T1422_SIDE_WORK,k:V._t1422Probe.kinds(),e:E.T1422_SIDE_WORK}));`;
-let K0 = {}, K1 = {}, K2 = {}, K3 = {};
-try { K0 = kid({}, KC); K1 = kid({ T1422_SIDE_WORK: '1' }, KC); K2 = kid({ T1422_SIDE_WORK: 'build,wood' }, KC); K3 = kid({ T1422_SIDE_WORK: 'yes' }, KC); } catch (e) { K0 = { err: String(e).slice(0, 200) }; }
-ok(K0.v === false && K0.e === false && K0.k.length === 0 && K1.v === true && K1.k.join() === 'build,terr,food,wood' && K1.e === true && K2.k.join() === 'build,wood' && K3.v === false,
-  '① 손잡이 — 끔 기본 · `1` = 넷 · 쉼표 목록 · 엉뚱한 값 = 끔 · econ 같은 env', JSON.stringify({ K0, K1, K2, K3 }));
+let K0 = {}, K1 = {}, K2 = {}, K3 = {}, KU = {};
+try { KU = kid({}, KC); K0 = kid({ T1422_SIDE_WORK: '0' }, KC);   // ★[T2119] 켬 기본 — 끔 팔은 `0` · 미설정 팔(KU) = 켬
+  K1 = kid({ T1422_SIDE_WORK: '1' }, KC); K2 = kid({ T1422_SIDE_WORK: 'build,wood' }, KC); K3 = kid({ T1422_SIDE_WORK: 'yes' }, KC); } catch (e) { K0 = { err: String(e).slice(0, 200) }; }
+ok(K0.v === false && K0.e === false && K0.k.length === 0 && KU.v === true && KU.e === true && KU.k.join() === 'build,terr,food,wood' && K1.v === true && K1.k.join() === 'build,terr,food,wood' && K1.e === true && K2.k.join() === 'build,wood' && K3.v === false,
+  '① 손잡이 — 켬 기본(T2119 · 미설정 = 넷) · `0` = 끔 · `1` = 넷 · 쉼표 목록 · 엉뚱한 값 = 끔 · econ 같은 env', JSON.stringify({ KU, K0, K1, K2, K3 }));
 // ── ② ③ 문 ──
 //   마을 = econ 정본 마을(`createVillage`) + 생활층 칸 최소(집터 · 개간 크루 · 밭 셋) · 몸 = 집 앞 좌표 · 오늘 생활 날 `_hd`
 const SIDE = (pre, setup) => `${pre || ''}const V=require('./server/villages'),E=require('./sim/economy-sim');const FK=require('./server/chunk').forageKinds();const RES=process.env.NORES?[]:[{type:'tree',x:120,y:120,id:'r1'}].concat(FK.map((t,i)=>({type:t,x:130+i,y:130,id:'f'+i})));
@@ -46,7 +47,7 @@ try {
   S0 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: '1' }, SIDE('', PLENTY));
   S1 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: '1' }, SIDE('', PLENTY + 'vil._site={cx:5,cy:5};'));
   S2 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: 'wood' }, SIDE('', PLENTY + 'vil._site={cx:5,cy:5};'));
-  S3 = kid({ T400_BUILD_ACT: '0',}, SIDE('', HUNGRY + 'vil._site={cx:5,cy:5};'));
+  S3 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: '0' }, SIDE('', HUNGRY + 'vil._site={cx:5,cy:5};'));
   F1 = kid({ T1422_SIDE_WORK: 'food' }, SIDE('', PLENTY));
   F2 = kid({ T1422_SIDE_WORK: 'food' }, SIDE('', HUNGRY));
   F3 = kid({ T1422_SIDE_WORK: 'food', NORES: '1' }, SIDE('', HUNGRY));
@@ -90,5 +91,17 @@ let Bc = {}; try { Bc = kid({ T1422_SIDE_WORK: '1', T1226_JOB_FLEX: '1' }, LEDGE
 ok(Bc.baitN === 1 && !Bc.err && !ledOk(Bc), '⑦ 미끼 ⓒ — 바꾼 자리 1곳(남는 시간 몫 곱 뺌)인 econ 사본은 ④ 빨강', JSON.stringify({ baitN: Bc.baitN, half: Bc.h && Bc.b && +((Bc.h.w - Bc.a.w) / (Bc.b.w - Bc.a.w)).toFixed(4) }));
 let Bd = {}; try { Bd = kid({ T1422_SIDE_WORK: '1' }, HANDS(BAIT('server/villages.js', 'const pd = M[j] / dl;', 'const pd = M[j];'))); } catch (e) { Bd = { err: String(e).slice(0, 200) }; }
 ok(Bd.baitN === 1 && !Bd.err && !hOk(Bd), '⑦ 미끼 ⓓ — 바꾼 자리 1곳(사람-날 나눗셈 뺌)인 villages 사본은 ⑤ 빨강', JSON.stringify(Bd));
+// ── ⑧ ★[T2130] 곁일 개간은 묵은 밭 칸(`_farmSet` 안 · `_crop` 없음)이 있으면 안 고른다 ──
+//   픽스처(바꾼 자리 둘 · 세계 대신): 개간 수요 문 → 참 · 개간 자리(`_lifeFrontier`) → 칸 하나. 미끼는 그 위에 한 자리 더(묵은 칸 문 → 늘 거짓).
+const FIX = (extra) => { const R = [["(T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && !_t2130Fallow(vil, now)", 'true && !_t2130Fallow(vil, now)'], ['// ⓑ 개간(농부 개간 줄과 같은 일감)\n    const fr = _lifeFrontier(vil);', "// ⓑ 개간(농부 개간 줄과 같은 일감)\n    const fr = [{ cx: 9, cy: 9, f: '밭' }];"]].concat(extra || []);
+  return `const __M=require('module'),__c=__M.prototype._compile,__F=require('path').join(process.cwd(),'server/villages.js');globalThis.__baitN=[];
+__M.prototype._compile=function(c,f){if(f===__F){for(const [n,r] of ${JSON.stringify(R)}){const k=c.split(n).length-1;globalThis.__baitN.push(k);if(k===1)c=c.replace(n,r);}}return __c.call(this,c,f);};`; };
+const PLANTED = HUNGRY + "vil._farmSet.add('1,1');vil._farmSet.add('1,2');vil._crop=new Map([['1,1',{c:'rice',p:1}],['1,2',{c:'rice',p:1}]]);";
+const FALLOW = HUNGRY + "vil._farmSet.add('1,1');vil._farmSet.add('1,2');vil._crop=new Map([['1,1',{c:'rice',p:1}]]);";
+let G1 = {}, G2 = {}, G3 = {};
+try { G1 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX(), PLANTED)); G2 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX(), FALLOW)); G3 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX([['!_t2130Fallow(vil, now)', 'true']]), FALLOW)); } catch (e) { G1 = { err: String(e.stderr || e).split("\n").slice(0,8).join(" | ").slice(0,600) }; }
+const gOk = (a, b) => a.r === true && a.task === 'clear' && b.r === false && b.task === null;
+ok(!G1.err && String(G1.baitN) === '1,1' && gOk(G1, G2), '⑧ ★[T2130] 묵은 밭 칸 0 + 먹을 것 모자람 = 곁일 개간을 고른다 · 묵은 칸 하나라도 있으면 안 고른다(쉼)', JSON.stringify({ G1: [G1.r, G1.task], G2: [G2.r, G2.task], fix: G1.baitN, err: G1.err }));
+ok(String(G3.baitN) === '1,1,1' && !G3.err && !gOk(G1, G3), '⑧ 미끼 — 바꾼 자리 1곳(묵은 칸 문 → 늘 참)인 villages 사본은 ⑧ 빨강', JSON.stringify({ G3: [G3.r, G3.task], baitN: G3.baitN }));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
