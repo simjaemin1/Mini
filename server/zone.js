@@ -3888,6 +3888,7 @@ let _t1120CfgMemo = null;
 function _t1120Cfg() {
   if (_t1120CfgMemo) return _t1120CfgMemo;
   const verbs = {}, via = {};
+  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
   if (T1065_TOOL_GATE) {
     const types = [...new Set([...Object.keys(RECIPES), ...Object.keys(TOOL_EFFECTS)])];
     for (const [k, N] of Object.entries(T1065_NEED)) {
@@ -3904,7 +3905,18 @@ function _t1120Cfg() {
       for (const k of lootKeys(t)) if (!bare.has(k) && !via[k]) via[k] = { verb: v, res: t };
     }
   }
-  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via };
+  // ★★[T2138 · PM ⓑ 2026-12-12] bare = 맨손 E 로 얻는 재료 → 그것을 주는 자연물 종류(곁에서 E) — 「지금 할 일」 불 걸음이 "잔가지는 덤불에서 · 북동쪽 12걸음" 을 말하는 데 쓴다.
+  //   손으로 적지 않는다: ⓐ 문 없는 자연물 = 그 전리품(`lootOfResource` 키 · 덤불 → 열매 · 풀 · 잔가지) ⓑ 문 걸린 자연물 = 맨손 E 가 빠지는 곁 땅 줍기(`Forage.sourceAt`)가
+  //   "그 개체 곁이라서" 주는 것(③′ `rockNear` 술어가 서는 종류 = `_T1065_ROCK_TYPE` · 켬만 — 끔이면 위 ⓐ 로 바로 캔다). 세계 값 · 문 무변(welcome 글자만).
+  const bare = {};
+  const addBare = (k, t) => { const a = bare[k] || (bare[k] = []); if (a.indexOf(t) < 0) a.push(t); };
+  for (const t of Object.keys(ItemLabel.RESOURCE_VERBS)) {
+    if (!T1065_TOOL_GATE || !_t1065ResKind({ type: t })) { for (const k of lootKeys2(t)) addBare(k, t); continue; }
+    if (t !== _T1065_ROCK_TYPE) continue;
+    let s = null; try { s = Forage.sourceAt(0, 0, { forestMult: () => 0, isRock: () => false, isWater: () => false, rockNear: () => true }); } catch (e) { s = null; }
+    if (s && s.kind) addBare(s.kind, t);
+  }
+  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via, bare };
   return _t1120CfgMemo;
 }
 // ② 줍기 갈래의 이유 한 줄 — 그 일(채석 · 벌목)의 문이 이 사람에게 열릴 때까지 한 번(`_t1065Gate` 통과 갈래가 비운다)
@@ -4639,7 +4651,7 @@ const NPC_CLAIM_SIZE = 192;
 //   목록 = T671 ① 판의 실제 필드 합집합(리터럴 밖 60 · 빈도 차례). 목록 밖 필드는 종전대로 나중에 붙는다(드문 몸만 갈라진다).
 const T806_HOT_INOBJ = process.env.T806_HOT_INOBJ !== '0';   // ★[T806 ③] 걸음 몸통 칸을 객체 안에(NPC 리터럴) · ★[T818 ①] 켬 기본(PM 10-20) · 끔 탐침 `=0`
 const T671_SHAPE = process.env.T671_SHAPE !== '0';   // ★PM 10-07 켬 기본(바이트 같음 · 되돌림 =0)
-const T1422_SIDE = !!(process.env.T1422_SIDE_WORK && process.env.T1422_SIDE_WORK !== '0');   // ★[T1422] villages `_T1422_K` 와 같은 env(몸 칸 규약 — 아래 한 줄)
+const T1422_SIDE = process.env.T1422_SIDE_WORK !== '0';   // ★[T2119] 켬 기본 — `0` 만 끔   // ★[T1422] villages `_T1422_K` 와 같은 env(몸 칸 규약 — 아래 한 줄)
 const T1451_SITES_Z = process.env.T1451_SITES === '1';   // ★[T1451] villages `T1451_SITES` 와 같은 env(몸 칸 규약 — `_t671Shape` 한 줄)
 const T1502_ACT_FIX_Z = !!SimVillages.T1502_ACT_FIX;   // ★[T1502] villages.js 가 정한 손잡이를 받는다(env 읽는 자리 하나 — test-t1502-funnel ① · 몸 칸 규약 — `_t671Shape` 한 줄)
 function _t671Shape(p) {
@@ -7165,7 +7177,13 @@ Roads.init({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Ma
 const _t1001RoadDayMs = parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs;   // `Roads.init` 에 넘긴 그 하루 길이
 let _t1001RoadOff = null;
 if (T990_ECON_DAY && Roads.setEconDay) Roads.setEconDay(() => { const d = SimVillages.econDay ? SimVillages.econDay() : null; if (!Number.isFinite(d)) return null;
-  if (_t1001RoadOff === null) _t1001RoadOff = Math.floor((Date.now() - (WORLD.worldEpoch || 0)) / _t1001RoadDayMs) - d; return d + _t1001RoadOff; });
+  if (_t1001RoadOff === null) { _t1001RoadOff = Math.floor((Date.now() - (WORLD.worldEpoch || 0)) / _t1001RoadDayMs) - d; _t2132J0 = _t2132Jumped(); } return d + _t1001RoadOff - (_t2132Jumped() - _t2132J0); });
+// ★★[T2132 · T2121 뿌리 · PM 결정 족보 1548 · 손잡이 없음] **길 닳음 날 축은 저장한 날에서 잇는다** — 꺼져 있던 날은 아무도 안 걸은 날이 아니라 없던 날(재민 10-14 · 그 몫의 감쇠는 따라잡지 않는다).
+//   종전: 되돌린 오프셋(`zone.t1382RoadOff` · 저장한 econ 날과 짝)에 다시 뜬 econ 날(T728 ⑥ 날 뜀으로 꺼져 있던 날만큼 앞선 날)을 더해, 첫 길 날 넘김이 꺼져 있던 날 전부를 한 번에 감쇠했다
+//     (live-d100b 20,611날 = 다진 길 133,429칸 전부 풀림 · 길 하루 8.9초 · 하룻밤 20날 ≈ 5.5천 칸). ⇒ 오프셋이 선 뒤 이 프로세스에서 친 날 뜀만큼 뺀다.
+//   끊지 않은 판은 날 뜀 0 이라 바이트 같음 · 되돌린 오프셋은 저장 순간 것이라 J0 = 0(그 뒤 친 뜀은 다 꺼져 있던 날).
+let _t2132J0 = 0;
+function _t2132Jumped() { return (SimVillages.t728Jumped ? SimVillages.t728Jumped() : 0) | 0; }
 // ★[T1368 · 검사 카드 T1354 Q19] 새 사람이 맨손 · 조잡한 도구로 얻는 플레이어 품목 — 장부가 켬(T1341)에서 "새 사람이 낼 수 있는 의뢰"를 고를 때 읽는다(끔 = 장부가 안 쓴다).
 //   유도: 자연물 전리품 정본(`lootOfResource`)에서 맨손(덤불 · 약초) · 조잡한 도구(벌목 = 조잡한 돌도끼 · 채석 = 조잡한 돌괭이 — `T1065_NEED` 의 make)로 여는 자연물(나무 · 묘목 · 바위)의 몫
 //   + 맨손 줍기(`forage.sourceAt` 의 뭍 갈래 — 갈대 풀 · 숲 바닥 잔가지 · 자갈). 광맥(`ore`) · 운철은 금속 길이라 뺀다. 사본 0 — 표를 다시 적지 않고 정본 함수를 부른다.
@@ -7846,8 +7864,13 @@ if (_T566_ON && Roads.pavedCount && Roads.pavedCount()) {
   _t566Stat.bootPavedMs = Date.now() - _t0;
   console.log(`[${ZONE_ID}] ★[T566] 부팅 — 다져진 길 ${_pk.size}셀 위 나무 ${_t566Stat.bootPavedCut}그루를 걷었다(둘레는 안 걷는다 · 리젠만 막는다 · ${_t566Stat.bootPavedMs}ms)`);
 }
+// ★★[T2132 · PM 결정 족보 1548 · 손잡이 없음] 아래 줄은 `Roads.init`(되돌림 **앞** · 벽시계 날 축)이 센 "꺼진 사이 풀린 칸"이다. 길 닳음 메모리를 되돌린 판(T1382 ㉡)은
+//   되돌린 상태가 그 칸을 다졌다고 보고 날 축도 저장한 날에서 잇는다(위 T2132) ⇒ 꺼진 사이 풀린 칸은 0 — 되돌림이 서면 이 줄이 넣은 몫을 걷는다(`_t2132DropBoot`).
+//   종전: 다진 칸 둘레 나무 136,192칸을 풀었다(live-d100b 1,474틱 · 합 13.2초 · 장부 씨 81,415). 되돌림 없는 부팅(옛 DB · `T1340_RESUME_EXACT=0`)은 종전 그대로.
+let _t2132BootN = 0;
+function _t2132DropBoot() { if (!_t2132BootN) return; const n = Math.min(_t2132BootN * 2, _t566RelPend.length); _t566RelPend.splice(0, n); _t566Stat.t2132Drop = _t2132BootN; _t566Stat.bootUnpaved = 0; console.log(`[${ZONE_ID}] ★[T2132] 길 닳음 되돌림 — 부팅이 벽시계 축으로 센 풀린 길 ${_t2132BootN}셀은 안 푼다(되돌린 칸은 다진 그대로)`); _t2132BootN = 0; }
 if (_T566_ON && Roads._S && Roads._S.bootUnpaved && Roads._S.bootUnpaved.length) {
-  { const W = _t566W(); for (const k of Roads._S.bootUnpaved) _t566RelPend.push(k % W, (k / W) | 0); }
+  { const W = _t566W(); for (const k of Roads._S.bootUnpaved) _t566RelPend.push(k % W, (k / W) | 0); _t2132BootN = Roads._S.bootUnpaved.length; }
   _t566Stat.bootUnpaved = Roads._S.bootUnpaved.length;
   console.log(`[${ZONE_ID}] ★[T566] 부팅 — 꺼진 사이 등급 2 아래로 내려간 길 ${_t566Stat.bootUnpaved}셀 — 시계가 서면 둘레를 푼다`);
 }
@@ -13063,7 +13086,7 @@ setInterval(() => {
 //   (econ 날이 벽시계 날보다 늦은 순간 · 길 감쇠 날이 하루 늦어 같은 칸이 6.97 : 7 → 등급 0 : 1 → 몸 빠르기 1 : 1.1 · 다시 뜬 6분 뒤 첫 몸 갈림). 끔 = 종전.
 //   ★[T1970 · T1962 회부 2] 원자 저장(`checkpoint`)에도 싣는다 — 오프셋 꼴(23 B 밑)이라 OreOff 와 같은 꼴. 종료 저장에만 실려, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은
 //     첫 길 닳음 부름에 오프셋을 다시 뜬 순간으로 새로 굳혔다(다시 뜬 첫 틱 묶음 지문: 안 끊은 판 값 ↔ 비어 있음). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff - (_t2132Jumped() - _t2132J0) } : null), (v) => { if (v && Number.isFinite(v.o)) { _t1001RoadOff = v.o; _t2132J0 = 0; } });   // ★[T2132] 저장 = 지금 쓰는 실효 오프셋(뜀을 뺀 값) · 되돌림 = 저장 순간 짝이라 J0 0
 //   같은 꼴 — 광맥 리젠 시각 오프셋(`_t1001OreOff` — 첫 부름에 벽시계 − econ 날 × 하루로 굳는다)
 //   ★[T1962 · S5 T1951 회부 1] 원자 저장(하루 한가운데 체크포인트 — `checkpoint` 인자)에도 싣는다 — 종료 저장에만 실어, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 다시 뜬 순간에 오프셋을 새로 굳혀
 //     그날 광맥 리젠 시각이 어긋났다(셀 재고 → 타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
@@ -13794,9 +13817,10 @@ function _forageCtx(player) {
   };
 }
 // ★[T1065] 반경 안에 살아 있는 바위 개체가 있나(맨손 채석이 닫힌 판의 자갈 소스 — `forage.sourceAt` ③′)
+const _T1065_ROCK_TYPE = 'rock';   // ★[T2138] ③′ 곁 자갈 술어가 서는 자연물 종류 — 한 자리(아래 술어 · welcome `nextTool.bare` 가 같이 읽는다 · 값 무변)
 function _t1065RockNear(x, y, rad) {
   const list = qtResources ? qtResources.queryCircle(x, y, rad) : resources.values();
-  for (const r of list) if (r && r.type === 'rock' && r.hp > 0 && Math.hypot(r.x - x, r.y - y) <= rad) return true;
+  for (const r of list) if (r && r.type === _T1065_ROCK_TYPE && r.hp > 0 && Math.hypot(r.x - x, r.y - y) <= rad) return true;
   return false;
 }
 // ★[T1341] 「지금 할 일」 제 집 줄기 — 선 자리에서 가장 가까운 살아 있는 나무(벌목 · 나무가 나오는 개체) · 바위(채석 · 돌이 나오는 개체) 하나.
@@ -21916,7 +21940,7 @@ function _t1382MobRestore(o) {
 }
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Mob', () => (shuttingDown ? _t1382MobTake() : null), (v) => { if (v) _t1382MobRestore(v); });
 // ★[T1382 ㉡] 길 닳음 모듈 메모리 — 종료 저장에만 값 · 받는 즉시 건다(메타 읽기 = 마을 부팅 안 · 교역로 미리 파기보다 앞 — 같은 코스 지도로 판다)
-if (process.env.T1340_RESUME_EXACT !== '0' && Roads.t1382Dump) SimVillages.t742Bind('zone.t1382Roads', () => (shuttingDown ? Roads.t1382Dump() : null), (v) => { if (v && Roads.t1382Load(v)) console.log(`[${ZONE_ID}] 🛤️ [T1382] 길 닳음 되돌림 — 셀 ${v.cells.length} · 코스 ${v.coarse.length} · 다진 길 ${v.paved.length}`); });
+if (process.env.T1340_RESUME_EXACT !== '0' && Roads.t1382Dump) SimVillages.t742Bind('zone.t1382Roads', () => (shuttingDown ? Roads.t1382Dump() : null), (v) => { if (v && Roads.t1382Load(v)) { console.log(`[${ZONE_ID}] 🛤️ [T1382] 길 닳음 되돌림 — 셀 ${v.cells.length} · 코스 ${v.coarse.length} · 다진 길 ${v.paved.length}`); _t2132DropBoot(); } });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1372CG', () => (shuttingDown ? (_t1372CgStat.saved++, { g: [..._collGen], all: _collGenAll, br: _bridgeGen }) : null), (v) => { if (v && Array.isArray(v.g)) _t1372CgPend = v; });
 function _t1372CgApply() {
   const v = _t1372CgPend; _t1372CgPend = null; if (!v) return;

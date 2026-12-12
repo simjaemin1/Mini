@@ -30,7 +30,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
   const uses = [/if \(T990_ECON_DAY && Roads\.setEconDay\) Roads\.setEconDay\(/, /dayRoads: T990_ECON_DAY \? \(SimVillages\.T2103_VOC_MEMO \? [^\n]*? : \(\) => Roads\.dayTick\(\)\) : null,/,
     /const _npcOreNow = \(\) => \{ if \(T990_ECON_DAY\)/, /\n  if \(T990_ECON_DAY\) \{\n    const now = _npcOreNow\(\);/].map((r) => r.test(Z));
   ok(/const T990_ECON_DAY = process\.env\.T990_ECON_DAY !== '0';/.test(Z) && reads === 1 && uses.every(Boolean)
-    && /_t1001RoadOff = Math\.floor\(\(Date\.now\(\) - \(WORLD\.worldEpoch \|\| 0\)\) \/ _t1001RoadDayMs\) - d; return d \+ _t1001RoadOff;/.test(Z)
+    && /_t1001RoadOff = Math\.floor\(\(Date\.now\(\) - \(WORLD\.worldEpoch \|\| 0\)\) \/ _t1001RoadDayMs\) - d; _t2132J0 = _t2132Jumped\(\); \} return d \+ _t1001RoadOff - \(_t2132Jumped\(\) - _t2132J0\);/.test(Z)
     && /_t1001OreOff = Date\.now\(\) - d \* _t990OreDayMs; return d \* _t990OreDayMs \+ _t1001OreOff;/.test(Z),
     "⓪ 손잡이 — `!== '0'` 하나(★[T1001] 켬 기본 · 되돌림 `=0`) · 쓰는 자리 넷이 그 상수 · 길 · 광맥 부팅 맞춤 몫", `env 읽기 ${reads} · 자리 ${uses.map(Number).join('')}`);
 }

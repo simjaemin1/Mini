@@ -7996,8 +7996,12 @@ function _t1182Escort(body,dtMs,players) {
     _t1182Walk(path,p,Math.min(path.len,path.prog+_t1182Step(dtMs),Math.max(path.prog,target)),dtMs);
   }
 }
+// ★★[T2132 덧 · T2121 덧 표 · 손잡이 없음] **머묾 끝 귀로 출발은 한 틱에 몫 50 ms 까지** — 넘으면 남은 몸은 다음 틱에(같은 날 · 같은 차례 · 몸 차례 그대로).
+//   왜: 다시 뜬 판은 꺼져 있던 동안 머묾 끝이 다 지나 머묾 몸이 첫 틱에 한꺼번에 귀로에 선다(live-d100b 마감 창 +30초 = 12대 · 길 사슬 `_t1320Chain` 이 한 대 1.5초 · 한 틱 18.6초).
+//   몫 50 ms 는 이 줄의 상수(새 손잡이 0). 가상 시계 판은 한 콜백 안에서 시계가 안 흘러 몫이 바닥나지 않는다(기준선 판 바이트 같음). 실제 시계 판은 미룬 몸이 몇 틱 늦게 선다(날 · 차례는 그대로).
 function tickCaravanBodies(now) {
   const bodies = state.caravanBodies;
+  state._t2132RetMs = 0;   // ★[T2132 덧] 이 틱 귀로 출발 몫(ms) — 셈 칸은 state 에(함수 글자를 따로 평가하는 자도 그대로 돈다)
   const frameDtMs = Math.min(500, Math.max(1, now - (state._carTickAt || now)));
   state._carTickAt = now;
   if (T775_RESUME && T661_ON && state.ready) _t775Resume(now);   // ★[T775] 다시 뜬 판 — 첫 경계를 기다리지 않는다(끔 = 이 줄 무동작)
@@ -8029,7 +8033,7 @@ function tickCaravanBodies(now) {
     if (body.phase === 'linger') {
       p.vx = 0; p.vy = 0;
       _escortMarch(body, dtMs, players);   // ★[convoy] 머묾 중에도 호위는 후미 정위치로 수렴·정지
-      if (_st >= body.lingerUntil) startReturnLeg(body, now);   // ★[T1253] 켬 = 머묾 끝도 econ 날 시계 · 알갱이 시각(끔 = `_st` 가 `now`)
+      if (_st >= body.lingerUntil) { const _rs = state._t2132RetSt || (state._t2132RetSt = { defer: 0, maxOne: 0 }); if (state._t2132RetMs >= 50) { _rs.defer++; continue; } const _r0 = Date.now(); startReturnLeg(body, now); const _rd = Date.now() - _r0; state._t2132RetMs += _rd; if (_rd > _rs.maxOne) _rs.maxOne = _rd; }   // ★[T2132 덧] 틱 몫 · ★[T1253] 켬 = 머묾 끝도 econ 날 시계 · 알갱이 시각(끔 = `_st` 가 `now`)
       continue;
     }
     const c = body.c;
@@ -17338,7 +17342,7 @@ function _lifeAct(npc, s) {   // ★[액션 라벨 가시화] 행동 라벨 세�
   if (npc._lifeAct !== s) { npc._lifeAct = s; npc._lifeActAt = Date.now(); }
 }
 // ★★★[T1422 2026-11-21 · ★재민 11-21 "영토 넓히기나 집 짓기, 필요시 사냥이나 채집 등을 하는 게 맞지 않나..? 만들어"] **쉬러 가기 전 문 하나** —
-//   손잡이 `T1422_SIDE_WORK`(끔 기본 · `1` = 넷 다 · 아니면 쉼표 목록 `build,terr,food,wood` — 후보 일마다 나눠 켠다 · 끔 = 종전 바이트).
+//   손잡이 `T1422_SIDE_WORK`(★T2119 켬 기본 · 미설정 = `1` = 넷 다 · `0` = 끔 · 아니면 쉼표 목록 `build,terr,food,wood` — 후보 일마다 나눠 켠다 · 끔 = 종전 바이트).
 //   종전: 그날 몫이 차면 · 반일 오후(집터 없을 때) · 농부 아침 창을 놓친 날 · 밭 일감이 없는 날(순찰)에 몸은 집 앞 '휴식'(또는 밭 순찰)뿐이다.
 //   켬 — 그 자리들이 `_lifeGoHome(npc, '휴식')` 앞에서 이 함수 하나를 묻는다(자리마다 흩지 않는다). 마을에 지금 할 일이 있으면 그 일의 몸 길을 탄다:
 //     ⓐ `build` 짓다 만 집터(반일 징발과 같은 줄 — 마을 집터 · 의뢰 집터 · `T400_BUILD_ACT` 켬이면 마을 집터는 크루가 진다)
@@ -17360,10 +17364,24 @@ const T1451_SITES = process.env.T1451_SITES === '1';
 const T1451_CREW_FREE = process.env.T1451_CREW_FREE === '1';
 const T1451_FARM_CALL = process.env.T1451_FARM_CALL === '1';
 const _t1451St = { cut: [0, 0], cutMs: [0, 0], call: 0, noCall: 0 };
-const _T1422_K = (() => { const x = process.env.T1422_SIDE_WORK || ''; if (!x || x === '0') return null; const all = ['build', 'terr', 'food', 'wood']; const L = x === '1' ? all : x.split(',').filter((k) => all.indexOf(k) >= 0); return L.length ? new Set(L) : null; })();
+const _T1422_K = (() => { const x = (process.env.T1422_SIDE_WORK === undefined || process.env.T1422_SIDE_WORK === '') ? '1' : process.env.T1422_SIDE_WORK; if (x === '0') return null;   // ★[T2119] 켬 기본(판정 30) — 미설정 = `1` · `0` 만 끔
+  const all = ['build', 'terr', 'food', 'wood']; const L = x === '1' ? all : x.split(',').filter((k) => all.indexOf(k) >= 0); return L.length ? new Set(L) : null; })();
 const T1422_SIDE_WORK = !!_T1422_K;
 const _t1422St = { ask: 0, rest: 0, build: 0, clear: 0, terr: 0, food: 0, wood: 0, why: {}, ms: {}, pd: {} };
 function _t1422Kind(k) { return !!(_T1422_K && _T1422_K.has(k)); }
+// ★★[T2130 2026-12-12 · S1 · 판정 30 "값으로 골라" · 새 수 0 · 새 손잡이 0 · `T1422_SIDE_WORK` 켬 길 안에서만(끔 = 이 함수를 안 부른다)]
+//   곁일 개간은 **그 마을에 묵은 밭 칸(`_farmSet` 안 · `_crop` 항목 없음 = 심기지 않은 칸)이 하나라도 있으면 값 0** — 묵은 칸은 새로 일군 칸이 줄 것을 품 없이 이미 준다.
+//   T2119: 로컬 꼴 세계(live-d100b)의 묵은 칸 1,120 은 농부 0 인 마을 여덟(광산3 · 4 · 어촌1 · 임업1 · 3 · 4 · 5 · 농촌1)의 밭 전부였고, 켬 곁일 개간 369 칸이 거의 다 그 마을에 붙어 묵었다(심긴 +4).
+//   평시 개간 문(농부 개간 · `_lifeNeedClear` · T1606)은 안 건드린다. 마을 · 틱(`now`)마다 한 번 센다(같은 틱 안 몸들은 같은 답).
+const _t2130M = new WeakMap(), _t2130St = { q: 0, fallow: 0 };
+function _t2130Fallow(vil, now) {
+  let m = _t2130M.get(vil); if (m && m.now === now) return m.v;
+  let v = false; const C = vil._crop; _t2130St.q++;
+  for (const k of vil._farmSet) if (!C || !C.has(k)) { v = true; break; }
+  if (v) _t2130St.fallow++;
+  if (m) { m.now = now; m.v = v; } else _t2130M.set(vil, { now, v });
+  return v;
+}
 function _t1422Side(vil, npc, now, why) {
   if (!_T1422_K || !vil || !vil.econ || !npc) return false;
   const d = npc._hd;
@@ -17371,7 +17389,7 @@ function _t1422Side(vil, npc, now, why) {
   _t1422St.ask++; _t1422St.why[why] = (_t1422St.why[why] || 0) + 1;
   const E = _lifeEcon(), e = vil.econ;
   const go = (t, lab) => { if (_T1444) { t.side = 1; npc._t1444At = now; } npc._lifeTask = t; npc._workT = now; npc._t1422D = d; npc.behavior = 'wander'; npc.targetX = t.px; npc.targetY = t.py; npc.gatherTarget = null; _lifeAct(npc, lab); return true; };
-  if (_t1422Kind('terr') && vil._farmSet && (T1451_CREW_FREE || vil._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) {   // ★[T1451 ㉴] 켬 = 개간 자리 상한 걷음(한 칸 한 몸 — `_claim` 그대로)   // ⓑ 개간(농부 개간 줄과 같은 일감)
+  if (_t1422Kind('terr') && vil._farmSet && (T1451_CREW_FREE || vil._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && !_t2130Fallow(vil, now)) {   // ★[T2130] 묵은 밭 칸이 있으면 곁일 개간 값 0   // ★[T1451 ㉴] 켬 = 개간 자리 상한 걷음(한 칸 한 몸 — `_claim` 그대로)   // ⓑ 개간(농부 개간 줄과 같은 일감)
     const fr = _lifeFrontier(vil); let best = null, bd = 1e9;
     for (const c2 of fr) { const k = c2.cx + ',' + c2.cy; if (vil._claim.has(k) || vil._farmSet.has(k)) continue; const dx = c2.cx * SZ + 16 - npc.x, dy = c2.cy * SZ + 16 - npc.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = c2; } }
     if (best) { vil._claim.add(best.cx + ',' + best.cy); vil._clearCrew++; t1399Bump(vil); _t1422St.clear++;
@@ -26766,6 +26784,7 @@ function __e2eForceDeed(vid, kind) {
 //     `|| 0` 로 뭉개면 "0 = 없음" 이 되어 첫날에 벽시계로 잘못 떨어진다(하네스에서 실제로 그랬다:
 //     달력이 "3402년 봄 1일" 로 떴다 — 에폭이 먼 과거라 벽시계 일수가 컸던 것이다).
 function econDay() { return (state.world && Number.isFinite(state.world.day)) ? (state.world.day | 0) : null; }
+function t728Jumped() { return _t2132Jumped; }   // ★[T2132] 읽기만
 // ★[T484 ①] 분수 게임일 — econ 의 날 D + 그 날의 경계(`econDayToMs(D)`)에서 흐른 몫. 경계를 넘었는데 econ 이 아직 D 에 있어도 1 을 넘어 **이어진다**(계단 0).
 //   ★★[T871 2026-10-22 · T856 회부 1 · 손잡이 `T871_ONE_CLOCK`(T885 켬 기본 · `=0` 끔 = 위 종전 식 그대로)] **시계 하나 — 몸 기온의 날 = econ 날.**
 //     끔이면 몫이 1 을 넘어 이어진다 — econ 마감이 하루보다 길면(빠른 시계 250ms · 밀린 마감) 몸은 econ 보다 며칠 앞의 기온을 산다(T871 ① 표 · 서버 판 평균 2.5일).
@@ -27109,7 +27128,9 @@ function _t2120Wake(now) {
   _t2120Stat.n++; _t2120Stat.last = Object.assign({ at: now, g0: L0, g }, R);
   console.log(`[${state.zoneId}] ⏯ [T2120] 얼었다 깸 — 틱 틈 ${(gap / 60000).toFixed(1)}분 · 날 뜀 ${k}(econ 날 ${R.day} → ${W.day | 0} · 이미 도착했어야 할 캐러밴 ${R.due | 0}) · 건너뛴 날 정산 0`);
 }
+let _t2132Jumped = 0;   // ★[T2132] 이 프로세스에서 친 날 뜀(T728 ⑥) 합 — 길 닳음 날 축이 저장한 날에서 잇게 존이 뺀다(꺼져 있던 날의 감쇠는 따라잡지 않는다 · 재민 10-14)
 function _t1827JumpNow(W, nd, R) {
+  _t2132Jumped += Math.max(0, (nd | 0) - (W.day | 0));
   W.day = nd;
   //   ★[T2156 · 손잡이 없음 · 날이 안 뛰는 판은 이 줄 무동작] 뛰는 순간 이미 선 캐러밴 몸(T1182 · 걸음 시계 = econ 날 시계)의 걸음 시계 원점도 뛴 만큼 옮긴다.
   //     안 옮기면 원점이 뜀 앞 날에 남아 몸이 뛴 날 수만큼의 "밀린 알갱이"를 진다 — 머물던 몸은 그걸 다 갚을 때까지 장을 못 떠난다(T2148 §5 · t1827 ⑧ 40날 뜀 = 실제 164초).
@@ -27332,6 +27353,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   T1438_DECAY, t1438HouseAt, t1438HitHouse, t1438RepairHouse, t1438Stat, __t1438: { villageDay: (v) => _t1438VilDay(v), find: _t1438Find, parts: _t1438Parts, collapse: _t1438Collapse, V: _t1438V, load: (b) => _t1438Load(b), ded: (v) => _t1438Ded(v), fp: (type, cx, cy) => _vbFootprint(type, cx, cy),
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
+  t2130Stat: () => Object.assign({}, _t2130St),   // ★[T2130] 곁일 개간 묵은 칸 문(물음 · 막음)
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
@@ -27391,7 +27413,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1372PidAt: (v, i) => { const vil = state.byDbId && state.byDbId.get(v); return vil && vil.npcPids ? (vil.npcPids[i] ?? null) : null; },   // ★[T1372 ⓒ] 존이 벽 세대를 저장 값으로 되돌렸다 — 닿음 기억 도장은 저장 그대로(T1340 ③′ 다시 찍기 안 함)
   t742Bind, t742On: () => T742_ZONE, t742Stat: () => _t742Stat,   // ★[T742] 존 · 모듈 메모리 영속(손잡이 · 거는 문 · 계측)   // ★[T740] 메모리 전용 마을 칸 영속(손잡이 · 계측)
   T1241_SCH: { SCH_HALF_R, SCH_FARMW_R },   // ★[T1241] 사건 시뮬이 걸음 토막 끝을 일과 문턱에 맞춘다(읽기만 · 사본 0)
-  init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
+  init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, t728Jumped, t2132RetSt: () => state._t2132RetSt || null, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
  
   chiefOf, chiefGreetAsk, chiefGreetHas, chiefWalking, kinWrite,   // ★[T785] 마을 칸 쓰기(회관 행)
   bedSlotOf,   // ★[T540] 관측 — 침대 슬롯·집(`/walkdbg`)   // ★[T529] 촌장이 온다(손잡이 `T529_CHIEF_WALKS` · 읽는 곳 하나)

@@ -36,7 +36,7 @@ console.log('\n=== T1827 원자 모드 스냅 · 날 넘김 — 다시 떠도 �
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
 ok(V.includes("const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';"), "손잡이 `'0'` 만 끔 · 켬 기본(T1837)");
-ok(V.includes(BAITS[0][1]) && V.includes('else if (R.jump > 0) _t1827JumpNow(W, nd, R);') && /function _t1827JumpNow\(W, nd, R\) \{\n  W\.day = nd;\n/.test(V),
+ok(V.includes(BAITS[0][1]) && V.includes('else if (R.jump > 0) _t1827JumpNow(W, nd, R);') && /function _t1827JumpNow\(W, nd, R\) \{\n(  _t2132Jumped \+= [^\n]*\n)?  W\.day = nd;\n/.test(V),
   '끔 = 종전 날 뜀 그대로(같은 몸통 `_t1827JumpNow`) · 켬도 스냅 없는 부팅은 그 자리');
 ok(V.includes("Graph.fail('inconsistent world boundary')") || fs.readFileSync(path.join(ROOT, 'server', 'war-snapshot-host.js'), 'utf8').includes("Graph.fail('inconsistent world boundary')"), '거절 검사(스냅 날 ≠ 세계 날)는 그대로');
 

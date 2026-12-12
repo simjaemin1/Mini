@@ -24316,6 +24316,52 @@
    "core": false,
    "why": "3판만 잼"
   },
+  "test-t2138-fire-steps.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 2.9,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
+  },
   "test-t2114-door-can-make.js": {
    "cls0": "나",
    "runs": [
@@ -24403,6 +24449,28 @@
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2132-road-day-resume.js": {
+   "cls0": "다",
+   "why0": "존 · t1308 판 다섯(가상 시계)",
+   "cls": "나",
+   "maxSec": 81,
+   "same5": null,
+   "core": false,
+   "why": "81초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 81,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
   },
   "test-t2127-boot-day-ruler.js": {
    "cls0": "다",
