@@ -265,14 +265,15 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   const n2 = await nx();
   const q = await page.evaluate(() => (window.__onbGet ? window.__onbGet().quest : null));
   const hasQ = !!(g && g.lines && g.lines.length >= 3 && q);
-  ok(!!n2 && n2.stage === (hasQ ? 'quest' : 'rest'), `★칸이 인사 한 통대로 넘어갔다 — ${hasQ ? '의뢰' : '빈 판(쉼터)'}`, JSON.stringify(n2 && [n2.stage, n2.item]));
-  ok(!!n2 && !n2.target && !(await box()).arrowShown, '게이트 안 — 화살이 숨는다(닿았다)');
+  //   ★[T2138] 빈 판(급한 일 없음)이면 칸은 불 하나를 피우는 걸음(`fireStep` — 덤불 · 바위 · 나무 쪽 목표가 설 수 있다 · 화살 대신 글 T1204) — 종전 "쉬어 가기"는 도구 문 표가 없는 판에서만
+  ok(!!n2 && (hasQ ? n2.stage === 'quest' : n2.fireStep === true), `★칸이 인사 한 통대로 넘어갔다 — ${hasQ ? '의뢰' : '빈 판(불 걸음 · T2138)'}`, JSON.stringify(n2 && [n2.stage, n2.item]));
+  { const sh = (await box()).arrowShown; ok(!!n2 && (hasQ ? (!n2.target && !sh) : (!!n2.target === !!sh)), '게이트 안 — 의뢰면 화살이 숨는다(닿았다) · 빈 판이면 불 걸음 목표가 있을 때만 화살', JSON.stringify([n2 && !!n2.target, sh])); }
   ok(!!(n2 && V) && n2.place === `${V.name} 마을 안`, '자리 — "마을 안"', n2 && n2.place);
   if (hasQ) {
     const name = n2.item.replace(/ \d+개 구해 오기$/, '');
     ok(n2.item.endsWith(`${q.remain}개 구해 오기`) && g.lines[1].indexOf(name) >= 0, '의뢰 — 남은 양(서버 remain) · 품목 이름이 촌장 말 속 그 이름', `${n2.item} · ${g.lines[1]}`);
   } else {
-    ok(!!n2 && n2.item === '쉬어 가기' && !!g.lines[1] && n2.guide.indexOf(g.lines[1]) >= 0, '빈 판 — 촌장이 한 말(둘째 줄)이 칸에 그대로', n2 && n2.guide.slice(0, 60));
+    ok(!!n2 && n2.fireStep === true && String(n2.guide || '').indexOf('모닥불에 ') >= 0, '빈 판 — 칸이 모닥불 값과 그 첫 걸음을 말한다(T2138 · 촌장 말 "모닥불 곁에서 쉬게" 는 말풍선에 그대로)', n2 && JSON.stringify(n2.guide).slice(0, 80));
   }
   await snap('next-02-village');
 
@@ -283,7 +284,7 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   for (let i = 0; i < 30; i++) { await sleep(500); n3 = await nx(); if (n3 && n3.place && !/마을 안$/.test(n3.place)) break; }
   ok(!!(n3 && V) && (n3.place === `${V.name} 나루터` || n3.place === `${V.name} 어귀`), '자리 — 도착 둘레(서버 빈터 반경)면 나루터 · 어귀', n3 && n3.place);
   if (hasQ) ok(!!(n3 && n3.target) && (await box()).arrowShown && Math.abs(n3.target.x - want.x) <= 1, '의뢰 — 마을 밖이면 화살이 다시 그 마을(납품할 곳) 쪽', JSON.stringify(n3 && n3.target));
-  else ok(!!n3 && n3.stage === 'rest' && !n3.target, '빈 판 — 화살 없음(쉼터 자리는 클라가 모른다 — 새 값 0)', n3 && n3.stage);
+  else { const sh = (await box()).arrowShown; ok(!!n3 && n3.fireStep === true && (!!n3.target === !!sh), '빈 판 — 어귀에서도 불 걸음(T2138) · 목표가 있을 때만 화살', JSON.stringify([n3 && n3.item, n3 && !!n3.target, sh])); }
 
   // ── ④ 손잡이 ──────────────────────────────────────────────────────────────────
   console.log('\n④ 손잡이 — 걷으면 숨고 되돌리면 선다');
