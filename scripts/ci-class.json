@@ -23686,6 +23686,52 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2113-old-hearth-queue.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 21,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 20,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 21,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "srv": true
   }
  },
  "at": "2026-12-11"

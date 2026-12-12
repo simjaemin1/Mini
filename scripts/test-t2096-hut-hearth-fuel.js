@@ -22,7 +22,7 @@ const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..');
 const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const BAITS = {
-  b1: [[' && !_t2096OwnHut(b)) for (const e of _t1066Hearths(b))', ') for (const e of _t1066Hearths(b))']],
+  b1: [['        const _own = _t2096OwnHut(b);', '        const _own = false;']],   // ★[T2113] 목록 문이 여러 줄로 바뀜(대기열 남은 화덕은 받기만)
   b2: [["    if (_h2096 && (b.type === 'floor' || b.type === 'hut')) continue;   // ★[T2096]", '    // 미끼 ㉡']],
 };
 function child(dbFile, arm) {
