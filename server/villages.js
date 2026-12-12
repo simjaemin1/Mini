@@ -17489,7 +17489,7 @@ function _t2154Step(vil, npc, now, day, job) {
   if (loot && job === 'lumberjack' && _m0 > 0) {   // ★[T2183 ②] 벤 그루 무게 → 곳간(단 = kg ÷ 3 · 세금 몫은 국고)
     const u = _m0 / _T2154_U, B = _t2154WoodBudget(vil, day);
     const g = _lifeEcon().actToGranary(vil.econ, 'wood', u, null, null) || 0;
-    B.got += u; _t2154St.wood.kg += _m0; _t2154St.wood.inU += g;
+    B.got += u; B.kg = (B.kg || 0) + _m0; B.inU = (B.inU || 0) + g; B.n = (B.n || 0) + 1; _t2154St.wood.kg += _m0; _t2154St.wood.inU += g;
   }
   npc.behavior = 'wander'; npc.gatherTarget = null; _lifeAct(npc, job === 'lumberjack' ? '벌목' : '채집');
   return true;
@@ -27469,7 +27469,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
   t2130Stat: () => Object.assign({}, _t2130St),   // ★[T2130] 곁일 개간 묵은 칸 문(물음 · 막음)
-  T2154_SIDE_SITES, t2154Stat: () => JSON.parse(JSON.stringify(_t2154St)), _t2154Probe: { sites: (vil, j, day) => _t2154Sites(vil, j, day), step: (vil, npc, now, day, j) => _t2154Step(vil, npc, now, day, j), budget: (vil, day) => _t2154WoodBudget(vil, day) },   // ★[T2154] 곁일 영토 현장(하네스 · 관찰기)
+  T2154_SIDE_SITES, t2154Stat: () => JSON.parse(JSON.stringify(_t2154St)), _t2154Probe: { sites: (vil, j, day) => _t2154Sites(vil, j, day), step: (vil, npc, now, day, j) => _t2154Step(vil, npc, now, day, j), budget: (vil, day) => _t2154WoodBudget(vil, day), woodDay: (vil) => { const C = _t2154M.get(vil); return C && C.wb ? Object.assign({}, C.wb) : null; } },   // woodDay = 읽기만(관찰기 · 캐시를 안 만든다)   // ★[T2154] 곁일 영토 현장(하네스 · 관찰기)
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
