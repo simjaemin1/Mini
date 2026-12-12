@@ -7,7 +7,7 @@
 //   ① 목마름 2단계 → 물 걸음 · 쪽 · 걸음이 실제 자리와 맞음(본 칸의 가장 가까운 민물 · `onbWaterNear`)
 //   ② 바다만 보이면 가리키지 않음("물가를 찾으십시오" · 나루터 도착이면 꼬리 · 아니면 꼬리 없음)
 //   ③ 물 바로 옆(서버 E 와 같은 네 칸)이면 E 글 · 안 가 본 물은 안 가리킴 · 개울 · 우물도 마실 물
-//   ④ 배고픔 2단계 → 가방의 먹을 것(서버 표 `foodEffects` 허기 > 0) 이름 · 가방이 비면 본 덤불(남의 땅 밖 것 먼저) · 게시판 줄은 갚을 것이 먹을 것일 때만
+//   ④ 배고픔 2단계 → 가방의 먹을 것(서버 표 `foodEffects` 허기 — 하나 먹어 +1 이상) 이름 · 가방이 비면 본 덤불(남의 땅 밖 것 먼저) · 게시판 줄은 갚을 것이 먹을 것일 때만
 //   ⑤ 몸이 멀쩡하면(단계 0 · 1) 칸 차례 · 글자가 종전과 한 글자도 안 다름(여러 단계 칸) · 무들에서 밀린 축도 깎는 중이면 선다
 //   ⑥ 덧 — 칸 없는 손님의 남의 땅 알림: 마을마다 게임 하루 한 번
 // 실행: node scripts/test-t2163-body-step.js
@@ -31,7 +31,7 @@ function fakeDom() {
   return doc;
 }
 const CELL = 32, CX = 100, CY = 100;
-const FX = { berry: { hunger: 6, thirst: 4 }, meat_raw: { hunger: 10, thirst: 0, hpDelta: -3 }, food_cooked: { hunger: 9, thirst: 2 }, herb: { thirst: 1 } };
+const FX = { berry: { hunger: 6, thirst: 4 }, meat_raw: { hunger: 10, thirst: 0, hpDelta: -3 }, food_cooked: { hunger: 9, thirst: 2 }, herb: { hunger: 0.3, thirst: 1 } };
 const BARE = { berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['berry_bush'], pebble: ['rock'] };
 function run(src) {
   const C = { console, Math, JSON, Map, Set, WeakMap, Array, Object, String, Number, Date, isFinite, document: fakeDom(), innerWidth: 1440, innerHeight: 900, uiCfg: {}, window: {}, conns: new Map(), primaryZoneId: 'hanbando', myAbsPredicted: { x: 0, y: 0 } };
@@ -157,7 +157,7 @@ ok(R.adj, '★③ 물 바로 옆(서버 E 와 같은 네 칸)이면 E 글');
 ok(R.fog && R.fogSeen, '③ 안 가 본 칸의 물은 가리키지 않음 · 가 본 칸이면 가리킴');
 ok(R.stream && R.well, '③ 개울 · 우물도 마실 물', R.wellTxt);
 ok(R.bag, '★④ 배고픔 2단계 → 가방의 먹을 것 이름(해 없는 것 · 배가 더 차는 것 먼저)', R.bagTxt);
-ok(R.herbNo, '④ 허기를 안 채우는 것(약초)은 먹을 것으로 안 셈');
+ok(R.herbNo, '④ 하나 먹어 허기가 +0 인 것(약초 · 서버 알림 반올림)은 먹을 것으로 안 셈(T2163 판 농촌22)');
 ok(R.bush, '★④ 가방이 비면 본 덤불 — 가까운 남의 땅 덤불보다 땅 밖 덤불', R.bushTxt);
 ok(R.landOnly, '④ 덤불이 다 남의 땅 안이고 게시판 먹을 것이 없으면 땅 밖으로 걸으라(게시판 줄 없음)');
 ok(R.board && R.boardNo && R.boardYes, '④ 게시판 줄은 받은 판에 갚을 것이 먹을 것인 부탁이 남았을 때만');

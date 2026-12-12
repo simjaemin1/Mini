@@ -801,7 +801,7 @@ function onbFirePlan(I, K) {
 //   목마름 · 배고픔이 함께 서면 단계가 높은 것 · 같으면 목마름. 풀리면(2단계 밑) null — 종전 차례 그대로(몸 멀쩡한 손님의 칸 글자 무변).
 //   물 = 본 칸(안개 `_seenChunks`) 가운데 가장 가까운 마실 물(민물 · 개울 · 우물 — 바다 아님 · `I.water()` = `onbWaterNear`) ·
 //     물 바로 옆(서버 `_waterVerb` 와 같은 네 칸)이면 E 글 · 본 물이 없으면 "물가를 찾으십시오"(나루터 도착이면 꼬리).
-//   먹을 것 = 가방(서버 표 `foodEffects` 의 허기 > 0) → 본 자연물 가운데 그것을 주는 것(welcome `nextTool.bare` · 남의 땅 밖 · 곧게 닿는 것부터 — T2146 · T2158 `onbNearRes`)
+//   먹을 것 = 가방(서버 표 `foodEffects` 의 허기 — 하나 먹어 +1 이상) → 본 자연물 가운데 그것을 주는 것(welcome `nextTool.bare` · 남의 땅 밖 · 곧게 닿는 것부터 — T2146 · T2158 `onbNearRes`)
 //     → 게시판 부탁의 갚을 것이 먹을 것(클라가 받은 판 `boardPaneData` 에 있을 때만) → "둘레에 보이지 않습니다".
 //   ★순수 함수(입력 → 한 칸 · DOM 0) — `onbNextPlan` 이 맨 먼저 부른다. 하네스(`test-t2163-body-step`)가 제품 글자 그대로 부른다.
 function onbBodyPlan(I, K) {
@@ -830,7 +830,7 @@ function onbBodyPlan(I, K) {
       guide: [`목이 마릅니다. 둘레에 본 마실 물이 없습니다. 물가를 찾으십시오${dock ? ' — 나루터는 물가에 있습니다' : ''}.`] };
   }
   const FX = I.foodFx || {}, bag = I.bag || {};
-  const eat = (k) => !!(FX[k] && (+FX[k].hunger || 0) > 0);
+  const eat = (k) => !!(FX[k] && Math.round(+FX[k].hunger || 0) >= 1);   // 하나 먹어 허기가 오르는 것(서버 먹음 알림 "허기 +n" 과 같은 반올림 — 약초는 +0 · T2163 판 농촌22)
   const inBag = Object.keys(bag).filter((k) => (bag[k] || 0) >= 1 && eat(k));
   if (inBag.length) {
     inBag.sort((p, q) => (((+FX[q].hpDelta || 0) >= 0) - ((+FX[p].hpDelta || 0) >= 0)) || ((+FX[q].hunger || 0) - (+FX[p].hunger || 0)) || (p < q ? -1 : 1));   // 해 없는 것 · 배가 더 차는 것 먼저
@@ -1052,7 +1052,7 @@ function onbBoardFood() {
   const bd = (typeof boardPaneData !== 'undefined') ? boardPaneData : null;
   const FX = (typeof foodEffects !== 'undefined' && foodEffects) || {};
   if (!bd || !Array.isArray(bd.rows)) return null;
-  for (const r of bd.rows) if (r && r.rewItem && (r.remain | 0) > 0 && FX[r.rewItem] && (+FX[r.rewItem].hunger || 0) > 0) return r.rewItem;
+  for (const r of bd.rows) if (r && r.rewItem && (r.remain | 0) > 0 && FX[r.rewItem] && Math.round(+FX[r.rewItem].hunger || 0) >= 1) return r.rewItem;
   return null;
 }
 // ★[T2163] 본 칸 가운데 가장 가까운 마실 물 → { x, y 절대(칸 가운데), kind: 'fresh'|'stream'|'well', d } · 물 바로 옆이면 { adj: true } · 없으면 null
