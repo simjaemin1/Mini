@@ -24195,6 +24195,52 @@
    "same5": null,
    "core": false,
    "why": "3판만 잼"
+  },
+  "test-t2138-fire-steps.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 2.9,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
   }
  },
  "at": "2026-12-11"

@@ -3886,6 +3886,7 @@ let _t1120CfgMemo = null;
 function _t1120Cfg() {
   if (_t1120CfgMemo) return _t1120CfgMemo;
   const verbs = {}, via = {};
+  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
   if (T1065_TOOL_GATE) {
     const types = [...new Set([...Object.keys(RECIPES), ...Object.keys(TOOL_EFFECTS)])];
     for (const [k, N] of Object.entries(T1065_NEED)) {
@@ -3902,7 +3903,18 @@ function _t1120Cfg() {
       for (const k of lootKeys(t)) if (!bare.has(k) && !via[k]) via[k] = { verb: v, res: t };
     }
   }
-  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via };
+  // ★★[T2138 · PM ⓑ 2026-12-12] bare = 맨손 E 로 얻는 재료 → 그것을 주는 자연물 종류(곁에서 E) — 「지금 할 일」 불 걸음이 "잔가지는 덤불에서 · 북동쪽 12걸음" 을 말하는 데 쓴다.
+  //   손으로 적지 않는다: ⓐ 문 없는 자연물 = 그 전리품(`lootOfResource` 키 · 덤불 → 열매 · 풀 · 잔가지) ⓑ 문 걸린 자연물 = 맨손 E 가 빠지는 곁 땅 줍기(`Forage.sourceAt`)가
+  //   "그 개체 곁이라서" 주는 것(③′ `rockNear` 술어가 서는 종류 = `_T1065_ROCK_TYPE` · 켬만 — 끔이면 위 ⓐ 로 바로 캔다). 세계 값 · 문 무변(welcome 글자만).
+  const bare = {};
+  const addBare = (k, t) => { const a = bare[k] || (bare[k] = []); if (a.indexOf(t) < 0) a.push(t); };
+  for (const t of Object.keys(ItemLabel.RESOURCE_VERBS)) {
+    if (!T1065_TOOL_GATE || !_t1065ResKind({ type: t })) { for (const k of lootKeys2(t)) addBare(k, t); continue; }
+    if (t !== _T1065_ROCK_TYPE) continue;
+    let s = null; try { s = Forage.sourceAt(0, 0, { forestMult: () => 0, isRock: () => false, isWater: () => false, rockNear: () => true }); } catch (e) { s = null; }
+    if (s && s.kind) addBare(s.kind, t);
+  }
+  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via, bare };
   return _t1120CfgMemo;
 }
 // ② 줍기 갈래의 이유 한 줄 — 그 일(채석 · 벌목)의 문이 이 사람에게 열릴 때까지 한 번(`_t1065Gate` 통과 갈래가 비운다)
@@ -13708,9 +13720,10 @@ function _forageCtx(player) {
   };
 }
 // ★[T1065] 반경 안에 살아 있는 바위 개체가 있나(맨손 채석이 닫힌 판의 자갈 소스 — `forage.sourceAt` ③′)
+const _T1065_ROCK_TYPE = 'rock';   // ★[T2138] ③′ 곁 자갈 술어가 서는 자연물 종류 — 한 자리(아래 술어 · welcome `nextTool.bare` 가 같이 읽는다 · 값 무변)
 function _t1065RockNear(x, y, rad) {
   const list = qtResources ? qtResources.queryCircle(x, y, rad) : resources.values();
-  for (const r of list) if (r && r.type === 'rock' && r.hp > 0 && Math.hypot(r.x - x, r.y - y) <= rad) return true;
+  for (const r of list) if (r && r.type === _T1065_ROCK_TYPE && r.hp > 0 && Math.hypot(r.x - x, r.y - y) <= rad) return true;
   return false;
 }
 // ★[T1341] 「지금 할 일」 제 집 줄기 — 선 자리에서 가장 가까운 살아 있는 나무(벌목 · 나무가 나오는 개체) · 바위(채석 · 돌이 나오는 개체) 하나.
