@@ -24520,8 +24520,8 @@ function tickSubsistence(v, day) {
   for (const [r, perNpc] of Object.entries(SUBSISTENCE_PER_NPC)) {
     if (r === 'food') continue; // v1 tickVillage가 처리
     if (r === 'wood' && v1.T1725_WOOD_NEED) continue;   // ★[T1725 ⓐ] 켬 = 나무는 안 당긴다(효과 0 당김 · 끔 = 무동작)
-    if (v1.T2093_SUBSIST_NO_FOOD && v1.t2093DietEats(v, r)) continue;
-    if (T2112_SUBSIST_NO_DUP !== null && T2112_SUBSIST_NO_DUP.has(r)) continue;   // ★[T2112] 켬 = 실제 길로 이미 나가는 여섯은 안 당긴다(끔 = 무동작)   // ★[T2093] 켬 = 식단이 먹는 칸은 안 당긴다(먹은 만큼만 열량 · 끔 = 무동작)
+    if (v1.T2093_SUBSIST_NO_FOOD && v1.t2093DietEats(v, r)) continue;   // ★[T2093] 켬 = 식단이 먹는 칸은 안 당긴다(먹은 만큼만 열량 · 끔 = 무동작)
+    if (T2112_SUBSIST_NO_DUP !== null && T2112_SUBSIST_NO_DUP.has(r)) continue;   // ★[T2112] 켬 = 실제 길로 이미 나가는 여섯은 안 당긴다(끔 = 무동작)
     const need = N * perNpc;
     const have = v.storage[r] || 0;
     const take = Math.min(need, have);

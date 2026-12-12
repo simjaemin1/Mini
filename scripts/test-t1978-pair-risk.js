@@ -45,6 +45,7 @@ check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글�
     let cut = now.replace(/\/\/ ★★\[T1978 [\s\S]*?\nconst T1978_PAIR_RISK[^\n]*\n/, '').replace(/\/\/ ★★\[T1978 [\s\S]*?\n\}\n(?=function _legRiskV2)/, '');
     cut = cut.replace(', t2077: gangs.filter(g=>g._t1404M).map(g=>[g,g._t1404M])', '');   // ★[T2077 · 2026-12-12] 원자 저장의 단 통행 기억 칸(되살림 줄은 위 strip 의 `[T2077` 로 빠진다)
     cut = cut.replace(/module\.exports = \{ tickSubsistence,   \/\/ ★\[T2093\][^\n]*\n/, 'module.exports = {\n');   // ★[T2093 · land1145] 자급 인출 손잡이 두 줄(당김 건너뜀 줄은 위 strip · 내보내기 머리는 여기서 종전 글자로)
+    cut = cut.replace(/\/\/ ★★\[T2112 [\s\S]*?\n\}\)\(\);\n/, '').split('\n').filter((l) => !/T2112_SUBSIST_NO_DUP/.test(l)).join('\n');   // ★[T2112 · 2026-12-12] 두 번 잡히던 살림 몫 손잡이(머리 묶음 · 건너뜀 줄 · 내보내기 줄)
     cut = cut.replace(/function _t1978Hit[\s\S]*?\n\}\nfunction _t1978Decay[\s\S]*?\n\}\n/, '');
     cut = cut.replace(/  if \(T1978_PAIR_RISK\) world\.banditPairRisk = [\s\S]*?\n  \};\n/, '');
     cut = cut.replace(' if (T1978_PAIR_RISK) S.t1978 = new Map();', '').replace(/module\.exports = \{ t1978: [^\n]*?pairs: \(\) => S\.pairs \}, /, 'module.exports = { ');
