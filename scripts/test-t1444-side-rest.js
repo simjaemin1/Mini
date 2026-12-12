@@ -29,7 +29,7 @@ const BAIT = (file, needle, rep) => `const __M=require('module'),__c=__M.prototy
 __M.prototype._compile=function(c,f){if(f===__F){globalThis.__baitN=c.split(${JSON.stringify(needle)}).length-1;if(globalThis.__baitN===1)c=c.replace(${JSON.stringify(needle)},${JSON.stringify(rep)});}return __c.call(this,c,f);};`;
 // ── ① ──
 const KC = `const E=require('./sim/economy-sim'),V=require('./server/villages');console.log(JSON.stringify({e:E.T1422_LEISURE,v:V.T1444_REST}));`;
-const K = {}; for (const [n, env] of Object.entries({ off: {}, side: { T1422_SIDE_WORK: '1' }, idle: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'idle' }, s2: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'side' }, site: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'allsite' }, junk: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'yes' } })) K[n] = run(env, KC);
+const K = {}; for (const [n, env] of Object.entries({ off: { T1422_SIDE_WORK: '0' }, side: { T1422_SIDE_WORK: '1' }, idle: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'idle' }, s2: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'side' }, site: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'allsite' }, junk: { T1422_SIDE_WORK: '1', T1422_LEISURE: 'yes' } })) K[n] = run(env, KC);
 ok(K.off.e === '' && K.off.v === false && K.side.e === 'all' && K.side.v === true && K.idle.e === '' && K.idle.v === false && K.s2.e === 'side' && K.s2.v === false && K.site.e === 'allsite' && K.site.v === true && K.junk.e === '',
   '① 값 — 끔 판 = 종전 · 남는 시간 켬 판 빈 값 = `all` · `idle` = ㉠ · `side` = ㉡ · `allsite` · 엉뚱한 값 = 종전 · 생활층 셈도 같은 값에서만', JSON.stringify(K));
 // ── ② 여가에서 뺌 ──
