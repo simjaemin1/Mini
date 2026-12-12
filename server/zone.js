@@ -156,7 +156,7 @@ let _t1536Gen = 0;   // ★[T1536] 바닥 · 계단 걸음 배율 세대(값이 
 const _t1536S = { walkUpd: 0, walkSent: 0, walkAsk: 0, hearth: 0, hearthMultSum: 0 };
 // ★★[작물 층 2026-08-31] 작물 정본 — 재민의 `한국작물_카탈로그.xlsx` 34종이 여기로 들어온다.
 //   보관일·포만감·무게·성장일·파종철·수확량이 전부 그 표에서 파생된다(이 파일에 표를 안 적는다).
-const T2133_ONE_CALENDAR = process.env.T2133_ONE_CALENDAR === '1';   // ★[T2133] 끔 기본 — 아래 `_t2133Off` 주석
+const T2133_ONE_CALENDAR = process.env.T2133_ONE_CALENDAR !== '0';   // ★[T2133] ★[T2137] 켬 기본(PM 12-12 · 화면 달력이 정본) · 되돌림 `=0` — 아래 `_t2133Off` 주석
 const T2133_NO_SPOIL = process.env.T2133_NO_SPOIL === '1';           // ★[T2133] 계측용 — 켬에서 ⓑ(부패 기온)만 뺌(임자 가르기)
 const Crops = T2133_ONE_CALENDAR ? require('./t2133-calendar').wrapCrops(require('./crops'), () => _t2133Off()) : require('./crops');
 const Salt = require('./salt');            // ★[자염 배치 2026-09-01] 염도·수율·땔감·시간 정본 하나
@@ -12946,7 +12946,7 @@ const Lots = require('./lots');
 if (T732_MOMENT) Lots.setClock(zoneGameMs, _SEASON_DAY_MS);   // ★[T732] 얻은 순간의 시계(끄면 안 꽂는다 — 날 문법 그대로)
 if (T732_MOMENT && SimVillages.lotsClockSet) { try { SimVillages.lotsClockSet(); } catch (e) { console.error(`[${ZONE_ID}] 🧺 [T1166] 몸 로트 줄 걸기 실패(빈 장부로 계속):`, e.message); } }   // ★[T1166] 되살림(init — 시계 전)이 쥔 몸 손 로트 · 몸 짐 줄을 시계가 꽂힌 바로 뒤에 건다(끄면 쥔 줄 0 · 무동작)
 if (T2133_ONE_CALENDAR && !T2133_NO_SPOIL) Spoil.setSeasonShift(_t2133Off);   // ★[T2133 ⓑ] 로트 부패 기온 = 화면 달력 날의 기온(존 자 도장은 그대로 · 누적표만 off 만큼 밀어 읽음)
-// ★★[T2133 2026-12-12 · 손잡이 `T2133_ONE_CALENDAR`(끔 기본 · `=1` 켬)] **한 해 안의 철을 묻는 자리 = 화면 달력(econ 날).**
+// ★★[T2133 2026-12-12 · 손잡이 `T2133_ONE_CALENDAR`(★T2137 켬 기본 · `=0` 끔)] **한 해 안의 철을 묻는 자리 = 화면 달력(econ 날).**
 //   존 날(`zoneGameDay` — 1970 부터의 24분 날 · `worldEpoch` 0)은 날 사이의 차(심은 날 · 묵은 날 · 로트 나이)를 쓰는 도장 자다 — 그대로 둔다(저장 꼴 무변).
 //   철을 묻는 문 셋만 off(= 존 날 − 화면 달력 날)를 빼고 묻는다: ⓐ 작물(`Crops` 겉 — 날 인자 −off · 날을 돌려주는 함수 +off · 마을 `villages.js` 는 econ 날로 같은 모듈을 부르므로 모듈 안은 안 건드림)
 //   ⓑ 로트 부패 기온(`Spoil.cumExposure` — 로트 시계가 존 자 하나) ⓒ 추위 철(`seasonColdNow`). 날 차는 두 끝을 같은 off 로 옮기니 무변. 표 = 보고/T2133.

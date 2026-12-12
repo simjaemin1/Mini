@@ -4,7 +4,7 @@
 // === scripts/test-t2133-one-calendar.js — 한 해 안의 철을 묻는 문 셋이 화면 달력(econ 날) 철을 본다(T2133 · 2026-12-12) ==========
 //
 // ★왜: 존 날(`zoneGameDay` — 1970 부터의 24분 날 · `worldEpoch` 0)은 새 세계에서도 125만 날쯤이라, 화면 달력이 봄(3월 1일)인 날 플레이어 씨 뿌리기 · 추위 철 ·
-//   가방 음식의 부패 기온이 겨울이었다(T2127 덧 · T2133 봇 표). 손잡이 `T2133_ONE_CALENDAR`(끔 기본) 켬 = 철을 묻는 문 셋만 off(존 날 − 화면 달력 날)를 빼고 묻는다:
+//   가방 음식의 부패 기온이 겨울이었다(T2127 덧 · T2133 봇 표). 손잡이 `T2133_ONE_CALENDAR`(T2137 켬 기본 · `=0` 끔) 켬 = 철을 묻는 문 셋만 off(존 날 − 화면 달력 날)를 빼고 묻는다:
 //   ⓐ 작물(`server/t2133-calendar.js wrapCrops` — 날 인자 −off · 날을 돌려주는 함수 +off) ⓑ 로트 부패 기온(`spoil.cumExposure` — `setSeasonShift`) ⓒ 추위 철(`seasonColdNow`).
 //   저장 도장(심은 날 · 묵은 날 · 로트 나이)은 그대로 — 날 사이의 차 무변.
 // 지키는 것: ① 글자(끔 = 종전 줄 · 켬 줄은 다 손잡이 뒤) ② 겉 = 원 모듈을 (날 − off)로 부른 것 · 날 차 무변 · off 0 이면 원 모듈과 같음 ③ 부패 누적표 — 밀면 하루치 = 화면 달력 날의 기온 · 풀면 종전 값
@@ -24,7 +24,7 @@ const K = 1247957;   // 봇 표 날 0 의 off(존 날 1,247,957 ↔ 화면 달�
 
 console.log('\n=== T2133 철을 묻는 문 셋 = 화면 달력 철 ===');
 console.log('\n① 글자');
-ok(/const T2133_ONE_CALENDAR = process\.env\.T2133_ONE_CALENDAR === '1';/.test(Z), '손잡이 끔 기본(`=== \'1\'`)');
+ok(/const T2133_ONE_CALENDAR = process\.env\.T2133_ONE_CALENDAR !== '0';/.test(Z), '손잡이 켬 기본(`!== \'0\'` · T2137)');
 ok(Z.includes("const Crops = T2133_ONE_CALENDAR ? require('./t2133-calendar').wrapCrops(require('./crops'), () => _t2133Off()) : require('./crops');"), 'ⓐ 존의 `Crops` — 끔 = 원 모듈 그대로 · 켬 = 겉');
 ok(Z.includes('const day = T2133_ONE_CALENDAR ? zoneGameDay() - _t2133Off() : zoneGameDay();'), 'ⓒ 추위 철 — 끔 = 존 날 그대로');
 ok(Z.includes('if (T2133_ONE_CALENDAR && !T2133_NO_SPOIL) Spoil.setSeasonShift(_t2133Off);'), 'ⓑ 부패 기온 — 켬에서만 꽂음(계측 `T2133_NO_SPOIL=1` 이면 뺌)');
