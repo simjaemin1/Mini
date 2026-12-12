@@ -42,7 +42,7 @@ const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-le
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
-const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR === '1';   // ★[T2071] 끔 기본 — 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄)
+const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR !== '0';   // ★[T2071] 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄) · ★[T2113] 켬 기본(되돌림 `T2071_FIRE_ON_FLOOR=0`)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -13508,7 +13508,14 @@ function _facilities(now) {
     _facIdx.list = []; _facIdx.byId = new Map();
     for (const b of buildings.values()) {
       if (Facility.FACILITIES[b.type]) _facIdx.list.push(b);
-      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE) && !_t2096OwnHut(b)) for (const e of _t1066Hearths(b)) { _facIdx.list.push(e); _facIdx.byId.set(e.id, e); }   // ★[T2096] 땔감 켬 = 내 움집 화덕은 공짜 불이 아니다
+      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) {
+        const _own = _t2096OwnHut(b);   // ★[T2096] 땔감 켬 = 내 움집 화덕은 공짜 불이 아니다(목록에서 빠진다)
+        for (const e of _t1066Hearths(b)) {
+          if (_own && !_t2113Left(e)) continue;
+          e._t2113Old = _own;   // ★[T2113] 빠진 화덕이라도 걸어 둔 요리가 남았으면 받기만 하는 시설로 남긴다(데움 · 새 요리 0 · 받으면 다음 바퀴에 빠진다)
+          _facIdx.list.push(e); _facIdx.byId.set(e.id, e);
+        }
+      }
     }
     _facIdx.n = buildings.size; _facIdx.at = t;
   }
@@ -13531,11 +13538,13 @@ function _t2096HearthAt(gx, gy, list) {
   return false;
 }
 function _facilityById(id) { const b = buildings.get(id); if (b) return b; if (!T1066_VILLAGE_FIRE) return undefined; _facilities(); return _facIdx.byId.get(id); }
-function _bldNear(x, y, r) {
+function _bldNear(x, y, r, withOld) {
   const out = [];
-  for (const b of _facilities()) if (Math.hypot(b.x - x, b.y - y) <= r) out.push(b);
+  for (const b of _facilities()) if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b);   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
   return out;
 }
+//   ★[T2113] 옛 화덕 대기열 — 땔감 켬 전에(끔 세계) 내 움집 화덕에 걸어 둔 요리(캐리어 행 `t1066` 칸 · 저장 꼴 그대로)가 남았나
+function _t2113Left(e) { const c = e && e.carrier, t = c && c.data && c.data.t1066, d = t && t[e.hearth]; return !!(d && Array.isArray(d.queue) && d.queue.length); }   // 캐리어 칸을 바로 읽는다(시설 `data` 게터는 빈 칸을 만든다)
 // 이 사람이 지금 쓸 수 있는 시설(창) — 없으면 null.
 function facilityFor(player, kind) {
   const r = (Facility.FACILITIES.workbench.range) + 8;
@@ -13555,7 +13564,7 @@ function _facilityMine(player, b) {
 function craftQueuePayload(player) {
   const now = Date.now();
   const out = [];
-  for (const b of _bldNear(player.x, player.y, 1200)) {
+  for (const b of _bldNear(player.x, player.y, 1200, true)) {   // ★[T2113] 받기만 하는 옛 화덕도 보인다(받을 것 · 굽는 중)
     if (!Facility.FACILITIES[b.type]) continue;
     const jobs = Facility.view(b, now).filter((j) => j.owner === player.playerId);
     if (!jobs.length) continue;
@@ -19408,7 +19417,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine, _t2113Left, _bldNear, craftQueuePayload, doCraftCollect, _facilityById,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
