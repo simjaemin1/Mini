@@ -156,7 +156,9 @@ let _t1536Gen = 0;   // ★[T1536] 바닥 · 계단 걸음 배율 세대(값이 
 const _t1536S = { walkUpd: 0, walkSent: 0, walkAsk: 0, hearth: 0, hearthMultSum: 0 };
 // ★★[작물 층 2026-08-31] 작물 정본 — 재민의 `한국작물_카탈로그.xlsx` 34종이 여기로 들어온다.
 //   보관일·포만감·무게·성장일·파종철·수확량이 전부 그 표에서 파생된다(이 파일에 표를 안 적는다).
-const Crops = require('./crops');
+const T2133_ONE_CALENDAR = process.env.T2133_ONE_CALENDAR === '1';   // ★[T2133] 끔 기본 — 아래 `_t2133Off` 주석
+const T2133_NO_SPOIL = process.env.T2133_NO_SPOIL === '1';           // ★[T2133] 계측용 — 켬에서 ⓑ(부패 기온)만 뺌(임자 가르기)
+const Crops = T2133_ONE_CALENDAR ? require('./t2133-calendar').wrapCrops(require('./crops'), () => _t2133Off()) : require('./crops');
 const Salt = require('./salt');            // ★[자염 배치 2026-09-01] 염도·수율·땔감·시간 정본 하나
 const ItemLabel = require('./itemlabel');  // ★[T61] 이름표 정본이 사는 곳(품목 합치기 · econ 자원 종류 이름)
 const Trees = require('./trees');         // ★[T135] 나무 정본 — 종 축·열매 규약·벌목 부등식(표는 trees.json)
@@ -10212,6 +10214,12 @@ function handlePlayerInput(player, raw) {
     });
     send(player.ws, { type: '__e2e_lot_scan', from: { cx: Math.floor(player.x / S), cy: Math.floor(player.y / S) }, first, free, tried, why });
   }
+  else if (E2E_GIVE && msg.type === '__e2e_t2133') {   // ★[T2133] 판정 재료 — 철을 묻는 문 셋이 무슨 날 · 철을 보나(테스트 손잡이 · 값 무변)
+    const zd = zoneGameDay(), off = T2133_ONE_CALENDAR ? _t2133Off() : 0, ev = require('./events');
+    let sp = null; try { const Sp = require('./spoil'), a = Sp.cumExposure(zd, 0, 0), b = Sp.cumExposure(zd + 1, 0, 0); sp = +(b - a).toFixed(4); } catch (e) { sp = null; }
+    send(player.ws, { type: '__e2e_t2133', on: T2133_ONE_CALENDAR, noSpoil: T2133_NO_SPOIL, zoneDay: zd, econDay: gameDayNow(), off, hud: calendarNow(),
+      cropSeason: Crops.seasonOfDay(zd), sowLettuce: !!Crops.canSowOn('lettuce', zd), sowable: Crops.sowableOn(zd), coldSeason: ev.seasonOf(T2133_ONE_CALENDAR ? zd - off : zd), seasonCold: seasonColdNow(), spoilDayExp: sp });
+  }
   else if (E2E_GIVE && msg.type === '__e2e_warm') {   // ★[T1403] 판정 재료 — 선 자리가 불 곁인가(몸 데우기 정본 `isNearCampfire` 그대로 · 테스트 손잡이)
     send(player.ws, { type: '__e2e_warm', warm: !!isNearCampfire(player) });
   }
@@ -10539,7 +10547,7 @@ function _cropSettle(b, today) {
   let from = (d.qd == null ? d.plantedDay : d.qd) | 0;
   const key = _cropCellKeyOf(b);
   const cap = today - from;
-  if (cap > 0 && cap < 4000) { for (let day = from + 1; day <= today; day++) SimVillages.cropDayTick(e, nong, day, key); }
+  if (cap > 0 && cap < 4000) { if (T2133_ONE_CALENDAR) _t2133Ent(e, (o) => { for (let day = from + 1; day <= today; day++) SimVillages.cropDayTick(e, nong, day - o, key); }); else for (let day = from + 1; day <= today; day++) SimVillages.cropDayTick(e, nong, day, key); }   // ★[T2133] 켬 = 밭 하루 틱(휴면 · 하늘 · 김매기)이 화면 달력 철
   _cropWriteBack(d, e, today);
   return e;
 }
@@ -10548,7 +10556,7 @@ function _cropTend(player, b, today) {
   const d = b.data, cid = d.crop, c = Crops.get(cid);
   const e = _cropSettle(b, today);
   const nong = _cropNeedsWater(cid, d.supply);
-  const want = SimVillages.cropTaskOf(e, nong, today);
+  const want = T2133_ONE_CALENDAR ? _t2133Ent(e, (o) => SimVillages.cropTaskOf(e, nong, today - o)) : SimVillages.cropTaskOf(e, nong, today);   // ★[T2133]
   if (want === 0) {
     const grown = Crops.grownDays(cid, d.plantedDay, today), need = Crops.growDaysOf(cid);
     const rd = Crops.readyDay(cid, d.plantedDay);
@@ -10577,7 +10585,7 @@ function _cropTend(player, b, today) {
     if (player.inventory[FRESH] <= 0) delete player.inventory[FRESH];
     player.inventory[VESSEL] = (player.inventory[VESSEL] || 0) + 1;   // ★병은 그릇이다(T54) — 빈 병이 남는다
   }
-  const did = SimVillages.cropDoTask(e, nong, today);
+  const did = T2133_ONE_CALENDAR ? _t2133Ent(e, (o) => SimVillages.cropDoTask(e, nong, today - o)) : SimVillages.cropDoTask(e, nong, today);   // ★[T2133]
   _cropWriteBack(d, e, today);
   if (b.dbId) { try { db.updateBuildingData(b.dbId, JSON.stringify(d)); } catch (er) {} }
   const KO = { pest: '병든 잎을 골라냈습니다', water: '물을 댔습니다', weed: '김을 맸습니다' };
@@ -12279,7 +12287,7 @@ function coverOf(p) {
 function moveMultOf(p) { return Carry.combinedMove(Body.effects(p).moveMult, Carry.effects(p).moveMult); }
 function seasonColdNow() {
   try {
-    const day = zoneGameDay();
+    const day = T2133_ONE_CALENDAR ? zoneGameDay() - _t2133Off() : zoneGameDay();   // ★[T2133 ⓒ] 켬 = 화면 달력 철
     if (_seasonCache.day === day) return _seasonCache.v;
     const se = require('./events').seasonOf(day);
     // 겨울 1 · 가을/봄 0.35 · 여름 0 — 옷·모닥불 수요의 계절 곡선(§7 "추위는 계절 배율·옷감 수요와 연결")
@@ -12920,6 +12928,23 @@ const Weights = require('./weights');
 const Carry = require('./carry');
 const Lots = require('./lots');
 if (T732_MOMENT) Lots.setClock(zoneGameMs, _SEASON_DAY_MS);   // ★[T732] 얻은 순간의 시계(끄면 안 꽂는다 — 날 문법 그대로)
+if (T2133_ONE_CALENDAR && !T2133_NO_SPOIL) Spoil.setSeasonShift(_t2133Off);   // ★[T2133 ⓑ] 로트 부패 기온 = 화면 달력 날의 기온(존 자 도장은 그대로 · 누적표만 off 만큼 밀어 읽음)
+// ★★[T2133 2026-12-12 · 손잡이 `T2133_ONE_CALENDAR`(끔 기본 · `=1` 켬)] **한 해 안의 철을 묻는 자리 = 화면 달력(econ 날).**
+//   존 날(`zoneGameDay` — 1970 부터의 24분 날 · `worldEpoch` 0)은 날 사이의 차(심은 날 · 묵은 날 · 로트 나이)를 쓰는 도장 자다 — 그대로 둔다(저장 꼴 무변).
+//   철을 묻는 문 셋만 off(= 존 날 − 화면 달력 날)를 빼고 묻는다: ⓐ 작물(`Crops` 겉 — 날 인자 −off · 날을 돌려주는 함수 +off · 마을 `villages.js` 는 econ 날로 같은 모듈을 부르므로 모듈 안은 안 건드림)
+//   ⓑ 로트 부패 기온(`Spoil.cumExposure` — 로트 시계가 존 자 하나) ⓒ 추위 철(`seasonColdNow`). 날 차는 두 끝을 같은 off 로 옮기니 무변. 표 = 보고/T2133.
+//   off = round(존 날 소수 − econ 날 소수(`gameDayT`)) — 동쪽 창이 세계 경계보다 앞서도(T2127) 반올림이라 흔들리지 않는다. 마을 시뮬 없는 존 = 0. 1초 기억.
+let _t2133C = { at: -1, v: 0 };
+// ★[T2133] 마을 밭 상태기(`villages.cropDayTick` · `cropTaskOf` · `cropDoTask` — 마을은 econ 날로 부른다)를 존 밭이 부를 때 — 칸의 날 도장(p · td · w)을 −off 로 옮겨 부르고 되돌린다(차 무변).
+function _t2133Ent(e, fn) { const o = _t2133Off(); if (!o) return fn(0); e.p -= o; e.td -= o; e.w -= o; try { return fn(o); } finally { e.p += o; e.td += o; e.w += o; } }
+function _t2133Off() {
+  const now = Date.now();
+  if (now - _t2133C.at < 1000 && now >= _t2133C.at) return _t2133C.v;
+  let v = 0;
+  try { const z = zoneGameMsAt(now) / _SEASON_DAY_MS, t = gameDayT(now).t; if (Number.isFinite(z) && Number.isFinite(t)) v = Math.round(z - t); } catch (e) { v = 0; }
+  _t2133C = { at: now, v };
+  return v;
+}
 if (T732_MOMENT && SimVillages.lotsClockSet) { try { SimVillages.lotsClockSet(); } catch (e) { console.error(`[${ZONE_ID}] 🧺 [T1166] 몸 로트 줄 걸기 실패(빈 장부로 계속):`, e.message); } }   // ★[T1166] 되살림(init — 시계 전)이 쥔 몸 손 로트 · 몸 짐 줄을 시계가 꽂힌 바로 뒤에 건다(끄면 쥔 줄 0 · 무동작)
 const Fishing = require('./fishing');
 // ★★[T574 2026-10-03] 존 특산 프로필 + 경계 혼용 띠(정본 `server/region-profiles.js`) — 낚시 종 · 부팅 광종 채움이 부른다.

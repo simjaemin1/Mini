@@ -91,50 +91,49 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-11 · core 417종 · 잡 6개(합 초 389 · 389 · 389 · 389 · 389 · 389)
+        # 분류표 2026-12-11 · core 418종 · 잡 6개(합 초 389 · 389 · 389 · 389 · 389 · 389)
         include:
           - shard: '1/6'
             list: >-
-              test-armor-cap.js
               test-army-morale.js
+              test-assay.js
               test-backup-live.js
               test-bandit-camp.js
               test-bandit-walk.js
               test-charsheet.js
-              test-chron-icons.js
               test-ci-changes.js
+              test-ci-list.js
               test-crop-cal.js
-              test-crops-world.js
               test-draft-famine.js
               test-farm-life.js
               test-fell-loot.js
               test-food-hunger.js
               test-ghost-tree.js
-              test-hall-door-path.js
+              test-headless-parity.js
               test-lab-happywork.js
+              test-lab-wood.js
               test-loot-body.js
               test-newcomers.js
               test-no-shield.js
               test-notice.js
-              test-npc-clothes.js
               test-npc-wild-sync.js
-              test-picker-tables.js
+              test-reanchor.js
               test-resource-index.js
               test-road-day.js
               test-segindex.js
               test-snow-foot.js
               test-sortie-miss.js
-              test-t1059-pick-top.js
+              test-t1064-next-step.js
               test-t1074-food-debt.js
               test-t1085-assign-job.js
               test-t1135-fuel-eq.js
               test-t1143-no-dissolve.js
               test-t1161-two-prices.js
+              test-t1168-sortie-ammo.js
               test-t1181-build-defaults.js
               test-t1183-physical-war.js
               test-t1183-surrender-loss.js
               test-t1200-kg-fast.js
-              test-t1204-now-words.js
               test-t1207-terr-real.js
               test-t1212-farm-clock.js
               test-t1225-fish-capital.js
@@ -156,19 +155,19 @@ jobs:
               test-t1669-leaf-hold.js
               test-t1752-leave-bd.js
               test-t1929-famine-mf.js
-              test-t1962-resume-vein.js
               test-t1979-req-qty.js
               test-t1987-rout-home.js
               test-t742-zone.js
               test-t965-want-start.js
               test-t999-trade-cap.js
               test-terr-backfill.js
+              test-touched-harness.js
               test-trees.js
+              test-vein-batch.js
               test-vern-num.js
           - shard: '2/6'
             list: >-
               test-arms-keep.js
-              test-body-chunks.js
               test-body-seed-other.js
               test-bridge-path.js
               test-build-act.js
@@ -176,26 +175,26 @@ jobs:
               test-cand-walk.js
               test-cast-sold.js
               test-chunk-gates.js
-              test-ci-list.js
               test-clothes-tiers.js
               test-dusk-stamp.js
               test-food-keep.js
               test-frontier-iron.js
               test-ghost-band.js
-              test-headless-parity.js
+              test-granary-haul.js
               test-hist.js
               test-kcal.js
               test-ledger.js
               test-live-lag-net.js
+              test-msy.js
               test-one-decay.js
-              test-oremix.js
-              test-reanchor.js
+              test-physical-forage-plan.js
               test-road-day-off.js
+              test-stone-independent-budget.js
               test-t1001-econ-day.js
               test-t1060-scram-hold.js
-              test-t1064-next-step.js
               test-t1075-happy-eq.js
               test-t1149-winter.js
+              test-t1170-route-audit.js
               test-t1179-crop-season.js
               test-t1184-war-owner.js
               test-t1197-meal-body.js
@@ -204,7 +203,7 @@ jobs:
               test-t1229-field-grow.js
               test-t1235-nearest.js
               test-t1257-seed-handoff.js
-              test-t1290-perf.js
+              test-t1314-cols.js
               test-t1331-beast-body.js
               test-t1333-alloy-order.js
               test-t1339-wait-day.js
@@ -234,14 +233,15 @@ jobs:
               test-t2072-k-tool-share.js
               test-t762-sync.js
               test-t931-slotk-ema.js
-              test-vein-batch.js
+              test-valuechain.js
               test-war-snapshot-data.js
               test-weather.js
           - shard: '3/6'
             list: >-
               test-assault-miss.js
+              test-body-chunks.js
               test-body-exit.js
-              test-building-anchor.js
+              test-clothes.js
               test-crops.js
               test-disk-check.js
               test-e2e-src.js
@@ -249,7 +249,6 @@ jobs:
               test-econ-fieldyield.js
               test-food-floor.js
               test-furnace.js
-              test-guild-treasury.js
               test-harness-bite.js
               test-hunt-vis.js
               test-imsu.js
@@ -257,20 +256,21 @@ jobs:
               test-itemlabel.js
               test-lab-army-morale.js
               test-membership.js
+              test-move.js
               test-notice-mark.js
               test-one-target.js
-              test-physical-stone-return.js
+              test-oremix.js
               test-psite-server.js
               test-reap-scope.js
               test-redeploy-light.js
+              test-render-common.js
               test-seed-reserve.js
               test-snow.js
-              test-stone-planning.js
               test-streams.js
               test-t1054-decay-wood.js
               test-t1080-road-life.js
-              test-t1086-first-join.js
               test-t1107-regrow.js
+              test-t1113-low-happy.js
               test-t1152-market.js
               test-t1182-caravan-body.js
               test-t1187-names.js
@@ -280,6 +280,7 @@ jobs:
               test-t1226-job-flex.js
               test-t1266-ore-body.js
               test-t1278-perf.js
+              test-t1290-perf.js
               test-t1292-xz-esc.js
               test-t1325-one-rot.js
               test-t1376-tick-fail.js
@@ -289,7 +290,6 @@ jobs:
               test-t1452-food-ahead.js
               test-t1467-us-all.js
               test-t1520-anyone.js
-              test-t1531-hold-fast.js
               test-t1560-clear-smooth.js
               test-t1572-pile-save.js
               test-t1594-beast-kill.js
@@ -298,47 +298,47 @@ jobs:
               test-t1652-leave-now.js
               test-t1815-forge-fire.js
               test-t1914-judge-view.js
-              test-t1947-leaf-first.js
               test-t2043-game-preserve.js
+              test-t2133-one-calendar.js
               test-t766-dissolve.js
               test-tame.js
               test-village-view.js
+              test-villager-stuck.js
               test-war-nosnap.js
-              test-war-snapshot-corners.js
               test-war-snapshot.js
               test-well-art.js
               test-winter.js
           - shard: '4/6'
             list: >-
+              test-armor-cap.js
               test-armory-worth.js
               test-assets-audit.js
               test-bgm-phrase.js
               test-body-seed-restart.js
               test-body.js
-              test-bridge-sprite.js
-              test-clothes.js
+              test-building-anchor.js
               test-coll-grid.js
               test-day-deaths.js
               test-ditch.js
               test-floor-stone.js
               test-granary-add.js
+              test-guild-treasury.js
               test-happy-converge.js
               test-hp-src.js
               test-indoor-on.js
               test-leaf-fruit.js
               test-lint-harness-words.js
               test-mob-respawn.js
-              test-move.js
               test-nightly.js
+              test-npc-clothes.js
+              test-physical-stone-return.js
               test-props.js
-              test-relic.js
-              test-render-common.js
               test-road-tail.js
               test-rock-los.js
               test-seam-walk.js
+              test-stone-planning.js
               test-t1019-untrap.js
               test-t1044-scram-walk.js
-              test-t1113-low-happy.js
               test-t1148-fuel-job.js
               test-t1159-home-n.js
               test-t1166-npc-lot-persist.js
@@ -347,12 +347,12 @@ jobs:
               test-t1198-birth-body.js
               test-t1201-bronze-crops.js
               test-t1202-produce-live.js
+              test-t1204-now-words.js
               test-t1206-natural-death.js
               test-t1241-des.js
               test-t1292-t952-axis.js
               test-t1292-xz-hide.js
               test-t1322-prefilter.js
-              test-t1336-crop-eq.js
               test-t1341-own-house.js
               test-t1352-xz-hold.js
               test-t1384-mine-food.js
@@ -361,6 +361,7 @@ jobs:
               test-t1437-food-buffer.js
               test-t1448-road-grid.js
               test-t1451-farm-side-wood.js
+              test-t1531-hold-fast.js
               test-t1537-ore-fix-on.js
               test-t1541-route-age.js
               test-t1552-save-on.js
@@ -379,13 +380,12 @@ jobs:
               test-tidal.js
               test-trade.js
               test-village-found.js
-              test-villager-stuck.js
           - shard: '5/6'
             list: >-
-              test-alloy.js
               test-arms-body.js
               test-audio.js
               test-bandit-all.js
+              test-bridge-sprite.js
               test-carrier.js
               test-client-globals.js
               test-deforest-game.js
@@ -393,7 +393,6 @@ jobs:
               test-gap-ruler.js
               test-gate-draft.js
               test-hunt-port.js
-              test-lab-wood.js
               test-land-elev.js
               test-local-clocks.js
               test-lon-day.js
@@ -403,6 +402,7 @@ jobs:
               test-npc-hp-door.js
               test-npc-label.js
               test-region-profiles.js
+              test-relic.js
               test-rooms.js
               test-salt.js
               test-seam.js
@@ -416,13 +416,13 @@ jobs:
               test-t1147-emig-pick.js
               test-t1157-pay-power.js
               test-t1160-promote-key.js
-              test-t1168-sortie-ammo.js
               test-t1214-step-fast.js
               test-t1215-field-area.js
               test-t1224-econ-farm.js
               test-t1237-water-deer.js
               test-t1268-econ-clock.js
               test-t1315-war-corpse.js
+              test-t1336-crop-eq.js
               test-t1344-bronze-mix.js
               test-t1359-hunt-body.js
               test-t1368-onb-newbie.js
@@ -449,34 +449,36 @@ jobs:
               test-t976-want-capped.js
               test-t995-dry-dance.js
               test-terr-overlap.js
-              test-touched-harness.js
+              test-war-snapshot-corners.js
               test-wood-act.js
           - shard: '6/6'
             list: >-
-              test-assay.js
+              test-alloy.js
               test-bandit-body.js
               test-battle-fast.js
               test-body-fields.js
               test-cell-memo.js
+              test-chron-icons.js
               test-craft.js
               test-crop-memo.js
+              test-crops-world.js
               test-econ-rawgrain.js
               test-fish-act.js
-              test-granary-haul.js
+              test-hall-door-path.js
               test-icons.js
               test-index-named.js
               test-lab-hunt.js
               test-leaf-dates.js
               test-local-midnight.js
-              test-msy.js
               test-one-clock.js
               test-path-core.js
-              test-physical-forage-plan.js
+              test-picker-tables.js
               test-redeploy.js
               test-regrow-block.js
               test-server-market.js
               test-smelt-return.js
-              test-stone-independent-budget.js
+              test-t1059-pick-top.js
+              test-t1086-first-join.js
               test-t1087-crew-cap.js
               test-t1094-carry-cap.js
               test-t1095-mine-demand.js
@@ -484,7 +486,6 @@ jobs:
               test-t1156-specialty-job.js
               test-t1167-war-persist.js
               test-t1170-lab-clock.js
-              test-t1170-route-audit.js
               test-t1188-ore-split.js
               test-t1195-hunt-real.js
               test-t1196-artisan.js
@@ -494,7 +495,6 @@ jobs:
               test-t1259-wood-cap.js
               test-t1260-food-reads.js
               test-t1294-perf.js
-              test-t1314-cols.js
               test-t1321-xz-drain.js
               test-t1321-xz-keep.js
               test-t1324-xz-migrate.js
@@ -508,6 +508,8 @@ jobs:
               test-t1619-birth-ahead.js
               test-t1641-leave-mbmc.js
               test-t1917-pose.js
+              test-t1947-leaf-first.js
+              test-t1962-resume-vein.js
               test-t740-side.js
               test-t772-leg.js
               test-t807-quote-exec.js
@@ -516,7 +518,6 @@ jobs:
               test-t958-house-real.js
               test-t988-trade-words.js
               test-update-snap.js
-              test-valuechain.js
               test-war-snapshot-contract.js
               test-wild-door.js
               test-winter-fx.js
