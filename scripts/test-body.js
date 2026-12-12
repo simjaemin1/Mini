@@ -438,7 +438,10 @@ const codeOnly = require('./code-only.js');   // ★[T171] 주석 제거기 **�
       '★★⑬ 방한 가득한 옷이면 겨울밤에도 목표점 0');
     ok(B.coldTarget({ night: true, seasonCold: 1, warmth: 0, nearFire: true }) <= B.CFG.COLD_FIRE_TARGET,
       '★⑬ 모닥불 옆은 목표점이 확 내려간다');
-    ok(B.coldTarget({ night: true, seasonCold: 1, warmth: 0, indoor: true }) < tWinterNight, '★⑬ 실내가 밖보다 낫다');
+    // ★[T2100] 판정 121 미설정 켬(`T1958_COLD_HOUSE` 1.0) = 불 꺼진 집은 밖과 같은 목표점 · 불 땐 집(fireF 1)이 밖보다 낫다 · 끔(`T1518_FUEL_COLD=0` · 곱 null) = 종전대로 불 없는 실내도 낫다
+    ok(B.coldTarget({ night: true, seasonCold: 1, warmth: 0, indoor: true, fireF: 1 }) < tWinterNight, '★⑬ 실내(불 땐 집)가 밖보다 낫다');
+    if (B.T1958_COLD_HOUSE == null) ok(B.coldTarget({ night: true, seasonCold: 1, warmth: 0, indoor: true }) < tWinterNight, '★⑬ (끔) 불 없는 실내도 밖보다 낫다');
+    else ok(B.coldTarget({ night: true, seasonCold: 1, warmth: 0, indoor: true }) <= tWinterNight, '★⑬ (켬 · 판정 121) 불 꺼진 집은 밖보다 춥지 않다');
 
     // ★★밤→낮 사이클 — **해소 행동 없이** 오르고 내리는가(누적식이면 안 내려간다)
     const P = { hunger: 100, thirst: 100 };
@@ -1122,7 +1125,7 @@ const codeOnly = require('./code-only.js');   // ★[T171] 주석 제거기 **�
     };
     const tHunger = drainSecs({ g: { hunger: 0 } });
     const tThirst = drainSecs({ g: { thirst: 0 } });
-    const tCold = drainSecs({ b: { cold: 1 } });
+    const tCold = drainSecs({ b: B.T2045_COLD_OVER ? { cold: 1, coldU: B.T2045_U } : { cold: 1 } });   // ★[T2100] T2045 켬(미설정) = 추위 최심은 잘리지 않은 u 의 끝(T2045_U)
     const near = (got, want) => got !== null && Math.abs(got - want) <= Math.max(2, want * 0.01);
     ok(near(tHunger, 3 * 1440), '★★⑰㉡ 허기 극단 최심 → HP 0 = **게임 3일**(표 그대로)',
       `${tHunger}초 = 게임 ${(tHunger / 1440).toFixed(2)}일 = 실시간 ${(tHunger / 60).toFixed(1)}분`);

@@ -70,7 +70,7 @@ ok(JSON.stringify(HH.HEARTHS) === '[{"key":"yard","dx":-2,"dy":2},{"key":"in","d
 sec('A2 서버 불 — 6×4 화덕과 같은 술어(새 술어 0)');
 {
   const z = rd('server/zone.js');
-  ok(/HutHearth\.hearthsOf\(carrier\.data\.hut, BUILDING_SIZE, !!carrier\.data\.small\)/.test(z) && /T1066_VILLAGE_FIRE && HutHearth\.isCarrier\(b, BUILDING_SIZE\)\) for \(const e of _t1066Hearths\(b\)\)/.test(z),
+  ok(/HutHearth\.hearthsOf\(carrier\.data\.hut, BUILDING_SIZE, !!carrier\.data\.small\)/.test(z) && /T1066_VILLAGE_FIRE && HutHearth\.isCarrier\(b, BUILDING_SIZE\)\) \{[\s\S]{0,600}?for \(const e of _t1066Hearths\(b\)\)/.test(z),
     '화덕은 시설 목록(`_facilities`) 한 길 — 요리 창 · 몸 데우기(`isNearCampfire` → `_bldNear`)가 같은 목록', '');
   ok(/function _myFreeRetake\(pid, c, on\) \{ return !!on && c\.ownerPid === pid && \(c\.state \|\| 'active'\) === 'free'; \}/.test(z)
     && /_myFreeRetake\(player\.playerId, victim, _t1305P\) \? \{ ok: true, why: '풀린 내 땅을 다시 잡음' \}/.test(z) && /cs\.length === 1 && _myFreeRetake\(pid, c, Deeds\.ON\)/.test(z),

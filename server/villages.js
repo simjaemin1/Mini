@@ -2511,7 +2511,7 @@ const _t1198Stat = { born: 0, bornBeside: 0, bornHome: 0, spawned: 0, orphan: 0,
 //   그 몸의 짐 = 낙하 문(`_bxDie` → `deathDrop` · 플레이어 죽음 캐논의 그 문) · 집 · 사유지 = 마을 것(몸 칸이 아니다 — 그대로 · 빈 침상은 다음 사람) · 촌장 = 명부 맨 앞(`_t529Chief` — 다음 사람이 잇는다).
 //   빼는 몸: 출정 중(`_muster` — 전쟁 실체가 쥔다) · 이미 나가는 몸(`_bxExit`) · 명부에 없는 몸(캐러밴 · 도적 단원 · 마을 밖)은 false(부르는 쪽이 종전 길) — 회부.
 const _t1432Stat = { died: 0, wild: 0, other: 0, person: 0, paired: 0, sameJob: 0, first: 0, lone: 0, skip: 0, events: [] };
-const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD === '1';   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
+const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
 function t1432Die(p, source) {
   const vil = p && p.isNpc && p.simVillageId != null ? villageByDbId(p.simVillageId) : null;
   if (!vil || !vil.npcPids || p._muster || p._bxExit) { _t1432Stat.skip++; return false; }
@@ -3564,6 +3564,27 @@ function syncVillageClothes(vil, players, econMod) {
     const p = live[i];
     if (p._simCloth !== mat) { p._simCloth = mat; p._wornAt = Date.now(); }   // 옷과 같은 전송 창
   }
+}
+
+// ★★[T2078 2026-12-12 · S16 T2074 덧 · PM 결정 "화면에 옷을 입은 마을 사람은 몸 추위도 그 옷만큼 덜 탄다"] 손잡이 `T2078_NPC_CLOTH_WARM`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄이 안 선다 = 종전 바이트)
+//   까닭: 마을 몸 집 안 추위(`zone.js _t1518NpcCold` · T1518)는 장비 칸(`equipSlots`)만 읽어 방한 0 이었다 — 위 T125 가 곳간 옷 벌수만큼 붙이는 `_simCloth` 는 그림에만 쓰였다(T2074 `맨몸.md`).
+//   켬 = 장비 칸에 옷이 없고 `_simCloth`(재질 이름)가 붙은 몸은 그 재질 옷 한 벌이 플레이어에게 주는 방한(`clothes.warmthOf(mat)` 정본 · 새 수 0). 안 붙은 몸(벌수 < 사람) = 0 그대로.
+//   다시 뜸: `_simCloth` 는 저장 밖이고 날 마감(`_popOne`)에서만 붙는다 → 켬이면 그 마을의 첫 추위 걸음에서 이 프로세스에 한 번 `syncVillageClothes` 를 부른다(같은 함수 · 같은 곳간 · 같은 순서).
+const T2078_NPC_CLOTH_WARM = (process.env.T2078_NPC_CLOTH_WARM != null && process.env.T2078_NPC_CLOTH_WARM !== '') ? process.env.T2078_NPC_CLOTH_WARM === '1' : (process.env.T1518_FUEL_COLD == null || process.env.T1518_FUEL_COLD === '');   // ★[T2100] 미설정 = 몸 추위 묶음이 미설정 켬일 때 켬(옛 env 줄 `T1518_FUEL_COLD=1` · `'0'` = 종전 끔)
+const _t2078Done = new Set(), _t2078W = new Map(), t2078Stat = { sync: 0, warm: 0, bare: 0 };
+function t2078Warmth(p) {
+  if (!T2078_NPC_CLOTH_WARM || !p || p.simVillageId == null) return 0;
+  if (!_t2078Done.has(p.simVillageId)) {
+    _t2078Done.add(p.simVillageId);
+    const vil = state.byDbId && state.byDbId.get(p.simVillageId);
+    if (vil && state.deps && state.deps.players) { syncVillageClothes(vil, state.deps.players, state.econ); t2078Stat.sync++; }
+  }
+  const m = p._simCloth;
+  if (!m) { t2078Stat.bare++; return 0; }
+  let w = _t2078W.get(m);
+  if (w === undefined) { w = 0; try { w = +require('./clothes').warmthOf(m) || 0; } catch (e) { w = 0; } _t2078W.set(m, w); }
+  t2078Stat.warm++;
+  return w;
 }
 
 // =============================================================================
@@ -27322,6 +27343,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   villageNear: _villageNear,   // ★[T1132] 회관 패널 보기 · 기부 = 마을 화면 · 게시판 · 거래소와 같은 술어 하나(260px · 함수 그대로 — 사본 0)
   t1315Stat, _warCorpsePid, _warFallPid, T1315_WAR_CORPSE,   // ★[T1315] 전장 몸 누운 몸 — 판 자(`t577-server-hook` 켬 칸) · 하네스가 같은 문을 부른다
   bodyExitStats, noteBodyExit, tickBodyExits,   // ★[T590] 줄어드는 몸 — 판 자(`t577-server-hook`)가 까닭별 수를 읽는다 · 하네스가 같은 문을 부른다
+  T2078_NPC_CLOTH_WARM, t2078Warmth, t2078Stat,   // ★[T2078] 마을 몸 옷 방한(끔 기본)
   t1518HearthF, t1518Stat, t1518NpcColdStep,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기)
   t1197BodyStep, __t1197: { person: _t1197Person, meal: _t1197BodyMeal, dieBody: _t1197DieBody, stat: _t1197Stat, on: _t1197On },
   __t1198: { sync: _t1198Sync, jobs: _t1198Jobs, stat: _t1198Stat, on: _t1198On },   // ★[T1198] 명부 ↔ 몸 1:1 — 판 자가 셈을 읽는다   // ★[T1197] 몸 게이지 — 존 `_gaugeStep` 이 흘림을 부른다 · 하네스가 같은 문을 부른다
