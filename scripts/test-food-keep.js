@@ -22,6 +22,7 @@ if (process.env.T858_NO_SHIELD == null) process.env.T858_NO_SHIELD = '0';
 if (process.env.T474_CARAVAN_WALK == null) process.env.T474_CARAVAN_WALK = '0';   // [T1174] T474 켬 기본(land1045) 전의 판 — 호스트 없는 순수 시뮬은 몸 캐러밴이 안 걷는다(교역 leg 0)
 if (process.env.T1134_HAPPY_TARGET == null) process.env.T1134_HAPPY_TARGET = '0';   // [T1174] T1147 켬 기본(★재민 11-04 ㄱ) 전의 판
 if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
+if (process.env.T1625_KNOWN_WORLD == null) process.env.T1625_KNOWN_WORLD = '0';   // ★[T2095] 들은 것만 안다 켬 기본 전의 판 — 켬이면 받는 마을 값을 아는 값으로 읽어 이 상황의 leg 수가 갈린다(켬 6 · 끔 5)
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
