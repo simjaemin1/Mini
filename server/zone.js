@@ -10223,6 +10223,17 @@ function handlePlayerInput(player, raw) {
     send(player.ws, { type: '__e2e_t2133', on: T2133_ONE_CALENDAR, noSpoil: T2133_NO_SPOIL, zoneDay: zd, econDay: gameDayNow(), off, hud: calendarNow(),
       cropSeason: Crops.seasonOfDay(zd), sowLettuce: !!Crops.canSowOn('lettuce', zd), sowable: Crops.sowableOn(zd), coldSeason: ev.seasonOf(T2133_ONE_CALENDAR ? zd - off : zd), seasonCold: seasonColdNow(), spoilDayExp: sp });
   }
+  else if (E2E_GIVE && msg.type === '__e2e_lots') {   // ★[T2145] 판정 재료 — 쥔 로트 날것(열쇠 k · 찍힌 날 d · 노출 e · 정산 t) · 로트 시계 · 펼침 값(테스트 손잡이 · 읽기 전용 · 값 무변)
+    const it = String(msg.item || 'meat_raw'), zd = zoneGameDay(), raw = JSON.parse(JSON.stringify(Lots.of(player, it) || []));
+    let v = null; try { v = Lots.view(player, it, player.inventory || {}, zd); } catch (e) { v = { err: String(e && e.message) }; }
+    let box = null;   // 상자(`msg.bid`) 안 같은 품목 레코드 — 신선도는 정본 `Spoil.exposureOf`(지금 날 · 순간 시계)
+    if (msg.bid) { const b = buildings.get(msg.bid); const recs = (b && b.data && b.data._lots && b.data._lots[it]) || []; const Sp = require('./spoil');
+      box = recs.map((r) => ({ k: r.k, n: r.n, e: r.e, t: r.t, m: r.m, w: r.w, fresh: Sp.freshnessOf(it, Sp.exposureOf(r, zd)) })); }
+    let ground = null;   // 곁(200px) 땅에 둔 같은 품목 꾸러미의 로트
+    if (msg.ground) { const Sp = require('./spoil'); ground = [];
+      for (const gi of groundItems.values()) if (gi.item === it && Math.hypot(gi.x - player.x, gi.y - player.y) < 200) for (const r of (gi.lots || [])) ground.push({ gid: gi.id, k: r.k, n: r.n, e: r.e, t: r.t, m: r.m, w: r.w, fresh: Sp.freshnessOf(it, Sp.exposureOf(r, zd)) }); }
+    send(player.ws, { type: '__e2e_lots', item: it, have: (player.inventory || {})[it] || 0, zoneMs: zoneGameMs(), lotMs: Lots.nowMs(), lotDayMs: Lots.dayMs(), zoneDay: zd, raw, view: v && v.lots ? v.lots : v, box, ground });
+  }
   else if (E2E_GIVE && msg.type === '__e2e_warm') {   // ★[T1403] 판정 재료 — 선 자리가 불 곁인가(몸 데우기 정본 `isNearCampfire` 그대로 · 테스트 손잡이)
     send(player.ws, { type: '__e2e_warm', warm: !!isNearCampfire(player) });
   }
