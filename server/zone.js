@@ -16180,7 +16180,7 @@ require('./tidal').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES });
 // ★★[T694 2026-10-11 · 손잡이 `T694_GAME_MEAT=1` — 없음 = 끔 = 이 줄이 아무것도 안 한다(main 바이트)] **사냥 고기 — 표의 주인이 채운다**(위 갯벌 줄과 같은 문법).
 //   곰고기(먹기 = 날고기 줄 그대로) · 구운 사슴·들짐승고기 · 삶은 곰고기(먹기 = `meat_cooked` 줄 그대로 — 날고기 HP 패널티 없음) ·
 //   이름표 · 조리 두 줄(`item: true` — 아래 `doCook` 이 품목으로 낸다). 포만은 바로 아래 열량 유도 한 줄이 채운다.
-require('./game-meat').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES });
+require('./game-meat').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES, CHEST_ALLOWED_ITEMS });   // ★[T2148] 상자 허용 목록도 고기 표에서(사냥 날 · 익힌 고기)
 // ★★★[T59 2026-09-03] **포만감을 여기서 채운다 — 표가 다 모인 마지막 자리다.**
 //   위로 올리면 늦게 주입되는 표(작물·보존식·갯벌)가 옛 손글씨 값을 그대로 들고 남는다 —
 //   실제로 한 번 그렇게 물렸다(굴 3 · 해조 4 가 T52 의 손글씨였다). ⇒ **주입이 다 끝난 뒤 한 번.**

@@ -24465,6 +24465,49 @@
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2148-chest-meat.js": {
+   "cls0": "다",
+   "why0": "존 · listen",
+   "cls": "다",
+   "maxSec": 1.7,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "logSec": 2,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다"
   }
  },
  "at": "2026-12-11"
