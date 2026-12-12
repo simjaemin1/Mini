@@ -1,0 +1,11 @@
+2026-01-01T00:00:00.000Z hanbando pid 9361 T2058 tile miss 24c81b8a87e4 · 없음 · 열쇠 0ms
+2026-01-01T00:00:00.000Z hanbando pid 9361 [★T2040 시딩 표 안 씀 · env 를 통째로 훑는 자리 — scripts/t577-server-hook.js]
+2026-01-01T00:00:00.000Z hanbando pid 9361 [★T2019 지음 → 적음 0ms · 없음]
+2026-01-01T00:00:00.000Z hanbando pid 9361 T2058 tile wrote 24c81b8a87e4 · 칸 7549550 · 0.13MB · 0ms
+2026-01-01T00:00:00.000Z hanbando pid 7093 T2058 tile hit 24c81b8a87e4 · 칸 7549550 · 0.13MB · 열쇠 0ms(파일 8 · env 18) · 읽기 0ms
+2026-01-01T00:00:00.000Z hanbando pid 7093 [★T2040 시딩 표 안 씀 · env 를 통째로 훑는 자리 — scripts/t577-server-hook.js]
+2026-01-01T00:00:00.000Z hanbando pid 7093 [★T2019 지음 → 적음 0ms · 없음]
+2026-01-01T00:00:00.000Z hanbando pid 7093 T2058 tile wrote 24c81b8a87e4 · 칸 7549612 · 0.13MB · 0ms
+2026-01-01T00:00:00.000Z hanbando pid 14894 T2058 tile hit 24c81b8a87e4 · 칸 7549612 · 0.13MB · 열쇠 0ms(파일 8 · env 18) · 읽기 0ms
+2026-01-01T00:00:00.000Z hanbando pid 14894 [★T2040 시딩 표 안 씀 · env 를 통째로 훑는 자리 — scripts/t577-server-hook.js]
+2026-01-01T00:00:00.000Z hanbando pid 14894 [★T2019 디스크 표 · BFS 0 · 증서 1칸 0ms · 읽기 0ms]

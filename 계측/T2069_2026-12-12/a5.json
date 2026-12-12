@@ -1,0 +1,17 @@
+{
+ "tag": "a5",
+ "src": null,
+ "health": 9.17,
+ "welcome": 9.59,
+ "fp": [
+  {
+   "tag": "boot",
+   "t": 7.746520639,
+   "n": 51,
+   "vs": "a4158adaaafa5cb937778c9b2082eda75cee343eba28f64148040343ad6964e1",
+   "econ": "1cc60f5f4ee535e51def7df1af04859194de11c2484873d16204e4fc2aa26d43",
+   "day": 0
+  }
+ ],
+ "dead": false
+}
