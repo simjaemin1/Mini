@@ -26,7 +26,7 @@ console.log('\n=== T2156 날 뜀 뒤 캐러밴 몸 걸음 시계 — 뛴 날을 
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
 ok(V.split(SHIFT_LINE).length === 2 && V.split(CLAMP_LINE).length === 2 && V.split(JUMP_LINE).length === 2, '고침 세 줄(부팅 뜀 뒤 되살림 원점 · 하루 자름 · `_t1827JumpNow` 선 몸 원점)이 한 번씩 · 손잡이 없음');
-ok(/function _t1827JumpNow\(W, nd, R\) \{\n  W\.day = nd;\n/.test(V), '`_t1827JumpNow` 머리 그대로(T1827 ① 글자)');
+ok(/function _t1827JumpNow\(W, nd, R\) \{\n(?:  _t2132Jumped \+= [^\n]*\n)?  W\.day = nd;\n/.test(V), '`_t1827JumpNow` 머리 그대로(T1827 ① 글자 · T2132 뛴 날 세는 한 줄은 있어도 됨)');
 
 const BASE = require('./lib-port').ports(12, 39860);
 const TMP = require('./lib-tmp').dir('t2156');
