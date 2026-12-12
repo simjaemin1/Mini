@@ -1327,17 +1327,18 @@ function _impactSellV2(v, r, qty) {
 // 2. NPC 자급 인출 (subsistence withdrawal) — 매일.
 //    v1 tickVillage가 이미 consumeFood로 식량은 처리. 여기선 그 외 자원만.
 // =============================================================================
-// ★★[T2112 · 2026-12-12 · PM 결정(T2107 갈래 ㉠)] **두 번 잡히던 살림 몫 여섯** — 손잡이 `T2112_SUBSIST_NO_DUP`(끔 기본 · 미설정 = 아래 줄 무동작 = 종전 바이트).
+// ★★[T2112 · 2026-12-12 · PM 결정(T2107 갈래 ㉠)] **두 번 잡히던 살림 몫 여섯** — 손잡이 `T2112_SUBSIST_NO_DUP`(T2140 켬 기본 · `'0'` 만 끔 = 아래 줄 무동작 = 종전 바이트).
 //   같은 쓰임이 이미 실제 길로 나가는 칸은 자급 인출(아래 `tickSubsistence`)이 또 당기지 않는다(새 수 0):
 //     · 옷감 넷(hide · leather · fur · hemp) — 표 주석 "의류 소비계층 · 마모분 소비" ↔ 실제 길 = 재봉(v1 tailor 갈래 옷감 → clothes) + 옷 닳음(`clothWearDay` · CLOTH_WEAR_PC)
 //     · 소금(salt · 특산 자동 줄) ↔ 실제 길 = T17 소금 먹음(v1 `SALT_DAILY_PC`)
 //     · 도구(tool · 손 표 0.005) ↔ 실제 길 = 연장 닳음(v1 `toolWear` · 일하는 몸) + 삭음(× (1 − 0.0006))
 //   목표 · 값 · 썩음 목표 · 내보낼 문턱은 그대로 `SUBSISTENCE_PER_NPC` 를 읽는다(당김 한 줄만 건너뜀 · T1725 나무 · T2093 꼴).
-//   값: '1' = 여섯 다 · 'tool' · 'cloth'(옷감 넷) · 'salt' 를 쉼표로 = 그 갈래만(갈라 보기용) · '0'/미설정 = 끔.
+//   값: '1'/미설정 = 여섯 다 · 'tool' · 'cloth'(옷감 넷) · 'salt' 를 쉼표로 = 그 갈래만(갈라 보기용) · '0' = 끔.
 //   잰 것(T2107 · 정본 1020:400): 당김 ÷ 만든 합 = 모피 50 % · 가죽 38 % · 소금 31 % · 도구 26 % · 날가죽 16 % · 삼 11 %.
 const T2112_SUBSIST_NO_DUP = (() => {
-  const x = (typeof process !== 'undefined' && process.env && process.env.T2112_SUBSIST_NO_DUP) || '';
-  if (!x || x === '0') return null;
+  let x = (typeof process !== 'undefined' && process.env && process.env.T2112_SUBSIST_NO_DUP) || '';
+  if (x === '0') return null;
+  if (!x) x = '1';   // ★[T2140] 켬 기본(미설정 = 여섯 다 · '0' 만 끔 = 종전 바이트)
   const G = { tool: ['tool'], cloth: ['hide', 'leather', 'fur', 'hemp'], salt: ['salt'] };
   const S = new Set();
   for (const k of (x === '1' ? Object.keys(G) : x.split(','))) for (const r of (G[k.trim()] || [])) S.add(r);
