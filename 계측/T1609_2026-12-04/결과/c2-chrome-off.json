@@ -1,0 +1,123 @@
+{
+ "corner": 2,
+ "engine": "chrome",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T10:07:20.949Z",
+ "spot": [
+  752,
+  58400
+ ],
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1450ms)",
+ "bootMs": 36230,
+ "ua": "158.0.8127.36",
+ "enterMs": 7975,
+ "load": {
+  "welcome": {
+   "chars": 1934797,
+   "parseMs": 6
+  },
+  "total": 7830,
+  "at": {
+   "click": 1209.2999999998137,
+   "ws": 1210,
+   "open": 1247.2999999998137,
+   "welcomeRx": 8407.19999999972,
+   "welcomeDone": 8485.899999999907,
+   "frame1": 8900.899999999907,
+   "input": 9039.19999999972,
+   "settle": 38950.799999999814
+  }
+ },
+ "sec": {
+  "welcome": 7.2,
+  "frame1": 7.69,
+  "input": 7.83
+ },
+ "pos0": {
+  "abs": [
+   410736,
+   108400
+  ],
+  "local": [
+   752,
+   58416
+  ],
+  "blds": 3676,
+  "nWelcomes": 1
+ },
+ "settleSec": 12,
+ "a0": {
+  "k": 0,
+  "welcomeChars": 1934797,
+  "hfHit": false,
+  "terrainInWelcome": true,
+  "welcomeBuildings": 3676,
+  "local": [
+   752,
+   58416
+  ],
+  "my": {
+   "x": 410736,
+   "y": 108400
+  },
+  "viewN": 446,
+  "viewInWelcome": 446,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 21,
+  "lightN": 0,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {
+   "wall": 69,
+   "floor": 94,
+   "vtile": 283
+  },
+  "dups": 3676,
+  "dupsRef": 446,
+  "bidsN": 3676,
+  "spawnMsgs": 30,
+  "spawnN": 3556,
+  "spawnChars": 698928,
+  "totalHeld": 3676,
+  "gap10": 15,
+  "errs": [],
+  "nWelcomes": 1,
+  "rafFrames": 993
+ },
+ "cmp": {
+  "fullChars": 2302017,
+  "fullBuildings": 3676,
+  "fullInRing": 3676,
+  "browserWelcomeBuildings": 3676,
+  "missingInBrowser": 0,
+  "extraInBrowserNotInRing": 0,
+  "sameAsRing": true,
+  "spotChunk": [
+   0,
+   57
+  ],
+  "ringChunksOutsideZone": 10,
+  "fullPos": [
+   null,
+   null
+  ],
+  "fullHasHfHit": false
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: t1609me (anon_T1609me) tribe=없음 spawn=(752,58400)",
+   "[hanbando] 게스트 접속 [영속 신원]: t1609full (anon_T1609full) tribe=없음 spawn=(752,58400)"
+  ],
+  "central": []
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 113
+}

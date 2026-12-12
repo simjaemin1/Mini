@@ -1,0 +1,158 @@
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 0 --kbps 42.5|leaf-smoke.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 0 --kbps 42.5|leaf-smoke.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 0 --kbps 42.5|leaf-smoke.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 0 --kbps 42.5|leaf-smoke.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --cpu 4|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --jitter 300|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --force 나|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --force 다|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 42.5 --cpu 4 --jitter 300 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --cpu 4|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --jitter 300|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --force 나|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --force 다|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 42.5 --cpu 4 --jitter 300 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --cpu 4|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --jitter 300|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --force 나|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --force 다|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 42.5 --cpu 4 --jitter 300 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --cpu 4|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --jitter 300|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --force 나|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --force 다|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 4 --kbps 42.5 --cpu 4 --jitter 300 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --cpu 4|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --jitter 300|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --force 나|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --force 다|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 5 --kbps 42.5 --cpu 4 --jitter 300 --force 가|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 1 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 2 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 3 --kbps 42.5 --force 라|forced.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 1 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 1 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 2 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 2 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 3 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 3 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 4 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 4 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 5 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 5 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 6 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 6 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 7 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 7 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 8 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 8 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 9 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 9 --kbps 42.5|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 10 --kbps 42.5 --force 라|fixed.jsonl
+/home/user/Mini-fix|--engine chrome --arm wb1 --run 10 --kbps 42.5|fixed.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 1 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 1 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 1 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 1 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 2 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 2 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 2 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 2 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 1 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 1 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 1 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 1 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 2 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 2 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 2 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 2 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 3 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 3 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 3 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 3 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 4 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 4 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 4 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 4 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 5 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 5 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 5 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 5 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 3 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 3 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 3 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 3 --kbps 42.5 --httpslow|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 1 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 1 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 1 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 1 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 2 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 2 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 2 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 2 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 3 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 3 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 3 --kbps 0|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 3 --kbps 0|leaf.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 8 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 8 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 9 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 9 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 10 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 10 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 11 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 11 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 12 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 12 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 13 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 13 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 14 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 14 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 15 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 15 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 16 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 16 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 17 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 17 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 18 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 18 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 19 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 19 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 20 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 20 --kbps 42.5|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 1 --kbps 0|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 1 --kbps 0|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 2 --kbps 0|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 2 --kbps 0|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb0 --run 3 --kbps 0|runs.jsonl
+/home/user/Mini-wb|--engine chrome --arm wb1 --run 3 --kbps 0|runs.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 6 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 6 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 6 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 6 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 7 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 7 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 7 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 7 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 8 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 8 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 8 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 8 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 9 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 9 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 9 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 9 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l0 --run 10 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l0 --run 10 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb0l1 --run 10 --kbps 42.5|leaf.jsonl
+/home/user/Mini-leaf|--engine chrome --arm wb1l1 --run 10 --kbps 42.5|leaf.jsonl

@@ -1,0 +1,32 @@
+{
+ "켬기본_welcome_hfHit": {
+  "chars": 313592
+ },
+ "끔_welcome_hfHit": {
+  "chars": 1204175
+ },
+ "줄수": {
+  "켬기본_존": 772,
+  "끔_존": 773,
+  "켬기본_central": 32,
+  "끔_central": 32
+ },
+ "켬에만_있는_줄_존": [
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자K#UP (anon_rM#TL#yK#UP) tribe=없음 spawn=(#,#)",
+  "[hanbando] + 여행자K#UP (p#) @ (#, #)  total=#",
+  "[hanbando] - 여행자K#UP (p#)  total=#"
+ ],
+ "켬에만_있는_줄_central": [
+  "[central] 게스트 신원 발급: anon_rM#TL#yK#UP"
+ ],
+ "끔에만_있는_줄_존": [
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자U#cr (anon_XPjMEJN#U#cr) tribe=없음 spawn=(#,#)",
+  "[hanbando] + 여행자U#cr (p#) @ (#, #)  total=#",
+  "[hanbando] 🏘️ [광산#] 생활층 신축 터 @(#,#) — 크루 시공 시작",
+  "[hanbando] 🛤️ 답압 길 day #: 셀 #(등급 #) · 저장 #행 · 클라 변경 #셀 · 오늘 스탬프 # · 묶음 #",
+  "[hanbando] - 여행자U#cr (p#)  total=#"
+ ],
+ "끔에만_있는_줄_central": [
+  "[central] 게스트 신원 발급: anon_XPjMEJN#U#cr"
+ ]
+}
