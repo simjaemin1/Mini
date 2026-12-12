@@ -36,6 +36,7 @@ if (process.env.T1205_HAPPY == null) process.env.T1205_HAPPY = '0';
 if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[land1116] T1842 재봉사 수 고침 켬 기본 — 켬이면 이 판 세계의 직업 길이 달라져 자명 통과 금지 줄(표본)이 안 선다(끔 전제 · 다루는 것은 재봉사가 아님)
 if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
 if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T2000 덧] T1815 화덕 한 번 불 켬 기본(S2 가지 677003a21 · 붙든 켬 족보 1299) — 켬이면 이 판 세계(시드 7 · 200날)의 대장간 길이 갈려 ⓐ 미끼(받을 양 0/112) · ④ 미끼(못 닿는 짝 0)가 안 선다 · 재는 것은 상한 절삭 · 탐색이지 화덕이 아니다 — 끔으로 묶는다(main · main + 마른 들 0.72 = 22/0 그대로)
+if (process.env.T2094_MASON_REAL_OUT == null) process.env.T2094_MASON_REAL_OUT = '0'; if (process.env.T2114_DOOR_CAN_MAKE == null) process.env.T2114_DOOR_CAN_MAKE = '0';   // ★[T2151] 석공 식 · 세우는 문 켬 기본 — ⓐ 미끼(끔) 상황(상한에 닿은 주문이 다 못 닿음)은 종전 세계 전제(켬 세계 392/396 에 거절 1) · 판 세계를 '0' 으로 묶음(제품 무관)
 const path = require('path');
 const fs = require('fs');
 const { execFileSync, spawn } = require('child_process');
