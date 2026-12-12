@@ -125,11 +125,11 @@ async function sell(C, vid, item, qty, invKey) {
       const C = await connect(V.vid); await sleep(3000); const anc = anchorOf(V.vid); const dist = anc ? await walkTo(C, anc[0], anc[1]) : null;
       for (let k = 1; k <= 2; k++) {
         const T = { vil: nm, k, dist, drains: [] };
-        for (let i = 0; i < 14; i++) { const f0 = +C.inv.food || 0; const x = await ask(C, { type: 'village_trade_exec', vid: V.vid, give: 'stone', take: 'food', qty: 300 }, 1800); const got = (+C.inv.food || 0) - f0; T.drains.push([got, x.notices.join(' / ').slice(0, 160)]); if (!(got > 0)) break; }
+        const [DG, DQ, DN] = (process.env.T2172_DRAIN || 'stone:300:14').split(':'); for (let i = 0; i < +DN; i++) { const f0 = +C.inv.food || 0; const x = await ask(C, { type: 'village_trade_exec', vid: V.vid, give: DG, take: 'food', qty: +DQ }, 1800); const got = (+C.inv.food || 0) - f0; T.drains.push([got, x.notices.join(' / ').slice(0, 160)]); if (!(got > 0)) break; }
         const b = await ask(C, { type: 'village_board', vid: V.vid }, 1500); const rows = boardRows(b.replies).filter((r) => r.rewItem === 'food' && r.remain > 0 && (r.item === 'stone' || r.item === 'wood'));
         T.boardN = rows.length; const r = rows.sort((a, b2) => (b2.rewQty * b2.remain / b2.qty) - (a.rewQty * a.remain / a.qty))[0];
         if (!r) { T.err = '곡식 삯 돌 · 통나무 부탁 없음'; rec.full.push(T); save(); break; }
-        const tq = await ask(C, { type: 'village_trade_quote', vid: V.vid, give: 'stone', take: 'food', qty: 300 }, 1200); const qr = tq.replies.find((m) => /quote/.test(m.type)); const qq = qr && (qr.quote || qr);
+        const tq = await ask(C, { type: 'village_trade_quote', vid: V.vid, give: DG, take: 'food', qty: +DQ }, 1200); T.quoteErr = (tq.notices.join(' / ') || '').slice(0, 200); const qr = tq.replies.find((m) => /quote/.test(m.type)); const qq = qr && (qr.quote || qr);
         T.stockBefore = qq ? qq.stock : null; T.reserved = qq ? qq.reserved : null; T.capNow = qq ? qq.cap : null;
         T.req = { item: r.item, qty: r.qty, remain: r.remain, rewQty: r.rewQty, full: Math.round(r.rewQty * (r.remain / r.qty)) };
         const f0 = +C.inv.food || 0; const d = await ask(C, { type: 'village_deliver', vid: V.vid, item: r.item, want: r.remain }, 2000);
