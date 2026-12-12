@@ -1,0 +1,4 @@
+# ⓚ₂ 되돌림(T2034 · 셋 다 =0 = dry 정본 1020:400 같음 1/1 · 랩 fp200 main 과 같음)
+T1769_K_FOOD_MARG=0
+T1769_BIRTH_IN_K=0
+T1783_K_FIELD_FULL=0
