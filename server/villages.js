@@ -7355,7 +7355,8 @@ function _t1382RtTake(checkpoint) {
   const z = (a) => { try { return require('zlib').deflateSync(Buffer.from(a.buffer, a.byteOffset, a.byteLength)).toString('base64'); } catch (e) { return null; } };
   const ec = state._t598Edge ? { n: state._t598Edge.done.length, done: z(state._t598Edge.done), ok: z(state._t598Edge.ok) } : null;
   const rb = state._route ? { n: state._route.blk.length, blk: z(state._route.blk), openN: z(state._route.openN) } : null;
-  return { at: C.at, ord: Object.keys(o), o, dm, ds, tl, sig, ec, rb };
+  const ri = (T1440_ROAD_RULE && 'routeCache' in o && RoadRule.rDump) ? RoadRule.rDump() : null;   // ★[T2098] 길 표 역색인(교역로 줄을 실을 때만)
+  return { at: C.at, ord: Object.keys(o), o, dm, ds, tl, sig, ec, rb, ri };
 }
 function _t1382RtRestore() {
   const X = _t1382RtPend; _t1382RtPend = null; if (!X || !X.o) return;
@@ -7368,7 +7369,17 @@ function _t1382RtRestore() {
     return;
   }
   const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())), T = new Map();
-  for (const k of X.ord) { state[k] = _t1372Dec(X.o[k], C, T); _t1382RtStat.restored++; }
+  for (const k of X.ord) {
+    const v = _t1372Dec(X.o[k], C, T);
+    //   ★★[T2098 2026-12-12 · S1 · 값 무변 · 손잡이 0] 교역로 줄은 **부팅이 세운 그 Map 에** 채운다 — 종전: 새 Map 으로 갈아 끼워 길 규칙 부팅(`_t1440Boot`)이 감싼
+    //     set · delete · clear(길 표 역색인 · 처음 길) · 저장 줄 get · has(T1899)가 떨어졌다 → 다시 뜬 판은 그 뒤 판 길을 색인에 못 올리고, 색인은 부팅 때 영속 줄로 세운 옛 길 그대로
+    //     ⇒ 마을 집터 판정(`_t1440SiteCloses`)이 지나는 쌍을 못 봐 길을 안 비킴(T2098 문 로그: 날 105 쌍 28_32 · 한 번에 돈 판 'protected' ↔ 다시 뜬 판 'free').
+    //     색인은 아래에서 저장한 그대로(차례째) 세운다 — 없으면(옛 저장) 채우는 set 이 다시 세운 색인 그대로.
+    if (k === 'routeCache' && v instanceof Map && state.routeCache instanceof Map) { const RC = state.routeCache; RC.clear(); for (const [kk, pts] of v) RC.set(kk, pts); }
+    else state[k] = v;
+    _t1382RtStat.restored++;
+  }
+  if (X.ri && T1440_ROAD_RULE && RoadRule.rLoad && RoadRule.rLoad(X.ri)) _t1382RtStat.ri = X.ri.keys.length;   // ★[T2098] 길 표 역색인(차례째)
   if (Array.isArray(X.dm) && state.world) state.world._distMatrix = X.dm.map((r) => r.map((n) => (typeof n === 'number' ? n : Number(n))));
   if (X.ds != null) _t1382DsKeep = X.ds;
   const uz = (b64, Ctor, n) => { try { const b = require('zlib').inflateSync(Buffer.from(b64, 'base64')); const a = new Ctor(n); if (b.length !== a.byteLength) return null; new Uint8Array(a.buffer).set(b); return a; } catch (e) { return null; } };
