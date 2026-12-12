@@ -1751,6 +1751,7 @@ function _t1340EconPack(checkpoint) {
   if (C) { try { o.nev = { day: C.day, px: C.px ? [...C.px].map(([b, t]) => [nm(b), t]) : null, val: C.val ? [...C.val] : null, mv: C.mv ? [...C.mv].map(([b, x]) => [nm(b), x]) : null }; JSON.stringify(o.nev); } catch (e) { delete o.nev; } }
   const near = {}; for (const v of (W.villages || [])) if (Array.isArray(v._near20)) near[v.name] = { l: v._near20.map(nm), n: v._near20N };
   o.near = near;
+  if (W._t1625) { try { const K = _t2073Pack(W); if (K) o.k1625 = K; } catch (e) { _t1340StatOut.k1625Err = e.message; } }   // ★[T2073] 아는 것 장부(T1625 켬에서만 선다 · 끔 = 칸 없음 = 종전 바이트)
   if (Array.isArray(W._capTransit) && W._capTransit.length) o.cap = W._capTransit.map((t) => { const r = {}; for (const [k, v] of Object.entries(t)) {
     if (k === 'npc') r.npc = v && v.id != null ? v.id : null; else if (k === 'from' || k === 'to') r[k] = nm(v); else { try { JSON.stringify(v); r[k] = v; } catch (e) {} } } return r; });
   return o;
@@ -1769,7 +1770,33 @@ function _t1340EconIn(o) {
     for (const t of o.cap) { let npc = null; if (t.npc != null) for (const v of (W.villages || [])) { npc = (v.npcs || []).find((n) => n && n.id === t.npc) || null; if (npc) break; }
       const to = by.get(t.to); if (!npc || !to) { R.capMiss++; continue; } cap.push(Object.assign({}, t, { npc, from: by.get(t.from) || null, to })); }
     W._capTransit = cap; R.cap = cap.length; }
+  if (o.k1625) { try { R.k1625 = _t2073Unpack(W, o.k1625); } catch (e) { R.k1625Err = e.message; } }   // ★[T2073] 아는 것 장부 되살림(켬만 · 끔 판은 칸을 버린다)
   return R;
+}
+// ★★[T2073 2026-12-11 · S9 · T2052 조건 ② · PM] **아는 것 장부(`world._t1625` · T1625 켬)를 T1340 econ 덩이에 싣고 다시 뜰 때 Map 으로 되살린다.**
+//   왜 여기(T1340 덩이): 장부는 econ 세계 그날 메모리(캐러밴 · 마을 행 밖)라 `_nevCache` · `_capTransit` 과 같은 칸 — 같은 날 메타에만 싣고 같은 날 메타에서만 되살린다(날 어긋남 0).
+//   꼴: 스냅 하나를 `이름 \u0001 날` 열쇠로 한 번만 싣는 풀(pool) + 장부(today · snap0 · know)와 길 위 캐러밴 칸(`_t1625S` · `_t1625K` · `_t1625B`)은 열쇠 목록 —
+//   되살리면 같은 열쇠는 같은 물체(장부와 캐러밴이 같은 스냅을 쥐던 그대로 · 소식 나이 무변). 장부 몸통은 econ 의 `t1625Import` 로(사본 0).
+//   끔(장부 없음) = 칸이 안 선다 · 캐러밴 메타 복사도 세 칸을 안 본다(끔엔 칸이 없다) = 종전 바이트.
+function _t2073Pack(W) {
+  const L = W._t1625; if (!L || !L.today) return null;
+  const P = new Map(), key = (x) => x.name + '\u0001' + x.day, put = (x) => { const k = key(x); if (!P.has(k)) P.set(k, x); return k; };
+  const mk = (M) => (M instanceof Map ? [...M.values()].map(put) : null);
+  const today = mk(L.today), snap0 = L.snap0 ? mk(L.snap0) : [], know = [...L.know.entries()].map(([a, r]) => [a, mk(r)]);
+  const car = [];
+  for (const c of (W.caravans || [])) { if (!c || !(c._t1625S || c._t1625K || c._t1625B)) continue;
+    car.push([c.id, c._t1625S ? put(c._t1625S) : null, mk(c._t1625K), mk(c._t1625B)]); }
+  return JSON.parse(JSON.stringify({ v: 1, arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know, car }));
+}
+function _t2073Unpack(W, X) {
+  const v2 = state.econV2 || require('../sim/economy-sim-v2');
+  if (!v2.T1625_KNOWN_WORLD || !X || !Array.isArray(X.pool)) return { skip: 1 };   // 끔 판이 켬 저장본을 띄움 = 장부를 버린다(끔은 장부를 안 읽는다)
+  v2.t1625Import(W, X);   // 장부 몸통(풀 물체를 그대로 잇는다)
+  const P = new Map(X.pool.map((x) => [x.name + '\u0001' + x.day, x])), mm = (ks) => (Array.isArray(ks) ? new Map(ks.map((k) => P.get(k)).filter(Boolean).map((x) => [x.name, x])) : null);
+  const byId = new Map((W.caravans || []).map((c) => [c.id, c])); let n = 0, miss = 0;
+  for (const [id, S, K, B] of (X.car || [])) { const c = byId.get(id); if (!c) { miss++; continue; }
+    c._t1625S = S != null ? (P.get(S) || null) : null; c._t1625K = mm(K); c._t1625B = mm(B); n++; }
+  return { pool: X.pool.length, know: X.know.length, car: n, carMiss: miss };
 }   // ★[PM 10-14] 켬 기본(소멸 금지 · 다시 뜰 때만 — 손 · 진행 작업 · 자리) · 되돌림 `=0`
 //   ★[T1257 · T1252 회부 2] 손에 든 씨 몫 `_t1243S`(T1243 추신 14 · `_t1243Reaped` 가 손에 얹고 `_t368Deliver` 가 곳간에 내린다)도 손의 장부값이다 —
 //   없으면 넘김 · 재기동 뒤 손의 씨가 "그냥 손 물건"이 되어 곳간 몫 셈이 끊겼다. `T1243_FARM_ON` 끔이면 그 칸이 안 서서(undefined) 몸 줄 바이트 그대로.
@@ -27066,6 +27093,7 @@ function _t728Meta(checkpoint) {
       const x = c[k];
       if (k === 'from' || k === 'to') o[k] = x ? ((x._xz && (T762_CARAVAN_BODY || _t1030On())) ? Object.assign({}, x) : x.name) : null;   // ★[T1030] 켬 = 이웃 존 스텁은 스텁째(질의 캐시 · JSON 칸만 · 끔 = 종전 이름)
       else if (k === 'trader') o[k] = (x && x.id != null) ? x.id : null;
+      else if (k === '_t1625S' || k === '_t1625K' || k === '_t1625B') continue;   // ★[T2073] T1625 켬 칸 — T1340 econ 덩이 `k1625` 가 싣는다(Map 이 `{}` 로 새던 자리 · 끔엔 칸이 없다)
       else { try { JSON.stringify(x); o[k] = x; } catch (e) { if (!_t728StatOut.dropKeys.includes(k)) _t728StatOut.dropKeys.push(k); } }
     }
     if (_T732_ON) { const G = _t732Gran(checkpoint); const K = G && G.cargoDump(c); if (K) o._t732Cargo = K; }   // ★[T732] 짐 레코드(길 위에서도 로트가 따라간다)
@@ -27206,6 +27234,7 @@ function _t728Restore() {
         if (T876_CAR_FAST) { const { _t732Cargo, ...rest } = c; o = rest; _cg = _t732Cargo; }   // ★[T876 ②] 칸을 거른 사본(빠른 꼴 · 위 `T876_CAR_FAST` 주석)
         else { o = Object.assign({}, c); _cg = o._t732Cargo; delete o._t732Cargo; }   // ★[T732] 짐 레코드는 캐러밴 칸이 아니다(켬이면 장부로 · 끄면 버린다)
         o.from = byName.get(c.from); o.to = byName.get(c.to);
+        if ('_t1625K' in o || '_t1625B' in o || '_t1625S' in o) { delete o._t1625K; delete o._t1625B; delete o._t1625S; }   // ★[T2073] 옛 저장본(Map 이 `{}` 로 실린 꼴) — 칸을 버린다(장부 칸이 있으면 T1340 덩이가 다시 단다 · 끔엔 칸이 없다)
         if (T762_CARAVAN_BODY || _t1030On()) { if (c.from && typeof c.from === 'object' && c.from._xz) o.from = c.from; if (c.to && typeof c.to === 'object' && c.to._xz) o.to = c.to; }   // ★[T1030] 스텁째 실은 것은 그대로(끔 = 이 줄 무동작)
         if (!o.from || !o.to) { R.lost++; continue; }
         if (_cg) { const G = _t732GranMod(); if (G) G.cargoLoad(o, _cg); }   // (시계 없이도 — 짐 레코드를 그 캐러밴에 다시 싣기만)

@@ -1,0 +1,3 @@
+const fs=require('fs');const d=process.argv[2];const a=JSON.parse(fs.readFileSync('/tmp/t2095/r77e/U.dd.'+d)),b=JSON.parse(fs.readFileSync('/tmp/t2095/r77e/C.dd.'+d));
+const out=new Map();const diff=(x,y,p)=>{ if(JSON.stringify(x)===JSON.stringify(y)) return; if(x&&y&&typeof x=='object'&&typeof y=='object'){ for(const k of new Set([...Object.keys(x),...Object.keys(y)])) diff(x[k],y[k],p+'.'+k);} else { const key=p.replace(/\.\d+(?=\.|$)/g,'.#'); const e=out.get(key)||{n:0,ex:[]}; e.n++; if(e.ex.length<2) e.ex.push(p+' U='+String(JSON.stringify(x)).slice(0,90)+' C='+String(JSON.stringify(y)).slice(0,90)); out.set(key,e);} };
+diff(a,b,'');for(const [k,e] of [...out].sort((p,q)=>q[1].n-p[1].n).slice(0,40)) console.log(e.n,k,'|',e.ex[0]);

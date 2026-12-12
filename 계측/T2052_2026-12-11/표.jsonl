@@ -1,0 +1,8 @@
+{"n":"a0-1020-400","pop":4573,"fd":0,"empty":0,"dissolved":0,"war":[15,12,144],"loot":97,"dep":9432,"lootRate":1.03,"cpuPer100":[4030,2421,2498,5821],"kwMed":null,"kwMax":null}
+{"n":"a2-1020-400","pop":4581,"fd":0,"empty":0,"dissolved":0,"war":[9,7,53],"loot":48,"dep":9119,"lootRate":0.53,"cpuPer100":[4108,2616,2757,3653],"kwMed":4,"kwMax":11}
+{"n":"a0-7-400","pop":4599,"fd":0,"empty":0,"dissolved":0,"war":[9,9,106],"loot":73,"dep":9363,"lootRate":0.78,"cpuPer100":[3831,2447,2625,4150],"kwMed":null,"kwMax":null}
+{"n":"a2-7-400","pop":4581,"fd":0,"empty":0,"dissolved":0,"war":[9,8,99],"loot":75,"dep":9328,"lootRate":0.8,"cpuPer100":[4804,2969,2794,3624],"kwMed":4,"kwMax":13}
+{"n":"a0-42-400","pop":4719,"fd":0,"empty":0,"dissolved":0,"war":[11,10,128],"loot":63,"dep":9480,"lootRate":0.66,"cpuPer100":[3872,2520,2749,3856],"kwMed":null,"kwMax":null}
+{"n":"a2-42-400","pop":4327,"fd":0,"empty":0,"dissolved":0,"war":[10,8,85],"loot":61,"dep":9337,"lootRate":0.65,"cpuPer100":[4810,2690,2834,4393],"kwMed":4,"kwMax":10}
+{"n":"a0-1020-730","pop":6621,"fd":0,"empty":0,"dissolved":0,"war":[61,46,721],"loot":122,"dep":19609,"lootRate":0.62,"cpuPer100":[4322,2762,2720,6609,15483,13557,18526,18868],"kwMed":null,"kwMax":null}
+{"n":"a2-1020-730","pop":6376,"fd":0,"empty":0,"dissolved":0,"war":[55,35,634],"loot":95,"dep":19318,"lootRate":0.49,"cpuPer100":[3969,3088,2695,4018,8974,12346,18001,104946],"kwMed":4,"kwMax":10}

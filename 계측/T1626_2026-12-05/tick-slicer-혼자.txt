@@ -1,0 +1,78 @@
+
+=== 일틱 조각내기 구조 검사 (짝 비교 · 같은 DB 스냅샷) ===
+  · 씨앗 날 1 → 모든 팔이 7 일에서 선다(T665)
+(node:21392) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  · [base] 마을 행 날 7~7 · 51곳 (목표 7)
+  · [head] 마을 행 날 7~7 · 51곳 (목표 7)
+  · [base2] 마을 행 날 7~7 · 51곳 (목표 7)
+
+  대조군(끈 뽑음) 7일 · 총 1457ms · 조각 850 · 프레임 2 · **한 프레임 최대 1437ms** · 최대 조각 1058ms(caravan_sync)
+  조각내기(16ms) 7일 · 총 1790ms · 조각 938 · 프레임 107 · **한 프레임 최대 57ms** · 최대 조각 51ms(econ:trade)
+  이벤트 루프 지연 — 대조군 p99 40.8ms(최대 9554.62) · 조각내기 p99 33.98ms(최대 173.28)
+
+  ✓ ① [상황 · 켬 창] 대조군은 미니 마감마다 **한 프레임**에 몬다(프레임 = 미니 마감)  프레임 2 · 미니 마감 2
+  ✓ ① [상황 · 켬 창] 조각내기 팔은 미니 마감보다 프레임이 많다(나눠 쉰다 · 자명 통과 금지)  프레임 107 · 미니 마감 2
+  ✓ ① [상황] 잴 수 있는 하루인가 — ○ 잰다  대조군 하루 1457ms ÷ 가장 큰 조각 51ms(econ:trade) = 28.57 ≥ FK×NMAX 2.70
+  ✓ ② 조각이 마을 수(51) 이상으로 나뉜다  938개
+  ✓ ② 여러 프레임에 걸쳐 돈다  107 프레임
+  잡음 바닥 — 대조군 두 번 한 프레임 최대 1437ms vs 1038ms → 잡음비 1.384
+  [참고 — 판정 아님] 절대 문턱 1/3 · 넘음  (57ms vs 479ms)
+  ✓ ③ 전제 — 자가 믿을 만하다(같은 조건 두 번이 3배 안)  잡음비 1.384
+  ✓ ③ 한 프레임 최대가 줄었다 — 비율의 비율 15.68 > 1.8  효과비 21.71(대조 중앙 1238ms → 57ms) vs 잡음비 1.384
+  ✓ ③ 한 프레임 최대가 하루 총합의 1/3 이하  57/1790ms
+  · 남은 바닥: 가장 큰 조각 51ms(econ:trade) — 예산 16ms 의 ×3.2 (회부 §4-A)
+  ✓ ④ 단계 순서가 정본과 같다  ["econ","roads","bandit","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","terr","ore","wx","bcast","caravan","events","save","dist","t731"]
+  ✓ ④ 대조군과 조각내기의 순서가 같다
+  ✓ ⑤ 6일이 모두 마감됐다  6일
+  ✓ ⑤ 대조군도 6일 마감  6일
+  ✓ ⑤ 마지막 마감일이 유효하다  day 7
+  ✓ ⑥a ★조각내기의 루프 최대 막힘이 **가장 큰 조각 안**이다(무조건 · 슬라이서가 소유하는 선)  173.28ms ≤ 창 전체 최대 조각 172ms(events) × 2 + 300 = 644ms
+  [참고 — 판정 아님] T42-b ⑥b 여지: 대조군 루프 최대 9555ms / 조각 172ms = ×55.6
+  잡음 바닥 — 대조군 두 번 최대 막힘 9554.62ms vs 2214.59ms → 잡음비 4.314
+  [참고 — 판정 아님] 절대 문턱 1/3 · 넘음  (173.28ms vs 3184.9ms)
+  ✗ ⑥ 전제 — 자가 믿을 만하다(같은 조건 두 번이 3배 안)  잡음비 4.314
+  ★이 판은 잡음이 커서(4.314 ≥ 1.5) ⑥ 을 가를 수 없다 — 판정하지 않는다.
+  ✓ ⑥ [잡음 큼] 최소한 **나빠지지는 않았다**(이것만 잰다)  효과비 33.96
+  ✓ ⑦ 하루 총 일감이 대조군과 같은 자릿수(0.5~2.0배)  ×1.23
+  · [aa] 마을 행 날 7~7 · 51곳 (목표 7)
+  · [day0] 마을 행 날 7~7 · 51곳 (목표 7)
+  · [life0] 마을 행 날 7~7 · 51곳 (목표 7)
+  ✓ ⑧ [전제] A/A 팔(aa)이 부팅 · 수확됐다(아니면 아래 A/A · 바닥 쌍은 씨앗 사본을 잰다)  7일 · 6일 마감
+  ✓ ⑧ [전제] 여섯 팔 모두 존이 '마감 · 저장 끝'을 말한 뒤 껐다(서버 권위 — 아니면 같은 날 행에 앞 줄 값이 남는다)  base 1119ms · head 1173ms · base2 1667ms · aa -55ms · day0 -251ms · life0 198ms
+  ✓ ⑧ [전제] 두 팔이 **같은 날**까지 돌았다  대조군 day 7 · 조각내기 day 7
+  ✓ ⑧ [전제] **같은 날끼리** 대조할 마을이 충분하다(자명 통과 금지)  A/A 51곳(건너뜀 0) · A/B 51곳(건너뜀 0)
+  · 바이트 일치(정보) — A/A 동일 0·다름 51 · A/B 동일 0·다름 51
+  ✓ ⑧ [전제] 잴 만큼 큰 경제다(자명 통과 금지)  51곳 · 인구 539
+  · A/A(같은 일정 두 판) — 인구 차 0 · 식량 차 0.640%   ← 이 층의 **잡음 바닥**
+  · A/B(끈 뽑음 ↔ 조각내기) — 인구 539 vs 539 · 식량 19387 vs 19283 (0.53%)  ★회부 §A-5
+  ✓ ⑧ [대조군] 잡음 바닥 B 가 섰다 — 판정 받는 팔이 안 낀 다섯 팔의 열 쌍(같은 날 마을 ≥10)  쌍 10 · B = 식량 109(base2/life0) · 인구 1(base/day0) · 마을 최대 1명(base/day0)
+  ✓ ⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식으로 유도)  식량 차 103 ≤ 217 · 인구 차 0 ≤ 2 · 마을 최대 0 ≤ 2명 (식량 0.53%)
+
+  ⑨ econ 하루 틱 조각(기본 켬) ↔ 되돌림(`T513_DAY_SLICE=0`)
+  ✓ ⑨ [전제] 되돌림 팔이 부팅·수확됐다  7일
+  · 되돌림 7일 · 총 1310ms · 조각 913 · 프레임 79 · **한 프레임 최대 57ms** · 최대 조각 47ms(econ:trade)
+  · 켬(조각내기 팔) econ 조각 — head 합 17ms · 최대 17ms / vil 합 86ms · 최대 5ms / trade 합 51ms · 최대 51ms / caravan 합 24ms · 최대 24ms / tail 합 1ms · 최대 1ms
+  ✓ ⑨ [켬 창] 두 팔 모두 econ 을 **마을 수만큼** 따로 나눴다(창은 T513 손잡이와 무관)  켬 6 · 되돌림 6마감 · 마을 51
+  ✓ ⑨ [켬 창] ★미끼 — 마을 수를 하나 늘린 판정은 빨강(자명 통과 금지)
+  ✓ ⑨ 되돌림도 단계 순서가 정본과 같다  ["econ","roads","bandit","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","terr","ore","wx","bcast","caravan","events","save","dist","t731"]
+  ✓ ⑨ 되돌림 6일이 모두 마감됐다  6일
+  ✓ ⑨ ★econ 의 가장 큰 조각(켬)이 되돌림의 econ 한 조각보다 작다  51ms(econ:trade) < 159ms
+  · 되돌림 ↔ 켬 — 인구 538 vs 539 · 식량 19385 vs 19283 (0.52%) · 51곳
+  ✓ ⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)  식량 차 102 ≤ 217 · 인구 차 1 ≤ 2 · 마을 최대 1 ≤ 2명 (식량 0.52%)
+  · 바이트 일치(정보) — 되돌림 ↔ 켬 동일 0·다름 51(건너뜀 0)
+
+  ⑩ 생활층 쉼표(기본 켬) ↔ 되돌림(`T523_LIFE_SLICE=0`)
+  ✓ ⑩ [전제] 되돌림 팔이 부팅·수확됐다  7일
+  · 되돌림 7일 · 총 1251ms · 조각 417 · 프레임 74 · **한 프레임 최대 34ms** · 최대 조각 33ms(events)
+  · 창 전체 — 되돌림 한 마을 생활층 최대 26ms(사냥 하루 26ms) · 켬 쉼표 조각 최대 15ms · 켬 조각 938(되돌림 417)
+  ✓ ⑩ 켬(기본)이 생활층을 쉼표에서 더 나눴다 · 되돌림엔 쉼표 조각 0  조각 417(되돌림) → 938
+  ✓ ⑩ 되돌림도 단계 순서가 정본과 같다  ["econ","roads","bandit","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","pop","life","econ","terr","ore","wx","bcast","caravan","events","save","dist","t731"]
+  ✓ ⑩ 되돌림 6일이 모두 마감됐다  6일
+  ✓ ⑩ ★쉼표 조각 최대 ≤ 되돌림 한 마을 생활층 최대(창 전체)  15ms ≤ 26ms
+  · 되돌림 ↔ 켬 — 인구 538 vs 539 · 식량 19368 vs 19283 (0.44%) · 51곳
+  ✓ ⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)  식량 차 85 ≤ 217 · 인구 차 1 ≤ 2 · 마을 최대 1 ≤ 2명 (식량 0.44%)
+  · 바이트 일치(정보) — 되돌림 ↔ 켬 동일 0·다름 51(건너뜀 0)
+
+=== 36 통과 / 1 실패 ===
+
