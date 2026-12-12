@@ -23360,6 +23360,53 @@
     "spawnSync git"
    ]
   },
+  "test-t1582-lack-order.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 306.4,
+   "same5": null,
+   "core": false,
+   "why": "서버 306.4초 > 60초 — CI 밖(야간 · 전수)",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 306.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "long": true
+  },
+  "test-t2044-welcome-once.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 290,
+   "same5": null,
+   "core": false,
+   "why": "서버 290초 > 60초 — CI 밖(야간 · 전수)",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 290,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "left": true,
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "long": true
+  },
   "test-t2046-decay-far.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
