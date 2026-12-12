@@ -39,11 +39,12 @@ check('ⓐ 끔(0 · banana) = 같은 답 · 설치 0 · 원 읽기 그대로 · 
 });
 check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글자와 같다 · ★[T2027] 켬 기본 머리 줄과 묶음 일곱 손잡이 줄은 견주기에서 뺀다)', () => {
   const REF = '2dd237ecc';   // 이 가지의 T1978 앞(main 7df3f4e16 을 합친 자리)
-  const strip = (s) => s.split('\n').filter((l) => !/T1978|_t1978/.test(l) && !/\[T2027|\[T2077|_t2027Env|^const (T1404_DEN_ROUTE|T1404_GANG_FORAGE|T1404_GANG_SIZE|T1404_RAID_LURK|T1431_RAID_BATTLE|T1460_DEN_LAND|T1469_DEN_MOVE) = /.test(l) && !/\[T1551\] day \$\{_d\} 길목 표/.test(l)).join('\n');   // ★[T1992] land1127(길 규칙) 이 그 뒤에 바꾼 길목 표 로그 두 줄은 견주기에서 뺀다(T1978 무관)
+  const strip = (s) => s.split('\n').filter((l) => !/T1978|_t1978/.test(l) && !/\[T2027|\[T2077|\[T2093\] 켬 = |_t2027Env|^const (T1404_DEN_ROUTE|T1404_GANG_FORAGE|T1404_GANG_SIZE|T1404_RAID_LURK|T1431_RAID_BATTLE|T1460_DEN_LAND|T1469_DEN_MOVE) = /.test(l) && !/\[T1551\] day \$\{_d\} 길목 표/.test(l)).join('\n');   // ★[T1992] land1127(길 규칙) 이 그 뒤에 바꾼 길목 표 로그 두 줄은 견주기에서 뺀다(T1978 무관)
   for (const rel of ['server/bandits.js', 'sim/economy-sim-v2.js']) {
     const now = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     let cut = now.replace(/\/\/ ★★\[T1978 [\s\S]*?\nconst T1978_PAIR_RISK[^\n]*\n/, '').replace(/\/\/ ★★\[T1978 [\s\S]*?\n\}\n(?=function _legRiskV2)/, '');
     cut = cut.replace(', t2077: gangs.filter(g=>g._t1404M).map(g=>[g,g._t1404M])', '');   // ★[T2077 · 2026-12-12] 원자 저장의 단 통행 기억 칸(되살림 줄은 위 strip 의 `[T2077` 로 빠진다)
+    cut = cut.replace(/module\.exports = \{ tickSubsistence,   \/\/ ★\[T2093\][^\n]*\n/, 'module.exports = {\n');   // ★[T2093 · land1145] 자급 인출 손잡이 두 줄(당김 건너뜀 줄은 위 strip · 내보내기 머리는 여기서 종전 글자로)
     cut = cut.replace(/function _t1978Hit[\s\S]*?\n\}\nfunction _t1978Decay[\s\S]*?\n\}\n/, '');
     cut = cut.replace(/  if \(T1978_PAIR_RISK\) world\.banditPairRisk = [\s\S]*?\n  \};\n/, '');
     cut = cut.replace(' if (T1978_PAIR_RISK) S.t1978 = new Map();', '').replace(/module\.exports = \{ t1978: [^\n]*?pairs: \(\) => S\.pairs \}, /, 'module.exports = { ');
@@ -55,8 +56,25 @@ check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글�
       assert.ok(now.length - cut.length > 0 && /\/\/ ★★\[T1978 /.test(now) && !/\/\/ ★★\[T1978 /.test(cut), rel + ' — T1978 머리 덩이를 걷지 못함');
       continue;
     }
-    const old = cp.execFileSync('git', ['show', `${REF}:${rel}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e9 });
-    assert.strictEqual(strip(cut), strip(old), rel);
+    let old = cp.execFileSync('git', ['show', `${REF}:${rel}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e9 });
+    // ★[T2038] 가지째 착지(batch/bronze-chain-why-1206)에는 T1978 뒤의 T1995 · T2000(연장 쓰는 값 바닥 · 끔 기본) v2 줄이 있다 — T1978 무관이라 견주기 전에 걷는다.
+    //   T1995 줄이 없는 main 에서는 아무것도 안 걷는다(각 걷기는 그 글자가 있을 때만 · 있으면 꼭 한 번 맞아야 함).
+    if (rel === 'sim/economy-sim-v2.js' && /T1995_TOOL_USE_FLOOR/.test(cut)) {
+      const cut1995 = (re, s) => { const m = s.match(re); assert(m, 'T1995 걷기 자리 못 찾음: ' + re); return s.replace(re, ''); };
+      cut = cut1995(/\/\/ ★★\[T1995 [\s\S]*?\nfunction _t1995Px[\s\S]*?\n\}\n/, cut);   // 머리 주석 · 손잡이 · _t1995Floor · t1995SellPx · _t1995Px
+      cut = cut1995(/\/\/ ★\[T1995\] 바닥 X 를 건 곡선[\s\S]*?\nfunction _t1995Buy[\s\S]*?\n\}\n/, cut);
+      // T1995 가 `_impactBuyV2` 의 s1 닫힌형을 `_impactSolveS1` 로 뽑았다 — 함수 몸이 옛 줄과 같은지 보고(글자 그대로) 옛 쪽을 한 줄 부름으로 맞춘다.
+      const fn = cut.match(/\/\/ 예산 C 로 s0 에서 파고들어 닿는 재고 s1[^\n]*\nfunction _impactSolveS1\(P, S, s0, budget\) \{\n([\s\S]*?)\n\}\n/);
+      assert(fn, '_impactSolveS1 자리'); cut = cut.replace(fn[0], '');
+      const oldRe = /  const Ft = F0 - budget;\n  let s1;\n  if \(Ft <= 0\) s1 = 0;\n([\s\S]*?)\n  \} else s1 = S\.sHi \+ \(Ft - _impactF\(P, S, S\.sHi\)\) \/ S\.pHi;\n/;
+      const om = old.match(oldRe); assert(om, '옛 s1 닫힌형 자리');
+      const norm = (s) => s.replace(/\b(return|s1 =) /g, '').replace(/^\s+|\s+$/gm, '').replace(/;$/gm, '').replace(/\belse /g, '');
+      const body = fn[1].replace(/^  const Ft = _impactF\(P, S, s0\) - budget;\n  if \(Ft <= 0\) return 0;\n/, '');
+      assert.strictEqual(norm(body), norm(om[1] + '\n  } else s1 = S.sHi + (Ft - _impactF(P, S, S.sHi)) / S.pHi;').replace(/\n\} /g, '\n}\n'), '_impactSolveS1 몸 = 옛 닫힌형');
+      old = old.replace(oldRe, '  const s1 = _impactSolveS1(P, S, s0, budget);\n');
+    }
+    const strip2 = (s) => strip(s).split('\n').filter((l) => !/T1995|_t1995/.test(l)).join('\n');
+    assert.strictEqual(strip2(cut), strip2(old), rel);
   }
 });
 check('ⓒ =1 털린 짝만 오름 · 곁 짝은 바탕', () => { onlyRaided(on1); assert.strictEqual(on1.before.AB, BASE); assert.strictEqual(on1.before.route, 0); assert.strictEqual(on1.after2Leg.AD, BASE); });

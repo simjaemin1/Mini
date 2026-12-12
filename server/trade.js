@@ -183,6 +183,8 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {
 // ★이건 가격 사본이 아니다 — 조각마다 **정본 함수**(`Events.pricesFresh`)를 다시 부를 뿐이다.
 //   "가격은 재고의 함수"라는 사실을 **정직하게 쓰는** 것이 이 함수의 전부다.
 // ⚠재고를 잠깐 건드렸다가 **반드시 되돌린다**(finally). 이건 계산이지 거래가 아니다.
+// ★[T2000] 받을 것(마을이 내주는 것) 한 단위 값 — 정본 `t1995SellPx`(손잡이 `T1995_TOOL_USE_FLOOR=sell` 만 바꾼다 · 정본에 없으면 그대로)
+function _t2000Take(econV2, v, r, p) { return (econV2 && typeof econV2.t1995SellPx === 'function') ? econV2.t1995SellPx(v, r, p) : p; }
 function planSliced(econV2, v, giveRes, takeRes, giveQty, cap) {
   const s = CFG.SPREAD, n = CFG.SLICES;
   const q = Math.max(0, Number(giveQty) || 0);
@@ -194,7 +196,7 @@ function planSliced(econV2, v, giveRes, takeRes, giveQty, cap) {
   try {
     for (let i = 0; i < n; i++) {
       const p = Events.pricesFreshOf(econV2, v, [giveRes, takeRes]);   // ★[T1161 · K13] 두 칸만 — 전 표의 그 두 칸과 같은 값(정본 `shadowPricesOf`)
-      const pA = +p[giveRes] || 0, pB = +p[takeRes] || 0;
+      const pA = +p[giveRes] || 0, pB = _t2000Take(econV2, v, takeRes, +p[takeRes] || 0);   // ★[T2000] `T1995_TOOL_USE_FLOOR=sell` = 모자란 마을이 내주는 연장 값 ≥ 쓰는 값(끔 · `=1` = 그대로)
       if (!(pA > 0) || !(pB > 0)) break;
       const r = (pA * (1 - s)) / (pB * (1 + s));
       if (i === 0) first = r;
@@ -392,7 +394,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   }
   // ★`planSliced` 의 첫 조각과 **같은 표**를 봐야 표시된 한계비율이 실제 첫 조각과 일치한다.
   const prices = Events.pricesFreshOf(econV2, v, [giveRes, takeRes, CFG.NUMERAIRE]);   // ★[T1161] 읽는 세 칸(낼 것 · 받을 것 · 기준 품목 — 아래 `numGive` · `numTake`)만 · 전 표의 그 칸과 같은 값
-  const pA = +prices[giveRes] || 0, pB = +prices[takeRes] || 0;
+  const pA = +prices[giveRes] || 0, pB = _t2000Take(econV2, v, takeRes, +prices[takeRes] || 0);   // ★[T2000] 같은 바닥(견적 표시 = 실행)
   if (!(pA > 0) || !(pB > 0)) return { err: '이 마을에는 그 물건의 시세가 없습니다.' };
   const s = CFG.SPREAD;
   const stock = +((v.storage || {})[takeRes] || 0);
@@ -659,4 +661,5 @@ function exchange(a) {
            ...(feeRate > 0 ? { fee, feeRate, feeOwe: _F.owe, feeOweBefore: _F.before, feeUnits: +(_units(want) - giveUnits).toFixed(3) } : {}) };   // ★[T1151] 율이 서면 끝수 장부(이 거래 뒤)도 — 존이 몸에 적는다   // ★[T1137] 수수료(낱개 · 율 · 곳간에 든 단위)
 }
 
-module.exports = { CFG, KO_NUM, sig, board, quote, exchange, tradableIn, tradableOut, lockedRewards, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };
+module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
+  tradableIn, tradableOut, lockedRewards, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };

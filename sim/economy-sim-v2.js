@@ -1171,6 +1171,41 @@ function t1650PriceFn(v, r) {
   const T = _targetV2(v, r, _targetCtxV2(v));
   return { base: T.base, at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
 }
+// ★★[T1995 2026-12-09 · 끔 기본 · `'1'` 만 켬] **연장을 쓰는 값 밑으로는 안 판다** — 연장 결손(`t1580ToolGap` > 0 · 도구 쓰는 일꾼 > 곳간 연장)인 마을은
+//   연장(tool · bronze_tool · iron_tool) 한 자루 값을 그 마을에서 그 연장이 제 수명 동안 더 내는 먹을 것(`t1580ToolGain` · 식량 단위) × 그 마을 먹을 것 값 아래로 안 매긴다.
+//   두 곳에 같은 바닥: ⓐ 그림자 값(`computeShadowPrices` · `shadowPricesOf` — 플레이어 견적 · 마을 결정이 읽는 값) ⓑ 파는 쪽 정산(`_impactBuyV2` — 찾아온 상인 · 되사 가는 짐).
+//   결손 없는 마을 · 다른 품목 = 종전 값. 새 수 0(0.02 · 0.4 · 0.25 · 1.4 는 T1580 의 값). 끔 = 이 함수를 안 부름 = 종전 바이트.
+// ★[T2000] 값 `sell` = 파는 자리에만 — 정산(`_impactBuyV2`) 바닥과 플레이어가 그 마을에서 연장을 사는 견적(`server/trade.js` 가 `t1995SellPx` 로 받을 것 칸에) ·
+//   그림자 값 표(`computeShadowPrices` · `shadowPricesOf` — 마을 결정층이 읽는 칸)는 안 올린다. `=1` = T1995 그대로(두 곳 다) · 그 밖 = 끔.
+const T1995_MODE = (() => { const r = typeof process !== 'undefined' && process.env ? process.env.T1995_TOOL_USE_FLOOR : undefined; return r === '1' ? '1' : (r === 'sell' ? 'sell' : null); })();
+const T1995_TOOL_USE_FLOOR = T1995_MODE != null;   // 정산 바닥(두 값 다)
+const T1995_PX_FLOOR = T1995_MODE === '1';          // 그림자 값 표 바닥(`=1` 만)
+const _T1995_TOOLS = { tool: 1, bronze_tool: 1, iron_tool: 1 };
+const _t1995Stat = { floorN: 0, bindN: 0, heldQ: 0, soldAtFloorQ: 0, pxN: 0, pxBind: 0, qN: 0, qBind: 0 };
+function _t1995Floor(v, ctx) {   // 0 = 바닥 없음
+  if (!(v1.t1580ToolGap(v) > 0)) return 0;
+  const g = v1.t1580ToolGain(v);
+  if (!(g > 0)) return 0;
+  return g * _priceFromV2(_targetV2(v, 'food', ctx || _targetCtxV2(v)));
+}
+// ★[T2000] `sell` — 플레이어가 그 마을에서 연장 r 을 받을(마을이 팔) 때의 한 자루 값 = max(그림자 값, 바닥) · 그 밖(끔 · `=1` · 연장 아님) = p 그대로
+function t1995SellPx(v, r, p) {
+  if (T1995_MODE !== 'sell' || !_T1995_TOOLS[r]) return p;
+  const X = _t1995Floor(v);
+  _t1995Stat.qN++;
+  if (X > 0 && p < X) { _t1995Stat.qBind++; return X; }
+  return p;
+}
+function _t1995Px(v, prices, ctx) {   // 그림자 값표의 연장 칸에 바닥(있는 칸만)
+  let X = null;
+  for (const r in _T1995_TOOLS) {
+    if (prices[r] == null) continue;
+    if (X == null) X = _t1995Floor(v, ctx);
+    if (!(X > 0)) return;
+    _t1995Stat.pxN++;
+    if (prices[r] < X) { prices[r] = X; _t1995Stat.pxBind++; }
+  }
+}
 function computeShadowPrices(v) {
   if(T1188_ORE_SPLIT)v1.migrateOre(v);
   const prices = {};
@@ -1181,6 +1216,7 @@ function computeShadowPrices(v) {
     const cap = _oreCapV2(v, (k) => prices[k]);
     if (cap != null) prices.ore = Math.min(prices.ore, cap);
   }
+  if (T1995_PX_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
   return prices;
 }
 // ★[T1161 · K13] 값표의 **몇 칸만** — `computeShadowPrices(v)` 의 그 칸과 같은 값(같은 함수 · 같은 차례 · 새 수 0).
@@ -1214,6 +1250,7 @@ function shadowPricesOf(v, keys) {
     const cap = _oreCapV2(v, (k) => own.call(prices, k) ? prices[k] : base(k));
     if (cap != null) prices.ore = Math.min(prices.ore, cap);
   }
+  if (T1995_PX_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
   return prices;
 }
 
@@ -1389,23 +1426,51 @@ function _impactF(P, S, s) {
   return S.pLo * S.sLo + pw + (s > S.sHi ? S.pHi * (s - S.sHi) : 0);
 }
 // 매수: 예산 C로 재고를 s0→s1까지 파고듦 — F(s1)=F(s0)−C 구간별 닫힌형 역산. 물리 재고 상한.
+// 예산 C 로 s0 에서 파고들어 닿는 재고 s1(곡선 그대로 · 닫힌형)
+function _impactSolveS1(P, S, s0, budget) {
+  const Ft = _impactF(P, S, s0) - budget;
+  if (Ft <= 0) return 0;
+  if (S.flat != null) return Ft / S.flat;   // ★[T726] 평평한 곡선(값 0 이면 위 줄에서 이미 s1 = 0)
+  if (Ft <= S.pLo * S.sLo) return Ft / S.pLo;
+  if (Ft <= _impactF(P, S, S.sHi)) {
+    const g = Ft - S.pLo * S.sLo, e = P.e;
+    return Math.abs(e - 1) < 1e-9 ? S.sLo * Math.exp(g / S.k)
+      : Math.pow(Math.pow(S.sLo, 1 - e) + g * (1 - e) / S.k, 1 / (1 - e));
+  }
+  return S.sHi + (Ft - _impactF(P, S, S.sHi)) / S.pHi;
+}
 function _impactBuyV2(v, r, budget, held) {   // ★[T692] held = 곳간 가운데 팔지 않는 몫(시딩 비축 · 없으면 0 → 종전 비트)
   const P = _priceParamsV2(v, r);
   if (!(budget > 0) || P.physical <= 0) return { qty: 0, cost: 0 };
   const S = _impactSegs(P), s0 = P.sEff, F0 = _impactF(P, S, s0);
-  const Ft = F0 - budget;
-  let s1;
-  if (Ft <= 0) s1 = 0;
-  else if (S.flat != null) s1 = Ft / S.flat;   // ★[T726] 평평한 곡선(값 0 이면 위 줄에서 이미 s1 = 0)
-  else if (Ft <= S.pLo * S.sLo) s1 = Ft / S.pLo;
-  else if (Ft <= _impactF(P, S, S.sHi)) {
-    const g = Ft - S.pLo * S.sLo, e = P.e;
-    s1 = Math.abs(e - 1) < 1e-9 ? S.sLo * Math.exp(g / S.k)
-      : Math.pow(Math.pow(S.sLo, 1 - e) + g * (1 - e) / S.k, 1 / (1 - e));
-  } else s1 = S.sHi + (Ft - _impactF(P, S, S.sHi)) / S.pHi;
+  const s1 = _impactSolveS1(P, S, s0, budget);
   const qty = Math.min(Math.max(0, s0 - s1), P.physical - (held || 0));
+  if (T1995_TOOL_USE_FLOOR && _T1995_TOOLS[r]) { const f = _t1995Buy(v, P, S, s0, budget, P.physical - (held || 0), qty); if (f) return f; }   // ★[T1995] 켬 = 결손 마을은 쓰는 값 밑으로 안 판다(끔 = 무동작)
   if (qty <= 0) return { qty: 0, cost: 0 };
   return { qty, cost: F0 - _impactF(P, S, s0 - qty) };
+}
+// ★[T1995] 바닥 X 를 건 곡선 p'(s) = max(p(s), X) 로 같은 예산을 푼다 — p(s0) ≥ X 면 곡선 그대로(null). s* = p(s*) = X 인 재고(곡선이 X 에 못 닿으면 0) ·
+//   (s*, s0] 는 X 에 · 그 아래는 곡선 그대로. 못 판 몫(바닥 없는 양 − 바닥 양)을 센다.
+function _t1995Buy(v, P, S, s0, budget, cap, qty0) {
+  _t1995Stat.floorN++;
+  const X = _t1995Floor(v);
+  if (!(X > 0)) return null;
+  const p0 = S.flat != null ? S.flat : (s0 <= S.sLo ? S.pLo : (s0 >= S.sHi ? S.pHi : S.k * Math.pow(s0, -P.e)));
+  if (!(p0 < X)) return null;
+  let sx;
+  if (S.flat != null || X >= S.pLo) sx = 0;
+  else sx = Math.min(s0, Math.pow(S.k / X, 1 / P.e));
+  const band = s0 - sx;
+  let s1;
+  if (budget <= X * band) s1 = s0 - budget / X;
+  else s1 = _impactSolveS1(P, S, sx, budget - X * band);
+  const qty = Math.min(Math.max(0, s0 - s1), cap);
+  _t1995Stat.bindN++;
+  if (qty0 > qty) _t1995Stat.heldQ += qty0 - qty;
+  if (qty <= 0) return { qty: 0, cost: 0 };
+  const atX = Math.min(qty, band);
+  _t1995Stat.soldAtFloorQ += atX;
+  return { qty, cost: X * atX + (qty > band ? _impactF(P, S, sx) - _impactF(P, S, s0 - qty) : 0) };
 }
 // 매도: qty를 시장에 투하 — 수익 = F(s0+qty)−F(s0) < flat×qty. 반드시 재고 가산 '전'에 호출.
 // ★[T1637] 한 단위 더 팔 때 장이 쳐 주는 값 — 판 양 q 뒤 한 단위(`_impactSellV2(q + 1) − _impactSellV2(q)` · 짐 신선도 포함) × q 를 판 마을 장부 'M' 에.
@@ -1435,6 +1500,7 @@ function tickSubsistence(v, day) {
   for (const [r, perNpc] of Object.entries(SUBSISTENCE_PER_NPC)) {
     if (r === 'food') continue; // v1 tickVillage가 처리
     if (r === 'wood' && v1.T1725_WOOD_NEED) continue;   // ★[T1725 ⓐ] 켬 = 나무는 안 당긴다(효과 0 당김 · 끔 = 무동작)
+    if (v1.T2093_SUBSIST_NO_FOOD && v1.t2093DietEats(v, r)) continue;   // ★[T2093] 켬 = 식단이 먹는 칸은 안 당긴다(먹은 만큼만 열량 · 끔 = 무동작)
     const need = N * perNpc;
     const have = v.storage[r] || 0;
     const take = Math.min(need, have);
@@ -4001,7 +4067,7 @@ if(v1.T1192_FISH_SPECIES)for(const [id,it]of Object.entries(v1.FishGoods.items()
  BASE_VALUE_V2[id]=v1.BASE_VALUE[id];UTILITY_WEIGHT[id]=0;SUBSISTENCE_PER_NPC[id]=0;DECAY_V2[id]=DECAY_V2[parent];
  ELASTICITY[id]=ELASTICITY[parent]||1;DECAY_EXCESS_MULT[id]=DECAY_EXCESS_MULT[parent]||3;
 }
-module.exports = {
+module.exports = { tickSubsistence,   // ★[T2093] 하네스가 정본 자급 인출을 부른다(읽기 · 부르기만)
   _t1978Probe: { legRisk: (world, a, b, dist) => _legRiskV2(world, a, b, dist), loss: (world, av, bv, base) => _t1978Loss(world, av, bv, base) },   // ★[T1978] 하네스 문(운영 함수 그대로 · 사본 0)
   _t1188Probe:{budgetPart:_orePart,returnGlutted:_returnGluttedV2,exportCandidates:_exportCandidatesV2,quote:_oreQuote},
   createWorldV2, attachWorldFnsV2,
@@ -4009,6 +4075,7 @@ module.exports = {
   tickWorldV2, tickWorldV2Parts,   // ★[T513] 하루 틱 조각(서버 하루 마감이 여러 프레임에 흘린다 · 정본 한 벌)
   WEATHER_KINDS,   // ★[T1437] 날씨 정본 표(하네스가 가장 긴 가뭄 날을 옮겨 적지 않는다 · 값 무변)
   computeShadowPrices,
+  T1995_TOOL_USE_FLOOR, T1995_MODE, t1995SellPx, t1995Floor: _t1995Floor, t1995Stat: () => Object.assign({}, _t1995Stat),   // ★[T1995] 연장 쓰는 값 바닥(끔 기본)
   t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
   t1532Offered,   // ★[T1532] 오늘 내놓은 무기(하네스)

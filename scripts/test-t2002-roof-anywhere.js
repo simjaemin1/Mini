@@ -11,9 +11,11 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //     불 지붕 몫(`_ffRoofFn` · T1565) · 몸 지붕 몫(`_t1438Roof(몸, true)` · T1438 — 마을 몸 추위 길 그 부름) · 마을 몸 집 안(`_t1867Indoor` · T1518) ·
 //     상자 실내 완충(`_t1438PlaceFields(상자, 'chest_in').w` · T1438) · 바닥 걸음 곱(`_t1536WalkMul` · T1536).
 //   마을 집 지붕 값은 마을 쪽(`SimVillages.t1438HouseAt`)을 0.4 로 세워 둔다(존 쪽 고침은 "어느 집인가"를 찾는 길 — 마을 쪽 낡음은 안 만진다).
-//   ① 켬 — 먼 = 곁 = 떠남(불 0.4 · 몸 0.4 · 집 안 참 · 상자 w 0.16)
+//   ① 켬 — 먼 = 곁 = 떠남(불 1 · 몸 0.4 · 집 안 참 · 상자 w 0.16)
+//     ★[T2083] 불 지붕 몫은 낡음(`T1438_DECAY`) 끔 판에서 실내 1 · 밖 0(몸 indoorF 없는 갈래와 같은 값 — 이엉 · 마을 집 지붕 값을 안 읽는다).
+//       이 판은 낡음 끔이라 불 0.4 → 1 · 끔 ③ 의 곁 0.4 → 1(먼 · 떠남 0 ↔ 곁 1 — 묶임을 재는 뜻은 그대로) · ⑧ 글자 `_t2083Roof`.
 //   ② 켬 — 마당(발자국 밖) 불은 세 때 다 0(밖은 밖)
-//   ③ 끔 — 종전처럼 갈린다(먼 · 떠남 불 0 ↔ 곁 0.4) = 이 하네스가 재는 묶임이 실제로 있다
+//   ③ 끔 — 종전처럼 갈린다(먼 · 떠남 불 0 ↔ 곁 1) = 이 하네스가 재는 묶임이 실제로 있다
 //   ④ 곁 값은 끔 · 켬 같다(곁에선 `findFloorTile` 이 먼저 같은 행을 찾음)
 //   ⑤ 끔 — DB 길 부름 0(`_t2002S.ask`) · 켬은 먼 때에 부름 > 0
 //   ⑥ 켬 — 플레이어가 깐 바닥(태그 없음 · 꺼진 청크)은 DB 길이 안 집는다(플레이어 방은 이 카드 밖 · 설계 한 장)
@@ -68,7 +70,7 @@ if (process.argv.includes('--worker')) {
   H.players.delete('t2002pl'); H.updateActive(); H.rebuildSpatial(); out.gone = read('떠남');
   const z = fs.readFileSync(ZF, 'utf8');
   out.text = { isIndoor: z.split(ISINDOOR).length - 1, off1: z.includes('return (f || !T2002_ROOF_ANYWHERE) ? f : _t2002VilFloor(cx, cy, fl);'),
-    off2: z.includes('let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));'), knob: /const T2002_ROOF_ANYWHERE = process\.env\.T2002_ROOF_ANYWHERE !== '0';/.test(z) };
+    off2: z.includes('let _ffRoofFn = (b) => _t2083Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));'), knob: /const T2002_ROOF_ANYWHERE = process\.env\.T2002_ROOF_ANYWHERE !== '0';/.test(z) };
   console.log = _l;
   process.stdout.write('@@T2002@@' + JSON.stringify(out));
   process.exit(0);
@@ -87,11 +89,11 @@ const show = (o, k) => T3(o).map((x) => `${x.tag} ${x[k]}`).join(' · ');
 const A = {
   '① 켬 — 먼 = 곁 = 떠남(불 지붕 몫 · 몸 지붕 몫 · 마을 몸 집 안 · 상자 실내 완충)': (on) => {
     for (const k of ['fire', 'body', 'in1867', 'chestW']) { const v = T3(on).map((x) => x[k]); assert(v.every((x) => x === v[0]), `${k}: ${show(on, k)}`); }
-    assert(on.far.fire === 0.4 && on.far.body === 0.4 && on.far.in1867 === true && Math.abs(on.far.chestW - 0.16) < 1e-9, '값 ' + JSON.stringify(on.far));
+    assert(on.far.fire === 1 && on.far.body === 0.4 && on.far.in1867 === true && Math.abs(on.far.chestW - 0.16) < 1e-9, '값 ' + JSON.stringify(on.far));
     assert(on.far.act === 0 && on.near.act > 0 && on.gone.act === 0, `활성 청크 ${show(on, 'act')}`); },
   '② 켬 — 마당(발자국 밖) 불은 세 때 다 0': (on) => { assert(T3(on).every((x) => x.yard === 0), show(on, 'yard')); },
-  '③ 끔 — 종전처럼 갈린다(먼 · 떠남 불 0 ↔ 곁 0.4) = 묶임이 실제로 있다': (on, off) => {
-    assert(off.far.fire === 0 && off.gone.fire === 0 && off.near.fire === 0.4, show(off, 'fire')); assert(off.gone.in1867 === false && off.near.in1867 === true, show(off, 'in1867')); },
+  '③ 끔 — 종전처럼 갈린다(먼 · 떠남 불 0 ↔ 곁 1) = 묶임이 실제로 있다': (on, off) => {
+    assert(off.far.fire === 0 && off.gone.fire === 0 && off.near.fire === 1, show(off, 'fire')); assert(off.gone.in1867 === false && off.near.in1867 === true, show(off, 'in1867')); },
   '④ 곁 값은 끔 · 켬 같다': (on, off) => { for (const k of ['fire', 'yard', 'body', 'in1867', 'chestW', 'walk']) assert.strictEqual(on.near[k], off.near[k], k); },
   '⑤ 끔 — DB 길 부름 0 · 켬은 먼 때 부름 > 0': (on, off) => { assert.strictEqual(off.gone.ask, 0, `끔 ${off.gone.ask}`); assert(on.far.ask > 0, `켬 ${on.far.ask}`); },
   '⑥ 켬 — 플레이어가 깐 바닥(태그 없음 · 꺼진 청크)은 DB 길이 안 집는다': (on) => { assert(T3(on).every((x) => x.pfloor === false), show(on, 'pfloor')); },

@@ -155,19 +155,33 @@
     const enterBtn = document.getElementById('enter');
     { const tZ = performance.now(); refreshZoneOptions(); _lobStep('존 목록(refreshZoneOptions)', tZ); }
     // 짧은 폴링(15초) — 존이 살아나면 자동으로 선택 가능해진다. 실패는 조용히 무시(로비가 깨지면 안 됨).
-    setInterval(async () => {
+    //   ★[T2101] 같은 물음을 함수 하나로(돌려주는 것 = 산 존 수 · 못 물으면 null) — 아래 1초 폴링이 같이 쓴다(글자 · 동작 종전 그대로).
+    async function _zonesPoll() {
       try {
         const r = await fetch('/zones', { cache: 'no-store' });
-        if (!r.ok) return;
+        if (!r.ok) return null;
         const j = await r.json();
-        if (!j || !j.zones) return;
+        if (!j || !j.zones) return null;
         for (const [id, z] of Object.entries(j.zones)) {
           if (zonesMeta[id]) { zonesMeta[id].population = z.population; zonesMeta[id].cap = z.cap; zonesMeta[id].full = z.full; }
           else zonesMeta[id] = z;
         }
-        if (!document.getElementById('lobby').classList.contains('hidden')) refreshZoneOptions();
+        if (!document.getElementById('lobby').classList.contains('hidden')) return refreshZoneOptions();
       } catch (e) { /* 조용히 무시 */ }
-    }, 15000);
+      return null;
+    }
+    setInterval(_zonesPoll, 15000);
+    // ★[T2101] central 칸 `fastPoll`(손잡이 `T2101_FAST_POLL` · 켬 기본) — 첫 목록에 들어갈 존이 하나도 없으면 1초마다 다시 묻고,
+    //   하나라도 살아나거나 로비를 떠나면 멈춘다(그 뒤는 위 15초 그대로). 칸이 없으면(central 끔 · 옛 central) 종전 15초 하나.
+    if (data.fastPoll === true && !Object.values(zonesMeta).some(zoneAlive)) {
+      let _t2101Busy = false;
+      const _t2101 = setInterval(async () => {
+        if (_t2101Busy) return;
+        if (document.getElementById('lobby').classList.contains('hidden')) { clearInterval(_t2101); return; }
+        _t2101Busy = true;
+        try { const n = await _zonesPoll(); if (n) clearInterval(_t2101); } finally { _t2101Busy = false; }
+      }, 1000);
+    }
 
     // ★★[T363 2026-09-23 · 재민 결정 #48 ⓑ] **입력 중 이름을 확인하던 줄을 지웠다.**
     //   종전: 이름·비번을 칠 때마다(250ms) `POST /check_username` 으로 *"이 이름 있나"* 를 묻고,

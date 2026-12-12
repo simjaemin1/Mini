@@ -151,6 +151,20 @@ function fetchZoneHealth(zoneId) {
 setInterval(() => {
   for (const zid of Object.keys(ZONES)) fetchZoneHealth(zid);
 }, 5000);
+// ★[T2101] 켬 기본 `T2101_FAST_POLL`(`!== '0'` · 되돌림 `=0` = 종전 5초 하나) — **들어갈 수 있는 존(`/zones` 에 싣는 존)이 하나도 살아 있지 않은 동안만**
+//   그 존들의 /health 를 1초마다 더 묻는다. 하나라도 답하면 이 1초 타이머는 스스로 멈춘다(그 뒤는 위 5초 그대로 — 평소 부하 · 로그 줄 종전과 같음).
+//   실패는 종전과 같이 조용하다(fetchZoneHealth 의 error · timeout 은 줄을 안 찍는다). 로비에도 `/zones` 칸 `fastPoll` 로 알린다(클라 30-n-net).
+//   왜: 띄운 뒤 존이 6 ~ 8초에 준비돼도 5초 박자(central) + 15초 박자(로비)에 묶여 로비를 먼저 연 사람은 11.4초에야 들어갔다(T2089 §5).
+const T2101_FAST_POLL = process.env.T2101_FAST_POLL !== '0';
+function _t2101Watch() { return Object.keys(publicZoneMap(PUBLIC_HOST)).filter((zid) => ZONES[zid]); }
+function _t2101AnyAlive() { return _t2101Watch().some((zid) => !!zonePopulation[zid]); }
+let _t2101Timer = null;
+if (T2101_FAST_POLL) {
+  _t2101Timer = setInterval(() => {
+    if (_t2101AnyAlive()) { clearInterval(_t2101Timer); _t2101Timer = null; return; }
+    for (const zid of _t2101Watch()) fetchZoneHealth(zid);
+  }, 1000);
+}
 
 const PORT = parseInt(process.env.PORT || '3010', 10);
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'central.db');
@@ -811,7 +825,8 @@ const server = http.createServer(async (req, res) => {
         ...(process.env.T991_GT_SLICE !== '0' ? { gtSlice: true } : {}),
         ...(process.env.T1123_LOBBY_LAZY !== '0' ? { lobbyLazy: true } : {}),   // [T1123 · 켬 기본 후보] 클라가 게임 그림(나무 · 산 · 자연물 · 지면 · 아이콘 · terrain.json)을 로비가 다 뜬 뒤(또는 「나루터로 간다」 뒤) 낮은 차례로 받는다(00-const `_gsrc` · `_gfetch` · `_gimgOpen`) · 되돌림 `T1123_LOBBY_LAZY=0` 이면 칸이 없다(/zones 받는 즉시 다 받는다 — 종전 꼴 · 때만 /zones 뒤)
         ...(GimgMap.on() ? GimgMap.field() : {}),   // [T1131 · 켬 기본 후보] 게임 그림 매니페스트 주소(`/gimg-map.json?v=<표 sha1 앞 10자>` · immutable) — 클라 문(00-const `_gimgCfg`)이 표를 받은 뒤에 열린다 · 표대로 png 대신 같은 화소 webp 쌍둥이 · 주소마다 `?v=<내용 sha1 앞 10자>`(둘째 방문 왕복 0) · 되돌림 `T1131_WEBP=0` 이면 칸이 없다(종전 png 주소 · 해시 없음 — T1123 그대로)
-        ...(process.env.T1024_FIRST_WAIT !== '0' ? { firstWait: true } : {}),   // [T1024 · 켬 기본 — PM 10-31] 클라 첫 재시도도 백오프 간격(확정 오류 15초 · 아니면 1초부터 지수)을 기다린다(33-m-conn `ensurePrimaryConnection`) · 되돌림 `T1024_FIRST_WAIT=0` 이면 칸이 없다(종전 — 첫 재시도는 곧바로)   // [T991 · ★T1003 켬 기본 — PM 10-30] 로비 지면 데우기 둘(`gtPrewarm`)을 판당 8ms 로 쪼갠다(00-const `_gtPrewarmSliced` · 생성기 `_gtMaskGen` · `_grassSplitGen` · 값 같음) · 되돌림 `T991_GT_SLICE=0` 이면 칸이 없다(T991 앞 /zones · 둘을 한 판씩)
+        ...(process.env.T1024_FIRST_WAIT !== '0' ? { firstWait: true } : {}),
+        ...(T2101_FAST_POLL ? { fastPoll: true } : {}),   // [T2101 · 켬 기본] 들어갈 존이 하나도 없으면 로비가 `/zones` 를 1초마다 다시 묻는다(30-n-net) — 끔 = 칸 0 = 종전 15초   // [T1024 · 켬 기본 — PM 10-31] 클라 첫 재시도도 백오프 간격(확정 오류 15초 · 아니면 1초부터 지수)을 기다린다(33-m-conn `ensurePrimaryConnection`) · 되돌림 `T1024_FIRST_WAIT=0` 이면 칸이 없다(종전 — 첫 재시도는 곧바로)   // [T991 · ★T1003 켬 기본 — PM 10-30] 로비 지면 데우기 둘(`gtPrewarm`)을 판당 8ms 로 쪼갠다(00-const `_gtPrewarmSliced` · 생성기 `_gtMaskGen` · `_grassSplitGen` · 값 같음) · 되돌림 `T991_GT_SLICE=0` 이면 칸이 없다(T991 앞 /zones · 둘을 한 판씩)
         handoffCommit: HANDOFF_COMMIT,   // ★[T604 추신3] 핸드오프 겹침 띠(px) — 클라 해안 평행이동의 경계 앞 바다 지킴이 읽는다(서버 chunk.js 와 같은 수 · 박힌 수 0)
       });
     }

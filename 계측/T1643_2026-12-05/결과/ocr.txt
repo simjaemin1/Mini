@@ -1,0 +1,3 @@
+# 옛 코드 빨강 — 하네스 = 6692dedf3 · 제품(server sim public lab) = e0916ffa5 · 시한 600초
+빨강 ○ | e2e-handoff-proto.js | RC=1 · ✓ 51 · ✗ 1 |   ✗ ⓛ 큰 welcome(64 KB 이상)은 늘 머리(welcome_head) 뒤 · ★[T1643] 켬 기본에서만 참인 것 — 지형을 뺀(hfHit) welcome 이 하나 이
+# 합: 빨강 1 · 크래시 0 · 초록 0 · 모름 0 · 제품 무관 0

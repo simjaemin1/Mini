@@ -7361,7 +7361,8 @@ function _t1382RtTake(checkpoint) {
   const z = (a) => { try { return require('zlib').deflateSync(Buffer.from(a.buffer, a.byteOffset, a.byteLength)).toString('base64'); } catch (e) { return null; } };
   const ec = state._t598Edge ? { n: state._t598Edge.done.length, done: z(state._t598Edge.done), ok: z(state._t598Edge.ok) } : null;
   const rb = state._route ? { n: state._route.blk.length, blk: z(state._route.blk), openN: z(state._route.openN) } : null;
-  return { at: C.at, ord: Object.keys(o), o, dm, ds, tl, sig, ec, rb };
+  const ri = (T1440_ROAD_RULE && 'routeCache' in o && RoadRule.rDump) ? RoadRule.rDump() : null;   // ★[T2098] 길 표 역색인(교역로 줄을 실을 때만)
+  return { at: C.at, ord: Object.keys(o), o, dm, ds, tl, sig, ec, rb, ri };
 }
 function _t1382RtRestore() {
   const X = _t1382RtPend; _t1382RtPend = null; if (!X || !X.o) return;
@@ -7374,7 +7375,17 @@ function _t1382RtRestore() {
     return;
   }
   const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())), T = new Map();
-  for (const k of X.ord) { state[k] = _t1372Dec(X.o[k], C, T); _t1382RtStat.restored++; }
+  for (const k of X.ord) {
+    const v = _t1372Dec(X.o[k], C, T);
+    //   ★★[T2098 2026-12-12 · S1 · 값 무변 · 손잡이 0] 교역로 줄은 **부팅이 세운 그 Map 에** 채운다 — 종전: 새 Map 으로 갈아 끼워 길 규칙 부팅(`_t1440Boot`)이 감싼
+    //     set · delete · clear(길 표 역색인 · 처음 길) · 저장 줄 get · has(T1899)가 떨어졌다 → 다시 뜬 판은 그 뒤 판 길을 색인에 못 올리고, 색인은 부팅 때 영속 줄로 세운 옛 길 그대로
+    //     ⇒ 마을 집터 판정(`_t1440SiteCloses`)이 지나는 쌍을 못 봐 길을 안 비킴(T2098 문 로그: 날 105 쌍 28_32 · 한 번에 돈 판 'protected' ↔ 다시 뜬 판 'free').
+    //     색인은 아래에서 저장한 그대로(차례째) 세운다 — 없으면(옛 저장) 채우는 set 이 다시 세운 색인 그대로.
+    if (k === 'routeCache' && v instanceof Map && state.routeCache instanceof Map) { const RC = state.routeCache; RC.clear(); for (const [kk, pts] of v) RC.set(kk, pts); }
+    else state[k] = v;
+    _t1382RtStat.restored++;
+  }
+  if (X.ri && T1440_ROAD_RULE && RoadRule.rLoad && RoadRule.rLoad(X.ri)) _t1382RtStat.ri = X.ri.keys.length;   // ★[T2098] 길 표 역색인(차례째)
   if (Array.isArray(X.dm) && state.world) state.world._distMatrix = X.dm.map((r) => r.map((n) => (typeof n === 'number' ? n : Number(n))));
   if (X.ds != null) _t1382DsKeep = X.ds;
   const uz = (b64, Ctor, n) => { try { const b = require('zlib').inflateSync(Buffer.from(b64, 'base64')); const a = new Ctor(n); if (b.length !== a.byteLength) return null; new Uint8Array(a.buffer).set(b); return a; } catch (e) { return null; } };
@@ -20687,6 +20698,15 @@ function t2081Per(item) {
   if (Array.isArray(E.PRESERVED_FOODS) && E.PRESERVED_FOODS.includes(col) && !require('./fish-goods').isItem(col)) return E.preservedFactor(col);
   return 1;
 }
+// ★[T2093 덧 · T2081 회부 4] **받는 쪽도 같은 칸 단위** — 켬에서 플레이어가 보존식 · 조리식을 사 가거나 꺼낼 때 곳간 1 단위 = 그 칸의 NPC 단위(하루치 × 배수)어치 낱개.
+//   열량 정본(`kcal`)의 `itemsOf` · `econUnitsOf` 두 함수만 칸 배수로 감싼 사본 객체를 준다(거래소 받기 `takeKcal` · 꺼내기가 이것을 쓴다 · 넣고 바로 사면 열량 같음). 끔 = 정본 그대로(같은 객체).
+function t2081Kcal(K) {
+  if (!K || !_lifeEcon().T2081_GAME_EAT) return K;
+  const W = Object.create(K);
+  W.itemsOf = (item, u) => { const p = t2081Per(item); if (p === 1) return K.itemsOf(item, u); const r = K.itemsOf(item, (Number(u) || 0) * p); return { items: r.items, leftUnits: +((r.leftUnits || 0) / p).toFixed(6) }; };
+  W.econUnitsOf = (item, n, kg) => { const b = K.econUnitsOf(item, n, kg); const p = t2081Per(item); return p === 1 ? b : +(b / p).toFixed(6); };
+  return W;
+}
 function t2081Wrap(unitsOf) {
   if (typeof unitsOf !== 'function' || !_lifeEcon().T2081_GAME_EAT) return unitsOf;
   return (item, n) => { const u = unitsOf(item, n); const per = t2081Per(item); return (per !== 1 && Number.isFinite(+u)) ? +(u / per).toFixed(6) : u; };
@@ -20803,7 +20823,7 @@ function playerVillageWithdraw(vil, inventory, res, qty) {
   //   이제 식량은 열량이 단위다: econ 1단위 = 하루치(`Kcal.DAY_KCAL`) ⇒ 낱개 수를 정본이 푼다.
   //   ⚠**남는 몫은 버리지 않는다**(로트 병합 금지와 같은 결) — 정수로 떨어지는 만큼만 옮기고
   //     나머지 단위는 **곳간에 그대로 둔다**. 조용히 사라지는 몫을 만들지 않는다.
-  const _K = _kcal();
+  const _K = t2081Kcal(_kcal());   // ★[T2093 덧] 켬 = 칸 NPC 단위(끔 = 정본 그대로)
   const conv = require('./fish-goods').isItem(r) ? {items:q,leftUnits:0} : ((_K && _K.kcalOf(item) > 0) ? _K.itemsOf(item, q) : { items: q, leftUnits: 0 });
   const give = Math.floor(conv.items);
   if (give < 1) return { ok: false, err: `그 양으로는 ${item}이(가) 한 개도 나오지 않습니다. 더 청하십시오.` };
@@ -26336,7 +26356,7 @@ function villageTradeQuote(vid, px, py, giveRes, takeRes, qty, unitsOf, opts) { 
   const _n = Math.max(0, Number(qty) || 0);
   const per = (_n > 0 && u > 0) ? (u / _n) : 1;
   const q = _t789View(() => Trade.quote(state.ledger, state.econV2, g.vil, vid | 0, String(giveRes || ''), String(takeRes || ''), u,
-    Object.assign(_T732_ON ? { want: (opts && opts.want) || 0, perItem: per, takeKcal: _kcal() } : { want: (opts && opts.want) || 0, perItem: per },
+    Object.assign(_T732_ON ? { want: (opts && opts.want) || 0, perItem: per, takeKcal: t2081Kcal(_kcal()) } : { want: (opts && opts.want) || 0, perItem: per },
       (opts && opts.inventory) ? { inventory: opts.inventory, unitsOf: (typeof unitsOf === 'function') ? unitsOf : undefined, giveCount: _n } : null,
       (opts && Number(opts.feeRate) > 0) ? { feeRate: Number(opts.feeRate), feeOwe: Number(opts.feeOwe) || 0 } : null)));   // ★[T1151] 끝수 장부(전달만)   // ★[T1137] 수수료율(전달만 — 0 이면 칸 없음 = 종전)   // ★[T748] 켬 = 받는 쪽 열량 짝 · ★[T789] 사람의 눈(견적 = 실행 · 끄면 그대로) · ★[T835] 낼 사람 인벤(전달만 — `trade.js` 손잡이가 켜졌을 때만 읽는다)
   if (q && !q.err) { q.giveItems = Math.max(0, Math.floor(Number(qty) || 0)); q.giveUnits = (q.giveUnitsPicked != null) ? q.giveUnitsPicked : +u.toFixed(3); }   // ★[T835] 켬 = 고른 그 개체들의 단위
@@ -26352,7 +26372,7 @@ function villageTradeExec(vid, px, py, inventory, giveRes, takeRes, qty, unitsOf
     giveRes: String(giveRes || ''), takeRes: String(takeRes || ''), giveQty: qty, want,
     unitsOf,                          // ★[무게] 개체 무게 → 재화 단위(게시판 납품과 같은 환산)
     deposit: playerVillageDeposit,   // ★실물 이동은 정본 하나(게시판 납품과 같은 함수)
-    ...(_T732_ON ? { takeKcal: _kcal() } : {}),   // ★[T748] 켬 = 받는 쪽 열량 짝(꺼내기 · 게시판 보상과 같은 `itemsOf` · 끔 = 칸이 안 선다)
+    ...(_T732_ON ? { takeKcal: t2081Kcal(_kcal()) } : {}),   // ★[T748] 켬 = 받는 쪽 열량 짝(꺼내기 · 게시판 보상과 같은 `itemsOf` · 끔 = 칸이 안 선다)
     ...(Number(feeRate) > 0 ? { feeRate: Number(feeRate), feeOwe: Number(feeOwe) || 0 } : {}),   // ★[T1151] 끝수 장부   // ★[T1137] 수수료율(0 = 칸 없음 = 종전)
   });
   if (!r.ok) return { err: r.err };
@@ -26988,7 +27008,7 @@ function _t728Meta(checkpoint) {
     car.push(o);
   }
   return JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
-    anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
+    anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, require('./t2097-resume').mark(state.epoch), T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
     ...(T742_ZONE ? { t742: _t742MetaOut(checkpoint) } : {}),
     ...(T1167_WAR ? (() => { const P = _t1167Pack(checkpoint); return P ? { t1167: P } : {}; })() : {}),   // ★[T1167] 진행 중 전쟁(없으면 칸 0 · 끔 = 칸 없음)
     ...(T1034_KEEP ? (() => { const P = _t1034Pack(checkpoint); return P ? { t1034: P } : {}; })() : {}),   // ★[T1034] 몸 칸(몸이 없으면 칸이 안 선다 · 끔 = 칸 없음)   // ★[T742] 존 · 모듈 메모리(끔 = 칸 없음 · 종전 글자)
@@ -27067,6 +27087,7 @@ function _t728Restore() {
   const row = state.db && state.db.getWorldMeta ? state.db.getWorldMeta(state.zoneId) : null;
   if (!row) { R.why = '메타 행 없음(첫 부팅 · 끔에서 켬으로)'; _t728Stat.restored = R; console.log(`[${state.zoneId}] 🏘️ [T728] 재기동 영속 — 마을 곁 칸 ${R.side} · ${R.why}`); return R; }
   const M = JSON.parse(row.data), W = state.world;
+  require('./t2097-resume').fixAnchor(M);   // ★[T2097] 켬이고 부팅이 시계를 밀었으면 앵커(epoch · at)도 같은 만큼(끔 = 무동작)
   if (T742_ZONE && M.t742) _t742MetaIn(M.t742);   // ★[T742] 날과 무관하게 넣는다(그 칸들은 제 날 칸을 들고 있다 · 위 `T742_ZONE` 주석)
   R.day = M.anchor ? M.anchor.day : null;
   // 번호 계수기는 언제나 앞으로만(겹친 번호 0 이 먼저다) · 난수와 캐러밴은 **그 날의 메타일 때만**(다른 날이면 이미 도착한 짐을 되살리게 된다 — 생성 금지)
@@ -27320,7 +27341,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   lifeRequestPlayerSite, villageOwningCell,
   // ★★[2026-08-03e 배치 12] 플레이어 마을 건립 — zone.js `village_site` 완공 훅이 소비.
   //   `playerVillageAt` 은 재고 UI 의 권한/조회 진입점(회관 셀 → 그 마을).
-  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap, pvKindsText, t2081Per, t2081Wrap,   // ★[T2081] 넣는 단위 = 칸의 NPC 단위(끔 = 받은 함수 그대로)
+  foundPlayerVillage, playerVillageInventory, playerVillageAt, playerVillageDeposit, playerVillageDepositMap, pvKindsText, t2081Per, t2081Wrap, t2081Kcal,   // ★[T2081] 넣는 단위 = 칸의 NPC 단위(끔 = 받은 함수 그대로)
 
   playerVillages, villageByDbId,   // ★[T19] 사람이 세운 마을 — 이방인 받기 자격 판정이 읽는다
   shelterOf, hasShelter, addShelter, ensureShelter, pickShelterSpot, villageOfCell,   // ★[T62] 공용 쉼터 — 좌표 정본 하나

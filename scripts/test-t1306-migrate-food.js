@@ -19,7 +19,8 @@
 //     ㉓ `T1319_AUTUMN_LOOK=mig`(이주 문만) — 출생 문 날 수는 가을에도 30 · 이주 문 날 수는 181(9월 1일) · ㉒ 그대로(60일치 마을에 8월 31일엔 가고 9월 1일엔 안 간다)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
-if (process.env.T474_CARAVAN_WALK === undefined) process.env.T474_CARAVAN_WALK = '0';   // test-t1147-emig-pick 과 같은 판(교역로 4일 이웃 표본)
+if (process.env.T474_CARAVAN_WALK === undefined) process.env.T474_CARAVAN_WALK = '0';
+if (process.env.T1419_FOOD_NEED === undefined) process.env.T1419_FOOD_NEED = '0';   // ★[T2102 덧] T1926(12-08) 켬 기본 `seen` 뒤 이주 문 날 수는 `t1419Days`(마을 장부)를 읽는다 — 이 하네스의 ⑦ · ㉒ · ㉓ 은 달력 문(T1297 · T1319) 자를 재므로 종전 갈래('0')에 묶는다(켬 갈래는 T1419 · T1926 하네스 몫)   // test-t1147-emig-pick 과 같은 판(교역로 4일 이웃 표본)
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');

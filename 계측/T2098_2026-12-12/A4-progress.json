@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "tag": "A4",
+ "seed": 1020,
+ "days": 400,
+ "every": 100,
+ "dir": "/tmp/t2098/A4",
+ "ck": 400,
+ "segs": [
+  {
+   "from": 0,
+   "to": 100,
+   "sec": 267.2,
+   "code": 0,
+   "at": "2026-12-11T23:14:10.457Z"
+  },
+  {
+   "from": 100,
+   "to": 200,
+   "sec": 261.4,
+   "code": 0,
+   "at": "2026-12-11T23:18:32.559Z"
+  },
+  {
+   "from": 200,
+   "to": 300,
+   "sec": 268.9,
+   "code": 0,
+   "at": "2026-12-11T23:23:02.183Z"
+  },
+  {
+   "from": 300,
+   "to": 400,
+   "sec": 579.2,
+   "code": 0,
+   "at": "2026-12-11T23:32:41.840Z"
+  }
+ ],
+ "done": true,
+ "env": {
+  "T745_VCLOCK": "1",
+  "NODE_OPTIONS": "--require /tmp/t1974/flip/scripts/server-baseline-check.js",
+  "T1308_KEEP": "0",
+  "T699_ROUTE_CACHE": "/tmp/durango-route-cache",
+  "VILLAGE_CARAVAN_MAX": "0",
+  "T400_BUILD_ACT": "0"
+ },
+ "started": "2026-12-11T23:09:42.987Z",
+ "tries": 0,
+ "ended": "2026-12-11T23:32:41.940Z"
+}
