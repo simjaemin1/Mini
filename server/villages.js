@@ -1062,6 +1062,7 @@ function makeTerrainAdapter(terrain, ZONE, deps) {
   // ★★[T585] 개울 — 술어 하나(`server/streams.js isStreamCell` · 존이 `deps.isStreamLocal` 로 넘긴다). 안 넘어오면(자 · 옛 배선) **없다**(키 자체가 없다 → 개울을 보는 자리 전부 무변).
   //   개울은 통행(`isBlocked` 무변 · 건넌다)이고 물(`isWater` 무변 — 둑·논 존닝·물거리장·낚시는 큰 물만 본다)도 아니다.
   const _ta = { isBlocked, isWater, isRock, isOre, isBridgeCell, oreMinerals, oreMix, forestMult, fert, elev, nearestWaterDist, prepareFert, fertField: () => _FF, fertBox: () => _FFArgs };
+  if (T2040_SEED_CACHE && deps.t2040World) _ta.t2040World = deps.t2040World;   // ★[T2058 덧 · T2040 회부 3] 켬만 — 술어가 읽는 세계 층(지은 다리 · 환호 칸)을 시딩 표 열쇠에(끔 = 키 없음)
   if (deps.isStreamLocal) _ta.isStream = (cx, cy) => { const x = px(cx), y = px(cy); if (x < 0 || y < 0 || x >= W || y >= H) return false; return !!deps.isStreamLocal(x, y); };
   //   ★[T1218] 바다 칸 — 존 정본 술어(`deps.isSeaTileLocal` — look · 자염 · 갯벌 · NPC 바다 물가가 쓰는 그것) · 어장 고증 켬일 때만 키가 선다(끔 = 키 없음 · 무변)
   if (process.env.T1218_FISH_CANON === '1' && deps.isSeaTileLocal) _ta.isSea = (cx, cy) => { const x = px(cx), y = px(cy); if (x < 0 || y < 0 || x >= W || y >= H) return false; return !!deps.isSeaTileLocal(x, y); };
@@ -3959,28 +3960,45 @@ function seedVillages(db, terrain, ta, ZONE) {
   const VillageLayout = require('./village-layout');
   const _t593 = T593_LABEL ? _t593Namer(hard) : null;   // ★[T593 ⑤] 켬만(끔 = 옛 이름 · 이 줄 null)
   const _t1187 = T1187_NAMES ? _t1187Names(terrain, hard) : null;   // ★[T1187] 켬만 — 옛 후보 이름 → 땅이름 꼴(끔 = 이 줄 null)
+  //   ★[T2040] 켬 · 폴더 있음 — 열쇠 · 읽기 · 증명. 맞으면 마을마다 표의 몫(자리 · 배치 · 부존 · 곳간)을 쓰고, 아니면 술어를 감싼 어댑터로 지어 끝에 적는다(끔 = `_t40` null · `_ta` = ta)
+  const _t40dir = T2040_SEED_CACHE ? _t2019Dir(db) : '';
+  let _t40 = null, _i40 = -1;
+  const _k40 = _t40dir ? _t2040Key(hard, picked, _seedOpts, ZONE, ta) : null;   // ★[T2069] null = 열쇠를 못 세움(표에 없는 env 훑기) — 이 판은 시딩 표를 안 씀
+  if (_t40dir && !_k40) _t2040Log(_t40dir, `[★T2040 시딩 표 안 씀 · ${_t2040S.why}]`);
+  if (_k40) {
+    _t40 = { key: _k40, got: null, rec: null, plan: [], fert: null, t0: Date.now() };
+    _t2040S.key = _t40.key;
+    const g = _t2040Read(_t40dir, _t40.key, picked.length);
+    if (g && _t2040Check(ta, g.sam)) { _t40.got = g; _t2040S.hit++; try { require('fs').utimesSync(_t2040S.file, new Date(), new Date()); } catch (e) {} _t2040Bump(_t40dir, _t2040S.file); }
+    else { if (g) { _t2040S.stale++; _t2040S.why = '증명 다름'; } _t2040S.miss++; _t40.rec = _t2040Rec(ta); }
+  }
+  const _ta = (_t40 && _t40.rec) ? _t40.rec.ta : ta;
   db.db.exec('BEGIN');
   try {
     for (const hv of picked) {
       const t0 = Date.now();
+      _i40++; const _pl = (_t40 && _t40.got) ? _t40.got.plan[_i40] : null;
       const rawC = { ccx: Math.round(hv.x / SZ), ccy: Math.round(hv.y / SZ) };
-      const c = findOpenCenter(ta, rawC.ccx, rawC.ccy);
+      const c = _pl ? _pl.c : findOpenCenter(_ta, rawC.ccx, rawC.ccy);
+      if (!c && _t40 && _t40.rec) _t40.plan.push({ c: null });
       if (!c) { console.warn(`[${state.zoneId}] 🏘️ [${hv.name}] 중심 (${hv.x},${hv.y}) 주변 24셀 내 뭍 없음 — 스킵`); continue; }
       // 레이아웃 먼저(영토 → land params의 size/arable 실측), 이어서 params (랩 setupVillage와 같은 순서)
       let layout;
       try {
         // ★비옥도 필드를 먼저 깐다 — generate 의 영토 확장 tiebreak(fertW)가 이걸 읽는다.
         //   반경은 영토 반경(√(target/π)≈33) + 여유 25 — 확장이 박스를 넘지 않게.
-        if (ta.prepareFert) ta.prepareFert(c.ccx, c.ccy, 62);
+        if (_pl) { if (_pl.err != null) throw new Error(_pl.err); }   // ★[T2040] 읽은 판 — 지은 판이 낸 실패를 그대로(같은 경고 줄 · 건너뜀)
+        else if (ta.prepareFert) { ta.prepareFert(c.ccx, c.ccy, 62); if (_t40) _t40.fert = [c.ccx, c.ccy, 62]; }
         //   ★[T1238 ①] 켬 = 처음 땅 `TERR_CORE`(1,500)칸 — 같은 생성기 · 같은 점수(3.5 · 비옥 − 0.1 · 거리 — `_terrGrow` 와 같은 저울) · 상한만 ·
         //     앞서 심은 마을의 영토 칸은 안 든다(`avoid` — 남과 안 겹침). 끔 = `{}` 그대로(바이트 동일).
-        layout = VillageLayout.generate(ta, c.ccx, c.ccy, INITIAL_POP, T1238_TERR_V2 ? { maxCells: VillageLayout.TERR_CORE, avoid: _t1238SeedTaken } : {});
+        layout = _pl ? _pl.layout : VillageLayout.generate(_ta, c.ccx, c.ccy, INITIAL_POP, T1238_TERR_V2 ? { maxCells: VillageLayout.TERR_CORE, avoid: _t1238SeedTaken } : {});
         if (T1238_TERR_V2) for (const c2 of layout.territory) _t1238SeedTaken.add(c2[0] + ',' + c2[1]);
       } catch (e) {
+        if (_t40 && _t40.rec) _t40.plan.push({ c, err: String(e.message) });
         console.warn(`[${state.zoneId}] 🏘️ [${hv.name}] generate 실패 — 스킵:`, e.message);
         continue;
       }
-      const lp = extractLandParamsApprox(ta, c.ccx, c.ccy, layout);
+      const lp = _pl ? _pl.lp : extractLandParamsApprox(_ta, c.ccx, c.ccy, layout);
       // ★[T593 ⑤] 켬이면 이름표를 땅에 맞춘다(위 `_t593Namer`) — 끔이면 `vName` = 후보 이름 그대로(비트 동일).
       const _lab = _t593 ? _t593.label(hv, layout, lp) : null;
       const vName = (_t1187 && _t1187.get(hv.name)) || (_lab ? _lab.name : hv.name);   // ★[T1187] 켬 = 땅이름 꼴(T593 꼬리표 갈래는 그대로 남는다)
@@ -4027,7 +4045,8 @@ function seedVillages(db, terrain, ta, ZONE) {
           db.insertVillageBuilding({ village_id: dbId, type: 'plaza', cx: x, cy: y, floors: 0, data: null }); tiles++;
         }
         // ★마을 곳간 1동(랩 링 배치 포팅) — 자리 없으면 스킵(내륙·특이 지형 관용)
-        const g = pickGranarySpot(ta, layout);
+        const g = _pl ? _pl.g : pickGranarySpot(_ta, layout);
+        if (_t40 && _t40.rec) _t40.plan.push({ c, layout, lp, g: g || null });   // ★[T2040] 지은 판 — 이 마을 몫(DB 행 · 이름은 안 담음)
         if (g) db.insertVillageBuilding({ village_id: dbId, type: 'granary', cx: g.cx, cy: g.cy, floors: 1, data: null });
         console.log(`[${state.zoneId}] 🏘️ [${hv.name}] 실체화 타일: ${tiles} (yard/garden/plaza)${g ? ` 곳간(${g.cx},${g.cy})` : ' 곳간 자리 없음'}`);
         // ★[생활 층 ②③ — 랩 동형] 영토·미개간 논 존닝 영속: 재부팅 후 개간 크루·신축 부지 선정의
@@ -4049,6 +4068,17 @@ function seedVillages(db, terrain, ta, ZONE) {
     throw e; // 원자성: 실패 시 0행 → 다음 부팅에서 재시도
   }
   // ★[배치 16] 선별과 실제 시딩의 차이를 한 줄로 남긴다 — 터 미달(물 위) 스킵이 몇 곳이었는지가 여기 드러난다.
+  if (_t40) {   // ★[T2040] 읽은 판 — 비옥도 마당을 지은 판의 끝 상태로(마지막 마을) · 지은 판 — 적기 · 꼬리표는 폴더 기록 파일로만
+    if (_t40.got) {
+      if (_t40.got.fert && ta.prepareFert) ta.prepareFert(_t40.got.fert[0], _t40.got.fert[1], _t40.got.fert[2]);
+      _t2040S.tag = `[★T2040 시딩 표 · 마을 ${picked.length} · 증명 ${_t2040S.q}칸 ${_t2040S.checkMs}ms · 읽기 ${_t2040S.readMs}ms · 열쇠 ${_t2040S.keyMs}ms]`;
+    } else {
+      _t2040S.buildMs = Date.now() - _t40.t0;
+      _t2040Write(_t40dir, _t40.key, _t40.plan, _t40.fert, _t40.rec.S);
+      _t2040S.tag = `[★T2040 시딩 지음 ${_t2040S.buildMs}ms → ${_t2040S.wrote ? `적음 ${_t2040S.writeMs}ms · 표본 ${_t2040S.sam}칸` : '안 적음'} · ${_t2040S.why}]`;
+    }
+    _t2040Log(_t40dir, _t2040S.tag);
+  }
   const _skipped = picked.length - rows.length;
   console.log(`[${state.zoneId}] 🏘️ 마을 시딩 완료 — 후보 ${hard.length} → 선별 ${picked.length} → **시딩 ${rows.length}**${_skipped ? ` (터 미달 스킵 ${_skipped}곳)` : ''}`);
   return rows;
@@ -4656,6 +4686,183 @@ function _t2019Dir(db) {
 }
 const T2019_VER = 'T2019/3';
 const _t2019S = { key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, bytes: 0, why: null };
+
+// =============================================================================
+// ★★[T2040 2026-12-11] 부팅 마을 시딩 디스크 표(손잡이 `T2040_SEED_CACHE` — ★T2069 켬 기본(미설정 = 켬 · `=0` 끔) · 끔 = 시딩 길 바이트 같음)
+//   무엇: 빈 세계 시딩(`seedVillages`)의 마을마다 지형 · 자리만 읽는 몫 — 큰집 자리(`findOpenCenter`) · 배치(`VillageLayout.generate`) ·
+//     부존(`extractLandParamsApprox`) · 곳간 자리(`pickGranarySpot`) — 를 T2019 거리 표와 같은 폴더(`_t2019Dir` · `T2019_DIST_CACHE=0` 이면 이것도 끔)에
+//     `seed-<존>-<열쇠>.json.gz` 로 적고 다음 빈 세계 부팅이 읽는다. 이름 짓기 · DB 행 넣기 · 길 칸 빼기(`_t1406PathCell`) · 로그 줄은 늘 그 판에서 돈다.
+//   열쇠 = 판 + 존 + 후보 · 선별 + 손잡이 env(`T<번호>_*` · `VILLAGE_*` · `TERRAIN_*` — 포트 · 캐시 자리 손잡이는 뺀다) + 그때 실린 모든 모듈 파일의 내용
+//     (`require.cache` — 지형 JSON · 지형 · 배치 · 비옥도 · 부존 코드 · 존 술어 · xzone-geo `_geoKey` 와 같은 꼴) → 지형 파일 한 바이트 · 코드 한 글자가 바뀌어도 빗나감.
+//   증명 = 지을 때 술어 여섯(isBlocked · isWater · isRock · isOre · isBridgeCell · forestMult)의 물음을 칸 해시 1/64 로 표본(답째) 적고, 읽을 때 지금 술어로 다시 묻는다
+//     — 하나라도 다르면(마을이 지은 다리 · 환호처럼 열쇠 밖 세계 상태가 술어에 든 판) 빗나감 · 짓는다.
+//   못 담는 값(배열 · 평범한 객체 밖 — 유한 아닌 수 · −0 은 표시 글자로 담는다 · T2069)이 있으면 적지 않는다(왕복 검사 — JSON 이 바이트 그대로 되돌리는 것만).
+//   꼬리표는 표준 출력이 아니라 폴더의 `dist-cache.log`(T2030 멈춤 규칙과 같음).
+const T2040_SEED_CACHE = process.env.T2040_SEED_CACHE !== '0';   // ★[T2069 · PM 족보 1480] 켬 기본 — 미설정 = 켬 · 되돌림 `=0`(값 무변 캐시 · 끔 = 종전 시딩 길 바이트)
+const T2040_VER = 'T2040/2';   // ★[T2069] 2 = env 칸 규칙 바뀜
+//   ★폴더에 남길 열쇠 수(존 · 갈래마다) = 4 — 한 상자에서 같은 존의 다른 세계가 함께 도는 일은 기준선 판 · 하네스 판 · 첫 손님 판 · 러너 판 넷 남짓이라
+//     넷이면 서로 안 지우고, 파일 하나가 0.2 MB(거리 표) · 수 MB(시딩 표) 남짓이라 넷이어도 작다(T2030 회부 1).
+const T2040_KEEP = 4;
+const T2040_LOG_MAX = 256;   // ★[T2040 · T2030 회부 4] `dist-cache.log` 줄 상한 — 64 KiB 를 넘으면 끝 256 줄만 남긴다
+const _t2040S = { env: 0, key: null, file: null, hit: 0, miss: 0, bad: 0, stale: 0, wrote: 0, q: 0, sam: 0, keyMs: 0, readMs: 0, checkMs: 0, writeMs: 0, buildMs: 0, bytes: 0, gone: 0, why: null, tag: null };
+const _T2040_FN = ['isBlocked', 'isWater', 'isRock', 'isOre', 'isBridgeCell', 'forestMult'];
+//   ★[T2069 · T2058 회부 2] "최근" = **적은 · 읽은 차례**(폴더의 `cache-order.json` — 파일 이름 → 일련 번호)다. 고친 때(mtime)가 아니다:
+//     가상 시계 판이 적은 파일은 고친 때가 2026-01-01 이라 실제 판 파일과 섞이면 방금 적은 것이 먼저 나갔다. 번호가 없는 파일(옛 폴더)은 번호 0 · 고친 때 순.
+//     번호 파일이 깨지거나 두 판이 같이 써서 한 번이 빠져도 값은 안 바뀐다(어느 열쇠 파일을 먼저 지우느냐만 · 지운 것은 다시 짓는다).
+function _t2040Order(dir) { try { const o = JSON.parse(require('fs').readFileSync(require('path').join(dir, 'cache-order.json'), 'utf8')); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } }
+function _t2040Bump(dir, file) {   // 이 파일을 가장 새것으로(적음 · 읽음) — 못 쓰면 조용히
+  if (!dir || !file) return;
+  try {
+    const fs = require('fs'), path = require('path'), f = path.join(dir, 'cache-order.json'), o = _t2040Order(dir);
+    let mx = 0; for (const k in o) if (+o[k] > mx) mx = +o[k];
+    o[path.basename(file)] = mx + 1;
+    for (const k of Object.keys(o)) if (!fs.existsSync(path.join(dir, k))) delete o[k];
+    const tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
+    try { fs.writeFileSync(tmp, JSON.stringify(o)); fs.renameSync(tmp, f); } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} }
+  } catch (e) {}
+}
+function _t2040Prune(dir, pre, keep) {   // → 지운 수 · 같은 갈래(접두) 열쇠 파일을 적은 · 읽은 차례로 최근 T2040_KEEP 개만(방금 적은 `keep` 은 늘 남김 · 번호를 새로 받음)
+  let gone = 0;
+  try {
+    const fs = require('fs'), path = require('path'), me = keep ? path.basename(keep) : null;
+    if (keep) _t2040Bump(dir, keep);
+    const O = _t2040Order(dir);
+    const L = [];
+    for (const n of fs.readdirSync(dir)) if (n !== me && n.startsWith(pre) && /^[0-9a-f]{24}\.json\.gz$/.test(n.slice(pre.length))) { try { L.push([n, +O[n] || 0, fs.statSync(path.join(dir, n)).mtimeMs]); } catch (e) {} }
+    L.sort((a, b) => b[1] - a[1] || b[2] - a[2] || (a[0] < b[0] ? -1 : 1));
+    for (const [n] of L.slice(Math.max(0, T2040_KEEP - (me ? 1 : 0)))) { try { fs.unlinkSync(path.join(dir, n)); gone++; } catch (e) {} }
+  } catch (e) {}
+  return gone;
+}
+function _t2040Log(dir, tag, zone) {   // 폴더 기록 파일에 한 줄 · ★[T2058] `zone` = 마을 init 앞(지형 메모 표)에서 부를 때 존 이름(없으면 종전 `state.zoneId`)(못 쓰면 조용히) · 64 KiB 를 넘으면 끝 T2040_LOG_MAX 줄만(임시 이름 → 이름 바꾸기)
+  if (!dir || !tag) return;
+  try {
+    const fs = require('fs'), f = require('path').join(dir, 'dist-cache.log');
+    fs.appendFileSync(f, `${new Date().toISOString()} ${zone || state.zoneId} pid ${process.pid} ${tag}\n`);
+    if (fs.statSync(f).size > 65536) {
+      const tail = fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).slice(-T2040_LOG_MAX).join('\n') + '\n';
+      const tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
+      try { fs.writeFileSync(tmp, tail); fs.renameSync(tmp, f); } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} }
+    }
+  } catch (e) {}
+}
+//   ★[T2069] 시딩 표 열쇠에서 이름으로 뺀 env — 뺀 까닭(시딩 답에 안 닿음) · 하네스 test-t2040 ⑮ 가 "여기 이름을 바꿔도 읽음"을 본다
+const _T2040_ENV_OUT = {
+  DB_PATH: '세계 DB 자리(경로) — 시딩은 마을 행 0 인 DB 에서만 돌고, 그 DB 가 술어에 넣는 것(지은 다리 · 환호)은 세계 층 칸으로 열쇠에 든다',
+  PORT: '존이 듣는 포트 — 소켓만',
+  CENTRAL_HOST: 'central 주소 — 연결만', CENTRAL_PORT: 'central 포트 — 연결만', CENTRAL_URL: 'central 주소 — 연결만',
+  PUBLIC_HOST: '클라에 알리는 호스트 이름 — zone-config 의 host 칸 · hosted 목록만', ZONE_HOSTS: '존별 호스트 표 — 같은 host 칸만', WS_PROTO: '클라 주소 글자', HTTP_PROTO: '클라 주소 글자',
+  T577_DIR: '러너 판 폴더(경로) — 서버 코드는 안 읽음(주석에만 이름)', T577_OUT: '러너 출력 파일(경로) — 서버 코드는 안 읽음', T577_PORT_BASE: '러너 포트 바탕 — 포트만', T577_TAG: '러너 판 이름표',
+  T699_ROUTE_CACHE: '교역로 디스크 캐시 자리(경로) — 시딩 뒤 교역로 셈의 값 같은 캐시(T699)',
+  T2019_DIST_CACHE: '캐시 폴더(경로)', T2040_SEED_CACHE: '이 손잡이 자신', T2058_TILE_MEMO: '지형 메모 손잡이 — 값 같은 캐시(T2058)',
+  NODE_OPTIONS: '프리로드 — 실린 파일은 모듈 줄에 내용째 든다',
+  _: '셸이 넣는 마지막 명령 경로 — 코드의 `_` 는 변수 이름',
+};
+//   ★[T2069] env 를 통째로 훑는 자리가 있는 파일 → 그 자리가 보는 머리말(여기 없는 파일에 그 꼴이 생기면 시딩 표를 안 쓴다)
+const _T2040_ENV_SCAN = {
+  'xzone-geo.js': [/^(T\d+_|VILLAGE_|TERRAIN_)/],   // `_geoKey` — 같은 머리말만 해시
+  'villages.js': [],                                 // 이 열쇠 줄 자신(아래 `Object.keys(process.env)` — 위 규칙으로 고른 이름만)
+  'terrain-memo-disk.js': ['ZONE_HOST_'],            // T2058 메모 열쇠 — 표(`DYN_ENV`)의 머리말만
+  't577-server-hook.js': [/^(T577_|VILLAGE_LIFE$|ENABLE_BANDITS$|VILLAGE_CARAVAN_MAX$|T513_DAY_SLICE$|WAR_MINDAY$|T766_)/],   // 판 자 훅(-r) — 판 JSON `env.cand` 에 적으려고 그 거름 글자로만 훑음(시딩엔 안 씀 · 같은 거름을 열쇠에)
+};
+function _t2040Key(hard, picked, opts, ZONE, ta) {
+  const t0 = Date.now(), fs = require('fs'), path = require('path'), C = require('crypto').createHash('sha1');
+  for (const m of ['./village-layout', './fertility', './sustain', './terrain', './terrain-tilecache']) { try { require(m); } catch (e) {} }   // 늦게 실리는 모듈도 열쇠에 들게
+  C.update(T2040_VER + '|' + state.zoneId + '|' + ZONE.zoneWidth + 'x' + ZONE.zoneHeight + '|' + SZ + '|' + INITIAL_POP + '|' + (T1238_TERR_V2 ? 1 : 0) + '|' + JSON.stringify(opts) + '|');
+  C.update(JSON.stringify(hard)); C.update('|'); C.update(JSON.stringify(picked));
+  //   ★[T2058 덧 · T2040 회부 3] 열쇠 밖이던 입력 셋을 열쇠에 — ① 술어가 읽는 세계 층(존이 넘김 `t2040World` = 지은 다리 칸 `BRIDGE_BUILT` · 환호 칸 `DITCH_CELLS` ·
+  //     마을 행이 0 이어도 DB `village_bridges` 완공 행이 부팅 때 다리를 세운다) · 존이 안 넘기면(자) '없음' ② 개울 래스터 파일(`server/streams/<존>.bin` — fs 로 읽어 모듈 줄에 안 든다)
+  //     ③ node 판 · 아키텍처(수학 함수 답)
+  C.update('|W' + (ta && typeof ta.t2040World === 'function' ? JSON.stringify(ta.t2040World()) : '없음'));
+  try { C.update('|S'); C.update(fs.readFileSync(path.join(__dirname, 'streams', state.zoneId + '.bin'))); } catch (e) { C.update('|S없음'); }
+  C.update('|' + process.version + '|' + process.arch);
+  //   ★[T2069 · T2058 회부 3] env 칸 = **실린 파일이 읽을 수 있는 env 전부 − 이름으로 뺀 것(`_T2040_ENV_OUT` · 까닭 표)**. 종전 머리말 셋(`T<번호>_*` · `VILLAGE_*` · `TERRAIN_*`) 밖 env 가 답을 바꾸면 열쇠가 못 잡았다.
+  //     "읽을 수 있다" = 실린 파일(아래 모듈 줄과 같은 목록) 글자 어디에든 그 이름이 낱말로 있거나(`env.X` · `'X'` 를 받는 `_num` 꼴 · 별칭 `env = process.env` 모두 이름이 글자에 있다),
+  //       이름을 지어 읽는 머리말(`'T1205_' + k` · `` `ZONE_HOST_${…}` `` · 끝이 `_` 인 대문자 글자)로 시작함. 그 밖의 이름은 코드가 부를 길이 없다.
+  //     env 를 통째로 훑는 자리(`Object.keys(process.env)` 꼴)는 `_T2040_ENV_SCAN` 표에 적힌 파일 · 머리말만 받는다 — 표에 없는 자리가 실리면 열쇠를 안 세운다(= 이 판은 시딩 표 안 씀 · 기록 한 줄).
+  const root = path.join(__dirname, '..');
+  const files = Object.keys(require.cache).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`)).sort();
+  const tok = new Set(), pre = [];
+  for (const f of files) {
+    let src; try { src = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
+    for (const m of src.matchAll(/[A-Za-z_$][A-Za-z0-9_$]*/g)) tok.add(m[0]);
+    for (const m of src.matchAll(/(['"`])([A-Z][A-Z0-9_]*_)(?:\1|\$\{)/g)) if (!pre.includes(m[2])) pre.push(m[2]);
+    if (/Object\.(?:keys|entries|values)\(\s*process\.env\s*\)|\.\.\.\s*process\.env\b|for\s*\(\s*(?:const|let|var)\s+\w+\s+in\s+process\.env\b/.test(src)) {
+      const sc = _T2040_ENV_SCAN[path.basename(f)];
+      if (!sc) { _t2040S.why = 'env 를 통째로 훑는 자리 — ' + path.relative(root, f); _t2040S.keyMs = Date.now() - t0; return null; }
+      for (const p of sc) if (!pre.includes(p)) pre.push(p);
+    }
+  }
+  const envK = Object.keys(process.env).filter((k) => !Object.prototype.hasOwnProperty.call(_T2040_ENV_OUT, k) && (tok.has(k) || pre.some((p) => (p instanceof RegExp ? p.test(k) : k.startsWith(p))))).sort();
+  _t2040S.env = envK.length;
+  for (const k of envK) C.update(`\n${k}=${process.env[k]}`);
+  for (const f of files) { try { C.update(`\n${path.relative(root, f)}:`); C.update(fs.readFileSync(f)); } catch (e) {} }
+  _t2040S.keyMs = Date.now() - t0;
+  return C.digest('hex');
+}
+function _t2040Rec(ta) {   // 술어 여섯을 감싼 어댑터(답은 그대로) · 칸 해시 1/64 표본만 적는다
+  const S = new Map(), w = Object.create(ta);
+  for (const fn of _T2040_FN) {
+    const f = ta[fn]; if (typeof f !== 'function') continue;
+    w[fn] = function (x, y) {
+      const v = f.call(ta, x, y);
+      if (Number.isInteger(x) && Number.isInteger(y) && ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 63) === 0 && S.size < 262144) { const k = fn + ':' + x + ',' + y; if (!S.has(k)) S.set(k, typeof v === 'number' ? v : !!v); }
+      return v;
+    };
+  }
+  return { ta: w, S };
+}
+function _t2040Check(ta, sam) {
+  const t0 = Date.now(); let n = 0, ok = true;
+  for (const [k, a] of sam) {
+    const i = k.indexOf(':'), j = k.indexOf(',', i), f = ta[k.slice(0, i)];
+    if (typeof f !== 'function') { ok = false; break; }
+    const v = f.call(ta, +k.slice(i + 1, j), +k.slice(j + 1)); n++;
+    if (typeof a === 'number' ? !(typeof v === 'number' && Object.is(v, a)) : (!!v !== a)) { ok = false; break; }
+  }
+  _t2040S.q = n; _t2040S.checkMs = Date.now() - t0;
+  return ok;
+}
+function _t2040Same(a, b) {   // JSON 왕복이 값을 그대로 되돌렸나(수는 Object.is · 배열 · 평범한 객체만 · 열쇠 차례까지)
+  if (typeof a === 'number') return typeof b === 'number' && Object.is(a, b);
+  if (a === null || typeof a !== 'object') return a === b;
+  if (Array.isArray(a)) { if (!Array.isArray(b) || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (!_t2040Same(a[i], b[i])) return false; return true; }
+  if (Object.getPrototypeOf(a) !== Object.prototype || !b || typeof b !== 'object' || Array.isArray(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i] || !_t2040Same(a[ka[i]], b[kb[i]])) return false;
+  return true;
+}
+const _T2040_NZ = '\u0000-0';   // −0 표시(JSON 은 −0 을 0 으로 적는다 — 배치의 방향 칸(axis)에 −0 이 들고, atan2 처럼 부호를 읽는 셈이 있어 그대로 되돌린다)
+//   ★[T2069] 유한 아닌 수도 같은 꼴로(로컬 기본 세계는 부존 `lp._seaDistPx` 가 Infinity — 바다 없는 마을 · JSON 은 null 로 적어 왕복이 갈려 표를 못 적었다)
+const _T2040_NUM = { '\u0000Inf': Infinity, '\u0000-Inf': -Infinity, '\u0000NaN': NaN };
+const _t2040Rep = (k, v) => (typeof v !== 'number' ? v : Object.is(v, -0) ? _T2040_NZ : v === Infinity ? '\u0000Inf' : v === -Infinity ? '\u0000-Inf' : Number.isNaN(v) ? '\u0000NaN' : v);
+const _t2040Rev = (k, v) => (v === _T2040_NZ ? -0 : (typeof v === 'string' && v.charCodeAt(0) === 0 && Object.prototype.hasOwnProperty.call(_T2040_NUM, v)) ? _T2040_NUM[v] : v);
+function _t2040Path(dir, key) { return require('path').join(dir, 'seed-' + state.zoneId + '-' + key.slice(0, 24) + '.json.gz'); }
+function _t2040Read(dir, key, n) {   // → { plan, fert, sam } | null
+  const t0 = Date.now(), fs = require('fs'), f = _t2040Path(dir, key);
+  _t2040S.file = f;
+  let raw; try { raw = fs.readFileSync(f); } catch (e) { _t2040S.why = '없음'; return null; }
+  try {
+    const J = JSON.parse(require('zlib').gunzipSync(raw).toString('utf8'), _t2040Rev);
+    if (!J || J.v !== T2040_VER || J.key !== key || J.zone !== state.zoneId || !Array.isArray(J.plan) || J.plan.length !== n || !Array.isArray(J.sam)) throw new Error('꼴');
+    for (const e of J.plan) if (!e || typeof e !== 'object' || (e.c !== null && (typeof e.c !== 'object' || !Number.isInteger(e.c.ccx) || !Number.isInteger(e.c.ccy)))) throw new Error('줄');
+    _t2040S.readMs = Date.now() - t0; _t2040S.bytes = raw.length; _t2040S.sam = J.sam.length;
+    return { plan: J.plan, fert: J.fert || null, sam: J.sam };
+  } catch (e) { _t2040S.bad++; _t2040S.why = '깨짐(' + e.message + ')'; return null; }
+}
+function _t2040Write(dir, key, plan, fert, S) {
+  const t0 = Date.now(), fs = require('fs'), f = _t2040Path(dir, key), tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
+  try {
+    const J = { v: T2040_VER, key, zone: state.zoneId, plan, fert, sam: [...S] };
+    const txt = JSON.stringify(J, _t2040Rep);
+    if (!_t2040Same(J.plan, JSON.parse(txt, _t2040Rev).plan)) { _t2040S.why = '못 담음(왕복 다름)'; return; }
+    fs.mkdirSync(dir, { recursive: true });
+    const z = require('zlib').gzipSync(Buffer.from(txt));
+    fs.writeFileSync(tmp, z); fs.renameSync(tmp, f);
+    _t2040S.wrote++; _t2040S.bytes = z.length; _t2040S.file = f; _t2040S.writeMs = Date.now() - t0; _t2040S.sam = S.size;
+    _t2040S.gone += _t2040Prune(dir, 'seed-' + state.zoneId + '-', f);
+  } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} _t2040S.why = '쓰기 못 함(' + (e.code || e.message) + ')'; }
+}
 const _T2019_FN = ['isBlocked', 'isBridgeCell'];
 function _t2019Key(gw, gh, villages, ZONE) {
   const t0 = Date.now(), C = require('crypto').createHash('sha256');
@@ -4725,9 +4932,8 @@ function _t2019Write(key, mat, blk, E, R, sc) {
     const z = require('zlib').gzipSync(Buffer.from(JSON.stringify(J)));
     fs.writeFileSync(tmp, z); fs.renameSync(tmp, f);
     _t2019S.wrote++; _t2019S.bytes = z.length; _t2019S.file = f; _t2019S.writeMs = Date.now() - t0;
-    //   ★[T2030] 같은 존의 옛 열쇠 파일은 새로 적을 때 지운다(파일 수 상한 없음 · 남의 존 · 임시 파일 · 다른 꼴 이름은 안 건드림 · 지우기 실패는 조용히)
-    try { const pre = 'dist-' + state.zoneId + '-', me = require('path').basename(f);
-      for (const n of fs.readdirSync(T2019_DIST_CACHE)) if (n !== me && n.startsWith(pre) && /^[0-9a-f]{24}\.json\.gz$/.test(n.slice(pre.length))) { try { fs.unlinkSync(require('path').join(T2019_DIST_CACHE, n)); _t2019S.gone = (_t2019S.gone | 0) + 1; } catch (e3) {} } } catch (e4) {}
+    //   ★[T2040 · T2030 회부 1] 같은 존의 열쇠 파일은 최근 `T2040_KEEP` 개만 남긴다(종전: 옛 것을 다 지움 → 함께 도는 다른 세계 판끼리 서로 지웠다) · 지우기 실패는 조용히
+    _t2019S.gone = (_t2019S.gone | 0) + _t2040Prune(T2019_DIST_CACHE, 'dist-' + state.zoneId + '-', f);
   } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) {} _t2019S.why = '쓰기 못 함(' + (e.code || e.message) + ')'; }   // ★[T2030] 못 쓰면 조용히(판은 그대로 · 거리행렬 줄 꼬리표로만)
 }
 const _t2019Zero = (a) => { for (let i = 0; i < a.length; i++) if (a[i]) return false; return true; };
@@ -4761,7 +4967,7 @@ function* _distMatrixGen(reason, opts) {
   if (_t19) {
     _t2019S.key = _t19.key; const W4 = gw * DIST_STEP, H4 = gh * DIST_STEP;
     const g = _t2019Read(_t19.key, M, gw * gh, W4, H4);
-    if (g && _t2019Check(_ta0, g.C)) { _t19.got = g; _t2019S.hit++; }
+    if (g && _t2019Check(_ta0, g.C)) { _t19.got = g; _t2019S.hit++; try { require('fs').utimesSync(_t2019S.file, new Date(), new Date()); } catch (e) {} _t2040Bump(T2019_DIST_CACHE, _t2019S.file); }   // ★[T2040] 읽은 파일은 고친 때를 새로(최근 N 열쇠 남기기가 고친 때 순)
     else { if (g) { _t2019S.stale++; _t2019S.why = '증서 다름'; } _t2019S.miss++; _t19.rec = _t2019Rec(_ta0, W4, H4); }
   }
   const ta = (_t19 && _t19.rec) ? _t19.rec.ta : _ta0;
@@ -4911,7 +5117,7 @@ function* _distMatrixGen(reason, opts) {
   //   한 줄로 적는다(못 쓰면 조용히 · 하네스는 `_distProbe.t2019S.tag` 로도 읽음). 표준 출력 줄은 종전과 바이트 같음.
   if (_t19) {
     _t2019S.tag = _t19.got ? `[★T2019 디스크 표 · BFS 0 · 증서 ${_t2019S.q}칸 ${_t2019S.checkMs}ms · 읽기 ${_t2019S.readMs}ms]` : `[★T2019 지음 → ${_t2019S.wrote ? `적음 ${_t2019S.writeMs}ms` : '안 적음'} · ${_t2019S.why}]`;
-    try { require('fs').appendFileSync(require('path').join(T2019_DIST_CACHE, 'dist-cache.log'), `${new Date().toISOString()} ${state.zoneId} pid ${process.pid} ${_t2019S.tag}\n`); } catch (e5) {}
+    _t2040Log(T2019_DIST_CACHE, _t2019S.tag);
   }
   if (M > 1 && pairs === 0) console.warn(`[${state.zoneId}] 🏘️ ⚠ 전 마을 상호 고립(BFS 도달 불능) — 지형 병리: 교역 전무 예상`);
   if (_pr) _t977End(_pr);   // ★[T977] 재는 판 전용
@@ -27333,7 +27539,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
       gen: (reason, opts) => _distMatrixGen(reason, opts),   // ★[T957] 하네스가 한 양보씩 민다(`test-distmatrix` ⑥)
       setup: (ta, ZONE, world, econ) => { state._distCtx = { ta, ZONE }; state.world = world; state.econ = econ; },
       get DIST_STEP() { return DIST_STEP; },
-      get T2019_DIST_CACHE() { return T2019_DIST_CACHE; }, t2019Dir: (db) => _t2019Dir(db), t2019S: _t2019S, get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
+      get T2019_DIST_CACHE() { return T2019_DIST_CACHE; }, t2019Dir: (db) => _t2019Dir(db), t2040Prune: _t2040Prune, t2040Log: _t2040Log, t2040Bump: _t2040Bump, t2040Order: _t2040Order, t2040Rep: _t2040Rep, t2040Rev: _t2040Rev, t2040Same: _t2040Same, t2019S: _t2019S, t2040S: _t2040S, get T2040_SEED_CACHE() { return T2040_SEED_CACHE; }, T2040_KEEP, T2040_LOG_MAX, seed: (db, terrain, ta, ZONE) => seedVillages(db, terrain, ta, ZONE), get distBlk() { return state._distBlk; }, get edgeMemo() { return state._t598Edge; },   // ★[T2019] 하네스
       blkReset: () => { if (state._distBlk) state._distBlk.fill(0); },   // ★[T977] 무효화 훅의 그 한 줄(`invalidateTradeDistances` · 코스 격자 메모만)
       basisReset: () => { state._distBasis = null; },   // ★[T977] 하네스 — 바탕 없이 센 셈(기준)
       get basis() { return state._distBasis; },
