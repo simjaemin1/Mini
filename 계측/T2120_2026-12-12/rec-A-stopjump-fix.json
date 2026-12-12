@@ -1,0 +1,514 @@
+{
+ "mode": "stopjump:180:28800000",
+ "arm": "A",
+ "inv": "item_chest:1,item_campfire:1,pine_log:3,meat_raw:3,smoked_meat:3,seed_lettuce:2",
+ "steps": [
+  {
+   "name": "심기 상추",
+   "notices": [
+    "지금은 겨울입니다. 상추은(는) 봄·여름·가을에 심습니다."
+   ],
+   "inv": {
+    "item_chest": 1,
+    "item_campfire": 1,
+    "pine_log": 3,
+    "meat_raw": 3,
+    "smoked_meat": 3,
+    "seed_lettuce": 2
+   }
+  },
+  {
+   "name": "상자 짓기",
+   "r": "b10632",
+   "notices": [],
+   "inv": {
+    "item_campfire": 1,
+    "pine_log": 3,
+    "meat_raw": 3,
+    "smoked_meat": 3,
+    "seed_lettuce": 2
+   }
+  },
+  {
+   "name": "날고기 · 훈제 넣기",
+   "notices": [],
+   "inv": {
+    "item_campfire": 1,
+    "pine_log": 3,
+    "seed_lettuce": 2
+   }
+  },
+  {
+   "name": "모닥불 짓기",
+   "r": "b10633",
+   "notices": [],
+   "inv": {
+    "pine_log": 3,
+    "seed_lettuce": 2
+   }
+  },
+  {
+   "name": "통나무 넣기",
+   "notices": [
+    "소나무 통나무 한 개를 넣었습니다 — 꺼질 때까지 약 2.1시간"
+   ],
+   "inv": {
+    "pine_log": 2,
+    "seed_lettuce": 2
+   }
+  }
+ ],
+ "err": null,
+ "me": {
+  "x": 31248,
+  "y": 60944
+ },
+ "W0": {
+  "calendar": {
+   "day": 0,
+   "year": 1,
+   "month": 3,
+   "dom": 1,
+   "isLeap": false,
+   "dayOfYear": 59,
+   "yearDays": 365,
+   "yearStart": -59,
+   "yearEnd": 305,
+   "season": "spring",
+   "seasonKo": "봄",
+   "dayOfSeason": 1,
+   "seasonDays": 92,
+   "label": "1년 3월 1일 (봄)"
+  },
+  "worldClock": {
+   "epoch": 0,
+   "dayLengthMs": 1440000,
+   "dayPhaseRatio": 0.7,
+   "serverNow": 1797046839921,
+   "lonDay": 1,
+   "worldWidth": 609984,
+   "sunrise": 0.25
+  },
+  "lots": {
+   "meat_raw": [
+    {
+     "day": 1247949,
+     "k": 1797046729659,
+     "n": 3,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.988035,
+     "stage": "fresh"
+    }
+   ],
+   "smoked_meat": [
+    {
+     "day": 1247949,
+     "k": 1797046729659,
+     "n": 3,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.999252,
+     "stage": "fresh"
+    }
+   ],
+   "seed_lettuce": [
+    {
+     "day": 1247949,
+     "k": 1797046729659,
+     "n": 2,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.999879,
+     "stage": "fresh"
+    }
+   ]
+  },
+  "simVillagesN": 51,
+  "simPop": 408,
+  "granStocks": "[]",
+  "mine": []
+ },
+ "g0": {
+  "day": 1247949,
+  "epoch": 0
+ },
+ "before": [
+  {
+   "type": "chest",
+   "data": {
+    "wood": 0,
+    "stone": 0,
+    "floor": 0,
+    "_lots": {
+     "meat_raw": [
+      {
+       "d": 1247949,
+       "k": 1797046729659,
+       "n": 3,
+       "e": 0.031363,
+       "t": 1247949.1981020833,
+       "m": 0.7,
+       "w": 0
+      }
+     ],
+     "smoked_meat": [
+      {
+       "d": 1247949,
+       "k": 1797046729659,
+       "n": 3,
+       "e": 0.031406,
+       "t": 1247949.1982055556,
+       "m": 0.7,
+       "w": 0
+      }
+     ]
+    },
+    "meat_raw": 3,
+    "smoked_meat": 3
+   }
+  },
+  {
+   "type": "campfire",
+   "data": {
+    "floor": 0,
+    "fire": {
+     "v": 2,
+     "lumps": [
+      [
+       "wood",
+       43.151047405
+      ],
+      [
+       "wood",
+       43.151047405
+      ],
+      [
+       "wood",
+       43.151047405
+      ],
+      [
+       "pine_log",
+       117.6
+      ]
+     ],
+     "at": 0.483493976,
+     "lit": true,
+     "hrs": 2.097,
+     "s": 3.4008
+    }
+   }
+  }
+ ],
+ "g1": {
+  "day": 1247949,
+  "epoch": 0
+ },
+ "freezeAt": 1797046854530,
+ "wakeAt": 1797047034572,
+ "closed": {
+  "code": 1006,
+  "sAfterWake": 0.3,
+  "sAfterStart": 185.3
+ },
+ "stayed": false,
+ "wakeNotices": [
+  "불이 꺼졌습니다"
+ ],
+ "wakeTypes": {
+  "building_updated": 17,
+  "notice": 1,
+  "gauges": 1,
+  "tick": 1
+ },
+ "wakeCal": [],
+ "W2": {
+  "calendar": {
+   "day": 20,
+   "year": 1,
+   "month": 3,
+   "dom": 21,
+   "isLeap": false,
+   "dayOfYear": 79,
+   "yearDays": 365,
+   "yearStart": -59,
+   "yearEnd": 305,
+   "season": "spring",
+   "seasonKo": "봄",
+   "dayOfSeason": 21,
+   "seasonDays": 92,
+   "label": "1년 3월 21일 (봄)"
+  },
+  "worldClock": {
+   "epoch": 0,
+   "dayLengthMs": 1440000,
+   "dayPhaseRatio": 0.7,
+   "serverNow": 1797075926143,
+   "lonDay": 1,
+   "worldWidth": 609984,
+   "sunrise": 0.25
+  },
+  "lots": {
+   "seed_lettuce": [
+    {
+     "day": 1247949,
+     "k": 1797046729659,
+     "n": 2,
+     "ageDays": 20,
+     "coalesced": false,
+     "fresh": 0.969078,
+     "stage": "fresh"
+    }
+   ]
+  },
+  "simVillagesN": 51,
+  "simPop": 408,
+  "granStocks": "[]",
+  "mine": [
+   {
+    "id": "b10633",
+    "type": "campfire",
+    "data": {
+     "floor": 0,
+     "fire": {
+      "v": 2,
+      "lumps": [],
+      "at": 0.570871754,
+      "lit": false,
+      "hrs": 0,
+      "s": 0
+     },
+     "queue": []
+    }
+   },
+   {
+    "id": "b10632",
+    "type": "chest",
+    "data": {
+     "wood": 0,
+     "stone": 0,
+     "floor": 0,
+     "_lots": {
+      "meat_raw": [
+       {
+        "d": 1247949,
+        "k": 1797046729659,
+        "n": 3,
+        "e": 0.031363,
+        "t": 1247949.1981020833,
+        "m": 0.7,
+        "w": 0
+       }
+      ],
+      "smoked_meat": [
+       {
+        "d": 1247949,
+        "k": 1797046729659,
+        "n": 3,
+        "e": 0.031406,
+        "t": 1247949.1982055556,
+        "m": 0.7,
+        "w": 0
+       }
+      ]
+     },
+     "meat_raw": 3,
+     "smoked_meat": 3
+    }
+   }
+  ]
+ },
+ "g2": {
+  "day": 1247969,
+  "epoch": 0
+ },
+ "after": [
+  {
+   "type": "chest",
+   "data": {
+    "wood": 0,
+    "stone": 0,
+    "floor": 0,
+    "_lots": {
+     "meat_raw": [
+      {
+       "d": 1247949,
+       "k": 1797046729659,
+       "n": 3,
+       "e": 0.031363,
+       "t": 1247949.1981020833,
+       "m": 0.7,
+       "w": 0
+      }
+     ],
+     "smoked_meat": [
+      {
+       "d": 1247949,
+       "k": 1797046729659,
+       "n": 3,
+       "e": 0.031406,
+       "t": 1247949.1982055556,
+       "m": 0.7,
+       "w": 0
+      }
+     ]
+    },
+    "meat_raw": 3,
+    "smoked_meat": 3
+   }
+  },
+  {
+   "type": "campfire",
+   "data": {
+    "floor": 0,
+    "fire": {
+     "v": 2,
+     "lumps": [],
+     "at": 0.570871754,
+     "lit": false,
+     "hrs": 0,
+     "s": 0
+    },
+    "queue": []
+   }
+  }
+ ],
+ "upd2": [],
+ "lots2": {
+  "seed_lettuce": [
+   {
+    "day": 1247949,
+    "k": 1797046729659,
+    "n": 2,
+    "ageDays": 20,
+    "coalesced": false,
+    "fresh": 0.969065,
+    "stage": "fresh"
+   }
+  ],
+  "meat_raw": [
+   {
+    "day": 1247949,
+    "k": 1797046729659,
+    "n": 1,
+    "ageDays": 20,
+    "coalesced": false,
+    "fresh": 0,
+    "stage": "spoiled"
+   }
+  ],
+  "smoked_meat": [
+   {
+    "day": 1247949,
+    "k": 1797046729659,
+    "n": 1,
+    "ageDays": 20,
+    "coalesced": false,
+    "fresh": 0.865399,
+    "stage": "fresh"
+   }
+  ]
+ },
+ "inv2": {
+  "pine_log": 2,
+  "meat_raw": 1,
+  "smoked_meat": 1,
+  "seed_lettuce": 2
+ },
+ "obs": {
+  "pre": {
+   "rt": 1797046854121,
+   "w": 1797046854120,
+   "econ": 0,
+   "f": 1247949,
+   "ep": 0,
+   "cv": 0
+  },
+  "post0": {
+   "rt": 1797047035826,
+   "w": 1797075835826,
+   "econ": 20,
+   "f": 1247969,
+   "ep": 0,
+   "cv": 0
+  },
+  "postLast": {
+   "rt": 1797047138048,
+   "w": 1797075938048,
+   "econ": 20,
+   "f": 1247969,
+   "ep": 0,
+   "cv": 0
+  },
+  "econSeq": [
+   {
+    "econ": 20,
+    "s": 0.3
+   }
+  ],
+  "maxBlockPre": 30939,
+  "blocksPost": [
+   {
+    "s": 0.3,
+    "ms": 180341
+   },
+   {
+    "s": 0,
+    "ms": 180085
+   },
+   {
+    "s": 49.4,
+    "ms": 2159
+   }
+  ],
+  "errs": [],
+  "jumpLines": [
+   "[hanbando] ⏯ [T2120] 얼었다 깸 — 틱 틈 483.0분 · 날 뜀 20(econ 날 0 → 20 · 이미 도착했어야 할 캐러밴 0) · 건너뛴 날 정산 0",
+   "[hanbando] 💀 좀비 player botT2097 (p417) 강제 종료 (lastSeen 28981초 전)",
+   "[hanbando] - botT2097 (p417)  total=408",
+   "T2104J jump 28800000 ms · 합 28800000",
+   "[hanbando] WS CONN attempt: observer=false url=/?username=botT2097&password=pw2097pw&color=%23a05a20 from=127.0.0.1",
+   "[hanbando] 로그인: botT2097 (botT2097) tribe=없음 spawn=(31248,60944)",
+   "[hanbando] + botT2097 (p418) @ (31248, 60944)  total=409"
+  ]
+ },
+ "exit1": 0,
+ "reboot": {
+  "ok": true,
+  "ms": 2515
+ },
+ "z3": {
+  "jump": 0,
+  "t2097": "",
+  "unc": 0
+ },
+ "obs3": {
+  "rt": 1797047162102,
+  "w": 1797075962101,
+  "econ": 20,
+  "f": 1247969,
+  "ep": 0,
+  "cv": 0
+ },
+ "obs4": {
+  "rt": 1797047192252,
+  "w": 1797077432251,
+  "econ": 21,
+  "f": 1247970,
+  "ep": 0,
+  "cv": 0
+ },
+ "W4cal": "1년 3월 22일 (봄)",
+ "g4": {
+  "day": 1247970,
+  "epoch": 0
+ },
+ "exit2": 0,
+ "gran": {
+  "villages": 51,
+  "pop": 408,
+  "day": 21,
+  "foodKg": 18360,
+  "grainEqKg": 18360
+ }
+}

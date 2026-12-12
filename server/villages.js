@@ -6674,6 +6674,18 @@ function _t1289Leg(body, arrE) { const e = _t1253Now(); body.departAt = e; body.
 //     ② 끔 판(`T1253_CLOCK_FIX=0`)도 표지 없는 저장을 가려 econ 칸을 벽시계로 옮긴다(같은 econ 순간 `_t1289ToB`) — 끔이 쓴 저장 · T1253 앞 옛 저장은 칸이 다 벽시계라
 //        아무것도 안 옮기고 첫 줄 그대로 돌아간다(종전 바이트 · 표지 칸도 안 붙인다). 바뀌는 것은 끔 판이 표지 없는 옛 켬 저장을 읽을 때뿐(종전: 머묾이 되살리자마자 끝남 · 회부 4).
 const T1300_OLD_AX = process.env.T1300_OLD_AX !== '0';
+// ★[T2104] 켬(`T2097_RESUME_AT_STOP`)에서 프로세스가 얼었다 깼다 — 마을 시계 기점을 그 틈만큼 민다(`t2097-resume.guard` 만 부른다 · 끔 = 안 불림).
+//   econ 날 시계 축 칸(T1253 · T1289 — `econDayToMs` 가 `state.epoch` 를 읽는다)은 따라온다 · 벽시계 축으로 남은 캐러밴 몸 칸(머묾 끝 · 출발 · 도착 · 귀환 보간 시작)만 같은 만큼 민다.
+//   틱 박자 칸(`_carTickAt` 등)은 이미 한 틱 500ms 로 잘린다(손 안 댐).
+function _t2104Shift(ms) {
+  if (!(ms > 0)) return;
+  state.epoch += ms;
+  if (state.caravanBodies) for (const body of state.caravanBodies.values()) {
+    if (T1253_CLOCK_FIX && body._t1182) continue;   // econ 날 시계 축 — epoch 를 따라온다
+    for (const k of ['lingerUntil', 'departAt', 'arriveAt']) if (Number.isFinite(body[k])) body[k] += ms;
+    if (body._t661 && Number.isFinite(body._t661.t0)) body._t661.t0 += ms;
+  }
+}
 function _t1289In(S, t1182) {
   if (!S || (!S.ax && !T1253_CLOCK_FIX && !T1300_OLD_AX)) return S;   // ★[T1300] 끔 · 표지 없음 = `T1300_OLD_AX=0` 이면 종전(무동작)
   const to = (T1253_CLOCK_FIX && t1182) ? 'e' : 'w', eMax = ((state.world ? (state.world.day | 0) : 0) + 2) * (state.dayMs || 1);   // ★[T1300] econ 날 시계 최대값(위 ①)
@@ -12696,7 +12708,11 @@ function init(deps) {
     }
 
     state.lastGameDay = gameDayOf(Date.now()); // 다음 경계부터 틱 (재기동 따라잡기 없음 — 실시간 앵커)
-    if (T731_ON) _t731Boot(Date.now());   // ★[T731] 마을마다 현지 자정 날을 시계에서 바로(증인 한 줄)
+    if (T731_ON) { _t731Boot(Date.now()); state.lastGameDay = state.t731Day; }   // ★[T731] 마을마다 현지 자정 날을 시계에서 바로(증인 한 줄)
+    //   ★★[T2127] 켬이면 날 추적 `lastGameDay` 도 창 날(`t731Day` = 마을 현지 날의 가장 이른 것)로 세운다 — 도는 동안 그 칸은 창이 열릴 때마다 창 날(`_t731Tick` D)이고
+    //     메타 앵커 g 도 그 칸이다. 세계 경계 날(`gameDayOf`)로 세우면 동쪽 자정 ~ 세계 자정 사이(하루의 17 ~ 28 %)에 끄거나 뜰 때 자가 하루 갈려
+    //     아래 `_t728Restore` 날 뜀이 하루 덜(그 사이에 끈 판 · `test-t1827-snap-boundary` ⑧ k1 뜀 0 · k5 뜀 4) 또는 더(그 사이에 뜬 뒤 끈 판) 뛰었다.
+    //     T2120 `_t2120Wake` 와 같은 자 · 끔(`T731_LOCAL_MIDNIGHT=0`)은 종전 그대로 · 끊지 않은 판은 이 자리를 한 번(부팅)만 지난다.
     if (T728_KEEP) { try { _t728Restore(); } catch (e) { console.error(`[${ZONE_ID}] 🏘️ [T728] 재기동 영속 복원 실패(종전대로 계속):`, e.message); } }
     if (T1331_BEAST_BODY) { try { _t1331Boot(); } catch (e) { console.error(`[${ZONE_ID}] 🦌 [T1331] 짐승 몸 표 되읽기 실패(장부에서 다시 이행):`, e.message); } }   // ★[T1331] 켬만 — 몸 표 되읽기(끔 = 무동작)
     if (T740_SIDE) { try { _t740Restore(); } catch (e) { console.error(`[${ZONE_ID}] 🏘️ [T740] 마을 칸 복원 실패(종전대로 계속):`, e.message); } }
@@ -15230,6 +15246,7 @@ function onGameTick(now) {
   if (state._t1340Restamp) { state._t1340Restamp = false; try { _t1340RestampNow(); } catch (e) { console.error(`[${state.zoneId}] [T1340] 닿음 기억 도장 실패:`, e.message); } }
   if (state._t1340Done) return;   // ★[T1340 ⑦] 종료 저장 뒤엔 마을 세계가 서 있다 — 내려가기 전 200ms 동안 몸이 걷고 메타 행을 다시 쓰면 저장된 마을 행(저장 순간)과 메타(그 뒤)가 갈린다
   _t1026Seq++;   // ★[T1026] 마을 틱 차례(슬롯 '쥐고 있는 일' 술어 · 값만)
+  _t2120Wake(now);   // ★[T2120] 끔(지금 규칙) · 오래 얼었다 깸(틱 틈 > 120초) — 부팅 때와 같은 날 뜀(틈 없는 틱 = 시각 하나 적기만)
   if (_t732BootWait) { try { _t732Boot(); } catch (e) { _t732BootWait = false; console.error(`[${state.zoneId}] 🧺 [T732] 곳간 로트 장부 붙이기 실패(장부 없이 계속):`, e.message); } }   // ★[T732] 미룬 붙이기(끄면 늘 거짓)
   if (!state._oreWarm && state.villages && state.villages.length) _oreWarmStart();   // ★[T620 ②] 광맥 셀 미리 굽기(배경 · 한 번)
   // ★★[T1 2026-09-01] **마감 중에는 실체 30Hz 를 멈춘다.**
@@ -27018,6 +27035,41 @@ const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] }
 //   켬 = 스냅이 있을 때만 그 뜀을 들고 있다가 스냅 복원 직후 같은 식으로 뛴다(거절 검사 · 저장 길 무변 · 스냅 없는 부팅 · 끔 = 종전 바이트).
 const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';   // ★[T1837 · PM 결정 족보 1211 · 사이 줄 표 깨끗 · ㉤ ㉥] 켬 기본(`'0'` 만 끔)
 let _t1827Jump = null;
+// ★★[T2120 · 재민 10-14 "멈춘 동안의 시간은 따라잡지 않고 지난 채로 버린다"] **끔(지금 규칙)에서 도는 세계가 오래 얼었다 깨면 부팅 때와 같은 날 뜀.**
+//   서버를 켠 채 노트북을 덮었다 열면(SIGSTOP · 벽시계 뜀) 공식 날(`gameDayOf`)은 +k 인데 마을 달력(econ 날)은 마감 한 번(+1)만 가 둘이 k − 1 날 갈렸다(T2104 ㉡ · +8시간 = 공식 +20 · 달력 +1).
+//   껐다 켠 세계는 부팅 `_t728Restore` 가 앵커(econ 날 · 그 경계 날 g)로 econ 날을 D + (지금 날 − g)로 뛴다(T728 ⑥) — 같은 셈 · 같은 함수(`_t1827JumpNow`)를 깬 첫 틱에 밟는다.
+//   그 뒤 날 추적(`lastGameDay` · 현지 자정 창 `t731Day` · 마을 `_t731Day` · `_t731Anchor`)은 부팅(`_t731Boot`)처럼 지금 시계에서 다시 잰다 — 건너뛴 날의 정산은 없다(새 날은 다음 경계에서).
+//   켬(`T2097_RESUME_AT_STOP=1`)은 `t2097-resume.guard` 가 epoch 를 밀어 공식 날이 안 뛴다 — 이 함수는 안 돈다(켬 길 그대로).
+//   열린 마감(`tickJobs`) · 현지 자정 창(`_t731`) · 얼림이 있으면 그것이 끝난 첫 틱까지 미룬다(반쯤 돈 날을 뛰지 않는다). 손잡이 없음.
+const _t2120R = require('./t2097-resume');
+let _t2120Last = 0, _t2120Pend = 0;
+const _t2120Stat = { n: 0, last: null };
+function _t2120Wake(now) {
+  const last = _t2120Last; _t2120Last = now;
+  if (last && now - last > _t2120R.FREEZE_MS && !_t2120R.ON) _t2120Pend = _t2120Pend || (now - last);
+  if (!_t2120Pend || state.tickJobs || state._t731 || state.dayFreeze || !state.world) return;
+  const gap = _t2120Pend; _t2120Pend = 0;
+  //   날 셈의 자: 현지 자정 창(T731 켬 기본)이면 econ 날은 창 날(`t731Day`)마다 하나 — 지금 창 날 = 마을 현지 날의 가장 이른 것(`_t731Base`) ·
+  //   끔(`T731_LOCAL_MIDNIGHT=0`)이면 세계 경계 날(`gameDayOf`) ↔ `lastGameDay`. (동쪽 마을은 세계 경계보다 하루의 17 ~ 28 % 먼저 넘어 두 자가 하루 갈릴 때가 있다 — 창 날로 재야 econ ↔ 창 날 짝이 안 흐트러진다)
+  const W = state.world;
+  if (T731_ON) for (const vil of state.villages) if (vil._lonMid == null) vil._lonMid = _t731Lam(vil.ccx);
+  const g = T731_ON ? _t731Base(now) : gameDayOf(now), k = Math.floor(g - (T731_ON ? (state.t731Day | 0) : state.lastGameDay));
+  if (!(k > 0)) return;
+  const R = { day: W.day | 0, jump: k, gap }, nd = (W.day | 0) + k;
+  _t1827JumpNow(W, nd, R);
+  const L0 = state.lastGameDay; state.lastGameDay = g;
+  if (T731_ON) {
+    const L = _t731Order();
+    state.t731Day = g; for (const vil of state.villages) vil._t731Day = g;
+    state._t731Anchor = L.length ? g - (L[0]._lonMid || 0) : g;
+    R.t731 = g;
+  }
+  //   붙어 있는(또는 깬 첫 틱 전에 다시 붙은) 손님 화면 달력 — 마감이 없으니 하루 방송이 안 간다(그대로 두면 다음 경계까지 옛 날 + 1 에 머문다 · 브라우저 판 3월 3일 ↔ 서버 3월 22일).
+  //   하루 방송과 같은 꼴(`sim_village_day` 의 날 · 달력 · 다음 경계)만 한 번 보낸다 — 인구 · 직업 · 영토 칸 없음(클라는 있는 칸만 고친다) · 세계 값 무변.
+  try { if (state.deps && state.deps.broadcast) { let _cal = null; try { _cal = require('./events').calendarOf(W.day | 0); } catch (e) {} const _cn = t728CalNext(); state.deps.broadcast(Object.assign({ type: 'sim_village_day', day: W.day, calendar: _cal }, _cn || {})); R.sent = 1; } } catch (e) { R.sendErr = e.message; }
+  _t2120Stat.n++; _t2120Stat.last = Object.assign({ at: now, g0: L0, g }, R);
+  console.log(`[${state.zoneId}] ⏯ [T2120] 얼었다 깸 — 틱 틈 ${(gap / 60000).toFixed(1)}분 · 날 뜀 ${k}(econ 날 ${R.day} → ${W.day | 0} · 이미 도착했어야 할 캐러밴 ${R.due | 0}) · 건너뛴 날 정산 0`);
+}
 function _t1827JumpNow(W, nd, R) {
   W.day = nd;
   let due = 0; for (const c of (W.caravans || [])) if ((c.state === 'outbound' && nd >= c.arriveDay) || (c.state === 'inbound' && nd >= c.returnArriveDay)) due++;
@@ -27204,6 +27256,8 @@ function __rumorProbe() {
 module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 읽기(하네스 문)
   T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
+  __t2104Shift: (ms) => _t2104Shift(ms),
+  __t2120: () => _t2120Stat,   // ★[T2120] 끔 · 얼었다 깬 날 뜀 셈(하네스 · 값 무변)   // ★[T2104] 켬 · 얼었다 깸 — `t2097-resume.guard` 만 부른다
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
   //   ★[T1541] 하네스 문 — 기록 · 차례 · 셈 문 · 한 걸음(운영 그 문) · 무효화(운영 그 훅) · 품 · 막힘 · 상자 · 다닌 수 · 파던 일

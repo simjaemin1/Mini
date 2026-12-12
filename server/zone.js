@@ -14782,7 +14782,7 @@ const _t1402Uptime = () => Date.now() - _t1402Off;
 let _t1332Clock = _t1402Uptime;
 function _t1332SetClock(f) { _t1332Clock = typeof f === 'function' ? f : _t1402Uptime; }
 const _T1402_KEY = 'deedclock:' + ZONE_ID;   // world_meta 관례(행 하나 = 열쇠 하나 · 표 그대로) — 존 행(T728 `ZONE_ID`)과 열쇠가 다르다
-function _t1402Save(wall) { try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1402_KEY, JSON.stringify({ off: _t1402Off, alive: wall }), 0); _t1402Stat.saves++; } } catch (e) {} }
+function _t1402Save(wall) { try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1402_KEY, JSON.stringify(Object.assign({ off: _t1402Off, alive: wall }, require('./t2097-resume').aliveMark())), 0);   /* ★[T2104 덧] 켬 · 민 세계만 그때 epoch 칸 */ _t1402Stat.saves++; } } catch (e) {} }
 function _t1402Boot() {
   let off = 0, alive = NaN;
   try { const row = db.getWorldMeta ? db.getWorldMeta(_T1402_KEY) : null; const d = row ? JSON.parse(row.data || '{}') : {}; off = Math.max(0, +d.off || 0); alive = +d.alive; } catch (e) {}
@@ -21764,6 +21764,8 @@ setInterval(async () => {
 // === 게임 틱 ===
 const TICK_MS = 1000 / TICK_HZ;
 let lastTick = Date.now();
+const _T2097R = require('./t2097-resume');   // ★[T2104]
+let _t2104Ran = false;
 // ★★[T153 2026-09-07] 한 틱이 적분하는 **최대** 시간(초). 종전 상수 그대로 — 이 카드는 이 수를 안 올린다.
 const DT_MAX = 0.2;
 // ★★[T153] **이월 빚의 상한**(초) — 이 카드가 들이는 **새 수는 이것 하나**이고, 고른 게 아니라 **유도했다**.
@@ -21851,6 +21853,7 @@ function _tickMsStats(reset) {
 setInterval(() => {
   const now = Date.now();
   const _tickHr0 = process.hrtime();   // ★[T284 ④] 틱 본문 소요 계측(관측자)
+  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
   TB.begin(SimVillages.tickSliceMs ? SimVillages.tickSliceMs() : 0);   // ★★[T687] 한 틱 공용 몫 = 마을 하루 마감 예산 그 수(30Hz 한 프레임의 절반) — 켬일 때만 · 문들이 차례로 남은 몫을 쓴다
   // ★★[T153 2026-09-07 재민 확정] **틱 빚 — 잘라 낸 몫을 버리지 않고 다음 틱에 얹는다.**
   //   종전: `dt = Math.min(0.2, elapsed)`. 상한은 옳다(죽음의 나선을 막는다) — 그런데 **잘린 몫을 버렸다.**
