@@ -9,6 +9,7 @@
 //   ① 한 번에(예산 0) 판 28쌍 캐시 = 몫으로(예산 1) 판 28쌍 캐시(바이트 같음 · sha1) · 끝 줄이 실제로 섰다(`t2159Stat().slices` > 0 · 쌍마다 일 하나)
 //   ② 도중 읽기 — 끝 줄 몫 도중(떠 있는 일의 `f2`)에 같은 쌍을 동기 문(`getRoute`)으로 읽으면 한 번에 판 길 · 재개형 문 다음 부름이 같은 길을 받는다
 //   ③ 도중 칸 바뀜 — 끝 줄 몫 도중에 그 쌍 첫 마디를 비켜 가게 한 마을 것 벽이 헐리면 끝 줄만 처음부터(`restart` 1) · 다 이은 길 = 새 세계에서 같은 노드열로 한 번에 고친 길
+//   ⑤ 무거운 끊김 보기(T1466 켬 · 긴 벽이 가른 마디의 두 끝 넓히기 — 실제 판 m5 의 300 ~ 380 ms 조각이 이 꼴) — 몫으로 끊은 답 = 한 번(선 수 > 1)
 //   ④ `RoadRule.fixRouteG` 몫 시계 `Y.clk` — 막힌 곧은 줄(틈 있는 벽 건너)을 고치는 일을 벽시계 몫으로 끊어 민 답 = `fixRoute` 한 번(선 수 > 0) · `Y.clk` 없으면 종전 CPU 시계(대조)
 //   미끼(이 파일 안 · 자리 꼭 한 번): ㉠ 판 번호를 안 보는 사본(도중 벽이 헐려도 이어 민다 — 이미 비켜 둔 마디가 남는다) → ③ 빨강 · ㉡ 끝 줄을 몫으로 안 나누는 사본(종전 한 번에) → ① 빨강
 // 실행: node scripts/test-t2159-finish-slice.js
@@ -87,6 +88,14 @@ if (process.env.T2159_ARM) {
     let T0 = 0; const Y = { c0: 0, b: 1, n: 0, clk: () => (T0 += 60) };
     const g = RR2.fixRouteG(pts, blk, () => false, Y, null); let r = g.next(), y = 0; while (!r.done) { y++; Y.c0 = T0; r = g.next(); }
     const Y2 = { c0: 1e18, b: 1, n: 0 }; const g2 = RR2.fixRouteG(pts, blk, () => false, Y2, null); let r2 = g2.next(), y2 = 0; while (!r2.done) { y2++; r2 = g2.next(); }
+    //   ⑤ 무거운 끊김 보기(T1466 켬 · 긴 벽이 가른 마디 — 두 끝을 넓히다 한쪽이 다 도는 일 · m5 의 300 ~ 380 ms 조각 꼴) — 몫 시계로 끊은 답 = 한 번
+    RR2.setFastFix(true); let nb = 0;
+    const blkH = (x2, y2) => { nb++; return x2 === 500 || (x2 === 700 && y2 > 300); };
+    const P = (x2, y2) => ({ x: x2 * 32 + 16, y: y2 * 32 + 16 }), ptsH = [P(480, 500), P(520, 500), P(560, 520), P(690, 510), P(720, 505)];
+    const t0h = RDN(); const oneH = RR2.fixRoute(ptsH, blkH, () => false); const oneMs = RDN() - t0h, nbH = nb;
+    let ck = 0; const YH = { c0: 0, b: 50, n: 0, clk: () => ++ck }; const gH = RR2.fixRouteG(ptsH, blkH, () => false, YH, null); let rH, slH = 0, mxH = 0;
+    for (;;) { YH.c0 = ck; const t1 = RDN(); rH = gH.next(); const d = RDN() - t1; if (d > mxH) mxH = d; slH++; if (rH.done) break; }
+    out({ heavy: { same: JSON.stringify(oneH) === JSON.stringify(rH.value), slices: slH, blk: nbH, oneMs, maxSliceMs: mxH } });
     out({ unit: 1, same: JSON.stringify(one) === JSON.stringify(r.value), fixed: one.length > pts.length, yields: y, cpuYields: y2, same2: JSON.stringify(one) === JSON.stringify(r2.value) });
   }
   process.exit(0);
@@ -102,6 +111,7 @@ ok(one.h && one.h === sl.h && one.n === 28 && sl.s && sl.s.slices > 0 && sl.s.jo
 ok(mid.inF && mid.J === true && mid.pathJob === false, '② 끝 줄 도중 같은 쌍 동기 읽기 = 재개형 다음 부름 길 · 떠 있던 일은 놓음', JSON.stringify(mid));
 ok(ch.inF && ch.same === true && ch.s && ch.s.restart === 1, '③ 끝 줄 도중 첫 마디가 비켜 간 벽이 헐림 → 끝 줄만 처음부터 · 다 이은 길 = 새 세계 한 번 고침', JSON.stringify(ch));
 ok(un.same && un.fixed && un.yields > 0 && un.same2 && un.cpuYields === 0, '④ fixRouteG 벽시계 몫(Y.clk)으로 끊은 답 = fixRoute 한 번 · Y.clk 없으면 종전 CPU 시계', JSON.stringify(un));
+ok(un.heavy && un.heavy.same && un.heavy.slices > 1 && un.heavy.blk > 1e6, '⑤ 무거운 끊김 보기(긴 벽 · 술어 부름 백만 넘게)를 몫으로 끊은 답 = 한 번', JSON.stringify(un.heavy));
 const b1 = run('change', 'noVer'), b2 = run('slice', 'oneShot');
 ok(!b1.baitErr && b1.inF && b1.same === false, '미끼 ㉠ 판 번호를 안 보는 사본 → ③ 빨강', b1.baitErr || `바꾼 자리 1 · ${JSON.stringify({ same: b1.same, s: b1.s, len: b1.len })}`);
 ok(!b2.baitErr && b2.s && b2.s.slices === 0, '미끼 ㉡ 끝 줄을 몫으로 안 나누는 사본 → ① 빨강', b2.baitErr || `바꾼 자리 1 · ${JSON.stringify(b2.s)}`);
