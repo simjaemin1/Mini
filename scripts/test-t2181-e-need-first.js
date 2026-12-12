@@ -10,6 +10,7 @@
 //   ① 목마름 단계 2 이상 + 줍기 거리(`GATHER_RANGE`) 안 마실 민물(큰 물 · 우물 · 개울 · 대각 · 발밑 포함) → E = 마시기
 //   ② 배고픔 단계 2 이상 + 닿는 맨손 자연물 가운데 먹을 것이 나오는 것(덤불) → E = 그 덤불(①이 먼저)
 //   ③ 그 밖(단계 0 · 1 · 닿는 것 없음) = 종전 차례 — 옛 코드(새 줄 뺀 사본)와 결과 바이트가 같다
+//   ④ 칸 말 ⊂ 서버 손 — 클라 칸이 "물가에서 [E]"라 하는 자리(`onbWaterNear` adj)에서는 목마른 몸의 E 가 늘 마신다(칸 글 그대로 · 클라 0 바이트)
 //   미끼 둘 — 새 줄을 빼면(①이 숲 바닥으로 샌다) · 개울을 안 보면(대각 개울을 못 찾는다) 이 하네스가 문다
 // 실행: node scripts/test-t2181-e-need-first.js
 'use strict';
@@ -80,6 +81,19 @@ if (ARM) {
   { const b = bush(SPOT_SHORE.x - 20, SPOT_SHORE.y); out.b2 = E(mkPlayer(SPOT_SHORE, { hunger: 20, sh: 2, thirst: 90 }), BUSH_HP); unbush(b); }   // 배고픔 2단계 + 물가 덤불 → 베리
   { const b = bush(SPOT_SHORE.x - 20, SPOT_SHORE.y); out.b3 = E(mkPlayer(SPOT_SHORE, { hunger: 20, sh: 2, thirst: 20, st: 2 })); unbush(b); }   // 둘 다 2단계 → 마시기가 먼저
   { const b = bush(SPOT_STREAM.x + 20, SPOT_STREAM.y); out.b4 = E(mkPlayer(SPOT_STREAM, { hunger: 20, sh: 2, thirst: 100 }), BUSH_HP); unbush(b); }   // 개울 칸 덤불 + 배고픔 → 베리
+  //   ④ 칸 말 ⊂ 서버 손 — 클라 칸이 "물가에서 [E]"라 하는 자리(`onbWaterNear` adj: 네 이웃 점이 민물 · 우물 · 개울이거나 발밑이 개울)마다 목마른 몸(2단계)의 E 가 정말 마신다
+  //     (클라 술어를 같은 서버 래스터로 옮겨 잰다 — 개울 칸 둘레 · 호숫가 둘레를 8 px 걸음으로)
+  { const fresh = (x, y) => H._wellCellAt(x, y) || H._streamDrinkAt(x, y) || (H.isWaterTileLocal(x, y) && !H.isSeaTileLocal(x, y));
+    let adj = 0, drank = 0; const miss = [];
+    for (const S of [SPOT_STREAM, SPOT_SHORE]) for (let dy = -48; dy <= 48; dy += 8) for (let dx = -48; dx <= 48; dx += 8) {
+      const x = S.x + dx, y = S.y + dy;
+      if (H.isWaterTileLocal(x, y) && !H._streamDrinkAt(x, y)) continue;   // 큰 물 위는 설 수 없다
+      const a = [[32, 0], [-32, 0], [0, 32], [0, -32]].some(([ax, ay]) => fresh(x + ax, y + ay)) || H._streamDrinkAt(x, y);
+      if (!a) continue; adj++;
+      const r = E(mkPlayer({ x, y }, { thirst: 20, st: 2 }));
+      if (r.thirst === 50) drank++; else if (miss.length < 4) miss.push(`${dx},${dy}`);
+    }
+    out.c = { adj, drank, miss }; }
   process.stdout.write('@@T2181@@' + JSON.stringify(out) + '\n');
   process.exit(0);
 }
@@ -113,6 +127,9 @@ console.log('\n② 배고픔 2단계 → 닿는 덤불');
 ok(has(N.b2, 'berry') && N.b2.thirst === 90, '② 배고픔 2단계 + 물가 덤불 → E = 베리(물은 안 마심)', `${N.b2.inv} · 목 ${N.b2.thirst}`);
 ok(!has(O.b2, 'berry') && O.b2.thirst > 90, '② [종전 재현] 옛 코드는 물가 갈래가 먼저 — 마시고 베리 0', `${O.b2.inv || '빈'} · 목 ${O.b2.thirst}`);
 ok(has(N.b4, 'berry'), '② 개울 칸 덤불 + 배고픔 2단계 → 베리', N.b4.inv);
+console.log('\n④ 칸 말 ⊂ 서버 손');
+ok(N.c.adj >= 50 && N.c.drank === N.c.adj, '④ 클라 칸이 "물가에서 [E]"라 하는 자리마다 목마른 몸의 E 가 정말 마신다(개울 칸 · 호숫가 둘레 8 px 걸음)', `칸 말 자리 ${N.c.adj} · 마심 ${N.c.drank}${N.c.miss.length ? ' · 못 마심 ' + N.c.miss.join(' ') : ''}`);
+ok(O.c.drank < O.c.adj, '④ [종전 재현] 옛 코드는 그 자리 가운데 일부에서 못 마셨다(개울 칸 위 · 대각)', `칸 말 자리 ${O.c.adj} · 마심 ${O.c.drank}`);
 console.log('\n미끼');
 ok(O.swapN === 1 && O.b1.thirst === 20, '★미끼 ① — 새 한 줄을 빼면 목마른 몸이 개울 칸에서 못 마신다(이 하네스가 문다)', `바꾼 자리 ${LB.count(SRC, NEW_CALL)} · 목 ${O.b1.thirst}`);
 ok(B2.swapN === 1 && B2.b1.thirst === 20 && B2.b3.thirst === 50, '★미끼 ② — 새 술어에서 개울을 빼면 대각 개울을 못 찾는다(호숫가는 그대로 마심 · 이 하네스가 문다)', `바꾼 자리 ${LB.count(SRC, STREAM_OR)} · 개울 칸 목 ${B2.b1.thirst} · 호숫가 ${B2.b3.thirst}`);
