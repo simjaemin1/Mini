@@ -89,6 +89,8 @@ function run(src) {
   const ax = Math.floor(armP.x / CELL), ay = Math.floor(armP.y / CELL);
   C.window._seenChunks.set((ax >> 4) + '_' + (ay >> 4), new Set([ax * 65536 + ay]));
   r.fogSeen = !!vm.runInContext('onbLandWarn(__c)', C);
+  C.window._seenChunks = new Map([[((ax + 1) >> 4) + '_' + (ay >> 4), new Set([(ax + 1) * 65536 + ay])]]);   // 덤불 제 칸은 안 보이고(덤불이 가림) 곁 칸만 봄
+  r.fogNext = !!vm.runInContext('onbLandWarn(__c)', C);
   delete C.window._seenChunks;
   return r;
 }
@@ -103,6 +105,7 @@ ok(R.warn, '★⑤ 줍기 앞 한 줄 — 남의 땅 덤불 곁', R.warnTxt);
 ok(R.mine, '★⑤ 내가 든 마을의 땅이면 한 줄 없음');
 ok(R.far, '⑤ [E] 가 안 닿는 자리(48px 밖)면 한 줄 없음');
 ok(R.fog && R.fogSeen, '⑤ 안 가 본 칸이면 땅을 말하지 않는다 · 가 본 칸이면 말한다(영토 띠 그림과 같은 문)');
+ok(R.fogNext, '★⑤ 덤불이 제 칸 시야를 가려도 곁 칸을 봤으면 말한다(T2158 판 어촌1)');
 {
   const a = '    const R = onbLandRows(v);\n', b = '    const R = null;\n';
   const n = LOB.split(a).length - 1, R1 = run(LOB.split(a).join(b));

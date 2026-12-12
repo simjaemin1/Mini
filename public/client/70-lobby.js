@@ -1038,7 +1038,14 @@ function onbLandAt(c, x, y, skipVid) {
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   const cx = Math.floor((x - ox) / cell), cy = Math.floor((y - oy) / cell);
   const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
-  if (sc) { const ax = Math.floor(x / cell), ay = Math.floor(y / cell), ch = sc.get((ax >> 4) + '_' + (ay >> 4)); if (!ch || !ch.has(ax * 65536 + ay)) return null; }
+  //   덤불 · 나무 · 바위는 제 칸의 시야를 가려(안개 부채꼴이 그 칸 앞에서 멈춘다) 제 칸이 '본 칸'이 안 될 때가 많다 — 그 칸과 둘레 여덟 칸 가운데 하나라도 봤으면 본 것으로 친다
+  //   (T2158 판 어촌1: 덤불 제 칸만 보면 땅을 못 읽어 칸이 땅 안 덤불을 가리켰다 · 구조물 안개 문 "발자국 둘레"와 같은 꼴).
+  if (sc) {
+    const ax = Math.floor(x / cell), ay = Math.floor(y / cell);
+    let seen = false;
+    for (let ddy = -1; ddy <= 1 && !seen; ddy++) for (let ddx = -1; ddx <= 1 && !seen; ddx++) { const qx = ax + ddx, qy = ay + ddy, ch = sc.get((qx >> 4) + '_' + (qy >> 4)); if (ch && ch.has(qx * 65536 + qy)) seen = true; }
+    if (!seen) return null;
+  }
   for (const v of c.simVillages) {
     if (!v || v.id === skipVid) continue;
     const R = onbLandRows(v);
