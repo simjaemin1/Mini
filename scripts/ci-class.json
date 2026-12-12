@@ -24241,6 +24241,51 @@
    "core": false,
    "why": "srv",
    "srv": true
+  },
+  "test-t2146-land-pick.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "다",
+   "maxSec": 1.4,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
   }
  },
  "at": "2026-12-11"

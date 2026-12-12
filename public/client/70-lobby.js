@@ -750,18 +750,23 @@ function onbFirePlan(I, K) {
     guide: [`모닥불에 들 ${costTxt}가 있습니다. 불을 놓을 자리에 서서 `, K('J'), ' 키를 누르면 모닥불을 놓습니다. 추운 밤에는 불 곁이 따뜻합니다.'] };
   const m = lack[0], w = (T.via || {})[m];
   const where = (items) => {   // 모자란 재료 가운데 보이는 출처가 가장 가까운 것 → { item, res, at } | 첫 재료(안 보임)
+    const worse = (a, b) => ((!!a.land - !!b.land) || (!!a.cut - !!b.cut) || (a.d - b.d)) > 0;   // ★[T2146] 땅 밖 · 곧게 닿음 → 땅 밖 · 물 건너 → 마을 땅 안(남의 마을 땅에서 거두면 원한 — 재민 판정 89 · 11-28) · 같으면 가까운 것
     let best = null, first = null;
     for (const it of items) {
       const src = (T.bare || {})[it] || [];
       if (!src.length) continue;
       if (!first) first = { item: it, res: src[0], at: null };
       const at = I.nearRes ? I.nearRes(src) : null;
-      if (at && (!best || (!!best.at.cut > !!at.cut) || (!!best.at.cut === !!at.cut && at.d < best.at.d))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저
+      if (at && (!best || worse(best.at, at))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저 · ★[T2146] 마을 땅 안 것은 맨 뒤
     }
-    if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
+    if (best && best.at.land) best = Object.assign({}, best, { land: best.at.land, at: null });
+    else if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
     return best || first;
   };
-  const lookTxt = (noun, cut) => cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
+  //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
+  const awayTxt = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+  const lookTxt = (noun, cut, land) => land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
+    : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
   if (w && V[w.verb]) {
     const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
@@ -774,21 +779,21 @@ function onbFirePlan(I, K) {
         const s = where(miss);
         if (s) {
           const noun = ko(s.res);
-          tp.guide = tp.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut)}`]);
+          tp.guide = tp.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}`]);
           if (s.at) { tp.target = { x: s.at.x, y: s.at.y }; tp.noun = noun; }
         }
       }
       return tp;
     }
-    const v = V[w.verb], noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut) ? at0 : null;
+    const v = V[w.verb], noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
     return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: at ? { x: at.x, y: at.y } : null,
-      guide: [pre, `${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!at0)}`] };
+      guide: [pre, `${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!(at0 && at0.cut), at0 && at0.land)}`] };
   }
   const s = where([m]);   // 도구 문이 없는 재료(문 끔 등) — 맨손 출처로
   if (!s) return null;
   const noun = ko(s.res);
   return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
-    guide: [`모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. ${ko(m)}${jo(ko(m), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut)}`] };
+    guide: [`모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. ${ko(m)}${jo(ko(m), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}`] };
 }
 // 단계 고르기 — **순수 함수**(입력 한 벌 → 계획 한 벌 · DOM 0). 하네스(`test-t1064-next-step`)가 제품 글자 그대로 부른다.
 //   I = { state, arrive, greet, nearVid, me:{x,y}, off:{x,y}, anchor(vid) → {x,y,name} 절대, itemKo(k) }
@@ -1010,16 +1015,28 @@ function onbNearRes(c, types) {
   }
   if (!cand.length) return null;
   cand.sort((a, b) => a.d - b.d);
-  const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null;
   const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0;   // 한 칸 = 걸음 예측 칸(셀 정본) · 없으면 곧게 닿는가를 안 본다
+  //   ★[T2146] 마을 땅 — 클라가 아는 것은 마을 가운데 칸(`cx` · `cy`)과 땅 반경(`tr` px · 서버 `terr` · 영토 링 그림과 같은 원)뿐이다.
+  //     내가 든 마을(가입 `onbJoin.member`)의 땅은 남의 땅이 아니다. 원 밖이어도 서버 땅 칸이 삐져나온 자리가 있다(보고 T2146 표).
+  const lands = [];
+  const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
+  if (cell > 0 && Array.isArray(c.simVillages)) for (const v of c.simVillages) {
+    if (!v || !(v.tr > 0) || v.id === myVid) continue;
+    lands.push({ x: ox + (v.cx + 1 / 2) * cell, y: oy + (v.cy + 1 / 2) * cell, r: v.tr, vid: v.id, name: v.name });
+  }
+  const landOf = (t) => { for (const L of lands) if (Math.hypot(t.x - L.x, t.y - L.y) <= L.r) return L; return null; };
+  for (const t of cand) { const L = landOf(t); if (L) t.land = L; }
+  const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null;
   const clear = (t) => {   // 선 자리에서 그 개체 둘레(제 반경 + 한 칸) 앞까지 한 칸씩
     if (!blocked || !(cell > 0)) return true;
     const L = t.d - t.rr - cell;
     for (let s = cell; s < L; s += cell) { const x = me.x + (t.x - me.x) * s / t.d, y = me.y + (t.y - me.y) * s / t.d; if (blocked(x, y)) return false; }
     return true;
   };
-  for (let i = 0; i < cand.length; i++) if (clear(cand[i])) { const t = cand[i]; delete t.rr; return t; }
-  const t = cand[0]; delete t.rr; t.cut = true; return t;
+  const out = cand.filter((t) => !t.land);
+  for (let i = 0; i < out.length; i++) if (clear(out[i])) { const t = out[i]; delete t.rr; return t; }
+  if (out.length) { const t = out[0]; delete t.rr; t.cut = true; return t; }   // 땅 밖 것이 있으나 곧게 안 닿음
+  const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
 }
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function onbEnsureNext() {
