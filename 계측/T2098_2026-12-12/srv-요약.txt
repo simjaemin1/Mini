@@ -1,4 +1,0 @@
-=== 러너 요약 ===
-  통과 65: test-guest-rejoin.js test-bridge-act.js test-emptystart.js test-claim-v2.js test-guest-identity.js test-donate.js test-doors.js test-drop-kg.js test-t1125-welcome.js test-t1163-welcome-si
-  실패 1: test-route-persist(rc=1)
-  걸린 시간 상위(초): test-t1308-resume 1236 · test-route-persist 1027 · test-t1382-resume-body 974 · test-t1372-resume 495 · test-shelter.js 52 · test-guest-rejoin.js 51 · test-fishing.j
