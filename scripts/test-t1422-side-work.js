@@ -28,10 +28,11 @@ const BAIT = (file, needle, rep) => `const __M=require('module'),__c=__M.prototy
 __M.prototype._compile=function(c,f){if(f===__F){globalThis.__baitN=c.split(${JSON.stringify(needle)}).length-1;if(globalThis.__baitN===1)c=c.replace(${JSON.stringify(needle)},${JSON.stringify(rep)});}return __c.call(this,c,f);};`;
 // ── ① 손잡이 ──
 const KC = `const V=require('./server/villages'),E=require('./sim/economy-sim');console.log(JSON.stringify({v:V.T1422_SIDE_WORK,k:V._t1422Probe.kinds(),e:E.T1422_SIDE_WORK}));`;
-let K0 = {}, K1 = {}, K2 = {}, K3 = {};
-try { K0 = kid({}, KC); K1 = kid({ T1422_SIDE_WORK: '1' }, KC); K2 = kid({ T1422_SIDE_WORK: 'build,wood' }, KC); K3 = kid({ T1422_SIDE_WORK: 'yes' }, KC); } catch (e) { K0 = { err: String(e).slice(0, 200) }; }
-ok(K0.v === false && K0.e === false && K0.k.length === 0 && K1.v === true && K1.k.join() === 'build,terr,food,wood' && K1.e === true && K2.k.join() === 'build,wood' && K3.v === false,
-  '① 손잡이 — 끔 기본 · `1` = 넷 · 쉼표 목록 · 엉뚱한 값 = 끔 · econ 같은 env', JSON.stringify({ K0, K1, K2, K3 }));
+let K0 = {}, K1 = {}, K2 = {}, K3 = {}, KU = {};
+try { KU = kid({}, KC); K0 = kid({ T1422_SIDE_WORK: '0' }, KC);   // ★[T2119] 켬 기본 — 끔 팔은 `0` · 미설정 팔(KU) = 켬
+  K1 = kid({ T1422_SIDE_WORK: '1' }, KC); K2 = kid({ T1422_SIDE_WORK: 'build,wood' }, KC); K3 = kid({ T1422_SIDE_WORK: 'yes' }, KC); } catch (e) { K0 = { err: String(e).slice(0, 200) }; }
+ok(K0.v === false && K0.e === false && K0.k.length === 0 && KU.v === true && KU.e === true && KU.k.join() === 'build,terr,food,wood' && K1.v === true && K1.k.join() === 'build,terr,food,wood' && K1.e === true && K2.k.join() === 'build,wood' && K3.v === false,
+  '① 손잡이 — 켬 기본(T2119 · 미설정 = 넷) · `0` = 끔 · `1` = 넷 · 쉼표 목록 · 엉뚱한 값 = 끔 · econ 같은 env', JSON.stringify({ KU, K0, K1, K2, K3 }));
 // ── ② ③ 문 ──
 //   마을 = econ 정본 마을(`createVillage`) + 생활층 칸 최소(집터 · 개간 크루 · 밭 셋) · 몸 = 집 앞 좌표 · 오늘 생활 날 `_hd`
 const SIDE = (pre, setup) => `${pre || ''}const V=require('./server/villages'),E=require('./sim/economy-sim');const FK=require('./server/chunk').forageKinds();const RES=process.env.NORES?[]:[{type:'tree',x:120,y:120,id:'r1'}].concat(FK.map((t,i)=>({type:t,x:130+i,y:130,id:'f'+i})));
@@ -46,7 +47,7 @@ try {
   S0 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: '1' }, SIDE('', PLENTY));
   S1 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: '1' }, SIDE('', PLENTY + 'vil._site={cx:5,cy:5};'));
   S2 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: 'wood' }, SIDE('', PLENTY + 'vil._site={cx:5,cy:5};'));
-  S3 = kid({ T400_BUILD_ACT: '0',}, SIDE('', HUNGRY + 'vil._site={cx:5,cy:5};'));
+  S3 = kid({ T400_BUILD_ACT: '0', T1422_SIDE_WORK: '0' }, SIDE('', HUNGRY + 'vil._site={cx:5,cy:5};'));
   F1 = kid({ T1422_SIDE_WORK: 'food' }, SIDE('', PLENTY));
   F2 = kid({ T1422_SIDE_WORK: 'food' }, SIDE('', HUNGRY));
   F3 = kid({ T1422_SIDE_WORK: 'food', NORES: '1' }, SIDE('', HUNGRY));
