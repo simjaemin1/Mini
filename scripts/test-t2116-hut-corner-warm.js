@@ -17,7 +17,7 @@ const { spawnSync } = require('child_process');
 const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..');
 const ZFILE = path.join(ROOT, 'server', 'zone' + '.js');
-const BAITS = { b1: [["  if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0 && _hutHearthOf(p)) return true;", "  if (false) return true;"]] };
+const BAITS = { b1: [['{ const _hb = _hutHearthOf(p); if (_hb && _t2117Warm(_hb)) return true; }', '{ }']] };
 function child(dbFile, arm) {
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39995)), DB_PATH: dbFile, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
   const pairs = BAITS[arm];

@@ -2435,6 +2435,20 @@ function t1518HearthF(p) {
   if (!vil || !vil.econ) return null;
   return _lifeEcon().t1518HearthF(vil.econ);
 }
+// ★[T2117] 움집 화덕(T1066 캐리어 바닥 행)의 마을 땔감 세기 — 존 손잡이 `T2117_VILLAGE_HEARTH_FUEL`(끔 기본 · 끔 = 존이 안 부른다).
+//   어느 마을인가 = 캐리어 `villageId` → 주인 `npc_simvil_<dbId>` → 그 자리를 품은 마을(반경 `_maxRPx` 안 가장 가까운 — `shelterAt` 과 같은 둘레) · 없으면 null(= 종전 공짜 불).
+//   f 는 마을 몸과 같은 econ 정본 `t1518HearthF`(사본 0 · 새 수 0).
+function t2117HearthFAt(carrier) {
+  if (!carrier || !state.ready || !state.villages || !state.byDbId) return null;
+  let vil = carrier.villageId != null ? state.byDbId.get(carrier.villageId) : null;
+  if (!vil) { const o = carrier.ownerId != null ? carrier.ownerId : carrier.owner_id; const m = typeof o === 'string' ? /^npc_simvil_(\d+)$/.exec(o) : null; if (m) vil = state.byDbId.get(+m[1]) || state.byDbId.get(m[1]); }
+  if (!vil && Number.isFinite(carrier.x) && Number.isFinite(carrier.y)) {
+    let bd = Infinity;
+    for (const v of state.villages) { const R = Math.max(200, v._maxRPx || 800), dx = (v.ccx * SZ + SZ / 2) - carrier.x, dy = (v.ccy * SZ + SZ / 2) - carrier.y, d2 = dx * dx + dy * dy; if (d2 < R * R && d2 < bd) { bd = d2; vil = v; } }
+  }
+  if (!vil || !vil.econ) return null;
+  return t1518HearthF({ simVillageId: vil.dbId });   // 마을 몸과 같은 문 하나(사본 0)
+}
 // 셈(계측 전용 · 행동 무관 · 저장 0) — 존이 집 안 몸 한 걸음마다 적는다. 관찰기가 읽는다.
 //   n 걸음 · cold 합 · coldMax · win* 겨울 석 달(12 · 1 · 2월) 걸음 · 추위 합 · 최대 · f 합 · hpLost 추위로 깎인 HP · hpBodyDays 깎인 몸-날 · froze HP 0 에 닿은 번
 const t1518Stat = { calls: 0, outdoor: 0, n: 0, cold: 0, coldMax: 0, f: 0, winN: 0, winCold: 0, winColdMax: 0, winF: 0, hpLost: 0, hpBodyDays: 0, froze: 0 };
@@ -27420,7 +27434,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1315Stat, _warCorpsePid, _warFallPid, T1315_WAR_CORPSE,   // ★[T1315] 전장 몸 누운 몸 — 판 자(`t577-server-hook` 켬 칸) · 하네스가 같은 문을 부른다
   bodyExitStats, noteBodyExit, tickBodyExits,   // ★[T590] 줄어드는 몸 — 판 자(`t577-server-hook`)가 까닭별 수를 읽는다 · 하네스가 같은 문을 부른다
   T2078_NPC_CLOTH_WARM, t2078Warmth, t2078Stat,   // ★[T2078] 마을 몸 옷 방한(끔 기본)
-  t1518HearthF, t1518Stat, t1518NpcColdStep,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기)
+  t1518HearthF, t1518Stat, t1518NpcColdStep, t2117HearthFAt,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기) · ★[T2117] 움집 화덕의 마을 땔감 세기
   t1197BodyStep, __t1197: { person: _t1197Person, meal: _t1197BodyMeal, dieBody: _t1197DieBody, stat: _t1197Stat, on: _t1197On },
   __t1198: { sync: _t1198Sync, jobs: _t1198Jobs, stat: _t1198Stat, on: _t1198On },   // ★[T1198] 명부 ↔ 몸 1:1 — 판 자가 셈을 읽는다   // ★[T1197] 몸 게이지 — 존 `_gaugeStep` 이 흘림을 부른다 · 하네스가 같은 문을 부른다
   t1039Stat: () => JSON.parse(JSON.stringify(_t1039Stat)),   // ★[T1039] 도적 전환 몸 증인(관찰기 `t1039-observe` · 하네스)
