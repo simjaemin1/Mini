@@ -20958,7 +20958,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 300,
+     "secs": 300.0,
      "green": true,
      "fails": []
     }
@@ -20968,7 +20968,7 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 300,
+   "maxSec": 300.0,
    "same5": null,
    "core": false,
    "why": "서버 300.0초 > 60초 — CI 밖(야간 · 전수)",
@@ -21220,7 +21220,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 181,
+     "secs": 181.0,
      "green": true,
      "fails": []
     }
@@ -21230,7 +21230,7 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 181,
+   "maxSec": 181.0,
    "same5": null,
    "core": false,
    "why": "서버 181.0초 > 60초 — CI 밖(야간 · 전수)",
@@ -21363,7 +21363,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 900,
+     "secs": 900.0,
      "green": true,
      "fails": []
     }
@@ -21373,7 +21373,7 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 900,
+   "maxSec": 900.0,
    "same5": null,
    "core": false,
    "why": "서버 900.0초 > 60초 — CI 밖(야간 · 전수)",
@@ -21836,7 +21836,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 277,
+     "secs": 277.0,
      "green": true,
      "fails": []
     }
@@ -21846,7 +21846,7 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 277,
+   "maxSec": 277.0,
    "same5": null,
    "core": false,
    "why": "서버 277.0초 > 60초 — CI 밖(야간 · 전수)",
@@ -24465,7 +24465,116 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2138-fire-steps.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 2.9,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
+  },
+  "test-t2132-road-day-resume.js": {
+   "cls0": "다",
+   "why0": "존 · t1308 판 다섯(가상 시계)",
+   "cls": "나",
+   "maxSec": 81,
+   "same5": null,
+   "core": false,
+   "why": "81초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 81,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
+  },
+  "test-t2133-one-calendar.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
   }
  },
- "at": "2026-12-12"
+ "at": "2026-12-11"
 }

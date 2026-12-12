@@ -9777,12 +9777,16 @@ function dayExposure(day, elevKm, damp) {
 // ── 누적 노출표 (lazy · 틱 0) ───────────────────────────────────────────────
 //   key = `고도|완충`. 각 표는 `{ a: 시작일, c: [누적…] }` (c[0] = 0, c[i] = a..a+i-1 합).
 const _cum = new Map();
-function _tbl(elevKm, damp) {
-  const k = `${+(+(elevKm || 0)).toFixed(3)}|${+(+(damp || 0)).toFixed(3)}`;
+function _tbl(elevKm, damp, sh) {
+  const k = `${+(+(elevKm || 0)).toFixed(3)}|${+(+(damp || 0)).toFixed(3)}` + (sh ? `|${sh}` : '');   // ★[T2133] 켬 · off ≠ 0 이면 표를 따로(끔 = 종전 열쇠)
   let t = _cum.get(k);
-  if (!t) { t = { a: null, c: [0], e: +(elevKm || 0), w: +(damp || 0), mean: null }; _cum.set(k, t); }
+  if (!t) { t = { a: null, c: [0], e: +(elevKm || 0), w: +(damp || 0), mean: null, sh: sh | 0 }; _cum.set(k, t); }
   return t;
 }
+// ★★[T2133] 로트 누적 노출을 화면 달력 날의 기온으로 — 존이 `setSeasonShift(off 를 주는 함수)` 를 꽂을 때만(끔 = 안 꽂음 = sh 0 = 종전 바이트).
+//   로트 도장 · 지금은 존 날 자 그대로 · 그날 기온만 `dayExposure(날 − off)`. econ 짐(economy-sim `dayExposure` 를 econ 날로 직접 부름)은 안 탄다.
+let _t2133Sh = null;
+function setSeasonShift(fn) { _t2133Sh = (typeof fn === 'function') ? fn : null; }
 // 그 자리의 **연평균 하루 노출** — 표 밖을 물었을 때 O(1) 로 답하는 데 쓴다(한 번만 계산).
 function _meanDay(t) {
   if (t.mean !== null) return t.mean;
@@ -9800,7 +9804,8 @@ function cumExposure(day, elevKm, damp) {
   const x = Number(day);
   if (!Number.isFinite(x)) return 0;
   const d = Math.floor(x), frac = x - d;
-  const t = _tbl(elevKm, damp);
+  const sh = _t2133Sh ? (Math.round(+_t2133Sh()) || 0) : 0;
+  const t = _tbl(elevKm, damp, sh);
   const SPAN = EXP.BACK;
   if (t.a === null) { t.a = d - SPAN; t.c = [0]; }        // 처음 물은 날에서 뒤로 창 하나
   // ★너무 멀리 뛰었다 — 열거하지 않고 **창을 옮긴다**. 옮기면서 원점의 뜻(절대 누적)은 유지한다.
@@ -9812,11 +9817,11 @@ function cumExposure(day, elevKm, damp) {
   const need = frac > 0 ? d + 1 : d;                       // ★[T732] 소수 날이면 그 다음 날 칸까지(그날 하루치 = 이웃 두 칸의 차 — 날마다 한 번만 센다)
   while (t.a + t.c.length - 1 < need) {                    // 앞으로만 늘린다
     const last = t.a + t.c.length - 1;
-    t.c.push(t.c[t.c.length - 1] + dayExposure(last, t.e, t.w));
+    t.c.push(t.c[t.c.length - 1] + dayExposure(last - t.sh, t.e, t.w));
   }
   const base = (d < t.a) ? (t.c[0] - (t.a - d) * _meanDay(t)) : t.c[d - t.a];
   //   ★[T732] 소수 날 몫 — 그날 하루치(표의 이웃 두 칸 차 = 쌓을 때 더한 그 `dayExposure(d)`) × 지난 몫. 창 밖이면 종전대로 바로 센다.
-  const dayX = !(frac > 0) ? 0 : ((d >= t.a && d + 1 - t.a < t.c.length) ? t.c[d + 1 - t.a] - t.c[d - t.a] : dayExposure(d, t.e, t.w));
+  const dayX = !(frac > 0) ? 0 : ((d >= t.a && d + 1 - t.a < t.c.length) ? t.c[d + 1 - t.a] - t.c[d - t.a] : dayExposure(d - t.sh, t.e, t.w));
   // 창이 길어지면 왼쪽을 자른다 — `c` 는 **절대 누적**이라 잘라도 값의 뜻이 안 바뀐다.
   const MAXLEN = 2 * SPAN + 2;
   if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; }
@@ -9878,7 +9883,7 @@ module.exports = {
   _day, shelfOf, isPreserved, freshnessOf, stageOf, stageOfAge, isSpoiled,
   // ★[부패 2차 2026-09-01] 온도 결합 + 저장 감속
   EXP, PLACES, placeOf, placeKeys, placeFields, rateAtC, refC, meanC,
-  dayExposure, cumExposure, exposureOf, _cumStats, _cumReset,
+  dayExposure, cumExposure, exposureOf, _cumStats, _cumReset, setSeasonShift,   // ★[T2133] 존 자 → 화면 달력 기온
   setMomentClock, momentNow, exposureAt,   // ★[T732] 순간 로트(소수 날 노출)
   nutritionMult, illnessFor, ofAges, bestOf, peekAges, peekOffer,
   yieldMult, canPreserve, outputQty, preserveMs,
@@ -15703,7 +15708,7 @@ const T1297_FAMINE_DAYS = 30;   // 피커 기근 블록 `foodEquiv < N * 30` 의
 //   econ 은 하루 산출 고리에서 그 몫을 **숙련 0 사람**(새 수 0 — 본업 아닌 일의 솜씨는 숙련 정본대로 낮다)으로 그 직업 식에 태워 곳간에 넣는다 —
 //   직업 수(`counts`) · 잠재(`dailyProductionPotential` → prodK) · 여유노동(`_idleFrac` → 행복 · 교역)엔 안 든다 · 실현 배분 접기(`allocRealCandidates`)는 그 몫을 빼고 접는다
 //   (남는 시간 산출을 본업 1인 산출로 잘못 읽지 않게 · `v._t1422SP` = 그날 남는 시간 산출 품목별). 몸 행위 층이 켜진 직업(`productionFormulaOff`)은 식이 닫혀 있어 몸 손이 곳간에 든다(같은 문).
-const T1422_SIDE_WORK = (typeof process !== 'undefined' && process.env) ? !!(process.env.T1422_SIDE_WORK && process.env.T1422_SIDE_WORK !== '0') : false;
+const T1422_SIDE_WORK = (typeof process !== 'undefined' && process.env) ? process.env.T1422_SIDE_WORK !== '0' : true;   // ★[T2119] 켬 기본(판정 30) — `0` 만 끔
 //   ⑤ 쉼의 값(재민 판정 앞 후보 — 새 수 0): ㉠ 끔 = 종전 여가 식(포만 여유노동 `_idleFrac` — 남는 시간 일은 여유노동에 안 들어 행복이 그대로) ·
 //     ㉡ `T1422_LEISURE=side` = 그날 남는 시간 일한 사람-날 ÷ 사람만큼 여가를 뺀다(쉬는 대신 일한 몫이 행복에서 빠진다 — 교역 원정 `_tradingN` 과 같은 꼴).
 //     ㉢ [T1444 · 판정 44] `T1422_LEISURE=all` = 남는 시간 문이 일을 준 몸이 그 일에 쓴 낮 전부(집 · 개간 · 식량 · 땔감 · 현장 + 가는 걸음 — 생활층 `_t1444Rest`) ÷ 사람만큼 여가를 뺀다 ·
