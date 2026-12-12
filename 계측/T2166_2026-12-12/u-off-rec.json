@@ -1,0 +1,2258 @@
+{
+ "items": [
+  [
+   "meat_game",
+   6,
+   "meat_game"
+  ],
+  [
+   "smoked_meat",
+   6,
+   "smoked_meat_game"
+  ],
+  [
+   "cooked_food",
+   6,
+   "meat_game_cooked"
+  ],
+  [
+   "wood",
+   540,
+   "wood"
+  ],
+  [
+   "stone",
+   300,
+   "stone"
+  ]
+ ],
+ "per": [
+  {
+   "vil": "농촌1",
+   "vid": 13,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 사슴·들짐승고기 4을(를) 내고 곡식 420을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 4개만 받았습니다. 쌓인 수수료 0.2 — 1이 되면 받습니다. · 곡식 420 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 420,
+     "gave": -22,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 0,
+      "num": 401.7
+     },
+     "st1": {
+      "stock": 1.91,
+      "num": 118.7
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 328.623842,
+       "spread": 0.1,
+       "avgRatio": 249.841096,
+       "priceGive": 633.957277,
+       "priceTake": 1.578377,
+       "stock": 1681.74,
+       "cap": 420,
+       "maxGive": 1,
+       "give": 2.862341,
+       "take": 420,
+       "capped": true,
+       "numGive": 401.7,
+       "numTake": 1,
+       "capU": 420,
+       "giveUnitsPicked": 2.862,
+       "giveUsed": 4,
+       "giveUsedUnits": 1.908,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 4,
+       "feeOweBefore": 0,
+       "feeOwe": 0.2,
+       "giveItems": 6,
+       "giveUnits": 2.862
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 157을(를) 받았습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 157 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 157,
+     "gave": 6,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 1.91,
+      "num": 118.7
+     },
+     "st1": {
+      "stock": 4.75,
+      "num": 37.03
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 97.138597,
+       "spread": 0.1,
+       "avgRatio": 55.263133,
+       "priceGive": 264.54494,
+       "priceTake": 2.228217,
+       "stock": 1261.74,
+       "cap": 315,
+       "maxGive": 10,
+       "give": 2.852658,
+       "take": 157,
+       "capped": false,
+       "numGive": 118.7,
+       "numTake": 1,
+       "capU": 315,
+       "giveUnitsPicked": 2.853,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.2,
+       "feeOwe": 0.5,
+       "giveItems": 6,
+       "giveUnits": 2.853
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 65을(를) 받았습니다. 쌓인 수수료 0.8 — 1이 되면 받습니다. · 곡식 65 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 65,
+     "gave": 6,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 4.75,
+      "num": 37.03
+     },
+     "st1": {
+      "stock": 7.59,
+      "num": 20.57
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 30.295169,
+       "spread": 0.1,
+       "avgRatio": 22.940127,
+       "priceGive": 96.768197,
+       "priceTake": 2.613419,
+       "stock": 1104.74,
+       "cap": 276,
+       "maxGive": 34,
+       "give": 2.842998,
+       "take": 65,
+       "capped": false,
+       "numGive": 37.03,
+       "numTake": 1,
+       "capU": 276,
+       "giveUnitsPicked": 2.843,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.5,
+       "feeOwe": 0.8,
+       "giveItems": 6,
+       "giveUnits": 2.843
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 훈제 사슴·들짐승고기 2을(를) 내고 곡식 259을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 2개만 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습니다. · 곡식 259 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 259,
+     "gave": 2,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 0,
+      "num": 482.6
+     },
+     "st1": {
+      "stock": 0.98,
+      "num": 137.2
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 394.850017,
+       "spread": 0.1,
+       "avgRatio": 310.909477,
+       "priceGive": 1356.418673,
+       "priceTake": 2.81068,
+       "stock": 1039.74,
+       "cap": 259,
+       "maxGive": 0,
+       "give": 2.932187,
+       "take": 259,
+       "capped": true,
+       "numGive": 482.6,
+       "numTake": 1,
+       "capU": 259,
+       "giveUnitsPicked": 2.932,
+       "giveUsed": 2,
+       "giveUsedUnits": 0.977,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 2,
+       "feeOweBefore": 0.8,
+       "feeOwe": 0.9,
+       "giveItems": 6,
+       "giveUnits": 2.932
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 훈제 사슴·들짐승고기 7을(를) 내고 곡식 145을(를) 받았습니다. 그 가운데 1개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.2 — 1이 되면 받습니다. · 곡식 145 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 145,
+     "gave": 7,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 0.98,
+      "num": 137.2
+     },
+     "st1": {
+      "stock": 4.4,
+      "num": 23.82
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 112.225139,
+       "spread": 0.1,
+       "avgRatio": 49.76519,
+       "priceGive": 543.692579,
+       "priceTake": 3.963812,
+       "stock": 780.74,
+       "cap": 195,
+       "maxGive": 5,
+       "give": 2.931582,
+       "take": 145,
+       "capped": false,
+       "numGive": 137.2,
+       "numTake": 1,
+       "capU": 195,
+       "giveUnitsPicked": 2.932,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 7,
+       "feeOweBefore": 0.9,
+       "feeOwe": 0.2,
+       "giveItems": 6,
+       "giveUnits": 2.932
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 훈제 사슴·들짐승고기 6을(를) 내고 곡식 43을(를) 받았습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 43 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 43,
+     "gave": 6,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 4.4,
+      "num": 23.82
+     },
+     "st1": {
+      "stock": 7.33,
+      "num": 13.14
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 19.493019,
+       "spread": 0.1,
+       "avgRatio": 14.692833,
+       "priceGive": 120.841002,
+       "priceTake": 5.072068,
+       "stock": 635.74,
+       "cap": 158,
+       "maxGive": 25,
+       "give": 2.930976,
+       "take": 43,
+       "capped": false,
+       "numGive": 23.82,
+       "numTake": 1,
+       "capU": 158,
+       "giveUnitsPicked": 2.931,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.2,
+       "feeOwe": 0.5,
+       "giveItems": 6,
+       "giveUnits": 2.931
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.8 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 40.79,
+      "num": 1.363
+     },
+     "st1": {
+      "stock": 43.97,
+      "num": 1.238
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1.115524,
+       "spread": 0.1,
+       "avgRatio": 1.066741,
+       "priceGive": 7.521637,
+       "priceTake": 5.51675,
+       "stock": 592.74,
+       "cap": 148,
+       "maxGive": 961,
+       "give": 3.183363,
+       "take": 3,
+       "capped": false,
+       "numGive": 1.363,
+       "numTake": 1,
+       "capU": 148,
+       "giveUnitsPicked": 3.183,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.5,
+       "feeOwe": 0.8,
+       "giveItems": 6,
+       "giveUnits": 3.183
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 구운 사슴·들짐승고기 7을(를) 내고 곡식 3을(를) 받았습니다. 그 가운데 1개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.1 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 3,
+     "gave": 7,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 43.97,
+      "num": 1.238
+     },
+     "st1": {
+      "stock": 47.67,
+      "num": 1.117
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1.013211,
+       "spread": 0.1,
+       "avgRatio": 0.972085,
+       "priceGive": 6.873498,
+       "priceTake": 5.550443,
+       "stock": 589.74,
+       "cap": 147,
+       "maxGive": 1061,
+       "give": 3.175843,
+       "take": 3,
+       "capped": false,
+       "numGive": 1.238,
+       "numTake": 1,
+       "capU": 147,
+       "giveUnitsPicked": 3.176,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 7,
+       "feeOweBefore": 0.8,
+       "feeOwe": 0.1,
+       "giveItems": 6,
+       "giveUnits": 3.176
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 2을(를) 받았습니다. 쌓인 수수료 0.4 — 1이 되면 받습니다. · 곡식 2 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 2,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 47.67,
+      "num": 1.117
+     },
+     "st1": {
+      "stock": 50.83,
+      "num": 1.03
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 0.913924,
+       "spread": 0.1,
+       "avgRatio": 0.879695,
+       "priceGive": 6.238003,
+       "priceTake": 5.584516,
+       "stock": 586.74,
+       "cap": 146,
+       "maxGive": 1179,
+       "give": 3.168105,
+       "take": 2,
+       "capped": false,
+       "numGive": 1.117,
+       "numTake": 1,
+       "capU": 146,
+       "giveUnitsPicked": 3.168,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.1,
+       "feeOwe": 0.4,
+       "giveItems": 6,
+       "giveUnits": 3.168
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "wood",
+     "st0": null,
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.343792,
+       "spread": 0.1,
+       "avgRatio": 0.123616,
+       "priceGive": 2.356191,
+       "priceTake": 5.607444,
+       "stock": 584.74,
+       "cap": 146,
+       "maxGive": 2585,
+       "give": 540,
+       "take": 66,
+       "capped": false,
+       "numGive": 0.4202,
+       "numTake": 1,
+       "capU": 146,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.4,
+       "feeOwe": 0.4,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "농촌1 거래소에서 나무 567을(를) 내고 곡식 66을(를) 받았습니다. 그 가운데 27개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.4 — 1이 되면 받습니다. · 곡식 66 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "exec": "농촌1 거래소에서 나무 567을(를) 내고 곡식 19을(를) 받았습니다. 그 가운데 27개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.4 — 1이 되면 받습니다. · 곡식 19 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 19,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 650.91,
+      "num": 0.05758
+     },
+     "st1": {
+      "stock": 1217.91,
+      "num": 0.03133
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.047112,
+       "spread": 0.1,
+       "avgRatio": 0.035463,
+       "priceGive": 0.37279,
+       "priceTake": 6.474115,
+       "stock": 518.74,
+       "cap": 129,
+       "maxGive": 14583,
+       "give": 540,
+       "take": 19,
+       "capped": false,
+       "numGive": 0.05758,
+       "numTake": 1,
+       "capU": 129,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.4,
+       "feeOwe": 0.4,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": null,
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 나무 567을(를) 내고 곡식 11을(를) 받았습니다. 그 가운데 27개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.4 — 1이 되면 받습니다. · 곡식 11 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 11,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 1217.91,
+      "num": 0.03133
+     },
+     "st1": {
+      "stock": 1784.91,
+      "num": 0.02162
+     },
+     "round": 3
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 돌 23을(를) 내고 곡식 122을(를) 받았습니다. 마을 재고가 모자라 300개 가운데 22개만 받았습니다. 그 가운데 1개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 122 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 122,
+     "gave": 23,
+     "invKey": "stone",
+     "st0": {
+      "stock": 0,
+      "num": 60.32
+     },
+     "st1": {
+      "stock": 23,
+      "num": 0.6295
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 49.355978,
+       "spread": 0.1,
+       "avgRatio": 49.355978,
+       "priceGive": 419.485034,
+       "priceTake": 6.953869,
+       "stock": 488.74,
+       "cap": 122,
+       "maxGive": 21,
+       "give": 300,
+       "take": 122,
+       "capped": true,
+       "numGive": 60.32,
+       "numTake": 1,
+       "capU": 122,
+       "giveUnitsPicked": 300,
+       "giveUsed": 22,
+       "giveUsedUnits": 22,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 23,
+       "feeOweBefore": 0.4,
+       "feeOwe": 0.5,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 돌 315을(를) 내고 곡식 40을(를) 받았습니다. 그 가운데 15개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 40 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 40,
+     "gave": 315,
+     "invKey": "stone",
+     "st0": {
+      "stock": 23,
+      "num": 0.6295
+     },
+     "st1": {
+      "stock": 338,
+      "num": 0.04879
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 0.515012,
+       "spread": 0.1,
+       "avgRatio": 0.134,
+       "priceGive": 6.178129,
+       "priceTake": 9.814978,
+       "stock": 366.74,
+       "cap": 91,
+       "maxGive": 1356,
+       "give": 300,
+       "take": 40,
+       "capped": false,
+       "numGive": 0.6295,
+       "numTake": 1,
+       "capU": 91,
+       "giveUnitsPicked": 300,
+       "feeRate": 0.05,
+       "fee": 15,
+       "giveTotal": 315,
+       "feeOweBefore": 0.5,
+       "feeOwe": 0.5,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 돌 315을(를) 내고 곡식 8을(를) 받았습니다. 그 가운데 15개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 8 · 곳간 나이째(가장 늙은 몫 신선도 0.81)",
+     "gotFood": 8,
+     "gave": 315,
+     "invKey": "stone",
+     "st0": {
+      "stock": 338,
+      "num": 0.04879
+     },
+     "st1": {
+      "stock": 653,
+      "num": 0.02618
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 0.039917,
+       "spread": 0.1,
+       "avgRatio": 0.02978,
+       "priceGive": 0.550031,
+       "priceTake": 11.273952,
+       "stock": 326.74,
+       "cap": 81,
+       "maxGive": 13720,
+       "give": 300,
+       "take": 8,
+       "capped": false,
+       "numGive": 0.04879,
+       "numTake": 1,
+       "capU": 81,
+       "giveUnitsPicked": 300,
+       "feeRate": 0.05,
+       "fee": 15,
+       "giveTotal": 315,
+       "feeOweBefore": 0.5,
+       "feeOwe": 0.5,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 13
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":13,\"name\":\"농촌1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":1591,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":859.4,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":795.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":647.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":604.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":604.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":477.4,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":401.7,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":380.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":265.8,\"stock\":0,\"sell\":0,\"mine\":1202,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":190.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":159.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":126.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":126.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":126.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":4.765,\"stock\":40.79,\"sell\":49,\"mine\":26,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":4.162,\"stock\":8.43,\"sell\":2,\"mine\":0,\"glut\":false},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":2.806,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":1.747,\"stock\":61.5,\"sell\":14,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":1.493,\"stock\":83.91,\"sell\":20,\"mine\":2162,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":1.426,\"stock\":62.55,\"sell\":15,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":1681.74,\"sell\":420,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":0.9152,\"stock\":67.65,\"sell\":17,\"mine\":0,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":0.6516,\"stock\":69.43,\"sell\":1735,\"mine\":0,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.09789,\"stock\":343.62,\"sell\":138,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":0.06373,\"stock\":818.19,\"sell\":204,\"mine\":0,\"glut\":false},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.06319,\"stock\":0.16,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_crab\",\"ko\":\"건 게\",\"item\":\"dried_crab\",\"give\":[\"dried_crab\"],\"canGive\":true,\"canTake\":true,\"num\":0.0372,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.02534,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.01964,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.0172,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.01267,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":0.009503,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.00792,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_shrimp\",\"ko\":\"건 새우\",\"item\":\"dried_shrimp\",\"give\":[\"dried_shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":0.006926,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.006336,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.006336,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\""
+   ]
+  },
+  {
+   "vil": "어촌2",
+   "vid": 9,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 949을(를) 받았습니다. 쌓인 수수료 0.3 — 1이 되면 받습니다. · 곡식 949 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 949,
+     "gave": -20,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 0,
+      "num": 532.7
+     },
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 435.809714,
+       "spread": 0.1,
+       "avgRatio": 330.185635,
+       "priceGive": 633.957277,
+       "priceTake": 1.190181,
+       "stock": 3840.36,
+       "cap": 960,
+       "maxGive": 2,
+       "give": 2.876265,
+       "take": 949,
+       "capped": false,
+       "numGive": 532.7,
+       "numTake": 1,
+       "capU": 960,
+       "giveUnitsPicked": 2.876,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0,
+       "feeOwe": 0.3,
+       "giveItems": 6,
+       "giveUnits": 2.876
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": null,
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 295을(를) 받았습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 295 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 295,
+     "gave": 6,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 2.87,
+      "num": 192.8
+     },
+     "st1": {
+      "stock": 5.74,
+      "num": 79.18
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 145을(를) 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습니다. · 곡식 145 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 145,
+     "gave": 6,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 5.74,
+      "num": 79.18
+     },
+     "st1": {
+      "stock": 8.59,
+      "num": 47.4
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 64.783848,
+       "spread": 0.1,
+       "avgRatio": 50.87442,
+       "priceGive": 150.743359,
+       "priceTake": 1.9038,
+       "stock": 2596.36,
+       "cap": 649,
+       "maxGive": 34,
+       "give": 2.856937,
+       "take": 145,
+       "capped": false,
+       "numGive": 79.18,
+       "numTake": 1,
+       "capU": 649,
+       "giveUnitsPicked": 2.857,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.9,
+       "giveItems": 6,
+       "giveUnits": 2.857
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 훈제 사슴·들짐승고기 5을(를) 내고 곡식 612을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 4개만 받았습니다. 그 가운데 1개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.1 — 1이 되면 받습니다. · 곡식 612 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 612,
+     "gave": 5,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 0,
+      "num": 665
+     },
+     "st1": {
+      "stock": 2.44,
+      "num": 136.3
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 544.092776,
+       "spread": 0.1,
+       "avgRatio": 413.71381,
+       "priceGive": 1356.418673,
+       "priceTake": 2.03972,
+       "stock": 2451.36,
+       "cap": 612,
+       "maxGive": 1,
+       "give": 2.933054,
+       "take": 612,
+       "capped": true,
+       "numGive": 665,
+       "numTake": 1,
+       "capU": 612,
+       "giveUnitsPicked": 2.933,
+       "giveUsed": 4,
+       "giveUsedUnits": 1.955,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 5,
+       "feeOweBefore": 0.9,
+       "feeOwe": 0.1,
+       "giveItems": 6,
+       "giveUnits": 2.933
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 훈제 사슴·들짐승고기 6을(를) 내고 곡식 208을(를) 받았습니다. 쌓인 수수료 0.4 — 1이 되면 받습니다. · 곡식 208 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 208,
+     "gave": 6,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 2.44,
+      "num": 136.3
+     },
+     "st1": {
+      "stock": 5.38,
+      "num": 53.65
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 111.512418,
+       "spread": 0.1,
+       "avgRatio": 71.077129,
+       "priceGive": 392.403002,
+       "priceTake": 2.879114,
+       "stock": 1839.36,
+       "cap": 459,
+       "maxGive": 11,
+       "give": 2.932452,
+       "take": 208,
+       "capped": false,
+       "numGive": 136.3,
+       "numTake": 1,
+       "capU": 459,
+       "giveUnitsPicked": 2.932,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.1,
+       "feeOwe": 0.4,
+       "giveItems": 6,
+       "giveUnits": 2.932
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 훈제 사슴·들짐승고기 6을(를) 내고 곡식 101을(를) 받았습니다. 쌓인 수수료 0.7 — 1이 되면 받습니다. · 곡식 101 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 101,
+     "gave": 6,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 5.38,
+      "num": 53.65
+     },
+     "st1": {
+      "stock": 8.31,
+      "num": 32.15
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 43.894379,
+       "spread": 0.1,
+       "avgRatio": 34.460712,
+       "priceGive": 178.38496,
+       "priceTake": 3.325057,
+       "stock": 1631.36,
+       "cap": 407,
+       "maxGive": 27,
+       "give": 2.931846,
+       "take": 101,
+       "capped": false,
+       "numGive": 53.65,
+       "numTake": 1,
+       "capU": 407,
+       "giveUnitsPicked": 2.932,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.4,
+       "feeOwe": 0.7,
+       "giveItems": 6,
+       "giveUnits": 2.932
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 구운 사슴·들짐승고기 7을(를) 내고 곡식 88을(를) 받았습니다. 그 가운데 1개는 수수료로 어촌2 곳간에 들어갔습니다. · 곡식 88 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 88,
+     "gave": 7,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 0,
+      "num": 35.15
+     },
+     "st1": {
+      "stock": 3.72,
+      "num": 32.74
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 28.758966,
+       "spread": 0.1,
+       "avgRatio": 27.83157,
+       "priceGive": 126.191469,
+       "priceTake": 3.5901,
+       "stock": 1530.36,
+       "cap": 382,
+       "maxGive": 24,
+       "give": 3.194717,
+       "take": 88,
+       "capped": false,
+       "numGive": 35.15,
+       "numTake": 1,
+       "capU": 382,
+       "giveUnitsPicked": 3.195,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 7,
+       "feeOweBefore": 0.7,
+       "feeOwe": 0,
+       "giveItems": 6,
+       "giveUnits": 3.195
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 82을(를) 받았습니다. 쌓인 수수료 0.3 — 1이 되면 받습니다. · 곡식 82 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 82,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 3.72,
+      "num": 32.74
+     },
+     "st1": {
+      "stock": 6.91,
+      "num": 30.52
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 26.786094,
+       "spread": 0.1,
+       "avgRatio": 25.934271,
+       "priceGive": 126.191469,
+       "priceTake": 3.854521,
+       "stock": 1442.36,
+       "cap": 360,
+       "maxGive": 39,
+       "give": 3.186983,
+       "take": 82,
+       "capped": false,
+       "numGive": 32.74,
+       "numTake": 1,
+       "capU": 360,
+       "giveUnitsPicked": 3.187,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0,
+       "feeOwe": 0.3,
+       "giveItems": 6,
+       "giveUnits": 3.187
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 63을(를) 받았습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 63 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 63,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 6.91,
+      "num": 30.52
+     },
+     "st1": {
+      "stock": 10.08,
+      "num": 18.67
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 24.969259,
+       "spread": 0.1,
+       "avgRatio": 19.989097,
+       "priceGive": 126.191469,
+       "priceTake": 4.134987,
+       "stock": 1360.36,
+       "cap": 340,
+       "maxGive": 61,
+       "give": 3.179246,
+       "take": 63,
+       "capped": false,
+       "numGive": 30.52,
+       "numTake": 1,
+       "capU": 340,
+       "giveUnitsPicked": 3.179,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.3,
+       "feeOwe": 0.6,
+       "giveItems": 6,
+       "giveUnits": 3.179
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 나무 567을(를) 내고 곡식 85을(를) 받았습니다. 그 가운데 27개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 85 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 85,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 257.43,
+      "num": 0.3339
+     },
+     "st1": {
+      "stock": 824.43,
+      "num": 0.108
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.273213,
+       "spread": 0.1,
+       "avgRatio": 0.157541,
+       "priceGive": 1.461629,
+       "priceTake": 4.377097,
+       "stock": 1297.36,
+       "cap": 324,
+       "maxGive": 6763,
+       "give": 540,
+       "take": 85,
+       "capped": false,
+       "numGive": 0.3339,
+       "numTake": 1,
+       "capU": 324,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.6,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 나무 567을(를) 내고 곡식 37을(를) 받았습니다. 그 가운데 27개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 37 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 37,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 824.43,
+      "num": 0.108
+     },
+     "st1": {
+      "stock": 1391.43,
+      "num": 0.06496
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.088358,
+       "spread": 0.1,
+       "avgRatio": 0.069843,
+       "priceGive": 0.512737,
+       "priceTake": 4.747891,
+       "stock": 1212.36,
+       "cap": 303,
+       "maxGive": 18131,
+       "give": 540,
+       "take": 37,
+       "capped": false,
+       "numGive": 0.108,
+       "numTake": 1,
+       "capU": 303,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.6,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 나무 567을(를) 내고 곡식 24을(를) 받았습니다. 그 가운데 27개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 24 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 24,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 1391.43,
+      "num": 0.06496
+     },
+     "st1": {
+      "stock": 1958.43,
+      "num": 0.04659
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.053151,
+       "spread": 0.1,
+       "avgRatio": 0.045692,
+       "priceGive": 0.320124,
+       "priceTake": 4.927806,
+       "stock": 1175.36,
+       "cap": 293,
+       "maxGive": 28044,
+       "give": 540,
+       "take": 24,
+       "capped": false,
+       "numGive": 0.06496,
+       "numTake": 1,
+       "capU": 293,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.6,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 돌 39을(를) 내고 곡식 287을(를) 받았습니다. 마을 재고가 모자라 300개 가운데 37개만 받았습니다. 그 가운데 2개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.45 — 1이 되면 받습니다. · 곡식 287 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 287,
+     "gave": 39,
+     "invKey": "stone",
+     "st0": {
+      "stock": 0,
+      "num": 83.04
+     },
+     "st1": {
+      "stock": 39,
+      "num": 0.9171
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 67.945547,
+       "spread": 0.1,
+       "avgRatio": 67.945547,
+       "priceGive": 419.485034,
+       "priceTake": 5.051325,
+       "stock": 1151.36,
+       "cap": 287,
+       "maxGive": 36,
+       "give": 300,
+       "take": 287,
+       "capped": true,
+       "numGive": 83.04,
+       "numTake": 1,
+       "capU": 287,
+       "giveUnitsPicked": 300,
+       "giveUsed": 37,
+       "giveUsedUnits": 37,
+       "feeRate": 0.05,
+       "fee": 2,
+       "giveTotal": 39,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.45,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 돌 315을(를) 내고 곡식 75을(를) 받았습니다. 그 가운데 15개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.45 — 1이 되면 받습니다. · 곡식 75 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 75,
+     "gave": 315,
+     "invKey": "stone",
+     "st0": {
+      "stock": 39,
+      "num": 0.9171
+     },
+     "st1": {
+      "stock": 354,
+      "num": 0.113
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 0.750381,
+       "spread": 0.1,
+       "avgRatio": 0.252719,
+       "priceGive": 6.535172,
+       "priceTake": 7.125655,
+       "stock": 864.36,
+       "cap": 216,
+       "maxGive": 2171,
+       "give": 300,
+       "take": 75,
+       "capped": false,
+       "numGive": 0.9171,
+       "numTake": 1,
+       "capU": 216,
+       "giveUnitsPicked": 300,
+       "feeRate": 0.05,
+       "fee": 15,
+       "giveTotal": 315,
+       "feeOweBefore": 0.45,
+       "feeOwe": 0.45,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 돌 315을(를) 내고 곡식 20을(를) 받았습니다. 그 가운데 15개는 수수료로 어촌2 곳간에 들어갔습니다. 쌓인 수수료 0.45 — 1이 되면 받습니다. · 곡식 20 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 20,
+     "gave": 315,
+     "invKey": "stone",
+     "st0": {
+      "stock": 354,
+      "num": 0.113
+     },
+     "st1": {
+      "stock": 669,
+      "num": 0.06178
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 0.092434,
+       "spread": 0.1,
+       "avgRatio": 0.069679,
+       "priceGive": 0.897661,
+       "priceTake": 7.945626,
+       "stock": 789.36,
+       "cap": 197,
+       "maxGive": 14453,
+       "give": 300,
+       "take": 20,
+       "capped": false,
+       "numGive": 0.113,
+       "numTake": 1,
+       "capU": 197,
+       "giveUnitsPicked": 300,
+       "feeRate": 0.05,
+       "fee": 15,
+       "giveTotal": 315,
+       "feeOweBefore": 0.45,
+       "feeOwe": 0.45,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 9
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":9,\"name\":\"어촌2\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":2111,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":1460,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":1140,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":1055,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":802,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":802,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":633.2,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":532.7,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":504.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":352.5,\"stock\":0,\"sell\":0,\"mine\":1202,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":252.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":212.1,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":168,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":168,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":168,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":106,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":13.18,\"stock\":8.49,\"sell\":19,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":12.86,\"stock\":6.53,\"sell\":1,\"mine\":0,\"glut\":false},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":3.721,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":1.45,\"stock\":140.85,\"sell\":37,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":1.228,\"stock\":257.43,\"sell\":64,\"mine\":2162,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":1.056,\"stock\":95.09,\"sell\":2347,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":3840.36,\"sell\":960,\"mine\":0,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":0.8045,\"stock\":172.01,\"sell\":47,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":0.7734,\"stock\":126.19,\"sell\":31,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":0.7624,\"stock\":280.23,\"sell\":65,\"mine\":0,\"glut\":false},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.0831,\"stock\":0.23,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_crab\",\"ko\":\"건 게\",\"item\":\"dried_crab\",\"give\":[\"dried_crab\"],\"canGive\":true,\"canTake\":true,\"num\":0.04933,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.03361,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.02605,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.02281,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.01798,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.0168,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.0105,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_shrimp\",\"ko\":\"건 새우\",\"item\":\"dried_shrimp\",\"give\":[\"dried_shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":0.009185,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.008402,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.008402,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.008402,\"stock\":0,\"sell\":"
+   ]
+  },
+  {
+   "vil": "임업1",
+   "vid": 10,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 사슴·들짐승고기 3을(를) 내고 곡식 163을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 3개만 받았습니다. 쌓인 수수료 0.15 — 1이 되면 받습니다. · 곡식 163 · 곳간 나이째(가장 늙은 몫 신선도 0.91)",
+     "gotFood": 163,
+     "gave": -23,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 0,
+      "num": 273.3
+     },
+     "st1": {
+      "stock": 1.43,
+      "num": 56.08
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 223.610882,
+       "spread": 0.1,
+       "avgRatio": 180.199884,
+       "priceGive": 633.957277,
+       "priceTake": 2.31962,
+       "stock": 654.73,
+       "cap": 163,
+       "maxGive": 1,
+       "give": 2.857028,
+       "take": 163,
+       "capped": true,
+       "numGive": 273.3,
+       "numTake": 1,
+       "capU": 163,
+       "giveUnitsPicked": 2.857,
+       "giveUsed": 3,
+       "giveUsedUnits": 1.429,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 3,
+       "feeOweBefore": 0,
+       "feeOwe": 0.15,
+       "giveItems": 6,
+       "giveUnits": 2.857
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 66을(를) 받았습니다. 쌓인 수수료 0.45 — 1이 되면 받습니다. · 곡식 66 · 곳간 나이째(가장 늙은 몫 신선도 0.91)",
+     "gotFood": 66,
+     "gave": 6,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 1.43,
+      "num": 56.08
+     },
+     "st1": {
+      "stock": 4.27,
+      "num": 14.12
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 45.882446,
+       "spread": 0.1,
+       "avgRatio": 23.381903,
+       "priceGive": 183.407736,
+       "priceTake": 3.270551,
+       "stock": 491.73,
+       "cap": 122,
+       "maxGive": 9,
+       "give": 2.847359,
+       "take": 66,
+       "capped": false,
+       "numGive": 56.08,
+       "numTake": 1,
+       "capU": 122,
+       "giveUnitsPicked": 2.847,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.15,
+       "feeOwe": 0.45,
+       "giveItems": 6,
+       "giveUnits": 2.847
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "meat_game",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 사슴·들짐승고기 6을(를) 내고 곡식 24을(를) 받았습니다. 쌓인 수수료 0.75 — 1이 되면 받습니다. · 곡식 24 · 곳간 나이째(가장 늙은 몫 신선도 0.91)",
+     "gotFood": 24,
+     "gave": 6,
+     "invKey": "meat_game",
+     "st0": {
+      "stock": 4.27,
+      "num": 14.12
+     },
+     "st1": {
+      "stock": 7.1,
+      "num": 7.525
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "meat_game",
+       "takeRes": "food",
+       "ratio": 11.555313,
+       "spread": 0.1,
+       "avgRatio": 8.568441,
+       "priceGive": 54.911638,
+       "priceTake": 3.888056,
+       "stock": 425.73,
+       "cap": 106,
+       "maxGive": 39,
+       "give": 2.837676,
+       "take": 24,
+       "capped": false,
+       "numGive": 14.12,
+       "numTake": 1,
+       "capU": 106,
+       "giveUnitsPicked": 2.838,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.45,
+       "feeOwe": 0.75,
+       "giveItems": 6,
+       "giveUnits": 2.838
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 훈제 사슴·들짐승고기 2을(를) 내고 곡식 100을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 2개만 받았습니다. 쌓인 수수료 0.85 — 1이 되면 받습니다. · 곡식 100 · 곳간 나이째(가장 늙은 몫 신선도 0.82)",
+     "gotFood": 100,
+     "gave": 2,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 0,
+      "num": 325.4
+     },
+     "st1": {
+      "stock": 0.98,
+      "num": 49.65
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 266.238462,
+       "spread": 0.1,
+       "avgRatio": 230.977719,
+       "priceGive": 1356.418673,
+       "priceTake": 4.168433,
+       "stock": 401.73,
+       "cap": 100,
+       "maxGive": 0,
+       "give": 2.931855,
+       "take": 100,
+       "capped": true,
+       "numGive": 325.4,
+       "numTake": 1,
+       "capU": 100,
+       "giveUnitsPicked": 2.932,
+       "giveUsed": 2,
+       "giveUsedUnits": 0.977,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 2,
+       "feeOweBefore": 0.75,
+       "feeOwe": 0.85,
+       "giveItems": 6,
+       "giveUnits": 2.932
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 훈제 사슴·들짐승고기 7을(를) 내고 곡식 53을(를) 받았습니다. 그 가운데 1개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.15 — 1이 되면 받습니다. · 곡식 53 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 53,
+     "gave": 7,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 0.98,
+      "num": 49.65
+     },
+     "st1": {
+      "stock": 4.4,
+      "num": 8.751
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 40.619774,
+       "spread": 0.1,
+       "avgRatio": 18.135856,
+       "priceGive": 291.770321,
+       "priceTake": 5.876969,
+       "stock": 301.73,
+       "cap": 75,
+       "maxGive": 5,
+       "give": 2.93125,
+       "take": 53,
+       "capped": false,
+       "numGive": 49.65,
+       "numTake": 1,
+       "capU": 75,
+       "giveUnitsPicked": 2.931,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 7,
+       "feeOweBefore": 0.85,
+       "feeOwe": 0.15,
+       "giveItems": 6,
+       "giveUnits": 2.931
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "smoked_meat",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 훈제 사슴·들짐승고기 6을(를) 내고 곡식 15을(를) 받았습니다. 쌓인 수수료 0.45 — 1이 되면 받습니다. · 곡식 15 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 15,
+     "gave": 6,
+     "invKey": "smoked_meat_game",
+     "st0": {
+      "stock": 4.4,
+      "num": 8.751
+     },
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "smoked_meat",
+       "takeRes": "food",
+       "ratio": 7.160193,
+       "spread": 0.1,
+       "avgRatio": 5.409565,
+       "priceGive": 64.848238,
+       "priceTake": 7.410087,
+       "stock": 248.73,
+       "cap": 62,
+       "maxGive": 28,
+       "give": 2.930644,
+       "take": 15,
+       "capped": false,
+       "numGive": 8.751,
+       "numTake": 1,
+       "capU": 62,
+       "giveUnitsPicked": 2.931,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.15,
+       "feeOwe": 0.45,
+       "giveItems": 6,
+       "giveUnits": 2.931
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 35을(를) 받았습니다. 쌓인 수수료 0.75 — 1이 되면 받습니다. · 곡식 35 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 35,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 0,
+      "num": 15.8
+     },
+     "st1": {
+      "stock": 3.18,
+      "num": 7.859
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 12.931221,
+       "spread": 0.1,
+       "avgRatio": 11.098484,
+       "priceGive": 126.191469,
+       "priceTake": 7.984363,
+       "stock": 233.73,
+       "cap": 58,
+       "maxGive": 9,
+       "give": 3.178604,
+       "take": 35,
+       "capped": false,
+       "numGive": 15.8,
+       "numTake": 1,
+       "capU": 58,
+       "giveUnitsPicked": 3.179,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.45,
+       "feeOwe": 0.75,
+       "giveItems": 6,
+       "giveUnits": 3.179
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 구운 사슴·들짐승고기 7을(를) 내고 곡식 13을(를) 받았습니다. 그 가운데 1개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.05 — 1이 되면 받습니다. · 곡식 13 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 13,
+     "gave": 7,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 3.18,
+      "num": 7.859
+     },
+     "st1": {
+      "stock": 6.87,
+      "num": 2.87
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 6.430411,
+       "spread": 0.1,
+       "avgRatio": 4.160324,
+       "priceGive": 76.238085,
+       "priceTake": 9.700254,
+       "stock": 198.73,
+       "cap": 49,
+       "maxGive": 42,
+       "give": 3.171584,
+       "take": 13,
+       "capped": false,
+       "numGive": 7.859,
+       "numTake": 1,
+       "capU": 49,
+       "giveUnitsPicked": 3.172,
+       "feeRate": 0.05,
+       "fee": 1,
+       "giveTotal": 7,
+       "feeOweBefore": 0.75,
+       "feeOwe": 0.05,
+       "giveItems": 6,
+       "giveUnits": 3.172
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 5을(를) 받았습니다. 쌓인 수수료 0.35 — 1이 되면 받습니다. · 곡식 5 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 5,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 6.87,
+      "num": 2.87
+     },
+     "st1": {
+      "stock": 10.03,
+      "num": 1.764
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 2.347939,
+       "spread": 0.1,
+       "avgRatio": 1.863027,
+       "priceGive": 30.191071,
+       "priceTake": 10.520623,
+       "stock": 185.73,
+       "cap": 46,
+       "maxGive": 128,
+       "give": 3.163847,
+       "take": 5,
+       "capped": false,
+       "numGive": 2.87,
+       "numTake": 1,
+       "capU": 46,
+       "giveUnitsPicked": 3.164,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.05,
+       "feeOwe": 0.35,
+       "giveItems": 6,
+       "giveUnits": 3.164
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 나무 567을(를) 내고 곡식 18을(를) 받았습니다. 그 가운데 27개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.35 — 1이 되면 받습니다. · 곡식 18 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 18,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 96.94,
+      "num": 0.1087
+     },
+     "st1": {
+      "stock": 663.94,
+      "num": 0.01696
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.088932,
+       "spread": 0.1,
+       "avgRatio": 0.034318,
+       "priceGive": 1.181607,
+       "priceTake": 10.870861,
+       "stock": 180.73,
+       "cap": 45,
+       "maxGive": 3142,
+       "give": 540,
+       "take": 18,
+       "capped": false,
+       "numGive": 0.1087,
+       "numTake": 1,
+       "capU": 45,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.35,
+       "feeOwe": 0.35,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 나무 567을(를) 내고 곡식 5을(를) 받았습니다. 그 가운데 27개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.35 — 1이 되면 받습니다. · 곡식 5 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 5,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 663.94,
+      "num": 0.01696
+     },
+     "st1": {
+      "stock": 1230.94,
+      "num": 0.009373
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.013877,
+       "spread": 0.1,
+       "avgRatio": 0.010501,
+       "priceGive": 0.209119,
+       "priceTake": 12.329356,
+       "stock": 162.73,
+       "cap": 40,
+       "maxGive": 15297,
+       "give": 540,
+       "take": 5,
+       "capped": false,
+       "numGive": 0.01696,
+       "numTake": 1,
+       "capU": 40,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.35,
+       "feeOwe": 0.35,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "wood",
+     "qty": 540,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 나무 567을(를) 내고 곡식 3을(를) 받았습니다. 그 가운데 27개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.35 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 3,
+     "gave": 567,
+     "invKey": "wood",
+     "st0": {
+      "stock": 1230.94,
+      "num": 0.009373
+     },
+     "st1": {
+      "stock": 1797.94,
+      "num": 0.006513
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "wood",
+       "takeRes": "food",
+       "ratio": 0.007669,
+       "spread": 0.1,
+       "avgRatio": 0.006485,
+       "priceGive": 0.119976,
+       "priceTake": 12.799847,
+       "stock": 157.73,
+       "cap": 39,
+       "maxGive": 22860,
+       "give": 540,
+       "take": 3,
+       "capped": false,
+       "numGive": 0.009373,
+       "numTake": 1,
+       "capU": 39,
+       "giveUnitsPicked": 540,
+       "feeRate": 0.05,
+       "fee": 27,
+       "giveTotal": 567,
+       "feeOweBefore": 0.35,
+       "feeOwe": 0.35,
+       "giveItems": 540,
+       "giveUnits": 540
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 돌 281을(를) 내고 곡식 38을(를) 받았습니다. 마을 재고가 모자라 300개 가운데 268개만 받았습니다. 그 가운데 13개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.75 — 1이 되면 받습니다. · 곡식 38 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 38,
+     "gave": 281,
+     "invKey": "stone",
+     "st0": {
+      "stock": 3.62,
+      "num": 1.422
+     },
+     "st1": {
+      "stock": 284.62,
+      "num": 0.01996
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 1.163669,
+       "spread": 0.1,
+       "avgRatio": 0.240793,
+       "priceGive": 18.629126,
+       "priceTake": 13.098234,
+       "stock": 154.73,
+       "cap": 38,
+       "maxGive": 267,
+       "give": 300,
+       "take": 38,
+       "capped": true,
+       "numGive": 1.422,
+       "numTake": 1,
+       "capU": 38,
+       "giveUnitsPicked": 300,
+       "giveUsed": 268,
+       "giveUsedUnits": 268,
+       "feeRate": 0.05,
+       "fee": 13,
+       "giveTotal": 281,
+       "feeOweBefore": 0.35,
+       "feeOwe": 0.75,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 돌 315을(를) 내고 곡식 3을(를) 받았습니다. 그 가운데 15개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.75 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 3,
+     "gave": 315,
+     "invKey": "stone",
+     "st0": {
+      "stock": 284.62,
+      "num": 0.01996
+     },
+     "st1": {
+      "stock": 599.62,
+      "num": 0.009893
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 0.016331,
+       "spread": 0.1,
+       "avgRatio": 0.011698,
+       "priceGive": 0.366646,
+       "priceTake": 18.369088,
+       "stock": 116.73,
+       "cap": 29,
+       "maxGive": 12118,
+       "give": 300,
+       "take": 3,
+       "capped": false,
+       "numGive": 0.01996,
+       "numTake": 1,
+       "capU": 29,
+       "giveUnitsPicked": 300,
+       "feeRate": 0.05,
+       "fee": 15,
+       "giveTotal": 315,
+       "feeOweBefore": 0.75,
+       "feeOwe": 0.75,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "stone",
+     "qty": 300,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 돌 315을(를) 내고 곡식 2을(를) 받았습니다. 그 가운데 15개는 수수료로 임업1 곳간에 들어갔습니다. 쌓인 수수료 0.75 — 1이 되면 받습니다. · 곡식 2 · 곳간 나이째(가장 늙은 몫 신선도 0.73)",
+     "gotFood": 2,
+     "gave": 315,
+     "invKey": "stone",
+     "st0": {
+      "stock": 599.62,
+      "num": 0.009893
+     },
+     "st1": {
+      "stock": 914.62,
+      "num": 0.006623
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "stone",
+       "takeRes": "food",
+       "ratio": 0.008095,
+       "spread": 0.1,
+       "avgRatio": 0.006736,
+       "priceGive": 0.187499,
+       "priceTake": 18.952085,
+       "stock": 113.73,
+       "cap": 28,
+       "maxGive": 20090,
+       "give": 300,
+       "take": 2,
+       "capped": false,
+       "numGive": 0.009893,
+       "numTake": 1,
+       "capU": 28,
+       "giveUnitsPicked": 300,
+       "feeRate": 0.05,
+       "fee": 15,
+       "giveTotal": 315,
+       "feeOweBefore": 0.75,
+       "feeOwe": 0.75,
+       "giveItems": 300,
+       "giveUnits": 300
+      },
+      "vid": 10
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "board": [
+    "{\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"],\"canGive\":true,\"canTake\":true,\"num\":853.6,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"smoked_meat\",\"ko\":\"훈제육\",\"item\":\"smoked_meat\",\"give\":[\"smoked_meat\",\"smoked_meat_game\",\"smoked_meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":584.8,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"dried_seaweed\",\"ko\":\"마른 미역\",\"item\":\"dried_seaweed\",\"give\":[\"dried_seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":541.4,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fruit\",\"ko\":\"말린 과실\",\"item\":\"dried_fruit\",\"give\":[\"dried_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":411.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"pickled_veg\",\"ko\":\"절임\",\"item\":\"pickled_veg\",\"give\":[\"pickled_veg\"],\"canGive\":true,\"canTake\":true,\"num\":411.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"dried_fish\",\"ko\":\"건어물\",\"item\":\"dried_fish\",\"give\":[\"dried_fish\"],\"canGive\":true,\"canTake\":true,\"num\":335.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salmon\",\"ko\":\"연어\",\"item\":\"salmon\",\"give\":[\"salmon\"],\"canGive\":true,\"canTake\":true,\"num\":324.9,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"meat_game\",\"ko\":\"사슴·들짐승고기\",\"item\":\"meat_game\",\"give\":[\"meat_game\",\"meat_bear\"],\"canGive\":true,\"canTake\":true,\"num\":273.3,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"crab\",\"ko\":\"게\",\"item\":\"crab\",\"give\":[\"crab\"],\"canGive\":true,\"canTake\":true,\"num\":258.7,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"salt\",\"ko\":\"소금\",\"item\":\"salt\",\"give\":[\"salt\"],\"canGive\":true,\"canTake\":true,\"num\":251.5,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"shrimp\",\"ko\":\"새우\",\"item\":\"shrimp\",\"give\":[\"shrimp\"],\"canGive\":true,\"canTake\":true,\"num\":129.3,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"oyster\",\"ko\":\"굴\",\"item\":\"oyster\",\"give\":[\"oyster\"],\"canGive\":true,\"canTake\":true,\"num\":108.8,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"seaweed\",\"ko\":\"미역·다시마\",\"item\":\"seaweed\",\"give\":[\"seaweed\"],\"canGive\":true,\"canTake\":true,\"num\":86.22,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"chestnut\",\"ko\":\"밤\",\"item\":\"chestnut\",\"give\":[\"chestnut\"],\"canGive\":true,\"canTake\":true,\"num\":86.22,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"acorn\",\"ko\":\"도토리\",\"item\":\"acorn\",\"give\":[\"acorn\"],\"canGive\":true,\"canTake\":true,\"num\":86.22,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"mulberry_fruit\",\"ko\":\"오디\",\"item\":\"mulberry_fruit\",\"give\":[\"mulberry_fruit\"],\"canGive\":true,\"canTake\":true,\"num\":64.67,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"cooked_food\",\"ko\":\"익힌 음식\",\"item\":\"fish_cooked\",\"give\":[\"fish_cooked\",\"meat_cooked\",\"berry_jam\",\"food_cooked\",\"meat_game_cooked\",\"meat_bear_cooked\"],\"canGive\":true,\"canTake\":true,\"num\":54.4,\"stock\":0,\"sell\":0,\"mine\":26,\"glut\":false},{\"res\":\"stone\",\"ko\":\"돌\",\"item\":\"stone\",\"give\":[\"stone\"],\"canGive\":true,\"canTake\":true,\"num\":8.031,\"stock\":3.62,\"sell\":0,\"mine\":1202,\"glut\":false},{\"res\":\"herb\",\"ko\":\"약초\",\"item\":\"herb\",\"give\":[\"herb\"],\"canGive\":true,\"canTake\":true,\"num\":2.026,\"stock\":5.95,\"sell\":102,\"mine\":0,\"glut\":false},{\"res\":\"rice\",\"ko\":\"쌀\",\"item\":\"rice\",\"give\":[\"rice\"],\"canGive\":true,\"canTake\":true,\"num\":1.189,\"stock\":33,\"sell\":7,\"mine\":0,\"glut\":false},{\"res\":\"food\",\"ko\":\"곡식\",\"item\":\"food\",\"give\":[\"food\"],\"canGive\":true,\"canTake\":true,\"num\":1,\"stock\":654.73,\"sell\":163,\"mine\":0,\"glut\":false},{\"res\":\"ore_silver\",\"ko\":\"은 광석\",\"item\":\"ore_silver\",\"give\":[\"ore_silver\"],\"canGive\":true,\"canTake\":true,\"num\":0.6625,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":false},{\"res\":\"wood\",\"ko\":\"나무\",\"item\":\"wood\",\"give\":[\"wood\"],\"canGive\":true,\"canTake\":true,\"num\":0.5094,\"stock\":96.94,\"sell\":24,\"mine\":2162,\"glut\":false},{\"res\":\"barley\",\"ko\":\"보리\",\"item\":\"barley\",\"give\":[\"barley\"],\"canGive\":true,\"canTake\":true,\"num\":0.1534,\"stock\":116.68,\"sell\":32,\"mine\":0,\"glut\":false},{\"res\":\"wheat\",\"ko\":\"밀\",\"item\":\"wheat\",\"give\":[\"wheat\"],\"canGive\":true,\"canTake\":true,\"num\":0.1487,\"stock\":160.23,\"sell\":42,\"mine\":0,\"glut\":false},{\"res\":\"meat\",\"ko\":\"고기\",\"item\":\"meat_raw\",\"give\":[\"meat_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.1065,\"stock\":119.11,\"sell\":47,\"mine\":0,\"glut\":false},{\"res\":\"hide\",\"ko\":\"가죽\",\"item\":\"hide\",\"give\":[\"hide\"],\"canGive\":true,\"canTake\":true,\"num\":0.05138,\"stock\":363.61,\"sell\":90,\"mine\":0,\"glut\":false},{\"res\":\"iron\",\"ko\":\"철\",\"item\":\"iron_ore\",\"give\":[\"iron_ore\"],\"canGive\":true,\"canTake\":true,\"num\":0.01724,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"pickled_salmon\",\"ko\":\"연어 절임\",\"item\":\"pickled_salmon\",\"give\":[\"pickled_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.0117,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"dried_salmon\",\"ko\":\"건 연어\",\"item\":\"dried_salmon\",\"give\":[\"dried_salmon\"],\"canGive\":true,\"canTake\":true,\"num\":0.009546,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"grape\",\"ko\":\"머루\",\"item\":\"grape\",\"give\":[\"grape\"],\"canGive\":true,\"canTake\":true,\"num\":0.008622,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fruit\",\"ko\":\"열매\",\"item\":\"berry\",\"give\":[\"berry\"],\"canGive\":true,\"canTake\":true,\"num\":0.006467,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_lead\",\"ko\":\"납 광석\",\"item\":\"ore_lead\",\"give\":[\"ore_lead\"],\"canGive\":true,\"canTake\":true,\"num\":0.005691,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"fish\",\"ko\":\"생선\",\"item\":\"fish\",\"give\":[\"fish\"],\"canGive\":true,\"canTake\":true,\"num\":0.005389,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_copper\",\"ko\":\"구리 광석\",\"item\":\"ore_copper\",\"give\":[\"ore_copper\"],\"canGive\":true,\"canTake\":true,\"num\":0.004311,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_gold\",\"ko\":\"금 광석\",\"item\":\"ore_gold\",\"give\":[\"ore_gold\"],\"canGive\":true,\"canTake\":true,\"num\":0.004311,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_jade_raw\",\"ko\":\"옥 원석\",\"item\":\"ore_jade_raw\",\"give\":[\"ore_jade_raw\"],\"canGive\":true,\"canTake\":true,\"num\":0.004311,\"stock\":0,\"sell\":0,\"mine\":0,\"glut\":true},{\"res\":\"ore_obsidian\",\"ko\":\"흑요석 원석\",\"item\":\"ore_obsidian\",\"give\":[\"ore_obsidian\"],\"canGive\":true,\"canTake\":true,\"num\":0.004311"
+   ]
+  }
+ ],
+ "next": null,
+ "err": null
+}
