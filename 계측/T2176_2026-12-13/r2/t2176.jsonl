@@ -1,0 +1,80 @@
+{"hooked":"/home/user/dist/server/zone-local-db.js","hit":[1,1,1,1],"pid":1138}
+{"ckReq":1,"at":1797113439778,"pend":10611,"walB":43717352}
+{"ck":1,"at":1797113439822,"ms":10.7,"r":{"busy":0,"log":10611,"checkpointed":10611},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113440254,"pend":1010,"walB":43717352}
+{"ck":1,"at":1797113440265,"ms":0.6,"r":{"busy":0,"log":1010,"checkpointed":1010},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113440696,"pend":1279,"walB":43717352}
+{"ck":1,"at":1797113440707,"ms":0.8,"r":{"busy":0,"log":1279,"checkpointed":1279},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113441114,"pend":1006,"walB":43717352}
+{"ck":1,"at":1797113441135,"ms":0.9,"r":{"busy":0,"log":1006,"checkpointed":1006},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113441432,"pend":1258,"walB":43717352}
+{"ck":1,"at":1797113441456,"ms":2.1,"r":{"busy":0,"log":1258,"checkpointed":1258},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113441733,"pend":1128,"walB":43717352}
+{"ck":1,"at":1797113441748,"ms":0.5,"r":{"busy":0,"log":1128,"checkpointed":1128},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113483544,"pend":1001,"walB":43717352}
+{"ck":1,"at":1797113483550,"ms":0.6,"r":{"busy":0,"log":1001,"checkpointed":1001},"err":null,"walB":43717352,"mem":[0,0]}
+{"pragma":1,"journal_mode":"wal","synchronous_newconn":2,"page_size":4096,"cache_size":-2000,"page_count":52192,"freelist":12244,"wal_autockpt_newconn":1000,"real":"/dev/shm/t2176/world-hanbando.db","fsType":"tmpfs"}
+{"ckReq":1,"at":1797113547694,"pend":1003,"walB":43717352}
+{"ck":1,"at":1797113547703,"ms":1.4,"r":{"busy":0,"log":1003,"checkpointed":1003},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113600935,"pend":1001,"walB":43717352}
+{"ck":1,"at":1797113600948,"ms":1.4,"r":{"busy":0,"log":1001,"checkpointed":1001},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113654486,"pend":1003,"walB":43717352}
+{"ck":1,"at":1797113654497,"ms":1,"r":{"busy":0,"log":1003,"checkpointed":1003},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113833773,"pend":1000,"walB":43717352}
+{"ck":1,"at":1797113833791,"ms":1.6,"r":{"busy":0,"log":1000,"checkpointed":1000},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113836715,"pend":1009,"walB":43717352}
+{"ck":1,"at":1797113836735,"ms":2.3,"r":{"busy":0,"log":1009,"checkpointed":1009},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113839400,"pend":1004,"walB":43717352}
+{"ck":1,"at":1797113839420,"ms":2,"r":{"busy":0,"log":1004,"checkpointed":1004},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113867154,"pend":1089,"walB":43717352}
+{"ck":1,"at":1797113867164,"ms":0.7,"r":{"busy":0,"log":1089,"checkpointed":1089},"err":null,"walB":43717352,"mem":[0,0]}
+{"ckReq":1,"at":1797113902471,"pend":1493,"walB":43717352}
+{"ck":1,"at":1797113902479,"ms":0.3,"r":{"busy":0,"log":1493,"checkpointed":1493},"err":null,"walB":43717352,"mem":[0,0]}
+{"save":1,"at":1797113992235,"n":51,"bytes":43067481,"metaB":21029011,"walB":43717352,"memB":[0,0],"io0":[13004800,1130496],"ckBusy":false,"pend":{"mxFrame":849,"nBackfill":0},"rowMs":116.40389900002629,"rowMax":4.447924999520183,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.21203200053423643,"metaMs":73.669280000031,"commitMs":1.2564290007576346,"totMs":192.83493600040674,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":16577,"nBackfill":0}}
+{"ckReq":1,"at":1797113992431,"pend":16577,"walB":68297272}
+{"ck":1,"at":1797113992536,"ms":31.5,"r":{"busy":0,"log":16577,"checkpointed":16577},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797115272566,"pend":1002,"walB":68297272}
+{"ck":1,"at":1797115272585,"ms":2,"r":{"busy":0,"log":1002,"checkpointed":1002},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797115273397,"pend":1001,"walB":68297272}
+{"ck":1,"at":1797115273415,"ms":1.8,"r":{"busy":0,"log":1001,"checkpointed":1001},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797115274189,"pend":1006,"walB":68297272}
+{"ck":1,"at":1797115274201,"ms":2.1,"r":{"busy":0,"log":1006,"checkpointed":1006},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797115427837,"pend":1014,"walB":68297272}
+{"ck":1,"at":1797115427864,"ms":1.4,"r":{"busy":0,"log":1014,"checkpointed":1014},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797115429893,"n":51,"bytes":42656819,"metaB":18519720,"walB":68297272,"memB":[0,0],"io0":[13074432,3280896],"ckBusy":false,"pend":{"mxFrame":324,"nBackfill":0},"rowMs":112.08968400023878,"rowMax":4.566205999813974,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.03658400010317564,"metaMs":51.45724099967629,"commitMs":0.9704889999702573,"totMs":165.3188210008666,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":15328,"nBackfill":0}}
+{"ckReq":1,"at":1797115430061,"pend":15328,"walB":68297272}
+{"ck":1,"at":1797115430125,"ms":32.2,"r":{"busy":0,"log":15328,"checkpointed":15328},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797116364107,"n":51,"bytes":43362468,"metaB":18389252,"walB":68297272,"memB":[0,0],"io0":[13074432,4517888],"ckBusy":false,"pend":{"mxFrame":197,"nBackfill":0},"rowMs":97.43937000446022,"rowMax":5.131434999406338,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.03422299958765507,"metaMs":43.186868999153376,"commitMs":15.234046000987291,"totMs":156.469584999606,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":15341,"nBackfill":0}}
+{"ckReq":1,"at":1797116364272,"pend":15341,"walB":68297272}
+{"ck":1,"at":1797116364304,"ms":31.4,"r":{"busy":0,"log":15341,"checkpointed":15341},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797116712364,"pend":1135,"walB":68297272}
+{"ck":1,"at":1797116712372,"ms":2.1,"r":{"busy":0,"log":1135,"checkpointed":1135},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797116712563,"pend":1032,"walB":68297272}
+{"ck":1,"at":1797116712570,"ms":1.8,"r":{"busy":0,"log":1032,"checkpointed":1032},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797116812003,"pend":1200,"walB":68297272}
+{"ck":1,"at":1797116812012,"ms":1.1,"r":{"busy":0,"log":1200,"checkpointed":1200},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797116867749,"pend":1016,"walB":68297272}
+{"ck":1,"at":1797116867779,"ms":0.6,"r":{"busy":0,"log":1016,"checkpointed":1016},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797116872641,"n":51,"bytes":44061326,"metaB":21526026,"walB":68297272,"memB":[0,0],"io0":[13086720,5226496],"ckBusy":false,"pend":{"mxFrame":318,"nBackfill":0},"rowMs":117.8246150072664,"rowMax":6.073735000565648,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.03356900066137314,"metaMs":57.134506000205874,"commitMs":17.07839399948716,"totMs":192.7848340012133,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":16400,"nBackfill":0}}
+{"ckReq":1,"at":1797116872836,"pend":16400,"walB":68297272}
+{"ck":1,"at":1797116872904,"ms":30.8,"r":{"busy":0,"log":16400,"checkpointed":16400},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797117074329,"n":51,"bytes":44451604,"metaB":22459315,"walB":68297272,"memB":[0,0],"io0":[13086720,5459968],"ckBusy":false,"pend":{"mxFrame":10,"nBackfill":0},"rowMs":112.53974100574851,"rowMax":6.5160790011286736,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.03443100117146969,"metaMs":60.76215999945998,"commitMs":24.72562300041318,"totMs":198.76511500030756,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":16418,"nBackfill":0}}
+{"ckReq":1,"at":1797117074538,"pend":16418,"walB":68297272}
+{"ck":1,"at":1797117074591,"ms":35.7,"r":{"busy":0,"log":16418,"checkpointed":16418},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797117254030,"pend":1001,"walB":68297272}
+{"ck":1,"at":1797117254042,"ms":0.1,"r":{"busy":0,"log":1001,"checkpointed":1001},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797117678310,"n":51,"bytes":43286957,"metaB":22557813,"walB":68297272,"memB":[0,0],"io0":[13086720,6295552],"ckBusy":false,"pend":{"mxFrame":80,"nBackfill":0},"rowMs":101.50553500466049,"rowMax":5.348407998681068,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.040018001571297646,"metaMs":53.283574000000954,"commitMs":15.104910999536514,"totMs":170.46922600083053,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":16225,"nBackfill":0}}
+{"ckReq":1,"at":1797117678490,"pend":16225,"walB":68297272}
+{"ck":1,"at":1797117678537,"ms":32.8,"r":{"busy":0,"log":16225,"checkpointed":16225},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797118152299,"pend":1025,"walB":68297272}
+{"ck":1,"at":1797118152306,"ms":2.4,"r":{"busy":0,"log":1025,"checkpointed":1025},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797118152659,"pend":1056,"walB":68297272}
+{"ck":1,"at":1797118152665,"ms":1.9,"r":{"busy":0,"log":1056,"checkpointed":1056},"err":null,"walB":68297272,"mem":[0,0]}
+{"ckReq":1,"at":1797118222405,"pend":1784,"walB":68297272}
+{"ck":1,"at":1797118222416,"ms":2,"r":{"busy":0,"log":1784,"checkpointed":1784},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797118309609,"n":51,"bytes":43126310,"metaB":18551136,"walB":68297272,"memB":[0,0],"io0":[13090816,7180288],"ckBusy":false,"pend":{"mxFrame":567,"nBackfill":0},"rowMs":98.93732501007617,"rowMax":4.6343020014464855,"caller":"at _warSnapAtomicSave (/home/user/dist/server/villages.js:27044:14)","beginMs":0.03379100002348423,"metaMs":44.78947500139475,"commitMs":13.958398001268506,"totMs":158.29136900044978,"walA":68297272,"memA":[0,0],"io":0,"ioR":0,"pendA":{"mxFrame":15700,"nBackfill":0}}
+{"ckReq":1,"at":1797118309770,"pend":15700,"walB":68297272}
+{"ck":1,"at":1797118309805,"ms":34.7,"r":{"busy":0,"log":15700,"checkpointed":15700},"err":null,"walB":68297272,"mem":[0,0]}
+{"save":1,"at":1797118359630,"n":51,"bytes":43328920,"metaB":68729033,"walB":68297272,"memB":[108,0],"io0":[13090816,7266304],"ckBusy":false,"pend":{"mxFrame":5,"nBackfill":0},"rowMs":101.56570699438453,"rowMax":4.658238001167774,"caller":"at fin (/home/user/dist/server/villages.js:27372:18)","beginMs":0.03334600105881691,"metaMs":209.66367899999022,"commitMs":1.0066049993038177,"totMs":312.8488560002297,"walA":112508992,"memA":[108,0],"io":0,"ioR":0,"pendA":{"mxFrame":27308,"nBackfill":0}}
+{"ckReq":1,"at":1797118359952,"pend":27313,"walB":112529592}
+{"ck":1,"at":1797118360009,"ms":57,"r":{"busy":0,"log":27313,"checkpointed":27313},"err":null,"walB":112533712,"mem":[108,0]}
