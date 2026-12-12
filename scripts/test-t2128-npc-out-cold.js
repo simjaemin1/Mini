@@ -3,14 +3,14 @@
 // @bait 2
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
-// === scripts/test-t2128-npc-out-cold.js — 마을 몸도 밖에서 추위를 탄다(T2128 · 끔 기본 `T2128_NPC_OUT_COLD`) ===
+// === scripts/test-t2128-npc-out-cold.js — 마을 몸도 밖에서 추위를 탄다(T2128 · `T2128_NPC_OUT_COLD` · T2136 부터 켬 기본) ===
 //   까닭(T2078 덧 · 재민 "플레이어와 NPC 같은 규칙"): 마을 몸은 집 안 갈래에서만 몸 추위를 밟고 밖에서는 0 이었다 — 플레이어는 밖에서도 밟는다.
 //   켬 = 밖인 마을 몸이 플레이어 `_gaugeStep` 의 몸 칸 그대로(`_t2128Env`)로 `Body.coldStep` · `hpDebtStep` · `takeHpDamage` → `damagePlayer`.
 //   판(운영 함수 그대로 — 존 한 프로세스 · 임시 DB · 마을 끔 · 얼린 시계 겨울 밤 · 집 안 술어 = 늘 밖):
-//   ⓐ 끔(미설정) = 종전 — 밖 마을 몸은 몸 칸이 안 서고 체력 그대로 · 걸음 셈 0
+//   ⓐ 끔('0' · T2136 뒤 · 그 전엔 미설정) = 종전 — 밖 마을 몸은 몸 칸이 안 서고 체력 그대로 · 걸음 셈 0
 //   ⓑ 켬 = 같은 자리 · 같은 옷(맨몸)의 플레이어(`Body.tick` + 같은 칸)와 300 걸음(1분씩 · 5시간) 추위 · 체력 차 0 · 체력이 실제로 깎임
 //   ⓒ 켬 = 밖 걸음 셈이 섬 · 집 안 갈래는 무변(집 안 몸은 밖 걸음 0)
-//   ⓓ 글자 — `_t2128Env` 의 칸 목록이 플레이어 `_gaugeStep` 의 `Body.tick` 칸(추위 축 · 움직임 칸 뺌)과 같다 · env 읽는 자리 하나 · `=== '1'`
+//   ⓓ 글자 — `_t2128Env` 의 칸 목록이 플레이어 `_gaugeStep` 의 `Body.tick` 칸(추위 축 · 움직임 칸 뺌)과 같다 · env 읽는 자리 하나 · `!== '0'`(T2136 미설정 = 켬)
 // 미끼(제품 한 곳씩): call = 밖 갈래에서 부름을 뺌 → ⓑ 빨강 · debt = 밖 걸음에서 `hpDebtStep` 을 뺌 → ⓑ 빨강
 const assert = require('assert');
 const fs = require('fs');
@@ -71,7 +71,7 @@ if (process.argv.includes('--worker')) {
   const gk = keys(z.slice(g0 + 'Body.tick(p, dt, '.length + 4, g1 + 5)).filter((k) => !['moving', 'sprint', 'carryRatio'].includes(k));
   const ek = e2 > 0 && e2 < e1 ? keys(z.slice(e2 + 9, e1)) : [];
   out.keys = { g: gk.join(','), e: ek.join(','), same: gk.length > 8 && gk.join(',') === ek.join(',') };
-  out.env1 = (z.match(/process\.env\.T2128_NPC_OUT_COLD/g) || []).length; out.eq1 = z.includes("const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD === '1';");
+  out.env1 = (z.match(/process\.env\.T2128_NPC_OUT_COLD/g) || []).length; out.eq1 = z.includes("const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD !== '0';");   // ★[T2136] 미설정 = 켬
   done(out);
 }
 function run(env) {
@@ -88,15 +88,15 @@ function checks(o, tag) {
 }
 function main() {
   const isBait = process.argv.includes('--bait');
-  const off = run({ T2128_NPC_OUT_COLD: '' }).o, on = run({ T2128_NPC_OUT_COLD: '1' }).o;
+  const off = run({ T2128_NPC_OUT_COLD: '0' }).o, on = run({ T2128_NPC_OUT_COLD: '' }).o;   // ★[T2136] 끔 팔 = '0' · 켬 = 미설정
   if (off.err || on.err) { console.log('✗ 판 오류', off.err || on.err); process.exit(1); }
   console.log('[ⓐ 끔]'); ok(!off.on && off.fuelCold, `손잡이 끔 · T1518 켬 기본`); ok(off.outN === 0 && off.npcHp === 100 && off.npcCold === 0 && off.plHp < 100, `밖 마을 몸 추위 ${off.npcCold} · 체력 ${off.npcHp}(같은 자리 플레이어 ${off.plHp}) · 밖 걸음 ${off.outN}`);
   console.log('[ⓑ 켬 = 플레이어]'); for (const [, c, m] of checks(on, '')) ok(c, m);
   console.log('[ⓒ 셈 · 집 안 무변]'); ok(on.outN > 0 && !on.innOut, `밖 걸음 ${on.outN} · 집 안 몸 밖 걸음 ${on.innOut || 0}`);
-  console.log('[ⓓ 글자]'); ok(on.keys.same, `몸 칸 목록 같음 — ${on.keys.e}`); ok(on.env1 === 1 && on.eq1, `env 읽는 자리 ${on.env1} · === '1'`);
+  console.log('[ⓓ 글자]'); ok(on.keys.same, `몸 칸 목록 같음 — ${on.keys.e}`); ok(on.env1 === 1 && on.eq1, `env 읽는 자리 ${on.env1} · !== '0'(미설정 켬)`);
   if (isBait || process.argv.includes('--bait-only')) {
     console.log('[미끼]');
-    const B = (b) => { const r = run({ T2128_NPC_OUT_COLD: '1', T2128_BAIT: b }); return { sites: r.sites, red: !!(r.o.err || checks(r.o, b).some(([, c]) => !c)) }; };
+    const B = (b) => { const r = run({ T2128_NPC_OUT_COLD: '', T2128_BAIT: b }); return { sites: r.sites, red: !!(r.o.err || checks(r.o, b).some(([, c]) => !c)) }; };
     const b1 = B('call'); ok(b1.sites && b1.red, `미끼 call(밖 갈래 부름 뺌) 바꾼 자리 1 → ${b1.red ? '빨강' : '초록(✗)'}`);
     const b2 = B('debt'); ok(b2.sites && b2.red, `미끼 debt(밖 걸음 hpDebtStep 뺌) 바꾼 자리 1 → ${b2.red ? '빨강' : '초록(✗)'}`);
   }
