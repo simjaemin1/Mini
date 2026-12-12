@@ -11,6 +11,7 @@
 //   ③ 켬 = 훈제 · 구운 사냥 고기 · 구운 사냥 고기를 곳간 넣기 → 그 칸만 있는 마을이 다 먹을 때까지 → ★넣은 열량 = 먹은 열량(칸 배수 × 하루치)
 //   ④ 켬 = 식단 예산 길(그림자 값 캐시 있음)에서도 `meat_game` 이 `meat` 군으로 먹힘 · 넣는 단위가 바뀌는 칸은 훈제 · 조리 · 보존식뿐(나무 · 날고기 그대로)
 //   ⑤ 배선 = 존 `_unitsOfFor` 가 `t2081Wrap` 을 거친다(거래소 · 게시판 · 곳간 · 회관이 같이 쓰는 환산 하나)
+//   ⑥ [T2093 덧] 켬 = 받는 쪽(거래소 받기 · 꺼내기)도 같은 칸 단위 — 곳간에서 나간 단위 × 칸 배수 × 하루치 = 받은 낱개 열량
 // 미끼(MUT · 빨강이어야 한다 · 바꾼 자리): unit(넣는 단위 나눔이 보존식 칸에서 1 → ③ 훈제) · ladder(사다리에서 `meat_game` 빠짐 → ②)
 // 실행: node scripts/test-t2081-game-eat.js   (존 0 · DB 0 · 몇 초)
 'use strict';
@@ -72,6 +73,17 @@ function child() {
     const vil = mkV(10, { food: 50, meat_game: 50 }), v = vil.econ; v._priceCache = { food: 1, meat_game: 1 };
     E.consumeFood(v, 10); out.budget = { mg: +((v._foodEaten || {}).meat_game || 0).toFixed(4), food: +((v._foodEaten || {}).food || 0).toFixed(4) };
   }
+  // ⑥ [T2093 덧] 받는 쪽 — 거래소에서 곡식을 내고 훈제를 받을 때 곳간에서 나간 단위 × 칸 배수 × 하루치 = 받은 낱개 열량(낱개 끝수 하나 안)
+  {
+    const T = require(path.join(ROOT, 'server/trade.js')), Ev = require(path.join(ROOT, 'server/events.js'));
+    const D = Ev.buildDeliverable(V.playerVillageDepositMap()), L = { deliverable: D };
+    const P = { food: 1, smoked_meat: 3 };
+    const econV2 = { computeShadowPrices: () => Object.assign({}, P), shadowPricesOf: (v, keys) => { const o = {}; for (const k of keys) if (P[k] !== undefined) o[k] = P[k]; return o; } };
+    const vil = { name: '시험마을', econ: { storage: { food: 100000, smoked_meat: 20 } } }, inv = { food: 500 };
+    const r = T.exchange({ ledger: L, econV2, vil, vid: 0, inventory: inv, giveRes: 'food', takeRes: 'smoked_meat', giveQty: 60, unitsOf: uo, deposit: V.playerVillageDeposit, takeKcal: V.t2081Kcal(K) });
+    const it = D.toEcon.get('smoked_meat');
+    out.take = { ok: !!r.ok, err: r.err || '', item: it, take: r.take, units: +(20 - vil.econ.storage.smoked_meat).toFixed(6), itemK: K.kcalOf(it), per: V.t2081Per(it) };
+  }
   out.per = {}; for (const k of ['meat_game', 'meat_raw', 'smoked_meat_game', 'meat_game_cooked', 'log', 'dried_fish', 'cooked_food']) out.per[k] = V.t2081Per(k);
   out.tfe = E.totalFoodEquivalent({ storage: { food: 0, fish: 0, meat: 0, cooked_food: 0, meat_game: 3 }, npcs: [] });
   process.stdout.write('@@' + JSON.stringify(out) + '\n');
@@ -109,6 +121,10 @@ function parent() {
   console.log('[④ 켬 — 예산 길 · 단위 바뀌는 칸]');
   ok(A && A.budget.mg > 0, '그림자 값이 있는 마을도 meat_game 을 meat 군으로 먹음', A && JSON.stringify(A.budget));
   ok(A && A.per.meat_game === 1 && A.per.meat_raw === 1 && A.per.log === 1 && A.per.smoked_meat_game === 2.5 && Math.abs(A.per.meat_game_cooked - 1.12) < 1e-9, '날고기 · 나무 1 · 훈제 2.5 · 구운 것 1.12', A && JSON.stringify(A.per));
+  console.log('[⑥ 받는 쪽(T2093 덧) — 곳간에서 나간 단위 × 칸 배수 × 하루치 = 받은 열량(낱개 끝수 안)]');
+  const takeOK = (X, per) => !!X && X.take.ok && X.take.take > 0 && Math.abs(X.take.take * X.take.itemK - X.take.units * per * 2450) < X.take.itemK;
+  ok(takeOK(O, 1), '끔 — 1 단위 = 하루치(종전)', O && JSON.stringify(O.take));
+  ok(takeOK(A, 2.5) && A.take.per === 2.5, '켬 — 훈제 1 단위 = 2.5 하루치어치 낱개', A && JSON.stringify(A.take));
   console.log('[⑤ 배선 — 존 환산 하나]');
   const Z = fs.readFileSync(path.join(ROOT, 'server', 'zon' + 'e.js'), 'utf8')   // 글자로만 읽는다(존을 띄우지 않음);
   const zi = Z.indexOf('function _unitsOfFor(player) {');

@@ -37,9 +37,12 @@ const WebSocket = require('ws');
 const http = require('http');
 const { ZONES, WORLD, isNight, worldPhase, darknessLevel, findZoneAt, worldDistance, worldDeltaX, HANDOFF_COMMIT, T720_LON_DAY, SUNRISE_FRAC, phaseAdd, localPhase, T761_CLOCKS } = require('./zone-config');   // ★[T720] 경도 하루 1단계 손잡이 · 시각 한 식   // ★[T604 추신3] HANDOFF_COMMIT 정본 = zone-config(해안 지킴과 한 자리)
 const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
+require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);   // ★[T2097] 끔 기본 — 켬('1')이면 꺼져 있던 만큼 세계 시계 기점을 민다(다른 무엇이 epoch 를 읽기 전 · 끔 = 무동작)
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
+const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
+const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR === '1';   // ★[T2071] 끔 기본 — 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -12294,7 +12297,7 @@ function _ffEcon() { return { v1: require('../sim/economy-sim'), v2: require('..
 function _ffManaged(b) { return !!b && b.type === 'campfire' && !b.hearth && !(b.data && b.data._camp1079) && (b.floor | 0) === 0; }
 let _ffTFn = (now) => gameDayT(now).t;   // 불의 시계 = 몸 기온이 쓰는 그 게임 날(소수 · 서버가 꺼진 동안은 안 간다) — 테스트가 갈아끼우는 한 곳
 function _ffT(now) { return _ffTFn(now); }
-let _ffRoofFn = (b) => _t1438Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));   // ★[T2002] 켬 = 마을 집 발자국은 활성 청크 없이도(끔 = 종전 글자)   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
+let _ffRoofFn = (b) => _t2083Roof(b, T2002_ROOF_ANYWHERE ? _t2002Indoor(b) : isIndoorAt(b));   // ★[T2083] 낡음 끔 = 몸 실내 갈래와 같은 값(실내 1 · 밖 0 — 이엉 나이를 안 읽는다)   // ★[T2002] 켬 = 마을 집 발자국은 활성 청크 없이도(끔 = 종전 글자)   // 불 자리 지붕 몫 0..1 — 테스트가 갈아끼우는 한 곳
 let _ffPlayersFn = () => players.values();              // 곁 사람 목록(접속한 플레이어 몸) — 마을 사람 몸은 안 센다(회부)
 // 한 사람의 하루 땔감(단) — econ 두 함수 그대로(`t1518FuelPC` × 그날 그 자리 `coldStressAt`)
 const _ffPCMemo = new Map();   // (날 · 고도) → 하루 땔감 — 같은 값을 날마다 다시 안 센다
@@ -12340,8 +12343,8 @@ function _ffForecastH(b, t) {
 // 지금 상태를 건물 data 에 적는다(저장 · 방송은 부르는 쪽 몫) — 타는 불 목록에 들고 난다
 function _ffCommit(b, t) {
   const S = b._ffS, lit = S.lumps.length > 0;
-  const s = lit ? FireFuel.sOf(S.lumps, _ffEnv(b, Math.floor(t + 1e-12))) : 0;
-  b._ffSv = s;
+  const _env = lit ? _ffEnv(b, Math.floor(t + 1e-12)) : null, s = lit ? FireFuel.sOf(S.lumps, _env) : 0;
+  b._ffSv = s; b._ffRho = _env ? _env.rho : 0;   // ★[T2055] 지붕 몫도 적어 둔다(`_ffNear` 가 읽음)
   b.data.fire = { v: 2, lumps: FireFuel.pack(S.lumps), at: Math.round(S.at * 1e9) / 1e9, lit, hrs: lit ? +_ffForecastH(b, t).toFixed(3) : 0, s: +s.toFixed(4) };
   if (lit) _ffSet.set(b.id, b); else _ffSet.delete(b.id);
 }
@@ -12371,7 +12374,15 @@ function _ffTouch(b, now) {
   }
   return b.data.fire;
 }
-function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); }
+function _ffExpire(b, t) { _ffCommit(b, t); _ffStat.out++; _ffSave(b, true); _ffOutSay(b); }
+// ★[T2071 덧] 꺼질 때 알림 — 종전 "불 곁"(100 px · 같은 1층) 안의 플레이어에게 한 줄(켬에서만 이 길에 온다 · 그림만 사라지던 것)
+function _ffOutSay(b) {
+  for (const p of players.values()) {
+    if (!p || p.isNpc || !p.ws || (p.floor | 0) !== (b.floor | 0) || Math.hypot(b.x - p.x, b.y - p.y) >= 100) continue;
+    _ffStat.outSaid = (_ffStat.outSaid || 0) + 1;
+    try { send(p.ws, { type: 'notice', text: '🔥 불이 꺼졌습니다' }); } catch (e) {}
+  }
+}
 // ★[T1647] 꺼짐은 이 한 길로만 난다(쓸기 · 불의 창 셈 · 땔감 넣기 · 안 보는 사이 다 탄 불) — 다 탔고 아직 타는 것으로 적혀 있으면 꺼짐을 적고 · 저장하고 · **방송한다**. 길마다 다른 것은 "언제 부르나" 뿐이다.
 function _ffOutIfDry(b, t) {
   if (b._ffS.lumps.length || !(b.data.fire && b.data.fire.lit)) return false;
@@ -12384,7 +12395,7 @@ function _ffSweep() {
     if (buildings.get(id) !== b || !b._ffS) { _ffSet.delete(id); continue; }
     _ffAdvance(b, t);
     if (!b._ffS.lumps.length) _ffExpire(b, t);
-    else { const keep = b.data.fire; b._ffSv = FireFuel.sOf(b._ffS.lumps, _ffEnv(b, Math.floor(t + 1e-12))); if (keep) keep.s = +b._ffSv.toFixed(4); }
+    else { const keep = b.data.fire, _env = _ffEnv(b, Math.floor(t + 1e-12)); b._ffSv = FireFuel.sOf(b._ffS.lumps, _env); b._ffRho = _env.rho; if (keep) keep.s = +b._ffSv.toFixed(4); }
   }
 }
 let _ffSweptAt = -1e9;
@@ -12409,7 +12420,9 @@ function _t1565Phi(p, now) {
   return best;
 }
 // "불 곁"(100 px 안 · 종전 참/거짓) — 켬: 타는 불이고 세기 s ≥ 1 일 때만(s < 1 이면 안쪽도 φ 가 1 밑이라 `_t1565Phi` 가 잇는다)
-function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(b, now) && b._ffSv >= 1); }
+//   ★[T2055 · PM 결정 "지붕 아래 붙은 불은 불 곁"] 지붕 아래(ρ > 0)에선 s = P·g/D 가 식의 꼴로 1 에 못 닿는다(ρ 1 이면 s = P/(P+D_지붕) < 1) —
+//     그래서 타는 지붕 아래 불은 s 와 상관없이 불 곁(종전 참). 한데 불(ρ 0)은 그대로 s ≥ 1 일 때만. 끔은 이 줄에 안 온다(바이트 같음).
+function _ffNear(b, now) { return !T1565_FIRE_FUEL || !_ffManaged(b) || (_ffLit(b, now) && (b._ffSv >= 1 || (T2055_ROOF_NEAR && b._ffRho > 0))); }
 // 불의 창 줄 · 우클릭 동사가 읽는 지금 값(없으면 null)
 function _ffView(b, now) {
   if (!_ffTouch(b, now)) return null;
@@ -12441,6 +12454,7 @@ function doFireFeed(player, id, item) {
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
   sendInventory(player);
+  if (canPersist(player)) savePlayer(player);   // ★[T2092 · T2088 두 배] 가방도 다른 일처럼 바로 쓴다 — 종전엔 불 행만 바로 쓰고 가방은 다음 저장까지 기다려, 그 사이 강제 종료면 땔감이 불에도 가방에도 있었다(T1565 켬 갈래 안 · 끔 = 무동작)
   send(player.ws, { type: 'notice', text: `🔥 ${ITEM_LABEL_SERVER[key] || key} 한 개를 넣었습니다 — 꺼질 때까지 약 ${Math.max(0, Math.round(b.data.fire.hrs * 10) / 10)}시간` });
   sendFacility(player);
   return true;
@@ -14706,6 +14720,9 @@ function _t1438RoofOfTag(R) {
   try { const h = SimVillages.t1438HouseAt ? SimVillages.t1438HouseAt(R) : null; return h ? h.roof : null; } catch (e) { return null; }
 }
 //   몸이 선 칸의 지붕 몫 — 실내가 아니면 0 · 벽으로 닫힌 방 = 1(벽 하나하나가 따로 낡아 0 이면 방이 풀린다) · 마을 정형 발자국 = 그 지붕 값 · 모르면 1
+//   ★[T2083] 지붕 몫 정본 하나 — 낡음(`T1438_DECAY`) 끔 세계에서는 아무것도 안 낡는다: 실내 1 · 밖 0(몸 `body.js` 의 indoorF 없는 갈래와 같은 값).
+//   켬 = `_t1438Roof` 그대로(이엉 나이 · 마을 집 지붕 값). 불 땔감 길(`_ffRoofFn`)이 낡음 끔에서도 나이를 읽던 샘을 막는다(T2071 회부 1).
+function _t2083Roof(p, indoor) { return T1438_DECAY ? _t1438Roof(p, indoor) : (indoor ? 1 : 0); }
 function _t1438Roof(p, indoor) {
   if (!indoor) return 0;
   const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S), fl = p.floor || 0;
@@ -17189,6 +17206,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
+    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2083] 움집 가운데('움집' 행 자리 = 화덕 자리 · 행은 그대로)도 연다   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
     }
@@ -19242,7 +19260,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
