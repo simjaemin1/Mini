@@ -1,0 +1,30 @@
+## runs.jsonl
+wb0 k0 {} n 3 miss 0 err 0 f1 0.78 [ 0.76 0.86 ] world 0.78 KB 0 greet 1.48 hold null cap 0 sf 0 leafKB null close 0 asks 1 aut 0
+wb0 k42.5 {} n 20 miss 0 err 0 f1 5.61 [ 5.5 5.76 ] world 5.61 KB 243 greet 12.05 hold null cap 0 sf 0 leafKB null close 0 asks 10 aut 0
+wb1 k0 {} n 3 miss 0 err 0 f1 0.64 [ 0.6 0.69 ] world 0.64 KB 0 greet 1.62 hold null cap 0 sf 0 leafKB null close 0 asks 1 aut 0
+wb1 k42.5 {} n 19 miss 0 err 0 f1 2.87 [ 2.77 2.94 ] world 2.87 KB 126.8 greet 7.84 hold null cap 0 sf 0 leafKB null close 0 asks 7 aut 0
+## forced.jsonl
+wb0 k42.5 {"force":"라","forceMs":400} n 3 miss 3 err 0 f1 5.58 [ 5.56 5.6 ] world 5.58 KB 241.3 greet null hold null cap 0 sf 0 leafKB null close 3 asks 18 aut 0
+wb1 k42.5 {"cpu":4,"jitter":300,"force":"가","forceMs":15000} n 5 miss 0 err 0 f1 3.95 [ 3.58 4.05 ] world 3.95 KB 217.8 greet 9.51 hold null cap 0 sf 0 leafKB null close 0 asks 7 aut 0
+wb1 k42.5 {"cpu":4} n 5 miss 0 err 0 f1 4.01 [ 3.84 4.17 ] world 4.01 KB 219.9 greet 8.76 hold null cap 0 sf 0 leafKB null close 0 asks 5 aut 0
+wb1 k42.5 {"force":"가","forceMs":15000} n 5 miss 0 err 0 f1 2.85 [ 2.83 2.94 ] world 2.85 KB 126.6 greet 7.65 hold null cap 0 sf 0 leafKB null close 0 asks 7 aut 0
+wb1 k42.5 {"force":"나","forceMs":2500} n 5 miss 0 err 0 f1 2.91 [ 2.8 2.95 ] world 2.91 KB 128.5 greet 7.83 hold null cap 0 sf 0 leafKB null close 0 asks 9 aut 0
+wb1 k42.5 {"force":"다","forceMs":12000} n 5 miss 0 err 0 f1 2.91 [ 2.85 2.92 ] world 2.91 KB 126.2 greet 16.24 hold null cap 0 sf 0 leafKB null close 0 asks 7 aut 0
+wb1 k42.5 {"force":"라","forceMs":400} n 5 miss 5 err 0 f1 2.88 [ 2.84 2.89 ] world 2.88 KB 127.3 greet null hold null cap 0 sf 0 leafKB null close 5 asks 11 aut 0
+wb1 k42.5 {"jitter":300} n 5 miss 0 err 0 f1 2.86 [ 2.78 2.92 ] world 2.86 KB 126.4 greet 8.03 hold null cap 0 sf 0 leafKB null close 0 asks 7 aut 0
+## fixed.jsonl
+wb1 k42.5 {"force":"라","forceMs":400} n 10 miss 0 err 0 f1 2.9 [ 2.77 3.03 ] world 2.9 KB 129.6 greet 12.64 hold null cap 0 sf 0 leafKB null close 10 asks 11 aut 0
+wb1 k42.5 {} n 10 miss 0 err 0 f1 2.84 [ 2.81 2.92 ] world 2.84 KB 124.9 greet 7.65 hold null cap 0 sf 0 leafKB null close 0 asks 7 aut 0
+## leaf.jsonl
+wb0l0 k0 {"httpslow":false} n 3 miss 0 err 0 f1 0.45 [ 0.42 0.45 ] world 0.45 KB 0 greet 1.03 hold null cap 0 sf 0 leafKB 0 close 0 asks 1 aut 3
+wb0l0 k42.5 {"httpslow":false} n 10 miss 0 err 0 f1 5.6 [ 5.42 5.67 ] world 5.6 KB 243.7 greet 12.25 hold null cap 0 sf 0 leafKB 0 close 0 asks 10 aut 10
+wb0l0 k42.5 {"httpslow":true} n 3 miss 3 err 0 f1 36.65 [ 36.62 36.77 ] world 36.65 KB 1530.6 greet null hold null cap 0 sf 0 leafKB 0 close 0 asks 40 aut 3
+wb0l1 k0 {"httpslow":false} n 3 miss 0 err 0 f1 0.2 [ 0.2 0.23 ] world 0.64 KB 0 greet 0.57 hold 433 cap 0 sf 0 leafKB 2375.3 close 0 asks 1 aut 3
+wb0l1 k42.5 {"httpslow":false} n 10 miss 0 err 0 f1 5.35 [ 5.29 5.43 ] world 5.84 KB 223.9 greet 12.04 hold 494 cap 0 sf 0 leafKB 2375.3 close 0 asks 10 aut 9
+wb0l1 k42.5 {"httpslow":true} n 3 miss 3 err 0 f1 36.5 [ 36.45 36.51 ] world 39.5 KB 1525.5 greet null hold 3000 cap 3 sf 3 leafKB 0 close 0 asks 40 aut 3
+wb1l0 k0 {"httpslow":false} n 3 miss 0 err 0 f1 0.37 [ 0.33 0.38 ] world 0.37 KB 0 greet 0.88 hold null cap 0 sf 0 leafKB 0 close 0 asks 1 aut 3
+wb1l0 k42.5 {"httpslow":false} n 10 miss 0 err 0 f1 2.82 [ 2.77 2.93 ] world 2.82 KB 127 greet 7.99 hold null cap 0 sf 0 leafKB 0 close 0 asks 7 aut 9
+wb1l0 k42.5 {"httpslow":true} n 3 miss 3 err 0 f1 17.78 [ 17.78 17.79 ] world 17.78 KB 742.1 greet null hold null cap 0 sf 0 leafKB 0 close 0 asks 39 aut 3
+wb1l1 k0 {"httpslow":false} n 3 miss 0 err 0 f1 0.15 [ 0.14 0.15 ] world 0.6 KB 0 greet 0.59 hold 453 cap 0 sf 0 leafKB 2375.3 close 0 asks 1 aut 3
+wb1l1 k42.5 {"httpslow":false} n 10 miss 0 err 0 f1 2.62 [ 2.59 2.68 ] world 3.07 KB 110 greet 7.84 hold 434 cap 0 sf 0 leafKB 2375.3 close 0 asks 7 aut 9
+wb1l1 k42.5 {"httpslow":true} n 3 miss 3 err 0 f1 17.64 [ 17.57 17.84 ] world 20.64 KB 734.9 greet null hold 3000 cap 3 sf 3 leafKB 0 close 0 asks 39 aut 3
