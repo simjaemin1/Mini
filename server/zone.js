@@ -19451,7 +19451,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -20929,6 +20929,51 @@ function _deathDrop(p) {
 
 // ★★쓰러짐 틱 — 업고 걷기 · 붙들기 진행 · 창 소진 · 깨어남. **1초에 한 번**이면 충분하다.
 let _downedTickAt = 0;
+// ★★[T2161 · PM 결정 · 손잡이 없음 · 글만 · 값 무변] 깨어난 알림에 마실 물 한 줄 — "마실 물은 <방위>쪽으로 n걸음쯤에 있습니다."
+//   깬 손님에게 물이 어디 있는지 아무도 말하지 않았다(T2155 실측: 쉼터 → 민물 9 ~ 19 m · 밤 화면엔 넷 중 셋이 안 보임 · 칸 · 깸 알림 둘 다 물 말 0).
+//   물 술어 = `_waterVerb` · `tryLook` 의 민물 셋 그대로(큰 물 민물 · 우물 칸 · 개울 칸 — 바다는 안 가리킴) · 방위 낱말 = 있는 표(`_T1392_DIR` · 세계 좌표 y 작은 쪽 = 북).
+//   걸음 = 길 걸음(8방 · 대각 √2 · 모서리 자르기 금지 · `isTerrainBlockedLocal` — 곧은 줄 아님) · 한 칸 = 한 걸음(1 m) · 60걸음 안에 없으면 null(줄 없음).
+//   방위는 선 자리에서 그 물 칸으로 곧게 본 쪽(여덟 갈래). 새 수 0 · 몸 · 곳간 · 자리 무변(읽기만).
+const T2161_MAX_STEPS = 60;
+function _t2161FreshAt(tx, ty) {
+  const px = tx * 32 + 16, py = ty * 32 + 16;
+  if (isWaterTileLocal(px, py)) return !isSeaTileLocal(px, py);
+  return !!(_wellCellAt(px, py) || _streamDrinkAt(px, py));
+}
+function _t2161WaterLine(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const sx = Math.floor(x / 32), sy = Math.floor(y / 32);
+  const blk = (tx, ty) => isTerrainBlockedLocal(tx * 32 + 16, ty * 32 + 16);
+  const K = (tx, ty) => tx * 131072 + ty;
+  const dist = new Map([[K(sx, sy), 0]]), heap = [[0, sx, sy]];
+  const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (heap[j][0] <= heap[i][0]) break; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } } return top; };
+  const STEP = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+  while (heap.length) {
+    const [d, tx, ty] = pop();
+    if (d > dist.get(K(tx, ty))) continue;
+    if (d > T2161_MAX_STEPS) break;
+    let w = null;
+    if (_streamDrinkAt(tx * 32 + 16, ty * 32 + 16)) w = [tx, ty];   // 개울 칸 위(발밑이 물 — `_waterVerb` 와 같은 갈래)
+    else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (_t2161FreshAt(tx + dx, ty + dy)) { w = [tx + dx, ty + dy]; break; }
+    if (w) {
+      const steps = Math.max(1, Math.round(d));
+      const ax = w[0] - sx, ay = w[1] - sy;
+      if (!ax && !ay) return { steps, dir: null, wx: w[0], wy: w[1], text: '마실 물은 바로 발밑에 있습니다.' };
+      const oct = ((Math.round(Math.atan2(ay, ax) / (Math.PI / 4)) % 8) + 8) % 8;   // 0 = 동 · 2 = 남(y 큰 쪽) · 4 = 서 · 6 = 북
+      const [ox, oy] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]][oct];
+      const dir = _T1392_DIR[oy + 1][ox + 1];
+      return { steps, dir, wx: w[0], wy: w[1], text: `마실 물은 ${dir}쪽으로 ${steps}걸음쯤에 있습니다.` };
+    }
+    for (const [dx, dy, c] of STEP) {
+      const nx = tx + dx, ny = ty + dy;
+      if (blk(nx, ny) || (dx && dy && (blk(tx + dx, ty) || blk(tx, ty + dy)))) continue;
+      const nd = d + c, k = K(nx, ny);
+      if (nd <= T2161_MAX_STEPS + 0.5 && nd < (dist.has(k) ? dist.get(k) : Infinity)) { dist.set(k, nd); push([nd, nx, ny]); }
+    }
+  }
+  return null;
+}
 function tickDowned(now) {
   if (now - _downedTickAt < 1000) return;
   const dt = _downedTickAt ? (now - _downedTickAt) : 1000;
@@ -20957,7 +21002,8 @@ function tickDowned(now) {
     if (p._deadUntil && now >= p._deadUntil) {
       const sp = p._wakeSpot;
       const _m2134 = (_t2134WakeMeal() && p._diedInWild && sp && sp.vid != null && _t2144Starved(p)) ? _villageMeal(p, sp.vid) : null;   // ★[T2134] 켬 — 업혀 와 쉼터에서 깨는 그때 T88 ② 그 한 그릇(같은 함수 · 곳간 비면 안 먹임)
-      _wakeUp(p, sp ? sp.x : p.x, sp ? sp.y : p.y, RESCUE_HP_FRAC, (p._wakeMsg || '눈을 떴습니다.') + ((_m2134 && _m2134.fed) ? ' 마을 사람이 죽 한 그릇을 먹여 주었습니다.' : ''));
+      let _w2161 = null; try { _w2161 = _t2161WaterLine(sp ? sp.x : p.x, sp ? sp.y : p.y); } catch (e) { _w2161 = null; }   // ★[T2161] 마실 물 한 줄(두 길 · 60걸음 안 민물일 때만)
+      _wakeUp(p, sp ? sp.x : p.x, sp ? sp.y : p.y, RESCUE_HP_FRAC, (p._wakeMsg || '눈을 떴습니다.') + ((_m2134 && _m2134.fed) ? ' 마을 사람이 죽 한 그릇을 먹여 주었습니다.' : '') + (_w2161 ? ' ' + _w2161.text : ''));
       p._wakeSpot = null; p._wakeMsg = null; p._diedInWild = false;
       continue;
     }
