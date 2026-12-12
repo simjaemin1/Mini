@@ -62,7 +62,7 @@ if (process.argv.includes('--worker')) {
     out.place = { call: zsrc.split(CALL).length - 1, before: iC >= 0 && iS > iC && iS - iC < 400 && iL > iS, loopCall: zsrc.slice(iL, iL + 3000).includes('_t1861Cold('), inDecide: zsrc.slice(d0, d1).includes('_t1518NpcCold(') }; }
   { const z = zsrc || fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
     out.t1867 = { uses: (z.match(/_t1867Indoor\(/g) || []).length, fn: z.includes("let _t1518IndoorFn = (p) => _t1867Indoor(p);"), body: z.includes("const _night = bodyNight(now), _fire = isNearCampfire(p), _indoor = isIndoorAt(p);"), fieldInd: z.includes("T526_VILLAGE_INDOOR ? { indoor: isIndoorAt(p) } : null") }; }
-  out.coldDeadOn = /const T1861_COLD_DEAD = process\.env\.T1518_FUEL_COLD === '1';/.test(fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'));
+  out.coldDeadOn = /const T1861_COLD_DEAD = process\.env\.T1518_FUEL_COLD !== '0';/.test(fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'));
   let wd = 0; for (let d = 0; d < 400; d++) if (Ev.seasonOf(d) === 'winter') { wd = d; break; }
   out.winterDay = wd;
   if (H.T1518_FUEL_COLD) {
@@ -111,7 +111,8 @@ let pass = 0, fail = 0;
 function check(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + ' — ' + (e && e.message)); } }
 function run(flag, bait, extra) {
   const env = Object.assign({}, process.env, extra || {}); delete env.T1518_FUEL_COLD; delete env.T1861_BAIT;
-  if (flag) env.T1518_FUEL_COLD = flag; if (bait) env.T1861_BAIT = bait;
+  env.T1518_FUEL_COLD = flag || '0';   // ★[T2100] 끔 팔 = '0'(미설정은 이제 켬)
+  if (bait) env.T1861_BAIT = bait;
   const r = spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 240000 });
   let o = null; try { const s = r.stdout || '', i = s.lastIndexOf('@@T1861@@'); o = i >= 0 ? JSON.parse(s.slice(i + 9)) : null; } catch (e) { o = null; }
   return { o, stderr: r.stderr || '', status: r.status };
