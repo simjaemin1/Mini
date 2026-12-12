@@ -13,6 +13,7 @@
 //   ③ 미끼(훅이 글자 한 자리만 바꿔 싣는다): 고친 줄을 빼면 ② c 가 uncaughtException 으로 죽음 ⇒ 빨강(바꾼 자리 zone.js `_t1372SSApply` 한 곳)
 // 실행: node scripts/test-t2063-kill-boot.js   (존 여섯 판 · 둘 나란히 · 약 6 ~ 8분)
 'use strict';
+if (process.env.T2094_MASON_REAL_OUT == null) process.env.T2094_MASON_REAL_OUT = '0'; if (process.env.T2114_DOOR_CAN_MAKE == null) process.env.T2114_DOOR_CAN_MAKE = '0'; if (process.env.T2093_SUBSIST_NO_FOOD == null) process.env.T2093_SUBSIST_NO_FOOD = '0'; if (process.env.T2112_SUBSIST_NO_DUP == null) process.env.T2112_SUBSIST_NO_DUP = '0';   // ★[T2151] 넷 켬 기본 — 미끼(고친 줄을 뺀 zone 사본 ⇒ c 가 uncaught 로 죽음)가 기대는 하루 중 마을 행 사건은 종전 세계에서 선다(켬 세계는 c 가 안 죽어 미끼 빨강 · 넷 '0' 8/0) · 판 세계를 넷 '0' 으로 묶음(제품 무관)
 const path = require('path'), fs = require('fs');
 const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..');
