@@ -14,7 +14,7 @@ const WebSocket = require(path.join(ROOT, 'node_modules/ws'));
 const FB = require(path.join(ROOT, 'scripts/fixture-boot'));
 const { DatabaseSync } = require('node:sqlite');
 const OUT = path.resolve(process.argv[2]), ARM = process.argv[3] || 'A', SHIFT = 8 * 3600000, MODE = String(process.argv[4] || 'none:60'), PBASE = +process.argv[5] || 42030;
-const [MK, MV] = MODE.split(':'), MN = +MV;
+const [MK, MV, MJV] = MODE.split(':'), MN = +MV, MJ = +MJV || 0;   // ★[T2120] stopjump:<초>:<ms> = 멈춘 사이에 벽시계 +ms(㉢)
 const JF = path.join(OUT, 'jump.txt'), OBS = path.join(__dirname, 'obs.cjs'), CJ = path.join(ROOT, 'scripts', 'clock-jump.js');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,10 +47,11 @@ function connect() {
   return new Promise((resolve, reject) => {
     const q = new URLSearchParams({ username: 'botT2097', password: 'pw2097pw', color: '#a05a20' });
     const ws = new WebSocket(`ws://localhost:${ZP}/?${q}`);
-    const C = { ws, me: null, inv: {}, lots: null, notices: [], added: [], upd: [], W: null };
+    const C = { ws, me: null, inv: {}, lots: null, notices: [], added: [], upd: [], W: null, types: {}, calMsgs: [] };
     const to = setTimeout(() => reject(new Error('접속 시간초과')), 120000);
     ws.on('message', (raw) => {
       let m; try { m = JSON.parse(String(raw)); } catch (e) { return; }
+      if (C.tally) { C.types[m.type] = (C.types[m.type] || 0) + 1; if (m.calendar || m.worldClock || m.day != null) C.calMsgs.push({ t: m.type, s: +((Date.now() - C.tally) / 1000).toFixed(1), cal: m.calendar && m.calendar.label, wc: m.worldClock, day: m.day }); }
       if (m.type === 'welcome') { const sf = m.self || m; C.me = { x: sf.x, y: sf.y }; if (m.inventory) C.inv = Object.assign({}, m.inventory);
         C.W = { calendar: m.calendar, worldClock: m.worldClock, lots: m.lots, simVillagesN: Array.isArray(m.simVillages) ? m.simVillages.length : null,
           simPop: Array.isArray(m.simVillages) ? m.simVillages.reduce((s, v) => s + (+v.pop || +v.population || (v.npcs ? v.npcs.length : 0) || 0), 0) : null,
@@ -113,10 +114,11 @@ const zoneLogPop = (f) => { const s = fs.readFileSync(f, 'utf8'); const j = [...
   rec.freezeAt = Date.now();
   if (MK === 'stop') { z.kill('SIGSTOP'); c.kill('SIGSTOP'); await sleep(MN * 1000); c.kill('SIGCONT'); z.kill('SIGCONT'); }
   else if (MK === 'jump') { fs.writeFileSync(JF, String(MN)); }
+  else if (MK === 'stopjump') { z.kill('SIGSTOP'); c.kill('SIGSTOP'); await sleep(3000); fs.writeFileSync(JF, String(MJ)); await sleep(MN * 1000 - 3000); c.kill('SIGCONT'); z.kill('SIGCONT'); }
   else await sleep(MN * 1000);
-  wakeAt = Date.now(); rec.wakeAt = wakeAt;
+  wakeAt = Date.now(); rec.wakeAt = wakeAt; const nW = C.notices.length; C.tally = wakeAt;
   await sleep(90000);
-  rec.closed = closed; rec.stayed = !closed && C.ws.readyState === 1;
+  rec.closed = closed; rec.stayed = !closed && C.ws.readyState === 1; rec.wakeNotices = C.notices.slice(nW).slice(0, 12); rec.wakeTypes = C.types; rec.wakeCal = C.calMsgs.slice(0, 12);
   close(C); await sleep(1500);
   C = await connect(); rec.W2 = C.W; rec.g2 = gday(C.W); await sleep(8000);
   rec.after = mine(); rec.upd2 = C.upd.filter((b) => [fire && fire.id, chest && chest.id].includes(b.id)).map((b) => ({ id: b.id, data: b.data }));
@@ -134,14 +136,17 @@ const zoneLogPop = (f) => { const s = fs.readFileSync(f, 'utf8'); const j = [...
   // 그 뒤 저장 · 다시 띄움이 깨끗한가 — 우아한 종료 → 같은 시계로 다시 띄움
   z.kill('SIGTERM'); await new Promise((r) => z.exitCode != null ? r() : z.on('exit', r)); rec.exit1 = z.exitCode;
   c.kill('SIGTERM'); await new Promise((r) => c.exitCode != null ? r() : c.on('exit', r));
-  const RS = MK === 'jump' ? MN : 0; if (RS) fs.writeFileSync(JF, '0');   // 다시 띄운 프로세스는 처음부터 뛴 벽시계(phase-pin 상수)로
+  const RS = MK === 'jump' ? MN : MK === 'stopjump' ? MJ : 0; if (RS) fs.writeFileSync(JF, '0');   // 다시 띄운 프로세스는 처음부터 뛴 벽시계(phase-pin 상수)로
   c = boot('central.js', CENV, RS); cu = await FB.waitUp(c, /central server up on/, { name: 'central' });
   z = boot('zone.js', ZENV, RS); zu = await FB.waitUp(z, /zone server up on/, { name: 'zone', capMs: 600000 }); rec.reboot = { ok: zu.ok, ms: zu.ms };
   await sleep(20000);
   rec.z3 = zoneLogPop(path.join(OUT, 'zone.js.' + (bootN - 1) + '.log'));
   { const s3 = js(fs.readFileSync(path.join(OUT, 'zone.js.' + (bootN - 1) + '.log'), 'utf8').split('\n'), 's'); rec.obs3 = s3[s3.length - 1] || null; }
+  // ★[T2120] 하루 더 — 다시 띄운 세계의 벽시계를 +1날(24분) 뛰어 마감 한 번 뒤에도 달력 ↔ 공식 차가 그대로인가
+  if (process.env.T2120_DAY_MORE !== '0') { fs.writeFileSync(JF, String(24 * 60000)); await sleep(30000); const s4 = js(fs.readFileSync(path.join(OUT, 'zone.js.' + (bootN - 1) + '.log'), 'utf8').split('\n'), 's'); rec.obs4 = s4[s4.length - 1] || null;
+    const C4 = await connect().catch((e) => null); if (C4) { rec.W4cal = C4.W && C4.W.calendar && C4.W.calendar.label; rec.g4 = gday(C4.W); close(C4); } }
   z.kill('SIGTERM'); await new Promise((r) => z.exitCode != null ? r() : z.on('exit', r)); rec.exit2 = z.exitCode; c.kill('SIGTERM'); await sleep(1500);
   rec.gran = granary(); save();
-  console.log(JSON.stringify({ mode: MODE, arm: ARM, stayed: rec.stayed, closed: rec.closed, g1: rec.g1, g2: rec.g2, obs: { pre: rec.obs.pre, post0: rec.obs.post0, postLast: rec.obs.postLast, econSeq: rec.obs.econSeq.slice(0, 12), maxBlockPre: rec.obs.maxBlockPre, blocksPost: rec.obs.blocksPost.slice(0, 10), errs: rec.obs.errs, jumpLines: rec.obs.jumpLines }, reboot: rec.reboot, z3: rec.z3, obs3: rec.obs3, exit: [rec.exit1, rec.exit2] }));
+  console.log(JSON.stringify({ mode: MODE, arm: ARM, stayed: rec.stayed, closed: rec.closed, g1: rec.g1, g2: rec.g2, obs: { pre: rec.obs.pre, post0: rec.obs.post0, postLast: rec.obs.postLast, econSeq: rec.obs.econSeq.slice(0, 12), maxBlockPre: rec.obs.maxBlockPre, blocksPost: rec.obs.blocksPost.slice(0, 10), errs: rec.obs.errs, jumpLines: rec.obs.jumpLines }, reboot: rec.reboot, z3: rec.z3, obs3: rec.obs3, obs4: rec.obs4, W4cal: rec.W4cal, g4: rec.g4, wakeNotices: rec.wakeNotices, wakeTypes: rec.wakeTypes, wakeCal: rec.wakeCal, W2cal: rec.W2 && rec.W2.calendar && rec.W2.calendar.label, exit: [rec.exit1, rec.exit2] }));
   process.exit(0);
 })().catch((e) => { rec.err = String(e && e.stack || e); save(); console.error(e); process.exit(1); });
