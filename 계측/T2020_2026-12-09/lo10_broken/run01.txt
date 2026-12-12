@@ -1,0 +1,12 @@
+
+=== T1582 — 켬 `lack` 차례 · 이어 붙인 통 · 쪽지 앞 · 깨어날 자리 미리 보냄 · 되돌림 · 끔 ===
+  자: 청크 1024 px · 상자 반 폭 1900 px · 먼 마을 농촌5 (청크 43,65) · 야생 자리 22016,59904 · 심을 길 5194칸
+  ✓ [전제] 자의 수는 정본 글자에서 · 먼 마을 · 야생 자리 · 심을 길을 골랐다  1024 · 1900 · true · true · 5194
+  ✓ Ⓔ 글자 약속 — 서버 `T1582_NEAR = 1500 + 400` = 클라 `TILE_RENDER_RADIUS = 1500`(34-m-renderloop) + `T1446_BPAD = 400`(00-const) (한쪽만 바뀌면 빨강)
+  ✓ ⓢ 손잡이 — 켬 안에서만(`T1529_WELCOME_BOX` 위 · `T1582_LACK_ORDER=0` 되돌림) · 옮김(teleport · `_wakeUp`) · 미리 보냄(`_t1453ViewTick`) 접점이 있다
+
+Ⓐ 켬 순간 이동 · Ⓑ 깨어날 자리 미리 보냄 — 기본(env 없음 = 켬 · T1609 · 같은 서버 · 쓰러짐 픽스처 켬)
+TypeError: Cannot read properties of undefined (reading 'has')
+    at judgeA (/home/user/Mini-wb/scripts/test-t1582-lack-order.js:222:79)
+    at /home/user/Mini-wb/scripts/test-t1582-lack-order.js:307:16
+rc=1

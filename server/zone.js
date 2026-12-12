@@ -42,7 +42,7 @@ const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-le
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
-const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR === '1';   // ★[T2071] 끔 기본 — 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄)
+const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR !== '0';   // ★[T2071] 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄) · ★[T2113] 켬 기본(되돌림 `T2071_FIRE_ON_FLOOR=0`)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -861,6 +861,36 @@ let prevActiveChunkKeys = new Set();
 //   집 여러채여도 분산됨. 걷는 속도면 큐가 안 쌓여 즉시.)
 let _buildingSendQueue = [];
 const BUILDING_SEND_PER_TICK = 120;
+// ★★[T2044 2026-12-11 · T2020 회부 1] **접속 첫 묶음(welcome)에 이미 실린 건물은 같은 줄의 켜짐 방송에서 그 소켓만 뺀다.**
+//   뿌리: 청크가 막 켜져 `_buildingSendQueue` 가 아직 덜 빠진 틱에 사람이 접속하면, welcome 은 켜진 청크 건물 전부(큐에 남은 것까지 · `activeChunkBuildings` · `_t1453WelBlds`)를 싣고
+//   위 드레인의 `broadcast` 는 큐에 남은 같은 건물을 `players` 에 든 그 소켓에도 보낸다(광장 604채 ≈ 120 KB 가 두 번 — 30판 중 5).
+//   고침: welcome 을 짓는 자리(`_t2044Mark`)가 그 소켓에 "welcome 에 실린 id"를 적고, 아래 드레인(`_t2044Cast`)이 그 소켓 몫에서만 그 id 를 한 번 빼고 보낸다 —
+//   적바림이 없는 소켓(이미 있던 손님 · 관측 소켓 · 승격 전)은 종전 글자 그대로(같은 글자 한 줄 · 같은 늦춤). 청크가 꺼지면 그 청크 id 는 적바림에서 뺀다(다시 켜지면 켜짐 방송이 와야 한다) · 큐가 비면 적바림을 거둔다.
+//   값 무변: 소켓이 쥐는 건물 id 집합은 같다(welcome 에 있는 것은 방송에서 빠지고 · 없는 것은 방송이 그대로). 되돌림 `T2044_WELCOME_ONCE=0` = 종전 `broadcast` 그대로.
+const T2044_WELCOME_ONCE = process.env.T2044_WELCOME_ONCE !== '0';
+const _t2044Socks = new Set();   // 적바림(`ws._t2044` = welcome 에 실렸고 아직 방송에서 안 뺀 건물 id 집합)이 선 소켓
+function _t2044Mark(ws, blds) {   // welcome 의 건물 몫을 짓는 자리에서 부른다 — 받은 배열을 그대로 돌려준다
+  if (T2044_WELCOME_ONCE && ws && blds && blds.length && _buildingSendQueue.length) { ws._t2044 = new Set(blds.map((b) => b.id)); _t2044Socks.add(ws); }
+  return blds;
+}
+function _t2044Clear() { for (const ws of _t2044Socks) delete ws._t2044; _t2044Socks.clear(); }
+function _t2044Cast(batch) {   // `broadcast({ type: 'buildings_spawn', buildings: batch })` 와 같은 글자 · 같은 늦춤 — 적바림 선 소켓만 몫에서 빠진 것을 뺀다
+  const full = JSON.stringify({ type: 'buildings_spawn', buildings: batch }), jobs = [];
+  const one = (ws) => {
+    if (!ws) return;
+    const S = ws._t2044; if (!S) { jobs.push([ws, full]); return; }
+    let keep = null;
+    for (let i = 0; i < batch.length; i++) {
+      const b = batch[i];
+      if (S.has(b.id)) { S.delete(b.id); if (!keep) keep = batch.slice(0, i); } else if (keep) keep.push(b);
+    }
+    if (!keep) jobs.push([ws, full]); else if (keep.length) jobs.push([ws, JSON.stringify({ type: 'buildings_spawn', buildings: keep })]);
+  };
+  for (const p of players.values()) one(p.ws);
+  for (const ws of observers.keys()) one(ws);
+  const go = () => { for (let i = 0; i < jobs.length; i++) rawSend(jobs[i][0], jobs[i][1]); };
+  if (LATENCY_MS > 0) setTimeout(go, LATENCY_MS); else go();
+}
 // ★★★[T432 2026-09-26 · ★PM 결정(위임) · 캐논 ⓑ① "관측자 없어도 실걸음"의 나머지 반] **마을 청크는 몸이 있으면 켜진다.**
 //   T410 이 idle 문을 열었더니 기본 손잡이의 주민은 **청크 문 둘**(결정·이동 — 활성 청크 안의 몸만)에 섰다(걸음 0 → 0) —
 //   이 함수가 사람·관측자 둘레만 켜서다. 손잡이 `T432_BODY_CHUNKS`(기본 **끔** · 켬은 값 뒤 PM · 되돌림 = 끔).
@@ -943,7 +973,9 @@ function updateActiveChunks() {
   //   틱당 120채씩 나눠 보내 클라가 안 멈춤. 걷는 속도면 큐가 비어있어 영향 없음.
   if (_buildingSendQueue.length) {
     const batch = _buildingSendQueue.splice(0, BUILDING_SEND_PER_TICK);
-    broadcast({ type: 'buildings_spawn', buildings: batch });
+    if (_t2044Socks.size) _t2044Cast(batch);   // ★[T2044] welcome 에 실린 건물은 그 소켓 몫에서 한 번 뺀다(적바림 선 소켓이 없으면 아래 한 줄 그대로)
+    else broadcast({ type: 'buildings_spawn', buildings: batch });
+    if (!_buildingSendQueue.length && _t2044Socks.size) _t2044Clear();   // 큐가 비면 적바림을 거둔다(옛 id 가 훗날 켜짐 방송을 막지 않게)
   }
 }
 
@@ -1110,6 +1142,7 @@ function deactivateChunk(cx, cy, liveKeys) {
     broadcast({ type: 'buildings_removed', ids: Array.from(c.buildings.keys()) });
     // 아직 안 보낸 큐의 이 청크 건물은 빼기 (보내자마자 제거되는 낭비·불일치 방지)
     if (_buildingSendQueue.length) { const _k = chunkManager.keyOf(cx, cy); _buildingSendQueue = _buildingSendQueue.filter(b => b._chunkKey !== _k); }
+    if (_t2044Socks.size) { for (const ws of _t2044Socks) { const S = ws._t2044; if (S) for (const id of c.buildings.keys()) S.delete(id); } }   // ★[T2044] 꺼진 청크 id 는 적바림에서 뺀다 — 다시 켜지면 켜짐 방송이 이 소켓에도 와야 한다
     // 실제 메모리 해제 — buildings Map + chunk에서 제거. (snapshot 후 순회: removeBuilding이 c.buildings 변형)
     let stairRemoved = false;
     const _bs = Array.from(c.buildings.values());
@@ -1446,8 +1479,8 @@ function _t1453On(url) { return T1453_VIEW_SEND && !(url && url.searchParams && 
 //      방송의 `seq`(하루 경계 번호)보다 늦게 든 청크(적바림 값 ≥ seq)는 그 소켓 몫에서 뺀다 — 경계 뒤에 그때 값(방송보다 새 값)으로 이미 받았다.
 const T1493_ROAD_BOX = process.env.T1493_ROAD_BOX !== '0' && !!Roads.T1448;   // ★[T1529] 켬 기본 · 되돌림 `=0`
 if (process.env.T1493_ROAD_BOX === '1' && !Roads.T1448) console.warn('[zone] 🛤️ [T1493] T1493_ROAD_BOX=1 이지만 T1448_ROAD_GRID 가 꺼져 있다 — 무동작(길 칸 배열 켬 위에서만)');
-// ★★★[T1529 2026-11-30 · 지시 T1529 할 일 3 · 정해진 것 4] **접속 첫 묶음(welcome)은 보이는 구역 · 클라가 아직 없는 것만** — 손잡이 `T1529_WELCOME_BOX`(`=== '1'` 만 켬 · **끔 기본** ·
-//   끔 = 종전 글자 · `T1493_ROAD_BOX` 켬 위에서만(꺼져 있으면 무동작 · `=1` 이면 부팅 로그 한 줄) · 켬은 존을 다시 띄워야 선다). 진단(보고/T1529 §2): 켬 welcome 의 남은 몫은
+// ★★★[T1529 2026-11-30 · 지시 T1529 할 일 3 · 정해진 것 4] **접속 첫 묶음(welcome)은 보이는 구역 · 클라가 아직 없는 것만** — 손잡이 `T1529_WELCOME_BOX`(★[T1609] **켬 기본** — `'0'` 만 끔 · 빈 값도 켬 · 처음엔 `=== '1'` 만 켬 · 끔 기본이었다 · T1553 이 켰다가 먼 옮김 코너로 보류 · T1582 가 고친 뒤 판정 109 대로 다시 켰다 ·
+//   `'0'`(끔) = 종전 글자 · `T1493_ROAD_BOX` 켬 위에서만(꺼져 있으면 무동작 · `=1` 이면 부팅 로그 한 줄) · 켬은 존을 다시 띄워야 선다). 진단(보고/T1529 §2): 켬 welcome 의 남은 몫은
 //   건물(켜진 청크 전부 — 라이브 사본 4,706채 950 KB) · 지형(817 KB — 클라는 로비 `/terrain.json` 으로 같은 절을 이미 가졌다) · 마을 영토(233 KB) · 짐승(존 전체 449마리 58 KB) · 나머지 표.
 //   켬:
 //   ⓐ 건물 — T1453 의 건물 몫 문 그대로(`_t1453WelBlds` 둘레 청크만 · 켜졌는데 안 실은 청크는 `lack` — 둘레에 들면 그 소켓에만 · 꺼지면 적바림에서 뺀다) — 사본 0.
@@ -1455,9 +1488,87 @@ if (process.env.T1493_ROAD_BOX === '1' && !Roads.T1448) console.warn('[zone] �
 //      둘레로 자르지 않는다: 큰 지도(강 중심선 · `80-bigmap`) · 미니맵 · 물 판정이 존 지형을 통째로 쓴다(자르면 큰 지도가 빈다 — 하네스 미끼 ③) — 클라가 이미 가진 통째를 다시 안 보낼 뿐.
 //   ⓒ 짐승 — 존 전체 대신 첫 틱이 보낼 그 원(`qtMobs.queryCircle(자리, AOI_RADIUS)`) 안만 — 클라는 틱에 없는 짐승을 지운다(`30-n-net` "AOI 시야 밖으로 나간 mob 정리") ⇒ 첫 틱부터 같은 그림.
 //   마을 영토 · 그 밖 표는 그대로(마을 창 · 말풍선 · 자연물 막음이 마을마다 통째로 쓴다 — 보고 §2 표).
-const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX === '1' && T1493_ROAD_BOX; // ★[T1553] 켬 기본 보류 — 둘레 밖 켜진 먼 마을로 옮겨지면 화면 안 건물이 1.4 ~ 3.2초 늦게 든다(느린 망 · 보고/T1553 §2 · 회부 1)
+const T1529_WELCOME_BOX = process.env.T1529_WELCOME_BOX !== '0' && T1493_ROAD_BOX;   // ★[T1609] 켬 기본 — `'0'` 만 끔(빈 값도 켬 · T1448 · T1493 과 같은 꼴) · 되돌림 `=0` = 종전 글자 · 판정 109(고친 뒤 켠다 — 먼 옮김 화면 안 늦음은 T1582 가 0 으로)
 if (process.env.T1529_WELCOME_BOX === '1' && !T1493_ROAD_BOX) console.warn('[zone] 🛤️ [T1529] T1529_WELCOME_BOX=1 이지만 T1493_ROAD_BOX 가 꺼져 있다 — 무동작(길 둘레 켬 위에서만)');
 function _t1529On(url) { return T1529_WELCOME_BOX && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
+// ★★★[T1582 2026-12-03 · 지시 T1582 · T1553 회부 1] **켬(`T1529_WELCOME_BOX`)의 `lack` 은 가까운 청크부터 · 청크마다 한 묶음 · 화면에 들 몫은 "옮겨졌다" 쪽지보다 먼저** —
+//   까닭(보고/T1553 §2 코너 판): 둘레 밖 켜진 먼 마을로 한 번에 옮겨지면(되살아남) 새 둘레 5 × 5 의 `lack` 이 `buildings_spawn` **한 묶음**(5,333 ~ 9,077채 · 글자 1.0 ~ 1.8 MB ·
+//   화면 안은 그중 973 ~ 1,364채)으로 **쪽지 뒤에** 갔다 — `_wakeUp` 의 `player_respawn` 은 틱 끝(`tickDowned`)에 가고 둘레 몫(`_t1453ViewTick`)은 다음 틱 머리라서.
+//   느린 망(42.5 KB/s)에서 클라가 새 자리를 그린 뒤 화면 안 건물이 1.4 ~ 3.2초 늦게 들었다(끔은 접속 때 다 받아 0).
+//   켬 — 셋(되돌림 `T1582_LACK_ORDER=0` = 켬 안에서 T1553 그대로 · 끔 = 종전 글자 그대로 — 이 절 무동작):
+//   ⓐ **차례 · 묶음** — 둘레에 새로 든 `lack` 청크를 자리에서 그 청크 사각까지의 L1 거리(|dx| + |dy| — 아이소 화면은 월드에서 마름모라 화면에 먼저 드는 차례) 가까운 것부터
+//      **여러 통**(`buildings_spawn` — 차례대로 이어 붙여 한 통이 압축 문턱 이상 · ⓓ)으로 보낸다. 클라가 건물을 그릴 수 있는 상자(`T1582_NEAR` — 그 밖 건물은 클라가 안 그린다) 안의 청크는 **지금**,
+//      밖의 청크(5 × 5 둘레의 가장자리 — 걸어서 닿으려면 30초 넘게 남는다)는 소켓 줄 `V.q` 에 넣어 **틱마다 한 통씩**(같은 차례) — 화면 밖 몫 1 MB 가 틱 쪽지를 막지 않는다.
+//   ⓑ **옮김** — `_wakeUp`(되살아남 · 이송 · 구조) · `teleport_debug` 는 자리를 쓴 **바로 뒤 · 쪽지(`player_respawn` · notice) 앞**에 그 소켓 둘레 몫(`_t1453ViewOne` — 길 · ⓐ)을 낸다
+//      ⇒ 같은 소켓 · 같은 차례라 클라가 새 자리로 가는 순간 화면 상자 안 건물 · 길이 이미 들어 있다(망이 느리면 쪽지가 그만큼 늦다 — ⓒ 가 그 몫을 앞당긴다).
+//   ⓒ **미리 보냄** — 깨어날 자리가 정해지면(`resolveDowned` 가 `_deadUntil` · `_wakeSpot` 을 쓴 뒤 — 깨어나기까지 2분 넘게 남는다 · `DOWN_WAKE_GAMEMIN` + 거리 ÷ 이속)
+//      그 자리 화면 상자 안의 `lack` 청크를 **틱마다 한 통씩**(그 자리에서 가까운 것부터) 미리 보낸다 ⇒ 깨어나는 순간 ⓑ 가 보낼 건물이 없다(쪽지도 안 늦는다).
+//      몸 상태에서 바로 읽는다(새 장부 0) — 구조되면(`_wakeUp` 이 `_deadUntil` 을 지운다) 그친다 · 보낸 청크는 `lack` 에서 빠지니 두 번 안 간다(꺼지면 종전 `_t1453Forget` 그대로).
+//   `T1582_NEAR` = 클라 건물 그리기 상자 반 폭 = `34-m-renderloop` `VIEW_RADIUS`(= `TILE_RENDER_RADIUS` 1,500) + `00-const` `T1446_BPAD`(400) — 화면 크기 · 배율(ZOOM ≥ 1)과 무관한 상한이라
+//   어떤 화면이든 그 상자 안만 그린다(서버는 화면 크기를 모른다). 클라 두 수가 바뀌면 이 수도 같이(하네스 `test-t1582-lack-order` 가 글자로 문다).
+const T1582_LACK_ORDER = T1529_WELCOME_BOX && process.env.T1582_LACK_ORDER !== '0';
+const T1582_NEAR = 1500 + 400;
+const _t1582St = { msgs: 0, chunks: 0, n: 0 };   // 보낸 통 · 청크 · 건물 누계 — 하네스 · 판 자
+function _t1582E(x, y, k, cx, cy) {   // 청크 하나의 거리 — 자리에서 청크 사각까지 L1(차례) · 체비쇼프(그리기 상자 안인가)
+  const S = chunkManager.chunkSize, x0 = cx * S, y0 = cy * S;
+  const dx = x < x0 ? x0 - x : (x > x0 + S ? x - x0 - S : 0), dy = y < y0 ? y0 - y : (y > y0 + S ? y - y0 - S : 0);
+  return { k, l1: dx + dy, ch: dx > dy ? dx : dy };
+}
+function _t1582Cmp(a, b) { return a.l1 - b.l1 || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0); }   // 가까운 것부터 · 같으면 키 차례(결정론)
+// ⓓ **통 크기 — 압축 문턱 이상으로 잇는다**(실측 보고/T1582 §2: 청크마다 한 통이면 대부분 64 KB 밑이라 압축 없이(`perMessageDeflate.threshold` = `T1125_BIG`) 날 글자로 가서
+//    느린 망에서 쪽지가 6 ~ 10초 늦었다 — 한 묶음 압축 판은 1.4 ~ 3.2초). 거리 차례 그대로 청크를 이어 붙이다가 글자가 `T1125_BIG` 에 닿으면 한 통을 낸다(마지막 통만 작을 수 있다).
+//    글자는 `send(ws, { type: 'buildings_spawn', buildings })` 와 같다(같은 늦춤 · 조각을 한 번만 글자로 바꾼다).
+function _t1582Piece(V, k) {   // 청크 하나 — `lack` 에서 빼고 그 건물 글자 조각('{…},{…}' — 배열 괄호 없이) · 그 사이 꺼졌거나 이미 갔거나 비었으면 null
+  if (!V.lack.has(k)) return null;
+  V.lack.delete(k);
+  const c = chunkManager.chunks.get(k); if (!c || !c.buildings.size) return null;
+  _t1582St.chunks++; _t1582St.n += c.buildings.size;
+  return JSON.stringify(Array.from(c.buildings.values())).slice(1, -1);
+}
+function _t1582Out(ws, parts) {   // 조각들 → `buildings_spawn` 한 통
+  const str = '{"type":"buildings_spawn","buildings":[' + parts.join(',') + ']}';
+  _t1582St.msgs++;
+  if (LATENCY_MS > 0) setTimeout(() => rawSend(ws, str), LATENCY_MS); else rawSend(ws, str);
+}
+function _t1582Burst(ws, V, ks, cap) {   // 키 차례대로 이어 붙여 `T1125_BIG` 에 닿을 때마다 한 통 · cap = 이번에 낼 통 수 상한(지금 = 끝없음 · 줄 · 미리 = 1) · 돌려준 값 = 쓴 키 수
+  let parts = [], len = 0, sent = 0, i = 0;
+  while (i < ks.length) {
+    const s = _t1582Piece(V, ks[i++]); if (s === null) continue;
+    parts.push(s); len += s.length + 1;
+    if (len >= T1125_BIG) { _t1582Out(ws, parts); parts = []; len = 0; if (++sent >= cap) break; }
+  }
+  if (parts.length) _t1582Out(ws, parts);
+  return i;
+}
+function _t1582Send(ws, V, L, x, y) {   // ⓐ 둘레에 새로 든 `lack` 청크 — 그리기 상자 안은 지금(가까운 것부터) · 밖은 줄
+  const E = []; for (const [k, cx, cy] of L) E.push(_t1582E(x, y, k, cx, cy));
+  E.sort(_t1582Cmp);
+  const now = [], far = [];
+  for (const e of E) (e.ch <= T1582_NEAR ? now : far).push(e.k);
+  if (now.length) _t1582Burst(ws, V, now, Infinity);
+  V.q = far.length ? far : null;   // 앞 줄은 갈음한다 — 새 둘레에 든 청크는 위 L 에 다 들었고, 둘레 밖으로 나간 것은 `lack` 그대로(다시 둘레에 들면 그때 간다)
+}
+function _t1582Drain(ws, V) {   // ⓐ 줄 — 틱마다 한 통(가까운 것부터) · 다 비면 줄을 지운다
+  const q = V.q;
+  q.splice(0, _t1582Burst(ws, V, q, 1));
+  if (!q.length) V.q = null;
+}
+function _t1582Pre(ws, V, sx, sy) {   // ⓒ 깨어날 자리 그리기 상자 안의 `lack` 청크 — 틱마다 한 통(그 자리에서 가까운 것부터)
+  if (!V.lack.size) return;
+  const E = [];
+  for (const [k, cx, cy] of _t1453Keys(sx, sy)) {
+    if (!V.lack.has(k)) continue;
+    const e = _t1582E(sx, sy, k, cx, cy);
+    if (e.ch <= T1582_NEAR) E.push(e);
+  }
+  if (!E.length) return;
+  E.sort(_t1582Cmp);
+  _t1582Burst(ws, V, E.map((e) => e.k), 1);
+}
+function _t1582Jump(p) {   // ⓑ 옮김 — 자리를 쓴 바로 뒤 · 쪽지 앞에 그 소켓 둘레 몫(길 · 그리기 상자 안 건물 — 나머지는 줄)
+  if (!T1582_LACK_ORDER || !p || p.isNpc || !p.ws || !p.ws._t1453 || p.handingOff) return;
+  _t1453ViewOne(p.ws, p.x, p.y);
+}
 function _t1493RoadsOn(url) { return (T1453_VIEW_SEND || T1493_ROAD_BOX) && !(url && url.searchParams && url.searchParams.get('t1453full') === '1'); }
 const _t1493St = { casts: 0, cells: 0, sent: 0, sockets: 0, full: 0 };   // 하루 방송 거르기 누계(칸 · 보낸 칸 · 받은 소켓 · 통째 소켓)
 function _t1493Cast(obj) {   // Roads.init 방송 — `road_cells` 만 소켓마다 거른다(그 밖 꼴은 종전 `broadcast`)
@@ -1512,17 +1623,19 @@ function _t1453WelBlds(ws) {   // welcome 건물 — 켜진 청크(종전 차례
 function _t1453ViewOne(ws, x, y) {   // 소켓 하나 — 청크가 바뀐 판에만 둘레에 새로 든 청크 몫(길 · 안 보낸 건물)을 보낸다
   const V = ws && ws._t1453; if (!V) return;
   const c0 = chunkManager.chunkXY(x, y), ck = c0.cx + '_' + c0.cy;
-  if (V.ck === ck) return;
+  if (V.ck === ck) { if (V.q) _t1582Drain(ws, V); return; }   // ★[T1582 ⓐ] 켬 — 청크가 그대로면 줄에서 하나(끔 · 되돌림은 `V.q` 가 안 서서 종전 그대로)
   V.ck = ck;
   const roads = [], blds = [], keys = _t1453Keys(x, y), rs = Roads.rollSeq ? Roads.rollSeq() : 0;
   const drop = T1493_ROAD_BOX ? _t1529Drop(V, keys) : null;   // ★[T1529 ⓓ] 켬 — 둘레 밖으로 나간 청크(적바림에서 뺀다 · 다시 들면 아래 줄이 다시 보낸다)
+  const L = T1582_LACK_ORDER ? [] : null;   // ★[T1582 ⓐ] 켬 — 새로 든 `lack` 청크는 모아서 아래 길 뒤에 차례대로(한 묶음 대신)
   for (const [k, cx, cy] of keys) {
     if (!V.r.has(k)) { V.r.set(k, rs); _t1453RoadsOf(cx, cy, roads); }
-    if (V.lack.has(k)) { V.lack.delete(k); const c = chunkManager.chunks.get(k); if (c) for (const b of c.buildings.values()) blds.push(b); }
+    if (V.lack.has(k)) { if (L) { L.push([k, cx, cy]); continue; } V.lack.delete(k); const c = chunkManager.chunks.get(k); if (c) for (const b of c.buildings.values()) blds.push(b); }
   }
   if (drop) { send(ws, { type: 'road_drop', n: chunkManager.chunkSize / 32, ch: drop }); _t1529St.drops++; _t1529St.chunks += drop.length / 2; }   // ★[T1529 ⓓ] 버림이 새로 든 청크 몫보다 먼저(같은 소켓 · 같은 차례)
   if (roads.length) send(ws, { type: 'road_cells', cells: roads });
   if (blds.length) send(ws, { type: 'buildings_spawn', buildings: blds });
+  if (L) _t1582Send(ws, V, L, x, y);   // ★[T1582 ⓐ ⓓ] 가까운 것부터 · 이어 붙여 압축 문턱 이상 한 통씩 · 그리기 상자 밖은 줄(L 이 비어도 앞 줄을 갈음한다)
 }
 // ★[T1529 ⓓ] 적바림에서 둘레(keys — `_t1453Keys` 그 둘레) 밖 청크를 빼고 그 자리 [cx, cy, …] 를 돌려준다(없으면 null)
 const _t1529St = { drops: 0, chunks: 0 };   // 버림 누계(쪽지 · 청크 — 하네스 · 판 자)
@@ -1539,7 +1652,11 @@ function _t1529Drop(V, keys) {
 // ★[T1529 ⓒ] welcome 짐승 — 첫 틱이 보낼 그 원(`visibleMobs` 와 같은 물음 · 같은 반지름) · 격자가 아직 없으면(첫 틱 전) 종전 존 전체
 function _t1529Mobs(x, y) { return qtMobs ? qtMobs.queryCircle(x, y, AOI_RADIUS) : Array.from(mobs.values()); }
 function _t1453ViewTick() {   // 틱 쪽지 앞 — 사람(넘기는 중 뺌) · 관측 소켓
-  for (const p of players.values()) { if (p.isNpc || !p.ws || p.handingOff) continue; _t1453ViewOne(p.ws, p.x, p.y); }
+  for (const p of players.values()) {
+    if (p.isNpc || !p.ws || p.handingOff) continue;
+    _t1453ViewOne(p.ws, p.x, p.y);
+    if (T1582_LACK_ORDER && p._deadUntil && p._wakeSpot && p.ws._t1453) _t1582Pre(p.ws, p.ws._t1453, p._wakeSpot.x, p._wakeSpot.y);   // ★[T1582 ⓒ] 깨어날 자리가 정해졌으면 그 자리 몫을 하나 미리
+  }
   for (const [ws, d] of observers) _t1453ViewOne(ws, d.viewerX, d.viewerY);
 }
 function _t1453Forget(cx, cy) {   // 청크가 꺼짐 — 켜졌는데 안 보낸 청크 적바림에서 뺀다(다시 켜지면 종전 켜짐 방송이 간다)
@@ -8956,7 +9073,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1455_BRIDGE_DECAY && _t1455Site.size ? { t1455: _t1455Payload() } : {}),   // ★[T1455] 마을 다리 낡음(칸 · 배수 · 끊김 — 끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1441_NO_OUTSIDER_BUILD ? { t1441: 1 } : {}),   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬에서만 칸이 선다)
       ditches: ditchPayload(),         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,...] — 마을 소유 사물(부팅 후 불변)이라 welcome 1회
-      buildings: (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
+      buildings: _t2044Mark(ws, (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings()),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
       rooms: Rooms.allRooms().map(Rooms.wireRoom),   // ★[배치 18 ①] 방은 서버가 판정한다 — 클라는 받아 쓰기만(사본 방지)
       worldClock: Object.assign({
         epoch: WORLD.worldEpoch,
@@ -9501,7 +9618,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1455_BRIDGE_DECAY && _t1455Site.size ? { t1455: _t1455Payload() } : {}),   // ★[T1455] 마을 다리 낡음(칸 · 배수 · 끊김 — 끔이면 칸이 없다 · welcome 바이트 동일)
       ...(T1441_NO_OUTSIDER_BUILD ? { t1441: 1 } : {}),   // ★[T1441 ①] 짓기 미리보기가 서버에 남의 마을 땅을 묻는다(켬에서만 칸이 선다)
     ditches: ditchPayload(),         // ★[11차 T3 환호] 도랑 셀 flat [cx,cy,...] — 마을 소유 사물(부팅 후 불변)이라 welcome 1회
-    buildings: (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings(),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
+    buildings: _t2044Mark(ws, (_t1453On(url) || _t1529On(url)) ? _t1453WelBlds(ws) : activeChunkBuildings()),   // ★[T1453] 켬 = 켜진 청크 중 둘레만 · ★[T1529 ⓐ] 같은 문
     rooms: Rooms.allRooms().map(Rooms.wireRoom),   // ★[배치 18 ①] 방은 서버가 판정한다 — 클라는 받아 쓰기만(사본 방지)
     groundItems: Array.from(groundItems.values()), // Phase 14.23
     mobs: (_t1529On(url) ? _t1529Mobs(player.x, player.y) : Array.from(mobs.values())).map(m => ({ mid: m.mid, type: m.type, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, tameOwner: m.tameOwner || null, tameOwnerName: m.tameOwnerName || null })),   // ★[T1529 ⓒ] 켬 = 첫 틱이 보낼 원 안만
@@ -9827,6 +9944,7 @@ function handlePlayerInput(player, raw) {
     }
     player.vx = 0; player.vy = 0;
     player.dirty = true;
+    _t1582Jump(player);   // ★[T1582 ⓑ] 켬 — 새 자리 둘레 몫을 쪽지 앞에(`_wakeUp` 과 같은 차례 — 코너 판의 대용이 되살아남과 같은 길을 탄다)
     console.log(`[${ZONE_ID}] 🌀 teleport ${player.name} → (${tx},${ty})`);
     send(ws, { type: 'notice', text: `🌀 텔레포트 → (${tx},${ty})` });
   }
@@ -9953,6 +10071,9 @@ function handlePlayerInput(player, raw) {
     for (const k of ['cold', 'fatigue', 'injury', 'morale']) {
       if (typeof msg[k] === 'number') b[k] = Math.max(0, Math.min(1, msg[k]));
     }
+    // ★[T2126] 추위를 세우면 잘리지 않은 추위(`coldU` · T2045 켬 기본 뒤)도 함께 지운다 — 안 지우면 다음 걸음이 옛 u(> 1)에서 수렴을 이어
+    //   방금 0 으로 세운 cold 가 곧장 1 로 돌아갔다(e2e-ui ⑥ 전제 · ⑨ⓑ · ⑩ⓑ 빨강). `E2E_GIVE` 문 안 — 운영 부팅엔 도달 0(값 무변).
+    if (typeof msg.cold === 'number') delete b.coldU;
     send(player.ws, { type: 'gauges', hunger: Math.round(player.hunger), thirst: Math.round(player.thirst),
       vp: Math.round(player.vp || 0), cold: !!player._cold, body: Body.selfPayload(player) });
     // ★[T11] 소속도 세울 수 있게 한다 — `test-handoff-body` 가 **존을 넘어 소속이 사는지**를 재려면
@@ -12182,7 +12303,7 @@ function seasonColdNow() {
 // ★[T1518] 몸 기온의 일교차 위상 — 플레이어 몸(`_gaugeStep`)과 집 안 마을 몸(`_t1518NpcCold`)이 같은 식 하나를 쓴다(사본 0 · 식은 종전 그대로).
 //   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
 function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
-const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬(몸 추위 · 판정 121) · `'0'` = 끔 · econ 나무꾼 저울은 `T1518_FUEL_ECON`(sim/economy-sim.js)
 // ★★[T1861 2026-12-07 · T1859 회부 1 · 같은 손잡이 `T1518_FUEL_COLD` 안] 집 안 몸에 추위 한 걸음이 0번 닿던 버그 고침.
 //   까닭: 종전 부름 자리는 `decideNpcBehavior` 안이었는데, 집 안에 서 있는 · 자는 몸은 첫 거름(T1322 `_t1322Skip` · T1337 잠 표 · T1348 · T1365 일 표)이
 //   결정 문을 통째로 건너뛰어 그 자리에 한 번도 안 왔다(T1859 판: 부름 583만 번 = 집 밖 582.7만 + 몸마다 첫 부름).
@@ -12275,7 +12396,8 @@ function _t1518NpcCold(p, now) {
   if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
-  const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  if (!clothes && SimVillages.T2078_NPC_CLOTH_WARM) warmth = SimVillages.t2078Warmth(p);   // ★[T2078] 켬 = 장비 칸이 없으면 그림 옷(`_simCloth`) 재질의 방한(끔 = 이 줄 안 섬)
   const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now);
   const _dPh = _bodyDayPh(p, now, _dT);
   let _m = 0; try { _m = require('./calendar').dateOf(_day).month; } catch (e) { _m = 0; }   // 셈 칸(겨울 석 달)만 쓴다
@@ -12467,7 +12589,19 @@ function isNearCampfire(p) {
   for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (!T1565_FIRE_FUEL || _ffNear(b, _ffNowFn())) return true; } }
   //   ★[T1066] 움집 화덕도 몸을 데운다 — 요리 창과 **같은 목록**(`_facilities` 의 화덕 · 같은 반경 줄) · 끔이면 이 줄 무동작
   if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0) for (const b of _bldNear(p.x, p.y, 100)) { if (b.hearth && Math.hypot(b.x - p.x, b.y - p.y) < 100) return true; }
+  if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0 && _hutHearthOf(p)) return true;   // ★[T2116 덧] 화덕이 있는 움집 발자국 안 = 거리 무관 불 곁
   return false;
+}
+// ★[T2116 덧 · PM "할 일 0" 12-12] 화덕이 있는 움집의 같은 실내(그 움집 발자국 `data.hut` 칸 안)에 선 몸은 화덕과의 거리와 무관하게 불 곁 — 100 px 원은 6×4 구석(115 px)을 놓쳐
+//   불이 3.5 칸 옆에 타는 집 안에서 손님이 얼었다(S15 T2116 실제 시계 판). 발자국 밖은 100 px 줄 그대로. 그 화덕이 시설 목록에 있을 때만(땔감 켬 내 움집 = T2096 빠짐 · 그 집 불은 모닥불 길).
+function _hutHearthOf(p) {
+  const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S);
+  for (const b of _bldNear(p.x, p.y, 8 * S)) {
+    if (!b.hearth || !b.carrier) continue;
+    const R = b.carrier.data && b.carrier.data.hut;
+    if (Array.isArray(R) && R.length >= 4 && cx >= R[0] && cx <= R[2] && cy >= R[1] && cy <= R[3]) return b;
+  }
+  return null;
 }
 // 장비 사용 마모(설계 §5: 인스턴스별이라 econ 전역 피드백 0). 파손 시 자동 해제·알림. wear마다 저장 안 함(도구 레거시 동형 — 성능).
 function wearEquipment(player, slot, amount) {
@@ -13377,19 +13511,43 @@ function _facilities(now) {
     _facIdx.list = []; _facIdx.byId = new Map();
     for (const b of buildings.values()) {
       if (Facility.FACILITIES[b.type]) _facIdx.list.push(b);
-      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) for (const e of _t1066Hearths(b)) { _facIdx.list.push(e); _facIdx.byId.set(e.id, e); }
+      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) {
+        const _own = _t2096OwnHut(b);   // ★[T2096] 땔감 켬 = 내 움집 화덕은 공짜 불이 아니다(목록에서 빠진다)
+        for (const e of _t1066Hearths(b)) {
+          if (_own && !_t2113Left(e)) continue;
+          e._t2113Old = _own;   // ★[T2113] 빠진 화덕이라도 걸어 둔 요리가 남았으면 받기만 하는 시설로 남긴다(데움 · 새 요리 0 · 받으면 다음 바퀴에 빠진다)
+          _facIdx.list.push(e); _facIdx.byId.set(e.id, e);
+        }
+      }
     }
     _facIdx.n = buildings.size; _facIdx.at = t;
   }
   return _facIdx.list;
 }
 //   ★[T1066] 시설 id → 시설(건물 행 · 화덕) — 수령 문이 bid 로 찾는 자리(화덕은 건물 행이 아니라 이 목록에만 있다)
+// ★★[T2096 · PM 결정 "땔감을 켠 세계에서 한 집에 불은 하나"] 손잡이 = `T1565_FIRE_FUEL`(끔 = 종전 바이트 · 새 손잡이 · 새 수 0).
+//   켬 = 플레이어가 지은 움집(완공 앵커 'hut' 행이 있는 발자국 — 마을 NPC 집 · 의뢰 집 · 쉼터는 앵커가 없다)의 화덕(실내 · 마당)은 시설 목록에서 빠진다
+//   → 공짜로 데우지도 · 요리하지도 않는다. 그 집의 불은 실내 화덕 칸에 놓는 모닥불 하나(= 땔감을 먹는 불 · 꺼짐 글 · 요리 거절 · 저장이 모닥불 길 그대로).
+//   실내 화덕 칸은 땔감 켬이면 바닥 · '움집' 행이 있어도 모닥불을 받는다(`_tryBuildAt` · `T2071_FIRE_ON_FLOOR` 와 따로).
+function _t2096OwnHut(carrier) { return !!(T1565_FIRE_FUEL && carrier && carrier.data && Array.isArray(carrier.data.hut) && _t1438AnchorOf(carrier.data.hut)); }
+function _t2096HearthAt(gx, gy, list) {
+  const S = BUILDING_SIZE, cx = Math.floor(gx / S), cy = Math.floor(gy / S);
+  for (const b of list) {
+    if (b.type !== 'floor' || (b.floor | 0) !== 0 || !b.data || !Array.isArray(b.data.hut) || Math.floor(b.x / S) !== cx || Math.floor(b.y / S) !== cy) continue;
+    if (!_t1438AnchorOf(b.data.hut)) return false;
+    const e = HutHearth.hearthsOf(b.data.hut, S, !!b.data.small).find((h) => h.key === 'in');
+    return !!(e && e.cx === cx && e.cy === cy);
+  }
+  return false;
+}
 function _facilityById(id) { const b = buildings.get(id); if (b) return b; if (!T1066_VILLAGE_FIRE) return undefined; _facilities(); return _facIdx.byId.get(id); }
-function _bldNear(x, y, r) {
+function _bldNear(x, y, r, withOld) {
   const out = [];
-  for (const b of _facilities()) if (Math.hypot(b.x - x, b.y - y) <= r) out.push(b);
+  for (const b of _facilities()) if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b);   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
   return out;
 }
+//   ★[T2113] 옛 화덕 대기열 — 땔감 켬 전에(끔 세계) 내 움집 화덕에 걸어 둔 요리(캐리어 행 `t1066` 칸 · 저장 꼴 그대로)가 남았나
+function _t2113Left(e) { const c = e && e.carrier, t = c && c.data && c.data.t1066, d = t && t[e.hearth]; return !!(d && Array.isArray(d.queue) && d.queue.length); }   // 캐리어 칸을 바로 읽는다(시설 `data` 게터는 빈 칸을 만든다)
 // 이 사람이 지금 쓸 수 있는 시설(창) — 없으면 null.
 function facilityFor(player, kind) {
   const r = (Facility.FACILITIES.workbench.range) + 8;
@@ -13409,7 +13567,7 @@ function _facilityMine(player, b) {
 function craftQueuePayload(player) {
   const now = Date.now();
   const out = [];
-  for (const b of _bldNear(player.x, player.y, 1200)) {
+  for (const b of _bldNear(player.x, player.y, 1200, true)) {   // ★[T2113] 받기만 하는 옛 화덕도 보인다(받을 것 · 굽는 중)
     if (!Facility.FACILITIES[b.type]) continue;
     const jobs = Facility.view(b, now).filter((j) => j.owner === player.playerId);
     if (!jobs.length) continue;
@@ -17203,8 +17361,10 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
 
   // 같은 (x,y,floor)에 다른 건축물 없는지 — quadtree + floor 일치만 체크
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
+  const _h2096 = (T1565_FIRE_FUEL && type === 'campfire' && floor === 0) ? _t2096HearthAt(gx, gy, nearBuilds) : false;   // ★[T2096] 땔감 켬 = 내 움집 실내 화덕 칸에 불 붙이기(그 칸 바닥 · '움집' 행은 막지 않는다)
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
+    if (_h2096 && (b.type === 'floor' || b.type === 'hut')) continue;   // ★[T2096]
     if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2083] 움집 가운데('움집' 행 자리 = 화덕 자리 · 행은 그대로)도 연다   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
@@ -19138,6 +19298,7 @@ function __testBind() {
     // ── 조업 **페이싱** 실측(2026-08-02f ②) ── 단조까지 이어야 사슬 한 바퀴의 실시간이 나온다
     doCraftEquipment, EQUIPMENT_RECIPES, Facility, facilityFor, _facilityMine, doCraftCollect,
     T1066_VILLAGE_FIRE, isNearCampfire, _facilityById,   // ★[T1066] 움집 화덕 하네스(`test-t1066-village-fire` · 내보내기만)
+    _hutHearthOf, _t2116Bind: () => __t2023Bind(),   // ★[T2116 덧] 움집 발자국 안 불 곁(`test-t2116-hut-corner-warm`)
     sendFacility, _facilityRecipes, craftQueuePayload, BUILDING_COST, BUILDING_RECIPES, PlayerItems,
     _t1118T, _t1118On,   // ★[T1118] 시설 위 날 — 하네스(`test-t1118-rack-age`)가 같은 자(순간 · 날)로 기대값을 센다(내보내기만)
     playerCraftLevel, doShopBuy,
@@ -19259,7 +19420,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine, _t2113Left, _bldNear, craftQueuePayload, doCraftCollect, _facilityById,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
@@ -20408,6 +20569,7 @@ function _wakeUp(p, x, y, hpFrac, msg) {
   if (Number.isFinite(x) && Number.isFinite(y)) { if (T1554_W) BC.w(p, x, y); else { p.x = x; p.y = y; } }   // ★[T1145] 켬 = 쓰기 길
   p.vx = 0; p.vy = 0;
   p.lastDamagedAt = Date.now();
+  _t1582Jump(p);   // ★[T1582 ⓑ] 켬 — 새 자리 둘레 몫(길 · 그리기 상자 안 건물)을 쪽지 앞에(끔 · 되돌림 = 무동작)
   broadcast({ type: 'player_respawn', pid: p.pid, hp: p.hp, x: p.x, y: p.y });
   broadcast({ type: 'player_down_state', pid: p.pid, isDown: false });
   if (msg) send(p.ws, { type: 'notice', text: msg });

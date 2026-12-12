@@ -2511,7 +2511,7 @@ const _t1198Stat = { born: 0, bornBeside: 0, bornHome: 0, spawned: 0, orphan: 0,
 //   그 몸의 짐 = 낙하 문(`_bxDie` → `deathDrop` · 플레이어 죽음 캐논의 그 문) · 집 · 사유지 = 마을 것(몸 칸이 아니다 — 그대로 · 빈 침상은 다음 사람) · 촌장 = 명부 맨 앞(`_t529Chief` — 다음 사람이 잇는다).
 //   빼는 몸: 출정 중(`_muster` — 전쟁 실체가 쥔다) · 이미 나가는 몸(`_bxExit`) · 명부에 없는 몸(캐러밴 · 도적 단원 · 마을 밖)은 false(부르는 쪽이 종전 길) — 회부.
 const _t1432Stat = { died: 0, wild: 0, other: 0, person: 0, paired: 0, sameJob: 0, first: 0, lone: 0, skip: 0, events: [] };
-const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD === '1';   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
+const T1861_COLD_DEAD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬   // ★[T1861] 같은 손잡이 — 추위 죽음 까닭 칸(`_coldDeadTot`)
 function t1432Die(p, source) {
   const vil = p && p.isNpc && p.simVillageId != null ? villageByDbId(p.simVillageId) : null;
   if (!vil || !vil.npcPids || p._muster || p._bxExit) { _t1432Stat.skip++; return false; }
@@ -3564,6 +3564,27 @@ function syncVillageClothes(vil, players, econMod) {
     const p = live[i];
     if (p._simCloth !== mat) { p._simCloth = mat; p._wornAt = Date.now(); }   // 옷과 같은 전송 창
   }
+}
+
+// ★★[T2078 2026-12-12 · S16 T2074 덧 · PM 결정 "화면에 옷을 입은 마을 사람은 몸 추위도 그 옷만큼 덜 탄다"] 손잡이 `T2078_NPC_CLOTH_WARM`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄이 안 선다 = 종전 바이트)
+//   까닭: 마을 몸 집 안 추위(`zone.js _t1518NpcCold` · T1518)는 장비 칸(`equipSlots`)만 읽어 방한 0 이었다 — 위 T125 가 곳간 옷 벌수만큼 붙이는 `_simCloth` 는 그림에만 쓰였다(T2074 `맨몸.md`).
+//   켬 = 장비 칸에 옷이 없고 `_simCloth`(재질 이름)가 붙은 몸은 그 재질 옷 한 벌이 플레이어에게 주는 방한(`clothes.warmthOf(mat)` 정본 · 새 수 0). 안 붙은 몸(벌수 < 사람) = 0 그대로.
+//   다시 뜸: `_simCloth` 는 저장 밖이고 날 마감(`_popOne`)에서만 붙는다 → 켬이면 그 마을의 첫 추위 걸음에서 이 프로세스에 한 번 `syncVillageClothes` 를 부른다(같은 함수 · 같은 곳간 · 같은 순서).
+const T2078_NPC_CLOTH_WARM = (process.env.T2078_NPC_CLOTH_WARM != null && process.env.T2078_NPC_CLOTH_WARM !== '') ? process.env.T2078_NPC_CLOTH_WARM === '1' : (process.env.T1518_FUEL_COLD == null || process.env.T1518_FUEL_COLD === '');   // ★[T2100] 미설정 = 몸 추위 묶음이 미설정 켬일 때 켬(옛 env 줄 `T1518_FUEL_COLD=1` · `'0'` = 종전 끔)
+const _t2078Done = new Set(), _t2078W = new Map(), t2078Stat = { sync: 0, warm: 0, bare: 0 };
+function t2078Warmth(p) {
+  if (!T2078_NPC_CLOTH_WARM || !p || p.simVillageId == null) return 0;
+  if (!_t2078Done.has(p.simVillageId)) {
+    _t2078Done.add(p.simVillageId);
+    const vil = state.byDbId && state.byDbId.get(p.simVillageId);
+    if (vil && state.deps && state.deps.players) { syncVillageClothes(vil, state.deps.players, state.econ); t2078Stat.sync++; }
+  }
+  const m = p._simCloth;
+  if (!m) { t2078Stat.bare++; return 0; }
+  let w = _t2078W.get(m);
+  if (w === undefined) { w = 0; try { w = +require('./clothes').warmthOf(m) || 0; } catch (e) { w = 0; } _t2078W.set(m, w); }
+  t2078Stat.warm++;
+  return w;
 }
 
 // =============================================================================
@@ -7334,7 +7355,8 @@ function _t1382RtTake(checkpoint) {
   const z = (a) => { try { return require('zlib').deflateSync(Buffer.from(a.buffer, a.byteOffset, a.byteLength)).toString('base64'); } catch (e) { return null; } };
   const ec = state._t598Edge ? { n: state._t598Edge.done.length, done: z(state._t598Edge.done), ok: z(state._t598Edge.ok) } : null;
   const rb = state._route ? { n: state._route.blk.length, blk: z(state._route.blk), openN: z(state._route.openN) } : null;
-  return { at: C.at, ord: Object.keys(o), o, dm, ds, tl, sig, ec, rb };
+  const ri = (T1440_ROAD_RULE && 'routeCache' in o && RoadRule.rDump) ? RoadRule.rDump() : null;   // ★[T2098] 길 표 역색인(교역로 줄을 실을 때만)
+  return { at: C.at, ord: Object.keys(o), o, dm, ds, tl, sig, ec, rb, ri };
 }
 function _t1382RtRestore() {
   const X = _t1382RtPend; _t1382RtPend = null; if (!X || !X.o) return;
@@ -7347,7 +7369,17 @@ function _t1382RtRestore() {
     return;
   }
   const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())), T = new Map();
-  for (const k of X.ord) { state[k] = _t1372Dec(X.o[k], C, T); _t1382RtStat.restored++; }
+  for (const k of X.ord) {
+    const v = _t1372Dec(X.o[k], C, T);
+    //   ★★[T2098 2026-12-12 · S1 · 값 무변 · 손잡이 0] 교역로 줄은 **부팅이 세운 그 Map 에** 채운다 — 종전: 새 Map 으로 갈아 끼워 길 규칙 부팅(`_t1440Boot`)이 감싼
+    //     set · delete · clear(길 표 역색인 · 처음 길) · 저장 줄 get · has(T1899)가 떨어졌다 → 다시 뜬 판은 그 뒤 판 길을 색인에 못 올리고, 색인은 부팅 때 영속 줄로 세운 옛 길 그대로
+    //     ⇒ 마을 집터 판정(`_t1440SiteCloses`)이 지나는 쌍을 못 봐 길을 안 비킴(T2098 문 로그: 날 105 쌍 28_32 · 한 번에 돈 판 'protected' ↔ 다시 뜬 판 'free').
+    //     색인은 아래에서 저장한 그대로(차례째) 세운다 — 없으면(옛 저장) 채우는 set 이 다시 세운 색인 그대로.
+    if (k === 'routeCache' && v instanceof Map && state.routeCache instanceof Map) { const RC = state.routeCache; RC.clear(); for (const [kk, pts] of v) RC.set(kk, pts); }
+    else state[k] = v;
+    _t1382RtStat.restored++;
+  }
+  if (X.ri && T1440_ROAD_RULE && RoadRule.rLoad && RoadRule.rLoad(X.ri)) _t1382RtStat.ri = X.ri.keys.length;   // ★[T2098] 길 표 역색인(차례째)
   if (Array.isArray(X.dm) && state.world) state.world._distMatrix = X.dm.map((r) => r.map((n) => (typeof n === 'number' ? n : Number(n))));
   if (X.ds != null) _t1382DsKeep = X.ds;
   const uz = (b64, Ctor, n) => { try { const b = require('zlib').inflateSync(Buffer.from(b64, 'base64')); const a = new Ctor(n); if (b.length !== a.byteLength) return null; new Uint8Array(a.buffer).set(b); return a; } catch (e) { return null; } };
@@ -26969,7 +27001,7 @@ function _t728Meta(checkpoint) {
     car.push(o);
   }
   return JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
-    anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
+    anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, require('./t2097-resume').mark(state.epoch), T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
     ...(T742_ZONE ? { t742: _t742MetaOut(checkpoint) } : {}),
     ...(T1167_WAR ? (() => { const P = _t1167Pack(checkpoint); return P ? { t1167: P } : {}; })() : {}),   // ★[T1167] 진행 중 전쟁(없으면 칸 0 · 끔 = 칸 없음)
     ...(T1034_KEEP ? (() => { const P = _t1034Pack(checkpoint); return P ? { t1034: P } : {}; })() : {}),   // ★[T1034] 몸 칸(몸이 없으면 칸이 안 선다 · 끔 = 칸 없음)   // ★[T742] 존 · 모듈 메모리(끔 = 칸 없음 · 종전 글자)
@@ -27311,6 +27343,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   villageNear: _villageNear,   // ★[T1132] 회관 패널 보기 · 기부 = 마을 화면 · 게시판 · 거래소와 같은 술어 하나(260px · 함수 그대로 — 사본 0)
   t1315Stat, _warCorpsePid, _warFallPid, T1315_WAR_CORPSE,   // ★[T1315] 전장 몸 누운 몸 — 판 자(`t577-server-hook` 켬 칸) · 하네스가 같은 문을 부른다
   bodyExitStats, noteBodyExit, tickBodyExits,   // ★[T590] 줄어드는 몸 — 판 자(`t577-server-hook`)가 까닭별 수를 읽는다 · 하네스가 같은 문을 부른다
+  T2078_NPC_CLOTH_WARM, t2078Warmth, t2078Stat,   // ★[T2078] 마을 몸 옷 방한(끔 기본)
   t1518HearthF, t1518Stat, t1518NpcColdStep,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기)
   t1197BodyStep, __t1197: { person: _t1197Person, meal: _t1197BodyMeal, dieBody: _t1197DieBody, stat: _t1197Stat, on: _t1197On },
   __t1198: { sync: _t1198Sync, jobs: _t1198Jobs, stat: _t1198Stat, on: _t1198On },   // ★[T1198] 명부 ↔ 몸 1:1 — 판 자가 셈을 읽는다   // ★[T1197] 몸 게이지 — 존 `_gaugeStep` 이 흘림을 부른다 · 하네스가 같은 문을 부른다

@@ -1,0 +1,14 @@
+
+=== T1163 실클라 welcome 지형 서명 — 켬 · 파일 서명 6z96-19e832fcaf779a6f ===
+  ✓ 전제: central · 한반도 기동
+  ✓ ⓐ ★로비 선로딩 뒤 브라우저 서명 = node 서명(같은 파일 · 같은 정본)  6z96-19e832fcaf779a6f
+  ✓ ⓑ 주 소켓 주소에 `hf=<서명>`  ws://localhost:3020/?name=%EC%97%AC%ED%96%89%EC%9E%90&color=%23f0c674&hf=6z96-19e832fcaf779a6f
+  ✓ ⓑ ★켬 — welcome 지형 0 · hfHit 1  welcome 111.9 KB · 57칸
+  ✓ ⓒ 들어갔다(__inWorld)
+  ✓ ⓒ 적용 존으로 적힘 · 로비 지형 그대로(강 수 = 파일) · 승격용 판 서명 적힘  {"applied":true,"rivers":52,"ht":"7618a77de41c61a2f55de27b92d4810a3bfbbc49"}
+  ✓ ⓓ ★켬 — 재접속(새로고침 · 게스트 열쇠) welcome 지형 0  111.9 KB
+  ✓ 존 로그에 TypeError · ReferenceError 0  0
+표: welcome(첫 접속) 111.9 KB · 재접속 111.9 KB
+
+=== T1163 실클라: 통과 8 · 실패 0 ===
+rc=0

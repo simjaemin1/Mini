@@ -11923,11 +11923,18 @@ function extremeness(axis, sev) {
  *   ★추위 축도 **여기서** 계산한다. `weather.js` 는 목표점(℃→0..1)만 만들고 HP 는 모른다 —
  *     추위발 감소를 저쪽에 따로 두면 그게 곧 두 번째 합산기다(사본 금지).
  */
+/** ★[T2045] 추위 축 극단 정도 — u(잘리지 않은 추위 · 없으면 cold)로 · 문턱에서 0 · U 에서 1 · 그 위 1. */
+function _t2045E(b) {
+  const at = extremeAt('cold'), c = b ? b.cold : 0;
+  const u = b && Number.isFinite(b.coldU) && b.coldU > 1 && c >= 1 ? b.coldU : c;
+  if (!(u > at)) return 0;
+  return Math.max(0, Math.min(1, (u - at) / Math.max(1e-9, T2045_U - at)));
+}
 function extremeHpRate(p) {
   const sev = severity(p);
   let rate = 0; const parts = [];
   for (const a of DRAIN_AXES) {
-    const e = extremeness(a, sev[a]);
+    const e = (T2045_COLD_OVER && a === 'cold') ? _t2045E(p.body) : extremeness(a, sev[a]);   // ★[T2045] 추위 축만 잘리지 않은 u 로
     if (e <= 0) continue;
     const r = CFG[DRAIN_R[a]] || 0;
     if (!(r > 0)) continue;
@@ -12080,10 +12087,22 @@ function _weather() {
 //   `T1958_COLD_SHELTER=<몫>` — 땔감 재고 0 인 마을의 미기후 몫(지금 `COLD_VILLAGE_SHELTER` 0.65). 마을의 불 땐 집 몫 `ctx.villageFuelF`(0..1 · 마을 몸 = 그 마을 화덕 세기 — 집집이 같은 몫)에 따라
 //     이 몫과 0.65 사이를 곧게 잇는다. 칸이 없으면(플레이어 — 자리로 마을을 안 고른다 · 종전 호출부) 0.65 그대로.
 //   `0.30` · `0.65` 를 env 로 주면 바이트 같다(잇는 식의 기울기 0).
-const _T1958_ON = process.env.T1518_FUEL_COLD === '1';
-const _t1958Env = (k) => { if (!_T1958_ON || process.env[k] == null || process.env[k] === '') return null; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };
-const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE');
-const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER');
+// ★★[T2100 2026-12-12 · 재민 판정 121 "불 꺼진 집에서 겨울밤을 자면 체력이 깎인다" · PM 결정 S = 0 · 몸 추위만 켬 기본] 몸 추위 묶음 미설정 = 켬:
+//   `T1518_FUEL_COLD` 미설정 = 켬 · `'0'` = 끔 · `'1'` = 옛 env 줄(종전 뜻 — 아래 수 손잡이 · T2045 · T2078 은 적은 것만 · 안 적으면 종전 끔).
+//   미설정 켬의 수: `T1958_COLD_HOUSE` 1.0 · `T1958_COLD_SHELTER` 0(S = 0) · `T2045_COLD_OVER` 켬 · `T2078_NPC_CLOTH_WARM` 켬(villages.js). 하나만 `'0'`/값을 주면 그것만 바뀐다.
+const _T2100_ENV = process.env.T1518_FUEL_COLD;   // ★[T2100]
+const _T2100_LEGACY = _T2100_ENV === '1';         // 옛 env 줄(종전 뜻)
+const _T1958_ON = _T2100_ENV !== '0';             // ★[T2100] 미설정 = 켬(종전 `=== '1'`)
+const _t1958Env = (k, dflt) => { if (!_T1958_ON) return null; if (process.env[k] == null || process.env[k] === '') return _T2100_LEGACY ? null : dflt; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };   // ★[T2100] 미설정 켬 = dflt(옛 env 줄 = null 종전)
+const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE', 1.0);
+// ★★[T2045 2026-12-11 · S16 · 재민 판정 121 줄기 · T2037 팔 ㉣ · 끔 기본] 손잡이 `T2045_COLD_OVER`(`'1'` 만 켬 · 미설정 · `0` = 아래 줄들이 안 선다 = 종전 바이트)
+//   까닭(T2037): 극단 HP 빠르기는 이미 깊이 비례(`extremeness`)인데, 추위 상태 `b.cold` 가 1 에서 잘려 "1 에 붙은 집"과 "한데 맨몸"이 같은 빠르기였다.
+//   켬 ① 몸에 칸 하나 `coldU` — 잘리지 않은 추위. `cold` 가 1 아래면 u = cold(같은 값), 1 에 붙은 동안에만 같은 수렴으로 1 위를 따라간다(`coldStep`).
+//   켬 ② 추위 축의 극단 정도만 u 로: e = min(1, (u − 문턱) ÷ (U − 문턱)) · 문턱 = 지금 `STAGE_AT.cold[2]` · U = `T2045_U`(미설정 1.15).
+//   게이지 · 단계 · 감정 · 틱 묶음은 `cold`(0 ~ 1) 그대로 — u 는 저장에만 실린다(`toSave` · 1 위일 때만 칸이 선다).
+const T2045_COLD_OVER = (process.env.T2045_COLD_OVER != null && process.env.T2045_COLD_OVER !== '') ? process.env.T2045_COLD_OVER === '1' : (_T1958_ON && !_T2100_LEGACY);   // ★[T2100] 미설정 = 몸 추위 묶음을 따름(켬) · 옛 env 줄 = 종전 끔
+const T2045_U = (() => { const v = parseFloat(process.env.T2045_U); return Number.isFinite(v) && v > 1 ? v : 1.15; })();
+const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER', 0);   // ★[T2100] 미설정 켬 = S 0(PM · 집은 바람만 막음)
 const _t1958Cl = (x) => Math.max(0, Math.min(1, Number(x) || 0));
 function coldTarget(ctx) {
   const c = ctx || {};
@@ -12297,6 +12316,14 @@ function coldStep(p, dtSec, ctx) {
   const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
   const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
   const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
+  if (T2045_COLD_OVER) {   // ★[T2045] 잘리지 않은 추위 u — 잘리기 전 값으로 같은 수렴 · cold = u 를 0 ~ 1 로 자른 값 · cold 가 1 아래면 u = cold(칸 지움)
+    //   ⚠u 가 1 위에서 내려오는 동안 cold 는 1 에 더 머문다(끔보다 게이지가 최대 약 0.03 늦게 내려옴 · 단계는 같음 · T2045 보고). 끔 식 그대로 cold 를 두면 봇 팔표와 HP 5 갈림(몫 0.2 −10 ℃ 19 ↔ 14).
+    const u0 = Number.isFinite(b.coldU) && b.coldU > 1 ? b.coldU : b.cold;
+    const uN = Math.max(0, u0 + (tgt - u0) * k);
+    b.cold = Math.max(0, Math.min(1, uN));
+    if (uN > 1) b.coldU = uN; else delete b.coldU;
+    return tgt;
+  }
   b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
   return tgt;
 }
@@ -12377,6 +12404,7 @@ function toSave(p) {
   const o = { cold: +b.cold.toFixed(4), fatigue: +b.fatigue.toFixed(4), injury: +b.injury.toFixed(4), morale: +b.morale.toFixed(4), stam: +b.stam.toFixed(4), wet: +(b.wet || 0).toFixed(4), deadDay: Number.isFinite(b.deadDay) ? b.deadDay : null };
   // ★[T705] 배탈은 유도값이 아니다(먹은 이력) — 앓는 중이면 [P, B] 를 싣는다. 끄면 이 칸이 없다.
   if (T705_SICK && b.sick && (b.sick.P > 0 || b.sick.B > 0)) o.sick = [+b.sick.P.toFixed(6), +b.sick.B.toFixed(6)];
+  if (T2045_COLD_OVER && Number.isFinite(b.coldU) && b.coldU > 1) o.coldU = +b.coldU.toFixed(4);   // ★[T2045] 1 위일 때만 칸이 선다
   return o;
 }
 function fromSave(p, saved) {
@@ -12392,6 +12420,7 @@ function fromSave(p, saved) {
     const P = Number(saved.sick[0]), B = Number(saved.sick[1]);
     if (P > 0 || B > 0) b.sick = { P: P > 0 ? P : 0, B: B > 0 ? B : 0, at: Date.now() };
   }
+  if (T2045_COLD_OVER) { if (Number.isFinite(saved.coldU) && saved.coldU > 1 && b.cold >= 1) b.coldU = saved.coldU; else delete b.coldU; }   // ★[T2045] 잘리지 않은 추위 — 1 위로 저장된 것만(끔 = 이 줄 없음)
   return b;
 }
 // dirty — §8.3 "Δ>0.01 이면 갱신". 주기 저장의 판정에도 쓴다.
@@ -12407,7 +12436,7 @@ function dirtySince(p, snap) {
 function snapshot(p) { const b = ensure(p); return { hunger: p.hunger, thirst: p.thirst, cold: b.cold, fatigue: b.fatigue, injury: b.injury, morale: b.morale, wet: b.wet }; }
 
 module.exports = {
-  CFG, CURVES, AXES, KO, EMO, STAGE_AT, T1958_COLD_HOUSE, T1958_COLD_SHELTER,   // ★[T1958] 손잡이 값(하네스가 읽음 · 끔 = null)
+  CFG, CURVES, AXES, KO, EMO, STAGE_AT, T1958_COLD_HOUSE, T1958_COLD_SHELTER, T2045_COLD_OVER, T2045_U,   // ★[T1958] 손잡이 값(하네스가 읽음 · 끔 = null)
   lerpCurve, xWhereBelow, ensure, severity, effects, stageOf, moodles,
   RECOVER, EFFECT_AXES, RECOVER_AXES, recoverMult, recoverParts, canSprint, stamina, coldTarget, warmthInsC, decayRate,
   decayStep, t508Info,       // ★[T508] 감쇠 꼴·옷 ℃ 두 팔 — 계측기·하네스가 **이것을** 부른다(사본 0)
@@ -15076,6 +15105,28 @@ function _t1936Opp(n, v, w) {
 //   왜: 밭 칸 ÷ 실제 0.47 → 0.90 · ⓕ 부팅 날 800 91 · 98 · 98 % · 뜬 세계 굶어 죽음 0 · 0(보고 T1777 · PM 결정 T1783).
 //   **`T1769_K_FOOD_MARG` 가 켜져 있을 때만** 탄다(marg 끔이면 무동작). `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트. 새 수 0. 계측 값 margx 는 옛 판 재현용으로 남는다.
 const T1783_K_FIELD_FULL = (typeof process !== 'undefined' && process.env && process.env.T1783_K_FIELD_FULL === '1');
+// ★★[T2072 · 끔 기본] 손잡이 둘 — 먹을 것 출생 문(ⓚ₂)의 구멍 막기(T2067 · 새 수 0). `'1'` 만 켬 · 미설정 · 그 밖 = 종전 바이트.
+//   ㈏ `T2072_K_TOOL_SHARE=1` — ⓚ₂ marg(`_t1763` 의 `_fl(m)`)가 빈 식량 자리에 m 명을 더할 때, 밭 몫의 도구 배수를 "도구 수 그대로 · 도구 쓸 사람만 늘어난" 몫으로 읽는다.
+//     도구 배수 = 아래 `t2072ToolMix`(= 생산 줄 `toolBoostShared` 그 식 · 그 줄도 이 함수를 부른다 · 철 · 청동 · 석기 · 맨손 차례) 를 도구 쓰는 일꾼 수 + 더한 도구 일꾼 수로 다시 부르고,
+//     지금 `toolBoostShared` 로 나눈 몫을 밭 몫(`_farmC` · `T1783` 채움 곱 뒤)에 곱한다. 더한 일꾼 0(지금 일꾼 그대로 — `_capFlow` · `_fl(0)`)이면 곱 1(종전 값).
+//     ⓚ₂ marg(`T1769_K_FOOD_MARG`)와 밭 채움(`T1783_K_FIELD_FULL`)이 켜져 있을 때만 탄다.
+//   ㈎ `T2072_K_BIRTH_NOW=1` — 출생 쪽 곱(`t1769ModF` · ⓚ₂ `T1769_BIRTH_IN_K` 블록 안)이 읽는 K 를 min(K, 그날 먹을 것 K `_prodKraw` · EMA 앞)으로. 죽음 쪽(로지스틱)은 K(EMA) 그대로.
+const T2072_K_TOOL_SHARE = (typeof process !== 'undefined' && process.env && process.env.T2072_K_TOOL_SHARE === '1');
+//   ㈎′ `T2072_K_BIRTH_NOW=gate`(T2076 · 계측 팔) — ㈎ 에 더해 문 K 의 먹을 것 몫(prodK)을 min(33날 EMA, 그날 먹을 것 K)으로(로지스틱 · 문 둘 다 이 K 를 읽음 · EMA 칸 자체는 그대로 쌓임).
+const T2072_K_BIRTH_NOW = (typeof process !== 'undefined' && process.env && (process.env.T2072_K_BIRTH_NOW === '1' || process.env.T2072_K_BIRTH_NOW === 'gate'));
+const T2072_K_GATE_NOW = (typeof process !== 'undefined' && process.env && process.env.T2072_K_BIRTH_NOW === 'gate');
+function t2072ToolMix(st, deps, stoneQ) {   // 도구 쓰는 사람 deps 에게 곳간 도구를 좋은 것부터 나눈 배수(생산 줄 `toolBoostShared` 와 같은 식 · deps 0 = 1)
+  if (!(deps > 0)) return { tb: 1.0, ni: 0, nb: 0, ns: 0, nn: 0 };
+  const ni = Math.min(deps, st.iron_tool || 0);            // 철도구(1.8×, 레거시 잔재만 — 신규 생산 0)
+  const nb = Math.min(deps - ni, st.bronze_tool || 0);     // 청동도구(1.4×, 레거시 잔재만 — 신규 생산 0)
+  const ns = Math.min(deps - ni - nb, st.tool || 0);       // ★석기(간돌) — S3: 품질(_toolQ) 배수. 막석기 1.25× ~ 명장석기 1.55×(중심 ~1.4 = 종전 칼리브).
+  const nn = deps - ni - nb - ns;                          // 맨손(0.25×)
+  return { tb: (ni * 1.8 + nb * 1.4 + ns * stoneQ + nn * 0.25) / deps, ni, nb, ns, nn };
+}
+function t2072Added(cf, k0) {   // ㈏ 지금 일꾼(k0) 위에 더한 도구 쓰는 일꾼 수
+  let a = 0; for (const j in cf) if (JOBS[j] && JOBS[j].toolDependent) a += Math.max(0, (cf[j] || 0) - ((k0 && k0[j]) || 0));
+  return a;
+}
 // 채움 곱(순수 · 하네스가 손 셈과 맞댐): 그 일을 지금 하는 사람(npcs 가운데 currentJob === job)의 숙련 배수 평균(1 + 0.05 × skills[field] · 없으면 1) × (도구 의존이면 공유 도구 배수) × (1 + 부산물 식량 환산 by)
 function t1783FieldMul(npcs, job, field, toolBoost, toolDep, by) {
   let sk = 0, n = 0;
@@ -18439,7 +18490,9 @@ function assignableJobs(v) {
 //   ④ 기근 블록(`pickDeficitJob_rational` — 식량 30일치 밑)의 후보(식량 넷 — 하루 산출 = 먹이는 사람-날)에 나무꾼을 같은 단위로 얹는다:
 //      나무꾼 하루 통나무(`JOBS.lumberjack.base` × 땅 숲 — `_needValueOf` 표의 그 값) × ② × 식량 하루치 = 덥히는 사람-날. 값이 큰 쪽을 고른다(종전 정렬 그대로).
 //   새 수 0 — f · d · 0.9 · 0.3 · 식량 하루치는 다 있던 값이다. "덥힌 하루 = 먹인 하루" 맞바꿈 비 1 은 덧붙임 둘(12-01 PM)이 ρ(아래 — 실제로 치르는 값)로 갈음했다.
-const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && process.env.T1518_FUEL_COLD === '1');
+// ★★[T2100 2026-12-12 · 재민 판정 121 "불 꺼진 집에서 겨울밤을 자면 체력이 깎인다" · PM 결정 S = 0 · 몸 추위만 켬 기본] econ 줄 넷(③④ 나무꾼 저울)은 새 손잡이 `T1518_FUEL_ECON`('1' 만 켬 · 끔 기본) — 몸 추위(`T1518_FUEL_COLD` · 존)와 갈랐다.
+//   옛 env 줄(`T1518_FUEL_COLD=1` 을 적은 판틀 · 하네스 · k1000 세계)은 `T1518_FUEL_ECON` 이 없으면 종전대로 econ 줄도 켠다(바이트 같음) · 미설정 · `'0'` = econ 끔.
+const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && (process.env.T1518_FUEL_ECON != null && process.env.T1518_FUEL_ECON !== '' ? process.env.T1518_FUEL_ECON === '1' : process.env.T1518_FUEL_COLD === '1'));   // ★[T2100] 이름은 그대로(econ 안 네 줄 · 내보냄) · 뜻 = econ 나무꾼 저울 켬
 function t1518HearthF(v) { const f = v && v._fuelCov; return (typeof f === 'number' && f >= 0) ? Math.min(1, f) : 1; }   // 화덕 세기(칸 없으면 1 = 모자람 0)
 function t1518FuelPC(v) { return _firewoodPC() * (1 + FUEL_COLD_W * ((v && v._coldStress) || 0)); }   // 오늘 한 사람 땔감(연료 단계 1인 몫)
 function t1518FuelPerWood(v) { const d = t1518FuelPC(v); return d > 0 ? (1 - t1518HearthF(v)) / d : 0; }   // ② 통나무 한 단의 땔감 몫(사람-날)
@@ -19124,6 +19177,7 @@ function tickVillage(v, day) {
   if (T1452_LEDGER) t1452Day(v, day);   // ★[T1452] 앞날 장부 — 어제 칸 · 오늘 하루 차 예상(빈 마을 = 지움 · 끔 = 무동작)
   migrateOre(v);
   if (t1226On()) { v._t1226F0 = (v.counts && v.counts.farmer) || 0; v._t1226F0d = day; }   // ★[T1226 ⑫] 켬 = 이 마을 틱 머리 농부 수(이웃 피커가 마을 차례와 무관하게 읽는다 · 끔 = 무동작)
+  if (T2094_MASON_REAL_OUT) t2094Close(v);   // ★[T2094] 켬 = 어제 석공이 낸 석기를 누계 칸에(덮음 ≤ 2.5 날만 · 끔 = 무동작)
   if (v.npcs.length === 0) return;
 
   // ★flow-EMA 일 경계 폴드(2026-07-12): 어제 _consDay → _consEMA(α=1/30, ~30일 관성 — prodK EMA 동형).
@@ -19153,11 +19207,8 @@ function tickVillage(v, day) {
   // ★S3 석기 품질 boost: 마을 석기 품질 EMA(_toolQ, 석공 최고숙련 추종). 첫 틱/미설정 시 종전 1.4로 폴백(칼리브 보존).
   const _stoneToolBoost = (v._toolQ != null) ? v._toolQ : 1.4;
   if (toolDeps > 0) {
-    const ni = Math.min(toolDeps, v.storage.iron_tool || 0);            // 철도구(1.8×, 레거시 잔재만 — 신규 생산 0)
-    const nb = Math.min(toolDeps - ni, v.storage.bronze_tool || 0);     // 청동도구(1.4×, 레거시 잔재만 — 신규 생산 0)
-    const ns = Math.min(toolDeps - ni - nb, v.storage.tool || 0);       // ★석기(간돌) — S3: 품질(_toolQ) 배수. 막석기 1.25× ~ 명장석기 1.55×(중심 ~1.4 = 종전 칼리브).
-    const nn = toolDeps - ni - nb - ns;                                 // 맨손(0.25×)
-    toolBoostShared = (ni * 1.8 + nb * 1.4 + ns * _stoneToolBoost + nn * 0.25) / toolDeps;
+    const { tb: _tb, ni, nb, ns, nn } = t2072ToolMix(v.storage, toolDeps, _stoneToolBoost);   // ★[T2072] 식은 위 `t2072ToolMix` 한 곳(철 1.8 · 청동 1.4 · 석기 품질 · 맨손 0.25 — 종전 글자 그대로 옮김 · 값 같음)
+    toolBoostShared = _tb;
     if (T1617_WOOD_DAY) v._t1617Mix = [ni, nb, ns, nn];   // ★[T1617] 켬 = 한 타 몫 ā 의 가중(위 `toolBoostShared` 와 같은 수 · 끔 = 이 줄 무동작)
   }
   // 봉쇄 = 교역만 차단. 산출 자체는 영향 없음 (자급 마을은 영향 X).
@@ -19369,7 +19420,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
       if (r === 'food') v._grainToday = (v._grainToday || 0) + amt;   // ★오늘 곡물 실생산 → 볏짚 연료(아래 연료 블록)
       const tax = amt * TAX_RATE;
       if (T1179_CROP_SEASON && T1179_ITEMS[r] && npc.currentJob === 'farmer') t1179Accrue(v, r, amt - tax);   // ★[T1179] 켬 = 밭에 선 작물로(익는 날 곳간에 · 위 `T1179_CROP_SEASON` 주석)
-      else v.storage[r] = (v.storage[r] || 0) + (amt - tax);
+      else { v.storage[r] = (v.storage[r] || 0) + (amt - tax); if (T2094_MASON_REAL_OUT && r === 'tool') v._t2094Day = (v._t2094Day || 0) + (amt - tax); }   // ★[T2094] 켬 = 그날 곳간에 든 석기(세금 뒤) — 마을 석공 실제 낸 양 누계로(아래 `t2094Close` · 끔 = 무동작)
       v.treasury[r] = (v.treasury[r] || 0) + tax;
       dailyProduction[r] = (dailyProduction[r] || 0) + amt;   // ★NaN 가드(유령 감사서 발견): 버퍼 리셋은 v1 RESOURCES 키만 돌아 specialty 부산물(wheat 등)이 undefined+amt=NaN 영구 오염 — 흐름 진단·식량환산 편입의 지뢰였음
       if (npc._t1422F && v._t1422SP) v._t1422SP[r] = (v._t1422SP[r] || 0) + amt;   // ★[T1422] 그날 남는 시간 산출(실현 배분 접기가 뺀다)
@@ -20204,6 +20255,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     // ★[T100] 부양력(prodK)도 **같은 밑변**을 본다 — 산출은 밭인데 K 는 지력이면 인구가 밭 없이 부푼다.
     let _farmC = (T1276_FARM_K ? t1276FieldFlow(v) : farmFlowPerDay(v, _cf.farmer || 0) * _paddyMul * (v._clearedFrac != null ? v._clearedFrac : 1));   // ★[T1276] 켬 = 몸이 일군 밭의 흐름
     if (_MX || _t1783) _farmC *= _t1777Mul;   // ★[T1777 · 계측 전용] margx = 채운 밭 몫
+    if (T2072_K_TOOL_SHARE && _t1783 && JOBS.farmer.toolDependent) { const _ad = t2072Added(_cf, v.counts); if (_ad > 0) _farmC *= t2072ToolMix(v.storage, toolDeps + _ad, _stoneToolBoost).tb / toolBoostShared; }   // ★[T2072 ㈏] 켬 = 더한 일꾼만큼 도구가 묽어진 밭 몫(위 머리말 · 끔 = 무동작)
     const _capFlow = _farmC
                    + _fishCap
                    + (_cf.hunter || 0) * JOBS.hunter.base * (v.land.game || 0)
@@ -20226,7 +20278,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     if (T1149.k) _prodKraw += totalFoodEquivalent(v) / t1149LeanDays(day) / DAILY_FOOD_CONSUMPTION;   // ★[T1149 ⓐ] + 곳간이 다음 봄까지 먹일 사람
   }
   v._prodKema = v._prodKema === undefined ? _prodKraw : 0.97 * v._prodKema + 0.03 * _prodKraw;
-  const prodK = v._prodKema;
+  const prodK = T2072_K_GATE_NOW ? Math.min(v._prodKema, Math.max(POP_MIN, _prodKraw)) : v._prodKema;   // ★[T2072 ㈎′ · T2076] gate = 문 K 먹을 것 몫이 그날 값을 함께 읽음(끔 = 종전)
   // ★도구 마모 — 내구재라 천천히 닳음(반감기 ~19년). 인구 성장으로 1인당 도구가 희석되면 대장간이 보충.
   //   (예전 0.2%/일은 반감기 1.4년 = 비현실적으로 빨라 도구 고갈→붕괴 유발)
   // ★도구 마모 현실화 — 청동기 도구는 소모품(부러지고 갈아야 함). 돌<청동<철 순 내구(반감기 돌~1.3·청동~2·철~3년).
@@ -20420,7 +20472,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
     _healthTerm = (stats.health - 0.5) * HEALTH_POP_W * _homeN * POP_GROWTH_RATE;
     // ★위신재(사치)→인구 보너스 — prestige는 순보너스(0 기준, 있으면 +). 사치 수입을 정당화 = 진짜 수요 근거.
     _prestigeTerm = Math.min(PRESTIGE_MOD_CAP, (stats.prestige || 0) * PRESTIGE_GROWTH_W) * _homeN * POP_GROWTH_RATE;
-    if (T1760_MOD_IN_K || T1769_BIRTH_IN_K) { const _s = _happyTerm + _healthTerm + _prestigeTerm; if (_s > 0) { const _f = t1769ModF(_s, _homeN, K); _happyTerm *= _f; _healthTerm *= _f; _prestigeTerm *= _f; } }   // ★[T1760 · 계측 전용] 세 항 합이 양수인 날 K 여유를 곱한다(음수인 날 · 끔 = 종전)
+    if (T1760_MOD_IN_K || T1769_BIRTH_IN_K) { const _s = _happyTerm + _healthTerm + _prestigeTerm; if (_s > 0) { const _f = t1769ModF(_s, _homeN, T2072_K_BIRTH_NOW ? Math.min(K, Math.max(POP_MIN, _prodKraw)) : K); _happyTerm *= _f; _healthTerm *= _f; _prestigeTerm *= _f; } }   // ★[T1760 · 계측 전용] 세 항 합이 양수인 날 K 여유를 곱한다(음수인 날 · 끔 = 종전)
     if ((T1075_HAPPY_EQ || T1134_HAPPY_TARGET) && _happyTerm < 0) {   // ★[T1075 ④] 불행은 죽이지 않는다 — 출생을 먼저 깎고 남는 몫은 이탈 압력
       const _oth = T1838_HEALTH_NO_DEL ? t1838AddHealth(dP + _prestigeTerm, _healthTerm) : dP + _healthTerm + _prestigeTerm, _aft = _oth + _happyTerm;   // ★[T1838] 켬 = 음수 건강 항은 출생만 깎는다(끔 = 종전 식 그대로)
       dP = _oth > 0 ? Math.max(0, _aft) : _oth;
@@ -20771,6 +20823,20 @@ function toolDepCount(v) {
 //   도구(석기) 수요: 사용마모+감가를 메우는 흐름(구 smithTarget 로직) — 인구·도구의존 비례.
 //   무기 수요: 청동/철 없는 마을(금속 미보유)에서 전사·사냥꾼용 마제석검·활을 석공이 공급(저티어 자급 무기).
 //   석공 있으면 도구·무기 대량 공급 → 농부가 자급에 시간 안 써 농사 전념(분업).
+// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(끔 기본 · '1' 만 켬 · 새 수 0).
+//   S2 T2087: 정본 1020 농촌 석공 하루 순 석기 0.23 · 0.31 · 0.35(칼 먼저 · 덮음 깎임 · 세금) → 식이 석공을 30 ~ 50 % 적게 불렀다.
+//   누계 칸 `v._t2094 = [곳간에 든 석기 누계, 석공-날 누계]` — 석공이 있고 석기 곳간 ÷ 도구 쓰는 이 ≤ 2.5(TOOL_GLUT_X · 깎임 없는 날)인 날만 더한다.
+//   그날 든 석기는 `v._t2094Day`(생산 줄이 쌓고 이튿날 틱 머리에서 닫는다). 둘 다 마을 객체 칸이라 econ 저장(serializeEcon 전부 칸)에 실린다.
+const T2094_MASON_REAL_OUT = (typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '1');
+function t2094Close(v) {
+  const made = v._t2094Day || 0; v._t2094Day = 0;
+  let ma = 0, td = 0; for (const n of v.npcs) { const j = n && n.currentJob; if (j === 'mason') ma++; if (JOBS[j] && JOBS[j].toolDependent) td++; }
+  if (ma <= 0) return;
+  const s = v.storage || {}; const ts = (s.tool || 0) + (s.bronze_tool || 0) + (s.iron_tool || 0);
+  if (ts / Math.max(1, td) > TOOL_GLUT_X) return;   // 덮음 깎임(`_toolTaper`)이 걸린 날은 석공이 덜 내도록 깎인 날 — 실제 낼 힘으로 안 센다
+  const c = v._t2094 || (v._t2094 = [0, 0]); c[0] += made; c[1] += ma;
+}
+function t2094Out(v) { const c = v._t2094; return (c && c[0] > 0 && c[1] > 0) ? c[0] / c[1] : 0.5; }
 function toolDesiredStock(v) { return toolDepCount(v) * 1.15; }
 function masonTarget(v) {
   const N = v.npcs.length || 1;
@@ -20783,7 +20849,8 @@ function masonTarget(v) {
   const perMasonOut = 0.5;   // 석공 1인 일일 석기 산출(≈base 0.4×숙련) 근사
   const desired = toolDesiredStock(v);   // 목표 도구재고(커버리지 1 + 버퍼)
   const deficit = Math.max(0, desired - toolStock);
-  let need = wearPerDay / perMasonOut + deficit / (perMasonOut * 50);   // 도구: 마모 보충 + 결손 catchup(50일)
+  const _t2094p = T2094_MASON_REAL_OUT ? t2094Out(v) : perMasonOut;   // ★[T2094] 켬 = 이 마을 석공이 실제로 낸 하루 석기(누계 ÷ 누계 · 없으면 0.5) · 끔 = 종전 0.5
+  let need = wearPerDay / _t2094p + deficit / (_t2094p * 50);   // 도구: 마모 보충 + 결손 catchup(50일)
   // ★무기 수요분 — 금속(구리/주석/철) *없는* 마을만 석공이 무기 공급(있으면 대장장이가 청동검). ★전사만 1.2배 목표(석공=전사 마제석검 담당). 사냥꾼 활은 자가제작(archery)으로 자급하므로 석공 노동목표서 제외.
   //   ★S3: 무기 노동 3배(WEAPON_LABOR_MULT) → 석공 1인 무기 산출 ≈ 0.17/일. 목표 노동에 반영(과소충원 방지).
   // ★청동 희소성: 청동 자격(주석 산지·교역 허브) 없는 마을은 석공이 마제석검 공급(무산지=석기 무장). 자격 있으면 대장장이 청동검.
@@ -23067,7 +23134,9 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+module.exports = { T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
+  T2094_MASON_REAL_OUT, t2094Close, t2094Out,   // ★[T2094]
+  T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
@@ -23151,7 +23220,7 @@ module.exports = { T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, T1545_J
   t1748Last: () => _t1748Last,
   t1753Last: () => _t1753Last,
   T1760_MOD_IN_K,   // ★[T1760 · 계측 전용]
-  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1964_DRY_LAND, T1964_DRY_CUT, t1964IsDry, t1964DryLand, T1783_K_FIELD_FULL, t1783FieldMul,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
+  T1769_K_FOOD_MARG, T1769_BIRTH_IN_K, t1769MargK, t1769ModF, T1929_FAMINE_MF, T1936_HUNT_SEEN, t1936On, T1973_HUNT_EMPTY, T1964_DRY_LAND, T1964_DRY_CUT, t1964IsDry, t1964DryLand, T1783_K_FIELD_FULL, t1783FieldMul, T2072_K_TOOL_SHARE, T2072_K_BIRTH_NOW, T2072_K_GATE_NOW, t2072ToolMix, t2072Added,   // ★[T1783] 켬 후보 · 끔 기본(묶음 ⓚ₂)
     // ★[T1769] 켬 후보 · 끔 기본(묶음 ⓚ)
   // ★[T1753 · 계측 전용] 그림자 셈 날값   // ★[T1748 · 계측 전용] 관측기 — 마지막 마을의 K 날값
   seedFoodDays, SEED_FOOD_DAYS_D0, SEED_FOOD_DAYS_LEGACY,   // ★[T100 5판] 창설 곳간의 밑변 — 하네스가 `crops.js` 에서 다시 유도해 대조한다
@@ -24240,6 +24309,41 @@ function t1650PriceFn(v, r) {
   const T = _targetV2(v, r, _targetCtxV2(v));
   return { base: T.base, at: (S) => _priceFromV2(Object.assign({}, T, { sEff: Math.max(0.1, S) })), hi: (T.target > 0 && T.e > 0) ? T.target * Math.pow(PRICE_ADJ_MIN, -1 / T.e) : 0 };
 }
+// ★★[T1995 2026-12-09 · 끔 기본 · `'1'` 만 켬] **연장을 쓰는 값 밑으로는 안 판다** — 연장 결손(`t1580ToolGap` > 0 · 도구 쓰는 일꾼 > 곳간 연장)인 마을은
+//   연장(tool · bronze_tool · iron_tool) 한 자루 값을 그 마을에서 그 연장이 제 수명 동안 더 내는 먹을 것(`t1580ToolGain` · 식량 단위) × 그 마을 먹을 것 값 아래로 안 매긴다.
+//   두 곳에 같은 바닥: ⓐ 그림자 값(`computeShadowPrices` · `shadowPricesOf` — 플레이어 견적 · 마을 결정이 읽는 값) ⓑ 파는 쪽 정산(`_impactBuyV2` — 찾아온 상인 · 되사 가는 짐).
+//   결손 없는 마을 · 다른 품목 = 종전 값. 새 수 0(0.02 · 0.4 · 0.25 · 1.4 는 T1580 의 값). 끔 = 이 함수를 안 부름 = 종전 바이트.
+// ★[T2000] 값 `sell` = 파는 자리에만 — 정산(`_impactBuyV2`) 바닥과 플레이어가 그 마을에서 연장을 사는 견적(`server/trade.js` 가 `t1995SellPx` 로 받을 것 칸에) ·
+//   그림자 값 표(`computeShadowPrices` · `shadowPricesOf` — 마을 결정층이 읽는 칸)는 안 올린다. `=1` = T1995 그대로(두 곳 다) · 그 밖 = 끔.
+const T1995_MODE = (() => { const r = typeof process !== 'undefined' && process.env ? process.env.T1995_TOOL_USE_FLOOR : undefined; return r === '1' ? '1' : (r === 'sell' ? 'sell' : null); })();
+const T1995_TOOL_USE_FLOOR = T1995_MODE != null;   // 정산 바닥(두 값 다)
+const T1995_PX_FLOOR = T1995_MODE === '1';          // 그림자 값 표 바닥(`=1` 만)
+const _T1995_TOOLS = { tool: 1, bronze_tool: 1, iron_tool: 1 };
+const _t1995Stat = { floorN: 0, bindN: 0, heldQ: 0, soldAtFloorQ: 0, pxN: 0, pxBind: 0, qN: 0, qBind: 0 };
+function _t1995Floor(v, ctx) {   // 0 = 바닥 없음
+  if (!(v1.t1580ToolGap(v) > 0)) return 0;
+  const g = v1.t1580ToolGain(v);
+  if (!(g > 0)) return 0;
+  return g * _priceFromV2(_targetV2(v, 'food', ctx || _targetCtxV2(v)));
+}
+// ★[T2000] `sell` — 플레이어가 그 마을에서 연장 r 을 받을(마을이 팔) 때의 한 자루 값 = max(그림자 값, 바닥) · 그 밖(끔 · `=1` · 연장 아님) = p 그대로
+function t1995SellPx(v, r, p) {
+  if (T1995_MODE !== 'sell' || !_T1995_TOOLS[r]) return p;
+  const X = _t1995Floor(v);
+  _t1995Stat.qN++;
+  if (X > 0 && p < X) { _t1995Stat.qBind++; return X; }
+  return p;
+}
+function _t1995Px(v, prices, ctx) {   // 그림자 값표의 연장 칸에 바닥(있는 칸만)
+  let X = null;
+  for (const r in _T1995_TOOLS) {
+    if (prices[r] == null) continue;
+    if (X == null) X = _t1995Floor(v, ctx);
+    if (!(X > 0)) return;
+    _t1995Stat.pxN++;
+    if (prices[r] < X) { prices[r] = X; _t1995Stat.pxBind++; }
+  }
+}
 function computeShadowPrices(v) {
   if(T1188_ORE_SPLIT)v1.migrateOre(v);
   const prices = {};
@@ -24250,6 +24354,7 @@ function computeShadowPrices(v) {
     const cap = _oreCapV2(v, (k) => prices[k]);
     if (cap != null) prices.ore = Math.min(prices.ore, cap);
   }
+  if (T1995_PX_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
   return prices;
 }
 // ★[T1161 · K13] 값표의 **몇 칸만** — `computeShadowPrices(v)` 의 그 칸과 같은 값(같은 함수 · 같은 차례 · 새 수 0).
@@ -24283,6 +24388,7 @@ function shadowPricesOf(v, keys) {
     const cap = _oreCapV2(v, (k) => own.call(prices, k) ? prices[k] : base(k));
     if (cap != null) prices.ore = Math.min(prices.ore, cap);
   }
+  if (T1995_PX_FLOOR) _t1995Px(v, prices, ctx);   // ★[T1995] 켬 = 결손 마을 연장 칸 ≥ 쓰는 값(끔 = 무동작)
   return prices;
 }
 
@@ -24458,23 +24564,51 @@ function _impactF(P, S, s) {
   return S.pLo * S.sLo + pw + (s > S.sHi ? S.pHi * (s - S.sHi) : 0);
 }
 // 매수: 예산 C로 재고를 s0→s1까지 파고듦 — F(s1)=F(s0)−C 구간별 닫힌형 역산. 물리 재고 상한.
+// 예산 C 로 s0 에서 파고들어 닿는 재고 s1(곡선 그대로 · 닫힌형)
+function _impactSolveS1(P, S, s0, budget) {
+  const Ft = _impactF(P, S, s0) - budget;
+  if (Ft <= 0) return 0;
+  if (S.flat != null) return Ft / S.flat;   // ★[T726] 평평한 곡선(값 0 이면 위 줄에서 이미 s1 = 0)
+  if (Ft <= S.pLo * S.sLo) return Ft / S.pLo;
+  if (Ft <= _impactF(P, S, S.sHi)) {
+    const g = Ft - S.pLo * S.sLo, e = P.e;
+    return Math.abs(e - 1) < 1e-9 ? S.sLo * Math.exp(g / S.k)
+      : Math.pow(Math.pow(S.sLo, 1 - e) + g * (1 - e) / S.k, 1 / (1 - e));
+  }
+  return S.sHi + (Ft - _impactF(P, S, S.sHi)) / S.pHi;
+}
 function _impactBuyV2(v, r, budget, held) {   // ★[T692] held = 곳간 가운데 팔지 않는 몫(시딩 비축 · 없으면 0 → 종전 비트)
   const P = _priceParamsV2(v, r);
   if (!(budget > 0) || P.physical <= 0) return { qty: 0, cost: 0 };
   const S = _impactSegs(P), s0 = P.sEff, F0 = _impactF(P, S, s0);
-  const Ft = F0 - budget;
-  let s1;
-  if (Ft <= 0) s1 = 0;
-  else if (S.flat != null) s1 = Ft / S.flat;   // ★[T726] 평평한 곡선(값 0 이면 위 줄에서 이미 s1 = 0)
-  else if (Ft <= S.pLo * S.sLo) s1 = Ft / S.pLo;
-  else if (Ft <= _impactF(P, S, S.sHi)) {
-    const g = Ft - S.pLo * S.sLo, e = P.e;
-    s1 = Math.abs(e - 1) < 1e-9 ? S.sLo * Math.exp(g / S.k)
-      : Math.pow(Math.pow(S.sLo, 1 - e) + g * (1 - e) / S.k, 1 / (1 - e));
-  } else s1 = S.sHi + (Ft - _impactF(P, S, S.sHi)) / S.pHi;
+  const s1 = _impactSolveS1(P, S, s0, budget);
   const qty = Math.min(Math.max(0, s0 - s1), P.physical - (held || 0));
+  if (T1995_TOOL_USE_FLOOR && _T1995_TOOLS[r]) { const f = _t1995Buy(v, P, S, s0, budget, P.physical - (held || 0), qty); if (f) return f; }   // ★[T1995] 켬 = 결손 마을은 쓰는 값 밑으로 안 판다(끔 = 무동작)
   if (qty <= 0) return { qty: 0, cost: 0 };
   return { qty, cost: F0 - _impactF(P, S, s0 - qty) };
+}
+// ★[T1995] 바닥 X 를 건 곡선 p'(s) = max(p(s), X) 로 같은 예산을 푼다 — p(s0) ≥ X 면 곡선 그대로(null). s* = p(s*) = X 인 재고(곡선이 X 에 못 닿으면 0) ·
+//   (s*, s0] 는 X 에 · 그 아래는 곡선 그대로. 못 판 몫(바닥 없는 양 − 바닥 양)을 센다.
+function _t1995Buy(v, P, S, s0, budget, cap, qty0) {
+  _t1995Stat.floorN++;
+  const X = _t1995Floor(v);
+  if (!(X > 0)) return null;
+  const p0 = S.flat != null ? S.flat : (s0 <= S.sLo ? S.pLo : (s0 >= S.sHi ? S.pHi : S.k * Math.pow(s0, -P.e)));
+  if (!(p0 < X)) return null;
+  let sx;
+  if (S.flat != null || X >= S.pLo) sx = 0;
+  else sx = Math.min(s0, Math.pow(S.k / X, 1 / P.e));
+  const band = s0 - sx;
+  let s1;
+  if (budget <= X * band) s1 = s0 - budget / X;
+  else s1 = _impactSolveS1(P, S, sx, budget - X * band);
+  const qty = Math.min(Math.max(0, s0 - s1), cap);
+  _t1995Stat.bindN++;
+  if (qty0 > qty) _t1995Stat.heldQ += qty0 - qty;
+  if (qty <= 0) return { qty: 0, cost: 0 };
+  const atX = Math.min(qty, band);
+  _t1995Stat.soldAtFloorQ += atX;
+  return { qty, cost: X * atX + (qty > band ? _impactF(P, S, sx) - _impactF(P, S, s0 - qty) : 0) };
 }
 // 매도: qty를 시장에 투하 — 수익 = F(s0+qty)−F(s0) < flat×qty. 반드시 재고 가산 '전'에 호출.
 // ★[T1637] 한 단위 더 팔 때 장이 쳐 주는 값 — 판 양 q 뒤 한 단위(`_impactSellV2(q + 1) − _impactSellV2(q)` · 짐 신선도 포함) × q 를 판 마을 장부 'M' 에.
@@ -27082,6 +27216,7 @@ module.exports = { tickSubsistence,   // ★[T2093] 하네스가 정본 자급 �
   tickWorldV2, tickWorldV2Parts,   // ★[T513] 하루 틱 조각(서버 하루 마감이 여러 프레임에 흘린다 · 정본 한 벌)
   WEATHER_KINDS,   // ★[T1437] 날씨 정본 표(하네스가 가장 긴 가뭄 날을 옮겨 적지 않는다 · 값 무변)
   computeShadowPrices,
+  T1995_TOOL_USE_FLOOR, T1995_MODE, t1995SellPx, t1995Floor: _t1995Floor, t1995Stat: () => Object.assign({}, _t1995Stat),   // ★[T1995] 연장 쓰는 값 바닥(끔 기본)
   t1217PricesOf, t1217Value, t1266OreValue, t1407OreWorth, t1217RestValue, t1217Hour, t1217PxStat: () => Object.assign({}, _t1217PxStat),   // ★[T1217] 시세 하루 안 갱신 · 어부 한 시간 값(서버 · 하네스가 같은 함수를 읽는다)
   shadowPricesOf,   // ★[T1161 · K13] 값표의 몇 칸만(전 표의 그 칸과 같은 값) — 거래소 견적 · 실행이 부른다
   t1532Offered,   // ★[T1532] 오늘 내놓은 무기(하네스)
