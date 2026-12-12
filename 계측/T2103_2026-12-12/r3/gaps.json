@@ -1,0 +1,95 @@
+{
+ "n": 13464,
+ "min": 7.6,
+ "med": 33,
+ "p90": 36,
+ "p99": 47,
+ "p999": 78,
+ "max": 2472,
+ "over100": 12,
+ "over200": 11,
+ "over500": 4,
+ "over1000": 4,
+ "top": [
+  {
+   "ms": 2472,
+   "t": 221.3,
+   "srvGap": 33,
+   "block": [
+    221.3,
+    2462,
+    "(anon) villages.js:15422 > (anon) zone.js:7586"
+   ]
+  },
+  {
+   "ms": 2367,
+   "t": 381.8,
+   "srvGap": 33,
+   "block": [
+    381.8,
+    2346,
+    "_warSnapAtomicSave villages.js:26848 > saveVillagesAndMeta zone-local-db.js:906"
+   ]
+  },
+  {
+   "ms": 1348,
+   "t": 374.4,
+   "srvGap": 32,
+   "block": [
+    374.4,
+    1322,
+    "g villages.js:15414 > (anon) villages.js:15454"
+   ]
+  },
+  {
+   "ms": 1217,
+   "t": 218.8,
+   "srvGap": 32,
+   "block": [
+    218.8,
+    1190,
+    "g villages.js:15414 > (anon) villages.js:15421"
+   ]
+  },
+  {
+   "ms": 368,
+   "t": 251.6,
+   "srvGap": 32,
+   "block": [
+    251.6,
+    349,
+    "getRouteResumable villages.js:6602 > _routeResume villages.js:5717"
+   ]
+  },
+  {
+   "ms": 349,
+   "t": 245.9,
+   "srvGap": 33,
+   "block": [
+    245.9,
+    339,
+    "getRouteResumable villages.js:6602 > _routeResume villages.js:5717"
+   ]
+  },
+  {
+   "ms": 346,
+   "t": 249.8,
+   "srvGap": 32,
+   "block": [
+    249.8,
+    330,
+    "getRouteResumable villages.js:6602 > _routeResume villages.js:5717"
+   ]
+  },
+  {
+   "ms": 345,
+   "t": 247.8,
+   "srvGap": 34,
+   "block": [
+    247.8,
+    326,
+    "getRouteResumable villages.js:6602 > _routeResume villages.js:5717"
+   ]
+  }
+ ]
+}
