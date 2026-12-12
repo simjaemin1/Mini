@@ -679,6 +679,30 @@ function onbToolStep(I, goal, from, seen) {
   }
   return null;
 }
+// ★[T2138 → T2173 한 몸] 모자란 재료 가운데 보이는 맨손 출처가 가장 가까운 것 → { item, res, at } | { …, land } | { …, cut: true } | 첫 재료(안 보임 · at null) | null
+function onbBareWhere(I, items) {
+  const T = (I && I.toolCfg) || {};
+  const worse = (a, b) => ((!!a.land - !!b.land) || (!!a.cut - !!b.cut) || (a.d - b.d)) > 0;   // ★[T2146] 땅 밖 · 곧게 닿음 → 땅 밖 · 물 건너 → 마을 땅 안(남의 마을 땅에서 거두면 원한 — 재민 판정 89 · 11-28) · 같으면 가까운 것
+  let best = null, first = null;
+  for (const it of items) {
+    const src = (T.bare || {})[it] || [];
+    if (!src.length) continue;
+    if (!first) first = { item: it, res: src[0], at: null };
+    const at = I.nearRes ? I.nearRes(src) : null;
+    if (at && (!best || worse(best.at, at))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저 · ★[T2146] 마을 땅 안 것은 맨 뒤
+  }
+  if (best && best.at.land) best = Object.assign({}, best, { land: best.at.land, at: null });
+  else if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
+  return best || first;
+}
+//   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
+function onbLookTxt(I, noun, cut, land) {
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const awayTxt = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+  return land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
+    : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
+    : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
+}
 // 한 칸의 글자 — { stage: 'tool', item, guide, target: null, step } | null. 문장 틀은 서버 거절 문장(T1065 · `doCraft`)의 꼴 그대로.
 function onbToolPlan(I) {
   const T = (I && I.toolCfg) || null;
@@ -710,7 +734,16 @@ function onbToolPlan(I) {
     const L = ko(st.make), vk = verbOf(st.make), v = vk ? V[vk] : null;
     const head = v ? `${L}${jo(L, '이', '가')} 있어야 ${v.act} 수 있습니다. ${need(st.make)}로 제작 창에서 만들 수 있습니다.${v.hint ? ` ${v.hint}` : ''} `
       : `${L}${jo(L, '을', '를')} 만들려면 ${need(st.make)}가 있어야 합니다. `;
-    return out(`${L} 만들기`, [`${up}${head}${have(st.make)}`]);
+    const o = out(`${L} 만들기`, [`${up}${head}${have(st.make)}`]);
+    //   ★[T2173] 재료 칸에 "어디서" 한 줄(T2138 불 걸음의 그 줄 · 맨손 출처 = welcome `nextTool.bare`) — 임업2 손님이 "자갈 0개"에서 3.8분(T2167)
+    //     그 도구 문에 이미 "어디서" 말(`hint` — 채석 "자갈은 바위 곁에서 맨손으로")이 있으면 안 붙인다(같은 말 두 번 0).
+    const rc = costOf(st.make), miss = Object.keys(rc).filter((k) => Math.floor(bag[k] || 0) < rc[k]), s = (v && v.hint) ? null : onbBareWhere(I, miss);
+    if (s) {
+      const noun = ko(s.res);
+      o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
+      if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
+    }
+    return o;
   }
   const L = ko(st.make), v = V[st.verb] || {}, rk = ko(st.res);
   const word = (I.resVerb && I.resVerb[st.res]) || null;
@@ -749,40 +782,13 @@ function onbFirePlan(I, K) {
   if (!lack.length) return { stage: 'fire', item: '모닥불 피우기', target: null,
     guide: [`모닥불에 들 ${costTxt}가 있습니다. 불을 놓을 자리에 서서 `, K('J'), ' 키를 누르면 모닥불을 놓습니다. 추운 밤에는 불 곁이 따뜻합니다.'] };
   const m = lack[0], w = (T.via || {})[m];
-  const where = (items) => {   // 모자란 재료 가운데 보이는 출처가 가장 가까운 것 → { item, res, at } | 첫 재료(안 보임)
-    const worse = (a, b) => ((!!a.land - !!b.land) || (!!a.cut - !!b.cut) || (a.d - b.d)) > 0;   // ★[T2146] 땅 밖 · 곧게 닿음 → 땅 밖 · 물 건너 → 마을 땅 안(남의 마을 땅에서 거두면 원한 — 재민 판정 89 · 11-28) · 같으면 가까운 것
-    let best = null, first = null;
-    for (const it of items) {
-      const src = (T.bare || {})[it] || [];
-      if (!src.length) continue;
-      if (!first) first = { item: it, res: src[0], at: null };
-      const at = I.nearRes ? I.nearRes(src) : null;
-      if (at && (!best || worse(best.at, at))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저 · ★[T2146] 마을 땅 안 것은 맨 뒤
-    }
-    if (best && best.at.land) best = Object.assign({}, best, { land: best.at.land, at: null });
-    else if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
-    return best || first;
-  };
-  //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
-  const awayTxt = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
-  const lookTxt = (noun, cut, land) => land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
-    : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
-    : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
+  const where = (items) => onbBareWhere(I, items);   // ★[T2173] 도구 칸(`onbToolPlan` 재료 칸)과 한 몸
+  const lookTxt = (noun, cut, land) => onbLookTxt(I, noun, cut, land);
   if (w && V[w.verb]) {
     const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
     const pre = `모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. `;
     if (tp) {
-      tp.guide = [pre].concat(tp.guide);
-      if (tp.step && tp.step.do === 'fetch' && tp.step.make && I.recipes && I.recipes[tp.step.make]) {
-        const rc = I.recipes[tp.step.make].cost || {};
-        const miss = Object.keys(rc).filter((k) => has(k) < rc[k]);
-        const s = where(miss);
-        if (s) {
-          const noun = ko(s.res);
-          tp.guide = tp.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}`]);
-          if (s.at) { tp.target = { x: s.at.x, y: s.at.y }; tp.noun = noun; }
-        }
-      }
+      tp.guide = [pre].concat(tp.guide);   // ★[T2173] 재료 칸의 "어디서" 한 줄은 이제 `onbToolPlan` 이 단다(같은 글자 · 같은 목표)
       return tp;
     }
     const v = V[w.verb], noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
@@ -807,8 +813,8 @@ function onbFirePlan(I, K) {
 function onbBodyPlan(I, K) {
   const B = I && I.bodyNeed;
   if (!B) return null;
-  const th = B.thirst | 0, hu = B.hunger | 0;
-  if (th < ONB_BODY_STEP && hu < ONB_BODY_STEP) return null;
+  const th = B.thirst | 0, hu = B.hunger | 0, co = B.cold | 0;   // ★[T2173] 추위(서버 무들 단계 · 새 문턱 0)
+  if (th < ONB_BODY_STEP && hu < ONB_BODY_STEP && co < ONB_BODY_STEP) return null;
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const at = (noun, t) => {   // 방위 · 걸음 한 문장(T1204 켬) · 끔이면 화살이 가리킨다
@@ -817,7 +823,7 @@ function onbBodyPlan(I, K) {
     if (w && !w.dir && I.me && w.steps > 0) { const d = I.words(t.x - I.me.x, t.y - I.me.y); w = { text: `${noun}${jo(noun, '이', '가')} 바로 앞, ${d}으로 ${w.steps}걸음입니다.`, dir: d, steps: w.steps }; }
     return { where: w, txt: w ? `${w.text} ` : `${noun}${jo(noun, '은', '는')} 화살표 쪽에 있습니다. ` };
   };
-  if (th >= ONB_BODY_STEP && th >= hu) {
+  if (th >= ONB_BODY_STEP && th >= hu && th >= co) {
     const W = I.water ? I.water() : null;
     if (W && W.adj) return { stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null,
       guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] };
@@ -831,6 +837,7 @@ function onbBodyPlan(I, K) {
     return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null,
       guide: [`목이 마릅니다. 둘레에 본 마실 물이 없습니다. 물가를 찾으십시오${dock ? ' — 나루터는 물가에 있습니다' : ''}.`] };
   }
+  if (co >= ONB_BODY_STEP && co >= hu) return onbColdPlan(I, K, at);   // ★[T2173] 추위 — 겹치면 단계 높은 것 · 같으면 목마름 → 추위 → 배고픔
   const FX = I.foodFx || {}, bag = I.bag || {};
   const eat = (k) => !!(FX[k] && Math.round(+FX[k].hunger || 0) >= 1);   // 하나 먹어 허기가 오르는 것(서버 먹음 알림 "허기 +n" 과 같은 반올림 — 약초는 +0 · T2163 판 농촌22)
   const inBag = Object.keys(bag).filter((k) => (bag[k] || 0) >= 1 && eat(k));
@@ -859,6 +866,52 @@ function onbBodyPlan(I, K) {
     : r && r.cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.`;
   return { stage: 'eat', item: '먹을 것 찾기', body: 'hunger', target: null, where: null, guide: [`배가 고픕니다. ${look}`] };
+}
+// ══ ★★[T2173 2026-12-13 · PM 결정 · T2167 "밤 어촌1 손님이 쉼터 문 앞에서 추위 1.00"] 몸 걸음에 추위 ══════════
+//   추위 무들 2단계 이상(서버 `STAGE_AT.cold` · 새 문턱 0)이면 따뜻한 곳 — ① 본 칸의 타는 모닥불(받은 건물 `campfire` · 불 창 칸 `data.fire.lit` · 칸 없으면 타는 불 = 그림 `_t1630FireTgt` 과 같은 뜻)
+//   ② 시작 마을 쉼터 안(서버 `shelterOf` 문 앞 → 집채 가운데 `ONB_SHELTER_IN` 칸 위 · 6×4 움집 = 지붕 + 실내 화덕) — 이미 지붕 아래(서버 `weather.indoor`)이고 쉼터가 바로 앞이면 머무르라
+//   ③ 그 밖은 불 걸음(T2138 `onbFirePlan`) 머리에 "몸이 춥습니다." · 그것도 없으면 한 줄.
+//   ⚠마을 화덕(움집 · 쉼터 실내 화덕 · T1066)이 타는지는 클라가 모른다(T2117 켬 = 마을 땔감 f · 짐에 없음) — 화덕은 가리키지 않는다(쉼터 안 = 지붕 아래로만).
+function onbColdPlan(I, K, at) {
+  const head = '몸이 춥습니다. ';
+  const F = I.litFire ? I.litFire() : null;
+  if (F) {
+    const t = { x: F.x, y: F.y }, a = at('모닥불', t);
+    return { stage: 'warm', item: '불 곁으로 가기', body: 'cold', noun: '모닥불', target: t, where: a.where,
+      guide: [`${head}${a.txt}타는 불 바로 곁에 머무르면 몸이 데워집니다.`] };
+  }
+  const s = I.state || {}, sh = s.shelter, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 0;
+  if (sh && sh.vid === s.vid) {
+    const t = { x: sh.x + off.x, y: sh.y + off.y - ONB_SHELTER_IN * cell }, a = at('쉼터', t);
+    if (I.indoor && a.where && a.where.steps <= (I.wordsNear | 0)) return { stage: 'warm', item: '쉼터 안에서 몸 녹이기', body: 'cold', target: null, where: null,
+      guide: [`${head}쉼터 지붕 아래입니다. 몸이 데워질 때까지 여기 머무르십시오.`] };
+    return { stage: 'warm', item: '쉼터 안으로 들어가기', body: 'cold', noun: '쉼터', target: t, where: a.where,
+      guide: [`${head}${a.txt}쉼터 안으로 들어가 몸을 녹이십시오.`] };
+  }
+  const fp = onbFirePlan(I, K);
+  if (fp) {   // 몸 걸음은 `onbWordsApply` 를 안 탄다 — 불 걸음 목표의 쪽 + 걸음을 여기서
+    const a = (fp.target && fp.noun) ? at(fp.noun, fp.target) : null;
+    fp.body = 'cold'; fp.where = a ? a.where : null; fp.guide = [head + (a ? a.txt : '')].concat(fp.guide); return fp;
+  }
+  return { stage: 'warm', item: '따뜻한 곳 찾기', body: 'cold', target: null, where: null, guide: [`${head}불 곁이나 지붕 아래로 가십시오.`] };
+}
+// ★[T2173] "쉬어 가기" 아래 한 줄 — 몸이 멀쩡하고(단계 0 · 1) 가방에 먹을 것이 없으면 다음에 떨어질 것(먹을 것)을 미리: 본 덤불(남의 땅 밖 · 곧게 닿는 것 · `onbNearRes`) 쪽 + 걸음
+//   가방에 먹을 것이 있거나 덤불이 안 보이면 null(종전 칸 그대로 · 바이트 같음).
+function onbRestFood(I, K) {
+  const B = I.bodyNeed || {};
+  if (!I.bag || !I.nearRes || (B.thirst | 0) >= ONB_BODY_STEP || (B.hunger | 0) >= ONB_BODY_STEP || (B.cold | 0) >= ONB_BODY_STEP) return null;
+  const FX = I.foodFx || {}, bag = I.bag;
+  const eat = (k) => !!(FX[k] && Math.round(+FX[k].hunger || 0) >= 1);
+  if (Object.keys(bag).some((k) => (bag[k] || 0) >= 1 && eat(k))) return null;
+  const bare = (I.toolCfg && I.toolCfg.bare) || {};
+  const foods = Object.keys(bare).filter(eat);
+  const types = []; for (const k of foods) for (const t of bare[k] || []) if (types.indexOf(t) < 0) types.push(t);
+  const r = types.length ? I.nearRes(types) : null;
+  if (!r || r.land || r.cut) return null;
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const noun = ko(r.type), fk = foods.find((f) => (bare[f] || []).indexOf(r.type) >= 0), f = fk ? ko(fk) : '먹을 것';
+  return { noun, target: { x: r.x, y: r.y }, line: ['가방에 먹을 것이 없습니다. ', `${noun} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 두십시오.`] };
 }
 // 단계 고르기 — **순수 함수**(입력 한 벌 → 계획 한 벌 · DOM 0). 하네스(`test-t1064-next-step`)가 제품 글자 그대로 부른다.
 //   I = { state, arrive, greet, nearVid, me:{x,y}, off:{x,y}, anchor(vid) → {x,y,name} 절대, itemKo(k) }
@@ -922,6 +975,9 @@ function onbNextPlan(I) {
       p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
         guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : '지금은 마을에 급한 일이 없다고 합니다. ', '게시판에 일이 걸리면 다시 오십시오. 게시판은 마을 한복판에서 ', K('Shift G'), ' 키로 봅니다.'],
         target: null };
+      //   ★[T2173] 가방에 먹을 것이 없으면 그 아래 한 줄 — 다음에 떨어질 것(덤불 쪽 + 걸음 · 목표 = 덤불) · 게시판 글은 뺀다(목표가 한복판이 아니다)
+      const rf = (p.stage === 'rest') ? onbRestFood(I, K) : null;
+      if (rf) { p.guide = [p.guide[0]].concat(rf.line); p.target = rf.target; p.noun = rf.noun; p.restFood = true; }
     }
   } else if (near != null) {
     p = { stage: 'wait', item: '촌장 이야기 듣기', guide: ['마을에 들어왔습니다. 촌장이 곧 말을 걸어 옵니다.'], target: null };
@@ -957,11 +1013,11 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   // 쉬어 가기 — 인사한 마을이 시작 마을이고 서버가 그 쉼터 자리(온보딩 상태 `shelter` · `shelterOf` 정본)를 실었을 때만 목표로 세운다
   //   (종전엔 클라가 몰라 목표 없음 · 다른 마을 인사면 그 마을 쉼터 자리를 모르므로 종전 그대로 — 인사 한 통의 칸 순서는 T529 하네스가 잠근다)
   const sh = s && s.shelter;
-  if (p.stage === 'rest' && sh && I.greet && I.greet.vid === s.vid && sh.vid === s.vid) p.target = { x: sh.x + off.x, y: sh.y + off.y };
+  if (p.stage === 'rest' && !p.restFood && sh && I.greet && I.greet.vid === s.vid && sh.vid === s.vid) p.target = { x: sh.x + off.x, y: sh.y + off.y };   // ★[T2173] 덤불 줄이 섰으면 목표는 덤불
   if (!p.target) { p.where = null; return p; }
   const vname = (vid) => { const a = (vid != null && I.anchor) ? I.anchor(vid) : null; return (a && a.name) || ''; };
   let noun = '';
-  if (p.stage === 'rest') noun = '쉼터';
+  if (p.stage === 'rest') noun = p.restFood ? p.noun : '쉼터';
   else if (p.stage === 'lot' || p.stage === 'claim') noun = '빈터';
   else if (p.stage === 'build') noun = '내 터';
   else if (p.stage === 'gather' && p.noun) noun = p.noun;   // ★[T1341] 집터 재료 — 나무 · 바위
@@ -1032,6 +1088,9 @@ function onbNextInputs() {
     water: () => onbWaterNear(c),
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
+    // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
+    litFire: () => onbLitFire(c),
+    indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
@@ -1042,13 +1101,15 @@ function onbNextInputs() {
 }
 // ★[T2163] 칸에 몸 걸음이 서는 단계 = 서버 몸 상태 단계(무들 점 1 ~ 3)의 2 — 깎임(T2118 · 서버 `extremeAt` = `STAGE_AT[축][2]` = 3단계) 한 단계 앞(새 문턱 0 · 서버가 매긴 단계를 읽기만)
 const ONB_BODY_STEP = 2;
+// ★[T2173] 쉼터 문 앞(서버 `shelterOf` 설 자리) → 집채 가운데까지 칸 수 — 서버 `shelterOf` 의 `by` 와 `y` 의 차(3칸 · 6×4 움집 [cy−5..cy−2])
+const ONB_SHELTER_IN = 3;
 // ★[T2163] 몸 상태 단계 → { thirst, hunger } (서버 무들 단계 · 0 ~ 3) — 무들 칸이 셋까지라 밀린 축도 깎는 중(T2118 `draining`)이면 3
 function onbBodyNeed() {
-  const out = { thirst: 0, hunger: 0 };
+  const out = { thirst: 0, hunger: 0, cold: 0 };   // ★[T2173] 추위 축
   const ms = (typeof myBody !== 'undefined' && myBody && Array.isArray(myBody.moodles)) ? myBody.moodles : [];
-  for (const m of ms) if (m && (m.axis === 'thirst' || m.axis === 'hunger')) out[m.axis] = Math.max(out[m.axis], m.stage | 0);
+  for (const m of ms) if (m && (m.axis === 'thirst' || m.axis === 'hunger' || m.axis === 'cold')) out[m.axis] = Math.max(out[m.axis], m.stage | 0);
   const dr = (typeof window !== 'undefined' && window.__t2118 && typeof window.__t2118.draining === 'function') ? window.__t2118.draining() : [];
-  for (const a of dr || []) if (a === 'thirst' || a === 'hunger') out[a] = Math.max(out[a], 3);
+  for (const a of dr || []) if (a === 'thirst' || a === 'hunger' || a === 'cold') out[a] = Math.max(out[a], 3);
   return out;
 }
 // ★[T2163] 받은 게시판(`boardPaneData` — 손님이 판을 연 마을 · 서버 정본 그대로)에 갚을 것이 먹을 것인 부탁이 남았으면 그 품목 · 아니면 null(판을 안 열었으면 모른다)
@@ -1150,6 +1211,28 @@ function onbMyFire(c) {
     if (!b || b.type !== 'campfire' || (((b.data && b.data.owner) || b.ownerId) !== who)) continue;
     const x = ox + b.x, y = oy + b.y, d = me ? Math.hypot(x - me.x, y - me.y) : 0;
     if (d < bd) { bd = d; const f = (b.data && b.data.fire) || null; best = { x, y, lit: f ? f.lit !== false : true, hrs: f ? (+f.hrs || 0) : null }; }
+  }
+  return best;
+}
+// ★[T2173] 본 칸(안개 `_seenChunks` · 없으면 다 본 것)의 타는 모닥불(땅 층) 가운데 가장 가까운 것 → { x, y 절대, d } | null
+//   타는가 = 불 창 칸 `data.fire.lit`(T1565 켬) · 칸이 없으면 타는 불(T1565 끔 = 늘 탐 — 그림 `_t1630FireTgt` 과 같은 뜻). 남의 불도 곁에 서면 따뜻하다(서버 `isNearCampfire` 는 임자를 안 본다).
+function onbLitFire(c) {
+  if (!c || !c.buildings || !c.meta) return null;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
+  const cs = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 32;
+  const seen = (x, y) => { if (!sc) return true; const ax = Math.floor(x / cs), ay = Math.floor(y / cs), ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
+  let best = null;
+  for (const b of c.buildings.values()) {
+    if (!b || b.type !== 'campfire' || (b.floor | 0) !== 0) continue;
+    const f = b.data && b.data.fire;
+    if (f && f.lit === false) continue;
+    const x = ox + b.x, y = oy + b.y;
+    if (!seen(x, y)) continue;
+    const d = Math.hypot(x - me.x, y - me.y);
+    if (!best || d < best.d) best = { x, y, d };
   }
   return best;
 }
