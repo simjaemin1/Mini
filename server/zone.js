@@ -21674,8 +21674,8 @@ function _tickMsStats(reset) {
 
 setInterval(() => {
   const now = Date.now();
-  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
   const _tickHr0 = process.hrtime();   // ★[T284 ④] 틱 본문 소요 계측(관측자)
+  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
   TB.begin(SimVillages.tickSliceMs ? SimVillages.tickSliceMs() : 0);   // ★★[T687] 한 틱 공용 몫 = 마을 하루 마감 예산 그 수(30Hz 한 프레임의 절반) — 켬일 때만 · 문들이 차례로 남은 몫을 쓴다
   // ★★[T153 2026-09-07 재민 확정] **틱 빚 — 잘라 낸 몫을 버리지 않고 다음 틱에 얹는다.**
   //   종전: `dt = Math.min(0.2, elapsed)`. 상한은 옳다(죽음의 나선을 막는다) — 그런데 **잘린 몫을 버렸다.**
