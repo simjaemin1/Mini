@@ -111,7 +111,7 @@ const fmtR = (r) => r ? `길 날 +${r.dL} · 풀린 ${r.u} · 등급 ${r.g} · �
   ok(XU.length && XU.every((r) => r.dL === 1), '[전제] 끊지 않은 판의 길 날 넘김은 늘 +1', XU.map((r) => r.dL).join(','));
   ok(XU.some((r) => r.u > 0) && XU.some((r) => r.p > 0), '[전제] 끊지 않은 판에 다진 칸이 있고 하루에 풀리는 칸이 있다(0 이면 ⓑ 의 "같은 수"가 자명 통과다)', `풀린 ${XU.map((r) => r.u).join(',')} · 다진 ${XU.map((r) => r.p).join(',')}`);
   const bt = (rd(path.join(D('BJ'), `seg-${CUT}.json.t2132-bait.json`)) || {}), bb = (rd(path.join(D('BB'), `seg-${CUT}.json.t2132-bait.json`)) || {});
-  ok(bt.n === 1 && bb.n === 1, '[전제] 미끼 사본이 다시 뜬 마디에서 바꾼 자리 하나씩', `jump ${bt.n} · boot ${bb.n}`);
+  ok(bt.n === 1 && bb.n === 1, '[전제] 두 사본이 다시 뜬 마디에서 고친 줄을 하나씩 되돌렸다', `jump ${bt.n} · boot ${bb.n}`);
 
   console.log('\n② ⓐ 바로 이은 판 = 끊지 않은 판');
   const key = (X) => X.map((r) => [r.L, r.dL, r.u, r.g, r.p].join(':')).join('|');
@@ -130,8 +130,8 @@ const fmtR = (r) => r ? `길 날 +${r.dL} · 풀린 ${r.u} · 등급 ${r.g} · �
   ok(b20.drop === b20.q && !b20.done, 'ⓒ 되돌림이 서면 그 셀 둘레를 안 푼다(다진 그대로)', `센 ${b20.q} · 안 푼 ${b20.drop} · 둘레 푼 줄 ${b20.done ? '있음' : '없음'}`);
 
   console.log('\n⑤ ⓓ 미끼 — 고침 한 자리만 되돌린 사본');
-  ok(!sameDay(fJ, uAfter) && bJ.drop === bJ.q && bJ.q > 0, '★미끼 jump — 날 뜀을 길 날에 그대로 두면 ⓑ 빨강(ⓒ 초록)', `${fmtR(fJ)} · 부팅 센 ${bJ.q} · 안 푼 ${bJ.drop}`);
-  ok(bB.q > 0 && bB.drop === 0 && bB.done && sameDay(fB, uAfter), '★미끼 boot — 되돌림 뒤 부팅 풀림을 안 걷으면 ⓒ 빨강(ⓑ 초록)', `부팅 센 ${bB.q} · 안 푼 ${bB.drop} · 둘레 푼 줄 ${bB.done ? '있음' : '없음'} · ${fmtR(fB)}`);
+  ok(bt.n === 1 && !sameDay(fJ, uAfter) && bJ.drop === bJ.q && bJ.q > 0, '★미끼 jump — 날 뜀을 길 날에 그대로 두면 ⓑ 빨강(ⓒ 초록)', `바꾼 자리 ${bt.n} · ${fmtR(fJ)} · 부팅 센 ${bJ.q} · 안 푼 ${bJ.drop}`);
+  ok(bb.n === 1 && bB.q > 0 && bB.drop === 0 && bB.done && sameDay(fB, uAfter), '★미끼 boot — 되돌림 뒤 부팅 풀림을 안 걷으면 ⓒ 빨강(ⓑ 초록)', `바꾼 자리 ${bb.n} · 부팅 센 ${bB.q} · 안 푼 ${bB.drop} · 둘레 푼 줄 ${bB.done ? '있음' : '없음'} · ${fmtR(fB)}`);
 
   console.log(`\n  (기록) C20 길 날 넘김: ${X20.map((r) => `d${r.d} ${fmtR(r)}`).join(' / ')}`);
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} · ${Math.round((Date.now() - t0) / 1000)}초 ===\n`);
