@@ -42,7 +42,7 @@ const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-le
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
-const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR === '1';   // ★[T2071] 끔 기본 — 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄)
+const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR !== '0';   // ★[T2071] 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄) · ★[T2113] 켬 기본(되돌림 `T2071_FIRE_ON_FLOOR=0`)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -10071,6 +10071,9 @@ function handlePlayerInput(player, raw) {
     for (const k of ['cold', 'fatigue', 'injury', 'morale']) {
       if (typeof msg[k] === 'number') b[k] = Math.max(0, Math.min(1, msg[k]));
     }
+    // ★[T2126] 추위를 세우면 잘리지 않은 추위(`coldU` · T2045 켬 기본 뒤)도 함께 지운다 — 안 지우면 다음 걸음이 옛 u(> 1)에서 수렴을 이어
+    //   방금 0 으로 세운 cold 가 곧장 1 로 돌아갔다(e2e-ui ⑥ 전제 · ⑨ⓑ · ⑩ⓑ 빨강). `E2E_GIVE` 문 안 — 운영 부팅엔 도달 0(값 무변).
+    if (typeof msg.cold === 'number') delete b.coldU;
     send(player.ws, { type: 'gauges', hunger: Math.round(player.hunger), thirst: Math.round(player.thirst),
       vp: Math.round(player.vp || 0), cold: !!player._cold, body: Body.selfPayload(player) });
     // ★[T11] 소속도 세울 수 있게 한다 — `test-handoff-body` 가 **존을 넘어 소속이 사는지**를 재려면
@@ -12300,7 +12303,7 @@ function seasonColdNow() {
 // ★[T1518] 몸 기온의 일교차 위상 — 플레이어 몸(`_gaugeStep`)과 집 안 마을 몸(`_t1518NpcCold`)이 같은 식 하나를 쓴다(사본 0 · 식은 종전 그대로).
 //   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
 function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
-const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬(몸 추위 · 판정 121) · `'0'` = 끔 · econ 나무꾼 저울은 `T1518_FUEL_ECON`(sim/economy-sim.js)
 // ★★[T1861 2026-12-07 · T1859 회부 1 · 같은 손잡이 `T1518_FUEL_COLD` 안] 집 안 몸에 추위 한 걸음이 0번 닿던 버그 고침.
 //   까닭: 종전 부름 자리는 `decideNpcBehavior` 안이었는데, 집 안에 서 있는 · 자는 몸은 첫 거름(T1322 `_t1322Skip` · T1337 잠 표 · T1348 · T1365 일 표)이
 //   결정 문을 통째로 건너뛰어 그 자리에 한 번도 안 왔다(T1859 판: 부름 583만 번 = 집 밖 582.7만 + 몸마다 첫 부름).
@@ -12393,7 +12396,8 @@ function _t1518NpcCold(p, now) {
   if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
-  const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  if (!clothes && SimVillages.T2078_NPC_CLOTH_WARM) warmth = SimVillages.t2078Warmth(p);   // ★[T2078] 켬 = 장비 칸이 없으면 그림 옷(`_simCloth`) 재질의 방한(끔 = 이 줄 안 섬)
   const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now);
   const _dPh = _bodyDayPh(p, now, _dT);
   let _m = 0; try { _m = require('./calendar').dateOf(_day).month; } catch (e) { _m = 0; }   // 셈 칸(겨울 석 달)만 쓴다
@@ -12585,7 +12589,19 @@ function isNearCampfire(p) {
   for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (!T1565_FIRE_FUEL || _ffNear(b, _ffNowFn())) return true; } }
   //   ★[T1066] 움집 화덕도 몸을 데운다 — 요리 창과 **같은 목록**(`_facilities` 의 화덕 · 같은 반경 줄) · 끔이면 이 줄 무동작
   if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0) for (const b of _bldNear(p.x, p.y, 100)) { if (b.hearth && Math.hypot(b.x - p.x, b.y - p.y) < 100) return true; }
+  if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0 && _hutHearthOf(p)) return true;   // ★[T2116 덧] 화덕이 있는 움집 발자국 안 = 거리 무관 불 곁
   return false;
+}
+// ★[T2116 덧 · PM "할 일 0" 12-12] 화덕이 있는 움집의 같은 실내(그 움집 발자국 `data.hut` 칸 안)에 선 몸은 화덕과의 거리와 무관하게 불 곁 — 100 px 원은 6×4 구석(115 px)을 놓쳐
+//   불이 3.5 칸 옆에 타는 집 안에서 손님이 얼었다(S15 T2116 실제 시계 판). 발자국 밖은 100 px 줄 그대로. 그 화덕이 시설 목록에 있을 때만(땔감 켬 내 움집 = T2096 빠짐 · 그 집 불은 모닥불 길).
+function _hutHearthOf(p) {
+  const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S);
+  for (const b of _bldNear(p.x, p.y, 8 * S)) {
+    if (!b.hearth || !b.carrier) continue;
+    const R = b.carrier.data && b.carrier.data.hut;
+    if (Array.isArray(R) && R.length >= 4 && cx >= R[0] && cx <= R[2] && cy >= R[1] && cy <= R[3]) return b;
+  }
+  return null;
 }
 // 장비 사용 마모(설계 §5: 인스턴스별이라 econ 전역 피드백 0). 파손 시 자동 해제·알림. wear마다 저장 안 함(도구 레거시 동형 — 성능).
 function wearEquipment(player, slot, amount) {
@@ -13495,19 +13511,43 @@ function _facilities(now) {
     _facIdx.list = []; _facIdx.byId = new Map();
     for (const b of buildings.values()) {
       if (Facility.FACILITIES[b.type]) _facIdx.list.push(b);
-      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) for (const e of _t1066Hearths(b)) { _facIdx.list.push(e); _facIdx.byId.set(e.id, e); }
+      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) {
+        const _own = _t2096OwnHut(b);   // ★[T2096] 땔감 켬 = 내 움집 화덕은 공짜 불이 아니다(목록에서 빠진다)
+        for (const e of _t1066Hearths(b)) {
+          if (_own && !_t2113Left(e)) continue;
+          e._t2113Old = _own;   // ★[T2113] 빠진 화덕이라도 걸어 둔 요리가 남았으면 받기만 하는 시설로 남긴다(데움 · 새 요리 0 · 받으면 다음 바퀴에 빠진다)
+          _facIdx.list.push(e); _facIdx.byId.set(e.id, e);
+        }
+      }
     }
     _facIdx.n = buildings.size; _facIdx.at = t;
   }
   return _facIdx.list;
 }
 //   ★[T1066] 시설 id → 시설(건물 행 · 화덕) — 수령 문이 bid 로 찾는 자리(화덕은 건물 행이 아니라 이 목록에만 있다)
+// ★★[T2096 · PM 결정 "땔감을 켠 세계에서 한 집에 불은 하나"] 손잡이 = `T1565_FIRE_FUEL`(끔 = 종전 바이트 · 새 손잡이 · 새 수 0).
+//   켬 = 플레이어가 지은 움집(완공 앵커 'hut' 행이 있는 발자국 — 마을 NPC 집 · 의뢰 집 · 쉼터는 앵커가 없다)의 화덕(실내 · 마당)은 시설 목록에서 빠진다
+//   → 공짜로 데우지도 · 요리하지도 않는다. 그 집의 불은 실내 화덕 칸에 놓는 모닥불 하나(= 땔감을 먹는 불 · 꺼짐 글 · 요리 거절 · 저장이 모닥불 길 그대로).
+//   실내 화덕 칸은 땔감 켬이면 바닥 · '움집' 행이 있어도 모닥불을 받는다(`_tryBuildAt` · `T2071_FIRE_ON_FLOOR` 와 따로).
+function _t2096OwnHut(carrier) { return !!(T1565_FIRE_FUEL && carrier && carrier.data && Array.isArray(carrier.data.hut) && _t1438AnchorOf(carrier.data.hut)); }
+function _t2096HearthAt(gx, gy, list) {
+  const S = BUILDING_SIZE, cx = Math.floor(gx / S), cy = Math.floor(gy / S);
+  for (const b of list) {
+    if (b.type !== 'floor' || (b.floor | 0) !== 0 || !b.data || !Array.isArray(b.data.hut) || Math.floor(b.x / S) !== cx || Math.floor(b.y / S) !== cy) continue;
+    if (!_t1438AnchorOf(b.data.hut)) return false;
+    const e = HutHearth.hearthsOf(b.data.hut, S, !!b.data.small).find((h) => h.key === 'in');
+    return !!(e && e.cx === cx && e.cy === cy);
+  }
+  return false;
+}
 function _facilityById(id) { const b = buildings.get(id); if (b) return b; if (!T1066_VILLAGE_FIRE) return undefined; _facilities(); return _facIdx.byId.get(id); }
-function _bldNear(x, y, r) {
+function _bldNear(x, y, r, withOld) {
   const out = [];
-  for (const b of _facilities()) if (Math.hypot(b.x - x, b.y - y) <= r) out.push(b);
+  for (const b of _facilities()) if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b);   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
   return out;
 }
+//   ★[T2113] 옛 화덕 대기열 — 땔감 켬 전에(끔 세계) 내 움집 화덕에 걸어 둔 요리(캐리어 행 `t1066` 칸 · 저장 꼴 그대로)가 남았나
+function _t2113Left(e) { const c = e && e.carrier, t = c && c.data && c.data.t1066, d = t && t[e.hearth]; return !!(d && Array.isArray(d.queue) && d.queue.length); }   // 캐리어 칸을 바로 읽는다(시설 `data` 게터는 빈 칸을 만든다)
 // 이 사람이 지금 쓸 수 있는 시설(창) — 없으면 null.
 function facilityFor(player, kind) {
   const r = (Facility.FACILITIES.workbench.range) + 8;
@@ -13527,7 +13567,7 @@ function _facilityMine(player, b) {
 function craftQueuePayload(player) {
   const now = Date.now();
   const out = [];
-  for (const b of _bldNear(player.x, player.y, 1200)) {
+  for (const b of _bldNear(player.x, player.y, 1200, true)) {   // ★[T2113] 받기만 하는 옛 화덕도 보인다(받을 것 · 굽는 중)
     if (!Facility.FACILITIES[b.type]) continue;
     const jobs = Facility.view(b, now).filter((j) => j.owner === player.playerId);
     if (!jobs.length) continue;
@@ -17321,8 +17361,10 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
 
   // 같은 (x,y,floor)에 다른 건축물 없는지 — quadtree + floor 일치만 체크
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
+  const _h2096 = (T1565_FIRE_FUEL && type === 'campfire' && floor === 0) ? _t2096HearthAt(gx, gy, nearBuilds) : false;   // ★[T2096] 땔감 켬 = 내 움집 실내 화덕 칸에 불 붙이기(그 칸 바닥 · '움집' 행은 막지 않는다)
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
+    if (_h2096 && (b.type === 'floor' || b.type === 'hut')) continue;   // ★[T2096]
     if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2083] 움집 가운데('움집' 행 자리 = 화덕 자리 · 행은 그대로)도 연다   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
@@ -19256,6 +19298,7 @@ function __testBind() {
     // ── 조업 **페이싱** 실측(2026-08-02f ②) ── 단조까지 이어야 사슬 한 바퀴의 실시간이 나온다
     doCraftEquipment, EQUIPMENT_RECIPES, Facility, facilityFor, _facilityMine, doCraftCollect,
     T1066_VILLAGE_FIRE, isNearCampfire, _facilityById,   // ★[T1066] 움집 화덕 하네스(`test-t1066-village-fire` · 내보내기만)
+    _hutHearthOf, _t2116Bind: () => __t2023Bind(),   // ★[T2116 덧] 움집 발자국 안 불 곁(`test-t2116-hut-corner-warm`)
     sendFacility, _facilityRecipes, craftQueuePayload, BUILDING_COST, BUILDING_RECIPES, PlayerItems,
     _t1118T, _t1118On,   // ★[T1118] 시설 위 날 — 하네스(`test-t1118-rack-age`)가 같은 자(순간 · 날)로 기대값을 센다(내보내기만)
     playerCraftLevel, doShopBuy,
@@ -19377,7 +19420,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine, _t2113Left, _bldNear, craftQueuePayload, doCraftCollect, _facilityById,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }

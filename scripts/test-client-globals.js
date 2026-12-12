@@ -121,7 +121,9 @@ const BASELINE = {
   //   (T0-b: 최상위 실행문은 그 파일 하나). 그러니 "밖의 실행문"은 **줄어야 맞다** — 총계도 115 → 114.
   //   ⚠줄었을 때 이 표를 안 고치면 아래 총계 assert 가 빨개진다. 그게 이 검사의 값이다:
   //     실행문이 **어디로** 갔는지 사람이 한 번 말하게 만든다(옮긴 것과 사라진 것은 다르다).
-  'client/50-i-panel.js': 11, 'client/51-s-side.js': 4, 'client/60-t-market.js': 4,
+  // ★[T2118 2026-12-12] `50-i-panel` 11 → **12**. 시험 손잡이 하나가 늘었다: `window.__t2118`(몸이 깎이는 까닭 알림 ·
+  //   쓰러짐 까닭 — `test-t2118-body-say` 가 vm 으로 읽는다). 총계 122 → 123.
+  'client/50-i-panel.js': 12, 'client/51-s-side.js': 4, 'client/60-t-market.js': 4,
   'client/80-bigmap.js': 1,
 };
 const cur = {};
