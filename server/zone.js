@@ -7583,7 +7583,8 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   //     벤 자리·묘목은 안 막고, 재생하면 다시 막는다.
   treeCellBlocked: warTreeCellBlocked,
   dayShelter: process.env.T969_SHELTER_DAY !== '0' ? (d) => _t969ShelterDay(d) : null,   // ★[T969] 켬 — 쉼터 백필을 econ 날 자리(하루 마감)에서(아래 · 끔 = 안 넘긴다) · ★[T974 10-28] 켬 기본 · 되돌림 `=0`
-  dayRoads: T990_ECON_DAY ? () => Roads.dayTick() : null,   // ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
+  dayRoads: T990_ECON_DAY ? (SimVillages.T2103_VOC_MEMO ? () => { SimVillages.vocMemoBegin(); try { return Roads.dayTick(); } finally { SimVillages.vocMemoEnd(); } } : () => Roads.dayTick()) : null,   // ★[T2103] 켬 = 길 하루 동안 영토 칸 표(`villages.js villageOfCell` 아래 · 끔 = 종전 그대로)
+  //   ↑ ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
   dayBandits: process.env.T986_BANDIT_DAY !== '0' ? () => Bandits.dayTick() : null,   // ★[T986] 켬 — 도적 하루를 econ 날 자리(하루 마감 — 날을 올린 econ 머리 바로 뒤)에서(`bandits.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 존 틱이 종전대로 부른다) · ★[T990 10-28] 켬 기본 · 되돌림 `=0`
   dayBanditsAfter: Bandits.T1851_BANDIT_AFTER ? (m) => Bandits.t1851After(m) : null,   // ★[T1851] 켬 — 도적 걸음 몫을 하루 조각의 `econ:caravan` 뒤로(`bandits.js T1851` 머리 · 끔 = 안 넘긴다 = 종전)
   ioBusy, ioQuietMs,   // ★[T42-b] 배경 작업이 '한가한가'를 판단할 때 **날아가는 쓰기**도 본다
