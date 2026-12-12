@@ -325,6 +325,15 @@ function rNear(cells) {
   if ((RP.of.size || RP.lazy.size) && cells.length) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const c of cells) { const x = KX(c), y = KY(c); if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } _pHit(x0 - 1, y0 - 1, x1 + 1, y1 + 1, (k) => out.add(k)); }   // ★[T1914] 줄에 선 쌍은 새 길 상자로도 후보
   return out;
 }
+//   ★[T2098] 길 표 역색인을 종료 저장에 싣고 다시 뜬 판이 그대로 세운다(값 무변 · 손잡이 0) — 다시 뜬 판이 교역로 줄을 되돌릴 때 색인을 다시 세우면
+//     덩이 안 쌍 차례(지우기가 뒤 것을 앞으로 옮긴 자국)가 한 번에 돈 판과 달라 판정이 닿는 쌍을 다른 차례로 본다 — 차례째 싣는다.
+function rDump() { return { keys: R.keys.slice(), pb: R.pairBlocks.map((a) => (a ? a.slice() : null)), blocks: [...R.blocks].map(([b, L]) => [b, L.slice()]), ver: R.ver }; }
+function rLoad(o) {
+  if (!o || !Array.isArray(o.keys) || !Array.isArray(o.pb) || !Array.isArray(o.blocks)) return false;
+  R.keys = o.keys.slice(); R.pid = new Map(); for (let i = 0; i < R.keys.length; i++) R.pid.set(R.keys[i], i);
+  R.pairBlocks = o.pb.map((a) => (a ? a.slice() : null)); R.blocks = new Map(o.blocks.map(([b, L]) => [b, L.slice()])); R.ver = o.ver;
+  return true;
+}
 function rStats() { let refs = 0; for (const L of R.blocks.values()) refs += L.length; return { pairs: R.pairBlocks.filter(Boolean).length, blocks: R.blocks.size, refs }; }
 
 // ── ③ 처음 길 ──────────────────────────────────────────────────────
@@ -933,7 +942,7 @@ module.exports = {
   ON, MULT, K, EK, KX, KY, plen, M1, M2,
   init, sAdd, sDel, sGet, claimsUse, claimsDirty, claimAt, cellBlkM, edgeStepM, cellBlk, edgeStep, stepBlk, stepBlk8, stepPhys8, uAtCell, uAtEdge, hasAny,
   pieceCell, pieceEdge, pieceRect, pieceCells, pieceBox, edgeCells, mark, unmark, isMarked,
-  bindRoutes, setPlenMemo, plenWarm, rIndex, rUnindex, rClear, rAny, pIndex, pUnindex, pLazy, pClear, pSize, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
+  bindRoutes, setPlenMemo, plenWarm, rIndex, rUnindex, rClear, rDump, rLoad, rAny, pIndex, pUnindex, pLazy, pClear, pSize, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
   firstUse, firstGet, firstSet, firstCount,
   bindJudge, judgeBegin, judgeStep, judgeNow, stale, staleMemo, stats, cpuList, fastFree, pinOf,
   fixDoomedG, fixRouteG, judgeRebegin, drive: _drive, yo: _yo,   // ★[T1492] 끊어 도는 덩어리(마을 시뮬 한 번 훑기의 과녁마다 몸 칸 길) · 낡은 판정 다시 세우기
