@@ -17309,6 +17309,19 @@ const _T1422_K = (() => { const x = process.env.T1422_SIDE_WORK || ''; if (!x ||
 const T1422_SIDE_WORK = !!_T1422_K;
 const _t1422St = { ask: 0, rest: 0, build: 0, clear: 0, terr: 0, food: 0, wood: 0, why: {}, ms: {}, pd: {} };
 function _t1422Kind(k) { return !!(_T1422_K && _T1422_K.has(k)); }
+// ★★[T2130 2026-12-12 · S1 · 판정 30 "값으로 골라" · 새 수 0 · 새 손잡이 0 · `T1422_SIDE_WORK` 켬 길 안에서만(끔 = 이 함수를 안 부른다)]
+//   곁일 개간은 **그 마을에 묵은 밭 칸(`_farmSet` 안 · `_crop` 항목 없음 = 심기지 않은 칸)이 하나라도 있으면 값 0** — 묵은 칸은 새로 일군 칸이 줄 것을 품 없이 이미 준다.
+//   T2119: 로컬 꼴 세계(live-d100b)의 묵은 칸 1,120 은 농부 0 인 마을 여덟(광산3 · 4 · 어촌1 · 임업1 · 3 · 4 · 5 · 농촌1)의 밭 전부였고, 켬 곁일 개간 369 칸이 거의 다 그 마을에 붙어 묵었다(심긴 +4).
+//   평시 개간 문(농부 개간 · `_lifeNeedClear` · T1606)은 안 건드린다. 마을 · 틱(`now`)마다 한 번 센다(같은 틱 안 몸들은 같은 답).
+const _t2130M = new WeakMap(), _t2130St = { q: 0, fallow: 0 };
+function _t2130Fallow(vil, now) {
+  let m = _t2130M.get(vil); if (m && m.now === now) return m.v;
+  let v = false; const C = vil._crop; _t2130St.q++;
+  for (const k of vil._farmSet) if (!C || !C.has(k)) { v = true; break; }
+  if (v) _t2130St.fallow++;
+  if (m) { m.now = now; m.v = v; } else _t2130M.set(vil, { now, v });
+  return v;
+}
 function _t1422Side(vil, npc, now, why) {
   if (!_T1422_K || !vil || !vil.econ || !npc) return false;
   const d = npc._hd;
@@ -17316,7 +17329,7 @@ function _t1422Side(vil, npc, now, why) {
   _t1422St.ask++; _t1422St.why[why] = (_t1422St.why[why] || 0) + 1;
   const E = _lifeEcon(), e = vil.econ;
   const go = (t, lab) => { if (_T1444) { t.side = 1; npc._t1444At = now; } npc._lifeTask = t; npc._workT = now; npc._t1422D = d; npc.behavior = 'wander'; npc.targetX = t.px; npc.targetY = t.py; npc.gatherTarget = null; _lifeAct(npc, lab); return true; };
-  if (_t1422Kind('terr') && vil._farmSet && (T1451_CREW_FREE || vil._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) {   // ★[T1451 ㉴] 켬 = 개간 자리 상한 걷음(한 칸 한 몸 — `_claim` 그대로)   // ⓑ 개간(농부 개간 줄과 같은 일감)
+  if (_t1422Kind('terr') && vil._farmSet && (T1451_CREW_FREE || vil._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && !_t2130Fallow(vil, now)) {   // ★[T2130] 묵은 밭 칸이 있으면 곁일 개간 값 0   // ★[T1451 ㉴] 켬 = 개간 자리 상한 걷음(한 칸 한 몸 — `_claim` 그대로)   // ⓑ 개간(농부 개간 줄과 같은 일감)
     const fr = _lifeFrontier(vil); let best = null, bd = 1e9;
     for (const c2 of fr) { const k = c2.cx + ',' + c2.cy; if (vil._claim.has(k) || vil._farmSet.has(k)) continue; const dx = c2.cx * SZ + 16 - npc.x, dy = c2.cy * SZ + 16 - npc.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = c2; } }
     if (best) { vil._claim.add(best.cx + ',' + best.cy); vil._clearCrew++; t1399Bump(vil); _t1422St.clear++;
@@ -27213,6 +27226,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   T1438_DECAY, t1438HouseAt, t1438HitHouse, t1438RepairHouse, t1438Stat, __t1438: { villageDay: (v) => _t1438VilDay(v), find: _t1438Find, parts: _t1438Parts, collapse: _t1438Collapse, V: _t1438V, load: (b) => _t1438Load(b), ded: (v) => _t1438Ded(v), fp: (type, cx, cy) => _vbFootprint(type, cx, cy),
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
+  t2130Stat: () => Object.assign({}, _t2130St),   // ★[T2130] 곁일 개간 묵은 칸 문(물음 · 막음)
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기

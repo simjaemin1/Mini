@@ -90,5 +90,17 @@ let Bc = {}; try { Bc = kid({ T1422_SIDE_WORK: '1', T1226_JOB_FLEX: '1' }, LEDGE
 ok(Bc.baitN === 1 && !Bc.err && !ledOk(Bc), '⑦ 미끼 ⓒ — 바꾼 자리 1곳(남는 시간 몫 곱 뺌)인 econ 사본은 ④ 빨강', JSON.stringify({ baitN: Bc.baitN, half: Bc.h && Bc.b && +((Bc.h.w - Bc.a.w) / (Bc.b.w - Bc.a.w)).toFixed(4) }));
 let Bd = {}; try { Bd = kid({ T1422_SIDE_WORK: '1' }, HANDS(BAIT('server/villages.js', 'const pd = M[j] / dl;', 'const pd = M[j];'))); } catch (e) { Bd = { err: String(e).slice(0, 200) }; }
 ok(Bd.baitN === 1 && !Bd.err && !hOk(Bd), '⑦ 미끼 ⓓ — 바꾼 자리 1곳(사람-날 나눗셈 뺌)인 villages 사본은 ⑤ 빨강', JSON.stringify(Bd));
+// ── ⑧ ★[T2130] 곁일 개간은 묵은 밭 칸(`_farmSet` 안 · `_crop` 없음)이 있으면 안 고른다 ──
+//   픽스처(바꾼 자리 둘 · 세계 대신): 개간 수요 문 → 참 · 개간 자리(`_lifeFrontier`) → 칸 하나. 미끼는 그 위에 한 자리 더(묵은 칸 문 → 늘 거짓).
+const FIX = (extra) => { const R = [["(T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && !_t2130Fallow(vil, now)", 'true && !_t2130Fallow(vil, now)'], ['// ⓑ 개간(농부 개간 줄과 같은 일감)\n    const fr = _lifeFrontier(vil);', "// ⓑ 개간(농부 개간 줄과 같은 일감)\n    const fr = [{ cx: 9, cy: 9, f: '밭' }];"]].concat(extra || []);
+  return `const __M=require('module'),__c=__M.prototype._compile,__F=require('path').join(process.cwd(),'server/villages.js');globalThis.__baitN=[];
+__M.prototype._compile=function(c,f){if(f===__F){for(const [n,r] of ${JSON.stringify(R)}){const k=c.split(n).length-1;globalThis.__baitN.push(k);if(k===1)c=c.replace(n,r);}}return __c.call(this,c,f);};`; };
+const PLANTED = HUNGRY + "vil._farmSet.add('1,1');vil._farmSet.add('1,2');vil._crop=new Map([['1,1',{c:'rice',p:1}],['1,2',{c:'rice',p:1}]]);";
+const FALLOW = HUNGRY + "vil._farmSet.add('1,1');vil._farmSet.add('1,2');vil._crop=new Map([['1,1',{c:'rice',p:1}]]);";
+let G1 = {}, G2 = {}, G3 = {};
+try { G1 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX(), PLANTED)); G2 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX(), FALLOW)); G3 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX([['!_t2130Fallow(vil, now)', 'true']]), FALLOW)); } catch (e) { G1 = { err: String(e.stderr || e).split("\n").slice(0,8).join(" | ").slice(0,600) }; }
+const gOk = (a, b) => a.r === true && a.task === 'clear' && b.r === false && b.task === null;
+ok(!G1.err && String(G1.baitN) === '1,1' && gOk(G1, G2), '⑧ ★[T2130] 묵은 밭 칸 0 + 먹을 것 모자람 = 곁일 개간을 고른다 · 묵은 칸 하나라도 있으면 안 고른다(쉼)', JSON.stringify({ G1: [G1.r, G1.task], G2: [G2.r, G2.task], fix: G1.baitN, err: G1.err }));
+ok(String(G3.baitN) === '1,1,1' && !G3.err && !gOk(G1, G3), '⑧ 미끼 — 바꾼 자리 1곳(묵은 칸 문 → 늘 참)인 villages 사본은 ⑧ 빨강', JSON.stringify({ G3: [G3.r, G3.task], baitN: G3.baitN }));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
