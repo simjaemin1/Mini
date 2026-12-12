@@ -26,6 +26,7 @@ if (process.env.T2093_SUBSIST_NO_FOOD == null) process.env.T2093_SUBSIST_NO_FOOD
 if (process.env.T2112_SUBSIST_NO_DUP == null) process.env.T2112_SUBSIST_NO_DUP = '0';
 if (process.env.T2094_MASON_REAL_OUT == null) process.env.T2094_MASON_REAL_OUT = '0';   // ★[T2151] 석공 식 · 세우는 문 켬 기본 — 같은 까닭(넷 켬 세계는 곳간이 덜 비어 ② 7일치 마을 leg 수 전제가 갈림 · 켬 4 ↔ 끔 5) · 종전 세계로 묶음(제품 무관)
 if (process.env.T2114_DOOR_CAN_MAKE == null) process.env.T2114_DOOR_CAN_MAKE = '0';
+if (process.env.T1625_KNOWN_WORLD == null) process.env.T1625_KNOWN_WORLD = '0';   // ★[T2095] 들은 것만 안다 켬 기본 전의 판 — 켬이면 받는 마을 값을 아는 값으로 읽어 이 상황의 leg 수가 갈린다(켬 6 · 끔 5)
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');

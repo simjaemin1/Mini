@@ -1,0 +1,23 @@
+{
+ "on": false,
+ "applied": {
+  "zoneId": "hanbando",
+  "changed": false
+ },
+ "seed": 20260831,
+ "winters": 100,
+ "janNightMinMean": -4.7,
+ "janMeanOfDay": 0.2,
+ "coldestNight": -9.9,
+ "coldestPerWinterMedian": -7.1,
+ "nightsBelowPerWinter": {
+  "-4": 43.6,
+  "-7": 5.4,
+  "-10": 0
+ },
+ "julDayMaxMean": 28.9,
+ "julNightMinMean": 18.8,
+ "augDayMaxMean": 26.6,
+ "firstFrostMedian": "11월 13일",
+ "lastFrostMedian": "3월 8일"
+}
