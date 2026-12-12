@@ -106,7 +106,10 @@ async function segment(from) {
   if (from > 0) {
     const S0 = JSON.parse(fs.readFileSync(path.join(DIR, 'ck', `stop-${from}.json`), 'utf8'));
     env.T577_RESUMED = '1'; env.T740_FORCE_JUMP = '0'; env.T1308_KEEP_IN = path.join(DIR, 'ck', `keep-${from}.json`);   // 판 자 쪽 잇기(`t1308-keep-hook.js` · ★[T2098] 기본 끔 — `T1308_KEEP=1` 일 때만 옮김 · 이 값은 마디 표지로도 읽힌다)   // 날 뜀 0 — 멈춘 그 날 다음 날부터(멈춘 시간은 버린다 · T728 ⑥)
-    if (VCLOCK) { env.T745_V0 = String(S0.at); env.T745_PHASE_IN = path.join(DIR, 'ck', `phase-${from}.json`); }
+    // ★[T2132] `T1308_GAP_DAYS=K`(기본 0 = 종전) — 다시 뜬 마디가 꺼져 있던 K 날 뒤에 선다(가상 시계 V0 = 멈춘 V + K 하루 · 날 뜀 K = T728 ⑥ 그대로 · 재민이 밤에 끄고 켜는 꼴)
+    const GAP = Math.max(0, parseInt(process.env.T1308_GAP_DAYS || '', 10) || 0);
+    if (GAP) env.T740_FORCE_JUMP = String(GAP);
+    if (VCLOCK) { env.T745_V0 = String(S0.at + GAP * (S0.dayMs || 0)); env.T745_PHASE_IN = path.join(DIR, 'ck', `phase-${from}.json`); }
     else env.T740_CLOCK_AT = String(S0.at);
   }
   const t0 = Date.now();
