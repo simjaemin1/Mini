@@ -1599,7 +1599,9 @@
         }
         // §19/§2 4파: 영토 크립 링 — econ land.size(매일 1셀 단위 성장)의 등가 반경(호박색 점선·sim_village_day 갱신).
         //   공간 실물화(bnd)는 시딩 스냅샷(부채 — 계획서 §2) — 이 링이 경제 영토의 '현재 크기'를 정직 표시.
-        if (v.tr && _cellSeen(v.cx, v.cy)) {   // ★크립 링도 중심 셀을 본 마을만
+        //   ★[T2158] 서버 땅 테두리(`v.b` · T1063 = 지금 `_terrSet`)가 있으면 이 원은 안 그린다 — 원 밖 땅 칸이 51마을 평균 22 %(보고 T2146)라
+        //     손님이 원을 선으로 믿고 원 밖 · 땅 안에서 주웠다가 눈총을 받았다. 땅 칸은 위 초록 테두리 하나로 말한다(칸 `onbLandAt` 도 같은 칸).
+        if (v.tr && !(v.b && v.b.length) && _cellSeen(v.cx, v.cy)) {   // ★크립 링도 중심 셀을 본 마을만 · 테두리 없는 구DB 마을만
           ctx.strokeStyle = 'rgba(222,202,132,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]);
           ctx.beginPath();
           for (let a2 = 0; a2 <= 28; a2++) { const th = a2 / 28 * Math.PI * 2; const p = sc(v.cx * S + 16 + Math.cos(th) * v.tr, v.cy * S + 16 + Math.sin(th) * v.tr); if (a2 === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }
