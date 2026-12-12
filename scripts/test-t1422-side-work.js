@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
-// @bait 5   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 6   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1422-side-work.js — 남는 시간에 하는 일: 쉬러 가기 전 문 하나(T1422) =====================================
 //
 // 지키는 것(서버 0 · 몇 초 · 운영 문 그대로 부른다):
@@ -20,7 +20,7 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); return !!c; };
 console.log('\n=== T1422 — 남는 시간에 하는 일(쉬러 가기 전 문 하나) ===');
-const KN = ['NORES', 'T1226_JOB_FLEX', 'T1422_SIDE_WORK', 'NODE_OPTIONS', 'ENABLE_VILLAGES', 'T400_BUILD_ACT', 'T1243_FARM_ON'];
+const KN = ['NORES', 'T2154_SIDE_SITES', 'T1226_JOB_FLEX', 'T1422_SIDE_WORK', 'NODE_OPTIONS', 'ENABLE_VILLAGES', 'T400_BUILD_ACT', 'T1243_FARM_ON'];
 const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0' }, env);
   const out = execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 16 << 20 });
   return JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop()); };
@@ -103,5 +103,19 @@ try { G1 = kid({ T1422_SIDE_WORK: 'terr' }, SIDE(FIX(), PLANTED)); G2 = kid({ T1
 const gOk = (a, b) => a.r === true && a.task === 'clear' && b.r === false && b.task === null;
 ok(!G1.err && String(G1.baitN) === '1,1' && gOk(G1, G2), '⑧ ★[T2130] 묵은 밭 칸 0 + 먹을 것 모자람 = 곁일 개간을 고른다 · 묵은 칸 하나라도 있으면 안 고른다(쉼)', JSON.stringify({ G1: [G1.r, G1.task], G2: [G2.r, G2.task], fix: G1.baitN, err: G1.err }));
 ok(String(G3.baitN) === '1,1,1' && !G3.err && !gOk(G1, G3), '⑧ 미끼 — 바꾼 자리 1곳(묵은 칸 문 → 늘 참)인 villages 사본은 ⑧ 빨강', JSON.stringify({ G3: [G3.r, G3.task], baitN: G3.baitN }));
+// ── ⑨ ★[T2154] 손잡이 `T2154_SIDE_SITES`(끔 기본) — 존 사분나무(활성 청크)가 빈 마을에서도 영토 안 색인 개체(나무 `t325TreesAtCell` · 군락 `t347GrovesAtCell`)를 곁일 현장으로 ──
+//   픽스처: 사분나무 빈(NORES) 마을 · 색인 개체는 칸 4,4 에만 · 영토 = 4,4(안) 또는 5,5(빈 칸 · 4,4 는 밖).
+const SIDE9 = (pre, setup, terr) => SIDE(pre, setup + `vil._terrSet=new Set(${JSON.stringify(terr)});`).replace("deps:{dayPhaseRatio:0.7,qtResources:()=>({queryCircle:()=>RES})}", "deps:{dayPhaseRatio:0.7,qtResources:()=>({queryCircle:()=>RES}),t325TreesAtCell:(x,y)=>(x===4&&y===4?[{type:'tree',id:'t9'}]:[]),t347GrovesAtCell:(x,y)=>(x===4&&y===4?[{type:FK[0],id:'g9'}]:[])}");
+let N1 = {}, N2 = {}, N3 = {}, N4 = {}, N5 = {};
+try {
+  N1 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1' }, SIDE9('', NOWOOD, ['4,4']));
+  N2 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['4,4']));
+  N3 = kid({ T1422_SIDE_WORK: 'food', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', HUNGRY, ['4,4']));
+  N4 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['5,5']));
+  N5 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9(BAIT('server/villages.js', '    if (a && a.length) list.push({ cx, cy,', '    list.push({ cx, cy,'), NOWOOD, ['5,5']));
+} catch (e) { N1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
+ok(!N1.err && N1.r === false && N2.r === true && N2.j === 'lumberjack' && N3.r === true && N3.j === 'forager' && N4.r === false,
+  '⑨ ★[T2154] 사분나무가 빈 마을 — 끔 = 종전(현장 없음 · 쉼) · 켬 = 영토 안 색인 나무 · 군락이 현장(나무 · 채집 곁일) · 영토 밖 개체는 현장 아님', JSON.stringify({ N1: N1.r, N2: [N2.r, N2.j], N3: [N3.r, N3.j], N4: N4.r, err: N1.err }));
+ok(N5.baitN === 1 && !N5.err && N5.r === true, '⑨ 미끼 — 바꾼 자리 1곳(칸에 개체가 있나 문 뺌)인 villages 사본은 ⑨ 빨강(빈 영토 칸이 현장이 된다)', JSON.stringify({ r: N5.r, baitN: N5.baitN }));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
