@@ -27,7 +27,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  âœ“ ' : '  âœ
 {
   const Z = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
   const reads = (Z.match(/process\.env\.T990_ECON_DAY/g) || []).length;
-  const uses = [/if \(T990_ECON_DAY && Roads\.setEconDay\) Roads\.setEconDay\(/, /dayRoads: T990_ECON_DAY \? \(\) => Roads\.dayTick\(\) : null,/,
+  const uses = [/if \(T990_ECON_DAY && Roads\.setEconDay\) Roads\.setEconDay\(/, /dayRoads: T990_ECON_DAY \? \(SimVillages\.T2103_VOC_MEMO \? [^\n]*? : \(\) => Roads\.dayTick\(\)\) : null,/,
     /const _npcOreNow = \(\) => \{ if \(T990_ECON_DAY\)/, /\n  if \(T990_ECON_DAY\) \{\n    const now = _npcOreNow\(\);/].map((r) => r.test(Z));
   ok(/const T990_ECON_DAY = process\.env\.T990_ECON_DAY !== '0';/.test(Z) && reads === 1 && uses.every(Boolean)
     && /_t1001RoadOff = Math\.floor\(\(Date\.now\(\) - \(WORLD\.worldEpoch \|\| 0\)\) \/ _t1001RoadDayMs\) - d; return d \+ _t1001RoadOff;/.test(Z)
