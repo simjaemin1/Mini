@@ -1,0 +1,63 @@
+{
+ "tag": "a1",
+ "lastDay": 199,
+ "popEnd": 780,
+ "popMean": 1044,
+ "empty": 10,
+ "foodEnd": 0,
+ "meatEnd": 0,
+ "fd": 1114,
+ "nat": 4,
+ "dead": 1118,
+ "emig": 83,
+ "huntFood": 5546.9,
+ "huntOther": 1348,
+ "meatUwhy": 5546.9,
+ "farmFood": 1920.2,
+ "farmCred": 1920.2,
+ "farmAbs": 0,
+ "farmN": 247,
+ "fhDay": 199,
+ "sec": 666.8,
+ "popCurve": [
+  [
+   10,
+   618
+  ],
+  [
+   25,
+   1126
+  ],
+  [
+   50,
+   1303
+  ],
+  [
+   75,
+   1328
+  ],
+  [
+   100,
+   1233
+  ],
+  [
+   125,
+   1072
+  ],
+  [
+   150,
+   899
+  ],
+  [
+   175,
+   798
+  ],
+  [
+   199,
+   780
+  ]
+ ],
+ "cpuPerDay": 3.288,
+ "capEnvSeenByZone": "1",
+ "maxBodies": 1
+}
