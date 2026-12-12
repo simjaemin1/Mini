@@ -404,6 +404,7 @@ function paleoRange() {
   return { dC: [Math.min(...C), Math.max(...C)], dP: P.length ? [Math.min(...P), Math.max(...P)] : [0, 0], recC: mid(C), recP: mid(P) };
 }
 const T484_PALEO = process.env.T484_PALEO === '1';
+const T2147_HANBANDO_NORMALS = typeof process !== 'undefined' && !!process.env && process.env.T2147_HANBANDO_NORMALS === '1';   // ★[T2147] 끔 기본 — 아래 `applyZoneClimate`
 const _paleo = { on: T484_PALEO, dC: 0, pMult: 1 };
 if (T484_PALEO) { const R = paleoRange(); _paleo.dC = R.recC; _paleo.pMult = 1 + R.recP / 100; }
 /**
@@ -414,7 +415,9 @@ if (T484_PALEO) { const R = paleoRange(); _paleo.dC = R.recC; _paleo.pMult = 1 +
 function applyZoneClimate(zoneId, opts) {
   const E = _E(); if (!E) return null;
   let N = null; try { N = require('./climate-normals').CLIMATE_NORMALS[zoneId] || null; } catch (e) { N = null; }
-  const use = !!(N && (N.apply || (opts && opts.forceNormals)));
+  // ★[T2147] 끔 기본 `T2147_HANBANDO_NORMALS=1` 만 켬 — 표 `apply: false` 인 한반도도 평년값(부여 1991~2020)을 탄다(읽는 문 한 곳 · 표 칸은 그대로 ·
+  //   미설정 = 종전 비트). 켬은 재민에게 수를 먼저(PM T2147) — econ 이 이 기온을 읽어 세 시드 사람이 움직인다.
+  const use = !!(N && (N.apply || (opts && opts.forceNormals) || (T2147_HANBANDO_NORMALS && zoneId === 'hanbando')));
   const D = use ? deriveClimate(N) : null;
   if (!D && !_paleo.on) return { zoneId, changed: false };
   if (D) { E.CLIMATE.zoneLatBase = D.zoneLatBase; E.CLIMATE.annualAmp = D.annualAmp; E.CLIMATE.diurnalAmp = D.diurnalAmp; }
@@ -429,7 +432,7 @@ function applyZoneClimate(zoneId, opts) {
 module.exports = {
   CFG, available, bindEcon, anchors,
   // ★[T484] 연속 시각 · 존 평년값 · 고기후
-  tempAtT, hourFracOf, PH, deriveClimate, applyZoneClimate, PALEO_SOURCES, paleoRange, T484_PALEO,
+  tempAtT, hourFracOf, PH, deriveClimate, applyZoneClimate, PALEO_SOURCES, paleoRange, T484_PALEO, T2147_HANBANDO_NORMALS,
   coldOfC, devCOf, ampMultOf, tempAt, outdoorCold, label, hintOf,
   // ★[T98] 강수 정본 — 값 하나(`precipAt`)와 그 재료(하네스·보고가 표를 만들 수 있게)
   precipAt, precipPOfMonth, PRECIP_DAYS, PRECIP_OFF,
