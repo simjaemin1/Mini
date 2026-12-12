@@ -18909,7 +18909,7 @@ function _ironWeaponCapable(v) {
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
 }
-// ★★[T2114 · 끔 기본 · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE=1` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
+// ★★[T2114 · 켬 기본(T2151 · `=0` 끔) · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
 //   T2109: 갑옷장이는 원석이 없어 58 ~ 94 % 놀고(생산 줄 투입 문) · 대장장이는 병기고 청동 몫이 차 94 ~ 99 % 논다(주조 문) —
 //   그런데 세우는 문(`pickDeficitJob_rational` 의 대장장이 · 갑옷장이 줄)과 값 표의 붙듦(`case 'smith'` · `'armorsmith'`)은 그 조건을 안 읽고 목표 수만 본다.
 //   이 함수는 생산 줄(`tickVillage` 의 대장장이 갈래 · 범용 갈래)의 문을 **글자 그대로 읽기만** 옮긴다 — 새 수 · 새 문턱 0 · 상태를 안 바꾼다.
@@ -18920,7 +18920,7 @@ function _ironWeaponCapable(v) {
 //   ⚠원석 쪼개기 정리(`migrateOre`)는 안 부른다 — 두 부르는 자리 모두 바로 앞에서 `smithTarget` → `smeltTarget` 이 이미 불렀다.
 //   ⚠`_secF` = 생산 줄과 같은 식(`_foodSecF` — 생산 줄 6341 의 두 줄과 같은 식 · 부르는 때의 곳간).
 //   끔 = 이 함수가 안 불린다 = 종전 글자 값.
-const T2114_DOOR_CAN_MAKE = (typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '1');
+const T2114_DOOR_CAN_MAKE = !(typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function _t2114SmeltCan(v) {   // 녹일 수 있는 원석 양(못 녹이면 0 — ★[T2122] 몇 사람이 녹일 수 있나를 이 양으로 센다)
   if (_t1249NoSmelt(v)) return 0;
   let have = 0;
@@ -20895,11 +20895,11 @@ function toolDepCount(v) {
 //   도구(석기) 수요: 사용마모+감가를 메우는 흐름(구 smithTarget 로직) — 인구·도구의존 비례.
 //   무기 수요: 청동/철 없는 마을(금속 미보유)에서 전사·사냥꾼용 마제석검·활을 석공이 공급(저티어 자급 무기).
 //   석공 있으면 도구·무기 대량 공급 → 농부가 자급에 시간 안 써 농사 전념(분업).
-// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(끔 기본 · '1' 만 켬 · 새 수 0).
+// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(T2151 켬 기본 · '0' 만 끔 · 새 수 0).
 //   S2 T2087: 정본 1020 농촌 석공 하루 순 석기 0.23 · 0.31 · 0.35(칼 먼저 · 덮음 깎임 · 세금) → 식이 석공을 30 ~ 50 % 적게 불렀다.
 //   누계 칸 `v._t2094 = [곳간에 든 석기 누계, 석공-날 누계]` — 석공이 있고 석기 곳간 ÷ 도구 쓰는 이 ≤ 2.5(TOOL_GLUT_X · 깎임 없는 날)인 날만 더한다.
 //   그날 든 석기는 `v._t2094Day`(생산 줄이 쌓고 이튿날 틱 머리에서 닫는다). 둘 다 마을 객체 칸이라 econ 저장(serializeEcon 전부 칸)에 실린다.
-const T2094_MASON_REAL_OUT = (typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '1');
+const T2094_MASON_REAL_OUT = !(typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function t2094Close(v) {
   const made = v._t2094Day || 0; v._t2094Day = 0;
   let ma = 0, td = 0; for (const n of v.npcs) { const j = n && n.currentJob; if (j === 'mason') ma++; if (JOBS[j] && JOBS[j].toolDependent) td++; }

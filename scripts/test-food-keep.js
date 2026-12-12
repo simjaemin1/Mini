@@ -24,6 +24,8 @@ if (process.env.T1134_HAPPY_TARGET == null) process.env.T1134_HAPPY_TARGET = '0'
 if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
 if (process.env.T2093_SUBSIST_NO_FOOD == null) process.env.T2093_SUBSIST_NO_FOOD = '0';   // ★[T2140] 자급 인출 둘 켬 기본 — 켬이면 이 판 세계 곳간이 덜 비어 바닥(하루치 밑) 마을이 안 생겨 '끔에서 …' 상황 줄 전제가 안 선다 · 판 전제를 종전 세계로 묶음(제품 무관)
 if (process.env.T2112_SUBSIST_NO_DUP == null) process.env.T2112_SUBSIST_NO_DUP = '0';
+if (process.env.T2094_MASON_REAL_OUT == null) process.env.T2094_MASON_REAL_OUT = '0';   // ★[T2151] 석공 식 · 세우는 문 켬 기본 — 같은 까닭(넷 켬 세계는 곳간이 덜 비어 ② 7일치 마을 leg 수 전제가 갈림 · 켬 4 ↔ 끔 5) · 종전 세계로 묶음(제품 무관)
+if (process.env.T2114_DOOR_CAN_MAKE == null) process.env.T2114_DOOR_CAN_MAKE = '0';
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');

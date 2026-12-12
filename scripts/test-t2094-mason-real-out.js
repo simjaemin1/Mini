@@ -71,7 +71,7 @@ const S = fs.readFileSync(SIM, 'utf8'), VS = fs.readFileSync(VIL, 'utf8');
 const cnt = (s, x) => s.split(x).length - 1;
 const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 1e-9;
 const J = (x) => JSON.stringify(x);
-const KNOB = "process.env.T2094_MASON_REAL_OUT === '1'";
+const KNOB = "process.env.T2094_MASON_REAL_OUT === '0'";   // [T2151] 켬 기본 — 끔 읽기
 const PROD_NEW = "      else { v.storage[r] = (v.storage[r] || 0) + (amt - tax); if (T2094_MASON_REAL_OUT && r === 'tool') v._t2094Day = (v._t2094Day || 0) + (amt - tax); }";
 const PROD_OLD = '      else v.storage[r] = (v.storage[r] || 0) + (amt - tax);';
 const CLOSE = '  if (T2094_MASON_REAL_OUT) t2094Close(v);';
@@ -81,12 +81,12 @@ const NEED_OLD = '  let need = wearPerDay / perMasonOut + deficit / (perMasonOut
 const SKIP_LINE = "  '_world',            // world 순환 참조 (복원 시 재부착)";
 const lineOf = (src, head) => { const i = src.indexOf(head); return i < 0 ? '' : src.slice(i, src.indexOf('\n', i)); };
 
-console.log('\nⓐ 끔(기본) = 종전');
-const U = child({}), Z = child({ T2094_MASON_REAL_OUT: '0' });
-ok(!U.err && U.K === false && Z.K === false, 'ⓐ 손잡이 거짓(미설정 · =0)', U.err || '');
-ok(!!U.traj && J(U.traj) === J(Z.traj), 'ⓐ 미설정 = =0(30날 궤적)', J(U.traj));
+console.log('\nⓐ 끔(=0) = 종전 · 미설정 = 켬 [T2151]');
+const Z = child({ T2094_MASON_REAL_OUT: '0' }), U = Z, UN = child({});   // [T2151] 켬 기본 — 끔 팔은 '0'
+ok(!U.err && U.K === false && Z.K === false, 'ⓐ 손잡이 거짓(=0)', U.err || '');
+ok(!UN.err && UN.K === true, 'ⓐ 미설정 = 켬(손잡이 참)', UN.err || '');
 ok(!!U.has && U.has[0] === false && U.has[1] === false, 'ⓐ 끔 30날 뒤 마을에 칸 없음(`_t2094` · `_t2094Day`)', J(U.has));
-const OLD = child({}, [['sim', lineOf(S, PROD_NEW), PROD_OLD], ['sim', lineOf(S, CLOSE) + '\n', ''], ['sim', lineOf(S, PICK) + '\n', ''], ['sim', lineOf(S, NEED_NEW), NEED_OLD]]);
+const OLD = child({ T2094_MASON_REAL_OUT: '0' }, [['sim', lineOf(S, PROD_NEW), PROD_OLD], ['sim', lineOf(S, CLOSE) + '\n', ''], ['sim', lineOf(S, PICK) + '\n', ''], ['sim', lineOf(S, NEED_NEW), NEED_OLD]]);
 ok(!!OLD.traj && J(OLD.traj) === J(U.traj) && J(OLD.mt) === J(U.mt), 'ⓐ 새 줄 넷을 종전 글자로 되돌린 사본 = 지금 끔(30날 궤적 · 석공 목표)', OLD.err || OLD.mutErr || '');
 
 console.log('\nⓑ 단위');
@@ -97,6 +97,7 @@ ok(!!U.cl && U.cl[2] === null && U.cl[3] === 0 && U.cl[4] === null && U.cl[5] ==
 console.log('\nⓒ 켬 — `need` 가 실제 값을 읽는다');
 const ON = child({ T2094_MASON_REAL_OUT: '1' });
 ok(!ON.err && ON.K === true, 'ⓒ 손잡이 참(=1)', ON.err || '');
+ok(!!UN.traj && !!ON.traj && J(UN.traj) === J(ON.traj), 'ⓒ 미설정 = =1(30날 궤적) [T2151]', J(UN.traj));
 ok(!!ON.mt && ON.mt[1] > ON.mt[0] && !!U.mt && U.mt[1] === U.mt[0], 'ⓒ 누계 [3, 20](0.15) — 켬 석공 목표 > 칸 없을 때(0.5) · 끔은 같음', `켬 ${J(ON.mt)} · 끔 ${J(U.mt)}`);
 ok(!!ON.cum && ON.cum[1] > 0 && ON.cum[0] >= 0 && ON.has[1] === true, 'ⓒ 켬 30날 판이 누계 칸을 쌓음', J(ON.cum));
 

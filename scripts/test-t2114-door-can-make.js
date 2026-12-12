@@ -108,13 +108,13 @@ function child(env, mut) {
   try { return JSON.parse(r.stdout.trim().split('\n').pop()); } catch (er) { return { err: (r.stderr || '').slice(-300) }; }
 }
 const J = (x) => JSON.stringify(x);
-const KNOB = "process.env.T2114_DOOR_CAN_MAKE === '1'";
+const KNOB = "process.env.T2114_DOOR_CAN_MAKE === '0'";   // [T2151] 켬 기본 — 끔 읽기
 
-console.log('\nⓐ 끔(기본) = 종전');
-const U = child({}), Z = child({ T2114_DOOR_CAN_MAKE: '0' });
-ok(!U.err && U.K === false && Z.K === false, 'ⓐ 손잡이 거짓(미설정 · =0)', U.err || '');
-ok(!!U.traj && J(U.traj) === J(Z.traj), 'ⓐ 미설정 = =0(30날 궤적)', J(U.traj));
-const OLD = child({}, [[DOOR_S, OLD_DOOR_S], [DOOR_A, OLD_DOOR_A], [VAL_S, OLD_VAL_S], [VAL_A, OLD_VAL_A]]);
+console.log('\nⓐ 끔(=0) = 종전 · 미설정 = 켬 [T2151]');
+const Z = child({ T2114_DOOR_CAN_MAKE: '0' }), U = Z, UN = child({});   // [T2151] 켬 기본 — 끔 팔은 '0'
+ok(!U.err && U.K === false && Z.K === false, 'ⓐ 손잡이 거짓(=0)', U.err || '');
+ok(!UN.err && UN.K === true, 'ⓐ 미설정 = 켬(손잡이 참)', UN.err || '');
+const OLD = child({ T2114_DOOR_CAN_MAKE: '0' }, [[DOOR_S, OLD_DOOR_S], [DOOR_A, OLD_DOOR_A], [VAL_S, OLD_VAL_S], [VAL_A, OLD_VAL_A]]);
 ok(!!OLD.traj && J(OLD.traj) === J(U.traj) && ['low', 'full', 'oreIn', 'armorCap', 'smelt'].every((k) => J([OLD[k].door, OLD[k].vs, OLD[k].va]) === J([U[k].door, U[k].vs, U[k].va])),
   'ⓐ 새 글자 넷을 종전 글자로 되돌린 사본 = 지금 끔(30날 궤적 · 다섯 자리 문 · 값 표)', OLD.err || OLD.mutErr || '');
 ok(!!U.low && U.low.door[0] && U.low.door[1] && U.full.door[0] && U.full.door[1], 'ⓐ 끔 문은 원석 0 · 병기고 참에도 열림(종전 — 목표 수만 봄)', J([U.low.door, U.full.door]));
@@ -127,6 +127,7 @@ ok(!!U.iron && U.iron[0] === U.iron[1], 'ⓑ 대장장이 철검 길 = 생산 �
 console.log('\nⓒ 켬 — 문');
 const ON = child({ T2114_DOOR_CAN_MAKE: '1' });
 ok(!ON.err && ON.K === true && !!ON.traj, 'ⓒ 손잡이 참(=1) · 30날 판 돎', ON.err || '');
+ok(!!UN.traj && J(UN.traj) === J(ON.traj), 'ⓒ 미설정 = =1(30날 궤적) [T2151]', J(UN.traj));
 ok(!!ON.low && ON.low.door[1] === false && ON.oreIn.door[1] === true, 'ⓒ 원석 0 마을 갑옷장이 문 닫힘 → 원석 오면 열림', J([ON.low.door, ON.oreIn.door]));
 ok(!!ON.full && ON.full.door[0] === false && ON.low.door[0] === true && ON.smelt.door[0] === true, 'ⓒ 병기고 찬 마을 대장장이 문 닫힘 → 무기 적으면 · 녹일 원석 오면 열림', J([ON.full.door, ON.low.door, ON.smelt.door]));
 ok(!!ON.full && ON.full.ts > 0 && ON.low.ta > 0, 'ⓒ 닫힌 자리의 목표 수는 0 이 아님(문이 목표가 아니라 낼 수 있음으로 닫혔다)', J([ON.full.ts, ON.low.ta]));
