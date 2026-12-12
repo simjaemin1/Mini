@@ -20931,7 +20931,7 @@ function _deathDrop(p) {
 let _downedTickAt = 0;
 // ★★[T2161 · PM 결정 · 손잡이 없음 · 글만 · 값 무변] 깨어난 알림에 마실 물 한 줄 — "마실 물은 <방위>쪽으로 n걸음쯤에 있습니다."
 //   깬 손님에게 물이 어디 있는지 아무도 말하지 않았다(T2155 실측: 쉼터 → 민물 9 ~ 19 m · 밤 화면엔 넷 중 셋이 안 보임 · 칸 · 깸 알림 둘 다 물 말 0).
-//   물 술어 = `_waterVerb` · `tryLook` 의 민물 셋 그대로(큰 물 민물 · 우물 칸 · 개울 칸 — 바다는 안 가리킴) · 방위 낱말 = 있는 표(`_T1392_DIR` · 세계 좌표 y 작은 쪽 = 북).
+//   물 술어 = `_waterVerb` · `tryLook` 의 민물 셋 그대로(큰 물 민물 · 우물 칸 · 개울 칸 — 바다는 안 가리킴) · 방위 낱말 = 정본 `public/dir-word.js`(★[T2175] 화면에서 보는 쪽 · 종전 `_T1392_DIR` 세계 방위).
 //   걸음 = 길 걸음(8방 · 대각 √2 · 모서리 자르기 금지 · `isTerrainBlockedLocal` — 곧은 줄 아님) · 한 칸 = 한 걸음(1 m) · 60걸음 안에 없으면 null(줄 없음).
 //   방위는 선 자리에서 그 물 칸으로 곧게 본 쪽(여덟 갈래). 새 수 0 · 몸 · 곳간 · 자리 무변(읽기만).
 const T2161_MAX_STEPS = 60;
@@ -20960,10 +20960,8 @@ function _t2161WaterLine(x, y) {
       const steps = Math.max(1, Math.round(d));
       const ax = w[0] - sx, ay = w[1] - sy;
       if (!ax && !ay) return { steps, dir: null, wx: w[0], wy: w[1], text: '마실 물은 바로 발밑에 있습니다.' };
-      const oct = ((Math.round(Math.atan2(ay, ax) / (Math.PI / 4)) % 8) + 8) % 8;   // 0 = 동 · 2 = 남(y 큰 쪽) · 4 = 서 · 6 = 북
-      const [ox, oy] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]][oct];
-      const dir = _T1392_DIR[oy + 1][ox + 1];
-      return { steps, dir, wx: w[0], wy: w[1], text: `마실 물은 ${dir}쪽으로 ${steps}걸음쯤에 있습니다.` };
+      const dir = Onboarding.dirWord(ax, ay);   // ★[T2175] 방위말 정본(`public/dir-word.js` · 세계 차 → 화면에서 보는 쪽 · 촌장 대사와 같은 어휘) — 종전 `_T1392_DIR`(세계 여덟 방위 "북쪽") 대신
+      return { steps, dir, wx: w[0], wy: w[1], text: `마실 물은 ${dir}으로 ${steps}걸음쯤에 있습니다.` };
     }
     for (const [dx, dy, c] of STEP) {
       const nx = tx + dx, ny = ty + dy;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress
 // @bait 3
-// === scripts/test-t2161-wake-water.js — 깨어난 알림에 "마실 물은 <방위>쪽으로 n걸음쯤에 있습니다." 한 줄 (T2161 · 손잡이 없음 · 글만) ==========
+// === scripts/test-t2161-wake-water.js — 깨어난 알림에 "마실 물은 <방위>으로 n걸음쯤에 있습니다." 한 줄(★T2175 방위 = 정본 낱말 · 화면에서 보는 쪽) (T2161 · 손잡이 없음 · 글만) ==========
 // ★왜 [지시 T2161 · T2155 봇 실측] 깬 손님에게 물이 어디 있는지 아무도 말하지 않았다 — 쉼터 → 민물 9 ~ 19 m 인데 밤 화면엔 넷 중 셋이 안 보이고,
 //   「지금 할 일」 칸 · 서버 깸 알림 둘 다 물 말 0. 깨어난 알림(서버 글 · 들 죽음 길 · 마을 안 T88 ② 길)에 길 걸음 · 방위 한 줄을 붙인다.
 // 판(운영 함수 그대로 — 존 아이가 마을 켜고 뜬다):
@@ -58,8 +58,9 @@ async function child(arm) {
   const wells = []; for (const b of BB.buildings.values()) if (b && b.type === 'well' && b.data) wells.push([b.data.x0, b.data.y0]);
   const stream = (tx, ty) => { try { return !!(Streams.ON && Streams.load('hanbando') && Streams.isStreamLocal('hanbando', tx * 32 + 16, ty * 32 + 16)); } catch (e) { return false; } };
   const kind = (tx, ty) => { const px = tx * 32 + 16, py = ty * 32 + 16; if (H.isWaterTileLocal(px, py)) return H.isSeaTileLocal(px, py) ? 'sea' : 'fresh'; if (wells.some(([a, b]) => tx >= a && tx <= a + 1 && ty >= b && ty <= b + 1)) return 'fresh'; return stream(tx, ty) ? 'fresh' : null; };
-  const DIRS = [['북서', '북', '북동'], ['서', '가운데', '동'], ['남서', '남', '남동']];
-  const octDir = (ax, ay) => { const o = ((Math.round(Math.atan2(ay, ax) / (Math.PI / 4)) % 8) + 8) % 8; const [ox, oy] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]][o]; return DIRS[oy + 1][ox + 1]; };
+  // ★[T2175] 방위 = 화면에서 보는 쪽 — 하네스가 따로 돌림(화면 x = 세계 x − 세계 y · 화면 y = (세계 x + 세계 y) / 2 · 제품 함수 안 부름) 뒤 화면 여덟 쪽
+  const SCR = ['해 뜨는 쪽', '해 뜨는 남쪽', '남쪽', '해 지는 남쪽', '해 지는 쪽', '해 지는 북쪽', '북쪽', '해 뜨는 북쪽'];
+  const octDir = (ax, ay) => { const o = ((Math.round(Math.atan2((ax + ay) / 2, ax - ay) / (Math.PI / 4)) % 8) + 8) % 8; return SCR[o]; };
   function ref(x, y, cap) {
     const sx = Math.floor(x / 32), sy = Math.floor(y / 32); const D = new Map([[sx * 131072 + sy, 0]]); const open = [[0, sx, sy]]; const pu = (e) => { open.push(e); let i = open.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (open[j][0] <= open[i][0]) break; [open[i], open[j]] = [open[j], open[i]]; i = j; } }; const po = () => { const t = open[0], l = open.pop(); if (open.length) { open[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < open.length && open[a][0] < open[m][0]) m = a; if (b < open.length && open[b][0] < open[m][0]) m = b; if (m === i) break; [open[i], open[m]] = [open[m], open[i]]; i = m; } } return t; };
     let fresh = null, sea = null; const goals = [];
@@ -119,7 +120,7 @@ console.log('\n=== 깨어난 알림에 마실 물 한 줄 (T2161) ===');
 const R = run('real'), M1 = run('b1'), M2 = run('b2'), M3 = run('b3');
 ok(!R.err && !M1.err && !M2.err && !M3.err, '[전제] 아이 넷이 다 돌았다', [R.err, M1.err, M2.err, M3.err].filter(Boolean).join(' | '));
 ok(R.vils >= 4 && R.a && R.a.length === 4, '[전제] 쉼터 선 마을 넷 넘음', `${R.vils} · ${JSON.stringify(R.names)}`);
-const A_ = (o) => o && o.line && o.refSteps != null && Math.abs(o.steps - o.refSteps) <= 3 && o.refDirs.includes(o.dir) && new RegExp(`^마실 물은 ${o.dir}쪽으로 ${o.steps}걸음쯤에 있습니다\\.$`).test(o.line);
+const A_ = (o) => o && o.line && o.refSteps != null && Math.abs(o.steps - o.refSteps) <= 3 && o.refDirs.includes(o.dir) && new RegExp(`^마실 물은 ${o.dir}으로 ${o.steps}걸음쯤에 있습니다\\.$`).test(o.line);
 for (const o of (R.a || [])) ok(A_(o), `ⓐ ${o.name} 쉼터 문 앞 — 줄의 쪽 · 걸음이 따로 짠 길 찾기와 맞음(±3 · 여덟 갈래)`, JSON.stringify(o));
 const B_ = (o) => o && o.sea != null && o.line === null;
 ok(B_(R.b), 'ⓑ ★60걸음 안에 바다뿐인 자리 — 줄 없음', JSON.stringify(R.b));
