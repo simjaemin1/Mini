@@ -7536,7 +7536,7 @@ function _t1440Tg(site, o) { if (T1440_ROAD_RULE && site && site.data && site.da
 //   틱마다 — 마을 층 쌍 버리기(모아 둔 칸) · 길 확인 중 줄을 몫 안에서 민다 · 끝나면 같은 메시지를 다시(미리보기면 답을 보낸다)
 function _t1440Tick() {
   _t1440TickN++;
-  try { SimVillages.t1440Flush(); } catch (e) {}
+  try { SimVillages.t2139FlushTick(); } catch (e) {}   // ★[T2139] 쌍 버리기 = 틱 몫(50 ms · 남으면 다음 틱 · villages `_t2139R`)
   if ((_t1440TickN & 63) === 1) {
     try { const d = SimVillages.t1440Day(); if (d !== _t1440CDay) { _t1440CDay = d; if (_t1440CLv.size) { _t1440CLv.clear(); RoadRule.claimsDirty(); } } } catch (e) {}   // 급은 날마다 다시(마을 땅이 넓어진다)
     if (_t1440VJ.size && SimVillages.t1440VilJob) for (const id of [..._t1440VJ]) {   // 마을 땅 위 표시 → 그 마을 일감(소식이 닿는 날 몸이 걸어가 친다)
