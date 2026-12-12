@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 3   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로 — 미끼 판정 줄 3개 · 바꾼 자리 1 · 1 · 1)
+// @bait 4   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) — 미끼 판정 줄 4개 · 바꾼 자리 1 · 1 · 1 · 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -89,6 +89,8 @@ function run(src) {
   delete C.window._seenChunks;
   W.fresh.clear(); put(W.stream, 0, 6);
   const ws = water(c1); r.stream = !!(ws && ws.kind === 'stream' && ws.y === px(0, 6).y);
+  { const pn = plan(base({ bodyNeed: { thirst: 2, hunger: 0 }, water: () => ws })); r.nearTxt = pn.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');   // ★[T2167] 바로 앞이어도 쪽 + 걸음
+    r.nearDir = !!(pn.where && pn.where.dir === '남쪽' && pn.where.steps === 6) && r.nearTxt.indexOf('개울이 바로 앞, 남쪽으로 6걸음입니다.') >= 0; }
   W.stream.clear();
   const ww = water(conn([], [{ type: 'well', data: { x0: CX - 4, y0: CY + 1 } }])); r.well = !!(ww && ww.kind === 'well');
   const pw = plan(base({ bodyNeed: { thirst: 2, hunger: 0 }, water: () => ww })); r.wellTxt = pw.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');
@@ -156,6 +158,7 @@ ok(R.dock, '② 나루터로 온 손님이면 "— 나루터는 물가에 있습
 ok(R.adj, '★③ 물 바로 옆(서버 E 와 같은 네 칸)이면 E 글');
 ok(R.fog && R.fogSeen, '③ 안 가 본 칸의 물은 가리키지 않음 · 가 본 칸이면 가리킴');
 ok(R.stream && R.well, '③ 개울 · 우물도 마실 물', R.wellTxt);
+ok(R.nearDir, '★③′ 물이 바로 앞(열 걸음 안)이어도 쪽 + 걸음을 말함(T2167 · 밤 광산4)', R.nearTxt);
 ok(R.bag, '★④ 배고픔 2단계 → 가방의 먹을 것 이름(해 없는 것 · 배가 더 차는 것 먼저)', R.bagTxt);
 ok(R.herbNo, '④ 하나 먹어 허기가 +0 인 것(약초 · 서버 알림 반올림)은 먹을 것으로 안 셈(T2163 판 농촌22)');
 ok(R.bush, '★④ 가방이 비면 본 덤불 — 가까운 남의 땅 덤불보다 땅 밖 덤불', R.bushTxt);
@@ -179,6 +182,11 @@ ok(R.once, '★⑥ 덧 — 남의 땅 알림은 마을마다 게임 하루 한 �
   const a = '  const out = cand.filter((t) => !t.land);\n', b = '  const out = cand.slice();\n';
   const n = LOB.split(a).length - 1, R3 = run(LOB.split(a).join(b));
   ok(n === 1 && !R3.bush, '★미끼 ③ 남의 땅 덤불을 앞에 두면(바꾼 자리 1) 가까운 땅 안 덤불을 가리켜 빨강', `바꾼 자리 ${n}`);
+}
+{
+  const a = "    if (w && !w.dir && I.me && w.steps > 0) {", b = "    if (false) {";
+  const n = LOB.split(a).length - 1, R4 = run(LOB.split(a).join(b));
+  ok(n === 1 && !R4.nearDir, '★미끼 ④ 바로 앞이면 쪽을 빼면(바꾼 자리 1) "바로 앞"뿐이라 빨강(T2167)', `바꾼 자리 ${n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

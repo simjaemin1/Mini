@@ -812,7 +812,9 @@ function onbBodyPlan(I, K) {
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const at = (noun, t) => {   // 방위 · 걸음 한 문장(T1204 켬) · 끔이면 화살이 가리킨다
-    const w = I.words ? onbWordsWhere(I, noun, t) : null;
+    let w = I.words ? onbWordsWhere(I, noun, t) : null;
+    //   ★[T2167] 바로 앞(T1204 "바로 앞" 문턱 안)이어도 쪽 + 걸음을 늘 말한다 — 밤에 열 걸음 떨어진 개울이 어둠 속인데 "바로 앞"뿐이었다(T2163 그림 광산4)
+    if (w && !w.dir && I.me && w.steps > 0) { const d = I.words(t.x - I.me.x, t.y - I.me.y); w = { text: `${noun}${jo(noun, '이', '가')} 바로 앞, ${d}으로 ${w.steps}걸음입니다.`, dir: d, steps: w.steps }; }
     return { where: w, txt: w ? `${w.text} ` : `${noun}${jo(noun, '은', '는')} 화살표 쪽에 있습니다. ` };
   };
   if (th >= ONB_BODY_STEP && th >= hu) {
