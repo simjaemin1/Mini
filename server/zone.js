@@ -13118,6 +13118,29 @@ function _castTargetFor(player, spotAt) {
   }
   return best;
 }
+// ★★[T2152 · 2026-12-12 · S8 · PM 결정 "플레이어와 NPC 같은 규칙"] **플레이어 입질 간격 = 마을 어부 하루 몫의 식** — 손잡이 `T2152_FISH_SAME_RULE`('1' 만 켬 · 미설정/그 밖 = 이 함수 안 부름 = 종전 바이트).
+//   종전: 입질 대기 = 손맛 대본(`Fishing.plan` · 기준 6초 ÷ 자리 빈도 × 재고 · 상한 26초) — 게임 하루(24분)에 어부 NPC 한 사람 하루 몫의 수십 배가 나왔다(T2060 · T2152 판).
+//   켬: 같은 물 · 같은 도구면 어부와 같은 식 — 하루 몫(econ 단위) = 어부 기본(`JOBS.fisher.base`) × 그 물 마을의 물 부존(`land.water`) × 도구(막대 낚싯대 = 석기 · 마을 석기 품질 `_toolQ` · 없으면 econ 폴백 1.4)
+//     × 그 자리 재고 비율(`stockRatioAt` · 플레이어가 실제로 빼는 그 어장 칸 · 바닥 0.05 = `_biteRate` 와 같은 바닥). 이 물고기 한 마리의 econ 단위(`kcal.econUnitsOf(종, 1, kg)`)를
+//     그 하루 몫으로 나눈 만큼이 평균 기다림(게임 하루 `Fishing.DAY_MS` 기준) — 산포는 `plan` 과 같은 꼴(지수분포 · `WAIT_JIT`) · 새 수 0.
+//   물고기는 종전처럼 그 어장 칸(`drawStock`)에서 빠지고 그 결손이 마을 `fishSustain`(어부 상한)을 깎는다(`_fishLand` · 손 안 댐).
+//   ⚠숙련(어부 `skills.fishing`)은 플레이어에 없어 1 · 물 마을이 없으면(노동권 밖 물) null = 종전 대본.
+const T2152_FISH_SAME_RULE = process.env.T2152_FISH_SAME_RULE === '1';
+const _t2152Stat = { n: 0, ms: 0 };
+function _t2152Wait(tgt, stock01, kg, spc, seed) {
+  const vil = SimVillages.waterVillageAt ? SimVillages.waterVillageAt(tgt.x, tgt.y) : null;
+  const ev = vil && vil.econ; if (!ev || !ev.land) return null;
+  const E = require('../sim/economy-sim'), K = require('./kcal');
+  const toolQ = (ev._toolQ != null) ? ev._toolQ : 1.4;
+  const unitsDay = E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ * Math.max(0.05, Math.min(1, stock01));
+  const u1 = +K.econUnitsOf(spc ? spc.id : 'fish', 1, kg) || +K.econUnitsOf('fish', 1, kg) || 0;
+  if (!(unitsDay > 0) || !(u1 > 0)) return null;
+  const rng = _SEED.seedRand(_SEED.step(seed ^ 0x21520000));
+  const mean = u1 / unitsDay * Fishing.DAY_MS;
+  const ms = Math.max(Fishing.CFG.WAIT_MIN_MS, Math.round(mean * (-Math.log(Math.max(1e-9, rng())) * Fishing.CFG.WAIT_JIT + (1 - Fishing.CFG.WAIT_JIT))));
+  _t2152Stat.n++; _t2152Stat.ms += ms;
+  return { ms, mean, unitsDay, u1, vil: vil.name };
+}
 function _fishStats(player) {
   if (!player.fishStats || typeof player.fishStats !== 'object') {
     player.fishStats = { casts: 0, caught: 0, missed: 0, kg: 0, maxKg: 0, maxMissedKg: 0 };
@@ -13153,6 +13176,7 @@ function tryFishCast(player) {
   //   종 씨는 대본 씨를 레포가 이미 쓰는 섞는 수(0x85ebca6b · T312)로 한 번 비튼 것 — 대기·무게 굴림과 겹치지 않는다.
   const _spc = Fishing.T593_SEA ? _t593Pick(tgt.sp, tgt.x, tgt.y, _SEED.step(_seed ^ 0x85ebca6b), _day) : null;
   const pl = Fishing.plan(tgt.sp, stock01, now, _SEED.seedRand(_seed), (_spc && (Fishing.T593_KG||require('./fish-goods').ON)) ? require('./fish-goods').ON?require('./fish-goods').bodyKg(_spc.id,_spc.kg):_spc.kg : undefined);   // ★[T593] `T593_KG=0` 이면 종전 무게 분포
+  if (T2152_FISH_SAME_RULE) { const _w52 = _t2152Wait(tgt, stock01, pl.kg, _spc, _seed); if (_w52) { pl.waitMs = _w52.ms; pl.biteAt = now + _w52.ms; } }   // ★[T2152] 켬 = 어부 하루 몫의 식으로 기다림(끔 = 이 줄 무동작)
   player._fish = {
     state: 'wait', x: tgt.x, y: tgt.y, cx, cy, sp: tgt.sp,
     biteAt: pl.biteAt, kg: pl.kg, windowMs: pl.windowMs, castAt: now, stock01,
