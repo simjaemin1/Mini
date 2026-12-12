@@ -105,7 +105,7 @@ async function segment(from) {
   if (!last) { env.T722_STOP_DAY = String(to); env.T722_DUMP = path.join(DIR, `stop-${to}.json`); if (VCLOCK) env.T745_PHASE_OUT = path.join(DIR, `phase-${to}.json`); env.T1308_KEEP_OUT = path.join(DIR, `keep-${to}.json`); }
   if (from > 0) {
     const S0 = JSON.parse(fs.readFileSync(path.join(DIR, 'ck', `stop-${from}.json`), 'utf8'));
-    env.T577_RESUMED = '1'; env.T740_FORCE_JUMP = '0'; env.T1308_KEEP_IN = path.join(DIR, 'ck', `keep-${from}.json`);   // 판 자 쪽 잇기(`t1308-keep-hook.js` · ★[T2098] 기본 끔 — `T1308_KEEP=1` 일 때만 옮김 · 이 값은 마디 표지로도 읽힌다)   // 날 뜀 0 — 멈춘 그 날 다음 날부터(멈춘 시간은 버린다 · T728 ⑥)
+    env.T577_RESUMED = '1'; env.T740_FORCE_JUMP = '0'; env.T1308_KEEP_IN = path.join(DIR, 'ck', `keep-${from}.json`);   // 판 자 쪽 잇기(`t1308-keep-hook.js`)   // 날 뜀 0 — 멈춘 그 날 다음 날부터(멈춘 시간은 버린다 · T728 ⑥)
     if (VCLOCK) { env.T745_V0 = String(S0.at); env.T745_PHASE_IN = path.join(DIR, 'ck', `phase-${from}.json`); }
     else env.T740_CLOCK_AT = String(S0.at);
   }
