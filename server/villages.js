@@ -26960,7 +26960,7 @@ function _t728Meta(checkpoint) {
     car.push(o);
   }
   return JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
-    anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
+    anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, require('./t2097-resume').mark(state.epoch), T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
     ...(T742_ZONE ? { t742: _t742MetaOut(checkpoint) } : {}),
     ...(T1167_WAR ? (() => { const P = _t1167Pack(checkpoint); return P ? { t1167: P } : {}; })() : {}),   // ★[T1167] 진행 중 전쟁(없으면 칸 0 · 끔 = 칸 없음)
     ...(T1034_KEEP ? (() => { const P = _t1034Pack(checkpoint); return P ? { t1034: P } : {}; })() : {}),   // ★[T1034] 몸 칸(몸이 없으면 칸이 안 선다 · 끔 = 칸 없음)   // ★[T742] 존 · 모듈 메모리(끔 = 칸 없음 · 종전 글자)
