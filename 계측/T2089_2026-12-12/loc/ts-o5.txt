@@ -1,0 +1,231 @@
+#T0 1797025381401 hook 1797025381422
+81	[hanbando/db] 로컬 zone DB 준비됨: /home/user/dist/world-hanbando.db
+84	[hanbando/db] ★[T696] WAL 체크포인트 일꾼 켬 — 자동 체크포인트(1000쪽) 끔 · 옮기지 않은 프레임 ≥ 1000 이면 일꾼이 PASSIVE
+184	[econ-sim-v2] specialty.js 통합: 276종 → 총 296 TRADABLE
+236	[hanbando] 🏘️ 레거시 마을 실체화 OFF (zone-config legacyVillages:false) — 하드코딩 후보 51곳은 시딩 후보로만 살아 있다(실체화 0)
+236	[hanbando] 🌊 해안선: 0 water tiles (ocean=edge only)
+237	[hanbando] 🗺️ 타일 지형 메모 ON — 2188×4063 타일 · 8.5MB
+339	[streams] ⚠hanbando: 개울 래스터가 지형과 어긋난다(지문 596c92ac065954c8 ≠ f8e7197fde6ff026) — 끈다 · node scripts/bake-streams.js hanbando
+368	[hanbando] 채집된 시드 자원 12749개 로드 (procedural 모드)
+369	[hanbando] ★[T495] 부분 수확 개체 0개 로드(남은 단위를 들고 서 있다)
+369	[hanbando] ★[T978] 덜 벤 시드 자연물 0개 로드(0ms · 남은 hp 로 선다)
+369	[hanbando] DB에서 claim 0개 로드
+372	[hanbando] DB에서 mob 449마리 로드
+432	[hanbando] DB wipe: NPC 건축물 21621개
+433	[hanbando] DB 건축물 9개 (lazy-load — 활성청크 진입 시 메모리로 올림)
+787	[hanbando] 🛤️ 답압 길 준비(§16): 복원 509019셀(등급 0) · T1=8/T2=28/감쇠 0.995/일 · 354ms
+2585	[hanbando] 📜 연대기 1742행 복구(잘리지 않는 표 · 총 1742행)
+2586	[hanbando] 📜 사건 장부 — 과거 3152건 복구 · 마을 51곳 프라이밍 · 문턱 부족 5일치·글럿 45일치·가격 ±90%
+2586	[hanbando] 📜 게시판 의뢰 93건 복구(납품 진척 포함)
+2645	[hanbando] 🐂 교역로 캐시: 세계 서명이 달라 1275행 폐기(지형·존 설정이 바뀌었다)
+2646	[hanbando] 🕐 경도 시차(§19): 마을 51곳 스프레드 -107~48분/일(원통 경도 · T720 — 동쪽이 먼저 잔다)
+3750	[hanbando] 🍙 [T423] 짐이 먹는다 켬 — 원정 팩은 병사 몸의 짐 · 하루 경계에 몸이 먹는다 · 원정군은 마을 식사에서 빠진다
+3751	[hanbando] 🏘️ 영토 백필: 대상 없음(전 마을 terr 보유)
+3751	[hanbando] 🏰 환호 시범: 기존 2개 마을(광산1,광산3) — 신규 없음
+3927	[hanbando] 🏘️ Stage4A 실물화: 큰집 51·움집 311채(6×4)·곳간 → buildings 21579행(wall/floor, owner npc_simvil_*) + 농지·마당 타일은 청크 활성화 시 비영속(vb*) · 176ms
+4063	[hanbando] 🏘️ Stage4A 영토: 경계 51/51곳(셀 10559, ≈118KB — welcome 1회) · 원근사 폴백 0곳
+4276	[hanbando] 🏘️ 교역 BFS 거리행렬: 51마을 1275쌍 212ms (그리드 547×1016·step 4셀·지형판정 500066·다리구제 75) — 유클리드 대비 평균 ×1.25 최대 ×7.21 우회쌍(>1.02배) 1255 · 최장 13816 · 도달불능 0쌍
+4571	[hanbando] 🏘️ Stage4A NPC 직업 배정(simJob — econ counts 비례·npcJob과 분리): farmer752 forager350 hunter253 fisher233 lumberjack80 mason65 warrior37 tailor35 smith14 cook8 miner7 armorsmith6
+4572	[hanbando] 🕛 [T731] 현지 자정 정산 — 부팅 시계에서 마을 날 {"1247934":51} · 닫힌 날 1247934 · 다음 창 1247935: 동 광산1 0.2834 21:53:11 → 서 어촌8 0.1753 21:55:47 · 퍼짐 155.543초 · econ 날 100
+5162	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — vil.t1382Rt
+5162	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — vil.t719
+5162	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — world.warSeq
+5162	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — world.warStats
+5180	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — villages.fertBox
+5235	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — villages.wfBox
+5236	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — bandits.bTick
+5383	[hanbando] 🏘️ [T728] 재기동 영속 — 마을 곁 칸 51 · 메타 되돌림(날 100 · 캐러밴 63) · 날 뜀 20594(econ 날 100 → 100 · 이미 도착했어야 할 캐러밴 0)
+5478	[hanbando] 🏘️ [T740] 메모리 전용 마을 칸 되돌림 — 마을 51 · 작물 13568 · 장 51 · 집터 42 · 의뢰 집터 0
+5479	[hanbando] 📜 [T1025] 사건 대기 줄 되돌림 — 마을 0 · 구조 0 · 완공 0 · 굶음 0
+5541	[hanbando] 🏘️ [T747] 몸 칸 되돌림 — 마을 51 · 몸 1840 · 손 든 몸 288 · 진행 작업 이음 9 · 풂 0 · 직업 다시 맞춤 0 · 남은 손 0
+5547	[hanbando] 🤖 NPC 스폰: 상단·barley @ (35696,93360) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (35696,93360) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·rice @ (13712,30224) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,30224) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13584,18768) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·rice @ (21936,23600) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·barley @ (35696,93360) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (35696,93360) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·weapon @ (65232,99344) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (65232,99344) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·wood @ (2704,16496) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (2704,16496) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·wheat @ (5168,76656) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·rice @ (55120,87920) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (55120,87920) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·wheat @ (45616,25584) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (45616,25584) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·tool @ (13584,18768) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13584,18768) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·rice @ (13712,30224) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,30224) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·leather @ (49200,17904) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·rice @ (55120,87920) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (55120,87920) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·barley @ (35696,93360) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·barley @ (31440,22064) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (31440,22064) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·barley @ (31440,22064) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·salmon @ (27344,28944) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·rice @ (55120,87920) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·hide @ (13712,111824) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·meat @ (41488,75728) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·fur @ (13712,88496) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·clothes @ (13712,111824) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,111824) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,111824) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·fur @ (65232,99344) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (65232,99344) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·stone @ (5168,112144) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (5168,112144) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·herb @ (27344,28944) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (27344,28944) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13712,88496) (집 없음)
+5548	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,88496) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (55120,87920) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (55120,87920) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·wheat @ (5168,88496) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (5168,88496) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·leather @ (65232,99344) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·wheat @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13584,18768) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (10448,41904) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (10448,41904) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·stone @ (6832,19664) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (6832,19664) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·meat @ (13712,111824) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·herb @ (1968,57680) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hide @ (13712,111824) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,111824) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13712,88496) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,88496) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hide @ (10704,25168) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hide @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (13712,30224) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,30224) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,30224) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hide @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·herb @ (13712,111824) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,111824) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hide @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (5168,76656) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (67856,67920) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (67856,67920) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (7280,98512) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (7280,98512) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·wood @ (52976,12016) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (52976,12016) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·fur @ (10448,41744) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (31440,21904) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (18320,83600) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (18320,83600) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·wheat @ (64432,114448) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (64432,114448) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (25488,17392) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (25488,17392) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (23824,104784) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·fur @ (12976,106128) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (12976,106128) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·rice @ (57520,20944) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (57520,20944) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hemp @ (4912,6480) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (4912,6480) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·hemp @ (13712,6736) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13712,6736) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·leather @ (13584,18608) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 상단·barley @ (13520,123056) (집 없음)
+5549	[hanbando] 🤖 NPC 스폰: 호위·전사 @ (13520,123056) (집 없음)
+5584	[hanbando] 🐂 [T1372] 캐러밴 몸 되살림 — 63/63 · 몸 108 · 못 섬 0 · pid 겹침 0 · 몸 번호 5951
+5588	[hanbando] 🐂 교역로 선계산 대기 594쌍 — 부팅 뒤 30000ms 지나면 250ms 간격으로 한 쌍씩(접속 중에도 · 조각 예산 안에서)
+5595	[hanbando] 🛣️ [T1382] 교역로 줄 되돌림 건넘 — 길 규칙 서명이 다르다(종전 길 · 교역 기록만 2731줄)
+5825	[hanbando] 🏘️ 마을 시뮬 준비: 마을 51, econ 인구 1845, 스폰 NPC 1840, econ day 20694, 게임일 1440s
+5875	[hanbando] 🏰 환호 콜라이더: 698셀 적재
+5887	[hanbando] ★[T566] 부팅 — 꺼진 사이 등급 2 아래로 내려간 길 136192셀 — 시계가 서면 둘레를 푼다
+5890	[hanbando] 🐾 wildlife ON — 동물 AI 블록(마을실험실 §4-4) 이식: 5종(🦌🐇🐗🐺🐯) + 고라니(T1237 · 둘째 상태), 그리드 2188×4063셀, dt=1/30유닛(1유닛=1초=1게임분)
+5891	[hanbando] 🏘️ 레거시 스폰 스킵 — 한옥 0채·농지 0칸·NPC 0명·길드영토 0(설정 legacyVillages:false)
+5895	[hanbando] DB+mem wipe: public/debug chest 3/0개
+5897	[hanbando] 📦 chest 분포:
+5897	  owner=bandit_den (도적 은거지 짐 더미) — 3개
+5897	[hanbando] 📦 디버그 public chest 3개 @ (5120,5120) 옆
+5898	[hanbando] 🛶 도착 지점 51곳 산출(부팅) — 0ms (나루터 26 · 길목 25 · 들 0 · 어귀 0) · [T1587] 적힌 것 51 · 새로 구움 0 · 지형이 막아 다시 0
+5903	[hanbando] 광맥 파인 셀 9개 로드
+5905	[hanbando] 🌱 동적 토양치 준비(배치 20 B): 복원 0셀(산터 0) · 채굴 거울 8셀 · 리젠 12/일 · 1ms
+6003	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382RoadOff
+6003	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382OreOff
+6003	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Ord
+6003	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Gate
+6004	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Bld
+6004	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Tick
+6004	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382TB
+6004	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Fish
+6004	[hanbando] 광맥 787개 — lead, lead, copper, obsidian, copper, tin, copper, obsidian, tin, jade_raw, gold, lead, lead, obsidian, copper, lead, gold, gold, lead, gold, lead, copper, obsidian, copper, tin, gold, tin, copper, obsidian, copper, copper, copper, lead, copper, lead, gold, obsidian, lead, copper, gold, lead, lead, lead, gold, lead, copper, lead, copper, tin, copper, copper, copper, tin, lead, lead, copper, gold, lead, obsidian, sulfur, lead, copper, copper, iron, jade_raw, gold, iron, lead, obsidian, lead, iron, lead, lead, iron, obsidian, iron, obsidian, obsidian, iron, copper, gold, lead, lead, iron, obsidian, iron, gold, iron, iron, iron, iron, gold, iron, copper, gold, iron, lead, gold, gold, lead, tin, iron, iron, obsidian, lead, copper, gold, copper, iron, gold, iron, iron, copper, copper, iron, iron, obsidian, gold, obsidian, gold, lead, lead, lead, copper, lead, copper, iron, lead, copper, lead, iron, iron, gold, copper, lead, copper, obsidian, iron, iron, iron, tin, copper, lead, iron, copper, lead, copper, iron, iron, iron, lead, gold, iron, iron, obsidian, tin, gold, obsidian, sulfur, iron, gold, iron, lead, copper, iron, gold, gold, copper, iron, iron, lead, copper, iron, copper, iron, copper, obsidian, iron, gold, lead, iron, sulfur, lead, lead, lead, lead, copper, iron, iron, iron, lead, gold, copper, iron, copper, iron, lead, lead, lead, lead, obsidian, obsidian, lead, gold, iron, copper, lead, sulfur, copper, copper, iron, lead, copper, gold, lead, copper, copper, lead, lead, copper, copper, lead, lead, lead, copper, copper, sulfur, obsidian, lead, iron, iron, iron, lead, gold, copper, sulfur, copper, lead, lead, copper, gold, lead, sulfur, lead, iron, copper, obsidian, gold, iron, copper, copper, lead, lead, lead, iron, lead, iron, obsidian, iron, gold, lead, iron, iron, lead, obsidian, gold, iron, obsidian, gold, iron, gold, iron, gold, iron, iron, iron, lead, iron, iron, lead, copper, iron, iron, sulfur, iron, copper, gold, lead, jade_raw, copper, copper, lead, lead, gold, lead, lead, gold, copper, iron, copper, lead, copper, obsidian, lead, iron, copper, obsidian, gold, iron, gold, copper, obsidian, sulfur, lead, lead, lead, iron, lead, lead, iron, lead, copper, copper, gold, copper, gold, lead, iron, obsidian, gold, lead, gold, jade_raw, jade_raw, iron, obsidian, iron, obsidian, lead, lead, gold, lead, iron, copper, obsidian, iron, copper, gold, iron, lead, gold, lead, iron, iron, copper, copper, iron, lead, lead, lead, copper, jade_raw, sulfur, iron, obsidian, gold, iron, iron, iron, lead, iron, iron, iron, copper, obsidian, iron, tin, gold, lead, gold, iron, gold, iron, gold, gold, gold, lead, obsidian, copper, obsidian, iron, gold, gold, gold, lead, obsidian, iron, lead, obsidian, iron, copper, sulfur, tin, lead, lead, copper, gold, gold, lead, lead, iron, copper, lead, lead, lead, copper, lead, copper, obsidian, lead, copper, lead, lead, gold, copper, gold, iron, iron, sulfur, gold, iron, sulfur, iron, iron, iron, copper, iron, obsidian, copper, copper, obsidian, gold, lead, tin, obsidian, iron, lead, lead, lead, tin, gold, copper, obsidian, obsidian, copper, iron, iron, copper, copper, iron, iron, iron, iron, obsidian, lead, gold, lead, copper, iron, gold, gold, lead, obsidian, copper, lead, lead, iron, obsidian, tin, copper, iron, lead, lead, lead, copper, copper, iron, copper, copper, iron, obsidian, gold, copper, copper, iron, lead, tin, obsidian, iron, jade_raw, lead, gold, iron, iron, gold, iron, obsidian, jade_raw, lead, lead, iron, iron, copper, lead, iron, gold, iron, copper, gold, gold, copper, iron, iron, iron, obsidian, iron, lead, copper, gold, copper, lead, lead, lead, gold, iron, obsidian, lead, iron, tin, obsidian, iron, lead, iron, lead, copper, iron, iron, gold, lead, gold, lead, copper, gold, gold, sulfur, lead, copper, jade_raw, lead, iron, gold, lead, iron, lead, iron, obsidian, sulfur, iron, lead, copper, iron, copper, iron, lead, iron, copper, copper, obsidian, lead, copper, tin, copper, copper, lead, lead, copper, obsidian, obsidian, lead, lead, obsidian, jade_raw, copper, iron, lead, gold, lead, copper, gold, iron, lead, lead, lead, obsidian, iron, copper, copper, copper, obsidian, lead, iron, iron, copper, lead, iron, gold, iron, iron, copper, copper, copper, iron, lead, gold, copper, iron, copper, lead, iron, copper, lead, lead, gold, copper, iron, iron, iron, iron, obsidian, obsidian, gold, lead, lead, lead, iron, iron, iron, obsidian, jade_raw, iron, gold, gold, gold, gold, iron, iron, lead, lead, gold, lead, iron, copper, iron, obsidian, iron, copper, obsidian, lead, lead, lead, obsidian, lead, copper, iron, lead, copper, lead, lead, lead, iron, gold, iron, copper, iron, sulfur, iron, iron, copper, obsidian, lead, lead, lead, lead, copper, copper, iron, copper, lead, gold, lead, iron, iron, lead, copper, iron, iron, obsidian, lead, iron, obsidian, iron, gold, lead, iron, lead, copper, gold, lead, lead, copper, lead, lead, iron, lead, copper, iron, gold, iron, gold, gold, gold, lead, lead, gold, iron, lead, iron, lead, iron, iron, gold, copper, jade_raw, iron, copper, lead, gold, copper, obsidian, lead, lead, obsidian, iron, copper, iron, gold, iron, copper, iron, lead, copper, iron, lead, lead, copper, lead, lead, lead, iron, lead, iron, gold, lead, copper, gold, gold, gold, iron, gold, lead, gold, gold, copper, obsidian, lead, iron, sulfur
+6006	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.fruitStore
+6012	[hanbando] 🦶 T461 걸음 커널 켬 — WASM 5642B · 메모리 2.3MB
+6017	[hanbando] 🐾 [T1382] 몹 집 · 무리 · 배회 되돌림 — 449/449 · 없음 0
+6017	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Mob
+6378	[hanbando] 🛤️ [T1382] 길 닳음 되돌림 — 셀 0 · 코스 28124 · 다진 길 133429
+6378	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1382Roads
+6378	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1372CG
+6386	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.t1372SS
+6386	[hanbando] 🏘️ [T742] 모듈 메모리 되돌림 — zone.tickN
+6386	[hanbando] 🛏️ T1498 깬 몸 줄 켬 — 바퀴 3
+6391	(node:12201) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+6391	(Use `node --trace-warnings ...` to show where the warning was created)
+6413	[hanbando] 🌏 zone server up on :3020  latency=0ms (RTT≈0ms)  [netcode=K19 입력1개=1스텝]
+6413	        biome=forest  rect=(409984,49984,70016x130016)  neighbors=W:✓ E:✓ N:✓ S:✓
+6413	[hanbando] 🏘️ [T785] 마을 칸 이행 — 옮김 0 · 못 물음 0
+6425	(node:12201) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+6425	(Use `node --trace-warnings ...` to show where the warning was created)
+6426	[hanbando] ⛏ [T735] 광맥 장부 부팅 로드 — T 1797025387826 · 셀 9 · 지문 1c8c510fb130
+6427	[hanbando] ⚠️ GC 정지 66ms (kind=4)
+6427	[hanbando] ⚠️ GC 정지 61ms (kind=4)
+6439	[hanbando] ⏱ [T687] 한 틱 공용 예산 켬 — 16ms(문들이 차례로 남은 몫을 쓴다)
+6442	[hanbando] 🧭 [T1382] players 차례 되돌림 — 1963/1963 · 나머지 0
+6598	[hanbando] 🚪 [T1382] 문 그래프 표 되돌림 — 표 1275
+6708	[hanbando] 🏠 [T1382] 메모리 마을 건물 조각 되올림 — 10951/10993 · 못 찾음 42
+6709	[hanbando] 🧱 [T1372] 벽 세대 되돌림 — 청크 230 · 합 10951 · 다리 0
+6712	[hanbando] 🦶 [T1382] 걸음 커널 지형 비트 되돌림 — 2222463바이트(싣기 28725)
+6730	[hanbando] 🦶 [T1372] 첫 거름 표 되살림 — 1840/1841 · 몸 없음 1 · 길 다름 0
+6740	[hanbando] 🧺 [T732] 곳간 로트 장부 — 마을 51곳(저장된 장부 51) · 캐러밴 · 군량 짐 훅 · [T748] 대기 칸 · 갱 비축
+6793	[hanbando] 🚪 문 그래프 표 미리 굽기 — 마을 51곳 · 청크 1268 · 381ms · 걸음 2(최대 6.5ms) · 그 사이 표 기다림 0 · 칸 A* 0(기동 뒤 배경)
+6813	[hanbando] 🐂 캐러밴#2333 귀환 출발: 광산5→광산6 vegetable×4 — econ d100 도착 예정
+6852	[hanbando] 🐂 캐러밴#2335 귀환 출발: 농촌14→임업4 leather×11 — econ d100 도착 예정
+6855	[hanbando] 🐂 캐러밴#2336 귀환 출발: 어촌4→임업5 barley×9 — econ d100 도착 예정
+6856	[hanbando] 🐂 캐러밴#2337 귀환 출발: 광산5→어촌3 leather×1 — econ d100 도착 예정
+6858	[hanbando] 🐂 캐러밴#2338 귀환 출발: 광산7→농촌3 barley×30 — econ d100 도착 예정
+6869	[hanbando] 🐂 캐러밴#2339 귀환 출발: 농촌4→어촌9 herb×34 — econ d100 도착 예정
+6871	[hanbando] 🐂 캐러밴#2340 귀환 출발: 농촌9→어촌12 stone×1 — econ d100 도착 예정
+6883	[hanbando] 🐂 캐러밴#2341 귀환 출발: 어촌11→어촌13 clothes×19 — econ d100 도착 예정
+6889	[hanbando] 🐂 캐러밴#2342 귀환 출발: 광산3→어촌14 fur×2 — econ d100 도착 예정
+6891	[hanbando] 🐂 캐러밴#2343 귀환 출발: 농촌14→농촌6 wheat×359 — econ d100 도착 예정
+6893	[hanbando] 🐂 캐러밴#2345 귀환 출발: 임업6→농촌14 mulberry_fruit×8 — econ d100 도착 예정
+6895	[hanbando] 🐂 캐러밴#2346 귀환 출발: 어촌11→농촌21 fur×1 — econ d100 도착 예정
+6946	[hanbando] WS CONN attempt: observer=false url=/ from=127.0.0.1
+7020	[hanbando] 게스트 접속 [영속 신원]: 여행자bgFS (anon_Wta4LVUAbgFS) tribe=없음 spawn=(30848,59872)
+7053	[hanbando] + 여행자bgFS (p5951) @ (30864, 59888)  total=1964
+7088	[TS] 첫 welcome 보냄
+7100	[hanbando] 🐂 캐러밴#2391 차단 감지 → 로컬 재경로 성공(연장 1208px, 지연 없음) — §5.5b 1단계
+7174	[hanbando] 🐂 캐러밴#2395 차단 감지 → 로컬 재경로 성공(연장 1618px, 지연 없음) — §5.5b 1단계
+7204	[hanbando] 🐾 mobs=0() flee=0 chg=0 kill=0 hit사람=0 tick avg=8.00ms peak=8ms maxSpd[m/s]= · 고라니=0(서식 0칸)
+7219	[hanbando] 🐂 캐러밴#2384 차단 감지 → 로컬 재경로 성공(연장 722px, 지연 없음) — §5.5b 1단계
+7221	[hanbando] 🐂 캐러밴#2385 차단 감지 → 로컬 재경로 성공(연장 798px, 지연 없음) — §5.5b 1단계
+7224	[hanbando] 🐂 캐러밴#2389 차단 감지 → 로컬 재경로 성공(연장 1234px, 지연 없음) — §5.5b 1단계
+7228	[hanbando] 🐂 캐러밴#2393 차단 감지 → 로컬 재경로 성공(연장 82px, 지연 없음) — §5.5b 1단계
+7229	[hanbando] 🐂 캐러밴#2394 차단 감지 → 로컬 재경로 성공(연장 402px, 지연 없음) — §5.5b 1단계
+7248	[hanbando] 🐂 캐러밴#2382 차단 감지 → 로컬 재경로 성공(연장 402px, 지연 없음) — §5.5b 1단계
+7256	[hanbando] 🐂 캐러밴#2386 차단 감지 → 로컬 재경로 성공(연장 1566px, 지연 없음) — §5.5b 1단계
+7257	[hanbando] 🐂 캐러밴#2390 차단 감지 → 로컬 재경로 성공(연장 1426px, econ 도착 +1일 지연) — §5.5b 1단계
+7390	[hanbando] 🐂 캐러밴#2351 차단 감지 → 로컬 재경로 성공(연장 237px, 지연 없음) — §5.5b 1단계
+7392	[hanbando] 🐂 캐러밴#2363 차단 감지 → 로컬 재경로 성공(연장 237px, 지연 없음) — §5.5b 1단계
+7399	[hanbando] 🐂 캐러밴#2387 차단 감지 → 로컬 재경로 성공(연장 2782px, 지연 없음) — §5.5b 1단계
