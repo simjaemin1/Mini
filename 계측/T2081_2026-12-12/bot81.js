@@ -16,7 +16,7 @@ for (const f of [CDB, ZDB]) for (const s of ['', '-wal', '-shm']) { try { fs.unl
 if (process.env.T2054_SEED_DB) for (const s of ['', '-wal', '-shm']) { try { fs.copyFileSync(process.env.T2054_SEED_DB + s, ZDB + s); } catch (e) {} }
 const VILS = (process.env.T2081_VILS || '농촌1,임업1').split(',');
 const DAY_MS = +(process.env.T2081_DAY_MS || 60000);
-const MARKS = [1, 3, 7, 14];
+const MARKS = (process.env.T2081_MARKS || '1,3,7,14').split(',').map(Number);
 const procs = [];
 function boot(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] }); const lg = fs.createWriteStream(path.join(OUT, file + '.log')); p.stdout.pipe(lg); p.stderr.pipe(lg); procs.push(p); return p; }
 process.on('exit', () => { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} } });

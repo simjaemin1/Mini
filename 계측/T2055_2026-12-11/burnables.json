@@ -1,0 +1,540 @@
+{
+ "feed": [
+  {
+   "k": "wood",
+   "kind": "낱",
+   "lumps": "wood×1",
+   "kg": 3,
+   "kgSrc": "CORE",
+   "q": 14.7,
+   "tau": 2.12,
+   "E": 44.1,
+   "outH": 2.12,
+   "s0": 0.52,
+   "srcEmpty": false
+  },
+  {
+   "k": "twig",
+   "kind": "낱",
+   "lumps": "twig×1",
+   "kg": 0.4,
+   "kgSrc": "CORE",
+   "q": 14.7,
+   "tau": 0.21,
+   "E": 5.88,
+   "outH": 0.21,
+   "s0": 0.7,
+   "srcEmpty": false
+  },
+  {
+   "k": "plank",
+   "kind": "낱",
+   "lumps": "plank×1",
+   "kg": 3,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 0.42,
+   "E": 44.1,
+   "outH": 0.42,
+   "s0": 2.63,
+   "srcEmpty": false
+  },
+  {
+   "k": "pillar",
+   "kind": "낱",
+   "lumps": "pillar×1",
+   "kg": 6,
+   "kgSrc": "DERIVED",
+   "q": 14.7,
+   "tau": 1.27,
+   "E": 88.2,
+   "outH": 1.27,
+   "s0": 1.74,
+   "srcEmpty": false
+  },
+  {
+   "k": "rafter",
+   "kind": "낱",
+   "lumps": "rafter×1",
+   "kg": 1.5,
+   "kgSrc": "DERIVED",
+   "q": 14.7,
+   "tau": 0.63,
+   "E": 22.05,
+   "outH": 0.63,
+   "s0": 0.88,
+   "srcEmpty": false
+  },
+  {
+   "k": "pine_log",
+   "kind": "낱",
+   "lumps": "pine_log×1",
+   "kg": 8,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 1.59,
+   "E": 117.6,
+   "outH": 1.59,
+   "s0": 1.85,
+   "srcEmpty": false
+  },
+  {
+   "k": "oak_log",
+   "kind": "낱",
+   "lumps": "oak_log×1",
+   "kg": 9,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 2.19,
+   "E": 132.3,
+   "outH": 2.19,
+   "s0": 1.51,
+   "srcEmpty": false
+  },
+  {
+   "k": "birch_log",
+   "kind": "낱",
+   "lumps": "birch_log×1",
+   "kg": 6,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 1.79,
+   "E": 88.2,
+   "outH": 1.79,
+   "s0": 1.23,
+   "srcEmpty": false
+  },
+  {
+   "k": "cedar_log",
+   "kind": "낱",
+   "lumps": "cedar_log×1",
+   "kg": 7,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 1.49,
+   "E": 102.9,
+   "outH": 1.49,
+   "s0": 1.73,
+   "srcEmpty": false
+  },
+  {
+   "k": "teak_log",
+   "kind": "낱",
+   "lumps": "teak_log×1",
+   "kg": 10,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 2.31,
+   "E": 147,
+   "outH": 2.31,
+   "s0": 1.59,
+   "srcEmpty": false
+  },
+  {
+   "k": "mahogany_log",
+   "kind": "낱",
+   "lumps": "mahogany_log×1",
+   "kg": 11,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 2.42,
+   "E": 161.7,
+   "outH": 2.42,
+   "s0": 1.67,
+   "srcEmpty": false
+  },
+  {
+   "k": "ebony_log",
+   "kind": "낱",
+   "lumps": "ebony_log×1",
+   "kg": 12,
+   "kgSrc": "specialty",
+   "q": 14.7,
+   "tau": 2.53,
+   "E": 176.4,
+   "outH": 2.53,
+   "s0": 1.75,
+   "srcEmpty": false
+  },
+  {
+   "k": "charcoal",
+   "kind": "낱",
+   "lumps": "charcoal×1",
+   "kg": 0.8,
+   "kgSrc": "specialty",
+   "q": 30.8,
+   "tau": 0.83,
+   "E": 24.64,
+   "outH": 0.83,
+   "s0": 0.74,
+   "srcEmpty": false
+  },
+  {
+   "k": "fiber",
+   "kind": "낱",
+   "lumps": "fiber×1",
+   "kg": 0.3,
+   "kgSrc": "DERIVED",
+   "q": 17.2,
+   "tau": 0.021,
+   "E": 5.16,
+   "outH": 0.02,
+   "s0": 6.16,
+   "srcEmpty": false
+  },
+  {
+   "k": "thatch",
+   "kind": "낱",
+   "lumps": "thatch×1",
+   "kg": 1,
+   "kgSrc": "DERIVED",
+   "q": 17.2,
+   "tau": 0.021,
+   "E": 17.2,
+   "outH": 0.02,
+   "s0": 20.53,
+   "srcEmpty": false
+  },
+  {
+   "k": "item_wall",
+   "kind": "레시피",
+   "lumps": "plank×2",
+   "kg": 6,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 88.2,
+   "outH": 0.42,
+   "s0": 5.26,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_floor",
+   "kind": "레시피",
+   "lumps": "plank×1",
+   "kg": 3,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 44.1,
+   "outH": 0.42,
+   "s0": 2.63,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_door",
+   "kind": "레시피",
+   "lumps": "plank×2",
+   "kg": 6,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 88.2,
+   "outH": 0.42,
+   "s0": 5.26,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_fence",
+   "kind": "레시피",
+   "lumps": "plank×1",
+   "kg": 3,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 44.1,
+   "outH": 0.42,
+   "s0": 2.63,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_stair",
+   "kind": "레시피",
+   "lumps": "plank×4",
+   "kg": 12,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 176.4,
+   "outH": 0.42,
+   "s0": 10.53,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_chest",
+   "kind": "레시피",
+   "lumps": "plank×4",
+   "kg": 12,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 176.4,
+   "outH": 0.42,
+   "s0": 10.53,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_campfire",
+   "kind": "레시피",
+   "lumps": "wood×3",
+   "kg": 9,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 132.3,
+   "outH": 2.12,
+   "s0": 1.56,
+   "srcEmpty": null
+  },
+  {
+   "k": "item_drying_rack",
+   "kind": "레시피",
+   "lumps": "wood×2 fiber×4",
+   "kg": 7.2,
+   "kgSrc": "DERIVED",
+   "q": null,
+   "tau": null,
+   "E": 108.84,
+   "outH": 2.12,
+   "s0": 25.68,
+   "srcEmpty": null
+  }
+ ],
+ "no": [
+  {
+   "k": "bamboo",
+   "why": "q 미확인",
+   "kg": 1.5,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "ore_coal",
+   "why": "q 미확인",
+   "kg": 5,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "grain_sheaf",
+   "why": "q 미확인",
+   "kg": 3.74,
+   "kgSrc": "DERIVED"
+  },
+  {
+   "k": "flax",
+   "why": "q 미확인",
+   "kg": 0.35,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "ramie",
+   "why": "q 미확인",
+   "kg": 0.35,
+   "kgSrc": "CORE"
+  },
+  {
+   "k": "linen",
+   "why": "q 미확인",
+   "kg": 0.3,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "cotton",
+   "why": "q 미확인",
+   "kg": 0.25,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "paper",
+   "why": "q 미확인",
+   "kg": 0.3,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "scroll",
+   "why": "q 미확인",
+   "kg": 0.2,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "resin",
+   "why": "q 미확인",
+   "kg": 0.3,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "amber_resin",
+   "why": "q 미확인",
+   "kg": 0.05,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "amber_raw",
+   "why": "q 미확인",
+   "kg": 0.5,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "amber_polished",
+   "why": "q 미확인",
+   "kg": 0.1,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "beeswax",
+   "why": "q 미확인",
+   "kg": 0.3,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "beef_tallow",
+   "why": "q 미확인",
+   "kg": 0.5,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "rubber",
+   "why": "q 미확인",
+   "kg": 0.5,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "latex",
+   "why": "q 미확인",
+   "kg": 0.6,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "cork",
+   "why": "q 미확인",
+   "kg": 0.15,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "coal",
+   "why": "τ 미확인",
+   "kg": 2.8,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "hemp_plant",
+   "why": "τ 미확인",
+   "kg": 0.35,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "hemp",
+   "why": "τ 미확인",
+   "kg": 0.4,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "paper_mulberry",
+   "why": "τ 미확인",
+   "kg": 0.4,
+   "kgSrc": "specialty"
+  },
+  {
+   "k": "item_workbench",
+   "why": "돌 든 레시피",
+   "kg": 20,
+   "kgSrc": "DERIVED"
+  },
+  {
+   "k": "item_salt_kiln",
+   "why": "돌 든 레시피",
+   "kg": 25,
+   "kgSrc": "DERIVED"
+  }
+ ],
+ "outside": [
+  {
+   "k": "sulfur",
+   "kg": 2,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "peanut",
+   "kg": 0.4,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "coconut",
+   "kg": 1.6,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "nuts",
+   "kg": 0.3,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "fur",
+   "kg": 1.2,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "leather",
+   "kg": 3,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "bone",
+   "kg": 0.8,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "nutmeg",
+   "kg": 0.05,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "chestnut",
+   "kg": 0.3,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "ore_sulfur",
+   "kg": 5,
+   "kgSrc": "specialty",
+   "recipe": null
+  },
+  {
+   "k": "hide",
+   "kg": 6,
+   "kgSrc": "CORE",
+   "recipe": null
+  },
+  {
+   "k": "item_farmland",
+   "kg": 0.02,
+   "kgSrc": "DERIVED",
+   "recipe": "seed_berry+label"
+  },
+  {
+   "k": "seed_hemp_plant",
+   "kg": 0.02,
+   "kgSrc": "specialty",
+   "recipe": null
+  }
+ ],
+ "absentIds": [
+  "straw",
+  "bark",
+  "pine_cone",
+  "dung",
+  "oil",
+  "animal_fat",
+  "peat",
+  "reed"
+ ],
+ "D_OPEN": 79.8
+}

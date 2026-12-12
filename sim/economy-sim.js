@@ -919,6 +919,22 @@ function consumeFood(v, need) {
   return remaining;
 }
 
+// ★★[T2093 2026-12-12 · S8 · PM 결정 "먹을 것은 먹은 만큼 열량이 되어야 한다"] **식단이 먹는 칸** — 위 `consumeFood` 가 실제로 꺼내 먹는 칸인가(글자 그대로 그 갈래들).
+//   손잡이 `T2093_SUBSIST_NO_FOOD`('1' 만 켬 · 끔 = 아무도 안 부름 = 종전 바이트)일 때 v2 `tickSubsistence` 가 이 칸을 건너뛴다 —
+//   자급 인출(특산 `contributes.subsistence` 로 저절로 선 칸 · 손으로 단 `cooked_food`)은 열량으로 안 쳐서 먹을 것이 열량 없이 사라졌다(T2081 봇).
+//   T1725 나무(`T1725_WOOD_NEED` 켬 = 나무 건너뜀)와 같은 꼴 · 새 수 0. 먹을 것이 아닌 칸(돌 · 나무 · 가죽 …)은 이 함수가 false.
+const T2093_SUBSIST_NO_FOOD = (typeof process !== 'undefined' && process.env && process.env.T2093_SUBSIST_NO_FOOD === '1');
+function t2093DietEats(v, r) {
+  if (r === 'food' || r === 'fish' || r === 'meat' || r === 'cooked_food') return true;   // 사다리 1 · 2 · 3
+  if (r === 'meat_game') return T2081_GAME_EAT;                                         // [T2081] 켬일 때만 식단에 든다
+  if (T86_DIET && T86_GROUP[r] && PRESERVED_FOODS.indexOf(r) < 0 && _t86Factor(r) > 0) return true;   // 예산 길
+  if (T86_DIET && T635_SEA_SPECIES && _t635Sea[r] != null) return true;
+  if (T73_RAWGRAIN && RAW_GRAINS.includes(r)) return true;                              // 3.5
+  { const _own = _t368Crops(v); if (_own) for (const [c] of _own) if (c === r) return true; }   // 3.6
+  if (Object.prototype.hasOwnProperty.call(FORAGE_FOOD_FACTOR, r)) return true;        // 4
+  if (T17_PRESERVE && PRESERVED_FOODS.includes(r)) return true;                         // 5
+  return false;
+}
 // 총 식량 환산 (K 계산용)
 function totalFoodEquivalent(v) {
   if (T1243_FARM_ON) return storageFoodEquivalent(v);
@@ -10236,7 +10252,7 @@ function computeVillagePrices(v) {
 
 module.exports = { t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
   T2094_MASON_REAL_OUT, t2094Close, t2094Out,   // ★[T2094]
-  T2081_GAME_EAT, T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
+  T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
   T1259_WOOD_CAP, setT1259WoodReader, T1271_ORE_CAP, setT1271OreReader, jobCapacity,
   T1192_FISH_SPECIES,FishGoods,preservedFactor,fishPreserveReserve,_t1192Preserve,
