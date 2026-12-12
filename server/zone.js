@@ -12272,7 +12272,7 @@ function _t1518NpcCold(p, now) {
   const last = p._t1518At; p._t1518At = now;
   const S = SimVillages.t1518Stat; if (S) S.calls++;
   if (!(last > 0) || !(now > last)) return;
-  if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
+  if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; if (T2128_NPC_OUT_COLD) _t2128OutStep(p, last, now); return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움) · ★[T2128] 켬 = 플레이어 밖 걸음과 같은 문
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
   let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
@@ -12285,6 +12285,34 @@ function _t1518NpcCold(p, now) {
     cover: coverOf(p), seasonCold: seasonColdNow(), now, month: _m };
   const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000 * _t1861Scale(p), env);   // ★[T1861] dt = 몸의 시간(판 시계 몸 배율 `t1295S` — 운영 판 1 = 종전 그대로)
   if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
+}
+// ★★[T2128 2026-12-12 · 끔 기본 `T2128_NPC_OUT_COLD` · `'1'` 만 켬 · 끔 = 아래 함수가 안 불린다 = 종전 바이트] 마을 몸도 **밖에서** 추위를 탄다 — 플레이어 밖 걸음과 같은 문.
+//   까닭(T2078 덧 · 재민 "플레이어와 NPC 같은 규칙"): 마을 몸은 집 안 갈래(`t1518NpcColdStep`)에서만 몸 추위를 밟고 밖에서는 0 이었다 — 플레이어는 밖에서도 밟는다 = 한 규칙이 한쪽에만.
+//   켬 = 밖인 마을 몸에 플레이어 `_gaugeStep` 이 `Body.tick` 에 넘기는 칸 그대로(불 곁 `isNearCampfire` · 실내 거짓 · 땔감 먹는 불 몫 `_t1565Phi` · 마을 화덕 몫 `_t2117Phi` ·
+//   완충 · 바람 · 수관 · 현지 위상 · 옷)로 몸 정본 두 함수(`coldStep` · `hpDebtStep` — 집 안 갈래와 같은 둘)를 부르고 `takeHpDamage` 를 정본 피해 문 `damagePlayer` 로 낸다.
+//   새 수 0(문턱 · 배수 없음) · 집 안 갈래 · 플레이어 길 무변 · 시계 = 지난번 이 문을 지난 때부터(쓸기 1초 박자 · 따라잡기 0).
+const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD === '1';
+const _t2128Stat = { n: 0, hpLost: 0, froze: 0, hurt: new Set(), nightN: 0 };
+function _t2128Env(p, now) {   // 플레이어 `_gaugeStep` 의 몸 칸(추위 축만 읽는 것) — 하네스가 같은 자리 플레이어 칸과 견준다
+  const clothes = getEquippedEquipment(p, 'clothes');
+  let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  if (!clothes && p.isNpc && SimVillages.T2078_NPC_CLOTH_WARM) warmth = SimVillages.t2078Warmth(p);   // 집 안 갈래와 같은 옷 읽기(끔 = 이 줄 안 섬)
+  const _night = bodyNight(now), _fire = isNearCampfire(p), _indoor = isIndoorAt(p);
+  const _ffPhi = (T1565_FIRE_FUEL && !_fire) ? _t1565Phi(p, now) : 0;
+  const _vhf = (T2117_VILLAGE_HEARTH_FUEL && !_fire) ? _t2117Phi(p) : null;
+  const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now), _dPh = _bodyDayPh(p, now, _dT);
+  return { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: _night, nearFire: _fire, indoor: _indoor, ...(T1438_DECAY ? { indoorF: _t1438Roof(p, _indoor) } : null), warmth,
+    ...(_ffPhi > 0 ? { fireF: _ffPhi, fireDryF: _ffPhi } : null),
+    ...(_vhf != null ? { fireF: Math.max(_ffPhi, _vhf), fireDryF: Math.max(_ffPhi, _vhf), villageFuelF: _vhf } : null),
+    villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh), cover: coverOf(p), seasonCold: seasonColdNow(), now };
+}
+function _t2128OutStep(p, last, now) {
+  if (!(last > 0) || !(now > last)) return;
+  const dt = (now - last) / 1000 * _t1861Scale(p), env = _t2128Env(p, now);
+  Body.coldStep(p, dt, env); Body.hpDebtStep(p, dt);
+  const S = _t2128Stat; S.n++; if (env.night) S.nightN++;
+  const n = Body.takeHpDamage(p);
+  if (n > 0) { S.hpLost += n; S.hurt.add(p.id != null ? p.id : p); damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0)) S.froze++; }
 }
 // ★★★[T1565 2026-12-02 · 덧붙임 둘 12-03 · ★재민 판정 106 "나 — 장작을 넣은 만큼만 타고 다 타면 꺼진다" · T1518 회부 3] 손잡이 `T1565_FIRE_FUEL`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄들이 안 선다 = 종전 바이트)
 //   플레이어가 놓은 모닥불(`campfire` · 마을 화덕(T1066 `b.hearth`) · 도적 은거지 불(`_camp1079`) 제외)이 **덩이로** 땔감을 먹는다 — 식 · 단위는 `server/fire-fuel.js` 머리글 · 품목 표 `server/fire-items.js`.
@@ -19173,7 +19201,8 @@ function __testBind() {
     doCraftEquipment, EQUIPMENT_RECIPES, Facility, facilityFor, _facilityMine, doCraftCollect,
     T1066_VILLAGE_FIRE, isNearCampfire, _facilityById,   // ★[T1066] 움집 화덕 하네스(`test-t1066-village-fire` · 내보내기만)
     _hutHearthOf, _t2116Bind: () => __t2023Bind(),   // ★[T2116 덧] 움집 발자국 안 불 곁(`test-t2116-hut-corner-warm`)
-    T2117_VILLAGE_HEARTH_FUEL, _t2117Phi, _t2117F, _t2117Vil, _t2117Rebuild: () => rebuildSpatialIndex(),   // ★[T2117] 마을 화덕 땔감 하네스(`test-t2117-village-hearth-fuel` · 내보내기만)
+    T2117_VILLAGE_HEARTH_FUEL, _t2117Phi, _t2117F, _t2117Vil, _t2117Rebuild: () => rebuildSpatialIndex(),
+    T2128_NPC_OUT_COLD, _t2128Env, _t2128OutStep, _t2128Stat, _t1518NpcCold,   // ★[T2128] 마을 몸 밖 추위 하네스(`test-t2128-npc-out-cold` · 내보내기만)   // ★[T2117] 마을 화덕 땔감 하네스(`test-t2117-village-hearth-fuel` · 내보내기만)
     sendFacility, _facilityRecipes, craftQueuePayload, BUILDING_COST, BUILDING_RECIPES, PlayerItems,
     _t1118T, _t1118On,   // ★[T1118] 시설 위 날 — 하네스(`test-t1118-rack-age`)가 같은 자(순간 · 날)로 기대값을 센다(내보내기만)
     playerCraftLevel, doShopBuy,
