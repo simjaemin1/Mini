@@ -49,9 +49,16 @@ function boot(db, zoneId, WORLD, nowMs) {
     const curDay = parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs;   // `villages.js` state.dayMs 와 같은 산수
     if (dayMs !== curDay) return say(zoneId, `하루 길이 ${dayMs} ≠ 지금 ${curDay} — 밀지 않음`);
     if (hasK && base !== S.epoch0) return say(zoneId, `설정 epoch ${base} ≠ 지금 ${S.epoch0} — 밀지 않음`);
-    S.acc0 = ep - S.epoch0; S.off = Math.max(0, now - at); S.at = at;
-    WORLD.worldEpoch = ep + S.off; S.epoch = WORLD.worldEpoch; S.applied = true;
-    console.log(`[${zoneId}] ⏯ [T2097] 멈춘 날에서 잇기 — 꺼져 있던 시간 ${(S.off / 60000).toFixed(1)}분 · epoch ${ep} → ${S.epoch}(쌓인 밀림 ${((S.epoch - S.epoch0) / 3600000).toFixed(2)}시간)`);
+    // ★[T2104 덧] 강제 종료 뒤 — 마지막 메타 저장(`at`)보다 사유지 시계의 "살아 있었다"(`deedclock:<존>.alive` · 주기 저장 길 30초 · T1402 · 새 쓰기 0)가 늦으면 그것부터 센다
+    //   "살아 있었다"는 그때의 epoch 와 짝이어야 한다 — 켬이 밀어 둔 세계면 사유지 시계 줄에 그 epoch(`e2097` · `aliveMark` · 켬 · 민 세계만 적음)가 있다.
+    //   짝이 없으면 앵커 epoch 가 설정값(밀어 본 적 없는 세계 — 그 사이 epoch 가 안 바뀜)일 때만 쓴다 · 아니면 종전대로 앵커 `at`.
+    let alive = NaN, aEp = NaN; try { const r = db && db.getWorldMeta ? db.getWorldMeta('deedclock:' + zoneId) : null; if (r && r.data) { const d = JSON.parse(String(r.data)); alive = +d.alive; aEp = +d.e2097; } } catch (e) {}
+    let last = at, ep2 = ep;
+    if (Number.isFinite(alive) && alive > at && alive <= now) { if (Number.isFinite(aEp)) { last = alive; ep2 = aEp; } else if (ep === S.epoch0) last = alive; }
+    S.alive = last !== at ? alive : null;
+    S.acc0 = ep2 - S.epoch0; S.off = Math.max(0, now - last); S.at = at;
+    WORLD.worldEpoch = ep2 + S.off; S.epoch = WORLD.worldEpoch; S.applied = true;
+    console.log(`[${zoneId}] ⏯ [T2097] 멈춘 날에서 잇기 — 꺼져 있던 시간 ${(S.off / 60000).toFixed(1)}분 · epoch ${ep2} → ${S.epoch}(쌓인 밀림 ${((S.epoch - S.epoch0) / 3600000).toFixed(2)}시간)`);
   } catch (e) { say(zoneId, '오류 ' + e.message); }
   return S;
 }
@@ -66,4 +73,20 @@ function mark(epoch) {
   const acc = (Number.isFinite(epoch) ? epoch : (S.W ? S.W.worldEpoch : S.epoch)) - S.epoch0;
   return acc ? { k2097: { acc, base: S.epoch0 } } : {};
 }
-module.exports = { ON, boot, fixAnchor, mark, stat: () => { const o = Object.assign({}, S); delete o.W; return o; } };
+// ★★[T2104 · 노트북을 덮었다 열면 — 프로세스가 얼었다 깸] 켬에서만: 틱 사이 벽시계 틈이 문턱(`FREEZE_MS`)을 넘으면 서버가 돌지 않은 시간이다 —
+//   껐다 켬과 같은 방식으로 그 틈만큼 `WORLD.worldEpoch` · 마을 `state.epoch`(+ 벽시계 축 캐러밴 몸 칸)을 밀고 쌓인 밀림(`k2097.acc`)에 더한다.
+//   문턱 = 기술 상수(게임 수 아님): 평시 가장 긴 틱 틈(보고 T2104 표 1 · 날 마감 포함)보다 넉넉히 큰 120초. `zone.js` 게임 틱 머리가 부른다.
+//   끔 = 무동작(종전 — 얼었다 깨면 벽시계대로 날이 간다).
+const FREEZE_MS = 120000;
+const F = { n: 0, ms: 0 };
+function guard(now, last, zoneId) {
+  if (!ON || !S.W || !(now - last > FREEZE_MS)) return 0;
+  const sh = now - last, ep = S.W.worldEpoch || 0;
+  S.W.worldEpoch = ep + sh; S.epoch = S.W.worldEpoch; S.applied = true; F.n++; F.ms += sh;
+  try { const V = require('./villages'); if (V.__t2104Shift) V.__t2104Shift(sh); } catch (e) { console.log(`[${zoneId}] ⏸ [T2097] 얼었다 깸 — 마을 시계 못 밂 ${e.message}`); }
+  console.log(`[${zoneId}] ⏯ [T2097] 얼었다 깸 — 벽시계 틈 ${(sh / 60000).toFixed(1)}분 · epoch ${ep} → ${S.epoch}(쌓인 밀림 ${((S.epoch - S.epoch0) / 3600000).toFixed(2)}시간)`);
+  return sh;
+}
+// 사유지 시계 "살아 있었다" 줄(zone `_t1402Save` · 30초 주기 저장 길)에 얹을 칸 — 켬 · 민 세계만 그때의 epoch(끔 · 안 민 세계 = {} = 종전 바이트)
+function aliveMark() { return ON && S.applied && S.W ? { e2097: S.W.worldEpoch || 0 } : {}; }
+module.exports = { ON, FREEZE_MS, aliveMark, boot, fixAnchor, mark, guard, freezeStat: () => Object.assign({}, F), stat: () => { const o = Object.assign({}, S); delete o.W; return o; } };
