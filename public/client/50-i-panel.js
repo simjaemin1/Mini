@@ -1233,7 +1233,7 @@ function itemKo(k) {
       }
       if (trQuote.giveItems != null && !wantAxis) {   // ★[T2185] 한 개당도 낱개로(반올림 · 많이 낼수록 나빠짐은 그대로 말함)
         const _gi = trQuote.giveItems, _tk = trQuote.take;
-        if (_gi > 0 && _tk > 0) h += `<div class="tr-line">${_tk >= _gi ? `${gk} 한 개에 ${tk} 약 ${Math.round(_tk / _gi)}개` : `${tk} 한 개에 ${gk} 약 ${Math.round(_gi / _tk)}개`}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4 ? ' · 많이 낼수록 값이 나빠집니다' : ''}</div>`;
+        if (_gi > 0 && _tk > 0) h += `<div class="tr-line">${_tk >= _gi ? `${gk} 한 개당 ${tk} 약 ${Math.round(_tk / _gi)}개` : `${tk} 한 개당 ${gk} 약 ${Math.round(_gi / _tk)}개`}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4 ? ' · 많이 낼수록 값이 나빠집니다' : ''}</div>`;
       } else
       h += `<div class="tr-line">한 개당 ${trQuote.ratio}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4
         ? ` · 이 물량 평균 <b>${trQuote.avgRatio}</b>(많이 낼수록 값이 나빠집니다)` : ''}</div>`;
