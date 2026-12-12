@@ -2435,6 +2435,20 @@ function t1518HearthF(p) {
   if (!vil || !vil.econ) return null;
   return _lifeEcon().t1518HearthF(vil.econ);
 }
+// ★[T2117] 움집 화덕(T1066 캐리어 바닥 행)의 마을 땔감 세기 — 존 손잡이 `T2117_VILLAGE_HEARTH_FUEL`(끔 기본 · 끔 = 존이 안 부른다).
+//   어느 마을인가 = 캐리어 `villageId` → 주인 `npc_simvil_<dbId>` → 그 자리를 품은 마을(반경 `_maxRPx` 안 가장 가까운 — `shelterAt` 과 같은 둘레) · 없으면 null(= 종전 공짜 불).
+//   f 는 마을 몸과 같은 econ 정본 `t1518HearthF`(사본 0 · 새 수 0).
+function t2117HearthFAt(carrier) {
+  if (!carrier || !state.ready || !state.villages || !state.byDbId) return null;
+  let vil = carrier.villageId != null ? state.byDbId.get(carrier.villageId) : null;
+  if (!vil) { const o = carrier.ownerId != null ? carrier.ownerId : carrier.owner_id; const m = typeof o === 'string' ? /^npc_simvil_(\d+)$/.exec(o) : null; if (m) vil = state.byDbId.get(+m[1]) || state.byDbId.get(m[1]); }
+  if (!vil && Number.isFinite(carrier.x) && Number.isFinite(carrier.y)) {
+    let bd = Infinity;
+    for (const v of state.villages) { const R = Math.max(200, v._maxRPx || 800), dx = (v.ccx * SZ + SZ / 2) - carrier.x, dy = (v.ccy * SZ + SZ / 2) - carrier.y, d2 = dx * dx + dy * dy; if (d2 < R * R && d2 < bd) { bd = d2; vil = v; } }
+  }
+  if (!vil || !vil.econ) return null;
+  return t1518HearthF({ simVillageId: vil.dbId });   // 마을 몸과 같은 문 하나(사본 0)
+}
 // 셈(계측 전용 · 행동 무관 · 저장 0) — 존이 집 안 몸 한 걸음마다 적는다. 관찰기가 읽는다.
 //   n 걸음 · cold 합 · coldMax · win* 겨울 석 달(12 · 1 · 2월) 걸음 · 추위 합 · 최대 · f 합 · hpLost 추위로 깎인 HP · hpBodyDays 깎인 몸-날 · froze HP 0 에 닿은 번
 const t1518Stat = { calls: 0, outdoor: 0, n: 0, cold: 0, coldMax: 0, f: 0, winN: 0, winCold: 0, winColdMax: 0, winF: 0, hpLost: 0, hpBodyDays: 0, froze: 0 };
@@ -21075,9 +21089,30 @@ function playerVillages() { return state.villages.filter((v) => v.econ && v.econ
 //   ★영토 집합(`_terrSet`)이 정본이다. 반경으로 다시 재지 않는다(마을 영토는 원이 아니다).
 function villageOfCell(cx, cy) {
   const k = (cx | 0) + ',' + (cy | 0);
+  if (_t2103Depth && (_t2103Map || ++_t2103N > 4096)) return _t2103Get(k);   // ★[T2103] 켬 + 길 하루 안에서만 · 그 하루 물음이 4,096번을 넘으면 — 같은 답을 칸 표에서(아래)
   for (const vil of (state.villages || [])) if (vil._terrSet && vil._terrSet.has(k)) return vil;
   return null;
 }
+// ★★[T2103 2026-12-12 · 손잡이 `T2103_VOC_MEMO` — '1' 만 켬 · 끔 = 아래를 아무도 안 탄다(`_t2103Depth` 0 · 종전 훑기 그대로)]
+//   로컬 꼴 뜬 세계(live-d100b · 실제 시계)에서 다시 뜬 뒤 첫 날 마감 한 번이 존을 8.7 ~ 9.3초 세웠다(T2103 두 판 다): 길 하루(`Roads.dayTick`)가
+//   등급 2 아래로 내린 다져진 길 셀마다 둘레를 풀고(zone `_t566Release`) 그 둘레 칸마다 `villageOfCell` 을 물어 — 마을 51곳 영토 집합을 글자 키로
+//   하나씩 훑는다(그 막힘의 자기 시간 5.4초). 켬 = 길 하루 한 번 동안만 영토 칸 → 마을 표를 한 번 지어(마을 차례대로 · 먼저 든 마을이 이김 =
+//   종전 훑기의 첫 맞음과 같은 답) 그 표에서 답한다. 길 하루는 동기 한 덩이라 그사이 영토를 바꾸는 문이 없다(바뀌면 `drift` 에 센다 · 표는 그 하루 끝에 버림).
+const T2103_VOC_MEMO = process.env.T2103_VOC_MEMO === '1';
+let _t2103Depth = 0, _t2103Map = null, _t2103Size0 = 0, _t2103N = 0;   // _t2103N = 이 길 하루의 물음 수(표를 짓기 전 · 물음이 적은 평소 하루는 표를 안 짓고 종전 훑기 — 짓기 몫 > 훑기 몫)
+const _t2103Stat = { begins: 0, builds: 0, cells: 0, gets: 0, buildMs: 0, drift: 0 };
+function _t2103Sizes() { let n = 0; for (const vil of (state.villages || [])) if (vil._terrSet) n += vil._terrSet.size; return n + (state.villages || []).length * 1e9; }
+function _t2103Get(k) {
+  if (!_t2103Map) {
+    const t0 = Date.now(); const m = new Map();
+    for (const vil of (state.villages || [])) if (vil._terrSet) for (const key of vil._terrSet) if (!m.has(key)) m.set(key, vil);
+    _t2103Map = m; _t2103Size0 = _t2103Sizes(); _t2103Stat.builds++; _t2103Stat.cells += m.size; _t2103Stat.buildMs += Date.now() - t0;
+  }
+  _t2103Stat.gets++;
+  const v = _t2103Map.get(k); return v === undefined ? null : v;
+}
+function vocMemoBegin() { if (!T2103_VOC_MEMO) return false; if (!_t2103Depth) _t2103N = 0; _t2103Depth++; _t2103Stat.begins++; return true; }
+function vocMemoEnd() { if (!T2103_VOC_MEMO || !_t2103Depth) return; if (--_t2103Depth === 0) { if (_t2103Map && _t2103Size0 !== _t2103Sizes()) _t2103Stat.drift++; _t2103Map = null; } }
 // ★★[T91 2026-09-04 · T79c 회부 1] **그 칸에 무엇이 심겼나 — 표의 주인이 답한다.**
 //   `vil._crop`(T58b 정본)에는 무엇이 심겼는지 **있는데** claim 페이로드에 `crop` 이 없어서
 //   클라가 마을 밭을 전부 **곡물로** 그리고 있었다(T79c §0-ⓒ · 플레이어 밭만 제 군으로 떴다).
@@ -27304,6 +27339,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1406PathCell: (cx, cy, vil) => _t1406PathCell(cx, cy, vil || null), T1406_KEEP_PATHS, t1406BridgeCell: (cx, cy) => _t1406BridgeCell(cx, cy) === true, t1406BridgeCells: () => { _t1406BridgeCell(0, 0); return _t1406BrList ? _t1406BrList.slice() : []; },   // ★[T1423 ⓐ] ㉮ 다리 칸 · 다리 머리(손잡이 없는 술어 · 칸 줄 — 짓기 문 · 클라 미리보기)
   artisanPerf,   // ★[T1196] 장인 작업장 관측
   T1433_TERR_SEQ, _t1433Contest, _t1433CompactAll, _t1433Stat, _t1433SeqV,   // ★[T1433] 영토 행 묶기 — 하네스가 같은 함수를 부른다(사본 0)
+  T2103_VOC_MEMO, vocMemoBegin, vocMemoEnd, t2103Stat: () => Object.assign({ on: T2103_VOC_MEMO, depth: _t2103Depth, memo: !!_t2103Map }, _t2103Stat),   // ★[T2103] 길 하루 동안 영토 칸 표(켬만 · 끔 = 둘 다 아무것도 안 함)
   __t740: () => state,   // ★[T1287 · T1280 회부 1] 생활층 지문 훅(`scripts/t740-side-hook.js`)의 공식 자리 — 읽기만 · 세계 0. 종전엔 훅이 컴파일 때 이 한 줄을 덧붙여서, 관찰기가 villages 를 먼저 실으면 훅이 못 붙었다(생활층 0일)
   _t1259WoodRadius, _t1259WoodCells,
   t1243FieldClearMinAt, T1207_TERR_REAL, terrQuote, terrPlayerAdd, t1207Stat, T1447_GRUDGE, t1447Stat, t1447Harm, t1447HarmValue, t1447Value, t1447Unit, t1447Plan, t1447Casus, t1447ChiefRaid, t1447Villages: () => state.villages || [], __t1447: { day: (now) => _t1447Day(now), jobs: _t1447Jobs, T: _t1447T, S: _t1447S, blocked: (...a) => _t1447Blocked(...a), plan: (v, p) => t1447Plan(v, p), grow: (v) => _terrGrowCore(v), canTake: (v, x, y) => _t1207CanTake(v, x, y), ppd: () => _t1079Ppd(),
@@ -27398,7 +27434,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1315Stat, _warCorpsePid, _warFallPid, T1315_WAR_CORPSE,   // ★[T1315] 전장 몸 누운 몸 — 판 자(`t577-server-hook` 켬 칸) · 하네스가 같은 문을 부른다
   bodyExitStats, noteBodyExit, tickBodyExits,   // ★[T590] 줄어드는 몸 — 판 자(`t577-server-hook`)가 까닭별 수를 읽는다 · 하네스가 같은 문을 부른다
   T2078_NPC_CLOTH_WARM, t2078Warmth, t2078Stat,   // ★[T2078] 마을 몸 옷 방한(끔 기본)
-  t1518HearthF, t1518Stat, t1518NpcColdStep,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기)
+  t1518HearthF, t1518Stat, t1518NpcColdStep, t2117HearthFAt,   // ★[T1518] 집 화덕 세기 · 셈(존 · 관찰기) · ★[T2117] 움집 화덕의 마을 땔감 세기
   t1197BodyStep, __t1197: { person: _t1197Person, meal: _t1197BodyMeal, dieBody: _t1197DieBody, stat: _t1197Stat, on: _t1197On },
   __t1198: { sync: _t1198Sync, jobs: _t1198Jobs, stat: _t1198Stat, on: _t1198On },   // ★[T1198] 명부 ↔ 몸 1:1 — 판 자가 셈을 읽는다   // ★[T1197] 몸 게이지 — 존 `_gaugeStep` 이 흘림을 부른다 · 하네스가 같은 문을 부른다
   t1039Stat: () => JSON.parse(JSON.stringify(_t1039Stat)),   // ★[T1039] 도적 전환 몸 증인(관찰기 `t1039-observe` · 하네스)

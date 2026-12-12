@@ -1,0 +1,18 @@
+
+== r3 · 놀이 7.6분 · 날 마감(listen 뒤 초) 219 · 50ms 넘음 16 · 100 11 · 500 4 · 1초 4 · 입장 앞(부팅) 5개 최대 1288
+  날 마감 · 길 하루(roads): 1개 · 합 2462 ms · 최대 2462
+  저장(원자 저장): 1개 · 합 2346 ms · 최대 2346
+  교역로(다시 셈 · 걸음 길): 5개 · 합 1648 ms · 최대 349
+  날 마감 · econ 캐러밴(econ:caravan): 2개 · 합 1585 ms · 최대 1322
+  날 마감 · econ 머리(econ:head): 1개 · 합 1190 ms · 최대 1190
+  날 마감 · 그 밖 하루 조각: 4개 · 합 263 ms · 최대 77
+  날 마감 · 도적 하루: 1개 · 합 204 ms · 최대 204
+  GC: 1개 · 합 72 ms · 최대 72
+   2462 ms @221.3s 마감 +2.5초 · 날 마감 · 길 하루(roads) | _t566Release zone.js:706 · self insertHarvestedSeed zone-local-db.js:347 1010 ; _t2103Get villages.js:21033 279
+   2346 ms @381.8s 마감 +162.9초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:26848 · self saveVillagesAndMeta zone-local-db.js:906 859 ; _t1340Enc villages.js:1672 313
+   1322 ms @374.4s 마감 +155.6초 · 날 마감 · econ 캐러밴(econ:caravan) | dayExposure spoil.js:530 · self rateAtC spoil.js:486 570 ; dateOf calendar.js:53 166
+   1190 ms @218.8s 마감 -0.0초 · 날 마감 · econ 머리(econ:head) | rateAtC spoil.js:486 · self rateAtC spoil.js:486 593 ; dateOf calendar.js:53 129
+   349 ms @251.6s 마감 +32.8초 · 교역로(다시 셈 · 걸음 길) | go road-rule.js:443 · self w.edgeBlk villages.js:11462 90 ; _terrBlocked0 zone.js:2922 71
+   339 ms @245.9s 마감 +27.0초 · 교역로(다시 셈 · 걸음 길) | go road-rule.js:443 · self w.edgeBlk villages.js:11462 79 ; _terrBlocked0 zone.js:2922 70
+   330 ms @249.8s 마감 +31.0초 · 교역로(다시 셈 · 걸음 길) | w.isBlocked villages.js:11461 · self _terrBlocked0 zone.js:2922 91 ; w.edgeBlk villages.js:11462 68
+   326 ms @247.8s 마감 +29.0초 · 교역로(다시 셈 · 걸음 길) | w.isBlocked villages.js:11461 · self _terrBlocked0 zone.js:2922 69 ; w.edgeBlk villages.js:11462 63
