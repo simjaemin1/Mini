@@ -1,0 +1,102 @@
+{
+ "card": "T1626 덧붙임 하나",
+ "stopped": "반경이 너무 작음 — 있는 일 반경 다섯 갈래 모두 고리 0 · 사슬 없는 쌍 1275/1275",
+ "coords": "계측/T1625_2026-12-05/판/lab-on-vein.json.gz meta.coord(랩 · 서버 같은 좌표 · econ = 셀×2.5 · 셀 = 1m)",
+ "nearestNeighborM": {
+  "min": 162.9,
+  "median": 244.6,
+  "max": 554
+ },
+ "radii": [
+  {
+   "name": "나무 T325_R",
+   "m": 16,
+   "links": 0,
+   "none": 1275
+  },
+  {
+   "name": "일터 R 랩(바닥)",
+   "m": 37.5,
+   "links": 0,
+   "none": 1275
+  },
+  {
+   "name": "사냥 R+600px 랩",
+   "m": 56.25,
+   "links": 0,
+   "none": 1275
+  },
+  {
+   "name": "일터 R 서버 시딩 영토(근사)",
+   "m": 47.64,
+   "links": 0,
+   "none": 1275
+  },
+  {
+   "name": "사냥 R+600px 서버 시딩 영토(근사)",
+   "m": 66.39,
+   "links": 0,
+   "none": 1275
+  }
+ ],
+ "referenceOnly_notChosen": {
+  "firstLinkM": 81.5,
+  "halfPairsM": {
+   "r": 228.5,
+   "links": 97,
+   "none": 526,
+   "median": 5,
+   "max": 14,
+   "isolated": 4
+  },
+  "allConnectedM": {
+   "r": 286,
+   "links": 137,
+   "none": 0,
+   "median": 5,
+   "max": 14
+  },
+  "grid": [
+   [
+    100,
+    6,
+    1268,
+    1,
+    2,
+    40
+   ],
+   [
+    116.6,
+    17,
+    1238,
+    2,
+    5,
+    28
+   ],
+   [
+    150,
+    37,
+    1188,
+    2,
+    6,
+    10
+   ],
+   [
+    200,
+    76,
+    728,
+    4,
+    13,
+    4
+   ]
+  ],
+  "gridCols": [
+   "r_m",
+   "links",
+   "noChainPairs",
+   "median",
+   "max",
+   "isolatedVillages"
+  ]
+ }
+}
