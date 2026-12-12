@@ -83,6 +83,45 @@
     }
     return clFloorCellMap.has(`${Math.floor(wx / 32)}_${Math.floor(wy / 32)}_${f}`);
   }
+  // ★[T2110 덧 · 시안] 밤에 타는 불이 둘레를 밝힌다 — 주소 꼬리표 `?T2110_FIRE_GLOW=1`(작게) · `=2`(크게) · **끔 기본**(꼬리표가 없으면 아래 T2110 줄이 하나도 안 돈다 = 화면 무변).
+  //   불 = 모닥불(서버 `data.fire.lit` 가 거짓이 아닌 것 — 관리 밖 불은 늘 탄다) · 움집 실내 화덕(3×3 · 6×4). 지붕이 덮인 집 안의 불은 안 밝힌다(새는 빛 0).
+  const T2110_FIRE_GLOW = (() => { try { const v = new URLSearchParams(location.search).get('T2110_FIRE_GLOW'); return v === '1' ? 1 : (v === '2' ? 2 : 0); } catch (e) { return 0; } })();
+  const _t2110G = [];   // 이 프레임 타는 불 [화면 x, 화면 y, 세계 x, 세계 y, …] — drawBuildingIso 가 쌓고 밤 칠(34-m-renderloop)이 쓰고 비운다
+  let _t2110Roofs = [];   // 이 프레임 지붕 덮인 집 렉트(세계 px) [x0, y0, x1, y1, …]
+  let _t2110C = null;   // 밤 칠 사본 캔버스(꼬리표 켬에서만 만든다)
+  //   밤 칠(34-m-renderloop 의 nightGrad 그대로)을 사본 캔버스에 칠하고 불 자리마다 둥근 구멍(바닥 꼴 — 아이소 타원)을 낸 뒤 덮는다 + 따뜻한 빛 한 겹.
+  //   반지름은 새 수라 시안 둘: 작게 80 · 크게 170(화면 px). 지붕이 덮인 집 렉트 안의 불은 건너뛴다.
+  function _t2110Night(grad, W, H, dk) {
+    const cv = ctx.canvas;
+    if (!_t2110C) _t2110C = document.createElement('canvas');
+    if (_t2110C.width !== cv.width || _t2110C.height !== cv.height) { _t2110C.width = cv.width; _t2110C.height = cv.height; }
+    const o = _t2110C.getContext('2d'), R = T2110_FIRE_GLOW === 2 ? 170 : 80, Rf = _t2110Roofs, G = _t2110G, pts = [];
+    for (let i = 0; i < G.length; i += 4) {
+      let roofed = false;
+      for (let j = 0; j < Rf.length; j += 4) if (G[i + 2] >= Rf[j] && G[i + 2] < Rf[j + 2] && G[i + 3] >= Rf[j + 1] && G[i + 3] < Rf[j + 3]) { roofed = true; break; }
+      if (!roofed) pts.push(G[i], G[i + 1]);
+    }
+    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, cv.width, cv.height);
+    o.setTransform(ctx.getTransform());
+    o.fillStyle = grad; o.fillRect(0, 0, W, H);
+    o.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < pts.length; i += 2) {
+      const x = pts[i], y = pts[i + 1], g = o.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(0.45, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = g; o.beginPath(); o.ellipse(x, y, R, R * 0.6, 0, 0, Math.PI * 2); o.fill();
+    }
+    o.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_t2110C, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < pts.length; i += 2) {
+      const x = pts[i], y = pts[i + 1], g = ctx.createRadialGradient(x, y, 0, x, y, R * 0.7);
+      g.addColorStop(0, `rgba(255,140,50,${(0.22 * dk).toFixed(3)})`); g.addColorStop(1, 'rgba(255,140,50,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, R * 0.7, R * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    window.__t2110Glow = { n: G.length / 4, lit: pts.length / 2, R };
+    G.length = 0;
+  }
   let _t1630BA = 0, _t1630BX = 0, _t1630BY = 0;   // ★[T1648 ③] BX · BY = 그 건물 세계 자리(깊이 판 면마다 덮인 몫)   // ★[T1630] 지금 그리는 건물 자리의 눈(0..1) — `drawBuildingIso` 가 세우고 렌더 고리가 그 건물 뒤 0 으로 내린다
   // 아직 안 온 렌더 = **점선 빈 칸**(설계 §1-5 "아이콘 없는 품목은 이모지가 아니라 점선 빈 칸").
   //   8종이 각자 도형을 들고 있던 자리를 이 하나로 대신한다 — 폴백 도형을 두면 정본이 둘이 된다.
@@ -488,6 +527,7 @@
           if (!drawPropBody('hearth', x, y)) drawPropPending(x, y);
           ctx.fillStyle = '#ff9a4a'; ctx.fillRect(x - 2, y - 2, 4, 3);     // 잉걸 — 상태
           ctx.fillStyle = '#ffd27a'; ctx.fillRect(x - 1, y - 1, 2, 1);
+          if (T2110_FIRE_GLOW) _t2110G.push(x, y - 2, wx, wy);   // ★[T2110 덧] 밤 불빛 시안(끔 기본)
         }
         return;
       }
@@ -505,6 +545,7 @@
           if (!drawPropBody('campfire', x, y)) drawPropPending(x, y);
           ctx.fillStyle = '#ff9a4a'; ctx.fillRect(x - 2, y - 2, 4, 3);     // 잉걸 — 상태(6×4 실내 화덕과 같은 결)
           ctx.fillStyle = '#ffd27a'; ctx.fillRect(x - 1, y - 1, 2, 1);
+          if (T2110_FIRE_GLOW) _t2110G.push(x, y - 2, wx, wy);   // ★[T2110 덧] 밤 불빛 시안(끔 기본)
         }
       }
       // ★층 표시는 **몸체가 아니라 진단**이다(14.49-e7ak DEBUG). 몸체를 스프라이트로 옮기면서
@@ -581,6 +622,7 @@
       if (!drawPropBody('campfire', x, y)) drawPropPending(x, y);
       if (building && building.data && building.data.fire && building.data.fire.lit === false) { /* ★[T1565] 꺼진 불 — 몸체(화덕돌 · 재)만 남고 불꽃 층을 안 그린다 */ } else {
       const FB = y - 10;                       // 불꽃 밑동 = 몸체 꼭대기
+      if (T2110_FIRE_GLOW) _t2110G.push(x, FB - 4, wx, wy);   // ★[T2110 덧] 밤 불빛 시안(끔 기본)
       const tt = performance.now() * 0.008;
       const flicker = Math.sin(tt) * 1.5;
       ctx.fillStyle = '#ff6a2a';
