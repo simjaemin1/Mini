@@ -24621,6 +24621,52 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t2160-join-paths.js": {
+   "cls0": "나",
+   "why0": "",
+   "cls": "나",
+   "maxSec": 5,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "logSec": 0,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ]
   }
  },
  "at": "2026-12-11"
