@@ -96,9 +96,11 @@ ok(worst <= 1, '② ★켬 — 화면 시각 = 서버 현지 시각(1분 안 · 
 // ④ 덧 — 불빛 시안 끔 = 무변(글자)
 {
   const BLD = fs.readFileSync(path.join(ROOT, 'public/client/36-r2-building.js'), 'utf8');
-  const m = BLD.match(/const T2110_FIRE_GLOW = (\(\(\) => \{[^\n]*\}\)\(\));/);
+  const m = BLD.match(/(?:const|let) T2110_FIRE_GLOW = (\(\(\) => \{[^\n]*\}\)\(\));/);
   let v0 = null, v1 = null, v2 = null;
   if (m) { const ev = (q) => vm.runInNewContext(m[1], { location: { search: q }, URLSearchParams }); v0 = ev(''); v1 = ev('?T2110_FIRE_GLOW=1'); v2 = ev('?T2110_FIRE_GLOW=2'); }
+  const setter = BLD.split('\n').filter((l) => /__t2110Set =|T2115_DOOR = new URLSearchParams/.test(l));
+  ok(setter.length >= 1 && setter.every((l) => /^\s*if \(T2110_FIRE_GLOW\)/.test(l)), '④ [T2115] 팔 바꾸기 손잡이 · 문 빛 읽기는 꼬리표가 있을 때만 선다', `줄 ${setter.length}`);
   ok(v0 === 0 && v1 === 1 && v2 === 2, '④ 꼬리표 없음 = 0(끔) · =1 작게 · =2 크게', `${v0} · ${v1} · ${v2}`);
   const lines = (BLD + '\n' + LOOP).split('\n').filter((l) => /_t2110G\.push|_t2110Roofs\.push|_t2110Night\(nightGrad/.test(l));
   const ungated = lines.filter((l) => !/T2110_FIRE_GLOW/.test(l));

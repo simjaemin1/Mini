@@ -85,7 +85,11 @@
   }
   // ★[T2110 덧 · 시안] 밤에 타는 불이 둘레를 밝힌다 — 주소 꼬리표 `?T2110_FIRE_GLOW=1`(작게) · `=2`(크게) · **끔 기본**(꼬리표가 없으면 아래 T2110 줄이 하나도 안 돈다 = 화면 무변).
   //   불 = 모닥불(서버 `data.fire.lit` 가 거짓이 아닌 것 — 관리 밖 불은 늘 탄다) · 움집 실내 화덕(3×3 · 6×4). 지붕이 덮인 집 안의 불은 안 밝힌다(새는 빛 0).
-  const T2110_FIRE_GLOW = (() => { try { const v = new URLSearchParams(location.search).get('T2110_FIRE_GLOW'); return v === '1' ? 1 : (v === '2' ? 2 : 0); } catch (e) { return 0; } })();
+  let T2110_FIRE_GLOW = (() => { try { const v = new URLSearchParams(location.search).get('T2110_FIRE_GLOW'); return v === '1' ? 1 : (v === '2' ? 2 : 0); } catch (e) { return 0; } })();
+  //   ★[T2115] 꼬리표가 있을 때만 그림 판이 한 페이지에서 팔을 바꿔 찍는다(`window.__t2110Set(0|1|2, 문 0|1)` — 같은 자리 · 같은 순간 · 같은 줌).
+  //   덧 = 지붕 덮인 집 안에 불이 있으면 그 집 남벽 가운데(문 칸)에 같은 구멍 하나(새 수 0 · 반지름 그대로) — `&T2115_DOOR=1` 또는 위 손잡이.
+  let T2115_DOOR = 0;
+  if (T2110_FIRE_GLOW) { try { T2115_DOOR = new URLSearchParams(location.search).get('T2115_DOOR') === '1' ? 1 : 0; } catch (e) {} window.__t2110Set = (g, d) => { T2110_FIRE_GLOW = g | 0; T2115_DOOR = d ? 1 : 0; }; }
   const _t2110G = [];   // 이 프레임 타는 불 [화면 x, 화면 y, 세계 x, 세계 y, …] — drawBuildingIso 가 쌓고 밤 칠(34-m-renderloop)이 쓰고 비운다
   let _t2110Roofs = [];   // 이 프레임 지붕 덮인 집 렉트(세계 px) [x0, y0, x1, y1, …]
   let _t2110C = null;   // 밤 칠 사본 캔버스(꼬리표 켬에서만 만든다)
@@ -100,6 +104,14 @@
       let roofed = false;
       for (let j = 0; j < Rf.length; j += 4) if (G[i + 2] >= Rf[j] && G[i + 2] < Rf[j + 2] && G[i + 3] >= Rf[j + 1] && G[i + 3] < Rf[j + 3]) { roofed = true; break; }
       if (!roofed) pts.push(G[i], G[i + 1]);
+    }
+    let doors = 0;
+    if (T2115_DOOR) for (let j = 0; j < Rf.length; j += 4) {   // ★[T2115 덧] 지붕 덮인 집 안에 불이 있으면 남벽 가운데(문 칸 — 움집 x0+2·3 · 큰집 x0+3·4 사이)에 구멍 하나
+      let f = -1;
+      for (let i = 0; i < G.length; i += 4) if (G[i + 2] >= Rf[j] && G[i + 2] < Rf[j + 2] && G[i + 3] >= Rf[j + 1] && G[i + 3] < Rf[j + 3]) { f = i; break; }
+      if (f < 0) continue;
+      const a = w2i((Rf[j] + Rf[j + 2]) / 2, Rf[j + 3]), b = w2i(G[f + 2], G[f + 3]);   // 화면 자리 = 그 불의 화면 자리 + 아이소 차(카메라 몫이 같다)
+      pts.push(G[f] + (a.x - b.x), G[f + 1] + (a.y - b.y)); doors++;
     }
     o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, cv.width, cv.height);
     o.setTransform(ctx.getTransform());
@@ -119,7 +131,7 @@
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, R * 0.7, R * 0.42, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    window.__t2110Glow = { n: G.length / 4, lit: pts.length / 2, R };
+    window.__t2110Glow = { n: G.length / 4, lit: pts.length / 2 - doors, doors, R };
     G.length = 0;
   }
   let _t1630BA = 0, _t1630BX = 0, _t1630BY = 0;   // ★[T1648 ③] BX · BY = 그 건물 세계 자리(깊이 판 면마다 덮인 몫)   // ★[T1630] 지금 그리는 건물 자리의 눈(0..1) — `drawBuildingIso` 가 세우고 렌더 고리가 그 건물 뒤 0 으로 내린다
