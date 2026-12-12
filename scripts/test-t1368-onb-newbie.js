@@ -16,7 +16,7 @@
 //   ② 장부 — 새 사람 품목이 남아돌면(glut) 안 건다 · 남아돌지 않고 날마다 쓰면 건다(양 = 소비EMA × REQ_DAYS · 'daily' · 약속 칸 비움) ·
 //      다음 날 부족이 아니어도 머문다(되풀이 0) · 다 채우면 거둔다 · 끔이면 안 건다(대조군)
 //   ③ 첫 의뢰 고르기 — 켬이면 새 사람이 낼 수 있는 줄이 먼저(장부 `newbieHas`)
-//   ④ 존 배선(글자) — 새 사람 품목 = 자연물 전리품 정본(`lootOfResource`) × 맨손 · 조잡한 도구 거리 + 줍기 · 줍기 ctx 의 `rockFirst` 는 켬일 때만
+//   ④ 존 배선(글자) — 새 사람 품목 = 자연물 전리품 정본(`lootOfResource`) × 맨손 · 조잡한 도구 거리 + 줍기 · 줍기 ctx 의 `rockFirst` 는 늘([T2158] 손잡이 밖)
 //   ⑤ 미끼 둘(이 파일 안 · 바꾼 자리 정확히 1곳) — ⓐ 줍기 차례 줄을 걷은 사본 → ① 켬 줄 빨강 · ⓑ 남아도는 품목 막음을 걷은 사본 → ② glut 줄 빨강
 //
 // 실행: node scripts/test-t1368-onb-newbie.js
@@ -32,8 +32,7 @@ if (process.env.T1368_CHILD) {
   const out = {};
   //   ① 줍기 — 숲 칸 · 바위 덩이 곁(ctx 는 존이 넘기는 꼴 그대로 · 켬이면 `rockFirst`)
   const Forage = require(process.env.T1368_FORAGE ? path.join(ROOT, 'server', process.env.T1368_FORAGE) : path.join(ROOT, 'server', 'forage'));
-  const KON = process.env.T1341_OWN_HOUSE === '1';
-  const ctx = (near) => Object.assign({ forestMult: () => 3, isRock: () => false, isWater: () => false, rockNear: () => near }, KON ? { rockFirst: true } : {});
+  const ctx = (near) => ({ forestMult: () => 3, isRock: () => false, isWater: () => false, rockNear: () => near, rockFirst: true });   // ★[T2158] 존이 늘 `rockFirst` 를 준다(손잡이 밖)
   const a = Forage.sourceAt(1000, 1000, ctx(true)), b = Forage.sourceAt(1000, 1000, ctx(false));
   out.forage = { near: a ? [a.kind, a.where] : null, far: b ? [b.kind, b.where] : null };
   //   ② 장부 — econ 세계 하나 · 마을 0 의 새 사람 품목 W(소비 > 0)를 통제한다
@@ -104,7 +103,7 @@ try {
 sec('끔(자식 · env 없음) — 종전 그대로(대조군)');
 try {
   const OFF = child({ T1341_OWN_HOUSE: '' });
-  ok(!!OFF.forage && OFF.forage.near && OFF.forage.near[0] === 'twig', '★끔 — 숲 칸이면 바위 곁이어도 잔가지(종전 차례)', JSON.stringify(OFF.forage));
+  ok(!!OFF.forage && OFF.forage.near && OFF.forage.near[0] === 'pebble' && OFF.forage.far && OFF.forage.far[0] === 'twig', '★끔이어도 숲 칸 바위 곁은 자갈 · 바위 곁 아니면 잔가지([T2158] `rockFirst` 손잡이 밖)', JSON.stringify(OFF.forage));
   ok(Array.isArray(OFF.newbieEcon) && OFF.newbieEcon.length === 0 && !OFF.daily, '★끔 — 장부가 새 사람 품목을 안 본다 · 날마다 쓰는 것 의뢰 0', JSON.stringify({ nb: OFF.newbieEcon, daily: OFF.daily }));
 } catch (e) { ok(false, '끔 판 예외: ' + (e && e.stack || e)); }
 
@@ -116,7 +115,7 @@ try {
     '③ 첫 의뢰 — 켬이면 새 사람이 낼 수 있는 줄이 먼저(장부 `newbieHas`) · 없으면 종전 차례');
   ok(/for \(const t of \['tree', 'sapling', 'rock', 'berry_bush', 'herb'\]\) \{ try \{ for \(const k of Object\.keys\(lootOfResource\(/.test(z) && /newbieItems: _T1368_NEWBIE,/.test(z),
     '④ 새 사람 품목 = 자연물 전리품 정본(`lootOfResource`) × 맨손 · 조잡한 도구 거리 + 줍기 — 마을 층에 넘긴다(사본 0)');
-  ok(/\.\.\.\(_T1341_ON \? \{ rockFirst: true \} : \{\}\),/.test(z), '④ 줍기 ctx 의 `rockFirst` 는 켬일 때만(끔 = 칸 없음 = 종전 바이트)');
+  ok(/\n    rockFirst: true,   \/\/ ★\[T1368 → T2158\]/.test(z), '④ 줍기 ctx 의 `rockFirst` 는 늘([T2158] 손잡이 밖 · 플레이어 줍기만)');
 } catch (e) { ok(false, '③④ 예외: ' + (e && e.stack || e)); }
 
 sec('⑤ 미끼 — 이 파일 안 · 바꾼 자리 정확히 1곳 · 어느 줄이 빨강인지 단언');

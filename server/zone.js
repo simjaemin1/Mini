@@ -13826,7 +13826,7 @@ function _forageCtx(player) {
     isWell: T509_WELL ? (x, y) => _wellCellAt(x, y) : undefined,   // ★[T509] 우물 칸 민물 담기(끔이면 없음 = 종전)
     isStream: _streamOn() ? (x, y) => isStreamLocal(x, y) : undefined,   // ★[T585] 개울 칸 민물 담기(개울 없으면 없음 = 종전 · 갈대·자갈·낚시는 큰 물만)
     rockNear: T1065_TOOL_GATE ? _t1065RockNear : undefined,   // ★[T1065] 바위 개체 둘레 자갈(켬만 · 끔 = 없음 = 종전)
-    ...(_T1341_ON ? { rockFirst: true } : {}),   // ★[T1368] 켬(제 집 줄기) — 바위 덩이 곁은 숲 바닥보다 자갈이 먼저(`forage.sourceAt` · 끔 = 칸 없음 = 종전)
+    rockFirst: true,   // ★[T1368 → T2158] 바위 덩이 곁은 숲 바닥보다 자갈이 먼저(`forage.sourceAt`) — T1368 은 카드 규약("켬 `T1341_OWN_HOUSE` 안에서만 · 끔 바이트 같음")으로 손잡이 안에 넣었을 뿐 · 숲 속 바위 곁 [E] 가 잔가지만 줘 임업2 손님이 불을 못 피움(T2146) → 손잡이 밖(플레이어 줍기만 · 마을 몸 · econ 은 이 ctx 를 안 씀)
   };
 }
 // ★[T1065] 반경 안에 살아 있는 바위 개체가 있나(맨손 채석이 닫힌 판의 자갈 소스 — `forage.sourceAt` ③′)
