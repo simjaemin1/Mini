@@ -113,9 +113,9 @@ function run(arm, env1) {
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   return line ? JSON.parse(line.slice(2)) : { err: `아이 결과 없음(코드 ${r.status}) ${String(r.stderr || '').slice(-400)}` };
 }
-const ON = { T1565_FIRE_FUEL: '1' };
+const ON = { T1565_FIRE_FUEL: '1', T2071_FIRE_ON_FLOOR: '0' };   // ★[T2113] 두 손잡이 켬 기본 — 끔 팔 · 끔 쪽 손잡이는 '0'
 console.log('\n=== 땔감 켠 세계의 내 움집 화덕 (T2096) ===');
-const N = run('on', ON), O = run('off', {});
+const N = run('on', ON), O = run('off', { T1565_FIRE_FUEL: '0', T2071_FIRE_ON_FLOOR: '0' });
 ok(!N.err && !O.err, '[전제] 아이 둘이 다 돌았다', [N.err, O.err].filter(Boolean).join(' | '));
 ok(N.ff === true && N.fl === false && O.ff === false, '[전제] 손잡이 — 켬 판은 T1565 만(T2071 끔)');
 ok(N.hut === 'hut' && O.hut === 'hut', '[전제] 운영 굴착 · 세 단계로 움집이 섰다');
