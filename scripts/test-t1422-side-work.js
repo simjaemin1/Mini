@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
-// @bait 6   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 7   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1422-side-work.js — 남는 시간에 하는 일: 쉬러 가기 전 문 하나(T1422) =====================================
 //
 // 지키는 것(서버 0 · 몇 초 · 운영 문 그대로 부른다):
@@ -111,11 +111,23 @@ try {
   N1 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1' }, SIDE9('', NOWOOD, ['4,4']));
   N2 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['4,4']));
   N3 = kid({ T1422_SIDE_WORK: 'food', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', HUNGRY, ['4,4']));
-  N4 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['5,5']));
+  N4 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['40,40']));   // ★[T2165] 영토 · 숲 고리(±16) 둘 다 밖
   N5 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9(BAIT('server/villages.js', '    if (a && a.length) list.push({ cx, cy,', '    list.push({ cx, cy,'), NOWOOD, ['5,5']));
 } catch (e) { N1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
 ok(!N1.err && N1.r === false && N2.r === true && N2.j === 'lumberjack' && N3.r === true && N3.j === 'forager' && N4.r === false,
   '⑨ ★[T2154] 사분나무가 빈 마을 — 끔 = 종전(현장 없음 · 쉼) · 켬 = 영토 안 색인 나무 · 군락이 현장(나무 · 채집 곁일) · 영토 밖 개체는 현장 아님', JSON.stringify({ N1: N1.r, N2: [N2.r, N2.j], N3: [N3.r, N3.j], N4: N4.r, err: N1.err }));
 ok(N5.baitN === 1 && !N5.err && N5.r === true, '⑨ 미끼 — 바꾼 자리 1곳(칸에 개체가 있나 문 뺌)인 villages 사본은 ⑨ 빨강(빈 영토 칸이 현장이 된다)', JSON.stringify({ r: N5.r, baitN: N5.baitN }));
+// ── ⑩ ★[T2165] 나무 갈래는 본업 나무꾼의 숲 고리(`_t398Cells` = 제 영토 ± `T325_R` − 모든 마을 영토)까지 — 남의 영토 안 나무는 현장 아님 ──
+const OTHER = `P.state.villages=[vil,{name:'o',_terrSet:new Set(['4,4'])}];`;
+let R1 = {}, R2 = {}, R3 = {}, R4 = {};
+try {
+  R1 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['10,10']));
+  R2 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD + OTHER, ['10,10']));
+  R3 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1' }, SIDE9('', NOWOOD, ['10,10']));
+  R4 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9(BAIT('server/villages.js', 'if (other) continue; }', '}'), NOWOOD + OTHER, ['10,10']));
+} catch (e) { R1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
+ok(!R1.err && R1.r === true && R1.j === 'lumberjack' && R2.r === false && R3.r === false,
+  '⑩ ★[T2165] 숲 고리에만 나무 → 나무 현장 참 · 그 칸이 남의 영토면 거짓 · 끔이면 거짓', JSON.stringify({ R1: [R1.r, R1.j], R2: R2.r, R3: R3.r, err: R1.err }));
+ok(R4.baitN === 1 && !R4.err && R4.r === true, '⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌)인 villages 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)', JSON.stringify({ r: R4.r, baitN: R4.baitN }));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -17387,7 +17387,7 @@ function _t2130Fallow(vil, now) {
 //     그 칸의 첫 개체 하나를 **플레이어 · NPC 채집과 같은 문**(`t325CutTreeAt` · `t347PickAt` = `_actTakeAtCell` — 색인 · 청크 · 장부 · DB)으로 세계에서 뺀다. 칸이 비면 다음 칸.
 //   곳간 몫은 종전 그대로 econ 이 그 직업 식으로 사람-날에서 낸다(행위 층이 꺼진 세계의 종전 계약 — 레거시 채집 갈래도 개체를 빼고 수식이 냈다) · 딴 낱개는 손에 안 든다(두 번 0).
 const T2154_SIDE_SITES = process.env.T2154_SIDE_SITES === '1';
-const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0 };
+const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0, ring: 0, claimed: 0 };
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
   const c = C[j]; if (c && c.day === day) return c.list;
@@ -17398,8 +17398,15 @@ function _t2154Sites(vil, j, day) {
     let a = null; try { a = f(cx, cy); } catch (e) { a = null; }
     if (a && a.length) list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 });
   }
+  //   ★[T2165] 나무 갈래는 본업 나무꾼(T325 · T398)이 읽는 숲 고리까지 — `_t398Cells(vil).xy`(제 영토 ± `T325_R` − 모든 마을 영토 · 같은 함수 · 새 색인 0).
+  //     남의 영토 칸은 그 함수가 이미 거른다(재민 11-28 "나무 원한은 영토 안에서만" — 남의 땅 나무는 안 벤다).
+  if (f && j === 'lumberjack') { const xy = _t398Cells(vil).xy; let n = 0;
+    for (let i = 0; i < xy.length; i += 2) { const cx = xy[i], cy = xy[i + 1]; if (cx < 0 || cy < 0) continue;
+      let a = null; try { a = f(cx, cy); } catch (e) { a = null; }
+      if (a && a.length) { list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }); n++; } }
+    _t2154St.ring += n; }
   _t2154St.cells[j] += list.length;
-  C[j] = { day, list };
+  C[j] = { day, list, own: new Map() };
   return list;
 }
 function _t2154Step(vil, npc, now, day, job) {
@@ -17408,9 +17415,12 @@ function _t2154Step(vil, npc, now, day, job) {
   let S = npc._t2154; if (!S || S.day !== day || S.j !== job) S = npc._t2154 = { day, j: job, site: null, skip: null };
   if (!S.site) {
     let best = null, bd = Infinity;
-    for (let i = 0; i < L.length; i++) { const c = L[(i + h) % L.length]; if (S.skip && S.skip.has(c.cx + ',' + c.cy)) continue; const d2 = (c.x - npc.x) * (c.x - npc.x) + (c.y - npc.y) * (c.y - npc.y); if (d2 < bd) { bd = d2; best = c; } }
+    //   ★[T2165 덧] 먹을 것 갈래는 한 칸에 한 몸 — 그날 캐시에 맡은 몸을 적는다(저장 0 · 다른 몸이 맡은 칸은 건너뜀).
+    const OW = job === 'forager' ? (_t2154M.get(vil) || {})[job] : null, own = OW && OW.own;
+    for (let i = 0; i < L.length; i++) { const c = L[(i + h) % L.length]; if (S.skip && S.skip.has(c.cx + ',' + c.cy)) continue; if (own) { const o = own.get(c.cx + ',' + c.cy); if (o != null && o !== npc.pid) continue; } const d2 = (c.x - npc.x) * (c.x - npc.x) + (c.y - npc.y) * (c.y - npc.y); if (d2 < bd) { bd = d2; best = c; } }
     if (!best) { _t2154St.none++; _lifeGoHome(npc, '휴식'); return true; }   // 그날 영토 안 현장을 다 돌았다 — 쉰다
     S.site = best; _t2154St.walk[job]++;
+    if (own) { own.set(best.cx + ',' + best.cy, npc.pid); _t2154St.claimed++; }
   }
   const s = S.site;
   if (Math.hypot(npc.x - s.x, npc.y - s.y) > 44) { npc.behavior = 'wander'; npc.targetX = s.x; npc.targetY = s.y; npc.gatherTarget = null; _lifeAct(npc, '출근'); npc._t1422At = now; return true; }
