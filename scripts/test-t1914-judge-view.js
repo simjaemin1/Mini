@@ -19,7 +19,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const RFILE = path.join(ROOT, 'server', 'road-rule.js'), VFILE = path.join(ROOT, 'server', 'villages.js');
 const BAITS = {
-  peekForce: { file: VFILE, at: ['viewOf: T1492_ROAD_SLICE ? _t1899Peek : null', 'viewOf: null /* 미끼 ㉠ */'] },
+  peekForce: { file: VFILE, at: ['viewOf: T1492_ROAD_SLICE ? ((k) => { if (_t2139R.job) _t2139Finish(); return _t1899Peek(k); }) : null', 'viewOf: null /* 미끼 ㉠ */'] },
   noBox: { file: RFILE, at: ['function _pHit(x0, y0, x1, y1, fn) { for (const k of RP.lazy) fn(k);', 'function _pHit(x0, y0, x1, y1, fn) { return; /* 미끼 ㉡ */ for (const k of RP.lazy) fn(k);'] },
 };
 function baitHook(name) {
