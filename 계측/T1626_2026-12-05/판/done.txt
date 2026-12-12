@@ -1,0 +1,4 @@
+2026-12-05T12:24:47Z lab-a2-base rc=0 49s
+2026-12-05T12:24:50Z lab-a1-base rc=0 52s
+2026-12-05T12:25:39Z lab-a2-vein rc=0 49s
+2026-12-05T12:25:40Z lab-a1-vein rc=0 50s

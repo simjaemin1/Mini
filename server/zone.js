@@ -3175,6 +3175,15 @@ const DOWN_WAKE_GAMEMIN = parseFloat(process.env.DOWN_WAKE_GAMEMIN || '') || 120
 //   켠 판·끈 판을 **둘 다 실제로 돌려** 비교한다(소스만 훑는 검사가 아니다).
 const _t88WakeDist = () => process.env.T88_WAKE_DIST !== '0';   // ① 깨어남 지연 = 거리의 함수
 const _t88Meal     = () => process.env.T88_MEAL      !== '0';   // ② 마을 안 구제 때 곳간에서 한 끼
+// ★★[T2134 2026-12-12 · PM 결정] **업혀 와 깨는 자리에서 그 한 그릇.** T88 ② 는 "마을 안에서 쓰러진 길"에만 서 있어
+//   들에서 쓰러져 마을 쉼터 갈래로 옮겨진 손님은 허기 0 · 갈증 0 그대로 깨어 4.8분 뒤 다시 눕는다(T2125 §3 봇 실측).
+//   ⇒ 규칙은 그대로 "죽 한 그릇까지" — 새 그릇이 아니라 **주는 때만** 깨는 순간으로 앞당긴다.
+//   같은 함수(`_villageMeal` — 정본 둘 · 곳간 비면 안 먹임 · `T88_MEAL=0` 이면 이쪽도 안 먹임)를 부른다(사본 0 · 새 수 0).
+//   끔 기본(`=== '1'` · 부를 때 읽음) · 끔 = 종전 글자(깨는 자리에 마을 칸도 안 적는다).
+const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL !== '0';   // ★[T2144 PM 결정] 켬 기본(미설정 = 켬 · '0' 만 끔) — 마을 세계 값 무변
+// ★[T2144 ⓐ] 먹이는 것은 **허기 · 갈증이 극단인 손님만** — 극단 술어는 몸 정본 그대로(`Body.extremeness` · 문턱 `extremeAt` · 새 수 0).
+//   추위로 쓰러져 배부른 손님은 안 먹인다(T2134 ㉯③ 끔 0 → 켬 1 그릇이던 것). T88 ②(마을 안에서 쓰러진 길)는 안 건드린다.
+const _t2144Starved = (p) => ['hunger', 'thirst'].some((a) => Body.extremeness(a, 1 - Math.max(0, Math.min(100, Number(p[a]) || 0)) / 100) > 0);
 const DEATH_DROP_KG_FRAC = (() => {
   const v = parseFloat(process.env.DEATH_DROP_KG_FRAC || '');
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
@@ -12455,7 +12464,7 @@ function _t1518NpcCold(p, now) {
 //   켬 = 밖인 마을 몸에 플레이어 `_gaugeStep` 이 `Body.tick` 에 넘기는 칸 그대로(불 곁 `isNearCampfire` · 실내 거짓 · 땔감 먹는 불 몫 `_t1565Phi` · 마을 화덕 몫 `_t2117Phi` ·
 //   완충 · 바람 · 수관 · 현지 위상 · 옷)로 몸 정본 두 함수(`coldStep` · `hpDebtStep` — 집 안 갈래와 같은 둘)를 부르고 `takeHpDamage` 를 정본 피해 문 `damagePlayer` 로 낸다.
 //   새 수 0(문턱 · 배수 없음) · 집 안 갈래 · 플레이어 길 무변 · 시계 = 지난번 이 문을 지난 때부터(쓸기 1초 박자 · 따라잡기 0).
-const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD === '1';
+const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD !== '0';   // ★[T2136] 미설정 = 켬(PM 결정 · 재민 "플레이어와 NPC 같은 규칙") · `'0'` = 끔(종전)
 const _t2128Stat = { n: 0, hpLost: 0, froze: 0, hurt: new Set(), nightN: 0 };
 function _t2128Env(p, now) {   // 플레이어 `_gaugeStep` 의 몸 칸(추위 축만 읽는 것) — 하네스가 같은 자리 플레이어 칸과 견준다
   const clothes = getEquippedEquipment(p, 'clothes');
@@ -12678,7 +12687,7 @@ function _hutHearthOf(p) {
 //   켬 = 마을 소유 움집 · 의뢰 집 · 쉼터 화덕(T1066 · 플레이어 완공 앵커 'hut' 행이 없는 캐리어)은 참 / 거짓이 아니라 그 마을 `t1518HearthF`(= 같은 움집의 마을 몸이 읽는 f):
 //     f ≥ 1 → 종전 "불 곁" 그대로 · f < 1 → 불 곁 아님 + 몸 칸 `fireF` · `villageFuelF` = f(마을 몸 `t1518NpcColdStep` 과 같은 칸 · 같은 식 · 새 수 0) · f 0 = 불 없음(요리 시설도 아님).
 //   플레이어가 지은 움집 화덕(앵커 있음)은 안 건드린다(S4 T2096 · `T1565_FIRE_FUEL` 줄기). 마을을 못 찾는 캐리어 = 종전(공짜 불).
-const T2117_VILLAGE_HEARTH_FUEL = process.env.T2117_VILLAGE_HEARTH_FUEL === '1';
+const T2117_VILLAGE_HEARTH_FUEL = process.env.T2117_VILLAGE_HEARTH_FUEL !== '0';   // ★[T2136] 미설정 = 켬(PM 결정) · `'0'` = 끔(종전)
 function _t2117Vil(b) { return !!(b && b.hearth && b.carrier && !_t1438AnchorOf(b.carrier.data && b.carrier.data.hut)); }
 function _t2117Warm(b) { return !T2117_VILLAGE_HEARTH_FUEL || _t2117F(b) >= 1; }   // 불 곁 문(100 px 줄 · 움집 발자국 줄이 같이 읽는다)
 function _t2117F(b) {
@@ -13817,7 +13826,7 @@ function _forageCtx(player) {
     isWell: T509_WELL ? (x, y) => _wellCellAt(x, y) : undefined,   // ★[T509] 우물 칸 민물 담기(끔이면 없음 = 종전)
     isStream: _streamOn() ? (x, y) => isStreamLocal(x, y) : undefined,   // ★[T585] 개울 칸 민물 담기(개울 없으면 없음 = 종전 · 갈대·자갈·낚시는 큰 물만)
     rockNear: T1065_TOOL_GATE ? _t1065RockNear : undefined,   // ★[T1065] 바위 개체 둘레 자갈(켬만 · 끔 = 없음 = 종전)
-    ...(_T1341_ON ? { rockFirst: true } : {}),   // ★[T1368] 켬(제 집 줄기) — 바위 덩이 곁은 숲 바닥보다 자갈이 먼저(`forage.sourceAt` · 끔 = 칸 없음 = 종전)
+    rockFirst: true,   // ★[T1368 → T2158] 바위 덩이 곁은 숲 바닥보다 자갈이 먼저(`forage.sourceAt`) — T1368 은 카드 규약("켬 `T1341_OWN_HOUSE` 안에서만 · 끔 바이트 같음")으로 손잡이 안에 넣었을 뿐 · 숲 속 바위 곁 [E] 가 잔가지만 줘 임업2 손님이 불을 못 피움(T2146) → 손잡이 밖(플레이어 줍기만 · 마을 몸 · econ 은 이 ctx 를 안 씀)
   };
 }
 // ★[T1065] 반경 안에 살아 있는 바위 개체가 있나(맨손 채석이 닫힌 판의 자갈 소스 — `forage.sourceAt` ③′)
@@ -20815,6 +20824,7 @@ function resolveDowned(p, wakeSpotOverride) {
   Body.startAftermath(p, gameDayNow());
   p._deadUntil = Date.now() + delayMs;
   p._wakeSpot = spot ? { x: spot.x, y: spot.y, name: spot.name || spot.vname || null } : null;   // ★[T563] 이름은 말에만
+  if (_t2134WakeMeal() && p._wakeSpot && spot && spot.vid != null) p._wakeSpot.vid = spot.vid;   // ★[T2134] 켬 — 깨는 자리가 마을 쉼터 갈래면 그 마을(끔 = 종전 글자 · 칸 없음)
   p._wakeMsg = `⚰️ 얼마나 지났는지 모르겠습니다. ${spot && (spot.name || spot.vname) ? (spot.name || spot.vname) + '에서 ' : ''}깨어났습니다.`
              + ` 짐은 쓰러진 자리에 두고 왔습니다. 며칠은 숨이 덜 붙습니다.`;
   p._diedInWild = true;
@@ -20961,7 +20971,8 @@ function tickDowned(now) {
     // ⓑ 깨어날 시각이 됐다(사망·이송 뒤 게임 시간 경과)
     if (p._deadUntil && now >= p._deadUntil) {
       const sp = p._wakeSpot;
-      _wakeUp(p, sp ? sp.x : p.x, sp ? sp.y : p.y, RESCUE_HP_FRAC, p._wakeMsg || '눈을 떴습니다.');
+      const _m2134 = (_t2134WakeMeal() && p._diedInWild && sp && sp.vid != null && _t2144Starved(p)) ? _villageMeal(p, sp.vid) : null;   // ★[T2134] 켬 — 업혀 와 쉼터에서 깨는 그때 T88 ② 그 한 그릇(같은 함수 · 곳간 비면 안 먹임)
+      _wakeUp(p, sp ? sp.x : p.x, sp ? sp.y : p.y, RESCUE_HP_FRAC, (p._wakeMsg || '눈을 떴습니다.') + ((_m2134 && _m2134.fed) ? ' 마을 사람이 죽 한 그릇을 먹여 주었습니다.' : ''));
       p._wakeSpot = null; p._wakeMsg = null; p._diedInWild = false;
       continue;
     }
