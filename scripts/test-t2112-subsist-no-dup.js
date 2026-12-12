@@ -40,7 +40,8 @@ function parent() {
   let pass = 0, fail = 0;
   const ok = (c, msg, ex) => { if (c) { pass++; console.log(`  ✓ ${msg}${ex != null ? '  ' + ex : ''}`); } else { fail++; console.log(`  ✗ ${msg}${ex != null ? '  ' + ex : ''}`); } };
   const run = (env) => {
-    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: Object.assign({}, process.env, { T2112_TB_MODE: '1', T2112_SUBSIST_NO_DUP: '', T2093_SUBSIST_NO_FOOD: '' }, env), encoding: 'utf8', maxBuffer: 1 << 26 });
+    const E0 = Object.assign({}, process.env, { T2112_TB_MODE: '1', T2112_SUBSIST_NO_DUP: '0', T2093_SUBSIST_NO_FOOD: '0' }, env); for (const k of Object.keys(E0)) if (E0[k] === null) delete E0[k];   // ★[T2140] 켬 기본 — 끔 팔은 '0' · null = 미설정
+    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: E0, encoding: 'utf8', maxBuffer: 1 << 26 });
     const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
     if (!line) { console.log(String(r.stderr || '').slice(-1500)); return null; }
     return JSON.parse(line.slice(2));
@@ -49,12 +50,12 @@ function parent() {
   const took = (A, ks) => !!A && ks.every((k) => near(A.per[k].took, A.per[k].want) && A.per[k].want > 0);
   const zero = (A, ks) => !!A && ks.every((k) => A.per[k].took === 0);
   const sh = (A) => A && Object.entries(A.per).map(([k, x]) => `${k} ${x.took}`).join(' · ');
-  console.log('[① 끔(미설정) — 종전 인출]');
+  console.log("[① 끔('0') — 종전 인출]");
   const O = run({});
   ok(O && O.on === null, '손잡이 끔(null)');
   ok(took(O, SIX.concat(KEEP)), '칸마다 사람 × 사람당 하루만큼 빠짐(여섯 · 돌 · 나무 · 꿀)', sh(O));
-  const O0 = run({ T2112_SUBSIST_NO_DUP: '0' });
-  ok(O0 && O0.on === null && took(O0, SIX), "'0' 도 끔");
+  const U = run({ T2112_SUBSIST_NO_DUP: null });
+  ok(U && JSON.stringify(U.on) === JSON.stringify(SIX.slice().sort()) && zero(U, SIX), '[T2140] 미설정 = 켬(여섯 다 · 켬 기본)', sh(U));
   console.log("[② 켬('1') — 여섯만 건너뜀 · 목표 그대로]");
   const A = run({ T2112_SUBSIST_NO_DUP: '1' });
   ok(A && JSON.stringify(A.on) === JSON.stringify(SIX.slice().sort()), '손잡이 켬 = 여섯', A && A.on);
