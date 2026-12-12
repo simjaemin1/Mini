@@ -300,9 +300,20 @@ const CURVE = [];
   let seed = 1997; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
   const jump = days.slice(); for (let i = jump.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = jump[i]; jump[i] = jump[j]; jump[j] = t; }
   const orders = { 앞으로: days, 뒤로: days.slice().reverse(), 뛰어서: jump };
+  // ★[T2121 잡일 · 자만 줄임 · 값 무변] 세 차례 물음(뒤로 · 뛰어서)은 여름 첫날부터 수백 날을 다시 접어 같은 날씨를 수천 번 다시 셌다(자 137 ~ 167초 · CI 180초 상한).
+  //   날씨는 날(과 시각)의 순수 함수다 ⇒ 물음 쪽 사본에만 날씨 메모를 끼운다(두 창 + 앞 한 해 · 그 밖과 고도 · phase 가 오면 정본 그대로).
+  //   정답(`refOf`)은 정본 W 로 날 0 부터 접은 값 그대로 · 눈 모형(snow.js)은 메모를 모른다 — 견주는 날 · 값 · 미끼는 한 글자도 안 바뀐다.
+  const WC = (() => { const inWin = (d) => (d >= 0 && d < N + 400) || (d >= FAR - HALF - 400 && d <= FAR + HALF + 1);
+    const mP = new Map(), mN = new Map(), mD = new Map(), mT = new Map();
+    const memo = (m, k, f) => { let v = m.get(k); if (v === undefined && !m.has(k)) { v = f(); m.set(k, v); } return v; };
+    return Object.assign(Object.create(W), {
+      precipAt: (day) => (inWin(day | 0) ? memo(mP, day | 0, () => W.precipAt(day)) : W.precipAt(day)),
+      tempAt: (day, night, el) => (!el && Number.isInteger(day) && inWin(day) ? memo(night ? mN : mD, day, () => W.tempAt(day, night, el)) : W.tempAt(day, night, el)),
+      tempAtT: (t, el, ph) => (!el && ph === undefined && inWin(Math.floor(t)) ? memo(mT, t, () => W.tempAtT(t, el, ph)) : W.tempAtT(t, el, ph)),
+    }); })();
   /** 한 모형 사본(mk)을 세 차례로 물어 첫 어긋난 날을 낸다(없으면 null) */
   const check = (mk, ref) => { const out = {};
-    for (const [nm, ord] of Object.entries(orders)) { const m = mk(W); let bad = null, n = 0;
+    for (const [nm, ord] of Object.entries(orders)) { const m = mk(WC); let bad = null, n = 0;
       for (const d of ord) { const want = d < N ? ref.a[d] : ref.b[d - FAR + HALF]; const got = m.at(d); n++; if (!Object.is(got, want)) { bad = { d, got, want }; break; } }
       out[nm] = { bad, n }; } return out; };
   const fmt = (o) => Object.entries(o).map(([k, r]) => `${k} ${r.bad ? `✗ 날 ${r.bad.d} ${r.bad.got}≠${r.bad.want}` : r.n + '날'}`).join(' · ');
@@ -315,7 +326,7 @@ const CURVE = [];
   const sm = [0, 1, 400, 2922, N - 1].every((d) => Object.is(R1.m.replay(d), R1.a[d]) && Object.is(R2.m.replay(d), R2.a[d]));
   ok(sm, '⑧㉠c 접은 값 = `replay(d)`(날 0 · 1 · 400 · 2,922 · 스무 해 끝)');
   // 서리 — 메모가 없다(`at` 을 쓴다) ⇒ 뛰어 물은 사본 = 앞으로 한 걸음씩 민 사본(종전 길 · 한 해 안 걸음이라 안 옮긴다)
-  { const A = Snow.makeMm(W), B = Snow.makeMm(W), A1 = Snow.make(W), B1 = Snow.make(W); let bad = null;
+  { const A = Snow.makeMm(WC), B = Snow.makeMm(WC), A1 = Snow.make(WC), B1 = Snow.make(WC); let bad = null;
     for (const d of days) { A.at(d); A1.at(d); }
     for (const d of jump) { for (const [night, ph] of [[true, 0], [false, 0.5]]) {
       if (!Object.is(A.frostAt(d, night, ph), B.frostAt(d, night, ph)) || !Object.is(A1.frostAt(d, night, ph), B1.frostAt(d, night, ph))) { bad = d; break; } } if (bad !== null) break; }
