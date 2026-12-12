@@ -13041,7 +13041,11 @@ function _t2133Off() {
   const now = Date.now();
   if (now - _t2133C.at < 1000 && now >= _t2133C.at) return _t2133C.v;
   let v = 0;
-  try { const z = zoneGameMsAt(now) / _SEASON_DAY_MS, t = gameDayT(now).t; if (Number.isFinite(z) && Number.isFinite(t)) v = Math.round(z - t); } catch (e) { v = 0; }
+  //   ★[T2156 곁 · PM 12-13] 마을 시뮬 없는 존(econ 날 없음) = 0 — 종전엔 `gameDayT` 가 벽시계 갈래(`zoneGameDay` 정수 + 세계 phase)로 떨어져
+  //     존 날(`_SEASON_DAY_MS` 자)과 세계 phase(`WORLD.dayLengthMs` 24분 자)를 섞어 반올림했다 — 두 자가 다르면(하네스 `VILLAGE_DAY_MS` 1시간)
+  //     하루의 약 26 % 분에 ±1(벽시계 분 따라 `test-spoil2` ⑥ 빨강). 두 자가 같으면 늘 0 이었다(값 무변). 마을 있는 존은 아래 그대로(바이트 같음).
+  let _e = null; try { _e = SimVillages.econDayT ? SimVillages.econDayT(now) : null; } catch (e) { _e = null; }
+  if (Number.isFinite(_e)) try { const z = zoneGameMsAt(now) / _SEASON_DAY_MS, t = gameDayT(now).t; if (Number.isFinite(z) && Number.isFinite(t)) v = Math.round(z - t); } catch (e) { v = 0; }
   _t2133C = { at: now, v };
   return v;
 }
