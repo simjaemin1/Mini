@@ -26454,6 +26454,14 @@ function villageTradeQuote(vid, px, py, giveRes, takeRes, qty, unitsOf, opts) { 
       (opts && opts.inventory) ? { inventory: opts.inventory, unitsOf: (typeof unitsOf === 'function') ? unitsOf : undefined, giveCount: _n } : null,
       (opts && Number(opts.feeRate) > 0) ? { feeRate: Number(opts.feeRate), feeOwe: Number(opts.feeOwe) || 0 } : null)));   // ★[T1151] 끝수 장부(전달만)   // ★[T1137] 수수료율(전달만 — 0 이면 칸 없음 = 종전)   // ★[T748] 켬 = 받는 쪽 열량 짝 · ★[T789] 사람의 눈(견적 = 실행 · 끄면 그대로) · ★[T835] 낼 사람 인벤(전달만 — `trade.js` 손잡이가 켜졌을 때만 읽는다)
   if (q && !q.err) { q.giveItems = Math.max(0, Math.floor(Number(qty) || 0)); q.giveUnits = (q.giveUnitsPicked != null) ? q.giveUnitsPicked : +u.toFixed(3); }   // ★[T835] 켬 = 고른 그 개체들의 단위
+  // ★★[T2185 · PM 결정] 낼 양 축에서 한 개도 못 받으면 "받을 것 1 개를 받으려면 낼 것 약 n 개" — 같은 함수를 받을 양 1 로 한 번 더 묻는다(읽기만 · 새 수 0).
+  //   `need1` = 그 낱개 수(지금 값) · `need1Capped` = 곳간 몫 상한에 걸려 아무리 내도 못 받음.
+  if (q && !q.err && !(Number(opts && opts.want) > 0) && !(Number(q.take) > 0)) {
+    try {
+      const q1 = villageTradeQuote(vid, px, py, giveRes, takeRes, qty, unitsOf, Object.assign({}, opts || {}, { want: 1, inventory: undefined }));
+      if (q1 && !q1.err) { if (q1.wantCapped) q.need1Capped = true; else if (Number(q1.giveNeeded) > 0) q.need1 = q1.giveNeeded | 0; }
+    } catch (e) {}
+  }
   return q;
 }
 

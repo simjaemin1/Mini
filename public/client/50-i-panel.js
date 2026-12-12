@@ -1223,9 +1223,18 @@ function itemKo(k) {
           h += `<div class="tr-line">${tk} <b>${trQuote.want}</b> 받으려면 — 내야 할 ${gk} <b>${trQuote.giveNeeded}</b>`
             + `<span class="bd-dim"> (낱개라 올림 · 그러면 ${tk} ${trQuote.takeAtNeeded})</span></div>`;
         }
+      } else if (trQuote.giveItems != null) {
+        // ★★[T2185 · PM 결정] 화면의 수 = 가방에서 내고 받는 **낱개 수** — 단위(소수)는 안 보인다. 한 개도 못 받으면 "1 개를 받으려면 약 n 개"(서버 `need1` · 같은 견적 함수).
+        h += `<div class="tr-line">${gk} <b>${trQuote.giveItems}개</b> → ${tk} <b>${trQuote.take}개</b></div>`;
+        if (!(trQuote.take > 0) && trQuote.need1Capped) h += `<div class="tr-line">마을이 지금 내줄 수 있는 ${tk}이(가) 모자라 아무리 내도 ${tk}을(를) 받을 수 없습니다.</div>`;
+        else if (!(trQuote.take > 0) && trQuote.need1 > 0) h += `<div class="tr-line">${tk} 1개를 받으려면 ${gk} 약 <b>${trQuote.need1}개</b>가 있어야 합니다.</div>`;
       } else {
         h += `<div class="tr-line">${gk} <b>${trQuote.give}</b> ${tk} <b>${trQuote.take}</b></div>`;
       }
+      if (trQuote.giveItems != null && !wantAxis) {   // ★[T2185] 한 개당도 낱개로(반올림 · 많이 낼수록 나빠짐은 그대로 말함)
+        const _gi = trQuote.giveItems, _tk = trQuote.take;
+        if (_gi > 0 && _tk > 0) h += `<div class="tr-line">${_tk >= _gi ? `${gk} 한 개에 ${tk} 약 ${Math.round(_tk / _gi)}개` : `${tk} 한 개에 ${gk} 약 ${Math.round(_gi / _tk)}개`}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4 ? ' · 많이 낼수록 값이 나빠집니다' : ''}</div>`;
+      } else
       h += `<div class="tr-line">한 개당 ${trQuote.ratio}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4
         ? ` · 이 물량 평균 <b>${trQuote.avgRatio}</b>(많이 낼수록 값이 나빠집니다)` : ''}</div>`;
       // ★[T1137] 수수료 — 서버가 낸 낱개 그대로(물건 · 그 마을 곳간 몫). 칸이 없으면(율 0 · 끔) 줄도 없다. ★[T1151] 올림이 아니라 끝수를 쌓는다(아래 줄).
