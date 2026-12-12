@@ -26711,6 +26711,7 @@ function __e2eForceDeed(vid, kind) {
 //     `|| 0` 로 뭉개면 "0 = 없음" 이 되어 첫날에 벽시계로 잘못 떨어진다(하네스에서 실제로 그랬다:
 //     달력이 "3402년 봄 1일" 로 떴다 — 에폭이 먼 과거라 벽시계 일수가 컸던 것이다).
 function econDay() { return (state.world && Number.isFinite(state.world.day)) ? (state.world.day | 0) : null; }
+function t728Jumped() { return _t2132Jumped; }   // ★[T2132] 읽기만
 // ★[T484 ①] 분수 게임일 — econ 의 날 D + 그 날의 경계(`econDayToMs(D)`)에서 흐른 몫. 경계를 넘었는데 econ 이 아직 D 에 있어도 1 을 넘어 **이어진다**(계단 0).
 //   ★★[T871 2026-10-22 · T856 회부 1 · 손잡이 `T871_ONE_CLOCK`(T885 켬 기본 · `=0` 끔 = 위 종전 식 그대로)] **시계 하나 — 몸 기온의 날 = econ 날.**
 //     끔이면 몫이 1 을 넘어 이어진다 — econ 마감이 하루보다 길면(빠른 시계 250ms · 밀린 마감) 몸은 econ 보다 며칠 앞의 기온을 산다(T871 ① 표 · 서버 판 평균 2.5일).
@@ -27018,7 +27019,9 @@ const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] }
 //   켬 = 스냅이 있을 때만 그 뜀을 들고 있다가 스냅 복원 직후 같은 식으로 뛴다(거절 검사 · 저장 길 무변 · 스냅 없는 부팅 · 끔 = 종전 바이트).
 const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';   // ★[T1837 · PM 결정 족보 1211 · 사이 줄 표 깨끗 · ㉤ ㉥] 켬 기본(`'0'` 만 끔)
 let _t1827Jump = null;
+let _t2132Jumped = 0;   // ★[T2132] 이 프로세스에서 친 날 뜀(T728 ⑥) 합 — 길 닳음 날 축이 저장한 날에서 잇게 존이 뺀다(꺼져 있던 날의 감쇠는 따라잡지 않는다 · 재민 10-14)
 function _t1827JumpNow(W, nd, R) {
+  _t2132Jumped += Math.max(0, (nd | 0) - (W.day | 0));
   W.day = nd;
   let due = 0; for (const c of (W.caravans || [])) if ((c.state === 'outbound' && nd >= c.arriveDay) || (c.state === 'inbound' && nd >= c.returnArriveDay)) due++;
   R.due = due;
@@ -27293,7 +27296,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1372PidAt: (v, i) => { const vil = state.byDbId && state.byDbId.get(v); return vil && vil.npcPids ? (vil.npcPids[i] ?? null) : null; },   // ★[T1372 ⓒ] 존이 벽 세대를 저장 값으로 되돌렸다 — 닿음 기억 도장은 저장 그대로(T1340 ③′ 다시 찍기 안 함)
   t742Bind, t742On: () => T742_ZONE, t742Stat: () => _t742Stat,   // ★[T742] 존 · 모듈 메모리 영속(손잡이 · 거는 문 · 계측)   // ★[T740] 메모리 전용 마을 칸 영속(손잡이 · 계측)
   T1241_SCH: { SCH_HALF_R, SCH_FARMW_R },   // ★[T1241] 사건 시뮬이 걸음 토막 끝을 일과 문턱에 맞춘다(읽기만 · 사본 0)
-  init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
+  init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, t728Jumped, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
  
   chiefOf, chiefGreetAsk, chiefGreetHas, chiefWalking, kinWrite,   // ★[T785] 마을 칸 쓰기(회관 행)
   bedSlotOf,   // ★[T540] 관측 — 침대 슬롯·집(`/walkdbg`)   // ★[T529] 촌장이 온다(손잡이 `T529_CHIEF_WALKS` · 읽는 곳 하나)

@@ -7163,7 +7163,13 @@ Roads.init({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Ma
 const _t1001RoadDayMs = parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs;   // `Roads.init` 에 넘긴 그 하루 길이
 let _t1001RoadOff = null;
 if (T990_ECON_DAY && Roads.setEconDay) Roads.setEconDay(() => { const d = SimVillages.econDay ? SimVillages.econDay() : null; if (!Number.isFinite(d)) return null;
-  if (_t1001RoadOff === null) _t1001RoadOff = Math.floor((Date.now() - (WORLD.worldEpoch || 0)) / _t1001RoadDayMs) - d; return d + _t1001RoadOff; });
+  if (_t1001RoadOff === null) { _t1001RoadOff = Math.floor((Date.now() - (WORLD.worldEpoch || 0)) / _t1001RoadDayMs) - d; _t2132J0 = _t2132Jumped(); } return d + _t1001RoadOff - (_t2132Jumped() - _t2132J0); });
+// ★★[T2132 · T2121 뿌리 · PM 결정 족보 1548 · 손잡이 없음] **길 닳음 날 축은 저장한 날에서 잇는다** — 꺼져 있던 날은 아무도 안 걸은 날이 아니라 없던 날(재민 10-14 · 그 몫의 감쇠는 따라잡지 않는다).
+//   종전: 되돌린 오프셋(`zone.t1382RoadOff` · 저장한 econ 날과 짝)에 다시 뜬 econ 날(T728 ⑥ 날 뜀으로 꺼져 있던 날만큼 앞선 날)을 더해, 첫 길 날 넘김이 꺼져 있던 날 전부를 한 번에 감쇠했다
+//     (live-d100b 20,611날 = 다진 길 133,429칸 전부 풀림 · 길 하루 8.9초 · 하룻밤 20날 ≈ 5.5천 칸). ⇒ 오프셋이 선 뒤 이 프로세스에서 친 날 뜀만큼 뺀다.
+//   끊지 않은 판은 날 뜀 0 이라 바이트 같음 · 되돌린 오프셋은 저장 순간 것이라 J0 = 0(그 뒤 친 뜀은 다 꺼져 있던 날).
+let _t2132J0 = 0;
+function _t2132Jumped() { return (SimVillages.t728Jumped ? SimVillages.t728Jumped() : 0) | 0; }
 // ★[T1368 · 검사 카드 T1354 Q19] 새 사람이 맨손 · 조잡한 도구로 얻는 플레이어 품목 — 장부가 켬(T1341)에서 "새 사람이 낼 수 있는 의뢰"를 고를 때 읽는다(끔 = 장부가 안 쓴다).
 //   유도: 자연물 전리품 정본(`lootOfResource`)에서 맨손(덤불 · 약초) · 조잡한 도구(벌목 = 조잡한 돌도끼 · 채석 = 조잡한 돌괭이 — `T1065_NEED` 의 make)로 여는 자연물(나무 · 묘목 · 바위)의 몫
 //   + 맨손 줍기(`forage.sourceAt` 의 뭍 갈래 — 갈대 풀 · 숲 바닥 잔가지 · 자갈). 광맥(`ore`) · 운철은 금속 길이라 뺀다. 사본 0 — 표를 다시 적지 않고 정본 함수를 부른다.
@@ -12963,7 +12969,7 @@ setInterval(() => {
 //   (econ 날이 벽시계 날보다 늦은 순간 · 길 감쇠 날이 하루 늦어 같은 칸이 6.97 : 7 → 등급 0 : 1 → 몸 빠르기 1 : 1.1 · 다시 뜬 6분 뒤 첫 몸 갈림). 끔 = 종전.
 //   ★[T1970 · T1962 회부 2] 원자 저장(`checkpoint`)에도 싣는다 — 오프셋 꼴(23 B 밑)이라 OreOff 와 같은 꼴. 종료 저장에만 실려, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은
 //     첫 길 닳음 부름에 오프셋을 다시 뜬 순간으로 새로 굳혔다(다시 뜬 첫 틱 묶음 지문: 안 끊은 판 값 ↔ 비어 있음). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff - (_t2132Jumped() - _t2132J0) } : null), (v) => { if (v && Number.isFinite(v.o)) { _t1001RoadOff = v.o; _t2132J0 = 0; } });   // ★[T2132] 저장 = 지금 쓰는 실효 오프셋(뜀을 뺀 값) · 되돌림 = 저장 순간 짝이라 J0 0
 //   같은 꼴 — 광맥 리젠 시각 오프셋(`_t1001OreOff` — 첫 부름에 벽시계 − econ 날 × 하루로 굳는다)
 //   ★[T1962 · S5 T1951 회부 1] 원자 저장(하루 한가운데 체크포인트 — `checkpoint` 인자)에도 싣는다 — 종료 저장에만 실어, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 다시 뜬 순간에 오프셋을 새로 굳혀
 //     그날 광맥 리젠 시각이 어긋났다(셀 재고 → 타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
