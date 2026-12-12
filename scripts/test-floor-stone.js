@@ -18,6 +18,8 @@
 const path = require('path');
 const fs = require('fs');
 if (process.env.T1249_ORE_FIX == null) process.env.T1249_ORE_FIX = '0';   // ★[T1537] T1249 광산촌 고침 켬 기본 — 켬이면 조성 모르는 손 마을(이 판 세계)에 광부가 서 곳간 · 교역이 갈려 이 판 전제가 안 선다 · 재는 것은 광업이 아니다 — 끔(단언 무변 · 보고/T1537)
+if (process.env.T2093_SUBSIST_NO_FOOD == null) process.env.T2093_SUBSIST_NO_FOOD = '0';   // ★[T2140] 자급 인출 둘 켬 기본 — 켬이면 이 판 세계 곳간이 덜 비어 바닥(하루치 밑) 마을이 안 생겨 '끔에서 …' 상황 줄 전제가 안 선다 · 판 전제를 종전 세계로 묶음(제품 무관)
+if (process.env.T2112_SUBSIST_NO_DUP == null) process.env.T2112_SUBSIST_NO_DUP = '0';
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const V1P = path.join(ROOT, 'sim', 'economy-sim.js'), V2P = path.join(ROOT, 'sim', 'economy-sim-v2.js');
