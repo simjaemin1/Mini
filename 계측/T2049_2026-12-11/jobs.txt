@@ -1,0 +1,4 @@
+a-42 42 /home/user/t2034/try
+b-42 42 /home/user/t2034/try T1545_JOB_SCALE=1
+c-42 42 /home/user/t2049/k
+d-42 42 /home/user/t2049/k T1545_JOB_SCALE=1

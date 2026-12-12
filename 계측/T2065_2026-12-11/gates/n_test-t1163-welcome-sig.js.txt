@@ -1,0 +1,22 @@
+[T1163] 한반도 파일 절 서명 6z96-19e832fcaf779a6f
+  ✓ ⓢ 서버: 손잡이 `=== '1'`(끔 기본) · 정본 같은 파일 require · 첫 접속 · 관측 두 자리
+  ✓ ⓢ 클라 99-main: 서명은 setHardcoded **앞**(런타임 칸 붙기 전)에 센다
+  ✓ ⓢ 클라 30-n-net: 주소 `hf` · hfHit 갈래(적용 존 · 승격 서명)
+  ✓ ⓢ index.html 이 terrain-sig.js 를 클라 조각 앞에 싣는다
+  ✓ ⓢ 브라우저 꼴 싣기(window.TerrainSig) 서명 = 서버 require 서명  6z96-19e832fcaf779a6f
+  ✓ ⓢ 서명: 글자가 다르면 다르다 · null 은 null · 한글(UTF-16) 같은 글자 같은 서명
+  ✓ ⓐ 전제: central · 한반도(손잡이 끔 기본) 기동
+  ✓ ⓐ 끔 — `hf` 를 실어도 지형이 온다 · hfHit 0 · 칸 차례 같음  913.1 KB · 57칸
+  ✓ ⓕ 종전 welcome 지형 ↔ 파일 절 — 다른 칸은 런타임 칸(`_…`)뿐  다름 46 예 .rivers.0._segIdx .rivers.1._segIdx .rivers.2._segIdx
+  ✓ ⓑ 전제: central · 한반도(T1163_WELCOME_SIG=1) 기동
+  ✓ ⓒ 켬 · `hf` 없음 — 종전대로 지형이 온다  913.1 KB
+  ✓ ⓑ ★켬 · 맞는 `hf` — 첫 접속 welcome 지형 0 · hfHit 1  913.1 → 111.9 KB
+  ✓ ⓑ 나머지 칸 · 차례 종전 그대로(지형 자리에 hfHit 하나)
+  ✓ ⓑ 판 서명(T1125 sig)은 그대로 실린다
+  ✓ ⓒ 켬 · 틀린 `hf` — 종전대로 지형이 온다
+  ✓ ⓓ ★켬 · 관측 welcome(맞는 `hf`) 지형 0  30.4 KB
+  ✓ ⓓ 그 소켓 승격 welcome 도 지형 0(T1125 ⑥ — 가진 것으로 적힘)  11.0 KB
+  ✓ ⓔ ★켬 · 재접속(게스트 열쇠 + `hf`) 지형 0 · 같은 신원  111.9 KB
+
+=== T1163 welcome 지형 서명: 통과 18 · 실패 0 ===
+rc=0

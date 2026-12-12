@@ -1,0 +1,84 @@
+[
+ {
+  "v": "임업3",
+  "vid": 12,
+  "pop": 30,
+  "arrive": [
+   58384,
+   61776
+  ],
+  "board": [
+   57392,
+   61136
+  ],
+  "boardWalkSec": 18,
+  "reqs": [
+   {
+    "item": "wood",
+    "qty": 2,
+    "rew": "food×13",
+    "day": 48,
+    "newbie": true,
+    "srcWithin600s": 9219,
+    "nearestSec": 0,
+    "nearestPx": 26
+   }
+  ]
+ },
+ {
+  "v": "농촌5",
+  "vid": 22,
+  "pop": 30,
+  "arrive": [
+   42992,
+   67856
+  ],
+  "board": [
+   44112,
+   66928
+  ],
+  "boardWalkSec": 23,
+  "reqs": [
+   {
+    "item": "ore_gold",
+    "qty": 1,
+    "rew": "hide×2",
+    "day": 93,
+    "newbie": false
+   },
+   {
+    "item": "ore_lead",
+    "qty": 1,
+    "rew": "hide×1",
+    "day": 93,
+    "newbie": false
+   }
+  ]
+ },
+ {
+  "v": "농촌17",
+  "vid": 46,
+  "pop": 54,
+  "arrive": [
+   13104,
+   65456
+  ],
+  "board": [
+   13712,
+   65040
+  ],
+  "boardWalkSec": 12,
+  "reqs": [
+   {
+    "item": "wood",
+    "qty": 3,
+    "rew": "stone×137",
+    "day": 77,
+    "newbie": true,
+    "srcWithin600s": 147,
+    "nearestSec": 5,
+    "nearestPx": 314
+   }
+  ]
+ }
+]
