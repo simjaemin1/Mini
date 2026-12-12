@@ -224,7 +224,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, info) => { if (c) pass++; else fail++; console.log(`${c ? '  ✓' : '  ✗'} ${name}${info ? ' — ' + info : ''}`); };
 const run = (args, env) => {
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, ...args], { cwd: ROOT, encoding: 'utf8', timeout: 300000, maxBuffer: 64 << 20,
-    env: Object.assign({}, process.env, { T1438_DECAY: '', T1454_SLOW: '', T1438_DECAY_SET: '', T1536_DECAY_REST: '', T400_BUILD_ACT: '', T1565_FIRE_FUEL: '' }, env || {}) });   // ★[T2096] 땔감 켬(`T1565`)이면 내 움집 화덕이 공짜 불이 아니라 시설에서 빠진다 — 이 판은 화덕(T1066) 몫을 재니 땔감 끔으로 돈다
+    env: Object.assign({}, process.env, { T1438_DECAY: '', T1454_SLOW: '', T1438_DECAY_SET: '', T1536_DECAY_REST: '', T400_BUILD_ACT: '', T1565_FIRE_FUEL: '0' }, env || {}) });   // ★[T2096] 땔감 켬(`T1565`)이면 내 움집 화덕이 공짜 불이 아니라 시설에서 빠진다 — 이 판은 화덕(T1066) 몫을 재니 땔감 끔으로 돈다
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `rc ${r.status} · ${String(r.stderr || '').slice(-800)}` };
   return JSON.parse(line.slice(2));

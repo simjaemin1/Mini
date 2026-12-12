@@ -87,7 +87,7 @@ const A = {
     assert.strictEqual(on.dead.lit, false); assert.strictEqual(on.dead.near80, false);
   },
 };
-const ON = run({ T1565_FIRE_FUEL: '1' }), OLD = run({ T1565_FIRE_FUEL: '1', T2055_ROOF_NEAR: '0' }), OFF = run({}), OFF0 = run({ T2055_ROOF_NEAR: '0' });
+const ON = run({ T1565_FIRE_FUEL: '1' }), OLD = run({ T1565_FIRE_FUEL: '1', T2055_ROOF_NEAR: '0' }), OFF = run({ T1565_FIRE_FUEL: '0' }), OFF0 = run({ T1565_FIRE_FUEL: '0', T2055_ROOF_NEAR: '0' });   // ★[T2113] 켬 기본 — 끔 팔은 '0'
 check('일꾼 넷 rc 0', () => { assert(ON.o && OLD.o && OFF.o && OFF0.o, (ON.stderr + OLD.stderr + OFF.stderr).slice(-600)); assert.strictEqual(ON.o.on, true); assert.strictEqual(OFF.o.on, false); });
 if (ON.o && OLD.o) for (const k of Object.keys(A)) check(k, () => A[k](ON.o, OLD.o));
 check('③ 끔 = 바이트 같음 — 99 px 참 · 101 px 거짓 · 건물 칸 불변 · `T2055_ROOF_NEAR` 를 줘도 같음', () => {

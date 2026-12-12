@@ -40,7 +40,7 @@ const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
 require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);   // ★[T2097] 끔 기본 — 켬('1')이면 꺼져 있던 만큼 세계 시계 기점을 민다(다른 무엇이 epoch 를 읽기 전 · 끔 = 무동작)
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
-const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
+const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL !== '0';   // ★[T2113] 켬 기본(미설정 = 켬 · 되돌림 `T1565_FIRE_FUEL=0`)
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
 const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR !== '0';   // ★[T2071] 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄) · ★[T2113] 켬 기본(되돌림 `T2071_FIRE_ON_FLOOR=0`)
 const FireFuel = require('./fire-fuel');

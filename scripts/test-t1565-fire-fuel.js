@@ -395,7 +395,7 @@ const A = {
   },
 };
 check('제품 모듈(fire-fuel · fire-items)이 있다', () => assert(!LOAD_ERR, LOAD_ERR));
-const ON = run('1'), OFF = run(null);
+const ON = run('1'), OFF = run('0');   // ★[T2113] 켬 기본 — 끔 팔은 '0'
 check('일꾼 둘 rc 0', () => { assert(ON.o && OFF.o, 'worker 출력: ' + (ON.stderr + OFF.stderr).slice(-600)); assert.strictEqual(ON.o.on, true); });
 if (ON.o && OFF.o) for (const k of Object.keys(A)) check(k, () => A[k](ON.o, OFF.o));
 // 순수 함수 쪽 — 한 걸음으로 끝까지 태운 것과 잘게 쪼갠 것이 같다(걸음 크기와 무관) · 열 보존 · 끈 불은 안 탄다

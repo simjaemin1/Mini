@@ -158,7 +158,7 @@ const A = {
     assert.strictEqual(off.on, false); assert.strictEqual(off.off.view, null); assert.strictEqual(off.off.data, '{}'); assert.strictEqual(off.off.msgs, 0); assert.strictEqual(off.off.lit, true);
   },
 };
-const ON = run('1'), OFF = run(null);
+const ON = run('1'), OFF = run('0');   // ★[T2113] 켬 기본 — 끔 팔은 '0'
 check('일꾼 둘 rc 0', () => { assert(ON.o && OFF.o, 'worker 출력: ' + (ON.stderr + OFF.stderr).slice(-600)); assert.strictEqual(ON.o.on, true); });
 if (ON.o && OFF.o) for (const k of Object.keys(A)) check(k, () => A[k](ON.o, OFF.o));
 if (ON.o) console.log(`  길마다 꺼진 걸음(1 걸음 = 1000 ms): 쓸기만 ${ON.o.sweep.stepsToOut} · 창을 연 길 ${ON.o.window.stepsToOut} · 차 ${(ON.o.window.stepsToOut - ON.o.sweep.stepsToOut) * 1000} ms · 먼 사람 꺼짐 받음 쓸기 ${ON.o.sweep.farGotOut} 창 ${ON.o.window.farGotOut} · φ(창 길) ${ON.o.window.phiNear}`);
