@@ -132,6 +132,8 @@ function install(tables) {
   if (t.FOOD_EFFECTS)      for (const [k, v] of Object.entries(foodMap(t.FOOD_EFFECTS))) if (!t.FOOD_EFFECTS[k]) t.FOOD_EFFECTS[k] = v;
   if (t.ITEM_LABEL_SERVER) for (const [k, v] of Object.entries(labelMap()))              if (!t.ITEM_LABEL_SERVER[k]) t.ITEM_LABEL_SERVER[k] = v;
   if (t.COOK_RECIPES)      for (const [k, v] of Object.entries(cookMap()))               if (!t.COOK_RECIPES[k]) t.COOK_RECIPES[k] = v;
+  // ★[T2148 · T2145 회부 1 · 손잡이 없음] 상자 허용 목록 — 날 · 익힌 고기(이 표의 로트 품목 그대로 · 훈제는 `spoil.PRESERVED_ITEMS` 줄이 이미 넣는다). 플레이어 상자만 읽는 표다.
+  if (t.CHEST_ALLOWED_ITEMS && typeof t.CHEST_ALLOWED_ITEMS.add === 'function') for (const k of lotItems()) t.CHEST_ALLOWED_ITEMS.add(k);
   return true;
 }
 
