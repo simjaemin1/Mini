@@ -795,6 +795,69 @@ function onbFirePlan(I, K) {
   return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
     guide: [`모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. ${ko(m)}${jo(ko(m), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}`] };
 }
+// ══ ★★[T2163 2026-12-13 · PM 결정 · S4 T2155 "칸은 어느 갈증에도 물을 말하지 않는다"] 몸이 급하면 칸 맨 위 걸음 — 물 · 먹을 것 ══════════
+//   낌새 = 서버가 매겨 보낸 몸 상태 단계(`myBody.moodles` · 서버 `body.js` `STAGE_AT` · 히스테리시스 서버 몫) 2단계 이상 — 깎임(T2118)은 3단계(`extremeAt` = `STAGE_AT[축][2]`)라
+//   2단계 = 깎임 한 단계 앞의 있는 단계(새 문턱 0). 무들 칸이 셋까지라(서버 `SHOW_MAX`) 목마름이 칸에서 밀려도 깎는 축(`t2118Draining`)이면 선다.
+//   목마름 · 배고픔이 함께 서면 단계가 높은 것 · 같으면 목마름. 풀리면(2단계 밑) null — 종전 차례 그대로(몸 멀쩡한 손님의 칸 글자 무변).
+//   물 = 본 칸(안개 `_seenChunks`) 가운데 가장 가까운 마실 물(민물 · 개울 · 우물 — 바다 아님 · `I.water()` = `onbWaterNear`) ·
+//     물 바로 옆(서버 `_waterVerb` 와 같은 네 칸)이면 E 글 · 본 물이 없으면 "물가를 찾으십시오"(나루터 도착이면 꼬리).
+//   먹을 것 = 가방(서버 표 `foodEffects` 의 허기 > 0) → 본 자연물 가운데 그것을 주는 것(welcome `nextTool.bare` · 남의 땅 밖 · 곧게 닿는 것부터 — T2146 · T2158 `onbNearRes`)
+//     → 게시판 부탁의 갚을 것이 먹을 것(클라가 받은 판 `boardPaneData` 에 있을 때만) → "둘레에 보이지 않습니다".
+//   ★순수 함수(입력 → 한 칸 · DOM 0) — `onbNextPlan` 이 맨 먼저 부른다. 하네스(`test-t2163-body-step`)가 제품 글자 그대로 부른다.
+function onbBodyPlan(I, K) {
+  const B = I && I.bodyNeed;
+  if (!B) return null;
+  const th = B.thirst | 0, hu = B.hunger | 0;
+  if (th < 2 && hu < 2) return null;
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const at = (noun, t) => {   // 방위 · 걸음 한 문장(T1204 켬) · 끔이면 화살이 가리킨다
+    const w = I.words ? onbWordsWhere(I, noun, t) : null;
+    return { where: w, txt: w ? `${w.text} ` : `${noun}${jo(noun, '은', '는')} 화살표 쪽에 있습니다. ` };
+  };
+  if (th >= 2 && th >= hu) {
+    const W = I.water ? I.water() : null;
+    if (W && W.adj) return { stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null,
+      guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] };
+    if (W && W.x != null) {
+      const noun = W.kind === 'stream' ? '개울' : (W.kind === 'well' ? '우물' : '마실 물');
+      const t = { x: W.x, y: W.y }, a = at(noun, t);
+      return { stage: 'drink', item: '물 마시기', body: 'thirst', noun, target: t, where: a.where,
+        guide: [`목이 마릅니다. ${a.txt}물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
+    }
+    const dock = !!(I.arrive && I.arrive.kind === 'dock' && I.state && I.arrive.vid === I.state.vid);
+    return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null,
+      guide: [`목이 마릅니다. 둘레에 본 마실 물이 없습니다. 물가를 찾으십시오${dock ? ' — 나루터는 물가에 있습니다' : ''}.`] };
+  }
+  const FX = I.foodFx || {}, bag = I.bag || {};
+  const eat = (k) => !!(FX[k] && (+FX[k].hunger || 0) > 0);
+  const inBag = Object.keys(bag).filter((k) => (bag[k] || 0) >= 1 && eat(k));
+  if (inBag.length) {
+    inBag.sort((p, q) => (((+FX[q].hpDelta || 0) >= 0) - ((+FX[p].hpDelta || 0) >= 0)) || ((+FX[q].hunger || 0) - (+FX[p].hunger || 0)) || (p < q ? -1 : 1));   // 해 없는 것 · 배가 더 차는 것 먼저
+    const n = ko(inBag[0]);
+    return { stage: 'eat', item: '먹을 것 먹기', body: 'hunger', target: null, where: null, food: inBag[0],
+      guide: [`배가 고픕니다. 가방의 ${n}${jo(n, '을', '를')} 드십시오. 가방은 `, K('I'), ` 키로 열고 ${n}${jo(n, '을', '를')} 누르면 먹습니다.`] };
+  }
+  const bare = (I.toolCfg && I.toolCfg.bare) || {};
+  const foods = Object.keys(bare).filter(eat);
+  let types = []; for (const k of foods) for (const t of bare[k] || []) if (types.indexOf(t) < 0) types.push(t);
+  const r = (types.length && I.nearRes) ? I.nearRes(types) : null;
+  const food = (t) => { const k = foods.find((f) => (bare[f] || []).indexOf(t) >= 0); return k ? ko(k) : '먹을 것'; };
+  if (r && !r.land && !r.cut) {
+    const noun = ko(r.type), f = food(r.type), t = { x: r.x, y: r.y }, a = at(noun, t);
+    return { stage: 'eat', item: '먹을 것 얻기', body: 'hunger', noun, target: t, where: a.where,
+      guide: [`배가 고픕니다. ${a.txt}${noun} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 가방에서 드십시오.`] };
+  }
+  const bf = I.boardFood ? I.boardFood() : null;
+  if (bf) return { stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: null, where: null,
+    guide: [`배가 고픕니다. 마을 게시판의 부탁을 채우면 먹을 것을 받습니다(${ko(bf)}). 게시판은 마을 한복판에서 `, K('Shift G'), ' 키로 봅니다.'] };
+  const noun = r ? ko(r.type) : '먹을 것';
+  const away = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+  const look = r && r.land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${away(r.land)}조금 걸어 보십시오.`
+    : r && r.cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
+    : `둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.`;
+  return { stage: 'eat', item: '먹을 것 찾기', body: 'hunger', target: null, where: null, guide: [`배가 고픕니다. ${look}`] };
+}
 // 단계 고르기 — **순수 함수**(입력 한 벌 → 계획 한 벌 · DOM 0). 하네스(`test-t1064-next-step`)가 제품 글자 그대로 부른다.
 //   I = { state, arrive, greet, nearVid, me:{x,y}, off:{x,y}, anchor(vid) → {x,y,name} 절대, itemKo(k) }
 //   돌려주는 것 = { stage, place, item, guide:[글자 | {k:단축키}], target:{x,y} 절대 | null }
@@ -816,6 +879,8 @@ function onbNextPlan(I) {
   if (here) place = `${here.name} 마을 안`;
   else if (inLot && homeName) place = `${homeName} ${arr && arr.kind === 'dock' ? '나루터' : '어귀'}`;
   else if (homeName) place = `${homeName} 마을 밖`;
+  const bp = onbBodyPlan(I, K);   // ★[T2163] 몸이 급하면(목마름 · 배고픔 2단계 이상) 그 걸음이 맨 위 — 풀리면 null(아래 종전 차례 그대로)
+  if (bp) { bp.place = place; return bp; }
   const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
   let p = (I.needSoft ? null : tp0) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
   if (p) {
@@ -960,6 +1025,11 @@ function onbNextInputs() {
     myFire: onbMyFire(c),
     nearRes: (types) => onbNearRes(c, types),
     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
+    // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
+    bodyNeed: onbBodyNeed(),
+    water: () => onbWaterNear(c),
+    foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
+    boardFood: () => onbBoardFood(),
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
@@ -967,6 +1037,85 @@ function onbNextInputs() {
   I.need = I.toolCfg ? onbNeedPick(I) : null;   // ★[T1120] 안 풀린 맨 끝 막힘(풀린 것은 여기서 내려놓는다)
   I.needSoft = !!(I.need && onbNeedSoft.has(JSON.stringify(I.need)));   // ★[T2138] 그 막힘이 줍기 갈래 알림(거절 아님)에서 왔나 — 불 걸음이 서면 그 뒤로
   return I;
+}
+// ★[T2163] 몸 상태 단계 → { thirst, hunger } (서버 무들 단계 · 0 ~ 3) — 무들 칸이 셋까지라 밀린 축도 깎는 중(T2118 `draining`)이면 3
+function onbBodyNeed() {
+  const out = { thirst: 0, hunger: 0 };
+  const ms = (typeof myBody !== 'undefined' && myBody && Array.isArray(myBody.moodles)) ? myBody.moodles : [];
+  for (const m of ms) if (m && (m.axis === 'thirst' || m.axis === 'hunger')) out[m.axis] = Math.max(out[m.axis], m.stage | 0);
+  const dr = (typeof window !== 'undefined' && window.__t2118 && typeof window.__t2118.draining === 'function') ? window.__t2118.draining() : [];
+  for (const a of dr || []) if (a === 'thirst' || a === 'hunger') out[a] = Math.max(out[a], 3);
+  return out;
+}
+// ★[T2163] 받은 게시판(`boardPaneData` — 손님이 판을 연 마을 · 서버 정본 그대로)에 갚을 것이 먹을 것인 부탁이 남았으면 그 품목 · 아니면 null(판을 안 열었으면 모른다)
+function onbBoardFood() {
+  const bd = (typeof boardPaneData !== 'undefined') ? boardPaneData : null;
+  const FX = (typeof foodEffects !== 'undefined' && foodEffects) || {};
+  if (!bd || !Array.isArray(bd.rows)) return null;
+  for (const r of bd.rows) if (r && r.rewItem && (r.remain | 0) > 0 && FX[r.rewItem] && (+FX[r.rewItem].hunger || 0) > 0) return r.rewItem;
+  return null;
+}
+// ★[T2163] 본 칸 가운데 가장 가까운 마실 물 → { x, y 절대(칸 가운데), kind: 'fresh'|'stream'|'well', d } · 물 바로 옆이면 { adj: true } · 없으면 null
+//   마실 물 술어 = 서버 E 물가 갈래(`tryGather` · `_waterVerb`)의 클라 거울: 물 칸(`isWaterAtAbs`)이되 바다 아님(`sfxSeaAt` = 바다 존 · 해안 물 칸 — 서버 `isSeaTileLocal`) · 개울(`isStreamAtAbs`) · 우물 발자국.
+//   물 바로 옆 = 서버와 같은 네 칸(선 자리 ±32px) · 개울 칸 위. 본 칸 = 안개 `_seenChunks`(없으면 = 안개 끔 = 다 본 것).
+//   찾는 둘레 = 칸 64 · 같은 칸에 서 있으면 1초 동안 다시 안 찾는다(HUD 틱 100ms).
+let onbWaterMemo = null;
+const ONB_WATER_R = 64;
+function onbWaterNear(c) {
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me || !c || !c.meta) return null;
+  const now = Date.now(), qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);   // [T1310 클라 시계] 다시 찾는 간격만
+  if (onbWaterMemo && onbWaterMemo.qx === qx && onbWaterMemo.qy === qy && now - onbWaterMemo.t < 1000) return onbWaterMemo.r;
+  const water = (typeof isWaterAtAbs === 'function') ? isWaterAtAbs : () => false;
+  const sea = (typeof sfxSeaAt === 'function') ? sfxSeaAt : () => false;
+  const stream = (typeof isStreamAtAbs === 'function') ? isStreamAtAbs : () => false;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const wells = [];
+  if (c.buildings) for (const b of c.buildings.values()) if (b && b.type === 'well' && b.data && b.data.x0 != null) for (let i = 0; i < 4; i++) wells.push([Math.floor((ox + (b.data.x0 + (i & 1)) * 32) / 32), Math.floor((oy + (b.data.y0 + (i >> 1)) * 32) / 32)]);
+  const isWell = (ax, ay) => wells.some((w) => w[0] === ax && w[1] === ay);
+  const kindAt = (x, y) => {   // 절대 px → 마실 물 종류 | null
+    const ax = Math.floor(x / 32), ay = Math.floor(y / 32);
+    if (isWell(ax, ay)) return 'well';
+    if (stream(x, y)) return 'stream';
+    if (water(x, y) && !sea(x, y)) return 'fresh';
+    return null;
+  };
+  let r = null;
+  const adj = [[32, 0], [-32, 0], [0, 32], [0, -32]].some(([dx, dy]) => kindAt(me.x + dx, me.y + dy)) || stream(me.x, me.y);
+  if (adj) r = { adj: true };
+  else {
+    const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
+    const seen = (ax, ay) => { if (!sc) return true; const ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
+    let bd = Infinity;
+    for (let k = 1; k <= ONB_WATER_R && k * 32 - 32 < bd; k++) {   // 고리 k(체비셰프) — 더 먼 고리가 지금 가장 가까운 것보다 멀면 멈춘다
+      for (let dy = -k; dy <= k; dy++) for (let dx = -k; dx <= k; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== k) continue;
+        const ax = qx + dx, ay = qy + dy;
+        if (!seen(ax, ay)) continue;
+        const x = ax * 32 + 16, y = ay * 32 + 16, d = Math.hypot(x - me.x, y - me.y);
+        if (d >= bd) continue;
+        const kd = kindAt(x, y);
+        if (kd) { bd = d; r = { x, y, kind: kd, d }; }
+      }
+    }
+  }
+  onbWaterMemo = { qx, qy, t: now, r };
+  return r;
+}
+// ★[T2163 덧] 칸이 없는 손님(온보딩 뒤 · 칸 끔)의 남의 땅 줍기 앞 알림 — `onbLandWarn` 과 같은 글 · 알림 줄(`showNotice`) · 마을마다 게임 하루 한 번
+//   (서버 원한 알림 "한 날 한 번" 꼴 · 내가 든 마을 · 안 본 칸은 `onbLandWarn` 이 이미 null). 고르는 것은 순수 — `memo`(vid → 날) · 경고 · 날 → 낼 글 | null.
+const onbLandSaid = new Map();
+function onbLandNoticePick(memo, w, day) {
+  if (!w || w.vid == null) return null;
+  if (memo.get(w.vid) === day) return null;
+  memo.set(w.vid, day);
+  return w.text;
+}
+function onbLandNotice() {
+  const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
+  const t = onbLandNoticePick(onbLandSaid, onbLandWarn(c), (typeof window !== 'undefined' && window.__evGameDay) | 0);
+  if (t && typeof showNotice === 'function') { showNotice(t, 6000); window.__t2163LandN = (window.__t2163LandN | 0) + 1; }
+  return t;
 }
 // ★[T2138] 시작 마을을 안 고르고 들어온 손님(온보딩 상태 `vid` 없음 · 스폰은 종전 그대로) — 칸이 서게 "집"을 클라에서 고른다:
 //   촌장이 인사한 마을(`greet.vid`) · 아니면 선 자리에서 가장 가까운 마을(받은 마을 표 `simVillages` 의 가운데). 서버 상태는 안 바꾼다(보이는 칸만).
@@ -1128,15 +1277,16 @@ function onbEnsureNext() {
   return el;
 }
 // 그리기 — `onbHudLine()`(HUD 틱 100ms)이 부른다. 글자는 바뀔 때만 다시 쓰고, 화살 돌림만 틱마다 맞춘다.
+function onbInGame() { const g = document.getElementById('game'); return !!g && !g.classList.contains('hidden'); }
 function onbNextRender() {
   const old = document.getElementById('onbNext');
-  if (!onbNextOn()) { if (old) old.classList.add('hidden'); onbNextLast = null; return null; }
+  if (!onbNextOn()) { if (old) old.classList.add('hidden'); onbNextLast = null; if (onbInGame()) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없으면 줍기 앞 알림
   const g = document.getElementById('game');
   const inGame = !!g && !g.classList.contains('hidden');
   const I = onbNextInputs();
   const p = inGame ? onbNextPlan(I) : null;
   const el = onbEnsureNext();
-  if (!p) { el.classList.add('hidden'); onbNextLast = null; return null; }
+  if (!p) { el.classList.add('hidden'); onbNextLast = null; if (inGame) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없는 손님(온보딩 뒤)은 줍기 앞 알림
   // 자리 — 지도 판 바로 밑(위 간격은 CSS · 폭은 지도 판의 폭). 지도 판이 없으면 CSS 자리(오른쪽 위).
   //   ⚠무들 칩 기둥(`#moodles` · 오른쪽 위에서 아래로 쌓인다)이 지도 판보다 길어지면 그 밑으로 내려선다 — 칩을 덮지도 칩에 덮이지도 않는다.
   const mm = document.getElementById('minimap');
@@ -1204,6 +1354,7 @@ function onbNextRender() {
     ...(p.want ? { want: p.want } : {}),   // ★[T1392] 켬 — 움집 재료 모으기 칸이 말한 수(하네스 · 봇 읽기 · 끔 = 칸 없음)
     ...(p.step ? { step: p.step } : {}),   // ★[T1120] 다음 막힘 칸이면 그 한 칸(무엇을 · 어느 문 — 하네스 읽기 · 끔 = 칸 없음 = 종전 꼴)
     ...(p.fireStep ? { fireStep: true } : {}),   // ★[T2138] 빈 판 갈래의 불 걸음이면 표(하네스 읽기)
+    ...(p.body ? { body: p.body } : {}),   // ★[T2163] 몸이 급한 걸음이면 그 축(하네스 · 봇 읽기)
     ...(lw ? { landLine: lw.text, landVid: lw.vid } : {}) };   // ★[T2158] 줍기 앞 한 줄(하네스 읽기)
   return p;
 }
