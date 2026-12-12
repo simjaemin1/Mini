@@ -32,6 +32,10 @@ const ZSRC = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
 const WD = require('./lib-tmp').dir('t2044');
 const PER_TICK = 8;   // 픽스처 — 틱당 건물 방송 몫(제품 120 · 같은 줄의 숫자만 바꾼다)
 const FIX = { from: 'const BUILDING_SEND_PER_TICK = 120;', to: `const BUILDING_SEND_PER_TICK = ${PER_TICK};` };
+// ★[T2126] 세계 시각 못 박기 — 팔마다 새 세계를 실제 시계로 띄워, 띄운 벽시계 때가 갈리면 세계 시각(낮밤 · 날)이 갈려 마을 사람이 세운 것 하나가 들고 났다
+//   (land1146 세 판 다 rc=1 · 갈리는 팔이 판마다 다름 · 건물 725 ↔ 724). 기점(`zone-config WORLD.worldEpoch`)을 팔마다 "지금 − 하네스 처음 시각"으로 주면
+//   모든 팔이 같은 세계 시각에서 뜬다(아이는 `lib-epoch-pin.js` 프리로드 · env `E2E_WORLD_EPOCH`). `T2044_NO_PIN=1` = 종전(기점 0 · 벽시계).
+const PIN = process.env.T2044_NO_PIN !== '1', W0 = Date.now(), PINF = path.join(__dirname, 'lib-epoch-pin.js');
 const KNOBS = ['T2044_WELCOME_ONCE', 'T1529_WELCOME_BOX', 'T1453_VIEW_SEND', 'T1493_ROAD_BOX', 'T1163_WELCOME_SIG'];
 
 let pass = 0, fail = 0;
@@ -41,7 +45,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── 띄우기 ──────────────────────────────────────────────────────────────────────────
 const procs = [];
-function sp(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] });
+function sp(file, env) { const p = spawn(process.execPath, (env.E2E_WORLD_EPOCH != null ? ['-r', PINF] : []).concat([path.join(ROOT, 'server', file)]), { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] });
   p._o = ''; p.stdout.on('data', (b) => { if (p._o.length < 4e6) p._o += b; }); p.stderr.on('data', (b) => { if (p._o.length < 4e6) p._o += b; }); procs.push(p); return p; }
 async function stopAll() { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} } procs.length = 0; await sleep(800); }
 function prePatch(pairs) {   // 존 아이가 컴파일 직전에 글자를 바꾼다(파일 무변)
@@ -53,26 +57,28 @@ M.prototype._compile=function(c,fn){if(fn===S)for(const [a,b] of P)c=c.replace(a
 async function boot(env, bait) {
   await stopAll();
   const D = path.join(WD, 'run-' + Math.random().toString(36).slice(2, 7)); fs.mkdirSync(D);
-  const c = sp('central.js', { PORT: String(CPORT), DB_PATH: path.join(D, 'central.db'), PUBLIC_HOST: 'localhost', ENABLED_ZONES: ZID });
+  const epoch = PIN ? Date.now() - W0 : 0, pinEnv = PIN ? { E2E_WORLD_EPOCH: String(epoch) } : {};   // ★[T2126] 띄우는 순간의 세계 시각 = W0(팔마다 같음)
+  const c = sp('central.js', Object.assign({ PORT: String(CPORT), DB_PATH: path.join(D, 'central.db'), PUBLIC_HOST: 'localhost', ENABLED_ZONES: ZID }, pinEnv));
   const cu = await FB.waitUp(c, /central server up on/, { name: 'central' }); if (!cu.ok) return { ok: false, why: 'central ' + cu.why };
   const zenv = Object.assign({ PORT: String(ZPORT), ZONE_ID: ZID, DB_PATH: path.join(D, 'w.db'), CENTRAL_URL: `http://localhost:${CPORT}`, PUBLIC_HOST: 'localhost',
-    ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0' }, env);
+    ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0' }, pinEnv, env);
   const e = Object.assign({}, process.env, zenv); for (const k of KNOBS) if (!(k in env)) delete e[k];
   const pre = prePatch([[FIX.from, FIX.to]].concat(bait ? [[bait.from, bait.to]] : []));
-  const z = spawn(process.execPath, ['-r', pre, path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env: e, stdio: ['ignore', 'pipe', 'pipe'] });
+  const z = spawn(process.execPath, ['-r', pre].concat(PIN ? ['-r', PINF] : []).concat([path.join(ROOT, 'server', 'zone.js')]), { cwd: ROOT, env: e, stdio: ['ignore', 'pipe', 'pipe'] });
   z._o = ''; z.stdout.on('data', (b) => { if (z._o.length < 4e6) z._o += b; }); z.stderr.on('data', (b) => { if (z._o.length < 4e6) z._o += b; }); procs.push(z);
   const zu = await FB.waitUp(z, /zone server up on/, { name: ZID, capMs: 300000 });
-  return { ok: zu.ok, why: zu.why, z };
+  return { ok: zu.ok, why: zu.why, z, worldMs: Date.now() - epoch };   // ★[T2126] 존이 선 때의 세계 시각(적기만)
 }
 
 // ── 소켓 — welcome 건물 id · welcome 앞 방송 id · welcome 뒤 방송 id(받은 차례 그대로) ─────────────────────────
 function sock(q) {
   const ws = new WebSocket(`ws://127.0.0.1:${ZPORT}/?${q}`, { perMessageDeflate: false });
-  const S = { ws, wel: null, welIds: new Set(), pre: [], post: [], removed: new Set(), ticks: 0 };
+  const S = { ws, wel: null, welIds: new Set(), pre: [], post: [], removed: new Set(), ticks: 0, info: new Map() };
+  const keep = (b) => { if (!b || S.info.has(b.id)) return; const o = {}; for (const [k, v] of Object.entries(b)) if (v == null || typeof v !== 'object') o[k] = v; S.info.set(b.id, o); };   // ★[T2126] 갈린 건물을 적으려고 — 원시 칸만
   ws.on('message', (d) => {
     let m; try { m = JSON.parse(String(d)); } catch (e) { return; }
-    if (m.type === 'welcome' && !S.wel) { S.wel = m; for (const b of m.buildings || []) S.welIds.add(b.id); }
-    else if (m.type === 'buildings_spawn') { const a = S.wel ? S.post : S.pre; for (const b of m.buildings || []) a.push(b.id); }
+    if (m.type === 'welcome' && !S.wel) { S.wel = m; for (const b of m.buildings || []) { S.welIds.add(b.id); keep(b); } }
+    else if (m.type === 'buildings_spawn') { const a = S.wel ? S.post : S.pre; for (const b of m.buildings || []) { a.push(b.id); keep(b); } }
     else if (m.type === 'buildings_removed') for (const id of m.ids || []) S.removed.add(id);
     else if (m.type === 'tick') S.ticks++;
   });
@@ -95,10 +101,17 @@ async function runArm(env, bait) {
   let last = -1, still = 0;
   for (let k = 0; k < 400 && still < 30; k++) { await sleep(100); const n = P0.pre.length + P0.post.length + P1.post.length; if (n === last) still++; else { still = 0; last = n; } }
   R.P0 = { pre: P0.pre.slice(), post: P0.post.slice(), wel: P0.welIds.size, held: held(P0) };
-  R.P1 = { welN: P1.welIds.size, pre: P1.pre.length, post: P1.post.slice(), held: held(P1) };
+  R.P1 = { welN: P1.welIds.size, pre: P1.pre.length, post: P1.post.slice(), held: held(P1), info: P1.info };
+  R.worldMs = bt.worldMs;
   R.again = P1.post.filter((id) => P1.welIds.has(id)).length;   // welcome 에 실린 건물을 welcome 뒤 방송으로 또 받은 수
   const seen = new Set(P1.welIds); R.dupAfter = 0; for (const id of P1.post) { if (seen.has(id)) R.dupAfter++; seen.add(id); }
   P0.close(); P1.close(); return R;
+}
+// ★[T2126] 갈린 건물 — 이 팔에만 · 되돌림 팔에만 쥔 id 와 그 건물 칸(종류 · 자리 · 임자 · 세운 때)
+function heldDiff(R, OLD) {
+  const only = (A, B, info) => [...A.held].filter((x) => !B.held.has(x)).slice(0, 4).map((id) => J(info.get(id) || { id }));
+  const a = only(R.P1, OLD.P1, R.P1.info), b = only(OLD.P1, R.P1, OLD.P1.info);
+  return (a.length || b.length) ? ` · 이 팔만 ${a.join(' ') || '-'} · 되돌림만 ${b.join(' ') || '-'} · 세계 ms ${R.worldMs} ↔ ${OLD.worldMs}` : '';
 }
 const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 const sameSeq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -107,7 +120,7 @@ function judge(R, OLD, label) {   // R = 이 팔 · OLD = 같은 box 손잡이�
   const add = (id, c, m, d) => out.push({ id, c: !!c, m, d });
   if (R.why || OLD.why) { add('pre', false, `[전제] ${label} 판이 섰다`, R.why || OLD.why); return out; }
   add('once', R.dupAfter === 0 && R.again === 0, `${label} ★P1 이 welcome 에 실린 건물을 welcome 뒤 방송으로 또 받지 않는다`, `또 받음 ${R.again} · 겹침 ${R.dupAfter}`);
-  add('held', sameSet(R.P1.held, OLD.P1.held) && R.P1.held.size >= 100, `${label} ★P1 이 쥔 건물 id 집합 = 되돌림 팔(빠짐 0 · 늘음 0)`, `고침 ${R.P1.held.size} · 되돌림 ${OLD.P1.held.size}`);
+  add('held', sameSet(R.P1.held, OLD.P1.held) && R.P1.held.size >= 100, `${label} ★P1 이 쥔 건물 id 집합 = 되돌림 팔(빠짐 0 · 늘음 0)`, `고침 ${R.P1.held.size} · 되돌림 ${OLD.P1.held.size}${heldDiff(R, OLD)}`);
   add('p0', sameSeq(R.P0.pre.concat(R.P0.post), OLD.P0.pre.concat(OLD.P0.post)) && R.P0.post.length >= 300, `${label} ★이미 있던 손님 P0 이 받는 방송 id 열 = 되돌림 팔(방송은 그대로)`, `고침 ${R.P0.post.length} · 되돌림 ${OLD.P0.post.length}`);
   add('count', R.P1.welN + R.P1.pre + R.P1.post.length - R.dupAfter >= R.P1.held.size, `${label} P1 이 받은 건물 수(welcome + 방송 − 겹침)가 쥔 집합을 덮는다`, `${R.P1.welN} + ${R.P1.pre} + ${R.P1.post.length}`);
   return out;
