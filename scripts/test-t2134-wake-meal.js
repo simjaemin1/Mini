@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // @regress
 // @bait 3
-// === scripts/test-t2134-wake-meal.js — 들에서 쓰러져 마을 쉼터 갈래로 깨는 그때 T88 ② 그 한 그릇 (T2134 · 끔 기본 `T2134_WAKE_MEAL` · T2144 굶은 손님만) ==========
+// === scripts/test-t2134-wake-meal.js — 들에서 쓰러져 마을 쉼터 갈래로 깨는 그때 T88 ② 그 한 그릇 (T2134 · T2144 켬 기본 `T2134_WAKE_MEAL` · 굶은 손님만) ==========
 // ★왜 [지시 T2134 · T2125 §3 봇 실측] T88 ②(마을 안 구제 = 죽 한 그릇)는 "마을 안에서 쓰러진 길"에만 서 있다. 들에서 쓰러져 마을 쉼터 갈래로
 //   옮겨진 손님은 허기 0 · 갈증 0 그대로 깨어 4.8분 뒤 다시 눕는다. 켬 = 깨는 그 틱에 같은 함수(`_villageMeal`)로 한 끼(때만 앞당김 · 새 수 0).
 // 판(운영 함수 그대로 — 존 아이가 마을 켜고 뜬다 · 쓰러짐 `damagePlayer` → 창 소진 `resolveDowned` → 깨어남 `tickDowned`):
-//   ⓐ 끔(미설정) — 깬 틱 허기 0 · 갈증 0 그대로 · 그 마을 곳간 그대로 · 화면 글에 "죽" 없음(= 종전 글자)
-//   ⓑ 켬 — 깬 틱 허기 = 한 끼(+50) · 갈증 = T88 ② 문턱 바로 위 · 곳간 한 끼만큼 줄음 · 화면 글 "죽 한 그릇"
+//   ⓐ 끔(`'0'`) — 깬 틱 허기 0 · 갈증 0 그대로 · 그 마을 곳간 그대로 · 화면 글에 "죽" 없음(= 종전 글자)
+//   ⓑ 켬(미설정 = 켬 · T2144) — 깬 틱 허기 = 한 끼(+50) · 갈증 = T88 ② 문턱 바로 위 · 곳간 한 끼만큼 줄음 · 화면 글 "죽 한 그릇"
 //   ⓒ 켬 — 곳간에서 나간 양 = 마을 안 구제(T88 ②) 한 끼와 같음(때만 앞당김 — 두 그릇 아님)
 //   ⓓ 켬 · 곳간 빈 마을 — 안 먹임(허기 0 그대로 · 곳간 0 그대로)
 //   ⓔ 켬 · `T88_MEAL=0` — 안 먹임(같은 함수라 T88 되돌림이 이쪽도 끈다)
 //   ⓕ 켬 · 추위로 쓰러져 배부른 손님(허기 · 갈증 100) — 안 먹임 · 곳간 0(T2144 ⓐ · 극단 술어 `Body.extremeness`)
-// 미끼: ㉠ 깨는 자리에서 안 부름(종전 그대로) → ⓑ 빨강 · ㉡ 켬 기본 사본(`!== '0'`) → ⓐ 빨강 · ㉢ 굶음 조건을 뺀 사본(T2134 꼴) → ⓕ 빨강
+// 미끼: ㉠ 깨는 자리에서 안 부름(종전 그대로) → ⓑ 빨강 · ㉡ 끔 기본 사본(`=== '1'`) → ⓑ 빨강 · ㉢ 굶음 조건을 뺀 사본(T2134 꼴) → ⓕ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -22,7 +22,7 @@ const ROOT = path.join(__dirname, '..');
 const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const BAITS = {
   b1: [["(_t2134WakeMeal() && p._diedInWild && sp && sp.vid != null && _t2144Starved(p)) ? _villageMeal(p, sp.vid) : null", 'null']],
-  b2: [["const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL === '1';", "const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL !== '0';"]],
+  b2: [["const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL !== '0';", "const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL === '1';"]],
   b3: [[' && _t2144Starved(p)) ?', ') ?']],
 };
 
@@ -80,14 +80,14 @@ async function child(arm) {
   }
   try {
     const v1 = vils[1] || vils[0], v2 = vils[2] || vils[0], v3 = vils[3] || vils[0], v4 = vils[4] || vils[0];
-    out.a = await wildRun('off', v1, {});
-    out.b = await wildRun('on', v2, { T2134_WAKE_MEAL: '1' });
+    out.a = await wildRun('off', v1, { T2134_WAKE_MEAL: '0' });
+    out.b = await wildRun('on', v2, {});
     // ⓒ 마을 안 구제(T88 ②) 한 끼 — 같은 마을 쉼터에서 쓰러짐
-    { delete process.env.T2134_WAKE_MEAL; const sh = SV.shelterOf(v2.id); const q = mk('inv', sh.x, sh.y); q.hunger = 0; q.thirst = 0; const f0 = food(v2.id);
+    { process.env.T2134_WAKE_MEAL = '0'; const sh = SV.shelterOf(v2.id); const q = mk('inv', sh.x, sh.y); q.hunger = 0; q.thirst = 0; const f0 = food(v2.id);
       H.damagePlayer(q, 200, 'extreme:hunger+thirst'); H.resolveDowned(q); out.c = { inVil: q._diedInWild === false, dFood: +(f0 - food(v2.id)).toFixed(4), hunger: Math.round(q.hunger), thirst: Math.round(q.thirst) }; H.players.delete(q.pid); }
-    out.d = await wildRun('empty', v3, { T2134_WAKE_MEAL: '1' }, true);
-    out.e = await wildRun('t88off', v4, { T2134_WAKE_MEAL: '1', T88_MEAL: '0' });
-    out.f = await wildRun('coldfull', vils[5] || vils[0], { T2134_WAKE_MEAL: '1' }, false, true);
+    out.d = await wildRun('empty', v3, {}, true);
+    out.e = await wildRun('t88off', v4, { T88_MEAL: '0' });
+    out.f = await wildRun('coldfull', vils[5] || vils[0], {}, false, true);
     out.floorT = Math.floor(100 * (1 - Bd.extremeAt('thirst'))) + 1;
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 400); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
@@ -109,8 +109,8 @@ ok(!R.err && !M1.err && !M2.err && !M3.err, '[전제] 아이 넷이 다 돌았�
 ok(R.vils >= 5 && R.a && R.a.down && R.a.wild && R.a.up && R.b && R.b.wild && R.b.up, '[전제] 쉼터 선 마을 다섯 넘음 · 들에서 쓰러져(사망 갈래) 마을 쉼터 갈래에서 깼다', `${R.vils} · ${JSON.stringify(R.a)}`);
 const A_ = (o) => o && o.hunger === 0 && o.thirst === 0 && o.dFood === 0 && !/죽 한 그릇/.test(o.note);
 const B_ = (o) => o && o.hunger === 50 && o.thirst === R.floorT && o.dFood > 0 && /죽 한 그릇/.test(o.note);
-ok(A_(R.a), 'ⓐ 끔(미설정) — 깬 틱 허기 0 · 갈증 0 · 곳간 그대로 · 화면 글 종전', JSON.stringify(R.a));
-ok(B_(R.b), 'ⓑ ★★켬 — 깬 틱 허기 +50 · 갈증 문턱 바로 위 · 곳간 줄음 · "죽 한 그릇"', `${JSON.stringify(R.b)} · 갈증 문턱 위 ${R.floorT}`);
+ok(A_(R.a), 'ⓐ 끔(`\'0\'`) — 깬 틱 허기 0 · 갈증 0 · 곳간 그대로 · 화면 글 종전', JSON.stringify(R.a));
+ok(B_(R.b), 'ⓑ ★★켬(미설정 = 켬) — 깬 틱 허기 +50 · 갈증 문턱 바로 위 · 곳간 줄음 · "죽 한 그릇"', `${JSON.stringify(R.b)} · 갈증 문턱 위 ${R.floorT}`);
 ok(R.c && R.c.inVil && R.b && Math.abs(R.c.dFood - R.b.dFood) < 1e-6 && R.c.hunger === R.b.hunger && R.c.thirst === R.b.thirst, 'ⓒ ★켬 한 끼 = 마을 안 구제(T88 ②) 한 끼와 같은 양 · 같은 몸(때만 앞당김)', `${JSON.stringify(R.c)} ↔ ${R.b && R.b.dFood}`);
 ok(R.d && R.d.up && R.d.hunger === 0 && R.d.dFood === 0 && !/죽 한 그릇/.test(R.d.note), 'ⓓ 켬 · 곳간 빈 마을 — 안 먹임', JSON.stringify(R.d));
 ok(R.e && R.e.up && R.e.hunger === 0 && R.e.dFood === 0, 'ⓔ 켬 · `T88_MEAL=0` — 안 먹임(같은 함수)', JSON.stringify(R.e));
@@ -120,7 +120,7 @@ console.log('\n미끼');
 const SRC = fs.readFileSync(ZFILE, 'utf8');
 const k1 = LB.count(SRC, BAITS.b1[0][0]), k2 = LB.count(SRC, BAITS.b2[0][0]), k3 = LB.count(SRC, BAITS.b3[0][0]);
 ok(k1 === 1 && !M1.err && !B_(M1.b), '미끼 ㉠ — 바꾼 자리 1곳(깨는 자리에서 안 부름 = 종전) → ⓑ 빨강', `${k1} · ${JSON.stringify(M1.b)}`);
-ok(k2 === 1 && !M2.err && !A_(M2.a), '미끼 ㉡ — 바꾼 자리 1곳(켬 기본 사본) → ⓐ 빨강', `${k2} · ${JSON.stringify(M2.a)}`);
+ok(k2 === 1 && !M2.err && !B_(M2.b), '미끼 ㉡ — 바꾼 자리 1곳(끔 기본 사본 `=== \'1\'`) → ⓑ 빨강', `${k2} · ${JSON.stringify(M2.b)}`);
 ok(k3 === 1 && !M3.err && !F_(M3.f), '미끼 ㉢ — 바꾼 자리 1곳(굶음 조건 뺌 = T2134 꼴) → ⓕ 빨강', `${k3} · ${JSON.stringify(M3.f)}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

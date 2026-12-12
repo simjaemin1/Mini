@@ -3178,7 +3178,7 @@ const _t88Meal     = () => process.env.T88_MEAL      !== '0';   // ② 마을 �
 //   ⇒ 규칙은 그대로 "죽 한 그릇까지" — 새 그릇이 아니라 **주는 때만** 깨는 순간으로 앞당긴다.
 //   같은 함수(`_villageMeal` — 정본 둘 · 곳간 비면 안 먹임 · `T88_MEAL=0` 이면 이쪽도 안 먹임)를 부른다(사본 0 · 새 수 0).
 //   끔 기본(`=== '1'` · 부를 때 읽음) · 끔 = 종전 글자(깨는 자리에 마을 칸도 안 적는다).
-const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL === '1';
+const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL !== '0';   // ★[T2144 PM 결정] 켬 기본(미설정 = 켬 · '0' 만 끔) — 마을 세계 값 무변
 // ★[T2144 ⓐ] 먹이는 것은 **허기 · 갈증이 극단인 손님만** — 극단 술어는 몸 정본 그대로(`Body.extremeness` · 문턱 `extremeAt` · 새 수 0).
 //   추위로 쓰러져 배부른 손님은 안 먹인다(T2134 ㉯③ 끔 0 → 켬 1 그릇이던 것). T88 ②(마을 안에서 쓰러진 길)는 안 건드린다.
 const _t2144Starved = (p) => ['hunger', 'thirst'].some((a) => Body.extremeness(a, 1 - Math.max(0, Math.min(100, Number(p[a]) || 0)) / 100) > 0);
