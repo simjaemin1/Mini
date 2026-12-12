@@ -10256,6 +10256,17 @@ function handlePlayerInput(player, raw) {
     send(player.ws, { type: '__e2e_t2133', on: T2133_ONE_CALENDAR, noSpoil: T2133_NO_SPOIL, zoneDay: zd, econDay: gameDayNow(), off, hud: calendarNow(),
       cropSeason: Crops.seasonOfDay(zd), sowLettuce: !!Crops.canSowOn('lettuce', zd), sowable: Crops.sowableOn(zd), coldSeason: ev.seasonOf(T2133_ONE_CALENDAR ? zd - off : zd), seasonCold: seasonColdNow(), spoilDayExp: sp });
   }
+  else if (E2E_GIVE && msg.type === '__e2e_lots') {   // ★[T2145] 판정 재료 — 쥔 로트 날것(열쇠 k · 찍힌 날 d · 노출 e · 정산 t) · 로트 시계 · 펼침 값(테스트 손잡이 · 읽기 전용 · 값 무변)
+    const it = String(msg.item || 'meat_raw'), zd = zoneGameDay(), raw = JSON.parse(JSON.stringify(Lots.of(player, it) || []));
+    let v = null; try { v = Lots.view(player, it, player.inventory || {}, zd); } catch (e) { v = { err: String(e && e.message) }; }
+    let box = null;   // 상자(`msg.bid`) 안 같은 품목 레코드 — 신선도는 정본 `Spoil.exposureOf`(지금 날 · 순간 시계)
+    if (msg.bid) { const b = buildings.get(msg.bid); const recs = (b && b.data && b.data._lots && b.data._lots[it]) || []; const Sp = require('./spoil');
+      box = recs.map((r) => ({ k: r.k, n: r.n, e: r.e, t: r.t, m: r.m, w: r.w, fresh: Sp.freshnessOf(it, Sp.exposureOf(r, zd)) })); }
+    let ground = null;   // 곁(200px) 땅에 둔 같은 품목 꾸러미의 로트
+    if (msg.ground) { const Sp = require('./spoil'); ground = [];
+      for (const gi of groundItems.values()) if (gi.item === it && Math.hypot(gi.x - player.x, gi.y - player.y) < 200) for (const r of (gi.lots || [])) ground.push({ gid: gi.id, k: r.k, n: r.n, e: r.e, t: r.t, m: r.m, w: r.w, fresh: Sp.freshnessOf(it, Sp.exposureOf(r, zd)) }); }
+    send(player.ws, { type: '__e2e_lots', item: it, have: (player.inventory || {})[it] || 0, zoneMs: zoneGameMs(), lotMs: Lots.nowMs(), lotDayMs: Lots.dayMs(), zoneDay: zd, raw, view: v && v.lots ? v.lots : v, box, ground });
+  }
   else if (E2E_GIVE && msg.type === '__e2e_warm') {   // ★[T1403] 판정 재료 — 선 자리가 불 곁인가(몸 데우기 정본 `isNearCampfire` 그대로 · 테스트 손잡이)
     send(player.ws, { type: '__e2e_warm', warm: !!isNearCampfire(player) });
   }
@@ -13039,7 +13050,11 @@ function _t2133Off() {
   const now = Date.now();
   if (now - _t2133C.at < 1000 && now >= _t2133C.at) return _t2133C.v;
   let v = 0;
-  try { const z = zoneGameMsAt(now) / _SEASON_DAY_MS, t = gameDayT(now).t; if (Number.isFinite(z) && Number.isFinite(t)) v = Math.round(z - t); } catch (e) { v = 0; }
+  //   ★[T2156 곁 · PM 12-13] 마을 시뮬 없는 존(econ 날 없음) = 0 — 종전엔 `gameDayT` 가 벽시계 갈래(`zoneGameDay` 정수 + 세계 phase)로 떨어져
+  //     존 날(`_SEASON_DAY_MS` 자)과 세계 phase(`WORLD.dayLengthMs` 24분 자)를 섞어 반올림했다 — 두 자가 다르면(하네스 `VILLAGE_DAY_MS` 1시간)
+  //     하루의 약 26 % 분에 ±1(벽시계 분 따라 `test-spoil2` ⑥ 빨강). 두 자가 같으면 늘 0 이었다(값 무변). 마을 있는 존은 아래 그대로(바이트 같음).
+  let _e = null; try { _e = SimVillages.econDayT ? SimVillages.econDayT(now) : null; } catch (e) { _e = null; }
+  if (Number.isFinite(_e)) try { const z = zoneGameMsAt(now) / _SEASON_DAY_MS, t = gameDayT(now).t; if (Number.isFinite(z) && Number.isFinite(t)) v = Math.round(z - t); } catch (e) { v = 0; }
   _t2133C = { at: now, v };
   return v;
 }
@@ -16202,7 +16217,7 @@ require('./tidal').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES });
 // ★★[T694 2026-10-11 · 손잡이 `T694_GAME_MEAT=1` — 없음 = 끔 = 이 줄이 아무것도 안 한다(main 바이트)] **사냥 고기 — 표의 주인이 채운다**(위 갯벌 줄과 같은 문법).
 //   곰고기(먹기 = 날고기 줄 그대로) · 구운 사슴·들짐승고기 · 삶은 곰고기(먹기 = `meat_cooked` 줄 그대로 — 날고기 HP 패널티 없음) ·
 //   이름표 · 조리 두 줄(`item: true` — 아래 `doCook` 이 품목으로 낸다). 포만은 바로 아래 열량 유도 한 줄이 채운다.
-require('./game-meat').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES });
+require('./game-meat').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES, CHEST_ALLOWED_ITEMS });   // ★[T2148] 상자 허용 목록도 고기 표에서(사냥 날 · 익힌 고기)
 // ★★★[T59 2026-09-03] **포만감을 여기서 채운다 — 표가 다 모인 마지막 자리다.**
 //   위로 올리면 늦게 주입되는 표(작물·보존식·갯벌)가 옛 손글씨 값을 그대로 들고 남는다 —
 //   실제로 한 번 그렇게 물렸다(굴 3 · 해조 4 가 T52 의 손글씨였다). ⇒ **주입이 다 끝난 뒤 한 번.**

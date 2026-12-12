@@ -77,6 +77,7 @@ function run3(st) {
   const R = (V.t728Stat && V.t728Stat().restored) || {}, d0 = st.world.day | 0;
   const isDue = (c) => (c.state === 'outbound' && d0 >= c.arriveDay) || (c.state === 'inbound' && d0 >= c.returnArriveDay);
   const due = (st.world.caravans || []).filter(isDue).map((c) => ({ id: c.id, s: c.state }));
+  const dueC = (st.world.caravans || []).filter(isDue).map((c) => ({ id: c.id, s: c.state, dep: c.departDay, arr: c.arriveDay, ret: c.returnArriveDay }));   // (T2148 덧 · 진단 칸 — 판정 무변)
   const pop = () => st.world.villages.reduce((a, v) => a + (v.npcs || []).length, 0), fd = () => st.world.villages.reduce((a, v) => a + (v._fdDeadTot || 0), 0);
   const p0 = pop(), f0 = fd(), atom0 = V.__t1806 ? V.__t1806.stat().atom : null; let atomOffDay = null, nSave = 0, atomSaves = 0;
   const nV = st.villages.filter((v) => v.econ && Number.isFinite(v.dbId)).length, real = st.db.saveVillagesAndMeta.bind(st.db);
@@ -88,7 +89,7 @@ function run3(st) {
     const left = due.filter((x) => { const c = (st.world.caravans || []).find((y) => y.id === x.id); return c && c.state === x.s; });
     w({ phase: 'run3', d0, d1: st.world.day | 0, jump: R.jump | 0, rdue: R.due | 0, t1827: R.t1827 || null, due: due.length, dueLeft: left.length, atom0, atomOffDay, atomEnd: V.__t1806 ? V.__t1806.stat().atom : null,
       saves: nSave, atomSaves, wars: st.war && st.war.WARS ? st.war.WARS.length : null, warBodies: st.warBodies ? st.warBodies.size : null, bandNeed: B && B.t1544NeedsCheckpoint ? !!B.t1544NeedsCheckpoint() : null,
-      p0, p1: pop(), f0, f1: fd() });
+      p0, p1: pop(), f0, f1: fd(), leftC: left.map((x) => { const c = (st.world.caravans || []).find((y) => y.id === x.id) || {}; return { id: x.id, s: c.state, dep: c.departDay, arr: c.arriveDay, ret: c.returnArriveDay, from: c.from && c.from.name, to: c.to && c.to.name, xz: c._xzHome ? c._xzHome.zone : null, t707: !!c._t707 }; }), dueC: dueC });
     setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
   }, 20);
 }
