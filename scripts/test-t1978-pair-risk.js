@@ -39,11 +39,12 @@ check('ⓐ 끔(0 · banana) = 같은 답 · 설치 0 · 원 읽기 그대로 · 
 });
 check('ⓑ 끔 = 옛 코드 글자(T1978 줄을 걷으면 T1978 앞 가지 글자와 같다 · ★[T2027] 켬 기본 머리 줄과 묶음 일곱 손잡이 줄은 견주기에서 뺀다)', () => {
   const REF = '2dd237ecc';   // 이 가지의 T1978 앞(main 7df3f4e16 을 합친 자리)
-  const strip = (s) => s.split('\n').filter((l) => !/T1978|_t1978/.test(l) && !/\[T2027|\[T2077|_t2027Env|^const (T1404_DEN_ROUTE|T1404_GANG_FORAGE|T1404_GANG_SIZE|T1404_RAID_LURK|T1431_RAID_BATTLE|T1460_DEN_LAND|T1469_DEN_MOVE) = /.test(l) && !/\[T1551\] day \$\{_d\} 길목 표/.test(l)).join('\n');   // ★[T1992] land1127(길 규칙) 이 그 뒤에 바꾼 길목 표 로그 두 줄은 견주기에서 뺀다(T1978 무관)
+  const strip = (s) => s.split('\n').filter((l) => !/T1978|_t1978/.test(l) && !/\[T2027|\[T2077|\[T2093\] 켬 = |_t2027Env|^const (T1404_DEN_ROUTE|T1404_GANG_FORAGE|T1404_GANG_SIZE|T1404_RAID_LURK|T1431_RAID_BATTLE|T1460_DEN_LAND|T1469_DEN_MOVE) = /.test(l) && !/\[T1551\] day \$\{_d\} 길목 표/.test(l)).join('\n');   // ★[T1992] land1127(길 규칙) 이 그 뒤에 바꾼 길목 표 로그 두 줄은 견주기에서 뺀다(T1978 무관)
   for (const rel of ['server/bandits.js', 'sim/economy-sim-v2.js']) {
     const now = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     let cut = now.replace(/\/\/ ★★\[T1978 [\s\S]*?\nconst T1978_PAIR_RISK[^\n]*\n/, '').replace(/\/\/ ★★\[T1978 [\s\S]*?\n\}\n(?=function _legRiskV2)/, '');
     cut = cut.replace(', t2077: gangs.filter(g=>g._t1404M).map(g=>[g,g._t1404M])', '');   // ★[T2077 · 2026-12-12] 원자 저장의 단 통행 기억 칸(되살림 줄은 위 strip 의 `[T2077` 로 빠진다)
+    cut = cut.replace(/module\.exports = \{ tickSubsistence,   \/\/ ★\[T2093\][^\n]*\n/, 'module.exports = {\n');   // ★[T2093 · land1145] 자급 인출 손잡이 두 줄(당김 건너뜀 줄은 위 strip · 내보내기 머리는 여기서 종전 글자로)
     cut = cut.replace(/function _t1978Hit[\s\S]*?\n\}\nfunction _t1978Decay[\s\S]*?\n\}\n/, '');
     cut = cut.replace(/  if \(T1978_PAIR_RISK\) world\.banditPairRisk = [\s\S]*?\n  \};\n/, '');
     cut = cut.replace(' if (T1978_PAIR_RISK) S.t1978 = new Map();', '').replace(/module\.exports = \{ t1978: [^\n]*?pairs: \(\) => S\.pairs \}, /, 'module.exports = { ');
