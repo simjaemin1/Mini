@@ -9,6 +9,7 @@
 //      slice = 틱 문만 되풀이(시계를 부를 때마다 60 ms 앞으로 — 한 틱에 쌍 하나) → 끝 캐시(쌍 · 길) · 지운 영속 행 · 버린 수 · 데우기 줄이 one 과 같다 · 틱 여럿으로 나뉘었다
 //      mid   = slice + 첫 틱 뒤에 one 이 버린 쌍을 읽는다(그 쌍만 먼저 본다 → 없음) → 끝도 one 과 같다
 //      iter  = slice + 첫 틱 뒤에 쌍을 통째로 훑는다(남은 쌍을 다 본다 → one 의 끝 쌍 목록) → 끝도 one 과 같다
+//   ③ 썩음 셈(`spoil.cumExposure`) — 묵은 로트와 지금을 번갈아 물어도 떠난 창 둘의 하루치 노출을 다시 쓴다: 종전 셈 사본과 누적 값 비트 같음 · 세 배 넘게 빠름
 //   ② 미끼 둘(이 파일이 아이로 실린다 · `T2139_BAIT`) — 한 자리만 되돌린 사본:
 //      `noKey`  = 읽기 문에서 안 본 쌍을 먼저 보지 않는다 → mid 의 읽기가 막힌 옛 길을 받는다(빨강)
 //      `noIter` = 통째로 훑는 문에서 남은 쌍을 다 보지 않는다 → mid 의 훑기가 one 의 끝 쌍 목록과 다르다(빨강)
@@ -79,7 +80,28 @@ function child(arm, bait) {
   process.stdout.write('@@' + JSON.stringify(out) + '\n');
 }
 
-if (process.env.T2139_ARM) { child(process.env.T2139_ARM, process.env.T2139_BAIT || ''); }
+//   ③ 썩음 셈 아이 — 묵은 로트(지금보다 2만 날 앞 · 200날 퍼짐)와 지금을 번갈아 4,000번 묻는다 · `noMem` = 떠난 창 기억을 안 쓰는 사본(종전 셈)
+function spChild(noMem) {
+  const SF = path.join(ROOT, 'server', 'spoil.js');
+  if (noMem) {
+    const Module = require('module'), _c = Module.prototype._compile;
+    Module.prototype._compile = function (content, filename) {
+      if (filename === SF) { const n = LB.count(content, 'const x = _t2139Dx(t, last);'); process.stdout.write('@@n' + n + '\n'); content = content.replace('const x = _t2139Dx(t, last);', 'const x = dayExposure(last, t.e, t.w);'); }
+      return _c.call(this, content, filename);
+    };
+  }
+  const _log = console.log; console.log = () => {};
+  const S = require(SF);
+  let rnd = 12345; const R = () => (rnd = (rnd * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const now0 = 1247965.3, out = []; const t0 = Date.now();
+  for (let i = 0; i < 4000; i++) { const d = (i % 2) ? now0 + i * 0.0001 : 1227200 + R() * 200; out.push(S.cumExposure(d, i % 7 ? 0 : 0.123, i % 3 ? 0 : 0.55)); }
+  const ms = Date.now() - t0;
+  console.log = _log;
+  process.stdout.write('@@' + JSON.stringify({ ms, out: out.map((x) => x.toString(36)).join(','), avail: require(path.join(ROOT, 'server', 'weather.js')).available() }) + '\n');
+}
+
+if (process.env.T2139_SP) spChild(process.env.T2139_SP === 'old');
+else if (process.env.T2139_ARM) { child(process.env.T2139_ARM, process.env.T2139_BAIT || ''); }
 else {
   let fail = 0;
   const ok = (c, name, det) => { console.log(`${c ? '✅' : '❌'} ${name}${det ? ' — ' + det : ''}`); if (!c) fail++; };
@@ -98,10 +120,15 @@ else {
   ok(!mid.bad && mid.midRead.length === one.dropped.length && mid.midRead.every((x) => x === 'gone'), '★mid — 첫 틱 뒤 읽은 버릴 쌍은 다 없음(그 쌍만 먼저 봄)', `읽음 ${cnt(mid.midRead)} · 먼저 본 쌍 ${mid.stat && mid.stat.keyForce}`);
   ok(!mid.bad && mid.sig === one.sig && mid.dels === one.dels && mid.drop === one.drop && mid.warm === one.warm, '★mid 끝 = one 끝', `다 본 수 ${mid.stat && mid.stat.finish}`);
   ok(!it.bad && it.midIter === one.keys && it.sig === one.sig && it.dels === one.dels && it.warm === one.warm, '★iter — 첫 틱 뒤 통째로 훑은 쌍 = one 의 끝 쌍 · 끝도 같다', `다 본 수 ${it.stat && it.stat.finish} · 틱 ${it.ticks}`);
+  console.log('③ 썩음 셈 — 떠난 창 기억 ↔ 종전 셈');
+  const spRun = (m) => { const r = spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { T2139_SP: m }), encoding: 'utf8', maxBuffer: 64 << 20, timeout: 300000 }); const ln = (r.stdout || '').split('\n'); const j = ln.find((l) => l.startsWith('@@{')), n = ln.find((l) => l.startsWith('@@n')); return j ? Object.assign(JSON.parse(j.slice(2)), { n: n ? +n.slice(3) : null }) : { bad: true }; };
+  const spN = spRun('new'), spO = spRun('old');
+  ok(!spN.bad && !spO.bad && spN.avail && spO.n === 1 && spN.out === spO.out, '★묵은 로트 ↔ 지금 번갈아 4,000번 — 누적 노출 비트 같음(날씨 정본 붙음)', `종전 셈 사본 바꾼 자리 ${spO.n} · ${spO.ms} ms → ${spN.ms} ms`);
+  ok(!spN.bad && !spO.bad && spN.ms * 3 < spO.ms, '떠난 창 기억이 다시 쌓기를 덜었다(세 배 넘게 빠름)', `${spO.ms} ms → ${spN.ms} ms`);
   console.log('② 미끼 — 한 자리만 되돌린 사본');
   const bk = run('mid', 'noKey', one.dropped), bi = run('iter', 'noIter');
   ok(bk.n === 1 && !bk.bad && bk.midRead.some((x) => x === 'stale'), '★미끼 noKey — 읽기 문이 안 본 쌍을 먼저 안 보면 막힌 옛 길을 받는다(빨강)', `바꾼 자리 ${bk.n} · 읽음 ${cnt(bk.midRead)}`);
   ok(bi.n === 1 && !bi.bad && bi.midIter !== one.keys, '★미끼 noIter — 통째로 훑는 문이 남은 쌍을 안 보면 쌍 목록이 one 끝과 다르다(빨강)', `바꾼 자리 ${bi.n} · 훑은 쌍 ${bi.midIter && bi.midIter.split(',').length} ↔ one 끝 ${one.keys.split(',').length}`);
-  console.log(`\n결과: ${8 - fail} 통과 · ${fail} 실패`);
+  console.log(`\n결과: ${10 - fail} 통과 · ${fail} 실패`);
   process.exit(fail ? 1 : 0);
 }
