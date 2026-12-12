@@ -12444,7 +12444,7 @@ function _t1518NpcCold(p, now) {
 //   켬 = 밖인 마을 몸에 플레이어 `_gaugeStep` 이 `Body.tick` 에 넘기는 칸 그대로(불 곁 `isNearCampfire` · 실내 거짓 · 땔감 먹는 불 몫 `_t1565Phi` · 마을 화덕 몫 `_t2117Phi` ·
 //   완충 · 바람 · 수관 · 현지 위상 · 옷)로 몸 정본 두 함수(`coldStep` · `hpDebtStep` — 집 안 갈래와 같은 둘)를 부르고 `takeHpDamage` 를 정본 피해 문 `damagePlayer` 로 낸다.
 //   새 수 0(문턱 · 배수 없음) · 집 안 갈래 · 플레이어 길 무변 · 시계 = 지난번 이 문을 지난 때부터(쓸기 1초 박자 · 따라잡기 0).
-const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD === '1';
+const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD !== '0';   // ★[T2136] 미설정 = 켬(PM 결정 · 재민 "플레이어와 NPC 같은 규칙") · `'0'` = 끔(종전)
 const _t2128Stat = { n: 0, hpLost: 0, froze: 0, hurt: new Set(), nightN: 0 };
 function _t2128Env(p, now) {   // 플레이어 `_gaugeStep` 의 몸 칸(추위 축만 읽는 것) — 하네스가 같은 자리 플레이어 칸과 견준다
   const clothes = getEquippedEquipment(p, 'clothes');
@@ -12667,7 +12667,7 @@ function _hutHearthOf(p) {
 //   켬 = 마을 소유 움집 · 의뢰 집 · 쉼터 화덕(T1066 · 플레이어 완공 앵커 'hut' 행이 없는 캐리어)은 참 / 거짓이 아니라 그 마을 `t1518HearthF`(= 같은 움집의 마을 몸이 읽는 f):
 //     f ≥ 1 → 종전 "불 곁" 그대로 · f < 1 → 불 곁 아님 + 몸 칸 `fireF` · `villageFuelF` = f(마을 몸 `t1518NpcColdStep` 과 같은 칸 · 같은 식 · 새 수 0) · f 0 = 불 없음(요리 시설도 아님).
 //   플레이어가 지은 움집 화덕(앵커 있음)은 안 건드린다(S4 T2096 · `T1565_FIRE_FUEL` 줄기). 마을을 못 찾는 캐리어 = 종전(공짜 불).
-const T2117_VILLAGE_HEARTH_FUEL = process.env.T2117_VILLAGE_HEARTH_FUEL === '1';
+const T2117_VILLAGE_HEARTH_FUEL = process.env.T2117_VILLAGE_HEARTH_FUEL !== '0';   // ★[T2136] 미설정 = 켬(PM 결정) · `'0'` = 끔(종전)
 function _t2117Vil(b) { return !!(b && b.hearth && b.carrier && !_t1438AnchorOf(b.carrier.data && b.carrier.data.hut)); }
 function _t2117Warm(b) { return !T2117_VILLAGE_HEARTH_FUEL || _t2117F(b) >= 1; }   // 불 곁 문(100 px 줄 · 움집 발자국 줄이 같이 읽는다)
 function _t2117F(b) {
