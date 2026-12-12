@@ -1,0 +1,123 @@
+{
+ "corner": 3,
+ "engine": "chrome",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T10:11:05.141Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1892ms)",
+ "bootMs": 38573,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "158.0.8127.36",
+ "enterMs": 15344,
+ "load": {
+  "welcome": {
+   "chars": 6499101,
+   "parseMs": 31.4
+  },
+  "total": 14938,
+  "at": {
+   "click": 1543,
+   "ws": 1544.3999999999069,
+   "open": 1626.6000000000931,
+   "welcomeRx": 15262.600000000093,
+   "welcomeDone": 15584.700000000186,
+   "frame1": 16319.100000000093,
+   "input": 16481,
+   "settle": 33649.5
+  }
+ },
+ "sec": {
+  "welcome": 13.72,
+  "frame1": 14.78,
+  "input": 14.94
+ },
+ "pos0": {
+  "abs": [
+   440848,
+   109872
+  ],
+  "local": [
+   30864,
+   59888
+  ],
+  "blds": 0,
+  "nWelcomes": 1
+ },
+ "settleSec": 12,
+ "a0": {
+  "k": 0,
+  "welcomeChars": 6499101,
+  "hfHit": false,
+  "terrainInWelcome": true,
+  "welcomeBuildings": 25604,
+  "local": [
+   30864,
+   59888
+  ],
+  "my": {
+   "x": 440848,
+   "y": 109872
+  },
+  "viewN": 0,
+  "viewInWelcome": 0,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 8,
+  "lightN": 0,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {},
+  "dups": 2760,
+  "dupsRef": 0,
+  "bidsN": 25604,
+  "spawnMsgs": 22,
+  "spawnN": 2640,
+  "spawnChars": 528286,
+  "totalHeld": 0,
+  "gap10": 7,
+  "errs": [],
+  "nWelcomes": 1,
+  "rafFrames": 1721
+ },
+ "onb": {
+  "state": true,
+  "quest": false,
+  "greet": false,
+  "greetLines": 0,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": ""
+ },
+ "onbWaitedSec": 62,
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자1Fk2 (anon_ZYGedZLx1Fk2) tribe=없음 spawn=(30848,59872)",
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자1Fk2 (anon_ZYGedZLx1Fk2) tribe=없음 spawn=(30864,59888)"
+  ],
+  "central": [
+   "[central/db] guest_token 컬럼 추가됨",
+   "[central] 게스트 신원 발급: anon_ZYGedZLx1Fk2"
+  ]
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 174
+}

@@ -8,6 +8,7 @@
     _t1630Frame();              // ★[T1630] 눈 층 — 프레임 머리(마스크 몫 · 셈 넘기기 · 훅 한 번) · 그리기 0(10-r1-terrain)
     // 14.51: 진행 중 build/dismantle 작업 갱신 (3초 timer)
     updateBuildAction();
+    _ldDrew = true;             // ★[T1657] 여기까지 왔으면 이 판은 세계를 그린다 — 첫 그림 계기(`00-const` `_ldFrame`)가 이 판부터 센다
 
     // 카메라/본인 스프라이트는 보간 위치(myAbsRender)를 사용 → 30Hz 예측을 60fps로 부드럽게.
     // (충돌/로직은 계속 myAbsPredicted 사용 — render 좌표만 보간.)
@@ -450,6 +451,7 @@
     if (_fcS) window._strmAcc = (window._strmAcc || 0) + (performance.now() - _strmT0);   // ★[T1446] 개울
     // === 2) 엔티티 수집 (depth sort용) ===
     const renderables = [];
+    if (T2110_FIRE_GLOW) { _t2110Roofs = []; _t2110G.length = 0; }   // ★[T2110 덧] 밤 불빛 시안 — 프레임마다 새로(끔 기본)
     const renderT = performance.now() - INTERP_DELAY_MS;
     // ★[배치 20 A] 산 세그먼트 — 엔티티와 **같은 목록**에 태워 z 정렬한다(앵커 wx+wy).
     //   따로 그리면 산 뒤에 선 사람이 산 위로 뜬다.
@@ -1002,6 +1004,7 @@
       //   화면 픽셀 비교와 **둘 다** 봐야 자명 통과를 막는다(계약만 보면 렌더가 틀려도 통과한다).
       if (_hutRs.length) window.__cutawayDbg = { lcx: _myLcx, lcy: _myLcy, zone: (c.meta && c.meta.id) || null,
         rects: _hutRs.map((h) => ({ r: h.r.slice(), roofOn: !!h.roofOn })) };
+      if (T2110_FIRE_GLOW) for (const h of _hutRs) if (h.roofOn) _t2110Roofs.push(ox + h.r[0] * CL_BUILDING_SIZE, oy + h.r[1] * CL_BUILDING_SIZE, ox + (h.r[2] + 1) * CL_BUILDING_SIZE, oy + (h.r[3] + 1) * CL_BUILDING_SIZE);   // ★[T2110 덧] 지붕 덮인 집(그 안 불은 안 밝힘)
       if (_fcS) _bdMs += performance.now() - _bdT0;   // ★[T1446] 건물 훑기(움집 렉트 · 컷어웨이 훅 포함)
       for (const m of c.mobs.values()) {
         const pos = sampleAt(m.buf, renderT, m.x, m.y);
@@ -2400,8 +2403,11 @@
       nightGrad.addColorStop(0, `rgba(10, 18, 40, ${0.05 * dk})`);  // 중심도 살짝 어둡게
       nightGrad.addColorStop(0.5, `rgba(8, 14, 32, ${0.45 * dk})`);
       nightGrad.addColorStop(1, `rgba(4, 8, 20, ${0.85 * dk})`);
+      if (T2110_FIRE_GLOW && _t2110G.length) _t2110Night(nightGrad, W, H, dk);   // ★[T2110 덧] 밤 불빛 시안(끔 기본 — 꼬리표 없으면 아래 종전 두 줄)
+      else {
       ctx.fillStyle = nightGrad;
       ctx.fillRect(0, 0, W, H);
+      }
     }
     _mtStage(ctx, 'F_밤후');
 

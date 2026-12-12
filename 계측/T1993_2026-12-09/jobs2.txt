@@ -1,0 +1,2 @@
+g_off_1031|--date 10/31 --wb 0 --run 5 --greetwait 600
+g_on_1031|--date 10/31 --wb 1 --run 5 --greetwait 600

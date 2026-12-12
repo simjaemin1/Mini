@@ -1,0 +1,6 @@
+const f=require("fs");const rd=n=>f.existsSync(n)?f.readFileSync(n,"utf8").trim().split("\n").filter(Boolean).map(JSON.parse):[];
+const md=x=>{x=x.filter(v=>v!=null&&!isNaN(v)).sort((p,q)=>p-q);return x.length?x[x.length>>1]:null};
+const mn=x=>{x=x.filter(v=>v!=null);return x.length?Math.min(...x):null},mx=x=>{x=x.filter(v=>v!=null);return x.length?Math.max(...x):null};
+for(const n of["runs.jsonl","forced.jsonl","fixed.jsonl","leaf.jsonl"]){const g={};for(const r of rd(n)){const o=Object.assign({},r.opts||{});delete o.jseed;const k=r.arm+" k"+r.kbps+" "+JSON.stringify(o);(g[k]=g[k]||[]).push(r)}
+console.log("##",n);for(const k of Object.keys(g).sort()){const x=g[k];const world=x.map(r=>r.frame1Sec!=null?+(r.frame1Sec+(r.leafHoldMs||0)/1000).toFixed(2):null);
+console.log(k,"n",x.length,"miss",x.filter(r=>r.missed62).length,"err",x.filter(r=>r.err).length,"f1",md(x.map(r=>r.frame1Sec)),"[",mn(x.map(r=>r.frame1Sec)),mx(x.map(r=>r.frame1Sec)),"] world",md(world),"KB",md(x.map(r=>r.recvKB)),"greet",md(x.map(r=>r.greetSec)),"hold",md(x.map(r=>r.leafHoldMs)),"cap",x.filter(r=>r.leafCapHit).length,"sf",x.filter(r=>r.summerFirst).length,"leafKB",md(x.map(r=>r.leafKB)),"close",x.reduce((s,r)=>s+(r.sockCloses|0),0),"asks",md(x.map(r=>r.onbStateAsks)),"aut",x.filter(r=>r.cal&&r.cal.season==="autumn").length)}}

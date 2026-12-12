@@ -80,4 +80,17 @@ function shift(ms) {
   global.__t1356Shift = { off, days: off / 86400000 };
   return global.__t1356Shift;
 }
-module.exports = { pin, hold, shift, phaseOk, hourOf, browserSkew, DAY, ENV, SHIFT_ENV, MUST };
+//   ★[T2104] **도는 프로세스의 벽시계를 판 도중에 뛰게** — `jump()` 는 이 프로세스의 `Date` 를 한 번 감싸고, 그 뒤 `add(ms)` 를 부를 때마다
+//     벽시계만 그만큼 앞으로 뛴다(단조 시계 · 타이머 · `performance.now` 는 그대로 — 노트북을 덮었다 연 꼴 중 "벽시계만 뜀" 쪽).
+//     `pin` · `shift` 위에 겹쳐도 된다(먼저 옮긴 시계 위에서 뛴다). 정본 한 자리 — 프리로드 `clock-jump.js` 가 부른다.
+function jump() {
+  if (global.__t2104Jump) return global.__t2104Jump;
+  const RD = Date, rnow = RD.now.bind(RD); let off = 0;
+  const PDate = function (...a) { if (!new.target) return new RD(rnow() + off).toString(); return a.length ? new RD(...a) : new RD(rnow() + off); };
+  PDate.prototype = RD.prototype; Object.setPrototypeOf(PDate, RD);
+  PDate.now = () => rnow() + off; PDate.parse = RD.parse; PDate.UTC = RD.UTC;
+  global.Date = PDate;
+  global.__t2104Jump = { add: (ms) => { off += +ms || 0; return off; }, off: () => off };
+  return global.__t2104Jump;
+}
+module.exports = { pin, hold, shift, jump, phaseOk, hourOf, browserSkew, DAY, ENV, SHIFT_ENV, MUST };
