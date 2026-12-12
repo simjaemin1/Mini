@@ -17283,7 +17283,7 @@ function _lifeAct(npc, s) {   // ★[액션 라벨 가시화] 행동 라벨 세�
   if (npc._lifeAct !== s) { npc._lifeAct = s; npc._lifeActAt = Date.now(); }
 }
 // ★★★[T1422 2026-11-21 · ★재민 11-21 "영토 넓히기나 집 짓기, 필요시 사냥이나 채집 등을 하는 게 맞지 않나..? 만들어"] **쉬러 가기 전 문 하나** —
-//   손잡이 `T1422_SIDE_WORK`(★T2119 켬 기본 · 미설정 = `1` = 넷 다 · `0` = 끔 · 아니면 쉼표 목록 `build,terr,food,wood` — 후보 일마다 나눠 켠다 · 끔 = 종전 바이트).
+//   손잡이 `T1422_SIDE_WORK`(끔 기본 · `1` = 넷 다 · 아니면 쉼표 목록 `build,terr,food,wood` — 후보 일마다 나눠 켠다 · 끔 = 종전 바이트).
 //   종전: 그날 몫이 차면 · 반일 오후(집터 없을 때) · 농부 아침 창을 놓친 날 · 밭 일감이 없는 날(순찰)에 몸은 집 앞 '휴식'(또는 밭 순찰)뿐이다.
 //   켬 — 그 자리들이 `_lifeGoHome(npc, '휴식')` 앞에서 이 함수 하나를 묻는다(자리마다 흩지 않는다). 마을에 지금 할 일이 있으면 그 일의 몸 길을 탄다:
 //     ⓐ `build` 짓다 만 집터(반일 징발과 같은 줄 — 마을 집터 · 의뢰 집터 · `T400_BUILD_ACT` 켬이면 마을 집터는 크루가 진다)
@@ -17305,8 +17305,7 @@ const T1451_SITES = process.env.T1451_SITES === '1';
 const T1451_CREW_FREE = process.env.T1451_CREW_FREE === '1';
 const T1451_FARM_CALL = process.env.T1451_FARM_CALL === '1';
 const _t1451St = { cut: [0, 0], cutMs: [0, 0], call: 0, noCall: 0 };
-const _T1422_K = (() => { const x = (process.env.T1422_SIDE_WORK === undefined || process.env.T1422_SIDE_WORK === '') ? '1' : process.env.T1422_SIDE_WORK; if (x === '0') return null;   // ★[T2119] 켬 기본(판정 30) — 미설정 = `1` · `0` 만 끔
-  const all = ['build', 'terr', 'food', 'wood']; const L = x === '1' ? all : x.split(',').filter((k) => all.indexOf(k) >= 0); return L.length ? new Set(L) : null; })();
+const _T1422_K = (() => { const x = process.env.T1422_SIDE_WORK || ''; if (!x || x === '0') return null; const all = ['build', 'terr', 'food', 'wood']; const L = x === '1' ? all : x.split(',').filter((k) => all.indexOf(k) >= 0); return L.length ? new Set(L) : null; })();
 const T1422_SIDE_WORK = !!_T1422_K;
 const _t1422St = { ask: 0, rest: 0, build: 0, clear: 0, terr: 0, food: 0, wood: 0, why: {}, ms: {}, pd: {} };
 function _t1422Kind(k) { return !!(_T1422_K && _T1422_K.has(k)); }
