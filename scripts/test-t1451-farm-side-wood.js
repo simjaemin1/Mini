@@ -72,14 +72,14 @@ const oOk = (o) => o.calls === 8 && o.whys.length === 5 && o.whys.every((w) => [
 const O0 = ORD(VS);
 ok(oOk(O0), '⑤ 남는 시간 문은 \'휴식\' 앞 자리에서만(여덟 자리 · 까닭 다섯) · 밭 일감 문(`_lifeNextFarmCell`)이 먼저 · 그 뒤 일감 없음에서만', JSON.stringify(O0));
 // ── ⑥ 미끼 ──
-const pa = BAIT('server/villages.js', "(T1451_SITES && j === 'lumberjack' && E.woodActOn(e));", "(T1451_SITES && j === 'lumberjack');");
+const pa = BAIT('server/villages.js', "(T1451_SITES && j === 'lumberjack' && E.woodActOn(e)) || (T2154_SIDE_SITES", "(T1451_SITES && j === 'lumberjack') || (T2154_SIDE_SITES");
 const Ba1 = run({ ...ACT, T1451_SITES: '1' }, SIDE(pa, 5)), Ba0 = run(ACT, SIDE(pa, 5)), Baz = run({ ...ACT, T1451_SITES: '1' }, SIDE(pa, 0));
 ok(Ba1.baitN === 1 && !Ba1.err && !sOk(Ba1, Ba0, Baz), '⑥ 미끼 ⓐ — 바꾼 자리 1곳(색인 칸 문 뺌 — 현장 없이 장부만)인 villages 사본은 ② 빨강', JSON.stringify({ zero: Baz.r, baitN: Ba1.baitN }));
 const Bb = run({ T1422_SIDE_WORK: '1', T325_WOOD_ACT: '1' }, LED(BAIT('sim/economy-sim.js', '      if (productionFormulaOff(v, npc.currentJob)) return;   // T1180: 부산물·현장 0 폴백도 수식 생산이다', '      ')));
 ok(Bb.baitN === 1 && !Bb.err && !lOk(Bb), '⑥ 미끼 ⓑ — 바꾼 자리 1곳(식 닫힘 문 뺌)인 econ 사본은 ③ 빨강(몸 · 식 두 번 셈)', JSON.stringify(Bb));
 const Bc1 = run({ ...FARM, T1451_FARM_CALL: '1' }, FC(BAIT('sim/economy-sim.js', '  if (!t1451CallMul(v)) return Infinity;', '')));
 ok(Bc1.baitN === 1 && !Bc1.err && !fOk(Bc1, F0), '⑥ 미끼 ⓒ — 바꾼 자리 1곳(부름 0 문 뺌)인 econ 사본은 ④ 빨강', JSON.stringify(Bc1));
-const pd = BAIT('server/villages.js', "(T1451_SITES && j === 'lumberjack' && E.woodActOn(e));", "(T1451_SITES && ((j === 'lumberjack' && E.woodActOn(e)) || (j === 'forager' && E.forageActOn(e))));");
+const pd = BAIT('server/villages.js', "(T1451_SITES && j === 'lumberjack' && E.woodActOn(e)) || (T2154_SIDE_SITES", "(T1451_SITES && ((j === 'lumberjack' && E.woodActOn(e)) || (j === 'forager' && E.forageActOn(e)))) || (T2154_SIDE_SITES");
 const Bd1 = run({ ...ACT, T1451_SITES: '1' }, SIDE(pd, 5));
 ok(Bd1.baitN === 1 && !Bd1.err && !sOk(Bd1, S0, Sz), '⑥ 미끼 ⓓ — 바꾼 자리 1곳(채집 색인도 현장 — 채집 몸 갈래는 색인을 안 읽는다)인 villages 사본은 ② 빨강', JSON.stringify({ fr: Bd1.fr, fj: Bd1.fj, baitN: Bd1.baitN }));
 const KK2 = "    const k2 = _lifeNextFarmCell(vil, npc, _farmDay(vil, day));", I2 = "    if (_t1422Side(vil, npc, now, 'farmIdle')) return true;";
