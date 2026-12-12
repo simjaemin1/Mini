@@ -83,18 +83,37 @@ function sig(x, n = 4) { const v = Number(x); return (Number.isFinite(v) && v > 
 //   낼 수 있는 것 = `DEL.fromEcon`(곳간이 받는 재화) · 받을 수 있는 것 = `DEL.toEcon`(대표 아이템이 있는 재화).
 //   그 위에 두 겹을 더 건다:
 //     ⓐ 마을 **내부용 필드**(`_` 로 시작)는 재화가 아니다.
-//     ⓑ **열린 의뢰가 보상으로 약속한 품목**은 팔지 않는다 — 게시판 계약을 거래소가 갉아먹으면
+//     ⓑ **열린 의뢰가 보상으로 약속한 양**은 팔지 않는다 — 게시판 계약을 거래소가 갉아먹으면
 //        플레이어가 낸 뒤에 "갚을 게 없다"를 듣게 된다(게스트보상 배치에서 실제로 겪은 족보).
-function lockedRewards(ledger, vid) {
-  const out = new Set();
-  try { for (const r of (ledger.board(vid) || [])) if (r.rewItem) out.add(r.rewItem); } catch (e) {}
+//   ★[T2172 · 손잡이 없음 · PM 12-12] 종전은 약속한 **품목째** 뺐다 — 삯이 거의 다 곡식이 된 뒤로 날 100 세계 51 마을 중
+//     47 ~ 48 마을이 거래소에서 곡식을 한 톨도 못 내주었다(T2166). 지킬 것은 "약속한 삯은 꼭 갚는다"이지 "그 품목은 안 판다"가 아니다.
+//     ⇒ 품목마다 **아직 갚아야 할 삯의 합**(`reservedRewards`)만 잡아 두고, 내줄 수 있는 양 = min(정본 상한 `payableQty`, 곳간 − 잡아 둔 양).
+//     견적 · 실행 · 시세표가 모두 `takeCap` 하나를 읽는다(실행은 견적의 `cap` 을 받는다 — 같은 수).
+//     남은 삯 = ceil(rewQty × 남은 몫 ÷ qty) — 납품 정산(`events.claim`)의 round 보다 작지 않다(채워진 줄 · 약속 0 줄은 0).
+function reservedRewards(ledger, vid) {
+  const out = new Map();
+  try {
+    for (const r of (ledger.board(vid) || [])) {
+      const q = +r.qty || 0, rq = +r.rewQty || 0, left = q - (+r.filled || 0);
+      if (!r.rewItem || !(rq > 0) || !(q > 0) || !(left > 0)) continue;
+      out.set(r.rewItem, (out.get(r.rewItem) || 0) + Math.ceil(rq * (left / q) - 1e-9));
+    }
+  } catch (e) {}
   return out;
+}
+//   약속이 걸린 품목(양이 0 보다 큰 것) — 종전 이름 그대로(읽기 하네스 · 계측이 "약속 품목 수"로 센다 · 이제 거래소는 품목째 막지 않는다)
+function lockedRewards(ledger, vid) { return new Set(reservedRewards(ledger, vid).keys()); }
+//   ★[T2172] 거래소가 그 품목을 지금 내줄 수 있는 양(단위) — 견적 · 시세표의 단 한 자리.
+function takeCap(ledger, vid, stock, res) {
+  const s = +stock || 0, r = reservedRewards(ledger, vid).get(res) || 0;
+  const cap = Events.payableQty(s, CFG.STOCK_FRAC);
+  return { cap: r > 0 ? Math.max(0, Math.min(cap, Math.floor(s - r + 1e-9))) : cap, reserved: r, cap0: cap };
 }
 function tradableIn(ledger) { return ledger.deliverable.fromEcon; }
 function tradableOut(ledger, vid) {
-  const D = ledger.deliverable, locked = lockedRewards(ledger, vid);
+  const D = ledger.deliverable;
   const out = new Set();
-  for (const res of D.toEcon.keys()) { if (res.charCodeAt(0) === 95 || locked.has(res)) continue; out.add(res); }
+  for (const res of D.toEcon.keys()) { if (res.charCodeAt(0) === 95) continue; out.add(res); }
   return out;
 }
 
@@ -152,7 +171,7 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {
       // 기준 품목 환산 — **낼 물건 몇 개** 값인가(기준 행 자신은 정확히 1). **표시일 뿐**이다.
       num: pn > 0 ? sig(p / pn) : null,
       stock: +stock.toFixed(2),
-      sell: (() => { const q = Events.payableQty(stock, CFG.STOCK_FRAC); const cv = takeKcal ? _takeConv(takeKcal, D.toEcon.get(res)) : null; return cv ? cv.items(q).items : q; })(),   // 마을이 지금 내줄 수 있는 양(물리 상한) · ★[T748] 켬이면 받을 낱개(열량 짝)
+      sell: (() => { const q = takeCap(ledger, vid, stock, res).cap; const cv = takeKcal ? _takeConv(takeKcal, D.toEcon.get(res)) : null; return cv ? cv.items(q).items : q; })(),   // 마을이 지금 내줄 수 있는 양(물리 상한) · ★[T748] 켬이면 받을 낱개(열량 짝)
       mine: inventory ? (D.items.get(res) || []).reduce((n, it) => n + Math.floor(Number(inventory[it]) || 0), 0) : 0,
       glut: gluttedAt(econV2, v, res, stock),           // ★넘침 — 아래 함수 주석 참조
     });
@@ -387,18 +406,16 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   if (giveRes === takeRes) return { err: '같은 물건끼리는 바꿀 수 없습니다.' };
   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
   if (!canIn.has(giveRes)) return { err: '이 마을은 그 물건을 거래하지 않습니다.' };   // ★[T2054] 실행 쪽(`exchange` · T2051)과 같은 말 — 거래 표 밖 물건(뿔 · 상아 …)
-  if (!canOut.has(takeRes)) {
-    return { err: lockedRewards(ledger, vid).has(takeRes)
-      ? '그것은 게시판 부탁의 삯으로 잡아 둔 것이라 마을이 팔 수 없습니다.'
-      : '마을이 내주지 않는 물건입니다.' };
-  }
+  if (!canOut.has(takeRes)) return { err: '마을이 내주지 않는 물건입니다.' };
   // ★`planSliced` 의 첫 조각과 **같은 표**를 봐야 표시된 한계비율이 실제 첫 조각과 일치한다.
   const prices = Events.pricesFreshOf(econV2, v, [giveRes, takeRes, CFG.NUMERAIRE]);   // ★[T1161] 읽는 세 칸(낼 것 · 받을 것 · 기준 품목 — 아래 `numGive` · `numTake`)만 · 전 표의 그 칸과 같은 값
   const pA = +prices[giveRes] || 0, pB = _t2000Take(econV2, v, takeRes, +prices[takeRes] || 0);   // ★[T2000] 같은 바닥(견적 표시 = 실행)
   if (!(pA > 0) || !(pB > 0)) return { err: '이 마을에는 그 물건의 시세가 없습니다.' };
   const s = CFG.SPREAD;
   const stock = +((v.storage || {})[takeRes] || 0);
-  const cap = Events.payableQty(stock, CFG.STOCK_FRAC);
+  const _tc = takeCap(ledger, vid, stock, takeRes);   // ★[T2172] 게시판 삯으로 잡아 둔 양을 뺀 상한(견적 = 실행 = 시세표)
+  const cap = _tc.cap;
+  if (_tc.reserved > 0 && !(cap > 0) && _tc.cap0 > 0) return { err: `게시판 부탁의 삯으로 잡아 둔 양을 빼면 지금 내줄 ${Events.koRes(takeRes)}이(가) 없습니다.`, reserved: _tc.reserved };
   // ★[무게 배치] **분수 수량을 허용한다** — 2kg 물고기 한 마리는 표준 0.9kg 짜리 2.22 '단위'다.
   //   개수는 정수지만 **재화 단위는 개체 무게에 비례**하므로 여기서 자르면 큰 물고기가 손해를 본다.
   //   ★[T835] 켬 + 호스트가 낼 사람 인벤(`opts.inventory`)을 넘겼으면 낼 단위 = **고른 그 개체들**(`_giver` · 실행과 같은 함수) — 개수는 `opts.giveCount`.
@@ -431,6 +448,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
     avgRatio: q > 0 ? +(plan.took / Math.max(1e-9, plan.gave)).toFixed(6) : null,
     priceGive: +pA.toFixed(6), priceTake: +pB.toFixed(6),
     stock: +stock.toFixed(2), cap: conv ? conv.items(cap).items : cap, maxGive,
+    ...(_tc.reserved > 0 ? { reserved: _tc.reserved } : {}),   // ★[T2172] 잡아 둔 양(있을 때만 칸 · 없으면 종전 바이트)
     give: q, take,
     // ★★[T83 ⓪ · T69 §7 이 적어 둔 표시 결함] 종전은 `Math.floor(plan.gave) < q` 였다.
     //   `q` 는 **재화 단위**라 소수다(생선 1개 = 0.18단위) ⇒ 상한에 안 걸렸는데도 `floor(2.18)=2 < 2.18`
@@ -662,4 +680,4 @@ function exchange(a) {
 }
 
 module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
-  tradableIn, tradableOut, lockedRewards, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };
+  tradableIn, tradableOut, lockedRewards, reservedRewards, takeCap, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };
