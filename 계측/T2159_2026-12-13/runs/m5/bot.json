@@ -1,0 +1,242 @@
+{
+ "tag": "m5",
+ "t0": 1797086071183,
+ "env": {
+  "ZONE_TEST_INV": "pebble:6,twig:3,fiber:4,wood:4",
+  "LOC_ENV": null
+ },
+ "steps": [
+  {
+   "at": 29.14,
+   "what": "존 health",
+   "health": 29.14
+  },
+  {
+   "at": 29.42,
+   "what": "마을 고름",
+   "vid": 10,
+   "name": "임업1",
+   "n": 51
+  },
+  {
+   "at": 31.28,
+   "what": "입장",
+   "x": 27376,
+   "y": 112176,
+   "res": 3798
+  },
+  {
+   "at": 34.1,
+   "what": "깨움",
+   "x": 27376,
+   "y": 112176,
+   "moved": 0
+  },
+  {
+   "at": 36.81,
+   "what": "돌도끼",
+   "inv": {
+    "pebble": 4,
+    "twig": 2,
+    "fiber": 2
+   }
+  },
+  {
+   "at": 36.81,
+   "what": "자연물 표본",
+   "n": 3798,
+   "sample": [
+    {
+     "id": "s_24_107_0",
+     "seedKey": "24_107_0",
+     "isSeed": true,
+     "x": 25282.424226396914,
+     "y": 109873.02988340009,
+     "type": "tree",
+     "hp": 3,
+     "maxHp": 3,
+     "r": 8.770896705226459,
+     "h": 81.78172528919845,
+     "sp": "pine",
+     "szf": 0.298,
+     "_chunkKey": "24_107"
+    },
+    {
+     "id": "s_24_107_1",
+     "seedKey": "24_107_1",
+     "isSeed": true,
+     "x": 25536.36744285392,
+     "y": 110287.40812939378,
+     "type": "tree",
+     "hp": 3,
+     "maxHp": 3,
+     "r": 11.142066154229486,
+     "h": 99.56549615672114,
+     "sp": "oak",
+     "szf": 0.446,
+     "fruitNow": false,
+     "_chunkKey": "24_107"
+    },
+    {
+     "id": "s_24_107_2",
+     "seedKey": "24_107_2",
+     "isSeed": true,
+     "x": 25248.886314444655,
+     "y": 109773.45816059293,
+     "type": "tree",
+     "hp": 3,
+     "maxHp": 3,
+     "r": 13.240297247301925,
+     "h": 115.30222935476444,
+     "sp": "hazel",
+     "szf": 0.578,
+     "_chunkKey": "24_107"
+    }
+   ]
+  },
+  {
+   "at": 49.69,
+   "what": "나무 벰",
+   "tree": [
+    "tree",
+    26942,
+    111901
+   ],
+   "d": 40,
+   "tries": 2,
+   "got": {
+    "wood": 9,
+    "twig": 1
+   }
+  },
+  {
+   "at": 170.02,
+   "what": "마을로",
+   "back": 145,
+   "A": [
+    28528,
+    112528,
+    "임업1"
+   ]
+  },
+  {
+   "at": 172.52,
+   "what": "곳간에 넣음",
+   "giveK": "wood",
+   "notices": [
+    "임업1 곳간에 나무 1을(를) 내놓았습니다. 대가는 없습니다."
+   ],
+   "replies": []
+  },
+  {
+   "at": 176.53,
+   "what": "거래",
+   "notices": [
+    "임업1 거래소에서 나무 5을(를) 내고 곡식 2을(를) 받았습니다. 쌓인 수수료 0.25 — 1이 되면 받습니다. · 곡식 2 · 곳간 나이째(가장 늙은 몫 신선도 0.00)"
+   ],
+   "replies": [
+    "village_trade {\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\"",
+    "village_trade {\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\""
+   ],
+   "inv": {
+    "wood": 3,
+    "pebble": 4,
+    "twig": 3,
+    "fiber": 2,
+    "food": 2
+   }
+  },
+  {
+   "at": 405.39,
+   "what": "econ 날 바뀜",
+   "d": [
+    [
+     373284,
+     20736,
+     20737
+    ]
+   ]
+  },
+  {
+   "at": 1843.79,
+   "what": "econ 날 바뀜",
+   "d": [
+    [
+     373284,
+     20736,
+     20737
+    ],
+    [
+     1812857,
+     20737,
+     20738
+    ]
+   ]
+  },
+  {
+   "at": 2056.72,
+   "what": "끝",
+   "playMin": 31.3,
+   "closes": 2
+  },
+  {
+   "at": 2056.82,
+   "what": "소켓 닫힘"
+  },
+  {
+   "at": 2065.33,
+   "what": "멈춤",
+   "dead": true
+  }
+ ],
+ "notices": [
+  [
+   34.13,
+   "조잡한 돌도끼을(를) 만들어 가방에 넣었습니다."
+  ],
+  [
+   170.03,
+   "임업1 곳간에 나무 1을(를) 내놓았습니다. 대가는 없습니다."
+  ],
+  [
+   174.05,
+   "임업1 거래소에서 나무 5을(를) 내고 곡식 2을(를) 받았습니다. 쌓인 수수료 0.25 — 1이 되면 받습니다. · 곡식 2 · 곳간 나이째(가장 늙은 몫 신선도 0.00)"
+  ]
+ ],
+ "err": null,
+ "welcome": 31.28,
+ "other": {
+  "conn_hello": 1,
+  "grudge_me": 1,
+  "deeds_meter": 1,
+  "resources_spawn": 284,
+  "buildings_spawn": 104,
+  "welcome_head": 1,
+  "welcome": 1,
+  "gauges": 1965,
+  "mob_removed": 4174,
+  "pong": 1013,
+  "inventory": 4,
+  "tools": 4,
+  "notice": 3,
+  "resource_update": 5,
+  "resource_removed": 6,
+  "road_drop": 52,
+  "road_cells": 28,
+  "resources_removed": 262,
+  "arrow_fx": 1,
+  "village_trade": 2,
+  "hp_changed": 51,
+  "building_removed": 3,
+  "sim_village_day": 2,
+  "markets": 12,
+  "player_left": 79,
+  "tile_state": 1,
+  "building_updated": 205,
+  "corpse_added": 1,
+  "gran_stock": 20,
+  "corpse_removed": 1,
+  "building_added": 6
+ },
+ "stopAbs": 1797088127995
+}
