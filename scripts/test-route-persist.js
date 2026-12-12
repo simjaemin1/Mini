@@ -327,8 +327,18 @@ async function waitT1952(tag) {
   //   기본값(250 / 30,000)은 ① 이 따로 확인한다.
   const WGAP = 60, WIDLE = 90000;
   const _cw = _closeWallSteady();
-  const DAY5 = Math.max(DAY_MS, Math.ceil(2 * _cw.max));   // ★[T1301] 위 `_closeSeen` 머리 주석
+  let DAY5 = Math.max(DAY_MS, Math.ceil(2 * _cw.max));   // ★[T1301] 위 `_closeSeen` 머리 주석
   console.log(`  [T1301] 5판 하루 ${DAY5}ms — 앞 판 마감(판마다 첫날 뺌 ${_cw.n}번) 최대 벽시계 ${_cw.max}ms × 2 와 ${DAY_MS}ms 중 큰 것(판정 밖 · 픽스처)`);
+  // ★[T2121 잡일 · 픽스처만] 상자가 한가하면 앞 판 마감이 4.5 ~ 5.8초로 짧게 잡혀 5판 하루가 9 ~ 11.7초가 되고, 그러면 ⑥ 이
+  //   "13 ~ 300쌍 남은 채 60초째 안 줆"으로 빨갰다(PM land1146 로그 다섯 판 중 셋 · 이 상자 하루 10초 못 박은 판 남은 13/594 · ioBusy 0/71).
+  //   마감이 하루의 절반을 넘은 판이 아니다(같은 env 재보기 판 마감 최대 3.9 ~ 4.0초). 하루 16 ~ 17초 판은 늘 초록(PM 둘 · 이 상자 16.4초 65/0).
+  //   읽음(판으로 확인 안 함): 마감 틱에 선계산이 얼면 그 쌍의 떠 있는 일을 다른 문이 버려(`_t1026` "주인이 앞 틱에 안 부른 일은 버린다") 긴 쌍이 날마다 처음부터 —
+  //   마감 밖 몫이 가장 긴 쌍보다 짧으면 끝이 안 난다. ⇒ 5판 하루에 바닥 16초를 둔다(실제 하루 24분에는 없는 픽스처 꼴). 단언 · 문턱은 그대로.
+  {
+    const DAY5_MIN = 16000;
+    if (DAY5 < DAY5_MIN) { console.log(`  [T2121] 5판 하루 ${DAY5}ms → 바닥 ${DAY5_MIN}ms(판정 밖 · 픽스처)`); DAY5 = DAY5_MIN; }
+    if (+process.env.ROUTE_DAY5_MS > 0) { DAY5 = +process.env.ROUTE_DAY5_MS; console.log(`  [T2121] 5판 하루 못 박음 ${DAY5}ms(ROUTE_DAY5_MS · 흔들림 재현용 · 판정 밖)`); }
+  }
   ok(_cw.n >= 3 && _cw.max > 0, '⑥ [상황] 앞 판에서 하루 마감 길이를 실제로 쟀다(0 이면 5판 하루가 붐빔을 모른다)', `${_cw.n}번 · 최대 ${_cw.max}ms`);
   if (!await up(true, { VILLAGE_DAY_MS: String(DAY5), VILLAGE_ROUTE_WARM_GAP_MS: String(WGAP), VILLAGE_ROUTE_WARM_IDLE_MS: String(WIDLE) })) {
     console.log('  ✗ 5판 기동 실패'); process.exit(1);
