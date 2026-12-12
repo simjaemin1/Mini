@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
-// @bait 7   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 9   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1422-side-work.js — 남는 시간에 하는 일: 쉬러 가기 전 문 하나(T1422) =====================================
 //
 // 지키는 것(서버 0 · 몇 초 · 운영 문 그대로 부른다):
@@ -129,5 +129,35 @@ try {
 ok(!R1.err && R1.r === true && R1.j === 'lumberjack' && R2.r === false && R3.r === false,
   '⑩ ★[T2165] 숲 고리에만 나무 → 나무 현장 참 · 그 칸이 남의 영토면 거짓 · 끔이면 거짓', JSON.stringify({ R1: [R1.r, R1.j], R2: R2.r, R3: R3.r, err: R1.err }));
 ok(R4.baitN === 1 && !R4.err && R4.r === true, '⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌)인 villages 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)', JSON.stringify({ r: R4.r, baitN: R4.baitN }));
+// ── ⑪ ★[T2183] 나무 곁일 = 그날 모자란 만큼만 · 벤 그루 무게가 곧 곳간 나무 · 몸-ms 몫 0 · `T1616_FELL_WORK` 켬이면 타 수 ──
+//   픽스처: 영토 4,4 · 그 칸에 나무 둘(r 8 · 한 그루 15.5 kg = 5.17단) · 그날 모자람 = 바람 1단(곳간 0) → 한 그루 베면 채워져 쉰다.
+const W11 = (pre, hits) => `${pre || ''}const V=require('./server/villages'),E=require('./sim/economy-sim'),FW=require('./server/fell-work');
+let T=[{type:'tree',r:8,id:'a1',seedKey:'a1'},{type:'tree',r:8,id:'a2',seedKey:'a2'}];let cut=0;
+const P=V.__p3Bind({dayMs:250,epoch:0,deps:{dayPhaseRatio:0.7,qtResources:()=>({queryCircle:()=>[]}),t325TreesAtCell:(x,y)=>(x===4&&y===4?T.slice():[]),t347GrovesAtCell:()=>[],t325CutTreeAt:(x,y)=>{if(x===4&&y===4&&T.length){T.shift();cut++;return{wood:5};}return null;},t1616HitsOf:${hits ? '()=>' + hits : 'null'}}});
+const e=E.createVillage({initialPop:8,name:'s',wood:0.6});for(let d=1;d<=3;d++)E.tickVillage(e,d);
+e.storage.wood=0;e._t2154Want=1;e._t2154Oth=0;const w0=(e.storage.wood||0)+((e.treasury&&e.treasury.wood)||0);
+const vil={econ:e,ccx:3,ccy:3,_terrSet:new Set(['4,4']),_farmSet:new Set(),_claim:new Set(),_clearCrew:0,_buildCrew:0,_site:null,_psite:null};
+const npc={pid:'p1',x:144,y:144,npcHomeX:100,npcHomeY:100,_hd:3};
+const st=[];let now=1000;for(let k=0;k<6;k++){V._t2154Probe.step(vil,npc,now,3,'lumberjack');st.push(npc._lifeAct||npc.label||'');now+=20000;}
+const w1=(e.storage.wood||0)+((e.treasury&&e.treasury.wood)||0);const B=V._t2154Probe.budget(vil,3);const S=V.t2154Stat();
+console.log(JSON.stringify({cut,inU:+(w1-w0).toFixed(6),kgU:+(FW.massKg(8,'tree',1)/3).toFixed(6),ms:(vil._t1422Ms&&vil._t1422Ms.lumberjack)||0,full:S.wood.full,hits:S.wood.hits,def:B.def,got:+B.got.toFixed(6),want:typeof E.createVillage({initialPop:2,name:'q'})._t2154Want,baitN:globalThis.__baitN}));`;
+let X1 = {}, X2 = {}, X3 = {}, X4 = {}, X5 = {};
+try {
+  X1 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11('', 0));
+  X2 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11('', 4));
+  X3 = kid({ T1422_SIDE_WORK: 'wood' }, `const E=require('./sim/economy-sim');const e=E.createVillage({initialPop:8,name:'s',wood:0.6});for(let d=1;d<=3;d++)E.tickVillage(e,d);console.log(JSON.stringify({w:'_t2154Want' in e,o:'_t2154Oth' in e,f:'_t2154FW' in e}));`);
+  X4 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11(BAIT('server/villages.js', "if (job === 'lumberjack' && !_t2154WoodOpen(vil, day)) {", 'if (false) {'), 0));
+  X5 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11(BAIT('server/villages.js', "if (job === 'lumberjack') { _t2154St.wood.ms += el; } else {", '{'), 0));
+} catch (e) { X1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
+ok(!X1.err && X1.cut === 1 && X1.full >= 1 && X1.got >= X1.def && X1.def > 0,
+  '⑪ ★[T2183 ①] 그날 모자람(바람 − 곳간)을 벤 단이 채우면 나무 곁일이 멈춘다(나무 둘 중 하나만 벰)', JSON.stringify({ cut: X1.cut, full: X1.full, def: X1.def, got: X1.got, err: X1.err }));
+ok(!X1.err && Math.abs(X1.inU - X1.kgU) < 1e-6 && X1.ms === 0,
+  '⑪ ★[T2183 ②] 곳간 + 국고에 든 단 = 벤 그루 무게 ÷ 3 kg(`fell-work.massKg`) · 그 길의 몸-ms 몫(`_t1422Ms.lumberjack`) 0', JSON.stringify({ inU: X1.inU, kgU: X1.kgU, ms: X1.ms }));
+ok(!X2.err && X2.hits === 4 && X2.cut === 1,
+  '⑪ ★[T2183 ③] `t1616HitsOf` 가 있으면(T1616 켬) 한 그루에 그 타 수를 친 뒤 쓰러진다', JSON.stringify({ hits: X2.hits, cut: X2.cut, err: X2.err }));
+ok(!X3.err && X3.w === false && X3.o === false && X3.f === false,
+  '⑪ 끔 — econ 마을에 어제 바람 칸이 안 생긴다(무동작)', JSON.stringify(X3));
+ok(X4.baitN === 1 && !X4.err && X4.cut === 2, '⑪ 미끼 ① — 바꾼 자리 1곳(모자람 채움 문 뺌)인 villages 사본은 ⑪① 빨강(둘 다 벤다)', JSON.stringify({ cut: X4.cut, baitN: X4.baitN }));
+ok(X5.baitN === 1 && !X5.err && X5.ms > 0, '⑪ 미끼 ② — 바꾼 자리 1곳(나무 길 몸-ms 를 직업 식 몫에 다시 넣음)인 villages 사본은 ⑪② 빨강(두 번 든다)', JSON.stringify({ ms: X5.ms, baitN: X5.baitN }));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
