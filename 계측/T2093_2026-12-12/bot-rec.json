@@ -1,0 +1,189 @@
+{
+ "on": true,
+ "dayMs": 120000,
+ "per": {
+  "농촌1": {
+   "vid": 13,
+   "dist": 150,
+   "obs0": {
+    "vil": "농촌1",
+    "vid": 13,
+    "mg": 0,
+    "eatMg": 0,
+    "eatCum": 0,
+    "food": 1487.01,
+    "meat": 419.093,
+    "n": 76,
+    "p": 633.9573,
+    "pf": 1.6701,
+    "anc": [
+     14032,
+     78032
+    ]
+   },
+   "sell": {
+    "item": "meat_game",
+    "qty": 6,
+    "quote": {},
+    "quoteNotice": "",
+    "exec": "농촌1 거래소에서 사슴·들짐승고기 4을(를) 내고 곡식 371을(를) 받았습니다. 마을 재고가 모자라 6개 가운데 4개만 받았습니다. 쌓인 수수료 0.2 — 1이 되면 받습니다. · 곡식 371 · 곳간 나이째(가장 늙은 몫 신선도 0.93)",
+    "gotFood": 371,
+    "gave": -56,
+    "invKey": "meat_game",
+    "st0": {
+     "stock": 0,
+     "num": 379.6
+    },
+    "st1": {
+     "stock": 1.86,
+     "num": 106
+    },
+    "quoteRaw": {
+     "type": "village_trade_quote",
+     "quote": {
+      "ok": true,
+      "giveRes": "meat_game",
+      "takeRes": "food",
+      "ratio": 310.57456,
+      "spread": 0.1,
+      "avgRatio": 235.523063,
+      "priceGive": 633.957277,
+      "priceTake": 1.670106,
+      "stock": 1487.01,
+      "cap": 371,
+      "maxGive": 1,
+      "give": 2.798438,
+      "take": 371,
+      "capped": true,
+      "numGive": 379.6,
+      "numTake": 1,
+      "capU": 371,
+      "giveUnitsPicked": 2.798,
+      "giveUsed": 4,
+      "giveUsedUnits": 1.866,
+      "feeRate": 0.05,
+      "fee": 0,
+      "giveTotal": 4,
+      "feeOweBefore": 0,
+      "feeOwe": 0.2,
+      "giveItems": 6,
+      "giveUnits": 2.798
+     },
+     "vid": 13
+    }
+   },
+   "obs1": [
+    {
+     "vil": "농촌1",
+     "vid": 13,
+     "mg": 1.86015,
+     "eatMg": 0,
+     "eatCum": 0,
+     "food": 1116.01,
+     "meat": 419.093,
+     "n": 76,
+     "p": 633.9573,
+     "pf": 1.6701,
+     "anc": [
+      14032,
+      78032
+     ]
+    }
+   ],
+   "t": 1797027686852
+  }
+ },
+ "marks": [
+  {
+   "day": 1,
+   "t": 1797027806860,
+   "obs": [
+    {
+     "vil": "농촌1",
+     "vid": 13,
+     "mg": 1.85866,
+     "eatMg": 0,
+     "eatCum": 0,
+     "food": 1105.8,
+     "meat": 433.489,
+     "n": 76,
+     "p": 250.1169,
+     "pf": 2.3829,
+     "anc": [
+      14032,
+      78032
+     ]
+    }
+   ],
+   "quote": {
+    "농촌1": {
+     "take": 121,
+     "cap": 276,
+     "capped": false,
+     "tries": 1
+    }
+   }
+  },
+  {
+   "day": 3,
+   "t": 1797028048085,
+   "obs": [
+    {
+     "vil": "농촌1",
+     "vid": 13,
+     "mg": 1.85569,
+     "eatMg": 0,
+     "eatCum": 0,
+     "food": 1092.5,
+     "meat": 464.348,
+     "n": 77,
+     "p": 254.1865,
+     "pf": 2.456,
+     "anc": [
+      14032,
+      78032
+     ]
+    }
+   ],
+   "quote": {
+    "농촌1": {
+     "take": 85,
+     "cap": 273,
+     "capped": false,
+     "tries": 1
+    }
+   }
+  },
+  {
+   "day": 7,
+   "t": 1797028529331,
+   "obs": [
+    {
+     "vil": "농촌1",
+     "vid": 13,
+     "mg": 1.84976,
+     "eatMg": 0,
+     "eatCum": 0,
+     "food": 1069.95,
+     "meat": 525.696,
+     "n": 78,
+     "p": 258.7296,
+     "pf": 2.5575,
+     "anc": [
+      14032,
+      78032
+     ]
+    }
+   ],
+   "quote": {
+    "농촌1": {
+     "take": 200,
+     "cap": 267,
+     "capped": false,
+     "tries": 1
+    }
+   }
+  }
+ ],
+ "err": null
+}

@@ -1,0 +1,25 @@
+{
+ "tag": "v1a",
+ "src": "/root/t2069/w100/ck/w.db",
+ "health": 11.85,
+ "welcome": 12.31,
+ "fp": [
+  {
+   "tag": "boot",
+   "t": 9.986740327,
+   "n": 51,
+   "vs": "8b43d56e1b66a3380972e03d6840cf12a41110e45c3984c4c7591bf999396f9f",
+   "econ": "b45423f35e81af338c19c4102c3d1e4f10f9fd6d53a55c20b5cb12cc7c6fcbd0",
+   "day": 20686
+  },
+  {
+   "tag": "t30",
+   "t": 43.196563029,
+   "n": 51,
+   "vs": "8b43d56e1b66a3380972e03d6840cf12a41110e45c3984c4c7591bf999396f9f",
+   "econ": "b75fcec75e07e10d37c1d7d85ba0abdbc60c46241117aeb25047bf36e0849366",
+   "day": 20686
+  }
+ ],
+ "dead": false
+}

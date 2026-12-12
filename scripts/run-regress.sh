@@ -55,7 +55,8 @@ TIMEOUT_SEC="${TIMEOUT_SEC:-2400}"
 # ★[T1356 2026-11-18] `test-t1322-verify-night` — 30날 판(홀로 1,827초 · +30일 판 -j4 2,373초)에 미끼 짧은 판(2날)이 붙어 기본 2,400초를 넘었다(touched 판 RC=124). 3,600초.
 # ★[T1400] `test-t1243-farm-on` — 홀로 1,270초 · -j4 2,124 · 2,371 · 2,400초(상한 닿음 RC=124 · T1364) · 두 판 나란히 2,302초(T1383). 3,600초(옆 둘과 같은 칸).
 RUN_T0_MS="${RUN_T0_MS:-$(( $(date +%s) * 1000 ))}"; export RUN_T0_MS   # ★[T1400] 이 러너 판이 뜬 때 — 판 끝 `/tmp` 지우기가 이 뒤에 선 것만 본다
-declare -A TIMEOUT_OF=( [test-lab-mining.js]=7200 [test-lab-psite.js]=3600 [test-t1322-verify-night.js]=3600 [test-t1243-farm-on.js]=3600 )
+# ★[T2088 2026-12-12] 그 판이 T2079 에서 홀로 3,712초(8/0) — 3,600초를 넘었다. PM 결정(족보 1500) 5,400초.
+declare -A TIMEOUT_OF=( [test-lab-mining.js]=7200 [test-lab-psite.js]=3600 [test-t1322-verify-night.js]=5400 [test-t1243-farm-on.js]=3600 )
 FAILED=()
 PASSED=()
 # ★[T1339] 유보 — 하네스가 RC 75(`lib-wait-day.YUBO_RC`)로 끝나면 "느린 판 · 기계 의존"(게임일 상한 · 같은 조건 잡음 안의 판정)이다(빨강 0 · 유보만). 실패 목록 밖 · 통과 목록 밖에 따로 센다.

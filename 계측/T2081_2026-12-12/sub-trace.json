@@ -1,0 +1,32 @@
+[
+ {
+  "tr": "농촌1",
+  "t": 1797022416596,
+  "from": 1.823548,
+  "to": 0,
+  "st": [
+   "at tickSubsistence (/home/user/Mini/sim/economy-sim-v2.js:1273:18)",
+   "at _villageBody (/home/user/Mini/sim/economy-sim-v2.js:3389:7)",
+   "at Object.village (/home/user/Mini/sim/economy-sim-v2.js:3371:13)",
+   "at /home/user/Mini/server/villages.js:15234:22",
+   "at mute (/home/user/Mini/server/villages.js:15207:81)",
+   "at /home/user/Mini/server/villages.js:15234:7",
+   "at Object.g [as f] (/home/user/Mini/server/villages.js:15205:96)"
+  ]
+ },
+ {
+  "tr": "임업1",
+  "t": 1797022554219,
+  "from": 1.05284,
+  "to": 0,
+  "st": [
+   "at tickSubsistence (/home/user/Mini/sim/economy-sim-v2.js:1273:18)",
+   "at _villageBody (/home/user/Mini/sim/economy-sim-v2.js:3389:7)",
+   "at Object.village (/home/user/Mini/sim/economy-sim-v2.js:3371:13)",
+   "at /home/user/Mini/server/villages.js:15234:22",
+   "at mute (/home/user/Mini/server/villages.js:15207:81)",
+   "at /home/user/Mini/server/villages.js:15234:7",
+   "at Object.g [as f] (/home/user/Mini/server/villages.js:15205:96)"
+  ]
+ }
+]

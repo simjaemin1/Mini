@@ -37,6 +37,7 @@ const WebSocket = require('ws');
 const http = require('http');
 const { ZONES, WORLD, isNight, worldPhase, darknessLevel, findZoneAt, worldDistance, worldDeltaX, HANDOFF_COMMIT, T720_LON_DAY, SUNRISE_FRAC, phaseAdd, localPhase, T761_CLOCKS } = require('./zone-config');   // ★[T720] 경도 하루 1단계 손잡이 · 시각 한 식   // ★[T604 추신3] HANDOFF_COMMIT 정본 = zone-config(해안 지킴과 한 자리)
 const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
+require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);   // ★[T2097] 끔 기본 — 켬('1')이면 꺼져 있던 만큼 세계 시계 기점을 민다(다른 무엇이 epoch 를 읽기 전 · 끔 = 무동작)
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
@@ -2473,6 +2474,13 @@ if (_TERR_CACHE) console.log(`[${ZONE_ID}] 🗺️ 타일 지형 메모 ON — $
 // ★[T345] 메모가 부를 계산 함수 둘 — **한 번만 만든다**(걸음마다 만들던 클로저를 이것으로 바꾸었다).
 const _computeWaterCell = (tx, ty) => _terrain.isWaterCellLocal(ZONE_ID, tx * 32 + 16, ty * 32 + 16);
 const _computeRockCell = (tx, ty) => (typeof _terrain.isRockCellLocal === 'function') && _terrain.isRockCellLocal(ZONE_ID, tx * 32 + 16, ty * 32 + 16);
+// ★★[T2058 2026-12-11 · T2069 켬 기본] 손잡이 `T2058_TILE_MEMO`(미설정 = 켬 · `=0` 끔 = 아래 두 줄 무동작 = 종전 바이트) — 이 메모를 디스크 표에서 깔고(첫 물음 전 · 여기) 부팅 끝(listen)에 적는다.
+//   폴더 = T2019 거리 표 폴더(`T2019_DIST_CACHE=0` · `:memory:` 이면 끔) · 열쇠 · 증명 · 적는 규칙은 `terrain-memo-disk.js` 머리말(열쇠에 아래 함수 셋의 글자가 든다).
+const T2058_TILE_MEMO = process.env.T2058_TILE_MEMO !== '0';   // ★[T2069 · PM 족보 1480] 켬 기본 — 미설정 = 켬 · 되돌림 `=0`(값 무변 캐시)
+let _t2058 = null;
+if (T2058_TILE_MEMO && _TERR_CACHE) {
+  try { const P = SimVillages.__labProbe._distProbe; _t2058 = require('./terrain-memo-disk').load({ dir: P.t2019Dir(db), zoneId: ZONE_ID, ZONE, cache: _TERR_CACHE, terrain: _terrain, fnText: [_computeWaterCell, _computeRockCell, _t333Prebake].map(String).join('\n'), log: P.t2040Log, prune: P.t2040Prune, bump: P.t2040Bump }); } catch (e) { _t2058 = null; }
+}
 function isWaterTileLocal(localX, localY) {
   _walk.waterQ++;   // ★[T324] 관측 전용 — 문자열 키 해시가 몇 번 도는지(추신 3 후보 2)
   if (ZONE.isOcean) return true;
@@ -7590,6 +7598,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   // ★[11차 실측] 교역 거리행렬의 코스 그리드(4셀 서브샘플)가 **폭 2셀 다리를 절반이나 못 본다**(28개 중 15개).
   //   다리 술어를 넘겨 주면 villages.js 가 코스 셀 안을 훑어 '이 블록에 다리가 지난다'를 살려낸다.
   isBridgeLocal: isBridgeTileLocal,
+  t2040World: () => ({ br: BRIDGE_BUILT.slice(), dt: [...DITCH_CELLS].sort((a, b) => a - b) }),   // ★[T2058 덧] 시딩 표 열쇠의 세계 층(지은 다리 · 환호 칸) — 시딩 표 켬(`T2040_SEED_CACHE=1`)일 때만 불린다
   addBridgeCells,   // ★[T527] 마을 크루가 다리를 완공하면 그 셀을 존 콜라이더에 더한다(끔이면 안 불린다)
   t1455Apply, t1455Cut, t1455Cross, t1519Cross,   // ★[T1519] 마을마다 건넌 수(끔 = 0) · ★[T1455] 마을 다리 낡음 — 그날 값 · 끊김 · 되살림 · 건넌 수(끔이면 마을이 안 부른다)
   // ★★[T533] 존 경계 — 이웃 존 `/handoff_prepare` 에 `kind` 짐(caravan·snap)을 **민다**(사람 짐과 같은 `postJSON` · 안 문 열쇠 그 자리 · 호스트 표 `ZONES[id].host`).
@@ -12444,6 +12453,7 @@ function doFireFeed(player, id, item) {
   b._ffS.lumps = FireFuel.addLumps(b._ffS.lumps, items); b._ffS.at = Math.max(t, b._ffS.at);
   _ffCommit(b, t); _ffStat.fed++; _ffSave(b, true);
   sendInventory(player);
+  if (canPersist(player)) savePlayer(player);   // ★[T2092 · T2088 두 배] 가방도 다른 일처럼 바로 쓴다 — 종전엔 불 행만 바로 쓰고 가방은 다음 저장까지 기다려, 그 사이 강제 종료면 땔감이 불에도 가방에도 있었다(T1565 켬 갈래 안 · 끔 = 무동작)
   send(player.ws, { type: 'notice', text: `🔥 ${ITEM_LABEL_SERVER[key] || key} 한 개를 넣었습니다 — 꺼질 때까지 약 ${Math.max(0, Math.round(b.data.fire.hrs * 10) / 10)}시간` });
   sendFacility(player);
   return true;
@@ -18856,7 +18866,7 @@ function tryVillageChronicle(player, vid, year) {
 //     신선도 배율은 그대로 곱한다(부패 배치의 규약 — 시든 것은 더 적은 단위어치다).
 function _unitsOfFor(player) {
   const today = zoneGameDay();
-  return (item, n) => {
+  return SimVillages.t2081Wrap((item, n) => {   // ★[T2081] 켬 = 칸의 NPC 단위로 나눈다(보존식 2.5 · 조리식 1.12 · 끔 = 이 함수 그대로)
     const std = Weights.kgOfOrDefault(item);
     const kg = Carry.peekKg(player, item, n);
     const byKcal = Kcal.econUnitsOf(item, n, kg);
@@ -18864,7 +18874,7 @@ function _unitsOfFor(player) {
     if (!Lots.isLot(item)) return base;
     const off = Spoil.peekOffer(item, Lots.of(player, item), n, today);
     return +(base * Spoil.nutritionMult(off.fresh)).toFixed(SimVillages.T1128_KCAL_TIDY ? 6 : 4);   // ★[T1128 문 10] 켬 = 여섯 자리(곳간 레코드 개수가 반올림에 안 깎인다 · `kcal.econUnitsOf` 자릿수와 같다 · 끔 = 종전 넷)
-  };
+  });
 }
 // ★상함은 **배율이 아니라 거절**이다 — 0 단위로 조용히 넘기면 화면엔 "그 양으론 한 개도 못
 //   바꾼다 — 더 내야 한다"가 뜬다. 원인이 정반대인 거짓말이다(거래소 배치가 똑같은 자리에서
@@ -23387,6 +23397,7 @@ function zonePublicMeta() {
 
 server.listen(PORT, () => {
   _t333Prebake();   // ★[T333] 기동을 막지 않고 배경으로 굽는다(위 주석)
+  if (_t2058) { try { require('./terrain-memo-disk').save(); } catch (e) {} _t2058 = null; }   // ★[T2058] 부팅 끝 — 굽기는 위 줄이 첫 조각을 `setTimeout` 에 걸었을 뿐(아직 0칸)이라 이 메모 = 부팅이 센 칸 · 끔이면 무동작
   _t1138Prebake();  // ★[T1138] 문 그래프 표 — 마을 묻기 창 먼저(배경 · 위 `_t678Tick` 곁 머리글)
   _t565Start();     // ★[T565] 큰 지도도 같은 결 — 배경에서 한 번(한 조각 4ms 까지)
   if (T2042_DOOR_DEBT && db.debtPids().length) setTimeout(() => { _t2042Sweep().catch(() => {}); }, 3000);   // ★[T2042] 남은 빚 줄 가운데 central 이 이미 쓴 것만 지움(끔 = 무동작)
