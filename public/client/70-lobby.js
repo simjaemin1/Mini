@@ -621,13 +621,15 @@ function onbMyLot9(c, off, me) {
 //     ④ 손잡이 `T1120_NEXT_TOOL`(서버 env → welcome `uiCfg.nextTool` · 켬 기본 후보 · `=0` 이면 칸이 없다 = 이 갈래가 안 선다 = 종전 칸).
 //   ★순수 함수(입력 → 한 칸 · DOM 0) — `onbNextPlan` 이 부른다. 하네스(`test-t1120-next-tool`)가 제품 글자 그대로 부른다. 조사는 `vvJosa`(52-v · 문장 틀용 정본).
 // 알림의 `need` 하나를 쌓는다 — 같은 막힘은 맨 끝으로 옮긴다(칸 꼴은 서버가 내는 것뿐이라 저절로 몇 가지로 묶인다)
-function onbNeedNote(need) {
+function onbNeedNote(need, kind) {
   if (!need || typeof need !== 'object' || !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool)) return false;
   const key = JSON.stringify(need);
   onbNeeds = onbNeeds.filter((n) => JSON.stringify(n) !== key);
   onbNeeds.push(need);
+  if (kind === 'gather') onbNeedSoft.add(key); else onbNeedSoft.delete(key);   // ★[T2138] 줍기 갈래의 "왜 안 캐지나"(거절 아님) — 불 걸음 뒤로
   return true;
 }
+const onbNeedSoft = new Set();
 // 안 풀린 맨 끝 막힘 — 풀린 것(한 칸도 못 고르는 것)은 내려놓고 그 앞 막힘을 본다
 function onbNeedPick(I) {
   while (onbNeeds.length) {
@@ -715,6 +717,79 @@ function onbToolPlan(I) {
   return out(word ? `${rk} ${word}` : `${ko(st.what)} 모으기`,
     [`${up}${L}${jo(L, '을', '를')} 만들려면 ${need(st.make)}가 있어야 합니다. ${have(st.make)} ${rk} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.`]);
 }
+// ══ ★★[T2138 2026-12-12 · PM 결정 · T2135 "화면 말만 따르는 빈손 손님은 불을 못 피운다"] 급한 일이 없을 때(쉬어 가기) — 불 하나를 피우는 걸음 ═══════
+//   가진 것에 맞춰 한 칸씩: 내 모닥불이 섰다 → (불 창 켬 `uiCfg.fire` 이면) 꺼졌으면 다시 붙이기 · 아니면 땔감 넣기 / 안 켬이면 불 곁에 머물기
+//   → 모닥불 값(건축 레시피 `_buildType: 'campfire'` 정본)이 다 있다 → [J] → 모자란 재료가 도구 문에 걸렸다(통나무 → 벌목 · welcome `nextTool.via`)
+//   → 도구 사다리(`onbToolPlan` 그대로 · 돌도끼 재료 · 제작 [K] · 손에 들기) — 재료 칸에는 "어디서" 한 줄(맨손 줍기 출처 = welcome `nextTool.bare` · 서버 정본에서 뽑은 표)
+//   → 도구를 들었다 → 가장 가까운 보이는 나무 곁 [E]. 자리 · 방위 · 걸음은 보이는 자연물(`I.nearRes`)만 — 안 보이면 "둘레에 보이지 않습니다. 조금 걸어 보십시오."(지어낸 쪽 0).
+//   ★순수 함수(입력 → 한 칸 · DOM 0) · 새 문턱 0 · 클라 표 0 — 하네스(`test-t2138-fire-steps`)가 제품 글자 그대로 부른다.
+function onbFirePlan(I, K) {
+  const T = (I && I.toolCfg) || null;
+  if (!T || !I.bag) return null;
+  const bag = I.bag || {}, V = T.verbs || {};
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const has = (k) => Math.floor(bag[k] || 0);
+  const F = I.myFire || null;
+  if (F) {
+    const tgt = { x: F.x, y: F.y };
+    if (!I.fireCfg) return { stage: 'fire', item: '불 곁에서 밤 나기', noun: '내 모닥불', target: tgt, guide: ['모닥불을 피웠습니다. 추운 밤에는 불 곁에 머무르십시오.'] };
+    const feed = (I.fireCfg.items || []).map(ko).join(' · ');
+    if (F.lit === false) return { stage: 'fire', item: '모닥불 다시 붙이기', noun: '내 모닥불', target: tgt, guide: [`모닥불이 꺼졌습니다. 모닥불을 눌러 땔감 넣기를 고르면 다시 붙습니다.${feed ? ` ${feed} 같은 타는 것을 넣습니다.` : ''}`] };
+    const h = (+F.hrs || 0).toFixed(1);   // 불 창 줄(46-h-verbs)과 같은 자리 수
+    return { stage: 'fire', item: '밤에 땔감 넣기', noun: '내 모닥불', target: tgt,
+      guide: [`모닥불이 꺼질 때까지 약 ${h}시간 남았습니다. 꺼지기 전에 모닥불을 눌러 땔감 넣기를 고르십시오.${feed ? ` ${feed} 같은 타는 것을 넣습니다.` : ''}`] };
+  }
+  const BR = I.bldRecipes || {};
+  const ck = Object.keys(BR).find((k) => BR[k] && BR[k]._buildType === 'campfire');
+  if (!ck) return null;
+  const cost = {}; for (const k of Object.keys(BR[ck])) if (k[0] !== '_' && k !== 'label' && typeof BR[ck][k] === 'number') cost[k] = BR[ck][k];
+  const costTxt = Object.keys(cost).map((k) => `${ko(k)} ${cost[k]}개`).join(', ');
+  const lack = Object.keys(cost).filter((k) => has(k) < cost[k]);
+  if (!lack.length) return { stage: 'fire', item: '모닥불 피우기', target: null,
+    guide: [`모닥불에 들 ${costTxt}가 있습니다. 불을 놓을 자리에 서서 `, K('J'), ' 키를 누르면 모닥불을 놓습니다. 추운 밤에는 불 곁이 따뜻합니다.'] };
+  const m = lack[0], w = (T.via || {})[m];
+  const where = (items) => {   // 모자란 재료 가운데 보이는 출처가 가장 가까운 것 → { item, res, at } | 첫 재료(안 보임)
+    let best = null, first = null;
+    for (const it of items) {
+      const src = (T.bare || {})[it] || [];
+      if (!src.length) continue;
+      if (!first) first = { item: it, res: src[0], at: null };
+      const at = I.nearRes ? I.nearRes(src) : null;
+      if (at && (!best || (!!best.at.cut > !!at.cut) || (!!best.at.cut === !!at.cut && at.d < best.at.d))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저
+    }
+    if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
+    return best || first;
+  };
+  const lookTxt = (noun, cut) => cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
+    : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
+  if (w && V[w.verb]) {
+    const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
+    const pre = `모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. `;
+    if (tp) {
+      tp.guide = [pre].concat(tp.guide);
+      if (tp.step && tp.step.do === 'fetch' && tp.step.make && I.recipes && I.recipes[tp.step.make]) {
+        const rc = I.recipes[tp.step.make].cost || {};
+        const miss = Object.keys(rc).filter((k) => has(k) < rc[k]);
+        const s = where(miss);
+        if (s) {
+          const noun = ko(s.res);
+          tp.guide = tp.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut)}`]);
+          if (s.at) { tp.target = { x: s.at.x, y: s.at.y }; tp.noun = noun; }
+        }
+      }
+      return tp;
+    }
+    const v = V[w.verb], noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut) ? at0 : null;
+    return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: at ? { x: at.x, y: at.y } : null,
+      guide: [pre, `${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!at0)}`] };
+  }
+  const s = where([m]);   // 도구 문이 없는 재료(문 끔 등) — 맨손 출처로
+  if (!s) return null;
+  const noun = ko(s.res);
+  return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
+    guide: [`모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. ${ko(m)}${jo(ko(m), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut)}`] };
+}
 // 단계 고르기 — **순수 함수**(입력 한 벌 → 계획 한 벌 · DOM 0). 하네스(`test-t1064-next-step`)가 제품 글자 그대로 부른다.
 //   I = { state, arrive, greet, nearVid, me:{x,y}, off:{x,y}, anchor(vid) → {x,y,name} 절대, itemKo(k) }
 //   돌려주는 것 = { stage, place, item, guide:[글자 | {k:단축키}], target:{x,y} 절대 | null }
@@ -736,7 +811,8 @@ function onbNextPlan(I) {
   if (here) place = `${here.name} 마을 안`;
   else if (inLot && homeName) place = `${homeName} ${arr && arr.kind === 'dock' ? '나루터' : '어귀'}`;
   else if (homeName) place = `${homeName} 마을 밖`;
-  let p = onbToolPlan(I) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
+  const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
+  let p = (I.needSoft ? null : tp0) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
   if (p) {
     // ★[T1086] 위에서 골랐다 — 종전 차례를 안 탄다
   } else if (s.lotOk) {
@@ -767,7 +843,11 @@ function onbNextPlan(I) {
       // 빈 판 — 촌장이 한 말(둘째 줄)을 그대로 옮긴다: 쉼터가 있으면 "마을 쉼터에서 쉬게" · 없으면 "모닥불 곁에서 쉬게" · 쉼터 안이면 근황 한 줄.
       //   쉼터 자리는 클라가 모른다(서버 `shelterOf`) — 화살도 "쉼터"라는 말도 지어내지 않는다(보이는 것 = 일어난 것).
       const said = (I.greet.lines && I.greet.lines[1]) ? String(I.greet.lines[1]) : '';
-      p = { stage: 'rest', item: '쉬어 가기',
+      //   ★[T2138] 쉼터가 있는 시작 마을(서버가 쉼터 자리를 실음 · T1204)은 종전 그대로 "쉼터는 n걸음" — 불 걸음은 쉼터가 없는 마을("모닥불 곁에서 쉬게")에서만
+      const shOk = !!(s.shelter && I.greet && I.greet.vid === s.vid && s.shelter.vid === s.vid);
+      p = shOk ? null : onbFirePlan(I, K);
+      if (p) p.fireStep = true;
+      p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
         guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : '지금은 마을에 급한 일이 없다고 합니다. ', '게시판에 일이 걸리면 다시 오십시오. 게시판은 마을 한복판에서 ', K('Shift G'), ' 키로 봅니다.'],
         target: null };
     }
@@ -779,6 +859,7 @@ function onbNextPlan(I) {
       target: home, gate: s.vid };
   }
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
+  if (I.needSoft && tp0 && !p.fireStep) p = tp0;   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
   if (I.words) onbWordsApply(I, p, s, arr, homeName, off);   // ★[T1204] 켬 — 화살 대신 글로 방위 · 걸음(끔 · 입력에 없음 = 종전 계획 그대로)
   return p;
@@ -812,6 +893,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.stage === 'lot' || p.stage === 'claim') noun = '빈터';
   else if (p.stage === 'build') noun = '내 터';
   else if (p.stage === 'gather' && p.noun) noun = p.noun;   // ★[T1341] 집터 재료 — 나무 · 바위
+  else if ((p.stage === 'fire' || p.stage === 'tool') && p.noun) noun = p.noun;   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
   else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; }
   const w = onbWordsWhere(I, noun, p.target);
@@ -833,7 +915,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
 function onbNextInputs() {
   const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
   const I = {
-    state: onbState, arrive: onbArrive, greet: onbGreetGot,
+    state: onbGuessState(c, onbState, onbGreetGot), arrive: onbArrive, greet: onbGreetGot,
     nearVid: (typeof evNearVid !== 'undefined') ? evNearVid : null,
     me: (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) ? { x: myAbsPredicted.x, y: myAbsPredicted.y } : null,
     off: { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 },
@@ -867,12 +949,77 @@ function onbNextInputs() {
     slotted: (slot) => !!(typeof equipSlots !== 'undefined' && equipSlots && equipSlots[slot] && typeof equipment !== 'undefined'
       && Array.isArray(equipment) && equipment.some((e) => e && e.id === equipSlots[slot])),
     resVerb: (typeof resourceVerbs !== 'undefined' && resourceVerbs) || null,
+    // ★[T2138] 불 걸음 — 건축 레시피(모닥불 값) · 불 창 표(켬만) · 내 모닥불(내가 놓은 것 중 가장 가까운 것) · 보이는 자연물 가운데 가장 가까운 것(전부 이미 받은 것 · 읽기만)
+    bldRecipes: (typeof buildingRecipes !== 'undefined' && buildingRecipes) || null,
+    fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
+    myFire: onbMyFire(c),
+    nearRes: (types) => onbNearRes(c, types),
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
   if (NW && typeof DirWord !== 'undefined' && DirWord && typeof DirWord.dirWord === 'function') { I.words = DirWord.dirWord; I.wordsCell = +NW.cell || 0; I.wordsNear = +NW.near || 0; }
   I.need = I.toolCfg ? onbNeedPick(I) : null;   // ★[T1120] 안 풀린 맨 끝 막힘(풀린 것은 여기서 내려놓는다)
+  I.needSoft = !!(I.need && onbNeedSoft.has(JSON.stringify(I.need)));   // ★[T2138] 그 막힘이 줍기 갈래 알림(거절 아님)에서 왔나 — 불 걸음이 서면 그 뒤로
   return I;
+}
+// ★[T2138] 시작 마을을 안 고르고 들어온 손님(온보딩 상태 `vid` 없음 · 스폰은 종전 그대로) — 칸이 서게 "집"을 클라에서 고른다:
+//   촌장이 인사한 마을(`greet.vid`) · 아니면 선 자리에서 가장 가까운 마을(받은 마을 표 `simVillages` 의 가운데). 서버 상태는 안 바꾼다(보이는 칸만).
+//   ⚠추천 마을로 보내는 길(#onbAny · `start_vid`)은 스폰 · 시작 배고픔이 바뀐다(e2e 일흔둘이 고르지 않고 들어간다) — 그래서 칸만 세운다.
+function onbGuessState(c, st, greet) {
+  if (!st || st.vid != null) return st;
+  let vid = (greet && greet.vid != null) ? greet.vid : null;
+  if (vid == null) {
+    const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+    if (!me || !c || !Array.isArray(c.simVillages)) return st;
+    const ox = (c.meta && c.meta.worldOffsetX) || 0, oy = (c.meta && c.meta.worldOffsetY) || 0;
+    const cs = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0;
+    if (!(cs > 0)) return st;
+    let bd = Infinity;
+    for (const v of c.simVillages) { if (!v) continue; const d = Math.hypot(ox + v.cx * cs - me.x, oy + v.cy * cs - me.y); if (d < bd) { bd = d; vid = v.id; } }
+  }
+  return vid == null ? st : Object.assign({}, st, { vid, guessed: true });
+}
+// ★[T2138] 내 모닥불(내가 놓은 것 · 가장 가까운 것) → { x, y 절대, lit, hrs } | null — 불 창 칸(`data.fire`)은 켬 판에만 있다
+function onbMyFire(c) {
+  if (!c || !c.buildings || !c.meta) return null;
+  const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null;
+  if (!who) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  let best = null, bd = Infinity;
+  for (const b of c.buildings.values()) {
+    if (!b || b.type !== 'campfire' || (((b.data && b.data.owner) || b.ownerId) !== who)) continue;
+    const x = ox + b.x, y = oy + b.y, d = me ? Math.hypot(x - me.x, y - me.y) : 0;
+    if (d < bd) { bd = d; const f = (b.data && b.data.fire) || null; best = { x, y, lit: f ? f.lit !== false : true, hrs: f ? (+f.hrs || 0) : null }; }
+  }
+  return best;
+}
+// ★[T2138] 보이는 자연물(클라가 받은 개체 · 캘 것이 남은 것) 가운데 그 종류로 가장 가까운 것 → { x, y 절대, type, d, cut? } | null
+//   곧게 걸어 닿는 것(선 자리 → 그 개체 곁까지 한 칸씩 — 걸음 예측과 같은 술어 `isTerrainBlockedAtAbs` · 물 · 바위 · 도랑)을 먼저 — 다 막혔으면 가장 가까운 것에 `cut`(물 건너)
+//   ⚠T2138 판 2: 농촌22 에서 가장 가까운 바위가 물 건너라 손님이 10분을 물가에서 맴돌았다(칸이 못 닿는 곳을 가리킴).
+function onbNearRes(c, types) {
+  if (!c || !c.resources || !c.meta || !Array.isArray(types) || !types.length) return null;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const cand = [];
+  for (const r of c.resources.values()) {
+    if (!r || types.indexOf(r.type) < 0 || !(r.hp > 0)) continue;
+    const x = ox + r.x, y = oy + r.y;
+    cand.push({ x, y, type: r.type, d: Math.hypot(x - me.x, y - me.y), rr: +r.r || 0 });
+  }
+  if (!cand.length) return null;
+  cand.sort((a, b) => a.d - b.d);
+  const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null;
+  const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0;   // 한 칸 = 걸음 예측 칸(셀 정본) · 없으면 곧게 닿는가를 안 본다
+  const clear = (t) => {   // 선 자리에서 그 개체 둘레(제 반경 + 한 칸) 앞까지 한 칸씩
+    if (!blocked || !(cell > 0)) return true;
+    const L = t.d - t.rr - cell;
+    for (let s = cell; s < L; s += cell) { const x = me.x + (t.x - me.x) * s / t.d, y = me.y + (t.y - me.y) * s / t.d; if (blocked(x, y)) return false; }
+    return true;
+  };
+  for (let i = 0; i < cand.length; i++) if (clear(cand[i])) { const t = cand[i]; delete t.rr; return t; }
+  const t = cand[0]; delete t.rr; t.cut = true; return t;
 }
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function onbEnsureNext() {
@@ -962,7 +1109,8 @@ function onbNextRender() {
     target: p.target ? { x: Math.round(p.target.x), y: Math.round(p.target.y) } : null, angle: ang, btn: p.btn || null,
     ...(I.words ? { where: p.where ? { text: p.where.text, dir: p.where.dir, steps: p.where.steps } : null } : {}),   // ★[T1204] 켬 — 칸이 말한 방위 · 걸음(하네스 읽기 · 끔 = 칸 없음)
     ...(p.want ? { want: p.want } : {}),   // ★[T1392] 켬 — 움집 재료 모으기 칸이 말한 수(하네스 · 봇 읽기 · 끔 = 칸 없음)
-    ...(p.step ? { step: p.step } : {}) };   // ★[T1120] 다음 막힘 칸이면 그 한 칸(무엇을 · 어느 문 — 하네스 읽기 · 끔 = 칸 없음 = 종전 꼴)
+    ...(p.step ? { step: p.step } : {}),   // ★[T1120] 다음 막힘 칸이면 그 한 칸(무엇을 · 어느 문 — 하네스 읽기 · 끔 = 칸 없음 = 종전 꼴)
+    ...(p.fireStep ? { fireStep: true } : {}) };   // ★[T2138] 빈 판 갈래의 불 걸음이면 표(하네스 읽기)
   return p;
 }
 // 하네스 훅 — **읽기 전용만**. 발신은 기존 `window.__sendPrimary` 를 쓴다(새 창구 안 만든다).
