@@ -1,0 +1,2 @@
+--static — 이 가지가 바꾼 하네스 5종만(test-t1163-welcome-sig.js test-t1529-road-drop.js test-t1553-welcome-box.js test-t1582-lack-order.js test-t2044-welcome-once.js) · 전부는 --all
+글자 분류 5종 · 가 107 · 나 347 · 다 132 · 라 13

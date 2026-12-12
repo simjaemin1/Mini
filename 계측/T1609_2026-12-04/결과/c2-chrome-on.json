@@ -1,0 +1,121 @@
+{
+ "corner": 2,
+ "engine": "chrome",
+ "arm": "on",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-04T10:09:14.268Z",
+ "spot": [
+  752,
+  58400
+ ],
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1724ms)",
+ "bootMs": 36145,
+ "ua": "158.0.8127.36",
+ "enterMs": 4884,
+ "load": {
+  "welcome": {
+   "chars": 1044269,
+   "parseMs": 3.4
+  },
+  "total": 4857,
+  "at": {
+   "click": 1202.2000000001863,
+   "ws": 1203.2000000001863,
+   "open": 1256.2000000001863,
+   "welcomeRx": 5521,
+   "welcomeDone": 5558.600000000093,
+   "frame1": 5974,
+   "input": 6059.5,
+   "settle": 36000
+  }
+ },
+ "sec": {
+  "welcome": 4.32,
+  "frame1": 4.77,
+  "input": 4.86
+ },
+ "pos0": {
+  "abs": [
+   410736,
+   108400
+  ],
+  "local": [
+   752,
+   58416
+  ],
+  "blds": 3676,
+  "nWelcomes": 1
+ },
+ "settleSec": 12,
+ "a0": {
+  "k": 0,
+  "welcomeChars": 1044269,
+  "hfHit": true,
+  "terrainInWelcome": false,
+  "welcomeBuildings": 3676,
+  "local": [
+   752,
+   58416
+  ],
+  "my": {
+   "x": 410736,
+   "y": 108400
+  },
+  "viewN": 446,
+  "viewInWelcome": 446,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 18,
+  "lightN": 0,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {
+   "wall": 69,
+   "floor": 94,
+   "vtile": 283
+  },
+  "dups": 3676,
+  "dupsRef": 446,
+  "bidsN": 3676,
+  "spawnMsgs": 30,
+  "spawnN": 3556,
+  "spawnChars": 698928,
+  "totalHeld": 3676,
+  "gap10": 15,
+  "errs": [],
+  "nWelcomes": 1,
+  "rafFrames": 798
+ },
+ "cmp": {
+  "fullChars": 2296518,
+  "fullBuildings": 3676,
+  "fullInRing": 3676,
+  "browserWelcomeBuildings": 3676,
+  "missingInBrowser": 0,
+  "extraInBrowserNotInRing": 0,
+  "sameAsRing": true,
+  "spotChunk": [
+   0,
+   57
+  ],
+  "ringChunksOutsideZone": 10,
+  "fullPos": [
+   null,
+   null
+  ],
+  "fullHasHfHit": false
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: t1609me (anon_T1609me) tribe=없음 spawn=(752,58400)",
+   "[hanbando] 게스트 접속 [영속 신원]: t1609full (anon_T1609full) tribe=없음 spawn=(752,58400)"
+  ],
+  "central": []
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 110
+}

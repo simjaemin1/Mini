@@ -1,0 +1,50 @@
+--date 10/31 --wb 1 --leaf 1 --dates 1 --sockonly --run 91 --shot /home/user/t1657/shots|pics.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 1 --kbps 400 --run 92 --shot /home/user/t1657/shots --swapwait 120|pics.jsonl
+--date 10/31 --wb 0 --leaf 0 --run 1|main.jsonl
+--date 10/31 --wb 1 --leaf 0 --run 1|main.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 0 --run 1|main.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 1 --run 1|main.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 0 --run 1|main.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 1 --run 1|main.jsonl
+--date 9/1 --wb 0 --leaf 0 --run 1|main.jsonl
+--date 9/1 --wb 1 --leaf 0 --run 1|main.jsonl
+--date 9/1 --wb 0 --leaf 1 --dates 0 --run 1|main.jsonl
+--date 9/1 --wb 0 --leaf 1 --dates 1 --run 1|main.jsonl
+--date 9/1 --wb 1 --leaf 1 --dates 0 --run 1|main.jsonl
+--date 9/1 --wb 1 --leaf 1 --dates 1 --run 1|main.jsonl
+--date 10/31 --wb 0 --leaf 0 --run 2|main.jsonl
+--date 10/31 --wb 1 --leaf 0 --run 2|main.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 0 --run 2|main.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 1 --run 2|main.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 0 --run 2|main.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 1 --run 2|main.jsonl
+--date 9/1 --wb 0 --leaf 0 --run 2|main.jsonl
+--date 9/1 --wb 1 --leaf 0 --run 2|main.jsonl
+--date 9/1 --wb 0 --leaf 1 --dates 0 --run 2|main.jsonl
+--date 9/1 --wb 0 --leaf 1 --dates 1 --run 2|main.jsonl
+--date 9/1 --wb 1 --leaf 1 --dates 0 --run 2|main.jsonl
+--date 9/1 --wb 1 --leaf 1 --dates 1 --run 2|main.jsonl
+--date 10/31 --wb 0 --leaf 0 --run 3|main.jsonl
+--date 10/31 --wb 1 --leaf 0 --run 3|main.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 0 --run 3|main.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 1 --run 3|main.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 0 --run 3|main.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 1 --run 3|main.jsonl
+--date 9/1 --wb 0 --leaf 0 --run 3|main.jsonl
+--date 9/1 --wb 1 --leaf 0 --run 3|main.jsonl
+--date 9/1 --wb 0 --leaf 1 --dates 0 --run 3|main.jsonl
+--date 9/1 --wb 0 --leaf 1 --dates 1 --run 3|main.jsonl
+--date 9/1 --wb 1 --leaf 1 --dates 0 --run 3|main.jsonl
+--date 9/1 --wb 1 --leaf 1 --dates 1 --run 3|main.jsonl
+--date 10/31 --wb 0 --leaf 0 --sockonly --run 1|sock.jsonl
+--date 10/31 --wb 1 --leaf 0 --sockonly --run 1|sock.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 0 --sockonly --run 1|sock.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 1 --sockonly --run 1|sock.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 0 --sockonly --run 1|sock.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 1 --sockonly --run 1|sock.jsonl
+--date 10/31 --wb 0 --leaf 0 --sockonly --run 2|sock.jsonl
+--date 10/31 --wb 1 --leaf 0 --sockonly --run 2|sock.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 0 --sockonly --run 2|sock.jsonl
+--date 10/31 --wb 0 --leaf 1 --dates 1 --sockonly --run 2|sock.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 0 --sockonly --run 2|sock.jsonl
+--date 10/31 --wb 1 --leaf 1 --dates 1 --sockonly --run 2|sock.jsonl

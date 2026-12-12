@@ -1,0 +1,44 @@
+{
+ "where": "in",
+ "spot": [
+  5184,
+  5216
+ ],
+ "fire": [
+  5152,
+  5232
+ ],
+ "day": 320,
+ "hud": {
+  "wbHidden": false,
+  "wbText": "혹한",
+  "wbTitle": "바깥 -1.2℃ · 추위 89% (밤) · 맨몸이라 막아 주는 옷이 없습니다 · 마을 안이라 추위를 8% 덜 탑니다 · 모닥불 곁이나 지붕 아래에서는 더 따뜻합니다",
+  "wbId": "wxBadge",
+  "weather": {
+   "ko": "혹한",
+   "tempC": -1.2,
+   "cold": 0.8857,
+   "shelter": 0.1305,
+   "cut": 0.0848,
+   "night": true,
+   "insC": 0
+  },
+  "cal": {
+   "month": 3,
+   "dom": 2,
+   "season": "spring"
+  }
+ },
+ "pos": {
+  "x": 415184,
+  "y": 55216,
+  "at": 16451.699999999255
+ },
+ "fireScreen": {
+  "px": 742,
+  "py": 387
+ },
+ "menu": [],
+ "fireWin": [],
+ "notice": ""
+}
