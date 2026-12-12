@@ -60,12 +60,15 @@ const SITES = [
   ['흔적 소식', vil, '_DirWord(o.x - a.x, o.y - a.y)', 1],
   ['/어디', zone, 'const dx = there.x - player.x, dy = there.y - player.y;', 1],
   ['깨어난 알림 물 줄', zone, 'const dir = Onboarding.dirWord(ax, ay);', 1],
+  ['물 줄 마디(T2182 · 세계 칸 단위 벡터)', zone, 'dir: Onboarding.dirWord(dx, dy)', 1],
+  ['물 줄 글 읽기 키 표(T2182 · 세계 칸 단위 벡터 → 낱말 거꾸로)', zone, 'Onboarding.dirWord(v[0], v[1])', 1],
+  ['첫 집터 아홉 칸 막힘 글(T2182 덧 · 세계 칸 차)', zone, '(dx || dy) ? Onboarding.dirWord(dx, dy)', 1],
   ['「지금 할 일」 칸', lob, 'const dx = t.x - I.me.x, dy = t.y - I.me.y;', 1],
 ];
 for (const [nm, src, needle, k] of SITES) { const c = src.split(needle).length - 1; ok(c === k, `${nm} — 세계 차를 넣는다`, `${c}곳`); }
 const calls = [onb, res, vil, zone, lob].map((s) => s.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'))
   .map((s) => (s.match(/(_DIRWORD|_DirWord|H\.dirWord|Onboarding\.dirWord|\bW(?=\(dx))\(/g) || []).length).reduce((a, b) => a + b, 0);
-ok(calls === 8, '부르는 곳 수 = 표 그대로(늘면 새 자리 — 세계 차인지 이 표에 더할 것)', String(calls));
+ok(calls === 11, '부르는 곳 수 = 표 그대로(늘면 새 자리 — 세계 차인지 이 표에 더할 것)', String(calls));
 ok(!/_T1392_DIR\[oy \+ 1\]\[ox \+ 1\]/.test(zone.slice(zone.indexOf('function _t2161WaterLine'), zone.indexOf('function tickDowned'))) && /마실 물은 \$\{dir\}으로 \$\{steps\}걸음쯤에 있습니다\./.test(zone), '물 줄 = 정본 낱말("마실 물은 <방위>으로 n걸음쯤") · `_T1392_DIR` 안 씀');
 console.log('\n미끼');
 const k1 = DWSRC.split(BAIT[0]).length - 1;
