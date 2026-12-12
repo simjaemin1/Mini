@@ -140,7 +140,8 @@ try {
   const JA = judge(child({ T1341_OWN_HOUSE: '1', T1353_EVENTS: path.basename(fa) }));
   ok(!JA.posted && !JA.empty, '★미끼 ⓐ(거는 문 B-1) — ① 줄 둘(의뢰가 선다 · 약속 칸 비움)이 빨강', JSON.stringify(JA));
   const JB = judge(child({ T1341_OWN_HOUSE: '1', T1353_EVENTS: path.basename(fb) }));
-  ok(JB.posted && !JB.empty && !JB.lock, '★미끼 ⓑ(약속 칸에 품목) — ② 잠금 줄 · ① 약속 칸 줄이 빨강(거는 줄은 초록)', JSON.stringify(JB));
+  //   ★[T2172] 거래소는 이제 약속한 **양**만 잡아 둔다 — 이 미끼는 품목만 남기고 양 0 이라 잡아 둘 것이 없어 ② 잠금 줄은 초록이 옳다(① 약속 칸 줄만 빨강).
+  ok(JB.posted && !JB.empty, '★미끼 ⓑ(약속 칸에 품목 · 양 0) — ① 약속 칸 줄이 빨강(거는 줄 · ② 잠금 줄은 초록 — 양 0 은 잡아 둘 것 없음 · T2172)', JSON.stringify(JB));
   const JR = ON ? judge(ON) : null;
   ok(!!JR && Object.values(JR).every(Boolean), '제품 글자(켬)는 같은 자가 전부 초록(미끼만 빨강)', JSON.stringify(JR));
 } catch (e) { ok(false, '⑦ 예외: ' + (e && e.stack || e)); }
