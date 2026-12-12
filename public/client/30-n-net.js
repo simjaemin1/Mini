@@ -1048,6 +1048,10 @@
           dayPhaseRatio: msg.worldClock.dayPhaseRatio,
           serverNowOffset: msg.worldClock.serverNow - Date.now(), // serverNow = clientNow + offset · [T1310 클라 시계] 차 재기(축을 세우는 자리)
         };
+        // ★[T2110] 경도 하루(T720 · 재민 10-13 판정) — 서버가 싣는 세 칸을 옮긴다(종전엔 빠져 하늘만 옛 식 = 존 안 x × 0.045 + 06:00 으로 그렸다 ·
+        //   서버 현지 시각과 자리에 따라 14 ~ 109분 갈림 · 보고/T2110). 읽는 쪽은 이미 있다(20-r2-visibility `worldPhase` · `gameTimeString` · 34-m-renderloop `_lonView`).
+        //   서버가 안 주면(`T720_LON_DAY=0`) 칸이 없어 종전 식 그대로.
+        if (msg.worldClock.lonDay) { worldClock.lonDay = msg.worldClock.lonDay; worldClock.worldWidth = msg.worldClock.worldWidth; worldClock.sunrise = msg.worldClock.sunrise; }
       }
 
       if (!msg.observer) {
