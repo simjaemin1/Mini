@@ -54,7 +54,8 @@ console.log('\n① 술어 · 읽는 자리');
 
 console.log('\n② 끔 = 종전 글자');
 { const L = C.split('\n').filter((l) => /_t772Stat\.|T\.t0|_t661\.t0|_cap \* dtMs/.test(l) && !/^const _t772Stat/.test(l));
-  const gated = (l) => /T772_ON/.test(l) || /_cap \* dtMs/.test(l) || /_t772Stat\.(home|late|lateSumPx|lateMaxPx)/.test(l);
+  const gated = (l) => /T772_ON/.test(l) || /_cap \* dtMs/.test(l) || /_t772Stat\.(home|late|lateSumPx|lateMaxPx)/.test(l)
+    || /^\s*if \(body\._t661 && Number\.isFinite\(body\._t661\.t0\)\) body\._t661\.t0 \+= ms;$/.test(l);   // ★[T2104 · T2127 바로잡음] 얼었다 깸 시계 기점 밀기(`_t2104Shift` — 잇기 켬 `T2097_RESUME_AT_STOP` 만 부름 · 끔 = 안 불림)의 벽시계 칸 한 줄
   ok(L.length >= 5 && L.every(gated), '② 켬 줄(출발 시각 · 보간 · 상한 · 늦음 셈 · 계기판) 모두 손잡이 뒤', `${L.length}줄`);
   ok(/const _cap = \(T772_ON && T\.leg === 'inbound' && state\.deps\.moveSpeed > 0\) \? state\.deps\.moveSpeed \/ 1000 : body\.nomPxMs \* 4;/.test(C),
     '② 상한 — 끔 = 종전 명목 ×4 · 켬 = 존 `moveSpeed` 정본(새 수 0)');
