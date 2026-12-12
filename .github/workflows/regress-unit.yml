@@ -91,7 +91,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-11 · core 415종 · 잡 6개(합 초 388 · 388 · 388 · 388 · 388 · 388)
+        # 분류표 2026-12-12 · core 416종 · 잡 6개(합 초 388 · 388 · 388 · 388 · 388 · 388)
         include:
           - shard: '1/6'
             list: >-
@@ -302,6 +302,7 @@ jobs:
               test-t1964-dry-land.js
               test-tidal.js
               test-village-view.js
+              test-villager-stuck.js
               test-war-snapshot-data.js
               test-war-snapshot.js
               test-well-art.js
@@ -439,12 +440,12 @@ jobs:
               test-t1805-muster-reach.js
               test-t2043-game-preserve.js
               test-t2061-scale-house-first.js
+              test-t2118-body-say.js
               test-t762-sync.js
               test-t835-quote-weight.js
               test-t958-house-real.js
               test-t965-want-start.js
               test-valuechain.js
-              test-vein-batch.js
               test-war-snapshot-contract.js
               test-war-snapshot-corners.js
               test-wood-act.js
@@ -517,7 +518,7 @@ jobs:
               test-tame.js
               test-terr-backfill.js
               test-update-snap.js
-              test-villager-stuck.js
+              test-vein-batch.js
               test-wild-door.js
               test-winter-fx.js
         # </ci-class core>
@@ -560,7 +561,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-11 · 서버 65종 · 잡 3개(합 초 318 · 321 · 320 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-12 · 서버 65종 · 잡 3개(합 초 318 · 321 · 320 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/3'
             list: >-
