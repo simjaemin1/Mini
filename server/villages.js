@@ -5464,6 +5464,14 @@ function _routeBegin(x0, y0, x1, y1, extraBlk, plain, noEdge) {
   return J;
 }
 // 노드열 → px 폴리라인. 문 둘이 **같은 이걸** 쓴다(변환을 두 번 적으면 그게 사본이다).
+// ★★[T2159 2026-12-13 · 손잡이 없음 · 값 무변] 끝 줄 고치기를 생성기로 — `_routeFinish` 의 T1440 갈래와 같은 두 덩어리 · 같은 차례(재개형 문 `_routeResume` 만 부른다)
+//   까닭(m4 · 보고 T2139): 마감 뒤 길 데우기 조각 300 ~ 590 ms 는 A* 가 아니라(그건 이미 몫마다 선다) A* 가 끝난 뒤 이 끝 줄(`fixRoute` — 막힌 이음마다 두 끝을 넓히는 `_fixCutG`)이 한 번에 돈 것.
+const _t2159S = { jobs: 0, slices: 0, done: 0, restart: 0 };
+function* _t2159FinG(J, nodesP, Y) {
+  const f = yield* _t1327FinishG(J, nodesP, Y);
+  const out = yield* RoadRule.fixRouteG(f, (cx, cy) => J.ta.isBlocked(cx, cy), J.ta.edgeBlk, Y, null);
+  return out;
+}
 function _routeFinish(J, nodesP) {
   if (J && J.rec) J.rec.fin = { nodes: _t1527Nodes(nodesP) };   // ★[T1527] 켬 · 상자에 남길 노드열(끔 = J.rec 없음)
   if (!nodesP) return null;
@@ -5777,13 +5785,23 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
     if (J.sliceMax > _probe.pathSliceMax) _probe.pathSliceMax = J.sliceMax;
     if (!done) return { done: false };
     _pathJob = null;
-    const pts = (T1541_ROUTE_AGE && J.fz !== undefined) ? J.fz : _routeFinish(J, path);   // ★[T1541] 켬 · 끝 줄을 몫으로 다 이었으면 그 길(아래 고리 머리 · 같은 길)
+    const pts = (J.f2z !== undefined) ? J.f2z : (T1541_ROUTE_AGE && J.fz !== undefined) ? J.fz : _routeFinish(J, path);   // ★[T2159] 끝 줄 고치기를 몫으로 다 이었으면 그 길   // ★[T1541] 켬 · 끝 줄을 몫으로 다 이었으면 그 길(아래 고리 머리 · 같은 길)
     if (J.rec) _t1527Put(String(key).replace(/^redig:/, ''), J.rec, pts, x0, y0, x1, y1);   // ★[T1527] 켬만
     return { done: true, pts: (_T1959_BAIT.has('res') && pts && pts.length > 2) ? pts.map((p, i) => (i === pts.length >> 1 ? { x: p.x + SZ, y: p.y } : p)) : pts, workMs: J.workMs, sliceMax: J.sliceMax, slices: J.slices };   // @bait 미끼 'res' — 재개형이 한 칸 틀린 사본(⑧ 켬 재개형 = 동기 문 줄이 빨개야)
   };
   for (;;) {
     //   ★[T1541 ④] 켬 · A* 가 끝난 뒤 끝 줄(T1327 몸 칸 잇기 — 긴 길이면 한 번에 수백 ms · T1503 · T1527 회부 3 의 통짜 조각)을 이음 하나마다 몫을 보며 끊고 잇는다.
     //     같은 노드열 · 같은 칸 술어로 같은 차례에 잇는다(다 이으면 `_routeFinish` 한 번에 한 것과 같은 길). 잇는 동안 슬롯은 이 일이 쥔다(T1026 — 남이 버리면 처음부터).
+    //   ★[T2159] A* 가 끝난 뒤 끝 줄(몸 칸 잇기 `_t1327Finish` + 막힌 이음 고치기 `RoadRule.fixRoute`)을 같은 생성기로 몫을 보며 끊고 다음 틱에 잇는다(T1492 꼴 · 같은 차례 · 같은 술어).
+    //     그사이 구조물 표가 바뀌었으면(판 번호) 끝 줄만 처음부터 다시 — 다 이은 길 = 그 틱에 한 번에 고친 길. 몫 = 이 부름의 시작(t0) · 예산(A* 와 같은 벽시계 · 새 수 0).
+    if (J.f2) {
+      if (J.f2v !== RoadRule._S.ver) { _t2159S.restart++; J.f2 = _t2159FinG(J, J.f2p, J.f2y); J.f2v = RoadRule._S.ver; }
+      J.f2y.c0 = t0; J.f2y.b = budgetMs; J.f2y.n = 0;
+      const g = J.f2.next();
+      if (!g.done) { _t2159S.slices++; return close(false, null); }
+      J.f2 = null; J.f2z = g.value; _t2159S.done++;
+      return close(true, J.f2p);
+    }
     if (T1541_ROUTE_AGE && J.fg) {
       J.fc.c0 = k0; J.fc.b = budgetMs; J.fc.n = 0;   // ★[T1541 · T1551 맞춤] 몫 시계 = main 의 `RoadRule.yo` 꼴(이 부름의 CPU 시작 · 몫)
       const g = J.fg.next();
@@ -5808,6 +5826,10 @@ function _routeResume(key, x0, y0, x1, y1, budgetMs, auditNodes) {
     if (r.done) {
       if (T1541_ROUTE_AGE && r.path && T1327_ROUTE_FIX && J.ta && !auditNodes && budgetMs > 0) {   // ★[T1541 ④] 켬 · 끝 줄을 위 머리에서 몫으로(예산 0 · 감사 = 종전 한 번에)
         J.fp = r.path; J.fc = { c0: k0, b: budgetMs, n: 0 }; J.fg = _t1327FinishG(J, r.path, J.fc);   // ★[T1551 맞춤] T1492 의 몫 시계 꼴(`RoadRule.yo(Y, 64)`)
+        continue;
+      }
+      if (r.path && T1440_ROAD_RULE && T1327_ROUTE_FIX && J.ta && J.ta.edgeBlk && !J.rec && !auditNodes && budgetMs > 0) {   // ★[T2159] = `_routeFinish` 의 T1440 갈래 그대로(예산 0 · 감사 · 기억 상자 = 종전 한 번에)
+        J.f2p = r.path; J.f2y = { c0: t0, b: budgetMs, n: 0, clk: Date.now }; J.f2v = RoadRule._S.ver; J.f2 = _t2159FinG(J, r.path, J.f2y); _t2159S.jobs++;
         continue;
       }
       return close(true, r.path);
@@ -27478,6 +27500,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1372PidAt: (v, i) => { const vil = state.byDbId && state.byDbId.get(v); return vil && vil.npcPids ? (vil.npcPids[i] ?? null) : null; },   // ★[T1372 ⓒ] 존이 벽 세대를 저장 값으로 되돌렸다 — 닿음 기억 도장은 저장 그대로(T1340 ③′ 다시 찍기 안 함)
   t742Bind, t742On: () => T742_ZONE, t742Stat: () => _t742Stat,   // ★[T742] 존 · 모듈 메모리 영속(손잡이 · 거는 문 · 계측)   // ★[T740] 메모리 전용 마을 칸 영속(손잡이 · 계측)
   T1241_SCH: { SCH_HALF_R, SCH_FARMW_R },   // ★[T1241] 사건 시뮬이 걸음 토막 끝을 일과 문턱에 맞춘다(읽기만 · 사본 0)
+  t2159Stat: () => Object.assign({}, _t2159S),   // ★[T2159] 끝 줄 몫 셈
+  __t2159: { job: () => _pathJob, fin: (J, n) => _routeFinish(J, n) },   // ★[T2159] 하네스 문 — 떠 있는 일 · 한 번에 고친 끝 줄(운영 함수 그대로)
   init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, t728Jumped, t2132RetSt: () => state._t2132RetSt || null, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
  
   chiefOf, chiefGreetAsk, chiefGreetHas, chiefWalking, kinWrite,   // ★[T785] 마을 칸 쓰기(회관 행)
