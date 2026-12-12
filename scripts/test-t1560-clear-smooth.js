@@ -160,7 +160,7 @@ if (process.argv.includes('--worker')) {
 
 let pass = 0, fail = 0;
 function run(scenario, on, bait, hh) {
-  const env = { ...process.env, ENABLE_VILLAGES: '0', VILLAGE_LIFE: '1', T400_BUILD_ACT: '0', T1294_LIFE_MEMO: '0', T1221_FARM_LABOR: '0', T1260_FOOD_READS: '0', T1606_CASE: scenario, T1560_CLEAR_WHEN: '1' };
+  const env = { ...process.env, ENABLE_VILLAGES: '0', VILLAGE_LIFE: '1', T400_BUILD_ACT: '0', T1294_LIFE_MEMO: '0', T1221_FARM_LABOR: '0', T1260_FOOD_READS: '0', T1606_CASE: scenario, T1560_CLEAR_WHEN: '1', T1422_SIDE_WORK: '0' };   // ★[T2119] 곁일 켬 기본 — 이 하네스는 T1606 개간 문만 잰다(곁일 개간 끔)
   delete env.T1606_CLEAR_SMOOTH; delete env.T1606_BAIT; delete env.T1683_HAND_HOURS;
   if (hh) env.T1683_HAND_HOURS = hh;
   if (on !== undefined) env.T1606_CLEAR_SMOOTH = on;
