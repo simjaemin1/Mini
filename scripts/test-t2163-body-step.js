@@ -211,7 +211,7 @@ function cmp(src, old) {
   const a = TP({ verb: 'fell' }), b = TP({ verb: 'quarry' });
   const fa = (q) => q.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');
   return { same: same === n, sameTxt: `${same}/${n}`, toolWhere: !!(a && fa(a).indexOf('지금 자갈 0개, 잔가지 2개, 풀 1개가 있습니다. 자갈은 바위 곁에서 [E] 키로 얻습니다.') >= 0 && a.target && a.target.x === px(5, 5).x && a.noun === '바위'),
-    toolTxt: a ? fa(a) : '', toolHint: !!(b && fa(b).split('자갈은 바위 곁에서').length === 2 && !b.target) };
+    toolTxt: a ? fa(a) : '', toolHint: !!(b && fa(b).split('자갈은 바위 곁에서').length === 2 && b.target && b.target.x === px(5, 5).x) };
 }
 const LOB = rd('public/client/70-lobby.js');
 console.log('\n① ~ ⑥ 「지금 할 일」 몸이 급한 걸음(제품 `onbNextPlan` · `onbBodyPlan` · `onbWaterNear` · `onbBodyNeed` · `onbBoardFood` · `onbLandNoticePick`)');
@@ -247,7 +247,7 @@ if (OLD) {
   const Q = cmp(LOB, OLD);
   ok(Q.same, '★⑧′ 몸 멀쩡 · 가방에 먹을 것 있음 = 고치기 전(T2167 끝)과 칸 바이트 같음(여러 칸 · 단계 0 · 1)', Q.sameTxt);
   ok(Q.toolWhere, '★⑨ 도구 칸 "자갈 0개"에 어디서 한 줄 + 목표 = 본 바위', Q.toolTxt);
-  ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 함');
+  ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 하고 목표(본 바위)만 닮');
 } else console.log('  · ⑧′ ⑨ 옛 글자(24d67b921)를 못 읽어 건너뜀(얕은 받음)');
 {
   const a = "    if (water(x, y) && !sea(x, y)) return 'fresh';\n", b = "    if (water(x, y)) return 'fresh';\n";
@@ -283,7 +283,7 @@ if (OLD) {
   const a = '  if (Object.keys(bag).some((k) => (bag[k] || 0) >= 1 && eat(k))) return null;\n', b = '';
   const n = LOB.split(a).length - 1, Q7 = cmp(LOB.split(a).join(b), OLD);
   ok(n === 1 && !Q7.same, '★미끼 ⑦ 가방에 먹을 것이 있어도 덤불 줄을 달면(바꾼 자리 1) 바이트가 갈려 빨강(T2173)', `바꾼 자리 ${n} · ${Q7.sameTxt}`);
-  const a2 = 's = (v && v.hint) ? null : onbBareWhere(I, miss);', b2 = 's = null;';
+  const a2 = 's = onbBareWhere(I, miss);', b2 = 's = null;';
   const n2 = LOB.split(a2).length - 1, Q8 = cmp(LOB.split(a2).join(b2), OLD);
   ok(n2 === 1 && !Q8.toolWhere, '★미끼 ⑧ 도구 칸에서 "어디서" 줄을 걷으면(바꾼 자리 1) 빨강(T2173)', `바꾼 자리 ${n2}`);
 }

@@ -736,11 +736,11 @@ function onbToolPlan(I) {
       : `${L}${jo(L, '을', '를')} 만들려면 ${need(st.make)}가 있어야 합니다. `;
     const o = out(`${L} 만들기`, [`${up}${head}${have(st.make)}`]);
     //   ★[T2173] 재료 칸에 "어디서" 한 줄(T2138 불 걸음의 그 줄 · 맨손 출처 = welcome `nextTool.bare`) — 임업2 손님이 "자갈 0개"에서 3.8분(T2167)
-    //     그 도구 문에 이미 "어디서" 말(`hint` — 채석 "자갈은 바위 곁에서 맨손으로")이 있으면 안 붙인다(같은 말 두 번 0).
-    const rc = costOf(st.make), miss = Object.keys(rc).filter((k) => Math.floor(bag[k] || 0) < rc[k]), s = (v && v.hint) ? null : onbBareWhere(I, miss);
+    //     그 도구 문에 이미 "어디서" 말(`hint` — 채석 "자갈은 바위 곁에서 맨손으로")이 있으면 글은 안 붙이고(같은 말 두 번 0) 목표(쪽 + 걸음)만 단다(T2173 판 임업2 · 돌괭이 칸 171초).
+    const rc = costOf(st.make), miss = Object.keys(rc).filter((k) => Math.floor(bag[k] || 0) < rc[k]), s = onbBareWhere(I, miss);
     if (s) {
       const noun = ko(s.res);
-      o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
+      if (!(v && v.hint)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
       if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
     }
     return o;
