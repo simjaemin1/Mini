@@ -294,7 +294,7 @@ console.log('\n=== T1404 — 도적은 길목에서 산다(㉠ `T1404_DEN_ROUTE`
   ok(a > 0 && b > a && !num.test(blk), '⑤a 정적 · T1404 덩이(bandits)에 새 수 0(0 · 1 말고 수 글자 없음 — 수는 econ · 도적 층 이름으로만)', a > 0 && b > a ? (blk.match(num) || [''])[0] : '덩이 없음');
   const es = fs.readFileSync(path.join(ROOT, 'sim', 'economy-sim.js'), 'utf8');
   const m = src.match(/const T1404_ECON = \{ bare: ([\d.]+), stone: ([\d.]+), bronze: ([\d.]+), iron: ([\d.]+), skill: ([\d.]+) \};/);
-  const t = es.match(/toolBoostShared = \(ni \* ([\d.]+) \+ nb \* ([\d.]+) \+ ns \* _stoneToolBoost \+ nn \* ([\d.]+)\) \/ toolDeps;/), q = es.match(/const _stoneToolBoost = \(v\._toolQ != null\) \? v\._toolQ : ([\d.]+);/), s = es.match(/const skillMul = 1 \+ skillLvl \* ([\d.]+);/);
+  const t = es.match(/toolBoostShared = \(ni \* ([\d.]+) \+ nb \* ([\d.]+) \+ ns \* _stoneToolBoost \+ nn \* ([\d.]+)\) \/ toolDeps;/) || es.match(/return \{ tb: \(ni \* ([\d.]+) \+ nb \* ([\d.]+) \+ ns \* stoneQ \+ nn \* ([\d.]+)\) \/ deps, ni, nb, ns, nn \};/) /* ★[land1146] T2072 가 이 식을 t2072ToolMix 한 곳으로 옮김(값 같음) — 두 꼴 다 읽는다 */, q = es.match(/const _stoneToolBoost = \(v\._toolQ != null\) \? v\._toolQ : ([\d.]+);/), s = es.match(/const skillMul = 1 \+ skillLvl \* ([\d.]+);/);
   ok(!!m && !!t && !!q && !!s && m[1] === t[3] && m[2] === q[1] && m[3] === t[2] && m[4] === t[1] && m[5] === s[1],
     '⑤b 정적 · ㉡ 의 econ 수(도구 등급 맨손 · 석기 · 청동 · 철 · 숙련 배수)가 econ 글자(`tickVillage`)와 같다 — 사본 지킴', short({ m: m && m.slice(1), t: t && t.slice(1), q: q && q[1], s: s && s[1] }));
   ok(/const T1404_RAID_LURK = T1104_WALK && /.test(src) && /_t1404Meet\(c, day\)/.test(src) && /if \(T1404_RAID_LURK\) return _t1404Meet\(c, day\);/.test(src),
