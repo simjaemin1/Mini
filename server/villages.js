@@ -17323,6 +17323,52 @@ function _t2130Fallow(vil, now) {
   if (m) { m.now = now; m.v = v; } else _t2130M.set(vil, { now, v });
   return v;
 }
+// ★★[T2154 2026-12-12 · S1 · 판정 30 "필요시 사냥이나 채집 등을 하는 게 맞지 않나..? 만들어" · T2141 표: 곁일 먹을 것 · 나무 = 현장 없음 100 %] 손잡이 `T2154_SIDE_SITES`(끔 기본 · `=1` 켬 · 끔 = 아래 함수를 아무도 안 부른다 = 종전 바이트).
+//   곁일(먹을 것 · 나무)의 현장은 `_lifeJobSites`(존 사분나무 `qtResources` — 활성 청크만)뿐이라 보는 사람이 없는 마을에선 늘 비었다(T1422 회부 ①).
+//   켬 — 그 목록이 빈 마을에서 곁일 현장을 **영토 안(`_terrSet`) 칸의 실제 개체**에서 찾는다: 나무 = `t325TreesAtCell`(T1451_SITES 가 읽는 그 나무 색인) · 채집 = `t347GrovesAtCell`(같은 색인의 군락 · `chunk.forageKinds` 종).
+//     둘 다 벤 장부를 거른 "지금 서 있는" 개체(새 색인 0 · 저장 0 · 마을 · 날마다 한 번 · 마을 칸에 안 적는다 — WeakMap).
+//   곁일 몸은 그 칸으로 걸어가(44 px · 가는 걸음은 '출근') 현장에 선 시간만 종전 몸-ms(`_t1422Ms`)로 세고, 스윙(종전 채집 갈래의 페이싱 `6000 + (h % 5) · 1000` ÷ `t1295S`)마다
+//     그 칸의 첫 개체 하나를 **플레이어 · NPC 채집과 같은 문**(`t325CutTreeAt` · `t347PickAt` = `_actTakeAtCell` — 색인 · 청크 · 장부 · DB)으로 세계에서 뺀다. 칸이 비면 다음 칸.
+//   곳간 몫은 종전 그대로 econ 이 그 직업 식으로 사람-날에서 낸다(행위 층이 꺼진 세계의 종전 계약 — 레거시 채집 갈래도 개체를 빼고 수식이 냈다) · 딴 낱개는 손에 안 든다(두 번 0).
+const T2154_SIDE_SITES = process.env.T2154_SIDE_SITES === '1';
+const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0 };
+function _t2154Sites(vil, j, day) {
+  let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
+  const c = C[j]; if (c && c.day === day) return c.list;
+  const f = j === 'lumberjack' ? state.deps.t325TreesAtCell : (j === 'forager' ? state.deps.t347GrovesAtCell : null);
+  const list = []; _t2154St.scan++;
+  if (f && vil._terrSet) for (const k of vil._terrSet) {
+    const i = k.indexOf(','), cx = +k.slice(0, i), cy = +k.slice(i + 1);
+    let a = null; try { a = f(cx, cy); } catch (e) { a = null; }
+    if (a && a.length) list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 });
+  }
+  _t2154St.cells[j] += list.length;
+  C[j] = { day, list };
+  return list;
+}
+function _t2154Step(vil, npc, now, day, job) {
+  const L = _t2154Sites(vil, job, day); if (!L.length) return false;
+  const h = _pidHash(npc.pid);
+  let S = npc._t2154; if (!S || S.day !== day || S.j !== job) S = npc._t2154 = { day, j: job, site: null, skip: null };
+  if (!S.site) {
+    let best = null, bd = Infinity;
+    for (let i = 0; i < L.length; i++) { const c = L[(i + h) % L.length]; if (S.skip && S.skip.has(c.cx + ',' + c.cy)) continue; const d2 = (c.x - npc.x) * (c.x - npc.x) + (c.y - npc.y) * (c.y - npc.y); if (d2 < bd) { bd = d2; best = c; } }
+    if (!best) { _t2154St.none++; _lifeGoHome(npc, '휴식'); return true; }   // 그날 영토 안 현장을 다 돌았다 — 쉰다
+    S.site = best; _t2154St.walk[job]++;
+  }
+  const s = S.site;
+  if (Math.hypot(npc.x - s.x, npc.y - s.y) > 44) { npc.behavior = 'wander'; npc.targetX = s.x; npc.targetY = s.y; npc.gatherTarget = null; _lifeAct(npc, '출근'); npc._t1422At = now; return true; }
+  { const el = Math.min(3000, now - (npc._t1422At || now)); npc._t1422At = now; const M = vil._t1422Ms || (vil._t1422Ms = {}); M[job] = (M[job] || 0) + el; _t1422St.ms[job] = (_t1422St.ms[job] || 0) + el; }   // 현장에 선 몸-ms(종전 줄과 같은 셈)
+  if (npc._jobT && now < npc._jobT) return true;
+  npc._jobT = now + (6000 + (h % 5) * 1000) / t1295S(npc);
+  const f = job === 'lumberjack' ? state.deps.t325TreesAtCell : state.deps.t347GrovesAtCell;
+  let a = null; try { a = f ? f(s.cx, s.cy) : null; } catch (e) { a = null; }
+  if (!a || !a.length) { (S.skip || (S.skip = new Set())).add(s.cx + ',' + s.cy); S.site = null; _t2154St.empty[job]++; return true; }   // 칸이 비었다 — 다음 칸
+  let loot = null; try { loot = job === 'lumberjack' ? (state.deps.t325CutTreeAt ? state.deps.t325CutTreeAt(s.cx, s.cy) : null) : (state.deps.t347PickAt ? state.deps.t347PickAt(s.cx, s.cy) : null); } catch (e) { loot = null; }
+  if (loot) _t2154St.take[job]++;
+  npc.behavior = 'wander'; npc.gatherTarget = null; _lifeAct(npc, job === 'lumberjack' ? '벌목' : '채집');
+  return true;
+}
 function _t1422Side(vil, npc, now, why) {
   if (!_T1422_K || !vil || !vil.econ || !npc) return false;
   const d = npc._hd;
@@ -17349,7 +17395,7 @@ function _t1422Side(vil, npc, now, why) {
   let bj = null, bv = 0;
   const N = (e.npcs && e.npcs.length) || 1;
   const _sd = state.dayMs ? (T731_ON ? _ledgerDay(vil, now) : gameDayOf(now)) : 0, _ss = (_t1422Kind('food') || _t1422Kind('wood')) ? _lifeJobSites(vil, _sd) : null;   // 현장 — 그 일의 몸 갈래가 설 자리(없으면 몸이 못 간다 → 후보 아님)
-  const _has = (j) => !!(_ss && _ss[j] && _ss[j].length) || (T1451_SITES && j === 'lumberjack' && E.woodActOn(e));   // ★[T1451] 켬 = 나무 몸 행위 층의 현장 색인(`t325TreesAtCell` — 그 몸 갈래가 색인으로 나무를 고른다)도 현장 · 채집 몸 갈래는 색인을 안 읽어(존 사분나무만) 현장 아님
+  const _has = (j) => !!(_ss && _ss[j] && _ss[j].length) || (T1451_SITES && j === 'lumberjack' && E.woodActOn(e)) || (T2154_SIDE_SITES && _t2154Sites(vil, j, _sd).length > 0);   // ★[T2154] 켬 = 영토 안 실제 개체(색인)도 현장 — 끔 = 이 항이 안 선다   // ★[T1451] 켬 = 나무 몸 행위 층의 현장 색인(`t325TreesAtCell` — 그 몸 갈래가 색인으로 나무를 고른다)도 현장 · 채집 몸 갈래는 색인을 안 읽어(존 사분나무만) 현장 아님
   if (_t1422Kind('food') && _has('forager') && E.totalFoodEquivalent(e) < N * E.t1374NeedDays(e, (e._world && e._world.day) | 0)) { const x = E.t1422SideVal(e, 'forager'); if (x > bv) { bv = x; bj = 'forager'; } }   // ⓒ 필요할 때만
   if (_t1422Kind('wood') && _has('lumberjack') && E.woodSpare(e) <= 0) { const x = E.t1422SideVal(e, 'lumberjack'); if (x > bv) { bv = x; bj = 'lumberjack'; } }   // ⓓ
   if (bj) { if (_T1444) npc._t1444At = now; npc._t1422J = { j: bj, day: d }; npc._t1422D = d; npc._t1422At = now; _t1422St[bj === 'forager' ? 'food' : 'wood']++; npc._fOutD = d; return true; }
@@ -25369,6 +25415,7 @@ function npcLifeTick(npc, now) {   // zone.js decideNpcBehavior 훅(늑대 도�
     P.ns += Number(process.hrtime.bigint() - _t0); P.calls++;
     if (_own) return true;
   }
+  if (T2154_SIDE_SITES && _t1422J && (job === 'lumberjack' || job === 'forager') && !((_lifeJobSites(vil, day)[job] || []).length) && _t2154Step(vil, npc, now, day, job)) return true;   // ★[T2154] 켬 = 곁일 몸의 현장은 영토 안 색인 개체(끔 = 이 줄 안 선다)
   if (job === 'lumberjack' || job === 'miner' || job === 'forager') {   // 벌목·채광·채집=자원 밀집 현장 출근 + 실물 채집(랩 7841·7844·7861 동형)
     const sites = _lifeJobSites(vil, day)[job];
     if (!sites || !sites.length) return false;   // 생활권에 해당 자원 없음 → 레거시 폴스루
@@ -27228,6 +27275,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   setup: (o) => { const K = ['deps', 'villages', 'db', 'zoneId']; const k = {}; for (const n of K) k[n] = state[n]; if (o) for (const n of K) if (n in o) state[n] = o[n]; return k; } },   // ★[T1438] 마을 집 · 곳간 낡음(하네스 · 판 계측 — 읽기 · 주입만)
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
   t2130Stat: () => Object.assign({}, _t2130St),   // ★[T2130] 곁일 개간 묵은 칸 문(물음 · 막음)
+  T2154_SIDE_SITES, t2154Stat: () => JSON.parse(JSON.stringify(_t2154St)), _t2154Probe: { sites: (vil, j, day) => _t2154Sites(vil, j, day) },   // ★[T2154] 곁일 영토 현장(하네스 · 관찰기)
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
