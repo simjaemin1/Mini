@@ -41,5 +41,7 @@ if (OUT) {
     for (const p of Z.players.values()) if (!p.isNpc) row.p.push([p.name, Math.round(p.x), Math.round(p.y), p._fish ? p._fish.state : null]);
     fs.appendFileSync(snapF, JSON.stringify(row) + '\n');
   };
+  // 봇 배·목 채움(T2152_FEED=1 · 게임 사흘 판에서 봇이 굶주림 · 목마름으로 쓰러져 쉼터로 옮겨지던 것 — 낚시 재기 밖의 일)
+  if (process.env.T2152_FEED === '1') setInterval(() => { try { const Z = global.__z152; if (Z) for (const p of Z.players.values()) if (!p.isNpc) { p.hunger = 100; p.thirst = 100; } } catch (e) {} }, 20000).unref();
   setInterval(() => { try { tick(); } catch (e) { fs.appendFileSync(path.join(OUT, 'hook.err'), String(e && e.stack) + '\n'); } }, 30000).unref();
 }
