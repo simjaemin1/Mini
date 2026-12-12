@@ -20748,9 +20748,14 @@ function _villageMeal(p, vid) {
   try { feq = SimVillages.playerVillageWithdrawStockFoodEq(vil) || 0; } catch (e) { feq = 0; }
   if (!(feq >= 1)) return { fed: false, empty: true };          // ★굶는 마을은 사람을 못 살린다
   let r = null;
+  // ★★[T2186 2026-12-13 · S3 · 새 손잡이 없음 — 있는 `T1984_DOOR_JOURNAL` 안] 구제 한 끼도 곳간 거래 일지 길로 — 원자 모드(전쟁 · 도적 점검 중)에서
+  //   한 끼(곳간 food 칸 · 로트 장부만 바뀐다 · 사람 쪽은 가방 +1 −1 = 0 이라 문 빚 줄 없음 · 허기 · 갈증은 종전처럼 다음 사람 저장)를 일지 한 줄로 디스크에 들고
+  //   온 세계 원자 저장(1.6 ~ 2.0초 · T2176 덧)을 부르지 않는다. 일지가 못 받으면(옛 길 조건 — 바탕 없음 · 마감 중 · 표지) 종전 `t1005Save(vil, 'meal')` 그대로.
+  //   원자 모드 밖 · `T1984_DOOR_JOURNAL=0` = 토큰 null = 종전 바이트. 들머리는 곳간이 바뀌기 앞(같은 동기 턴 · 못 쓴 토큰은 턴 끝에 버림 — `t1996Begin`).
+  const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vil, 'meal') : null;
   try { r = T732_MOMENT ? _t732Wrap(p, () => SimVillages.playerVillageWithdraw(vil, p.inventory, 'food', 1)) : SimVillages.playerVillageWithdraw(vil, p.inventory, 'food', 1); } catch (e) { r = null; }   // ★[T732] 곳간 나이째(끄면 종전 그대로)
   if (!r || !r.ok) return { fed: false, empty: true, err: r && r.err };
-  if (SimVillages.t1005Save) SimVillages.t1005Save(vil, 'meal');   // ★[T1005] 곳간이 낸 한 끼도 그 행에 이 순간(끔 = 무동작)
+  if (!(_tj && SimVillages.t2186Write && SimVillages.t2186Write(_tj)) && SimVillages.t1005Save) SimVillages.t1005Save(vil, 'meal');   // ★[T1005] 곳간이 낸 한 끼도 그 행에 이 순간(끔 = 무동작) · ★[T2186] 일지 줄을 썼으면 그것으로(원자 모드만)
   try { doEat(p, r.item, r.qty, p); } catch (e) {}              // ★먹임 정본(T56 먹이기와 같은 함수)
   // ★★**극단 축을 벗어나는 만큼만.** 문턱은 T44 표에서 유도한다(`Body.extremeAt` — 리터럴 금지),
   //   여유는 그 **바로 위 첫 정수 눈금**이다(게이지는 정수로 보인다 — 새 계수가 아니라 눈금이다).
