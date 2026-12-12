@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
-// @bait 2
+// @bait 3
 // === scripts/test-t2097-resume-at-stop.js — 껐다 켜면 멈췄던 날에서 잇기: 끔 기본 `T2097_RESUME_AT_STOP`(T2097 · 2026-12-12) =========
 //
 // ★왜: 지금 규칙(재민 10-14 · T728 ⑥)은 꺼져 있던 동안의 날을 건너뛴다(여덟 시간 = 하루 24분 × 20 = econ 날 +20). 켬('1')이면 부팅 첫머리에
@@ -13,7 +13,9 @@
 //      welcome 의 epoch = 민 값(손님 소켓 · central 없이)
 //      [T2102] e 그 세계를 손잡이 끔으로 여덟 시간 뒤: 쌓인 밀림은 그 세계의 것(앵커 칸 `k2097`) — econ · 공식 둘 다 +20(어긋남 0) → f 다시 켬: 이어짐
 //      밀림 칸 없는 세계의 끔(②) = [T2097] 줄 0 · epoch 설정값
+//   ⑤ [T2104] 얼었다 깸 — 도는 존의 벽시계만 +8시간(`clock-jump` · lib-phase.jump): 끔 = [T2097] 줄 0 · 공식 +20 / 켬 = "얼었다 깸" 480분 · 날 그대로 → 껐다 켬도 이어짐
 //   ④ 미끼(훅이 글자 한 자리만 바꿔 싣는다): zone.js 의 `boot` 줄을 빼면 ③ b 가 날 뜀 > 0 ⇒ 빨강(바꾼 자리 zone.js 머리 한 곳)
+//      [T2104] zone.js 게임 틱 머리의 guard 줄을 빼면 켬이어도 ⑤ 가 공식 +20 ⇒ 빨강
 //      [T2102] villages 저장 앵커의 `mark` 를 빼면 켬 → 켬 → 끔 c 가 공식 +40 · econ 0 으로 어긋남 ⇒ 빨강(바꾼 자리 villages.js 앵커 한 곳)
 // 실행: node scripts/test-t2097-resume-at-stop.js   (존 세 팔 나란히 · 약 6 ~ 9분)
 'use strict';
@@ -24,6 +26,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const ZF = path.join(ROOT, 'server', 'zone.js'), VF = path.join(ROOT, 'server', 'villages.js');
 const FIX = "require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);";
+const GUARD = "if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }";   // ★[T2104] 게임 틱 머리 — 얼었다 깸
 const MARK = "require('./t2097-resume').mark(state.epoch), ";   // ★[T2102] 저장 앵커의 쌓인 밀림 칸
 const H8 = 8 * 3600000;
 
@@ -41,6 +44,8 @@ const TMP = require('./lib-tmp').dir('t2097');
 const HOOK = path.join(TMP, 'hook.js');
 fs.writeFileSync(HOOK, `'use strict';
 const M = require('module'), oc = M.prototype._compile, ZF = ${JSON.stringify(ZF)}, VF = ${JSON.stringify(VF)};
+const GUARD = ${JSON.stringify(GUARD)};
+if (process.env.T2097_BAIT === '3') M.prototype._compile = function (s, f) { if (f === ZF) { const n = s.split(GUARD).length - 1; if (n !== 1) { console.log('T2097H bait3 n=' + n); process.exit(3); } s = s.replace(GUARD, ''); console.log('T2097H bait3 on'); } return oc.call(this, s, f); };
 if (process.env.T2097_BAIT === '2') M.prototype._compile = function (s, f) { if (f === VF) { const n = s.split(${JSON.stringify(MARK)}).length - 1; if (n !== 1) { console.log('T2097H bait2 n=' + n); process.exit(3); } s = s.replace(${JSON.stringify(MARK)}, ''); console.log('T2097H bait2 on'); } return oc.call(this, s, f); };
 if (process.env.T2097_BAIT === '1') M.prototype._compile = function (s, f) { if (f === ZF) { const n = s.split(${JSON.stringify(FIX)}).length - 1; if (n !== 1) { console.log('T2097H bait n=' + n); process.exit(3); } s = s.replace(${JSON.stringify(FIX)}, ''); console.log('T2097H bait on'); } return oc.call(this, s, f); };
 const iv = setInterval(() => {
@@ -51,20 +56,24 @@ const iv = setInterval(() => {
 }, 5000);
 iv.unref && iv.unref();
 `);
-const PP = path.join(ROOT, 'scripts', 'phase-pin.js');
+const PH0 = +require('./lib-phase').pin(6).off;   // ★[T2104] 판 머리 낮밤 = 게임 6시(밤 자정을 판 안에서 안 넘게 · 8시간 = 20날이라 옮긴 판도 같은 낮밤)
+const PP = path.join(ROOT, 'scripts', 'phase-pin.js'), CJ = path.join(ROOT, 'scripts', 'clock-jump.js');
 const env = (DB, port, shift, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: DB, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://127.0.0.1:1', CENTRAL_SECRET: 't2097',
-  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '0', T1299_PHASE_OFF: String(shift),
-  NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK}`).trim() }, extra || {});
+  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0 + shift),
+  NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK}` + (extra && extra.__jump ? ` --require ${CJ}` : '')).trim() }, extra || {});
 const zone = (DB, port, tag, shift, extra, ms, sig) => new Promise((res) => {
   const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w');
   const c = spawn(process.execPath, [ZF], { cwd: ROOT, env: env(DB, port, shift, extra), stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
   const k = setTimeout(() => c.kill(sig || 'SIGTERM'), ms), hard = setTimeout(() => c.kill('SIGKILL'), ms + 90000);
   let welcome = null;
+  if (extra && extra.__jump) { fs.writeFileSync(extra.T2104_JUMP_FILE, '0'); const pj = setInterval(() => { let t = ''; try { t = fs.readFileSync(LOG, 'utf8'); } catch (e) {} if ((t.match(/T2097H st /g) || []).length >= 3) { clearInterval(pj); fs.writeFileSync(extra.T2104_JUMP_FILE, String(extra.__jump)); } }, 500); }   // 세계가 선 뒤(st 줄 셋 = 틱이 돈다)   // ★[T2104] 도는 존의 벽시계만 뜀(노트북을 덮었다 연 꼴)
   if (extra && extra.__ws) setTimeout(() => { try { const WS = require(path.join(ROOT, 'node_modules', 'ws')); const ws = new WS(`ws://127.0.0.1:${port}/`); ws.on('message', (r) => { try { const m = JSON.parse(String(r)); if (m.type === 'welcome' && welcome == null) { welcome = m.worldClock && m.worldClock.epoch != null ? m.worldClock.epoch : (m.epoch != null ? m.epoch : (m.calendar && m.calendar.epoch)); ws.close(); } } catch (e) {} }); ws.on('error', () => {}); } catch (e) {} }, ms - 25000);
   c.on('exit', (code, s) => { clearTimeout(k); clearTimeout(hard); const log = fs.readFileSync(LOG, 'utf8'); const sts = [...log.matchAll(/T2097H st (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
-    res({ rc: code == null ? s : code, log, first: sts[0] || null, last: sts[sts.length - 1] || null, jump: (/날 뜀 (\d+)/.exec(log) || [])[1], off: (/꺼져 있던 시간 ([0-9.]+)분/.exec(log) || [])[1], acc: (/쌓인 밀림 ([0-9.]+)시간/.exec(log) || [])[1], keep: (/손잡이 끔 — 쌓인 밀림 ([0-9.]+)시간/.exec(log) || [])[1], t2097: /\[T2097\]/.test(log), unc: (log.match(/uncaughtException/g) || []).length, welcome, bait: /T2097H bait on/.test(log), bait2: /T2097H bait2 on/.test(log) }); });
+    const jx = log.indexOf('T2104J jump'), stOf = (part) => [...part.matchAll(/T2097H st (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
+    const preJ = jx >= 0 ? stOf(log.slice(0, jx)) : [], postJ = jx >= 0 ? stOf(log.slice(jx)) : [];
+    res({ rc: code == null ? s : code, log, first: sts[0] || null, last: sts[sts.length - 1] || null, jump: (/날 뜀 (\d+)/.exec(log) || [])[1], off: (/꺼져 있던 시간 ([0-9.]+)분/.exec(log) || [])[1], acc: (/쌓인 밀림 ([0-9.]+)시간/.exec(log) || [])[1], keep: (/손잡이 끔 — 쌓인 밀림 ([0-9.]+)시간/.exec(log) || [])[1], t2097: /\[T2097\]/.test(log), unc: (log.match(/uncaughtException/g) || []).length, jumped: jx >= 0, preJ: preJ[preJ.length - 1] || null, postJ: postJ[0] || null, frz: (/얼었다 깸 — 벽시계 틈 ([0-9.]+)분/.exec(log) || [])[1], welcome, bait: /T2097H bait on/.test(log), bait2: /T2097H bait2 on/.test(log), bait3: /T2097H bait3 on/.test(log) }); });
 });
-const PB = require('./lib-port').ports(4, 41990);
+const PB = require('./lib-port').ports(7, 41990);
 const brief = (X) => X ? `(rc ${X.rc} · 날 뜀 ${X.jump} · 꺼짐 ${X.off}분 · 밀림 ${X.acc}시간 · 처음 ${JSON.stringify(X.first)} · 끝 ${JSON.stringify(X.last)} · uncaught ${X.unc}${X.welcome != null ? ' · welcome epoch ' + X.welcome : ''})` : '-';
 (async () => {
   const off = async () => { const DB = path.join(TMP, 'off.db'); const a = await zone(DB, PB, 'off-a', 0, {}, 100000); const b = await zone(DB, PB, 'off-b', H8, {}, 80000); return { a, b }; };
@@ -76,11 +85,16 @@ const brief = (X) => X ? `(rc ${X.rc} · 날 뜀 ${X.jump} · 꺼짐 ${X.off}분
     const e = await zone(DB, PB + 1, 'on-e', 4 * H8, {}, 80000);   // 켠 세계를 손잡이 끔으로 되돌림(T2102 — 쌓인 밀림은 그 세계의 것)
     const f = await zone(DB, PB + 1, 'on-f', 5 * H8, K, 80000);    // 다시 켬
     return { a, b, c, d, e, f }; };
+  // ★[T2104] 도는 존의 벽시계가 8시간 뜀(노트북을 덮었다 연 꼴) — 켬: a 60초에 뜀 → 우아하게 끔 → b 같은 시계로 다시 띄움 / 끔 한 판 / 미끼(틱 머리 guard 줄 뺌)
+  const frz = async () => { const DB = path.join(TMP, 'frz.db'), K = { T2097_RESUME_AT_STOP: '1', __jump: H8, T2104_JUMP_FILE: path.join(TMP, 'frz.jump') };
+    const a = await zone(DB, PB + 4, 'frz-a', 0, K, 140000); const b = await zone(DB, PB + 4, 'frz-b', H8, { T2097_RESUME_AT_STOP: '1' }, 70000); return { a, b }; };
+  const frzOff = async () => ({ a: await zone(path.join(TMP, 'frzoff.db'), PB + 5, 'frzoff-a', 0, { __jump: H8, T2104_JUMP_FILE: path.join(TMP, 'frzoff.jump') }, 140000) });
+  const bait3 = async () => ({ a: await zone(path.join(TMP, 'bait3.db'), PB + 6, 'bait3-a', 0, { T2097_RESUME_AT_STOP: '1', T2097_BAIT: '3', __jump: H8, T2104_JUMP_FILE: path.join(TMP, 'bait3.jump') }, 140000) });
   const bait2 = async () => { const DB = path.join(TMP, 'bait2.db'), K = { T2097_RESUME_AT_STOP: '1', T2097_BAIT: '2' };
     const a = await zone(DB, PB + 3, 'bait2-a', 0, K, 100000); const b = await zone(DB, PB + 3, 'bait2-b', H8, K, 80000); const c = await zone(DB, PB + 3, 'bait2-c', 2 * H8, { T2097_BAIT: '2' }, 80000); return { a, b, c }; };
   const bait = async () => { const DB = path.join(TMP, 'bait.db'), K = { T2097_RESUME_AT_STOP: '1', T2097_BAIT: '1' }; const a = await zone(DB, PB + 2, 'bait-a', 0, K, 100000); const b = await zone(DB, PB + 2, 'bait-b', H8, K, 80000); return { a, b }; };
   console.log('\n② 끔 · ③ 켬 · ④ 미끼 — 세 팔 나란히');
-  const [F, O, B, B2] = await Promise.all([off(), on(), bait(), bait2()]);
+  const [F, O, B, B2, FZ, FO, B3] = await Promise.all([off(), on(), bait(), bait2(), frz(), frzOff(), bait3()]);
   console.log('\n② 끔');
   ok(F.a.last && F.b.first && +F.b.jump >= 19 && F.b.first.econ - F.a.last.econ >= 19 && F.b.first.f - F.a.last.f >= 19, '여덟 시간 뒤 다시 뜨면 econ 날 · 공식 날 +20 근처(종전 날 뜀)', brief(F.b));
   ok(!F.a.t2097 && !F.b.t2097 && F.b.first && F.b.first.ep === 0, '[T2102] 밀림 칸 없는 세계의 끔 — [T2097] 줄 0 · epoch 설정값 그대로(종전)', brief(F.b));
@@ -91,14 +105,21 @@ const brief = (X) => X ? `(rc ${X.rc} · 날 뜀 ${X.jump} · 꺼짐 ${X.off}분
   ok(O.c.welcome != null && Math.abs(O.c.welcome - O.c.last.ep) < 1, 'c welcome 의 epoch = 민 값', brief(O.c));
   ok(O.c.rc === 'SIGKILL' && O.d.first && +O.d.jump === 0 && O.d.first.econ >= O.c.last.econ - 1 && O.d.first.econ <= O.c.last.econ && O.d.unc === 0, 'd SIGKILL 뒤 여덟 시간 — 마지막 저장에서 이어짐(날 뜀 0 · uncaught 0)', brief(O.d));
   { const de = O.e.first && O.d.last ? O.e.first.econ - O.d.last.econ : null, df = O.e.first && O.d.last ? O.e.first.f - O.d.last.f : null;
-    ok(O.e.first && O.e.rc === 0 && O.e.unc === 0 && +O.e.jump >= 19 && +O.e.jump <= 21 && de === df && df >= 19 && df <= 21 && Math.abs(+O.e.keep - 24.02) < 0.05,
+    ok(O.e.first && O.e.rc === 0 && O.e.unc === 0 && +O.e.jump >= 19 && +O.e.jump <= 21 && de === df && df >= 19 && df <= 21 && Math.abs(+O.e.keep - 24) < 0.1,
       `[T2102] e 켠 세계를 끔으로(8시간 뒤) — 쌓인 밀림 그대로 읽고 꺼진 만큼만 종전 날 뜀: econ +${de} · 공식 +${df}(어긋남 ${de != null ? df - de : '?'})`, brief(O.e)); }
-  ok(O.f.first && +O.f.jump === 0 && O.f.first.econ === O.e.last.econ && O.f.first.f === O.e.last.f && Math.abs(+O.f.acc - 32.02) < 0.1 && O.f.unc === 0,
+  ok(O.f.first && +O.f.jump === 0 && O.f.first.econ === O.e.last.econ && O.f.first.f === O.e.last.f && Math.abs(+O.f.acc - 32) < 0.15 && O.f.unc === 0,
     '[T2102] f 다시 켬(8시간 뒤) — 이어짐 · 쌓인 밀림 32시간', brief(O.f));
+  ok(+O.d.off >= 479 && +O.d.off <= 481, `[T2104 덧] SIGKILL 뒤 "꺼져 있던 시간" = ${O.d.off}분 — 마지막 "살아 있었다"(사유지 시계 30초 저장)부터(종전: 마지막 메타 저장부터 961분)`, brief(O.d));
+  console.log('\n⑤ 얼었다 깸(도는 존의 벽시계 +8시간) [T2104]');
+  { const a = FZ.a, b = FZ.b, fo = FO.a;
+    ok(fo.jumped && fo.preJ && fo.postJ && !/\[T2097\]/.test(fo.log) && fo.postJ.f - fo.preJ.f >= 19 && fo.postJ.f - fo.preJ.f <= 21 && fo.unc === 0, `끔 — 종전 그대로: [T2097] 줄 0 · 공식 날 +${fo.postJ && fo.preJ ? fo.postJ.f - fo.preJ.f : '?'} · econ ${fo.preJ && fo.preJ.econ} → ${fo.postJ && fo.postJ.econ}(마감 한 번)`, brief(fo));
+    ok(a.jumped && a.preJ && a.postJ && +a.frz >= 470 && +a.frz <= 490 && a.postJ.f === a.preJ.f && a.postJ.econ === a.preJ.econ && Math.abs(a.postJ.ep - a.preJ.ep - H8) < 120000 && a.unc === 0, `켬 — "얼었다 깸" 틈 ${a.frz}분 · 공식 날 · econ 날 그대로 · epoch +8시간`, brief(a));
+    ok(b.first && a.last && +b.jump === 0 && b.first.econ === a.last.econ && b.first.f === a.last.f && b.unc === 0, '켬 — 그 뒤 껐다 켬도 이어짐(날 뜀 0)', brief(b)); }
   console.log('\n④ 미끼');
   ok(B.b.bait && +B.b.jump >= 19, '미끼 zone.js `boot` 줄을 뺌 ⇒ 켬이어도 b 가 20날 가까이 뜀(바꾼 자리 zone.js 머리 한 곳)', brief(B.b));
   { const dc = B2.c.first && B2.b.last ? B2.c.first.f - B2.b.last.f : null, de = B2.c.first && B2.b.last ? B2.c.first.econ - B2.b.last.econ : null;
     ok(B2.c.bait2 && dc != null && dc >= 39 && de <= 1, `[T2102] 미끼 villages 저장 앵커의 \`mark\` 를 뺌 ⇒ 끔으로 되돌린 c 가 공식 +${dc} · econ +${de} 로 어긋남(바꾼 자리 villages.js 앵커 한 곳)`, brief(B2.c)); }
+  ok(B3.a.bait3 && B3.a.postJ && B3.a.preJ && B3.a.postJ.f - B3.a.preJ.f >= 19, `[T2104] 미끼 zone.js 게임 틱 머리 guard 줄을 뺌 ⇒ 켬이어도 얼었다 깬 뒤 공식 날 +${B3.a.postJ && B3.a.preJ ? B3.a.postJ.f - B3.a.preJ.f : '?'}(바꾼 자리 zone.js 틱 머리 한 곳)`, brief(B3.a));
   console.log(`\n=== T2097: 통과 ${pass} · 실패 ${fail} ===`);
   process.exit(fail ? 1 : 0);
 })();

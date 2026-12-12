@@ -6653,6 +6653,18 @@ function _t1289Leg(body, arrE) { const e = _t1253Now(); body.departAt = e; body.
 //     ② 끔 판(`T1253_CLOCK_FIX=0`)도 표지 없는 저장을 가려 econ 칸을 벽시계로 옮긴다(같은 econ 순간 `_t1289ToB`) — 끔이 쓴 저장 · T1253 앞 옛 저장은 칸이 다 벽시계라
 //        아무것도 안 옮기고 첫 줄 그대로 돌아간다(종전 바이트 · 표지 칸도 안 붙인다). 바뀌는 것은 끔 판이 표지 없는 옛 켬 저장을 읽을 때뿐(종전: 머묾이 되살리자마자 끝남 · 회부 4).
 const T1300_OLD_AX = process.env.T1300_OLD_AX !== '0';
+// ★[T2104] 켬(`T2097_RESUME_AT_STOP`)에서 프로세스가 얼었다 깼다 — 마을 시계 기점을 그 틈만큼 민다(`t2097-resume.guard` 만 부른다 · 끔 = 안 불림).
+//   econ 날 시계 축 칸(T1253 · T1289 — `econDayToMs` 가 `state.epoch` 를 읽는다)은 따라온다 · 벽시계 축으로 남은 캐러밴 몸 칸(머묾 끝 · 출발 · 도착 · 귀환 보간 시작)만 같은 만큼 민다.
+//   틱 박자 칸(`_carTickAt` 등)은 이미 한 틱 500ms 로 잘린다(손 안 댐).
+function _t2104Shift(ms) {
+  if (!(ms > 0)) return;
+  state.epoch += ms;
+  if (state.caravanBodies) for (const body of state.caravanBodies.values()) {
+    if (T1253_CLOCK_FIX && body._t1182) continue;   // econ 날 시계 축 — epoch 를 따라온다
+    for (const k of ['lingerUntil', 'departAt', 'arriveAt']) if (Number.isFinite(body[k])) body[k] += ms;
+    if (body._t661 && Number.isFinite(body._t661.t0)) body._t661.t0 += ms;
+  }
+}
 function _t1289In(S, t1182) {
   if (!S || (!S.ax && !T1253_CLOCK_FIX && !T1300_OLD_AX)) return S;   // ★[T1300] 끔 · 표지 없음 = `T1300_OLD_AX=0` 이면 종전(무동작)
   const to = (T1253_CLOCK_FIX && t1182) ? 'e' : 'w', eMax = ((state.world ? (state.world.day | 0) : 0) + 2) * (state.dayMs || 1);   // ★[T1300] econ 날 시계 최대값(위 ①)
@@ -27163,6 +27175,7 @@ function __rumorProbe() {
 module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 읽기(하네스 문)
   T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
+  __t2104Shift: (ms) => _t2104Shift(ms),   // ★[T2104] 켬 · 얼었다 깸 — `t2097-resume.guard` 만 부른다
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
   //   ★[T1541] 하네스 문 — 기록 · 차례 · 셈 문 · 한 걸음(운영 그 문) · 무효화(운영 그 훅) · 품 · 막힘 · 상자 · 다닌 수 · 파던 일

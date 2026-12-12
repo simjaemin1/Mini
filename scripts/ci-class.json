@@ -23457,7 +23457,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 600.0,
+     "secs": 900.0,
      "green": true,
      "fails": []
     }
@@ -23467,10 +23467,10 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 600.0,
+   "maxSec": 900.0,
    "same5": null,
    "core": false,
-   "why": "서버 600.0초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 900.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
   "test-t2092-fire-feed-save.js": {
