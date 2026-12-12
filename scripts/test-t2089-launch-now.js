@@ -3,16 +3,16 @@
 // @bait 2
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // 존은 central 없이 띄운다(그것이 이 하네스의 물음)
-// === scripts/test-t2089-launch-now.js — T2089 끔 기본 `T2089_LAUNCH_NOW=1`(`scripts/launch-all.js` · 존을 central 과 같이 바로 띄움) ===
+// === scripts/test-t2089-launch-now.js — T2089 `T2089_LAUNCH_NOW`(`scripts/launch-all.js` · 존을 central 과 같이 바로 띄움 · T2101 켬 기본 · 되돌림 `=0`) ===
 //   ① 띄우개 차례 — launch-all 을 가짜 spawn · 가짜 setTimeout 위에서 돌려 존마다 띄우는 ms 를 읽는다(프로세스 0)
-//        끔(미설정) = 종전 바이트: 첫 존 1,200 · 둘째 1,350 · central 0 · dispatcher 800
-//        켬(`=1`)      : 첫 존 0 · 둘째 150 · central 0 · dispatcher 800(그대로)
-//        `=0` · 다른 글자 = 끔
+//        끔(`=0`)       = 종전 바이트: 첫 존 1,200 · 둘째 1,350 · central 0 · dispatcher 800
+//        켬(미설정 · T2101 켬 기본): 첫 존 0 · 둘째 150 · central 0 · dispatcher 800(그대로)
+//        `=1` · 다른 글자 = 켬
 //   ② 존 부팅이 central 을 안 부른다(켬이 기대는 것) — central 이 없는 자리(`CENTRAL_URL=http://localhost:1`)로 한반도 존을 새 DB 로 띄우고,
 //        훅이 http 요청을 다 적는다: listen 앞 central 요청 0 · /health 200 · 존 살아 있음
 //   ③ 글자 — 존 코드(server/)는 이 손잡이 글자를 안 읽는다(띄우개만) · package.json start = launch-all
 //   미끼 둘(바꾼 자리 1곳씩):
-//     launch  launch-all 이 손잡이를 무시(첫 존 늘 1,200)          → ① 켬 빨강
+//     launch  launch-all 이 손잡이를 무시(첫 존 늘 1,200)          → ① 켬(미설정) 빨강
 //     boot    zone.js 가 부팅 머리에서 central 을 한 번 부름          → ② 빨강(central 이 늦게 뜨면 켬이 그 부름을 놓친다)
 const assert = require('assert');
 const fs = require('fs');
@@ -61,11 +61,11 @@ console.log('① 띄우개 차례');
 {
   const Z = { ENABLED_ZONES: 'hanbando,nippon' };
   const at = (g, k) => (g.find((x) => (k.startsWith('zone:') ? x.zone === k.slice(5) : x.script.endsWith(k))) || {}).at;
-  const off = plan(Z), on = plan(Object.assign({ T2089_LAUNCH_NOW: '1' }, Z)), zero = plan(Object.assign({ T2089_LAUNCH_NOW: '0' }, Z)), junk = plan(Object.assign({ T2089_LAUNCH_NOW: 'yes' }, Z));
+  const on = plan(Z), off = plan(Object.assign({ T2089_LAUNCH_NOW: '0' }, Z)), one = plan(Object.assign({ T2089_LAUNCH_NOW: '1' }, Z)), junk = plan(Object.assign({ T2089_LAUNCH_NOW: 'yes' }, Z));
   const row = (g) => ['central.js', 'dispatcher.js', 'zone:hanbando', 'zone:nippon'].map((k) => at(g, k)).join(' · ');
-  ok(row(off) === '0 · 800 · 1200 · 1350', `끔(미설정) = 종전 바이트 central · dispatcher · 존 둘 = ${row(off)}`);
-  ok(row(on) === '0 · 800 · 0 · 150', `켬 = 첫 존 0 · 둘째 150 · dispatcher 그대로 = ${row(on)}`);
-  ok(row(zero) === row(off) && row(junk) === row(off), `'0' · 다른 글자 = 끔 (${row(zero)} / ${row(junk)})`);
+  ok(row(off) === '0 · 800 · 1200 · 1350', `끔('0') = 종전 바이트 central · dispatcher · 존 둘 = ${row(off)}`);
+  ok(row(on) === '0 · 800 · 0 · 150', `켬(미설정 · 켬 기본) = 첫 존 0 · 둘째 150 · dispatcher 그대로 = ${row(on)}`);
+  ok(row(one) === row(on) && row(junk) === row(on), `'1' · 다른 글자 = 켬 (${row(one)} / ${row(junk)})`);
 }
 
 // ② central 없는 자리에서 존 부팅 — listen 앞 central 요청 0
