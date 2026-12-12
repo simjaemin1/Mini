@@ -1751,6 +1751,7 @@ function _t1340EconPack(checkpoint) {
   if (C) { try { o.nev = { day: C.day, px: C.px ? [...C.px].map(([b, t]) => [nm(b), t]) : null, val: C.val ? [...C.val] : null, mv: C.mv ? [...C.mv].map(([b, x]) => [nm(b), x]) : null }; JSON.stringify(o.nev); } catch (e) { delete o.nev; } }
   const near = {}; for (const v of (W.villages || [])) if (Array.isArray(v._near20)) near[v.name] = { l: v._near20.map(nm), n: v._near20N };
   o.near = near;
+  if (W._t1625) { try { const K = _t2073Pack(W); if (K) o.k1625 = K; } catch (e) { _t1340StatOut.k1625Err = e.message; } }   // ★[T2073] 아는 것 장부(T1625 켬에서만 선다 · 끔 = 칸 없음 = 종전 바이트)
   if (Array.isArray(W._capTransit) && W._capTransit.length) o.cap = W._capTransit.map((t) => { const r = {}; for (const [k, v] of Object.entries(t)) {
     if (k === 'npc') r.npc = v && v.id != null ? v.id : null; else if (k === 'from' || k === 'to') r[k] = nm(v); else { try { JSON.stringify(v); r[k] = v; } catch (e) {} } } return r; });
   return o;
@@ -1769,7 +1770,33 @@ function _t1340EconIn(o) {
     for (const t of o.cap) { let npc = null; if (t.npc != null) for (const v of (W.villages || [])) { npc = (v.npcs || []).find((n) => n && n.id === t.npc) || null; if (npc) break; }
       const to = by.get(t.to); if (!npc || !to) { R.capMiss++; continue; } cap.push(Object.assign({}, t, { npc, from: by.get(t.from) || null, to })); }
     W._capTransit = cap; R.cap = cap.length; }
+  if (o.k1625) { try { R.k1625 = _t2073Unpack(W, o.k1625); } catch (e) { R.k1625Err = e.message; } }   // ★[T2073] 아는 것 장부 되살림(켬만 · 끔 판은 칸을 버린다)
   return R;
+}
+// ★★[T2073 2026-12-11 · S9 · T2052 조건 ② · PM] **아는 것 장부(`world._t1625` · T1625 켬)를 T1340 econ 덩이에 싣고 다시 뜰 때 Map 으로 되살린다.**
+//   왜 여기(T1340 덩이): 장부는 econ 세계 그날 메모리(캐러밴 · 마을 행 밖)라 `_nevCache` · `_capTransit` 과 같은 칸 — 같은 날 메타에만 싣고 같은 날 메타에서만 되살린다(날 어긋남 0).
+//   꼴: 스냅 하나를 `이름 \u0001 날` 열쇠로 한 번만 싣는 풀(pool) + 장부(today · snap0 · know)와 길 위 캐러밴 칸(`_t1625S` · `_t1625K` · `_t1625B`)은 열쇠 목록 —
+//   되살리면 같은 열쇠는 같은 물체(장부와 캐러밴이 같은 스냅을 쥐던 그대로 · 소식 나이 무변). 장부 몸통은 econ 의 `t1625Import` 로(사본 0).
+//   끔(장부 없음) = 칸이 안 선다 · 캐러밴 메타 복사도 세 칸을 안 본다(끔엔 칸이 없다) = 종전 바이트.
+function _t2073Pack(W) {
+  const L = W._t1625; if (!L || !L.today) return null;
+  const P = new Map(), key = (x) => x.name + '\u0001' + x.day, put = (x) => { const k = key(x); if (!P.has(k)) P.set(k, x); return k; };
+  const mk = (M) => (M instanceof Map ? [...M.values()].map(put) : null);
+  const today = mk(L.today), snap0 = L.snap0 ? mk(L.snap0) : [], know = [...L.know.entries()].map(([a, r]) => [a, mk(r)]);
+  const car = [];
+  for (const c of (W.caravans || [])) { if (!c || !(c._t1625S || c._t1625K || c._t1625B)) continue;
+    car.push([c.id, c._t1625S ? put(c._t1625S) : null, mk(c._t1625K), mk(c._t1625B)]); }
+  return JSON.parse(JSON.stringify({ v: 1, arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know, car }));
+}
+function _t2073Unpack(W, X) {
+  const v2 = state.econV2 || require('../sim/economy-sim-v2');
+  if (!v2.T1625_KNOWN_WORLD || !X || !Array.isArray(X.pool)) return { skip: 1 };   // 끔 판이 켬 저장본을 띄움 = 장부를 버린다(끔은 장부를 안 읽는다)
+  v2.t1625Import(W, X);   // 장부 몸통(풀 물체를 그대로 잇는다)
+  const P = new Map(X.pool.map((x) => [x.name + '\u0001' + x.day, x])), mm = (ks) => (Array.isArray(ks) ? new Map(ks.map((k) => P.get(k)).filter(Boolean).map((x) => [x.name, x])) : null);
+  const byId = new Map((W.caravans || []).map((c) => [c.id, c])); let n = 0, miss = 0;
+  for (const [id, S, K, B] of (X.car || [])) { const c = byId.get(id); if (!c) { miss++; continue; }
+    c._t1625S = S != null ? (P.get(S) || null) : null; c._t1625K = mm(K); c._t1625B = mm(B); n++; }
+  return { pool: X.pool.length, know: X.know.length, car: n, carMiss: miss };
 }   // ★[PM 10-14] 켬 기본(소멸 금지 · 다시 뜰 때만 — 손 · 진행 작업 · 자리) · 되돌림 `=0`
 //   ★[T1257 · T1252 회부 2] 손에 든 씨 몫 `_t1243S`(T1243 추신 14 · `_t1243Reaped` 가 손에 얹고 `_t368Deliver` 가 곳간에 내린다)도 손의 장부값이다 —
 //   없으면 넘김 · 재기동 뒤 손의 씨가 "그냥 손 물건"이 되어 곳간 몫 셈이 끊겼다. `T1243_FARM_ON` 끔이면 그 칸이 안 서서(undefined) 몸 줄 바이트 그대로.
@@ -7186,7 +7213,7 @@ function _t1034Apply(body, now) {
   _t1289In(S, body._t1182);   // ★[T1289] 시각 칸을 이 몸이 읽는 축으로(켬 · 또는 표지 있는 저장만 — 끔 + 표지 없음 = 무동작)
   body.delayedDays = S.dd | 0; body._evSeenDelay = S.seen | 0; body.repairFailN = S.rf | 0;
   if(body._t1182 && S.act) {
-    body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY&&S.act.bk>0){body._t1182At-=S.act.bk*1000/((state.warLive&&state.warLive.TICK_HZ)||30);_t1698.bkLoad+=S.act.bk;}if(T1698_WALK_CARRY)body._t1698P=Array.isArray(S.act.bp)?{D:S.act.bp[0],r:S.act.bp[1]}:null;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계   // ★[T1698] 켬 = 밀린 알갱이(소수 그대로)를 이어 받는다 — 원점을 그만큼 앞으로(다음 틱 밀린 수 = 그 수 + 그새 흐른 몫 · 알갱이 내림 자리도 같다)
+    body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY&&S.act.bk>0){const _hz2=(state.warLive&&state.warLive.TICK_HZ)||30,_bkMax=(state.dayMs||0)*_hz2/1000,_bk=(_bkMax>0&&S.act.bk>_bkMax)?(_t2156Stat.clamp++,_bkMax):S.act.bk;body._t1182At-=_bk*1000/_hz2;_t1698.bkLoad+=_bk;}   /* ★[T2156] 밀림은 하루를 못 넘는다(T1698 은 그날 안에 갚는다) — 넘게 저장된 것은 T2156 앞 날 뜀이 남긴 빚이라 하루로 자른다(그 밑 = 종전 그대로) */if(T1698_WALK_CARRY)body._t1698P=Array.isArray(S.act.bp)?{D:S.act.bp[0],r:S.act.bp[1]}:null;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계   // ★[T1698] 켬 = 밀린 알갱이(소수 그대로)를 이어 받는다 — 원점을 그만큼 앞으로(다음 틱 밀린 수 = 그 수 + 그새 흐른 몫 · 알갱이 내림 자리도 같다)
     body.lingerUntil=S.lg;body.departAt=S.da;body.arriveAt=S.aa;body.pxPerDay=S.ppd;body.nomPxMs=S.nom;
     const put=(p,q)=>{if(!p||!q)return;_t1323Touch(p);if(T1554_W)BC.w(p,q[0],q[1]);else{p.x=q[0];p.y=q[1];}if(Number.isFinite(q[2]))_setHp(p,q[2],'restore');p.vx=0;p.vy=0;};   // ★[T1203] 몸 hp 는 문으로(T1076 캐논 · `restore` — 다시 뜬 판 복원 낱말 · 마을 몸은 소켓 0 이라 방송 0 · 값 = [0, 최대] 안의 그 값)
     put(state.deps.players.get(body.pid),A.p);
@@ -7470,6 +7497,9 @@ function _t1372CarRestore() {
     put(R.p);
     for (const k of R.k) if (!(k in R.b) && k !== 'c' && k !== 'escorts') delete body[k];   // 못 실은 칸(센 칸)은 자리만 비운다
     B.set(c.id, body); _t1372Stat.restored++;
+    //   ★[T2156 · 손잡이 없음] 되살린 몸의 밀린 알갱이는 하루를 못 넘는다(T1698 은 그날 안에 갚는다) — 넘으면 그 위는 꺼진 동안 · 날 뜀이 남긴 빚(T2156 앞 저장 · 부팅 날 뜀 뒤 되살림)이라 원점을 당겨 하루로 자른다(그 밑 = 종전 바이트)
+    if (T1253_CLOCK_FIX && body._t1182 && body._t1182At != null && state.dayMs && !_t1827Jump && _t728Stat.restored && _t728Stat.restored.jump > 0) { body._t1182At += (_t728Stat.restored.jump | 0) * state.dayMs; _t2156Stat.shift++; }   // ★[T2156] 부팅 날 뜀이 이미 섰다(미룬 뜀이 아님) — 저장한 원점도 뛴 만큼(미룬 뜀은 `_t1827JumpNow` 가 옮긴다)
+    if (T1253_CLOCK_FIX && body._t1182 && body._t1182At != null && state.dayMs) { const hz = (state.warLive && state.warLive.TICK_HZ) || 30, kMax = state.dayMs * hz / 1000, k = (_t1253Now() - body._t1182At) * hz / 1000 - (body._t1253N | 0); if (k > kMax) { body._t1182At += (k - kMax) * 1000 / hz; _t2156Stat.clamp++; } }
     if (state._t1034Saved) state._t1034Saved.delete(String(id));   // T1034 덮기는 이 몸에 안 간다
   }
   if (Number.isFinite(X.nextPid) && state.deps.t1372Pid) { state.deps.t1372Pid.set(X.nextPid); _t1372Stat.pid = X.nextPid; }
@@ -27162,6 +27192,7 @@ function _t728Meta(checkpoint) {
       const x = c[k];
       if (k === 'from' || k === 'to') o[k] = x ? ((x._xz && (T762_CARAVAN_BODY || _t1030On())) ? Object.assign({}, x) : x.name) : null;   // ★[T1030] 켬 = 이웃 존 스텁은 스텁째(질의 캐시 · JSON 칸만 · 끔 = 종전 이름)
       else if (k === 'trader') o[k] = (x && x.id != null) ? x.id : null;
+      else if (k === '_t1625S' || k === '_t1625K' || k === '_t1625B') continue;   // ★[T2073] T1625 켬 칸 — T1340 econ 덩이 `k1625` 가 싣는다(Map 이 `{}` 로 새던 자리 · 끔엔 칸이 없다)
       else { try { JSON.stringify(x); o[k] = x; } catch (e) { if (!_t728StatOut.dropKeys.includes(k)) _t728StatOut.dropKeys.push(k); } }
     }
     if (_T732_ON) { const G = _t732Gran(checkpoint); const K = G && G.cargoDump(c); if (K) o._t732Cargo = K; }   // ★[T732] 짐 레코드(길 위에서도 로트가 따라간다)
@@ -27185,6 +27216,7 @@ const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] }
 //   켬 = 스냅이 있을 때만 그 뜀을 들고 있다가 스냅 복원 직후 같은 식으로 뛴다(거절 검사 · 저장 길 무변 · 스냅 없는 부팅 · 끔 = 종전 바이트).
 const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';   // ★[T1837 · PM 결정 족보 1211 · 사이 줄 표 깨끗 · ㉤ ㉥] 켬 기본(`'0'` 만 끔)
 let _t1827Jump = null;
+const _t2156Stat = { shift: 0, clamp: 0 };   // ★[T2156] 날 뜀에 옮긴 몸 원점 수 · 되살림에서 하루로 자른 밀림 수(읽기만)
 // ★★[T2120 · 재민 10-14 "멈춘 동안의 시간은 따라잡지 않고 지난 채로 버린다"] **끔(지금 규칙)에서 도는 세계가 오래 얼었다 깨면 부팅 때와 같은 날 뜀.**
 //   서버를 켠 채 노트북을 덮었다 열면(SIGSTOP · 벽시계 뜀) 공식 날(`gameDayOf`)은 +k 인데 마을 달력(econ 날)은 마감 한 번(+1)만 가 둘이 k − 1 날 갈렸다(T2104 ㉡ · +8시간 = 공식 +20 · 달력 +1).
 //   껐다 켠 세계는 부팅 `_t728Restore` 가 앵커(econ 날 · 그 경계 날 g)로 econ 날을 D + (지금 날 − g)로 뛴다(T728 ⑥) — 같은 셈 · 같은 함수(`_t1827JumpNow`)를 깬 첫 틱에 밟는다.
@@ -27224,6 +27256,10 @@ let _t2132Jumped = 0;   // ★[T2132] 이 프로세스에서 친 날 뜀(T728 �
 function _t1827JumpNow(W, nd, R) {
   _t2132Jumped += Math.max(0, (nd | 0) - (W.day | 0));
   W.day = nd;
+  //   ★[T2156 · 손잡이 없음 · 날이 안 뛰는 판은 이 줄 무동작] 뛰는 순간 이미 선 캐러밴 몸(T1182 · 걸음 시계 = econ 날 시계)의 걸음 시계 원점도 뛴 만큼 옮긴다.
+  //     안 옮기면 원점이 뜀 앞 날에 남아 몸이 뛴 날 수만큼의 "밀린 알갱이"를 진다 — 머물던 몸은 그걸 다 갚을 때까지 장을 못 떠난다(T2148 §5 · t1827 ⑧ 40날 뜀 = 실제 164초).
+  //     "멈춘 동안의 시간은 따라잡지 않고 지난 채로 버린다"(재민 10-14 · T728 ⑥) — 걸음도 따라잡지 않는다. 길 위 자리 · 머묾 끝 · 도착 시각 칸은 그대로(지난 시각이면 곧 넘어간다).
+  if ((R.jump | 0) > 0 && T1253_CLOCK_FIX && state.caravanBodies && state.dayMs) for (const b of state.caravanBodies.values()) if (b && b._t1182 && b._t1182At != null) { b._t1182At += (R.jump | 0) * state.dayMs; _t2156Stat.shift++; }
   let due = 0; for (const c of (W.caravans || [])) if ((c.state === 'outbound' && nd >= c.arriveDay) || (c.state === 'inbound' && nd >= c.returnArriveDay)) due++;
   R.due = due;
 }
@@ -27302,6 +27338,7 @@ function _t728Restore() {
         if (T876_CAR_FAST) { const { _t732Cargo, ...rest } = c; o = rest; _cg = _t732Cargo; }   // ★[T876 ②] 칸을 거른 사본(빠른 꼴 · 위 `T876_CAR_FAST` 주석)
         else { o = Object.assign({}, c); _cg = o._t732Cargo; delete o._t732Cargo; }   // ★[T732] 짐 레코드는 캐러밴 칸이 아니다(켬이면 장부로 · 끄면 버린다)
         o.from = byName.get(c.from); o.to = byName.get(c.to);
+        if ('_t1625K' in o || '_t1625B' in o || '_t1625S' in o) { delete o._t1625K; delete o._t1625B; delete o._t1625S; }   // ★[T2073] 옛 저장본(Map 이 `{}` 로 실린 꼴) — 칸을 버린다(장부 칸이 있으면 T1340 덩이가 다시 단다 · 끔엔 칸이 없다)
         if (T762_CARAVAN_BODY || _t1030On()) { if (c.from && typeof c.from === 'object' && c.from._xz) o.from = c.from; if (c.to && typeof c.to === 'object' && c.to._xz) o.to = c.to; }   // ★[T1030] 스텁째 실은 것은 그대로(끔 = 이 줄 무동작)
         if (!o.from || !o.to) { R.lost++; continue; }
         if (_cg) { const G = _t732GranMod(); if (G) G.cargoLoad(o, _cg); }   // (시계 없이도 — 짐 레코드를 그 캐러밴에 다시 싣기만)
@@ -27410,6 +27447,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t2104Shift: (ms) => _t2104Shift(ms),
   __t2120: () => _t2120Stat,   // ★[T2120] 끔 · 얼었다 깬 날 뜀 셈(하네스 · 값 무변)   // ★[T2104] 켬 · 얼었다 깸 — `t2097-resume.guard` 만 부른다
+  __t2156: { stat: () => _t2156Stat, owe: (b) => (b && b._t1182At != null && T1253_CLOCK_FIX) ? (_t1253Now() - b._t1182At) * ((state.warLive && state.warLive.TICK_HZ) || 30) / 1000 - (b._t1253N | 0) : null },   // ★[T2156] 날 뜀 몸 원점 옮김 · 밀림 자름 셈(읽기만)
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
   //   ★[T1541] 하네스 문 — 기록 · 차례 · 셈 문 · 한 걸음(운영 그 문) · 무효화(운영 그 훅) · 품 · 막힘 · 상자 · 다닌 수 · 파던 일

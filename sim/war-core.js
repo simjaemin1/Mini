@@ -133,6 +133,14 @@ function _t1385Q(e) { return _clamp01(e && e._t1344Q || 0); }
 // ★[T1449] 청동을 건네는 사람 수(= 전사) — 편성의 `champLeft` 와 경제 값 문(`economy-sim t1449ChampSlots`)이 같은 술어를 읽는다(하네스 T1449 가 맞댄다).
 function warChampSlots(e) { const c = (e && e.counts) || {}; return Math.round(c.warrior || 0); }
 const _T1449_WORTH = (typeof process !== 'undefined' && process.env && process.env.T1449_ARMORY_WORTH === '1');
+// ★[T2149 · PM · 끔 기본 — 재민 판정 ④-넷 앞 계측] "막는 마을에서 누가 나서나" 두 갈래. 둘 다 미설정 = 종전 비트(같은 식 · 같은 값).
+//   가 `T2149_DECL_READS_ALL=1` — 치는 쪽(선포 식 `_warNpcMobPlan` · 작전 승산 `_opDefEff`)이 실제 방어 소집이 부르는 머릿수(`_warDefForce` · 포로 뺀 명부)를 읽는다.
+//   나 `T2149_DEF_AS_READ=1`  — 막는 쪽 방어 소집(`conscript(…, {defense:true})`)이 선포 식이 읽는 응전 수(전사 + 사냥꾼 + 남은 사람 넷 중 하나)만 부른다.
+const _T2149_READS_ALL = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DECL_READS_ALL === '1');
+const _T2149_DEF_AS_READ = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DEF_AS_READ === '1');
+function _warDefReadEng(e) { const duc = e.counts || {}, NU = e.npcs.length, dWar = Math.round(duc.warrior || 0), dHun = Math.round(duc.hunter || 0); return Math.min(Math.max(1, NU - 1), dWar + dHun + Math.round((NU - dWar) * 0.25)); }   // 선포 식이 읽는 방어 응전(종전 `_warNpcMobPlan` · `_opDefEff` 의 그 줄)
+function _warDefForce(e) { return _T2149_DEF_AS_READ ? _warDefReadEng(e) : Math.max(1, e.npcs.length - 1); }   // 방어 소집 머릿수(끔 = 종전 `conscript` defense 줄 N − 1)
+function _warDefSeen(e) { if (!_T2149_READS_ALL) return _warDefReadEng(e); let p = 0; for (const n of e.npcs) if (!n.captive) p++; return Math.max(1, Math.min(_warDefForce(e), p)); }   // 치는 쪽이 읽는 응전(가 켬 = 실제 소집이 뽑는 수 · 끔 = 종전 식)
 function _warBronzeCapable(v) { if (((v.land && v.land.tin) || 0) > 0) return true; const N = v.npcs ? v.npcs.length : 1; return ((v.storage && v.storage.tin) || 0) >= Math.max(_warBRONZE_TIN_MIN_ABS, N * _warBRONZE_TIN_MIN_PC); }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -215,7 +223,7 @@ function _warConscriptIndividual(v, mode, opts) {
   const N = e.npcs.length, c = e.counts || {}, warrior = warChampSlots(e), hunter = Math.round(c.hunter || 0);   // ★[T1449] 전사 = 청동을 건네는 사람 — 식은 `warChampSlots` 하나(값 문이 같은 술어를 읽는다 · 값 무변)
   const defense = !!opts.defense;
   let force;
-  if (defense) { force = Math.max(1, N - 1); }
+  if (defense) { force = _warDefForce(e); }   // ★[T2149] 끔 = Math.max(1, N − 1) 그대로
   else if (opts.forceCount != null) { force = Math.max(0, Math.round(opts.forceCount)); force = Math.min(force, N - 2); if (force < WAR_RAID_MIN) return null; }
   else if (opts.mobFrac != null) { force = Math.round((N - 1) * _clamp01(opts.mobFrac)); force = Math.min(force, N - 2); if (force < WAR_RAID_MIN) return null; }
   else { force = (mode === 'raid') ? warrior + hunter : warrior + Math.round((N - warrior) * WAR_LEVY); force = Math.min(force, N - 2); if (force < WAR_RAID_MIN) return null; }
@@ -288,7 +296,7 @@ function _warConscriptAggregate(v, mode, opts) {
   const e = v.econ || v; if (!e || !e.npcs) return null;
   const defense = !!opts.defense;
   const N = e.npcs.length, c = e.counts || {}, warrior = warChampSlots(e), hunter = Math.round(c.hunter || 0);   // ★[T1449] 전사 = 청동을 건네는 사람 — 식은 `warChampSlots` 하나(값 문이 같은 술어를 읽는다 · 값 무변)
-  let force = defense ? Math.max(1, N - 1) : ((mode === 'raid') ? warrior + hunter : warrior + Math.round((N - warrior) * WAR_LEVY));
+  let force = defense ? _warDefForce(e) : ((mode === 'raid') ? warrior + hunter : warrior + Math.round((N - warrior) * WAR_LEVY));
   force = Math.min(force, defense ? N - 1 : N - 2);
   if (!defense && force < WAR_RAID_MIN) return null;
   if (force < 1) return null;
@@ -317,6 +325,7 @@ function _warConscriptAggregate(v, mode, opts) {
   const arrows = archer * (BattleCore.ARROWS_PER || 20);
   return { composition, force: champion + dagger + spear + pike + archer + militia, warriors: warrior, hunters: hunter, archer, melee, champion, arrows, stones: 0, armed: armedCap, weapQ, mode };
 }
+function _t1625Of(E) { return (E && E._world && E._world._t1625C) || null; }   // ★[T1626] 아는 것 장부 문(v2 `T1625_KNOWN_WORLD` 켬에서만 선다 · 끔 = null = 아래 네 줄 무동작)
 function conscript(v, mode, opts) { const shared = typeof require==='function' ? require('./shared-lab-rules') : (root.EconEngine && root.EconEngine.Rules); if (shared) return shared.conscriptWith(_warConscriptIndividual, _warConscriptAggregate, v, mode, opts); return _warConscriptIndividual(v, mode, opts) || _warConscriptAggregate(v, mode, opts); }
 
 // 편성 비례축소(과밀 방지)
@@ -522,7 +531,7 @@ function warWeaponFlow(winnerE, loserE, loserStart, loserDead, routN, routMrl, s
 function _opDefEff(defVil) {
   const D = defVil && defVil.econ; if (!D) return 1;
   const duc = D.counts || {}, NU = D.npcs.length, dWar = Math.round(duc.warrior || 0), dHun = Math.round(duc.hunter || 0);
-  const dEng = Math.min(Math.max(1, NU - 1), dWar + dHun + Math.round((NU - dWar) * 0.25));
+  const dEng = _warDefSeen(D);   // ★[T2149] 끔 = 종전 식 그대로(`_warDefReadEng`)
   const dAux = Math.max(0, dEng - dWar);
   const dWep = Math.min(1, (D.storage.weapon || 0) / Math.max(1, dEng)), dArm = Math.min(1, (D.storage.armor || 0) / Math.max(1, dEng));
   return Math.max(1, (dWar + dAux * WAR_AUX_MULT)) * (0.6 + 0.5 * dWep + 0.3 * dArm) * (1 + (D._palisade || 0)) * 1.25;
@@ -744,7 +753,7 @@ function createWar(opts) {
     const marchDays = Math.max(1, Math.ceil(dist / WAR_MARCH));
     const AUX = WAR_AUX_MULT;
     const existentialGuess = (casus === 'existential');
-    const dEng = existentialGuess ? Math.max(1, NU - 1) : Math.min(Math.max(1, NU - 1), dWar + dHun + Math.round((NU - dWar) * 0.25));
+    const dEng = existentialGuess ? Math.max(1, NU - 1) : _warDefSeen(eu);   // ★[T2149] 끔 = 종전 식 그대로(`_warDefReadEng`)
     const dAux = Math.max(0, dEng - dWar);
     const dWep = Math.min(1, (eu.storage.weapon || 0) / Math.max(1, dEng)), dArm = Math.min(1, (eu.storage.armor || 0) / Math.max(1, dEng));
     const dEff = Math.max(1, (dWar + dAux * AUX)) * (0.6 + 0.5 * dWep + 0.3 * dArm) * (1 + (eu._palisade || 0)) * 1.25;
@@ -799,6 +808,7 @@ function createWar(opts) {
     const _vetRoster = (_mob && _mob.veteranRoster) ? _mob.veteranRoster : null, stones = (_mob && _mob.stones) || 0;
     const _actualForce = _mob ? _mob.force : force;
     const _war = { id: world._warSeq++, atk: V, def: U, casus, force: _actualForce, warriors, wep, arm, composition, arrows, stones, weapQ, phase: 'march', eta: day + marchDays, marchDays, born: day, _vetRoster };
+    { const K = _t1625Of(V.econ); if (K) _war._t1625K = K.carry(V.econ); }   // ★[T1626] 켬(v2 `T1625_KNOWN_WORLD` 장부가 선 세계만) = 원정군이 떠난 마을이 아는 것 전부를 든다 · 끔 = 칸 없음
     if (_t1076On()) { _war._mrl = 1; _war._mrlForce = Math.max(1, _actualForce || 1); }   // ★[T1076] 원정 사기 — 선포 때 1 · 계단의 분모 = 떠난 병력(끔이면 칸 0)
     // ★★[T295 ②] **한 적재** — 행군분(marchDays×2)과 공성분(WAR_SIEGE_PACK)을 한 번에 싣는다(규모 비례:
     //   병력 × 일수 × WAR_RATION · 전부 기존 상수). 종전엔 여기 위에서 행군분을 곳간에서 먼저 빼고
@@ -1302,7 +1312,7 @@ function createWar(opts) {
     // 2) 조공 징수(90일마다 곳간 8%)
     for (let i = TRIBUTES.length - 1; i >= 0; i--) {
       const t = TRIBUTES[i]; if (day >= t.until) { TRIBUTES.splice(i, 1); _syncTribToEcon(t.payer); continue; }
-      if (day >= t.next) { const P = t.payer.econ, Q = t.payee.econ; if (P && Q) { const _want = Math.max(0, _feOf(P)) * WAR_TRIB_RATE; if (_want > 1) { const take = _warFoodMove(P, Q, _want);   /* ★[T295 ③] */ t.next = day + WAR_TRIB_INT; st.tribute++; if (_feD(P) / Math.max(1, P.npcs.length) > WAR_FOOD_RICH * 0.7) { warAddGrudge(Q, t.payer.name, WAR_GRUDGE_UP); TRIBUTES.splice(i, 1); _syncTribToEcon(t.payer); log(day, t.payer.name + ' 조공 거부(회복) → ' + t.payee.name + ' 원한'); } else { _syncTribToEcon(t.payer); log(day, '조공 ' + t.payer.name + '→' + t.payee.name + ' 곡물' + take.toFixed(0)); } } } }
+      if (day >= t.next) { const P = t.payer.econ, Q = t.payee.econ; if (P && Q) { const _want = Math.max(0, _feOf(P)) * WAR_TRIB_RATE; if (_want > 1) { const take = _warFoodMove(P, Q, _want);   /* ★[T295 ③] */ { const K = _t1625Of(P); if (K) { const T = K.carry(P); K.hand(P, K.carry(Q), 'tribute'); K.hand(Q, T, 'tribute'); } }   /* ★[T1626] 켬 = 조공 나른 날 두 마을이 아는 것을 나눈다(끔 = 무동작) */ t.next = day + WAR_TRIB_INT; st.tribute++; if (_feD(P) / Math.max(1, P.npcs.length) > WAR_FOOD_RICH * 0.7) { warAddGrudge(Q, t.payer.name, WAR_GRUDGE_UP); TRIBUTES.splice(i, 1); _syncTribToEcon(t.payer); log(day, t.payer.name + ' 조공 거부(회복) → ' + t.payee.name + ' 원한'); } else { _syncTribToEcon(t.payer); log(day, '조공 ' + t.payer.name + '→' + t.payee.name + ' 곡물' + take.toFixed(0)); } } } }
     }
     // 2.5) ★[3파 포로] 일일 처리(동화·탈출·몸값·이송 — 포로 0이면 사실상 no-op·랩 warDaily 위치 정합)
     warCaptiveDaily(day);
@@ -1316,6 +1326,7 @@ function createWar(opts) {
           _packTick(w, day);   // ★[T295 ②] 행군에도 먹는다(한 적재 — 행군분이 팩 안에 있다) · ★[T423] 짐이면 몸이 먹는다
           if (day < w.eta) continue;   // 행군 중
           w.op = 'camp'; w._arriveDay = day;
+          if (w._t1625K) { const K = _t1625Of(w.def.econ); if (K) { K.hand(w.def.econ, w._t1625K, 'war'); w._t1625B = K.carry(w.def.econ); } }   // ★[T1626] 켬 = 원정군이 닿은 날 — 맞은 마을이 든 소식을 듣고 · 원정군이 맞은 마을 소식을 든다(끔 = 칸 없음 = 무동작)
           log(day, w.atk.name + ' → ' + w.def.name + ' 앞 도착(포위 결정 링) — 주둔·결단');
         } else if (w.op === 'camp' || w.op === 'siege') {
           _packTick(w, day);   // camp/siege 1일 = 군량 팩 1일분 소모 · ★[T423] 짐이면 몸이 먹는다
@@ -1336,6 +1347,7 @@ function createWar(opts) {
         // 귀환 중 — 도착까지도 먹는다. 닿으면 ★[T295 ②] **환급 한 곳**(넷 다 이 문을 지난다) + 징발 해제.
         if (day < w.eta) { _packTick(w, day); continue; }
         const e = w.atk.econ;
+        if (w._t1625B) { const K = _t1625Of(e); if (K) K.hand(e, w._t1625B, 'war'); }   // ★[T1626] 켬 = 원정군이 돌아온 날 — 집이 든 소식을 듣는다(끔 = 칸 없음 = 무동작)
         const _back = w._packOnBodies ? _rationLayDownAll(w) : warRationRefund(w, 'return');   // ★[T423] 짐이면 몸이 내려놓는다(같은 `_warFoodGive` 문)
         //   ★[T811] 무기가 몸 짐에 실렸으면(호스트가 `_armsOnBodies` 를 단 원정만 · 끔이면 칸이 없다 = 이 줄 무동작) 장부 도착에 몸 짐을 거둔다 —
         //     곳간에 서는 수는 장부(`w._arms.weapon`) 그대로다(몸 짐은 그 거울 · 결정론 — 몸 자리와 무관).
@@ -1452,7 +1464,7 @@ const WarCore = {
   // 무기 숙련(pure)
   _warEnsureWSkills, warNPCWSkill, warJobWeaponType, warTickWeaponSkills, warVeteranGrowth, warSlingerCapByStone,
   // 편성·전투(pure)
-  _warBronzeCapable, _warConscriptIndividual, _warConscriptAggregate, conscript, _warCompTotal, _warScaleComp, toBattleSpec, runBattleHeadless, warChampSlots,   // ★[T1449] warChampSlots
+  _warBronzeCapable, _warConscriptIndividual, _warConscriptAggregate, conscript, _warDefReadEng, _warDefForce, _warDefSeen, _warCompTotal, _warScaleComp, toBattleSpec, runBattleHeadless, warChampSlots,   // ★[T1449] warChampSlots
   // 원한·명분·노획(pure — econ 입력)
   warFE, warGrudge, warAddGrudge, warTrauma, warAddTrauma, warJustice, warWeaponFlow,
   // ★[T403] 무기 반출/반납 장부(손잡이 `T403_ARMS_LEDGER` · 끔 = null/0)
