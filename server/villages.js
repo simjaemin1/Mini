@@ -12676,7 +12676,11 @@ function init(deps) {
     }
 
     state.lastGameDay = gameDayOf(Date.now()); // 다음 경계부터 틱 (재기동 따라잡기 없음 — 실시간 앵커)
-    if (T731_ON) _t731Boot(Date.now());   // ★[T731] 마을마다 현지 자정 날을 시계에서 바로(증인 한 줄)
+    if (T731_ON) { _t731Boot(Date.now()); state.lastGameDay = state.t731Day; }   // ★[T731] 마을마다 현지 자정 날을 시계에서 바로(증인 한 줄)
+    //   ★★[T2127] 켬이면 날 추적 `lastGameDay` 도 창 날(`t731Day` = 마을 현지 날의 가장 이른 것)로 세운다 — 도는 동안 그 칸은 창이 열릴 때마다 창 날(`_t731Tick` D)이고
+    //     메타 앵커 g 도 그 칸이다. 세계 경계 날(`gameDayOf`)로 세우면 동쪽 자정 ~ 세계 자정 사이(하루의 17 ~ 28 %)에 끄거나 뜰 때 자가 하루 갈려
+    //     아래 `_t728Restore` 날 뜀이 하루 덜(그 사이에 끈 판 · `test-t1827-snap-boundary` ⑧ k1 뜀 0 · k5 뜀 4) 또는 더(그 사이에 뜬 뒤 끈 판) 뛰었다.
+    //     T2120 `_t2120Wake` 와 같은 자 · 끔(`T731_LOCAL_MIDNIGHT=0`)은 종전 그대로 · 끊지 않은 판은 이 자리를 한 번(부팅)만 지난다.
     if (T728_KEEP) { try { _t728Restore(); } catch (e) { console.error(`[${ZONE_ID}] 🏘️ [T728] 재기동 영속 복원 실패(종전대로 계속):`, e.message); } }
     if (T1331_BEAST_BODY) { try { _t1331Boot(); } catch (e) { console.error(`[${ZONE_ID}] 🦌 [T1331] 짐승 몸 표 되읽기 실패(장부에서 다시 이행):`, e.message); } }   // ★[T1331] 켬만 — 몸 표 되읽기(끔 = 무동작)
     if (T740_SIDE) { try { _t740Restore(); } catch (e) { console.error(`[${ZONE_ID}] 🏘️ [T740] 마을 칸 복원 실패(종전대로 계속):`, e.message); } }

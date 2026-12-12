@@ -23640,6 +23640,27 @@
    "same5": null,
    "core": false,
    "why": "3판만 잼"
+  },
+  "test-t2127-boot-day-ruler.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 277.0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 277.0,
+   "same5": null,
+   "core": false,
+   "why": "서버 277.0초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   }
  },
  "at": "2026-12-11"
