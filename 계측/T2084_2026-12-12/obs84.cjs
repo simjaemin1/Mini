@@ -1,0 +1,59 @@
+// T2084 연장 장부 관찰기(제품 0 · 값 무변 · 메모리 안 글자 덧붙임 · 읽기만) — NODE_OPTIONS 맨 앞.
+//   서버 존 안(SBC_HOOK=1 · T577_OUT) · T2084_OUT 있을 때만. 출력 T2084_OUT.<pid>
+//   날마다 마을마다 C 칸: [사람, 도구 쓰는 이, 농부, 석공, 석기 곳간, 청동, 철, 돌 곳간, toolQ, 석공 만듦(_stoneToolMade 차 · 곱하기 앞 · 견줌만), 석공 만듦 곳간에 든 것(madeNet), 손수 만듦(_self),
+//     쓰임 닳음(toolWear), 삭음(×0.0006), 제 캐러밴 실어 나감(cOut), 남이 실어 옴(cIn), 남의 캐러밴이 사 감(cSold), 제 캐러밴이 되사 옴(cBack),
+//     제 바구니 나감(bOut), 바구니로 들어옴(bIn), 남의 바구니가 사 감(bSold), 세금(tax), 금고에서(vault), 농부 먹을 것 거둠, 곳간 날치, 석기 몫]
+//   석기(`tool`)만 흐름을 센다(청동 · 철은 새로 안 만듦 · 곳간만).
+'use strict';
+if (process.env.SBC_HOOK === '1' && process.env.T577_OUT && process.env.T2084_OUT) {
+  const path = require('path'), fs = require('fs'), Module = require('module');
+  const ROOT = process.env.OBS25_ROOT || process.cwd(); const OUT = process.env.T2084_OUT + '.' + process.pid;
+  const K = ['made', 'madeNet', 'self', 'wear', 'decay', 'cOut', 'cIn', 'cIn1', 'cSold', 'cBack', 'bOut', 'bIn', 'bSold', 'tax', 'vault', 'subs', 'rot', 'ffood'];
+  const acc = new Map(); const add = (v, k, q) => { if (!v || !(q > 0)) return; let a = acc.get(v.name); if (!a) { a = {}; acc.set(v.name, a); } a[k] = (a[k] || 0) + q; };
+  globalThis.__t84 = (v, r, q, k) => { try { if (r === 'tool') add(v, k, +q); } catch (e) {} };
+  globalThis.__t84f = (v, q) => { try { add(v, 'ffood', +q); } catch (e) {} };
+  const E1 = [   // economy-sim.js — [찾을 글자, 바꿀 글자, 기대 수]
+    ['  v.storage.tool = Math.max(0, v.storage.tool - toolWear);', '  { const __t84a = v.storage.tool || 0; v.storage.tool = Math.max(0, v.storage.tool - toolWear); if (globalThis.__t84) globalThis.__t84(v, \'tool\', __t84a - v.storage.tool, \'wear\'); }', 1],
+    ['  if (v.storage.tool) v.storage.tool *= (1 - 0.0006);', '  if (v.storage.tool) { const __t84a = v.storage.tool; v.storage.tool *= (1 - 0.0006); if (globalThis.__t84) globalThis.__t84(v, \'tool\', __t84a - v.storage.tool, \'decay\'); }', 1],
+    ['v.storage.tool = (v.storage.tool || 0) + _self;', 'v.storage.tool = (v.storage.tool || 0) + _self; if (globalThis.__t84) globalThis.__t84(v, \'tool\', _self, \'self\');', 2],
+    ['      else v.storage[r] = (v.storage[r] || 0) + (amt - tax);', '      else { v.storage[r] = (v.storage[r] || 0) + (amt - tax); if (globalThis.__t84f && r === \'food\' && npc.currentJob === \'farmer\') globalThis.__t84f(v, amt); if (globalThis.__t84 && r === \'tool\') globalThis.__t84(v, \'tool\', amt - tax, \'madeNet\'); }', 1],
+    ['    c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;', '    c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive; if (globalThis.__t84) globalThis.__t84(c.to, c.giveRes, deliveredGive, \'cIn1\');', 1],
+  ];
+  const E2 = [   // economy-sim-v2.js
+    ['    av.storage[r] -= q;', '    av.storage[r] -= q; if (globalThis.__t84) globalThis.__t84(av, r, q, \'bOut\');', 1],
+    ['      B.storage[it.res] = (B.storage[it.res] || 0) + qs;', '      B.storage[it.res] = (B.storage[it.res] || 0) + qs; if (globalThis.__t84) globalThis.__t84(B, it.res, qs, \'bIn\');', 1],
+    ['    B.storage[r] = (B.storage[r] || 0) - n;', '    B.storage[r] = (B.storage[r] || 0) - n; if (globalThis.__t84) globalThis.__t84(B, r, n, \'bSold\');', 1],
+    ['      a.v.storage[cand.res] -= N_units;', '      a.v.storage[cand.res] -= N_units; if (globalThis.__t84) globalThis.__t84(a.v, cand.res, N_units, \'cOut\');', 1],
+    ['    c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive;', '    c.to.storage[c.giveRes] = (c.to.storage[c.giveRes] || 0) + deliveredGive; if (globalThis.__t84) globalThis.__t84(c.to, c.giveRes, deliveredGive, \'cIn\');', 1],
+    ['      c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty;', '      c.to.storage[returnRes] = (c.to.storage[returnRes] || 0) - _buy.qty; if (globalThis.__t84) globalThis.__t84(c.to, returnRes, _buy.qty, \'cSold\');', 1],
+    ['  c.from.storage[res] = (c.from.storage[res] || 0) + received;', '  c.from.storage[res] = (c.from.storage[res] || 0) + received; if (globalThis.__t84) globalThis.__t84(c.from, res, received, \'cBack\');', 1],
+    ['    c.from.storage[res] -= tradeTax;', '    c.from.storage[res] -= tradeTax; if (globalThis.__t84) globalThis.__t84(c.from, res, tradeTax, \'tax\');', 1],
+    ['  if (n > 0) { v.treasury[r] -= n; v.storage[r] = (v.storage[r] || 0) + n; }', '  if (n > 0) { v.treasury[r] -= n; v.storage[r] = (v.storage[r] || 0) + n; if (globalThis.__t84) globalThis.__t84(v, r, n, \'vault\'); }', 1],
+    ['    v.storage[r] = have - take;\n    // 부족분은 누락', '    v.storage[r] = have - take; if (globalThis.__t84) globalThis.__t84(v, r, take, \'subs\');\n    // 부족분은 누락', 1],
+    ['    v.storage[r] = s * (1 - rate);\n  }', '    v.storage[r] = s * (1 - rate); if (globalThis.__t84) globalThis.__t84(v, r, s * rate, \'rot\');\n  }', 1],
+  ];
+  const SUB = [];
+  const _c = Module.prototype._compile;
+  Module.prototype._compile = function (src, filename) {
+    const L = /[\\/]sim[\\/]economy-sim\.js$/.test(filename) ? E1 : /[\\/]sim[\\/]economy-sim-v2\.js$/.test(filename) ? E2 : null;
+    if (L) for (const [a, b, n] of L) { const m = src.split(a).length - 1; if (m !== n) { SUB.push('MISS:' + a.trim().slice(0, 40) + ':' + m); continue; } src = src.split(a).join(b); SUB.push('ok:' + m); }
+    return _c.call(this, src, filename); };
+  let EC = null, last = -1, names = null; const D = []; const mk0 = new Map();
+  const dump = () => { try { fs.writeFileSync(OUT, JSON.stringify({ SUB, names, cols: ['N', 'toolDeps', 'farmer', 'mason', 'tool', 'bronze', 'iron', 'stone', 'toolQ'].concat(K, ['foodDays', 'toolShare', 'emigTot', 'fdDeadTot']), D })); } catch (e) {} };
+  const Ev = require(path.join(ROOT, 'server', 'events')); const mk = Ev.createLedger;
+  Ev.createLedger = function () { const Lg = mk.apply(this, arguments); const sd = Lg.scanDay;
+    Lg.scanDay = function (world, day) {
+      try { const d = day | 0; const V = world.villages || [];
+        if (d !== last && V.length > 1) { last = d; if (!EC) EC = require(path.join(ROOT, 'sim', 'economy-sim.js')); if (!names) names = V.map((v) => v.name);
+          const DC = EC.DAILY_FOOD_CONSUMPTION || 1;
+          D.push([d, V.map((v) => { const np = v.npcs || []; let td = 0, fa = 0, ma = 0; for (const p of np) { const j = p && p.currentJob; if (EC.JOBS[j] && EC.JOBS[j].toolDependent) td++; if (j === 'farmer') fa++; if (j === 'mason') ma++; }
+            const s = v.storage || {}; const a = acc.get(v.name) || {}; const m = v._stoneToolMade || 0; const made = m - (mk0.get(v.name) || 0); mk0.set(v.name, m); a.made = made;
+            let fe = 0; try { fe = EC.totalFoodEquivalent(v); } catch (e) {}
+            const ni = Math.min(td, s.iron_tool || 0), nb = Math.min(td - ni, s.bronze_tool || 0), ns = Math.min(td - ni - nb, s.tool || 0);
+            return [np.length, td, fa, ma, +(+(s.tool || 0)).toFixed(2), +(+(s.bronze_tool || 0)).toFixed(2), +(+(s.iron_tool || 0)).toFixed(2), +(+(s.stone || 0)).toFixed(1), v._toolQ != null ? +(+v._toolQ).toFixed(3) : null]
+              .concat(K.map((k) => +(+(a[k] || 0)).toFixed(3)), [np.length ? +(fe / (np.length * DC)).toFixed(1) : null, td ? +((ni + nb + ns) / td).toFixed(3) : null, v._emigTot || 0, v._fdDeadTot || 0]); })]);
+          acc.clear(); if (d % 25 === 0) dump(); } } catch (e) { if (!globalThis.__e84) { globalThis.__e84 = 1; try { fs.writeFileSync(OUT + '.err', String(e && e.stack)); } catch (e2) {} } }
+      return sd.apply(this, arguments); };
+    return Lg; };
+  process.on('exit', dump);
+}

@@ -1,0 +1,5 @@
+rk-42 42 /home/user/t2038/rk
+bk-42 42 /home/user/t2038/bk
+tr-42 42 /home/user/t2034/try T1857_FAKE=29:농촌3:rice:40
+tw-42 42 /home/user/t2034/try T1857_FAKE=6:광산6:wood:100000
+ts-1020 1020 /home/user/t2034/try T1857_FAKE=6:광산1:stone:10

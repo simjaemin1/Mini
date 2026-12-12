@@ -8,6 +8,7 @@
     _t1630Frame();              // ★[T1630] 눈 층 — 프레임 머리(마스크 몫 · 셈 넘기기 · 훅 한 번) · 그리기 0(10-r1-terrain)
     // 14.51: 진행 중 build/dismantle 작업 갱신 (3초 timer)
     updateBuildAction();
+    _ldDrew = true;             // ★[T1657] 여기까지 왔으면 이 판은 세계를 그린다 — 첫 그림 계기(`00-const` `_ldFrame`)가 이 판부터 센다
 
     // 카메라/본인 스프라이트는 보간 위치(myAbsRender)를 사용 → 30Hz 예측을 60fps로 부드럽게.
     // (충돌/로직은 계속 myAbsPredicted 사용 — render 좌표만 보간.)

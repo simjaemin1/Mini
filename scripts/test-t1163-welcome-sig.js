@@ -67,7 +67,8 @@ async function boot(env) {
   const c = sp('central', 'central.js', { PORT: '3010', DB_PATH: `${D}/central.db`, PUBLIC_HOST: 'localhost', ENABLED_ZONES: ZID });
   const cu = await FB.waitUp(c, /central server up on/, { name: 'central' });
   const z = sp(ZID, 'zone.js', Object.assign({ PORT: String(Z.port), ZONE_ID: ZID, DB_PATH: `${D}/w.db`, CENTRAL_URL: 'http://localhost:3010', PUBLIC_HOST: 'localhost',
-    ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' }, env));
+    ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0',
+    T1529_WELCOME_BOX: '0' }, env));   // ★[T1553 · T1609] T1529 가 켬 기본 — 이 하네스는 T1163 손잡이 하나만 잰다(T1529 도 `_t1163Skip` 문을 열므로 `'0'` 을 박는다 · 끔 팔 = 종전 글자)
   const zu = await FB.waitUp(z, /zone server up on/, { name: ZID, capMs: 600000 });
   return { ok: cu.ok && zu.ok, stop: async () => { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} } await sleep(1200); try { fs.rmSync(D, { recursive: true, force: true }); } catch (e) {} } };
 }
