@@ -8,7 +8,7 @@ if (require.main === module) require('./lib-port').noCentral();   // [T1288] cen
 //   고침 = 틱 머리 쓸기 `_t1861Sweep`(결정 고리 앞 · 1초마다 `players` 전부 — 결정 고리는 깬 몸만 돌아 자는 몸을 안 지난다 · dt = 지난 걸음부터 · 따라잡기 0).
 //   ① 겨울 밤 · 화덕 세기 0.3 마을의 집 안 몸 — 걸음을 받고 몸 추위가 오른다(몸 온도가 내려감).
 //   ② 화덕 세기 1 마을의 집 안 몸 — 불 곁 목표점 밑(①보다 덜 춥다).
-//   ③ 집 밖 몸 — 종전 그대로(몸 칸이 안 선다 · 걸음 0).
+//   ③ 집 밖 몸 — 종전 그대로(몸 칸이 안 선다 · 걸음 0) — ★[T2136] `T2128_NPC_OUT_COLD='0'` 팔(밖 걸음 켬 기본은 test-t2128 몫).
 //   ④ 박자 — 0.1초마다 불러도 1초에 한 걸음(따라잡기 0).
 //   ⑤ 자리 — 쓸기가 틱의 결정 고리 머리(`TB.lateBegin`) 바로 앞에 한 줄 · `decideNpcBehavior` · 결정 고리(`_decOne`) 안에는 부름이 없다.
 //   ⑥ 끔 — 손잡이 거짓 · 부름 줄이 손잡이로 막힘 · 추위 죽음 까닭 칸 손잡이 거짓.
@@ -112,6 +112,7 @@ function check(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } c
 function run(flag, bait, extra) {
   const env = Object.assign({}, process.env, extra || {}); delete env.T1518_FUEL_COLD; delete env.T1861_BAIT;
   env.T1518_FUEL_COLD = flag || '0';   // ★[T2100] 끔 팔 = '0'(미설정은 이제 켬)
+  if (env.T2128_NPC_OUT_COLD == null) env.T2128_NPC_OUT_COLD = '0';   // ★[T2136] ③ 은 T1861 집 안 규칙의 "밖 = 걸음 0" 전제 — 밖 걸음(T2128 · 이제 켬 기본)은 `test-t2128-npc-out-cold` 몫이라 여기선 끔 팔로 고정
   if (bait) env.T1861_BAIT = bait;
   const r = spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 240000 });
   let o = null; try { const s = r.stdout || '', i = s.lastIndexOf('@@T1861@@'); o = i >= 0 ? JSON.parse(s.slice(i + 9)) : null; } catch (e) { o = null; }
