@@ -2447,7 +2447,7 @@ function t2117HearthFAt(carrier) {
     for (const v of state.villages) { const R = Math.max(200, v._maxRPx || 800), dx = (v.ccx * SZ + SZ / 2) - carrier.x, dy = (v.ccy * SZ + SZ / 2) - carrier.y, d2 = dx * dx + dy * dy; if (d2 < R * R && d2 < bd) { bd = d2; vil = v; } }
   }
   if (!vil || !vil.econ) return null;
-  return _lifeEcon().t1518HearthF(vil.econ);
+  return t1518HearthF({ simVillageId: vil.dbId });   // 마을 몸과 같은 문 하나(사본 0)
 }
 // 셈(계측 전용 · 행동 무관 · 저장 0) — 존이 집 안 몸 한 걸음마다 적는다. 관찰기가 읽는다.
 //   n 걸음 · cold 합 · coldMax · win* 겨울 석 달(12 · 1 · 2월) 걸음 · 추위 합 · 최대 · f 합 · hpLost 추위로 깎인 HP · hpBodyDays 깎인 몸-날 · froze HP 0 에 닿은 번
