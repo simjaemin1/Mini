@@ -24508,6 +24508,27 @@
     }
    ],
    "dyn": "다"
+  },
+  "test-t2156-jump-walk.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 430.0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 430.0,
+   "same5": null,
+   "core": false,
+   "why": "서버 430.0초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   }
  },
  "at": "2026-12-11"
