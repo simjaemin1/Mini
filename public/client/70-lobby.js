@@ -959,6 +959,7 @@ function onbNextInputs() {
     fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
     myFire: onbMyFire(c),
     nearRes: (types) => onbNearRes(c, types),
+    landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
@@ -1002,6 +1003,73 @@ function onbMyFire(c) {
 // ★[T2138] 보이는 자연물(클라가 받은 개체 · 캘 것이 남은 것) 가운데 그 종류로 가장 가까운 것 → { x, y 절대, type, d, cut? } | null
 //   곧게 걸어 닿는 것(선 자리 → 그 개체 곁까지 한 칸씩 — 걸음 예측과 같은 술어 `isTerrainBlockedAtAbs` · 물 · 바위 · 도랑)을 먼저 — 다 막혔으면 가장 가까운 것에 `cut`(물 건너)
 //   ⚠T2138 판 2: 농촌22 에서 가장 가까운 바위가 물 건너라 손님이 10분을 물가에서 맴돌았다(칸이 못 닿는 곳을 가리킴).
+// ★[T2158] 마을 땅 칸 — 서버가 보낸 땅 테두리(T1063 · welcome `simVillages[].b` · 땅이 바뀐 날 `bnd` = 지금 `_terrSet` 의 테두리 칸 [dx,dy,mask])에서
+//   줄 묶음을 만든다: 한 줄(dy)에서 서쪽이 비어 있는 칸(mask 8)이 땅 줄의 시작 · 동쪽이 비어 있는 칸(mask 2)이 끝 — 차례로 짝지으면 그 줄의 땅 칸 전부(구멍 포함 · 새 짐 0).
+//   테두리 배열이 바뀌면(땅이 넓어진 날 `v.b = msg.bnd[id]` 새 배열) 다시 만든다(WeakMap 열쇠 = 그 배열).
+const onbLandRuns = new WeakMap();
+function onbLandRows(v) {
+  const b = v && v.b;
+  if (!Array.isArray(b) || !b.length) return null;
+  let R = onbLandRuns.get(b);
+  if (R) return R;
+  const S = new Map(), E = new Map();
+  for (let i = 0; i + 2 < b.length; i += 3) {
+    const dx = b[i], dy = b[i + 1], m = b[i + 2];
+    if (m & 8) { if (!S.has(dy)) S.set(dy, []); S.get(dy).push(dx); }
+    if (m & 2) { if (!E.has(dy)) E.set(dy, []); E.get(dy).push(dx); }
+  }
+  R = new Map();
+  for (const [dy, s] of S) {
+    const e = E.get(dy) || [];
+    s.sort((p, q) => p - q); e.sort((p, q) => p - q);
+    const r = []; for (let i = 0; i < s.length && i < e.length; i++) r.push(s[i], e[i]);
+    R.set(dy, r);
+  }
+  onbLandRuns.set(b, R);
+  return R;
+}
+// 절대 자리(x, y px) → 그 칸을 땅으로 가진 마을 { x, y 마을 가운데 절대, vid, name } | null — `skipVid`(내가 든 마을)는 안 본다.
+//   ★안개: 안 가 본 칸은 땅을 말하지 않는다(영토 띠 그림과 같은 문 `_seenChunks` — 렌더 `_seenCell1` 과 같은 열쇠).
+//   테두리가 없는 마을(구DB `approx`)은 종전 원(`tr`)으로.
+function onbLandAt(c, x, y, skipVid) {
+  if (!c || !c.meta || !Array.isArray(c.simVillages)) return null;
+  const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0;
+  if (!(cell > 0)) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const cx = Math.floor((x - ox) / cell), cy = Math.floor((y - oy) / cell);
+  const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
+  if (sc) { const ax = Math.floor(x / cell), ay = Math.floor(y / cell), ch = sc.get((ax >> 4) + '_' + (ay >> 4)); if (!ch || !ch.has(ax * 65536 + ay)) return null; }
+  for (const v of c.simVillages) {
+    if (!v || v.id === skipVid) continue;
+    const R = onbLandRows(v);
+    let inside = false;
+    if (R) { const r = R.get(cy - v.cy); if (r) for (let i = 0; i < r.length; i += 2) if (cx - v.cx >= r[i] && cx - v.cx <= r[i + 1]) { inside = true; break; } }
+    else if (v.tr > 0) inside = Math.hypot(x - (ox + (v.cx + 1 / 2) * cell), y - (oy + (v.cy + 1 / 2) * cell)) <= v.tr;
+    if (inside) return { x: ox + (v.cx + 1 / 2) * cell, y: oy + (v.cy + 1 / 2) * cell, vid: v.id, name: v.name };
+  }
+  return null;
+}
+// ★[T2158] 줍기 앞 한 줄 — 선 자리에서 [E] 가 닿는 자연물(서버 줍기 거리 48px 안 가장 가까운 것 · 서버 `gather` 가 고르는 그것)이 남의 마을 땅 안이면
+//   "○○ 마을 땅입니다 — ○○ 사람이 보면 당신을 미워합니다."(낱말 = 서버 원한 알림 "○○이(가) 당신을 미워합니다") · 막지는 않는다.
+const ONB_GATHER_PX = 48;   // 서버 `GATHER_RANGE`(zone.js) 와 같은 수
+function onbLandWarn(c) {
+  if (!c || !c.resources || !c.meta) return null;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  let best = null, bd = ONB_GATHER_PX;
+  for (const r of c.resources.values()) {
+    if (!r || !(r.hp > 0)) continue;
+    const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
+    if (d < bd) { bd = d; best = r; }
+  }
+  if (!best) return null;
+  const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
+  const L = onbLandAt(c, ox + best.x, oy + best.y, myVid);
+  if (!L) return null;
+  const n = String(L.name || '마을');
+  return { vid: L.vid, name: n, type: best.type, text: `${n} 마을 땅입니다 — ${n} 사람이 보면 당신을 미워합니다.` };
+}
 function onbNearRes(c, types) {
   if (!c || !c.resources || !c.meta || !Array.isArray(types) || !types.length) return null;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
@@ -1016,16 +1084,10 @@ function onbNearRes(c, types) {
   if (!cand.length) return null;
   cand.sort((a, b) => a.d - b.d);
   const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0;   // 한 칸 = 걸음 예측 칸(셀 정본) · 없으면 곧게 닿는가를 안 본다
-  //   ★[T2146] 마을 땅 — 클라가 아는 것은 마을 가운데 칸(`cx` · `cy`)과 땅 반경(`tr` px · 서버 `terr` · 영토 링 그림과 같은 원)뿐이다.
-  //     내가 든 마을(가입 `onbJoin.member`)의 땅은 남의 땅이 아니다. 원 밖이어도 서버 땅 칸이 삐져나온 자리가 있다(보고 T2146 표).
-  const lands = [];
+  //   ★[T2146 → T2158] 마을 땅 — 서버가 원한을 따지는 그 땅 칸(`villageOfCell` · `_terrSet`)으로 본다(`onbLandAt` · 내가 든 마을은 빼고).
+  //     T2146 은 땅 반경 원(`tr`)으로 보아 원 밖 땅 칸(51마을 평균 22 %)에서 눈총을 받았다(보고 T2146 · T2158 표 ㉮).
   const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
-  if (cell > 0 && Array.isArray(c.simVillages)) for (const v of c.simVillages) {
-    if (!v || !(v.tr > 0) || v.id === myVid) continue;
-    lands.push({ x: ox + (v.cx + 1 / 2) * cell, y: oy + (v.cy + 1 / 2) * cell, r: v.tr, vid: v.id, name: v.name });
-  }
-  const landOf = (t) => { for (const L of lands) if (Math.hypot(t.x - L.x, t.y - L.y) <= L.r) return L; return null; };
-  for (const t of cand) { const L = landOf(t); if (L) t.land = L; }
+  if (cell > 0) for (const t of cand) { const L = onbLandAt(c, t.x, t.y, myVid); if (L) t.land = L; }
   const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null;
   const clear = (t) => {   // 선 자리에서 그 개체 둘레(제 반경 + 한 칸) 앞까지 한 칸씩
     if (!blocked || !(cell > 0)) return true;
@@ -1048,7 +1110,7 @@ function onbEnsureNext() {
   el.className = 'hidden';
   el.innerHTML = '<div class="pane-head"><span>지금 할 일</span><span id="onbNextPlace" class="ph-sub ph-key"></span></div>'
     + '<div class="onb-next-body"><span id="onbNextArrow" class="onb-next-arrow"></span>'
-    + '<div class="onb-next-text"><div id="onbNextItem" class="onb-next-item"></div><div id="onbNextGuide" class="onb-next-guide"></div>'
+    + '<div class="onb-next-text"><div id="onbNextItem" class="onb-next-item"></div><div id="onbNextLand" class="onb-next-land hidden"></div><div id="onbNextGuide" class="onb-next-guide"></div>'
     + '<button id="onbNextBtn" type="button" class="onb-next-btn hidden"></button></div></div>';   // ★[T1086] 단추 하나(마을 가입 · 터 잡기)
   host.appendChild(el);
   const bt = document.getElementById('onbNextBtn');
@@ -1108,6 +1170,13 @@ function onbNextRender() {
       if (lab) bt.classList.remove('hidden'); else bt.classList.add('hidden');
     }
   }
+  // ★[T2158] 줍기 앞 한 줄 — [E] 가 닿는 자연물이 남의 마을 땅 안이면 [E] 글(안내 줄) 위에 한 줄(막지는 않는다 · 내가 든 마을은 안 뜸)
+  const lw = (I.landWarn && typeof I.landWarn === 'function') ? I.landWarn() : null;
+  const ll = document.getElementById('onbNextLand');
+  if (ll) {
+    const lt = lw ? lw.text : '';
+    if (ll.dataset.t !== lt) { ll.dataset.t = lt; ll.textContent = lt; if (lt) ll.classList.remove('hidden'); else ll.classList.add('hidden'); }
+  }
   // 화살 — 화면에서 목표 쪽(사영된 두 점의 각) · 세계에는 아무것도 안 그린다
   const ar = document.getElementById('onbNextArrow');
   let ang = null;
@@ -1127,7 +1196,8 @@ function onbNextRender() {
     ...(I.words ? { where: p.where ? { text: p.where.text, dir: p.where.dir, steps: p.where.steps } : null } : {}),   // ★[T1204] 켬 — 칸이 말한 방위 · 걸음(하네스 읽기 · 끔 = 칸 없음)
     ...(p.want ? { want: p.want } : {}),   // ★[T1392] 켬 — 움집 재료 모으기 칸이 말한 수(하네스 · 봇 읽기 · 끔 = 칸 없음)
     ...(p.step ? { step: p.step } : {}),   // ★[T1120] 다음 막힘 칸이면 그 한 칸(무엇을 · 어느 문 — 하네스 읽기 · 끔 = 칸 없음 = 종전 꼴)
-    ...(p.fireStep ? { fireStep: true } : {}) };   // ★[T2138] 빈 판 갈래의 불 걸음이면 표(하네스 읽기)
+    ...(p.fireStep ? { fireStep: true } : {}),   // ★[T2138] 빈 판 갈래의 불 걸음이면 표(하네스 읽기)
+    ...(lw ? { landLine: lw.text, landVid: lw.vid } : {}) };   // ★[T2158] 줍기 앞 한 줄(하네스 읽기)
   return p;
 }
 // 하네스 훅 — **읽기 전용만**. 발신은 기존 `window.__sendPrimary` 를 쓴다(새 창구 안 만든다).

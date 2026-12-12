@@ -140,6 +140,7 @@ function sourceAt(x, y, ctx) {
   //   왜: 「지금 할 일」이 "바위 곁에서" 를 가리키는데 숲 마을에선 그 바위 곁 칸이 ② 숲 바닥이라 맨손 E 가 잔가지만 줬다(네 시작 마을 중 셋 · 자갈 0) —
   //   새 사람이 안내만으로 조잡한 돌괭이 · 돌도끼(자갈)를 못 만든다. 자갈은 그 바위 곁 땅에서 나온다(③′ 그 판정 · 링 반경 그대로 · 새 수 0 · 주머니에 넣어 주지 않는다).
   //   숲 바닥 잔가지는 바위 곁이 아닌 숲 칸 · 덤불에서 그대로 나온다. 끔 = `rockFirst` 없음 = 아래 종전 차례 그대로(바이트 같음).
+  //   ★[T2158] 존이 이제 늘 `rockFirst` 를 넘긴다(손잡이 밖 — T1368 은 카드 규약으로 켬 안에 넣었을 뿐 · 플레이어 줍기만 이 ctx 를 쓴다). 칸 없는 부름(하네스 · 자)은 종전 차례.
   if (ctx.rockFirst && ctx.rockNear && ctx.rockNear(x, y, RING_PX)) {
     return { kind: 'pebble', key: `c:${Math.floor(x / CFG.CELL_PX)}_${Math.floor(y / CFG.CELL_PX)}`, where: '바위 곁' };
   }
