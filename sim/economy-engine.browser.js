@@ -18514,9 +18514,9 @@ function opportunityCost(npc, v, w) {
     case 'forager':     return (Math.max(0.3, ((L.fertility || 0) + (L.wood || 0) + (L.stone || 0)) / 3) * 0.25 * (w('vegetable') + 0.6 * w('herb')) + (L.stone || 0) * 0.9 * w('stone')) * sk * (v && v._forageScale != null ? v._forageScale : 1);   // ★약재 슬롯(§9): herb 산출 15%/식량계수 0.25 = 0.6. ★S1: +돌 채집 가치(land.stone×0.9×돌가격) — 돌밭 채집꾼 매력. ×MSY 포화
     // ★자본재 장인: 노동목표 초과면 0.005(글럿 광부 0.01보다↓ → 1순위 차출), 이내면 50(유지).
     case 'mason':       return ((v.counts.mason || 0)       > masonTarget(v))       ? 0.005 : 50 * sk;   // ★S2 석공(석기·석검·활)
-    case 'smith':       return ((v.counts.smith || 0)       > smithTarget(v))       ? 0.005 : 50 * sk;   // ★S2 대장장이(청동·철 무기)
+    case 'smith':       return ((v.counts.smith || 0)       > smithTarget(v) || (T2114_DOOR_CAN_MAKE && !t2114CanMake(v, 'smith')))       ? 0.005 : 50 * sk;   // ★[T2114] 켬 = 오늘 못 내면 붙듦(끔 = 뒤 항 안 섬)   // ★S2 대장장이(청동·철 무기)
     case 'weaponsmith': return 0.004;   // ★S2 폐지(smith 통합) — 항상 최우선 차출(잔존 weaponsmith → 다른 직업으로)
-    case 'armorsmith':  return ((v.counts.armorsmith || 0)  > armorsmithTarget(v))  ? 0.005 : 50 * sk;
+    case 'armorsmith':  return ((v.counts.armorsmith || 0)  > armorsmithTarget(v) || (T2114_DOOR_CAN_MAKE && !t2114CanMake(v, 'armorsmith')))  ? 0.005 : 50 * sk;   // ★[T2114] 켬 = 오늘 못 내면 붙듦
     case 'tailor':      return ((v.counts.tailor || 0)      > tailorTarget(v))      ? 0.005 : 50 * sk;   // ★의복(재봉 노동목표 — 갑옷장이 동형)
     case 'cook':        return ((v.counts.cook || 0) > cookTarget(v)) ? 0.005 : 0.4 * w('cooked_food') * sk;   // ★유령 박멸 #4: 목표 초과 요리사=1순위 차출(장인 대칭 — 조리식은 흐름재라 재고가격이 못 끌어내림)
     // ★전사: 무장 가능 수(보유 무기)와 readiness 목표 중 작은 값으로 상한. 무기 없으면 전사 아님 → 동원해제(생산직).
@@ -18877,6 +18877,59 @@ function _ironWeaponCapable(v) {
   //   이제 청동과 같은 일반 재료 게이트다: 한 자루 재료(0.4 — 제작 분기 소비량)가 있으면 만든다.
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
+}
+// ★★[T2114 · 끔 기본 · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE=1` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
+//   T2109: 갑옷장이는 원석이 없어 58 ~ 94 % 놀고(생산 줄 투입 문) · 대장장이는 병기고 청동 몫이 차 94 ~ 99 % 논다(주조 문) —
+//   그런데 세우는 문(`pickDeficitJob_rational` 의 대장장이 · 갑옷장이 줄)과 값 표의 붙듦(`case 'smith'` · `'armorsmith'`)은 그 조건을 안 읽고 목표 수만 본다.
+//   이 함수는 생산 줄(`tickVillage` 의 대장장이 갈래 · 범용 갈래)의 문을 **글자 그대로 읽기만** 옮긴다 — 새 수 · 새 문턱 0 · 상태를 안 바꾼다.
+//   · 갑옷장이 = 범용 갈래 투입 문(`jdef.inputs` 다 있음 · T1188 켬이면 원석은 `oreTotal`) + 수요-캡(`jdef.stockCap` 밑).
+//   · 대장장이 = ① 녹일 수 있음(`_trySmelt` · `_tryTypedSmelt` 가 0 을 안 돌려줄 문들 — 조성 · 문턱 `SMELT_MIN_ORE` · 금속 과잉 · 회수 몫 · 연료)
+//                 ② 부을 수 있음(`_alloyMelt` 배합 있음 · 병기고 청동 몫 한도 밑 — T1344 · T1449 뒤바꿈 그대로 · 또는 수출 주조)
+//                 ③ 철검(`_ironWeaponCapable` · 철 0.4 · 돌) — 셋 중 하나.
+//   ⚠원석 쪼개기 정리(`migrateOre`)는 안 부른다 — 두 부르는 자리 모두 바로 앞에서 `smithTarget` → `smeltTarget` 이 이미 불렀다.
+//   ⚠`_secF` = 생산 줄과 같은 식(`_foodSecF` — 생산 줄 6341 의 두 줄과 같은 식 · 부르는 때의 곳간).
+//   끔 = 이 함수가 안 불린다 = 종전 글자 값.
+const T2114_DOOR_CAN_MAKE = (typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '1');
+function _t2114SmeltCan(v) {
+  if (_t1249NoSmelt(v)) return false;
+  let have = 0;
+  if (T1188_ORE_SPLIT) { for (const x of _typedSmeltCandidates(v)) have += x.qty; if (have < SMELT_MIN_ORE) return false; }
+  else {
+    const om = oreMixOf(v); if (!om) return false;
+    const mix = Object.keys(om).length ? om : SMELT_PLACER;
+    have = oreTotal(v); if (have < SMELT_MIN_ORE) return false;
+    let mhave = 0, mwant = 0; const N0 = v.npcs.length || 1;
+    for (const k in mix) { const id = k === 'jade_raw' ? 'jade' : k; mhave += v.storage[id] || 0; mwant += (RESERVE_PC[id] || 0.1) * N0; }
+    if (mhave > mwant * 4) return false;
+    let rec = 0, tt = 0;
+    for (const k in mix) { const q = mix[k]; if (!(q > 0)) continue; tt += q; const id = k === 'jade_raw' ? 'jade' : k; if (!_ERA_METAL(id) || _eraKnows(id)) rec += q; }
+    if (!(tt > 0) || !(rec / tt > 0.02)) return false;
+  }
+  if (smeltFuelOn()) {   // `smeltFuelTake` 의 "댈 수 있나"(읽기만)
+    const S = _smeltUses(), per = S.fuelPerOre().charcoal || 0, wpc = S.woodPerCharcoal();
+    if (per > 0 && !(((v.storage.charcoal || 0) + (wpc > 0 ? (v.storage.wood || 0) / wpc : 0)) / per > 0)) return false;
+  }
+  return true;
+}
+function t2114CanMake(v, job) {
+  if (!v || !v.storage) return false;
+  if (job === 'armorsmith') {
+    const jdef = JOBS.armorsmith;
+    for (const [inp, need] of Object.entries(jdef.inputs || {})) if ((T1188_ORE_SPLIT && inp === 'ore' ? oreTotal(v) : v.storage[inp]) < need) return false;
+    if (jdef.stockCap && (v.storage[jdef.output] || 0) >= jdef.stockCap(v)) return false;
+    return true;
+  }
+  if (job !== 'smith') return true;
+  if (_t2114SmeltCan(v)) return true;
+  const _secF = _foodSecF(v);
+  const _melt = _alloyMelt(v);
+  if (_melt) {
+    let st = (v.storage.weapon || 0) * (v._swordFrac != null ? v._swordFrac : SWORD_FRAC_INIT);
+    if (T1344_BRONZE_STOCK && _secF > MELEE_ARMORY_SECF && _melt.bronzeness > 0) st = _t1344BronzeStock(v);
+    if (T1449_ARMORY_WORTH) st = _t1449CastWorth(v) ? -Infinity : Infinity;
+    if (st < bronzeArmoryCap(v, _secF) || (T1333_EXPORT_CAST && _t1333ExportCast(v))) return true;
+  }
+  return _ironWeaponCapable(v) && (v.storage.iron || 0) >= 0.4 && (v.storage.stone || 0) >= (stoneRealOn() ? 0 : 0.2);
 }
 // ★★[T1964 · 끔 기본 · S2 · PM 족보 1348 · 재민 물음 "마른 들 땅 수"(한 장 `/mnt/project-files/T1931/마른들_한장.md`)] `T1964_DRY_LAND=<지력>`
 //   마른 들 = **돌 · 광맥이 바닥값뿐인 평지(land.stone ≤ 돌 바닥 0.25 · land.ore ≤ 광맥 바닥 0.10 — `server/livelihood.js` FLOOR)이면서 지력이 0.6 아래인 땅.**
@@ -22073,8 +22126,8 @@ function pickDeficitJob_rational(v, world) {
   //   ★제련도 대장장이 일이다 — 금속이 아직 없어도 **원석이 있으면** 뽑아야 한다.
   //     (금속이 없으면 _smithBeatsMason 이 false 라, 이 조건만 두면 "금속이 없어서 대장장이를 안 뽑고
   //      대장장이가 없어서 금속이 안 생기는" 순환에 갇힌다. 실제로 v2 랩에서 그렇게 갇혀 있었다.)
-  if ((counts.smith || 0) < smithTarget(v) && (_smithBeatsMason(v) || smeltTarget(v) > 0 || (T1398_BRONZE_BAND && T1333_EXPORT_CAST && _t1333ExportCast(v)))) return 'smith';
-  if ((counts.armorsmith || 0) < armorsmithTarget(v) && (v.storage.hide || 0) > N * 0.3) return 'armorsmith';
+  if ((counts.smith || 0) < smithTarget(v) && (_smithBeatsMason(v) || smeltTarget(v) > 0 || (T1398_BRONZE_BAND && T1333_EXPORT_CAST && _t1333ExportCast(v))) && (!T2114_DOOR_CAN_MAKE || t2114CanMake(v, 'smith'))) return 'smith';   // ★[T2114] 켬 = 오늘 낼 수 있을 때만(끔 = 뒤 항 참)
+  if ((counts.armorsmith || 0) < armorsmithTarget(v) && (v.storage.hide || 0) > N * 0.3 && (!T2114_DOOR_CAN_MAKE || t2114CanMake(v, 'armorsmith'))) return 'armorsmith';   // ★[T2114] 켬 = 오늘 낼 수 있을 때만
   if ((counts.cook || 0) < cookTarget(v)) return 'cook';   // ★유령 박멸 #4: 요리사 — 스톡-플로우 노동목표(장인 패턴). 잉여 마을만(cookTarget 내 게이트)
   // ★★[끊김③ 해소 2026-08-01 — 재민 "계속해 끊지 말고 쭉"] rational 이 warriorTarget 을 안 봤다.
   //   전사가 나오는 유일한 줄이 tradersKilled>3 안전망이었는데, 실측 캐러밴 1,572회 발송에 약탈 0 —
@@ -23103,7 +23156,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
+module.exports = { t2114CanMake, T2114_DOOR_CAN_MAKE, t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
   T2094_MASON_REAL_OUT, t2094Close, t2094Out,   // ★[T2094]
   T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
