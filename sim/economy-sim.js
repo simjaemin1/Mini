@@ -5586,7 +5586,9 @@ function assignableJobs(v) {
 //   ④ 기근 블록(`pickDeficitJob_rational` — 식량 30일치 밑)의 후보(식량 넷 — 하루 산출 = 먹이는 사람-날)에 나무꾼을 같은 단위로 얹는다:
 //      나무꾼 하루 통나무(`JOBS.lumberjack.base` × 땅 숲 — `_needValueOf` 표의 그 값) × ② × 식량 하루치 = 덥히는 사람-날. 값이 큰 쪽을 고른다(종전 정렬 그대로).
 //   새 수 0 — f · d · 0.9 · 0.3 · 식량 하루치는 다 있던 값이다. "덥힌 하루 = 먹인 하루" 맞바꿈 비 1 은 덧붙임 둘(12-01 PM)이 ρ(아래 — 실제로 치르는 값)로 갈음했다.
-const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && process.env.T1518_FUEL_COLD === '1');
+// ★★[T2100 2026-12-12 · 재민 판정 121 "불 꺼진 집에서 겨울밤을 자면 체력이 깎인다" · PM 결정 S = 0 · 몸 추위만 켬 기본] econ 줄 넷(③④ 나무꾼 저울)은 새 손잡이 `T1518_FUEL_ECON`('1' 만 켬 · 끔 기본) — 몸 추위(`T1518_FUEL_COLD` · 존)와 갈랐다.
+//   옛 env 줄(`T1518_FUEL_COLD=1` 을 적은 판틀 · 하네스 · k1000 세계)은 `T1518_FUEL_ECON` 이 없으면 종전대로 econ 줄도 켠다(바이트 같음) · 미설정 · `'0'` = econ 끔.
+const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && (process.env.T1518_FUEL_ECON != null && process.env.T1518_FUEL_ECON !== '' ? process.env.T1518_FUEL_ECON === '1' : process.env.T1518_FUEL_COLD === '1'));   // ★[T2100] 이름은 그대로(econ 안 네 줄 · 내보냄) · 뜻 = econ 나무꾼 저울 켬
 function t1518HearthF(v) { const f = v && v._fuelCov; return (typeof f === 'number' && f >= 0) ? Math.min(1, f) : 1; }   // 화덕 세기(칸 없으면 1 = 모자람 0)
 function t1518FuelPC(v) { return _firewoodPC() * (1 + FUEL_COLD_W * ((v && v._coldStress) || 0)); }   // 오늘 한 사람 땔감(연료 단계 1인 몫)
 function t1518FuelPerWood(v) { const d = t1518FuelPC(v); return d > 0 ? (1 - t1518HearthF(v)) / d : 0; }   // ② 통나무 한 단의 땔감 몫(사람-날)

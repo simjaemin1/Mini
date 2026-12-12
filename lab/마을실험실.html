@@ -12027,11 +12027,18 @@ function extremeness(axis, sev) {
  *   ★추위 축도 **여기서** 계산한다. `weather.js` 는 목표점(℃→0..1)만 만들고 HP 는 모른다 —
  *     추위발 감소를 저쪽에 따로 두면 그게 곧 두 번째 합산기다(사본 금지).
  */
+/** ★[T2045] 추위 축 극단 정도 — u(잘리지 않은 추위 · 없으면 cold)로 · 문턱에서 0 · U 에서 1 · 그 위 1. */
+function _t2045E(b) {
+  const at = extremeAt('cold'), c = b ? b.cold : 0;
+  const u = b && Number.isFinite(b.coldU) && b.coldU > 1 && c >= 1 ? b.coldU : c;
+  if (!(u > at)) return 0;
+  return Math.max(0, Math.min(1, (u - at) / Math.max(1e-9, T2045_U - at)));
+}
 function extremeHpRate(p) {
   const sev = severity(p);
   let rate = 0; const parts = [];
   for (const a of DRAIN_AXES) {
-    const e = extremeness(a, sev[a]);
+    const e = (T2045_COLD_OVER && a === 'cold') ? _t2045E(p.body) : extremeness(a, sev[a]);   // ★[T2045] 추위 축만 잘리지 않은 u 로
     if (e <= 0) continue;
     const r = CFG[DRAIN_R[a]] || 0;
     if (!(r > 0)) continue;
@@ -12184,10 +12191,22 @@ function _weather() {
 //   `T1958_COLD_SHELTER=<몫>` — 땔감 재고 0 인 마을의 미기후 몫(지금 `COLD_VILLAGE_SHELTER` 0.65). 마을의 불 땐 집 몫 `ctx.villageFuelF`(0..1 · 마을 몸 = 그 마을 화덕 세기 — 집집이 같은 몫)에 따라
 //     이 몫과 0.65 사이를 곧게 잇는다. 칸이 없으면(플레이어 — 자리로 마을을 안 고른다 · 종전 호출부) 0.65 그대로.
 //   `0.30` · `0.65` 를 env 로 주면 바이트 같다(잇는 식의 기울기 0).
-const _T1958_ON = process.env.T1518_FUEL_COLD === '1';
-const _t1958Env = (k) => { if (!_T1958_ON || process.env[k] == null || process.env[k] === '') return null; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };
-const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE');
-const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER');
+// ★★[T2100 2026-12-12 · 재민 판정 121 "불 꺼진 집에서 겨울밤을 자면 체력이 깎인다" · PM 결정 S = 0 · 몸 추위만 켬 기본] 몸 추위 묶음 미설정 = 켬:
+//   `T1518_FUEL_COLD` 미설정 = 켬 · `'0'` = 끔 · `'1'` = 옛 env 줄(종전 뜻 — 아래 수 손잡이 · T2045 · T2078 은 적은 것만 · 안 적으면 종전 끔).
+//   미설정 켬의 수: `T1958_COLD_HOUSE` 1.0 · `T1958_COLD_SHELTER` 0(S = 0) · `T2045_COLD_OVER` 켬 · `T2078_NPC_CLOTH_WARM` 켬(villages.js). 하나만 `'0'`/값을 주면 그것만 바뀐다.
+const _T2100_ENV = process.env.T1518_FUEL_COLD;   // ★[T2100]
+const _T2100_LEGACY = _T2100_ENV === '1';         // 옛 env 줄(종전 뜻)
+const _T1958_ON = _T2100_ENV !== '0';             // ★[T2100] 미설정 = 켬(종전 `=== '1'`)
+const _t1958Env = (k, dflt) => { if (!_T1958_ON) return null; if (process.env[k] == null || process.env[k] === '') return _T2100_LEGACY ? null : dflt; const v = parseFloat(process.env[k]); return Number.isFinite(v) ? v : null; };   // ★[T2100] 미설정 켬 = dflt(옛 env 줄 = null 종전)
+const T1958_COLD_HOUSE = _t1958Env('T1958_COLD_HOUSE', 1.0);
+// ★★[T2045 2026-12-11 · S16 · 재민 판정 121 줄기 · T2037 팔 ㉣ · 끔 기본] 손잡이 `T2045_COLD_OVER`(`'1'` 만 켬 · 미설정 · `0` = 아래 줄들이 안 선다 = 종전 바이트)
+//   까닭(T2037): 극단 HP 빠르기는 이미 깊이 비례(`extremeness`)인데, 추위 상태 `b.cold` 가 1 에서 잘려 "1 에 붙은 집"과 "한데 맨몸"이 같은 빠르기였다.
+//   켬 ① 몸에 칸 하나 `coldU` — 잘리지 않은 추위. `cold` 가 1 아래면 u = cold(같은 값), 1 에 붙은 동안에만 같은 수렴으로 1 위를 따라간다(`coldStep`).
+//   켬 ② 추위 축의 극단 정도만 u 로: e = min(1, (u − 문턱) ÷ (U − 문턱)) · 문턱 = 지금 `STAGE_AT.cold[2]` · U = `T2045_U`(미설정 1.15).
+//   게이지 · 단계 · 감정 · 틱 묶음은 `cold`(0 ~ 1) 그대로 — u 는 저장에만 실린다(`toSave` · 1 위일 때만 칸이 선다).
+const T2045_COLD_OVER = (process.env.T2045_COLD_OVER != null && process.env.T2045_COLD_OVER !== '') ? process.env.T2045_COLD_OVER === '1' : (_T1958_ON && !_T2100_LEGACY);   // ★[T2100] 미설정 = 몸 추위 묶음을 따름(켬) · 옛 env 줄 = 종전 끔
+const T2045_U = (() => { const v = parseFloat(process.env.T2045_U); return Number.isFinite(v) && v > 1 ? v : 1.15; })();
+const T1958_COLD_SHELTER = _t1958Env('T1958_COLD_SHELTER', 0);   // ★[T2100] 미설정 켬 = S 0(PM · 집은 바람만 막음)
 const _t1958Cl = (x) => Math.max(0, Math.min(1, Number(x) || 0));
 function coldTarget(ctx) {
   const c = ctx || {};
@@ -12401,6 +12420,14 @@ function coldStep(p, dtSec, ctx) {
   const wetNow = (c.wet === undefined) ? wetStep(p, dtSec, c) : Math.max(0, Math.min(1, Number(c.wet) || 0));
   const tgt = coldTarget(c.wet === undefined ? Object.assign({}, c, { wet: wetNow }) : c);
   const k = 1 - Math.exp(-dtSec / Math.max(1, CFG.COLD_TAU_SEC));
+  if (T2045_COLD_OVER) {   // ★[T2045] 잘리지 않은 추위 u — 잘리기 전 값으로 같은 수렴 · cold = u 를 0 ~ 1 로 자른 값 · cold 가 1 아래면 u = cold(칸 지움)
+    //   ⚠u 가 1 위에서 내려오는 동안 cold 는 1 에 더 머문다(끔보다 게이지가 최대 약 0.03 늦게 내려옴 · 단계는 같음 · T2045 보고). 끔 식 그대로 cold 를 두면 봇 팔표와 HP 5 갈림(몫 0.2 −10 ℃ 19 ↔ 14).
+    const u0 = Number.isFinite(b.coldU) && b.coldU > 1 ? b.coldU : b.cold;
+    const uN = Math.max(0, u0 + (tgt - u0) * k);
+    b.cold = Math.max(0, Math.min(1, uN));
+    if (uN > 1) b.coldU = uN; else delete b.coldU;
+    return tgt;
+  }
   b.cold = Math.max(0, Math.min(1, b.cold + (tgt - b.cold) * k));   // ★상태는 여기서만 잘린다
   return tgt;
 }
@@ -12481,6 +12508,7 @@ function toSave(p) {
   const o = { cold: +b.cold.toFixed(4), fatigue: +b.fatigue.toFixed(4), injury: +b.injury.toFixed(4), morale: +b.morale.toFixed(4), stam: +b.stam.toFixed(4), wet: +(b.wet || 0).toFixed(4), deadDay: Number.isFinite(b.deadDay) ? b.deadDay : null };
   // ★[T705] 배탈은 유도값이 아니다(먹은 이력) — 앓는 중이면 [P, B] 를 싣는다. 끄면 이 칸이 없다.
   if (T705_SICK && b.sick && (b.sick.P > 0 || b.sick.B > 0)) o.sick = [+b.sick.P.toFixed(6), +b.sick.B.toFixed(6)];
+  if (T2045_COLD_OVER && Number.isFinite(b.coldU) && b.coldU > 1) o.coldU = +b.coldU.toFixed(4);   // ★[T2045] 1 위일 때만 칸이 선다
   return o;
 }
 function fromSave(p, saved) {
@@ -12496,6 +12524,7 @@ function fromSave(p, saved) {
     const P = Number(saved.sick[0]), B = Number(saved.sick[1]);
     if (P > 0 || B > 0) b.sick = { P: P > 0 ? P : 0, B: B > 0 ? B : 0, at: Date.now() };
   }
+  if (T2045_COLD_OVER) { if (Number.isFinite(saved.coldU) && saved.coldU > 1 && b.cold >= 1) b.coldU = saved.coldU; else delete b.coldU; }   // ★[T2045] 잘리지 않은 추위 — 1 위로 저장된 것만(끔 = 이 줄 없음)
   return b;
 }
 // dirty — §8.3 "Δ>0.01 이면 갱신". 주기 저장의 판정에도 쓴다.
@@ -12511,7 +12540,7 @@ function dirtySince(p, snap) {
 function snapshot(p) { const b = ensure(p); return { hunger: p.hunger, thirst: p.thirst, cold: b.cold, fatigue: b.fatigue, injury: b.injury, morale: b.morale, wet: b.wet }; }
 
 module.exports = {
-  CFG, CURVES, AXES, KO, EMO, STAGE_AT, T1958_COLD_HOUSE, T1958_COLD_SHELTER,   // ★[T1958] 손잡이 값(하네스가 읽음 · 끔 = null)
+  CFG, CURVES, AXES, KO, EMO, STAGE_AT, T1958_COLD_HOUSE, T1958_COLD_SHELTER, T2045_COLD_OVER, T2045_U,   // ★[T1958] 손잡이 값(하네스가 읽음 · 끔 = null)
   lerpCurve, xWhereBelow, ensure, severity, effects, stageOf, moodles,
   RECOVER, EFFECT_AXES, RECOVER_AXES, recoverMult, recoverParts, canSprint, stamina, coldTarget, warmthInsC, decayRate,
   decayStep, t508Info,       // ★[T508] 감쇠 꼴·옷 ℃ 두 팔 — 계측기·하네스가 **이것을** 부른다(사본 0)
@@ -18543,7 +18572,9 @@ function assignableJobs(v) {
 //   ④ 기근 블록(`pickDeficitJob_rational` — 식량 30일치 밑)의 후보(식량 넷 — 하루 산출 = 먹이는 사람-날)에 나무꾼을 같은 단위로 얹는다:
 //      나무꾼 하루 통나무(`JOBS.lumberjack.base` × 땅 숲 — `_needValueOf` 표의 그 값) × ② × 식량 하루치 = 덥히는 사람-날. 값이 큰 쪽을 고른다(종전 정렬 그대로).
 //   새 수 0 — f · d · 0.9 · 0.3 · 식량 하루치는 다 있던 값이다. "덥힌 하루 = 먹인 하루" 맞바꿈 비 1 은 덧붙임 둘(12-01 PM)이 ρ(아래 — 실제로 치르는 값)로 갈음했다.
-const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && process.env.T1518_FUEL_COLD === '1');
+// ★★[T2100 2026-12-12 · 재민 판정 121 "불 꺼진 집에서 겨울밤을 자면 체력이 깎인다" · PM 결정 S = 0 · 몸 추위만 켬 기본] econ 줄 넷(③④ 나무꾼 저울)은 새 손잡이 `T1518_FUEL_ECON`('1' 만 켬 · 끔 기본) — 몸 추위(`T1518_FUEL_COLD` · 존)와 갈랐다.
+//   옛 env 줄(`T1518_FUEL_COLD=1` 을 적은 판틀 · 하네스 · k1000 세계)은 `T1518_FUEL_ECON` 이 없으면 종전대로 econ 줄도 켠다(바이트 같음) · 미설정 · `'0'` = econ 끔.
+const T1518_FUEL_COLD = (typeof process !== 'undefined' && process.env && (process.env.T1518_FUEL_ECON != null && process.env.T1518_FUEL_ECON !== '' ? process.env.T1518_FUEL_ECON === '1' : process.env.T1518_FUEL_COLD === '1'));   // ★[T2100] 이름은 그대로(econ 안 네 줄 · 내보냄) · 뜻 = econ 나무꾼 저울 켬
 function t1518HearthF(v) { const f = v && v._fuelCov; return (typeof f === 'number' && f >= 0) ? Math.min(1, f) : 1; }   // 화덕 세기(칸 없으면 1 = 모자람 0)
 function t1518FuelPC(v) { return _firewoodPC() * (1 + FUEL_COLD_W * ((v && v._coldStress) || 0)); }   // 오늘 한 사람 땔감(연료 단계 1인 몫)
 function t1518FuelPerWood(v) { const d = t1518FuelPC(v); return d > 0 ? (1 - t1518HearthF(v)) / d : 0; }   // ② 통나무 한 단의 땔감 몫(사람-날)

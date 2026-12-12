@@ -12182,7 +12182,7 @@ function seasonColdNow() {
 // ★[T1518] 몸 기온의 일교차 위상 — 플레이어 몸(`_gaugeStep`)과 집 안 마을 몸(`_t1518NpcCold`)이 같은 식 하나를 쓴다(사본 0 · 식은 종전 그대로).
 //   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
 function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
-const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬(몸 추위 · 판정 121) · `'0'` = 끔 · econ 나무꾼 저울은 `T1518_FUEL_ECON`(sim/economy-sim.js)
 // ★★[T1861 2026-12-07 · T1859 회부 1 · 같은 손잡이 `T1518_FUEL_COLD` 안] 집 안 몸에 추위 한 걸음이 0번 닿던 버그 고침.
 //   까닭: 종전 부름 자리는 `decideNpcBehavior` 안이었는데, 집 안에 서 있는 · 자는 몸은 첫 거름(T1322 `_t1322Skip` · T1337 잠 표 · T1348 · T1365 일 표)이
 //   결정 문을 통째로 건너뛰어 그 자리에 한 번도 안 왔다(T1859 판: 부름 583만 번 = 집 밖 582.7만 + 몸마다 첫 부름).
@@ -12275,7 +12275,8 @@ function _t1518NpcCold(p, now) {
   if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
-  const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  if (!clothes && SimVillages.T2078_NPC_CLOTH_WARM) warmth = SimVillages.t2078Warmth(p);   // ★[T2078] 켬 = 장비 칸이 없으면 그림 옷(`_simCloth`) 재질의 방한(끔 = 이 줄 안 섬)
   const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now);
   const _dPh = _bodyDayPh(p, now, _dT);
   let _m = 0; try { _m = require('./calendar').dateOf(_day).month; } catch (e) { _m = 0; }   // 셈 칸(겨울 석 달)만 쓴다
