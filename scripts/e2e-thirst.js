@@ -333,7 +333,10 @@ async function waitHttp(url, tries = 600) {
     ok(wildOk, '★⑥ (상황) 완충 0 인 야생이다 — 추위가 극단까지 간다');
     await page.evaluate(() => window.__sendPrimary({ type: '__e2e_body', hunger: 0, thirst: 0, cold: 1, quiet: true }));
     await sleep(1200);
-    const rateAll = B.CFG.EXTREME_HP_HUNGER + B.CFG.EXTREME_HP_THIRST + B.CFG.EXTREME_HP_COLD;
+    // ★[T2126 · T2100 몸 추위 켬 기본 뒤 빨강] 세 축 r 의 합(e = 1)으로 기다림을 잡았더니, `T2045_COLD_OVER`(켬 기본)에서는 추위 축 e 가
+    //   잘리지 않은 추위 u 로 셈해져 cold 1(u 1)에서 e ≈ 0.32 다 — 0.347 이 아니라 0.158 HP/초로 시작해 334초 안에 HP 32 에서 끊겼다.
+    //   ⇒ 빠르기를 제품 합산기(`B.extremeHpRate`)로 이 출발 상태(허기 0 · 갈증 0 · 추위 1)에서 읽는다(사본 0). u 는 목표점(> 1) 쪽으로 오르니 이 값은 아래 한계다.
+    const rateAll = (() => { const q = { hunger: 0, thirst: 0 }; B.ensure(q).cold = 1; return B.extremeHpRate(q).rate; })();
     const hp0 = await hpNow();
     const budget = Math.ceil(hp0 / rateAll) + 45;
     ok(hp0 > 0, '★⑥ (상황) 아직 살아 있다 — 여기서부터 잰다', `HP ${hp0} · 예상 ${Math.round(hp0 / rateAll)}초`);

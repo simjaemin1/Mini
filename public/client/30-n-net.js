@@ -155,19 +155,33 @@
     const enterBtn = document.getElementById('enter');
     { const tZ = performance.now(); refreshZoneOptions(); _lobStep('존 목록(refreshZoneOptions)', tZ); }
     // 짧은 폴링(15초) — 존이 살아나면 자동으로 선택 가능해진다. 실패는 조용히 무시(로비가 깨지면 안 됨).
-    setInterval(async () => {
+    //   ★[T2101] 같은 물음을 함수 하나로(돌려주는 것 = 산 존 수 · 못 물으면 null) — 아래 1초 폴링이 같이 쓴다(글자 · 동작 종전 그대로).
+    async function _zonesPoll() {
       try {
         const r = await fetch('/zones', { cache: 'no-store' });
-        if (!r.ok) return;
+        if (!r.ok) return null;
         const j = await r.json();
-        if (!j || !j.zones) return;
+        if (!j || !j.zones) return null;
         for (const [id, z] of Object.entries(j.zones)) {
           if (zonesMeta[id]) { zonesMeta[id].population = z.population; zonesMeta[id].cap = z.cap; zonesMeta[id].full = z.full; }
           else zonesMeta[id] = z;
         }
-        if (!document.getElementById('lobby').classList.contains('hidden')) refreshZoneOptions();
+        if (!document.getElementById('lobby').classList.contains('hidden')) return refreshZoneOptions();
       } catch (e) { /* 조용히 무시 */ }
-    }, 15000);
+      return null;
+    }
+    setInterval(_zonesPoll, 15000);
+    // ★[T2101] central 칸 `fastPoll`(손잡이 `T2101_FAST_POLL` · 켬 기본) — 첫 목록에 들어갈 존이 하나도 없으면 1초마다 다시 묻고,
+    //   하나라도 살아나거나 로비를 떠나면 멈춘다(그 뒤는 위 15초 그대로). 칸이 없으면(central 끔 · 옛 central) 종전 15초 하나.
+    if (data.fastPoll === true && !Object.values(zonesMeta).some(zoneAlive)) {
+      let _t2101Busy = false;
+      const _t2101 = setInterval(async () => {
+        if (_t2101Busy) return;
+        if (document.getElementById('lobby').classList.contains('hidden')) { clearInterval(_t2101); return; }
+        _t2101Busy = true;
+        try { const n = await _zonesPoll(); if (n) clearInterval(_t2101); } finally { _t2101Busy = false; }
+      }, 1000);
+    }
 
     // ★★[T363 2026-09-23 · 재민 결정 #48 ⓑ] **입력 중 이름을 확인하던 줄을 지웠다.**
     //   종전: 이름·비번을 칠 때마다(250ms) `POST /check_username` 으로 *"이 이름 있나"* 를 묻고,
@@ -1034,6 +1048,10 @@
           dayPhaseRatio: msg.worldClock.dayPhaseRatio,
           serverNowOffset: msg.worldClock.serverNow - Date.now(), // serverNow = clientNow + offset · [T1310 클라 시계] 차 재기(축을 세우는 자리)
         };
+        // ★[T2110] 경도 하루(T720 · 재민 10-13 판정) — 서버가 싣는 세 칸을 옮긴다(종전엔 빠져 하늘만 옛 식 = 존 안 x × 0.045 + 06:00 으로 그렸다 ·
+        //   서버 현지 시각과 자리에 따라 14 ~ 109분 갈림 · 보고/T2110). 읽는 쪽은 이미 있다(20-r2-visibility `worldPhase` · `gameTimeString` · 34-m-renderloop `_lonView`).
+        //   서버가 안 주면(`T720_LON_DAY=0`) 칸이 없어 종전 식 그대로.
+        if (msg.worldClock.lonDay) { worldClock.lonDay = msg.worldClock.lonDay; worldClock.worldWidth = msg.worldClock.worldWidth; worldClock.sunrise = msg.worldClock.sunrise; }
       }
 
       if (!msg.observer) {
@@ -1554,7 +1572,7 @@
     } else if (msg.type === 'hp_changed') {
       // ★[T131] 옛 이름은 `player_damaged` 였다. T109 뒤로 이 창구는 다침만이 아니라
       //   회복·구조·먹기까지 나른다 — 이름이 사실과 어긋나 있었다(T109 회부). 폴백은 안 둔다.
-      if (msg.pid === myPid && c.role === 'primary') { myHp = msg.hp; updateHud(); }   // ★[T397] pid 는 존마다 p1 부터 — 관전 연결의 같은 번호는 남이다(e2e-pid-collide)
+      if (msg.pid === myPid && c.role === 'primary') { myHp = msg.hp; if (msg.why === 'extreme') t2118OnHp(msg.hp, msg.why); updateHud(); }   // ★[T2118] 몸이 깎은 체력 — 까닭 알림 · 풀이 · 무드 테   // ★[T397] pid 는 존마다 p1 부터 — 관전 연결의 같은 번호는 남이다(e2e-pid-collide)
       else {
         const o = c.others.get(msg.pid); if (o) o.hp = msg.hp;
       }
@@ -1592,6 +1610,8 @@
       if (msg.pid === myPid) {
         myIsDown = true;
         myDownedAt = performance.now();
+        myDownSource = msg.source || '';   // ★[T2118 ④]
+        t2118Reset();   // ★[T2118] 깨어난 뒤 다시 깎이면 다시 말한다
         myDownRescueWindowMs = msg.rescueWindowMs || 10000;
         myRespawnOptions = msg.options || [];
         myDownWakeAt = 0; myDownWakeName = null; myDownChosen = false;   // ★[T563] 새 쓰러짐 — 정해진 것 없음(재접속이면 뒤따르는 `down_wake` 가 다시 채운다)
@@ -1645,7 +1665,7 @@
       if (typeof msg.snow === 'number') c.snowV = msg.snow; if (typeof msg.snowCm === 'number') c.snowCm = msg.snowCm;   // ★[T1630 ④] 이웃 존 적설이 바뀐 날(관측 소켓 · 서버 켬만)
     } else if (msg.type === 'gauges') {
       // ★[T61] HP — 자연 회복은 다른 메시지를 안 낸다(§0-ⓐ). 이 한 줄이 없으면 화면 숫자가 낡는다.
-      if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; }
+      if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; if (myHp >= myMaxHp) t2118Reset(); }   // ★[T2118] 다 찼으면 깎임 말 다시 셈
       if (typeof msg.hunger === 'number') myHunger = msg.hunger;
       if (typeof msg.thirst === 'number') myThirst = msg.thirst;
       if (typeof msg.vp === 'number') myVp = msg.vp;

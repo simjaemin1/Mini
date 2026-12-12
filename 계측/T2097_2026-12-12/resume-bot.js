@@ -31,6 +31,12 @@ const CENV = { PORT: String(CP), DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED
 const ZENV = { PORT: String(ZP), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(CP), CENTRAL_URL: `http://localhost:${CP}`, ENABLED_ZONES: 'hanbando',
   ZONE_TEST_INV: INV, T1565_FIRE_FUEL: '1', ...(ARM === 'B' ? { T2097_RESUME_AT_STOP: '1' } : {}) };
 const rec = { arm: ARM, inv: INV, steps: [], err: null };
+// ★[T2102] 마을 곳간 — 존 DB villages.econ_state.storage 의 먹을 것(열량 정본 `server/kcal` isFoodRes) 합 · 곡식(3,500 kcal/kg) 환산 kg · 사람 합
+const KC = require(path.join(ROOT, 'server/kcal'));
+function granary() { const d = new DatabaseSync(ZDB, { readOnly: true }); try { let kcal = 0, food = 0, pop = 0, day = null, n = 0;
+  for (const r of d.prepare('SELECT econ_state, population, day FROM villages').all()) { n++; pop += r.population | 0; day = r.day; let e = null; try { e = JSON.parse(r.econ_state); } catch (x) {} const st = e && e.storage || {};
+    for (const [k, v] of Object.entries(st)) if (KC.isFoodRes(k) && v > 0) { kcal += v * KC.kcalPerKg(k); food += v; } }
+  return { villages: n, pop, day, foodKg: +food.toFixed(1), grainEqKg: +(kcal / 3500).toFixed(1) }; } finally { d.close(); } }
 const save = () => fs.writeFileSync(path.join(OUT, 'rec.json'), JSON.stringify(rec, null, 1));
 function connect() {
   return new Promise((resolve, reject) => {
@@ -97,7 +103,7 @@ const zoneLogPop = (f) => { const s = fs.readFileSync(f, 'utf8'); const j = [...
   await sleep(5000);
   close(C); await sleep(2000);
   z.kill('SIGTERM'); await new Promise((r) => z.on('exit', r)); c.kill('SIGTERM'); await new Promise((r) => c.on('exit', r));
-  rec.z1 = zoneLogPop(path.join(OUT, 'zone.js.1.log'));
+  rec.z1 = zoneLogPop(path.join(OUT, 'zone.js.1.log')); rec.gran1 = granary(); save();
   await sleep(1500);
   // 여덟 시간 뒤
   c = boot('central.js', CENV, SHIFT); cu = await FB.waitUp(c, /central server up on/, { name: 'central' }); if (!cu.ok) throw new Error('central2 ' + cu.why);
@@ -111,7 +117,8 @@ const zoneLogPop = (f) => { const s = fs.readFileSync(f, 'utf8'); const j = [...
   await sleep(2000); rec.notes2 = C.notices.slice(-10);
   close(C); save();
   rec.z2 = zoneLogPop(path.join(OUT, 'zone.js.' + (bootN - 1) + '.log'));
-  z.kill('SIGTERM'); c.kill('SIGTERM'); await sleep(3000);
-  save(); console.log(JSON.stringify({ arm: ARM, g1: rec.g1, g2: rec.g2, z2: rec.z2 }));
+  z.kill('SIGTERM'); c.kill('SIGTERM'); await new Promise((r) => z.exitCode != null ? r() : z.on('exit', r)); await sleep(1000);
+  rec.gran2 = granary();
+  save(); console.log(JSON.stringify({ arm: ARM, g1: rec.g1, g2: rec.g2, z2: rec.z2, gran1: rec.gran1, gran2: rec.gran2 }));
   process.exit(0);
 })().catch((e) => { rec.err = String(e && e.stack || e); save(); console.error(e); process.exit(1); });

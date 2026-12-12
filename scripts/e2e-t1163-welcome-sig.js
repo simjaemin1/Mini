@@ -41,7 +41,8 @@ const KB = (n) => (n / 1024).toFixed(1);
     const c = sp('central', 'central.js', { PORT: String(CPORT), DB_PATH: `${D}/c.db`, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
     const cu = await FB.waitUp(c, /central server up on/, { name: 'central' });
     const z = sp('hanbando', 'zone.js', { PORT: String(Z.port), ZONE_ID: 'hanbando', DB_PATH: `${D}/z.db`, CENTRAL_URL: `http://localhost:${CPORT}`, PUBLIC_HOST: 'localhost',
-      ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1163_WELCOME_SIG: OFF ? '0' : '1' });
+      ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1163_WELCOME_SIG: OFF ? '0' : '1',
+      T1529_WELCOME_BOX: '0' });   // ★[T1553 · T1609] T1529 가 켬 기본 — 이 하네스는 T1163 손잡이 하나만 잰다(`--off` 팔 = 종전 글자 · T1529 도 지형 서명 문을 열기 때문)
     const zu = await FB.waitUp(z, /zone server up on/, { name: 'hanbando', capMs: 600000 });
     ok(cu.ok && zu.ok, '전제: central · 한반도 기동');
     for (let i = 0; i < 60; i++) { try { const r = await (await fetch(`http://localhost:${CPORT}/zones`, { signal: AbortSignal.timeout(5000) })).json(); const h = (r.zones || {}).hanbando || {}; if (h.population != null) break; } catch (e) {} await sleep(1000); }
