@@ -228,7 +228,7 @@ function checks(P, out) {
     `★첫 둘째 화물(출발 ${k1 + 1}번째 · 날 ${k1 >= 0 ? pre[k1].day : '—'} · ${k1 >= 0 ? pre[k1].from + '→' + pre[k1].to + ' ' + pre[k1].res + '×' + pre[k1].amt + ' + ' + pre[k1].res2 + '×' + pre[k1].amt2 : ''})까지 첫째 화물이 끔 판과 같다 — 섞어 싣기는 첫째를 안 줄인다`, k1 >= 0 ? [preO[k1], pre[k1]] : null);
 
   if (out) console.log('\n⑧ 글자 — 함수 하나 · 부르는 자리');
-  ok(O.G.oneFn === 1 && O.G.calls === 3 && O.G.smDef === 1 && O.G.mason === 1, '★청동 근접검 함수 하나 · 부르는 자리 셋(주조 문 곳간 · 석공 문 · 대장장이 자리) — 사본 0', O.G);
+  ok(O.G.oneFn === 1 && O.G.calls === 4 && O.G.smDef === 1 && O.G.mason === 1, '★청동 근접검 함수 하나 · 부르는 자리 넷(주조 문 곳간 · 석공 문 · 대장장이 자리 · ★[T2114 · T2122] 세우는 문 사람 수 `t2114CanN` — 주조 문 곳간을 같은 함수로 읽음) — 사본 0', O.G);
   ok(O.G.t1333Gate === 1, 'T1333 주조 문 글자 그대로(곳간 이름이 켬에서 청동 근접검으로 선다)', O.G.t1333Gate);
   ok(O.G.mixFn === 1 && O.G.mixCall === 1, '섞어 싣기 함수 하나 · 부르는 자리 하나(`else if` — T206 둘째 화물이 먼저)', O.G);
   return { pass, fail, failed };

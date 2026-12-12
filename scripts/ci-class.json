@@ -14104,8 +14104,8 @@
    "maxSec": null,
    "same5": null,
    "core": false,
-   "why": "서버(글자) — CI 밖(야간 · 전수) · T2079 이 상자 혼자 3,712초(30날)",
-   "logSec": 3712
+   "why": "서버(글자) — CI 밖(야간 · 전수)",
+   "logSec": 3337
   },
   "test-t1324-xz-migrate.js": {
    "cls0": "나",
@@ -14717,8 +14717,8 @@
    "maxSec": null,
    "same5": null,
    "core": false,
-   "why": "러너 한 판 78초 > 60초(안 돌림) · T2079 하네스 고침 뒤 혼자 잼",
-   "logSec": 78
+   "why": "러너 한 판 131초 > 60초(안 돌림)",
+   "logSec": 131
   },
   "test-t1349-war-stall.js": {
    "cls0": "다",
@@ -24160,7 +24160,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 420.0,
+     "secs": 900.0,
      "green": true,
      "fails": []
     }
@@ -24170,11 +24170,43 @@
     "spawn node"
    ],
    "cls": "다",
-   "maxSec": 420.0,
+   "maxSec": 900.0,
    "same5": null,
    "core": false,
-   "why": "서버 420.0초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 900.0초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
+  },
+  "test-t2112-subsist-no-dup.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.6,
+   "same5": null,
+   "core": false,
+   "why": "3판만 잼"
   },
   "test-t2106-epoch-pin.js": {
    "cls0": "나",
@@ -24327,6 +24359,115 @@
    "same5": null,
    "core": false,
    "why": "3판만 잼"
+  },
+  "test-t2114-door-can-make.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.8,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2103-voc-memo.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 4.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 4.4,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2127-boot-day-ruler.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 277.0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 277.0,
+   "same5": null,
+   "core": false,
+   "why": "서버 277.0초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   }
  },
  "at": "2026-12-11"

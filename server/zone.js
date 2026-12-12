@@ -7703,7 +7703,8 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   //     벤 자리·묘목은 안 막고, 재생하면 다시 막는다.
   treeCellBlocked: warTreeCellBlocked,
   dayShelter: process.env.T969_SHELTER_DAY !== '0' ? (d) => _t969ShelterDay(d) : null,   // ★[T969] 켬 — 쉼터 백필을 econ 날 자리(하루 마감)에서(아래 · 끔 = 안 넘긴다) · ★[T974 10-28] 켬 기본 · 되돌림 `=0`
-  dayRoads: T990_ECON_DAY ? () => Roads.dayTick() : null,   // ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
+  dayRoads: T990_ECON_DAY ? (SimVillages.T2103_VOC_MEMO ? () => { SimVillages.vocMemoBegin(); try { return Roads.dayTick(); } finally { SimVillages.vocMemoEnd(); } } : () => Roads.dayTick()) : null,   // ★[T2103] 켬 = 길 하루 동안 영토 칸 표(`villages.js villageOfCell` 아래 · 끔 = 종전 그대로)
+  //   ↑ ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
   dayBandits: process.env.T986_BANDIT_DAY !== '0' ? () => Bandits.dayTick() : null,   // ★[T986] 켬 — 도적 하루를 econ 날 자리(하루 마감 — 날을 올린 econ 머리 바로 뒤)에서(`bandits.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 존 틱이 종전대로 부른다) · ★[T990 10-28] 켬 기본 · 되돌림 `=0`
   dayBanditsAfter: Bandits.T1851_BANDIT_AFTER ? (m) => Bandits.t1851After(m) : null,   // ★[T1851] 켬 — 도적 걸음 몫을 하루 조각의 `econ:caravan` 뒤로(`bandits.js T1851` 머리 · 끔 = 안 넘긴다 = 종전)
   ioBusy, ioQuietMs,   // ★[T42-b] 배경 작업이 '한가한가'를 판단할 때 **날아가는 쓰기**도 본다
@@ -14831,7 +14832,7 @@ const _t1402Uptime = () => Date.now() - _t1402Off;
 let _t1332Clock = _t1402Uptime;
 function _t1332SetClock(f) { _t1332Clock = typeof f === 'function' ? f : _t1402Uptime; }
 const _T1402_KEY = 'deedclock:' + ZONE_ID;   // world_meta 관례(행 하나 = 열쇠 하나 · 표 그대로) — 존 행(T728 `ZONE_ID`)과 열쇠가 다르다
-function _t1402Save(wall) { try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1402_KEY, JSON.stringify({ off: _t1402Off, alive: wall }), 0); _t1402Stat.saves++; } } catch (e) {} }
+function _t1402Save(wall) { try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1402_KEY, JSON.stringify(Object.assign({ off: _t1402Off, alive: wall }, require('./t2097-resume').aliveMark())), 0);   /* ★[T2104 덧] 켬 · 민 세계만 그때 epoch 칸 */ _t1402Stat.saves++; } } catch (e) {} }
 function _t1402Boot() {
   let off = 0, alive = NaN;
   try { const row = db.getWorldMeta ? db.getWorldMeta(_T1402_KEY) : null; const d = row ? JSON.parse(row.data || '{}') : {}; off = Math.max(0, +d.off || 0); alive = +d.alive; } catch (e) {}
@@ -21815,6 +21816,8 @@ setInterval(async () => {
 // === 게임 틱 ===
 const TICK_MS = 1000 / TICK_HZ;
 let lastTick = Date.now();
+const _T2097R = require('./t2097-resume');   // ★[T2104]
+let _t2104Ran = false;
 // ★★[T153 2026-09-07] 한 틱이 적분하는 **최대** 시간(초). 종전 상수 그대로 — 이 카드는 이 수를 안 올린다.
 const DT_MAX = 0.2;
 // ★★[T153] **이월 빚의 상한**(초) — 이 카드가 들이는 **새 수는 이것 하나**이고, 고른 게 아니라 **유도했다**.
@@ -21902,6 +21905,7 @@ function _tickMsStats(reset) {
 setInterval(() => {
   const now = Date.now();
   const _tickHr0 = process.hrtime();   // ★[T284 ④] 틱 본문 소요 계측(관측자)
+  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
   TB.begin(SimVillages.tickSliceMs ? SimVillages.tickSliceMs() : 0);   // ★★[T687] 한 틱 공용 몫 = 마을 하루 마감 예산 그 수(30Hz 한 프레임의 절반) — 켬일 때만 · 문들이 차례로 남은 몫을 쓴다
   // ★★[T153 2026-09-07 재민 확정] **틱 빚 — 잘라 낸 몫을 버리지 않고 다음 틱에 얹는다.**
   //   종전: `dt = Math.min(0.2, elapsed)`. 상한은 옳다(죽음의 나선을 막는다) — 그런데 **잘린 몫을 버렸다.**
