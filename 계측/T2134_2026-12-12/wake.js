@@ -59,8 +59,8 @@ function open(x, y, w, h) { for (let dy = -2; dy <= h + 1; dy++) for (let dx = -
   const INV = new Map(); const WD = {};
   const _wd = SV.playerVillageWithdraw;
   SV.playerVillageWithdraw = function (vil, inv, item, qty) { const r = _wd.apply(this, arguments); const k = INV.get(inv); if (k && r && r.ok) (WD[k] = WD[k] || []).push({ t: tm(), vil: vil && vil.name, item: r.item, qty: r.qty }); return r; };
-  const keys = ['H1', 'H2', 'H3', 'C1', 'C2', 'C3'];
-  const names = { H1: '㉮①배고픔·마을안', H2: '㉮②배고픔·마을곁', H3: '㉮③배고픔·먼들', C1: '㉯①추위·마을안', C2: '㉯②추위·마을곁', C3: '㉯③추위·먼들' };
+  const keys = ['H1', 'H2', 'H3', 'C1', 'C2', 'C3'].concat(process.env.T2144_EMPTY === '1' ? ['H4'] : []);
+  const names = { H1: '㉮①배고픔·마을안', H2: '㉮②배고픔·마을곁', H3: '㉮③배고픔·먼들', C1: '㉯①추위·마을안', C2: '㉯②추위·마을곁', C3: '㉯③추위·먼들', H4: '덧·곳간빈마을안' };
   const bots = {}; for (const k of keys) { const b = await join('t2134' + k); if (!b) return done({ err: '봇 ' + k }); b.arm = names[k]; bots[k] = b; }
   const vl = VL(); const vc = vl.map((v) => [v.ccx, v.ccy]);
   const minVd = (x, y) => vc.reduce((m, [a, b]) => Math.min(m, Math.hypot(x - a, y - b)), Infinity);
@@ -80,6 +80,7 @@ function open(x, y, w, h) { for (let dy = -2; dy <= h + 1; dy++) for (let dx = -
   const spot = {};
   const rnd = () => 0;   // 배고픔 갈래는 노출을 안 봄(가장 먼저 찾은 자리 = 점수 0 · 첫 후보)
   for (const [k, pr, sc] of [['C1', inVil, exp], ['C2', nearVil, exp], ['H1', inVil, rnd], ['H2', nearVil, rnd]]) { const s = pick(pr, sc); spot[k] = s; if (s) used.push(s); }
+  if (keys.includes('H4')) { const v2 = near.find((v) => v.name !== (spot.H1 && spot.H1[2])); const s4 = v2 ? (() => { for (let r = 0; r < 20; r += 2) for (let a = 0; a < 12; a++) { const x = Math.round(v2.ccx + r * Math.cos(a / 12 * 2 * Math.PI)), y = Math.round(v2.ccy + r * Math.sin(a / 12 * 2 * Math.PI)); if (open(x, y, 2, 2) && inVil(x, y) && far64(x, y)) return [x, y, v2.name, v2.dbId]; } return null; })() : null; spot.H4 = s4; if (s4) used.push(s4); }
   spot.C3 = pickFar(exp); if (spot.C3) used.push(spot.C3);
   spot.H3 = pickFar((x, y) => -Math.abs(x - sx) - Math.abs(y - sy)); if (spot.H3) used.push(spot.H3);
   out.spots = {}; for (const k of keys) { const s = spot[k]; out.spots[k] = s ? { cx: s[0], cy: s[1], vil: s[2], exp: Math.round(exp(s[0], s[1]) * 1000) / 1000, shelter: Math.round(shAt(cx2(s[0]), cx2(s[1])) * 1000) / 1000, vd: Math.round(minVd(s[0], s[1])) } : null; }
@@ -87,6 +88,8 @@ function open(x, y, w, h) { for (let dy = -2; dy <= h + 1; dy++) for (let dx = -
   for (const k of ks) { const b = bots[k]; at(b, cx2(spot[k][0] + 1), cx2(spot[k][1] + 1)); b.home = { x: b.p.x, y: b.p.y }; INV.set(b.p.inventory, k); Object.assign(b.p.inventory, { pebble: 5, twig: 3 }); }
   for (let i = 0; i < 400 && !ks.every((k) => B.activeKeys().has(CM.keyOf(Math.floor(spot[k][0] / cs), Math.floor(spot[k][1] / cs)))); i++) await sleep(25);
   let alive = true; (async () => { while (alive) { for (const k of ks) bots[k].say({ type: 'ping', t: Date.now() }); await sleep(5000); } })();
+  // 틀(덧): H4 의 마을 곳간을 비움(곳간 빈 마을 길 — 세계 손질 · 그 마을 사람도 굶음)
+  if (spot.H4) { const g = SV.villageByDbId(spot.H4[3]); out.emptied = { vil: spot.H4[2], before: Object.assign({}, g.econ.storage) }; for (const k of Object.keys(g.econ.storage)) g.econ.storage[k] = 0; }
   // 틀: ㉮ 허기 0 · 갈증 0 · 체력 20(건너뛴 걸음 — 굶어 가는 몇 시간)
   for (const k of ks) if (k[0] === 'H') { const p = bots[k].p; p.hunger = 0; p.thirst = 0; p.hp = 20; }
   out.t0 = { t: tm(), lp: lp(bots.H1.p) };
@@ -102,7 +105,7 @@ function open(x, y, w, h) { for (let dy = -2; dy <= h + 1; dy++) for (let dx = -
       if (!isD && last && last.wakeT == null) { last.wakeT = tm(); last.wakeSec = Math.round((last.wakeT - last.t) * 60); last.wake = { lp: lp(p), x: Math.round(p.x), y: Math.round(p.y), moved: Math.round(Math.hypot(p.x - last.x, p.y - last.y)), hp: Math.round(p.hp), hunger: Math.round(p.hunger), thirst: Math.round(p.thirst), cold: r3(p.body && p.body.cold), inv: snapInv(p), shelter: r3(shAt(p.x, p.y)), exp: p._windExp ? r3(p._windExp.v) : null, meals: (WD[k] || []).slice(last.wd0) }; }
     }
     if (now - lastRow >= 30000) { lastRow = now; const row = { t: tm() }; for (const k of ks) { const p = bots[k].p; row[k] = [lp(p), Math.round(p.hp), Math.round(p.hunger), Math.round(p.thirst), r3(p.body && p.body.cold), p.isDown ? 1 : 0, p._windExp ? r3(p._windExp.v) : null]; } tl.push(row); }
-    if (firstDown != null && now - firstDown > 40 * 60000) break;
+    if (firstDown != null && now - firstDown > (parseFloat(process.env.T2144_WATCH_MIN || '40')) * 60000) break;
     await sleep(1000);
   }
   alive = false;
