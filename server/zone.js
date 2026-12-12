@@ -42,7 +42,7 @@ const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-le
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
-const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR === '1';   // ★[T2071] 끔 기본 — 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄)
+const T2071_FIRE_ON_FLOOR = process.env.T2071_FIRE_ON_FLOOR !== '0';   // ★[T2071] 켬 = 1층 바닥 칸 위에 모닥불을 놓는다(집 안 노지 · 칸 충돌 문 한 줄) · ★[T2113] 켬 기본(되돌림 `T2071_FIRE_ON_FLOOR=0`)
 const FireFuel = require('./fire-fuel');
 const FireItems = require('./fire-items');
 const _ffStat = { seeded: 0, fed: 0, out: 0, saved: 0, migrated: 0 };
@@ -156,7 +156,9 @@ let _t1536Gen = 0;   // ★[T1536] 바닥 · 계단 걸음 배율 세대(값이 
 const _t1536S = { walkUpd: 0, walkSent: 0, walkAsk: 0, hearth: 0, hearthMultSum: 0 };
 // ★★[작물 층 2026-08-31] 작물 정본 — 재민의 `한국작물_카탈로그.xlsx` 34종이 여기로 들어온다.
 //   보관일·포만감·무게·성장일·파종철·수확량이 전부 그 표에서 파생된다(이 파일에 표를 안 적는다).
-const Crops = require('./crops');
+const T2133_ONE_CALENDAR = process.env.T2133_ONE_CALENDAR !== '0';   // ★[T2133] ★[T2137] 켬 기본(PM 12-12 · 화면 달력이 정본) · 되돌림 `=0` — 아래 `_t2133Off` 주석
+const T2133_NO_SPOIL = process.env.T2133_NO_SPOIL === '1';           // ★[T2133] 계측용 — 켬에서 ⓑ(부패 기온)만 뺌(임자 가르기)
+const Crops = T2133_ONE_CALENDAR ? require('./t2133-calendar').wrapCrops(require('./crops'), () => _t2133Off()) : require('./crops');
 const Salt = require('./salt');            // ★[자염 배치 2026-09-01] 염도·수율·땔감·시간 정본 하나
 const ItemLabel = require('./itemlabel');  // ★[T61] 이름표 정본이 사는 곳(품목 합치기 · econ 자원 종류 이름)
 const Trees = require('./trees');         // ★[T135] 나무 정본 — 종 축·열매 규약·벌목 부등식(표는 trees.json)
@@ -3886,6 +3888,7 @@ let _t1120CfgMemo = null;
 function _t1120Cfg() {
   if (_t1120CfgMemo) return _t1120CfgMemo;
   const verbs = {}, via = {};
+  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
   if (T1065_TOOL_GATE) {
     const types = [...new Set([...Object.keys(RECIPES), ...Object.keys(TOOL_EFFECTS)])];
     for (const [k, N] of Object.entries(T1065_NEED)) {
@@ -3902,7 +3905,18 @@ function _t1120Cfg() {
       for (const k of lootKeys(t)) if (!bare.has(k) && !via[k]) via[k] = { verb: v, res: t };
     }
   }
-  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via };
+  // ★★[T2138 · PM ⓑ 2026-12-12] bare = 맨손 E 로 얻는 재료 → 그것을 주는 자연물 종류(곁에서 E) — 「지금 할 일」 불 걸음이 "잔가지는 덤불에서 · 북동쪽 12걸음" 을 말하는 데 쓴다.
+  //   손으로 적지 않는다: ⓐ 문 없는 자연물 = 그 전리품(`lootOfResource` 키 · 덤불 → 열매 · 풀 · 잔가지) ⓑ 문 걸린 자연물 = 맨손 E 가 빠지는 곁 땅 줍기(`Forage.sourceAt`)가
+  //   "그 개체 곁이라서" 주는 것(③′ `rockNear` 술어가 서는 종류 = `_T1065_ROCK_TYPE` · 켬만 — 끔이면 위 ⓐ 로 바로 캔다). 세계 값 · 문 무변(welcome 글자만).
+  const bare = {};
+  const addBare = (k, t) => { const a = bare[k] || (bare[k] = []); if (a.indexOf(t) < 0) a.push(t); };
+  for (const t of Object.keys(ItemLabel.RESOURCE_VERBS)) {
+    if (!T1065_TOOL_GATE || !_t1065ResKind({ type: t })) { for (const k of lootKeys2(t)) addBare(k, t); continue; }
+    if (t !== _T1065_ROCK_TYPE) continue;
+    let s = null; try { s = Forage.sourceAt(0, 0, { forestMult: () => 0, isRock: () => false, isWater: () => false, rockNear: () => true }); } catch (e) { s = null; }
+    if (s && s.kind) addBare(s.kind, t);
+  }
+  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via, bare };
   return _t1120CfgMemo;
 }
 // ② 줍기 갈래의 이유 한 줄 — 그 일(채석 · 벌목)의 문이 이 사람에게 열릴 때까지 한 번(`_t1065Gate` 통과 갈래가 비운다)
@@ -7165,7 +7179,13 @@ Roads.init({ zoneId: ZONE_ID, cellsW: Math.ceil(ZONE.zoneWidth / 32), cellsH: Ma
 const _t1001RoadDayMs = parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs;   // `Roads.init` 에 넘긴 그 하루 길이
 let _t1001RoadOff = null;
 if (T990_ECON_DAY && Roads.setEconDay) Roads.setEconDay(() => { const d = SimVillages.econDay ? SimVillages.econDay() : null; if (!Number.isFinite(d)) return null;
-  if (_t1001RoadOff === null) _t1001RoadOff = Math.floor((Date.now() - (WORLD.worldEpoch || 0)) / _t1001RoadDayMs) - d; return d + _t1001RoadOff; });
+  if (_t1001RoadOff === null) { _t1001RoadOff = Math.floor((Date.now() - (WORLD.worldEpoch || 0)) / _t1001RoadDayMs) - d; _t2132J0 = _t2132Jumped(); } return d + _t1001RoadOff - (_t2132Jumped() - _t2132J0); });
+// ★★[T2132 · T2121 뿌리 · PM 결정 족보 1548 · 손잡이 없음] **길 닳음 날 축은 저장한 날에서 잇는다** — 꺼져 있던 날은 아무도 안 걸은 날이 아니라 없던 날(재민 10-14 · 그 몫의 감쇠는 따라잡지 않는다).
+//   종전: 되돌린 오프셋(`zone.t1382RoadOff` · 저장한 econ 날과 짝)에 다시 뜬 econ 날(T728 ⑥ 날 뜀으로 꺼져 있던 날만큼 앞선 날)을 더해, 첫 길 날 넘김이 꺼져 있던 날 전부를 한 번에 감쇠했다
+//     (live-d100b 20,611날 = 다진 길 133,429칸 전부 풀림 · 길 하루 8.9초 · 하룻밤 20날 ≈ 5.5천 칸). ⇒ 오프셋이 선 뒤 이 프로세스에서 친 날 뜀만큼 뺀다.
+//   끊지 않은 판은 날 뜀 0 이라 바이트 같음 · 되돌린 오프셋은 저장 순간 것이라 J0 = 0(그 뒤 친 뜀은 다 꺼져 있던 날).
+let _t2132J0 = 0;
+function _t2132Jumped() { return (SimVillages.t728Jumped ? SimVillages.t728Jumped() : 0) | 0; }
 // ★[T1368 · 검사 카드 T1354 Q19] 새 사람이 맨손 · 조잡한 도구로 얻는 플레이어 품목 — 장부가 켬(T1341)에서 "새 사람이 낼 수 있는 의뢰"를 고를 때 읽는다(끔 = 장부가 안 쓴다).
 //   유도: 자연물 전리품 정본(`lootOfResource`)에서 맨손(덤불 · 약초) · 조잡한 도구(벌목 = 조잡한 돌도끼 · 채석 = 조잡한 돌괭이 — `T1065_NEED` 의 make)로 여는 자연물(나무 · 묘목 · 바위)의 몫
 //   + 맨손 줍기(`forage.sourceAt` 의 뭍 갈래 — 갈대 풀 · 숲 바닥 잔가지 · 자갈). 광맥(`ore`) · 운철은 금속 길이라 뺀다. 사본 0 — 표를 다시 적지 않고 정본 함수를 부른다.
@@ -7705,7 +7725,8 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   //     벤 자리·묘목은 안 막고, 재생하면 다시 막는다.
   treeCellBlocked: warTreeCellBlocked,
   dayShelter: process.env.T969_SHELTER_DAY !== '0' ? (d) => _t969ShelterDay(d) : null,   // ★[T969] 켬 — 쉼터 백필을 econ 날 자리(하루 마감)에서(아래 · 끔 = 안 넘긴다) · ★[T974 10-28] 켬 기본 · 되돌림 `=0`
-  dayRoads: T990_ECON_DAY ? () => Roads.dayTick() : null,   // ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
+  dayRoads: T990_ECON_DAY ? (SimVillages.T2103_VOC_MEMO ? () => { SimVillages.vocMemoBegin(); try { return Roads.dayTick(); } finally { SimVillages.vocMemoEnd(); } } : () => Roads.dayTick()) : null,   // ★[T2103] 켬 = 길 하루 동안 영토 칸 표(`villages.js villageOfCell` 아래 · 끔 = 종전 그대로)
+  //   ↑ ★[T990] 켬 — 길의 하루를 econ 날 자리(날을 올린 econ 머리 바로 뒤 · 도적 하루 앞)에서(`roads.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 틱이 종전대로 정한다)
   dayBandits: process.env.T986_BANDIT_DAY !== '0' ? () => Bandits.dayTick() : null,   // ★[T986] 켬 — 도적 하루를 econ 날 자리(하루 마감 — 날을 올린 econ 머리 바로 뒤)에서(`bandits.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 존 틱이 종전대로 부른다) · ★[T990 10-28] 켬 기본 · 되돌림 `=0`
   dayBanditsAfter: Bandits.T1851_BANDIT_AFTER ? (m) => Bandits.t1851After(m) : null,   // ★[T1851] 켬 — 도적 걸음 몫을 하루 조각의 `econ:caravan` 뒤로(`bandits.js T1851` 머리 · 끔 = 안 넘긴다 = 종전)
   ioBusy, ioQuietMs,   // ★[T42-b] 배경 작업이 '한가한가'를 판단할 때 **날아가는 쓰기**도 본다
@@ -7845,8 +7866,13 @@ if (_T566_ON && Roads.pavedCount && Roads.pavedCount()) {
   _t566Stat.bootPavedMs = Date.now() - _t0;
   console.log(`[${ZONE_ID}] ★[T566] 부팅 — 다져진 길 ${_pk.size}셀 위 나무 ${_t566Stat.bootPavedCut}그루를 걷었다(둘레는 안 걷는다 · 리젠만 막는다 · ${_t566Stat.bootPavedMs}ms)`);
 }
+// ★★[T2132 · PM 결정 족보 1548 · 손잡이 없음] 아래 줄은 `Roads.init`(되돌림 **앞** · 벽시계 날 축)이 센 "꺼진 사이 풀린 칸"이다. 길 닳음 메모리를 되돌린 판(T1382 ㉡)은
+//   되돌린 상태가 그 칸을 다졌다고 보고 날 축도 저장한 날에서 잇는다(위 T2132) ⇒ 꺼진 사이 풀린 칸은 0 — 되돌림이 서면 이 줄이 넣은 몫을 걷는다(`_t2132DropBoot`).
+//   종전: 다진 칸 둘레 나무 136,192칸을 풀었다(live-d100b 1,474틱 · 합 13.2초 · 장부 씨 81,415). 되돌림 없는 부팅(옛 DB · `T1340_RESUME_EXACT=0`)은 종전 그대로.
+let _t2132BootN = 0;
+function _t2132DropBoot() { if (!_t2132BootN) return; const n = Math.min(_t2132BootN * 2, _t566RelPend.length); _t566RelPend.splice(0, n); _t566Stat.t2132Drop = _t2132BootN; _t566Stat.bootUnpaved = 0; console.log(`[${ZONE_ID}] ★[T2132] 길 닳음 되돌림 — 부팅이 벽시계 축으로 센 풀린 길 ${_t2132BootN}셀은 안 푼다(되돌린 칸은 다진 그대로)`); _t2132BootN = 0; }
 if (_T566_ON && Roads._S && Roads._S.bootUnpaved && Roads._S.bootUnpaved.length) {
-  { const W = _t566W(); for (const k of Roads._S.bootUnpaved) _t566RelPend.push(k % W, (k / W) | 0); }
+  { const W = _t566W(); for (const k of Roads._S.bootUnpaved) _t566RelPend.push(k % W, (k / W) | 0); _t2132BootN = Roads._S.bootUnpaved.length; }
   _t566Stat.bootUnpaved = Roads._S.bootUnpaved.length;
   console.log(`[${ZONE_ID}] ★[T566] 부팅 — 꺼진 사이 등급 2 아래로 내려간 길 ${_t566Stat.bootUnpaved}셀 — 시계가 서면 둘레를 푼다`);
 }
@@ -10073,6 +10099,9 @@ function handlePlayerInput(player, raw) {
     for (const k of ['cold', 'fatigue', 'injury', 'morale']) {
       if (typeof msg[k] === 'number') b[k] = Math.max(0, Math.min(1, msg[k]));
     }
+    // ★[T2126] 추위를 세우면 잘리지 않은 추위(`coldU` · T2045 켬 기본 뒤)도 함께 지운다 — 안 지우면 다음 걸음이 옛 u(> 1)에서 수렴을 이어
+    //   방금 0 으로 세운 cold 가 곧장 1 로 돌아갔다(e2e-ui ⑥ 전제 · ⑨ⓑ · ⑩ⓑ 빨강). `E2E_GIVE` 문 안 — 운영 부팅엔 도달 0(값 무변).
+    if (typeof msg.cold === 'number') delete b.coldU;
     send(player.ws, { type: 'gauges', hunger: Math.round(player.hunger), thirst: Math.round(player.thirst),
       vp: Math.round(player.vp || 0), cold: !!player._cold, body: Body.selfPayload(player) });
     // ★[T11] 소속도 세울 수 있게 한다 — `test-handoff-body` 가 **존을 넘어 소속이 사는지**를 재려면
@@ -10213,6 +10242,12 @@ function handlePlayerInput(player, raw) {
       return null;
     });
     send(player.ws, { type: '__e2e_lot_scan', from: { cx: Math.floor(player.x / S), cy: Math.floor(player.y / S) }, first, free, tried, why });
+  }
+  else if (E2E_GIVE && msg.type === '__e2e_t2133') {   // ★[T2133] 판정 재료 — 철을 묻는 문 셋이 무슨 날 · 철을 보나(테스트 손잡이 · 값 무변)
+    const zd = zoneGameDay(), off = T2133_ONE_CALENDAR ? _t2133Off() : 0, ev = require('./events');
+    let sp = null; try { const Sp = require('./spoil'), a = Sp.cumExposure(zd, 0, 0), b = Sp.cumExposure(zd + 1, 0, 0); sp = +(b - a).toFixed(4); } catch (e) { sp = null; }
+    send(player.ws, { type: '__e2e_t2133', on: T2133_ONE_CALENDAR, noSpoil: T2133_NO_SPOIL, zoneDay: zd, econDay: gameDayNow(), off, hud: calendarNow(),
+      cropSeason: Crops.seasonOfDay(zd), sowLettuce: !!Crops.canSowOn('lettuce', zd), sowable: Crops.sowableOn(zd), coldSeason: ev.seasonOf(T2133_ONE_CALENDAR ? zd - off : zd), seasonCold: seasonColdNow(), spoilDayExp: sp });
   }
   else if (E2E_GIVE && msg.type === '__e2e_warm') {   // ★[T1403] 판정 재료 — 선 자리가 불 곁인가(몸 데우기 정본 `isNearCampfire` 그대로 · 테스트 손잡이)
     send(player.ws, { type: '__e2e_warm', warm: !!isNearCampfire(player) });
@@ -10541,7 +10576,7 @@ function _cropSettle(b, today) {
   let from = (d.qd == null ? d.plantedDay : d.qd) | 0;
   const key = _cropCellKeyOf(b);
   const cap = today - from;
-  if (cap > 0 && cap < 4000) { for (let day = from + 1; day <= today; day++) SimVillages.cropDayTick(e, nong, day, key); }
+  if (cap > 0 && cap < 4000) { if (T2133_ONE_CALENDAR) _t2133Ent(e, (o) => { for (let day = from + 1; day <= today; day++) SimVillages.cropDayTick(e, nong, day - o, key); }); else for (let day = from + 1; day <= today; day++) SimVillages.cropDayTick(e, nong, day, key); }   // ★[T2133] 켬 = 밭 하루 틱(휴면 · 하늘 · 김매기)이 화면 달력 철
   _cropWriteBack(d, e, today);
   return e;
 }
@@ -10550,7 +10585,7 @@ function _cropTend(player, b, today) {
   const d = b.data, cid = d.crop, c = Crops.get(cid);
   const e = _cropSettle(b, today);
   const nong = _cropNeedsWater(cid, d.supply);
-  const want = SimVillages.cropTaskOf(e, nong, today);
+  const want = T2133_ONE_CALENDAR ? _t2133Ent(e, (o) => SimVillages.cropTaskOf(e, nong, today - o)) : SimVillages.cropTaskOf(e, nong, today);   // ★[T2133]
   if (want === 0) {
     const grown = Crops.grownDays(cid, d.plantedDay, today), need = Crops.growDaysOf(cid);
     const rd = Crops.readyDay(cid, d.plantedDay);
@@ -10579,7 +10614,7 @@ function _cropTend(player, b, today) {
     if (player.inventory[FRESH] <= 0) delete player.inventory[FRESH];
     player.inventory[VESSEL] = (player.inventory[VESSEL] || 0) + 1;   // ★병은 그릇이다(T54) — 빈 병이 남는다
   }
-  const did = SimVillages.cropDoTask(e, nong, today);
+  const did = T2133_ONE_CALENDAR ? _t2133Ent(e, (o) => SimVillages.cropDoTask(e, nong, today - o)) : SimVillages.cropDoTask(e, nong, today);   // ★[T2133]
   _cropWriteBack(d, e, today);
   if (b.dbId) { try { db.updateBuildingData(b.dbId, JSON.stringify(d)); } catch (er) {} }
   const KO = { pest: '병든 잎을 골라냈습니다', water: '물을 댔습니다', weed: '김을 맸습니다' };
@@ -12281,7 +12316,7 @@ function coverOf(p) {
 function moveMultOf(p) { return Carry.combinedMove(Body.effects(p).moveMult, Carry.effects(p).moveMult); }
 function seasonColdNow() {
   try {
-    const day = zoneGameDay();
+    const day = T2133_ONE_CALENDAR ? zoneGameDay() - _t2133Off() : zoneGameDay();   // ★[T2133 ⓒ] 켬 = 화면 달력 철
     if (_seasonCache.day === day) return _seasonCache.v;
     const se = require('./events').seasonOf(day);
     // 겨울 1 · 가을/봄 0.35 · 여름 0 — 옷·모닥불 수요의 계절 곡선(§7 "추위는 계절 배율·옷감 수요와 연결")
@@ -12302,7 +12337,7 @@ function seasonColdNow() {
 // ★[T1518] 몸 기온의 일교차 위상 — 플레이어 몸(`_gaugeStep`)과 집 안 마을 몸(`_t1518NpcCold`)이 같은 식 하나를 쓴다(사본 0 · 식은 종전 그대로).
 //   ★[T761] 켬(`T761_LOCAL_CLOCKS` 의 `temp`)이면 그 자리의 현지 해 몫(`localPhase`) · 얼린 시계(`__e2e_clock`)는 옛 규약 · 끔 = 종전 `_dT.ph`.
 function _bodyDayPh(p, now, _dT) { return (T761_CLOCKS.temp && !(_e2eClock && Number.isFinite(_e2eClock.day))) ? localPhase(ZONE.worldOffsetX + p.x, now) : _dT.ph; }
-const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD === '1';
+const T1518_FUEL_COLD = process.env.T1518_FUEL_COLD !== '0';   // ★[T2100] 미설정 = 켬(몸 추위 · 판정 121) · `'0'` = 끔 · econ 나무꾼 저울은 `T1518_FUEL_ECON`(sim/economy-sim.js)
 // ★★[T1861 2026-12-07 · T1859 회부 1 · 같은 손잡이 `T1518_FUEL_COLD` 안] 집 안 몸에 추위 한 걸음이 0번 닿던 버그 고침.
 //   까닭: 종전 부름 자리는 `decideNpcBehavior` 안이었는데, 집 안에 서 있는 · 자는 몸은 첫 거름(T1322 `_t1322Skip` · T1337 잠 표 · T1348 · T1365 일 표)이
 //   결정 문을 통째로 건너뛰어 그 자리에 한 번도 안 왔다(T1859 판: 부름 583만 번 = 집 밖 582.7만 + 몸마다 첫 부름).
@@ -12392,10 +12427,11 @@ function _t1518NpcCold(p, now) {
   const last = p._t1518At; p._t1518At = now;
   const S = SimVillages.t1518Stat; if (S) S.calls++;
   if (!(last > 0) || !(now > last)) return;
-  if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움)
+  if (!_t1518IndoorFn(p)) { if (S) S.outdoor++; if (T2128_NPC_OUT_COLD) _t2128OutStep(p, last, now); return; }   // 밖 = 종전 규칙(마을 몸 추위 면제) 그대로 · ★[T1861] 술어는 `isIndoorAt` 그대로(하네스만 갈아끼움) · ★[T2128] 켬 = 플레이어 밖 걸음과 같은 문
   if (!SimVillages.t1518NpcColdStep) return;
   const clothes = getEquippedEquipment(p, 'clothes');
-  const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  if (!clothes && SimVillages.T2078_NPC_CLOTH_WARM) warmth = SimVillages.t2078Warmth(p);   // ★[T2078] 켬 = 장비 칸이 없으면 그림 옷(`_simCloth`) 재질의 방한(끔 = 이 줄 안 섬)
   const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now);
   const _dPh = _bodyDayPh(p, now, _dT);
   let _m = 0; try { _m = require('./calendar').dateOf(_day).month; } catch (e) { _m = 0; }   // 셈 칸(겨울 석 달)만 쓴다
@@ -12404,6 +12440,34 @@ function _t1518NpcCold(p, now) {
     cover: coverOf(p), seasonCold: seasonColdNow(), now, month: _m };
   const n = SimVillages.t1518NpcColdStep(p, (now - last) / 1000 * _t1861Scale(p), env);   // ★[T1861] dt = 몸의 시간(판 시계 몸 배율 `t1295S` — 운영 판 1 = 종전 그대로)
   if (n > 0) { damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0) && SimVillages.t1518Stat) SimVillages.t1518Stat.froze++; }
+}
+// ★★[T2128 2026-12-12 · 끔 기본 `T2128_NPC_OUT_COLD` · `'1'` 만 켬 · 끔 = 아래 함수가 안 불린다 = 종전 바이트] 마을 몸도 **밖에서** 추위를 탄다 — 플레이어 밖 걸음과 같은 문.
+//   까닭(T2078 덧 · 재민 "플레이어와 NPC 같은 규칙"): 마을 몸은 집 안 갈래(`t1518NpcColdStep`)에서만 몸 추위를 밟고 밖에서는 0 이었다 — 플레이어는 밖에서도 밟는다 = 한 규칙이 한쪽에만.
+//   켬 = 밖인 마을 몸에 플레이어 `_gaugeStep` 이 `Body.tick` 에 넘기는 칸 그대로(불 곁 `isNearCampfire` · 실내 거짓 · 땔감 먹는 불 몫 `_t1565Phi` · 마을 화덕 몫 `_t2117Phi` ·
+//   완충 · 바람 · 수관 · 현지 위상 · 옷)로 몸 정본 두 함수(`coldStep` · `hpDebtStep` — 집 안 갈래와 같은 둘)를 부르고 `takeHpDamage` 를 정본 피해 문 `damagePlayer` 로 낸다.
+//   새 수 0(문턱 · 배수 없음) · 집 안 갈래 · 플레이어 길 무변 · 시계 = 지난번 이 문을 지난 때부터(쓸기 1초 박자 · 따라잡기 0).
+const T2128_NPC_OUT_COLD = process.env.T2128_NPC_OUT_COLD === '1';
+const _t2128Stat = { n: 0, hpLost: 0, froze: 0, hurt: new Set(), nightN: 0 };
+function _t2128Env(p, now) {   // 플레이어 `_gaugeStep` 의 몸 칸(추위 축만 읽는 것) — 하네스가 같은 자리 플레이어 칸과 견준다
+  const clothes = getEquippedEquipment(p, 'clothes');
+  let warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
+  if (!clothes && p.isNpc && SimVillages.T2078_NPC_CLOTH_WARM) warmth = SimVillages.t2078Warmth(p);   // 집 안 갈래와 같은 옷 읽기(끔 = 이 줄 안 섬)
+  const _night = bodyNight(now), _fire = isNearCampfire(p), _indoor = isIndoorAt(p);
+  const _ffPhi = (T1565_FIRE_FUEL && !_fire) ? _t1565Phi(p, now) : 0;
+  const _vhf = (T2117_VILLAGE_HEARTH_FUEL && !_fire) ? _t2117Phi(p) : null;
+  const _day = gameDayNow(), _dT = gameDayT(now), _sh = villageShelterOf(p, now), _dPh = _bodyDayPh(p, now, _dT);
+  return { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: _night, nearFire: _fire, indoor: _indoor, ...(T1438_DECAY ? { indoorF: _t1438Roof(p, _indoor) } : null), warmth,
+    ...(_ffPhi > 0 ? { fireF: _ffPhi, fireDryF: _ffPhi } : null),
+    ...(_vhf != null ? { fireF: Math.max(_ffPhi, _vhf), fireDryF: Math.max(_ffPhi, _vhf), villageFuelF: _vhf } : null),
+    villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh), cover: coverOf(p), seasonCold: seasonColdNow(), now };
+}
+function _t2128OutStep(p, last, now) {
+  if (!(last > 0) || !(now > last)) return;
+  const dt = (now - last) / 1000 * _t1861Scale(p), env = _t2128Env(p, now);
+  Body.coldStep(p, dt, env); Body.hpDebtStep(p, dt);
+  const S = _t2128Stat; S.n++; if (env.night) S.nightN++;
+  const n = Body.takeHpDamage(p);
+  if (n > 0) { S.hpLost += n; S.hurt.add(p.id != null ? p.id : p); damagePlayer(p, n, 'extreme:cold'); if (!(p.hp > 0)) S.froze++; }
 }
 // ★★★[T1565 2026-12-02 · 덧붙임 둘 12-03 · ★재민 판정 106 "나 — 장작을 넣은 만큼만 타고 다 타면 꺼진다" · T1518 회부 3] 손잡이 `T1565_FIRE_FUEL`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄들이 안 선다 = 종전 바이트)
 //   플레이어가 놓은 모닥불(`campfire` · 마을 화덕(T1066 `b.hearth`) · 도적 은거지 불(`_camp1079`) 제외)이 **덩이로** 땔감을 먹는다 — 식 · 단위는 `server/fire-fuel.js` 머리글 · 품목 표 `server/fire-items.js`.
@@ -12586,8 +12650,40 @@ function isNearCampfire(p) {
   const near = qtBuildings ? qtBuildings.queryCircle(p.x, p.y, 100) : Array.from(buildings.values());
   for (const b of near) { if (b.type === 'campfire' && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (!T1565_FIRE_FUEL || _ffNear(b, _ffNowFn())) return true; } }
   //   ★[T1066] 움집 화덕도 몸을 데운다 — 요리 창과 **같은 목록**(`_facilities` 의 화덕 · 같은 반경 줄) · 끔이면 이 줄 무동작
-  if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0) for (const b of _bldNear(p.x, p.y, 100)) { if (b.hearth && Math.hypot(b.x - p.x, b.y - p.y) < 100) return true; }
+  if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0) for (const b of _bldNear(p.x, p.y, 100)) { if (b.hearth && Math.hypot(b.x - p.x, b.y - p.y) < 100) { if (_t2117Warm(b)) return true; } }   // ★[T2117] 켬 = 마을 화덕은 그 마을 땔감이 넉넉할 때(f 1)만 "불 곁"
+  if (T1066_VILLAGE_FIRE && (p.floor || 0) === 0) { const _hb = _hutHearthOf(p); if (_hb && _t2117Warm(_hb)) return true; }   // ★[T2116 덧] 화덕이 있는 움집 발자국 안 = 거리 무관 불 곁(★[T2117] 켬 = 마을 화덕은 그 마을 f 1 일 때만)
   return false;
+}
+// ★[T2116 덧 · PM "할 일 0" 12-12] 화덕이 있는 움집의 같은 실내(그 움집 발자국 `data.hut` 칸 안)에 선 몸은 화덕과의 거리와 무관하게 불 곁 — 100 px 원은 6×4 구석(115 px)을 놓쳐
+//   불이 3.5 칸 옆에 타는 집 안에서 손님이 얼었다(S15 T2116 실제 시계 판). 발자국 밖은 100 px 줄 그대로. 그 화덕이 시설 목록에 있을 때만(땔감 켬 내 움집 = T2096 빠짐 · 그 집 불은 모닥불 길).
+function _hutHearthOf(p) {
+  const S = BUILDING_SIZE, cx = Math.floor(p.x / S), cy = Math.floor(p.y / S);
+  for (const b of _bldNear(p.x, p.y, 8 * S)) {
+    if (!b.hearth || !b.carrier) continue;
+    const R = b.carrier.data && b.carrier.data.hut;
+    if (Array.isArray(R) && R.length >= 4 && cx >= R[0] && cx <= R[2] && cy >= R[1] && cy <= R[3]) return b;
+  }
+  return null;
+}
+// ★★[T2117 · PM 결정 "마을 집 · 쉼터 화덕은 그 마을 땔감으로 타는 불 — 플레이어도 같은 값"] 손잡이 `T2117_VILLAGE_HEARTH_FUEL`(끔 기본 · `'1'` 만 켬 · 끔 = 아래 줄 안 섬 = 종전 바이트)
+//   켬 = 마을 소유 움집 · 의뢰 집 · 쉼터 화덕(T1066 · 플레이어 완공 앵커 'hut' 행이 없는 캐리어)은 참 / 거짓이 아니라 그 마을 `t1518HearthF`(= 같은 움집의 마을 몸이 읽는 f):
+//     f ≥ 1 → 종전 "불 곁" 그대로 · f < 1 → 불 곁 아님 + 몸 칸 `fireF` · `villageFuelF` = f(마을 몸 `t1518NpcColdStep` 과 같은 칸 · 같은 식 · 새 수 0) · f 0 = 불 없음(요리 시설도 아님).
+//   플레이어가 지은 움집 화덕(앵커 있음)은 안 건드린다(S4 T2096 · `T1565_FIRE_FUEL` 줄기). 마을을 못 찾는 캐리어 = 종전(공짜 불).
+const T2117_VILLAGE_HEARTH_FUEL = process.env.T2117_VILLAGE_HEARTH_FUEL === '1';
+function _t2117Vil(b) { return !!(b && b.hearth && b.carrier && !_t1438AnchorOf(b.carrier.data && b.carrier.data.hut)); }
+function _t2117Warm(b) { return !T2117_VILLAGE_HEARTH_FUEL || _t2117F(b) >= 1; }   // 불 곁 문(100 px 줄 · 움집 발자국 줄이 같이 읽는다)
+function _t2117F(b) {
+  if (!_t2117Vil(b)) return 1;
+  let f = null; try { f = SimVillages.t2117HearthFAt ? SimVillages.t2117HearthFAt(b.carrier) : null; } catch (e) { f = null; }
+  return (typeof f === 'number' && f >= 0) ? Math.min(1, f) : 1;
+}
+//   불 곁이 아닌 몸(`isNearCampfire` 거짓) 곁 100 px · 또는 서 있는 움집 발자국의 마을 화덕 가운데 가장 센 f(< 1) — 없으면 null(칸 없음 = 종전)
+function _t2117Phi(p) {
+  if (!T2117_VILLAGE_HEARTH_FUEL || !T1066_VILLAGE_FIRE || (p.floor || 0) !== 0) return null;
+  let best = null;
+  for (const b of _bldNear(p.x, p.y, 100)) if (b.hearth && Math.hypot(b.x - p.x, b.y - p.y) < 100 && _t2117Vil(b)) { const f = _t2117F(b); if (f < 1 && (best == null || f > best)) best = f; }
+  const _hb = _hutHearthOf(p); if (_hb && _t2117Vil(_hb)) { const f = _t2117F(_hb); if (f < 1 && (best == null || f > best)) best = f; }   // 움집 발자국 안(T2116 덧)
+  return best;
 }
 // 장비 사용 마모(설계 §5: 인스턴스별이라 econ 전역 피드백 0). 파손 시 자동 해제·알림. wear마다 저장 안 함(도구 레거시 동형 — 성능).
 function wearEquipment(player, slot, amount) {
@@ -12923,6 +13019,23 @@ const Carry = require('./carry');
 const Lots = require('./lots');
 if (T732_MOMENT) Lots.setClock(zoneGameMs, _SEASON_DAY_MS);   // ★[T732] 얻은 순간의 시계(끄면 안 꽂는다 — 날 문법 그대로)
 if (T732_MOMENT && SimVillages.lotsClockSet) { try { SimVillages.lotsClockSet(); } catch (e) { console.error(`[${ZONE_ID}] 🧺 [T1166] 몸 로트 줄 걸기 실패(빈 장부로 계속):`, e.message); } }   // ★[T1166] 되살림(init — 시계 전)이 쥔 몸 손 로트 · 몸 짐 줄을 시계가 꽂힌 바로 뒤에 건다(끄면 쥔 줄 0 · 무동작)
+if (T2133_ONE_CALENDAR && !T2133_NO_SPOIL) Spoil.setSeasonShift(_t2133Off);   // ★[T2133 ⓑ] 로트 부패 기온 = 화면 달력 날의 기온(존 자 도장은 그대로 · 누적표만 off 만큼 밀어 읽음)
+// ★★[T2133 2026-12-12 · 손잡이 `T2133_ONE_CALENDAR`(★T2137 켬 기본 · `=0` 끔)] **한 해 안의 철을 묻는 자리 = 화면 달력(econ 날).**
+//   존 날(`zoneGameDay` — 1970 부터의 24분 날 · `worldEpoch` 0)은 날 사이의 차(심은 날 · 묵은 날 · 로트 나이)를 쓰는 도장 자다 — 그대로 둔다(저장 꼴 무변).
+//   철을 묻는 문 셋만 off(= 존 날 − 화면 달력 날)를 빼고 묻는다: ⓐ 작물(`Crops` 겉 — 날 인자 −off · 날을 돌려주는 함수 +off · 마을 `villages.js` 는 econ 날로 같은 모듈을 부르므로 모듈 안은 안 건드림)
+//   ⓑ 로트 부패 기온(`Spoil.cumExposure` — 로트 시계가 존 자 하나) ⓒ 추위 철(`seasonColdNow`). 날 차는 두 끝을 같은 off 로 옮기니 무변. 표 = 보고/T2133.
+//   off = round(존 날 소수 − econ 날 소수(`gameDayT`)) — 동쪽 창이 세계 경계보다 앞서도(T2127) 반올림이라 흔들리지 않는다. 마을 시뮬 없는 존 = 0. 1초 기억.
+let _t2133C = { at: -1, v: 0 };
+// ★[T2133] 마을 밭 상태기(`villages.cropDayTick` · `cropTaskOf` · `cropDoTask` — 마을은 econ 날로 부른다)를 존 밭이 부를 때 — 칸의 날 도장(p · td · w)을 −off 로 옮겨 부르고 되돌린다(차 무변).
+function _t2133Ent(e, fn) { const o = _t2133Off(); if (!o) return fn(0); e.p -= o; e.td -= o; e.w -= o; try { return fn(o); } finally { e.p += o; e.td += o; e.w += o; } }
+function _t2133Off() {
+  const now = Date.now();
+  if (now - _t2133C.at < 1000 && now >= _t2133C.at) return _t2133C.v;
+  let v = 0;
+  try { const z = zoneGameMsAt(now) / _SEASON_DAY_MS, t = gameDayT(now).t; if (Number.isFinite(z) && Number.isFinite(t)) v = Math.round(z - t); } catch (e) { v = 0; }
+  _t2133C = { at: now, v };
+  return v;
+}
 const Fishing = require('./fishing');
 // ★★[T574 2026-10-03] 존 특산 프로필 + 경계 혼용 띠(정본 `server/region-profiles.js`) — 낚시 종 · 부팅 광종 채움이 부른다.
 //   손잡이 `T574_REGION`(띠 반폭 D 셀) — 끄면 두 자리 모두 옛 글자 그대로(주사위·해시 소비도 같다).
@@ -12964,7 +13077,7 @@ setInterval(() => {
 //   (econ 날이 벽시계 날보다 늦은 순간 · 길 감쇠 날이 하루 늦어 같은 칸이 6.97 : 7 → 등급 0 : 1 → 몸 빠르기 1 : 1.1 · 다시 뜬 6분 뒤 첫 몸 갈림). 끔 = 종전.
 //   ★[T1970 · T1962 회부 2] 원자 저장(`checkpoint`)에도 싣는다 — 오프셋 꼴(23 B 밑)이라 OreOff 와 같은 꼴. 종료 저장에만 실려, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은
 //     첫 길 닳음 부름에 오프셋을 다시 뜬 순간으로 새로 굳혔다(다시 뜬 첫 틱 묶음 지문: 안 끊은 판 값 ↔ 비어 있음). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
-if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff } : null), (v) => { if (v && Number.isFinite(v.o)) _t1001RoadOff = v.o; });
+if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382RoadOff', (checkpoint) => ((shuttingDown || checkpoint) && Number.isFinite(_t1001RoadOff) ? { o: _t1001RoadOff - (_t2132Jumped() - _t2132J0) } : null), (v) => { if (v && Number.isFinite(v.o)) { _t1001RoadOff = v.o; _t2132J0 = 0; } });   // ★[T2132] 저장 = 지금 쓰는 실효 오프셋(뜀을 뺀 값) · 되돌림 = 저장 순간 짝이라 J0 0
 //   같은 꼴 — 광맥 리젠 시각 오프셋(`_t1001OreOff` — 첫 부름에 벽시계 − econ 날 × 하루로 굳는다)
 //   ★[T1962 · S5 T1951 회부 1] 원자 저장(하루 한가운데 체크포인트 — `checkpoint` 인자)에도 싣는다 — 종료 저장에만 실어, 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 다시 뜬 순간에 오프셋을 새로 굳혀
 //     그날 광맥 리젠 시각이 어긋났다(셀 재고 → 타수 · 덩이 kg → 광산2 · 광산6 · 임업1 곳간 원석 종류 나눔 ±0.009). 읽기만 더한다(안 끊은 판 값 무변 · 늘 켬).
@@ -13497,23 +13610,48 @@ function _facilities(now) {
     _facIdx.list = []; _facIdx.byId = new Map();
     for (const b of buildings.values()) {
       if (Facility.FACILITIES[b.type]) _facIdx.list.push(b);
-      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) for (const e of _t1066Hearths(b)) { _facIdx.list.push(e); _facIdx.byId.set(e.id, e); }
+      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) {
+        const _own = _t2096OwnHut(b);   // ★[T2096] 땔감 켬 = 내 움집 화덕은 공짜 불이 아니다(목록에서 빠진다)
+        for (const e of _t1066Hearths(b)) {
+          if (_own && !_t2113Left(e)) continue;
+          e._t2113Old = _own;   // ★[T2113] 빠진 화덕이라도 걸어 둔 요리가 남았으면 받기만 하는 시설로 남긴다(데움 · 새 요리 0 · 받으면 다음 바퀴에 빠진다)
+          _facIdx.list.push(e); _facIdx.byId.set(e.id, e);
+        }
+      }
     }
     _facIdx.n = buildings.size; _facIdx.at = t;
   }
   return _facIdx.list;
 }
 //   ★[T1066] 시설 id → 시설(건물 행 · 화덕) — 수령 문이 bid 로 찾는 자리(화덕은 건물 행이 아니라 이 목록에만 있다)
+// ★★[T2096 · PM 결정 "땔감을 켠 세계에서 한 집에 불은 하나"] 손잡이 = `T1565_FIRE_FUEL`(끔 = 종전 바이트 · 새 손잡이 · 새 수 0).
+//   켬 = 플레이어가 지은 움집(완공 앵커 'hut' 행이 있는 발자국 — 마을 NPC 집 · 의뢰 집 · 쉼터는 앵커가 없다)의 화덕(실내 · 마당)은 시설 목록에서 빠진다
+//   → 공짜로 데우지도 · 요리하지도 않는다. 그 집의 불은 실내 화덕 칸에 놓는 모닥불 하나(= 땔감을 먹는 불 · 꺼짐 글 · 요리 거절 · 저장이 모닥불 길 그대로).
+//   실내 화덕 칸은 땔감 켬이면 바닥 · '움집' 행이 있어도 모닥불을 받는다(`_tryBuildAt` · `T2071_FIRE_ON_FLOOR` 와 따로).
+function _t2096OwnHut(carrier) { return !!(T1565_FIRE_FUEL && carrier && carrier.data && Array.isArray(carrier.data.hut) && _t1438AnchorOf(carrier.data.hut)); }
+function _t2096HearthAt(gx, gy, list) {
+  const S = BUILDING_SIZE, cx = Math.floor(gx / S), cy = Math.floor(gy / S);
+  for (const b of list) {
+    if (b.type !== 'floor' || (b.floor | 0) !== 0 || !b.data || !Array.isArray(b.data.hut) || Math.floor(b.x / S) !== cx || Math.floor(b.y / S) !== cy) continue;
+    if (!_t1438AnchorOf(b.data.hut)) return false;
+    const e = HutHearth.hearthsOf(b.data.hut, S, !!b.data.small).find((h) => h.key === 'in');
+    return !!(e && e.cx === cx && e.cy === cy);
+  }
+  return false;
+}
 function _facilityById(id) { const b = buildings.get(id); if (b) return b; if (!T1066_VILLAGE_FIRE) return undefined; _facilities(); return _facIdx.byId.get(id); }
-function _bldNear(x, y, r) {
+function _bldNear(x, y, r, withOld) {
   const out = [];
-  for (const b of _facilities()) if (Math.hypot(b.x - x, b.y - y) <= r) out.push(b);
+  for (const b of _facilities()) if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b);   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
   return out;
 }
+//   ★[T2113] 옛 화덕 대기열 — 땔감 켬 전에(끔 세계) 내 움집 화덕에 걸어 둔 요리(캐리어 행 `t1066` 칸 · 저장 꼴 그대로)가 남았나
+function _t2113Left(e) { const c = e && e.carrier, t = c && c.data && c.data.t1066, d = t && t[e.hearth]; return !!(d && Array.isArray(d.queue) && d.queue.length); }   // 캐리어 칸을 바로 읽는다(시설 `data` 게터는 빈 칸을 만든다)
 // 이 사람이 지금 쓸 수 있는 시설(창) — 없으면 null.
 function facilityFor(player, kind) {
   const r = (Facility.FACILITIES.workbench.range) + 8;
   const _bl = _bldNear(player.x, player.y, r);
+  if (T2117_VILLAGE_HEARTH_FUEL) for (let i = _bl.length - 1; i >= 0; i--) if (_t2117Vil(_bl[i]) && !(_t2117F(_bl[i]) > 0)) _bl.splice(i, 1);   // ★[T2117] 켬 = 땔감 0 마을 화덕은 불 없음(요리 시설 아님 · 거절 글은 종전 "시설 없음" 글)
   if (T1565_FIRE_FUEL) { const _n = _ffNowFn(); return Facility.nearest(kind, player.x, player.y, _bl.filter((b) => _ffLit(b, _n)), (b) => _facilityMine(player, b)); }   // ★[T1565] 꺼진 불은 시설이 아니다
   return Facility.nearest(kind, player.x, player.y, _bl, (b) => _facilityMine(player, b));
 }
@@ -13529,7 +13667,7 @@ function _facilityMine(player, b) {
 function craftQueuePayload(player) {
   const now = Date.now();
   const out = [];
-  for (const b of _bldNear(player.x, player.y, 1200)) {
+  for (const b of _bldNear(player.x, player.y, 1200, true)) {   // ★[T2113] 받기만 하는 옛 화덕도 보인다(받을 것 · 굽는 중)
     if (!Facility.FACILITIES[b.type]) continue;
     const jobs = Facility.view(b, now).filter((j) => j.owner === player.playerId);
     if (!jobs.length) continue;
@@ -13670,9 +13808,10 @@ function _forageCtx(player) {
   };
 }
 // ★[T1065] 반경 안에 살아 있는 바위 개체가 있나(맨손 채석이 닫힌 판의 자갈 소스 — `forage.sourceAt` ③′)
+const _T1065_ROCK_TYPE = 'rock';   // ★[T2138] ③′ 곁 자갈 술어가 서는 자연물 종류 — 한 자리(아래 술어 · welcome `nextTool.bare` 가 같이 읽는다 · 값 무변)
 function _t1065RockNear(x, y, rad) {
   const list = qtResources ? qtResources.queryCircle(x, y, rad) : resources.values();
-  for (const r of list) if (r && r.type === 'rock' && r.hp > 0 && Math.hypot(r.x - x, r.y - y) <= rad) return true;
+  for (const r of list) if (r && r.type === _T1065_ROCK_TYPE && r.hp > 0 && Math.hypot(r.x - x, r.y - y) <= rad) return true;
   return false;
 }
 // ★[T1341] 「지금 할 일」 제 집 줄기 — 선 자리에서 가장 가까운 살아 있는 나무(벌목 · 나무가 나오는 개체) · 바위(채석 · 돌이 나오는 개체) 하나.
@@ -14744,7 +14883,7 @@ const _t1402Uptime = () => Date.now() - _t1402Off;
 let _t1332Clock = _t1402Uptime;
 function _t1332SetClock(f) { _t1332Clock = typeof f === 'function' ? f : _t1402Uptime; }
 const _T1402_KEY = 'deedclock:' + ZONE_ID;   // world_meta 관례(행 하나 = 열쇠 하나 · 표 그대로) — 존 행(T728 `ZONE_ID`)과 열쇠가 다르다
-function _t1402Save(wall) { try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1402_KEY, JSON.stringify({ off: _t1402Off, alive: wall }), 0); _t1402Stat.saves++; } } catch (e) {} }
+function _t1402Save(wall) { try { if (db.upsertWorldMeta) { db.upsertWorldMeta(_T1402_KEY, JSON.stringify(Object.assign({ off: _t1402Off, alive: wall }, require('./t2097-resume').aliveMark())), 0);   /* ★[T2104 덧] 켬 · 민 세계만 그때 epoch 칸 */ _t1402Stat.saves++; } } catch (e) {} }
 function _t1402Boot() {
   let off = 0, alive = NaN;
   try { const row = db.getWorldMeta ? db.getWorldMeta(_T1402_KEY) : null; const d = row ? JSON.parse(row.data || '{}') : {}; off = Math.max(0, +d.off || 0); alive = +d.alive; } catch (e) {}
@@ -17323,8 +17462,10 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
 
   // 같은 (x,y,floor)에 다른 건축물 없는지 — quadtree + floor 일치만 체크
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
+  const _h2096 = (T1565_FIRE_FUEL && type === 'campfire' && floor === 0) ? _t2096HearthAt(gx, gy, nearBuilds) : false;   // ★[T2096] 땔감 켬 = 내 움집 실내 화덕 칸에 불 붙이기(그 칸 바닥 · '움집' 행은 막지 않는다)
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
+    if (_h2096 && (b.type === 'floor' || b.type === 'hut')) continue;   // ★[T2096]
     if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2083] 움집 가운데('움집' 행 자리 = 화덕 자리 · 행은 그대로)도 연다   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
@@ -19258,6 +19399,9 @@ function __testBind() {
     // ── 조업 **페이싱** 실측(2026-08-02f ②) ── 단조까지 이어야 사슬 한 바퀴의 실시간이 나온다
     doCraftEquipment, EQUIPMENT_RECIPES, Facility, facilityFor, _facilityMine, doCraftCollect,
     T1066_VILLAGE_FIRE, isNearCampfire, _facilityById,   // ★[T1066] 움집 화덕 하네스(`test-t1066-village-fire` · 내보내기만)
+    _hutHearthOf, _t2116Bind: () => __t2023Bind(),   // ★[T2116 덧] 움집 발자국 안 불 곁(`test-t2116-hut-corner-warm`)
+    T2117_VILLAGE_HEARTH_FUEL, _t2117Phi, _t2117F, _t2117Vil, _t2117Rebuild: () => rebuildSpatialIndex(),
+    T2128_NPC_OUT_COLD, _t2128Env, _t2128OutStep, _t2128Stat, _t1518NpcCold,   // ★[T2128] 마을 몸 밖 추위 하네스(`test-t2128-npc-out-cold` · 내보내기만)   // ★[T2117] 마을 화덕 땔감 하네스(`test-t2117-village-hearth-fuel` · 내보내기만)
     sendFacility, _facilityRecipes, craftQueuePayload, BUILDING_COST, BUILDING_RECIPES, PlayerItems,
     _t1118T, _t1118On,   // ★[T1118] 시설 위 날 — 하네스(`test-t1118-rack-age`)가 같은 자(순간 · 날)로 기대값을 센다(내보내기만)
     playerCraftLevel, doShopBuy,
@@ -19379,7 +19523,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine, _t2113Left, _bldNear, craftQueuePayload, doCraftCollect, _facilityById,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
@@ -21723,6 +21867,8 @@ setInterval(async () => {
 // === 게임 틱 ===
 const TICK_MS = 1000 / TICK_HZ;
 let lastTick = Date.now();
+const _T2097R = require('./t2097-resume');   // ★[T2104]
+let _t2104Ran = false;
 // ★★[T153 2026-09-07] 한 틱이 적분하는 **최대** 시간(초). 종전 상수 그대로 — 이 카드는 이 수를 안 올린다.
 const DT_MAX = 0.2;
 // ★★[T153] **이월 빚의 상한**(초) — 이 카드가 들이는 **새 수는 이것 하나**이고, 고른 게 아니라 **유도했다**.
@@ -21785,7 +21931,7 @@ function _t1382MobRestore(o) {
 }
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Mob', () => (shuttingDown ? _t1382MobTake() : null), (v) => { if (v) _t1382MobRestore(v); });
 // ★[T1382 ㉡] 길 닳음 모듈 메모리 — 종료 저장에만 값 · 받는 즉시 건다(메타 읽기 = 마을 부팅 안 · 교역로 미리 파기보다 앞 — 같은 코스 지도로 판다)
-if (process.env.T1340_RESUME_EXACT !== '0' && Roads.t1382Dump) SimVillages.t742Bind('zone.t1382Roads', () => (shuttingDown ? Roads.t1382Dump() : null), (v) => { if (v && Roads.t1382Load(v)) console.log(`[${ZONE_ID}] 🛤️ [T1382] 길 닳음 되돌림 — 셀 ${v.cells.length} · 코스 ${v.coarse.length} · 다진 길 ${v.paved.length}`); });
+if (process.env.T1340_RESUME_EXACT !== '0' && Roads.t1382Dump) SimVillages.t742Bind('zone.t1382Roads', () => (shuttingDown ? Roads.t1382Dump() : null), (v) => { if (v && Roads.t1382Load(v)) { console.log(`[${ZONE_ID}] 🛤️ [T1382] 길 닳음 되돌림 — 셀 ${v.cells.length} · 코스 ${v.coarse.length} · 다진 길 ${v.paved.length}`); _t2132DropBoot(); } });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1372CG', () => (shuttingDown ? (_t1372CgStat.saved++, { g: [..._collGen], all: _collGenAll, br: _bridgeGen }) : null), (v) => { if (v && Array.isArray(v.g)) _t1372CgPend = v; });
 function _t1372CgApply() {
   const v = _t1372CgPend; _t1372CgPend = null; if (!v) return;
@@ -21810,6 +21956,7 @@ function _tickMsStats(reset) {
 setInterval(() => {
   const now = Date.now();
   const _tickHr0 = process.hrtime();   // ★[T284 ④] 틱 본문 소요 계측(관측자)
+  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
   TB.begin(SimVillages.tickSliceMs ? SimVillages.tickSliceMs() : 0);   // ★★[T687] 한 틱 공용 몫 = 마을 하루 마감 예산 그 수(30Hz 한 프레임의 절반) — 켬일 때만 · 문들이 차례로 남은 몫을 쓴다
   // ★★[T153 2026-09-07 재민 확정] **틱 빚 — 잘라 낸 몫을 버리지 않고 다음 틱에 얹는다.**
   //   종전: `dt = Math.min(0.2, elapsed)`. 상한은 옳다(죽음의 나선을 막는다) — 그런데 **잘린 몫을 버렸다.**
@@ -22543,6 +22690,7 @@ setInterval(() => {
     const warmth = (clothes && clothes.attrs && clothes.attrs.warmth) || 0;
     const _night = bodyNight(now), _fire = isNearCampfire(p), _indoor = isIndoorAt(p);
     const _ffPhi = (T1565_FIRE_FUEL && !_fire) ? _t1565Phi(p, now) : 0;   // ★[T1565] 켬 = 100 px 밖 타는 불의 거리 몫(끔 · 불 곁 = 0 = 이 칸 없음)
+    const _vhf = (T2117_VILLAGE_HEARTH_FUEL && !_fire) ? _t2117Phi(p) : null;   // ★[T2117] 켬 = 곁 마을 화덕의 마을 땔감 세기 f(< 1 · 없으면 null = 칸 없음)
     // ★[3층 재배선] 짐 적재율을 넘긴다 — 스태미나 소모가 무게에 가중된다.
     //   정본은 `Carry.effects(p).ratio` 하나다(무게를 여기서 다시 세지 않는다).
     let _cr = 0; try { _cr = Carry.effects(p).ratio || 0; } catch (e) {}
@@ -22558,6 +22706,7 @@ setInterval(() => {
     const _dPh = _bodyDayPh(p, now, _dT);
     Body.tick(p, dt, { day: _day, dayT: _dT.t, dayPh: _dPh, elevKm: elevKmAt(p), night: _night, nearFire: _fire, indoor: _indoor, ...(T1438_DECAY ? { indoorF: _t1438Roof(p, _indoor) } : null), warmth,
                        ...(_ffPhi > 0 ? { fireF: _ffPhi, fireDryF: _ffPhi } : null),   // ★[T1565] 칸 둘 — 추위 목표(T1518 줄 그대로) · 마름(플레이어만)
+                       ...(_vhf != null ? { fireF: Math.max(_ffPhi, _vhf), fireDryF: Math.max(_ffPhi, _vhf), villageFuelF: _vhf } : null),   // ★[T2117] 마을 화덕 = 마을 몸과 같은 칸(f · 마을 미기후 몫)
                        villageShelter: _sh, windExposure: windExposureOf(p, now, _day, _sh),
                        // ★[T114] 수관 차폐 — 젖음이 이 곱 하나를 쓴다(`Body.coverMult` · 추위 축 무접촉)
                        cover: coverOf(p),

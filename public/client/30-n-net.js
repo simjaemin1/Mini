@@ -1048,6 +1048,10 @@
           dayPhaseRatio: msg.worldClock.dayPhaseRatio,
           serverNowOffset: msg.worldClock.serverNow - Date.now(), // serverNow = clientNow + offset · [T1310 클라 시계] 차 재기(축을 세우는 자리)
         };
+        // ★[T2110] 경도 하루(T720 · 재민 10-13 판정) — 서버가 싣는 세 칸을 옮긴다(종전엔 빠져 하늘만 옛 식 = 존 안 x × 0.045 + 06:00 으로 그렸다 ·
+        //   서버 현지 시각과 자리에 따라 14 ~ 109분 갈림 · 보고/T2110). 읽는 쪽은 이미 있다(20-r2-visibility `worldPhase` · `gameTimeString` · 34-m-renderloop `_lonView`).
+        //   서버가 안 주면(`T720_LON_DAY=0`) 칸이 없어 종전 식 그대로.
+        if (msg.worldClock.lonDay) { worldClock.lonDay = msg.worldClock.lonDay; worldClock.worldWidth = msg.worldClock.worldWidth; worldClock.sunrise = msg.worldClock.sunrise; }
       }
 
       if (!msg.observer) {
@@ -1568,7 +1572,7 @@
     } else if (msg.type === 'hp_changed') {
       // ★[T131] 옛 이름은 `player_damaged` 였다. T109 뒤로 이 창구는 다침만이 아니라
       //   회복·구조·먹기까지 나른다 — 이름이 사실과 어긋나 있었다(T109 회부). 폴백은 안 둔다.
-      if (msg.pid === myPid && c.role === 'primary') { myHp = msg.hp; updateHud(); }   // ★[T397] pid 는 존마다 p1 부터 — 관전 연결의 같은 번호는 남이다(e2e-pid-collide)
+      if (msg.pid === myPid && c.role === 'primary') { myHp = msg.hp; if (msg.why === 'extreme') t2118OnHp(msg.hp, msg.why); updateHud(); }   // ★[T2118] 몸이 깎은 체력 — 까닭 알림 · 풀이 · 무드 테   // ★[T397] pid 는 존마다 p1 부터 — 관전 연결의 같은 번호는 남이다(e2e-pid-collide)
       else {
         const o = c.others.get(msg.pid); if (o) o.hp = msg.hp;
       }
@@ -1606,6 +1610,8 @@
       if (msg.pid === myPid) {
         myIsDown = true;
         myDownedAt = performance.now();
+        myDownSource = msg.source || '';   // ★[T2118 ④]
+        t2118Reset();   // ★[T2118] 깨어난 뒤 다시 깎이면 다시 말한다
         myDownRescueWindowMs = msg.rescueWindowMs || 10000;
         myRespawnOptions = msg.options || [];
         myDownWakeAt = 0; myDownWakeName = null; myDownChosen = false;   // ★[T563] 새 쓰러짐 — 정해진 것 없음(재접속이면 뒤따르는 `down_wake` 가 다시 채운다)
@@ -1659,7 +1665,7 @@
       if (typeof msg.snow === 'number') c.snowV = msg.snow; if (typeof msg.snowCm === 'number') c.snowCm = msg.snowCm;   // ★[T1630 ④] 이웃 존 적설이 바뀐 날(관측 소켓 · 서버 켬만)
     } else if (msg.type === 'gauges') {
       // ★[T61] HP — 자연 회복은 다른 메시지를 안 낸다(§0-ⓐ). 이 한 줄이 없으면 화면 숫자가 낡는다.
-      if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; }
+      if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; if (myHp >= myMaxHp) t2118Reset(); }   // ★[T2118] 다 찼으면 깎임 말 다시 셈
       if (typeof msg.hunger === 'number') myHunger = msg.hunger;
       if (typeof msg.thirst === 'number') myThirst = msg.thirst;
       if (typeof msg.vp === 'number') myVp = msg.vp;
@@ -1933,6 +1939,6 @@
       // ★[T1065] 서버가 "이건 될 수 없다"고 하면 채집 반복을 멈춘다(맨손 벌목 · 채석 거절 — 99-main 의 E 떼기와 같은 두 줄 · 새 상태 0)
       if (msg.stop === 'gather' && window.__eRepeat) { clearInterval(window.__eRepeat); window.__eRepeat = null; }
       // ★[T1120] 무엇이 모자라 거절됐나(서버가 켬일 때만 싣는 칸) — 「지금 할 일」이 다음 막힘으로 잇는다(70-lobby · 새 상태 0 · 쌓기만)
-      if (msg.need && typeof onbNeedNote === 'function') onbNeedNote(msg.need);
+      if (msg.need && typeof onbNeedNote === 'function') onbNeedNote(msg.need, msg.kind);   // ★[T2138] kind 'gather' = 줍기 갈래 알림(거절 아님)
     }
   }
