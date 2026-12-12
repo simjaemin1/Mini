@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // @regress
 // @bait 2
-// === scripts/test-t2117-village-hearth-fuel.js — 마을 집 · 쉼터 화덕은 그 마을 땔감만큼만 플레이어를 데운다 (T2117 · 끔 기본 `T2117_VILLAGE_HEARTH_FUEL`) ==========
+// === scripts/test-t2117-village-hearth-fuel.js — 마을 집 · 쉼터 화덕은 그 마을 땔감만큼만 플레이어를 데운다 (T2117 · `T2117_VILLAGE_HEARTH_FUEL` · T2136 부터 켬 기본) ==========
 // ★왜 [지시 T2117 · PM 결정 "마을 집 · 쉼터 화덕은 그 마을 땔감으로 타는 불 — 플레이어도 같은 값"] 움집 화덕(T1066)은 100 px 안이면 땔감과 무관하게
 //   `isNearCampfire` 참이었다 — 같은 움집의 마을 사람은 `nearFire` 거짓 + 마을 땔감 몫 f(`t1518HearthF`)만 읽는데(T2105 덧 표), 플레이어는 늘 따뜻했다.
 //   켬 = 마을 화덕(플레이어 완공 앵커 'hut' 행이 없는 캐리어)은 그 마을 f: f ≥ 1 → 종전 "불 곁" · f < 1 → 불 곁 아님 + 몸 칸 `fireF` · `villageFuelF` = f · f 0 = 요리 시설도 아님.
 // 판(운영 함수 그대로 — 존 아이 · 임시 DB · 굴착 · 세 단계 `tryHutStart` · `tryHutAdvance` 로 내 움집 · 마을 집 캐리어 셋(주인 `npc_simvil_1 · 2 · 3`)):
 //   마을 땔감 세기는 villages 모듈의 `t2117HearthFAt` 를 주인별 표로 갈아 끼운다(1 · 0 · 0.4 · 내 움집 주인 = 0 — 불리면 빨강이 보이게).
-//   ⓐ 끔(미설정) = 종전 — 세 마을 화덕 다 "불 곁" · 곁 f 칸 없음 · 땔감 0 마을 화덕도 요리 시설
+//   ⓐ 끔('0' · T2136 뒤 · 그 전엔 미설정) = 종전 — 세 마을 화덕 다 "불 곁" · 곁 f 칸 없음 · 땔감 0 마을 화덕도 요리 시설
 //   ⓑ 켬 f 1 = 종전 값 — 불 곁 참 · f 칸 없음 · 요리 시설
 //   ⓒ 켬 f 0 — 불 곁 거짓 · 곁 f = 0(몸 칸 fireF 0 = 불 없음) · 요리 시설 아님
 //   ⓓ 켬 f 0.4 — 불 곁 거짓 · 곁 f = 0.4(마을 몸과 같은 칸) · 요리 시설은 그대로
@@ -90,12 +90,12 @@ function run(arm, env1) {
   const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   return line ? JSON.parse(line.slice(2)) : { err: `아이 결과 없음(코드 ${r.status}) ${String(r.stderr || '').slice(-400)}` };
 }
-const ON = { T2117_VILLAGE_HEARTH_FUEL: '1' };
+const ON = {};   // ★[T2136] 미설정 = 켬
 console.log('\n=== 마을 집 · 쉼터 화덕은 그 마을 땔감만큼 (T2117) ===');
-const N = run('on', ON), O = run('off', {});
+const N = run('on', ON), O = run('off', { T2117_VILLAGE_HEARTH_FUEL: '0' });   // ★[T2136] 끔 팔 = '0'
 const J = (o) => JSON.stringify(o);
 ok(!N.err && !O.err, '[전제] 아이 둘이 다 돌았다', [N.err, O.err].filter(Boolean).join(' | '));
-ok(N.on === true && O.on === false, '[전제] 손잡이 — `=1` 켬 · 미설정 끔');
+ok(N.on === true && O.on === false, '[전제] 손잡이 — 미설정 켬 · `=0` 끔(T2136)');
 ok(N.hut === 'hut' && O.hut === 'hut', '[전제] 운영 굴착 · 세 단계로 내 움집이 섰다');
 const OLD = (x) => x && x.near === true && x.cook === 'hearth' && (x.phi == null || x.phi === 'none');
 ok(O.f1 && OLD(O.f1) && OLD(O.f0) && OLD(O.f04), 'ⓐ 끔 = 종전 — 세 마을 화덕 다 불 곁 · f 칸 없음 · 땔감 0 마을 화덕도 요리 시설', `${J(O.f1)} ${J(O.f0)} ${J(O.f04)}`);
@@ -107,7 +107,7 @@ const OWN = (o) => o && o.own && o.own.near === true && (o.own.phi == null || o.
 ok(OWN(N) && OWN(O), 'ⓔ ★켬 · 끔 — 내 움집(앵커 있음) 화덕은 무변 · 마을 f 를 안 읽는다', `${J(N.own)} · ${N.askedOwn} / ${J(O.own)}`);
 ok(N.far && N.far.near === false && N.far.phi == null, 'ⓔ 켬 — 반경 밖은 f 칸 없음(종전)', J(N.far));
 const zsrc = fs.readFileSync(ZFILE, 'utf8');
-ok((zsrc.match(/process\.env\.T2117_VILLAGE_HEARTH_FUEL/g) || []).length === 1 && /const T2117_VILLAGE_HEARTH_FUEL = process\.env\.T2117_VILLAGE_HEARTH_FUEL === '1';/.test(zsrc), 'ⓕ 손잡이 — env 읽는 자리 하나 · `=== \'1\'`(끔 기본)');
+ok((zsrc.match(/process\.env\.T2117_VILLAGE_HEARTH_FUEL/g) || []).length === 1 && /const T2117_VILLAGE_HEARTH_FUEL = process\.env\.T2117_VILLAGE_HEARTH_FUEL !== '0';/.test(zsrc), 'ⓕ 손잡이 — env 읽는 자리 하나 · `=== \'1\'`(끔 기본)');
 console.log('\n미끼');
 const k1 = LB.count(zsrc, BAITS.b1[0][0]), k2 = LB.count(zsrc, BAITS.b2[0][0]);
 const M1 = run('b1', ON), M2 = run('b2', ON);
