@@ -3175,6 +3175,15 @@ const DOWN_WAKE_GAMEMIN = parseFloat(process.env.DOWN_WAKE_GAMEMIN || '') || 120
 //   켠 판·끈 판을 **둘 다 실제로 돌려** 비교한다(소스만 훑는 검사가 아니다).
 const _t88WakeDist = () => process.env.T88_WAKE_DIST !== '0';   // ① 깨어남 지연 = 거리의 함수
 const _t88Meal     = () => process.env.T88_MEAL      !== '0';   // ② 마을 안 구제 때 곳간에서 한 끼
+// ★★[T2134 2026-12-12 · PM 결정] **업혀 와 깨는 자리에서 그 한 그릇.** T88 ② 는 "마을 안에서 쓰러진 길"에만 서 있어
+//   들에서 쓰러져 마을 쉼터 갈래로 옮겨진 손님은 허기 0 · 갈증 0 그대로 깨어 4.8분 뒤 다시 눕는다(T2125 §3 봇 실측).
+//   ⇒ 규칙은 그대로 "죽 한 그릇까지" — 새 그릇이 아니라 **주는 때만** 깨는 순간으로 앞당긴다.
+//   같은 함수(`_villageMeal` — 정본 둘 · 곳간 비면 안 먹임 · `T88_MEAL=0` 이면 이쪽도 안 먹임)를 부른다(사본 0 · 새 수 0).
+//   끔 기본(`=== '1'` · 부를 때 읽음) · 끔 = 종전 글자(깨는 자리에 마을 칸도 안 적는다).
+const _t2134WakeMeal = () => process.env.T2134_WAKE_MEAL !== '0';   // ★[T2144 PM 결정] 켬 기본(미설정 = 켬 · '0' 만 끔) — 마을 세계 값 무변
+// ★[T2144 ⓐ] 먹이는 것은 **허기 · 갈증이 극단인 손님만** — 극단 술어는 몸 정본 그대로(`Body.extremeness` · 문턱 `extremeAt` · 새 수 0).
+//   추위로 쓰러져 배부른 손님은 안 먹인다(T2134 ㉯③ 끔 0 → 켬 1 그릇이던 것). T88 ②(마을 안에서 쓰러진 길)는 안 건드린다.
+const _t2144Starved = (p) => ['hunger', 'thirst'].some((a) => Body.extremeness(a, 1 - Math.max(0, Math.min(100, Number(p[a]) || 0)) / 100) > 0);
 const DEATH_DROP_KG_FRAC = (() => {
   const v = parseFloat(process.env.DEATH_DROP_KG_FRAC || '');
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
@@ -20800,6 +20809,7 @@ function resolveDowned(p, wakeSpotOverride) {
   Body.startAftermath(p, gameDayNow());
   p._deadUntil = Date.now() + delayMs;
   p._wakeSpot = spot ? { x: spot.x, y: spot.y, name: spot.name || spot.vname || null } : null;   // ★[T563] 이름은 말에만
+  if (_t2134WakeMeal() && p._wakeSpot && spot && spot.vid != null) p._wakeSpot.vid = spot.vid;   // ★[T2134] 켬 — 깨는 자리가 마을 쉼터 갈래면 그 마을(끔 = 종전 글자 · 칸 없음)
   p._wakeMsg = `⚰️ 얼마나 지났는지 모르겠습니다. ${spot && (spot.name || spot.vname) ? (spot.name || spot.vname) + '에서 ' : ''}깨어났습니다.`
              + ` 짐은 쓰러진 자리에 두고 왔습니다. 며칠은 숨이 덜 붙습니다.`;
   p._diedInWild = true;
@@ -20946,7 +20956,8 @@ function tickDowned(now) {
     // ⓑ 깨어날 시각이 됐다(사망·이송 뒤 게임 시간 경과)
     if (p._deadUntil && now >= p._deadUntil) {
       const sp = p._wakeSpot;
-      _wakeUp(p, sp ? sp.x : p.x, sp ? sp.y : p.y, RESCUE_HP_FRAC, p._wakeMsg || '눈을 떴습니다.');
+      const _m2134 = (_t2134WakeMeal() && p._diedInWild && sp && sp.vid != null && _t2144Starved(p)) ? _villageMeal(p, sp.vid) : null;   // ★[T2134] 켬 — 업혀 와 쉼터에서 깨는 그때 T88 ② 그 한 그릇(같은 함수 · 곳간 비면 안 먹임)
+      _wakeUp(p, sp ? sp.x : p.x, sp ? sp.y : p.y, RESCUE_HP_FRAC, (p._wakeMsg || '눈을 떴습니다.') + ((_m2134 && _m2134.fed) ? ' 마을 사람이 죽 한 그릇을 먹여 주었습니다.' : ''));
       p._wakeSpot = null; p._wakeMsg = null; p._diedInWild = false;
       continue;
     }
