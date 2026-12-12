@@ -1,0 +1,112 @@
+off {
+  n: 25,
+  start: { d: 100, pop: 1845, fe: 69510, wood: 375, farm: 14688, sites: 42 },
+  end: {
+    d: 101,
+    pop: 1853,
+    fd: 0,
+    fe: 67156,
+    wood: 373,
+    farm: 14736,
+    sites: 39,
+    bodies: { sum: 1850, med: 30, min: 18, max: 98 }
+  },
+  t1422: {
+    ask: 0,
+    rest: 0,
+    build: 0,
+    clear: 0,
+    terr: 0,
+    food: 0,
+    wood: 0,
+    why: {},
+    pd: {}
+  },
+  lab2s: {},
+  loopP50med: 10.2,
+  loopP99med: 15.8,
+  loopP99max: 27.4,
+  loopMax: 349.7,
+  errs: 1
+}
+on {
+  n: 25,
+  start: { d: 100, pop: 1845, fe: 69510, wood: 375, farm: 14688, sites: 42 },
+  end: {
+    d: 101,
+    pop: 1853,
+    fd: 0,
+    fe: 67156,
+    wood: 373,
+    farm: 14746,
+    sites: 39,
+    bodies: { sum: 1850, med: 30, min: 18, max: 98 }
+  },
+  t1422: {
+    ask: 59265,
+    rest: 59246,
+    build: 0,
+    clear: 19,
+    terr: 0,
+    food: 0,
+    wood: 0,
+    why: { farmIdle: 52056, quota: 1723, farmW: 17, half: 5469 },
+    pd: {}
+  },
+  lab2s: {
+    clear: 4429,
+    '개간': 11,
+    '수색': 13,
+    '귀가': 21,
+    '취침': 308,
+    '출근': 5,
+    '인출': 1
+  },
+  loopP50med: 10.2,
+  loopP99med: 15.7,
+  loopP99max: 29.6,
+  loopMax: 697.8,
+  errs: 1
+}
+on51 {
+  n: 25,
+  start: { d: 100, pop: 1845, fe: 69510, wood: 375, farm: 14688, sites: 42 },
+  end: {
+    d: 101,
+    pop: 1853,
+    fd: 0,
+    fe: 67156,
+    wood: 373,
+    farm: 14870,
+    sites: 39,
+    bodies: { sum: 1850, med: 30, min: 18, max: 98 }
+  },
+  t1422: {
+    ask: 49534,
+    rest: 49331,
+    build: 0,
+    clear: 203,
+    terr: 0,
+    food: 0,
+    wood: 0,
+    why: { farmIdle: 46282, quota: 1724, farmW: 15, half: 1513 },
+    pd: {}
+  },
+  lab2s: {
+    clear: 51773,
+    '개간': 96,
+    '모내기': 146,
+    '경작': 12770,
+    '파종': 667,
+    '귀가': 571,
+    '휴식': 15,
+    '수색': 12,
+    '취침': 6559,
+    '출근': 11
+  },
+  loopP50med: 10.2,
+  loopP99med: 16,
+  loopP99max: 31,
+  loopMax: 775.9,
+  errs: 1
+}
