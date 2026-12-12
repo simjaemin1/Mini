@@ -171,7 +171,7 @@ ok(R.once, '★⑥ 덧 — 남의 땅 알림은 마을마다 게임 하루 한 �
   ok(n === 1 && !(R1.seaNull && R1.sea), '★미끼 ① 바다도 마실 물로 치면(바꾼 자리 1) 바다를 가리켜 빨강', `바꾼 자리 ${n}`);
 }
 {
-  const a = '  if (th < 2 && hu < 2) return null;\n', b = '  if (th < 3 && hu < 3) return null;\n';
+  const a = 'const ONB_BODY_STEP = 2;\n', b = 'const ONB_BODY_STEP = 3;\n';
   const n = LOB.split(a).length - 1, R2 = run(LOB.split(a).join(b));
   ok(n === 1 && !(R2.drink && R2.bag), '★미끼 ② 깎임 단계(3)에서만 올리면(바꾼 자리 1) 2단계 손님에게 물 걸음이 없어 빨강', `바꾼 자리 ${n}`);
 }

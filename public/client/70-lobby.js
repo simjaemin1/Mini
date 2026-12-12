@@ -808,14 +808,14 @@ function onbBodyPlan(I, K) {
   const B = I && I.bodyNeed;
   if (!B) return null;
   const th = B.thirst | 0, hu = B.hunger | 0;
-  if (th < 2 && hu < 2) return null;
+  if (th < ONB_BODY_STEP && hu < ONB_BODY_STEP) return null;
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const at = (noun, t) => {   // 방위 · 걸음 한 문장(T1204 켬) · 끔이면 화살이 가리킨다
     const w = I.words ? onbWordsWhere(I, noun, t) : null;
     return { where: w, txt: w ? `${w.text} ` : `${noun}${jo(noun, '은', '는')} 화살표 쪽에 있습니다. ` };
   };
-  if (th >= 2 && th >= hu) {
+  if (th >= ONB_BODY_STEP && th >= hu) {
     const W = I.water ? I.water() : null;
     if (W && W.adj) return { stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null,
       guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] };
@@ -1038,6 +1038,8 @@ function onbNextInputs() {
   I.needSoft = !!(I.need && onbNeedSoft.has(JSON.stringify(I.need)));   // ★[T2138] 그 막힘이 줍기 갈래 알림(거절 아님)에서 왔나 — 불 걸음이 서면 그 뒤로
   return I;
 }
+// ★[T2163] 칸에 몸 걸음이 서는 단계 = 서버 몸 상태 단계(무들 점 1 ~ 3)의 2 — 깎임(T2118 · 서버 `extremeAt` = `STAGE_AT[축][2]` = 3단계) 한 단계 앞(새 문턱 0 · 서버가 매긴 단계를 읽기만)
+const ONB_BODY_STEP = 2;
 // ★[T2163] 몸 상태 단계 → { thirst, hunger } (서버 무들 단계 · 0 ~ 3) — 무들 칸이 셋까지라 밀린 축도 깎는 중(T2118 `draining`)이면 3
 function onbBodyNeed() {
   const out = { thirst: 0, hunger: 0 };
