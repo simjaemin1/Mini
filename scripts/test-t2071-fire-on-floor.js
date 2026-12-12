@@ -24,7 +24,7 @@ const BAITS = {
   b1: [["    if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;", '    // 미끼 ㉠']],
   b2: [['_ffSave(b, true); _ffOutSay(b); }', '_ffSave(b, true); }']],
   b3: [['let _ffRoofFn = (b) => _t2083Roof(b, ', 'let _ffRoofFn = (b) => _t1438Roof(b, ']],   // ★[T2083] 불 길이 다시 이엉 나이를 읽는 사본
-  b4: [["(b.type === 'floor' || b.type === 'hut')", "b.type === 'floor'"]],   // ★[T2083] 움집 가운데 칸을 다시 막는 사본
+  b4: [["(type === 'campfire' && (b.type === 'floor' || b.type === 'hut'))", "(type === 'campfire' && b.type === 'floor')"]],   // ★[T2083] 움집 가운데 칸을 다시 막는 사본
 };
 function child(dbFile, arm) {
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39870)), DB_PATH: dbFile, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
@@ -147,7 +147,7 @@ console.log('\n미끼');
 const zsrc = fs.readFileSync(ZFILE, 'utf8');
 const k1 = LB.count(zsrc, BAITS.b1[0][0]), k2 = LB.count(zsrc, BAITS.b2[0][0]);
 const k3 = LB.count(zsrc, BAITS.b3[0][0]), k4 = LB.count(zsrc, BAITS.b4[0][0]);
-const M1 = run('b1', BOTH), M2 = run('b2', BOTH), M3 = run('b3', BOTH), M4 = run('b4', BOTH);
+const M1 = run('b1', BOTH), M2 = run('b2', BOTH), M3 = run('b3', BOTH), M4 = run('b4', { T2071_FIRE_ON_FLOOR: '1' });   // ★[T2096] ㉣ 은 T1565 끔으로 — 켬이면 T2096 화덕 칸 문이 같은 칸을 따로 연다
 ok(k1 === 1 && !M1.err && !A_(M1), '미끼 ㉠ — 바꾼 자리 1곳(충돌 문 한 줄 뺌) → ⓐ 빨강', `${k1} · ${M1.placed}`);
 ok(k2 === 1 && !M2.err && A_(M2) && !D_(M2), '미끼 ㉡ — 바꾼 자리 1곳(꺼짐 알림 부름 뺌) → ⓓ 빨강', `${k2} · ${JSON.stringify(M2.d)}`);
 ok(k3 === 1 && !M3.err && HUT(M3) && !AGE(M3), '미끼 ㉢ — 바꾼 자리 1곳(불 길을 낡음 셈으로 되돌림) → ⓘ 빨강', `${k3} · ${JSON.stringify(M3.h && M3.h.ages)}`);

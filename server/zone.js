@@ -13495,13 +13495,28 @@ function _facilities(now) {
     _facIdx.list = []; _facIdx.byId = new Map();
     for (const b of buildings.values()) {
       if (Facility.FACILITIES[b.type]) _facIdx.list.push(b);
-      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE)) for (const e of _t1066Hearths(b)) { _facIdx.list.push(e); _facIdx.byId.set(e.id, e); }
+      else if (T1066_VILLAGE_FIRE && HutHearth.isCarrier(b, BUILDING_SIZE) && !_t2096OwnHut(b)) for (const e of _t1066Hearths(b)) { _facIdx.list.push(e); _facIdx.byId.set(e.id, e); }   // ★[T2096] 땔감 켬 = 내 움집 화덕은 공짜 불이 아니다
     }
     _facIdx.n = buildings.size; _facIdx.at = t;
   }
   return _facIdx.list;
 }
 //   ★[T1066] 시설 id → 시설(건물 행 · 화덕) — 수령 문이 bid 로 찾는 자리(화덕은 건물 행이 아니라 이 목록에만 있다)
+// ★★[T2096 · PM 결정 "땔감을 켠 세계에서 한 집에 불은 하나"] 손잡이 = `T1565_FIRE_FUEL`(끔 = 종전 바이트 · 새 손잡이 · 새 수 0).
+//   켬 = 플레이어가 지은 움집(완공 앵커 'hut' 행이 있는 발자국 — 마을 NPC 집 · 의뢰 집 · 쉼터는 앵커가 없다)의 화덕(실내 · 마당)은 시설 목록에서 빠진다
+//   → 공짜로 데우지도 · 요리하지도 않는다. 그 집의 불은 실내 화덕 칸에 놓는 모닥불 하나(= 땔감을 먹는 불 · 꺼짐 글 · 요리 거절 · 저장이 모닥불 길 그대로).
+//   실내 화덕 칸은 땔감 켬이면 바닥 · '움집' 행이 있어도 모닥불을 받는다(`_tryBuildAt` · `T2071_FIRE_ON_FLOOR` 와 따로).
+function _t2096OwnHut(carrier) { return !!(T1565_FIRE_FUEL && carrier && carrier.data && Array.isArray(carrier.data.hut) && _t1438AnchorOf(carrier.data.hut)); }
+function _t2096HearthAt(gx, gy, list) {
+  const S = BUILDING_SIZE, cx = Math.floor(gx / S), cy = Math.floor(gy / S);
+  for (const b of list) {
+    if (b.type !== 'floor' || (b.floor | 0) !== 0 || !b.data || !Array.isArray(b.data.hut) || Math.floor(b.x / S) !== cx || Math.floor(b.y / S) !== cy) continue;
+    if (!_t1438AnchorOf(b.data.hut)) return false;
+    const e = HutHearth.hearthsOf(b.data.hut, S, !!b.data.small).find((h) => h.key === 'in');
+    return !!(e && e.cx === cx && e.cy === cy);
+  }
+  return false;
+}
 function _facilityById(id) { const b = buildings.get(id); if (b) return b; if (!T1066_VILLAGE_FIRE) return undefined; _facilities(); return _facIdx.byId.get(id); }
 function _bldNear(x, y, r) {
   const out = [];
@@ -17321,8 +17336,10 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
 
   // 같은 (x,y,floor)에 다른 건축물 없는지 — quadtree + floor 일치만 체크
   const nearBuilds = qtBuildings ? qtBuildings.queryCircle(gx, gy, BUILDING_SIZE * 1.5) : Array.from(buildings.values());
+  const _h2096 = (T1565_FIRE_FUEL && type === 'campfire' && floor === 0) ? _t2096HearthAt(gx, gy, nearBuilds) : false;   // ★[T2096] 땔감 켬 = 내 움집 실내 화덕 칸에 불 붙이기(그 칸 바닥 · '움집' 행은 막지 않는다)
   for (const b of nearBuilds) {
     if ((b.floor || 0) !== floor) continue; // 다른 층은 OK (위/아래 가능)
+    if (_h2096 && (b.type === 'floor' || b.type === 'hut')) continue;   // ★[T2096]
     if (T2071_FIRE_ON_FLOOR && floor === 0 && ((type === 'campfire' && (b.type === 'floor' || b.type === 'hut')) || (type === 'floor' && b.type === 'campfire'))) continue;   // ★[T2083] 움집 가운데('움집' 행 자리 = 화덕 자리 · 행은 그대로)도 연다   // ★[T2071] 켬 = 바닥 칸 위 모닥불(노지) — 바닥은 남고 방은 그대로(불은 콜라이더 0 · 바닥 찾기는 type 'floor' 만 본다)
     if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE) {
       send(player.ws, { type: 'notice', text: `이미 ${floor}F에 건축물이 있습니다` }); return false;
@@ -19377,7 +19394,7 @@ function __testBind() {
   };
 }
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
-function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof,    }; }
+function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
 function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
