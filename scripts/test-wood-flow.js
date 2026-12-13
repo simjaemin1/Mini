@@ -57,7 +57,7 @@ function child(env, mutate) {
       hi: { p: v2.computeShadowPrices(hi).wood, t: v2._priceParamsV2(hi, 'wood').target },
       lo: { p: v2.computeShadowPrices(lo).wood, t: v2._priceParamsV2(lo, 'wood').target } };
     process.stdout.write(JSON.stringify(out));`;
-  const e = Object.assign({}, process.env, env);
+  const e = Object.assign({}, process.env, { T1725_WOOD_NEED: '0' }, env);   // ★[T2203] T1725 켬 기본 — 종전 팔은 `'0'`(끔 기본 때와 같은 판)
   for (const k of Object.keys(env)) if (env[k] == null) delete e[k];
   return JSON.parse(execFileSync(process.execPath, ['-e', code], { env: e, cwd: ROOT, maxBuffer: 1 << 24 }).toString());
 }

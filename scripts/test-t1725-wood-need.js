@@ -55,7 +55,7 @@ if (process.env.T1725_CHILD) {
 
 function child(env, mut) {
   const e = Object.assign({}, process.env, { T1725_CHILD: '1' }, env);
-  delete e.T1725_WOOD_NEED; Object.assign(e, env);
+  e.T1725_WOOD_NEED = '0'; Object.assign(e, env);   // ★[T2203] T1725 켬 기본 — 종전 팔은 `'0'`(끔 기본 때와 같은 판)
   if (mut) e.T1725_MUT = JSON.stringify(mut); else delete e.T1725_MUT;
   const r = spawnSync(process.execPath, [__filename], { env: e, encoding: 'utf8', maxBuffer: 1 << 26 });
   try { return JSON.parse(r.stdout.trim().split('\n').pop()); } catch (er) { return { err: (r.stderr || '').slice(-400) }; }
