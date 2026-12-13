@@ -31,7 +31,7 @@ async function main() {
   const GUESTS = arg('--guests', '농촌22').split(',');
   fs.mkdirSync(OUTDIR, { recursive: true });
   const VIL = JSON.parse(fs.readFileSync(path.join(__dirname, 'villages.json'), 'utf8'));
-  const refV = VIL.find((v) => v.name === GUESTS[0]);
+  const refV = VIL.find((v) => v.name === GUESTS[0].split('@')[0]);
   const refX = HZ.worldOffsetX + refV.cx * 32 + 16;
   const now0 = Date.now(), want = PH === 'night' ? SUNSET + 0.06 : 0.22;
   const cur = C.localPhase(refX, now0); const shift = Math.round((((want - cur) % 1) + 1) % 1 * DAY);
@@ -123,11 +123,11 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
   const t0 = Date.now(); const S = () => Math.round((Date.now() - t0) / 1000);
   const mark = (k) => { if (R.ms[k] == null) R.ms[k] = S(); };
   let P0 = null;
-  if (PLACE) {   // [T2188 덧] 마을 가운데에서 500 ~ 1,600 px 떨어진 숲(둘레 128 px 나무 ≥ 5) · 들(둘레 160 px 자원 0) 칸을 받은 자원 줄에서 고름
+  if (PLACE) {   // [T2188 덧] 마을 가운데에서 1,700 ~ 3,200 px(영토 밖) 떨어진 숲(둘레 128 px 나무 ≥ 5) · 들(둘레 160 px 자원 0) 칸을 받은 자원 줄에서 고름
     await sleep(4000);
     const sp = await pg.evaluate(([pl, vx, vy]) => { const c = conns.get(primaryZoneId); const off = { x: c.meta.worldOffsetX || 0, y: c.meta.worldOffsetY || 0 }; const R = [...c.resources.values()].filter(Boolean);
       const cx = off.x + vx * 32 + 16, cy = off.y + vy * 32 + 16; let best = null;
-      for (let k = 0; k < 4000; k++) { const a = Math.random() * Math.PI * 2, d = 500 + Math.random() * 1100, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      for (let k = 0; k < 4000; k++) { const a = Math.random() * Math.PI * 2, d = 1700 + Math.random() * 1500, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
         if (typeof isWaterAtAbs === 'function' && isWaterAtAbs(x, y)) continue;
         let t = 0, any = 0; for (const r of R) { const dd = Math.hypot(off.x + r.x - x, off.y + r.y - y); if (dd < 160) any++; if (dd < 128 && /tree/.test(r.type || '')) t++; }
         if (pl === '숲' ? t >= 5 : any === 0) { best = { x, y, t, any }; break; } }
@@ -147,7 +147,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     if (sec % 60 < 2) R.gauges.push({ sec, sky: L.sky, hp: L.hp, thirst: L.thirst, hunger: L.hunger, cold: L.cold });
     for (const n of L.notices) if (R.notices.length < 300) R.notices.push([sec, n]);
     if (L.lot && sec <= 300) { const vd = L.me ? Math.min(...VIL.map((v) => Math.hypot(HZ.worldOffsetX + v.cx * 32 + 16 - L.me.x, HZ.worldOffsetY + v.cy * 32 + 16 - L.me.y))) : 1e9;
-      const pl = (L.lot.gate || vd < 384) ? '마을' : (L.lot.trees >= 4 ? '숲' : '들'); const T = (R.lot = R.lot || {}); const t = (T[pl] = T[pl] || { n: 0, shown: 0, red: 0, gate: 0, cells: [] });
+      const pl = PLACE || (L.lot.gate ? '마을 영토' : '마을 곁'); const T = (R.lot = R.lot || {}); const t = (T[pl] = T[pl] || { n: 0, shown: 0, red: 0, gate: 0, cells: [] });
       t.n++; if (L.lot.shown) t.shown++; if (L.lot.red) { t.red++; t.cells.push(L.lot.red); } if (L.lot.gate) t.gate++; if (L.lot.err) T.err = L.lot.err; }
     if (PLACE && sec <= 300) { if (Date.now() - lastAct > 2500) { lastAct = Date.now(); const a = Math.random() * Math.PI * 2; const nx = L.me.x + Math.cos(a) * 64, ny = L.me.y + Math.sin(a) * 64;
         if (Math.hypot(nx - P0.x, ny - P0.y) < 300) await walkTo(nx, ny, 1); } await sleep(700); continue; }
