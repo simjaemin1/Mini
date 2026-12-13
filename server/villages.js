@@ -6168,6 +6168,7 @@ function _routeWarmBuild() {
   }
   state.routeWarmQ = q;
   state.routeWarmTotal = q.length;
+  try { _t2244Build(q); } catch (e) {}   // ★[T2244] 계측만 — 줄이 선 횟수 · 같은 쌍이 몇 번 다시 줄에 들었나(값 무변)
   // ★[T42-b] 유예 시계를 여기서 시작한다 — **부팅 직후도 한가한 순간이 아니다**(재기동 = 접속이 몰리는 때).
   //   ★[T89] 이 시계가 이제 유예의 **전부**다(사람 존재는 더는 시계를 밀지 않는다 — 아래 `_routeWarmStep`).
   state._routeBootAt = Date.now();
@@ -6193,6 +6194,18 @@ function _routeWarmBuild() {
 //     지금 밀려 있는 일은 ⓐ 가 이미 본다.
 // ★[T2230] 계측만(값 무변) — 선계산 한 걸음이 안 돈 까닭을 가지마다 센다(`/routedbg` 의 `warmDbg`)
 const _t2230K = new Set();   // ★[T2230] 계측 — 선계산이 데울 쌍으로 잡은 적 있는 쌍(콜드가 그 안인가 밖인가)
+// ★[T2244] 계측만(값 무변) — 선계산 줄이 선 횟수 · 때 · 쌍 수 · 같은 쌍이 다시 줄에 든 수(버려져 다시 섬의 되풀이를 가린다).
+const _t2244 = { builds: 0, log: [], reQ: new Map(), maxReQ: 0, maxReKey: '' };
+function _t2244Build(q) {
+  _t2244.builds++;
+  if (_t2244.log.length < 80) _t2244.log.push([Date.now(), q.length, (state.world && state.world.day) | 0]);
+  if (_t2244.builds === 1) return;
+  for (const [a, b] of q) {
+    const key = (a.dbId <= b.dbId) ? `${a.dbId}_${b.dbId}` : `${b.dbId}_${a.dbId}`;
+    const n = (_t2244.reQ.get(key) || 0) + 1; _t2244.reQ.set(key, n);
+    if (n > _t2244.maxReQ) { _t2244.maxReQ = n; _t2244.maxReKey = key; }
+  }
+}
 const _t2230 = { warmDone: false, coldAfter: { warmSet: 0, outside: 0, keys: [] }, ticks: 0, close: 0, budget: 0, frozen: 0, io: 0, idle: 0, gap: 0, step: 0, notFin: 0, done: 0, restart: 0, cur: null, curSteps: 0, curMs: 0, maxSteps: 0, maxKey: '' };
 function _routeWarmStep() {
   const q = state.routeWarmQ;
@@ -6715,7 +6728,7 @@ function _t2220Cold() {
 }
 function routeDebug(opts) {
   const o = opts || {};
-  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), warmDbg: Object.assign({}, _t2230, { cur: _t2230.cur, curSteps: _t2230.curSteps, curAgeMs: _t2230.cur ? Date.now() - _t2230.curMs : 0, job: _pathJob ? { key: String(_pathJob.key), door: _pathJob.door, pops: _pathJob.S ? (_pathJob.S.pops | 0) : -1, slices: _pathJob.slices | 0, workMs: _pathJob.workMs | 0 } : null, t1026: _t1026, t1952q: _t1952Q.length }), sig: state._routeSig || null,
+  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), warmDbg: Object.assign({}, _t2230, { cur: _t2230.cur, curSteps: _t2230.curSteps, curAgeMs: _t2230.cur ? Date.now() - _t2230.curMs : 0, job: _pathJob ? { key: String(_pathJob.key), door: _pathJob.door, pops: _pathJob.S ? (_pathJob.S.pops | 0) : -1, slices: _pathJob.slices | 0, workMs: _pathJob.workMs | 0 } : null, t1026: _t1026, t1952q: _t1952Q.length, t2244: { builds: _t2244.builds, log: _t2244.log.map((r) => [r[0] - (_t2244.log[0] ? _t2244.log[0][0] : 0), r[1], r[2]]), reQn: _t2244.reQ.size, maxReQ: _t2244.maxReQ, maxReKey: _t2244.maxReKey } }), sig: state._routeSig || null,
                 warmLeft: state.routeWarmQ ? state.routeWarmQ.length : -1, warmTotal: state.routeWarmTotal || 0, ...(T1440_ROAD_RULE ? { t1952: t1952Stat() } : {}),
                 // ★[T42-b] **지금 도는 예산 그 자체**를 말한다(하네스가 사본을 만들지 않게 — T1 `/perf` 의 sliceMs 와 같은 규약).
                 warmGapMs: ROUTE_WARM_GAP_MS, warmIdleMs: ROUTE_WARM_IDLE_MS, warmOn: ROUTE_WARM,
@@ -6839,7 +6852,7 @@ function _routeStore(key, pts, s, t, workMs) {
   //   "몇 쌍을 팠나"는 완주 수가 답이다 — 동기 문에서는 값이 종전과 똑같다(미스 = 완주 1회).
   _probe.routeCold++;
   _routeColdK.add(key);
-  if (_t2230.warmDone) { const A = _t2230.coldAfter; if (_t2230K.has(key)) A.warmSet++; else A.outside++; if (A.keys.length < 40) A.keys.push(key + (_t2230K.has(key) ? ':w' : ':o') + ':' + ((state.world && state.world.day) | 0)); }   // ★[T2230] 계측 — 선계산이 끝난 뒤 콜드로 판 쌍: 데울 쌍 안(그 뒤 버려져 다시 팜) · 밖(가까운 N 곳 밖)   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
+  if (_t2230.warmDone) { const A = _t2230.coldAfter; if (_t2230K.has(key)) A.warmSet++; else A.outside++; const _qd = !!(state.routeWarmQ && state.routeWarmQ.some((p) => ((p[0].dbId <= p[1].dbId) ? `${p[0].dbId}_${p[1].dbId}` : `${p[1].dbId}_${p[0].dbId}`) === key)); if (_qd) A.queued = (A.queued | 0) + 1; if (A.keys.length < 40) A.keys.push(key + (_t2230K.has(key) ? ':w' : ':o') + ':' + ((state.world && state.world.day) | 0) + (_qd ? ':q' : '') + ':re' + (_t2244.reQ.get(key) | 0)); }   // ★[T2244] q = 그때 다시 데울 줄에 들어 있었음(버려진 뒤 유예 · 차례 안에 수요가 먼저 옴) · re = 다시 줄에 든 수   // ★[T2230] 계측 — 선계산이 끝난 뒤 콜드로 판 쌍: 데울 쌍 안(그 뒤 버려져 다시 팜) · 밖(가까운 N 곳 밖)   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
   // ★[T42] **물려받은 쌍을 다시 파면** 영속이 헛일이다 — 그 사건만 따로 센다(하네스가 0 을 요구한다).
   if (state._routePrimedKeys && state._routePrimedKeys.has(key)) _probe.routeColdPrimed++;
   state.routeCache.set(key, pts || null);
@@ -27871,6 +27884,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   T1241_SCH: { SCH_HALF_R, SCH_FARMW_R },   // ★[T1241] 사건 시뮬이 걸음 토막 끝을 일과 문턱에 맞춘다(읽기만 · 사본 0)
   t2159Stat: () => Object.assign({}, _t2159S),   // ★[T2159] 끝 줄 몫 셈
   __t2159: { job: () => _pathJob, fin: (J, n) => _routeFinish(J, n) },   // ★[T2159] 하네스 문 — 떠 있는 일 · 한 번에 고친 끝 줄(운영 함수 그대로)
+  t2244Probe: () => ({ cold: _probe.routeCold | 0, ms: _probe.routeMs | 0, max: _probe.routeMax | 0, redig: _probe.routeRedig | 0, builds: _t2244.builds, warmLeft: state.routeWarmQ ? state.routeWarmQ.length : -1, warmDone: _t2230.warmDone, coldAfter: _t2230.coldAfter, day: (state.world && state.world.day) | 0 }),   // ★[T2244] 계측만(값 무변) — 로컬 꼴 관찰기가 틱마다 싸게 읽는 셈
   init, onGameTick, deferLate, invalidateTradeDistances, npcLifeTick, lifeDebug, econDay, econDayT, t728Jumped, t2132RetSt: () => state._t2132RetSt || null, T871_ONE_CLOCK, t1295S, t1295Wp, t1295Ph, t1295DayMs: () => state.dayMs, t1337Sleep, t1337Still, t1348Farm, t1365Work, t1365Why, t1365Want, t1399Bump, t1399Gen: (vil) => (vil && _t1399G.get(vil.dbId)) || 0, t1399Rec, t1399Take, t1399Still, t1399Why, SCH_REST_IN, _t1295Stat, T1295_FARM_CLOCK, T1295_GOURD, T1316_BODY_CLOCK, T1316_SUBSTEP, t1316K, T1499_VCLOCK_WALK, T1326_HUNT_CLOCK, T1351_MINE_CLOCK, t1351MineOn: (vil) => _t1351MineOn(vil),   // ★[T871] 시계 하나 손잡이(하네스 `test-one-clock` 이 읽는다)
  
   chiefOf, chiefGreetAsk, chiefGreetHas, chiefWalking, kinWrite,   // ★[T785] 마을 칸 쓰기(회관 행)
