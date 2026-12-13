@@ -1,0 +1,3 @@
+t13b2 {"span":1202,"bodySec":2380412,"calls":2338061,"perBodySec":0.9822,"outdoor":1345424,"indoorSteps":992545,"hpIn":1120,"hpOut":202,"hp":1322,"froze":0,"npc":[1948,2020]}
+t13a {"span":1201,"bodySec":2378772,"calls":2373478,"perBodySec":0.9978,"outdoor":1360407,"indoorSteps":1012979,"hpIn":1125,"hpOut":162,"hp":1287,"froze":0,"npc":[1948,2020]}
+t13on {"span":1201,"bodySec":2378349,"calls":2379067,"perBodySec":1.0003,"outdoor":1359543,"indoorSteps":1019432,"hpIn":1121,"hpOut":158,"hp":1279,"froze":0,"npc":[1948,2020]}
