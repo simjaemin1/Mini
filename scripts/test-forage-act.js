@@ -749,8 +749,9 @@ console.log('\n⑯ [T462] 야생 군락을 딴다 — 종 집합 하나 · 품�
   ok(table.length === 4 && table.every((r) => r.mix),
     'ⓑ 야생 넷의 품목은 전부 econ 채집 믹스에 **있다**(econ 품목이 있나 — 넷 다 ○ · 새 품목 0)', table.map((r) => `${r.k}→${r.it}`).join(' · '));
   const econ = table.filter((r) => r.econ).map((r) => r.it).sort();
-  ok(econ.join('|') === 'mushroom|vegetable',
-    'ⓑ ★★kcal.js 가 같은 물건이라 하는 것 = **버섯·채소 둘**(250·250) · 꿀·포도는 kcal.js 에 줄이 없다 → 서버 품목뿐(플레이어는 딴다)',
+  //   ★[T2187 · T2206] 꿀이 kcal.js 에 줄을 얻었다(3,040 kcal/kg · USDA FDC 169640) → T458 문법 그대로 꿀도 econ 과 같은 물건이 된다(포도만 서버 품목).
+  ok(econ.join('|') === 'honey|mushroom|vegetable',
+    'ⓑ ★★kcal.js 가 같은 물건이라 하는 것 = **버섯·채소·꿀 셋**(250·250·3,040 · T2187) · 포도는 kcal.js 에 줄이 없다 → 서버 품목뿐(플레이어는 딴다)',
     table.map((r) => `${r.it} ${r.kc}kcal/kg ${r.econ ? 'econ' : '서버'}${r.stands ? '' : '(밀도 0)'}`).join(' · '));
   // ⓒ 걷는 목록 — 정본(`_t347ActItems`)과 다시 센 교집합(⑩ 의 T458 규칙 그대로)
   const ZC16 = codeOf(ZSRC);
@@ -765,8 +766,8 @@ console.log('\n⑯ [T462] 야생 군락을 딴다 — 종 집합 하나 · 품�
     const wOff = withWild(false, () => V._t347ActItems()) || [], wOn = withWild(true, () => V._t347ActItems()) || [];
     ok(wOff.join('|') === walkOf(off).join('|') && wOff.join('|') === 'fruit|twig|herb',
       'ⓒ ★끔 — 걷는 목록이 **T458 그대로**(fruit·twig·herb) · 끔 판 비트 동일', wOff.join('·'));
-    ok(wOn.join('|') === walkOf(on).join('|') && wOn.includes('mushroom') && wOn.includes('vegetable') && !wOn.includes('honey') && !wOn.includes('grape'),
-      'ⓒ ★★켬 — + 채소·버섯(econ · 발이 곳간에 넣는다) · 꿀·포도는 안 걷는다(서버 품목뿐 — 수식이 종전대로 낸다)', wOn.join('·'));
+    ok(wOn.join('|') === walkOf(on).join('|') && wOn.includes('mushroom') && wOn.includes('vegetable') && wOn.includes('honey') && !wOn.includes('grape'),
+      'ⓒ ★★켬 — + 채소·버섯·꿀(econ · 발이 곳간에 넣는다 · 꿀은 T2187 부터) · 포도는 안 걷는다(서버 품목뿐 — 수식이 종전대로 낸다)', wOn.join('·'));
     // ⓓ 세는 것 = 따는 것
     const u = withWild(true, () => on.map((k) => [k, V._lifeLootForage({ type: k, x: 0, y: 0 })]));
     ok(u.every(([, x]) => x > 0),
@@ -780,9 +781,11 @@ console.log('\n⑯ [T462] 야생 군락을 딴다 — 종 집합 하나 · 품�
     const gateK = fb.split('\n').find((l) => /kcalPerKg\(g\.item\) > 0/.test(l)), gateP = fb.split('\n').find((l) => /WILD_P\[c\] > 0/.test(l));
     const mk = (src, kc) => new Function('WILD', 'WILD_HAB', 'WILD_P', 'GROVE_KINDS', 'FORAGE_RING', '_kcalMod', `let _FK_ON = null;\n${src}\nreturn forageKinds;`)(
       { ON: () => true }, CH.WILD_HAB, P, CH.GROVE_KINDS, CH.FORAGE_RING, () => kc)();
-    const real = mk(fb, KC), noK = mk(fb.replace(gateK, ''), KC);
-    ok(LB.spots(fb, fb.replace(gateK, '')) === 1 && (!!gateK && real.join('|') === want.join('|') && noK.includes('beehive') && noK.join('|') !== want.join('|')),
-      `ⓔ ★미끼 — kcal 문 한 줄을 뺀 몸통은 **벌집을 넣는다**(ⓐ 가 빨갛다 · 자명 통과 아님) · 미끼 바꾼 자리 ${LB.spots(fb, fb.replace(gateK, ''))}`, `정본 ${real.join('·')} · 미끼 ${noK.join('·')}`);
+    //   ★[T2206] 꿀이 kcal.js 에 들어온 뒤(T2187)로는 야생 세 품목을 다 알아 문을 빼도 집합이 같다 → 꿀을 모르는 kcal(가정 · T2187 앞)로 문을 문다.
+    const KH = { kcalPerKg: (it) => (it === 'honey' ? 0 : KC.kcalPerKg(it)) };
+    const real = mk(fb, KC), realH = mk(fb, KH), noK = mk(fb.replace(gateK, ''), KH);
+    ok(LB.spots(fb, fb.replace(gateK, '')) === 1 && (!!gateK && real.join('|') === want.join('|') && !realH.includes('beehive') && noK.includes('beehive')),
+      `ⓔ ★미끼 — kcal 문 한 줄을 뺀 몸통은 kcal 이 모르는 **벌집을 넣는다**(꿀 없는 kcal 가정 · ⓐ 가 빨갛다 · 자명 통과 아님) · 미끼 바꾼 자리 ${LB.spots(fb, fb.replace(gateK, ''))}`, `정본 ${real.join('·')} · 꿀 모름 ${realH.join('·')} · 미끼 ${noK.join('·')}`);
     const KG = { kcalPerKg: (it) => (it === 'grape' ? 500 : KC.kcalPerKg(it)) };   // 가정 — kcal.js 가 포도를 알게 된 날
     const realG = mk(fb, KG), noP = mk(fb.replace(gateP, ''), KG);
     ok(LB.spots(fb, fb.replace(gateP, '')) === 1 && (!!gateP && !realG.includes('wild_vine') && noP.includes('wild_vine')),
@@ -932,7 +935,9 @@ console.log('\n⑰ [T475] 걷는 목록은 마을마다 — 그 마을 원판에
   ok(/_t347Deliver\(vil, p\)/.test(hiBody) && /_t325Deliver\(vil, p\)/.test(hiBody) && !/ToGranary\(/.test(hiBody),
     'ⓔ ★같은 두 다리(`_t347Deliver`·`_t325Deliver`)를 부른다 — 회계를 새로 안 적었다(사본 0)');
   // ⓔ 기능 — 손이 곳간으로 · 목록 밖은 손에 · 헤드리스/끔은 아무것도 안 한다
-  const hi = probe({ T347_FORAGE_ACT: '1', T325_WOOD_ACT: '1', T374_DEMAND_STOP: '1' }, `const V=require(${VP}); const P=V.__labProbe._t475Probe;
+  //   ★[T2206] 곁일(`T1422_SIDE_WORK` · T2130 켬 기본 b6d5482d6)은 `_lifeHandsIn` 첫 줄 `_t1422In` 에서 `vil._t1422Ms` · `_t1444Ms` 를 null 로 비워 칸을 남긴다 —
+  //     이 절이 재는 것은 T347 · T325 손이라 곁일은 끔으로 못 박는다(그 칸은 곁일 하네스 몫).
+  const hi = probe({ T347_FORAGE_ACT: '1', T325_WOOD_ACT: '1', T374_DEMAND_STOP: '1', T1422_SIDE_WORK: '0' }, `const V=require(${VP}); const P=V.__labProbe._t475Probe;
     const pl=new Map([[1,{inventory:{berry:3,herb:1,fiber:1}}],[2,{inventory:{wood:2}}],[3,{inventory:{}}]]);
     P.setDeps({players:pl,t347LootOf:()=>({berry:3,fiber:1,twig:1,herb:2})});
     const vil={npcPids:[1,2,3],econ:{storage:{},treasury:{},_t347Cells:2,_forageOutLast:20,_t347MixShare:0.5,_t347InflowToday:0,_t325Cells:3,_woodOutLast:10,_t325InflowToday:0,_forageActItems:['fruit','twig','herb']}};
@@ -946,7 +951,7 @@ console.log('\n⑰ [T475] 걷는 목록은 마을마다 — 그 마을 원판에
   ok(hi.fin === 4 && hi.win === 2 && hi.g === 4 && hi.pw === 1 && hi.pw2 === 1,
     'ⓔ ★★[실행] 오늘치가 **이 틱 몫**으로 적힌다(채집 4 · 목재 2) · 곳간 계측 4 · 사람 수를 `_lifeDaily` 로 넘긴다(1 · 1)', `${hi.fin} · ${hi.win} · ${hi.g} · ${hi.pw}/${hi.pw2}`);
   ok(hi.hlKeys === 'npcPids,econ' && hi.hlIn === 0, 'ⓔ ★[실행] 헤드리스(손 0) — **아무것도 안 쓴다**(칸 하나도 안 생긴다 · 비트 동일)', hi.hlKeys);
-  const hiOff = probe({ T347_FORAGE_ACT: '0', T325_WOOD_ACT: '0' }, `const V=require(${VP}); const P=V.__labProbe._t475Probe; let calls=0;
+  const hiOff = probe({ T347_FORAGE_ACT: '0', T325_WOOD_ACT: '0', T1422_SIDE_WORK: '0' }, `const V=require(${VP}); const P=V.__labProbe._t475Probe; let calls=0;
     P.setDeps({ players: { get: () => { calls++; return { inventory: { wood: 9, berry: 9 } }; } } });
     const vil={npcPids:[1,2],econ:{storage:{},_t347Cells:2,_t325Cells:3}}; P.handsIn(vil);
     console.log(JSON.stringify({ calls, keys:Object.keys(vil).join(',') }))`);
