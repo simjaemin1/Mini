@@ -39,7 +39,7 @@ const save = () => fs.writeFileSync(path.join(OUT, 'shot.json'), JSON.stringify(
     await sleep(4000);
     // 화면 안에 실린 그 종 개체 중 가장 가까운 것(conns = 클라 전역)
     r.seen = await page.evaluate(([t, X, Y]) => { let best = null; for (const c of conns.values()) { if (!c.meta || !c.resources) continue; const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
-      for (const o of c.resources.values()) { if (o.type !== t) continue; const d = Math.hypot(ox + o.x - X, oy + o.y - Y); if (!best || d < best.d) best = { d: Math.round(d), id: o.id, x: ox + o.x, y: oy + o.y, hp: o.hp, maxHp: o.maxHp }; } } return best; }, [S.t, S.x, S.y]);
+      for (const o of c.resources.values()) { if (o.type !== t) continue; const d = Math.hypot(o.x - X, o.y - Y); /* 자리 · 개체 둘 다 존 안 px */ if (!best || d < best.d) best = { d: Math.round(d), id: o.id, x: ox + o.x, y: oy + o.y, hp: o.hp, maxHp: o.maxHp }; } } return best; }, [S.t, S.x, S.y]);
     const tag = S.t.replace('_patch', '');
     await page.screenshot({ path: path.join(OUT, `${tag}-1-곁.png`) });
     if (r.seen) {
