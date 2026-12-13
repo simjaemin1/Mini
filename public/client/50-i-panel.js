@@ -419,6 +419,7 @@ function itemKo(k) {
       return;
     }
     for (const [name, r] of entries) {
+      if (r.forItem && !((inventory[r.forItem] || 0) > 0)) continue;   // ★[T2187] 구운 어종 줄은 그 물고기가 가방에 있을 때만
       const canCook = Object.entries(r.cost).every(([k, v]) => (inventory[k] || 0) >= v);
       const costStr = Object.entries(r.cost).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ${v}`).join(' · ');
       const prodStr = Object.entries(r.produces).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ×${v}`).join(' ');
@@ -664,7 +665,7 @@ function itemKo(k) {
           <div class="hint" style="margin-top:6px">마을 금고: <b>${trItems}</b></div>
           <div class="hint" style="margin-top:6px">사유지 슬롯 (Phase 14.18): <b>${countMyClaimsClient()}</b><br/><span style="font-size:10px;opacity:0.7">C=개인 (마을 땅 안만) · T=임시 (어디든) · Shift+C=마을 땅 (마을 사람만)</span></div>
           <button class="craft-btn" id="tribeGranaryBtn" style="margin-top:8px;background:var(--accent)">마을 곳간 건설 (판자12·돌8 — 마을 땅 안, 촌장)</button>
-          <div class="hint" style="font-size:10px;opacity:0.7">내 위치 북쪽 3칸에 5×3 밀폐 곳간 — 마을 사람 공유 창고, 전쟁 시 약탈 목표</div>
+          <div class="hint" style="font-size:10px;opacity:0.7">내 위치 ${(typeof DirWord !== 'undefined' && DirWord && DirWord.dirWord) ? DirWord.dirWord(0, -1) : '해 뜨는 북쪽'} 3칸에 5×3 밀폐 곳간 — 마을 사람 공유 창고, 전쟁 시 약탈 목표</div>
           ${warsHtml}
           ${declareHtml}
           <div class="hint" style="margin-top:8px">마을 사람:</div>

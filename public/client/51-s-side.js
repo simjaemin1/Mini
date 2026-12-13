@@ -732,7 +732,7 @@
           { id: 'water_bottle', msgType: 'cook', icon: itemIconHtml('water_bottle', 34, ''), name: '물병', cost: { fiber: 2 }, needCampfire: true },
         ];
       } else {
-        items = Object.entries(cr).map(([id, r]) => ({
+        items = Object.entries(cr).filter(([, r]) => !(r.forItem && !((inventory[r.forItem] || 0) > 0))).map(([id, r]) => ({   // ★[T2187] 구운 어종 줄은 그 물고기가 있을 때만
           id, msgType: 'cook', icon: itemIconHtml(id, 34, ''),
           name: r.label || id, cost: r.cost || {}, needCampfire: true,
         }));
