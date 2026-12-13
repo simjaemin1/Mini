@@ -419,6 +419,7 @@ function itemKo(k) {
       return;
     }
     for (const [name, r] of entries) {
+      if (r.forItem && !((inventory[r.forItem] || 0) > 0)) continue;   // ★[T2187] 구운 어종 줄은 그 물고기가 가방에 있을 때만
       const canCook = Object.entries(r.cost).every(([k, v]) => (inventory[k] || 0) >= v);
       const costStr = Object.entries(r.cost).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ${v}`).join(' · ');
       const prodStr = Object.entries(r.produces).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ×${v}`).join(' ');

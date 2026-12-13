@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 8   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 12   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -127,7 +127,7 @@ function run(src) {
   ];
   let same = 0;
   for (const S of states) {
-    const a = plan(S);
+    const a = plan(Object.assign({}, S, { bag: { food_cooked: 1 } }));   // ★[T2188] 같은 가방으로 견준다(부탁 칸이 가방을 읽는다 — 몸 단계만 다르게)
     for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: 1 }]) { if (JSON.stringify(plan(Object.assign({}, S, { bodyNeed: bn, water: () => w1, bag: { food_cooked: 1 } }))) === JSON.stringify(a)) same++; }
   }
   r.same = same === states.length * 2; r.sameTxt = `${same}/${states.length * 2}`;
@@ -211,7 +211,76 @@ function cmp(src, old) {
   const a = TP({ verb: 'fell' }), b = TP({ verb: 'quarry' });
   const fa = (q) => q.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');
   return { same: same === n, sameTxt: `${same}/${n}`, toolWhere: !!(a && fa(a).indexOf('지금 자갈 0개, 잔가지 2개, 풀 1개가 있습니다. 자갈은 바위 곁에서 [E] 키로 얻습니다.') >= 0 && a.target && a.target.x === px(5, 5).x && a.noun === '바위'),
-    toolTxt: a ? fa(a) : '', toolHint: !!(b && fa(b).split('자갈은 바위 곁에서').length === 2 && b.target && b.target.x === px(5, 5).x) };
+    toolTxt: a ? fa(a) : '', toolHint: !!(b && fa(b).split('자갈은 바위 곁에서').length === 2 && b.target && b.target.x === px(5, 5).x && fa(b).indexOf('[E] 키로 줍습니다.') >= 0) };   // [T2188] 보이는 바위면 키도
+}
+// ⑩ [T2188] 부탁 칸이 얻는 걸음을 바로 건다 — 나무(돌도끼 사다리) · 약초(쪽 + 걸음) · 광석만(한 줄) · 여럿이면 맨손 것 먼저 · 서 있는 마을 먼저 · 먼 마을은 다 모은 뒤에만
+function quest(src) {
+  const X = { console, Math, JSON, Map, Set, WeakMap, Array, Object, String, Number, Date, isFinite, document: fakeDom(), innerWidth: 1440, innerHeight: 900, uiCfg: {}, window: {}, conns: new Map(), primaryZoneId: 'hanbando', myAbsPredicted: { x: 0, y: 0 } };
+  vm.createContext(X); vm.runInContext(src, X); vm.runInContext(VVJ, X); X.CL_BUILDING_SIZE = CELL; X.isTerrainBlockedAtAbs = () => false;
+  const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL }), me = px(0, 0);
+  const res = [{ type: 'tree', x: px(6, 0).x, y: px(6, 0).y }, { type: 'rock', x: px(5, 5).x, y: px(5, 5).y }, { type: 'herb', x: px(-7, 3).x, y: px(-7, 3).y }, { type: 'berry_bush', x: px(-9, 0).x, y: px(-9, 0).y }];
+  X.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, simVillages: [], buildings: new Map(), resources: new Map(res.map((q, i) => [i + 1, Object.assign({ hp: 5, r: 10 }, q)])) }; X.myAbsPredicted = { x: me.x, y: me.y };
+  const nr = (types) => { X.__ty = types; return vm.runInContext('onbNearRes(__c, __ty)', X); };
+  const ko = (k) => ({ wood: '나무', stone: '돌', herb: '약초', tree: '나무', rock: '바위', ore_gold: '금 광석', pebble: '자갈', twig: '잔가지', fiber: '풀', berry_bush: '덤불', crude_axe: '조잡한 돌도끼', crude_pick: '조잡한 돌괭이', pickaxe: '곡괭이', hide: '가죽', crude_blade: '조잡한 돌날' }[k] || k);
+  const T = { bare: { herb: ['herb'], pebble: ['rock'], twig: ['berry_bush'], fiber: ['berry_bush'] }, via: { wood: { verb: 'chop', res: 'tree' }, stone: { verb: 'quarry', res: 'rock' } },
+    verbs: { chop: { ok: ['crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['crude_pick'], make: 'crude_pick', act: '돌을 캘', hint: '자갈은 바위 곁에서 맨손으로 주울 수 있습니다.' }, attack: { ok: ['crude_blade'], make: 'crude_blade', act: '싸울' } } };
+  const RC = { crude_axe: { cost: { pebble: 2, twig: 1, fiber: 2 } }, crude_pick: { cost: { pebble: 3, twig: 1, fiber: 2 } }, pickaxe: { cost: { wood: 3, stone: 5 } } };
+  const A = { 1: { x: px(0, -5).x, y: px(0, -5).y, name: '어촌1' }, 2: { x: px(0, 4).x, y: px(0, 4).y, name: '농촌13' }, 3: { x: px(0, -1700).x, y: px(0, -1700).y, name: '농촌22' } };
+  const row = (item, remain, rewQty) => ({ item, remain, qty: remain, filled: 0, rewItem: 'food', rewQty, give: [item] });
+  const I0 = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', '요즘 나무가 달리네.', '해 뜨는 북쪽 강가로 가 보게.'], quest: { item: 'wood', remain: 4, qty: 4, rewQty: 8 } }, nearVid: 1, me: { x: me.x, y: me.y }, off: { x: 0, y: 0 },
+    anchor: (v) => A[v] || null, itemKo: ko, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: T, recipes: RC, bag: {}, tools: [], nearRes: nr, boards: () => null, bodyNeed: { thirst: 0, hunger: 0 } }, extra || {});
+  const P = (I) => { X.__I = I; const q = vm.runInContext('onbNextPlan(__I)', X); return q ? Object.assign(JSON.parse(JSON.stringify(q)), { txt: q.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('') }) : null; };
+  const B = (m) => (v) => (m[v] ? { rows: m[v] } : null);
+  const r = {};
+  const a = P(I0());   // 판 없음 · 촌장 첫 부탁(나무 4) · 빈 가방
+  r.wood = !!(a && a.txt.indexOf('어촌1 마을 부탁입니다. 나무 4개를 구해 오면 됩니다.') >= 0 && a.txt.indexOf('조잡한 돌도끼') >= 0 && a.txt.indexOf('자갈은 바위 곁에서 [E] 키로 얻습니다.') >= 0 && a.target && a.target.x === px(5, 5).x); r.woodTxt = a ? a.txt : '';
+  const a2 = P(I0({ tools: [{ id: 't1', type: 'crude_axe', d: 50 }], held: 't1' }));   // 도끼를 들었다 → 본 나무 쪽 + [E]
+  r.woodTree = !!(a2 && a2.stage === 'quest' && a2.noun === '나무' && a2.target && a2.target.x === px(6, 0).x && a2.txt.indexOf('나무 곁에서 [E] 키로 나무를 벨 수 있습니다.') >= 0); r.woodTreeTxt = a2 ? a2.txt : '';
+  const b = P(I0({ boards: B({ 1: [row('herb', 1, 3)] }) }));
+  r.herb = !!(b && b.noun === '약초' && b.target && b.target.x === px(-7, 3).x && b.where && b.where.steps > 0 && b.txt.indexOf('약초는 약초 곁에서 [E] 키로 얻습니다.') >= 0); r.herbTxt = b ? b.txt : '';
+  const c = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }) }));
+  r.ore = !!(c && !c.target && c.noWay && c.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다 — 곡괭이는 나무 3 · 돌 5.') >= 0); r.oreTxt = c ? c.txt : '';
+  const d = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7), row('wood', 5, 59), row('herb', 1, 1)] }) }));
+  const d2 = P(I0({ boards: B({ 1: [row('ore_gold', 1, 70), row('wood', 5, 59), row('stone', 1, 23)] }) }));
+  r.order = !!(d && d.qItem === 'herb' && d2 && d2.qItem === 'wood'); r.orderTxt = `${d && d.qItem} · ${d2 && d2.qItem}`;
+  const e = P(I0({ nearVid: 2, boards: B({ 1: [row('wood', 4, 8)], 2: [row('herb', 1, 2)] }) }));
+  r.here = !!(e && e.qVid === 2 && e.txt.indexOf('농촌13 마을 부탁입니다.') >= 0);
+  const f = P(I0({ nearVid: null, greet: { vid: 3, lines: [], quest: { item: 'herb', remain: 1, qty: 1, rewQty: 1 } }, state: { vid: 3 } }));
+  const f2 = P(I0({ nearVid: null, greet: { vid: 3, lines: [], quest: { item: 'herb', remain: 1, qty: 1, rewQty: 1 } }, state: { vid: 3 }, bag: { herb: 1 } }));
+  r.far = !!(f && f.txt.indexOf('다 모으면') < 0 && f.noun === '약초' && f2 && f2.txt.indexOf('다 모았습니다. 마을 한복판에서 [Shift N] 키로 납품하십시오.') >= 0 && f2.target && f2.target.y === A[3].y); r.farTxt = `${f ? f.txt : ''} → ${f2 ? f2.txt : ''}`;
+  const g = P(I0({ bag: { wood: 4 } }));
+  const h = P(I0({ boards: B({ 1: [row('stone', 1, 23)] }), bag: { pebble: 3, twig: 1 } }));   // 돌 부탁 · 돌괭이 재료 풀만 모자람(그 문의 hint 는 자갈만 말함)
+  r.fiberWhere = !!(h && h.txt.indexOf('풀은 덤불 곁에서 [E] 키로 얻습니다.') >= 0 && h.target && h.target.x === px(-9, 0).x); r.fiberTxt = h ? h.txt : '';
+  const k2 = P(I0({ need: { verb: 'quarry' }, needSoft: true }));   // 바위 곁 맨손 줍기가 남긴 돌괭이 말(거절 아님) — 나무 부탁 걸음이 앞
+  r.softKeep = !!(k2 && k2.txt.indexOf('조잡한 돌도끼') >= 0 && k2.txt.indexOf('나무 4개를 구해 오면') >= 0);
+  r.done = !!(g && g.txt.indexOf('나무 4개를 다 모았습니다.') >= 0 && !g.target);
+  // ⑪ [T2195] 「사유지 터 잡기」 — 가입 뒤 빈터 · 터 값 나무 12 · 돌 8 — 모자란 것만 사다리 · 다 있음 → [C] · 빈터 밖이면 빈터 쪽
+  const lotAt = px(-3, -3), CJ = (extra) => I0(Object.assign({ state: { vid: 1, lotOk: true, lot: { x: lotAt.x, y: lotAt.y, r: 60 } }, join: { member: true, offer: null }, firstJoin: { cost: { wood: 12, stone: 8 } }, greet: { vid: 1, lines: [] } }, extra || {}));
+  const c1 = P(CJ({ bag: { stone: 5 }, inv: { wood: 0, stone: 5 } }));   // 나무 모자람 → 돌도끼 사다리(자갈은 바위 곁)
+  r.cWood = !!(c1 && c1.claimStep && c1.cItem === 'wood' && c1.txt.indexOf('터를 잡으려면 나무 12개와 돌 8개가 있어야 합니다. 지금 나무 0개와 돌 5개가 있습니다.') >= 0 && c1.txt.indexOf('조잡한 돌도끼') >= 0 && c1.target && c1.target.x === px(5, 5).x); r.cWoodTxt = c1 ? c1.txt : '';
+  const c2 = P(CJ({ bag: { wood: 12, stone: 5 }, inv: { wood: 12, stone: 5 }, tools: [{ id: 'p1', type: 'crude_pick', d: 50 }], held: 'p1' }));   // 돌 모자람 · 돌괭이 듦 → 본 바위 쪽 + [E] + 다 모이면 빈터에서 [C]
+  r.cStone = !!(c2 && c2.claimStep && c2.cItem === 'stone' && c2.noun === '바위' && c2.target && c2.target.x === px(5, 5).x && /바위 곁에서 \[E\] 키로 돌을 캘 수 있습니다\. 다 모이면 빈터에서 \[C\] 키로 터를 잡습니다\.$/.test(c2.txt)); r.cStoneTxt = c2 ? c2.txt : '';
+  const c3 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 } }));   // 다 있음 · 빈터 밖 → 빈터 쪽
+  const c4 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y } }));   // 다 있음 · 빈터 안 → [C]
+  const c5 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null } }));
+  const c6 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null, sx: 3, sy: 0 } }));   // 막힌 칸 셋이 동쪽(dx +1) → 반대쪽 낱말
+  const wW = DW.dirWord(-1, 0); r.cAway = !!(c6 && wW && c6.txt.indexOf(`발밑 집터에 막힌 칸이 3개 있습니다 — ${wW}으로 한두 걸음 옮기십시오.`) >= 0); r.cAwayTxt = c6 ? c6.txt : '';
+  r.cGo = !!(c3 && c3.claimStep && c3.stage === 'claim' && c3.target && c3.target.x === lotAt.x); r.cGoTxt = c3 ? c3.txt : '';
+  r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
+  return r;
+}
+// ⑪′ [T2195] 집터 미리보기 조건(제품 `lotPreviewWant` · 32-m-render) — 터 걸음이거나 가방에 터 값이 다 있을 때만 · 내 땅이 서면 끝
+function lotWant(src) {
+  const X = { Math, Object, uiCfg: { firstLot: { cost: { wood: 12, stone: 8 } } }, myPlayerId: 'me', conns: new Map([['z', { claims: new Map() }]]), onbNextLast: null, inventory: {} };
+  vm.createContext(X); vm.runInContext(src.slice(src.indexOf('  let lotPreview = null'), src.indexOf('  function lotPreviewOnMsg')), X);
+  const W = (st) => { Object.assign(X, st); return vm.runInContext('lotPreviewWant()', X); };
+  const r = {};
+  r.idle = W({ onbNextLast: { stage: 'enter', claimStep: false }, inventory: { wood: 3 } }) === false;
+  r.step = W({ onbNextLast: { stage: 'tool', claimStep: true }, inventory: {} }) === true;
+  r.bag = W({ onbNextLast: { stage: 'rest', claimStep: false }, inventory: { wood: 12, stone: 8 } }) === true;
+  X.conns.get('z').claims.set('c1', { ownerPid: 'me', kind: 'personal', state: 'active' });
+  r.mine = W({ onbNextLast: { stage: 'claim', claimStep: true }, inventory: { wood: 12, stone: 8 } }) === false;
+  return r;
 }
 const LOB = rd('public/client/70-lobby.js');
 console.log('\n① ~ ⑥ 「지금 할 일」 몸이 급한 걸음(제품 `onbNextPlan` · `onbBodyPlan` · `onbWaterNear` · `onbBodyNeed` · `onbBoardFood` · `onbLandNoticePick`)');
@@ -247,8 +316,31 @@ if (OLD) {
   const Q = cmp(LOB, OLD);
   ok(Q.same, '★⑧′ 몸 멀쩡 · 가방에 먹을 것 있음 = 고치기 전(T2167 끝)과 칸 바이트 같음(여러 칸 · 단계 0 · 1)', Q.sameTxt);
   ok(Q.toolWhere, '★⑨ 도구 칸 "자갈 0개"에 어디서 한 줄 + 목표 = 본 바위', Q.toolTxt);
-  ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 하고 목표(본 바위)만 닮');
+  ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 하고 목표(본 바위)와 누를 키만 닮(T2188)');
 } else console.log('  · ⑧′ ⑨ 옛 글자(24d67b921)를 못 읽어 건너뜀(얕은 받음)');
+console.log('\n⑩ [T2188] 부탁 칸이 얻는 걸음을 바로 건다(제품 `onbQuestPlan` · `onbQuestPick` · `onbToolPlan` · `onbBareWhere`)');
+const QZ = quest(LOB);
+ok(QZ.wood, '★⑩ 나무 부탁 + 빈 가방 → 막혀 보기 전에 돌도끼 사다리(재료 "어디서" + 본 바위 목표)가 바로', QZ.woodTxt);
+ok(QZ.woodTree, '⑩ 도끼를 들었으면 본 나무 쪽 + [E]', QZ.woodTreeTxt);
+ok(QZ.herb, '★⑩ 약초 부탁 → 약초 쪽 + 걸음 + [E]', QZ.herbTxt);
+ok(QZ.ore, '★⑩ 광석만 남으면 표에 있는 사실 한 줄(곡괭이 값 = 레시피 · 광맥 쪽은 안 말함)', QZ.oreTxt);
+ok(QZ.order, '★⑩ 여럿이면 빈손에서 가까운 것 먼저(맨손 약초 < 도구 나무 · 같은 갈래면 갚는 수 큰 것 · 광석은 갚음이 커도 뒤)', QZ.orderTxt);
+ok(QZ.here, '⑩ 서 있는 마을 판이 먼저(인사한 마을 부탁보다)');
+ok(QZ.far, '⑩ 내는 마을이 300걸음 넘게 멀면 "다 모으면" 줄은 다 모은 뒤에만 · 다 모으면 그 마을로', QZ.farTxt);
+ok(QZ.fiberWhere, '★⑩ 도구 문 hint 가 자갈만 말할 때 풀이 모자라면 "풀은 덤불 곁에서 [E]" + 덤불 목표(T2188 판 돌괭이 칸 210 ~ 316초)', QZ.fiberTxt);
+ok(QZ.softKeep, '★⑩ 바위 곁 맨손 줍기가 남긴 돌괭이 말(거절 아님)보다 부탁 걸음이 앞(T2188 판 — 자갈을 돌괭이에 써 버림)');
+ok(QZ.done, '⑩ 다 모았고 그 마을 안이면 [Shift N] 내기(목표 없음)');
+console.log('\n⑪ [T2195] 「사유지 터 잡기」 — 모자란 터 값만 사다리 · 다 모이면 빈터에서 [C] · 집터 미리보기는 터 걸음일 때만(제품 `onbClaimFetch` · `onbJoinPlan` · `lotPreviewWant`)');
+ok(QZ.cWood, '★⑪ 나무 0 · 돌 5 → 머리 "터를 잡으려면 나무 12개와 돌 8개 … 지금 나무 0개와 돌 5개" + 돌도끼 사다리 · 자갈 바위 쪽', QZ.cWoodTxt);
+ok(QZ.cStone, '★⑪ 나무 12 · 돌 5 · 돌괭이 듦 → 본 바위 쪽 + [E] + "다 모이면 빈터에서 [C]"', QZ.cStoneTxt);
+ok(QZ.cGo, '⑪ 다 있고 빈터 밖 → 빈터 쪽(터 걸음 꼬리표)', QZ.cGoTxt);
+ok(QZ.cAway, '★⑪ 막힌 칸이 한쪽에 몰렸으면 그 반대쪽 낱말로 "…으로 한두 걸음"(T2195 판 임업2 315초)', QZ.cAwayTxt);
+ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3(고르게) → 마을 가운데 반대쪽으로 "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
+const LW = lotWant(rd('public/client/32-m-render.js'));
+ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
+ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
+ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
+ok(LW.mine, '⑪′ 미리보기 — 내 개인 땅이 서면 안 뜸(종전)');
 {
   const a = "    if (water(x, y) && !sea(x, y)) return 'fresh';\n", b = "    if (water(x, y)) return 'fresh';\n";
   const n = LOB.split(a).length - 1, R1 = run(LOB.split(a).join(b));
@@ -286,6 +378,22 @@ if (OLD) {
   const a2 = 's = onbBareWhere(I, miss);', b2 = 's = null;';
   const n2 = LOB.split(a2).length - 1, Q8 = cmp(LOB.split(a2).join(b2), OLD);
   ok(n2 === 1 && !Q8.toolWhere, '★미끼 ⑧ 도구 칸에서 "어디서" 줄을 걷으면(바꾼 자리 1) 빨강(T2173)', `바꾼 자리 ${n2}`);
+}
+{
+  const a = '      if (qp) { p = qp; p.questStep = true; }', b = '';
+  const n = LOB.split(a).length - 1, Q9 = quest(LOB.split(a).join(b));
+  ok(n === 1 && !Q9.wood && !Q9.herb, '★미끼 ⑨ 부탁 걸음을 칸에 안 걸면(바꾼 자리 1) 종전 "마을 한복판 Shift N" 칸이라 빨강(T2188)', `바꾼 자리 ${n}`);
+  const a2 = '  if ((T.bare || {})[k] && (T.bare[k] || []).length) return 1;', b2 = '  if ((T.bare || {})[k] && (T.bare[k] || []).length) return 2;';
+  const n2 = LOB.split(a2).length - 1, Q10 = quest(LOB.split(a2).join(b2));
+  ok(n2 === 1 && !Q10.order, '★미끼 ⑩ 맨손 부탁을 도구 부탁과 같은 갈래로 치면(바꾼 자리 1) 갚음 큰 나무가 앞서 빨강(T2188)', `바꾼 자리 ${n2} · ${Q10.orderTxt}`);
+}
+{
+  const a = '  const cf = onbClaimFetch(I, K, cost);\n  if (cf) return cf;\n', b = '';
+  const n = LOB.split(a).length - 1, Q11 = quest(LOB.split(a).join(b));
+  ok(n === 1 && !Q11.cWood && !Q11.cStone, '★미끼 ⑪ 터 칸에 사다리를 안 걸면(바꾼 자리 1) 종전 "빈터로 가라 · 나무 0개" 칸이라 빨강(T2195)', `바꾼 자리 ${n}`);
+  const RS = rd('public/client/32-m-render.js'), a2 = '    return lotPreviewTime();\n', b2 = '    return true;\n';
+  const n2 = RS.split(a2).length - 1, L12 = lotWant(RS.split(a2).join(b2));
+  ok(n2 === 1 && !L12.idle, '★미끼 ⑫ 미리보기 조건을 걷으면(바꾼 자리 1) 터 걸음 밖에서도 떠서 빨강(T2195)', `바꾼 자리 ${n2}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

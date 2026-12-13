@@ -948,8 +948,29 @@
   "meat": "meat_raw"
  },
  "_가공같은그림": {
-  "_": "[T2051] 가공 같은 그림 — 원물마다 따로 선 가공품(훈제 사냥 고기 · server/game-meat.js ⑤ smokeItems)이 같은 가공의 대표 그림을 빌린다(새 PNG 0 · 라벨은 제 이름 그대로). 클라 public/client/43-i-icon.js 한 줄이 이 칸을 읽는다(제 그림이 있는 키는 안 덮는다). scripts/test-t2043-game-preserve.js 가 이 표를 smokeItems 와 견준다.",
+  "_": "[T2051] 가공 같은 그림 — 원물마다 따로 선 가공품(훈제 사냥 고기 · server/game-meat.js ⑤ smokeItems · [T2187] 구운 어종 · server/fish-grill.js iconMap)이 같은 가공의 대표 그림을 빌린다(새 PNG 0 · 라벨은 제 이름 그대로). 클라 public/client/43-i-icon.js 한 줄이 이 칸을 읽는다(제 그림이 있는 키는 안 덮는다). scripts/test-t2043-game-preserve.js 가 이 표를 smokeItems 와 견준다.",
   "smoked_meat_game": "smoked_meat",
-  "smoked_meat_bear": "smoked_meat"
+  "smoked_meat_bear": "smoked_meat",
+  "grilled_anchovy": "fish_cooked",
+  "grilled_carp": "fish_cooked",
+  "grilled_cod": "fish_cooked",
+  "grilled_crab": "fish_cooked",
+  "grilled_herring": "fish_cooked",
+  "grilled_octopus": "fish_cooked",
+  "grilled_pollock": "fish_cooked",
+  "grilled_salmon": "fish_cooked",
+  "grilled_sardine": "fish_cooked",
+  "grilled_shrimp": "fish_cooked",
+  "grilled_squid": "fish_cooked",
+  "grilled_trout": "fish_cooked",
+  "grilled_barbel": "fish_cooked",
+  "grilled_catfish": "fish_cooked",
+  "grilled_crucian": "fish_cooked",
+  "grilled_eel": "fish_cooked",
+  "grilled_loach": "fish_cooked",
+  "grilled_mandarin": "fish_cooked",
+  "grilled_minnow": "fish_cooked",
+  "grilled_snakehead": "fish_cooked",
+  "grilled_sweetfish": "fish_cooked"
  }
 }

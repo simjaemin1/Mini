@@ -1754,6 +1754,7 @@
       //   9초 뒤에 사라졌고, **어느 의뢰에 낼지 고를 길이 없었다**.
       //   ⇒ 그 문자열 조립은 통째로 지웠다(토스트 경로 0 — 판이 정본이다).
       //     그리기는 `47-s-board.js` 하나다. 여기서는 넘기기만 한다(연대기와 같은 접점 문법).
+      if (typeof onbBoardTake === 'function' && onbBoardTake(bd)) { /* ★[T2188] 「지금 할 일」 칸이 조용히 물은 판 — 줄만 받고 판 창은 안 연다 */ } else
       boardOnMessage(bd);
     } else if (msg.type === 'grudge_me') {
       grudgeMeOnMessage(msg);   // ★[T1494] 나를 미워하는 마을(켬에서만 온다 · 그리기는 50-i-panel.js 마을 판)
