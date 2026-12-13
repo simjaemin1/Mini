@@ -2531,10 +2531,12 @@
     }
 
     // === 5) 인접 존 방향 화살표 (4방향) ===
-    drawNeighborArrow(pConn.meta.east, '동');
-    drawNeighborArrow(pConn.meta.west, '서');
-    drawNeighborArrow(pConn.meta.north, '북');
-    drawNeighborArrow(pConn.meta.south, '남');
+    //   ★[T2190] 이름표 = 방위말 정본(`public/dir-word.js` · 세계 동 · 서 · 북 · 남 → 화면에서 보는 쪽) · 화살 자리는 그대로(세계 자리 투영)
+    const _nbW = (dx, dy, old) => (typeof DirWord !== 'undefined' && DirWord && DirWord.dirWord) ? DirWord.dirWord(dx, dy) : old;
+    drawNeighborArrow(pConn.meta.east, _nbW(1, 0, '동'));
+    drawNeighborArrow(pConn.meta.west, _nbW(-1, 0, '서'));
+    drawNeighborArrow(pConn.meta.north, _nbW(0, -1, '북'));
+    drawNeighborArrow(pConn.meta.south, _nbW(0, 1, '남'));
     // === 5a) ★[T110] 쓰러진 사람 방향 화살 — 안개 위 UI 층(인접 존 화살과 같은 자리·같은 문법) ===
     window.__downedArrowN = drawDownedArrows();
     window.__followArrowN = drawFollowArrow();   // ★[T147] 따라가기 화살 — 외침과 같이 뜬다

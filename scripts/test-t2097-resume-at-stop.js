@@ -28,7 +28,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const ZF = path.join(ROOT, 'server', 'zone.js'), VF = path.join(ROOT, 'server', 'villages.js');
 const FIX = "require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);";
-const GUARD = "if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }";   // ★[T2104] 게임 틱 머리 — 얼었다 깸
+const GUARD = "if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) { lastTick += _sh; _t2192Shift(_sh); } } _t2104Ran = true; }";   // ★[T2192] 깬 틈을 네 시계에도   // ★[T2104] 게임 틱 머리 — 얼었다 깸
 const MARK = "require('./t2097-resume').mark(state.epoch), ";
 const WAKE = '  _t2120Wake(now);';   // ★[T2120] 마을 틱 머리 — 끔 · 얼었다 깸의 날 뜀   // ★[T2102] 저장 앵커의 쌓인 밀림 칸
 const H8 = 8 * 3600000;
