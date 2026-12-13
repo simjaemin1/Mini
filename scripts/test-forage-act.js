@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 6   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 7   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-forage-act.js — 채집 행위 이식 (T347) ====================================
 //
 // ★왜 [설계/설계_생산_실체.md §1 · 재민 09-22 · 지시 T347]
@@ -1375,6 +1375,12 @@ console.log('\n⑫ 접점 심볼');
   ok(anc.every(Boolean), '㉔ ★존 · 클라 닻 — 개체가 설 때 철 칸 · 철 바뀌는 날 한 번 훑기(평시 낱말 비교) · 철 밖 따기 글 · 철 밖 버섯 · 나물 안 그림', anc.map((x) => x ? 1 : 0).join(''));
   const bait = ZS.replace('if (se === _t2222Se) return;', 'if (false) return;');
   ok(LB.spots(ZS, bait) === 1 && !/if \(se === _t2222Se\) return;/.test(bait), `㉔ ★미끼 — 철 훑기의 평시 되돌아감을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
+  // ★[T2234] 「지금 할 일」(70-lobby `onbNearRes`)은 철 밖 군락(`wsOff`)을 권하지 않고 · 땅 E(`onbLandWarn`)는 안 보이는 철 밖 버섯 · 나물을 안 고른다(벌통은 서 있어 고름 — 서버 `_t2208Pick` 와 같은 가름)
+  const LBY = fs.readFileSync(path.join(ROOT, 'public', 'client', '70-lobby.js'), 'utf8');
+  const RX_NEAR = /types\.indexOf\(r\.type\) < 0 \|\| !\(r\.hp > 0\) \|\| r\.wsOff\) continue;/, RX_LAND = /!\(r\.hp > 0\) \|\| \(r\.wsOff && r\.type !== 'beehive'\)\) continue;/;
+  ok(RX_NEAR.test(LBY) && RX_LAND.test(LBY), '㉔ ★[T2234] 「지금 할 일」 닻 — 철 밖 군락은 권하지 않음 · 땅 E 는 안 보이는 철 밖 군락을 안 고름', `${RX_NEAR.test(LBY) ? 1 : 0}${RX_LAND.test(LBY) ? 1 : 0}`);
+  const bait2 = LBY.replace('!(r.hp > 0) || r.wsOff) continue;', '!(r.hp > 0)) continue;');
+  ok(LB.spots(LBY, bait2) === 1 && !RX_NEAR.test(bait2), `㉔ ★[T2234] 미끼 — 권하기에서 철 칸 가름을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(LBY, bait2)}`);
 }
 console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
