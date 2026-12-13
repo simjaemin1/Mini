@@ -1970,8 +1970,13 @@ function onbMyLotFloor(c) {
     if (!g || !g.item || !(g.count > 0) || g.inst || g.tool) continue;
     if (mine.some((cl) => g.x >= cl.x && g.x < cl.x + cl.w && g.y >= cl.y && g.y < cl.y + cl.h)) items[g.item] = (items[g.item] || 0) + g.count;
   }
-  return { seen: true, items };
+  //   ★[T2236 · T2229 고침] "보인다" = 내 집터가 둘레(`ONB_LOT_SEEN` px) 안 — 종전엔 존이 실은 터 목록에 있기만 하면 참이라
+  //     임업2 손님이 4,600 px(약 145칸) 밖에서 "집터에 내려놓고 가십시오" 를 듣고 되돌아가다 막혔다(T2236 판). 가져오기 줄은 멀어도 그대로(쓸 것이 거기 있다).
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, ox = (c.meta && c.meta.worldOffsetX) || 0, oy = (c.meta && c.meta.worldOffsetY) || 0;
+  const near = !!me && mine.some((cl) => Math.hypot(Math.max(ox + cl.x - me.x, 0, me.x - (ox + cl.x + cl.w)), Math.max(oy + cl.y - me.y, 0, me.y - (oy + cl.y + cl.h))) <= ONB_LOT_SEEN);
+  return { seen: near, items };
 }
+const ONB_LOT_SEEN = 480;   // [T2236] 집터가 "보인다"(화면 반 폭 남짓 · 15칸)
 function onbEnsureNext() {
   let el = document.getElementById('onbNext');
   if (el) return el;

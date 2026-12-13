@@ -538,7 +538,12 @@ function held(src) {
   X.__a = { stone: 4 }; X.__b = { stone: 7, food: 59 }; vm.runInContext('onbMinedNote(__a, __b)', X);
   if (X.__f) X.__f();
   X.window.__eRepeat = null; X.__a = { stone: 7 }; X.__b = { stone: 9 }; vm.runInContext('onbMinedNote(__a, __b)', X); if (X.__f) X.__f();
-  return { gPick, gBare, gAxe, m1, m2, m3, m4, N, want };
+  // [T2236 · T2229 고침] 내 집터가 "보인다" = 둘레 480 px 안 — 4,600 px 밖이면 거짓(내려놓기 줄 없음) · 바닥 짐 수는 그대로
+  X.myPlayerId = 'me'; X.myAbsPredicted = { x: me.x, y: me.y };
+  const lotC = (dx) => ({ meta: { worldOffsetX: 0, worldOffsetY: 0 }, claims: new Map([[1, { ownerPid: 'me', kind: 'personal', x: me.x + dx, y: me.y, w: 96, h: 96 }]]), groundItems: new Map([[9, { item: 'stone', count: 30, x: me.x + dx + 10, y: me.y + 10 }]]) });
+  X.__lc = lotC(100); const lfNear = JSON.stringify(vm.runInContext('onbMyLotFloor(__lc)', X));
+  X.__lc = lotC(4600); const lfFar = JSON.stringify(vm.runInContext('onbMyLotFloor(__lc)', X));
+  return { lfNear, lfFar, gPick, gBare, gAxe, m1, m2, m3, m4, N, want };
 }
 {
   const H = held(LOB);
@@ -548,6 +553,7 @@ function held(src) {
   ok(H.m2 === '돌 6개를 캤습니다(짐 +24 kg). 이 걸음에는 돌 5개면 됩니다 — 더 캐면 걸음이 느려집니다.', '[T2236] ② 알림 — 걸음 몫(돌 5)을 넘김', H.m2);
   ok(H.m3 === '' && H.m4 === '나무 3개를 캤습니다(짐 +9 kg).', '[T2236] ② 한 개는 말 없음(종전) · 넘침 없으면 머리만', `${JSON.stringify(H.m3)} · ${H.m4}`);
   ok(H.N.length === 1 && H.N[0] === '돌 6개를 캤습니다(짐 +24 kg). 지금 걸음에는 돌이 들지 않습니다 — 더 캐면 걸음이 느려집니다.', '[T2236] ② 인벤 스냅샷 둘(돌 +3 · +3 · 곡식 삯 59 는 안 셈) → 한 줄 · E 를 뗀 뒤 늘어난 것은 안 셈', JSON.stringify(H.N));
+  ok(H.lfNear === '{"seen":true,"items":{"stone":30}}' && H.lfFar === '{"seen":false,"items":{"stone":30}}', '[T2236 · T2229 고침] 내 집터 "보임" = 둘레 480 px 안(100 px 참 · 4,600 px 거짓) · 바닥 짐 수는 둘 다', `${H.lfNear} · ${H.lfFar}`);
   const a = "    if (!prev || !next || typeof equipped === 'undefined' || !equipped || !window.__eRepeat) return;", b = "    if (!prev || !next || typeof equipped === 'undefined' || !equipped) return;";
   const n = LOB.split(a).length - 1, H2 = held(LOB.split(a).join(b));
   ok(n === 1 && H2.N.length !== 1, '★미끼 ⑮ E 를 누르는 동안만 세는 조건을 걷으면(바꾼 자리 1) 뗀 뒤 몫도 세어 빨강(T2236)', `바꾼 자리 ${n} · 알림 ${H2.N.length}`);
