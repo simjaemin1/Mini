@@ -31,7 +31,7 @@ console.log = _l;
 const say = (s) => process.stdout.write(s + '\n');
 const HB = 'hanbando', ZONE3 = ['hanbando', 'nippon', 'jungwon_n'];
 const HASWILD = !!(CH.WILD && CH._wildClass);
-const setWild = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES; };
+const setWild = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0'; };
 
 //   채집 반경(셀) — T347 이 쓰는 그 식을 **정본에서 읽어** 다시 푼다
 function forageR() {

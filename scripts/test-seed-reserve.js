@@ -103,7 +103,7 @@ function child(env, mutate) {
       console.log = l;
       process.stdout.write(JSON.stringify({ K: v1.T692_SEED_RESERVE, A, B, C, red: { r0, r1, r2, r3, capOk, inv, hr }, BUY, world: { init, rows, breach } }));
     } catch (e) { console.log = l; process.stdout.write(JSON.stringify({ err: String(e && e.stack || e).slice(0, 500) })); }`;
-  const e = Object.assign({}, process.env, env);
+  const e = Object.assign({}, process.env, { T1725_WOOD_NEED: '0' }, env);   // ★[T2203] T1725 켬 기본 — 종전 팔은 `'0'`(끔 기본 때와 같은 판)
   for (const k of Object.keys(env)) if (env[k] == null) delete e[k];
   return JSON.parse(execFileSync(process.execPath, ['-e', code], { env: e, cwd: ROOT, maxBuffer: 1 << 26 }).toString());
 }

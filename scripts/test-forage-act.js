@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 3   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 4   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-forage-act.js — 채집 행위 이식 (T347) ====================================
 //
 // ★왜 [설계/설계_생산_실체.md §1 · 재민 09-22 · 지시 T347]
@@ -185,9 +185,9 @@ console.log('\n⑥ ⓐ 관측자 무관 · ⓔ 딴 개체는 없어지고 딴 �
     && !/forager: \['berry_bush', 'herb'\]/.test(VC) && /get forager\(\) \{[^}]*C\.forageKinds\(\)/.test(VC),
     '⑥ ★★존 `_T347_TYPES` 와 생활층 `JOB_RES.forager` 가 **그 함수를 읽는다** — 글자 사본 0(종전 두 벌)');
   const CH6 = require(path.join(ROOT, 'server', 'chunk.js'));
-  const _w6 = process.env.T450_WILD_GROVES; delete process.env.T450_WILD_GROVES;
+  const _w6 = process.env.T450_WILD_GROVES; process.env.T450_WILD_GROVES = '0';   // ★[T2206 켬 기본] 끔 팔 = '0'(지우면 켬)
   const off6 = CH6.forageKinds();
-  if (_w6 != null) process.env.T450_WILD_GROVES = _w6;
+  if (_w6 != null) process.env.T450_WILD_GROVES = _w6; else delete process.env.T450_WILD_GROVES;
   ok(off6 === CH6.FORAGE_RING && off6.join('|') === 'berry_bush|herb',
     '⑥ ★끔 — 그 집합이 **종전 두 글자 그대로**다(덤불·풀 · 같은 차례)', off6.join('·'));
   // 기능 — 색인이 실제로 군락을 찾고, 딴 뒤 하나 줄고, 장부에 남는다
@@ -599,7 +599,9 @@ console.log('\n⑮ [T450] 야생 군락 — 서식이 낳는다 (T415 표 · 손
   const Z = 'hanbando', ZN = ZONES[Z], cs = CH.CHUNK_SIZE;
   const W = CH.WILD, HAB = CH.WILD_HAB;
   delete process.env.T450_WILD_GROVES;
-  ok(!!W && W.ON() === false, '⑮ ★★손잡이 `T450_WILD_GROVES` 가 **기본 끔**이다');
+  ok(!!W && W.ON() === true, '⑮ ★★[T2206 켬 기본 · 승인 대기] 손잡이 `T450_WILD_GROVES` 가 **기본 켬**이다');
+  process.env.T450_WILD_GROVES = '0';
+  ok(W.ON() === false, "⑮ ★되돌림 `T450_WILD_GROVES=0` 이면 끔('0' 만 끔)");
   ok(/if \(WILD\.ON\(\) && WILD_PMAX > 0\) \{/.test(CC), '⑮ ★야생 군락 갈래 전체가 **손잡이 뒤**다 — 끄면 한 번도 안 돈다(청크 산출 비트 동일)');
   // ⓐ 서식 술어는 **있는 둘**(`decideVillageType` 의 물가 거리·깊은 숲 문턱) + 숲 그리드 문턱 — 글자로 맞댄다
   const dv = /function decideVillageType\(x, y\) \{[\s\S]*?\n  \}/.exec(CSRC);
@@ -634,9 +636,9 @@ console.log('\n⑮ [T450] 야생 군락 — 서식이 낳는다 (T415 표 · 손
   const nr = G53.filter((g) => g.kind !== 'water_pool'); const med = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
   ok(W.N === med(nr.map((g) => g.n)) && W.R === med(nr.map((g) => g.r)), 'ⓐ 군락 모양 = 수동 군락(돌·덤불)의 점 수·반경 그대로', `${W.N} · ${W.R}px`);
   // ⓑ 켬/끔 — 한반도 청크 셋 중 하나씩(989청크)
-  const scan = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES;
+  const scan = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0';
     const m = new Map(); for (let cy = 0; cy < Math.ceil(ZN.zoneHeight / cs); cy += 3) for (let cx = 0; cx < Math.ceil(ZN.zoneWidth / cs); cx += 3) m.set(cx * 1000 + cy, CH.generateChunkResources(Z, ZN.biome, cx, cy, cs, null, 0));
-    delete process.env.T450_WILD_GROVES; return m; };
+    process.env.T450_WILD_GROVES = '0'; return m; };
   const isW = (e) => /_wg\d+_\d+_\d+$/.test(e.seedKey || '');
   const OFF = scan(false), ON = scan(true);
   let wOff = 0, wOn = 0, restSame = true; const wild = [];
@@ -670,7 +672,7 @@ console.log('\n⑮ [T450] 야생 군락 — 서식이 낳는다 (T415 표 · 손
     if (got.length > W.N) crossBad++;
     crossN++;
   }
-  delete process.env.T450_WILD_GROVES;
+  process.env.T450_WILD_GROVES = '0';
   ok(idxBad === 0 && dup === 0, 'ⓓ ★★색인(`resourcesAtCell`) = 청크 — 야생 개체가 든 셀 전부 · 같은 차례(T301)', `셀 ${byCell.size} · 어긋남 ${idxBad} · 겹친 씨 ${dup}`);
   ok(crossBad === 0, 'ⓓ 군락 하나의 점은 이웃 청크를 다 합쳐도 한 번씩만 난다(그 점이 든 청크만 낳는다)', `군락 ${crossN} · 어긋남 ${crossBad}`);
   // ⓔ 링 군락 무접촉 — 야생 중심은 링 원판과 안 겹친다 · 재생은 그 종의 주기
@@ -684,13 +686,13 @@ console.log('\n⑮ [T450] 야생 군락 — 서식이 낳는다 (T415 표 · 손
     const per = CH.REGROW[CH.GROVE_KINDS[e0.type].regrow]() * YD, d0 = 1000;
     const at = (day) => CH.resourcesAtCell(Z, ecx, ecy, { biome: ZN.biome, chunkSize: cs, harvestedSet: new Map([[e0.seedKey, d0]]), gameDay: day }).some((q) => q.seedKey === e0.seedKey);
     const r1 = at(d0 + 1), r2 = at(d0 + Math.ceil(per) - 1), r3 = at(d0 + Math.ceil(per));
-    delete process.env.T450_WILD_GROVES;
+    process.env.T450_WILD_GROVES = '0';
     ok(!r1 && !r2 && r3, 'ⓔ ★딴 자리는 **그 종의 주기**가 지나야 다시 난다(`GROVE_KINDS[kind].regrow` · T122 `_stage` 그 함수)', `${e0.type} · 주기 ${Math.ceil(per)}일 · 다음날 ${r1} · 하루 전 ${r2} · 그날 ${r3}`);
   } else ok(false, 'ⓔ [상황] 야생 개체가 없다');
   // ⓕ ★[T462] 채집꾼·원정군의 종 집합 = 정본 `forageKinds`(존 `_T347_TYPES` · 생활층 `JOB_RES.forager` 가 읽는 그 함수)
   //   끔 — 야생 군락 종이 **없다**(덤불·풀 그 둘) ⇒ 마을 채집이 보는 개체가 T450 전과 비트 동일.
   //   켬 — 세계에 서고 품목을 kcal.js 가 아는 야생 종이 **든다** ⇒ 덤불·풀 개체는 그대로이고 야생 개체가 **더해진다**.
-  const pickOf = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES; const P = new Set(CH.forageKinds()); delete process.env.T450_WILD_GROVES; return P; };
+  const pickOf = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0'; const P = new Set(CH.forageKinds()); process.env.T450_WILD_GROVES = '0'; return P; };
   const PICK0 = pickOf(false), PICK1 = pickOf(true);
   ok(PICK0.size > 0 && !kinds.some((k) => PICK0.has(k)), 'ⓕ ★끔 — 채집꾼·원정군이 따는 종(정본 `forageKinds`)엔 야생 군락 종이 **없다** — 끔 판 마을 채집 비트 동일의 근거', `{${[...PICK0].join(', ')}}`);
   ok([...PICK0].every((k) => PICK1.has(k)) && kinds.some((k) => PICK1.has(k)), 'ⓕ ★★[T462] 켬 — 야생 군락 종이 **든다**(덤불·풀은 그대로)', `{${[...PICK1].join(', ')}}`);
@@ -699,14 +701,14 @@ console.log('\n⑮ [T450] 야생 군락 — 서식이 낳는다 (T415 표 · 손
   const _vs = (TT.getZoneVillages(Z) || []).filter((v) => { const c = cls(v.x, v.y); return c === 'forest' || c === 'edge'; });
   const _wildIn = (v) => { process.env.T450_WILD_GROVES = '1'; let k = 0; const vx = Math.floor(v.x / 32), vy = Math.floor(v.y / 32);
     for (let dy = -R30; dy <= R30 && !k; dy++) for (let dx = -R30; dx <= R30; dx++) { if (dx * dx + dy * dy > R30 * R30) continue; if (CH.resourcesAtCell(Z, vx + dx, vy + dy, { biome: ZN.biome, chunkSize: cs }).some(isW)) { k = 1; break; } }
-    delete process.env.T450_WILD_GROVES; return k; };
+    process.env.T450_WILD_GROVES = '0'; return k; };
   const vv = _vs.find(_wildIn) || _vs[0] || (TT.getZoneVillages(Z) || [])[0];
-  const viewOf = (on) => { const P = on ? PICK1 : PICK0; if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES; let s = '', n = 0, w = 0, other = 0;
+  const viewOf = (on) => { const P = on ? PICK1 : PICK0; if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0'; let s = '', n = 0, w = 0, other = 0;
     const vx = Math.floor(vv.x / 32), vy = Math.floor(vv.y / 32);
     for (let dy = -R30; dy <= R30; dy++) for (let dx = -R30; dx <= R30; dx++) { if (dx * dx + dy * dy > R30 * R30) continue;
       for (const e of CH.resourcesAtCell(Z, vx + dx, vy + dy, { biome: ZN.biome, chunkSize: cs })) {
         if (P.has(e.type) && !isW(e)) { s += `${e.id}|${e.x}|${e.y};`; n++; } else if (P.has(e.type)) w++; else if (isW(e)) other++; } }
-    delete process.env.T450_WILD_GROVES; return { s, n, w, other }; };
+    process.env.T450_WILD_GROVES = '0'; return { s, n, w, other }; };
   const v0 = viewOf(false), v1 = viewOf(true);
   ok(v0.s === v1.s && v0.w === 0, 'ⓕ ★마을 채집 원판(반경 30셀)에서 덤불·풀 개체는 켬/끔 **비트 동일** · 끔 판 야생 0', `${vv.name} · 덤불·풀 ${v0.n} = ${v1.n}`);
   ok(v1.w > 0, 'ⓕ ★★[T462] 켬 판엔 채집꾼이 야생 개체를 **본다**(종 집합 안 · 종 집합 밖 야생은 따로 센다)', `${vv.name} · 딸 야생 ${v1.w} · 종 집합 밖 야생 ${v1.other}`);
@@ -727,7 +729,7 @@ console.log('\n⑯ [T462] 야생 군락을 딴다 — 종 집합 하나 · 품�
   const KC = require(path.join(ROOT, 'server', 'kcal.js'));
   const M = V.playerVillageDepositMap();
   const env0 = process.env.T450_WILD_GROVES;
-  const withWild = (on, f) => { if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES;
+  const withWild = (on, f) => { if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0';
     try { return f(); } finally { if (env0 == null) delete process.env.T450_WILD_GROVES; else process.env.T450_WILD_GROVES = env0; } };
   // ⓐ 정본 하나
   const off = withWild(false, () => CH.forageKinds()), off2 = withWild(false, () => CH.forageKinds());
@@ -812,7 +814,7 @@ console.log('\n⑰ [T475] 걷는 목록은 마을마다 — 그 마을 원판에
   const VC = codeOf(VSRC), C = codeOf(SRC);
   const VP = JSON.stringify(path.join(ROOT, 'server', 'villages.js'));
   const env0 = process.env.T450_WILD_GROVES;
-  const withWild = (on, f) => { if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES;
+  const withWild = (on, f) => { if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0';
     try { return f(); } finally { if (env0 == null) delete process.env.T450_WILD_GROVES; else process.env.T450_WILD_GROVES = env0; } };
   const ZC17 = codeOf(ZSRC);
   const BN = +((ZC17.match(/const BUSH_BERRY_N = (\d+);/) || [])[1]);
@@ -1315,5 +1317,19 @@ console.log('\n⑫ 접점 심볼');
   ok(/world\.forageActItems/.test(VSRC), '⑫ 걷는 목록 주입이 생활층 한 곳이다(`world.forageActItems`)');
 }
 
+// ㉒ ★[T2210] 야생 군락 셋이 **화면에 그려지고 이름으로 불린다** — 종전엔 렌더 루프에 갈래가 없어 서버가 보낸 개체가 안 그려졌고(T2206 그림) 메뉴는 '채집' 한 단어였다.
+{
+  const RL = fs.readFileSync(path.join(ROOT, 'public', 'client', '34-m-renderloop.js'), 'utf8');
+  const SPR = fs.readFileSync(path.join(ROOT, 'public', 'client', '40-r2-sprites.js'), 'utf8');
+  const G3 = [['mushroom_patch', 'mushroom', '버섯 따기'], ['greens_patch', 'greens', '나물 뜯기'], ['beehive', 'hive', '꿀 따기']];
+  const drawn = (src) => G3.filter(([t, c]) => src.includes(`item.r.type === '${t}') drawGroveIso('${c}',`)).length;
+  const loaded = G3.filter(([, c]) => SPR.includes(`add('${c}', '${c}', 1)`) && new RegExp(`NATURE_BASE_W = \\{[^}]*\\b${c}: \\d+`).test(SPR)).length;
+  const IL = require(path.join(ROOT, 'server', 'itemlabel.js'));
+  const named = G3.filter(([t, , w]) => IL.RESOURCE_VERBS[t] === w).length;
+  ok(drawn(RL) === 3 && loaded === 3 && named === 3, '㉒ ★★[T2210] 버섯밭 · 나물밭 · 벌통 — 렌더 루프 갈래 셋 · 그림 싣기 · 기준 폭 · 메뉴 이름(버섯 따기 · 나물 뜯기 · 꿀 따기)', `그림 ${drawn(RL)} · 싣기 ${loaded} · 이름 ${named}`);
+  const line = RL.split('\n').find((l) => l.includes("item.r.type === 'beehive') drawGroveIso("));
+  const bait = line ? RL.replace(line + '\n', '') : RL;
+  ok(!!line && LB.spots(RL, bait) === 1 && drawn(bait) === 2, `㉒ ★미끼 — 벌통 그리기 줄을 지운 렌더 루프면 닻이 문다(자명 통과 아님) · 미끼 바꾼 자리 ${LB.spots(RL, bait)}`, `미끼 그림 ${drawn(bait)}`);
+}
 console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
