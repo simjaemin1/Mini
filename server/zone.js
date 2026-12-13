@@ -22452,6 +22452,7 @@ setInterval(() => {
     //   ★탈출 밸브: 현재 위치가 이미 콜라이더 안이면(스폰·핸드오프·자원 리스폰이 몸 위에 겹친 경우) 차단을 풀어 걸어나올 수 있게
     //   — isTerrainBlockedLocal의 !현재위치 가드와 동일 패턴. 클라 predictStep 미러 동일.
     if (pf === 0 && !isBlockedByTree(p.x, p.y)) {
+      const _nx0 = nx, _ny0 = ny;   // ★[T2194] 나무 앞 한 걸음(두 축 갈래가 씀)
       const _bx = isBlockedByTree(nx, p.y), _by = isBlockedByTree(p.x, ny);
       // ★★★[T194 2026-09-12 재민 확정] **나무에 닿으면 미끄러진다.**
       //   종전: 축마다 막고 그 축 성분을 **버렸다**. 입력이 한 축뿐이면 미끄러질 성분이 0 이라
@@ -22482,6 +22483,15 @@ setInterval(() => {
         if (_bx) nx = p.x;
         if (_by) ny = p.y;
         if (isBlockedByTree(nx, ny)) { nx = p.x; ny = p.y; }
+      }
+      // ★★[T2194 · PM 결정 · 손잡이 없음 · 되돌림 = 있는 `T194_SLIDE=0`] **두 축 입력(화면 곧은 쪽 키 하나 = 세계 대각)도 줄기에서 멎지 않고 비껴 간다.**
+      //   T194 갈래는 한 축 입력에서만 돌았다(두 축이면 "축별 미끄러짐이 이미 답" — 한 축만 막히면 맞다). 그런데 두 축이 다 막히면(줄기를 대각으로 정면에 받음)
+      //   두 성분을 다 버려 **선다**(T2190 브라우저: 키 W 만 쥔 손님이 숲에서 줄기에 0/2). ⇒ 그때만(이 틱 걸음이 0 이 된 때만) 막은 줄기의 접선으로 같은 길이 —
+      //   셈은 `MoveModel.treeTangent`(클라 예측과 같은 함수) · 돌린 자리도 나무 · 벽이면 종전대로 선다(터널링 0). 입력 없는 몸(NPC · 짐승)은 `inp` 가 없어 안 탄다.
+      if (!_slid && MOVE_PARAMS.slide && inp && inp.vx && inp.vy && nx === p.x && ny === p.y) {
+        const _c = treeBlockerAt(_nx0, _ny0) || treeBlockerAt(_nx0, p.y) || treeBlockerAt(p.x, _ny0);
+        const _t = _c ? MoveModel.treeTangent(p.x, p.y, _nx0 - p.x, _ny0 - p.y, _c.x, _c.y) : null;
+        if (_t && !isBlockedByTree(_t.x, _t.y) && !isBlockedByWall(_t.x, _t.y, p.x, p.y, pf, trace)) { nx = _t.x; ny = _t.y; }
       }
     }
     // 14.45: 빙하 콜라이더 — y가 극지방 진입하면 ny 무효
