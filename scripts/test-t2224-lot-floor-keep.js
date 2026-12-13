@@ -69,11 +69,13 @@ if (ARM) {
   const cnt = (ids) => ids.reduce((a, k) => a + (G.has(k) ? G.get(k).count : 0), 0);
   const table = () => { try { return ZDB.db.prepare("SELECT name FROM sqlite_master WHERE name = 'lot_floor_items'").all().length ? ZDB.db.prepare('SELECT COUNT(*) n FROM lot_floor_items').get().n : -1; } catch (e) { return -2; } };
   const out = { arm: ARM, swapN, on: H.t2224().on };
+  const _now = Date.now;
+  const sweepAt = (t) => { Date.now = () => t; try { H._groundSweep(); } finally { Date.now = _now; } };   // 정본 쓸기를 그 시각으로(벽시계만 밂)
   const T0 = Date.now();
   if (ARM === 'load') {
     const ids = [...G.keys()].filter((k) => G.get(k).item === 'stone');
     out.restored = { n: ids.length, count: cnt(ids), stat: Object.assign({}, H.t2224().stat), rows: table() };
-    H._groundSweep(T0 + 11 * MIN);
+    sweepAt(T0 + 11 * MIN);
     out.load11 = { left: has(ids), count: cnt(ids) };
   } else {
     // ① 터 안 · 터 밖
@@ -81,9 +83,9 @@ if (ARM) {
     const inIds = drop(SPOT, 30);
     const outIds = drop({ x: SPOT.x + 400, y: SPOT.y }, 30);
     out.drop = { inN: inIds.length, inCount: cnt(inIds), outN: outIds.length, tagged: inIds.filter((k) => G.get(k)._t2224C === L1.id).length };
-    H._groundSweep(T0 + 5000);
+    sweepAt(T0 + 5000);
     out.rows5s = table();
-    H._groundSweep(T0 + 11 * MIN);
+    sweepAt(T0 + 11 * MIN);
     out.s11 = { inLeft: has(inIds), inCount: cnt(inIds), outLeft: has(outIds) };
     if (ARM === 'save') {
       const t0 = process.hrtime.bigint(); H.t2224().flush(); out.flushMs = Number(process.hrtime.bigint() - t0) / 1e6;
@@ -94,21 +96,21 @@ if (ARM) {
     const lateAt = { x: SPOT.x + 800, y: SPOT.y };
     const lateIds = drop(lateAt, 5);
     lot(lateAt.x, lateAt.y, 'owner_b');
-    H._groundSweep(T0 + 11 * MIN);
+    sweepAt(T0 + 11 * MIN);
     out.late = { left: has(lateIds) };
     // ③ 터 포기 → 그때부터 10분
     const abAt = { x: SPOT.x + 1200, y: SPOT.y };
     const L3 = lot(abAt.x, abAt.y, 'owner_c');
     const abIds = drop(abAt, 7);
-    H._groundSweep(T0 + 20 * MIN);
+    sweepAt(T0 + 20 * MIN);
     const a20 = has(abIds);
     C.delete(L3.id);
     const tU = T0 + 30 * MIN;
-    H._groundSweep(tU);   // 이 쓸기가 꼬리표를 떼고 droppedAt = tU
+    sweepAt(tU);   // 이 쓸기가 꼬리표를 떼고 droppedAt = tU
     const aU = has(abIds);
-    H._groundSweep(tU + 9 * MIN);
+    sweepAt(tU + 9 * MIN);
     const a9 = has(abIds);
-    H._groundSweep(tU + 10 * MIN + 6000);
+    sweepAt(tU + 10 * MIN + 6000);
     out.aband = { a20, aU, a9, a10: has(abIds), droppedAtReset: aU ? null : null };
     out.rowsEnd = table();
     out.stat = Object.assign({}, H.t2224().stat);

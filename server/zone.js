@@ -16443,7 +16443,9 @@ function _t2224Restore() {
   return n;
 }
 if (T2224_LOT_FLOOR_KEEP) { try { const n = _t2224Restore(); if (n) console.log(`[${ZONE_ID}] 📦 [T2224] 터 바닥 짐 되살림 ${n}`); _t2224Flush(); } catch (e) { console.error(`[${ZONE_ID}] [T2224] 되살림 실패:`, e.message); } }
-function _groundSweep(now) {
+const _groundSweep = () => {   // ★[T2224] 이름만 붙임(하네스가 `Date.now` 를 밀어 부른다) — 몸은 종전 쓸기 그대로
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
+  const now = Date.now();
   for (const [gid, gi] of groundItems) {
     // ★★[T43 · §12] 죽은 자리의 **짐꾸러미는 안 사라진다** — *"짐은 그 자리에 낙하(디스폰 금지)"*.
     //   찾으러 가는 원정이 이 카드의 대가라서, 10분 청소가 그걸 지우면 대가가 0 이 된다.
@@ -16461,11 +16463,8 @@ function _groundSweep(now) {
     _t2224Stat.sweeps++; _t2224Stat.ms += ms; if (ms > _t2224Stat.maxMs) _t2224Stat.maxMs = ms;
     let k = 0; for (const gi of groundItems.values()) if (gi._t2224C) k++; _t2224Stat.kept = k;
   }
-}
-setInterval(() => {
-  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
-  _groundSweep(Date.now());
-}, 5000);
+};
+setInterval(_groundSweep, 5000);
 
 // ★★[재민 확정 2026-08-27] **`tryTrade`(T/Y) 제거됨.**
 //   무엇이었나: `t`/`y` 키가 80px 안 **가장 가까운 플레이어**와 나무 1 ↔ 돌 1 을 맞바꿨다.
