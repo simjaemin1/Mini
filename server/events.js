@@ -1567,7 +1567,7 @@ function warLine(ev, polite) {
     case 'tribA': return P ? `${o}에 조공을 바치게 되었습니다.` : `${o}에 조공을 바치게 되었네.`;
     case 'tribP': return P ? `${o}에 조공을 보냈습니다.` : `${o}에 조공을 보냈네.`;
     case 'tribR': return P ? `${o}에서 조공이 왔습니다.` : `${o}에서 조공이 왔네.`;
-    default: return '';
+    default: return P ? `${warWa(o)} 싸움이 있었습니다.` : `${warWa(o)} 싸움이 있었네.`;   // 모르는 갈래(옛 줄 · 앞으로 더할 갈래) — 빈 줄 대신 한 줄(test-village-view 끝맺음)
   }
 }
 function briefLine(ev) {

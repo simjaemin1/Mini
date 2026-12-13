@@ -15865,7 +15865,7 @@ function _t1168WriteAmmo() {
 function _econDayWar() {
   // P1: 전쟁 econ 층 — tickWorldV2 직후 구동(오늘 세운 동원정지/봉쇄/원한제재가 내일 틱에 반영). phase='battle'는 skip(교전 중).
   //   ★[T284] 결단이 전쟁을 끝냈으면(항복·철수) 그 자리에서 실체를 정리·정산한다(_warAfterDaily).
-  if (state.war) { const _sb = (state.war.stats().surrender) || 0; _t1168WriteAmmo(); try { _t2204Pre(); } catch (_) { } state.war.daily(state.world.day); try { _t2204After(); } catch (e) { console.error(`[${state.zoneId}] 📣 [T2204] 전쟁 알림 실패(전쟁은 그대로):`, e.message); } try { _warAfterDaily(_sb); } catch (e) { console.error(`[${state.zoneId}] ⚔️ 결단 뒤 정리 실패:`, e.message); }
+  if (state.war) { const _sb = (state.war.stats().surrender) || 0; try { _t2204Pre(); } catch (_) { } _t1168WriteAmmo(); state.war.daily(state.world.day); try { _t2204After(); } catch (e) { console.error(`[${state.zoneId}] 📣 [T2204] 전쟁 알림 실패(전쟁은 그대로):`, e.message); } try { _warAfterDaily(_sb); } catch (e) { console.error(`[${state.zoneId}] ⚔️ 결단 뒤 정리 실패:`, e.message); }
     if (_t476On()) { try { _t476Decide(state.world.day); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T476] 토벌 결단 실패:`, e.message); } } }   // ★[T476] 토벌 결단(끔이면 한 줄)
 }
 function _econDayAfter() {
