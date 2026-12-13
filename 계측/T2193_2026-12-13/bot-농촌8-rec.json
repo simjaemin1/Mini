@@ -1,0 +1,124 @@
+{
+ "vil": "농촌8",
+ "err": null,
+ "steps": [
+  {
+   "what": "처음",
+   "inv": {
+    "herb": 0
+   },
+   "me": [
+    5192,
+    53384
+   ],
+   "obs": {
+    "t": 1797130352526,
+    "herb": 0.2047911709032974,
+    "food": 2418.782082665984,
+    "board": [
+     {
+      "qty": 1,
+      "filled": 0,
+      "rewItem": "food",
+      "rewQty": 61
+     }
+    ]
+   }
+  },
+  {
+   "what": "게시판",
+   "inv": {
+    "herb": 0
+   },
+   "say": [],
+   "board": "[{\"type\":\"village_board\",\"board\":{\"ok\":true,\"vid\":37,\"name\":\"농촌8\",\"rows\":[{\"item\":\"fish\",\"remain\":1,\"qty\":1,\"filled\":0,\"rewItem\":\"hide\",\"rewQty\":9,\"line\":\"생선 1개를 가져오면 가죽 9개로 갚습니다.\",\"give\":[\"fish\"],\"take\":\"hide\",\"rewN\":9},{\"item\":\"herb\",\"remain\":1,\"qty\":1,\"filled\":0,\"rewItem\":\"food\",\"rewQty\":61,\"line\":\"약초 1개를 가져오면 곡식 61개로 갚습니다.\",\"give\":[\"herb\"],\"take\":\"food\",\"rewN\":61},{\"item\":\"ore_gold\",\"remain\":1,\"qty\":1,\"filled\":0,\"rewItem\":\"food\",\"rewQty\":2,\"line\":\"금 광석 1개를 가져오면 곡식 2개로 갚습니다.\",\"give\":[\"ore_gold\"],\"take\":\"food\",\"rewN\":2},{\"item\":\"stone\",\"remain\":1,\"qty\":1,\"filled\":0,\"rewItem\":\"food\",\"rewQty\":368,\"line\":\"돌 1개를 가져오면 곡식 368개로 갚습니다.\",\"give\":[\"stone\"],\"take\":\"food\",\"rewN\":368},{\"item\":\"wood\",\"remain\":5,\"qty\":5,\"filled\":0,\"rewItem\":\"food\",\"rewQty\":40,\"line\":\"나무 5개를 가져오면 곡식 40개로 갚습니다.\",\"give\":[\"wood\"],\"take\":\"food\",\"rewN\":40}],\"news\":[{\"line\":\"새 움집이 하나 섰네.\",\"type\":\"BUILT\",\"item\":\"house\",\"day\":98,\"heard\":99,\"mag\":1,\"from\":\"광산5\"},{\"line\":\"새 움집이 하나 섰네.\",\"type\":\"BUILT\",\"item\":\"house\",\"day\":98,\"heard\":99,\"mag\":1,\"from\":\"임업2\"},{\"line\":\"새 움집이 하나 섰네.\",\"type\":\"BUILT\",\"item\":\"house\",\"day\":98,\"heard\":99,\"mag\":1,\"from\":\"임업3\"},{\"line\":\"새 움집이 하나 섰네.\",\"type\":\"BUILT\",\"item\":\"house\",\"day\":98,\"heard\":99,\"mag\":1,\"from\":\"어촌4\"},{\"line\":\"행상이 길에서 털렸다는군. 한동안 길이 사납겠네.\",\"type\":\"CARAVAN_RAIDED\",\"item\":null,\"day\":98,\"heard\":99,\"mag\":1,\"from\":\"어촌4\"},{\"line\":\"새 움집이 하나 섰네.\",\"type\":\"BUILT\",\"item\":\"house\",\"day\":98,\"heard\":99,\"mag\":1,\"from\":\"농촌4\"},{\"line\":\"새 움집이 하나 섰네.\",\"type\":\"BUILT\",\"item\":\"house\",\"day\":98,\"heard"
+  },
+  {
+   "what": "거래소 견적",
+   "inv": {
+    "herb": 0
+   },
+   "quote": {
+    "1": {
+     "q": "{\"type\":\"village_trade_quote\",\"quote\":{\"ok\":true,\"giveRes\":\"herb\",\"takeRes\":\"food\",\"ratio\":117.30086,\"spread\":0.1,\"avgRatio\":117.270216,\"priceGive\":159.242868,\"priceTake\":1.11073,\"stock\":2418.78,\"cap\":604,\"maxGive\":52,\"reserved\":471,\"give\":0.009796,\"take\":1,\"capped\":false,\"numGive\":143.4,\"numTake\":1,\"capU\":604,\"giveUnitsPicked\":0.01,\"feeRate\":0.05,\"fee\":0,\"giveTotal\":1,\"feeOweBefore\":0,\"feeOwe\":0.05,\"giveItems\":1,\"giveUnits\":0.01},\"vid\":37}",
+     "say": []
+    },
+    "10": {
+     "q": "{\"type\":\"village_trade_quote\",\"quote\":{\"ok\":true,\"giveRes\":\"herb\",\"takeRes\":\"food\",\"ratio\":117.30086,\"spread\":0.1,\"avgRatio\":108.958683,\"priceGive\":159.242868,\"priceTake\":1.11073,\"stock\":2418.78,\"cap\":604,\"maxGive\":52,\"reserved\":471,\"give\":0.097959,\"take\":10,\"capped\":false,\"numGive\":143.4,\"numTake\":1,\"capU\":604,\"giveUnitsPicked\":0.098,\"feeRate\":0.05,\"fee\":0,\"giveTotal\":10,\"feeOweBefore\":0,\"feeOwe\":0.5,\"giveItems\":10,\"giveUnits\":0.098},\"vid\":37}",
+     "say": []
+    },
+    "103": {
+     "q": "{\"type\":\"village_trade_quote\",\"quote\":{\"err\":\"그만큼 갖고 있지 않습니다.\"},\"vid\":37}",
+     "say": []
+    }
+   }
+  },
+  {
+   "what": "곳간에 열 다발",
+   "inv": {
+    "herb": 20
+   },
+   "say": [
+    "농촌8 곳간에 약초 10을(를) 내놓았습니다. 대가는 없습니다."
+   ],
+   "before": 0.2047911709032974,
+   "after": 0.30275
+  },
+  {
+   "what": "부탁에 한 다발",
+   "inv": {
+    "herb": 19
+   },
+   "say": [
+    "농촌8에 약초 1을(를) 바쳤습니다. 삯으로 곡식 61을(를) 받았습니다. · 곡식 61 · 곳간 나이째(가장 늙은 몫 신선도 1.00)"
+   ],
+   "food": 61,
+   "before": {
+    "herb": 0.30275,
+    "board": [
+     {
+      "qty": 1,
+      "filled": 0,
+      "rewItem": "food",
+      "rewQty": 61
+     }
+    ]
+   },
+   "after": {
+    "herb": 0.312546,
+    "board": [
+     {
+      "qty": 1,
+      "filled": 1,
+      "rewItem": "food",
+      "rewQty": 61
+     }
+    ]
+   }
+  },
+  {
+   "what": "거래소에 열 다발 실행",
+   "inv": {
+    "herb": 9
+   },
+   "say": [
+    "농촌8 거래소에서 약초 10을(를) 내고 곡식 7을(를) 받았습니다. 쌓인 수수료 0.5 — 1이 되면 받습니다. · 곡식 7 · 곳간 나이째(가장 늙은 몫 신선도 1.00)"
+   ],
+   "food": 7
+  }
+ ],
+ "quote": {
+  "1": {
+   "q": "{\"type\":\"village_trade_quote\",\"quote\":{\"ok\":true,\"giveRes\":\"herb\",\"takeRes\":\"food\",\"ratio\":117.30086,\"spread\":0.1,\"avgRatio\":117.270216,\"priceGive\":159.242868,\"priceTake\":1.11073,\"stock\":2418.78,\"cap\":604,\"maxGive\":52,\"reserved\":471,\"give\":0.009796,\"take\":1,\"capped\":false,\"numGive\":143.4,\"numTake\":1,\"capU\":604,\"giveUnitsPicked\":0.01,\"feeRate\":0.05,\"fee\":0,\"giveTotal\":1,\"feeOweBefore\":0,\"feeOwe\":0.05,\"giveItems\":1,\"giveUnits\":0.01},\"vid\":37}",
+   "say": []
+  },
+  "10": {
+   "q": "{\"type\":\"village_trade_quote\",\"quote\":{\"ok\":true,\"giveRes\":\"herb\",\"takeRes\":\"food\",\"ratio\":117.30086,\"spread\":0.1,\"avgRatio\":108.958683,\"priceGive\":159.242868,\"priceTake\":1.11073,\"stock\":2418.78,\"cap\":604,\"maxGive\":52,\"reserved\":471,\"give\":0.097959,\"take\":10,\"capped\":false,\"numGive\":143.4,\"numTake\":1,\"capU\":604,\"giveUnitsPicked\":0.098,\"feeRate\":0.05,\"fee\":0,\"giveTotal\":10,\"feeOweBefore\":0,\"feeOwe\":0.5,\"giveItems\":10,\"giveUnits\":0.098},\"vid\":37}",
+   "say": []
+  },
+  "103": {
+   "q": "{\"type\":\"village_trade_quote\",\"quote\":{\"err\":\"그만큼 갖고 있지 않습니다.\"},\"vid\":37}",
+   "say": []
+  }
+ }
+}

@@ -920,10 +920,10 @@ function consumeFood(v, need) {
 }
 
 // ★★[T2093 2026-12-12 · S8 · PM 결정 "먹을 것은 먹은 만큼 열량이 되어야 한다"] **식단이 먹는 칸** — 위 `consumeFood` 가 실제로 꺼내 먹는 칸인가(글자 그대로 그 갈래들).
-//   손잡이 `T2093_SUBSIST_NO_FOOD`('1' 만 켬 · 끔 = 아무도 안 부름 = 종전 바이트)일 때 v2 `tickSubsistence` 가 이 칸을 건너뛴다 —
+//   손잡이 `T2093_SUBSIST_NO_FOOD`(T2140 켬 기본 · `'0'` 만 끔 = 아무도 안 부름 = 종전 바이트)일 때 v2 `tickSubsistence` 가 이 칸을 건너뛴다 —
 //   자급 인출(특산 `contributes.subsistence` 로 저절로 선 칸 · 손으로 단 `cooked_food`)은 열량으로 안 쳐서 먹을 것이 열량 없이 사라졌다(T2081 봇).
 //   T1725 나무(`T1725_WOOD_NEED` 켬 = 나무 건너뜀)와 같은 꼴 · 새 수 0. 먹을 것이 아닌 칸(돌 · 나무 · 가죽 …)은 이 함수가 false.
-const T2093_SUBSIST_NO_FOOD = (typeof process !== 'undefined' && process.env && process.env.T2093_SUBSIST_NO_FOOD === '1');
+const T2093_SUBSIST_NO_FOOD = !(typeof process !== 'undefined' && process.env && process.env.T2093_SUBSIST_NO_FOOD === '0');   // ★[T2140] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function t2093DietEats(v, r) {
   if (r === 'food' || r === 'fish' || r === 'meat' || r === 'cooked_food') return true;   // 사다리 1 · 2 · 3
   if (r === 'meat_game') return T2081_GAME_EAT;                                         // [T2081] 켬일 때만 식단에 든다
@@ -4220,6 +4220,13 @@ const T1650_WOOD_VALUE = !!(T1642_WOOD_SHARE && typeof process !== 'undefined' &
 //   ⓑ 나무 v2 목표의 생존 몫 항(사람 × 0.05 × 날 수) 자리 = 그날 바란 땔감 통나무(땔감 바람 − 짚 − 잔가지 · `_fuelCov` 가 세는 그 양 — 땐 양이 아니라 바란 양) × 같은 날 수.
 //   바란 양은 연료 단계가 `v._t1725Want` 에 적는다(그날 피커 · 교역 · 썩음보다 앞). 지난 쓰임 · 파생 · 짓기 · 겨울 항은 그대로. 새 수 0.
 const T1725_WOOD_NEED = (typeof process !== 'undefined' && process.env && process.env.T1725_WOOD_NEED === '1');
+// ★★[T2179 2026-12-13 · S16 · T2177 훅 팔 → 손잡이 · PM 결정] 손잡이 `T2177_WOOD_AHEAD`(끔 기본 · 미설정 · `'0'` = 종전 바이트 · `'1'` = 90날 · 양의 정수를 주면 그 날 수) —
+//   나무 목표의 생존 몫 항(v2 `_t1725Subs` 나무 갈래 · 값 · 포만 감산 · 썩음 문턱이 같이 읽는 한 함수)을 max(종전, **다가오는 H 날 땔감 바람**)으로.
+//   다가오는 H 날 땔감 바람 = 그날 1인 땔감 바탕(`_homeN × _firewoodPC()` · 아래 연료 단계가 `v._t2177B` 로 남김) × Σ_{t=1..H}(1 + `FUEL_COLD_W` × 추위(날 + t))
+//   (추위 = v2 `coldStressAt` — 그날 마을 추위와 같은 기온 식 · v2 마을 몸통이 `v._t2177Ah` 로 남김 · 제련 · 짚 · 하급 연료 몫은 안 뺀다).
+//   종전 목표(사람 × 0.05 × 30 = 한 사람 1.5 통나무 · 겨울 13날치)는 그날 쓰임도 다가오는 겨울도 안 읽었다(T2177 표 ㉯).
+//   새 수 90 = 석 달 = 겨울 한 철(12 ~ 2월) — 고증: 입동 무렵 장작을 미리 넉넉히 들여놓았다(국가기록원 겨울나기 기획 · 20세기 기록 · T2177 보고).
+const T2177_WOOD_AHEAD = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T2177_WOOD_AHEAD : ''; if (!x || x === '0') return 0; if (x === '1') return 90; const n = Math.floor(Number(x)); return n > 0 ? n : 0; })();
 /** 남은 그루(econ 단) — 서버: 둘레 서 있는 그루 · 랩: 표 S0 × 서 있는 비 · 모르면 무한. */
 function t1650StandUnits(v) {
   const T = t1617Trees(), S = v && v._t1642Stand;
@@ -6029,7 +6036,7 @@ function _ironWeaponCapable(v) {
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
 }
-// ★★[T2114 · 끔 기본 · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE=1` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
+// ★★[T2114 · 켬 기본(T2151 · `=0` 끔) · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
 //   T2109: 갑옷장이는 원석이 없어 58 ~ 94 % 놀고(생산 줄 투입 문) · 대장장이는 병기고 청동 몫이 차 94 ~ 99 % 논다(주조 문) —
 //   그런데 세우는 문(`pickDeficitJob_rational` 의 대장장이 · 갑옷장이 줄)과 값 표의 붙듦(`case 'smith'` · `'armorsmith'`)은 그 조건을 안 읽고 목표 수만 본다.
 //   이 함수는 생산 줄(`tickVillage` 의 대장장이 갈래 · 범용 갈래)의 문을 **글자 그대로 읽기만** 옮긴다 — 새 수 · 새 문턱 0 · 상태를 안 바꾼다.
@@ -6040,7 +6047,7 @@ function _ironWeaponCapable(v) {
 //   ⚠원석 쪼개기 정리(`migrateOre`)는 안 부른다 — 두 부르는 자리 모두 바로 앞에서 `smithTarget` → `smeltTarget` 이 이미 불렀다.
 //   ⚠`_secF` = 생산 줄과 같은 식(`_foodSecF` — 생산 줄 6341 의 두 줄과 같은 식 · 부르는 때의 곳간).
 //   끔 = 이 함수가 안 불린다 = 종전 글자 값.
-const T2114_DOOR_CAN_MAKE = (typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '1');
+const T2114_DOOR_CAN_MAKE = !(typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function _t2114SmeltCan(v) {   // 녹일 수 있는 원석 양(못 녹이면 0 — ★[T2122] 몇 사람이 녹일 수 있나를 이 양으로 센다)
   if (_t1249NoSmelt(v)) return 0;
   let have = 0;
@@ -7524,6 +7531,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   v.storage.wood = Math.max(0, (v.storage.wood || 0) - fuelFromWood);
   _cons(v, 'wood', fuelFromWood);   // ★flow-EMA(연료 목재)
   v._fuelCov = fuelNeed > 0 ? (strawFuel + _lowFuel + fuelFromWood) / fuelNeed : 1;
+  if (T2177_WOOD_AHEAD) v._t2177B = _homeN * _firewoodPC();   // ★[T2179] 켬 = 그날 1인 땔감 바탕(v2 나무 목표가 다가오는 날 추위를 곱한다 · 끔 = 무동작)
   if (T2154_SIDE_SITES_E) { v._t2154Want = Math.max(0, fuelNeed - strawFuel - _lowFuel); v._t2154FW = fuelFromWood; }   // ★[T2183] 그날 땔감 바람 · 땔감 통나무(서버 곁일 나무가 읽음)
   if (T1725_WOOD_NEED) v._t1725Want = Math.max(0, fuelNeed - strawFuel - _lowFuel);   // ★[T1725 ⓑ] 그날 바란 땔감 통나무(나무 목표의 생존 몫 항 자리 · 끔 = 무동작)
   if (T1283_WOOD_DEMAND) { v._t1283Fuel = fuelNeed; v._t1283FuelShort = Math.max(0, fuelNeed - (strawFuel + _lowFuel + fuelFromWood)); }   // ★[T1283] 그날 땔감 바람 · 못 땐 몫
@@ -8017,11 +8025,11 @@ function toolDepCount(v) {
 //   도구(석기) 수요: 사용마모+감가를 메우는 흐름(구 smithTarget 로직) — 인구·도구의존 비례.
 //   무기 수요: 청동/철 없는 마을(금속 미보유)에서 전사·사냥꾼용 마제석검·활을 석공이 공급(저티어 자급 무기).
 //   석공 있으면 도구·무기 대량 공급 → 농부가 자급에 시간 안 써 농사 전념(분업).
-// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(끔 기본 · '1' 만 켬 · 새 수 0).
+// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(T2151 켬 기본 · '0' 만 끔 · 새 수 0).
 //   S2 T2087: 정본 1020 농촌 석공 하루 순 석기 0.23 · 0.31 · 0.35(칼 먼저 · 덮음 깎임 · 세금) → 식이 석공을 30 ~ 50 % 적게 불렀다.
 //   누계 칸 `v._t2094 = [곳간에 든 석기 누계, 석공-날 누계]` — 석공이 있고 석기 곳간 ÷ 도구 쓰는 이 ≤ 2.5(TOOL_GLUT_X · 깎임 없는 날)인 날만 더한다.
 //   그날 든 석기는 `v._t2094Day`(생산 줄이 쌓고 이튿날 틱 머리에서 닫는다). 둘 다 마을 객체 칸이라 econ 저장(serializeEcon 전부 칸)에 실린다.
-const T2094_MASON_REAL_OUT = (typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '1');
+const T2094_MASON_REAL_OUT = !(typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function t2094Close(v) {
   const made = v._t2094Day || 0; v._t2094Day = 0;
   let ma = 0, td = 0; for (const n of v.npcs) { const j = n && n.currentJob; if (j === 'mason') ma++; if (JOBS[j] && JOBS[j].toolDependent) td++; }
@@ -10366,6 +10374,7 @@ module.exports = { t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT,
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
+  T2177_WOOD_AHEAD, FUEL_COLD_W_T2179: FUEL_COLD_W,   // ★[T2179] 나무 목표 = 다가오는 겨울 땔감(v2 가 읽는다 · 0 = 끔)
   T1725_WOOD_NEED,   // ★[T1725] 나무 목표 = 그날 바란 땔감(v2 세 자리가 읽는다)
   T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE, T1746_SAPLING_VALUE, t1746SapCap, T1828_SAP_FUTURE, t1828MatureDays, t1828Mem,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스

@@ -1,0 +1,1222 @@
+{
+ "vil": "임업1",
+ "min": 60,
+ "err": null,
+ "steps": [
+  {
+   "what": "접속",
+   "min": 0.7,
+   "hunger": 56,
+   "types": {
+    "tree": 3479,
+    "herb": 8,
+    "mushroom_patch": 23,
+    "rock": 11,
+    "berry_bush": 17,
+    "water_pool": 6,
+    "beehive": 18,
+    "ore": 1
+   }
+  },
+  {
+   "what": "첫 mushroom 먹음",
+   "min": 2.13,
+   "hunger": 53,
+   "eat": {
+    "item": "mushroom",
+    "h0": 52,
+    "h1": 53,
+    "said": "버섯을(를) 먹었습니다(허기 +1)"
+   },
+   "kcal": 37.5
+  },
+  {
+   "what": "첫 honey 먹음",
+   "min": 2.58,
+   "hunger": 95,
+   "eat": {
+    "item": "honey",
+    "h0": 51,
+    "h1": 95,
+    "said": "꿀을(를) 먹었습니다(허기 +43)"
+   },
+   "kcal": 2128
+  },
+  {
+   "what": "판 끝",
+   "min": 60.08,
+   "hunger": 30,
+   "hour": {
+    "min": 60.1,
+    "got": {
+     "mushroom": 190,
+     "honey": 68
+    },
+    "kcal": 151829,
+    "dayPerHour": 61.89,
+    "seen": {
+     "tree": 3537,
+     "berry_bush": 16,
+     "herb": 5,
+     "water_pool": 3,
+     "rock": 9,
+     "ore": 6,
+     "mushroom_patch": 12,
+     "beehive": 14
+    }
+   }
+  }
+ ],
+ "start": {
+  "me": [
+   28639,
+   112552
+  ],
+  "inv": {},
+  "types": {
+   "tree": 3479,
+   "herb": 8,
+   "mushroom_patch": 23,
+   "rock": 11,
+   "berry_bush": 17,
+   "water_pool": 6,
+   "beehive": 18,
+   "ore": 1
+  }
+ },
+ "picks": [
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 2.12,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 2.21,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 2.57,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 2.64,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 2.68,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 2.88,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 2.92,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 2.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.76,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.82,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.89,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.13,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.21,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.28,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 4.56,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 4.6,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 4.66,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.99,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.06,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.13,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 5.45,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 5.53,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 5.57,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.91,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.02,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.14,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 6.55,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 6.58,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 6.62,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.9,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.98,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.06,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 7.42,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 7.49,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 7.55,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 8.15,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 8.17,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 8.2,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 8.38,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 8.45,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 8.51,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.81,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.89,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.96,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.23,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.31,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.43,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.47,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.53,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.6,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.81,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.87,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 11.24,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 11.31,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 11.44,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 11.67,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 11.72,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 11.86,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.18,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.26,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 12.33,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 12.41,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 12.44,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.55,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.39,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.47,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.53,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.86,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.96,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.04,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 14.41,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 14.48,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 14.53,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.78,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.86,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.91,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 15.44,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 15.53,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 15.62,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 16.02,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 16.06,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 16.11,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 16.3,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 16.32,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 16.42,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 16.93,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 16.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 17.08,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 17.87,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 17.91,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 18.01,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.32,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.44,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.47,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.09,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.23,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.28,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.85,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.93,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.02,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.47,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.54,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.62,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 21.53,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 21.64,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 21.73,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 21.82,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 21.97,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 22.02,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 22.51,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 22.6,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 22.64,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 23.15,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 23.23,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 23.31,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 23.67,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 23.83,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 23.89,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 24.8,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 24.86,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 25.01,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.43,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.55,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.61,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.37,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.49,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.55,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 27.21,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 27.26,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 27.34,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.69,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.87,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.95,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.63,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.69,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.77,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.22,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.34,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.42,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 29.8,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 29.87,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 29.93,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.04,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.14,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.2,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 31.66,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 31.75,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 32.59,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 32.69,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 32.75,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 33.42,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 33.53,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 33.59,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 34.22,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 34.23,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 34.34,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 34.71,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 34.77,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 34.88,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 35.57,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 35.66,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 35.77,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 36.27,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 36.34,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 36.43,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 37.35,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 37.46,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 37.49,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 37.62,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 37.67,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 37.74,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 38.36,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 38.43,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 38.59,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 39.78,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 39.85,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 42.3,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 43.69,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 43.74,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 59.61,
+   "said": []
+  },
+  {
+   "type": "beehive",
+   "got": 2,
+   "min": 60.08,
+   "said": []
+  }
+ ],
+ "far": [
+  225,
+  472,
+  144,
+  1590,
+  335,
+  327,
+  3226,
+  1741,
+  1818,
+  1181,
+  337
+ ],
+ "hour": {
+  "min": 60.1,
+  "got": {
+   "mushroom": 190,
+   "honey": 68
+  },
+  "kcal": 151829,
+  "dayPerHour": 61.89,
+  "seen": {
+   "tree": 3537,
+   "berry_bush": 16,
+   "herb": 5,
+   "water_pool": 3,
+   "rock": 9,
+   "ore": 6,
+   "mushroom_patch": 12,
+   "beehive": 14
+  }
+ },
+ "notices": [
+  "텔레포트 → (28552,112552)",
+  "버섯을(를) 먹었습니다(허기 +1)",
+  "꿀을(를) 먹었습니다(허기 +43)",
+  "정신을 잃었습니다.",
+  "약 135초 뒤 임업1에서 깨어납니다.",
+  "곡식을(를) 먹었습니다(허기 +50)",
+  "얼마나 지났는지 모르겠습니다. 임업1에서 깨어났습니다. 짐은 쓰러진 자리에 두고 왔습니다. 며칠은 숨이 덜 붙습니다. 마을 사람이 죽 한 그릇을 먹여 주었습니다."
+ ]
+}

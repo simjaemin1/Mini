@@ -206,7 +206,13 @@ say('\n⑥ 실기 — 뷰 사냥꾼을 진짜로 돌린다(예산 0 / n / 되돌
     });
     const S = W._debug.S;
     let t = 60000;                                    // 낮(사냥 시간대)에서 시작
-    for (let i = 0; i < ticks; i++) { t += 1000 / 30; W.tick(t); }
+    //   ★[T2152 덧 · 부하 흔들림] 뷰의 서식 훑기는 벽시계 4ms 주머니로 줄을 끊는다(`wildlife.js` `_stepScans` · `_t1237StepScans` — `Date.now() - t0 < 4`).
+    //     4코어 부하에선 한 틱에 훑는 줄 수가 줄어 서식이 늦게 서고, 스폰 차례가 밀려 시드 난수열의 짝이 세 판(되돌림 · 0 · n)마다 어긋났다
+    //     (몹 51 ↔ 55 · 잡은 수 1 ~ 2 마리 판이라 한 마리 갈림이 ⑥ 을 빨갛게 했다 · S5 T2137 보고). 판 동안만 벽시계를 판 시각 `t` 를 따르는 가짜 시계(한 틱 안에선 멈춤)로 갈아
+    //     4ms 주머니가 첫 틱에 다 돈다(= 아주 빠른 상자 · 훑기 큐가 빌 때까지) — 세 판이 같은 차례를 본다(제품 무변 · 하네스만).
+    const _now0 = Date.now, _b = _now0.call(Date); let _fc = _b;
+    Date.now = () => _fc;
+    try { for (let i = 0; i < ticks; i++) { t += 1000 / 30; _fc = _b + (t - 60000); W.tick(t); } } finally { Date.now = _now0; }
     return { S, hunter, LED, mobs: S.mobs ? S.mobs.length : 0 };
   };
 

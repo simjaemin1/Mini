@@ -1,0 +1,1351 @@
+{
+ "n": 51,
+ "rows": [
+  {
+   "name": "광산1",
+   "x": 66928,
+   "y": 66992,
+   "old": null,
+   "oldSteps": null,
+   "oldWalk": null,
+   "oldRead": null,
+   "wallSteps": null,
+   "legs": null,
+   "terrOnly": false,
+   "text": null,
+   "newRead": null,
+   "legPts": null,
+   "ms": 9880,
+   "readOk": null
+  },
+  {
+   "name": "광산2",
+   "x": 63216,
+   "y": 7280,
+   "old": "마실 물은 해 뜨는 남쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     63600,
+     7280
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 12,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 뜨는 남쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 523
+  },
+  {
+   "name": "광산3",
+   "x": 45552,
+   "y": 24368,
+   "old": null,
+   "oldSteps": null,
+   "oldWalk": null,
+   "oldRead": null,
+   "wallSteps": null,
+   "legs": null,
+   "terrOnly": false,
+   "text": null,
+   "newRead": null,
+   "legPts": null,
+   "ms": 19510,
+   "readOk": null
+  },
+  {
+   "name": "광산4",
+   "x": 41136,
+   "y": 41776,
+   "old": "마실 물은 해 뜨는 북쪽으로 9걸음쯤에 있습니다.",
+   "oldSteps": 9.2,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 11,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 뜨는 남쪽으로 16걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 16
+   },
+   "ms": 2656,
+   "readOk": true
+  },
+  {
+   "name": "어촌1",
+   "x": 40944,
+   "y": 75952,
+   "old": "마실 물은 해 뜨는 북쪽으로 19걸음쯤에 있습니다.",
+   "oldSteps": 18.8,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 19.4,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 20걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 20
+   },
+   "ms": 5965,
+   "readOk": true
+  },
+  {
+   "name": "광산5",
+   "x": 35696,
+   "y": 94128,
+   "old": "마실 물은 해 뜨는 쪽으로 35걸음쯤에 있습니다.",
+   "oldSteps": 35.3,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 37.6,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 뜨는 남쪽으로 19걸음, 거기서 해 뜨는 북쪽으로 28걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 47
+   },
+   "ms": 56453,
+   "readOk": true
+  },
+  {
+   "name": "광산6",
+   "x": 8240,
+   "y": 97968,
+   "old": "마실 물은 해 지는 남쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12.1,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     8240,
+     98352
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 13
+   },
+   "wallSteps": 12.1,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 남쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 13
+   },
+   "ms": 1165
+  },
+  {
+   "name": "광산7",
+   "x": 64432,
+   "y": 99056,
+   "old": "마실 물은 해 뜨는 남쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     64816,
+     99056
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 12,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 뜨는 남쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 1388
+  },
+  {
+   "name": "어촌2",
+   "x": 52144,
+   "y": 11824,
+   "old": "마실 물은 남쪽으로 13걸음쯤에 있습니다.",
+   "oldSteps": 12.7,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     52438,
+     12118
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 12.7,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 남쪽으로 13걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 1858
+  },
+  {
+   "name": "임업1",
+   "x": 27568,
+   "y": 112176,
+   "old": null,
+   "oldSteps": null,
+   "oldWalk": null,
+   "oldRead": null,
+   "wallSteps": null,
+   "legs": null,
+   "terrOnly": false,
+   "text": null,
+   "newRead": null,
+   "legPts": null,
+   "ms": 48710,
+   "readOk": null
+  },
+  {
+   "name": "임업2",
+   "x": 38320,
+   "y": 98480,
+   "old": "마실 물은 해 지는 쪽으로 9걸음쯤에 있습니다.",
+   "oldSteps": 8.8,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     38116,
+     98684
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "wallSteps": 8.8,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 쪽으로 9걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "ms": 1185
+  },
+  {
+   "name": "임업3",
+   "x": 58032,
+   "y": 61744,
+   "old": "마실 물은 해 뜨는 쪽으로 29걸음쯤에 있습니다.",
+   "oldSteps": 29.3,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 30.5,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 뜨는 남쪽으로 4걸음, 거기서 해 뜨는 쪽으로 27걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 30
+   },
+   "ms": 53548,
+   "readOk": true
+  },
+  {
+   "name": "농촌1",
+   "x": 14448,
+   "y": 78576,
+   "old": null,
+   "oldSteps": null,
+   "oldWalk": null,
+   "oldRead": null,
+   "wallSteps": null,
+   "legs": null,
+   "terrOnly": false,
+   "text": null,
+   "newRead": null,
+   "legPts": null,
+   "ms": 70286,
+   "readOk": null
+  },
+  {
+   "name": "임업4",
+   "x": 10672,
+   "y": 42736,
+   "old": null,
+   "oldSteps": null,
+   "oldWalk": null,
+   "oldRead": null,
+   "wallSteps": null,
+   "legs": null,
+   "terrOnly": false,
+   "text": null,
+   "newRead": null,
+   "legPts": null,
+   "ms": 78340,
+   "readOk": null
+  },
+  {
+   "name": "임업5",
+   "x": 30448,
+   "y": 21168,
+   "old": "마실 물은 해 지는 북쪽으로 33걸음쯤에 있습니다.",
+   "oldSteps": 33,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     29392,
+     21168
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 33
+   },
+   "wallSteps": 33,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 33걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 33
+   },
+   "ms": 24030
+  },
+  {
+   "name": "어촌3",
+   "x": 18480,
+   "y": 84336,
+   "old": "마실 물은 해 지는 쪽으로 11걸음쯤에 있습니다.",
+   "oldSteps": 10.9,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     18231,
+     84585
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "wallSteps": 10.9,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "ms": 2649
+  },
+  {
+   "name": "임업6",
+   "x": 48944,
+   "y": 17136,
+   "old": "마실 물은 해 뜨는 쪽으로 15걸음쯤에 있습니다.",
+   "oldSteps": 14.7,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 15.3,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 뜨는 남쪽으로 4걸음, 거기서 해 뜨는 쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 15
+   },
+   "ms": 20789,
+   "readOk": true
+  },
+  {
+   "name": "농촌2",
+   "x": 19568,
+   "y": 111280,
+   "old": "마실 물은 북쪽으로 10걸음쯤에 있습니다.",
+   "oldSteps": 10.5,
+   "oldWalk": {
+    "at": 3.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 3.6,
+    "by": "wall"
+   },
+   "wallSteps": 11.5,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 6650,
+   "readOk": true
+  },
+  {
+   "name": "농촌3",
+   "x": 64432,
+   "y": 113392,
+   "old": "마실 물은 해 지는 쪽으로 11걸음쯤에 있습니다.",
+   "oldSteps": 11.3,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     64183,
+     113641
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "wallSteps": 11.3,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "ms": 4976
+  },
+  {
+   "name": "어촌4",
+   "x": 21872,
+   "y": 22512,
+   "old": "마실 물은 해 지는 북쪽으로 11걸음쯤에 있습니다.",
+   "oldSteps": 11,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     21520,
+     22512
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "wallSteps": 11,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "ms": 4902
+  },
+  {
+   "name": "농촌4",
+   "x": 3568,
+   "y": 16496,
+   "old": "마실 물은 해 지는 쪽으로 35걸음쯤에 있습니다.",
+   "oldSteps": 35.4,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     2776,
+     17288
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 38
+   },
+   "wallSteps": 35.4,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 쪽으로 35걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 38
+   },
+   "ms": 54232
+  },
+  {
+   "name": "농촌5",
+   "x": 44144,
+   "y": 67888,
+   "old": "마실 물은 해 뜨는 북쪽으로 8걸음쯤에 있습니다.",
+   "oldSteps": 8,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 11,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 17걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 17
+   },
+   "ms": 16606,
+   "readOk": true
+  },
+  {
+   "name": "어촌5",
+   "x": 7024,
+   "y": 67824,
+   "old": "마실 물은 해 뜨는 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12.4,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 14.4,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 지는 북쪽으로 4걸음, 거기서 해 뜨는 북쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 15
+   },
+   "ms": 30745,
+   "readOk": true
+  },
+  {
+   "name": "어촌6",
+   "x": 66160,
+   "y": 125616,
+   "old": "마실 물은 해 지는 북쪽으로 52걸음쯤에 있습니다.",
+   "oldSteps": 52,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     64496,
+     125616
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 52
+   },
+   "wallSteps": 52,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 52걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 52
+   },
+   "ms": 84414
+  },
+  {
+   "name": "어촌7",
+   "x": 48752,
+   "y": 4976,
+   "old": "마실 물은 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 11.9,
+   "oldWalk": {
+    "at": 3.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 3.6,
+    "by": "wall"
+   },
+   "wallSteps": 13.5,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 15걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 15
+   },
+   "ms": 17204,
+   "readOk": true
+  },
+  {
+   "name": "어촌8",
+   "x": 2608,
+   "y": 56752,
+   "old": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 11.8,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     2224,
+     56752
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 11.8,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 6172
+  },
+  {
+   "name": "어촌9",
+   "x": 25904,
+   "y": 16944,
+   "old": "마실 물은 남쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12.3,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     26176,
+     17216
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 12.3,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 남쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 8297
+  },
+  {
+   "name": "어촌10",
+   "x": 27120,
+   "y": 29936,
+   "old": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     26736,
+     29936
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 12,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 8772
+  },
+  {
+   "name": "어촌11",
+   "x": 55792,
+   "y": 87728,
+   "old": "마실 물은 해 뜨는 북쪽으로 13걸음쯤에 있습니다.",
+   "oldSteps": 12.8,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 15,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 지는 북쪽으로 3걸음, 거기서 해 뜨는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 15
+   },
+   "ms": 49777,
+   "readOk": true
+  },
+  {
+   "name": "어촌12",
+   "x": 23664,
+   "y": 105776,
+   "old": "마실 물은 해 뜨는 북쪽으로 8걸음쯤에 있습니다.",
+   "oldSteps": 8,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 11,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 15411,
+   "readOk": true
+  },
+  {
+   "name": "어촌13",
+   "x": 12016,
+   "y": 105264,
+   "old": "마실 물은 해 지는 쪽으로 15걸음쯤에 있습니다.",
+   "oldSteps": 14.8,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     11677,
+     105603
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 16
+   },
+   "wallSteps": 14.8,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 쪽으로 15걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 16
+   },
+   "ms": 15396
+  },
+  {
+   "name": "어촌14",
+   "x": 56496,
+   "y": 20656,
+   "old": "마실 물은 해 뜨는 쪽으로 14걸음쯤에 있습니다.",
+   "oldSteps": 14.1,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 15.3,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 뜨는 남쪽으로 4걸음, 거기서 해 뜨는 쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 15
+   },
+   "ms": 53521,
+   "readOk": true
+  },
+  {
+   "name": "어촌15",
+   "x": 10032,
+   "y": 25648,
+   "old": "마실 물은 해 지는 북쪽으로 11걸음쯤에 있습니다.",
+   "oldSteps": 11,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     9680,
+     25648
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "wallSteps": 11,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "ms": 8125
+  },
+  {
+   "name": "농촌6",
+   "x": 5488,
+   "y": 6960,
+   "old": "마실 물은 해 뜨는 쪽으로 8걸음쯤에 있습니다.",
+   "oldSteps": 8.4,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 12,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 17걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 17
+   },
+   "ms": 29810,
+   "readOk": true
+  },
+  {
+   "name": "어촌16",
+   "x": 6320,
+   "y": 19056,
+   "old": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12.4,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     5936,
+     19056
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 13
+   },
+   "wallSteps": 12.4,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 13
+   },
+   "ms": 10848
+  },
+  {
+   "name": "농촌7",
+   "x": 5872,
+   "y": 29296,
+   "old": "마실 물은 해 지는 남쪽으로 18걸음쯤에 있습니다.",
+   "oldSteps": 18.4,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     5872,
+     29872
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 19
+   },
+   "wallSteps": 18.4,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 남쪽으로 18걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 19
+   },
+   "ms": 23810
+  },
+  {
+   "name": "농촌8",
+   "x": 4720,
+   "y": 54384,
+   "old": "마실 물은 해 지는 북쪽으로 7걸음쯤에 있습니다.",
+   "oldSteps": 7,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     4496,
+     54384
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 7
+   },
+   "wallSteps": 7,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 7걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 7
+   },
+   "ms": 2546
+  },
+  {
+   "name": "농촌9",
+   "x": 5680,
+   "y": 75824,
+   "old": "마실 물은 해 지는 북쪽으로 7걸음쯤에 있습니다.",
+   "oldSteps": 7.4,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     5456,
+     75824
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 8
+   },
+   "wallSteps": 7.4,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 7걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 8
+   },
+   "ms": 3129
+  },
+  {
+   "name": "농촌10",
+   "x": 6192,
+   "y": 88304,
+   "old": null,
+   "oldSteps": null,
+   "oldWalk": null,
+   "oldRead": null,
+   "wallSteps": null,
+   "legs": null,
+   "terrOnly": false,
+   "text": null,
+   "newRead": null,
+   "legPts": null,
+   "ms": 272176,
+   "readOk": null
+  },
+  {
+   "name": "농촌11",
+   "x": 6320,
+   "y": 112240,
+   "old": "마실 물은 해 뜨는 쪽으로 14걸음쯤에 있습니다.",
+   "oldSteps": 14.1,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 15.9,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 뜨는 남쪽으로 21걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 21
+   },
+   "ms": 66222,
+   "readOk": true
+  },
+  {
+   "name": "농촌12",
+   "x": 5104,
+   "y": 123760,
+   "old": "마실 물은 해 뜨는 남쪽으로 11걸음쯤에 있습니다.",
+   "oldSteps": 11,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     5456,
+     123760
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "wallSteps": 11,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 뜨는 남쪽으로 11걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 11
+   },
+   "ms": 7346
+  },
+  {
+   "name": "농촌13",
+   "x": 12656,
+   "y": 6704,
+   "old": "마실 물은 해 지는 쪽으로 38걸음쯤에 있습니다.",
+   "oldSteps": 38.4,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     11796,
+     7564
+    ]
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 39,
+    "by": "terrain"
+   },
+   "wallSteps": 38.4,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 지는 북쪽으로 3걸음, 거기서 해 지는 쪽으로 35걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 38
+   },
+   "ms": 420192,
+   "readOk": true
+  },
+  {
+   "name": "농촌14",
+   "x": 12592,
+   "y": 18672,
+   "old": "마실 물은 해 뜨는 쪽으로 39걸음쯤에 있습니다.",
+   "oldSteps": 38.8,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 38.8,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 뜨는 남쪽으로 13걸음, 거기서 해 뜨는 쪽으로 28걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 41
+   },
+   "ms": 477475,
+   "readOk": true
+  },
+  {
+   "name": "농촌15",
+   "x": 13168,
+   "y": 29104,
+   "old": "마실 물은 해 뜨는 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 15,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 지는 북쪽으로 3걸음, 거기서 해 뜨는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 15
+   },
+   "ms": 72721,
+   "readOk": true
+  },
+  {
+   "name": "농촌16",
+   "x": 12784,
+   "y": 53296,
+   "old": "마실 물은 북쪽으로 31걸음쯤에 있습니다.",
+   "oldSteps": 30.7,
+   "oldWalk": {
+    "at": 3.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 3.6,
+    "by": "wall"
+   },
+   "wallSteps": 30.9,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 35걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 35
+   },
+   "ms": 281927,
+   "readOk": true
+  },
+  {
+   "name": "농촌17",
+   "x": 13488,
+   "y": 65648,
+   "old": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "oldSteps": 12,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     13104,
+     65648
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "wallSteps": 12,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 북쪽으로 12걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 12
+   },
+   "ms": 13547
+  },
+  {
+   "name": "농촌18",
+   "x": 14448,
+   "y": 87472,
+   "old": "마실 물은 해 뜨는 쪽으로 39걸음쯤에 있습니다.",
+   "oldSteps": 39.2,
+   "oldWalk": {
+    "at": 5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 5,
+    "by": "wall"
+   },
+   "wallSteps": 40.4,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 뜨는 남쪽으로 5걸음, 거기서 해 뜨는 쪽으로 35걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 40
+   },
+   "ms": 514126,
+   "readOk": true
+  },
+  {
+   "name": "농촌19",
+   "x": 13808,
+   "y": 100656,
+   "old": "마실 물은 해 지는 쪽으로 8걸음쯤에 있습니다.",
+   "oldSteps": 8.1,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     13627,
+     100837
+    ]
+   },
+   "oldRead": {
+    "drank": true,
+    "walked": 8
+   },
+   "wallSteps": 8.1,
+   "legs": 1,
+   "terrOnly": false,
+   "text": "마실 물은 해 지는 쪽으로 8걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 8
+   },
+   "ms": 6252
+  },
+  {
+   "name": "농촌20",
+   "x": 13552,
+   "y": 110576,
+   "old": "마실 물은 남쪽으로 28걸음쯤에 있습니다.",
+   "oldSteps": 28,
+   "oldWalk": {
+    "at": null,
+    "by": null,
+    "end": [
+     14186,
+     111210
+    ]
+   },
+   "oldRead": {
+    "drank": false,
+    "end": true
+   },
+   "wallSteps": 28,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 남쪽으로 24걸음, 거기서 해 뜨는 남쪽으로 4걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 28
+   },
+   "ms": 272517,
+   "readOk": true
+  },
+  {
+   "name": "농촌21",
+   "x": 13040,
+   "y": 122224,
+   "old": "마실 물은 해 지는 남쪽으로 36걸음쯤에 있습니다.",
+   "oldSteps": 36,
+   "oldWalk": {
+    "at": 11.5,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 11.5,
+    "by": "wall"
+   },
+   "wallSteps": 36.8,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 남쪽으로 3걸음, 거기서 해 지는 남쪽으로 34걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 37
+   },
+   "ms": 425340,
+   "readOk": true
+  },
+  {
+   "name": "농촌22",
+   "x": 31408,
+   "y": 59760,
+   "old": "마실 물은 해 뜨는 북쪽으로 13걸음쯤에 있습니다.",
+   "oldSteps": 13,
+   "oldWalk": {
+    "at": 4.6,
+    "by": "wall"
+   },
+   "oldRead": {
+    "drank": false,
+    "leg": 1,
+    "stuck": 4.6,
+    "by": "wall"
+   },
+   "wallSteps": 16,
+   "legs": 2,
+   "terrOnly": false,
+   "text": "마실 물은 먼저 해 지는 북쪽으로 3걸음, 거기서 해 뜨는 북쪽으로 13걸음쯤에 있습니다.",
+   "newRead": {
+    "drank": true,
+    "walked": 16
+   },
+   "ms": 82912,
+   "readOk": true
+  }
+ ]
+}
