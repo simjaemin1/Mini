@@ -41,7 +41,7 @@ const MOVE = +((ZSRC.match(/const MOVE_SPEED = (\d+);/) || [])[1]);   // 존 정
 const CELL = F.CFG.CELL_PX;                                           // 채집 정본 셀(px)
 const R = Math.ceil(MOVE * F.CFG.WALK_SEC / CELL);                     // ★생활층 `_t347R` 그 식(⌈걸음 × 도보초 ÷ 셀⌉)
 const CS = CH.CHUNK_SIZE, CPC = (CS / 32) * (CS / 32);                  // 청크 한 변 px · 청크 하나의 셀 수
-const withWild = (on, f) => { const e0 = process.env.T450_WILD_GROVES; if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0';
+const withWild = (on, f) => { const e0 = process.env.T450_WILD_GROVES; if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES;
   try { return f(); } finally { if (e0 == null) delete process.env.T450_WILD_GROVES; else process.env.T450_WILD_GROVES = e0; } };
 // 개체의 출처 — 씨 키 꼴(생성기의 네 갈래가 쓰는 그 키)
 const srcOf = (k) => (/^gv\d+_\d+$/.test(k) ? 'ring' : /_wg\d+_\d+_\d+$/.test(k) ? 'wild' : /_g[bh]\d+_\d+$/.test(k) ? 't359' : /^\d+_\d+_\d+$/.test(k) ? 'nat' : 'other');

@@ -29,7 +29,7 @@ const CH = require(path.join(ROOT, 'server', 'chunk'));
 console.log = _l;
 const say = (s) => process.stdout.write(s + '\n');
 const HB = 'hanbando';
-const setWild = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else process.env.T450_WILD_GROVES = '0'; };
+const setWild = (on) => { if (on) process.env.T450_WILD_GROVES = '1'; else delete process.env.T450_WILD_GROVES; };
 const withWild = (on, f) => { const e0 = process.env.T450_WILD_GROVES; setWild(on); try { return f(); } finally { if (e0 == null) delete process.env.T450_WILD_GROVES; else process.env.T450_WILD_GROVES = e0; } };
 const wildOf = (k) => /_wg\d+_\d+_\d+$/.test(k || '');
 const ZSRC = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
