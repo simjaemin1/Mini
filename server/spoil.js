@@ -127,11 +127,11 @@ if (Crops) { for (const [k, d] of Object.entries(Crops.shelfMap())) SHELF_DAYS[k
 { let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
   if (_FG && typeof _FG.shelfMap === 'function') Object.assign(SHELF_DAYS, _FG.shelfMap(D)); }
 
-// ★[T2222 덧 · 손잡이 `T2222_WILD_SEASON=1` 안 · 끔 = 이 줄 무동작(main 바이트)] **꿀은 곡물급으로 오래 간다** — 표에 줄이 없어 기본값 5일을 먹었다.
+// ★[T2222 덧 · 손잡이 `T2222_WILD_SEASON` 켬 기본(T2234) · '0' = 이 줄 무동작] **꿀은 곡물급으로 오래 간다** — 표에 줄이 없어 기본값 5일을 먹었다.
 //   출처(본문 읽음): Różańska H, Osek J 2012 "Effect of storage on microbiological quality of honey", Bull Vet Inst Pulawy 56:161–163 —
 //   꿀 109 점을 어둡고 방 온도 · 닫힌 그릇에 **한 해** 두고 다시 쟀더니 호기성 세균이 68.8 % 에서 줄고 12.8 % 에서만 늘었다(낮은 수분 활성 · 낮은 pH · 높은 당).
 //   ⇒ 새 날수를 안 짓고 위 `D.GRAIN`(건조 곡물 = 수개월) 칸을 가리킨다(한 해를 넘는 값은 이 출처 밖이라 안 씀). 모듈 적재 때 한 번 읽는다.
-if (process.env.T2222_WILD_SEASON === '1') SHELF_DAYS.honey = D.GRAIN;
+if (process.env.T2222_WILD_SEASON !== '0') SHELF_DAYS.honey = D.GRAIN;   // ★[승인 대기 · T2234] 켬 기본 — '0' 만 끔
 function shelfOf(item) {
   const s = SHELF_DAYS[item];
   return Number.isFinite(s) && s > 0 ? s : D.DEFAULT;

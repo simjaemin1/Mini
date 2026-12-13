@@ -499,7 +499,7 @@ const WILD = {
   //     참취 4월 중순 ~ 5월 하순 수확 · 한 해 3 번쯤(산림청 임산물 재배기술 「참취」 5-1 수확 p.609–610) ·
   //     꿀은 군락이 겨울 앞에 쌓는다(Seeley 1982 Scientific American 247(4):158–169).
   //   ⚠끄면 이 손잡이를 읽는 줄은 모두 종전 그대로다(개체에 철 칸을 안 싣는다 · 재생 식 무변).
-  SEASON: () => process.env.T2222_WILD_SEASON === '1',
+  SEASON: () => process.env.T2222_WILD_SEASON !== '0',   // ★[승인 대기 · T2234] 켬 기본 — '0' 만 끔
   RIV_D: 220,               // ★`decideVillageType` 물가 거리 그대로(사본 — 하네스가 그 줄과 맞대 본다)
   FOREST: 2.0,              // ★`decideVillageType` 깊은 숲 문턱 그대로(사본 — 하네스가 그 줄과 맞대 본다)
 };

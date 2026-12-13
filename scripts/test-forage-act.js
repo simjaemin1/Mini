@@ -1357,7 +1357,7 @@ console.log('\n⑫ 접점 심볼');
   const offNoToday = [CH2.regrowStageOf('mushroom_patch', 100), CH2.regrowStageOf('greens_patch', 40), CH2.regrowStageOf('beehive', 300), CH2.regrowStageOf('mushroom_patch', 400)].join('|');
   ok(off === 'gone|gone|gone|mature' && off === offNoToday && CH2.WILD.SEASON() === false, "㉔ ★[T2222] 끔 팔('0') — 군락 재생은 종전 식(오늘을 넘겨도 무변)", off);
   delete process.env.T2222_WILD_SEASON;
-  ok(CH2.WILD.SEASON() === false, '㉔ ★손잡이 `T2222_WILD_SEASON` 은 끔 기본(지우면 끔 · \'1\' 만 켬)');
+  ok(CH2.WILD.SEASON() === true, '㉔ ★[T2234] 손잡이 `T2222_WILD_SEASON` 은 켬 기본(지우면 켬 · \'0\' 만 끔)');
   process.env.T2222_WILD_SEASON = '1';
   const S = CH2.WILD_SEASON_OF;
   const tbl = ['mushroom_patch', 'greens_patch', 'beehive'].map((k) => `${k}:${S[k].se}:${S[k].stand ? 1 : 0}`).join('|');
