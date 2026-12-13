@@ -64,22 +64,33 @@ const t = setInterval(() => {
   const dp = st.deps;
   if (MODE === 'boot') { const S = Vv.__t2200.stat(); if (S.pend) return; if (++waited < 3) return;   // 첫 틱(다시 넓힘) 뒤
     done = true; clearInterval(t); w({ mode: MODE, stat: S, d: dump(Vv, dp) }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); return; }
-  //   save: 집합이 넉넉히 서기를 기다림(다 넓힌 것 3 넘음 · 상한 120초 — 몸 상한 1 이라 마을당 한둘)
+  //   save: 집합이 넉넉히 서기를 기다림(다 넓힌 것 3 넘음 · 상한 = 존 벽시계 100초(T2246) — 몸 상한 1 이라 마을당 한둘)
   let nDone = 0; for (const v of st.villages) for (const k of ['_t427R', '_t719N']) if (v[k] instanceof Map) for (const e of v[k].values()) if (e && e.S && e.S.done) nDone++;
-  if (nDone < 3 && ++waited < 2400) return;
-  if (!st.villages.some((v) => v._oreCells) && waited < 2400) { waited++; return; }
+  //   ★[T2246 · 하네스만 · 단언 무변] 상한은 틱 셈(2400 × 50 ms)이 아니라 존 프로세스 벽시계(부팅 포함 \`process.uptime()\` 100초) — CI 부하에선
+  //     존 틱이 길어 50 ms 셈 2400 번이 몇 분이 되어 서버 묶음 180초 시한에 잘렸다(land1157 · RC 124). 상한에 닿으면 못 기다린 것을 \`miss\` 에 적고 저장한다(단언은 그대로 빨강).
+  const CAP_S = Number(process.env.T2200_WAIT_CAP_S) || 100, left = () => process.uptime() < CAP_S;
+  if (nDone < 3 && left()) { waited++; return; }
+  //   ★[T2228 덧 · 하네스만 · 단언 무변] 끔 팔 ② 는 행 \`$all\` 에 \`_t427R\` 가 있기를 본다 — 다 넓힌 셋이 다 \`_t719N\`(미리 넓힘)이고 아무 마을에도
+  //     집 닿음 표(\`_t427R\` Map)가 아직 안 섰을 때 저장하면 칸이 없어 \`full427\` 0/6(CI · 판 둘에서 흔들림). 표가 한 마을에라도 서기를 함께 기다린다(같은 상한).
+  const any427 = st.villages.some((v) => v._t427R instanceof Map && v._t427R.size > 0), anyOre = st.villages.some((v) => v._oreCells);
+  if (!any427 && left()) { waited++; return; }
+  if (!anyOre && left()) { waited++; return; }
+  const miss = [nDone < 3 ? 'nDone' : '', any427 ? '' : '_t427R', anyOre ? '' : '_oreCells'].filter(Boolean), up = Math.round(process.uptime());
   done = true; clearInterval(t);
   try {
     const vil = st.villages.find((v) => v.econ && Number.isFinite(v.dbId));
-    const a0 = Vv.__t2200.stat().snaps; Vv.t983Save(vil);   // 원자 모드 = 온 세계 원자 저장(체크포인트)
-    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp) });
+    const a0 = Vv.__t2200.stat().snaps; const h427 = st.villages.filter((v) => v._t427R instanceof Map && v._t427R.size > 0).length; const sv = Vv.t983Save(vil);   // 원자 모드 = 온 세계 원자 저장(체크포인트)
+    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp), h427, sv: !!sv, waited, miss, up, jobs: !!st.tickJobs, t731: !!st._t731 });   // ★[T2228 덧] h427 · sv · waited = 읽기만(흔들림 가름)
   } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
 }, 50);
 `);
 //   하루 길이 — 세계 기원 0 · 날 = Date.now() / DAY 라 띄운 시각에 따라 마을 현지 자정 창(`_t731` · 원자 저장 거절)이 열려 있을 수 있다.
-//   지금 순간이 날 머리 5 ~ 35 % 에 오는 길이를 고른다(사슬이 날 경계 · 창을 안 건넘 — T1806 회부 1).
-const DAY = (() => { const n = Date.now(); for (const h of [6, 5, 7, 8, 9, 10, 11, 12, 4, 13, 14, 15, 16]) { const D = h * 3600000, f = (n % D) / D; if (f >= 0.05 && f <= 0.35) return D; } return 6 * 3600000; })();
+//   지금 순간이 날 머리 30 ~ 45 %(T2246 · 앞은 5 ~ 35 %) 에 오는 길이를 고른다(사슬이 날 경계 · 창을 안 건넘 — T1806 회부 1).
+//   ★[T2246 · 하네스만] 창을 5 ~ 35 % → 30 ~ 45 % 로 — 끔 팔 ② 가 기다리는 집 닿음 표(\`_t427R\`)는 몸이 일터를 물을 때 서는데, 현지 새벽(날의 약 24 % 앞)엔
+//     일을 안 나가 100초 안에 안 섰다(06:08 · 06:10 KST 두 판 f 0.23 → miss _t427R · 06:11 뒤 f 0.24+ 는 다 섬). 30 ~ 45 % 도 날 경계 · 자정 창과 몇 시간 떨어져 있다.
+const [FLO, FHI] = (process.env.T2200_FRAC || '0.30,0.45').split(',').map(Number);
+const DAY = (() => { const n = Date.now(); for (const h of [6, 5, 7, 8, 9, 10, 11, 12, 4, 13, 14, 15, 16]) { const D = h * 3600000, f = (n % D) / D; if (f >= FLO && f <= FHI) return D; } return 6 * 3600000; })();
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2200', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2200_SNAP_NO_REACH: '0' }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
@@ -95,7 +106,7 @@ const run = async (tag, db, extra) => {
 };
 const { DatabaseSync } = require('node:sqlite');
 const rows = (db) => { const d = new DatabaseSync(db); try { return d.prepare('SELECT id, econ_state FROM villages').all().map((r) => ({ id: r.id, s: r.econ_state })); } finally { d.close(); } };
-const shape = (R) => { let bytes = 0, lite = 0, full427 = 0; for (const r of R) { bytes += r.s.length; let o = null; try { o = JSON.parse(r.s); } catch (e) {} const S = o && o._t740Side; if (S && S.t2200) lite++; if (S && S.$all && '_t427R' in S.$all) full427++; } return { bytes, lite, full427, n: R.length }; };
+const shape = (R) => { let bytes = 0, lite = 0, full427 = 0, all = 0, full719 = 0; for (const r of R) { bytes += r.s.length; let o = null; try { o = JSON.parse(r.s); } catch (e) {} const S = o && o._t740Side; if (S && S.t2200) lite++; if (S && S.$all && '_t427R' in S.$all) full427++; if (S && S.$all) all++; if (S && S.$all && '_t719N' in S.$all) full719++; } return { bytes, lite, full427, n: R.length, all, full719 }; };   // ★[T2228 덧] all · full719 = 읽기만(흔들림 가름)
 //   저장 때 집합(열쇠 전부) ↔ 다시 뜬 첫 틱 뒤
 const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBad = 0;
   for (const vid of Object.keys(A || {})) { const a = A[vid], b = (B || {})[vid] || {};
@@ -114,9 +125,10 @@ const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBa
     chain('c', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({}, OFF, BOOT)]]),
     chain('m', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({ T2200_BAIT: J(BAITS.m1.slice(1)) }, ON, BOOT)]]),
   ]);
+  console.log('  (기다림 · 읽기만 · T2246)', J(Object.fromEntries([['a', A], ['b', B], ['c', C], ['m', M]].map(([k, R]) => [k, { up: R.s.up, waited: R.s.waited, miss: R.s.miss, nDone: R.s.nDone, h427: R.s.h427 }]))));
   console.log('\n② 저장 행');
-  ok(!A.s.err && A.s.snaps >= 1 && A.s.nDone >= 3 && A.sRows.lite === A.sRows.n && A.sRows.full427 === 0 && A.s.stat.lite >= 3, '[상황 · 자명 통과 금지] 켬 = 원자 저장(마을 행마다) · 다 넓힌 집합 3 넘음 · 행마다 `t2200` · `$all` 에 `_t427R` 없음', J({ err: A.s.err, snaps: A.s.snaps, nDone: A.s.nDone, rows: A.sRows, stat: A.s.stat }));
-  ok(!B.s.err && B.sRows.lite === 0 && B.sRows.full427 >= 1 && A.sRows.bytes < B.sRows.bytes, '끔 = 종전 꼴(`t2200` 없음 · `$all._t427R`) · 켬 행이 더 작음', J({ on: A.sRows.bytes, off: B.sRows.bytes, offRows: B.sRows }));
+  ok(!A.s.err && A.s.snaps >= 1 && A.s.nDone >= 3 && A.sRows.lite === A.sRows.n && A.sRows.full427 === 0 && A.s.stat.lite >= 3, '[상황 · 자명 통과 금지] 켬 = 원자 저장(마을 행마다) · 다 넓힌 집합 3 넘음 · 행마다 `t2200` · `$all` 에 `_t427R` 없음', J({ err: A.s.err, snaps: A.s.snaps, nDone: A.s.nDone, rows: A.sRows, stat: A.s.stat, waited: A.s.waited, miss: A.s.miss, up: A.s.up }));
+  ok(!B.s.err && B.sRows.lite === 0 && B.sRows.full427 >= 1 && A.sRows.bytes < B.sRows.bytes, '끔 = 종전 꼴(`t2200` 없음 · `$all._t427R`) · 켬 행이 더 작음', J({ on: A.sRows.bytes, off: B.sRows.bytes, offRows: B.sRows, offSave: { err: B.s.err, nDone: B.s.nDone, h427: B.s.h427, sv: B.s.sv, waited: B.s.waited, miss: B.s.miss, up: B.s.up, jobs: B.s.jobs, t731: B.s.t731 } }));
   console.log('\n③ 켬 → 죽임 → 켬으로 다시 뜸');
   const sa = same(A.s.d, A.b.d);
   ok(!A.b.err && A.b.stat.rebuilt >= 3 && A.b.stat.loadLite >= 3 && A.b.stat.pend === 0, '[상황] 첫 틱 앞 다시 넓힘(시작 점만 실린 집합)', J({ err: A.b.err, stat: A.b.stat }));
