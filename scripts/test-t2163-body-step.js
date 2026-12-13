@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 14   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 15   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -116,7 +116,7 @@ function run(src) {
   const p6 = plan(base({ bodyNeed: { thirst: 0, hunger: 2 }, bag: {}, nearRes: nr5, boardFood: () => null }));
   r.landOnly = !p6.target && p6.guide.join('').indexOf('마을 땅 안에 있습니다') >= 0 && p6.guide.join('').indexOf('게시판') < 0;
   const p7 = plan(base({ bodyNeed: { thirst: 0, hunger: 2 }, bag: {}, nearRes: nr5, boardFood: () => 'food_cooked' }));
-  r.board = p7.guide.join('').indexOf('마을 게시판의 부탁을 채우면 먹을 것을 받습니다') >= 0;
+  r.board = p7.guide.join('').indexOf('마을 게시판의 부탁' + '을 채우면 먹을 것을 받습니다') >= 0 && p7.guide.join('').indexOf('을 채우면 먹을 것을 받습니다') >= 0;   // [T2236 덧] 글이 창 이름에 따라 갈려 두 조각
   vm.runInContext("boardPaneData = { rows: [ { item: 'wood', rewItem: 'stone', remain: 3 }, { item: 'twig', rewItem: 'berry', remain: 0 } ] }; foodEffects = " + JSON.stringify(FX), C);
   r.boardNo = vm.runInContext('onbBoardFood()', C) === null;
   vm.runInContext("boardPaneData.rows.push({ item: 'stone', rewItem: 'food_cooked', remain: 2 })", C);
@@ -261,6 +261,12 @@ function quest(src) {
   r.cWood = !!(c1 && c1.claimStep && c1.cItem === 'wood' && c1.txt.indexOf('터를 잡으려면 나무 12개와 돌 8개가 있어야 합니다. 지금 나무 0개와 돌 5개가 있습니다.') >= 0 && c1.txt.indexOf('조잡한 돌도끼') >= 0 && c1.target && c1.target.x === px(5, 5).x); r.cWoodTxt = c1 ? c1.txt : '';
   const c2 = P(CJ({ bag: { wood: 12, stone: 5 }, inv: { wood: 12, stone: 5 }, tools: [{ id: 'p1', type: 'crude_pick', d: 50 }], held: 'p1' }));   // 돌 모자람 · 돌괭이 듦 → 본 바위 쪽 + [E] + 다 모이면 빈터에서 [C]
   r.cStone = !!(c2 && c2.claimStep && c2.cItem === 'stone' && c2.noun === '바위' && c2.target && c2.target.x === px(5, 5).x && /바위 곁에서 \[E\] 키로 돌을 캘 수 있습니다\. 다 모이면 빈터에서 \[C\] 키로 터를 잡습니다\.$/.test(c2.txt)); r.cStoneTxt = c2 ? c2.txt : '';
+  //   [T2229 덧] 터 값 사다리 — 짐이 이미 가벼울 때 한도를 넘었으면 끝에 "짐이 이미 n kg 로 가득합니다(… 남는 자리 0 kg) — 돌 3개(12 kg)를 더 들면 걸음이 더 느려집니다."
+  const c2f = P(CJ({ bag: { wood: 12, stone: 5 }, inv: { wood: 12, stone: 5 }, tools: [{ id: 'p1', type: 'crude_pick', d: 50 }], held: 'p1', weights: { stone: 4, wood: 3 }, carry: { kg: 56, cap: 25, mv: 0.55 } }));
+  r.cFull = !!(c2f && c2f.claimStep && /다 모이면 빈터에서 \[C\] 키로 터를 잡습니다\. 짐이 이미 56 kg 로 가득합니다\(가벼울 때 25 kg · 남는 자리 0 kg\) — 돌 3개\(12 kg\)를 더 들면 걸음이 더 느려집니다\.$/.test(c2f.txt) && !/가득/.test(c2.txt)); r.cFullTxt = c2f ? c2f.txt : '';
+  //   [T2236] 다른 터 값 재료가 몫을 넘겼으면(돌 41 · 몫 8 — 연장 든 채 E 로 딸려 옴) "돌은 8개면 됩니다(지금 41개) — 더 캐면 걸음이 느려집니다."
+  const c1o = P(CJ({ bag: { stone: 41 }, inv: { wood: 0, stone: 41 } }));
+  r.cOver = !!(c1o && c1o.cItem === 'wood' && c1o.txt.indexOf(' 돌은 8개면 됩니다(지금 41개) — 더 캐면 걸음이 느려집니다.') >= 0 && c1.txt.indexOf('더 캐면') < 0); r.cOverTxt = c1o ? c1o.txt.slice(-90) : '';
   const c3 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 } }));   // 다 있음 · 빈터 밖 → 빈터 쪽
   const c4 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y } }));   // 다 있음 · 빈터 안 → [C]
   const c5 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null } }));
@@ -326,12 +332,24 @@ function quest(src) {
   const kh2 = cl(CJ({ bag: { food: 59, wood: 24, berry: 8 }, weights: WT, carry: { kg: 172, cap: 25, mv: 0.4 } }));
   const kh3 = cl(CJ({ bag: { stone: 49 }, carry: { kg: 196, cap: 25, mv: 0.4 } }));
   const kh4 = cl(CJ({ bag: { stone: 15 }, weights: WT, carry: { kg: 62.5, cap: 25, mv: 0.5 } }));
-  r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 49개(196 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간)
-    && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: 나무 24개(72 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
+  r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간) · [T2229] 터 값 몫(돌 8)을 뺀 41
+    && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: food 59개(41 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'   // [T2229] 나무는 지금 걸음(터에 쓸 나무 모으기) 몫이라 빠짐
     && kh3 === '짐이 무거워 걸음이 절반입니다(짐 196 kg · 가벼울 때 25 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
     && /^짐 63 kg\(가벼울 때 25 kg\) — 걸음이 느립니다\./.test(kh4)
     && ![kc1, kc2, kc3, kh1, kh2, kh3, kh4].some((t) => /곳간|상자/.test(t));
   r.halfTxt = `${kh1} / ${kh2} / ${kh3} / ${kh4}`;
+  //   [T2229] 켬(`lotFloor`) + 내 집터가 보임 — 절반 밑이면 "무거운 ○○ n개는 집터에 내려놓고"(지금 걸음 몫 뺌 · 절반 문턱 cap × half 밑까지 · 두 품목까지) · 모자란 걸음 재료가 집터 바닥에 있으면 "집터에 둔 ○○ n개를 가져오십시오" · 끔 = 종전
+  const LFo = { half: 2.5 }, seen = (items) => ({ seen: true, items: items || {} });
+  const kl1 = cl(CJ({ bag: { stone: 41, food: 23 }, weights: WT, firstJoin: { cost: { wood: 3, stone: 5 } }, lotFloor: LFo, myLotFloor: seen(), carry: { kg: 203, cap: 25, mv: 0.4 } }));
+  const kl2 = cl(CJ({ bag: { stone: 49, wood: 18, food: 23 }, weights: WT, lotFloor: LFo, myLotFloor: seen(), carry: { kg: 271, cap: 25, mv: 0.4 } }));
+  const kl3 = cl(CJ({ bag: { stone: 41, food: 23 }, weights: WT, firstJoin: { cost: { wood: 3, stone: 5 } }, carry: { kg: 203, cap: 25, mv: 0.4 } }));   // 끔(칸 없음)
+  const kl4 = cl(CJ({ bag: { stone: 41, food: 23 }, weights: WT, firstJoin: { cost: { wood: 3, stone: 5 } }, lotFloor: LFo, carry: { kg: 203, cap: 25, mv: 0.4 } }));   // 켬 · 집터 안 보임
+  const kl5 = cl(CJ({ bag: { wood: 12 }, weights: WT, lotFloor: LFo, myLotFloor: seen({ stone: 30 }), carry: { kg: 36, cap: 25, mv: 0.8 } }));   // 터 값 돌 8 모자람 · 집터 바닥에 돌 30
+  r.lotDrop = kl1 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 무거운 돌 36개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
+    && kl2 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 무거운 돌 41개 · 나무 6개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
+    && kl3 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.' && kl4 === kl3
+    && kl5 === '집터에 둔 돌 8개를 가져오십시오 — 집터에서 가방(I 키)을 열고 바닥 칸의 돌을 가방으로 끌어 오면 됩니다.';
+  r.lotDropTxt = `${kl1} / ${kl2} / ${kl3} / ${kl4} / ${kl5}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
 }
@@ -399,6 +417,8 @@ ok(QZ.done, '⑩ 다 모았고 그 마을 안이면 [Shift N] 내기(목표 없�
 console.log('\n⑪ [T2195] 「사유지 터 잡기」 — 모자란 터 값만 사다리 · 다 모이면 빈터에서 [C] · 집터 미리보기는 터 걸음일 때만(제품 `onbClaimFetch` · `onbJoinPlan` · `lotPreviewWant`)');
 ok(QZ.cWood, '★⑪ 나무 0 · 돌 5 → 머리 "터를 잡으려면 나무 12개와 돌 8개 … 지금 나무 0개와 돌 5개" + 돌도끼 사다리 · 자갈 바위 쪽', QZ.cWoodTxt);
 ok(QZ.cStone, '★⑪ 나무 12 · 돌 5 · 돌괭이 듦 → 본 바위 쪽 + [E] + "다 모이면 빈터에서 [C]"', QZ.cStoneTxt);
+ok(QZ.cOver, '[T2236] ③ 터 값 사다리 — 다른 재료가 몫을 넘겼으면(돌 41 · 몫 8) "돌은 8개면 됩니다(지금 41개) — 더 캐면 걸음이 느려집니다" · 안 넘으면 없음', QZ.cOverTxt);
+ok(QZ.cFull, '★⑪′ [T2229 덧] 터 값 사다리 — 짐이 이미 한도를 넘었으면 끝에 "짐이 이미 n kg 로 가득합니다(… 남는 자리 0 kg) — 돌 3개(12 kg)를 더 들면…" · 한도 밑이면 없음', QZ.cFullTxt);
 ok(QZ.cGo, '⑪ 다 있고 빈터 밖 → 빈터 쪽(터 걸음 꼬리표)', QZ.cGoTxt);
 ok(QZ.cAway, '★⑪ 막힌 칸이 한쪽에 몰렸으면 그 반대쪽 낱말로 "…으로 한두 걸음"(T2195 판 임업2 315초)', QZ.cAwayTxt);
 ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3(고르게) → 마을 가운데 반대쪽으로 "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
@@ -419,6 +439,7 @@ ok(QZ.hReedFar, '⑭ 물가가 덤불보다 멀면 덤불 그대로(가까운 �
 ok(QZ.wetTree, '★⑫ 물가 나무(E 자리 네 칸 물이 나무보다 가까움 — T2208 서버와 같은 셈)는 뒤로 · 나무 너머 물은 안 밀림(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
 ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "버리거나 쓰십시오"(T2224 — 곳간 · 상자 글 뺌) · 터 값 든 터 걸음 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
 ok(QZ.half, '★⑫″ [T2224 덧] 걸음 0.5배 밑 — "걸음이 절반입니다 — 가장 무거운 것: ○○ n개(△ kg)"(돌 49 = 196 kg · 나무 24 = 72 kg > 곡식 59 = 41 kg) · 무게 표 없으면 품목 없이 · 0.5 그 자리는 종전 머리 · 곳간 · 상자 글 0', QZ.halfTxt);
+ok(QZ.lotDrop, '★⑫‴ [T2229] 켬 + 집터 보임 — 절반 밑이면 "무거운 돌 36개는 집터에 내려놓고"(터 값 몫 돌 5 뺌 · 203 → 59 kg < 62.5) · 문턱 못 내려가면 두 품목(돌 41 · 나무 6) · 끔 · 집터 안 보임 = 종전 · 모자란 터 값 돌이 집터 바닥에 있으면 "집터에 둔 돌 8개를 가져오십시오"', QZ.lotDropTxt);
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
 ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
@@ -486,6 +507,56 @@ if (OLD) {
   const a = "    if (it === ONB_REED_ITEM && I.nearReed) {", b = '    if (false) {';
   const n = LOB.split(a).length - 1, Q14 = quest(LOB.split(a).join(b));
   ok(n === 1 && !Q14.hReed && Q14.hReedFar, '★미끼 ⑭ 갈대 물가를 출처로 안 견주면(바꾼 자리 1) 이엉 풀 칸이 먼 덤불만 가리켜 빨강(T2212)', `바꾼 자리 ${n}`);
+}
+// ⑮ [T2236] 연장을 든 채 E — 맨손 줍기 칸(바위 곁 자갈)에 "들고 누르면 바위를 캐 돌 · [0] 키로 손을 비우고" · 연장으로 여러 개 캔 알림 한 줄 · 넘치면 "더 캐면 느려집니다"
+function held(src) {
+  const X = { console, Math, JSON, Map, Set, WeakMap, Array, Object, String, Number, Date, isFinite, document: fakeDom(), innerWidth: 1440, innerHeight: 900, uiCfg: {}, window: {}, conns: new Map(), primaryZoneId: 'hanbando', myAbsPredicted: { x: 0, y: 0 } };
+  vm.createContext(X); vm.runInContext(src, X); vm.runInContext(VVJ, X); X.CL_BUILDING_SIZE = CELL; X.isTerrainBlockedAtAbs = () => false;
+  const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL }), me = px(0, 0);
+  const res = [{ type: 'rock', x: px(1, 0).x, y: px(1, 0).y }, { type: 'berry_bush', x: px(-9, 0).x, y: px(-9, 0).y }];
+  X.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, simVillages: [], buildings: new Map(), resources: new Map(res.map((q, i) => [i + 1, Object.assign({ hp: 5, r: 10 }, q)])) }; X.myAbsPredicted = { x: me.x, y: me.y };
+  const nr = (types) => { X.__ty = types; return vm.runInContext('onbNearRes(__c, __ty)', X); };
+  const ko = (k) => ({ stone: '돌', wood: '나무', rock: '바위', tree: '나무', pebble: '자갈', twig: '잔가지', fiber: '풀', berry_bush: '덤불', crude_axe: '조잡한 돌도끼', crude_pick: '조잡한 돌괭이' }[k] || k);
+  const T = { bare: BARE, verbs: { fell: { ok: ['crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['crude_pick'], make: 'crude_pick', act: '돌을 캘', hint: '자갈은 바위 곁에서 맨손으로 주울 수 있습니다.' } }, via: { stone: { verb: 'quarry', res: 'rock' }, wood: { verb: 'fell', res: 'tree' } } };
+  const R = { crude_axe: { cost: { pebble: 2, twig: 1, fiber: 2 } }, crude_pick: { cost: { pebble: 3, twig: 1, fiber: 2 } } };
+  const tools = [{ id: 't1', type: 'crude_pick', d: 5 }, { id: 't2', type: 'crude_axe', d: 5 }];
+  const I = (extra) => Object.assign({ me: { x: me.x, y: me.y }, itemKo: ko, toolCfg: T, recipes: R, need: { verb: 'fell' }, bag: { twig: 2, fiber: 2 }, tools, held: null, nearRes: nr, weights: { stone: 4, wood: 3, pebble: 0.5 } }, extra || {});
+  const TP = (x) => { X.__I = I(x); const q = vm.runInContext('onbToolPlan(__I)', X); return q ? q.guide.map((g) => (g && g.k ? `[${g.k}]` : g)).join('') : ''; };
+  const line = (I2, p, got) => { X.__I = I2; X.__p = p; X.__g = got; return vm.runInContext('onbMinedLine(__I, __p, __g)', X); };
+  const want = '손에 조잡한 돌괭이를 든 채 [E]를 누르면 바위를 캐 돌이 들어옵니다(한 개 4 kg). 자갈은 맨손으로 줍습니다 — [0] 키로 손을 비우고 누르십시오.';
+  const gPick = TP({ held: 't1', tools: [tools[0]] }), gBare = TP({ held: null, tools: [tools[0]] }), gAxe = TP({ held: 't2', tools: [tools[1]], need: { verb: 'quarry' } });
+  const m1 = line(I({ carry: { kg: 80, cap: 25 } }), null, { stone: 6 });
+  const m2 = line(I({ bag: { stone: 8 }, carry: { kg: 30, cap: 25 } }), { use: { stone: 5 } }, { stone: 6 });
+  const m3 = line(I({ carry: { kg: 10, cap: 25 } }), null, { stone: 1 });
+  const m4 = line(I({ carry: { kg: 10, cap: 25 } }), null, { wood: 3 });
+  // 알림 문(인벤 스냅샷 → 묶음 → 한 줄) — E 를 누르는 동안 · 손에 든 도구가 캐는 재료만
+  const N = [];
+  Object.assign(X, { showNotice: (t) => N.push(t), equipped: 't1', toolItems: tools, setTimeout: (f) => { X.__f = f; return 1; }, clearTimeout: () => {} });
+  X.uiCfg = { nextTool: T }; X.window.__eRepeat = 1;
+  vm.runInContext("onbNextInputs = () => ({ itemKo: (k) => ({ stone: '돌', food: '곡식' }[k] || k), weights: { stone: 4 }, bag: { stone: 7 }, carry: { kg: 40, cap: 25 } }); onbNextPlan = () => null;", X);
+  X.__a = { stone: 1 }; X.__b = { stone: 4, food: 59 }; vm.runInContext('onbMinedNote(__a, __b)', X);
+  X.__a = { stone: 4 }; X.__b = { stone: 7, food: 59 }; vm.runInContext('onbMinedNote(__a, __b)', X);
+  if (X.__f) X.__f();
+  X.window.__eRepeat = null; X.__a = { stone: 7 }; X.__b = { stone: 9 }; vm.runInContext('onbMinedNote(__a, __b)', X); if (X.__f) X.__f();
+  // [T2236 · T2229 고침] 내 집터가 "보인다" = 둘레 480 px 안 — 4,600 px 밖이면 거짓(내려놓기 줄 없음) · 바닥 짐 수는 그대로
+  X.myPlayerId = 'me'; X.myAbsPredicted = { x: me.x, y: me.y };
+  const lotC = (dx) => ({ meta: { worldOffsetX: 0, worldOffsetY: 0 }, claims: new Map([[1, { ownerPid: 'me', kind: 'personal', x: me.x + dx, y: me.y, w: 96, h: 96 }]]), groundItems: new Map([[9, { item: 'stone', count: 30, x: me.x + dx + 10, y: me.y + 10 }]]) });
+  X.__lc = lotC(100); const lfNear = JSON.stringify(vm.runInContext('onbMyLotFloor(__lc)', X));
+  X.__lc = lotC(4600); const lfFar = JSON.stringify(vm.runInContext('onbMyLotFloor(__lc)', X));
+  return { lfNear, lfFar, gPick, gBare, gAxe, m1, m2, m3, m4, N, want };
+}
+{
+  const H = held(LOB);
+  ok(H.gPick.indexOf(H.want) >= 0, '[T2236] ① 돌괭이를 든 채 자갈 칸(바위 곁) — "들고 누르면 바위를 캐 돌 · [0] 키로 손을 비우고"', H.gPick.slice(-120));
+  ok(H.gBare.indexOf('손에 ') < 0 && H.gAxe.indexOf('손에 ') < 0, '[T2236] ① 맨손 · 바위를 못 캐는 도끼(곁에 나무 없음) — 그 줄 없음(종전)', `${H.gBare.indexOf('손에 ')} · ${H.gAxe.indexOf('손에 ')}`);
+  ok(H.m1 === '돌 6개를 캤습니다(짐 +24 kg). 지금 걸음에는 돌이 들지 않습니다 — 더 캐면 걸음이 느려집니다.', '[T2236] ② 알림 — 걸음에 안 드는 돌 6 · 짐이 한도 넘음', H.m1);
+  ok(H.m2 === '돌 6개를 캤습니다(짐 +24 kg). 이 걸음에는 돌 5개면 됩니다 — 더 캐면 걸음이 느려집니다.', '[T2236] ② 알림 — 걸음 몫(돌 5)을 넘김', H.m2);
+  ok(H.m3 === '' && H.m4 === '나무 3개를 캤습니다(짐 +9 kg).', '[T2236] ② 한 개는 말 없음(종전) · 넘침 없으면 머리만', `${JSON.stringify(H.m3)} · ${H.m4}`);
+  ok(H.N.length === 1 && H.N[0] === '돌 6개를 캤습니다(짐 +24 kg). 지금 걸음에는 돌이 들지 않습니다 — 더 캐면 걸음이 느려집니다.', '[T2236] ② 인벤 스냅샷 둘(돌 +3 · +3 · 곡식 삯 59 는 안 셈) → 한 줄 · E 를 뗀 뒤 늘어난 것은 안 셈', JSON.stringify(H.N));
+  ok(H.lfNear === '{"seen":true,"items":{"stone":30}}' && H.lfFar === '{"seen":false,"items":{"stone":30}}', '[T2236 · T2229 고침] 내 집터 "보임" = 둘레 480 px 안(100 px 참 · 4,600 px 거짓) · 바닥 짐 수는 둘 다', `${H.lfNear} · ${H.lfFar}`);
+  const a = "    if (!prev || !next || typeof equipped === 'undefined' || !equipped || !window.__eRepeat) return;", b = "    if (!prev || !next || typeof equipped === 'undefined' || !equipped) return;";
+  const n = LOB.split(a).length - 1, H2 = held(LOB.split(a).join(b));
+  ok(n === 1 && H2.N.length !== 1, '★미끼 ⑮ E 를 누르는 동안만 세는 조건을 걷으면(바꾼 자리 1) 뗀 뒤 몫도 세어 빨강(T2236)', `바꾼 자리 ${n} · 알림 ${H2.N.length}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
