@@ -19467,7 +19467,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21061,19 +21061,32 @@ function _t2182Legs(x, y, cap, maxLen, goal) {   // ★[T2190] goal = [칸 x, �
 // ★[T2182] 깨는 자리 둘레 청크를 지금 켠다 — 잠든 청크는 건물(벽)이 메모리에 없어 `isBlockedByWall` 이 벽을 못 본다(T2161 하네스 ⓓ 가 잡음:
 //   깸 순간 글은 벽 없는 종전 글 · 깬 뒤 같은 자리 글은 마디 글). 몸이 그 자리에 서면 다음 틱에 켜질 바로 그 네모(관찰자 반경 `CHUNK_ACTIVE_RADIUS`)를
 //   한 틱 먼저 켤 뿐이다(`activateChunk` 그대로 · 이미 켠 청크는 건드리지 않음 · 새로 켠 게 있으면 공간 색인도 한 번 다시 — 벽 질의 격자가 그 건물을 보게).
+function _t2182WakeChunk(cx, cy) {   // 잠든 청크 하나를 켬(켰으면 1) — 아래 둘이 같이 쓴다
+  if (cx < 0 || cy < 0 || cx >= chunkManager.colsX || cy >= chunkManager.colsY) return 0;
+  const k = chunkManager.keyOf(cx, cy);
+  if (activeChunkKeys.has(k)) return 0;
+  activateChunk(cx, cy); activeChunkKeys.add(k); prevActiveChunkKeys.add(k); return 1;
+}
+function _t2182WakeIdx() { _lastResRebuild = 0; rebuildSpatialIndex(); }   // ★[T2190] 공간 색인 + 자원 나무(나무 · 바위 콜라이더 — 5Hz 상한을 이번 한 번 건넘)를 켠 청크까지
 function _t2182Wake(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return 0;
   const { cx: pcx, cy: pcy } = chunkManager.chunkXY(x, y);
   const r = Math.ceil(CHUNK_ACTIVE_RADIUS / chunkManager.chunkSize);
   let n = 0;
-  for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
-    const cx = pcx + dx, cy = pcy + dy;
-    if (cx < 0 || cy < 0 || cx >= chunkManager.colsX || cy >= chunkManager.colsY) continue;
-    const k = chunkManager.keyOf(cx, cy);
-    if (activeChunkKeys.has(k)) continue;
-    activateChunk(cx, cy); activeChunkKeys.add(k); prevActiveChunkKeys.add(k); n++;
+  for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) n += _t2182WakeChunk(pcx + dx, pcy + dy);
+  if (n) _t2182WakeIdx();   // 벽 질의 격자(`qtColl`)는 공간 색인을 다시 세울 때만 켠 청크 건물을 싣는다 — 다음 틱에 할 그 세움을 지금 한 번(같은 함수 · 입력 타임아웃 몫은 안 함)
+  return n;
+}
+// ★[T2190] 먼 물 — 땅 길이 지나는 청크와 그 이웃(3×3)을 켠다(깸 자리 네모 밖 벽 · 건물이 보이게). 나무 · 바위는 길 술어에 안 넣는다 — 넣으면 숲 마을(임업1)은
+//   155 + 40 걸음 안에 두 마디 길이 없고 셋 넘는 마디 글이 된다(`계측/T2190_2026-12-13/far-tree.json`) · 사람은 줄기를 비켜 걷는다(브라우저 둘째 판이 그 손님으로 잼).
+function _t2190WakePath(path) {
+  if (!path || !path.length) return 0;
+  const seen = new Set(); let n = 0;
+  for (let i = 0; i < path.length; i += 4) for (const j of [i, Math.min(path.length - 1, i + 3)]) {
+    const { cx, cy } = chunkManager.chunkXY(path[j][0] * 32 + 16, path[j][1] * 32 + 16); const kk = cx * 65536 + cy; if (seen.has(kk)) continue; seen.add(kk);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) n += _t2182WakeChunk(cx + dx, cy + dy);
   }
-  if (n) rebuildSpatialIndex();   // 벽 질의 격자(`qtColl`)는 공간 색인을 다시 세울 때만 켠 청크 건물을 싣는다 — 다음 틱에 할 그 세움을 지금 한 번(같은 함수 · 입력 타임아웃 몫은 안 함)
+  if (n) _t2182WakeIdx();
   return n;
 }
 // ★★[T2190 · PM 결정 "깬 손님에게는 물이 멀어도 어디 있는지 말한다" · 손잡이 없음 · 글만 · 값 무변] 60걸음 안에 민물이 없으면 `T2190_FAR_STEPS` 까지 넓혀
@@ -21085,6 +21098,7 @@ function _t2161WaterLine(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   const t = _t2161Search(x, y, false, T2190_FAR_STEPS); if (!t) return null;   // 155걸음 안에 민물 없음 — 줄 없음(종전 그대로) · 60걸음 안 물은 다익스트라가 먼저 멈추니 종전과 같은 첫 물
   const far = t.d > T2161_MAX_STEPS + 0.5;   // ★[T2190] 종전 상한(60) 밖 — 글에 "멀리"
+  if (far) _t2190WakePath(t.path);   // ★[T2190] 먼 길이 지나는 청크도 켬(나무 · 바위 · 벽)
   const FAR = far ? '멀리 ' : '';
   const steps = Math.max(1, Math.round(t.d));
   const ax = t.w[0] - t.sx, ay = t.w[1] - t.sy;
