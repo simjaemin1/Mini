@@ -24,7 +24,10 @@ Module._extensions['.js'] = function (m, f) {
   if (s.split(A).length !== 2) bad.push('sweep'); else s = s.replace(A, '  _t1861At = now;\n  const __t = globalThis.__T46.beg(); for (const p of players.values()) _t1861Cold(p, now); globalThis.__T46.end(__t, now);\n}');
   for (const N of NAMES) { const k = 'function ' + N + '('; if (s.split(k).length !== 2) { bad.push(N); continue; }
     s = s.replace(k, 'function ' + N + '(...a) { return globalThis.__T46.w(' + JSON.stringify(SHORT[N] || N) + ', __o' + N + ', this, a); }\nfunction __o' + N + '('); }
-  W({ hooked: f, bad });
+  //   ★[T2249] 앞 팔(같은 나무 · 옛 메모 비움): T2249_OLD=1 이면 바닥 메모를 종전처럼 `buildings.ver` 로 통째 비운다(하네스 미끼 ver 와 같은 한 줄)
+  if (process.env.T2249_OLD === '1') { const a = "  if (_t2002Memo.day !== day) { _t2002Memo.m.clear(); _t2002Memo.day = day; }", b = "  if (_t2002Memo.day !== day || _t2002Memo.ver !== buildings.ver) { _t2002Memo.m.clear(); _t2002Memo.day = day; _t2002Memo.ver = buildings.ver; }";
+    if (s.split(a).length !== 2) bad.push('old'); else s = s.replace(a, b); }
+  W({ hooked: f, bad, old: process.env.T2249_OLD === '1' });
   return m._compile(s, f);
 };
 const find = (re) => { for (const k of Object.keys(require.cache)) if (re.test(k)) return require.cache[k].exports; return null; };

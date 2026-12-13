@@ -677,7 +677,14 @@ function _villageTreesOf(zoneId) {
   _vtCache.set(ck, out);
   return out;
 }
+// ★[T2249 덧 · 값 무변] 한 번 깸 안에서만 나무 · 지역 프로필 손잡이를 한 번 읽어 쥔다(`trees.knobScope` · `region-profiles.knobScope` — 깸 밖은 종전 그대로).
 function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {
+  const T = _trees(); if (_RGP === undefined) { try { _RGP = require('./region-profiles'); } catch (e) { _RGP = null; } }
+  const go = () => _generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell);
+  const inner = (T && T.knobScope) ? () => T.knobScope(go) : go;
+  return (_RGP && _RGP.knobScope) ? _RGP.knobScope(inner) : inner();
+}
+function _generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, gameDay, onlyCell) {
   // ★[T301] 거르개 — 개체 하나가 그 **구간** 안에 떨어지나.
   // ★[T317] 구간은 두 꼴을 받는다: `{cx,cy}`(셀 · 32px · T301 문법 그대로) · `{x0,y0,x1,y1}`(픽셀 상자).
   //   상자 꼴은 `overflowInto` 가 **청크 하나**를 통째로 묻는 데 쓴다 — 셀로 1,024번 묻는 것보다 싸고,
