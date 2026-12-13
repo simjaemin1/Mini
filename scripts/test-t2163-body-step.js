@@ -318,8 +318,20 @@ function quest(src) {
   r.wetTree = !!(wt && wt.x === px(14, 0).x && dt && dt.x === px(6, 0).x && ft && ft.x === px(6, 0).x); r.wetTreeTxt = `${wt && (wt.x / CELL - CX - 0.5)} · 너머 물 ${ft && (ft.x / CELL - CX - 0.5)} · ${dt && (dt.x / CELL - CX - 0.5)}`;
   // ⑫′ 덧 — 짐 한 줄(걸음 0.8 아래만 · 터 값을 다 든 터 걸음이면 "한 번에 들고 가야")
   const cl = (I) => { X.__I = I; X.__p = vm.runInContext('onbNextPlan(__I)', X); return vm.runInContext('onbCarryLine(__I, __p)', X); };
-  const kc1 = cl(CJ({ bag: { wood: 2 }, carry: { kg: 30, cap: 25, mv: 0.85 } })), kc2 = cl(CJ({ bag: { wood: 20, food: 9 }, carry: { kg: 66, cap: 25, mv: 0.6 } })), kc3 = cl(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, carry: { kg: 68, cap: 25, mv: 0.4 } }));
-  r.carry = kc1 === '' && kc2 === '짐 66 kg(가벼울 때 25 kg) — 걸음이 느립니다. 지금 걸음에 안 쓰는 것은 내려놓거나 곳간 · 상자에 두십시오.' && kc3 === '짐 68 kg(가벼울 때 25 kg) — 걸음이 느립니다. 터 값은 한 번에 들고 가야 합니다.'; r.carryTxt = `${kc1} / ${kc2} / ${kc3}`;
+  const kc1 = cl(CJ({ bag: { wood: 2 }, carry: { kg: 30, cap: 25, mv: 0.85 } })), kc2 = cl(CJ({ bag: { wood: 20, food: 9 }, carry: { kg: 66, cap: 25, mv: 0.6 } })), kc3 = cl(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, carry: { kg: 68, cap: 25, mv: 0.6 } }));
+  r.carry = kc1 === '' && kc2 === '짐 66 kg(가벼울 때 25 kg) — 걸음이 느립니다. 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.' && kc3 === '짐 68 kg(가벼울 때 25 kg) — 걸음이 느립니다. 터 값은 한 번에 들고 가야 합니다.'; r.carryTxt = `${kc1} / ${kc2} / ${kc3}`;
+  //   [T2224 덧] 걸음 0.5배 밑 — "절반" 머리 + 가장 무거운 품목(서버 무게 표 × 가방 수) · 무게 표가 없으면 품목 없이 · 0.5 그 자리는 종전 머리 · "곳간 · 상자" 글 0
+  const WT = { stone: 4, wood: 3, food: 0.7, berry: 0.5 };
+  const kh1 = cl(CJ({ bag: { stone: 49, wood: 18, food: 23 }, weights: WT, carry: { kg: 271, cap: 25, mv: 0.4 } }));
+  const kh2 = cl(CJ({ bag: { food: 59, wood: 24, berry: 8 }, weights: WT, carry: { kg: 172, cap: 25, mv: 0.4 } }));
+  const kh3 = cl(CJ({ bag: { stone: 49 }, carry: { kg: 196, cap: 25, mv: 0.4 } }));
+  const kh4 = cl(CJ({ bag: { stone: 15 }, weights: WT, carry: { kg: 62.5, cap: 25, mv: 0.5 } }));
+  r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 49개(196 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간)
+    && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: 나무 24개(72 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
+    && kh3 === '짐이 무거워 걸음이 절반입니다(짐 196 kg · 가벼울 때 25 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
+    && /^짐 63 kg\(가벼울 때 25 kg\) — 걸음이 느립니다\./.test(kh4)
+    && ![kc1, kc2, kc3, kh1, kh2, kh3, kh4].some((t) => /곳간|상자/.test(t));
+  r.halfTxt = `${kh1} / ${kh2} / ${kh3} / ${kh4}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
 }
@@ -405,7 +417,8 @@ ok(QZ.hReed, '★⑭ [T2212] 이엉 풀이 모자람 · 갈대 물가(96 px)가 
 ok(QZ.hReedDry, '★⑭ 그 자리에서 서버 "갈대 군락은(는) 다 훑었습니다"를 받으면 그 칸은 뒤로 — 다음 물가 칸', QZ.hReedDryTxt);
 ok(QZ.hReedFar, '⑭ 물가가 덤불보다 멀면 덤불 그대로(가까운 것)');
 ok(QZ.wetTree, '★⑫ 물가 나무(E 자리 네 칸 물이 나무보다 가까움 — T2208 서버와 같은 셈)는 뒤로 · 나무 너머 물은 안 밀림(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
-ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "내려놓거나 곳간 · 상자에" · 터 값 든 터 걸음 0.4 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
+ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "버리거나 쓰십시오"(T2224 — 곳간 · 상자 글 뺌) · 터 값 든 터 걸음 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
+ok(QZ.half, '★⑫″ [T2224 덧] 걸음 0.5배 밑 — "걸음이 절반입니다 — 가장 무거운 것: ○○ n개(△ kg)"(돌 49 = 196 kg · 나무 24 = 72 kg > 곡식 59 = 41 kg) · 무게 표 없으면 품목 없이 · 0.5 그 자리는 종전 머리 · 곳간 · 상자 글 0', QZ.halfTxt);
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
 ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
