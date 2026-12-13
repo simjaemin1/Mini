@@ -472,6 +472,9 @@ function onbClaimFetch(I, K, cost) {
       g.claimStep = true; g.cItem = k;
       //   ★[T2229 덧] 짐이 이미 가벼울 때 한도를 넘었으면 끝에 한 마디(주울 수 · 그 kg · 남는 자리 0) — 글만 · 규칙 0(서버 `carry` · 무게 표 읽기만)
       const C = I.carry, w = I.weights ? (+I.weights[k] || 0) : 0, m = (cost[k] | 0) - has(k);
+      //   ★[T2236] 다른 터 값 재료가 이미 몫을 넘겼으면(연장 든 채 E 로 딸려 옴) 한 마디 — "돌은 5개면 됩니다(지금 41개) — 더 캐면 걸음이 느려집니다."
+      const ov = ks.find((q) => q !== k && has(q) > (cost[q] | 0));
+      if (ov && Array.isArray(g.guide)) { const L = ko(ov); g.guide = g.guide.concat([` ${L}${jo(L, '은', '는')} ${cost[ov] | 0}개면 됩니다(지금 ${has(ov)}개) — 더 캐면 걸음이 느려집니다.`]); }
       if (C && C.cap > 0 && C.kg > C.cap && m > 0 && Array.isArray(g.guide)) { const L = ko(k); g.guide = g.guide.concat([` 짐이 이미 ${Math.round(C.kg)} kg 로 가득합니다(가벼울 때 ${Math.round(C.cap)} kg · 남는 자리 0 kg) — ${L} ${m}개${w > 0 ? `(${Math.round(m * w)} kg)` : ''}${jo(`${m}개`, '을', '를')} 더 들면 걸음이 더 느려집니다.`]); }
       return g;
     }
@@ -857,6 +860,8 @@ function onbToolPlan(I) {
       //   ★[T2202] hint 재료인데 그 자연물이 안 보이면 걸으라는 한 줄(hint 는 "어디서"만 말해 칸이 멈춤 · T2202 앞 판 어촌1 돌괭이 칸 1,400초 · 자갈 2/3)
       else if (I.nearRes) o.guide = o.guide.concat([' ' + onbLookTxt(I, noun, s.cut, s.land)]);   // 본 칸을 읽을 수 있을 때만(입력에 없으면 종전 글)
       if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
+      const hh = onbHeldHit(I, s, K);   // ★[T2236] 연장을 든 채면 E 가 곁의 바위 · 나무를 캔다 — 미리 말하고 손 비우는 키를 단다(서버 고르기 그대로)
+      if (hh) o.guide = o.guide.concat(hh);
     }
     return o;
   }
@@ -864,6 +869,84 @@ function onbToolPlan(I) {
   const word = (I.resVerb && I.resVerb[st.res]) || null;
   return out(word ? `${rk} ${word}` : `${ko(st.what)} 모으기`,
     [`${up}${L}${jo(L, '을', '를')} 만들려면 ${need(st.make)}가 있어야 합니다. ${have(st.make)} ${rk} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.`]);
+}
+// ══ ★★[T2236 2026-12-14 · PM 카드] 연장을 든 채 E — 「지금 할 일」이 맨손 줍기(바위 곁 자갈 · 덤불 곁 잔가지)를 부를 때 =====
+//   서버 E(`tryGather` → `_t2208Pick`)는 손에 맞는 도구가 있으면 닿는 바위 · 나무를 먼저 캔다(줍기는 자연물이 없을 때만) — 규칙 · 고르기는 그대로.
+//   클라가 "그 가리킨 것을 먼저" 집게 할 길은 없다(줍기는 지목 메시지가 없음 · `gather` 의 `resId` 는 자연물만) → 끊는 규칙대로 글만:
+//   손에 든 도구가 이 출처(또는 닿는 거리 안 그 종류)를 캐면 "들고 누르면 ○○를 캐 △△가 들어옵니다 · [0] 키로 손을 비우고 누르십시오".
+//   도구가 무엇을 캐나 = welcome `nextTool` 의 `via`(재료 → { 일 · 자연물 }) × `verbs[일].ok`(손에 맞는 도구) — 서버 표 그대로(클라 상수 0).
+const ONB_HELD_REACH = 48;   // 서버 `GATHER_RANGE` 와 같은 닿는 거리(T2208 물가 칸이 쓰는 값)
+function onbHeldHit(I, s, K) {
+  const T = (I && I.toolCfg) || null;
+  if (!T || !s || s.reed || !I.held || !Array.isArray(I.tools)) return null;
+  const inst = I.tools.find((t) => t && t.id === I.held);
+  if (!inst) return null;
+  const V = T.verbs || {}, via = T.via || {};
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  for (const k of Object.keys(via)) {
+    const r = via[k] || {}, v = V[r.verb] || {};
+    if (!r.res || (v.ok || []).indexOf(inst.type) < 0) continue;
+    let hit = r.res === s.res;
+    if (!hit && s.at && I.nearRes) { const n = I.nearRes([r.res]); hit = !!(n && Math.hypot(n.x - s.at.x, n.y - s.at.y) <= ONB_HELD_REACH); }
+    if (!hit) continue;
+    const tk = ko(inst.type), rk = ko(r.res), mk = ko(k), ik = ko(s.item), w = I.weights && I.weights[k];
+    return [` 손에 ${tk}${jo(tk, '을', '를')} 든 채 `, K('E'), `를 누르면 ${rk}${jo(rk, '을', '를')} 캐 ${mk}${jo(mk, '이', '가')} 들어옵니다${w ? `(한 개 ${w} kg)` : ''}. ${ik}${jo(ik, '은', '는')} 맨손으로 줍습니다 — `, K('0'), ' 키로 손을 비우고 누르십시오.'];
+  }
+  return null;
+}
+// ══ ★★[T2236] 연장으로 한 번에 여러 개 캤을 때 한 줄 알림 — "돌 6개를 캤습니다(짐 +24 kg)." =====
+//   인벤 스냅샷(서버 `inventory` 그대로)이 올 때마다 늘어난 몫 가운데 손에 든 도구가 캐는 재료(`nextTool.via` × `ok`)만 모은다.
+//   E 를 누르고 있는 동안(채집 반복 `__eRepeat`)만 · 2.5초 조용하면(또는 8초마다) 한 줄 · 2개 이상일 때만(한 개씩은 종전 그대로 말 없음).
+//   이 걸음 몫(`onbStepUse` · 도구 칸이면 그 레시피)을 넘기면 "이 걸음에는 n개면 됩니다 — 더 캐면 걸음이 느려집니다" · 걸음에 안 드는데 짐이 한도를 넘으면 "지금 걸음에는 ○○이 들지 않습니다 — 더 캐면 …".
+let _onbMine = null;
+function onbMinedNote(prev, next) {
+  try {
+    if (!prev || !next || typeof equipped === 'undefined' || !equipped || !window.__eRepeat) return;
+    const T = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool) || null;
+    const inst = (typeof toolItems !== 'undefined' && Array.isArray(toolItems)) ? toolItems.find((t) => t && t.id === equipped) : null;
+    if (!T || !inst) return;
+    const via = T.via || {}, V = T.verbs || {};
+    for (const k of Object.keys(via)) {
+      const v = V[(via[k] || {}).verb] || {};
+      if ((v.ok || []).indexOf(inst.type) < 0) continue;
+      const dn = Math.floor(next[k] || 0) - Math.floor(prev[k] || 0);
+      if (dn <= 0) continue;
+      const M = _onbMine || (_onbMine = { got: {}, t0: Date.now(), timer: null });   // [T1310 클라 시계] 알림 묶음 박자(화면 안 · 서버 값 아님)
+      M.got[k] = (M.got[k] || 0) + dn;
+    }
+    if (!_onbMine) return;
+    if (_onbMine.timer) clearTimeout(_onbMine.timer);
+    if (Date.now() - _onbMine.t0 >= 8000) onbMinedFlush();   // [T1310 클라 시계] 오래 누르면 8초마다
+    else _onbMine.timer = setTimeout(onbMinedFlush, 2500);
+  } catch (e) {}
+}
+function onbMinedLine(I, p, got) {   // 순수 — { 품목: 수 } → 한 줄 | ''(하네스가 부른다)
+  const ko = (k) => (I && I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const W = (I && I.weights) || {}, bag = (I && I.bag) || {}, C = I && I.carry;
+  const ks = Object.keys(got || {}).filter((k) => got[k] > 0);
+  if (!ks.length || ks.reduce((a, k) => a + got[k], 0) < 2) return '';
+  const kg = ks.reduce((a, k) => a + got[k] * (+W[k] || 0), 0);
+  const head = ks.map((k) => `${ko(k)} ${got[k]}개`).join(' · ');
+  let line = `${head}를 캤습니다${kg > 0 ? `(짐 +${Math.round(kg)} kg)` : ''}.`;
+  let use = (typeof onbStepUse === 'function') ? onbStepUse(I, p) : null;
+  if (!use && p && p.step && p.step.make && I.recipes && I.recipes[p.step.make]) use = I.recipes[p.step.make].cost || null;
+  const k0 = ks[0], L = ko(k0);
+  if (use && use[k0] > 0) { if (Math.floor(bag[k0] || 0) > use[k0]) line += ` 이 걸음에는 ${L} ${use[k0]}개면 됩니다 — 더 캐면 걸음이 느려집니다.`; }
+  else if (C && C.cap > 0 && C.kg > C.cap) line += ` 지금 걸음에는 ${L}${jo(L, '이', '가')} 들지 않습니다 — 더 캐면 걸음이 느려집니다.`;
+  return line;
+}
+function onbMinedFlush() {
+  const M = _onbMine; _onbMine = null;
+  if (!M) return;
+  if (M.timer) clearTimeout(M.timer);
+  try {
+    let I = null, p = null;
+    try { I = onbNextInputs(); p = onbNextPlan(I); } catch (e) {}
+    const t = onbMinedLine(I || { itemKo: (k) => (typeof itemKo === 'function' ? itemKo(k) : String(k)) }, p, M.got);
+    if (t && typeof showNotice === 'function') showNotice(t);
+  } catch (e) {}
 }
 // ══ ★★[T2138 2026-12-12 · PM 결정 · T2135 "화면 말만 따르는 빈손 손님은 불을 못 피운다"] 급한 일이 없을 때(쉬어 가기) — 불 하나를 피우는 걸음 ═══════
 //   가진 것에 맞춰 한 칸씩: 내 모닥불이 섰다 → (불 창 켬 `uiCfg.fire` 이면) 꺼졌으면 다시 붙이기 · 아니면 땔감 넣기 / 안 켬이면 불 곁에 머물기
@@ -974,7 +1057,8 @@ function onbBodyPlan(I, K) {
   }
   const bf = I.boardFood ? I.boardFood() : null;
   if (bf) return { stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: null, where: null,
-    guide: [`배가 고픕니다. 마을 게시판의 부탁을 채우면 먹을 것을 받습니다(${ko(bf)}). 게시판은 마을 한복판에서 `, K('Shift G'), ' 키로 봅니다.'] };
+    guide: (() => { const BK = onbBoardKeyTxt(), vv = BK[0].indexOf('마을 창') >= 0;   // ★[T2236 덧] [Shift G] 가 실제로 여는 창 이름(T2209 ⓑ 도우미) — 마을 창 켬 기본에서 "게시판" 이라 해 창 제목과 어긋났다
+      return [`배가 고픕니다. ${vv ? '마을 부탁' : '마을 게시판의 부탁'}을 채우면 먹을 것을 받습니다(${ko(bf)}). ${BK[0]}`, K('Shift G'), BK[1]]; })() };
   const noun = r ? ko(r.type) : '먹을 것';
   const away = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
   const look = r && r.land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${away(r.land)}조금 걸어 보십시오.`
