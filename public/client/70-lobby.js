@@ -742,7 +742,8 @@ function onbToolPlan(I) {
     const rc = costOf(st.make), miss = Object.keys(rc).filter((k) => Math.floor(bag[k] || 0) < rc[k]), s = onbBareWhere(I, miss);
     if (s) {
       const noun = ko(s.res);
-      if (!(v && v.hint)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
+      //   ★[T2188] hint 가 말하는 재료(자갈)일 때만 글을 뺀다 — 풀 · 잔가지가 모자라면 어디서 줄을 단다(T2188 판 광산4 · 임업2 돌괭이 칸 210 ~ 316초 · 풀 0)
+      if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
       if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
     }
     return o;
@@ -1072,7 +1073,7 @@ function onbNextPlan(I) {
       target: home, gate: s.vid };
   }
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
-  if (I.needSoft && tp0 && !p.fireStep) p = tp0;   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
+  if (I.needSoft && tp0 && !p.fireStep && !p.questStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
   if (I.words) onbWordsApply(I, p, s, arr, homeName, off);   // ★[T1204] 켬 — 화살 대신 글로 방위 · 걸음(끔 · 입력에 없음 = 종전 계획 그대로)
   return p;

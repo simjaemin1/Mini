@@ -249,6 +249,10 @@ function quest(src) {
   const f2 = P(I0({ nearVid: null, greet: { vid: 3, lines: [], quest: { item: 'herb', remain: 1, qty: 1, rewQty: 1 } }, state: { vid: 3 }, bag: { herb: 1 } }));
   r.far = !!(f && f.txt.indexOf('다 모으면') < 0 && f.noun === '약초' && f2 && f2.txt.indexOf('다 모았습니다. 마을 한복판에서 [Shift N] 키로 납품하십시오.') >= 0 && f2.target && f2.target.y === A[3].y); r.farTxt = `${f ? f.txt : ''} → ${f2 ? f2.txt : ''}`;
   const g = P(I0({ bag: { wood: 4 } }));
+  const h = P(I0({ boards: B({ 1: [row('stone', 1, 23)] }), bag: { pebble: 3, twig: 1 } }));   // 돌 부탁 · 돌괭이 재료 풀만 모자람(그 문의 hint 는 자갈만 말함)
+  r.fiberWhere = !!(h && h.txt.indexOf('풀은 덤불 곁에서 [E] 키로 얻습니다.') >= 0 && h.target && h.target.x === px(-9, 0).x); r.fiberTxt = h ? h.txt : '';
+  const k2 = P(I0({ need: { verb: 'quarry' }, needSoft: true }));   // 바위 곁 맨손 줍기가 남긴 돌괭이 말(거절 아님) — 나무 부탁 걸음이 앞
+  r.softKeep = !!(k2 && k2.txt.indexOf('조잡한 돌도끼') >= 0 && k2.txt.indexOf('나무 4개를 구해 오면') >= 0);
   r.done = !!(g && g.txt.indexOf('나무 4개를 다 모았습니다.') >= 0 && !g.target);
   return r;
 }
@@ -297,6 +301,8 @@ ok(QZ.ore, '★⑩ 광석만 남으면 표에 있는 사실 한 줄(곡괭이 �
 ok(QZ.order, '★⑩ 여럿이면 빈손에서 가까운 것 먼저(맨손 약초 < 도구 나무 · 같은 갈래면 갚는 수 큰 것 · 광석은 갚음이 커도 뒤)', QZ.orderTxt);
 ok(QZ.here, '⑩ 서 있는 마을 판이 먼저(인사한 마을 부탁보다)');
 ok(QZ.far, '⑩ 내는 마을이 300걸음 넘게 멀면 "다 모으면" 줄은 다 모은 뒤에만 · 다 모으면 그 마을로', QZ.farTxt);
+ok(QZ.fiberWhere, '★⑩ 도구 문 hint 가 자갈만 말할 때 풀이 모자라면 "풀은 덤불 곁에서 [E]" + 덤불 목표(T2188 판 돌괭이 칸 210 ~ 316초)', QZ.fiberTxt);
+ok(QZ.softKeep, '★⑩ 바위 곁 맨손 줍기가 남긴 돌괭이 말(거절 아님)보다 부탁 걸음이 앞(T2188 판 — 자갈을 돌괭이에 써 버림)');
 ok(QZ.done, '⑩ 다 모았고 그 마을 안이면 [Shift N] 내기(목표 없음)');
 {
   const a = "    if (water(x, y) && !sea(x, y)) return 'fresh';\n", b = "    if (water(x, y)) return 'fresh';\n";
