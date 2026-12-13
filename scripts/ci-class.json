@@ -23140,6 +23140,52 @@
    "why": "srv",
    "srv": true
   },
+  "test-t2224-lot-floor-keep.js": {
+    "cls0": "다",
+    "runs": [
+      {
+        "rc": 0,
+        "secs": 6.7,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 6.7,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 6.8,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 7,
+        "green": true,
+        "fails": []
+      },
+      {
+        "rc": 0,
+        "secs": 6.7,
+        "green": true,
+        "fails": []
+      }
+    ],
+    "dyn": "다",
+    "child": [
+      "execFileSync node",
+      "spawnSync node"
+    ],
+    "cls": "다",
+    "maxSec": 7,
+    "same5": true,
+    "srv": true,
+    "core": false,
+    "why": "srv"
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
