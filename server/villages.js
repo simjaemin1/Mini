@@ -2644,6 +2644,108 @@ function t1461Die(p, source) {
 }
 function t1461Stat() { return Object.assign({}, _t1461Stat, { events: _t1461Stat.events.slice() }); }
 function _slainToday() { const out = _evSlain.slice(); _evSlain.length = 0; return out; }
+// ═══ ★★[T2204 2026-12-13 · PM 카드] 제 마을이 싸움에 들면 그 마을 플레이어가 안다 — **알리기만**(전쟁 칸 · 장부 수 · 결과 무변) ═══
+//   T2189: 걸음 일곱(선포 · 소집 · 행군 · 싸움 · 끝 · 노획 · 공물)에서 플레이어에게 닿는 알림 · 촌장 말 · 소식 0 이었다.
+//   알리는 때 = **그 마을이 아는 때**(PM 결정) — 치는 마을: 선포 · 앞에 닿음 · 싸움 붙음 · 결판 · 물러남 · 돌아옴 / 막는 마을: 적이 마을 앞에 닿은 날
+//     (war-core 방어 태세가 서는 그날) · 막으러 모임 · 싸움 붙음 · 결판(죽은 · 끌려간 사람 · 곳간에서 나간 먹을거리) · 물러남 · 조공.
+//     먼 마을끼리의 싸움 · 아직 안 닿은 선포는 말하지 않는다(소식 길은 장부 `visibleEvents` 그대로 — WAR 은 `DEED_FOREIGN` 밖이라 이웃에 안 번진다).
+//   받는 이 = 그 마을 가입자(접속 중) + 그 마을 땅 안에 선 손님 — 존 모두에게 뿌리지 않는다. 접속 안 한 가입자는 장부 사건(WAR) → 촌장 말 · 복귀 브리핑 · 마을 소식.
+//   ★읽기만: 이 덩이는 전쟁 칸(w · body · econ)에 한 칸도 쓰지 않는다 — 제 표(`_t2204W`)와 그날 장부 줄(`_evWar`)만 쓴다. 손잡이 없음(PM: 알림은 규칙이 아니다).
+const _evWar = [];   // 그날 장부에 넘길 줄 { vid, k, o, n, d, c, f }
+const _t2204W = new Map();   // war id → { op, phase, res } — 본 것(제 표 · 비영속 — 다시 뜨면 있던 전쟁은 조용히 다시 셈)
+const _t2204S = { told: 0, lines: 0, rows: 0, boot: 0 };
+let _t2204Init = false;
+function _warsToday() { const out = _evWar.slice(); _evWar.length = 0; return out; }
+function _t2204Name(v) { return (v && v.name) || '이웃 마을'; }
+function _t2204Who(vil) {   // 그 마을 가입자(접속 중) + 그 마을 땅 안의 손님
+  const out = [], P = state.deps && state.deps.players; if (!P || !vil) return out;
+  for (const p of P.values()) {
+    if (!p || p.isNpc || !p.ws) continue;
+    const mem = !!(p.member && (p.member.vid | 0) === (vil.dbId | 0) && (!p.member.zone || p.member.zone === state.zoneId));
+    if (mem || villageOfCell(Math.floor((+p.x || 0) / SZ), Math.floor((+p.y || 0) / SZ)) === vil) out.push(p);
+  }
+  return out;
+}
+function _t2204Say(vil, text, row) {
+  if (!vil || vil.dbId == null || vil._den || !text) return;
+  if (row) { _evWar.push(Object.assign({ vid: vil.dbId | 0 }, row)); _t2204S.rows++; }
+  const f = state.deps && state.deps.t2204Tell; if (typeof f !== 'function') return;
+  _t2204S.lines++;
+  for (const p of _t2204Who(vil)) { try { f(p, text); _t2204S.told++; } catch (e) { } }
+}
+function _t2204Ok(w) { return !!(w && w.atk && w.def && !w.def._den && !w.atk._den && w.atk.dbId != null && w.def.dbId != null); }
+function _t2204FE(vil) { try { const e = vil && vil.econ; return e ? Math.max(0, +require('../sim/economy-sim').totalFoodEquivalent(e) || 0) : 0; } catch (e) { return 0; } }   // 진 쪽 곳간 먹을거리(econ 정본 식 · 읽기)
+function _t2204Of(w) { let r = _t2204W.get(w.id); if (!r) { r = { op: w.op, phase: w.phase, res: null, A: w.atk, D: w.def }; _t2204W.set(w.id, r); } return r; }
+//   하루 머리(war daily 앞) — 처음 한 번 있던 전쟁을 조용히 본 것으로(다시 뜬 판이 옛 선포를 다시 말하지 않게)
+function _t2204Pre() {
+  if (_t2204Init || !state.war) return; _t2204Init = true;
+  for (const w of (state.war.WARS || [])) if (_t2204Ok(w)) { _t2204Of(w); _t2204S.boot++; }
+  for (const t of (state.war.TRIBUTES || [])) if (t && t.payer && t.payee && t.payer.dbId != null) _t2204W.set('trib:' + t.payer.dbId + ':' + t.payee.dbId, { trib: true, next: t.next });
+}
+//   하루 끝(war daily 뒤) — 새 선포 · 앞에 닿음 · 물러남 · 돌아옴 · 조공
+function _t2204After() {
+  if (!state.war) return;
+  const seen = new Set();
+  for (const w of (state.war.WARS || [])) {
+    if (!_t2204Ok(w)) continue; seen.add(w.id);
+    const A = w.atk, D = w.def, isNew = !_t2204W.has(w.id), r = _t2204Of(w);
+    if (isNew) {
+      const n = Math.max(0, w.force | 0), md = Math.max(1, w.marchDays | 0);
+      _t2204Say(A, `우리 마을이 ${_t2204Name(D)}에 싸움을 걸었습니다. 마을 사람 ${n}명이 나서서 ${md}일쯤 걸어갑니다.`, { k: 'decl', o: _t2204Name(D), n });
+    }
+    if (w.op === 'camp' && r.op !== 'camp' && w.phase === 'march') {
+      _t2204Say(A, `우리 마을 사람들이 ${_t2204Name(D)} 앞에 닿았습니다.`, null);
+      _t2204Say(D, `${_t2204Name(A)} 사람 ${Math.max(0, w.force | 0)}명이 우리 마을 앞에 와 있습니다.`, { k: 'come', o: _t2204Name(A), n: Math.max(0, w.force | 0) });
+    }
+    if (w.op === 'withdraw' && r.op !== 'withdraw' && !r.res) {
+      _t2204Say(A, `우리 마을 사람들이 ${_t2204Name(D)} 앞에서 싸우지 않고 물러납니다.`, { k: 'pullA', o: _t2204Name(D) });
+      _t2204Say(D, `${_t2204Name(A)} 사람들이 싸우지 않고 물러갔습니다.`, { k: 'pullD', o: _t2204Name(A) });
+    }
+    r.op = w.op; r.phase = w.phase;
+  }
+  for (const [id, r] of _t2204W) {   // 목록에서 빠진 전쟁 = 원정군이 집에 닿았다
+    if (r.trib || seen.has(id)) continue; _t2204W.delete(id);
+    if (r.A) _t2204Say(r.A, r.res ? `${_t2204Name(r.D)}에 나갔던 마을 사람들이 돌아왔습니다.` : `${_t2204Name(r.D)}에 나갔던 마을 사람들이 싸우지 않고 돌아왔습니다.`, null);
+  }
+  for (const t of (state.war.TRIBUTES || [])) {   // 조공 — 처음 본 것 · 바친 날(next 가 넘어간 날)
+    if (!t || !t.payer || !t.payee || t.payer.dbId == null) continue;
+    const key = 'trib:' + t.payer.dbId + ':' + t.payee.dbId, prev = _t2204W.get(key);
+    if (!prev) { _t2204W.set(key, { trib: true, next: t.next }); _t2204Say(t.payer, `${_t2204Name(t.payee)}에 조공을 바치게 되었습니다.`, { k: 'tribA', o: _t2204Name(t.payee) }); continue; }
+    if (prev.next !== t.next) { prev.next = t.next; _t2204Say(t.payer, `${_t2204Name(t.payee)}에 조공을 보냈습니다.`, { k: 'tribP', o: _t2204Name(t.payee) }); _t2204Say(t.payee, `${_t2204Name(t.payer)}에서 조공이 왔습니다.`, { k: 'tribR', o: _t2204Name(t.payer) }); }
+  }
+}
+//   막는 대형이 섰다(긴급 소집 · 응전) — 막는 마을
+function _t2204Muster(w, n) { if (!_t2204Ok(w)) return; _t2204Say(w.def, `마을 사람 ${n | 0}명이 ${_t2204Name(w.atk)} 사람들을 막으러 회관 앞에 모였습니다.`, null); }
+//   싸움이 붙었다(교전 훅이 실체를 맡은 때)
+function _t2204Engage(w, took) {
+  if (!took || !_t2204Ok(w)) return;
+  _t2204Say(w.atk, `${_t2204Name(w.def)}에서 싸움이 붙었습니다.`, null);
+  _t2204Say(w.def, `${_t2204Name(w.atk)} 사람들과 싸움이 붙었습니다.`, null);
+}
+//   결판(실체 교전 정산) — 정산 앞뒤의 진 쪽 곳간 먹을거리만 잰다(읽기)
+function _t2204Wrap(w, day, pre) {
+  let ok = false, feA = 0, feD = 0;
+  try { ok = _t2204Ok(w); if (ok) { feA = _t2204FE(w.atk); feD = _t2204FE(w.def); } } catch (_) { ok = false; }
+  const out = state.war.warResolveBattle(w, day, pre);
+  if (ok) { try { _t2204Battle(w, day, out && out.winner === 'A' ? feD : feA, out); } catch (e) { console.error(`[${state.zoneId}] 📣 [T2204] 결판 알림 실패(전쟁은 그대로):`, e.message); } }
+  return out;
+}
+function _t2204Battle(w, day, fe0, out) {
+  if (!_t2204Ok(w) || !out) return;
+  const atkWin = out.winner === 'A', loser = atkWin ? w.def : w.atk;
+  const f = Math.max(0, Math.round(fe0 - _t2204FE(loser)));
+  const cr = w._capResolve && (w._capResolve.day | 0) === (day | 0) ? w._capResolve : null, c = cr && cr.npcs ? cr.npcs.length : 0;
+  const ad = Math.max(0, out.atkCas | 0), dd = Math.max(0, out.defCas | 0), A = _t2204Name(w.atk), D = _t2204Name(w.def);
+  const r = _t2204Of(w); r.res = atkWin ? 'A' : 'B'; r.A = w.atk; r.D = w.def;
+  if (atkWin) {
+    _t2204Say(w.atk, `${require('./events').warWa(D)} 싸워 이겼습니다. 우리 쪽 ${ad}명이 죽었습니다.` + (f > 0 ? ` ${D} 곳간에서 하루치 먹을거리 ${f}몫을 실어 옵니다.` : '') + (c > 0 ? ` 사로잡은 ${c}명을 데려옵니다.` : ''), { k: 'winA', o: D, d: ad, c, f });
+    _t2204Say(w.def, `${A} 사람들에게 졌습니다. 우리 쪽 ${dd}명이 죽었습니다.` + (c > 0 ? ` ${c}명이 끌려갔습니다.` : '') + (f > 0 ? ` 곳간에서 하루치 먹을거리 ${f}몫이 나갔습니다.` : ''), { k: 'loseD', o: A, d: dd, c, f });
+  } else {
+    _t2204Say(w.atk, `${D}에서 막혀 졌습니다. 우리 쪽 ${ad}명이 죽었습니다.` + (c > 0 ? ` ${c}명이 붙잡혔습니다.` : ''), { k: 'loseA', o: D, d: ad, c });
+    _t2204Say(w.def, `${A} 사람들을 막아 냈습니다. 우리 쪽 ${dd}명이 죽었습니다.` + (c > 0 ? ` ${c}명을 사로잡았습니다.` : ''), { k: 'winD', o: A, d: dd, c });
+  }
+}
+function t2204Stat() { return Object.assign({ wars: _t2204W.size }, _t2204S); }
 // ═══ ★★[T1535 2026-11-30 · ★재민 판정 97 가] 흔적을 본 마을 — 그날 본 것을 종류마다 한 줄로(장부 사건 `TRACE` → 마을 소식 · 촌장 말) ═══
 //   존(`zone.js _t1535Sweep`)이 그 마을 깬 몸이 흔적을 본 순간 부른다(손잡이 `T1447_PERSON_GRUDGE` 안 · 끔 = 안 불린다 · 아래 표는 빈 채).
 //   같은 날 같은 것(종류 · 이름 — 나무 · 바위 · 울타리 …)은 한 줄 · 쪽은 마을 한가운데에서 그 자리로(방위말 정본 `public/dir-word.js` — 촌장 대사와 같은 말) · 사람 0(누군지 모른다).
@@ -12724,7 +12826,7 @@ function init(deps) {
       // ★[T466] 약탈 곳간 몫을 몸이 받는다(몸이 있을 때만 true — 아니면 war-core 가 종전대로 즉시 옮긴다) · 손잡이 끔이면 안 불린다
       lootCarry: (w, items, kind, lots) => { try { return _warLootAccept(w, items, kind, lots); } catch (e) { console.error(`[${state.zoneId}] 💰 [T466] 노획 받기 실패(즉시 정산으로):`, e.message); return false; } },
       onEngage: (w, day, why) => {
-        try { return _warEngage(w, day, why); }
+        try { const took = _warEngage(w, day, why); try { _t2204Engage(w, took); } catch (_) { } return took; }   // ★[T2204] 알리기만(반환 무변)
         catch (e) { state._warStat.engageErr++; console.error(`[${state.zoneId}] ⚔️ 교전 훅 실패(이 전투만 war-core 정산으로 떨어진다):`, e.message); return false; }
       },
     });
@@ -12738,7 +12840,7 @@ function init(deps) {
     state.warBodies = new Map();   // 실체 행군/교전/귀환 몸(비영속 — 재부팅 시 빈 Map, 캐러밴 동형)
     state.warLive = warLive.createWarLive({
       BC: require('../sim/battle-core'),
-      resolveBattle: (w, day, pre) => state.war.warResolveBattle(w, day, pre),
+      resolveBattle: (w, day, pre) => _t2204Wrap(w, day, pre),   // ★[T2204] 결판 앞뒤 읽기만(정산 = war-core warResolveBattle 그대로 · 반환 무변)
       dayOf: () => state.world.day,
       cellPx: SZ, pxPerM: SZ,                       // 1셀 = 1m (옛 war-live M2C=1.0 · zone MOVE_SPEED 주석 "32px=1m")
       tickHz: (deps && deps.tickHz) || 30,          // 존 틱 Hz(zone TICK_HZ) — 교전 스텝 dt = 1/tickHz
@@ -13942,6 +14044,7 @@ function _warEnsureDefense(body, sortie) {   // sortie=true — 출격 결단: �
   g.holdPt = { cx: rally.cx, cy: rally.cy };
   g._scram = scram; g.detour = _warDetourFor(body, sw);
   if (sw) for (const u of g.units) u._t1044 = 1;   // ★[T1044 ③] 아직 제 자리에 못 온 몸(닿으면 내린다)
+  try { _t2204Muster(w, d.pids.length); } catch (_) { }   // ★[T2204] 막는 마을에 알림(읽기만)
   if (scram) console.log(`[${state.zoneId}] ⚔️ ${w.def.name} ★긴급 소집(scramble) — 적 돌격 임박(거리 ${dCmd.toFixed(0)}셀): 주민 ${d.pids.length}명 회관 앞 집결`);
   body.defGroup = g; body.defPids = d.pids;
   if (!scram) _warSnapToSlots(g);
@@ -15748,7 +15851,7 @@ function _t1168WriteAmmo() {
 function _econDayWar() {
   // P1: 전쟁 econ 층 — tickWorldV2 직후 구동(오늘 세운 동원정지/봉쇄/원한제재가 내일 틱에 반영). phase='battle'는 skip(교전 중).
   //   ★[T284] 결단이 전쟁을 끝냈으면(항복·철수) 그 자리에서 실체를 정리·정산한다(_warAfterDaily).
-  if (state.war) { const _sb = (state.war.stats().surrender) || 0; _t1168WriteAmmo(); state.war.daily(state.world.day); try { _warAfterDaily(_sb); } catch (e) { console.error(`[${state.zoneId}] ⚔️ 결단 뒤 정리 실패:`, e.message); }
+  if (state.war) { const _sb = (state.war.stats().surrender) || 0; _t1168WriteAmmo(); try { _t2204Pre(); } catch (_) { } state.war.daily(state.world.day); try { _t2204After(); } catch (e) { console.error(`[${state.zoneId}] 📣 [T2204] 전쟁 알림 실패(전쟁은 그대로):`, e.message); } try { _warAfterDaily(_sb); } catch (e) { console.error(`[${state.zoneId}] ⚔️ 결단 뒤 정리 실패:`, e.message); }
     if (_t476On()) { try { _t476Decide(state.world.day); } catch (e) { console.error(`[${state.zoneId}] 🏴 [T476] 토벌 결단 실패:`, e.message); } } }   // ★[T476] 토벌 결단(끔이면 한 줄)
 }
 function _econDayAfter() {
@@ -26349,7 +26452,8 @@ function _t1189PxRecord() {
 function _scanExtra() {
   return { caravanDelays: _caravanDelaysToday(), builds: _buildsToday(),
     rescues: _rescuesToday(),                                      // ★[T119] 구조 — 완공과 같은 자리
-    starved: _starvedToday(), slain: _slainToday(),   // ★[T1432] 쓰러져 죽은 몸(끔 = 늘 빈 줄) · ★[T590] 굶어 죽음 — 구조와 같은 자리 · ★[T779] 겨울나기 칸(`winter`)은 걷었다
+    starved: _starvedToday(), slain: _slainToday(), wars: _warsToday(),   // ★[T2204] 제 마을 싸움(알리기만)
+      // ★[T1432] 쓰러져 죽은 몸(끔 = 늘 빈 줄) · ★[T590] 굶어 죽음 — 구조와 같은 자리 · ★[T779] 겨울나기 칸(`winter`)은 걷었다
     ...(T1447_GRUDGE ? { traces: _tracesToday() } : {}) };   // ★[T1535] 그 마을 깬 몸이 그날 본 흔적(끔 = 칸 없음)
 }
 function _scanEventsDaily() { const g = _scanEventsSteps(); while (!g.next().done); }   // ★[T698] 몸통은 아래 발생기 하나(끔 = 끝까지 한 번에 · 종전 그대로)
@@ -27507,7 +27611,7 @@ function __rumorProbe() {
     rumor: Object.assign({}, L.rumorStats) };
 }
 
-module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 읽기(하네스 문)
+module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: (v) => _t2204Who(v), say: (v, t, r) => _t2204Say(v, t, r), after: () => _t2204After(), pre: () => _t2204Pre(), engage: (w, k) => _t2204Engage(w, k), muster: (w, n) => _t2204Muster(w, n), wrap: (w, d, p) => _t2204Wrap(w, d, p), today: () => _warsToday(), map: _t2204W },   // ★[T2204] 하네스 문   // ★[T1638] 몸 상한 읽기(하네스 문)
   T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t2104Shift: (ms) => _t2104Shift(ms),
