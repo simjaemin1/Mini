@@ -4009,7 +4009,8 @@ const GROUND_ITEM_LIFETIME_MS = 10 * 60 * 1000; // 10분 자동 소멸
 //   ⓒ 껐다 켜도 남게 — 바닥 짐은 본래 저장이 없다(죽음 꾸러미 `gi.keep` 도 · 판 `보고/T2224`). 켬에서 꼬리표 있는 짐만 표 `lot_floor_items` 에
 //      쓸기마다 바뀐 것만 쓰고(없어진 것은 지움) · 곱게 내릴 때 한 번 더 · 부팅 때 되살린다(새 gid · 놓은 때 = 부팅 순간 · 꼬리표는 다시 단다).
 //      날 마감 원자 저장 길과 무관한 낱개 행 쓰기(상자 `updateBuildingData` 와 같은 결). 끔 = 표를 열지도 않는다(행 0 · 종전 글자 그대로).
-const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP === '1';
+//   ★[T2229 · 켬 기본] 켬 정본(1020:400 wood.json) 같음 · 정본 세계 꼬리표 0(개인 터 0) · 쓸기 최대 0.5 ms · `=0` 만 끈다(PM 승인 대기).
+const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP !== '0';
 const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
 const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
 // ★[T2229] welcome `uiCfg.lotFloor.half` — 걸음 배율이 절반(0.5)이 되는 짐 비율(무게 곡선 `Carry.MOVE_CURVE` 에서 거꾸로 셈 · 클라 상수 0) · 켬일 때만 실린다
