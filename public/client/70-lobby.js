@@ -1307,6 +1307,7 @@ function onbNextInputs() {
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
+    weights: (typeof itemWeights !== 'undefined' && itemWeights) || null,   // ★[T2224 덧] 품목 kg 표(서버가 준 것 · 읽기만)
     carry: (typeof myCarry !== 'undefined' && myCarry) ? { kg: +myCarry.kg || 0, cap: +myCarry.cap || 0, mv: myCarry.moveMult != null ? +myCarry.moveMult : null } : null,   // ★[T2202 덧] 짐 무게 · 가벼울 때 한도 · 걸음 배수(서버 `carry` 그대로 · 읽기만)
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
@@ -1634,14 +1635,32 @@ function onbNearRes(c, types) {
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 // ★★[T2202 덧 · PM 카드] 짐 한 줄 — 걸음 배수가 0.8 아래(서버 무게 곡선 `carry.js MOVE_CURVE` 의 1.5배 칸 = 0.8 · 카드 문턱)면 "짐 n kg(가벼울 때 25 kg) — 걸음이 느립니다" +
 //   터 걸음에 터 값을 다 들었으면 "터 값은 한 번에 들고 가야 합니다"(내려놓으라고 하지 않는다) · 아니면 "안 쓰는 것은 내려놓거나 곳간 · 상자에". 순수 함수 · 새 규칙 0 → 글 | ''.
-const ONB_CARRY_SLOW = 0.8;
+//   ★[T2224 덧 · PM 카드] ① 걸음이 0.5배 밑이면 머리를 "짐이 무거워 걸음이 절반입니다 — 가장 무거운 것: ○○ n개(△ kg)"로(품목 kg = 서버가 준 무게 표 `itemWeights` × 가방 수 · 읽기만)
+//   ② 끝 글 "곳간 · 상자에 두십시오"는 새 손님에게 거짓이라(상자 없음 · 곳간은 기부 — T2219 표) 실제로 되는 길만: "버리거나 쓰십시오".
+const ONB_CARRY_SLOW = 0.8, ONB_CARRY_HALF = 0.5;
+function onbCarryHeavy(I) {   // 가방에서 가장 무거운 품목 { k, n, kg } | null — 무게 표가 없으면 null
+  const W = I && I.weights, bag = (I && I.bag) || {};
+  if (!W) return null;
+  let best = null;
+  for (const k of Object.keys(bag)) {
+    const n = Math.floor(bag[k] || 0), w = +W[k] || 0;
+    if (!(n > 0) || !(w > 0)) continue;
+    const kg = n * w;
+    if (!best || kg > best.kg || (kg === best.kg && k < best.k)) best = { k, n, kg };
+  }
+  return best;
+}
 function onbCarryLine(I, p) {
   const C = I && I.carry;
   if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
-  const head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `;
+  let head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `;
+  if (C.mv < ONB_CARRY_HALF) {
+    const h = onbCarryHeavy(I), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+    head = `짐이 무거워 걸음이 절반입니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg)` + (h ? ` — 가장 무거운 것: ${ko(h.k)} ${h.n}개(${Math.round(h.kg)} kg)` : '') + '. ';
+  }
   const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
   const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
-  return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 내려놓거나 곳간 · 상자에 두십시오.');
+  return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.');
 }
 function onbEnsureNext() {
   let el = document.getElementById('onbNext');
