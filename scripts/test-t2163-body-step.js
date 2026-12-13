@@ -263,8 +263,10 @@ function quest(src) {
   const c3 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 } }));   // 다 있음 · 빈터 밖 → 빈터 쪽
   const c4 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y } }));   // 다 있음 · 빈터 안 → [C]
   const c5 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null } }));
+  const c6 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null, sx: 3, sy: 0 } }));   // 막힌 칸 셋이 동쪽(dx +1) → 반대쪽 낱말
+  const wW = DW.dirWord(-1, 0); r.cAway = !!(c6 && wW && c6.txt.indexOf(`발밑 집터에 막힌 칸이 3개 있습니다 — ${wW}으로 한두 걸음 옮기십시오.`) >= 0); r.cAwayTxt = c6 ? c6.txt : '';
   r.cGo = !!(c3 && c3.claimStep && c3.stage === 'claim' && c3.target && c3.target.x === lotAt.x); r.cGoTxt = c3 ? c3.txt : '';
-  r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && c5.txt.indexOf('발밑 집터에 막힌 칸이 3개 있습니다 — 한두 걸음 옮기십시오.') >= 0); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
+  r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
 }
 // ⑪′ [T2195] 집터 미리보기 조건(제품 `lotPreviewWant` · 32-m-render) — 터 걸음이거나 가방에 터 값이 다 있을 때만 · 내 땅이 서면 끝
@@ -332,7 +334,8 @@ console.log('\n⑪ [T2195] 「사유지 터 잡기」 — 모자란 터 값만 �
 ok(QZ.cWood, '★⑪ 나무 0 · 돌 5 → 머리 "터를 잡으려면 나무 12개와 돌 8개 … 지금 나무 0개와 돌 5개" + 돌도끼 사다리 · 자갈 바위 쪽', QZ.cWoodTxt);
 ok(QZ.cStone, '★⑪ 나무 12 · 돌 5 · 돌괭이 듦 → 본 바위 쪽 + [E] + "다 모이면 빈터에서 [C]"', QZ.cStoneTxt);
 ok(QZ.cGo, '⑪ 다 있고 빈터 밖 → 빈터 쪽(터 걸음 꼬리표)', QZ.cGoTxt);
-ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3 → "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
+ok(QZ.cAway, '★⑪ 막힌 칸이 한쪽에 몰렸으면 그 반대쪽 낱말로 "…으로 한두 걸음"(T2195 판 임업2 315초)', QZ.cAwayTxt);
+ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3(고르게) → 마을 가운데 반대쪽으로 "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
 const LW = lotWant(rd('public/client/32-m-render.js'));
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');

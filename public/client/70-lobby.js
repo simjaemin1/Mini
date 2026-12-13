@@ -437,7 +437,10 @@ function onbJoinPlan(I, s, lot, inLot, K) {
   const w = inv.wood | 0, st = inv.stone | 0;
   if (w >= (cost.wood | 0) && st >= (cost.stone | 0)) {
     //   ★[T2195] 발밑 집터 미리보기가 막혔으면(서버 `lot_preview` 판정 그대로 · `I.lotBad`) 한 줄 — 한두 걸음 옮기기
-    const lb = I.lotBad || null, bad = lb ? (lb.cells > 0 ? ` 발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다 — 한두 걸음 옮기십시오.` : (lb.gate ? ' 발밑은 마을 영토 안이라 터를 잡을 수 없습니다 — 영토 밖으로 한두 걸음 옮기십시오.' : '')) : '';
+    //     옮길 쪽 = 막힌 칸들의 반대쪽(서버가 준 칸 [dx, dy] 합의 반대 · 방위 낱말은 `I.words`) · 아홉 칸이 다 막혔거나 고르게 막혔으면 마을 가운데의 반대쪽 · 없으면 쪽 없이(T2195 판 임업2 — 막힌 칸 3 · 9 에서 315초)
+    const lb = I.lotBad || null, hv = (I.state && I.anchor) ? I.anchor(I.state.vid) : null;
+    const away = !lb || !I.words ? '' : ((lb.sx || lb.sy) ? I.words(-(lb.sx || 0), -(lb.sy || 0)) : (hv && I.me ? I.words(I.me.x - hv.x, I.me.y - hv.y) : ''));
+    const bad = lb ? (lb.cells > 0 ? ` 발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다 — ${away ? `${away}으로 ` : ''}한두 걸음 옮기십시오.` : (lb.gate ? ' 발밑은 마을 영토 안이라 터를 잡을 수 없습니다 — 영토 밖으로 한두 걸음 옮기십시오.' : '')) : '';
     return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true,
       guide: ['여기가 빈터입니다. 터 잡기 단추를 누르거나 ', K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.${bad}`] };
   }
@@ -1202,7 +1205,7 @@ function onbNextInputs() {
     toolCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool) || null,
     recipes: (typeof recipes !== 'undefined' && recipes) || null,
     bag: (typeof inventory !== 'undefined' && inventory) || null,
-    lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
+    lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null, sx: (lotPreview.cells || []).reduce((t, c) => t + (+c[0] || 0), 0), sy: (lotPreview.cells || []).reduce((t, c) => t + (+c[1] || 0), 0) } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
     tools: (typeof toolItems !== 'undefined' && Array.isArray(toolItems)) ? toolItems : null,
     held: (typeof equipped !== 'undefined') ? equipped : null,
     slotted: (slot) => !!(typeof equipSlots !== 'undefined' && equipSlots && equipSlots[slot] && typeof equipment !== 'undefined'
