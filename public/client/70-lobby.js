@@ -792,6 +792,8 @@ function onbBareWhere(I, items) {
     if (!first) first = { item: it, res: src[0], at: null };
     const at = I.nearRes ? I.nearRes(src) : null;
     if (at && (!best || worse(best.at, at))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저 · ★[T2146] 마을 땅 안 것은 맨 뒤
+    //   ★[T2212 · PM 결정] 풀(섬유)은 갈대 물가도 출처 — 서버가 맨손 E 로 갈대를 베는 자리(`onbReedNear` · `WaterE.resFirst` 거짓)를 같은 차례로 견준다(갈대는 한 번에 풀 1 · 덤불은 세 번에 1)
+    if (it === ONB_REED_ITEM && I.nearReed) { const rd = I.nearReed(); if (rd && (!best || worse(best.at, rd))) best = { item: it, res: 'reed', at: rd, reed: true }; }
   }
   if (best && best.at.land) best = Object.assign({}, best, { land: best.at.land, at: null });
   else if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
@@ -840,8 +842,9 @@ function onbToolPlan(I) {
     //   ★[T2173] 재료 칸에 "어디서" 한 줄(T2138 불 걸음의 그 줄 · 맨손 출처 = welcome `nextTool.bare`) — 임업2 손님이 "자갈 0개"에서 3.8분(T2167)
     //     그 도구 문에 이미 "어디서" 말(`hint` — 채석 "자갈은 바위 곁에서 맨손으로")이 있으면 글은 안 붙이고(같은 말 두 번 0) 목표(쪽 + 걸음)만 단다(T2173 판 임업2 · 돌괭이 칸 171초).
     const rc = costOf(st.make), miss = Object.keys(rc).filter((k) => Math.floor(bag[k] || 0) < rc[k]), s = onbBareWhere(I, miss);
-    if (s) {
-      const noun = ko(s.res);
+    if (s && s.reed && s.at) { o.guide = o.guide.concat([` ${onbReedTxt(ko(s.item), jo)}`, K('E'), ONB_REED_ACT]); o.target = { x: s.at.x, y: s.at.y }; o.noun = ONB_REED_NOUN; }   // ★[T2212] 풀 = 갈대 물가
+    else if (s) {
+      const noun = s.reed ? ONB_REED_NOUN : ko(s.res);
       //   ★[T2188] hint 가 말하는 재료(자갈)일 때만 글을 뺀다 — 풀 · 잔가지가 모자라면 어디서 줄을 단다(T2188 판 광산4 · 임업2 돌괭이 칸 210 ~ 316초 · 풀 0)
       if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
       //   ★[T2188] hint 재료라도 그 자연물이 보이면 누를 키는 단다(hint 에는 키가 없어 "바위가 바로 앞입니다"에서 멈춤 · T2188 판 광산4 돌 부탁 칸 296초)
@@ -1062,7 +1065,8 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
   if (t === 1) {
     const s = onbBareWhere(I, [k]);
     if (!s) return null;
-    const noun = ko(s.res);
+    const noun = s.reed ? ONB_REED_NOUN : ko(s.res);
+    if (s.reed && s.at) return Object.assign({}, base, { noun, target: { x: s.at.x, y: s.at.y }, guide: [`${pre}${onbReedTxt(L, jo)}`, K('E')].concat(join(ONB_REED_ACT)) });   // ★[T2212]
     return Object.assign({}, base, { noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
       guide: [`${pre}${L}${jo(L, '은', '는')} ${noun} 곁에서 `, K('E')].concat(join(` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`)) });
   }
@@ -1538,6 +1542,7 @@ function onbNextInputs() {
     fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
     myFire: onbMyFire(c),
     nearRes: (types) => onbNearRes(c, types),
+    nearReed: () => onbReedNear(c),   // ★[T2212] 맨손 E 가 갈대를 베는 물가 자리(본 칸 · 곧게 닿는 것 먼저)
     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
     // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
     bodyNeed: onbBodyNeed(),
@@ -1549,6 +1554,7 @@ function onbNextInputs() {
     litFire: () => onbLitFire(c),
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
     ...onbSelfFoodInputs(c),   // ★[T2209] 제 먹을 것 마련 칸의 입력(제 집 · 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료)
+    weights: (typeof itemWeights !== 'undefined' && itemWeights) || null,   // ★[T2224 덧] 품목 kg 표(서버가 준 것 · 읽기만)
     carry: (typeof myCarry !== 'undefined' && myCarry) ? { kg: +myCarry.kg || 0, cap: +myCarry.cap || 0, mv: myCarry.moveMult != null ? +myCarry.moveMult : null } : null,   // ★[T2202 덧] 짐 무게 · 가벼울 때 한도 · 걸음 배수(서버 `carry` 그대로 · 읽기만)
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
@@ -1583,6 +1589,67 @@ function onbBoardFood() {
 //   마실 물 술어 = 서버 E 물가 갈래(`tryGather` · `_waterVerb`)의 클라 거울: 물 칸(`isWaterAtAbs`)이되 바다 아님(`sfxSeaAt` = 바다 존 · 해안 물 칸 — 서버 `isSeaTileLocal`) · 개울(`isStreamAtAbs`) · 우물 발자국.
 //   물 바로 옆 = 서버와 같은 네 칸(선 자리 ±32px) · 개울 칸 위. 본 칸 = 안개 `_seenChunks`(없으면 = 안개 끔 = 다 본 것).
 //   찾는 둘레 = 칸 64 · 같은 칸에 서 있으면 1초 동안 다시 안 찾는다(HUD 틱 100ms).
+// ★★[T2212 · PM 결정] 갈대 물가 — 풀(섬유)이 모자란 걸음에서 덤불과 함께 견주는 출처. 서버 맨손 E 가 갈대를 베는 자리만 고른다:
+//   선 자리 네 칸(±32 px · 서버 `tryGather` 와 같은 칸)에 바다 아닌 큰 물(`isWaterAtAbs` — 갈대가 나는 물 · `Forage.sourceAt` ①)이 있고 바다 칸은 없고,
+//   닿는 거리(48 px) 안 자연물이 그 물보다 가깝지 않은 자리(`WaterE.resFirst` 거짓 = 서버가 자연물 대신 갈대를 고르는 자리 · T2208 공용 정본) · 병(물병)을 들면 서버가 물을 담으므로 없음.
+//   서버가 "갈대 군락은 다 훑었습니다"라 한 칸은 한동안 뒤로(받은 알림 글만 읽음 · 서버 바닥에서 만땅까지 `FORAGE_REFILL_MIN` 3분과 같은 3분 · 새 메시지 칸 0).
+//   → { x, y, d, type: 'reed', reed: true } | { …, cut: true } | { …, land } | null — 곧게 닿고 땅 밖인 것 먼저(`onbNearRes` 와 같은 차례).
+const ONB_REED_ITEM = 'fiber', ONB_REED_NOUN = '갈대 물가', ONB_REED_R = 40, ONB_REED_DRY_MS = 180000, ONB_E_RANGE = 48;
+const ONB_REED_ACT = ' 키로 갈대를 베십시오(한 번에 풀 1개).';
+function onbReedTxt(L, jo) { return `${L}${jo(L, '은', '는')} 물가 갈대에서도 얻습니다. 물가에 서서 `; }
+const onbReedDry = new Map();   // 절대 칸 키 → 바닥 글 받은 때(클라 시계)
+function onbReedNote(text) {
+  if (!/갈대 군락은\(는\) 다 훑었습니다/.test(String(text || ''))) return false;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me) return false;
+  onbReedDry.set(Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32), Date.now());   // [T1310 클라 시계] 바닥 글 받은 때(3분 뒤로 미는 간격만)
+  onbReedMemo = null;
+  return true;
+}
+let onbReedMemo = null;
+function onbReedNear(c) {
+  const W = (typeof WaterE !== 'undefined' && WaterE) || null;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!W || !me || !c || !c.meta || typeof isWaterAtAbs !== 'function') return null;
+  if (typeof inventory !== 'undefined' && inventory && (inventory.water_bottle || 0) >= 1) return null;   // 병 — 서버 `Forage.sourceAt` ⓪-c 가 물을 담는다
+  const now = Date.now(), qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);   // [T1310 클라 시계] 다시 찾는 간격 · 바닥 칸 3분만
+  if (onbReedMemo && onbReedMemo.qx === qx && onbReedMemo.qy === qy && now - onbReedMemo.t < 1000) return onbReedMemo.r;
+  const sea = (typeof sfxSeaAt === 'function') ? sfxSeaAt : () => false;
+  const fresh = (x, y) => isWaterAtAbs(x, y) && !sea(x, y);
+  const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : () => false;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const res = [];
+  if (c.resources) for (const r of c.resources.values()) if (r && r.hp > 0) res.push([ox + r.x, oy + r.y]);
+  const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
+  const seen = (ax, ay) => { if (!sc) return true; const ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
+  const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
+  const clear = (x, y, d) => { for (let s = 32; s < d - 32; s += 32) if (blocked(me.x + (x - me.x) * s / d, me.y + (y - me.y) * s / d)) return false; return true; };
+  const rank = (t) => (t.land ? 2 : t.cut ? 1 : 0);
+  let best = null;
+  for (let k = 0; k <= ONB_REED_R; k++) {
+    if (best && !best.cut && !best.land && k * 32 - 32 > best.d) break;   // 더 먼 고리는 지금 것보다 멂
+    for (let dy = -k; dy <= k; dy++) for (let dx = -k; dx <= k; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== k) continue;
+      const ax = qx + dx, ay = qy + dy;
+      if (!seen(ax, ay)) continue;
+      const x = ax * 32 + 16, y = ay * 32 + 16;
+      if (isWaterAtAbs(x, y) || blocked(x, y)) continue;
+      const dry = onbReedDry.get(ax + ',' + ay);
+      if (dry != null && now - dry < ONB_REED_DRY_MS) continue;
+      if (!W.OFFS.some(([ex, ey]) => fresh(x + ex, y + ey)) || W.OFFS.some(([ex, ey]) => sea(x + ex, y + ey))) continue;
+      const dW = W.waterDist(x, y, isWaterAtAbs, 32);
+      let dR = null; for (const [rx, ry] of res) { const q = Math.hypot(rx - x, ry - y); if (q < ONB_E_RANGE && (dR == null || q < dR)) dR = q; }
+      if (W.resFirst(dR, dW)) continue;   // 서버는 여기서 자연물을 캔다
+      const d = Math.hypot(x - me.x, y - me.y);
+      const t = { x, y, d, type: 'reed', reed: true };
+      if (!clear(x, y, d)) t.cut = true;
+      const L = onbLandAt(c, x, y, myVid); if (L) t.land = L;
+      if (!best || rank(t) < rank(best) || (rank(t) === rank(best) && d < best.d)) best = t;
+    }
+  }
+  onbReedMemo = { qx, qy, t: now, r: best };
+  return best;
+}
 let onbWaterMemo = null;
 const ONB_WATER_R = 64;
 function onbWaterNear(c) {
@@ -1815,14 +1882,32 @@ function onbNearRes(c, types) {
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 // ★★[T2202 덧 · PM 카드] 짐 한 줄 — 걸음 배수가 0.8 아래(서버 무게 곡선 `carry.js MOVE_CURVE` 의 1.5배 칸 = 0.8 · 카드 문턱)면 "짐 n kg(가벼울 때 25 kg) — 걸음이 느립니다" +
 //   터 걸음에 터 값을 다 들었으면 "터 값은 한 번에 들고 가야 합니다"(내려놓으라고 하지 않는다) · 아니면 "안 쓰는 것은 내려놓거나 곳간 · 상자에". 순수 함수 · 새 규칙 0 → 글 | ''.
-const ONB_CARRY_SLOW = 0.8;
+//   ★[T2224 덧 · PM 카드] ① 걸음이 0.5배 밑이면 머리를 "짐이 무거워 걸음이 절반입니다 — 가장 무거운 것: ○○ n개(△ kg)"로(품목 kg = 서버가 준 무게 표 `itemWeights` × 가방 수 · 읽기만)
+//   ② 끝 글 "곳간 · 상자에 두십시오"는 새 손님에게 거짓이라(상자 없음 · 곳간은 기부 — T2219 표) 실제로 되는 길만: "버리거나 쓰십시오".
+const ONB_CARRY_SLOW = 0.8, ONB_CARRY_HALF = 0.5;
+function onbCarryHeavy(I) {   // 가방에서 가장 무거운 품목 { k, n, kg } | null — 무게 표가 없으면 null
+  const W = I && I.weights, bag = (I && I.bag) || {};
+  if (!W) return null;
+  let best = null;
+  for (const k of Object.keys(bag)) {
+    const n = Math.floor(bag[k] || 0), w = +W[k] || 0;
+    if (!(n > 0) || !(w > 0)) continue;
+    const kg = n * w;
+    if (!best || kg > best.kg || (kg === best.kg && k < best.k)) best = { k, n, kg };
+  }
+  return best;
+}
 function onbCarryLine(I, p) {
   const C = I && I.carry;
   if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
-  const head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `;
+  let head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `;
+  if (C.mv < ONB_CARRY_HALF) {
+    const h = onbCarryHeavy(I), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+    head = `짐이 무거워 걸음이 절반입니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg)` + (h ? ` — 가장 무거운 것: ${ko(h.k)} ${h.n}개(${Math.round(h.kg)} kg)` : '') + '. ';
+  }
   const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
   const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
-  return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 내려놓거나 곳간 · 상자에 두십시오.');
+  return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.');
 }
 function onbEnsureNext() {
   let el = document.getElementById('onbNext');

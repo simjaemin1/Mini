@@ -32,7 +32,7 @@ const CALL = "  if (T1518_FUEL_COLD) _t1861Sweep(now);";
 const SKIP = "  TB.lateBegin();   // ★[T695] 결정 문 머리";
 const BAITS = {
   after: { file: 'server/zone.js', from: "  if (T1518_FUEL_COLD) _t1861Sweep(now);   // ★[T1861]", to: "  if (T1518_FUEL_COLD && false) _t1861Sweep(now);   // ★[T1861]" },
-  catch: { file: 'server/zone.js', from: "  if (p._t1518At > 0 && (now - p._t1518At) * _t1861Scale(p) < T1861_COLD_MS) return;", to: "" },
+  catch: { file: 'server/zone.js', from: "  if (p._t1518At > 0) {\n    const sc = _t1861Scale(p);", to: "  if (false) {\n    const sc = _t1861Scale(p);" },   // ★[T2213] 박자 문이 몸마다 제 자리 꼴로 — 문 머리를 막음
   geo: { file: 'server/zone.js', from: "    return !!Rooms.roomAt(cx, cy, f) || Rooms.villageRoofOf(_t1867Floor(cx, cy, f), cx, cy);", to: "    return isIndoorAt(p);" },
   live: { file: 'server/zone.js', from: "(T2002_ROOF_ANYWHERE ? _t2002DbFloor(cx, cy, f) : null);", to: "null;" },
   ver: { file: 'server/zone.js', from: "    this.ver++;   // ★[T1867] 쓰기 판", to: "    // ★[T1867] 쓰기 판" },
