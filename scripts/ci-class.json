@@ -23310,6 +23310,52 @@
    "core": true,
    "why": "core"
   },
+  "test-t2237-save-text.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 30.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 30.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 31.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 30.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 31.3,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
+  },
   "test-t2224-lot-floor-keep.js": {
     "cls0": "다",
     "runs": [
