@@ -76,7 +76,7 @@ async function child(arm) {
   try {
     // ⓐ 네 마을 쉼터 문 앞
     out.a = pick.map((v) => { const sh = SV.shelterOf(v.id); const L = H._t2161WaterLine(sh.x, sh.y); const R = ref(sh.x, sh.y, 120);
-      return { name: v.name, line: L && L.text, steps: L && L.steps, dir: L && L.dir, refSteps: R.fresh == null ? null : Math.max(1, Math.round(R.fresh)), refDirs: R.dirs }; });
+      return { name: v.name, line: L && L.text, steps: L && L.steps, dir: L && L.dir, legs: L && L.legs, refSteps: R.fresh == null ? null : Math.max(1, Math.round(R.fresh)), refDirs: R.dirs }; });
     // ⓑ 바다뿐인 자리 · ⓒ 민물 먼 자리 — 마을 둘레 고리에서 찾음
     const ring = (pred) => { for (const v of all) { const sh = SV.shelterOf(v.id); const cx = Math.floor(sh.x / 32), cy = Math.floor(sh.y / 32);
       for (let r = 20; r <= 320; r += 6) for (let a = 0; a < 32; a++) { const tx = Math.round(cx + r * Math.cos(a / 32 * 2 * Math.PI)), ty = Math.round(cy + r * Math.sin(a / 32 * 2 * Math.PI));
@@ -120,8 +120,10 @@ console.log('\n=== 깨어난 알림에 마실 물 한 줄 (T2161) ===');
 const R = run('real'), M1 = run('b1'), M2 = run('b2'), M3 = run('b3');
 ok(!R.err && !M1.err && !M2.err && !M3.err, '[전제] 아이 넷이 다 돌았다', [R.err, M1.err, M2.err, M3.err].filter(Boolean).join(' | '));
 ok(R.vils >= 4 && R.a && R.a.length === 4, '[전제] 쉼터 선 마을 넷 넘음', `${R.vils} · ${JSON.stringify(R.names)}`);
-const A_ = (o) => o && o.line && o.refSteps != null && Math.abs(o.steps - o.refSteps) <= 3 && o.refDirs.includes(o.dir) && new RegExp(`^마실 물은 ${o.dir}으로 ${o.steps}걸음쯤에 있습니다\\.$`).test(o.line);
-for (const o of (R.a || [])) ok(A_(o), `ⓐ ${o.name} 쉼터 문 앞 — 줄의 쪽 · 걸음이 따로 짠 길 찾기와 맞음(±3 · 여덟 갈래)`, JSON.stringify(o));
+// ★[T2182] 글대로 곧게 걸어 못 닿는 마을은 벽을 센 키 쪽 마디 글 — 그때는 걸음이 땅만 센 길 이상 · 꼴만 본다(마디 · 닿음은 test-t2182-water-legs)
+const A_ = (o) => o && o.line && o.refSteps != null && ((o.legs === 1 && Math.abs(o.steps - o.refSteps) <= 3 && o.refDirs.includes(o.dir) && new RegExp(`^마실 물은 ${o.dir}으로 ${o.steps}걸음쯤에 있습니다\\.$`).test(o.line))
+  || (o.steps >= o.refSteps - 1 && /^마실 물은 (먼저 \S.*?으로 \d+걸음, 거기서 \S.*?(으로 \d+걸음쯤에 있습니다|에 있습니다\(모두 \d+걸음쯤\))|\S.*?으로 \d+걸음쯤에 있습니다)\.$/.test(o.line)));
+for (const o of (R.a || [])) ok(A_(o), `ⓐ ${o.name} 쉼터 문 앞 — 곧게 닿는 줄이면 쪽 · 걸음이 따로 짠 길 찾기와 맞음(±3 · 여덟 갈래) · 마디 글이면 걸음 ≥ 땅 길`, JSON.stringify(o));
 const B_ = (o) => o && o.sea != null && o.line === null;
 ok(B_(R.b), 'ⓑ ★60걸음 안에 바다뿐인 자리 — 줄 없음', JSON.stringify(R.b));
 const C_ = (o) => o && o.fresh > 64 && o.line === null;
