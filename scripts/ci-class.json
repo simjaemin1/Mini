@@ -25073,6 +25073,52 @@
     "spawn node"
    ],
    "srv": true
+  },
+  "test-t2196-out-cold-fast.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 28,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 28.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 28.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 29.2,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
   }
  },
  "at": "2026-12-11"

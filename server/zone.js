@@ -13663,9 +13663,39 @@ function _t2096HearthAt(gx, gy, list) {
 }
 function _facilityById(id) { const b = buildings.get(id); if (b) return b; if (!T1066_VILLAGE_FIRE) return undefined; _facilities(); return _facIdx.byId.get(id); }
 function _bldNear(x, y, r, withOld) {
+  const L = _facilities();
+  if (_t2196Scan || !(r >= 0 && r <= _T2196_RMAX)) return _bldNearScan(L, x, y, r, withOld);
+  // ★★[T2196 2026-12-13 · S3 · 값 무변 · 손잡이 없음] 시설 목록(`_facIdx.list` — 마을 집 화덕까지 수천)을 부를 때마다 끝까지 훑던 것을 칸 색인으로.
+  //   색인은 목록이 다시 지어질 때(같은 배열이 아니면) 한 번 짓는다 — 목록과 수명이 같다(틱을 넘어 들고 가는 메모 0). 후보는 목록 차례(인덱스 오름차순)로 모아
+  //   종전과 같은 술어(`withOld` · `hypot <= r`)로 거른다 = 같은 배열 같은 차례(`_hutHearthOf` 첫 것 · `Facility.nearest` 동점까지 같음). 반경이 크면(1,200 px 받기 창) 종전 훑기.
+  //   밖 추위 걸음(T2128 · 몸마다 `isNearCampfire` · `_hutHearthOf` 둘 · `_t2117Phi`)이 매초 51 ~ 345 ms 막힘을 내던 자리(T2186 덤).
+  const G = (_t2196G.list === L) ? _t2196G : _t2196Build(L), C = _T2196_CELL;
+  const x0 = Math.floor((x - r) / C), x1 = Math.floor((x + r) / C), y0 = Math.floor((y - r) / C), y1 = Math.floor((y + r) / C);
+  if (!(x1 - x0 <= 64 && y1 - y0 <= 64)) return _bldNearScan(L, x, y, r, withOld);   // NaN · 넓은 판 — 종전
+  const idx = [];
+  for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const a = G.cells.get(cx * 1048576 + cy); if (a) for (let k = 0; k < a.length; k++) idx.push(a[k]); }
+  if (idx.length > 1) idx.sort((a, b) => a - b);
   const out = [];
-  for (const b of _facilities()) if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b);   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
+  for (let k = 0; k < idx.length; k++) { const b = L[idx[k]]; if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b); }   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
+  _t2196Stat.idx++; _t2196Stat.cand += idx.length;
   return out;
+}
+function _bldNearScan(L, x, y, r, withOld) {   // 종전 훑기(정본 — 색인 길과 같은 답 · 하네스가 견준다)
+  const out = [];
+  for (const b of L) if ((withOld || !b._t2113Old) && Math.hypot(b.x - x, b.y - y) <= r) out.push(b);   // ★[T2113] 받기만 하는 옛 화덕은 대기열 · 받기 길만 본다
+  _t2196Stat.scan++;
+  return out;
+}
+const _T2196_CELL = 128, _T2196_RMAX = 512;
+let _t2196G = { list: null, cells: null }, _t2196Scan = false;   // `_t2196Scan` = 하네스만(옛 길 견줌 · env 아님)
+const _t2196Stat = { build: 0, idx: 0, scan: 0, cand: 0, odd: 0 };
+function _t2196Build(L) {
+  const cells = new Map(), C = _T2196_CELL;
+  for (let i = 0; i < L.length; i++) { const b = L[i], cx = Math.floor(b.x / C), cy = Math.floor(b.y / C);
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || Math.abs(cx) >= 524288 || Math.abs(cy) >= 524288) { _t2196Stat.odd++; continue; }   // 좌표 없는 칸은 종전에도 어떤 원에도 안 든다(hypot NaN)
+    const k = cx * 1048576 + cy; let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(i); }
+  _t2196Stat.build++;
+  return (_t2196G = { list: L, cells });
 }
 //   ★[T2113] 옛 화덕 대기열 — 땔감 켬 전에(끔 세계) 내 움집 화덕에 걸어 둔 요리(캐리어 행 `t1066` 칸 · 저장 꼴 그대로)가 남았나
 function _t2113Left(e) { const c = e && e.carrier, t = c && c.data && c.data.t1066, d = t && t[e.hearth]; return !!(d && Array.isArray(d.queue) && d.queue.length); }   // 캐리어 칸을 바로 읽는다(시설 `data` 게터는 빈 칸을 만든다)
@@ -19556,7 +19586,9 @@ function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_F
 // ★[T1989] 하네스 문(읽기 · 청크 끄고 켜기 — `scripts/test-t1989-wall-stay.js`)
 function __t1989Bind() { return { T1989_WALL_STAY, _t1989, deactivateChunk, activateChunk, isBlockedByWall, findEdgeWall, buildings, db, BUILDING_SIZE, chunkManager, _tryBuildAt, _t1423BreakE, _t1423Ent, doDismantleBuilding, claims, active: () => activeChunkKeys }; }
 function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex(), wss, players, qtCollOn: () => !!qtColl, activeKeys: () => activeChunkKeys, T1438_DECAY, _t2046S, _t2046Lap: () => { const l0 = _t2046S.laps; for (let i = 0; i < _t1989.byId.size + 2 && _t2046S.laps === l0; i++) _t2046TabSlice(); return _t2046S.laps - l0; } }); }   // ★[T2023] 하네스 묶음
-module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind, __t2023Bind };
+// ★[T2196] 하네스 묶음(`test-t2196-out-cold-fast`) — 색인 길 ↔ 종전 훑기 견줌(읽기 · 운영 부팅 경로에서 안 불린다)
+function __t2196Bind() { return { T2128_NPC_OUT_COLD, _bldNear, _bldNearScan, _facilities, _t2128Env, _t2196Stat, setScan: (on) => { _t2196Scan = !!on; }, grid: () => _t2196G, players, buildings, BUILDING_SIZE }; }
+module.exports = { __testBind, __furnaceBind: __testBind, __t1565Bind, __t1861Bind, __t2002Bind, __t1989Bind, __t2023Bind, __t2196Bind };
 
 const GRANARY_COST = GranaryStages.GRANARY_COST;   // ★[T435] 판자 12·돌 8 — `granary-stages.js` 에서 유도(NPC 곳간 증설과 같은 표 · 사본 0)
 async function tryBuildGuildGranary(player, atX, atY) {
