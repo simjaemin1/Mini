@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 10   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 12   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -254,6 +254,30 @@ function quest(src) {
   const k2 = P(I0({ need: { verb: 'quarry' }, needSoft: true }));   // 바위 곁 맨손 줍기가 남긴 돌괭이 말(거절 아님) — 나무 부탁 걸음이 앞
   r.softKeep = !!(k2 && k2.txt.indexOf('조잡한 돌도끼') >= 0 && k2.txt.indexOf('나무 4개를 구해 오면') >= 0);
   r.done = !!(g && g.txt.indexOf('나무 4개를 다 모았습니다.') >= 0 && !g.target);
+  // ⑪ [T2195] 「사유지 터 잡기」 — 가입 뒤 빈터 · 터 값 나무 12 · 돌 8 — 모자란 것만 사다리 · 다 있음 → [C] · 빈터 밖이면 빈터 쪽
+  const lotAt = px(-3, -3), CJ = (extra) => I0(Object.assign({ state: { vid: 1, lotOk: true, lot: { x: lotAt.x, y: lotAt.y, r: 60 } }, join: { member: true, offer: null }, firstJoin: { cost: { wood: 12, stone: 8 } }, greet: { vid: 1, lines: [] } }, extra || {}));
+  const c1 = P(CJ({ bag: { stone: 5 }, inv: { wood: 0, stone: 5 } }));   // 나무 모자람 → 돌도끼 사다리(자갈은 바위 곁)
+  r.cWood = !!(c1 && c1.claimStep && c1.cItem === 'wood' && c1.txt.indexOf('터를 잡으려면 나무 12개와 돌 8개가 있어야 합니다. 지금 나무 0개와 돌 5개가 있습니다.') >= 0 && c1.txt.indexOf('조잡한 돌도끼') >= 0 && c1.target && c1.target.x === px(5, 5).x); r.cWoodTxt = c1 ? c1.txt : '';
+  const c2 = P(CJ({ bag: { wood: 12, stone: 5 }, inv: { wood: 12, stone: 5 }, tools: [{ id: 'p1', type: 'crude_pick', d: 50 }], held: 'p1' }));   // 돌 모자람 · 돌괭이 듦 → 본 바위 쪽 + [E] + 다 모이면 빈터에서 [C]
+  r.cStone = !!(c2 && c2.claimStep && c2.cItem === 'stone' && c2.noun === '바위' && c2.target && c2.target.x === px(5, 5).x && /바위 곁에서 \[E\] 키로 돌을 캘 수 있습니다\. 다 모이면 빈터에서 \[C\] 키로 터를 잡습니다\.$/.test(c2.txt)); r.cStoneTxt = c2 ? c2.txt : '';
+  const c3 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 } }));   // 다 있음 · 빈터 밖 → 빈터 쪽
+  const c4 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y } }));   // 다 있음 · 빈터 안 → [C]
+  const c5 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null } }));
+  r.cGo = !!(c3 && c3.claimStep && c3.stage === 'claim' && c3.target && c3.target.x === lotAt.x); r.cGoTxt = c3 ? c3.txt : '';
+  r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && c5.txt.indexOf('발밑 집터에 막힌 칸이 3개 있습니다 — 한두 걸음 옮기십시오.') >= 0); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
+  return r;
+}
+// ⑪′ [T2195] 집터 미리보기 조건(제품 `lotPreviewWant` · 32-m-render) — 터 걸음이거나 가방에 터 값이 다 있을 때만 · 내 땅이 서면 끝
+function lotWant(src) {
+  const X = { Math, Object, uiCfg: { firstLot: { cost: { wood: 12, stone: 8 } } }, myPlayerId: 'me', conns: new Map([['z', { claims: new Map() }]]), onbNextLast: null, inventory: {} };
+  vm.createContext(X); vm.runInContext(src.slice(src.indexOf('  let lotPreview = null'), src.indexOf('  function lotPreviewOnMsg')), X);
+  const W = (st) => { Object.assign(X, st); return vm.runInContext('lotPreviewWant()', X); };
+  const r = {};
+  r.idle = W({ onbNextLast: { stage: 'enter', claimStep: false }, inventory: { wood: 3 } }) === false;
+  r.step = W({ onbNextLast: { stage: 'tool', claimStep: true }, inventory: {} }) === true;
+  r.bag = W({ onbNextLast: { stage: 'rest', claimStep: false }, inventory: { wood: 12, stone: 8 } }) === true;
+  X.conns.get('z').claims.set('c1', { ownerPid: 'me', kind: 'personal', state: 'active' });
+  r.mine = W({ onbNextLast: { stage: 'claim', claimStep: true }, inventory: { wood: 12, stone: 8 } }) === false;
   return r;
 }
 const LOB = rd('public/client/70-lobby.js');
@@ -304,6 +328,16 @@ ok(QZ.far, '⑩ 내는 마을이 300걸음 넘게 멀면 "다 모으면" 줄은 
 ok(QZ.fiberWhere, '★⑩ 도구 문 hint 가 자갈만 말할 때 풀이 모자라면 "풀은 덤불 곁에서 [E]" + 덤불 목표(T2188 판 돌괭이 칸 210 ~ 316초)', QZ.fiberTxt);
 ok(QZ.softKeep, '★⑩ 바위 곁 맨손 줍기가 남긴 돌괭이 말(거절 아님)보다 부탁 걸음이 앞(T2188 판 — 자갈을 돌괭이에 써 버림)');
 ok(QZ.done, '⑩ 다 모았고 그 마을 안이면 [Shift N] 내기(목표 없음)');
+console.log('\n⑪ [T2195] 「사유지 터 잡기」 — 모자란 터 값만 사다리 · 다 모이면 빈터에서 [C] · 집터 미리보기는 터 걸음일 때만(제품 `onbClaimFetch` · `onbJoinPlan` · `lotPreviewWant`)');
+ok(QZ.cWood, '★⑪ 나무 0 · 돌 5 → 머리 "터를 잡으려면 나무 12개와 돌 8개 … 지금 나무 0개와 돌 5개" + 돌도끼 사다리 · 자갈 바위 쪽', QZ.cWoodTxt);
+ok(QZ.cStone, '★⑪ 나무 12 · 돌 5 · 돌괭이 듦 → 본 바위 쪽 + [E] + "다 모이면 빈터에서 [C]"', QZ.cStoneTxt);
+ok(QZ.cGo, '⑪ 다 있고 빈터 밖 → 빈터 쪽(터 걸음 꼬리표)', QZ.cGoTxt);
+ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3 → "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
+const LW = lotWant(rd('public/client/32-m-render.js'));
+ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
+ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
+ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
+ok(LW.mine, '⑪′ 미리보기 — 내 개인 땅이 서면 안 뜸(종전)');
 {
   const a = "    if (water(x, y) && !sea(x, y)) return 'fresh';\n", b = "    if (water(x, y)) return 'fresh';\n";
   const n = LOB.split(a).length - 1, R1 = run(LOB.split(a).join(b));
@@ -349,6 +383,14 @@ if (OLD) {
   const a2 = '  if ((T.bare || {})[k] && (T.bare[k] || []).length) return 1;', b2 = '  if ((T.bare || {})[k] && (T.bare[k] || []).length) return 2;';
   const n2 = LOB.split(a2).length - 1, Q10 = quest(LOB.split(a2).join(b2));
   ok(n2 === 1 && !Q10.order, '★미끼 ⑩ 맨손 부탁을 도구 부탁과 같은 갈래로 치면(바꾼 자리 1) 갚음 큰 나무가 앞서 빨강(T2188)', `바꾼 자리 ${n2} · ${Q10.orderTxt}`);
+}
+{
+  const a = '  const cf = onbClaimFetch(I, K, cost);\n  if (cf) return cf;\n', b = '';
+  const n = LOB.split(a).length - 1, Q11 = quest(LOB.split(a).join(b));
+  ok(n === 1 && !Q11.cWood && !Q11.cStone, '★미끼 ⑪ 터 칸에 사다리를 안 걸면(바꾼 자리 1) 종전 "빈터로 가라 · 나무 0개" 칸이라 빨강(T2195)', `바꾼 자리 ${n}`);
+  const RS = rd('public/client/32-m-render.js'), a2 = '    return lotPreviewTime();\n', b2 = '    return true;\n';
+  const n2 = RS.split(a2).length - 1, L12 = lotWant(RS.split(a2).join(b2));
+  ok(n2 === 1 && !L12.idle, '★미끼 ⑫ 미리보기 조건을 걷으면(바꾼 자리 1) 터 걸음 밖에서도 떠서 빨강(T2195)', `바꾼 자리 ${n2}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

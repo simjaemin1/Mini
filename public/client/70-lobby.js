@@ -425,18 +425,45 @@ function onbJoinPlan(I, s, lot, inLot, K) {
     return { stage: 'build', item: '내 집 짓기', target: mine.inside ? null : { x: mine.x, y: mine.y },
       guide: ['내 터가 생겼습니다. 터 안에서 건축 판 ', K('Shift B'), ' 에서 움집 터파기를 고르십시오.'] };
   }
+  //   ★★[T2195 · PM 결정] 터 값이 모자라면 부탁 칸과 같은 사다리(모자란 것만 · 나무 → 돌도끼 사다리 + 본 나무 쪽 + [E] · 돌 → 돌괭이 사다리 + 바위 쪽 + [E])
+  //     — 빈터 안 · 밖 가리지 않는다(나무를 베러 빈터를 나서면 "빈터로 가라"가 되끌던 꼴 · T2188 판 광산4 「사유지 터 잡기」 187 · 197 · 151초). 사다리를 못 세우면(표 없음) 종전 칸.
+  const cf = onbClaimFetch(I, K, cost);
+  if (cf) return cf;
   if (!inLot) {
-    return { stage: 'claim', item: '사유지 터 잡기', target: lot,
+    return { stage: 'claim', item: '사유지 터 잡기', target: lot, claimStep: true,
       guide: ['촌장이 어귀 빈터를 내어 주었습니다. 화살표 쪽으로 가면 빈터입니다.'] };
   }
   const inv = I.inv || {};
   const w = inv.wood | 0, st = inv.stone | 0;
   if (w >= (cost.wood | 0) && st >= (cost.stone | 0)) {
-    return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null,
-      guide: ['여기가 빈터입니다. 터 잡기 단추를 누르거나 ', K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.`] };
+    //   ★[T2195] 발밑 집터 미리보기가 막혔으면(서버 `lot_preview` 판정 그대로 · `I.lotBad`) 한 줄 — 한두 걸음 옮기기
+    const lb = I.lotBad || null, bad = lb ? (lb.cells > 0 ? ` 발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다 — 한두 걸음 옮기십시오.` : (lb.gate ? ' 발밑은 마을 영토 안이라 터를 잡을 수 없습니다 — 영토 밖으로 한두 걸음 옮기십시오.' : '')) : '';
+    return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true,
+      guide: ['여기가 빈터입니다. 터 잡기 단추를 누르거나 ', K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.${bad}`] };
   }
-  return { stage: 'claim', item: '사유지 터 잡기', target: null,
+  return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true,
     guide: [`여기가 빈터입니다. 터를 잡으려면 나무 ${cost.wood}개와 돌 ${cost.stone}개가 있어야 합니다. 지금 나무 ${w}개와 돌 ${st}개가 있습니다.`] };
+}
+// ★★[T2195 2026-12-13 · PM 결정] 「사유지 터 잡기」 — 터 값(서버 정본 `cost`)에서 모자란 것 하나를 얻는 걸음(빈손에서 가까운 것 먼저 · 같으면 값 차례 = 나무 먼저).
+//   걸음은 부탁 칸과 한 벌(`onbGetStep`) · 끝 줄은 "다 모이면 빈터에서 [C]". 다 있으면 · 표가 없으면 · 이을 걸음이 없으면 null(= 종전 칸).
+function onbClaimFetch(I, K, cost) {
+  if (!I || !I.toolCfg || !I.bag || !cost) return null;
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const ks = Object.keys(cost).filter((k) => (cost[k] | 0) > 0);
+  const has = (k) => Math.floor(I.bag[k] || 0);
+  const miss = ks.filter((k) => has(k) < (cost[k] | 0));
+  if (!miss.length) return null;
+  const tier = (k) => onbQuestTier(I, k, cost[k] | 0);
+  miss.sort((a, b) => tier(a) - tier(b));
+  const list = (f) => { const q = ks.map((k) => `${ko(k)} ${f(k)}개`); if (q.length < 2) return q.join(''); const last = q.pop(); return `${q.join(', ')}${jo(q[q.length - 1], '과', '와')} ${last}`; };
+  const pre = `터를 잡으려면 ${list((k) => cost[k] | 0)}가 있어야 합니다. 지금 ${list(has)}가 있습니다. `;
+  for (const k of miss) {
+    const t = tier(k);
+    const g = onbGetStep(I, K, k, t, pre, [' 다 모이면 빈터에서 ', K('C'), ' 키로 터를 잡습니다.'], { stage: 'claim', item: `터에 쓸 ${ko(k)} 모으기`, claimStep: true, cItem: k });
+    if (g) { g.claimStep = true; g.cItem = k; return g; }
+  }
+  return null;
 }
 // ══ ★★[T1341 2026-11-16 · ★재민 11-16 "스스로 집을 지을 수 있도록 유도 · 의뢰는 받아들임만 · 보상 없음"] 제 집 줄기 ═══════════════════
 //   켬(서버 손잡이 `T1341_OWN_HOUSE` → 온보딩 상태의 `own` 칸)일 때만 고른다 — 아니면 null(끔 = 종전 칸 그대로).
@@ -949,6 +976,29 @@ function onbQuestPick(I, rows) {
   }
   return best;
 }
+// ★[T2195] 물건 k 를 얻는 한 걸음(부탁 칸 · 터 칸이 같이 부른다) — t 1 맨손(그 자연물 쪽 + [E]) · t 2 도구 문(사다리 → 든 뒤엔 본 자연물 쪽 + [E]) · 그 밖 null.
+//   pre = 칸 머리(무엇을 몇 개 · 지금 몇 개) · tail = 끝에 붙는 글 조각(다 모으면 어디서) · base = 칸 이름 · 꼬리표(stage · item · qVid …). 순수 함수 · 새 수 0.
+function onbGetStep(I, K, k, t, pre, tail, base) {
+  const T = (I && I.toolCfg) || {};
+  const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const L = ko(k), tl = (tail || []).filter((x) => x !== '' && x != null);
+  const join = (str) => (tl.length && typeof tl[0] === 'string') ? [str + tl[0]].concat(tl.slice(1)) : [str].concat(tl);
+  if (t === 1) {
+    const s = onbBareWhere(I, [k]);
+    if (!s) return null;
+    const noun = ko(s.res);
+    return Object.assign({}, base, { noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
+      guide: [`${pre}${L}${jo(L, '은', '는')} ${noun} 곁에서 `, K('E')].concat(join(` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`)) });
+  }
+  const w = (T.via || {})[k], v = w ? (T.verbs || {})[w.verb] : null;
+  if (t !== 2 || !v) return null;
+  const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
+  if (tp) { tp.guide = [pre].concat(tp.guide); for (const x of Object.keys(base)) if (x !== 'stage' && x !== 'item') tp[x] = base[x]; return tp; }
+  const noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
+  return Object.assign({}, base, { noun, target: at ? { x: at.x, y: at.y } : null,
+    guide: [`${pre}${noun} 곁에서 `, K('E')].concat(join(` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + onbLookTxt(I, noun, !!(at0 && at0.cut), at0 && at0.land)}`)) });
+}
 function onbQuestPlan(I, K, ctx) {
   const T = (I && I.toolCfg) || null;
   if (!T || !I.bag) return null;
@@ -977,20 +1027,10 @@ function onbQuestPlan(I, K, ctx) {
     return { stage: 'quest', item: `${L} ${n}개 내기`, gate: vid, target: at ? { x: at.x, y: at.y } : null, qVid: vid, qItem: k,
       guide: [`${head}${L} ${have}개를 다 모았습니다. 마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] };
   }
-  if (pk.t === 1) {   // 맨손 — 그 자연물 쪽 + [E]
-    const s = onbBareWhere(I, [k]);
-    if (!s) return null;
-    const noun = ko(s.res);
-    return { stage: 'quest', item, noun, target: s.at ? { x: s.at.x, y: s.at.y } : null, qVid: vid, qItem: k,
-      guide: [`${head}지금 ${have}개가 있습니다. ${L}${jo(L, '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}${back}`] };
-  }
-  const w = (T.via || {})[k], v = w ? (T.verbs || {})[w.verb] : null;
-  if (pk.t === 2 && v) {   // 도구 문 — 사다리 → 든 뒤엔 본 자연물 쪽 + [E]
-    const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
-    if (tp) { tp.guide = [`${head}지금 ${have}개가 있습니다. `].concat(tp.guide); tp.qVid = vid; tp.qItem = k; return tp; }
-    const noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
-    return { stage: 'quest', item, noun, target: at ? { x: at.x, y: at.y } : null, qVid: vid, qItem: k,
-      guide: [`${head}지금 ${have}개가 있습니다. ${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!(at0 && at0.cut), at0 && at0.land)}${back}`] };
+  if (pk.t === 1 || pk.t === 2) {   // 맨손 — 그 자연물 쪽 + [E] / 도구 문 — 사다리 → 든 뒤엔 본 자연물 쪽 + [E](★[T2195] 터 칸과 한 벌 `onbGetStep`)
+    const g = onbGetStep(I, K, k, pk.t, `${head}지금 ${have}개가 있습니다. `, [back], { stage: 'quest', item, qVid: vid, qItem: k });
+    if (g) return g;
+    if (pk.t === 1) return null;
   }
   //   광석 · 가죽 · 그 밖 — 이을 걸음이 없다: 표에 있는 사실 한 줄(지어낸 쪽 0)
   const R = I.recipes || {};
@@ -1075,7 +1115,7 @@ function onbNextPlan(I) {
       target: home, gate: s.vid };
   }
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
-  if (I.needSoft && tp0 && !p.fireStep && !p.questStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
+  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
   if (I.words) onbWordsApply(I, p, s, arr, homeName, off);   // ★[T1204] 켬 — 화살 대신 글로 방위 · 걸음(끔 · 입력에 없음 = 종전 계획 그대로)
   return p;
@@ -1106,6 +1146,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   const vname = (vid) => { const a = (vid != null && I.anchor) ? I.anchor(vid) : null; return (a && a.name) || ''; };
   let noun = '';
   if (p.stage === 'rest') noun = p.restFood ? p.noun : '쉼터';
+  else if (p.stage === 'claim' && p.cItem && p.noun) noun = p.noun;   // ★[T2195] 터 값 모으기 — 나무 · 바위 · 덤불(자연물 목표)
   else if (p.stage === 'lot' || p.stage === 'claim') noun = '빈터';
   else if (p.stage === 'build') noun = '내 터';
   else if (p.stage === 'gather' && p.noun) noun = p.noun;   // ★[T1341] 집터 재료 — 나무 · 바위
@@ -1161,6 +1202,7 @@ function onbNextInputs() {
     toolCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool) || null,
     recipes: (typeof recipes !== 'undefined' && recipes) || null,
     bag: (typeof inventory !== 'undefined' && inventory) || null,
+    lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
     tools: (typeof toolItems !== 'undefined' && Array.isArray(toolItems)) ? toolItems : null,
     held: (typeof equipped !== 'undefined') ? equipped : null,
     slotted: (slot) => !!(typeof equipSlots !== 'undefined' && equipSlots && equipSlots[slot] && typeof equipment !== 'undefined'
@@ -1545,7 +1587,7 @@ function onbNextRender() {
     ar.classList.remove('hidden');
   } else { ar.innerHTML = ''; ar.style.transform = ''; ar.classList.add('hidden'); }
   el.classList.remove('hidden');
-  onbNextLast = { stage: p.stage, place: p.place, item: p.item,
+  onbNextLast = { stage: p.stage, place: p.place, item: p.item, claimStep: !!p.claimStep,   // ★[T2195] 터 걸음(집터 미리보기가 읽는다 · `lotPreviewWant`)
     guide: p.guide.map((x) => (x && x.k != null) ? `[${x.k}]` : x).join(''),
     target: p.target ? { x: Math.round(p.target.x), y: Math.round(p.target.y) } : null, angle: ang, btn: p.btn || null,
     ...(I.words ? { where: p.where ? { text: p.where.text, dir: p.where.dir, steps: p.where.steps } : null } : {}),   // ★[T1204] 켬 — 칸이 말한 방위 · 걸음(하네스 읽기 · 끔 = 칸 없음)
