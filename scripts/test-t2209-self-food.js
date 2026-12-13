@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 2   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) — 미끼 판정 줄 2개 · 바꾼 자리 다 1
+// @bait 5   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) — 미끼 판정 줄 5개 · 바꾼 자리 다 1
 // === scripts/test-t2209-self-food.js — T2209 집이 선 마을 사람의 「지금 할 일」이 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련을 건다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
@@ -8,6 +8,8 @@
 //   ② 철 씨앗 심기는 뺌(null) · ③ 마을 창 모자란 재료 보태기(갚음 없음 글) · ④ 할 것 없음 = null
 //   칸 자리: 쉬어 가기 갈래(집 있음 → 제 먹을 것 · 집 없음 → 종전 쉬어 가기) · 첫 의뢰 뒤 갈래(ⓐ 집 선 사람에게 빈터 말 없음 · 걸린 부탁이 있으면 부탁 칸)
 //   ⓑ [Shift G] 가 여는 창 이름 — 마을 창 손잡이 켬 = 마을 창 · 끔 = 게시판(종전 글)
+//   ★[T2227] 문 = 가방 먹을 것이 하루치 밑(허기 합 < 곡식 1개의 허기) · 시작한 사다리는 끝까지(`selfLadder`) · 채집이 야생 군락(버섯밭 · 나물밭)도 권함(「버섯 따기」 · 「나물 뜯기」)
+//     · 집 선 사람의 부탁 칸은 지금 채울 수 있는 부탁(가방에 있음 · 맨손 곳 앎 · 도구 문)이 있을 때만 품목 · 얻는 길과 함께 — 없으면 제 먹을 것 · 쉬어 가기
 // 실행: node scripts/test-t2209-self-food.js
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -30,9 +32,9 @@ function fakeDom() {
   return doc;
 }
 const CELL = 32, CX = 100, CY = 100;
-const FX = { berry: { hunger: 6, thirst: 4 }, fish_mackerel: { hunger: 4, thirst: 0 }, grilled_mackerel: { hunger: 9, thirst: 0 }, herb: { hunger: 0.3, thirst: 1 }, seed_millet: { hunger: 0, thirst: 0 } };
-const BARE = { berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['grass'], pebble: ['rock'] };
-const KO = { berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀줄기', grass: '풀', crude_rod: '막대 낚싯대', fish_mackerel: '고등어', grilled_mackerel: '구운 고등어', seed_millet: '조 씨앗', rock: '바위', pebble: '자갈', log: '통나무' };
+const FX = { food: { hunger: 50, thirst: 0 }, mushroom: { hunger: 0.77, thirst: 1 }, vegetable: { hunger: 3, thirst: 1 }, berry: { hunger: 6, thirst: 4 }, fish_mackerel: { hunger: 4, thirst: 0 }, grilled_mackerel: { hunger: 9, thirst: 0 }, herb: { hunger: 0.3, thirst: 1 }, seed_millet: { hunger: 0, thirst: 0 } };
+const BARE = { mushroom: ['mushroom_patch'], vegetable: ['greens_patch'], berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['grass'], pebble: ['rock'] };
+const KO = { food: '곡식', mushroom: '버섯', mushroom_patch: '버섯밭', vegetable: '나물', greens_patch: '나물밭', ore_copper: '구리 광석', berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀줄기', grass: '풀', crude_rod: '막대 낚싯대', fish_mackerel: '고등어', grilled_mackerel: '구운 고등어', seed_millet: '조 씨앗', rock: '바위', pebble: '자갈', log: '통나무' };
 const ROD = { crude_rod: { label: '막대 낚싯대', cost: { twig: 2, fiber: 2 } } };
 const COOK = { grilled_mackerel: { cost: { fish_mackerel: 1 }, produces: { grilled_mackerel: 1 }, label: '구운 고등어', item: true, forItem: 'fish_mackerel' }, stew: { cost: { meat_raw: 1 }, label: '고기 국' } };
 const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL });
@@ -91,12 +93,30 @@ function rows(src) {
   // ① 채집 — 물이 없으면 덤불
   const h1 = self(C, baseI({}));
   r.forage = !!h1 && h1.selfFood === 'forage' && h1.target && h1.target.x === px(4, 0).x;
-  // ① 가방에 먹을 것이 있으면 낚시 · 채집 안 함(씨 · 보태기 없으면 null)
-  r.fed = self(C, baseI({ bag: { berry: 3 }, fishWater: () => W })) === null;
+  // ① ★[T2227] 가방 먹을 것이 하루치(곡식 1개의 허기) 이상이면 낚시 · 채집 안 함(씨 · 보태기 없으면 null) · 하루치 밑(열매 3 = 18 < 50)이면 사다리
+  r.fed = self(C, baseI({ bag: { food: 1 }, fishWater: () => W })) === null && self(C, baseI({ bag: { berry: 8, food: 1 }, fishWater: () => W })) === null;
+  const lo = self(C, baseI({ bag: { berry: 3 }, fishWater: () => W }));
+  r.low = !!lo && lo.selfFood === 'rodMat';
+  // ① ★[T2227] 시작한 사다리는 끝까지 — 하루치가 찼어도 사다리 기억이 섰으면 낚시 걸음 · 기억이 없으면 null
+  const sk = self(C, baseI({ bag: { food: 1, berry: 4 }, fishWater: () => W, tools: [{ id: 't7', type: 'crude_rod' }], held: 't7', selfLadder: true }));
+  r.sticky = !!sk && sk.selfFood === 'water' && self(C, baseI({ bag: { food: 1, berry: 4 }, fishWater: () => W, tools: [{ id: 't7', type: 'crude_rod' }], held: 't7', selfLadder: false })) === null;
+  //   사다리 기억 — 낚시 걸음이면 서고 · 받기 칸이면 내린다 · 집 없음이면 내린다
+  C.__p = { selfFood: 'rodMat' }; C.__h = { homeOwn: true };
+  vm.runInContext('onbSelfLadder = false; onbSelfLadderNote(__p, __h)', C); const s1 = vm.runInContext('onbSelfLadder', C);
+  C.__p = { selfFood: 'forage' }; vm.runInContext('onbSelfLadderNote(__p, __h)', C); const s2 = vm.runInContext('onbSelfLadder', C);
+  C.__p = { selfFood: 'collect' }; vm.runInContext('onbSelfLadderNote(__p, __h)', C); const s3 = vm.runInContext('onbSelfLadder', C);
+  r.note = s1 === true && s2 === true && s3 === false;
+  // ① ★[T2227] 채집 — 야생 군락: 버섯밭(허기 1 밑 버섯도) · 나물밭 → 「버섯 따기」 · 「나물 뜯기」(서버 동사 이름표)
+  const VB = { mushroom_patch: '버섯 따기', greens_patch: '나물 뜯기', berry_bush: '열매 따기' };
+  const nr = (ty) => (types) => (types.indexOf(ty) >= 0 ? { type: ty, x: px(3, 0).x, y: px(3, 0).y, d: 3 * CELL } : null);
+  const m1 = self(C, baseI({ nearRes: nr('mushroom_patch'), resVerb: VB }));
+  const m2 = self(C, baseI({ nearRes: nr('greens_patch'), resVerb: VB }));
+  r.grove = !!m1 && m1.item === '버섯 따기' && txt(m1).indexOf('버섯밭 곁에서 [E] 키로 버섯 따기를 하십시오') >= 0 && !!m2 && m2.item === '나물 뜯기' && txt(m2).indexOf('나물 뜯기를') >= 0;
+  r.groveTxt = txt(m1) + ' / ' + txt(m2);
   // ② 철 씨앗 심기는 뺐다(뒤 판 어촌2 — 제 집터 아홉 칸을 움집이 다 차지해 서버가 씨앗을 돌려줌) — 씨앗만 있으면 칸 없음
-  r.noSow = self(C, baseI({ bag: { berry: 3, seed_millet: 2 }, sowSeed: { seed: 'seed_millet', crop: 'millet', ko: '조', days: 40 }, myLand: { x: me.x, y: me.y, inside: true } })) === null;
+  r.noSow = self(C, baseI({ bag: { food: 1, seed_millet: 2 }, sowSeed: { seed: 'seed_millet', crop: 'millet', ko: '조', days: 40 }, myLand: { x: me.x, y: me.y, inside: true } })) === null;
   // ③ 보태기
-  const v1 = self(C, baseI({ bag: { berry: 3, log: 2 }, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
+  const v1 = self(C, baseI({ bag: { food: 1, log: 2 }, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
   r.give = !!v1 && v1.selfFood === 'give' && txt(v1).indexOf('갚는 것은 없습니다') >= 0 && txt(v1).indexOf('1/4') >= 0;
   // 칸 자리 — 쉬어 가기 갈래(제 불이 섰음 · 부탁 없음)
   const n1 = next(C, baseI({ myFire: fireNear, fishWater: () => W, tools: [{ id: 't7', type: 'crude_rod' }], held: 't7' }));
@@ -105,12 +125,23 @@ function rows(src) {
   r.restOld = n2.stage !== 'self';
   // ⓐ 첫 의뢰 뒤 — 집 선 사람에게 "빈터" 말 없음 · 걸린 부탁이 있으면 부탁 칸
   const st = { vid: 1, firstDone: true, need: 3, contrib: 1 };
-  const a1 = next(C, baseI({ state: st, bag: { berry: 3 } }));
-  r.aNoLot = a1.stage === 'more' && txt(a1).indexOf('빈터') < 0 && txt(a1).indexOf('마을 부탁을 채울 수 있습니다') >= 0;
+  const a1 = next(C, baseI({ state: st, bag: { food: 1 } }));
+  r.aNoLot = a1.stage === 'rest' && txt(a1).indexOf('빈터') < 0 && txt(a1).indexOf('지금 채울 수 있는 마을 부탁이 없습니다') >= 0 && a1.item !== '마을 부탁 들어주기';
+  // ★[T2227] 채울 수 있는 부탁(맨손 곳 앎) → 품목 · 얻는 길 · 못 채울 부탁(광석)만 → 부탁 칸 없음 · 가방에 다 있음 → 납품
+  const bd = (rows) => (vid) => (vid === 1 ? { rows } : null);
+  const q1 = next(C, baseI({ state: st, bag: { food: 1 }, boards: bd([{ item: 'ore_copper', remain: 1, rewQty: 9 }, { item: 'berry', remain: 2, rewQty: 1 }]) }));
+  r.aAsk = q1.stage === 'quest' && q1.item === '마을 부탁 — 열매 2개' && txt(q1).indexOf('덤불 곁에서 [E] 키로 얻습니다') >= 0;
+  r.aAskTxt = `${q1.item} · ${txt(q1)}`;
+  const q2 = next(C, baseI({ state: st, bag: { food: 1 }, boards: bd([{ item: 'ore_copper', remain: 1, rewQty: 9 }]) }));
+  r.aAskNo = q2.stage !== 'quest' && q2.item !== '마을 부탁 들어주기';
+  const q3 = next(C, baseI({ state: st, bag: { food: 1, ore_copper: 1 }, boards: bd([{ item: 'ore_copper', remain: 1, rewQty: 9 }]) }));
+  r.aAskHave = q3.stage === 'quest' && txt(q3).indexOf('[Shift N]') >= 0;
   const a2 = next(C, baseI({ state: st, homeOwn: false }));
   r.aOld = txt(a2).indexOf('의뢰를 2번 더 하면 촌장이 빈터를 내어 줍니다') >= 0;
-  const a3 = next(C, baseI({ state: st, greet: { vid: 1, lines: ['', '', ''], quest: { item: 'log', remain: 1 } } }));
-  r.aQuest = a3.stage === 'more' && a3.selfFood === undefined;
+  const a3 = next(C, baseI({ state: st, bag: { food: 1 }, greet: { vid: 1, lines: ['', '', ''], quest: { item: 'fiber', remain: 1 } } }));
+  r.aQuest = a3.stage === 'quest' && a3.selfFood === undefined && txt(a3).indexOf('풀 곁에서') >= 0;
+  const a4 = next(C, baseI({ state: st, greet: { vid: 1, lines: ['', '', ''], quest: { item: 'log', remain: 1 } } }));
+  r.aQuestNo = a4.stage !== 'quest' && a4.item !== '마을 부탁 들어주기';
   // 집 선 사람에게 빈터 터 잡기 칸 없음(앞 판 농촌1 — 빈터 밖에 집을 지은 손님에게 "터에 쓸 돌 모으기" 23.6분)
   const sj = { vid: 1, firstDone: true, need: 3, contrib: 1, lotOk: true, lot: { x: px(20, 0).x, y: px(20, 0).y, r: 96 } };
   const j1 = next(C, baseI({ state: sj, join: { member: true }, firstJoin: { cost: { wood: 12, stone: 8 } }, bag: { berry: 3 }, inv: { wood: 15 } }));
@@ -150,14 +181,22 @@ ok(R.hold, '① 낚시 — 낚싯대를 안 들었음 → 손에 들기 [I]');
 ok(R.water, '① 낚시 — 들었고 물이 멀면 물 칸 목표');
 ok(R.fish, '① 낚시 — 물 바로 옆 → [Shift F]', R.fishTxt);
 ok(R.forage, '① 물이 없으면 채집(덤불 쪽)');
-ok(R.fed, '① 가방에 먹을 것이 있으면 먹을 것 걸음 없음 → null');
+ok(R.fed, '① ★[T2227] 가방 먹을 것이 하루치(곡식 1개 허기) 이상 → 먹을 것 걸음 없음 → null');
+ok(R.low, '① ★[T2227] 가방 먹을 것이 하루치 밑(열매 3) → 낚시 사다리');
+ok(R.sticky, '① ★[T2227] 시작한 사다리 기억이 섰으면 하루치가 찼어도 낚시 걸음 · 없으면 null');
+ok(R.note, '① ★[T2227] 사다리 기억 — 낚시 걸음에 서고 · 받기 칸에 내림');
+ok(R.grove, '① ★[T2227] 채집 — 버섯밭 · 나물밭 → 「버섯 따기」 · 「나물 뜯기」', R.groveTxt);
 ok(R.noSow, '② 씨앗 심기 칸은 뺌(심을 자리 없음 — PM 판정) · 씨앗만 있으면 null');
 ok(R.give, '③ 마을 창 모자란 재료 → 보태기(갚음 없음 · have/need)');
 ok(R.restSelf, '칸 — 부탁 없음 · 제 불 섰음 · 집 있음 → 쉬어 가기 대신 제 먹을 것');
 ok(R.restOld, '칸 — 집 없음 → 종전 칸(제 먹을 것 아님)');
-ok(R.aNoLot, 'ⓐ 첫 의뢰 뒤 · 집 선 사람 → "빈터" 말 없음');
+ok(R.aNoLot, 'ⓐ 첫 의뢰 뒤 · 집 선 사람 → "빈터" 말 없음 · ★[T2227] 채울 부탁이 없으면 "마을 부탁 들어주기" 안 냄');
 ok(R.aOld, 'ⓐ 집 없는 사람 → 종전 "빈터를 내어 줍니다" 그대로');
-ok(R.aQuest, 'ⓐ 걸린 부탁이 있으면 부탁 칸(제 먹을 것이 앞서지 않음)');
+ok(R.aQuest, 'ⓐ 걸린 부탁을 채울 수 있으면 부탁 칸(제 먹을 것이 앞서지 않음 · 얻는 길)');
+ok(R.aQuestNo, 'ⓐ ★[T2227] 걸린 부탁을 못 채우면(통나무 · 얻는 길 모름) 부탁 칸 없음');
+ok(R.aAsk, 'ⓐ ★[T2227] 판에 채울 수 있는 부탁 → 품목 · 얻는 길(못 채울 광석 줄은 건너뜀)', R.aAskTxt);
+ok(R.aAskNo, 'ⓐ ★[T2227] 판에 못 채울 부탁만 → 부탁 칸 없음');
+ok(R.aAskHave, 'ⓐ ★[T2227] 가방에 다 있는 부탁 → [Shift N] 납품');
 ok(R.noClaim, '집 선 사람(빈터 밖 제 집) → 빈터 터 잡기 칸 없음', R.claimTxt);
 ok(R.claimOld, '집 없는 사람 → 종전 터 잡기 칸 그대로');
 ok(R.bVv, 'ⓑ 마을 창 켬 → [Shift G] 글이 "마을 창"');
@@ -172,9 +211,42 @@ console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 �
   ok(n === 1 && !(B1.noHome && B1.restOld), '★미끼 ① 집 없음 문을 걷으면(바꾼 자리 1) 집 없는 손님에게도 제 먹을 것 칸이라 빨강', `바꾼 자리 ${n}`);
 }
 {
-  const a = '  if (!hasFood) {\n', b = '  if (true) {\n';
+  const a = '  const lowFood = dayH > 0 ? bagH < dayH : !hasFood;\n', b = '  const lowFood = !hasFood;\n';
   const n = LOB.split(a).length - 1, B2 = rows(LOB.split(a).join(b));
-  ok(n === 1 && !B2.fed, '★미끼 ② 가방에 먹을 것이 있어도 낚시 사다리를 걸면(바꾼 자리 1) 빨강', `바꾼 자리 ${n}`);
+  ok(n === 1 && !(B2.fed && B2.low), '★미끼 ② ★[T2227] 하루치 문을 종전 "먹을 것 0" 문으로 되돌리면(바꾼 자리 1) 빨강', `바꾼 자리 ${n}`);
+}
+{
+  const a = '  if (lowFood || I.selfLadder) {', b = '  if (lowFood) {';
+  const n = LOB.split(a).length - 1, B3 = rows(LOB.split(a).join(b));
+  ok(n === 1 && !B3.sticky, '★미끼 ③ ★[T2227] 시작한 사다리 기억을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${n}`);
+}
+{
+  const a = '    if (ask) return ask;\n', b = "    return ask || { stage: 'more', item: '마을 부탁 들어주기', guide: [] };\n";
+  const n = LOB.split(a).length - 1, B4 = rows(LOB.split(a).join(b));
+  ok(n === 1 && !(B4.aAskNo && B4.aQuestNo), '★미끼 ④ ★[T2227] 못 채울 부탁도 부탁 칸으로 내면(바꾼 자리 1) 빨강', `바꾼 자리 ${n}`);
+}
+// ★[T2227 덧] [R] 요리 창 — `produces` 없는 줄(갯벌 요리)이 있어도 그 뒤 줄(구운 어종)까지 그린다(종전 = 다섯째 줄에서 던져 창이 4줄)
+const PANEL = rd('public/client/50-i-panel.js');
+function cookRows(src) {
+  const i0 = src.indexOf('  function renderCookPanel() {'), i1 = src.indexOf('\n  }\n', i0);
+  const fn = src.slice(i0, i1 + 4);
+  const list = { innerHTML: '', kids: [], appendChild(c) { this.kids.push(c); return c; }, querySelectorAll: () => [] };
+  const C = { Object, document: { getElementById: (id) => (id === 'cookList' ? list : null), createElement: () => ({ className: '', innerHTML: '' }) },
+    inventory: { fish_mandarin: 1, berry: 3 }, dishes: [], itemIconHtml: () => '', itemKo: (k) => k, sendPrimary() {},
+    cookRecipes: { meat_cooked: { cost: { meat_raw: 1 }, produces: { meat_cooked: 1 }, label: '구운 고기' }, clam_soup: { cost: { clam: 3 }, label: '조개탕' },
+      grilled_mandarin: { cost: { fish_mandarin: 1 }, produces: { grilled_mandarin: 1 }, label: '구운 쏘가리', item: true, forItem: 'fish_mandarin' },
+      grilled_carp: { cost: { fish_carp: 1 }, produces: { grilled_carp: 1 }, label: '구운 잉어', item: true, forItem: 'fish_carp' } } };
+  vm.createContext(C);
+  let err = null;
+  try { vm.runInContext(fn + '\nrenderCookPanel();', C); } catch (e) { err = String(e && e.message || e); }
+  return { n: list.kids.length, html: list.kids.map((k) => k.innerHTML).join(''), err };
+}
+{
+  const P = cookRows(PANEL);
+  ok(!P.err && P.n === 3 && P.html.indexOf('구운 쏘가리') >= 0 && P.html.indexOf('조개탕') >= 0 && P.html.indexOf('구운 잉어') < 0, '덧 [R] 요리 창 — produces 없는 줄 뒤의 구운 어종 줄도 그림(가방에 없는 어종은 거름)', `줄 ${P.n}${P.err ? ' · ' + P.err : ''}`);
+  const a = '      const cost = r.cost || {}, prod = r.produces || {};\n', b = '      const cost = r.cost, prod = r.produces;\n';
+  const n = PANEL.split(a).length - 1, P2 = cookRows(PANEL.split(a).join(b));
+  ok(n === 1 && (P2.err || P2.n !== 3), '★미끼 ⑤ 덧 — 없는 produces 를 그대로 읽으면(바꾼 자리 1) 던져 빨강', `바꾼 자리 ${n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
