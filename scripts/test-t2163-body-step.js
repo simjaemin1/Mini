@@ -39,6 +39,7 @@ function run(src) {
   vm.createContext(C);
   vm.runInContext(src, C, { filename: 'public/client/70-lobby.js' });
   vm.runInContext(VVJ, C);   // 조사 정본(제품 `vvJosa`)
+  vm.runInContext(rd('public/water-e.js'), C, { filename: 'public/water-e.js' });   // [T2208] 물가 E 차례 정본(서버 `tryGather` 와 같은 파일) — `WaterE`
   C.CL_BUILDING_SIZE = CELL; C.isTerrainBlockedAtAbs = () => false;
   const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL });
   const me = px(0, 0);
@@ -216,7 +217,7 @@ function cmp(src, old) {
 // ⑩ [T2188] 부탁 칸이 얻는 걸음을 바로 건다 — 나무(돌도끼 사다리) · 약초(쪽 + 걸음) · 광석만(한 줄) · 여럿이면 맨손 것 먼저 · 서 있는 마을 먼저 · 먼 마을은 다 모은 뒤에만
 function quest(src) {
   const X = { console, Math, JSON, Map, Set, WeakMap, Array, Object, String, Number, Date, isFinite, document: fakeDom(), innerWidth: 1440, innerHeight: 900, uiCfg: {}, window: {}, conns: new Map(), primaryZoneId: 'hanbando', myAbsPredicted: { x: 0, y: 0 } };
-  vm.createContext(X); vm.runInContext(src, X); vm.runInContext(VVJ, X); X.CL_BUILDING_SIZE = CELL; X.isTerrainBlockedAtAbs = () => false;
+  vm.createContext(X); vm.runInContext(src, X); vm.runInContext(VVJ, X); vm.runInContext(rd('public/water-e.js'), X); X.CL_BUILDING_SIZE = CELL; X.isTerrainBlockedAtAbs = () => false;
   const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL }), me = px(0, 0);
   const res = [{ type: 'tree', x: px(6, 0).x, y: px(6, 0).y }, { type: 'rock', x: px(5, 5).x, y: px(5, 5).y }, { type: 'herb', x: px(-7, 3).x, y: px(-7, 3).y }, { type: 'berry_bush', x: px(-9, 0).x, y: px(-9, 0).y }];
   X.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, simVillages: [], buildings: new Map(), resources: new Map(res.map((q, i) => [i + 1, Object.assign({ hp: 5, r: 10 }, q)])) }; X.myAbsPredicted = { x: me.x, y: me.y };
@@ -292,9 +293,11 @@ function quest(src) {
   const hw = P(I0({ need: { verb: 'quarry' }, bag: { pebble: 2, twig: 2, fiber: 4 }, nearRes: () => null, greet: { vid: 1, lines: [] } }));   // 돌괭이 · 자갈 2/3 · 바위 안 보임 → 걸으라는 한 줄(T2202 앞 판 어촌1 1,400초)
   r.hintWalk = !!(hw && hw.txt.indexOf('자갈은 바위 곁에서 맨손으로 주울 수 있습니다.') >= 0 && /둘레에 보이는 바위가 없습니다\. 조금 걸어 보십시오\.$/.test(hw.txt)); r.hintWalkTxt = hw ? hw.txt : '';
   //   물가 나무는 뒤로(서버 맨손 E 물가 갈래가 먼저 — T2202 뒤 판 임업2 갈대 101번) — 가까운 나무 둘레에 물 칸 · 먼 나무는 마름
-  X.__c.resources.set(99, { type: 'tree', x: px(14, 0).x, y: px(14, 0).y, hp: 5, r: 10 }); const wk = (x, y) => Math.floor(x / CELL) === CX + 7 && Math.floor(y / CELL) === CY;
-  X.isWaterAtAbs = wk; const wt = nr(['tree']); delete X.isWaterAtAbs; const dt = nr(['tree']); X.__c.resources.delete(99);
-  r.wetTree = !!(wt && wt.x === px(14, 0).x && dt && dt.x === px(6, 0).x); r.wetTreeTxt = `${wt && (wt.x / CELL - CX - 0.5)} · ${dt && (dt.x / CELL - CX - 0.5)}`;
+  //   [T2208] 서버와 같은 셈(`WaterE`) — 나무 곁 E 자리(나무에서 나 쪽 40 px)의 십자 네 칸에 물이 있고 그 물이 나무보다 가깝거나 같으면 뒤로 · 나무 너머 물은 E 자리에 안 닿아 안 밀림
+  X.__c.resources.set(99, { type: 'tree', x: px(14, 0).x, y: px(14, 0).y, hp: 5, r: 10 }); const wk = (x, y) => Math.floor(x / CELL) === CX + 5 && Math.floor(y / CELL) === CY + 1;
+  const wkFar = (x, y) => Math.floor(x / CELL) === CX + 7 && Math.floor(y / CELL) === CY;
+  X.isWaterAtAbs = wk; const wt = nr(['tree']); X.isWaterAtAbs = wkFar; const ft = nr(['tree']); delete X.isWaterAtAbs; const dt = nr(['tree']); X.__c.resources.delete(99);
+  r.wetTree = !!(wt && wt.x === px(14, 0).x && dt && dt.x === px(6, 0).x && ft && ft.x === px(6, 0).x); r.wetTreeTxt = `${wt && (wt.x / CELL - CX - 0.5)} · 너머 물 ${ft && (ft.x / CELL - CX - 0.5)} · ${dt && (dt.x / CELL - CX - 0.5)}`;
   // ⑫′ 덧 — 짐 한 줄(걸음 0.8 아래만 · 터 값을 다 든 터 걸음이면 "한 번에 들고 가야")
   const cl = (I) => { X.__I = I; X.__p = vm.runInContext('onbNextPlan(__I)', X); return vm.runInContext('onbCarryLine(__I, __p)', X); };
   const kc1 = cl(CJ({ bag: { wood: 2 }, carry: { kg: 30, cap: 25, mv: 0.85 } })), kc2 = cl(CJ({ bag: { wood: 20, food: 9 }, carry: { kg: 66, cap: 25, mv: 0.6 } })), kc3 = cl(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, carry: { kg: 68, cap: 25, mv: 0.4 } }));
@@ -380,7 +383,7 @@ ok(QZ.hRaise, '★⑫ 단계 재료 다 있음 — 곁이면 움집 올리기 �
 ok(QZ.hFiber, '⑫ ④ 이엉 — 풀 12 · 덤불 쪽 + [E]', QZ.hFiberTxt);
 ok(QZ.hDone, '★⑫ 다 지음 → 집이 주는 것 한 줄(화덕 · 다음 걸음 지어내지 않음)', QZ.hDoneTxt);
 ok(QZ.hintWalk, '★⑫ 도구 칸 hint 재료(자갈)인데 바위가 안 보이면 "조금 걸어 보십시오"(T2202 앞 판 어촌1 돌괭이 칸 1,400초)', QZ.hintWalkTxt);
-ok(QZ.wetTree, '★⑫ 물가 나무(둘레 여덟 칸에 물)는 뒤로 — 마른 나무가 있으면 그쪽(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
+ok(QZ.wetTree, '★⑫ 물가 나무(E 자리 네 칸 물이 나무보다 가까움 — T2208 서버와 같은 셈)는 뒤로 · 나무 너머 물은 안 밀림(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
 ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "내려놓거나 곳간 · 상자에" · 터 값 든 터 걸음 0.4 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');

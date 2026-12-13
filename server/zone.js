@@ -3519,6 +3519,7 @@ const RECIPES = {
   ...StoneUses.CRUDE_TOOLS,
 };
 // 14.50: 자원 변환 레시피 (도구 필요). saw로 통나무→판자.
+const WaterE = require('../public/water-e.js');   // ★[T2208] 물가 맨손 E 의 차례 정본(서버 · 클라 공용)
 const HutStages = require('./hut-stages');   // ★[T400] 움집 공정·자재 정본 하나(econ 과 같은 표)
 const GranaryStages = require('./granary-stages');   // ★[T435] 곳간 재료 정본 하나(NPC 곳간 증설·econ 과 같은 표)
 const ITEM_RECIPES = {
@@ -13992,17 +13993,23 @@ function _t1392NearReed(x, y) {
   }
   return null;
 }
-function tryForage(player) {
+//   ★[T2208 · PM 결정 ①] `alt` = 물가 갈래가 넘긴 닿는 자연물 — 주울 것이 없거나 바닥났으면 막다른 글 대신 그것을 캔다(바닥 글은 그 자리마다 한 번).
+function tryForage(player, alt) {
   const now = Date.now();
   if (player._forageAt && now - player._forageAt < Forage.CFG.COOLDOWN_MS) return;
   player._forageAt = now;
   const src = Forage.sourceAt(player.x, player.y, _forageCtx(player));
+  if (!src && alt) { gatherResource(player, alt); return; }
   if (!src) {
     send(player.ws, { type: 'notice', text: '🤏 여기는 주울 것이 없습니다. 덤불이나 물가, 숲을 찾아보십시오.' });
     return;
   }
   const got = Forage.take(src.key, now, 1);
   if (!got) {
+    if (alt) {   // ★[T2208 ①] 바닥난 갈대 — 그 자리 바닥 글은 한 번 · 곁 자연물로 넘어간다
+      if (player._t2208Dry !== src.key) { player._t2208Dry = src.key; send(player.ws, { type: 'notice', text: `🤏 ${src.where}은(는) 다 훑었습니다. 곁의 것을 캡니다.` }); }
+      gatherResource(player, alt); return;
+    }
     // ★반독점의 얼굴 — 한 자리를 훑으면 그 자리만 마른다. 옆 개체는 멀쩡하다.
     send(player.ws, { type: 'notice', text: `🤏 ${src.where}은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오.` });
     return;
@@ -14343,6 +14350,22 @@ function _t2181NeedFirst(player) {
   }
   return false;
 }
+// ★[T2208] 지목 없는 E 가 캘 자연물 — 닿는 거리(GATHER_RANGE) 안 가장 가까운 것 · 도구 문에 걸린 가장 가까운 것은 `refused`(종전 `tryGather` 끝 고르기 그대로 옮김)
+function _t2208Pick(player) {
+  // 가까운 자원 — quadtree로 O(log N)
+  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
+  let best = null;
+  let bestDist = GATHER_RANGE;
+  let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
+  for (const r of nearby) {
+    const d = Math.hypot(r.x - player.x, r.y - player.y);
+    if (d < bestDist) {
+      if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
+      best = r; bestDist = d;
+    }
+  }
+  return { best, bestDist: best ? bestDist : null, refused };
+}
 function tryGather(player, resId, water) {
   // ★★[T507] **물 동사** — 우클릭 물 타일 메뉴가 E 의 물가 갈래를 **이름으로** 부른다(`_waterVerb` · 사본 0).
   //   `water` 가 없으면(E 키·옛 클라) 이 줄은 지나간다 — 종전 그대로다.
@@ -14400,7 +14423,16 @@ function tryGather(player, resId, water) {
         send(player.ws, { type: 'self_stat', thirst: Math.round(player.thirst ?? THIRST_MAX) });
         return;
       }
-      if ((player.thirst ?? THIRST_MAX) >= THIRST_MAX * 0.95) { tryForage(player); return; }
+      //   ★★[T2208 · PM 결정 ② ①] 목이 안 마른 몸 — 닿는 자연물이 물 칸보다 가깝거나 같으면 물 갈래를 비켜 아래 종전 차례(가축 · 광맥 · 자연물)로 ·
+      //     아니면 갈대(재민 08-28 "갈대 군락 E = 섬유" 그대로) — 갈대가 바닥났거나 없으면 막다른 글로 끝내지 않고 그 자연물로 넘어간다(`tryForage` 의 `alt`).
+      //     가름은 공용 정본 `public/water-e.js`(클라 「지금 할 일」 칸이 같은 파일을 읽는다) · 서버는 몸이 바라보는 쪽을 모른다(가까운 것만).
+      if ((player.thirst ?? THIRST_MAX) >= THIRST_MAX * 0.95) {
+        const pk = _t2208Pick(player);
+        const dW = WaterE.waterDist(player.x, player.y, (x, y) => isWaterTileLocal(x, y), BUILDING_SIZE);   // 갈대가 나는 물(`_forageCtx` isWater — 개울 · 우물 칸은 갈대가 안 나 뺌)
+        if (pk.best && WaterE.resFirst(pk.bestDist, dW)) break;
+        tryForage(player, pk.best);
+        return;
+      }
       drinkFresh(player);   // ★[T507] 몸통을 함수로 뺐다(우클릭 '마시기'가 같은 것을 부른다 · 한 줄도 안 바꿨다)
       return;
     }
@@ -14435,18 +14467,7 @@ function tryGather(player, resId, water) {
   }
   // 광맥 셀 채굴 (곡괭이 장착 + 현재 셀이 광맥 구역) — 자원 entity 채집보다 우선
   if (mineOreCell(player)) return;
-  // 가까운 자원 — quadtree로 O(log N)
-  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
-  let best = null;
-  let bestDist = GATHER_RANGE;
-  let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
-  for (const r of nearby) {
-    const d = Math.hypot(r.x - player.x, r.y - player.y);
-    if (d < bestDist) {
-      if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
-      best = r; bestDist = d;
-    }
-  }
+  const { best, refused } = _t2208Pick(player);   // ★[T2208] 가까운 자원 고르기를 함수로 뺐다(물가 갈래가 같은 것을 부른다 · 식은 한 글자도 안 바꿈)
   //   ★[T1065] 맨손이면 손에 맞는 것을 고른다(덤불 · 약초) → 없으면 줍기 → 주울 것도 없으면 건너뛴 그것의 이유 한 줄(숲에서 맨손 E = 잔가지 줍기)
   if (!best && refused && !Forage.sourceAt(player.x, player.y, _forageCtx(player))) { gatherResource(player, refused.r); return; }
   if (!best) { tryForage(player); if (refused) _t1120Tell(player, refused.r); return; }   // ★[T1120 ②] 줍기는 그대로 · 건너뛴 자연물이 있으면 왜 안 캐지나 한 번(끔 = 무동작)
