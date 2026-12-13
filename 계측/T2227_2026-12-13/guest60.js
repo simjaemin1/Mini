@@ -193,7 +193,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
       else if (/\[J\] 키를 누르면 모닥불/.test(P.guide)) { await pg.keyboard.press('j'); acts.push('J 모닥불'); }
       else if (/\[C\] 키로 땅을 걸고/.test(P.guide) && now - lastC > 30000) { lastC = now; await pg.keyboard.press('c'); acts.push('C 땅 걸기'); }
       else if (/\[Shift N\]/.test(P.guide) && there && now - lastN > 20000) { lastN = now; await pg.keyboard.down('Shift'); await pg.keyboard.press('n'); await pg.keyboard.up('Shift'); acts.push('Shift N 납품'); }
-      else if (/재료 가져오기를 누르/.test(P.guide) && now - lastB > 60000) {   // ★[T2227] 보태기 — 마을 창(Shift G) → 「지금 하고 있는 일」 쪽 → 「재료 가져오기」
+      else if (/재료 가져오기를 누르/.test(P.guide) && !P.target && now - lastB > 60000) {   // ★[T2227] 보태기 — 마을 창(Shift G) → 「지금 하고 있는 일」 쪽 → 「재료 가져오기」
         lastB = now; await pg.keyboard.down('Shift'); await pg.keyboard.press('g'); await pg.keyboard.up('Shift'); await sleep(1800);
         await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-vv="tab"][data-k="proj"]')].find((x) => x.offsetParent); if (b) b.click(); }).catch(() => {}); await sleep(900);
         const r = await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-vv="bring"]')].find((x) => x.offsetParent); if (!b) return false; b.click(); return true; }).catch(() => false);

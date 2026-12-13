@@ -118,6 +118,19 @@ function rows(src) {
   // ③ 보태기
   const v1 = self(C, baseI({ bag: { food: 1, log: 2 }, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
   r.give = !!v1 && v1.selfFood === 'give' && txt(v1).indexOf('갚는 것은 없습니다') >= 0 && txt(v1).indexOf('1/4') >= 0;
+  //   ★[T2227] 마을 밖이면 제 마을 쪽 목표 · 마을 안이면 화살 없음
+  const v2 = self(C, baseI({ bag: { food: 1, log: 2 }, nearVid: null, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
+  r.giveGo = !!v2 && v2.selfFood === 'give' && !!v2.target && v2.target.x === px(0, -5).x && !v1.target;
+  //   ★[T2227] 보태기 입력 — 모자란 몫이 낱개 하나 밑(3.97/4)이면 안 냄 · give 목록의 물건이 가방에 있어야
+  const Cg = load(src, { vv: true });
+  Cg.inventory = { log: 2 }; Cg.vvData = { projects: { active: [{ name: '움집 짓기', needs: [{ item: '나무', res: 'wood', have: 3.97, need: 4, give: ['log'] }] }] } };
+  Cg.onbMyHome = () => true; Cg.onbCookJob = () => null; Cg.onbFishWater = () => null;
+  const gi1 = vm.runInContext('onbSelfFoodInputs({}).vvNeed', Cg);
+  Cg.vvData.projects.active[0].needs[0].have = 2.97;
+  const gi2 = vm.runInContext('onbSelfFoodInputs({}).vvNeed', Cg);
+  Cg.inventory = { wood: 2 };
+  const gi3 = vm.runInContext('onbSelfFoodInputs({}).vvNeed', Cg);
+  r.giveIn = gi1 === null && !!gi2 && gi2.have === 2.97 && gi3 === null;
   // 칸 자리 — 쉬어 가기 갈래(제 불이 섰음 · 부탁 없음)
   const n1 = next(C, baseI({ myFire: fireNear, fishWater: () => W, tools: [{ id: 't7', type: 'crude_rod' }], held: 't7' }));
   r.restSelf = n1.stage === 'self' && n1.selfFood === 'water';
@@ -191,6 +204,8 @@ ok(R.note, '① ★[T2227] 사다리 기억 — 낚시 걸음에 서고 · 받�
 ok(R.grove, '① ★[T2227] 채집 — 버섯밭 · 나물밭 → 「버섯 따기」 · 「나물 뜯기」', R.groveTxt);
 ok(R.noSow, '② 씨앗 심기 칸은 뺌(심을 자리 없음 — PM 판정) · 씨앗만 있으면 null');
 ok(R.give, '③ 마을 창 모자란 재료 → 보태기(갚음 없음 · have/need)');
+ok(R.giveGo, '③ ★[T2227] 보태기 — 마을 밖이면 제 마을 쪽 목표(받는 문은 마을 곁)');
+ok(R.giveIn, '③ ★[T2227] 보태기 입력 — 모자란 몫이 낱개 하나 밑이면 안 냄 · 가방 물건은 서버 give 목록으로');
 ok(R.restSelf, '칸 — 부탁 없음 · 제 불 섰음 · 집 있음 → 쉬어 가기 대신 제 먹을 것');
 ok(R.restOld, '칸 — 집 없음 → 종전 칸(제 먹을 것 아님)');
 ok(R.aNoLot, 'ⓐ 첫 의뢰 뒤 · 집 선 사람 → "빈터" 말 없음 · ★[T2227] 채울 부탁이 없으면 "마을 부탁 들어주기" 안 냄');

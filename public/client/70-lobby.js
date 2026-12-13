@@ -1197,7 +1197,9 @@ function onbSelfFoodPlan(I, K) {
   //   ② 씨 뿌리기 — ★뺐다(뒤 판 어촌2: 칸이 "제 집터에서 심기"를 걸자 서버가 씨앗을 21번 돌려줌 — 제 집터 아홉 칸을 움집이 다 차지해 밭을 놓을 자리가 없다 · 심을 자리 규칙은 PM 판정)
   //   ③ 마을이 짓는 것에 보태기 — 받은 마을 창 자료의 모자란 재료 가운데 가방에 있는 것
   const nd = I.vvNeed || null;
-  if (nd) return { stage: 'self', item: `${nd.name}에 보태기`, target: null, selfFood: 'give',
+  //   ★[T2227] 받는 문은 마을 곁(서버 `villageWithdrawGate`)이다 — 마을 밖이면 제 마을 쪽 목표 · 게이트(닿으면 화살 없음)
+  const gv = (I.state && I.state.vid != null) ? I.state.vid : null, gat = (gv != null && I.nearVid !== gv && I.anchor) ? I.anchor(gv) : null;
+  if (nd) return { stage: 'self', item: `${nd.name}에 보태기`, target: gat ? { x: gat.x, y: gat.y } : null, gate: gv, selfFood: 'give',
     guide: [`마을이 ${nd.name}${jo(nd.name, '을', '를')} 짓고 있습니다. ${nd.item} ${nd.have}/${nd.need}. 가방의 ${nd.item}${jo(nd.item, '을', '를')} 보탤 수 있습니다. 마을 창을 `, K('Shift G'), ' 키로 열고 재료 가져오기를 누르십시오. 보태도 갚는 것은 없습니다.'] };
   return null;
 }
@@ -1283,7 +1285,8 @@ function onbSelfFoodInputs(c) {
   try {
     const D = (typeof vvData !== 'undefined' && vvData) || null, P = D && D.projects;
     // ★[T2227] 가방에서 보탤 물건 = 그 자재로 들어가는 내 물건(서버 `give` — 마을 창 「재료 가져오기」 단추와 같은 술어)
-    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (n.have >= n.need) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
+    //   모자란 몫이 낱개 하나 밑(뒤 판 농촌1 나무 3.97/4)이면 안 낸다 — 서버 `playerSiteGive` 는 남은 몫을 넘는 낱개를 안 받는다("남은 몫을 넘지 않는 낱개까지" · 그 칸이 25분 섰음)
+    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (!(n.need - n.have >= 1 - 1e-9)) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
   } catch (e) { vvNeed = null; }
   return {
     homeOwn: onbMyHome(c),
