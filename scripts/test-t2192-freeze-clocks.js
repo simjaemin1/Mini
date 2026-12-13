@@ -56,7 +56,7 @@ const PH0 = +require('./lib-phase').pin(6).off;
 const PP = path.join(ROOT, 'scripts', 'phase-pin.js'), CJ = path.join(ROOT, 'scripts', 'clock-jump.js');
 const J = 11 * 60000;
 const env = (DB, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: DB, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://127.0.0.1:1', CENTRAL_SECRET: 't2192',
-  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0),
+  T2097_RESUME_AT_STOP: '0',   /* ★[T2199] 켬 기본 — 끔 팔은 '0' · 켬 팔은 extra 의 '1' 이 덮는다 */ T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0),
   NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK} --require ${CJ}`).trim() }, extra || {});
 const zone = (DB, port, tag, extra) => new Promise((res) => {
   const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w'), JF = path.join(TMP, tag + '.jump'); fs.writeFileSync(JF, '0');
