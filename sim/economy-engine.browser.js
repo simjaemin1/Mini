@@ -6661,6 +6661,8 @@ const DERIVED_KG = {
 //   ⚠늦게 부른다(맞물림 금지) · 둘째 인자 `noFp` = 그 파일이 원물 · 비를 물으러 다시 부를 때(되부름 금지).
 let _FP = null;
 function _fp() { if (_FP === null) { try { _FP = require('./fish-preserve'); } catch (e) { _FP = false; } } return _FP || null; }
+let _FG = null;
+function _fg() { if (_FG === null) { try { _FG = require('./fish-grill'); } catch (e) { _FG = false; } } return _FG || null; }   // ★[T2187] 늦게 부른다(맞물림 금지)
 function kgOf(id, noFp) {
   if(OreGoods.isOre(id))return CORE_KG.ore;
   if (!id) return null;
@@ -6673,6 +6675,7 @@ function kgOf(id, noFp) {
   // ★[작물 층] specialty·코어·유도표에 없는 작물/씨앗 — crops 정본에게 묻는다(마지막 갈래).
   if (Crops) { if (Crops.isCrop(id)) return Crops.kgOf(id); if (Crops.isSeed(id)) return Crops.SEED_KG; }
   if (!noFp) { const FP = _fp(); if (FP && FP.ON && typeof FP.kgOf === 'function') { const k = FP.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T1128]
+  { const G = _fg(); if (G && typeof G.isItem === 'function' && G.isItem(id)) { const k = G.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T2187] 구운 어종 = 한 마리 kg × 굽기 잔량비(`fish-grill.js` · 수를 여기 안 적는다)
   return null;
 }
 // 못 찾으면 0 이 아니라 **기본값**을 준다 — 0 이면 "무게 없는 물건"이 조용히 생긴다.
@@ -9354,6 +9357,9 @@ if (Crops) { for (const [k, d] of Object.entries(Crops.shelfMap())) SHELF_DAYS[k
 //   ⇒ 날것(사슴·들짐승고기 · 곰고기) = `D.RAW_FLESH` · 익힌 둘 = `D.COOKED`. 날수를 새로 안 짓는다 — 위 `D` 의 칸을 가리킬 뿐이다.
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) Object.assign(SHELF_DAYS, _GM.shelfMap(D)); }
+// ★[T2187] 구운 어종(`fish-grill.js`) = 조리식 곡선(구운 생선 줄 그대로 · 날수를 새로 안 짓는다)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.shelfMap === 'function') Object.assign(SHELF_DAYS, _FG.shelfMap(D)); }
 
 function shelfOf(item) {
   const s = SHELF_DAYS[item];
@@ -9968,6 +9974,9 @@ if (Spoil.Crops) {
 //   (곰고기 · 구운 사슴·들짐승고기 · 삶은 곰고기 — `meat_game` 은 특산 축산이라 이미 로트). 목록 정본은 `server/game-meat.js`(옮겨 적지 않는다).
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) for (const k of _GM.lotItems()) LOT_CORE.add(k); }
+// ★[T2187] 구운 어종도 로트다(상한다 · 목록 정본 `fish-grill.js`)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.lotItems === 'function') for (const k of _FG.lotItems()) LOT_CORE.add(k); }
 // ★★[T725 ② 2026-10-13 · 손잡이 `T725_LOT_KINDS=1` — 없음·빈 값·0 = 끔 = 아래 표를 안 읽는다(main 바이트)] **안 썩는 재료는 로트가 아니다.**
 //   아래 `isLot` 의 특산 규칙(해산물·축산·작물 = 상한다)이 **먹지 않는 재료**까지 통째로 쳐서 깃털·뼈·가죽·모피·삼에
 //   보관일 5일(`spoil` 특산 기본값 `D.DEFAULT`)이 붙었다 — 손에서 그렇게 상하고, 곳간 그림자 로트의 70%가 이들이었다(T716 회부 ②).
@@ -12711,6 +12720,7 @@ const KCAL_PER_KG = {
   vegetable:  250,   // 뿌리·잎 섞임(무 180 · 아욱 300 사이)
   fruit:      500,   // = berry
   mushroom:   250,   // 표고 생것 250
+  honey:     3040,   // ★[T2187] 꿀 — USDA FoodData Central SR Legacy 169640 "Honey" 304 kcal/100g(벌통에서 뜬 꿀 · 수분 17 %)
   milk:       640,   // 우유 640
   egg:       1430,   // 달걀 1,430(가식부)
   cheese:    3500,   // 경성 치즈 3,500

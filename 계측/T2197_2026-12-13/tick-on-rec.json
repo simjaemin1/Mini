@@ -1,0 +1,34 @@
+{
+ "on": true,
+ "min": 20,
+ "vil": "임업1",
+ "bootS": 31,
+ "zonePid": 7979,
+ "lagAtJoin": null,
+ "others": [],
+ "lagEnd": {
+  "pid": 7979,
+  "main": true,
+  "argv": "zone.js",
+  "s": 1264,
+  "n50": 1064,
+  "n100": 877,
+  "n500": 8,
+  "maxG": 30846,
+  "p50": 10.46,
+  "p99": 176.03,
+  "mean": 16.33,
+  "rss": 1065
+ },
+ "window": null,
+ "seen": {
+  "tree": 4422,
+  "rock": 13,
+  "beehive": 29,
+  "berry_bush": 20,
+  "herb": 11,
+  "mushroom_patch": 27,
+  "water_pool": 6,
+  "ore": 1
+ }
+}
