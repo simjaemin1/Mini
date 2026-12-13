@@ -12765,8 +12765,50 @@ module.exports = {
     return { x: px + tx * L, y: py + ty * L };
   }
 
+  // ★★[T2201 · PM 결정 "키 하나를 쥐고 숲을 걸으면 멈추지 않고 덩이 바깥을 돌아 나간다"] **붙은 줄기 덩이 바깥 돌기** — 서버 `movePlayerStep` · 클라 `predictStep` 이 같은 두 함수를 부른다.
+  //   붙은 덩이 = 막은 줄기에서 시작해, 두 원 사이를 몸이 한 걸음에 못 지나는(중심 사이 < R1 + R2 + 걸음 길이 · R 은 몸 반지름을 더한 콜라이더 — 걸음보다 좁은 틈은 낱걸음이 못 꿴다) 줄기를 잇달아 묶은 것.
+  //   줄기 목록은 부르는 쪽이 준다(`{x, y, R}` · 서버 = 몸 둘레 ±40 상자 · 클라 = `clientNearbyTrees` 의 그 ±40 상자 — 같은 상자).
+  //   blobSide: 가던 쪽 e 의 왼쪽 수직 n = (−ey, ex) 로 덩이의 옆 끝(줄기 중심 옆 자리 ± R)을 재어 **가까운 바깥** 쪽(+1 = n · −1 = −n · 동점 +1).
+  //     덩이가 줄기 하나뿐이면 null(그때는 T194 · T2194 접선이 답).
+  function blobSide(px, py, dx, dy, trees, bx, by) {
+    var L = Math.hypot(dx, dy);
+    if (!(L > 1e-6) || !trees || !trees.length) return null;
+    var ex = dx / L, ey = dy / L, n = trees.length, seen = [], st = [], k = -1, i, j;
+    for (i = 0; i < n; i++) if (trees[i].x === bx && trees[i].y === by) { k = i; break; }
+    if (k < 0) return null;
+    seen[k] = 1; st.push(k);
+    var cnt = 0, maxL = -Infinity, minL = Infinity;
+    while (st.length) {
+      i = st.pop(); cnt++;
+      var lat = -(trees[i].x - px) * ey + (trees[i].y - py) * ex;
+      if (lat + trees[i].R > maxL) maxL = lat + trees[i].R;
+      if (lat - trees[i].R < minL) minL = lat - trees[i].R;
+      for (j = 0; j < n; j++) if (!seen[j] && Math.hypot(trees[i].x - trees[j].x, trees[i].y - trees[j].y) < trees[i].R + trees[j].R + L) { seen[j] = 1; st.push(j); }
+    }
+    if (cnt < 2) return null;
+    return (maxL <= -minL) ? 1 : -1;
+  }
+  //   blobStep: 덩이 벽 따라 걷기(벌레 길) — 지난 틱에 쓴 돌림 칸 k0(가던 쪽에서 s 쪽으로 15° × k · 0 … 23)에서 두 칸 가던 쪽으로 되돌려(덩이를 끼고 돎 · 가던 쪽을 넘어 반대로는 안 돎) 시작해
+  //     s 쪽으로 한 칸씩(한 바퀴 안) 돌리며 처음 비는 자리로 같은 길이. `probe(x, y)` = 0 빔 · 1 나무 · 2 벽 — 벽을 먼저 만나면 null(벽 · 건물은 종전대로 섬).
+  //     오목 주머니(가던 쪽에서 180° 넘게 돌아야 나옴)도 나온다. 돌려준 k 를 부르는 쪽이 기억에 쥔다(다음 틱 시작 칸).
+  function blobStep(px, py, dx, dy, s, k0, probe) {
+    var k1 = Math.max(0, k0 - 2);
+    for (var k = k1; k <= 23 && k < k1 + 24; k++) {
+      var a = s * k * Math.PI / 12, c = Math.cos(a), sn = Math.sin(a);
+      var rx = dx * c - dy * sn, ry = dx * sn + dy * c, q = probe(px + rx, py + ry);
+      if (q === 0) return { x: px + rx, y: py + ry, k: k };
+      if (q === 2) return null;
+    }
+    return null;
+  }
+  //   blobPast: 처음 막힌 자리(hx, hy)보다 가던 쪽으로 앞섰나 — 앞 걸음이 비고 이것이 참이면 기억을 놓는다(주머니에서 뒤로 빠지는 동안은 놓지 않아 되들지 않음).
+  function blobPast(px, py, dx, dy, hx, hy) { return (px - hx) * dx + (py - hy) * dy > 0; }
+
   var API = {
     treeTangent: treeTangent,
+    blobSide: blobSide,
+    blobStep: blobStep,
+    blobPast: blobPast,
     DEFAULTS: DEFAULTS,
     paramsFrom: paramsFrom,
     maxSpeedOf: maxSpeedOf,

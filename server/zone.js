@@ -3370,6 +3370,7 @@ function sendCorpsesInit(ws) {
 
 // 부패 cleanup — 30초마다
 setInterval(() => {
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [cid, c] of corpses) {
     if (now - c.spawnTime > CORPSE_DECAY_MS) {
@@ -3519,6 +3520,7 @@ const RECIPES = {
   ...StoneUses.CRUDE_TOOLS,
 };
 // 14.50: 자원 변환 레시피 (도구 필요). saw로 통나무→판자.
+const WaterE = require('../public/water-e.js');   // ★[T2208] 물가 맨손 E 의 차례 정본(서버 · 클라 공용)
 const HutStages = require('./hut-stages');   // ★[T400] 움집 공정·자재 정본 하나(econ 과 같은 표)
 const GranaryStages = require('./granary-stages');   // ★[T435] 곳간 재료 정본 하나(NPC 곳간 증설·econ 과 같은 표)
 const ITEM_RECIPES = {
@@ -13999,17 +14001,23 @@ function _t1392NearReed(x, y) {
   }
   return null;
 }
-function tryForage(player) {
+//   ★[T2208 · PM 결정 ①] `alt` = 물가 갈래가 넘긴 닿는 자연물 — 주울 것이 없거나 바닥났으면 막다른 글 대신 그것을 캔다(바닥 글은 그 자리마다 한 번).
+function tryForage(player, alt) {
   const now = Date.now();
   if (player._forageAt && now - player._forageAt < Forage.CFG.COOLDOWN_MS) return;
   player._forageAt = now;
   const src = Forage.sourceAt(player.x, player.y, _forageCtx(player));
+  if (!src && alt) { gatherResource(player, alt); return; }
   if (!src) {
     send(player.ws, { type: 'notice', text: '🤏 여기는 주울 것이 없습니다. 덤불이나 물가, 숲을 찾아보십시오.' });
     return;
   }
   const got = Forage.take(src.key, now, 1);
   if (!got) {
+    if (alt) {   // ★[T2208 ①] 바닥난 갈대 — 그 자리 바닥 글은 한 번 · 곁 자연물로 넘어간다
+      if (player._t2208Dry !== src.key) { player._t2208Dry = src.key; send(player.ws, { type: 'notice', text: `🤏 ${src.where}은(는) 다 훑었습니다. 곁의 것을 캡니다.` }); }
+      gatherResource(player, alt); return;
+    }
     // ★반독점의 얼굴 — 한 자리를 훑으면 그 자리만 마른다. 옆 개체는 멀쩡하다.
     send(player.ws, { type: 'notice', text: `🤏 ${src.where}은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오.` });
     return;
@@ -14350,6 +14358,22 @@ function _t2181NeedFirst(player) {
   }
   return false;
 }
+// ★[T2208] 지목 없는 E 가 캘 자연물 — 닿는 거리(GATHER_RANGE) 안 가장 가까운 것 · 도구 문에 걸린 가장 가까운 것은 `refused`(종전 `tryGather` 끝 고르기 그대로 옮김)
+function _t2208Pick(player) {
+  // 가까운 자원 — quadtree로 O(log N)
+  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
+  let best = null;
+  let bestDist = GATHER_RANGE;
+  let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
+  for (const r of nearby) {
+    const d = Math.hypot(r.x - player.x, r.y - player.y);
+    if (d < bestDist) {
+      if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
+      best = r; bestDist = d;
+    }
+  }
+  return { best, bestDist: best ? bestDist : null, refused };
+}
 function tryGather(player, resId, water) {
   // ★★[T507] **물 동사** — 우클릭 물 타일 메뉴가 E 의 물가 갈래를 **이름으로** 부른다(`_waterVerb` · 사본 0).
   //   `water` 가 없으면(E 키·옛 클라) 이 줄은 지나간다 — 종전 그대로다.
@@ -14407,7 +14431,16 @@ function tryGather(player, resId, water) {
         send(player.ws, { type: 'self_stat', thirst: Math.round(player.thirst ?? THIRST_MAX) });
         return;
       }
-      if ((player.thirst ?? THIRST_MAX) >= THIRST_MAX * 0.95) { tryForage(player); return; }
+      //   ★★[T2208 · PM 결정 ② ①] 목이 안 마른 몸 — 닿는 자연물이 물 칸보다 가깝거나 같으면 물 갈래를 비켜 아래 종전 차례(가축 · 광맥 · 자연물)로 ·
+      //     아니면 갈대(재민 08-28 "갈대 군락 E = 섬유" 그대로) — 갈대가 바닥났거나 없으면 막다른 글로 끝내지 않고 그 자연물로 넘어간다(`tryForage` 의 `alt`).
+      //     가름은 공용 정본 `public/water-e.js`(클라 「지금 할 일」 칸이 같은 파일을 읽는다) · 서버는 몸이 바라보는 쪽을 모른다(가까운 것만).
+      if ((player.thirst ?? THIRST_MAX) >= THIRST_MAX * 0.95) {
+        const pk = _t2208Pick(player);
+        const dW = WaterE.waterDist(player.x, player.y, (x, y) => isWaterTileLocal(x, y), BUILDING_SIZE);   // 갈대가 나는 물(`_forageCtx` isWater — 개울 · 우물 칸은 갈대가 안 나 뺌)
+        if (pk.best && WaterE.resFirst(pk.bestDist, dW)) break;
+        tryForage(player, pk.best);
+        return;
+      }
       drinkFresh(player);   // ★[T507] 몸통을 함수로 뺐다(우클릭 '마시기'가 같은 것을 부른다 · 한 줄도 안 바꿨다)
       return;
     }
@@ -14442,18 +14475,7 @@ function tryGather(player, resId, water) {
   }
   // 광맥 셀 채굴 (곡괭이 장착 + 현재 셀이 광맥 구역) — 자원 entity 채집보다 우선
   if (mineOreCell(player)) return;
-  // 가까운 자원 — quadtree로 O(log N)
-  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
-  let best = null;
-  let bestDist = GATHER_RANGE;
-  let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
-  for (const r of nearby) {
-    const d = Math.hypot(r.x - player.x, r.y - player.y);
-    if (d < bestDist) {
-      if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
-      best = r; bestDist = d;
-    }
-  }
+  const { best, refused } = _t2208Pick(player);   // ★[T2208] 가까운 자원 고르기를 함수로 뺐다(물가 갈래가 같은 것을 부른다 · 식은 한 글자도 안 바꿈)
   //   ★[T1065] 맨손이면 손에 맞는 것을 고른다(덤불 · 약초) → 없으면 줍기 → 주울 것도 없으면 건너뛴 그것의 이유 한 줄(숲에서 맨손 E = 잔가지 줍기)
   if (!best && refused && !Forage.sourceAt(player.x, player.y, _forageCtx(player))) { gatherResource(player, refused.r); return; }
   if (!best) { tryForage(player); if (refused) _t1120Tell(player, refused.r); return; }   // ★[T1120 ②] 줍기는 그대로 · 건너뛴 자연물이 있으면 왜 안 캐지나 한 번(끔 = 무동작)
@@ -16350,6 +16372,7 @@ for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUI
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
 setInterval(() => {
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [gid, gi] of groundItems) {
     // ★★[T43 · §12] 죽은 자리의 **짐꾸러미는 안 사라진다** — *"짐은 그 자리에 낙하(디스폰 금지)"*.
@@ -19577,7 +19600,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21790,6 +21813,23 @@ function treeBlockerAt(x, y) {
   return null;
 }
 function isBlockedByTree(x, y) { return !!treeBlockerAt(x, y); }
+// ★[T2201] 몸 둘레 ±40 상자의 나무 · 바위 원 목록(`{x, y, R}`) — 클라 `clientNearbyTrees`(±40 상자 · 같은 종류 거름)와 같은 상자 · R 은 `treeBlockerAt` 의 그 식.
+//   붙은 덩이 바깥 돌기(`MoveModel.blobSide`)만 부른다(막힌 틱에만 · 덩이 쪽을 고를 때 한 번).
+const _t2201Scratch = [];
+function _t2201TreesNear(x, y) {
+  const out = [];
+  if (!qtResources) return out;
+  _t2201Scratch.length = 0;
+  qtResources.queryRect(x - 40, y - 40, 80, 80, _t2201Scratch);
+  for (let i = 0; i < _t2201Scratch.length; i++) {
+    const r = _t2201Scratch[i].ref || _t2201Scratch[i];
+    const isRock = (r.type === 'rock' || r.type === 'ore');
+    if (!isRock && (r.type !== 'tree' || !r.r)) continue;
+    if (Math.abs(r.x - x) > 40 || Math.abs(r.y - y) > 40) continue;
+    out.push({ x: r.x, y: r.y, R: (isRock ? ROCK_COLLIDER_R : Math.min(r.r, TRUNK_COLLIDER_MAX)) + PLAYER_BODY_R });
+  }
+  return out;
+}
 
 // ★★★[T461 2026-09-28 · #53 · T352 ⓒ 판을 제품에] **걸음 문 WASM 커널** — ★[T499] **기본 켬** · 되돌림 `T461_WALK_WASM=0` · `=verify` 견줌.
 //   ★무엇 — `movePlayerStep(p)` 의 **NPC 갈래**(1층 · 계단 밖 · 입력 없음)를 커널(`tools/walk-wasm/walk.c` → `server/walk-wasm.wasm`)이
@@ -22195,6 +22235,9 @@ let _t2104Ran = false;
 //   ④ 밭 그림 단계 기준 `claims[].sownAt`(90초 그림). 셋 다 클라는 절대 시각을 안 읽는다(서버가 단계 · 지움만 보냄) — 다시 실을 것 0.
 //   한 번 훑어 더함(깬 첫 틱 한 번 · 틱마다 셈 0). 손님 좀비 끊김(`lastSeen`)은 안 만짐(PM 결정 — 연결이 실제로 끊긴 것).
 const _t2192Stat = { n: 0, ms: 0, gi: 0, corpse: 0, sown: 0 };
+// ★[T2192 덧 · 2026-12-13] 쓸기 둘(땅 물건 5초 · 주검 30초)이 깬 첫 게임 틱보다 먼저 돌 때(얼기 전 마지막 틱 뒤 33 ms 안에 쓸기 차례가 걸린 경우) —
+//   쓸기 머리에서 같은 guard 를 한 번 묻는다. 틈이 문턱(120초) 밑이면 0(무동작) · 민 뒤에는 `lastTick` 이 밀려 게임 틱 guard 가 다시 밀지 않는다(두 번 밂 0).
+function _t2192Pre() { if (!_T2097R.ON || !_t2104Ran) return 0; const _sh = _T2097R.guard(Date.now(), lastTick, ZONE_ID); if (_sh) { lastTick += _sh; _t2192Shift(_sh); } return _sh; }
 function _t2192Shift(sh) {
   if (!(sh > 0)) return;
   _t2192Stat.n++; _t2192Stat.ms += sh;
@@ -22625,6 +22668,28 @@ setInterval(() => {
         const _c = treeBlockerAt(_nx0, _ny0) || treeBlockerAt(_nx0, p.y) || treeBlockerAt(p.x, _ny0);
         const _t = _c ? MoveModel.treeTangent(p.x, p.y, _nx0 - p.x, _ny0 - p.y, _c.x, _c.y) : null;
         if (_t && !isBlockedByTree(_t.x, _t.y) && !isBlockedByWall(_t.x, _t.y, p.x, p.y, pf, trace)) { nx = _t.x; ny = _t.y; }
+      }
+      // ★★[T2201 · PM 결정 · 손잡이 없음 · 되돌림 = 있는 `T194_SLIDE=0`] **붙은 줄기 덩이의 오목에서도 키 하나로 바깥을 돌아 나간다.**
+      //   앞 걸음(또는 두 축 따로)을 막은 줄기가 붙은 덩이(둘 넘게)면 덩이의 가까운 바깥 쪽을 골라(`MoveModel.blobSide`) **쥔다**(`p._t2201Mem`) — 오목 바닥에 닿기 전부터
+      //   (접선만 두면 오목 들머리에서 두 줄기 접선이 번갈아 떨다 바닥에 선다 — 실제 쌍 판 84 떪).
+      //   쥔 동안은(입력이 같고 앞 한 걸음이 나무에 막힌 동안) 위 결과 대신 덩이를 끼고 그 쪽으로 돈다(`MoveModel.blobStep` · 지난 틱 돌림 칸에서 두 칸 되돌려 15° 씩 ·
+      //   나무가 비는 첫 자리 · 같은 길이 · 벽을 먼저 만나거나 한 바퀴 다 막히면 섬). 돌림 칸 k 도 기억에 쥔다. 틱마다 다시 고르면 접선(가던 쪽)과 엇갈려 떤다 — 그래서 쥔다. 기억은 틱 메시지 `selfSide` 로 클라에 가고 클라 예측은 그것에 앵커해 되감는다
+      //   (`applyServerCorrection` · 입력 순번에 묶임). 앞 걸음이 비면(덩이를 벗어남) · 입력이 바뀌면 놓는다. 입력 없는 몸(NPC · 짐승)은 `inp` 가 없어 안 탄다.
+      if (MOVE_PARAMS.slide && inp && (inp.vx || inp.vy)) {
+        if (p._t2201Mem && (p._t2201Mem.vx !== inp.vx || p._t2201Mem.vy !== inp.vy)) p._t2201Mem = null;
+        const _bk = treeBlockerAt(_nx0, _ny0) || treeBlockerAt(_nx0, p.y) || treeBlockerAt(p.x, _ny0);   // 앞 걸음 · 두 축 따로 — 위 T194 의 그 세 물음
+        //   놓는 때: 앞 걸음이 비고 처음 막힌 자리(hx, hy)보다 가던 쪽으로 앞섰을 때(`blobPast`) — 주머니 꼴 덩이에서 뒤로 빠져나오는 동안 놓으면 다시 들어가 되돈다
+        if (!_bk && (!p._t2201Mem || MoveModel.blobPast(p.x, p.y, _nx0 - p.x, _ny0 - p.y, p._t2201Mem.hx, p._t2201Mem.hy))) p._t2201Mem = null;
+        else {
+          if (!p._t2201Mem && _bk) {
+            const _s = MoveModel.blobSide(p.x, p.y, _nx0 - p.x, _ny0 - p.y, _t2201TreesNear(p.x, p.y), _bk.x, _bk.y);
+            if (_s) p._t2201Mem = { s: _s, k: 0, hx: p.x, hy: p.y, vx: inp.vx, vy: inp.vy };
+          }
+          if (p._t2201Mem) {
+            const _o = MoveModel.blobStep(p.x, p.y, _nx0 - p.x, _ny0 - p.y, p._t2201Mem.s, p._t2201Mem.k, (x, y) => isBlockedByTree(x, y) ? 1 : (isBlockedByWall(x, y, p.x, p.y, pf, trace) ? 2 : 0));
+            if (_o) { nx = _o.x; ny = _o.y; p._t2201Mem.k = _o.k; } else { nx = p.x; ny = p.y; }
+          }
+        }
       }
     }
     // 14.45: 빙하 콜라이더 — y가 극지방 진입하면 ny 무효
@@ -23511,6 +23576,7 @@ setInterval(() => {
       //   위치만 스냅하면 스냅 직후 두 적분 곡선이 다시 벌어져 보정이 영원히 반복된다.
       //   legacy 에선 속도가 입력의 함수라 상태가 없다 ⇒ 안 보낸다(페이로드 바이트 동일).
       ...(MOVE_PARAMS.model === 'accel' ? { selfVx: p.vx || 0, selfVy: p.vy || 0 } : {}),
+      ...(p._t2201Mem ? { selfSide: p._t2201Mem.s * (p._t2201Mem.k + 12), selfHit: [p._t2201Mem.hx, p._t2201Mem.hy] } : {}),   // 쥔 쪽 × (돌림 칸 + 12) = ±1 … ±35 · 처음 막힌 자리(존 좌표)   // ★[T2201] 덩이 바깥 돌기 기억(쥔 동안만 · 없으면 페이로드 바이트 같음) — 클라 예측이 이것에 앵커해 되감는다
     });
   }
   for (const [ws, data] of observers) {
