@@ -57,6 +57,9 @@ if (Spoil.Crops) {
 //   (곰고기 · 구운 사슴·들짐승고기 · 삶은 곰고기 — `meat_game` 은 특산 축산이라 이미 로트). 목록 정본은 `server/game-meat.js`(옮겨 적지 않는다).
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) for (const k of _GM.lotItems()) LOT_CORE.add(k); }
+// ★[T2187] 구운 어종도 로트다(상한다 · 목록 정본 `fish-grill.js`)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.lotItems === 'function') for (const k of _FG.lotItems()) LOT_CORE.add(k); }
 // ★★[T725 ② 2026-10-13 · 손잡이 `T725_LOT_KINDS=1` — 없음·빈 값·0 = 끔 = 아래 표를 안 읽는다(main 바이트)] **안 썩는 재료는 로트가 아니다.**
 //   아래 `isLot` 의 특산 규칙(해산물·축산·작물 = 상한다)이 **먹지 않는 재료**까지 통째로 쳐서 깃털·뼈·가죽·모피·삼에
 //   보관일 5일(`spoil` 특산 기본값 `D.DEFAULT`)이 붙었다 — 손에서 그렇게 상하고, 곳간 그림자 로트의 70%가 이들이었다(T716 회부 ②).
