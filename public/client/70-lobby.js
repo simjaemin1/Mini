@@ -1235,8 +1235,11 @@ function onbHomeAsk(I, K, s) {
   const open = (b) => (b && Array.isArray(b.rows)) ? b.rows.filter((r) => r && (r.remain | 0) > 0) : [];
   const boards = I.boards || (() => null);
   let vid = null, rows = [];
-  if (near != null && open(boards(near)).length) { vid = near; rows = open(boards(near)); }
-  else if (s && s.vid != null && open(boards(s.vid)).length) { vid = s.vid; rows = open(boards(s.vid)); }
+  //   ★받은 게시판이 있으면 그 판이 정본이다 — 열린 줄이 0 이어도 옛 촌장 부탁 · 마을 창 자료로 내려가지 않는다(뒤 판 농촌1: 판은 나무 남은 0 인데 촌장 첫 부탁 "나무 1개"로 납품 칸이 19분)
+  const bNear = near != null ? boards(near) : null, bHome = (s && s.vid != null) ? boards(s.vid) : null;
+  if (open(bNear).length) { vid = near; rows = open(bNear); }
+  else if (open(bHome).length) { vid = s.vid; rows = open(bHome); }
+  else if (bNear || bHome) { rows = []; }
   else if (I.vvReq && I.vvReq.rows && I.vvReq.rows.length) { vid = I.vvReq.vid; rows = I.vvReq.rows; }
   else if (I.greet && I.greet.quest && (I.greet.quest.remain | 0) > 0) { vid = I.greet.vid; rows = [{ item: I.greet.quest.item, remain: I.greet.quest.remain, rewQty: I.greet.quest.rewQty, give: null }]; }
   let best = null;

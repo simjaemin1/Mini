@@ -136,6 +136,9 @@ function rows(src) {
   r.aAskNo = q2.stage !== 'quest' && q2.item !== '마을 부탁 들어주기';
   const q3 = next(C, baseI({ state: st, bag: { food: 1, ore_copper: 1 }, boards: bd([{ item: 'ore_copper', remain: 1, rewQty: 9 }]) }));
   r.aAskHave = q3.stage === 'quest' && txt(q3).indexOf('[Shift N]') >= 0;
+  //   받은 판에 열린 줄이 없으면(남은 0) 옛 촌장 부탁(나무 1개 · 가방에 있음)으로 내려가지 않는다 — 판이 정본
+  const q4 = next(C, baseI({ state: st, bag: { food: 1, log: 1 }, boards: bd([{ item: 'log', remain: 0, rewQty: 4 }]), greet: { vid: 1, lines: ['', '', ''], quest: { item: 'log', remain: 1 } } }));
+  r.aAskStale = q4.stage !== 'quest';
   const a2 = next(C, baseI({ state: st, homeOwn: false }));
   r.aOld = txt(a2).indexOf('의뢰를 2번 더 하면 촌장이 빈터를 내어 줍니다') >= 0;
   const a3 = next(C, baseI({ state: st, bag: { food: 1 }, greet: { vid: 1, lines: ['', '', ''], quest: { item: 'fiber', remain: 1 } } }));
@@ -197,6 +200,7 @@ ok(R.aQuestNo, 'ⓐ ★[T2227] 걸린 부탁을 못 채우면(통나무 · 얻�
 ok(R.aAsk, 'ⓐ ★[T2227] 판에 채울 수 있는 부탁 → 품목 · 얻는 길(못 채울 광석 줄은 건너뜀)', R.aAskTxt);
 ok(R.aAskNo, 'ⓐ ★[T2227] 판에 못 채울 부탁만 → 부탁 칸 없음');
 ok(R.aAskHave, 'ⓐ ★[T2227] 가방에 다 있는 부탁 → [Shift N] 납품');
+ok(R.aAskStale, 'ⓐ ★[T2227] 받은 판에 열린 부탁이 없으면 옛 촌장 부탁으로 납품 칸을 안 냄(판이 정본)');
 ok(R.noClaim, '집 선 사람(빈터 밖 제 집) → 빈터 터 잡기 칸 없음', R.claimTxt);
 ok(R.claimOld, '집 없는 사람 → 종전 터 잡기 칸 그대로');
 ok(R.bVv, 'ⓑ 마을 창 켬 → [Shift G] 글이 "마을 창"');
