@@ -4,6 +4,7 @@
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다
 // === scripts/test-t2213-cold-spread.js — T2213 집 안 추위 쓸기가 몸마다 제 박자 자리에서 밟는다(몰림 → 고르게 · 규칙 무변) ===
+//   ★끔 기본 `T2213_COLD_SPREAD`('1' 만 켬 · 하네스는 켬 팔 + 끔 팔) — 실제 시계 짝 판 깎인 체력 −2.6 % 로 카드 끊는 규칙.
 //   T2205 실제 시계 첫 20분: 50 ms 넘는 막힘 127 가운데 93 이 `_t1861Sweep` — 몸들이 같은 틱에 처음 도장을 받으면 "지난번 뒤 1초" 문이 늘 같은 틱에 열려
 //   1초에 한 틱이 몸 전부를 밟았다. 고침 = 운영 판(배율 1) 몸은 몸 id 로 정한 0 ~ 1초 자리 φ 를 시계가 지난 틱에 밟는다(`_t1861Cold` · `_t2213Ph`).
 //   ㉠ 몸 300 을 같은 틱에 도장 → 그 뒤 2초(30 Hz) 동안 틱마다 밟은 몸 수의 최대 < 30(몸 수 ÷ 10)
@@ -36,7 +37,7 @@ if (process.argv.includes('--worker')) {
   const _l = console.log; console.log = () => {}; console.warn = () => {}; console.error = () => {};
   const Zone = require(path.join(ROOT, 'server', 'zone.js'));
   const H = Zone.__t1861Bind(), V = H.SimVillages, Ev = require('../server/events');
-  const out = { gate: fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8').split(GATE).length - 1 };
+  const out = { knob: H.T2213_COLD_SPREAD, gate: fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8').split(GATE).length - 1 };
   let wd = 0; for (let d = 0; d < 400; d++) if (Ev.seasonOf(d) === 'winter') { wd = d; break; }
   V.__labProbe._t1238Probe.setup({ villages: [{ dbId: 901, econ: { _fuelCov: 0.3 } }] });
   H.setClock({ day: wd, night: true });
@@ -79,7 +80,7 @@ if (process.argv.includes('--worker')) {
 let pass = 0, fail = 0;
 function check(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + ' — ' + (e && e.message)); } }
 function run(extra) {
-  const env = Object.assign({}, process.env, extra || {}); if (!extra || !extra.T2213_BAIT) delete env.T2213_BAIT;
+  const env = Object.assign({}, process.env, { T2213_COLD_SPREAD: '1' }, extra || {}); if (!extra || !extra.T2213_BAIT) delete env.T2213_BAIT;
   const r = spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 240000 });
   let o = null; try { const s = r.stdout || '', i = s.lastIndexOf('@@T2213@@'); o = i >= 0 ? JSON.parse(s.slice(i + 9)) : null; } catch (e) { o = null; }
   return o || { err: (r.stderr || '').slice(-600) + ' rc ' + r.status };
@@ -94,7 +95,9 @@ console.log('\n=== T2213 집 안 추위 쓸기 — 몸마다 제 박자 자리 =
 const on = run();
 if (on.err) { console.log('  ✗ 일꾼 — ' + on.err); fail++; }
 else {
-  check('글자 — 박자 문 한 자리(미끼 자리)', () => assert.strictEqual(on.gate, 1));
+  check('글자 — 박자 문 한 자리(미끼 자리) · 손잡이 켬 팔', () => { assert.strictEqual(on.gate, 1); assert.strictEqual(on.knob, true); });
+  const off = run({ T2213_COLD_SPREAD: '0' });
+  check('끔(기본) — 같은 틱 도장 몸 300 은 종전처럼 한 틱에 다 몰림(종전 바이트 길)', () => assert(!off.err && off.knob === false && off.maxA === 300, JSON.stringify({ err: off.err, knob: off.knob, maxA: off.maxA })));
   for (const [k, f] of Object.entries(T)) check(k, () => f(on));
   console.log('  (재기) ' + JSON.stringify(on));
 }
