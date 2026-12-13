@@ -162,7 +162,7 @@ const T714_DUE_FIRST = process.env.T714_DUE_FIRST !== '0';   // ★[T714] 다음
 const T695_LATE = () => TB.DEC_FIRST && !state._t695Starved;
 function deferLate(now) {
   if (!TB.DEC_FIRST) return;
-  if (state._t695W) { state._t695W = false; if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} } }   // ★[T968] 거리행렬 다시 세기(마감 밖)
+  if (state._t695W) { state._t695W = false; if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} else _t2230.budget++; if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} } }   // ★[T968] 거리행렬 다시 세기(마감 밖)
   if (state._t695C) { state._t695C = false;
     if (state.tickJobs) { if (TB.out(TICK_SLICE_MS, 'close')) state._t695Starved = true; else _drainTickJobs(now); } }
 }
@@ -6171,7 +6171,7 @@ function _routeWarmBuild() {
     for (const b of near) {
       const key = (a.dbId <= b.dbId) ? `${a.dbId}_${b.dbId}` : `${b.dbId}_${a.dbId}`;
       if (seen.has(key)) continue;
-      seen.add(key);
+      seen.add(key); _t2230K.add(key);
       if (state.routeCache && state.routeCache.has(key)) continue;   // 영속에서 복원된 것은 건너뛴다
       q.push([a, b]);
     }
@@ -6201,28 +6201,36 @@ function _routeWarmBuild() {
 //     사람이 붙어 있으면 주기 저장(`SAVE_INTERVAL_MS` 30초 · 움직인 사람만)이 그 창을 계속 다시 열어
 //     **영영 안 데운다** — 정책을 바꿔 놓고 자명하게 안 도는 꼴이 된다(하네스가 그걸 잡는다).
 //     지금 밀려 있는 일은 ⓐ 가 이미 본다.
+// ★[T2230] 계측만(값 무변) — 선계산 한 걸음이 안 돈 까닭을 가지마다 센다(`/routedbg` 의 `warmDbg`)
+const _t2230K = new Set();   // ★[T2230] 계측 — 선계산이 데울 쌍으로 잡은 적 있는 쌍(콜드가 그 안인가 밖인가)
+const _t2230 = { warmDone: false, coldAfter: { warmSet: 0, outside: 0, keys: [] }, ticks: 0, close: 0, budget: 0, frozen: 0, io: 0, idle: 0, gap: 0, step: 0, notFin: 0, done: 0, restart: 0, cur: null, curSteps: 0, curMs: 0, maxSteps: 0, maxKey: '' };
 function _routeWarmStep() {
   const q = state.routeWarmQ;
   if (!ROUTE_WARM || !q || !q.length) return;
-  if (state._routeFrozenOn) return;   // ★[T640] 부팅 표본이 전 쌍을 파는 중 — 선계산은 그 뒤(같은 쌍을 두 문이 번갈아 파며 서로 버리지 않게)
+  if (state._routeFrozenOn) { _t2230.frozen++; return; }   // ★[T640] 부팅 표본이 전 쌍을 파는 중 — 선계산은 그 뒤(같은 쌍을 두 문이 번갈아 파며 서로 버리지 않게)
   const now = Date.now();
   const d = state.deps || {};
   //   ⓐ **날아가는 쓰기·처리 중인 접속이 있으면 손을 뗀다**(zone.js `ioBusy`).
   //     입장 중인 손님은 등록 전까지 `players` 에 **안 보인다** — 이 술어는 그것도 본다.
-  if (d.ioBusy && d.ioBusy()) return;
+  if (d.ioBusy && d.ioBusy()) { _t2230.io++; return; }
   //   ⓑ 부팅 유예 — 재기동은 접속이 몰리는 때다(T42-b 의 두 갈래 중 살아남은 쪽).
-  if (now - (state._routeBootAt || 0) < ROUTE_WARM_IDLE_MS) return;
+  if (now - (state._routeBootAt || 0) < ROUTE_WARM_IDLE_MS) { _t2230.idle++; return; }
   // ★★[T42-b] 걸음 사이에 루프를 놓아 준다 — 그래야 쓰기·접속이 끼어든다.
-  if (now - (state._routeWarmAt || 0) < ROUTE_WARM_GAP_MS) return;
+  if (now - (state._routeWarmAt || 0) < ROUTE_WARM_GAP_MS) { _t2230.gap++; return; }
   // ★★[T85] 한 걸음을 **조각으로** 판다 — 종전엔 한 쌍이 통째로 최대 2,393ms 였고(T42-b 실측)
   //   그게 루프를 그만큼 잡았다. 이제 한 프레임에 예산(=슬라이서 손잡이)만큼만 판다.
   //   ⚠`GAP_MS`(걸음 사이 쉼)의 뜻은 **그대로**다: 한 걸음 = 한 쌍이다. 쌍이 끝났을 때만 시계를 다시 잰다
   //     ⇒ 쌍 하나를 파는 동안은 프레임마다 한 조각씩(16ms), 쌍과 쌍 사이에는 종전대로 250ms 쉰다.
   const pair = q[0];
   let fin = true;
+  { const T = _t2230, k = _routeKey(pair[0], pair[1]).key; T.step++;   // ★[T2230] 계측 — 이 쌍을 이어 파던 일이 남이 버려 처음부터 다시 서는가
+    if (T.cur !== k) { T.cur = k; T.curSteps = 0; T.curMs = Date.now(); } else if (T.curSteps > 0 && !(_pathJob && _pathJob.key === k)) T.restart++;
+    T.curSteps++; if (T.curSteps > T.maxSteps) { T.maxSteps = T.curSteps; T.maxKey = k; } }
   try { fin = _t1026Door('warm', () => getRouteResumable(pair[0], pair[1], TB.slice(TICK_SLICE_MS))).done; } catch (e) { fin = true; }   // ★[T687] 켬 = 이 틱 남은 몫(T85 비트 동일)
-  if (!fin) return;                  // 아직 이 쌍을 파는 중 — 다음 프레임에 이어 간다(큐에서 안 뺀다)
+  if (!fin) { _t2230.notFin++; return; }                  // 아직 이 쌍을 파는 중 — 다음 프레임에 이어 간다(큐에서 안 뺀다)
+  _t2230.done++; _t2230.cur = null;
   q.shift();
+  if (!q.length) _t2230.warmDone = true;   // ★[T2230] 계측 — 처음 줄을 다 비운 뒤(그 뒤 콜드는 coldAfter 로)
   state._routeWarmAt = Date.now();   // ★걸음이 **끝난 뒤**부터 재다 — 2.4초짜리 뒤에도 진짜로 쉬게
   if (!q.length) console.log(`[${state.zoneId}] 🐂 교역로 선계산 완료 — ${state.routeWarmTotal}쌍(경계에서 팔 길이 그만큼 줄었다)`);
 }
@@ -6717,7 +6725,7 @@ function _t2220Cold() {
 }
 function routeDebug(opts) {
   const o = opts || {};
-  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), sig: state._routeSig || null,
+  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), warmDbg: Object.assign({}, _t2230, { cur: _t2230.cur, curSteps: _t2230.curSteps, curAgeMs: _t2230.cur ? Date.now() - _t2230.curMs : 0, job: _pathJob ? { key: String(_pathJob.key), door: _pathJob.door, pops: _pathJob.S ? (_pathJob.S.pops | 0) : -1, slices: _pathJob.slices | 0, workMs: _pathJob.workMs | 0 } : null, t1026: _t1026, t1952q: _t1952Q.length }), sig: state._routeSig || null,
                 warmLeft: state.routeWarmQ ? state.routeWarmQ.length : -1, warmTotal: state.routeWarmTotal || 0, ...(T1440_ROAD_RULE ? { t1952: t1952Stat() } : {}),
                 // ★[T42-b] **지금 도는 예산 그 자체**를 말한다(하네스가 사본을 만들지 않게 — T1 `/perf` 의 sliceMs 와 같은 규약).
                 warmGapMs: ROUTE_WARM_GAP_MS, warmIdleMs: ROUTE_WARM_IDLE_MS, warmOn: ROUTE_WARM,
@@ -6840,7 +6848,8 @@ function _routeStore(key, pts, s, t, workMs) {
   //   재개형은 중간에 슬롯을 뺏기면 그 쌍을 처음부터 다시 파는데, 진입에서 세면 그때 **두 번** 세어진다.
   //   "몇 쌍을 팠나"는 완주 수가 답이다 — 동기 문에서는 값이 종전과 똑같다(미스 = 완주 1회).
   _probe.routeCold++;
-  _routeColdK.add(key);   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
+  _routeColdK.add(key);
+  if (_t2230.warmDone) { const A = _t2230.coldAfter; if (_t2230K.has(key)) A.warmSet++; else A.outside++; if (A.keys.length < 40) A.keys.push(key + (_t2230K.has(key) ? ':w' : ':o') + ':' + ((state.world && state.world.day) | 0)); }   // ★[T2230] 계측 — 선계산이 끝난 뒤 콜드로 판 쌍: 데울 쌍 안(그 뒤 버려져 다시 팜) · 밖(가까운 N 곳 밖)   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
   // ★[T42] **물려받은 쌍을 다시 파면** 영속이 헛일이다 — 그 사건만 따로 센다(하네스가 0 을 요구한다).
   if (state._routePrimedKeys && state._routePrimedKeys.has(key)) _probe.routeColdPrimed++;
   state.routeCache.set(key, pts || null);
@@ -15648,8 +15657,9 @@ function onGameTick(now) {
   try { _mktBroadcast(); } catch (e) { console.error(`[${state.zoneId}] 🏪 장마당 플래그 방송 실패:`, e.message); }
   // ★[T42 ①ⓑ] 교역로 선계산 한 걸음 — 마감 중이 아니고 **사람이 없을 때만**(위 주석).
   //   ★[T695] 결정 문 먼저(`T695_DEC_FIRST`)면 이 둘(교역로 선계산 · 다시 파기)은 결정 문 **뒤**(`deferLate`)에서 남은 몫으로 돈다 — 끔이면 이 줄 그대로.
+  _t2230.ticks++; if (state.tickJobs) _t2230.close++;   // ★[T2230] 계측 — 마감 중 틱(선계산 · 다시 파기가 쉬는 틱)
   if (T695_LATE()) { if (!state.tickJobs) state._t695W = true; }
-  else if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} }   // ★[T968] 거리행렬 다시 세기(마감 밖 · 선계산 다음 차례)   // ★[T687] 켬이면 이 틱 남은 몫이 없을 때 쉰다   // ★[T578 ④] 데우기 다음 차례 — 길이 바뀐 날 교역로를 다시 판다
+  else if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} else _t2230.budget++; if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} }   // ★[T968] 거리행렬 다시 세기(마감 밖 · 선계산 다음 차례)   // ★[T687] 켬이면 이 틱 남은 몫이 없을 때 쉰다   // ★[T578 ④] 데우기 다음 차례 — 길이 바뀐 날 교역로를 다시 판다
   // ★자정 스파이크 분산: DB 직렬화(마을당 ~10KB JSON — 자정 틱 비용의 주범)는 이후 틱에 1마을/틱씩 배수(drain).
   //   econ 틱 자체는 일괄 유지 — 교역(tickWorldV2)이 마을 간 원자적이라 쪼개면 정합이 깨짐. 30Hz 예산(33ms) 보호.
   if (_warSnapNeedsAtomic() && (_warSnapSavePending || (state.saveQueue && state.saveQueue.length))) {

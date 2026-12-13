@@ -537,20 +537,25 @@ async function waitT1952(tag) {
     const STALL_MS = 60000;                  // 이만큼 **한 쌍도 안 줄면** 멈춘 것으로 본다
     const CEIL_MS = 600000;                  // 상한 — 판정문이 아니라 사유를 말하고 죽는 자리
     let lastLeft = W0.warmLeft, lastMove = Date.now(), busyN = 0, pollN = 0;
+    // ★[T2230] 판 도중 줄이 **다시 서면**(`_routeWarmBuild` — 길 막혀 캐시 쌍 버림 · 무효화) 부팅 유예(이 판 WIDLE 90초)가 다시 돈다.
+    //   그 유예가 STALL 60초보다 길어 "멈춤"으로 읽히거나, 여러 번 서면 상한에 걸린다 — 빨강 줄에 다시 선 횟수와 남은 유예를 적는다.
+    //   제품 고침 초안 둘(유예 한 번만 · 선계산만 처음 시계)은 기준선 wood.json 1020:400 을 날 366 에서 갈라 PM 판정 거리(보고 T2230).
+    let lastTotal = W0.warmTotal, rebuildN = 0;
     while (Date.now() - tWarm < CEIL_MS) {
       await sleep(2000);
       W1 = await jget(`http://localhost:${ZPORT}/routedbg`);
       pollN++;
       if (W1.ioBusy) busyN++;
+      if (W1.warmTotal !== lastTotal) { rebuildN++; lastTotal = W1.warmTotal; }   // ★[T2230] 표에만(판정 무변)
       if (W1.warmLeft < lastLeft) { lastLeft = W1.warmLeft; lastMove = Date.now(); }
       if (W1.warmLeft <= 0) break;
       if (Date.now() - lastMove > STALL_MS) {
         console.log(`    ↳ ⚠선계산이 ${Math.round((Date.now() - lastMove) / 1000)}초째 **한 쌍도 안 줄었다** — 남은 ${W1.warmLeft}/${W0.warmTotal}`);
-        console.log(`      ↳ 멈춘 자리: ioBusy ${W1.ioBusy} (폴링 ${busyN}/${pollN} 회에서 참) · ioQuietMs ${W1.ioQuietMs} · 유예 ${W1.warmIdleMs}ms · 간격 ${W1.warmGapMs}ms`);
+        console.log(`      ↳ 멈춘 자리: ioBusy ${W1.ioBusy} (폴링 ${busyN}/${pollN} 회에서 참) · ioQuietMs ${W1.ioQuietMs} · 유예 ${W1.warmIdleMs}ms(남은 ${W1.warmIdleLeftMs}ms) · 간격 ${W1.warmGapMs}ms · 줄 다시 섬 ${rebuildN}번`);
         break;
       }
     }
-    console.log(`    ↳ 조건 대기 — 폴링 ${pollN}회 · 그중 ioBusy 참 ${busyN}회(${pollN ? Math.round(100 * busyN / pollN) : 0}%) · 상한 ${CEIL_MS / 1000}초는 표에만`);
+    console.log(`    ↳ 조건 대기 — 폴링 ${pollN}회 · 그중 ioBusy 참 ${busyN}회(${pollN ? Math.round(100 * busyN / pollN) : 0}%) · 줄 다시 섬 ${rebuildN}번 · 상한 ${CEIL_MS / 1000}초는 표에만`);
   }
   const warmMs = Date.now() - tWarm;
   hStop = true; await hPing;
@@ -586,6 +591,8 @@ async function waitT1952(tag) {
   console.log(`  5판(선계산 뒤 3일)  콜드 증분 **${dCold}** (누계 ${cold0} → ${pr6.routeCold}) · 적중 ${pr6.routeHit}`
     + ` · 조각 최대 ${P6 && P6.econTick.last ? P6.econTick.last.maxChunk + 'ms(' + P6.econTick.last.maxChunkAt + ')' : '?'}`);
   ok(dCold <= 5, '⑥ ★★선계산 뒤 경계에서 **거의 안 판다**', `3일 동안 새로 판 길 ${dCold}쌍`);
+  { const CA = ((await jget(`http://localhost:${ZPORT}/routedbg`)).warmDbg || {}).coldAfter || {};   // ★[T2230] 표(판정 아님) — 선계산이 끝난 뒤 콜드로 판 쌍이 데울 쌍 안(그 뒤 길이 막혀 버려진 쌍 · 족보 1343 ①)인가 밖(마을마다 가까운 N 곳 밖)인가
+    console.log(`    ↳ ⑥ 표(판정 아님) — 선계산 뒤 콜드: 데울 쌍 안 ${CA.warmSet | 0} · 밖 ${CA.outside | 0}${CA.keys && CA.keys.length ? ' · ' + CA.keys.slice(0, 12).join(' ') : ''}`); }
   // ★★[T797 2026-10-18] 이 줄은 **콜드 A\* 가 가장 큰 조각이던 시절**(T42 — 캐러밴 조각 242~482ms)의 증인이었다.
   //   지금은 선계산 뒤 조각이 모두 예산 근처(16~67ms)이고 '캐러밴' 꼬리표 아래엔 A* 말고도 일이 있다
   //   (몸 장부 `_t681Day` · 어장 상한 `refreshAllFishSustain` · 캐러밴 동기). 그래서 **꼬리표가 무엇이냐**는 벽시계 경주다 —
