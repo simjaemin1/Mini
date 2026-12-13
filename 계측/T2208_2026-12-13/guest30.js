@@ -155,7 +155,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     for (const n of L.notices) if (R.notices.length < 300) R.notices.push([sec, n]);
     //   [T2208] 물가 E 셈 — 글 300 상한과 따로 끝까지 센다(갈대 벰 · 바닥 글 · 넘김 글 · 그 밖 캠)
     R.e2208 = R.e2208 || { reed: 0, dry: 0, moveOn: 0, gather: 0, reedSecs: [] };
-    for (const n of L.notices) { const t = String(n); if (/갈대 군락에서/.test(t)) { R.e2208.reed++; if (R.e2208.reedSecs.length < 400) R.e2208.reedSecs.push(sec); } if (/다 훑었습니다/.test(t)) R.e2208.dry++; if (/곁의 것을 캡니다/.test(t)) R.e2208.moveOn++; if (/주웠|얻었|땄습|캤습|베었|모았/.test(t) && !/갈대 군락에서/.test(t)) R.e2208.gather++; }
+    for (const n of L.notices) { const t = String(n); if (/갈대 군락에서/.test(t)) { R.e2208.reed++; if (R.e2208.reedSecs.length < 400) R.e2208.reedSecs.push(sec); } if (/다 훑었습니다/.test(t)) R.e2208.dry++; if (/곁의 것을 캡니다/.test(t)) R.e2208.moveOn++; if (/풀/.test(t) && /주웠|얻었|모았|베었/.test(t)) { if (/갈대 군락에서/.test(t)) R.e2208.fibReed = (R.e2208.fibReed | 0) + 1; else { R.e2208.fibOther = (R.e2208.fibOther | 0) + 1; if ((R.e2208.fibOtherTxt || []).length < 3) (R.e2208.fibOtherTxt = R.e2208.fibOtherTxt || []).push(t.slice(0, 40)); } } if (/주웠|얻었|땄습|캤습|베었|모았/.test(t) && !/갈대 군락에서/.test(t)) R.e2208.gather++; }
     if (L.carry && L.carry.over && R.ms['짐 넘침'] == null) { mark('짐 넘침'); R.overAt = { sec, carry: L.carry, inv: L.inv, plan: L.plan, moods: L.moods }; await snap('짐넘침'); }   // [T2195 덧]
     if (L.carry) { const c = (R.carryMax = R.carryMax || { kg: 0 }); if (L.carry.kg > c.kg) R.carryMax = Object.assign({ sec }, L.carry); }
     if (L.lot && (PLACE ? sec <= 300 : true)) { const vd = L.me ? Math.min(...VIL.map((v) => Math.hypot(HZ.worldOffsetX + v.cx * 32 + 16 - L.me.x, HZ.worldOffsetY + v.cy * 32 + 16 - L.me.y))) : 1e9;
