@@ -27493,15 +27493,35 @@ function _t728Meta(checkpoint) {
     if (_T732_ON) { const G = _t732Gran(checkpoint); const K = G && G.cargoDump(c); if (K) o._t732Cargo = K; }   // ★[T732] 짐 레코드(길 위에서도 로트가 따라간다)
     car.push(o);
   }
-  return JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
+  _t2237SnapT = null;
+  const _mj = JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
     anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, require('./t2097-resume').mark(state.epoch), T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
     ...(T742_ZONE ? { t742: _t742MetaOut(checkpoint) } : {}),
     ...(T1167_WAR ? (() => { const P = _t1167Pack(checkpoint); return P ? { t1167: P } : {}; })() : {}),   // ★[T1167] 진행 중 전쟁(없으면 칸 0 · 끔 = 칸 없음)
     ...(T1034_KEEP ? (() => { const P = _t1034Pack(checkpoint); return P ? { t1034: P } : {}; })() : {}),   // ★[T1034] 몸 칸(몸이 없으면 칸이 안 선다 · 끔 = 칸 없음)   // ★[T742] 존 · 모듈 메모리(끔 = 칸 없음 · 종전 글자)
     ...(T1321_XZ_KEEP ? (() => { const P = _t1321Pack(); return P ? { t1321: P } : {}; })() : {}),
     ...(T1340_EXACT ? (() => { const P = _t1340EconPack(checkpoint); return P ? { t1340: P } : {}; })() : {}),   // ★[T1340 ④] econ 세계 그날 메모리(끔 = 칸 없음)
-    ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(checkpoint); _t1903LastSnap = !!P; return P ? { t1517WarSnap: P } : {}; })() : {}),   // ★[T1903] 칸을 실었나(켬 = 원자 저장이 20 MB 를 다시 읽지 않는다)
+    ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(checkpoint); _t1903LastSnap = !!P; return P ? { t1517WarSnap: _t2237SnapTok(P) } : {}; })() : {}),   // ★[T1903] 칸을 실었나(켬 = 원자 저장이 20 MB 를 다시 읽지 않는다)
     ...(T1324_XZ_MIGRATE ? (() => { const P = _t1324Pack(); return P ? { t1324: P } : {}; })() : {}) });   // ★[T1324] 주민 이주 길 위 줄(켬 · 줄이 있을 때만 칸)   // ★[T1321 ⓐ] 답 기다리는 넘김 · 받은 열쇠 · 받은 기록 줄(끔 = 칸 없음)
+  return _t2237MetaFill(_mj);   // ★[T2237] 전쟁 스냅 그래프 글자는 digest 때 만든 그 글자(바이트 같음)
+}
+// ★★[T2237 ②] 전쟁 스냅 그래프 글자를 한 번만 — `war-snapshot.pack` 이 digest(sha256)를 셀 때 만든 그래프 JSON 글자를 메타 JSON 의 같은 자리에 그대로 끼운다.
+//   종전: digest 가 `JSON.stringify(graph)` 를 한 번 · 메타 JSON 이 같은 그래프를 또 한 번(T2228 · 약 90 ms 겹침). 칸 차례 · 글자 · digest 무변(같은 함수 · 같은 값).
+let _t2237SnapT = null, _t2237Off = false;   // 끄기 = 하네스 견줌 전용(운영은 안 부름)
+const _t2237SnapStat = { n: 0, bytes: 0 };
+function _t2237SnapTok(P) {
+  const t = _t2237Off ? null : require('./war-snapshot').graphText(P);
+  if (t == null) return P;
+  const o = {}; for (const k of Object.keys(P)) o[k] = k === 'graph' ? '\u0000T2237S\u0000' : P[k];
+  _t2237SnapT = t; return o;
+}
+function _t2237MetaFill(s) {
+  const t = _t2237SnapT; _t2237SnapT = null;
+  if (t == null) return s;
+  const k = '"\\u0000T2237S\\u0000"', i = s.indexOf(k);
+  if (i < 0 || s.indexOf(k, i + 1) >= 0) throw new Error('T2237: 스냅 자리 표지가 하나가 아님');
+  _t2237SnapStat.n++; _t2237SnapStat.bytes = t.length;
+  return s.slice(0, i) + t + s.slice(i + k.length);
 }
 const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] };
 // ★★[T1827 2026-12-07 · S4 · T1806 회부 1 · PM 결정 = 버그 · 끔 기본 `T1827_SNAP_BOUNDARY`('1' 만 켬)] **원자 저장 스냅이 있는 판은 날 뜀을 스냅 복원 뒤에 한다.**
@@ -27823,7 +27843,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
   __t1942: { stat: () => Object.assign({ on: T1942_SNAP_LEAN }, _t1942Stat) },
-  __t2200: { stat: () => Object.assign({ on: T2200_SNAP_NO_REACH, pend: _t2200Pend.size }, _t2200Stat) },   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
+  __t2200: { stat: () => Object.assign({ on: T2200_SNAP_NO_REACH, pend: _t2200Pend.size }, _t2200Stat) },
+  __t2237: { stat: () => ({ snap: Object.assign({}, _t2237SnapStat) }), off: (b) => { _t2237Off = !!b; } },   // ★[T2237] 닿음 집합 글자 다시 쓰기 셈 · 끄기(하네스 견줌 전용 · 운영은 안 부름)   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
   __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP, one: T1916_SNAP_ONE }, _t1903Stat, _t1916Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
