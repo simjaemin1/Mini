@@ -731,6 +731,9 @@ function onbMyLot9(c, off, me) {
 //     ④ 손잡이 `T1120_NEXT_TOOL`(서버 env → welcome `uiCfg.nextTool` · 켬 기본 후보 · `=0` 이면 칸이 없다 = 이 갈래가 안 선다 = 종전 칸).
 //   ★순수 함수(입력 → 한 칸 · DOM 0) — `onbNextPlan` 이 부른다. 하네스(`test-t1120-next-tool`)가 제품 글자 그대로 부른다. 조사는 `vvJosa`(52-v · 문장 틀용 정본).
 // 알림의 `need` 하나를 쌓는다 — 같은 막힘은 맨 끝으로 옮긴다(칸 꼴은 서버가 내는 것뿐이라 저절로 몇 가지로 묶인다)
+// ★[T2236 · PM land1157] 아래 칸 함수 몸(`onbNeedNote` ~ 단계 고르기)에는 수 글자를 0 · 1 만 둔다(`test-t1120-next-tool` ⑦) — T2236 이 쓰는 수는 여기 이름으로(값 무변)
+const ONB_HELD_REACH = 48;   // 서버 `GATHER_RANGE` 와 같은 닿는 거리(T2208 물가 칸이 쓰는 값)
+const ONB_MINE_QUIET_MS = 2500, ONB_MINE_LONG_MS = 8000, ONB_MINE_MIN = 2;   // [T1310 클라 시계] 캔 것 알림 묶음 박자(조용한 틈 · 오래 누름) · 알림을 내는 가장 작은 개수
 function onbNeedNote(need, kind) {
   if (!need || typeof need !== 'object' || !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool)) return false;
   const key = JSON.stringify(need);
@@ -875,7 +878,6 @@ function onbToolPlan(I) {
 //   클라가 "그 가리킨 것을 먼저" 집게 할 길은 없다(줍기는 지목 메시지가 없음 · `gather` 의 `resId` 는 자연물만) → 끊는 규칙대로 글만:
 //   손에 든 도구가 이 출처(또는 닿는 거리 안 그 종류)를 캐면 "들고 누르면 ○○를 캐 △△가 들어옵니다 · [0] 키로 손을 비우고 누르십시오".
 //   도구가 무엇을 캐나 = welcome `nextTool` 의 `via`(재료 → { 일 · 자연물 }) × `verbs[일].ok`(손에 맞는 도구) — 서버 표 그대로(클라 상수 0).
-const ONB_HELD_REACH = 48;   // 서버 `GATHER_RANGE` 와 같은 닿는 거리(T2208 물가 칸이 쓰는 값)
 function onbHeldHit(I, s, K) {
   const T = (I && I.toolCfg) || null;
   if (!T || !s || s.reed || !I.held || !Array.isArray(I.tools)) return null;
@@ -917,8 +919,8 @@ function onbMinedNote(prev, next) {
     }
     if (!_onbMine) return;
     if (_onbMine.timer) clearTimeout(_onbMine.timer);
-    if (Date.now() - _onbMine.t0 >= 8000) onbMinedFlush();   // [T1310 클라 시계] 오래 누르면 8초마다
-    else _onbMine.timer = setTimeout(onbMinedFlush, 2500);
+    if (Date.now() - _onbMine.t0 >= ONB_MINE_LONG_MS) onbMinedFlush();   // [T1310 클라 시계] 오래 누르면 8초마다
+    else _onbMine.timer = setTimeout(onbMinedFlush, ONB_MINE_QUIET_MS);
   } catch (e) {}
 }
 function onbMinedLine(I, p, got) {   // 순수 — { 품목: 수 } → 한 줄 | ''(하네스가 부른다)
@@ -926,7 +928,7 @@ function onbMinedLine(I, p, got) {   // 순수 — { 품목: 수 } → 한 줄 |
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const W = (I && I.weights) || {}, bag = (I && I.bag) || {}, C = I && I.carry;
   const ks = Object.keys(got || {}).filter((k) => got[k] > 0);
-  if (!ks.length || ks.reduce((a, k) => a + got[k], 0) < 2) return '';
+  if (!ks.length || ks.reduce((a, k) => a + got[k], 0) < ONB_MINE_MIN) return '';
   const kg = ks.reduce((a, k) => a + got[k] * (+W[k] || 0), 0);
   const head = ks.map((k) => `${ko(k)} ${got[k]}개`).join(' · ');
   let line = `${head}를 캤습니다${kg > 0 ? `(짐 +${Math.round(kg)} kg)` : ''}.`;
