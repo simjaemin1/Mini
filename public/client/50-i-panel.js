@@ -664,7 +664,7 @@ function itemKo(k) {
           <div class="hint" style="margin-top:6px">마을 금고: <b>${trItems}</b></div>
           <div class="hint" style="margin-top:6px">사유지 슬롯 (Phase 14.18): <b>${countMyClaimsClient()}</b><br/><span style="font-size:10px;opacity:0.7">C=개인 (마을 땅 안만) · T=임시 (어디든) · Shift+C=마을 땅 (마을 사람만)</span></div>
           <button class="craft-btn" id="tribeGranaryBtn" style="margin-top:8px;background:var(--accent)">마을 곳간 건설 (판자12·돌8 — 마을 땅 안, 촌장)</button>
-          <div class="hint" style="font-size:10px;opacity:0.7">내 위치 북쪽 3칸에 5×3 밀폐 곳간 — 마을 사람 공유 창고, 전쟁 시 약탈 목표</div>
+          <div class="hint" style="font-size:10px;opacity:0.7">내 위치 ${(typeof DirWord !== 'undefined' && DirWord && DirWord.dirWord) ? DirWord.dirWord(0, -1) : '해 뜨는 북쪽'} 3칸에 5×3 밀폐 곳간 — 마을 사람 공유 창고, 전쟁 시 약탈 목표</div>
           ${warsHtml}
           ${declareHtml}
           <div class="hint" style="margin-top:8px">마을 사람:</div>

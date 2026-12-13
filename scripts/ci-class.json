@@ -21163,7 +21163,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 105,
+     "secs": 151,
      "green": true,
      "fails": []
     }
@@ -21173,10 +21173,10 @@
     "spawnSync node"
    ],
    "cls": "다",
-   "maxSec": 105,
+   "maxSec": 151,
    "same5": null,
    "core": false,
-   "why": "서버 105초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 151초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
   "test-t721-apply.js": {

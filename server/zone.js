@@ -17550,7 +17550,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
       buildings.delete(id);
       if (chunkManager.removeBuilding) chunkManager.removeBuilding(building);
       db.deleteBuilding(dbId);
-      send(player.ws, { type: 'notice', text: '계단은 남쪽에서 북쪽(N)으로, 또는 동쪽에서 서쪽(W)으로만 놓을 수 있습니다.' });
+      send(player.ws, { type: 'notice', text: `계단은 ${Onboarding.dirWord(0, 1)}에서 ${Onboarding.dirWord(0, -1)}으로, 또는 ${Onboarding.dirWord(1, 0)}에서 ${Onboarding.dirWord(-1, 0)}으로만 놓을 수 있습니다.` });   // ★[T2190] 방위말 정본(세계 N = 남 → 북 · W = 동 → 서 — 화면에서 보는 쪽) · 놓는 규칙 그대로
       if (!skipCost) {
         _buildCostPay(player, cost, +1);   // ★[T48] 환불 — 지불과 **같은 표**(종전엔 seed·fiber 를 빠뜨렸다)
         sendInventory(player);
@@ -17699,7 +17699,7 @@ function _t1392HutStart(player, atX, atY) {
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
     if (isTerrainBlockedLocal(x * S + S / 2, y * S + S / 2)) { send(player.ws, { type: 'notice', text: '물·바위를 피해서 파야 합니다' }); return; }
   }
-  if (isTerrainBlockedLocal(doorX * S + S / 2, (y1 + 1) * S + S / 2)) { send(player.ws, { type: 'notice', text: '문 앞(남쪽 가운데 바깥 한 칸)이 막혀 있어 드나들 수 없습니다.' }); return; }
+  if (isTerrainBlockedLocal(doorX * S + S / 2, (y1 + 1) * S + S / 2)) { send(player.ws, { type: 'notice', text: `문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데 바깥 한 칸)이 막혀 있어 드나들 수 없습니다.` }); return; }   // ★[T2190] 방위말 정본(문 = 세계 남벽 — 화면 왼쪽 아래) · 자리 그대로
   const near = qtBuildings ? qtBuildings.queryCircle((ctr[0] + 0.5) * S, (ctr[1] + 0.5) * S, S * 4) : Array.from(buildings.values());
   for (const b of near) {
     if ((b.floor || 0) !== 0) continue;
@@ -19467,7 +19467,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -19583,7 +19583,7 @@ async function tryBuildGuildGranary(player, atX, atY) {
     gx = Math.floor(atX / SZg); gy = Math.floor(atY / SZg);
     const pcx = Math.floor(player.x / SZg), pcy = Math.floor(player.y / SZg);
     if (pcx >= gx - 2 && pcx <= gx + 2 && pcy >= gy - 1 && pcy <= gy + 1) { send(player.ws, { type: 'notice', text: '곳간은 꽉 막힌 건물이라 그 자리 안에 서 있으면 갇힙니다. 밖에서 지으십시오.' }); return; }
-  } else { gx = Math.round(player.x / SZg); gy = Math.round(player.y / SZg) - 3; }   // 폴백(구식): 북쪽 3칸
+  } else { gx = Math.round(player.x / SZg); gy = Math.round(player.y / SZg) - 3; }   // 폴백(구식): 세계 북쪽 3칸(화면 = 해 뜨는 북쪽 · 패널 안내 글 `50-i-panel.js` 가 정본 낱말로 말함 · T2190)
   // 길드영토 안(발자국 네 모서리 전부) — claim 사각 bbox 판정
   const inMyGuildClaim = (px, py) => {
     for (const c of claims.values()) {
@@ -20966,7 +20966,8 @@ function _t2161FreshAt(tx, ty) {
 //      두 마디 "마실 물은 먼저 ○으로 n걸음, 거기서 △으로 m걸음쯤에 있습니다." · 셋 넘으면 "마실 물은 먼저 ○으로 n걸음, 거기서 △에 있습니다(모두 k걸음쯤)."
 //      낱말은 정본 `dirWord` 만. 벽을 센 길이 60걸음 안에 없으면 종전 글. 나무 · 바위 콜라이더는 안 셈(깨는 순간 그 둘레 청크가 안 깨어 있을 수 있고 몸은 미끄러진다 · T194).
 const T2182_TURN = 6;
-function _t2161Search(x, y, walls) {
+function _t2161Search(x, y, walls, cap) {   // cap = 걸음 상한(없으면 T2161_MAX_STEPS)
+  const MAXS = Number.isFinite(cap) ? cap : T2161_MAX_STEPS;
   const sx = Math.floor(x / 32), sy = Math.floor(y / 32);
   const C = (t) => t * 32 + 16;
   const blk = (tx, ty) => isTerrainBlockedLocal(C(tx), C(ty));
@@ -20979,7 +20980,7 @@ function _t2161Search(x, y, walls) {
   while (heap.length) {
     const [d, tx, ty] = pop();
     if (d > dist.get(K(tx, ty))) continue;
-    if (d > T2161_MAX_STEPS) break;
+    if (d > MAXS) break;
     let w = null;
     if (_streamDrinkAt(C(tx), C(ty))) w = [tx, ty];   // 개울 칸 위(발밑이 물 — `_waterVerb` 와 같은 갈래)
     else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (_t2161FreshAt(tx + dx, ty + dy)) { w = [tx + dx, ty + dy]; break; }
@@ -20989,7 +20990,7 @@ function _t2161Search(x, y, walls) {
       if (dx && dy) { if (!step(tx, ty, tx + dx, ty) || !step(tx, ty, tx, ty + dy) || !step(tx, ty, nx, ny)) continue; }
       else if (!step(tx, ty, nx, ny)) continue;
       const nd = d + c, k = K(nx, ny);
-      if (nd <= T2161_MAX_STEPS + 0.5 && nd < (dist.has(k) ? dist.get(k) : Infinity)) { dist.set(k, nd); prev.set(k, [tx, ty]); push([nd, nx, ny]); }
+      if (nd <= MAXS + 0.5 && nd < (dist.has(k) ? dist.get(k) : Infinity)) { dist.set(k, nd); prev.set(k, [tx, ty]); push([nd, nx, ny]); }
     }
   }
   return null;
@@ -21021,8 +21022,9 @@ function _t2182Read(x, y, legs) {
   return false;
 }
 // 키 쪽 곧은 마디로 된 길 — 칸 × 들어온 쪽 상태 · 비용 = 걸음 + 꺾을 때마다 T2182_TURN · 걷기 술어 = 땅 + 벽(대각은 두 곧은 이웃도)
-function _t2182Legs(x, y, cap) {   // cap = 꺾는 수 상한(없으면 무한 — 꺾을 때마다 덧셈 걸음만)
+function _t2182Legs(x, y, cap, maxLen, goal) {   // ★[T2190] goal = [칸 x, 칸 y](먼 물 — 땅 길 찾기가 찾은 그 물 칸 쪽으로 A* 어림 · 없으면 종전 그대로)   // cap = 꺾는 수 상한(없으면 무한 — 꺾을 때마다 덧셈 걸음만)
   const T = Number.isFinite(cap) ? cap + 1 : 1;
+  const LMAX = Number.isFinite(maxLen) ? maxLen : T2161_MAX_STEPS;
   const sx = Math.floor(x / 32), sy = Math.floor(y / 32);
   const C = (t) => t * 32 + 16;
   const ok = (tx, ty, nx, ny) => !isTerrainBlockedLocal(C(nx), C(ny)) && !isBlockedByWall(C(nx), C(ny), C(tx), C(ty), 0);
@@ -21031,14 +21033,15 @@ function _t2182Legs(x, y, cap) {   // cap = 꺾는 수 상한(없으면 무한 �
   const can = (tx, ty, nd) => { const kk = (tx * 131072 + ty) * 8 + nd; let v = mv.get(kk); if (v === undefined) { const [dx, dy] = _T2182_DV[nd], nx = tx + dx, ny = ty + dy; v = (dx && dy) ? (ok(tx, ty, tx + dx, ty) && ok(tx, ty, tx, ty + dy) && ok(tx, ty, nx, ny)) : ok(tx, ty, nx, ny); mv.set(kk, v); } return v; };
   const wet = (tx, ty) => { const kk = tx * 131072 + ty; let v = fr.get(kk); if (v === undefined) { v = !!(_streamDrinkAt(C(tx), C(ty)) || _t2161FreshAt(tx + 1, ty) || _t2161FreshAt(tx - 1, ty) || _t2161FreshAt(tx, ty + 1) || _t2161FreshAt(tx, ty - 1)); fr.set(kk, v); } return v; };
   const K = (tx, ty, di, tn) => ((tx * 131072 + ty) * 9 + di) * T + (T > 1 ? tn : 0);
-  const dist = new Map([[K(sx, sy, 8, 0), 0]]), prev = new Map(), heap = [[0, sx, sy, 8, 0, 0]];
+  const H8 = goal ? (tx, ty) => { const a = Math.abs(tx - goal[0]), b = Math.abs(ty - goal[1]); return Math.max(0, Math.max(a, b) + (Math.SQRT2 - 1) * Math.min(a, b) - 1); } : () => 0;   // 여덟 쪽 걸음 어림(물 칸 이웃에서 멈추니 −1 · 꺾음은 안 셈 = 넘치지 않음)
+  const dist = new Map([[K(sx, sy, 8, 0), 0]]), prev = new Map(), heap = [[H8(sx, sy), sx, sy, 8, 0, 0, 0]];
   const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (heap[j][0] <= heap[i][0]) break; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } } return top; };
   while (heap.length) {
-    const [c, tx, ty, di, len, tn] = pop();
+    const [, tx, ty, di, len, tn, c] = pop();
     const k0 = K(tx, ty, di, tn);
     if (c > dist.get(k0)) continue;
-    if (len > T2161_MAX_STEPS) continue;
+    if (len > LMAX) continue;
     if (di !== 8 && wet(tx, ty)) {
       const moves = []; let k = k0; while (prev.has(k)) { const p = prev.get(k); moves.push(p.di); k = p.k; } moves.reverse();
       const legs = []; for (const m of moves) { if (legs.length && legs[legs.length - 1].di === m) legs[legs.length - 1].cells++; else legs.push({ di: m, cells: 1 }); }
@@ -21050,7 +21053,7 @@ function _t2182Legs(x, y, cap) {   // cap = 꺾는 수 상한(없으면 무한 �
       const st = (dx && dy) ? Math.SQRT2 : 1;
       const turn = di !== 8 && di !== nd, ntn = tn + (turn ? 1 : 0); if (T > 1 && ntn > cap) continue;
       const nc = c + st + (turn ? T2182_TURN : 0), kk = K(nx, ny, nd, ntn);
-      if (len + st <= T2161_MAX_STEPS + 0.5 && nc < (dist.has(kk) ? dist.get(kk) : Infinity)) { dist.set(kk, nc); prev.set(kk, { k: k0, di: nd }); push([nc, nx, ny, nd, len + st, ntn]); }
+      if (len + st <= LMAX + 0.5 && nc < (dist.has(kk) ? dist.get(kk) : Infinity)) { dist.set(kk, nc); prev.set(kk, { k: k0, di: nd }); push([nc + H8(nx, ny), nx, ny, nd, len + st, ntn, nc]); }
     }
   }
   return null;
@@ -21073,24 +21076,34 @@ function _t2182Wake(x, y) {
   if (n) rebuildSpatialIndex();   // 벽 질의 격자(`qtColl`)는 공간 색인을 다시 세울 때만 켠 청크 건물을 싣는다 — 다음 틱에 할 그 세움을 지금 한 번(같은 함수 · 입력 타임아웃 몫은 안 함)
   return n;
 }
+// ★★[T2190 · PM 결정 "깬 손님에게는 물이 멀어도 어디 있는지 말한다" · 손잡이 없음 · 글만 · 값 무변] 60걸음 안에 민물이 없으면 `T2190_FAR_STEPS` 까지 넓혀
+//   "마실 물은 멀리 ○으로 n걸음쯤에 있습니다." — 마디 규칙은 T2182 그대로(글만 읽는 손님이 걸어 닿는 마디 · 정본 낱말). 60걸음 안 물은 종전 그대로(같은 첫 물 · 같은 글).
+//   상한 = 물 없던 여섯 마을(광산1 · 광산3 · 임업1 · 농촌1 · 임업4 · 농촌10)이 다 잡히는 가장 작은 수(가장 먼 임업1 154.3걸음 · `계측/T2190_2026-12-13/far*.json`).
+//   먼 마디 길은 그 물 칸 쪽 A* 어림(`_t2182Legs` goal)으로 깸 한 번 0.5초 안. 벽은 깸 자리 둘레 켠 청크까지만 보인다(먼 길 끝 쪽은 땅만 — 마을 밖).
+const T2190_FAR_STEPS = 155;
 function _t2161WaterLine(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  const t = _t2161Search(x, y, false); if (!t) return null;   // 60걸음 안에 민물 없음 — 줄 없음(종전 그대로)
+  const t = _t2161Search(x, y, false, T2190_FAR_STEPS); if (!t) return null;   // 155걸음 안에 민물 없음 — 줄 없음(종전 그대로) · 60걸음 안 물은 다익스트라가 먼저 멈추니 종전과 같은 첫 물
+  const far = t.d > T2161_MAX_STEPS + 0.5;   // ★[T2190] 종전 상한(60) 밖 — 글에 "멀리"
+  const FAR = far ? '멀리 ' : '';
   const steps = Math.max(1, Math.round(t.d));
   const ax = t.w[0] - t.sx, ay = t.w[1] - t.sy;
   if (!ax && !ay) return { steps, dir: null, wx: t.w[0], wy: t.w[1], legs: 0, text: '마실 물은 바로 발밑에 있습니다.' };
   const dir = Onboarding.dirWord(ax, ay);   // ★[T2175] 방위말 정본(`public/dir-word.js` · 세계 차 → 화면에서 보는 쪽 · 촌장 대사와 같은 어휘) — 종전 `_T1392_DIR`(세계 여덟 방위 "북쪽") 대신
-  const old = { steps, dir, wx: t.w[0], wy: t.w[1], legs: 1, text: `마실 물은 ${dir}으로 ${steps}걸음쯤에 있습니다.` };
+  const old = Object.assign({ steps, dir, wx: t.w[0], wy: t.w[1], legs: 1, text: `마실 물은 ${FAR}${dir}으로 ${steps}걸음쯤에 있습니다.` }, far ? { far: true } : {});
   if (_t2182Read(x, y, [{ dir, n: steps }])) return old;   // ★[T2182 ①] 글대로 걸어 닿음 — 종전 글 바이트 그대로
-  const r = _t2182Legs(x, y, 1) || _t2182Legs(x, y);   // 두 마디 안 길을 먼저(글이 다 말할 수 있는 길) · 없으면 꺾을 때마다 덧셈 걸음
-  if (!r) return Object.assign(old, { terrOnly: true });   // 벽을 센 길이 60걸음 안에 없음 — 종전 글
+  const r = far ? (_t2182Legs(x, y, 1, Math.ceil(t.d) + 40, t.w) || _t2182Legs(x, y, undefined, Math.ceil(t.d) + 15, t.w))   // ★[T2190] 먼 물 — 그 물 칸 쪽 A* 어림 · 땅 길 + 15걸음 안
+    : (_t2182Legs(x, y, 1) || _t2182Legs(x, y));   // 두 마디 안 길을 먼저(글이 다 말할 수 있는 길) · 없으면 꺾을 때마다 덧셈 걸음
+  if (!r) return Object.assign(old, { terrOnly: true });   // 벽을 센 길이 상한 안에 없음 — 종전 글
   const legs = r.legs.map((l) => { const [dx, dy] = _T2182_DV[l.di]; return { dir: Onboarding.dirWord(dx, dy), n: Math.max(1, Math.round(l.cells * Math.hypot(dx, dy))) }; });
   const k = Math.max(1, Math.round(r.len));
-  const base = { steps: k, dir: legs[0].dir, wx: t.w[0], wy: t.w[1], legs: legs.length, legList: legs };
+  const base = Object.assign({ steps: k, dir: legs[0].dir, wx: t.w[0], wy: t.w[1], legs: legs.length, legList: legs }, far ? { far: true } : {});
   let text;
-  if (legs.length === 1) text = `마실 물은 ${legs[0].dir}으로 ${legs[0].n}걸음쯤에 있습니다.`;
-  else if (legs.length === 2) text = `마실 물은 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}으로 ${legs[1].n}걸음쯤에 있습니다.`;
-  else text = `마실 물은 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}에 있습니다(모두 ${k}걸음쯤).`;
+  if (legs.length === 1) text = `마실 물은 ${FAR}${legs[0].dir}으로 ${legs[0].n}걸음쯤에 있습니다.`;
+  else if (legs.length === 2) text = far ? `마실 물은 멀리 있습니다. 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}으로 ${legs[1].n}걸음쯤입니다.`
+    : `마실 물은 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}으로 ${legs[1].n}걸음쯤에 있습니다.`;
+  else text = far ? `마실 물은 멀리 있습니다. 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}에 있습니다(모두 ${k}걸음쯤).`
+    : `마실 물은 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}에 있습니다(모두 ${k}걸음쯤).`;
   const said = legs.length <= 2 ? legs : [legs[0], { dir: legs[1].dir, n: Math.max(1, k - legs[0].n) }];   // 글이 말한 것만(셋 넘으면 둘째 쪽으로 남은 걸음)
   return Object.assign(base, { text, readOk: _t2182Read(x, y, said) });
 }
