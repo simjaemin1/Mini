@@ -3761,6 +3761,12 @@ const FOOD_EFFECTS = {
   food:         { thirst: 0 },
   food_cooked:  { thirst: 2 },
   fish_cooked:  { thirst: 0 },   // ★구운 생선이 표에 없었다(먹을 수 없는 조리식이었다)
+  // ★★[T2187 · PM 결정 2026-12-13 "줍거나 낚은 먹을 것은 먹을 수 있어야 한다" · 손잡이 없음] 채집물 셋 — 표에 없어 "먹을 수 없습니다"였다(일부러 막은 주석 · 족보 0).
+  //   갈증 칸은 있는 줄을 빌린다(새 수 0): 버섯 · 나물(`greens_patch` → `vegetable`) = 잎 · 물기 있는 채집물 약초 줄(1) · 꿀 = 곡식 줄(0).
+  //   포만은 아래 열량 유도 한 줄(`kcal.js` 버섯 250 · 채소 250 · 꿀 3,040 kcal/kg × 한 개 무게). 전복은 갯벌 표(`tidal.js`)가 이미 넣는다.
+  mushroom:     { thirst: 1 },
+  vegetable:    { thirst: 1 },
+  honey:        { thirst: 0 },
 };
 // ★★[T647 · 손잡이 `T636_DROP_KG` — 없음 = 켬 · `=0` = 종전] **사체 고기를 손에서 먹는다.** 도살 드롭 `meat_game`(사슴·들짐승고기)은
 //   여태 이 표에 없어 "먹을 수 없는 아이템"이었다(T636 회부 ③). 효과는 **날고기 줄 그대로**(날 살 · 갈증 0 · HP −3 — 새 수 0) ·
@@ -13749,7 +13755,7 @@ function _facilityRecipes(player, kind, b) {   // ★[T1118] `b` = 그 시설(�
     rows.push(Object.assign({}, r, { can: missing.length === 0, missing, costKo }));
   };
   if (kind === 'cook') {
-    for (const [id, r] of Object.entries(COOK_RECIPES)) push({ id, label: r.label, kind, cost: r.cost });
+    for (const [id, r] of Object.entries(COOK_RECIPES)) { if (r.forItem && !((inv[r.forItem] || 0) > 0)) continue; push({ id, label: r.label, kind, cost: r.cost }); }   // ★[T2187] 구운 어종 줄은 그 물고기가 있을 때만
   } else if (kind === 'tool' || kind === 'smelt') {
     for (const [t, r] of Object.entries(EQUIPMENT_RECIPES)) {
       if (kind === 'smelt' && !r.cast) continue;
@@ -16242,6 +16248,7 @@ require('./tidal').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES });
 //   곰고기(먹기 = 날고기 줄 그대로) · 구운 사슴·들짐승고기 · 삶은 곰고기(먹기 = `meat_cooked` 줄 그대로 — 날고기 HP 패널티 없음) ·
 //   이름표 · 조리 두 줄(`item: true` — 아래 `doCook` 이 품목으로 낸다). 포만은 바로 아래 열량 유도 한 줄이 채운다.
 require('./game-meat').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES, CHEST_ALLOWED_ITEMS });   // ★[T2148] 상자 허용 목록도 고기 표에서(사냥 날 · 익힌 고기)
+require('./fish-grill').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES });   // ★[T2187] 낚은 물고기를 불에 굽는다(어종별 구운 생선 · 열량 = 한 마리 × 1.12 · 아래 유도 두 줄이 읽는다)
 // ★★★[T59 2026-09-03] **포만감을 여기서 채운다 — 표가 다 모인 마지막 자리다.**
 //   위로 올리면 늦게 주입되는 표(작물·보존식·갯벌)가 옛 손글씨 값을 그대로 들고 남는다 —
 //   실제로 한 번 그렇게 물렸다(굴 3 · 해조 4 가 T52 의 손글씨였다). ⇒ **주입이 다 끝난 뒤 한 번.**
