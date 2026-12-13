@@ -22,7 +22,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); return !!c; };
 console.log('\n=== T1451 — 농부의 한 해: 부업 벌목 · 판 세계 현장 ===');
 const KN = ['T1451_SITES', 'T1451_CREW_FREE', 'T1451_FARM_CALL', 'T1422_SIDE_WORK', 'T325_WOOD_ACT', 'T347_FORAGE_ACT', 'T1243_FARM_ON', 'T1276_FARM_K', 'T1421_FARM_PRICE', 'T1421_FARM_DIV', 'T1408_FARM_VALUE', 'NODE_OPTIONS', 'ENABLE_VILLAGES', 'T400_BUILD_ACT'];
-const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0', T400_BUILD_ACT: '0', T2154_SIDE_SITES: '0', T2216_RING_FAR: '16' }, env);   // ★[T2226] 곁일 현장 · 숲 고리 폭은 종전(끔 · 16)으로 못 박음(켬 기본이 된 뒤 ② '끔 = 쉼' 팔)
+const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0', T400_BUILD_ACT: '0' }, env);
   const out = execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 16 << 20 });
   return JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop()); };
 const run = (env, code) => { try { return kid(env, code); } catch (e) { return { err: String(e).slice(0, 300) }; } };

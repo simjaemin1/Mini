@@ -28,7 +28,6 @@ process.env.T627_TRIP_DAY = '0';
 // T1180: 기존 끔 대조를 명시한다. 새 기본값 계약은 test-t1180-produce-defaults가 잰다.
 process.env.T312_FISH_ACT='0';
 process.env.T325_WOOD_ACT='0';
-process.env.T2216_RING_FAR = '16';   // ★[T2226] 숲 고리 폭 켬 기본 80 — 이 하네스의 고리 정의 대조(ⓒ ~ ⓕ)는 종전 폭 16 으로 못 박음
 process.env.T347_FORAGE_ACT='0';
 
 process.env.ENABLE_VILLAGES = process.env.ENABLE_VILLAGES || '0';
