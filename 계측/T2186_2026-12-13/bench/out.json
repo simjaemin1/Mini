@@ -1,0 +1,185 @@
+{
+ "day": 20764,
+ "vils": 51,
+ "arms": {
+  "full": [
+   {
+    "rowsMs": 694,
+    "rowBytes": 42897730,
+    "metaMs": 424,
+    "metaBytes": 18092620
+   },
+   {
+    "rowsMs": 675,
+    "rowBytes": 42916186,
+    "metaMs": 430,
+    "metaBytes": 18101048
+   },
+   {
+    "rowsMs": 745,
+    "rowBytes": 42917923,
+    "metaMs": 389,
+    "metaBytes": 18101423
+   }
+  ],
+  "lean": [
+   {
+    "rowsMs": 216,
+    "rowBytes": 13989682,
+    "metaMs": 401,
+    "metaBytes": 18101449
+   },
+   {
+    "rowsMs": 160,
+    "rowBytes": 13989702,
+    "metaMs": 419,
+    "metaBytes": 18101465
+   },
+   {
+    "rowsMs": 165,
+    "rowBytes": 13989715,
+    "metaMs": 363,
+    "metaBytes": 18101462
+   }
+  ],
+  "full2": [
+   {
+    "rowsMs": 659,
+    "rowBytes": 42918059,
+    "metaMs": 396,
+    "metaBytes": 18101498
+   }
+  ]
+ },
+ "dropKK": [
+  "_priceCache",
+  "_priceCacheDay"
+ ],
+ "sz": {
+  "_t427R": {
+   "entries": 491,
+   "jsonBytes": 0
+  },
+  "_t719N": {
+   "entries": 243,
+   "jsonBytes": 0
+  },
+  "_oreCells": {
+   "entries": 0,
+   "jsonBytes": 1259601
+  }
+ },
+ "reach": {
+  "_t427R": {
+   "n": 491,
+   "ms": 885,
+   "maxMs": 7.6,
+   "same": 491,
+   "diff": 0,
+   "notDone": 0,
+   "top": [
+    [
+     "임업4",
+     22,
+     51
+    ],
+    [
+     "농촌1",
+     21,
+     44
+    ],
+    [
+     "임업3",
+     21,
+     42
+    ],
+    [
+     "농촌2",
+     25,
+     42
+    ],
+    [
+     "광산5",
+     19,
+     39
+    ]
+   ],
+   "sKeys": [
+    "ax",
+    "ay",
+    "sx",
+    "sy",
+    "R",
+    "W",
+    "seen",
+    "q",
+    "qh",
+    "qt",
+    "done",
+    "n",
+    "memo"
+   ]
+  },
+  "_t719N": {
+   "n": 243,
+   "ms": 529,
+   "maxMs": 3.7,
+   "same": 243,
+   "diff": 0,
+   "notDone": 0,
+   "top": [
+    [
+     "농촌14",
+     19,
+     43
+    ],
+    [
+     "광산7",
+     17,
+     33
+    ],
+    [
+     "어촌2",
+     14,
+     29
+    ],
+    [
+     "임업6",
+     13,
+     28
+    ],
+    [
+     "농촌13",
+     11,
+     26
+    ]
+   ],
+   "sKeys": [
+    "ax",
+    "ay",
+    "sx",
+    "sy",
+    "R",
+    "W",
+    "seen",
+    "q",
+    "qh",
+    "qt",
+    "done",
+    "n"
+   ]
+  }
+ },
+ "ore": {
+  "ms": 401,
+  "same": 51,
+  "diff": 0
+ },
+ "price": {
+  "ms": 20.2,
+  "same": 1,
+  "diff": 50,
+  "none": 0,
+  "fn": true
+ }
+}

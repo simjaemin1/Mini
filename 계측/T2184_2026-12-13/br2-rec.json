@@ -1,0 +1,911 @@
+{
+ "vil": "농촌13",
+ "inv": "berry:12,herb:6,twig:6,pebble:6,crucian:3,carp:1,mushroom:4",
+ "steps": [
+  [
+   "워프",
+   true
+  ]
+ ],
+ "rows": [
+  {
+   "res": "dried_oyster",
+   "ko": "건굴",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "smoked_meat",
+   "ko": "훈제육",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_seaweed",
+   "ko": "마른 미역",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_fruit",
+   "ko": "말린 과실",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_veg",
+   "ko": "절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "salt",
+   "ko": "소금",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "wood",
+   "ko": "나무",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "salmon",
+   "ko": "연어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "meat_game",
+   "ko": "사슴·들짐승고기",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "crab",
+   "ko": "게",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "stone",
+   "ko": "돌",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "shrimp",
+   "ko": "새우",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "oyster",
+   "ko": "굴",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "seaweed",
+   "ko": "미역·다시마",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "chestnut",
+   "ko": "밤",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "acorn",
+   "ko": "도토리",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "cooked_food",
+   "ko": "익힌 음식",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "mulberry_fruit",
+   "ko": "오디",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 1
+  },
+  {
+   "res": "hide",
+   "ko": "가죽",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 1
+  },
+  {
+   "res": "dried_salmon",
+   "ko": "건 연어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "herb",
+   "ko": "약초",
+   "mine": 6,
+   "canGive": true,
+   "canTake": true,
+   "sell": 306
+  },
+  {
+   "res": "food",
+   "ko": "곡식",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 443
+  },
+  {
+   "res": "barley",
+   "ko": "보리",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 26
+  },
+  {
+   "res": "wheat",
+   "ko": "밀",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 36
+  },
+  {
+   "res": "rice",
+   "ko": "쌀",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 46
+  },
+  {
+   "res": "ore_gold",
+   "ko": "금 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_crab",
+   "ko": "건 게",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "iron",
+   "ko": "철",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_fish",
+   "ko": "건어물",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_salmon",
+   "ko": "연어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "meat",
+   "ko": "고기",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "grape",
+   "ko": "머루",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "fruit",
+   "ko": "열매",
+   "mine": 12,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "fish",
+   "ko": "생선",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_shrimp",
+   "ko": "건 새우",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_copper",
+   "ko": "구리 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_lead",
+   "ko": "납 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_jade_raw",
+   "ko": "옥 원석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_silver",
+   "ko": "은 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_obsidian",
+   "ko": "흑요석 원석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_tin",
+   "ko": "주석 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_sulfur",
+   "ko": "유황 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_tungsten",
+   "ko": "텅스텐 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_salt",
+   "ko": "소금 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_phosphate",
+   "ko": "인광석 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_nitrate",
+   "ko": "초석 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_cobalt",
+   "ko": "코발트 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_diamond",
+   "ko": "다이아몬드 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_granite",
+   "ko": "화강암 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_marble",
+   "ko": "대리석 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_ruby",
+   "ko": "루비 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_emerald",
+   "ko": "에메랄드 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_bauxite",
+   "ko": "보크사이트 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_manganese",
+   "ko": "망간 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_carp",
+   "ko": "잉어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_cod",
+   "ko": "대구 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_carp",
+   "ko": "건 잉어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_cod",
+   "ko": "건 대구",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_coal",
+   "ko": "석탄 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_catfish",
+   "ko": "메기 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_snakehead",
+   "ko": "가물치 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_trout",
+   "ko": "송어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_catfish",
+   "ko": "건 메기",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_snakehead",
+   "ko": "건 가물치",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_limestone",
+   "ko": "석회암 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_trout",
+   "ko": "건 송어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_fish",
+   "ko": "생선 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_octopus",
+   "ko": "문어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_pollock",
+   "ko": "명태 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_barbel",
+   "ko": "누치 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_eel",
+   "ko": "뱀장어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_mandarin",
+   "ko": "쏘가리 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_octopus",
+   "ko": "건 문어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_pollock",
+   "ko": "북어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_barbel",
+   "ko": "건 누치",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_eel",
+   "ko": "건 뱀장어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_mandarin",
+   "ko": "건 쏘가리",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_clay",
+   "ko": "진흙 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_squid",
+   "ko": "오징어젓",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_herring",
+   "ko": "청어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_squid",
+   "ko": "건 오징어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "ore_sand",
+   "ko": "모래 광석",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_herring",
+   "ko": "과메기",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_crucian",
+   "ko": "붕어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_crucian",
+   "ko": "건 붕어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_sardine",
+   "ko": "정어리 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_sardine",
+   "ko": "건 정어리",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_sweetfish",
+   "ko": "은어 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_sweetfish",
+   "ko": "건 은어",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_crab",
+   "ko": "게 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_minnow",
+   "ko": "피라미 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_anchovy",
+   "ko": "멸치젓",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_minnow",
+   "ko": "건 피라미",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_anchovy",
+   "ko": "건 멸치",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_shrimp",
+   "ko": "새우젓",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "pickled_loach",
+   "ko": "미꾸라지 절임",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  },
+  {
+   "res": "dried_loach",
+   "ko": "건 미꾸라지",
+   "mine": 0,
+   "canGive": true,
+   "canTake": true,
+   "sell": 0
+  }
+ ],
+ "sells": [
+  {
+   "res": "herb",
+   "ko": "약초",
+   "mine": 6,
+   "n": 6,
+   "sel0": {
+    "give": null,
+    "take": null,
+    "qty": 1
+   },
+   "sel": {
+    "give": "herb",
+    "take": "food",
+    "qty": 6
+   },
+   "quote": {
+    "give": 0.058776,
+    "take": 0,
+    "ratio": 2.393134,
+    "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+    "giveUnits": 0.059
+   },
+   "quoteTxt": "약초 0.058776 곡식 0한 개당 2.393134 · 이 물량 평균 2.389281(많이 낼수록 값이 나빠집니다)쌓인 수수료 0.3 — 1이 되면 받습니다그 양으로는 한 개도 바꿀 수 없습니다.받을 개수낼 개수바꾸기시세는 이 마을이 지금 매기는 값입니다. 내가 팔면 흔해져 떨어지고, 사면 귀해져 오릅니다.마을이 원하는 물건은 게시판(Shift+G)에 걸리고, 그쪽 값이 늘 더 낫습니다.",
+   "btnOn": false,
+   "said": [],
+   "invDiff": {}
+  },
+  {
+   "res": "fruit",
+   "ko": "열매",
+   "mine": 12,
+   "n": 12,
+   "sel0": {
+    "give": "herb",
+    "take": "food",
+    "qty": 6
+   },
+   "sel": {
+    "give": "fruit",
+    "take": "food",
+    "qty": 12
+   },
+   "quote": {
+    "give": 1.219293,
+    "take": 0,
+    "ratio": 0.009086,
+    "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+    "giveUnits": 1.219
+   },
+   "quoteTxt": "열매 1.219293 곡식 0한 개당 0.009086쌓인 수수료 0.6 — 1이 되면 받습니다그 양으로는 한 개도 바꿀 수 없습니다.받을 개수낼 개수바꾸기시세는 이 마을이 지금 매기는 값입니다. 내가 팔면 흔해져 떨어지고, 사면 귀해져 오릅니다.마을이 원하는 물건은 게시판(Shift+G)에 걸리고, 그쪽 값이 늘 더 낫습니다.",
+   "btnOn": false,
+   "said": [],
+   "invDiff": {}
+  }
+ ],
+ "err": null,
+ "anchor": [
+  13712,
+  6736,
+  42
+ ],
+ "inv0": {
+  "berry": 12,
+  "herb": 6,
+  "twig": 6,
+  "pebble": 6,
+  "crucian": 3,
+  "carp": 1,
+  "mushroom": 4
+ },
+ "near": {
+  "vid": 42,
+  "dbg": {
+   "seen": 51,
+   "minD": 57,
+   "gate": 260,
+   "me": {
+    "x": 423736,
+    "y": 56760
+   },
+   "srv": {
+    "x": 423736,
+    "y": 56760
+   },
+   "pid": "p4258",
+   "corrN": 106,
+   "corrLast": 0
+  }
+ },
+ "panel0": "농촌13 거래소시세는 곡식 환산 · 마을 몫 10%아직 이 마을 사람이 아닙니다누적 기여 0/12곳간 꺼내기 — 촌장만촌장 아님곳간에 기부 — 받는 것 없음기여는 게시판에 바친 것만 셉니다베리 12 기부약초 6 기부품목곡식 기준마을내것건굴186000훈제육100400마른 미역929.800말린 과실706.600절임706.600소금706.300나무697.200연어557.900사슴·들짐승고기469.300게444.200돌310.500새우222.100굴186.800미역·다시마148.100밤148.100도토리148.100익힌 음식93.4200오디6.9110가죽5.37810건 연어3.27900약초2.9253066곡식14430보리0.6142260밀0.5872360쌀0.4441460금 광석0.0872100건 게0.0434600철 넘침0.0296100건어물 넘침0.0229500연어 절임 넘침0.0200900고기 넘침0.0158400머루 넘침0.0148100열매 넘침0.0111012생선 넘침0.00925400건 새우0.00809300구리 광석 넘침0.00740300납 광석 넘침0.00740300옥 원석 넘침0.00740300은 광석 넘침0.00740300흑요석 원석 넘침0.00740300주석 광석 넘침0.00740300유황 광석 넘침0.00740300텅스텐 광석 넘침0.00740300소금 광석 넘침0.00740300인광석 광석 넘침0.00740300초석 광석 넘침0.00740300코발트 광석 넘침0.00740300다이아몬드 광석 넘침0.00740300화강암 광석 넘침0.00740300대리석 광석 넘침0.00740300루비 광석 넘침0.00740300에메랄드 광석 넘침0.00740300보크사이트 광석 넘침0.00740300망간 광석 넘침0.00740300잉어 절임 넘침0.00734900대구 절임 넘침0.006200건 잉어 넘침0.00599500건 대구 넘침0.00505800석탄 광석 넘침0.00488600메기 절임 넘침0.0034100가물치 절임 넘침0.0034100송어 절임 넘침0.00282900건 메기 넘침0.00278200건 가물치 넘침0.00278200석회암 광석 넘침0.00244300건 송어 넘침0.00230800생선 절임 넘침0.00204600문어 절임 넘침0.0019700명태 절임 넘침0.00175700누치 절임 넘침0.00170500뱀장어 절임 넘침0.00170500쏘가리 절임 넘침0.00170500건 문어 넘침0.00160700북어 넘침0.00143300건 누치 넘침0.00139100건 뱀장어 넘침0.00139100건 쏘가리 넘침0.00139100진흙 광석 넘침0.00122200오징어젓 넘침0.000950700청어 절임 넘침0.000840500건 오징어 넘침0.000775600모래 광석 넘침0.000732900과메기 넘침0.000685700붕어 절임 넘침0.000682100건 붕어 넘침0.000556400정어리 절임 넘침0.00046500건 정어리 넘침0.000379400은어 절임 넘침0.00034100건 은어 넘침0.000278200게 절임 넘침0.000266400피라미 절임 넘침0.0000795700멸치젓 넘침0.0000764700건 피라미 넘침0.0000649100건 멸치 넘침0.0000623900새우젓 넘침0.000049600미꾸라지 절임 넘침0.000034100건 미꾸라지 넘침0.0000278200낼 물건을 고르십시오.받을 개수낼 개수바꾸기시세는 이 마을이 지금 매기는 값입니다. 내가 팔면 흔해져 떨어지고, 사면 귀해져 오릅니다.마을이 원하는 물건은 게시판(Shift+G)에 걸리고, 그쪽 값이 늘 더 낫습니다.",
+ "candMine": [
+  [
+   "herb",
+   "약초",
+   6,
+   true
+  ],
+  [
+   "fruit",
+   "열매",
+   12,
+   true
+  ]
+ ],
+ "invEnd": {
+  "berry": 12,
+  "herb": 6,
+  "twig": 6,
+  "pebble": 6,
+  "crucian": 3,
+  "carp": 1,
+  "mushroom": 4
+ },
+ "notInWindow": [
+  "berry",
+  "twig",
+  "pebble",
+  "crucian",
+  "carp",
+  "mushroom"
+ ],
+ "errs": []
+}
