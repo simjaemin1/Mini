@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 5   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 6   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-forage-act.js — 채집 행위 이식 (T347) ====================================
 //
 // ★왜 [설계/설계_생산_실체.md §1 · 재민 09-22 · 지시 T347]
@@ -682,11 +682,13 @@ console.log('\n⑮ [T450] 야생 군락 — 서식이 낳는다 (T415 표 · 손
   const e0 = wild[0];
   if (e0) {
     process.env.T450_WILD_GROVES = '1';
+    const _s22 = process.env.T2222_WILD_SEASON; process.env.T2222_WILD_SEASON = '0';   // ★[T2222] 이 줄은 종전 주기 규칙(끔 팔) — 철 규칙은 ㉔ 가 잰다
     const ecx = Math.floor(e0.x / 32), ecy = Math.floor(e0.y / 32);
     const per = CH.REGROW[CH.GROVE_KINDS[e0.type].regrow]() * YD, d0 = 1000;
     const at = (day) => CH.resourcesAtCell(Z, ecx, ecy, { biome: ZN.biome, chunkSize: cs, harvestedSet: new Map([[e0.seedKey, d0]]), gameDay: day }).some((q) => q.seedKey === e0.seedKey);
     const r1 = at(d0 + 1), r2 = at(d0 + Math.ceil(per) - 1), r3 = at(d0 + Math.ceil(per));
     process.env.T450_WILD_GROVES = '0';
+    if (_s22 != null) process.env.T2222_WILD_SEASON = _s22; else delete process.env.T2222_WILD_SEASON;
     ok(!r1 && !r2 && r3, 'ⓔ ★딴 자리는 **그 종의 주기**가 지나야 다시 난다(`GROVE_KINDS[kind].regrow` · T122 `_stage` 그 함수)', `${e0.type} · 주기 ${Math.ceil(per)}일 · 다음날 ${r1} · 하루 전 ${r2} · 그날 ${r3}`);
   } else ok(false, 'ⓔ [상황] 야생 개체가 없다');
   // ⓕ ★[T462] 채집꾼·원정군의 종 집합 = 정본 `forageKinds`(존 `_T347_TYPES` · 생활층 `JOB_RES.forager` 가 읽는 그 함수)
@@ -1322,7 +1324,7 @@ console.log('\n⑫ 접점 심볼');
   const RL = fs.readFileSync(path.join(ROOT, 'public', 'client', '34-m-renderloop.js'), 'utf8');
   const SPR = fs.readFileSync(path.join(ROOT, 'public', 'client', '40-r2-sprites.js'), 'utf8');
   const G3 = [['mushroom_patch', 'mushroom', '버섯 따기'], ['greens_patch', 'greens', '나물 뜯기'], ['beehive', 'hive', '꿀 따기']];
-  const drawn = (src) => G3.filter(([t, c]) => src.includes(`item.r.type === '${t}') drawGroveIso('${c}',`)).length;
+  const drawn = (src) => G3.filter(([t, c]) => src.includes(`item.r.type === '${t}') drawGroveIso('${c}',`) || src.includes(`item.r.type === '${t}') { if (!item.r.wsOff) drawGroveIso('${c}',`)).length;   // [T2222] 철 칸 감싸기 꼴도 같은 그리기 줄
   const loaded = G3.filter(([, c]) => SPR.includes(`add('${c}', '${c}', 1)`) && new RegExp(`NATURE_BASE_W = \\{[^}]*\\b${c}: \\d+`).test(SPR)).length;
   const IL = require(path.join(ROOT, 'server', 'itemlabel.js'));
   const named = G3.filter(([t, , w]) => IL.RESOURCE_VERBS[t] === w).length;
@@ -1340,6 +1342,39 @@ console.log('\n⑫ 접점 심볼');
   ok(keys.join('|') === 'beehive' && scan.test(VB), '㉓ ★[T2217] 벌통만 그림 높이 표에 있고(덤불 · 나무 무변) 우클릭 집기가 화면 위쪽(세계 −1, −1 대각)을 그 높이만큼 훑는다', `표 ${keys.join('·')} · 훑기 ${scan.test(VB)}`);
   const bait = VB.replace('absY - (wy + t)', 'absY - (wy - t)');
   ok(LB.spots(VB, bait) === 1 && !scan.test(bait), `㉓ ★미끼 — 훑는 쪽을 뒤집은(화면 아래로) 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(VB, bait)}`);
+}
+// ㉔ ★[T2222 끔 기본] 야생 군락 철 — 켬('1')은 버섯 가을 · 나물 봄(그 봄 안에 봄 ÷ 3 날 뒤 다시 남) · 벌통 늘 서 있고 꿀 가을 · 버섯 · 꿀은 딴 해에 다시 안 남 / 끔 팔('0')은 재생 식 종전 그대로
+{
+  const CH2 = require(path.join(ROOT, 'server', 'chunk.js'));
+  const TR2 = require(path.join(ROOT, 'server', 'trees.js'));
+  const _s0 = process.env.T2222_WILD_SEASON;
+  const Y = 365; let aut = -1, spr = -1; for (let d = 0; d < 2 * Y && (aut < 0 || spr < 0); d++) { const se = TR2.seasonOfDay(d); if (se === 'autumn' && aut < 0) aut = d; if (se === 'spring' && spr < 0) spr = d; }
+  const next = (d0, se) => { let d = d0; while (TR2.seasonOfDay(d) === se) d++; while (TR2.seasonOfDay(d) !== se) d++; return d; };   // 다음 해 그 철 첫날
+  const A = aut + 5, nA = next(A, 'autumn');
+  const st = (t, el, today) => CH2.regrowStageOf(t, el, null, today);
+  process.env.T2222_WILD_SEASON = '0';
+  const off = [st('mushroom_patch', 100, A + 100), st('greens_patch', 40, spr + 40), st('beehive', 300, A + 300), st('mushroom_patch', 400, A + 400)].join('|');
+  const offNoToday = [CH2.regrowStageOf('mushroom_patch', 100), CH2.regrowStageOf('greens_patch', 40), CH2.regrowStageOf('beehive', 300), CH2.regrowStageOf('mushroom_patch', 400)].join('|');
+  ok(off === 'gone|gone|gone|mature' && off === offNoToday && CH2.WILD.SEASON() === false, "㉔ ★[T2222] 끔 팔('0') — 군락 재생은 종전 식(오늘을 넘겨도 무변)", off);
+  delete process.env.T2222_WILD_SEASON;
+  ok(CH2.WILD.SEASON() === false, '㉔ ★손잡이 `T2222_WILD_SEASON` 은 끔 기본(지우면 끔 · \'1\' 만 켬)');
+  process.env.T2222_WILD_SEASON = '1';
+  const S = CH2.WILD_SEASON_OF;
+  const tbl = ['mushroom_patch', 'greens_patch', 'beehive'].map((k) => `${k}:${S[k].se}:${S[k].stand ? 1 : 0}`).join('|');
+  ok(tbl === 'mushroom_patch:autumn:0|greens_patch:spring:0|beehive:autumn:1' && !S.wild_vine, '㉔ ★철 표 — 버섯 가을 · 나물 봄 · 벌통 가을(늘 서 있음) · 머루 표 밖', tbl);
+  const g = CH2.t2222GreensRegrowD(); let sprN = 0; for (let d = spr; TR2.seasonOfDay(d) === 'spring'; d++) sprN++;
+  ok(g === Math.round(sprN / 3) && st('greens_patch', g - 1, spr + g - 1) === 'gone' && st('greens_patch', g, spr + g) === 'mature', `㉔ ★켬 — 나물은 봄 길이 ${sprN} ÷ 3 = ${g} 날 뒤 다시 난다(참취 한 해 세 번쯤)`);
+  const yr1 = st('mushroom_patch', nA - 1 - A - 200, nA - 1 - 200), yr2 = st('mushroom_patch', nA - A, nA), hv = st('beehive', nA - A, nA);
+  ok(yr1 === 'gone' && yr2 === 'mature' && hv === 'mature' && st('mushroom_patch', 400, undefined) === 'mature', '㉔ ★켬 — 버섯 · 꿀은 딴 해(봄 기점 해) 안엔 안 나고 다음 해엔 난다 · 오늘을 모르면 종전 식', `${yr1} ${yr2} ${hv}`);
+  if (_s0 != null) process.env.T2222_WILD_SEASON = _s0; else delete process.env.T2222_WILD_SEASON;
+  const ZS = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
+  const RL2 = fs.readFileSync(path.join(ROOT, 'public', 'client', '34-m-renderloop.js'), 'utf8');
+  const anc = [/_t2222Stamp\(r\);\s+\/\/ ★\[T2222\][^\n]*\n\s*_fruitStamp\(r\);/.test(ZS), /_t2222SeasonSweep\(\);[^\n]*\n\s*_fruitSeasonSweep\(\);/.test(ZS),
+    /if \(best\.wsOff && _t2222Off\(best\)\) \{ send\(player\.ws, \{ type: 'notice', text: _t2222Why\(best\)/.test(ZS),
+    /if \(se === _t2222Se\) return;/.test(ZS), /'mushroom_patch'\) \{ if \(!item\.r\.wsOff\) drawGroveIso/.test(RL2), /'greens_patch'\) \{ if \(!item\.r\.wsOff\) drawGroveIso/.test(RL2)];
+  ok(anc.every(Boolean), '㉔ ★존 · 클라 닻 — 개체가 설 때 철 칸 · 철 바뀌는 날 한 번 훑기(평시 낱말 비교) · 철 밖 따기 글 · 철 밖 버섯 · 나물 안 그림', anc.map((x) => x ? 1 : 0).join(''));
+  const bait = ZS.replace('if (se === _t2222Se) return;', 'if (false) return;');
+  ok(LB.spots(ZS, bait) === 1 && !/if \(se === _t2222Se\) return;/.test(bait), `㉔ ★미끼 — 철 훑기의 평시 되돌아감을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
 }
 console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
