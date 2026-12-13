@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 7   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 8   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-forage-act.js — 채집 행위 이식 (T347) ====================================
 //
 // ★왜 [설계/설계_생산_실체.md §1 · 재민 09-22 · 지시 T347]
@@ -1362,6 +1362,17 @@ console.log('\n⑫ 접점 심볼');
   const S = CH2.WILD_SEASON_OF;
   const tbl = ['mushroom_patch', 'greens_patch', 'beehive'].map((k) => `${k}:${S[k].se}:${S[k].stand ? 1 : 0}`).join('|');
   ok(tbl === 'mushroom_patch:autumn:0|greens_patch:spring:0|beehive:autumn:1' && !S.wild_vine, '㉔ ★철 표 — 버섯 가을 · 나물 봄 · 벌통 가을(늘 서 있음) · 머루 표 밖', tbl);
+  // ★[T2242] 버섯은 달로 7 ~ 10월(달력 정본의 달 · 6월 30일 닫힘 → 7월 1일 열림 · 10월 31일 열림 → 11월 1일 닫힘) · 나물 · 벌통은 달 칸 없음(철 낱말 그대로)
+  { const EV = require(path.join(ROOT, 'server', 'events')); const mo = S.mushroom_patch.mo || [];
+    let jul1 = -1, nov1 = -1; for (let d = 0; d < 400 && (jul1 < 0 || nov1 < 0); d++) { const c = EV.calendarOf(d); if (c.month === 7 && c.dom === 1 && jul1 < 0) jul1 = d; if (c.month === 11 && c.dom === 1 && nov1 < 0) nov1 = d; }
+    const inS = (d) => mo.indexOf(EV.calendarOf(d).month) >= 0;
+    ok(mo.join(',') === '7,8,9,10' && !S.greens_patch.mo && !S.beehive.mo && jul1 > 0 && !inS(jul1 - 1) && inS(jul1) && inS(nov1 - 1) && !inS(nov1),
+      `㉔ ★[T2242] 버섯 철 = 7 ~ 10월 — 6월 30일(날 ${jul1 - 1}) 닫힘 · 7월 1일(${jul1}) 열림 · 10월 31일(${nov1 - 1}) 열림 · 11월 1일(${nov1}) 닫힘`, mo.join(','));
+    const ZS0 = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
+    const RX_MO = /if \(W\.mo\) \{ const m = _t2222MonthOf\(day\); if \(m != null\) return W\.mo\.indexOf\(m\) < 0; \}/, RX_SW = /Trees\.seasonOfDay\(d\) \+ '\|' \+ _t2222MonthOf\(d\)/;
+    ok(RX_MO.test(ZS0) && RX_SW.test(ZS0), '㉔ ★[T2242] 존 닻 — 철 밖 가름이 달 칸을 읽고 · 철 훑기가 달이 바뀌는 날에도 돈다', `${RX_MO.test(ZS0) ? 1 : 0}${RX_SW.test(ZS0) ? 1 : 0}`);
+    const bait3 = ZS0.replace("Trees.seasonOfDay(d) + '|' + _t2222MonthOf(d)", 'Trees.seasonOfDay(d)');
+    ok(LB.spots(ZS0, bait3) === 1 && !RX_SW.test(bait3), `㉔ ★[T2242] 미끼 — 훑기 열쇠에서 달을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS0, bait3)}`); }
   const g = CH2.t2222GreensRegrowD(); let sprN = 0; for (let d = spr; TR2.seasonOfDay(d) === 'spring'; d++) sprN++;
   ok(g === Math.round(sprN / 3) && st('greens_patch', g - 1, spr + g - 1) === 'gone' && st('greens_patch', g, spr + g) === 'mature', `㉔ ★켬 — 나물은 봄 길이 ${sprN} ÷ 3 = ${g} 날 뒤 다시 난다(참취 한 해 세 번쯤)`);
   const yr1 = st('mushroom_patch', nA - 1 - A - 200, nA - 1 - 200), yr2 = st('mushroom_patch', nA - A, nA), hv = st('beehive', nA - A, nA);

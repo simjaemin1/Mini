@@ -810,9 +810,13 @@ function _t347PickAt(cellX, cellY) {
 // ★★[T2222 끔 기본] 야생 군락 철 — 철 밖 군락은 몸도 못 딴다(따는 두 문만 거른다 · 색인 · 마을 훑기 `_t347Scan` 은 무접촉).
 //   끔이면 목록을 그대로 돌려준다(종전과 한 바이트도 다르지 않다).
 const { WILD: _T2222W, WILD_SEASON_OF: _T2222S } = require('./chunk');
+// ★[T2242] 달 칸(`mo`)이 있는 종(버섯 7 ~ 10월)은 화면 달력과 같은 자(`events.calendarOf` 의 달)로 가린다 · 달이 없는 옛 달력 꼴이면 철 낱말로 떨어진다.
+function _t2222MonthOf(day) { try { const m = require('./events').calendarOf(day).month; return Number.isFinite(m) ? m : null; } catch (e) { return null; } }
 function _t2222Off(r) {
   const W = r && _T2222S[r.type]; if (!W || !_T2222W.SEASON()) return false;
-  return Trees.seasonOfDay(gameDayNow()) !== W.se;
+  const day = gameDayNow();
+  if (W.mo) { const m = _t2222MonthOf(day); if (m != null) return W.mo.indexOf(m) < 0; }
+  return Trees.seasonOfDay(day) !== W.se;
 }
 function _t2222Pickable(list) { return _T2222W.SEASON() ? list.filter((r) => !_t2222Off(r)) : list; }
 //   개체 행에 철 칸(`wsOff` = 1 · 철 밖)을 찍는다 — `_fruitStamp` 와 같은 꼴(바뀌었으면 true · 끔이면 칸을 지운다).
@@ -830,11 +834,13 @@ function _t2222Why(r) {
   const se = _T2222_KO[(_T2222S[r.type] || {}).se] || '가을';
   if (r.type === 'beehive') return `벌통에는 아직 꿀이 차지 않았습니다(${se}에 땁니다).`;
   if (r.type === 'greens_patch') return `아직 나물이 나지 않았습니다(${se}에 납니다).`;
+  const mo = (_T2222S[r.type] || {}).mo;   // ★[T2242] 달로 가리는 종은 달로 말한다
+  if (mo && mo.length) return `아직 버섯이 나지 않았습니다(${mo[0]} ~ ${mo[mo.length - 1]}월에 납니다).`;
   return `아직 버섯이 나지 않았습니다(${se}에 납니다).`;
 }
 function _t2222SeasonSweep() {
   if (!_T2222W.SEASON()) { if (_t2222Se === null) return; _t2222Se = null; }
-  const se = _t2222Se === null && !_T2222W.SEASON() ? 'off' : Trees.seasonOfDay(gameDayNow());
+  const se = _t2222Se === null && !_T2222W.SEASON() ? 'off' : (() => { const d = gameDayNow(); return Trees.seasonOfDay(d) + '|' + _t2222MonthOf(d); })();   // ★[T2242] 철 · 달이 바뀌는 날 한 번(평시 = 낱말 비교 하나)
   if (se === _t2222Se) return;
   const t0 = process.hrtime.bigint(), u0 = process.uptime();
   _t2222Se = _T2222W.SEASON() ? se : null;

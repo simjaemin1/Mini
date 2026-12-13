@@ -507,7 +507,7 @@ const WILD_HAB = { forest: ['mushroom_patch', 'beehive'], edge: ['greens_patch']
 // ★[T2222] 철 표 — 종 → 딸 수 있는 철(events 정본 철 이름) · `stand` = 철 밖에도 서 있나(벌통만).
 //   머루(`wild_vine`)는 이 표에 없다 — 종전 그대로(카드 밖).
 const WILD_SEASON_OF = {
-  mushroom_patch: { se: 'autumn', stand: false, yearly: true },
+  mushroom_patch: { se: 'autumn', stand: false, yearly: true, mo: [7, 8, 9, 10] },   // ★[T2242] 버섯은 달로 — 7 ~ 10월(장마철 여름 버섯 + 가을 · 박용우 외 2010 한국환경생태학회지 24(6):657 · 660쪽 · PM 족보 1668) · `mo` 가 있으면 철 낱말(`se`) 대신 달력 정본의 달을 읽는다
   greens_patch:   { se: 'spring', stand: false, yearly: false },
   beehive:        { se: 'autumn', stand: true,  yearly: true },
 };
