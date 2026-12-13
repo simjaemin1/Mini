@@ -1,0 +1,2 @@
+{"f":"t2216/on80.obs.jsonl","days":32,"lastDay":130,"trips":886,"tripMedOfDayMed":19.3,"tripWMed":19,"tripP90max":35.1,"tripMax":123.3,"distMedOfMed":61,"distMax":153,"paved":39719,"pavedCut":530}
+{"f":"t2216/on16.obs.jsonl","days":32,"lastDay":130,"trips":736,"tripMedOfDayMed":18.8,"tripWMed":17.8,"tripP90max":90.7,"tripMax":398.8,"distMedOfMed":55,"distMax":101,"paved":36802,"pavedCut":540}

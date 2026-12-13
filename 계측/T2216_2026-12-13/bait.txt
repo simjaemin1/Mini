@@ -1,0 +1,3 @@
+// ── ① 손잡이 ──
+const KC = `const V=require('./server/villages'),E=require('./sim/economy-sim');console.log(JSON.stringify({v:V.T1422_SIDE_WORK,k:V._t1422Probe.kinds(),e:E.T1422_SIDE_WORK}));`;
+let K0 = {}, K1 = {}, K2 = {}, K3 = {}, KU = {};
