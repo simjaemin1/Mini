@@ -1,0 +1,136 @@
+{
+ "day": 20774,
+ "whole": [
+  {
+   "ms": 539,
+   "bytes": 18234972
+  },
+  {
+   "ms": 410,
+   "bytes": 18239132
+  },
+  {
+   "ms": 387,
+   "bytes": 18244339
+  }
+ ],
+ "keys": {
+  "v": {
+   "bytes": 1
+  },
+  "rng": {
+   "bytes": 49
+  },
+  "caravanId": {
+   "bytes": 4
+  },
+  "caravans": {
+   "bytes": 604130
+  },
+  "anchor": {
+   "bytes": 528
+  },
+  "t742": {
+   "bytes": 702860,
+   "packMs": [
+    22.6,
+    30.9,
+    24.8
+   ],
+   "packBytes": 702860
+  },
+  "t1034": {
+   "bytes": 6970484,
+   "packMs": [
+    64.8,
+    61.2,
+    63.5
+   ],
+   "packBytes": 6970812
+  },
+  "t1340": {
+   "bytes": 338070,
+   "packMs": [
+    4.5,
+    4,
+    3.8
+   ],
+   "packBytes": 338076
+  },
+  "t1517WarSnap": {
+   "bytes": 9618756,
+   "packMs": [
+    236.3,
+    260.6,
+    253.5
+   ],
+   "packBytes": 9629078
+  },
+  "t1167": {
+   "packMs": [
+    0.1,
+    0,
+    0
+   ],
+   "packBytes": 0
+  },
+  "t1321": {
+   "packMs": [
+    0.1,
+    0,
+    0
+   ],
+   "packBytes": 0
+  },
+  "t1324": {
+   "packMs": [
+    0.1,
+    0,
+    0
+   ],
+   "packBytes": 0
+  }
+ },
+ "sub": {
+  "t1340": {
+   "st": 280,
+   "at": 13,
+   "eff": 1498,
+   "nev": 328601,
+   "near": 7643
+  },
+  "t742": {
+   "vil.t1382Rt": 700110,
+   "vil.t719": 106,
+   "world.warSeq": 1,
+   "world.warStats": 342,
+   "vil.t1447Jobs": 4,
+   "villages.fertBox": 13,
+   "villages.wfBox": 1264,
+   "bandits.bTick": 2,
+   "zone.t1980SnowFoot": 20,
+   "zone.t1382RoadOff": 13,
+   "zone.t1382OreOff": 23,
+   "zone.t1962Vein": 433,
+   "zone.t1382Ord": 4,
+   "zone.t1382Gate": 4,
+   "zone.t1382Bld": 4,
+   "zone.t1382Tick": 4,
+   "zone.t1382TB": 4,
+   "zone.t2077Shelter": 16,
+   "zone.t1382Fish": 20,
+   "zone.fruitStore": 9,
+   "zone.t1382Mob": 4,
+   "zone.t1382Roads": 4,
+   "zone.t1372CG": 4,
+   "zone.t1372SS": 4,
+   "zone.tickN": 7
+  },
+  "t1517WarSnap": {
+   "version": 1,
+   "complete": 4,
+   "graph": 9618642,
+   "sha256": 66
+  }
+ }
+}

@@ -422,6 +422,9 @@ function onbJoinPlan(I, s, lot, inLot, K) {
   if (!s.lotOk) return null;
   const mine = I.myLot || null;
   if (mine) {
+    //   ★★[T2202 · PM 카드] 첫 집터(3×3)가 섰으면 간이 움집을 짓는 한 걸음씩(곡괭이 → 터파기 → 단계마다 모자란 재료 → 올리기 → 다 지음) — 표가 없으면 종전 칸
+    const hp = I.firstLot ? onbHomePlan(I, K, mine) : null;
+    if (hp) return hp;
     return { stage: 'build', item: '내 집 짓기', target: mine.inside ? null : { x: mine.x, y: mine.y },
       guide: ['내 터가 생겼습니다. 터 안에서 건축 판 ', K('Shift B'), ' 에서 움집 터파기를 고르십시오.'] };
   }
@@ -467,6 +470,71 @@ function onbClaimFetch(I, K, cost) {
     if (g) { g.claimStep = true; g.cItem = k; return g; }
   }
   return null;
+}
+// ★★[T2202 2026-12-13 · PM 카드 "터 잡은 손님이 화면 말만 따라 움집을 짓는가"] 「내 집 짓기」 — 터 칸 · 부탁 칸과 같은 사다리(`onbGetStep`)로 간이 움집까지 한 걸음씩.
+//   ⓐ 다 지었다 → 그 집이 주는 것 한 줄(지어낸 다음 걸음 0) ⓑ 움집터를 팠다 → 그 단계에 모자란 것 하나(중간재면 도끼 → 원재료 → 제작 [K] · 원재료면 얻는 걸음) → 다 있으면 올리기(단추 · 터 누름)
+//   ⓒ 아직 안 팠다 → 곡괭이(서버 간이 표 ① 의 도구 · 없으면 재료 → 제작 [K]) → 집터 아홉 칸 안에서 단추 · 건축 판 [Shift B] 의 간이 움집 터파기.
+//   단계 · 재료 · 레시피 · 도구 값은 전부 서버 표(welcome `uiCfg.firstLot` · 제작 `recipes`) — 클라 수 0 · 새 문 0. 표가 모자라면 null(= 종전 칸).
+//   ★순수 함수(입력 → 한 칸 · DOM 0) — 하네스(`test-t2163-body-step` ⑫)가 제품 글자 그대로 부른다.
+function onbHomePlan(I, K, mine) {
+  const FL = I.firstLot, ST = FL && FL.stages && FL.stages.small, RC = (FL && FL.recipes) || {};
+  if (!ST || !ST.length || !I.toolCfg || !I.bag) return null;
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const has = (k) => Math.floor(I.bag[k] || 0);
+  const R = I.recipes || {};
+  const list = (o, f) => { const q = Object.keys(o).map((k) => `${ko(k)} ${f(k)}개`); if (q.length < 2) return q.join(''); const last = q.pop(); return `${q.join(', ')}${jo(q[q.length - 1], '과', '와')} ${last}`; };
+  const base = { stage: 'build', item: '간이 움집 짓기', homeStep: true };
+  //   모자란 원재료 하나를 얻는 걸음(빈손에서 가까운 것 먼저 — 터 칸과 같은 차례)
+  const fetch = (want, pre, item) => {
+    const miss = Object.keys(want).filter((k) => has(k) < want[k]).sort((a, b) => onbQuestTier(I, a, want[a]) - onbQuestTier(I, b, want[b]));
+    for (const k of miss) { const g = onbGetStep(I, K, k, onbQuestTier(I, k, want[k]), pre, [], Object.assign({}, base, { item })); if (g) { g.homeStep = true; return g; } }
+    return Object.assign({}, base, { item, target: null, guide: [pre] });
+  };
+  //   손 도구 하나(곡괭이 · 도끼) — 가졌으면 null · 재료가 있으면 제작 [K] · 없으면 재료 걸음
+  const tool = (t, why) => {
+    if (onbToolHas(I, [t], false)) return null;
+    const cost = (R[t] && R[t].cost) || null, L = ko(t);
+    if (!cost) return null;
+    const pre = `${why}${L}${jo(L, '이', '가')} 있어야 합니다. ${L}에 ${list(cost, (k) => cost[k])}가 듭니다. 지금 ${list(cost, has)}가 있습니다. `;
+    if (Object.keys(cost).every((k) => has(k) >= cost[k])) return Object.assign({}, base, { item: `${L} 만들기`, target: null, guide: [`${pre}제작 창에서 ${L}${jo(L, '을', '를')} 만드십시오. 제작 창은 `, K('K'), ' 키로 엽니다.'] });
+    return fetch(cost, pre, `${L} 재료 모으기`);
+  };
+  if (I.myHut) {
+    return Object.assign({}, base, { item: '내 간이 움집', target: null, done: true,
+      guide: [I.fireCfg ? '간이 움집을 다 지었습니다. 움집 안은 지붕 아래입니다.' : '간이 움집을 다 지었습니다. 움집 안 화덕은 늘 타고 있어 곁에 서면 몸이 데워지고 그 불로 요리할 수 있습니다.'] });
+  }
+  const site = I.mySite;
+  if (site) {   //   ★6×4 움집터를 먼저 판 손님(T2202 앞 판 광산4 — 칸이 "움집 터파기"라 큰 집을 팜)도 그 터의 단계 표(`stages.big`)로 잇는다
+    const SS = site.small ? ST : (FL.stages.big || null), n = site.stage | 0, st = SS && SS[n];
+    if (!st) return null;
+    const need = st.need || {}, keys = Object.keys(need);
+    const lst = list(need, (k) => need[k]);
+    const head = `${site.small ? '간이 움집' : '움집'} ${SS.length}단계 가운데 ${n}단계를 마쳤습니다. ${st.label}에 ${lst}가 듭니다. 지금 ${list(need, has)}가 있습니다. `;
+    const miss = keys.find((k) => has(k) < need[k]);
+    if (!miss) {
+      return Object.assign({}, base, { item: st.label.replace(/^[①-⑳]\s*/, ''), btn: site.near ? 'hut' : undefined, target: site.near ? null : { x: site.x, y: site.y }, noun: '움집터',
+        guide: [`${head}움집터 곁에서 움집 올리기 단추를 누르거나 움집터를 누르십시오.`] });
+    }
+    const r = RC[miss];
+    if (!r) return fetch({ [miss]: need[miss] }, head, `${ko(miss)} 모으기`);
+    const L = ko(miss);
+    if (r.tool) { const tp = tool(r.tool, `${L}${jo(L, '을', '를')} 만들려면 `); if (tp) { tp.guide = [head].concat(tp.guide); return tp; } }
+    const per = Object.values(r.to)[0] || 1, times = Math.ceil((need[miss] - has(miss)) / per);
+    const raw = {}; for (const k of Object.keys(r.from)) raw[k] = r.from[k] * times;
+    if (Object.keys(raw).every((k) => has(k) >= raw[k])) {
+      return Object.assign({}, base, { item: `${L} 만들기`, target: null,
+        guide: [`${head}${L}${jo(L, '을', '를')} 만들 재료가 있습니다. 제작 창에서 ${L}${jo(L, '을', '를')} 만드십시오(${times}번). 제작 창은 `, K('K'), ' 키로 엽니다.'] });
+    }
+    return fetch(raw, `${head}${L} ${need[miss] - has(miss)}개를 만들려면 ${list(raw, (k) => raw[k])}가 있어야 합니다. 지금 ${list(raw, has)}가 있습니다. `, `${L} 재료 모으기`);
+  }
+  //   아직 안 팠다 — 곡괭이 → 집터 아홉 칸 안 → 단추 · 건축 판
+  const st0 = ST[0], lot = I.myLot9 || null;
+  if (st0.tool) { const tp = tool(st0.tool, `간이 움집은 ${st0.label.replace(/^[①-⑳]\s*/, '')}부터 합니다. 터를 파려면 `); if (tp) return tp; }
+  if (!lot) return null;
+  if (!lot.inside) return Object.assign({}, base, { item: '내 집터로 가기', target: { x: lot.x, y: lot.y }, noun: '내 집터', guide: ['곡괭이가 있습니다. 내 집터 아홉 칸 안으로 가십시오.'] });
+  return Object.assign({}, base, { item: '간이 움집 터파기', btn: 'small_hut', target: null,
+    guide: ['내 집터 아홉 칸 안입니다. 간이 움집 터파기 단추를 누르거나 건축 판 ', K('Shift B'), ' 에서 간이 움집 터파기를 고르고 집터 가운데를 누르십시오.'] });
 }
 // ══ ★★[T1341 2026-11-16 · ★재민 11-16 "스스로 집을 지을 수 있도록 유도 · 의뢰는 받아들임만 · 보상 없음"] 제 집 줄기 ═══════════════════
 //   켬(서버 손잡이 `T1341_OWN_HOUSE` → 온보딩 상태의 `own` 칸)일 때만 고른다 — 아니면 null(끔 = 종전 칸 그대로).
@@ -776,6 +844,8 @@ function onbToolPlan(I) {
       if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
       //   ★[T2188] hint 재료라도 그 자연물이 보이면 누를 키는 단다(hint 에는 키가 없어 "바위가 바로 앞입니다"에서 멈춤 · T2188 판 광산4 돌 부탁 칸 296초)
       else if (s.at) o.guide = o.guide.concat([' ', K('E'), ' 키로 줍습니다.']);
+      //   ★[T2202] hint 재료인데 그 자연물이 안 보이면 걸으라는 한 줄(hint 는 "어디서"만 말해 칸이 멈춤 · T2202 앞 판 어촌1 돌괭이 칸 1,400초 · 자갈 2/3)
+      else if (I.nearRes) o.guide = o.guide.concat([' ' + onbLookTxt(I, noun, s.cut, s.land)]);   // 본 칸을 읽을 수 있을 때만(입력에 없으면 종전 글)
       if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
     }
     return o;
@@ -1118,7 +1188,7 @@ function onbNextPlan(I) {
       target: home, gate: s.vid };
   }
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
-  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
+  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
   if (I.words) onbWordsApply(I, p, s, arr, homeName, off);   // ★[T1204] 켬 — 화살 대신 글로 방위 · 걸음(끔 · 입력에 없음 = 종전 계획 그대로)
   return p;
@@ -1151,6 +1221,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   if (p.stage === 'rest') noun = p.restFood ? p.noun : '쉼터';
   else if (p.stage === 'claim' && p.cItem && p.noun) noun = p.noun;   // ★[T2195] 터 값 모으기 — 나무 · 바위 · 덤불(자연물 목표)
   else if (p.stage === 'lot' || p.stage === 'claim') noun = '빈터';
+  else if (p.stage === 'build' && p.homeStep && p.noun) noun = p.noun;   // ★[T2202] 집 짓기 걸음 — 나무 · 바위 · 덤불 · 움집터 · 내 집터
   else if (p.stage === 'build') noun = '내 터';
   else if (p.stage === 'gather' && p.noun) noun = p.noun;   // ★[T1341] 집터 재료 — 나무 · 바위
   else if ((p.stage === 'fire' || p.stage === 'tool') && p.noun) noun = p.noun;   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
@@ -1201,6 +1272,11 @@ function onbNextInputs() {
         const _off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }, _me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) ? myAbsPredicted : null;
         return { firstLot: uiCfg.firstLot, myLot9: onbMyLot9(c, _off, _me), mySite: onbMySite(c, _off, _me), myHut: onbMyHut(c) };
       })() : {}) } : {}),
+    // ★[T2202] 켬(welcome `uiCfg.firstLot`)이고 제 집 줄기(`own`)가 없을 때 — 가입 줄기의 「내 집 짓기」도 같은 넷을 읽는다(첫 집터 가운데 · 내 움집터 · 다 지은 움집 · 단계 표)
+    ...((!(onbState && onbState.own) && typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot) ? (() => {
+      const _off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }, _me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) ? myAbsPredicted : null;
+      return { firstLot: uiCfg.firstLot, myLot9: onbMyLot9(c, _off, _me), mySite: onbMySite(c, _off, _me), myHut: onbMyHut(c) };
+    })() : {}),
     // ★[T1120] 다음 막힘 — 도구 문 표(welcome) · 레시피 · 짐 · 손 도구(가진 것 · 든 것) · 작업대 장비 칸 · 자연물 동사 이름(전부 이미 받은 것 · 읽기만)
     toolCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool) || null,
     recipes: (typeof recipes !== 'undefined' && recipes) || null,
@@ -1226,6 +1302,7 @@ function onbNextInputs() {
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
+    carry: (typeof myCarry !== 'undefined' && myCarry) ? { kg: +myCarry.kg || 0, cap: +myCarry.cap || 0, mv: myCarry.moveMult != null ? +myCarry.moveMult : null } : null,   // ★[T2202 덧] 짐 무게 · 가벼울 때 한도 · 걸음 배수(서버 `carry` 그대로 · 읽기만)
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
@@ -1473,12 +1550,33 @@ function onbNearRes(c, types) {
     for (let s = cell; s < L; s += cell) { const x = me.x + (t.x - me.x) * s / t.d, y = me.y + (t.y - me.y) * s / t.d; if (blocked(x, y)) return false; }
     return true;
   };
+  //   ★[T2202] 물가 개체는 뒤로 — 서버 맨손 E 는 선 자리 네 칸에 물이 있으면 물 갈래(마시기 · 갈대)가 먼저라 곁의 나무 · 바위를 안 캔다(`tryGather` 물가 갈래 ·
+  //     T2202 뒤 판 임업2: 물가 나무 "바로 앞 [E]"에서 갈대만 101번 · 1,270초). 개체 칸 둘레 여덟 칸에 물이 있으면 물가(`isWaterAtAbs` — 클라가 이미 그리는 물 칸) · 마른 것이 없으면 종전 그대로.
+  //   ★[T2208 ④] 물가 판정은 서버와 같은 가름(공용 정본 `public/water-e.js`) — 그 개체 앞(손님 쪽으로 닿는 거리 안 한 점)에 섰을 때 서버 E 가 물 칸을 먼저 고르면 물가
+  const W2208 = (typeof WaterE !== 'undefined' && WaterE) || null, ONB_E_REACH = 40;   // 닿는 거리(서버 GATHER_RANGE 48) 안쪽 — 판틀 · 사람이 "바로 앞"에 서는 자리
+  const wetFn = (x, y) => isWaterAtAbs(x, y);   // 갈대가 나는 큰 물(서버 `isWaterTileLocal` 과 같은 칸) — 개울 · 우물 곁은 갈대가 없어 서버도 자연물을 캔다
+  const wetAt = (W2208 && typeof isWaterAtAbs === 'function' && cell > 0) ? (t) => {
+    const s = Math.min(t.d, ONB_E_REACH), k = t.d > 0 ? s / t.d : 0, sx = t.x + (me.x - t.x) * k, sy = t.y + (me.y - t.y) * k;
+    return !W2208.resFirst(s, W2208.waterDist(sx, sy, wetFn, cell));
+  } : null;
   const out = cand.filter((t) => !t.land);
-  for (let i = 0; i < out.length; i++) if (clear(out[i])) { const t = out[i]; delete t.rr; return t; }
+  const dry = wetAt ? out.filter((t) => !wetAt(t)).concat(out.filter((t) => wetAt(t))) : out;
+  for (let i = 0; i < dry.length; i++) if (clear(dry[i])) { const t = dry[i]; delete t.rr; return t; }
   if (out.length) { const t = out[0]; delete t.rr; t.cut = true; return t; }   // 땅 밖 것이 있으나 곧게 안 닿음
   const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
 }
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+// ★★[T2202 덧 · PM 카드] 짐 한 줄 — 걸음 배수가 0.8 아래(서버 무게 곡선 `carry.js MOVE_CURVE` 의 1.5배 칸 = 0.8 · 카드 문턱)면 "짐 n kg(가벼울 때 25 kg) — 걸음이 느립니다" +
+//   터 걸음에 터 값을 다 들었으면 "터 값은 한 번에 들고 가야 합니다"(내려놓으라고 하지 않는다) · 아니면 "안 쓰는 것은 내려놓거나 곳간 · 상자에". 순수 함수 · 새 규칙 0 → 글 | ''.
+const ONB_CARRY_SLOW = 0.8;
+function onbCarryLine(I, p) {
+  const C = I && I.carry;
+  if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
+  const head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `;
+  const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
+  const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
+  return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 내려놓거나 곳간 · 상자에 두십시오.');
+}
 function onbEnsureNext() {
   let el = document.getElementById('onbNext');
   if (el) return el;
@@ -1488,7 +1586,7 @@ function onbEnsureNext() {
   el.className = 'hidden';
   el.innerHTML = '<div class="pane-head"><span>지금 할 일</span><span id="onbNextPlace" class="ph-sub ph-key"></span></div>'
     + '<div class="onb-next-body"><span id="onbNextArrow" class="onb-next-arrow"></span>'
-    + '<div class="onb-next-text"><div id="onbNextItem" class="onb-next-item"></div><div id="onbNextLand" class="onb-next-land hidden"></div><div id="onbNextGuide" class="onb-next-guide"></div>'
+    + '<div class="onb-next-text"><div id="onbNextItem" class="onb-next-item"></div><div id="onbNextLand" class="onb-next-land hidden"></div><div id="onbNextGuide" class="onb-next-guide"></div><div id="onbNextCarry" class="onb-next-land hidden"></div>'
     + '<button id="onbNextBtn" type="button" class="onb-next-btn hidden"></button></div></div>';   // ★[T1086] 단추 하나(마을 가입 · 터 잡기)
   host.appendChild(el);
   const bt = document.getElementById('onbNextBtn');
@@ -1577,6 +1675,9 @@ function onbNextRender() {
     const lt = lw ? lw.text : '';
     if (ll.dataset.t !== lt) { ll.dataset.t = lt; ll.textContent = lt; if (lt) ll.classList.remove('hidden'); else ll.classList.add('hidden'); }
   }
+  // ★[T2202 덧] 짐이 무거워 걸음이 느리면(서버 무게 판정 `myCarry.moveMult` < 0.8) 안내 줄 밑에 한 줄 — 무게 규칙 · 용량은 그대로(서버 값을 읽기만)
+  const ct = onbCarryLine(I, p), cl = document.getElementById('onbNextCarry');
+  if (cl && cl.dataset.t !== ct) { cl.dataset.t = ct; cl.textContent = ct; if (ct) cl.classList.remove('hidden'); else cl.classList.add('hidden'); }
   // 화살 — 화면에서 목표 쪽(사영된 두 점의 각) · 세계에는 아무것도 안 그린다
   const ar = document.getElementById('onbNextArrow');
   let ang = null;
