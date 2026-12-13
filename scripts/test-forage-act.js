@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 3   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 4   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-forage-act.js — 채집 행위 이식 (T347) ====================================
 //
 // ★왜 [설계/설계_생산_실체.md §1 · 재민 09-22 · 지시 T347]
@@ -1315,5 +1315,19 @@ console.log('\n⑫ 접점 심볼');
   ok(/world\.forageActItems/.test(VSRC), '⑫ 걷는 목록 주입이 생활층 한 곳이다(`world.forageActItems`)');
 }
 
+// ㉒ ★[T2210] 야생 군락 셋이 **화면에 그려지고 이름으로 불린다** — 종전엔 렌더 루프에 갈래가 없어 서버가 보낸 개체가 안 그려졌고(T2206 그림) 메뉴는 '채집' 한 단어였다.
+{
+  const RL = fs.readFileSync(path.join(ROOT, 'public', 'client', '34-m-renderloop.js'), 'utf8');
+  const SPR = fs.readFileSync(path.join(ROOT, 'public', 'client', '40-r2-sprites.js'), 'utf8');
+  const G3 = [['mushroom_patch', 'mushroom', '버섯 따기'], ['greens_patch', 'greens', '나물 뜯기'], ['beehive', 'hive', '꿀 따기']];
+  const drawn = (src) => G3.filter(([t, c]) => src.includes(`item.r.type === '${t}') drawGroveIso('${c}',`)).length;
+  const loaded = G3.filter(([, c]) => SPR.includes(`add('${c}', '${c}', 1)`) && new RegExp(`NATURE_BASE_W = \\{[^}]*\\b${c}: \\d+`).test(SPR)).length;
+  const IL = require(path.join(ROOT, 'server', 'itemlabel.js'));
+  const named = G3.filter(([t, , w]) => IL.RESOURCE_VERBS[t] === w).length;
+  ok(drawn(RL) === 3 && loaded === 3 && named === 3, '㉒ ★★[T2210] 버섯밭 · 나물밭 · 벌통 — 렌더 루프 갈래 셋 · 그림 싣기 · 기준 폭 · 메뉴 이름(버섯 따기 · 나물 뜯기 · 꿀 따기)', `그림 ${drawn(RL)} · 싣기 ${loaded} · 이름 ${named}`);
+  const line = RL.split('\n').find((l) => l.includes("item.r.type === 'beehive') drawGroveIso("));
+  const bait = line ? RL.replace(line + '\n', '') : RL;
+  ok(!!line && LB.spots(RL, bait) === 1 && drawn(bait) === 2, `㉒ ★미끼 — 벌통 그리기 줄을 지운 렌더 루프면 닻이 문다(자명 통과 아님) · 미끼 바꾼 자리 ${LB.spots(RL, bait)}`, `미끼 그림 ${drawn(bait)}`);
+}
 console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
