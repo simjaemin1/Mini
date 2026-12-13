@@ -2693,10 +2693,7 @@ function _t2204After() {
       const n = Math.max(0, w.force | 0), md = Math.max(1, w.marchDays | 0);
       _t2204Say(A, `우리 마을이 ${_t2204Name(D)}에 싸움을 걸었습니다. 마을 사람 ${n}명이 나서서 ${md}일쯤 걸어갑니다.`, { k: 'decl', o: _t2204Name(D), n });
     }
-    if (w.op === 'camp' && r.op !== 'camp' && w.phase === 'march') {
-      _t2204Say(A, `우리 마을 사람들이 ${_t2204Name(D)} 앞에 닿았습니다.`, null);
-      _t2204Say(D, `${_t2204Name(A)} 사람 ${Math.max(0, w.force | 0)}명이 우리 마을 앞에 와 있습니다.`, { k: 'come', o: _t2204Name(A), n: Math.max(0, w.force | 0) });
-    }
+    if (w._arriveDay != null) _t2204Arrive(w);   // 앞에 닿은 날(war-core 가 `_arriveDay` 를 세운 날 — 같은 날 돌격 결단으로 op 가 camp 를 건너뛰어도)
     if (w.op === 'withdraw' && r.op !== 'withdraw' && !r.res) {
       _t2204Say(A, `우리 마을 사람들이 ${_t2204Name(D)} 앞에서 싸우지 않고 물러납니다.`, { k: 'pullA', o: _t2204Name(D) });
       _t2204Say(D, `${_t2204Name(A)} 사람들이 싸우지 않고 물러갔습니다.`, { k: 'pullD', o: _t2204Name(A) });
@@ -2714,13 +2711,21 @@ function _t2204After() {
     if (prev.next !== t.next) { prev.next = t.next; _t2204Say(t.payer, `${_t2204Name(t.payee)}에 조공을 보냈습니다.`, { k: 'tribP', o: _t2204Name(t.payee) }); _t2204Say(t.payee, `${_t2204Name(t.payer)}에서 조공이 왔습니다.`, { k: 'tribR', o: _t2204Name(t.payer) }); }
   }
 }
+//   원정군이 앞에 닿았다 — 한 번만(제 표 `arrived`). 돌격 결단이 그날 daily 안에서 먼저 오면(교전 훅) 거기서 먼저 부른다.
+function _t2204Arrive(w) {
+  if (!_t2204Ok(w)) return; const r = _t2204Of(w); if (r.arrived) return; r.arrived = true;
+  const n = Math.max(0, w.force | 0);
+  _t2204Say(w.atk, `우리 마을 사람들이 ${_t2204Name(w.def)} 앞에 닿았습니다.`, null);
+  _t2204Say(w.def, `${_t2204Name(w.atk)} 사람 ${n}명이 우리 마을 앞에 와 있습니다.`, { k: 'come', o: _t2204Name(w.atk), n });
+}
 //   막는 대형이 섰다(긴급 소집 · 응전) — 막는 마을
 function _t2204Muster(w, n) { if (!_t2204Ok(w)) return; _t2204Say(w.def, `마을 사람 ${n | 0}명이 ${_t2204Name(w.atk)} 사람들을 막으러 회관 앞에 모였습니다.`, null); }
 //   싸움이 붙었다(교전 훅이 실체를 맡은 때)
-function _t2204Engage(w, took) {
+function _t2204Engage(w, took) {   // 돌격 결단(교전 훅이 실체를 맡음) — 원정군이 마을로 들이친다(맞붙음은 그 뒤 · 막으러 모임 알림이 따로 감)
   if (!took || !_t2204Ok(w)) return;
-  _t2204Say(w.atk, `${_t2204Name(w.def)}에서 싸움이 붙었습니다.`, null);
-  _t2204Say(w.def, `${_t2204Name(w.atk)} 사람들과 싸움이 붙었습니다.`, null);
+  _t2204Arrive(w);
+  _t2204Say(w.atk, `우리 마을 사람들이 ${require('./events').warRo(_t2204Name(w.def))} 쳐들어갑니다.`, null);
+  _t2204Say(w.def, `${_t2204Name(w.atk)} 사람들이 마을로 쳐들어옵니다.`, null);
 }
 //   결판(실체 교전 정산) — 정산 앞뒤의 진 쪽 곳간 먹을거리만 잰다(읽기)
 function _t2204Wrap(w, day, pre) {
@@ -27611,7 +27616,7 @@ function __rumorProbe() {
     rumor: Object.assign({}, L.rumorStats) };
 }
 
-module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: (v) => _t2204Who(v), say: (v, t, r) => _t2204Say(v, t, r), after: () => _t2204After(), pre: () => _t2204Pre(), engage: (w, k) => _t2204Engage(w, k), muster: (w, n) => _t2204Muster(w, n), wrap: (w, d, p) => _t2204Wrap(w, d, p), today: () => _warsToday(), map: _t2204W },   // ★[T2204] 하네스 문   // ★[T1638] 몸 상한 읽기(하네스 문)
+module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: (v) => _t2204Who(v), say: (v, t, r) => _t2204Say(v, t, r), after: () => _t2204After(), pre: () => _t2204Pre(), engage: (w, k) => _t2204Engage(w, k), arrive: (w) => _t2204Arrive(w), muster: (w, n) => _t2204Muster(w, n), wrap: (w, d, p) => _t2204Wrap(w, d, p), today: () => _warsToday(), map: _t2204W },   // ★[T2204] 하네스 문   // ★[T1638] 몸 상한 읽기(하네스 문)
   T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t2104Shift: (ms) => _t2104Shift(ms),

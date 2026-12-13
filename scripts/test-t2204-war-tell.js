@@ -13,6 +13,7 @@
 //   ④ 결판 줄의 수 = 장부 수(죽은 사람 = 정산 반환 · 끌려간 사람 = 포로 명부 · 먹을거리 = 진 쪽 곳간 먹을거리 줄어든 양)
 //   ⑤ 원정군이 돌아온 날 = 치는 마을 · 장부 사건 WAR 줄(접속 안 한 가입자가 다음 접속 촌장 말로 받는 줄) 에 같은 수
 //   ⑥ 읽기만 — 알림 함수(after · muster · engage)는 전쟁 칸 · 마을 곳간을 한 칸도 안 바꾼다 · 정산 반환 = 감싸지 않은 정산과 같음
+//   ⑦ 같은 날 돌격(닿은 날 daily 안에서 돌격 결단이 먼저 와 op 가 camp 를 건너뜀 — 손님 판 1 에서 실제로 남) — 앞에 닿음 알림은 돌격 알림 앞에 한 번만
 //   미끼(아이 프로세스가 villages.js 사본을 싣는다): B1 받는 이를 존 모두로 ⇒ ② 빨강 · B2 알림 함수가 전쟁 칸을 씀 ⇒ ⑥ 빨강
 // 실행: node scripts/test-t2204-war-tell.js
 'use strict';
@@ -60,6 +61,7 @@ if (!CHILD) {
     ok(x.five, '⑤ 돌아온 날 = 치는 마을 · 장부 사건 WAR 줄 수 = 같은 수(다음 접속 촌장 말)', JSON.stringify(a.rows));
     ok(x.six, '★⑥ 읽기만 — 알림 함수 앞뒤 전쟁 칸 · 곳간 같음 · 정산 반환 = 감싸지 않은 정산', JSON.stringify(a.same));
   }
+  ok(!!A.same && A.same.ok, '★⑦ 같은 날 돌격 — 앞에 닿음 알림이 돌격 알림 앞에 한 번만(손님 판 1 에서 빠졌던 것)', JSON.stringify(A.same));
   ok(!A.err, '아이 판 오류 없음', A.err || '');
   const b1 = good(B1), b2 = good(B2);
   ok(!B1.err && !(b1.lose.two && b1.win.two), '미끼 B1 받는 이를 존 모두로(바꾼 자리 villages.js _t2204Who 한 줄) ⇒ ② 빨강', B1.err || '');
@@ -127,5 +129,17 @@ for (const arm of ['lose', 'win']) {
   const same = { ok: s1 === s1b && s2 === s2b && s3 === s3b && s4 === s4b && s6 === s6b && JSON.stringify(ret) === JSON.stringify(bare), s1: s1 === s1b, s2: s2 === s2b, s3: s3 === s3b, s4: s4 === s4b, s6: s6 === s6b, ret: JSON.stringify(ret) === JSON.stringify(bare) };
   out[arm] = { log, res, rows: { ok: rowsOk, n: rows.length, lineD, lastD }, same };
   H.state.war = null;
+}
+{ // ⑦ 같은 날 돌격 — war daily 안에서 닿음(`_arriveDay`) + 돌격 결단(교전 훅)이 함께 오고, 하루 끝 after 는 그 뒤
+  const A = mkVil('광산6', 7, 100, 100, 9000), D = mkVil('농촌19', 48, 200, 100, 8000);
+  const log = []; const px = (c) => c * 32 + 16;
+  const P = new Map([['dGuest', { name: 'dGuest', ws: {}, member: null, x: px(201), y: px(99) }], ['aMem', { name: 'aMem', ws: {}, member: { vid: 7, zone: 'hanbando' }, x: px(400), y: px(400) }]]);
+  const w = { id: 77, atk: A, def: D, casus: 'territory', force: 44, marchDays: 1, phase: 'march', op: 'march' };
+  const war = { WARS: [w], TRIBUTES: [] };
+  V.__p3Bind({ zoneId: 'hanbando', villages: [A, D], war, deps: { players: P, t2204Tell: (p, text) => log.push({ who: p.name, text }) } });
+  const T = V.__t2204; T.after();   // 선포
+  w.op = 'assault'; w._arriveDay = 366; w.phase = 'battle'; T.engage(w, true); T.after(); T.after();
+  const d = log.filter((l) => l.who === 'dGuest').map((l) => l.text);
+  out.same = { ok: d.length === 2 && /앞에 와 있습니다/.test(d[0]) && /쳐들어옵니다/.test(d[1]) && log.filter((l) => l.who === 'aMem' && /쳐들어갑니다/.test(l.text) && l.text.includes('농촌19로')).length === 1, d, a: log.filter((l) => l.who === 'aMem').map((l) => l.text) };
 }
 console.log(JSON.stringify(out));

@@ -5815,6 +5815,8 @@ const LINES = {
 // ★[T2204] 제 마을 싸움 한 줄 — 마을이 센 수만(승산 · 내부 수 없음). polite = 하십시오체(마을 소식) · 아니면 하게체(촌장 말)
 // ★[T2204] 마을 이름 + 와/과 — 이름이 숫자로 끝난다(농촌19 · 광산6) · 숫자는 읽는 소리로(영 일 이 삼 사 오 육 칠 팔 구)
 function warWa(word) { const w = String(word || ''); const ch = w.slice(-1); if (/[0-9]/.test(ch)) return w + ('0136 78'.indexOf(ch) >= 0 && ch !== ' ' ? '과' : '와'); return w + josa(w, '과', '와'); }
+// ★[T2204] 마을 이름 + 로/으로 — ㄹ 받침 · 받침 없음 = 로 · 그 밖 받침 = 으로(숫자는 읽는 소리 — 1 일 · 7 칠 · 8 팔 = ㄹ)
+function warRo(word) { const w = String(word || ''); const ch = w.slice(-1); if (/[0-9]/.test(ch)) return w + ('036'.indexOf(ch) >= 0 ? '으로' : '로'); const c = ch.charCodeAt(0); if (!(c >= 0xac00 && c <= 0xd7a3)) return w + '로'; const b = (c - 0xac00) % 28; return w + ((b === 0 || b === 8) ? '로' : '으로'); }
 function warLine(ev, polite) {
   const m = ev.meta || {}, o = m.o || '이웃 마을', k = String(ev.item || ''), P = !!polite;
   const dead = (m.d > 0) ? (P ? ` 우리 쪽 ${m.d}명이 죽었습니다.` : ` 우리 쪽 ${m.d}명이 죽었네.`) : '';
@@ -5970,7 +5972,7 @@ function deliverToVillage(a) {
     rew: rewPaid, rewN, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req };
 }
 
-module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, warLine, briefLine, boardLine, newsLine, traceItem, traceParts,   // ★[T1535] 흔적 줄의 칸
+module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, warRo, warLine, briefLine, boardLine, newsLine, traceItem, traceParts,   // ★[T1535] 흔적 줄의 칸
   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
