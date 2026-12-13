@@ -12612,7 +12612,20 @@ module.exports = {
     return vmax * dt;
   }
 
+  // ★★[T2194 · PM 결정 "가장 흔한 걸음(키 하나 = 화면 곧은 쪽 = 세계 두 축)이 나무 줄기에서 멎는 것은 고친다"] **나무 접선 한 걸음** — 서버 `movePlayerStep` · 클라 `predictStep` 이 같은 함수를 부른다.
+  //   (px, py) 에서 (dx, dy) 만큼 가려다 원 콜라이더(중심 cx, cy)에 막혔을 때: 중심 → 나를 향한 반지름에 수직인 두 쪽 가운데 **가던 쪽**으로 **같은 길이** — T194 한 축 갈래의 그 셈 그대로
+  //   (정면 = 내적 0 이면 (−ry, rx) 쪽 · 한 축 갈래와 같은 규칙 — 두 축 입력의 정면은 내적이 0 이 아니라 부동소수 찌꺼기(±1e-15)라
+  //    그대로 부호를 보면 고름이 쪽마다 엇갈린다 ⇒ 길이 × 1e-9 안의 내적은 0 으로 본다). 반지름 · 길이가 0 이면 null.
+  function treeTangent(px, py, dx, dy, cx, cy) {
+    var L = Math.hypot(dx, dy), rx = px - cx, ry = py - cy, rl = Math.hypot(rx, ry);
+    if (!(rl > 1e-6) || !(L > 1e-6)) return null;
+    var tx = -ry / rl, ty = rx / rl;
+    if (tx * dx + ty * dy < -1e-9 * L) { tx = -tx; ty = -ty; }
+    return { x: px + tx * L, y: py + ty * L };
+  }
+
   var API = {
+    treeTangent: treeTangent,
     DEFAULTS: DEFAULTS,
     paramsFrom: paramsFrom,
     maxSpeedOf: maxSpeedOf,

@@ -6,8 +6,8 @@
 //   「지금 할 일」 칸 · 서버 깸 알림 둘 다 물 말 0. 깨어난 알림(서버 글 · 들 죽음 길 · 마을 안 T88 ② 길)에 길 걸음 · 방위 한 줄을 붙인다.
 // 판(운영 함수 그대로 — 존 아이가 마을 켜고 뜬다):
 //   ⓐ 네 마을(농촌22 · 어촌1 · 광산4 · 임업2 — 없으면 쉼터 선 앞 넷) 쉼터 문 앞에서 줄이 가리킨 쪽 · 걸음 = 하네스 따로 짠 길 찾기(8방 · 120걸음)와 맞음(±3걸음 · 방위 여덟 갈래)
-//   ⓑ 60걸음 안에 바다뿐인 자리 — 줄 없음(바다는 안 가리킴)
-//   ⓒ 60걸음 안에 민물이 없는 자리(첫 민물 64걸음 넘게) — 줄 없음
+//   ⓑ 60걸음 안에 바다뿐인 자리 — 가까운 줄 없음(바다는 안 가리킴 · ★[T2190] 먼 민물이 있으면 "멀리" 줄은 선다)
+//   ⓒ 60걸음 안에 민물이 없는 자리(첫 민물 64걸음 넘게) — ★[T2190 PM 결정] "마실 물은 멀리 …" 줄(종전 = 줄 없음)
 //   ⓓ 들에서 굶어 쓰러져(죽음 길) 깬 알림 · 마을 안에서 쓰러져(T88 ②) 깬 알림 · 추위로 쓰러져(죽 없음) 깬 알림 — 셋 다 끝에 그 자리의 줄
 // 미끼: ㉠ 알림에 안 붙임 → ⓓ 빨강 · ㉡ 바다도 물로 침 → ⓑ 빨강 · ㉢ 60걸음 상한을 200 으로 → ⓒ 빨강
 'use strict';
@@ -124,10 +124,10 @@ ok(R.vils >= 4 && R.a && R.a.length === 4, '[전제] 쉼터 선 마을 넷 넘�
 const A_ = (o) => o && o.line && o.refSteps != null && ((o.legs === 1 && Math.abs(o.steps - o.refSteps) <= 3 && o.refDirs.includes(o.dir) && new RegExp(`^마실 물은 ${o.dir}으로 ${o.steps}걸음쯤에 있습니다\\.$`).test(o.line))
   || (o.steps >= o.refSteps - 1 && /^마실 물은 (먼저 \S.*?으로 \d+걸음, 거기서 \S.*?(으로 \d+걸음쯤에 있습니다|에 있습니다\(모두 \d+걸음쯤\))|\S.*?으로 \d+걸음쯤에 있습니다)\.$/.test(o.line)));
 for (const o of (R.a || [])) ok(A_(o), `ⓐ ${o.name} 쉼터 문 앞 — 곧게 닿는 줄이면 쪽 · 걸음이 따로 짠 길 찾기와 맞음(±3 · 여덟 갈래) · 마디 글이면 걸음 ≥ 땅 길`, JSON.stringify(o));
-const B_ = (o) => o && o.sea != null && o.line === null;
-ok(B_(R.b), 'ⓑ ★60걸음 안에 바다뿐인 자리 — 줄 없음', JSON.stringify(R.b));
-const C_ = (o) => o && o.fresh > 64 && o.line === null;
-ok(C_(R.c), 'ⓒ ★첫 민물이 64걸음 넘는 자리 — 줄 없음', JSON.stringify(R.c));
+const B_ = (o) => o && o.sea != null && (o.line === null || /^마실 물은 멀리 /.test(o.line));
+ok(B_(R.b), 'ⓑ ★60걸음 안에 바다뿐인 자리 — 가까운 줄 없음(없거나 먼 민물 "멀리" 줄)', JSON.stringify(R.b));
+const C_ = (o) => o && o.fresh > 64 && typeof o.line === 'string' && /^마실 물은 멀리 /.test(o.line);
+ok(C_(R.c), 'ⓒ ★첫 민물이 64걸음 넘는 자리 — "마실 물은 멀리 …" 줄(T2190)', JSON.stringify(R.c));
 const D_ = (o, wild) => o && o.down && o.up && o.wild === wild && o.want && o.note.endsWith(' ' + o.want);
 ok(D_(R.d && R.d.wild, true), 'ⓓ ★들에서 굶어 쓰러져(죽음 길) 깬 알림 끝에 그 자리 물 줄', JSON.stringify(R.d && R.d.wild));
 ok(D_(R.d && R.d.inv, false), 'ⓓ ★마을 안에서 쓰러져(T88 ②) 깬 알림 끝에 물 줄', JSON.stringify(R.d && R.d.inv));
