@@ -2013,7 +2013,15 @@ const mkLedgerGeo = (world, geo, cfg) => {
   if (tgt) {
     const v = tgt.v, R = tgt.r, VID = tgt.vid;
     // 갚을 잉여를 넉넉히 — 검사 대상이 아닌 전제를 고정한다(축소·미게시로 갈라지면 값을 못 견준다)
-    const pay = makePayable(v, R, DEP2, 1000000);
+    // ★[land1155 2026-12-13] 잉여를 붓는 품목 = 장부가 **먼저 고를 후보**여야 한다(`events.js` 후보 정렬 = 글럿 래치가 선 것 → 지불 가능량 순).
+    //   종전은 납품 표 첫 품목(fruit)에만 부었다. 자급 나무 고침(`T1725_WOOD_NEED` 켬 기본) 뒤 이 마을에 진짜 나무 잉여(글럿 220)가 생기자
+    //   채택 장부는 나무 54 로 전액 · 되돌림 장부는 나무가 모자라(×4.25) fruit 로 넘어가 ㊼b2 가 갈렸다 —
+    //   제품 결함이 아니라 픽스처가 "첫 후보 = 부은 품목"을 가정하고 있었다(위 T17 주석과 같은 꼴). 단언은 그대로다.
+    const glutPay = [...DEP2].filter((r) => r !== R && (+v.storage[r] || 0) > 0
+      && (LF.detOf(VID, r) || {}).glut && (LC.detOf(VID, r) || {}).glut)
+      .sort((a, b) => (+v.storage[b] || 0) - (+v.storage[a] || 0))[0] || null;
+    if (glutPay) v.storage[glutPay] = 1000000;
+    const pay = glutPay || makePayable(v, R, DEP2, 1000000);
     ok(!!pay, '㊼1 전제: 이 마을이 **전액 갚을 수 있다**(축소·미게시가 아니라 값을 견주는 검사다)', `${pay}`);
 
     const ema = +((v._consEMA || {})[R]) || 0;
