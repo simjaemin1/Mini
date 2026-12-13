@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
 // @bait 1
-// === scripts/test-t2224-lot-floor-keep.js — 제 집터 바닥 짐은 안 사라진다 (T2224 · 끔 기본 `T2224_LOT_FLOOR_KEEP`) · 실제 존 ==========
+// === scripts/test-t2224-lot-floor-keep.js — 제 집터 바닥 짐은 안 사라진다 (T2224 · 켬 기본(T2229) `T2224_LOT_FLOOR_KEEP` · `=0` 끔) · 실제 존 ==========
 //
 // ★왜: T2219 — 새 손님이 첫 30분에 짐을 두고 다시 찾을 곳이 없었다(바닥 10분 뒤 사라짐 · 상자 못 만듦 · 곳간은 기부 · 움집 칸 없음).
 //   PM 결정: 임자 있는 사유지(kind 'personal') 칸 위 바닥 짐은 10분 쓸기에서 뺀다(땅 기준 · 줍기는 종전 그대로 누구나).
@@ -10,7 +10,7 @@
 //      ② 놓은 뒤 선 터도 10분이 찬 쓸기에서 붙잡는다(땅 기준)
 //      ③ 터를 포기하면 그 순간부터 10분 — 9분 뒤 남고 10분 넘으면 사라진다
 //      ④ 껐다 켜도 남는다 — 앞 존이 표에 쓰고 내린 뒤 같은 DB 로 뜬 존에 그 짐이 되살아나고, 11분 쓸기에도 남는다
-//   끔(미설정) ⑤ 터 안 짐도 11분 뒤 사라진다 · 표 `lot_floor_items` 를 만들지 않는다(종전 그대로)
+//   끔(`=0`) ⑤ 터 안 짐도 11분 뒤 사라진다 · 표 `lot_floor_items` 를 만들지 않는다(종전 그대로)
 //   미끼 하나 — 쓸기의 켬 한 줄을 걷으면 ①이 빨강
 // 실행: node scripts/test-t2224-lot-floor-keep.js
 'use strict';
@@ -37,7 +37,7 @@ if (ARM) {
   }
   const LT = require('./lib-tmp');
   const on = ARM !== 'off';
-  if (on) process.env.T2224_LOT_FLOOR_KEEP = '1'; else delete process.env.T2224_LOT_FLOOR_KEEP;
+  if (on) process.env.T2224_LOT_FLOOR_KEEP = '1'; else process.env.T2224_LOT_FLOOR_KEEP = '0';   // [T2229] 켬 기본 — 끔 팔은 '0'
   process.env.ZONE_ID = 'hanbando';
   process.env.PORT = String(require('./lib-port').port(38470 + ({ on: 0, off: 1, bait: 2, save: 3, load: 4 }[ARM] | 0)));
   process.env.DB_PATH = (ARM === 'save' || ARM === 'load') ? process.env.T2224_DBR : LT.file('t2224_' + ARM, '.db');   // 껐다 켬 두 판은 부모가 지은 한 DB(부모 판 끝에 지움)
@@ -68,7 +68,7 @@ if (ARM) {
   const has = (ids) => ids.filter((k) => G.has(k)).length;
   const cnt = (ids) => ids.reduce((a, k) => a + (G.has(k) ? G.get(k).count : 0), 0);
   const table = () => { try { return ZDB.db.prepare("SELECT name FROM sqlite_master WHERE name = 'lot_floor_items'").all().length ? ZDB.db.prepare('SELECT COUNT(*) n FROM lot_floor_items').get().n : -1; } catch (e) { return -2; } };
-  const out = { arm: ARM, swapN, on: H.t2224().on };
+  const out = { arm: ARM, swapN, on: H.t2224().on, half: H.t2224().half };
   const _now = Date.now;
   const sweepAt = (t) => { Date.now = () => t; try { H._groundSweep(); } finally { Date.now = _now; } };   // 정본 쓸기를 그 시각으로(벽시계만 밂)
   const T0 = Date.now();
@@ -139,12 +139,13 @@ ok(ON.s11.inLeft === ON.drop.inN && ON.s11.inCount === 30, '★① 터 안 돌 3
 ok(ON.s11.outLeft === 0 && ON.drop.outN >= 1, '★① 터 밖 돌 30 — 11분 뒤 사라짐(종전 10분)', `남은 ${ON.s11.outLeft}/${ON.drop.outN}`);
 ok(ON.late.left >= 1, '★② 놓은 뒤 선 터 — 10분 찬 쓸기에서 붙잡음(땅 기준)', `남은 ${ON.late.left}`);
 ok(ON.aband.a20 >= 1 && ON.aband.aU >= 1 && ON.aband.a9 >= 1 && ON.aband.a10 === 0, '★③ 터 포기 — 그 순간부터 10분(9분 뒤 남음 · 10분 넘으면 사라짐)', `20분 ${ON.aband.a20} · 포기 순간 ${ON.aband.aU} · +9분 ${ON.aband.a9} · +10분 ${ON.aband.a10}`);
+ok(ON.half === 2.5, '[T2229] welcome `uiCfg.lotFloor.half` — 걸음 0.5 가 되는 짐 비율을 무게 곡선에서 거꾸로 셈(2.0 → 0.6 · 3.0 → 0.4 사이 = 2.5)', `half ${ON.half}`);
 ok(ON.rows5s === ON.drop.inN && ON.rowsEnd >= 0, '켬 — 쓸기 끝에 꼬리표 짐만 표에 씀(터 밖 짐은 안 씀)', `5초 쓸기 뒤 행 ${ON.rows5s} · 끝 ${ON.rowsEnd}`);
 console.log('\n껐다 켬(같은 DB · 앞 존 내림 → 새 존 부팅)');
 ok(SV.rows === SV.drop.inN && SV.s11.inCount === 30, '④ 앞 존 — 터 안 돌 30 을 표에 씀', `행 ${SV.rows} · 쓴 바이트 ${SV.stat.bytes} · 맞춤 ${SV.flushMs.toFixed(3)} ms`);
 ok(LD.restored.n === SV.drop.inN && LD.restored.count === 30 && LD.restored.stat.restored === SV.drop.inN && LD.restored.stat.tagged >= LD.restored.n, '★④ 새 존 — 부팅 때 돌 30 이 되살아나고 터 꼬리표를 다시 닮', `꾸러미 ${LD.restored.n} · 돌 ${LD.restored.count} · 되살림 ${LD.restored.stat.restored} · 꼬리표 ${LD.restored.stat.tagged}`);
 ok(LD.load11.left === LD.restored.n && LD.load11.count === 30, '★④ 되살아난 짐 — 11분 쓸기에도 남음', `돌 ${LD.load11.count}`);
-console.log('\n끔(미설정)');
+console.log('\n끔(`=0`)');
 ok(!OFF.on && OFF.s11.inLeft === 0 && OFF.s11.outLeft === 0, '★⑤ 끔 — 터 안 짐도 11분 뒤 사라짐(종전 그대로)', `터 안 남은 ${OFF.s11.inLeft} · 밖 ${OFF.s11.outLeft}`);
 ok(OFF.rows5s === -1 && OFF.drop.tagged === 0, '⑤ 끔 — 표 `lot_floor_items` 를 안 만들고 꼬리표 0', `표 ${OFF.rows5s} · 꼬리표 ${OFF.drop.tagged}`);
 console.log('\n미끼');
