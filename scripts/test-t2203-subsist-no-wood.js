@@ -63,6 +63,8 @@ function parent() {
   console.log('[③ T1725 와 함께]');
   const B = run({ T2203_SUBSIST_NO_WOOD: '1', T1725_WOOD_NEED: '1' }), C = run({ T1725_WOOD_NEED: '1' });
   ok(zero(B, ['wood']) && zero(C, ['wood']) && B.tg === C.tg, 'T1725 켬이면 그쪽 그대로(나무 인출 0 · 목표 같음)', B && `${B.tg.toFixed(3)} ↔ ${C && C.tg.toFixed(3)}`);
+  const D = run({ T1725_WOOD_NEED: null });
+  ok(zero(D, ['wood']) && took(D, ['stone', 'honey']), '[T2203 켬 커밋] T1725 미설정 = 켬(켬 기본 · 나무 인출 0 · 되돌림 \'0\')', sh(D));
   console.log('[미끼 — 빨강이어야 한다]');
   const M = run({ T2203_SUBSIST_NO_WOOD: '1', T2203_MUTANT: 'skip' });
   ok(M && !zero(M, ['wood']), '미끼 skip(건너뛰는 줄 없음) — ② 가 문다(바꾼 자리 economy-sim-v2.js tickSubsistence)', sh(M));
