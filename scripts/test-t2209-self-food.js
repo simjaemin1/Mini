@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 5   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) — 미끼 판정 줄 5개 · 바꾼 자리 다 1
+// @bait 9   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) — 미끼 판정 줄 9개 · 바꾼 자리 다 1
 // === scripts/test-t2209-self-food.js — T2209 집이 선 마을 사람의 「지금 할 일」이 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련을 건다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
@@ -180,6 +180,47 @@ function rows(src) {
   sea.add((CX + 1) + ',' + CY);
   const w2 = vm.runInContext('onbFishWater(__c)', C);
   r.seaAdj = !!w2 && w2.adj === true;
+  // ★[T2240] 낚을 물 = 서버 낚시 자리(지형 물 칸 · 바다) — 개울 · 지형 밖 물 칸(도랑)은 뺌 · 거절 받은 선 자리 둘레는 뒤로
+  {
+    const Cf = load(src, { vv: true });
+    const terr = new Set([(CX + 4) + ',' + CY]), ditch = new Set([(CX - 1) + ',' + CY]), strm = new Set([(CX + 1) + ',' + CY]);
+    const key = (x, y) => Math.floor(x / CELL) + ',' + Math.floor(y / CELL);
+    Cf.clientFindZoneAt = () => ({ id: 'z', worldOffsetX: 0, worldOffsetY: 0 });
+    Cf.window = { Terrain: { isWaterCellLocal: (z, lx, ly) => terr.has(key(lx, ly)) } };
+    Cf.isWaterAtAbs = (x, y) => terr.has(key(x, y)) || ditch.has(key(x, y));
+    Cf.isStreamAtAbs = (x, y) => strm.has(key(x, y));
+    Cf.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 } };
+    const f1 = vm.runInContext('onbFishWater(__c)', Cf);
+    r.fwStream = !!f1 && !f1.adj && f1.x === px(4, 0).x && f1.y === px(4, 0).y;
+    r.fwStreamTxt = JSON.stringify(f1);
+    terr.add((CX + 1) + ',' + CY); strm.clear();
+    const f2 = vm.runInContext('onbFishWater(__c)', Cf);
+    vm.runInContext("onbFishNote('🎣 여기서는 물에 닿지 않습니다. 물가로 더 가까이 가십시오.')", Cf);
+    const f3 = vm.runInContext('onbFishWater(__c)', Cf);
+    r.fwBad = !!f2 && f2.adj === true && !!f3 && !f3.adj && f3.x === px(4, 0).x;
+    r.fwBadTxt = JSON.stringify([f2, f3]);
+  }
+  // ★[T2240] 제 집은 한 번 보면 기억 — 덩이가 내려가 건물이 안 보여도 집 선 사람 · 헐림을 받으면 내림
+  {
+    const Ch = load(src, { vv: true });
+    Ch.myPlayerId = 'me';
+    const bs = new Map([['h1', { id: 'h1', type: 'hut', data: { owner: 'me' } }]]);
+    Ch.__c = { buildings: bs };
+    const h1 = vm.runInContext('onbMyHome(__c)', Ch);
+    bs.clear();
+    const h2 = vm.runInContext('onbMyHome(__c)', Ch);
+    vm.runInContext("onbHomeGone('h1')", Ch);
+    const h3 = vm.runInContext('onbMyHome(__c)', Ch);
+    r.homeMem = h1 === true && h2 === true && h3 === false;
+  }
+  // ★[T2240] 날 물고기를 쥐고 제 불이 없으면 불 사다리(도구 칸이어도)가 낚싯대 걸음보다 먼저
+  {
+    const Cr = load(src, { vv: true });
+    Cr.onbFirePlan = () => ({ stage: 'tool', item: '조잡한 돌도끼 만들기', target: null, guide: ['돌도끼가 있어야 나무를 벱니다.'] });
+    const g = self(Cr, baseI({ bag: { fish_mackerel: 1 }, fishWater: () => W }));
+    r.rawFire = !!g && g.selfFood === 'fire' && g.item === '조잡한 돌도끼 만들기' && txt(g).indexOf('구울 불이 없습니다') >= 0;
+    r.rawFireTxt = g ? `${g.selfFood}/${g.item}` : 'null';
+  }
   return r;
 }
 
@@ -222,6 +263,10 @@ ok(R.bVv, 'ⓑ 마을 창 켬 → [Shift G] 글이 "마을 창"');
 ok(R.bOld, 'ⓑ 마을 창 끔 → 종전 "게시판" 글');
 ok(R.seaFar, '물 찾기 — 바다도 낚을 물(가장 가까운 칸)');
 ok(R.seaAdj, '물 찾기 — 바로 옆이면 adj');
+ok(R.fwStream, '★[T2240] 낚을 물 — 개울 · 도랑(지형 밖 물 칸)은 물가가 아님 → 지형 물 칸 쪽', R.fwStreamTxt);
+ok(R.fwBad, '★[T2240] 서버가 "물에 닿지 않습니다"로 거절한 선 자리 → 그 둘레 물을 빼고 다음 물로', R.fwBadTxt);
+ok(R.homeMem, '★[T2240] 제 집 기억 — 안 보여도 집 선 사람 · 헐림을 받으면 내림');
+ok(R.rawFire, '★[T2240] 날 물고기 · 제 불 없음 → 불 사다리(도구 칸)가 낚싯대보다 먼저', R.rawFireTxt);
 
 console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 함) ──');
 {
@@ -266,6 +311,17 @@ function cookRows(src) {
   const a = '      const cost = r.cost || {}, prod = r.produces || {};\n', b = '      const cost = r.cost, prod = r.produces;\n';
   const n = PANEL.split(a).length - 1, P2 = cookRows(PANEL.split(a).join(b));
   ok(n === 1 && (P2.err || P2.n !== 3), '★미끼 ⑤ 덧 — 없는 produces 를 그대로 읽으면(바꾼 자리 1) 던져 빨강', `바꾼 자리 ${n}`);
+}
+{
+  const bb = (a, b, key) => { const n = LOB.split(a).length - 1, B = rows(LOB.split(a).join(b)); return { n, red: !B[key] }; };
+  const b6 = bb('  const wet = (x, y) => onbFishable(x, y) && ', '  const wet = (x, y) => (onbFishable(x, y) || isStreamAtAbs(x, y)) && ', 'fwStream');
+  ok(b6.n === 1 && b6.red, '★미끼 ⑥ ★[T2240] 개울을 다시 낚을 물로 치면(바꾼 자리 1) 빨강', `바꾼 자리 ${b6.n}`);
+  const b7 = bb('  onbFishBad.set(k, (onbFishBad.get(k) || 0) + 1);\n', '', 'fwBad');
+  ok(b7.n === 1 && b7.red, '★미끼 ⑦ ★[T2240] 거절 받은 선 자리를 잊으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b7.n}`);
+  const b8 = bb('  return !!(onbHomeSeen && onbHomeSeen.who === who);\n', '  return false;\n', 'homeMem');
+  ok(b8.n === 1 && b8.red, '★미끼 ⑧ ★[T2240] 제 집 기억을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b8.n}`);
+  const b9 = bb('    if (fp) { fp.guide = [', "    if (fp && fp.stage === 'fire') { fp.guide = [", 'rawFire');
+  ok(b9.n === 1 && b9.red, '★미끼 ⑨ ★[T2240] 불 사다리를 fire 단계만 받으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b9.n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -601,9 +601,13 @@ function onbMyHome(c) {
   if (!c || !c.buildings) return false;
   const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null;
   if (!who) return false;
-  for (const b of c.buildings.values()) if (b && (b.type === 'hut_site' || b.type === 'hut') && (((b.data && b.data.owner) || b.ownerId) === who)) return true;
-  return false;
+  for (const [bid, b] of c.buildings) if (b && (b.type === 'hut_site' || b.type === 'hut') && (((b.data && b.data.owner) || b.ownerId) === who)) { onbHomeSeen = { id: b.id != null ? b.id : bid, who }; return true; }
+  //   ★[T2240 · PM] 한 번 본 제 집은 그 판 동안 기억 — 본 칸 밖으로 나가 건물이 내려져도(덩이 내림) 집 선 사람으로 남는다(어촌2 쉬어 가기 약 580초). 헐림(`building_removed`)을 받으면 `onbHomeGone` 이 내린다.
+  return !!(onbHomeSeen && onbHomeSeen.who === who);
 }
+let onbHomeSeen = null;   // ★[T2240] 본 제 집 { id, who }
+// ★[T2240] 서버가 건물을 헐었다고 알리면(덩이 내림이 아니라 `building_removed`) 그것이 기억한 제 집일 때 내린다
+function onbHomeGone(id) { if (onbHomeSeen && onbHomeSeen.id != null && onbHomeSeen.id === id) onbHomeSeen = null; }
 // ★[T1086] 빈터 안 제 개인 사유지(첫 칸) — 클라가 이미 받은 사유지(`claim_added` · 존 로컬)를 읽기만 한다. { x, y 절대 중심, inside } | null
 function onbMyLot(c, off, me) {
   const s = onbState;
@@ -1257,7 +1261,8 @@ function onbSelfFoodPlan(I, K) {
     if (lf) return { stage: 'self', item: `${dish} 굽기`, noun: '내 모닥불', target: { x: lf.x, y: lf.y }, selfFood: 'cook',
       guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구우려면 내 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] };
     const fp = (typeof onbFirePlan === 'function') ? onbFirePlan(I, K) : null;
-    if (fp && fp.stage === 'fire') { fp.guide = [`가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.selfFood = 'fire'; return fp; }
+    //   ★[T2240 · PM] 불 사다리의 어느 걸음이든(재료 · 도구 사다리 `onbToolPlan` 칸 포함) 낚싯대 걸음보다 먼저 — 종전은 'fire' 단계만 받아 도구 칸이면 낚싯대로 빠졌다(T2227 그림 판)
+    if (fp) { fp.guide = [`가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.selfFood = 'fire'; return fp; }
   }
   if (lowFood || I.selfLadder) {   // ★[T2227 · PM] 시작한 사다리는 끝까지(낚싯대 재료를 모으기 시작했으면 베리가 들어와도 낚시 · 굽기까지)
     //   ① 낚시 — 본 칸의 물(바다 포함) · 막대 낚싯대 사다리
@@ -1409,13 +1414,38 @@ function onbCookJob() {
   return null;
 }
 // ★[T2209] 본 칸에서 가장 가까운 낚을 물(바다 · 강 · 못 — 마실 물 `onbWaterNear` 과 달리 바다도) → { x, y 절대, d } | { adj: true } | null
+//   ★[T2240 · PM] 낚을 물 = 서버 낚시 자리 술어(`_castTargetFor` — `isWaterTileLocal` 이고 `Fishing.spotAt(..).water`: 바다 칸 또는 지형 물 칸 `Terrain.isWaterCellLocal`)의 거울.
+//     개울(`isStreamAtAbs`) · 지형 밖 물 칸(서버 물 칸 표에만 있는 것)은 뺀다(T2227 어촌2 — 칸은 "물 바로 옆"인데 서버 "물에 닿지 않습니다" 187번).
+//     그래도 서버가 거절하면(`onbFishNote`) 그 선 자리를 그 판 동안 기억해 둘레 물을 뒤로(같은 거절을 두 번 넘게 안 받게).
+const onbFishBad = new Map();   // 절대 칸 키(선 자리) → 거절 받은 수
+function onbFishNote(text) {
+  if (!/물에 닿지 않습니다/.test(String(text || ''))) return;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me) return;
+  const k = Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32);
+  onbFishBad.set(k, (onbFishBad.get(k) || 0) + 1);
+}
+// 이 물 칸(절대 칸 ax, ay)이 거절 받은 선 자리의 바로 둘레(체비셰프 1 · 서 있던 자리의 네 이웃과 대각)인가
+function onbFishNearBad(ax, ay) {
+  for (const k of onbFishBad.keys()) { const [bx, by] = k.split(',').map(Number); if (Math.max(Math.abs(bx - ax), Math.abs(by - ay)) <= 1) return true; }
+  return false;
+}
+function onbFishable(x, y) {
+  const z = (typeof clientFindZoneAt === 'function') ? clientFindZoneAt(x, y) : null;
+  if (z && z.isOcean) return true;
+  if (typeof sfxSeaAt === 'function' && sfxSeaAt(x, y)) return true;
+  if (z && typeof window !== 'undefined' && window.Terrain && typeof window.Terrain.isWaterCellLocal === 'function') {
+    const tx = Math.floor((x - (z.worldOffsetX || 0)) / 32), ty = Math.floor((y - (z.worldOffsetY || 0)) / 32);
+    return !!window.Terrain.isWaterCellLocal(z.id, tx * 32 + 16, ty * 32 + 16);
+  }
+  return (typeof isWaterAtAbs === 'function') ? !!isWaterAtAbs(x, y) : false;   // 지형 정본이 없을 때만 종전 물 칸
+}
 function onbFishWater(c) {
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!me || !c || !c.meta) return null;
-  const water = (typeof isWaterAtAbs === 'function') ? isWaterAtAbs : () => false;
-  const stream = (typeof isStreamAtAbs === 'function') ? isStreamAtAbs : () => false;
-  const wet = (x, y) => water(x, y) || stream(x, y);
-  if ([[32, 0], [-32, 0], [0, 32], [0, -32]].some(([dx, dy]) => wet(me.x + dx, me.y + dy))) return { adj: true };
+  const wet = (x, y) => onbFishable(x, y) && !onbFishNearBad(Math.floor(x / 32), Math.floor(y / 32));
+  const here = Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32);
+  if (!onbFishBad.has(here) && [[32, 0], [-32, 0], [0, 32], [0, -32]].some(([dx, dy]) => wet(me.x + dx, me.y + dy))) return { adj: true };
   const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
   const seen = (ax, ay) => { if (!sc) return true; const ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
   const qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);
