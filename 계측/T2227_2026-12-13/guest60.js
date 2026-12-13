@@ -127,6 +127,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
   let L = await look();
   R.start = { sky: L.sky, thirst: L.thirst, hunger: L.hunger, hp: L.hp, cold: L.cold, plan: L.plan };
   await snap('0-들어옴');
+  if (process.env.T2227_SHOT_R) { await pg.keyboard.press('r'); await sleep(1500); await snap('R요리창'); await pg.keyboard.press('r'); await sleep(500); }   // ★[T2227 덧 그림만] [R] 요리 창에 어종 줄이 뜨는지
   let seg = null, lastAct = 0, wander = 0, waitFrom = 0, waitKey = null, lastN = 0, lastB = -1e9, lastG = -1e9, lastC = 0, downT = 0, downSt = 0;
   let prevT = L.thirst, prevH = L.hunger, prevInvN = Object.values(L.inv).reduce((a, b) => a + b, 0);
   const closeSeg = (L) => { if (seg) { seg.end = S(); seg.dur = seg.end - seg.start; seg.endBody = { hp: L.hp, hunger: L.hunger, thirst: L.thirst, cold: L.cold, sky: L.sky }; R.segs.push(seg); } };
