@@ -12437,9 +12437,24 @@ function _t2002Indoor(p) {
 }
 // 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
 function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
+// ★★[T2213 2026-12-13 · S3 · 손잡이 없음(정본 같음일 때) · 규칙 무변] **몸마다 제 박자 자리** — 종전은 "지난번 밟은 뒤 1초"라 몸들이 같은 틱에 처음 도장을 받으면
+//   그 뒤로도 늘 같은 틱에 문이 열려 1초에 한 틱이 몸 1,855 걸음을 다 치렀다(T2205 실제 시계 첫 20분 50 ms 넘는 막힘 127 가운데 93).
+//   운영 판(몸의 시간 배율 1) = 몸 id(`playerId` · 없으면 `pid`)로 정한 0 ~ 1초 자리 φ(FNV-1a · 난수 0 · 다시 떠도 같음)를 시계가 지난 틱에 밟는다 —
+//   ⌊(now − φ) / 1초⌋ 가 지난번 밟은 때보다 커졌을 때. 박자 1초 · dt = 실제 지난 시간(`_t1518NpcCold` 무변) · 긴 틱 뒤 한 틱은 다 몰려도 다음 1초 안에 제 자리로 다시 펴진다.
+//   판 시계 몸(배율 > 1)과 처음 도장은 종전 그대로.
+const _t2213PhC = new WeakMap();
+function _t2213Ph(p) {
+  let ph = _t2213PhC.get(p); if (ph !== undefined) return ph;
+  const s = String(p.playerId != null ? p.playerId : p.pid); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  ph = (h >>> 0) % T1861_COLD_MS; _t2213PhC.set(p, ph); return ph;
+}
 function _t1861Cold(p, now) {
   if (!p || !p.isNpc || !(p.hp > 0) || p.simVillageId == null) return;
-  if (p._t1518At > 0 && (now - p._t1518At) * _t1861Scale(p) < T1861_COLD_MS) return;
+  if (p._t1518At > 0) {
+    const sc = _t1861Scale(p);
+    if (sc > 1) { if ((now - p._t1518At) * sc < T1861_COLD_MS) return; }   // 판 시계 몸 = 종전
+    else { const ph = _t2213Ph(p); if (Math.floor((now - ph) / T1861_COLD_MS) <= Math.floor((p._t1518At - ph) / T1861_COLD_MS)) return; }   // ★[T2213] 제 자리를 지난 틱에만
+  }
   _t1518NpcCold(p, now);
 }
 // 쓸기 — 틱마다 한 번 `players` 전부(결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다 — T1861 판 첫 시도: 8날 부름 1.5만 번 · 집 안 0) · 몸마다 박자는 몸의 시간 1초(판 시계 판은 250 ms 하루라 존 1초 = 4날 — 둘째 시도가 4날 쓸기 두 번이었다)
@@ -19657,7 +19672,7 @@ function __testBind() {
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine, _t2113Left, _bldNear, craftQueuePayload, doCraftCollect, _facilityById,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
-function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
+function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t2213Ph, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
 // ★[T2002] 하네스 묶음(`test-t2002-roof-anywhere`) — 플레이어 0 존 ↔ 곁에 선 존을 같은 제품 길(`updateActiveChunks` · `rebuildSpatialIndex`)로 세운다
 function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,
