@@ -22855,7 +22855,31 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 8.4,
+     "secs": 8.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.7,
      "green": true,
      "fails": []
     }
@@ -22865,10 +22889,11 @@
     "spawnSync node"
    ],
    "cls": "다",
-   "maxSec": 8.4,
-   "same5": null,
+   "maxSec": 8.7,
+   "same5": true,
    "core": false,
-   "why": "서버 1판만 잼"
+   "why": "srv",
+   "srv": true
   },
   "test-t2192-freeze-clocks.js": {
    "cls0": "다",
