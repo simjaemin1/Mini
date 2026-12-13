@@ -25,7 +25,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const VFILE = path.join(ROOT, 'server', 'villages.js');
 const BAITS = [
-  ['B1 되살림이 밀린 알갱이를 버림', 'body._t1182At-=S.act.bk*1000/', 'body._t1182At-=0*1000/'],
+  ['B1 되살림이 밀린 알갱이를 버림', 'body._t1182At-=_bk*1000/', 'body._t1182At-=0*1000/'],   // ★[T2230] 닻 = T2156 뒤 글자(밀림을 하루로 자른 `_bk` · 미끼 뜻 그대로)
   ['B2 켬 갈래도 원점을 옮김(종전 버림)', 'if (body._t1182At == null) body._t1182At = _o; body._t1253N = _n0 + _sn; _t1698.gr += _sn; if (k > _sn) _t1698.lag++; }', 'if (k > cap) { body._t1182At = _bn; body._t1253N = 0; } else { body._t1253N = _n0 + _sn; } _t1698.gr += _sn; }'],
 ];
 

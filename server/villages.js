@@ -162,7 +162,7 @@ const T714_DUE_FIRST = process.env.T714_DUE_FIRST !== '0';   // ★[T714] 다음
 const T695_LATE = () => TB.DEC_FIRST && !state._t695Starved;
 function deferLate(now) {
   if (!TB.DEC_FIRST) return;
-  if (state._t695W) { state._t695W = false; if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} } }   // ★[T968] 거리행렬 다시 세기(마감 밖)
+  if (state._t695W) { state._t695W = false; if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} else _t2230.budget++; if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} } }   // ★[T968] 거리행렬 다시 세기(마감 밖)
   if (state._t695C) { state._t695C = false;
     if (state.tickJobs) { if (TB.out(TICK_SLICE_MS, 'close')) state._t695Starved = true; else _drainTickJobs(now); } }
 }
@@ -1682,7 +1682,8 @@ function _t1340Enc(x, C, d) {
   if (x.npcs && x.name != null && C.ev.get(x.name) === x) return { $ev: x.name };
   if (Number.isFinite(x.dbId) && C.sv.get(x.dbId) === x) return { $sv: x.dbId };
   const pr = Object.getPrototypeOf(x); if (pr !== Object.prototype && pr !== null) throw new _T1340Skip(pr && pr.constructor ? pr.constructor.name : '?');
-  const o = {}; for (const k of Object.keys(x)) { const v = x[k]; if (typeof v === 'function') continue; o[k] = _t1340Enc(v, C, d + 1); } return o;
+  const rs = _t2237Tok && _t2237IsReach(x);   // ★[T2237] 다 넓힌 넓히기 상태 — `seen` 은 지난 저장 글자(serializeEcon 안에서만)
+  const o = {}; for (const k of Object.keys(x)) { const v = x[k]; if (typeof v === 'function') continue; o[k] = (rs && k === 'seen') ? _t2237Seen(v) : _t1340Enc(v, C, d + 1); } return o;
 }
 // ★★[T2228 2026-12-14 · S3 · 손잡이 없음 · 저장 글자 바이트 같음] **날 마감 원자 저장 틱의 가장 큰 덩이 — 닿음 집합 `seen`(Uint8Array) 옮기기.**
 //   마을 행 `$all` 의 집 닿음 집합 `_t427R` · 미리 넓힌 집합 `_t719N` 은 넓히기 상태 785 개 · 상태마다 `seen` 16,641 칸(로컬 꼴 live-d100b · 행 43 MB 가운데 26 MB)이다.
@@ -2091,7 +2092,34 @@ function _noteTradeDays(world) {
     for (const nm of [t.from, t.to]) { const e = state._ltdByName.get(nm); if (e) _ltd.set(e, day); }
   }
 }
+// ★★[T2237 2026-12-14 · S3 · 손잡이 없음 · 저장 글자 바이트 같음] **안 바뀐 "다 넓힘" 닿음 집합의 `seen` 글자는 지난 저장 때 만든 글자를 그대로 이어 붙인다.**
+//   행 43 MB 가운데 26 MB 가 집 닿음 표 · 미리 넓힘 표(`_t427R` · `_t719N`)의 넓히기 상태 `seen`(Uint8Array) — 날마다 같은 글자를 다시 만들었다(T2228).
+//   "바뀌었나"를 아는 문 = 한 자리: `seen` 을 고치는 곳은 존 `npcReachStep`(zone.js) 하나이고 그 머리가 `if (S.done) return true` —
+//   다 넓힌(`done`) 상태의 `seen` 은 다시 안 바뀐다(`done` 을 거짓으로 되돌리는 곳 0 · 새로 넓히면 `npcReachBegin` 이 새 배열 · 되살림도 새 배열).
+//   ⇒ 넓히기 상태 꼴(`ax · ay · sx · sy · R · W · seen · qh · qt · done · n`)이고 `done === true` 이며 `seen.length === W²` 일 때만, 배열 객체(같은 것 = 같은 글자)를 열쇠로
+//   글자를 쥐고(WeakMap — 배열이 버려지면 글자도), 행 JSON 에는 자리 표지 글자를 두었다가 다 만든 뒤 쥔 글자로 바꿔 끼운다(같은 자리 · 같은 글자 = 종전 바이트).
+//   표지는 이 함수 안에서만 선다(다른 저장 길 · `_t1340Enc` 다른 부름은 종전 그대로).
+const _t2237Txt = new WeakMap();
+const _t2237Stat = { rows: 0, hit: 0, miss: 0, hitB: 0, missB: 0, held: 0 };
+let _t2237Tok = null;
+function _t2237IsReach(x) { return x.done === true && x.seen instanceof Uint8Array && Number.isInteger(x.W) && x.seen.length === x.W * x.W && 'ax' in x && 'ay' in x && 'sx' in x && 'sy' in x && 'R' in x && 'qh' in x && 'qt' in x && 'n' in x; }
+function _t2237Seen(v) {
+  let t = _t2237Txt.get(v);
+  if (t === undefined) { t = JSON.stringify({ $A: v.constructor.name, v: _t2228Arr(v) }); _t2237Txt.set(v, t); _t2237Stat.miss++; _t2237Stat.missB += t.length; _t2237Stat.held += t.length; }
+  else { _t2237Stat.hit++; _t2237Stat.hitB += t.length; }
+  _t2237Tok.push(t);
+  return '\u0000T2237:' + (_t2237Tok.length - 1) + '\u0000';
+}
 function serializeEcon(v, checkpoint) {
+  const prev = _t2237Tok; _t2237Tok = _t2237Off ? null : [];
+  try {
+    const s = _serializeEconRaw(v, checkpoint), T = _t2237Tok;
+    if (!T || !T.length) return s;
+    _t2237Stat.rows++;
+    return s.replace(/"\\u0000T2237:(\d+)\\u0000"/g, (m, i) => T[+i]);
+  } finally { _t2237Tok = prev; }
+}
+function _serializeEconRaw(v, checkpoint) {
   const out = {};
   for (const k of Object.keys(v)) {
     if ((SERIALIZE_SKIP.has(k) && !(T728_KEEP && _T728_KEEP_KEYS.has(k))) || typeof v[k] === 'function') continue;
@@ -6171,7 +6199,7 @@ function _routeWarmBuild() {
     for (const b of near) {
       const key = (a.dbId <= b.dbId) ? `${a.dbId}_${b.dbId}` : `${b.dbId}_${a.dbId}`;
       if (seen.has(key)) continue;
-      seen.add(key);
+      seen.add(key); _t2230K.add(key);
       if (state.routeCache && state.routeCache.has(key)) continue;   // 영속에서 복원된 것은 건너뛴다
       q.push([a, b]);
     }
@@ -6201,28 +6229,36 @@ function _routeWarmBuild() {
 //     사람이 붙어 있으면 주기 저장(`SAVE_INTERVAL_MS` 30초 · 움직인 사람만)이 그 창을 계속 다시 열어
 //     **영영 안 데운다** — 정책을 바꿔 놓고 자명하게 안 도는 꼴이 된다(하네스가 그걸 잡는다).
 //     지금 밀려 있는 일은 ⓐ 가 이미 본다.
+// ★[T2230] 계측만(값 무변) — 선계산 한 걸음이 안 돈 까닭을 가지마다 센다(`/routedbg` 의 `warmDbg`)
+const _t2230K = new Set();   // ★[T2230] 계측 — 선계산이 데울 쌍으로 잡은 적 있는 쌍(콜드가 그 안인가 밖인가)
+const _t2230 = { warmDone: false, coldAfter: { warmSet: 0, outside: 0, keys: [] }, ticks: 0, close: 0, budget: 0, frozen: 0, io: 0, idle: 0, gap: 0, step: 0, notFin: 0, done: 0, restart: 0, cur: null, curSteps: 0, curMs: 0, maxSteps: 0, maxKey: '' };
 function _routeWarmStep() {
   const q = state.routeWarmQ;
   if (!ROUTE_WARM || !q || !q.length) return;
-  if (state._routeFrozenOn) return;   // ★[T640] 부팅 표본이 전 쌍을 파는 중 — 선계산은 그 뒤(같은 쌍을 두 문이 번갈아 파며 서로 버리지 않게)
+  if (state._routeFrozenOn) { _t2230.frozen++; return; }   // ★[T640] 부팅 표본이 전 쌍을 파는 중 — 선계산은 그 뒤(같은 쌍을 두 문이 번갈아 파며 서로 버리지 않게)
   const now = Date.now();
   const d = state.deps || {};
   //   ⓐ **날아가는 쓰기·처리 중인 접속이 있으면 손을 뗀다**(zone.js `ioBusy`).
   //     입장 중인 손님은 등록 전까지 `players` 에 **안 보인다** — 이 술어는 그것도 본다.
-  if (d.ioBusy && d.ioBusy()) return;
+  if (d.ioBusy && d.ioBusy()) { _t2230.io++; return; }
   //   ⓑ 부팅 유예 — 재기동은 접속이 몰리는 때다(T42-b 의 두 갈래 중 살아남은 쪽).
-  if (now - (state._routeBootAt || 0) < ROUTE_WARM_IDLE_MS) return;
+  if (now - (state._routeBootAt || 0) < ROUTE_WARM_IDLE_MS) { _t2230.idle++; return; }
   // ★★[T42-b] 걸음 사이에 루프를 놓아 준다 — 그래야 쓰기·접속이 끼어든다.
-  if (now - (state._routeWarmAt || 0) < ROUTE_WARM_GAP_MS) return;
+  if (now - (state._routeWarmAt || 0) < ROUTE_WARM_GAP_MS) { _t2230.gap++; return; }
   // ★★[T85] 한 걸음을 **조각으로** 판다 — 종전엔 한 쌍이 통째로 최대 2,393ms 였고(T42-b 실측)
   //   그게 루프를 그만큼 잡았다. 이제 한 프레임에 예산(=슬라이서 손잡이)만큼만 판다.
   //   ⚠`GAP_MS`(걸음 사이 쉼)의 뜻은 **그대로**다: 한 걸음 = 한 쌍이다. 쌍이 끝났을 때만 시계를 다시 잰다
   //     ⇒ 쌍 하나를 파는 동안은 프레임마다 한 조각씩(16ms), 쌍과 쌍 사이에는 종전대로 250ms 쉰다.
   const pair = q[0];
   let fin = true;
+  { const T = _t2230, k = _routeKey(pair[0], pair[1]).key; T.step++;   // ★[T2230] 계측 — 이 쌍을 이어 파던 일이 남이 버려 처음부터 다시 서는가
+    if (T.cur !== k) { T.cur = k; T.curSteps = 0; T.curMs = Date.now(); } else if (T.curSteps > 0 && !(_pathJob && _pathJob.key === k)) T.restart++;
+    T.curSteps++; if (T.curSteps > T.maxSteps) { T.maxSteps = T.curSteps; T.maxKey = k; } }
   try { fin = _t1026Door('warm', () => getRouteResumable(pair[0], pair[1], TB.slice(TICK_SLICE_MS))).done; } catch (e) { fin = true; }   // ★[T687] 켬 = 이 틱 남은 몫(T85 비트 동일)
-  if (!fin) return;                  // 아직 이 쌍을 파는 중 — 다음 프레임에 이어 간다(큐에서 안 뺀다)
+  if (!fin) { _t2230.notFin++; return; }                  // 아직 이 쌍을 파는 중 — 다음 프레임에 이어 간다(큐에서 안 뺀다)
+  _t2230.done++; _t2230.cur = null;
   q.shift();
+  if (!q.length) _t2230.warmDone = true;   // ★[T2230] 계측 — 처음 줄을 다 비운 뒤(그 뒤 콜드는 coldAfter 로)
   state._routeWarmAt = Date.now();   // ★걸음이 **끝난 뒤**부터 재다 — 2.4초짜리 뒤에도 진짜로 쉬게
   if (!q.length) console.log(`[${state.zoneId}] 🐂 교역로 선계산 완료 — ${state.routeWarmTotal}쌍(경계에서 팔 길이 그만큼 줄었다)`);
 }
@@ -6717,7 +6753,7 @@ function _t2220Cold() {
 }
 function routeDebug(opts) {
   const o = opts || {};
-  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), sig: state._routeSig || null,
+  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), warmDbg: Object.assign({}, _t2230, { cur: _t2230.cur, curSteps: _t2230.curSteps, curAgeMs: _t2230.cur ? Date.now() - _t2230.curMs : 0, job: _pathJob ? { key: String(_pathJob.key), door: _pathJob.door, pops: _pathJob.S ? (_pathJob.S.pops | 0) : -1, slices: _pathJob.slices | 0, workMs: _pathJob.workMs | 0 } : null, t1026: _t1026, t1952q: _t1952Q.length }), sig: state._routeSig || null,
                 warmLeft: state.routeWarmQ ? state.routeWarmQ.length : -1, warmTotal: state.routeWarmTotal || 0, ...(T1440_ROAD_RULE ? { t1952: t1952Stat() } : {}),
                 // ★[T42-b] **지금 도는 예산 그 자체**를 말한다(하네스가 사본을 만들지 않게 — T1 `/perf` 의 sliceMs 와 같은 규약).
                 warmGapMs: ROUTE_WARM_GAP_MS, warmIdleMs: ROUTE_WARM_IDLE_MS, warmOn: ROUTE_WARM,
@@ -6840,7 +6876,8 @@ function _routeStore(key, pts, s, t, workMs) {
   //   재개형은 중간에 슬롯을 뺏기면 그 쌍을 처음부터 다시 파는데, 진입에서 세면 그때 **두 번** 세어진다.
   //   "몇 쌍을 팠나"는 완주 수가 답이다 — 동기 문에서는 값이 종전과 똑같다(미스 = 완주 1회).
   _probe.routeCold++;
-  _routeColdK.add(key);   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
+  _routeColdK.add(key);
+  if (_t2230.warmDone) { const A = _t2230.coldAfter; if (_t2230K.has(key)) A.warmSet++; else A.outside++; if (A.keys.length < 40) A.keys.push(key + (_t2230K.has(key) ? ':w' : ':o') + ':' + ((state.world && state.world.day) | 0)); }   // ★[T2230] 계측 — 선계산이 끝난 뒤 콜드로 판 쌍: 데울 쌍 안(그 뒤 버려져 다시 팜) · 밖(가까운 N 곳 밖)   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
   // ★[T42] **물려받은 쌍을 다시 파면** 영속이 헛일이다 — 그 사건만 따로 센다(하네스가 0 을 요구한다).
   if (state._routePrimedKeys && state._routePrimedKeys.has(key)) _probe.routeColdPrimed++;
   state.routeCache.set(key, pts || null);
@@ -15648,8 +15685,9 @@ function onGameTick(now) {
   try { _mktBroadcast(); } catch (e) { console.error(`[${state.zoneId}] 🏪 장마당 플래그 방송 실패:`, e.message); }
   // ★[T42 ①ⓑ] 교역로 선계산 한 걸음 — 마감 중이 아니고 **사람이 없을 때만**(위 주석).
   //   ★[T695] 결정 문 먼저(`T695_DEC_FIRST`)면 이 둘(교역로 선계산 · 다시 파기)은 결정 문 **뒤**(`deferLate`)에서 남은 몫으로 돈다 — 끔이면 이 줄 그대로.
+  _t2230.ticks++; if (state.tickJobs) _t2230.close++;   // ★[T2230] 계측 — 마감 중 틱(선계산 · 다시 파기가 쉬는 틱)
   if (T695_LATE()) { if (!state.tickJobs) state._t695W = true; }
-  else if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} }   // ★[T968] 거리행렬 다시 세기(마감 밖 · 선계산 다음 차례)   // ★[T687] 켬이면 이 틱 남은 몫이 없을 때 쉰다   // ★[T578 ④] 데우기 다음 차례 — 길이 바뀐 날 교역로를 다시 판다
+  else if (!state.tickJobs) { if (!TB.out(TICK_SLICE_MS, 'route')) try { _routeWarmStep(); } catch (e) {} else _t2230.budget++; if (!TB.out(TICK_SLICE_MS, 'redig')) try { _routeRedigStep(); } catch (e) {} if (!TB.out(TICK_SLICE_MS, 'dist')) try { _t968DistBg(); } catch (e) {} }   // ★[T968] 거리행렬 다시 세기(마감 밖 · 선계산 다음 차례)   // ★[T687] 켬이면 이 틱 남은 몫이 없을 때 쉰다   // ★[T578 ④] 데우기 다음 차례 — 길이 바뀐 날 교역로를 다시 판다
   // ★자정 스파이크 분산: DB 직렬화(마을당 ~10KB JSON — 자정 틱 비용의 주범)는 이후 틱에 1마을/틱씩 배수(drain).
   //   econ 틱 자체는 일괄 유지 — 교역(tickWorldV2)이 마을 간 원자적이라 쪼개면 정합이 깨짐. 30Hz 예산(33ms) 보호.
   if (_warSnapNeedsAtomic() && (_warSnapSavePending || (state.saveQueue && state.saveQueue.length))) {
@@ -27525,15 +27563,35 @@ function _t728Meta(checkpoint) {
     if (_T732_ON) { const G = _t732Gran(checkpoint); const K = G && G.cargoDump(c); if (K) o._t732Cargo = K; }   // ★[T732] 짐 레코드(길 위에서도 로트가 따라간다)
     car.push(o);
   }
-  return JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
+  _t2237SnapT = null;
+  const _mj = JSON.stringify({ v: 1, rng: E && E.rngState ? E.rngState() : null, caravanId: W._caravanIdCounter || 0, caravans: car,
     anchor: Object.assign({ day: W.day | 0, g: state.lastGameDay, epoch: state.epoch, dayMs: state.dayMs, at: Date.now() }, require('./t2097-resume').mark(state.epoch), T1340_EXACT ? { t731: T731_ON ? { d: state.t731Day, a: state._t731Anchor, v: state.villages.map((v) => v._t731Day) } : null } : {}),   // ★[T1340 ①] 현지 자정 창 앵커
     ...(T742_ZONE ? { t742: _t742MetaOut(checkpoint) } : {}),
     ...(T1167_WAR ? (() => { const P = _t1167Pack(checkpoint); return P ? { t1167: P } : {}; })() : {}),   // ★[T1167] 진행 중 전쟁(없으면 칸 0 · 끔 = 칸 없음)
     ...(T1034_KEEP ? (() => { const P = _t1034Pack(checkpoint); return P ? { t1034: P } : {}; })() : {}),   // ★[T1034] 몸 칸(몸이 없으면 칸이 안 선다 · 끔 = 칸 없음)   // ★[T742] 존 · 모듈 메모리(끔 = 칸 없음 · 종전 글자)
     ...(T1321_XZ_KEEP ? (() => { const P = _t1321Pack(); return P ? { t1321: P } : {}; })() : {}),
     ...(T1340_EXACT ? (() => { const P = _t1340EconPack(checkpoint); return P ? { t1340: P } : {}; })() : {}),   // ★[T1340 ④] econ 세계 그날 메모리(끔 = 칸 없음)
-    ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(checkpoint); _t1903LastSnap = !!P; return P ? { t1517WarSnap: P } : {}; })() : {}),   // ★[T1903] 칸을 실었나(켬 = 원자 저장이 20 MB 를 다시 읽지 않는다)
+    ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(checkpoint); _t1903LastSnap = !!P; return P ? { t1517WarSnap: _t2237SnapTok(P) } : {}; })() : {}),   // ★[T1903] 칸을 실었나(켬 = 원자 저장이 20 MB 를 다시 읽지 않는다)
     ...(T1324_XZ_MIGRATE ? (() => { const P = _t1324Pack(); return P ? { t1324: P } : {}; })() : {}) });   // ★[T1324] 주민 이주 길 위 줄(켬 · 줄이 있을 때만 칸)   // ★[T1321 ⓐ] 답 기다리는 넘김 · 받은 열쇠 · 받은 기록 줄(끔 = 칸 없음)
+  return _t2237MetaFill(_mj);   // ★[T2237] 전쟁 스냅 그래프 글자는 digest 때 만든 그 글자(바이트 같음)
+}
+// ★★[T2237 ②] 전쟁 스냅 그래프 글자를 한 번만 — `war-snapshot.pack` 이 digest(sha256)를 셀 때 만든 그래프 JSON 글자를 메타 JSON 의 같은 자리에 그대로 끼운다.
+//   종전: digest 가 `JSON.stringify(graph)` 를 한 번 · 메타 JSON 이 같은 그래프를 또 한 번(T2228 · 약 90 ms 겹침). 칸 차례 · 글자 · digest 무변(같은 함수 · 같은 값).
+let _t2237SnapT = null, _t2237Off = false;   // 끄기 = 하네스 견줌 전용(운영은 안 부름)
+const _t2237SnapStat = { n: 0, bytes: 0 };
+function _t2237SnapTok(P) {
+  const t = _t2237Off ? null : require('./war-snapshot').graphText(P);
+  if (t == null) return P;
+  const o = {}; for (const k of Object.keys(P)) o[k] = k === 'graph' ? '\u0000T2237S\u0000' : P[k];
+  _t2237SnapT = t; return o;
+}
+function _t2237MetaFill(s) {
+  const t = _t2237SnapT; _t2237SnapT = null;
+  if (t == null) return s;
+  const k = '"\\u0000T2237S\\u0000"', i = s.indexOf(k);
+  if (i < 0 || s.indexOf(k, i + 1) >= 0) throw new Error('T2237: 스냅 자리 표지가 하나가 아님');
+  _t2237SnapStat.n++; _t2237SnapStat.bytes = t.length;
+  return s.slice(0, i) + t + s.slice(i + k.length);
 }
 const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] };
 // ★★[T1827 2026-12-07 · S4 · T1806 회부 1 · PM 결정 = 버그 · 끔 기본 `T1827_SNAP_BOUNDARY`('1' 만 켬)] **원자 저장 스냅이 있는 판은 날 뜀을 스냅 복원 뒤에 한다.**
@@ -27855,7 +27913,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
   __t1942: { stat: () => Object.assign({ on: T1942_SNAP_LEAN }, _t1942Stat) },
-  __t2200: { stat: () => Object.assign({ on: T2200_SNAP_NO_REACH, pend: _t2200Pend.size }, _t2200Stat) },   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
+  __t2200: { stat: () => Object.assign({ on: T2200_SNAP_NO_REACH, pend: _t2200Pend.size }, _t2200Stat) },
+  __t2237: { stat: () => Object.assign({ snap: Object.assign({}, _t2237SnapStat) }, _t2237Stat), off: (b) => { _t2237Off = !!b; }, isReach: (x) => _t2237IsReach(x) },   // ★[T2237] 닿음 집합 글자 다시 쓰기 셈 · 끄기(하네스 견줌 전용 · 운영은 안 부름)   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
   __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP, one: T1916_SNAP_ONE }, _t1903Stat, _t1916Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
