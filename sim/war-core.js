@@ -138,6 +138,7 @@ const _T1449_WORTH = (typeof process !== 'undefined' && process.env && process.e
 //   나 `T2149_DEF_AS_READ=1`  — 막는 쪽 방어 소집(`conscript(…, {defense:true})`)이 선포 식이 읽는 응전 수(전사 + 사냥꾼 + 남은 사람 넷 중 하나)만 부른다.
 const _T2149_READS_ALL = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DECL_READS_ALL === '1');
 const _T2149_DEF_AS_READ = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DEF_AS_READ === '1');
+const _T2239_ENGAGE_FREE = (typeof process !== 'undefined' && !!process.env && process.env.T2239_ENGAGE_FREE === '1');   // ★[T2239] 켬 = 원정 계획 cap 에서 교전 상한 44(WAR_ENGAGE_MAX · 전쟁실험실 수)를 뺌 — 집 지킴 · 식량 · 보급 거리 문은 그대로 · 랩 전투 짜임(toBattleSpec)은 안 만짐 · 끔 기본(미설정 = 종전)
 function _warDefReadEng(e) { const duc = e.counts || {}, NU = e.npcs.length, dWar = Math.round(duc.warrior || 0), dHun = Math.round(duc.hunter || 0); return Math.min(Math.max(1, NU - 1), dWar + dHun + Math.round((NU - dWar) * 0.25)); }   // 선포 식이 읽는 방어 응전(종전 `_warNpcMobPlan` · `_opDefEff` 의 그 줄)
 function _warDefForce(e) { return _T2149_DEF_AS_READ ? _warDefReadEng(e) : Math.max(1, e.npcs.length - 1); }   // 방어 소집 머릿수(끔 = 종전 `conscript` defense 줄 N − 1)
 function _warDefSeen(e) { if (!_T2149_READS_ALL) return _warDefReadEng(e); let p = 0; for (const n of e.npcs) if (!n.captive) p++; return Math.max(1, Math.min(_warDefForce(e), p)); }   // 치는 쪽이 읽는 응전(가 켬 = 실제 소집이 뽑는 수 · 끔 = 종전 식)
@@ -767,7 +768,7 @@ function createWar(opts) {
     const foodStore = _feOf(e);   // ★[T295 ③] 적재 상한도 곳간 품목 전체(식량등가) — `food` 한 칸이 아니다
     const maxByFood = Math.floor(foodStore / Math.max(1e-6, marchDays * 2 * WAR_RATION));
     const maxBySupplyDist = Math.floor((NV - 1) / (1 + WAR_SUPPLY_DIST_K * marchDays));
-    const maxByEngage = WAR_ENGAGE_MAX;
+    const maxByEngage = _T2239_ENGAGE_FREE ? Infinity : WAR_ENGAGE_MAX;   // ★[T2239] 켬이면 상한 없음(cap 은 다른 문이 정함 · 까닭 글자 '교전상한'은 안 섬)
     const cap = Math.min(NV - 2, maxByHome, maxByFood, maxBySupplyDist, maxByEngage);
     let want = WAR_RAID_MIN;
     let _reach = false;   // ★[T1843 덧붙임 · T1840 회부 2] 목표 전력에 닿았나 — 고리가 못 닿아도 `want` 를 상한까지 올려 종전엔 '목표달성'으로 찍혔다(글자만 · 값 무변)
