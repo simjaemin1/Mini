@@ -199,7 +199,7 @@ ok(/_t1065ResGate\(player, best\)/.test(fnBody('gatherResource')), '문 하나 �
 ok(/_t1065Gate\(player, 'attack'\)/.test(fnBody('tryAttack')), '문 둘 — 사람 공격(`tryAttack`)');
 ok(/_t1065Gate\(player, 'ranged'\)/.test(fnBody('tryRangedAttack')), '문 셋 — 화살(`tryRangedAttack`)');
 ok(/_t1065Gate\(player, 'fish'\)/.test(fnBody('tryFishCast')), '문 넷 — 낚시 던지기(`tryFishCast` · 챔질 · 끌어올리기는 이미 던진 줄)');
-ok(/_t1065ResGate\(player, r, true\)/.test(fnBody('tryGather')), '최근접 고르기 — 손에 맞는 것을 고르고 · 없으면 줍기 · 그것도 없으면 건너뛴 것의 이유');
+ok(/_t1065ResGate\(player, r, true\)/.test(fnBody('_t2208Pick')) && /_t2208Pick\(player\)/.test(fnBody('tryGather')), '최근접 고르기(T2208 — `tryGather` 가 부르는 `_t2208Pick` 로 옮김) — 손에 맞는 것을 고르고 · 없으면 줍기 · 그것도 없으면 건너뛴 것의 이유');
 ok(!/_t1065/.test(fnBody('npcStep')) && !/_t1065/.test(fnBody('_t325CutTreeAt')), 'NPC 길 무접촉(`npcStep` · `_t325CutTreeAt` — 주민은 직업 도구를 쥔 꼴)');
 const SU = require(path.join(ROOT, 'server', 'stone-uses.js'));
 ok(!SU.CRUDE_TOOLS.crude_rod, '막대 낚싯대는 econ 막석기 표(`StoneUses.CRUDE_TOOLS`) 밖 — econ 단가 무변');
