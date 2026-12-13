@@ -232,7 +232,7 @@ const AT = {
   gather: at(Z, /function gatherResource\(/), gatherNoGate: at(Z, /let dmg = 1;/), loot: at(Z, /function lootOfResource\(/),
   lootBushSeed: at(Z, /const wild = Crops\.wildSeedAt\(cx, cy, ctx\.day\);/), lootNpcSeed: at(Z, /l\.seed_berry = 1;/),
   hpTable: at('server/chunk.js', /const RESOURCE_HP_TABLE = /), oreSpawn: at('server/chunk.js', /type = 'ore';/), meteorSpawn: at('server/chunk.js', /type: 'meteorite', hp:/),
-  wildOn: at('server/chunk.js', /T450_WILD_GROVES === '1'/), groveKinds: at('server/chunk.js', /const GROVE_KINDS = /),
+  wildOn: at('server/chunk.js', /T450_WILD_GROVES !== '0'/), groveKinds: at('server/chunk.js', /const GROVE_KINDS = /),
   forage: at(Z, /function tryForage\(/), forageSrc: at('server/forage.js', /function sourceAt\(/), forageKO: at('server/forage.js', /const KO = /),
   vessel: at(Z, /if \(require\('\.\/tidal'\)\.usesVessel\(src\.kind\)\)/), seaGate: at(Z, /Forage\.seaSourceAt\(player\.x, player\.y/),
   tidal: at('server/tidal.js', /const CATCH = /), tidalPick: at('server/tidal.js', /function pickAt\(/),
@@ -275,7 +275,7 @@ KIND_PRESENT.ore = [!!(ZT.ores && ZT.ores.length), `광맥 ${ZT.ores ? ZT.ores.l
 KIND_PRESENT.meteorite = [true, `운석 낙하지(청크당 해시 · ${AT.meteorSpawn})`];
 for (const g of (ZT.groves || [])) KIND_PRESENT[g.kind] = KIND_PRESENT[g.kind] && KIND_PRESENT[g.kind][0] ? KIND_PRESENT[g.kind] : [true, '마을 어귀 군락(지형 자료)'];
 const WILD_ON = M.Chunk.WILD.ON();
-for (const [cls, kinds] of Object.entries(M.Chunk.WILD_HAB)) for (const k of kinds) if (!KIND_PRESENT[k]) KIND_PRESENT[k] = [WILD_ON, `야생 군락(${cls}) — 손잡이 T450_WILD_GROVES=1 ${WILD_ON ? '켬' : '꺼짐'}`];
+for (const [cls, kinds] of Object.entries(M.Chunk.WILD_HAB)) for (const k of kinds) if (!KIND_PRESENT[k]) KIND_PRESENT[k] = [WILD_ON, `야생 군락(${cls}) — 손잡이 T450_WILD_GROVES(켬 기본 · '0' 만 끔) ${WILD_ON ? '켬' : '꺼짐'}`];
 const REGION_OF_KIND = { ore: '광맥', meteorite: '운석 낙하지', mushroom_patch: '군락 자리', greens_patch: '군락 자리', beehive: '군락 자리', wild_vine: '군락 자리' };
 for (const kind of Object.keys(M.Chunk.RESOURCE_HP_TABLE)) {
   const loot = lootOfResource({ type: kind, x: 0, y: 0, r: 8 }, { day: 0 });

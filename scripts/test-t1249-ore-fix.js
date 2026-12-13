@@ -28,7 +28,7 @@ const ks=Object.keys(j).sort(), jobs={}; for(const k of ks) jobs[k]=j[k];
 process.stdout.write(JSON.stringify({jobs,ore:+(OG.total(v.storage)+(v.storage.ore||0)).toFixed(6),wood:+(v.storage.wood||0).toFixed(6)}));
 `;
 const run = (env) => {
-  const r = spawnSync(process.execPath, ['-e', KID], { env: Object.assign({}, process.env, { T1188_ORE_SPLIT: '1', T1249_ORE_FIX: '0', Q_MIX: '0' }, env), encoding: 'utf8', timeout: 120000 });
+  const r = spawnSync(process.execPath, ['-e', KID], { env: Object.assign({}, process.env, { T1188_ORE_SPLIT: '1', T1249_ORE_FIX: '0', Q_MIX: '0', T1725_WOOD_NEED: '0' }   /* ★[T2203] T1725 켬 기본 전의 판(켬이면 두 판 나무 곳간이 0.01 갈려 농부 한 사람이 갈림) */, env), encoding: 'utf8', timeout: 120000 });
   try { return JSON.parse(String(r.stdout).trim().split('\n').pop()); } catch (e) { return { err: String(r.stderr).slice(0, 300) }; }
 };
 const jobsOf = (o) => JSON.stringify(o.jobs || {});

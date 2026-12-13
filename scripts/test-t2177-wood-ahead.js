@@ -61,7 +61,7 @@ if (process.env.T2177_CHILD === '1') {
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { if (c) { pass++; console.log('  ✓ ' + m + (x !== undefined ? '  ' + x : '')); } else { fail++; console.log('  ✗ ' + m + (x !== undefined ? '  ' + x : '')); } };
 function child(env, mut) {
-  const e = Object.assign({}, process.env, { T2177_CHILD: '1' }); delete e.T2177_WOOD_AHEAD;
+  const e = Object.assign({}, process.env, { T2177_CHILD: '1', T1725_WOOD_NEED: '0' }); delete e.T2177_WOOD_AHEAD;   // ★[T2203] T1725 켬 기본 — 종전 팔은 `'0'`(끔 기본 때와 같은 판)
   Object.assign(e, env); if (mut) e.T2177_MUT = JSON.stringify(mut);
   const r = spawnSync(process.execPath, [__filename], { env: e, encoding: 'utf8', maxBuffer: 1 << 26 });
   try { return JSON.parse(r.stdout); } catch (x) { return { err: (r.stderr || '').slice(-400) }; }
