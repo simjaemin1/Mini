@@ -2685,6 +2685,7 @@ function _t2204Pre() {
 //   하루 끝(war daily 뒤) — 새 선포 · 앞에 닿음 · 물러남 · 돌아옴 · 조공
 function _t2204After() {
   if (!state.war) return;
+  for (const q of Array.from(_t2204Pend.values())) _t2204Done(q.w);   // 몸 정리를 안 거친 결판(드묾) — 하루 끝에 그때 곳간으로
   const seen = new Set();
   for (const w of (state.war.WARS || [])) {
     if (!_t2204Ok(w)) continue; seen.add(w.id);
@@ -2732,14 +2733,21 @@ function _t2204Wrap(w, day, pre) {
   let ok = false, feA = 0, feD = 0;
   try { ok = _t2204Ok(w); if (ok) { feA = _t2204FE(w.atk); feD = _t2204FE(w.def); } } catch (_) { ok = false; }
   const out = state.war.warResolveBattle(w, day, pre);
-  if (ok) { try { _t2204Battle(w, day, out && out.winner === 'A' ? feD : feA, out); } catch (e) { console.error(`[${state.zoneId}] 📣 [T2204] 결판 알림 실패(전쟁은 그대로):`, e.message); } }
+  //   알림은 결판 몸 정리(`_warEndFight` — 이긴 몸이 곳간 몫을 싣고 못 실은 몫은 그 곳간에 돌려놓음) 뒤에 — 그때 진 쪽 곳간이 실제로 줄어든 양을 읽는다(손님 판 2: 결판 직후 1,083 ↔ 돌려놓은 뒤 338)
+  if (ok && out) { try { const cr = w._capResolve && (w._capResolve.day | 0) === (day | 0) ? w._capResolve : null;
+    _t2204Pend.set(w.id, { w, day, fe0: out.winner === 'A' ? feD : feA, out, c: cr && cr.npcs ? cr.npcs.length : 0 }); } catch (_) { } }
   return out;
 }
-function _t2204Battle(w, day, fe0, out) {
+const _t2204Pend = new Map();   // 전쟁 id → 결판은 났고 알림은 몸 정리 뒤
+function _t2204Done(w) {   // `_warEndFight` 끝(노획을 실은 뒤) · 못 불렸으면 하루 끝 `_t2204After` 가 대신
+  const q = w && _t2204Pend.get(w.id); if (!q) return; _t2204Pend.delete(w.id);
+  try { _t2204Battle(q.w, q.day, q.fe0, q.out, q.c); } catch (e) { console.error(`[${state.zoneId}] 📣 [T2204] 결판 알림 실패(전쟁은 그대로):`, e.message); }
+}
+function _t2204Battle(w, day, fe0, out, c) {
   if (!_t2204Ok(w) || !out) return;
   const atkWin = out.winner === 'A', loser = atkWin ? w.def : w.atk;
   const f = Math.max(0, Math.round(fe0 - _t2204FE(loser)));
-  const cr = w._capResolve && (w._capResolve.day | 0) === (day | 0) ? w._capResolve : null, c = cr && cr.npcs ? cr.npcs.length : 0;
+  c = c | 0;
   const ad = Math.max(0, out.atkCas | 0), dd = Math.max(0, out.defCas | 0), A = _t2204Name(w.atk), D = _t2204Name(w.def);
   const r = _t2204Of(w); r.res = atkWin ? 'A' : 'B'; r.A = w.atk; r.D = w.def;
   if (atkWin) {
@@ -14244,6 +14252,7 @@ function _warEndFight(body, why, winner) {
     if (state.war && state.war.syncArmsMirror) state.war.syncArmsMirror(w.atk);
   }
   if (_lootActOn()) _warLootPickup(w, winner === 'A' ? atkSurv : defSurv, winner === 'A' ? 'A' : 'B');   // ★[T466] 이긴 쪽 산 몸이 곳간 몫 + 전장 더미를 싣는다(끔이면 안 돈다)
+  try { _t2204Done(w); } catch (_) { }   // ★[T2204] 결판 알림 — 노획을 실은 뒤 진 쪽 곳간이 실제로 준 양으로(읽기만)
   for (const pid of deadA) _warFallPid(pid);   // ★[T1315] 켬 = 그 자리에 눕는다(끔 = 종전 `_warDespawnPid` 그대로)
   for (const pid of deadB) _warFallPid(pid);
   if (f && f.engagedOnce) { try { _warBroadcastBattle(body, state._warTickAt || Date.now(), 'resolved'); } catch (_) { } }
@@ -27616,7 +27625,7 @@ function __rumorProbe() {
     rumor: Object.assign({}, L.rumorStats) };
 }
 
-module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: (v) => _t2204Who(v), say: (v, t, r) => _t2204Say(v, t, r), after: () => _t2204After(), pre: () => _t2204Pre(), engage: (w, k) => _t2204Engage(w, k), arrive: (w) => _t2204Arrive(w), muster: (w, n) => _t2204Muster(w, n), wrap: (w, d, p) => _t2204Wrap(w, d, p), today: () => _warsToday(), map: _t2204W },   // ★[T2204] 하네스 문   // ★[T1638] 몸 상한 읽기(하네스 문)
+module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: (v) => _t2204Who(v), say: (v, t, r) => _t2204Say(v, t, r), after: () => _t2204After(), pre: () => _t2204Pre(), engage: (w, k) => _t2204Engage(w, k), arrive: (w) => _t2204Arrive(w), muster: (w, n) => _t2204Muster(w, n), wrap: (w, d, p) => _t2204Wrap(w, d, p), today: () => _warsToday(), map: _t2204W, done: (w) => _t2204Done(w), pend: () => _t2204Pend },   // ★[T2204] 하네스 문   // ★[T1638] 몸 상한 읽기(하네스 문)
   T1471_LAND_FIT, t1471Stat,   // ★[T1471]
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t2104Shift: (ms) => _t2104Shift(ms),

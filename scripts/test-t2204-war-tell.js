@@ -13,6 +13,7 @@
 //   ④ 결판 줄의 수 = 장부 수(죽은 사람 = 정산 반환 · 끌려간 사람 = 포로 명부 · 먹을거리 = 진 쪽 곳간 먹을거리 줄어든 양)
 //   ⑤ 원정군이 돌아온 날 = 치는 마을 · 장부 사건 WAR 줄(접속 안 한 가입자가 다음 접속 촌장 말로 받는 줄) 에 같은 수
 //   ⑥ 읽기만 — 알림 함수(after · muster · engage)는 전쟁 칸 · 마을 곳간을 한 칸도 안 바꾼다 · 정산 반환 = 감싸지 않은 정산과 같음
+//   ④ 의 먹을거리는 이긴 몸이 곳간 몫을 싣고 못 실은 몫을 돌려놓은 뒤의 수(손님 판 2 에서 결판 직후 수 1,083 ↔ 실제 338 로 어긋났던 것 — 알림을 몸 정리 뒤로)
 //   ⑧ 장부 WAR 줄은 그 마을에만(소문으로 막는 마을 · 먼 마을 촌장 말에 안 오름 — 손님 판 1 에서 남) · T476 토벌 셈(noWar)은 WAR 0
 //   ⑦ 같은 날 돌격(닿은 날 daily 안에서 돌격 결단이 먼저 와 op 가 camp 를 건너뜀 — 손님 판 1 에서 실제로 남) — 앞에 닿음 알림은 돌격 알림 앞에 한 번만
 //   미끼(아이 프로세스가 villages.js 사본을 싣는다): B1 받는 이를 존 모두로 ⇒ ② 빨강 · B2 알림 함수가 전쟁 칸을 씀 ⇒ ⑥ 빨강
@@ -129,11 +130,15 @@ for (const arm of ['lose', 'win']) {
   // 감싸지 않은 정산 반환과 견줌(같은 꾸민 정산을 따로 한 번 — 반환만 본다)
   const bare = { winner: atkWin ? 'A' : 'B', atkCas: atkWin ? 7 : 19, defCas: atkWin ? 31 : 11, loot: 1 };
   const ret = T.wrap(w, 366, { res: {} });
+  const early = log.filter((l) => l.step === 5).length;   // 몸 정리 전엔 아직 말 안 함
+  //   몸 정리 흉내(`_warEndFight`): 포로 명부를 지우고 · 이긴 몸이 못 실은 곳간 몫 200 을 진 쪽 곳간에 돌려놓음 → 그 뒤 알림(진 쪽이 실제로 잃은 149)
+  w._capResolve = null; if (atkWin) D.econ.storage.food += 200;
+  T.done(w);
   const fe1 = econ.totalFoodEquivalent((atkWin ? D : A).econ);
   const lines5 = log.filter((l) => l.step === 5);
   const want = { d: atkWin ? 31 : 11, ad: atkWin ? 7 : 19, c: 4, f: Math.round(fe0 - fe1) };
   const dl = lines5.find((l) => l.who === 'dMem'), al = lines5.find((l) => l.who === 'aMem');
-  const res = { ok: !!dl && !!al && dl.text.includes(`${want.d}명이 죽었습니다`) && al.text.includes(`${want.ad}명이 죽었습니다`) && dl.text.includes(`${want.c}명`) && (!atkWin || (dl.text.includes(`${want.f}몫`) && want.f === 349)) && lines5.filter((l) => l.who === 'dGuest').length === 1 && lines5.filter((l) => l.who === 'xGuest' || l.who === 'nobody' || l.who === 'dOff').length === 0, want, d: dl && dl.text, a: al && al.text };
+  const res = { ok: !!dl && !!al && dl.text.includes(`${want.d}명이 죽었습니다`) && al.text.includes(`${want.ad}명이 죽었습니다`) && dl.text.includes(`${want.c}명`) && (!atkWin || (dl.text.includes(`${want.f}몫`) && al.text.includes(`${want.f}몫`) && want.f === 149)) && early === 0 && lines5.filter((l) => l.who === 'dGuest').length === 1 && lines5.filter((l) => l.who === 'xGuest' || l.who === 'nobody' || l.who === 'dOff').length === 0, want, d: dl && dl.text, a: al && al.text };
   step = 6; w.phase = 'return'; w.op = 'return'; war.WARS.length = 0; const s6 = snap(A.econ, D.econ); T.after(); const s6b = snap(A.econ, D.econ);
   const rows = T.today(), mine = rows.filter((r) => r.vid === 38), aRows = rows.filter((r) => r.vid === 7);
   const lastD = mine[mine.length - 1], lineD = lastD ? Events.briefLine({ type: 'WAR', item: lastD.k, meta: lastD }) : '';
