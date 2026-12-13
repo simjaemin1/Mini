@@ -17697,7 +17697,7 @@ function _t2130Fallow(vil, now) {
 //     그 칸의 첫 개체 하나를 **플레이어 · NPC 채집과 같은 문**(`t325CutTreeAt` · `t347PickAt` = `_actTakeAtCell` — 색인 · 청크 · 장부 · DB)으로 세계에서 뺀다. 칸이 비면 다음 칸.
 //   곳간 몫은 종전 그대로 econ 이 그 직업 식으로 사람-날에서 낸다(행위 층이 꺼진 세계의 종전 계약 — 레거시 채집 갈래도 개체를 빼고 수식이 냈다) · 딴 낱개는 손에 안 든다(두 번 0).
 const T2154_SIDE_SITES = process.env.T2154_SIDE_SITES === '1';
-const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0, ring: 0, claimed: 0, wood: { full: 0, kg: 0, inU: 0, hits: 0, ms: 0 } };
+const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0, ring: 0, claimed: 0, unreach: 0, reachWait: 0, wood: { full: 0, kg: 0, inU: 0, hits: 0, ms: 0 } };
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
   const c = C[j]; if (c && c.day === day) return c.list;
@@ -17744,6 +17744,16 @@ function _t2154Step(vil, npc, now, day, job) {
     //   ★[T2165 덧] 먹을 것 갈래는 한 칸에 한 몸 — 그날 캐시에 맡은 몸을 적는다(저장 0 · 다른 몸이 맡은 칸은 건너뜀).
     const OW = job === 'forager' ? (_t2154M.get(vil) || {})[job] : null, own = OW && OW.own;
     for (let i = 0; i < L.length; i++) { const c = L[(i + h) % L.length]; if (S.skip && S.skip.has(c.cx + ',' + c.cy)) continue; if (own) { const o = own.get(c.cx + ',' + c.cy); if (o != null && o !== npc.pid) continue; } const d2 = (c.x - npc.x) * (c.x - npc.x) + (c.y - npc.y) * (c.y - npc.y); if (d2 < bd) { bd = d2; best = c; } }
+    //   ★[T2245] 걸어서 닿는 칸만 — 고른 칸을 집에서 닿음 집합(T427 · T562 · 이미 있는 답)으로 묻는다: 아직(예산) = 이 틱은 선다 ·
+    //     못 닿음 = 그날 그 칸을 건너뛰고 다음 가까운 칸(새 수 0 · 이 함수는 `T2154_SIDE_SITES` 켬 길에서만 불린다 → 끔 바이트 같음).
+    while (best && _t427On()) {
+      const r = _t427Reach(vil, npc, best.x, best.y, day, (state.deps && state.deps.decBudgetOver) || null);
+      if (r === null) { _t2154St.reachWait++; return true; }
+      if (r) break;
+      (S.skip || (S.skip = new Set())).add(best.cx + ',' + best.cy); _t2154St.unreach++;
+      best = null; bd = Infinity;
+      for (let i = 0; i < L.length; i++) { const c = L[(i + h) % L.length]; if (S.skip.has(c.cx + ',' + c.cy)) continue; if (own) { const o = own.get(c.cx + ',' + c.cy); if (o != null && o !== npc.pid) continue; } const d2 = (c.x - npc.x) * (c.x - npc.x) + (c.y - npc.y) * (c.y - npc.y); if (d2 < bd) { bd = d2; best = c; } }
+    }
     if (!best) { _t2154St.none++; _lifeGoHome(npc, '휴식'); return true; }   // 그날 영토 안 현장을 다 돌았다 — 쉰다
     S.site = best; _t2154St.walk[job]++;
     if (own) { own.set(best.cx + ',' + best.cy, npc.pid); _t2154St.claimed++; }
