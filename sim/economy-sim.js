@@ -2310,6 +2310,8 @@ const T1046_WOOD_SHARE = (typeof process !== 'undefined' && process.env && proce
 //   ④ 1인 땔감 d = 고증 수(아래 `FIREWOOD_PC_SRC`) — `fuelNeed` · 짚 상한 · 하급 연료 몫 · 연료 K 의 1인 수요가 같은 한 함수 `_firewoodPC()` 를 읽는다.
 //   ⑤ 재생 배수 k — `server/chunk.js REGROW.REGROW_K`(T1107 과 같은 자리 하나 · 손잡이 `T1135_REGROW_K` · 켬이면 k 미설정 = 1 — 종 시계 그대로 · 로지스틱 끔).
 const T1135_FUEL_EQ = (typeof process !== 'undefined' && process.env && process.env.T1135_FUEL_EQ === '1');
+// ★[T2183] 서버 곁일 나무(`T2154_SIDE_SITES` 켬 · villages.js)가 그날 모자람을 재게 — 어제 땔감 바람(`_t2154Want`) · 땔감 통나무(`_t2154FW`) · 땔감 밖 나무 쓰임(`_t2154Oth`)을 마을 칸에 적는다(끔 = 무동작 · 값 무변 · 랩은 env 없음 = 끔).
+const T2154_SIDE_SITES_E = (typeof process !== 'undefined' && process.env && process.env.T2154_SIDE_SITES === '1');
 //   ④ 고증 d — 1955년 남한 가정용 연료(나무와 가지 등) 약 1천만 ㎥(국가기록원 산림녹화 기록 "산림 황폐화 직접 원인"
 //      https://theme.archives.go.kr/next/forest/background/immediateCausesOfDeforestation.do) ÷ 1955년 추계인구 21,526,374
 //      (국가기록원 인구정책 통계 https://theme.archives.go.kr/next/populationPolicy/statisticsPopup_01.do) × 신갈나무 기본밀도 0.663 g/cm³
@@ -6382,6 +6384,7 @@ function tickVillage(v, day) {
   {
     const d = v._consDay, e = v._consEMA || (v._consEMA = {});
     if (d) {
+      if (T2154_SIDE_SITES_E) v._t2154Oth = Math.max(0, (d.wood || 0) - (v._t2154FW || 0));   // ★[T2183] 어제 땔감 밖 나무 쓰임(집 · 수리 · 노 …)
       for (const r in e) if (!(r in d)) e[r] *= (29 / 30);   // 오늘 키 없는 재화도 감쇠(소비 중단 → 수요 자연 소멸)
       for (const r in d) { e[r] = (e[r] || 0) * (29 / 30) + d[r] * (1 / 30); d[r] = 0; }
     }
@@ -7529,6 +7532,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   _cons(v, 'wood', fuelFromWood);   // ★flow-EMA(연료 목재)
   v._fuelCov = fuelNeed > 0 ? (strawFuel + _lowFuel + fuelFromWood) / fuelNeed : 1;
   if (T2177_WOOD_AHEAD) v._t2177B = _homeN * _firewoodPC();   // ★[T2179] 켬 = 그날 1인 땔감 바탕(v2 나무 목표가 다가오는 날 추위를 곱한다 · 끔 = 무동작)
+  if (T2154_SIDE_SITES_E) { v._t2154Want = Math.max(0, fuelNeed - strawFuel - _lowFuel); v._t2154FW = fuelFromWood; }   // ★[T2183] 그날 땔감 바람 · 땔감 통나무(서버 곁일 나무가 읽음)
   if (T1725_WOOD_NEED) v._t1725Want = Math.max(0, fuelNeed - strawFuel - _lowFuel);   // ★[T1725 ⓑ] 그날 바란 땔감 통나무(나무 목표의 생존 몫 항 자리 · 끔 = 무동작)
   if (T1283_WOOD_DEMAND) { v._t1283Fuel = fuelNeed; v._t1283FuelShort = Math.max(0, fuelNeed - (strawFuel + _lowFuel + fuelFromWood)); }   // ★[T1283] 그날 땔감 바람 · 못 땐 몫
 
