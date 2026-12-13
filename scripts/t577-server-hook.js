@@ -13,6 +13,9 @@ const path = require('path');
 const fs = require('fs');
 const ROOT = path.join(__dirname, '..');
 
+// ★[T2231 덧] 존 stdout · stderr 는 부모(`t577-server-run.js`)로 가는 파이프다 — 파이프 쓰기는 비동기라 ③ 끝의 `process.exit(0)` 이 아직 안 보낸 줄을 버렸다
+//   (같은 켬 1020 판 두 번 중 하나의 로그가 날 379 에서 끊김 · 판 JSON · 지문은 같음). 판 자만 막음 쓰기로 — 제품 · 값 무변.
+for (const s of [process.stdout, process.stderr]) { try { if (s && s._handle && typeof s._handle.setBlocking === 'function') s._handle.setBlocking(true); } catch (_) {} }
 const SEED = parseInt(process.env.T577_SEED || '', 10) || 0;
 const DAYS = parseInt(process.env.T577_DAYS || '', 10) || 800;
 const OUT = process.env.T577_OUT || '';

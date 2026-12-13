@@ -8,7 +8,7 @@ Module.prototype._compile=function(src,file){
  if(file===path.join(__dirname,'../server/war-live.js')) {
   if(process.env.T1561_SOURCE_REF){const r=cp.spawnSync('git',['show',process.env.T1561_SOURCE_REF+':server/war-live.js'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:2e6});assert.strictEqual(r.status,0,r.stderr);src=r.stdout;}
   const bait=process.env.T1561_BAIT;
-  if(bait){const from=bait==='endless'?'T1561_FORM_WAIT ? ctx.world : null':"root.T1561_FORM_WAIT) === '1'";const to=bait==='endless'?'null':"root.T1561_FORM_WAIT) !== '0'";assert.strictEqual(src.split(from).length,2,'one product mutation');src=src.replace(from,to);}
+  if(bait){const from=bait==='endless'?'T1561_FORM_WAIT ? ctx.world : null':"root.T1561_FORM_WAIT) !== '0'";const to=bait==='endless'?'null':"root.T1561_FORM_WAIT) === '1'";assert.strictEqual(src.split(from).length,2,'one product mutation');src=src.replace(from,to);}
  }
  if(process.env.T1561_PERF==='1'&&file===path.join(__dirname,'../server/villages.js')){const from='function _warStandNear(cx, cy) {';assert.strictEqual(src.split(from).length,2);src=src.replace(from,'function _t1561StandOriginal(cx, cy) {')+'\nfunction _warStandNear(cx,cy){global.__t1561Work.stand++;return _t1561StandOriginal(cx,cy); }\n';}
  return compile.call(this,src,file);};

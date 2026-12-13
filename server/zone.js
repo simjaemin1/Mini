@@ -4000,6 +4000,80 @@ let nextClaimId = 1;
 let nextGiId = 1;
 const groundItems = new Map(); // id → { id, x, y, item, count, droppedAt }
 const GROUND_ITEM_LIFETIME_MS = 10 * 60 * 1000; // 10분 자동 소멸
+// ★★[T2224] 손잡이 `T2224_LOT_FLOOR_KEEP`(끔 기본 · '1' 만 켬) — **임자 있는 사유지(kind 'personal') 칸 위 바닥 짐은 10분 쓸기에서 빠진다**.
+//   PM 결정(T2219 → T2224): 10분 뒤 사라짐은 추상이고(재민 11-05 "추상 다 없애자" · 08-27 "좀보이드처럼") 터는 임자 있는 땅 — 새 손님이 짐을 두고 다시 찾을 곳.
+//   땅 기준이다(놓은 사람이 임자가 아니어도) · 줍기는 종전 그대로 누구나(임자 검사는 재민 물음) · 터 밖은 종전 10분.
+//   ⓐ 놓는 순간(`_spawnGroundItems`) 그 점을 품은 사유지 id 를 꼬리표로 단다 · 놓은 뒤 선 터는 10분이 찬 첫 쓸기에서 한 번 훑어 단다
+//      ⇒ 쓸기는 꼬리표 있는 짐마다 `claims.get` 한 번 + 10분 찬 꼬리표 없는 짐만 사유지를 훑는다(짐 수 × 사유지 수가 아니다).
+//   ⓑ 터가 없어지면(포기 · 회수 · 임자 바뀜으로 사유지가 아니면) 꼬리표를 떼고 **그때부터 10분**(`droppedAt = 그 순간`).
+//   ⓒ 껐다 켜도 남게 — 바닥 짐은 본래 저장이 없다(죽음 꾸러미 `gi.keep` 도 · 판 `보고/T2224`). 켬에서 꼬리표 있는 짐만 표 `lot_floor_items` 에
+//      쓸기마다 바뀐 것만 쓰고(없어진 것은 지움) · 곱게 내릴 때 한 번 더 · 부팅 때 되살린다(새 gid · 놓은 때 = 부팅 순간 · 꼬리표는 다시 단다).
+//      날 마감 원자 저장 길과 무관한 낱개 행 쓰기(상자 `updateBuildingData` 와 같은 결). 끔 = 표를 열지도 않는다(행 0 · 종전 글자 그대로).
+//   ★[T2229 · 켬 기본] 켬 정본(1020:400 wood.json) 같음 · 정본 세계 꼬리표 0(개인 터 0) · 쓸기 최대 0.5 ms · `=0` 만 끈다(PM 승인 대기).
+const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP !== '0';
+const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
+const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
+// ★[T2229] welcome `uiCfg.lotFloor.half` — 걸음 배율이 절반(0.5)이 되는 짐 비율(무게 곡선 `Carry.MOVE_CURVE` 에서 거꾸로 셈 · 클라 상수 0) · 켬일 때만 실린다
+function _t2229Half() { const C = Carry.MOVE_CURVE || []; for (let i = 1; i < C.length; i++) { const [x0, y0] = C[i - 1], [x1, y1] = C[i]; if (y0 >= 0.5 && y1 <= 0.5 && y1 !== y0) return +(x0 + (0.5 - y0) * (x1 - x0) / (y1 - y0)).toFixed(4); } return null; }
+function _t2224Has(c, x, y) { return !!(c && c.kind === 'personal' && c.ownerPid && x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); }
+function _t2224Find(x, y) { for (const c of claims.values()) if (_t2224Has(c, x, y)) return c; return null; }
+function _t2224Tag(gi) { const c = _t2224Find(gi.x, gi.y); if (c) { gi._t2224C = c.id; _t2224Stat.tagged++; } return !!c; }
+// 이 짐을 쓸기에서 뺄까(켬만 부른다). 꼬리표가 살아 있으면 뺌 · 터가 없어졌으면 떼고 그때부터 10분 · 꼬리표가 없으면 10분이 찬 때만 한 번 훑는다.
+function _t2224Keep(gi, now) {
+  if (gi._t2224C) {
+    if (_t2224Has(claims.get(gi._t2224C), gi.x, gi.y)) return true;
+    delete gi._t2224C; gi.droppedAt = now; _t2224Stat.untag++; return false;
+  }
+  if (now - gi.droppedAt > GROUND_ITEM_LIFETIME_MS && _t2224Tag(gi)) return true;
+  return false;
+}
+function _t2224Sig(gi) { return JSON.stringify(Object.assign({}, gi, { id: undefined, droppedAt: undefined, _t2224C: undefined })); }
+let _t2224Db = null;
+function _t2224Table() {
+  if (_t2224Db) return _t2224Db;
+  const raw = db.db || null;
+  if (!raw) return null;
+  raw.exec('CREATE TABLE IF NOT EXISTS lot_floor_items (gid TEXT PRIMARY KEY, j TEXT NOT NULL)');
+  _t2224Db = { put: raw.prepare('INSERT INTO lot_floor_items (gid, j) VALUES (?, ?) ON CONFLICT(gid) DO UPDATE SET j = excluded.j'), del: raw.prepare('DELETE FROM lot_floor_items WHERE gid = ?'), all: raw.prepare('SELECT gid, j FROM lot_floor_items') };
+  _t2224Db.tx = (fn) => { raw.exec('BEGIN'); try { fn(); raw.exec('COMMIT'); } catch (e) { try { raw.exec('ROLLBACK'); } catch (e2) {} throw e; } };   // node:sqlite — 손으로 BEGIN · COMMIT
+  return _t2224Db;
+}
+// 꼬리표 있는 짐을 표에 맞춘다(바뀐 것만 쓰고 없어진 것은 지움) — 쓸기 끝 · 곱게 내릴 때.
+function _t2224Flush() {
+  const T = _t2224Table(); if (!T) return 0;
+  const live = new Set(), put = [], del = [];
+  for (const gi of groundItems.values()) {
+    if (!gi._t2224C) continue;
+    live.add(gi.id);
+    const sig = _t2224Sig(gi);
+    if (_t2224Saved.get(gi.id) !== sig) put.push([gi.id, sig]);
+  }
+  for (const gid of _t2224Saved.keys()) if (!live.has(gid)) del.push(gid);
+  if (!put.length && !del.length) return 0;
+  try {
+    T.tx(() => { for (const [gid, sig] of put) T.put.run(gid, sig); for (const gid of del) T.del.run(gid); });   // 한 쓸기 = 한 트랜잭션
+    for (const [gid, sig] of put) { _t2224Saved.set(gid, sig); _t2224Stat.put++; _t2224Stat.bytes += sig.length; }
+    for (const gid of del) { _t2224Saved.delete(gid); _t2224Stat.del++; }
+  } catch (e) {}
+  return put.length + del.length;
+}
+// 부팅 — 표의 짐을 되살린다(새 gid · 놓은 때 = 지금 · 꼬리표를 다시 단다 · 터가 없어졌으면 그때부터 10분). 옛 gid 행은 첫 맞춤에서 지워진다.
+function _t2224Restore() {
+  const T = _t2224Table(); if (!T) return 0;
+  let n = 0; const now = Date.now();
+  for (const row of T.all.all()) {
+    _t2224Saved.set(row.gid, row.j);   // 옛 행 — 새 gid 로 다시 쓰고 이 행은 지운다
+    let o = null; try { o = JSON.parse(row.j); } catch (e) {}
+    if (!o || !o.item) continue;
+    const gid = `g${nextGiId++}`;
+    const gi = Object.assign({}, o, { id: gid, droppedAt: now });
+    _t2224Tag(gi);
+    groundItems.set(gid, gi); n++;
+  }
+  _t2224Stat.restored += n;
+  return n;
+}
+// (되살림 부름은 사유지를 실은 뒤 — 쓸기 곁 `_t2224Restore()` 한 줄)
 
 function generateToken() {
   return Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6);
@@ -8440,7 +8514,8 @@ const server = http.createServer((req, res) => {
         ? SimVillages.routeDebug({ audit: parseInt(u.searchParams.get('audit') || '0', 10) || 0, invalidate: u.searchParams.get('invalidate') === '1',
             // ★[T85] `?resume=N&budget=K` — 캐시 N 쌍을 **재개형으로 다시 파서** 비트 동일인지 본다.
             resume: parseInt(u.searchParams.get('resume') || '0', 10) || 0,
-            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1' })   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
+            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1',
+            persist: parseInt(u.searchParams.get('persist') || '0', 10) || 0, persistFixed: u.searchParams.get('persistFixed') === '1' })   // ★[T2220] 켬 · 캐시 길 감사(③ · ③b)   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
         : { err: 'routeDebug 미탑재' }));
     } catch (e) { res.end(JSON.stringify({ err: e.message })); }
     return;
@@ -9757,7 +9832,8 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1020_STOP_MENU !== '0' ? { stopMenu: true } : {}),   // [T1020 · 켬 기본 후보] 맥락 메뉴의 "… 멈추기" 줄은 **누를 때도 멈추기만** 한다(46-h-verbs · 메뉴를 연 뒤 반복이 저절로 멎었으면 새로 시작하지 않는다) · 되돌림 `T1020_STOP_MENU=0` 이면 칸이 없다(옛 토글)
       ...(process.env.T1064_NEXT_STEP !== '0' ? { nextStep: true } : {}),   // [T1064 · 켬 기본 후보] 「지금 할 일」 칸 하나 — 서버가 이미 보내는 대본 상태(onboarding_state · 촌장 첫 인사 · 도착 기록)에서 클라가 다음 행동 한 줄과 그 쪽을 지도 판 밑에 그린다(70-lobby `onbNextRender` · 서버 동작 무변) · 되돌림 `T1064_NEXT_STEP=0` 이면 칸이 없다(옛 welcome · 종전 화면)
       ...(process.env.T1086_FIRST_JOIN !== '0' ? { firstJoin: { cost: CLAIM_COST.personal } } : {}),
-      ...(T1392_FIRST_LOT ? { firstLot: _t1392Cfg() } : {}),   // ★[T1392] 켬 — 첫 집터(한 변 · 값) · 움집 공정 표 둘(간이 · 6×4) · 움집 재료 레시피(서버 표를 옮긴 꼴 · 클라 상수 0)
+      ...(T1392_FIRST_LOT ? { firstLot: _t1392Cfg() } : {}),
+      ...(T2224_LOT_FLOOR_KEEP ? { lotFloor: { half: _t2229Half() } } : {}),   // ★[T2229] 켬 — 제 집터 바닥 짐이 남는다는 알림 + 절반 걸음 짐 비율(「지금 할 일」 "집터에 두고 가십시오" 걸음 · 끔 = 칸 없음 = 종전)   // ★[T1392] 켬 — 첫 집터(한 변 · 값) · 움집 공정 표 둘(간이 · 6×4) · 움집 재료 레시피(서버 표를 옮긴 꼴 · 클라 상수 0)
       ...(process.env.T1204_NOW_WORDS !== '0' ? { nowWords: { cell: BUILDING_SIZE, near: 10 } } : {}),   // [T1204 · 켬 기본 — ★재민 11-07 문 29 ⓑ] 「지금 할 일」 칸이 화살 대신 글로 방위 · 걸음(방위말 `public/dir-word.js` 정본 · 걸음 = 셀 거리 — 1셀 = `BUILDING_SIZE` px = 1m = 한 걸음 · `near` 걸음 안이면 "바로 앞"(카드 T1204 ②) · 쉼터 자리는 온보딩 상태 · 인사의 `shelter` 칸 · `=0` = 종전 화살)
       ...(T1120_NEXT_TOOL ? { nextTool: _t1120Cfg() } : {}),   // [T1120 · 켬 기본 후보] 다음 막힘 — 거절 알림의 `need` 칸을 「지금 할 일」이 잇는 데 쓰는 표(도구 문 `T1065_NEED` · 재료 → 그 일 · 자연물 — 서버 정본을 옮긴 꼴 · 클라 상수 0) · 되돌림 `T1120_NEXT_TOOL=0` 이면 칸이 없다(옛 welcome · T1064 · T1086 칸 그대로)   // [T1086 · 켬 기본 후보] 첫 의뢰 = 빈터 + 마을 사람 권함(onboarding · membership) — 「지금 할 일」 칸이 가입 · 터 잡기 · 집 짓기 단계와 단추를 낸다 · 터 값은 서버 정본(`CLAIM_COST.personal` — 클라 상수 0) · 되돌림 `T1086_FIRST_JOIN=0` 이면 칸 없음(종전 K-2 · T1064 칸)
       ...(T1126_ROCK_YIELD ? { rockYield: { n: RESOURCE_HP_TABLE.rock } } : {}),   // [T1126 · 켬 기본 후보] 바위 하나 = 돌 n 개(hp 한 점 = 돌 하나) — 클라가 남은 hp 비율로 바위 그림을 줄인다(단계 셋 · 새 그림 0) · 되돌림 `T1126_ROCK_YIELD=0` 이면 칸 없음(종전 그림)
@@ -12440,9 +12516,25 @@ function _t2002Indoor(p) {
 }
 // 몸의 시간 배율 — 판 시계 밭 몸(`t1295S` · 하루가 짧은 판)은 존 ms 하나가 게임 ms 여럿이다(결정 문 박자가 쓰는 그 배율 · 운영 판 = 1)
 function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) : 1; return s > 1 ? s : 1; }
+// ★★[T2213 2026-12-13 · S3 · ★[T2221] 켬 기본 `T2213_COLD_SPREAD`(되돌림 `=0` · 정본 같음 · 실제 시계 끔 셋 1,322 · 1,313 · 1,285 ↔ 켬 둘 1,287 · 1,278 = 흔들림 띠 안) · 규칙 무변] **몸마다 제 박자 자리** — 종전은 "지난번 밟은 뒤 1초"라 몸들이 같은 틱에 처음 도장을 받으면
+//   그 뒤로도 늘 같은 틱에 문이 열려 1초에 한 틱이 몸 1,855 걸음을 다 치렀다(T2205 실제 시계 첫 20분 50 ms 넘는 막힘 127 가운데 93).
+//   운영 판(몸의 시간 배율 1) = 몸 id(`playerId` · 없으면 `pid`)로 정한 0 ~ 1초 자리 φ(FNV-1a · 난수 0 · 다시 떠도 같음)를 시계가 지난 틱에 밟는다 —
+//   ⌊(now − φ) / 1초⌋ 가 지난번 밟은 때보다 커졌을 때. 박자 1초 · dt = 실제 지난 시간(`_t1518NpcCold` 무변) · 긴 틱 뒤 한 틱은 다 몰려도 다음 1초 안에 제 자리로 다시 펴진다.
+//   판 시계 몸(배율 > 1)과 처음 도장은 종전 그대로.
+const T2213_COLD_SPREAD = process.env.T2213_COLD_SPREAD !== '0';   // ★[T2221] 켬 기본 · `'0'` 만 끔(끔 = 종전 바이트) · 켬 판 깎인 체력은 끔 판끼리 흔들림 안(밖 갈래 차는 사냥꾼 하나 · 캐러밴 한 쌍의 나들이)
+const _t2213PhC = new WeakMap();
+function _t2213Ph(p) {
+  let ph = _t2213PhC.get(p); if (ph !== undefined) return ph;
+  const s = String(p.playerId != null ? p.playerId : p.pid); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  ph = (h >>> 0) % T1861_COLD_MS; _t2213PhC.set(p, ph); return ph;
+}
 function _t1861Cold(p, now) {
   if (!p || !p.isNpc || !(p.hp > 0) || p.simVillageId == null) return;
-  if (p._t1518At > 0 && (now - p._t1518At) * _t1861Scale(p) < T1861_COLD_MS) return;
+  if (p._t1518At > 0) {
+    const sc = _t1861Scale(p);
+    if (sc > 1 || !T2213_COLD_SPREAD) { if ((now - p._t1518At) * sc < T1861_COLD_MS) return; }   // 판 시계 몸 · 끔 = 종전
+    else { const ph = _t2213Ph(p); if (Math.floor((now - ph) / T1861_COLD_MS) <= Math.floor((p._t1518At - ph) / T1861_COLD_MS)) return; }   // ★[T2213] 제 자리를 지난 틱에만
+  }
   _t1518NpcCold(p, now);
 }
 // 쓸기 — 틱마다 한 번 `players` 전부(결정 고리는 깬 몸 거울만 돌아 자는 몸을 안 지난다 — T1861 판 첫 시도: 8날 부름 1.5만 번 · 집 안 0) · 몸마다 박자는 몸의 시간 1초(판 시계 판은 250 ms 하루라 존 1초 = 4날 — 둘째 시도가 4날 쓸기 두 번이었다)
@@ -16096,6 +16188,7 @@ function _spawnGroundItems(player, item, parcels, lotRecs) {
     // ★★[T102 ①] 개체는 **참조 그대로** 싣는다 — 필드를 베끼지 않는다.
     if (pc.inst) { gi.inst = pc.inst; gi.instKind = pc.instKind || 'tool'; gi.tool = _giTool(gi); }
     else if (pc.tool) { gi.tool = { type: pc.tool.type, d: pc.tool.d | 0, max: pc.tool.max | 0 }; }   // 옛 호출부 호환
+    if (T2224_LOT_FLOOR_KEEP) _t2224Tag(gi);   // ★[T2224] 켬 — 제 터 위면 꼬리표(쓸기에서 뺌)
     groundItems.set(gid, gi);
     broadcast({ type: 'ground_item_added', gi });
     out.push(gi);
@@ -16371,19 +16464,29 @@ for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUI
 }
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
-setInterval(() => {
+if (T2224_LOT_FLOOR_KEEP) { try { const n = _t2224Restore(); if (n) console.log(`[${ZONE_ID}] 📦 [T2224] 터 바닥 짐 되살림 ${n}`); _t2224Flush(); } catch (e) { console.error(`[${ZONE_ID}] [T2224] 되살림 실패:`, e.message); } }
+const _groundSweep = () => {   // ★[T2224] 이름만 붙임(하네스가 `Date.now` 를 밀어 부른다) — 몸은 종전 쓸기 그대로
   _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [gid, gi] of groundItems) {
     // ★★[T43 · §12] 죽은 자리의 **짐꾸러미는 안 사라진다** — *"짐은 그 자리에 낙하(디스폰 금지)"*.
     //   찾으러 가는 원정이 이 카드의 대가라서, 10분 청소가 그걸 지우면 대가가 0 이 된다.
     if (gi.keep) continue;
+    if (T2224_LOT_FLOOR_KEEP && _t2224Keep(gi, now)) continue;   // ★[T2224] 켬 — 제 터 바닥 짐
     if (now - gi.droppedAt > GROUND_ITEM_LIFETIME_MS) {
       groundItems.delete(gid);
       broadcast({ type: 'ground_item_removed', id: gid });
     }
   }
-}, 5000);
+  if (T2224_LOT_FLOOR_KEEP) {
+    const t0 = process.hrtime.bigint();
+    try { _t2224Flush(); } catch (e) {}
+    const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+    _t2224Stat.sweeps++; _t2224Stat.ms += ms; if (ms > _t2224Stat.maxMs) _t2224Stat.maxMs = ms;
+    let k = 0; for (const gi of groundItems.values()) if (gi._t2224C) k++; _t2224Stat.kept = k;
+  }
+};
+setInterval(_groundSweep, 5000);
 
 // ★★[재민 확정 2026-08-27] **`tryTrade`(T/Y) 제거됨.**
 //   무엇이었나: `t`/`y` 키가 80px 안 **가장 가까운 플레이어**와 나무 1 ↔ 돌 1 을 맞바꿨다.
@@ -19613,6 +19716,7 @@ function __testBind() {
     doEquipItem, doUnequipItem, wearEquipment, getEquippedEquipment, CARRIER_WEAR_MS, EQUIPMENT_META,
     // ── 원장 승격(2026-08-30) ── 드롭·줍기·바닥 지도를 **정본 그대로**. 하네스가 바닥템을 손으로 빚으면 사본이다.
     tryDropItem, tryPickupItem, groundItems, sendInventory, consumeItem, handlePlayerInput,
+    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS, half: _t2229Half() }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
     // ★[T124] 심기 — 정본을 그대로 내준다(하네스가 규칙을 다시 짜면 사본이다)
     tryPlantTree, foreignClaimAt, _liveResourceRow, _shapeRegrown, _shapePlantedAll, resourcesByDbId,
     plantSeedList, _t124Plant, PLANT_SEEDS, resources, spawnOneResource,
@@ -19681,7 +19785,7 @@ function __testBind() {
 // ★[T1565] 플레이어 불 땔감 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다) — `__testBind` 를 안 건드린다(그 이름으로 93 하네스가 딸려 오지 않게)
 function __t1565Bind() { return { T1565_FIRE_FUEL, BUILDING_RECIPES, feedableKeys: () => FireItems.feedableKeys(BUILDING_RECIPES), _ffTouch, _ffLit, _ffView, _ffSweep, _t1565Phi, doFireFeed, _ffStat, _ffSet, _ffSetNow: (f) => { _ffNowFn = f; }, _ffSetT: (f) => { _ffTFn = f; }, _ffSetRoof: (f) => { _ffRoofFn = f; }, _ffSetPlayers: (f) => { _ffPlayersFn = f; }, _ffEnv, _ffManaged, _ffUnlitNear, _ffNear, _ffN, T2055_ROOF_NEAR, isNearCampfire, T2071_FIRE_ON_FLOOR, _ffOutSay, _t2083Roof, _t2096OwnHut, _t2096HearthAt, _facilities, facilityFor, _facilityMine, _t2113Left, _bldNear, craftQueuePayload, doCraftCollect, _facilityById,    }; }
 // ★[T1861] 집 안 추위 한 걸음 하네스가 읽는 것들(내보내기만 · 운영 부팅 경로에서 안 불린다)
-function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
+function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T1861_COLD_MS, _t1861Cold, _t1861Sweep, _t2213Ph, T2213_COLD_SPREAD, _t1518NpcCold, _t1867Indoor, isIndoorAt, buildings, BUILDING_SIZE, rebuildSpatial: () => rebuildSpatialIndex(), players, SimVillages,
   setIndoor: (f) => { _t1518IndoorFn = f; }, setClock: (o) => { _e2eClock = o; } }; }
 // ★[T2002] 하네스 묶음(`test-t2002-roof-anywhere`) — 플레이어 0 존 ↔ 곁에 선 존을 같은 제품 길(`updateActiveChunks` · `rebuildSpatialIndex`)로 세운다
 function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,
@@ -21205,7 +21309,7 @@ function _t2182WakeChunk(cx, cy) {   // 잠든 청크 하나를 켬(켰으면 1)
   if (cx < 0 || cy < 0 || cx >= chunkManager.colsX || cy >= chunkManager.colsY) return 0;
   const k = chunkManager.keyOf(cx, cy);
   if (activeChunkKeys.has(k)) return 0;
-  activateChunk(cx, cy); activeChunkKeys.add(k); prevActiveChunkKeys.add(k); return 1;
+  activateChunk(cx, cy); activeChunkKeys = new Set(activeChunkKeys).add(k); prevActiveChunkKeys.add(k); return 1;   // ★[T2221] 새 Set 으로 갈아 끼움 — T676 비트 판은 집합 정체로 무효화(제자리 add 면 그 틱에 켠 청크를 비트가 못 봄)
 }
 function _t2182WakeIdx() { _lastResRebuild = 0; rebuildSpatialIndex(); }   // ★[T2190] 공간 색인 + 자원 나무(나무 · 바위 콜라이더 — 5Hz 상한을 이번 한 번 건넘)를 켠 청크까지
 function _t2182Wake(x, y) {
@@ -24108,6 +24212,7 @@ function gracefulShutdown(signal) {
   _shutdownFlush();
 }
 function _shutdownFlush() {
+  if (T2224_LOT_FLOOR_KEEP) { try { _t2224Flush(); } catch (e) {} }   // ★[T2224] 켬 — 터 바닥 짐 마지막 맞춤
   if (_sf) { try { _sf.save(); } catch (e) {} }   // ★[T1686] 눈 발길 장부(켬만)
   if (Deeds.ON || T1438_DECAY) _t1402Save(Date.now());   // ★[T1438] 같은 시계 · ★[T1402] 곱게 내린 판 — 꺼진 시간의 시작을 정확히
   if (_vein) { try { const n = _vein.flush('shutdown'); console.log(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 — ${n} 셀 · ${_veinDigest()}`); } catch (e) { console.error(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 실패:`, e.message); } }
