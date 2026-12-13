@@ -285,7 +285,7 @@ try {
     buildings: new Map([['b1', { type: 'hut_site', data: { owner: 'u1' } }]]) };
   const mc = C.onbMyClaim(zc, OFF, ME);
   ok(!!mc && mc.inside === true && mc.x === ME.x && mc.y === ME.y, '내 개인 사유지(아무 데나) — 받은 사유지에서 읽는다(남의 것 0)', JSON.stringify(mc));
-  ok(C.onbMyHome(zc) === true && C.onbMyHome({ buildings: new Map([['b2', { type: 'hut_site', data: { owner: 'x' } }]]) }) === false, '내 움집(터) — 받은 건물에서 읽는다(남의 것 0)');
+  ok(C.onbMyHome(zc) === true && (C.onbHomeGone('b1'), C.onbMyHome({ buildings: new Map([['b2', { type: 'hut_site', data: { owner: 'x' } }]]) })) === false, '내 움집(터) — 받은 건물에서 읽는다(남의 것 0 · ★[T2240] 본 제 집은 헐림을 받을 때까지 기억하므로 헐림 뒤에 남의 것만 보임)');
   // HUD
   vm.runInContext(`onbState = ${JSON.stringify(Object.assign({}, ST0, { contrib: 3 }))};`, C);
   const hud = C.document.createElement('div'); hud.id = 'onbHud';
