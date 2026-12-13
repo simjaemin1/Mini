@@ -91,7 +91,7 @@ function run(src) {
   W.fresh.clear(); put(W.stream, 0, 6);
   const ws = water(c1); r.stream = !!(ws && ws.kind === 'stream' && ws.y === px(0, 6).y);
   { const pn = plan(base({ bodyNeed: { thirst: 2, hunger: 0 }, water: () => ws })); r.nearTxt = pn.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');   // ★[T2167] 바로 앞이어도 쪽 + 걸음
-    r.nearDir = !!(pn.where && pn.where.dir === '남쪽' && pn.where.steps === 6) && r.nearTxt.indexOf('개울이 바로 앞, 남쪽으로 6걸음입니다.') >= 0; }
+    r.nearDir = !!(pn.where && pn.where.dir === '해 지는 남쪽' && pn.where.steps === 6) && r.nearTxt.indexOf('개울이 바로 앞, 해 지는 남쪽으로 6걸음입니다.') >= 0; }   // ★[land1151] 방위 글은 화면에서 보는 쪽(S4 T2175 `dirWord` · 족보 1602) — 세계 남쪽 = 화면 왼쪽 아래 = "해 지는 남쪽"
   W.stream.clear();
   const ww = water(conn([], [{ type: 'well', data: { x0: CX - 4, y0: CY + 1 } }])); r.well = !!(ww && ww.kind === 'well');
   const pw = plan(base({ bodyNeed: { thirst: 2, hunger: 0 }, water: () => ww })); r.wellTxt = pw.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');
