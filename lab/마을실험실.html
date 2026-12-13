@@ -15423,7 +15423,7 @@ const T1046_WOOD_SHARE = (typeof process !== 'undefined' && process.env && proce
 //   ⑤ 재생 배수 k — `server/chunk.js REGROW.REGROW_K`(T1107 과 같은 자리 하나 · 손잡이 `T1135_REGROW_K` · 켬이면 k 미설정 = 1 — 종 시계 그대로 · 로지스틱 끔).
 const T1135_FUEL_EQ = (typeof process !== 'undefined' && process.env && process.env.T1135_FUEL_EQ === '1');
 // ★[T2183] 서버 곁일 나무(`T2154_SIDE_SITES` 켬 · villages.js)가 그날 모자람을 재게 — 어제 땔감 바람(`_t2154Want`) · 땔감 통나무(`_t2154FW`) · 땔감 밖 나무 쓰임(`_t2154Oth`)을 마을 칸에 적는다(끔 = 무동작 · 값 무변 · 랩은 env 없음 = 끔).
-const T2154_SIDE_SITES_E = (typeof process !== 'undefined' && process.env && process.env.T2154_SIDE_SITES === '1');
+const T2154_SIDE_SITES_E = (typeof process !== 'undefined' && process.env && process.env.T2154_SIDE_SITES !== '0');   // ★[T2226] 켬 기본 — `'0'` 만 끔
 //   ④ 고증 d — 1955년 남한 가정용 연료(나무와 가지 등) 약 1천만 ㎥(국가기록원 산림녹화 기록 "산림 황폐화 직접 원인"
 //      https://theme.archives.go.kr/next/forest/background/immediateCausesOfDeforestation.do) ÷ 1955년 추계인구 21,526,374
 //      (국가기록원 인구정책 통계 https://theme.archives.go.kr/next/populationPolicy/statisticsPopup_01.do) × 신갈나무 기본밀도 0.663 g/cm³
