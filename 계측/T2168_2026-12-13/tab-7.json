@@ -1,0 +1,196 @@
+{
+"off": {
+"y1": {
+"decl": 24,
+"n": 17,
+"atkWin": 0
+},
+"n": 31,
+"atkWin": 0,
+"decl": 80,
+"byCasus": {
+"prestige": 39,
+"territory": 31,
+"feud": 10
+},
+"agg": {
+"n": 31,
+"pWin": 0.4110645161290323,
+"pWinMed": 0.415,
+"euP": 0.39480645161290323,
+"pAct": 0.2788064774294593,
+"pTurn": 0.2249243327327318,
+"dEng": 52.064516129032256,
+"defStart": 142.29032258064515,
+"NU": 143.70967741935485,
+"force": 44,
+"atkStart": 44,
+"shTurn": 1.4845171726338249,
+"shWep": -0.4845171726338249,
+"shAtk": 0.0,
+"atkDead": 299,
+"defDead": 223,
+"routAll": 31,
+"live": 31,
+"defOverEng": 31
+},
+"cap": 115,
+"loot": 0.0,
+"trib": 0,
+"walk": 0,
+"res": {
+"eight": {
+"pop": 7953,
+"dead": 0,
+"ever": 51,
+"weapQ": 3045,
+"expand": 22844,
+"board": 2932,
+"toolQ": 21120.8,
+"preserve": 12165.9,
+"grain": 91569.3
+},
+"empty": 0,
+"dissolved": 0,
+"firstEmpty": null,
+"starveTot": 2092,
+"top3": [
+[
+"어촌3",
+41,
+159,
+166
+],
+[
+"어촌8",
+37,
+115,
+155
+],
+[
+"농촌20",
+36,
+119,
+128
+]
+],
+"d4": 400,
+"d7": 730
+}
+},
+"ga": {
+"y1": {
+"decl": 9,
+"n": 0,
+"atkWin": 0
+},
+"n": 0,
+"atkWin": 0,
+"decl": 0,
+"byCasus": {},
+"agg": {},
+"cap": 0,
+"loot": 0,
+"trib": 0,
+"walk": 0,
+"res": {
+"eight": {
+"pop": 8171,
+"dead": 0,
+"ever": 51,
+"weapQ": 2619,
+"expand": 24370,
+"board": 3161,
+"toolQ": 21268.9,
+"preserve": 11718.4,
+"grain": 101609.9
+},
+"empty": 0,
+"dissolved": 0,
+"firstEmpty": null,
+"starveTot": 2044,
+"top3": [],
+"d4": 400,
+"d7": 730
+}
+},
+"na": {
+"y1": {
+"decl": 22,
+"n": 16,
+"atkWin": 7
+},
+"n": 21,
+"atkWin": 9,
+"decl": 71,
+"byCasus": {
+"prestige": 37,
+"territory": 25,
+"feud": 9
+},
+"agg": {
+"n": 21,
+"pWin": 0.4124285714285714,
+"pWinMed": 0.409,
+"euP": 0.40619047619047616,
+"pAct": 0.4193728732566098,
+"pTurn": 0.41895009303084185,
+"dEng": 53.476190476190474,
+"defStart": 51.80952380952381,
+"NU": 142.42857142857142,
+"force": 44,
+"atkStart": 44,
+"shTurn": 0.9390897440862979,
+"shWep": 0.06091025591370216,
+"shAtk": -0.0,
+"atkDead": 193,
+"defDead": 304,
+"routAll": 11,
+"live": 21,
+"defOverEng": 2
+},
+"cap": 100,
+"loot": 6051.6,
+"trib": 0,
+"walk": 0,
+"res": {
+"eight": {
+"pop": 7955,
+"dead": 0,
+"ever": 51,
+"weapQ": 2104,
+"expand": 21668,
+"board": 2857,
+"toolQ": 20858.8,
+"preserve": 11548.5,
+"grain": 89668.2
+},
+"empty": 0,
+"dissolved": 0,
+"firstEmpty": null,
+"starveTot": 2108,
+"top3": [
+[
+"어촌6",
+49,
+127,
+147
+],
+[
+"어촌14",
+38,
+153,
+164
+],
+[
+"농촌20",
+37,
+114,
+130
+]
+],
+"d4": 400,
+"d7": 730
+}
+}
+}

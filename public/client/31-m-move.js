@@ -236,6 +236,7 @@
         const trees = clientNearbyTrees(myAbsPredicted.x, myAbsPredicted.y);
         // ★탈출 밸브(서버 movePlayerStep 미러): 현재 위치가 이미 콜라이더 안이면 차단 해제 — 걸어나올 수 있게
         if (trees && !clientIsBlockedByTree(myAbsPredicted.x, myAbsPredicted.y, trees)) {
+          const _nx0 = nx, _ny0 = ny;   // ★[T2194] 나무 앞 한 걸음(두 축 갈래가 씀)
           const _bx = clientIsBlockedByTree(nx, myAbsPredicted.y, trees);
           const _by = clientIsBlockedByTree(myAbsPredicted.x, ny, trees);
           // ★★★[T194 2026-09-12] **접선 슬라이드 — 서버 `movePlayerStep` 과 같은 줄.**
@@ -262,6 +263,12 @@
             if (_bx) nx = myAbsPredicted.x;
             if (_by) ny = myAbsPredicted.y;
             if (clientIsBlockedByTree(nx, ny, trees)) { nx = myAbsPredicted.x; ny = myAbsPredicted.y; }
+          }
+          // ★★[T2194] 두 축 입력(화면 곧은 쪽 키 하나)도 줄기에서 비껴 감 — 서버 `movePlayerStep` 의 그 줄(같은 함수 `MoveModel.treeTangent`)
+          if (!_slid && _moveParams.slide && wx && wy && nx === myAbsPredicted.x && ny === myAbsPredicted.y) {
+            const _c = clientTreeBlockerAt(_nx0, _ny0, trees) || clientTreeBlockerAt(_nx0, myAbsPredicted.y, trees) || clientTreeBlockerAt(myAbsPredicted.x, _ny0, trees);
+            const _t = (_c && typeof MoveModel !== 'undefined' && MoveModel.treeTangent) ? MoveModel.treeTangent(myAbsPredicted.x, myAbsPredicted.y, _nx0 - myAbsPredicted.x, _ny0 - myAbsPredicted.y, _c.x, _c.y) : null;
+            if (_t && !clientIsBlockedByTree(_t.x, _t.y, trees) && !clientIsBlockedByWall(_t.x, _t.y, myAbsPredicted.x, myAbsPredicted.y, myFloor)) { nx = _t.x; ny = _t.y; }
           }
         }
       }

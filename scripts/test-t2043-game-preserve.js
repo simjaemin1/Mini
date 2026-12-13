@@ -122,7 +122,7 @@ function parent() {
 
   console.log('\n[⑤ [T2051] 훈제 두 품목 그림 — 훈제육 그림을 빌린다(새 PNG 0)]');
   const smk = Object.keys(A.outBy || {}).map((x) => A.outBy[x]);
-  ok(smk.length > 0 && smk.every((id) => A0.icon.tbl[id] === 'smoked_meat') && Object.keys(A0.icon.tbl).filter((k) => k !== '_').length === smk.length, '★`icons.lock.json` `_가공같은그림` = 훈제 품목 표(`game-meat.smokeItems`) 그대로 → smoked_meat', JSON.stringify(A0.icon.tbl).slice(0, 120));
+  ok(smk.length > 0 && smk.every((id) => A0.icon.tbl[id] === 'smoked_meat') && Object.keys(A0.icon.tbl).filter((k) => k !== '_' && A0.icon.tbl[k] === 'smoked_meat').length === smk.length /* [T2187] 구운 어종 줄(→ fish_cooked)은 test-t2187 이 본다 */, '★`icons.lock.json` `_가공같은그림` = 훈제 품목 표(`game-meat.smokeItems`) 그대로 → smoked_meat', JSON.stringify(A0.icon.tbl).slice(0, 120));
   ok(smk.every((id) => !A0.icon.png[id]) && A0.icon.png.smoked_meat, '제 PNG 0 · 빌릴 그림 smoked_meat.png 있음(새 그림판 0)');
   ok(A0.icon.client, '클라가 그 표를 읽는다(`43-i-icon.js` 한 줄 — 손 칸 · 곳간 · 거래소 다 `itemPic`)');
 
