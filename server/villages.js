@@ -27584,7 +27584,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
  
   t983Save, t983On: () => T983_GRANARY_SAVE,
   t2042VidOf,   // ★[T2042] 사람 빚을 걸 마을
-  t1996Begin, t1996RelicBegin, __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, baseRaw: (vid, x) => { const v = villageByDbId(vid); if (!v) return null; const o = _t1996BS.get(v) || null; if (x === null) _t1996BS.delete(v); else if (x) _t1996BS.set(v, x); return o; },   // ★[T2011] 하네스 — 그 마을 base 를 빼고(null) · 돌려놓는다(앞 값)
+  t1996Begin, t1996RelicBegin, t2186Write: (tok) => !!tok && _t1996Write(tok),   // ★[T2186] 구제 한 끼 — 일지 줄만 시도(실패 = false · 부르는 쪽이 종전 t1005Save 길로)
+  __t1996: { stat: () => JSON.parse(JSON.stringify(_t1996Stat)), replay: () => JSON.parse(JSON.stringify(_t2001Stat)), on: () => T1984_DOOR_JOURNAL, baseRaw: (vid, x) => { const v = villageByDbId(vid); if (!v) return null; const o = _t1996BS.get(v) || null; if (x === null) _t1996BS.delete(v); else if (x) _t1996BS.set(v, x); return o; },   // ★[T2011] 하네스 — 그 마을 base 를 빼고(null) · 돌려놓는다(앞 값)
     base: (vid) => { const v = villageByDbId(vid); return v ? { B: (_t1996BS.get(v) || {}).B || null, S: (_t1996BS.get(v) || {}).S || null } : null; } },   // ★[T1996] 곳간 거래 일지 문(켬에서만 토큰) · 하네스 셈   // ★[T983] 거래 순간 곳간 행 저장
   t1023On: () => T1023_PSITE_KEEP,   // ★[T1023] 의뢰 집터 행 잇기 · 의뢰 문 사람 저장
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
