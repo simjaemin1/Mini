@@ -49,7 +49,7 @@ function parent() {
   let pass = 0, fail = 0;
   const ok = (c, msg, ex) => { if (c) { pass++; console.log(`  ✓ ${msg}${ex != null ? '  ' + ex : ''}`); } else { fail++; console.log(`  ✗ ${msg}${ex != null ? '  ' + ex : ''}`); } };
   const run = (env) => {
-    const E0 = Object.assign({}, process.env, { T2093_TB_MODE: '1', T2093_SUBSIST_NO_FOOD: '0', T2112_SUBSIST_NO_DUP: '0', T2081_GAME_EAT: '' }, env); for (const k of Object.keys(E0)) if (E0[k] === null) delete E0[k];   // ★[T2140] 켬 기본 — 끔 팔은 '0' · null = 미설정
+    const E0 = Object.assign({}, process.env, { T2093_TB_MODE: '1', T2093_SUBSIST_NO_FOOD: '0', T2112_SUBSIST_NO_DUP: '0', T1725_WOOD_NEED: '0', T2081_GAME_EAT: '' }, env); for (const k of Object.keys(E0)) if (E0[k] === null) delete E0[k];   // ★[T2140] 켬 기본 — 끔 팔은 '0' · null = 미설정
     const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: E0, encoding: 'utf8', maxBuffer: 1 << 26 });
     const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
     if (!line) { console.log(String(r.stderr || '').slice(-1500)); return null; }
