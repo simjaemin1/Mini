@@ -5398,6 +5398,9 @@ function createLedger(opts) {
       const ring = s.ring;
       for (let i = ring.length - 1; i >= 0; i--) {
         const ev = ring[i];
+        // ★[T2204] 제 마을 싸움 줄은 **그 마을에만**("우리가 ○○에 싸움을 걸었네"가 소문으로 남의 마을 촌장 입에 오르지 않게 · 먼 싸움은 조용히) ·
+        //   `noWar` = 싸움 줄을 아예 빼고 본다(T476 토벌 셈이 보던 64칸을 T2204 앞과 같게).
+        if (ev.type === 'WAR' && (o.noWar || s.vid !== vid)) continue;
         const heard = ev.day + dly;
         if (heard > today) continue;                  // 아직 안 왔다 — 없는 것과 같다
         if (since != null && heard <= since) break;   // 링은 day 오름차순 → 더 볼 것이 없다

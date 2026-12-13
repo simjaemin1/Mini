@@ -14944,7 +14944,7 @@ function _t476Decide(day) {
     const lostNow = +((e.tradeStats && e.tradeStats.cargoLost) || 0);
     if (e._t476Lost0 == null) { e._t476Lost0 = lostNow; e._t476Seen = day; continue; }   // 켠 날부터 아는 것만(과거 누계로 한꺼번에 떠나지 않는다)
     if (day < (e._warCd || 0)) continue;
-    let raids = 0; const rows = L.visibleEvents(vil.dbId | 0, { n: 64, today: day }).rows;
+    let raids = 0; const rows = L.visibleEvents(vil.dbId | 0, { n: 64, today: day, noWar: 1 }).rows;   // ★[T2204] 싸움 알림 줄은 이 셈 밖(종전 64칸 그대로)
     for (const r of rows) { const ev = r.ev; if (ev && ev.vid === (vil.dbId | 0) && (ev.type === 'CARAVAN_RAIDED' || ev.type === 'TRADER_KILLED') && r.heard > (e._t476Seen || 0)) raids++; }
     if (!raids) continue;
     st.known++;

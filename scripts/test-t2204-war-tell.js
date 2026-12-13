@@ -13,6 +13,7 @@
 //   ④ 결판 줄의 수 = 장부 수(죽은 사람 = 정산 반환 · 끌려간 사람 = 포로 명부 · 먹을거리 = 진 쪽 곳간 먹을거리 줄어든 양)
 //   ⑤ 원정군이 돌아온 날 = 치는 마을 · 장부 사건 WAR 줄(접속 안 한 가입자가 다음 접속 촌장 말로 받는 줄) 에 같은 수
 //   ⑥ 읽기만 — 알림 함수(after · muster · engage)는 전쟁 칸 · 마을 곳간을 한 칸도 안 바꾼다 · 정산 반환 = 감싸지 않은 정산과 같음
+//   ⑧ 장부 WAR 줄은 그 마을에만(소문으로 막는 마을 · 먼 마을 촌장 말에 안 오름 — 손님 판 1 에서 남) · T476 토벌 셈(noWar)은 WAR 0
 //   ⑦ 같은 날 돌격(닿은 날 daily 안에서 돌격 결단이 먼저 와 op 가 camp 를 건너뜀 — 손님 판 1 에서 실제로 남) — 앞에 닿음 알림은 돌격 알림 앞에 한 번만
 //   미끼(아이 프로세스가 villages.js 사본을 싣는다): B1 받는 이를 존 모두로 ⇒ ② 빨강 · B2 알림 함수가 전쟁 칸을 씀 ⇒ ⑥ 빨강
 // 실행: node scripts/test-t2204-war-tell.js
@@ -63,6 +64,17 @@ if (!CHILD) {
   }
   ok(!!A.same && A.same.ok, '★⑦ 같은 날 돌격 — 앞에 닿음 알림이 돌격 알림 앞에 한 번만(손님 판 1 에서 빠졌던 것)', JSON.stringify(A.same));
   ok(!A.err, '아이 판 오류 없음', A.err || '');
+  { // ⑧ 장부 — WAR 줄은 그 마을 촌장 말 · 소식에만(소문으로 남의 마을에 안 번짐 · 손님 판 1 에서 막는 마을 촌장이 "우리가 농촌19에 싸움을 걸었네"라 함) · noWar 셈(T476 토벌 64칸)은 WAR 0
+    const Events = require(path.join(ROOT, 'server', 'events'));
+    const ids = [7, 48, 3];
+    const L = Events.createLedger({ econV2: require(path.join(ROOT, 'sim', 'economy-sim-v2')), vidOf: (v, i) => ids[i], geo: { vids: () => ids, dist: () => 600 } });
+    L.prime({ villages: ids.map(() => ({ npcs: [], storage: {}, treasury: {} })) });
+    L.loadRing(7, [{ day: 300, vid: 7, type: 'BUILT', item: 'granary', mag: 1, meta: null }, { day: 365, vid: 7, type: 'WAR', item: 'decl', mag: 1, meta: { o: '농촌19', n: 44 } }]);
+    const see = (vid, o) => L.visibleEvents(vid, Object.assign({ n: 64, today: 400 }, o || {})).rows.map((r) => r.ev.type + '@' + r.ev.vid);
+    const own = see(7), def = see(48), far = see(3), nw = see(7, { noWar: 1 });
+    ok(own.includes('WAR@7') && !def.includes('WAR@7') && !far.includes('WAR@7') && def.includes('BUILT@7') && !nw.includes('WAR@7') && nw.includes('BUILT@7'),
+      '★⑧ WAR 줄 = 그 마을에만(막는 마을 · 먼 마을 촌장 말엔 0 · 다른 일 소문은 그대로) · noWar 셈엔 0', JSON.stringify({ own, def, far, nw }));
+  }
   const b1 = good(B1), b2 = good(B2);
   ok(!B1.err && !(b1.lose.two && b1.win.two), '미끼 B1 받는 이를 존 모두로(바꾼 자리 villages.js _t2204Who 한 줄) ⇒ ② 빨강', B1.err || '');
   ok(!B2.err && !(b2.lose.six && b2.win.six), '미끼 B2 알림 함수가 전쟁 칸을 씀(바꾼 자리 villages.js _t2204Of 한 줄) ⇒ ⑥ 빨강', B2.err || '');
