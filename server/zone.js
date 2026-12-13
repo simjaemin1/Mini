@@ -19415,6 +19415,7 @@ function __testBind() {
     T1146_STONE_RULE, T1146_ROCK, T1146_K_BED, _t1146Cut, _t1146Gangue, t1146Chip: (id) => _t1146Chip.get(id) || 0, t1146Stat: () => Object.assign({}, _t1146Stat),   // ★[T1146] 돌 규칙 하나 하네스(`test-t1146-stone-rule` — 내보내기만)
     _t1186PerKg, _t1186TreeKg, _t1186Wear, t1186Stat: () => JSON.parse(JSON.stringify(_t1186Stat)), StoneRule, invPayload,   // ★[T1186] 날 무게 · kg 닳기 하네스(`test-t1186-blade-wear` — 내보내기만)
     // ── ★[T636] 사체 드롭 kg E2E(test-drop-kg.js) ── 실서버 spawnCorpse/butcherCorpse 를 그대로 쓴다(읽기·부르기만)
+    _t2192Shift, t2192Stat: () => Object.assign({}, _t2192Stat),   // ★[T2192] 켬 · 얼었다 깬 틈을 네 시계에(하네스가 진짜 함수를 본다)
     spawnCorpse, butcherCorpse, corpses, t1025Corpse: _t1025Corpse,   // ★[T1025] 사체 장부 미룸 셈(탐침이 읽는다)
     // ── 조업 진척 계약 E2E(2026-08-02e ⑤) ── 시간은 벽시계라 하네스가 job.until 을 당겨 검증한다
     SMELT_BASE_MS, SMELT_MIN_MS, KILN_BURN_MS, KILN_BATCH_MS_PER, _smeltDurationMs, _jobProgress,
@@ -21893,6 +21894,22 @@ const TICK_MS = 1000 / TICK_HZ;
 let lastTick = Date.now();
 const _T2097R = require('./t2097-resume');   // ★[T2104]
 let _t2104Ran = false;
+// ★★[T2192 2026-12-13 · S5 · 켬(`T2097_RESUME_AT_STOP=1`)에서만 — 끔 = 불리지 않음(종전 바이트)] 얼었다 깬 틈(guard 가 epoch 를 민 그 ms)을
+//   벽시계로 흐르던 네 시계에도 같은 만큼 더한다 — 하늘 · 날 · 고기는 이어지는데 이것들만 30분 지나 있던 어긋남(보고 T2180 §6).
+//   ① 사유지 시계 `_t1402Off`(재민 11-20 판정 13 "서버가 켜져 있던 시간만 흐르는 시계" — 얼어 있던 틈은 켜져 있던 시간이 아니다 · 다음 30초 저장이 새 값을 적음)
+//   ② 땅에 떨어진 물건 `droppedAt`(10분 소멸) ③ 짐승 주검 `spawnTime`(5분 썩음 · 도살 고기 로트 순간 `zoneGameMsAt(spawnTime)` 도 이로써 epoch 와 같이 감)
+//   ④ 밭 그림 단계 기준 `claims[].sownAt`(90초 그림). 셋 다 클라는 절대 시각을 안 읽는다(서버가 단계 · 지움만 보냄) — 다시 실을 것 0.
+//   한 번 훑어 더함(깬 첫 틱 한 번 · 틱마다 셈 0). 손님 좀비 끊김(`lastSeen`)은 안 만짐(PM 결정 — 연결이 실제로 끊긴 것).
+const _t2192Stat = { n: 0, ms: 0, gi: 0, corpse: 0, sown: 0 };
+function _t2192Shift(sh) {
+  if (!(sh > 0)) return;
+  _t2192Stat.n++; _t2192Stat.ms += sh;
+  _t1402Off += sh; _t1402Stat.off = _t1402Off;
+  for (const gi of groundItems.values()) if (Number.isFinite(gi.droppedAt)) { gi.droppedAt += sh; _t2192Stat.gi++; }
+  for (const c of corpses.values()) if (Number.isFinite(c.spawnTime)) { c.spawnTime += sh; _t2192Stat.corpse++; }
+  for (const c of claims.values()) if (c && Number.isFinite(c.sownAt)) { c.sownAt += sh; _t2192Stat.sown++; }
+  console.log(`[${ZONE_ID}] ⏯ [T2192] 얼었다 깸 — 벽시계로 흐르던 시계도 ${(sh / 60000).toFixed(1)}분 밂(사유지 시계 · 땅 물건 ${_t2192Stat.gi} · 주검 ${_t2192Stat.corpse} · 밭 ${_t2192Stat.sown} 누계)`);
+}
 // ★★[T153 2026-09-07] 한 틱이 적분하는 **최대** 시간(초). 종전 상수 그대로 — 이 카드는 이 수를 안 올린다.
 const DT_MAX = 0.2;
 // ★★[T153] **이월 빚의 상한**(초) — 이 카드가 들이는 **새 수는 이것 하나**이고, 고른 게 아니라 **유도했다**.
@@ -21980,7 +21997,7 @@ function _tickMsStats(reset) {
 setInterval(() => {
   const now = Date.now();
   const _tickHr0 = process.hrtime();   // ★[T284 ④] 틱 본문 소요 계측(관측자)
-  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) lastTick += _sh; } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
+  if (_T2097R.ON) { if (_t2104Ran) { const _sh = _T2097R.guard(now, lastTick, ZONE_ID); if (_sh) { lastTick += _sh; _t2192Shift(_sh); } } _t2104Ran = true; }   // ★[T2104] 켬 · 얼었다 깸(틱 틈 > 120초) = 껐다 켬과 같이 그 틈을 민다 · 첫 틱(부팅 막힘 · 표 1 의 28 ~ 31초)은 안 봄 · 끔 = 이 줄 무동작
   TB.begin(SimVillages.tickSliceMs ? SimVillages.tickSliceMs() : 0);   // ★★[T687] 한 틱 공용 몫 = 마을 하루 마감 예산 그 수(30Hz 한 프레임의 절반) — 켬일 때만 · 문들이 차례로 남은 몫을 쓴다
   // ★★[T153 2026-09-07 재민 확정] **틱 빚 — 잘라 낸 몫을 버리지 않고 다음 틱에 얹는다.**
   //   종전: `dt = Math.min(0.2, elapsed)`. 상한은 옳다(죽음의 나선을 막는다) — 그런데 **잘린 몫을 버렸다.**
