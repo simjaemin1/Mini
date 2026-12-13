@@ -32,7 +32,9 @@ function pack(root, hooks = {}) {
     return { r: id };
   }
   const graph = { root: put(root), nodes };
-  return { version: 1, complete: true, graph, sha256: digest(graph) };
+  //   ★[T2237] 그래프 글자를 한 번 만들어 digest 에 쓰고 쥐어 둔다(메타 JSON 이 같은 글자를 다시 만들지 않게 · `graphText` · 글자 · digest 무변)
+  const text = JSON.stringify(graph), out = { version: 1, complete: true, graph, sha256: crypto.createHash('sha256').update(text).digest('hex') };
+  _texts.set(out, text); return out;
 }
 function validate(s) {
   if (!s || s.version !== 1 || s.complete !== true || !s.graph || !Array.isArray(s.graph.nodes) || s.sha256 !== digest(s.graph)) fail('incomplete, corrupt or unsupported snapshot');
@@ -70,4 +72,6 @@ function unpack(s, hooks = {}) {
   if (hooks.revive) ns.forEach((n, i) => hooks.revive(objects[i], n.t));
   return get(s.graph.root);
 }
-module.exports = { pack, unpack, validate, fail };
+const _texts = new WeakMap();
+function graphText(s) { return _texts.get(s); }
+module.exports = { pack, unpack, validate, fail, graphText };
