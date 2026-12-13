@@ -1682,7 +1682,8 @@ function _t1340Enc(x, C, d) {
   if (x.npcs && x.name != null && C.ev.get(x.name) === x) return { $ev: x.name };
   if (Number.isFinite(x.dbId) && C.sv.get(x.dbId) === x) return { $sv: x.dbId };
   const pr = Object.getPrototypeOf(x); if (pr !== Object.prototype && pr !== null) throw new _T1340Skip(pr && pr.constructor ? pr.constructor.name : '?');
-  const o = {}; for (const k of Object.keys(x)) { const v = x[k]; if (typeof v === 'function') continue; o[k] = _t1340Enc(v, C, d + 1); } return o;
+  const rs = _t2237Tok && _t2237IsReach(x);   // ★[T2237] 다 넓힌 넓히기 상태 — `seen` 은 지난 저장 글자(serializeEcon 안에서만)
+  const o = {}; for (const k of Object.keys(x)) { const v = x[k]; if (typeof v === 'function') continue; o[k] = (rs && k === 'seen') ? _t2237Seen(v) : _t1340Enc(v, C, d + 1); } return o;
 }
 // ★★[T2228 2026-12-14 · S3 · 손잡이 없음 · 저장 글자 바이트 같음] **날 마감 원자 저장 틱의 가장 큰 덩이 — 닿음 집합 `seen`(Uint8Array) 옮기기.**
 //   마을 행 `$all` 의 집 닿음 집합 `_t427R` · 미리 넓힌 집합 `_t719N` 은 넓히기 상태 785 개 · 상태마다 `seen` 16,641 칸(로컬 꼴 live-d100b · 행 43 MB 가운데 26 MB)이다.
@@ -2091,7 +2092,34 @@ function _noteTradeDays(world) {
     for (const nm of [t.from, t.to]) { const e = state._ltdByName.get(nm); if (e) _ltd.set(e, day); }
   }
 }
+// ★★[T2237 2026-12-14 · S3 · 손잡이 없음 · 저장 글자 바이트 같음] **안 바뀐 "다 넓힘" 닿음 집합의 `seen` 글자는 지난 저장 때 만든 글자를 그대로 이어 붙인다.**
+//   행 43 MB 가운데 26 MB 가 집 닿음 표 · 미리 넓힘 표(`_t427R` · `_t719N`)의 넓히기 상태 `seen`(Uint8Array) — 날마다 같은 글자를 다시 만들었다(T2228).
+//   "바뀌었나"를 아는 문 = 한 자리: `seen` 을 고치는 곳은 존 `npcReachStep`(zone.js) 하나이고 그 머리가 `if (S.done) return true` —
+//   다 넓힌(`done`) 상태의 `seen` 은 다시 안 바뀐다(`done` 을 거짓으로 되돌리는 곳 0 · 새로 넓히면 `npcReachBegin` 이 새 배열 · 되살림도 새 배열).
+//   ⇒ 넓히기 상태 꼴(`ax · ay · sx · sy · R · W · seen · qh · qt · done · n`)이고 `done === true` 이며 `seen.length === W²` 일 때만, 배열 객체(같은 것 = 같은 글자)를 열쇠로
+//   글자를 쥐고(WeakMap — 배열이 버려지면 글자도), 행 JSON 에는 자리 표지 글자를 두었다가 다 만든 뒤 쥔 글자로 바꿔 끼운다(같은 자리 · 같은 글자 = 종전 바이트).
+//   표지는 이 함수 안에서만 선다(다른 저장 길 · `_t1340Enc` 다른 부름은 종전 그대로).
+const _t2237Txt = new WeakMap();
+const _t2237Stat = { rows: 0, hit: 0, miss: 0, hitB: 0, missB: 0, held: 0 };
+let _t2237Tok = null;
+function _t2237IsReach(x) { return x.done === true && x.seen instanceof Uint8Array && Number.isInteger(x.W) && x.seen.length === x.W * x.W && 'ax' in x && 'ay' in x && 'sx' in x && 'sy' in x && 'R' in x && 'qh' in x && 'qt' in x && 'n' in x; }
+function _t2237Seen(v) {
+  let t = _t2237Txt.get(v);
+  if (t === undefined) { t = JSON.stringify({ $A: v.constructor.name, v: _t2228Arr(v) }); _t2237Txt.set(v, t); _t2237Stat.miss++; _t2237Stat.missB += t.length; _t2237Stat.held += t.length; }
+  else { _t2237Stat.hit++; _t2237Stat.hitB += t.length; }
+  _t2237Tok.push(t);
+  return '\u0000T2237:' + (_t2237Tok.length - 1) + '\u0000';
+}
 function serializeEcon(v, checkpoint) {
+  const prev = _t2237Tok; _t2237Tok = _t2237Off ? null : [];
+  try {
+    const s = _serializeEconRaw(v, checkpoint), T = _t2237Tok;
+    if (!T || !T.length) return s;
+    _t2237Stat.rows++;
+    return s.replace(/"\\u0000T2237:(\d+)\\u0000"/g, (m, i) => T[+i]);
+  } finally { _t2237Tok = prev; }
+}
+function _serializeEconRaw(v, checkpoint) {
   const out = {};
   for (const k of Object.keys(v)) {
     if ((SERIALIZE_SKIP.has(k) && !(T728_KEEP && _T728_KEEP_KEYS.has(k))) || typeof v[k] === 'function') continue;
@@ -27844,7 +27872,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
   __t1942: { stat: () => Object.assign({ on: T1942_SNAP_LEAN }, _t1942Stat) },
   __t2200: { stat: () => Object.assign({ on: T2200_SNAP_NO_REACH, pend: _t2200Pend.size }, _t2200Stat) },
-  __t2237: { stat: () => ({ snap: Object.assign({}, _t2237SnapStat) }), off: (b) => { _t2237Off = !!b; } },   // ★[T2237] 닿음 집합 글자 다시 쓰기 셈 · 끄기(하네스 견줌 전용 · 운영은 안 부름)   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
+  __t2237: { stat: () => Object.assign({ snap: Object.assign({}, _t2237SnapStat) }, _t2237Stat), off: (b) => { _t2237Off = !!b; }, isReach: (x) => _t2237IsReach(x) },   // ★[T2237] 닿음 집합 글자 다시 쓰기 셈 · 끄기(하네스 견줌 전용 · 운영은 안 부름)   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
   __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP, one: T1916_SNAP_ONE }, _t1903Stat, _t1916Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
