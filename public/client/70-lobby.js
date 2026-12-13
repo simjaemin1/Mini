@@ -27,6 +27,8 @@ let onbGreetGot = null;         // ★[T1064] 촌장 첫 인사를 받았나 —
 let onbNextLast = null;         // ★[T1064] 「지금 할 일」 칸이 마지막으로 그린 것(하네스 읽기 훅)
 let onbJoin = null;             // ★[T1086] 서버가 실어 보낸 가입 형편 { member:{vid,name}|null, offer:vid|null } — 켬(`uiCfg.firstJoin`)일 때만 온다
 let onbNeeds = [];              // ★[T1120] 서버가 거절하며 실어 보낸 막힘(`notice.need`) — 안 풀린 것만 · 맨 끝이 「지금 할 일」이 말하는 것(켬 `uiCfg.nextTool` 일 때만 쌓인다)
+let onbBoards = {};             // ★[T2188] 받은 게시판 줄(마을 vid → { rows, at }) — 손님이 연 판 · 납품 뒤 판 · 칸이 조용히 물은 판(서버 `village_board` 그대로 · 새 짐 0)
+let onbBoardAsk = null;         // ★[T2188] 칸이 조용히 물은 판 { vid, t } — 그 답은 판 창을 안 연다
 
 // ── 존 HTTP 주소 — 로비는 central 오리진에서 뜨고 존은 다른 호스트다 ────────────
 //   `/startinfo` 는 존이 CORS 를 열어 답한다(`/lifedbg` 와 같은 규약).
@@ -916,6 +918,86 @@ function onbRestFood(I, K) {
 // 단계 고르기 — **순수 함수**(입력 한 벌 → 계획 한 벌 · DOM 0). 하네스(`test-t1064-next-step`)가 제품 글자 그대로 부른다.
 //   I = { state, arrive, greet, nearVid, me:{x,y}, off:{x,y}, anchor(vid) → {x,y,name} 절대, itemKo(k) }
 //   돌려주는 것 = { stage, place, item, guide:[글자 | {k:단축키}], target:{x,y} 절대 | null }
+// ══ ★★[T2188 2026-12-13 · PM 결정 · T2181 덧 "부탁 칸이 가장 긴 멈춤 — 손님은 마을 한복판에서 Shift N 만 누름"] 부탁 칸이 그 물건을 얻는 걸음을 바로 건다 ══════
+//   ① 부탁 고르기 — 서 있는 마을 판(받은 게시판 · 칸이 조용히 물은 판)이 먼저 · 없으면 인사한 마을 판 · 그것도 없으면 촌장이 건넨 첫 부탁 하나.
+//     열린 부탁이 여럿이면 빈손에서 가까운 것부터: 가방에 다 있음 < 맨손(welcome `nextTool.bare`) < 돌 연장(`nextTool.via` — 도구 문) < 곡괭이(광석) < 사냥(가죽) · 같은 갈래면 갚는 수 큰 것.
+//   ② 걸음 — 다 있음 → 마을 한복판 + [Shift N] / 맨손 → 그 자연물 쪽 + [E](`onbBareWhere`) / 도구 문 → 도구 사다리(`onbToolPlan` · 재료 "어디서" 줄) → 든 뒤엔 본 나무 · 바위 쪽 + [E]
+//     / 광석 · 가죽 → 표에 있는 사실 한 줄(곡괭이 값 = 레시피 · 싸움 도구 = `nextTool.verbs.attack`) — 광맥 쪽은 서버가 안 실어 말하지 않는다.
+//   ③ 내는 마을이 300걸음 넘게 멀면 "다 모으면 …" 줄은 다 모은 뒤에만(T2185 그림 — 농촌13 안에서 "농촌22 마을은 남쪽으로 1737걸음").
+//   ★순수 함수(입력 → 한 칸 · DOM 0) · 새 표 0 · 새 짐 0 — 하네스(`test-t2163-body-step` ⑩)가 제품 글자 그대로 부른다. null = 종전 부탁 칸 그대로.
+const ONB_QUEST_FAR = 300;   // 걸음 — 이보다 먼 마을은 "다 모으면 그 마을" 줄을 다 모은 뒤에만(PM 결정 4)
+function onbQuestTier(I, k, remain) {
+  const T = (I && I.toolCfg) || {}, bag = I.bag || {};
+  if (Math.floor(bag[k] || 0) >= remain) return 0;
+  if ((T.bare || {})[k] && (T.bare[k] || []).length) return 1;
+  if ((T.via || {})[k] && (T.verbs || {})[T.via[k].verb]) return 2;
+  if (/^ore(_|$)|_ore$/.test(k)) return 3;
+  return 4;
+}
+function onbQuestPick(I, rows) {
+  let best = null;
+  for (const r of rows || []) {
+    if (!r || !((r.remain | 0) > 0)) continue;
+    const gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
+    for (const k of gv) {
+      const t = onbQuestTier(I, k, r.remain | 0), rw = +r.rewQty || 0;
+      if (!best || t < best.t || (t === best.t && rw > best.rw)) best = { r, k, t, rw };
+    }
+  }
+  return best;
+}
+function onbQuestPlan(I, K, ctx) {
+  const T = (I && I.toolCfg) || null;
+  if (!T || !I.bag) return null;
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const boards = I.boards || (() => null);
+  //   ① 어느 마을 판 — 서 있는 마을(판이 있고 열린 부탁이 있을 때) → 인사한 마을 → 촌장 첫 부탁 하나
+  const open = (b) => (b && Array.isArray(b.rows)) ? b.rows.filter((r) => r && (r.remain | 0) > 0) : [];
+  let vid = null, rows = [];
+  if (ctx.near != null && open(boards(ctx.near)).length) { vid = ctx.near; rows = open(boards(ctx.near)); }
+  else if (ctx.greetVid != null && open(boards(ctx.greetVid)).length) { vid = ctx.greetVid; rows = open(boards(ctx.greetVid)); }
+  else if (ctx.quest && (ctx.quest.remain | 0) > 0) { vid = ctx.greetVid; rows = [{ item: ctx.quest.item, remain: ctx.quest.remain, rewQty: ctx.quest.rewQty, give: null }]; }
+  if (!rows.length) return null;
+  const pk = onbQuestPick(I, rows);
+  if (!pk) return null;
+  const r = pk.r, k = pk.k, n = r.remain | 0, L = ko(k), have = Math.floor(I.bag[k] || 0);
+  const vil = (vid != null && I.anchor) ? I.anchor(vid) : null, vname = (vil && vil.name) || '';
+  const cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  const far = !!(vil && I.me && Math.hypot(vil.x - I.me.x, vil.y - I.me.y) / cell > ONB_QUEST_FAR);
+  const head = `${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. `;
+  const back = far ? '' : ' 다 모으면 마을 한복판에서 냅니다.';
+  const item = `${L} ${n}개 구해 오기`;
+  const lookTxt = (noun, cut, land) => onbLookTxt(I, noun, cut, land);
+  if (pk.t === 0) {   // 다 모았다 — 내는 마을로
+    const at = (ctx.near != null && ctx.near === vid) ? null : vil;
+    return { stage: 'quest', item: `${L} ${n}개 내기`, gate: vid, target: at ? { x: at.x, y: at.y } : null, qVid: vid, qItem: k,
+      guide: [`${head}${L} ${have}개를 다 모았습니다. 마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] };
+  }
+  if (pk.t === 1) {   // 맨손 — 그 자연물 쪽 + [E]
+    const s = onbBareWhere(I, [k]);
+    if (!s) return null;
+    const noun = ko(s.res);
+    return { stage: 'quest', item, noun, target: s.at ? { x: s.at.x, y: s.at.y } : null, qVid: vid, qItem: k,
+      guide: [`${head}지금 ${have}개가 있습니다. ${L}${jo(L, '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}${back}`] };
+  }
+  const w = (T.via || {})[k], v = w ? (T.verbs || {})[w.verb] : null;
+  if (pk.t === 2 && v) {   // 도구 문 — 사다리 → 든 뒤엔 본 자연물 쪽 + [E]
+    const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
+    if (tp) { tp.guide = [`${head}지금 ${have}개가 있습니다. `].concat(tp.guide); tp.qVid = vid; tp.qItem = k; return tp; }
+    const noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
+    return { stage: 'quest', item, noun, target: at ? { x: at.x, y: at.y } : null, qVid: vid, qItem: k,
+      guide: [`${head}지금 ${have}개가 있습니다. ${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!(at0 && at0.cut), at0 && at0.land)}${back}`] };
+  }
+  //   광석 · 가죽 · 그 밖 — 이을 걸음이 없다: 표에 있는 사실 한 줄(지어낸 쪽 0)
+  const R = I.recipes || {};
+  const pc = R.pickaxe && R.pickaxe.cost ? Object.keys(R.pickaxe.cost).map((x) => `${ko(x)} ${R.pickaxe.cost[x]}`).join(' · ') : '';
+  const atk = (T.verbs || {}).attack;
+  const why = pk.t === 3 ? `${L}${jo(L, '은', '는')} 광맥에서 곡괭이로 캡니다${pc ? ` — 곡괭이는 ${pc}` : ''}.`
+    : (/hide|가죽/.test(k) && atk) ? `${L}${jo(L, '은', '는')} 짐승을 잡아 얻습니다 — ${ko(atk.make)}${jo(ko(atk.make), '이', '가')} 있어야 ${atk.act} 수 있습니다.`
+    : `${L}${jo(L, '을', '를')} 얻는 길은 아직 칸이 말하지 못합니다.`;
+  return { stage: 'quest', item, target: null, qVid: vid, qItem: k, noWay: true, guide: [`${head}${why}`] };
+}
 function onbNextPlan(I) {
   const s = I && I.state;
   if (!s || s.vid == null) return null;
@@ -964,6 +1046,9 @@ function onbNextPlan(I) {
       p = { stage: 'quest', item: `${ko} ${q.remain}개 구해 오기`,
         guide: ['촌장의 부탁입니다. ', said ? `촌장이 “${said}” 하고 일렀습니다. ` : '', '다 모으면 마을 한복판에서 ', K('Shift N'), ' 키로 납품하십시오.'].filter((x) => x !== ''),
         target: vill(I.greet.vid) || home, gate: I.greet.vid };
+      //   ★[T2188] 부탁 칸이 얻는 걸음을 바로 건다(서 있는 마을 판 먼저 · 빈손에서 가까운 부탁부터) — 판도 표도 없으면 위 종전 칸 그대로
+      const qp = onbQuestPlan(I, K, { near, greetVid: I.greet.vid, quest: q });
+      if (qp) { p = qp; p.questStep = true; }
     } else {
       // 빈 판 — 촌장이 한 말(둘째 줄)을 그대로 옮긴다: 쉼터가 있으면 "마을 쉼터에서 쉬게" · 없으면 "모닥불 곁에서 쉬게" · 쉼터 안이면 근황 한 줄.
       //   쉼터 자리는 클라가 모른다(서버 `shelterOf`) — 화살도 "쉼터"라는 말도 지어내지 않는다(보이는 것 = 일어난 것).
@@ -1022,6 +1107,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.stage === 'build') noun = '내 터';
   else if (p.stage === 'gather' && p.noun) noun = p.noun;   // ★[T1341] 집터 재료 — 나무 · 바위
   else if ((p.stage === 'fire' || p.stage === 'tool') && p.noun) noun = p.noun;   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
+  else if (p.stage === 'quest' && p.noun) noun = p.noun;   // ★[T2188] 부탁 걸음 — 약초 · 나무 · 바위(자연물 목표 · 게이트 칸 없음)   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
   else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; }
   const w = onbWordsWhere(I, noun, p.target);
@@ -1088,6 +1174,7 @@ function onbNextInputs() {
     water: () => onbWaterNear(c),
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
+    boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
@@ -1363,6 +1450,26 @@ function onbEnsureNext() {
   }
   return el;
 }
+// ★[T2188] 게시판 줄 받기 — `30-n-net` 의 `village_board` 가 판 창보다 먼저 부른다. 칸이 조용히 물은 판이면 참(판 창을 안 연다 · 종전 판은 늘 거짓 = 창 그대로).
+function onbBoardTake(bd) {
+  if (!bd || bd.vid == null) return false;
+  onbBoards[bd.vid] = { rows: Array.isArray(bd.rows) ? bd.rows : [], at: Date.now() };   // [T1310 클라 시계] 판을 받은 때(다시 물을 간격만)
+  const quiet = !!(onbBoardAsk && onbBoardAsk.vid === bd.vid && Date.now() - onbBoardAsk.t < ONB_BOARD_ASK_MS);   // [T1310 클라 시계] 물은 뒤 몇 초 안의 답인가
+  if (quiet) onbBoardAsk = null;
+  return quiet;
+}
+// ★[T2188] 마을 목소리 안(서버 게시판 문 `_villageNear` 260px = 클라 `evNearVid` 같은 자)에 섰고 그 마을 판이 없거나 낡았으면 한 번 묻는다 — 종전 동사 `village_board` 그대로(새 짐 0)
+const ONB_BOARD_ASK_MS = 5000, ONB_BOARD_STALE_MS = 60000;
+function onbBoardPeek(I) {
+  const vid = I && I.nearVid;
+  if (vid == null || typeof sendPrimary !== 'function') return;
+  if (!(onbGreetGot && onbGreetGot.quest)) return;   // 부탁 칸이 설 때만(빈 판 · 인사 전 = 종전 그대로 묻지 않음)
+  const now = Date.now(), b = onbBoards[vid];   // [T1310 클라 시계] 다시 물을 간격만
+  if (b && now - b.at < ONB_BOARD_STALE_MS) return;
+  if (onbBoardAsk && now - onbBoardAsk.t < ONB_BOARD_ASK_MS * 2) return;
+  onbBoardAsk = { vid, t: now };
+  try { sendPrimary({ type: 'village_board', vid }); } catch (e) {}
+}
 // 그리기 — `onbHudLine()`(HUD 틱 100ms)이 부른다. 글자는 바뀔 때만 다시 쓰고, 화살 돌림만 틱마다 맞춘다.
 function onbInGame() { const g = document.getElementById('game'); return !!g && !g.classList.contains('hidden'); }
 function onbNextRender() {
@@ -1371,6 +1478,7 @@ function onbNextRender() {
   const g = document.getElementById('game');
   const inGame = !!g && !g.classList.contains('hidden');
   const I = onbNextInputs();
+  if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
   const p = inGame ? onbNextPlan(I) : null;
   const el = onbEnsureNext();
   if (!p) { el.classList.add('hidden'); onbNextLast = null; if (inGame) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없는 손님(온보딩 뒤)은 줍기 앞 알림
