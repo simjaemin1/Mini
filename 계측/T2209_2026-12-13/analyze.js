@@ -18,7 +18,7 @@ try { const FG = require('../../server/fish-grill.js'); for (const [id, it] of O
 let eatN = 0; for (const [k, n] of Object.entries(eatKinds)) { const id = ko2id[k] || k; try { eatN += K.econUnitsOf(id, n); } catch (e) {} }
 const sum = { vname: g.vname, frame: g.frame, frameEnd: g.frameEnd, segs: segs.length, itemsN: Object.keys(items).length, items, textsN: texts.size,
   stallSec: stall, stallMin: +(stall / 60).toFixed(1), stallN, maxS, stallList, eatKinds, eatNalchi: +eatN.toFixed(2),
-  catches: (g.catches || []).length, cooks: (g.cooks || []).length, plants: (g.plants || []).length,
+  catches: (g.catches || []).length, cooks: (g.cooks || []).length, collects: (g.collects || []).length, plants: (g.plants || []).length,
   rejects: (() => { const o = {}; for (const [, n] of g.notices || []) if (/(할 수 없|닿지 않|없습니다|아닙니다|철이 아닙|못 )/.test(n)) { const k = n.replace(/[0-9]+/g, '#').slice(0, 50); o[k] = (o[k] || 0) + 1; } return o; })(),
   bagEndNalchi: +nalchi(g.end && g.end.inv).toFixed(2), end: g.end, downs: g.downs, ms: g.ms };
 const rows = ['| 분 | 하늘 | 칸이 낸 말 | 손님이 한 것 | 가방 먹을 것 | 목마름 · 배고픔 · 추위 · 체력 |', '|---|---|---|---|---|---|'];

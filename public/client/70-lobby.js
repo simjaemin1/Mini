@@ -1133,6 +1133,14 @@ function onbSelfFoodPlan(I, K) {
   const has = (k) => Math.floor(+bag[k] || 0);
   const eat = (k) => !!(FX[k] && Math.round(+FX[k].hunger || 0) >= 1);
   const hasFood = Object.keys(bag).some((k) => has(k) >= 1 && eat(k));
+  //   ① 걸어 둔 굽기(모닥불 창 대기열 · 서버가 실어 보낸 `facility.queue`) — 다 됐으면 받기 · 굽는 중이면 그 곁에서 기다림
+  const cj = I.cookJob || null;
+  if (cj) {
+    const nm = cj.label || '구운 것';
+    if (cj.done) return { stage: 'self', item: `${nm} 받기`, target: cj.near ? null : (cj.at || null), noun: cj.near ? undefined : '내 모닥불', selfFood: 'collect',
+      guide: [`${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] };
+    return { stage: 'self', item: `${nm} 굽는 중`, target: null, selfFood: 'cooking', guide: [`모닥불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] };
+  }
   //   ① 굽기 — 요리 표의 어종 줄(`forItem` · T2187)의 날 물고기가 가방에 있으면 먹을 것이 있어도 먼저 굽는다(낚은 것을 그대로 두지 않게)
   const CR = I.cookRecipes || {};
   const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
@@ -1141,10 +1149,11 @@ function onbSelfFoodPlan(I, K) {
     //   요리는 제 불에서만(서버 `_facilityMine`) — 제 모닥불이 타고 있으면 그 곁 · 거리는 내 자리에서
     const mf = (I.myFire && I.myFire.lit !== false) ? I.myFire : null, me = I.me || null;
     const lf = mf ? { x: mf.x, y: mf.y, d: me ? Math.hypot(mf.x - me.x, mf.y - me.y) : Infinity } : null;
+    //   ★굽는 자리 = 모닥불 창(시설 제작창 · 불 곁에 서면 저절로 열림 · 닫았으면 [Shift K]) — [R] 요리 창에는 어종 줄이 없다(T2209 진단 판 그림 `요리창`)
     if (lf && lf.d <= ONB_COOK_NEAR) return { stage: 'self', item: `${dish} 굽기`, target: null, selfFood: 'cook',
-      guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. 불 곁에서 `, K('R'), ` 키로 요리 창을 열고 ${dish}${jo(dish, '을', '를')} 고르십시오.`] };
-    if (lf) return { stage: 'self', item: `${dish} 굽기`, noun: '타는 불', target: { x: lf.x, y: lf.y }, selfFood: 'cook',
-      guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구우려면 타는 불 곁으로 가십시오. 불 곁에서 `, K('R'), ' 키로 요리 창을 엽니다.'] };
+      guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. 불 곁에 서면 모닥불 창이 열립니다. 닫혔으면 `, K('Shift K'), ` 키로 엽니다. 모닥불 창에서 ${dish}${jo(dish, '의', '의')} 만들기를 누르십시오.`] };
+    if (lf) return { stage: 'self', item: `${dish} 굽기`, noun: '내 모닥불', target: { x: lf.x, y: lf.y }, selfFood: 'cook',
+      guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구우려면 내 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] };
     const fp = (typeof onbFirePlan === 'function') ? onbFirePlan(I, K) : null;
     if (fp && fp.stage === 'fire') { fp.guide = [`가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.selfFood = 'fire'; return fp; }
   }
@@ -1217,9 +1226,24 @@ function onbSelfFoodInputs(c) {
     homeOwn: onbMyHome(c),
     fishWater: () => onbFishWater(c),
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
+    cookJob: onbCookJob(),
     sowSeed, vvNeed,
     myLand: (c && me) ? (onbMyLot9(c, off, me) || onbMyClaim(c, off, me)) : null,
   };
+}
+// ★[T2209] 내 모닥불에 걸어 둔 굽기 하나(서버 `facility` 쪽지의 `queue` · 요리 표 `cookRecipes` 에 있는 것만) → { label, done, near, at } | null
+function onbCookJob() {
+  try {
+    const F = (typeof myFacility !== 'undefined' && myFacility) || null;
+    if (!F || !Array.isArray(F.queue)) return null;
+    const CR = (typeof cookRecipes !== 'undefined' && cookRecipes) || {};
+    for (const q of F.queue) for (const j of (q.jobs || [])) {
+      const id = j.recipe || j.id || j.out || null;
+      if (!(id && CR[id]) && j.kind !== 'cook') continue;   // done = 쪽지가 늦게 와도 서버 시각(doneAt)으로 셈   // 요리 표에 있는 것 · 요리 갈래만(훈제 · 절임 등 다른 시설 일은 안 봄)
+      return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= Date.now()), near: !!(F.near && F.near.bid === q.bid), at: null };
+    }
+  } catch (e) { /* 없음 */ }
+  return null;
 }
 // ★[T2209] 본 칸에서 가장 가까운 낚을 물(바다 · 강 · 못 — 마실 물 `onbWaterNear` 과 달리 바다도) → { x, y 절대, d } | { adj: true } | null
 function onbFishWater(c) {

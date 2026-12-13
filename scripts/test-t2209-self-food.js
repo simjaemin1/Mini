@@ -4,7 +4,7 @@
 // === scripts/test-t2209-self-food.js — T2209 집이 선 마을 사람의 「지금 할 일」이 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련을 건다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
-//   갈래마다 한 줄: ⓪ 집 없음 = null · ① 굽기(불 곁 [R] · 불 걸음 · 불 없음 → 불 피우기) · 낚시 사다리(재료 모으기 → 제작 [K] → 손에 들기 [I] → 물가 → [Shift F]) · 채집
+//   갈래마다 한 줄: ⓪ 집 없음 = null · ① 걸어 둔 굽기(받기 · 굽는 중) · 굽기(불 곁 모닥불 창 · 불 걸음 · 불 없음 → 불 피우기) · 낚시 사다리(재료 모으기 → 제작 [K] → 손에 들기 [I] → 물가 → [Shift F]) · 채집
 //   ② 철 씨앗(제 집터 밖 → 집터 쪽 · 안 → 우클릭 심기) · ③ 마을 창 모자란 재료 보태기(갚음 없음 글) · ④ 할 것 없음 = null
 //   칸 자리: 쉬어 가기 갈래(집 있음 → 제 먹을 것 · 집 없음 → 종전 쉬어 가기) · 첫 의뢰 뒤 갈래(ⓐ 집 선 사람에게 빈터 말 없음 · 걸린 부탁이 있으면 부탁 칸)
 //   ⓑ [Shift G] 가 여는 창 이름 — 마을 창 손잡이 켬 = 마을 창 · 끔 = 게시판(종전 글)
@@ -64,12 +64,17 @@ function rows(src) {
   // ① 굽기 — 제 불 곁
   const fireNear = { x: px(1, 0).x, y: px(1, 0).y, lit: true }, fireFar = { x: px(10, 0).x, y: px(10, 0).y, lit: true };
   const g1 = self(C, baseI({ bag: { fish_mackerel: 1 }, myFire: fireNear }));
-  r.cook = !!g1 && g1.selfFood === 'cook' && !g1.target && txt(g1).indexOf('[R]') >= 0 && txt(g1).indexOf('구운 고등어') >= 0;
+  r.cook = !!g1 && g1.selfFood === 'cook' && !g1.target && txt(g1).indexOf('[Shift K]') >= 0 && txt(g1).indexOf('구운 고등어의 만들기') >= 0 && txt(g1).indexOf('[R]') < 0;
   r.cookTxt = txt(g1);
   const g2 = self(C, baseI({ bag: { fish_mackerel: 1 }, myFire: fireFar }));
   r.cookGo = !!g2 && g2.selfFood === 'cook' && g2.target && g2.target.x === fireFar.x && g2.target.y === fireFar.y;
   const g2b = self(C, baseI({ bag: { fish_mackerel: 1 }, myFire: Object.assign({}, fireNear, { lit: false }), fishWater: () => W }));
   r.cookDead = !!g2b && g2b.selfFood !== 'cook';   // 꺼진 불은 요리 자리가 아님 → 낚시 · 불 피우기 등
+  // ① 걸어 둔 굽기 — 다 됨 → 받기 · 굽는 중 → 기다림(가방에 날 물고기가 또 있어도 받기가 먼저)
+  const k1 = self(C, baseI({ cookJob: { label: '구운 고등어', done: true, near: true }, bag: { fish_mackerel: 1 }, myFire: fireNear }));
+  r.collect = !!k1 && k1.selfFood === 'collect' && txt(k1).indexOf('받기') >= 0;
+  const k2 = self(C, baseI({ cookJob: { label: '구운 고등어', done: false, near: true } }));
+  r.cooking = !!k2 && k2.selfFood === 'cooking';
   // ① 낚시 사다리
   const f1 = self(C, baseI({ fishWater: () => W, bag: { twig: 2, fiber: 2 } }));
   r.rod = !!f1 && f1.selfFood === 'rod' && txt(f1).indexOf('[K]') >= 0;
@@ -138,7 +143,9 @@ function rows(src) {
 console.log('── T2209 집 선 사람의 제 먹을 것 마련 ──');
 const R = rows(LOB);
 ok(R.noHome, '⓪ 집 없음 → null(종전 칸 그대로)');
-ok(R.cook, '① 굽기 — 가방의 물고기 · 제 불 곁 → [R] 요리 창 · 어종 이름', R.cookTxt);
+ok(R.cook, '① 굽기 — 가방의 물고기 · 제 불 곁 → 모닥불 창(시설 제작창 · [Shift K]) · 어종 이름 · [R] 요리 창 아님', R.cookTxt);
+ok(R.collect, '① 걸어 둔 굽기가 다 됨 → 모닥불 창 받기');
+ok(R.cooking, '① 굽는 중 → 기다림 칸');
 ok(R.cookGo, '① 굽기 — 제 불이 멀면 불 쪽 목표');
 ok(R.cookDead, '① 꺼진 제 불은 굽는 자리가 아님');
 ok(R.rod, '① 낚시 — 재료 다 있음 → 막대 낚싯대 제작 [K]');

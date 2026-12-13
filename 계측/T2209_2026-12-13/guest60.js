@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ★[T2209] T2207 guest60.js 사본 + 새 칸 글 셋 따르기(낚시 [Shift F] 던지고 찌가 흔들리면 다시 · 요리 창 [R] 그 줄 「요리」 · 씨앗 "X 심기" = 가방 우클릭 메뉴와 같은 한 통 plant) · R.catches · R.cooks · R.plants
+// ★[T2209] T2207 guest60.js 사본 + 새 칸 글 셋 따르기(낚시 [Shift F] 던지고 찌가 흔들리면 다시 · 모닥불 창(Shift K) 그 줄 「만들기」 · 다 되면 「받기」 · 씨앗 "X 심기" = 가방 우클릭 메뉴와 같은 한 통 plant) · R.catches · R.cooks · R.plants
 // T2207 — T2173 guest30.js 사본 · 마을 사람 + 제 움집이 선 손님이 「지금 할 일」 칸 맨 위 글만 따라 실제 시계 60분(--cap 60) · 날 100 뜬 세계(live-d100b · 로컬 꼴 env).
 //   덧붙인 것: ① 틀(frame) = 마을 한복판으로 옮김 · /가입 · 집터 값 쥐여 줌 → 영토 밖 빈 들 찾아 claim · 곡괭이 + 간이 움집 재료 쥐여 줌 → hut_start(small) · hut_advance — 건너뛴 걸음은 R.frame 에 적음
 //   ② 분마다 한 줄(R.min): 칸 글 · 그 분에 한 것 · 가방 전부 · 몸 · 하늘.   ③ 존 env = 로컬 꼴(T577 아이 env · 몸 상한 없음) · 도적 · 짐승은 기본(켬).
@@ -136,7 +136,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     { const mi = Math.floor(sec / 60); if (!R.min[mi]) { R.min[mi] = { min: mi, sky: L.sky, item: L.plan ? L.plan.item : '(칸 없음)', guide: L.plan ? L.plan.guide : '', items: [], acts: [], inv: L.inv, hp: L.hp, thirst: L.thirst, hunger: L.hunger, cold: L.cold, moods: L.moods, member: !!(L.join && L.join.member), contrib: L.contrib };
         if (mi > 0 && R.min[mi - 1]) R.min[mi - 1].invEnd = L.inv; }
       const m = R.min[mi]; const it = L.plan ? L.plan.item : '(칸 없음)'; if (m.items.indexOf(it) < 0) m.items.push(it); }
-    for (const n of L.notices) if (R.notices.length < 300) R.notices.push([sec, n]);
+    for (const n of L.notices) if (R.notices.length < 600 && !/^텔레포트 →|^캐는 중/.test(n)) R.notices.push([sec, n]);   // ★[T2209] 되풀이 알림 둘은 빼고 적음(앞 판 어촌2 — 300칸이 날 41분 전에 찼음)
     if (typeof L.thirst === 'number' && typeof prevT === 'number' && L.thirst > prevT + 2) mark('물');
     if (typeof L.hunger === 'number' && typeof prevH === 'number' && L.hunger > prevH + 2) mark('먹기');
     prevT = L.thirst; prevH = L.hunger;
@@ -207,11 +207,14 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
         if (got) { (R.catches = R.catches || []).push([sec, got.item, got.kg]); await pg.evaluate(() => { window.__fishLast = null; }).catch(() => {}); }
         acts.push(`Shift F 낚시 ${st}${got ? ' ' + got.item : ''}`);
       }
-      else if (/\[R\] 키로 요리 창을 열고 (.+?)[을를] 고르/.test(P.guide)) {
-        const nm = P.guide.match(/\[R\] 키로 요리 창을 열고 (.+?)[을를] 고르/)[1];
-        await pg.keyboard.press('r'); await sleep(1100);
-        const r = await pg.evaluate((nm) => { const b = [...document.querySelectorAll('#cookList [data-cook]')].find((b) => (b.closest('tr,div,li') || b).innerText.indexOf(nm) >= 0 && !b.disabled); if (!b) return false; b.click(); return true; }, nm).catch(() => false);
-        await sleep(600); await pg.keyboard.press('r'); acts.push(`요리 ${nm} ${r}`); if (r) (R.cooks = R.cooks || []).push([sec, nm]);
+      else if (/모닥불 창에서 (.+?)의 만들기를 누르|모닥불 창에서 받기를 누르/.test(P.guide)) {   // ★[T2209] 굽기 = 모닥불 창(시설 제작창) — 안 보이면 Shift K
+        const mk = P.guide.match(/모닥불 창에서 (.+?)의 만들기를 누르/); const nm = mk ? mk[1] : null;
+        const sel = nm ? '[data-fmake]' : '[data-fcollect]';
+        const vis = async () => pg.evaluate((sel) => [...document.querySelectorAll(sel)].some((b) => !!b.offsetParent), sel).catch(() => false);
+        if (!(await vis())) { await pg.keyboard.down('Shift'); await pg.keyboard.press('k'); await pg.keyboard.up('Shift'); await sleep(1100); }
+        const r = await pg.evaluate(({ sel, nm }) => { const b = [...document.querySelectorAll(sel)].find((b) => b.offsetParent && !b.disabled && (!nm || (b.closest('.craft-recipe') || b.parentElement || b).innerText.indexOf(nm) >= 0)); if (!b) return false; b.click(); return true; }, { sel, nm }).catch(() => false);
+        if (!r && !(R.cookDiag || []).length) { R.cookDiag = [await pg.evaluate(() => { const e = document.getElementById('spBody'); return e ? (e.innerText || '').slice(0, 400) : null; }).catch((e) => String(e))]; await snap('모닥불창'); }
+        acts.push(`${nm ? '굽기 ' + nm : '받기'} ${r}`); if (r) (nm ? (R.cooks = R.cooks || []) : (R.collects = R.collects || [])).push([sec, nm || '받기']);
       }
       else if (/오른쪽 단추로 눌러 (.+?) 심기/.test(P.guide)) {
         const r = await pg.evaluate(() => { const s = onbSelfFoodInputs(conns.get(primaryZoneId)).sowSeed; if (!s) return null; sendPrimary({ type: 'plant', crop: s.crop }); return s.crop; }).catch(() => null);
@@ -277,6 +280,7 @@ async function frame(pg, say, R) {
   const cx = S2.lot9 || S2.me; await tpAbs(cx.x, cx.y);
   await say({ type: 'hut_start', atX: Math.round(cx.x - S2.off.x), atY: Math.round(cx.y - S2.off.y), kind: 'small' }); await sleep(1500);
   for (let i = 0; i < 10; i++) { const s = await st(); if (s.hut || s.myHut) break; if (!s.site) { if (i === 0) note(`터파기 안 됨 알림 ${JSON.stringify(s.N.slice(-2))}`); await sleep(800); continue; } await say({ type: 'hut_advance', buildingId: s.site.id }); await sleep(1200); }
+  if (process.env.T2209_DIAG_FISH) { await say({ type: '__e2e_give', items: JSON.parse(process.env.T2209_DIAG_FISH) }); await sleep(800); note(`[진단] 쥐여 줌 ${process.env.T2209_DIAG_FISH}`); }   // ★[T2209 진단 판만] 굽기 걸음 바로 보기
   const S3 = await st(); note(`움집 ${S3.hut || S3.myHut ? '섬' : '안 섬'} ${JSON.stringify(S3.hut)} · 알림 ${JSON.stringify(S3.N.slice(-2))}`);
   R.frameEnd = { member: !!(S3.join && S3.join.member), hut: S3.hut, myHut: S3.myHut, claim: S3.claim, inv: S3.inv, me: S3.me };
   // 관찰만(손님 걸음 아님): 마을 한복판에서 마을 창 탭마다 글을 적고 닫은 뒤 움집 곁으로 돌아온다
