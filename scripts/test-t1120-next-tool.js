@@ -182,7 +182,7 @@ ok(/if \(player\._t1120Told\) player\._t1120Told\[kind\] = 0; return null;/.test
 ok(/if \(msg\.need && typeof onbNeedNote === 'function'\) onbNeedNote\(msg\.need(, msg\.kind)?\);/.test(NET),   // ★[T2138] 알림 갈래(kind)도 넘긴다(줍기 갈래 = 거절 아님)
    '클라 걸이 — 알림의 `need` 를 「지금 할 일」에 쌓는다(30-n-net 한 줄)');
 ok(/let p = onbToolPlan\(I\) \|\| onbJoinPlan\(I, s, lot, inLot, K\)( \|\| onbOwnPlan\(I, s, K\))?;/.test(SRC)
-  || (/const tp0 = onbToolPlan\(I\);/.test(SRC) && /let p = \(I\.needSoft \? null : tp0\) \|\| onbJoinPlan\(I, s, lot, inLot, K\) \|\| onbOwnPlan\(I, s, K\);/.test(SRC) && /if \(I\.needSoft && tp0 && !p\.fireStep( && !p\.questStep)?( && !p\.claimStep)?\) p = tp0;/.test(SRC)),   // ★[T2138] 줍기 갈래 막힘만 불 걸음 뒤로(그 밖은 맨 먼저 그대로)
+  || (/const tp0 = onbToolPlan\(I\);/.test(SRC) && /let p = \(I\.needSoft \? null : tp0\) \|\| onbJoinPlan\(I, s, lot, inLot, K\) \|\| onbOwnPlan\(I, s, K\);/.test(SRC) && /if \(I\.needSoft && tp0 && !p\.fireStep( && !p\.questStep)?( && !p\.claimStep)?( && !p\.homeStep)?\) p = tp0;/.test(SRC)),   // ★[T2138] 줍기 갈래 막힘만 불 걸음 뒤로(그 밖은 맨 먼저 그대로)
    '칸 차례 — 안 풀린 막힘이 맨 먼저(그다음 T1086 · ★[T1341] 켬이면 제 집 줄기 · T1064 종전 차례)');
 
 const ON = run({}), OFF = run({ T1120_NEXT_TOOL: '0' }), NOGATE = run({ T1065_TOOL_GATE: '0' }), MUT = run({ T1120_MUT: 'tell' });
