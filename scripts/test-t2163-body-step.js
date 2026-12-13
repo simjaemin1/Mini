@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 13   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 14   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -288,6 +288,24 @@ function quest(src) {
   r.hRaise = !!(h7 && h7.btn === 'hut' && !h7.target && h7.txt.indexOf('움집 올리기 단추를 누르거나 움집터를 누르십시오.') >= 0 && h7b && !h7b.btn && h7b.target && h7b.target.x === px(8, 8).x && h7b.where && /^움집터는 /.test(h7b.where.text)); r.hRaiseTxt = `${h7 ? h7.txt : ''} / ${h7b ? h7b.txt : ''}`;
   const h8 = H({ bag: {}, tools: [PK, AX], mySite: site(3, true) });   // ④ 이엉 — 풀 12 · 덤불 쪽 [E]
   r.hFiber = !!(h8 && h8.noun === '덤불' && h8.target && h8.target.x === px(-9, 0).x && h8.txt.indexOf('이엉 3개를 만들려면 풀 12개가 있어야 합니다. 지금 풀 0개가 있습니다. 풀은 덤불 곁에서 [E] 키로 얻습니다.') >= 0); r.hFiberTxt = h8 ? h8.txt : '';
+  //   ⑭ [T2212] 풀이 모자란 걸음 — 갈대 물가도 출처(제품 `onbReedNear` · 서버 맨손 E 가 갈대를 베는 자리 = `WaterE.resFirst` 거짓) · 바닥 글 받은 물가는 뒤로
+  {
+    const wc = (x, y) => { const ax = Math.floor(x / CELL) - CX, ay = Math.floor(y / CELL) - CY; return ax === X.__wx && ay >= -2 && ay <= 2; };
+    const RN = () => { vm.runInContext('onbReedMemo = null', X); return vm.runInContext('onbReedNear(__c)', X); };
+    const HR = (wx) => { X.__wx = wx; X.isWaterAtAbs = wc; vm.runInContext('onbReedMemo = null; onbReedDry.clear()', X); return H({ bag: {}, tools: [PK, AX], mySite: site(3, true), nearReed: RN }); };
+    const q1 = HR(4);   // 물 칸 줄 x = +4(−2 ~ +2) — 선 자리 +3 이 96 px · 덤불(−9) 288 px
+    r.hReed = !!(q1 && q1.noun === '갈대 물가' && q1.target && q1.target.x === px(3, 0).x && q1.target.y === px(3, 0).y && q1.txt.indexOf('풀은 물가 갈대에서도 얻습니다. 물가에 서서 [E] 키로 갈대를 베십시오(한 번에 풀 1개).') >= 0);
+    r.hReedTxt = q1 ? `${q1.noun} · ${q1.target && (q1.target.x / CELL - CX - 0.5)},${q1.target && (q1.target.y / CELL - CY - 0.5)} · ${q1.txt}` : '';
+    //   서버 바닥 글을 그 자리에서 받으면 → 그 칸은 뒤로(다음 물가 칸)
+    X.__wx = 4; vm.runInContext('onbReedMemo = null; onbReedDry.clear()', X); const me0 = X.myAbsPredicted; X.myAbsPredicted = px(3, 0);
+    const said = vm.runInContext("onbReedNote('🤏 갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오.')", X); X.myAbsPredicted = me0;
+    const q2 = H({ bag: {}, tools: [PK, AX], mySite: site(3, true), nearReed: RN });
+    r.hReedDry = !!(said && q2 && q2.noun === '갈대 물가' && q2.target && !(q2.target.x === px(3, 0).x && q2.target.y === px(3, 0).y) && q2.target.x === px(3, 0).x);
+    r.hReedDryTxt = q2 ? `${q2.target && (q2.target.x / CELL - CX - 0.5)},${q2.target && (q2.target.y / CELL - CY - 0.5)}` : '';
+    const q3 = HR(20);   // 물이 멂(선 자리 +19 · 608 px) — 덤불(288 px)이 가까워 종전 그대로
+    r.hReedFar = !!(q3 && q3.noun === '덤불' && q3.target && q3.target.x === px(-9, 0).x);
+    delete X.isWaterAtAbs; vm.runInContext('onbReedMemo = null; onbReedDry.clear()', X);
+  }
   const h9 = H({ bag: {}, tools: [PK, AX], myHut: true });
   r.hDone = !!(h9 && h9.done && !h9.target && !h9.btn && h9.txt === '간이 움집을 다 지었습니다. 움집 안 화덕은 늘 타고 있어 곁에 서면 몸이 데워지고 그 불로 요리할 수 있습니다.'); r.hDoneTxt = h9 ? h9.txt : '';
   const hw = P(I0({ need: { verb: 'quarry' }, bag: { pebble: 2, twig: 2, fiber: 4 }, nearRes: () => null, greet: { vid: 1, lines: [] } }));   // 돌괭이 · 자갈 2/3 · 바위 안 보임 → 걸으라는 한 줄(T2202 앞 판 어촌1 1,400초)
@@ -300,8 +318,20 @@ function quest(src) {
   r.wetTree = !!(wt && wt.x === px(14, 0).x && dt && dt.x === px(6, 0).x && ft && ft.x === px(6, 0).x); r.wetTreeTxt = `${wt && (wt.x / CELL - CX - 0.5)} · 너머 물 ${ft && (ft.x / CELL - CX - 0.5)} · ${dt && (dt.x / CELL - CX - 0.5)}`;
   // ⑫′ 덧 — 짐 한 줄(걸음 0.8 아래만 · 터 값을 다 든 터 걸음이면 "한 번에 들고 가야")
   const cl = (I) => { X.__I = I; X.__p = vm.runInContext('onbNextPlan(__I)', X); return vm.runInContext('onbCarryLine(__I, __p)', X); };
-  const kc1 = cl(CJ({ bag: { wood: 2 }, carry: { kg: 30, cap: 25, mv: 0.85 } })), kc2 = cl(CJ({ bag: { wood: 20, food: 9 }, carry: { kg: 66, cap: 25, mv: 0.6 } })), kc3 = cl(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, carry: { kg: 68, cap: 25, mv: 0.4 } }));
-  r.carry = kc1 === '' && kc2 === '짐 66 kg(가벼울 때 25 kg) — 걸음이 느립니다. 지금 걸음에 안 쓰는 것은 내려놓거나 곳간 · 상자에 두십시오.' && kc3 === '짐 68 kg(가벼울 때 25 kg) — 걸음이 느립니다. 터 값은 한 번에 들고 가야 합니다.'; r.carryTxt = `${kc1} / ${kc2} / ${kc3}`;
+  const kc1 = cl(CJ({ bag: { wood: 2 }, carry: { kg: 30, cap: 25, mv: 0.85 } })), kc2 = cl(CJ({ bag: { wood: 20, food: 9 }, carry: { kg: 66, cap: 25, mv: 0.6 } })), kc3 = cl(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, carry: { kg: 68, cap: 25, mv: 0.6 } }));
+  r.carry = kc1 === '' && kc2 === '짐 66 kg(가벼울 때 25 kg) — 걸음이 느립니다. 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.' && kc3 === '짐 68 kg(가벼울 때 25 kg) — 걸음이 느립니다. 터 값은 한 번에 들고 가야 합니다.'; r.carryTxt = `${kc1} / ${kc2} / ${kc3}`;
+  //   [T2224 덧] 걸음 0.5배 밑 — "절반" 머리 + 가장 무거운 품목(서버 무게 표 × 가방 수) · 무게 표가 없으면 품목 없이 · 0.5 그 자리는 종전 머리 · "곳간 · 상자" 글 0
+  const WT = { stone: 4, wood: 3, food: 0.7, berry: 0.5 };
+  const kh1 = cl(CJ({ bag: { stone: 49, wood: 18, food: 23 }, weights: WT, carry: { kg: 271, cap: 25, mv: 0.4 } }));
+  const kh2 = cl(CJ({ bag: { food: 59, wood: 24, berry: 8 }, weights: WT, carry: { kg: 172, cap: 25, mv: 0.4 } }));
+  const kh3 = cl(CJ({ bag: { stone: 49 }, carry: { kg: 196, cap: 25, mv: 0.4 } }));
+  const kh4 = cl(CJ({ bag: { stone: 15 }, weights: WT, carry: { kg: 62.5, cap: 25, mv: 0.5 } }));
+  r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 49개(196 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간)
+    && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: 나무 24개(72 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
+    && kh3 === '짐이 무거워 걸음이 절반입니다(짐 196 kg · 가벼울 때 25 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
+    && /^짐 63 kg\(가벼울 때 25 kg\) — 걸음이 느립니다\./.test(kh4)
+    && ![kc1, kc2, kc3, kh1, kh2, kh3, kh4].some((t) => /곳간|상자/.test(t));
+  r.halfTxt = `${kh1} / ${kh2} / ${kh3} / ${kh4}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
 }
@@ -383,8 +413,12 @@ ok(QZ.hRaise, '★⑫ 단계 재료 다 있음 — 곁이면 움집 올리기 �
 ok(QZ.hFiber, '⑫ ④ 이엉 — 풀 12 · 덤불 쪽 + [E]', QZ.hFiberTxt);
 ok(QZ.hDone, '★⑫ 다 지음 → 집이 주는 것 한 줄(화덕 · 다음 걸음 지어내지 않음)', QZ.hDoneTxt);
 ok(QZ.hintWalk, '★⑫ 도구 칸 hint 재료(자갈)인데 바위가 안 보이면 "조금 걸어 보십시오"(T2202 앞 판 어촌1 돌괭이 칸 1,400초)', QZ.hintWalkTxt);
+ok(QZ.hReed, '★⑭ [T2212] 이엉 풀이 모자람 · 갈대 물가(96 px)가 덤불(288 px)보다 가까움 → 칸이 갈대 물가 선 자리 + "물가에 서서 [E] 키로 갈대를 베십시오(한 번에 풀 1개)"', QZ.hReedTxt);
+ok(QZ.hReedDry, '★⑭ 그 자리에서 서버 "갈대 군락은(는) 다 훑었습니다"를 받으면 그 칸은 뒤로 — 다음 물가 칸', QZ.hReedDryTxt);
+ok(QZ.hReedFar, '⑭ 물가가 덤불보다 멀면 덤불 그대로(가까운 것)');
 ok(QZ.wetTree, '★⑫ 물가 나무(E 자리 네 칸 물이 나무보다 가까움 — T2208 서버와 같은 셈)는 뒤로 · 나무 너머 물은 안 밀림(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
-ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "내려놓거나 곳간 · 상자에" · 터 값 든 터 걸음 0.4 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
+ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "버리거나 쓰십시오"(T2224 — 곳간 · 상자 글 뺌) · 터 값 든 터 걸음 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
+ok(QZ.half, '★⑫″ [T2224 덧] 걸음 0.5배 밑 — "걸음이 절반입니다 — 가장 무거운 것: ○○ n개(△ kg)"(돌 49 = 196 kg · 나무 24 = 72 kg > 곡식 59 = 41 kg) · 무게 표 없으면 품목 없이 · 0.5 그 자리는 종전 머리 · 곳간 · 상자 글 0', QZ.halfTxt);
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
 ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
@@ -447,6 +481,11 @@ if (OLD) {
   const a = '    const hp = I.firstLot ? onbHomePlan(I, K, mine) : null;\n    if (hp) return hp;\n', b = '';
   const n = LOB.split(a).length - 1, Q13 = quest(LOB.split(a).join(b));
   ok(n === 1 && !Q13.hPick && !Q13.hRaise && !Q13.hDone, '★미끼 ⑬ 집 칸에 사다리를 안 걸면(바꾼 자리 1) 종전 "건축 판에서 움집 터파기" 칸이라 빨강(T2202)', `바꾼 자리 ${n}`);
+}
+{
+  const a = "    if (it === ONB_REED_ITEM && I.nearReed) {", b = '    if (false) {';
+  const n = LOB.split(a).length - 1, Q14 = quest(LOB.split(a).join(b));
+  ok(n === 1 && !Q14.hReed && Q14.hReedFar, '★미끼 ⑭ 갈대 물가를 출처로 안 견주면(바꾼 자리 1) 이엉 풀 칸이 먼 덤불만 가리켜 빨강(T2212)', `바꾼 자리 ${n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

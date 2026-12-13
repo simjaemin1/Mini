@@ -244,7 +244,7 @@ if (process.argv.includes('--lab')) {
   return;
 }
 function runLab() {
-  const env = Object.assign({}, process.env, { T1617_WOOD_DAY: '2', T1642_WOOD_SHARE: '1', T1650_WOOD_VALUE: '1' }); delete env.T1642_BAIT;
+  const env = Object.assign({}, process.env, { T1617_WOOD_DAY: '2', T1642_WOOD_SHARE: '1', T1650_WOOD_VALUE: '1', T1725_WOOD_NEED: '0' }); delete env.T1642_BAIT;   // ★[T2203] 자급 나무 고침(T1725 미설정 = 켬) 앞 세계에 못 박음
   const r = spawnSync(process.execPath, [__filename, '--lab'], { env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 1200000, stdio: ['ignore', 'ignore', 'pipe', 'pipe'] });
   let o = null; try { o = JSON.parse(String(r.output[3] || '').trim()); } catch (e) { o = null; }
   return { o, stderr: String(r.stderr || '').slice(-300), status: r.status };
@@ -255,6 +255,7 @@ function run(t1617, t1642, bait, t1650, k) {
   const env = Object.assign({}, process.env);
   delete env.T1617_WOOD_DAY; delete env.T1642_WOOD_SHARE; delete env.T1642_BAIT; delete env.T1650_WOOD_VALUE;
   delete env.T1107_REGROW_K; delete env.T1135_REGROW_K; delete env.T1135_FUEL_EQ;   // ★[T1672] 서버 k 손잡이 셋(`REGROW.REGROW_K`)은 판마다 정한다
+  env.T1725_WOOD_NEED = '0';   // ★[T2203] 자급 나무 고침 앞 세계(⑪ · ⑯ 은 그 세계의 단언)
   if (k !== undefined) env.T1107_REGROW_K = k;
   if (t1650 !== undefined) env.T1650_WOOD_VALUE = t1650;
   if (t1617 !== undefined) env.T1617_WOOD_DAY = t1617;
