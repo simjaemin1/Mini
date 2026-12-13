@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
-// @bait 9   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 10   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1422-side-work.js — 남는 시간에 하는 일: 쉬러 가기 전 문 하나(T1422) =====================================
 //
 // 지키는 것(서버 0 · 몇 초 · 운영 문 그대로 부른다):
@@ -137,17 +137,18 @@ const P=V.__p3Bind({dayMs:250,epoch:0,deps:{dayPhaseRatio:0.7,qtResources:()=>({
 const e=E.createVillage({initialPop:8,name:'s',wood:0.6});for(let d=1;d<=3;d++)E.tickVillage(e,d);
 e.storage.wood=0;e._t2154Want=1;e._t2154Oth=0;const w0=(e.storage.wood||0)+((e.treasury&&e.treasury.wood)||0);
 const vil={econ:e,ccx:3,ccy:3,_terrSet:new Set(['4,4']),_farmSet:new Set(),_claim:new Set(),_clearCrew:0,_buildCrew:0,_site:null,_psite:null};
-const npc={pid:'p1',x:144,y:144,npcHomeX:100,npcHomeY:100,_hd:3};
+const npc={pid:'p1',x:144,y:144,npcHomeX:100,npcHomeY:100,_hd:3,_t1422J:{j:'lumberjack',day:3}};
 const st=[];let now=1000;for(let k=0;k<6;k++){V._t2154Probe.step(vil,npc,now,3,'lumberjack');st.push(npc._lifeAct||npc.label||'');now+=20000;}
 const w1=(e.storage.wood||0)+((e.treasury&&e.treasury.wood)||0);const B=V._t2154Probe.budget(vil,3);const S=V.t2154Stat();
-console.log(JSON.stringify({cut,inU:+(w1-w0).toFixed(6),kgU:+(FW.massKg(8,'tree',1)/3).toFixed(6),ms:(vil._t1422Ms&&vil._t1422Ms.lumberjack)||0,full:S.wood.full,hits:S.wood.hits,def:B.def,got:+B.got.toFixed(6),want:typeof E.createVillage({initialPop:2,name:'q'})._t2154Want,baitN:globalThis.__baitN}));`;
-let X1 = {}, X2 = {}, X3 = {}, X4 = {}, X5 = {};
+console.log(JSON.stringify({cut,inU:+(w1-w0).toFixed(6),kgU:+(FW.massKg(8,'tree',1)/3).toFixed(6),ms:(vil._t1422Ms&&vil._t1422Ms.lumberjack)||0,full:S.wood.full,hits:S.wood.hits,def:B.def,got:+B.got.toFixed(6),rel:npc._t1422J===null,want:typeof E.createVillage({initialPop:2,name:'q'})._t2154Want,baitN:globalThis.__baitN}));`;
+let X1 = {}, X2 = {}, X3 = {}, X4 = {}, X5 = {}, X6 = {};
 try {
   X1 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11('', 0));
   X2 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11('', 4));
   X3 = kid({ T1422_SIDE_WORK: 'wood' }, `const E=require('./sim/economy-sim');const e=E.createVillage({initialPop:8,name:'s',wood:0.6});for(let d=1;d<=3;d++)E.tickVillage(e,d);console.log(JSON.stringify({w:'_t2154Want' in e,o:'_t2154Oth' in e,f:'_t2154FW' in e}));`);
   X4 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11(BAIT('server/villages.js', "if (job === 'lumberjack' && !_t2154WoodOpen(vil, day)) {", 'if (false) {'), 0));
   X5 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11(BAIT('server/villages.js', "if (job === 'lumberjack') { _t2154St.wood.ms += el; } else {", '{'), 0));
+  X6 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W11(BAIT('server/villages.js', "S.site = null; npc._t1422J = null; _lifeGoHome", 'S.site = null; _lifeGoHome'), 0));
 } catch (e) { X1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
 ok(!X1.err && X1.cut === 1 && X1.full >= 1 && X1.got >= X1.def && X1.def > 0,
   '⑪ ★[T2183 ①] 그날 모자람(바람 − 곳간)을 벤 단이 채우면 나무 곁일이 멈춘다(나무 둘 중 하나만 벰)', JSON.stringify({ cut: X1.cut, full: X1.full, def: X1.def, got: X1.got, err: X1.err }));
@@ -159,5 +160,7 @@ ok(!X3.err && X3.w === false && X3.o === false && X3.f === false,
   '⑪ 끔 — econ 마을에 어제 바람 칸이 안 생긴다(무동작)', JSON.stringify(X3));
 ok(X4.baitN === 1 && !X4.err && X4.cut === 2, '⑪ 미끼 ① — 바꾼 자리 1곳(모자람 채움 문 뺌)인 villages 사본은 ⑪① 빨강(둘 다 벤다)', JSON.stringify({ cut: X4.cut, baitN: X4.baitN }));
 ok(X5.baitN === 1 && !X5.err && X5.ms > 0, '⑪ 미끼 ② — 바꾼 자리 1곳(나무 길 몸-ms 를 직업 식 몫에 다시 넣음)인 villages 사본은 ⑪② 빨강(두 번 든다)', JSON.stringify({ ms: X5.ms, baitN: X5.baitN }));
+ok(!X1.err && X1.rel === true, '⑪ ★[T2183 ①] 모자람을 채운 몸은 그날 나무 곁일을 놓는다(`_t1422J` 비움 — 현장 ↔ 집을 오가지 않음)', JSON.stringify({ rel: X1.rel }));
+ok(X6.baitN === 1 && !X6.err && X6.rel === false, '⑪ 미끼 ③ — 바꾼 자리 1곳(놓는 줄 뺌)인 villages 사본은 위 줄 빨강(몸이 나무 곁일을 쥔 채)', JSON.stringify({ rel: X6.rel, baitN: X6.baitN }));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

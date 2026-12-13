@@ -17472,7 +17472,7 @@ function _t2154Step(vil, npc, now, day, job) {
   if (Math.hypot(npc.x - s.x, npc.y - s.y) > 44) { npc.behavior = 'wander'; npc.targetX = s.x; npc.targetY = s.y; npc.gatherTarget = null; _lifeAct(npc, '출근'); npc._t1422At = now; return true; }
   { const el = Math.min(3000, now - (npc._t1422At || now)); npc._t1422At = now; if (job === 'lumberjack') { _t2154St.wood.ms += el; } else { const M = vil._t1422Ms || (vil._t1422Ms = {}); M[job] = (M[job] || 0) + el; _t1422St.ms[job] = (_t1422St.ms[job] || 0) + el; } }   // 현장에 선 몸-ms(종전 줄과 같은 셈)
   if (npc._jobT && now < npc._jobT) return true;
-  if (job === 'lumberjack' && !_t2154WoodOpen(vil, day)) { _t2154St.wood.full++; S.site = null; _lifeGoHome(npc, '휴식'); return true; }   // ★[T2183 ①] 그날 모자람을 채웠다 — 쉰다
+  if (job === 'lumberjack' && !_t2154WoodOpen(vil, day)) { _t2154St.wood.full++; S.site = null; npc._t1422J = null; _lifeGoHome(npc, '휴식'); return true; }   // ★[T2183 ①] 그날 모자람을 채웠다 — 쉰다 · 그날 나무 곁일을 놓는다(놓지 않으면 현장 ↔ 집을 하루 내내 오간다 · 다음 물음에서 나무 갈래는 `_has` 가 막는다)
   npc._jobT = now + (6000 + (h % 5) * 1000) / t1295S(npc);
   const f = job === 'lumberjack' ? state.deps.t325TreesAtCell : state.deps.t347GrovesAtCell;
   let a = null; try { a = f ? f(s.cx, s.cy) : null; } catch (e) { a = null; }
