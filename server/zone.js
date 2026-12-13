@@ -21221,7 +21221,7 @@ function _t2182WakeChunk(cx, cy) {   // 잠든 청크 하나를 켬(켰으면 1)
   if (cx < 0 || cy < 0 || cx >= chunkManager.colsX || cy >= chunkManager.colsY) return 0;
   const k = chunkManager.keyOf(cx, cy);
   if (activeChunkKeys.has(k)) return 0;
-  activateChunk(cx, cy); activeChunkKeys.add(k); prevActiveChunkKeys.add(k); return 1;
+  activateChunk(cx, cy); activeChunkKeys = new Set(activeChunkKeys).add(k); prevActiveChunkKeys.add(k); return 1;   // ★[T2221] 새 Set 으로 갈아 끼움 — T676 비트 판은 집합 정체로 무효화(제자리 add 면 그 틱에 켠 청크를 비트가 못 봄)
 }
 function _t2182WakeIdx() { _lastResRebuild = 0; rebuildSpatialIndex(); }   // ★[T2190] 공간 색인 + 자원 나무(나무 · 바위 콜라이더 — 5Hz 상한을 이번 한 번 건넘)를 켠 청크까지
 function _t2182Wake(x, y) {
