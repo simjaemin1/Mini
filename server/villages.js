@@ -6170,9 +6170,7 @@ function _routeWarmBuild() {
   state.routeWarmTotal = q.length;
   // ★[T42-b] 유예 시계를 여기서 시작한다 — **부팅 직후도 한가한 순간이 아니다**(재기동 = 접속이 몰리는 때).
   //   ★[T89] 이 시계가 이제 유예의 **전부**다(사람 존재는 더는 시계를 밀지 않는다 — 아래 `_routeWarmStep`).
-  //   ★★[T2230] 유예 시계는 **처음 세울 때(부팅)만** 시작한다 — 판 도중 다시 세우는 줄(구조물이 길을 막아 쌍을 버림 · 무효화)은 부팅이 아니다.
-  //     종전엔 다시 세울 때마다 유예가 처음부터라, 길이 자주 막히는 날엔 선계산이 유예(운영 30초)마다 멈춰 섰다(test-route-persist ⑥ — 5판 유예 90초 > 멈춤 판정 60초).
-  if (!state._routeBootAt) state._routeBootAt = Date.now();
+  state._routeBootAt = Date.now();
   if (q.length) console.log(`[${state.zoneId}] 🐂 교역로 선계산 대기 ${q.length}쌍 — 부팅 뒤 ${ROUTE_WARM_IDLE_MS}ms 지나면 ${ROUTE_WARM_GAP_MS}ms 간격으로 한 쌍씩(접속 중에도 · 조각 예산 안에서)`);
 }
 // ★★[T89 2026-09-04 재민 확정] **접속 중에도 데운다** — T42 회부 2 의 종결.
