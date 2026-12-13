@@ -21093,7 +21093,8 @@ function _t2161WaterLine(x, y) {
   else text = `마실 물은 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}에 있습니다(모두 ${k}걸음쯤).`;
   const said = legs.length <= 2 ? legs : [legs[0], { dir: legs[1].dir, n: Math.max(1, k - legs[0].n) }];   // 글이 말한 것만(셋 넘으면 둘째 쪽으로 남은 걸음)
   return Object.assign(base, { text, readOk: _t2182Read(x, y, said) });
-}function tickDowned(now) {
+}
+function tickDowned(now) {
   if (now - _downedTickAt < 1000) return;
   const dt = _downedTickAt ? (now - _downedTickAt) : 1000;
   _downedTickAt = now;
