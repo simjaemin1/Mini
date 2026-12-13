@@ -1121,7 +1121,7 @@ function onbQuestPlan(I, K, ctx) {
 //     ① 가방의 낚은 물고기를 구울 수 있으면 굽기(요리 표 `cookRecipes` 의 어종 줄 · 제 타는 모닥불 곁 · 멀면 불 걸음 · 없으면 불 피우기)
 //        가방에 먹을 것(허기가 오르는 것)이 없음 → 본 칸에 물(바다 · 강 · 못)이 있으면 낚시 사다리(막대 낚싯대 재료 → 제작 [K] → 손에 들기 [I] → 물가 → [Shift F])
 //        → 그 밖 채집(T2173 덤불 줄 그대로).
-//     ② 가방의 씨앗이 지금 철(달력 `myCalendar.season` · 작물 표 `sow`)에 심는 것이면 → 제 집터 안에서 심기(씨앗 우클릭 · 있는 문 그대로).
+//     ② (뺌) 철 씨앗 심기 — 제 집터 아홉 칸을 움집이 다 차지해 서버가 밭을 못 놓음(뒤 판 어촌2) · 심을 자리는 PM 판정.
 //     ③ 마을 창(받은 자료 `vvData` — 연 적이 있어야 옴)의 "지금 하고 있는 일" 가운데 모자란 재료를 가방에 가졌으면 → 보태기(마을 창 「재료 가져오기」 · 기부 = 갚음 없음).
 //     ④ 그 밖 = null(부르는 자리가 종전 "쉬어 가기").
 //   ★거래소 · 사냥 · 직업은 권하지 않는다(PM — 값 판정 뒤). 순수 함수(입력 → 한 칸 · DOM 0) — 하네스 `test-t2209-self-food` 가 부른다.
@@ -1188,15 +1188,7 @@ function onbSelfFoodPlan(I, K) {
     const rf = (typeof onbRestFood === 'function') ? onbRestFood(I, K) : null;
     if (rf) return { stage: 'self', item: '먹을 것 모으기', noun: rf.noun, target: rf.target, selfFood: 'forage', guide: rf.line };
   }
-  //   ② 씨 뿌리기 — 지금 철에 심는 씨앗이 가방에 있을 때 · 제 집터 안에서
-  const sd = I.sowSeed || null;
-  if (sd) {
-    const lot = I.myLand || null, seed = ko(sd.seed);
-    if (lot && !lot.inside) return { stage: 'self', item: `${sd.ko} 심기`, noun: '내 집터', target: { x: lot.x, y: lot.y }, selfFood: 'sowGo',
-      guide: [`가방의 ${seed}${jo(seed, '은', '는')} 지금 심는 철입니다. 내 집터로 가서 심으십시오.`] };
-    return { stage: 'self', item: `${sd.ko} 심기`, target: null, selfFood: 'sow',
-      guide: [`가방의 ${seed}${jo(seed, '은', '는')} 지금 심는 철입니다. 가방을 `, K('I'), ` 키로 열고 ${seed}${jo(seed, '을', '를')} 오른쪽 단추로 눌러 ${sd.ko} 심기를 고르십시오. ${sd.days}일 자랍니다.`] };
-  }
+  //   ② 씨 뿌리기 — ★뺐다(뒤 판 어촌2: 칸이 "제 집터에서 심기"를 걸자 서버가 씨앗을 21번 돌려줌 — 제 집터 아홉 칸을 움집이 다 차지해 밭을 놓을 자리가 없다 · 심을 자리 규칙은 PM 판정)
   //   ③ 마을이 짓는 것에 보태기 — 받은 마을 창 자료의 모자란 재료 가운데 가방에 있는 것
   const nd = I.vvNeed || null;
   if (nd) return { stage: 'self', item: `${nd.name}에 보태기`, target: null, selfFood: 'give',
@@ -1204,19 +1196,9 @@ function onbSelfFoodPlan(I, K) {
   return null;
 }
 const ONB_COOK_NEAR = 64;   // ★[T2209] 요리 창 "불 곁" — 서버 시설 반경(`facility.js` 모닥불 range 96)의 안쪽 · 칸 글만 가른다(서버 문은 그대로)
-// ★[T2209] 입력 — 제 집(움집 · 움집터) · 본 칸의 낚을 물 · 요리 표 · 지금 철 씨앗 · 제 땅 · 마을 창 모자란 재료(전부 이미 받은 것 · 읽기만)
+// ★[T2209] 입력 — 제 집(움집 · 움집터) · 본 칸의 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료(전부 이미 받은 것 · 읽기만)
 function onbSelfFoodInputs(c) {
-  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
-  const off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 };
   const inv = (typeof inventory !== 'undefined' && inventory) || {};
-  let sowSeed = null;
-  try {
-    const season = (typeof myCalendar !== 'undefined' && myCalendar && myCalendar.season) || null;
-    if (season && typeof CROP_OF_SEED !== 'undefined') for (const k of Object.keys(inv).sort()) {
-      const cr = CROP_OF_SEED[k]; if (!cr || !((inv[k] | 0) >= 1) || !(cr.sow || []).includes(season)) continue;
-      sowSeed = { seed: k, crop: cr.id, ko: cr.ko, days: cr.growDays | 0 }; break;
-    }
-  } catch (e) { sowSeed = null; }
   let vvNeed = null;
   try {
     const D = (typeof vvData !== 'undefined' && vvData) || null, P = D && D.projects;
@@ -1227,8 +1209,7 @@ function onbSelfFoodInputs(c) {
     fishWater: () => onbFishWater(c),
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
     cookJob: onbCookJob(),
-    sowSeed, vvNeed,
-    myLand: (c && me) ? (onbMyLot9(c, off, me) || onbMyClaim(c, off, me)) : null,
+    vvNeed,
   };
 }
 // ★[T2209] 내 모닥불에 걸어 둔 굽기 하나(서버 `facility` 쪽지의 `queue` · 요리 표 `cookRecipes` 에 있는 것만) → { label, done, near, at } | null
@@ -1473,7 +1454,7 @@ function onbNextInputs() {
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
-    ...onbSelfFoodInputs(c),   // ★[T2209] 제 먹을 것 마련 칸의 입력(제 집 · 낚을 물 · 요리 표 · 철 씨앗 · 제 땅 · 마을 창 모자란 재료)
+    ...onbSelfFoodInputs(c),   // ★[T2209] 제 먹을 것 마련 칸의 입력(제 집 · 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료)
     carry: (typeof myCarry !== 'undefined' && myCarry) ? { kg: +myCarry.kg || 0, cap: +myCarry.cap || 0, mv: myCarry.moveMult != null ? +myCarry.moveMult : null } : null,   // ★[T2202 덧] 짐 무게 · 가벼울 때 한도 · 걸음 배수(서버 `carry` 그대로 · 읽기만)
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다

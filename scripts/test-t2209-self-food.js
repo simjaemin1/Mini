@@ -5,7 +5,7 @@
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
 //   갈래마다 한 줄: ⓪ 집 없음 = null · ① 걸어 둔 굽기(받기 · 굽는 중) · 굽기(불 곁 모닥불 창 · 불 걸음 · 불 없음 → 불 피우기) · 낚시 사다리(재료 모으기 → 제작 [K] → 손에 들기 [I] → 물가 → [Shift F]) · 채집
-//   ② 철 씨앗(제 집터 밖 → 집터 쪽 · 안 → 우클릭 심기) · ③ 마을 창 모자란 재료 보태기(갚음 없음 글) · ④ 할 것 없음 = null
+//   ② 철 씨앗 심기는 뺌(null) · ③ 마을 창 모자란 재료 보태기(갚음 없음 글) · ④ 할 것 없음 = null
 //   칸 자리: 쉬어 가기 갈래(집 있음 → 제 먹을 것 · 집 없음 → 종전 쉬어 가기) · 첫 의뢰 뒤 갈래(ⓐ 집 선 사람에게 빈터 말 없음 · 걸린 부탁이 있으면 부탁 칸)
 //   ⓑ [Shift G] 가 여는 창 이름 — 마을 창 손잡이 켬 = 마을 창 · 끔 = 게시판(종전 글)
 // 실행: node scripts/test-t2209-self-food.js
@@ -93,12 +93,8 @@ function rows(src) {
   r.forage = !!h1 && h1.selfFood === 'forage' && h1.target && h1.target.x === px(4, 0).x;
   // ① 가방에 먹을 것이 있으면 낚시 · 채집 안 함(씨 · 보태기 없으면 null)
   r.fed = self(C, baseI({ bag: { berry: 3 }, fishWater: () => W })) === null;
-  // ② 철 씨앗
-  const sd = { seed: 'seed_millet', crop: 'millet', ko: '조', days: 40 };
-  const s1 = self(C, baseI({ bag: { berry: 3, seed_millet: 2 }, sowSeed: sd, myLand: { x: px(8, 8).x, y: px(8, 8).y, inside: false } }));
-  r.sowGo = !!s1 && s1.selfFood === 'sowGo' && s1.target && s1.target.x === px(8, 8).x;
-  const s2 = self(C, baseI({ bag: { berry: 3, seed_millet: 2 }, sowSeed: sd, myLand: { x: me.x, y: me.y, inside: true } }));
-  r.sow = !!s2 && s2.selfFood === 'sow' && txt(s2).indexOf('조 심기') >= 0 && txt(s2).indexOf('[I]') >= 0;
+  // ② 철 씨앗 심기는 뺐다(뒤 판 어촌2 — 제 집터 아홉 칸을 움집이 다 차지해 서버가 씨앗을 돌려줌) — 씨앗만 있으면 칸 없음
+  r.noSow = self(C, baseI({ bag: { berry: 3, seed_millet: 2 }, sowSeed: { seed: 'seed_millet', crop: 'millet', ko: '조', days: 40 }, myLand: { x: me.x, y: me.y, inside: true } })) === null;
   // ③ 보태기
   const v1 = self(C, baseI({ bag: { berry: 3, log: 2 }, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
   r.give = !!v1 && v1.selfFood === 'give' && txt(v1).indexOf('갚는 것은 없습니다') >= 0 && txt(v1).indexOf('1/4') >= 0;
@@ -155,8 +151,7 @@ ok(R.water, '① 낚시 — 들었고 물이 멀면 물 칸 목표');
 ok(R.fish, '① 낚시 — 물 바로 옆 → [Shift F]', R.fishTxt);
 ok(R.forage, '① 물이 없으면 채집(덤불 쪽)');
 ok(R.fed, '① 가방에 먹을 것이 있으면 먹을 것 걸음 없음 → null');
-ok(R.sowGo, '② 철 씨앗 · 제 집터 밖 → 집터 쪽');
-ok(R.sow, '② 철 씨앗 · 집터 안 → 가방 우클릭 심기');
+ok(R.noSow, '② 씨앗 심기 칸은 뺌(심을 자리 없음 — PM 판정) · 씨앗만 있으면 null');
 ok(R.give, '③ 마을 창 모자란 재료 → 보태기(갚음 없음 · have/need)');
 ok(R.restSelf, '칸 — 부탁 없음 · 제 불 섰음 · 집 있음 → 쉬어 가기 대신 제 먹을 것');
 ok(R.restOld, '칸 — 집 없음 → 종전 칸(제 먹을 것 아님)');
