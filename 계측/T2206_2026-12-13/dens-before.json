@@ -1,0 +1,27 @@
+{
+ "on": true,
+ "chunks": 7265,
+ "cellsM2": {
+  "forest": 697164,
+  "edge": 249260,
+  "riverside": 290444,
+  "plain": 5475304,
+  "none": 727188
+ },
+ "ent": {
+  "mushroom_patch": 787,
+  "beehive": 776,
+  "greens_patch": 485
+ },
+ "perKm2": {
+  "beehive_forest": 1113.08099672387,
+  "mushroom_forest": 1128.8592067289762,
+  "greens_edge": 1945.7594479659792
+ },
+ "forestKm2": 0.697164,
+ "edgeKm2": 0.24926,
+ "WILD_P": {
+  "forest": 0.0006997492565164149,
+  "edge": 0.0007089684509039348
+ }
+}
