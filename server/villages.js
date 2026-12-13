@@ -1628,7 +1628,7 @@ function _t740Pack(vil, checkpoint) {
   if (vil._site) { o.site = { cx: vil._site.cx, cy: vil._site.cy, stage: vil._site.stage }; if (vil._site.mat) o.site.mat = _t740Enc(vil._site.mat); }   // ★T400 — 곳간에서 꺼내 집터에 놓은 자재(종전: 재기동에 사라졌다 — 소멸)
   if (vil._psite) o.psite = { cx: vil._psite.cx, cy: vil._psite.cy, stage: vil._psite.stage, bo: vil._psite.bo ? vil._psite.bo.dbId : null };
   if (T1329_TERR_CREW && vil._t1207Pend && vil._t1207Pend.length) o.t1329Pend = vil._t1207Pend.map((j) => { const q = Object.assign({}, j); delete q._t1329By; return q; });   // ★[T1329 ③] 일감 줄(맡은 몸은 다시 뜨면 다시 맡는다 · 몸 id 는 새로 선다)
-  if (T1340_EXACT && (checkpoint || state._t1340Shut)) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(vil, _T1340_VKEYS, C, _t1340StatOut.vilSkip); o.$at = C.at; _t1340StatOut.vils++; }   // ★[T1340 ③] 종료 저장만
+  if (T1340_EXACT && (checkpoint || state._t1340Shut)) { const C = checkpoint || state._t1340C || (state._t1340C = _t1340Ctx(Date.now())); o.$all = _t1340PackObj(vil, (T2200_SNAP_NO_REACH && checkpoint) ? _T2200_VKEYS : _T1340_VKEYS, C, _t1340StatOut.vilSkip); o.$at = C.at; _t1340StatOut.vils++; if (T2200_SNAP_NO_REACH && checkpoint) o.t2200 = _t2200Pack(vil, C); }   // ★[T1340 ③] 종료 저장만 · ★[T2200] 켬 = 돌고 있는 원자 저장은 닿음 집합 둘 · 광맥 칸을 시작 점만
   return o;
 }
 const _t740Stat = { restored: null };
@@ -1736,6 +1736,71 @@ function _t1340RestampNow() {
   const st = (e) => { if (e && e.S && Number.isFinite(e.S.ax) && Number.isFinite(e.S.ay)) { e.stamp = dp.collGenAround(e.S.ax, e.S.ay); n++; } };
   for (const vil of state.villages) for (const k of ['_t427R', '_t719N']) { const M = vil[k]; if (!(M instanceof Map)) continue; for (const e of M.values()) { st(e); if (e && e.pre) st(e.pre); } }
   _t1340Stat.restamp = n; return n;
+}
+// ★★[T2200 2026-12-13 · S3 · 끔 기본 `T2200_SNAP_NO_REACH` · `'1'` 만 켬 · 끔 = 종전 바이트] 돌고 있는 원자 저장(날 마감 등 · `checkpoint` 있음)에서 마을 행의
+//   다시 셀 수 있는 큰 칸 셋 — 집 닿음 집합 `_t427R` · 미리 넓힌 집합 `_t719N`(합 약 28 MB) · 광맥 칸 `_oreCells`(1.3 MB) — 을 통째로 싣지 않는다(T2186 덧 · 행 직렬화 약 0.5초).
+//   닿음 집합은 **다 넓혔고 도장이 지금 벽 세대인 것**만 시작 점(ax · ay) · 도장으로 싣는다 — 덜 넓힌 것 · 도장이 지난 것은 종전대로 통째(같은 상태로 이어야 하므로).
+//   다시 뜰 때 첫 틱 앞(`onGameTick` 머리 · 도장 다시 찍기 앞)에 같은 술어 · 같은 상자로 **동기로 끝까지** 넓힌다(`npcReachStep(S, null)`) — 예산 나눔(null = "다음 틱에")이면
+//   첫 일터 고르기가 한 틱 밀려 갈린다(T540 · T1340 §1). 같은 DB = 같은 벽이라 다시 넓힌 집합은 저장 때 것과 같다(T2186: 734/734). 답 메모(`S.memo`)는 싣지 않는다(같은 술어의 되물음 = 같은 답).
+//   광맥 칸은 다시 뜰 때 같은 함수(`_oreScanRow`)로 첫 틱 앞 동기로(T2186: 51/51 바이트 같음 · 그냥 두면 `_t724Pick` 이 배경 굽기 전 null).
+//   종료 저장 · 시세 캐시는 그대로. 읽기는 손잡이와 상관없이 실린 꼴대로(옛 행 = 통째 · 새 행 = 시작 점).
+const T2200_SNAP_NO_REACH = process.env.T2200_SNAP_NO_REACH === '1';
+const _T2200_DROP = new Set(['_t427R', '_t719N', '_oreCells']);
+const _T2200_VKEYS = _T1340_VKEYS.filter((k) => !_T2200_DROP.has(k));
+const _t2200Stat = { snaps: 0, lite: 0, full: 0, ore: 0, loadLite: 0, loadFull: 0, rebuilt: 0, oreBuilt: 0, ms: 0, maxMs: 0, reachMs: 0, oreMs: 0, miss: 0 };
+const _t2200Pend = new Set();
+function _t2200Lite(M, C) {
+  const dp = state.deps, a = [];
+  const fresh = (x) => !!(x && x.S && x.S.done && Number.isFinite(x.S.ax) && Number.isFinite(x.S.ay) && dp && typeof dp.collGenAround === 'function' && x.stamp === dp.collGenAround(x.S.ax, x.S.ay));
+  for (const [k, e] of M) {
+    const plain = e && typeof e === 'object' && Object.keys(e).every((q) => q === 'stamp' || q === 'S' || q === 'pre');
+    if (plain && fresh(e) && (!e.pre || fresh(e.pre))) { const l = { st: e.stamp, ax: e.S.ax, ay: e.S.ay }; if (e.pre) l.pre = { st: e.pre.stamp, ax: e.pre.S.ax, ay: e.pre.S.ay }; a.push(k, 1, l); _t2200Stat.lite++; }
+    else { a.push(k, 0, _t1340Enc(e, C, 1)); _t2200Stat.full++; }   // 덜 넓힘 · 도장 지남 · 낯선 꼴 = 종전대로 통째
+  }
+  return a;
+}
+function _t2200Pack(vil, C) {
+  _t2200Stat.snaps++;
+  const o = {};
+  for (const k of ['_t427R', '_t719N']) if (vil[k] instanceof Map) o[k] = _t2200Lite(vil[k], C);
+  if (vil._oreCells) { o.ore = 1; _t2200Stat.ore++; } else if (vil._oreCells === null) o.oreNull = 1;
+  return o;
+}
+function _t2200Load(vil, T, C) {
+  let lite = 0;
+  for (const k of ['_t427R', '_t719N']) {
+    const a = T[k]; if (!Array.isArray(a)) continue;
+    const M = new Map();
+    for (let i = 0; i + 2 < a.length; i += 3) {
+      const key = a[i], kind = a[i + 1], x = a[i + 2];
+      if (kind === 1) { const e = { stamp: x.st, S: { ax: x.ax, ay: x.ay, $t2200: 1 } }; if (x.pre) e.pre = { stamp: x.pre.st, S: { ax: x.pre.ax, ay: x.pre.ay, $t2200: 1 } }; M.set(key, e); lite++; _t2200Stat.loadLite++; }
+      else { M.set(key, _t1340Dec(x, C)); _t2200Stat.loadFull++; }
+    }
+    vil[k] = M;
+  }
+  if (T.ore) { vil._oreCells = null; vil._t2200Ore = true; }
+  else if (T.oreNull) vil._oreCells = null;
+  if (lite || T.ore) _t2200Pend.add(vil);
+}
+function _t2200Rebuild() {
+  const t0 = process.hrtime.bigint(), dp = state.deps;
+  for (const vil of _t2200Pend) {
+    for (const k of ['_t427R', '_t719N']) {
+      const M = vil[k]; if (!(M instanceof Map)) continue;
+      for (const [key, e] of M) {
+        for (const h of [e, e && e.pre]) {
+          if (!h || !h.S || !h.S.$t2200) continue;
+          if (!dp || typeof dp.npcReachBegin !== 'function') { M.delete(key); _t2200Stat.miss++; break; }   // 넓힐 문이 없다(존 밖) — 기억을 버린다(첫 물음이 새로 넓힘)
+          const S = dp.npcReachBegin(h.S.ax, h.S.ay); dp.npcReachStep(S, null); if (S.q) S.q = null;
+          h.S = S; _t2200Stat.rebuilt++;
+        }
+      }
+    }
+    if (vil._t2200Ore) { delete vil._t2200Ore; if (!vil._oreCells) { const o0 = process.hrtime.bigint(); while (!_oreScanRow(vil)) {} _t2200Stat.oreMs += Number(process.hrtime.bigint() - o0) / 1e6; _t2200Stat.oreBuilt++; } }
+  }
+  _t2200Pend.clear();
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6; _t2200Stat.ms += ms; if (ms > _t2200Stat.maxMs) _t2200Stat.maxMs = ms; _t2200Stat.reachMs = _t2200Stat.ms - _t2200Stat.oreMs;
+  if (_t2200Stat.rebuilt || _t2200Stat.oreBuilt) console.log(`[${state.zoneId}] 🧭 [T2200] 닿음 집합 다시 넓힘 ${_t2200Stat.rebuilt} · 광맥 칸 ${_t2200Stat.oreBuilt}마을 · ${ms.toFixed(0)}ms(첫 틱 앞 · 동기)`);
 }
 //   ★[T1340 ④] econ 세계의 그날 메모리 — 처음 부를 때 그 순간 값으로 서는 캐시 넷(T1308 판 자 잇기 훅이 하던 일을 제품으로 · 그 훅은 판 자 쪽 증명용으로 남는다):
 //     `_effDemCache`(유효 수요 세계 재고 · v2 `_worldStockOf`) · `_nevCache`(그날 · 그 시간 값표 · 순수취 · 최저 생산 — 마을 객체 열쇠는 이름으로) ·
@@ -1985,6 +2050,7 @@ function _t740Restore() {
     R.villages++;
     for (const k of _T740_KEYS) if (k in S) { vil[k] = _t740Dec(S[k]); R.keys[k] = (R.keys[k] || 0) + 1; }
     if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.vilKeys += _t1340UnpackObj(vil, S.$all, C); }   // ★[T1340 ③]
+    if (T1340_EXACT && S.t2200 && S.$all) _t2200Load(vil, S.t2200, state._t1340R || (state._t1340R = _t1340Ctx(Date.now())));   // ★[T2200] 손잡이와 상관없이 실린 꼴대로 읽는다(옛 행 = 집합이 실림 · 새 행 = 시작 점)
     if (T1340_EXACT && S.$all) state._t1340Restamp = true;   // ★[T1340 ③] 닿음 기억(`_t427R` · `_t719N`)의 도장은 첫 틱에 지금 벽 세대로(아래 `_t1340RestampNow`)
     if (T2005_RADIUS_GROW && Number.isFinite(_r2005) && !(vil._maxRPx >= _r2005)) { vil._maxRPx = _r2005; _t2005Stat.bootGrow++; }   // ★[T2005] 저장 값이 지금 행보다 작으면(끔 세계를 켬으로 이음) 큰 쪽 — 켬으로 늘 돈 세계는 저장 값 ≥ 이 값이라 그대로(다시 뜬 판 = 끊지 않은 판)
     if (vil._crop instanceof Map) R.crop += vil._crop.size;
@@ -15387,6 +15453,7 @@ function tickPerf() {
 // =============================================================================
 function onGameTick(now) {
   if (!state.ready) return; // 플래그 off·비대상 존·init 실패 전부 여기서 차단
+  if (_t2200Pend.size) _t2200Rebuild();   // ★[T2200] 첫 틱 앞(도장 다시 찍기 앞) — 시작 점만 실린 닿음 집합 · 광맥 칸을 동기로 끝까지
   if (state._t1340Restamp) { state._t1340Restamp = false; try { _t1340RestampNow(); } catch (e) { console.error(`[${state.zoneId}] [T1340] 닿음 기억 도장 실패:`, e.message); } }
   if (state._t1340Done) return;   // ★[T1340 ⑦] 종료 저장 뒤엔 마을 세계가 서 있다 — 내려가기 전 200ms 동안 몸이 걷고 메타 행을 다시 쓰면 저장된 마을 행(저장 순간)과 메타(그 뒤)가 갈린다
   _t1026Seq++;   // ★[T1026] 마을 틱 차례(슬롯 '쥐고 있는 일' 술어 · 값만)
@@ -27620,7 +27687,8 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   t1005Save, t1005Mark, t1005Flush, t1005On: () => T1005_VIL_SAVE,   // ★[T1005] 구제 한 끼 · 집터 의뢰(순간) · 낚시(틱 끝 묶음) · 사냥은 `huntKillAt` 안에서
   __t1806: { stat: () => ({ held: _t1806Stat.held, gap: _t1806Stat.gap.slice(), by: Object.assign({}, _t1806Stat.by), msA: _t1806Stat.msA.slice(), msP: _t1806Stat.msP.slice(), pend: _t1775Pend.size, at: _t1806At, atom: _warSnapNeedsAtomic(), cond: Object.assign({}, _t1806C) }) },
   __t1789: { on: T1773_MARKET_LEAVE, stat: () => Object.assign({}, _t1789Stat, { doorMs: _t1789Stat.doorMs.slice(), stay: _t1789Stat.stay.slice() }) },
-  __t1942: { stat: () => Object.assign({ on: T1942_SNAP_LEAN }, _t1942Stat) },   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
+  __t1942: { stat: () => Object.assign({ on: T1942_SNAP_LEAN }, _t1942Stat) },
+  __t2200: { stat: () => Object.assign({ on: T2200_SNAP_NO_REACH, pend: _t2200Pend.size }, _t2200Stat) },   // ★[T2200] 원자 저장 닿음 집합 뺌 셈(하네스)   // ★[T1942] 큰 캐시 뺀 원자 저장 셈(하네스)
   __t1903: { stat: () => Object.assign({ on: T1903_SNAP_CHEAP, one: T1916_SNAP_ONE }, _t1903Stat, _t1916Stat) },   // ★[T1903] 겹친 원자 저장 합치기 셈(하네스)
   __t1775: { saveNow: (v, w) => _t1775SaveNow(v, w), flush: (w) => _t1775Flush(w), pend: () => _t1775Pend.size, stat: () => Object.assign({}, _t1775Stat), metaSave: () => _t728SaveMeta() },   // ★[T1775] 한 덩이 저장 문(부르는 곳 0 · 하네스만)
   t1034Peek, t1034Flush, t1034On: () => T1034_KEEP, t1034Stat: () => Object.assign({}, _t1034Stat, { by: Object.assign({}, _t1034Stat.by), dirty: _t1034Dirty, saved: state._t1034Saved ? state._t1034Saved.size : 0 }),   // ★[T1034] 캐러밴 장부 · 몸 읽기만(탐침 `t1005-vil-kill-probe caravan` · 하네스)
