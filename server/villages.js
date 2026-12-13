@@ -26466,8 +26466,9 @@ function _t1189PxRecord() {
 function _scanExtra() {
   return { caravanDelays: _caravanDelaysToday(), builds: _buildsToday(),
     rescues: _rescuesToday(),                                      // ★[T119] 구조 — 완공과 같은 자리
-    starved: _starvedToday(), slain: _slainToday(), wars: _warsToday(),   // ★[T2204] 제 마을 싸움(알리기만)
+    starved: _starvedToday(), slain: _slainToday(),
       // ★[T1432] 쓰러져 죽은 몸(끔 = 늘 빈 줄) · ★[T590] 굶어 죽음 — 구조와 같은 자리 · ★[T779] 겨울나기 칸(`winter`)은 걷었다
+    ...(_evWar.length ? { wars: _warsToday() } : {}),   // ★[T2204] 제 마을 싸움(알리기만 · 싸움 없는 날 = 칸 없음 — 종전 칸 그대로 · test-t1535 ⑫)
     ...(T1447_GRUDGE ? { traces: _tracesToday() } : {}) };   // ★[T1535] 그 마을 깬 몸이 그날 본 흔적(끔 = 칸 없음)
 }
 function _scanEventsDaily() { const g = _scanEventsSteps(); while (!g.next().done); }   // ★[T698] 몸통은 아래 발생기 하나(끔 = 끝까지 한 번에 · 종전 그대로)
