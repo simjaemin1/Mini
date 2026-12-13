@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 4   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
+// @bait 5   ← [T1383] 옛 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 // === scripts/test-forage-act.js — 채집 행위 이식 (T347) ====================================
 //
 // ★왜 [설계/설계_생산_실체.md §1 · 재민 09-22 · 지시 T347]
@@ -1330,6 +1330,16 @@ console.log('\n⑫ 접점 심볼');
   const line = RL.split('\n').find((l) => l.includes("item.r.type === 'beehive') drawGroveIso("));
   const bait = line ? RL.replace(line + '\n', '') : RL;
   ok(!!line && LB.spots(RL, bait) === 1 && drawn(bait) === 2, `㉒ ★미끼 — 벌통 그리기 줄을 지운 렌더 루프면 닻이 문다(자명 통과 아님) · 미끼 바꾼 자리 ${LB.spots(RL, bait)}`, `미끼 그림 ${drawn(bait)}`);
+}
+// ㉓ ★[T2217 덧] 벌통(높이 선 그림)은 그림 위쪽 우클릭도 잡힌다 — 우클릭 집기(`46-h-verbs.js` 자연물 고리)의 대각 훑기 · 덤불 · 나무는 표 밖(종전 네모)
+{
+  const VB = fs.readFileSync(path.join(ROOT, 'public', 'client', '46-h-verbs.js'), 'utf8');
+  const tbl = /const _PICK_TALL = \{([^}]*)\}/.exec(VB);
+  const keys = tbl ? tbl[1].split(',').map((x) => x.split(':')[0].trim()).filter(Boolean) : [];
+  const scan = /const tall = _PICK_TALL\[r\.type\];\s*\n\s*if \(tall\) for \(let t = 4; t <= tall; t \+= 4\) \{\s*\n\s*if \(Math\.abs\(absX - \(wx \+ t\)\) <= h && Math\.abs\(absY - \(wy \+ t\)\) <= h\) return \{ kind: 'nature'/;
+  ok(keys.join('|') === 'beehive' && scan.test(VB), '㉓ ★[T2217] 벌통만 그림 높이 표에 있고(덤불 · 나무 무변) 우클릭 집기가 화면 위쪽(세계 −1, −1 대각)을 그 높이만큼 훑는다', `표 ${keys.join('·')} · 훑기 ${scan.test(VB)}`);
+  const bait = VB.replace('absY - (wy + t)', 'absY - (wy - t)');
+  ok(LB.spots(VB, bait) === 1 && !scan.test(bait), `㉓ ★미끼 — 훑는 쪽을 뒤집은(화면 아래로) 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(VB, bait)}`);
 }
 console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
