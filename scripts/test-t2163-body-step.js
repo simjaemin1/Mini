@@ -211,7 +211,7 @@ function cmp(src, old) {
   const a = TP({ verb: 'fell' }), b = TP({ verb: 'quarry' });
   const fa = (q) => q.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('');
   return { same: same === n, sameTxt: `${same}/${n}`, toolWhere: !!(a && fa(a).indexOf('지금 자갈 0개, 잔가지 2개, 풀 1개가 있습니다. 자갈은 바위 곁에서 [E] 키로 얻습니다.') >= 0 && a.target && a.target.x === px(5, 5).x && a.noun === '바위'),
-    toolTxt: a ? fa(a) : '', toolHint: !!(b && fa(b).split('자갈은 바위 곁에서').length === 2 && b.target && b.target.x === px(5, 5).x) };
+    toolTxt: a ? fa(a) : '', toolHint: !!(b && fa(b).split('자갈은 바위 곁에서').length === 2 && b.target && b.target.x === px(5, 5).x && fa(b).indexOf('[E] 키로 줍습니다.') >= 0) };   // [T2188] 보이는 바위면 키도
 }
 // ⑩ [T2188] 부탁 칸이 얻는 걸음을 바로 건다 — 나무(돌도끼 사다리) · 약초(쪽 + 걸음) · 광석만(한 줄) · 여럿이면 맨손 것 먼저 · 서 있는 마을 먼저 · 먼 마을은 다 모은 뒤에만
 function quest(src) {
@@ -290,7 +290,7 @@ if (OLD) {
   const Q = cmp(LOB, OLD);
   ok(Q.same, '★⑧′ 몸 멀쩡 · 가방에 먹을 것 있음 = 고치기 전(T2167 끝)과 칸 바이트 같음(여러 칸 · 단계 0 · 1)', Q.sameTxt);
   ok(Q.toolWhere, '★⑨ 도구 칸 "자갈 0개"에 어디서 한 줄 + 목표 = 본 바위', Q.toolTxt);
-  ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 하고 목표(본 바위)만 닮');
+  ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 하고 목표(본 바위)와 누를 키만 닮(T2188)');
 } else console.log('  · ⑧′ ⑨ 옛 글자(24d67b921)를 못 읽어 건너뜀(얕은 받음)');
 console.log('\n⑩ [T2188] 부탁 칸이 얻는 걸음을 바로 건다(제품 `onbQuestPlan` · `onbQuestPick` · `onbToolPlan` · `onbBareWhere`)');
 const QZ = quest(LOB);

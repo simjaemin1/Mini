@@ -57,7 +57,8 @@ async function main() {
 }
 
 async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
-  const R = { vname, ms: {}, segs: [], acts: [], shots: [], gauges: [], errs: [], downs: 0, notices: [] };
+  const PLACE = (vname.split('@')[1] || null); vname = vname.split('@')[0];   // [T2188 덧] '어촌1@숲' = 들어온 뒤 그 마을 둘레 숲 · 들 자리로 옮겨 5분 서성임
+  const R = { vname, place: PLACE, ms: {}, segs: [], acts: [], shots: [], gauges: [], errs: [], downs: 0, notices: [] };
   const V = VIL.find((v) => v.name === vname);
   const pg = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
   pg.on('pageerror', (e) => R.errs.push(String(e.message).slice(0, 160)));
@@ -73,7 +74,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     window.__me = () => { const c = conns.get(primaryZoneId); const off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }; return { x: myAbsPredicted.x, y: myAbsPredicted.y, off }; };
   });
   const say = (m) => pg.evaluate((x) => window.__sendPrimary(x), m);
-  const tag = `${PH}-${vname}`;
+  const tag = `${PH}-${vname}${PLACE ? '-' + PLACE : ''}`;
   const look = () => pg.evaluate(() => {
     let plan = null; try { plan = onbNextPlan(onbNextInputs()); } catch (e) {}
     const g = window.__getGauges ? window.__getGauges() : {};
@@ -91,7 +92,11 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     const bt = document.getElementById('onbNextBtn');
     const inv = {}; for (const [k, v] of Object.entries(inventory || {})) if (v) inv[k] = Math.floor(v);
     const st = (typeof onbState !== 'undefined' && onbState) || {};
-    return { sky: gameTimeString(), dark: +darknessLevel().toFixed(2), thirst: g.thirst, hunger: g.hunger, hp: (typeof myHp !== 'undefined') ? Math.round(myHp) : null,
+    // [T2188 덧] 집터 미리보기 — 그리는 조건(lotPreviewWant) · 받은 판(lotPreview · 발밑 칸과 같을 때만 그림) · 둘레 나무 수(숲 · 들 가름)
+    let lot = null; try { const want = lotPreviewWant(); const k = Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32); const Lp = (typeof lotPreview !== 'undefined') ? lotPreview : null;
+      let trees = 0; if (c && c.resources) for (const r of c.resources.values()) if (r && /tree/.test(r.type || '') && Math.hypot(off.x + r.x - me.x, off.y + r.y - me.y) < 128) trees++;
+      lot = { want, shown: !!(want && Lp && Lp.key === k), red: (want && Lp && Lp.key === k) ? (Lp.cells || []).length : 0, gate: !!(want && Lp && Lp.key === k && Lp.gate), trees }; } catch (e) { lot = { err: String(e).slice(0, 80) }; }
+    return { lot, sky: gameTimeString(), dark: +darknessLevel().toFixed(2), thirst: g.thirst, hunger: g.hunger, hp: (typeof myHp !== 'undefined') ? Math.round(myHp) : null,
       cold: (typeof myBody !== 'undefined' && myBody) ? myBody.cold : null, me, notices: N, inv, myFire, nearFire, claim,
       join: (typeof onbJoin !== 'undefined' && onbJoin) ? { member: !!onbJoin.member, offer: onbJoin.offer != null } : null,
       quest: !!(onbGreetGot && onbGreetGot.quest), firstDone: !!st.firstDone, contrib: st.contrib | 0,
@@ -117,6 +122,19 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
   };
   const t0 = Date.now(); const S = () => Math.round((Date.now() - t0) / 1000);
   const mark = (k) => { if (R.ms[k] == null) R.ms[k] = S(); };
+  let P0 = null;
+  if (PLACE) {   // [T2188 덧] 마을 가운데에서 500 ~ 1,600 px 떨어진 숲(둘레 128 px 나무 ≥ 5) · 들(둘레 160 px 자원 0) 칸을 받은 자원 줄에서 고름
+    await sleep(4000);
+    const sp = await pg.evaluate(([pl, vx, vy]) => { const c = conns.get(primaryZoneId); const off = { x: c.meta.worldOffsetX || 0, y: c.meta.worldOffsetY || 0 }; const R = [...c.resources.values()].filter(Boolean);
+      const cx = off.x + vx * 32 + 16, cy = off.y + vy * 32 + 16; let best = null;
+      for (let k = 0; k < 4000; k++) { const a = Math.random() * Math.PI * 2, d = 500 + Math.random() * 1100, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+        if (typeof isWaterAtAbs === 'function' && isWaterAtAbs(x, y)) continue;
+        let t = 0, any = 0; for (const r of R) { const dd = Math.hypot(off.x + r.x - x, off.y + r.y - y); if (dd < 160) any++; if (dd < 128 && /tree/.test(r.type || '')) t++; }
+        if (pl === '숲' ? t >= 5 : any === 0) { best = { x, y, t, any }; break; } }
+      return best; }, [PLACE, V.cx, V.cy]).catch((e) => ({ err: String(e) }));
+    R.placeAt = sp;
+    if (sp && sp.x) { const off = (await pg.evaluate(() => window.__me())).off; await say({ type: 'teleport_debug', x: sp.x - off.x, y: sp.y - off.y }); await sleep(1500); P0 = await pg.evaluate(() => window.__me()); }
+  }
   let L = await look();
   R.start = { sky: L.sky, thirst: L.thirst, hunger: L.hunger, hp: L.hp, cold: L.cold, plan: L.plan };
   await snap('0-들어옴');
@@ -128,6 +146,12 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     const sec = S();
     if (sec % 60 < 2) R.gauges.push({ sec, sky: L.sky, hp: L.hp, thirst: L.thirst, hunger: L.hunger, cold: L.cold });
     for (const n of L.notices) if (R.notices.length < 300) R.notices.push([sec, n]);
+    if (L.lot && sec <= 300) { const vd = L.me ? Math.min(...VIL.map((v) => Math.hypot(HZ.worldOffsetX + v.cx * 32 + 16 - L.me.x, HZ.worldOffsetY + v.cy * 32 + 16 - L.me.y))) : 1e9;
+      const pl = (L.lot.gate || vd < 384) ? '마을' : (L.lot.trees >= 4 ? '숲' : '들'); const T = (R.lot = R.lot || {}); const t = (T[pl] = T[pl] || { n: 0, shown: 0, red: 0, gate: 0, cells: [] });
+      t.n++; if (L.lot.shown) t.shown++; if (L.lot.red) { t.red++; t.cells.push(L.lot.red); } if (L.lot.gate) t.gate++; if (L.lot.err) T.err = L.lot.err; }
+    if (PLACE && sec <= 300) { if (Date.now() - lastAct > 2500) { lastAct = Date.now(); const a = Math.random() * Math.PI * 2; const nx = L.me.x + Math.cos(a) * 64, ny = L.me.y + Math.sin(a) * 64;
+        if (Math.hypot(nx - P0.x, ny - P0.y) < 300) await walkTo(nx, ny, 1); } await sleep(700); continue; }
+    if (PLACE && sec > 300) break;
     if (typeof L.thirst === 'number' && typeof prevT === 'number' && L.thirst > prevT + 2) mark('물');
     if (typeof L.hunger === 'number' && typeof prevH === 'number' && L.hunger > prevH + 2) mark('먹기');
     prevT = L.thirst; prevH = L.hunger;
