@@ -1179,7 +1179,7 @@
           const absY = (c.meta.worldOffsetY || 0) + pp.y;
           myAbsPos = { x: absX, y: absY }; myAbsPosAt = performance.now();
           // 리컨실리에이션: 권위 위치 + ackSeq(tick top-level)로 미ack 입력 replay
-          applyServerCorrection(absX, absY, msg.ackSeq, msg.selfVx, msg.selfVy);
+          applyServerCorrection(absX, absY, msg.ackSeq, msg.selfVx, msg.selfVy, msg.selfSide, Array.isArray(msg.selfHit) ? [c.meta.worldOffsetX + msg.selfHit[0], (c.meta.worldOffsetY || 0) + msg.selfHit[1]] : null);   // ★[T2201] 덩이 기억 · 처음 막힌 자리(존 → 절대 좌표 — 위 absX 와 같은 셈)
           lastTickWithMyPidAt = now;
         } else {
           // 서버가 메타 필드(name/color/maxHp/tribeName)를 첫 visible 때만 보냄. 나머진 prev 캐시 유지.

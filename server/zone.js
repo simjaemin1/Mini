@@ -21673,6 +21673,23 @@ function treeBlockerAt(x, y) {
   return null;
 }
 function isBlockedByTree(x, y) { return !!treeBlockerAt(x, y); }
+// ★[T2201] 몸 둘레 ±40 상자의 나무 · 바위 원 목록(`{x, y, R}`) — 클라 `clientNearbyTrees`(±40 상자 · 같은 종류 거름)와 같은 상자 · R 은 `treeBlockerAt` 의 그 식.
+//   붙은 덩이 바깥 돌기(`MoveModel.blobSide`)만 부른다(막힌 틱에만 · 덩이 쪽을 고를 때 한 번).
+const _t2201Scratch = [];
+function _t2201TreesNear(x, y) {
+  const out = [];
+  if (!qtResources) return out;
+  _t2201Scratch.length = 0;
+  qtResources.queryRect(x - 40, y - 40, 80, 80, _t2201Scratch);
+  for (let i = 0; i < _t2201Scratch.length; i++) {
+    const r = _t2201Scratch[i].ref || _t2201Scratch[i];
+    const isRock = (r.type === 'rock' || r.type === 'ore');
+    if (!isRock && (r.type !== 'tree' || !r.r)) continue;
+    if (Math.abs(r.x - x) > 40 || Math.abs(r.y - y) > 40) continue;
+    out.push({ x: r.x, y: r.y, R: (isRock ? ROCK_COLLIDER_R : Math.min(r.r, TRUNK_COLLIDER_MAX)) + PLAYER_BODY_R });
+  }
+  return out;
+}
 
 // ★★★[T461 2026-09-28 · #53 · T352 ⓒ 판을 제품에] **걸음 문 WASM 커널** — ★[T499] **기본 켬** · 되돌림 `T461_WALK_WASM=0` · `=verify` 견줌.
 //   ★무엇 — `movePlayerStep(p)` 의 **NPC 갈래**(1층 · 계단 밖 · 입력 없음)를 커널(`tools/walk-wasm/walk.c` → `server/walk-wasm.wasm`)이
@@ -22492,6 +22509,28 @@ setInterval(() => {
         const _c = treeBlockerAt(_nx0, _ny0) || treeBlockerAt(_nx0, p.y) || treeBlockerAt(p.x, _ny0);
         const _t = _c ? MoveModel.treeTangent(p.x, p.y, _nx0 - p.x, _ny0 - p.y, _c.x, _c.y) : null;
         if (_t && !isBlockedByTree(_t.x, _t.y) && !isBlockedByWall(_t.x, _t.y, p.x, p.y, pf, trace)) { nx = _t.x; ny = _t.y; }
+      }
+      // ★★[T2201 · PM 결정 · 손잡이 없음 · 되돌림 = 있는 `T194_SLIDE=0`] **붙은 줄기 덩이의 오목에서도 키 하나로 바깥을 돌아 나간다.**
+      //   앞 걸음(또는 두 축 따로)을 막은 줄기가 붙은 덩이(둘 넘게)면 덩이의 가까운 바깥 쪽을 골라(`MoveModel.blobSide`) **쥔다**(`p._t2201Mem`) — 오목 바닥에 닿기 전부터
+      //   (접선만 두면 오목 들머리에서 두 줄기 접선이 번갈아 떨다 바닥에 선다 — 실제 쌍 판 84 떪).
+      //   쥔 동안은(입력이 같고 앞 한 걸음이 나무에 막힌 동안) 위 결과 대신 덩이를 끼고 그 쪽으로 돈다(`MoveModel.blobStep` · 지난 틱 돌림 칸에서 두 칸 되돌려 15° 씩 ·
+      //   나무가 비는 첫 자리 · 같은 길이 · 벽을 먼저 만나거나 한 바퀴 다 막히면 섬). 돌림 칸 k 도 기억에 쥔다. 틱마다 다시 고르면 접선(가던 쪽)과 엇갈려 떤다 — 그래서 쥔다. 기억은 틱 메시지 `selfSide` 로 클라에 가고 클라 예측은 그것에 앵커해 되감는다
+      //   (`applyServerCorrection` · 입력 순번에 묶임). 앞 걸음이 비면(덩이를 벗어남) · 입력이 바뀌면 놓는다. 입력 없는 몸(NPC · 짐승)은 `inp` 가 없어 안 탄다.
+      if (MOVE_PARAMS.slide && inp && (inp.vx || inp.vy)) {
+        if (p._t2201Mem && (p._t2201Mem.vx !== inp.vx || p._t2201Mem.vy !== inp.vy)) p._t2201Mem = null;
+        const _bk = treeBlockerAt(_nx0, _ny0) || treeBlockerAt(_nx0, p.y) || treeBlockerAt(p.x, _ny0);   // 앞 걸음 · 두 축 따로 — 위 T194 의 그 세 물음
+        //   놓는 때: 앞 걸음이 비고 처음 막힌 자리(hx, hy)보다 가던 쪽으로 앞섰을 때(`blobPast`) — 주머니 꼴 덩이에서 뒤로 빠져나오는 동안 놓으면 다시 들어가 되돈다
+        if (!_bk && (!p._t2201Mem || MoveModel.blobPast(p.x, p.y, _nx0 - p.x, _ny0 - p.y, p._t2201Mem.hx, p._t2201Mem.hy))) p._t2201Mem = null;
+        else {
+          if (!p._t2201Mem && _bk) {
+            const _s = MoveModel.blobSide(p.x, p.y, _nx0 - p.x, _ny0 - p.y, _t2201TreesNear(p.x, p.y), _bk.x, _bk.y);
+            if (_s) p._t2201Mem = { s: _s, k: 0, hx: p.x, hy: p.y, vx: inp.vx, vy: inp.vy };
+          }
+          if (p._t2201Mem) {
+            const _o = MoveModel.blobStep(p.x, p.y, _nx0 - p.x, _ny0 - p.y, p._t2201Mem.s, p._t2201Mem.k, (x, y) => isBlockedByTree(x, y) ? 1 : (isBlockedByWall(x, y, p.x, p.y, pf, trace) ? 2 : 0));
+            if (_o) { nx = _o.x; ny = _o.y; p._t2201Mem.k = _o.k; } else { nx = p.x; ny = p.y; }
+          }
+        }
       }
     }
     // 14.45: 빙하 콜라이더 — y가 극지방 진입하면 ny 무효
@@ -23378,6 +23417,7 @@ setInterval(() => {
       //   위치만 스냅하면 스냅 직후 두 적분 곡선이 다시 벌어져 보정이 영원히 반복된다.
       //   legacy 에선 속도가 입력의 함수라 상태가 없다 ⇒ 안 보낸다(페이로드 바이트 동일).
       ...(MOVE_PARAMS.model === 'accel' ? { selfVx: p.vx || 0, selfVy: p.vy || 0 } : {}),
+      ...(p._t2201Mem ? { selfSide: p._t2201Mem.s * (p._t2201Mem.k + 12), selfHit: [p._t2201Mem.hx, p._t2201Mem.hy] } : {}),   // 쥔 쪽 × (돌림 칸 + 12) = ±1 … ±35 · 처음 막힌 자리(존 좌표)   // ★[T2201] 덩이 바깥 돌기 기억(쥔 동안만 · 없으면 페이로드 바이트 같음) — 클라 예측이 이것에 앵커해 되감는다
     });
   }
   for (const [ws, data] of observers) {
