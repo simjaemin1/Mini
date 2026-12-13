@@ -1,0 +1,1753 @@
+{
+ "vil": "임업1",
+ "min": 60,
+ "err": null,
+ "steps": [
+  {
+   "what": "접속",
+   "min": 0.66,
+   "hunger": 56,
+   "types": {
+    "tree": 3479,
+    "herb": 8,
+    "mushroom_patch": 23,
+    "rock": 11,
+    "berry_bush": 17,
+    "water_pool": 6,
+    "ore": 1
+   }
+  },
+  {
+   "what": "첫 mushroom 먹음",
+   "min": 1.75,
+   "hunger": 53,
+   "eat": {
+    "item": "mushroom",
+    "h0": 53,
+    "h1": 53,
+    "said": "버섯을(를) 먹었습니다(허기 +1)"
+   },
+   "kcal": 37.5
+  },
+  {
+   "what": "판 끝",
+   "min": 60.63,
+   "hunger": 100,
+   "hour": {
+    "min": 60.6,
+    "got": {
+     "mushroom": 30
+    },
+    "kcal": 1125,
+    "dayPerHour": 0.45,
+    "seen": {}
+   },
+   "picked": {
+    "got": {
+     "mushroom": 248
+    },
+    "kcal": 9300,
+    "dayPerHour": 3.76
+   },
+   "drank": 10,
+   "ate": 139
+  }
+ ],
+ "start": {
+  "me": [
+   28639,
+   112552
+  ],
+  "inv": {},
+  "types": {
+   "tree": 3479,
+   "herb": 8,
+   "mushroom_patch": 23,
+   "rock": 11,
+   "berry_bush": 17,
+   "water_pool": 6,
+   "ore": 1
+  }
+ },
+ "picks": [
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 1.74,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 1.84,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 1.91,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.08,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.15,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.38,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.47,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.54,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.82,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.89,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.66,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.77,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.83,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.42,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.52,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.62,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.08,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.14,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.21,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.66,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.71,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.83,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.23,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.31,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.65,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.08,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.18,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.25,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.5,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.57,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.63,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.88,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.94,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.03,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.38,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.44,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.55,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 11.39,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 11.49,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 11.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.07,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.12,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.42,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.53,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.58,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.88,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.06,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.34,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.43,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.46,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.01,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.1,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.16,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 14.9,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 15.85,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 15.98,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 16.06,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 16.8,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 16.9,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 16.99,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 17.21,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 17.29,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 17.34,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.24,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.33,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.4,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.57,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.67,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.76,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.98,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.05,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.12,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.55,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.63,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.72,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 19.94,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.02,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.11,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.54,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 20.64,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 21.41,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 21.51,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 21.61,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 22.66,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 22.75,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 22.89,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 23.26,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 23.37,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 23.47,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.62,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.7,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.82,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.5,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.6,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.7,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.91,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.98,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.07,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.41,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.49,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.69,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.07,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.18,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.27,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.11,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.21,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.32,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.83,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.92,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.97,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.32,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.35,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.44,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.53,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32.14,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32.19,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32.26,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32.67,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32.75,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.09,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.18,
+   "said": []
+  },
+  {
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.25,
+   "said": []
+  }
+ ],
+ "far": [
+  155,
+  383,
+  2077,
+  969
+ ],
+ "ate": [
+  [
+   "mushroom",
+   5.4,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   5.4,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   6.1,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   6.1,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   6.7,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   6.7,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   6.7,
+   45,
+   46
+  ],
+  [
+   "mushroom",
+   6.8,
+   46,
+   46
+  ],
+  [
+   "mushroom",
+   7.7,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   7.7,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   8.1,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   8.1,
+   45,
+   46
+  ],
+  [
+   "mushroom",
+   8.1,
+   46,
+   46
+  ],
+  [
+   "mushroom",
+   9,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   9,
+   45,
+   46
+  ],
+  [
+   "mushroom",
+   9,
+   46,
+   46
+  ],
+  [
+   "mushroom",
+   10.1,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   11.2,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   11.4,
+   42,
+   43
+  ],
+  [
+   "mushroom",
+   11.4,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   11.5,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   11.5,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   12,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   12,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   12,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   12.4,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   12.5,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   12.9,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   12.9,
+   45,
+   46
+  ],
+  [
+   "mushroom",
+   12.9,
+   46,
+   46
+  ],
+  [
+   "mushroom",
+   14,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   14.1,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   14.1,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   14.9,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   14.9,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   14.9,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   15.9,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   15.9,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   16,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   16,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   16.8,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   16.8,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   16.9,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   16.9,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   17.4,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   17.4,
+   45,
+   46
+  ],
+  [
+   "mushroom",
+   17.4,
+   46,
+   46
+  ],
+  [
+   "mushroom",
+   18.3,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   18.3,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   18.6,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   18.6,
+   45,
+   46
+  ],
+  [
+   "mushroom",
+   18.6,
+   46,
+   46
+  ],
+  [
+   "mushroom",
+   19.6,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   19.6,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   19.7,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   20,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   20,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   20.6,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   20.6,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   21.4,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   21.4,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   21.5,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   21.5,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   22.7,
+   42,
+   43
+  ],
+  [
+   "mushroom",
+   22.7,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   22.8,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   22.8,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   22.9,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   23.3,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   23.3,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   23.4,
+   44,
+   45
+  ],
+  [
+   "mushroom",
+   23.4,
+   45,
+   45
+  ],
+  [
+   "mushroom",
+   24,
+   43,
+   44
+  ],
+  [
+   "mushroom",
+   24.1,
+   44,
+   44
+  ],
+  [
+   "mushroom",
+   24.6,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   25.6,
+   41,
+   41
+  ],
+  [
+   "mushroom",
+   25.7,
+   41,
+   42
+  ],
+  [
+   "mushroom",
+   25.7,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   25.8,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   26.5,
+   40,
+   41
+  ],
+  [
+   "mushroom",
+   26.5,
+   41,
+   41
+  ],
+  [
+   "mushroom",
+   26.6,
+   41,
+   42
+  ],
+  [
+   "mushroom",
+   26.6,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   26.7,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   26.9,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   27,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   27.1,
+   42,
+   43
+  ],
+  [
+   "mushroom",
+   27.1,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   27.4,
+   42,
+   43
+  ],
+  [
+   "mushroom",
+   27.4,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   27.5,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   27.7,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   28.1,
+   42,
+   43
+  ],
+  [
+   "mushroom",
+   28.1,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   28.2,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   28.3,
+   43,
+   43
+  ],
+  [
+   "mushroom",
+   29.1,
+   41,
+   42
+  ],
+  [
+   "mushroom",
+   29.1,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   29.2,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   29.3,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   29.8,
+   41,
+   42
+  ],
+  [
+   "mushroom",
+   29.9,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   29.9,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   30,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   30.3,
+   42,
+   42
+  ],
+  [
+   "mushroom",
+   31.4,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   31.5,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   31.5,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   32.2,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   32.2,
+   39,
+   40
+  ],
+  [
+   "mushroom",
+   32.2,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   32.3,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   32.7,
+   39,
+   40
+  ],
+  [
+   "mushroom",
+   32.7,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   32.8,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   33.1,
+   39,
+   40
+  ],
+  [
+   "mushroom",
+   33.1,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   33.2,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   33.3,
+   40,
+   41
+  ],
+  [
+   "mushroom",
+   33.3,
+   41,
+   41
+  ],
+  [
+   "mushroom",
+   33.9,
+   40,
+   40
+  ],
+  [
+   "mushroom",
+   35,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   35.6,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   36.2,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   36.8,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   37.5,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   38.1,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   38.7,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   39.4,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   40,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   40.6,
+   39,
+   39
+  ],
+  [
+   "mushroom",
+   41.2,
+   37,
+   38
+  ],
+  [
+   "mushroom",
+   41.3,
+   38,
+   38
+  ],
+  [
+   "mushroom",
+   41.9,
+   37,
+   37
+  ],
+  [
+   "mushroom",
+   42.5,
+   36,
+   36
+  ],
+  [
+   "mushroom",
+   43.1,
+   36,
+   36
+  ],
+  [
+   "mushroom",
+   43.7,
+   36,
+   36
+  ],
+  [
+   "mushroom",
+   44.4,
+   36,
+   36
+  ],
+  [
+   "mushroom",
+   45,
+   36,
+   36
+  ]
+ ],
+ "drank": [
+  [
+   7.5,
+   400,
+   100,
+   10
+  ],
+  [
+   15.7,
+   1937,
+   100,
+   42
+  ],
+  [
+   31.1,
+   1919,
+   100,
+   45
+  ],
+  [
+   56.8,
+   null,
+   44,
+   5
+  ],
+  [
+   57.5,
+   null,
+   44,
+   5
+  ],
+  [
+   58.2,
+   null,
+   44,
+   5
+  ],
+  [
+   58.4,
+   null,
+   44,
+   5
+  ],
+  [
+   59.1,
+   null,
+   44,
+   5
+  ],
+  [
+   59.3,
+   null,
+   44,
+   5
+  ],
+  [
+   60,
+   null,
+   44,
+   5
+  ]
+ ],
+ "picked": {
+  "got": {
+   "mushroom": 248
+  },
+  "kcal": 9300,
+  "dayPerHour": 3.76
+ },
+ "hour": {
+  "min": 60.6,
+  "got": {
+   "mushroom": 30
+  },
+  "kcal": 1125,
+  "dayPerHour": 0.45,
+  "seen": {}
+ },
+ "notices": [
+  "텔레포트 → (28552,112552)",
+  "버섯을(를) 먹었습니다(허기 +1)",
+  "물을 마셨습니다 (+갈증 회복)",
+  "버섯을(를) 먹었습니다(허기 +0)",
+  "버섯을(를) 먹었습니다(허기 +0) · 시듦",
+  "정신을 잃었습니다.",
+  "약 185초 뒤 임업1에서 깨어납니다.",
+  "얼마나 지났는지 모르겠습니다. 임업1에서 깨어났습니다. 짐은 쓰러진 자리에 두고 왔습니다. 며칠은 숨이 덜 붙습니다.",
+  "곡식을(를) 먹었습니다(허기 +50)",
+  "마을 안이라 누군가 당신을 발견했습니다.",
+  "쉼터로 옮겨집니다. 약 120초 뒤 임업1에서 깨어납니다.",
+  "마을 사람들이 당신을 쉼터로 옮겼습니다. 임업1에서 깨어났습니다. 마을 사람이 죽 한 그릇을 먹여 주었습니다.",
+  "약 167초 뒤 임업1에서 깨어납니다."
+ ]
+}
