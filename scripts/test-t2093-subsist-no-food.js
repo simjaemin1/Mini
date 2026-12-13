@@ -49,7 +49,8 @@ function parent() {
   let pass = 0, fail = 0;
   const ok = (c, msg, ex) => { if (c) { pass++; console.log(`  ✓ ${msg}${ex != null ? '  ' + ex : ''}`); } else { fail++; console.log(`  ✗ ${msg}${ex != null ? '  ' + ex : ''}`); } };
   const run = (env) => {
-    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: Object.assign({}, process.env, { T2093_TB_MODE: '1', T2093_SUBSIST_NO_FOOD: '', T2081_GAME_EAT: '' }, env), encoding: 'utf8', maxBuffer: 1 << 26 });
+    const E0 = Object.assign({}, process.env, { T2093_TB_MODE: '1', T2093_SUBSIST_NO_FOOD: '0', T2112_SUBSIST_NO_DUP: '0', T2081_GAME_EAT: '' }, env); for (const k of Object.keys(E0)) if (E0[k] === null) delete E0[k];   // ★[T2140] 켬 기본 — 끔 팔은 '0' · null = 미설정
+    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: E0, encoding: 'utf8', maxBuffer: 1 << 26 });
     const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
     if (!line) { console.log(String(r.stderr || '').slice(-1500)); return null; }
     return JSON.parse(line.slice(2));
@@ -60,7 +61,7 @@ function parent() {
   const rel = (a, b) => Math.abs(a - b) <= 1e-3 * Math.max(1, Math.abs(b));
   const vFlow = (A) => !!A && A.flow.eat > 0 && rel(A.flow.eat + A.flow.left + A.flow.rot, A.flow.dep);
   const sh = (A) => A && Object.entries(A.per).map(([k, x]) => `${k} ${x.took}`).join(' · ');
-  console.log('[① 끔(미설정) — 종전 인출]');
+  console.log("[① 끔('0') — 종전 인출]");
   const O = run({});
   ok(O && !O.on, '손잡이 끔');
   ok(O && Object.values(O.per).every((x) => near(x.took, x.want) && x.want > 0), '칸마다 사람 × 사람당 하루만큼 빠짐(식량 칸도)', sh(O));
@@ -72,6 +73,8 @@ function parent() {
   ok(A && near(A.per.meat_game.took, A.per.meat_game.want) && !A.per.meat_game.diet, '`T2081_GAME_EAT` 끔이면 판 사냥 고기는 식단 밖 → 종전대로 빠짐', A && A.per.meat_game.took);
   const B = run({ T2093_SUBSIST_NO_FOOD: '1', T2081_GAME_EAT: '1' });
   ok(B && B.per.meat_game.took === 0 && B.per.meat_game.diet, '`T2081_GAME_EAT` 도 켜면 판 사냥 고기도 건너뜀', B && B.per.meat_game.took);
+  const U = run({ T2093_SUBSIST_NO_FOOD: null });
+  ok(U && U.on && vSkip(U), '[T2140] 미설정 = 켬(켬 기본)', sh(U));
   console.log('[③ 켬 — 날마다 조리식 넣는 마을 14날]');
   ok(vFlow(A), '넣은 열량 = 먹은 + 남은 + 썩은', A && `넣은 ${Math.round(A.flow.dep)} · 먹은 ${Math.round(A.flow.eat)} · 남은 ${Math.round(A.flow.left)} · 썩은 ${Math.round(A.flow.rot)}`);
   console.log('[미끼 — 빨강이어야 한다]');

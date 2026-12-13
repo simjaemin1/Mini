@@ -207,7 +207,7 @@ function clientChecks(src) {
     const a = plan({ need: Q, needSoft: true, bag: B }), b = plan({ need: Q, needSoft: false, bag: B });
     const c = plan({ need: Q, needSoft: true, bag: B, greet: Object.assign({}, GREET, { quest: { item: 'berry', remain: 3 } }) });
     txt.soft = [a, b, c].map((x) => x && x.item).join(' / ');
-    r.soft = !!a && a.item === '조잡한 돌도끼 만들기' && a.fireStep === true && !!b && b.item === '조잡한 돌괭이 만들기' && !!c && c.item === '조잡한 돌괭이 만들기';
+    r.soft = !!a && a.item === '조잡한 돌도끼 만들기' && a.fireStep === true && !!b && b.item === '조잡한 돌괭이 만들기' && !!c && c.questStep === true && c.item === '열매 3개 구해 오기';   // ★[T2188] 의뢰 갈래는 부탁 걸음(얻는 길)이 줍기 갈래 막힘보다 앞
   }
   {   // 쉼터가 있는 시작 마을(서버 쉼터 자리 · T1204)은 종전 "쉼터는 n걸음" — 불 걸음은 쉼터 없는 마을에서만
     const SH = { vid: 1, x: HOME.x - OFF.x + 64, y: HOME.y - OFF.y + 64 };
@@ -237,7 +237,7 @@ ok(C0.r.feed, '★내 모닥불(불 창 켬) — 꺼질 때까지 시간 · 땔�
 ok(C0.r.relit, '꺼진 내 모닥불 — 다시 붙이기', C0.txt.relit);
 ok(C0.r.quest, '촌장 의뢰가 있으면 의뢰가 먼저(종전 차례)', C0.txt.quest);
 ok(C0.r.shelter, '★쉼터가 있는 시작 마을은 종전 "쉼터는 n걸음"(T1204) 그대로 · 다른 마을 쉼터면 불 걸음', C0.txt.shelter);
-ok(C0.r.soft, '★줍기 갈래 알림의 막힘(돌괭이)은 불 걸음 뒤로 · 거절 막힘 · 의뢰 갈래에선 종전처럼 맨 먼저', C0.txt.soft);
+ok(C0.r.soft, '★줍기 갈래 알림의 막힘(돌괭이)은 불 걸음 뒤로 · 거절 막힘은 종전처럼 맨 먼저 · 의뢰 갈래는 부탁 걸음이 앞(T2188)', C0.txt.soft);
 ok(C0.r.old, '도구 문 표가 없는 판(`T1120_NEXT_TOOL=0`) — 종전 "쉬어 가기" 그대로', C0.txt.old);
 {
   const a = '      p = shOk ? null : onbFirePlan(I, K);\n      if (p) p.fireStep = true;\n', b = '      p = null;\n';

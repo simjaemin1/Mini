@@ -1,0 +1,15 @@
+| 날 | 새로 섬 | 거둠 | 열린 줄(날 끝) | 부탁 있는 마을 | 곡식 삯 줄 | 품목 |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 |  |
+| 1 | 0 | 0 | 0 | 0 | 0 |  |
+| 2 | 0 | 0 | 0 | 0 | 0 |  |
+| 3 | 0 | 0 | 0 | 0 | 0 |  |
+| 4 | 2 | 0 | 2 | 2 | 2 | herb 2 |
+| 5 | 1 | 0 | 3 | 3 | 3 | herb 3 |
+| 6 | 1 | 0 | 4 | 4 | 4 | herb 4 |
+| 7 | 5 | 0 | 9 | 8 | 6 | herb 6, ore_copper 2, ore_tin 1 |
+| 8 | 14 | 0 | 23 | 16 | 11 | herb 11, ore_copper 5, ore_silver 3, ore_gold 2, ore_tin 1, ore_lead 1 |
+| 9 | 12 | 0 | 35 | 19 | 13 | herb 11, ore_silver 8, ore_copper 5, ore_gold 5, ore_tin 2, ore_lead 1 |
+| 10 | 3 | 0 | 38 | 20 | 14 | herb 11, ore_silver 8, ore_copper 6, ore_gold 5, ore_tin 2, ore_obsidian 2 |
+
+첫 부탁 날 4 · 첫날 선 것: vid 1 herb 1 → food 14; vid 38 herb 1 → food 15
