@@ -84,7 +84,7 @@
   //   가속 모델에서 속도는 상태다 — 위치만 스냅하면 스냅 직후 두 적분 곡선이 다시 벌어져
   //   보정이 영원히 반복된다(그게 곧 떨림). 서버가 tick.selfVx/selfVy 로 짝을 보낸다.
   //   legacy 에선 서버가 안 보내고 여기서도 안 쓴다(속도가 입력의 함수 = 상태 없음).
-  function applyServerCorrection(absX, absY, ackSeq, srvVx, srvVy) {
+  function applyServerCorrection(absX, absY, ackSeq, srvVx, srvVy, srvSide, srvHit) {
     const ex = absX - myAbsPredicted.x, ey = absY - myAbsPredicted.y;
     const dist = Math.hypot(ex, ey);
     window.__corrN = (window.__corrN | 0) + 1; window.__corrLast = Math.round(dist);   // 진단 훅(읽기 전용)
@@ -111,13 +111,16 @@
       _renderCurr = { x: absX, y: absY };
       myAbsRender = { x: absX, y: absY };
       _predAccum = 0;
+      _t2201Mem = null; _t2201AckIn = null;   // ★[T2201] 텔포 — 덩이 기억도 끊는다
       return;
     }
     // 1) 권위에 anchor — 위치**와 속도** 둘 다
     myAbsPredicted = { x: absX, y: absY };
     if (typeof srvVx === 'number' && typeof srvVy === 'number') { myVel.vx = srvVx; myVel.vy = srvVy; }
     // 2) ack 된 입력 drop
-    while (pendingInputs.length && pendingInputs[0].seq <= ack) pendingInputs.shift();
+    while (pendingInputs.length && pendingInputs[0].seq <= ack) _t2201AckIn = pendingInputs.shift();
+    // ★[T2201] 덩이 바깥 돌기 기억도 권위에 앵커(서버가 그 ack 까지 쥔 쪽 · 입력 짝 = 마지막으로 ack 된 입력) — 아래 되감기가 같은 규칙으로 잇는다
+    _t2201Mem = (typeof srvSide === 'number' && srvSide !== 0 && srvHit && _t2201AckIn) ? { s: Math.sign(srvSide), k: Math.abs(srvSide) - 12, hx: srvHit[0], hy: srvHit[1], vx: _t2201AckIn.wx, vy: _t2201AckIn.wy } : null;   // selfSide = 쪽 × (돌림 칸 + 12) · srvHit = 처음 막힌 자리(절대 좌표로 바꿔 받음)
     // 3) 남은 미ack 입력 replay (각 입력의 sprint/aim 상태로 — 속도 재현)
     for (const ip of pendingInputs) predictStep(PRED_STEP, ip.wx, ip.wy, ip.sprint, ip.aim);
   }

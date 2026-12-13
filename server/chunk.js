@@ -478,6 +478,13 @@ const WILD = {
   D: { forest: [12, 17149], edge: [4, 5642], riverside: [0, 12169] },   // ★유도값 [수동 군락 수, 채집 원판 셀 수] — 위 머리말 · ★[T631 추신] 물가 14,809 → 14,475 = T631 남해안 지형으로 다시 셈 · ★[T800] 14,475 → 13,886 = 어촌6 C2 자리로 다시 셈(test-forage-act ⓐ · 수동 군락 0 이라 밀도 0 그대로) · ★[T808] 초기화 판 31곳 자리로 다시 셈 — 숲 19,261 → 17,149 · 물가 13,886 → 12,169(가장자리 그대로 · 이 줄은 `T450_WILD_GROVES` 켬에서만 읽힌다) · ★[T848] 초기화 판 샘 처방 B(군락 57 처방 순서) — 숲 군락 15 → 12(다시 센 값)
   N: 3, R: 110,             // ★수동 군락의 모양 그대로(점 3 · 반경 110px)
   SEED: 450000,             // 씨 오프셋 — 숲(90000~)·T359(95000~)·링(700000+)과 겹치지 않는 자리
+  // ★★[T2206 2026-12-13 · PM 결정 · 이 줄은 `T450_WILD_GROVES` 켬에서만 읽힌다] **벌통은 고증 밀도로** — 벌통이 버섯밭과 같은 숲 주머니(`WILD_HAB.forest`)에서 뽑혀
+  //   숲 1 km² 에 1,113 통(1 칸 = 1 m · 51 마을 둘레 훑은 숲 0.70 km² 에 776 통 · `계측/T2206_2026-12-13/dens06.js`) 서 있었다.
+  //   고증 = 야생 꿀벌 군락 **2.5 통/km²** — Visick & Ratnieks 2023(Ecology and Evolution 13:e10609 · 41 곳 0.1 ~ 24.2/km² · 기하평균 2.5)의 띠 가운데.
+  //     같은 띠의 낮은 끝 = 중부 유럽 숲 여름 0.23/km²(Kohl · Rutschmann · Steffan-Dewenter 2022 · R. Soc. Open Sci. 9:220565 · 겨울 뒤 0.02) · 유럽 가운데 0.26(Visick).
+  //     재래꿀벌(Apis cerana) 밀도는 본문으로 선 출처가 없다(FAO 2009 Bees and their role in forest livelihoods 5장: "아시아 꿀벌 개체군 크기 자료 없음") → 온대 숲 야생 Apis 로 갈음.
+  //   ⇒ 벌통으로 뽑힌 점마다 셀 해시 한 번 더(씨 `SEED + 50 + i`)로 2.5 ÷ 1,113 만 남긴다. 빠진 점은 **비운다**(버섯밭으로 안 채움 · 버섯밭 · 나물밭 자리 · 수 그대로).
+  HIVE_KEEP: 2.5 / 1113,
   RIV_D: 220,               // ★`decideVillageType` 물가 거리 그대로(사본 — 하네스가 그 줄과 맞대 본다)
   FOREST: 2.0,              // ★`decideVillageType` 깊은 숲 문턱 그대로(사본 — 하네스가 그 줄과 맞대 본다)
 };
@@ -1034,6 +1041,7 @@ function generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet, 
         const _ku = seedRand(zoneId, gx, gy, WILD.SEED + 1);
         const kind = _wildKindOf(zoneId, px, py, _ku, kinds) || kinds[Math.min(kinds.length - 1, Math.floor(_ku * kinds.length))];
         for (let i = 0; i < WILD.N; i++) {
+          if (kind === 'beehive' && !(seedRand(zoneId, gx, gy, WILD.SEED + 50 + i) < WILD.HIVE_KEEP)) continue;   // ★[T2206] 벌통 = 고증 밀도(위 `WILD.HIVE_KEEP`)
           const uu = seedRand(zoneId, gx, gy, WILD.SEED + 2 + i * 2);
           const a = seedRand(zoneId, gx, gy, WILD.SEED + 3 + i * 2) * Math.PI * 2;
           const rr = R * Math.sqrt(uu);

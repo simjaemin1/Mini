@@ -96,6 +96,9 @@
   let myVel = { vx: 0, vy: 0 };
   let inputSeq = 0;
   const pendingInputs = [];           // [{seq, wx, wy, sprint}] — ack 안 된 입력 (replay용)
+  // ★[T2201] 붙은 줄기 덩이 바깥 돌기 기억 `{ s, k, hx, hy, vx, vy }`(쥔 쪽 · 돌림 칸 · 처음 막힌 자리 · 그 입력) — 서버 `p._t2201Mem` 의 짝. 틱 `selfSide` 로 앵커되고(`applyServerCorrection`) 되감기 입력이 같은 규칙으로 잇는다.
+  let _t2201Mem = null;
+  let _t2201AckIn = null;   // 마지막으로 ack 되어 떨군 입력(앵커한 기억의 입력 짝)
   // 렌더 보간(60fps): 직전 스텝 위치 ↔ 현재 스텝 위치 사이를 _predAccum 비율로 lerp.
   let _renderPrev = { x: 0, y: 0 };
   let _renderCurr = { x: 0, y: 0 };
@@ -269,6 +272,23 @@
             const _c = clientTreeBlockerAt(_nx0, _ny0, trees) || clientTreeBlockerAt(_nx0, myAbsPredicted.y, trees) || clientTreeBlockerAt(myAbsPredicted.x, _ny0, trees);
             const _t = (_c && typeof MoveModel !== 'undefined' && MoveModel.treeTangent) ? MoveModel.treeTangent(myAbsPredicted.x, myAbsPredicted.y, _nx0 - myAbsPredicted.x, _ny0 - myAbsPredicted.y, _c.x, _c.y) : null;
             if (_t && !clientIsBlockedByTree(_t.x, _t.y, trees) && !clientIsBlockedByWall(_t.x, _t.y, myAbsPredicted.x, myAbsPredicted.y, myFloor)) { nx = _t.x; ny = _t.y; }
+          }
+          // ★★[T2201] 붙은 줄기 덩이 바깥 돌기 — 서버 `movePlayerStep` 의 그 줄(같은 두 함수 `MoveModel.blobSide` · `blobStep`) · 기억 `_t2201Mem` 은 서버 `selfSide` 에 앵커(`applyServerCorrection`)
+          if (_moveParams.slide && (wx || wy)) {
+            if (_t2201Mem && (_t2201Mem.vx !== wx || _t2201Mem.vy !== wy)) _t2201Mem = null;
+            const _bk = clientTreeBlockerAt(_nx0, _ny0, trees) || clientTreeBlockerAt(_nx0, myAbsPredicted.y, trees) || clientTreeBlockerAt(myAbsPredicted.x, _ny0, trees);
+            if (!_bk && (!_t2201Mem || MoveModel.blobPast(myAbsPredicted.x, myAbsPredicted.y, _nx0 - myAbsPredicted.x, _ny0 - myAbsPredicted.y, _t2201Mem.hx, _t2201Mem.hy))) _t2201Mem = null;
+            else if (typeof MoveModel !== 'undefined' && MoveModel.blobSide) {
+              if (!_t2201Mem && _bk) {
+                const _L = trees.map((t) => ({ x: t.tx, y: t.ty, R: (t.rock ? ROCK_COLLIDER_R : Math.min(t.r, TRUNK_COLLIDER_MAX)) + PLAYER_BODY_R }));
+                const _s = MoveModel.blobSide(myAbsPredicted.x, myAbsPredicted.y, _nx0 - myAbsPredicted.x, _ny0 - myAbsPredicted.y, _L, _bk.x, _bk.y);
+                if (_s) _t2201Mem = { s: _s, k: 0, hx: myAbsPredicted.x, hy: myAbsPredicted.y, vx: wx, vy: wy };
+              }
+              if (_t2201Mem) {
+                const _o = MoveModel.blobStep(myAbsPredicted.x, myAbsPredicted.y, _nx0 - myAbsPredicted.x, _ny0 - myAbsPredicted.y, _t2201Mem.s, _t2201Mem.k, (x, y) => clientIsBlockedByTree(x, y, trees) ? 1 : (clientIsBlockedByWall(x, y, myAbsPredicted.x, myAbsPredicted.y, myFloor) ? 2 : 0));
+                if (_o) { nx = _o.x; ny = _o.y; _t2201Mem.k = _o.k; } else { nx = myAbsPredicted.x; ny = myAbsPredicted.y; }
+              }
+            }
           }
         }
       }
