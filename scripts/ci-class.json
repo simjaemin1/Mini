@@ -24381,6 +24381,70 @@
    "why": "서버 115.4초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
+  "test-t2161-wake-water.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 147.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 147.2,
+   "same5": null,
+   "core": false,
+   "why": "서버 147.2초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2175-dir-screen.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "logSec": 0,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t2138-fire-steps.js": {
    "cls0": "다",
    "runs": [
