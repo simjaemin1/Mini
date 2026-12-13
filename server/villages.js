@@ -19490,7 +19490,8 @@ const JOB_RES = { lumberjack: ['tree'], miner: ['rock', 'ore'], get forager() { 
 //       그 판정은 재민·PM 칸이라 여기서 안 고른다(보고 §회부).
 const T325_R = 16;
 //   ★[T2216] 끔 기본 — 숲 고리 폭(m = 셀) 시안(1 ~ 400). 미설정 · 0 · 범위 밖 = 종전 `T325_R` 그대로(바이트 같음). 읽는 자리는 `_t398Cells` 하나(본업 T325 · T1642 숲 끝 · T2165 곁일 나무가 같은 함수).
-const T2216_RING_FAR = (() => { const v = +process.env.T2216_RING_FAR; return Number.isFinite(v) && v > 0 && v <= 400 ? Math.round(v) : 0; })();
+//   ★[T2226 · PM 결정 족보 1651 "더 멀리(80 m)로 닫음"] 켬 기본 — 미설정 = 80. `'16'` · `'0'` = 종전 16(바이트 같음 · 되돌림) · 그 밖 범위(1 ~ 400) 값은 시안 폭.
+const T2216_RING_FAR = (() => { const s = process.env.T2216_RING_FAR; if (s == null || s === '') return 80; const v = +s; return Number.isFinite(v) && v > 0 && v <= 400 && Math.round(v) !== T325_R ? Math.round(v) : 0; })();
 // ★[T1107] 나무 재생 속도 배수 — 정본은 `chunk.js REGROW.REGROW_K`(env 를 읽는 자리 하나). 여기는 그 값을 묻기만 한다.
 const _t1107K = () => { try { return require('./chunk').REGROW.REGROW_K(); } catch (e) { return 0; } };
 // ★★★[T1135 ③ 2026-11-04] **삭정이 · 고사목 줍기** — 손잡이 `T1135_FUEL_EQ`(econ 정본 · 끔 기본 · 끔 = 이 절이 한 줄도 안 돈다).

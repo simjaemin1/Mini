@@ -21,7 +21,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); return !!c; };
 console.log('\n=== T1422 — 남는 시간에 하는 일(쉬러 가기 전 문 하나) ===');
 const KN = ['NORES', 'T2154_SIDE_SITES', 'T1226_JOB_FLEX', 'T1422_SIDE_WORK', 'NODE_OPTIONS', 'ENABLE_VILLAGES', 'T400_BUILD_ACT', 'T1243_FARM_ON'];
-const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0' }, env);
+const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0', T2216_RING_FAR: '16' }, env);   // ★[T2226] 숲 고리 폭은 종전 16 으로 못 박음(켬 기본 80 · ⑨ N4 '고리 ±16 밖' 픽스처)
   const out = execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 16 << 20 });
   return JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop()); };
 const BAIT = (file, needle, rep) => `const __M=require('module'),__c=__M.prototype._compile,__F=require('path').join(process.cwd(),${JSON.stringify(file)});globalThis.__baitN=-1;
