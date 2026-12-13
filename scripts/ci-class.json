@@ -22081,6 +22081,50 @@
    "why": "srv",
    "srv": true
   },
+  "test-t2139-tick-slice.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 8.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 9.6,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2146-land-pick.js": {
    "cls0": "다",
    "runs": [
@@ -22257,6 +22301,140 @@
    "core": true,
    "why": "core"
   },
+  "test-t2186-meal-journal.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 38.3,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 38.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "srv": true
+  },
+  "test-t2196-out-cold-fast.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 28,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 28.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 28.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 29.2,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
+  },
+  "test-t2152-fish-same-rule.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2156-jump-walk.js": {
    "cls0": "다",
    "runs": [
@@ -22320,6 +22498,50 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t2159-finish-slice.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 2.5,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t2160-join-paths.js": {
    "cls0": "나",
@@ -22388,6 +22610,27 @@
    "why": "서버 147.2초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
+  "test-t2182-water-legs.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 105,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 105,
+   "same5": null,
+   "core": false,
+   "why": "서버 105초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2163-body-step.js": {
    "cls0": "가",
    "why0": "",
@@ -22430,6 +22673,51 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t2172-reward-reserve.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 49.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 47.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 49.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 49.8,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
   },
   "test-t2175-dir-screen.js": {
    "cls0": "가",
@@ -22474,64 +22762,92 @@
    ],
    "dyn": "가"
   },
-  "test-t2182-water-legs.js": {
+  "test-t2181-e-need-first.js": {
    "cls0": "다",
    "runs": [
     {
      "rc": 0,
-     "secs": 151,
+     "secs": 3.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.9,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "다",
    "child": [
+    "execFileSync node",
     "spawnSync node"
    ],
    "cls": "다",
-   "maxSec": 151,
-   "same5": null,
+   "maxSec": 4.1,
+   "same5": true,
    "core": false,
-   "why": "서버 151초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "why": "srv",
+   "srv": true
   },
-  "test-t2194-diag-slide.js": {
-   "cls0": "가",
+  "test-t2185-item-counts.js": {
+   "cls0": "나",
    "runs": [
     {
      "rc": 0,
-     "secs": 2.3,
+     "secs": 4.1,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.8,
+     "secs": 3.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.4,
+     "secs": 4.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.4,
+     "secs": 4.6,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.5,
+     "secs": 4.3,
      "green": true,
      "fails": []
     }
    ],
-   "dyn": "가",
-   "cls": "가",
-   "maxSec": 2.8,
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 4.6,
    "same5": true,
    "core": true,
    "why": "core"
@@ -25064,6 +25380,47 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2194-diag-slide.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 2.8,
+   "same5": true,
+   "core": true,
+   "why": "core"
   }
  },
  "at": "2026-12-13"

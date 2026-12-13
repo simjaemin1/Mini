@@ -1,0 +1,288 @@
+{
+ "arms": {
+  "어촌6:sea": {
+   "at": 125973,
+   "walkLeft": 784,
+   "casts": 147,
+   "strikes": 141,
+   "n": 141,
+   "kg": 26.45,
+   "kcal": 18506,
+   "units": 7.554,
+   "perGameDay": {
+    "n": 140.8,
+    "kg": 26.41,
+    "kcal": 18481,
+    "units": 7.543
+   },
+   "secPerFish": {
+    "med": 8.2,
+    "p90": 19.4
+   },
+   "waitMs": {
+    "med": 7379,
+    "p90": 18396
+   },
+   "fisherDay": {
+    "units": 1.859,
+    "kcal": 4554,
+    "kg": 9.2
+   },
+   "times": 4.1,
+   "stock": {
+    "from": 1,
+    "to": 1
+   },
+   "species": {
+    "octopus": 10,
+    "crab": 25,
+    "anchovy": 16,
+    "shrimp": 17,
+    "herring": 19,
+    "squid": 34,
+    "sardine": 20
+   },
+   "perDay": [
+    {
+     "n": 141,
+     "kg": 26.45,
+     "u": 7.554
+    }
+   ]
+  },
+  "어촌3:river": {
+   "at": 84290,
+   "walkLeft": 18,
+   "casts": 99,
+   "strikes": 93,
+   "n": 57,
+   "kg": 53.1,
+   "kcal": 26285,
+   "units": 10.728,
+   "perGameDay": {
+    "n": 56.8,
+    "kg": 52.92,
+    "kcal": 26194,
+    "units": 10.691
+   },
+   "secPerFish": {
+    "med": 10.5,
+    "p90": 53.4
+   },
+   "waitMs": {
+    "med": 12071,
+    "p90": 26030
+   },
+   "fisherDay": {
+    "units": 0.82,
+    "kcal": 2009,
+    "kg": 4.06
+   },
+   "times": 13,
+   "stock": {
+    "from": 1,
+    "to": 0.2753
+   },
+   "species": {
+    "crucian": 27,
+    "snakehead": 30
+   },
+   "perDay": [
+    {
+     "n": 57,
+     "kg": 53.1,
+     "u": 10.728
+    }
+   ]
+  },
+  "어촌3:lake": {
+   "at": 84256,
+   "walkLeft": 530,
+   "casts": 64,
+   "strikes": 61,
+   "n": 28,
+   "kg": 25.2,
+   "kcal": 12474,
+   "units": 5.091,
+   "perGameDay": {
+    "n": 27.9,
+    "kg": 25.13,
+    "kcal": 12439,
+    "units": 5.077
+   },
+   "secPerFish": {
+    "med": 51.9,
+    "p90": 105.5
+   },
+   "waitMs": {
+    "med": 26012,
+    "p90": 26032
+   },
+   "fisherDay": {
+    "units": 0.82,
+    "kcal": 2009,
+    "kg": 4.06
+   },
+   "times": 6.2,
+   "stock": {
+    "from": 1,
+    "to": 1
+   },
+   "species": {
+    "snakehead": 14,
+    "crucian": 14
+   },
+   "perDay": [
+    {
+     "n": 28,
+     "kg": 25.2,
+     "u": 5.091
+    }
+   ]
+  },
+  "농촌2:river": {
+   "at": 109698,
+   "walkLeft": 19,
+   "casts": 103,
+   "strikes": 97,
+   "n": 68,
+   "kg": 63.4,
+   "kcal": 31746,
+   "units": 12.957,
+   "perGameDay": {
+    "n": 67.6,
+    "kg": 63.05,
+    "kcal": 31570,
+    "units": 12.886
+   },
+   "secPerFish": {
+    "med": 19.2,
+    "p90": 43.8
+   },
+   "waitMs": {
+    "med": 11688,
+    "p90": 26016
+   },
+   "fisherDay": {
+    "units": 2.28,
+    "kcal": 5586,
+    "kg": 11.29
+   },
+   "times": 5.7,
+   "stock": {
+    "from": 1,
+    "to": 0.3234
+   },
+   "species": {
+    "snakehead": 34,
+    "crucian": 33,
+    "carp": 1
+   },
+   "perDay": [
+    {
+     "n": 68,
+     "kg": 63.4,
+     "u": 12.957
+    }
+   ]
+  },
+  "농촌2:lake": {
+   "at": 110115,
+   "walkLeft": 19,
+   "casts": 102,
+   "strikes": 96,
+   "n": 62,
+   "kg": 52.2,
+   "kcal": 25839,
+   "units": 10.547,
+   "perGameDay": {
+    "n": 61.4,
+    "kg": 51.73,
+    "kcal": 25608,
+    "units": 10.452
+   },
+   "secPerFish": {
+    "med": 19.5,
+    "p90": 48.9
+   },
+   "waitMs": {
+    "med": 13433,
+    "p90": 26024
+   },
+   "fisherDay": {
+    "units": 2.28,
+    "kcal": 5586,
+    "kg": 11.29
+   },
+   "times": 4.6,
+   "stock": {
+    "from": 1,
+    "to": 0.3635
+   },
+   "species": {
+    "snakehead": 28,
+    "crucian": 34
+   },
+   "perDay": [
+    {
+     "n": 62,
+     "kg": 52.2,
+     "u": 10.547
+    }
+   ]
+  }
+ },
+ "vil": {
+  "어촌3": {
+   "N": 71,
+   "fisher": 2,
+   "water": 1.47,
+   "tq": 1.254,
+   "raw0": 1.64,
+   "fs0": 44.99,
+   "fs1": 44.2504,
+   "out0": 1.64,
+   "out1": 1.76,
+   "day0": 99,
+   "day1": 100,
+   "st": {
+    "n": 0,
+    "ms": 0
+   }
+  },
+  "농촌2": {
+   "N": 117,
+   "fisher": 12,
+   "water": 1.47,
+   "tq": 1.25,
+   "raw0": 27.46,
+   "fs0": 27.36,
+   "fs1": 26.166,
+   "out0": 27.36,
+   "out1": 26.43,
+   "day0": 99,
+   "day1": 100,
+   "st": {
+    "n": 0,
+    "ms": 0
+   }
+  },
+  "어촌6": {
+   "N": 88,
+   "fisher": 6,
+   "water": 1.49,
+   "tq": 1.25,
+   "raw0": 11.15,
+   "fs0": 90.97,
+   "fs1": 90.6959,
+   "out0": 11.15,
+   "out1": 11.1,
+   "day0": 99,
+   "day1": 100,
+   "st": {
+    "n": 0,
+    "ms": 0
+   }
+  }
+ }
+}
