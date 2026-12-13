@@ -6765,6 +6765,8 @@ const DERIVED_KG = {
 //   ⚠늦게 부른다(맞물림 금지) · 둘째 인자 `noFp` = 그 파일이 원물 · 비를 물으러 다시 부를 때(되부름 금지).
 let _FP = null;
 function _fp() { if (_FP === null) { try { _FP = require('./fish-preserve'); } catch (e) { _FP = false; } } return _FP || null; }
+let _FG = null;
+function _fg() { if (_FG === null) { try { _FG = require('./fish-grill'); } catch (e) { _FG = false; } } return _FG || null; }   // ★[T2187] 늦게 부른다(맞물림 금지)
 function kgOf(id, noFp) {
   if(OreGoods.isOre(id))return CORE_KG.ore;
   if (!id) return null;
@@ -6777,6 +6779,7 @@ function kgOf(id, noFp) {
   // ★[작물 층] specialty·코어·유도표에 없는 작물/씨앗 — crops 정본에게 묻는다(마지막 갈래).
   if (Crops) { if (Crops.isCrop(id)) return Crops.kgOf(id); if (Crops.isSeed(id)) return Crops.SEED_KG; }
   if (!noFp) { const FP = _fp(); if (FP && FP.ON && typeof FP.kgOf === 'function') { const k = FP.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T1128]
+  { const G = _fg(); if (G && typeof G.isItem === 'function' && G.isItem(id)) { const k = G.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T2187] 구운 어종 = 한 마리 kg × 굽기 잔량비(`fish-grill.js` · 수를 여기 안 적는다)
   return null;
 }
 // 못 찾으면 0 이 아니라 **기본값**을 준다 — 0 이면 "무게 없는 물건"이 조용히 생긴다.
@@ -9458,6 +9461,9 @@ if (Crops) { for (const [k, d] of Object.entries(Crops.shelfMap())) SHELF_DAYS[k
 //   ⇒ 날것(사슴·들짐승고기 · 곰고기) = `D.RAW_FLESH` · 익힌 둘 = `D.COOKED`. 날수를 새로 안 짓는다 — 위 `D` 의 칸을 가리킬 뿐이다.
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) Object.assign(SHELF_DAYS, _GM.shelfMap(D)); }
+// ★[T2187] 구운 어종(`fish-grill.js`) = 조리식 곡선(구운 생선 줄 그대로 · 날수를 새로 안 짓는다)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.shelfMap === 'function') Object.assign(SHELF_DAYS, _FG.shelfMap(D)); }
 
 function shelfOf(item) {
   const s = SHELF_DAYS[item];
@@ -10072,6 +10078,9 @@ if (Spoil.Crops) {
 //   (곰고기 · 구운 사슴·들짐승고기 · 삶은 곰고기 — `meat_game` 은 특산 축산이라 이미 로트). 목록 정본은 `server/game-meat.js`(옮겨 적지 않는다).
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) for (const k of _GM.lotItems()) LOT_CORE.add(k); }
+// ★[T2187] 구운 어종도 로트다(상한다 · 목록 정본 `fish-grill.js`)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.lotItems === 'function') for (const k of _FG.lotItems()) LOT_CORE.add(k); }
 // ★★[T725 ② 2026-10-13 · 손잡이 `T725_LOT_KINDS=1` — 없음·빈 값·0 = 끔 = 아래 표를 안 읽는다(main 바이트)] **안 썩는 재료는 로트가 아니다.**
 //   아래 `isLot` 의 특산 규칙(해산물·축산·작물 = 상한다)이 **먹지 않는 재료**까지 통째로 쳐서 깃털·뼈·가죽·모피·삼에
 //   보관일 5일(`spoil` 특산 기본값 `D.DEFAULT`)이 붙었다 — 손에서 그렇게 상하고, 곳간 그림자 로트의 70%가 이들이었다(T716 회부 ②).
@@ -12707,7 +12716,20 @@ module.exports = {
     return vmax * dt;
   }
 
+  // ★★[T2194 · PM 결정 "가장 흔한 걸음(키 하나 = 화면 곧은 쪽 = 세계 두 축)이 나무 줄기에서 멎는 것은 고친다"] **나무 접선 한 걸음** — 서버 `movePlayerStep` · 클라 `predictStep` 이 같은 함수를 부른다.
+  //   (px, py) 에서 (dx, dy) 만큼 가려다 원 콜라이더(중심 cx, cy)에 막혔을 때: 중심 → 나를 향한 반지름에 수직인 두 쪽 가운데 **가던 쪽**으로 **같은 길이** — T194 한 축 갈래의 그 셈 그대로
+  //   (정면 = 내적 0 이면 (−ry, rx) 쪽 · 한 축 갈래와 같은 규칙 — 두 축 입력의 정면은 내적이 0 이 아니라 부동소수 찌꺼기(±1e-15)라
+  //    그대로 부호를 보면 고름이 쪽마다 엇갈린다 ⇒ 길이 × 1e-9 안의 내적은 0 으로 본다). 반지름 · 길이가 0 이면 null.
+  function treeTangent(px, py, dx, dy, cx, cy) {
+    var L = Math.hypot(dx, dy), rx = px - cx, ry = py - cy, rl = Math.hypot(rx, ry);
+    if (!(rl > 1e-6) || !(L > 1e-6)) return null;
+    var tx = -ry / rl, ty = rx / rl;
+    if (tx * dx + ty * dy < -1e-9 * L) { tx = -tx; ty = -ty; }
+    return { x: px + tx * L, y: py + ty * L };
+  }
+
   var API = {
+    treeTangent: treeTangent,
     DEFAULTS: DEFAULTS,
     paramsFrom: paramsFrom,
     maxSpeedOf: maxSpeedOf,
@@ -12815,6 +12837,7 @@ const KCAL_PER_KG = {
   vegetable:  250,   // 뿌리·잎 섞임(무 180 · 아욱 300 사이)
   fruit:      500,   // = berry
   mushroom:   250,   // 표고 생것 250
+  honey:     3040,   // ★[T2187] 꿀 — USDA FoodData Central SR Legacy 169640 "Honey" 304 kcal/100g(벌통에서 뜬 꿀 · 수분 17 %)
   milk:       640,   // 우유 640
   egg:       1430,   // 달걀 1,430(가식부)
   cheese:    3500,   // 경성 치즈 3,500
@@ -15319,6 +15342,8 @@ const T1046_WOOD_SHARE = (typeof process !== 'undefined' && process.env && proce
 //   ④ 1인 땔감 d = 고증 수(아래 `FIREWOOD_PC_SRC`) — `fuelNeed` · 짚 상한 · 하급 연료 몫 · 연료 K 의 1인 수요가 같은 한 함수 `_firewoodPC()` 를 읽는다.
 //   ⑤ 재생 배수 k — `server/chunk.js REGROW.REGROW_K`(T1107 과 같은 자리 하나 · 손잡이 `T1135_REGROW_K` · 켬이면 k 미설정 = 1 — 종 시계 그대로 · 로지스틱 끔).
 const T1135_FUEL_EQ = (typeof process !== 'undefined' && process.env && process.env.T1135_FUEL_EQ === '1');
+// ★[T2183] 서버 곁일 나무(`T2154_SIDE_SITES` 켬 · villages.js)가 그날 모자람을 재게 — 어제 땔감 바람(`_t2154Want`) · 땔감 통나무(`_t2154FW`) · 땔감 밖 나무 쓰임(`_t2154Oth`)을 마을 칸에 적는다(끔 = 무동작 · 값 무변 · 랩은 env 없음 = 끔).
+const T2154_SIDE_SITES_E = (typeof process !== 'undefined' && process.env && process.env.T2154_SIDE_SITES === '1');
 //   ④ 고증 d — 1955년 남한 가정용 연료(나무와 가지 등) 약 1천만 ㎥(국가기록원 산림녹화 기록 "산림 황폐화 직접 원인"
 //      https://theme.archives.go.kr/next/forest/background/immediateCausesOfDeforestation.do) ÷ 1955년 추계인구 21,526,374
 //      (국가기록원 인구정책 통계 https://theme.archives.go.kr/next/populationPolicy/statisticsPopup_01.do) × 신갈나무 기본밀도 0.663 g/cm³
@@ -19391,6 +19416,7 @@ function tickVillage(v, day) {
   {
     const d = v._consDay, e = v._consEMA || (v._consEMA = {});
     if (d) {
+      if (T2154_SIDE_SITES_E) v._t2154Oth = Math.max(0, (d.wood || 0) - (v._t2154FW || 0));   // ★[T2183] 어제 땔감 밖 나무 쓰임(집 · 수리 · 노 …)
       for (const r in e) if (!(r in d)) e[r] *= (29 / 30);   // 오늘 키 없는 재화도 감쇠(소비 중단 → 수요 자연 소멸)
       for (const r in d) { e[r] = (e[r] || 0) * (29 / 30) + d[r] * (1 / 30); d[r] = 0; }
     }
@@ -20538,6 +20564,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   _cons(v, 'wood', fuelFromWood);   // ★flow-EMA(연료 목재)
   v._fuelCov = fuelNeed > 0 ? (strawFuel + _lowFuel + fuelFromWood) / fuelNeed : 1;
   if (T2177_WOOD_AHEAD) v._t2177B = _homeN * _firewoodPC();   // ★[T2179] 켬 = 그날 1인 땔감 바탕(v2 나무 목표가 다가오는 날 추위를 곱한다 · 끔 = 무동작)
+  if (T2154_SIDE_SITES_E) { v._t2154Want = Math.max(0, fuelNeed - strawFuel - _lowFuel); v._t2154FW = fuelFromWood; }   // ★[T2183] 그날 땔감 바람 · 땔감 통나무(서버 곁일 나무가 읽음)
   if (T1725_WOOD_NEED) v._t1725Want = Math.max(0, fuelNeed - strawFuel - _lowFuel);   // ★[T1725 ⓑ] 그날 바란 땔감 통나무(나무 목표의 생존 몫 항 자리 · 끔 = 무동작)
   if (T1283_WOOD_DEMAND) { v._t1283Fuel = fuelNeed; v._t1283FuelShort = Math.max(0, fuelNeed - (strawFuel + _lowFuel + fuelFromWood)); }   // ★[T1283] 그날 땔감 바람 · 못 땐 몫
 

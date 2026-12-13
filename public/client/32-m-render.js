@@ -126,7 +126,16 @@
     if (!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot)) return false;
     const who = lotPreviewWho(); if (!who) return false;
     for (const c of conns.values()) for (const cl of (c.claims ? c.claims.values() : [])) if (cl && cl.ownerPid === who && cl.kind === 'personal' && (cl.state || 'active') !== 'free') return false;
-    return true;
+    return lotPreviewTime();
+  }
+  //   ★★[T2195 · PM 결정 "미리보기는 터를 잡을 때의 도구 — 늘 따라다니지 않는다"] 「지금 할 일」 칸이 터 걸음(`claimStep` · 터 값 모으기부터 C 까지)이거나
+  //     가방에 첫 집터 값(welcome `uiCfg.firstLot.cost` · 서버 정본)이 다 있을 때만 — 그 밖엔 그림 · `lot_probe` 0(T2188 덧: 숲 한복판 · 마을 들어가기 전에도 늘 떴다).
+  //     C 를 눌러 거절될 때의 까닭 한 줄은 서버 문 그대로(이 조건과 무관).
+  function lotPreviewTime() {
+    if (typeof onbNextLast !== 'undefined' && onbNextLast && onbNextLast.claimStep) return true;
+    const cost = (uiCfg.firstLot && uiCfg.firstLot.cost) || null, inv = (typeof inventory !== 'undefined' && inventory) || {};
+    const ks = cost ? Object.keys(cost).filter((k) => (cost[k] | 0) > 0) : [];
+    return ks.length > 0 && ks.every((k) => Math.floor(inv[k] || 0) >= (cost[k] | 0));
   }
   function lotPreviewOnMsg(msg, c) {
     if (!msg || !msg.first) { lotPreview = null; return; }
