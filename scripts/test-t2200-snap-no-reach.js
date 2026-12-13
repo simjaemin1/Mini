@@ -67,12 +67,15 @@ const t = setInterval(() => {
   //   save: 집합이 넉넉히 서기를 기다림(다 넓힌 것 3 넘음 · 상한 120초 — 몸 상한 1 이라 마을당 한둘)
   let nDone = 0; for (const v of st.villages) for (const k of ['_t427R', '_t719N']) if (v[k] instanceof Map) for (const e of v[k].values()) if (e && e.S && e.S.done) nDone++;
   if (nDone < 3 && ++waited < 2400) return;
+  //   ★[T2228 덧 · 하네스만 · 단언 무변] 끔 팔 ② 는 행 \`$all\` 에 \`_t427R\` 가 있기를 본다 — 다 넓힌 셋이 다 \`_t719N\`(미리 넓힘)이고 아무 마을에도
+  //     집 닿음 표(\`_t427R\` Map)가 아직 안 섰을 때 저장하면 칸이 없어 \`full427\` 0/6(CI · 판 둘에서 흔들림). 표가 한 마을에라도 서기를 함께 기다린다(같은 상한).
+  if (!st.villages.some((v) => v._t427R instanceof Map && v._t427R.size > 0) && ++waited < 2400) return;
   if (!st.villages.some((v) => v._oreCells) && waited < 2400) { waited++; return; }
   done = true; clearInterval(t);
   try {
     const vil = st.villages.find((v) => v.econ && Number.isFinite(v.dbId));
-    const a0 = Vv.__t2200.stat().snaps; Vv.t983Save(vil);   // 원자 모드 = 온 세계 원자 저장(체크포인트)
-    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp) });
+    const a0 = Vv.__t2200.stat().snaps; const h427 = st.villages.filter((v) => v._t427R instanceof Map && v._t427R.size > 0).length; const sv = Vv.t983Save(vil);   // 원자 모드 = 온 세계 원자 저장(체크포인트)
+    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp), h427, sv: !!sv, waited, jobs: !!st.tickJobs, t731: !!st._t731 });   // ★[T2228 덧] h427 · sv · waited = 읽기만(흔들림 가름)
   } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
 }, 50);
@@ -95,7 +98,7 @@ const run = async (tag, db, extra) => {
 };
 const { DatabaseSync } = require('node:sqlite');
 const rows = (db) => { const d = new DatabaseSync(db); try { return d.prepare('SELECT id, econ_state FROM villages').all().map((r) => ({ id: r.id, s: r.econ_state })); } finally { d.close(); } };
-const shape = (R) => { let bytes = 0, lite = 0, full427 = 0; for (const r of R) { bytes += r.s.length; let o = null; try { o = JSON.parse(r.s); } catch (e) {} const S = o && o._t740Side; if (S && S.t2200) lite++; if (S && S.$all && '_t427R' in S.$all) full427++; } return { bytes, lite, full427, n: R.length }; };
+const shape = (R) => { let bytes = 0, lite = 0, full427 = 0, all = 0, full719 = 0; for (const r of R) { bytes += r.s.length; let o = null; try { o = JSON.parse(r.s); } catch (e) {} const S = o && o._t740Side; if (S && S.t2200) lite++; if (S && S.$all && '_t427R' in S.$all) full427++; if (S && S.$all) all++; if (S && S.$all && '_t719N' in S.$all) full719++; } return { bytes, lite, full427, n: R.length, all, full719 }; };   // ★[T2228 덧] all · full719 = 읽기만(흔들림 가름)
 //   저장 때 집합(열쇠 전부) ↔ 다시 뜬 첫 틱 뒤
 const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBad = 0;
   for (const vid of Object.keys(A || {})) { const a = A[vid], b = (B || {})[vid] || {};
@@ -116,7 +119,7 @@ const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBa
   ]);
   console.log('\n② 저장 행');
   ok(!A.s.err && A.s.snaps >= 1 && A.s.nDone >= 3 && A.sRows.lite === A.sRows.n && A.sRows.full427 === 0 && A.s.stat.lite >= 3, '[상황 · 자명 통과 금지] 켬 = 원자 저장(마을 행마다) · 다 넓힌 집합 3 넘음 · 행마다 `t2200` · `$all` 에 `_t427R` 없음', J({ err: A.s.err, snaps: A.s.snaps, nDone: A.s.nDone, rows: A.sRows, stat: A.s.stat }));
-  ok(!B.s.err && B.sRows.lite === 0 && B.sRows.full427 >= 1 && A.sRows.bytes < B.sRows.bytes, '끔 = 종전 꼴(`t2200` 없음 · `$all._t427R`) · 켬 행이 더 작음', J({ on: A.sRows.bytes, off: B.sRows.bytes, offRows: B.sRows }));
+  ok(!B.s.err && B.sRows.lite === 0 && B.sRows.full427 >= 1 && A.sRows.bytes < B.sRows.bytes, '끔 = 종전 꼴(`t2200` 없음 · `$all._t427R`) · 켬 행이 더 작음', J({ on: A.sRows.bytes, off: B.sRows.bytes, offRows: B.sRows, offSave: { err: B.s.err, nDone: B.s.nDone, h427: B.s.h427, sv: B.s.sv, waited: B.s.waited, jobs: B.s.jobs, t731: B.s.t731 } }));
   console.log('\n③ 켬 → 죽임 → 켬으로 다시 뜸');
   const sa = same(A.s.d, A.b.d);
   ok(!A.b.err && A.b.stat.rebuilt >= 3 && A.b.stat.loadLite >= 3 && A.b.stat.pend === 0, '[상황] 첫 틱 앞 다시 넓힘(시작 점만 실린 집합)', J({ err: A.b.err, stat: A.b.stat }));

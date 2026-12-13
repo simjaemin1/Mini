@@ -1676,13 +1676,23 @@ function _t1340Enc(x, C, d) {
   if (x instanceof Map) { const a = []; for (const [k, v] of x) a.push(_t1340Enc(k, C, d + 1), _t1340Enc(v, C, d + 1)); return { $M: a }; }
   if (x instanceof Set) { const a = []; for (const v of x) a.push(_t1340Enc(v, C, d + 1)); return { $S: a }; }
   if (Array.isArray(x)) return x.map((v) => _t1340Enc(v, C, d + 1));
-  if (ArrayBuffer.isView(x)) return { $A: x.constructor.name, v: Array.from(x) };
+  if (ArrayBuffer.isView(x)) return { $A: x.constructor.name, v: _t2228Arr(x) };   // ★[T2228] 값 · 글자 같음 — `Array.from` 대신 한 번에 잡은 배열에 줄로 옮김(아래 주석)
   if (C.npc.has(x)) return { $npc: C.npc.get(x) };
   if (x.pid != null && C.P && C.P.get(x.pid) === x) return { $pid: x.pid };
   if (x.npcs && x.name != null && C.ev.get(x.name) === x) return { $ev: x.name };
   if (Number.isFinite(x.dbId) && C.sv.get(x.dbId) === x) return { $sv: x.dbId };
   const pr = Object.getPrototypeOf(x); if (pr !== Object.prototype && pr !== null) throw new _T1340Skip(pr && pr.constructor ? pr.constructor.name : '?');
   const o = {}; for (const k of Object.keys(x)) { const v = x[k]; if (typeof v === 'function') continue; o[k] = _t1340Enc(v, C, d + 1); } return o;
+}
+// ★★[T2228 2026-12-14 · S3 · 손잡이 없음 · 저장 글자 바이트 같음] **날 마감 원자 저장 틱의 가장 큰 덩이 — 닿음 집합 `seen`(Uint8Array) 옮기기.**
+//   마을 행 `$all` 의 집 닿음 집합 `_t427R` · 미리 넓힌 집합 `_t719N` 은 넓히기 상태 785 개 · 상태마다 `seen` 16,641 칸(로컬 꼴 live-d100b · 행 43 MB 가운데 26 MB)이다.
+//   `Array.from(타입 배열)` 은 이터레이터 길로 돌아 785 개에 약 290 ms · 미리 잡은 배열에 줄로 옮기면 약 60 ms(같은 배열 · 같은 JSON 글자).
+//   T2228 실제 시계 판: 날 마감 원자 저장 틱 1,462 ms 가운데 `_t1340Enc` 제 몫 292 ms. DataView 는 이터러블이 아니라 종전처럼 `Array.from`(같은 던짐).
+function _t2228Arr(x) {
+  if (x instanceof DataView) return Array.from(x);
+  const n = x.length, v = new Array(n);
+  for (let i = 0; i < n; i++) v[i] = x[i];
+  return v;
 }
 function _t1340Dec(x, C) {
   if (Array.isArray(x)) return x.map((v) => _t1340Dec(v, C));
@@ -6698,9 +6708,16 @@ function _t1061WalkAudit() {
   }
   return { n, mismatch: bad, first };
 }
+//   ★[T2220] 계측만(값 무변) — 콜드 횟수 · 서로 다른 콜드 쌍 · 그 가운데 지금 캐시에 남은 쌍 · 남은 쌍 가운데 DB 에 없는 쌍(test-route-persist ① — 한 번 훑기 ㉰ 가 버린 쌍은 DB 줄도 지운다)
+function _t2220Cold() {
+  const o = { n: _probe.routeCold | 0, keys: _routeColdK.size, live: 0, liveNoDb: -1 };
+  for (const k of _routeColdK) if (state.routeCache && state.routeCache.get(k) !== undefined) o.live++;
+  if (state.db && state.db.getTradeRoutes) { try { const sig = state._routeSig || (state._routeSig = _routeSig()), D = new Set((state.db.getTradeRoutes(state.zoneId, sig) || []).map((r) => String(r.pair))); o.liveNoDb = 0; for (const k of _routeColdK) if (state.routeCache && state.routeCache.get(k) !== undefined && !D.has(k)) o.liveNoDb++; } catch (e) {} }
+  return o;
+}
 function routeDebug(opts) {
   const o = opts || {};
-  const out = { mem: state.routeCache ? state.routeCache.size : 0, sig: state._routeSig || null,
+  const out = { mem: state.routeCache ? state.routeCache.size : 0, cold: _t2220Cold(), sig: state._routeSig || null,
                 warmLeft: state.routeWarmQ ? state.routeWarmQ.length : -1, warmTotal: state.routeWarmTotal || 0, ...(T1440_ROAD_RULE ? { t1952: t1952Stat() } : {}),
                 // ★[T42-b] **지금 도는 예산 그 자체**를 말한다(하네스가 사본을 만들지 않게 — T1 `/perf` 의 sliceMs 와 같은 규약).
                 warmGapMs: ROUTE_WARM_GAP_MS, warmIdleMs: ROUTE_WARM_IDLE_MS, warmOn: ROUTE_WARM,
@@ -6772,6 +6789,29 @@ function routeDebug(opts) {
     }
     out.audit1952 = { n, mismatch: bad, first, miss, q: _t1952Q.length };
   }
+  //   ★★[T2220 · PM 결정 족보 1343 ① · 1644] 켬 — 캐시 길 감사(③ · ③b): 이미 난 길은 그대로 둔다(곁 구조물이 바뀐 뒤 새로 판 길과 달라도 된다).
+  //     ⓐ 지금 지도에서 재개형 = 동기 문(둘 다 새로 판다 · 바이트) ⓑ 캐시 길이 지금 규칙에 맞음(`_t1440Step1Ok`) ⓒ 캐시 길이 지금 걸음 2 표에서 안 막힘(`RoadRule.clearRoute`)
+  //     캐시 ≠ 지금 새로 판 길(`computeRoutePts`)은 표(diff). `persistFixed` = 규칙이 고친 쌍(`_t1952Fixed`)만 · 아니면 캐시 앞 N 쌍.
+  if (o.persist > 0 && T1440_ROAD_RULE && state.routeCache) {
+    if (_T1959_BAIT.has('blk')) {   // @bait 미끼 'blk' — 캐시 길 한 쌍 가운데 칸에 막는 조각을 길 표에만 세운다(캐시는 안 버림) → ⓒ 가 빨개야
+      for (const [, pts] of state.routeCache) { if (!pts || pts.length < 3) continue; const m = pts[pts.length >> 1]; RoadRule.sAdd('t2220bait', RoadRule.pieceCells([[Math.floor(m.x / SZ), Math.floor(m.y / SZ)]]), 'V'); break; }
+    }
+    const P = { n: 0, sync: 0, syncFirst: '', rule: 0, ruleFirst: '', blk: 0, blkFirst: '', diff: 0, diffFirst: '', miss: 0 };
+    const keys = o.persistFixed ? [..._t1952Fixed] : [...state.routeCache.keys()].slice(0, o.persist);
+    for (const key of keys) {
+      const p = key.split('_'); const a = state.byDbId.get(+p[0]), b = state.byDbId.get(+p[1]);
+      if (!a || !b || !state.routeCache.has(key)) { P.miss++; continue; }
+      const pts = state.routeCache.get(key), x0 = a.ccx * SZ + SZ / 2, y0 = a.ccy * SZ + SZ / 2, x1 = b.ccx * SZ + SZ / 2, y1 = b.ccy * SZ + SZ / 2;
+      let re = null; try { _pathJob = null; let r; do { r = _routeResume('audit:' + key, x0, y0, x1, y1, 0, 0); } while (!r.done); re = r.pts; } finally { _pathJob = null; }
+      const sy = _computeRoutePts1(x0, y0, x1, y1);
+      P.n++;
+      if (JSON.stringify(re || null) !== JSON.stringify(sy || null)) { P.sync++; if (!P.syncFirst) P.syncFirst = key; }
+      if (pts && !_t1440Step1Ok(key, pts)) { P.rule++; if (!P.ruleFirst) P.ruleFirst = key; }
+      if (pts && !RoadRule.clearRoute(pts, null)) { P.blk++; if (!P.blkFirst) P.blkFirst = key; }
+      if (JSON.stringify(computeRoutePts(x0, y0, x1, y1) || null) !== JSON.stringify(pts || null)) { P.diff++; if (!P.diffFirst) P.diffFirst = key; }
+    }
+    out.persist = P;
+  }
   if (o.audit > 0 && state.routeCache) {
     let n = 0, bad = 0, first = '';
     for (const [key, pts] of state.routeCache) {
@@ -6794,11 +6834,13 @@ function _routeKey(aVil, bVil) {
   const fwd = aVil.dbId <= bVil.dbId;
   return { fwd, key: fwd ? `${aVil.dbId}_${bVil.dbId}` : `${bVil.dbId}_${aVil.dbId}` };
 }
+const _routeColdK = new Set();   // ★[T2220] 계측 — `routeDebug().coldKeys`(test-route-persist ①)
 function _routeStore(key, pts, s, t, workMs) {
   // ★[T85] 콜드 셈은 **판 길이 실제로 나온 그 자리**에서 한다(종전엔 미스 진입에서 셌다).
   //   재개형은 중간에 슬롯을 뺏기면 그 쌍을 처음부터 다시 파는데, 진입에서 세면 그때 **두 번** 세어진다.
   //   "몇 쌍을 팠나"는 완주 수가 답이다 — 동기 문에서는 값이 종전과 똑같다(미스 = 완주 1회).
   _probe.routeCold++;
+  _routeColdK.add(key);   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
   // ★[T42] **물려받은 쌍을 다시 파면** 영속이 헛일이다 — 그 사건만 따로 센다(하네스가 0 을 요구한다).
   if (state._routePrimedKeys && state._routePrimedKeys.has(key)) _probe.routeColdPrimed++;
   state.routeCache.set(key, pts || null);

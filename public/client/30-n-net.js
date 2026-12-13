@@ -1264,7 +1264,9 @@
       }
     } else if (msg.type === 'inventory') {
       // ★[원장 승격] 스칼라·원장·로트는 **한 메시지 = 한 스냅샷**이다. 따로 받으면 반드시 어긋난다.
+      const _invPrev = inventory;
       inventory = msg.inventory;
+      if (typeof onbMinedNote === 'function') onbMinedNote(_invPrev, inventory);   // ★[T2236] 연장으로 여러 개 캤으면 한 줄 알림(읽기만)
       if (msg.ledger) myLedger = msg.ledger;
       if (msg.lots) myLots = msg.lots;
       updateHud(); renderCraftPanel(); if (cookOpen) renderCookPanel();
