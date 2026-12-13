@@ -3370,6 +3370,7 @@ function sendCorpsesInit(ws) {
 
 // 부패 cleanup — 30초마다
 setInterval(() => {
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [cid, c] of corpses) {
     if (now - c.spawnTime > CORPSE_DECAY_MS) {
@@ -16370,6 +16371,7 @@ for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUI
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
 setInterval(() => {
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [gid, gi] of groundItems) {
     // ★★[T43 · §12] 죽은 자리의 **짐꾸러미는 안 사라진다** — *"짐은 그 자리에 낙하(디스폰 금지)"*.
@@ -22232,6 +22234,9 @@ let _t2104Ran = false;
 //   ④ 밭 그림 단계 기준 `claims[].sownAt`(90초 그림). 셋 다 클라는 절대 시각을 안 읽는다(서버가 단계 · 지움만 보냄) — 다시 실을 것 0.
 //   한 번 훑어 더함(깬 첫 틱 한 번 · 틱마다 셈 0). 손님 좀비 끊김(`lastSeen`)은 안 만짐(PM 결정 — 연결이 실제로 끊긴 것).
 const _t2192Stat = { n: 0, ms: 0, gi: 0, corpse: 0, sown: 0 };
+// ★[T2192 덧 · 2026-12-13] 쓸기 둘(땅 물건 5초 · 주검 30초)이 깬 첫 게임 틱보다 먼저 돌 때(얼기 전 마지막 틱 뒤 33 ms 안에 쓸기 차례가 걸린 경우) —
+//   쓸기 머리에서 같은 guard 를 한 번 묻는다. 틈이 문턱(120초) 밑이면 0(무동작) · 민 뒤에는 `lastTick` 이 밀려 게임 틱 guard 가 다시 밀지 않는다(두 번 밂 0).
+function _t2192Pre() { if (!_T2097R.ON || !_t2104Ran) return 0; const _sh = _T2097R.guard(Date.now(), lastTick, ZONE_ID); if (_sh) { lastTick += _sh; _t2192Shift(_sh); } return _sh; }
 function _t2192Shift(sh) {
   if (!(sh > 0)) return;
   _t2192Stat.n++; _t2192Stat.ms += sh;
