@@ -1,0 +1,4 @@
+2931.55 {"all":11,"playerVillageWithdraw":2,"_t732Wrap":4,"doEat":6}
+3640.73 {"all":5,"_t732Wrap":3,"playerVillageWithdraw":1,"doEat":2}
+4244.24 {"all":5,"playerVillageWithdraw":1,"_t732Wrap":1,"_t1996Write":1,"doEat":2}
+4782.44 {"all":4,"_t732Wrap":1,"doEat":2}

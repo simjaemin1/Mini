@@ -9912,6 +9912,16 @@ function _meanDay(t) {
 //   ⇒ 표는 `EXP.BACK+1` 칸을 넘지 않는다. 창 밖은 **연평균 × 일수**로 잇는다 —
 //     기준온도를 "연평균 노출 1" 로 잡아 뒀으므로 그 근사는 곧 **종전 '일수' 모델**이고,
 //     보관일이 가장 긴 씨앗(365일)도 창(기본 800일) 안에 있어 실제로는 근사를 안 탄다.
+// ★★[T2139 2026-12-12 · S3 · 손잡이 없음 · 값 같음] **떠난 창의 하루치 노출을 기억한다** — 다시 뜬 판의 묵은 로트(얻은 날이 지금보다 수만 날 앞)를 정산하면
+//   `exposureAt` 이 지금 날과 그 로트의 날을 번갈아 물어 창이 앞뒤로 뛰고, 뛸 때마다 창 하나(하루치 노출 800번 = 기온 곡선 24 조각씩)를 처음부터 다시 쌓았다
+//   (실제 시계 판 T2139 m2: 1분에 창 918번 · 날 마감 머리 · 꼬리 교역 1.4 · 1.6초 · 마을 생활 틱 `noteNow`).
+//   창을 옮기는 규칙 · 바탕 값(`base`) · 더하는 차례는 그대로 두고, 하루치 값(`dayExposure` — 같은 (날, 고도, 완충) = 같은 수 · 주사위 0)만 떠난 창 둘에서 꺼내 쓴다
+//   ⇒ 같은 수를 같은 차례로 더한다 = 누적 값 비트 같음. 기억은 떠난 창 둘까지(창 하나 = 표 한 벌 길이 · 새 수 0).
+function _t2139Dx(t, last) {
+  const M = t.mem;
+  if (M) for (const m of M) { const i = last - m.a; if (i >= 0 && i < m.dx.length) return m.dx[i]; }
+  return dayExposure(last - t.sh, t.e, t.w);   // ★[T2133 합침] 표는 밀림(sh)마다 따로 — 기억도 그 표의 밀림으로 센 하루치(글자는 T2133 하네스 닻 그대로)
+}
 function cumExposure(day, elevKm, damp) {
   const x = Number(day);
   if (!Number.isFinite(x)) return 0;
@@ -9919,24 +9929,27 @@ function cumExposure(day, elevKm, damp) {
   const sh = _t2133Sh ? (Math.round(+_t2133Sh()) || 0) : 0;
   const t = _tbl(elevKm, damp, sh);
   const SPAN = EXP.BACK;
-  if (t.a === null) { t.a = d - SPAN; t.c = [0]; }        // 처음 물은 날에서 뒤로 창 하나
+  if (t.a === null) { t.a = d - SPAN; t.c = [0]; t.dx = []; }        // 처음 물은 날에서 뒤로 창 하나
   // ★너무 멀리 뛰었다 — 열거하지 않고 **창을 옮긴다**. 옮기면서 원점의 뜻(절대 누적)은 유지한다.
   if (d < t.a - SPAN || d > t.a + t.c.length - 1 + SPAN) {
     const md = _meanDay(t);
     const base = t.c[0] + (d - SPAN - t.a) * md;
-    t.a = d - SPAN; t.c = [base];
+    if (t.dx) { t.mem = [{ a: t.a, dx: t.dx }].concat((t.mem || []).slice(0, 1)); }   // ★[T2139] 떠나는 창의 하루치 노출(아래)
+    t.a = d - SPAN; t.c = [base]; t.dx = [];
   }
   const need = frac > 0 ? d + 1 : d;                       // ★[T732] 소수 날이면 그 다음 날 칸까지(그날 하루치 = 이웃 두 칸의 차 — 날마다 한 번만 센다)
   while (t.a + t.c.length - 1 < need) {                    // 앞으로만 늘린다
     const last = t.a + t.c.length - 1;
-    t.c.push(t.c[t.c.length - 1] + dayExposure(last - t.sh, t.e, t.w));
+    const x = _t2139Dx(t, last);
+    t.c.push(t.c[t.c.length - 1] + x);
+    if (t.dx) t.dx.push(x);
   }
   const base = (d < t.a) ? (t.c[0] - (t.a - d) * _meanDay(t)) : t.c[d - t.a];
   //   ★[T732] 소수 날 몫 — 그날 하루치(표의 이웃 두 칸 차 = 쌓을 때 더한 그 `dayExposure(d)`) × 지난 몫. 창 밖이면 종전대로 바로 센다.
   const dayX = !(frac > 0) ? 0 : ((d >= t.a && d + 1 - t.a < t.c.length) ? t.c[d + 1 - t.a] - t.c[d - t.a] : dayExposure(d - t.sh, t.e, t.w));
   // 창이 길어지면 왼쪽을 자른다 — `c` 는 **절대 누적**이라 잘라도 값의 뜻이 안 바뀐다.
   const MAXLEN = 2 * SPAN + 2;
-  if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; }
+  if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; if (t.dx) t.dx = t.dx.slice(cut); }
   return frac > 0 ? base + frac * dayX : base;
 }
 // 계측용 — 하네스가 "표가 적중했는가"를 세려면 필요하다.
@@ -19033,7 +19046,7 @@ function _ironWeaponCapable(v) {
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
 }
-// ★★[T2114 · 끔 기본 · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE=1` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
+// ★★[T2114 · 켬 기본(T2151 · `=0` 끔) · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
 //   T2109: 갑옷장이는 원석이 없어 58 ~ 94 % 놀고(생산 줄 투입 문) · 대장장이는 병기고 청동 몫이 차 94 ~ 99 % 논다(주조 문) —
 //   그런데 세우는 문(`pickDeficitJob_rational` 의 대장장이 · 갑옷장이 줄)과 값 표의 붙듦(`case 'smith'` · `'armorsmith'`)은 그 조건을 안 읽고 목표 수만 본다.
 //   이 함수는 생산 줄(`tickVillage` 의 대장장이 갈래 · 범용 갈래)의 문을 **글자 그대로 읽기만** 옮긴다 — 새 수 · 새 문턱 0 · 상태를 안 바꾼다.
@@ -19044,7 +19057,7 @@ function _ironWeaponCapable(v) {
 //   ⚠원석 쪼개기 정리(`migrateOre`)는 안 부른다 — 두 부르는 자리 모두 바로 앞에서 `smithTarget` → `smeltTarget` 이 이미 불렀다.
 //   ⚠`_secF` = 생산 줄과 같은 식(`_foodSecF` — 생산 줄 6341 의 두 줄과 같은 식 · 부르는 때의 곳간).
 //   끔 = 이 함수가 안 불린다 = 종전 글자 값.
-const T2114_DOOR_CAN_MAKE = (typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '1');
+const T2114_DOOR_CAN_MAKE = !(typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function _t2114SmeltCan(v) {   // 녹일 수 있는 원석 양(못 녹이면 0 — ★[T2122] 몇 사람이 녹일 수 있나를 이 양으로 센다)
   if (_t1249NoSmelt(v)) return 0;
   let have = 0;
@@ -21019,11 +21032,11 @@ function toolDepCount(v) {
 //   도구(석기) 수요: 사용마모+감가를 메우는 흐름(구 smithTarget 로직) — 인구·도구의존 비례.
 //   무기 수요: 청동/철 없는 마을(금속 미보유)에서 전사·사냥꾼용 마제석검·활을 석공이 공급(저티어 자급 무기).
 //   석공 있으면 도구·무기 대량 공급 → 농부가 자급에 시간 안 써 농사 전념(분업).
-// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(끔 기본 · '1' 만 켬 · 새 수 0).
+// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(T2151 켬 기본 · '0' 만 끔 · 새 수 0).
 //   S2 T2087: 정본 1020 농촌 석공 하루 순 석기 0.23 · 0.31 · 0.35(칼 먼저 · 덮음 깎임 · 세금) → 식이 석공을 30 ~ 50 % 적게 불렀다.
 //   누계 칸 `v._t2094 = [곳간에 든 석기 누계, 석공-날 누계]` — 석공이 있고 석기 곳간 ÷ 도구 쓰는 이 ≤ 2.5(TOOL_GLUT_X · 깎임 없는 날)인 날만 더한다.
 //   그날 든 석기는 `v._t2094Day`(생산 줄이 쌓고 이튿날 틱 머리에서 닫는다). 둘 다 마을 객체 칸이라 econ 저장(serializeEcon 전부 칸)에 실린다.
-const T2094_MASON_REAL_OUT = (typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '1');
+const T2094_MASON_REAL_OUT = !(typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function t2094Close(v) {
   const made = v._t2094Day || 0; v._t2094Day = 0;
   let ma = 0, td = 0; for (const n of v.npcs) { const j = n && n.currentJob; if (j === 'mason') ma++; if (JOBS[j] && JOBS[j].toolDependent) td++; }

@@ -1,0 +1,9 @@
+# node bench.js <r1 끝 DB 사본> 0 4 0   (캐시 찬 · 기본 cache_size · 메타 두 행 68.8 MB 라 제품 메타 20 MB 보다 큼)
+{"k":0,"drop":false,"rowsMs":71,"metaMs":196,"commitMs":174,"totMs":440,"readMB":0.1,"writeMB":0.1,"ckptMs":29}
+{"k":1,"drop":false,"rowsMs":166,"metaMs":334,"commitMs":195.3,"totMs":695,"readMB":0.1,"writeMB":267.8,"ckptMs":42}
+{"k":2,"drop":false,"rowsMs":301,"metaMs":445,"commitMs":250.5,"totMs":997,"readMB":122.9,"writeMB":234.5,"ckptMs":40}
+{"k":3,"drop":false,"rowsMs":175,"metaMs":333,"commitMs":236.9,"totMs":745,"readMB":0.1,"writeMB":234.7,"ckptMs":41}
+# node bench.js <같은 사본> 0 3 1   (되풀이마다 sync + drop_caches = 캐시 비움)
+{"k":0,"drop":true,"rowsMs":384,"metaMs":658,"commitMs":0.9,"totMs":1044,"readMB":135,"writeMB":0.1,"ckptMs":2}
+{"k":1,"drop":true,"rowsMs":577,"metaMs":856,"commitMs":219,"totMs":1652,"readMB":135.4,"writeMB":232.9,"ckptMs":36}
+{"k":2,"drop":true,"rowsMs":401,"metaMs":630,"commitMs":241.1,"totMs":1272,"readMB":135.5,"writeMB":234.9,"ckptMs":37}
