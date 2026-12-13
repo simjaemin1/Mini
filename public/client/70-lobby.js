@@ -1282,7 +1282,8 @@ function onbSelfFoodInputs(c) {
   let vvNeed = null;
   try {
     const D = (typeof vvData !== 'undefined' && vvData) || null, P = D && D.projects;
-    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (n.have >= n.need) continue; const id = n.res || n.id || null; if (id && (inv[id] | 0) >= 1) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
+    // ★[T2227] 가방에서 보탤 물건 = 그 자재로 들어가는 내 물건(서버 `give` — 마을 창 「재료 가져오기」 단추와 같은 술어)
+    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (n.have >= n.need) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
   } catch (e) { vvNeed = null; }
   return {
     homeOwn: onbMyHome(c),
