@@ -4012,6 +4012,8 @@ const GROUND_ITEM_LIFETIME_MS = 10 * 60 * 1000; // 10분 자동 소멸
 const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP === '1';
 const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
 const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
+// ★[T2229] welcome `uiCfg.lotFloor.half` — 걸음 배율이 절반(0.5)이 되는 짐 비율(무게 곡선 `Carry.MOVE_CURVE` 에서 거꾸로 셈 · 클라 상수 0) · 켬일 때만 실린다
+function _t2229Half() { const C = Carry.MOVE_CURVE || []; for (let i = 1; i < C.length; i++) { const [x0, y0] = C[i - 1], [x1, y1] = C[i]; if (y0 >= 0.5 && y1 <= 0.5 && y1 !== y0) return +(x0 + (0.5 - y0) * (x1 - x0) / (y1 - y0)).toFixed(4); } return null; }
 function _t2224Has(c, x, y) { return !!(c && c.kind === 'personal' && c.ownerPid && x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); }
 function _t2224Find(x, y) { for (const c of claims.values()) if (_t2224Has(c, x, y)) return c; return null; }
 function _t2224Tag(gi) { const c = _t2224Find(gi.x, gi.y); if (c) { gi._t2224C = c.id; _t2224Stat.tagged++; } return !!c; }
@@ -9828,7 +9830,8 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1020_STOP_MENU !== '0' ? { stopMenu: true } : {}),   // [T1020 · 켬 기본 후보] 맥락 메뉴의 "… 멈추기" 줄은 **누를 때도 멈추기만** 한다(46-h-verbs · 메뉴를 연 뒤 반복이 저절로 멎었으면 새로 시작하지 않는다) · 되돌림 `T1020_STOP_MENU=0` 이면 칸이 없다(옛 토글)
       ...(process.env.T1064_NEXT_STEP !== '0' ? { nextStep: true } : {}),   // [T1064 · 켬 기본 후보] 「지금 할 일」 칸 하나 — 서버가 이미 보내는 대본 상태(onboarding_state · 촌장 첫 인사 · 도착 기록)에서 클라가 다음 행동 한 줄과 그 쪽을 지도 판 밑에 그린다(70-lobby `onbNextRender` · 서버 동작 무변) · 되돌림 `T1064_NEXT_STEP=0` 이면 칸이 없다(옛 welcome · 종전 화면)
       ...(process.env.T1086_FIRST_JOIN !== '0' ? { firstJoin: { cost: CLAIM_COST.personal } } : {}),
-      ...(T1392_FIRST_LOT ? { firstLot: _t1392Cfg() } : {}),   // ★[T1392] 켬 — 첫 집터(한 변 · 값) · 움집 공정 표 둘(간이 · 6×4) · 움집 재료 레시피(서버 표를 옮긴 꼴 · 클라 상수 0)
+      ...(T1392_FIRST_LOT ? { firstLot: _t1392Cfg() } : {}),
+      ...(T2224_LOT_FLOOR_KEEP ? { lotFloor: { half: _t2229Half() } } : {}),   // ★[T2229] 켬 — 제 집터 바닥 짐이 남는다는 알림 + 절반 걸음 짐 비율(「지금 할 일」 "집터에 두고 가십시오" 걸음 · 끔 = 칸 없음 = 종전)   // ★[T1392] 켬 — 첫 집터(한 변 · 값) · 움집 공정 표 둘(간이 · 6×4) · 움집 재료 레시피(서버 표를 옮긴 꼴 · 클라 상수 0)
       ...(process.env.T1204_NOW_WORDS !== '0' ? { nowWords: { cell: BUILDING_SIZE, near: 10 } } : {}),   // [T1204 · 켬 기본 — ★재민 11-07 문 29 ⓑ] 「지금 할 일」 칸이 화살 대신 글로 방위 · 걸음(방위말 `public/dir-word.js` 정본 · 걸음 = 셀 거리 — 1셀 = `BUILDING_SIZE` px = 1m = 한 걸음 · `near` 걸음 안이면 "바로 앞"(카드 T1204 ②) · 쉼터 자리는 온보딩 상태 · 인사의 `shelter` 칸 · `=0` = 종전 화살)
       ...(T1120_NEXT_TOOL ? { nextTool: _t1120Cfg() } : {}),   // [T1120 · 켬 기본 후보] 다음 막힘 — 거절 알림의 `need` 칸을 「지금 할 일」이 잇는 데 쓰는 표(도구 문 `T1065_NEED` · 재료 → 그 일 · 자연물 — 서버 정본을 옮긴 꼴 · 클라 상수 0) · 되돌림 `T1120_NEXT_TOOL=0` 이면 칸이 없다(옛 welcome · T1064 · T1086 칸 그대로)   // [T1086 · 켬 기본 후보] 첫 의뢰 = 빈터 + 마을 사람 권함(onboarding · membership) — 「지금 할 일」 칸이 가입 · 터 잡기 · 집 짓기 단계와 단추를 낸다 · 터 값은 서버 정본(`CLAIM_COST.personal` — 클라 상수 0) · 되돌림 `T1086_FIRST_JOIN=0` 이면 칸 없음(종전 K-2 · T1064 칸)
       ...(T1126_ROCK_YIELD ? { rockYield: { n: RESOURCE_HP_TABLE.rock } } : {}),   // [T1126 · 켬 기본 후보] 바위 하나 = 돌 n 개(hp 한 점 = 돌 하나) — 클라가 남은 hp 비율로 바위 그림을 줄인다(단계 셋 · 새 그림 0) · 되돌림 `T1126_ROCK_YIELD=0` 이면 칸 없음(종전 그림)
@@ -19695,7 +19698,7 @@ function __testBind() {
     doEquipItem, doUnequipItem, wearEquipment, getEquippedEquipment, CARRIER_WEAR_MS, EQUIPMENT_META,
     // ── 원장 승격(2026-08-30) ── 드롭·줍기·바닥 지도를 **정본 그대로**. 하네스가 바닥템을 손으로 빚으면 사본이다.
     tryDropItem, tryPickupItem, groundItems, sendInventory, consumeItem, handlePlayerInput,
-    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
+    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS, half: _t2229Half() }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
     // ★[T124] 심기 — 정본을 그대로 내준다(하네스가 규칙을 다시 짜면 사본이다)
     tryPlantTree, foreignClaimAt, _liveResourceRow, _shapeRegrown, _shapePlantedAll, resourcesByDbId,
     plantSeedList, _t124Plant, PLANT_SEEDS, resources, spawnOneResource,

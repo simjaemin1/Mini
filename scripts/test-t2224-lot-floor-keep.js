@@ -68,7 +68,7 @@ if (ARM) {
   const has = (ids) => ids.filter((k) => G.has(k)).length;
   const cnt = (ids) => ids.reduce((a, k) => a + (G.has(k) ? G.get(k).count : 0), 0);
   const table = () => { try { return ZDB.db.prepare("SELECT name FROM sqlite_master WHERE name = 'lot_floor_items'").all().length ? ZDB.db.prepare('SELECT COUNT(*) n FROM lot_floor_items').get().n : -1; } catch (e) { return -2; } };
-  const out = { arm: ARM, swapN, on: H.t2224().on };
+  const out = { arm: ARM, swapN, on: H.t2224().on, half: H.t2224().half };
   const _now = Date.now;
   const sweepAt = (t) => { Date.now = () => t; try { H._groundSweep(); } finally { Date.now = _now; } };   // 정본 쓸기를 그 시각으로(벽시계만 밂)
   const T0 = Date.now();
@@ -139,6 +139,7 @@ ok(ON.s11.inLeft === ON.drop.inN && ON.s11.inCount === 30, '★① 터 안 돌 3
 ok(ON.s11.outLeft === 0 && ON.drop.outN >= 1, '★① 터 밖 돌 30 — 11분 뒤 사라짐(종전 10분)', `남은 ${ON.s11.outLeft}/${ON.drop.outN}`);
 ok(ON.late.left >= 1, '★② 놓은 뒤 선 터 — 10분 찬 쓸기에서 붙잡음(땅 기준)', `남은 ${ON.late.left}`);
 ok(ON.aband.a20 >= 1 && ON.aband.aU >= 1 && ON.aband.a9 >= 1 && ON.aband.a10 === 0, '★③ 터 포기 — 그 순간부터 10분(9분 뒤 남음 · 10분 넘으면 사라짐)', `20분 ${ON.aband.a20} · 포기 순간 ${ON.aband.aU} · +9분 ${ON.aband.a9} · +10분 ${ON.aband.a10}`);
+ok(ON.half === 2.5, '[T2229] welcome `uiCfg.lotFloor.half` — 걸음 0.5 가 되는 짐 비율을 무게 곡선에서 거꾸로 셈(2.0 → 0.6 · 3.0 → 0.4 사이 = 2.5)', `half ${ON.half}`);
 ok(ON.rows5s === ON.drop.inN && ON.rowsEnd >= 0, '켬 — 쓸기 끝에 꼬리표 짐만 표에 씀(터 밖 짐은 안 씀)', `5초 쓸기 뒤 행 ${ON.rows5s} · 끝 ${ON.rowsEnd}`);
 console.log('\n껐다 켬(같은 DB · 앞 존 내림 → 새 존 부팅)');
 ok(SV.rows === SV.drop.inN && SV.s11.inCount === 30, '④ 앞 존 — 터 안 돌 30 을 표에 씀', `행 ${SV.rows} · 쓴 바이트 ${SV.stat.bytes} · 맞춤 ${SV.flushMs.toFixed(3)} ms`);

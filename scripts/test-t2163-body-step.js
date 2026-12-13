@@ -261,6 +261,9 @@ function quest(src) {
   r.cWood = !!(c1 && c1.claimStep && c1.cItem === 'wood' && c1.txt.indexOf('터를 잡으려면 나무 12개와 돌 8개가 있어야 합니다. 지금 나무 0개와 돌 5개가 있습니다.') >= 0 && c1.txt.indexOf('조잡한 돌도끼') >= 0 && c1.target && c1.target.x === px(5, 5).x); r.cWoodTxt = c1 ? c1.txt : '';
   const c2 = P(CJ({ bag: { wood: 12, stone: 5 }, inv: { wood: 12, stone: 5 }, tools: [{ id: 'p1', type: 'crude_pick', d: 50 }], held: 'p1' }));   // 돌 모자람 · 돌괭이 듦 → 본 바위 쪽 + [E] + 다 모이면 빈터에서 [C]
   r.cStone = !!(c2 && c2.claimStep && c2.cItem === 'stone' && c2.noun === '바위' && c2.target && c2.target.x === px(5, 5).x && /바위 곁에서 \[E\] 키로 돌을 캘 수 있습니다\. 다 모이면 빈터에서 \[C\] 키로 터를 잡습니다\.$/.test(c2.txt)); r.cStoneTxt = c2 ? c2.txt : '';
+  //   [T2229 덧] 터 값 사다리 — 짐이 이미 가벼울 때 한도를 넘었으면 끝에 "짐이 이미 n kg 로 가득합니다(… 남는 자리 0 kg) — 돌 3개(12 kg)를 더 들면 걸음이 더 느려집니다."
+  const c2f = P(CJ({ bag: { wood: 12, stone: 5 }, inv: { wood: 12, stone: 5 }, tools: [{ id: 'p1', type: 'crude_pick', d: 50 }], held: 'p1', weights: { stone: 4, wood: 3 }, carry: { kg: 56, cap: 25, mv: 0.55 } }));
+  r.cFull = !!(c2f && c2f.claimStep && /다 모이면 빈터에서 \[C\] 키로 터를 잡습니다\. 짐이 이미 56 kg 로 가득합니다\(가벼울 때 25 kg · 남는 자리 0 kg\) — 돌 3개\(12 kg\)를 더 들면 걸음이 더 느려집니다\.$/.test(c2f.txt) && !/가득/.test(c2.txt)); r.cFullTxt = c2f ? c2f.txt : '';
   const c3 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 } }));   // 다 있음 · 빈터 밖 → 빈터 쪽
   const c4 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y } }));   // 다 있음 · 빈터 안 → [C]
   const c5 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null } }));
@@ -326,12 +329,24 @@ function quest(src) {
   const kh2 = cl(CJ({ bag: { food: 59, wood: 24, berry: 8 }, weights: WT, carry: { kg: 172, cap: 25, mv: 0.4 } }));
   const kh3 = cl(CJ({ bag: { stone: 49 }, carry: { kg: 196, cap: 25, mv: 0.4 } }));
   const kh4 = cl(CJ({ bag: { stone: 15 }, weights: WT, carry: { kg: 62.5, cap: 25, mv: 0.5 } }));
-  r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 49개(196 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간)
-    && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: 나무 24개(72 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
+  r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간) · [T2229] 터 값 몫(돌 8)을 뺀 41
+    && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: food 59개(41 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'   // [T2229] 나무는 지금 걸음(터에 쓸 나무 모으기) 몫이라 빠짐
     && kh3 === '짐이 무거워 걸음이 절반입니다(짐 196 kg · 가벼울 때 25 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
     && /^짐 63 kg\(가벼울 때 25 kg\) — 걸음이 느립니다\./.test(kh4)
     && ![kc1, kc2, kc3, kh1, kh2, kh3, kh4].some((t) => /곳간|상자/.test(t));
   r.halfTxt = `${kh1} / ${kh2} / ${kh3} / ${kh4}`;
+  //   [T2229] 켬(`lotFloor`) + 내 집터가 보임 — 절반 밑이면 "무거운 ○○ n개는 집터에 내려놓고"(지금 걸음 몫 뺌 · 절반 문턱 cap × half 밑까지 · 두 품목까지) · 모자란 걸음 재료가 집터 바닥에 있으면 "집터에 둔 ○○ n개를 가져오십시오" · 끔 = 종전
+  const LFo = { half: 2.5 }, seen = (items) => ({ seen: true, items: items || {} });
+  const kl1 = cl(CJ({ bag: { stone: 41, food: 23 }, weights: WT, firstJoin: { cost: { wood: 3, stone: 5 } }, lotFloor: LFo, myLotFloor: seen(), carry: { kg: 203, cap: 25, mv: 0.4 } }));
+  const kl2 = cl(CJ({ bag: { stone: 49, wood: 18, food: 23 }, weights: WT, lotFloor: LFo, myLotFloor: seen(), carry: { kg: 271, cap: 25, mv: 0.4 } }));
+  const kl3 = cl(CJ({ bag: { stone: 41, food: 23 }, weights: WT, firstJoin: { cost: { wood: 3, stone: 5 } }, carry: { kg: 203, cap: 25, mv: 0.4 } }));   // 끔(칸 없음)
+  const kl4 = cl(CJ({ bag: { stone: 41, food: 23 }, weights: WT, firstJoin: { cost: { wood: 3, stone: 5 } }, lotFloor: LFo, carry: { kg: 203, cap: 25, mv: 0.4 } }));   // 켬 · 집터 안 보임
+  const kl5 = cl(CJ({ bag: { wood: 12 }, weights: WT, lotFloor: LFo, myLotFloor: seen({ stone: 30 }), carry: { kg: 36, cap: 25, mv: 0.8 } }));   // 터 값 돌 8 모자람 · 집터 바닥에 돌 30
+  r.lotDrop = kl1 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 무거운 돌 36개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
+    && kl2 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 무거운 돌 41개 · 나무 6개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
+    && kl3 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.' && kl4 === kl3
+    && kl5 === '집터에 둔 돌 8개를 가져오십시오 — 집터에서 가방(I 키)을 열고 바닥 칸의 돌을 가방으로 끌어 오면 됩니다.';
+  r.lotDropTxt = `${kl1} / ${kl2} / ${kl3} / ${kl4} / ${kl5}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
 }
@@ -399,6 +414,7 @@ ok(QZ.done, '⑩ 다 모았고 그 마을 안이면 [Shift N] 내기(목표 없�
 console.log('\n⑪ [T2195] 「사유지 터 잡기」 — 모자란 터 값만 사다리 · 다 모이면 빈터에서 [C] · 집터 미리보기는 터 걸음일 때만(제품 `onbClaimFetch` · `onbJoinPlan` · `lotPreviewWant`)');
 ok(QZ.cWood, '★⑪ 나무 0 · 돌 5 → 머리 "터를 잡으려면 나무 12개와 돌 8개 … 지금 나무 0개와 돌 5개" + 돌도끼 사다리 · 자갈 바위 쪽', QZ.cWoodTxt);
 ok(QZ.cStone, '★⑪ 나무 12 · 돌 5 · 돌괭이 듦 → 본 바위 쪽 + [E] + "다 모이면 빈터에서 [C]"', QZ.cStoneTxt);
+ok(QZ.cFull, '★⑪′ [T2229 덧] 터 값 사다리 — 짐이 이미 한도를 넘었으면 끝에 "짐이 이미 n kg 로 가득합니다(… 남는 자리 0 kg) — 돌 3개(12 kg)를 더 들면…" · 한도 밑이면 없음', QZ.cFullTxt);
 ok(QZ.cGo, '⑪ 다 있고 빈터 밖 → 빈터 쪽(터 걸음 꼬리표)', QZ.cGoTxt);
 ok(QZ.cAway, '★⑪ 막힌 칸이 한쪽에 몰렸으면 그 반대쪽 낱말로 "…으로 한두 걸음"(T2195 판 임업2 315초)', QZ.cAwayTxt);
 ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3(고르게) → 마을 가운데 반대쪽으로 "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
@@ -419,6 +435,7 @@ ok(QZ.hReedFar, '⑭ 물가가 덤불보다 멀면 덤불 그대로(가까운 �
 ok(QZ.wetTree, '★⑫ 물가 나무(E 자리 네 칸 물이 나무보다 가까움 — T2208 서버와 같은 셈)는 뒤로 · 나무 너머 물은 안 밀림(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
 ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "버리거나 쓰십시오"(T2224 — 곳간 · 상자 글 뺌) · 터 값 든 터 걸음 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
 ok(QZ.half, '★⑫″ [T2224 덧] 걸음 0.5배 밑 — "걸음이 절반입니다 — 가장 무거운 것: ○○ n개(△ kg)"(돌 49 = 196 kg · 나무 24 = 72 kg > 곡식 59 = 41 kg) · 무게 표 없으면 품목 없이 · 0.5 그 자리는 종전 머리 · 곳간 · 상자 글 0', QZ.halfTxt);
+ok(QZ.lotDrop, '★⑫‴ [T2229] 켬 + 집터 보임 — 절반 밑이면 "무거운 돌 36개는 집터에 내려놓고"(터 값 몫 돌 5 뺌 · 203 → 59 kg < 62.5) · 문턱 못 내려가면 두 품목(돌 41 · 나무 6) · 끔 · 집터 안 보임 = 종전 · 모자란 터 값 돌이 집터 바닥에 있으면 "집터에 둔 돌 8개를 가져오십시오"', QZ.lotDropTxt);
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
 ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
