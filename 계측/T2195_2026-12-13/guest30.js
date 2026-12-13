@@ -62,6 +62,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
   const V = VIL.find((v) => v.name === vname);
   const pg = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
   pg.on('pageerror', (e) => R.errs.push(String(e.message).slice(0, 160)));
+  pg.on('dialog', (d) => { (R.dialogs = R.dialogs || []).push(String(d.message()).slice(0, 80)); d.accept().catch(() => {}); });   // [T2195] 사람은 확인을 누른다(길 비켜 가게 = 기본) — Playwright 기본은 닫기(= 취소)
   await sleep(gi * 5000);
   await pg.goto(`http://localhost:${CPORT}/`, { waitUntil: 'domcontentloaded' });
   await sleep(2500); await pg.fill('#name', `t2173${PH[0]}${gi}`);
