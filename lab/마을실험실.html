@@ -5919,7 +5919,7 @@ function deliverToVillage(a) {
       rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };
   }
   const rewRes = _rewRes, rewPlayerItem = _rewItem0;
-  let rewPaid = 0;
+  let rewPaid = 0, rewN = 0;   // ★[T2185] rewN = 가방에 실제로 든 낱개 수(알림 글이 읽는다 · 값 무변)
   if (rewPlayerItem && c.rew > 0) {
     // ★★★[T59 2026-09-03] **보상도 납품과 같은 짝으로 푼다.**
     //   종전엔 납품만 `unitsOf`(무게)로 환산하고 보상은 **1단위 = 1개**였다 — 다리가 한쪽만 있었다.
@@ -5931,11 +5931,11 @@ function deliverToVillage(a) {
     rewPaid = +(c.rew - (conv.leftUnits || 0)).toFixed(4);
     if (give > 0) {
       v.storage[rewRes] = +(((v.storage[rewRes] || 0) - rewPaid)).toFixed(3);
-      inventory[rewPlayerItem] = (inventory[rewPlayerItem] || 0) + give;
+      inventory[rewPlayerItem] = (inventory[rewPlayerItem] || 0) + give; rewN = give;
     } else { rewPaid = 0; }
   }
   return { ok: true, take: c.take, refused: c.refused, taken: dep.taken, moved: dep.moved,
-    rew: rewPaid, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req };
+    rew: rewPaid, rewN, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req };
 }
 
 module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, briefLine, boardLine, newsLine, traceItem, traceParts,   // ★[T1535] 흔적 줄의 칸
@@ -6765,6 +6765,8 @@ const DERIVED_KG = {
 //   ⚠늦게 부른다(맞물림 금지) · 둘째 인자 `noFp` = 그 파일이 원물 · 비를 물으러 다시 부를 때(되부름 금지).
 let _FP = null;
 function _fp() { if (_FP === null) { try { _FP = require('./fish-preserve'); } catch (e) { _FP = false; } } return _FP || null; }
+let _FG = null;
+function _fg() { if (_FG === null) { try { _FG = require('./fish-grill'); } catch (e) { _FG = false; } } return _FG || null; }   // ★[T2187] 늦게 부른다(맞물림 금지)
 function kgOf(id, noFp) {
   if(OreGoods.isOre(id))return CORE_KG.ore;
   if (!id) return null;
@@ -6777,6 +6779,7 @@ function kgOf(id, noFp) {
   // ★[작물 층] specialty·코어·유도표에 없는 작물/씨앗 — crops 정본에게 묻는다(마지막 갈래).
   if (Crops) { if (Crops.isCrop(id)) return Crops.kgOf(id); if (Crops.isSeed(id)) return Crops.SEED_KG; }
   if (!noFp) { const FP = _fp(); if (FP && FP.ON && typeof FP.kgOf === 'function') { const k = FP.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T1128]
+  { const G = _fg(); if (G && typeof G.isItem === 'function' && G.isItem(id)) { const k = G.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T2187] 구운 어종 = 한 마리 kg × 굽기 잔량비(`fish-grill.js` · 수를 여기 안 적는다)
   return null;
 }
 // 못 찾으면 0 이 아니라 **기본값**을 준다 — 0 이면 "무게 없는 물건"이 조용히 생긴다.
@@ -9458,6 +9461,9 @@ if (Crops) { for (const [k, d] of Object.entries(Crops.shelfMap())) SHELF_DAYS[k
 //   ⇒ 날것(사슴·들짐승고기 · 곰고기) = `D.RAW_FLESH` · 익힌 둘 = `D.COOKED`. 날수를 새로 안 짓는다 — 위 `D` 의 칸을 가리킬 뿐이다.
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) Object.assign(SHELF_DAYS, _GM.shelfMap(D)); }
+// ★[T2187] 구운 어종(`fish-grill.js`) = 조리식 곡선(구운 생선 줄 그대로 · 날수를 새로 안 짓는다)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.shelfMap === 'function') Object.assign(SHELF_DAYS, _FG.shelfMap(D)); }
 
 function shelfOf(item) {
   const s = SHELF_DAYS[item];
@@ -9906,6 +9912,16 @@ function _meanDay(t) {
 //   ⇒ 표는 `EXP.BACK+1` 칸을 넘지 않는다. 창 밖은 **연평균 × 일수**로 잇는다 —
 //     기준온도를 "연평균 노출 1" 로 잡아 뒀으므로 그 근사는 곧 **종전 '일수' 모델**이고,
 //     보관일이 가장 긴 씨앗(365일)도 창(기본 800일) 안에 있어 실제로는 근사를 안 탄다.
+// ★★[T2139 2026-12-12 · S3 · 손잡이 없음 · 값 같음] **떠난 창의 하루치 노출을 기억한다** — 다시 뜬 판의 묵은 로트(얻은 날이 지금보다 수만 날 앞)를 정산하면
+//   `exposureAt` 이 지금 날과 그 로트의 날을 번갈아 물어 창이 앞뒤로 뛰고, 뛸 때마다 창 하나(하루치 노출 800번 = 기온 곡선 24 조각씩)를 처음부터 다시 쌓았다
+//   (실제 시계 판 T2139 m2: 1분에 창 918번 · 날 마감 머리 · 꼬리 교역 1.4 · 1.6초 · 마을 생활 틱 `noteNow`).
+//   창을 옮기는 규칙 · 바탕 값(`base`) · 더하는 차례는 그대로 두고, 하루치 값(`dayExposure` — 같은 (날, 고도, 완충) = 같은 수 · 주사위 0)만 떠난 창 둘에서 꺼내 쓴다
+//   ⇒ 같은 수를 같은 차례로 더한다 = 누적 값 비트 같음. 기억은 떠난 창 둘까지(창 하나 = 표 한 벌 길이 · 새 수 0).
+function _t2139Dx(t, last) {
+  const M = t.mem;
+  if (M) for (const m of M) { const i = last - m.a; if (i >= 0 && i < m.dx.length) return m.dx[i]; }
+  return dayExposure(last - t.sh, t.e, t.w);   // ★[T2133 합침] 표는 밀림(sh)마다 따로 — 기억도 그 표의 밀림으로 센 하루치(글자는 T2133 하네스 닻 그대로)
+}
 function cumExposure(day, elevKm, damp) {
   const x = Number(day);
   if (!Number.isFinite(x)) return 0;
@@ -9913,24 +9929,27 @@ function cumExposure(day, elevKm, damp) {
   const sh = _t2133Sh ? (Math.round(+_t2133Sh()) || 0) : 0;
   const t = _tbl(elevKm, damp, sh);
   const SPAN = EXP.BACK;
-  if (t.a === null) { t.a = d - SPAN; t.c = [0]; }        // 처음 물은 날에서 뒤로 창 하나
+  if (t.a === null) { t.a = d - SPAN; t.c = [0]; t.dx = []; }        // 처음 물은 날에서 뒤로 창 하나
   // ★너무 멀리 뛰었다 — 열거하지 않고 **창을 옮긴다**. 옮기면서 원점의 뜻(절대 누적)은 유지한다.
   if (d < t.a - SPAN || d > t.a + t.c.length - 1 + SPAN) {
     const md = _meanDay(t);
     const base = t.c[0] + (d - SPAN - t.a) * md;
-    t.a = d - SPAN; t.c = [base];
+    if (t.dx) { t.mem = [{ a: t.a, dx: t.dx }].concat((t.mem || []).slice(0, 1)); }   // ★[T2139] 떠나는 창의 하루치 노출(아래)
+    t.a = d - SPAN; t.c = [base]; t.dx = [];
   }
   const need = frac > 0 ? d + 1 : d;                       // ★[T732] 소수 날이면 그 다음 날 칸까지(그날 하루치 = 이웃 두 칸의 차 — 날마다 한 번만 센다)
   while (t.a + t.c.length - 1 < need) {                    // 앞으로만 늘린다
     const last = t.a + t.c.length - 1;
-    t.c.push(t.c[t.c.length - 1] + dayExposure(last - t.sh, t.e, t.w));
+    const x = _t2139Dx(t, last);
+    t.c.push(t.c[t.c.length - 1] + x);
+    if (t.dx) t.dx.push(x);
   }
   const base = (d < t.a) ? (t.c[0] - (t.a - d) * _meanDay(t)) : t.c[d - t.a];
   //   ★[T732] 소수 날 몫 — 그날 하루치(표의 이웃 두 칸 차 = 쌓을 때 더한 그 `dayExposure(d)`) × 지난 몫. 창 밖이면 종전대로 바로 센다.
   const dayX = !(frac > 0) ? 0 : ((d >= t.a && d + 1 - t.a < t.c.length) ? t.c[d + 1 - t.a] - t.c[d - t.a] : dayExposure(d - t.sh, t.e, t.w));
   // 창이 길어지면 왼쪽을 자른다 — `c` 는 **절대 누적**이라 잘라도 값의 뜻이 안 바뀐다.
   const MAXLEN = 2 * SPAN + 2;
-  if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; }
+  if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; if (t.dx) t.dx = t.dx.slice(cut); }
   return frac > 0 ? base + frac * dayX : base;
 }
 // 계측용 — 하네스가 "표가 적중했는가"를 세려면 필요하다.
@@ -10059,6 +10078,9 @@ if (Spoil.Crops) {
 //   (곰고기 · 구운 사슴·들짐승고기 · 삶은 곰고기 — `meat_game` 은 특산 축산이라 이미 로트). 목록 정본은 `server/game-meat.js`(옮겨 적지 않는다).
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) for (const k of _GM.lotItems()) LOT_CORE.add(k); }
+// ★[T2187] 구운 어종도 로트다(상한다 · 목록 정본 `fish-grill.js`)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.lotItems === 'function') for (const k of _FG.lotItems()) LOT_CORE.add(k); }
 // ★★[T725 ② 2026-10-13 · 손잡이 `T725_LOT_KINDS=1` — 없음·빈 값·0 = 끔 = 아래 표를 안 읽는다(main 바이트)] **안 썩는 재료는 로트가 아니다.**
 //   아래 `isLot` 의 특산 규칙(해산물·축산·작물 = 상한다)이 **먹지 않는 재료**까지 통째로 쳐서 깃털·뼈·가죽·모피·삼에
 //   보관일 5일(`spoil` 특산 기본값 `D.DEFAULT`)이 붙었다 — 손에서 그렇게 상하고, 곳간 그림자 로트의 70%가 이들이었다(T716 회부 ②).
@@ -12694,7 +12716,20 @@ module.exports = {
     return vmax * dt;
   }
 
+  // ★★[T2194 · PM 결정 "가장 흔한 걸음(키 하나 = 화면 곧은 쪽 = 세계 두 축)이 나무 줄기에서 멎는 것은 고친다"] **나무 접선 한 걸음** — 서버 `movePlayerStep` · 클라 `predictStep` 이 같은 함수를 부른다.
+  //   (px, py) 에서 (dx, dy) 만큼 가려다 원 콜라이더(중심 cx, cy)에 막혔을 때: 중심 → 나를 향한 반지름에 수직인 두 쪽 가운데 **가던 쪽**으로 **같은 길이** — T194 한 축 갈래의 그 셈 그대로
+  //   (정면 = 내적 0 이면 (−ry, rx) 쪽 · 한 축 갈래와 같은 규칙 — 두 축 입력의 정면은 내적이 0 이 아니라 부동소수 찌꺼기(±1e-15)라
+  //    그대로 부호를 보면 고름이 쪽마다 엇갈린다 ⇒ 길이 × 1e-9 안의 내적은 0 으로 본다). 반지름 · 길이가 0 이면 null.
+  function treeTangent(px, py, dx, dy, cx, cy) {
+    var L = Math.hypot(dx, dy), rx = px - cx, ry = py - cy, rl = Math.hypot(rx, ry);
+    if (!(rl > 1e-6) || !(L > 1e-6)) return null;
+    var tx = -ry / rl, ty = rx / rl;
+    if (tx * dx + ty * dy < -1e-9 * L) { tx = -tx; ty = -ty; }
+    return { x: px + tx * L, y: py + ty * L };
+  }
+
   var API = {
+    treeTangent: treeTangent,
     DEFAULTS: DEFAULTS,
     paramsFrom: paramsFrom,
     maxSpeedOf: maxSpeedOf,
@@ -12802,6 +12837,7 @@ const KCAL_PER_KG = {
   vegetable:  250,   // 뿌리·잎 섞임(무 180 · 아욱 300 사이)
   fruit:      500,   // = berry
   mushroom:   250,   // 표고 생것 250
+  honey:     3040,   // ★[T2187] 꿀 — USDA FoodData Central SR Legacy 169640 "Honey" 304 kcal/100g(벌통에서 뜬 꿀 · 수분 17 %)
   milk:       640,   // 우유 640
   egg:       1430,   // 달걀 1,430(가식부)
   cheese:    3500,   // 경성 치즈 3,500
@@ -13916,10 +13952,10 @@ function consumeFood(v, need) {
 }
 
 // ★★[T2093 2026-12-12 · S8 · PM 결정 "먹을 것은 먹은 만큼 열량이 되어야 한다"] **식단이 먹는 칸** — 위 `consumeFood` 가 실제로 꺼내 먹는 칸인가(글자 그대로 그 갈래들).
-//   손잡이 `T2093_SUBSIST_NO_FOOD`('1' 만 켬 · 끔 = 아무도 안 부름 = 종전 바이트)일 때 v2 `tickSubsistence` 가 이 칸을 건너뛴다 —
+//   손잡이 `T2093_SUBSIST_NO_FOOD`(T2140 켬 기본 · `'0'` 만 끔 = 아무도 안 부름 = 종전 바이트)일 때 v2 `tickSubsistence` 가 이 칸을 건너뛴다 —
 //   자급 인출(특산 `contributes.subsistence` 로 저절로 선 칸 · 손으로 단 `cooked_food`)은 열량으로 안 쳐서 먹을 것이 열량 없이 사라졌다(T2081 봇).
 //   T1725 나무(`T1725_WOOD_NEED` 켬 = 나무 건너뜀)와 같은 꼴 · 새 수 0. 먹을 것이 아닌 칸(돌 · 나무 · 가죽 …)은 이 함수가 false.
-const T2093_SUBSIST_NO_FOOD = (typeof process !== 'undefined' && process.env && process.env.T2093_SUBSIST_NO_FOOD === '1');
+const T2093_SUBSIST_NO_FOOD = !(typeof process !== 'undefined' && process.env && process.env.T2093_SUBSIST_NO_FOOD === '0');   // ★[T2140] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function t2093DietEats(v, r) {
   if (r === 'food' || r === 'fish' || r === 'meat' || r === 'cooked_food') return true;   // 사다리 1 · 2 · 3
   if (r === 'meat_game') return T2081_GAME_EAT;                                         // [T2081] 켬일 때만 식단에 든다
@@ -15306,6 +15342,8 @@ const T1046_WOOD_SHARE = (typeof process !== 'undefined' && process.env && proce
 //   ④ 1인 땔감 d = 고증 수(아래 `FIREWOOD_PC_SRC`) — `fuelNeed` · 짚 상한 · 하급 연료 몫 · 연료 K 의 1인 수요가 같은 한 함수 `_firewoodPC()` 를 읽는다.
 //   ⑤ 재생 배수 k — `server/chunk.js REGROW.REGROW_K`(T1107 과 같은 자리 하나 · 손잡이 `T1135_REGROW_K` · 켬이면 k 미설정 = 1 — 종 시계 그대로 · 로지스틱 끔).
 const T1135_FUEL_EQ = (typeof process !== 'undefined' && process.env && process.env.T1135_FUEL_EQ === '1');
+// ★[T2183] 서버 곁일 나무(`T2154_SIDE_SITES` 켬 · villages.js)가 그날 모자람을 재게 — 어제 땔감 바람(`_t2154Want`) · 땔감 통나무(`_t2154FW`) · 땔감 밖 나무 쓰임(`_t2154Oth`)을 마을 칸에 적는다(끔 = 무동작 · 값 무변 · 랩은 env 없음 = 끔).
+const T2154_SIDE_SITES_E = (typeof process !== 'undefined' && process.env && process.env.T2154_SIDE_SITES === '1');
 //   ④ 고증 d — 1955년 남한 가정용 연료(나무와 가지 등) 약 1천만 ㎥(국가기록원 산림녹화 기록 "산림 황폐화 직접 원인"
 //      https://theme.archives.go.kr/next/forest/background/immediateCausesOfDeforestation.do) ÷ 1955년 추계인구 21,526,374
 //      (국가기록원 인구정책 통계 https://theme.archives.go.kr/next/populationPolicy/statisticsPopup_01.do) × 신갈나무 기본밀도 0.663 g/cm³
@@ -17214,6 +17252,13 @@ const T1650_WOOD_VALUE = !!(T1642_WOOD_SHARE && typeof process !== 'undefined' &
 //   ⓑ 나무 v2 목표의 생존 몫 항(사람 × 0.05 × 날 수) 자리 = 그날 바란 땔감 통나무(땔감 바람 − 짚 − 잔가지 · `_fuelCov` 가 세는 그 양 — 땐 양이 아니라 바란 양) × 같은 날 수.
 //   바란 양은 연료 단계가 `v._t1725Want` 에 적는다(그날 피커 · 교역 · 썩음보다 앞). 지난 쓰임 · 파생 · 짓기 · 겨울 항은 그대로. 새 수 0.
 const T1725_WOOD_NEED = (typeof process !== 'undefined' && process.env && process.env.T1725_WOOD_NEED === '1');
+// ★★[T2179 2026-12-13 · S16 · T2177 훅 팔 → 손잡이 · PM 결정] 손잡이 `T2177_WOOD_AHEAD`(끔 기본 · 미설정 · `'0'` = 종전 바이트 · `'1'` = 90날 · 양의 정수를 주면 그 날 수) —
+//   나무 목표의 생존 몫 항(v2 `_t1725Subs` 나무 갈래 · 값 · 포만 감산 · 썩음 문턱이 같이 읽는 한 함수)을 max(종전, **다가오는 H 날 땔감 바람**)으로.
+//   다가오는 H 날 땔감 바람 = 그날 1인 땔감 바탕(`_homeN × _firewoodPC()` · 아래 연료 단계가 `v._t2177B` 로 남김) × Σ_{t=1..H}(1 + `FUEL_COLD_W` × 추위(날 + t))
+//   (추위 = v2 `coldStressAt` — 그날 마을 추위와 같은 기온 식 · v2 마을 몸통이 `v._t2177Ah` 로 남김 · 제련 · 짚 · 하급 연료 몫은 안 뺀다).
+//   종전 목표(사람 × 0.05 × 30 = 한 사람 1.5 통나무 · 겨울 13날치)는 그날 쓰임도 다가오는 겨울도 안 읽었다(T2177 표 ㉯).
+//   새 수 90 = 석 달 = 겨울 한 철(12 ~ 2월) — 고증: 입동 무렵 장작을 미리 넉넉히 들여놓았다(국가기록원 겨울나기 기획 · 20세기 기록 · T2177 보고).
+const T2177_WOOD_AHEAD = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T2177_WOOD_AHEAD : ''; if (!x || x === '0') return 0; if (x === '1') return 90; const n = Math.floor(Number(x)); return n > 0 ? n : 0; })();
 /** 남은 그루(econ 단) — 서버: 둘레 서 있는 그루 · 랩: 표 S0 × 서 있는 비 · 모르면 무한. */
 function t1650StandUnits(v) {
   const T = t1617Trees(), S = v && v._t1642Stand;
@@ -19023,7 +19068,7 @@ function _ironWeaponCapable(v) {
   //   희소성은 문턱이 아니라 **공급**이 표현한다(주요 광맥에 철 0 → NPC 철은 플레이어 유입뿐).
   return (v.storage && v.storage.iron || 0) >= 0.4;
 }
-// ★★[T2114 · 끔 기본 · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE=1` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
+// ★★[T2114 · 켬 기본(T2151 · `=0` 끔) · S2 · PM 족보 1529] `T2114_DOOR_CAN_MAKE` — **세우는 문이 "오늘 낼 수 있는가"를 읽는다.**
 //   T2109: 갑옷장이는 원석이 없어 58 ~ 94 % 놀고(생산 줄 투입 문) · 대장장이는 병기고 청동 몫이 차 94 ~ 99 % 논다(주조 문) —
 //   그런데 세우는 문(`pickDeficitJob_rational` 의 대장장이 · 갑옷장이 줄)과 값 표의 붙듦(`case 'smith'` · `'armorsmith'`)은 그 조건을 안 읽고 목표 수만 본다.
 //   이 함수는 생산 줄(`tickVillage` 의 대장장이 갈래 · 범용 갈래)의 문을 **글자 그대로 읽기만** 옮긴다 — 새 수 · 새 문턱 0 · 상태를 안 바꾼다.
@@ -19034,7 +19079,7 @@ function _ironWeaponCapable(v) {
 //   ⚠원석 쪼개기 정리(`migrateOre`)는 안 부른다 — 두 부르는 자리 모두 바로 앞에서 `smithTarget` → `smeltTarget` 이 이미 불렀다.
 //   ⚠`_secF` = 생산 줄과 같은 식(`_foodSecF` — 생산 줄 6341 의 두 줄과 같은 식 · 부르는 때의 곳간).
 //   끔 = 이 함수가 안 불린다 = 종전 글자 값.
-const T2114_DOOR_CAN_MAKE = (typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '1');
+const T2114_DOOR_CAN_MAKE = !(typeof process !== 'undefined' && process.env && process.env.T2114_DOOR_CAN_MAKE === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function _t2114SmeltCan(v) {   // 녹일 수 있는 원석 양(못 녹이면 0 — ★[T2122] 몇 사람이 녹일 수 있나를 이 양으로 센다)
   if (_t1249NoSmelt(v)) return 0;
   let have = 0;
@@ -19371,6 +19416,7 @@ function tickVillage(v, day) {
   {
     const d = v._consDay, e = v._consEMA || (v._consEMA = {});
     if (d) {
+      if (T2154_SIDE_SITES_E) v._t2154Oth = Math.max(0, (d.wood || 0) - (v._t2154FW || 0));   // ★[T2183] 어제 땔감 밖 나무 쓰임(집 · 수리 · 노 …)
       for (const r in e) if (!(r in d)) e[r] *= (29 / 30);   // 오늘 키 없는 재화도 감쇠(소비 중단 → 수요 자연 소멸)
       for (const r in d) { e[r] = (e[r] || 0) * (29 / 30) + d[r] * (1 / 30); d[r] = 0; }
     }
@@ -20517,6 +20563,8 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   v.storage.wood = Math.max(0, (v.storage.wood || 0) - fuelFromWood);
   _cons(v, 'wood', fuelFromWood);   // ★flow-EMA(연료 목재)
   v._fuelCov = fuelNeed > 0 ? (strawFuel + _lowFuel + fuelFromWood) / fuelNeed : 1;
+  if (T2177_WOOD_AHEAD) v._t2177B = _homeN * _firewoodPC();   // ★[T2179] 켬 = 그날 1인 땔감 바탕(v2 나무 목표가 다가오는 날 추위를 곱한다 · 끔 = 무동작)
+  if (T2154_SIDE_SITES_E) { v._t2154Want = Math.max(0, fuelNeed - strawFuel - _lowFuel); v._t2154FW = fuelFromWood; }   // ★[T2183] 그날 땔감 바람 · 땔감 통나무(서버 곁일 나무가 읽음)
   if (T1725_WOOD_NEED) v._t1725Want = Math.max(0, fuelNeed - strawFuel - _lowFuel);   // ★[T1725 ⓑ] 그날 바란 땔감 통나무(나무 목표의 생존 몫 항 자리 · 끔 = 무동작)
   if (T1283_WOOD_DEMAND) { v._t1283Fuel = fuelNeed; v._t1283FuelShort = Math.max(0, fuelNeed - (strawFuel + _lowFuel + fuelFromWood)); }   // ★[T1283] 그날 땔감 바람 · 못 땐 몫
 
@@ -21009,11 +21057,11 @@ function toolDepCount(v) {
 //   도구(석기) 수요: 사용마모+감가를 메우는 흐름(구 smithTarget 로직) — 인구·도구의존 비례.
 //   무기 수요: 청동/철 없는 마을(금속 미보유)에서 전사·사냥꾼용 마제석검·활을 석공이 공급(저티어 자급 무기).
 //   석공 있으면 도구·무기 대량 공급 → 농부가 자급에 시간 안 써 농사 전념(분업).
-// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(끔 기본 · '1' 만 켬 · 새 수 0).
+// ★[T2094] 석공 수 식의 "석공 1인 하루 석기 0.5" 가정 대신 그 마을이 실제로 낸 양(T2151 켬 기본 · '0' 만 끔 · 새 수 0).
 //   S2 T2087: 정본 1020 농촌 석공 하루 순 석기 0.23 · 0.31 · 0.35(칼 먼저 · 덮음 깎임 · 세금) → 식이 석공을 30 ~ 50 % 적게 불렀다.
 //   누계 칸 `v._t2094 = [곳간에 든 석기 누계, 석공-날 누계]` — 석공이 있고 석기 곳간 ÷ 도구 쓰는 이 ≤ 2.5(TOOL_GLUT_X · 깎임 없는 날)인 날만 더한다.
 //   그날 든 석기는 `v._t2094Day`(생산 줄이 쌓고 이튿날 틱 머리에서 닫는다). 둘 다 마을 객체 칸이라 econ 저장(serializeEcon 전부 칸)에 실린다.
-const T2094_MASON_REAL_OUT = (typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '1');
+const T2094_MASON_REAL_OUT = !(typeof process !== 'undefined' && process.env && process.env.T2094_MASON_REAL_OUT === '0');   // ★[T2151] 켬 기본(미설정 = 켬 · '0' 만 끔 = 종전 바이트)
 function t2094Close(v) {
   const made = v._t2094Day || 0; v._t2094Day = 0;
   let ma = 0, td = 0; for (const n of v.npcs) { const j = n && n.currentJob; if (j === 'mason') ma++; if (JOBS[j] && JOBS[j].toolDependent) td++; }
@@ -23358,6 +23406,7 @@ module.exports = { t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT,
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
+  T2177_WOOD_AHEAD, FUEL_COLD_W_T2179: FUEL_COLD_W,   // ★[T2179] 나무 목표 = 다가오는 겨울 땔감(v2 가 읽는다 · 0 = 끔)
   T1725_WOOD_NEED,   // ★[T1725] 나무 목표 = 그날 바란 땔감(v2 세 자리가 읽는다)
   T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE, T1746_SAPLING_VALUE, t1746SapCap, T1828_SAP_FUTURE, t1828MatureDays, t1828Mem,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
@@ -24540,7 +24589,9 @@ function _t1149Wd(v) {
 }
 // ★[T1419] 생존 목표 날 수 — 끔 = 30(종전 글자 · v1 함수 안 부름) · 켬 = v1 `t1419Subs`(식량 4류만 한 함수 · 그 밖 30)
 // ★[T1725 ⓑ] 생존 몫 항 — 켬 · 나무 = 그날 바란 땔감 통나무 × 같은 날 수(바란 칸이 아직 없으면 0) · 그 밖 · 끔 = 종전 `subs × _t1419Sub` 그대로(동기 계약 세 자리 `_targetV2` · `_priceParamsV2` · `tickDecay` + PM 덧붙임: `_exportCandidatesV2` 남길 양 · 짐 떠난 뒤 값 다시 셈 두 곳 · `_returnGluttedV2`)
-function _t1725Subs(v, r, subs) { return (v1.T1725_WOOD_NEED && r === 'wood') ? (v._t1725Want || 0) * _t1419Sub(v, r, 'ref') : subs * _t1419Sub(v, r, 'ref'); }
+function _t1725Subs(v, r, subs) { if (v1.T2177_WOOD_AHEAD && r === 'wood' && v._t2177Ah > 0 && v._t2177B > 0) return Math.max(_t1725Subs0(v, r, subs), v._t2177B * v._t2177Ah);   // ★[T2179] 켬 = max(종전, 다가오는 H 날 땔감 바람 · 끔 = 아래 종전 줄 그대로)
+  return _t1725Subs0(v, r, subs); }
+function _t1725Subs0(v, r, subs) { return (v1.T1725_WOOD_NEED && r === 'wood') ? (v._t1725Want || 0) * _t1419Sub(v, r, 'ref') : subs * _t1419Sub(v, r, 'ref'); }
 function _t1419Sub(v, r, tag) { return v1.T1419_FOOD_NEED ? v1.t1419Subs(v, r, tag) : 30; }
 function _targetV2(v, r, ctx) {
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, ctx); }   // ★[T1152 ① 측정] 열량 하나의 시장(끔 = 이 줄 무동작)
@@ -24988,17 +25039,18 @@ function _impactSellV2(v, r, qty) {
 // 2. NPC 자급 인출 (subsistence withdrawal) — 매일.
 //    v1 tickVillage가 이미 consumeFood로 식량은 처리. 여기선 그 외 자원만.
 // =============================================================================
-// ★★[T2112 · 2026-12-12 · PM 결정(T2107 갈래 ㉠)] **두 번 잡히던 살림 몫 여섯** — 손잡이 `T2112_SUBSIST_NO_DUP`(끔 기본 · 미설정 = 아래 줄 무동작 = 종전 바이트).
+// ★★[T2112 · 2026-12-12 · PM 결정(T2107 갈래 ㉠)] **두 번 잡히던 살림 몫 여섯** — 손잡이 `T2112_SUBSIST_NO_DUP`(T2140 켬 기본 · `'0'` 만 끔 = 아래 줄 무동작 = 종전 바이트).
 //   같은 쓰임이 이미 실제 길로 나가는 칸은 자급 인출(아래 `tickSubsistence`)이 또 당기지 않는다(새 수 0):
 //     · 옷감 넷(hide · leather · fur · hemp) — 표 주석 "의류 소비계층 · 마모분 소비" ↔ 실제 길 = 재봉(v1 tailor 갈래 옷감 → clothes) + 옷 닳음(`clothWearDay` · CLOTH_WEAR_PC)
 //     · 소금(salt · 특산 자동 줄) ↔ 실제 길 = T17 소금 먹음(v1 `SALT_DAILY_PC`)
 //     · 도구(tool · 손 표 0.005) ↔ 실제 길 = 연장 닳음(v1 `toolWear` · 일하는 몸) + 삭음(× (1 − 0.0006))
 //   목표 · 값 · 썩음 목표 · 내보낼 문턱은 그대로 `SUBSISTENCE_PER_NPC` 를 읽는다(당김 한 줄만 건너뜀 · T1725 나무 · T2093 꼴).
-//   값: '1' = 여섯 다 · 'tool' · 'cloth'(옷감 넷) · 'salt' 를 쉼표로 = 그 갈래만(갈라 보기용) · '0'/미설정 = 끔.
+//   값: '1'/미설정 = 여섯 다 · 'tool' · 'cloth'(옷감 넷) · 'salt' 를 쉼표로 = 그 갈래만(갈라 보기용) · '0' = 끔.
 //   잰 것(T2107 · 정본 1020:400): 당김 ÷ 만든 합 = 모피 50 % · 가죽 38 % · 소금 31 % · 도구 26 % · 날가죽 16 % · 삼 11 %.
 const T2112_SUBSIST_NO_DUP = (() => {
-  const x = (typeof process !== 'undefined' && process.env && process.env.T2112_SUBSIST_NO_DUP) || '';
-  if (!x || x === '0') return null;
+  let x = (typeof process !== 'undefined' && process.env && process.env.T2112_SUBSIST_NO_DUP) || '';
+  if (x === '0') return null;
+  if (!x) x = '1';   // ★[T2140] 켬 기본(미설정 = 여섯 다 · '0' 만 끔 = 종전 바이트)
   const G = { tool: ['tool'], cloth: ['hide', 'leather', 'fur', 'hemp'], salt: ['salt'] };
   const S = new Set();
   for (const k of (x === '1' ? Object.keys(G) : x.split(','))) for (const r of (G[k.trim()] || [])) S.add(r);
@@ -27135,6 +27187,7 @@ function tickWorldV2Parts(world) {
         v._tempDay = temperatureAt(world.day, null, _elev);
         v._tempNight = v._tempDay - CLIMATE.diurnalAmp;
         v._coldStress = coldStressOfNight(v._tempNight);   // ★[T1565] 식은 위 함수 하나(값 무변) — 존의 플레이어 불도 같은 함수를 부른다
+        if (v1.T2177_WOOD_AHEAD) { let _s = 0; for (let _t = 1; _t <= v1.T2177_WOOD_AHEAD; _t++) _s += 1 + v1.FUEL_COLD_W_T2179 * coldStressAt(world.day + _t, _elev); v._t2177Ah = _s; }   // ★[T2179] 켬 = 다가오는 H 날 (1 + 한랭 가중 × 추위) 합(같은 기온 식 · 끔 = 무동작)
         if (v1.T1148_FUEL_JOB) v._t1148Ahead = _t1148Ahead(world.day, _elev);   // ★[T1148] 다가오는 겨울 끝까지 — 같은 기온 식으로 미리 센다(끔 = 무동작)
         if (v1.T1642_WOOD_SHARE) v._t1642Ahead = v1.T1148_FUEL_JOB ? v._t1148Ahead : _t1148Ahead(world.day, _elev);   // ★[T1642 ㉰] 몫 일 지평 = 다음 겨울 끝까지(같은 기온 식 · 끔 = 무동작)
       }

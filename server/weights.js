@@ -162,6 +162,8 @@ const DERIVED_KG = {
 //   ⚠늦게 부른다(맞물림 금지) · 둘째 인자 `noFp` = 그 파일이 원물 · 비를 물으러 다시 부를 때(되부름 금지).
 let _FP = null;
 function _fp() { if (_FP === null) { try { _FP = require('./fish-preserve'); } catch (e) { _FP = false; } } return _FP || null; }
+let _FG = null;
+function _fg() { if (_FG === null) { try { _FG = require('./fish-grill'); } catch (e) { _FG = false; } } return _FG || null; }   // ★[T2187] 늦게 부른다(맞물림 금지)
 function kgOf(id, noFp) {
   if(OreGoods.isOre(id))return CORE_KG.ore;
   if (!id) return null;
@@ -174,6 +176,7 @@ function kgOf(id, noFp) {
   // ★[작물 층] specialty·코어·유도표에 없는 작물/씨앗 — crops 정본에게 묻는다(마지막 갈래).
   if (Crops) { if (Crops.isCrop(id)) return Crops.kgOf(id); if (Crops.isSeed(id)) return Crops.SEED_KG; }
   if (!noFp) { const FP = _fp(); if (FP && FP.ON && typeof FP.kgOf === 'function') { const k = FP.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T1128]
+  { const G = _fg(); if (G && typeof G.isItem === 'function' && G.isItem(id)) { const k = G.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T2187] 구운 어종 = 한 마리 kg × 굽기 잔량비(`fish-grill.js` · 수를 여기 안 적는다)
   return null;
 }
 // 못 찾으면 0 이 아니라 **기본값**을 준다 — 0 이면 "무게 없는 물건"이 조용히 생긴다.

@@ -200,8 +200,17 @@ for i in $(seq 0 399); do d=$(date -u -d "2026-11-03 - $i day" +%Y%m%d); echo "/
   ok(keep.includes('20261103-150000') && keep.includes('20261103-030000') && keep.includes('20261024-150000'), '★최근 14날은 그 날 것 전부(배포 날 두 벌 다)');
   ok(!keep.includes('20261019-030000') && keep.includes('20261018-030000') && keep.includes('20261011-030000'), '★그 앞 12주는 ISO 주마다 가장 새것 하나');
   ok(['20260701', '20260101', '20251101', '20250930'].every((d) => days.has(d)) && keep.length === 42, '★더 옛것은 달마다 가장 이른 것 영구 · 400날 440벌 → 42벌', String(keep.length));
-  const leg = execFileSync('bash', ['-c', sh.replace('KEEP=7', 'KEEP=7; BACKUP_KEEP=7')], { encoding: 'utf8' }).trim().split('\n');
+  // ★[T2162 덧 · 부하 흔들림] 종전 꼴 갈래는 `keep_of` 가 `head -n 7` 이라 일곱 줄을 읽고 파이프를 먼저 닫는다 — 앞의 `sort -r` 가 아직 쓰는 중이면
+  //   SIGPIPE(141)를 받고, 이 하네스 셸의 `pipefail` 이 그것을 파이프 실패로 올려 `execFileSync` 가 던졌다(출력 일곱 줄은 맞게 나옴 · stderr 빔 · 부하 따라 경합).
+  //   제품은 무변이다 — `backup-live.sh` 는 이 꼴을 `keep="$(… | keep_of)"` 대입으로만 부르고 `set -e` 가 없어 상태가 안 읽힌다. 그래서 이 갈래만 `pipefail` 을 빼고 줄 수로 본다.
+  //   경합 없이 재현: 6,000 줄(파이프 버퍼 넘음) `seq | sort -r | keep_of` → pipefail 141 · 뺀 셸 0.
+  const legSh = (fn) => fn(sh).replace('set -uo pipefail;', 'set -u;').replace('KEEP=7', 'KEEP=7; BACKUP_KEEP=7');
+  const legRun = (fn) => { try { return execFileSync('bash', ['-c', legSh(fn)], { encoding: 'utf8' }).trim().split('\n'); } catch (e) { return ['rc=' + e.status]; } };
+  const leg = legRun((x) => x);
   ok(leg.length === 7, 'BACKUP_KEEP=7 이면 종전 꼴(새것 일곱)', String(leg.length));
+  // 미끼(빨강이어야 한다 · 바꾼 자리 = 떼어 온 `keep_of` 의 `head -n "$KEEP"` → 한 줄 더): 위 판정이 줄 수를 정말 본다
+  const bait = legRun((x) => x.replace(`eval "$(sed -n '/^pol() {/,/^}$/p' ${SCRIPT})"`, `eval "$(sed -n '/^pol() {/,/^}$/p' ${SCRIPT} | sed 's/head -n "\$KEEP"/head -n "\$((KEEP + 1))"/')"`));
+  ok(bait.length === 8, '미끼(head 한 줄 더 · 바꾼 자리 `keep_of`) → 일곱 판정 빨강(여덟 줄)', String(bait.length));
 }
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(`\n=== PASS ${pass} / FAIL ${fail} ===`);

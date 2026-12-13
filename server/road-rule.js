@@ -42,7 +42,8 @@ const WIN = 40 * SZ;                 // 줄기 고쳐 잇기 창(px) — 조각�
 //   몫을 보는 때 = 일 무게 합 256 마다(T1466 꺼냄 256 번마다 그 수 · 새 수 0): 칸 하나 꺼냄 · 넓힘 = 1 · 곧은 줄 하나 = 64.
 //   켬은 같은 판정 안 셈을 기억한다(답 같음 — 같은 조각 · 같은 걸음 · 같은 세계 — 세계가 바뀌면 판정을 다시 세운다): 곧은 줄 열림(일 하나 안 — 쌍마다 줄 당기기가 같은 마디를 거듭 본다) ·
 //     끊김 보기(판정 하나 안 — 두 끝 · 걸음).
-function _yo(Y, w) { if (!Y || !(Y.b > 0)) return false; Y.n += w; if (Y.n < 256) return false; Y.n = 0; if (cpu() - Y.c0 < Y.b) return false; st.yo = (st.yo | 0) + 1; return true; }   // st.yo = 덩어리 안에서 선 수
+function _yo(Y, w) { if (!Y || !(Y.b > 0)) return false; Y.n += w; if (Y.n < 256) return false; Y.n = 0; if ((Y.clk ? Y.clk() : cpu()) - Y.c0 < Y.b) return false; st.yo = (st.yo | 0) + 1; return true; }   // st.yo = 덩어리 안에서 선 수
+//   ★[T2159] `Y.clk` 가 있으면 몫 시계를 그것으로(마을 시뮬 재개형 문 `_routeResume` 의 끝 줄 고치기 — 그 문의 A* 와 같은 벽시계 `Date.now` · 가상 시계 판은 한 콜백 안 시계가 서 있어 한 번도 안 선다 = 한 틱 판 그대로) · 없으면 종전 CPU 시계
 function _drive(g) { let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 //   바뀐 곳 기록 — 구조물 표가 바뀔 때마다 [판 번호, 칸 상자](사유지 표를 다시 세우면 상자 없음 = 어디인지 모른다) · 낡은 판정을 다시 세울 때(`judgeRebegin`) 바뀐 곳에 안 닿는 셈만 넘긴다
 const CHG = [];

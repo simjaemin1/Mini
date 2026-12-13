@@ -44,8 +44,11 @@ const iDw = html.indexOf('src="dir-word.js'), iLob = html.indexOf('src="client/7
 ok(iDw > 0 && iLob > iDw, '페이지가 `dir-word.js` 를 `70-lobby.js` 보다 먼저 싣는다', `${iDw} < ${iLob}`);
 {
   const want = ['해 뜨는 쪽', '해 뜨는 남쪽', '남쪽', '해 지는 남쪽', '해 지는 쪽', '해 지는 북쪽', '북쪽', '해 뜨는 북쪽'];
-  const got = want.map((_, i) => DW.dirWord(Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)));
-  ok(JSON.stringify(got) === JSON.stringify(want), '여덟 방위 낱말(화면 x 오른쪽 · y 아래) — 옮기기 전 몸 그대로', got.join(' · '));
+  const got = want.map((_, i) => DW.dirWordScreen(Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)));
+  ok(JSON.stringify(got) === JSON.stringify(want), '여덟 방위 낱말(화면 x 오른쪽 · y 아래 · `dirWordScreen`) — 옮기기 전 몸 그대로', got.join(' · '));
+  // ★[T2175] `dirWord` 는 세계 차를 받아 화면에서 보는 쪽을 말한다 — W 키(세계 북서) = 북쪽 · D(세계 북동) = 해 뜨는 쪽 · S(남동) = 남쪽 · A(남서) = 해 지는 쪽
+  const keys = [[-1, -1, '북쪽'], [1, -1, '해 뜨는 쪽'], [1, 1, '남쪽'], [-1, 1, '해 지는 쪽']];
+  ok(keys.every(([x, y, w]) => DW.dirWord(x, y) === w), '★[T2175] 세계 차 → 화면 쪽 낱말(키 넷 W · D · S · A 가 가는 쪽)', keys.map(([x, y]) => DW.dirWord(x, y)).join(' · '));
 }
 
 // ── ② 서버 ────────────────────────────────────────────────────────────────────
@@ -131,7 +134,7 @@ try {
   ok(near && near.stage === 'enter' && near.where && near.where.steps === 5 && near.where.dir === null && flat(near).startsWith('광산1 마을이 바로 앞입니다. '), '"바로 앞" — 10걸음 안이면 방위 없이', flat(near));
   {
     const pNear = C.onbWordsWhere(I0({}, undefined), '빈터', { x: me.x + 9 * CELL, y: me.y });
-    const pFar = C.onbWordsWhere(I0({}, undefined), '빈터', { x: me.x + 11 * CELL, y: me.y });
+    const pFar = C.onbWordsWhere(I0({}, undefined), '빈터', { x: me.x + 8 * CELL, y: me.y - 8 * CELL });   // ★[T2175] 세계 북동 = 화면 오른쪽(11.3 → 11걸음)
     ok(pNear && pNear.text === '빈터가 바로 앞입니다.' && pNear.dir === null && pFar && pFar.text === '빈터는 해 뜨는 쪽으로 11걸음입니다.', '문턱 양쪽 — 9걸음 "바로 앞" · 11걸음 방위 · 걸음', `${pNear && pNear.text} / ${pFar && pFar.text}`);
   }
   // 사유지 터 잡기(T1086 길 · 빈터 밖) · 내 집 짓기(내 터 밖)
