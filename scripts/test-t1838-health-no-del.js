@@ -15,6 +15,8 @@
 if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[T1878] land1116 이 `T1842_CRAFT_WEAR` 를 켬 기본으로 — ③ 전제(T1457 만 켬 · 식 죽음 > 0)는 끈 세계 표본(켬이면 8 마을 260날 식 죽음 0) · 아이도 이 env 를 물려받는다
 if (process.env.T2093_SUBSIST_NO_FOOD == null) process.env.T2093_SUBSIST_NO_FOOD = '0';   // ★[T2140] 자급 인출 둘 켬 기본 — 켬이면 이 판 세계 곳간이 덜 비어 '[전제] T1457 만 켬: 날 200 뒤 식 죽음 > 0' 이 안 선다 · 판 전제를 종전 세계로 묶음(제품 무관)
 if (process.env.T2112_SUBSIST_NO_DUP == null) process.env.T2112_SUBSIST_NO_DUP = '0';
+if (process.env.T2094_MASON_REAL_OUT == null) process.env.T2094_MASON_REAL_OUT = '0';   // ★[T2151] 석공 식 · 세우는 문 켬 기본 — land1150(`T1625_KNOWN_WORLD` 켬) 위에서 넷 켬이면 같은 까닭으로 '[전제] T1457 만 켬: 식 죽음 > 0' 이 0 이 된다(둘 중 하나만 끄면 8/0) · 판 전제를 종전 세계로 묶음(제품 무관)
+if (process.env.T2114_DOOR_CAN_MAKE == null) process.env.T2114_DOOR_CAN_MAKE = '0';
 const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
