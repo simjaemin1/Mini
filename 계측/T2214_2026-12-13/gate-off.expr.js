@@ -1,0 +1,1 @@
+(() => { const req = process.getBuiltinModule('module').createRequire('/tmp/t2214/wt/x.js'); const V = req('/tmp/t2214/wt/server/villages.js'); V.__p3Bind({})._warSnapObserve(null); const C = globalThis.__t2214; return JSON.stringify(C); })()
