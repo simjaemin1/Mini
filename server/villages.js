@@ -1676,13 +1676,23 @@ function _t1340Enc(x, C, d) {
   if (x instanceof Map) { const a = []; for (const [k, v] of x) a.push(_t1340Enc(k, C, d + 1), _t1340Enc(v, C, d + 1)); return { $M: a }; }
   if (x instanceof Set) { const a = []; for (const v of x) a.push(_t1340Enc(v, C, d + 1)); return { $S: a }; }
   if (Array.isArray(x)) return x.map((v) => _t1340Enc(v, C, d + 1));
-  if (ArrayBuffer.isView(x)) return { $A: x.constructor.name, v: Array.from(x) };
+  if (ArrayBuffer.isView(x)) return { $A: x.constructor.name, v: _t2228Arr(x) };   // ★[T2228] 값 · 글자 같음 — `Array.from` 대신 한 번에 잡은 배열에 줄로 옮김(아래 주석)
   if (C.npc.has(x)) return { $npc: C.npc.get(x) };
   if (x.pid != null && C.P && C.P.get(x.pid) === x) return { $pid: x.pid };
   if (x.npcs && x.name != null && C.ev.get(x.name) === x) return { $ev: x.name };
   if (Number.isFinite(x.dbId) && C.sv.get(x.dbId) === x) return { $sv: x.dbId };
   const pr = Object.getPrototypeOf(x); if (pr !== Object.prototype && pr !== null) throw new _T1340Skip(pr && pr.constructor ? pr.constructor.name : '?');
   const o = {}; for (const k of Object.keys(x)) { const v = x[k]; if (typeof v === 'function') continue; o[k] = _t1340Enc(v, C, d + 1); } return o;
+}
+// ★★[T2228 2026-12-14 · S3 · 손잡이 없음 · 저장 글자 바이트 같음] **날 마감 원자 저장 틱의 가장 큰 덩이 — 닿음 집합 `seen`(Uint8Array) 옮기기.**
+//   마을 행 `$all` 의 집 닿음 집합 `_t427R` · 미리 넓힌 집합 `_t719N` 은 넓히기 상태 785 개 · 상태마다 `seen` 16,641 칸(로컬 꼴 live-d100b · 행 43 MB 가운데 26 MB)이다.
+//   `Array.from(타입 배열)` 은 이터레이터 길로 돌아 785 개에 약 290 ms · 미리 잡은 배열에 줄로 옮기면 약 60 ms(같은 배열 · 같은 JSON 글자).
+//   T2228 실제 시계 판: 날 마감 원자 저장 틱 1,462 ms 가운데 `_t1340Enc` 제 몫 292 ms. DataView 는 이터러블이 아니라 종전처럼 `Array.from`(같은 던짐).
+function _t2228Arr(x) {
+  if (x instanceof DataView) return Array.from(x);
+  const n = x.length, v = new Array(n);
+  for (let i = 0; i < n; i++) v[i] = x[i];
+  return v;
 }
 function _t1340Dec(x, C) {
   if (Array.isArray(x)) return x.map((v) => _t1340Dec(v, C));
