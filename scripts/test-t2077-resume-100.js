@@ -101,10 +101,11 @@ const sideOther = (a, b) => { const ks = new Map(); for (const [d, x] of a.m) { 
   ok(RR.both >= 12 && RR.same === RR.both, '⑥ [T2098] 교역로 캐시(쌍마다 길 지문) 날 101 ~ 112 다 같다', `${RR.same}/${RR.both}날${RR.first != null ? ` · 첫 갈림 날 ${RR.first} · ${RR.pairs}쌍` : ''}`);
 
   console.log('\n④ ⑤ 미끼 — 고침 한 자리만 뺀 사본(이 파일이 프리로드로 실린다)');
-  //   ★[T2129 · PM] 미끼 B1 · B2 세계는 `T1625_KNOWN_WORLD='0'`(끔) 팔로 — 두 미끼가 기대는 사건(날 102 길목 · 날 102 농촌5 쉼터 백필)은 끔 세계의 것이다(켬 세계엔 쉼터 사건이 안 섬 · T2123). 본 판 U · C 는 켬(미설정) 그대로.
-  //     미끼는 같은 끔 세계의 끊지 않은 판 U0(0 → 112)과 견준다(켬 U 와 견주면 날 3 부터 세계가 달라 자명 빨강) · 첫 갈림이 끊은 날 100 뒤여야 한다.
-  const [B1, B2, B3, U0] = await Promise.all([run('B1', 112, 100, { T2077_BAIT: 'mem', NODE_OPTIONS: NO, T1625_KNOWN_WORLD: '0' }), run('B2', 104, 100, { T2077_BAIT: 'shelter', NODE_OPTIONS: NO, T1625_KNOWN_WORLD: '0' }),
-    run('B3', 108, 100, Object.assign({ T2077_BAIT: 'route' }, RD)), run('U0', 112, 300, { T1625_KNOWN_WORLD: '0' })]);
+  //   ★[T2129 · T2140 · PM] 미끼 B1 · B2 세계는 끔 팔(`OFFW` — `T1625_KNOWN_WORLD` · `T2093_SUBSIST_NO_FOOD` · `T2112_SUBSIST_NO_DUP` 를 '0')로 — 두 미끼가 기대는 사건(날 102 길목 · 날 102 농촌5 쉼터 백필)은
+  //     끔 세계의 것이다(켬 세계엔 쉼터 사건이 안 섬 · T2123 · T2140 에서 B2 쉼터 칸 104/104 같음). 미끼는 같은 끔 세계의 끊지 않은 판 U0(0 → 112)과 견준다(켬 U 와 견주면 세계가 달라 자명 빨강) · 첫 갈림이 끊은 날 100 뒤여야 한다.
+  const OFFW = { T1625_KNOWN_WORLD: '0', T2093_SUBSIST_NO_FOOD: '0', T2112_SUBSIST_NO_DUP: '0', T2094_MASON_REAL_OUT: '0', T2114_DOOR_CAN_MAKE: '0' };   // [T2151] 넷 켬 기본 — 넷 다 '0'
+  const [B1, B2, B3, U0] = await Promise.all([run('B1', 112, 100, Object.assign({ T2077_BAIT: 'mem', NODE_OPTIONS: NO }, OFFW)), run('B2', 104, 100, Object.assign({ T2077_BAIT: 'shelter', NODE_OPTIONS: NO }, OFFW)),
+    run('B3', 108, 100, Object.assign({ T2077_BAIT: 'route' }, RD)), run('U0', 112, 300, Object.assign({}, OFFW))]);
   const k1 = rd(path.join(D('B1'), 'seg-100.json.t2077-bait.json')), k2 = rd(path.join(D('B2'), 'seg-100.json.t2077-bait.json'));
   const eU0 = econ('U0'), sU0 = side('U0'), R1 = econCmp(eU0, econ('B1')), S2 = sideCmp(sU0, side('B2'), '_shelter');
   ok(B1.code === 0 && k1 && k1.n === 1 && U0.code === 0 && R1.both >= 112 && R1.same < R1.both && R1.first > 100, '[미끼] 바꾼 자리 1 — 길목 통행 기억(`t2077` 칸)을 안 싣는 사본은 ② 가 빨강', `뺀 자리 ${k1 ? k1.n : '?'} · 날 지문 ${R1.same}/${R1.both}${R1.first != null ? ` · 첫 갈림 날 ${R1.first}` : ''}`);

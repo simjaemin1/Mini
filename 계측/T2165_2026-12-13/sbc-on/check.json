@@ -1,0 +1,96 @@
+{
+ "base": "계측/서버기준선_2026-12-12_side.json",
+ "plan": {
+  "7": 400,
+  "42": 400,
+  "1020": 400
+ },
+ "seeds": [
+  1020,
+  7,
+  42
+ ],
+ "sec": 3290,
+ "per": {
+  "7": {
+   "seed": 7,
+   "code": 0,
+   "sec": 1410
+  },
+  "42": {
+   "seed": 42,
+   "code": 0,
+   "sec": 1880
+  },
+  "1020": {
+   "seed": 1020,
+   "code": 0,
+   "sec": 1423
+  }
+ },
+ "res": {
+  "7": {
+   "same": false,
+   "sideDay": 51,
+   "sideFields": [
+    "_farmArr",
+    "_t398Box",
+    "_t398C"
+   ],
+   "econDay": 264,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  },
+  "42": {
+   "same": false,
+   "sideDay": 50,
+   "sideFields": [
+    "_farmArr",
+    "_t398Box",
+    "_t398C"
+   ],
+   "econDay": 341,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  },
+  "1020": {
+   "same": false,
+   "sideDay": 55,
+   "sideFields": [
+    "_farmArr",
+    "_t398Box",
+    "_t398C"
+   ],
+   "econDay": 288,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  }
+ }
+}
