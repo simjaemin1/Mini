@@ -17123,6 +17123,13 @@ const T1650_WOOD_VALUE = !!(T1642_WOOD_SHARE && typeof process !== 'undefined' &
 //   ⓑ 나무 v2 목표의 생존 몫 항(사람 × 0.05 × 날 수) 자리 = 그날 바란 땔감 통나무(땔감 바람 − 짚 − 잔가지 · `_fuelCov` 가 세는 그 양 — 땐 양이 아니라 바란 양) × 같은 날 수.
 //   바란 양은 연료 단계가 `v._t1725Want` 에 적는다(그날 피커 · 교역 · 썩음보다 앞). 지난 쓰임 · 파생 · 짓기 · 겨울 항은 그대로. 새 수 0.
 const T1725_WOOD_NEED = (typeof process !== 'undefined' && process.env && process.env.T1725_WOOD_NEED === '1');
+// ★★[T2179 2026-12-13 · S16 · T2177 훅 팔 → 손잡이 · PM 결정] 손잡이 `T2177_WOOD_AHEAD`(끔 기본 · 미설정 · `'0'` = 종전 바이트 · `'1'` = 90날 · 양의 정수를 주면 그 날 수) —
+//   나무 목표의 생존 몫 항(v2 `_t1725Subs` 나무 갈래 · 값 · 포만 감산 · 썩음 문턱이 같이 읽는 한 함수)을 max(종전, **다가오는 H 날 땔감 바람**)으로.
+//   다가오는 H 날 땔감 바람 = 그날 1인 땔감 바탕(`_homeN × _firewoodPC()` · 아래 연료 단계가 `v._t2177B` 로 남김) × Σ_{t=1..H}(1 + `FUEL_COLD_W` × 추위(날 + t))
+//   (추위 = v2 `coldStressAt` — 그날 마을 추위와 같은 기온 식 · v2 마을 몸통이 `v._t2177Ah` 로 남김 · 제련 · 짚 · 하급 연료 몫은 안 뺀다).
+//   종전 목표(사람 × 0.05 × 30 = 한 사람 1.5 통나무 · 겨울 13날치)는 그날 쓰임도 다가오는 겨울도 안 읽었다(T2177 표 ㉯).
+//   새 수 90 = 석 달 = 겨울 한 철(12 ~ 2월) — 고증: 입동 무렵 장작을 미리 넉넉히 들여놓았다(국가기록원 겨울나기 기획 · 20세기 기록 · T2177 보고).
+const T2177_WOOD_AHEAD = (() => { const x = (typeof process !== 'undefined' && process.env) ? process.env.T2177_WOOD_AHEAD : ''; if (!x || x === '0') return 0; if (x === '1') return 90; const n = Math.floor(Number(x)); return n > 0 ? n : 0; })();
 /** 남은 그루(econ 단) — 서버: 둘레 서 있는 그루 · 랩: 표 S0 × 서 있는 비 · 모르면 무한. */
 function t1650StandUnits(v) {
   const T = t1617Trees(), S = v && v._t1642Stand;
@@ -20426,6 +20433,7 @@ if (_t1113LQ !== 1) v._t1113LowDays = (v._t1113LowDays || 0) + 1;   // 계측 �
   v.storage.wood = Math.max(0, (v.storage.wood || 0) - fuelFromWood);
   _cons(v, 'wood', fuelFromWood);   // ★flow-EMA(연료 목재)
   v._fuelCov = fuelNeed > 0 ? (strawFuel + _lowFuel + fuelFromWood) / fuelNeed : 1;
+  if (T2177_WOOD_AHEAD) v._t2177B = _homeN * _firewoodPC();   // ★[T2179] 켬 = 그날 1인 땔감 바탕(v2 나무 목표가 다가오는 날 추위를 곱한다 · 끔 = 무동작)
   if (T1725_WOOD_NEED) v._t1725Want = Math.max(0, fuelNeed - strawFuel - _lowFuel);   // ★[T1725 ⓑ] 그날 바란 땔감 통나무(나무 목표의 생존 몫 항 자리 · 끔 = 무동작)
   if (T1283_WOOD_DEMAND) { v._t1283Fuel = fuelNeed; v._t1283FuelShort = Math.max(0, fuelNeed - (strawFuel + _lowFuel + fuelFromWood)); }   // ★[T1283] 그날 땔감 바람 · 못 땐 몫
 
@@ -23267,6 +23275,7 @@ module.exports = { t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT,
   T1148_FUEL_JOB, t1148Cold,   // ★[T1148] 추위 빚(끔 기본 · `'1'` 켬)
   T1617_WOOD_DAY, T1617, t1617Trees, t1617A, t1617Kg, t1617ABar, t1617DayUnits, t1617MeanSkill,   // ★[T1617] 나무꾼 하루 몫 유도(끔 기본) — 하네스
   T1642_WOOD_SHARE, T1642, t1642Q, t1642V, t1642C, t1642H, t1642Table, t1642QMean, t1642FirstMean, t1642Dist, t1642DayUnits, t1642Need, t1642Labor, t1642Plan, t1642CutDay, t1642Missing,   // ★[T1642] 몫 일 · 하루 몫 H(d)(끔 기본) — 하네스
+  T2177_WOOD_AHEAD, FUEL_COLD_W_T2179: FUEL_COLD_W,   // ★[T2179] 나무 목표 = 다가오는 겨울 땔감(v2 가 읽는다 · 0 = 끔)
   T1725_WOOD_NEED,   // ★[T1725] 나무 목표 = 그날 바란 땔감(v2 세 자리가 읽는다)
   T1650_WOOD_VALUE, t1650StandUnits, t1665Standing, t1665Regrow, T1672, t1672K, t1672SapKg, t1672Ledger, t1672Advance, t1672Cut, T1710_FUEL_FOREST, t1710ForestYearKg, t1710FuelWood, T1734_CUT_CAP, t1710ForestDay, T1741_CUT_MATURE, T1746_SAPLING_VALUE, t1746SapCap, T1828_SAP_FUTURE, t1828MatureDays, t1828Mem,   // ★[T1672] 종 시계 × k 무리 장부
   t1665CutH, t1665Survive, t1665NetTarget, t1665Out, t1650Target, t1650Labor, t1650Alt, t1650Plan, t1650Unjob,   // ★[T1650] 값 몫 · 남은 그루 상한 · 나무꾼 머릿수 0(손잡이 `T1650_WOOD_VALUE` · T1642 켬 안) — 하네스
@@ -24449,7 +24458,9 @@ function _t1149Wd(v) {
 }
 // ★[T1419] 생존 목표 날 수 — 끔 = 30(종전 글자 · v1 함수 안 부름) · 켬 = v1 `t1419Subs`(식량 4류만 한 함수 · 그 밖 30)
 // ★[T1725 ⓑ] 생존 몫 항 — 켬 · 나무 = 그날 바란 땔감 통나무 × 같은 날 수(바란 칸이 아직 없으면 0) · 그 밖 · 끔 = 종전 `subs × _t1419Sub` 그대로(동기 계약 세 자리 `_targetV2` · `_priceParamsV2` · `tickDecay` + PM 덧붙임: `_exportCandidatesV2` 남길 양 · 짐 떠난 뒤 값 다시 셈 두 곳 · `_returnGluttedV2`)
-function _t1725Subs(v, r, subs) { return (v1.T1725_WOOD_NEED && r === 'wood') ? (v._t1725Want || 0) * _t1419Sub(v, r, 'ref') : subs * _t1419Sub(v, r, 'ref'); }
+function _t1725Subs(v, r, subs) { if (v1.T2177_WOOD_AHEAD && r === 'wood' && v._t2177Ah > 0 && v._t2177B > 0) return Math.max(_t1725Subs0(v, r, subs), v._t2177B * v._t2177Ah);   // ★[T2179] 켬 = max(종전, 다가오는 H 날 땔감 바람 · 끔 = 아래 종전 줄 그대로)
+  return _t1725Subs0(v, r, subs); }
+function _t1725Subs0(v, r, subs) { return (v1.T1725_WOOD_NEED && r === 'wood') ? (v._t1725Want || 0) * _t1419Sub(v, r, 'ref') : subs * _t1419Sub(v, r, 'ref'); }
 function _t1419Sub(v, r, tag) { return v1.T1419_FOOD_NEED ? v1.t1419Subs(v, r, tag) : 30; }
 function _targetV2(v, r, ctx) {
   if (T1152_POOL) { const _phi = _t825FoodPer(v, r); if (_phi > 0) return _t1152CalParams(v, r, _phi, ctx); }   // ★[T1152 ① 측정] 열량 하나의 시장(끔 = 이 줄 무동작)
@@ -27045,6 +27056,7 @@ function tickWorldV2Parts(world) {
         v._tempDay = temperatureAt(world.day, null, _elev);
         v._tempNight = v._tempDay - CLIMATE.diurnalAmp;
         v._coldStress = coldStressOfNight(v._tempNight);   // ★[T1565] 식은 위 함수 하나(값 무변) — 존의 플레이어 불도 같은 함수를 부른다
+        if (v1.T2177_WOOD_AHEAD) { let _s = 0; for (let _t = 1; _t <= v1.T2177_WOOD_AHEAD; _t++) _s += 1 + v1.FUEL_COLD_W_T2179 * coldStressAt(world.day + _t, _elev); v._t2177Ah = _s; }   // ★[T2179] 켬 = 다가오는 H 날 (1 + 한랭 가중 × 추위) 합(같은 기온 식 · 끔 = 무동작)
         if (v1.T1148_FUEL_JOB) v._t1148Ahead = _t1148Ahead(world.day, _elev);   // ★[T1148] 다가오는 겨울 끝까지 — 같은 기온 식으로 미리 센다(끔 = 무동작)
         if (v1.T1642_WOOD_SHARE) v._t1642Ahead = v1.T1148_FUEL_JOB ? v._t1148Ahead : _t1148Ahead(world.day, _elev);   // ★[T1642 ㉰] 몫 일 지평 = 다음 겨울 끝까지(같은 기온 식 · 끔 = 무동작)
       }

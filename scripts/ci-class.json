@@ -21951,6 +21951,50 @@
    "core": true,
    "why": "core"
   },
+  "test-t2177-wood-ahead.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.9,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2132-road-day-resume.js": {
    "cls0": "다",
    "why0": "존 · t1308 판 다섯(가상 시계)",
