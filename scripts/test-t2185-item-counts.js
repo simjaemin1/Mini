@@ -14,6 +14,7 @@
 //   미끼 B1(아이가 events.js 의 `rewN = give;` 를 뺀 사본) ⇒ ② 빨강 · 미끼 B2(item-counts 가 1 : 1 로) ⇒ ③ 빨강
 // 실행: node scripts/test-t2185-item-counts.js
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이(⑯d)
 if (process.env.T474_CARAVAN_WALK === undefined) process.env.T474_CARAVAN_WALK = '0';
 process.env.ENABLE_VILLAGES = process.env.ENABLE_VILLAGES || '0';
 const path = require('path'), fs = require('fs'), Module = require('module');
