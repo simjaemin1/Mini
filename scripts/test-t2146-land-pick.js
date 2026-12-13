@@ -117,7 +117,7 @@ ok(R0.r.other, '다른 마을 땅도 남의 땅 · 땅 반경이 없는 마을�
   ok(n === 1 && !R1.r.out && !R1.r.outPlan, '★미끼 ① 땅 안 것이 더 가까움 — 땅 밖 거르기를 걷으면(바꾼 자리 1) 땅 안 덤불을 가리켜 빨강', `바꾼 자리 ${n} · ${R1.txt.a}`);
 }
 {
-  const a = 'const lookTxt = (noun, cut, land) => land ? ', b = 'const lookTxt = (noun, cut, land) => false ? ';
+  const a = '  return land ? `보이는 ${noun}', b = '  return false ? `보이는 ${noun}';   // ★[T2173] 말 정본이 `onbLookTxt` 로 옮김(불 걸음 · 도구 칸 한 몸)
   const n = LOB.split(a).length - 1;
   const R2 = run(LOB.split(a).join(b));
   ok(n === 1 && !R2.r.inPlan && !R2.r.tree, '★미끼 ② 땅 밖에 보이는 것 없음 — 땅 밖으로 가라는 말을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${n} · ${R2.txt.inOnly.slice(-40)}`);

@@ -14279,6 +14279,38 @@ function tryLook(player, x, y) {
     vessel: water ? Salt.VESSEL : null, bottles: water ? Math.floor(player.inventory[Salt.VESSEL] || 0) : 0 });
 }
 
+// ★★[T2181 2026-12-13 · PM 결정 "칸이 하라는 E 는 그 일을 해야 한다" · 손잡이 없음] 지목 없는 E 의 앞머리 — 몸이 급한 두 축만:
+//   ① 목마름 무들 2단계 이상(`Body` 가 매겨 둔 단계 `body.stages.thirst` — 클라 칸 몸 걸음과 같은 단계 · 새 문턱 0)이고 줍기 닿는 거리(`GATHER_RANGE`) 안 칸 가운데
+//      마실 민물(큰 물 민물 · 우물 · 개울 — 아래 물가 갈래 · `_waterVerb` 와 같은 술어 · 바다 뺌)이 있으면 마신다(`drinkFresh`) — 대각 · 발밑 개울 칸 포함.
+//      까닭(T2173 덧 임업2): 개울이 X 자로 흘러 몸 칸 동서남북은 마른 땅 · 발밑이 개울 칸 — 종전 물가 갈래(네 점)가 안 열려 E 가 숲 바닥 잔가지를 24분 주움(목마름 0 · 체력 42).
+//   ② 배고픔 2단계 이상이고 닿는 거리 안에 먹을 것(허기 +1 이상 · `FOOD_EFFECTS` · 서버 먹음 반올림)이 전리품인 맨손 자연물(덤불)이 있으면 그것을 캔다(물 · 갈대 · 숲 바닥보다 · ① 다음).
+//   그 밖(안 급함 · 닿는 것 없음)은 false — 종전 차례(물가 네 점 · 갈대 · 바다 것 · 가축 · 광맥 · 자원 · 줍기) 그대로. 마을 몸(NPC)은 `tryGather` 를 안 탄다.
+const T2181_NEED_STAGE = 2;
+function _t2181NeedFirst(player) {
+  const st = (player && player.body && player.body.stages) || {};
+  if ((st.thirst | 0) >= T2181_NEED_STAGE) {
+    const R = Math.ceil(GATHER_RANGE / 32), tx = Math.floor(player.x / 32), ty = Math.floor(player.y / 32);
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const cx = (tx + dx) * 32 + 16, cy = (ty + dy) * 32 + 16;
+      if (Math.hypot(cx - player.x, cy - player.y) > GATHER_RANGE) continue;
+      const fresh = (isWaterTileLocal(cx, cy) && !isSeaTileLocal(cx, cy)) || _wellCellAt(cx, cy) || _streamDrinkAt(cx, cy);
+      if (fresh) { drinkFresh(player); return true; }
+    }
+  }
+  if ((st.hunger | 0) >= T2181_NEED_STAGE) {
+    const near = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
+    let best = null, bd = GATHER_RANGE;
+    for (const r of near) {
+      const d = Math.hypot(r.x - player.x, r.y - player.y);
+      if (!(d < bd) || _t1065ResKind(r)) continue;   // 맨손 자연물만(덤불 · 약초 — 도구 문 걸린 나무 · 바위는 종전 차례)
+      let loot = null; try { loot = lootOfResource(r) || {}; } catch (e) { loot = {}; }
+      if (!Object.keys(loot).some((k) => FOOD_EFFECTS[k] && Math.round(+FOOD_EFFECTS[k].hunger || 0) >= 1)) continue;
+      best = r; bd = d;
+    }
+    if (best) { gatherResource(player, best); return true; }
+  }
+  return false;
+}
 function tryGather(player, resId, water) {
   // ★★[T507] **물 동사** — 우클릭 물 타일 메뉴가 E 의 물가 갈래를 **이름으로** 부른다(`_waterVerb` · 사본 0).
   //   `water` 가 없으면(E 키·옛 클라) 이 줄은 지나간다 — 종전 그대로다.
@@ -14301,6 +14333,7 @@ function tryGather(player, resId, water) {
     gatherResource(player, target);
     return;
   }
+  if (_t2181NeedFirst(player)) return;   // ★[T2181] 목마름 · 배고픔 2단계 — 닿는 마실 민물 · 먹을 것 달린 덤불이 먼저(그 밖 · 안 급한 몸 = 아래 종전 차례 그대로)
   // Phase 5-9: 물 채취 — 강/호수 인접 시 thirst 회복 + 어업 (Phase 5-11)
   for (const [dx, dy] of [[32, 0], [-32, 0], [0, 32], [0, -32]]) {
     if (isWaterTileLocal(player.x + dx, player.y + dy) || _wellCellAt(player.x + dx, player.y + dy) || _streamDrinkAt(player.x + dx, player.y + dy)) {   // ★[T509] 우물 칸도 민물(끔이면 우물 칸 거짓 = 종전) · ★[T585] 개울 칸도(바다 아님 — 아래 짠물 갈래는 안 탄다)
