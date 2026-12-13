@@ -19305,6 +19305,8 @@ const JOB_RES = { lumberjack: ['tree'], miner: ['rock', 'ore'], get forager() { 
 //     ⚠지어낸 수가 아니라 **그 표의 반경**이다. 넓히면(48셀) 나무 0 마을이 0 이 되는데 스캔이 8배다 —
 //       그 판정은 재민·PM 칸이라 여기서 안 고른다(보고 §회부).
 const T325_R = 16;
+//   ★[T2216] 끔 기본 — 숲 고리 폭(m = 셀) 시안(1 ~ 400). 미설정 · 0 · 범위 밖 = 종전 `T325_R` 그대로(바이트 같음). 읽는 자리는 `_t398Cells` 하나(본업 T325 · T1642 숲 끝 · T2165 곁일 나무가 같은 함수).
+const T2216_RING_FAR = (() => { const v = +process.env.T2216_RING_FAR; return Number.isFinite(v) && v > 0 && v <= 400 ? Math.round(v) : 0; })();
 // ★[T1107] 나무 재생 속도 배수 — 정본은 `chunk.js REGROW.REGROW_K`(env 를 읽는 자리 하나). 여기는 그 값을 묻기만 한다.
 const _t1107K = () => { try { return require('./chunk').REGROW.REGROW_K(); } catch (e) { return 0; } };
 // ★★★[T1135 ③ 2026-11-04] **삭정이 · 고사목 줍기** — 손잡이 `T1135_FUEL_EQ`(econ 정본 · 끔 기본 · 끔 = 이 절이 한 줄도 안 돈다).
@@ -19375,8 +19377,11 @@ function _t1642StandScan(vil) {
   d.sort((p, q) => p - q);
   vil.econ._t1642Stand = { d, rMax };
 }
-function _t398Cells(vil, villages) {
-  const R = T325_R;
+function _t398Cells(vil, villages, rProbe) {
+  if (rProbe > 0) { const keep = vil._t398C; vil._t398C = null; try { return _t398CellsR(vil, villages, rProbe); } finally { vil._t398C = keep; } }   // ★[T2216] 읽기만(표 · 하네스) — 캐시 무접촉
+  return _t398CellsR(vil, villages, T2216_RING_FAR || T325_R);   // ★[T2216] 켬 = 고리 폭만 바뀐다(남의 영토 빼기 · 순서 · 캐시 꼴 그대로)
+}
+function _t398CellsR(vil, villages, R) {
   const own = vil._terrSet;
   if (!own || !own.size) {
     //   ⓒ 되돌림 문 — 종전 네모(회관 ±R · 행 우선 · 음수 셀은 부르는 쪽이 건너뛴다 — 종전 그대로)
@@ -19389,7 +19394,7 @@ function _t398Cells(vil, villages) {
   const bx0 = b.x0 - R, by0 = b.y0 - R, bx1 = b.x1 + R, by1 = b.y1 + R;
   //   ⓑ 이웃 — 내 고리 상자와 겹치는 남의 영토만(대개 0~2곳) · 키에 그 크기를 싣는다
   const nb = [];
-  let key = 'r' + own.size;
+  let key = 'r' + own.size + (T2216_RING_FAR ? 'R' + R : '');
   for (const v of (villages || state.villages || [])) {
     if (v === vil || !v._terrSet || !v._terrSet.size) continue;
     const o = _t398Box(v);
@@ -27574,6 +27579,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   T1444_REST: _T1444, t1444Stat, _t1444Probe: { note: (vil, npc, now, w) => _t1444Note(vil, npc, now, w), handsIn: (vil) => _t1444In(vil) },   // ★[T1444]
   t2130Stat: () => Object.assign({}, _t2130St),   // ★[T2130] 곁일 개간 묵은 칸 문(물음 · 막음)
   T2154_SIDE_SITES, t2154Stat: () => JSON.parse(JSON.stringify(_t2154St)), _t2154Probe: { sites: (vil, j, day) => _t2154Sites(vil, j, day), step: (vil, npc, now, day, j) => _t2154Step(vil, npc, now, day, j), budget: (vil, day) => _t2154WoodBudget(vil, day), woodDay: (vil) => { const C = _t2154M.get(vil); return C && C.wb ? Object.assign({}, C.wb) : null; } },   // woodDay = 읽기만(관찰기 · 캐시를 안 만든다)   // ★[T2154] 곁일 영토 현장(하네스 · 관찰기)
+  T2216_RING_FAR, _t2216Probe: { cells: (vil, r) => _t398Cells(vil, null, r).xy, ring: (vil) => _t398Cells(vil).xy },   // ★[T2216] 고리 칸(읽기만 · r 을 주면 그 폭)
   T1422_SIDE_WORK, t1422Stat, _t1422Probe: { side: (vil, npc, now, why) => _t1422Side(vil, npc, now, why), handsIn: (vil) => _t1422In(vil), kinds: () => _T1422_K ? [..._T1422_K] : [] },   // ★[T1422] 남는 시간 문(하네스 · 관찰기)
   T1466_ROAD_FAST, t1466LandStep, t1466LandDrop, _t1466L, _t1466S, T1440_ROAD_RULE,
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
