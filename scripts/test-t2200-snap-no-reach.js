@@ -60,7 +60,7 @@ const t = setInterval(() => {
   if (!Vv) Vv = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
   if (!Vv || !Vv.__t1551 || !Vv.__t2200) return; const st = Vv.__t1551.st();
-  if (!st.ready || !st.world || !st.db || st.tickJobs || st._t731 || !st.deps || !st.deps.npcReachBegin) return;
+  if (!st.ready || !st.world || !st.db || st.tickJobs || st._t731 || st._t1340Restamp || !st.deps || !st.deps.npcReachBegin) return;   // 도장 다시 찍기(첫 틱) 뒤 — 앞이면 실린 도장이 다 지나 보여 통째로 간다
   const dp = st.deps;
   if (MODE === 'boot') { const S = Vv.__t2200.stat(); if (S.pend) return; if (++waited < 3) return;   // 첫 틱(다시 넓힘) 뒤
     done = true; clearInterval(t); w({ mode: MODE, stat: S, d: dump(Vv, dp) }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); return; }

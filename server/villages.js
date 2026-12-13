@@ -1747,7 +1747,7 @@ function _t1340RestampNow() {
 const T2200_SNAP_NO_REACH = process.env.T2200_SNAP_NO_REACH === '1';
 const _T2200_DROP = new Set(['_t427R', '_t719N', '_oreCells']);
 const _T2200_VKEYS = _T1340_VKEYS.filter((k) => !_T2200_DROP.has(k));
-const _t2200Stat = { snaps: 0, lite: 0, full: 0, ore: 0, loadLite: 0, loadFull: 0, rebuilt: 0, oreBuilt: 0, ms: 0, maxMs: 0, miss: 0 };
+const _t2200Stat = { snaps: 0, lite: 0, full: 0, ore: 0, loadLite: 0, loadFull: 0, rebuilt: 0, oreBuilt: 0, ms: 0, maxMs: 0, reachMs: 0, oreMs: 0, miss: 0 };
 const _t2200Pend = new Set();
 function _t2200Lite(M, C) {
   const dp = state.deps, a = [];
@@ -1796,10 +1796,10 @@ function _t2200Rebuild() {
         }
       }
     }
-    if (vil._t2200Ore) { delete vil._t2200Ore; if (!vil._oreCells) { while (!_oreScanRow(vil)) {} _t2200Stat.oreBuilt++; } }
+    if (vil._t2200Ore) { delete vil._t2200Ore; if (!vil._oreCells) { const o0 = process.hrtime.bigint(); while (!_oreScanRow(vil)) {} _t2200Stat.oreMs += Number(process.hrtime.bigint() - o0) / 1e6; _t2200Stat.oreBuilt++; } }
   }
   _t2200Pend.clear();
-  const ms = Number(process.hrtime.bigint() - t0) / 1e6; _t2200Stat.ms += ms; if (ms > _t2200Stat.maxMs) _t2200Stat.maxMs = ms;
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6; _t2200Stat.ms += ms; if (ms > _t2200Stat.maxMs) _t2200Stat.maxMs = ms; _t2200Stat.reachMs = _t2200Stat.ms - _t2200Stat.oreMs;
   if (_t2200Stat.rebuilt || _t2200Stat.oreBuilt) console.log(`[${state.zoneId}] 🧭 [T2200] 닿음 집합 다시 넓힘 ${_t2200Stat.rebuilt} · 광맥 칸 ${_t2200Stat.oreBuilt}마을 · ${ms.toFixed(0)}ms(첫 틱 앞 · 동기)`);
 }
 //   ★[T1340 ④] econ 세계의 그날 메모리 — 처음 부를 때 그 순간 값으로 서는 캐시 넷(T1308 판 자 잇기 훅이 하던 일을 제품으로 · 그 훅은 판 자 쪽 증명용으로 남는다):

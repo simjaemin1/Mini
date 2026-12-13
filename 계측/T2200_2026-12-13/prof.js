@@ -1,0 +1,4 @@
+const fs=require('fs');for(const f of fs.readdirSync(process.argv[2])){const P=JSON.parse(fs.readFileSync(process.argv[2]+'/'+f));const by=new Map(P.nodes.map(n=>[n.id,n]));const par=new Map();for(const n of P.nodes)for(const c of n.children||[])par.set(c,n.id);
+const inR=new Map();const chk=(id)=>{if(inR.has(id))return inR.get(id);const n=by.get(id);let r=n.callFrame.functionName==='_t2200Rebuild';if(!r&&par.has(id))r=chk(par.get(id));inR.set(id,r);return r};
+const self=new Map();let tot=0;for(let i=0;i<P.samples.length;i++){const id=P.samples[i];if(!chk(id))continue;const d=P.timeDeltas[i+1]||0;tot+=d;const fr=by.get(id).callFrame;const k=fr.functionName+' '+fr.url.split('/').pop()+':'+(fr.lineNumber+1);self.set(k,(self.get(k)||0)+d)}
+if(!tot)continue;console.log(f,'rebuild ms',Math.round(tot/1000));console.log([...self].sort((a,b)=>b[1]-a[1]).slice(0,16).map(([k,v])=>Math.round(v/1000)+'ms '+k).join('\n'))}
