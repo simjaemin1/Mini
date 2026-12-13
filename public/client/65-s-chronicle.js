@@ -73,6 +73,8 @@ const CHRON_TYPE_EMO = {
   SLAIN: 'drop',
   // ★[T1535 2026-11-30] 흔적(아무도 못 본 해코지를 깬 몸이 나중에 본 날 · 일 유형 — 그 철 다른 일 다음 자리) · 아직 임자 없는 `eye`(④ — 본 것).
   TRACE: 'eye',
+  // ★[T2204 2026-12-13] 제 마을 싸움(그 마을에만 · 일 유형) — 깃발. 아직 임자 없는 그림(④ — 겹치면 같은 얼굴).
+  WAR: 'flag',
 };
 function chronIcon(it) { return uiIcon((it && CHRON_TYPE_EMO[it.type]) || 'scroll', 16); }
 

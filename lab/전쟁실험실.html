@@ -4493,11 +4493,14 @@ const TYPES = ['STOCK_SHORTAGE', 'STOCK_GLUT', 'PRICE_SPIKE', 'PRICE_DROP', 'CAR
   //   같은 날 같은 것(종류 · 이름)은 한 줄 · `item` = '종류|이름|쪽,쪽'(다섯 필드로 문장이 선다 — ㉝ 계약) · `mag` = 그날 본 자국 수(줄은 하나 · 여럿만 말한다).
   //   ★일 유형이다(아래 `DEED_TYPES`) — 마을 소식 칸은 들은 날 차례 · 같은 날이면 일이 값보다 먼저 선다(`heavier`). 값 유형이면 sev 0 이라
   //     시세가 흔들린 날 여덟 줄 밖으로 밀려 그 한 줄이 안 보인다(T1535 봇 판에서 실제로 밀렸다). 이웃 연표에는 안 선다(`DEED_FOREIGN` 밖 — 남의 마을 좀도둑은 회자되지 않는다).
-  'TRACE'];
+  'TRACE',
+  // ★[T2204 2026-12-13] **제 마을 싸움** — 호스트(`villages.js _t2204*`)가 넘긴 것만(구조 · 쓰러짐과 같은 자리 · 각본 0). `item` = 갈래(decl · come · winA · loseD · loseA · winD · pullA · pullD · tribA · tribP · tribR)
+  //   meta = { o: 상대 마을 이름 · n: 나선 사람 · d: 죽은 사람 · c: 사로잡힘/끌려감 · f: 하루치 먹을거리 몫 } — 마을이 실제로 센 수만. 일 유형 · 이웃 연표 밖(`DEED_FOREIGN` 밖 — 먼 마을 싸움은 안 번진다).
+  'WAR'];
 // ★★[T50] **"일" 유형** — 값의 이탈이 아니라 일어난 일. 정렬에서 먼저 서고, 연표 sev 문턱을 면제받는다.
 //   면제의 근거는 **드묾**이다(실측 3.3%). 이 목록에 흔한 유형을 넣으면 그 순간 연표가 그것으로 덮인다.
 const DEED_TYPES = String(process.env.EV_DEED_TYPES
-  || 'HARVEST_BOON,HARVEST_BLIGHT,WEATHER,POP_COLLAPSE,CARAVAN_RAIDED,TRADER_KILLED,BUILT,FIRST_GOODS,WINTER_KEPT,WINTER_SHORT,RESCUED,DISSOLVED,EMPTIED,STARVED,SLAIN,TRACE')   // ★[T1432] SLAIN — 일 유형(끔 = 0 건) · ★[T1535] TRACE — 일 유형(손잡이 끔 = 0 건 · 호스트가 넘길 때만)
+  || 'HARVEST_BOON,HARVEST_BLIGHT,WEATHER,POP_COLLAPSE,CARAVAN_RAIDED,TRADER_KILLED,BUILT,FIRST_GOODS,WINTER_KEPT,WINTER_SHORT,RESCUED,DISSOLVED,EMPTIED,STARVED,SLAIN,TRACE,WAR')   // ★[T1432] SLAIN — 일 유형(끔 = 0 건) · ★[T1535] TRACE — 일 유형(손잡이 끔 = 0 건 · 호스트가 넘길 때만)
   .split(',').map((x) => x.trim()).filter(Boolean);
 // ★이웃 마을에서 **여기까지 회자되는** 일. 날씨(573건 — 국지적이고 일주일이면 끝난다)·완공(남의 집)·
 //   첫 물건(남의 곳간)은 빠진다. 남는 것은 그 마을의 운과 사람과 길의 안부다.
@@ -5168,6 +5171,13 @@ function createLedger(opts) {
       commit(st(r.vid), [{ day, vid: r.vid | 0, type: 'TRACE', item: traceItem(r), mag: Math.max(1, r.n | 0), meta: null }], out);
     }
 
+    // ⑮ ★[T2204] **제 마을 싸움** — 호스트가 넘긴 것만(흔적과 같은 자리). 장부는 싸움을 판정하지 않는다 — 그 마을이 안 일을 줄로 세울 뿐.
+    for (const r of ((extra && extra.wars) || [])) {
+      if (r == null || r.vid == null || !r.k) continue;
+      const m = { o: String(r.o || '') }; for (const q of ['n', 'd', 'c', 'f']) if (r[q] != null) m[q] = r[q] | 0;
+      commit(st(r.vid), [{ day, vid: r.vid | 0, type: 'WAR', item: String(r.k), mag: 1, meta: m }], out);
+    }
+
     // ⑦ 의뢰 — 부족 **래치**가 서 있으면 걸려 있고, 회복하면 거둔다(사건 에지가 아니라 상태)
     syncRequests(world, day);
 
@@ -5491,6 +5501,9 @@ function createLedger(opts) {
       const ring = s.ring;
       for (let i = ring.length - 1; i >= 0; i--) {
         const ev = ring[i];
+        // ★[T2204] 제 마을 싸움 줄은 **그 마을에만**("우리가 ○○에 싸움을 걸었네"가 소문으로 남의 마을 촌장 입에 오르지 않게 · 먼 싸움은 조용히) ·
+        //   `noWar` = 싸움 줄을 아예 빼고 본다(T476 토벌 셈이 보던 64칸을 T2204 앞과 같게).
+        if (ev.type === 'WAR' && (o.noWar || s.vid !== vid)) continue;
         const heard = ev.day + dly;
         if (heard > today) continue;                  // 아직 안 왔다 — 없는 것과 같다
         if (since != null && heard <= since) break;   // 링은 day 오름차순 → 더 볼 것이 없다
@@ -5799,8 +5812,32 @@ const LINES = {
     if (!who || who === 'village') return '쓰러진 이를 마을 사람들이 쉼터로 옮겼다네.';
     return `${who}${josa(who, '이', '가')} 쓰러진 이를 일으켰다는군.`;
   },
-  TRACE: (ev) => traceLine(ev, false),   // ★[T1535] 흔적 — 촌장 하게체("…베어 갔네")
+  TRACE: (ev) => traceLine(ev, false),
+  WAR: (ev) => warLine(ev, false),   // ★[T2204] 제 마을 싸움 — 촌장 하게체   // ★[T1535] 흔적 — 촌장 하게체("…베어 갔네")
 };
+// ★[T2204] 제 마을 싸움 한 줄 — 마을이 센 수만(승산 · 내부 수 없음). polite = 하십시오체(마을 소식) · 아니면 하게체(촌장 말)
+// ★[T2204] 마을 이름 + 와/과 — 이름이 숫자로 끝난다(농촌19 · 광산6) · 숫자는 읽는 소리로(영 일 이 삼 사 오 육 칠 팔 구)
+function warWa(word) { const w = String(word || ''); const ch = w.slice(-1); if (/[0-9]/.test(ch)) return w + ('0136 78'.indexOf(ch) >= 0 && ch !== ' ' ? '과' : '와'); return w + josa(w, '과', '와'); }
+// ★[T2204] 마을 이름 + 로/으로 — ㄹ 받침 · 받침 없음 = 로 · 그 밖 받침 = 으로(숫자는 읽는 소리 — 1 일 · 7 칠 · 8 팔 = ㄹ)
+function warRo(word) { const w = String(word || ''); const ch = w.slice(-1); if (/[0-9]/.test(ch)) return w + ('036'.indexOf(ch) >= 0 ? '으로' : '로'); const c = ch.charCodeAt(0); if (!(c >= 0xac00 && c <= 0xd7a3)) return w + '로'; const b = (c - 0xac00) % 28; return w + ((b === 0 || b === 8) ? '로' : '으로'); }
+function warLine(ev, polite) {
+  const m = ev.meta || {}, o = m.o || '이웃 마을', k = String(ev.item || ''), P = !!polite;
+  const dead = (m.d > 0) ? (P ? ` 우리 쪽 ${m.d}명이 죽었습니다.` : ` 우리 쪽 ${m.d}명이 죽었네.`) : '';
+  switch (k) {
+    case 'decl': return P ? `우리 마을이 ${o}에 싸움을 걸었습니다. 마을 사람 ${m.n | 0}명이 나섰습니다.` : `우리가 ${o}에 싸움을 걸었네. ${m.n | 0}명이 나섰지.`;
+    case 'come': return P ? `${o} 사람 ${m.n | 0}명이 마을 앞까지 쳐들어왔습니다.` : `${o} 사람 ${m.n | 0}명이 마을 앞까지 쳐들어왔네.`;
+    case 'winA': return (P ? `${warWa(o)} 싸워 이겼습니다.` : `${warWa(o)} 싸워 이겼네.`) + dead + ((m.f > 0) ? (P ? ` 먹을거리 ${m.f}몫을 실어 왔습니다.` : ` 먹을거리 ${m.f}몫을 실어 왔지.`) : '');
+    case 'loseD': return (P ? `${o} 사람들에게 졌습니다.` : `${o} 사람들에게 졌네.`) + dead + ((m.c > 0) ? (P ? ` ${m.c}명이 끌려갔습니다.` : ` ${m.c}명이 끌려갔어.`) : '') + ((m.f > 0) ? (P ? ` 곳간 먹을거리 ${m.f}몫을 빼앗겼습니다.` : ` 곳간 먹을거리 ${m.f}몫을 빼앗겼네.`) : '');
+    case 'loseA': return (P ? `${o}에 쳐들어갔다가 졌습니다.` : `${o}에 쳐들어갔다가 졌네.`) + dead;
+    case 'winD': return (P ? `${o} 사람들을 막아 냈습니다.` : `${o} 사람들을 막아 냈네.`) + dead;
+    case 'pullA': return P ? `${o} 앞까지 갔다가 싸우지 않고 물러났습니다.` : `${o} 앞까지 갔다가 싸우지 않고 물러났네.`;
+    case 'pullD': return P ? `${o} 사람들이 싸우지 않고 물러갔습니다.` : `${o} 사람들이 싸우지 않고 물러갔네.`;
+    case 'tribA': return P ? `${o}에 조공을 바치게 되었습니다.` : `${o}에 조공을 바치게 되었네.`;
+    case 'tribP': return P ? `${o}에 조공을 보냈습니다.` : `${o}에 조공을 보냈네.`;
+    case 'tribR': return P ? `${o}에서 조공이 왔습니다.` : `${o}에서 조공이 왔네.`;
+    default: return P ? `${warWa(o)} 싸움이 있었습니다.` : `${warWa(o)} 싸움이 있었네.`;   // 모르는 갈래(옛 줄 · 앞으로 더할 갈래) — 빈 줄 대신 한 줄(test-village-view 끝맺음)
+  }
+}
 function briefLine(ev) {
   const f = LINES[ev.type];
   return f ? f(ev) : '';
@@ -5844,7 +5881,8 @@ const NEWS_LINES = {
     if (!who || who === 'village') return '쓰러진 사람을 마을 사람들이 쉼터로 옮겼습니다.';
     return `${who}${josa(who, '이', '가')} 쓰러진 사람을 일으켰습니다.`;
   },
-  TRACE: (ev) => traceLine(ev, true),   // ★[T1535] 흔적 — 하십시오체(플레이어 마을 촌장 · 구성원 알림도 이 줄)
+  TRACE: (ev) => traceLine(ev, true),
+  WAR: (ev) => warLine(ev, true),   // ★[T2204] 제 마을 싸움 — 하십시오체   // ★[T1535] 흔적 — 하십시오체(플레이어 마을 촌장 · 구성원 알림도 이 줄)
 };
 function newsLine(ev) {
   const f = ev && NEWS_LINES[ev.type];
@@ -5937,7 +5975,7 @@ function deliverToVillage(a) {
     rew: rewPaid, rewN, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req };
 }
 
-module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, briefLine, boardLine, newsLine, traceItem, traceParts,   // ★[T1535] 흔적 줄의 칸
+module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, warRo, warLine, briefLine, boardLine, newsLine, traceItem, traceParts,   // ★[T1535] 흔적 줄의 칸
   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
