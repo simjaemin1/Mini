@@ -1355,7 +1355,7 @@ function onbReedNote(text) {
   if (!/갈대 군락은\(는\) 다 훑었습니다/.test(String(text || ''))) return false;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!me) return false;
-  onbReedDry.set(Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32), Date.now());
+  onbReedDry.set(Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32), Date.now());   // [T1310 클라 시계] 바닥 글 받은 때(3분 뒤로 미는 간격만)
   onbReedMemo = null;
   return true;
 }
@@ -1365,7 +1365,7 @@ function onbReedNear(c) {
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!W || !me || !c || !c.meta || typeof isWaterAtAbs !== 'function') return null;
   if (typeof inventory !== 'undefined' && inventory && (inventory.water_bottle || 0) >= 1) return null;   // 병 — 서버 `Forage.sourceAt` ⓪-c 가 물을 담는다
-  const now = Date.now(), qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);
+  const now = Date.now(), qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);   // [T1310 클라 시계] 다시 찾는 간격 · 바닥 칸 3분만
   if (onbReedMemo && onbReedMemo.qx === qx && onbReedMemo.qy === qy && now - onbReedMemo.t < 1000) return onbReedMemo.r;
   const sea = (typeof sfxSeaAt === 'function') ? sfxSeaAt : () => false;
   const fresh = (x, y) => isWaterAtAbs(x, y) && !sea(x, y);

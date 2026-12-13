@@ -4000,6 +4000,77 @@ let nextClaimId = 1;
 let nextGiId = 1;
 const groundItems = new Map(); // id → { id, x, y, item, count, droppedAt }
 const GROUND_ITEM_LIFETIME_MS = 10 * 60 * 1000; // 10분 자동 소멸
+// ★★[T2224] 손잡이 `T2224_LOT_FLOOR_KEEP`(끔 기본 · '1' 만 켬) — **임자 있는 사유지(kind 'personal') 칸 위 바닥 짐은 10분 쓸기에서 빠진다**.
+//   PM 결정(T2219 → T2224): 10분 뒤 사라짐은 추상이고(재민 11-05 "추상 다 없애자" · 08-27 "좀보이드처럼") 터는 임자 있는 땅 — 새 손님이 짐을 두고 다시 찾을 곳.
+//   땅 기준이다(놓은 사람이 임자가 아니어도) · 줍기는 종전 그대로 누구나(임자 검사는 재민 물음) · 터 밖은 종전 10분.
+//   ⓐ 놓는 순간(`_spawnGroundItems`) 그 점을 품은 사유지 id 를 꼬리표로 단다 · 놓은 뒤 선 터는 10분이 찬 첫 쓸기에서 한 번 훑어 단다
+//      ⇒ 쓸기는 꼬리표 있는 짐마다 `claims.get` 한 번 + 10분 찬 꼬리표 없는 짐만 사유지를 훑는다(짐 수 × 사유지 수가 아니다).
+//   ⓑ 터가 없어지면(포기 · 회수 · 임자 바뀜으로 사유지가 아니면) 꼬리표를 떼고 **그때부터 10분**(`droppedAt = 그 순간`).
+//   ⓒ 껐다 켜도 남게 — 바닥 짐은 본래 저장이 없다(죽음 꾸러미 `gi.keep` 도 · 판 `보고/T2224`). 켬에서 꼬리표 있는 짐만 표 `lot_floor_items` 에
+//      쓸기마다 바뀐 것만 쓰고(없어진 것은 지움) · 곱게 내릴 때 한 번 더 · 부팅 때 되살린다(새 gid · 놓은 때 = 부팅 순간 · 꼬리표는 다시 단다).
+//      날 마감 원자 저장 길과 무관한 낱개 행 쓰기(상자 `updateBuildingData` 와 같은 결). 끔 = 표를 열지도 않는다(행 0 · 종전 글자 그대로).
+const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP === '1';
+const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
+const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
+function _t2224Has(c, x, y) { return !!(c && c.kind === 'personal' && c.ownerPid && x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); }
+function _t2224Find(x, y) { for (const c of claims.values()) if (_t2224Has(c, x, y)) return c; return null; }
+function _t2224Tag(gi) { const c = _t2224Find(gi.x, gi.y); if (c) { gi._t2224C = c.id; _t2224Stat.tagged++; } return !!c; }
+// 이 짐을 쓸기에서 뺄까(켬만 부른다). 꼬리표가 살아 있으면 뺌 · 터가 없어졌으면 떼고 그때부터 10분 · 꼬리표가 없으면 10분이 찬 때만 한 번 훑는다.
+function _t2224Keep(gi, now) {
+  if (gi._t2224C) {
+    if (_t2224Has(claims.get(gi._t2224C), gi.x, gi.y)) return true;
+    delete gi._t2224C; gi.droppedAt = now; _t2224Stat.untag++; return false;
+  }
+  if (now - gi.droppedAt > GROUND_ITEM_LIFETIME_MS && _t2224Tag(gi)) return true;
+  return false;
+}
+function _t2224Sig(gi) { return JSON.stringify(Object.assign({}, gi, { id: undefined, droppedAt: undefined, _t2224C: undefined })); }
+let _t2224Db = null;
+function _t2224Table() {
+  if (_t2224Db) return _t2224Db;
+  const raw = db.db || null;
+  if (!raw) return null;
+  raw.exec('CREATE TABLE IF NOT EXISTS lot_floor_items (gid TEXT PRIMARY KEY, j TEXT NOT NULL)');
+  _t2224Db = { put: raw.prepare('INSERT INTO lot_floor_items (gid, j) VALUES (?, ?) ON CONFLICT(gid) DO UPDATE SET j = excluded.j'), del: raw.prepare('DELETE FROM lot_floor_items WHERE gid = ?'), all: raw.prepare('SELECT gid, j FROM lot_floor_items') };
+  _t2224Db.tx = (fn) => { raw.exec('BEGIN'); try { fn(); raw.exec('COMMIT'); } catch (e) { try { raw.exec('ROLLBACK'); } catch (e2) {} throw e; } };   // node:sqlite — 손으로 BEGIN · COMMIT
+  return _t2224Db;
+}
+// 꼬리표 있는 짐을 표에 맞춘다(바뀐 것만 쓰고 없어진 것은 지움) — 쓸기 끝 · 곱게 내릴 때.
+function _t2224Flush() {
+  const T = _t2224Table(); if (!T) return 0;
+  const live = new Set(), put = [], del = [];
+  for (const gi of groundItems.values()) {
+    if (!gi._t2224C) continue;
+    live.add(gi.id);
+    const sig = _t2224Sig(gi);
+    if (_t2224Saved.get(gi.id) !== sig) put.push([gi.id, sig]);
+  }
+  for (const gid of _t2224Saved.keys()) if (!live.has(gid)) del.push(gid);
+  if (!put.length && !del.length) return 0;
+  try {
+    T.tx(() => { for (const [gid, sig] of put) T.put.run(gid, sig); for (const gid of del) T.del.run(gid); });   // 한 쓸기 = 한 트랜잭션
+    for (const [gid, sig] of put) { _t2224Saved.set(gid, sig); _t2224Stat.put++; _t2224Stat.bytes += sig.length; }
+    for (const gid of del) { _t2224Saved.delete(gid); _t2224Stat.del++; }
+  } catch (e) {}
+  return put.length + del.length;
+}
+// 부팅 — 표의 짐을 되살린다(새 gid · 놓은 때 = 지금 · 꼬리표를 다시 단다 · 터가 없어졌으면 그때부터 10분). 옛 gid 행은 첫 맞춤에서 지워진다.
+function _t2224Restore() {
+  const T = _t2224Table(); if (!T) return 0;
+  let n = 0; const now = Date.now();
+  for (const row of T.all.all()) {
+    _t2224Saved.set(row.gid, row.j);   // 옛 행 — 새 gid 로 다시 쓰고 이 행은 지운다
+    let o = null; try { o = JSON.parse(row.j); } catch (e) {}
+    if (!o || !o.item) continue;
+    const gid = `g${nextGiId++}`;
+    const gi = Object.assign({}, o, { id: gid, droppedAt: now });
+    _t2224Tag(gi);
+    groundItems.set(gid, gi); n++;
+  }
+  _t2224Stat.restored += n;
+  return n;
+}
+// (되살림 부름은 사유지를 실은 뒤 — 쓸기 곁 `_t2224Restore()` 한 줄)
 
 function generateToken() {
   return Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6);
@@ -16372,76 +16443,6 @@ for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUI
 }
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
-// ★★[T2224] 손잡이 `T2224_LOT_FLOOR_KEEP`(끔 기본 · '1' 만 켬) — **임자 있는 사유지(kind 'personal') 칸 위 바닥 짐은 10분 쓸기에서 빠진다**.
-//   PM 결정(T2219 → T2224): 10분 뒤 사라짐은 추상이고(재민 11-05 "추상 다 없애자" · 08-27 "좀보이드처럼") 터는 임자 있는 땅 — 새 손님이 짐을 두고 다시 찾을 곳.
-//   땅 기준이다(놓은 사람이 임자가 아니어도) · 줍기는 종전 그대로 누구나(임자 검사는 재민 물음) · 터 밖은 종전 10분.
-//   ⓐ 놓는 순간(`_spawnGroundItems`) 그 점을 품은 사유지 id 를 꼬리표로 단다 · 놓은 뒤 선 터는 10분이 찬 첫 쓸기에서 한 번 훑어 단다
-//      ⇒ 쓸기는 꼬리표 있는 짐마다 `claims.get` 한 번 + 10분 찬 꼬리표 없는 짐만 사유지를 훑는다(짐 수 × 사유지 수가 아니다).
-//   ⓑ 터가 없어지면(포기 · 회수 · 임자 바뀜으로 사유지가 아니면) 꼬리표를 떼고 **그때부터 10분**(`droppedAt = 그 순간`).
-//   ⓒ 껐다 켜도 남게 — 바닥 짐은 본래 저장이 없다(죽음 꾸러미 `gi.keep` 도 · 판 `보고/T2224`). 켬에서 꼬리표 있는 짐만 표 `lot_floor_items` 에
-//      쓸기마다 바뀐 것만 쓰고(없어진 것은 지움) · 곱게 내릴 때 한 번 더 · 부팅 때 되살린다(새 gid · 놓은 때 = 부팅 순간 · 꼬리표는 다시 단다).
-//      날 마감 원자 저장 길과 무관한 낱개 행 쓰기(상자 `updateBuildingData` 와 같은 결). 끔 = 표를 열지도 않는다(행 0 · 종전 글자 그대로).
-const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP === '1';
-const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
-const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
-function _t2224Has(c, x, y) { return !!(c && c.kind === 'personal' && c.ownerPid && x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); }
-function _t2224Find(x, y) { for (const c of claims.values()) if (_t2224Has(c, x, y)) return c; return null; }
-function _t2224Tag(gi) { const c = _t2224Find(gi.x, gi.y); if (c) { gi._t2224C = c.id; _t2224Stat.tagged++; } return !!c; }
-// 이 짐을 쓸기에서 뺄까(켬만 부른다). 꼬리표가 살아 있으면 뺌 · 터가 없어졌으면 떼고 그때부터 10분 · 꼬리표가 없으면 10분이 찬 때만 한 번 훑는다.
-function _t2224Keep(gi, now) {
-  if (gi._t2224C) {
-    if (_t2224Has(claims.get(gi._t2224C), gi.x, gi.y)) return true;
-    delete gi._t2224C; gi.droppedAt = now; _t2224Stat.untag++; return false;
-  }
-  if (now - gi.droppedAt > GROUND_ITEM_LIFETIME_MS && _t2224Tag(gi)) return true;
-  return false;
-}
-function _t2224Sig(gi) { return JSON.stringify(Object.assign({}, gi, { id: undefined, droppedAt: undefined, _t2224C: undefined })); }
-let _t2224Db = null;
-function _t2224Table() {
-  if (_t2224Db) return _t2224Db;
-  const raw = db.db || null;
-  if (!raw) return null;
-  raw.exec('CREATE TABLE IF NOT EXISTS lot_floor_items (gid TEXT PRIMARY KEY, j TEXT NOT NULL)');
-  _t2224Db = { put: raw.prepare('INSERT INTO lot_floor_items (gid, j) VALUES (?, ?) ON CONFLICT(gid) DO UPDATE SET j = excluded.j'), del: raw.prepare('DELETE FROM lot_floor_items WHERE gid = ?'), all: raw.prepare('SELECT gid, j FROM lot_floor_items') };
-  _t2224Db.tx = (fn) => { raw.exec('BEGIN'); try { fn(); raw.exec('COMMIT'); } catch (e) { try { raw.exec('ROLLBACK'); } catch (e2) {} throw e; } };   // node:sqlite — 손으로 BEGIN · COMMIT
-  return _t2224Db;
-}
-// 꼬리표 있는 짐을 표에 맞춘다(바뀐 것만 쓰고 없어진 것은 지움) — 쓸기 끝 · 곱게 내릴 때.
-function _t2224Flush() {
-  const T = _t2224Table(); if (!T) return 0;
-  const live = new Set(), put = [], del = [];
-  for (const gi of groundItems.values()) {
-    if (!gi._t2224C) continue;
-    live.add(gi.id);
-    const sig = _t2224Sig(gi);
-    if (_t2224Saved.get(gi.id) !== sig) put.push([gi.id, sig]);
-  }
-  for (const gid of _t2224Saved.keys()) if (!live.has(gid)) del.push(gid);
-  if (!put.length && !del.length) return 0;
-  try {
-    T.tx(() => { for (const [gid, sig] of put) T.put.run(gid, sig); for (const gid of del) T.del.run(gid); });   // 한 쓸기 = 한 트랜잭션
-    for (const [gid, sig] of put) { _t2224Saved.set(gid, sig); _t2224Stat.put++; _t2224Stat.bytes += sig.length; }
-    for (const gid of del) { _t2224Saved.delete(gid); _t2224Stat.del++; }
-  } catch (e) {}
-  return put.length + del.length;
-}
-// 부팅 — 표의 짐을 되살린다(새 gid · 놓은 때 = 지금 · 꼬리표를 다시 단다 · 터가 없어졌으면 그때부터 10분). 옛 gid 행은 첫 맞춤에서 지워진다.
-function _t2224Restore() {
-  const T = _t2224Table(); if (!T) return 0;
-  let n = 0; const now = Date.now();
-  for (const row of T.all.all()) {
-    _t2224Saved.set(row.gid, row.j);   // 옛 행 — 새 gid 로 다시 쓰고 이 행은 지운다
-    let o = null; try { o = JSON.parse(row.j); } catch (e) {}
-    if (!o || !o.item) continue;
-    const gid = `g${nextGiId++}`;
-    const gi = Object.assign({}, o, { id: gid, droppedAt: now });
-    _t2224Tag(gi);
-    groundItems.set(gid, gi); n++;
-  }
-  _t2224Stat.restored += n;
-  return n;
-}
 if (T2224_LOT_FLOOR_KEEP) { try { const n = _t2224Restore(); if (n) console.log(`[${ZONE_ID}] 📦 [T2224] 터 바닥 짐 되살림 ${n}`); _t2224Flush(); } catch (e) { console.error(`[${ZONE_ID}] [T2224] 되살림 실패:`, e.message); } }
 const _groundSweep = () => {   // ★[T2224] 이름만 붙임(하네스가 `Date.now` 를 밀어 부른다) — 몸은 종전 쓸기 그대로
   _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
