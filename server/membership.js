@@ -171,9 +171,14 @@ function accept(player, vid) {
   if (v == null) return { ok: false, err: '촌장이 아직 마을 사람이 되라고 권하지 않았습니다.' };
   { const _ge = _t1447Err(player, v); if (_ge) return { ok: false, err: _ge }; }
   const k = contribOf(player.playerId);
-  if (k < CFG.N_MEMBER) return { ok: false, err: `아직 이릅니다. 기여가 ${k}만큼 쌓였고 ${CFG.N_MEMBER}이 되어야 합니다.` };
+  //   ★[T2160 · 재민 11-03 "가입 · 탈퇴는 언제든"] 켬(T1137) — 권함(어느 길이든: 기여 12 · 땅 넓힘 막힘 권유 T1447 ⑧)을 받아들이는 데 기여 문턱이 없다.
+  //     문턱 12 는 **인정** 쪽(`isRecognized` — 영토 안 집터 · 수수료 할인)이다. T1447 권유가 먼저 선 손님이 칸 「마을 가입」(= `/소속`)을 누르면
+  //     여기서 "기여 12 가 되어야"로 막혔다(보고 T2146 §6 · T2160 표 ㉮). 쿨타임 · 원한 막음은 위 그대로. 끔(`T1137_MEMBER_OPEN=0`) = 종전 문턱.
+  const _offered = T1137 && player._memberOfferVid != null && (player._memberOfferVid | 0) === (v | 0);   // 그 마을이 권했다(권함 없이 우기면 종전 문턱)
+  if (k < CFG.N_MEMBER && !_offered) return { ok: false, err: `아직 이릅니다. 기여가 ${k}만큼 쌓였고 ${CFG.N_MEMBER}이 되어야 합니다.` };
   _seat(player, v);
-  return { ok: true, member: player.member, contrib: k };
+  if (_offered) { player._memberOfferVid = null; player._t1086Offer = null; }
+  return { ok: true, member: player.member, contrib: k, recognized: T1137 ? isRecognized(player, v) : undefined };
 }
 // ★★[T197 2026-09-12 · PM 판정 · 재민 거부권] **창설 = 소속.**
 //   기여 12(K-2)는 **남의 마을에 들어가는 문**이다. 세운 사람은 그 문을 지날 이유가 없다 —
@@ -500,7 +505,8 @@ function handleChat(player, text) {
     const r = accept(player, null);
     if (!r.ok) { _send(player, `🏘️ ${r.err}`); return true; }
     //   ★[T769 · T779] 곳간은 촌장만 꺼낸다 — 마을 사람에게 가던 "곳간을 열어 두겠네("/인출")" 말은 걷었다.
-    _send(player, `🧓 ${r.member.name || ''} 촌장 — 오늘부터 자네는 우리 마을 사람일세.`);
+    _send(player, `🧓 ${r.member.name || ''} 촌장 — 오늘부터 자네는 우리 마을 사람일세.`
+      + (T1137 ? (r.recognized ? ' 이미 인정 구성원입니다. 거래소 할인과 영토 안 집터가 열렸습니다.' : ` 마을 부탁을 ${Math.max(0, CFG.N_MEMBER - (r.contrib | 0))}건 더 채우면 구성원으로 인정됩니다(거래소 할인 · 영토 안 집터).`) : ''));   // ★[T2160] 켬 = `/가입` 과 같은 인정 줄(`_joinSay` 글 그대로)
     return true;
   }
   if (cmd === '/탈퇴') {
