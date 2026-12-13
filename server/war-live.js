@@ -155,7 +155,7 @@ function createWarLive(opts) {
   const M_PER_CELL = (+opts.cellPx || PX_PER_M) / PX_PER_M;
   const TICK_HZ = +opts.tickHz || 30;
   const STEP_DT = 1 / TICK_HZ;
-  const T1561_FORM_WAIT = (typeof process !== 'undefined' && process.env ? process.env.T1561_FORM_WAIT : root.T1561_FORM_WAIT) === '1';
+  const T1561_FORM_WAIT = (typeof process !== 'undefined' && process.env ? process.env.T1561_FORM_WAIT : root.T1561_FORM_WAIT) !== '0';   // ★[T2223] 켬 기본(미설정 = 켬 · '0' 만 끔) — 안 끝나는 교전(T2214 W12 어촌2 → 임업6)
   // ★[T458 ③] 전쟁 화살 → 있는 `arrow_spawn`/`arrow_removed` 모양 그대로(존 플레이어 화살 · 클라 30-n-net 이 이미 그린다 · 소리 표 `arrow_spawn`).
   //   호스트가 둘을 준다: arrowOut(msg) = 방송 · arrowNear(xPx, yPx) = 관측자 반경 술어(존 anyViewerNear · AOI 800px).
   //   둘 중 하나라도 없으면 ctx.onArrow 를 안 건다 = 종전 그대로(메시지 0 · 비용 0).
