@@ -1,0 +1,1082 @@
+{
+ "vil": "임업1",
+ "min": 60,
+ "walk": {
+  "ms": 2699450,
+  "search": 34,
+  "pct": 74.4
+ },
+ "patches": 88,
+ "picked": {
+  "got": {
+   "mushroom": 176
+  },
+  "kcal": 6600,
+  "dayPerHour": 2.67
+ },
+ "backInView": [],
+ "drank": [
+  [
+   6.3,
+   722,
+   100,
+   18
+  ],
+  [
+   14.6,
+   2374,
+   34,
+   96
+  ],
+  [
+   17.3,
+   2237,
+   20,
+   101
+  ],
+  [
+   20.1,
+   2255,
+   14,
+   102
+  ],
+  [
+   22.9,
+   1703,
+   10,
+   101
+  ],
+  [
+   24.7,
+   1774,
+   100,
+   42
+  ],
+  [
+   35.3,
+   657,
+   100,
+   15
+  ],
+  [
+   56.4,
+   358,
+   38,
+   99
+  ],
+  [
+   57.1,
+   null,
+   38,
+   5
+  ],
+  [
+   57.8,
+   null,
+   38,
+   5
+  ],
+  [
+   58.5,
+   null,
+   38,
+   5
+  ],
+  [
+   59.2,
+   null,
+   38,
+   5
+  ],
+  [
+   59.9,
+   null,
+   38,
+   5
+  ]
+ ],
+ "far_n": 8,
+ "ate_n": 113,
+ "types": {
+  "tree": 3479,
+  "herb": 8,
+  "mushroom_patch": 23,
+  "rock": 11,
+  "berry_bush": 17,
+  "water_pool": 6,
+  "ore": 1
+ },
+ "picks": [
+  {
+   "id": "s_27_110_wg894_3528_1",
+   "x": 28550,
+   "y": 112868,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 2.13,
+   "said": []
+  },
+  {
+   "id": "s_27_110_wg894_3528_2",
+   "x": 28588,
+   "y": 112960,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 2.3,
+   "said": [
+    "거기에는 아무것도 없습니다.",
+    "거기에는 아무것도 없습니다."
+   ]
+  },
+  {
+   "id": "s_27_109_wg888_3490_1",
+   "x": 28427,
+   "y": 111736,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.49,
+   "said": []
+  },
+  {
+   "id": "s_27_109_wg888_3490_0",
+   "x": 28464,
+   "y": 111651,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.56,
+   "said": []
+  },
+  {
+   "id": "s_27_108_wg876_3472_2",
+   "x": 28110,
+   "y": 111207,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.79,
+   "said": []
+  },
+  {
+   "id": "s_27_108_wg876_3472_0",
+   "x": 28132,
+   "y": 111080,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 3.88,
+   "said": []
+  },
+  {
+   "id": "s_27_108_wg876_3472_1",
+   "x": 28016,
+   "y": 111080,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.02,
+   "said": []
+  },
+  {
+   "id": "s_26_107_wg862_3451_2",
+   "x": 27551,
+   "y": 110540,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.34,
+   "said": []
+  },
+  {
+   "id": "s_26_107_wg862_3451_0",
+   "x": 27510,
+   "y": 110459,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.41,
+   "said": []
+  },
+  {
+   "id": "s_26_107_wg862_3451_1",
+   "x": 27622,
+   "y": 110408,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 4.48,
+   "said": []
+  },
+  {
+   "id": "s_25_107_wg804_3441_0",
+   "x": 25838,
+   "y": 110140,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.17,
+   "said": []
+  },
+  {
+   "id": "s_25_107_wg804_3441_1",
+   "x": 25651,
+   "y": 110170,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.28,
+   "said": []
+  },
+  {
+   "id": "s_25_107_wg804_3441_2",
+   "x": 25644,
+   "y": 110097,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.34,
+   "said": []
+  },
+  {
+   "id": "s_25_109_wg801_3490_0",
+   "x": 25656,
+   "y": 111624,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 5.99,
+   "said": []
+  },
+  {
+   "id": "s_25_109_wg801_3490_1",
+   "x": 25751,
+   "y": 111719,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.52,
+   "said": []
+  },
+  {
+   "id": "s_24_109_wg801_3490_2",
+   "x": 25566,
+   "y": 111682,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 6.69,
+   "said": []
+  },
+  {
+   "id": "s_23_108_wg767_3482_1",
+   "x": 24571,
+   "y": 111533,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.1,
+   "said": []
+  },
+  {
+   "id": "s_23_108_wg767_3482_0",
+   "x": 24567,
+   "y": 111517,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.14,
+   "said": []
+  },
+  {
+   "id": "s_23_108_wg767_3482_2",
+   "x": 24529,
+   "y": 111449,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.2,
+   "said": []
+  },
+  {
+   "id": "s_22_109_wg733_3491_0",
+   "x": 23464,
+   "y": 111664,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.65,
+   "said": []
+  },
+  {
+   "id": "s_22_109_wg733_3491_1",
+   "x": 23469,
+   "y": 111691,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.69,
+   "said": []
+  },
+  {
+   "id": "s_22_109_wg733_3491_2",
+   "x": 23377,
+   "y": 111718,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 7.76,
+   "said": []
+  },
+  {
+   "id": "s_22_108_wg731_3458_1",
+   "x": 23499,
+   "y": 110727,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.2,
+   "said": []
+  },
+  {
+   "id": "s_22_108_wg731_3458_2",
+   "x": 23444,
+   "y": 110631,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.28,
+   "said": []
+  },
+  {
+   "id": "s_22_108_wg731_3458_0",
+   "x": 23413,
+   "y": 110629,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.33,
+   "said": []
+  },
+  {
+   "id": "s_22_107_wg704_3437_2",
+   "x": 22578,
+   "y": 110000,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.74,
+   "said": []
+  },
+  {
+   "id": "s_22_107_wg704_3437_0",
+   "x": 22549,
+   "y": 109947,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.84,
+   "said": []
+  },
+  {
+   "id": "s_21_107_wg704_3437_1",
+   "x": 22449,
+   "y": 110001,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 8.91,
+   "said": []
+  },
+  {
+   "id": "s_21_106_wg688_3420_2",
+   "x": 22010,
+   "y": 109560,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.16,
+   "said": []
+  },
+  {
+   "id": "s_21_106_wg688_3420_1",
+   "x": 21989,
+   "y": 109485,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.23,
+   "said": []
+  },
+  {
+   "id": "s_21_106_wg688_3420_0",
+   "x": 22090,
+   "y": 109482,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.29,
+   "said": []
+  },
+  {
+   "id": "s_22_106_wg702_3413_1",
+   "x": 22552,
+   "y": 109301,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.53,
+   "said": []
+  },
+  {
+   "id": "s_22_106_wg702_3413_2",
+   "x": 22563,
+   "y": 109216,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.64,
+   "said": []
+  },
+  {
+   "id": "s_22_106_wg702_3413_0",
+   "x": 22588,
+   "y": 109219,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 9.69,
+   "said": []
+  },
+  {
+   "id": "s_22_106_wg733_3423_2",
+   "x": 23366,
+   "y": 109548,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.04,
+   "said": []
+  },
+  {
+   "id": "s_22_106_wg733_3423_0",
+   "x": 23416,
+   "y": 109511,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.1,
+   "said": []
+  },
+  {
+   "id": "s_23_106_wg733_3423_1",
+   "x": 23577,
+   "y": 109554,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 10.2,
+   "said": []
+  },
+  {
+   "id": "s_22_109_wg713_3519_1",
+   "x": 22851,
+   "y": 112627,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.03,
+   "said": []
+  },
+  {
+   "id": "s_22_110_wg713_3519_2",
+   "x": 22861,
+   "y": 112688,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.13,
+   "said": []
+  },
+  {
+   "id": "s_21_110_wg679_3525_1",
+   "x": 21726,
+   "y": 112844,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.61,
+   "said": []
+  },
+  {
+   "id": "s_21_110_wg679_3525_2",
+   "x": 21673,
+   "y": 112818,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.71,
+   "said": []
+  },
+  {
+   "id": "s_21_110_wg679_3525_0",
+   "x": 21658,
+   "y": 112879,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 12.77,
+   "said": []
+  },
+  {
+   "id": "s_21_109_wg675_3506_1",
+   "x": 21608,
+   "y": 112284,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 13.01,
+   "said": []
+  },
+  {
+   "id": "s_21_109_wg675_3506_0",
+   "x": 21561,
+   "y": 112204,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 15.64,
+   "said": []
+  },
+  {
+   "id": "s_21_109_wg675_3506_2",
+   "x": 21514,
+   "y": 112208,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 18.33,
+   "said": []
+  },
+  {
+   "id": "s_19_110_wg627_3527_1",
+   "x": 19999,
+   "y": 112831,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.07,
+   "said": []
+  },
+  {
+   "id": "s_19_110_wg627_3527_0",
+   "x": 20009,
+   "y": 112846,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.14,
+   "said": []
+  },
+  {
+   "id": "s_19_110_wg627_3527_2",
+   "x": 20114,
+   "y": 112791,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.26,
+   "said": []
+  },
+  {
+   "id": "s_20_109_wg649_3511_1",
+   "x": 20715,
+   "y": 112447,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 25.56,
+   "said": []
+  },
+  {
+   "id": "s_19_111_wg638_3568_2",
+   "x": 20348,
+   "y": 114186,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.26,
+   "said": []
+  },
+  {
+   "id": "s_19_111_wg638_3568_0",
+   "x": 20424,
+   "y": 114257,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.35,
+   "said": []
+  },
+  {
+   "id": "s_19_111_wg638_3568_1",
+   "x": 20414,
+   "y": 114273,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 26.42,
+   "said": []
+  },
+  {
+   "id": "s_21_111_wg698_3579_1",
+   "x": 22268,
+   "y": 114605,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.19,
+   "said": []
+  },
+  {
+   "id": "s_21_111_wg698_3579_0",
+   "x": 22278,
+   "y": 114595,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.24,
+   "said": []
+  },
+  {
+   "id": "s_21_111_wg698_3579_2",
+   "x": 22312,
+   "y": 114505,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.34,
+   "said": []
+  },
+  {
+   "id": "s_22_112_wg728_3596_0",
+   "x": 23259,
+   "y": 115047,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.78,
+   "said": []
+  },
+  {
+   "id": "s_22_112_wg728_3596_2",
+   "x": 23287,
+   "y": 115118,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.86,
+   "said": []
+  },
+  {
+   "id": "s_22_112_wg728_3596_1",
+   "x": 23407,
+   "y": 115072,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 27.96,
+   "said": []
+  },
+  {
+   "id": "s_23_112_wg744_3610_2",
+   "x": 23768,
+   "y": 115472,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.21,
+   "said": []
+  },
+  {
+   "id": "s_23_112_wg744_3610_1",
+   "x": 23827,
+   "y": 115474,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.28,
+   "said": []
+  },
+  {
+   "id": "s_23_112_wg744_3610_0",
+   "x": 23751,
+   "y": 115545,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.36,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg759_3620_0",
+   "x": 24229,
+   "y": 115864,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.62,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg759_3620_2",
+   "x": 24268,
+   "y": 115813,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.7,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg759_3620_1",
+   "x": 24319,
+   "y": 115795,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.79,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg762_3634_0",
+   "x": 24413,
+   "y": 116202,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 28.98,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg762_3634_1",
+   "x": 24428,
+   "y": 116241,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.07,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg762_3634_2",
+   "x": 24370,
+   "y": 116369,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.17,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg747_3645_2",
+   "x": 23958,
+   "y": 116668,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.42,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg747_3645_1",
+   "x": 23884,
+   "y": 116600,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.5,
+   "said": []
+  },
+  {
+   "id": "s_23_113_wg747_3645_0",
+   "x": 23812,
+   "y": 116644,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 29.59,
+   "said": []
+  },
+  {
+   "id": "s_22_113_wg708_3641_0",
+   "x": 22739,
+   "y": 116535,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.05,
+   "said": []
+  },
+  {
+   "id": "s_22_113_wg708_3641_2",
+   "x": 22666,
+   "y": 116501,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.15,
+   "said": []
+  },
+  {
+   "id": "s_22_113_wg708_3641_1",
+   "x": 22691,
+   "y": 116628,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 30.24,
+   "said": []
+  },
+  {
+   "id": "s_24_113_wg798_3645_1",
+   "x": 25458,
+   "y": 116615,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.32,
+   "said": []
+  },
+  {
+   "id": "s_24_113_wg798_3645_2",
+   "x": 25512,
+   "y": 116559,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.4,
+   "said": []
+  },
+  {
+   "id": "s_25_113_wg798_3645_0",
+   "x": 25606,
+   "y": 116734,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.54,
+   "said": []
+  },
+  {
+   "id": "s_25_114_wg807_3675_0",
+   "x": 25900,
+   "y": 117530,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 31.91,
+   "said": []
+  },
+  {
+   "id": "s_25_114_wg807_3675_1",
+   "x": 25874,
+   "y": 117638,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32,
+   "said": []
+  },
+  {
+   "id": "s_25_114_wg807_3675_2",
+   "x": 25801,
+   "y": 117703,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 32.09,
+   "said": []
+  },
+  {
+   "id": "s_24_111_wg795_3576_2",
+   "x": 25468,
+   "y": 114460,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.46,
+   "said": []
+  },
+  {
+   "id": "s_24_111_wg795_3576_1",
+   "x": 25390,
+   "y": 114429,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.55,
+   "said": []
+  },
+  {
+   "id": "s_24_111_wg795_3576_0",
+   "x": 25538,
+   "y": 114392,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.64,
+   "said": []
+  },
+  {
+   "id": "s_25_111_wg813_3570_0",
+   "x": 26024,
+   "y": 114267,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.9,
+   "said": []
+  },
+  {
+   "id": "s_25_111_wg813_3570_2",
+   "x": 26077,
+   "y": 114164,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 33.99,
+   "said": []
+  },
+  {
+   "id": "s_25_111_wg813_3570_1",
+   "x": 26105,
+   "y": 114176,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 34.06,
+   "said": []
+  },
+  {
+   "id": "s_23_110_wg751_3528_1",
+   "x": 24105,
+   "y": 112845,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 34.98,
+   "said": []
+  },
+  {
+   "id": "s_23_110_wg751_3528_0",
+   "x": 23996,
+   "y": 112987,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 35.45,
+   "said": []
+  },
+  {
+   "id": "s_23_110_wg751_3528_2",
+   "x": 24081,
+   "y": 112839,
+   "hp0": 2,
+   "maxHp": 2,
+   "type": "mushroom_patch",
+   "got": 2,
+   "min": 35.58,
+   "said": []
+  }
+ ]
+}
