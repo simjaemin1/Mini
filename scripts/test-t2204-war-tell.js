@@ -14,6 +14,7 @@
 //   ⑤ 원정군이 돌아온 날 = 치는 마을 · 장부 사건 WAR 줄(접속 안 한 가입자가 다음 접속 촌장 말로 받는 줄) 에 같은 수
 //   ⑥ 읽기만 — 알림 함수(after · muster · engage)는 전쟁 칸 · 마을 곳간을 한 칸도 안 바꾼다 · 정산 반환 = 감싸지 않은 정산과 같음
 //   ④ 의 먹을거리는 이긴 몸이 곳간 몫을 싣고 못 실은 몫을 돌려놓은 뒤의 수(손님 판 2 에서 결판 직후 수 1,083 ↔ 실제 338 로 어긋났던 것 — 알림을 몸 정리 뒤로)
+//   ⑨ 조공 — 새 조공은 바치는 마을에 · 바친 날은 양쪽에 한 번
 //   ⑧ 장부 WAR 줄은 그 마을에만(소문으로 막는 마을 · 먼 마을 촌장 말에 안 오름 — 손님 판 1 에서 남) · T476 토벌 셈(noWar)은 WAR 0
 //   ⑦ 같은 날 돌격(닿은 날 daily 안에서 돌격 결단이 먼저 와 op 가 camp 를 건너뜀 — 손님 판 1 에서 실제로 남) — 앞에 닿음 알림은 돌격 알림 앞에 한 번만
 //   미끼(아이 프로세스가 villages.js 사본을 싣는다): B1 받는 이를 존 모두로 ⇒ ② 빨강 · B2 알림 함수가 전쟁 칸을 씀 ⇒ ⑥ 빨강
@@ -64,6 +65,7 @@ if (!CHILD) {
     ok(x.six, '★⑥ 읽기만 — 알림 함수 앞뒤 전쟁 칸 · 곳간 같음 · 정산 반환 = 감싸지 않은 정산', JSON.stringify(a.same));
   }
   ok(!!A.same && A.same.ok, '★⑦ 같은 날 돌격 — 앞에 닿음 알림이 돌격 알림 앞에 한 번만(손님 판 1 에서 빠졌던 것)', JSON.stringify(A.same));
+  ok(!!A.trib && A.trib.ok, '⑨ 조공 — 새 조공 = 바치는 마을만 · 바친 날 = 바치는 · 받는 마을 · 같은 날 다시 보면 0', JSON.stringify(A.trib));
   ok(!A.err, '아이 판 오류 없음', A.err || '');
   { // ⑧ 장부 — WAR 줄은 그 마을 촌장 말 · 소식에만(소문으로 남의 마을에 안 번짐 · 손님 판 1 에서 막는 마을 촌장이 "우리가 농촌19에 싸움을 걸었네"라 함) · noWar 셈(T476 토벌 64칸)은 WAR 0
     const Events = require(path.join(ROOT, 'server', 'events'));
@@ -158,5 +160,16 @@ for (const arm of ['lose', 'win']) {
   w.op = 'assault'; w._arriveDay = 366; w.phase = 'battle'; T.engage(w, true); T.after(); T.after();
   const d = log.filter((l) => l.who === 'dGuest').map((l) => l.text);
   out.same = { ok: d.length === 2 && /앞에 와 있습니다/.test(d[0]) && /쳐들어옵니다/.test(d[1]) && log.filter((l) => l.who === 'aMem' && /쳐들어갑니다/.test(l.text) && l.text.includes('농촌19로')).length === 1, d, a: log.filter((l) => l.who === 'aMem').map((l) => l.text) };
+}
+{ // ⑨ 조공 — 새 조공(바치는 마을만) · 바친 날(next 넘어감 = 바치는 · 받는 마을) · 같은 날 다시 보면 0
+  const A = mkVil('광산6', 7, 100, 100, 9000), D = mkVil('농촌19', 48, 200, 100, 8000);
+  const log = []; const px = (c) => c * 32 + 16;
+  const P = new Map([['aMem', { name: 'aMem', ws: {}, member: { vid: 7, zone: 'hanbando' }, x: px(400), y: px(400) }], ['dMem', { name: 'dMem', ws: {}, member: { vid: 48, zone: 'hanbando' }, x: px(400), y: px(400) }]]);
+  const war = { WARS: [], TRIBUTES: [] };
+  V.__p3Bind({ zoneId: 'hanbando', villages: [A, D], war, deps: { players: P, t2204Tell: (p, text) => log.push({ who: p.name, text }) } });
+  const T = V.__t2204; T.map.clear(); T.after();
+  const t = { payer: D, payee: A, until: 2000, next: 456 }; war.TRIBUTES.push(t); T.after(); const n1 = log.length; T.after(); const n2 = log.length;
+  t.next = 546; T.after();
+  out.trib = { ok: n1 === 1 && log[0].who === 'dMem' && /광산6에 조공을 바치게/.test(log[0].text) && n2 === 1 && log.length === 3 && log.some((l) => l.who === 'dMem' && /조공을 보냈습니다/.test(l.text)) && log.some((l) => l.who === 'aMem' && /농촌19에서 조공이 왔습니다/.test(l.text)), log };
 }
 console.log(JSON.stringify(out));
