@@ -165,6 +165,22 @@ if (ARM) {
       }
     }
     out.c = C;
+    //   ④′ [T2212] 클라 「지금 할 일」이 고르는 갈대 물가 선 자리(제품 `onbReedNear`) ⇔ 그 자리 서버 맨손 E 가 정말 갈대를 벤다(풀 1)
+    if (vm.runInContext("typeof onbReedNear", X) === 'function') {
+      const R = { n: 0, reed: 0, miss: [] };
+      X.sfxSeaAt = (x, y) => H.isSeaTileLocal(x, y);
+      X.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, simVillages: [], buildings: new Map(), resources: new Map() };
+      for (let cy = -6; cy <= 6; cy += 2) for (let cx = -6; cx <= 6; cx += 2) {
+        const Mp = { x: S.x + cx * CELL, y: S.y + cy * CELL };
+        if (wetS(Mp.x, Mp.y)) continue;
+        X.myAbsPredicted = Mp; vm.runInContext('onbReedMemo = null', X);
+        const t = vm.runInContext('onbReedNear(__c)', X);
+        if (!t || t.cut || t.land) continue;
+        const p = mkPlayer({ x: t.x, y: t.y }); const e = E(p);
+        R.n++; if (/fiber/.test(e.inv) && e.dInv) R.reed++; else if (R.miss.length < 4) R.miss.push(`${t.x - S.x},${t.y - S.y} ${e.inv || '빈'} ${(e.notes[0] || '').slice(0, 16)}`);
+      }
+      out.reedC = R;
+    }
   }
   //   ① 갈대 바닥 + 덤불(물보다 멂 44) — 바닥까지 E · 바닥 뒤 덤불로 넘어가나 · 바닥 글은 한 번(맨 끝 — 갈대 자리를 말린다)
   { const p = mkPlayer(S); const b = res('berry_bush', S.x - 44, S.y); const seq = [];
@@ -217,6 +233,7 @@ ok(O.d1.dryAt >= 0 && O.d1.moveOn === 0 && O.d1.oldDry >= 1 && !/B/.test(O.d1.se
 console.log('\n④ 클라 칸(「지금 할 일」 바로 앞 [E]) ⇔ 서버 E');
 ok(N.c && N.c.n >= 300 && !N.c.bad && N.c.wetC > 20 && N.c.n - N.c.wetC > 20, '★④ 클라가 물가라 뒤로 미는 덤불 ⇔ 그 E 자리 서버 E 가 덤불을 안 캠 — 한 번도 안 어긋남', N.c ? `자리 ${N.c.n} · 클라 뒤로 ${N.c.wetC} · 서버 캠 ${N.c.hitS} · 어긋남 ${N.c.bad | 0} · 물 40 동점 ${N.c.ties}${N.c.miss.length ? ' · ' + N.c.miss.join(' / ') : ''}` : '없음');
 ok(O.c && O.c.bad > 0, '④ [종전 재현] 옛 서버 차례면 클라가 "앞"이라 한 물가 덤불에서 서버가 갈대를 벤다', O.c ? `어긋남 ${O.c.bad} / ${O.c.n}` : '없음');
+ok(!!N.reedC && (N.reedC.n >= 10 && N.reedC.reed === N.reedC.n), '★④′ [T2212] 클라 칸이 고른 갈대 물가 선 자리마다 서버 맨손 E 가 갈대를 벤다(풀 1)', N.reedC ? `자리 ${N.reedC.n} · 갈대 ${N.reedC.reed}${N.reedC.miss.length ? ' · ' + N.reedC.miss.join(' / ') : ''}` : '클라에 onbReedNear 없음');
 console.log('\n미끼');
 ok(O.swapN === 1 && !O.f1.hit && !O.f4.hit, '★미끼 ① — 물 갈래 차례를 종전으로 되돌리면(바꾼 자리 1) 가까운 나무 · 덤불 앞 E 가 갈대라 빨강', `바꾼 자리 ${LB.count(SRC, NEW_HEAD)} · 나무 ${O.f1.hit ? '벰' : '안 벰'}`);
 ok(B2.swapN === 1 && B2.d1.moveOn === 0 && !/B/.test(B2.d1.seq) && B2.f1.hit, '★미끼 ② — 바닥 뒤 넘김을 걷으면(바꾼 자리 1 · 1) 덤불로 안 넘어가 빨강(차례 ②는 그대로)', `바꾼 자리 ${LB.count(SRC, ALT_NONE)} · ${LB.count(SRC, ALT_DRY)} · ${B2.d1.seq}`);
