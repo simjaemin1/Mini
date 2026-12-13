@@ -17696,7 +17696,7 @@ function _t2130Fallow(vil, now) {
 //   곁일 몸은 그 칸으로 걸어가(44 px · 가는 걸음은 '출근') 현장에 선 시간만 종전 몸-ms(`_t1422Ms`)로 세고, 스윙(종전 채집 갈래의 페이싱 `6000 + (h % 5) · 1000` ÷ `t1295S`)마다
 //     그 칸의 첫 개체 하나를 **플레이어 · NPC 채집과 같은 문**(`t325CutTreeAt` · `t347PickAt` = `_actTakeAtCell` — 색인 · 청크 · 장부 · DB)으로 세계에서 뺀다. 칸이 비면 다음 칸.
 //   곳간 몫은 종전 그대로 econ 이 그 직업 식으로 사람-날에서 낸다(행위 층이 꺼진 세계의 종전 계약 — 레거시 채집 갈래도 개체를 빼고 수식이 냈다) · 딴 낱개는 손에 안 든다(두 번 0).
-const T2154_SIDE_SITES = process.env.T2154_SIDE_SITES === '1';
+const T2154_SIDE_SITES = process.env.T2154_SIDE_SITES !== '0';   // ★[T2226 · PM 결정 족보 1651] 켬 기본 — `'0'` 만 끔(되돌림)
 const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0, ring: 0, claimed: 0, wood: { full: 0, kg: 0, inU: 0, hits: 0, ms: 0 } };
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
