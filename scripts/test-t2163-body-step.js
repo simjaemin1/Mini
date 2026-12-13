@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 12   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 13   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -39,6 +39,7 @@ function run(src) {
   vm.createContext(C);
   vm.runInContext(src, C, { filename: 'public/client/70-lobby.js' });
   vm.runInContext(VVJ, C);   // 조사 정본(제품 `vvJosa`)
+  vm.runInContext(rd('public/water-e.js'), C, { filename: 'public/water-e.js' });   // [T2208] 물가 E 차례 정본(서버 `tryGather` 와 같은 파일) — `WaterE`
   C.CL_BUILDING_SIZE = CELL; C.isTerrainBlockedAtAbs = () => false;
   const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL });
   const me = px(0, 0);
@@ -216,15 +217,15 @@ function cmp(src, old) {
 // ⑩ [T2188] 부탁 칸이 얻는 걸음을 바로 건다 — 나무(돌도끼 사다리) · 약초(쪽 + 걸음) · 광석만(한 줄) · 여럿이면 맨손 것 먼저 · 서 있는 마을 먼저 · 먼 마을은 다 모은 뒤에만
 function quest(src) {
   const X = { console, Math, JSON, Map, Set, WeakMap, Array, Object, String, Number, Date, isFinite, document: fakeDom(), innerWidth: 1440, innerHeight: 900, uiCfg: {}, window: {}, conns: new Map(), primaryZoneId: 'hanbando', myAbsPredicted: { x: 0, y: 0 } };
-  vm.createContext(X); vm.runInContext(src, X); vm.runInContext(VVJ, X); X.CL_BUILDING_SIZE = CELL; X.isTerrainBlockedAtAbs = () => false;
+  vm.createContext(X); vm.runInContext(src, X); vm.runInContext(VVJ, X); vm.runInContext(rd('public/water-e.js'), X); X.CL_BUILDING_SIZE = CELL; X.isTerrainBlockedAtAbs = () => false;
   const px = (dx, dy) => ({ x: (CX + dx + 0.5) * CELL, y: (CY + dy + 0.5) * CELL }), me = px(0, 0);
   const res = [{ type: 'tree', x: px(6, 0).x, y: px(6, 0).y }, { type: 'rock', x: px(5, 5).x, y: px(5, 5).y }, { type: 'herb', x: px(-7, 3).x, y: px(-7, 3).y }, { type: 'berry_bush', x: px(-9, 0).x, y: px(-9, 0).y }];
   X.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, simVillages: [], buildings: new Map(), resources: new Map(res.map((q, i) => [i + 1, Object.assign({ hp: 5, r: 10 }, q)])) }; X.myAbsPredicted = { x: me.x, y: me.y };
   const nr = (types) => { X.__ty = types; return vm.runInContext('onbNearRes(__c, __ty)', X); };
-  const ko = (k) => ({ wood: '나무', stone: '돌', herb: '약초', tree: '나무', rock: '바위', ore_gold: '금 광석', pebble: '자갈', twig: '잔가지', fiber: '풀', berry_bush: '덤불', crude_axe: '조잡한 돌도끼', crude_pick: '조잡한 돌괭이', pickaxe: '곡괭이', hide: '가죽', crude_blade: '조잡한 돌날' }[k] || k);
+  const ko = (k) => ({ wood: '나무', stone: '돌', herb: '약초', tree: '나무', rock: '바위', ore_gold: '금 광석', pebble: '자갈', twig: '잔가지', fiber: '풀', berry_bush: '덤불', crude_axe: '조잡한 돌도끼', crude_pick: '조잡한 돌괭이', pickaxe: '곡괭이', hide: '가죽', crude_blade: '조잡한 돌날', axe: '도끼', pillar: '기둥', rafter: '서까래', thatch: '이엉' }[k] || k);
   const T = { bare: { herb: ['herb'], pebble: ['rock'], twig: ['berry_bush'], fiber: ['berry_bush'] }, via: { wood: { verb: 'chop', res: 'tree' }, stone: { verb: 'quarry', res: 'rock' } },
     verbs: { chop: { ok: ['crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['crude_pick'], make: 'crude_pick', act: '돌을 캘', hint: '자갈은 바위 곁에서 맨손으로 주울 수 있습니다.' }, attack: { ok: ['crude_blade'], make: 'crude_blade', act: '싸울' } } };
-  const RC = { crude_axe: { cost: { pebble: 2, twig: 1, fiber: 2 } }, crude_pick: { cost: { pebble: 3, twig: 1, fiber: 2 } }, pickaxe: { cost: { wood: 3, stone: 5 } } };
+  const RC = { crude_axe: { cost: { pebble: 2, twig: 1, fiber: 2 } }, crude_pick: { cost: { pebble: 3, twig: 1, fiber: 2 } }, pickaxe: { cost: { wood: 3, stone: 5 } }, axe: { cost: { wood: 5, stone: 2 } } };
   const A = { 1: { x: px(0, -5).x, y: px(0, -5).y, name: '어촌1' }, 2: { x: px(0, 4).x, y: px(0, 4).y, name: '농촌13' }, 3: { x: px(0, -1700).x, y: px(0, -1700).y, name: '농촌22' } };
   const row = (item, remain, rewQty) => ({ item, remain, qty: remain, filled: 0, rewItem: 'food', rewQty, give: [item] });
   const I0 = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', '요즘 나무가 달리네.', '해 뜨는 북쪽 강가로 가 보게.'], quest: { item: 'wood', remain: 4, qty: 4, rewQty: 8 } }, nearVid: 1, me: { x: me.x, y: me.y }, off: { x: 0, y: 0 },
@@ -266,6 +267,41 @@ function quest(src) {
   const c6 = P(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, me: { x: lotAt.x, y: lotAt.y }, lotBad: { cells: 3, gate: null, sx: 3, sy: 0 } }));   // 막힌 칸 셋이 동쪽(dx +1) → 반대쪽 낱말
   const wW = DW.dirWord(-1, 0); r.cAway = !!(c6 && wW && c6.txt.indexOf(`발밑 집터에 막힌 칸이 3개 있습니다 — ${wW}으로 한두 걸음 옮기십시오.`) >= 0); r.cAwayTxt = c6 ? c6.txt : '';
   r.cGo = !!(c3 && c3.claimStep && c3.stage === 'claim' && c3.target && c3.target.x === lotAt.x); r.cGoTxt = c3 ? c3.txt : '';
+  // ⑫ [T2202] 「내 집 짓기」 — 터 잡은 뒤 간이 움집까지 한 걸음씩(서버 표 꼴 그대로: 간이 넷 단계 · 레시피 셋 · 곡괭이 · 도끼)
+  const FL = { stages: { small: [{ need: {}, tool: 'pickaxe', label: '① 수혈 굴착(터파기)' }, { need: { pillar: 2 }, tool: null, label: '② 굴립주 기둥 세우기(기둥 2)' }, { need: { rafter: 5, fiber: 3 }, tool: null, label: '③ 도리·서까래 골조(서까래 5·풀 3)' }, { need: { thatch: 3 }, tool: null, label: '④ 이엉 지붕 잇기(이엉 3)' }] },
+    recipes: { pillar: { from: { wood: 3 }, to: { pillar: 1 }, tool: 'axe' }, rafter: { from: { wood: 1 }, to: { rafter: 2 }, tool: 'axe' }, thatch: { from: { fiber: 4 }, to: { thatch: 1 }, tool: null } } };
+  const L9 = (inside) => ({ x: lotAt.x, y: lotAt.y, inside }), PK = { id: 'k1', type: 'pickaxe', d: 50 }, AX = { id: 'a1', type: 'axe', d: 50 };
+  const H = (extra) => P(CJ(Object.assign({ firstLot: FL, myLot: L9(true), myLot9: L9(true), inv: { wood: 0, stone: 0 }, me: { x: lotAt.x, y: lotAt.y } }, extra || {})));
+  const h1 = H({ bag: {} });   // 곡괭이 없음 · 빈손 → 곡괭이 재료(나무 → 돌도끼 사다리)
+  r.hPick = !!(h1 && h1.homeStep && h1.txt.indexOf('간이 움집은 수혈 굴착(터파기)부터 합니다. 터를 파려면 곡괭이가 있어야 합니다. 곡괭이에 나무 3개와 돌 5개가 듭니다. 지금 나무 0개와 돌 0개가 있습니다.') >= 0 && h1.txt.indexOf('조잡한 돌도끼') >= 0); r.hPickTxt = h1 ? h1.txt : '';
+  const h2 = H({ bag: { wood: 3, stone: 5 } });   // 곡괭이 재료 다 있음 → 제작 [K]
+  r.hCraft = !!(h2 && h2.txt.indexOf('제작 창에서 곡괭이를 만드십시오. 제작 창은 [K] 키로 엽니다.') >= 0 && !h2.target); r.hCraftTxt = h2 ? h2.txt : '';
+  const h3 = H({ bag: {}, tools: [PK], myLot9: L9(false), me: { x: me.x, y: me.y } });   // 곡괭이 있음 · 집터 밖 → 집터 쪽
+  const h4 = H({ bag: {}, tools: [PK] });   // 집터 안 → 단추 + 건축 판
+  r.hDig = !!(h3 && h3.target && h3.target.x === lotAt.x && h3.txt.indexOf('내 집터 아홉 칸 안으로 가십시오.') >= 0 && h4 && h4.btn === 'small_hut' && h4.txt.indexOf('건축 판 [Shift B] 에서 간이 움집 터파기를 고르고 집터 가운데를 누르십시오.') >= 0); r.hDigTxt = `${h3 ? h3.txt : ''} / ${h4 ? h4.txt : ''}`;
+  const site = (stage, near) => ({ small: true, stage, near, x: lotAt.x, y: lotAt.y, id: 'b1' });
+  const h5 = H({ bag: {}, tools: [PK], mySite: site(1, true) });   // ② 기둥 · 도끼 없음 → 도끼 재료
+  r.hAxe = !!(h5 && h5.txt.indexOf('간이 움집 4단계 가운데 1단계를 마쳤습니다. ② 굴립주 기둥 세우기(기둥 2)에 기둥 2개가 듭니다.') >= 0 && h5.txt.indexOf('기둥을 만들려면 도끼가 있어야 합니다. 도끼에 나무 5개와 돌 2개가 듭니다.') >= 0); r.hAxeTxt = h5 ? h5.txt : '';
+  const h6 = H({ bag: { wood: 6 }, tools: [PK, AX], mySite: site(1, true) });   // 도끼 · 나무 6 → 기둥 만들기 2번
+  r.hPillar = !!(h6 && h6.txt.indexOf('제작 창에서 기둥을 만드십시오(2번). 제작 창은 [K] 키로 엽니다.') >= 0); r.hPillarTxt = h6 ? h6.txt : '';
+  const h7 = H({ bag: { pillar: 2 }, tools: [PK, AX], mySite: site(1, true) }), h7b = H({ bag: { pillar: 2 }, tools: [PK, AX], mySite: Object.assign(site(1, false), { x: px(8, 8).x, y: px(8, 8).y }) });
+  r.hRaise = !!(h7 && h7.btn === 'hut' && !h7.target && h7.txt.indexOf('움집 올리기 단추를 누르거나 움집터를 누르십시오.') >= 0 && h7b && !h7b.btn && h7b.target && h7b.target.x === px(8, 8).x && h7b.where && /^움집터는 /.test(h7b.where.text)); r.hRaiseTxt = `${h7 ? h7.txt : ''} / ${h7b ? h7b.txt : ''}`;
+  const h8 = H({ bag: {}, tools: [PK, AX], mySite: site(3, true) });   // ④ 이엉 — 풀 12 · 덤불 쪽 [E]
+  r.hFiber = !!(h8 && h8.noun === '덤불' && h8.target && h8.target.x === px(-9, 0).x && h8.txt.indexOf('이엉 3개를 만들려면 풀 12개가 있어야 합니다. 지금 풀 0개가 있습니다. 풀은 덤불 곁에서 [E] 키로 얻습니다.') >= 0); r.hFiberTxt = h8 ? h8.txt : '';
+  const h9 = H({ bag: {}, tools: [PK, AX], myHut: true });
+  r.hDone = !!(h9 && h9.done && !h9.target && !h9.btn && h9.txt === '간이 움집을 다 지었습니다. 움집 안 화덕은 늘 타고 있어 곁에 서면 몸이 데워지고 그 불로 요리할 수 있습니다.'); r.hDoneTxt = h9 ? h9.txt : '';
+  const hw = P(I0({ need: { verb: 'quarry' }, bag: { pebble: 2, twig: 2, fiber: 4 }, nearRes: () => null, greet: { vid: 1, lines: [] } }));   // 돌괭이 · 자갈 2/3 · 바위 안 보임 → 걸으라는 한 줄(T2202 앞 판 어촌1 1,400초)
+  r.hintWalk = !!(hw && hw.txt.indexOf('자갈은 바위 곁에서 맨손으로 주울 수 있습니다.') >= 0 && /둘레에 보이는 바위가 없습니다\. 조금 걸어 보십시오\.$/.test(hw.txt)); r.hintWalkTxt = hw ? hw.txt : '';
+  //   물가 나무는 뒤로(서버 맨손 E 물가 갈래가 먼저 — T2202 뒤 판 임업2 갈대 101번) — 가까운 나무 둘레에 물 칸 · 먼 나무는 마름
+  //   [T2208] 서버와 같은 셈(`WaterE`) — 나무 곁 E 자리(나무에서 나 쪽 40 px)의 십자 네 칸에 물이 있고 그 물이 나무보다 가깝거나 같으면 뒤로 · 나무 너머 물은 E 자리에 안 닿아 안 밀림
+  X.__c.resources.set(99, { type: 'tree', x: px(14, 0).x, y: px(14, 0).y, hp: 5, r: 10 }); const wk = (x, y) => Math.floor(x / CELL) === CX + 5 && Math.floor(y / CELL) === CY + 1;
+  const wkFar = (x, y) => Math.floor(x / CELL) === CX + 7 && Math.floor(y / CELL) === CY;
+  X.isWaterAtAbs = wk; const wt = nr(['tree']); X.isWaterAtAbs = wkFar; const ft = nr(['tree']); delete X.isWaterAtAbs; const dt = nr(['tree']); X.__c.resources.delete(99);
+  r.wetTree = !!(wt && wt.x === px(14, 0).x && dt && dt.x === px(6, 0).x && ft && ft.x === px(6, 0).x); r.wetTreeTxt = `${wt && (wt.x / CELL - CX - 0.5)} · 너머 물 ${ft && (ft.x / CELL - CX - 0.5)} · ${dt && (dt.x / CELL - CX - 0.5)}`;
+  // ⑫′ 덧 — 짐 한 줄(걸음 0.8 아래만 · 터 값을 다 든 터 걸음이면 "한 번에 들고 가야")
+  const cl = (I) => { X.__I = I; X.__p = vm.runInContext('onbNextPlan(__I)', X); return vm.runInContext('onbCarryLine(__I, __p)', X); };
+  const kc1 = cl(CJ({ bag: { wood: 2 }, carry: { kg: 30, cap: 25, mv: 0.85 } })), kc2 = cl(CJ({ bag: { wood: 20, food: 9 }, carry: { kg: 66, cap: 25, mv: 0.6 } })), kc3 = cl(CJ({ bag: { wood: 12, stone: 8 }, inv: { wood: 12, stone: 8 }, carry: { kg: 68, cap: 25, mv: 0.4 } }));
+  r.carry = kc1 === '' && kc2 === '짐 66 kg(가벼울 때 25 kg) — 걸음이 느립니다. 지금 걸음에 안 쓰는 것은 내려놓거나 곳간 · 상자에 두십시오.' && kc3 === '짐 68 kg(가벼울 때 25 kg) — 걸음이 느립니다. 터 값은 한 번에 들고 가야 합니다.'; r.carryTxt = `${kc1} / ${kc2} / ${kc3}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
 }
@@ -337,6 +373,18 @@ ok(QZ.cGo, '⑪ 다 있고 빈터 밖 → 빈터 쪽(터 걸음 꼬리표)', QZ.
 ok(QZ.cAway, '★⑪ 막힌 칸이 한쪽에 몰렸으면 그 반대쪽 낱말로 "…으로 한두 걸음"(T2195 판 임업2 315초)', QZ.cAwayTxt);
 ok(QZ.cC, '★⑪ 다 있고 빈터 안 → [C] 단추 · 발밑 막힌 칸 3(고르게) → 마을 가운데 반대쪽으로 "한두 걸음 옮기십시오" 한 줄', QZ.cCTxt);
 const LW = lotWant(rd('public/client/32-m-render.js'));
+console.log('\n⑫ [T2202] 「내 집 짓기」 — 곡괭이 → 터파기 → 단계마다 모자란 것 → 올리기 → 다 지음(제품 `onbHomePlan`) · 덧 짐 한 줄(`onbCarryLine`)');
+ok(QZ.hPick, '★⑫ 곡괭이 없음 · 빈손 → 머리 "간이 움집은 수혈 굴착(터파기)부터 … 곡괭이에 나무 3개와 돌 5개" + 나무 사다리(돌도끼)', QZ.hPickTxt);
+ok(QZ.hCraft, '⑫ 곡괭이 재료 다 있음 → 제작 창 [K]', QZ.hCraftTxt);
+ok(QZ.hDig, '★⑫ 곡괭이 있음 — 집터 밖이면 집터 쪽 · 안이면 단추 + 건축 판 [Shift B] 간이 움집 터파기', QZ.hDigTxt);
+ok(QZ.hAxe, '★⑫ 터를 판 뒤 ② 기둥 · 도끼 없음 → 단계 머리 + 도끼 재료', QZ.hAxeTxt);
+ok(QZ.hPillar, '⑫ 도끼 · 나무 6 → 기둥 만들기 2번 [K]', QZ.hPillarTxt);
+ok(QZ.hRaise, '★⑫ 단계 재료 다 있음 — 곁이면 움집 올리기 단추 · 멀면 움집터 쪽', QZ.hRaiseTxt);
+ok(QZ.hFiber, '⑫ ④ 이엉 — 풀 12 · 덤불 쪽 + [E]', QZ.hFiberTxt);
+ok(QZ.hDone, '★⑫ 다 지음 → 집이 주는 것 한 줄(화덕 · 다음 걸음 지어내지 않음)', QZ.hDoneTxt);
+ok(QZ.hintWalk, '★⑫ 도구 칸 hint 재료(자갈)인데 바위가 안 보이면 "조금 걸어 보십시오"(T2202 앞 판 어촌1 돌괭이 칸 1,400초)', QZ.hintWalkTxt);
+ok(QZ.wetTree, '★⑫ 물가 나무(E 자리 네 칸 물이 나무보다 가까움 — T2208 서버와 같은 셈)는 뒤로 · 나무 너머 물은 안 밀림(T2202 뒤 판 임업2 갈대 101번 · 1,270초)', QZ.wetTreeTxt);
+ok(QZ.carry, '★⑫′ 덧 짐 줄 — 0.85 안 뜸 · 0.6 "내려놓거나 곳간 · 상자에" · 터 값 든 터 걸음 0.4 "터 값은 한 번에 들고 가야"', QZ.carryTxt);
 ok(LW.idle, '★⑪′ 미리보기 — 터 걸음 아니고 터 값도 없으면 안 뜸(T2188: 숲 한복판에서도 늘 뜸)');
 ok(LW.step, '⑪′ 미리보기 — 「지금 할 일」이 터 걸음(터 값 모으기부터)이면 뜸');
 ok(LW.bag, '⑪′ 미리보기 — 가방에 터 값(나무 12 · 돌 8)이 다 있으면 뜸');
@@ -394,6 +442,11 @@ if (OLD) {
   const RS = rd('public/client/32-m-render.js'), a2 = '    return lotPreviewTime();\n', b2 = '    return true;\n';
   const n2 = RS.split(a2).length - 1, L12 = lotWant(RS.split(a2).join(b2));
   ok(n2 === 1 && !L12.idle, '★미끼 ⑫ 미리보기 조건을 걷으면(바꾼 자리 1) 터 걸음 밖에서도 떠서 빨강(T2195)', `바꾼 자리 ${n2}`);
+}
+{
+  const a = '    const hp = I.firstLot ? onbHomePlan(I, K, mine) : null;\n    if (hp) return hp;\n', b = '';
+  const n = LOB.split(a).length - 1, Q13 = quest(LOB.split(a).join(b));
+  ok(n === 1 && !Q13.hPick && !Q13.hRaise && !Q13.hDone, '★미끼 ⑬ 집 칸에 사다리를 안 걸면(바꾼 자리 1) 종전 "건축 판에서 움집 터파기" 칸이라 빨강(T2202)', `바꾼 자리 ${n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
