@@ -1240,7 +1240,7 @@ function onbCookJob() {
     for (const q of F.queue) for (const j of (q.jobs || [])) {
       const id = j.recipe || j.id || j.out || null;
       if (!(id && CR[id]) && j.kind !== 'cook') continue;   // done = 쪽지가 늦게 와도 서버 시각(doneAt)으로 셈   // 요리 표에 있는 것 · 요리 갈래만(훈제 · 절임 등 다른 시설 일은 안 봄)
-      return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= Date.now()), near: !!(F.near && F.near.bid === q.bid), at: null };
+      return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= (typeof srvNow === 'function' ? srvNow() : 0)), near: !!(F.near && F.near.bid === q.bid), at: null };
     }
   } catch (e) { /* 없음 */ }
   return null;
