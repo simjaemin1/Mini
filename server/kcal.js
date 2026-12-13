@@ -56,6 +56,7 @@ const KCAL_PER_KG = {
   vegetable:  250,   // 뿌리·잎 섞임(무 180 · 아욱 300 사이)
   fruit:      500,   // = berry
   mushroom:   250,   // 표고 생것 250
+  honey:     3040,   // ★[T2187] 꿀 — USDA FoodData Central SR Legacy 169640 "Honey" 304 kcal/100g(벌통에서 뜬 꿀 · 수분 17 %)
   milk:       640,   // 우유 640
   egg:       1430,   // 달걀 1,430(가식부)
   cheese:    3500,   // 경성 치즈 3,500

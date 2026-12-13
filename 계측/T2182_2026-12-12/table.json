@@ -15,7 +15,7 @@
    "text": null,
    "newRead": null,
    "legPts": null,
-   "ms": 217,
+   "ms": 9880,
    "readOk": null
   },
   {
@@ -44,7 +44,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 13
+   "ms": 523
   },
   {
    "name": "광산3",
@@ -60,7 +60,7 @@
    "text": null,
    "newRead": null,
    "legPts": null,
-   "ms": 203,
+   "ms": 19510,
    "readOk": null
   },
   {
@@ -87,7 +87,7 @@
     "drank": true,
     "walked": 16
    },
-   "ms": 18,
+   "ms": 2656,
    "readOk": true
   },
   {
@@ -114,7 +114,7 @@
     "drank": true,
     "walked": 20
    },
-   "ms": 40,
+   "ms": 5965,
    "readOk": true
   },
   {
@@ -141,7 +141,7 @@
     "drank": true,
     "walked": 47
    },
-   "ms": 267,
+   "ms": 56453,
    "readOk": true
   },
   {
@@ -170,7 +170,7 @@
     "drank": true,
     "walked": 13
    },
-   "ms": 12
+   "ms": 1165
   },
   {
    "name": "광산7",
@@ -198,7 +198,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 12
+   "ms": 1388
   },
   {
    "name": "어촌2",
@@ -226,7 +226,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 13
+   "ms": 1858
   },
   {
    "name": "임업1",
@@ -242,7 +242,7 @@
    "text": null,
    "newRead": null,
    "legPts": null,
-   "ms": 197,
+   "ms": 48710,
    "readOk": null
   },
   {
@@ -271,7 +271,7 @@
     "drank": true,
     "walked": 11
    },
-   "ms": 6
+   "ms": 1185
   },
   {
    "name": "임업3",
@@ -297,7 +297,7 @@
     "drank": true,
     "walked": 30
    },
-   "ms": 108,
+   "ms": 53548,
    "readOk": true
   },
   {
@@ -314,7 +314,7 @@
    "text": null,
    "newRead": null,
    "legPts": null,
-   "ms": 202,
+   "ms": 70286,
    "readOk": null
   },
   {
@@ -331,7 +331,7 @@
    "text": null,
    "newRead": null,
    "legPts": null,
-   "ms": 203,
+   "ms": 78340,
    "readOk": null
   },
   {
@@ -360,7 +360,7 @@
     "drank": true,
     "walked": 33
    },
-   "ms": 62
+   "ms": 24030
   },
   {
    "name": "어촌3",
@@ -388,7 +388,7 @@
     "drank": true,
     "walked": 11
    },
-   "ms": 9
+   "ms": 2649
   },
   {
    "name": "임업6",
@@ -414,7 +414,7 @@
     "drank": true,
     "walked": 15
    },
-   "ms": 32,
+   "ms": 20789,
    "readOk": true
   },
   {
@@ -441,7 +441,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 12,
+   "ms": 6650,
    "readOk": true
   },
   {
@@ -470,7 +470,7 @@
     "drank": true,
     "walked": 11
    },
-   "ms": 8
+   "ms": 4976
   },
   {
    "name": "어촌4",
@@ -498,7 +498,7 @@
     "drank": true,
     "walked": 11
    },
-   "ms": 8
+   "ms": 4902
   },
   {
    "name": "농촌4",
@@ -526,7 +526,7 @@
     "drank": true,
     "walked": 38
    },
-   "ms": 88
+   "ms": 54232
   },
   {
    "name": "농촌5",
@@ -552,7 +552,7 @@
     "drank": true,
     "walked": 17
    },
-   "ms": 12,
+   "ms": 16606,
    "readOk": true
   },
   {
@@ -579,7 +579,7 @@
     "drank": true,
     "walked": 15
    },
-   "ms": 26,
+   "ms": 30745,
    "readOk": true
   },
   {
@@ -608,7 +608,7 @@
     "drank": true,
     "walked": 52
    },
-   "ms": 124
+   "ms": 84414
   },
   {
    "name": "어촌7",
@@ -634,7 +634,7 @@
     "drank": true,
     "walked": 15
    },
-   "ms": 20,
+   "ms": 17204,
    "readOk": true
   },
   {
@@ -663,7 +663,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 12
+   "ms": 6172
   },
   {
    "name": "어촌9",
@@ -691,7 +691,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 11
+   "ms": 8297
   },
   {
    "name": "어촌10",
@@ -719,7 +719,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 9
+   "ms": 8772
   },
   {
    "name": "어촌11",
@@ -745,7 +745,7 @@
     "drank": true,
     "walked": 15
    },
-   "ms": 28,
+   "ms": 49777,
    "readOk": true
   },
   {
@@ -772,7 +772,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 9,
+   "ms": 15411,
    "readOk": true
   },
   {
@@ -801,7 +801,7 @@
     "drank": true,
     "walked": 16
    },
-   "ms": 13
+   "ms": 15396
   },
   {
    "name": "어촌14",
@@ -827,7 +827,7 @@
     "drank": true,
     "walked": 15
    },
-   "ms": 28,
+   "ms": 53521,
    "readOk": true
   },
   {
@@ -856,7 +856,7 @@
     "drank": true,
     "walked": 11
    },
-   "ms": 10
+   "ms": 8125
   },
   {
    "name": "농촌6",
@@ -882,7 +882,7 @@
     "drank": true,
     "walked": 17
    },
-   "ms": 16,
+   "ms": 29810,
    "readOk": true
   },
   {
@@ -911,7 +911,7 @@
     "drank": true,
     "walked": 13
    },
-   "ms": 14
+   "ms": 10848
   },
   {
    "name": "농촌7",
@@ -939,7 +939,7 @@
     "drank": true,
     "walked": 19
    },
-   "ms": 24
+   "ms": 23810
   },
   {
    "name": "농촌8",
@@ -967,7 +967,7 @@
     "drank": true,
     "walked": 7
    },
-   "ms": 3
+   "ms": 2546
   },
   {
    "name": "농촌9",
@@ -995,7 +995,7 @@
     "drank": true,
     "walked": 8
    },
-   "ms": 4
+   "ms": 3129
   },
   {
    "name": "농촌10",
@@ -1011,7 +1011,7 @@
    "text": null,
    "newRead": null,
    "legPts": null,
-   "ms": 210,
+   "ms": 272176,
    "readOk": null
   },
   {
@@ -1038,7 +1038,7 @@
     "drank": true,
     "walked": 21
    },
-   "ms": 32,
+   "ms": 66222,
    "readOk": true
   },
   {
@@ -1067,7 +1067,7 @@
     "drank": true,
     "walked": 11
    },
-   "ms": 8
+   "ms": 7346
   },
   {
    "name": "농촌13",
@@ -1097,7 +1097,7 @@
     "drank": true,
     "walked": 38
    },
-   "ms": 167,
+   "ms": 420192,
    "readOk": true
   },
   {
@@ -1124,7 +1124,7 @@
     "drank": true,
     "walked": 41
    },
-   "ms": 179,
+   "ms": 477475,
    "readOk": true
   },
   {
@@ -1151,7 +1151,7 @@
     "drank": true,
     "walked": 15
    },
-   "ms": 27,
+   "ms": 72721,
    "readOk": true
   },
   {
@@ -1178,7 +1178,7 @@
     "drank": true,
     "walked": 35
    },
-   "ms": 94,
+   "ms": 281927,
    "readOk": true
   },
   {
@@ -1207,7 +1207,7 @@
     "drank": true,
     "walked": 12
    },
-   "ms": 9
+   "ms": 13547
   },
   {
    "name": "농촌18",
@@ -1233,7 +1233,7 @@
     "drank": true,
     "walked": 40
    },
-   "ms": 176,
+   "ms": 514126,
    "readOk": true
   },
   {
@@ -1262,7 +1262,7 @@
     "drank": true,
     "walked": 8
    },
-   "ms": 5
+   "ms": 6252
   },
   {
    "name": "농촌20",
@@ -1290,7 +1290,7 @@
     "drank": true,
     "walked": 28
    },
-   "ms": 87,
+   "ms": 272517,
    "readOk": true
   },
   {
@@ -1317,7 +1317,7 @@
     "drank": true,
     "walked": 37
    },
-   "ms": 143,
+   "ms": 425340,
    "readOk": true
   },
   {
@@ -1344,7 +1344,7 @@
     "drank": true,
     "walked": 16
    },
-   "ms": 31,
+   "ms": 82912,
    "readOk": true
   }
  ]
