@@ -19066,12 +19066,24 @@ function tryVillageWithdraw(player, vid, res, qty) {
   }
   return fin(r);
 }
+// ★★[T2185 · PM 결정] 부탁 줄의 **삯**을 가방 낱개 수로 — `rewN`(정산 `events.deliverToVillage` 와 같은 `Kcal.itemsOf` · 내림 · `item-counts.js`) · `line` 도 그 수로.
+//   ⚠낼 양(`remain` · `qty` · `filled`)은 이미 낱개다 — 장부 `claim` 이 가방 낱개 수로 센다(events.js claim · 곳간에는 `unitsOf` 단위가 들어감). 그래서 안 바꾼다.
+//   값 · 삯 · 곳간 셈 무접촉(보이는 수만).
+const _T2185 = require('./item-counts');
+function _t2185Board(player, b) {
+  if (!b || !b.ok || !Array.isArray(b.rows)) return b;
+  for (const r of b.rows) {
+    if (r.take && r.rewQty > 0) { r.rewN = _T2185.got(r.rewQty, r.take, Kcal); if (r.rewN !== r.rewQty) r.line = Events_t2185.boardLine(Object.assign({}, r, { rewQty: r.rewN })); }
+  }
+  return b;
+}
+const Events_t2185 = require('./events');
 function tryVillageBoard(player, vid) {
   if (!SimVillages.villageBoard) return;
   const r = SimVillages.villageBoard(vid | 0, player.x, player.y);
   if (r.err) { send(player.ws, { type: 'notice', text: `🏘️ ${r.err}` }); return; }
   _t1085Members(player, vid, r);
-  send(player.ws, { type: 'village_board', board: r });
+  send(player.ws, { type: 'village_board', board: _t2185Board(player, r) });
 }
 // ═══ ★[T1085 · 재민 11-02] 촌장이 구성원에게 일을 맡긴다 — 동사 `assign_job` ═══════════════════════
 //   누가: 그 마을 촌장 — 곳간 꺼내기와 **같은 술어**(`Membership.chiefCheck` · 근접 게이트 `villageWithdrawGate` 도 같다 · 새 권한 술어 0).
@@ -19258,7 +19270,7 @@ function tryVillageDeliver(player, vid, item, want) {
   savePlayer(player);
   sendInventory(player);
   const gave = Object.entries(r.taken || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
-  const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rew}을(를) 받았습니다.` : '';
+  const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : '';   // ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
   //   ★[T1341] 켬 — 갚음 0: 받는 말 대신 받아들임 한 마디(다 채웠으면 오른다 · 아니면 다 채우면 오른다) · 이모지 0(먹선). 끔 = 종전 바이트.
   if (r.noRepay) send(player.ws, { type: 'notice', text: `${r.name}에 ${gave}을(를) 바쳤습니다. ${r.done ? '부탁을 다 채워 받아들임이 1 올랐습니다.' : '부탁을 다 채우면 받아들임이 오릅니다.'}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : ''), kind: 'deliver' });
@@ -19273,7 +19285,7 @@ function tryVillageDeliver(player, vid, item, want) {
   //   ★[T779] 겨울나기 적립(`Winter.onDeliver`)은 걷었다
   // 낸 즉시 게시판이 갱신된다(다 찼으면 목록에서 빠진다)
   const b = SimVillages.villageBoard(vid | 0, player.x, player.y);
-  if (b && b.ok) send(player.ws, { type: 'village_board', board: b });
+  if (b && b.ok) send(player.ws, { type: 'village_board', board: _t2185Board(player, b) });
 }
 
 // ★숯가마 조업 — 밀폐 탄화라 수율이 노천보다 좋다(통나무 3 → 숯 4 vs 제작창 3 → 2).
