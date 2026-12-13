@@ -13,6 +13,7 @@
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1694-leave-aema.js
 'use strict';
+if (process.env.T1725_WOOD_NEED == null) process.env.T1725_WOOD_NEED = '0';   // ★[T2203] 자급 나무 당김 끔(T1725) 켬 기본 전의 판 — 이 하네스는 나무 당김을 재지 않는다(옛 커밋 econ 과 견주는 판 · 작은 판 세계가 갈림)
 if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 이 하네스의 끔 = origin/main 대조(끈 세계 전제)가 켬 기본이면 갈린다(다루는 것은 야금공 불이 아님 · 끈 판 초록)
 if (process.env.T1419_FOOD_NEED == null) process.env.T1419_FOOD_NEED = '0';   // ★[T1926] 켬 기본(seen) 전 세계 — 끔 줄을 옛 econ(seen 끔 기본)과 같은 세계로 견준다(되돌림 글자 '0')
 if (process.env.T1422_SIDE_WORK == null) process.env.T1422_SIDE_WORK = '0';   // ★[T2119] 곁일 T1422 켬 기본 — 이 하네스의 대조(옛 econ = 곁일 끔 세계)를 같은 세계로 견준다(되돌림 글자 '0')

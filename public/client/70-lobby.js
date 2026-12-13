@@ -1705,7 +1705,13 @@ function onbNearRes(c, types) {
   };
   //   ★[T2202] 물가 개체는 뒤로 — 서버 맨손 E 는 선 자리 네 칸에 물이 있으면 물 갈래(마시기 · 갈대)가 먼저라 곁의 나무 · 바위를 안 캔다(`tryGather` 물가 갈래 ·
   //     T2202 뒤 판 임업2: 물가 나무 "바로 앞 [E]"에서 갈대만 101번 · 1,270초). 개체 칸 둘레 여덟 칸에 물이 있으면 물가(`isWaterAtAbs` — 클라가 이미 그리는 물 칸) · 마른 것이 없으면 종전 그대로.
-  const wetAt = (typeof isWaterAtAbs === 'function' && cell > 0) ? (t) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isWaterAtAbs(t.x + dx * cell, t.y + dy * cell)) return true; return false; } : null;
+  //   ★[T2208 ④] 물가 판정은 서버와 같은 가름(공용 정본 `public/water-e.js`) — 그 개체 앞(손님 쪽으로 닿는 거리 안 한 점)에 섰을 때 서버 E 가 물 칸을 먼저 고르면 물가
+  const W2208 = (typeof WaterE !== 'undefined' && WaterE) || null, ONB_E_REACH = 40;   // 닿는 거리(서버 GATHER_RANGE 48) 안쪽 — 판틀 · 사람이 "바로 앞"에 서는 자리
+  const wetFn = (x, y) => isWaterAtAbs(x, y);   // 갈대가 나는 큰 물(서버 `isWaterTileLocal` 과 같은 칸) — 개울 · 우물 곁은 갈대가 없어 서버도 자연물을 캔다
+  const wetAt = (W2208 && typeof isWaterAtAbs === 'function' && cell > 0) ? (t) => {
+    const s = Math.min(t.d, ONB_E_REACH), k = t.d > 0 ? s / t.d : 0, sx = t.x + (me.x - t.x) * k, sy = t.y + (me.y - t.y) * k;
+    return !W2208.resFirst(s, W2208.waterDist(sx, sy, wetFn, cell));
+  } : null;
   const out = cand.filter((t) => !t.land);
   const dry = wetAt ? out.filter((t) => !wetAt(t)).concat(out.filter((t) => wetAt(t))) : out;
   for (let i = 0; i < dry.length; i++) if (clear(dry[i])) { const t = dry[i]; delete t.rr; return t; }

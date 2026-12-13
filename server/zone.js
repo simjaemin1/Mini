@@ -3370,6 +3370,7 @@ function sendCorpsesInit(ws) {
 
 // 부패 cleanup — 30초마다
 setInterval(() => {
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [cid, c] of corpses) {
     if (now - c.spawnTime > CORPSE_DECAY_MS) {
@@ -3519,6 +3520,7 @@ const RECIPES = {
   ...StoneUses.CRUDE_TOOLS,
 };
 // 14.50: 자원 변환 레시피 (도구 필요). saw로 통나무→판자.
+const WaterE = require('../public/water-e.js');   // ★[T2208] 물가 맨손 E 의 차례 정본(서버 · 클라 공용)
 const HutStages = require('./hut-stages');   // ★[T400] 움집 공정·자재 정본 하나(econ 과 같은 표)
 const GranaryStages = require('./granary-stages');   // ★[T435] 곳간 재료 정본 하나(NPC 곳간 증설·econ 과 같은 표)
 const ITEM_RECIPES = {
@@ -7720,7 +7722,8 @@ function _facilityNearDep(kind, x, y, r) { const ty = Facility.KIND_TYPES[kind] 
 SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, isWaterTileLocal, isPositionActive, isBlockedByWall, anyViewerNear, perfMark, newbieItems: _T1368_NEWBIE,
   elevKmAt,   // ★[T856] 지형 정본 고도(몸 기온이 쓰는 그 함수) — 생활층이 econ 마을 `land.elev` 를 이것으로 채운다(손잡이 `T856_LAND_ELEV` 끔이면 안 읽는다)
   ...(Streams.ON && Streams.load(ZONE_ID) ? { isStreamLocal } : {}),   // ★★[T585] 개울 술어 — 생활층 지형 어댑터가 `ta.isStream` 으로 묻는다(집터·밭·곳간·큰집 마당 · 시딩 `generate`). 끔이면 키 자체가 없다(종전 그대로)
-  chiefGreet: (p, vid, by) => { try { Onboarding.sendGreet(p, vid, by); } catch (err) {} },   // ★[T529] 촌장 몸이 곁에 와서 하는 인사 — 문장·메시지는 온보딩 정본
+  chiefGreet: (p, vid, by) => { try { Onboarding.sendGreet(p, vid, by); } catch (err) {} },
+  t2204Tell: (p, text) => { if (p && p.ws) { const m = { type: 'notice', text: String(text) }; send(p.ws, m); } },   // (init 덩이 안엔 닫는 글자 `})` + `;` 를 안 씀 — lib-hp-src ④ 가 그 자리로 덩이를 자른다)   // ★[T2204] 제 마을 싸움 알림 — 받는 이는 villages `_t2204Who`(가입자 · 그 마을 땅 안 손님)가 고른다 · 꼴은 있는 notice   // ★[T529] 촌장 몸이 곁에 와서 하는 인사 — 문장·메시지는 온보딩 정본
   waterTiles: WATER_TILES,   // ★[T480] 해안선 물타일 정본(위 1155줄) — 마을 세울 때 `seaDistPx` 가 이것을 읽는다(villages 쪽 사본 0)
   zoneAwake,   // ★[T410] 존이 이 틱에 몸을 걷게 하나 — 틱의 idle 문과 **같은 판정**(생활층 `_t368ZoneAwake` 가 이것만 본다 · 사본 0)
   // ★★[T333] 바위 술어도 넘긴다 — 생활층 지형 어댑터(`villages.js isRock`)가 여태 `terrain.isRockCellLocal` 을
@@ -13998,17 +14001,23 @@ function _t1392NearReed(x, y) {
   }
   return null;
 }
-function tryForage(player) {
+//   ★[T2208 · PM 결정 ①] `alt` = 물가 갈래가 넘긴 닿는 자연물 — 주울 것이 없거나 바닥났으면 막다른 글 대신 그것을 캔다(바닥 글은 그 자리마다 한 번).
+function tryForage(player, alt) {
   const now = Date.now();
   if (player._forageAt && now - player._forageAt < Forage.CFG.COOLDOWN_MS) return;
   player._forageAt = now;
   const src = Forage.sourceAt(player.x, player.y, _forageCtx(player));
+  if (!src && alt) { gatherResource(player, alt); return; }
   if (!src) {
     send(player.ws, { type: 'notice', text: '🤏 여기는 주울 것이 없습니다. 덤불이나 물가, 숲을 찾아보십시오.' });
     return;
   }
   const got = Forage.take(src.key, now, 1);
   if (!got) {
+    if (alt) {   // ★[T2208 ①] 바닥난 갈대 — 그 자리 바닥 글은 한 번 · 곁 자연물로 넘어간다
+      if (player._t2208Dry !== src.key) { player._t2208Dry = src.key; send(player.ws, { type: 'notice', text: `🤏 ${src.where}은(는) 다 훑었습니다. 곁의 것을 캡니다.` }); }
+      gatherResource(player, alt); return;
+    }
     // ★반독점의 얼굴 — 한 자리를 훑으면 그 자리만 마른다. 옆 개체는 멀쩡하다.
     send(player.ws, { type: 'notice', text: `🤏 ${src.where}은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오.` });
     return;
@@ -14349,6 +14358,22 @@ function _t2181NeedFirst(player) {
   }
   return false;
 }
+// ★[T2208] 지목 없는 E 가 캘 자연물 — 닿는 거리(GATHER_RANGE) 안 가장 가까운 것 · 도구 문에 걸린 가장 가까운 것은 `refused`(종전 `tryGather` 끝 고르기 그대로 옮김)
+function _t2208Pick(player) {
+  // 가까운 자원 — quadtree로 O(log N)
+  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
+  let best = null;
+  let bestDist = GATHER_RANGE;
+  let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
+  for (const r of nearby) {
+    const d = Math.hypot(r.x - player.x, r.y - player.y);
+    if (d < bestDist) {
+      if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
+      best = r; bestDist = d;
+    }
+  }
+  return { best, bestDist: best ? bestDist : null, refused };
+}
 function tryGather(player, resId, water) {
   // ★★[T507] **물 동사** — 우클릭 물 타일 메뉴가 E 의 물가 갈래를 **이름으로** 부른다(`_waterVerb` · 사본 0).
   //   `water` 가 없으면(E 키·옛 클라) 이 줄은 지나간다 — 종전 그대로다.
@@ -14406,7 +14431,16 @@ function tryGather(player, resId, water) {
         send(player.ws, { type: 'self_stat', thirst: Math.round(player.thirst ?? THIRST_MAX) });
         return;
       }
-      if ((player.thirst ?? THIRST_MAX) >= THIRST_MAX * 0.95) { tryForage(player); return; }
+      //   ★★[T2208 · PM 결정 ② ①] 목이 안 마른 몸 — 닿는 자연물이 물 칸보다 가깝거나 같으면 물 갈래를 비켜 아래 종전 차례(가축 · 광맥 · 자연물)로 ·
+      //     아니면 갈대(재민 08-28 "갈대 군락 E = 섬유" 그대로) — 갈대가 바닥났거나 없으면 막다른 글로 끝내지 않고 그 자연물로 넘어간다(`tryForage` 의 `alt`).
+      //     가름은 공용 정본 `public/water-e.js`(클라 「지금 할 일」 칸이 같은 파일을 읽는다) · 서버는 몸이 바라보는 쪽을 모른다(가까운 것만).
+      if ((player.thirst ?? THIRST_MAX) >= THIRST_MAX * 0.95) {
+        const pk = _t2208Pick(player);
+        const dW = WaterE.waterDist(player.x, player.y, (x, y) => isWaterTileLocal(x, y), BUILDING_SIZE);   // 갈대가 나는 물(`_forageCtx` isWater — 개울 · 우물 칸은 갈대가 안 나 뺌)
+        if (pk.best && WaterE.resFirst(pk.bestDist, dW)) break;
+        tryForage(player, pk.best);
+        return;
+      }
       drinkFresh(player);   // ★[T507] 몸통을 함수로 뺐다(우클릭 '마시기'가 같은 것을 부른다 · 한 줄도 안 바꿨다)
       return;
     }
@@ -14441,18 +14475,7 @@ function tryGather(player, resId, water) {
   }
   // 광맥 셀 채굴 (곡괭이 장착 + 현재 셀이 광맥 구역) — 자원 entity 채집보다 우선
   if (mineOreCell(player)) return;
-  // 가까운 자원 — quadtree로 O(log N)
-  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
-  let best = null;
-  let bestDist = GATHER_RANGE;
-  let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
-  for (const r of nearby) {
-    const d = Math.hypot(r.x - player.x, r.y - player.y);
-    if (d < bestDist) {
-      if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
-      best = r; bestDist = d;
-    }
-  }
+  const { best, refused } = _t2208Pick(player);   // ★[T2208] 가까운 자원 고르기를 함수로 뺐다(물가 갈래가 같은 것을 부른다 · 식은 한 글자도 안 바꿈)
   //   ★[T1065] 맨손이면 손에 맞는 것을 고른다(덤불 · 약초) → 없으면 줍기 → 주울 것도 없으면 건너뛴 그것의 이유 한 줄(숲에서 맨손 E = 잔가지 줍기)
   if (!best && refused && !Forage.sourceAt(player.x, player.y, _forageCtx(player))) { gatherResource(player, refused.r); return; }
   if (!best) { tryForage(player); if (refused) _t1120Tell(player, refused.r); return; }   // ★[T1120 ②] 줍기는 그대로 · 건너뛴 자연물이 있으면 왜 안 캐지나 한 번(끔 = 무동작)
@@ -16349,6 +16372,7 @@ for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUI
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
 setInterval(() => {
+  _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
   for (const [gid, gi] of groundItems) {
     // ★★[T43 · §12] 죽은 자리의 **짐꾸러미는 안 사라진다** — *"짐은 그 자리에 낙하(디스폰 금지)"*.
@@ -22211,6 +22235,9 @@ let _t2104Ran = false;
 //   ④ 밭 그림 단계 기준 `claims[].sownAt`(90초 그림). 셋 다 클라는 절대 시각을 안 읽는다(서버가 단계 · 지움만 보냄) — 다시 실을 것 0.
 //   한 번 훑어 더함(깬 첫 틱 한 번 · 틱마다 셈 0). 손님 좀비 끊김(`lastSeen`)은 안 만짐(PM 결정 — 연결이 실제로 끊긴 것).
 const _t2192Stat = { n: 0, ms: 0, gi: 0, corpse: 0, sown: 0 };
+// ★[T2192 덧 · 2026-12-13] 쓸기 둘(땅 물건 5초 · 주검 30초)이 깬 첫 게임 틱보다 먼저 돌 때(얼기 전 마지막 틱 뒤 33 ms 안에 쓸기 차례가 걸린 경우) —
+//   쓸기 머리에서 같은 guard 를 한 번 묻는다. 틈이 문턱(120초) 밑이면 0(무동작) · 민 뒤에는 `lastTick` 이 밀려 게임 틱 guard 가 다시 밀지 않는다(두 번 밂 0).
+function _t2192Pre() { if (!_T2097R.ON || !_t2104Ran) return 0; const _sh = _T2097R.guard(Date.now(), lastTick, ZONE_ID); if (_sh) { lastTick += _sh; _t2192Shift(_sh); } return _sh; }
 function _t2192Shift(sh) {
   if (!(sh > 0)) return;
   _t2192Stat.n++; _t2192Stat.ms += sh;

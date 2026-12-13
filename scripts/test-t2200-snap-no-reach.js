@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh)
+// @bait 1
+// === scripts/test-t2200-snap-no-reach.js — 돌고 있는 원자 저장에서 닿음 집합 둘 · 광맥 칸을 시작 점만(T2200 · 끔 기본 `T2200_SNAP_NO_REACH` · 2026-12-13) ======
+//
+// ★왜: 날 마감 원자 저장의 마을 행 직렬화 약 0.7초 가운데 0.5초가 다시 셀 수 있는 칸 셋(`_t427R` · `_t719N` · `_oreCells` — 약 29 MB)이었다(T2186 덧).
+//   켬 = 다 넓힌 · 도장이 지금인 집합은 시작 점 · 도장만 싣고, 다시 뜰 때 첫 틱 앞에 같은 술어로 동기로 끝까지 넓힌다(예산 나눔이면 첫 물음이 null → 갈림).
+// 지키는 것(존 하나 · 마을 6 · 몸 상한 1 · 훅이 도적 점검 문을 참으로 세워 원자 모드 · 집합이 서기를 기다려 원자 저장 한 번 → SIGKILL → 다시 뜸):
+//   ① 글자 — 켬 갈래가 체크포인트에만 · 끔 기본(`=== '1'`) · 읽기는 손잡이와 상관없이 · 다시 넓힘이 동기(`npcReachStep(S, null)`) · 첫 틱 머리(도장 다시 찍기 앞)
+//   ② 켬 저장 행: `t2200` 칸이 있고 `$all` 에 세 칸이 없음 · 행 바이트가 끔보다 작음 · 끔 행 = `t2200` 없음 · `$all` 에 `_t427R`(종전 꼴)
+//   ③ ★★켬 → 죽임 → 켬으로 다시 뜸: 첫 틱 뒤 집합(저장 때 있던 열쇠 전부)이 저장 때와 같음(다 넓힘 · 칸 수 n · seen 바이트 해시) · 표본 끝 칸 닿나 답 같음 · 광맥 칸 바이트 같음
+//   ④ 옛 행 읽기: 끔 → 죽임 → 켬으로 다시 뜸 = 같음(실린 집합) · 켬 → 죽임 → 끔으로 다시 뜸 = 같음(시작 점에서 넓힘)
+//   ⑤ 미끼: M1 다시 넓힘을 예산 나눔으로(첫 걸음에 멈춤) ⇒ ③ 빨강
+// 실행: node scripts/test-t2200-snap-no-reach.js   (존 여덟 · 사슬 넷 나란히 · 약 2 ~ 3분)
+'use strict';
+const path = require('path'), fs = require('fs');
+const { spawn } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+let pass = 0, fail = 0;
+const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
+const J = (o) => JSON.stringify(o);
+const STEP_LINE = '          const S = dp.npcReachBegin(h.S.ax, h.S.ay); dp.npcReachStep(S, null); if (S.q) S.q = null;';
+const BAITS = { m1: ['M1 다시 넓힘을 예산 나눔으로', 'villages', STEP_LINE, '          const S = dp.npcReachBegin(h.S.ax, h.S.ay); dp.npcReachStep(S, () => true);'] };
+
+console.log('\n=== T2200 원자 저장 닿음 집합 뺌(`T2200_SNAP_NO_REACH`) ===');
+console.log('\n① 글자');
+const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
+{
+  ok(/const T2200_SNAP_NO_REACH = process\.env\.T2200_SNAP_NO_REACH === '1';/.test(V) || /const T2200_SNAP_NO_REACH = process\.env\.T2200_SNAP_NO_REACH !== '0';/.test(V), '손잡이 읽는 자리 하나');
+  ok(/\(T2200_SNAP_NO_REACH && checkpoint\) \? _T2200_VKEYS : _T1340_VKEYS/.test(V) && /if \(T2200_SNAP_NO_REACH && checkpoint\) o\.t2200 = _t2200Pack\(vil, C\)/.test(V), '켬 갈래 = 체크포인트만(종료 저장은 종전)');
+  ok(/if \(T1340_EXACT && S\.t2200 && S\.\$all\) _t2200Load\(/.test(V), '읽기 = 손잡이와 상관없이 실린 꼴대로');
+  const og = V.slice(V.indexOf('function onGameTick(now)'), V.indexOf('function onGameTick(now)') + 600);
+  ok(og.indexOf('_t2200Rebuild()') > 0 && og.indexOf('_t2200Rebuild()') < og.indexOf('_t1340RestampNow()') && V.split(STEP_LINE).length === 2, '다시 넓힘 = 첫 틱 머리 · 도장 다시 찍기 앞 · 동기(미끼 자리 한 곳)');
+}
+const TMP = require('./lib-tmp').dir('t2200');
+const HOOK = path.join(TMP, 'hook.js');
+fs.writeFileSync(HOOK, `'use strict';
+const fs = require('fs'), Module = require('module'), crypto = require('crypto');
+const OUT = process.env.T2200_OUT, BAIT = process.env.T2200_BAIT || '', MODE = process.env.T2200_MODE || '';
+if (!OUT || !/zone\\.js$/.test(String(process.argv[1] || ''))) return;
+const w = (o) => fs.writeFileSync(OUT, JSON.stringify(o));
+if (BAIT) { const B = JSON.parse(BAIT); const prev = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) {
+  if (!new RegExp('[\\\\\\\\/]server[\\\\\\\\/]' + B[0] + '\\\\.js$').test(f)) return prev(m, f);
+  let s = fs.readFileSync(f, 'utf8'); const n = s.split(B[1]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n }); process.exit(3); } s = s.replace(B[1], B[2]); return m._compile(s, f); }; }
+const find = (re) => { for (const k of Object.keys(require.cache)) if (re.test(k)) return require.cache[k].exports; return null; };
+const h = (u8) => u8 ? crypto.createHash('sha1').update(Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength)).digest('hex').slice(0, 12) : null;
+function dump(Vv, dp) {
+  const st = Vv.__t1551.st(), out = {};
+  for (const v of st.villages) { if (!Number.isFinite(v.dbId)) continue; const o = {};
+    for (const k of ['_t427R', '_t719N']) { const M = v[k]; if (!(M instanceof Map)) continue; o[k] = {};
+      for (const [key, e] of M) { const one = (x) => x && x.S ? { done: !!x.S.done, n: x.S.n, h: h(x.S.seen), lite: !!x.S.$t2200, ans: x.S.done && dp ? (() => { let a = ''; for (let i = 0; i < 24; i++) { const bx = x.S.ax + ((i * 37) % 13 - 6) * 32, by = x.S.ay + ((i * 53) % 11 - 5) * 32; a += dp.npcReachHas(x.S, bx, by) ? '1' : '0'; } return a; })() : null } : null;
+        o[k][key] = { e: one(e), pre: e && e.pre ? one(e.pre) : undefined }; } }
+    o.ore = v._oreCells ? crypto.createHash('sha1').update(JSON.stringify(v._oreCells)).digest('hex').slice(0, 12) : (v._oreCells === null ? 'null' : 'undef');
+    out[v.dbId] = o; }
+  return out;
+}
+let Vv = null, Bd = null, forced = false, done = false, waited = 0;
+const t = setInterval(() => {
+  if (done) return;
+  if (!Vv) Vv = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
+  if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
+  if (!Vv || !Vv.__t1551 || !Vv.__t2200) return; const st = Vv.__t1551.st();
+  if (!st.ready || !st.world || !st.db || st.tickJobs || st._t731 || st._t1340Restamp || !st.deps || !st.deps.npcReachBegin) return;   // 도장 다시 찍기(첫 틱) 뒤 — 앞이면 실린 도장이 다 지나 보여 통째로 간다
+  const dp = st.deps;
+  if (MODE === 'boot') { const S = Vv.__t2200.stat(); if (S.pend) return; if (++waited < 3) return;   // 첫 틱(다시 넓힘) 뒤
+    done = true; clearInterval(t); w({ mode: MODE, stat: S, d: dump(Vv, dp) }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); return; }
+  //   save: 집합이 넉넉히 서기를 기다림(다 넓힌 것 3 넘음 · 상한 120초 — 몸 상한 1 이라 마을당 한둘)
+  let nDone = 0; for (const v of st.villages) for (const k of ['_t427R', '_t719N']) if (v[k] instanceof Map) for (const e of v[k].values()) if (e && e.S && e.S.done) nDone++;
+  if (nDone < 3 && ++waited < 2400) return;
+  if (!st.villages.some((v) => v._oreCells) && waited < 2400) { waited++; return; }
+  done = true; clearInterval(t);
+  try {
+    const vil = st.villages.find((v) => v.econ && Number.isFinite(v.dbId));
+    const a0 = Vv.__t2200.stat().snaps; Vv.t983Save(vil);   // 원자 모드 = 온 세계 원자 저장(체크포인트)
+    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp) });
+  } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
+  setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
+}, 50);
+`);
+//   하루 길이 — 세계 기원 0 · 날 = Date.now() / DAY 라 띄운 시각에 따라 마을 현지 자정 창(`_t731` · 원자 저장 거절)이 열려 있을 수 있다.
+//   지금 순간이 날 머리 5 ~ 35 % 에 오는 길이를 고른다(사슬이 날 경계 · 창을 안 건넘 — T1806 회부 1).
+const DAY = (() => { const n = Date.now(); for (const h of [6, 5, 7, 8, 9, 10, 11, 12, 4, 13, 14, 15, 16]) { const D = h * 3600000, f = (n % D) / D; if (f >= 0.05 && f <= 0.35) return D; } return 6 * 3600000; })();
+const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
+  CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2200', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2200_SNAP_NO_REACH: '0' }, extra || {});
+const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
+const readJ = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+const PORT = require('./lib-port').ports(10, 40700); let nRun = 0;
+const run = async (tag, db, extra) => {
+  const out = path.join(TMP, tag + '.json'), port = PORT + (nRun++);
+  const env = zoneEnv(db, port, Object.assign({ T2200_OUT: out }, extra)); env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim();
+  const log = path.join(TMP, tag + '.log'), lf = fs.openSync(log, 'a');
+  const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
+  //   ★[하네스 린트 ⑬a] 준비 증인 = 훅이 쓴 결과 파일 · 또는 존 종료 코드 · 상한 600초
+  const code = await exitOf(c, 600000); const r = readJ(out) || { err: 'no out · ' + code + ' · ' + (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').slice(-500) : '') }; r.code = code; return r;
+};
+const { DatabaseSync } = require('node:sqlite');
+const rows = (db) => { const d = new DatabaseSync(db); try { return d.prepare('SELECT id, econ_state FROM villages').all().map((r) => ({ id: r.id, s: r.econ_state })); } finally { d.close(); } };
+const shape = (R) => { let bytes = 0, lite = 0, full427 = 0; for (const r of R) { bytes += r.s.length; let o = null; try { o = JSON.parse(r.s); } catch (e) {} const S = o && o._t740Side; if (S && S.t2200) lite++; if (S && S.$all && '_t427R' in S.$all) full427++; } return { bytes, lite, full427, n: R.length }; };
+//   저장 때 집합(열쇠 전부) ↔ 다시 뜬 첫 틱 뒤
+const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBad = 0;
+  for (const vid of Object.keys(A || {})) { const a = A[vid], b = (B || {})[vid] || {};
+    for (const k of ['_t427R', '_t719N']) for (const key of Object.keys(a[k] || {})) { const x = a[k][key], y = ((b[k] || {})[key]) || {};
+      for (const f of ['e', 'pre']) { if (!x[f] || !x[f].done) continue; n++; const p = x[f], q = y[f];
+        if (q && q.lite) lite++;
+        if (!q || !q.done || q.n !== p.n || q.h !== p.h || q.ans !== p.ans) { bad++; if (!ex) ex = { vid, k, key, f, save: p, boot: q || null }; } } }
+    if (a.ore && a.ore !== 'undef' && a.ore !== 'null') { ore++; if (b.ore !== a.ore) oreBad++; } }
+  return { n, bad, lite, ore, oreBad, ex }; };
+(async () => {
+  const chain = async (tag, steps) => { const db = path.join(TMP, tag + '.db'); const R = {}; for (const [k, extra] of steps) { R[k] = await run(tag + '-' + k, db, extra); R[k + 'Rows'] = shape(rows(db)); } return R; };
+  const ON = { T2200_SNAP_NO_REACH: '1' }, OFF = { T2200_SNAP_NO_REACH: '0' }, SAVE = { T2200_MODE: 'save' }, BOOT = { T2200_MODE: 'boot' };
+  const [A, B, C, M] = await Promise.all([
+    chain('a', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({}, ON, BOOT)]]),
+    chain('b', [['s', Object.assign({}, OFF, SAVE)], ['b', Object.assign({}, ON, BOOT)]]),
+    chain('c', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({}, OFF, BOOT)]]),
+    chain('m', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({ T2200_BAIT: J(BAITS.m1.slice(1)) }, ON, BOOT)]]),
+  ]);
+  console.log('\n② 저장 행');
+  ok(!A.s.err && A.s.snaps >= 1 && A.s.nDone >= 3 && A.sRows.lite === A.sRows.n && A.sRows.full427 === 0 && A.s.stat.lite >= 3, '[상황 · 자명 통과 금지] 켬 = 원자 저장(마을 행마다) · 다 넓힌 집합 3 넘음 · 행마다 `t2200` · `$all` 에 `_t427R` 없음', J({ err: A.s.err, snaps: A.s.snaps, nDone: A.s.nDone, rows: A.sRows, stat: A.s.stat }));
+  ok(!B.s.err && B.sRows.lite === 0 && B.sRows.full427 >= 1 && A.sRows.bytes < B.sRows.bytes, '끔 = 종전 꼴(`t2200` 없음 · `$all._t427R`) · 켬 행이 더 작음', J({ on: A.sRows.bytes, off: B.sRows.bytes, offRows: B.sRows }));
+  console.log('\n③ 켬 → 죽임 → 켬으로 다시 뜸');
+  const sa = same(A.s.d, A.b.d);
+  ok(!A.b.err && A.b.stat.rebuilt >= 3 && A.b.stat.loadLite >= 3 && A.b.stat.pend === 0, '[상황] 첫 틱 앞 다시 넓힘(시작 점만 실린 집합)', J({ err: A.b.err, stat: A.b.stat }));
+  ok(sa.n >= 3 && sa.bad === 0 && sa.ore >= 1 && sa.oreBad === 0, '★★집합 전부 같음(다 넓힘 · 칸 수 · seen 해시 · 표본 닿나 답) · 광맥 칸 바이트 같음', J(sa));
+  console.log('\n④ 옛 행 · 손잡이 바꿔 다시 뜸');
+  const sb = same(B.s.d, B.b.d), sc = same(C.s.d, C.b.d);
+  ok(!B.b.err && sb.n >= 3 && sb.bad === 0 && sb.oreBad === 0 && B.b.stat.rebuilt === 0, '끔 행(집합 실림) → 켬 부팅 = 같음(다시 넓힘 0)', J({ sb, rebuilt: B.b.stat && B.b.stat.rebuilt }));
+  ok(!C.b.err && sc.n >= 3 && sc.bad === 0 && sc.oreBad === 0 && C.b.stat.rebuilt >= 3, '켬 행(시작 점) → 끔 부팅 = 같음(읽기는 손잡이와 상관없이)', J({ sc, rebuilt: C.b.stat && C.b.stat.rebuilt }));
+  console.log('\n⑤ 미끼');
+  const sm = same(M.s.d, M.b.d);
+  ok(!M.b.err && sm.n >= 3 && sm.bad > 0, `미끼 ${BAITS.m1[0]} ⇒ ③ ★★ 빨강(바꾼 자리 villages.js _t2200Rebuild 한 곳)`, J({ err: M.b.err, bad: sm.bad, n: sm.n }));
+  console.log(`\n=== T2200: 통과 ${pass} · 실패 ${fail} ===`);
+  process.exit(fail ? 1 : 0);
+})();

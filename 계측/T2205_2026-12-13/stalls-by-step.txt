@@ -1,0 +1,8 @@
+_t1861Sweep          {"t5off":[93,5677],"t5on":[113,6744],"t5on2":[116,6684]}
+tickCaravanBodies    {"t5off":[12,902],"t5on":[15,1304],"t5on2":[8,706]}
+other                {"t5off":[14,963],"t5on":[23,1389],"t5on2":[13,956]}
+_dayEdge             {"t5off":[2,335],"t5on":[3,405],"t5on2":[3,507]}
+deferLate            {"t5off":[5,509],"t5on":[7,677],"t5on2":[5,515]}
+_warSnapAtomicSave   {"t5off":[1,1627],"t5on":[1,919],"t5on2":[1,1030]}
+npcReachStep         {"t5on":[1,6985],"t5on2":[1,7215]}
+_t427Reach           {"t5on2":[1,78]}
