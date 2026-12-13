@@ -1247,14 +1247,14 @@ function onbHomeMore(I, K, s) {
   const left = Math.max(0, (s.need | 0) - (s.contrib | 0)), BK = onbBoardKeyTxt();
   const home = (s.vid != null && I.anchor) ? I.anchor(s.vid) : null;
   const p = (I.homeOwn && !(I.greet && I.greet.quest)) ? onbSelfFoodPlan(I, K) : null;
-  return p || { stage: 'more', item: '게시판 의뢰 하기',
+  return p || { stage: 'more', item: I.homeOwn ? '마을 부탁 들어주기' : '게시판 의뢰 하기',   // ★ⓑ 집 선 사람 칸 이름도 창 이름과 맞춤(집 없는 사람 = 종전 이름)
     guide: [I.homeOwn ? `마을 부탁을 채울 수 있습니다. ${BK[0]}` : `의뢰를 ${left}번 더 하면 촌장이 빈터를 내어 줍니다. ${BK[0]}`, K('Shift G'), BK[1]],
     target: home, gate: s.vid };
 }
 // ★[T2209 ⓑ] [Shift G] 가 실제로 여는 창의 이름 — 마을 창 손잡이(`vvKnobOn` · T1070 켬 기본)가 켜 있으면 마을 창(부탁은 그 창 첫 쪽) · 끄면 게시판(종전 글)
 function onbBoardKeyTxt() {
   const vv = (typeof vvKnobOn === 'function') ? vvKnobOn() : false;
-  return vv ? ['부탁은 마을 창 첫 쪽에 있습니다. 마을 창은 마을 한복판에서 ', ' 키로 엽니다.'] : ['게시판은 마을 한복판에서 ', ' 키로 봅니다.'];
+  return vv ? ['부탁은 마을 창 첫 쪽에 있습니다. 마을 창은 마을 한복판에서 ', ' 키로 엽니다.', '부탁이 걸리면 다시 오십시오. '] : ['게시판은 마을 한복판에서 ', ' 키로 봅니다.', '게시판에 일이 걸리면 다시 오십시오. '];   // [2] = 쉬어 가기 앞 말(끔 = 종전 바이트)
 }
 function onbNextPlan(I) {
   const s = I && I.state;
@@ -1321,7 +1321,7 @@ function onbNextPlan(I) {
       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
       const BK = onbBoardKeyTxt();   // ★[T2209 ⓑ]
       p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
-        guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : '지금은 마을에 급한 일이 없다고 합니다. ', `부탁이 걸리면 다시 오십시오. ${BK[0]}`, K('Shift G'), BK[1]],
+        guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : '지금은 마을에 급한 일이 없다고 합니다. ', `${BK[2]}${BK[0]}`, K('Shift G'), BK[1]],
         target: null };
       //   ★[T2173] 가방에 먹을 것이 없으면 그 아래 한 줄 — 다음에 떨어질 것(덤불 쪽 + 걸음 · 목표 = 덤불) · 게시판 글은 뺀다(목표가 한복판이 아니다)
       const rf = (p.stage === 'rest') ? onbRestFood(I, K) : null;
