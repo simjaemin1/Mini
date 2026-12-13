@@ -1,0 +1,2 @@
+[{"k":"t2139FlushTick villages.js:27485","n":38,"med":25,"p90":50,"max":54,"sum":968}]
+cold runs 22840 med 1 p90 1 max 37.45300000021234
