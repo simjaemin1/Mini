@@ -7191,7 +7191,7 @@ function _t1034Apply(body, now) {
   _t1289In(S, body._t1182);   // ★[T1289] 시각 칸을 이 몸이 읽는 축으로(켬 · 또는 표지 있는 저장만 — 끔 + 표지 없음 = 무동작)
   body.delayedDays = S.dd | 0; body._evSeenDelay = S.seen | 0; body.repairFailN = S.rf | 0;
   if(body._t1182 && S.act) {
-    body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY&&S.act.bk>0){body._t1182At-=S.act.bk*1000/((state.warLive&&state.warLive.TICK_HZ)||30);_t1698.bkLoad+=S.act.bk;}if(T1698_WALK_CARRY)body._t1698P=Array.isArray(S.act.bp)?{D:S.act.bp[0],r:S.act.bp[1]}:null;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계   // ★[T1698] 켬 = 밀린 알갱이(소수 그대로)를 이어 받는다 — 원점을 그만큼 앞으로(다음 틱 밀린 수 = 그 수 + 그새 흐른 몫 · 알갱이 내림 자리도 같다)
+    body._t1182At=T1253_CLOCK_FIX ? _t1253Now() : now;if(T1253_CLOCK_FIX)body._t1253N=0;if(T1253_CLOCK_FIX&&T1698_WALK_CARRY&&S.act.bk>0){const _hz2=(state.warLive&&state.warLive.TICK_HZ)||30,_bkMax=(state.dayMs||0)*_hz2/1000,_bk=(_bkMax>0&&S.act.bk>_bkMax)?(_t2156Stat.clamp++,_bkMax):S.act.bk;body._t1182At-=_bk*1000/_hz2;_t1698.bkLoad+=_bk;}   /* ★[T2156] 밀림은 하루를 못 넘는다(T1698 은 그날 안에 갚는다) — 넘게 저장된 것은 T2156 앞 날 뜀이 남긴 빚이라 하루로 자른다(그 밑 = 종전 그대로) */if(T1698_WALK_CARRY)body._t1698P=Array.isArray(S.act.bp)?{D:S.act.bp[0],r:S.act.bp[1]}:null;const A=S.act;if(A.xzIn)body._xzInPts=A.xzIn.map(q=>({x:q[0],y:q[1]}));setBodyPts(body,A.pts.map(q=>({x:q[0],y:q[1]})));body.phase=S.ph;body.prog=Math.max(0,Math.min(body.len,A.pg));   // ★[T1253] 켬 = 걸음 시계는 econ 날 시계   // ★[T1698] 켬 = 밀린 알갱이(소수 그대로)를 이어 받는다 — 원점을 그만큼 앞으로(다음 틱 밀린 수 = 그 수 + 그새 흐른 몫 · 알갱이 내림 자리도 같다)
     body.lingerUntil=S.lg;body.departAt=S.da;body.arriveAt=S.aa;body.pxPerDay=S.ppd;body.nomPxMs=S.nom;
     const put=(p,q)=>{if(!p||!q)return;_t1323Touch(p);if(T1554_W)BC.w(p,q[0],q[1]);else{p.x=q[0];p.y=q[1];}if(Number.isFinite(q[2]))_setHp(p,q[2],'restore');p.vx=0;p.vy=0;};   // ★[T1203] 몸 hp 는 문으로(T1076 캐논 · `restore` — 다시 뜬 판 복원 낱말 · 마을 몸은 소켓 0 이라 방송 0 · 값 = [0, 최대] 안의 그 값)
     put(state.deps.players.get(body.pid),A.p);
@@ -7475,6 +7475,9 @@ function _t1372CarRestore() {
     put(R.p);
     for (const k of R.k) if (!(k in R.b) && k !== 'c' && k !== 'escorts') delete body[k];   // 못 실은 칸(센 칸)은 자리만 비운다
     B.set(c.id, body); _t1372Stat.restored++;
+    //   ★[T2156 · 손잡이 없음] 되살린 몸의 밀린 알갱이는 하루를 못 넘는다(T1698 은 그날 안에 갚는다) — 넘으면 그 위는 꺼진 동안 · 날 뜀이 남긴 빚(T2156 앞 저장 · 부팅 날 뜀 뒤 되살림)이라 원점을 당겨 하루로 자른다(그 밑 = 종전 바이트)
+    if (T1253_CLOCK_FIX && body._t1182 && body._t1182At != null && state.dayMs && !_t1827Jump && _t728Stat.restored && _t728Stat.restored.jump > 0) { body._t1182At += (_t728Stat.restored.jump | 0) * state.dayMs; _t2156Stat.shift++; }   // ★[T2156] 부팅 날 뜀이 이미 섰다(미룬 뜀이 아님) — 저장한 원점도 뛴 만큼(미룬 뜀은 `_t1827JumpNow` 가 옮긴다)
+    if (T1253_CLOCK_FIX && body._t1182 && body._t1182At != null && state.dayMs) { const hz = (state.warLive && state.warLive.TICK_HZ) || 30, kMax = state.dayMs * hz / 1000, k = (_t1253Now() - body._t1182At) * hz / 1000 - (body._t1253N | 0); if (k > kMax) { body._t1182At += (k - kMax) * 1000 / hz; _t2156Stat.clamp++; } }
     if (state._t1034Saved) state._t1034Saved.delete(String(id));   // T1034 덮기는 이 몸에 안 간다
   }
   if (Number.isFinite(X.nextPid) && state.deps.t1372Pid) { state.deps.t1372Pid.set(X.nextPid); _t1372Stat.pid = X.nextPid; }
@@ -27117,6 +27120,7 @@ const _t728Stat = { metaSaves: 0, restored: null, shutdown: null, dropKeys: [] }
 //   켬 = 스냅이 있을 때만 그 뜀을 들고 있다가 스냅 복원 직후 같은 식으로 뛴다(거절 검사 · 저장 길 무변 · 스냅 없는 부팅 · 끔 = 종전 바이트).
 const T1827_SNAP_BOUNDARY = process.env.T1827_SNAP_BOUNDARY !== '0';   // ★[T1837 · PM 결정 족보 1211 · 사이 줄 표 깨끗 · ㉤ ㉥] 켬 기본(`'0'` 만 끔)
 let _t1827Jump = null;
+const _t2156Stat = { shift: 0, clamp: 0 };   // ★[T2156] 날 뜀에 옮긴 몸 원점 수 · 되살림에서 하루로 자른 밀림 수(읽기만)
 // ★★[T2120 · 재민 10-14 "멈춘 동안의 시간은 따라잡지 않고 지난 채로 버린다"] **끔(지금 규칙)에서 도는 세계가 오래 얼었다 깨면 부팅 때와 같은 날 뜀.**
 //   서버를 켠 채 노트북을 덮었다 열면(SIGSTOP · 벽시계 뜀) 공식 날(`gameDayOf`)은 +k 인데 마을 달력(econ 날)은 마감 한 번(+1)만 가 둘이 k − 1 날 갈렸다(T2104 ㉡ · +8시간 = 공식 +20 · 달력 +1).
 //   껐다 켠 세계는 부팅 `_t728Restore` 가 앵커(econ 날 · 그 경계 날 g)로 econ 날을 D + (지금 날 − g)로 뛴다(T728 ⑥) — 같은 셈 · 같은 함수(`_t1827JumpNow`)를 깬 첫 틱에 밟는다.
@@ -27156,6 +27160,10 @@ let _t2132Jumped = 0;   // ★[T2132] 이 프로세스에서 친 날 뜀(T728 �
 function _t1827JumpNow(W, nd, R) {
   _t2132Jumped += Math.max(0, (nd | 0) - (W.day | 0));
   W.day = nd;
+  //   ★[T2156 · 손잡이 없음 · 날이 안 뛰는 판은 이 줄 무동작] 뛰는 순간 이미 선 캐러밴 몸(T1182 · 걸음 시계 = econ 날 시계)의 걸음 시계 원점도 뛴 만큼 옮긴다.
+  //     안 옮기면 원점이 뜀 앞 날에 남아 몸이 뛴 날 수만큼의 "밀린 알갱이"를 진다 — 머물던 몸은 그걸 다 갚을 때까지 장을 못 떠난다(T2148 §5 · t1827 ⑧ 40날 뜀 = 실제 164초).
+  //     "멈춘 동안의 시간은 따라잡지 않고 지난 채로 버린다"(재민 10-14 · T728 ⑥) — 걸음도 따라잡지 않는다. 길 위 자리 · 머묾 끝 · 도착 시각 칸은 그대로(지난 시각이면 곧 넘어간다).
+  if ((R.jump | 0) > 0 && T1253_CLOCK_FIX && state.caravanBodies && state.dayMs) for (const b of state.caravanBodies.values()) if (b && b._t1182 && b._t1182At != null) { b._t1182At += (R.jump | 0) * state.dayMs; _t2156Stat.shift++; }
   let due = 0; for (const c of (W.caravans || [])) if ((c.state === 'outbound' && nd >= c.arriveDay) || (c.state === 'inbound' && nd >= c.returnArriveDay)) due++;
   R.due = due;
 }
@@ -27343,6 +27351,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE,   // ★[T1638] 몸 상한 
   T1541_ROUTE_AGE, t1541Stat,   // ★[T1541] 길 낡음(셈 · 판 귀가 읽는다)
   __t2104Shift: (ms) => _t2104Shift(ms),
   __t2120: () => _t2120Stat,   // ★[T2120] 끔 · 얼었다 깬 날 뜀 셈(하네스 · 값 무변)   // ★[T2104] 켬 · 얼었다 깸 — `t2097-resume.guard` 만 부른다
+  __t2156: { stat: () => _t2156Stat, owe: (b) => (b && b._t1182At != null && T1253_CLOCK_FIX) ? (_t1253Now() - b._t1182At) * ((state.warLive && state.warLive.TICK_HZ) || 30) / 1000 - (b._t1253N | 0) : null },   // ★[T2156] 날 뜀 몸 원점 옮김 · 밀림 자름 셈(읽기만)
   __t1551: { warm: () => _routeWarmStep(), st: () => state },   // ★[T1551] 하네스 문 — 데우기 줄 한 걸음(운영 함수 그대로)
   peekRoute, wantRoutes, t1551Stat,   // ★[T1551] 도적 길목 표 — 캐시만 · 없는 쌍은 데우기 줄(셈 · 하네스 · 판 귀가 읽는다)
   //   ★[T1541] 하네스 문 — 기록 · 차례 · 셈 문 · 한 걸음(운영 그 문) · 무효화(운영 그 훅) · 품 · 막힘 · 상자 · 다닌 수 · 파던 일
