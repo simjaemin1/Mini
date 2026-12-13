@@ -6161,7 +6161,7 @@ function _routeWarmBuild() {
     for (const b of near) {
       const key = (a.dbId <= b.dbId) ? `${a.dbId}_${b.dbId}` : `${b.dbId}_${a.dbId}`;
       if (seen.has(key)) continue;
-      seen.add(key);
+      seen.add(key); _t2230K.add(key);
       if (state.routeCache && state.routeCache.has(key)) continue;   // 영속에서 복원된 것은 건너뛴다
       q.push([a, b]);
     }
@@ -6194,7 +6194,8 @@ function _routeWarmBuild() {
 //     **영영 안 데운다** — 정책을 바꿔 놓고 자명하게 안 도는 꼴이 된다(하네스가 그걸 잡는다).
 //     지금 밀려 있는 일은 ⓐ 가 이미 본다.
 // ★[T2230] 계측만(값 무변) — 선계산 한 걸음이 안 돈 까닭을 가지마다 센다(`/routedbg` 의 `warmDbg`)
-const _t2230 = { ticks: 0, close: 0, budget: 0, frozen: 0, io: 0, idle: 0, gap: 0, step: 0, notFin: 0, done: 0, restart: 0, cur: null, curSteps: 0, curMs: 0, maxSteps: 0, maxKey: '' };
+const _t2230K = new Set();   // ★[T2230] 계측 — 선계산이 데울 쌍으로 잡은 적 있는 쌍(콜드가 그 안인가 밖인가)
+const _t2230 = { coldAfter: { warmSet: 0, outside: 0, keys: [] }, ticks: 0, close: 0, budget: 0, frozen: 0, io: 0, idle: 0, gap: 0, step: 0, notFin: 0, done: 0, restart: 0, cur: null, curSteps: 0, curMs: 0, maxSteps: 0, maxKey: '' };
 function _routeWarmStep() {
   const q = state.routeWarmQ;
   if (!ROUTE_WARM || !q || !q.length) return;
@@ -6838,7 +6839,8 @@ function _routeStore(key, pts, s, t, workMs) {
   //   재개형은 중간에 슬롯을 뺏기면 그 쌍을 처음부터 다시 파는데, 진입에서 세면 그때 **두 번** 세어진다.
   //   "몇 쌍을 팠나"는 완주 수가 답이다 — 동기 문에서는 값이 종전과 똑같다(미스 = 완주 1회).
   _probe.routeCold++;
-  _routeColdK.add(key);   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
+  _routeColdK.add(key);
+  if (state.routeWarmTotal > 0 && state.routeWarmQ && !state.routeWarmQ.length) { const A = _t2230.coldAfter; if (_t2230K.has(key)) A.warmSet++; else A.outside++; if (A.keys.length < 40) A.keys.push(key + (_t2230K.has(key) ? ':w' : ':o') + ':' + ((state.world && state.world.day) | 0)); }   // ★[T2230] 계측 — 선계산이 끝난 뒤 콜드로 판 쌍: 데울 쌍 안(그 뒤 버려져 다시 팜) · 밖(가까운 N 곳 밖)   // ★[T2220] 계측만 — 콜드로 판 서로 다른 쌍(같은 쌍을 버린 뒤 다시 판 것은 한 번 · 값 무변)
   // ★[T42] **물려받은 쌍을 다시 파면** 영속이 헛일이다 — 그 사건만 따로 센다(하네스가 0 을 요구한다).
   if (state._routePrimedKeys && state._routePrimedKeys.has(key)) _probe.routeColdPrimed++;
   state.routeCache.set(key, pts || null);

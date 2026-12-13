@@ -586,6 +586,8 @@ async function waitT1952(tag) {
   console.log(`  5판(선계산 뒤 3일)  콜드 증분 **${dCold}** (누계 ${cold0} → ${pr6.routeCold}) · 적중 ${pr6.routeHit}`
     + ` · 조각 최대 ${P6 && P6.econTick.last ? P6.econTick.last.maxChunk + 'ms(' + P6.econTick.last.maxChunkAt + ')' : '?'}`);
   ok(dCold <= 5, '⑥ ★★선계산 뒤 경계에서 **거의 안 판다**', `3일 동안 새로 판 길 ${dCold}쌍`);
+  { const CA = ((await jget(`http://localhost:${ZPORT}/routedbg`)).warmDbg || {}).coldAfter || {};   // ★[T2230] 표(판정 아님) — 선계산이 끝난 뒤 콜드로 판 쌍이 데울 쌍 안(그 뒤 길이 막혀 버려진 쌍 · 족보 1343 ①)인가 밖(마을마다 가까운 N 곳 밖)인가
+    console.log(`    ↳ ⑥ 표(판정 아님) — 선계산 뒤 콜드: 데울 쌍 안 ${CA.warmSet | 0} · 밖 ${CA.outside | 0}${CA.keys && CA.keys.length ? ' · ' + CA.keys.slice(0, 12).join(' ') : ''}`); }
   // ★★[T797 2026-10-18] 이 줄은 **콜드 A\* 가 가장 큰 조각이던 시절**(T42 — 캐러밴 조각 242~482ms)의 증인이었다.
   //   지금은 선계산 뒤 조각이 모두 예산 근처(16~67ms)이고 '캐러밴' 꼬리표 아래엔 A* 말고도 일이 있다
   //   (몸 장부 `_t681Day` · 어장 상한 `refreshAllFishSustain` · 캐러밴 동기). 그래서 **꼬리표가 무엇이냐**는 벽시계 경주다 —
