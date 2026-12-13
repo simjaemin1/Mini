@@ -28,7 +28,8 @@ let onbNextLast = null;         // ★[T1064] 「지금 할 일」 칸이 마지
 let onbJoin = null;             // ★[T1086] 서버가 실어 보낸 가입 형편 { member:{vid,name}|null, offer:vid|null } — 켬(`uiCfg.firstJoin`)일 때만 온다
 let onbNeeds = [];              // ★[T1120] 서버가 거절하며 실어 보낸 막힘(`notice.need`) — 안 풀린 것만 · 맨 끝이 「지금 할 일」이 말하는 것(켬 `uiCfg.nextTool` 일 때만 쌓인다)
 let onbBoards = {};             // ★[T2188] 받은 게시판 줄(마을 vid → { rows, at }) — 손님이 연 판 · 납품 뒤 판 · 칸이 조용히 물은 판(서버 `village_board` 그대로 · 새 짐 0)
-let onbBoardAsk = null;         // ★[T2188] 칸이 조용히 물은 판 { vid, t } — 그 답은 판 창을 안 연다
+let onbBoardAsk = null;
+let onbSelfLadder = false;     // ★[T2227] 시작한 낚시 사다리(재료 모으기 ~ 낚기)가 굽기 받기까지 이어지는가 — `onbSelfLadderNote` 가 칸을 보고 세우고 내린다         // ★[T2188] 칸이 조용히 물은 판 { vid, t } — 그 답은 판 창을 안 연다
 
 // ── 존 HTTP 주소 — 로비는 central 오리진에서 뜨고 존은 다른 호스트다 ────────────
 //   `/startinfo` 는 존이 CORS 를 열어 답한다(`/lifedbg` 와 같은 규약).
@@ -1229,6 +1230,11 @@ function onbSelfFoodPlan(I, K) {
   const has = (k) => Math.floor(+bag[k] || 0);
   const eat = (k) => !!(FX[k] && Math.round(+FX[k].hunger || 0) >= 1);
   const hasFood = Object.keys(bag).some((k) => has(k) >= 1 && eat(k));
+  //   ★[T2227 · PM] 차례 ①의 문 = 가방 먹을 것이 하루치 밑 — 가방 허기 합(먹을 것 표 `foodEffects` 의 허기 × 개수) < 하루치.
+  //     하루치 = 곡식 1개의 허기(서버 `kcal.js`: 곡식 1 = DAY_KCAL = 하루에 비는 허기 · 판 셈의 "날치"와 같은 자 · 새 수 0). 표에 곡식 줄이 없으면 종전 문(먹을 것 0).
+  const dayH = (FX.food && +FX.food.hunger > 0) ? +FX.food.hunger : 0;
+  const bagH = Object.keys(bag).reduce((a, k) => a + ((FX[k] && +FX[k].hunger > 0) ? (+bag[k] || 0) * +FX[k].hunger : 0), 0);
+  const lowFood = dayH > 0 ? bagH < dayH : !hasFood;
   //   ① 걸어 둔 굽기(모닥불 창 대기열 · 서버가 실어 보낸 `facility.queue`) — 다 됐으면 받기 · 굽는 중이면 그 곁에서 기다림
   const cj = I.cookJob || null;
   if (cj) {
@@ -1253,7 +1259,7 @@ function onbSelfFoodPlan(I, K) {
     const fp = (typeof onbFirePlan === 'function') ? onbFirePlan(I, K) : null;
     if (fp && fp.stage === 'fire') { fp.guide = [`가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.selfFood = 'fire'; return fp; }
   }
-  if (!hasFood) {
+  if (lowFood || I.selfLadder) {   // ★[T2227 · PM] 시작한 사다리는 끝까지(낚싯대 재료를 모으기 시작했으면 베리가 들어와도 낚시 · 굽기까지)
     //   ① 낚시 — 본 칸의 물(바다 포함) · 막대 낚싯대 사다리
     const W = I.fishWater ? I.fishWater() : null;
     const R = I.recipes && I.recipes.crude_rod;
@@ -1280,16 +1286,92 @@ function onbSelfFoodPlan(I, K) {
       return { stage: 'self', item: '물고기 낚기', target: null, selfFood: 'fish',
         guide: [K('Shift F'), ' 키로 낚싯줄을 던지십시오. 찌가 흔들리면 다시 ', K('Shift F'), ' 키로 챕니다. 낚은 물고기는 불에 구워 먹습니다.'] };
     }
-    //   ① 채집 — 보이는 덤불(T2173 줄 그대로)
-    const rf = (typeof onbRestFood === 'function') ? onbRestFood(I, K) : null;
-    if (rf) return { stage: 'self', item: '먹을 것 모으기', noun: rf.noun, target: rf.target, selfFood: 'forage', guide: rf.line };
+    //   ① 채집 — 보이는 자연물 가운데 먹을 것을 주는 것(★[T2227] 야생 군락 버섯밭 · 나물밭 · 벌통 포함 — 허기 1 밑인 버섯도) · 하루치가 찰 때까지
+    const sf = lowFood ? onbSelfForage(I, K) : null;
+    if (sf) return sf;
   }
   //   ② 씨 뿌리기 — ★뺐다(뒤 판 어촌2: 칸이 "제 집터에서 심기"를 걸자 서버가 씨앗을 21번 돌려줌 — 제 집터 아홉 칸을 움집이 다 차지해 밭을 놓을 자리가 없다 · 심을 자리 규칙은 PM 판정)
   //   ③ 마을이 짓는 것에 보태기 — 받은 마을 창 자료의 모자란 재료 가운데 가방에 있는 것
   const nd = I.vvNeed || null;
-  if (nd) return { stage: 'self', item: `${nd.name}에 보태기`, target: null, selfFood: 'give',
+  //   ★[T2227] 받는 문은 마을 곁(서버 `villageWithdrawGate`)이다 — 마을 밖이면 제 마을 쪽 목표 · 게이트(닿으면 화살 없음)
+  const gv = (I.state && I.state.vid != null) ? I.state.vid : null, gat = (gv != null && I.nearVid !== gv && I.anchor) ? I.anchor(gv) : null;
+  if (nd) return { stage: 'self', item: `${nd.name}에 보태기`, target: gat ? { x: gat.x, y: gat.y } : null, gate: gv, selfFood: 'give',
     guide: [`마을이 ${nd.name}${jo(nd.name, '을', '를')} 짓고 있습니다. ${nd.item} ${nd.have}/${nd.need}. 가방의 ${nd.item}${jo(nd.item, '을', '를')} 보탤 수 있습니다. 마을 창을 `, K('Shift G'), ' 키로 열고 재료 가져오기를 누르십시오. 보태도 갚는 것은 없습니다.'] };
   return null;
+}
+// ★[T2227] 채집 칸 — 맨손 E 로 얻는 먹을 것(welcome `nextTool.bare` · 먹을 것 표의 허기 > 0)을 주는 본 자연물 가운데 가까운 것(남의 땅 밖 · 곧게 닿는 것 · `onbNearRes`)
+//   야생 군락(버섯밭 · 나물밭 · 벌통)이면 칸 이름 = 서버 동사 이름표(`resourceVerbs` — 「버섯 따기」 · 「나물 뜯기」 · 「꿀 따기」) · 그 밖(덤불)은 종전 "얻어 두십시오" 글.
+const ONB_GROVE = { mushroom_patch: 1, greens_patch: 1, beehive: 1 };
+function onbSelfForage(I, K) {
+  if (!I.nearRes) return null;
+  const FX = I.foodFx || {}, bare = (I.toolCfg && I.toolCfg.bare) || {};
+  const foods = Object.keys(bare).filter((k) => FX[k] && +FX[k].hunger > 0);
+  const types = []; for (const k of foods) for (const t of bare[k] || []) if (types.indexOf(t) < 0) types.push(t);
+  const r = types.length ? I.nearRes(types) : null;
+  if (!r || r.land || r.cut) return null;
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const noun = ko(r.type), fk = foods.find((f) => (bare[f] || []).indexOf(r.type) >= 0), f = fk ? ko(fk) : '먹을 것';
+  const vb = ONB_GROVE[r.type] ? ((I.resVerb && I.resVerb[r.type]) || null) : null;
+  const head = '가방의 먹을 것이 하루치가 안 됩니다. ';
+  if (vb) return { stage: 'self', item: vb, noun, target: { x: r.x, y: r.y }, selfFood: 'forage', guide: [head, `${noun} 곁에서 `, K('E'), ` 키로 ${vb}${jo(vb, '을', '를')} 하십시오. ${f}${jo(f, '을', '를')} 얻습니다.`] };
+  return { stage: 'self', item: '먹을 것 모으기', noun, target: { x: r.x, y: r.y }, selfFood: 'forage', guide: [head, `${noun} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 두십시오.`] };
+}
+// ★[T2227] 사다리 기억 — 칸이 낚시 사다리 걸음(재료 · 제작 · 들기 · 물가 · 낚기)을 냈으면 세우고, 구운 것 받기 칸을 냈으면(사다리 끝) 내린다. 집이 없으면 내린다.
+const ONB_LADDER_STEPS = { rodMat: 1, rod: 1, hold: 1, water: 1, fish: 1 };
+function onbSelfLadderNote(p, I) {
+  if (!I || !I.homeOwn) { onbSelfLadder = false; return; }
+  const k = p && p.selfFood;
+  if (k && ONB_LADDER_STEPS[k]) onbSelfLadder = true;
+  else if (k === 'collect') onbSelfLadder = false;
+}
+// ★[T2227 · PM] 집 선 사람의 부탁 칸 — 마을 창 첫 쪽 부탁(받은 게시판 줄 · 받은 마을 창 자료 · 촌장 첫 부탁) 가운데 지금 채울 수 있는 것만:
+//   가방에 다 있음 · 맨손 E 로 얻는 곳을 앎(`onbBareWhere`) · 도구 문 걸음을 앎(`nextTool.via`). 하나도 없으면 null(부르는 자리가 제 먹을 것 · 종전 칸으로).
+//   채울 것이 있으면 그 품목과 얻는 길(★[T2195] `onbGetStep` 을 그대로 부름 — 고쳐 쓰지 않음).
+function onbHomeAsk(I, K, s) {
+  const near = I.nearVid != null ? I.nearVid : null;
+  const open = (b) => (b && Array.isArray(b.rows)) ? b.rows.filter((r) => r && (r.remain | 0) > 0) : [];
+  const boards = I.boards || (() => null);
+  let vid = null, rows = [];
+  //   ★받은 게시판이 있으면 그 판이 정본이다 — 열린 줄이 0 이어도 옛 촌장 부탁 · 마을 창 자료로 내려가지 않는다(뒤 판 농촌1: 판은 나무 남은 0 인데 촌장 첫 부탁 "나무 1개"로 납품 칸이 19분)
+  const bNear = near != null ? boards(near) : null, bHome = (s && s.vid != null) ? boards(s.vid) : null;
+  if (open(bNear).length) { vid = near; rows = open(bNear); }
+  else if (open(bHome).length) { vid = s.vid; rows = open(bHome); }
+  else if (bNear || bHome) { rows = []; }
+  else if (I.vvReq && I.vvReq.rows && I.vvReq.rows.length) { vid = I.vvReq.vid; rows = I.vvReq.rows; }
+  else if (I.greet && I.greet.quest && (I.greet.quest.remain | 0) > 0) { vid = I.greet.vid; rows = [{ item: I.greet.quest.item, remain: I.greet.quest.remain, rewQty: I.greet.quest.rewQty, give: null }]; }
+  let best = null;
+  for (const r of rows) {
+    const gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
+    for (const k of gv) {
+      let t = onbQuestTier(I, k, r.remain | 0);
+      if (t === 1 && !onbBareWhere(I, [k])) t = 9;
+      if (t > 2) continue;
+      const rw = +r.rewQty || 0;
+      if (!best || t < best.t || (t === best.t && rw > best.rw)) best = { r, k, t, rw };
+    }
+  }
+  if (!best) return null;
+  const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const k = best.k, n = best.r.remain | 0, L = ko(k), have = Math.floor((I.bag || {})[k] || 0);
+  const base = { stage: 'quest', item: `마을 부탁 — ${L} ${n}개`, qVid: vid, qItem: k, questStep: true, homeAsk: true };
+  const vil = (vid != null && I.anchor) ? I.anchor(vid) : null;
+  if (best.t === 0) {
+    const at = (near != null && near === vid) ? null : vil;
+    return Object.assign(base, { gate: vid, target: at ? { x: at.x, y: at.y } : null,
+      guide: [`마을 부탁을 채울 수 있습니다. ${L} ${n}개를 가방에 다 가졌습니다. 마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] });
+  }
+  return onbGetStep(I, K, k, best.t, `마을 부탁을 채울 수 있습니다. ${L} ${n}개를 구해 오면 됩니다. 지금 ${have}개가 있습니다. `, [' 다 모으면 마을 한복판에서 냅니다.'], base);
+}
+// ★[T2227] 받은 마을 창 자료(`vvData` — 연 적이 있어야 옴)의 부탁 줄 → { vid, rows:[{ item, remain }] } | null(읽기만)
+function onbVvReq() {
+  try {
+    const D = (typeof vvData !== 'undefined' && vvData) || null;
+    if (!D || !Array.isArray(D.requests)) return null;
+    const rows = D.requests.map((r) => ({ item: r.res, remain: Math.max(0, (+r.qty || 0) - (+r.filled || 0)), rewQty: 0, give: null })).filter((r) => r.item && r.remain > 0);
+    return rows.length ? { vid: (typeof vvVid !== 'undefined') ? vvVid : null, rows } : null;
+  } catch (e) { return null; }
 }
 const ONB_COOK_NEAR = 64;   // ★[T2209] 요리 창 "불 곁" — 서버 시설 반경(`facility.js` 모닥불 range 96)의 안쪽 · 칸 글만 가른다(서버 문은 그대로)
 // ★[T2209] 입력 — 제 집(움집 · 움집터) · 본 칸의 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료(전부 이미 받은 것 · 읽기만)
@@ -1298,7 +1380,9 @@ function onbSelfFoodInputs(c) {
   let vvNeed = null;
   try {
     const D = (typeof vvData !== 'undefined' && vvData) || null, P = D && D.projects;
-    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (n.have >= n.need) continue; const id = n.res || n.id || null; if (id && (inv[id] | 0) >= 1) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
+    // ★[T2227] 가방에서 보탤 물건 = 그 자재로 들어가는 내 물건(서버 `give` — 마을 창 「재료 가져오기」 단추와 같은 술어)
+    //   모자란 몫이 낱개 하나 밑(뒤 판 농촌1 나무 3.97/4)이면 안 낸다 — 서버 `playerSiteGive` 는 남은 몫을 넘는 낱개를 안 받는다("남은 몫을 넘지 않는 낱개까지" · 그 칸이 25분 섰음)
+    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (!(n.need - n.have >= 1 - 1e-9)) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
   } catch (e) { vvNeed = null; }
   return {
     homeOwn: onbMyHome(c),
@@ -1306,6 +1390,8 @@ function onbSelfFoodInputs(c) {
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
     cookJob: onbCookJob(),
     vvNeed,
+    selfLadder: onbSelfLadder,   // ★[T2227]
+    vvReq: onbVvReq(),   // ★[T2227]
   };
 }
 // ★[T2209] 내 모닥불에 걸어 둔 굽기 하나(서버 `facility` 쪽지의 `queue` · 요리 표 `cookRecipes` 에 있는 것만) → { label, done, near, at } | null
@@ -1348,6 +1434,14 @@ function onbHomeMore(I, K, s) {
   const left = Math.max(0, (s.need | 0) - (s.contrib | 0)), BK = onbBoardKeyTxt();
   const home = (s.vid != null && I.anchor) ? I.anchor(s.vid) : null;
   const p = (I.homeOwn && !(I.greet && I.greet.quest)) ? onbSelfFoodPlan(I, K) : null;
+  if (p) return p;
+  if (I.homeOwn) {   // ★[T2227 · PM] 지금 채울 수 있는 부탁이 있을 때만 부탁 칸(품목 · 얻는 길) — 없으면 제 먹을 것(부탁이 걸렸어도) · 그것도 없으면 쉬어 가기
+    const ask = onbHomeAsk(I, K, s);
+    if (ask) return ask;
+    const sf = (I.greet && I.greet.quest) ? onbSelfFoodPlan(I, K) : null;
+    if (sf) return sf;
+    return { stage: 'rest', item: '쉬어 가기', guide: [`지금 채울 수 있는 마을 부탁이 없습니다. ${BK[2]}${BK[0]}`, K('Shift G'), BK[1]], target: null, noAsk: true };
+  }
   return p || { stage: 'more', item: I.homeOwn ? '마을 부탁 들어주기' : '게시판 의뢰 하기',   // ★ⓑ 집 선 사람 칸 이름도 창 이름과 맞춤(집 없는 사람 = 종전 이름)
     guide: [I.homeOwn ? `마을 부탁을 채울 수 있습니다. ${BK[0]}` : `의뢰를 ${left}번 더 하면 촌장이 빈터를 내어 줍니다. ${BK[0]}`, K('Shift G'), BK[1]],
     target: home, gate: s.vid };
@@ -2011,7 +2105,7 @@ const ONB_BOARD_ASK_MS = 5000, ONB_BOARD_STALE_MS = 60000;
 function onbBoardPeek(I) {
   const vid = I && I.nearVid;
   if (vid == null || typeof sendPrimary !== 'function') return;
-  if (!(onbGreetGot && onbGreetGot.quest)) return;   // 부탁 칸이 설 때만(빈 판 · 인사 전 = 종전 그대로 묻지 않음)
+  if (!(onbGreetGot && onbGreetGot.quest) && !I.homeOwn) return;   // ★[T2227] 집 선 사람도(채울 수 있는 부탁인지 보려고) · 부탁 칸이 설 때만(빈 판 · 인사 전 = 종전 그대로 묻지 않음)
   const now = Date.now(), b = onbBoards[vid];   // [T1310 클라 시계] 다시 물을 간격만
   if (b && now - b.at < ONB_BOARD_STALE_MS) return;
   if (onbBoardAsk && now - onbBoardAsk.t < ONB_BOARD_ASK_MS * 2) return;
@@ -2028,6 +2122,7 @@ function onbNextRender() {
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
   const p = inGame ? onbNextPlan(I) : null;
+  if (inGame) onbSelfLadderNote(p, I);   // ★[T2227] 시작한 사다리 기억
   const el = onbEnsureNext();
   if (!p) { el.classList.add('hidden'); onbNextLast = null; if (inGame) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없는 손님(온보딩 뒤)은 줍기 앞 알림
   // 자리 — 지도 판 바로 밑(위 간격은 CSS · 폭은 지도 판의 폭). 지도 판이 없으면 CSS 자리(오른쪽 위).
