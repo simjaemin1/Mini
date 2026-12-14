@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다
-// @bait 1
+// @bait 2
 // === scripts/test-t2255-death-keep.js — 죽은 자리의 짐 꾸러미는 서버를 껐다 켜도 남는다 (T2255 · 켬 기본 `T2255_DEATH_KEEP` · `=0` 끔) · 실제 존 ==========
 //
 // ★왜: 죽음 꾸러미(`gi.keep`)는 10분 쓸기에선 빠지지만(T43 "디스폰 금지") 저장이 없어 서버를 껐다 켜면 사라졌다(T2224 ⓒ).
@@ -13,7 +13,7 @@
 //   ㉣ 10분 쓸기에도 남는다(앞 존 · 되살린 존 둘 다)
 //   ㉤ `=0` — 종전 그대로(껐다 켜면 사라짐 · 꾸러미 행 0)
 //   ㉥ 미끼 — 표에 실을 술어에서 꾸러미 몫을 걷으면 ㉠ 이 빨강
-//   ㉦ kill -9 — 마지막 5초 쓸기까지 남는다 · 그 틈(쓸기 뒤 · 죽이기 전)에 주운 꾸러미가 다시 뜨는 수를 적는다(고치지 않음 · 셈만)
+//   ㉦ kill -9 — 마지막 5초 쓸기까지 남는다 · 그 틈(쓸기 뒤 · 죽이기 전)에 주운 꾸러미는 다시 안 뜬다(T2260 덧 — 줍는 순간 행 지움 · 미끼 k9b)
 //   덧 `T2224_LOT_FLOOR_KEEP=0` 이어도 ㉠ 이 선다(꾸러미 몫은 T2255 손잡이만 본다)
 // 실행: node scripts/test-t2255-death-keep.js
 'use strict';
@@ -23,6 +23,7 @@ const ROOT = path.join(__dirname, '..');
 const ZP = path.join(ROOT, 'server', 'zone.js');
 const ARM = process.argv[2] === '--arm' ? process.argv[3] : null;
 const SAVES_LINE = 'function _t2224Saves(gi) { return !!(gi._t2224C || (T2255_DEATH_KEEP && gi.keep)); }';
+const PICK_LINE = '  if (!_t2224Saved.has(gid)) return false;';   // [T2260 덧] 줍는 순간 행 지움의 첫 줄(미끼 k9b 가 걷는다)
 const SPOT = { x: 41120, y: 42400 };   // 광산4 둘레 땅(T2224 하네스와 같은 자리 · 사유지 없음 = 꼬리표 0)
 const TWIN = { x: SPOT.x + 600, y: SPOT.y };
 const MIN = 60 * 1000;
@@ -46,11 +47,12 @@ if (ARM) {
   let swapN = 0;
   const kind = ARM.replace(/^(save|load|load2)_/, '');   // on · off · bait · k9 · n24
   const step = ARM.split('_')[0];
-  if (kind === 'bait') {
+  if (kind === 'bait' || kind === 'k9b') {
     const M = require('module');
     const orig = M.prototype._compile;
+    const pair = kind === 'bait' ? [SAVES_LINE, 'function _t2224Saves(gi) { return !!gi._t2224C; }   // (T2255 뺌)'] : [PICK_LINE, '  return false;   // (T2260 덧 뺌)'];
     M.prototype._compile = function (content, filename) {
-      if (filename === ZP) { const B = LB.chain(content, [[SAVES_LINE, 'function _t2224Saves(gi) { return !!gi._t2224C; }   // (T2255 뺌)']]); swapN = B.one ? 1 : B.n * 10; content = B.src; }
+      if (filename === ZP) { const B = LB.chain(content, [pair]); swapN = B.one ? 1 : B.n * 10; content = B.src; }
       return orig.call(this, content, filename);
     };
   }
@@ -58,7 +60,7 @@ if (ARM) {
   process.env.T2224_LOT_FLOOR_KEEP = kind === 'n24' ? '0' : '1';
   process.env.DEATH_DROP_KG_FRAC = '1';   // 후보 전부가 떨어지는 판(고르기는 T83 몫 · 여기는 저장만 본다)
   process.env.ZONE_ID = 'hanbando';
-  process.env.PORT = String(require('./lib-port').port(38490 + ({ on: 0, off: 1, bait: 2, k9: 3, n24: 4 }[kind] | 0)));
+  process.env.PORT = String(require('./lib-port').port(38490 + ({ on: 0, off: 1, bait: 2, k9: 3, n24: 4, k9b: 5 }[kind] | 0)));
   process.env.DB_PATH = path.join(process.env.T2255_DIR, kind + '.db');   // 한 팔의 save → load → load2 는 한 DB(부모가 지음 · 끝에 지움)
   process.env.ENABLE_VILLAGES = '0'; process.env.ENABLE_WILDLIFE = '0'; process.env.ENABLE_BANDITS = '0'; process.env.ENABLE_ROADS = '0';
   const _l = console.log, _w = console.warn, _e = console.error;
@@ -116,7 +118,7 @@ if (ARM) {
     sweepAt(T0 + 11 * MIN);
     out.left11 = D.ids.filter((k) => G.has(k)).length;   // ㉣ 앞 존
     out.rows11 = keepRows();
-    if (kind === 'k9') {
+    if (kind === 'k9' || kind === 'k9b') {
       const stone = D.ids.find((k) => G.get(k).item === 'stone');
       pickAll(SPOT, [stone]);                    // 쓸기 뒤 · 죽이기 전 틈에 줍는다
       out.pickedInWindow = G.get(stone) ? 0 : 1;
@@ -132,7 +134,7 @@ if (ARM) {
     out.rows0 = keepRows();
     sweepAt(T0 + 11 * MIN);
     out.left11 = ids.filter((k) => G.has(k)).length;   // ㉣ 되살린 존
-    if (kind === 'k9') return done();
+    if (kind === 'k9' || kind === 'k9b') return done();
     const q = pickAll(SPOT, near(SPOT));
     out.bag = bagForm(q, Carry);
     out.afterPick = deathIds().length;
@@ -184,11 +186,11 @@ function diffBag(a, b) { return ['inv', 'ent', 'lots', 'tools', 'equip'].filter(
 (async () => {
 // 팔 다섯은 DB · 포트가 따로라 나란히(한 팔 안의 save → load → load2 는 차례로) — CI 서버 잡 시간(T2255 · 차례로 18초 → 나란히 약 6초)
 const arms = {};
-await Promise.all(['on', 'n24', 'off', 'bait', 'k9'].map(async (k) => {
+await Promise.all(['on', 'n24', 'off', 'bait', 'k9', 'k9b'].map(async (k) => {
   const A = { s: await run('save_' + k) }; A.l = await run('load_' + k); if (k === 'on') A.l2 = await run('load2_' + k); arms[k] = A;
 }));
 const SRC = fs.readFileSync(ZP, 'utf8');
-const { on: ON, n24: N24, off: OFF, bait: BA, k9: K9 } = arms;
+const { on: ON, n24: N24, off: OFF, bait: BA, k9: K9, k9b: K9B } = arms;
 console.log('\n=== T2255 죽음 꾸러미 껐다 켬 ===');
 console.log('\n켬(`T2255_DEATH_KEEP` 기본)');
 const kinds = ON.s.died.items.join(',');
@@ -212,10 +214,12 @@ console.log('\n끔(`T2255_DEATH_KEEP=0`)');
 ok(!OFF.s.on && OFF.s.rows5s === 0 && OFF.l.restored.n === 0 && OFF.s.left11 === OFF.s.died.bundles, '★㉤ 끔 — 종전 그대로(10분 쓸기에는 남고 · 표에 안 실리고 · 껐다 켜면 사라짐)', `행 ${OFF.s.rows5s} · 되살림 ${OFF.l.restored.n} · 11분 남음 ${OFF.s.left11}`);
 console.log('\n미끼');
 ok(BA.s.swapN === 1 && BA.s.on && BA.l.restored.n === 0, '★㉥ 미끼 — 표에 실을 술어의 꾸러미 몫을 걷으면(바꾼 자리 1) ㉠ 이 빨강(되살림 0)', `바꾼 자리 ${LB.count(SRC, SAVES_LINE)} · 되살림 ${BA.l.restored.n}`);
-console.log('\nkill -9(셈만)');
-const dup = K9.s.pickedInWindow && K9.l.forms.some((f) => f.item === 'stone') ? 1 : 0;
-ok(K9.l.restored.n === K9.s.died.bundles && K9.s.rowsBeforeKill === K9.s.died.bundles, '㉦ kill -9 — 마지막 5초 쓸기까지 남음(그 틈에 주운 것도 표엔 남아 있음)', `되살림 ${K9.l.restored.n}/${K9.s.died.bundles} · 틈에 주운 꾸러미 ${K9.s.pickedInWindow} → 다시 뜸 ${dup}`);
-console.log(`  · ㉦ 틈 복제 = ${dup}(죽이기 전 5초 안에 주운 꾸러미 · 가방 쪽 저장 시점과 겹치면 두 벌 — 고치지 않음)`);
+console.log('\nkill -9(T2260 덧 — 줍는 순간 행 지움)');
+const dupOf = (K) => (K.s.pickedInWindow && K.l.forms.some((f) => f.item === 'stone') ? 1 : 0);
+const dup = dupOf(K9), dupB = dupOf(K9B);
+ok(K9.s.pickedInWindow === 1 && K9.s.rowsBeforeKill === K9.s.died.bundles - 1 && K9.l.restored.n === K9.s.died.bundles - 1 && dup === 0,
+  '★㉦ kill -9 — 마지막 쓸기까지 남고 · 쓸기 뒤 틈에 주운 꾸러미는 줍는 순간 행이 지워져 다시 안 뜸(틈 복제 0)', `틈에 주움 ${K9.s.pickedInWindow} · 죽이기 전 행 ${K9.s.rowsBeforeKill}/${K9.s.died.bundles} · 되살림 ${K9.l.restored.n} · 다시 뜸 ${dup}`);
+ok(K9B.s.swapN === 1 && dupB === 1, '★㉦ 미끼 — 줍는 순간 지움을 걷으면(바꾼 자리 1) 틈 복제 1(T2255 때 꼴)로 빨강', `바꾼 자리 ${LB.count(SRC, PICK_LINE)} · 다시 뜸 ${dupB}`);
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
 })().catch((e) => { console.log('  ✗ 판 실패 ' + (e && e.message)); process.exit(1); });
