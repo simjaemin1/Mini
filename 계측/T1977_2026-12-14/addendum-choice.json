@@ -1,0 +1,15 @@
+{
+  "choiceDays": 120,
+  "reason": "200-day conservative estimate exceeds 30min using actual external 60-day duration and current canonical population bound; card explicitly permits 120 fallback. No virtual hrtime used. Bound is not a measured uncapped future population.",
+  "actual60WallSec": 371.345,
+  "actual60Population": 2287,
+  "canonicalCapped400PopulationBound": 7568,
+  "growthBound": 3.309138609532138,
+  "conservative200WallSeconds": 4096.106923189039,
+  "conservative200Minutes": 68.26844871981731,
+  "longArmsSequential": true,
+  "perArmTimeoutSec": 1790,
+  "continuousChildPerArm": true,
+  "day200": "not measured",
+  "nativeObserverFrozen": true
+}

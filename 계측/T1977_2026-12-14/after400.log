@@ -1,0 +1,6 @@
+baseline 1020 archived and every original file verified 7
+off60-cold archived and every original byte verified 30
+on60-warm archived and every original byte verified 16
+{"outName":"off-resume-summary","economicSameDays":60,"changedDayFields":0,"outsidePopDry":0,"eightSame":true,"runHashSame":true,"exact":true}
+{"outName":"on-resume-summary","economicSameDays":60,"changedDayFields":0,"outsidePopDry":0,"eightSame":true,"runHashSame":true,"exact":true}
+on60-cold archived and every original byte verified 30

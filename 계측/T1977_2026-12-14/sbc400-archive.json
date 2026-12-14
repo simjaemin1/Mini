@@ -1,0 +1,35 @@
+{
+  "archive": "sbc400.tar.zst",
+  "archiveSHA256": "bb43d74577807ec7d5919fa4d055a36074911c6b81a5bdabec300b4182184a19",
+  "filesVerified": true,
+  "files": {
+    "sbc-RzyMBt/sbc-1020.fd-deaths.json": {
+      "bytes": 3139,
+      "sha256": "03350421efc6a70e48ddf0bb7f011c1dd79d7b3a67173cbdd19db15f788f3a57"
+    },
+    "sbc-RzyMBt/sbc-1020.json.t740.json": {
+      "bytes": 10684169,
+      "sha256": "560b51c61bfc856a0dfb5758b926c56933582c8a043be2a50977747cefeb0158"
+    },
+    "sbc-RzyMBt/check.json": {
+      "bytes": 436,
+      "sha256": "394cac469193178c3fafe73d00fed58f8b77d73ea44b9aaf419eb0a63fa60799"
+    },
+    "sbc-RzyMBt/sbc-1020.json.sbc.json": {
+      "bytes": 398918,
+      "sha256": "68da8fe208b6f6383eff0b9151127689b99b292b11269c9f157d76dca0c0c83a"
+    },
+    "sbc-RzyMBt/sbc-1020.json": {
+      "bytes": 213251,
+      "sha256": "102f1e1144242fb6bd37b63349a3b1f3db7fd7022184c236dc24463126395ec9"
+    },
+    "sbc-RzyMBt/sbc-1020.log": {
+      "bytes": 9187292,
+      "sha256": "6b0c939bd1a1194bc1465347d17c62c49895b78d690b21a45cd80cd2fd228c71"
+    },
+    "sbc-RzyMBt/sbc-1020.json.counts.json": {
+      "bytes": 3253165,
+      "sha256": "518f5957a03d64d66901a8b9ac949a34ee8e44baf3790707a1466825f066fa24"
+    }
+  }
+}

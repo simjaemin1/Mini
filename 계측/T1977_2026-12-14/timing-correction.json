@@ -1,0 +1,18 @@
+{
+  "timingCorrection": "T745 patches process.hrtime; observer elapsedRealSec/dayRealSec are virtual, not wall. Do not use those fields for performance. process.cpuUsage deltas and external run-one/progress duration remain actual. No native/hook modifications during live boards.",
+  "merged60WallSec": 371.345,
+  "population60": 2287,
+  "population400Canonical": 7568,
+  "last10CpuSeconds": [
+    5.76163,
+    5.768277,
+    6.036961,
+    6.354477,
+    6.847373,
+    7.720614,
+    4.739805,
+    4.500863,
+    5.637752,
+    5.238305
+  ]
+}

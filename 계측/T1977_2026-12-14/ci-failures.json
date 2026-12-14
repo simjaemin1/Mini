@@ -1,0 +1,78 @@
+{
+  "runId": 49210710668,
+  "head": "701c127cf44d9d1529236d5d91ec0f41684ac66b",
+  "counts": {
+    "success": 10,
+    "failure": 4,
+    "cancelled": 1
+  },
+  "longJob": {
+    "limitMinutes": 60,
+    "conclusion": "cancelled"
+  },
+  "longTests": [
+    {
+      "test": "test-nippon-boot.js",
+      "errors": [],
+      "status": "success"
+    },
+    {
+      "test": "test-seed-hp.js",
+      "errors": [],
+      "status": "success"
+    },
+    {
+      "test": "test-t1582-lack-order.js",
+      "errors": [],
+      "status": "success"
+    },
+    {
+      "test": "test-t1903-snap-cheap.js",
+      "errors": [],
+      "status": "success"
+    },
+    {
+      "test": "test-t1942-snap-lean.js",
+      "errors": [],
+      "status": "success"
+    },
+    {
+      "test": "test-t1996-door-journal-write.js",
+      "errors": [
+        "2026-12-14T04:38:47.1931466Z   ✗ 문 여섯 꼴이 다 곳간을 움직였다(거절 글 0)  [[\"first-trade\",\"농촌1 거래소에서 곡식 10을(를) 내고 나무 116을(를) 받았습니다. 마을 재고가 모자라 21개 가운데 10개만 받았습니다. 쌓인 수수료 0.5 — 1이 되면\"],[\"sell\",\"농촌1 거래소에서 곡식 8을(를) 내고 나무 87을(를) 받았습니다. 마을 재고가 모자라 21개 가운데 8개만 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습\"],[\"buy\",\"농촌1 거래소에서 나무 33을(를) 내고 곡식 1을(를) 받았습니다. 그 가운데 2개는 수수료로 농촌1 곳간에 들어갔습니다. 쌓인 수수료 0.45 — 1이 되면 \"],[\"deliver\",\"농촌1에 나무 2을(를) 바쳤습니다.\"],[\"donate\",\"농촌1 곳간에 곡식 5을(를) 내놓았습니다. 대가는 없습니다.\"],[\"hall\",\"농촌1 곳간에 곡식 4을(를) 내놓았습니다. 대가는 없습니다.\"],[\"withdraw\",\"농촌1 곳간에서 곡식 3을(를) 꺼냈습니다. 촌장 몫이라 한도가 없습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)\"]]",
+        "2026-12-14T04:38:47.2078158Z   ✗ RC=1 · 결과줄 22개 → **실패로 센다**"
+      ],
+      "status": "failure"
+    },
+    {
+      "test": "test-t2001-door-journal-boot.js",
+      "errors": [
+        "2026-12-14T04:49:48.4600395Z   [까닭] RC=1 · ✗ 줄 0 — 출력 끝:",
+        "2026-12-14T04:49:50.4735305Z   ✗ RC=1 · 결과줄 3개 → **실패로 센다**"
+      ],
+      "status": "failure"
+    },
+    {
+      "test": "test-t2042-door-debt.js",
+      "errors": [
+        "2026-12-14T04:53:39.0936583Z   ✗ ★마을 행 길 P2 납품 = 행 쓰기와 같은 트랜잭션의 빚 한 줄 → 거래 한 번  {\"v\":\"once\",\"g\":[],\"b\":[],\"at\":\"appendDoorJournal\",\"applied\":1,\"rowSv\":1,\"dDebt\":1}",
+        "2026-12-14T04:53:39.1087366Z   ✗ RC=1 · 결과줄 33개 → **실패로 센다**"
+      ],
+      "status": "failure"
+    },
+    {
+      "test": "test-t2063-kill-boot.js",
+      "errors": [
+        "2026-12-14T04:58:11.6793286Z   ✗ c 앞 종료 표 행이 하루 중 마을 행 몸에 안 걸림(1 줄 이상)  (a rc 0 · b 행 6 rc SIGKILL · c rc 0 · uncaught 0 · 표 null/null · 앞 종료 표 0 · 몸 b 6 → c 6)",
+        "2026-12-14T04:58:11.6795431Z   ✗ 미끼 고친 줄을 뺌 ⇒ ② c 가 uncaughtException 으로 죽음(바꾼 자리 zone.js _t1372SSApply 한 곳)  (a rc 0 · b 행 6 rc SIGKILL · c rc 0 · uncaught 0 · 표 null/null · 앞 종료 표 0 · 몸 b 6 → c 6)",
+        "2026-12-14T04:58:11.6946472Z   ✗ RC=1 · 결과줄 9개 → **실패로 센다**"
+      ],
+      "status": "failure"
+    },
+    {
+      "test": "test-t2077-resume-100.js",
+      "errors": [],
+      "status": "incomplete"
+    }
+  ]
+}

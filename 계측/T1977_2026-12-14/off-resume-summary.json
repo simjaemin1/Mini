@@ -1,0 +1,51 @@
+{
+  "left": "merged60",
+  "right": "off60-cold",
+  "leftHead": "d46842aa21ad11b7171a4654124c9c2122047000",
+  "rightHead": "14319ffc90ffaf6a939e0322bb12c4bec5a93700",
+  "days": 60,
+  "actualCap": "unset",
+  "dayMs": 250,
+  "economicSameDays": 60,
+  "economicDifferentDays": [],
+  "sideChangedDayFields": [],
+  "sideOutsidePopDry": [],
+  "popChangedDays": 0,
+  "dryChangedDays": 0,
+  "eightSame": true,
+  "eight": {
+    "left": {
+      "pop": 2287,
+      "dead": 0,
+      "ever": 51,
+      "weapQ": 83,
+      "expand": 0,
+      "board": 335,
+      "toolQ": 3217.6,
+      "preserve": 31.7,
+      "grain": 10926.9
+    },
+    "right": {
+      "pop": 2287,
+      "dead": 0,
+      "ever": 51,
+      "weapQ": 83,
+      "expand": 0,
+      "board": 335,
+      "toolQ": 3217.6,
+      "preserve": 31.7,
+      "grain": 10926.9
+    }
+  },
+  "runHashSame": true,
+  "actualChildFlags": {
+    "left": [
+      "0"
+    ],
+    "right": [
+      "0",
+      "0"
+    ]
+  },
+  "exactWorldSame": true
+}
