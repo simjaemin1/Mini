@@ -1952,7 +1952,7 @@ function onbLandWarn(c) {
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   let best = null, bd = ONB_GATHER_PX;
   for (const r of c.resources.values()) {
-    if (!r || !(r.hp > 0)) continue;
+    if (!r || !(r.hp > 0) || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
     const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
     if (d < bd) { bd = d; best = r; }
   }
@@ -1970,7 +1970,7 @@ function onbNearRes(c, types) {
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   const cand = [];
   for (const r of c.resources.values()) {
-    if (!r || types.indexOf(r.type) < 0 || !(r.hp > 0)) continue;
+    if (!r || types.indexOf(r.type) < 0 || !(r.hp > 0) || r.wsOff) continue;   // ★[T2234] 철 밖 군락(`wsOff` · 서버 `T2222_WILD_SEASON` 켬에서만 실림 — 안 보이거나 꿀이 안 참)은 권하지 않는다
     const x = ox + r.x, y = oy + r.y;
     cand.push({ x, y, type: r.type, d: Math.hypot(x - me.x, y - me.y), rr: +r.r || 0 });
   }
