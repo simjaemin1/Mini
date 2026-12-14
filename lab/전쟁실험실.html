@@ -15715,6 +15715,7 @@ function crewPerLoad(item) {
 //   한 집에 남은 몫까지 꽉 찬 짐으로 그 통나무를 먼저 꺼내 간다 → 땔감 칸은 통나무 0 · 덮음 < 1(광산2 · 광산4 · 어촌1 … 날 102 곳간 나무 쓴 자리 셈).
 //   켬 = 집 크루가 꺼낼 수 있는 통나무 = 곳간 − 어제 땔감 바람(`_t2154Want` = 짚 · 잔가지 뒤 통나무로 태울 몫 · econ 이 이미 적는 값 · 새 수 0).
 //   차례만 바뀐다(땔감 → 집) — 집 크루가 못 꺼낸 날은 종전 "곳간이 비었다 — 기다린다" 갈래 그대로.
+//   ★같은 남김을 제련 연료(`smeltFuelTake` · 노천 탄화 통나무)에도 — 날 102 같은 판에서 econ 틱 머리 제련(대장장이 작업표 · T1196 비켜 둠)이 땔감 단계 앞에 통나무를 다 잡았다(보고 §2 ⓑ).
 const T2256_FUEL_FIRST = (typeof process !== 'undefined' && process.env && process.env.T2256_FUEL_FIRST === '1');
 function _t2256Keep(v, k) { return (T2256_FUEL_FIRST && k === 'wood') ? Math.max(0, +v._t2154Want || 0) : 0; }
 function _t2256Cap(v, k, want) { const kp = _t2256Keep(v, k); return kp > 0 ? Math.min(want, Math.max(0, ((v.storage && v.storage[k]) || 0) - kp)) : want; }
@@ -18937,12 +18938,12 @@ function smeltFuelTake(v, want) {
   const S = _smeltUses(); if (!S || !(want > 0)) return 0;
   const per = S.fuelPerOre().charcoal || 0, wpc = S.woodPerCharcoal();
   if (!(per > 0)) return want;
-  const ch = v.storage.charcoal || 0, wd = v.storage.wood || 0;
+  const ch = v.storage.charcoal || 0, wd0 = v.storage.wood || 0, wd = Math.max(0, wd0 - _t2256Keep(v, 'wood'));   // ★[T2256] 켬 = 어제 땔감 바람만큼은 노에 안 씀(끔 = wd0)
   const can = Math.min(want, (ch + (wpc > 0 ? wd / wpc : 0)) / per);
   if (!(can > 0)) { v._smeltNoFuel = (v._smeltNoFuel || 0) + 1; return 0; }
   const needCh = can * per, fromCh = Math.min(ch, needCh), fromWood = (needCh - fromCh) * wpc;
   if (fromCh > 0) { v.storage.charcoal = ch - fromCh; _cons(v, 'charcoal', fromCh); }
-  if (fromWood > 0) { v.storage.wood = Math.max(0, wd - fromWood); _cons(v, 'wood', fromWood); }
+  if (fromWood > 0) { v.storage.wood = Math.max(0, wd0 - fromWood); _cons(v, 'wood', fromWood); }
   v._smeltFuelCh = (v._smeltFuelCh || 0) + fromCh; v._smeltFuelWood = (v._smeltFuelWood || 0) + fromWood;
   if (T1815_FORGE_FIRE_ONCE) v._t1815SmeltWood = (v._t1815SmeltWood || 0) + fromCh * wpc + fromWood;   // ★[T1815] 켬 = 그날 제련이 뺀 연료(통나무로 고친 값) — 연료 단계가 읽고 0 으로
   if (can < want) v._smeltShort = (v._smeltShort || 0) + 1;
