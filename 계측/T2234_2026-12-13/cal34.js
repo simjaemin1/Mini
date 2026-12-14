@@ -11,7 +11,7 @@ const C = require(path.join(ROOT, 'server', 'zone-config'));
 const argv = process.argv; const arg = (k, d) => { const i = argv.indexOf(k); return i > 0 ? argv[i + 1] : d; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OUT = path.resolve(argv[2]); fs.mkdirSync(OUT, { recursive: true });
-const DAY = C.WORLD.dayLengthMs, D = +arg('--day', '183'), WANT = +arg('--want', '0.55'), CAP = +arg('--cap', '40') * 60000, DAYMS = arg('--dayms', '1440000'), EVERY = +arg('--every', '15') * 1000;
+const DAY = C.WORLD.dayLengthMs, D = +arg('--day', '183'), WANT = +arg('--want', '0.55'), CAP = +arg('--cap', '40') * 60000, DAYMS = arg('--dayms', '1440000'), FRAME = argv.includes('--frame'), EVERY = +arg('--every', '15') * 1000;
 const HZ = C.ZONES.hanbando, XC = HZ.worldOffsetX + HZ.zoneWidth / 2;
 const SPOT = { x: 28549.98, y: 112867.70 };   // T2217 버섯밭 자리(존 px · 같은 씨라 새 세계에도 선다)
 const procs = []; process.on('exit', () => { for (const p of procs) try { p.kill('SIGKILL'); } catch (e) {} });
@@ -23,6 +23,7 @@ function boot(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 's
   const PIN = { E2E_NOW_SHIFT_MS: String(shift), E2E_WORLD_EPOCH: String(epoch), NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` -r ${path.join(ROOT, 'scripts', 'lib-epoch-pin.js')}`).trim() };
   const ZDB = path.join(OUT, 'z.db'), CDB = path.join(OUT, 'c.db');
   for (const f of [ZDB, CDB]) for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(f + s); } catch (e) {} }
+  if (arg('--base', null)) fs.copyFileSync(arg('--base', null), ZDB);   // ★[T2242] 가상 시계로 미리 떠 둔 세계(그 econ 날을 --day 로)
   const R = { D, WANT, DAYMS, EVERY, shift, epoch, season: process.env.T2222_WILD_SEASON || null, rows: [], shots: [] };
   const save = () => fs.writeFileSync(path.join(OUT, 'cal.json'), JSON.stringify(R, null, 1));
   const c = boot('central.js', Object.assign({ PORT: '3010', DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' }, PIN));
@@ -45,12 +46,18 @@ function boot(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 's
   while (Date.now() - t0 < CAP) {
     const r = Object.assign({ s: Math.round((Date.now() - t0) / 1000), wall: new Date().toISOString().slice(11, 19) }, await read()); R.rows.push(r);
     const sig = r.cal + '|' + r.mushOff;
-    const near = /8월 (2[89]|3[01])일/.test(r.cal || '');
-    if (k > 0 && prev && sig !== prev && fs.existsSync(path.join(OUT, 'last.png'))) { const f = `${String(++k).padStart(2, '0')}-앞-${(R.lastRow.cal || '').replace(/[^0-9가-힣]+/g, '_')}-버섯${R.lastRow.mush - R.lastRow.mushOff}보임.png`; fs.copyFileSync(path.join(OUT, 'last.png'), path.join(OUT, f)); R.shots.push([R.lastRow.s, f, R.lastRow]); }
-    if (k === 0 || (prev && sig !== prev)) { const f = `${String(++k).padStart(2, '0')}-${(r.cal || '').replace(/[^0-9가-힣]+/g, '_')}-버섯${r.mush - r.mushOff}보임.png`; await pg.screenshot({ path: path.join(OUT, f) }); R.shots.push([r.s, f, r]); }
+    const pmo = prev ? prev.split('|')[1] : null;
+    const near = new RegExp(arg('--near', '8월 (2[89]|3[01])일')).test(r.cal || '');
+    if (k > 0 && prev && sig !== prev && (near || String(r.mushOff) !== pmo) && R.lastRow && fs.existsSync(path.join(OUT, 'last.png'))) { const f = `${String(++k).padStart(2, '0')}-앞-${(R.lastRow.cal || '').replace(/[^0-9가-힣]+/g, '_')}-버섯${R.lastRow.mush - R.lastRow.mushOff}보임.png`; fs.copyFileSync(path.join(OUT, 'last.png'), path.join(OUT, f)); R.shots.push([R.lastRow.s, f, R.lastRow]); }
+    if (k === 0 || (prev && sig !== prev && (near || String(r.mushOff) !== pmo))) { const f = `${String(++k).padStart(2, '0')}-${(r.cal || '').replace(/[^0-9가-힣]+/g, '_')}-버섯${r.mush - r.mushOff}보임.png`; await pg.screenshot({ path: path.join(OUT, f) }); R.shots.push([r.s, f, r]); }
+    if (FRAME && !R.frame && /7월/.test(r.cal || '') && r.mush > r.mushOff) {   // ★[T2242] 달력과 버섯밭이 한 틀에 — 철 안 버섯밭 곁에 서서 한 장
+      const t = await pg.evaluate(() => { const c = conns.get(primaryZoneId); let b = null, bd = Infinity; const ox = (c.meta && c.meta.worldOffsetX) || 0, oy = (c.meta && c.meta.worldOffsetY) || 0;
+        for (const q of c.resources.values()) if (q.type === 'mushroom_patch' && !q.wsOff) { const d = Math.hypot(ox + q.x - myAbsPredicted.x, oy + q.y - myAbsPredicted.y); if (d < bd) { bd = d; b = q; } } return b ? { x: b.x, y: b.y } : null; });
+      if (t) { await pg.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [t.x + 40, t.y + 40]); await sleep(4000); const f = '한틀-' + (r.cal || '').replace(/[^0-9가-힣]+/g, '_') + '-버섯밭.png'; await pg.screenshot({ path: path.join(OUT, f) }); R.frame = [r.s, f, t]; await pg.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [SPOT.x + 64, SPOT.y - 64]); await sleep(2000); }
+    }
     if (near) { await pg.screenshot({ path: path.join(OUT, 'last.png') }); R.lastRow = r; }
     prev = sig; save();
-    if (/9월/.test(r.cal || '') && R.shots.length >= 3 && r.s > (R.shots[R.shots.length - 1][0] + 60)) break;   // 바뀐 뒤 2분 더 보고 그침
+    if (new RegExp(arg('--stop', '9월 [3-9]일')).test(r.cal || '')) break;   // 바뀐 뒤 2분 더 보고 그침
     await sleep(EVERY);
   }
   // 바뀌기 바로 앞 그림은 위 "바뀜" 앞 줄이라 없음 → 첫 그림(01)이 앞 그림 · 바뀐 그림이 뒤 그림

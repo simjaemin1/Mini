@@ -1,0 +1,175 @@
+[
+ {
+  "vname": "임업1",
+  "ms": {
+   "부탁 봄": 19,
+   "물": 984,
+   "줍기": 1149,
+   "먹기": 1151
+  },
+  "downs": 0,
+  "gain": {
+   "berry": 26,
+   "fiber": 13,
+   "twig": 25
+  },
+  "start": {
+   "sky": "11:49",
+   "thirst": 92,
+   "hunger": 56,
+   "hp": 100,
+   "cold": 0.0004,
+   "plan": {
+    "claimStep": false,
+    "stage": "enter",
+    "item": "마을로 들어가기",
+    "target": {
+     "x": 438512,
+     "y": 162512,
+     "name": "임업1"
+    },
+    "btn": null,
+    "guide": "임업1 마을은 해 뜨는 남쪽으로 38걸음입니다. [WASD] 키로 걸어 들어가면 촌장이 맞아 줍니다."
+   }
+  },
+  "end": {
+   "sky": "23:13",
+   "hp": 100,
+   "hunger": 31,
+   "thirst": 43,
+   "cold": 0.8157,
+   "inv": {
+    "berry": 1,
+    "fiber": 13,
+    "twig": 25
+   },
+   "moods": "추위 배고픔 목마름",
+   "plan": {
+    "claimStep": false,
+    "stage": "quest",
+    "item": "은 광석 1개 구해 오기",
+    "target": null,
+    "btn": null,
+    "guide": "임업1 마을 부탁입니다. 은 광석 1개를 구해 오면 됩니다. 은 광석은 광맥에서 곡괭이로 캡니다 — 곡괭이는 나무 3 · 돌 5."
+   }
+  },
+  "groveGuide": null,
+  "groveTexts": null
+ },
+ {
+  "vname": "어촌1",
+  "ms": {
+   "부탁 봄": 13,
+   "물": 717,
+   "줍기": 1184,
+   "먹기": 1187
+  },
+  "downs": 0,
+  "gain": {
+   "berry": 22,
+   "fiber": 11,
+   "twig": 11,
+   "pebble": 3
+  },
+  "start": {
+   "sky": "11:42",
+   "thirst": 92,
+   "hunger": 56,
+   "hp": 100,
+   "cold": 0.0022,
+   "plan": {
+    "claimStep": false,
+    "stage": "enter",
+    "item": "마을로 들어가기",
+    "target": {
+     "x": 451472,
+     "y": 125552,
+     "name": "어촌1"
+    },
+    "btn": null,
+    "guide": "어촌1 마을은 해 지는 쪽으로 26걸음입니다. [WASD] 키로 걸어 들어가면 촌장이 맞아 줍니다."
+   }
+  },
+  "end": {
+   "sky": "23:19",
+   "hp": 100,
+   "hunger": 27,
+   "thirst": 41,
+   "cold": 0.8142,
+   "inv": {
+    "fiber": 11,
+    "twig": 11,
+    "pebble": 3
+   },
+   "moods": "추위 배고픔 목마름",
+   "plan": {
+    "claimStep": false,
+    "stage": "quest",
+    "item": "금 광석 1개 구해 오기",
+    "target": null,
+    "btn": null,
+    "guide": "어촌1 마을 부탁입니다. 금 광석 1개를 구해 오면 됩니다. 금 광석은 광맥에서 곡괭이로 캡니다 — 곡괭이는 나무 3 · 돌 5."
+   }
+  },
+  "groveGuide": null,
+  "groveTexts": null
+ },
+ {
+  "vname": "광산4",
+  "ms": {
+   "부탁 봄": 14,
+   "물": 718,
+   "먹기": 789,
+   "줍기": 2067
+  },
+  "downs": 0,
+  "gain": {
+   "berry": 24,
+   "fiber": 12,
+   "twig": 12,
+   "pebble": 3
+  },
+  "start": {
+   "sky": "11:59",
+   "thirst": 92,
+   "hunger": 56,
+   "hp": 100,
+   "cold": 0.0002,
+   "plan": {
+    "claimStep": false,
+    "stage": "enter",
+    "item": "마을로 들어가기",
+    "target": {
+     "x": 451120,
+     "y": 92560,
+     "name": "광산4"
+    },
+    "btn": null,
+    "guide": "광산4 마을은 해 지는 쪽으로 29걸음입니다. [WASD] 키로 걸어 들어가면 촌장이 맞아 줍니다."
+   }
+  },
+  "end": {
+   "sky": "23:26",
+   "hp": 100,
+   "hunger": 29,
+   "thirst": 48,
+   "cold": 0.817,
+   "inv": {
+    "fiber": 12,
+    "twig": 12,
+    "pebble": 3
+   },
+   "moods": "추위 배고픔 목마름",
+   "plan": {
+    "claimStep": false,
+    "stage": "quest",
+    "item": "금 광석 1개 구해 오기",
+    "target": null,
+    "btn": null,
+    "guide": "광산4 마을 부탁입니다. 금 광석 1개를 구해 오면 됩니다. 금 광석은 광맥에서 곡괭이로 캡니다 — 곡괭이는 나무 3 · 돌 5."
+   }
+  },
+  "groveGuide": null,
+  "groveTexts": null
+ }
+]
