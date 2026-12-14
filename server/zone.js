@@ -4000,14 +4000,14 @@ let _t1120CfgMemo = null;
 function _t1120Cfg() {
   if (_t1120CfgMemo) return _t1120CfgMemo;
   const verbs = {}, via = {};
-  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
+  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }, { anySeason: true }) || {}); } catch (e) { return []; } };
   if (T1065_TOOL_GATE) {
     const types = [...new Set([...Object.keys(RECIPES), ...Object.keys(TOOL_EFFECTS)])];
     for (const [k, N] of Object.entries(T1065_NEED)) {
       if (!N.make || !RECIPES[N.make]) continue;
       verbs[k] = Object.assign({ ok: types.filter((t) => N.ok(t)), make: N.make, act: N.act }, N.slot ? { slot: N.slot } : {}, N.hint ? { hint: N.hint } : {});
     }
-    const lootKeys = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
+    const lootKeys = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }, { anySeason: true }) || {}); } catch (e) { return []; } };
     const resTypes = Object.keys(ItemLabel.RESOURCE_VERBS);
     const bare = new Set(Object.keys(Forage.KO));
     for (const t of resTypes) if (!_t1065ResKind({ type: t })) for (const k of lootKeys(t)) bare.add(k);
@@ -4290,7 +4290,7 @@ function lootOfResource(r, ctx) {
       //     (`npc.inventory.seed_berry >= 1`)가 철마다 닫힌다. 그 판단은 이 카드 밖이다(보고 §회부).
       if ((_gidHash(`seedberry:${Math.round(r.x)}:${Math.round(r.y)}`) % 10000) / 10000 < 0.3) l.seed_berry = 1;
     }
-    if (_t2261Off(r)) delete l.berry;   // ★[T2261] 철 밖 덤불은 열매가 없다(끔 = 무동작 · 풀 · 잔가지 · 씨는 그대로)
+    if (!(ctx && ctx.anySeason) && _t2261Off(r)) delete l.berry;   // ★[T2261] 철 밖 덤불은 열매가 없다(끔 = 무동작 · 풀 · 잔가지 · 씨는 그대로 · `anySeason` = 품목 이름 표를 짓는 자리 — 철과 무관한 "무엇이 나나")
     return l;
   }
   if (t === 'herb')       return { herb: 2 };
@@ -7376,7 +7376,7 @@ function _t2132Jumped() { return (SimVillages.t728Jumped ? SimVillages.t728Jumpe
 // ★[T1368 · 검사 카드 T1354 Q19] 새 사람이 맨손 · 조잡한 도구로 얻는 플레이어 품목 — 장부가 켬(T1341)에서 "새 사람이 낼 수 있는 의뢰"를 고를 때 읽는다(끔 = 장부가 안 쓴다).
 //   유도: 자연물 전리품 정본(`lootOfResource`)에서 맨손(덤불 · 약초) · 조잡한 도구(벌목 = 조잡한 돌도끼 · 채석 = 조잡한 돌괭이 — `T1065_NEED` 의 make)로 여는 자연물(나무 · 묘목 · 바위)의 몫
 //   + 맨손 줍기(`forage.sourceAt` 의 뭍 갈래 — 갈대 풀 · 숲 바닥 잔가지 · 자갈). 광맥(`ore`) · 운철은 금속 길이라 뺀다. 사본 0 — 표를 다시 적지 않고 정본 함수를 부른다.
-const _T1368_NEWBIE = (() => { const out = new Set(['fiber', 'twig', 'pebble']); for (const t of ['tree', 'sapling', 'rock', 'berry_bush', 'herb']) { try { for (const k of Object.keys(lootOfResource({ type: t, x: 0, y: 0, r: 8 }) || {})) out.add(k); } catch (e) {} } return [...out]; })();
+const _T1368_NEWBIE = (() => { const out = new Set(['fiber', 'twig', 'pebble']); for (const t of ['tree', 'sapling', 'rock', 'berry_bush', 'herb']) { try { for (const k of Object.keys(lootOfResource({ type: t, x: 0, y: 0, r: 8 }, { anySeason: true }) || {})) out.add(k); } catch (e) {} } return [...out]; })();
 // ═══ ★★[T1440 2026-11-22 · ★재민 판정 47 · 48 · 49 · 50] 처음 길 — 존 쪽 문(손잡이 `T1440_ROAD_RULE` · villages.js 가 정한다 · ★끔 기본 · 끔 = 아래 함수를 아무도 안 부른다 = 종전 바이트) ═══
 //   정본 = `설계/길막기_코너케이스_2026-11-22.md` §7 · 카드 `지시/지시_T1440.md`(셋째 판) · 표 · 판정 몸통 = `server/road-rule.js`(존 · 마을 시뮬이 같은 표를 쓴다).
 //   ① 구조물 표 채우기(`_t1440ZoneBoot` — 마을 층 init 앞 한 번 · 표가 init 보다 먼저 서야 init 안에서 짓는 마을 벽이 문을 지난다 — TDZ 주의 3225행과 같은 까닭으로 이 자리)

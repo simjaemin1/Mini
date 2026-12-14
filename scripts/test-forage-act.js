@@ -1405,14 +1405,14 @@ console.log('\n⑫ 접점 심볼');
     `㉕ ★[T2261] 산딸기 철 = 6 ~ 7월 — 5월 31일(날 ${jun1 - 1}) 닫힘 · 6월 1일(${jun1}) 열림 · 7월 31일(${aug1 - 1}) 열림 · 8월 1일(${aug1}) 닫힘`, MO.join(','));
   const anc = [
     /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON === '1'; \}/.test(ZS),   // 끔 기본('1' 만 켬)
-    /if \(_t2261Off\(r\)\) delete l\.berry;/.test(ZS),   // 친 몸은 열매 없이
+    /if \(!\(ctx && ctx\.anySeason\) && _t2261Off\(r\)\) delete l\.berry;/.test(ZS),   // 친 몸은 열매 없이
     /function gatherResource\(player, best\) \{\n[^\n]*\n\s*if \(best && best\.bsOff && _t2261Off\(best\)\) \{ send\(player\.ws, \{ type: 'notice', text: _T2261_WHY/.test(ZS),   // 땅 문 앞 거절
     /!\(b && _t2261Off\(r\)\)/.test(ZS),   // 몸 따기 거름
     /_t2261Stamp\(r\);\s+\/\/ ★\[T2261\]/.test(ZS), /_t2261Sweep\(\);[^\n]*\n\s*_t2222SeasonSweep\(\);/.test(ZS),   // 설 때 칸 · 달 바뀌는 날 훑기
     /r\.wsOff \|\| r\.bsOff\) continue;/.test(LBY), /!\(r\.hp > 0\) \|\| r\.bsOff \|\| \(r\.wsOff/.test(LBY)];   // 「지금 할 일」 · 땅 E
   ok(anc.every(Boolean), '㉕ ★[T2261] 닻 — 끔 기본 · 철 밖 열매 0 · E 거절(땅 문 앞) · 몸 따기 거름 · 칸 · 훑기 · 「지금 할 일」 · 땅 E 안 권함', anc.map((x) => x ? 1 : 0).join(''));
-  const bait = ZS.replace('    if (_t2261Off(r)) delete l.berry;', '');
-  ok(LB.spots(ZS, bait) === 1 && !/if \(_t2261Off\(r\)\) delete l\.berry;/.test(bait), `㉕ ★[T2261] 미끼 — 철 밖 열매 지우기를 뺀 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
+  const bait = ZS.replace('    if (!(ctx && ctx.anySeason) && _t2261Off(r)) delete l.berry;', '');
+  ok(LB.spots(ZS, bait) === 1 && !/_t2261Off\(r\)\) delete l\.berry;/.test(bait), `㉕ ★[T2261] 미끼 — 철 밖 열매 지우기를 뺀 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
   // 덧: 군락 자리 이름(이름표 정본에 없을 때만) — 글에 `mushroom_patch` 키가 그대로 뜨지 않게
   const rk = LBY.match(/const ONB_RES_KO = (\{[^\n]*\});/); let RK = {}; try { RK = rk ? Function(`return ${rk[1]}`)() : {}; } catch (e) {}
   const nUse = (LBY.match(/onbResKo\(I, r\.type\)/g) || []).length;
