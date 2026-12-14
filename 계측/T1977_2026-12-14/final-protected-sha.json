@@ -1,0 +1,31 @@
+{
+  "sourceCIHead": "701c127cf44d9d1529236d5d91ec0f41684ac66b",
+  "currentDataOnlyHead": "b1fc87c2f068be1495d0b7ff5a264a0ae5047f79",
+  "trees": {
+    "server": {
+      "sourceCI": "77aca7a5d7f4f7b80db66ec1fdd61b133e6bc9e9",
+      "current": "77aca7a5d7f4f7b80db66ec1fdd61b133e6bc9e9"
+    },
+    "sim": {
+      "sourceCI": "9f2b606d27c8906dd20bc9a7eff9ee4676004bb4",
+      "current": "9f2b606d27c8906dd20bc9a7eff9ee4676004bb4"
+    },
+    "scripts": {
+      "sourceCI": "25caade16120d1adde248145b237d2b180104178",
+      "current": "25caade16120d1adde248145b237d2b180104178"
+    },
+    ".github": {
+      "sourceCI": "7da037a9de1e3737d731a90ea64a4066831bd033",
+      "current": "7da037a9de1e3737d731a90ea64a4066831bd033"
+    },
+    "public": {
+      "sourceCI": "83b3f9127f0c756f5ebd0270e310cef35f20249f",
+      "current": "83b3f9127f0c756f5ebd0270e310cef35f20249f"
+    }
+  },
+  "allSourceTreesIdentical": true,
+  "canonicalUnchanged": true,
+  "canonicalSHA256": "2f36db1ad2a8b12a4ad454d124d4130bf7423ac510bd764863d97fbbd7cd8d6c",
+  "protectedMainRegionsProof": "protected-main-regions.json",
+  "note": "All native files, harnesses and workflow match the actual completed 15-job source CI. Metadata-only progress commits with skip ci are not counted as green checks."
+}
