@@ -132,6 +132,24 @@ const T1438_DECAY = Decay.ON;   // ★[T1544] 머리에 둔다(TDZ — 부팅 `B
 // ★[T2002] 지붕 아래를 활성 청크에서 뗀다(마을이 지은 집부터) — 머리에 둔다(TDZ · 아래 T2002 절 `_t2002FloorAt` · `_t2002Indoor`)
 //   ★[T2009 2026-12-09 · PM 결정 · 족보 1406] **켬 기본**(보는 사람 유무로 지붕 답이 바뀌는 것은 버그) · 되돌림 `T2002_ROOF_ANYWHERE=0`(= 종전 함수 그대로)
 const T2002_ROOF_ANYWHERE = process.env.T2002_ROOF_ANYWHERE !== '0';
+// ★★[T2249 2026-12-14 · S3 · 값 무변 · 손잡이 없음] T2002 바닥 메모(`_t2002DbFloor` — 메모리에 없는 칸의 DB 바닥 행)를 **DB 쓰기가 닿은 칸만** 지운다.
+//   종전: `buildings.ver`(메모리 건물 표의 아무 쓰기 — 청크 켜고 끔 · 다른 칸 벽 하나 포함)가 바뀌면 메모를 통째로 비워, 다음 추위 쓸기에서 몸마다 DB 를 다시 읽었다
+//   (S3 T2246 실제 시계: 몸 55 ~ 147 쓸기가 30 ~ 156 ms · 몸당 2.8 ms). 메모의 답은 DB 행의 함수이고 청크 켜고 끔은 DB 를 안 바꾼다 —
+//   DB 건물 행을 바꾸는 문 셋(`insertBuilding` · `updateBuildingData` · `deleteBuilding`)을 한 겹 감싸 그 행의 칸만 지운다(칸을 모르면 통째로).
+//   날이 바뀌면 통째로(종전 그대로). 문을 안 거치는 날 SQL 지움(부팅 청소 · 디버그 · 마을 다시 심기)은 그 자리에서 통째로 비운다(`_t2002Drop()`).
+const _t2002Memo = { day: NaN, m: new Map() };   // 'cx,cy' → Map(층 → 행|null)
+const _t2002S = { ask: 0, db: 0, hit: 0, miss: 0, drop: 0, full: 0 };
+function _t2002Drop(x, y) {
+  if (x == null || y == null || !Number.isFinite(+x) || !Number.isFinite(+y)) { _t2002Memo.m.clear(); _t2002S.full++; return; }
+  if (_t2002Memo.m.delete(Math.floor(x / 32) + ',' + Math.floor(y / 32))) _t2002S.drop++;   // 32 = BUILDING_SIZE(머리라 상수 앞 · 같은 수 — 아래 단언)
+}
+{
+  const _ins = db.insertBuilding, _upd = db.updateBuildingData, _del = db.deleteBuilding;
+  let _xyQ = null; const _xyOf = (id) => { try { if (!_xyQ) _xyQ = db.db.prepare('SELECT x, y FROM buildings WHERE id = ?'); return _xyQ.get(id) || null; } catch (e) { return null; } };
+  db.insertBuilding = function (b) { const r = _ins.apply(this, arguments); _t2002Drop(b && b.x, b && b.y); return r; };
+  db.updateBuildingData = function (id) { const r = _upd.apply(this, arguments); const o = _xyOf(id); _t2002Drop(o && o.x, o && o.y); return r; };
+  db.deleteBuilding = function (id) { const o = _xyOf(id); const r = _del.apply(this, arguments); _t2002Drop(o && o.x, o && o.y); return r; };
+}
 // ★★[T1989 2026-12-09 · S4 T1983 회부 2 · PM 결정(족보 1380)] 플레이어가 세운 막는 것은 보는 사람이 없어도 막는다 — 손잡이 `T1989_WALL_STAY`(★[T2013] 켬 기본 · `=0` 만 끔 · 끔 = 아래 갈래가 하나도 안 닿는다 = 종전 바이트).
 //   뿌리(T1983 판): 청크가 꺼지면 `deactivateChunk` 가 플레이어 벽까지 메모리에서 내리고, 꺼진 청크에서도 걷는 몸(`_t316WalkAlways`)의 걸음 술어 `_edgeScan` 은 메모리 건물만 봐서
 //     플레이어가 떠난 사이 · 서버가 다시 뜬 뒤 마을 사람이 그 벽을 지나다녔다(뚫고 지난 몸 ㉯ 9명 · ㉰ 9명 ↔ 곁에 있으면 0).
@@ -4053,9 +4071,12 @@ const GROUND_ITEM_LIFETIME_MS = 10 * 60 * 1000; // 10분 자동 소멸
 //   ⓒ 껐다 켜도 남게 — 바닥 짐은 본래 저장이 없다(죽음 꾸러미 `gi.keep` 도 · 판 `보고/T2224`). 켬에서 꼬리표 있는 짐만 표 `lot_floor_items` 에
 //      쓸기마다 바뀐 것만 쓰고(없어진 것은 지움) · 곱게 내릴 때 한 번 더 · 부팅 때 되살린다(새 gid · 놓은 때 = 부팅 순간 · 꼬리표는 다시 단다).
 //      날 마감 원자 저장 길과 무관한 낱개 행 쓰기(상자 `updateBuildingData` 와 같은 결). 끔 = 표를 열지도 않는다(행 0 · 종전 글자 그대로).
-const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP === '1';
+//   ★[T2229 · 켬 기본] 켬 정본(1020:400 wood.json) 같음 · 정본 세계 꼬리표 0(개인 터 0) · 쓸기 최대 0.5 ms · `=0` 만 끈다(PM 승인 대기).
+const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP !== '0';
 const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
 const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
+// ★[T2229] welcome `uiCfg.lotFloor.half` — 걸음 배율이 절반(0.5)이 되는 짐 비율(무게 곡선 `Carry.MOVE_CURVE` 에서 거꾸로 셈 · 클라 상수 0) · 켬일 때만 실린다
+function _t2229Half() { const C = Carry.MOVE_CURVE || []; for (let i = 1; i < C.length; i++) { const [x0, y0] = C[i - 1], [x1, y1] = C[i]; if (y0 >= 0.5 && y1 <= 0.5 && y1 !== y0) return +(x0 + (0.5 - y0) * (x1 - x0) / (y1 - y0)).toFixed(4); } return null; }
 function _t2224Has(c, x, y) { return !!(c && c.kind === 'personal' && c.ownerPid && x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); }
 function _t2224Find(x, y) { for (const c of claims.values()) if (_t2224Has(c, x, y)) return c; return null; }
 function _t2224Tag(gi) { const c = _t2224Find(gi.x, gi.y); if (c) { gi._t2224C = c.id; _t2224Stat.tagged++; } return !!c; }
@@ -4995,15 +5016,15 @@ const NPC_PER_VILLAGE = ZONE.npcPerVillage || 12;
   try {
     const npcClaimRes = db.db.prepare("DELETE FROM claims WHERE owner_id LIKE 'npc_%'").run();
     if (npcClaimRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: NPC 사유지 ${npcClaimRes.changes}개`);
-    const npcBldRes = db.db.prepare("DELETE FROM buildings WHERE owner_id LIKE 'npc_%'").run();
+    const npcBldRes = db.db.prepare("DELETE FROM buildings WHERE owner_id LIKE 'npc_%'").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (npcBldRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: NPC 건축물 ${npcBldRes.changes}개`);
-    const dbgRes = db.db.prepare("DELETE FROM buildings WHERE owner_id = 'debug_test'").run();
+    const dbgRes = db.db.prepare("DELETE FROM buildings WHERE owner_id = 'debug_test'").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (dbgRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: 디버그 wall ${dbgRes.changes}개`);
     // 옛 큐브 wall (data 안에 side 키 없음) — SQLite JSON 함수 없으니 LIKE로 근사
-    const legRes = db.db.prepare("DELETE FROM buildings WHERE type='wall' AND (data IS NULL OR data NOT LIKE '%\"side\"%')").run();
+    const legRes = db.db.prepare("DELETE FROM buildings WHERE type='wall' AND (data IS NULL OR data NOT LIKE '%\"side\"%')").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (legRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: 옛 큐브 wall ${legRes.changes}개`);
     // 14.17 — 공성캠프 모두 제거 (개념 폐기)
-    const sgRes = db.db.prepare("DELETE FROM buildings WHERE type='siege_camp'").run();
+    const sgRes = db.db.prepare("DELETE FROM buildings WHERE type='siege_camp'").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (sgRes.changes > 0) console.log(`[${ZONE_ID}] DB wipe: 옛 공성캠프 ${sgRes.changes}개`);
     // 14.18.a — 옛 192×192 claim 전부 제거 (1 grid 단위로 전환)
     const oldClaimRes = db.db.prepare("DELETE FROM claims WHERE w > 32 OR h > 32").run();
@@ -8052,7 +8073,7 @@ spawnVillagers();
 //   클라/서버 벽 상태 불일치 → 코너 튕김 유발. 테스트 잔재라 제거. 기존 벽도 DB에서 정리(재부팅 materialize 방지).
 if (ZONE_ID === 'hanbando') {
   try {
-    const r = db.db.prepare("DELETE FROM buildings WHERE owner_id = 'debug_room'").run();
+    const r = db.db.prepare("DELETE FROM buildings WHERE owner_id = 'debug_room'").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (r.changes > 0) console.log(`[${ZONE_ID}] 🧹 옛 디버그 방 벽 ${r.changes}개 DB에서 제거`);
   } catch {}
   for (const [id, b] of buildings) {
@@ -8073,7 +8094,7 @@ if (ZONE_ID === 'hanbando') {
     }
   }
   try {
-    const r = db.db.prepare("DELETE FROM buildings WHERE type='chest' AND (owner_id = 'public' OR owner_id = 'debug_chest')").run();
+    const r = db.db.prepare("DELETE FROM buildings WHERE type='chest' AND (owner_id = 'public' OR owner_id = 'debug_chest')").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (r.changes > 0 || removedMem > 0) console.log(`[${ZONE_ID}] DB+mem wipe: public/debug chest ${r.changes}/${removedMem}개`);
   } catch (e) {}
   // 2) 진단: 현재 모든 chest 분포 출력
@@ -8555,7 +8576,8 @@ const server = http.createServer((req, res) => {
         ? SimVillages.routeDebug({ audit: parseInt(u.searchParams.get('audit') || '0', 10) || 0, invalidate: u.searchParams.get('invalidate') === '1',
             // ★[T85] `?resume=N&budget=K` — 캐시 N 쌍을 **재개형으로 다시 파서** 비트 동일인지 본다.
             resume: parseInt(u.searchParams.get('resume') || '0', 10) || 0,
-            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1' })   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
+            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1',
+            persist: parseInt(u.searchParams.get('persist') || '0', 10) || 0, persistFixed: u.searchParams.get('persistFixed') === '1' })   // ★[T2220] 켬 · 캐시 길 감사(③ · ③b)   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
         : { err: 'routeDebug 미탑재' }));
     } catch (e) { res.end(JSON.stringify({ err: e.message })); }
     return;
@@ -9872,7 +9894,8 @@ async function _acceptConnection(ws, req, C) {
       ...(process.env.T1020_STOP_MENU !== '0' ? { stopMenu: true } : {}),   // [T1020 · 켬 기본 후보] 맥락 메뉴의 "… 멈추기" 줄은 **누를 때도 멈추기만** 한다(46-h-verbs · 메뉴를 연 뒤 반복이 저절로 멎었으면 새로 시작하지 않는다) · 되돌림 `T1020_STOP_MENU=0` 이면 칸이 없다(옛 토글)
       ...(process.env.T1064_NEXT_STEP !== '0' ? { nextStep: true } : {}),   // [T1064 · 켬 기본 후보] 「지금 할 일」 칸 하나 — 서버가 이미 보내는 대본 상태(onboarding_state · 촌장 첫 인사 · 도착 기록)에서 클라가 다음 행동 한 줄과 그 쪽을 지도 판 밑에 그린다(70-lobby `onbNextRender` · 서버 동작 무변) · 되돌림 `T1064_NEXT_STEP=0` 이면 칸이 없다(옛 welcome · 종전 화면)
       ...(process.env.T1086_FIRST_JOIN !== '0' ? { firstJoin: { cost: CLAIM_COST.personal } } : {}),
-      ...(T1392_FIRST_LOT ? { firstLot: _t1392Cfg() } : {}),   // ★[T1392] 켬 — 첫 집터(한 변 · 값) · 움집 공정 표 둘(간이 · 6×4) · 움집 재료 레시피(서버 표를 옮긴 꼴 · 클라 상수 0)
+      ...(T1392_FIRST_LOT ? { firstLot: _t1392Cfg() } : {}),
+      ...(T2224_LOT_FLOOR_KEEP ? { lotFloor: { half: _t2229Half() } } : {}),   // ★[T2229] 켬 — 제 집터 바닥 짐이 남는다는 알림 + 절반 걸음 짐 비율(「지금 할 일」 "집터에 두고 가십시오" 걸음 · 끔 = 칸 없음 = 종전)   // ★[T1392] 켬 — 첫 집터(한 변 · 값) · 움집 공정 표 둘(간이 · 6×4) · 움집 재료 레시피(서버 표를 옮긴 꼴 · 클라 상수 0)
       ...(process.env.T1204_NOW_WORDS !== '0' ? { nowWords: { cell: BUILDING_SIZE, near: 10 } } : {}),   // [T1204 · 켬 기본 — ★재민 11-07 문 29 ⓑ] 「지금 할 일」 칸이 화살 대신 글로 방위 · 걸음(방위말 `public/dir-word.js` 정본 · 걸음 = 셀 거리 — 1셀 = `BUILDING_SIZE` px = 1m = 한 걸음 · `near` 걸음 안이면 "바로 앞"(카드 T1204 ②) · 쉼터 자리는 온보딩 상태 · 인사의 `shelter` 칸 · `=0` = 종전 화살)
       ...(T1120_NEXT_TOOL ? { nextTool: _t1120Cfg() } : {}),   // [T1120 · 켬 기본 후보] 다음 막힘 — 거절 알림의 `need` 칸을 「지금 할 일」이 잇는 데 쓰는 표(도구 문 `T1065_NEED` · 재료 → 그 일 · 자연물 — 서버 정본을 옮긴 꼴 · 클라 상수 0) · 되돌림 `T1120_NEXT_TOOL=0` 이면 칸이 없다(옛 welcome · T1064 · T1086 칸 그대로)   // [T1086 · 켬 기본 후보] 첫 의뢰 = 빈터 + 마을 사람 권함(onboarding · membership) — 「지금 할 일」 칸이 가입 · 터 잡기 · 집 짓기 단계와 단추를 낸다 · 터 값은 서버 정본(`CLAIM_COST.personal` — 클라 상수 0) · 되돌림 `T1086_FIRST_JOIN=0` 이면 칸 없음(종전 K-2 · T1064 칸)
       ...(T1126_ROCK_YIELD ? { rockYield: { n: RESOURCE_HP_TABLE.rock } } : {}),   // [T1126 · 켬 기본 후보] 바위 하나 = 돌 n 개(hp 한 점 = 돌 하나) — 클라가 남은 hp 비율로 바위 그림을 줄인다(단계 셋 · 새 그림 0) · 되돌림 `T1126_ROCK_YIELD=0` 이면 칸 없음(종전 그림)
@@ -12519,15 +12542,14 @@ function _t1867Indoor(p) {
 //     메모 = 칸 → 행(게임 날 · `buildings` 쓰기 판이 바뀌면 비운다 · 메모리에 안 올린다 · 쓰기 0). 곁이면 `findFloorTile` 이 먼저 같은 행을 찾는다 ⇒ 곁 값은 끔 · 켬 같다.
 //     플레이어 방(`Rooms.roomAt`)은 그대로다(방 기억 = 설계 한 장 · 다음 카드).
 //   끔: 두 함수가 종전 함수 그대로(`findFloorTile` · `isIndoorAt`) ⇒ 미설정 세계 바이트 같음. `isIndoorAt` 글자 무변.
-const _t2002Memo = { day: NaN, ver: -1, m: new Map() };
-const _t2002S = { ask: 0, db: 0, hit: 0, miss: 0 };
+if (BUILDING_SIZE !== 32) throw new Error('T2249: _t2002Drop 칸 크기 32 ≠ BUILDING_SIZE ' + BUILDING_SIZE);   // ★[T2249] 메모 · 지움 · 문 감쌈은 머리(T2002 손잡이 곁)
 const _t2002VilFloor = (cx, cy, f) => _t1867Floor(cx, cy, f);   // 마을 정형 바닥 행 — 메모리(곁 · 막 지은 집) → (켬) DB 그 칸(청크가 꺼져도)
 function _t2002DbFloor(cx, cy, f) {
   _t2002S.ask++;
   const day = Math.floor(gameDayNow());
-  if (_t2002Memo.day !== day || _t2002Memo.ver !== buildings.ver) { _t2002Memo.m.clear(); _t2002Memo.day = day; _t2002Memo.ver = buildings.ver; }
-  const key = cx + ',' + cy + ',' + f, M = _t2002Memo.m;
-  if (M.has(key)) { _t2002S.hit++; return M.get(key); }
+  if (_t2002Memo.day !== day) { _t2002Memo.m.clear(); _t2002Memo.day = day; }   // ★[T2249] 쓰기 판(`buildings.ver`)으로는 안 비운다 — DB 쓰기 문이 그 칸만 지운다(머리 T2249 절)
+  const ck = cx + ',' + cy; let C = _t2002Memo.m.get(ck);
+  if (C && C.has(f)) { _t2002S.hit++; return C.get(f); }
   _t2002S.db++;
   let out = null, rows = [];
   try { rows = db.getBuildingsInRect(cx * BUILDING_SIZE, cy * BUILDING_SIZE, (cx + 1) * BUILDING_SIZE, (cy + 1) * BUILDING_SIZE) || []; } catch (e) { rows = []; }
@@ -12541,7 +12563,7 @@ function _t2002DbFloor(cx, cy, f) {
     out = b; break;
   }
   if (!out) _t2002S.miss++;
-  M.set(key, out);
+  if (!C) { C = new Map(); _t2002Memo.m.set(ck, C); } C.set(f, out);
   return out;
 }
 function _t2002FloorAt(cx, cy, fl) {
@@ -19758,7 +19780,7 @@ function __testBind() {
     doEquipItem, doUnequipItem, wearEquipment, getEquippedEquipment, CARRIER_WEAR_MS, EQUIPMENT_META,
     // ── 원장 승격(2026-08-30) ── 드롭·줍기·바닥 지도를 **정본 그대로**. 하네스가 바닥템을 손으로 빚으면 사본이다.
     tryDropItem, tryPickupItem, groundItems, sendInventory, consumeItem, handlePlayerInput,
-    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
+    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS, half: _t2229Half() }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
     // ★[T124] 심기 — 정본을 그대로 내준다(하네스가 규칙을 다시 짜면 사본이다)
     tryPlantTree, foreignClaimAt, _liveResourceRow, _shapeRegrown, _shapePlantedAll, resourcesByDbId,
     plantSeedList, _t124Plant, PLANT_SEEDS, resources, spawnOneResource,
@@ -24324,7 +24346,7 @@ async function initCanadiaPrototype() {
   // 1) 옛 마을 chest + claim wipe (이전 run에서 만든 거)
   try {
     const cRes = db.db.prepare("DELETE FROM claims WHERE owner_id LIKE 'village_%'").run();
-    const bRes = db.db.prepare("DELETE FROM buildings WHERE owner_id LIKE 'village_%'").run();
+    const bRes = db.db.prepare("DELETE FROM buildings WHERE owner_id LIKE 'village_%'").run();  _t2002Drop();   // ★[T2249] 날 SQL 지움 = 바닥 메모 통째로
     if (cRes.changes || bRes.changes) {
       console.log(`[canadia] wipe: 옛 마을 claim ${cRes.changes}, building ${bRes.changes}`);
     }
