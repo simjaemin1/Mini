@@ -1075,7 +1075,7 @@ function onbBodyPlan(I, K) {
 }
 // ══ ★★[T2173 2026-12-13 · PM 결정 · T2167 "밤 어촌1 손님이 쉼터 문 앞에서 추위 1.00"] 몸 걸음에 추위 ══════════
 //   추위 무들 2단계 이상(서버 `STAGE_AT.cold` · 새 문턱 0)이면 따뜻한 곳 — ① 본 칸의 타는 모닥불(받은 건물 `campfire` · 불 창 칸 `data.fire.lit` · 칸 없으면 타는 불 = 그림 `_t1630FireTgt` 과 같은 뜻)
-//   ② 시작 마을 쉼터 안(서버 `shelterOf` 문 앞 → 집채 가운데 `ONB_SHELTER_IN` 칸 위 · 6×4 움집 = 지붕 + 실내 화덕) — 이미 지붕 아래(서버 `weather.indoor`)이고 쉼터가 바로 앞이면 머무르라
+//   ② 쉼터 안 — 시작 마을 쉼터 · 본 칸 쉼터 집채 가운데 가까운 것(T2257)(서버 `shelterOf` 문 앞 → 집채 가운데 `ONB_SHELTER_IN` 칸 위 · 6×4 움집 = 지붕 + 실내 화덕) — 이미 지붕 아래(서버 `weather.indoor`)이고 쉼터가 바로 앞이면 머무르라
 //   ③ 그 밖은 불 걸음(T2138 `onbFirePlan`) 머리에 "몸이 춥습니다." · 그것도 없으면 한 줄.
 //   ⚠마을 화덕(움집 · 쉼터 실내 화덕 · T1066)이 타는지는 클라가 모른다(T2117 켬 = 마을 땔감 f · 짐에 없음) — 화덕은 가리키지 않는다(쉼터 안 = 지붕 아래로만).
 function onbColdPlan(I, K, at) {
@@ -1087,8 +1087,15 @@ function onbColdPlan(I, K, at) {
       guide: [`${head}${a.txt}타는 불 바로 곁에 머무르면 몸이 데워집니다.`] };
   }
   const s = I.state || {}, sh = s.shelter, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 0;
-  if (sh && sh.vid === s.vid) {
-    const t = { x: sh.x + off.x, y: sh.y + off.y - ONB_SHELTER_IN * cell }, a = at('쉼터', t);
+  //   ★[T2257] 쉼터 = 시작 마을 쉼터(상태 칸)와 본 칸의 쉼터 집채(받은 건물 `data.shelter` 선언 · `onbSeenShelter`) 가운데 가까운 것 —
+  //     상태 칸은 접속 때 한 번 받아 쉼터 백필(부팅 뒤) 앞이면 비어 있고, 깬 마을이 시작 마을과 다를 수 있다(T2252 덧: 깸 1 에 상태 쉼터 null · 발치 32 px 가 쉼터 바닥).
+  const cands = [];
+  if (sh && sh.vid === s.vid) cands.push({ x: sh.x + off.x, y: sh.y + off.y - ONB_SHELTER_IN * cell });
+  const SS = I.seenShelter ? I.seenShelter() : null;
+  if (SS) cands.push({ x: SS.x, y: SS.y });
+  if (I.me && cands.length > 1) cands.sort((p, q) => Math.hypot(p.x - I.me.x, p.y - I.me.y) - Math.hypot(q.x - I.me.x, q.y - I.me.y));
+  if (cands.length) {
+    const t = cands[0], a = at('쉼터', t);
     if (I.indoor && a.where && a.where.steps <= (I.wordsNear | 0)) return { stage: 'warm', item: '쉼터 안에서 몸 녹이기', body: 'cold', target: null, where: null,
       guide: [`${head}쉼터 지붕 아래입니다. 몸이 데워질 때까지 여기 머무르십시오.`] };
     return { stage: 'warm', item: '쉼터 안으로 들어가기', body: 'cold', noun: '쉼터', target: t, where: a.where,
@@ -1674,6 +1681,7 @@ function onbNextInputs() {
     boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
+    seenShelter: () => onbSeenShelter(c),   // ★[T2257] 본 칸의 쉼터 집채(받은 건물 `data.shelter`) 가운데
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
     ...onbSelfFoodInputs(c),   // ★[T2209] 제 먹을 것 마련 칸의 입력(제 집 · 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료)
     weights: (typeof itemWeights !== 'undefined' && itemWeights) || null,   // ★[T2224 덧] 품목 kg 표(서버가 준 것 · 읽기만)
@@ -1885,6 +1893,34 @@ function onbLitFire(c) {
     if (!best || d < best.d) best = { x, y, d };
   }
   return best;
+}
+// ★[T2257] 본 칸(안개 `_seenChunks`)의 쉼터 집채 → { x, y 절대(집채 가운데 · 지붕 아래), d } | null — 받은 건물 가운데 쉼터 지붕 선언(`data.shelter` · T136 · T1093)이 있는 땅층 칸.
+//   가장 가까운 칸 하나를 잡고 그 둘레 `ONB_SHELTER_SPAN` 칸 안의 쉼터 칸 테두리 가운데를 집채 가운데로 삼는다(6×4 움집 · 새 짐 0 · 서버 값 그대로).
+const ONB_SHELTER_SPAN = 6;
+function onbSeenShelter(c) {
+  if (!c || !c.buildings || !c.meta) return null;
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!me) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
+  const cs = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 32;
+  const seen = (x, y) => { if (!sc) return true; const ax = Math.floor(x / cs), ay = Math.floor(y / cs), ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
+  const parts = [];
+  let best = null;
+  for (const b of c.buildings.values()) {
+    if (!b || !b.data || !b.data.shelter || (b.floor | 0) !== 0) continue;
+    const x = ox + b.x, y = oy + b.y;
+    if (!seen(x, y)) continue;
+    parts.push({ x, y });
+    const d = Math.hypot(x - me.x, y - me.y);
+    if (!best || d < best.d) best = { x, y, d };
+  }
+  if (!best) return null;
+  const span = ONB_SHELTER_SPAN * cs;
+  let x0 = best.x, x1 = best.x, y0 = best.y, y1 = best.y;
+  for (const p of parts) if (Math.abs(p.x - best.x) <= span && Math.abs(p.y - best.y) <= span) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+  return { x, y, d: Math.hypot(x - me.x, y - me.y) };
 }
 // ★[T2138] 보이는 자연물(클라가 받은 개체 · 캘 것이 남은 것) 가운데 그 종류로 가장 가까운 것 → { x, y 절대, type, d, cut? } | null
 //   곧게 걸어 닿는 것(선 자리 → 그 개체 곁까지 한 칸씩 — 걸음 예측과 같은 술어 `isTerrainBlockedAtAbs` · 물 · 바위 · 도랑)을 먼저 — 다 막혔으면 가장 가까운 것에 `cut`(물 건너)
