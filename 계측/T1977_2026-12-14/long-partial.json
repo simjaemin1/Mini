@@ -1,0 +1,35 @@
+{
+  "partial": true,
+  "days": 120,
+  "completedArm": "off",
+  "pendingArm": "on",
+  "unmeasuredDay200": true,
+  "arms": {
+    "off": {
+      "snapshots": {
+        "60": {
+          "population": 2287,
+          "starved": 0,
+          "empty": 0,
+          "farmCells": 15956,
+          "dryCells": 12772,
+          "clearBodyMinutes": 965373.643125,
+          "duplicateCompletions": 23
+        },
+        "120": {
+          "population": 4916,
+          "starved": 0,
+          "empty": 0,
+          "farmCells": 30445,
+          "dryCells": 24013,
+          "clearBodyMinutes": 3110008.4071875024,
+          "duplicateCompletions": 65
+        }
+      },
+      "elapsedSec": 768.153,
+      "actualCap": "unset",
+      "flag": "0",
+      "continuousSegments": 1
+    }
+  }
+}

@@ -7,6 +7,7 @@ read=lambda n:json.loads((out/n).read_text())
 off=read('off-main-summary.json');base=read('400-summary.json')
 r0=read('off-resume-summary.json');r1=read('on-resume-summary.json')
 long=read('long-summary.json') if (out/'long-summary.json').exists() else None
+partial=read('long-partial.json') if (out/'long-partial.json').exists() else None
 pending=not (out/'long120-supervisor.exit').exists()
 longstate='진행 중' if pending else ('완료' if long else '미완료 — 제한/종료 기록 참조')
 fmt=lambda v: f'{v:.3f}' if isinstance(v,float) else str(v)
@@ -14,6 +15,9 @@ tail='—'
 if long:
  a=long['arms']['off']['snapshots']['120'];b=long['arms']['on']['snapshots']['120']
  tail=f"사람 {a['population']} ↔ {b['population']} · 밭 칸 {a['farmCells']} ↔ {b['farmCells']} · 헛 완료 {a['duplicateCompletions']} ↔ {b['duplicateCompletions']}"
+elif partial:
+ a=partial['arms']['off']['snapshots']['120']
+ tail=f"사람 {a['population']} ↔ — · 밭 칸 {a['farmCells']} ↔ — · 헛 완료 {a['duplicateCompletions']} ↔ —(켬 미완결)"
 labels=['main60','merged60','sbc400','off60-cold','on60-warm','on60-cold','off120','on120']
 rows=[];wall=0;started=0;completedDays=0
 for label in labels:
@@ -28,7 +32,7 @@ for label in labels:
  else:rows.append(f'| {label} | 진행 중 | — | 실행 전 고정 | — |')
 elapsed=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime(2026,12,14,4,0,tzinfo=datetime.timezone.utc)).total_seconds()/60
 token=(out/'token-line.txt').read_text().strip() if (out/'token-line.txt').exists() else '토큰: 최종 보고 직전에 카드 연 시각부터 한 번 실행 예정'
-tokenShort='실측 원문은 끝에' if (out/'token-line.txt').exists() else '측정 전(진행보고)'
+tokenShort='실행 원문은 끝에' if (out/'token-line.txt').exists() else '측정 전(진행보고)'
 state='진행보고 — 덧붙임 실행 중' if pending else '검증 보고 — CI 미통과로 착지 보류'
 report=f'''합침 충돌 5파일·14구간(뜻 갈림 0) · 끔 60날 = main ○(다른 잎 pop {off['popChangedDays']} · dry {off['dryChangedDays']} · 그 밖 0) · 1020 400날 ↔ 지금 정본 바뀐 잎 pop {base['changedPopLeaves']} · dry {base['changedDryLeaves']} · 그 밖 {base['changedOtherLeaves']} · 연속 = 다시 시작 끔 ○ · 켬 ○ · CI 10/15(실패4·취소1) · 덧 200날 미측정(120날 대체 {longstate}) · {tail} · 회부 1(CI 저장계약·검사 호환) · 쓴 양 장기판 {started}회 시작/완료 {completedDays}날 · 토큰 {tokenShort}
 
@@ -84,6 +88,13 @@ if long:
  report+='\n| 날 | 켬/끔 사람 비 |\n|---|---:|\n'
  for day in ['60','120']:report+=f"| {day} | {long['ratios'][day]['populationOnOverOff']:.6f} |\n"
  report+='\n굶어 죽음은 공식 `_fdDeadTot`, 밭 칸은 논·마른 밭을 합친 고유 좌표, 몸·분은 일구기 작업의 이동+현장 작업을 native 게임 시간으로 센 누계다. 수의 풀이는 하지 않는다.\n'
+elif partial:
+ report+='\n| 날 | 팔 | 사람 | 굶어 죽음 | 빈 마을 | 고유 밭 칸 | 일구기 몸·분 | 헛 완료 |\n|---|---|---:|---:|---:|---:|---:|---:|\n'
+ for day in ['60','120']:
+  m=partial['arms']['off']['snapshots'][day]
+  report+='| '+day+' | 끔 | '+' | '.join(fmt(m[k]) for k in ['population','starved','empty','farmCells','clearBodyMinutes','duplicateCompletions'])+' |\n'
+  report+='| '+day+' | 켬 | — | — | — | — | — | — |\n'
+ report+='\n켬의 완결 원자료가 아직 없어 그 칸만 비웠다. 미완료를0이나 이전60날 수로 대신 쓰지 않는다.\n'
 else:report+='\n120날 양팔의 완결 원자료가 아직 없어 표를 채우지 않았다. 미완료를0이나 이전60날 수로 대신 쓰지 않는다.\n'
 report+='''
 관찰기의 timing.elapsedRealSec/dayRealSec는 T745가 hrtime도 바꾸므로 **가상 시간**이다. 실제 성능 수로 쓰지 않았다. 외부 감독/러너의 시작·종료 시간과 process.cpuUsage만 시간 추정에 사용했다(`timing-correction.json`). 관찰기와 제품은 판 도중 바꾸지 않았다.
