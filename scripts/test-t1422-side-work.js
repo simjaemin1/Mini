@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(표 없으면 안 돈다)
-// @bait 10   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
+// @bait 11   ← [T1356] 미끼 판정 줄 수(파일 안 · `test-harness-lint` ⑲b 가 센다)
 // === scripts/test-t1422-side-work.js — 남는 시간에 하는 일: 쉬러 가기 전 문 하나(T1422) =====================================
 //
 // 지키는 것(서버 0 · 몇 초 · 운영 문 그대로 부른다):
@@ -21,7 +21,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); return !!c; };
 console.log('\n=== T1422 — 남는 시간에 하는 일(쉬러 가기 전 문 하나) ===');
 const KN = ['NORES', 'T2154_SIDE_SITES', 'T1226_JOB_FLEX', 'T1422_SIDE_WORK', 'NODE_OPTIONS', 'ENABLE_VILLAGES', 'T400_BUILD_ACT', 'T1243_FARM_ON'];
-const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0' }, env);
+const kid = (env, code) => { const e = Object.assign({}, process.env); for (const k of KN) delete e[k]; Object.assign(e, { ENABLE_VILLAGES: '0', T2216_RING_FAR: '16', T2154_SIDE_SITES: '0' }, env);   // ★[T2226] 숲 고리 폭 · 곁일 현장은 종전(16 · 끔)으로 못 박음 — 켜는 팔은 '1' 을 적어 둠(켬 기본 80 · ⑨ N4 '고리 ±16 밖' 픽스처)
   const out = execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 16 << 20 });
   return JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop()); };
 const BAIT = (file, needle, rep) => `const __M=require('module'),__c=__M.prototype._compile,__F=require('path').join(process.cwd(),${JSON.stringify(file)});globalThis.__baitN=-1;
@@ -162,5 +162,28 @@ ok(X4.baitN === 1 && !X4.err && X4.cut === 2, '⑪ 미끼 ① — 바꾼 자리 
 ok(X5.baitN === 1 && !X5.err && X5.ms > 0, '⑪ 미끼 ② — 바꾼 자리 1곳(나무 길 몸-ms 를 직업 식 몫에 다시 넣음)인 villages 사본은 ⑪② 빨강(두 번 든다)', JSON.stringify({ ms: X5.ms, baitN: X5.baitN }));
 ok(!X1.err && X1.rel === true, '⑪ ★[T2183 ①] 모자람을 채운 몸은 그날 나무 곁일을 놓는다(`_t1422J` 비움 — 현장 ↔ 집을 오가지 않음)', JSON.stringify({ rel: X1.rel }));
 ok(X6.baitN === 1 && !X6.err && X6.rel === false, '⑪ 미끼 ③ — 바꾼 자리 1곳(놓는 줄 뺌)인 villages 사본은 위 줄 빨강(몸이 나무 곁일을 쥔 채)', JSON.stringify({ rel: X6.rel, baitN: X6.baitN }));
+// ── ⑫ ★[T2245] 나무 곁일 현장 = 걸어서 닿는 칸만 — 가까운 칸이 집에서 못 닿으면(닿음 집합 · T427/T562) 그날 건너뛰고 다음 칸 ──
+//   픽스처: 영토 4,4(가깝다 · 못 닿음) · 6,6(멀다 · 닿음) · 두 칸 다 나무. 첫 걸음의 목표가 6,6 이어야 한다.
+const W12 = (pre, reach) => `${pre || ''}const V=require('./server/villages'),E=require('./sim/economy-sim');
+const T=[{type:'tree',r:8,id:'a1',seedKey:'a1'}];
+const P=V.__p3Bind({dayMs:250,epoch:0,deps:{dayPhaseRatio:0.7,qtResources:()=>({queryCircle:()=>[]}),t325TreesAtCell:(x,y)=>((x===4&&y===4)||(x===6&&y===6)?T.slice():[]),t347GrovesAtCell:()=>[],t325CutTreeAt:()=>null,
+npcCanReach:()=>true,collGenAround:()=>1,npcReachBegin:(x,y)=>({ax:x,ay:y,done:${reach === 'wait' ? 'false' : 'true'}}),npcReachStep:()=>false,npcReachHas:(S,x,y)=>x>=192}});
+const e=E.createVillage({initialPop:8,name:'s',wood:0.6});for(let d=1;d<=3;d++)E.tickVillage(e,d);
+e.storage.wood=0;e._t2154Want=1;e._t2154Oth=0;
+const vil={econ:e,ccx:3,ccy:3,_terrSet:new Set(['4,4','6,6']),_farmSet:new Set(),_claim:new Set(),_clearCrew:0,_buildCrew:0,_site:null,_psite:null};
+const npc={pid:'p1',x:100,y:100,npcHomeX:100,npcHomeY:100,_hd:3,_t1422J:{j:'lumberjack',day:3}};
+const r=V._t2154Probe.step(vil,npc,1000,3,'lumberjack');const S=V.t2154Stat();
+console.log(JSON.stringify({r,tx:npc.targetX==null?null:Math.round(npc.targetX),site:npc._t2154&&npc._t2154.site?[npc._t2154.site.cx,npc._t2154.site.cy]:null,unreach:S.unreach,wait:S.reachWait,baitN:globalThis.__baitN}));`;
+let Y1 = {}, Y2 = {}, Y3 = {};
+try {
+  Y1 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W12('', 'done'));
+  Y2 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W12('', 'wait'));
+  Y3 = kid({ T1422_SIDE_WORK: 'wood', T2154_SIDE_SITES: '1' }, W12(BAIT('server/villages.js', 'while (best && _t427On()) {', 'while (false) {'), 'done'));
+} catch (e) { Y1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
+ok(!Y1.err && Y1.r === true && Y1.site && Y1.site[0] === 6 && Y1.site[1] === 6 && Y1.unreach === 1,
+  '⑫ ★[T2245] 가까운 칸(4,4)이 집에서 못 닿으면 그날 건너뛰고 닿는 칸(6,6)으로 간다', JSON.stringify(Y1));
+ok(!Y2.err && Y2.r === true && Y2.site === null && Y2.wait === 1,
+  '⑫ ★[T2245] 닿음 집합이 아직(예산)이면 이 틱은 칸을 안 고르고 선다(다음 틱에 다시)', JSON.stringify(Y2));
+ok(Y3.baitN === 1 && !Y3.err && Y3.site && Y3.site[0] === 4, '⑫ 미끼 — 바꾼 자리 1곳(닿음 물음 뺌)인 villages 사본은 ⑫ 빨강(못 닿는 4,4 를 고른다)', JSON.stringify(Y3));
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
