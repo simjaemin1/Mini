@@ -836,7 +836,39 @@ function _t2222Off(r) {
   if (W.mo) { const m = _t2222MonthOf(day); if (m != null) return W.mo.indexOf(m) < 0; }
   return Trees.seasonOfDay(day) !== W.se;
 }
-function _t2222Pickable(list) { return _T2222W.SEASON() ? list.filter((r) => !_t2222Off(r)) : list; }
+function _t2222Pickable(list) { const a = _T2222W.SEASON(), b = _t2261On(); return (a || b) ? list.filter((r) => !(a && _t2222Off(r)) && !(b && _t2261Off(r))) : list; }
+// ★★[T2261 끔 기본] **덤불 열매(산딸기) 철** — 손잡이 `T2261_BERRY_SEASON`('1' 만 켬 · 끔 = 아래 셋이 다 무동작 · 종전 바이트).
+//   고증: 산딸기(Rubus crataegifolius) "열매는 둥글고 6~7월에 붉게 익는다" — 최은영 외, 한국임학회지 105(2):193 (2016) · DOI 10.14578/jkfs.2016.105.2.193.
+//   달은 군락 버섯(T2242)과 같은 자(`events.calendarOf` 의 달 · 화면 달력). 철 밖 덤불은 그대로 서 있고(빈 덤불 그림 없음) ·
+//   E 는 한 줄로 거절 · 몸(NPC)도 못 딴다(`_t2222Pickable`) · 직접 친 몸은 열매 없이 풀 · 잔가지만(`lootOfResource`).
+//   개체 칸은 `bsOff`(군락 `wsOff` 와 따로 — 군락 칸은 "안 보임"으로 읽히는 클라 자리가 여럿이라 섞지 않는다).
+const T2261_BERRY_MO = [6, 7];
+function _t2261On() { return process.env.T2261_BERRY_SEASON === '1'; }
+function _t2261Off(r) {
+  if (!r || r.type !== 'berry_bush' || !_t2261On()) return false;
+  const m = _t2222MonthOf(gameDayNow()); return m != null && T2261_BERRY_MO.indexOf(m) < 0;
+}
+function _t2261Stamp(r) {
+  if (!r || r.type !== 'berry_bush') return false;
+  const off = _t2261Off(r);
+  if (!!r.bsOff === off) return false;
+  if (off) r.bsOff = 1; else delete r.bsOff;
+  return true;
+}
+const _T2261_WHY = `산딸기는 아직 열리지 않았습니다(${T2261_BERRY_MO[0]} ~ ${T2261_BERRY_MO[T2261_BERRY_MO.length - 1]}월에 익습니다).`;
+let _t2261Mo = null; const _t2261Z = { sweeps: 0, rows: 0, changed: 0, ms: 0, last: null };
+//   달이 바뀌는 날 한 번(평시 = 손잡이 읽기 하나 · 켬이면 달 비교 하나) — `_t2222SeasonSweep` 과 같은 자리 · 같은 방송.
+function _t2261Sweep() {
+  const on = _t2261On();
+  if (!on && _t2261Mo === null) return;
+  const key = on ? String(_t2222MonthOf(gameDayNow())) : null;
+  if (key === _t2261Mo) return;
+  const u0 = process.uptime(); _t2261Mo = key;
+  const changed = []; let n = 0;
+  for (const r of resources.values()) { if (r.type !== 'berry_bush') continue; n++; if (_t2261Stamp(r)) changed.push(r); }
+  if (changed.length) { resourcesDirty = true; broadcast({ type: 'resources_spawn', resources: changed }); }
+  _t2261Z.sweeps++; _t2261Z.rows = n; _t2261Z.changed = changed.length; _t2261Z.ms = +((process.uptime() - u0) * 1000).toFixed(2); _t2261Z.last = key;
+}
 //   개체 행에 철 칸(`wsOff` = 1 · 철 밖)을 찍는다 — `_fruitStamp` 와 같은 꼴(바뀌었으면 true · 끔이면 칸을 지운다).
 function _t2222Stamp(r) {
   if (!r || !_T2222S[r.type]) return false;
@@ -1176,6 +1208,7 @@ function activateChunk(cx, cy) {
   for (const r of seedResources.concat(_overflow)) {
     if (resources.has(r.id)) continue;             // ★[T317] 이미 선 개체(이웃이 먼저 켜졌다) — 두 번 안 놓는다
     if (isTerrainBlockedLocal(r.x, r.y)) continue; // 바다 위 자원 차단
+    _t2261Stamp(r);                 // ★[T2261] 덤불 열매 철 칸(끔 = 무동작)
     _t2222Stamp(r);                 // ★[T2222] 철 칸(끔 = 무동작)
     _fruitStamp(r);                 // ★[T170] 스폰 방송에 `fruitNow` 한 비트가 실린다(볼 때 정산 — 여기가 "볼 때")
     _t978Apply(r);                  // ★[T978] 덜 벤 개체는 남은 hp 로 선다(장부가 비면 아무 일도 안 한다)
@@ -4257,6 +4290,7 @@ function lootOfResource(r, ctx) {
       //     (`npc.inventory.seed_berry >= 1`)가 철마다 닫힌다. 그 판단은 이 카드 밖이다(보고 §회부).
       if ((_gidHash(`seedberry:${Math.round(r.x)}:${Math.round(r.y)}`) % 10000) / 10000 < 0.3) l.seed_berry = 1;
     }
+    if (_t2261Off(r)) delete l.berry;   // ★[T2261] 철 밖 덤불은 열매가 없다(끔 = 무동작 · 풀 · 잔가지 · 씨는 그대로)
     return l;
   }
   if (t === 'herb')       return { herb: 2 };
@@ -14640,6 +14674,8 @@ function tryGather(player, resId, water) {
 //   종전엔 `tryGather` 안에만 있었고, 지목(`resId`)이 생기면서 두 갈래가 같은 일을 해야 했다.
 //   ⇒ 뽑아 두고 둘 다 부른다. 한 줄도 안 바꿨다(사유지 검사·물웅덩이·도구 배율·전리품·저장 전부 그대로).
 function gatherResource(player, best) {
+  // ★[T2261] 철 밖 덤불 — 땅 문 앞에서 한 줄로 거절(헛손에 남의 땅 미움이 오르지 않게 · 끔이면 `bsOff` 칸이 없어 통과)
+  if (best && best.bsOff && _t2261Off(best)) { send(player.ws, { type: 'notice', text: _T2261_WHY, kind: 'gather', stop: 'gather' }); return; }
 
   // 토지 보호 체크: 다른 사람이 클레임한 땅 안의 자원
   //   - 주인 vp >= VP_THRESHOLD (주인이 같은 zone 접속 중일 때만 확인 가능) → 보호 해제 → 채집 허용 (vp 안 늘림)
@@ -19832,7 +19868,7 @@ function __testBind() {
     _t1423Idx, _t1423Z, _t1423Owe, _t1423IdxAdd, _t1423IdxDel, _t1423Has, _t1423StepHit, _t1423Info, _t1423Break, _t1423Hostile, _t1423Collect, _t1423Mine, isBlockedByWall, groundItems, isWaterTileLocal, isBridgeTileLocal, claims, players, npcs,
     T1447_PERSON_GRUDGE, Grudge, Membership, SimVillages, handlePlayerInput, _liveBuildRow, _t1447ClaimIdx, _t1447Hostile, _t1447OnClaim, _t1447Steal, _t1447LandTake, _t1447Witness, _t1447Raw, _t1447TradeErr, _t1447JoinErr, _t1447OnSeat, _t1447Offer, _t1447OfferTick, _t1447Collect,
     _t1447Raze, _t1447Unclaim, _t1447Loot, _t1447Survey, _t1447BldHit, _t1447VilOfB, _t1447Chat, _t1447ChiefSay, _t1447Say, _t1447Z, _t1447Owe, _t1447OfferQ,
-    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ, _t2222Z, _t2222SeasonSweep, _t2222Stamp,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
+    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ, _t2222Z, _t2222SeasonSweep, _t2222Stamp, _t2261Z, _t2261Sweep, _t2261Stamp, _t2261Off,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
     _t1494Slot, _t1494Learn, _t1494Check, _t1494Tick, _t1494Login, _t1494MeRows, _t1494Send, _t1494Z, _t1447IsChief, _t1447Depart, _t1447Done, serializeBody, parseBody, _bodyInto, _t1238StealCheck, _t1238StealApply, _t1238FenceCost, tryAttack, gatherResource, _t1440Break: (id, by, W) => (T1440_ROAD_RULE ? _t1440Break(id, by, W) : null),   // ★[T1447] 원한 — 하네스가 진짜 문을 부른다
     // ★[T1440] 처음 길 — 구조물 표 · 짓기 문 · 표시 · 캐러밴이 친다 · 미리보기 · 틱(하네스가 정본 함수를 그대로 부른다)
     T1492_ROAD_SLICE, _t1492Z, _t1492Back, _t1492Save, _t1492Load, _t1492Resume, _t1492Ahead,   // ★[T1492] 하네스가 같은 함수를 부른다
@@ -22567,6 +22603,7 @@ setInterval(() => {
   if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
   if (T696) db.walTick();   // ★[T696 ②] WAL — 옮기지 않은 프레임이 종전 문턱을 넘었으면 일꾼 스레드가 체크포인트(COMMIT 밖)
   Soil.onGameTick(now);   // [배치 20 B] 토양치 게임일 1회 플러시 + tile_state 변경분 방송
+  _t2261Sweep();          // ★[T2261] 덤불 열매 철 — 같은 규약(끔 = 손잡이 읽기 하나)
   _t2222SeasonSweep();    // ★[T2222] 야생 군락 철 — 같은 규약(철 바뀌는 날 한 번 · 끔 = 손잡이 읽기 하나)
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).

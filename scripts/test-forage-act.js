@@ -1388,10 +1388,35 @@ console.log('\n⑫ 접점 심볼');
   ok(LB.spots(ZS, bait) === 1 && !/if \(se === _t2222Se\) return;/.test(bait), `㉔ ★미끼 — 철 훑기의 평시 되돌아감을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
   // ★[T2234] 「지금 할 일」(70-lobby `onbNearRes`)은 철 밖 군락(`wsOff`)을 권하지 않고 · 땅 E(`onbLandWarn`)는 안 보이는 철 밖 버섯 · 나물을 안 고른다(벌통은 서 있어 고름 — 서버 `_t2208Pick` 와 같은 가름)
   const LBY = fs.readFileSync(path.join(ROOT, 'public', 'client', '70-lobby.js'), 'utf8');
-  const RX_NEAR = /types\.indexOf\(r\.type\) < 0 \|\| !\(r\.hp > 0\) \|\| r\.wsOff\) continue;/, RX_LAND = /!\(r\.hp > 0\) \|\| \(r\.wsOff && r\.type !== 'beehive'\)\) continue;/;
+  const RX_NEAR = /types\.indexOf\(r\.type\) < 0 \|\| !\(r\.hp > 0\) \|\| r\.wsOff( \|\| r\.bsOff)?\) continue;/, RX_LAND = /!\(r\.hp > 0\) \|\| (r\.bsOff \|\| )?\(r\.wsOff && r\.type !== 'beehive'\)\) continue;/;   // ★[T2261] 덤불 철 칸(`bsOff`)이 곁에 붙어도 같은 닻
   ok(RX_NEAR.test(LBY) && RX_LAND.test(LBY), '㉔ ★[T2234] 「지금 할 일」 닻 — 철 밖 군락은 권하지 않음 · 땅 E 는 안 보이는 철 밖 군락을 안 고름', `${RX_NEAR.test(LBY) ? 1 : 0}${RX_LAND.test(LBY) ? 1 : 0}`);
-  const bait2 = LBY.replace('!(r.hp > 0) || r.wsOff) continue;', '!(r.hp > 0)) continue;');
+  const bait2 = LBY.replace('!(r.hp > 0) || r.wsOff || r.bsOff) continue;', '!(r.hp > 0)) continue;');
   ok(LB.spots(LBY, bait2) === 1 && !RX_NEAR.test(bait2), `㉔ ★[T2234] 미끼 — 권하기에서 철 칸 가름을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(LBY, bait2)}`);
+}
+// ㉕ ★[T2261 끔 기본] 덤불 열매(산딸기) 철 — 켬('1')은 6 ~ 7월에만 열매(고증: 한국임학회지 105(2):193 "6~7월에 붉게 익는다") · 철 밖은 E 한 줄 거절 · 몸도 못 땀 · 「지금 할 일」 · 땅 E 가 안 권함 / 끔(기본)은 칸 · 가름 0
+{
+  const EV = require(path.join(ROOT, 'server', 'events'));
+  const ZS = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
+  const LBY = fs.readFileSync(path.join(ROOT, 'public', 'client', '70-lobby.js'), 'utf8');
+  const m = ZS.match(/const T2261_BERRY_MO = \[([0-9, ]+)\];/); const MO = m ? m[1].split(',').map(Number) : [];
+  let jun1 = -1, aug1 = -1; for (let d = 0; d < 400 && (jun1 < 0 || aug1 < 0); d++) { const c = EV.calendarOf(d); if (c.month === 6 && c.dom === 1 && jun1 < 0) jun1 = d; if (c.month === 8 && c.dom === 1 && aug1 < 0) aug1 = d; }
+  const inS = (d) => MO.indexOf(EV.calendarOf(d).month) >= 0;
+  ok(MO.join(',') === '6,7' && jun1 > 0 && !inS(jun1 - 1) && inS(jun1) && inS(aug1 - 1) && !inS(aug1),
+    `㉕ ★[T2261] 산딸기 철 = 6 ~ 7월 — 5월 31일(날 ${jun1 - 1}) 닫힘 · 6월 1일(${jun1}) 열림 · 7월 31일(${aug1 - 1}) 열림 · 8월 1일(${aug1}) 닫힘`, MO.join(','));
+  const anc = [
+    /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON === '1'; \}/.test(ZS),   // 끔 기본('1' 만 켬)
+    /if \(_t2261Off\(r\)\) delete l\.berry;/.test(ZS),   // 친 몸은 열매 없이
+    /function gatherResource\(player, best\) \{\n[^\n]*\n\s*if \(best && best\.bsOff && _t2261Off\(best\)\) \{ send\(player\.ws, \{ type: 'notice', text: _T2261_WHY/.test(ZS),   // 땅 문 앞 거절
+    /!\(b && _t2261Off\(r\)\)/.test(ZS),   // 몸 따기 거름
+    /_t2261Stamp\(r\);\s+\/\/ ★\[T2261\]/.test(ZS), /_t2261Sweep\(\);[^\n]*\n\s*_t2222SeasonSweep\(\);/.test(ZS),   // 설 때 칸 · 달 바뀌는 날 훑기
+    /r\.wsOff \|\| r\.bsOff\) continue;/.test(LBY), /!\(r\.hp > 0\) \|\| r\.bsOff \|\| \(r\.wsOff/.test(LBY)];   // 「지금 할 일」 · 땅 E
+  ok(anc.every(Boolean), '㉕ ★[T2261] 닻 — 끔 기본 · 철 밖 열매 0 · E 거절(땅 문 앞) · 몸 따기 거름 · 칸 · 훑기 · 「지금 할 일」 · 땅 E 안 권함', anc.map((x) => x ? 1 : 0).join(''));
+  const bait = ZS.replace('    if (_t2261Off(r)) delete l.berry;', '');
+  ok(LB.spots(ZS, bait) === 1 && !/if \(_t2261Off\(r\)\) delete l\.berry;/.test(bait), `㉕ ★[T2261] 미끼 — 철 밖 열매 지우기를 뺀 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
+  // 덧: 군락 자리 이름(이름표 정본에 없을 때만) — 글에 `mushroom_patch` 키가 그대로 뜨지 않게
+  const rk = LBY.match(/const ONB_RES_KO = (\{[^\n]*\});/); let RK = {}; try { RK = rk ? Function(`return ${rk[1]}`)() : {}; } catch (e) {}
+  const nUse = (LBY.match(/onbResKo\(I, r\.type\)/g) || []).length;
+  ok(RK.mushroom_patch === '버섯밭' && RK.greens_patch === '나물밭' && nUse === 4 && !/const noun = ko\(r\.type\)/.test(LBY), `㉕ ★[T2261 덧] 먹을 것 글의 자리 이름 = 버섯밭 · 나물밭(키 그대로 0 · 쓰는 자리 ${nUse})`);
 }
 console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);
