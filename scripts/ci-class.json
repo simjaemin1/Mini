@@ -25975,6 +25975,27 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2262-reach-hint.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 407,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 407,
+   "same5": null,
+   "core": false,
+   "why": "서버 407초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   }
  },
  "at": "2026-12-13"
