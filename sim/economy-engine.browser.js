@@ -15607,6 +15607,13 @@ function crewPerLoad(item) {
 //   s2 = 집터 `{ stage, mat }` · crew = 손(`inventory`)을 가진 크루 배열 · labor = 오늘 시공 단계 수(크루 × `LIFE_STAGE_PDAY` — 두 수는 서버 `villages.js` 정본 · 부르는 쪽이 준다) ·
 //   tripsEach = 한 사람 하루 왕복 상한 · perLoad(item) = 한 짐(서버 = `_t400PerLoad` · 랩 = `crewPerLoad` — 앞의 것이 뒤의 것을 부른다 · 같은 수) · roundS = 한 왕복 걸음초(계측) ·
 //   dbg = 그날 계측 칸(trips · took · placed · adv · stall · walkS 를 더한다) · advance() = 단계 하나 올림 → 집터가 아직 서 있으면 true(완공 · 사라짐 = false)
+// ══ ★★[T2256 2026-12-14 · 끔 기본 `T2256_FUEL_FIRST` · `'1'` 만 켬 · 끔 = 아래 두 줄이 무동작 = 종전 바이트] 땔감 먼저 — 집 크루는 그날 땔감 몫을 곳간에 남긴다 ══
+//   까닭(보고/T2256 §2): 곁일 나무(T2154 켬)가 그날 모자란 땔감을 베어 곳간에 넣으면, 다음 날 econ 이 땔감을 태우기 **전에** 집 크루(`houseCrewDay`)가
+//   한 집에 남은 몫까지 꽉 찬 짐으로 그 통나무를 먼저 꺼내 간다 → 땔감 칸은 통나무 0 · 덮음 < 1(광산2 · 광산4 · 어촌1 … 날 102 곳간 나무 쓴 자리 셈).
+//   켬 = 집 크루가 꺼낼 수 있는 통나무 = 곳간 − 어제 땔감 바람(`_t2154Want` = 짚 · 잔가지 뒤 통나무로 태울 몫 · econ 이 이미 적는 값 · 새 수 0).
+//   차례만 바뀐다(땔감 → 집) — 집 크루가 못 꺼낸 날은 종전 "곳간이 비었다 — 기다린다" 갈래 그대로.
+const T2256_FUEL_FIRST = (typeof process !== 'undefined' && process.env && process.env.T2256_FUEL_FIRST === '1');
+function _t2256Keep(v, k) { return (T2256_FUEL_FIRST && k === 'wood') ? Math.max(0, +v._t2154Want || 0) : 0; }
 function houseCrewDay(v, s2, crew, labor, tripsEach, perLoad, roundS, dbg, advance) {
   const left = crew.map(() => tripsEach);
   let rr = 0, alive = true;
@@ -15623,7 +15630,8 @@ function houseCrewDay(v, s2, crew, labor, tripsEach, perLoad, roundS, dbg, advan
         //   ★짐은 **꽉 채워** 든다 — 이 단계 모자란 몫이 아니라 **이 집에 남은 몫**까지(T361 §ⓑ). 남은 몫도 표에서 읽는다(사본 0).
         let rem = 0; for (let i = (s2.stage | 0); i < hutStageCount(); i++) rem += ((hutEconStage(i) || {})[k] || 0);
         const want = Math.min(perLoad(k), rem - (s2.mat[k] || 0));
-        const took = module.exports.actFromGranary(v, k, want);      // ★곳간 → 손(econ 정본 한 함수 · `actToGranary` 의 역)
+        const _kp = _t2256Keep(v, k), want2 = _kp > 0 ? Math.min(want, Math.max(0, (v.storage[k] || 0) - _kp)) : want;   // ★[T2256] 켬 = 그날 땔감 몫은 남김(끔 = want 그대로)
+        const took = module.exports.actFromGranary(v, k, want2);      // ★곳간 → 손(econ 정본 한 함수 · `actToGranary` 의 역)
         if (!(took > 0)) { short = true; dbg.stall = 1; break; }     // 곳간이 비었다 — 기다린다(그게 세계다)
         const c = crew[ci];
         if (!c.inventory) c.inventory = {};
@@ -23407,7 +23415,7 @@ module.exports = { t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT,
   T443_SMELT_FUEL, smeltFuelOn, smeltFuelPerOre, smeltFuelTake,   // ★[T443] 제련 연료 — 하네스·계측기가 표를 옮겨 적지 않게
   T419_STONE_REAL, stoneRealPer, stoneRealOn, stoneWorkStock,   // ★[T419] 돌 쓰는 실물 — 하네스·계측기가 표·유도를 옮겨 적지 않게 내준다
   T435_GRANARY_ACT, granaryEconMaterials,   // ★[T435] 곳간 증설 재료 — 생활층·하네스가 표를 옮겨 적지 않게
-  T1050_LAB_HOUSE, crewPerLoad, houseCrewDay, labHouseAttach, labHouseDay, labHouseWorldDay, labSiteNew, labSiteCrewDay, labCrewDbg,   // ★[T1050] 집 크루 하루 정본(서버 생활층 · 랩 몸 없는 마을이 같은 함수) · 손잡이 · ★[T1056] 몸 없는 크루의 집터 하루(t17 · t176 · 랩 HTML 둘이 같은 함수)
+  T1050_LAB_HOUSE, T2256_FUEL_FIRST, crewPerLoad, houseCrewDay, labHouseAttach, labHouseDay, labHouseWorldDay, labSiteNew, labSiteCrewDay, labCrewDbg,   // ★[T1050] 집 크루 하루 정본(서버 생활층 · 랩 몸 없는 마을이 같은 함수) · 손잡이 · ★[T1056] 몸 없는 크루의 집터 하루(t17 · t176 · 랩 HTML 둘이 같은 함수)
   T1213_ON, houseBuildWant, landWoodShare, woodSpareAfterLand, buildInputTarget,   // ★[T1213] 땅의 차례 · 짓는 파생수요(v2 목표 세 자리 · 생활층 다리 크루가 같은 함수를 부른다)
   T400_BUILD_ACT, T1054_DECAY_WOOD, T527_BRIDGE_ACT, T537_SHORTCUT, buildActOn, houseDayBuild, T1874_SLACK_LINE, t1874Line, houseWoodShare, woodSpare, T497_HUT_COST, hutPillarsArm, T517_HUT_STONE, hutStoneUnits, actFromGranary, actMaterialsPlaced, returnActMaterials, hutEconMaterials, hutEconStage, hutStageCount, hutCapPerHut, houseCostPerCap,   // ★[T400] 집 행위 — 하네스·생활층이 표·유도를 옮겨 적지 않게 내준다
   actToGranary, woodToGranary, woodActOn, woodRegrowR, woodRegrowPerDay, T325_WOOD_ACT,
