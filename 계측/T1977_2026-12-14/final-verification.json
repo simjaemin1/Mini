@@ -1,0 +1,60 @@
+{
+  "boards": {
+    "main60": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 16,
+      "elapsedSec": 336.174,
+      "sourcesUnchanged": true
+    },
+    "merged60": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 16,
+      "elapsedSec": 371.345,
+      "sourcesUnchanged": true
+    },
+    "sbc400": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 7,
+      "elapsedSec": 2205.505,
+      "sourcesUnchanged": true
+    },
+    "off60-cold": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 30,
+      "elapsedSec": 452.133,
+      "sourcesUnchanged": true
+    },
+    "on60-warm": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 16,
+      "elapsedSec": 427.51,
+      "sourcesUnchanged": true
+    },
+    "on60-cold": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 30,
+      "elapsedSec": 389.886,
+      "sourcesUnchanged": true
+    },
+    "off120": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 16,
+      "elapsedSec": 768.153,
+      "sourcesUnchanged": true
+    },
+    "on120": {
+      "archiveBytesMatch": true,
+      "originalFilesVerified": 16,
+      "elapsedSec": 846.896,
+      "sourcesUnchanged": true
+    }
+  },
+  "totalBoards": 8,
+  "completeDays": 940,
+  "sumBoardElapsedSec": 5797.602,
+  "observerSHA256": "79eb405fc29c1a59810b2d6f4c67501ddb73b592082589b69d97dea1cdcb9f77",
+  "observerUnchangedAllBoards": true,
+  "canonicalSHA256": "2f36db1ad2a8b12a4ad454d124d4130bf7423ac510bd764863d97fbbd7cd8d6c",
+  "canonicalUnchanged": true,
+  "liveLocalZoneProcesses": []
+}

@@ -1,0 +1,76 @@
+{
+  "days": 120,
+  "unmeasuredDay200": true,
+  "year": "해 1만 잼",
+  "arms": {
+    "off": {
+      "head": "14319ffc90ffaf6a939e0322bb12c4bec5a93700",
+      "actualChildFlag": "0",
+      "actualCap": "unset",
+      "dayMs": 250,
+      "continuousSegments": 1,
+      "elapsedSec": 768.153,
+      "sourcesUnchanged": true,
+      "snapshots": {
+        "60": {
+          "population": 2287,
+          "starved": 0,
+          "empty": 0,
+          "farmCells": 15956,
+          "dryCells": 12772,
+          "clearBodyMinutes": 965373.643125,
+          "duplicateCompletions": 23
+        },
+        "120": {
+          "population": 4916,
+          "starved": 0,
+          "empty": 0,
+          "farmCells": 30445,
+          "dryCells": 24013,
+          "clearBodyMinutes": 3110008.4071875024,
+          "duplicateCompletions": 65
+        }
+      }
+    },
+    "on": {
+      "head": "929e628a659ef06ed2ba3afa1fa926d936b65ede",
+      "actualChildFlag": "1",
+      "actualCap": "unset",
+      "dayMs": 250,
+      "continuousSegments": 1,
+      "elapsedSec": 846.896,
+      "sourcesUnchanged": true,
+      "snapshots": {
+        "60": {
+          "population": 2287,
+          "starved": 0,
+          "empty": 0,
+          "farmCells": 15959,
+          "dryCells": 12774,
+          "clearBodyMinutes": 497086.78640625,
+          "duplicateCompletions": 0
+        },
+        "120": {
+          "population": 4916,
+          "starved": 0,
+          "empty": 0,
+          "farmCells": 30456,
+          "dryCells": 24023,
+          "clearBodyMinutes": 1444412.4735937503,
+          "duplicateCompletions": 0
+        }
+      }
+    }
+  },
+  "ratios": {
+    "60": {
+      "populationOnOverOff": 1,
+      "populationOverFivePercent": false
+    },
+    "120": {
+      "populationOnOverOff": 1,
+      "populationOverFivePercent": false
+    }
+  },
+  "timingNote": "Observer hrtime timing fields are virtual (T745), excluded. Only external supervisor elapsedSec is wall time. clearBodyMinutes is native game person-minutes, including travel/work on clear tasks."
+}
