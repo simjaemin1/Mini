@@ -1,0 +1,13 @@
+{
+  "status": "inconclusive: readiness hook produced no scenario outputs after >3 minutes, beyond documented approximate run time; not counted as main PASS or FAIL",
+  "ownedProcessGroup": 2832,
+  "owned": [
+    "   2832    2832 bash -c cd /workspace/Mini-T1977-main; /workspace/scratch/node-v22.23.4-linux-x64/bin/node scripts/test-t2186-meal-journal.js > /workspace/Mini-T1531/\uacc4\uce21/T1977_2026-12-14/main-t2186.log 2>&1; echo $? > /workspace/Mini-T1531/\uacc4\uce21/T1977_2026-12-14/main-t2186.exit",
+    "   2833    2832 /workspace/scratch/node-v22.23.4-linux-x64/bin/node scripts/test-t2186-meal-journal.js",
+    "   2847    2832 /workspace/scratch/node-v22.23.4-linux-x64/bin/node /workspace/Mini-T1977-main/server/zone.js",
+    "   2848    2832 /workspace/scratch/node-v22.23.4-linux-x64/bin/node /workspace/Mini-T1977-main/server/zone.js",
+    "   2849    2832 /workspace/scratch/node-v22.23.4-linux-x64/bin/node /workspace/Mini-T1977-main/server/zone.js",
+    "   2850    2832 /workspace/scratch/node-v22.23.4-linux-x64/bin/node /workspace/Mini-T1977-main/server/zone.js",
+    "   2851    2832 /workspace/scratch/node-v22.23.4-linux-x64/bin/node /workspace/Mini-T1977-main/server/zone.js"
+  ]
+}

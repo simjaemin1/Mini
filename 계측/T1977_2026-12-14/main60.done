@@ -1,0 +1,24 @@
+{
+  "rc": 0,
+  "elapsedSec": 336.174,
+  "endUTC": "2026-12-14T04:18:41.492Z",
+  "sourcesUnchanged": true,
+  "sources": {
+    "server/villages.js": "27cbf08b2b8f9fd62a52df2ffba145a3c01b8d7d963670d17899dcede5ffe13e",
+    "server/zone.js": "eab91e4cd94e85dce4dff6e8b2bedda5f9aea5ca72becfb108c0863aa6a862bb",
+    "server/bandits.js": "52dcd377aa301bed89c3c6ef17bc7ea8f250faba927ad4f4cdac94471a959657",
+    "server/war-snapshot-host.js": "07ec39260c20f18aab15731a59641a65477373e062aed868ef5d2fda19c3d455",
+    "server/village-site-rows.js": null,
+    "server/zone-local-db.js": "105ceb965ea570b5602df197173b7862043ad7abd5e24798ce4070851e0489cb",
+    "sim/economy-sim.js": "d0620a694965199d2e29bbc6909fabfc9ec5e004cc2b0fa6f6b30ea059aac096",
+    "sim/economy-sim-v2.js": "0e34d3c8eb774b63480a73a1ee9d6d794e14ec61e256a2888e6f972bd69279f5",
+    "sim/war-core.js": "cf2ba2bc52cffaa9cc77fa86560b99feff76829f22433f8feb15933bd15f9bc6"
+  },
+  "childrenAfterCleanup": [],
+  "recoveredCompletion": true,
+  "recoveryReason": "Original exec session and supervisor disappeared during tool update; detached timeout completed and remains OS zombie. No board rerun. Exit from /proc/<pid>/stat field52, progress.done and all output validation. elapsed is runner start-to-end, excludes lost wrapper overhead.",
+  "osStat": "2421 (timeout) Z 1 2421 2421 0 -1 4227340 253 3000183 0 0 0 0 36446 1368 20 0 1 0 79780 0 0 18446744073709551615 0 0 0 0 0 0 90119 3145728 90119 1 0 0 17 3 0 0 0 0 0 0 0 0 0 0 0 0 0",
+  "remainingZombies": [
+    "   2421    2421    2421 Zs   [timeout] <defunct>"
+  ]
+}

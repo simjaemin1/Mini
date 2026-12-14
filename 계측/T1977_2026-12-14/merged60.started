@@ -1,0 +1,33 @@
+{
+  "label": "merged60",
+  "command": [
+    "node",
+    "/workspace/Mini-T1531/scripts/t1308-long-run.js",
+    "60",
+    "1020",
+    "--every",
+    "60",
+    "--dir",
+    "/workspace/scratch/t1977/merged60",
+    "--tag",
+    "merged"
+  ],
+  "timeoutSec": 1790,
+  "startUTC": "2026-12-14T04:13:05Z",
+  "sourceRoot": "/workspace/Mini-T1531",
+  "head": "d46842aa21ad11b7171a4654124c9c2122047000",
+  "observerSHA256": "79eb405fc29c1a59810b2d6f4c67501ddb73b592082589b69d97dea1cdcb9f77",
+  "sources": {
+    "server/villages.js": "42c4ea6f3c357a1df06273aa607043d5cd15710e084c3ce4b6d82fe5d12c0a0a",
+    "server/zone.js": "e3183fa374ffd4ce3e4097da7a44bc0592a1c99e31af09d47cc598803d9b0127",
+    "server/bandits.js": "31cd8906426ea24f6773a93665e81435e471bf7298aa3dccb11790ffa77abbf9",
+    "server/war-snapshot-host.js": "2c4a3561f57607e7638f91f71ec1b2108ec660c7b8feccec05859e8822e5f3cb",
+    "server/village-site-rows.js": "10116dbe272e87fb541adf9cbec89b2593ddafcca45bd7c83437f6e1f143dc61",
+    "server/zone-local-db.js": "6e5e78cb6a64504d4628680ab10c2ecf2903f53c9a139c3a7c8c7c4b5df384b4",
+    "sim/economy-sim.js": "d0620a694965199d2e29bbc6909fabfc9ec5e004cc2b0fa6f6b30ea059aac096",
+    "sim/economy-sim-v2.js": "0e34d3c8eb774b63480a73a1ee9d6d794e14ec61e256a2888e6f972bd69279f5",
+    "sim/war-core.js": "cf2ba2bc52cffaa9cc77fa86560b99feff76829f22433f8feb15933bd15f9bc6"
+  },
+  "activeLocalSimulationBefore": [],
+  "node": "v22.23.4"
+}

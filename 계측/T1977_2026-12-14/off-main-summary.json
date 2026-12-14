@@ -1,0 +1,439 @@
+{
+  "left": "main60",
+  "right": "merged60",
+  "leftHead": "d6cf0c9ea4fe1c24a920485ed0921c876bf81e91",
+  "rightHead": "d46842aa21ad11b7171a4654124c9c2122047000",
+  "days": 60,
+  "actualCap": "unset",
+  "dayMs": 250,
+  "economicSameDays": 60,
+  "economicDifferentDays": [],
+  "sideChangedDayFields": [
+    {
+      "day": 1,
+      "field": "pop"
+    },
+    {
+      "day": 2,
+      "field": "pop"
+    },
+    {
+      "day": 3,
+      "field": "pop"
+    },
+    {
+      "day": 4,
+      "field": "pop"
+    },
+    {
+      "day": 5,
+      "field": "pop"
+    },
+    {
+      "day": 6,
+      "field": "pop"
+    },
+    {
+      "day": 7,
+      "field": "pop"
+    },
+    {
+      "day": 8,
+      "field": "pop"
+    },
+    {
+      "day": 9,
+      "field": "pop"
+    },
+    {
+      "day": 10,
+      "field": "pop"
+    },
+    {
+      "day": 11,
+      "field": "pop"
+    },
+    {
+      "day": 12,
+      "field": "pop"
+    },
+    {
+      "day": 13,
+      "field": "pop"
+    },
+    {
+      "day": 14,
+      "field": "pop"
+    },
+    {
+      "day": 15,
+      "field": "pop"
+    },
+    {
+      "day": 16,
+      "field": "pop"
+    },
+    {
+      "day": 17,
+      "field": "pop"
+    },
+    {
+      "day": 18,
+      "field": "pop"
+    },
+    {
+      "day": 19,
+      "field": "pop"
+    },
+    {
+      "day": 20,
+      "field": "pop"
+    },
+    {
+      "day": 21,
+      "field": "pop"
+    },
+    {
+      "day": 22,
+      "field": "pop"
+    },
+    {
+      "day": 23,
+      "field": "pop"
+    },
+    {
+      "day": 24,
+      "field": "_dryN"
+    },
+    {
+      "day": 24,
+      "field": "pop"
+    },
+    {
+      "day": 25,
+      "field": "_dryN"
+    },
+    {
+      "day": 25,
+      "field": "pop"
+    },
+    {
+      "day": 26,
+      "field": "_dryN"
+    },
+    {
+      "day": 26,
+      "field": "pop"
+    },
+    {
+      "day": 27,
+      "field": "_dryN"
+    },
+    {
+      "day": 27,
+      "field": "pop"
+    },
+    {
+      "day": 28,
+      "field": "_dryN"
+    },
+    {
+      "day": 28,
+      "field": "pop"
+    },
+    {
+      "day": 29,
+      "field": "_dryN"
+    },
+    {
+      "day": 29,
+      "field": "pop"
+    },
+    {
+      "day": 30,
+      "field": "_dryN"
+    },
+    {
+      "day": 30,
+      "field": "pop"
+    },
+    {
+      "day": 31,
+      "field": "_dryN"
+    },
+    {
+      "day": 31,
+      "field": "pop"
+    },
+    {
+      "day": 32,
+      "field": "_dryN"
+    },
+    {
+      "day": 32,
+      "field": "pop"
+    },
+    {
+      "day": 33,
+      "field": "_dryN"
+    },
+    {
+      "day": 33,
+      "field": "pop"
+    },
+    {
+      "day": 34,
+      "field": "_dryN"
+    },
+    {
+      "day": 34,
+      "field": "pop"
+    },
+    {
+      "day": 35,
+      "field": "_dryN"
+    },
+    {
+      "day": 35,
+      "field": "pop"
+    },
+    {
+      "day": 36,
+      "field": "_dryN"
+    },
+    {
+      "day": 36,
+      "field": "pop"
+    },
+    {
+      "day": 37,
+      "field": "_dryN"
+    },
+    {
+      "day": 37,
+      "field": "pop"
+    },
+    {
+      "day": 38,
+      "field": "_dryN"
+    },
+    {
+      "day": 38,
+      "field": "pop"
+    },
+    {
+      "day": 39,
+      "field": "_dryN"
+    },
+    {
+      "day": 39,
+      "field": "pop"
+    },
+    {
+      "day": 40,
+      "field": "_dryN"
+    },
+    {
+      "day": 40,
+      "field": "pop"
+    },
+    {
+      "day": 41,
+      "field": "_dryN"
+    },
+    {
+      "day": 41,
+      "field": "pop"
+    },
+    {
+      "day": 42,
+      "field": "_dryN"
+    },
+    {
+      "day": 42,
+      "field": "pop"
+    },
+    {
+      "day": 43,
+      "field": "_dryN"
+    },
+    {
+      "day": 43,
+      "field": "pop"
+    },
+    {
+      "day": 44,
+      "field": "_dryN"
+    },
+    {
+      "day": 44,
+      "field": "pop"
+    },
+    {
+      "day": 45,
+      "field": "_dryN"
+    },
+    {
+      "day": 45,
+      "field": "pop"
+    },
+    {
+      "day": 46,
+      "field": "_dryN"
+    },
+    {
+      "day": 46,
+      "field": "pop"
+    },
+    {
+      "day": 47,
+      "field": "_dryN"
+    },
+    {
+      "day": 47,
+      "field": "pop"
+    },
+    {
+      "day": 48,
+      "field": "_dryN"
+    },
+    {
+      "day": 48,
+      "field": "pop"
+    },
+    {
+      "day": 49,
+      "field": "_dryN"
+    },
+    {
+      "day": 49,
+      "field": "pop"
+    },
+    {
+      "day": 50,
+      "field": "_dryN"
+    },
+    {
+      "day": 50,
+      "field": "pop"
+    },
+    {
+      "day": 51,
+      "field": "_dryN"
+    },
+    {
+      "day": 51,
+      "field": "pop"
+    },
+    {
+      "day": 52,
+      "field": "_dryN"
+    },
+    {
+      "day": 52,
+      "field": "pop"
+    },
+    {
+      "day": 53,
+      "field": "_dryN"
+    },
+    {
+      "day": 53,
+      "field": "pop"
+    },
+    {
+      "day": 54,
+      "field": "_dryN"
+    },
+    {
+      "day": 54,
+      "field": "pop"
+    },
+    {
+      "day": 55,
+      "field": "_dryN"
+    },
+    {
+      "day": 55,
+      "field": "pop"
+    },
+    {
+      "day": 56,
+      "field": "_dryN"
+    },
+    {
+      "day": 56,
+      "field": "pop"
+    },
+    {
+      "day": 57,
+      "field": "_dryN"
+    },
+    {
+      "day": 57,
+      "field": "pop"
+    },
+    {
+      "day": 58,
+      "field": "_dryN"
+    },
+    {
+      "day": 58,
+      "field": "pop"
+    },
+    {
+      "day": 59,
+      "field": "_dryN"
+    },
+    {
+      "day": 59,
+      "field": "pop"
+    },
+    {
+      "day": 60,
+      "field": "_dryN"
+    },
+    {
+      "day": 60,
+      "field": "pop"
+    }
+  ],
+  "sideOutsidePopDry": [],
+  "popChangedDays": 60,
+  "dryChangedDays": 37,
+  "eightSame": true,
+  "eight": {
+    "left": {
+      "pop": 2287,
+      "dead": 0,
+      "ever": 51,
+      "weapQ": 83,
+      "expand": 0,
+      "board": 335,
+      "toolQ": 3217.6,
+      "preserve": 31.7,
+      "grain": 10926.9
+    },
+    "right": {
+      "pop": 2287,
+      "dead": 0,
+      "ever": 51,
+      "weapQ": 83,
+      "expand": 0,
+      "board": 335,
+      "toolQ": 3217.6,
+      "preserve": 31.7,
+      "grain": 10926.9
+    }
+  },
+  "runHashSame": true,
+  "actualChildFlags": {
+    "left": [
+      "0"
+    ],
+    "right": [
+      "0"
+    ]
+  },
+  "exactWorldSame": false
+}

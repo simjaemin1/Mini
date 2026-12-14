@@ -1,0 +1,8 @@
+
+=== T2186 구제 한 끼 → 곳간 거래 일지(`T1984_DOOR_JOURNAL`) ===
+
+① 글자
+  ✓ 일지 들머리 = 곳간 뺌 앞 · 일지 줄 또는 종전 `t1005Save(vil,'meal')` = 뺌 뒤 · 먹임 앞  {"iB":950,"iW":1078,"iS":1337,"iE":1555}
+  ✓ 미끼 자리가 한 곳씩 · 내보낸 문 = `_t1996Write` 그대로(새 표 · 새 저장 꼴 0)
+(node:2833) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

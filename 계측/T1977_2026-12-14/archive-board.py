@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,tarfile,shutil,sqlite3,sys
 from pathlib import Path
 base=Path('/workspace/scratch/t1977');out=Path(__file__).resolve().parent
-label=sys.argv[1];assert label in ('main60','merged60','on60-warm','on60-cold','off200','on200')
+label=sys.argv[1];assert label in ('main60','merged60','off60-cold','on60-warm','on60-cold','off60-lean0','off60-cheap0','on60-lean0','on60-cheap0','off200','on200','off120','on120')
 root=base/label;assert root.resolve().parent==base
 assert json.loads((root/'progress.json').read_text())['done']
 for db in root.rglob('w.db'):

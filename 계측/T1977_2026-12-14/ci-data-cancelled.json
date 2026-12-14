@@ -1,0 +1,52 @@
+{
+  "head": "d46842aa21ad11b7171a4654124c9c2122047000",
+  "runId": 49210689245,
+  "conclusion": "cancelled",
+  "jobs": [
+    {
+      "id": 151389452805,
+      "name": "바뀐 자리 (문서만이면 아래 잡 건너뜀)",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 151389536626,
+      "name": "CI 문 (필수 체크 하나)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 151389537755,
+      "name": "단위 회귀 ${{ matrix.shard }} (반드시 초록)",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 151389537763,
+      "name": "옛 코드 빨강 (새 하네스는 옛 제품 위에서 빨강)",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 151389537766,
+      "name": "긴 판 (만진 것만 · 차례로)",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 151389538637,
+      "name": "러너 자가 검사 · 게이트 셋 · 하네스 규약",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 151389538987,
+      "name": "서버 하네스 ${{ matrix.srv }} (차례로 · 반드시 초록)",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 151389539412,
+      "name": "지켜보는 하나 (배지 안 깸)",
+      "conclusion": "cancelled"
+    }
+  ],
+  "sourceMergeRun": {
+    "head": "701c127cf44d9d1529236d5d91ec0f41684ac66b",
+    "runId": 49210710668
+  },
+  "note": "Data-head run was cancelled; the later-created run for the merge commit is queued. Native code/test/workflow contents are identical between these commits."
+}
