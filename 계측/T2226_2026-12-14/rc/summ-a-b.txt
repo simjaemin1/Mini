@@ -1,0 +1,60 @@
+
+== a · 놀이 19.8분 · 날 마감(listen 뒤 초) 2 · 50ms 넘음 256 · 100 11 · 500 1 · 1초 1 · 입장 앞(부팅) 11개 최대 760
+  마을 몸: 200개 · 합 11906 ms · 최대 127
+  저장(원자 저장): 1개 · 합 2097 ms · 최대 2097
+  그 밖: 20개 · 합 1282 ms · 최대 89
+  교역로(다시 셈 · 걸음 길): 17개 · 합 991 ms · 최대 83
+  날 마감 · 그 밖 하루 조각: 6개 · 합 598 ms · 최대 221
+  접속 · 청크: 6개 · 합 416 ms · 최대 98
+  캐러밴 몸(걷기 · 길 다시 찾기): 5개 · 합 365 ms · 최대 103
+  GC: 1개 · 합 111 ms · 최대 111
+   2097 ms @134.3s 마감 +132.0초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:27353 · self _t1340Enc villages.js:1672 373 ; serializeEcon villages.js:2084 282
+   221 ms @116.0s 마감 +113.7초 · 날 마감 · 그 밖 하루 조각 | tickTradeV2Steps economy-sim-v2.js:2290 · self _t1625PriceTable economy-sim-v2.js:714 22 ; tickTradeV2Steps economy-sim-v2.js:2290 17
+   127 ms @368.9s 마감 +366.6초 · 마을 몸 | _t1518NpcCold zone.js:12455 · self shelterAt villages.js:26877 16 ; outdoorCold weather.js:322 11
+   120 ms @679.4s 마감 +677.2초 · 마을 몸 | _t2128OutStep zone.js:12493 · self _bldNear zone.js:13700 10 ; shelterAt villages.js:26877 9
+   120 ms @1038.7s 마감 +1036.4초 · 마을 몸 | _t2128Env zone.js:12480 · self shelterAt villages.js:26877 6 ; _t2128Env zone.js:12480 6
+   116 ms @314.9s 마감 +312.6초 · 마을 몸 | _t1518NpcCold zone.js:12455 · self shelterAt villages.js:26877 13 ; _t1518NpcCold zone.js:12455 13
+   111 ms @228.1s 마감 +225.8초 · GC | - · self (garbage collector) 94 ; (anon) observe:351 3
+   104 ms @121.4s 마감 +119.1초 · 날 마감 · 그 밖 하루 조각 | _scanSteps events.js:744 · self _targetV2 economy-sim-v2.js:1054 23 ; computeShadowPrices economy-sim-v2.js:1211 18
+
+== bx · 놀이 20분 · 날 마감(listen 뒤 초) 2 · 50ms 넘음 399 · 100 15 · 500 1 · 1초 1 · 입장 앞(부팅) 25개 최대 685
+  마을 몸: 336개 · 합 20416 ms · 최대 265
+  저장(원자 저장): 1개 · 합 2405 ms · 최대 2405
+  그 밖: 32개 · 합 2065 ms · 최대 130
+  교역로(다시 셈 · 걸음 길): 12개 · 합 776 ms · 최대 110
+  날 마감 · 그 밖 하루 조각: 8개 · 합 770 ms · 최대 207
+  캐러밴 몸(걷기 · 길 다시 찾기): 5개 · 합 377 ms · 최대 107
+  접속 · 청크: 4개 · 합 253 ms · 최대 67
+  GC: 1개 · 합 118 ms · 최대 118
+   2405 ms @147.8s 마감 +145.6초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:27353 · self _t1340Enc villages.js:1672 399 ; serializeEcon villages.js:2084 329
+   265 ms @389.7s 마감 +387.5초 · 마을 몸 | generateChunkResources chunk.js:680 · self generateChunkResources chunk.js:680 20 ; (garbage collector) 19
+   219 ms @425.8s 마감 +423.5초 · 마을 몸 | generateChunkResources chunk.js:680 · self generateChunkResources chunk.js:680 17 ; (garbage collector) 17
+   207 ms @140.9s 마감 +138.7초 · 날 마감 · 그 밖 하루 조각 | tickTradeV2Steps economy-sim-v2.js:2290 · self _t1625PriceTable economy-sim-v2.js:714 34 ; _targetV2 economy-sim-v2.js:1054 21
+   130 ms @94.4s 마감 +92.1초 · 그 밖 | (anon) zone.js:22334 · self _t1861Cold zone.js:12443 2 ; _t1322Skip zone.js:6666 2
+   122 ms @78.9s 마감 +76.7초 · 날 마감 · 그 밖 하루 조각 | _t427Reach villages.js:20494 · self (garbage collector) 31 ; queryRect quadtree.js:67 27
+   122 ms @923.0s 마감 +920.8초 · 그 밖 | _t1518NpcCold zone.js:12455 · self (garbage collector) 15 ; coldStep body.js:980 9
+   118 ms @253.6s 마감 +251.3초 · GC | - · self (garbage collector) 83 ; (anon) observe:351 3
+
+== 두 판 다 난 덩이(같은 갈래 · 같은 끝 두 함수) — 최대 ms 순
+  2097 / 2405 ms (1 / 1개) · 저장(원자 저장) | _warSnapAtomicSave villages.js:27353
+  221 / 207 ms (1 / 1개) · 날 마감 · 그 밖 하루 조각 | tickTradeV2Steps economy-sim-v2.js:2290
+  127 / 115 ms (171 / 278개) · 마을 몸 | _t1518NpcCold zone.js:12455
+  111 / 118 ms (1 / 1개) · GC | -
+  89 / 130 ms (12 / 8개) · 그 밖 | (anon) zone.js:22334
+  83 / 110 ms (2 / 3개) · 교역로(다시 셈 · 걸음 길) | (anon) zone.js:22334
+  120 / 76 ms (26 / 35개) · 마을 몸 | _t2128OutStep zone.js:12493
+  74 / 73 ms (8 / 7개) · 교역로(다시 셈 · 걸음 길) | _t1518NpcCold zone.js:12455
+  67 / 100 ms (1 / 1개) · 날 마감 · 그 밖 하루 조각 | (anon) zone.js:22334
+  83 / 67 ms (2 / 3개) · 접속 · 청크 | updateActiveChunks zone.js:911
+  64 / 122 ms (5 / 14개) · 그 밖 | _t1518NpcCold zone.js:12455
+  103 / 60 ms (3 / 2개) · 캐러밴 몸(걷기 · 길 다시 찾기) | _t1320Link villages.js:8109
+  58 / 67 ms (1 / 2개) · 그 밖 | updateActiveChunks zone.js:911
+  64 / 57 ms (1 / 1개) · 날 마감 · 그 밖 하루 조각 | _t1063Bnd villages.js:4088
+  56 / 68 ms (5 / 2개) · 교역로(다시 셈 · 걸음 길) | _t1861Cold zone.js:12443
+== 한 판에만
+  a만 104 ms (1개) · 날 마감 · 그 밖 하루 조각 | _scanSteps events.js:744
+  a만 120 ms (1개) · 마을 몸 | _t2128Env zone.js:12480
+  bx만 122 ms (2개) · 날 마감 · 그 밖 하루 조각 | _t427Reach villages.js:20494
+  bx만 107 ms (1개) · 캐러밴 몸(걷기 · 길 다시 찾기) | tickCaravanBodies villages.js:8232
+  bx만 103 ms (6개) · 마을 몸 | _actEntitiesAtCell zone.js:390
+  bx만 265 ms (2개) · 마을 몸 | generateChunkResources chunk.js:680
