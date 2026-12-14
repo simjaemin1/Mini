@@ -1,0 +1,4 @@
+const fs=require('fs');const ld=(D)=>{const r=new Map();let names;for(const f of fs.readdirSync(D).filter(f=>/^seg-\d+\.json\.t740\.json$/.test(f)).sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4)))){const o=JSON.parse(fs.readFileSync(D+'/'+f));names=o.names;for(const x of o.days)if(!r.has(x.d))r.set(x.d,x);}return {r,names};};
+const U=ld(process.argv[2]),C=ld(process.argv[3]);const out=[];
+for(const [d,x] of U.r){const y=C.r.get(d);if(!y)continue;const ks=[...new Set([...Object.keys(x.f),...Object.keys(y.f)])].filter(k=>x.f[k]!==y.f[k]&&!['_bxQ','_site'].includes(k));if(ks.length){out.push([d,ks]);if(out.length>=10)break;}}
+for(const [d,ks] of out){console.log('날',d,ks.map(k=>{const a=U.r.get(d).f[k]||'',b=C.r.get(d).f[k]||'';const v=[];for(let i=0;i<U.names.length;i++)if(a.slice(6*i,6*i+6)!==b.slice(6*i,6*i+6))v.push(U.names[i]);return k+'['+v.slice(0,4).join(',')+(v.length>4?'…'+v.length:'')+']'}).join(' '))}

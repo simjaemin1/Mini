@@ -63,7 +63,7 @@
     ctx.drawImage(sp, x - sp._ox, y - sp._oy);
     // ★[T1630] 윗면 눈(벽 · 문 · 울타리 · 상자 · 작업대 · 모닥불 …) — 실내 셋(바닥 · 침상 · 화덕)은 지붕 아래라 안 얹는다.
     //   값 = 이 건물 자리의 `_snowCover`(`drawBuildingIso` 머리가 `_t1630BA` 에 둔다 · 건물 그리기 밖에선 0).
-    if (!_T1630_INDOOR[key]) _snowOver(ctx, sp, x - sp._ox, y - sp._oy, null, null, _t1630BA, 'cap', key.charCodeAt(0) === 119 && key.charCodeAt(1) === 97 ? 'wall' : 'furniture');   // 'wa…' = 벽(wall_n · wall_e)
+    if (!_T1630_INDOOR[key]) _snowOver(ctx, sp, x - sp._ox, y - sp._oy, null, null, _t1630BA, 'cap', key.charCodeAt(0) === 119 && key.charCodeAt(1) === 97 ? 'wall' : 'furniture', _t1630BX, _t1630BY);   // 'wa…' = 벽(wall_n · wall_e)
     return true;
   }
   const _T1630_INDOOR = { floor: 1, bed: 1, hearth: 1 };   // ★[T1630] 지붕 아래(실내) 그림 — 눈 0
@@ -83,7 +83,58 @@
     }
     return clFloorCellMap.has(`${Math.floor(wx / 32)}_${Math.floor(wy / 32)}_${f}`);
   }
-  let _t1630BA = 0;   // ★[T1630] 지금 그리는 건물 자리의 눈(0..1) — `drawBuildingIso` 가 세우고 렌더 고리가 그 건물 뒤 0 으로 내린다
+  // ★[T2110 덧 · 시안] 밤에 타는 불이 둘레를 밝힌다 — 주소 꼬리표 `?T2110_FIRE_GLOW=1`(작게) · `=2`(크게) · **끔 기본**(꼬리표가 없으면 아래 T2110 줄이 하나도 안 돈다 = 화면 무변).
+  //   불 = 모닥불(서버 `data.fire.lit` 가 거짓이 아닌 것 — 관리 밖 불은 늘 탄다) · 움집 실내 화덕(3×3 · 6×4). 지붕이 덮인 집 안의 불은 안 밝힌다(새는 빛 0).
+  let T2110_FIRE_GLOW = (() => { try { const v = new URLSearchParams(location.search).get('T2110_FIRE_GLOW'); return v === '1' ? 1 : (v === '2' ? 2 : 0); } catch (e) { return 0; } })();
+  //   ★[T2115] 꼬리표가 있을 때만 그림 판이 한 페이지에서 팔을 바꿔 찍는다(`window.__t2110Set(0|1|2, 문 0|1)` — 같은 자리 · 같은 순간 · 같은 줌).
+  //   덧 = 지붕 덮인 집 안에 불이 있으면 그 집 남벽 가운데(문 칸)에 같은 구멍 하나(새 수 0 · 반지름 그대로) — `&T2115_DOOR=1` 또는 위 손잡이.
+  let T2115_DOOR = 0;
+  if (T2110_FIRE_GLOW) { try { T2115_DOOR = new URLSearchParams(location.search).get('T2115_DOOR') === '1' ? 1 : 0; } catch (e) {} window.__t2110Set = (g, d) => { T2110_FIRE_GLOW = g | 0; T2115_DOOR = d ? 1 : 0; }; }
+  const _t2110G = [];   // 이 프레임 타는 불 [화면 x, 화면 y, 세계 x, 세계 y, …] — drawBuildingIso 가 쌓고 밤 칠(34-m-renderloop)이 쓰고 비운다
+  let _t2110Roofs = [];   // 이 프레임 지붕 덮인 집 렉트(세계 px) [x0, y0, x1, y1, …]
+  let _t2110C = null;   // 밤 칠 사본 캔버스(꼬리표 켬에서만 만든다)
+  //   밤 칠(34-m-renderloop 의 nightGrad 그대로)을 사본 캔버스에 칠하고 불 자리마다 둥근 구멍(바닥 꼴 — 아이소 타원)을 낸 뒤 덮는다 + 따뜻한 빛 한 겹.
+  //   반지름은 새 수라 시안 둘: 작게 80 · 크게 170(화면 px). 지붕이 덮인 집 렉트 안의 불은 건너뛴다.
+  function _t2110Night(grad, W, H, dk) {
+    const cv = ctx.canvas;
+    if (!_t2110C) _t2110C = document.createElement('canvas');
+    if (_t2110C.width !== cv.width || _t2110C.height !== cv.height) { _t2110C.width = cv.width; _t2110C.height = cv.height; }
+    const o = _t2110C.getContext('2d'), R = T2110_FIRE_GLOW === 2 ? 170 : 80, Rf = _t2110Roofs, G = _t2110G, pts = [];
+    for (let i = 0; i < G.length; i += 4) {
+      let roofed = false;
+      for (let j = 0; j < Rf.length; j += 4) if (G[i + 2] >= Rf[j] && G[i + 2] < Rf[j + 2] && G[i + 3] >= Rf[j + 1] && G[i + 3] < Rf[j + 3]) { roofed = true; break; }
+      if (!roofed) pts.push(G[i], G[i + 1]);
+    }
+    let doors = 0;
+    if (T2115_DOOR) for (let j = 0; j < Rf.length; j += 4) {   // ★[T2115 덧] 지붕 덮인 집 안에 불이 있으면 남벽 가운데(문 칸 — 움집 x0+2·3 · 큰집 x0+3·4 사이)에 구멍 하나
+      let f = -1;
+      for (let i = 0; i < G.length; i += 4) if (G[i + 2] >= Rf[j] && G[i + 2] < Rf[j + 2] && G[i + 3] >= Rf[j + 1] && G[i + 3] < Rf[j + 3]) { f = i; break; }
+      if (f < 0) continue;
+      const a = w2i((Rf[j] + Rf[j + 2]) / 2, Rf[j + 3]), b = w2i(G[f + 2], G[f + 3]);   // 화면 자리 = 그 불의 화면 자리 + 아이소 차(카메라 몫이 같다)
+      pts.push(G[f] + (a.x - b.x), G[f + 1] + (a.y - b.y)); doors++;
+    }
+    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, cv.width, cv.height);
+    o.setTransform(ctx.getTransform());
+    o.fillStyle = grad; o.fillRect(0, 0, W, H);
+    o.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < pts.length; i += 2) {
+      const x = pts[i], y = pts[i + 1], g = o.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(0.45, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = g; o.beginPath(); o.ellipse(x, y, R, R * 0.6, 0, 0, Math.PI * 2); o.fill();
+    }
+    o.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_t2110C, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < pts.length; i += 2) {
+      const x = pts[i], y = pts[i + 1], g = ctx.createRadialGradient(x, y, 0, x, y, R * 0.7);
+      g.addColorStop(0, `rgba(255,140,50,${(0.22 * dk).toFixed(3)})`); g.addColorStop(1, 'rgba(255,140,50,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, R * 0.7, R * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    window.__t2110Glow = { n: G.length / 4, lit: pts.length / 2 - doors, doors, R };
+    G.length = 0;
+  }
+  let _t1630BA = 0, _t1630BX = 0, _t1630BY = 0;   // ★[T1648 ③] BX · BY = 그 건물 세계 자리(깊이 판 면마다 덮인 몫)   // ★[T1630] 지금 그리는 건물 자리의 눈(0..1) — `drawBuildingIso` 가 세우고 렌더 고리가 그 건물 뒤 0 으로 내린다
   // 아직 안 온 렌더 = **점선 빈 칸**(설계 §1-5 "아이콘 없는 품목은 이모지가 아니라 점선 빈 칸").
   //   8종이 각자 도형을 들고 있던 자리를 이 하나로 대신한다 — 폴백 도형을 두면 정본이 둘이 된다.
   function drawPropPending(x, y) {
@@ -145,21 +196,21 @@
 
   function drawBuildingIso(x, y, type, building, wx, wy) {
     _propsEnsure();
-    _t1630BA = _snowCover(wx, wy);   // ★[T1630] 이 건물 자리의 눈 한 값(끔 · 0 = 0 — 아래 눈 칠이 다 첫 줄에서 돌아간다)
+    _t1630BA = _snowCover(wx, wy); _t1630BX = wx; _t1630BY = wy;   // ★[T1630] 이 건물 자리의 눈 한 값(끔 · 0 = 0 — 아래 눈 칠이 다 첫 줄에서 돌아간다)
     if (_t1630BA > 0 && _t1630Indoor(type, building, wx, wy)) _t1630BA = 0;   // 지붕 아래(실내) — 눈 0   // ★[T67] 가구 스프라이트 최초 1회 적재 시작(비동기 — 오는 동안은 점선 빈 칸)
     if (type === 'vtile') {
       // ★[실체화 동기 — 랩 정본] 마을 지면 타일: yard=부지 원판(다짐 흙), plaza=큰집 마당 광장, garden=텃밭(이랑)
       const kind = (building?.data?.kind) || 'yard';
       // ★[텃밭 3D — 에셋 10차] 이랑·새싹 타일(1셀 정합 스프라이트). 미로드 시 아래 벡터 이랑 폴백.
       if (kind === 'garden' && drawCellSpriteAt('yard_garden', x, y)) {
-        _snowOver(ctx, BRIDGE_SPRITES.yard_garden, x - BRIDGE_DRAW_PX / 2, y - BRIDGE_DRAW_PX / 2, BRIDGE_DRAW_PX, BRIDGE_DRAW_PX, _t1630BA, 'lit', 'yard');   // ★[T1630] 텃밭 눈
+        _snowOver(ctx, BRIDGE_SPRITES.yard_garden, x - BRIDGE_DRAW_PX / 2, y - BRIDGE_DRAW_PX / 2, BRIDGE_DRAW_PX, BRIDGE_DRAW_PX, _t1630BA, 'lit', 'yard', _t1630BX, _t1630BY, 'furrow');   // ★[T1630] 텃밭 눈
         return;
       }
       if (kind !== 'garden' && _tileYardC) {
         // ★생성형 텍스처 실셀 다이아(64×32) — 마당·광장이 이어진 다짐 지면으로 읽힘(구 반크기 점묘 폐지)
         const _yc = kind === 'plaza' ? _tilePlazaC : _tileYardC;
-        ctx.drawImage(_yc, x - 32, y - 16);
-        _snowOver(ctx, _yc, x - 32, y - 16, 64, 32, _t1630BA, 'flat', 'yard');   // ★[T1630] 흙 마당 · 광장 눈(땅 눈과 같은 색 · 같은 값)
+        if (!_snowHides(_yc, 'flat', 'yard', _t1630BA, _t1630BX, _t1630BY)) ctx.drawImage(_yc, x - 32, y - 16);   // ★[T1648 ④] 눈이 통째로 덮으면 밑 마당은 안 그린다
+        _snowOver(ctx, _yc, x - 32, y - 16, 64, 32, _t1630BA, 'flat', 'yard', _t1630BX, _t1630BY);   // ★[T1630] 흙 마당 · 광장 눈(땅 눈과 같은 색 · 같은 값)
         return;
       }
       ctx.beginPath();
@@ -189,7 +240,7 @@
           const _dx = (_d.x0 - 0.5) * CL_BUILDING_SIZE - building.x, _dy = (_d.y0 - 0.5) * CL_BUILDING_SIZE - building.y;
           const _ax2 = x + (_dx - _dy), _ay2 = y + (_dx + _dy) * 0.5;
           ctx.drawImage(_sp, _ax2 - _sp._ox, _ay2 - _sp._oy);
-          _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site');   // ★[T1630] 움집터 윗면 눈
+          _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site', _t1630BX, _t1630BY);   // ★[T1630] 움집터 윗면 눈
           ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center';
           ctx.fillText(`움집터 ${st}/4단계 (클릭=시공)`, x, y - 18);
           ctx.textAlign = 'left';
@@ -273,7 +324,7 @@
           const _dx = (_d.x0 - 0.5) * CL_BUILDING_SIZE - building.x, _dy = (_d.y0 - 0.5) * CL_BUILDING_SIZE - building.y;
           const _ax2 = x + (_dx - _dy), _ay2 = y + (_dx + _dy) * 0.5;
           ctx.drawImage(_sp, _ax2 - _sp._ox, _ay2 - _sp._oy);
-          _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site');   // ★[T1630] 노 · 숯가마 · 우물 윗면 눈
+          _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site', _t1630BX, _t1630BY);   // ★[T1630] 노 · 숯가마 · 우물 윗면 눈
           const _kko2 = (_d.kind) === 'bloomery' ? '괴련로' : '노(爐)';
           ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center';
           const _jb = done ? _jobBar(building, x, y) : null;
@@ -314,7 +365,7 @@
           const _dx = (_d.x0 - 0.5) * CL_BUILDING_SIZE - building.x, _dy = (_d.y0 - 0.5) * CL_BUILDING_SIZE - building.y;
           const _ax2 = x + (_dx - _dy), _ay2 = y + (_dx + _dy) * 0.5;
           ctx.drawImage(_sp, _ax2 - _sp._ox, _ay2 - _sp._oy);
-          _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site');   // ★[T1630] 노 · 숯가마 · 우물 윗면 눈
+          _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site', _t1630BX, _t1630BY);   // ★[T1630] 노 · 숯가마 · 우물 윗면 눈
           ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#e6d6b6'; ctx.textAlign = 'center';
           { const _jb = done ? _jobBar(building, x, y) : null;
             ctx.fillText(done ? (_jb ? (_jb.p >= 1 ? '숯가마 — 클릭=수거' : `숯가마 탄화 중 ${_jb.remain}초`) : '숯가마 — 클릭=장입')
@@ -357,7 +408,7 @@
         const _dx = (_d.x0 - 0.5) * CL_BUILDING_SIZE - building.x, _dy = (_d.y0 - 0.5) * CL_BUILDING_SIZE - building.y;
         const _ax2 = x + (_dx - _dy), _ay2 = y + (_dx + _dy) * 0.5;
         ctx.drawImage(_sp, _ax2 - _sp._ox, _ay2 - _sp._oy);
-        _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site');   // ★[T1630] 노 · 숯가마 · 우물 윗면 눈
+        _snowOver(ctx, _sp, _ax2 - _sp._ox, _ay2 - _sp._oy, null, null, _t1630BA, 'cap', 'site', _t1630BX, _t1630BY);   // ★[T1630] 노 · 숯가마 · 우물 윗면 눈
       } else {   // 그림이 아직 안 왔다 — 터 점선 마름모만(다른 터의 폴백과 같은 결)
         ctx.beginPath();
         ctx.moveTo(x, y - 10); ctx.lineTo(x + 22, y); ctx.lineTo(x, y + 10); ctx.lineTo(x - 22, y); ctx.closePath();
@@ -411,7 +462,7 @@
         const _sc = cropSprite(data.dry ? 0 : 1, data.crop);
         if (_sc) {
           ctx.drawImage(_sc, x - _sc._ox, y - _sc._oy);   // ★[T101] 앵커 정본 · 델타 0
-          _snowOver(ctx, _sc, x - _sc._ox, y - _sc._oy, null, null, _t1630BA, 'soil', 'farm');   // ★[T1630] 밭 눈(앵커 둘레 칸 다이아)
+          _snowOver(ctx, _sc, x - _sc._ox, y - _sc._oy, null, null, _t1630BA, 'soil', 'farm', _t1630BX, _t1630BY);   // ★[T1630] 밭 눈(앵커 둘레 칸 다이아)
         } else {
           drawPropPending(x, y);
         }
@@ -431,7 +482,7 @@
           ctx.fillStyle = 'rgba(0,0,0,0.30)';
           ctx.beginPath(); ctx.ellipse(x, y + 4, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
           ctx.drawImage(_cs, x - _cs._ox, y - _cs._oy);   // ★[T101] 앵커 정본 · 델타 0
-          _snowOver(ctx, _cs, x - _cs._ox, y - _cs._oy, null, null, _t1630BA, 'soil', 'farm');   // ★[T1630] 밭 눈
+          _snowOver(ctx, _cs, x - _cs._ox, y - _cs._oy, null, null, _t1630BA, 'soil', 'farm', _t1630BX, _t1630BY);   // ★[T1630] 밭 눈
           if (isReady) {
             ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
             ctx.fillStyle = '#9adb6e'; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 2;
@@ -488,6 +539,7 @@
           if (!drawPropBody('hearth', x, y)) drawPropPending(x, y);
           ctx.fillStyle = '#ff9a4a'; ctx.fillRect(x - 2, y - 2, 4, 3);     // 잉걸 — 상태
           ctx.fillStyle = '#ffd27a'; ctx.fillRect(x - 1, y - 1, 2, 1);
+          if (T2110_FIRE_GLOW) _t2110G.push(x, y - 2, wx, wy);   // ★[T2110 덧] 밤 불빛 시안(끔 기본)
         }
         return;
       }
@@ -505,6 +557,7 @@
           if (!drawPropBody('campfire', x, y)) drawPropPending(x, y);
           ctx.fillStyle = '#ff9a4a'; ctx.fillRect(x - 2, y - 2, 4, 3);     // 잉걸 — 상태(6×4 실내 화덕과 같은 결)
           ctx.fillStyle = '#ffd27a'; ctx.fillRect(x - 1, y - 1, 2, 1);
+          if (T2110_FIRE_GLOW) _t2110G.push(x, y - 2, wx, wy);   // ★[T2110 덧] 밤 불빛 시안(끔 기본)
         }
       }
       // ★층 표시는 **몸체가 아니라 진단**이다(14.49-e7ak DEBUG). 몸체를 스프라이트로 옮기면서
@@ -581,6 +634,7 @@
       if (!drawPropBody('campfire', x, y)) drawPropPending(x, y);
       if (building && building.data && building.data.fire && building.data.fire.lit === false) { /* ★[T1565] 꺼진 불 — 몸체(화덕돌 · 재)만 남고 불꽃 층을 안 그린다 */ } else {
       const FB = y - 10;                       // 불꽃 밑동 = 몸체 꼭대기
+      if (T2110_FIRE_GLOW) _t2110G.push(x, FB - 4, wx, wy);   // ★[T2110 덧] 밤 불빛 시안(끔 기본)
       const tt = performance.now() * 0.008;
       const flicker = Math.sin(tt) * 1.5;
       ctx.fillStyle = '#ff6a2a';

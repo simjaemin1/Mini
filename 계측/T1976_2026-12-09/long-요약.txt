@@ -1,0 +1,4 @@
+=== 러너 요약 ===
+  통과 12: test-nippon-boot.js test-harness-lint.js test-seed-hp.js test-t1342-gate-home.js test-t1345-body-day.js test-t1392-first-lot.js test-t1403-small-hut.js test-t1403-walk-arrow.js test-t1351-mine-clock.js test-t1903-snap-cheap.js test-t1642-wood-share.js test-t1942-snap-lean.js
+  실패 0: 없음
+  걸린 시간 상위(초): test-t1642-wood-share.js 663 · test-t1351-mine-clock.js 465 · test-t1903-snap-cheap.js 393 · test-t1345-body-day.js 256 · test-t1942-snap-lean.js 241 · test-t1342-gate-home.js 102 · test-harness-lint.js 101 · test-t1403-small-hut.js 95 · test-t1403-walk-arrow.js 89 · test-nippon-boot.js 73

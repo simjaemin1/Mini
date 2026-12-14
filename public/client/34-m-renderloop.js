@@ -8,6 +8,7 @@
     _t1630Frame();              // ★[T1630] 눈 층 — 프레임 머리(마스크 몫 · 셈 넘기기 · 훅 한 번) · 그리기 0(10-r1-terrain)
     // 14.51: 진행 중 build/dismantle 작업 갱신 (3초 timer)
     updateBuildAction();
+    _ldDrew = true;             // ★[T1657] 여기까지 왔으면 이 판은 세계를 그린다 — 첫 그림 계기(`00-const` `_ldFrame`)가 이 판부터 센다
 
     // 카메라/본인 스프라이트는 보간 위치(myAbsRender)를 사용 → 30Hz 예측을 60fps로 부드럽게.
     // (충돌/로직은 계속 myAbsPredicted 사용 — render 좌표만 보간.)
@@ -450,6 +451,7 @@
     if (_fcS) window._strmAcc = (window._strmAcc || 0) + (performance.now() - _strmT0);   // ★[T1446] 개울
     // === 2) 엔티티 수집 (depth sort용) ===
     const renderables = [];
+    if (T2110_FIRE_GLOW) { _t2110Roofs = []; _t2110G.length = 0; }   // ★[T2110 덧] 밤 불빛 시안 — 프레임마다 새로(끔 기본)
     const renderT = performance.now() - INTERP_DELAY_MS;
     // ★[배치 20 A] 산 세그먼트 — 엔티티와 **같은 목록**에 태워 z 정렬한다(앵커 wx+wy).
     //   따로 그리면 산 뒤에 선 사람이 산 위로 뜬다.
@@ -1002,6 +1004,7 @@
       //   화면 픽셀 비교와 **둘 다** 봐야 자명 통과를 막는다(계약만 보면 렌더가 틀려도 통과한다).
       if (_hutRs.length) window.__cutawayDbg = { lcx: _myLcx, lcy: _myLcy, zone: (c.meta && c.meta.id) || null,
         rects: _hutRs.map((h) => ({ r: h.r.slice(), roofOn: !!h.roofOn })) };
+      if (T2110_FIRE_GLOW) for (const h of _hutRs) if (h.roofOn) _t2110Roofs.push(ox + h.r[0] * CL_BUILDING_SIZE, oy + h.r[1] * CL_BUILDING_SIZE, ox + (h.r[2] + 1) * CL_BUILDING_SIZE, oy + (h.r[3] + 1) * CL_BUILDING_SIZE);   // ★[T2110 덧] 지붕 덮인 집(그 안 불은 안 밝힘)
       if (_fcS) _bdMs += performance.now() - _bdT0;   // ★[T1446] 건물 훑기(움집 렉트 · 컷어웨이 훅 포함)
       for (const m of c.mobs.values()) {
         const pos = sampleAt(m.buf, renderT, m.x, m.y);
@@ -1470,6 +1473,11 @@
         const c2 = toScreen(w2i(item.rcx + 32, item.rcy + 32).x, w2i(item.rcx + 32, item.rcy + 32).y);
         const d2 = toScreen(w2i(item.rcx, item.rcy + 32).x, w2i(item.rcx, item.rcy + 32).y);
         ctx.fillStyle = item.lv >= 2 ? 'rgba(168,134,88,0.42)' : 'rgba(150,124,86,0.26)';
+        // ★[T1972] 땅 눈 무늬와 같은 눈금(q/Q · `_gtSnowPaint`) — 이어진 몫을 쓰면 눈금이 같은 두 깊이 사이에서 틴트만 옅어져 길 층 휘도가 0.1 내려갔다(e2e-snow-layers (나) v 단조)
+        if (_t1686F()) {   // ★[T1963 · 판정 122] 눈 발길이 켜진 서버 — 길 틴트도 그 칸 땅 눈 아래로 숨는다(발길 0 길 = 둘레처럼 흼 · 많이 밟혀 흙이 드러난 만큼만 틴트). 끔 · 옛 서버 = 위 줄 그대로
+          const _rw = item.rcx + 16, _rh = item.rcy + 16, _rd = _snowCmAt(_rw, _rh);
+          if (_rd > 0) { const _rq = Math.min(T1648_Q, Math.round(_snowCoverOf(_rd * _t1686Ratio(_t1686NAt(_rw, _rh)), 'sgrass') * T1648_Q)), _ra = (item.lv >= 2 ? 0.42 : 0.26) * (1 - _rq / T1648_Q); ctx.fillStyle = item.lv >= 2 ? `rgba(168,134,88,${_ra})` : `rgba(150,124,86,${_ra})`; }
+        }
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(d2.x, d2.y); ctx.closePath(); ctx.fill();
       } else if (item.kind === 'mtseg') {
         _mtDraw(ctx, item, toScreen);
@@ -1591,7 +1599,9 @@
         }
         // §19/§2 4파: 영토 크립 링 — econ land.size(매일 1셀 단위 성장)의 등가 반경(호박색 점선·sim_village_day 갱신).
         //   공간 실물화(bnd)는 시딩 스냅샷(부채 — 계획서 §2) — 이 링이 경제 영토의 '현재 크기'를 정직 표시.
-        if (v.tr && _cellSeen(v.cx, v.cy)) {   // ★크립 링도 중심 셀을 본 마을만
+        //   ★[T2158] 서버 땅 테두리(`v.b` · T1063 = 지금 `_terrSet`)가 있으면 이 원은 안 그린다 — 원 밖 땅 칸이 51마을 평균 22 %(보고 T2146)라
+        //     손님이 원을 선으로 믿고 원 밖 · 땅 안에서 주웠다가 눈총을 받았다. 땅 칸은 위 초록 테두리 하나로 말한다(칸 `onbLandAt` 도 같은 칸).
+        if (v.tr && !(v.b && v.b.length) && _cellSeen(v.cx, v.cy)) {   // ★크립 링도 중심 셀을 본 마을만 · 테두리 없는 구DB 마을만
           ctx.strokeStyle = 'rgba(222,202,132,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]);
           ctx.beginPath();
           for (let a2 = 0; a2 <= 28; a2++) { const th = a2 / 28 * Math.PI * 2; const p = sc(v.cx * S + 16 + Math.cos(th) * v.tr, v.cy * S + 16 + Math.sin(th) * v.tr); if (a2 === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }
@@ -1635,6 +1645,10 @@
         else if (item.r.type === 'sapling') drawSaplingIso(s.x, s.y, item.r.r || 4, item.r.h || 20, item.ax, item.ay, item.r.sp);
         else if (item.r.type === 'rock') drawRockIso(s.x, s.y, item.ax, item.ay, rockShrinkK(item.r));   // ★[T1126] 남은 몸만큼(끔 = 1)
         else if (item.r.type === 'berry_bush') drawBerryBushIso(s.x, s.y, item.ax, item.ay);
+        // ★[T2210] 야생 군락 셋 — 종전엔 이 갈래가 없어 서버가 보낸 개체가 그려지지 않았다(우클릭 · E 만 닿음)
+        else if (item.r.type === 'mushroom_patch') drawGroveIso('mushroom', s.x, s.y, item.ax, item.ay);
+        else if (item.r.type === 'greens_patch') drawGroveIso('greens', s.x, s.y, item.ax, item.ay);
+        else if (item.r.type === 'beehive') drawGroveIso('hive', s.x, s.y, item.ax, item.ay);
         else if (item.r.type === 'water_pool') drawWaterPoolIso(s.x, s.y);
         else if (item.r.type === 'herb') drawHerbIso(s.x, s.y, item.ax, item.ay);
         else if (item.r.type === 'ore') drawOreIso(s.x, s.y, item.ax, item.ay);
@@ -1841,8 +1855,8 @@
       } else if (item.kind === 'hutroof') {
         // ★v3 반수혈 움집 지붕 — 베이크 스프라이트 1장(전 움집 공용). 앵커=지붕 로컬 원점 iso.
         const s = toScreen(item.iso.x, item.iso.y);
-        { const _rimg = item.img || _hutRoofC; ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
-          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof'); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
+        { const _rimg = item.img || _hutRoofC; if (item.gran || !_snowHides(_rimg, 'roof', 'roof', _snowCover(item.wx, item.wy), item.wx, item.wy)) ctx.drawImage(_rimg, s.x - _rimg._ox, s.y - _rimg._oy);   // ★[T1648 ④] 눈이 지붕을 통째로 덮으면 밑 이엉은 안 그린다   // ★[에셋 2차] 움집·큰집 지붕·곳간 통짜 공용 합성
+          _snowOver(ctx, _rimg, s.x - _rimg._ox, s.y - _rimg._oy, null, null, _snowCover(item.wx, item.wy), item.gran ? 'lit' : 'roof', item.gran ? 'granary' : 'roof', item.wx, item.wy); }   // ★[T1630] 지붕 눈 — 지붕만 그린 판은 물매 전부 · 곳간 통짜는 빛 받은 물매만
       } else if (item.kind === 'stair_cell') {
         // 14.49-e7ah: stair cell N의 8 sub-step만 그림. z-sort 정확.
         const s = toScreen(item.iso.x, item.iso.y);
@@ -2395,8 +2409,11 @@
       nightGrad.addColorStop(0, `rgba(10, 18, 40, ${0.05 * dk})`);  // 중심도 살짝 어둡게
       nightGrad.addColorStop(0.5, `rgba(8, 14, 32, ${0.45 * dk})`);
       nightGrad.addColorStop(1, `rgba(4, 8, 20, ${0.85 * dk})`);
+      if (T2110_FIRE_GLOW && _t2110G.length) _t2110Night(nightGrad, W, H, dk);   // ★[T2110 덧] 밤 불빛 시안(끔 기본 — 꼬리표 없으면 아래 종전 두 줄)
+      else {
       ctx.fillStyle = nightGrad;
       ctx.fillRect(0, 0, W, H);
+      }
     }
     _mtStage(ctx, 'F_밤후');
 
@@ -2518,10 +2535,12 @@
     }
 
     // === 5) 인접 존 방향 화살표 (4방향) ===
-    drawNeighborArrow(pConn.meta.east, '동');
-    drawNeighborArrow(pConn.meta.west, '서');
-    drawNeighborArrow(pConn.meta.north, '북');
-    drawNeighborArrow(pConn.meta.south, '남');
+    //   ★[T2190] 이름표 = 방위말 정본(`public/dir-word.js` · 세계 동 · 서 · 북 · 남 → 화면에서 보는 쪽) · 화살 자리는 그대로(세계 자리 투영)
+    const _nbW = (dx, dy, old) => (typeof DirWord !== 'undefined' && DirWord && DirWord.dirWord) ? DirWord.dirWord(dx, dy) : old;
+    drawNeighborArrow(pConn.meta.east, _nbW(1, 0, '동'));
+    drawNeighborArrow(pConn.meta.west, _nbW(-1, 0, '서'));
+    drawNeighborArrow(pConn.meta.north, _nbW(0, -1, '북'));
+    drawNeighborArrow(pConn.meta.south, _nbW(0, 1, '남'));
     // === 5a) ★[T110] 쓰러진 사람 방향 화살 — 안개 위 UI 층(인접 존 화살과 같은 자리·같은 문법) ===
     window.__downedArrowN = drawDownedArrows();
     window.__followArrowN = drawFollowArrow();   // ★[T147] 따라가기 화살 — 외침과 같이 뜬다

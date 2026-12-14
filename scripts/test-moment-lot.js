@@ -314,11 +314,15 @@ if (process.env.T732_SUB === 't748') {
       };
       //   ★[T795] 낼 것 — 종전 나무. 나무가 귀한 세계(T784 켬 기본 — 시드 7 · 200일 마을0 나무 한 개 값 > 내줄 밀 전부)에선 거래소가 규칙대로
       //     거절해 표본이 안 선다 ⇒ 받기가 서는 첫 재료(차례 고정 · 결정론 · 나무가 서면 종전 그대로).
-      for (const g of ['wood', 'stone', 'flint', 'hide', 'bone', 'clay', 'fiber', 'leather']) {
+      //   ★[T2178 덧 · 2026-12-13] 낼 양도 고른다 — 그 뒤 켬 기본이 된 갈래들로 이 픽스처 세계의 받을 식량(연어)이 귀해져, 낼 것 6 개로는 여덟 재료 모두
+      //     "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다."(받을 낱개 0 · 실행 거절)였다(main 글자로도 같음 · 제품 결함 아님 — 거래소가 규칙대로 말한 것).
+      //     ⇒ 재료마다 6 → 12 → 24 → 48 개로 올려 **받기가 서고 상한에 안 걸리는**(낸 것 = 낼 것) 첫 양을 쓴다(차례 고정 · 결정론 · 6 에서 서면 종전 그대로).
+      let GQ = 6;
+      outer: for (const g of ['wood', 'stone', 'flint', 'hide', 'bone', 'clay', 'fiber', 'leather']) {
         if (!D.toEcon.get(g)) continue;
         give = g; gItem = D.toEcon.get(g);
-        const t = res ? run(res, 6, 0) : null;
-        if (!t || (t.x && t.x.ok)) break;
+        if (!res) break;
+        for (const n of [6, 12, 24, 48]) { const t = run(res, n, 0); if (t.x && t.x.ok && t.x.give === n) { GQ = n; break outer; } }
       }
       const b = Trade.board(W0.L, econV2, W0.vil, 0, null, null, TK);
       const row = (r) => { const o = (b.rows || []).find((x) => x.res === r); return o ? { sell: o.sell, stock: o.stock } : null; };
@@ -326,7 +330,7 @@ if (process.env.T732_SUB === 't748') {
       const nk = (b.rows || []).filter((o) => o.res !== give && D.toEcon.get(o.res) && !(K.kcalOf(D.toEcon.get(o.res)) > 0) && o.sell >= 5).sort((x, y) => (x.num || 0) - (y.num || 0) || y.sell - x.sell)[0];
       const nres = nk ? nk.res : null;
       out.trade = { give, res, item, kcal: item ? K.kcalOf(item) : 0, DAY: K.DAY_KCAL, nres, board: { res: row(res), food: row('food'), nk: nres ? row(nres) : null },
-        a: res ? run(res, 6, 0) : null, food: run('food', 12, 0), nk: nres ? run(nres, 6, 0) : null, want: res ? run(res, 0, 5) : null };
+        a: res ? run(res, GQ, 0) : null, gq: GQ, food: run('food', 12, 0), nk: nres ? run(nres, 6, 0) : null, want: res ? run(res, 0, 5) : null };
     }
     out.gl = GL.stats();
     out.lots = Lots.stats();
@@ -787,8 +791,8 @@ say('\n⑪ [T748] 배선 — 켬일 때만 닿는 줄 · 끄면 안 꽂는다(�
   const code = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/\s\/\/.*$/, '')).join('\n');
   const VS = code('server/villages.js'), BS = code('server/bandits.js'), ES = code('sim/economy-sim.js'), WS = code('sim/war-core.js'), E2 = code('sim/economy-sim-v2.js'), TS = code('server/trade.js');
   ok(/_T732_ON \? Trade\.board\(state\.ledger, state\.econV2, g\.vil, vid \| 0, inventory, numeraire, _kcal\(\)\) : Trade\.board\(/.test(VS)
-    && /_T732_ON \? \{ want: \(opts && opts\.want\) \|\| 0, perItem: per, takeKcal: _kcal\(\) \} : \{ want: \(opts && opts\.want\) \|\| 0, perItem: per \}/.test(VS)
-    && /\.\.\.\(_T732_ON \? \{ takeKcal: _kcal\(\) \} : \{\}\)/.test(VS),
+    && /_T732_ON \? \{ want: \(opts && opts\.want\) \|\| 0, perItem: per, takeKcal: (?:t2081Kcal\()?_kcal\(\)\)? \} : \{ want: \(opts && opts\.want\) \|\| 0, perItem: per \}/.test(VS)   // ★[T2178 덧] T2081 이 견적 · 실행 쪽을 `t2081Kcal(_kcal())` 로 감쌈(사냥 고기 먹음 짝 · 켬일 때만 닿는 줄은 그대로)
+    && /\.\.\.\(_T732_ON \? \{ takeKcal: (?:t2081Kcal\()?_kcal\(\)\)? \} : \{\}\)/.test(VS),
     '★⑩ 거래소 세 문(시세 · 견적 · 실행)이 켬일 때만 `takeKcal`(kcal 정본)을 넘긴다 · 끄면 종전 인수 그대로');
   ok(/function _takeConv\(K, item\) \{/.test(TS) && /K\.itemsOf\(item, u\)/.test(TS) && /K\.econUnitsOf\(item, n\)/.test(TS) && !/Math\.floor\(plan\.took\)\s*;/.test(TS.replace(/conv \? conv\.items\(plan\.took\)\.items : Math\.floor\(plan\.took\)/, '')),
     '⑩ 받는 쪽 환산은 정본 짝 둘(`itemsOf` · `econUnitsOf`) — 새 수 0 · 끔 갈래는 종전 `Math.floor`');

@@ -37,7 +37,9 @@ function yearOfDay(day) { try { const E = _events(); if (E && E.springYearOf) re
 // ── 되돌림 손잡이 ────────────────────────────────────────────────────────────
 // `T135_TREES=0` 이면 이 층 전체가 잠든다 — 종 축·열매·부등식·채집 실체가 전부 꺼지고
 // 세계는 T134 이전과 **비트 동일**하게 돈다(하네스가 그걸 검사한다).
-const ON = () => _num('T135_TREES', 1) !== 0;
+let _onK = null;   // ★[T2249 덧] 한 번 깸 안에서만 쥔 손잡이(`knobScope` · 깸 밖은 종전처럼 부를 때마다 읽음 · 값 무변)
+const ON = () => (_onK !== null ? _onK : _num('T135_TREES', 1) !== 0);
+function knobScope(fn) { if (_onK !== null) return fn(); _onK = _num('T135_TREES', 1) !== 0; try { return fn(); } finally { _onK = null; } }
 
 // ★계절 이름은 events 정본의 것을 쓴다. 표의 `fs` 는 0봄 1여름 2가을 3겨울(랩 순서)이라
 //   그 순서만 여기서 이름으로 옮긴다 — 계절 **길이·경계**는 한 자도 안 적는다.
@@ -309,6 +311,6 @@ module.exports = {
   attachToWorld, forageTake, annualFruitBudget, treeCountOf, SIZE_MEAN,
   ON, get, ids, fruitIds, koOf, leafPack, koSourceSize, woodOf, charOf, fruitOf, fruitYieldOf, isFruitTree,
   matureYearsOf, fruitItems, fruitSeasonOf, seasonOfDay, yearDays, yearOfDay,
-  speciesAt, stageYearsOf, fruitSettle, fruitTake, fellOK,
+  speciesAt, stageYearsOf, fruitSettle, fruitTake, fellOK, knobScope,
   MATURE_MODE, _axes: DATA._axes,
 };

@@ -1,0 +1,11 @@
+// an49.js 라벨=dir/tag ... — 판 수 · 집 덫 수 · 세 마을 날 50 걸음 표
+const fs=require('fs');
+const ld=(p)=>{const dir=p.slice(0,p.lastIndexOf('/')),t=p.slice(p.lastIndexOf('/')+1);const f=fs.readdirSync(dir).find(x=>x.startsWith(t+'.o49.')&&!x.endsWith('err'));return JSON.parse(fs.readFileSync(dir+'/'+f));};
+const sbc=(p)=>{const dir=p.slice(0,p.lastIndexOf('/')),t=p.slice(p.lastIndexOf('/')+1);try{const s=dir+'/sbc/'+t;const f=fs.readdirSync(s).find(x=>/^sbc-\d+\.json$/.test(x));const j=JSON.parse(fs.readFileSync(s+'/'+f));let fd=null;try{fd=JSON.parse(fs.readFileSync(s+'/'+f.replace('.json','.fd-deaths.json'))).fdDeadTot}catch(e){}return {pop:j.eight.pop,empty:j.empty,fd};}catch(e){return {};}};
+const runs=process.argv.slice(2).map(a=>{const [l,p]=a.split('=');return {l,O:ld(p),S:sbc(p)};});
+console.log('## 판 수\n\n| 판 | 사람 400 | 굶어 죽음 | 빈 | 집 덫 마을 수 날 100 · 250 · 400 | 날 400 덫 마을 |\n|---|---|---|---|---|---|');
+for(const r of runs){const tr=(d)=>{const x=r.O.TRAP.find(q=>q[0]===d);return x?x[1]:'-'};const t4=r.O.TRAP.find(q=>q[0]===400);console.log(`| ${r.l} | ${r.S.pop!=null?r.S.pop.toLocaleString('en-US'):'-'} | ${r.S.fd??'-'} | ${r.S.empty??'-'} | ${tr(100)} · ${tr(250)} · ${tr(400)} | ${t4&&t4[2]?t4[2].join(' ')||'0':'-'} |`);}
+for(const V of runs[0].O.TV){console.log(`\n## ${V}\n\n| 판 | 날 | 사람 | 집 칸 | 집 상한 | 넓힘(누계) | 자리 K(slot) · N÷slot | 집 문 닫힌 날 | 지은 집(주거 오른 몫 합) | 곳간 나무(평균) | 들어온 나무(실어 옴 · 되사 옴) | 털린 나무 | 나무꾼(평균) | 기근 블록 조건 날 | 출생 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|`);
+ for(const r of runs){let prev=null;const D=r.O.D;for(let d=50;d<=400;d+=50){const W=D.filter(q=>q[0]>d-50&&q[0]<=d&&q[1][V]);if(!W.length)continue;const e=W[W.length-1][1][V];let g=0,up=0,wd=0,inn=0,own=0,rd=0,lj=0,fam=0,b=0;let ph=null;const p0=D.find(q=>q[0]===d-50);if(p0&&p0[1][V])ph=p0[1][V][1];
+  for(const [dd,R] of W){const x=R[V];g+=x[3];if(ph!=null&&x[1]>ph)up+=x[1]-ph;ph=x[1];wd+=x[7];inn+=x[8];own+=x[9];rd+=x[10];lj+=x[11];fam+=x[13];b+=x[14];}
+  const n=W.length;console.log(`| ${r.l} | ${d} | ${e[0]} | ${e[1].toFixed(1)} | ${e[2]??'-'} | ${e[5]} | ${e[6]} · ${e[6]?(e[0]/e[6]).toFixed(2):'-'} | ${g}/${n} | ${up.toFixed(1)} | ${(wd/n).toFixed(1)} | ${inn.toFixed(0)} · ${own.toFixed(0)} | ${rd.toFixed(0)} | ${(lj/n).toFixed(1)} | ${fam}/${n} | ${b} |`);}}}

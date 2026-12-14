@@ -1,0 +1,74 @@
+{
+ "range": 48,
+ "vil": {
+  "농촌22": {
+   "cells": 8846,
+   "waterCells": 581,
+   "bushes": 2,
+   "types": {
+    "berry_bush": 2
+   },
+   "bushWater": 0,
+   "fresh": 0,
+   "sea": 0,
+   "nearestFirstChange": 0,
+   "nearestFirstChangeFresh": 0,
+   "ex": []
+  },
+  "어촌1": {
+   "cells": 4394,
+   "waterCells": 446,
+   "bushes": 7,
+   "types": {
+    "berry_bush": 7
+   },
+   "bushWater": 2,
+   "fresh": 2,
+   "sea": 0,
+   "nearestFirstChange": 0,
+   "nearestFirstChangeFresh": 0,
+   "ex": [
+    {
+     "dx": -28,
+     "dy": -11,
+     "bushPx": 37,
+     "water": "fresh",
+     "anySea": false
+    },
+    {
+     "dx": -27,
+     "dy": -10,
+     "bushPx": 38,
+     "water": "fresh",
+     "anySea": false
+    }
+   ]
+  },
+  "광산4": {
+   "cells": 9200,
+   "waterCells": 334,
+   "bushes": 3,
+   "types": {
+    "berry_bush": 3
+   },
+   "bushWater": 0,
+   "fresh": 0,
+   "sea": 0,
+   "nearestFirstChange": 0,
+   "nearestFirstChangeFresh": 0,
+   "ex": []
+  },
+  "임업2": {
+   "cells": 8359,
+   "waterCells": 463,
+   "bushes": 0,
+   "types": {},
+   "bushWater": 0,
+   "fresh": 0,
+   "sea": 0,
+   "nearestFirstChange": 0,
+   "nearestFirstChangeFresh": 0,
+   "ex": []
+  }
+ }
+}

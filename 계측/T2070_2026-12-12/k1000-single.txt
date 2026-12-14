@@ -1,0 +1,16 @@
+0.205 어촌13 {"S":"0.205","Y":3,"who":"vil","hurtNights":2,"hpMin":77,"hpMinAt":"1-4","dead":null}
+0.205 농촌3 {"S":"0.205","Y":3,"who":"vil","hurtNights":3,"hpMin":64,"hpMinAt":"1-10","dead":null}
+0.205 어촌15 {"S":"0.205","Y":3,"who":"vil","hurtNights":3,"hpMin":61,"hpMinAt":"1-12","dead":null}
+0.205 광산2 {"S":"0.205","Y":3,"who":"vil","hurtNights":4,"hpMin":44,"hpMinAt":"1-22","dead":null}
+0.205 광산4 {"S":"0.205","Y":3,"who":"vil","hurtNights":3,"hpMin":44,"hpMinAt":"1-22","dead":null}
+0.205 농촌20 {"S":"0.205","Y":3,"who":"vil","hurtNights":2,"hpMin":42,"hpMinAt":"1-23","dead":null}
+0.205 어촌3 {"S":"0.205","Y":3,"who":"vil","hurtNights":2,"hpMin":44,"hpMinAt":"1-22","dead":null}
+0.205 어촌11 {"S":"0.205","Y":3,"who":"vil","hurtNights":1,"hpMin":58,"hpMinAt":"1-14","dead":null}
+0.135 어촌13 {"S":"0.135","Y":3,"who":"vil","hurtNights":2,"hpMin":16,"hpMinAt":"1-4","dead":null}
+0.135 농촌3 {"S":"0.135","Y":3,"who":"vil","hurtNights":3,"hpMin":0,"hpMinAt":"1-10","dead":"4-1-10"}
+0.135 어촌15 {"S":"0.135","Y":3,"who":"vil","hurtNights":3,"hpMin":0,"hpMinAt":"1-12","dead":"4-1-12"}
+0.135 광산2 {"S":"0.135","Y":3,"who":"vil","hurtNights":3,"hpMin":0,"hpMinAt":"1-10","dead":"4-1-10"}
+0.135 광산4 {"S":"0.135","Y":3,"who":"vil","hurtNights":2,"hpMin":0,"hpMinAt":"1-8","dead":"4-1-8"}
+0.135 농촌20 {"S":"0.135","Y":3,"who":"vil","hurtNights":2,"hpMin":0,"hpMinAt":"1-23","dead":"4-1-23"}
+0.135 어촌3 {"S":"0.135","Y":3,"who":"vil","hurtNights":1,"hpMin":0,"hpMinAt":"1-13","dead":"4-1-13"}
+0.135 어촌11 {"S":"0.135","Y":3,"who":"vil","hurtNights":1,"hpMin":0,"hpMinAt":"1-14","dead":"4-1-14"}

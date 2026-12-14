@@ -13,12 +13,15 @@
 //     (교역 장부 `tradeLog` 는 제품이 날마다 비우니 옮기지 않는다 — 옮기면 지문만 갈린다)
 //   T1308_KEEP_OUT=<파일> — 프로세스가 내려갈 때(멈춤 팔 SIGTERM 뒤 exit) 지금 값을 쓴다(사람 · 마을은 id · 이름으로).
 //   T1308_KEEP_IN=<파일>  — 다시 뜬 판이 준비되는 순간(`state.ready` — 첫 econ 날 앞) 되돌린다.
-//   T1308_KEEP=0 — 이 훅을 안 쓴다(대조).
+//   ★[T2098 2026-12-12 · S1] **기본 끔** — `T1308_KEEP=1` 일 때만 위 넷을 옮긴다(종전 기본). 서버 기준선 세계를 날 100 마다 끊어 이은 400날 판이
+//     이 훅 없이 끊지 않은 정본과 400/400 같다(T2098 · 제품이 교역로 줄 · 길 표 색인 · 도적 길목 기억 · 쉼터 시계를 싣게 된 뒤 · T2086 에서 넷은 400날 값에 안 닿음).
+//     끔이어도 아래 미끼(`T1308_BAIT_RNG=1`)는 그대로 선다 — 하네스 `test-t1308-resume` ③ 이 쓴다.
 //   T1308_BAIT_RNG=1 — (하네스 미끼) 되돌린 뒤 econ 난수 상태를 다른 값으로 덮는다 = "난수 상태를 안 잇는 사본" — 끊고 이은 판이 갈려야 한다(빨강).
 const path = require('path');
 const fs = require('fs');
-if (process.env.T1308_KEEP === '0') return;
-const KOUT = process.env.T1308_KEEP_OUT || '', KIN = process.env.T1308_KEEP_IN || '';
+const KEEP = process.env.T1308_KEEP === '1', BAIT = process.env.T1308_BAIT_RNG === '1';   // ★[T2098] 기본 끔
+if (!KEEP && !BAIT) return;
+const KOUT = KEEP ? (process.env.T1308_KEEP_OUT || '') : '', KIN = process.env.T1308_KEEP_IN || '';
 if (!KOUT && !KIN) return;
 const ROOT = path.join(__dirname, '..');
 const VILL = path.join(ROOT, 'server', 'villages.js');
@@ -41,7 +44,7 @@ if (KOUT) process.on('exit', () => {
   try { const P = pack(s.world); fs.writeFileSync(KOUT, JSON.stringify(P)); STAT.out = { day: P.day, cap: P.cap.length, ed: !!P.ed, nv: !!P.nv }; } catch (e) { console.error('[t1308-keep] 쓰기 실패:', e.message); }
 });
 if (KIN) {
-  let K = null; try { K = JSON.parse(fs.readFileSync(KIN, 'utf8')); } catch (e) { K = null; }
+  let K = null; if (KEEP) { try { K = JSON.parse(fs.readFileSync(KIN, 'utf8')); } catch (e) { K = null; } } else K = {};   // ★[T2098] 끔(미끼만) = 옮길 것 없음
   if (K) {
     const iv = setInterval(() => {
       const s = st(); if (!s || !s.ready || !s.world) return;
@@ -55,7 +58,7 @@ if (KIN) {
         if (!npc || !to) { miss++; continue; }
         cap.push(Object.assign({}, t, { npc, from, to }));
       }
-      W._capTransit = cap;
+      if (KEEP) W._capTransit = cap;
       if (K.ed) W._effDemCache = K.ed;
       if (K.nv) W._nevCache = { day: K.nv.day, px: K.nv.px ? new Map(K.nv.px) : new Map(), val: K.nv.val ? new Map(K.nv.val) : new Map() };
       let nn = 0, nm = 0;

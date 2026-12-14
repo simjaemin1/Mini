@@ -1,0 +1,32 @@
+== day 100
+끔 날 100→109(9날 · CPU 60.1초 · 하루 6.73초) · 켬 날 100→109(9날 · CPU 60.3초 · 하루 6.12초)
+하루당 늘어남 합 -609 ms · 길 규칙 · 원한 글자 41 · 그 밖 -650
+    28 ms/날  (끔 38 → 켬 65)       writeSync :0
+    25 ms/날  (끔 503 → 켬 528)       exec :0
+    23 ms/날  (끔 3 → 켬 26)       _mkHeap sim/path-core.js:59
+    22 ms/날  (끔 18 → 켬 40)       _t1182Walk server/villages.js:7435
+    13 ms/날  (끔 294 → 켬 307)       _t1340Enc server/villages.js:1651
+    13 ms/날  (끔 31 → 켬 44)       _num server/trees.js:20
+    13 ms/날  (끔 0 → 켬 13)  [길] _t1440SegPhys server/villages.js:11727
+    11 ms/날  (끔 33 → 켬 44)       L server/region-profiles.js:149
+    10 ms/날  (끔 3 → 켬 13)       _searchStep sim/path-core.js:360
+     7 ms/날  (끔 33 → 켬 40)       _isPointInRiver server/terrain.js:305
+     7 ms/날  (끔 2 → 켬 9)       _terrBlocked0 server/zone.js:2819
+     6 ms/날  (끔 3 → 켬 9)       _t1182Move server/villages.js:7459
+{"day":100,"d0":100,"d1":109,"cpu":60.1}{"day":100,"d0":100,"d1":109,"cpu":60.3}
+== day 300
+끔 날 300→311(11날 · CPU 60.1초 · 하루 4.92초) · 켬 날 300→310(10날 · CPU 60.6초 · 하루 5.69초)
+하루당 늘어남 합 774 ms · 길 규칙 · 원한 글자 31 · 그 밖 744
+   392 ms/날  (끔 799 → 켬 1190)       (garbage collector) :0
+    93 ms/날  (끔 56 → 켬 150)       post node:inspector:118
+    73 ms/날  (끔 552 → 켬 625)       _t728Meta server/villages.js:26287
+    58 ms/날  (끔 221 → 켬 279)       run :0
+    26 ms/날  (끔 340 → 켬 367)       _warSnapAtomicSave server/villages.js:26168
+    24 ms/날  (끔 397 → 켬 422)       exec :0
+    20 ms/날  (끔 254 → 켬 274)       _t1340Enc server/villages.js:1651
+    19 ms/날  (끔 42 → 켬 61)       _terrPick server/villages.js:10871
+    19 ms/날  (끔 26 → 켬 45)       generateChunkResources server/chunk.js:673
+    18 ms/날  (끔 43 → 켬 61)       territoryBoundary server/villages.js:3792
+    17 ms/날  (끔 13 → 켬 30)       _t1182Walk server/villages.js:7435
+    14 ms/날  (끔 22 → 켬 36)       L server/region-profiles.js:149
+{"day":300,"d0":300,"d1":311,"cpu":60.1}{"day":300,"d0":300,"d1":310,"cpu":60.6}

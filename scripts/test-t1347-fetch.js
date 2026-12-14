@@ -28,6 +28,7 @@
 //
 // 실행: node scripts/test-t1347-fetch.js
 'use strict';
+if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 켬이면 R4 표본 세계(발주 금속 받아 온 줄)가 달라진다(끔 전제 · 다루는 것은 야금공 불이 아님 · 끈 판 30/30)
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');

@@ -172,7 +172,7 @@ out.rev={don:dn&&dn.q,cut:site.cut,rows:rows(),tbl:tbl(),back:JSON.stringify(wor
 log(JSON.stringify(Object.assign(out,{baitN:globalThis.__baitN})));`;
 console.log('\n⑥ 다리만 켠 세계 — T1455 켬 · T1440 끔 · 진짜 존 DB(족보 937)');
 let dbn = 0;
-const BENV = () => ({ ENABLE_VILLAGES: '0', T1438_DECAY: '1', T1455_BRIDGE_DECAY: '1', T527_BRIDGE_ACT: '1', DB_PATH: path.join(TMP, `w${++dbn}.db`), ZONE_ID: 't1495z' });
+const BENV = () => ({ ENABLE_VILLAGES: '0', T1440_ROAD_RULE: '0', T1438_DECAY: '1', T1455_BRIDGE_DECAY: '1', T527_BRIDGE_ACT: '1', DB_PATH: path.join(TMP, `w${++dbn}.db`), ZONE_ID: 't1495z' });
 const R6 = kid(BENV(), BRIDGE());
 const brOk = (r) => !!(r && !r.err && r.on1455 && !r.on1440 && r.cut && r.cut.cut === true && JSON.stringify(r.cut.rows) === '["3_4"]' && r.re.job && r.re.eq && r.re.moved && r.rev.cut === false && r.rev.back);
 const noTbl = (r) => !!(r && !r.err && r.tbl0 === 0 && r.cut.tbl === 0 && r.rev.tbl === 0);

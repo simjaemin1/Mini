@@ -227,7 +227,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, info) => { if (c) pass++; else fail++; console.log(`${c ? '  ✓' : '  ✗'} ${name}${info ? ' — ' + info : ''}`); };
 const run = (mode, scen, bait, env) => {
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, mode, scen, bait || '-'], { cwd: ROOT, encoding: 'utf8', timeout: 900000, maxBuffer: 64 << 20,
-    env: Object.assign({}, process.env, { T1440_ROAD_RULE: '', T1466_ROAD_FAST: '', T1492_ROAD_SLICE: '', T1470_ROAD_PIN: '', T1447_PERSON_GRUDGE: '', T1423_NO_BUILD: '' }, env || {}) });
+    env: Object.assign({}, process.env, { T1440_ROAD_RULE: '0', T1466_ROAD_FAST: '0', T1492_ROAD_SLICE: '0', T1470_ROAD_PIN: '0', T1447_PERSON_GRUDGE: '0', T1423_NO_BUILD: '' }, env || {}) });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: `rc ${r.status} · ${String(r.stderr || '').slice(-900)}` };
   return JSON.parse(line.slice(2));

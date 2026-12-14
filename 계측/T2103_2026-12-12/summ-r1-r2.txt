@@ -1,0 +1,60 @@
+
+== r1 · 놀이 33.2분 · 날 마감(listen 뒤 초) 314, 1753 · 50ms 넘음 26 · 100 20 · 500 5 · 1초 5 · 입장 앞(부팅) 5개 최대 1249
+  날 마감 · 길 하루(roads): 1개 · 합 9304 ms · 최대 9304
+  저장(원자 저장): 2개 · 합 3403 ms · 최대 2184
+  교역로(다시 셈 · 걸음 길): 10개 · 합 3379 ms · 최대 351
+  날 마감 · econ 캐러밴(econ:caravan): 3개 · 합 1738 ms · 최대 1369
+  날 마감 · econ 머리(econ:head): 2개 · 합 1611 ms · 최대 1211
+  날 마감 · 그 밖 하루 조각: 6개 · 합 518 ms · 최대 156
+  날 마감 · 도적 하루: 1개 · 합 207 ms · 최대 207
+  GC: 1개 · 합 92 ms · 최대 92
+   9304 ms @323.0s 마감 +9.3초 · 날 마감 · 길 하루(roads) | villageOfCell villages.js:21018 · self villageOfCell villages.js:21018 5374 ; insertHarvestedSeed zone-local-db.js:347 1392
+   2184 ms @476.2s 마감 +162.6초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:26827 · self saveVillagesAndMeta zone-local-db.js:906 783 ; _t1340Enc villages.js:1672 305
+   1369 ms @469.3s 마감 +155.7초 · 날 마감 · econ 캐러밴(econ:caravan) | dayExposure spoil.js:530 · self rateAtC spoil.js:486 538 ; solarFrac calendar.js:108 144
+   1219 ms @1912.2s 마감 +159.4초 · 저장(원자 저장) | serializeEcon villages.js:1991 · self _t1340Enc villages.js:1672 295 ; serializeEcon villages.js:1991 204
+   1211 ms @313.6s 마감 -0.0초 · 날 마감 · econ 머리(econ:head) | cumExposure spoil.js:570 · self rateAtC spoil.js:486 539 ; temperatureAt economy-sim-v2.js:302 135
+   400 ms @1752.8s 마감 -0.0초 · 날 마감 · econ 머리(econ:head) | _in granary-lots.js:212 · self rateAtC spoil.js:486 176 ; temperatureAt economy-sim-v2.js:302 39
+   351 ms @327.2s 마감 +13.5초 · 교역로(다시 셈 · 걸음 길) | (anon) villages.js:5435 · self isTerrainBlockedLocal zone.js:2929 85 ; w.edgeBlk villages.js:11462 64
+   349 ms @329.3s 마감 +15.6초 · 교역로(다시 셈 · 걸음 길) | (anon) villages.js:5435 · self isTerrainBlockedLocal zone.js:2929 87 ; isDitchTileLocal zone.js:2702 58
+
+== r2 · 놀이 47.3분 · 날 마감(listen 뒤 초) 1150, 2589 · 50ms 넘음 31 · 100 24 · 500 5 · 1초 5 · 입장 앞(부팅) 5개 최대 1309
+  날 마감 · 길 하루(roads): 1개 · 합 8746 ms · 최대 8746
+  저장(원자 저장): 2개 · 합 4718 ms · 최대 2677
+  교역로(다시 셈 · 걸음 길): 10개 · 합 3186 ms · 최대 372
+  날 마감 · econ 캐러밴(econ:caravan): 3개 · 합 1729 ms · 최대 1360
+  날 마감 · econ 머리(econ:head): 2개 · 합 1683 ms · 최대 1236
+  날 마감 · 그 밖 하루 조각: 6개 · 합 507 ms · 최대 166
+  접속 · 청크: 1개 · 합 362 ms · 최대 362
+  그 밖: 1개 · 합 314 ms · 최대 314
+  날 마감 · 도적 하루: 1개 · 합 298 ms · 최대 298
+  캐러밴 몸(걷기 · 길 다시 찾기): 1개 · 합 191 ms · 최대 191
+  GC: 3개 · 합 178 ms · 최대 67
+   8746 ms @1158.8s 마감 +8.8초 · 날 마감 · 길 하루(roads) | villageOfCell villages.js:21018 · self villageOfCell villages.js:21018 4617 ; insertHarvestedSeed zone-local-db.js:347 1698
+   2677 ms @2750.2s 마감 +161.0초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:26827 · self _t1340Enc villages.js:1672 612 ; serializeEcon villages.js:1991 457
+   2041 ms @1312.3s 마감 +162.4초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:26827 · self saveVillagesAndMeta zone-local-db.js:906 674 ; _t1340Enc villages.js:1672 307
+   1360 ms @1305.6s 마감 +155.7초 · 날 마감 · econ 캐러밴(econ:caravan) | dayExposure spoil.js:530 · self rateAtC spoil.js:486 583 ; temperatureAt economy-sim-v2.js:302 138
+   1236 ms @1150.0s 마감 -0.0초 · 날 마감 · econ 머리(econ:head) | cumExposure spoil.js:570 · self rateAtC spoil.js:486 544 ; solarFrac calendar.js:108 132
+   447 ms @2589.2s 마감 -0.0초 · 날 마감 · econ 머리(econ:head) | _in granary-lots.js:212 · self rateAtC spoil.js:486 199 ; temperatureAt economy-sim-v2.js:302 45
+   372 ms @1168.3s 마감 +18.3초 · 교역로(다시 셈 · 걸음 길) | (anon) villages.js:5435 · self isTerrainBlockedLocal zone.js:2929 82 ; w.edgeBlk villages.js:11462 64
+   362 ms @40.4s  · 접속 · 청크 | activateChunk zone.js:1060 · self getVillageFarmInCellRect zone-local-db.js:1131 4 ; isWaterCellLocal terrain.js:353 3
+
+== 두 판 다 난 덩이(같은 갈래 · 같은 끝 두 함수) — 최대 ms 순
+  9304 / 8746 ms (1 / 1개) · 날 마감 · 길 하루(roads) | villageOfCell villages.js:21018
+  2184 / 2677 ms (1 / 2개) · 저장(원자 저장) | _warSnapAtomicSave villages.js:26827
+  1369 / 1360 ms (2 / 2개) · 날 마감 · econ 캐러밴(econ:caravan) | dayExposure spoil.js:530
+  1211 / 1236 ms (1 / 1개) · 날 마감 · econ 머리(econ:head) | cumExposure spoil.js:570
+  400 / 447 ms (1 / 1개) · 날 마감 · econ 머리(econ:head) | _in granary-lots.js:212
+  351 / 372 ms (5 / 3개) · 교역로(다시 셈 · 걸음 길) | (anon) villages.js:5435
+  345 / 360 ms (5 / 6개) · 교역로(다시 셈 · 걸음 길) | w.isBlocked villages.js:11461
+  207 / 298 ms (1 / 1개) · 날 마감 · 도적 하루 | daily bandits.js:1091
+  156 / 166 ms (1 / 2개) · 날 마감 · 그 밖 하루 조각 | stampEntityPx roads.js:158
+  117 / 115 ms (1 / 1개) · 날 마감 · econ 캐러밴(econ:caravan) | computeShadowPrices economy-sim-v2.js:1006
+  79 / 106 ms (1 / 2개) · 날 마감 · 그 밖 하루 조각 | computeShadowPrices economy-sim-v2.js:1006
+  92 / 67 ms (1 / 3개) · GC | -
+  66 / 65 ms (1 / 1개) · 날 마감 · 그 밖 하루 조각 | clearTreesInCells zone.js:6885
+== 한 판에만
+  r1만 1219 ms (1개) · 저장(원자 저장) | serializeEcon villages.js:1991
+  r2만 362 ms (1개) · 접속 · 청크 | activateChunk zone.js:1060
+  r2만 191 ms (1개) · 캐러밴 몸(걷기 · 길 다시 찾기) | _t1320Link villages.js:7818
+  r2만 345 ms (1개) · 교역로(다시 셈 · 걸음 길) | isTerrainBlockedLocal zone.js:2929
+  r2만 314 ms (1개) · 그 밖 | -

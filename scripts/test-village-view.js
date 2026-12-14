@@ -123,7 +123,8 @@ const ITEM_KEYS = (view) => {   // 품목이 서는 자리 전부(④)
   const m1 = lastView();
   ok(!!(m1 && m1.full === true && m1.vid === VID && m1.seq === 1), '열면 `full:true` 한 통(vid · seq 1)', m1 ? `seq ${m1.seq}` : '안 왔다');
   const view = m1 ? m1.view : {};
-  ok(VV.SLOTS.every((k) => k in view) && Object.keys(view).length === VV.SLOTS.length, `칸 ${VV.SLOTS.length}개 — ${VV.SLOTS.join(' · ')}`, Object.keys(view).join(','));
+  const _g1914 = process.env.T1447_PERSON_GRUDGE !== '0' ? ['grudge'] : [];   // ★[T1914] 원한 켬(판정 94)이면 「원한 품은 사람」 칸이 하나 더 — 그 칸만 더 받는다
+  ok(VV.SLOTS.every((k) => k in view) && Object.keys(view).filter((k) => !_g1914.includes(k)).length === VV.SLOTS.length, `칸 ${VV.SLOTS.length}개 — ${VV.SLOTS.join(' · ')}`, Object.keys(view).join(','));
   ok(JSON.stringify(Object.keys(FIX.view).sort()) === JSON.stringify(VV.SLOTS.slice().sort()), '고정 자료(test/fixtures/village-view.json)와 같은 칸 이름');
   ok(VV.isOpen(p), '열림 표지가 섰다');
 

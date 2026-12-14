@@ -37,8 +37,8 @@ const FROZEN = {
     '_t1324From', 'id'],   // ★[T1324] 이웃 존에서 넘어온 econ 사람(장부 줄 — 기록 `migrant` 의 `r.npc`)을 받는 존이 받는 마을 계수기로 다시 매긴다(`villages.js` `_t1324In` — 새 번호 `id` · 옛 번호 `_t1324From`) · 존 몸이 아니다(몸은 `spawnNpc` 가 따로 세운다) · 끔 기본(`T1324_XZ_MIGRATE`)
 };
 
-// ★[T1140 ③-가] 켬 리터럴 머리 줄 — `T1140_HOT_ORDER ? _t1140Lit(…) : ` 가 앞에 붙을 수 있다(같은 칸 · 차례만 — 아래 ⑤ 가 잰다)
-function litHead(Z) { const m = /  const player = (?:T1140_HOT_ORDER \? _t1140Lit\([^)]*\) : )?T806_HOT_INOBJ \? \{[^\n]*\n/.exec(Z); return m ? { i: m.index, n: m[0].length } : { i: -1, n: 0 }; }
+// 켬 리터럴 머리 줄(T806) — [T1922] 앞에 붙던 `T1140_HOT_ORDER ? _t1140Lit(…) : ` 는 걷음
+function litHead(Z) { const m = /  const player = T806_HOT_INOBJ \? \{[^\n]*\n/.exec(Z); return m ? { i: m.index, n: m[0].length } : { i: -1, n: 0 }; }
 function known(Z) {
   const i = Z.indexOf('function _t671Shape(p) {'), j = Z.indexOf('\n}\n', i);
   const shape = new Set([...Z.slice(i, j).matchAll(/p\.([A-Za-z_$][\w$]*) = undefined/g)].map((m) => m[1]));
@@ -95,23 +95,6 @@ ok(bad.length === 0, '★몸 필드 규약 — `npc.` 에 쓰는 이름이 전�
     ok(miss.length === 0 && extra.length > 20 && stray.length === 0 && undef === extra.length, '★[T806 ③] 켬 리터럴 = 끔 리터럴 + 걸음 몸통 칸(전부 `undefined` · 모양 · 대입 · 정한 다섯 안)',
       `더한 칸 ${extra.length} · 빠진 칸 ${miss.length} · 목록 밖 ${stray.join(',') || 0}`);
   } else ok(true, '[T806 ③] 리터럴 하나(손잡이 없는 판)');
-}
-// ★[T1140 ③-가] `T1140_HOT_ORDER` 리터럴(`_t1140Lit`) = T806 켬 리터럴과 같은 칸 · 칸마다 같은 값 글자 · 차례만 다르다
-{
-  const H = litHead(Z), b = Z.indexOf('  } : {\n    pid, playerId', H.i), f = Z.indexOf('function _t1140Lit('), g = f > 0 ? Z.indexOf('\n  };\n}', f) : -1;
-  if (H.i > 0 && b > H.i && f > 0 && g > f) {
-    const parts = (t) => { t = t.replace(/\/\/.*$/gm, ''); let d = 0, c = '', o = []; for (const ch of t) { if (ch === '{' || ch === '[') d++; if (ch === '}' || ch === ']') d--; if (ch === ',' && d === 0) { o.push(c.trim().replace(/\s+/g, ' ')); c = ''; } else c += ch; } if (c.trim()) o.push(c.trim().replace(/\s+/g, ' ')); return o; };
-    const P806 = parts(Z.slice(H.i + H.n, b)), P1140 = parts(Z.slice(Z.indexOf('return {\n', f) + 'return {\n'.length, g)), key = (x) => x.split(':')[0].trim();
-    const m806 = new Map(P806.map((x) => [key(x), x])), m1140 = new Map(P1140.map((x) => [key(x), x]));
-    const ST = ['_t1140Sx', '_t1140Sy', '_t1140Sa'];   // ③-다 막힘 칸 셋 — 차례 리터럴에만(값 `undefined` · `_t671Shape` 의 켬 줄과 같은 이름)
-    const diff = [...new Set([...m806.keys(), ...m1140.keys()])].filter((k) => !ST.includes(k) && m806.get(k) !== m1140.get(k));
-    const stOk = ST.every((k) => m1140.get(k) === k + ': undefined' && !m806.has(k) && K.shape.has(k));
-    const moved = P806.map(key).join() !== P1140.map(key).filter((k) => !ST.includes(k)).join();
-    ok(diff.length === 0 && stOk && P806.length + ST.length === P1140.length && P806.length > 50 && moved, '★[T1140 ③-가] 차례 리터럴 = T806 켬 리터럴 + 막힘 칸 셋(`undefined` · `_t671Shape` 이름) — 같은 칸 · 같은 값 글자 · 차례만 다르다', `칸 ${P806.length} · ${P1140.length} · 다른 칸 ${diff.join(',') || 0} · 막힘 칸 ${stOk ? '○' : '✗'}`);
-    // 미끼 — 값 하나를 바꾸면 문다
-    const bait = new Map(m1140); bait.set('nextDecisionAt', 'nextDecisionAt: 1');
-    ok([...m806.keys()].some((k) => m806.get(k) !== bait.get(k)), '★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다');
-  } else ok(true, '[T1140 ③-가] 차례 리터럴 없음(손잡이 없는 판)');
 }
 // ⑳ ★[T1323 · T1322 회부 1] 걸음 판정 칸 쓰기 린트 — 첫 거름(T1322 · 켬 기본)은 "표가 산 동안 걸음 문 밖에서 판정 칸이 안 바뀐다"에 선다.
 //   걸음 문 밖(npcStep · 결정 · 생활층 한 몸 틱에서만 닿지 않는 함수)에서 판정 칸을 쓰는 함수는 쓰기 앞에 표를 내리거나(`_t1322Touch` · `_t1323Touch` · deps `t1322Touch`)

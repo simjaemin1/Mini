@@ -174,7 +174,9 @@
       hpEl.style.filter = _healing ? 'brightness(1.45)' : '';
       const _hpTx = document.getElementById('hpText');
       _hpTx.textContent = `${Math.round(myHp)}/${myMaxHp}${_healing ? ' ▲' : ''}`;
-      _hpTx.title = _healing
+      const _dr = t2118Draining();   // ★[T2118 ②] 몸이 깎는 중이면 그 축 이름으로
+      _hpTx.title = _dr.length ? `${t2118Join(_dr)} 체력이 깎이고 있습니다.`
+        : _healing
         ? `아무는 중${myRecover < 0.999 ? ` (회복 ×${myRecover.toFixed(2)})` : ''}`
         : (myHp < myMaxHp ? '상처가 아물지 않습니다. 아래 상태 칸에 까닭이 있습니다.' : '');
     }
@@ -347,7 +349,8 @@
         const tip = `바깥 ${myWeather.tempC != null ? myWeather.tempC + '℃ · ' : ''}추위 ${Math.round(myWeather.cold * 100)}%${myWeather.night ? ' (밤)' : ' (낮)'}`
           // ★[옷 티어] 옷이 **몇 ℃ 를 벌어 주는지**를 말한다 — 그래야 "가죽옷을 살까"가 판단이 된다.
           + (myWeather.insC > 0 ? ` · 입은 옷이 체감 +${myWeather.insC}℃` : ' · 맨몸이라 막아 주는 옷이 없습니다')
-          + (sh > 0.01 ? ` · 마을 안이라 추위를 ${Math.round((myWeather.cut || 0) * 100)}% 덜 탑니다` : ' · 들판이라 막아 주는 것이 없습니다')
+          + (sh > 0.01 ? ` · 마을 안이라 추위를 ${Math.round((myWeather.cut || 0) * 100)}% 덜 탑니다`
+            : (myWeather.indoor ? (((myBody && myBody.moodles) || []).some((m) => m.axis === 'cold') ? ' · 지붕 아래지만 불이 멀어 춥습니다' : ' · 지붕 아래입니다') : ' · 들판이라 막아 주는 것이 없습니다'))   // ★[T2118 ③] 지붕 아래(서버 `weather.indoor` · T526)를 들판이라 하지 않는다
           + ' · 모닥불 곁이나 지붕 아래에서는 더 따뜻합니다';
         // ★값이 그대로면 **DOM 을 안 건드린다** — `updateHud` 는 100ms 마다 도는데 날씨는 초당 1회
         //   바뀔까 말까다. 매번 쓰면 그때마다 HUD 줄의 스타일·레이아웃이 다시 계산된다

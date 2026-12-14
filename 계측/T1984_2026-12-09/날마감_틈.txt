@@ -1,0 +1,4 @@
+판 /home/user/t1979/dc2 · 날 71 → 바뀐 때 2026-12-09T07:00:33.029Z · 틱 쪽지 44119 · 판 24.5분
+걷는 봇 틈: 가운데 33 · p99 43 · 최대 3043 ms · 100 ms 넘는 틈 3번: 3043ms@160.6s · 946ms@157.6s · 137ms@155.0s
+원자 저장 1번: 3018ms·56.3MB·[_warSnapRequest (villages.js:26137:17)<Object.onGameTick (villages.js:14706:15)<m.exports.onGameTick (t740-side-hook.js:30:219)]
+고리 멈춤 100ms+ 5번: 3033 945 350 132 103

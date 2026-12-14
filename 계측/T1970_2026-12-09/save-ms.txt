@@ -1,0 +1,8 @@
+a1 n 7 꾸림 741.2 메타 647.4 DB 367 합 가운데 1953.2 메타 바이트 가운데 32014350
+  합 [2671, 2591, 1566, 1943, 2199, 1953, 1726]
+  바이트 [30715680, 32014350, 33000009, 30912614, 31129938, 32160248, 32837265]
+b1 n 7 꾸림 807.7 메타 703.9 DB 376.2 합 가운데 2021.7 메타 바이트 가운데 32013851
+  합 [2503, 3247, 1856, 2022, 2577, 1986, 1926]
+  바이트 [30715185, 32013851, 32999510, 30912115, 31129438, 32159750, 32836767]
+a1 [('t1382OreOff', 0.014, 0.002, 23, None), ('t1962Vein', 0.053, 0.013, 480, None), ('t1382OreOff', 0.009, 0.001, 23, None), ('t1962Vein', 0.017, 0.007, 484, None), ('t1382OreOff', 0.003, 0.001, 23, None), ('t1962Vein', 0.007, 0.007, 484, None), ('t1382OreOff', 0.018, 0.001, 23, None), ('t1962Vein', 0.021, 0.007, 484, None), ('t1382OreOff', 0.009, 0.001, 23, None), ('t1962Vein', 0.034, 0.008, 485, None), ('t1382OreOff', 0.009, 0.001, 23, None), ('t1962Vein', 0.018, 0.008, 484, None)]
+b1 [('t1382OreOff', None, None, None, 1), ('t1962Vein', None, None, None, 1), ('t1382OreOff', None, None, None, 1), ('t1962Vein', None, None, None, 1), ('t1382OreOff', None, None, None, 1), ('t1962Vein', None, None, None, 1), ('t1382OreOff', None, None, None, 1), ('t1962Vein', None, None, None, 1), ('t1382OreOff', None, None, None, 1), ('t1962Vein', None, None, None, 1), ('t1382OreOff', None, None, None, 1), ('t1962Vein', None, None, None, 1)]

@@ -63,8 +63,8 @@ function zoneChild(bait, mode) {
   const TMP = require('./lib-tmp').file('t1535z', '.db');
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39880)), DB_PATH: TMP,
     ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T1065_TOOL_GATE: '0', T1447_VALUE: 'shadow' });
-  if (mode === 'zoff') delete process.env.T1447_PERSON_GRUDGE; else process.env.T1447_PERSON_GRUDGE = '1';
-  delete process.env.T1520_PUNISH_FLOW; delete process.env.T1438_DECAY;
+  if (mode === 'zoff') process.env.T1447_PERSON_GRUDGE = '0'; else process.env.T1447_PERSON_GRUDGE = '1';
+  process.env.T1520_PUNISH_FLOW = '0'; delete process.env.T1438_DECAY;
   baitHook(bait);
   const un = quiet();
   process.on('uncaughtException', fail);
@@ -178,7 +178,7 @@ function zoneChild(bait, mode) {
 
 // ── ㉯ 마을 · 장부 아이 ──────────────────────────────────────────────────────────
 function vilChild(bait) {
-  process.env.T1447_PERSON_GRUDGE = '1'; delete process.env.T1520_PUNISH_FLOW;
+  process.env.T1447_PERSON_GRUDGE = '1'; process.env.T1520_PUNISH_FLOW = '0';
   Object.assign(process.env, { ENABLE_VILLAGES: '0' });
   baitHook(bait);
   const un = quiet();
@@ -192,7 +192,8 @@ function vilChild(bait) {
   SV.__t1447.setup({ villages: [V1, V2], byDbId: new Map([[1, V1], [2, V2]]), byEcon: new Map(), world, zoneId: 'test' });
   const BS = 32, P = (dx, dy) => ({ x: (500 + dx) * BS + BS / 2, y: (500 + dy) * BS + BS / 2 });
   // ⑩ 나무 셋(해 뜨는 쪽 둘 · 북쪽 하나) + 바위 하나(해 뜨는 쪽) — 같은 날
-  for (const [k, dx, dy] of [['tree', 12, 0], ['tree', 15, 1], ['tree', 0, -14], ['rock', 9, 0]]) SV.t1535Saw(V1, Object.assign({ kind: k, nm: '' }, P(dx, dy)));
+  //   ★[T2175] 방위말 = 화면에서 보는 쪽(세계 차를 화면으로 돌림) — 화면 오른쪽 = 세계 북동(+x −y) · 화면 위 = 세계 북서(−x −y)
+  for (const [k, dx, dy] of [['tree', 9, -9], ['tree', 11, -10], ['tree', -10, -10], ['rock', 7, -7]]) SV.t1535Saw(V1, Object.assign({ kind: k, nm: '' }, P(dx, dy)));
   const tr = SV.__t1535.traces();
   out.j = { rows: tr, again: SV.__t1535.traces().length };
   // ⑪ 장부 — 그날 사건 · 제 마을은 그날 · 이웃은 소문 도달 날 뒤(T7 그대로) · 줄 꼴

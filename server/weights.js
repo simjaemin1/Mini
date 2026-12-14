@@ -152,7 +152,8 @@ const DERIVED_KG = {
 //     ★여기 수를 안 적는다 — 이 파일의 `kgOf` 를 넘겨 그쪽이 곱한다(별칭이 먼저 서야 곰고기 kg 가 잡힌다 — 차례가 계약).
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   // ★[PM 10-11] 번들(econ 브라우저)은 모르는 require 에 `{}` 를 준다 — `on` 이 함수인지 먼저 본다
-  if (_GM && typeof _GM.on === 'function' && _GM.on()) { Object.assign(ITEM_ALIAS, _GM.ALIAS); Object.assign(DERIVED_KG, _GM.weightMap(kgOf)); } }
+  if (_GM && typeof _GM.on === 'function' && _GM.on()) { Object.assign(ITEM_ALIAS, _GM.ALIAS); Object.assign(DERIVED_KG, _GM.weightMap(kgOf));
+    if (typeof _GM.smokeWeightMap === 'function') Object.assign(DERIVED_KG, _GM.smokeWeightMap(kgOf)); } }   // ★[T2043] 훈제 사냥 고기 = 원물 kg × 훈제 잔량비(`game-meat.js` ⑤ · 끔 = 빈 표)
 
 // ── 정본 접근자 ─────────────────────────────────────────────────────────────
 //   순서: 별칭 → specialty(정본) → 코어 표 → 플레이어 전용 유도값.
@@ -161,6 +162,8 @@ const DERIVED_KG = {
 //   ⚠늦게 부른다(맞물림 금지) · 둘째 인자 `noFp` = 그 파일이 원물 · 비를 물으러 다시 부를 때(되부름 금지).
 let _FP = null;
 function _fp() { if (_FP === null) { try { _FP = require('./fish-preserve'); } catch (e) { _FP = false; } } return _FP || null; }
+let _FG = null;
+function _fg() { if (_FG === null) { try { _FG = require('./fish-grill'); } catch (e) { _FG = false; } } return _FG || null; }   // ★[T2187] 늦게 부른다(맞물림 금지)
 function kgOf(id, noFp) {
   if(OreGoods.isOre(id))return CORE_KG.ore;
   if (!id) return null;
@@ -173,6 +176,7 @@ function kgOf(id, noFp) {
   // ★[작물 층] specialty·코어·유도표에 없는 작물/씨앗 — crops 정본에게 묻는다(마지막 갈래).
   if (Crops) { if (Crops.isCrop(id)) return Crops.kgOf(id); if (Crops.isSeed(id)) return Crops.SEED_KG; }
   if (!noFp) { const FP = _fp(); if (FP && FP.ON && typeof FP.kgOf === 'function') { const k = FP.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T1128]
+  { const G = _fg(); if (G && typeof G.isItem === 'function' && G.isItem(id)) { const k = G.kgOf(id, kgOf); if (k > 0) return k; } }   // ★[T2187] 구운 어종 = 한 마리 kg × 굽기 잔량비(`fish-grill.js` · 수를 여기 안 적는다)
   return null;
 }
 // 못 찾으면 0 이 아니라 **기본값**을 준다 — 0 이면 "무게 없는 물건"이 조용히 생긴다.

@@ -229,7 +229,7 @@ async function serverArm(on) {
       ok(B.first.n === 9 && JSON.stringify(B.first.cells) === nine && B.first.d.wood === -12 && B.first.d.stone === -8 && /내 땅 9칸/.test(B.first.said), '★첫 C = 선 칸 가운데 아홉 칸(3×3) · 나무 12 · 돌 8 · 돌봄 N = 9', JSON.stringify(B.first));
       ok(B.own && B.own.cost && B.own.cost.wood === 12 && B.own.cost.stone === 8 && ('reed' in B.own), '제 집 줄기 칸 집터 값 = 12 · 8(서버 표) · 갈대 자리 칸', JSON.stringify(B.own));
       ok(B.prevY && B.prevY.cells.length === 3 && B.prevY.cells.every((c) => c[0] === -1 && c[2] === 'claim'), '미리보기 — 남의 땅에 걸린 칸 셋(서쪽 줄)', JSON.stringify(B.prevY && B.prevY.cells));
-      ok(B.blocked.n === 0 && !Object.keys(B.blocked.d).length && /북서 · 서 · 남서 칸은 남의 땅/.test(B.blocked.said) && B.blocked.need && B.blocked.need.lot && B.blocked.need.lot.length === 3, '★한 칸이라도 막히면 통째로 거절 · 가방 그대로 · 막힌 쪽 한 줄 · need.lot', JSON.stringify(B.blocked));
+      ok(B.blocked.n === 0 && !Object.keys(B.blocked.d).length && /북쪽 · 해 지는 북쪽 · 해 지는 쪽 칸은 남의 땅/.test(B.blocked.said) && B.blocked.need && B.blocked.need.lot && B.blocked.need.lot.length === 3, '★한 칸이라도 막히면 통째로 거절 · 가방 그대로 · 막힌 쪽 한 줄 · need.lot', JSON.stringify(B.blocked));
       ok(B.second.n === 10 && B.second.d.wood === -3 && B.second.d.stone === -2, '★둘째 C = 한 칸 · 한 칸 값(3 · 2)', JSON.stringify(B.second));
       ok(B.hutOut.sites === 0 && /내 땅 아홉 칸/.test(B.hutOut.said), '간이 움집은 내 땅 밖에 안 선다', B.hutOut.said);
       ok(B.site.data && B.site.data.small === 1 && B.site.data.x1 - B.site.data.x0 === 2 && B.site.data.y1 - B.site.data.y0 === 2 && /기둥 2/.test(B.site.said), '★간이 움집 터 = 집터 아홉 칸 그 자리(3×3) · 다음 = 기둥 2', JSON.stringify(B.site));

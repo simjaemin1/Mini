@@ -1,0 +1,125 @@
+{
+ "corner": 3,
+ "engine": "webkit",
+ "arm": "on",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-04T09:44:05.989Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1664ms)",
+ "bootMs": 36212,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "2.52.6",
+ "enterMs": 8683,
+ "load": {
+  "at": {
+   "welcomeDone": 7638,
+   "open": 1496,
+   "click": 1285,
+   "frame1": 9516,
+   "input": 10095,
+   "settle": 39716,
+   "ws": 1288,
+   "welcomeRx": 7529
+  },
+  "welcome": {
+   "parseMs": 13,
+   "chars": 1658681
+  },
+  "total": 8810
+ },
+ "sec": {
+  "welcome": 6.24,
+  "frame1": 8.23,
+  "input": 8.81
+ },
+ "pos0": {
+  "nWelcomes": 1,
+  "abs": [
+   440848,
+   109872
+  ],
+  "local": [
+   30864,
+   59888
+  ],
+  "blds": 5806
+ },
+ "settleSec": 13,
+ "a0": {
+  "my": {
+   "x": 440848,
+   "y": 109872
+  },
+  "hfHit": true,
+  "dups": 3524,
+  "nWelcomes": 1,
+  "missFrames": 0,
+  "welcomeChars": 1658681,
+  "errs": [],
+  "local": [
+   30864,
+   59888
+  ],
+  "bidsN": 5806,
+  "totalHeld": 5806,
+  "late": 0,
+  "viewInWelcome": 1141,
+  "spawnMsgs": 29,
+  "framesAfter3s": 2,
+  "lightN": 0,
+  "never": 0,
+  "allMs": 0,
+  "viewN": 1141,
+  "terrainInWelcome": false,
+  "lightMissFrames": 0,
+  "lightAllMs": 0,
+  "byType": {
+   "vtile": 488,
+   "wall": 119,
+   "floor": 175,
+   "farmland": 359
+  },
+  "k": 0,
+  "welcomeBuildings": 5806,
+  "rafFrames": 469,
+  "spawnN": 3404,
+  "dupsRef": 745,
+  "gap10": 18,
+  "spawnChars": 681680
+ },
+ "onb": {
+  "quest": true,
+  "greet": true,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": "",
+  "state": true,
+  "greetLines": 3
+ },
+ "onbWaitedSec": 0,
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자mJuZ (anon_wV274li-mJuZ) tribe=없음 spawn=(30848,59872)"
+  ],
+  "central": [
+   "[central/db] guest_token 컬럼 추가됨",
+   "[central] 게스트 신원 발급: anon_wV274li-mJuZ"
+  ]
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 116
+}

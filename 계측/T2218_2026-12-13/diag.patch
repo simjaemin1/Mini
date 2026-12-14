@@ -1,0 +1,73 @@
+diff --git a/server/villages.js b/server/villages.js
+index 3929e946e..6f2662c7b 100644
+--- a/server/villages.js
++++ b/server/villages.js
+@@ -6772,6 +6772,37 @@ function routeDebug(opts) {
+     }
+     out.audit1952 = { n, mismatch: bad, first, miss, q: _t1952Q.length };
+   }
++  if (o.dump && state.routeCache) {   // [T2218 진단]
++    const eq = (x, y) => JSON.stringify(x || null) === JSON.stringify(y || null);
++    const RD = state.roads, cg = (RD && RD.coarseGen) ? RD.coarseGen() : 0, rv = RoadRule._S.ver;
++    const cost = (P) => { if (!P) return -1; let c = 0; for (let i = 1; i < P.length; i++) { const dx = P[i].x - P[i - 1].x, dy = P[i].y - P[i - 1].y, mx = (P[i].x + P[i - 1].x) / 2, my = (P[i].y + P[i - 1].y) / 2; c += Math.hypot(dx, dy) * ((RD && RD.courseCostMul) ? RD.courseCostMul(Math.floor(mx / DIST_STEP), Math.floor(my / DIST_STEP)) : 1); } return Math.round(c); };
++    const cell = (p) => { if (!p) return null; const tx = Math.floor(p.x / SZ), ty = Math.floor(p.y / SZ); let lv = -1, cm = -1, u = -1, b = -1; try { lv = RD.levelOf(tx, ty); cm = RD.courseCostMul(Math.floor(p.x / DIST_STEP), Math.floor(p.y / DIST_STEP)); u = RoadRule.uAtCell(tx, ty) ? 1 : 0; b = RoadRule.cellBlk(tx, ty) ? 1 : 0; } catch (e) {} return { x: p.x, y: p.y, tx, ty, lv, cm, u, b }; };
++    const rows = []; let n = 0;
++    for (const [key, pts] of state.routeCache) {
++      if (n >= o.dump) break;
++      const p = key.split('_'); const a = state.byDbId.get(+p[0]), b = state.byDbId.get(+p[1]);
++      if (!a || !b) continue; n++;
++      const x0 = a.ccx * SZ + SZ / 2, y0 = a.ccy * SZ + SZ / 2, x1 = b.ccx * SZ + SZ / 2, y1 = b.ccy * SZ + SZ / 2;
++      const fr = computeRoutePts(x0, y0, x1, y1);
++      if (eq(fr, pts)) continue;
++      const r1 = _computeRoutePts1(x0, y0, x1, y1), ok1 = _t1440Step1Ok(key, r1);
++      const r2 = _t1440Mode('2', () => _computeRoutePts1(x0, y0, x1, y1));
++      let rs = null; try { _pathJob = null; let r; do { r = _routeResume('dump:' + key, x0, y0, x1, y1, 0, 0); } while (!r.done); rs = r.pts; } finally { _pathJob = null; }
++      let i = 0; if (pts && fr) { while (i < pts.length && i < fr.length && pts[i].x === fr[i].x && pts[i].y === fr[i].y) i++; }
++      const f = RoadRule.firstGet(key);
++      const tiles = (P) => { const o = []; if (!P) return o; let pk = ''; for (let j = 1; j < P.length; j++) { const dx = P[j].x - P[j - 1].x, dy = P[j].y - P[j - 1].y, L = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (SZ / 4))); for (let q = 0; q <= L; q++) { const tx = Math.floor((P[j - 1].x + dx * q / L) / SZ), ty = Math.floor((P[j - 1].y + dy * q / L) / SZ), kk = tx + ',' + ty; if (kk !== pk) { o.push([tx, ty]); pk = kk; } } } return o; };
++      const blk = (P, M) => { const T = tiles(P); let nb = 0, fb = null; for (let j = 0; j < T.length; j++) { const [tx, ty] = T[j]; const e = j ? RoadRule.edgeStepM(T[j - 1][0], T[j - 1][1], tx, ty, M) : false; if (RoadRule.cellBlkM(tx, ty, M) || e) { nb++; if (!fb) { const cl = RoadRule.claimAt(tx, ty); fb = { j, tx, ty, edge: !!e, claim: cl ? { id: cl.id, t: cl.t, lvl: cl.lvl, pass: cl.pass } : null, V: RoadRule._S.cell.V.has(RoadRule.K(tx, ty)), U: RoadRule._S.cell.U.has(RoadRule.K(tx, ty)) }; } } } return { n: T.length, nb, fb }; };
++      const tg = global.__T2218TAG.get(key), T0 = tiles(pts), T1 = tiles(fr), near = (c, TT) => TT.some(([x, y]) => Math.abs(x - c[0]) <= 3 && Math.abs(y - c[1]) <= 3);
++      const evs = (global.__T2218EV || []).filter((e) => e.op !== 'claims' && tg && e.t >= tg.t && e.c.some((c) => near(c, T0) || near(c, T1))).map((e) => ({ op: e.op, id: e.id, cls: e.cls, day: e.day, ver: e.ver, nc: e.c.length, c0: e.c[0] }));
++      const clEv = (global.__T2218EV || []).filter((e) => e.op === 'claims' && tg && e.t >= tg.t).length;
++      rows.push({ key, cN: pts ? pts.length : -1, cLen: pts ? Math.round(RoadRule.plen(pts)) : -1, cCost: cost(pts), cOk: _t1440Step1Ok(key, pts),
++        fN: fr ? fr.length : -1, fLen: fr ? Math.round(RoadRule.plen(fr)) : -1, fCost: cost(fr), first: f ? Math.round(f.len) : null,
++        r1Len: r1 ? Math.round(RoadRule.plen(r1)) : -1, ok1, r2Len: r2 ? Math.round(RoadRule.plen(r2)) : -1, rsLen: rs ? Math.round(RoadRule.plen(rs)) : -1,
++        cEqR1: eq(pts, r1), cEqR2: eq(pts, r2), cEqRs: eq(pts, rs), rsEqR1: eq(rs, r1), frEqR1: eq(fr, r1), frEqR2: eq(fr, r2),
++        div: i, cAt: cell(pts && pts[i]), fAt: cell(fr && fr[i]), tag: global.__T2218TAG.get(key) || null, inFixed: _t1952Fixed.has(key), cB1: blk(pts, RoadRule.M1), cB2: blk(pts, RoadRule.M2), fB1: blk(fr, RoadRule.M1), evs, clEv });
++    }
++    out.dump = { n, now: { day: (state.world && state.world.day) | 0, rv, cg }, rows };
++  }
+   if (o.audit > 0 && state.routeCache) {
+     let n = 0, bad = 0, first = '';
+     for (const [key, pts] of state.routeCache) {
+@@ -12862,6 +12893,17 @@ function init(deps) {
+     state.caravanBodies = new Map();
+     state.routeCache = new Map();
+     if (T1440_ROAD_RULE) { try { _t1440Boot(ZONE); } catch (e) { console.error(`[${state.zoneId}] 🛤️ [T1440] 길 표 부팅 실패(켬이지만 표 없이 계속):`, e.message); } }   // ★[T1440] 길 표 · 처음 길 · 판정 문(캐시를 채우는 줄들보다 먼저)
++    { const RC = state.routeCache, s0 = RC.set; global.__T2218TAG = new Map();   // [T2218 진단 · 커밋 안 함]
++      RC.set = function (k, v) { let rv = 0, cg = 0; try { rv = RoadRule._S.ver; cg = (state.roads && state.roads.coarseGen) ? state.roads.coarseGen() : 0; } catch (e) {}
++        const st = new Error().stack.split('\n').slice(2, 8).map((l) => (l.trim().split(' ')[1] || '?')).join('<');
++        const prev = global.__T2218TAG.get(k); global.__T2218TAG.set(k, { door: st, day: (state.world && state.world.day) | 0, rv, cg, t: Date.now(), n: (prev ? prev.n : 0) + 1, len: v ? Math.round(RoadRule.plen(v)) : -1 });
++        return s0.call(RC, k, v); }; }
++    if (!global.__T2218EV) { global.__T2218EV = []; const RR = RoadRule, a0 = RR.sAdd, d0 = RR.sDel, c0 = RR.claimsDirty;   // [T2218 진단] 구조물 · 사유지 기록
++      const cellsOf = (pc) => { const o = []; if (!pc) return o; for (const k of pc.cells || []) o.push([RR.KX(k), RR.KY(k)]); for (const e of pc.edges || []) { const k = Math.floor(e / 2); o.push([RR.KX(k), RR.KY(k)]); } return o; };
++      const note = (op, id, cls, pc) => { if (String(id).startsWith('__')) return; global.__T2218EV.push({ op, id: String(id), cls, day: (state.world && state.world.day) | 0, t: Date.now(), ver: RR._S.ver, c: cellsOf(pc) }); };
++      RR.sAdd = function (id, piece, cls) { const r = a0.apply(this, arguments); if (r) note('add', id, cls, piece); return r; };
++      RR.sDel = function (id) { const o = RR._S.byId.get(id); const r = d0.apply(this, arguments); if (r && o) note('del', id, o.cls, o.piece); return r; };
++      RR.claimsDirty = function () { global.__T2218EV.push({ op: 'claims', day: (state.world && state.world.day) | 0, t: Date.now(), ver: RR._S.ver }); return c0.apply(this, arguments); }; }
+     try { _routePrime(); } catch (e) { console.warn(`[${state.zoneId}] 🐂 교역로 캐시 복원 실패(빈 캐시로 계속):`, e.message); }   // ★[T42]
+     if (T1440_ROAD_RULE) { try { _t1440Validate('T42 영속'); } catch (e) {} }   // ★[T1440] 물려받은 길이 지금 구조물을 지나면 그 쌍만 버린다
+     state._routeWarmPending = true;   // ★[T42 ①ⓑ] 마을·거리행렬이 다 선 뒤에 큐를 세운다(init 끝에서)
+diff --git a/server/zone.js b/server/zone.js
+index d9ff01343..5ada6f56f 100644
+--- a/server/zone.js
++++ b/server/zone.js
+@@ -8440,7 +8440,7 @@ const server = http.createServer((req, res) => {
+         ? SimVillages.routeDebug({ audit: parseInt(u.searchParams.get('audit') || '0', 10) || 0, invalidate: u.searchParams.get('invalidate') === '1',
+             // ★[T85] `?resume=N&budget=K` — 캐시 N 쌍을 **재개형으로 다시 파서** 비트 동일인지 본다.
+             resume: parseInt(u.searchParams.get('resume') || '0', 10) || 0,
+-            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1' })   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
++            budget: parseInt(u.searchParams.get('budget') || '0', 10) || 0, audit1952: u.searchParams.get('audit1952') === '1', dump: parseInt(u.searchParams.get('dump') || '0', 10) || 0 })   // ★[T1952] 켬 · 고친 쌍 감사(끔 = 칸 없음 — 무동작)
+         : { err: 'routeDebug 미탑재' }));
+     } catch (e) { res.end(JSON.stringify({ err: e.message })); }
+     return;

@@ -258,7 +258,7 @@ say('\n⑥ 실기 — 존을 띄워 사체 → 도살(butcherCorpse) → 먹기(
   ok(hb.inMap === true && off.inMap === false, '★⑥ 곳간·거래 — meat_game 은 곳간 넣기 표(PV_DEPOSIT_MAP) 안(T694 ④ · 넣기·꺼내기·거래소·게시판이 다룬다) · 되돌림(T636=0)은 밖');
   const common = Object.keys(off.conv).filter((k) => k in hb.conv), extra = Object.keys(hb.conv).filter((k) => !(k in off.conv)).sort();
   ok(common.length === Object.keys(off.conv).length && common.length > 20 && common.every((k) => JSON.stringify(hb.conv[k]) === JSON.stringify(off.conv[k]))
-    && extra.join() === 'meat_bear,meat_bear_cooked,meat_game,meat_game_cooked',
+    && extra.filter((k) => !/^smoked_meat_/.test(k)).join() === 'meat_bear,meat_bear_cooked,meat_game,meat_game_cooked',   // ★[T2043] 켬에만 훈제 사냥 고기 둘도 선다(그 손잡이 몫 · `test-t2043-game-preserve` 가 잰다) — 글자 고침
     '★★⑥ 곳간·거래 환산 — 두 판이 다 가진 품목은 econUnitsOf · itemsOf 가 켬 · 되돌림 같다 · 켬에만 사냥 고기 넷(T694)', `${common.length}품목 + ${extra.join('·')}`);
   ok(['hb', 'np', 'off'].every((k) => Object.values(({ hb, np, off })[k].out).every((o) => !o || o.left === undefined || !o.left)), '⑥ 도살한 사체는 지워졌다(두 번 못 바른다)');
 }

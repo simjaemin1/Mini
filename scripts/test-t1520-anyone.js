@@ -116,7 +116,7 @@ function calcChild(bait) {
 // ── ㉯ 마을 아이 ─────────────────────────────────────────────────────────────
 function vilChild(bait, mode) {
   process.env.T1447_PERSON_GRUDGE = '1'; process.env.T1447_VALUE = 'shadow';
-  if (mode === 'voff') delete process.env.T1520_PUNISH_FLOW; else process.env.T1520_PUNISH_FLOW = '1';
+  if (mode === 'voff') process.env.T1520_PUNISH_FLOW = '0'; else process.env.T1520_PUNISH_FLOW = '1';   // ★[T1974] 켬 기본 뒤 끔 팔 = `=0`
   Object.assign(process.env, { ENABLE_VILLAGES: '1' });
   baitHook(bait);
   const un = quiet();

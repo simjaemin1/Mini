@@ -34,8 +34,8 @@ const DAY = 60000;
 console.log('\n=== T1903 겹친 원자 저장 합치기(`T1903_SNAP_CHEAP`) ===');
 console.log('\n① 글자');
 const V = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
-ok(V.includes("const T1903_SNAP_CHEAP = process.env.T1903_SNAP_CHEAP !== '0';") && V.includes("const T1916_SNAP_ONE = process.env.T1903_SNAP_CHEAP === '2';"),
-  "손잡이 — 합치기 켬 기본(`'0'` 만 끔 · T1916) · `'2'` 만 표만 들기(끔 기본)");
+ok(V.includes("const T1903_SNAP_CHEAP = process.env.T1903_SNAP_CHEAP !== '0';") && V.includes("const T1916_SNAP_ONE = process.env.T1903_SNAP_CHEAP !== '0' && process.env.T1903_SNAP_CHEAP !== '1';"),
+  "손잡이 — 합치기 켬 기본(`'0'` 만 끔 · T1916) · 표만 들기는 미설정 · `'2'` 켬 기본 · `'1'` 끔(T1965)");
 ok(V.split(SAVE_LINE).length === 2 && V.includes("_warSnapStored = T1903_SNAP_CHEAP ? _t1903LastSnap : Object.prototype.hasOwnProperty.call(JSON.parse(meta), 't1517WarSnap');"),
   '끔 갈래 = 종전(표를 안 지움 · 메타 글을 다시 파싱해 스냅 칸을 찾음)');
 ok(V.split(HEAD_LINE).length === 2 && V.split('if (T1916_SNAP_ONE').length === 3, "[T1916] 틱 머리 원자 저장 문은 그대로 한 곳 · 값 '2' 갈래는 두 곳(T1005 틱 꼬리 · T1034 메타 표)");

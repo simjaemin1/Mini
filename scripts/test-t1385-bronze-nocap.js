@@ -205,8 +205,8 @@ const gok = (c, m, x) => { if (c) gp++; else gf++; console.log((c ? '  ✓ ' : '
     castGate: (ES.match(/if \(_melt && \(_smSwordStock < _bronzeArmoryCap \|\| \(T1333_EXPORT_CAST && _t1333ExportCast\(v\)\)\)\) \{/g) || []).length,
     wsFn: n(ES, "function t1333WsFree(r) { return !!(T1333_WS_INPUT && (r === 'ore' || OreGoods.isOre(r) || _MELT_METALS.includes(r))); }"),
   };
-  gok(pin.smDef === 1 && pin.mason === 1 && pin.calls === 3 && pin.castGate === 1 && pin.wsFn === 1,
-    'G2 T1344 · T1333 이 박은 줄 그대로(청동 근접검 셈 둘 · 부르는 자리 셋 · 주조 문 · 상한 밖 판정) — 걷기는 그 손잡이를 같이 켜서 그 줄로 돈다(사본 0)', pin);
+  gok(pin.smDef === 1 && pin.mason === 1 && pin.calls === 4 && pin.castGate === 1 && pin.wsFn === 1,
+    'G2 T1344 · T1333 이 박은 줄 그대로(청동 근접검 셈 둘 · 부르는 자리 넷(★T2114 · T2122 세우는 문 사람 수가 넷째) · 주조 문 · 상한 밖 판정) — 걷기는 그 손잡이를 같이 켜서 그 줄로 돈다(사본 0)', pin);
 }
 
 console.log('\n⑪ 미끼 — 한 자리 바꾼 사본은 정한 단언이 빨강이어야 한다(미끼 하나에 판정 줄 하나 — `@bait 5`)');

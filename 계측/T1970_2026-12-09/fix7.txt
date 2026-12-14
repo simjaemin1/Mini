@@ -1,0 +1,17 @@
+안 끊은 판 고침 앞 u6 ↔ 뒤 u7 · 날 73 세계 다른 칸: [] · obs True · T1879 True
+  u7 probe 날 72·73 cp 묶음 해시 = u6 : True 9 9
+끊고 뜬 판 r7 ↔ 안 끊은 판 u7 · 날 73 세계 다른 칸: [] · obs 73 (1660, 90, '10f347c2bce4') (1660, 90, '10f347c2bce4') · T1879 True
+  zone.fruitStore      k cpn [2, '97d170e1550e', 0] | r tick1 [2, '97d170e1550e', 0] | 같음
+  zone.t1372CG         k cpn [2858, '569029a599d2', 3] | r tick1 [23, '61e24e6ed7b6', 3] | 다름
+  zone.t1382Bld        k cpn [380201, 'af187988a4b2', 1] | r tick1 [1631, '039d0ea1e7e7', 1] | 다름
+  zone.t1382Fish       k cpn [20, '101eee9272f2', 1] | r tick1 [20, '101eee9272f2', 1] | 같음
+  zone.t1382Gate       k cpn [755704, '6f07f92c764b', 1] | r tick1 [669004, '38141a3c4f17', 1] | 다름
+  zone.t1382Mob        k cpn [118656, 'f210dff88eb9', 2] | r tick1 [115843, '5704a4a5cb34', 2] | 다름
+  zone.t1382Ord        k cpn [13406, '54fe67177d27', 1770] | r tick1 [13406, '54fe67177d27', 1770] | 같음
+  zone.t1382OreOff     k cpn [23, '4583e11a8192', 1] | r tick1 [23, '4583e11a8192', 1] | 같음
+  zone.t1382RoadOff    k cpn [13, 'bd4e56fa20e7', 1] | r tick1 [13, 'bd4e56fa20e7', 1] | 같음
+  zone.t1382Roads      k cpn [17829192, 'd1b3d4ffaf3b', 12] | r tick1 [17255315, '138b8ddd9bbb', 12] | 다름
+  zone.t1382TB         k cpn [36768, '6a05f57a2517', 2] | r tick1 [4992, '40c6e0b85758', 2] | 다름
+  zone.t1382Tick       k cpn [13, 'a2b36e4d2018', 1] | r tick1 [13, '7cd8ba6ec9b6', 1] | 다름
+  zone.t1962Vein       k cpn [428, '9b49e862bfc6', 8] | r tick1 [428, '9b49e862bfc6', 8] | 같음
+  zone.tickN           k cpn [7, 'b1e3e0de6973', 1] | r tick1 [7, '9b104e7fdbf9', 1] | 다름

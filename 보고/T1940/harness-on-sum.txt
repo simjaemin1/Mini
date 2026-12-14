@@ -1,0 +1,123 @@
+test-t1773-market-leave.js rc=124 900s 
+test-t1827-snap-boundary.js rc=124 900s 
+test-t1642-wood-share.js rc=0 768s === T1642: 통과 44 · 실패 0 ===
+test-t1034-caravan-keep.js rc=0 788s === T1034: 통과 27 · 실패 0 ===
+test-route-persist.js rc=1 643s === 57 통과 / 2 실패 ===
+test-deeds-blackbox.js rc=0 674s === 23건 중 PASS 23 · FAIL 0 ===
+test-resume-one.js rc=1 444s === 9 통과 / 3 실패 ===
+test-tick-slicer.js rc=0 547s === 37 통과 / 0 실패 ===
+test-onb-blackbox.js rc=1 366s === 23건 중 PASS 22 · FAIL 1 ===
+test-t1775-save-now.js rc=0 463s === T1775: 통과 12 · 실패 0 ===
+test-car-fast.js rc=0 273s === 11 통과 / 0 실패 ===
+test-downed.js rc=0 343s === 180건 중 PASS 180 · FAIL 0 ===
+test-village-only.js rc=0 89s === 결과: 106 통과 · 0 실패 ===
+test-t1401-walk-map.js rc=0 255s === T1401 결과: 10 통과 · 0 실패 ===
+test-t1461-beast-unseen.js rc=0 190s === 23건 중 PASS 23 · FAIL 0 ===
+test-lab-stone.js rc=0 210s === T299 둘째 화물 기본 끔(정정) 포함: 통과 133 · 실패 0 ===
+test-events.js rc=0 169s === 305건 중 PASS 305 · FAIL 0 ===
+test-t1403-small-hut.js rc=0 111s === 19건 중 PASS 19 · FAIL 0 ===
+test-local-midnight-window.js rc=0 142s === 12건 중 PASS 12 · FAIL 0 ===
+test-move-soa.js rc=0 81s === 결과: 287 PASS / 0 FAIL ===
+test-cargo-age.js rc=0 87s === 45건 중 PASS 45 · FAIL 0 ===
+test-village-view.js rc=0 33s 결과: PASS 132 · FAIL 0
+test-t1392-first-lot.js rc=0 66s === 22건 중 PASS 22 · FAIL 0 ===
+test-t1347-fetch.js rc=0 54s 
+test-moment-lot.js rc=0 60s === 107건 중 PASS 107 · FAIL 0 ===
+test-t1459-raid-ground.js rc=0 51s === 20/20 통과 ===
+test-t1462-morale.js rc=0 49s === 14/14 통과 ===
+test-t1389-deeds-on.js rc=0 34s === T1389 사유지 켬 준비: 14 통과 / 0 실패 ===
+test-t1402-deeds-uptime.js rc=0 39s === T1402 사유지 판정 둘: 8 통과 / 0 실패 ===
+test-t1441-village-rules.js rc=0 30s === T1441 마을 쪽 규칙: 38 통과 / 0 실패 ===
+test-t1794-return-value.js rc=0 31s 결과: 25 통과 · 0 실패
+test-t1831-out-impact.js rc=0 22s 결과: 23 통과 · 0 실패
+test-t1818-ret-home.js rc=0 25s 결과: 20 통과 · 0 실패
+test-t1344-bronze-mix.js rc=0 24s 
+test-t1447-grudge.js rc=0 21s 결과: 47 통과 · 0 실패
+test-t1520-punish-flow.js rc=0 21s 결과: 40 통과 · 0 실패
+test-t1494-grudge-ui.js rc=0 20s 결과: 31 통과 · 0 실패
+test-t1402-deeds-split.js rc=0 16s === T1402 땅 갈라짐 · 본거지: 14 통과 / 0 실패 ===
+test-regrow.js rc=0 18s === 101건 중 PASS 101 · FAIL 0 ===
+test-member-open.js rc=0 18s   ✓ [상황] 한 개를 내도 한 개 이상 받는 짝이 있다(자명 통과 금지)  {"it":"berry","res":"fruit",
+test-floor-stone.js rc=0 17s === 10건 중 PASS 10 · FAIL 0 ===
+test-local-clocks.js rc=0 17s === 21건 중 PASS 21 · FAIL 0 ===
+test-guest-identity.js rc=0 16s === 게스트 영속 신원 하네스: 117 통과 / 0 실패 ✅ ===
+test-t1535-trace.js rc=0 15s 결과: 24 통과 · 0 실패
+test-t1404-bandit-live.js rc=0 12s === 20/20 통과 ===
+test-claim-v2.js rc=0 10s === PASS 100 / FAIL 0 ===
+test-t1452-food-ahead.js rc=0 9s 결과: 38 통과 / 0 실패
+test-t1402-deeds-work.js rc=0 10s === T1402 사유지 일: 9 통과 / 0 실패 ===
+test-granary-item.js rc=0 9s === 42건 중 PASS 42 · FAIL 0 ===
+test-t1469-den-move.js rc=0 9s === 16/16 통과 ===
+test-t1428-deeds-home.js rc=0 9s === T1428 사유지 마무리: 8 통과 / 0 실패 ===
+test-t1466-road-fast.js rc=0 7s 결과: 18 통과 · 0 실패
+test-t1391-unhappy-bandit.js rc=0 6s === 20/20 통과 ===
+test-food-keep.js rc=0 9s === 10건 중 PASS 10 · FAIL 0 ===
+test-t1495-beast-why.js rc=0 6s 17 통과 · 0 실패
+test-t1460-den-land.js rc=0 7s === 14/14 통과 ===
+test-t1455-bridge-decay.js rc=0 7s 35 통과 · 0 실패
+test-t1386-deeds-debt.js rc=0 5s === T1386 사유지 빚: 14 통과 / 0 실패 ===
+test-t1273-clock-rest.js rc=0 51s === PASS 104 / FAIL 0 ===
+test-t1376-xz-market.js rc=0 7s === 7/7 통과 ===
+test-t1238-terr-v2.js rc=0 7s === T1238: 117건 중 PASS 117 · FAIL 0 ===
+test-t1136-basket.js rc=0 7s === 40건 중 PASS 40 · FAIL 0 ===
+test-t1060-scram-hold.js rc=0 5s === 결과: 16 PASS / 0 FAIL ===
+test-t1423-block-react.js rc=0 6s 결과: 20 통과 · 0 실패
+test-seed-reserve.js rc=0 6s === 결과: 27 PASS / 0 FAIL ===
+test-bandit-walk.js rc=0 5s 결과: PASS (37 통과 · 0 실패)
+test-seam-walk.js rc=0 34s === PASS 31 / FAIL 0 ===
+test-t1089-ret-walk.js rc=0 4s === 결과: 19 PASS / 0 FAIL ===
+test-local-midnight.js rc=0 5s === 14건 중 PASS 14 · FAIL 0 ===
+test-t1556-loot-split.js rc=0 4s === 14/14 통과 ===
+test-t1533-loot-tools.js rc=0 4s === 26/26 통과 ===
+test-t1519-bridge-share.js rc=0 4s === 31건 중 PASS 31 · FAIL 0 ===
+test-t1407-tin-world.js rc=0 4s 결과: 59 통과 · 0 실패
+test-t1384-mine-food.js rc=0 5s 통과 55/55
+test-t1268-econ-clock.js rc=0 4s === PASS 32 / FAIL 0 ===
+test-t1094-arms-trip.js rc=0 3s === 결과: 13 PASS / 0 FAIL ===
+test-t1044-scram-walk.js rc=0 3s === 결과: 18 PASS / 0 FAIL ===
+test-server-market.js rc=0 3s === 28건 중 PASS 28 · FAIL 0 ===
+test-village-found.js rc=0 2s === 마을 건립 하네스: 51 통과 / 0 실패 ✅ ===
+test-t1587-midday-resume.js rc=0 2s === 11/11 통과 · 1.9초 ===
+test-t1520-anyone.js rc=0 3s 결과: 21 통과 · 0 실패
+test-t1324-xz-migrate.js rc=0 2s === PASS 33 / FAIL 0 ===
+test-t1198-birth-body.js rc=0 3s === T1198 결과: 47 통과 · 0 실패 ===
+test-bandit-camp.js rc=0 3s 결과: PASS (35 통과 · 0 실패)
+test-bandit-body.js rc=0 3s 결과: PASS (65 통과 · 0 실패)
+test-bandit-all.js rc=0 3s 결과: PASS (32 통과 · 0 실패)
+test-t772-leg.js rc=0 2s === 24건 중 PASS 24 · FAIL 0 ===
+test-t762-sync.js rc=0 2s === 결과: 14 PASS / 0 FAIL ===
+test-t1851-bandit-after.js rc=0 1s 
+test-t1698-walk-carry.js rc=0 3s 
+test-t1470-road-pin.js rc=0 2s 결과: 11 통과 · 0 실패
+test-t1431-raid-battle.js rc=0 2s === 18/18 통과 ===
+test-t1352-xz-news.js rc=0 2s   합: 79 통과 · 0 실패
+test-t1292-xz-hide.js rc=0 1s === PASS 16 / FAIL 0 ===
+test-t1292-t952-axis.js rc=0 1s === PASS 14 / FAIL 0 ===
+test-t766-dissolve.js rc=0 1s === 17건 중 PASS 17 · FAIL 0 ===
+test-t1619-birth-ahead.js rc=0 1s 결과: 30 통과 / 0 실패
+test-t1376-tick-fail.js rc=0 1s === 8/8 통과 ===
+test-t1341-own-house.js rc=0 1s === 62건 중 PASS 62 · FAIL 0 ===
+test-t1321-xz-keep.js rc=0 1s === PASS 14 / FAIL 0 ===
+test-t1315-war-corpse.js rc=0 0s === T1315: 통과 25 · 실패 0 ===
+test-t1292-xz-esc.js rc=0 2s === PASS 16 / FAIL 0 ===
+test-t1226-job-flex.js rc=0 0s 결과: 59 통과 / 0 실패
+test-t1197-meal-body.js rc=0 1s === T1197 결과: 28 통과 · 0 실패 ===
+test-t1182-caravan-body.js rc=0 1s PASS 40 / FAIL 0
+test-t1170-route-audit.js rc=0 0s === test-t1170-route-audit 결과: 5 통과 / 0 실패 === {"normal":{"found":true,"result":{"n":1,"mismatch":0,"first":
+test-t1094-carry-cap.js rc=0 1s === 결과: 15 PASS / 0 FAIL ===
+test-t1086-first-join.js rc=0 0s === 82건 중 PASS 82 · FAIL 0 ===
+test-t1080-road-life.js rc=0 1s === 32건 중 PASS 32 · FAIL 0 ===
+test-granary-add.js rc=0 0s 결과: PASS (전 항목)
+test-furnace.js rc=0 1s === 노·숯가마 E2E: 85 통과 / 0 실패 ✅ ===
+test-cand-walk.js rc=0 1s === 46건 중 PASS 46 · FAIL 0 ===
+test-body-exit.js rc=0 0s === 49건 중 PASS 49 · FAIL 0 ===
+test-t1377-onb-guide.js rc=0 1s === 12건 중 PASS 12 · FAIL 0 ===
+test-t1352-xz-hold.js rc=0 0s === 8/8 통과 ===
+test-t1321-xz-drain.js rc=0 1s === 8/8 통과 ===
+test-t1278-perf.js rc=0 0s === T1278 성능 자리 8 통과 · 0 실패 ===
+test-t1204-now-words.js rc=0 0s === 22건 중 PASS 22 · FAIL 0 ===
+test-t1187-names.js rc=0 1s === 27건 중 PASS 27 · FAIL 0 ===
+test-body-seed-restart.js rc=0 1s === 16 통과 / 0 실패 ===
+test-t1899-apply-slice.js rc=0 2s 결과: 7 통과 · 0 실패
+test-t1914-judge-view.js rc=0 3s 결과: 7 통과 · 0 실패
+test-war-world.js rc=0 221s 결과: 191 통과 / 0 실패

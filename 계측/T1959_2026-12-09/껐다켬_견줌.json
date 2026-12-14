@@ -1,0 +1,22 @@
+[
+ {
+  "arm": "ⓐ 그대로",
+  "exitDay": 3,
+  "exitN": 1083,
+  "bootN": 1275,
+  "same": 1083,
+  "diff": 0,
+  "miss": 0,
+  "extra": 192
+ },
+ {
+  "arm": "ⓑ T699 캐시 폴더 지움",
+  "exitDay": 3,
+  "exitN": 1083,
+  "bootN": 1275,
+  "same": 1083,
+  "diff": 0,
+  "miss": 0,
+  "extra": 192
+ }
+]

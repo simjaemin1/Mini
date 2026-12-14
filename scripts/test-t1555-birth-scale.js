@@ -7,7 +7,7 @@
 //   `'2'` = `'1'`(직업 저울) + 그날 늘림 dP > 0 이면 dP ÷ h(설계/T1555_출생_저울.md). 끔 · `'1'` 은 출생 줄 무동작(종전 바이트).
 //
 // ★재는 것(econ 만 · 5마을 판 · 아이 프로세스 — 손잡이는 실을 때 읽힌다)
-//   ① 끔 = 갈라진 main(`git merge-base HEAD origin/main` 워크트리) — 5마을 300날 세계 지문(마을마다 사람 · 직업 수 · 곳간)이 같다. `'1'` 은 [T1602] 갈라진 main 과 **다르다**(T1580 · T1602 가 켬 '1' 도 바꾼다는 카드 약속) — 대신 '1' 에서 출생 줄이 무동작임을 그 줄 지운 사본과 지문이 같음으로 잰다.
+//   ① 끔 = 갈라진 main(`git merge-base HEAD origin/main` 워크트리) — 5마을 300날 세계 지문(마을마다 사람 · 직업 수 · 곳간)이 같다. `'1'` 은 [T1602] T1602 ① 줄을 끈 사본과 **다르다**(T1580 · T1602 가 켬 '1' 도 바꾼다는 카드 약속 · ★[T1898] 갈라진 main 대신 — 착지 뒤 main 에선 갈라진 main = HEAD 라 늘 같았다) — 대신 '1' 에서 출생 줄이 무동작임을 그 줄 지운 사본과 지문이 같음으로 잰다.
 //   ② 출생 항의 꼴 — 실제 `tickVillage` 줄을 부른다: 날 0 의 새 세계 · 한 마을 · 곳간을 400일치에서 0.5일치까지 1 % 걸음으로 내리며
 //      그날 늘림(`_dPAccum`)을 `'1'` 판(÷h 없음)과 `'2'` 판에서 잰다. (a) `'2'` × h(`v._t1555H`) = `'1'` 늘림(식 그대로) (b) 곳간 ↓ → 출생 단조 비증가
 //      (c) 곳간 1 % 에 출생도 1 % 남짓(튀는 자리 0) (d) 곳간이 400일치면 h ≈ 1 (e) h = 2(d = D)인 자리의 출생 몫 = ½.
@@ -96,10 +96,12 @@ const A = child('run', {}), M = child('run', {}, MAIN);
 ok(A.print && A.print === M.print, '① 끔 = 갈라진 main — 5마을 300날 세계 지문(사람 · 직업 수 · 곳간)이 같다', A.print === M.print ? `사람 ${A.pop}` : `${(A.print || A.err || '').slice(0, 120)} ≠ ${(M.print || M.err || '').slice(0, 120)}`);
 // ★[T1602 · ㉮ 전제가 바뀜] 옛 줄 "'1' = 갈라진 main(같은 손잡이) — 지문이 같다" 는 T1580 · T1602 가 켬 '1' 의 직업 저울을 바꿔(카드 약속 — 켬 '1' · '2' 둘 다) 더는 못 박는다: 갈라진 main 의 '1' 은 T1580 앞 저울이라 지문이 다르다(보고).
 //   이 줄이 지키던 것은 "'1' 에서 출생 줄(`T1555_BIRTH_SCALE && dP > 0`)은 무동작" 이다 — 그걸 직접 잰다: 그 줄을 지운 사본의 '1' 세계 지문과 같다. 갈라진 main 과 다르다는 것은 약속대로 '1' 이 움직였는지로만 적는다(같으면 오히려 이상).
-const A1 = child('run', { T1545_JOB_SCALE: '1' }), M1 = child('run', { T1545_JOB_SCALE: '1' }, MAIN);
+// ★[T1898 · ㉡ 하네스 낡음] 위 비교 나무 "갈라진 main" 은 T1602 가지에서만 T1580 앞 저울이었다 — land1114(cea99fcd4)로 T1580 · T1602 가 main 에 들어간 뒤엔 main 위 merge-base = HEAD 라 '1' = '1'(늘 빨강).
+//   그래서 "'1' 이 약속대로 움직였다" 를 지금 코드 안에서 잰다: T1602 ① 줄(`T1545_JOB_SCALE && _T1602_JOBS[job]`)만 끈 사본(바뀐 곳 1)의 '1' 지문과 다르다.
+const A1 = child('run', { T1545_JOB_SCALE: '1' }), M1 = child('run', { T1545_JOB_SCALE: '1', T1555_MUT: JSON.stringify(['if (T1545_JOB_SCALE && _T1602_JOBS[job]) {', 'if (false && _T1602_JOBS[job]) {']) });
 const N1 = child('run', { T1545_JOB_SCALE: '1', T1555_MUT: JSON.stringify(['if (T1555_BIRTH_SCALE && dP > 0) {', 'if (false) {']) });
 ok(A1.print && N1.mut === 1 && A1.print === N1.print, "① '1' 에서 출생 줄은 무동작 — 그 줄을 지운 사본(바뀐 곳 1)의 세계 지문과 같다", A1.print === N1.print ? `사람 ${A1.pop}` : `${(A1.print || A1.err || '').slice(0, 120)} ≠ ${(N1.print || N1.err || '').slice(0, 120)}`);
-ok(A1.pop > 0 && M1.pop > 0 && A1.print !== M1.print, "① '1' 은 갈라진 main 의 '1' 과 다르다(T1580 · T1602 가 켬 '1' 도 바꾼다는 약속대로 움직였다 · 인구 > 0)", `사람 ${A1.pop} · main ${M1.pop}`);
+ok(A1.pop > 0 && M1.mut === 1 && M1.pop > 0 && A1.print !== M1.print, "① '1' 은 T1602 ① 줄을 끈 사본(바뀐 곳 1)의 '1' 과 다르다(T1580 · T1602 가 켬 '1' 도 바꾼다는 약속대로 움직였다 · 인구 > 0)", M1.mutErr != null ? `바꾼 자리 ${M1.mutErr}` : `사람 ${A1.pop} · 끈 사본 ${M1.pop}`);
 // ② 출생 항의 꼴
 const P1 = child('shape', { T1545_JOB_SCALE: '1' }), P2 = child('shape', { T1545_JOB_SCALE: '2' });
 const shapeChecks = (P1, P2) => {

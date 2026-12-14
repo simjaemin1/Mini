@@ -1,0 +1,4 @@
+canadia 1100 old 00:01 new 06:03 local 06:03 diffOld -362 diffNew 0
+hanbando 410593 old 00:01 new 22:09 local 22:09 diffOld 111 diffNew -0
+hanbando 477900 old 01:03 new 00:48 local 00:48 diffOld 15 diffNew 0
+pacific 609384 old 01:04 new 05:59 local 05:59 diffOld -294 diffNew 0

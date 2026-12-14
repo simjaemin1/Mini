@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "tag": "k",
+ "seed": 1020,
+ "days": 1130,
+ "every": 10,
+ "dir": "/home/user/t1936/K69/run",
+ "ck": 1130,
+ "segs": [
+  {
+   "from": 0,
+   "to": 250,
+   "sec": 3159.2,
+   "code": 0,
+   "at": "2026-12-06T22:26:24.197Z"
+  },
+  {
+   "from": 250,
+   "to": 460,
+   "sec": 3398.8,
+   "code": 0,
+   "at": "2026-12-06T23:23:04.073Z"
+  },
+  {
+   "from": 460,
+   "to": 600,
+   "sec": 4340.2,
+   "code": 0,
+   "at": "2026-12-07T00:36:05.887Z"
+  },
+  {
+   "from": 600,
+   "to": 660,
+   "sec": 2281,
+   "code": 0,
+   "at": "2026-12-07T01:14:24.791Z"
+  },
+  {
+   "from": 660,
+   "to": 730,
+   "sec": 1788.8,
+   "code": 0,
+   "at": "2026-12-07T01:49:14.023Z"
+  },
+  {
+   "from": 730,
+   "to": 780,
+   "sec": 1614.8,
+   "code": 0,
+   "at": "2026-12-07T02:16:10.983Z"
+  },
+  {
+   "from": 780,
+   "to": 855,
+   "sec": 2484.1,
+   "code": 0,
+   "at": "2026-12-07T03:36:00.171Z"
+  },
+  {
+   "from": 855,
+   "to": 930,
+   "sec": 2594.7,
+   "code": 0,
+   "at": "2026-12-07T04:20:51.065Z"
+  },
+  {
+   "from": 930,
+   "to": 1000,
+   "sec": 2834.5,
+   "code": 0,
+   "at": "2026-12-07T05:08:08.386Z"
+  },
+  {
+   "from": 1000,
+   "to": 1100,
+   "sec": 3702.8,
+   "code": 0,
+   "at": "2026-12-09T01:03:40.688Z"
+  },
+  {
+   "from": 1100,
+   "to": 1130,
+   "sec": 1103.1,
+   "code": 0,
+   "at": "2026-12-09T02:30:07.384Z"
+  }
+ ],
+ "done": true,
+ "env": {
+  "NODE_OPTIONS": "--max-old-space-size=6144 --require /tmp/t1955wt/계측/t1969-obs.cjs --require /tmp/t1955wt/계측/T1924_2026-12-08/t1924-obs.cjs --require /tmp/t1955wt/scripts/lib-t1655-obs.js --require /tmp/t1955wt/scripts/t1331-ledger-probe.js --require /tmp/t1955wt/scripts/t1461-beast-probe.js --require /home/user/t1930/hits.js --require /home/user/t1930/deaths.js --require /tmp/t1955wt/계측/T1949_2026-12-09/t1949-obs.cjs",
+  "VILLAGE_CARAVAN_MAX": "60",
+  "VILLAGE_NPC_CAP": "Infinity",
+  "T400_BUILD_ACT": "0",
+  "T745_VCLOCK": "1",
+  "T1331_BEAST_SCALE": "5000",
+  "T1243_FARM_ON": "1",
+  "T1316_BODY_CLOCK": "1",
+  "T1316_SUBSTEP": "1",
+  "T1326_HUNT_CLOCK": "1",
+  "T1351_MINE_CLOCK": "1",
+  "T1195_HUNT_REAL": "1",
+  "T1331_BEAST_BODY": "1",
+  "T1393_HUNT_CHASE": "1",
+  "T1432_NPC_DEATH": "1",
+  "T1560_CLEAR_WHEN": "1",
+  "T1606_CLEAR_SMOOTH": "1",
+  "T1297_BIRTH_FOOD": "1",
+  "T1306_BIRTH_GRADE": "1",
+  "T1683_HAND_HOURS": "1",
+  "T1690_OBS": "1",
+  "T1742_CROP_ROT": "1",
+  "T1655_OBS": "/home/user/t1936/K69/obs",
+  "T1539_OBS": "/home/user/t1936/K69/obs",
+  "T1547_OBS": "/home/user/t1936/K69/obs",
+  "T1606_OBS": "/home/user/t1936/K69/obs",
+  "T1539_ARM": "k",
+  "T1655_SAVE_EVERY": "100",
+  "T1655_LIGHT": "1",
+  "T1679_OBS": "1",
+  "T1682_OBS": "1",
+  "T1747_SEGOUT": "1",
+  "T1331_PROBE_OUT": "/home/user/t1936/K69/obs/k.probe.jsonl",
+  "T1924_OUT": "/home/user/t1936/K69/obs/t1924.jsonl",
+  "T1461_PROBE_OUT": "/home/user/t1936/K69/obs/t1461.json",
+  "T1432_HITS_OUT": "/home/user/t1936/K69/obs/hits.json",
+  "T1570_DEATHS_OUT": "/home/user/t1936/K69/obs/deaths.json",
+  "T1949_OUT": "/home/user/t1936/K69/obs/t1949.jsonl",
+  "T1936_HUNT_SEEN": "1",
+  "T1969_OUT": "/home/user/t1936/K69/obs/t1969.jsonl"
+ },
+ "started": "2026-12-06T21:33:44.460Z",
+ "tries": 0,
+ "cuts": [
+  250,
+  460,
+  600,
+  660,
+  730,
+  780,
+  855,
+  930,
+  1000,
+  1100
+ ],
+ "ended": "2026-12-09T02:30:07.430Z"
+}

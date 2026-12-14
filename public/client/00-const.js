@@ -1161,6 +1161,9 @@ function cropSprite(stage, crop) {
     const t0 = performance.now();
     const wait = setInterval(() => {
       if (typeof primaryZoneId === 'undefined' || !primaryZoneId || !_renderReady) return;   // 들어간 뒤(첫 그림)부터
+      // ★[T1582] 첫 접속 표(T920)가 접속 눌림 → 첫 입력 가능까지 캡처 문(`__fcOn`)을 쥐고 있다 — 느린 회선에선 첫 그림 3초 뒤에도 아직 쥐고 있어 렉 보고가 "캡처가 이미 도는 중"으로 죽었다.
+      //   그 창이 닫힐 때까지 기다린다(최대 60초 — 그래도 안 닫히면 종전대로 진행). 주소에 `lag` 이 없으면 이 줄에 오지도 않는다.
+      if (window.__fcOn && performance.now() - t0 < 60000) return;
       clearInterval(wait);
       setTimeout(() => {
         const tA = performance.now();
@@ -1264,10 +1267,12 @@ function cropSprite(stage, crop) {
     if (k === 'welcome' && !_ld.welcome) { _ld.at.welcomeRx = t0; _ld.welcome = { chars: data.length, parseMs: +pm.toFixed(1) }; }
     return m;
   }
+  let _ldDrew = false;                      // ★[T1657] 이번 판 render() 가 세계를 그렸나(34-m-renderloop 가 세운다)
   function _ldFrame(afterRender) {           // 31-m-move loop() — 판마다(창이 열려 있을 때만 일한다)
     if (!_ld.rx) return;
     const now = performance.now();
-    if (afterRender) { if (_ld.at.welcomeDone != null && _ld.at.frame1 == null) _ld.at.frame1 = now; return; }
+    //   ★[T1657] 첫 그림 = 세계를 실제로 그린 첫 판 — render() 가 그리기 전에 돌아간 판(주 존 · meta 없음 · 첫 프레임 미룸)은 안 센다(`_ldDrew` 는 render 가 세운다)
+    if (afterRender) { if (_ldDrew && _ld.at.welcomeDone != null && _ld.at.frame1 == null) _ld.at.frame1 = now; _ldDrew = false; return; }
     const dt = _ld.prevLoop ? now - _ld.prevLoop : 0; _ld.prevLoop = now;
     if (_ld.at.frame1 == null) return;
     if (_ld.at.input == null) _ldInput();
@@ -1346,6 +1351,7 @@ function cropSprite(stage, crop) {
   let myDownedAt = 0;
   let myDownRescueWindowMs = 10000;
   let myRespawnOptions = [];      // [{ claimId, kind, x, y }]
+  let myDownSource = '';         // ★[T2118 ④] 쓰러진 까닭(`player_downed.source` 그대로 · 화면 글은 50-i-panel `t2118DownCause`)
   let myDownWakeAt = 0;           // ★[T563] 깨어남이 정해진 뒤의 시각(performance.now 기준 · 0 = 아직 안 정해짐)
   let myDownWakeName = null;      // ★[T563] 깨어날 자리 이름(서버 `down_wake`)
   let myDownChosen = false;       // ★[T563] 버튼을 눌렀다(서버 답 전 — 다시 못 누른다)
@@ -1950,7 +1956,7 @@ function cropSprite(stage, crop) {
       if (!isWater && _st && _st.geo) {
         _gtPaintState(g, sx, sy, _st, _lcx, _lcy, _pat, _bio, gm); nState++;
         if (GT_ZONE_TINT > 0) _gtDiamond(g, sx, sy, zMeta.groundColor, GT_ZONE_TINT * 0.5, gm);
-        _gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(_st, cxw, cyw), gm);   // ★[T487] 적설 — 산터도 땅이다(10-r1-terrain 규칙 표)
+        _gtSnowPaint(g, sx, sy, _st, cxw, cyw, gm, X0, Y0);   // ★[T1648 ③] 깊이 판이면 세계 무늬 화소   // ★[T487] 적설 — 산터도 땅이다(10-r1-terrain 규칙 표)
         if (_gtFrostAlpha(_st) > 0) _frostCells.push(sx, sy);       // ★[T500] 서리 — 적설과 같은 자리(칠은 셀 마감 뒤 경로 하나로 한 번)
         continue;
       }
@@ -1989,7 +1995,7 @@ function cropSprite(stage, crop) {
         // ★[T487] 적설 — 틴트 **위**에 맨 마지막(규칙 표는 10-r1-terrain `_gtSnowAlpha`).
         //   왜 위인가(실측 · e2e-snow 1판): 틴트 아래에 두면 적설 1 에서 텍스처가 다 덮인 흰 바탕 위로
         //   반투명 틴트 두 겹의 **다이아몬드 이음새가 격자로** 드러났다. 맨 위 불투명 한 겹(α≥0.999 는 부풀림)은 그 이음새를 덮는다.
-        _gtDiamond(g, sx, sy, ICE_COLOR, _gtSnowAlpha(_st, cxw, cyw), gm);
+        _gtSnowPaint(g, sx, sy, _st, cxw, cyw, gm, X0, Y0);   // ★[T1648 ③] 깊이 판이면 세계 무늬 화소
         if (_gtFrostAlpha(_st) > 0) _frostCells.push(sx, sy);       // ★[T500] 서리 — 적설 바로 뒤 같은 자리(둘이 한 칸에 겹치는 판은 없다 · 서버가 가른다)
       }
     }

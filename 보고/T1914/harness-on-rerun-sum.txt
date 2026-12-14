@@ -1,0 +1,4 @@
+test-village-only.js rc=0 142s === 결과: 106 통과 · 0 실패 ===
+test-t1775-save-now.js rc=0 453s === T1775: 통과 12 · 실패 0 ===
+test-route-persist.js rc=1 882s === 51 통과 / 8 실패 ===
+test-onb-blackbox.js rc=1 657s === 23건 중 PASS 21 · FAIL 2 ===

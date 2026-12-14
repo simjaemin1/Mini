@@ -1,0 +1,91 @@
+
+=== 경계에서 말없이 튕기지 않는다 · 인계 규약 판 (T564) ===
+  ✓ ⓢ0 인계 규약 판 — 요청 · 응답에 칸 하나씩(`HANDOFF_PROTO`)
+  ✓ ⓢ0 존↔존 `postJSON` 이 응답 코드를 본다(404 를 성공으로 안 읽는다)
+  ✓ ⓒ 전제: 동쪽 경계에 걸을 길이 있다  한반도 로컬 y 82928
+
+[판 proto]
+  · 기동 true · 선에 닿음 true · 선 넘은 서버 x 256 · 되끌림 0px · 주 존 hanbando · handoff 수신 0 · 알림 ["아사기 열도(으)로 넘어가지 못했습니다. 두 서버의 판이 다릅니다(이 존 1 · 저쪽 2). 다시 배포해야 합니다."] · recover 0
+
+[판 secret]
+  · 기동 true · 선에 닿음 true · 선 넘은 서버 x 256 · 되끌림 0px · 주 존 hanbando · handoff 수신 0 · 알림 ["아사기 열도(으)로 넘어가지 못했습니다. 서버 사이 안 문이 닫혀 있다(비밀 어긋남)"] · recover 0
+
+[판 same]
+  · 기동 true · 선에 닿음 true · 선 넘은 서버 x 550 · 되끌림 0px · 주 존 nippon · handoff 수신 1 · 알림 [] · recover 0
+
+[판 host]
+  · 기동 true · 선에 닿음 true · 선 넘은 서버 x 256 · 되끌림 0px · 주 존 nippon · handoff 수신 1 · 알림 [] · recover 4
+  ✓ ⓒ 전제: 닫힌 포트 3999 에 아무도 없다(브라우저 소켓이 곧 거절된다)
+
+[판 back]
+  · 기동 true · 선에 닿음 true · handoff 수신 1 · 끝 {"z":"hanbando","ph":"ready","on":false,"b":1} · 걸음 101 · 사진 /tmp/e2e-handoff-proto-shots/back.png
+  ✓ ⓒ 전제: 느린 길 대리 포트 3998 가 비어 있다
+
+[판 slow]
+  · 기동 true · 선에 닿음 true · handoff 수신 1 · 끝 {"z":"nippon","ph":"ready","sockets":1,"freezeMs":278,"head":0,"big":0,"bigNoHead":0,"hf":1,"ext":["permessage-deflate; server_no_context_takeover"],"down":100961,"linkConns":1,"welKB":2.1,"welHt":false,"welTb":false,"tickGapMax":87,"frameMax":88,"stallMax":0,"jumpMax":6} · 끊기 0 · 사진 /tmp/e2e-handoff-proto-shots/slow.png
+  ✓ ⓒ 전제: 느린 길 대리 포트 3998 가 비어 있다(slow0)
+
+[판 slow0 — T1529_WELCOME_BOX=0]
+  · 기동 true · 선에 닿음 true · handoff 수신 1 · 끝 {"z":"nippon","ph":"ready","sockets":1,"freezeMs":294,"head":1,"big":1,"bigNoHead":0,"hf":0,"ext":["permessage-deflate; server_no_context_takeover"],"down":189711,"linkConns":1,"welKB":2.1,"welHt":false,"welTb":false,"tickGapMax":93,"frameMax":63,"stallMax":0,"jumpMax":4} · 끊기 0 · 사진 /tmp/e2e-handoff-proto-shots/slow0.png
+
+[ⓟ 규약 판 다름]
+  ✓ ⓒ ⓟ 걸음이 선에 닿았다(서버 권위 · 선 32px 안)  선 넘은 서버 x 256
+  ✓ ⓟ ★사람이 알림을 받는다 — "서버 판이 다르다"  아사기 열도(으)로 넘어가지 못했습니다. 두 서버의 판이 다릅니다(이 존 1 · 저쪽 2). 다시 배포해야 합니다.
+  ✓ ⓟ ★유령 0 — 클라에 handoff 가 안 왔고 주 존은 한반도 그대로  주 존 hanbando · handoff 0
+  ✓ ⓟ 두 존 로그 한 줄씩이 까닭을 말한다(보낸 쪽 `까닭=규약` · 받는 쪽 "규약 판 다름")
+  ✓ ⓟ ACK timeout 0(몸을 지우지 않았다)
+  ✓ ⓟ ★튕김 0 — 동쪽으로 걷는 동안 서버 x 가 뒤로 끌린 가장 큰 폭 ≤ 64px(종전 = 겹침 띠 256px 되끌림)  0px
+
+[ⓢ 안 문 비밀 어긋남]
+  ✓ ⓒ ⓢ 걸음이 선에 닿았다  선 넘은 서버 x 256
+  ✓ ⓢ ★사람이 알림을 받는다 — "안 문이 닫혀 있다"  아사기 열도(으)로 넘어가지 못했습니다. 서버 사이 안 문이 닫혀 있다(비밀 어긋남)
+  ✓ ⓢ ★유령 0 — 404 를 성공으로 읽지 않는다(handoff 0 · 주 존 한반도)  주 존 hanbando · handoff 0
+  ✓ ⓢ 두 존 로그 한 줄씩(`까닭=문` · "안 문 거절 — 비밀 헤더 다름") · 비밀 값은 안 찍힌다
+  ✓ ⓢ 로그에 비밀 값 0
+  ✓ ⓢ ACK timeout 0
+  ✓ ⓢ ★튕김 0 — 서버 x 뒤로 끌림 ≤ 64px  0px
+
+[ⓑ 브라우저만 받는 존에 못 붙는다 — T1092]
+  ✓ ⓒ ⓑ 걸음이 선에 닿았다  선 넘은 서버 x 256
+  ✓ ⓑ [상황] 서버끼리 인계는 됐다(받는 존 handoff_prepare · 클라 handoff) · 클라 받는 존 소켓은 닫힌 포트로 갔다  handoff 1 · 받는 존 소켓 3
+  ✓ ⓑ ★보낸 존이 몸을 안 지운다 — `↩ [T1092]` · `⚠ ACK timeout` 0 · 받는 존 "안 쓴 토큰을 놓았다"  ↩ 1 · ACK timeout 0
+  ✓ ⓑ ★★옛 존에 머문다 — 주 존 한반도 · 들어가 있음 · 배너 없음(`handoff_back` 받음)  주 존 hanbando · ready · 배너 false · back 1
+  ✓ ⓑ ★까닭 한 줄(하십시오체) — "아사기 열도 쪽으로 넘어가지 못했습니다. 저쪽 서버에 닿지 않습니다."  ["아사기 열도 쪽으로 넘어가지 못했습니다. 저쪽 서버에 닿지 않습니다."]
+  ✓ ⓑ ★몸이 걷는다 — 돌아온 뒤 서쪽 입력에 서버 x 가 줄었다  101px
+  ✓ ⓑ 기다리는 동안 받는 존에 이름 · 열쇠로 다시 붙지 않는다(`_t1092Wait` — 몸 둘 막기)  ["ws://localhost:3999/?observer=1&vx=0&vy=82928&hf=64xr-7007f5","ws://localhost:3999/?observer=1&vx=0&vy=82929.50849446654&hf","ws://localhost:3999/?handoff_token=…&hf=64xr-7007f5e0c8d7993"]
+  ✓ ⓔ ⓑ 클라 pageerror 0  []
+
+[ⓞ 같은 판 — 대조군]
+  ✓ ⓞ ★넘어간다 — 주 존 nippon  주 존 nippon · handoff 1
+  ✓ ⓞ 알림 0 · [recover] 0  []
+  ✓ ⓞ 두 존 로그에 판 모름 · 실패 · 거절 줄 0
+  ✓ ⓞ ★[T1077] 넘어간 판엔 까닭 줄 0(헛경보 0)  ""
+  ✓ ⓔ 클라 pageerror 0(판 넷)
+
+[ⓗ central 의 닛폰 주소 — T1077]
+  ✓ ⓒ ⓗ 걸음이 선에 닿았다  선 넘은 서버 x 256
+  ✓ ⓗ [재현] 서버끼리 인계는 됐다 — 받는 존이 handoff_prepare 를 받았고 클라에 handoff 가 왔다(존↔존 주소는 맞다)  handoff 1
+  ✓ ⓗ ★[재현] 보낸 존 로그 `⚠ ACK timeout` — 사람이 받는 존에 못 붙어 3초 시한이 몸을 지웠다  1번
+  ✓ ⓗ [재현] 서버 알림 0 — 서버는 이 실패를 모른다(사람에게 말할 자리는 클라뿐)  []
+  ✓ ⓗ [상황] 주 존은 닛폰으로 넘어간 채 들어가지 못했다 — 배너가 섰다  주 존 nippon · connecting · 배너 true
+  ✓ ⓗ ★★⑤ 화면에 까닭 한 줄 — "<닛폰 표시 이름> 서버에 연결하지 못했습니다"(하십시오체 · 배너 why 맨 앞)  "아사기 열도 서버에 연결하지 못했습니다 · 8초 경과 · 4번째 시도"
+
+[ⓛ 느린 길 — 넘긴 뒤 먹통(T1125)]
+  ✓ ⓒ ⓛ 걸음이 선에 닿았고 넘기(handoff)가 왔다  handoff 1
+  ✓ ⓛ ★★넘어가 들어간다 — 주 존 닛폰 · 들어가 있음  주 존 nippon · ready
+  ✓ ⓛ ★받는 중인 소켓을 감시견이 끊지 않는다 — [recover] 끊기 줄 0(틱 · pong 좀비 · 재연결)  0
+  ✓ ⓛ ★닛폰에 손님 열쇠로 다시 붙기 0(라이브 = 네 번)  0
+  ✓ ⓛ ★먹통(넘기 받은 때 → 닛폰 첫 틱) < 틱 감시 창 10초  278 ms · 길 200 KB/s · 왕복 150 ms
+  ✓ ⓛ 받는 존 소켓이 압축을 협상했다(permessage-deflate)  ["permessage-deflate; server_no_context_takeover"]
+  ✓ ⓛ 큰 welcome(64 KB 이상)은 늘 머리(welcome_head) 뒤 · ★[T1643] 켬 기본에서만 참인 것 — 지형을 뺀(hfHit) welcome 이 하나 이상(옛 코드 · 끔에선 지형 뺌 0 이라 빨강)  머리 0 · 큰 welcome 0 · 머리 없는 큰 것 0 · 지형 뺌 1
+  ✓ ⓛ ★⑥ 승격 welcome 이 가볍다 — 지형 · 표 일곱 0(몸 · 짐 · 자리 · 시계만)  2.1 KB · 지형 false · 표 false
+  ✓ ⓛ ★★⑨ 넘기 순간 화면의 세계가 멈춘 최대 < 200 ms — 받는 존 소켓 틱 이음 최대(관측 → 승격 · 넘기 앞 0.5초 → 승격 뒤 첫 틱 + 2초)  87 ms
+  ✓ ⓛ ★⑨ 그림 틀 사이 최대 · 내 몸이 멈춰 선 최대 < 200 ms(넘기 받은 때 → welcome 뒤 0.8초)  틀 88 ms · 멈춤 0 ms · 튐 6 px
+  ✓ ⓔ ⓛ 클라 pageerror 0  []
+  ✓ ⓛ0 [끔 = 종전] 걸음이 선에 닿았고 넘어가 들어간다  handoff 1 · 주 존 nippon · ready
+  ✓ ⓛ0 ★[끔 = 종전] 큰 welcome 앞에 머리(welcome_head)가 섰다 · 지형 뺌 0  머리 1 · 큰 welcome 1 · 머리 없는 큰 것 0 · 지형 뺌 0
+  ✓ ⓛ0 [끔 = 종전] 받는 중인 소켓을 감시견이 끊지 않는다  0
+
+=== 52건 중 PASS 52 · FAIL 0 ===
+
+rc=0

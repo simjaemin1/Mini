@@ -1,0 +1,704 @@
+{
+ "corner": 3,
+ "engine": "chrome",
+ "arm": "on",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-05T01:25:47.488Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1430ms)",
+ "bootMs": 33535,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "158.0.8127.36",
+ "enterMs": 6137,
+ "load": {
+  "welcome": {
+   "chars": 1656339,
+   "parseMs": 3.5
+  },
+  "total": 6145,
+  "at": {
+   "click": 1482.7000000029802,
+   "ws": 1484.2000000029802,
+   "open": 1529.6000000014901,
+   "welcomeRx": 7084.10000000149,
+   "welcomeDone": 7136.4000000059605,
+   "frame1": 7526.70000000298,
+   "input": 7627.9000000059605,
+   "settle": 37590.40000000596
+  }
+ },
+ "sec": {
+  "welcome": 5.6,
+  "frame1": 6.04,
+  "input": 6.15
+ },
+ "pos0": {
+  "abs": [
+   440848,
+   109872
+  ],
+  "local": [
+   30864,
+   59888
+  ],
+  "blds": 5806,
+  "nWelcomes": 1
+ },
+ "settleSec": 12,
+ "a0": {
+  "k": 0,
+  "welcomeChars": 1656339,
+  "hfHit": true,
+  "terrainInWelcome": false,
+  "welcomeBuildings": 5806,
+  "local": [
+   30864,
+   59888
+  ],
+  "my": {
+   "x": 440848,
+   "y": 109872
+  },
+  "viewN": 1170,
+  "viewInWelcome": 1170,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 18,
+  "lightN": 0,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {
+   "vtile": 495,
+   "wall": 120,
+   "floor": 178,
+   "farmland": 377
+  },
+  "dups": 2564,
+  "dupsRef": 297,
+  "bidsN": 5806,
+  "spawnMsgs": 21,
+  "spawnN": 2444,
+  "spawnChars": 489092,
+  "totalHeld": 5806,
+  "gap10": 7,
+  "errs": [],
+  "nWelcomes": 1,
+  "rafFrames": 840
+ },
+ "onb": {
+  "state": true,
+  "quest": true,
+  "greet": true,
+  "greetLines": 3,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": "",
+  "ev": {
+   "seen": 51,
+   "minD": 224,
+   "gate": 260,
+   "me": {
+    "x": 440848,
+    "y": 109872
+   },
+   "srv": {
+    "x": 440848,
+    "y": 109872
+   },
+   "pid": "p6719",
+   "corrN": 246,
+   "corrLast": 0
+  },
+  "near": 51,
+  "onbIn": [
+   {
+    "t": 19290,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 22106,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 24995,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 27146,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 29988,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 32486,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 35262,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 38718,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 39114,
+    "type": "onboarding_quest",
+    "kind": "greet",
+    "lines": 3,
+    "quest": true,
+    "by": false
+   },
+   {
+    "t": 39741,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 40602,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 41848,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 43887,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 46364,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 49572,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   }
+  ],
+  "onbOut": [
+   {
+    "t": 1907,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 2707,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 3507,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 4307,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 5107,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 5907,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 6707,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 7819,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 7819,
+    "type": "onboarding_greet",
+    "vid": 51,
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 8591,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 9367,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 10091,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 10792,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 11605,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 12389,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 13247,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 14019,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 14892,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 15597,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 16402,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 17253,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 18022,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 18811,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   }
+  ],
+  "now": 50414
+ },
+ "onb0": {
+  "state": true,
+  "quest": true,
+  "greet": true,
+  "greetLines": 3,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": "",
+  "ev": {
+   "seen": 51,
+   "minD": 224,
+   "gate": 260,
+   "me": {
+    "x": 440848,
+    "y": 109872
+   },
+   "srv": {
+    "x": 440848,
+    "y": 109872
+   },
+   "pid": "p6719",
+   "corrN": 246,
+   "corrLast": 0
+  },
+  "near": 51,
+  "onbIn": [
+   {
+    "t": 19290,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 22106,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 24995,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 27146,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 29988,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 32486,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 35262,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 38718,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 39114,
+    "type": "onboarding_quest",
+    "kind": "greet",
+    "lines": 3,
+    "quest": true,
+    "by": false
+   },
+   {
+    "t": 39741,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 40602,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 41848,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 43887,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 46364,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   },
+   {
+    "t": 49572,
+    "type": "onboarding_state",
+    "kind": "",
+    "lines": 0,
+    "quest": false,
+    "by": false
+   }
+  ],
+  "onbOut": [
+   {
+    "t": 1907,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 2707,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 3507,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 4307,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 5107,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 5907,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 6707,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 7819,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 7819,
+    "type": "onboarding_greet",
+    "vid": 51,
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 8591,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 9367,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 10091,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 10792,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 11605,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 12389,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 13247,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 14019,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 14892,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 15597,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 16402,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 17253,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 18022,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   },
+   {
+    "t": 18811,
+    "type": "onboarding_state",
+    "rs": 1,
+    "u": "674&hf=6z96-19e832fcaf779a6f"
+   }
+  ],
+  "now": 50414
+ },
+ "onbWaitedSec": 0,
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자x1wa (anon_fHKpGUa4x1wa) tribe=없음 spawn=(30848,59872)"
+  ],
+  "central": [
+   "[central/db] guest_token 컬럼 추가됨",
+   "[central] 게스트 신원 발급: anon_fHKpGUa4x1wa"
+  ]
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 111
+}

@@ -39,6 +39,7 @@
 //
 // 실행: node scripts/test-war-world.js          (서버 절 건너뛰기: WAR_WORLD_NO_SERVER=1)
 'use strict';
+for (const k of ['T1462_MORALE', 'T1549_FIGHT_LEN']) if (process.env[k] == null) process.env[k] = '0';   // [T2027] 전투 묶음 켬 기본 — 사기(T1462) · 싸움 길이(T1549)가 켜지면 ⓔ 철수 판 · ⓤ 전멸 판이 궤주로 끝난다 · 이 하네스는 둘 다 끈 세계를 잰다
 // [T1183] 아래 30초 목 판은 종전 틱 시계다. 정본 하루 팔은 별도 판으로 잰다.
 if (process.env.WW_PHYSICAL !== '1') {
 process.env.T790_NO_SNAP = '0'; // 옛 슬롯·정해진 시드 사상 픽스처. 새 걸음은 test-t1183-physical-war에서 검증한다.
@@ -190,6 +191,7 @@ function _run(opts) {
     _warPerf: { ring: new Array(3000).fill(0), i: 0, n: 0, max: 0, soldiers: 0, soldiersMax: 0, fighting: 0 },
     _t476Stat: null, _t476Kill: null, ledger: null,   // ★[T476] 판마다 새 결단 장부(모듈 상태가 판 사이로 새지 않게)
   });
+  if (SimVillages.__t1440 && SimVillages.__t1440.boot) SimVillages.__t1440.boot({ zoneWidth: 1 << 17, zoneHeight: 1 << 17 });   // ★[T1914] 길 규칙 켬 env — 꾸민 세계도 길 표 부팅을 거친다(끔 = 아무것도 안 함)
   const WL = WarLive.createWarLive({
     BC, dayOf: () => world.day, cellPx: SZ, pxPerM: SZ, tickHz: 30,
     resolveBattle: (w, day, pre) => { counts.resolve++; war.warResolveBattle(w, day, pre); },

@@ -1,0 +1,123 @@
+diff --git a/scripts/e2e-snow-layers.js b/scripts/e2e-snow-layers.js
+index b8061a2ca..6210677fe 100644
+--- a/scripts/e2e-snow-layers.js
++++ b/scripts/e2e-snow-layers.js
+@@ -33,8 +33,8 @@
+ //   (나) 의 "같은 곡선"(0.3 몫 = 0.30 ± 0.05)은 T1648 로 걷었다 — 깊이 판에서는 면마다 덮이는 빠르기가 다르다(거친 면이 늦게 · ⓑ 가 본다).
+ // ★[T1673 할 일 1] 덤불 · 약초는 **제 그림의 키**로 덮인다(서버 `SURF_H.bush` 126 · `.herb` 95 cm) — 층을 `bush` · `herb` · `ore` 로 가르고,
+ //   (나) 의 덤불 · 약초 줄은 **그 면의 h 에 맞는 깊이**에서 본다: 적설 눈금 v(0 · 0.29 · 0.3 · 0.31 · 1)를 그 면의 깊이 `depthOfCover(v, h)` 로 세운
+-//   판(`snowCm`)을 따로 찍는다(㉧ 덤불 · 약초 자리 · ㉣ 나무 자리). 문턱은 그대로(선 것 윗면 띠) + 같은 곡선(0.3 몫 = 0.30 ± 0.05 — 제 키 판이라 면이 같다).
+-// ★미끼 ⑤(@bait) — 덤불을 짧은 풀 면으로 읽는 사본(`bush: 'bush'` → `'sgrass'` · 바꾼 자리 1) → ㉧ 덤불 줄 빨강(같은 곡선이 갈린다)
++//   판(`snowCm`)을 따로 찍는다(㉧ 덤불 · 약초 자리 · ㉣ 나무 자리). 문턱은 그대로(선 것 윗면 띠) + 제 키를 따른다(0.31 → 1 사이 휘도 오름 ≥ 0 → 1 오름의 ¼).
++// ★미끼 ⑤(@bait) — 덤불을 짧은 풀 면으로 읽는 사본(`bush: 'bush'` → `'sgrass'` · 바꾼 자리 1) → 덤불 줄 빨강(얕은 깊이에서 다 덮여 "제 키를 따른다"가 갈린다)
+ // ★미끼 ② — 이음매 섞기를 끊은 사본(제 존 값만 · 바꾼 자리 1 · `route`) → ④ "이음매 이어짐" 줄이 빨강 · `SNOW_SEAM_SHOTS=1` 이면 이음매 그림 두 장을 계측 폴더에 쓴다
+ //
+ // 사용: node scripts/e2e-snow-layers.js
+@@ -334,14 +334,15 @@ function whiten(nm, st) {
+   const frac = d > 0 ? (L30 - L0) / d : NaN;
+   return { ok: big && mono && cont, big, mono, cont, frac, d };   // ★[T1648] "같은 곡선" 걷음 — 면마다 h 가 다르다(ⓑ)
+ }
+-// ★[T1673] 덤불 · 약초 제 키 판 — 잡음 = 눈금 판 잡음 + 제 키 판 잡음 · (나) 문턱 그대로 + 같은 곡선(제 키 판은 면이 같다 — 0.3 몫 = 0.30 ± 0.05)
++// ★[T1673] 덤불 · 약초 제 키 판 — 잡음 = 눈금 판 잡음 + 제 키 판 잡음 · (나) 문턱 그대로 + 제 키를 따른다(0.31 → 1 사이에 희어짐이 남는다)
++//   (같은 곡선 0.30 ± 0.05 는 쓰지 않는다 — 2판 실측: 약초 휘도가 눈이 조금만 있어도 한 번 +5 오르고(덮인 몫과 무관) 0.29 · 0.3 · 0.31 이 같다 · 몫 0.405)
+ function plantJudge(map, caps, pc, bad0, nm) {
+   const bad = Uint8Array.from(bad0);
+   for (const c of pc) for (let p = 0; p < bad.length; p++) if (c.noise[p]) bad[p] = 1;
+   const s = stats(map, pc, bad)[nm];
+   if (!s || s.n < 150) return null;
+   const w = whiten(nm, s);
+-  return { s, w, same: Math.abs(w.frac - 0.30) <= 0.05 };
++  return { s, w, own: (s.L[4] - s.L[3]) >= 0.25 * w.d };   // 제 키를 따른다 — 0.31 → 1 사이에 희어짐의 ¼ 넘게가 남는다(얕은 깊이에서 다 덮이면 거짓)
+ }
+ 
+ // ══ ★[T1648 ⑤ 2026-12-05] 깊이 판 — 덮인 화소 = 눈 빛 · 세계 자리 무늬(켬 판 존을 그대로 쓴다 · `T487_SNOW=1` 이면 서버가 `snowCm` 을 싣는다) ══
+@@ -724,27 +725,45 @@ async function phase34(browser, z, central) {
+   }, [V.cx * 32 + 16, V.cy * 32 + 16]);
+   ok(!!TS && TS.dec > 0 && TS.ever > 0 && TS.lx != null, '전제: 나무 자리 — 활엽(빈 가지) · 침엽(수관)이 같이 선 그루 곁 빈 땅', TS ? `마을 둘레 나무 ${TS.all} · 둘레 활엽 ${TS.dec} · 침엽 ${TS.ever} · 선 칸 ${TS.lx != null ? [TS.lx, TS.ly].join(',') : '없음'}` : '없음');
+   if (TS && TS.lx != null) SC.push({ id: 't', x: TS.lx, y: TS.ly, abs: [TS.zx + TS.lx, TS.zy + TS.ly] });
+-  // ㉧ 덤불 · 약초 — 마을 둘레(1,400 px 안) 덤불 · 약초 자원 가운데 반경 220 px 안에 둘이 가장 많이 섞인 자리 곁 빈 땅(나무 자리와 같은 문법 · 좌표 지어냄 0)
+-  const PS = await E.page.evaluate(([vx, vy]) => {
+-    const pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0, pts = [], all = [];
+-    for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) {
+-      if (Math.hypot(ox + r.x - zx - vx, oy + r.y - zy - vy) > 1400) continue; all.push([ox + r.x - zx, oy + r.y - zy]);
+-      if (r.type === 'berry_bush' || r.type === 'herb') pts.push([ox + r.x - zx, oy + r.y - zy, r.type === 'herb' ? 1 : 0]); } }
+-    let best = null, bs = -1;
+-    for (const p of pts) { let b = 0, h = 0; for (const q of pts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) { if (q[2]) h++; else b++; } const sc = Math.min(b, 4) + Math.min(h, 4) + 0.01 * (b + h); if (sc > bs) { bs = sc; best = { x: p[0], y: p[1], bush: b, herb: h }; } }
+-    if (!best) return { all: pts.length };
+-    const B = new Set(window.__getAllBuildings().map((b) => Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32)));
+-    const c0 = [Math.floor(best.x / 32), Math.floor(best.y / 32)];
+-    for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+-      const cx = c0[0] + dx, cy = c0[1] + dy, t = window.__tileStateAt(cx, cy);
+-      if (!t || t.kind !== 'land' || t.road || B.has(cx + ',' + cy)) continue;
+-      if (all.some((q) => Math.hypot(q[0] - (cx * 32 + 16), q[1] - (cy * 32 + 16)) < 28)) continue;
+-      return Object.assign(best, { all: pts.length, lx: cx * 32 + 16, ly: cy * 32 + 16, zx, zy });
+-    }
+-    return Object.assign(best, { all: pts.length });
+-  }, [V.cx * 32 + 16, V.cy * 32 + 16]);
+-  ok(!!PS && PS.bush + PS.herb > 0 && PS.lx != null, '전제: ㉧ 덤불 · 약초 자리 — 덤불 · 약초가 선 곳 곁 빈 땅(제 키 판은 끔 지도에 그 층이 선 자리마다)', PS ? `마을 둘레 덤불 · 약초 ${PS.all} · 둘레 덤불 ${PS.bush} · 약초 ${PS.herb} · 선 칸 ${PS.lx != null ? [PS.lx, PS.ly].join(',') : '없음'}` : '없음');
++  // ㉧ 덤불 · 약초 — 마을에서 **먼** 덤불 · 약초(마을 사람이 따 가지 않는 곳 — 1판 실측: 끔 판 지도의 마을 곁 덤불 · 약초가 켬 판(같은 DB 를 이어 띄움)엔 없었다).
++  //   마을 가운데 둘레 열여섯 점(1,600 · 2,600 px)을 지나며 클라가 받은 자원(좌표 지어냄 0)을 모아, 마을에서 1,200 px 넘게 먼 덤불 · 약초 가운데
++  //   반경 220 px 안에 덤불이 가장 많은(+ 약초) 자리 곁 빈 땅에 선다.
++  const PSEEN = new Map();
++  for (const R of [1600, 2600]) for (let i = 0; i < 8; i++) {
++    const a = i * Math.PI / 4, x = V.cx * 32 + 16 + Math.round(R * Math.cos(a)), y = V.cy * 32 + 16 + Math.round(R * Math.sin(a));
++    await warp(E.page, x, y); await sleep(1500);
++    const got = await E.page.evaluate(() => { const pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0, o = [];
++      for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) if (r.type === 'berry_bush' || r.type === 'herb') o.push([ox + r.x - zx, oy + r.y - zy, r.type === 'herb' ? 1 : 0]); }
++      return o; }).catch(() => []);
++    for (const q of got) PSEEN.set(q[0] + ',' + q[1], q);
++  }
++  const ppts = [...PSEEN.values()], vx0 = V.cx * 32 + 16, vy0 = V.cy * 32 + 16;
++  let pbest = null, pbs = -1;
++  for (const p of ppts) {
++    if (Math.hypot(p[0] - vx0, p[1] - vy0) < 1200) continue;
++    let b = 0, h = 0; for (const q of ppts) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= 220) { if (q[2]) h++; else b++; }
++    const sc = 2 * Math.min(b, 4) + Math.min(h, 4) + 0.01 * (b + h); if (sc > pbs) { pbs = sc; pbest = { x: p[0], y: p[1], bush: b, herb: h }; }
++  }
++  let PS = pbest ? Object.assign({ all: ppts.length }, pbest) : { all: ppts.length };
++  if (pbest) {
++    await warp(E.page, pbest.x, pbest.y); await sleep(3000);
++    const cell = await E.page.evaluate(([bx, by]) => {
++      const pm = conns.get(primaryZoneId).meta, zx = pm.worldOffsetX || 0, zy = pm.worldOffsetY || 0, all = [];
++      for (const c of conns.values()) { const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0; for (const r of c.resources.values()) all.push([ox + r.x - zx, oy + r.y - zy]); }
++      const B = new Set(window.__getAllBuildings().map((b) => Math.floor((b.wx - zx) / 32) + ',' + Math.floor((b.wy - zy) / 32)));
++      const c0 = [Math.floor(bx / 32), Math.floor(by / 32)];
++      for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
++        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
++        const cx = c0[0] + dx, cy = c0[1] + dy, t = window.__tileStateAt(cx, cy);
++        if (!t || t.kind !== 'land' || t.road || B.has(cx + ',' + cy)) continue;
++        if (all.some((q) => Math.hypot(q[0] - (cx * 32 + 16), q[1] - (cy * 32 + 16)) < 28)) continue;
++        return { lx: cx * 32 + 16, ly: cy * 32 + 16, zx, zy };
++      }
++      return null;
++    }, [pbest.x, pbest.y]).catch(() => null);
++    if (cell) PS = Object.assign(PS, cell);
++  }
++  ok(!!PS && PS.bush + PS.herb > 0 && PS.lx != null, '전제: ㉧ 덤불 · 약초 자리 — 마을에서 먼 덤불 · 약초 곁 빈 땅(제 키 판은 끔 지도에 그 층이 선 자리마다)', PS ? `모은 덤불 · 약초 ${PS.all} · 둘레 덤불 ${PS.bush} · 약초 ${PS.herb} · 선 칸 ${PS.lx != null ? [PS.lx, PS.ly].join(',') : '없음'}` : '없음');
+   if (PS && PS.lx != null) SC.push({ id: 'p', x: PS.lx, y: PS.ly, abs: [PS.zx + PS.lx, PS.zy + PS.ly] });
+   ok(ROAD.length === 15, '전제: 길 띠 다섯 칸을 골랐다(땅 · 건물 없음)', `${ROAD.length / 3}칸`);
+   const OFF = await tour(E, [null], '끔');
+@@ -855,8 +874,8 @@ async function phase34(browser, z, central) {
+         const r = plantJudge(map, on.caps, pc, bad, nm);
+         if (!r) { say(`    · ${sc.id} ${KIND[nm]}: 제 키 판 잴 화소 150 아래 — 셈 밖`); continue; }
+         (plantSeen[nm] = plantSeen[nm] || []).push(sc.id);
+-        ok(r.w.ok && r.same && pc.every((c) => c.set && c.still), `★(나) ${sc.id} ${KIND[nm]} — 제 키(h ${SNOWM.SURF_H[nm]} cm) 깊이에서 희어진다 · 단조 · 이어짐 · 같은 곡선`,
+-          `깊이 ${pc.map((c) => c.cm).join(' · ')} cm · 화소 ${r.s.n} · 휘도 ${r.s.L.map((x) => x.toFixed(1)).join(' → ')} · 몫(0.3) ${r.w.frac.toFixed(3)} · 큰가 ${r.w.big} 단조 ${r.w.mono} 이어짐 ${r.w.cont} 같은 곡선 ${r.same}`);
++        ok(r.w.ok && r.own && pc.every((c) => c.set && c.still), `★(나) ${sc.id} ${KIND[nm]} — 제 키(h ${SNOWM.SURF_H[nm]} cm) 깊이에서 희어진다 · 단조 · 이어짐 · 제 키를 따른다`,
++          `깊이 ${pc.map((c) => c.cm).join(' · ')} cm · 화소 ${r.s.n} · 휘도 ${r.s.L.map((x) => x.toFixed(1)).join(' → ')} · 몫(0.3) ${r.w.frac.toFixed(3)} · 큰가 ${r.w.big} 단조 ${r.w.mono} 이어짐 ${r.w.cont} 제 키 ${r.own}(0.31 → 1 ${(r.s.L[4] - r.s.L[3]).toFixed(1)} ≥ ¼ × ${r.w.d.toFixed(1)})`);
+         continue;
+       }
+       const w = whiten(nm, s);
+@@ -921,9 +940,9 @@ async function phase34(browser, z, central) {
+       const om = ON[at].map, ocs = ON[at].caps; const bad = new Uint8Array(om.ownA.length); for (const c of ocs) for (let p = 0; p < bad.length; p++) if (c.noise[p]) bad[p] = 1;
+       rr = plantJudge(om, ocs, ON[at].px.bush, bad, 'bush');
+     }
+-    ok(n === 1 && !!rb && !(rb.w.ok && rb.same) && !!rr && rr.w.ok && rr.same,
++    ok(n === 1 && !!rb && !(rb.w.ok && rb.own) && !!rr && rr.w.ok && rr.own,
+       '★미끼 ⑤ — 덤불을 짧은 풀 면(h 10)으로 읽는 사본 → 덤불 "제 키에서 희어진다" 줄 빨강(정본 초록)',
+-      `바꾼 자리 ${n} · 자리 ${at || '-'} · 사본 몫(0.3) ${rb ? rb.w.frac.toFixed(3) : '-'} · 정본 ${rr ? rr.w.frac.toFixed(3) : '-'}`);
++      `바꾼 자리 ${n} · 자리 ${at || '-'} · 0.31 → 1 휘도 사본 ${rb ? (rb.s.L[4] - rb.s.L[3]).toFixed(1) + ' / ' + rb.w.d.toFixed(1) : '-'} · 정본 ${rr ? (rr.s.L[4] - rr.s.L[3]).toFixed(1) + ' / ' + rr.w.d.toFixed(1) : '-'}`);
+     await B.ctx.close().catch(() => {});
+   }
+   // 옛 클라 — 층 표의 "앞" 칸(SNOW_LAYERS_OLD 일 때만 · 판정 아님)

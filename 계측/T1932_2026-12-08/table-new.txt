@@ -1,0 +1,78 @@
+== N1020
+  arm: N1020
+  pop: 3500
+  starve: 217
+  starve200: 123
+  empty: 0
+  empty200: 0
+  raided: 132
+  killed: 128
+  spared: 0
+  sent: 8763
+  pct: 1.5063334474495036
+  lost: 3594
+  rep: 2
+  fi: 146443
+  esc60: 가운데 1 · 0:21 1:64 2+:0
+  esc200: 가운데 0 · 0:37 1:23 2+:1
+  esc400: 가운데 1.0 · 0:36 1:16 2+:22
+  gangs: [3, 2, 1]
+  mem: [15, 10, 4]
+  bstarve: 0
+  t1469: {'door': 5, 'moved': 3, 'again': 2, 'none': 0, 'arrive': 3, 'walkDays': 3, 'dist': 2425, 'feedPick': 0, 'lootPick': 3, 'pile': 3, 'pileFood': 0, 'bodies': 14, 'noBody': 2, 'denMoved': 3}
+  ranks: [{'day': 118, 'gid': 2, 'from': [157, 530], 'camp': [1675, 448], 'n': 29, 'top': [['어촌2', 1840, 76], ['농촌17', 1256, 2016], ['농촌1', 1145, 2343], ['농촌8', 974, 1944], ['어촌5', 936, 2235], ['임업6', 885, 174]], 'near': {'rank': 1, 'name': '어촌2', 'loot': 1840, 'dist': 76}}, {'day': 237, 'gid': 1, 'from': [1682, 2893], 'camp': [1208, 3171], 'n': 32, 'top': [['임업2', 6405, 76], ['임업3', 6024, 1390], ['농촌1', 3930, 1063], ['농촌8', 1898, 1833], ['어촌1', 1809, 815], ['농촌12', 1776, 1251]], 'near': {'rank': 1, 'name': '임업2', 'loot': 6405, 'dist': 76}}, {'day': 369, 'gid': 5, 'from': [1454, 2091], 'camp': [1793, 1986], 'n': 46, 'top': [['임업2', 7848, 1266], ['임업3', 6004, 76], ['어촌2', 3276, 1617], ['어촌6', 2778, 1959], ['농촌8', 2681, 1663], ['농촌22', 2471, 838]], 'near': {'rank': 2, 'name': '임업3', 'loot': 6004, 'dist': 76}}]
+  why: {'killTrader sim/economy-sim-v2.js:2360': 125, 'walkToVillage server/bandits.js:515': 37, 'Object.tickVillage sim/economy-sim.js:7534': 65, 'Object.tickVillage sim/economy-sim.js:7559': 44, 't1206Day sim/economy-sim.js:1907': 6, '_killWarriors sim/economy-sim-v2.js:2417': 4, '_warRemoveNpc sim/war-core.js:594': 35, 'takeOne sim/war-core.js:398': 12, 'daily server/bandits.js:1167': 1}
+  mesc: {0: 102, 1: 19, 2: 13}
+  mraid: {0: 102, 1: 19, 2: 11}
+== N7
+  arm: N7
+  pop: 3362
+  starve: 339
+  starve200: 132
+  empty: 0
+  empty200: 0
+  raided: 136
+  killed: 136
+  spared: 0
+  sent: 8556
+  pct: 1.589527816736793
+  lost: 4369.8
+  rep: 1
+  fi: 134581
+  esc60: 가운데 1 · 0:28 1:57 2+:0
+  esc200: 가운데 0 · 0:38 1:20 2+:1
+  esc400: 가운데 0 · 0:37 1:16 2+:16
+  gangs: [3, 2, 2]
+  mem: [15, 10, 14]
+  bstarve: 0
+  t1469: {'door': 3, 'moved': 2, 'again': 1, 'none': 0, 'arrive': 2, 'walkDays': 2, 'dist': 2918, 'feedPick': 0, 'lootPick': 2, 'pile': 2, 'pileFood': 0, 'bodies': 9, 'noBody': 5, 'denMoved': 2}
+  ranks: [{'day': 178, 'gid': 2, 'from': [157, 530], 'camp': [438, 2514], 'n': 29, 'top': [['농촌1', 3038, 76], ['농촌22', 1628, 836], ['광산2', 1368, 2781], ['어촌15', 1065, 1736], ['어촌2', 860, 2461], ['농촌13', 603, 2304]], 'near': {'rank': 1, 'name': '농촌1', 'loot': 3038, 'dist': 76}}, {'day': 395, 'gid': 1, 'from': [1682, 2893], 'camp': [1793, 1986], 'n': 32, 'top': [['농촌1', 8225, 1428], ['임업3', 4311, 76], ['임업2', 3573, 1266], ['농촌22', 2627, 838], ['어촌5', 2437, 1601], ['어촌12', 2426, 1661]], 'near': {'rank': 2, 'name': '임업3', 'loot': 4311, 'dist': 76}}]
+  why: {'killTrader sim/economy-sim-v2.js:2360': 136, '_killWarriors sim/economy-sim-v2.js:2417': 4, 't1206Day sim/economy-sim.js:1907': 7, 'walkToVillage server/bandits.js:515': 46, 'Object.tickVillage sim/economy-sim.js:7534': 65, 'Object.tickVillage sim/economy-sim.js:7559': 80, '_warRemoveNpc sim/war-core.js:594': 32, 'takeOne sim/war-core.js:398': 10}
+  mesc: {0: 98, 1: 30, 2: 9}
+  mraid: {0: 98, 1: 30, 2: 8}
+== N42
+  arm: N42
+  pop: 3285
+  starve: 259
+  starve200: 54
+  empty: 3
+  empty200: 0
+  raided: 93
+  killed: 92
+  spared: 0
+  sent: 8799
+  pct: 1.0569382884418683
+  lost: 4011.4
+  rep: 0
+  fi: 111086
+  esc60: 가운데 1 · 0:30 1:45 2+:0
+  esc200: 가운데 0.0 · 0:44 1:23 2+:1
+  esc400: 가운데 1 · 0:30 1:19 2+:14
+  gangs: [3, 2, 1]
+  mem: [15, 9, 7]
+  bstarve: 0
+  t1469: {'door': 6, 'moved': 3, 'again': 3, 'none': 0, 'arrive': 3, 'walkDays': 3, 'dist': 3681, 'feedPick': 0, 'lootPick': 3, 'pile': 3, 'pileFood': 0, 'bodies': 16, 'noBody': 2, 'denMoved': 3}
+  ranks: [{'day': 185, 'gid': 2, 'from': [157, 530], 'camp': [438, 2514], 'n': 29, 'top': [['농촌1', 1597, 76], ['어촌14', 1204, 2304], ['농촌16', 994, 847], ['농촌5', 864, 1031], ['농촌7', 629, 1605], ['어촌10', 539, 1668]], 'near': {'rank': 1, 'name': '농촌1', 'loot': 1597, 'dist': 76}}, {'day': 208, 'gid': 3, 'from': [1454, 2091], 'camp': [1793, 1986], 'n': 46, 'top': [['임업3', 6256, 76], ['임업2', 3302, 1266], ['농촌3', 2397, 1605], ['임업1', 2050, 1776], ['어촌12', 1868, 1661], ['어촌6', 1492, 1959]], 'near': {'rank': 1, 'name': '임업3', 'loot': 6256, 'dist': 76}}, {'day': 347, 'gid': 6, 'from': [1793, 1986], 'camp': [1208, 3171], 'n': 43, 'top': [['임업3', 5932, 1390], ['임업2', 5613, 76], ['어촌6', 4674, 1120], ['어촌2', 4349, 2832], ['어촌11', 3567, 670], ['어촌7', 2613, 3014]], 'near': {'rank': 2, 'name': '임업2', 'loot': 5613, 'dist': 76}}]
+  why: {'killTrader sim/economy-sim-v2.js:2360': 89, 't1206Day sim/economy-sim.js:1907': 7, 'walkToVillage server/bandits.js:515': 35, 'Object.tickVillage sim/economy-sim.js:7534': 66, '_killWarriors sim/economy-sim-v2.js:2417': 5, 'Object.tickVillage sim/economy-sim.js:7559': 79, 'takeOne sim/war-core.js:398': 7, '_warRemoveNpc sim/war-core.js:594': 28}
+  mesc: {0: 72, 1: 16, 2: 5}
+  mraid: {0: 72, 1: 16, 2: 5}

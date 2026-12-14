@@ -1,0 +1,146 @@
+{
+ "stop": 180,
+ "jumpMs": 28800000,
+ "err": null,
+ "before": {
+  "phase": "ready",
+  "attempts": 0,
+  "ws": 1,
+  "pid": "anon_Gkw8-CZ8KSNB",
+  "inWorld": true,
+  "abs": {
+   "x": 440848,
+   "y": 109872
+  },
+  "inv": "{\"pine_log\":3,\"meat_raw\":2,\"seed_lettuce\":2}",
+  "body": "{\"hunger\":99.38,\"thirst\":98.79,\"cold\":0.0599,\"fatigue\":0,\"wet\":0,\"injury\":0,\"morale\":0,\"stam\":1,\"stamLock\":false,\"canSprint\":true,\"recover\":1,\"recoverParts\":[],\"herb\":false,\"moveMult\":1,\"workMult\":1,\"floored\":false,\"parts\":[],\"moodles\":[],\"aftermath\":null}",
+  "cal": "1년 3월 2일 (봄)",
+  "banner": "\n      \n      연결이 끊겨 다시 잇는 중\n      새로고침\n    ",
+  "notices": []
+ },
+ "duringEnd": {
+  "phase": "connecting",
+  "attempts": 2,
+  "ws": 0,
+  "pid": "anon_Gkw8-CZ8KSNB",
+  "inWorld": false,
+  "abs": {
+   "x": 440848,
+   "y": 109872
+  },
+  "inv": "{\"pine_log\":3,\"meat_raw\":2,\"seed_lettuce\":2}",
+  "body": "{\"hunger\":99.38,\"thirst\":98.79,\"cold\":0.0599,\"fatigue\":0,\"wet\":0,\"injury\":0,\"morale\":0,\"stam\":1,\"stamLock\":false,\"canSprint\":true,\"recover\":1,\"recoverParts\":[],\"herb\":false,\"moveMult\":1,\"workMult\":1,\"floored\":false,\"parts\":[],\"moodles\":[],\"aftermath\":null}",
+  "cal": "1년 3월 2일 (봄)",
+  "banner": "서버가 대답하지 않습니다. 계속 다시 시도하는 중이지만 오류일 수 있습니다.\n171초 경과 · 2번째 시도\n새로고침",
+  "notices": []
+ },
+ "wakeAt": 1797047831266,
+ "seq": [
+  {
+   "s": 0,
+   "phase": "connecting",
+   "attempts": 2,
+   "ws": 0,
+   "pid": "anon_Gkw8-CZ8KSNB",
+   "inWorld": false,
+   "abs": {
+    "x": 440848,
+    "y": 109872
+   },
+   "inv": "{\"pine_log\":3,\"meat_raw\":2,\"seed_lettuce\":2}",
+   "body": "{\"hunger\":99.38,\"thirst\":98.79,\"cold\":0.0599,\"fatigue\":0,\"wet\":0,\"injury\":0,\"morale\":0,\"stam\":1,\"stamLock\":false,\"canSprint\":true,\"recover\":1,\"recoverParts\":[],\"herb\":false,\"moveMult\":1,\"workMult\":1,\"floored\":false,\"parts\":[],\"moodles\":[],\"aftermath\":null}",
+   "cal": "1년 3월 2일 (봄)",
+   "banner": "서버가 대답하지 않습니다. 계속 다시 시도하는 중이지만 오류일 수 있습니다.\n171초 경과 · 2번째 시도\n새로고침",
+   "notices": []
+  },
+  {
+   "s": 0.6,
+   "phase": "ready",
+   "attempts": 0,
+   "ws": 1,
+   "pid": "anon_Gkw8-CZ8KSNB",
+   "inWorld": true,
+   "abs": {
+    "x": 440848,
+    "y": 109872
+   },
+   "inv": "{\"pine_log\":3,\"meat_raw\":2,\"seed_lettuce\":2}",
+   "body": "{\"hunger\":98.97,\"thirst\":98.95,\"cold\":0.065,\"fatigue\":0,\"wet\":0,\"injury\":0,\"morale\":0,\"stam\":1,\"stamLock\":false,\"canSprint\":true,\"recover\":1,\"recoverParts\":[],\"herb\":false,\"moveMult\":1,\"workMult\":1,\"floored\":false,\"parts\":[],\"moodles\":[],\"aftermath\":null}",
+   "cal": "1년 3월 3일 (봄)",
+   "banner": "\n      \n      연결 끊김 — 재접속 중서버 응답 없음\n      새로고침\n    ",
+   "notices": []
+  }
+ ],
+ "after": {
+  "phase": "ready",
+  "attempts": 0,
+  "ws": 1,
+  "pid": "anon_Gkw8-CZ8KSNB",
+  "inWorld": true,
+  "abs": {
+   "x": 440848,
+   "y": 109872
+  },
+  "inv": "{\"pine_log\":3,\"meat_raw\":2,\"seed_lettuce\":2}",
+  "body": "{\"hunger\":87.6,\"thirst\":80.91,\"cold\":0.5547,\"fatigue\":0,\"wet\":0,\"injury\":0,\"morale\":0,\"stam\":1,\"stamLock\":false,\"canSprint\":true,\"recover\":1,\"recoverParts\":[],\"herb\":false,\"moveMult\":0.9659,\"workMult\":0.9406,\"floored\":false,\"parts\":[{\"axis\":\"cold\",\"ko\":\"추위\",\"emo\":\"🥶\",\"sev\":0.555,\"move\":0.9659,\"work",
+  "cal": "1년 3월 3일 (봄)",
+  "banner": "\n      \n      연결 끊김 — 재접속 중서버 응답 없음\n      새로고침\n    ",
+  "notices": []
+ },
+ "console": [
+  [
+   -172.4,
+   "[recover] pong 마지막 7.9초 전 — ws 좀비, 강제 close"
+  ],
+  [
+   -169.5,
+   "[recover] ★서버 틱 10.5초 — 소켓 강제 close · 재연결"
+  ],
+  [
+   -169.5,
+   "WebSocket connection to 'ws://localhost:3020/?guest_token=da974b231a9506854e5d1befe1665a9e9fdeae4e6764c5cd702503a4fac4f982&name=%EC%97%AC%ED%96%89%EC%9E%90KSNB&color=%23f0c674&hf=6z96-19e832fcaf779a6f"
+  ],
+  [
+   -169.5,
+   "[ws] error hanbando role=primary"
+  ],
+  [
+   -169.5,
+   "[ws] close hanbando role=primary code=1006 reason=(empty) wasClean=false"
+  ],
+  [
+   -112.4,
+   "[ws] close hanbando role=primary code=1006 reason=(empty) wasClean=false"
+  ],
+  [
+   0.3,
+   "[welcome] 949 KB 받는 중 · primary"
+  ],
+  [
+   0.4,
+   "[welcome] 949 KB 받음 — 머리 뒤 0.1초 · primary"
+  ],
+  [
+   0.4,
+   "[handoff] welcome 처리 = 19 ms"
+  ]
+ ],
+ "zoneLines": [
+  "[hanbando/db] 로컬 zone DB 준비됨: /mnt/project-files/runs/T2120/browser-stopjump/z.db",
+  "[hanbando] 🏘️ Stage4A 실물화: 큰집 6·움집 12채(6×4)·곳간 → buildings 1254행(wall/floor, owner npc_simvil_*) + 농지·마당 타일은 청크 활성화 시 비영속(vb*) · 14ms",
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자KSNB (anon_Gkw8-CZ8KSNB) tribe=없음 spawn=(30848,59872)",
+  "[hanbando] + 여행자KSNB (p49) @ (30864, 59888)  total=49",
+  "T2104J jump 28800000 ms · 합 28800000",
+  "T2104J jump 28800000 ms · 합 28800000",
+  "[hanbando] 💀 좀비 player 여행자KSNB (p49) 강제 종료 (lastSeen 28980초 전)",
+  "[hanbando] 좀비 ws 1개 정리",
+  "[hanbando] WS CONN attempt: observer=false url=/?guest_token=***&name=%EC%97%AC%ED%96%89%EC%9E%90KSNB&color=%23f0c674&hf=6z96-19e832fcaf779a6f from=undefined",
+  "[hanbando] WS CONN attempt: observer=false url=/?guest_token=***&name=%EC%97%AC%ED%96%89%EC%9E%90KSNB&color=%23f0c674&hf=6z96-19e832fcaf779a6f from=127.0.0.1",
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자KSNB (anon_Gkw8-CZ8KSNB) tribe=없음 spawn=(30864,59888)",
+  "[hanbando] + 여행자KSNB (p50) @ (30864, 59888)  total=49",
+  "[hanbando] 게스트 접속 [영속 신원]: 여행자KSNB (anon_Gkw8-CZ8KSNB) tribe=없음 spawn=(30864,59888)",
+  "[hanbando] + 여행자KSNB (p51) @ (30864, 59888)  total=49",
+  "[hanbando] - 여행자KSNB (p49)  total=49",
+  "[hanbando] ⏯ [T2120] 얼었다 깸 — 틱 틈 483.0분 · 날 뜀 20(econ 날 1 → 21 · 이미 도착했어야 할 캐러밴 4) · 건너뛴 날 정산 0"
+ ]
+}

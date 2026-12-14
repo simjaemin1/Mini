@@ -66,6 +66,7 @@ const CARGO = new WeakMap();    // 캐러밴 → { give, give2, ret, ret2 }
 const WRAPPED = new WeakMap();  // econ 마을 → Set(감싼 재화)
 let _suspend = 0;
 let _tickK = null;   // 하루 마감의 순간(게임 ms) — 마감 동안 econ 이 얻은 것의 열쇠
+let _jr = null, _rpK = null, _rpNf = null;   // ★[T1984] 문 일지 — 적는 중(`journalBegin`) · 다시 밟는 순간(`journalReplay`) · 평소 셋 다 null(종전)
 let _door = null;    // 사람의 문 — { held: Map(v → {재화: 단위}), cap: Map(v → {재화: rec[]}), tx: Set(v) }
 const ST = { attached: 0, seeded: 0, seededU: 0, restored: 0, t716In: 0, newLots: 0, moved: 0, outRecs: 0, debtU: 0,
   wrappedLate: 0, adopted: 0, drift: 0, driftU: 0, cargoIn: 0, cargoOut: 0, txRollback: 0, doors: 0, doorNoRec: 0, doorStale: 0, giveNoRec: 0, giveNoRecU: 0,
@@ -90,9 +91,9 @@ let _gpf = null, _cpf = null;
 function _gran() { return _gpf || (_gpf = Spoil.placeFields('granary')); }
 function _carry() { return _cpf || (_cpf = Spoil.placeFields('carry')); }
 function _now() { return Lots.nowMs(); }
-function _kNow() { return _tickK != null ? _tickK : _now(); }   // 새 로트의 열쇠 — 마감 중이면 마감의 순간
+function _kNow() { return _rpK != null ? _rpK : _tickK != null ? _tickK : _now(); }   // ★[T1984] 다시 밟는 동안 = 적은 순간(평소 `_rpK` null = 종전)   // 새 로트의 열쇠 — 마감 중이면 마감의 순간
 function _day() { return Lots.dayMs() || 1; }
-function _nowFrac() { return (T789 && _tickK != null ? _tickK : _now()) / _day(); }   // ★[T803] 켬(T789)이면 마감 동안의 "지금" = 마감의 순간 하나(정산 · 옮김 도장까지 — 벽시계가 판마다 다른 몫 0)
+function _nowFrac() { if (_rpNf != null) return _rpNf; return (T789 && _tickK != null ? _tickK : _now()) / _day(); }   // ★[T1984] 다시 밟는 동안 = 적은 순간(평소 null = 종전)   // ★[T803] 켬(T789)이면 마감 동안의 "지금" = 마감의 순간 하나(정산 · 옮김 도장까지 — 벽시계가 판마다 다른 몫 0)
 function _rec(k, u, g0) { const g = g0 || _gran(); return { k, u, f0: 1, e: 0, t: k / _day(), m: g.m, w: g.w }; }
 // ★[T1438] 곳간이 낡으면 새로 드는 로트의 자리 칸(밀폐 · 완충)이 남은 값만큼(`decay.scalePlace` — 존 상자 · 곳간과 같은 식 · 든 순간에 잰다) ·
 //   마을이 하루 한 번 적는 그 마을 곳간 몫 `v._t1438GranF`(손잡이 `T1438_DECAY` 켬만 적는다 — 끔 = 칸 없음 = 종전 `_gran()` 그대로 · main 바이트)
@@ -210,6 +211,7 @@ function _wrap(v, res, seedK) {
 }
 function _in(v, res, du) {
   const L = LED.get(v); if (!L) return;
+  if (_jr) _jrOp(v, () => { const P = PEND.get(v), q = P && P[res]; return { o: 'i', res, du, p: (q && q.length) ? q.map((r) => Object.assign({}, r)) : null, k: _kNow(), nf: _nowFrac() }; });   // ★[T1984]
   let left = du;
   const D = DEBT.get(v);
   if (D && D[res] > EPS) { const pay = Math.min(left, D[res]); D[res] -= pay; left -= pay; if (D[res] <= EPS) delete D[res]; }
@@ -235,6 +237,7 @@ function _in(v, res, du) {
 }
 function _out(v, res, du) {
   const L = LED.get(v); if (!L) return;
+  if (_jr) _jrOp(v, () => ({ o: 'o', res, du, vw: !!(T789 && _vw) }));   // ★[T1984]
   _txTouch(v, res);
   const arr = L[res] || [];
   let left = du;
@@ -395,6 +398,7 @@ function _adopt(v, res, recs) {
     L[res] = _sortK(recs.filter((r) => (+r.u || 0) > EPS).map((r) => _restamp(_copy(r, q * (+r.u) / W), g, nf)));
     for (const r of L[res]) _itIn(v, r.it, r.u);   // ★[T768] 든 품목 셈(새 칸의 첫 몫 = 옮겨 온 레코드)
     ST.adopted++;
+    if (_jr) _jrOp(v, () => ({ o: 'a', res, recs: L[res].map((r) => Object.assign({}, r)) }));   // ★[T1984] 새 칸의 첫 몫(되읽기는 그 레코드 그대로)
   }
   _wrap(v, res, _kNow());
   return true;
@@ -412,6 +416,7 @@ function txEnd(v, commit) {
   const T = TX.get(v); TX.delete(v);
   const SI = TXI.get(v); TXI.delete(v);   // ★[T768] 품목 셈 스냅숏
   if (!T || commit) return;
+  if (_jr && _jr.v === v) _jr.void = 'tx';   // ★[T1984] 되돌린 문 — 적은 차례는 버린다
   if (SI) ITM.set(v, SI); else ITM.delete(v);
   const L = LED.get(v); let D = DEBT.get(v);
   for (const [res, snap] of Object.entries(T)) {
@@ -850,6 +855,75 @@ function decaySkip(v, r) {
 if (T789) hooks.decaySkip = decaySkip;
 
 // ══ 영속 · 보기 · 자 ═════════════════════════════════════════════════════════════════════════════
+// ══ ★★[T1984 2026-12-09] 문 일지 — 문 하나가 곳간에 한 일을 적고, 그 차례를 다시 밟는다 ══════════════════════════════════
+//   곳간 거래 일지(T1979 후보 B)의 첫 걸음. 이 카드에서는 **제품 길이 안 부른다**(하네스만) — 평소 `_jr` · `_rpK` · `_rpNf` 가 null 이라
+//   위 네 자리(`_kNow` · `_nowFrac` · `_in` · `_out` · `_adopt` · `txEnd`)는 종전 그대로 돈다(세계 값 · 저장 바이트 무변).
+//   적는 것(문 하나 · 마을 하나):
+//     ① 곳간 칸 · 국고 칸 값 — 문 앞 값 a · 문 뒤 값 b(숫자 칸만 · 바뀐 칸만). 다시 밟을 때 지금 값이 a 와 비트로 같으면 b 를,
+//        아니면 지금 + (b − a) 를 쓴다(들머리가 같으면 바이트 같음 · 다르면 차만큼).
+//     ② 로트 장부 차례 — 넣음(`_in`: 단위 · 넘겨받은 레코드 · 그 순간 k/nf) · 뺌(`_out`: 단위 — 오래된 것부터) · 새 칸 첫 몫(`_adopt`: 레코드).
+//        다시 밟기는 같은 함수를 적은 순간(`_rpK` · `_rpNf`)으로 부른다 — 벽시계 · 난수를 안 읽는다. 뺌은 모으는 칸(`capBegin`)으로 받아
+//        "마을이 먹음" 셈을 안 건드린다(문에서 뗀 것과 같은 길 — `taken` 있음).
+//   옛 길로 떨어질 표지(`J.bad`): 되돌린 문(tx) · 다른 마을 장부를 만짐 · 사람의 눈(T789 켬 `_vw`)으로 뺌 · 숫자 아닌 칸이 바뀜.
+function _jrOp(v, mk) { if (_jr.v === v) _jr.ops.push(mk()); else _jr.other++; }
+function _numsOf(o) { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const x = o[k]; if (typeof x === 'number') out[k] = x; } return out; }
+function _objOf(o) { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const x = o[k]; if (x !== null && typeof x === 'object') out[k] = JSON.stringify(x); } return out; }
+function journalBegin(v) {
+  if (!v || !LED.has(v)) return false;
+  _jr = { v, ops: [], other: 0, void: null, s0: _numsOf(v.storage), t0: _numsOf(v.treasury), so0: _objOf(v.storage), to0: _objOf(v.treasury) };
+  return true;
+}
+function journalEnd() {
+  const J = _jr; _jr = null;
+  if (!J) return null;
+  const v = J.v, diff = (o0, o1) => { const d = {}; for (const k of new Set([...Object.keys(o0), ...Object.keys(o1)])) { const a = o0[k], b = o1[k]; if (!Object.is(a, b)) d[k] = [a === undefined ? null : a, b === undefined ? null : b]; } return d; };
+  const s = diff(J.s0, _numsOf(v.storage)), t = diff(J.t0, _numsOf(v.treasury));
+  const bad = [];
+  if (J.void) bad.push(J.void);
+  if (J.other) bad.push('other:' + J.other);
+  if (J.ops.some((op) => op.vw)) bad.push('view');
+  const os = diff(J.so0, _objOf(v.storage)), ot = diff(J.to0, _objOf(v.treasury));
+  if (Object.keys(os).length || Object.keys(ot).length) bad.push('obj:' + Object.keys(os).concat(Object.keys(ot)).join(','));
+  return { s, t, ops: J.ops, bad };
+}
+function journalReplay(v, J) {
+  const out = { ok: false, why: null, neg: [], debt: {}, ops: 0 };
+  if (!J || !v || !LED.has(v)) { out.why = 'no-ledger'; return out; }
+  if (J.bad && J.bad.length) { out.why = 'bad:' + J.bad.join(','); return out; }
+  const put = (o, key, ab) => {   // 칸 값 — 들머리가 비트로 같으면 적은 뒤 값 · 아니면 차만큼
+    const a = ab[0], b = ab[1];
+    if (b == null) { delete o[key]; return; }
+    const cur = o[key];
+    o[key] = (Object.is(cur, a) || (cur === undefined && a == null)) ? b : (Number(cur) || 0) + (b - (a || 0));
+  };
+  _suspend++;
+  try {
+    for (const [k, ab] of Object.entries(J.s || {})) put(v.storage, k, ab);
+    if (J.t && Object.keys(J.t).length) { if (!v.treasury) v.treasury = {}; for (const [k, ab] of Object.entries(J.t)) put(v.treasury, k, ab); }
+  } finally { _suspend--; }
+  const L = LED.get(v), D0 = Object.assign({}, DEBT.get(v) || {});
+  try {
+    for (const op of (J.ops || [])) {
+      out.ops++;
+      if (op.o === 'i') {
+        _rpK = op.k; _rpNf = op.nf;
+        if (op.p && op.p.length) { let P = PEND.get(v); if (!P) { P = {}; PEND.set(v, P); } P[op.res] = op.p.map((r) => Object.assign({}, r)); }
+        _in(v, op.res, op.du);
+        const P = PEND.get(v); if (P) { delete P[op.res]; if (!Object.keys(P).length) PEND.delete(v); }
+      } else if (op.o === 'o') {
+        capBegin(v, op.res); _out(v, op.res, op.du); capEnd(v, op.res);
+      } else if (op.o === 'a') {
+        if (!L[op.res]) { L[op.res] = op.recs.map((r) => Object.assign({}, r)); for (const r of L[op.res]) _itIn(v, r.it, r.u); }
+        _wrap(v, op.res, op.recs.length ? op.recs[0].k : 0);
+      }
+    }
+  } finally { _rpK = null; _rpNf = null; }
+  for (const [k, x] of Object.entries(v.storage || {})) if (typeof x === 'number' && x < -EPS) out.neg.push(k);
+  const D1 = DEBT.get(v) || {};
+  for (const k of new Set([...Object.keys(D0), ...Object.keys(D1)])) { const dd = (D1[k] || 0) - (D0[k] || 0); if (Math.abs(dd) > EPS) out.debt[k] = +dd.toFixed(9); }
+  out.ok = true;
+  return out;
+}
 //   레코드 한 줄의 저장 꼴 — 곳간 장부(`dump`) · 갱 비축(`gangDump`) · 몸 짐(`bagDump` · T1133)이 다 이 하나를 쓴다(사본 0).
 function _rd(r) { const o = { k: r.k, u: +r.u.toFixed(9), f0: r.f0 == null ? 1 : r.f0, e: r.e, t: r.t, m: r.m, w: r.w }; if (r.it != null) o.it = r.it; return o; }   // ★[T768] 품목 칸째(있을 때만 — 옛 꼴은 칸이 없다)
 //   저장 꼴 → 레코드(되읽기) — 곳간 장부 되살림(`attach`) · 갱 비축(`gangLoad`)과 같은 꼴(빈 · 0 단위 줄은 버린다)
@@ -946,6 +1020,7 @@ module.exports = { snapshotBody: (p) => BAG.get(p), restoreBodySnapshot: (p, dat
   itemSums, checkItems, itemFlow, eaten,   // ★[T768] 품목 칸 · 품목 불변식 · 마을이 먹은 품목
   T789, viewBegin, viewEnd, rotOf,         // ★[T789] 손잡이 · 사람의 눈(시세 · 견적) · 썩어 없어진 품목
   dump, ledger, attached, freshOf, stats, check,
+  journalBegin, journalEnd, journalReplay,   // ★[T1984] 문 일지(하네스만 부른다 · 제품 길 0)
   // ★[T748] 켬 전용 일곱 길
   POCK_KEYS, handRecs, doorOpen, doorShut, pockPut, pockTake, pendIn, pendOut, pock: (v, key, res) => _pock(v, key, res, false),
   bagPut, bagNote, bagOut, bagTake, bagOf, bagDump, bagLoad, lotsAdd, lotsTake, checkBag,

@@ -1,0 +1,96 @@
+{
+ "errs": [],
+ "LOG": [
+  {
+   "villages": [
+    "농촌1(438,2438)",
+    "어촌2(1655,375)",
+    "임업2(1188,3098)"
+   ],
+   "village": "어촌2",
+   "spotLocal": [
+    53826,
+    11606
+   ],
+   "spotCell": [
+    1682,
+    362
+   ]
+  },
+  {
+   "name": "잎-0901",
+   "day": 549,
+   "label": "2년 9월 1일 (가을)",
+   "fed": true,
+   "hidUI": 23,
+   "broadOnScreen": 56,
+   "seasonPlateDrawn": 0,
+   "fruitNowOnScreen": 28,
+   "overOnScreen": 28,
+   "oldAOnScreen": 0,
+   "broadChecked": 56,
+   "coniferOnScreen": 10,
+   "coniferSeason": 0,
+   "diffPxFromPrev": null
+  },
+  {
+   "name": "잎-1031",
+   "day": 609,
+   "label": "2년 10월 31일 (가을)",
+   "fed": true,
+   "hidUI": 23,
+   "broadOnScreen": 56,
+   "seasonPlateDrawn": 40,
+   "fruitNowOnScreen": 28,
+   "overOnScreen": 28,
+   "oldAOnScreen": 0,
+   "broadChecked": 56,
+   "coniferOnScreen": 10,
+   "coniferSeason": 0,
+   "diffPxFromPrev": null
+  },
+  {
+   "name": "잎-1120",
+   "day": 629,
+   "label": "2년 11월 20일 (가을)",
+   "fed": true,
+   "hidUI": 23,
+   "broadOnScreen": 56,
+   "seasonPlateDrawn": 56,
+   "fruitNowOnScreen": 28,
+   "overOnScreen": 0,
+   "oldAOnScreen": 0,
+   "broadChecked": 56,
+   "coniferOnScreen": 10,
+   "coniferSeason": 0,
+   "diffPxFromPrev": null
+  },
+  {
+   "name": "잎-0115",
+   "day": 685,
+   "label": "3년 1월 15일 (겨울)",
+   "fed": true,
+   "hidUI": 23,
+   "broadOnScreen": 56,
+   "seasonPlateDrawn": 56,
+   "fruitNowOnScreen": 28,
+   "overOnScreen": 0,
+   "oldAOnScreen": 0,
+   "broadChecked": 56,
+   "coniferOnScreen": 10,
+   "coniferSeason": 0,
+   "diffPxFromPrev": null
+  }
+ ],
+ "DAYS": {
+  "spring": 411,
+  "summer": 503,
+  "autumn": 594,
+  "winter": 685
+ },
+ "B_AUT2": 549,
+ "SPOT": [
+  53826,
+  11606
+ ]
+}

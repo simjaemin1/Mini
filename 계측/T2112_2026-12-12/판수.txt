@@ -1,0 +1,7 @@
+1020 unset {"pop": 4573, "dead": 0, "ever": 51, "weapQ": 394, "expand": 996, "board": 1909, "toolQ": 5654.1, "preserve": 14.2, "grain": 21747.9} fd 0 empty 0
+1020 tool {"pop": 5903, "dead": 0, "ever": 51, "weapQ": 626, "expand": 3243, "board": 2115, "toolQ": 10339.4, "preserve": 0, "grain": 33147.1} fd 0 empty 0
+1020 cloth {"pop": 5090, "dead": 0, "ever": 51, "weapQ": 448, "expand": 1599, "board": 1595, "toolQ": 6775.9, "preserve": 0, "grain": 33651.1} fd 0 empty 0
+1020 salt {"pop": 4434, "dead": 0, "ever": 51, "weapQ": 456, "expand": 1125, "board": 1795, "toolQ": 5745.8, "preserve": 0, "grain": 20430.7} fd 0 empty 0
+1020 both {"pop": 6727, "dead": 0, "ever": 51, "weapQ": 793, "expand": 4708, "board": 2196, "toolQ": 13617.6, "preserve": 2844.7, "grain": 62203.9} fd 0 empty 0
+7 both {"pop": 6432, "dead": 0, "ever": 51, "weapQ": 691, "expand": 3832, "board": 2044, "toolQ": 12730.6, "preserve": 1675.7, "grain": 59162.7} fd 0 empty 0
+42 both {"pop": 6204, "dead": 0, "ever": 51, "weapQ": 1016, "expand": 3597, "board": 1840, "toolQ": 13091.6, "preserve": 2692.4, "grain": 65644.5} fd 0 empty 0

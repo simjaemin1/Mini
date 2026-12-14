@@ -1,0 +1,32 @@
+
+=== T1553 — 접속 첫 묶음(T1529_WELCOME_BOX) 켬 기본 · `'0'` = 옛 바이트 · 큰 지도 · 미니맵 ===
+  자: 청크 1024 px · 둘레 반지름 2청크 · 짐승 원 800 px · 가리는 칸 pid · playerId · name · guestToken · worldClock
+  ✓ [전제] 자의 수는 정본 글자에서  1024 · 2 · 800
+  ✓ ⓢ 손잡이 — 켬 기본(`'0'` 만 끔 · 빈 값 = 켬 · T1493 켬 위에서만) · 둘레 문은 `t1453full=1` 소켓만 통째
+  ✓ ⓢ 클라 — 로비(99-main)가 받은 존 지형을 `setHardcoded` 로 쥐고 · `hfHit` 를 받으면(30-n-net) 그 존 것으로 적는다(지형을 welcome 에서만 읽지 않는다)
+
+Ⓐ 서버 — 기본(env 없음 = 켬) · 실클라와 같은 `hf` 소켓
+  ✓ [전제] 마을 · 짐승 켠 존 기동 · 먼 마을에 선 사람(P)이 둘레 밖 청크를 켰다 · 통째 소켓에 지형 · 건물 · 짐승이 있다  {"n":{"mobsF":449,"bldF":1448,"terrBytes":831421},"far":true,"log":[]}
+  ✓ Ⓐ ★기본 — `hf` 소켓의 welcome: `hfHit` 1 · 지형 칸 없음 (통째 소켓은 `hfHit` 없음)  welcome 326 KB ↔ 통째 1334 KB
+  ✓ Ⓐ ★기본 — `hf` 없음 · 틀린 `hf` = 지형 통째(통째 소켓과 글자 같음 · 강 줄 그대로 — 큰 지도가 존 지형을 쓴다)  강 52
+  ✓ Ⓐ ★기본 — 건물 = 둘레 청크만(통째 소켓의 그 청크 건물과 id 같음 · 둘레 밖 켜진 청크 건물 0)  {"fN":1448,"hN":724,"hOut":0,"fOut":724,"same":true}
+  ✓ Ⓐ ★기본 — 짐승 = 첫 틱 원 안만(밖 0 · 통째보다 적다)  {"fN":449,"hN":0,"far":0}
+
+Ⓐ 서버 — `T1529_WELCOME_BOX=0` = 옛 바이트
+  ✓ [전제] '0' 존 기동 · 통째 소켓에 지형 · 건물 · 짐승이 있다  {"mobsF":449,"bldF":724,"terrBytes":831421}
+  ✓ [전제] 같은 설정의 두 통째 소켓은 가리는 칸 다섯만 다르다(가림이 넓지 않다)  ["pid","playerId","name","guestToken","worldClock"]
+  ✓ Ⓐ ★'0' — `hf` 소켓의 welcome 글자 = 통째 소켓 글자(가리는 칸만 다름 · `hfHit` 없음 · 지형 · 건물 · 짐승 통째)  다른 칸 ["pid","playerId","name","guestToken","worldClock"] · 1176 KB ↔ 1176 KB
+  ✓ Ⓐ ★'0' — 건물 · 짐승 개수까지 통째(둘레로 안 잘린다)  {"b":{"fN":724,"hN":724,"hOut":0,"fOut":0,"same":true},"m":{"fN":449,"hN":449,"far":449}}
+
+Ⓑ 실클라(브라우저) — 기본 · `'0'` 두 판: 큰 지도 · 미니맵
+  ✓ [전제] 두 판이 다른 길을 탔다 — 기본 판 welcome 은 `hfHit`(지형 없음) · `'0'` 판은 지형 통째  {"d":{"chars":70327,"hfHit":true,"ht":false},"o":{"chars":940971,"hfHit":false,"ht":true}}
+  ✓ Ⓑ ★기본 판 — 큰 지도(`/bigmap.png` 받음 · 지도 조각 ok · 강 줄 · 점 · 그림 픽셀)와 미니맵(존 칸 · 이름 · 현재 칸)이 안 빈다  {"png":{"n":1,"ok":1,"bytes":0},"big":{"visible":true,"nonBg":155563,"canvas":[1102,578],"tileSt":"ok","lines":52,"pts":4036,"lakes":14,"livePts":0,"live":{"hanbando":{"n":0,"off":true,"ageMs":2017}}},"mini":{"cells":1,"labeled":1,"colored":1,"active":1,"dot":["293.899px","122.08px"]}}
+  ✓ Ⓑ '0' 판도 같은 단언 — 큰 지도 · 미니맵이 안 빈다(자 자체가 옛 길에서 선다)  {"png":{"n":1,"ok":1,"bytes":0},"big":{"visible":true,"nonBg":155563,"canvas":[1102,578],"tileSt":"ok","lines":52,"pts":4036,"lakes":14,"livePts":0,"live":{"hanbando":{"n":0,"off":true,"ageMs":2026}}},"mini":{"cells":1,"labeled":1,"colored":1,"active":1,"dot":["293.899px","122.08px"]}}
+  ✓ Ⓑ ★큰 지도 · 미니맵이 두 판 같다(강 줄 수 · 점 수 · 그림 픽셀 수 · 칸 · 점)  {"d":{"visible":true,"nonBg":155563,"canvas":[1102,578],"tileSt":"ok","lines":52,"pts":4036,"lakes":14,"livePts":0,"live":{"hanbando":{"n":0,"off":true,"ageMs":2017}}},"o":{"visible":true,"nonBg":155563,"canvas":[1102,578],"tileSt":"ok","lines":52,"pts":4036,"lakes":14,"livePts":0,"live":{"hanbando":{"n":0,"off":true,"ageMs":2026}}},"md":{"cells":1,"labeled":1,"colored":1,"active":1,"dot":["293.899px","122.08px"]},"mo":{"cells":1,"labeled":1,"colored":1,"active":1,"dot":["293.899px","122.08px"]}}
+
+미끼 둘(파일 무변 · 바꾼 자리 1)
+  ✓ 미끼 ① 큰 지도가 비는 사본(로비가 받은 지형을 클라가 안 쥔다 — 서버가 지형을 빼면 큰 지도 강 줄이 빈다) → Ⓑ 큰 지도 · 강 줄 빨강  바꾼 자리 1 · 강 줄 5 · 점 172
+  ✓ 미끼 ② `'0'` 에서 옛 바이트와 다른 사본(`'0'` 이 둘레 문을 안 끈다) → Ⓐ '0' 글자 빨강  바꾼 자리 1 · 다른 칸 ["pid","playerId","name","guestToken","hfHit","mobs","worldClock","hardcodedTerrain"] · hfHit true
+
+=== T1553: 18건 중 PASS 18 · FAIL 0 ===
+rc=0

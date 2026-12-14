@@ -21,7 +21,7 @@ if (!OUT && !process.env.T1388_INPROC) return;
 const ROOT = path.join(__dirname, '..');
 const ES = path.join(ROOT, 'sim', 'economy-sim.js');
 const HOOKS = [
-  ["else v.storage[r] = (v.storage[r] || 0) + (amt - tax);", "else v.storage[r] = (v.storage[r] || 0) + (amt - tax); if (globalThis.__t1388in) globalThis.__t1388in(v, globalThis.__t1388by ? 'farmBy' : npc.currentJob, r, amt - tax);"],
+  ["else { v.storage[r] = (v.storage[r] || 0) + (amt - tax);", "else { v.storage[r] = (v.storage[r] || 0) + (amt - tax); if (globalThis.__t1388in) globalThis.__t1388in(v, globalThis.__t1388by ? 'farmBy' : npc.currentJob, r, amt - tax);"],   // ★[land1146] T2094 가 이 줄을 중괄호로 감쌈(끔 = 값 같음) — 닻 글자만 맞춤
   ["if(T1192_FISH_SPECIES&&exactPreserve){if(!(amt>0))return;v.storage[r]=(v.storage[r]||0)+amt;", "if(T1192_FISH_SPECIES&&exactPreserve){if(!(amt>0))return;v.storage[r]=(v.storage[r]||0)+amt;if(globalThis.__t1388in)globalThis.__t1388in(v,npc.currentJob,r,amt);"],
   ["addProduce(r, baseAmt * rate);", "{ globalThis.__t1388by = npc.currentJob === 'farmer' ? 1 : 0; addProduce(r, baseAmt * rate); globalThis.__t1388by = 0; }"],
   ["function _t100Credit(v, amt) {", "function _t100Credit(v, amt) { if (amt > 0 && globalThis.__t1388in) globalThis.__t1388in(v, 'harvest', 'food', amt - amt * TAX_RATE);"],

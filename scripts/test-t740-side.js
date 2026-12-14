@@ -8,6 +8,7 @@
 //   ④ 집터: 저장된 단계로 그 자리에 다시 선다(종전 단계 1) · 그새 완공(행 없음)이면 안 세운다 · 의뢰 집터는 자리가 같을 때만
 //   실행: node scripts/test-t740-side.js
 'use strict';
+if (process.env.T2005_RADIUS_GROW == null) process.env.T2005_RADIUS_GROW = '0';   // ★[T2026] 끔 세계 전제 — 켬 기본(T2005)은 되돌릴 때 저장 값과 이 부팅 값의 큰 쪽을 골라 ③ 칸 `_maxRPx`(저장 512 < 새 마을 600)가 갈린다(설계대로 · `test-t2005-radius-grow` ④)
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

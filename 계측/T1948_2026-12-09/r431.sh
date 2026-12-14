@@ -1,0 +1,1 @@
+for n in "$@"; do f=$(ls /tmp/t1948/$n/sbc-*/sbc-*.log); echo "$n 만남 $(grep -a -c 'T1431\]' $f) 달아남 $(grep -a -c '달아났다 \[T1431' $f) 물리침 $(grep -a 'T1431\]' $f | grep -a -c '물리')"; grep -a 'T1431\]' $f | sed 's/.*— //; s/\[T1431.*//' | sed 's/[0-9.]\+/N/g' | sort | uniq -c | sort -rn | head -5; done

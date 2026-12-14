@@ -1,0 +1,9 @@
+test-seam-walk.js rc=0 36s === PASS 31 / FAIL 0 ===
+test-t1170-route-audit.js rc=0 0s === test-t1170-route-audit 결과: 5 통과 / 0 실패 === {"normal":{"found":tr
+test-t1238-terr-v2.js rc=0 8s === T1238: 117건 중 PASS 117 · FAIL 0 ===
+test-t1273-clock-rest.js rc=0 55s === PASS 104 / FAIL 0 ===
+test-t1447-grudge.js rc=0 24s 결과: 47 통과 · 0 실패
+test-t1466-road-fast.js rc=0 9s 결과: 18 통과 · 0 실패
+test-t1494-grudge-ui.js rc=0 22s 결과: 31 통과 · 0 실패
+test-t1520-punish-flow.js rc=0 22s 결과: 40 통과 · 0 실패
+test-t1698-walk-carry.js rc=0 3s 

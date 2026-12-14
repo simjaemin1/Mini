@@ -61,6 +61,22 @@ if (OUT) {
     let meat = 0, pop = 0, hunters = 0, game = 0;
     for (const v of (st.villages || [])) { const e = v.econ; if (!e) continue; pop += (e.npcs || []).length; hunters += (e.counts && e.counts.hunter) || 0; game += (e.land && e.land.game) || 0;
       const b = e.dailyProductionBuf || {}; meat += (b.meat || 0); }
-    return { d, zone: st.zoneId, t: Date.now(), cpu: process.cpuUsage(), cells, sum: +sum.toFixed(1), hist, vil, mobs, wildShadow: wild, body, show, meat: +meat.toFixed(3), pop, hunters, game: +game.toFixed(2), mem: process.memoryUsage().heapUsed };
+    return { d, zone: st.zoneId, t: Date.now(), cpu: process.cpuUsage(), cells, sum: +sum.toFixed(1), hist, vil, mobs, wildShadow: wild, body, show, meat: +meat.toFixed(3), pop, hunters, game: +game.toFixed(2), mem: process.memoryUsage().heapUsed, homes: homes() };
+  }
+  // ★[T1936 덧 · T1934 회부 4] 무리터별 몸 · 암컷 · 종별 몸 · 지난 줄 뒤 종별 죽음(사라진 몸) · 번식(새로 난 몸 · born ≥ 0) — 몸 표만 읽는다(값 무변).
+  //   줄 `homes` = { 무리터: [몸, 암컷(sex 0), 서식 칸, 처음 몸 N0, {종: 몸}, {종: 사라짐}, {종: 남}, 사냥꾼이 읽는 무게 _t1936Game(켬 판만)] } · 사라짐 = 죽음 + 넘김 문 나감(넘김은 `body.w.out` 누계로 가른다).
+  let _hPrev = null;
+  function homes() {
+    let B = null; try { B = require(path.join(ROOT, 'server', 'beast-body')).current; } catch (e) { return null; }
+    if (!B || !B.W) return null;
+    const out = {}, now = new Map(), V = require(path.join(ROOT, 'server', 'villages')), g = {};
+    try { for (const v of (V.__t740().villages || [])) if (v.econ && typeof v.econ._t1936Game === 'number') g[v.dbId != null ? v.dbId : v.name] = +v.econ._t1936Game.toFixed(3); } catch (e) {}
+    const row = (h) => out[h] || (out[h] = [0, 0, 0, 0, {}, {}, {}, g[h] != null ? g[h] : null]);
+    for (const [h, hb] of B.W.hab) { const r = row(h); r[2] = hb.set.size; r[3] = hb.N0 || 0; }
+    for (const b of B.W.bodies.values()) { now.set(b.id, [b.sp, b.home]); const r = row(b.home); r[0]++; if (b.sex === 0) r[1]++; r[4][b.sp] = (r[4][b.sp] | 0) + 1;
+      if (_hPrev && !_hPrev.has(b.id) && b.born >= 0) r[6][b.sp] = (r[6][b.sp] | 0) + 1; }
+    if (_hPrev) for (const [id, x] of _hPrev) if (!now.has(id)) { const r = row(x[1]); r[5][x[0]] = (r[5][x[0]] | 0) + 1; }
+    _hPrev = now;
+    return out;
   }
 }

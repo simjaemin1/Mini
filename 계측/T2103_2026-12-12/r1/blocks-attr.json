@@ -1,0 +1,4964 @@
+{
+ "pf": "CPU.20261212.001152.1393.0.001.cpuprofile",
+ "sampleN": 1780229,
+ "profSpan": [
+  1797034312521.325,
+  1797036317461.633
+ ],
+ "blocks": [
+  {
+   "t": 1286,
+   "abs": 1797034320835,
+   "ms": 1249,
+   "n": 1225,
+   "idle": 0,
+   "gc": 56,
+   "self": [
+    [
+     "clearRoute road-rule.js:497",
+     779
+    ],
+    [
+     "_upk chunk-gates.js:386",
+     62
+    ],
+    [
+     "(garbage collector)",
+     56
+    ],
+    [
+     "deleteTradeRoute zone-local-db.js:699",
+     40
+    ],
+    [
+     "_t1382BldApply zone.js:6441",
+     35
+    ],
+    [
+     "getBuildingsInRect zone-local-db.js:204",
+     34
+    ],
+    [
+     "createUnsafeBuffer buffer:1082",
+     24
+    ],
+    [
+     "RC.delete villages.js:11996",
+     24
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     1154
+    ],
+    [
+     "_t1440Tick zone.js:7411",
+     873
+    ],
+    [
+     "t1440Flush villages.js:27198",
+     872
+    ],
+    [
+     "_t1440Flush villages.js:12026",
+     872
+    ],
+    [
+     "_t1440Check villages.js:12036",
+     864
+    ],
+    [
+     "clearRoute road-rule.js:497",
+     788
+    ],
+    [
+     "_t1382GateApply zone.js:6429",
+     127
+    ],
+    [
+     "load chunk-gates.js:391",
+     88
+    ],
+    [
+     "_t1382BldApply zone.js:6441",
+     88
+    ],
+    [
+     "_upk chunk-gates.js:386",
+     87
+    ],
+    [
+     "(anon) chunk-gates.js:388",
+     86
+    ],
+    [
+     "deleteTradeRoute zone-local-db.js:699",
+     40
+    ],
+    [
+     "getBuildingsInRect zone-local-db.js:204",
+     34
+    ],
+    [
+     "RC.delete villages.js:12006",
+     32
+    ],
+    [
+     "RC.delete villages.js:11996",
+     32
+    ],
+    [
+     "_rowToBuilding zone.js:992",
+     19
+    ],
+    [
+     "_t1372SSApply zone.js:6476",
+     13
+    ],
+    [
+     "at snow.js:233",
+     12
+    ],
+    [
+     "stepOf snow.js:226",
+     11
+    ],
+    [
+     "chunkManager.insertBuilding zone.js:5216",
+     10
+    ],
+    [
+     "_curve snow.js:204",
+     10
+    ],
+    [
+     "tempAtT weather.js:303",
+     10
+    ],
+    [
+     "onGameTick villages.js:15196",
+     9
+    ],
+    [
+     "_t732Boot villages.js:26996",
+     8
+    ],
+    [
+     "rUnindex road-rule.js:222",
+     8
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > _t1440Tick zone.js:7411 > t1440Flush villages.js:27198 > _t1440Flush villages.js:12026 > _t1440Check villages.js:12036 > clearRoute road-rule.js:497",
+     779
+    ],
+    [
+     "(anon) zone.js:21671 > _t1382GateApply zone.js:6429 > load chunk-gates.js:391 > _upk chunk-gates.js:386 > _upk chunk-gates.js:386 > (anon) chunk-gates.js:388 > _upk chunk-gates.js:386",
+     86
+    ],
+    [
+     "",
+     63
+    ],
+    [
+     "(anon) zone.js:21671 > _t1440Tick zone.js:7411 > t1440Flush villages.js:27198 > _t1440Flush villages.js:12026 > _t1440Check villages.js:12036 > deleteTradeRoute zone-local-db.js:699",
+     40
+    ]
+   ]
+  },
+  {
+   "t": 1401,
+   "abs": 1797034320950,
+   "ms": 105,
+   "n": 90,
+   "idle": 0,
+   "gc": 5,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     6
+    ],
+    [
+     "(garbage collector)",
+     5
+    ],
+    [
+     "_searchStep path-core.js:360",
+     5
+    ],
+    [
+     "_edgeScan zone.js:20700",
+     4
+    ],
+    [
+     "_t1327BodyLink villages.js:7832",
+     4
+    ],
+    [
+     "_t1327Bfs villages.js:5464",
+     4
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     4
+    ],
+    [
+     "_t1440StepPx villages.js:12194",
+     3
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     76
+    ],
+    [
+     "onGameTick villages.js:15196",
+     71
+    ],
+    [
+     "tickCaravanBodies villages.js:7938",
+     71
+    ],
+    [
+     "startReturnLeg villages.js:7503",
+     61
+    ],
+    [
+     "setBodyPts villages.js:6812",
+     59
+    ],
+    [
+     "_t1320ChainOf villages.js:7865",
+     59
+    ],
+    [
+     "_t1320Chain villages.js:7880",
+     58
+    ],
+    [
+     "_t1320Link villages.js:7818",
+     53
+    ],
+    [
+     "findPath pathfind.js:18",
+     29
+    ],
+    [
+     "localPath path-core.js:434",
+     29
+    ],
+    [
+     "_search path-core.js:415",
+     29
+    ],
+    [
+     "_searchStep path-core.js:360",
+     27
+    ],
+    [
+     "_t1327BodyLink villages.js:7832",
+     16
+    ],
+    [
+     "blockedStep0 pathfind.js:42",
+     15
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     13
+    ],
+    [
+     "PF.findPath.isBlockedFn villages.js:7822",
+     12
+    ],
+    [
+     "_t1327Bfs villages.js:5464",
+     11
+    ],
+    [
+     "isBlockedByWall zone.js:21390",
+     8
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     7
+    ],
+    [
+     "_t1320Clear villages.js:7810",
+     7
+    ],
+    [
+     "_t1182Move villages.js:7905",
+     7
+    ],
+    [
+     "_t1440SegPhys villages.js:12175",
+     6
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     6
+    ],
+    [
+     "isBlocked villages.js:899",
+     6
+    ],
+    [
+     "_t1440StepPx villages.js:12194",
+     5
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938 > startReturnLeg villages.js:7503 > setBodyPts villages.js:6812 > _t1320ChainOf villages.js:7865 > _t1320Chain villages.js:7880",
+     57
+    ],
+    [
+     "",
+     10
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938 > startReturnLeg villages.js:7503 > setBodyPts villages.js:6812 > _t1320ChainOf villages.js:7865 > _t1440ChainOk villages.js:12174",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 1619,
+   "abs": 1797034321168,
+   "ms": 182,
+   "n": 154,
+   "idle": 0,
+   "gc": 4,
+   "self": [
+    [
+     "visibleEvents events.js:1209",
+     34
+    ],
+    [
+     "blurMag events.js:451",
+     22
+    ],
+    [
+     "(anon) events.js:1235",
+     19
+    ],
+    [
+     "sev events.js:941",
+     18
+    ],
+    [
+     "isDeed events.js:948",
+     7
+    ],
+    [
+     "asHeard events.js:1184",
+     5
+    ],
+    [
+     "_isPointInRiver terrain.js:305",
+     4
+    ],
+    [
+     "t1466LandStep villages.js:11914",
+     4
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:8183",
+     128
+    ],
+    [
+     "httpStartInfo onboarding.js:1069",
+     127
+    ],
+    [
+     "startInfo onboarding.js:651",
+     127
+    ],
+    [
+     "_newsLine onboarding.js:550",
+     120
+    ],
+    [
+     "recent events.js:1371",
+     119
+    ],
+    [
+     "visibleEvents events.js:1209",
+     116
+    ],
+    [
+     "(anon) events.js:1235",
+     45
+    ],
+    [
+     "asHeard events.js:1184",
+     27
+    ],
+    [
+     "heavier events.js:949",
+     25
+    ],
+    [
+     "blurMag events.js:451",
+     22
+    ],
+    [
+     "sev events.js:941",
+     18
+    ],
+    [
+     "(anon) zone.js:21671",
+     11
+    ],
+    [
+     "step zone.js:2802",
+     10
+    ],
+    [
+     "bakeRow bigmap-bake.js:74",
+     10
+    ],
+    [
+     "classAt bigmap-bake.js:41",
+     10
+    ],
+    [
+     "rowOf rumor.js:145",
+     10
+    ],
+    [
+     "walk rumor.js:104",
+     9
+    ],
+    [
+     "isDeed events.js:948",
+     7
+    ],
+    [
+     "_t1440Tick zone.js:7411",
+     5
+    ],
+    [
+     "t1466LandStep villages.js:11914",
+     5
+    ],
+    [
+     "dist villages.js:25863",
+     5
+    ],
+    [
+     "water zone.js:2775",
+     4
+    ],
+    [
+     "isWaterTileLocal zone.js:2481",
+     4
+    ],
+    [
+     "water terrain-tilecache.js:40",
+     4
+    ],
+    [
+     "_computeWaterCell zone.js:2472",
+     4
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:8183 > httpStartInfo onboarding.js:1069 > startInfo onboarding.js:651 > _newsLine onboarding.js:550 > recent events.js:1371 > visibleEvents events.js:1209 > (anon) events.js:1235",
+     45
+    ],
+    [
+     "(anon) zone.js:8183 > httpStartInfo onboarding.js:1069 > startInfo onboarding.js:651 > _newsLine onboarding.js:550 > recent events.js:1371 > visibleEvents events.js:1209",
+     34
+    ],
+    [
+     "(anon) zone.js:8183 > httpStartInfo onboarding.js:1069 > startInfo onboarding.js:651 > _newsLine onboarding.js:550 > recent events.js:1371 > visibleEvents events.js:1209 > asHeard events.js:1184",
+     27
+    ],
+    [
+     "(anon) zone.js:8183 > httpStartInfo onboarding.js:1069 > startInfo onboarding.js:651 > _newsLine onboarding.js:550 > recent events.js:1371 > visibleEvents events.js:1209 > rowOf rumor.js:145",
+     10
+    ]
+   ]
+  },
+  {
+   "t": 1762,
+   "abs": 1797034321311,
+   "ms": 92,
+   "n": 97,
+   "idle": 0,
+   "gc": 6,
+   "self": [
+    [
+     "_t598EdgeOk villages.js:4455",
+     8
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     7
+    ],
+    [
+     "PathCore.routePathBegin.plain.stepBlocked villages.js:5419",
+     7
+    ],
+    [
+     "_t1327Bfs villages.js:5464",
+     7
+    ],
+    [
+     "(garbage collector)",
+     6
+    ],
+    [
+     "_searchStep path-core.js:360",
+     4
+    ],
+    [
+     "_t1327BodyLink villages.js:7832",
+     4
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     3
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     87
+    ],
+    [
+     "onGameTick villages.js:15196",
+     83
+    ],
+    [
+     "tickCaravanBodies villages.js:7938",
+     82
+    ],
+    [
+     "_t1182Move villages.js:7905",
+     81
+    ],
+    [
+     "caravanBlockedResponse villages.js:7617",
+     75
+    ],
+    [
+     "_t1440Reroute villages.js:7601",
+     59
+    ],
+    [
+     "computeRoutePts villages.js:5687",
+     59
+    ],
+    [
+     "_t1440Route2 villages.js:11506",
+     59
+    ],
+    [
+     "_computeRoutePts1 villages.js:5691",
+     58
+    ],
+    [
+     "_searchStep path-core.js:360",
+     42
+    ],
+    [
+     "pathStep path-core.js:483",
+     41
+    ],
+    [
+     "PathCore.routePathBegin.plain.stepBlocked villages.js:5419",
+     25
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     23
+    ],
+    [
+     "_t598EdgeOk villages.js:4455",
+     18
+    ],
+    [
+     "isBlocked villages.js:899",
+     16
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     15
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     15
+    ],
+    [
+     "_t1327Finish villages.js:5482",
+     14
+    ],
+    [
+     "_t1327FinishG villages.js:5483",
+     14
+    ],
+    [
+     "setBodyPts villages.js:6812",
+     13
+    ],
+    [
+     "_t1320ChainOf villages.js:7865",
+     13
+    ],
+    [
+     "_t1320Chain villages.js:7880",
+     13
+    ],
+    [
+     "_t1320Link villages.js:7818",
+     12
+    ],
+    [
+     "(anon) villages.js:5267",
+     11
+    ],
+    [
+     "_t1327Bfs villages.js:5464",
+     11
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938 > _t1182Move villages.js:7905 > caravanBlockedResponse villages.js:7617 > _t1440Reroute villages.js:7601 > computeRoutePts villages.js:5687",
+     59
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938 > _t1182Move villages.js:7905 > caravanBlockedResponse villages.js:7617 > setBodyPts villages.js:6812 > _t1320ChainOf villages.js:7865",
+     13
+    ],
+    [
+     "",
+     7
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938 > _t1182Move villages.js:7905 > caravanBlockedResponse villages.js:7617 > findPath pathfind.js:18 > localPath path-core.js:434",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 2070,
+   "abs": 1797034321619,
+   "ms": 274,
+   "n": 236,
+   "idle": 0,
+   "gc": 13,
+   "self": [
+    [
+     "sendWelcome zone.js:23313",
+     21
+    ],
+    [
+     "(garbage collector)",
+     13
+    ],
+    [
+     "villageOfCell villages.js:21018",
+     10
+    ],
+    [
+     "generateChunkResources chunk.js:673",
+     7
+    ],
+    [
+     "activateChunk zone.js:1060",
+     7
+    ],
+    [
+     "getVillageFarmInCellRect zone-local-db.js:1131",
+     6
+    ],
+    [
+     "_num trees.js:20",
+     6
+    ],
+    [
+     "doSend zone.js:23327",
+     6
+    ]
+   ],
+   "incl": [
+    [
+     "_acceptConnection zone.js:8893",
+     165
+    ],
+    [
+     "updateActiveChunks zone.js:876",
+     114
+    ],
+    [
+     "activateChunk zone.js:1060",
+     112
+    ],
+    [
+     "generateChunkResources chunk.js:673",
+     61
+    ],
+    [
+     "(anon) zone.js:21671",
+     51
+    ],
+    [
+     "sendWelcome zone.js:23313",
+     26
+    ],
+    [
+     "_spAt chunk.js:707",
+     25
+    ],
+    [
+     "speciesAt trees.js:122",
+     19
+    ],
+    [
+     "_treeStage chunk.js:699",
+     19
+    ],
+    [
+     "materializeBuildingsInChunk zone.js:1025",
+     18
+    ],
+    [
+     "broadcast zone.js:23325",
+     18
+    ],
+    [
+     "chooseSpecies region-profiles.js:338",
+     15
+    ],
+    [
+     "mixAt region-profiles.js:266",
+     14
+    ],
+    [
+     "doSend zone.js:23327",
+     13
+    ],
+    [
+     "harvestedSeeds.regrowGate zone.js:559",
+     12
+    ],
+    [
+     "rawSend zone.js:23244",
+     11
+    ],
+    [
+     "regrowBlockedAt zone.js:549",
+     11
+    ],
+    [
+     "onGameTick villages.js:15196",
+     11
+    ],
+    [
+     "tickCaravanBodies villages.js:7938",
+     11
+    ],
+    [
+     "_t1182Move villages.js:7905",
+     11
+    ],
+    [
+     "caravanBlockedResponse villages.js:7617",
+     11
+    ],
+    [
+     "rebuildSpatialIndex zone.js:1748",
+     11
+    ],
+    [
+     "villageOfCell villages.js:21018",
+     10
+    ],
+    [
+     "_sweepOne zone.js:22541",
+     9
+    ],
+    [
+     "tick wildlife.js:1468",
+     9
+    ]
+   ],
+   "paths": [
+    [
+     "_acceptConnection zone.js:8893 > sendWelcome zone.js:23313",
+     21
+    ],
+    [
+     "",
+     15
+    ],
+    [
+     "_acceptConnection zone.js:8893 > updateActiveChunks zone.js:876 > activateChunk zone.js:1060 > generateChunkResources chunk.js:673 > _spAt chunk.js:707 > speciesAt trees.js:122 > chooseSpecies region-profiles.js:338",
+     15
+    ],
+    [
+     "_acceptConnection zone.js:8893 > updateActiveChunks zone.js:876 > activateChunk zone.js:1060 > generateChunkResources chunk.js:673 > _treeStage chunk.js:699 > harvestedSeeds.regrowGate zone.js:559 > regrowBlockedAt zone.js:549",
+     10
+    ]
+   ]
+  },
+  {
+   "t": 313650,
+   "abs": 1797034633199,
+   "ms": 1211,
+   "n": 1100,
+   "idle": 4,
+   "gc": 20,
+   "self": [
+    [
+     "rateAtC spoil.js:486",
+     539
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     135
+    ],
+    [
+     "solarFrac calendar.js:108",
+     130
+    ],
+    [
+     "dayExposure spoil.js:530",
+     106
+    ],
+    [
+     "meanC spoil.js:494",
+     32
+    ],
+    [
+     "tempAtT weather.js:303",
+     31
+    ],
+    [
+     "_vnoise weather.js:78",
+     23
+    ],
+    [
+     "(garbage collector)",
+     20
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     1073
+    ],
+    [
+     "onGameTick villages.js:15196",
+     1050
+    ],
+    [
+     "_dayEdge villages.js:15276",
+     1048
+    ],
+    [
+     "_t731Tick villages.js:15382",
+     1048
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     1046
+    ],
+    [
+     "g villages.js:15414",
+     1046
+    ],
+    [
+     "(anon) villages.js:15421",
+     1046
+    ],
+    [
+     "mute villages.js:15416",
+     1045
+    ],
+    [
+     "head economy-sim-v2.js:3349",
+     1045
+    ],
+    [
+     "settleMarketsV2 economy-sim-v2.js:2931",
+     1031
+    ],
+    [
+     "_caravanTrade economy-sim-v2.js:2838",
+     1029
+    ],
+    [
+     "dayExposure spoil.js:530",
+     995
+    ],
+    [
+     "_restamp granary-lots.js:116",
+     975
+    ],
+    [
+     "_settle granary-lots.js:102",
+     974
+    ],
+    [
+     "exposureAt spoil.js:620",
+     973
+    ],
+    [
+     "cumExposure spoil.js:570",
+     967
+    ],
+    [
+     "rateAtC spoil.js:486",
+     541
+    ],
+    [
+     "set granary-lots.js:202",
+     496
+    ],
+    [
+     "_in granary-lots.js:212",
+     495
+    ],
+    [
+     "cargo granary-lots.js:594",
+     482
+    ],
+    [
+     "_toCarry granary-lots.js:593",
+     481
+    ],
+    [
+     "tempAt weather.js:312",
+     318
+    ],
+    [
+     "tempAtT weather.js:303",
+     314
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     263
+    ],
+    [
+     "solarFrac calendar.js:108",
+     130
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15421",
+     1046
+    ],
+    [
+     "",
+     22
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 322996,
+   "abs": 1797034642545,
+   "ms": 9304,
+   "n": 8278,
+   "idle": 1,
+   "gc": 113,
+   "self": [
+    [
+     "villageOfCell villages.js:21018",
+     5374
+    ],
+    [
+     "insertHarvestedSeed zone-local-db.js:347",
+     1392
+    ],
+    [
+     "_t696Blocked zone.js:677",
+     486
+    ],
+    [
+     "_t566CellMayHaveLedger zone.js:602",
+     249
+    ],
+    [
+     "_t566Release zone.js:706",
+     184
+    ],
+    [
+     "(garbage collector)",
+     113
+    ],
+    [
+     "_t566OnUnpaved zone.js:660",
+     56
+    ],
+    [
+     "_ringTable zone.js:483",
+     51
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     8162
+    ],
+    [
+     "onGameTick villages.js:15196",
+     8140
+    ],
+    [
+     "_dayEdge villages.js:15276",
+     8140
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     8140
+    ],
+    [
+     "g villages.js:15414",
+     8140
+    ],
+    [
+     "(anon) villages.js:15422",
+     8139
+    ],
+    [
+     "SimVillages.init.dayRoads zone.js:7586",
+     8139
+    ],
+    [
+     "dayTick roads.js:733",
+     8139
+    ],
+    [
+     "_dayRoll roads.js:720",
+     8139
+    ],
+    [
+     "_t688Rebuild roads.js:345",
+     8139
+    ],
+    [
+     "_rebuildCoarseInc roads.js:287",
+     8135
+    ],
+    [
+     "_t566OnUnpaved zone.js:660",
+     7983
+    ],
+    [
+     "_t566Release zone.js:706",
+     7919
+    ],
+    [
+     "_t696Blocked zone.js:677",
+     5851
+    ],
+    [
+     "villageOfCell villages.js:21018",
+     5374
+    ],
+    [
+     "_markHarvested zone.js:319",
+     1420
+    ],
+    [
+     "insertHarvestedSeed zone-local-db.js:347",
+     1392
+    ],
+    [
+     "_t566CellMayHaveLedger zone.js:602",
+     249
+    ],
+    [
+     "_idxAtCell zone.js:502",
+     225
+    ],
+    [
+     "_ringTable zone.js:483",
+     188
+    ],
+    [
+     "_ringBuild zone.js:446",
+     137
+    ],
+    [
+     "generateChunkResources chunk.js:673",
+     126
+    ],
+    [
+     "_i688Day roads.js:274",
+     90
+    ],
+    [
+     "_spAt chunk.js:707",
+     59
+    ],
+    [
+     "speciesAt trees.js:122",
+     52
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15422 > SimVillages.init.dayRoads zone.js:7586",
+     8139
+    ],
+    [
+     "",
+     114
+    ],
+    [
+     "(anon) zone.js:21671 > _moveOne zone.js:22087 > _wwPost zone.js:21344 > stampEntityPx roads.js:158 > stampCell roads.js:118 > _t566OnPaved zone.js:623 > clearTreesInCells zone.js:6885",
+     11
+    ],
+    [
+     "(anon) zone.js:21671 > walTick zone-local-db.js:91",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 323213,
+   "abs": 1797034642762,
+   "ms": 207,
+   "n": 193,
+   "idle": 0,
+   "gc": 5,
+   "self": [
+    [
+     "getForestMultiplier terrain.js:433",
+     31
+    ],
+    [
+     "_searchStep path-core.js:360",
+     31
+    ],
+    [
+     "_isPointInRiver terrain.js:305",
+     9
+    ],
+    [
+     "isWaterCellLocal terrain.js:353",
+     8
+    ],
+    [
+     "_t598EdgeOk villages.js:4455",
+     7
+    ],
+    [
+     "mine bandits.js:1918",
+     6
+    ],
+    [
+     "pathStep path-core.js:483",
+     6
+    ],
+    [
+     "scanLabor sustain.js:46",
+     5
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     183
+    ],
+    [
+     "onGameTick villages.js:15196",
+     175
+    ],
+    [
+     "_dayEdge villages.js:15276",
+     175
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     175
+    ],
+    [
+     "g villages.js:15414",
+     175
+    ],
+    [
+     "(anon) villages.js:15423",
+     175
+    ],
+    [
+     "SimVillages.init.dayBandits zone.js:7587",
+     175
+    ],
+    [
+     "dayTick bandits.js:2649",
+     175
+    ],
+    [
+     "_dayRun bandits.js:2653",
+     175
+    ],
+    [
+     "daily bandits.js:1091",
+     174
+    ],
+    [
+     "_t1404Forage bandits.js:1975",
+     88
+    ],
+    [
+     "_t1404Land bandits.js:1903",
+     87
+    ],
+    [
+     "_t1460Land bandits.js:1927",
+     87
+    ],
+    [
+     "_t1460Read bandits.js:1926",
+     84
+    ],
+    [
+     "t1460Land villages.js:16222",
+     84
+    ],
+    [
+     "_t1104Day bandits.js:1653",
+     84
+    ],
+    [
+     "extractLandParamsApprox villages.js:1194",
+     83
+    ],
+    [
+     "_t1404Go bandits.js:2135",
+     83
+    ],
+    [
+     "_t1404Walk bandits.js:2129",
+     76
+    ],
+    [
+     "computeRoutePts villages.js:5687",
+     74
+    ],
+    [
+     "_t1440Route2 villages.js:11506",
+     74
+    ],
+    [
+     "_computeRoutePts1 villages.js:5691",
+     74
+    ],
+    [
+     "pathStep path-core.js:483",
+     70
+    ],
+    [
+     "_searchStep path-core.js:360",
+     62
+    ],
+    [
+     "extractSustain villages.js:1291",
+     61
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15423 > SimVillages.init.dayBandits zone.js:7587",
+     175
+    ],
+    [
+     "",
+     10
+    ],
+    [
+     "(anon) zone.js:21671 > rebuildSpatialIndex zone.js:1748 > _rebuildSpatialInc zone.js:1650",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 325123,
+   "abs": 1797034644672,
+   "ms": 348,
+   "n": 318,
+   "idle": 1,
+   "gc": 2,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     88
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     54
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     53
+    ],
+    [
+     "(anon) villages.js:5435",
+     32
+    ],
+    [
+     "e8 road-rule.js:481",
+     18
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     15
+    ],
+    [
+     "grow road-rule.js:444",
+     15
+    ],
+    [
+     "EK road-rule.js:21",
+     10
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     315
+    ],
+    [
+     "deferLate villages.js:163",
+     305
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     305
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     305
+    ],
+    [
+     "(anon) villages.js:5948",
+     305
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     305
+    ],
+    [
+     "_routeResume villages.js:5717",
+     304
+    ],
+    [
+     "close villages.js:5739",
+     296
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     296
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     292
+    ],
+    [
+     "_drive road-rule.js:46",
+     292
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     292
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     285
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     281
+    ],
+    [
+     "grow road-rule.js:444",
+     266
+    ],
+    [
+     "go road-rule.js:443",
+     251
+    ],
+    [
+     "(anon) villages.js:5435",
+     177
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     147
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     146
+    ],
+    [
+     "isBlocked villages.js:899",
+     146
+    ],
+    [
+     "e8 road-rule.js:481",
+     78
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     61
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     59
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     57
+    ],
+    [
+     "EK road-rule.js:21",
+     10
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     304
+    ],
+    [
+     "",
+     2
+    ],
+    [
+     "(anon) zone.js:21671",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick roads.js:709 > _flushStep roads.js:478 > _flushStepLazy roads.js:517 > get d road-grid.js:82",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 327167,
+   "abs": 1797034646716,
+   "ms": 351,
+   "n": 322,
+   "idle": 3,
+   "gc": 0,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     85
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     64
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     47
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     28
+    ],
+    [
+     "grow road-rule.js:444",
+     25
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     18
+    ],
+    [
+     "e8 road-rule.js:481",
+     14
+    ],
+    [
+     "_searchStep path-core.js:360",
+     8
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     318
+    ],
+    [
+     "deferLate villages.js:163",
+     309
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     309
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     309
+    ],
+    [
+     "(anon) villages.js:5948",
+     309
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     309
+    ],
+    [
+     "_routeResume villages.js:5717",
+     308
+    ],
+    [
+     "close villages.js:5739",
+     298
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     298
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     296
+    ],
+    [
+     "_drive road-rule.js:46",
+     296
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     296
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     293
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     289
+    ],
+    [
+     "grow road-rule.js:444",
+     269
+    ],
+    [
+     "go road-rule.js:443",
+     244
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     164
+    ],
+    [
+     "(anon) villages.js:5435",
+     161
+    ],
+    [
+     "isBlocked villages.js:899",
+     136
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     136
+    ],
+    [
+     "e8 road-rule.js:481",
+     79
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     70
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     51
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     51
+    ],
+    [
+     "pathStep path-core.js:483",
+     10
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     308
+    ],
+    [
+     "",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick roads.js:709 > _flushStep roads.js:478 > _flushStepLazy roads.js:517 > _t1448WriteChunk roads.js:558 > upsertRoadChunk zone-local-db.js:643",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > npcStep zone.js:6548 > queryRect quadtree.js:67",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 329309,
+   "abs": 1797034648858,
+   "ms": 349,
+   "n": 314,
+   "idle": 3,
+   "gc": 3,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     87
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     58
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     50
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     49
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     16
+    ],
+    [
+     "grow road-rule.js:444",
+     11
+    ],
+    [
+     "e8 road-rule.js:481",
+     9
+    ],
+    [
+     "EK road-rule.js:21",
+     4
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     308
+    ],
+    [
+     "deferLate villages.js:163",
+     300
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     300
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     300
+    ],
+    [
+     "(anon) villages.js:5948",
+     300
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     300
+    ],
+    [
+     "_routeResume villages.js:5717",
+     299
+    ],
+    [
+     "close villages.js:5739",
+     297
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     297
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     295
+    ],
+    [
+     "_drive road-rule.js:46",
+     295
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     295
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     290
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     288
+    ],
+    [
+     "grow road-rule.js:444",
+     269
+    ],
+    [
+     "go road-rule.js:443",
+     258
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     201
+    ],
+    [
+     "(anon) villages.js:5435",
+     201
+    ],
+    [
+     "isBlocked villages.js:899",
+     151
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     147
+    ],
+    [
+     "e8 road-rule.js:481",
+     60
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     60
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     59
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     53
+    ],
+    [
+     "clearLine road-rule.js:380",
+     4
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     299
+    ],
+    [
+     "",
+     3
+    ],
+    [
+     "(anon) zone.js:21671 > rebuildSpatialIndex zone.js:1748 > _rebuildSpatialInc zone.js:1650 > _inputTOStep zone.js:1402",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > npcStep zone.js:6548 > decideNpcBehavior zone.js:4999",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 331381,
+   "abs": 1797034650930,
+   "ms": 340,
+   "n": 307,
+   "idle": 1,
+   "gc": 0,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     74
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     71
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     49
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     43
+    ],
+    [
+     "grow road-rule.js:444",
+     19
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     13
+    ],
+    [
+     "e8 road-rule.js:481",
+     10
+    ],
+    [
+     "pop path-core.js:75",
+     4
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     306
+    ],
+    [
+     "deferLate villages.js:163",
+     297
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     297
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     297
+    ],
+    [
+     "(anon) villages.js:5948",
+     297
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     297
+    ],
+    [
+     "_routeResume villages.js:5717",
+     296
+    ],
+    [
+     "close villages.js:5739",
+     288
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     288
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     286
+    ],
+    [
+     "_drive road-rule.js:46",
+     286
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     286
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     286
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     281
+    ],
+    [
+     "grow road-rule.js:444",
+     266
+    ],
+    [
+     "go road-rule.js:443",
+     247
+    ],
+    [
+     "(anon) villages.js:5435",
+     169
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     168
+    ],
+    [
+     "isBlocked villages.js:899",
+     125
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     125
+    ],
+    [
+     "e8 road-rule.js:481",
+     79
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     73
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     51
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     51
+    ],
+    [
+     "pathStep path-core.js:483",
+     8
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     296
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick roads.js:709 > _flushStep roads.js:478 > _flushStepLazy roads.js:517 > _t1448WriteChunk roads.js:558 > upsertRoadChunk zone-local-db.js:643",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Skip zone.js:6513 > _t1348Dec zone.js:6176 > t1348Farm villages.js:18413 > _t1181Task villages.js:23226",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _t1440Step1Ok villages.js:11504",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 333225,
+   "abs": 1797034652774,
+   "ms": 349,
+   "n": 317,
+   "idle": 2,
+   "gc": 0,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     94
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     52
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     52
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     39
+    ],
+    [
+     "grow road-rule.js:444",
+     23
+    ],
+    [
+     "e8 road-rule.js:481",
+     15
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     15
+    ],
+    [
+     "_cellKey zone.js:2529",
+     6
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     314
+    ],
+    [
+     "deferLate villages.js:163",
+     304
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     304
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     304
+    ],
+    [
+     "(anon) villages.js:5948",
+     304
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     304
+    ],
+    [
+     "_routeResume villages.js:5717",
+     303
+    ],
+    [
+     "close villages.js:5739",
+     299
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     299
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     298
+    ],
+    [
+     "_drive road-rule.js:46",
+     298
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     298
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     291
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     290
+    ],
+    [
+     "grow road-rule.js:444",
+     273
+    ],
+    [
+     "go road-rule.js:443",
+     250
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     189
+    ],
+    [
+     "(anon) villages.js:5435",
+     189
+    ],
+    [
+     "isBlocked villages.js:899",
+     150
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     149
+    ],
+    [
+     "e8 road-rule.js:481",
+     65
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     55
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     55
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     54
+    ],
+    [
+     "_fineAnyG road-rule.js:378",
+     6
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     303
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Skip zone.js:6513 > _t1337Dec zone.js:6307 > queryCircle quadtree.js:81 > queryRect quadtree.js:67 > queryRect quadtree.js:67",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > npcStep zone.js:6548 > decideNpcBehavior zone.js:4999 > npcLifeTick villages.js:25082 > _ledgerDay villages.js:15359",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeStore villages.js:6532",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 335057,
+   "abs": 1797034654606,
+   "ms": 334,
+   "n": 295,
+   "idle": 4,
+   "gc": 3,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     90
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     60
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     38
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     33
+    ],
+    [
+     "grow road-rule.js:444",
+     19
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     13
+    ],
+    [
+     "e8 road-rule.js:481",
+     9
+    ],
+    [
+     "_searchStep path-core.js:360",
+     4
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     288
+    ],
+    [
+     "deferLate villages.js:163",
+     279
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     279
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     279
+    ],
+    [
+     "(anon) villages.js:5948",
+     279
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     279
+    ],
+    [
+     "_routeResume villages.js:5717",
+     279
+    ],
+    [
+     "close villages.js:5739",
+     269
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     269
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     268
+    ],
+    [
+     "_drive road-rule.js:46",
+     268
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     268
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     267
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     265
+    ],
+    [
+     "grow road-rule.js:444",
+     251
+    ],
+    [
+     "go road-rule.js:443",
+     232
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     164
+    ],
+    [
+     "(anon) villages.js:5435",
+     163
+    ],
+    [
+     "isBlocked villages.js:899",
+     131
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     130
+    ],
+    [
+     "e8 road-rule.js:481",
+     71
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     63
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     40
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     40
+    ],
+    [
+     "pathStep path-core.js:483",
+     9
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     279
+    ],
+    [
+     "",
+     3
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick roads.js:709 > _flushStep roads.js:478 > _flushStepLazy roads.js:517 > _t1448WriteChunk roads.js:558",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 337008,
+   "abs": 1797034656557,
+   "ms": 320,
+   "n": 293,
+   "idle": 3,
+   "gc": 2,
+   "self": [
+    [
+     "w.edgeBlk villages.js:11462",
+     63
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     60
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     52
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     39
+    ],
+    [
+     "grow road-rule.js:444",
+     21
+    ],
+    [
+     "e8 road-rule.js:481",
+     13
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     13
+    ],
+    [
+     "EK road-rule.js:21",
+     7
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     287
+    ],
+    [
+     "deferLate villages.js:163",
+     279
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     279
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     279
+    ],
+    [
+     "(anon) villages.js:5948",
+     279
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     279
+    ],
+    [
+     "_routeResume villages.js:5717",
+     279
+    ],
+    [
+     "close villages.js:5739",
+     277
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     277
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     276
+    ],
+    [
+     "_drive road-rule.js:46",
+     276
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     276
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     276
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     276
+    ],
+    [
+     "grow road-rule.js:444",
+     263
+    ],
+    [
+     "go road-rule.js:443",
+     242
+    ],
+    [
+     "(anon) villages.js:5435",
+     159
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     155
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     117
+    ],
+    [
+     "isBlocked villages.js:899",
+     116
+    ],
+    [
+     "e8 road-rule.js:481",
+     80
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     68
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     57
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     57
+    ],
+    [
+     "EK road-rule.js:21",
+     7
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     279
+    ],
+    [
+     "",
+     3
+    ],
+    [
+     "(anon) zone.js:21671 > updateActiveChunks zone.js:876",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Grant zone.js:6347 > _t1337Grant zone.js:6296",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 338881,
+   "abs": 1797034658430,
+   "ms": 312,
+   "n": 285,
+   "idle": 1,
+   "gc": 0,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     75
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     51
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     50
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     41
+    ],
+    [
+     "grow road-rule.js:444",
+     19
+    ],
+    [
+     "e8 road-rule.js:481",
+     10
+    ],
+    [
+     "EK road-rule.js:21",
+     8
+    ],
+    [
+     "_cellKey zone.js:2529",
+     8
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     284
+    ],
+    [
+     "deferLate villages.js:163",
+     277
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     277
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     277
+    ],
+    [
+     "(anon) villages.js:5948",
+     277
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     277
+    ],
+    [
+     "_routeResume villages.js:5717",
+     276
+    ],
+    [
+     "close villages.js:5739",
+     271
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     271
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     270
+    ],
+    [
+     "_drive road-rule.js:46",
+     270
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     270
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     267
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     267
+    ],
+    [
+     "grow road-rule.js:444",
+     260
+    ],
+    [
+     "go road-rule.js:443",
+     241
+    ],
+    [
+     "(anon) villages.js:5435",
+     183
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     181
+    ],
+    [
+     "isBlocked villages.js:899",
+     130
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     128
+    ],
+    [
+     "e8 road-rule.js:481",
+     58
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     53
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     52
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     47
+    ],
+    [
+     "EK road-rule.js:21",
+     8
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     276
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick roads.js:709 > _flushStep roads.js:478 > _flushStepLazy roads.js:517 > _t1448WriteChunk roads.js:558 > upsertRoadChunk zone-local-db.js:643",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Grant zone.js:6347 > _t1337Grant zone.js:6296 > t1337Sleep villages.js:18269 > _t720Fv villages.js:15339",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeStore villages.js:6532",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 340807,
+   "abs": 1797034660356,
+   "ms": 331,
+   "n": 299,
+   "idle": 2,
+   "gc": 2,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     82
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     58
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     58
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     33
+    ],
+    [
+     "grow road-rule.js:444",
+     15
+    ],
+    [
+     "e8 road-rule.js:481",
+     12
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     10
+    ],
+    [
+     "EK road-rule.js:21",
+     7
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     295
+    ],
+    [
+     "deferLate villages.js:163",
+     288
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     288
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     288
+    ],
+    [
+     "(anon) villages.js:5948",
+     288
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     288
+    ],
+    [
+     "_routeResume villages.js:5717",
+     287
+    ],
+    [
+     "close villages.js:5739",
+     282
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     282
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     281
+    ],
+    [
+     "_drive road-rule.js:46",
+     281
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     281
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     280
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     279
+    ],
+    [
+     "grow road-rule.js:444",
+     269
+    ],
+    [
+     "go road-rule.js:443",
+     254
+    ],
+    [
+     "(anon) villages.js:5435",
+     179
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     175
+    ],
+    [
+     "isBlocked villages.js:899",
+     141
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     141
+    ],
+    [
+     "e8 road-rule.js:481",
+     76
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     65
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     59
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     59
+    ],
+    [
+     "edgeStepM road-rule.js:140",
+     7
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     287
+    ],
+    [
+     "",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > updateActiveChunks zone.js:876",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Skip zone.js:6513 > _t1337Dec zone.js:6307",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 342627,
+   "abs": 1797034662176,
+   "ms": 345,
+   "n": 311,
+   "idle": 10,
+   "gc": 0,
+   "self": [
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     84
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     57
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     44
+    ],
+    [
+     "grow road-rule.js:444",
+     27
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     27
+    ],
+    [
+     "e8 road-rule.js:481",
+     17
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     12
+    ],
+    [
+     "EK road-rule.js:21",
+     7
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     301
+    ],
+    [
+     "deferLate villages.js:163",
+     294
+    ],
+    [
+     "_routeWarmStep villages.js:5929",
+     294
+    ],
+    [
+     "_t1026Door villages.js:5188",
+     294
+    ],
+    [
+     "(anon) villages.js:5948",
+     294
+    ],
+    [
+     "getRouteResumable villages.js:6602",
+     294
+    ],
+    [
+     "_routeResume villages.js:5717",
+     294
+    ],
+    [
+     "close villages.js:5739",
+     285
+    ],
+    [
+     "_routeFinish villages.js:5432",
+     285
+    ],
+    [
+     "fixRoute road-rule.js:478",
+     283
+    ],
+    [
+     "_drive road-rule.js:46",
+     283
+    ],
+    [
+     "fixRouteG road-rule.js:479",
+     283
+    ],
+    [
+     "_fixCutM road-rule.js:430",
+     281
+    ],
+    [
+     "_fixCutG road-rule.js:436",
+     281
+    ],
+    [
+     "grow road-rule.js:444",
+     269
+    ],
+    [
+     "go road-rule.js:443",
+     242
+    ],
+    [
+     "(anon) villages.js:5435",
+     164
+    ],
+    [
+     "w.isBlocked villages.js:11461",
+     159
+    ],
+    [
+     "isTerrainBlockedLocal zone.js:2929",
+     133
+    ],
+    [
+     "isBlocked villages.js:899",
+     132
+    ],
+    [
+     "e8 road-rule.js:481",
+     78
+    ],
+    [
+     "w.edgeBlk villages.js:11462",
+     63
+    ],
+    [
+     "_terrBlocked0 zone.js:2922",
+     49
+    ],
+    [
+     "isDitchTileLocal zone.js:2702",
+     47
+    ],
+    [
+     "pathStep path-core.js:483",
+     9
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _routeWarmStep villages.js:5929 > _t1026Door villages.js:5188 > (anon) villages.js:5948 > getRouteResumable villages.js:6602 > _routeResume villages.js:5717",
+     294
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ],
+    [
+     "(anon) zone.js:21671",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Skip zone.js:6513 > _t1348Walk zone.js:6263",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 347627,
+   "abs": 1797034667176,
+   "ms": 65,
+   "n": 76,
+   "idle": 6,
+   "gc": 2,
+   "self": [
+    [
+     "_t1440Check villages.js:12036",
+     7
+    ],
+    [
+     "_t1440Flush villages.js:12026",
+     5
+    ],
+    [
+     "insertVillageBuilding zone-local-db.js:942",
+     3
+    ],
+    [
+     "_lifeFrontier villages.js:20109",
+     3
+    ],
+    [
+     "addBat villages.js:20119",
+     3
+    ],
+    [
+     "_rebuildSpatialInc zone.js:1650",
+     3
+    ],
+    [
+     "insertBuilding zone-local-db.js:205",
+     2
+    ],
+    [
+     "_lifeBatEligible villages.js:20099",
+     2
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     68
+    ],
+    [
+     "onGameTick villages.js:15196",
+     32
+    ],
+    [
+     "_dayEdge villages.js:15276",
+     32
+    ],
+    [
+     "_t731Tick villages.js:15382",
+     32
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     32
+    ],
+    [
+     "g villages.js:15414",
+     32
+    ],
+    [
+     "(anon) villages.js:15644",
+     27
+    ],
+    [
+     "_lifeDailySteps villages.js:24887",
+     27
+    ],
+    [
+     "_t1440Tick zone.js:7411",
+     18
+    ],
+    [
+     "t1440Flush villages.js:27198",
+     18
+    ],
+    [
+     "_t1440Flush villages.js:12026",
+     17
+    ],
+    [
+     "_lifeHeadlessDay villages.js:18125",
+     16
+    ],
+    [
+     "_t1440Check villages.js:12036",
+     12
+    ],
+    [
+     "_lifeClearDay villages.js:17967",
+     11
+    ],
+    [
+     "_lifeFrontier villages.js:20109",
+     8
+    ],
+    [
+     "_t400BuildDay villages.js:21414",
+     7
+    ],
+    [
+     "houseCrewDay economy-sim.js:2562",
+     7
+    ],
+    [
+     "(anon) villages.js:21433",
+     7
+    ],
+    [
+     "_lifeAdvanceSite villages.js:21376",
+     7
+    ],
+    [
+     "_lifeCompleteHouse villages.js:21482",
+     7
+    ],
+    [
+     "addBat villages.js:20119",
+     5
+    ],
+    [
+     "lifeFarmDay villages.js:18902",
+     5
+    ],
+    [
+     "rebuildSpatialIndex zone.js:1748",
+     5
+    ],
+    [
+     "_sweepOne zone.js:22541",
+     5
+    ],
+    [
+     "_rebuildSpatialInc zone.js:1650",
+     4
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15644",
+     27
+    ],
+    [
+     "(anon) zone.js:21671 > _t1440Tick zone.js:7411 > t1440Flush villages.js:27198 > _t1440Flush villages.js:12026 > _t1440Check villages.js:12036",
+     7
+    ],
+    [
+     "(anon) zone.js:21671 > _t1440Tick zone.js:7411 > t1440Flush villages.js:27198 > _t1440Flush villages.js:12026",
+     5
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15435",
+     3
+    ]
+   ]
+  },
+  {
+   "t": 405763,
+   "abs": 1797034725312,
+   "ms": 90,
+   "n": 86,
+   "idle": 0,
+   "gc": 36,
+   "self": [
+    [
+     "(garbage collector)",
+     36
+    ],
+    [
+     "queryRect quadtree.js:67",
+     24
+    ],
+    [
+     "_huntHuntersSteps villages.js:23607",
+     7
+    ],
+    [
+     "_edgeScan zone.js:20700",
+     5
+    ],
+    [
+     "findEdgeWall zone.js:20792",
+     2
+    ],
+    [
+     "npcReachHas zone.js:5275",
+     2
+    ],
+    [
+     "(anon) zone.js:21671",
+     1
+    ],
+    [
+     "_t427Set villages.js:19993",
+     1
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     50
+    ],
+    [
+     "deferLate villages.js:163",
+     45
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     45
+    ],
+    [
+     "g villages.js:15414",
+     45
+    ],
+    [
+     "(anon) villages.js:15644",
+     45
+    ],
+    [
+     "_lifeDailySteps villages.js:24887",
+     45
+    ],
+    [
+     "_lifeGameDaySteps villages.js:23717",
+     45
+    ],
+    [
+     "_huntHuntersSteps villages.js:23607",
+     45
+    ],
+    [
+     "_t427Reach villages.js:20010",
+     38
+    ],
+    [
+     "npcReachHas zone.js:5275",
+     35
+    ],
+    [
+     "straightPathClear zone.js:5144",
+     33
+    ],
+    [
+     "isBlockedByWall zone.js:21390",
+     33
+    ],
+    [
+     "edgeBlockedStep zone.js:21378",
+     27
+    ],
+    [
+     "findEdgeWall zone.js:20792",
+     27
+    ],
+    [
+     "_edgeScan zone.js:20700",
+     25
+    ],
+    [
+     "queryCircle quadtree.js:81",
+     24
+    ],
+    [
+     "queryRect quadtree.js:67",
+     24
+    ],
+    [
+     "findCellFence zone.js:20953",
+     4
+    ],
+    [
+     "_t427Set villages.js:19993",
+     2
+    ],
+    [
+     "collGenAround zone.js:5219",
+     1
+    ],
+    [
+     "keyOf chunk.js:51",
+     1
+    ],
+    [
+     "_wwPre zone.js:21287",
+     1
+    ],
+    [
+     "_wwPreOne zone.js:21271",
+     1
+    ],
+    [
+     "_moveOne zone.js:22087",
+     1
+    ],
+    [
+     "_sweepOne zone.js:22541",
+     1
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15644 > _lifeDailySteps villages.js:24887 > _lifeGameDaySteps villages.js:23717",
+     45
+    ],
+    [
+     "",
+     36
+    ],
+    [
+     "(anon) zone.js:21671",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 469336,
+   "abs": 1797034788885,
+   "ms": 1369,
+   "n": 1215,
+   "idle": 6,
+   "gc": 26,
+   "self": [
+    [
+     "rateAtC spoil.js:486",
+     538
+    ],
+    [
+     "solarFrac calendar.js:108",
+     144
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     141
+    ],
+    [
+     "dayExposure spoil.js:530",
+     124
+    ],
+    [
+     "meanC spoil.js:494",
+     48
+    ],
+    [
+     "tempAtT weather.js:303",
+     47
+    ],
+    [
+     "_vnoise weather.js:78",
+     38
+    ],
+    [
+     "(garbage collector)",
+     26
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     1182
+    ],
+    [
+     "onGameTick villages.js:15196",
+     1176
+    ],
+    [
+     "_dayEdge villages.js:15276",
+     1176
+    ],
+    [
+     "_t731Tick villages.js:15382",
+     1176
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     1176
+    ],
+    [
+     "g villages.js:15414",
+     1176
+    ],
+    [
+     "mute villages.js:15416",
+     1174
+    ],
+    [
+     "(anon) villages.js:15454",
+     1172
+    ],
+    [
+     "trade economy-sim-v2.js:3394",
+     1172
+    ],
+    [
+     "tickTradeV2 economy-sim-v2.js:2012",
+     1172
+    ],
+    [
+     "tickTradeV2Steps economy-sim-v2.js:2029",
+     1169
+    ],
+    [
+     "cargo granary-lots.js:594",
+     1091
+    ],
+    [
+     "_toCarry granary-lots.js:593",
+     1091
+    ],
+    [
+     "_restamp granary-lots.js:116",
+     1091
+    ],
+    [
+     "_settle granary-lots.js:102",
+     1091
+    ],
+    [
+     "exposureAt spoil.js:620",
+     1090
+    ],
+    [
+     "cumExposure spoil.js:570",
+     1088
+    ],
+    [
+     "dayExposure spoil.js:530",
+     1079
+    ],
+    [
+     "rateAtC spoil.js:486",
+     538
+    ],
+    [
+     "tempAt weather.js:312",
+     369
+    ],
+    [
+     "tempAtT weather.js:303",
+     368
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     282
+    ],
+    [
+     "solarFrac calendar.js:108",
+     144
+    ],
+    [
+     "meanC spoil.js:494",
+     48
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     41
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15454",
+     1172
+    ],
+    [
+     "",
+     26
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15435",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 469598,
+   "abs": 1797034789147,
+   "ms": 252,
+   "n": 241,
+   "idle": 1,
+   "gc": 3,
+   "self": [
+    [
+     "rateAtC spoil.js:486",
+     111
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     25
+    ],
+    [
+     "solarFrac calendar.js:108",
+     20
+    ],
+    [
+     "dayExposure spoil.js:530",
+     17
+    ],
+    [
+     "tempAtT weather.js:303",
+     9
+    ],
+    [
+     "meanC spoil.js:494",
+     8
+    ],
+    [
+     "_vnoise weather.js:78",
+     7
+    ],
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     5
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     235
+    ],
+    [
+     "deferLate villages.js:163",
+     212
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     212
+    ],
+    [
+     "g villages.js:15414",
+     212
+    ],
+    [
+     "(anon) villages.js:15455",
+     212
+    ],
+    [
+     "mute villages.js:15416",
+     212
+    ],
+    [
+     "caravans economy-sim-v2.js:3396",
+     212
+    ],
+    [
+     "tickCaravansV2 economy-sim-v2.js:2982",
+     212
+    ],
+    [
+     "_caravanStepV2 economy-sim-v2.js:2992",
+     211
+    ],
+    [
+     "_homeDepositV2 economy-sim-v2.js:2955",
+     199
+    ],
+    [
+     "set granary-lots.js:202",
+     199
+    ],
+    [
+     "_in granary-lots.js:212",
+     199
+    ],
+    [
+     "_restamp granary-lots.js:116",
+     198
+    ],
+    [
+     "_settle granary-lots.js:102",
+     198
+    ],
+    [
+     "exposureAt spoil.js:620",
+     198
+    ],
+    [
+     "cumExposure spoil.js:570",
+     198
+    ],
+    [
+     "dayExposure spoil.js:530",
+     197
+    ],
+    [
+     "rateAtC spoil.js:486",
+     111
+    ],
+    [
+     "tempAt weather.js:312",
+     61
+    ],
+    [
+     "tempAtT weather.js:303",
+     59
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     45
+    ],
+    [
+     "solarFrac calendar.js:108",
+     20
+    ],
+    [
+     "_decOne zone.js:21793",
+     11
+    ],
+    [
+     "_caravanArrive economy-sim-v2.js:2525",
+     11
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     10
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15455 > mute villages.js:15416 > (anon) villages.js:15455",
+     212
+    ],
+    [
+     "",
+     3
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Skip zone.js:6513",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 469674,
+   "abs": 1797034789223,
+   "ms": 66,
+   "n": 69,
+   "idle": 0,
+   "gc": 4,
+   "self": [
+    [
+     "_num trees.js:20",
+     7
+    ],
+    [
+     "_terrPick villages.js:11317",
+     5
+    ],
+    [
+     "(garbage collector)",
+     4
+    ],
+    [
+     "L region-profiles.js:149",
+     4
+    ],
+    [
+     "_terrGrowCore villages.js:11281",
+     3
+    ],
+    [
+     "insertVillageBuilding zone-local-db.js:942",
+     3
+    ],
+    [
+     "_rgNum chunk.js:200",
+     3
+    ],
+    [
+     "isWaterCellLocal terrain.js:353",
+     3
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     64
+    ],
+    [
+     "deferLate villages.js:163",
+     57
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     57
+    ],
+    [
+     "g villages.js:15414",
+     57
+    ],
+    [
+     "(anon) villages.js:15460",
+     53
+    ],
+    [
+     "_terrGrow villages.js:11259",
+     53
+    ],
+    [
+     "_terrGrowCore villages.js:11281",
+     53
+    ],
+    [
+     "_terrAdd villages.js:11362",
+     42
+    ],
+    [
+     "clearTreesInCells zone.js:6885",
+     38
+    ],
+    [
+     "_idxAtCell zone.js:502",
+     34
+    ],
+    [
+     "_ringTable zone.js:483",
+     34
+    ],
+    [
+     "_ringBuild zone.js:446",
+     34
+    ],
+    [
+     "generateChunkResources chunk.js:673",
+     34
+    ],
+    [
+     "_spAt chunk.js:707",
+     13
+    ],
+    [
+     "_treeStage chunk.js:699",
+     10
+    ],
+    [
+     "speciesAt trees.js:122",
+     9
+    ],
+    [
+     "_terrPick villages.js:11317",
+     8
+    ],
+    [
+     "_stage chunk.js:688",
+     8
+    ],
+    [
+     "regrowStageOf chunk.js:292",
+     8
+    ],
+    [
+     "chooseSpecies region-profiles.js:338",
+     8
+    ],
+    [
+     "ON trees.js:40",
+     7
+    ],
+    [
+     "_num trees.js:20",
+     7
+    ],
+    [
+     "isWaterCellLocal terrain.js:353",
+     6
+    ],
+    [
+     "stageYearsOf trees.js:141",
+     5
+    ],
+    [
+     "(anon) villages.js:15457",
+     4
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15460 > _terrGrow villages.js:11259 > _terrGrowCore villages.js:11281",
+     53
+    ],
+    [
+     "",
+     5
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15457 > mute villages.js:15416 > (anon) villages.js:15457",
+     4
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > npcStep zone.js:6548 > decideNpcBehavior zone.js:4999 > queryCircle quadtree.js:81 > queryRect quadtree.js:67 > queryRect quadtree.js:67",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 473997,
+   "abs": 1797034793546,
+   "ms": 79,
+   "n": 80,
+   "idle": 2,
+   "gc": 3,
+   "self": [
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     15
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     9
+    ],
+    [
+     "_walkLineClear villages.js:6706",
+     4
+    ],
+    [
+     "insertVillageEvent zone-local-db.js:819",
+     4
+    ],
+    [
+     "put villages.js:26046",
+     4
+    ],
+    [
+     "scanDay events.js:735",
+     3
+    ],
+    [
+     "isItem fish-goods.js:32",
+     3
+    ],
+    [
+     "currentEra era.js:106",
+     3
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     75
+    ],
+    [
+     "deferLate villages.js:163",
+     69
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     68
+    ],
+    [
+     "g villages.js:15414",
+     68
+    ],
+    [
+     "(anon) villages.js:15494",
+     59
+    ],
+    [
+     "_scanEventsDaily villages.js:26061",
+     59
+    ],
+    [
+     "_scanEventsSteps villages.js:26062",
+     59
+    ],
+    [
+     "scanDay events.js:735",
+     40
+    ],
+    [
+     "pricesFresh events.js:387",
+     39
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     39
+    ],
+    [
+     "_scanSteps events.js:741",
+     37
+    ],
+    [
+     "priceView events.js:491",
+     25
+    ],
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     22
+    ],
+    [
+     "_t1189PxRecord villages.js:26034",
+     19
+    ],
+    [
+     "(anon) villages.js:830",
+     8
+    ],
+    [
+     "_caravanSyncOne villages.js:8071",
+     8
+    ],
+    [
+     "spawnCaravanBody villages.js:7426",
+     8
+    ],
+    [
+     "_walkFor villages.js:6801",
+     8
+    ],
+    [
+     "_walkResume villages.js:6719",
+     8
+    ],
+    [
+     "smoothPath path-core.js:491",
+     8
+    ],
+    [
+     "_walkLineClear villages.js:6706",
+     8
+    ],
+    [
+     "syncRequests events.js:964",
+     8
+    ],
+    [
+     "(anon) events.js:965",
+     8
+    ],
+    [
+     "_walkCellBlocked villages.js:6689",
+     4
+    ],
+    [
+     "commit events.js:912",
+     4
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15494 > _scanEventsDaily villages.js:26061 > _scanEventsSteps villages.js:26062",
+     59
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:830 > _caravanSyncOne villages.js:8071 > spawnCaravanBody villages.js:7426",
+     8
+    ],
+    [
+     "",
+     3
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 476223,
+   "abs": 1797034795772,
+   "ms": 2184,
+   "n": 1969,
+   "idle": 1,
+   "gc": 117,
+   "self": [
+    [
+     "saveVillagesAndMeta zone-local-db.js:906",
+     783
+    ],
+    [
+     "_t1340Enc villages.js:1672",
+     305
+    ],
+    [
+     "serializeEcon villages.js:1991",
+     209
+    ],
+    [
+     "(garbage collector)",
+     117
+    ],
+    [
+     "_t728Meta villages.js:26947",
+     104
+    ],
+    [
+     "digest war-snapshot.js:5",
+     61
+    ],
+    [
+     "put war-snapshot.js:9",
+     36
+    ],
+    [
+     "(anon) war-snapshot-host.js:90",
+     33
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     1850
+    ],
+    [
+     "onGameTick villages.js:15196",
+     1843
+    ],
+    [
+     "_warSnapRequest villages.js:26821",
+     1702
+    ],
+    [
+     "_warSnapAtomicSave villages.js:26827",
+     1702
+    ],
+    [
+     "saveVillagesAndMeta zone-local-db.js:906",
+     783
+    ],
+    [
+     "serializeEcon villages.js:1991",
+     576
+    ],
+    [
+     "_t728Meta villages.js:26947",
+     338
+    ],
+    [
+     "_t1340PackObj villages.js:1701",
+     325
+    ],
+    [
+     "_t740Pack villages.js:1624",
+     314
+    ],
+    [
+     "_t1340Enc villages.js:1672",
+     309
+    ],
+    [
+     "(anon) villages.js:26969",
+     184
+    ],
+    [
+     "_warSnapPack villages.js:26785",
+     184
+    ],
+    [
+     "pack war-snapshot-host.js:48",
+     183
+    ],
+    [
+     "pack war-snapshot.js:7",
+     141
+    ],
+    [
+     "tickCaravanBodies villages.js:7938",
+     140
+    ],
+    [
+     "setBodyPts villages.js:6812",
+     125
+    ],
+    [
+     "_t1320ChainOf villages.js:7865",
+     125
+    ],
+    [
+     "startReturnLeg villages.js:7503",
+     122
+    ],
+    [
+     "_t1320Chain villages.js:7880",
+     122
+    ],
+    [
+     "_t1320Link villages.js:7818",
+     120
+    ],
+    [
+     "digest war-snapshot.js:5",
+     73
+    ],
+    [
+     "put war-snapshot.js:9",
+     68
+    ],
+    [
+     "(anon) war-snapshot.js:30",
+     68
+    ],
+    [
+     "findPath pathfind.js:18",
+     66
+    ],
+    [
+     "localPath path-core.js:434",
+     65
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > saveVillagesAndMeta zone-local-db.js:906",
+     783
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > serializeEcon villages.js:1991 > _t740Pack villages.js:1624 > _t1340PackObj villages.js:1701",
+     308
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > serializeEcon villages.js:1991",
+     209
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > _t728Meta villages.js:26947 > (anon) villages.js:26969 > _warSnapPack villages.js:26785",
+     184
+    ]
+   ]
+  },
+  {
+   "t": 575148,
+   "abs": 1797034894697,
+   "ms": 92,
+   "n": 86,
+   "idle": 0,
+   "gc": 78,
+   "self": [
+    [
+     "(garbage collector)",
+     78
+    ],
+    [
+     "(anon) zone.js:3256",
+     2
+    ],
+    [
+     "tickCaravanBodies villages.js:7938",
+     1
+    ],
+    [
+     "updateActiveChunks zone.js:876",
+     1
+    ],
+    [
+     "_moveOne zone.js:22087",
+     1
+    ],
+    [
+     "_sweepOne zone.js:22541",
+     1
+    ],
+    [
+     "tick wildlife.js:1468",
+     1
+    ],
+    [
+     "(program)",
+     1
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     5
+    ],
+    [
+     "(anon) zone.js:3256",
+     2
+    ],
+    [
+     "onGameTick villages.js:15196",
+     1
+    ],
+    [
+     "tickCaravanBodies villages.js:7938",
+     1
+    ],
+    [
+     "updateActiveChunks zone.js:876",
+     1
+    ],
+    [
+     "_moveOne zone.js:22087",
+     1
+    ],
+    [
+     "_sweepOne zone.js:22541",
+     1
+    ],
+    [
+     "tick wildlife.js:1468",
+     1
+    ]
+   ],
+   "paths": [
+    [
+     "",
+     79
+    ],
+    [
+     "(anon) zone.js:3256",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > tickCaravanBodies villages.js:7938",
+     1
+    ],
+    [
+     "(anon) zone.js:21671 > updateActiveChunks zone.js:876",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 1752817,
+   "abs": 1797036072366,
+   "ms": 400,
+   "n": 372,
+   "idle": 6,
+   "gc": 8,
+   "self": [
+    [
+     "rateAtC spoil.js:486",
+     176
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     39
+    ],
+    [
+     "solarFrac calendar.js:108",
+     38
+    ],
+    [
+     "dayExposure spoil.js:530",
+     36
+    ],
+    [
+     "_vnoise weather.js:78",
+     18
+    ],
+    [
+     "meanC spoil.js:494",
+     16
+    ],
+    [
+     "tempAtT weather.js:303",
+     9
+    ],
+    [
+     "(garbage collector)",
+     8
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     358
+    ],
+    [
+     "onGameTick villages.js:15196",
+     348
+    ],
+    [
+     "_dayEdge villages.js:15276",
+     348
+    ],
+    [
+     "_t731Tick villages.js:15382",
+     348
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     346
+    ],
+    [
+     "g villages.js:15414",
+     346
+    ],
+    [
+     "(anon) villages.js:15421",
+     346
+    ],
+    [
+     "mute villages.js:15416",
+     346
+    ],
+    [
+     "head economy-sim-v2.js:3349",
+     346
+    ],
+    [
+     "settleMarketsV2 economy-sim-v2.js:2931",
+     333
+    ],
+    [
+     "_caravanTrade economy-sim-v2.js:2838",
+     333
+    ],
+    [
+     "dayExposure spoil.js:530",
+     332
+    ],
+    [
+     "_restamp granary-lots.js:116",
+     291
+    ],
+    [
+     "_settle granary-lots.js:102",
+     291
+    ],
+    [
+     "exposureAt spoil.js:620",
+     291
+    ],
+    [
+     "cumExposure spoil.js:570",
+     291
+    ],
+    [
+     "set granary-lots.js:202",
+     214
+    ],
+    [
+     "_in granary-lots.js:212",
+     214
+    ],
+    [
+     "rateAtC spoil.js:486",
+     176
+    ],
+    [
+     "tempAt weather.js:312",
+     104
+    ],
+    [
+     "tempAtT weather.js:303",
+     104
+    ],
+    [
+     "temperatureAt economy-sim-v2.js:302",
+     77
+    ],
+    [
+     "cargo granary-lots.js:594",
+     77
+    ],
+    [
+     "_toCarry granary-lots.js:593",
+     77
+    ],
+    [
+     "_t784Arrive economy-sim-v2.js:715",
+     41
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15421",
+     346
+    ],
+    [
+     "",
+     8
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _dayEdge villages.js:15276 > _t731Tick villages.js:15382",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 1908118,
+   "abs": 1797036227667,
+   "ms": 117,
+   "n": 109,
+   "idle": 0,
+   "gc": 9,
+   "self": [
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     35
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     25
+    ],
+    [
+     "(garbage collector)",
+     9
+    ],
+    [
+     "_caravanArrive economy-sim-v2.js:2525",
+     7
+    ],
+    [
+     "npcStep zone.js:6548",
+     3
+    ],
+    [
+     "_derivedInputTarget0 economy-sim.js:8218",
+     3
+    ],
+    [
+     "_fishTarget economy-sim-v2.js:23",
+     3
+    ],
+    [
+     "t1337Sleep villages.js:18269",
+     2
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     99
+    ],
+    [
+     "deferLate villages.js:163",
+     85
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     85
+    ],
+    [
+     "g villages.js:15414",
+     85
+    ],
+    [
+     "(anon) villages.js:15455",
+     85
+    ],
+    [
+     "mute villages.js:15416",
+     85
+    ],
+    [
+     "caravans economy-sim-v2.js:3396",
+     85
+    ],
+    [
+     "tickCaravansV2 economy-sim-v2.js:2982",
+     85
+    ],
+    [
+     "_caravanStepV2 economy-sim-v2.js:2992",
+     85
+    ],
+    [
+     "_caravanArrive economy-sim-v2.js:2525",
+     83
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     76
+    ],
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     47
+    ],
+    [
+     "_decOne zone.js:21793",
+     9
+    ],
+    [
+     "_fishTarget economy-sim-v2.js:23",
+     5
+    ],
+    [
+     "_t1322Grant zone.js:6347",
+     4
+    ],
+    [
+     "_t1337Grant zone.js:6296",
+     4
+    ],
+    [
+     "t1337Sleep villages.js:18269",
+     4
+    ],
+    [
+     "npcStep zone.js:6548",
+     3
+    ],
+    [
+     "_derivedInputTarget0 economy-sim.js:8218",
+     3
+    ],
+    [
+     "_t1725Subs economy-sim-v2.js:882",
+     3
+    ],
+    [
+     "_raidMeet economy-sim-v2.js:2515",
+     2
+    ],
+    [
+     "world.banditMeet bandits.js:961",
+     2
+    ],
+    [
+     "_t1104Meet bandits.js:1745",
+     2
+    ],
+    [
+     "derivedInputTarget economy-sim.js:8214",
+     2
+    ],
+    [
+     "reserve fish-goods.js:38",
+     2
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15455 > mute villages.js:15416 > (anon) villages.js:15455",
+     85
+    ],
+    [
+     "",
+     9
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > npcStep zone.js:6548",
+     3
+    ],
+    [
+     "(anon) zone.js:21671 > _decOne zone.js:21793 > _t1322Grant zone.js:6347 > _t1337Grant zone.js:6296 > t1337Sleep villages.js:18269",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 1910859,
+   "abs": 1797036230408,
+   "ms": 156,
+   "n": 149,
+   "idle": 3,
+   "gc": 8,
+   "self": [
+    [
+     "villageOfCell villages.js:21018",
+     17
+    ],
+    [
+     "run villages.js:7700",
+     14
+    ],
+    [
+     "add roads.js:62",
+     10
+    ],
+    [
+     "(garbage collector)",
+     8
+    ],
+    [
+     "stampCell roads.js:118",
+     8
+    ],
+    [
+     "(anon) loader:1193",
+     7
+    ],
+    [
+     "_snowWire zone.js:11954",
+     6
+    ],
+    [
+     "depthCmAt snow.js:243",
+     5
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     137
+    ],
+    [
+     "deferLate villages.js:163",
+     130
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     130
+    ],
+    [
+     "g villages.js:15414",
+     130
+    ],
+    [
+     "(anon) villages.js:15489",
+     126
+    ],
+    [
+     "_caravanSyncSweep villages.js:8165",
+     126
+    ],
+    [
+     "_t661Stamp villages.js:7697",
+     113
+    ],
+    [
+     "run villages.js:7700",
+     110
+    ],
+    [
+     "stampEntityPx roads.js:158",
+     96
+    ],
+    [
+     "stampCell roads.js:118",
+     67
+    ],
+    [
+     "_t566OnPaved zone.js:623",
+     32
+    ],
+    [
+     "(anon) zone.js:11977",
+     25
+    ],
+    [
+     "stepEntityPx snow-foot.js:93",
+     25
+    ],
+    [
+     "step snow-foot.js:85",
+     25
+    ],
+    [
+     "cmNow zone.js:11973",
+     23
+    ],
+    [
+     "_snowWire zone.js:11954",
+     23
+    ],
+    [
+     "villageOfCell villages.js:21018",
+     17
+    ],
+    [
+     "_i688Touch roads.js:254",
+     14
+    ],
+    [
+     "_i688Set roads.js:237",
+     14
+    ],
+    [
+     "generateChunkResources chunk.js:673",
+     12
+    ],
+    [
+     "despawnCaravanNpc villages.js:6832",
+     11
+    ],
+    [
+     "add roads.js:62",
+     10
+    ],
+    [
+     "broadcast zone.js:23325",
+     10
+    ],
+    [
+     "doSend zone.js:23327",
+     10
+    ],
+    [
+     "_t566CellChanged zone.js:562",
+     10
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15489 > _caravanSyncSweep villages.js:8165 > _t661Stamp villages.js:7697",
+     113
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15489 > _caravanSyncSweep villages.js:8165 > despawnCaravanNpc villages.js:6832",
+     11
+    ],
+    [
+     "",
+     8
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15488 > _t851Sync villages.js:8155 > _caravanSyncOne villages.js:8071",
+     4
+    ]
+   ]
+  },
+  {
+   "t": 1910962,
+   "abs": 1797036230511,
+   "ms": 62,
+   "n": 60,
+   "idle": 2,
+   "gc": 2,
+   "self": [
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     15
+    ],
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     11
+    ],
+    [
+     "walk rumor.js:104",
+     3
+    ],
+    [
+     "_t1189PxRecord villages.js:26034",
+     3
+    ],
+    [
+     "put villages.js:26046",
+     3
+    ],
+    [
+     "warTreeCellBlocked zone.js:7007",
+     2
+    ],
+    [
+     "(garbage collector)",
+     2
+    ],
+    [
+     "econDay villages.js:26672",
+     1
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     56
+    ],
+    [
+     "deferLate villages.js:163",
+     50
+    ],
+    [
+     "_drainTickJobs villages.js:16022",
+     50
+    ],
+    [
+     "g villages.js:15414",
+     50
+    ],
+    [
+     "(anon) villages.js:15494",
+     44
+    ],
+    [
+     "_scanEventsDaily villages.js:26061",
+     44
+    ],
+    [
+     "_scanEventsSteps villages.js:26062",
+     44
+    ],
+    [
+     "pricesFresh events.js:387",
+     28
+    ],
+    [
+     "computeShadowPrices economy-sim-v2.js:1006",
+     28
+    ],
+    [
+     "scanDay events.js:735",
+     27
+    ],
+    [
+     "_scanSteps events.js:741",
+     27
+    ],
+    [
+     "priceView events.js:491",
+     18
+    ],
+    [
+     "_t1189PxRecord villages.js:26034",
+     16
+    ],
+    [
+     "_targetV2 economy-sim-v2.js:884",
+     12
+    ],
+    [
+     "syncRequests events.js:964",
+     7
+    ],
+    [
+     "(anon) events.js:965",
+     7
+    ],
+    [
+     "(anon) villages.js:830",
+     6
+    ],
+    [
+     "_caravanSyncOne villages.js:8071",
+     6
+    ],
+    [
+     "spawnCaravanBody villages.js:7426",
+     6
+    ],
+    [
+     "_walkFor villages.js:6801",
+     5
+    ],
+    [
+     "_walkResume villages.js:6719",
+     5
+    ],
+    [
+     "smoothPath path-core.js:491",
+     5
+    ],
+    [
+     "_walkLineClear villages.js:6706",
+     5
+    ],
+    [
+     "commit events.js:912",
+     5
+    ],
+    [
+     "rowOf rumor.js:145",
+     5
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:15494 > _scanEventsDaily villages.js:26061 > _scanEventsSteps villages.js:26062",
+     44
+    ],
+    [
+     "(anon) zone.js:21671 > deferLate villages.js:163 > _drainTickJobs villages.js:16022 > g villages.js:15414 > (anon) villages.js:830 > _caravanSyncOne villages.js:8071 > spawnCaravanBody villages.js:7426",
+     6
+    ],
+    [
+     "",
+     2
+    ],
+    [
+     "(anon) zone.js:21671 > _wwPre zone.js:21287 > _wwPreOne zone.js:21271",
+     1
+    ]
+   ]
+  },
+  {
+   "t": 1912222,
+   "abs": 1797036231771,
+   "ms": 1219,
+   "n": 1074,
+   "idle": 2,
+   "gc": 89,
+   "self": [
+    [
+     "_t1340Enc villages.js:1672",
+     295
+    ],
+    [
+     "serializeEcon villages.js:1991",
+     204
+    ],
+    [
+     "saveVillagesAndMeta zone-local-db.js:906",
+     141
+    ],
+    [
+     "(garbage collector)",
+     89
+    ],
+    [
+     "_t728Meta villages.js:26947",
+     80
+    ],
+    [
+     "digest war-snapshot.js:5",
+     53
+    ],
+    [
+     "(anon) war-snapshot-host.js:90",
+     34
+    ],
+    [
+     "(anon) war-snapshot.js:30",
+     27
+    ]
+   ],
+   "incl": [
+    [
+     "(anon) zone.js:21671",
+     982
+    ],
+    [
+     "onGameTick villages.js:15196",
+     976
+    ],
+    [
+     "_warSnapRequest villages.js:26821",
+     974
+    ],
+    [
+     "_warSnapAtomicSave villages.js:26827",
+     973
+    ],
+    [
+     "serializeEcon villages.js:1991",
+     540
+    ],
+    [
+     "_t1340PackObj villages.js:1701",
+     309
+    ],
+    [
+     "_t740Pack villages.js:1624",
+     301
+    ],
+    [
+     "_t1340Enc villages.js:1672",
+     297
+    ],
+    [
+     "_t728Meta villages.js:26947",
+     288
+    ],
+    [
+     "(anon) villages.js:26969",
+     166
+    ],
+    [
+     "_warSnapPack villages.js:26785",
+     166
+    ],
+    [
+     "pack war-snapshot-host.js:48",
+     166
+    ],
+    [
+     "saveVillagesAndMeta zone-local-db.js:906",
+     141
+    ],
+    [
+     "pack war-snapshot.js:7",
+     121
+    ],
+    [
+     "digest war-snapshot.js:5",
+     65
+    ],
+    [
+     "put war-snapshot.js:9",
+     56
+    ],
+    [
+     "(anon) war-snapshot.js:30",
+     56
+    ],
+    [
+     "(anon) war-snapshot-host.js:90",
+     34
+    ],
+    [
+     "_t747Pack villages.js:1852",
+     29
+    ],
+    [
+     "_t742MetaOut villages.js:26935",
+     29
+    ],
+    [
+     "(anon) villages.js:26701",
+     27
+    ],
+    [
+     "_t1382RtTake villages.js:7319",
+     25
+    ],
+    [
+     "z villages.js:7334",
+     15
+    ],
+    [
+     "(anon) villages.js:26966",
+     10
+    ],
+    [
+     "_t1034Pack villages.js:7088",
+     10
+    ]
+   ],
+   "paths": [
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > serializeEcon villages.js:1991 > _t740Pack villages.js:1624 > _t1340PackObj villages.js:1701",
+     295
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > serializeEcon villages.js:1991",
+     204
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > _t728Meta villages.js:26947 > (anon) villages.js:26969 > _warSnapPack villages.js:26785",
+     166
+    ],
+    [
+     "(anon) zone.js:21671 > onGameTick villages.js:15196 > _warSnapRequest villages.js:26821 > _warSnapAtomicSave villages.js:26827 > saveVillagesAndMeta zone-local-db.js:906",
+     141
+    ]
+   ]
+  }
+ ]
+}

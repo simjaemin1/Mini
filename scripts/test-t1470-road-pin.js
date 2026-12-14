@@ -40,7 +40,7 @@ function baitHook(name) {
 function child(scen, bait) {
   process.env.ENABLE_VILLAGES = '0'; process.env.T1440_ROAD_RULE = '1';
   baitHook(bait);
-  const ON = process.env.T1470_ROAD_PIN === '1';
+  const ON = process.env.T1470_ROAD_PIN !== '0';
   const _log = console.log; console.log = () => {};
   const V = require(VFILE), RR = require(RFILE), T = V.__t1440;
   const SZ = 32, W = 240, H = 300, K = RR.K;
@@ -96,7 +96,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, why) => { if (c) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (why ? '\n      ' + String(why).slice(0, 1200) : '')); } };
 const ON = { T1470_ROAD_PIN: '1' };
 function run(scen, bait, env) {
-  const r = spawnSync(process.execPath, [__filename, '--child', scen, bait || '-'], { env: Object.assign({}, process.env, { T1470_ROAD_PIN: '' }, env || {}), encoding: 'utf8', maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [__filename, '--child', scen, bait || '-'], { env: Object.assign({}, process.env, { T1470_ROAD_PIN: '0' }, env || {}), encoding: 'utf8', maxBuffer: 64 << 20 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   if (!line) return { err: 'no output · ' + String(r.stderr || '').slice(-900) };
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: 'bad json' }; }

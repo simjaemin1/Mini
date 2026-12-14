@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "tag": "long",
+ "seed": 1020,
+ "days": 76,
+ "every": 60,
+ "dir": "/home/user/t1999live/long",
+ "ck": 76,
+ "segs": [
+  {
+   "from": 0,
+   "to": 60,
+   "sec": 3597.7,
+   "code": 0,
+   "at": "2026-12-08T06:39:24.884Z"
+  },
+  {
+   "from": 60,
+   "to": 70,
+   "sec": 3396.3,
+   "code": 0,
+   "at": "2026-12-08T08:03:27.281Z"
+  },
+  {
+   "from": 70,
+   "to": 71,
+   "sec": 306,
+   "code": 0,
+   "at": "2026-12-08T11:34:00.425Z",
+   "note": "T1908 고친 코드(batch/snap-ss-install-1208 fba98da20) · 날 70 정확 저장에서 다시 뜸"
+  },
+  {
+   "from": 71,
+   "to": 76,
+   "sec": 1100.9,
+   "code": 0,
+   "at": "2026-12-09T08:40:53.089Z"
+  }
+ ],
+ "done": true,
+ "env": {
+  "T577_BODY": "1",
+  "T1879_OUT": "/home/user/t1999live/live.jsonl",
+  "NODE_OPTIONS": "--require /tmp/t1974/flip/계측/T1879_2026-12-08/t1879-obs.cjs"
+ },
+ "started": "2026-12-08T05:39:26.284Z",
+ "tries": 0,
+ "cuts": [
+  76
+ ],
+ "ended": "2026-12-09T08:40:53.110Z"
+}

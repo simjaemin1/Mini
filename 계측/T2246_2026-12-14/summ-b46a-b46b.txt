@@ -1,0 +1,54 @@
+
+== b46a · 놀이 22.2분 · 날 마감(listen 뒤 초) 2 · 50ms 넘음 26 · 100 5 · 500 2 · 1초 2 · 입장 앞(부팅) 20개 최대 729
+  저장(원자 저장): 2개 · 합 5132 ms · 최대 3697
+  접속 · 청크: 8개 · 합 484 ms · 최대 72
+  캐러밴 몸(걷기 · 길 다시 찾기): 5개 · 합 454 ms · 최대 135
+  날 마감 · 그 밖 하루 조각: 4개 · 합 434 ms · 최대 199
+  그 밖: 4개 · 합 238 ms · 최대 69
+  교역로(다시 셈 · 걸음 길): 2개 · 합 136 ms · 최대 82
+  마을 몸: 1개 · 합 76 ms · 최대 76
+   3697 ms @1341.3s 마감 +1339.0초 · 저장(원자 저장) | fin villages.js:27746 · self saveVillagesAndMeta zone-local-db.js:906 1223 ; _t728Meta villages.js:27508 367
+   1435 ms @144.3s 마감 +142.0초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:27388 · self saveVillagesAndMeta zone-local-db.js:906 221 ; _serializeEconRaw villages.js:2122 137
+   199 ms @138.0s 마감 +135.7초 · 날 마감 · 그 밖 하루 조각 | tickTradeV2Steps economy-sim-v2.js:2290 · self _t1625PriceTable economy-sim-v2.js:714 32 ; _targetV2 economy-sim-v2.js:1054 19
+   135 ms @144.5s 마감 +142.1초 · 캐러밴 몸(걷기 · 길 다시 찾기) | (anon) zone.js:22451 · self (garbage collector) 10 ; hrtimeBigInt 6
+   105 ms @144.7s 마감 +142.3초 · 캐러밴 몸(걷기 · 길 다시 찾기) | _t1320Link villages.js:8147 · self isTerrainBlockedLocal zone.js:3051 7 ; blockedStep0 pathfind.js:42 6
+   94 ms @142.9s 마감 +140.5초 · 날 마감 · 그 밖 하루 조각 | scanDay events.js:738 · self computeShadowPrices economy-sim-v2.js:1211 17 ; _targetV2 economy-sim-v2.js:1054 14
+   82 ms @41.0s 마감 +38.7초 · 교역로(다시 셈 · 걸음 길) | (anon) zone.js:22451 · self _t598EdgeOk villages.js:4736 5 ; w.isBlocked villages.js:11794 5
+   77 ms @144.8s 마감 +142.4초 · 캐러밴 몸(걷기 · 길 다시 찾기) | _t1320Link villages.js:8147 · self (garbage collector) 6 ; _t1327Bfs villages.js:5753 6
+
+== b46b · 놀이 22.2분 · 날 마감(listen 뒤 초)  · 50ms 넘음 46 · 100 11 · 500 2 · 1초 2 · 입장 앞(부팅) 19개 최대 818
+  저장(원자 저장): 2개 · 합 7656 ms · 최대 4099
+  교역로(다시 셈 · 걸음 길): 15개 · 합 1218 ms · 최대 176
+  날 마감 · 그 밖 하루 조각: 9개 · 합 1020 ms · 최대 265
+  접속 · 청크: 9개 · 합 532 ms · 최대 72
+  캐러밴 몸(걷기 · 길 다시 찾기): 4개 · 합 376 ms · 최대 124
+  그 밖: 4개 · 합 263 ms · 최대 88
+  GC: 2개 · 합 138 ms · 최대 79
+  마을 몸: 1개 · 합 54 ms · 최대 54
+   4099 ms @1342.2s  · 저장(원자 저장) | fin villages.js:27746 · self saveVillagesAndMeta zone-local-db.js:906 1470 ; _t728Meta villages.js:27508 343
+   3557 ms @149.7s  · 저장(원자 저장) | saveVillagesAndMeta zone-local-db.js:906 · self saveVillagesAndMeta zone-local-db.js:906 1991 ; _serializeEconRaw villages.js:2122 149
+   265 ms @54.9s  · 날 마감 · 그 밖 하루 조각 | _lifeCompleteHouse villages.js:22031 · self insertVillageBuilding zone-local-db.js:945 66 ; insertBuilding zone-local-db.js:205 30
+   185 ms @139.9s  · 날 마감 · 그 밖 하루 조각 | tickTradeV2Steps economy-sim-v2.js:2290 · self _t1625PriceTable economy-sim-v2.js:714 20 ; computeShadowPrices economy-sim-v2.js:1211 18
+   176 ms @33.8s  · 교역로(다시 셈 · 걸음 길) | _t598EdgeOk villages.js:4736 · self _t598EdgeOk villages.js:4736 5 ; isTerrainBlockedLocal zone.js:3051 3
+   124 ms @150.0s  · 캐러밴 몸(걷기 · 길 다시 찾기) | tickCaravanBodies villages.js:8270 · self (garbage collector) 11 ; isTerrainBlockedLocal zone.js:3051 8
+   120 ms @28.3s  · 날 마감 · 그 밖 하루 조각 | _lifeCompleteHouse villages.js:22031 · self insertVillageBuilding zone-local-db.js:945 41 ; insertBuilding zone-local-db.js:205 11
+   119 ms @149.8s  · 캐러밴 몸(걷기 · 길 다시 찾기) | (anon) zone.js:22451 · self (garbage collector) 10 ; isTerrainBlockedLocal zone.js:3051 6
+
+== 두 판 다 난 덩이(같은 갈래 · 같은 끝 두 함수) — 최대 ms 순
+  3697 / 4099 ms (1 / 1개) · 저장(원자 저장) | fin villages.js:27746
+  199 / 185 ms (1 / 1개) · 날 마감 · 그 밖 하루 조각 | tickTradeV2Steps economy-sim-v2.js:2290
+  135 / 119 ms (1 / 1개) · 캐러밴 몸(걷기 · 길 다시 찾기) | (anon) zone.js:22451
+  82 / 117 ms (2 / 9개) · 교역로(다시 셈 · 걸음 길) | (anon) zone.js:22451
+  72 / 72 ms (6 / 8개) · 접속 · 청크 | updateActiveChunks zone.js:911
+  105 / 68 ms (2 / 1개) · 캐러밴 몸(걷기 · 길 다시 찾기) | _t1320Link villages.js:8147
+  63 / 88 ms (3 / 2개) · 그 밖 | (anon) zone.js:22451
+  69 / 60 ms (1 / 1개) · 날 마감 · 그 밖 하루 조각 | _t1063Bnd villages.js:4126
+  69 / 51 ms (1 / 1개) · 그 밖 | updateActiveChunks zone.js:911
+  59 / 51 ms (2 / 1개) · 접속 · 청크 | (anon) zone.js:22451
+== 한 판에만
+  b46a만 1435 ms (1개) · 저장(원자 저장) | _warSnapAtomicSave villages.js:27388
+  b46b만 265 ms (2개) · 날 마감 · 그 밖 하루 조각 | _lifeCompleteHouse villages.js:22031
+  b46b만 176 ms (1개) · 교역로(다시 셈 · 걸음 길) | _t598EdgeOk villages.js:4736
+  b46b만 109 ms (1개) · 날 마감 · 그 밖 하루 조각 | computeShadowPrices economy-sim-v2.js:1211
+  b46b만 3557 ms (1개) · 저장(원자 저장) | saveVillagesAndMeta zone-local-db.js:906
+  b46b만 124 ms (2개) · 캐러밴 몸(걷기 · 길 다시 찾기) | tickCaravanBodies villages.js:8270

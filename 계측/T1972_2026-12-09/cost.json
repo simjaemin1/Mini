@@ -1,0 +1,67 @@
+[
+ {
+  "run": "off",
+  "core": 0.305,
+  "lagMax": 37.5,
+  "lagMaxMed": 22.1,
+  "saves": 0,
+  "saveMs": 0,
+  "saveMsMax": 0,
+  "bytes": 0,
+  "cells": 0,
+  "steps": 0,
+  "winSec": 147.653
+ },
+ {
+  "run": "on",
+  "core": 0.427,
+  "lagMax": 46.9,
+  "lagMaxMed": 27.4,
+  "saves": 4514,
+  "saveMs": 5951,
+  "saveMsMax": 21.987,
+  "bytes": 77137,
+  "cells": 7597,
+  "steps": 50670,
+  "winSec": 147.661
+ },
+ {
+  "run": "off2",
+  "core": 0.312,
+  "lagMax": 52.8,
+  "lagMaxMed": 21.8,
+  "saves": 0,
+  "saveMs": 0,
+  "saveMsMax": 0,
+  "bytes": 0,
+  "cells": 0,
+  "steps": 0,
+  "winSec": 142.097
+ },
+ {
+  "run": "on2",
+  "core": 0.462,
+  "lagMax": 54.7,
+  "lagMaxMed": 28.8,
+  "saves": 4519,
+  "saveMs": 7048,
+  "saveMsMax": 10.365,
+  "bytes": 88155,
+  "cells": 8706,
+  "steps": 51817,
+  "winSec": 142.512
+ },
+ {
+  "run": "onfix",
+  "core": 0.314,
+  "lagMax": 51.1,
+  "lagMaxMed": 22.1,
+  "saves": 5,
+  "saveMs": 8,
+  "saveMsMax": 1.958,
+  "bytes": 85877,
+  "cells": 8496,
+  "steps": 52072,
+  "winSec": 141.176
+ }
+]

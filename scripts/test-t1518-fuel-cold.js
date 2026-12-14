@@ -29,7 +29,7 @@ const BAITS = {
   warm0: { file: 'server/villages.js', from: "Object.assign({}, env, { nearFire: false, fireF: f, indoor: true })", to: "Object.assign({}, env, { nearFire: false, fireF: 1, indoor: true })" },
   stock: { file: 'server/villages.js', from: "return _lifeEcon().t1518HearthF(vil.econ);", to: "return ((vil.econ.storage && vil.econ.storage.wood) || 0) > 0 ? 1 : 0;" },
   pull: { file: 'sim/economy-sim.js', from: "return (L.wood || 0) * 0.3 * t1518WoodW(v, w) * sk;", to: "return (L.wood || 0) * 0.3 * w('wood') * sk;" },
-  offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1518_FUEL_COLD === '1');", to: "true);" },
+  offdiff: { file: 'sim/economy-sim.js', from: "process.env.T1518_FUEL_COLD === '1'));", to: "true));" },   // ★[T2100] econ 상수 끝 갈래(옛 env 줄 · ECON 미설정) — 늘 켬
   ratio1: { file: 'sim/economy-sim.js', from: "return FUEL_HEALTH_W * HEALTH_POP_W * POP_GROWTH_RATE * t1197DieDays();", to: "return 1;" },
   step: { file: 'server/body.js', from: "t = t + _f * (Math.min(t, CFG.COLD_FIRE_TARGET) - t);", to: "t = _f >= 0.5 ? Math.min(t, CFG.COLD_FIRE_TARGET) : t;" },
 };
@@ -110,8 +110,8 @@ let pass = 0, fail = 0;
 function check(name, fn) { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + ' — ' + (e && e.message)); } }
 function run(flag, bait) {
   const env = Object.assign({}, process.env);
-  delete env.T1518_FUEL_COLD; delete env.T1518_BAIT;
-  if (flag) env.T1518_FUEL_COLD = flag;
+  delete env.T1518_FUEL_COLD; delete env.T1518_FUEL_ECON; delete env.T1518_BAIT;
+  env.T1518_FUEL_COLD = flag || '0';   // ★[T2100] 끔 팔 = '0'(미설정은 이제 몸 추위 켬 · econ 끔)
   if (bait) env.T1518_BAIT = bait;
   const r = spawnSync(process.execPath, [__filename, '--worker'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26 });
   let o = null; try { const s = r.stdout || '', i = s.lastIndexOf('@@T1518@@'); o = i >= 0 ? JSON.parse(s.slice(i + 9)) : null; } catch (e) { o = null; }

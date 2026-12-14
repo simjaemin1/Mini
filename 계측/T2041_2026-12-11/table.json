@@ -1,0 +1,1084 @@
+{
+ "F": {
+  "near": {
+   "mode": "near",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": true,
+   "ids": {
+    "fire": "b49",
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "fed": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1978.59,
+     "s": 0.999,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 1
+   },
+   "back": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1973.79,
+     "s": 0.999,
+     "MJ": 307.9507,
+     "n": 7,
+     "at": 100.5
+    },
+    "fireF": 1
+   }
+  },
+  "away": {
+   "mode": "away",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": true,
+   "ids": {
+    "fire": "b49",
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "fed": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1978.59,
+     "s": 0.999,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 1
+   },
+   "act1": false,
+   "away": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "fire": {
+     "src": "DB(안 셈)",
+     "lit": true,
+     "hrs": 2.12,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 0
+   },
+   "back": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1973.79,
+     "s": 0.999,
+     "MJ": 307.9507,
+     "n": 7,
+     "at": 100.5
+    },
+    "fireF": 1
+   },
+   "act2": true
+  },
+  "reb1": {
+   "mode": "reb1",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": true,
+   "ids": {
+    "fire": "b49",
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "fed": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1978.59,
+     "s": 0.999,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 1
+   },
+   "act1": false,
+   "away": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "fire": {
+     "src": "DB(안 셈)",
+     "lit": true,
+     "hrs": 2.12,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 0
+   },
+   "W": {
+    "x0": 138,
+    "y0": 138,
+    "K": "4_4",
+    "ids": {
+     "fire": "b49",
+     "weak": "b43",
+     "wall": "b31",
+     "floor": "b10"
+    }
+   },
+   "lifeRaw": 0
+  },
+  "reb2": {
+   "mode": "reb2",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": true
+   },
+   "reboot0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "fire": {
+     "src": "DB(안 셈)",
+     "lit": true,
+     "hrs": 2.12,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 0
+   },
+   "act0": false,
+   "back": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1973.79,
+     "s": 0.999,
+     "MJ": 307.9507,
+     "n": 7,
+     "at": 100.5
+    },
+    "fireF": 1
+   },
+   "act": true
+  }
+ },
+ "F0": {
+  "near": {
+   "mode": "near",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": false
+   },
+   "built": 45,
+   "fireOk": true,
+   "ids": {
+    "fire": "b49",
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "fed": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1978.59,
+     "s": 0.999,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 1
+   },
+   "back": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1973.79,
+     "s": 0.999,
+     "MJ": 307.9507,
+     "n": 7,
+     "at": 100.5
+    },
+    "fireF": 1
+   }
+  },
+  "away": {
+   "mode": "away",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": false
+   },
+   "built": 45,
+   "fireOk": true,
+   "ids": {
+    "fire": "b49",
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "fed": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1978.59,
+     "s": 0.999,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 1
+   },
+   "act1": false,
+   "away": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": false,
+    "fire": {
+     "src": "DB(안 셈)",
+     "lit": true,
+     "hrs": 2.12,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 0
+   },
+   "back": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": false,
+     "hrs": 0,
+     "s": 0,
+     "MJ": 0,
+     "n": 0,
+     "at": 100.3883
+    },
+    "fireF": 0
+   },
+   "act2": true
+  },
+  "reb1": {
+   "mode": "reb1",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": false
+   },
+   "built": 45,
+   "fireOk": true,
+   "ids": {
+    "fire": "b49",
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "fed": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": true,
+     "hrs": 1978.59,
+     "s": 0.999,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 1
+   },
+   "act1": false,
+   "away": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": false,
+    "fire": {
+     "src": "DB(안 셈)",
+     "lit": true,
+     "hrs": 2.12,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 0
+   },
+   "W": {
+    "x0": 138,
+    "y0": 138,
+    "K": "4_4",
+    "ids": {
+     "fire": "b49",
+     "weak": "b43",
+     "wall": "b31",
+     "floor": "b10"
+    }
+   },
+   "lifeRaw": 0
+  },
+  "reb2": {
+   "mode": "reb2",
+   "on": {
+    "fire": true,
+    "decay": false,
+    "rest": false,
+    "room": false
+   },
+   "reboot0": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": false,
+    "fire": {
+     "src": "DB(안 셈)",
+     "lit": true,
+     "hrs": 2.12,
+     "MJ": 308.7,
+     "n": 7,
+     "at": 100.3
+    },
+    "fireF": 0
+   },
+   "act0": false,
+   "back": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "fire": {
+     "src": "메모리",
+     "lit": false,
+     "hrs": 0,
+     "s": 0,
+     "MJ": 0,
+     "n": 0,
+     "at": 100.3883
+    },
+    "fireF": 0
+   },
+   "act": true
+  }
+ },
+ "D": {
+  "near": {
+   "mode": "near",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": false,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": false,
+   "ids": {
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "life": 5475,
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 80,
+     "hpCur": 80
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    }
+   },
+   "back": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": true,
+     "hpTrue": 0,
+     "hpCur": 0
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    }
+   }
+  },
+  "away": {
+   "mode": "away",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": false,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": false,
+   "ids": {
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "life": 5475,
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 80,
+     "hpCur": 80
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    }
+   },
+   "act1": false,
+   "away": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "weak": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 0,
+     "hpCur": null
+    },
+    "wall": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": null
+    },
+    "floor": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": null
+    }
+   },
+   "back": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": true,
+     "hpTrue": 0,
+     "hpCur": 0
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    }
+   },
+   "act2": true
+  },
+  "reb1": {
+   "mode": "reb1",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": false,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": false,
+   "ids": {
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "life": 5475,
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 80,
+     "hpCur": 80
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    }
+   },
+   "act1": false,
+   "away": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "weak": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 0,
+     "hpCur": null
+    },
+    "wall": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": null
+    },
+    "floor": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": null
+    }
+   },
+   "W": {
+    "x0": 138,
+    "y0": 138,
+    "K": "4_4",
+    "ids": {
+     "weak": "b43",
+     "wall": "b31",
+     "floor": "b10"
+    }
+   },
+   "lifeRaw": 5475
+  },
+  "reb2": {
+   "mode": "reb2",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": false,
+    "room": true
+   },
+   "reboot0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "weak": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 0,
+     "hpCur": null
+    },
+    "wall": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": null
+    },
+    "floor": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": null
+    }
+   },
+   "act0": false,
+   "back": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": true,
+     "hpTrue": 0,
+     "hpCur": 0
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    }
+   },
+   "act": true
+  }
+ },
+ "R": {
+  "near": {
+   "mode": "near",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": true,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": false,
+   "ids": {
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "life": 5475,
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 80,
+     "hpCur": 80
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "walk": 1,
+    "walkTrue": 1
+   },
+   "back": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": true,
+     "hpTrue": 0,
+     "hpCur": 0
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "walk": 0.6,
+    "walkTrue": 0.6
+   }
+  },
+  "away": {
+   "mode": "away",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": true,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": false,
+   "ids": {
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "life": 5475,
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 80,
+     "hpCur": 80
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "walk": 1,
+    "walkTrue": 1
+   },
+   "act1": false,
+   "away": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "weak": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 0,
+     "hpCur": null
+    },
+    "wall": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": null
+    },
+    "floor": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": null
+    },
+    "walk": 1,
+    "walkTrue": 0.6
+   },
+   "back": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": true,
+     "hpTrue": 0,
+     "hpCur": 0
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "walk": 0.6,
+    "walkTrue": 0.6
+   },
+   "act2": true
+  },
+  "reb1": {
+   "mode": "reb1",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": true,
+    "room": true
+   },
+   "built": 45,
+   "fireOk": false,
+   "ids": {
+    "weak": "b43",
+    "wall": "b31",
+    "floor": "b10"
+   },
+   "life": 5475,
+   "near0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 80,
+     "hpCur": 80
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "walk": 1,
+    "walkTrue": 1
+   },
+   "act1": false,
+   "away": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "weak": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 0,
+     "hpCur": null
+    },
+    "wall": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": null
+    },
+    "floor": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": null
+    },
+    "walk": 1,
+    "walkTrue": 0.6
+   },
+   "W": {
+    "x0": 138,
+    "y0": 138,
+    "K": "4_4",
+    "ids": {
+     "weak": "b43",
+     "wall": "b31",
+     "floor": "b10"
+    }
+   },
+   "lifeRaw": 5475
+  },
+  "reb2": {
+   "mode": "reb2",
+   "on": {
+    "fire": false,
+    "decay": true,
+    "rest": true,
+    "room": true
+   },
+   "reboot0": {
+    "room": "r0:138,138(25)",
+    "indoor": true,
+    "roof": 1,
+    "mem": false,
+    "weak": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 0,
+     "hpCur": null
+    },
+    "wall": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": null
+    },
+    "floor": {
+     "src": "표",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": null
+    },
+    "walk": 1,
+    "walkTrue": 0.6
+   },
+   "act0": false,
+   "back": {
+    "room": "밖",
+    "indoor": false,
+    "roof": 0,
+    "mem": true,
+    "weak": {
+     "src": "메모리",
+     "damaged": true,
+     "hpTrue": 0,
+     "hpCur": 0
+    },
+    "wall": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 40,
+     "hpCur": 40
+    },
+    "floor": {
+     "src": "메모리",
+     "damaged": false,
+     "hpTrue": 20,
+     "hpCur": 20
+    },
+    "walk": 0.6,
+    "walkTrue": 0.6
+   },
+   "act": true
+  }
+ }
+}

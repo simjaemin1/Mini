@@ -1,0 +1,7 @@
+corner c_off_r1 13:13:38
+corner c_on_r1 13:19:07
+corner c_off_r2 13:24:43
+corner c_on_r2 13:30:18
+corner cfast_off_r1 13:36:12
+corner cfast_on_r1 13:42:04
+corner cbig 14:00:12

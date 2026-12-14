@@ -1,0 +1,109 @@
+{
+ "engine": "webkit",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T00:58:48.351Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1428ms)",
+ "bootMs": 31521,
+ "ua": "2.52.6",
+ "lobbyHf": true,
+ "entered": true,
+ "load": {
+  "at": {
+   "welcomeDone": 9470,
+   "open": 1276,
+   "click": 1178,
+   "frame1": 10875,
+   "input": 11502,
+   "settle": 28640,
+   "ws": 1179,
+   "welcomeRx": 9339
+  },
+  "welcome": {
+   "parseMs": 29,
+   "chars": 2374147
+  },
+  "total": 10324
+ },
+ "sec": {
+  "welcome": 8.161,
+  "frame1": 9.697,
+  "input": 10.324
+ },
+ "wire": {
+  "sentAtClick": 21435,
+  "sentAtFrame1": 451702,
+  "KBtoFrame1": 420.2,
+  "queuedKB": 2526.5,
+  "sentTotalKB": 693.2
+ },
+ "msgsToFrame1": 26,
+ "msgsAll": 105,
+ "welcomeChars": 2374147,
+ "welcomeKB": 2318.5,
+ "proof": {
+  "mobs": 0,
+  "hfHit": false,
+  "terrainInWelcome": true,
+  "buildings": 0,
+  "wel": {
+   "hfHit": false,
+   "ht": true,
+   "chars": 2374147
+  }
+ },
+ "byTypeToFrame1": {
+  "conn_hello": [
+   1,
+   76
+  ],
+  "deeds_meter": [
+   1,
+   205
+  ],
+  "resources_spawn": [
+   21,
+   9291
+  ],
+  "buildings_spawn": [
+   1,
+   24005
+  ],
+  "welcome_head": [
+   1,
+   54
+  ],
+  "welcome": [
+   1,
+   2374147
+  ]
+ },
+ "welStat": {
+  "mobs": 449,
+  "hfHit": false,
+  "me": {
+   "x": null,
+   "y": null
+  },
+  "terrain": true,
+  "chars": 2374147,
+  "keyChars": {
+   "mobs": 59149,
+   "hardcodedTerrain": 831421,
+   "crops": 9733,
+   "itemLabels": 7104,
+   "buildings": 1159935,
+   "resources": 8452,
+   "bridges": 7771,
+   "simVillages": 257925
+  },
+  "bld": 5806,
+  "bldN": 5806,
+  "bldIdsN": 5806
+ },
+ "zoneLogErr": 0,
+ "totalSec": 81
+}

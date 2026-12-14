@@ -946,5 +946,31 @@
   "_": "[T1088] 같은 물건 — econ 곳간 칸 키가 **플레이어 품목 하나에서만** 들어온다면(`server/villages.js` `PV_DEPOSIT_MAP` 이 그 하나를 그 칸으로 넣는다) 그 품목의 그림을 쓴다 — 같은 물건에 두 번째 PNG 를 굽지 않는다(사본 0). 클라 `public/client/43-i-icon.js` 한 줄이 이 칸을 읽는다(제 그림이 있는 키는 안 덮는다 · 대상 그림이 구운 목록에 없으면 점선 칸 그대로). 넣는 품목이 둘 이상인 칸(`cooked_food` ← 구운 고기 · 베리잼 · 익힌 곡식 · 구운 생선)은 여기 안 든다 — 그건 제 그림이다. `test-icons ⑬` 이 이 표를 넣기 표와 견준다.",
   "fruit": "berry",
   "meat": "meat_raw"
+ },
+ "_가공같은그림": {
+  "_": "[T2051] 가공 같은 그림 — 원물마다 따로 선 가공품(훈제 사냥 고기 · server/game-meat.js ⑤ smokeItems · [T2187] 구운 어종 · server/fish-grill.js iconMap)이 같은 가공의 대표 그림을 빌린다(새 PNG 0 · 라벨은 제 이름 그대로). 클라 public/client/43-i-icon.js 한 줄이 이 칸을 읽는다(제 그림이 있는 키는 안 덮는다). scripts/test-t2043-game-preserve.js 가 이 표를 smokeItems 와 견준다.",
+  "smoked_meat_game": "smoked_meat",
+  "smoked_meat_bear": "smoked_meat",
+  "grilled_anchovy": "fish_cooked",
+  "grilled_carp": "fish_cooked",
+  "grilled_cod": "fish_cooked",
+  "grilled_crab": "fish_cooked",
+  "grilled_herring": "fish_cooked",
+  "grilled_octopus": "fish_cooked",
+  "grilled_pollock": "fish_cooked",
+  "grilled_salmon": "fish_cooked",
+  "grilled_sardine": "fish_cooked",
+  "grilled_shrimp": "fish_cooked",
+  "grilled_squid": "fish_cooked",
+  "grilled_trout": "fish_cooked",
+  "grilled_barbel": "fish_cooked",
+  "grilled_catfish": "fish_cooked",
+  "grilled_crucian": "fish_cooked",
+  "grilled_eel": "fish_cooked",
+  "grilled_loach": "fish_cooked",
+  "grilled_mandarin": "fish_cooked",
+  "grilled_minnow": "fish_cooked",
+  "grilled_snakehead": "fish_cooked",
+  "grilled_sweetfish": "fish_cooked"
  }
 }

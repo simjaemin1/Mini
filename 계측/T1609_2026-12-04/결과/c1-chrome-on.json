@@ -1,0 +1,180 @@
+{
+ "corner": 1,
+ "engine": "chrome",
+ "arm": "on",
+ "env": {},
+ "kbps": 42.5,
+ "at": "2026-12-04T10:05:13.406Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1675ms)",
+ "bootMs": 39187,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "158.0.8127.36",
+ "enterMs": 7084,
+ "load": {
+  "welcome": {
+   "chars": 1564626,
+   "parseMs": 16
+  },
+  "total": 6541,
+  "at": {
+   "click": 1455.6000000000931,
+   "ws": 1456.7000000001863,
+   "open": 1551.6000000000931,
+   "welcomeRx": 6988.200000000186,
+   "welcomeDone": 7097.100000000093,
+   "frame1": 7543.4000000003725,
+   "input": 7996.700000000186,
+   "settle": 14968.5
+  }
+ },
+ "sec": {
+  "welcome": 5.53,
+  "frame1": 6.09,
+  "input": 6.54
+ },
+ "pos0": {
+  "abs": [
+   423696,
+   115024
+  ],
+  "local": [
+   13712,
+   65040
+  ],
+  "blds": 6653,
+  "nWelcomes": 1
+ },
+ "settleSec": 19,
+ "a0": {
+  "k": 0,
+  "welcomeChars": 1564626,
+  "hfHit": true,
+  "terrainInWelcome": false,
+  "welcomeBuildings": 5333,
+  "local": [
+   13712,
+   65040
+  ],
+  "my": {
+   "x": 423696,
+   "y": 115024
+  },
+  "viewN": 1318,
+  "viewInWelcome": 1318,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 13,
+  "lightN": 0,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {
+   "farmland": 541,
+   "wall": 148,
+   "floor": 199,
+   "vtile": 430
+  },
+  "dups": 0,
+  "dupsRef": 0,
+  "bidsN": 5333,
+  "spawnMsgs": 24,
+  "spawnN": 2804,
+  "spawnChars": 561242,
+  "totalHeld": 8137,
+  "gap10": 7,
+  "errs": [],
+  "nWelcomes": 1,
+  "rafFrames": 666
+ },
+ "pos1": {
+  "abs": [
+   423808,
+   114881
+  ],
+  "local": [
+   13824,
+   64897
+  ],
+  "blds": 8137,
+  "nWelcomes": 1
+ },
+ "cs": "closed",
+ "reconnectMs": 6304,
+ "autoReconnect": true,
+ "settleSec2": 12,
+ "a1": {
+  "k": 1,
+  "welcomeChars": 1564215,
+  "hfHit": true,
+  "terrainInWelcome": false,
+  "welcomeBuildings": 5333,
+  "local": [
+   13808,
+   64912
+  ],
+  "my": {
+   "x": 423792,
+   "y": 114896
+  },
+  "viewN": 1312,
+  "viewInWelcome": 1312,
+  "late": 0,
+  "never": 0,
+  "allMs": 0,
+  "missFrames": 0,
+  "framesAfter3s": 34,
+  "lightN": 0,
+  "lightAllMs": 0,
+  "lightMissFrames": 0,
+  "byType": {
+   "farmland": 471,
+   "wall": 150,
+   "floor": 193,
+   "vtile": 498
+  },
+  "dups": 0,
+  "dupsRef": 0,
+  "bidsN": 5333,
+  "spawnMsgs": 0,
+  "spawnN": 0,
+  "spawnChars": 0,
+  "totalHeld": 5333,
+  "gap10": 7,
+  "errs": [],
+  "nWelcomes": 2,
+  "rafFrames": 1223
+ },
+ "pos2": {
+  "abs": [
+   423792,
+   114896
+  ],
+  "local": [
+   13808,
+   64912
+  ],
+  "blds": 5333,
+  "nWelcomes": 2
+ },
+ "distPx": 22,
+ "closeAt": {
+  "x": 423808,
+  "y": 114881
+ },
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: t1609me (anon_T1609me) tribe=없음 spawn=(13712,65040)",
+   "[hanbando] 게스트 접속 [영속 신원]: t1609me (anon_T1609me) tribe=없음 spawn=(13824,64897)"
+  ],
+  "central": []
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 127
+}

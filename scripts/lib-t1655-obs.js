@@ -104,12 +104,12 @@ const SNIP_V = `
 const SNIP_Z = `
 ;(function(){ var H = global.__T1655; if (!H) return; try {
   var z1 = npcStep; npcStep = function(npc, dt, now){ var J = npc && npc.simVillageId && npc.simJob === 'farmer' && (!H.light || H.sday()); var fl = null;
-    if (J) { try { H.zpre(npc, now, _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
+    if (J) { try { H.zpre(npc, now, npc.x, npc.y); } catch (e) { H.err(e); } }
     if (npc && npc.behavior === 'harvest' && npc.harvestTarget) { try { var fb = buildings.get(npc.harvestTarget); if (fb && fb.type === 'farmland' && fb.data && fb.data.crop) fl = { b: fb, d: fb.data, crop: fb.data.crop, pd: fb.data.plantedDay }; } catch (e) { H.err(e); } }
     var r = z1.apply(this, arguments);
-    if (J) { try { var mv1 = (typeof _t1499Mv !== 'undefined' && _t1499Mv.get(npc)) || 0; H.zstep(npc, now, mv1, _desSpeed(_xyX(npc), _xyY(npc)), _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
+    if (J) { try { var mv1 = (typeof _t1499Mv !== 'undefined' && _t1499Mv.get(npc)) || 0; H.zstep(npc, now, mv1, _desSpeed(npc.x, npc.y), npc.x, npc.y); } catch (e) { H.err(e); } }
     if (H.t90z && npc && npc.simVillageId && npc.simJob === 'farmer') { try { H.t90z(npc, now); } catch (e) { H.err(e); } }
-    if (H.t79 && npc && npc.simVillageId && npc.simJob === 'farmer') { try { H.t79step(npc, now, _xyX(npc), _xyY(npc)); } catch (e) { H.err(e); } }
+    if (H.t79 && npc && npc.simVillageId && npc.simJob === 'farmer') { try { H.t79step(npc, now, npc.x, npc.y); } catch (e) { H.err(e); } }
     if (fl) { try { if (fl.b.data !== fl.d) H.zhv(npc, fl.b, fl.crop, fl.pd, zoneGameDay()); } catch (e) { H.err(e); } }
     return r; };
   H.zcensus = function(){ var o = { npcFarm: 0, ownerNpc: 0, ownerOther: 0, cropped: 0, owners: {} }; try { for (var b of buildings.values()) { if (b.type !== 'farmland') continue; var ow = String(b.ownerId || ''); if (ow.indexOf('npc_farm_') === 0) o.npcFarm++; else if (/^npc/.test(ow) || (players.get(ow) && players.get(ow).simVillageId != null)) { o.ownerNpc++; o.owners[ow] = (o.owners[ow] || 0) + 1; } else o.ownerOther++; if (b.data && b.data.crop) o.cropped++; } } catch (e) { H.err(e); } o.nOwners = Object.keys(o.owners).length; delete o.owners; return o; };

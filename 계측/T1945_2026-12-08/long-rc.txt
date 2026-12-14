@@ -1,0 +1,10 @@
+test-nippon-boot.js 0
+test-seed-hp.js 0
+test-t1342-gate-home.js 0
+test-t1345-body-day.js 0
+test-t1351-mine-clock.js 0
+test-t1392-first-lot.js 0
+test-t1403-small-hut.js 0
+test-t1403-walk-arrow.js 0
+test-t1642-wood-share.js 0
+done

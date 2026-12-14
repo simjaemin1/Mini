@@ -1,0 +1,2 @@
+{"V": "광산1", "win": "116-216", "raids": 25, "food_in": 1053, "food_lost": 474, "food_ratio": 0.45, "own_out": 712, "own_out_lost": 198, "own_ratio": 0.278}
+{"V": "광산1", "win": "99-199", "raids": 13, "food_in": 898, "food_lost": 0, "food_ratio": 0.0, "own_out": 844, "own_out_lost": 268, "own_ratio": 0.318}

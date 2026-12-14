@@ -1,5 +1,6 @@
 // @@split:99-main — 최상위 실행문 — 뒤 참조 26개(원문 순서)
   _lobWatch();   // ★[T962] 로비 막힘 자 — 맨 앞(00-const `_lobWatch` · `__loadReport()` 맨 위 "로비" 줄)
+  window.__t1686Recv = _t1686Recv; window.__snowFootAt = _t1686FootAt;   // ★[T1945] 눈 발길 창 노출(10-r1-terrain 에서 옮김 · 최상위 실행문은 99-main 에만)
 // @@moved-begin:199
   window.__moveDbg = () => ({
     model: _moveParams.model, vx: myVel.vx, vy: myVel.vy,

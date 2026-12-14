@@ -65,6 +65,7 @@ if (process.argv[2] === '--routechild') {
   S.zoneId = Z;
   const ta = V.__labProbe.makeTerrainAdapter(TT, ZONE, { isTerrainBlockedLocal: blk, isWaterTileLocal: isW, isBridgeLocal: (x, y) => BR.has(Math.floor(x / CELL) + '_' + Math.floor(y / CELL)) });
   S._distCtx = { ta, ZONE }; S.routeCache = new Map();
+  if (V.__t1440 && V.__t1440.boot) V.__t1440.boot(ZONE);   // ★[T1914] 길 규칙 켬 env — 꾸민 세계도 길 표 부팅을 거친다(끔 = 아무것도 안 함)
   const walk = (pts) => { if (!pts) return null; let L = 0, b = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], c = pts[i], d = Math.hypot(c.x - a.x, c.y - a.y); L += d;
     const k = Math.max(1, Math.ceil(d / 8)); for (let q = 1; q <= k; q++) if (ta.isBlocked(Math.floor((a.x + (c.x - a.x) * q / k) / CELL), Math.floor((a.y + (c.y - a.y) * q / k) / CELL))) b++; } return { L: Math.round(L), b, n: pts.length }; };
   const open = (x, y, dy) => { while (blk(x, y)) y += dy; return [x, y]; };

@@ -155,19 +155,33 @@
     const enterBtn = document.getElementById('enter');
     { const tZ = performance.now(); refreshZoneOptions(); _lobStep('존 목록(refreshZoneOptions)', tZ); }
     // 짧은 폴링(15초) — 존이 살아나면 자동으로 선택 가능해진다. 실패는 조용히 무시(로비가 깨지면 안 됨).
-    setInterval(async () => {
+    //   ★[T2101] 같은 물음을 함수 하나로(돌려주는 것 = 산 존 수 · 못 물으면 null) — 아래 1초 폴링이 같이 쓴다(글자 · 동작 종전 그대로).
+    async function _zonesPoll() {
       try {
         const r = await fetch('/zones', { cache: 'no-store' });
-        if (!r.ok) return;
+        if (!r.ok) return null;
         const j = await r.json();
-        if (!j || !j.zones) return;
+        if (!j || !j.zones) return null;
         for (const [id, z] of Object.entries(j.zones)) {
           if (zonesMeta[id]) { zonesMeta[id].population = z.population; zonesMeta[id].cap = z.cap; zonesMeta[id].full = z.full; }
           else zonesMeta[id] = z;
         }
-        if (!document.getElementById('lobby').classList.contains('hidden')) refreshZoneOptions();
+        if (!document.getElementById('lobby').classList.contains('hidden')) return refreshZoneOptions();
       } catch (e) { /* 조용히 무시 */ }
-    }, 15000);
+      return null;
+    }
+    setInterval(_zonesPoll, 15000);
+    // ★[T2101] central 칸 `fastPoll`(손잡이 `T2101_FAST_POLL` · 켬 기본) — 첫 목록에 들어갈 존이 하나도 없으면 1초마다 다시 묻고,
+    //   하나라도 살아나거나 로비를 떠나면 멈춘다(그 뒤는 위 15초 그대로). 칸이 없으면(central 끔 · 옛 central) 종전 15초 하나.
+    if (data.fastPoll === true && !Object.values(zonesMeta).some(zoneAlive)) {
+      let _t2101Busy = false;
+      const _t2101 = setInterval(async () => {
+        if (_t2101Busy) return;
+        if (document.getElementById('lobby').classList.contains('hidden')) { clearInterval(_t2101); return; }
+        _t2101Busy = true;
+        try { const n = await _zonesPoll(); if (n) clearInterval(_t2101); } finally { _t2101Busy = false; }
+      }, 1000);
+    }
 
     // ★★[T363 2026-09-23 · 재민 결정 #48 ⓑ] **입력 중 이름을 확인하던 줄을 지웠다.**
     //   종전: 이름·비번을 칠 때마다(250ms) `POST /check_username` 으로 *"이 이름 있나"* 를 묻고,
@@ -895,7 +909,7 @@
     if (msg.type === 'welcome') {
       // 끊김 측정: promote 보낸 뒤 welcome 도착까지 걸린 시간 + welcome 처리 시간
       const _wStart = performance.now();
-      if (msg.weather && typeof msg.weather.snow === 'number') c.snowV = msg.weather.snow;   // ★[T1630 ④] 그 존 적설(관측 소켓도 — 이음매 섞기 · 끔 = 칸 없음)
+      if (msg.weather && typeof msg.weather.snow === 'number') { c.snowV = msg.weather.snow; if (typeof msg.weather.snowCm === 'number') c.snowCm = msg.weather.snowCm; }   /* ★[T1648 ②] 깊이 cm 도(켬만 · 끔 = 칸 없음) */   // ★[T1630 ④] 그 존 적설(관측 소켓도 — 이음매 섞기 · 끔 = 칸 없음)
       if (!msg.observer) evBriefedDay.clear();   // ★[T1503 · T1489 회부 3 · T1495 회부 3] 새 몸(다시 접속 · 존 넘김)이면 "오늘 brief 한 마을" 표를 비운다 — 마을 번호는 존마다 1 부터라(닛폰 1 ~ 36 ⊂ 한반도) 옛 존 번호가 새 존 마을 brief 를 막았다
       if (c._t1125W) {   // ★[T1125 ③] 받는 중이 끝났다 — 걸린 때 · 바이트 한 줄(실기 콘솔) · 주 소켓이면 감시 기준을 지금으로(틱 · pong 은 이 welcome 바로 뒤에 줄 서 있다 — T439 승격 규칙과 같은 꼴)
         const w = c._t1125W; c._t1125W = null;
@@ -1034,6 +1048,10 @@
           dayPhaseRatio: msg.worldClock.dayPhaseRatio,
           serverNowOffset: msg.worldClock.serverNow - Date.now(), // serverNow = clientNow + offset · [T1310 클라 시계] 차 재기(축을 세우는 자리)
         };
+        // ★[T2110] 경도 하루(T720 · 재민 10-13 판정) — 서버가 싣는 세 칸을 옮긴다(종전엔 빠져 하늘만 옛 식 = 존 안 x × 0.045 + 06:00 으로 그렸다 ·
+        //   서버 현지 시각과 자리에 따라 14 ~ 109분 갈림 · 보고/T2110). 읽는 쪽은 이미 있다(20-r2-visibility `worldPhase` · `gameTimeString` · 34-m-renderloop `_lonView`).
+        //   서버가 안 주면(`T720_LON_DAY=0`) 칸이 없어 종전 식 그대로.
+        if (msg.worldClock.lonDay) { worldClock.lonDay = msg.worldClock.lonDay; worldClock.worldWidth = msg.worldClock.worldWidth; worldClock.sunrise = msg.worldClock.sunrise; }
       }
 
       if (!msg.observer) {
@@ -1161,7 +1179,7 @@
           const absY = (c.meta.worldOffsetY || 0) + pp.y;
           myAbsPos = { x: absX, y: absY }; myAbsPosAt = performance.now();
           // 리컨실리에이션: 권위 위치 + ackSeq(tick top-level)로 미ack 입력 replay
-          applyServerCorrection(absX, absY, msg.ackSeq, msg.selfVx, msg.selfVy);
+          applyServerCorrection(absX, absY, msg.ackSeq, msg.selfVx, msg.selfVy, msg.selfSide, Array.isArray(msg.selfHit) ? [c.meta.worldOffsetX + msg.selfHit[0], (c.meta.worldOffsetY || 0) + msg.selfHit[1]] : null);   // ★[T2201] 덩이 기억 · 처음 막힌 자리(존 → 절대 좌표 — 위 absX 와 같은 셈)
           lastTickWithMyPidAt = now;
         } else {
           // 서버가 메타 필드(name/color/maxHp/tribeName)를 첫 visible 때만 보냄. 나머진 prev 캐시 유지.
@@ -1246,7 +1264,9 @@
       }
     } else if (msg.type === 'inventory') {
       // ★[원장 승격] 스칼라·원장·로트는 **한 메시지 = 한 스냅샷**이다. 따로 받으면 반드시 어긋난다.
+      const _invPrev = inventory;
       inventory = msg.inventory;
+      if (typeof onbMinedNote === 'function') onbMinedNote(_invPrev, inventory);   // ★[T2236] 연장으로 여러 개 캤으면 한 줄 알림(읽기만)
       if (msg.ledger) myLedger = msg.ledger;
       if (msg.lots) myLots = msg.lots;
       updateHud(); renderCraftPanel(); if (cookOpen) renderCookPanel();
@@ -1493,6 +1513,7 @@
         }
       }
       c.buildings.delete(msg.id);
+      if (typeof onbHomeGone === 'function') onbHomeGone(msg.id);   // ★[T2240] 기억한 제 집이 헐렸으면 내림
     } else if (msg.type === 'building_updated') {
       // 14.50: door open/close 등 building data 변경. wall cache 무효화 (door state 영향).
       const b = c.buildings.get(msg.building.id);
@@ -1554,7 +1575,7 @@
     } else if (msg.type === 'hp_changed') {
       // ★[T131] 옛 이름은 `player_damaged` 였다. T109 뒤로 이 창구는 다침만이 아니라
       //   회복·구조·먹기까지 나른다 — 이름이 사실과 어긋나 있었다(T109 회부). 폴백은 안 둔다.
-      if (msg.pid === myPid && c.role === 'primary') { myHp = msg.hp; updateHud(); }   // ★[T397] pid 는 존마다 p1 부터 — 관전 연결의 같은 번호는 남이다(e2e-pid-collide)
+      if (msg.pid === myPid && c.role === 'primary') { myHp = msg.hp; if (msg.why === 'extreme') t2118OnHp(msg.hp, msg.why); updateHud(); }   // ★[T2118] 몸이 깎은 체력 — 까닭 알림 · 풀이 · 무드 테   // ★[T397] pid 는 존마다 p1 부터 — 관전 연결의 같은 번호는 남이다(e2e-pid-collide)
       else {
         const o = c.others.get(msg.pid); if (o) o.hp = msg.hp;
       }
@@ -1592,6 +1613,8 @@
       if (msg.pid === myPid) {
         myIsDown = true;
         myDownedAt = performance.now();
+        myDownSource = msg.source || '';   // ★[T2118 ④]
+        t2118Reset();   // ★[T2118] 깨어난 뒤 다시 깎이면 다시 말한다
         myDownRescueWindowMs = msg.rescueWindowMs || 10000;
         myRespawnOptions = msg.options || [];
         myDownWakeAt = 0; myDownWakeName = null; myDownChosen = false;   // ★[T563] 새 쓰러짐 — 정해진 것 없음(재접속이면 뒤따르는 `down_wake` 가 다시 채운다)
@@ -1642,17 +1665,18 @@
       }
       c.others.delete(msg.pid);
     } else if (msg.type === 'snow') {
-      if (typeof msg.snow === 'number') c.snowV = msg.snow;   // ★[T1630 ④] 이웃 존 적설이 바뀐 날(관측 소켓 · 서버 켬만)
+      if (typeof msg.snow === 'number') c.snowV = msg.snow; if (typeof msg.snowCm === 'number') c.snowCm = msg.snowCm;   // ★[T1630 ④] 이웃 존 적설이 바뀐 날(관측 소켓 · 서버 켬만)
     } else if (msg.type === 'gauges') {
       // ★[T61] HP — 자연 회복은 다른 메시지를 안 낸다(§0-ⓐ). 이 한 줄이 없으면 화면 숫자가 낡는다.
-      if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; }
+      if (typeof msg.hp === 'number') { myHp = msg.hp; if (typeof msg.maxHp === 'number') myMaxHp = msg.maxHp; if (myHp >= myMaxHp) t2118Reset(); }   // ★[T2118] 다 찼으면 깎임 말 다시 셈
       if (typeof msg.hunger === 'number') myHunger = msg.hunger;
       if (typeof msg.thirst === 'number') myThirst = msg.thirst;
       if (typeof msg.vp === 'number') myVp = msg.vp;
       if (typeof msg.cold === 'boolean') myCold = msg.cold;
       // ★★[신체 상태 §8.3] 서버가 정본이다. 클라는 **그린다**(단계도 서버가 매겨 보낸다 —
       //   여기서 다시 양자화하면 히스테리시스가 두 벌이 되어 깜빡임이 되살아난다).
-      if (msg.weather) { myWeather = msg.weather; window.__weather = msg.weather; if (typeof msg.weather.snow === 'number') c.snowV = msg.weather.snow; }   // ★[온도] 바깥 날씨 + 마을 완충 · ★[T1630 ④] 소켓마다 적설
+      if (msg.weather) { myWeather = msg.weather; window.__weather = msg.weather; if (typeof msg.weather.snow === 'number') c.snowV = msg.weather.snow; if (typeof msg.weather.snowCm === 'number') c.snowCm = msg.weather.snowCm; }
+      if ('snowFoot' in msg && window.__t1686Recv) window.__t1686Recv(msg.snowFoot);   // ★[T1686] 눈 발길 상자(서버 켬 · 실을 것이 있을 때만 온다 · null = 거둠)   // ★[온도] 바깥 날씨 + 마을 완충 · ★[T1630 ④] 소켓마다 적설
       // ★★[T147 2026-09-07] 따라가는 벗의 자리 — 새 창구 0(초당 하나 나가는 이 메시지에 얹혀 온다).
       //   ⚠`'follow' in msg` 로 본다: `null` 이 **화살을 거두라는 말**이라 `if (msg.follow)` 로는 못 읽는다.
       //   ⚠자리는 T110 외침 화살(`__downedCries`)과 **따로** 둔다 — 둘이 같이 떠야 한다(뜻이 다르다).
@@ -1733,6 +1757,7 @@
       //   9초 뒤에 사라졌고, **어느 의뢰에 낼지 고를 길이 없었다**.
       //   ⇒ 그 문자열 조립은 통째로 지웠다(토스트 경로 0 — 판이 정본이다).
       //     그리기는 `47-s-board.js` 하나다. 여기서는 넘기기만 한다(연대기와 같은 접점 문법).
+      if (typeof onbBoardTake === 'function' && onbBoardTake(bd)) { /* ★[T2188] 「지금 할 일」 칸이 조용히 물은 판 — 줄만 받고 판 창은 안 연다 */ } else
       boardOnMessage(bd);
     } else if (msg.type === 'grudge_me') {
       grudgeMeOnMessage(msg);   // ★[T1494] 나를 미워하는 마을(켬에서만 온다 · 그리기는 50-i-panel.js 마을 판)
@@ -1915,9 +1940,11 @@
           name: ((c.others && c.others.get(d.pid)) || {}).name || null });
       }
       showNotice(msg.text, undefined, msg.kind);   // ★[T90] 종류가 그림이 된다(T78 이 실어 둔 칸을 이제 읽는다)
+      if (typeof onbReedNote === 'function') onbReedNote(msg.text);
+      if (typeof onbFishNote === 'function') onbFishNote(msg.text);   // ★[T2240] 낚을 물 거절 — 그 선 자리를 「지금 할 일」이 물가에서 뺀다(받은 글만 읽음)   // ★[T2212] 갈대 바닥 글 — 「지금 할 일」이 그 물가를 한동안 뒤로(받은 글만 읽음)
       // ★[T1065] 서버가 "이건 될 수 없다"고 하면 채집 반복을 멈춘다(맨손 벌목 · 채석 거절 — 99-main 의 E 떼기와 같은 두 줄 · 새 상태 0)
       if (msg.stop === 'gather' && window.__eRepeat) { clearInterval(window.__eRepeat); window.__eRepeat = null; }
       // ★[T1120] 무엇이 모자라 거절됐나(서버가 켬일 때만 싣는 칸) — 「지금 할 일」이 다음 막힘으로 잇는다(70-lobby · 새 상태 0 · 쌓기만)
-      if (msg.need && typeof onbNeedNote === 'function') onbNeedNote(msg.need);
+      if (msg.need && typeof onbNeedNote === 'function') onbNeedNote(msg.need, msg.kind);   // ★[T2138] kind 'gather' = 줍기 갈래 알림(거절 아님)
     }
   }
