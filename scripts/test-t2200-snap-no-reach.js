@@ -54,7 +54,7 @@ function dump(Vv, dp) {
     out[v.dbId] = o; }
   return out;
 }
-let Vv = null, Bd = null, forced = false, done = false, waited = 0;
+let Vv = null, Bd = null, forced = false, done = false, waited = 0, seeded = 0;
 const t = setInterval(() => {
   if (done) return;
   if (!Vv) Vv = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
@@ -72,7 +72,13 @@ const t = setInterval(() => {
   if (nDone < 3 && left()) { waited++; return; }
   //   ★[T2228 덧 · 하네스만 · 단언 무변] 끔 팔 ② 는 행 \`$all\` 에 \`_t427R\` 가 있기를 본다 — 다 넓힌 셋이 다 \`_t719N\`(미리 넓힘)이고 아무 마을에도
   //     집 닿음 표(\`_t427R\` Map)가 아직 안 섰을 때 저장하면 칸이 없어 \`full427\` 0/6(CI · 판 둘에서 흔들림). 표가 한 마을에라도 서기를 함께 기다린다(같은 상한).
+  if (process.env.T2200_DROP427 === '1' && !seeded) for (const v of st.villages) delete v._t427R;   // 하네스 스스로 시험(세우기 길을 지나게 — 표가 안 서는 판 흉내)
   const any427 = st.villages.some((v) => v._t427R instanceof Map && v._t427R.size > 0), anyOre = st.villages.some((v) => v._oreCells);
+  //   ★[T2249 · 하네스만 · 단언 무변] 집 닿음 표는 몸이 일터를 물을 때만 선다 — 판 시각에 따라 100초 안에 한 번도 안 물어(T2249 srv 판 · 네 팔 다 miss _t427R) 빨강이었다.
+  //     45초 넘게 안 서면 훅이 한 마을 회관 중심에서 제품 술어 그대로 하나를 세운다(\`_t427Set\` 꼴: 도장 \`collGenAround\` · \`npcReachBegin\` → \`npcReachStep(S, null)\` · 줄 버림). \`seeded\` 에 적는다.
+  if (!any427 && process.uptime() > (Number(process.env.T2200_SEED_S) || 45)) { const v = st.villages.find((x) => x.econ && Number.isFinite(x.dbId) && Number.isFinite(x.ccx));
+    if (v) { const ox = v.ccx * 32 + 16, oy = v.ccy * 32 + 16, S = dp.npcReachBegin(ox, oy); dp.npcReachStep(S, null); if (S.q) S.q = null;
+      (v._t427R = new Map()).set(Math.floor(ox / 32) + ',' + Math.floor(oy / 32), { stamp: dp.collGenAround(ox, oy), S }); seeded = 1; return; } }
   if (!any427 && left()) { waited++; return; }
   if (!anyOre && left()) { waited++; return; }
   const miss = [nDone < 3 ? 'nDone' : '', any427 ? '' : '_t427R', anyOre ? '' : '_oreCells'].filter(Boolean), up = Math.round(process.uptime());
@@ -80,7 +86,7 @@ const t = setInterval(() => {
   try {
     const vil = st.villages.find((v) => v.econ && Number.isFinite(v.dbId));
     const a0 = Vv.__t2200.stat().snaps; const h427 = st.villages.filter((v) => v._t427R instanceof Map && v._t427R.size > 0).length; const sv = Vv.t983Save(vil);   // 원자 모드 = 온 세계 원자 저장(체크포인트)
-    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp), h427, sv: !!sv, waited, miss, up, jobs: !!st.tickJobs, t731: !!st._t731 });   // ★[T2228 덧] h427 · sv · waited = 읽기만(흔들림 가름)
+    w({ mode: MODE, nDone, snaps: Vv.__t2200.stat().snaps - a0, stat: Vv.__t2200.stat(), d: dump(Vv, dp), h427, sv: !!sv, waited, miss, up, seeded, jobs: !!st.tickJobs, t731: !!st._t731 });   // ★[T2228 덧] h427 · sv · waited = 읽기만(흔들림 가름)
   } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
 }, 50);
@@ -125,7 +131,7 @@ const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBa
     chain('c', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({}, OFF, BOOT)]]),
     chain('m', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({ T2200_BAIT: J(BAITS.m1.slice(1)) }, ON, BOOT)]]),
   ]);
-  console.log('  (기다림 · 읽기만 · T2246)', J(Object.fromEntries([['a', A], ['b', B], ['c', C], ['m', M]].map(([k, R]) => [k, { up: R.s.up, waited: R.s.waited, miss: R.s.miss, nDone: R.s.nDone, h427: R.s.h427 }]))));
+  console.log('  (기다림 · 읽기만 · T2246)', J(Object.fromEntries([['a', A], ['b', B], ['c', C], ['m', M]].map(([k, R]) => [k, { up: R.s.up, waited: R.s.waited, miss: R.s.miss, seeded: R.s.seeded, nDone: R.s.nDone, h427: R.s.h427 }]))));
   console.log('\n② 저장 행');
   ok(!A.s.err && A.s.snaps >= 1 && A.s.nDone >= 3 && A.sRows.lite === A.sRows.n && A.sRows.full427 === 0 && A.s.stat.lite >= 3, '[상황 · 자명 통과 금지] 켬 = 원자 저장(마을 행마다) · 다 넓힌 집합 3 넘음 · 행마다 `t2200` · `$all` 에 `_t427R` 없음', J({ err: A.s.err, snaps: A.s.snaps, nDone: A.s.nDone, rows: A.sRows, stat: A.s.stat, waited: A.s.waited, miss: A.s.miss, up: A.s.up }));
   ok(!B.s.err && B.sRows.lite === 0 && B.sRows.full427 >= 1 && A.sRows.bytes < B.sRows.bytes, '끔 = 종전 꼴(`t2200` 없음 · `$all._t427R`) · 켬 행이 더 작음', J({ on: A.sRows.bytes, off: B.sRows.bytes, offRows: B.sRows, offSave: { err: B.s.err, nDone: B.s.nDone, h427: B.s.h427, sv: B.s.sv, waited: B.s.waited, miss: B.s.miss, up: B.s.up, jobs: B.s.jobs, t731: B.s.t731 } }));
