@@ -33,7 +33,7 @@ try {
   B = kid({ T2256_FUEL_FIRST: '1' }, HC('', 5, 3));
   C = kid({ T2256_FUEL_FIRST: '1' }, HC('', 2, 3));
   D = kid({ T2256_FUEL_FIRST: '1' }, HC('', 5, null));
-  X = kid({ T2256_FUEL_FIRST: '1' }, HC(BAIT('sim/economy-sim.js', "const _kp = _t2256Keep(v, k)", 'const _kp = 0'), 5, 3));
+  X = kid({ T2256_FUEL_FIRST: '1' }, HC(BAIT('sim/economy-sim.js', 'const kp = _t2256Keep(v, k);', 'const kp = 0;'), 5, 3));
 } catch (e) { A = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
 ok(!A.err && A.on === false && A.matWood === 5 && A.wood === 0, '① 끔 — 집 크루가 곳간 통나무 5 를 다 꺼낸다(종전)', JSON.stringify(A));
 ok(!B.err && B.on === true && B.matWood === 2 && B.wood === 3, '② 켬 — 어제 땔감 바람 3 은 곳간에 남기고 2 만 꺼낸다', JSON.stringify(B));

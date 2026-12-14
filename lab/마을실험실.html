@@ -15718,6 +15718,7 @@ function crewPerLoad(item) {
 //   차례만 바뀐다(땔감 → 집) — 집 크루가 못 꺼낸 날은 종전 "곳간이 비었다 — 기다린다" 갈래 그대로.
 const T2256_FUEL_FIRST = (typeof process !== 'undefined' && process.env && process.env.T2256_FUEL_FIRST === '1');
 function _t2256Keep(v, k) { return (T2256_FUEL_FIRST && k === 'wood') ? Math.max(0, +v._t2154Want || 0) : 0; }
+function _t2256Cap(v, k, want) { const kp = _t2256Keep(v, k); return kp > 0 ? Math.min(want, Math.max(0, ((v.storage && v.storage[k]) || 0) - kp)) : want; }
 function houseCrewDay(v, s2, crew, labor, tripsEach, perLoad, roundS, dbg, advance) {
   const left = crew.map(() => tripsEach);
   let rr = 0, alive = true;
@@ -15733,9 +15734,8 @@ function houseCrewDay(v, s2, crew, labor, tripsEach, perLoad, roundS, dbg, advan
         if (ci < 0) { short = true; break; }                         // 오늘 걸음을 다 썼다
         //   ★짐은 **꽉 채워** 든다 — 이 단계 모자란 몫이 아니라 **이 집에 남은 몫**까지(T361 §ⓑ). 남은 몫도 표에서 읽는다(사본 0).
         let rem = 0; for (let i = (s2.stage | 0); i < hutStageCount(); i++) rem += ((hutEconStage(i) || {})[k] || 0);
-        const want = Math.min(perLoad(k), rem - (s2.mat[k] || 0));
-        const _kp = _t2256Keep(v, k), want2 = _kp > 0 ? Math.min(want, Math.max(0, (v.storage[k] || 0) - _kp)) : want;   // ★[T2256] 켬 = 그날 땔감 몫은 남김(끔 = want 그대로)
-        const took = module.exports.actFromGranary(v, k, want2);      // ★곳간 → 손(econ 정본 한 함수 · `actToGranary` 의 역)
+        const want = _t2256Cap(v, k, Math.min(perLoad(k), rem - (s2.mat[k] || 0)));   // ★[T2256] 켬 = 그날 땔감 몫은 곳간에 남김(끔 = 그대로)
+        const took = module.exports.actFromGranary(v, k, want);      // ★곳간 → 손(econ 정본 한 함수 · `actToGranary` 의 역)
         if (!(took > 0)) { short = true; dbg.stall = 1; break; }     // 곳간이 비었다 — 기다린다(그게 세계다)
         const c = crew[ci];
         if (!c.inventory) c.inventory = {};
