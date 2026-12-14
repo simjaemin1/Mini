@@ -1,0 +1,1 @@
+T1977opened2026-12-14T04:00UTC,sessionGPT2,pull/shortverified,oldshortSHAidentical. currentmainfixed d6cf0c9ea,currentcanonical12-13_formfromexplicitcommonfirstline. Merge14textregions/5files,meaning0,all5relatedharnesspass,133servercheckpass,CIlist16/16,class681bothsets. ForbiddenS4regionsmainverbatim. No boardsyet; no tokencommandyet. Nextcommitmerge+pans/CI.

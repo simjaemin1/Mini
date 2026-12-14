@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),F=require('./official-side'),path=require('path');
+const [left,right,leftTag,rightTag,outName='pair-summary']=process.argv.slice(2);assert(left&&right&&leftTag&&rightTag);const read=f=>JSON.parse(fs.readFileSync(f)),root='/workspace/scratch/t1977',arms={};
+for(const[label,tag]of[[left,leftTag],[right,rightTag]]){
+ const dir=fs.existsSync(root+'/'+label+'/progress.json')?root+'/'+label:root+'/audit-input/'+label,p=read(dir+'/progress.json');assert(p.done);const run=read(dir+'/'+tag+'-1020.json'),raw=read(dir+'/'+tag+'-1020.json.t740.json');let fp=[],obs=[];
+ for(const seg of p.segs){const q=read(dir+'/seg-'+seg.from+'.json.sbc.json'),m=read(dir+'/seg-'+seg.from+'.json.clear.json');assert.strictEqual(m.actualChildCap,'unset');assert.strictEqual(m.dayMs,250);obs.push(m);for(const row of q.days){const old=fp.find(r=>r[0]===row[0]);if(old)assert.deepStrictEqual(old,row,'same-day duplicated FP must agree');else fp.push(row);}}
+ fp.sort((a,b)=>a[0]-b[0]);for(const seq of[raw.days.map(r=>r.d),fp.map(r=>r[0])])assert.deepStrictEqual(seq,Array.from({length:60},(_,i)=>i+1));
+ const done=read(__dirname+'/'+label+'.done');assert.strictEqual(done.rc,0);assert(done.sourcesUnchanged&&!done.childrenAfterCleanup.length);arms[label]={dir,tag,p,run,raw,fp,obs,done};
+}
+const a=arms[left],b=arms[right];assert.deepStrictEqual(a.raw.names,b.raw.names);const side=[],economic=[];
+for(let d=0;d<60;d++){for(const k of new Set([...Object.keys(a.raw.days[d].f),...Object.keys(b.raw.days[d].f)]))if(a.raw.days[d].f[k]!==b.raw.days[d].f[k])side.push({day:d+1,field:k});if(JSON.stringify(a.fp[d])!==JSON.stringify(b.fp[d]))economic.push(d+1);}
+const others=side.filter(x=>!['pop','_dryN'].includes(x.field)),hash=require('../../scripts/lib-run-hash').runHashOf;
+const result={left,right,leftHead:read(__dirname+'/'+left+'.started').head,rightHead:read(__dirname+'/'+right+'.started').head,days:60,actualCap:'unset',dayMs:250,economicSameDays:60-economic.length,economicDifferentDays:economic,sideChangedDayFields:side,sideOutsidePopDry:others,popChangedDays:side.filter(x=>x.field==='pop').length,dryChangedDays:side.filter(x=>x.field==='_dryN').length,eightSame:JSON.stringify(a.run.eight)===JSON.stringify(b.run.eight),eight:{left:a.run.eight,right:b.run.eight},runHashSame:hash(a.run)===hash(b.run),actualChildFlags:{left:a.obs.map(x=>x.flag),right:b.obs.map(x=>x.flag)},exactWorldSame:!side.length&&!economic.length&&JSON.stringify(a.run.eight)===JSON.stringify(b.run.eight)&&hash(a.run)===hash(b.run)};
+fs.writeFileSync(__dirname+'/'+outName+'.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({outName,economicSameDays:result.economicSameDays,changedDayFields:side.length,outsidePopDry:others.length,eightSame:result.eightSame,runHashSame:result.runHashSame,exact:result.exactWorldSame}));

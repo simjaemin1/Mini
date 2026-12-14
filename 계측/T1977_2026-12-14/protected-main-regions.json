@@ -1,0 +1,10 @@
+{
+  "prepareBodies": {
+    "matchesMain": true,
+    "sha256": "e34f0a4200d333ed1cc07d96418a5ad3b3b3f1f5639405882d7c5988999a5da0"
+  },
+  "oreVein": {
+    "matchesMain": true,
+    "sha256": "94001aa15c0e74a1f84e06b5642e31cd0d41ee664cfed7b4a57004fc4fdc4c2e"
+  }
+}
