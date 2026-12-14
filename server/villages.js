@@ -19383,7 +19383,32 @@ function _t1243Sown(vil, k, c, day) {   // 심은 칸을 그날 셈에 더한다
   _t1243PStat.pick++; _t1243PStat.sown[c] = (_t1243PStat.sown[c] || 0) + 1;
 }
 // T1245: 씨 목표도 기존 작물 고르기의 배정 상한을 따른다. 호환 밭 전체를 작물마다 따로 비축하지 않는다.
+// ★★[T2259 2026-12-14 · S16 · PM 결정 "농부는 다음에 심을 밭 전부의 씨를 남긴다"] 손잡이 `T2259_SEED_ALL`(끔 기본 · `'1'` 만 · 밭 세계 `T1243_FARM_ON` 길 안에서만 닿음).
+//   종전 목표 = 그 작물을 **지난번 심은 달** 하나의 후보 수로 나눈 몫. 그 작물이 더 넓게 고르는 달(후보가 적은 달 — 4월 밭 후보 5 ↔ 6월 7)의 몫은 안 남겨,
+//   다음 봄 고르기(`_t1243Pick` 의 몫 `ceil(tot ÷ 그 달 후보 수)`)가 그 작물에 줄 칸만큼 씨가 없다(T2248 둘째 봄 빈 칸-날 55 % = 씨 없음 · 보고/T2259 ①).
+//   켬: 목표 = 그 작물을 심을 수 있는 달마다 고르기가 그 작물에 줄 몫(같은 후보 거름 · 같은 `T1243_CAP` 나눗수 · 지금 밭 칸) 가운데 가장 큰 것을 갈래(논 · 밭)마다 더함.
+//   씨 한 칸 양(`SEED_KG`) · 나눠 심기 식 · 돌려짓기는 그대로. 새 수 0. 끔 = 아래 종전 글자.
+const T2259_SEED_ALL = process.env.T2259_SEED_ALL === '1';
+function _t2259SeedTarget(vil, c) {
+  const C = _Crops(); let target = 0, standing = 0;
+  const pickable = (fld, m) => C.sowableMonth(fld, m).filter((id) => C.T1201_BRONZE_SET.has(id) && !(T1295_GOURD && id === 'gourd'));   // `_t1243Memo` 후보와 같은 거름
+  for (const fld of ['논', '밭']) {
+    let n = 0;
+    for (const k of vil._farmSet || []) if ((!vil._terrSet || vil._terrSet.has(k)) && (vil._drySet && vil._drySet.has(k) ? '밭' : '논') === fld) n++;
+    if (!n || !C.fitsField(c, fld)) continue;
+    let best = 0;
+    for (const m of C.sowMonthsOf(c)) {
+      const L = pickable(fld, m); if (!L.includes(c)) continue;
+      const cap = T1243_CAP === 'none' ? n : Math.ceil(n / (T1243_CAP === 'half' ? Math.min(2, L.length) : L.length));   // `_t1243Pick` 몫과 같은 식
+      if (cap > best) best = cap;
+    }
+    target += best;
+  }
+  for (const [k, e] of vil._crop || []) if (e && e.c === c && (!vil._terrSet || vil._terrSet.has(k))) standing++;
+  return Math.max(target, standing);
+}
 function _t1245SeedTarget(vil, c, day) {
+  if (T2259_SEED_ALL) return _t2259SeedTarget(vil, c);   // ★[T2259] 켬 = 다음 철 고르기 몫 전부(위 머리말) · 끔 = 아래 종전 글자
   const C = _Crops(), e = vil._crop && [...vil._crop.values()].find(e => e && e.c === c);
   let mo = C.monthOf(e && e.p != null ? e.p : day), target = 0, standing = 0;
   for (const fld of ['논', '밭']) {
