@@ -149,18 +149,18 @@ if (ARM) {
 }
 
 // ── 부모 ─────────────────────────────────────────────────────────────────────────────────────────
-const { execFileSync } = require('child_process');
+const { execFile } = require('child_process');
 const LB = require('./lib-bait');
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const DIR = require('./lib-tmp').dir('t2255');
-function run(arm) {
+function run(arm) {   // 팔 하나 = 아이 존 하나(SIGKILL 팔은 0 아닌 끝이라 stdout 만 읽는다)
   const env = Object.assign({}, process.env, { T2255_DIR: DIR }); delete env.T2255_DEATH_KEEP; delete env.T2224_LOT_FLOOR_KEEP; delete env.DEATH_DROP_KG_FRAC;
-  let o = '';
-  try { o = execFileSync(process.execPath, [__filename, '--arm', arm], { stdio: 'pipe', maxBuffer: 64 << 20, timeout: 600000, env }).toString(); }
-  catch (e) { o = String(e.stdout || ''); }   // SIGKILL 팔은 0 아닌 끝
-  const i = o.lastIndexOf(TAG); if (i < 0) throw new Error(`팔 ${arm} 결과 없음`);
-  return JSON.parse(o.slice(i + TAG.length).split('\n')[0]);
+  return new Promise((res, rej) => execFile(process.execPath, [__filename, '--arm', arm], { maxBuffer: 64 << 20, timeout: 600000, env }, (err, stdout) => {
+    const o = String(stdout || ''); const i = o.lastIndexOf(TAG);
+    if (i < 0) return rej(new Error(`팔 ${arm} 결과 없음`));
+    res(JSON.parse(o.slice(i + TAG.length).split('\n')[0]));
+  }));
 }
 function diffForms(a, b) {
   const out = [];
@@ -181,9 +181,12 @@ function lotsEq(a, b) {   // 노출 e 만 ±0.02(줍는 순간 차) · 나머지
   return true;
 }
 function diffBag(a, b) { return ['inv', 'ent', 'lots', 'tools', 'equip'].filter((k) => k === 'lots' ? !lotsEq(a.lots, b.lots) : JSON.stringify(a[k]) !== JSON.stringify(b[k])); }
+(async () => {
+// 팔 다섯은 DB · 포트가 따로라 나란히(한 팔 안의 save → load → load2 는 차례로) — CI 서버 잡 시간(T2255 · 차례로 18초 → 나란히 약 6초)
 const arms = {};
-for (const k of ['on', 'n24', 'off', 'bait']) { arms[k] = { s: run('save_' + k), l: run('load_' + k) }; if (k === 'on') arms[k].l2 = run('load2_' + k); }
-arms.k9 = { s: run('save_k9'), l: run('load_k9') };
+await Promise.all(['on', 'n24', 'off', 'bait', 'k9'].map(async (k) => {
+  const A = { s: await run('save_' + k) }; A.l = await run('load_' + k); if (k === 'on') A.l2 = await run('load2_' + k); arms[k] = A;
+}));
 const SRC = fs.readFileSync(ZP, 'utf8');
 const { on: ON, n24: N24, off: OFF, bait: BA, k9: K9 } = arms;
 console.log('\n=== T2255 죽음 꾸러미 껐다 켬 ===');
@@ -215,3 +218,4 @@ ok(K9.l.restored.n === K9.s.died.bundles && K9.s.rowsBeforeKill === K9.s.died.bu
 console.log(`  · ㉦ 틈 복제 = ${dup}(죽이기 전 5초 안에 주운 꾸러미 · 가방 쪽 저장 시점과 겹치면 두 벌 — 고치지 않음)`);
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
+})().catch((e) => { console.log('  ✗ 판 실패 ' + (e && e.message)); process.exit(1); });
