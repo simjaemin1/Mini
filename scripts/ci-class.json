@@ -20604,6 +20604,51 @@
     "spawnSync git"
    ]
   },
+  "test-t2015-pick-nocap.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 0.5,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
+  },
   "test-t2019-dist-cache.js": {
    "cls0": "나",
    "why0": "딸린 프로세스(spawnSync node)",
@@ -22803,50 +22848,6 @@
    "core": true,
    "why": "core"
   },
-  "test-t2204-war-tell.js": {
-   "cls0": "나",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.5,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "spawnSync node"
-   ],
-   "cls": "나",
-   "maxSec": 0.5,
-   "same5": true,
-   "core": true,
-   "why": "core"
-  },
   "test-t2186-meal-journal.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -23002,50 +23003,6 @@
    "core": true,
    "why": "core"
   },
-  "test-t2203-subsist-no-wood.js": {
-   "cls0": "나",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.7,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "spawnSync node"
-   ],
-   "cls": "나",
-   "maxSec": 0.7,
-   "same5": true,
-   "core": true,
-   "why": "core"
-  },
   "test-t2196-out-cold-fast.js": {
    "cls0": "다",
    "runs": [
@@ -23091,91 +23048,6 @@
    "srv": true,
    "core": false,
    "why": "srv"
-  },
-  "test-t2216-ring-far.js": {
-   "cls0": "나",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 1.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.2,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "execFileSync node"
-   ],
-   "cls": "나",
-   "maxSec": 1.2,
-   "same5": true,
-   "core": true,
-   "why": "core"
-  },
-  "test-t2209-self-food.js": {
-   "cls0": "다",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가",
-   "cls": "가",
-   "maxSec": 0.1,
-   "same5": true,
-   "core": true,
-   "why": "core"
   },
   "test-t2200-snap-no-reach.js": {
    "cls0": "다",
@@ -23223,6 +23095,94 @@
    "core": false,
    "why": "srv"
   },
+  "test-t2203-subsist-no-wood.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.7,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2204-war-tell.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.5,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2208-waterside-e.js": {
    "cls0": "다",
    "runs": [
@@ -23268,6 +23228,137 @@
    "core": false,
    "why": "srv",
    "srv": true
+  },
+  "test-t2209-self-food.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2216-ring-far.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2224-lot-floor-keep.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 6.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 7,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
   },
   "test-t2228-enc-typed.js": {
    "cls0": "가",
@@ -23400,52 +23491,6 @@
    "core": false,
    "why": "srv",
    "srv": true
-  },
-  "test-t2224-lot-floor-keep.js": {
-    "cls0": "다",
-    "runs": [
-      {
-        "rc": 0,
-        "secs": 6.7,
-        "green": true,
-        "fails": []
-      },
-      {
-        "rc": 0,
-        "secs": 6.7,
-        "green": true,
-        "fails": []
-      },
-      {
-        "rc": 0,
-        "secs": 6.8,
-        "green": true,
-        "fails": []
-      },
-      {
-        "rc": 0,
-        "secs": 7,
-        "green": true,
-        "fails": []
-      },
-      {
-        "rc": 0,
-        "secs": 6.7,
-        "green": true,
-        "fails": []
-      }
-    ],
-    "dyn": "다",
-    "child": [
-      "execFileSync node",
-      "spawnSync node"
-    ],
-    "cls": "다",
-    "maxSec": 7,
-    "same5": true,
-    "srv": true,
-    "core": false,
-    "why": "srv"
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -25977,5 +26022,5 @@
    "srv": true
   }
  },
- "at": "2026-12-13"
+ "at": "2026-12-17"
 }
