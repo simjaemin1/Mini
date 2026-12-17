@@ -1,0 +1,13 @@
+test-t1708-ore-demand: 19/0
+test-t1385-bronze-nocap: === 15/15 ✓ (미끼 5/5) ===
+test-t1344-bronze-mix: === 37/37 ✓ (미끼 7/7) ===
+test-cast-sold: T1532 21/21 PASS · 미끼 8
+test-t1333-alloy-order: === 69/69 ✓ (미끼 8/8) ===
+lab-wiring-check: === 배선 검사: 실패 0 · 경고 2 ===
+test-one-target: === 결과: 24 PASS / 0 FAIL ===
+test-valuechain: 결과: PASS
+test-t1347-fetch: === 30/30 ✓ (미끼 10/10) ===
+test-stone-planning: PASS raw stone demand follows actual missing tools, including when production is blocked
+test-stone-real: === 67/67 ✓ ===
+test-t1207-terr-real: === T1207: 32건 중 PASS 32 · FAIL 0 ===
+test-t1213-terr-supply: === T1213: 19건 중 PASS 19 · FAIL 0 ===

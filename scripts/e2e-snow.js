@@ -142,7 +142,7 @@ const OFFS = [[5, -9], [-9, 5], [8, -6], [-6, 8], [11, -3], [-3, 11], [7, 1], [1
   const _up = await FB.waitUp(_central, /central server up on/, { name: 'central' });
   if (!_up.ok) { say(_up.why); shutdown(); process.exit(1); }
   const ZENV = { PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
-    VILLAGE_MAX: '2', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1' };
+    VILLAGE_MAX: '2', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', T487_SNOW: '0' };   // ★[T1980] 눈 켬 기본 — 끔 판은 `=0` 으로 박는다(켬 판은 아래 `=1`)
   const DAY = FX.anchorDays().summer;   // 여름 한가운데 — 나무 철 판이 안 끼는 날(econ 곡선이 정한다)
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true });

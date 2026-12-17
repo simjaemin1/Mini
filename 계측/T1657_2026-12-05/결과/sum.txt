@@ -1,0 +1,22 @@
+## main.jsonl
+10/31 wb0l0    n 3 f1 36.64 [ 36.62 36.87 ] in 36.67 hold null cap 0 sf 0 cal 3
+10/31 wb0l1d0  n 3 f1 39.67 [ 39.64 39.69 ] in 39.7 hold 3000 cap 3 sf 3 cal 3
+10/31 wb0l1d1  n 3 f1 39.62 [ 39.59 39.75 ] in 39.66 hold 3000 cap 3 sf 3 cal 3
+10/31 wb1l0    n 3 f1 17.77 [ 17.75 17.85 ] in 17.8 hold null cap 0 sf 0 cal 3
+10/31 wb1l1d0  n 3 f1 20.82 [ 20.81 20.86 ] in 20.86 hold 3000 cap 3 sf 3 cal 3
+10/31 wb1l1d1  n 3 f1 20.8 [ 20.78 20.92 ] in 20.83 hold 3000 cap 3 sf 3 cal 3
+9/1 wb0l0      n 3 f1 36.7 [ 36.67 36.79 ] in 36.74 hold null cap 0 sf 0 cal 3
+9/1 wb0l1d0    n 3 f1 39.64 [ 39.63 39.69 ] in 39.68 hold 3000 cap 3 sf 3 cal 3
+9/1 wb0l1d1    n 3 f1 37.68 [ 37.67 37.85 ] in 37.73 hold 1348 cap 0 sf 0 cal 3
+9/1 wb1l0      n 3 f1 17.84 [ 17.77 17.88 ] in 17.89 hold null cap 0 sf 0 cal 3
+9/1 wb1l1d0    n 3 f1 20.86 [ 20.76 20.89 ] in 20.9 hold 3000 cap 3 sf 3 cal 3
+9/1 wb1l1d1    n 3 f1 19.09 [ 18.56 19.13 ] in 19.12 hold 1585 cap 0 sf 0 cal 3
+err 1
+## sock.jsonl
+10/31 wb0l0    n 2 f1 5.63 [ 5.63 5.63 ] in 5.84 hold null cap 0 sf 0 cal 2
+10/31 wb0l1d0  n 2 f1 6.02 [ 5.87 6.02 ] in 6.06 hold 505 cap 0 sf 0 cal 2
+10/31 wb0l1d1  n 2 f1 6.05 [ 5.87 6.05 ] in 6.11 hold 481 cap 0 sf 0 cal 2
+10/31 wb1l0    n 2 f1 2.9 [ 2.8 2.9 ] in 3.05 hold null cap 0 sf 0 cal 2
+10/31 wb1l1d0  n 2 f1 3.23 [ 3.13 3.23 ] in 3.27 hold 439 cap 0 sf 0 cal 2
+10/31 wb1l1d1  n 2 f1 3.24 [ 3.19 3.24 ] in 3.29 hold 407 cap 0 sf 0 cal 2
+err 0

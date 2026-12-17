@@ -79,6 +79,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
 const KN = ['T1544_BANDIT_SAVE', 'T1517_WAR_SNAP', 'T1552H_PATCH', 'T1544H_OLD', 'T1544H_NOREBOOT', 'T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1431_RAID_BATTLE', 'T1459_LOOT_GROUND', 'T1459_LIVE', 'BANDIT_BODIES', 'WAR_SNAP_NO_WAR'];
 function child(kind, knobs, patch, out) {   // knobs: 손잡이 env(없으면 안 준다) · patch: 'old' | 미끼 이름
   const env = Object.assign({}, process.env); for (const k of KN) delete env[k];
+  for (const k of ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1404_RAID_LURK', 'T1460_DEN_LAND', 'T1469_DEN_MOVE', 'T1431_RAID_BATTLE', 'T1462_MORALE', 'T1549_FIGHT_LEN', 'T1978_PAIR_RISK']) env[k] = '0';   // [T2027] 도적 묶음 켬 기본 — 이 하네스는 묶음 앞(끈) 세계를 잰다 · 아래 knobs 가 먼저
   Object.assign(env, kind === 'bandit' ? { T1404H_SUB: 'lurk', T1404_RAID_LURK: '1' } : {}, knobs || {}, patch ? { T1552H_PATCH: patch } : {});
   const r = spawnSync(process.execPath, [__filename, '--child', kind, out || '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 300000 });
   const L = (r.stdout || '').split('\n'), pick = (p) => { const l = L.find((x) => x.startsWith(p)); return l ? JSON.parse(l.slice(p.length)) : null; };

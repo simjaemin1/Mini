@@ -419,9 +419,13 @@ function itemKo(k) {
       return;
     }
     for (const [name, r] of entries) {
-      const canCook = Object.entries(r.cost).every(([k, v]) => (inventory[k] || 0) >= v);
-      const costStr = Object.entries(r.cost).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ${v}`).join(' · ');
-      const prodStr = Object.entries(r.produces).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ×${v}`).join(' ');
+      if (r.forItem && !((inventory[r.forItem] || 0) > 0)) continue;   // ★[T2187] 구운 어종 줄은 그 물고기가 가방에 있을 때만
+      //   ★[T2227] 요리 표에는 `produces` 를 안 적는 줄이 있다(갯벌 요리 `tidal.js` — `doCook` 이 안 읽음). 종전엔 그 줄에서 `Object.entries(undefined)` 가 던져
+      //     다섯째 줄부터 창이 비었다(갯벌 · 짐승 고기 · 구운 어종 줄이 [R] 창에 안 뜸 — 모닥불 창은 뜸 · T2209 그림). 없는 칸은 빈 것으로 읽는다(서버 표 무변).
+      const cost = r.cost || {}, prod = r.produces || {};
+      const canCook = Object.entries(cost).every(([k, v]) => (inventory[k] || 0) >= v);
+      const costStr = Object.entries(cost).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ${v}`).join(' · ');
+      const prodStr = Object.entries(prod).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ×${v}`).join(' ');
       const row = document.createElement('div');
       row.className = 'craft-row';
       row.innerHTML = `
@@ -492,6 +496,8 @@ function itemKo(k) {
     optBox.innerHTML = '';
     const st0 = document.getElementById('downStatusText');
     if (st0) st0.textContent = '쓰러졌습니다. 구조를 기다리거나, 기다리지 않고 깨어날 자리를 고르십시오.';
+    const _dc = document.getElementById('downCause');   // ★[T2118 ④] 까닭 한 줄 — 서버가 이미 보내는 `player_downed.source`
+    if (_dc) { const _t = t2118DownCause(myDownSource); _dc.textContent = _t; _dc.style.display = _t ? '' : 'none'; }
     // ★[T563] 순서는 서버 사다리(T83 캐논) 그대로 — 길드 → 개인·임시 → 처음 고른 마을 → 귀향점 → 마을 쉼터.
     //   종전 표는 개인을 길드 앞에 세웠고 `start`·`shelter` 가 없어 날말("shelter")이 떴다.
     const KIND_ORDER = { guild: 0, personal: 1, temporary: 2, start: 3, home: 4, shelter: 5 };
@@ -662,7 +668,7 @@ function itemKo(k) {
           <div class="hint" style="margin-top:6px">마을 금고: <b>${trItems}</b></div>
           <div class="hint" style="margin-top:6px">사유지 슬롯 (Phase 14.18): <b>${countMyClaimsClient()}</b><br/><span style="font-size:10px;opacity:0.7">C=개인 (마을 땅 안만) · T=임시 (어디든) · Shift+C=마을 땅 (마을 사람만)</span></div>
           <button class="craft-btn" id="tribeGranaryBtn" style="margin-top:8px;background:var(--accent)">마을 곳간 건설 (판자12·돌8 — 마을 땅 안, 촌장)</button>
-          <div class="hint" style="font-size:10px;opacity:0.7">내 위치 북쪽 3칸에 5×3 밀폐 곳간 — 마을 사람 공유 창고, 전쟁 시 약탈 목표</div>
+          <div class="hint" style="font-size:10px;opacity:0.7">내 위치 ${(typeof DirWord !== 'undefined' && DirWord && DirWord.dirWord) ? DirWord.dirWord(0, -1) : '해 뜨는 북쪽'} 3칸에 5×3 밀폐 곳간 — 마을 사람 공유 창고, 전쟁 시 약탈 목표</div>
           ${warsHtml}
           ${declareHtml}
           <div class="hint" style="margin-top:8px">마을 사람:</div>
@@ -964,6 +970,55 @@ function itemKo(k) {
   // ★★[신체 상태 §8.3] 무들 — **서버가 매긴 단계만** 그린다. 3단계에서만 가장자리 한 겹.
   // ★★[T66] 무들 아이콘 — **축 이름**으로 고른다. 서버가 실어 보내는 `emo` 는 이모지라 안 쓴다
   //   (지우려면 서버 접점이 필요하고 이 카드의 예산은 한 줄이다 — 그 한 줄은 ⓪ 이 썼다. 회부).
+  // ★★[T2118 · PM 결정 · 손잡이 없음 · 화면 글만 · 값 무변] 몸이 체력을 깎을 때 화면이 까닭을 말한다(추위 · 배고픔 · 목마름 같은 틀).
+  //   서버가 이미 보내는 값만 읽는다(새 칸 0): 깎임 = `hp_changed` why `extreme`(Body 극단 합산기 → `damagePlayer('extreme:…')`) ·
+  //   깎는 축 = 그 순간 몸 무드(`body.moodles`)의 깎는 축(배고픔 · 목마름 · 추위 — 서버 `DRAIN_AXES`) 가운데 3단계(없으면 가장 센 것) ·
+  //   쓰러짐 까닭 = `player_downed.source` · 지붕 아래 = `weather.indoor`(T526).
+  //   알림은 그 축이 깎기 시작한 첫 순간 한 번 · 체력 절반 밑에서 한 번 더 — 그 뒤 12 게임시간(실제 12분) 동안 안 깎여야 다시 셈(그 밤 되풀이 0) ·
+  //   쓰러졌거나 체력이 다 찼으면 바로 다시 셈(`t2118Reset` — 깨어난 아침부터 다시 깎이는데 말이 없던 것 · 덧 한 주 봇이 찾음).
+  const T2118_KO = { cold: '추위', hunger: '배고픔', thirst: '목마름', sick: '배탈' };
+  const T2118_SAY = {
+    cold: '추워서 몸이 상하고 있습니다. 불 곁으로 가거나 옷을 입으십시오.',
+    hunger: '배가 고파 몸이 상하고 있습니다. 무엇이든 먹으십시오.',
+    thirst: '목이 말라 몸이 상하고 있습니다. 물을 마시십시오.',
+  };
+  const T2118_HOLD_MS = 15000, T2118_RESET_MS = 12 * 60000;
+  const _t2118 = { at: 0, axes: [], last: {}, said: {}, half: {} };
+  function _t2118Ro(w) { const c = w.charCodeAt(w.length - 1) - 0xAC00; return (c >= 0 && c <= 11171 && c % 28 !== 0 && c % 28 !== 8) ? '으로' : '로'; }   // 받침 있으면 '으로'(ㄹ 받침은 '로')
+  function t2118Join(axes) { const ks = axes.map((a) => T2118_KO[a] || a); return ks.length ? ks.join(' · ') + _t2118Ro(ks[ks.length - 1]) : ''; }
+  function t2118DrainAxes() {
+    const ms = ((myBody && myBody.moodles) || []).filter((m) => T2118_KO[m.axis]);
+    const s3 = ms.filter((m) => (m.stage | 0) >= 3);
+    const pick = (s3.length ? s3 : ms.slice(0, 1)).slice().sort((a, b) => (b.sev || 0) - (a.sev || 0));
+    return pick.map((m) => m.axis);
+  }
+  function t2118Reset() { _t2118.last = {}; _t2118.said = {}; _t2118.half = {}; }
+  function t2118Draining() { return performance.now() - _t2118.at < T2118_HOLD_MS ? _t2118.axes : []; }
+  function t2118OnHp(hp, why) {
+    if (why !== 'extreme') return;
+    const now = performance.now(), axes = t2118DrainAxes();
+    _t2118.at = now; _t2118.axes = axes;
+    const half = typeof myMaxHp === 'number' && hp < myMaxHp * 0.5;
+    for (const a of axes) {
+      if (!(a in _t2118.last) || now - _t2118.last[a] > T2118_RESET_MS) { _t2118.said[a] = 0; _t2118.half[a] = 0; }
+      _t2118.last[a] = now;
+      const say = T2118_SAY[a]; if (!say) continue;
+      if (!_t2118.said[a]) { _t2118.said[a] = 1; if (half) _t2118.half[a] = 1; showNotice(say, 6000, 'warn'); }
+      else if (half && !_t2118.half[a]) { _t2118.half[a] = 1; showNotice('체력이 절반 아래입니다. ' + say, 6000, 'warn'); }
+    }
+    renderMoodles();
+  }
+  function t2118DownCause(src) {
+    const s = String(src || ''), [k, rest] = [s.split(':')[0], s.slice(s.indexOf(':') + 1)];
+    if (k === 'extreme') { const ax = rest.split('+').filter((a) => T2118_KO[a]); return ax.length ? t2118Join(ax) + ' 쓰러졌습니다.' : '몸이 버티지 못해 쓰러졌습니다.'; }
+    if (k === 'mob' || k === 'wild') return '짐승에게 당해 쓰러졌습니다.';
+    if (k === 'player') return (rest && rest !== s ? rest + '에게' : '사람에게') + ' 맞아 쓰러졌습니다.';
+    if (k === 'arrow') return '화살에 맞아 쓰러졌습니다.';
+    if (k === 'fall') return '높은 데서 떨어져 쓰러졌습니다.';
+    if (k === 'food') return '먹은 것이 탈이 나 쓰러졌습니다.';
+    return '';
+  }
+  window.__t2118 = { state: _t2118, onHp: t2118OnHp, reset: t2118Reset, downCause: t2118DownCause, drainAxes: t2118DrainAxes, draining: t2118Draining, join: t2118Join };
   const MOODLE_ICO = { hunger: 'food', thirst: 'drop', cold: 'snow', fatigue: 'bolt',
     injury: 'heart', morale: 'star', carry: 'weight', aftermath: 'heart' };
   function renderMoodles() {
@@ -985,8 +1040,9 @@ function itemKo(k) {
       const _capTx = (typeof _am.cap === 'number' && _am.cap < 0.999) ? ` · 힘 ${Math.round(_am.cap * 100)}%` : '';
       ms.push({ axis: 'aftermath', ko: `후유증 ${_am.days | 0}일${_capTx}`, stage: 1 });
     }
+    const _dr = t2118Draining();   // ★[T2118 ⑤] 지금 체력을 깎는 축 = 붉은 테
     box.innerHTML = ms.map((m) =>
-      `<div class="moodle s${m.stage}" data-axis="${m.axis}" data-stage="${m.stage}">`
+      `<div class="moodle s${m.stage}" data-axis="${m.axis}" data-stage="${m.stage}"${_dr.includes(m.axis) ? ' data-drain="1" style="outline:2px solid var(--hp);outline-offset:-2px"' : ''}>`
       + `<span class="mo-emo">${uiIcon(MOODLE_ICO[m.axis] || 'star', 13)}</span><span>${m.ko}</span>`
       + `<span class="mo-dots">${[1,2,3].map((i) => `<span class="mo-dot${i <= (m.stage|0) ? ' on' : ''}"></span>`).join('')}</span></div>`).join('');
     // ★★[정비 배치 2026-08-30 재민 확정 §3] **비네트가 원인 축을 말한다.**
@@ -1164,22 +1220,32 @@ function itemKo(k) {
         // 이 수는 전부 **서버가 낸 것**이다(여기서 비율로 다시 나누면 그게 사본이다).
         //   ★[T988] 서버가 그 판의 말(`why` · `wantShort`)을 실어 보내면 그 말을 그린다 — 칸이 없으면(서버 `T988_TRADE_WORDS=0`) 종전 글자 그대로.
         if (trQuote.wantCapped) h += `<div class="tr-warn">${trQuote.why || `마을이 지금 내줄 수 있는 ${tk}은(는) ${trQuote.cap}개까지입니다`}</div>`;
-        else if (trQuote.giveNeeded > 0 && trQuote.wantShort) {   // ★[T988] 절삭돼 받을 양에 못 닿는다 — 낼 양 축의 그 두 줄(실제로 낼 · 받을 것)
+        else if (trQuote.giveNeeded > 0 && trQuote.wantShort && !trQuote.haveShort) {   // ★[T2060] 가진 것이 모자란 판은 "n개만 받는다" 를 안 그린다(실행은 거절)   // ★[T988] 절삭돼 받을 양에 못 닿는다 — 낼 양 축의 그 두 줄(실제로 낼 · 받을 것)
           h += `<div class="tr-line">${gk} <b>${trQuote.giveNeeded}</b> ${tk} <b>${trQuote.takeAtNeeded}</b></div>`;
           h += `<div class="tr-warn">마을이 내줄 수 있는 것은 ${trQuote.cap}개까지라 ${trQuote.giveNeeded}개만 받습니다.</div>`;
         } else if (trQuote.giveNeeded > 0) {
           h += `<div class="tr-line">${tk} <b>${trQuote.want}</b> 받으려면 — 내야 할 ${gk} <b>${trQuote.giveNeeded}</b>`
             + `<span class="bd-dim"> (낱개라 올림 · 그러면 ${tk} ${trQuote.takeAtNeeded})</span></div>`;
         }
+      } else if (trQuote.giveItems != null) {
+        // ★★[T2185 · PM 결정] 화면의 수 = 가방에서 내고 받는 **낱개 수** — 단위(소수)는 안 보인다. 한 개도 못 받으면 "1 개를 받으려면 약 n 개"(서버 `need1` · 같은 견적 함수).
+        h += `<div class="tr-line">${gk} <b>${trQuote.giveItems}개</b> → ${tk} <b>${trQuote.take}개</b></div>`;
+        if (!(trQuote.take > 0) && trQuote.need1Capped) h += `<div class="tr-line">마을이 지금 내줄 수 있는 ${tk}이(가) 모자라 아무리 내도 ${tk}을(를) 받을 수 없습니다.</div>`;
+        else if (!(trQuote.take > 0) && trQuote.need1 > 0) h += `<div class="tr-line">${tk} 1개를 받으려면 ${gk} 약 <b>${trQuote.need1}개</b>가 있어야 합니다.</div>`;
       } else {
         h += `<div class="tr-line">${gk} <b>${trQuote.give}</b> ${tk} <b>${trQuote.take}</b></div>`;
       }
+      if (trQuote.giveItems != null && !wantAxis) {   // ★[T2185] 한 개당도 낱개로(반올림 · 많이 낼수록 나빠짐은 그대로 말함)
+        const _gi = trQuote.giveItems, _tk = trQuote.take;
+        if (_gi > 0 && _tk > 0) h += `<div class="tr-line">${_tk >= _gi ? `${gk} 한 개당 ${tk} 약 ${Math.round(_tk / _gi)}개` : `${tk} 한 개당 ${gk} 약 ${Math.round(_gi / _tk)}개`}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4 ? ' · 많이 낼수록 값이 나빠집니다' : ''}</div>`;
+      } else
       h += `<div class="tr-line">한 개당 ${trQuote.ratio}${trQuote.avgRatio && Math.abs(trQuote.avgRatio - trQuote.ratio) > 1e-4
         ? ` · 이 물량 평균 <b>${trQuote.avgRatio}</b>(많이 낼수록 값이 나빠집니다)` : ''}</div>`;
       // ★[T1137] 수수료 — 서버가 낸 낱개 그대로(물건 · 그 마을 곳간 몫). 칸이 없으면(율 0 · 끔) 줄도 없다. ★[T1151] 올림이 아니라 끝수를 쌓는다(아래 줄).
       if (trQuote.fee > 0) h += `<div class="tr-line">수수료 ${gk} <b>${trQuote.fee}</b> — 마을 곳간에 들어갑니다<span class="bd-dim"> (${Math.round(trQuote.feeRate * 1000) / 10}% · 모두 ${trQuote.giveTotal}개를 냅니다)</span></div>`;
       if (trQuote.feeRate > 0 && trQuote.feeOwe > 0) h += `<div class="tr-line bd-dim">쌓인 수수료 ${trQuote.feeOwe} — 1이 되면 받습니다</div>`;   // ★[T1151] 끝수 장부(이 거래 뒤 · 서버 값 그대로)
       if (trQuote.feeShort) h += `<div class="tr-warn">${trQuote.feeShort}</div>`;
+      if (trQuote.haveShort) h += `<div class="tr-warn">${trQuote.haveShort}</div>`;   // ★[T2060] 받을 양 축 — 가진 것이 모자라면(실행과 같은 말)
       // ★상한 경고는 **낼 양 축의 말**이다 — 받을 양 축에선 위 `wantCapped` 가 그 자리를 맡는다.
       if (!wantAxis && trQuote.why) h += `<div class="tr-warn">${trQuote.why}</div>`;   // ★[T988] 실행이 거절할 판 — 실행과 같은 말(칸이 없으면 아래 종전 줄)
       else if (!wantAxis && trQuote.capped) h += `<div class="tr-warn">마을이 내줄 수 있는 것은 ${trQuote.cap}개까지라 ${trQuote.giveUsed != null ? trQuote.giveUsed : trQuote.maxGive}개만 받습니다.</div>`;   // ★[T807] 켬 = 실행이 실제로 받을 낱개(`giveUsed`) · 끔 = 칸 없음 = 종전
@@ -1199,7 +1265,8 @@ function itemKo(k) {
     } else h += '<div class="tr-line">…</div>';
     // ★[T69 · 캐논 §3 순서] 낼 것 → 받을 것 → **받을 개수** → 내야 할 양. 그래서 받을 개수가 앞이다.
     //   종전 "낼 개수"도 남긴다 — kg 물건(로트)은 낼 양으로 묻는 게 맞다.
-    const _canGo = trGive && trTake && trQuote && trQuote.ok && !trQuote.feeShort   // ★[T1137] 수수료까지 못 내면 단추를 안 연다(실행도 같은 말로 막는다)
+    const _canGo = trGive && trTake && trQuote && trQuote.ok && !trQuote.feeShort && !trQuote.haveShort   // ★[T2060] 가진 것이 모자란 받을 양 주문도 안 연다
+        // ★[T1137] 수수료까지 못 내면 단추를 안 연다(실행도 같은 말로 막는다)
       && (trAxis === 'want' ? (trQuote.giveNeeded > 0) : (trQuote.take > 0));
     h += `<div class="tr-qty"><span class="bd-dim">받을 개수</span>`
       + `<input id="trWant" type="number" min="0" value="${trWant}"></div>`;

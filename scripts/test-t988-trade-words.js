@@ -27,6 +27,7 @@
 // 실행: node scripts/test-t988-trade-words.js   (존 안 띄움 · 아이 판 넷(세계 둘 × 켬 · 끔 · 세계마다 나란히) · 약 13분)
 //       [T988_DUMP=<폴더>] — 아이 판 출력(켬 · 끔)을 그 폴더에 on.json · off.json(켬 기본 세계) · on-cap0.json · off-cap0.json(되돌림 짝)으로 남긴다(계측용 · 판정 무변)
 'use strict';
+if (process.env.T1457_NO_K_DEATH == null) process.env.T1457_NO_K_DEATH = '0'; if (process.env.T1838_HEALTH_NO_DEL == null) process.env.T1838_HEALTH_NO_DEL = '0';   // ★[T1954] 끈 세계(식이 사람을 지우는 판)를 재는 하네스 — 묶음 ⓓᶠ 켬 기본 뒤에도 끈 세계로
 // ★[T1127 2026-11-04] 이 하네스가 재는 것은 굶주림 길(식량 빚 · 보호막) 밖이다 — 판 세계를 T1127 앞(`T1074_FOOD_DEBT=0 T858_NO_SHIELD=0` = 종전 바이트)으로 묶는다.
 //   T1127 이 두 손잡이를 켬 기본으로 바꾼 뒤 이 하네스의 작은 판 세계(인구 · 곳간 · 교역)가 갈려 단언이 빨개졌다(main 에선 초록 · 보고 T1127 §4). 켬 기본 세계에서 같은 단언을 다시 세우는 일은 회부. 부르는 쪽이 값을 주면 그 값이 먼저다.
 if (process.env.T1074_FOOD_DEBT == null) process.env.T1074_FOOD_DEBT = '0';
@@ -66,7 +67,9 @@ if (process.env.T988_SUB) {   // ── 아이 판 ──
     const L = Events.createLedger({ econV2, vidOf: (v, i) => i, depositMap: V.playerVillageDepositMap() });
     L.prime(world);
     const D = L.deliverable;
-    const GIVES = [...D.items.entries()].filter(([, its]) => its.length > 1).map(([r]) => r).slice(0, 2);
+    //   ★[T2043] 훈제 사냥 고기 둘이 `smoked_meat` 칸에 들어 그 칸도 "아이템 둘 이상" 이 됐다 — 이 판의 낼 것 둘(익힌 음식 · 사슴·들짐승고기)을 그대로 두려고 그 둘은 센 데서 뺀다(판 세계 무변 · 글자 고침)
+    const _t2043 = new Set(Object.keys(require(path.join(ROOT, 'server', 'game-meat.js')).smokeItems()));
+    const GIVES = [...D.items.entries()].filter(([, its]) => its.filter((it) => !_t2043.has(it)).length > 1).map(([r]) => r).slice(0, 2);
     //   무게 다른 짐 — `test-t835-quote-weight` 그 글자(아이템마다 기준 무게 · 낱개마다 앞이 무겁다) · ★기준 무게는 낼 것 아이템 정본 순서로 **미리** 준다:
     //     T835 처럼 처음 부를 때 주면 켬(“더 내야 한다” 를 가리려 가진 것 끝까지 잰다)과 끔이 아이템을 처음 부르는 차례가 달라 두 판의 짐이 갈린다(같은 세계가 아니다)
     const W0 = {}; let k = 0;

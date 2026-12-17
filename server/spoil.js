@@ -123,6 +123,9 @@ if (Crops) { for (const [k, d] of Object.entries(Crops.shelfMap())) SHELF_DAYS[k
 //   ⇒ 날것(사슴·들짐승고기 · 곰고기) = `D.RAW_FLESH` · 익힌 둘 = `D.COOKED`. 날수를 새로 안 짓는다 — 위 `D` 의 칸을 가리킬 뿐이다.
 { let _GM = null; try { _GM = require('./game-meat'); } catch (e) {}
   if (_GM && _GM.on()) Object.assign(SHELF_DAYS, _GM.shelfMap(D)); }
+// ★[T2187] 구운 어종(`fish-grill.js`) = 조리식 곡선(구운 생선 줄 그대로 · 날수를 새로 안 짓는다)
+{ let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
+  if (_FG && typeof _FG.shelfMap === 'function') Object.assign(SHELF_DAYS, _FG.shelfMap(D)); }
 
 function shelfOf(item) {
   const s = SHELF_DAYS[item];
@@ -304,6 +307,17 @@ const PRESERVE = {
     PRESERVE.dry_fish.outBy = _FP.outBy('dry');
     PRESERVE.pickle_fish.outBy = _FP.outBy('pickle');
     PRESERVE.pickle_fish.out = 'pickled_fish';   // 이름 없는 잡어(`fish`)를 절이면 생선 절임(남새 절임이 아니다)
+  } }
+// ★★[T2043 2026-12-11 · 손잡이 `T2043_GAME_PRESERVE` 켬 기본 · `=0` = 이 블록 무동작(종전 바이트)] **사냥 고기도 훈제를 탄다.**
+//   `smoke_meat` 줄(시설 · 날 수 · 땔감)은 그대로 — `from` 에 사냥 고기를 더하고 산출만 넣은 고기를 따른다(`outBy` · 위 어종 건어물과 같은 문법).
+//   `from[0]` 은 `meat_raw` 그대로다 — 훈제육(`smoked_meat`)의 열량은 종전처럼 날고기 한 개(`kcal._preservedKcal`).
+//   품목 · 까닭(왜 훈제육으로 안 내나 — 열량 1,200 ≠ 1,500)은 `game-meat.js` ⑤ 가 정본이다 · 보관일은 훈제육 곡선 그대로.
+{ let _GM = null; try { _GM = require('./game-meat'); } catch (e) { _GM = null; }
+  if (_GM && typeof _GM.preserveOn === 'function' && _GM.preserveOn()) {
+    const _sm = PRESERVED_ITEMS.smoked_meat.shelf, _ob = _GM.smokeOutBy();
+    for (const [id, it] of Object.entries(_GM.smokeItems())) { PRESERVED_ITEMS[id] = { ko: it.ko, shelf: _sm }; SHELF_DAYS[id] = _sm; }
+    PRESERVE.smoke_meat.from = [PRESERVE.smoke_meat.from, ...Object.keys(_ob)];
+    PRESERVE.smoke_meat.outBy = _ob;
   } }
 
 // 이 레시피를 지금 걸 수 있나 — **상한 재료는 못 넣는다**(상한 걸 말려도 상한 것이다).
@@ -537,12 +551,16 @@ function dayExposure(day, elevKm, damp) {
 // ── 누적 노출표 (lazy · 틱 0) ───────────────────────────────────────────────
 //   key = `고도|완충`. 각 표는 `{ a: 시작일, c: [누적…] }` (c[0] = 0, c[i] = a..a+i-1 합).
 const _cum = new Map();
-function _tbl(elevKm, damp) {
-  const k = `${+(+(elevKm || 0)).toFixed(3)}|${+(+(damp || 0)).toFixed(3)}`;
+function _tbl(elevKm, damp, sh) {
+  const k = `${+(+(elevKm || 0)).toFixed(3)}|${+(+(damp || 0)).toFixed(3)}` + (sh ? `|${sh}` : '');   // ★[T2133] 켬 · off ≠ 0 이면 표를 따로(끔 = 종전 열쇠)
   let t = _cum.get(k);
-  if (!t) { t = { a: null, c: [0], e: +(elevKm || 0), w: +(damp || 0), mean: null }; _cum.set(k, t); }
+  if (!t) { t = { a: null, c: [0], e: +(elevKm || 0), w: +(damp || 0), mean: null, sh: sh | 0 }; _cum.set(k, t); }
   return t;
 }
+// ★★[T2133] 로트 누적 노출을 화면 달력 날의 기온으로 — 존이 `setSeasonShift(off 를 주는 함수)` 를 꽂을 때만(끔 = 안 꽂음 = sh 0 = 종전 바이트).
+//   로트 도장 · 지금은 존 날 자 그대로 · 그날 기온만 `dayExposure(날 − off)`. econ 짐(economy-sim `dayExposure` 를 econ 날로 직접 부름)은 안 탄다.
+let _t2133Sh = null;
+function setSeasonShift(fn) { _t2133Sh = (typeof fn === 'function') ? fn : null; }
 // 그 자리의 **연평균 하루 노출** — 표 밖을 물었을 때 O(1) 로 답하는 데 쓴다(한 번만 계산).
 function _meanDay(t) {
   if (t.mean !== null) return t.mean;
@@ -556,30 +574,44 @@ function _meanDay(t) {
 //   ⇒ 표는 `EXP.BACK+1` 칸을 넘지 않는다. 창 밖은 **연평균 × 일수**로 잇는다 —
 //     기준온도를 "연평균 노출 1" 로 잡아 뒀으므로 그 근사는 곧 **종전 '일수' 모델**이고,
 //     보관일이 가장 긴 씨앗(365일)도 창(기본 800일) 안에 있어 실제로는 근사를 안 탄다.
+// ★★[T2139 2026-12-12 · S3 · 손잡이 없음 · 값 같음] **떠난 창의 하루치 노출을 기억한다** — 다시 뜬 판의 묵은 로트(얻은 날이 지금보다 수만 날 앞)를 정산하면
+//   `exposureAt` 이 지금 날과 그 로트의 날을 번갈아 물어 창이 앞뒤로 뛰고, 뛸 때마다 창 하나(하루치 노출 800번 = 기온 곡선 24 조각씩)를 처음부터 다시 쌓았다
+//   (실제 시계 판 T2139 m2: 1분에 창 918번 · 날 마감 머리 · 꼬리 교역 1.4 · 1.6초 · 마을 생활 틱 `noteNow`).
+//   창을 옮기는 규칙 · 바탕 값(`base`) · 더하는 차례는 그대로 두고, 하루치 값(`dayExposure` — 같은 (날, 고도, 완충) = 같은 수 · 주사위 0)만 떠난 창 둘에서 꺼내 쓴다
+//   ⇒ 같은 수를 같은 차례로 더한다 = 누적 값 비트 같음. 기억은 떠난 창 둘까지(창 하나 = 표 한 벌 길이 · 새 수 0).
+function _t2139Dx(t, last) {
+  const M = t.mem;
+  if (M) for (const m of M) { const i = last - m.a; if (i >= 0 && i < m.dx.length) return m.dx[i]; }
+  return dayExposure(last - t.sh, t.e, t.w);   // ★[T2133 합침] 표는 밀림(sh)마다 따로 — 기억도 그 표의 밀림으로 센 하루치(글자는 T2133 하네스 닻 그대로)
+}
 function cumExposure(day, elevKm, damp) {
   const x = Number(day);
   if (!Number.isFinite(x)) return 0;
   const d = Math.floor(x), frac = x - d;
-  const t = _tbl(elevKm, damp);
+  const sh = _t2133Sh ? (Math.round(+_t2133Sh()) || 0) : 0;
+  const t = _tbl(elevKm, damp, sh);
   const SPAN = EXP.BACK;
-  if (t.a === null) { t.a = d - SPAN; t.c = [0]; }        // 처음 물은 날에서 뒤로 창 하나
+  if (t.a === null) { t.a = d - SPAN; t.c = [0]; t.dx = []; }        // 처음 물은 날에서 뒤로 창 하나
   // ★너무 멀리 뛰었다 — 열거하지 않고 **창을 옮긴다**. 옮기면서 원점의 뜻(절대 누적)은 유지한다.
   if (d < t.a - SPAN || d > t.a + t.c.length - 1 + SPAN) {
     const md = _meanDay(t);
     const base = t.c[0] + (d - SPAN - t.a) * md;
-    t.a = d - SPAN; t.c = [base];
+    if (t.dx) { t.mem = [{ a: t.a, dx: t.dx }].concat((t.mem || []).slice(0, 1)); }   // ★[T2139] 떠나는 창의 하루치 노출(아래)
+    t.a = d - SPAN; t.c = [base]; t.dx = [];
   }
   const need = frac > 0 ? d + 1 : d;                       // ★[T732] 소수 날이면 그 다음 날 칸까지(그날 하루치 = 이웃 두 칸의 차 — 날마다 한 번만 센다)
   while (t.a + t.c.length - 1 < need) {                    // 앞으로만 늘린다
     const last = t.a + t.c.length - 1;
-    t.c.push(t.c[t.c.length - 1] + dayExposure(last, t.e, t.w));
+    const x = _t2139Dx(t, last);
+    t.c.push(t.c[t.c.length - 1] + x);
+    if (t.dx) t.dx.push(x);
   }
   const base = (d < t.a) ? (t.c[0] - (t.a - d) * _meanDay(t)) : t.c[d - t.a];
   //   ★[T732] 소수 날 몫 — 그날 하루치(표의 이웃 두 칸 차 = 쌓을 때 더한 그 `dayExposure(d)`) × 지난 몫. 창 밖이면 종전대로 바로 센다.
-  const dayX = !(frac > 0) ? 0 : ((d >= t.a && d + 1 - t.a < t.c.length) ? t.c[d + 1 - t.a] - t.c[d - t.a] : dayExposure(d, t.e, t.w));
+  const dayX = !(frac > 0) ? 0 : ((d >= t.a && d + 1 - t.a < t.c.length) ? t.c[d + 1 - t.a] - t.c[d - t.a] : dayExposure(d - t.sh, t.e, t.w));
   // 창이 길어지면 왼쪽을 자른다 — `c` 는 **절대 누적**이라 잘라도 값의 뜻이 안 바뀐다.
   const MAXLEN = 2 * SPAN + 2;
-  if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; }
+  if (t.c.length > MAXLEN) { const cut = t.c.length - MAXLEN; t.c = t.c.slice(cut); t.a += cut; if (t.dx) t.dx = t.dx.slice(cut); }
   return frac > 0 ? base + frac * dayX : base;
 }
 // 계측용 — 하네스가 "표가 적중했는가"를 세려면 필요하다.
@@ -638,7 +670,7 @@ module.exports = {
   _day, shelfOf, isPreserved, freshnessOf, stageOf, stageOfAge, isSpoiled,
   // ★[부패 2차 2026-09-01] 온도 결합 + 저장 감속
   EXP, PLACES, placeOf, placeKeys, placeFields, rateAtC, refC, meanC,
-  dayExposure, cumExposure, exposureOf, _cumStats, _cumReset,
+  dayExposure, cumExposure, exposureOf, _cumStats, _cumReset, setSeasonShift,   // ★[T2133] 존 자 → 화면 달력 기온
   setMomentClock, momentNow, exposureAt,   // ★[T732] 순간 로트(소수 날 노출)
   nutritionMult, illnessFor, ofAges, bestOf, peekAges, peekOffer,
   yieldMult, canPreserve, outputQty, preserveMs,

@@ -92,6 +92,7 @@ if (process.argv[2] === '--child') {   // ── 아이 판 — 한 판(끊을 �
   const run = (cut, battle, patch, extra) => {
     const env = Object.assign({}, process.env);
     for (const k of ['T1544_BANDIT_SAVE', 'T1517_WAR_SNAP', 'T1431_RAID_BATTLE', 'T1459_LOOT_GROUND', 'T1459_LIVE', 'T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1572H_PATCH']) delete env[k];
+    for (const k of ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1460_DEN_LAND', 'T1469_DEN_MOVE']) env[k] = '0';   // ★[T1932] 지운 칸 = 끔이 아니게 될 날(도적 살림 켬 기본)을 위해 — 끔은 `=0` 으로 적는다
     Object.assign(env, { T1404H_SUB: 'lurk', T1404_RAID_LURK: '1', NODE_OPTIONS: '--max-old-space-size=2048' }, battle ? { T1431_RAID_BATTLE: '1', T1459_LOOT_GROUND: '1' } : {}, patch ? { T1572H_PATCH: patch } : {});
     const r = spawnSync(process.execPath, [__filename, '--child', cut == null ? '-' : String(cut)].concat(extra || []), { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 600000 });
     const L = (r.stdout || '').split('\n'), be = L.find((l) => l.startsWith('@@{"baitErr"'));

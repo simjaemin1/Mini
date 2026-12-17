@@ -28,7 +28,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const J = (o) => JSON.stringify(o);
 const BAITS = [
-  ['B1 문이 메타 행만 적음', 'try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day); }', 'try { state.db.upsertWorldMeta(state.zoneId, _t728Meta(), day); }'],
+  ['B1 문이 메타 행만 적음', 'try { state.db.saveVillagesAndMeta(rows, state.zoneId, _t728Meta(), day);', 'try { state.db.upsertWorldMeta(state.zoneId, _t728Meta(), day);'],
   ['B2 메타 행 길이 표를 무시', "  if (_t1775Pend.size) { _t1775Flush('meta'); return; }", ''],
 ];
 

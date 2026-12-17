@@ -1,0 +1,75 @@
+== 날 마감 원자 저장 한 번(날 71 → 72) · 행 41.3 MB · 메타 15.0 MB
+  전쟁 실시간 snapshotRuntime     0 ms
+  맥락(_t1340Ctx) · 들머리        1 ms
+  행 직렬화(serializeEcon × 마을)  830 ms
+  메타 직렬화(_t728Meta)           541 ms
+  DB 트랜잭션 쓰기(saveVillagesAndMeta) 2423 ms
+  뒤(표지 · _warSnapStored)        1 ms
+  _t1903Absorb                     0 ms
+  합(a → i)                        3797 ms
+  (시계 맞춤: 프로파일 시작 4674898553 · 표지 prof0 4675297812 · 차 399.3 ms)
+
+  고리 틈 60 ms+ (프로파일 안): 418ms@-159046ms · 64ms@-3711ms · 92ms@-3646ms · 77ms@-3555ms · 62ms@-3184ms · 223ms@-1662ms · 920ms@-954ms · 3816ms@-9ms · 72ms@3807ms · 72ms@5550ms  (@ = 저장 머리 a 기준)
+
+-- 틈 3816 ms @-9 ms · 3816 ms · 표본 3380
+  자기 시간 상위:
+    2045  run (:0)
+    323  _t1340Enc (server/villages.js:1651)
+    218  serializeEcon (server/villages.js:1965)
+    161  (garbage collector) (:0)
+    126  _t728Meta (server/villages.js:26456)
+    64  digest (server/war-snapshot.js:5)
+    62  saveVillagesAndMeta (server/zone-local-db.js:861)
+    51  exec (:0)
+  포함 시간 상위(server · sim 틀):
+    3209  (익명) (server/zone.js:21416)
+    3201  onGameTick (server/villages.js:14811)
+    3200  _t1979AtomicInner (server/villages.js:26336)
+    3200  _warSnapAtomicSave (server/villages.js:26333)
+    3200  _warSnapRequest (server/villages.js:26327)
+    2158  saveVillagesAndMeta (server/zone-local-db.js:861)
+    603  serializeEcon (server/villages.js:1965)
+    433  _t728Meta (server/villages.js:26456)
+    341  _t1340PackObj (server/villages.js:1680)
+    331  _t740Pack (server/villages.js:1603)
+    328  _t1340Enc (server/villages.js:1651)
+    239  pack (server/war-snapshot-host.js:48)
+    239  _warSnapPack (server/villages.js:26291)
+    239  (익명) (server/villages.js:26478)
+
+-- 틈 920 ms @-954 ms · 920 ms · 표본 783
+  자기 시간 상위:
+    354  canon (scripts/t740-side-hook.js:102)
+    137  sideSnap (scripts/t740-side-hook.js:120)
+    116  (garbage collector) (:0)
+    30  update (:0)
+    29  run (:0)
+    17  computeShadowPrices (sim/economy-sim-v2.js:1006)
+    14  _targetV2 (sim/economy-sim-v2.js:884)
+    10  (익명) (scripts/t740-side-hook.js:110)
+  포함 시간 상위(server · sim 틀):
+    658  (익명) (server/zone.js:21416)
+    649  g (server/villages.js:15029)
+    649  _drainTickJobs (server/villages.js:15637)
+    649  deferLate (server/villages.js:164)
+    644  _scanEventsSteps (server/villages.js:25568)
+    644  _scanEventsDaily (server/villages.js:25567)
+    644  (익명) (server/villages.js:15109)
+    75  scanDay (server/events.js:735)
+    70  _scanSteps (server/events.js:741)
+    39  computeShadowPrices (sim/economy-sim-v2.js:1006)
+    39  pricesFresh (server/events.js:387)
+    32  commit (server/events.js:912)
+    21  priceView (server/events.js:491)
+    21  insertVillageEvent (server/zone-local-db.js:819)
+
+-- 틈 418 ms @-159046 ms · 418 ms · 표본 3
+  자기 시간 상위:
+    1  post (node:inspector:118)
+    1  listOnTimeout (node:internal/timers:526)
+    1  processTimers (node:internal/timers:506)
+  포함 시간 상위(server · sim 틀):
+
+-- 920 ms 틈 표본 갈래(783 표본 · 1 ms): 판 자 훅 t740-side-hook 622(79 %) · GC 116(15 %) · 제품 36(5 %) · 그 밖 9
+   훅 길: getSt (scripts/t740-side-hook.js:137) < L.scanDay (scripts/t740-side-hook.js:176) < L.scanDay (scripts/t577-server-hook.js:111) < _scanEventsSteps (server/villages.js:25568) < _scanEventsDaily (server/villages.js:25567) < 틱 일 (server/villages.js:15109)
+   제품 몫 상위: computeShadowPrices (sim/economy-sim-v2.js:1006) 9 · _targetV2 (sim/economy-sim-v2.js:884) 5 · put (server/villages.js:25552) 2

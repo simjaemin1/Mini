@@ -38,6 +38,20 @@ const LEAD_S = parseInt(process.env.T646_LEAD_S || '150', 10);
 const DAY = 1440000;
 const CONF = { cap40: { VILLAGE_NPC_CAP: '40' }, inf: {}, cap16: { VILLAGE_NPC_CAP: '16' } };   // ★[T1425] cap16 = 마을당 몸 16(틀 세계 ≈ 800 몸 — 몸 수에 따른 덩이 기울기)   // 종전 상한 기본(40 · T538 추신3 의 되돌림 값) ↔ 지금 기본(무제한)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// ★[T1922] 사본 DB 의 world_meta 에서 `t1517WarSnap` 칸을 뺀다(틀 원본은 그대로 · 칸이 없으면 존은 종전 길로 뜬다) — 뺀 줄 수를 돌려준다
+function _t1922StripSnap(db) {
+  const { DatabaseSync } = require('node:sqlite');
+  const d = new DatabaseSync(db); let n = 0;
+  try {
+    for (const r of d.prepare('SELECT zone, data FROM world_meta').all()) {
+      if (!String(r.data).includes('"t1517WarSnap"')) continue;
+      const M = JSON.parse(r.data); delete M.t1517WarSnap;
+      d.prepare('UPDATE world_meta SET data = ? WHERE zone = ?').run(JSON.stringify(M), r.zone); n++;
+    }
+    d.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  } finally { d.close(); }
+  return n;
+}
 const rmdb = (f) => { for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(f + s); } catch (e) {} } };
 fs.mkdirSync(DIR, { recursive: true });
 
@@ -477,6 +491,7 @@ async function run(conf, tag, probe) {
   const DB = `${require('os').tmpdir()}/t646-z-${tag}.db`, CDB = `${require('os').tmpdir()}/t646-c-${tag}.db`;
   rmdb(DB); rmdb(CDB);
   for (const s of ['', '-wal', '-shm']) { try { fs.copyFileSync(TPL + s, DB + s); } catch (e) {} }
+  _t1922StripSnap(DB);   // ★[T1922] 틀의 전쟁 스냅(`t1517WarSnap` · 굽는 판 하루 길이가 박힌 꼴)을 사본에서 뺀다 — 안 빼면 존이 WAR_SNAP_INVALID 로 죽는다(T1712)
   const at = (Math.floor(fs.statSync(TPL).mtimeMs / DAY) + 2) * DAY - LEAD_S * 1000;   // T455 고정 원점(하루 경계 LEAD 초 앞)
   const logp = path.join(DIR, `${tag}.log`), logf = fs.openSync(logp, 'w');
   //   ★[T791] --lines — 걸음 몸통 표본 해부(scripts/t791-lines.js · 감싸기 없이 V8 표본) · 몸통 줄 묶음 경계는 사본 글자에서 센다
@@ -491,6 +506,14 @@ async function run(conf, tag, probe) {
     env: Object.assign({}, env0, CONF[conf], { PORT: String(ZP), ZONE_ID: 'hanbando', CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(CP),
       CENTRAL_SECRET: SECRET, ENABLE_VILLAGES: '1', VILLAGE_DAY_MS: String(DAY), DB_PATH: DB, VILLAGE_WAR_LOG: '0', T312_FISH_ACT: '1', ...(INV ? { E2E_GIVE: '1' } : {}),   // ★[T945] `/routedbg` 문(테스트 전용 게이트)
       T646_EVERY: String(SLICE_S * 30), T646_SEGONLY: SEG ? '1' : '', T675_SAB: process.argv.includes('--sab') ? '1' : '', T677_BR: process.argv.includes('--br') ? '1' : '', T719_HIST: process.argv.includes('--hist') ? '1' : '', T719_HBR: process.argv.includes('--hbr') ? '1' : '', T670_AFAIL_OUT: path.join(DIR, `${tag}.afail.json`), T646_PATH_OUT: path.join(DIR, `${tag}.dest.json`), T671_TRAP_OUT: process.argv.includes('--trap') ? path.join(DIR, `${tag}.trap.json`) : '', T671_SHAPE_OUT: process.argv.includes('--shape') ? path.join(DIR, `${tag}.shape.jsonl`) : '' }) });
+  let _ending = false;   // ★[T1922] 서버가 판 도중 죽으면 기다리지 않고 rc≠0 으로 바로 끝낸다(T1712 — 죽은 존을 두 시간 기다렸다)
+  for (const [nm, ch] of [['central', c], ['zone', z]]) ch.on('exit', (code, sig) => {
+    if (_ending) return;
+    console.error(`[${tag}] ${nm} 프로세스가 끝남(code ${code} · sig ${sig}) — 판 중단 · 로그 ${logp}`);
+    try { z.kill('SIGKILL'); } catch (e) {} try { c.kill('SIGKILL'); } catch (e) {}
+    try { execFileSync('git', ['worktree', 'remove', '--force', dir], { cwd: ROOT, stdio: 'ignore' }); } catch (e) {}
+    rmdb(DB); rmdb(CDB); process.exit(3);
+  });
   const getj = async (p) => { try { const r = await fetch(`http://localhost:${ZP}${p}`, { headers: { 'x-zone-secret': SECRET }, signal: AbortSignal.timeout(20000) }); return await r.json(); } catch (e) { return null; } };
   const say = (...a) => console.log(`[${tag}]`, ...a);
   const t0 = Date.now();
@@ -568,6 +591,7 @@ async function run(conf, tag, probe) {
     windows.push({ W: 'after', inv: !!(inv && inv.invalidated), slices });
   }
   clearInterval(ping); try { ws.close(); } catch (e) {}
+  _ending = true;
   if (PROF) { try { z.kill('SIGINT'); } catch (e) {} for (let i = 0; i < 60 && z.exitCode === null; i++) await sleep(1000); }   // 정상 종료라야 프로파일이 써진다
   try { z.kill('SIGKILL'); } catch (e) {} try { c.kill('SIGKILL'); } catch (e) {}
   await sleep(1500); rmdb(DB); rmdb(CDB);

@@ -1,0 +1,14 @@
+f_off_1031_r1|--date 10/31 --wb 0 --run 1
+f_on_1031_r1|--date 10/31 --wb 1 --run 1
+f_off_1031_r2|--date 10/31 --wb 0 --run 2
+f_on_1031_r2|--date 10/31 --wb 1 --run 2
+f_off_1031_r3|--date 10/31 --wb 0 --run 3
+f_on_1031_r3|--date 10/31 --wb 1 --run 3
+w_off_1215_r1|--date 12/15 --wb 0 --run 1
+w_on_1215_r1|--date 12/15 --wb 1 --run 1
+w_off_1215_r2|--date 12/15 --wb 0 --run 2
+w_on_1215_r2|--date 12/15 --wb 1 --run 2
+fast_off_1031_r1|--date 10/31 --wb 0 --run 1 --kbps 0
+fast_on_1031_r1|--date 10/31 --wb 1 --run 1 --kbps 0
+fast_off_1031_r2|--date 10/31 --wb 0 --run 2 --kbps 0
+fast_on_1031_r2|--date 10/31 --wb 1 --run 2 --kbps 0

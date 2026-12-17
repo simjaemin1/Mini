@@ -112,8 +112,8 @@ if (B3) { const R = run(B3); ok(R.after === R.want && R.dirty.length === 0, '④
 // ⑤ [T1970] 시계 꼴 둘 — 길 닳음 오프셋(`zone.t1382RoadOff`) · 어장 번짐 시계(`zone.t1382Fish`)도 원자 저장에 값 · 종료 저장에 값 · 그 밖 null · 넣기 되돌림
 for (const [nm, v, back] of [['zone.t1382RoadOff', '_t1001RoadOff', (o) => o.o], ['zone.t1382Fish', '_fishTickAt', (o) => o.at]]) {
   const code = stmt(ZONE, "if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('" + nm + "',");
-  const C = { shuttingDown: false }; C[v] = 1767329027530.5; const B = {};
-  try { new Function('SimVillages', 'process', 'C', code.replace(/shuttingDown/g, 'C.shuttingDown').replaceAll(v, 'C.' + v))({ t742Bind: (n, get, set) => { B[n] = { get, set }; } }, { env: {} }, C); } catch (e) {}
+  const C = { shuttingDown: false, _t2132J0: 0 }; C[v] = 1767329027530.5; const B = {};
+  try { new Function('SimVillages', 'process', 'C', code.replace(/shuttingDown/g, 'C.shuttingDown').replaceAll(v, 'C.' + v).replaceAll('_t2132Jumped()', '0').replaceAll('_t2132J0', 'C._t2132J0'))({ t742Bind: (n, get, set) => { B[n] = { get, set }; } }, { env: {} }, C); } catch (e) {}
   const b = B[nm]; if (!b) { ok(false, `⑤ ${nm} 묶음 문 찾음`); continue; }
   const ck = b.get(CK); C.shuttingDown = true; const sh = b.get(null); C.shuttingDown = false; const no = b.get(null);
   C[v] = 5; if (ck) b.set(enc(ck));

@@ -1,0 +1,127 @@
+{
+ "corner": 3,
+ "engine": "webkit",
+ "arm": "off",
+ "env": {
+  "T1529_WELCOME_BOX": "0"
+ },
+ "kbps": 42.5,
+ "at": "2026-12-04T09:41:58.293Z",
+ "boot": "[T1448] 칸 행 1066837 → 구역 행 13501(한 거래 · 앞서 있던 구역 행 0 · 1717ms)",
+ "bootMs": 38145,
+ "holders": [
+  "농촌5",
+  "농촌17",
+  "임업3",
+  "입장자리"
+ ],
+ "ua": "2.52.6",
+ "enterMs": 17378,
+ "load": {
+  "at": {
+   "welcomeDone": 16145,
+   "open": 1523.0000000000002,
+   "click": 1322,
+   "frame1": 18112.000000000004,
+   "input": 18783,
+   "settle": 48223,
+   "ws": 1322,
+   "welcomeRx": 15777.000000000002
+  },
+  "welcome": {
+   "parseMs": 160,
+   "chars": 6499016
+  },
+  "total": 17461
+ },
+ "sec": {
+  "welcome": 14.46,
+  "frame1": 16.79,
+  "input": 17.46
+ },
+ "pos0": {
+  "nWelcomes": 1,
+  "abs": [
+   440848,
+   109872
+  ],
+  "local": [
+   30864,
+   59888
+  ],
+  "blds": 25604
+ },
+ "settleSec": 12,
+ "a0": {
+  "my": {
+   "x": 440848,
+   "y": 109872
+  },
+  "hfHit": false,
+  "dups": 1964,
+  "nWelcomes": 1,
+  "missFrames": 0,
+  "welcomeChars": 6499016,
+  "errs": [],
+  "local": [
+   30864,
+   59888
+  ],
+  "bidsN": 25604,
+  "totalHeld": 25604,
+  "late": 0,
+  "viewInWelcome": 1141,
+  "spawnMsgs": 16,
+  "framesAfter3s": 2,
+  "lightN": 0,
+  "never": 0,
+  "allMs": 0,
+  "viewN": 1141,
+  "terrainInWelcome": true,
+  "lightMissFrames": 0,
+  "lightAllMs": 0,
+  "byType": {
+   "vtile": 488,
+   "wall": 119,
+   "floor": 175,
+   "farmland": 359
+  },
+  "k": 0,
+  "welcomeBuildings": 25604,
+  "rafFrames": 863,
+  "spawnN": 1844,
+  "dupsRef": 49,
+  "gap10": 18,
+  "spawnChars": 369525
+ },
+ "onb": {
+  "quest": true,
+  "greet": true,
+  "stateKeys": [
+   "vid",
+   "firstItem",
+   "firstDone",
+   "contrib",
+   "need",
+   "lotOk",
+   "lot",
+   "day"
+  ],
+  "hudText": "",
+  "state": true,
+  "greetLines": 3
+ },
+ "onbWaitedSec": 0,
+ "logs": {
+  "zone": [
+   "[hanbando] 게스트 접속 [영속 신원]: 여행자IomL (anon_Jbpo96RUIomL) tribe=없음 spawn=(30848,59872)"
+  ],
+  "central": [
+   "[central/db] guest_token 컬럼 추가됨",
+   "[central] 게스트 신원 발급: anon_Jbpo96RUIomL"
+  ]
+ },
+ "zoneErr": [],
+ "clientErrs": [],
+ "totalSec": 127
+}

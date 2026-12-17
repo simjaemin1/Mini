@@ -174,7 +174,8 @@ let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 function sub(order, on, bait) {
   const env = Object.assign({}, process.env, { T627_TRIP_DAY: '0', T1851_SUB: order, BANDIT_MINDAY: '1', T1078_BANDIT_ALL: '1', T1079_BANDIT_CAMP: '1', T1104_BANDIT_WALK: '1' });
-  delete env.T1039_BANDIT_BODY; delete env.VILLAGE_NPC_CAP; delete env.T1104_BAIT; delete env.BANDIT_FIXTURE; delete env.T476_PUNITIVE; delete env.T521_GANG_ARMS; delete env.T1851_BAIT; delete env.T1404_RAID_LURK;
+  delete env.T1039_BANDIT_BODY; delete env.VILLAGE_NPC_CAP; delete env.T1104_BAIT; delete env.BANDIT_FIXTURE; delete env.T476_PUNITIVE; delete env.T521_GANG_ARMS; delete env.T1851_BAIT; env.T1404_RAID_LURK = '0';
+  for (const k of ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1460_DEN_LAND', 'T1469_DEN_MOVE', 'T1431_RAID_BATTLE', 'T1462_MORALE', 'T1549_FIGHT_LEN', 'T1978_PAIR_RISK']) if (env[k] == null) env[k] = '0';   // [T2027] 도적 묶음 켬 기본 — 이 하네스는 묶음 앞(끈) 세계를 잰다(종전 `delete` = 끔 → '0')
   if (on) env.T1851_BANDIT_AFTER = '1'; else delete env.T1851_BANDIT_AFTER;
   if (bait) env.T1851_BAIT = bait;
   const o = execFileSync(process.execPath, [__filename], { env, encoding: 'utf8', maxBuffer: 64 << 20 });

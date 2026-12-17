@@ -237,8 +237,8 @@ const zOnLot0 = sub('zone', { T694_GAME_MEAT: '1', T732_MOMENT_LOT: '0' });   //
   ok(zOn.rows.meat_game_cooked && zOn.rows.meat_game_cooked.item === true && JSON.stringify(zOn.rows.meat_game_cooked.cost) === '{"meat_game":1}'
     && zOn.rows.meat_bear_cooked && JSON.stringify(zOn.rows.meat_bear_cooked.cost) === '{"meat_bear":1}' && zOn.facilityCook.includes('meat_game_cooked') && zOn.facilityCook.includes('meat_bear_cooked'),
   '★⑤ 켬 — 요리 레시피 두 줄(날것 1 → 익힌 것 1 · 품목) · 모닥불 창에 뜬다', zOn.facilityCook.join(','));
-  ok(!zOff.recipes.includes('meat_game_cooked') && !zOff.recipes.includes('meat_bear_cooked') && zOff.recipes.join() === 'meat_cooked,berry_jam,food_cooked,fish_cooked,clam_stew,seaweed_soup',
-    '★⑤ 끔 — 요리 레시피는 종전 여섯 그대로(main)', zOff.recipes.join(','));
+  ok(!zOff.recipes.includes('meat_game_cooked') && !zOff.recipes.includes('meat_bear_cooked') && zOff.recipes.filter((k) => !/^grilled_/.test(k)).join() === 'meat_cooked,berry_jam,food_cooked,fish_cooked,clam_stew,seaweed_soup',
+    '★⑤ 끔 — 요리 레시피는 종전 여섯 그대로(main · [T2187] 구운 어종 줄 grilled_* 은 사냥 고기와 무관이라 뺌)', zOff.recipes.join(','));
   ok(zOn.queued === 2 && zOn.dishes0 === 0 && zOn.spent.meat_game === 1 && zOn.spent.meat_bear === 1, '★⑤ 굽기·삶기 = 불에 올려 두는 것(대기 2 · 재료 1씩 나갔다 · 요리 인스턴스 0)', `대기 ${zOn.queued}`);
   ok(zOn.got.meat_game_cooked === 1 && zOn.got.meat_bear_cooked === 1 && zOn.got.dishes === 0, '★★⑤ 수령 — 품목으로 손에 든다(구운 사슴·들짐승고기 1 · 삶은 곰고기 1 · 요리 인스턴스 0)', JSON.stringify(zOn.got));
   ok(['meat_game_cooked', 'meat_bear_cooked'].every((x) => zOn.lots[x].length === 1 && zOn.lots[x][0].n === 1 && zOn.lots[x][0].d === zOn.day),

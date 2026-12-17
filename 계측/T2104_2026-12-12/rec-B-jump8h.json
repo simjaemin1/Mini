@@ -1,0 +1,613 @@
+{
+ "mode": "jump:28800000",
+ "arm": "B",
+ "inv": "item_chest:1,item_campfire:1,pine_log:3,meat_raw:3,smoked_meat:3,seed_lettuce:2",
+ "steps": [
+  {
+   "name": "심기 상추",
+   "notices": [
+    "상추을(를) 심었습니다. 71일 자랍니다. · 물 1/3 (87%) 씨앗이 100% 성하니 3단위쯤 거둘 것 같습니다. · 71일 뒤"
+   ],
+   "inv": {
+    "item_chest": 1,
+    "item_campfire": 1,
+    "pine_log": 3,
+    "meat_raw": 3,
+    "smoked_meat": 3,
+    "seed_lettuce": 1
+   }
+  },
+  {
+   "name": "상자 짓기",
+   "r": "b12826",
+   "notices": [],
+   "inv": {
+    "item_campfire": 1,
+    "pine_log": 3,
+    "meat_raw": 3,
+    "smoked_meat": 3,
+    "seed_lettuce": 1
+   }
+  },
+  {
+   "name": "날고기 · 훈제 넣기",
+   "notices": [],
+   "inv": {
+    "item_campfire": 1,
+    "pine_log": 3,
+    "seed_lettuce": 1
+   }
+  },
+  {
+   "name": "모닥불 짓기",
+   "r": "b12827",
+   "notices": [],
+   "inv": {
+    "pine_log": 3,
+    "seed_lettuce": 1
+   }
+  },
+  {
+   "name": "통나무 넣기",
+   "notices": [
+    "소나무 통나무 한 개를 넣었습니다 — 꺼질 때까지 약 2.1시간"
+   ],
+   "inv": {
+    "pine_log": 2,
+    "seed_lettuce": 1
+   }
+  }
+ ],
+ "err": null,
+ "me": {
+  "x": 31280,
+  "y": 60944
+ },
+ "W0": {
+  "calendar": {
+   "day": 1,
+   "year": 1,
+   "month": 3,
+   "dom": 2,
+   "isLeap": false,
+   "dayOfYear": 60,
+   "yearDays": 365,
+   "yearStart": -59,
+   "yearEnd": 305,
+   "season": "spring",
+   "seasonKo": "봄",
+   "dayOfSeason": 2,
+   "seasonDays": 92,
+   "label": "1년 3월 2일 (봄)"
+  },
+  "worldClock": {
+   "epoch": 0,
+   "dayLengthMs": 1440000,
+   "dayPhaseRatio": 0.7,
+   "serverNow": 1797036303189,
+   "lonDay": 1,
+   "worldWidth": 609984,
+   "sunrise": 0.25
+  },
+  "lots": {
+   "meat_raw": [
+    {
+     "day": 1247941,
+     "k": 1797036227486,
+     "n": 3,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.99174,
+     "stage": "fresh"
+    }
+   ],
+   "smoked_meat": [
+    {
+     "day": 1247941,
+     "k": 1797036227486,
+     "n": 3,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.999484,
+     "stage": "fresh"
+    }
+   ],
+   "seed_lettuce": [
+    {
+     "day": 1247941,
+     "k": 1797036227486,
+     "n": 2,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.999917,
+     "stage": "fresh"
+    }
+   ]
+  },
+  "simVillagesN": 51,
+  "simPop": 408,
+  "granStocks": "[]",
+  "mine": []
+ },
+ "g0": {
+  "day": 1247941,
+  "epoch": 0
+ },
+ "before": [
+  {
+   "type": "farmland",
+   "data": {
+    "crop": "lettuce",
+    "plantedDay": 1247941,
+    "farmStage": 0,
+    "seedFresh": 0.999914,
+    "supply": 1,
+    "ready": false,
+    "w": 1247941,
+    "wd": 0,
+    "ps": 0,
+    "q": 1,
+    "qd": 1247941,
+    "floor": 0
+   }
+  },
+  {
+   "type": "chest",
+   "data": {
+    "wood": 0,
+    "stone": 0,
+    "floor": 0,
+    "_lots": {
+     "meat_raw": [
+      {
+       "d": 1247941,
+       "k": 1797036227486,
+       "n": 3,
+       "e": 0.02217,
+       "t": 1247941.881086111,
+       "m": 0.7,
+       "w": 0
+      }
+     ],
+     "smoked_meat": [
+      {
+       "d": 1247941,
+       "k": 1797036227486,
+       "n": 3,
+       "e": 0.022185,
+       "t": 1247941.881123611,
+       "m": 0.7,
+       "w": 0
+      }
+     ]
+    },
+    "meat_raw": 3,
+    "smoked_meat": 3
+   }
+  },
+  {
+   "type": "campfire",
+   "data": {
+    "floor": 0,
+    "fire": {
+     "v": 2,
+     "lumps": [
+      [
+       "wood",
+       43.142817053
+      ],
+      [
+       "wood",
+       43.142817053
+      ],
+      [
+       "wood",
+       43.142817053
+      ],
+      [
+       "pine_log",
+       117.6
+      ]
+     ],
+     "at": 1.166393976,
+     "lit": true,
+     "hrs": 2.097,
+     "s": 3.4007
+    }
+   }
+  }
+ ],
+ "g1": {
+  "day": 1247941,
+  "epoch": 0
+ },
+ "freezeAt": 1797036317922,
+ "wakeAt": 1797036317922,
+ "closed": null,
+ "stayed": true,
+ "W2": {
+  "calendar": {
+   "day": 1,
+   "year": 1,
+   "month": 3,
+   "dom": 2,
+   "isLeap": false,
+   "dayOfYear": 60,
+   "yearDays": 365,
+   "yearStart": -59,
+   "yearEnd": 305,
+   "season": "spring",
+   "seasonKo": "봄",
+   "dayOfSeason": 2,
+   "seasonDays": 92,
+   "label": "1년 3월 2일 (봄)"
+  },
+  "worldClock": {
+   "epoch": 28800034,
+   "dayLengthMs": 1440000,
+   "dayPhaseRatio": 0.7,
+   "serverNow": 1797065209493,
+   "lonDay": 1,
+   "worldWidth": 609984,
+   "sunrise": 0.25
+  },
+  "lots": {
+   "seed_lettuce": [
+    {
+     "day": 1247941,
+     "k": 1797036227486,
+     "n": 1,
+     "ageDays": 0,
+     "coalesced": false,
+     "fresh": 0.9998,
+     "stage": "fresh"
+    }
+   ]
+  },
+  "simVillagesN": 51,
+  "simPop": 408,
+  "granStocks": "[]",
+  "mine": [
+   {
+    "id": "b12827",
+    "type": "campfire",
+    "data": {
+     "floor": 0,
+     "fire": {
+      "v": 2,
+      "lumps": [
+       [
+        "wood",
+        2.125449168
+       ],
+       [
+        "wood",
+        2.125449168
+       ],
+       [
+        "wood",
+        2.125449168
+       ]
+      ],
+      "at": 1.23437106,
+      "lit": true,
+      "hrs": 0.465,
+      "s": 0.3434
+     }
+    }
+   },
+   {
+    "id": "b12825",
+    "type": "farmland",
+    "data": {
+     "crop": "lettuce",
+     "plantedDay": 1247941,
+     "farmStage": 0,
+     "seedFresh": 0.999914,
+     "supply": 1,
+     "ready": false,
+     "w": 1247941,
+     "wd": 0,
+     "ps": 0,
+     "q": 1,
+     "qd": 1247941,
+     "floor": 0
+    }
+   },
+   {
+    "id": "b12826",
+    "type": "chest",
+    "data": {
+     "wood": 0,
+     "stone": 0,
+     "floor": 0,
+     "_lots": {
+      "meat_raw": [
+       {
+        "d": 1247941,
+        "k": 1797036227486,
+        "n": 3,
+        "e": 0.02217,
+        "t": 1247941.881086111,
+        "m": 0.7,
+        "w": 0
+       }
+      ],
+      "smoked_meat": [
+       {
+        "d": 1247941,
+        "k": 1797036227486,
+        "n": 3,
+        "e": 0.022185,
+        "t": 1247941.881123611,
+        "m": 0.7,
+        "w": 0
+       }
+      ]
+     },
+     "meat_raw": 3,
+     "smoked_meat": 3
+    }
+   }
+  ]
+ },
+ "g2": {
+  "day": 1247941,
+  "epoch": 28800034
+ },
+ "after": [
+  {
+   "type": "farmland",
+   "data": {
+    "crop": "lettuce",
+    "plantedDay": 1247941,
+    "farmStage": 0,
+    "seedFresh": 0.999914,
+    "supply": 1,
+    "ready": false,
+    "w": 1247941,
+    "wd": 0,
+    "ps": 0,
+    "q": 1,
+    "qd": 1247941,
+    "floor": 0
+   }
+  },
+  {
+   "type": "chest",
+   "data": {
+    "wood": 0,
+    "stone": 0,
+    "floor": 0,
+    "_lots": {
+     "meat_raw": [
+      {
+       "d": 1247941,
+       "k": 1797036227486,
+       "n": 3,
+       "e": 0.02217,
+       "t": 1247941.881086111,
+       "m": 0.7,
+       "w": 0
+      }
+     ],
+     "smoked_meat": [
+      {
+       "d": 1247941,
+       "k": 1797036227486,
+       "n": 3,
+       "e": 0.022185,
+       "t": 1247941.881123611,
+       "m": 0.7,
+       "w": 0
+      }
+     ]
+    },
+    "meat_raw": 3,
+    "smoked_meat": 3
+   }
+  },
+  {
+   "type": "campfire",
+   "data": {
+    "floor": 0,
+    "fire": {
+     "v": 2,
+     "lumps": [
+      [
+       "wood",
+       43.142817053
+      ],
+      [
+       "wood",
+       43.142817053
+      ],
+      [
+       "wood",
+       43.142817053
+      ],
+      [
+       "pine_log",
+       117.6
+      ]
+     ],
+     "at": 1.166393976,
+     "lit": true,
+     "hrs": 2.097,
+     "s": 3.4007
+    }
+   }
+  }
+ ],
+ "upd2": [
+  {
+   "id": "b12827",
+   "data": {
+    "floor": 0,
+    "fire": {
+     "v": 2,
+     "lumps": [
+      [
+       "wood",
+       2.125449168
+      ],
+      [
+       "wood",
+       2.125449168
+      ],
+      [
+       "wood",
+       2.125449168
+      ]
+     ],
+     "at": 1.23437106,
+     "lit": true,
+     "hrs": 0.465,
+     "s": 0.2958
+    }
+   }
+  },
+  {
+   "id": "b12827",
+   "data": {
+    "floor": 0,
+    "fire": {
+     "v": 2,
+     "lumps": [
+      [
+       "wood",
+       2.125449168
+      ],
+      [
+       "wood",
+       2.125449168
+      ],
+      [
+       "wood",
+       2.125449168
+      ]
+     ],
+     "at": 1.23437106,
+     "lit": true,
+     "hrs": 0.465,
+     "s": 0.2344
+    }
+   }
+  }
+ ],
+ "lots2": {
+  "seed_lettuce": [
+   {
+    "day": 1247941,
+    "k": 1797036227486,
+    "n": 1,
+    "ageDays": 0,
+    "coalesced": false,
+    "fresh": 0.999787,
+    "stage": "fresh"
+   }
+  ],
+  "meat_raw": [
+   {
+    "day": 1247941,
+    "k": 1797036227486,
+    "n": 1,
+    "ageDays": 0,
+    "coalesced": false,
+    "fresh": 0.982527,
+    "stage": "fresh"
+   }
+  ],
+  "smoked_meat": [
+   {
+    "day": 1247941,
+    "k": 1797036227486,
+    "n": 1,
+    "ageDays": 0,
+    "coalesced": false,
+    "fresh": 0.99891,
+    "stage": "fresh"
+   }
+  ]
+ },
+ "inv2": {
+  "pine_log": 2,
+  "meat_raw": 1,
+  "smoked_meat": 1,
+  "seed_lettuce": 1
+ },
+ "obs": {
+  "pre": {
+   "rt": 1797036317829,
+   "w": 1797036317828,
+   "econ": 1,
+   "f": 1247941,
+   "ep": 0,
+   "cv": 23
+  },
+  "post0": {
+   "rt": 1797036318829,
+   "w": 1797065118828,
+   "econ": 1,
+   "f": 1247941,
+   "ep": 28800034,
+   "cv": 23
+  },
+  "postLast": {
+   "rt": 1797036421263,
+   "w": 1797065221263,
+   "econ": 1,
+   "f": 1247941,
+   "ep": 28800034,
+   "cv": 23
+  },
+  "econSeq": [
+   {
+    "econ": 1,
+    "s": 0.9
+   }
+  ],
+  "maxBlockPre": 30738,
+  "blocksPost": [
+   {
+    "s": 55.4,
+    "ms": 2461
+   }
+  ],
+  "errs": [],
+  "jumpLines": [
+   "[hanbando] ⏯ [T2097] 얼었다 깸 — 벽시계 틈 480.0분 · epoch 0 → 28800034(쌓인 밀림 8.00시간)",
+   "T2104J jump 28800000 ms · 합 28800000",
+   "[hanbando] - botT2097 (p436)  total=431",
+   "[hanbando] WS CONN attempt: observer=false url=/?username=botT2097&password=pw2097pw&color=%23a05a20 from=127.0.0.1",
+   "[hanbando] 로그인: botT2097 (botT2097) tribe=없음 spawn=(31280,60944)",
+   "[hanbando] + botT2097 (p437) @ (31280, 60944)  total=432"
+  ]
+ },
+ "exit1": 0,
+ "reboot": {
+  "ok": true,
+  "ms": 2990
+ },
+ "z3": {
+  "jump": 0,
+  "t2097": "T2097] 멈춘 날에서 잇기 — 꺼져 있던 시간 0.0분 · epoch 28800034 → 28800828(쌓인 밀림 8.00시간)",
+  "unc": 0
+ },
+ "obs3": {
+  "rt": 1797036445715,
+  "w": 1797065245714,
+  "econ": 1,
+  "f": 1247941,
+  "ep": 28800828,
+  "cv": 23
+ },
+ "exit2": 0,
+ "gran": {
+  "villages": 51,
+  "pop": 408,
+  "day": 1,
+  "foodKg": 18688.4,
+  "grainEqKg": 18530.5
+ }
+}

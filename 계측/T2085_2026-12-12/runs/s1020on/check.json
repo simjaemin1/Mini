@@ -1,0 +1,38 @@
+{
+ "base": "계측/서버기준선_2026-12-09_bandit.json",
+ "plan": {
+  "1020": 400
+ },
+ "seeds": [
+  1020
+ ],
+ "sec": 1153,
+ "per": {
+  "1020": {
+   "seed": 1020,
+   "code": 0,
+   "sec": 1153
+  }
+ },
+ "res": {
+  "1020": {
+   "same": false,
+   "sideDay": 21,
+   "sideFields": [
+    "_mkt"
+   ],
+   "econDay": 13,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  }
+ }
+}

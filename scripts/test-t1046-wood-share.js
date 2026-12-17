@@ -55,6 +55,9 @@ if (process.env.T1046_SUB === '1') {
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const SRC = fs.readFileSync(path.join(ROOT, 'sim', 'economy-sim.js'), 'utf8');
+// ★[T2077 · 2026-12-12] T2061(`T2061_SCALE_HOUSE_FIRST` · 끔 기본) 의 `t2061HouseNet` 은 피커 `★주거 압박` 줄의 첫 갈래를 일부러 그대로 옮긴 사본(같은 `_hPick` 한 줄) —
+//   아래 "읽는 자리 하나 · 부름 두 자리" 단언은 그 사본 한 줄을 빼고 센다(사본이 아닌 새 읽는 자리가 생기면 그대로 빨강).
+const SRC1 = SRC.replace(/(\nfunction t2061HouseNet\([^\n]*\n)  const _hPick = T1046_WOOD_SHARE \? t1373Hcap\(v\) : \(T958_HOUSE_REAL && v\._t958Plan !== undefined\) \? v\._t958Plan : v\.housing;\n/, '$1');
 const sub = (env) => { const e = Object.assign({}, process.env, env, { T1046_SUB: '1' }); delete e.NODE_OPTIONS; if (!('T1046_WOOD_SHARE' in env)) delete e.T1046_WOOD_SHARE;
   const t = execFileSync(process.execPath, [__filename], { env: e, stdio: 'pipe', maxBuffer: 64 << 20 }).toString().trim(); return JSON.parse(t.split('\n').filter((l) => l.startsWith('{')).pop()); };
 
@@ -63,13 +66,13 @@ console.log('① 술어');
 ok(/const T1046_WOOD_SHARE = \(typeof process !== 'undefined' && process\.env && process\.env\.T1046_WOOD_SHARE === '1'\);/.test(SRC), "`T1046_WOOD_SHARE` 는 `=== '1'` — 끔 기본(미설정 · 그 밖 · 브라우저 = 끔)");
 ok((SRC.match(/process\.env\.T1046_WOOD_SHARE/g) || []).length === 1, 'env 를 읽는 자리 하나', (SRC.match(/process\.env\.T1046_WOOD_SHARE/g) || []).length);
 ok(/^\s+T1046_WOOD_SHARE,/m.test(SRC), 'econ 이 내보낸다');
-{ const L = SRC.split('\n').filter((l) => /T1046_WOOD_SHARE/.test(l) && !/^\s*\/\//.test(l) && !/^const T1046_WOOD_SHARE/.test(l) && !/^\s+T1046_WOOD_SHARE,/.test(l));
+{ const L = SRC1.split('\n').filter((l) => /T1046_WOOD_SHARE/.test(l) && !/^\s*\/\//.test(l) && !/^const T1046_WOOD_SHARE/.test(l) && !/^\s+T1046_WOOD_SHARE,/.test(l));
   ok(L.length === 1 && /const _hPick = T1046_WOOD_SHARE$/.test(L[0].trimEnd()), '읽는 자리는 안전망 `_hPick` 한 줄', `${L.length}줄`); }
 { const cap = 'Math.min(v.housing !== undefined ? v.housing : Infinity, v._mapBeds !== undefined ? v._mapBeds : Infinity)';
   // ★[T1373 2026-11-18] 두 자리(출생 문 `_hcap` · 안전망 `_hPick` 켬 갈래)가 한 함수 `t1373Hcap(v)` 를 부른다 — 식(econ 주거 ∧ 지은 침상)은 그 함수 안 한 자리
   //   (T1373 켬이면 집터 수 × 가구원도 같이 — 두 자리가 같은 상한을 읽는 것은 그대로 · 새 수 0). 종전 단언 "같은 글자 두 자리"를 "같은 함수 두 자리 + 식 한 자리"로 옮겼다.
   const hc = SRC.split('\n').filter((l) => l.includes(cap));
-  const call = SRC.split('\n').filter((l) => /t1373Hcap\(v\)/.test(l) && !/^\s*\/\//.test(l) && !/^function /.test(l));
+  const call = SRC1.split('\n').filter((l) => /t1373Hcap\(v\)/.test(l) && !/^\s*\/\//.test(l) && !/^function /.test(l));
   ok(hc.length === 1 && /^\s+const h = Math\.min/.test(hc[0]) && call.length === 2 && call.some((l) => /const _hcap = t1373Hcap\(v\);/.test(l)) && call.some((l) => /^\s+\? t1373Hcap\(v\)/.test(l)),
     '켬 갈래의 식 = 출생 문 `_hcap` 의 식(두 자리가 같은 함수 `t1373Hcap` · 식은 그 안 한 자리 · 새 수 0)', `식 ${hc.length}자리 · 부름 ${call.length}자리`);
   ok(/: \(T958_HOUSE_REAL && v\._t958Plan !== undefined\) \? v\._t958Plan : v\.housing;/.test(SRC), '끔 갈래 = 종전 글자(T966 계획 주거)'); }

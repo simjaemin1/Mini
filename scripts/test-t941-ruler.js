@@ -66,7 +66,7 @@ ok(bait2 !== src && k && k.T941_BATTLE_DAY === null, '[미끼 · T959] T941 줄�
   ok(a && b && c && a.T990_ECON_DAY === '1' && b.T990_ECON_DAY === '1' && c.T990_ECON_DAY === '0'
     && /const T990_ECON_DAY = process\.env\.T990_ECON_DAY !== '0';/.test(Z) && /if \(T990_ECON_DAY && Roads\.setEconDay\) Roads\.setEconDay\(/.test(Z)
     && /const day = _t990Day \? S\.lastDay : Math\.floor\(\(now - S\.epoch\) \/ S\.dayMs\);/.test(Rd)
-    && /dayRoads: T990_ECON_DAY \? \(\) => Roads\.dayTick\(\) : null,/.test(Z)
+    && /dayRoads: T990_ECON_DAY \? \(SimVillages\.T2103_VOC_MEMO \? [^\n]*? : \(\) => Roads\.dayTick\(\)\) : null,/.test(Z)
     && (fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8').match(/if \(state\.deps\.dayRoads\) add/g) || []).length === 2
     && /const _npcOreNow = \(\) => \{ if \(T990_ECON_DAY\)/.test(Z) && (Z.match(/= _npcOreNow\(\)/g) || []).length === 3
     && /\n  if \(T990_ECON_DAY\) \{\n    const now = _npcOreNow\(\);/.test(Z),

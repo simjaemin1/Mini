@@ -132,13 +132,13 @@ ok(/function sepNpcs\(dt\) \{\n  if \(T1599_Q\) return _sepNpcs5\(dt\);\n  let G
 ok(count(ZS, 'b.ch >= c5 - 1') === 1, '① 건넘 ⓒ ⓓ — 9칸 버킷이 바뀌었으면(`b.ch >= c5 - 1`) 안 건넌다, 한 곳', 'n=' + count(ZS, 'b.ch >= c5 - 1'));
 ok(count(ZS, 'b.q[w] = -1;') === 1, '① `_q5Put` 가 자리가 바뀌면 고요 도장을 지운다(`b.q[w] = -1;`), 한 곳', 'n=' + count(ZS, 'b.q[w] = -1;'));
 const BCS = fs.readFileSync(path.join(SV, 'body-cols.js'), 'utf8');
-ok(count(BCS, 'const DOOR = ON || (/^[3-9]v?$/.test(_AWR));') === 1, '① 자리 쓰기 문(`body-cols.js` `DOOR`)이 값 3 이상 전부에서 선다(옛 `[3-4]` 는 값 5 를 빠뜨려 깨움 문이 꺼졌다 — 5v 가 `zcol` 어긋남을 셌다)');
+ok(count(BCS, 'const DOOR = /^[3-9]v?$/.test(_AWR);') === 1, '① 자리 쓰기 문(`body-cols.js` `DOOR`)이 값 3 이상 전부에서 선다(옛 `[3-4]` 는 값 5 를 빠뜨려 깨움 문이 꺼졌다 — 5v 가 `zcol` 어긋남을 셌다)');
 ok(count(ZS, 'if (B.q[W] === c5 - 1) {') === 1 && count(ZS, 'AW.st.qskip++') === 1 && count(ZS, 'AW.st.qeval++') === 1, '① 건넘 갈래 하나(도장 = 지난 판) · 건넘 셈 · 셈한 셈');
 
 // ── 자식 돌리기 ─────────────────────────────────────────────────────────────────
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1599-'));
 let runN = 0;
-const cleanEnv = (env) => { const e = Object.assign({}, process.env); for (const k of ['T1498_AWAKE', 'T1145_XY_COLS', 'T1348_LOOP', 'T1322_PREFILTER', 'T774_ACTIVE_COL']) delete e[k]; return Object.assign(e, env); };
+const cleanEnv = (env) => { const e = Object.assign({}, process.env); for (const k of ['T1498_AWAKE', 'T1348_LOOP', 'T1322_PREFILTER', 'T774_ACTIVE_COL']) delete e[k]; return Object.assign(e, env); };
 function arm(env, zf) {
   const of = path.join(TMP, 'out-' + (++runN) + '.json');
   const r = spawnSync(process.execPath, [__filename, '--child', zf || ZF, of], { env: cleanEnv(env), encoding: 'utf8', maxBuffer: 1 << 28 });

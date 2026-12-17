@@ -1,0 +1,34 @@
+[
+ [
+  1.3,
+  "page"
+ ],
+ [
+  1.8,
+  "단추: disabled vis 나루터로 가기"
+ ],
+ [
+  31.5,
+  "단추: vis 나루터로 가기"
+ ],
+ [
+  31.9,
+  "click true"
+ ],
+ [
+  31.9,
+  "{\"nl\":\"\",\"lobby\":\"none\",\"auth\":\"\",\"health\":\"ok: 꺼짐  orders: 꺼짐  players: 꺼짐  uptime: 꺼짐\",\"pid\":null}"
+ ],
+ [
+  33.1,
+  "{\"nl\":\"\",\"lobby\":\"none\",\"auth\":\"\",\"health\":\"ok: 꺼짐  orders: 꺼짐  players: 꺼짐  uptime: 꺼짐\",\"pid\":\"p5951\"}"
+ ],
+ [
+  33.1,
+  "입장(myPid)"
+ ],
+ [
+  27.9,
+  "존 /health 200"
+ ]
+]

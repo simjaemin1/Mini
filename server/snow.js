@@ -55,6 +55,40 @@
  *   제품: `module.exports` 가 정본 `./weather` 에 묶인 하나를 낸다.
  *   하네스: 씨앗을 갈아 끼운 **새 사본**(`test-weather` `loadWeather` 문법)을 넣어 3시드를 잰다.
  */
+// ★★[T1997 2026-12-09 · S3 · T1980 회부 1] **먼 날 · 뒤로 물음 — 눈이 늘 0 인 여름 날부터 굴린다**(늘 켬 · 값 무변 · 손잡이 0 · 새 수 0).
+//   종전: 메모(`_d` · `_v`)보다 앞 날을 물으면 날 0 부터 다시 굴렸다 → 날 번호가 1970 년부터 세는 존(`test-t1118-rack-age`)은 첫 물음이 19 초.
+//   눈은 해마다 여름에 다 녹아 **정확히 0** 이 된다(`max(0, …)` + 쌓임 0 · 계약 ③ "여름엔 0") ⇒ S(d) 는 d 앞의 가장 가까운 "여름 첫날" s 에서
+//   S(s) = 0 으로 굴려도 날 0 부터와 비트로 같다.
+//   그 날 = 달력 정본(`events.calendarOf` · 윤해 있음 — 날 번호를 365 로 나눈 나머지는 해마다 밀린다)이 정한 여름 첫날의 해 안 날(여기서 수를 안 적는다).
+//   표(`계측/T1997_2026-12-09/여름0_표.json`): 해 1 ~ 21 · 3,366 ~ 3,370(123만 날 앞뒤 두 해) 모든 온 해에서 두 모형(0..1 · 물 mm) 다 0 인 해 안 날 = 102 ~ 284 ∋ 여름 첫날 151.
+//   멀리 뛸 때(앞으로 한 해 넘게 · 또는 뒤로)만 옮긴다 — 날마다 한 걸음 미는 보통 길은 종전 그대로(달력도 안 부른다).
+let _Ev, _t1997Doy, _t1997Yd;
+function _t1997Cal() {   // 달력 정본 · 여름 첫날의 해 안 날 · 한 해 날 수 — 처음 한 번만 센다
+  if (_Ev === undefined) {
+    try { _Ev = require('./events'); } catch (e) { _Ev = null; }
+    if (_Ev && typeof _Ev.calendarOf === 'function') {
+      try { let k = 0; const c0 = _Ev.calendarOf(0); _t1997Yd = c0.yearDays; while (k <= _t1997Yd && _Ev.calendarOf(k).season !== 'summer') k++; _t1997Doy = k <= _t1997Yd ? _Ev.calendarOf(k).dayOfYear : undefined; } catch (e) { _t1997Doy = undefined; }
+    }
+    if (!Number.isFinite(_t1997Doy) || !Number.isFinite(_t1997Yd)) _Ev = null;
+  }
+  return _Ev;
+}
+function _t1997ZeroBefore(d) {   // d 이하에서 가장 가까운 "늘 0 인 날"(없으면 -1 = 날 0 부터)
+  const E = _t1997Cal(); if (!E) return -1;
+  let c = null; try { c = E.calendarOf(d); } catch (e) { c = null; }
+  if (!c || !Number.isFinite(c.yearStart)) return -1;
+  let s = c.yearStart + _t1997Doy;
+  if (s > d) { let p = null; try { p = E.calendarOf(c.yearStart - 1); } catch (e) { p = null; } if (!p || !Number.isFinite(p.yearStart)) return -1; s = p.yearStart + _t1997Doy; }
+  return s > 0 && s <= d ? s : -1;   // 달력이 음수 날을 날 0 해로 접어도(첫 해) d 뒤 날은 안 낸다
+}
+/** 메모를 옮길 자리 — 멀리 뛰거나 뒤로 갈 때만(옮기면 그 날의 값 0 에서 다시 굴린다). */
+function _t1997Seek(memoD, d) {
+  if (!(d < memoD || (_t1997Cal() && d - memoD > _t1997Yd))) return null;
+  const s = _t1997ZeroBefore(d);
+  if (s < 0) return d < memoD ? 0 : null;          // 0 인 날이 d 앞에 없다(첫 해) — 뒤로면 종전처럼 날 0 부터
+  if (d < memoD || s > memoD) return s;
+  return null;
+}
 function make(W) {
   const T0 = 0;                                     // ℃ — 물의 어는점(물리 · 위 표)
   /** 그날 밤에 쌓이는 몫 — 강수가 있고 **밤 기온이 어는점 아래**면 강도 그대로. */
@@ -80,7 +114,7 @@ function make(W) {
   /** 날 `day` 내내 보이는 적설(0..1 · 날것). 하루에 한 걸음씩 민다. */
   function at(day) {
     const d = Math.max(0, day | 0);
-    if (d < _d) { _d = 0; _v = 0; }                  // 뒤로 가면 처음부터(답은 같다 · 느려질 뿐)
+    const _s = _t1997Seek(_d, d); if (_s !== null) { _d = _s; _v = 0; }   // ★[T1997] 멀리 · 뒤로 = 늘 0 인 한여름 날부터(종전: 뒤로 가면 날 0 부터)
     while (_d < d) { _v = stepOf(_v, _d); _d++; }
     return _v;
   }
@@ -198,7 +232,7 @@ function makeMm(W) {
   /** 날 `day` 내내 쌓인 눈의 물 mm(날것). */
   function at(day) {
     const d = Math.max(0, day | 0);
-    if (d < _d) { _d = 0; _v = 0; }
+    const _s = _t1997Seek(_d, d); if (_s !== null) { _d = _s; _v = 0; }   // ★[T1997] 위 `make` 의 `at` 과 같은 길
     while (_d < d) { _v = stepOf(_v, _d); _d++; }
     return _v;
   }
@@ -235,4 +269,4 @@ function makeMm(W) {
 }
 
 const _W = require('./weather');
-module.exports = Object.assign(make(_W), { make, makeMm, mm: makeMm(_W), coverOf, depthOfCover, SURF_H, SURF_REF, MM, PRECIP_MM });
+module.exports = Object.assign(make(_W), { make, makeMm, _t1997ZeroBefore, _t1997Doy: () => (_t1997Cal(), _t1997Doy), mm: makeMm(_W), coverOf, depthOfCover, SURF_H, SURF_REF, MM, PRECIP_MM });

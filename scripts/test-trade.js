@@ -17,6 +17,7 @@
 //
 // 실행: node scripts/test-trade.js
 'use strict';
+if (process.env.T1725_WOOD_NEED == null) process.env.T1725_WOOD_NEED = '0';   // ★[T2203] 자급 나무 당김 끔(T1725) 켬 기본 전의 판 — 이 하네스는 나무 당김을 재지 않는다(옛 커밋 econ 과 견주는 판 · 작은 판 세계가 갈림)
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
 const path = require('path');
 const fs = require('fs');
@@ -206,18 +207,21 @@ const itemOf = (res) => { const r = rowOf(res); return r ? (r.give[0] || r.item)
     ok(!!same.err, '★⑤ 같은 물건끼리는 거절', same.err || '');
     const nope = Q('does_not_exist', Bb, 1);
     ok(!!nope.err, '★⑤ 없는 재화도 거절', nope.err || '');
-    // 잠긴 품목 — 열린 의뢰의 보상 품목은 마을이 팔지 않는다
+    // ★[T2172] 잡아 둔 양 — 열린 의뢰가 약속한 **양만큼은** 마을이 팔지 않는다(품목째가 아니라 · 계약 보호)
     const led = V.eventLedger;
     const board = led ? (led.board(CV.id) || []) : [];
-    const locked = T.lockedRewards(led, CV.id);
-    say(`    열린 의뢰 ${board.length}건 · 보상으로 잠긴 품목 ${locked.size ? [...locked].join(',') : '없음'}`);
-    if (locked.size) {
-      const lk = [...locked][0];
+    const resv = T.reservedRewards(led, CV.id);
+    say(`    열린 의뢰 ${board.length}건 · 삯으로 잡아 둔 양 ${resv.size ? [...resv].map(([k, n]) => k + ' ' + n).join(',') : '없음'}`);
+    if (resv.size) {
+      const [lk, n] = [...resv][0];
       const q = Q(A, lk, 1);
-      ok(!!q.err && /삯|잡아 둔|못 판다/.test(q.err), '★★⑤ **게시판이 약속한 삯은 팔지 않는다**(계약 보호)', q.err);
+      const stock = +((V.villageByDbId(CV.id).econ.storage || {})[lk] || 0);
+      const capU = q.err ? 0 : ((q.capU != null) ? q.capU : q.cap);
+      ok(q.err ? /잡아 둔 양을 빼면/.test(q.err) || /시세|치를|바꿀/.test(q.err) : capU <= Math.max(0, stock - n) + 1e-9,
+        '★★⑤ **게시판이 약속한 삯만큼은 팔지 않는다**(계약 보호 · 내줄 수 있는 양 ≤ 곳간 − 잡아 둔 양)', q.err || `상한 ${capU} · 곳간 ${stock.toFixed(1)} · 잡아 둔 ${n}`);
     } else {
-      ok(T.tradableOut(led, CV.id).size > 0 && typeof T.lockedRewards === 'function',
-        '★⑤ (지금 열린 의뢰가 없어 잠긴 품목 없음 — 잠금 함수는 배선돼 있다)',
+      ok(T.tradableOut(led, CV.id).size > 0 && typeof T.reservedRewards === 'function',
+        '★⑤ (지금 열린 의뢰가 없어 잡아 둔 양 없음 — 잡아 두는 함수는 배선돼 있다 · 상황 판은 test-t2172)',
         '★이 절은 의뢰가 있을 때만 실검사가 된다');
     }
   }

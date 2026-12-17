@@ -521,6 +521,8 @@ async function waitHttp(url, tries = 600) {
       const lent = new Set();
       for (const g of Object.values((L && L['_갈래']) || {})) if (g && g.icon && ICON_RENDERED.has(g.icon) && Array.isArray(g.items)) for (const k of g.items) lent.add(k);
       for (const [k, s] of Object.entries((L && L['_같은물건']) || {})) if (k !== '_' && typeof s === 'string' && ICON_RENDERED.has(s)) lent.add(k);
+      // ★[T2126 · T2051 뒤 빨강] 셋째 빌림 표 `_가공같은그림`(훈제 사냥 고기 → 훈제육)도 클라 `43-i-icon.js:144` 가 읽는다 — 빼지 않으면 `smoked_meat_game` 을 골라 "점선 아님"으로 빨갰다.
+      for (const [k, s] of Object.entries((L && L['_가공같은그림']) || {})) if (k !== '_' && typeof s === 'string' && ICON_RENDERED.has(s)) lent.add(k);
       return src.find((k) => !ICON_RENDERED.has(k) && !lent.has(k) && !/^item_/.test(k) && /^[a-z_]+$/.test(k)) || null;
     });
     ok(!!probe, '★⑪ⓑ (상황) 아직 안 구운 품목을 하나 골랐다 — 없으면 아래 점선 칸 판정이 뜻이 없다', String(probe));

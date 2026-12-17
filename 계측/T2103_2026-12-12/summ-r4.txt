@@ -1,0 +1,19 @@
+
+== r4 · 놀이 27.2분 · 날 마감(listen 뒤 초) 1385 · 50ms 넘음 29 · 100 17 · 500 3 · 1초 3 · 입장 앞(부팅) 6개 최대 18839
+  교역로(다시 셈 · 걸음 길): 11개 · 합 3309 ms · 최대 357
+  저장(원자 저장): 2개 · 합 3263 ms · 최대 1711
+  날 마감 · econ 캐러밴(econ:caravan): 2개 · 합 1606 ms · 최대 1313
+  날 마감 · 그 밖 하루 조각: 6개 · 합 482 ms · 최대 176
+  캐러밴 몸(걷기 · 길 다시 찾기): 1개 · 합 321 ms · 최대 321
+  GC: 4개 · 합 261 ms · 최대 79
+  날 마감 · 도적 하루: 1개 · 합 117 ms · 최대 117
+  그 밖: 1개 · 합 69 ms · 최대 69
+  접속 · 청크: 1개 · 합 56 ms · 최대 56
+   1711 ms @160.1s  · 저장(원자 저장) | _warSnapAtomicSave villages.js:26848 · self saveVillagesAndMeta zone-local-db.js:906 350 ; _t1340Enc villages.js:1672 332
+   1552 ms @1545.8s 마감 +160.9초 · 저장(원자 저장) | _warSnapAtomicSave villages.js:26848 · self _t1340Enc villages.js:1672 321 ; (garbage collector) 238
+   1313 ms @101.6s  · 날 마감 · econ 캐러밴(econ:caravan) | dayExposure spoil.js:530 · self rateAtC spoil.js:486 537 ; solarFrac calendar.js:108 150
+   357 ms @342.7s  · 교역로(다시 셈 · 걸음 길) | w.isBlocked villages.js:11461 · self isTerrainBlockedLocal zone.js:2929 93 ; w.edgeBlk villages.js:11462 53
+   347 ms @336.6s  · 교역로(다시 셈 · 걸음 길) | w.isBlocked villages.js:11461 · self isTerrainBlockedLocal zone.js:2929 88 ; w.edgeBlk villages.js:11462 57
+   336 ms @350.3s  · 교역로(다시 셈 · 걸음 길) | isTerrainBlockedLocal zone.js:2929 · self isTerrainBlockedLocal zone.js:2929 102 ; w.edgeBlk villages.js:11462 48
+   332 ms @334.5s  · 교역로(다시 셈 · 걸음 길) | (anon) villages.js:5435 · self isTerrainBlockedLocal zone.js:2929 89 ; isDitchTileLocal zone.js:2702 51
+   328 ms @340.8s  · 교역로(다시 셈 · 걸음 길) | (anon) villages.js:5435 · self isTerrainBlockedLocal zone.js:2929 91 ; w.edgeBlk villages.js:11462 55

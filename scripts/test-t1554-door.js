@@ -9,7 +9,7 @@
 //   ① 정적 — 네 파일(zone · villages · war-live · war-snapshot-host)의 몸 x · y 쓰기 자리가 전부 쓰기 문(`T1554_W` 켬 갈래 `BC.w` · `wx` · `wy`)을 지나거나 몸이 아닌 것으로 적혀 있다(표 = `T1554_TABLE=<파일>`)
 //   ② 동적 — 대본 600 틱(씨앗 고정): 들고 남(spawn · delete · 같은 열쇠 다른 몸 · 차례 되돌림) · 사람 걸음 · 활성 집합 바뀜(바뀐 글자 · 같은 글자 새 객체 · 차례만 바뀜) ·
 //      주민 걸음 · 잠든 주민이 가끔 움직임(캐러밴 꼴 — 활성 밖 · 활성 안으로 들어옴) · 체력 · 넘김 중.
-//      종전 글자(a23a76c57 의 `_rebuildSpatialInc` · `sepNpcs` — 이 파일에 박음) ↔ 끔 ↔ 값 3 ↔ 값 3v ↔ (T1145 열 켬 + 3): 틱마다
+//      종전 글자(a23a76c57 의 `_rebuildSpatialInc` · `sepNpcs` — 이 파일에 박음) ↔ 끔 ↔ 값 3 ↔ 값 3v: 틱마다
 //      ⓐ 색인 줄(항목 차례 · x · y · 둘레 질의 차례) ⓑ 칸 열(몸 차례 · 청크 · 활성) ⓒ T774 열(x · y · 정체) ⓓ 밀기 뒤 주민 자리 비트가 같다.
 //      ③ 값 3 은 실제로 건넜다(`zskip` · `sskip` > 0 · 깨움 · 판 수) · 3v 어긋남 0.
 //   ★미끼 둘 [T1356 규약 — 바꾼 자리 1곳 · 그 판정 줄이 빨강]:
@@ -144,10 +144,10 @@ if (process.argv[2] === '--child') {
   const cut = (a, b) => { const i = Z.indexOf(a), j = Z.indexOf(b, i); if (i < 0 || j < 0) throw new Error('자를 자리 없음: ' + a.slice(0, 40)); return Z.slice(i, j); };
   const W = 1000, H = 1000, CS = 100;
   const players = SS.newPlayers(), npcs = SS.newNpcs();
-  const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1, T1145_XY_COLS = BC.ON;
-  const T1554_Z = mode === 'new' && T1498_AW1 && AW.LEVEL >= 3;   // ★[T1584] zone 의 지금 식과 같다 — `!T1145_XY_COLS` 는 뺐다(`bindMap` 이 PMap 문을 지난다 · T1554 회부 2)
+  const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1;
+  const T1554_Z = mode === 'new' && T1498_AW1 && AW.LEVEL >= 3;   // zone 의 지금 식과 같다
   const ctx = { players, npcs, mobs: new Map(), SS, AW, BC, Quadtree, QuadtreeInc, process, console, Math, Object, Float64Array, Number, Infinity,
-    T1145_XY_COLS, T1554_W: mode === 'new' ? BC.DOOR : false, T1554_Z, T1554_ZV: T1554_Z && AW.VERIFY, T1584_B: false, T1584_BV: false, T1599_Q: false, T1599_QV: false, _CK: { bver: () => 1 }, T1498_AW2: T1498_AW1 && AW.LEVEL >= 2, T676_STAMP: true, T1322_PF: false, _t1322Touch: () => {},
+    T1145_XY_COLS: false /* 종전 글자(OLD_SEP) 몫 — 손잡이는 T1922 에서 걷음 · 늘 끔 */, T1554_W: mode === 'new' ? BC.DOOR : false, T1554_Z, T1554_ZV: T1554_Z && AW.VERIFY, T1584_B: false, T1584_BV: false, T1599_Q: false, T1599_QV: false, _CK: { bver: () => 1 }, T1498_AW2: T1498_AW1 && AW.LEVEL >= 2, T676_STAMP: true, T1322_PF: false, _t1322Touch: () => {},
     COLL_TYPES: new Set(), chunkManager: { chunkSize: CS, keyOf: (cx, cy) => cx + '_' + cy, chunks: new Map() },
     isTerrainBlockedLocal: (x, y) => Math.floor(x / 10) % 13 === 5 && Math.floor(y / 10) % 3 === 0,
     isBlockedByWall: (x, y, ox, oy) => Math.floor(x / 25) === 17 && Math.floor(ox / 25) !== 17 };
@@ -309,7 +309,7 @@ if (process.env.T1554_TABLE) { fs.writeFileSync(process.env.T1554_TABLE, '파일
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1554-'));
 let runN = 0;
 function run(env, zf, mode, bait) {
-  const e = Object.assign({}, process.env); delete e.T1498_AWAKE; delete e.T1145_XY_COLS; delete e.T1348_LOOP; delete e.T1322_PREFILTER; delete e.T774_ACTIVE_COL; Object.assign(e, env);
+  const e = Object.assign({}, process.env); delete e.T1498_AWAKE; delete e.T1348_LOOP; delete e.T1322_PREFILTER; delete e.T774_ACTIVE_COL; Object.assign(e, env);
   const of = path.join(TMP, 'out-' + (++runN) + '.json');
   const r = spawnSync(process.execPath, [__filename, '--child', zf, mode, bait || '', of], { env: e, encoding: 'utf8', maxBuffer: 1 << 28 });
   try { return JSON.parse(fs.readFileSync(of, 'utf8')); } catch (x) { return { err: 'no-output ' + (r.stderr || '').slice(0, 700) }; }
@@ -320,21 +320,19 @@ const COMP = [['idx', 'ⓐ 색인 줄(항목 차례 · x · y · 둘레 질의 �
 const sameC = (A, B, c) => !!A && !!B && !A.err && !B.err && A.trace.length === B.trace.length && A.trace.every((row, i) => row[c] === B.trace[i][c]);
 const firstDiff = (A, B, c) => { if (!A || !B || A.err || B.err) return '(판 없음)'; const i = A.trace.findIndex((row, k) => row[c] !== B.trace[k][c]); return i < 0 ? '' : `틱 ${i}`; };
 
-console.log('\n② 동적 — 종전 글자 ↔ 끔 ↔ 값 3 ↔ 값 3v ↔ (T1145 열 켬 + 3): 600 틱 · 틱마다 같다');
+console.log('\n② 동적 — 종전 글자 ↔ 끔 ↔ 값 3 ↔ 값 3v: 600 틱 · 틱마다 같다');
 const OLD = run({ T1498_AWAKE: '0' }, ZF, 'old'), OFF = run({ T1498_AWAKE: '0' }, ZF, 'new'),   // ★[T1603] 켬 기본 3 — 끔은 '0'
-      ON3 = run({ T1498_AWAKE: '3' }, ZF, 'new'), ON3V = run({ T1498_AWAKE: '3v' }, ZF, 'new'), XY = run({ T1498_AWAKE: '3', T1145_XY_COLS: '1' }, ZF, 'new');
-ok(![OLD, OFF, ON3, ON3V, XY].some((x) => x.err), '[전제] 다섯 판이 돌았다', [OLD, OFF, ON3, ON3V, XY].map((x) => x.err || 'ok').join(' · '));
-ok(OLD.door === false && OFF.door === false && ON3.door === true && ON3.on3 === true && ON3V.on3 === true && XY.door === true && XY.on3 === true && OFF.on3 === false, '[전제] 손잡이 — 쓰기 문은 값 3 · 열 켬에서만 서고 · 거름은 값 3 · 3v · 열 켬 + 3 에서 선다(T1584 — bindMap 이 PMap 문을 지난다)', `${OLD.door}/${OFF.door}/${ON3.door}/${ON3.on3}/${XY.door}/${XY.on3}`);
+      ON3 = run({ T1498_AWAKE: '3' }, ZF, 'new'), ON3V = run({ T1498_AWAKE: '3v' }, ZF, 'new');
+ok(![OLD, OFF, ON3, ON3V].some((x) => x.err), '[전제] 네 판이 돌았다', [OLD, OFF, ON3, ON3V].map((x) => x.err || 'ok').join(' · '));
+ok(OLD.door === false && OFF.door === false && ON3.door === true && ON3.on3 === true && ON3V.on3 === true && OFF.on3 === false, '[전제] 손잡이 — 쓰기 문은 값 3 에서만 서고 · 거름은 값 3 · 3v 에서 선다(T1922 — 열 켬 판은 손잡이와 함께 걷음)', `${OLD.door}/${OFF.door}/${ON3.door}/${ON3.on3}/${ON3V.on3}`);
 const ev = ON3.ev || {};
 ok(ev.spawn > 10 && ev.del > 10 && ev.rekey > 3 && ev.reorder > 5 && ev.humanMove > 500 && ev.hop >= 2 && ev.walk > 2000 && ev.dormMove > 50 && ev.jumpIn >= 20 && ev.actSwap > 20 && ev.actCopy > 20 && ev.actReorder > 10 && ev.sepSwap > 15, '[전제] 대본이 갈래를 다 밟았다 — 들고 남 · 같은 열쇠 다른 몸 · 차례 되돌림 · 사람 걸음 · 먼 뜀 · 주민 걸음 · 잠든 주민 움직임 · 활성 안으로 뜀 · 활성 집합 바뀜 셋', JSON.stringify(ev));
-const PAIRS = [['끔 = 종전 글자', OLD, OFF], ['값 3 = 끔', OFF, ON3], ['값 3v = 끔', OFF, ON3V], ['열 켬 + 3 = 끔', OFF, XY]];
+const PAIRS = [['끔 = 종전 글자', OLD, OFF], ['값 3 = 끔', OFF, ON3], ['값 3v = 끔', OFF, ON3V]];
 for (const [nm, A, B] of PAIRS) for (const [c, label] of COMP) ok(sameC(A, B, c), `② ${nm} — ${label}`, sameC(A, B, c) ? '' : firstDiff(A, B, c));
 const s3 = ON3.st || {}, sv = ON3V.st || {};
 ok(s3.zskip > 1000 && s3.sskip > 500 && s3.zfast > 100 && s3.zfull > 20 && s3.sfast > 100 && s3.zwake > 20 && s3.zdrain > 500, '③ 값 3 은 실제로 건넜다 — 색인 · 밀기 · 깨움 · 판(빠른 길 · 몸 전부 본 길)', `zfast ${s3.zfast} zfull ${s3.zfull} zskip ${s3.zskip} sfast ${s3.sfast} sskip ${s3.sskip} zwake ${s3.zwake} zdrain ${s3.zdrain}`);
 ok(sv.zv >= 590 && sv.zvbad === 0 && sv.zskip > 1000, '③ 값 3v — 틱마다 종전 길로 다시 셈해 견줌 · 어긋남 0', `zv ${sv.zv} zvbad ${sv.zvbad} zskip ${sv.zskip}`);
 ok((OFF.st || {}).zskip === 0 && (OFF.st || {}).sskip === 0, '③ 끔은 아무것도 안 건넜다(셈 0)', `끔 ${(OFF.st || {}).zskip}/${(OFF.st || {}).sskip}`);
-const sx = XY.st || {};
-ok(sx.zskip > 1000 && sx.sskip > 500 && sx.zwake > 20, '③ [T1584] 열 켬 + 3 도 이제 건넌다(T1554 회부 2 — bindMap 이 PMap 문을 지난다 · 틱마다 종전과 비트 같음은 위 ② "열 켬 + 3 = 끔" 네 줄)', `zskip ${sx.zskip} sskip ${sx.sskip} zwake ${sx.zwake}`);
 
 console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
 { const B3 = run({ T1498_AWAKE: '3' }, ZF, 'new', 'bypass'), B3V = run({ T1498_AWAKE: '3v' }, ZF, 'new', 'bypass');

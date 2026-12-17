@@ -1,0 +1,56 @@
+##### scripts/e2e-t1657-greet-resock.js #####
+Error: Cannot find module '/home/user/Mini-wb/scripts/scripts/e2e-t1657-greet-resock.js'
+  code: 'MODULE_NOT_FOUND',
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+  [까닭] │     at node:internal/main/run_main_module:36:49 {
+  [까닭] │   code: 'MODULE_NOT_FOUND',
+  [까닭] │   requireStack: []
+  [까닭] │ }
+  [까닭] │ Node.js v22.23.5
+  [소요] 0초
+  ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+##### scripts/test-t1553-welcome-box.js #####
+Error: Cannot find module '/home/user/Mini-wb/scripts/scripts/test-t1553-welcome-box.js'
+  code: 'MODULE_NOT_FOUND',
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+  [까닭] │     at node:internal/main/run_main_module:36:49 {
+  [까닭] │   code: 'MODULE_NOT_FOUND',
+  [까닭] │   requireStack: []
+  [까닭] │ }
+  [까닭] │ Node.js v22.23.5
+  [소요] 0초
+  ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+##### scripts/test-t1582-lack-order.js #####
+Error: Cannot find module '/home/user/Mini-wb/scripts/scripts/test-t1582-lack-order.js'
+  code: 'MODULE_NOT_FOUND',
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+  [까닭] │     at node:internal/main/run_main_module:36:49 {
+  [까닭] │   code: 'MODULE_NOT_FOUND',
+  [까닭] │   requireStack: []
+  [까닭] │ }
+  [까닭] │ Node.js v22.23.5
+  [소요] 0초
+  ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+##### scripts/e2e-handoff-proto.js #####
+Error: Cannot find module '/home/user/Mini-wb/scripts/scripts/e2e-handoff-proto.js'
+  code: 'MODULE_NOT_FOUND',
+  [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+  [까닭] │     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+  [까닭] │     at node:internal/main/run_main_module:36:49 {
+  [까닭] │   code: 'MODULE_NOT_FOUND',
+  [까닭] │   requireStack: []
+  [까닭] │ }
+  [까닭] │ Node.js v22.23.5
+  [소요] 0초
+  ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+
+=== 러너 요약 ===
+  통과 0: 없음
+  실패 4: scripts/e2e-t1657-greet-resock.js(rc=1) scripts/test-t1553-welcome-box.js(rc=1) scripts/test-t1582-lack-order.js(rc=1) scripts/e2e-handoff-proto.js(rc=1)
+  걸린 시간 상위(초): scripts/e2e-handoff-proto.js 0 · scripts/e2e-t1657-greet-resock.js 0 · scripts/test-t1553-welcome-box.js 0 · scripts/test-t1582-lack-order.js 0
+  걸린 시간 합: 하네스 0초 · 러너 전체 8초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 4번(앞 판이 남긴 아이 없음)
+exit 1

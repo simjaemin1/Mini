@@ -1,0 +1,71 @@
+{
+ "seed": 1020,
+ "days": 800,
+ "env": {
+  "T315_MAPBEDS": "0",
+  "T627_TRIP_DAY": null,
+  "VILLAGE_DAY_MS": "250",
+  "VILLAGE_NPC_CAP": "1",
+  "maxBodiesPerVil": 0,
+  "ENABLE_BANDITS": null,
+  "cand": {
+   "VILLAGE_CARAVAN_MAX": "0"
+  }
+ },
+ "eight": {
+  "pop": 7607,
+  "dead": 0,
+  "ever": 51,
+  "weapQ": 2178,
+  "expand": 12466,
+  "board": 3060,
+  "toolQ": 18117.1,
+  "preserve": 3096.2,
+  "grain": 95223
+ },
+ "dissolved": 0,
+ "empty": 0,
+ "deadTot": 2269,
+ "bandit": {
+  "conv": 0,
+  "exo": 0,
+  "starve": 0,
+  "disband": 12,
+  "denForm": 14,
+  "loot": 113,
+  "peak": 3
+ },
+ "bodyExit": {
+  "died": {
+   "starve": 0,
+   "old": 346,
+   "war": 975,
+   "bandit_other": 2
+  },
+  "walk": {
+   "bandit": 0,
+   "desert": 0,
+   "move": 3416
+  },
+  "other": {
+   "expedition": 0,
+   "road": 0,
+   "war": 0,
+   "captive": 89,
+   "wild": 0,
+   "cap": 11363,
+   "unknown": 0
+  },
+  "rot": 0,
+  "arrive": 6647,
+  "straight": 60,
+  "lost": 0,
+  "vanish": 0,
+  "noted": 2386,
+  "trimmed": 1951,
+  "warFieldX": 47,
+  "capFieldX": 0,
+  "lying": 348,
+  "walking": 4874
+ }
+}

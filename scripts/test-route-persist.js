@@ -40,6 +40,9 @@ const FB = require('./fixture-boot');   // ★T349 기동 기다리기 정본(�
 const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
 const DAY_MS = parseInt(process.env.ROUTE_DAY_MS || '', 10) || 3000;
+// ★[T2220 · T2211 표] 1판 하루 — 길 규칙 켬의 다시 파기 줄(T1952)은 마감 없는 틱에만 돈다. 3초 하루는 마감이 이어 붙어 줄이 하나도 안 빠진다(다시 팜 0 · 줄 85 ~ 152 · T2211)
+//   ⇒ 1판만 하루를 못 박는다(판정 밖 · 픽스처 · 20초 하루 = 줄이 그날 안에 빔 · T2211 두 판 다시 팜 6/6). `ROUTE_DAY1_MS` 로 바꿈.
+const DAY1_MS = parseInt(process.env.ROUTE_DAY1_MS || '', 10) || Math.max(DAY_MS, 20000);
 const DAYS = parseInt(process.env.ROUTE_DAYS || '', 10) || 5;
 // ★★[T160 2026-09-07] 씨앗 경로·시딩은 `scripts/slicer-seed.js` 가 **정본**이다 — 옮겨 적지 않는다.
 //   종전엔 이 두 줄이 경로를 **사본**으로 갖고, 없으면 "`test-tick-slicer` 를 먼저 돌려라"며 죽었다.
@@ -189,7 +192,8 @@ async function waitT1952(tag) {
   cp(SEED_C, CDB); cp(SEED_Z, ZDB);
 
   // ── 1판: 첫 부팅 — 콜드가 쌓인다 ────────────────────────────────────────
-  if (!await up()) { console.log('  ✗ 1판 기동 실패'); process.exit(1); }
+  if (!await up(false, { VILLAGE_DAY_MS: String(DAY1_MS) })) { console.log('  ✗ 1판 기동 실패'); process.exit(1); }
+  console.log(`  [T2220] 1판 하루 ${DAY1_MS}ms(판정 밖 · 픽스처 — 다시 파기 줄이 빠지는 하루)`);
   const P1 = await runDays(DAYS);
   const Q1 = await waitT1952('1판 감사 앞');
   const R1 = await jget(`http://localhost:${ZPORT}/routedbg`);
@@ -197,15 +201,34 @@ async function waitT1952(tag) {
   const pr1 = P1 && P1.econTick ? P1.econTick.probe : {};
   console.log(`\n  1판(첫 부팅)  콜드 ${pr1.routeCold} · 적중 ${pr1.routeHit} · 최대 ${pr1.routeMax}ms · 캐시 메모리 ${R1.mem} · DB ${R1.db}`);
   ok(pr1.routeCold >= 5, '① [상황] 첫 부팅에서 콜드 A* 가 실제로 일어난다', `${pr1.routeCold}회`);
-  ok(R1.db >= pr1.routeCold, '① 콜드로 판 길이 **DB 에 남는다**', `DB ${R1.db}행 ≥ 콜드 ${pr1.routeCold}`);
+  //   ★[T2220] 길 규칙 켬은 막힌 쌍을 버리고(`_t1440Flush`) 다음 출발이 같은 쌍을 다시 콜드로 판다 — DB 는 쌍마다 한 줄이라 "서로 다른 콜드 쌍"과 견준다(다시 판 횟수는 표)
+  //     한 번 훑기(㉰)가 버린 쌍은 DB 줄도 지운다 — 그래서 "지금 캐시에 남은 서로 다른 콜드 쌍"이 모두 DB 에 있어야 한다(같은 순간에 잼)
+  const CK = R1.cold || {};
+  ok((CK.keys | 0) >= 5 && (CK.live | 0) > 0 && (CK.liveNoDb | 0) === 0 && R1.db >= (CK.live | 0), '① 콜드로 판 길이 **DB 에 남는다**(캐시에 남은 서로 다른 콜드 쌍이 다 DB 에)',
+    `DB ${R1.db}행 ≥ 캐시에 남은 콜드 쌍 ${CK.live | 0} · 그 가운데 DB 에 없음 ${CK.liveNoDb | 0}`);
+  console.log(`    ↳ ① 표(판정 아님) — 콜드 ${CK.n | 0}회 · 서로 다른 쌍 ${CK.keys | 0}(버린 뒤 다시 판 ${(CK.n | 0) - (CK.keys | 0)}회) · 지금 캐시에 남은 쌍 ${CK.live | 0}(버려진 쌍 ${(CK.keys | 0) - (CK.live | 0)})`);
   ok(A1.audit && A1.audit.n >= 5, '① [상황] 감사가 실제로 돌았다(재계산 표본)', `${A1.audit ? A1.audit.n : 0}쌍`);
-  ok(A1.audit && A1.audit.mismatch === 0, '③ ★★캐시 경로가 재계산과 **비트 동일**',
-    A1.audit ? `불일치 ${A1.audit.mismatch}/${A1.audit.n}${A1.audit.first ? ' · 첫 사례 ' + A1.audit.first : ''}` : '감사 실패');
-  if (Q1) {   // ★[T1952] 켬 — 고친 쌍 전부가 처음부터 판 길과 바이트 같다(줄이 빈 뒤)
-    const A3b = await jget(`http://localhost:${ZPORT}/routedbg?audit1952=1`, 300000);
-    const B = A3b.audit1952 || {};
-    ok(Q1.q === 0 && (B.n | 0) > 0, '③b [상황] 길 규칙이 그 자리에서 고친 쌍이 있었고 · 다시 파는 줄이 비었다(자명 통과 금지)', `고친 쌍 ${B.n | 0}(사라진 쌍 ${B.miss | 0}) · 줄 ${Q1.q}`);
-    ok(B.mismatch === 0, '③b ★★고친 쌍은 줄이 비면 **처음부터 판 길과 바이트 같다**(★[T1952] 미끼 noq = 줄에 안 넣는 사본 → 빨강)', `불일치 ${B.mismatch}/${B.n}${B.first ? ' · 첫 사례 ' + B.first : ''}`);
+  if (!Q1) {   // 끔 — 종전 글자 그대로
+    ok(A1.audit && A1.audit.mismatch === 0, '③ ★★캐시 경로가 재계산과 **비트 동일**',
+      A1.audit ? `불일치 ${A1.audit.mismatch}/${A1.audit.n}${A1.audit.first ? ' · 첫 사례 ' + A1.audit.first : ''}` : '감사 실패');
+  }
+  //   ★★[T2220 · PM 결정 족보 1343 ① · 1644] 길 규칙 켬 — 이미 난 길은 그대로 둔다(곁 구조물이 바뀐 뒤 지금 새로 판 길과 달라도 된다 · ⑧ 켬 꼴과 같은 뜻).
+  //     ⓐ 지금 지도에서 재개형 = 동기 문(바이트) ⓑ 캐시 길이 지금 규칙에 맞음(step1ok) ⓒ 캐시 길이 지금 걸음 2 표에서 안 막힘 · 캐시 ≠ 지금 새로 판 길은 표
+  const _p3 = (tag, P) => {
+    ok((P.n | 0) >= 5, `${tag} [상황] 캐시 길 감사가 실제로 돌았다(자명 통과 금지)`, `${P.n | 0}쌍(사라진 쌍 ${P.miss | 0})`);
+    ok(P.sync === 0, `${tag} ★★ⓐ 지금 지도에서 **재개형 = 동기 문**(바이트 같음 · 전 쌍)`, `불일치 ${P.sync}/${P.n}${P.syncFirst ? ' · 첫 사례 ' + P.syncFirst : ''}`);
+    ok(P.rule === 0, `${tag} ★★ⓑ 캐시 길 전 쌍이 **지금 규칙에 맞는다**(step1ok — 처음 길 × 3 안)`, `어긋남 ${P.rule}/${P.n}${P.ruleFirst ? ' · 첫 사례 ' + P.ruleFirst : ''}`);
+    ok(P.blk === 0, `${tag} ★★ⓒ 캐시 길이 지금 **걸음 2 표에서 안 막힌다**(막힌 칸 0)`, `막힌 쌍 ${P.blk}/${P.n}${P.blkFirst ? ' · 첫 사례 ' + P.blkFirst : ''}`);
+    console.log(`    ↳ ${tag} 표(판정 아님) — 캐시 길 ≠ 지금 새로 판 길 ${P.diff}/${P.n}${P.diffFirst ? ' · 첫 ' + P.diffFirst : ''}(곁 구조물이 바뀐 뒤 — 이미 난 길은 그대로)`);
+  };
+  if (Q1) {
+    _p3('③', (await jget(`http://localhost:${ZPORT}/routedbg?persist=2000`, 600000)).persist || {});
+    //   ③b 규칙이 그 자리에서 고친 쌍 — 줄(T1952)이 그 쌍을 실제로 처음부터 다시 팠고 줄이 비었다 · 그 쌍들도 위 ⓐ ~ ⓒ
+    const A3b = await jget(`http://localhost:${ZPORT}/routedbg?persist=1&persistFixed=1`, 300000);
+    const B = A3b.persist || {}, T = A3b.t1952 || {};
+    ok(Q1.q === 0 && (B.n | 0) > 0 && (T.add | 0) > 0 && (T.dug | 0) > 0, '③b [상황] 길 규칙이 그 자리에서 고친 쌍이 있었고 · 다시 파는 줄에 들어가 처음부터 파였고 · 줄이 비었다(★[T1952] 미끼 noq = 줄에 안 넣는 사본 → 빨강)',
+      `고친 쌍 ${B.n | 0}(사라진 쌍 ${B.miss | 0}) · 줄에 넣음 ${T.add | 0} · 다시 팜 ${T.dug | 0} · 줄 ${Q1.q}`);
+    _p3('③b', B);
   } else console.log('  ③b 끔 — 해당 없음(길 규칙 끔 · 고친 쌍 줄 없음)');
   // ★★[T42-b] **기본값이 안전한가**를 여기서 한 번 못 박는다(이 판은 오버라이드가 없다).
   //   ⑦ 은 재기 좋게 예산을 줄여 잰다 — 그러면 "실제로 배포되는 값"은 아무도 안 본 채 지나간다.
@@ -327,8 +350,18 @@ async function waitT1952(tag) {
   //   기본값(250 / 30,000)은 ① 이 따로 확인한다.
   const WGAP = 60, WIDLE = 90000;
   const _cw = _closeWallSteady();
-  const DAY5 = Math.max(DAY_MS, Math.ceil(2 * _cw.max));   // ★[T1301] 위 `_closeSeen` 머리 주석
+  let DAY5 = Math.max(DAY_MS, Math.ceil(2 * _cw.max));   // ★[T1301] 위 `_closeSeen` 머리 주석
   console.log(`  [T1301] 5판 하루 ${DAY5}ms — 앞 판 마감(판마다 첫날 뺌 ${_cw.n}번) 최대 벽시계 ${_cw.max}ms × 2 와 ${DAY_MS}ms 중 큰 것(판정 밖 · 픽스처)`);
+  // ★[T2121 잡일 · 픽스처만] 상자가 한가하면 앞 판 마감이 4.5 ~ 5.8초로 짧게 잡혀 5판 하루가 9 ~ 11.7초가 되고, 그러면 ⑥ 이
+  //   "13 ~ 300쌍 남은 채 60초째 안 줆"으로 빨갰다(PM land1146 로그 다섯 판 중 셋 · 이 상자 하루 10초 못 박은 판 남은 13/594 · ioBusy 0/71).
+  //   마감이 하루의 절반을 넘은 판이 아니다(같은 env 재보기 판 마감 최대 3.9 ~ 4.0초). 하루 16 ~ 17초 판은 늘 초록(PM 둘 · 이 상자 16.4초 65/0).
+  //   읽음(판으로 확인 안 함): 마감 틱에 선계산이 얼면 그 쌍의 떠 있는 일을 다른 문이 버려(`_t1026` "주인이 앞 틱에 안 부른 일은 버린다") 긴 쌍이 날마다 처음부터 —
+  //   마감 밖 몫이 가장 긴 쌍보다 짧으면 끝이 안 난다. ⇒ 5판 하루에 바닥 16초를 둔다(실제 하루 24분에는 없는 픽스처 꼴). 단언 · 문턱은 그대로.
+  {
+    const DAY5_MIN = 16000;
+    if (DAY5 < DAY5_MIN) { console.log(`  [T2121] 5판 하루 ${DAY5}ms → 바닥 ${DAY5_MIN}ms(판정 밖 · 픽스처)`); DAY5 = DAY5_MIN; }
+    if (+process.env.ROUTE_DAY5_MS > 0) { DAY5 = +process.env.ROUTE_DAY5_MS; console.log(`  [T2121] 5판 하루 못 박음 ${DAY5}ms(ROUTE_DAY5_MS · 흔들림 재현용 · 판정 밖)`); }
+  }
   ok(_cw.n >= 3 && _cw.max > 0, '⑥ [상황] 앞 판에서 하루 마감 길이를 실제로 쟀다(0 이면 5판 하루가 붐빔을 모른다)', `${_cw.n}번 · 최대 ${_cw.max}ms`);
   if (!await up(true, { VILLAGE_DAY_MS: String(DAY5), VILLAGE_ROUTE_WARM_GAP_MS: String(WGAP), VILLAGE_ROUTE_WARM_IDLE_MS: String(WIDLE) })) {
     console.log('  ✗ 5판 기동 실패'); process.exit(1);
@@ -500,24 +533,46 @@ async function waitT1952(tag) {
   //     ⓐ `ioBusy` 가 참이면 손을 뗀다(러너 부하에서 날아가는 central 쓰기가 몰리면 여기서 굶는다)
   //     ⓑ 부팅 유예가 안 지났다   ⓒ 걸음 사이 쉼이 안 지났다
   //   어디서 멈췄는지가 곧 결함의 이름이다(T322 e2e-conn ② 와 같은 꼴 · 상한 600초는 **표에만**).
+  // ★★[T2244 · 족보 1670 PM 결정 = 제품은 그대로] ⑥ 완주는 **제품이 실제로 하는 것**을 셈한다.
+  //   판 도중 선계산 줄이 다시 서면(`_routeWarmBuild` — 길 막혀 캐시 쌍 버림 · 무효화) 부팅 유예(이 판 WIDLE 90초)가 한 번 더 돈다
+  //   (T2230 뿌리 · 고침 초안 둘은 정본 1020 을 날 366 에서 갈라 안 받음). 그래서 기다림의 몫 = (N + 1) × 유예 + 데우는 몫이다.
+  //     ⓐ 유예 문 안(서버가 말하는 `warmIdleLeftMs` > 0)은 멈춤이 아니다 — 제품이 이름 붙인 기다림
+  //     ⓑ 멈춤(STALL 60초) · 상한(데우는 몫 510초 + (N + 1) × 유예)은 그 밖의 시간에만
+  //     ⓒ 다시 섬이 비정상이면(같은 쌍이 R6_REQ_MAX 번 넘게 다시 줄에 듦 · 또는 N > R6_N_MAX) 빨강 그대로 — 되풀이해 버려지는 꼴
+  //   N 은 서버 셈(`warmDbg.t2244.builds` · 폴링 사이 다시 섬도 놓치지 않음).
+  const R6_REQ_MAX = 3, R6_N_MAX = 12, R6_WORK_MS = 600000 - WIDLE;
+  const _b0 = ((W0.warmDbg || {}).t2244 || {}).builds | 0;
+  const r6Judge = (o) => {   // ★[T2244] ⑥ 판정 식 하나(아래 미끼 표본도 같은 식을 지난다)
+    const lim = (o.n + 1) * o.widle + R6_WORK_MS;
+    const bad = o.maxReQ > R6_REQ_MAX || o.n > R6_N_MAX;
+    return { ok: o.left === 0 && !bad && o.ms <= lim, lim, bad };
+  };
+  let r6 = { n: 0, maxReQ: 0, maxReKey: '' };
   {
-    const STALL_MS = 60000;                  // 이만큼 **한 쌍도 안 줄면** 멈춘 것으로 본다
-    const CEIL_MS = 600000;                  // 상한 — 판정문이 아니라 사유를 말하고 죽는 자리
-    let lastLeft = W0.warmLeft, lastMove = Date.now(), busyN = 0, pollN = 0;
-    while (Date.now() - tWarm < CEIL_MS) {
+    const STALL_MS = 60000;                  // 유예 문 밖에서 이만큼 **한 쌍도 안 줄면** 멈춘 것으로 본다
+    let lastLeft = W0.warmLeft, lastMove = Date.now(), busyN = 0, pollN = 0, idleWaitN = 0;
+    for (;;) {
       await sleep(2000);
       W1 = await jget(`http://localhost:${ZPORT}/routedbg`);
       pollN++;
       if (W1.ioBusy) busyN++;
+      const T = (W1.warmDbg || {}).t2244 || {};
+      const n = Math.max(0, (T.builds | 0) - _b0);
+      if (n !== r6.n) { r6.n = n; lastLeft = W1.warmLeft; lastMove = Date.now(); }   // 줄이 다시 섰다 = 새 줄의 남은 수부터
+      r6.maxReQ = T.maxReQ | 0; r6.maxReKey = T.maxReKey || '';
       if (W1.warmLeft < lastLeft) { lastLeft = W1.warmLeft; lastMove = Date.now(); }
+      if ((W1.warmIdleLeftMs | 0) > 0 && W1.warmLeft > 0) { idleWaitN++; lastMove = Date.now(); }   // ⓐ
       if (W1.warmLeft <= 0) break;
+      if (r6.maxReQ > R6_REQ_MAX || r6.n > R6_N_MAX) { console.log(`    ↳ ⚠다시 섬이 비정상 — 줄 다시 섬 ${r6.n}번 · 같은 쌍 최다 ${r6.maxReQ}번(${r6.maxReKey})`); break; }   // ⓒ
+      if (Date.now() - tWarm > (r6.n + 1) * WIDLE + R6_WORK_MS) { console.log(`    ↳ ⚠상한 — ${Math.round((Date.now() - tWarm) / 1000)}초 > (N ${r6.n} + 1) × ${WIDLE / 1000}초 + ${R6_WORK_MS / 1000}초 · 남은 ${W1.warmLeft}`); break; }   // ⓑ
       if (Date.now() - lastMove > STALL_MS) {
-        console.log(`    ↳ ⚠선계산이 ${Math.round((Date.now() - lastMove) / 1000)}초째 **한 쌍도 안 줄었다** — 남은 ${W1.warmLeft}/${W0.warmTotal}`);
-        console.log(`      ↳ 멈춘 자리: ioBusy ${W1.ioBusy} (폴링 ${busyN}/${pollN} 회에서 참) · ioQuietMs ${W1.ioQuietMs} · 유예 ${W1.warmIdleMs}ms · 간격 ${W1.warmGapMs}ms`);
+        console.log(`    ↳ ⚠선계산이 유예 문 밖에서 ${Math.round((Date.now() - lastMove) / 1000)}초째 **한 쌍도 안 줄었다** — 남은 ${W1.warmLeft}/${W1.warmTotal}`);
+        console.log(`      ↳ 멈춘 자리: ioBusy ${W1.ioBusy} (폴링 ${busyN}/${pollN} 회에서 참) · ioQuietMs ${W1.ioQuietMs} · 유예 ${W1.warmIdleMs}ms(남은 ${W1.warmIdleLeftMs}ms) · 간격 ${W1.warmGapMs}ms · 줄 다시 섬 ${r6.n}번`);
         break;
       }
     }
-    console.log(`    ↳ 조건 대기 — 폴링 ${pollN}회 · 그중 ioBusy 참 ${busyN}회(${pollN ? Math.round(100 * busyN / pollN) : 0}%) · 상한 ${CEIL_MS / 1000}초는 표에만`);
+    const L = ((W1.warmDbg || {}).t2244 || {}).log || [];
+    console.log(`    ↳ 조건 대기 — 폴링 ${pollN}회 · 그중 ioBusy 참 ${busyN}회(${pollN ? Math.round(100 * busyN / pollN) : 0}%) · 유예 문 안 ${idleWaitN}회 · 줄 다시 섬 ${r6.n}번(같은 쌍 최다 ${r6.maxReQ}번) · 선 때(초 · 쌍) ${L.slice(_b0 ? _b0 - 1 : 0).map((r) => Math.round(r[0] / 1000) + '·' + r[1]).join(' ')}`);
   }
   const warmMs = Date.now() - tWarm;
   hStop = true; await hPing;
@@ -529,7 +584,13 @@ async function waitT1952(tag) {
   console.log(`    ↳ 데우는 동안 이벤트 루프 최대 막힘 ${WP.loop ? WP.loop.max : '?'}ms (p99 ${WP.loop ? WP.loop.p99 : '?'}) · 한 걸음 최대 ${wRouteMax}ms`);
   console.log(`    ↳ /health 응답 간격 최대 ${hMax}ms (${hN}회 두드림) — **걸음보다 오래 막히면 안 된다**`);
   console.log(`    ↳ 폴링 재시도 ${_netRetry}회 (끊긴 소켓 재접속 — 0이 정상, 러너 부하에서만 는다)`);
-  ok(W1.warmLeft === 0, '⑥ ★★선계산이 **완주한다**(★[T89] 접속 여부와 무관하게)', `남은 ${W1.warmLeft}/${W0.warmTotal}`);
+  { const J = r6Judge({ left: W1.warmLeft, n: r6.n, ms: warmMs, maxReQ: r6.maxReQ, widle: WIDLE });
+    ok(J.ok, '⑥ ★★선계산이 **완주한다**(★[T89] 접속 여부와 무관하게 · ★[T2244] 줄이 다시 선 만큼 유예를 셈)',
+      `남은 ${W1.warmLeft}/${W1.warmTotal} · 줄 다시 섬 N ${r6.n}번(같은 쌍 최다 ${r6.maxReQ}번 ≤ ${R6_REQ_MAX}) · 걸린 ${Math.round(warmMs / 1000)}초 ≤ (N+1) × ${WIDLE / 1000} + ${R6_WORK_MS / 1000} = ${Math.round(J.lim / 1000)}초`);
+    // ★[T2244] 미끼(바꾼 자리 = 판정 식에 넣는 표본 하나씩) — 선계산을 끈 꼴(남은 = 처음 총수 · 다시 섬 0) · 같은 쌍이 되풀이해 버려지는 꼴 → 둘 다 빨강이어야
+    const bOff = r6Judge({ left: W0.warmTotal, n: 0, ms: warmMs, maxReQ: 0, widle: WIDLE });
+    const bRep = r6Judge({ left: 0, n: 5, ms: warmMs, maxReQ: R6_REQ_MAX + 1, widle: WIDLE });
+    ok(!bOff.ok && !bRep.ok, '⑥ ★미끼 off · rep(바꾼 자리 하나씩 — 남은 쌍 그대로 / 같은 쌍 다시 줄에 4번) → 같은 판정 식이 둘 다 빨강', `off ${bOff.ok ? '초록(✗)' : '빨강'} · rep ${bRep.ok ? '초록(✗)' : '빨강'}`); }
   ok(warmMs >= W0.warmTotal * WGAP * 0.7, '⑦ ★간격이 실제로 지켜진다(걸음 사이를 쉬었다)',
     `완주 ${warmMs}ms ≥ ${W0.warmTotal}쌍 × ${WGAP}ms × 0.7 = ${Math.round(W0.warmTotal * WGAP * 0.7)}ms`);
   ok(hN > 100, '⑦ [상황] /health 를 실제로 여러 번 두드렸다(자명 통과 금지)', `${hN}회`);
@@ -553,6 +614,8 @@ async function waitT1952(tag) {
   console.log(`  5판(선계산 뒤 3일)  콜드 증분 **${dCold}** (누계 ${cold0} → ${pr6.routeCold}) · 적중 ${pr6.routeHit}`
     + ` · 조각 최대 ${P6 && P6.econTick.last ? P6.econTick.last.maxChunk + 'ms(' + P6.econTick.last.maxChunkAt + ')' : '?'}`);
   ok(dCold <= 5, '⑥ ★★선계산 뒤 경계에서 **거의 안 판다**', `3일 동안 새로 판 길 ${dCold}쌍`);
+  { const CA = ((await jget(`http://localhost:${ZPORT}/routedbg`)).warmDbg || {}).coldAfter || {};   // ★[T2230] 표(판정 아님) — 선계산이 끝난 뒤 콜드로 판 쌍이 데울 쌍 안(그 뒤 길이 막혀 버려진 쌍 · 족보 1343 ①)인가 밖(마을마다 가까운 N 곳 밖)인가
+    console.log(`    ↳ ⑥ 표(판정 아님) — 선계산 뒤 콜드: 데울 쌍 안 ${CA.warmSet | 0}(그때 다시 데울 줄에 있던 것 ${CA.queued | 0}) · 밖 ${CA.outside | 0}${CA.keys && CA.keys.length ? ' · ' + CA.keys.slice(0, 20).join(' ') : ''}(쌍:w안/o밖:날[:q줄에 있었음]:re다시 줄에 든 수)`); }
   // ★★[T797 2026-10-18] 이 줄은 **콜드 A\* 가 가장 큰 조각이던 시절**(T42 — 캐러밴 조각 242~482ms)의 증인이었다.
   //   지금은 선계산 뒤 조각이 모두 예산 근처(16~67ms)이고 '캐러밴' 꼬리표 아래엔 A* 말고도 일이 있다
   //   (몸 장부 `_t681Day` · 어장 상한 `refreshAllFishSustain` · 캐러밴 동기). 그래서 **꼬리표가 무엇이냐**는 벽시계 경주다 —
@@ -693,8 +756,8 @@ async function waitT1952(tag) {
     else {
       await runDays(DAYS);
       await sleep(5000);
-      const A = (await jget(`http://localhost:${ZPORT}/routedbg?audit1952=1`, 300000)).audit1952 || {};
-      ok((A.n | 0) > 0 && A.mismatch > 0, '③b ★미끼 noq(바꾼 자리 하나 — 고친 쌍을 줄에 안 넣음) → 고친 쌍이 처음부터 판 길과 다르다(빨강)', `고친 쌍 ${A.n | 0} · 불일치 ${A.mismatch | 0}`);
+      const A = await jget(`http://localhost:${ZPORT}/routedbg?persist=1&persistFixed=1`, 300000), B = A.persist || {}, T = A.t1952 || {};
+      ok((B.n | 0) > 0 && (T.add | 0) === 0 && (T.dug | 0) === 0, '③b ★미끼 noq(바꾼 자리 하나 — 고친 쌍을 줄에 안 넣음) → 고친 쌍이 있는데 처음부터 다시 판 쌍 0(③b 상황 줄이 빨강)', `고친 쌍 ${B.n | 0} · 줄에 넣음 ${T.add | 0} · 다시 팜 ${T.dug | 0}`);
       await down();
     }
   }
@@ -708,6 +771,19 @@ async function waitT1952(tag) {
       const R = (await jget(`http://localhost:${ZPORT}/routedbg?resume=40&budget=50`, 600000)).resume || {};
       ok((R.n | 0) > 0 && R.syncMismatch > 0, '⑧ ★미끼 res(바꾼 자리 하나 — 재개형 끝 길 가운데 점 한 칸) → 재개형 ≠ 동기 문(빨강)', `불일치 ${R.syncMismatch | 0}/${R.n | 0}`);
       ok(R.ruleBad > 0, '⑧ ★미끼 long(바꾼 자리 하나 — 고친 길을 처음 길 × 5 로 캐시에) → 규칙에 어긋난 캐시 길(빨강)', `어긋남 ${R.ruleBad | 0}/${R.ruleN | 0}`);
+      const P = (await jget(`http://localhost:${ZPORT}/routedbg?persist=2000`, 600000)).persist || {};   // ★[T2220] 같은 미끼가 ③ ⓐ · ⓑ 도 빨갛게 한다
+      ok(P.sync > 0 && P.rule > 0, '③ ★미끼 res · long(바꾼 자리 둘 — 위 두 줄) → ③ ⓐ 재개형 ≠ 동기 · ⓑ 규칙에 어긋난 캐시 길(빨강)', `ⓐ ${P.sync | 0} · ⓑ ${P.rule | 0} / ${P.n | 0}`);
+      await down();
+    }
+  }
+  // ── ★[T2220] 미끼 blk(켬 env 만) — 캐시 길 한 쌍 가운데 칸에 막는 조각을 길 표에만 세운다(캐시는 안 버림) → ③ ⓒ 가 빨개야 ──
+  if (Q1) {
+    cp(SEED_C, CDB); cp(SEED_Z, ZDB);
+    if (!await up(false, { T1959_BAIT: 'blk' })) { ok(false, '③ ⓒ 미끼 판 기동'); }
+    else {
+      await runDays(1);
+      const P = (await jget(`http://localhost:${ZPORT}/routedbg?persist=2000`, 600000)).persist || {};
+      ok((P.n | 0) > 0 && P.blk > 0, '③ ★미끼 blk(바꾼 자리 하나 — 캐시 길 가운데 칸에 막는 조각) → ⓒ 캐시 길이 걸음 2 표에서 막힘(빨강)', `막힌 쌍 ${P.blk | 0}/${P.n | 0}`);
       await down();
     }
   }

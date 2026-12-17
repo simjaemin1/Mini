@@ -1,0 +1,24 @@
+{
+ "killedMem": {
+  "t": 285095,
+  "ev": "save",
+  "ok": true,
+  "ms": 1.852,
+  "bytes": 86092,
+  "size": 8500,
+  "sum": 50396,
+  "h": "21a7a7b1bb4e",
+  "day": 1,
+  "dirty": false
+ },
+ "load": {
+  "t": 21362,
+  "ev": "load",
+  "n": 8500,
+  "size": 8500,
+  "sum": 50396,
+  "h": "21a7a7b1bb4e",
+  "day": 1,
+  "dirty": false
+ }
+}

@@ -17,6 +17,8 @@
 //
 // 실행: node scripts/test-t877-dry-fix.js   (존 안 띄움 · 약 1분)
 'use strict';
+if (process.env.T2093_SUBSIST_NO_FOOD == null) process.env.T2093_SUBSIST_NO_FOOD = '0';   // ★[T2140] 자급 인출 둘 켬 기본 — 켬이면 이 작은 세계(⑤)는 생선 곳간이 덜 비어 갈무리 몫(budget)을 생선 종이 먼저 다 써 굴 · 미역 말림 칸이 200날 안에 안 선다(T877 함수는 ③ ④ 가 문다) · 판 전제를 종전 세계로 묶음(제품 무관)
+if (process.env.T2112_SUBSIST_NO_DUP == null) process.env.T2112_SUBSIST_NO_DUP = '0';
 const LB = require('./lib-bait');   // [T1383] 미끼 사본을 지으며 바꾼 자리를 센다
 const path = require('path');
 const fs = require('fs');

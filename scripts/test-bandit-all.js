@@ -21,6 +21,8 @@
 //   T1143 이 NPC 마을 해체 없음을 켬 기본으로 바꾼 뒤 해체가 안 서 단언이 빨개졌다(main 에선 초록 · 보고 T1143 §0). 부르는 쪽이 값을 주면 그 값이 먼저다.
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
 if (process.env.T1143_NO_DISSOLVE == null) process.env.T1143_NO_DISSOLVE = '0';
+// ★[T1932] 이 하네스는 도적 살림 묶음(T1404 넷 · T1460 · T1469) 앞 세계를 잰다 — 부르는 쪽이 값을 주면 그 값이 먼저(켬 기본이 되어도 끈 세계로).
+for (const k of ['T1404_DEN_ROUTE', 'T1404_GANG_FORAGE', 'T1404_GANG_SIZE', 'T1404_RAID_LURK', 'T1460_DEN_LAND', 'T1469_DEN_MOVE']) if (process.env[k] == null) process.env[k] = '0';
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');

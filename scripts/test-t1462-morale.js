@@ -47,7 +47,7 @@ if (process.argv[2] === '--child') {
     return _c.call(this, content, filename);
   };
   const BC = require(BCF), CB = require(CBF);
-  const arm = (a) => { if (a) process.env.T1462_MORALE = a; else delete process.env.T1462_MORALE; };
+  const arm = (a) => { process.env.T1462_MORALE = a || '0'; };   // [T2027] 켬 기본 — 끔은 '0'
   const mk = (s) => { s = (s >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
   const SC = [[{ militia: 20 }, { dagger: 20 }], [{ spear: 20 }, { spear: 20 }], [{ spear: 30, archer: 10, champion: 3 }, { spear: 20, dagger: 15, archer: 10 }], [{ spear: 2, form: 'circle' }, { dagger: 3 }], [{ greataxe: 8 }, { spear: 6, archer: 4, form: 'wall' }], [{ militia: 1 }, { dagger: 1 }]];
   function fp() {
@@ -117,7 +117,7 @@ if (process.argv[2] === '--child') {
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const child = (bait) => {
-  const env = Object.assign({}, process.env); delete env.T1462_MORALE;
+  const env = Object.assign({}, process.env); env.T1462_MORALE = '0'; if (env.T1549_FIGHT_LEN == null) env.T1549_FIGHT_LEN = '0';   // [T2027] 켬 기본 — 아이는 끈 세계(사기 · 싸움 길이 '0')에서 시작
   const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 600000 });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
   try { const o = JSON.parse(line.slice(2)); return Array.isArray(o) ? o : [['0', false, '[전제] ' + JSON.stringify(o), '']]; } catch (e) { return [['0', false, '[전제] 아이 판이 돌았다', `rc ${r.status} · ${(r.stderr || '').slice(-400)}`]]; }
@@ -126,7 +126,7 @@ console.log('\n=== T1462 — 싸움의 사기 팔(`T1462_MORALE` 끔 기본 · b
 for (const [, c, m, d] of child()) ok(c, m, d);
 {
   const src = fs.readFileSync(BCF, 'utf8');
-  ok(/function _t1462Arms\(ctx\)\{ if\(ctx\._t1462\)return ctx\._t1462; const x=_bcKnob\('T1462_MORALE'\);/.test(src) && /ctx\._t1462=null;/.test(src) && /M_KABS, preMorale,/.test(src) && (src.match(/_t1462Odds\(/g) || []).length === 3,
+  ok(/function _t1462Arms\(ctx\)\{ if\(ctx\._t1462\)return ctx\._t1462; const x=_t2027Knob\('T1462_MORALE'\);/.test(src) && /ctx\._t1462=null;/.test(src) && /M_KABS, preMorale,/.test(src) && (src.match(/_t1462Odds\(/g) || []).length === 3,
     '⑦ 정적 · 손잡이는 battle-core 한 곳(`_bcKnob` — env · 브라우저 window) · 판마다 다시 읽음 · `preMorale` 내보냄 · 수 우열 항은 한 줄(`_t1462Odds` — 싸움 안 · 붙기 전이 같이 부른다)');
 }
 console.log('\n  ── 미끼(이 파일 안 · 자리 꼭 한 번 · 빨강 줄 단언)');

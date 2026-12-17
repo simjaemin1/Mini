@@ -1,0 +1,76 @@
+{
+ "dn": {
+  "lastDump": {
+   "t": 84912,
+   "ev": "dump",
+   "size": 6271,
+   "h": "7f8572430d0d",
+   "day": 1,
+   "bytes": 62513
+  },
+  "killMem": {
+   "t": 221655,
+   "ev": "mem",
+   "steps": 35994,
+   "size": 7131,
+   "sum": 35994,
+   "h": "e3763cd27f65",
+   "day": 1,
+   "dirty": true
+  },
+  "restoreIn": {
+   "t": 19534,
+   "ev": "restoreIn",
+   "size": 6271,
+   "h": "7f8572430d0d",
+   "day": 1
+  },
+  "restored": {
+   "t": 19537,
+   "ev": "restored",
+   "n": 6271,
+   "size": 6271,
+   "sum": 10551,
+   "h": "7f8572430d0d",
+   "day": 1,
+   "dirty": false
+  }
+ },
+ "at2": {
+  "lastDump": {
+   "t": 486599,
+   "ev": "dump",
+   "size": 4985,
+   "h": "f589f616a186",
+   "day": 9,
+   "bytes": 49553
+  },
+  "killMem": {
+   "t": 505763,
+   "ev": "mem",
+   "steps": 87829,
+   "size": 14849,
+   "sum": 23850,
+   "h": "69000fdbf8b6",
+   "day": 9,
+   "dirty": true
+  },
+  "restoreIn": {
+   "t": 20167,
+   "ev": "restoreIn",
+   "size": 4985,
+   "h": "f589f616a186",
+   "day": 9
+  },
+  "restored": {
+   "t": 20169,
+   "ev": "restored",
+   "n": 4985,
+   "size": 4985,
+   "sum": 6109,
+   "h": "f589f616a186",
+   "day": 9,
+   "dirty": false
+  }
+ }
+}

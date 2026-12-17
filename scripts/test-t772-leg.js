@@ -54,7 +54,8 @@ console.log('\n① 술어 · 읽는 자리');
 
 console.log('\n② 끔 = 종전 글자');
 { const L = C.split('\n').filter((l) => /_t772Stat\.|T\.t0|_t661\.t0|_cap \* dtMs/.test(l) && !/^const _t772Stat/.test(l));
-  const gated = (l) => /T772_ON/.test(l) || /_cap \* dtMs/.test(l) || /_t772Stat\.(home|late|lateSumPx|lateMaxPx)/.test(l);
+  const gated = (l) => /T772_ON/.test(l) || /_cap \* dtMs/.test(l) || /_t772Stat\.(home|late|lateSumPx|lateMaxPx)/.test(l)
+    || /^\s*if \(body\._t661 && Number\.isFinite\(body\._t661\.t0\)\) body\._t661\.t0 \+= ms;$/.test(l);   // ★[T2104 · T2127 바로잡음] 얼었다 깸 시계 기점 밀기(`_t2104Shift` — 잇기 켬 `T2097_RESUME_AT_STOP` 만 부름 · 끔 = 안 불림)의 벽시계 칸 한 줄
   ok(L.length >= 5 && L.every(gated), '② 켬 줄(출발 시각 · 보간 · 상한 · 늦음 셈 · 계기판) 모두 손잡이 뒤', `${L.length}줄`);
   ok(/const _cap = \(T772_ON && T\.leg === 'inbound' && state\.deps\.moveSpeed > 0\) \? state\.deps\.moveSpeed \/ 1000 : body\.nomPxMs \* 4;/.test(C),
     '② 상한 — 끔 = 종전 명목 ×4 · 켬 = 존 `moveSpeed` 정본(새 수 0)');
@@ -72,16 +73,16 @@ const SRC = ['econDayToMs', '_econDayFrac', 'setBodyPts', 'caravanPointAt', '_t6
   ;   // ★[PM land1081] land1080 의 `const T1320_ROCK_PATH = false` 줄은 뺀다 — T1327 이 같은 이름을 매개(false)로 넘긴다(아래 `names` 끝) · 둘이 만나 이름이 두 번 섰다
 const MS = 64;   // 존 `MOVE_SPEED` 정본(zone.js) — 아래는 그 값을 deps 로 넘긴다
 const zoneMove = +((fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8').match(/const MOVE_SPEED = (\d+);/) || [])[1]);
-const _BC = require(path.join(ROOT, 'server', 'body-cols'));   // ★[T1177] T1145 몸 x · y 열 정본(제품과 같은 손잡이 · 같은 모듈)
+const _BC = require(path.join(ROOT, 'server', 'body-cols'));   // ★[T1177] 자리 쓰기 문(제품과 같은 모듈 · T1145 열 손잡이는 T1922 에서 걷음)
 function world(on, lenPx, src) {
   const DAY = 1440000, D = 10;
   const state = { caravanBodies: new Map(), deps: { players: new Map(), isPositionActive: null, isBlockedByWall: null, moveSpeed: zoneMove }, world: { day: D, caravans: [] },
     dayMs: DAY, epoch: 0, lastGameDay: D, zoneId: 't', roads: null, _carTickAt: 0, byEcon: new Map() };
   const stat = { legs: 0, home: 0, late: 0, lateMaxPx: 0, lateSumPx: 0 };
-  const names = ['state', 'T772_ON', '_t772Stat', 'T661_ON', 'T707_ON', 'T731_ON', 'CARAVAN_BLOCKTEST', 'SZ', '_escortMarch', 'despawnCaravanNpc', '_t707Tally', '_t661Stamp', 'console', 'T775_RESUME', '_t1034Mark', 'T1145_XY_COLS', 'T1554_W', 'BC', 'T1253_CLOCK_FIX', 'T1300_OLD_AX', 'T1320_ROCK_PATH', 'T1441_DOOR_OWNER'];   // ★[T1441 ②] 캐러밴 몸 고리가 걷는 몸의 마을을 세운다 · 비운다(제품 기본 끔 — 아래 false)   // ★[T1327] T1320 이 `setBodyPts` 에 손잡이 한 줄을 더했다(제품 기본 끔 — 아래 false) · 이 판은 그 뒤로 이름이 없어 죽었다   // ★[T1300] 되살림 축 가리기 손잡이(`_t1289In` 이 읽는다)   // ★[T1177] T1145 가 이 함수들에 몸 x · y 쓰기 길(`BC` · 손잡이)을 보탰다 — 제품 정본 모듈 그대로 넘긴다   // ★[T775 · PM 착지 10-17] 다시 뜬 판   // ★[T1034] 귀환 출발 표(메타 행 한 줄 — 가짜 세계엔 저장이 없다 · 값 무변) 갈래 — ★[T782] 제품 기본 = 켬(가짜 세계엔 `state.ready` 가 없어 다시 뜸 문은 안 연다)
+  const names = ['state', 'T772_ON', '_t772Stat', 'T661_ON', 'T707_ON', 'T731_ON', 'CARAVAN_BLOCKTEST', 'SZ', '_escortMarch', 'despawnCaravanNpc', '_t707Tally', '_t661Stamp', 'console', 'T775_RESUME', '_t1034Mark', 'T1554_W', 'BC', 'T1253_CLOCK_FIX', 'T1300_OLD_AX', 'T1320_ROCK_PATH', 'T1441_DOOR_OWNER'];   // ★[T1441 ②] 캐러밴 몸 고리가 걷는 몸의 마을을 세운다 · 비운다(제품 기본 끔 — 아래 false)   // ★[T1327] T1320 이 `setBodyPts` 에 손잡이 한 줄을 더했다(제품 기본 끔 — 아래 false) · 이 판은 그 뒤로 이름이 없어 죽었다   // ★[T1300] 되살림 축 가리기 손잡이(`_t1289In` 이 읽는다)   // ★[T1177] T1145 가 이 함수들에 몸 x · y 쓰기 길(`BC` · 손잡이)을 보탰다 — 제품 정본 모듈 그대로 넘긴다   // ★[T775 · PM 착지 10-17] 다시 뜬 판   // ★[T1034] 귀환 출발 표(메타 행 한 줄 — 가짜 세계엔 저장이 없다 · 값 무변) 갈래 — ★[T782] 제품 기본 = 켬(가짜 세계엔 `state.ready` 가 없어 다시 뜸 문은 안 연다)
   const F = new Function(...names, (src || SRC) + '\nreturn { econDayToMs, setBodyPts, _t661Path, _t661Vis, startReturnLeg, tickCaravanBodies, _caravanSyncSweep, _t1289In };');
   const quiet = { log: () => {} };
-  const K = F(state, on, stat, true, false, false, 0, 32, () => {}, () => {}, () => {}, () => {}, quiet, true, () => {}, _BC.ON, _BC.DOOR, _BC, process.env.T1253_CLOCK_FIX !== '0', process.env.T1300_OLD_AX !== '0', false, false);
+  const K = F(state, on, stat, true, false, false, 0, 32, () => {}, () => {}, () => {}, () => {}, quiet, true, () => {}, _BC.DOOR, _BC, process.env.T1253_CLOCK_FIX !== '0', process.env.T1300_OLD_AX !== '0', false, false);
   if (lenPx === 'axis') return { K, state, F, stat };   // ★[T1289] ④ — 세계 틀만(되살림 축 판이 몸을 직접 세운다)   // ★[T1258] T1253 손잡이 = 제품 글자(켬 기본 · `=0` 끔)   // ★[T782] T775 = 제품 기본(켬)
   const head = K.econDayToMs(D), lingerEnd = head + DAY * 4 / 24;   // T707 장 머묾 하루 4/24(보고 T762)
   const pts = [{ x: 0, y: 0 }, { x: lenPx * 0.5, y: 0 }, { x: lenPx * 0.5, y: lenPx * 0.5 }];
@@ -133,7 +134,7 @@ console.log('\n④ ★[T1289] 귀환 보간 축 — 켬 · T1182 몸으로 저�
     const W = world(true, 'axis', src), K = W.K, st = W.state;
     st.epoch = E0; st.dayMs = DAY;   // 벽시계 경계 축 ≠ econ 날 시계 축(epoch 0 이면 둘이 숫자로 같아 섞여도 안 보인다)
     //   손잡이 T1253 을 판마다(같은 글자 · 다른 인수 — null = 제품 기본)
-    const K2 = (knob === null && oldAx === undefined) ? K : W.F(st, true, W.stat, true, false, false, 0, 32, () => {}, () => {}, () => {}, () => {}, { log: () => {} }, true, () => {}, _BC.ON, _BC.DOOR, _BC, knob === null ? process.env.T1253_CLOCK_FIX !== '0' : knob, oldAx === undefined ? true : oldAx);
+    const K2 = (knob === null && oldAx === undefined) ? K : W.F(st, true, W.stat, true, false, false, 0, 32, () => {}, () => {}, () => {}, () => {}, { log: () => {} }, true, () => {}, _BC.DOOR, _BC, knob === null ? process.env.T1253_CLOCK_FIX !== '0' : knob, oldAx === undefined ? true : oldAx);
     const now = E0 + D * DAY + DAY / 2;
     const Dnow = Date.now; Date.now = () => now;
     try {

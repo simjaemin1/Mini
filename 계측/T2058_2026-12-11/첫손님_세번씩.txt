@@ -1,0 +1,30 @@
+== off1 RESULT {"tag":"m58off1","hello":22.171,"welcome":22.714,"tries":1}
+2026-12-11T17:14:56.636Z hanbando pid 8963 [★T2019 디스크 표 · BFS 0 · 증서 6753646칸 10585ms · 읽기 13ms]
+== on1 RESULT {"tag":"m58on1","hello":5.669,"welcome":6.336,"tries":1}
+2026-12-11T17:15:01.065Z hanbando pid 9002 T2058 tile hit 6a3c4a6bc00a · 칸 6832260 · 0.13MB · 열쇠 7ms(파일 8 · env 18) · 읽기 62ms
+2026-12-11T17:15:02.369Z hanbando pid 9002 [★T2040 시딩 표 · 마을 51 · 증명 52064칸 34ms · 읽기 272ms · 열쇠 16ms]
+2026-12-11T17:15:04.453Z hanbando pid 9002 [★T2019 디스크 표 · BFS 0 · 증서 6753646칸 200ms · 읽기 8ms]
+== off2 RESULT {"tag":"m58off2","hello":22.167,"welcome":22.764,"tries":1}
+2026-12-11T17:15:28.621Z hanbando pid 9041 [★T2019 디스크 표 · BFS 0 · 증서 6753646칸 10833ms · 읽기 13ms]
+== on2 RESULT {"tag":"m58on2","hello":5.124,"welcome":5.675,"tries":1}
+2026-12-11T17:15:33.148Z hanbando pid 9080 T2058 tile hit 6a3c4a6bc00a · 칸 6832260 · 0.13MB · 열쇠 15ms(파일 8 · env 18) · 읽기 54ms
+2026-12-11T17:15:34.337Z hanbando pid 9080 [★T2040 시딩 표 · 마을 51 · 증명 52064칸 33ms · 읽기 275ms · 열쇠 14ms]
+2026-12-11T17:15:36.118Z hanbando pid 9080 [★T2019 디스크 표 · BFS 0 · 증서 6753646칸 217ms · 읽기 9ms]
+== off3 RESULT {"tag":"m58off3","hello":22.717,"welcome":23.247,"tries":1}
+2026-12-11T17:16:00.971Z hanbando pid 9120 [★T2019 디스크 표 · BFS 0 · 증서 6753646칸 11175ms · 읽기 13ms]
+== on3 RESULT {"tag":"m58on3","hello":5.132,"welcome":5.649,"tries":1}
+2026-12-11T17:16:05.270Z hanbando pid 9159 T2058 tile hit 6a3c4a6bc00a · 칸 6832260 · 0.13MB · 열쇠 8ms(파일 8 · env 18) · 읽기 64ms
+2026-12-11T17:16:06.439Z hanbando pid 9159 [★T2040 시딩 표 · 마을 51 · 증명 52064칸 37ms · 읽기 289ms · 열쇠 15ms]
+2026-12-11T17:16:08.171Z hanbando pid 9159 [★T2019 디스크 표 · BFS 0 · 증서 6753646칸 226ms · 읽기 10ms]
+total 3444
+drwxr-xr-x 2 root root   4096 Dec 11 17:14 .
+drwxr-xr-x 3 root root  12288 Dec 11 17:16 ..
+-rw-r--r-- 1 root root   7176 Dec 11 17:16 dist-cache.log
+-rw-r--r-- 1 root root 188447 Dec  9 15:24 dist-hanbando-3a91db190c246927ab2609c5.json.gz
+-rw-r--r-- 1 root root 188465 Dec 11 17:16 dist-hanbando-b4648554a81a1d4b02d52f99.json.gz
+-rw-r--r-- 1 root root 742431 Dec 11 03:30 seed-hanbando-221d7a42c0f26d7b5e9f2de0.json.gz
+-rw-r--r-- 1 root root 742432 Dec 11 03:28 seed-hanbando-2499817fabc73adb3ae0e0fb.json.gz
+-rw-r--r-- 1 root root 742428 Dec 11 17:16 seed-hanbando-6d4f51343bfab18f023d1605.json.gz
+-rw-r--r-- 1 root root 742430 Dec 11 03:29 seed-hanbando-d8d2b76490f23b912c7534cc.json.gz
+-rw-r--r-- 1 root root 133301 Dec 11 17:16 tile-hanbando-6a3c4a6bc00a1996e2a17bf2.json.gz
+done

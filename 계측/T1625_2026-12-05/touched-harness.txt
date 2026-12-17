@@ -1,0 +1,171 @@
+# 만진 함수 → 하네스 (touched-harness · base origin/main · 갈림점 8805b671f)
+· 바뀐 코드 파일 3 · 이름 29(물린 것 17 · 흔한 이름 뺌 0) · 바뀐 하네스 1 · 규약 다섯 · **돌릴 하네스 29**
+  sim/economy-engine.browser.js: T1625_KNOWN_WORLD _caravanArrive _caravanStepV2 _destBlockedV2 _t1625Arrive _t1625CarDesc _t1625Depart _t1625Desc _t1625Dest _t1625Home _t1625Learn _t1625PbOf _t1625Pop _t1625Price _t1625PriceTable _t1625Prices _t1625Ready _t1625Snap _t1625Speed _t1625Sum _t1625V _t1625WsV1 _worldStockOf computeVillagePrices netExportValue t1625Export t1625Import tickTradeV2Steps tickWorldV2Parts
+  sim/economy-sim-v2.js: T1625_KNOWN_WORLD _caravanArrive _caravanStepV2 _destBlockedV2 _t1625Arrive _t1625CarDesc _t1625Depart _t1625Desc _t1625Dest _t1625Home _t1625Learn _t1625PbOf _t1625Pop _t1625Price _t1625PriceTable _t1625Prices _t1625Ready _t1625Snap _t1625Speed _t1625Sum _t1625V _t1625WsV1 _worldStockOf netExportValue t1625Export t1625Import tickTradeV2Steps tickWorldV2Parts
+  sim/economy-sim.js: computeVillagePrices
+· 이름 → 하네스 수: T1625_KNOWN_WORLD 1 · _caravanArrive 1 · _caravanStepV2 2 · _t1625Arrive 1 · _t1625Depart 1 · _t1625Desc 1 · _t1625Home 1 · _t1625Ready 1 · _t1625Speed 1 · _t1625Sum 1 · _t1625V 1 · _worldStockOf 4 · netExportValue 5 · t1625Export 1 · t1625Import 1 · tickTradeV2Steps 2 · tickWorldV2Parts 12
+· 바뀐 하네스: test-t1625-known-world.js
+· 돌릴 하네스: test-armory-worth.js test-body-fields.js test-coll-grid.js test-events.js test-floor-stone.js test-food-keep.js test-forage-act.js test-harness-lint.js test-hp-src.js test-lab-stone.js test-local-clocks.js test-local-midnight.js test-lon-day.js test-one-target.js test-relic.js test-seed-reserve.js test-t1136-basket.js test-t1182-caravan-body.js test-t1266-ore-body.js test-t1321-xz-drain.js test-t1333-alloy-order.js test-t1347-fetch.js test-t1352-xz-hold.js test-t1376-xz-market.js test-t1384-mine-food.js test-t1407-tin-world.js test-t1625-known-world.js test-tick-slicer.js test-valuechain.js
+##### test-armory-worth.js #####
+T1449 27/27 PASS · 미끼 10
+  [소요] 6초
+  ✓ RC=0
+##### test-body-fields.js #####
+=== 14 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:23767 npc._t673Bait2
+  ✓ ★[T1140 ③-가] 자명 통과 금지 — 값 하나(`nextDecisionAt: 1`)를 바꾸면 문다
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 509 · 걸음 문 안 281 · 문 밖 228(표 내림 93 · 까닭 135)
+=== 14 통과 / 0 실패 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-coll-grid.js #####
+=== 결과: 20 PASS / 0 FAIL ===
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+=== 결과: 20 PASS / 0 FAIL ===
+  [소요] 11초
+  ✓ RC=0
+##### test-events.js #####
+  ✓ ㊻3b 전제: 하역 전 값이면 **문턱을 넘는다**(안 넘으면 아래 대조가 자명 통과다)  ×35.93 > ×1.90
+  ✓ ㊽a 전제: `consumeFood` 소스를 실제로 읽었고 머리 넷이 그 안에 글자로 있다(못 읽으면 아래가 자명 통과다)  본문 8119자
+  ✓ ㊽d ★자명 통과 금지ⓐ — **열셋째 이름을 넣으면 문다**: `mushroom` 은 사다리엔 있고 표엔 없다(13/13 이 되면 이 절이 거짓말이다)  표 12/13 · fromEcon 12/13
+=== 305건 중 PASS 305 · FAIL 0 ===
+  [소요] 130초
+  ✓ RC=0
+##### test-floor-stone.js #####
+  ✓ ★★자명 통과 금지 — 끔(기본)에선 같은 세계에서 바닥 마을 돌이 교역 문(수출 · 귀환 화물)으로 나간다  1728.46
+=== 10건 중 PASS 10 · FAIL 0 ===
+  [소요] 14초
+  ✓ RC=0
+##### test-food-keep.js #####
+=== 10건 중 PASS 10 · FAIL 0 ===
+  [소요] 9초
+  ✓ RC=0
+##### test-forage-act.js #####
+=== 결과: 251 PASS / 0 FAIL ===
+  ✓ ⓔ ★미끼 — kcal 문 한 줄을 뺀 몸통은 **벌집을 넣는다**(ⓐ 가 빨갛다 · 자명 통과 아님) · 미끼 바꾼 자리 1  정본 berry_bush·herb·mushroom_patch·greens_patch · 미끼 berry_bush·herb·mushroom_patch·beehive·greens_patch
+  ✓ ⓔ [자명 통과 금지] `else` 를 지운 미끼(손이 하루에 두 번 든다)면 갈래 검사가 **문다** · 미끼 바꾼 자리 1  문다
+  ✓ ㉑ [전제 · 자명 통과 금지] 판이 한도에 걸린다 — 1짐 × 짐당 개체 × econ 2 < 군락 40 · 끔은 T561 칸이 안 선다  짐 1 · 짐당 13 · 한도 26 · 딴 26
+=== 결과: 251 PASS / 0 FAIL ===
+  [소요] 16초
+  ✓ RC=0
+##### test-harness-lint.js #####
+  ✓ ⑳ [전제] `@harness-only` 표지를 단 하네스가 실제로 있다(0 이면 아래가 자명 통과다)  test-ci-changes.js test-ci-list.js test-harness-bite.js test-live-ping.js test-notice-mark.js
+  ✓ ★⑳ 자명 통과 금지 — 제품 부름 셋은 물고 · 주석 · scripts 자리는 보낸다  req=hit,join=hit,rel=hit,cmt=none,scr=none
+  ✓ ★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다  mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none
+=== 102건 중 PASS 102 · FAIL 0 ===
+  [소요] 40초
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1518537 · net 113491 · wildlife 152853
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 1932704
+=== 54 통과 / 0 실패 ===
+  [소요] 2초
+  ✓ RC=0
+##### test-lab-stone.js #####
+  · [상황] 문이 실제로 호출된다(자명 통과 금지)  1800회
+  · [상황] 켠 판에서 둘째가 실제로 실린다(자명 통과 금지)  240건 · 7777 단위
+  ✓ ㉖ ★★끈 판과 켠 판은 **다른 세계**다(문이 죽어 있지 않다 · 자명 통과 금지)
+=== T299 둘째 화물 기본 끔(정정) 포함: 통과 133 · 실패 0 ===
+  [소요] 148초
+  ✓ RC=0
+##### test-local-clocks.js #####
+  ✓ 미끼 — 서쪽 끝 · 동쪽 끝은 세계 밤과 다른 시각이 있다(자명 통과 아님)  994 · 994/2000
+=== 21건 중 PASS 21 · FAIL 0 ===
+  [소요] 17초
+  ✓ RC=0
+##### test-local-midnight.js #####
+=== 14건 중 PASS 14 · FAIL 0 ===
+  [소요] 4초
+  ✓ RC=0
+##### test-lon-day.js #####
+=== 22건 중 PASS 22 · FAIL 0 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-one-target.js #####
+=== 결과: 24 PASS / 0 FAIL ===
+  ✓ ⓕ [자명 통과 금지] 정산 문을 뺀 사본은 켬에서도 정산 ≠ 결정 ⇒ ⓑ 가 빨개진다 · 미끼 바꾼 자리 1  1789/3228 칸
+=== 결과: 24 PASS / 0 FAIL ===
+  [소요] 10초
+  ✓ RC=0
+##### test-relic.js #####
+=== 철제 위세품 하네스: PASS ✅ ===
+  [소요] 0초
+  ✓ RC=0
+##### test-seed-reserve.js #####
+  ✗ ⓔ v2 곳간 읽기 여섯(발주 후보 · 출발 때 귀환 후보 · 도착 무효 판정 · 다시 고르기 · 귀환 당김 훅 · 받아 올 짐 파는 쪽 문) · 되사 감 수량 한 자리
+=== 결과: 26 PASS / 1 FAIL ===
+  ✓ ⓖ 미끼 [자명 통과 금지] 비축이 서는 줄을 뺀 v1 사본 — 켬에서도 비축 없음 ⇒ ⓑ · ⓓ 가 빨개진다  바꾼 자리 1 · 비축 null
+  ✓ ⓖ 미끼 [자명 통과 금지] 발주 후보 자리를 종전 읽기로 되돌린 v2 사본 — 켬에서도 발주가 비축을 판다 ⇒ ⓓ 가 빨개진다  바꾼 자리 1 · 발주 침범 2 · 식 맞음 37/81
+=== 결과: 26 PASS / 1 FAIL ===
+  [소요] 5초
+  ✗ RC=1 · 결과줄 30개 → **실패로 센다**
+##### test-t1136-basket.js #####
+=== 40건 중 PASS 40 · FAIL 0 ===
+  [소요] 7초
+  ✓ RC=0
+##### test-t1182-caravan-body.js #####
+[null] 🐂 캐러밴#1 차단 — 로컬 재경로 실패 1/3
+PASS 40 / FAIL 0
+  [소요] 1초
+  ✓ RC=0
+##### test-t1266-ore-body.js #####
+=== 63 통과 / 0 실패 ===
+=== 63 통과 / 0 실패 ===
+  [소요] 5초
+  ✓ RC=0
+##### test-t1321-xz-drain.js #####
+=== 8/8 통과 ===
+  [소요] 1초
+  ✓ RC=0
+##### test-t1333-alloy-order.js #####
+  [소요] 7초
+  ✓ RC=0
+##### test-t1347-fetch.js #####
+  [소요] 44초
+  ✓ RC=0
+##### test-t1352-xz-hold.js #####
+=== 8/8 통과 ===
+  [소요] 0초
+  ✓ RC=0
+##### test-t1376-xz-market.js #####
+=== 7/7 통과 ===
+  [소요] 6초
+  ✓ RC=0
+##### test-t1384-mine-food.js #####
+통과 55/55
+  [소요] 3초
+  ✓ RC=0
+##### test-t1407-tin-world.js #####
+결과: 59 통과 · 0 실패
+결과: 59 통과 · 0 실패
+  [소요] 3초
+  ✓ RC=0
+##### test-t1625-known-world.js #####
+18/18 통과
+  [소요] 18초
+  ✓ RC=0
+##### test-tick-slicer.js #####
+=== 37 통과 / 0 실패 ===
+  ✓ ⑧ [전제] **같은 날끼리** 대조할 마을이 충분하다(자명 통과 금지)  A/A 51곳(건너뜀 0) · A/B 51곳(건너뜀 0)
+  ✓ ⑧ [전제] 잴 만큼 큰 경제다(자명 통과 금지)  51곳 · 인구 539
+  ✓ ⑨ [켬 창] ★미끼 — 마을 수를 하나 늘린 판정은 빨강(자명 통과 금지)
+=== 37 통과 / 0 실패 ===
+  [소요] 493초
+  ✓ RC=0
+##### test-valuechain.js #####
+  ✔   검사 상황이 유효하다(순수취가 양수 — 0=0 자명통과가 아님)
+  ✔   ★검사 상황 확인: 기대 지불액이 양수다 (30.370) — 0 = 0 통과 방지
+결과: PASS
+  [소요] 0초
+  ✓ RC=0
+
+=== 러너 요약 ===
+  통과 28: test-armory-worth.js test-body-fields.js test-coll-grid.js test-events.js test-floor-stone.js test-food-keep.js test-forage-act.js test-harness-lint.js test-hp-src.js test-lab-stone.js test-local-clocks.js test-local-midnight.js test-lon-day.js test-one-target.js test-relic.js test-t1136-basket.js test-t1182-caravan-body.js test-t1266-ore-body.js test-t1321-xz-drain.js test-t1333-alloy-order.js test-t1347-fetch.js test-t1352-xz-hold.js test-t1376-xz-market.js test-t1384-mine-food.js test-t1407-tin-world.js test-t1625-known-world.js test-tick-slicer.js test-valuechain.js
+  실패 1: test-seed-reserve.js(rc=1)
+  걸린 시간 상위(초): test-tick-slicer.js 493 · test-lab-stone.js 148 · test-events.js 130 · test-t1347-fetch.js 44 · test-harness-lint.js 40 · test-t1625-known-world.js 18 · test-local-clocks.js 17 · test-forage-act.js 16 · test-floor-stone.js 14 · test-coll-grid.js 11
+  걸린 시간 합: 하네스 1002초 · 러너 전체 1010초(그 사이 = 배수 · 정리 기다림 · 머리)
+  배수(T1161): 쉼 1번 × 8초 · 건넘 29번(앞 판이 남긴 아이 없음)
+
+# [T1625 덧붙임] 위 판의 실패 1(test-seed-reserve ⓔ — v2 `seedReserveHeld(` 글자 수 핀 1)은 되사 올 짐 줄을 `seedReserveAvail(b.v, r) + (켬 몫)` 꼴로 고쳐 451360fb 에서 다시 돌렸다: === 결과: 27 PASS / 0 FAIL === · 나머지 28종 RC=0(위). 합 29/29.

@@ -1,0 +1,20 @@
+_routeWarmStep | 49 | 0 | 116 ~ 587 | m1,m2,m3,m4,m5 | _t1026Door > getRouteResumable
+mute | 32 | 0 | 102 ~ 1628 | m1,m2,m3,m4,m5,m6,m7,r1,r2 | head > settleMarketsV2
+원자 저장(_warSnapAtomicSave) | 20 | 0 | 1416 ~ 13137 | m1,m2,m3,m4,m5,m6,m7,r1,r2 | _warSnapAtomicSave > saveVillagesAndMeta
+_t1440Tick | 15 | 15 | 102 ~ 1696 | m1,m2,m3,m4,m5,m6,m7,r2 | t1440Flush > _t1440Flush
+_caravanSyncSweep | 15 | 0 | 122 ~ 251 | m1,m2,m3,m4,m5,m6,m7,r1,r2 | _t661Stamp > run
+tickCaravanBodies | 12 | 6 | 114 ~ 971 | m1,m2,m3,m4,m5,m6,m7,r1 | startReturnLeg > setBodyPts
+updateActiveChunks | 11 | 0 | 103 ~ 204 | m2,m5,r1,r2 | activateChunk > generateChunkResources
+httpStartInfo | 9 | 9 | 190 ~ 251 | m1,m2,m3,m4,m5,m6,m7,r1,r2 | startInfo > _newsLine
+_acceptConnection | 9 | 9 | 210 ~ 311 | m1,m2,m3,m4,m5,m6,m7,r1,r2 | updateActiveChunks > activateChunk
+SimVillages.init.dayBandits | 9 | 0 | 176 ~ 343 | m1,m2,m3,m4,m5,m6,m7,r1,r2 | dayTick > _dayRun
+_t1382GateApply | 8 | 8 | 447 ~ 730 | m2,m3,m4,m5,m6,m7,r1,r2 | load > _upk
+_t2139One | 8 | 8 | 123 ~ 213 | m4,m5,m6,m7,r1,r2 | _t1440Tick > t2139FlushTick
+_t1861Sweep | 7 | 4 | 105 ~ 229 | m1,m2,m5,m7,r2 | _t1861Cold > _t1518NpcCold
+tickDowned | 6 | 0 | 1582 ~ 1988 | r1,r2 | resolveDowned > _villageMeal
+_scanEventsDaily | 5 | 0 | 107 ~ 140 | m3,m4,m5,m7,r1 | _scanEventsSteps > scanDay
+_terrGrow | 3 | 0 | 104 ~ 131 | m5,m7,r1 | _terrGrowCore > _terrAdd
+_lifeDailySteps | 2 | 0 | 106 ~ 142 | m5,m6 | _t400BuildDay > houseCrewDay
+_wwPre | 2 | 0 | 102 ~ 108 | m7,r1 | _wwPreOne > _sweepOne
+_decOne | 1 | 0 | 150 ~ 150 | m2 | _wwPre > _wwPreOne
+종료 저장 | 1 | 0 | 3893 ~ 3893 | m7 | t728Shutdown > fin

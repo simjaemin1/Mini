@@ -1,0 +1,26 @@
+diff --git a/scripts/t1308-long-run.js b/scripts/t1308-long-run.js
+index 636da6585..f4934880c 100644
+--- a/scripts/t1308-long-run.js
++++ b/scripts/t1308-long-run.js
+@@ -68,15 +68,19 @@ const VCLOCK = process.env.T745_VCLOCK === '1';
+ const DB = path.join(DIR, 'w.db'), STATE = path.join(DIR, 'state.json');
+ const DBF = (b) => [b, b + '-wal', b + '-shm'];
+ const cp = (a, b) => { if (fs.existsSync(a)) fs.copyFileSync(a, b); else { try { fs.unlinkSync(b); } catch (e) {} } };
++// [T2131 계측 나무만 · 안 밂] 상자 디스크 몫: 체크포인트 DB 를 gzip 으로 남기고 되살릴 때 풂(값 무변)
++const _z = require('zlib');
++const cpz = (a, b) => { try { fs.unlinkSync(b); } catch (e) {} try { fs.unlinkSync(b + '.gz'); } catch (e) {} if (fs.existsSync(a)) fs.writeFileSync(b + '.gz', _z.gzipSync(fs.readFileSync(a), { level: 1 })); };
++const ucz = (a, b) => { if (fs.existsSync(a + '.gz')) fs.writeFileSync(b, _z.gunzipSync(fs.readFileSync(a + '.gz'))); else cp(a, b); };
+ 
+ // 체크포인트 되살리기(일터로) · 남기기(일터에서)
+ function restoreCk() {
+-  DBF(DB).forEach((f, i) => cp(DBF(path.join(DIR, 'ck', 'w.db'))[i], f));
++  DBF(DB).forEach((f, i) => ucz(DBF(path.join(DIR, 'ck', 'w.db'))[i], f));
+   cp(path.join(DIR, 'ck', 'state.json'), STATE);
+ }
+ function commitCk(day) {
+   const T = path.join(DIR, 'ck.tmp'); fs.rmSync(T, { recursive: true, force: true }); fs.mkdirSync(T);
+-  DBF(DB).forEach((f, i) => cp(f, DBF(path.join(T, 'w.db'))[i]));
++  DBF(DB).forEach((f, i) => cpz(f, DBF(path.join(T, 'w.db'))[i]));
+   cp(STATE, path.join(T, 'state.json'));
+   for (const f of [`stop-${day}.json`, `phase-${day}.json`, `keep-${day}.json`]) cp(path.join(DIR, f), path.join(T, f));
+   fs.writeFileSync(path.join(T, 'day'), String(day));

@@ -42,7 +42,8 @@ const WIN = 40 * SZ;                 // 줄기 고쳐 잇기 창(px) — 조각�
 //   몫을 보는 때 = 일 무게 합 256 마다(T1466 꺼냄 256 번마다 그 수 · 새 수 0): 칸 하나 꺼냄 · 넓힘 = 1 · 곧은 줄 하나 = 64.
 //   켬은 같은 판정 안 셈을 기억한다(답 같음 — 같은 조각 · 같은 걸음 · 같은 세계 — 세계가 바뀌면 판정을 다시 세운다): 곧은 줄 열림(일 하나 안 — 쌍마다 줄 당기기가 같은 마디를 거듭 본다) ·
 //     끊김 보기(판정 하나 안 — 두 끝 · 걸음).
-function _yo(Y, w) { if (!Y || !(Y.b > 0)) return false; Y.n += w; if (Y.n < 256) return false; Y.n = 0; if (cpu() - Y.c0 < Y.b) return false; st.yo = (st.yo | 0) + 1; return true; }   // st.yo = 덩어리 안에서 선 수
+function _yo(Y, w) { if (!Y || !(Y.b > 0)) return false; Y.n += w; if (Y.n < 256) return false; Y.n = 0; if ((Y.clk ? Y.clk() : cpu()) - Y.c0 < Y.b) return false; st.yo = (st.yo | 0) + 1; return true; }   // st.yo = 덩어리 안에서 선 수
+//   ★[T2159] `Y.clk` 가 있으면 몫 시계를 그것으로(마을 시뮬 재개형 문 `_routeResume` 의 끝 줄 고치기 — 그 문의 A* 와 같은 벽시계 `Date.now` · 가상 시계 판은 한 콜백 안 시계가 서 있어 한 번도 안 선다 = 한 틱 판 그대로) · 없으면 종전 CPU 시계
 function _drive(g) { let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 //   바뀐 곳 기록 — 구조물 표가 바뀔 때마다 [판 번호, 칸 상자](사유지 표를 다시 세우면 상자 없음 = 어디인지 모른다) · 낡은 판정을 다시 세울 때(`judgeRebegin`) 바뀐 곳에 안 닿는 셈만 넘긴다
 const CHG = [];
@@ -324,6 +325,15 @@ function rNear(cells) {
   for (const b of B) { const L = R.blocks.get(b); if (L) for (const i of L) out.add(R.keys[i]); }
   if ((RP.of.size || RP.lazy.size) && cells.length) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const c of cells) { const x = KX(c), y = KY(c); if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } _pHit(x0 - 1, y0 - 1, x1 + 1, y1 + 1, (k) => out.add(k)); }   // ★[T1914] 줄에 선 쌍은 새 길 상자로도 후보
   return out;
+}
+//   ★[T2098] 길 표 역색인을 종료 저장에 싣고 다시 뜬 판이 그대로 세운다(값 무변 · 손잡이 0) — 다시 뜬 판이 교역로 줄을 되돌릴 때 색인을 다시 세우면
+//     덩이 안 쌍 차례(지우기가 뒤 것을 앞으로 옮긴 자국)가 한 번에 돈 판과 달라 판정이 닿는 쌍을 다른 차례로 본다 — 차례째 싣는다.
+function rDump() { return { keys: R.keys.slice(), pb: R.pairBlocks.map((a) => (a ? a.slice() : null)), blocks: [...R.blocks].map(([b, L]) => [b, L.slice()]), ver: R.ver }; }
+function rLoad(o) {
+  if (!o || !Array.isArray(o.keys) || !Array.isArray(o.pb) || !Array.isArray(o.blocks)) return false;
+  R.keys = o.keys.slice(); R.pid = new Map(); for (let i = 0; i < R.keys.length; i++) R.pid.set(R.keys[i], i);
+  R.pairBlocks = o.pb.map((a) => (a ? a.slice() : null)); R.blocks = new Map(o.blocks.map(([b, L]) => [b, L.slice()])); R.ver = o.ver;
+  return true;
 }
 function rStats() { let refs = 0; for (const L of R.blocks.values()) refs += L.length; return { pairs: R.pairBlocks.filter(Boolean).length, blocks: R.blocks.size, refs }; }
 
@@ -933,7 +943,7 @@ module.exports = {
   ON, MULT, K, EK, KX, KY, plen, M1, M2,
   init, sAdd, sDel, sGet, claimsUse, claimsDirty, claimAt, cellBlkM, edgeStepM, cellBlk, edgeStep, stepBlk, stepBlk8, stepPhys8, uAtCell, uAtEdge, hasAny,
   pieceCell, pieceEdge, pieceRect, pieceCells, pieceBox, edgeCells, mark, unmark, isMarked,
-  bindRoutes, setPlenMemo, plenWarm, rIndex, rUnindex, rClear, rAny, pIndex, pUnindex, pLazy, pClear, pSize, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
+  bindRoutes, setPlenMemo, plenWarm, rIndex, rUnindex, rClear, rDump, rLoad, rAny, pIndex, pUnindex, pLazy, pClear, pSize, rTouching, rNear, rStats, clearLine, clearRoute, claimsOn, fixRoute, fixDoomed, setFastFix, sig,
   firstUse, firstGet, firstSet, firstCount,
   bindJudge, judgeBegin, judgeStep, judgeNow, stale, staleMemo, stats, cpuList, fastFree, pinOf,
   fixDoomedG, fixRouteG, judgeRebegin, drive: _drive, yo: _yo,   // ★[T1492] 끊어 도는 덩어리(마을 시뮬 한 번 훑기의 과녁마다 몸 칸 길) · 낡은 판정 다시 세우기

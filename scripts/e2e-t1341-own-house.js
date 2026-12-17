@@ -179,7 +179,7 @@ process.on('exit', shutdown);
   }
   pre(hut, '움집터가 섰다(서버 building_added · 내 것)');
   const n6 = await waitNext((n) => n.stage !== 'build');
-  ok(!!n6 && ['enter', 'wait', 'rest', 'quest'].includes(n6.stage), '★칸이 마을 줄기로(촌장 · 의뢰 차례 — 앞서 인사를 받았으면 그 한 통대로)', JSON.stringify(n6 && [n6.stage, n6.item]));
+  ok(!!n6 && (['enter', 'wait', 'rest', 'quest'].includes(n6.stage) || n6.fireStep === true), '★칸이 마을 줄기로(촌장 · 의뢰 차례 — 앞서 인사를 받았으면 그 한 통대로 · [T2138] 빈 판 갈래 = 불 걸음 `fireStep` 도 그 줄기)', JSON.stringify(n6 && [n6.stage, n6.item, !!n6.fireStep]));
 
   // ── ⑥ 의뢰 — 받아들임만 ────────────────────────────────────────────────────────
   console.log('\n⑥ 의뢰 — 갚음 0 · 받아들임 +1');
@@ -248,9 +248,9 @@ process.on('exit', shutdown);
   const sCl = await onbS();
   ok(!!sCl && sCl.lotOk === false, '빈터 선물 0(lotOk 거짓)', JSON.stringify(sCl && sCl.lotOk));
   //   칸 — 권함이 걸렸으면 "마을 가입"이 먼저 · 가입하면 "받아들임 n"
-  let n7 = await nx();
+  //   [T2138] 가입 권함이 서기 앞 한때 칸이 빈 판 갈래(불 걸음)일 수 있다 — 'join' 이나 'more' 가 설 때까지 기다린다(누를 단추는 종전 그대로)
+  let n7 = await waitNext((n) => n.stage === 'join' || n.stage === 'more');
   if (n7 && n7.stage === 'join') { texts.push(n7.guide); await page.click('#onbNextBtn'); n7 = await waitNext((n) => n.stage === 'more'); }
-  else n7 = await waitNext((n) => n.stage === 'more');
   const need = (O && O.need) | 0;
   ok(!!n7 && n7.stage === 'more' && n7.item === '마을 부탁 들어주기' && new RegExp(`받아들임 ${sQ2.contrib | 0}\\. 부탁을 ${need - (sQ2.contrib | 0)}건 더 채우면 구성원으로 인정되어 영토 안에도 집터를 잡을 수 있습니다\\.`).test(n7.guide),
     '★칸 — "받아들임 n" · 다음에 열리는 것(인정 · 영토 안 집터)', n7 && n7.guide);

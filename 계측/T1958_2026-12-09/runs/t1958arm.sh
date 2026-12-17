@@ -1,0 +1,26 @@
+#!/bin/bash
+# t1958arm.sh <팔 이름> <HOUSE 또는 -> <SHELTER 또는 -> — k1000 → 날 1,096(T1867 ⓒ₁ 판틀 그대로 + T1958 손잡이 + 밤 관찰기) · 한 팔
+set -e
+a=$1; H=$2; S=$3; R=/home/user/t1958/$a
+mkdir -p $R && cd $R && [ -d run ] || tar xzf /mnt/project-files/worlds/T1776/k1000.tgz
+python3 - "$R" "$H" "$S" "$a" <<'PY'
+import json,sys
+R,H,S,a=sys.argv[1:5]
+p=json.load(open(R+'/run/progress.json')); c=json.load(open('/home/user/t1867/c1/run/progress.json'))
+env=dict(c['env']); old='/home/user/t1867/c1'
+for k,v in list(env.items()):
+  if isinstance(v,str) and old in v: env[k]=v.replace(old,R)
+env['NODE_OPTIONS']=env['NODE_OPTIONS']+' --require /home/user/Mini/계측/T1958_2026-12-09/t1958-night.cjs'
+env['T1958_NOBS']=R+'/obs'; env['T1958_ARM']=a
+for k in ('T1958_COLD_HOUSE','T1958_COLD_SHELTER'): env.pop(k,None)
+if H!='-': env['T1958_COLD_HOUSE']=H
+if S!='-': env['T1958_COLD_SHELTER']=S
+import os
+if os.environ.get('REV')=='1':
+  for k in 'T1842_CRAFT_WEAR T1805_MUSTER_REACH T1424_DEER_SHEET T1631_FOX_SHEET T1631_TIGER_SHEET T1419_FOOD_NEED T1929_FAMINE_MF T1467_STILL T1942_SNAP_LEAN T1903_SNAP_CHEAP'.split(): env[k]='0'
+p['env']=env; p['dir']=R+'/run'; p['cuts']=c['cuts']; p['days']=c['days']; p['done']=False; p['tries']=0
+json.dump(p,open(R+'/run/progress.json','w'),ensure_ascii=False,indent=1)
+PY
+mkdir -p $R/obs; cd /home/user/Mini
+s=$(date +%s); NODE_PATH=/home/user/Mini/node_modules node scripts/t1308-long-run.js --resume $R/run > $R/drv.log 2>&1 || true
+echo "EXIT $(( $(date +%s)-s ))s" >> $R/drv.log

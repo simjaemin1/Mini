@@ -1,0 +1,4 @@
+=== 러너 요약 ===
+  통과 0: 없음
+  실패 5: test-assets-audit.js(rc=1) test-icons.js(rc=1) test-model-intake.js(rc=1) test-t1424-deer.js(rc=1) test-t1631-beasts.js(rc=1)
+  걸린 시간 상위(초): test-assets-audit.js 25 · test-icons.js 1 · test-t1424-deer.js 1 · test-model-intake.js 0 · test-t1631-beasts.js 0
