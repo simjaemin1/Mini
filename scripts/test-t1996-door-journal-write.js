@@ -88,7 +88,10 @@ function go(st, H) {
     p.ws = { readyState: 1, send: (s) => { try { const o = JSON.parse(s); if (o.type === 'notice') p.notes.push(o.text); } catch (e) {} } }; H.players.set(p.pid, p); return p; };
   const today = H.zoneGameDay();
   const give = (p, item, n) => { p.inventory[item] = (p.inventory[item] || 0) + n; if (H.Lots.isLot(item)) H.Lots.moveIn(p, item, [{ d: today - 1, n, e: 0, t: today }], today, 0, 'carry'); };
-  for (const r of ['food', 'wood']) if (E.storage[r] != null) E.storage[r] = (+E.storage[r] || 0) + 400;
+  // ★[T2244] 나무는 넉넉히(+3000) — 팔기 문(곡식 21 → 나무)이 받는 나무가 곡식 한 개에 10 개 꼴(값비 · 그 판 마을 살림에 달림)이라
+  //   +400 이면 거래 상한(곳간 몫 takeCap)에 걸려 "마을 재고가 모자라 21개 가운데 10개만" 이 거절 글로 읽혔다(main · 착지 나무 · CI 빨강 · land1156 나무 20/0 = 값비가 달랐음).
+  //   단언 무변 — 픽스처의 곳간 채우기만.
+  for (const [r, add] of [['food', 400], ['wood', 3000]]) if (E.storage[r] != null) E.storage[r] = (+E.storage[r] || 0) + add;
   out.seedAtomic = (() => { const a0 = nAtomic; Vv.t983Save(vil); return nAtomic - a0; })();   // 손으로 채운 곳간을 행에 싣는다(옛 길 원자 저장 = base 가 선다)
   const door = (name, fn) => { const a0 = nAtomic, j0 = nJ(), s0 = stat(); let r = null; try { r = fn(); } catch (e) { out.errs.push(name + ':' + String(e && e.message || e).slice(0, 200)); }
     const o = { name, atomic: nAtomic - a0, journal: nJ() - j0, old: s0 && stat() ? Object.fromEntries(Object.entries(stat().old).filter(([k, v]) => v !== s0.old[k]).map(([k, v]) => [k, v - s0.old[k]])) : null, note: String(r || '').slice(0, 90) };
