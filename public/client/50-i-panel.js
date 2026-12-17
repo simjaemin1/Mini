@@ -420,9 +420,12 @@ function itemKo(k) {
     }
     for (const [name, r] of entries) {
       if (r.forItem && !((inventory[r.forItem] || 0) > 0)) continue;   // ★[T2187] 구운 어종 줄은 그 물고기가 가방에 있을 때만
-      const canCook = Object.entries(r.cost).every(([k, v]) => (inventory[k] || 0) >= v);
-      const costStr = Object.entries(r.cost).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ${v}`).join(' · ');
-      const prodStr = Object.entries(r.produces).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ×${v}`).join(' ');
+      //   ★[T2227] 요리 표에는 `produces` 를 안 적는 줄이 있다(갯벌 요리 `tidal.js` — `doCook` 이 안 읽음). 종전엔 그 줄에서 `Object.entries(undefined)` 가 던져
+      //     다섯째 줄부터 창이 비었다(갯벌 · 짐승 고기 · 구운 어종 줄이 [R] 창에 안 뜸 — 모닥불 창은 뜸 · T2209 그림). 없는 칸은 빈 것으로 읽는다(서버 표 무변).
+      const cost = r.cost || {}, prod = r.produces || {};
+      const canCook = Object.entries(cost).every(([k, v]) => (inventory[k] || 0) >= v);
+      const costStr = Object.entries(cost).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ${v}`).join(' · ');
+      const prodStr = Object.entries(prod).map(([k, v]) => `${itemIconHtml(k, 18, itemKo(k))} ×${v}`).join(' ');
       const row = document.createElement('div');
       row.className = 'craft-row';
       row.innerHTML = `

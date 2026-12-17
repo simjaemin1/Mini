@@ -146,14 +146,26 @@ const NOTES = Object.freeze([
 
 // ── 손잡이 ───────────────────────────────────────────────────────────────────────────
 const L_DEFAULT = 500;   // ★재민 10-03 "꼬리 폭은 네 의견대로"(추신4 · PM 안 500) — 재민 값(새 수 아님) · 정본 광맥도 이 값으로 구웠다
-function L() {
+function _Lenv() {
   const s = process.env.T574_REGION;
   if (s == null || s === '') return L_DEFAULT;
   const v = parseFloat(s); return Number.isFinite(v) && v > 0 ? v : 0;
 }
-function S0() { const v = parseFloat(process.env.T574_S0); return Number.isFinite(v) && v >= 0 ? v : 0.5; }
+function _S0env() { const v = parseFloat(process.env.T574_S0); return Number.isFinite(v) && v >= 0 ? v : 0.5; }
+function _newOnEnv() { return process.env.T574_NEW_ITEMS === '1'; }
+// ★[T2249 덧 · 값 무변 · 손잡이 없음] 한 번 깸(청크 하나 굽기 — `chunk.generateChunkResources`) 안에서만 손잡이 셋을 한 번 읽어 쥔다.
+//   칸마다 `process.env` 를 읽던 것이 새 청크 깸 `speciesAt` 의 큰 몫이었다(S3 T2246 덧 프로파일 L 20 % · S0 10 %). 깸 밖(하네스가 도는 중 env 를 바꿔 읽는 곳 포함)은 종전처럼 부를 때마다 읽는다.
+//   깸은 동기라 그 안에서 env 가 바뀔 수 없다 ⇒ 같은 값.
+let _knob = null;
+function knobScope(fn) {
+  if (_knob) return fn();
+  _knob = { L: _Lenv(), S0: _S0env(), nw: _newOnEnv() };
+  try { return fn(); } finally { _knob = null; }
+}
+function L() { return _knob ? _knob.L : _Lenv(); }
+function S0() { return _knob ? _knob.S0 : _S0env(); }
 function on() { return L() > 0; }
-function newOn() { return process.env.T574_NEW_ITEMS === '1'; }
+function newOn() { return _knob ? _knob.nw : _newOnEnv(); }
 function has(zone) { return Object.prototype.hasOwnProperty.call(COLS, zone); }
 
 let _SP = undefined;
@@ -440,7 +452,7 @@ module.exports = {
   L, S0, on, newOn, has, levelOf, weightsOf, tv, tvTable, uniqueOf,
   regionMix, mixAt, borderDistCells, biomeOf,
   pickOre, bakeOre, NO_MAJOR, oreMixAt, chooseSpecies, veinU,
-  L_DEFAULT, rebakeKeep, restoreBakeOff,
+  L_DEFAULT, rebakeKeep, restoreBakeOff, knobScope,
   pickBy: _pick,   // ★[T602] 가중에서 u 로 하나 — 바닷물고기 표(`seafish.js` 해역 흔함)가 **같은 뽑기**를 부른다(사본 0 · 이 파일 동작 무변)
   _resetGeo: () => { _geo.clear(); _biome.clear(); },   // 하네스용(존 표를 다시 지을 때)
 };
