@@ -31,10 +31,12 @@ process.stdout.write(JSON.stringify({ read: W._warDefSeen(U.econ), readCap: W._w
   wh: jobsOf(d).filter((j) => j === 'warrior' || j === 'hunter').length, pWin: p.pWin, force: p.forceCount }));`;
 const run = (env) => { const E = Object.assign({}, process.env); for (const k of Object.keys(E)) if (/^T2149_/.test(k)) delete E[k]; return JSON.parse(execFileSync(process.execPath, ['-e', CHILD], { env: Object.assign(E, env), encoding: 'utf8' })); };
 const OLD = Math.min(39, 2 + 3 + Math.round((40 - 2) * 0.25));   // 종전 :748 식 글자 그대로(N 40 · 전사 2 · 사냥꾼 3)
-const off = run({}), off0 = run({ T2149_DECL_READS_ALL: '0', T2149_DEF_AS_READ: '0' }), ga = run({ T2149_DECL_READS_ALL: '1' }), na = run({ T2149_DEF_AS_READ: '1' });
+// ★[T2288] 가(`T2149_DECL_READS_ALL`)는 켬 기본 — 끔 팔 = '0' · 미설정 = 가 켬
+const off = run({ T2149_DECL_READS_ALL: '0' }), off0 = run({ T2149_DECL_READS_ALL: '0', T2149_DEF_AS_READ: '0' }), ga = run({}), ga1 = run({ T2149_DECL_READS_ALL: '1' }), na = run({ T2149_DECL_READS_ALL: '0', T2149_DEF_AS_READ: '1' });
 console.log('\nⓐ 둘 다 끔 = 종전');
 ok(off.read === OLD && off.readCap === OLD && off.muster === 39 && off.musterCap === 37, 'ⓐ 끔: 읽은 응전 = 종전 식 · 방어 소집 = N − 1(포로 셋이면 명부 37)', `읽음 ${off.read}(식 ${OLD}) · 소집 ${off.muster} · 포로 셋 ${off.musterCap}`);
-ok(JSON.stringify(off) === JSON.stringify(off0), "ⓐ '0' = 미설정 바이트 같음", `${JSON.stringify(off).length}자`);
+ok(JSON.stringify(off) === JSON.stringify(off0), "ⓐ 나 '0' = 나 미설정 바이트 같음", `${JSON.stringify(off).length}자`);
+ok(JSON.stringify(ga) === JSON.stringify(ga1), "ⓐ' [T2288] 가 미설정 = 가 '1' 바이트 같음(켬 기본)", `${JSON.stringify(ga).length}자`);
 console.log('\nⓑ 가 켬 — 치는 쪽이 실제 방어 수를 읽음');
 ok(ga.read === ga.muster && ga.readCap === ga.musterCap, 'ⓑ 가: 읽은 응전 = 실제 방어 소집 수(포로 없음 · 포로 셋)', `${ga.read} = ${ga.muster} · ${ga.readCap} = ${ga.musterCap}`);
 ok(ga.pWin < off.pWin && JSON.stringify(ga.comp) === JSON.stringify(off.comp), 'ⓑ 가: 선포 승산이 끔보다 낮고 방어 소집은 끔과 같다', `승산 ${off.pWin.toFixed(3)} → ${ga.pWin.toFixed(3)}`);

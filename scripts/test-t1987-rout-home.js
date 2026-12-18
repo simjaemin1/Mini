@@ -9,6 +9,7 @@
 //   ⓑ' 켬 · 첫 교전(대치 전) 판도 끝남 ⓒ 끔 = 옛 코드(T1987 앞 5423aab29) 바이트 ⓓ 궤주 없는 판 = 켬 · 끔 · 옛 코드 같은 바이트(사상 · 승패 무변)
 //   미끼(바꾼 자리): 켬 줄(모임에서 궤주 몸 빼기)을 지운 제품 사본 → ⓑ 빨강.
 const assert = require('assert'), cp = require('child_process'), path = require('path');
+if (process.env.T2149_DECL_READS_ALL == null) process.env.T2149_DECL_READS_ALL = '0';   // [T2288] 판정 126 켬 기본 — 치는 쪽이 실제 방어 소집을 읽으면 이 장면(두 마을 · 벽 우리)의 결판이 바뀌어 ⓐ 맞물림이 안 선다 · 이 하네스는 종전 읽기 장면을 잰다
 function check(name, fn) { fn(); console.log('✓ ' + name); }
 function run(flag, o = {}) {
   const env = { ...process.env, T1517_WAR_SNAP: '0', T1987_RE: o.re === false ? '0' : '1', T1987_CASE: o.cs || 'rout', T1987_SOURCE_REF: o.ref || '', T1987_BAIT: o.bait || '' };

@@ -1,0 +1,64 @@
+막힘 3066 ms
+표본 1383
+## 포함
+1383 (root) :0
+1337 listOnTimeout timers:526
+1337 processTimers timers:506
+1336 (anon) zone.js:22734
+1334 onGameTick villages.js:15679
+1334 m.exports.onGameTick t740-side-hook.js:30
+1333 _tickWarBodies villages.js:15440
+1333 tickWarBodies villages.js:15435
+985 _muStepFollow war-live.js:259
+965 _warTickOne villages.js:15393
+959 _t804Way villages.js:13649
+959 det.walk villages.js:13914
+952 _t804Local villages.js:13656
+921 _searchStep path-core.js:360
+920 pathStep path-core.js:483
+909 _warAdvanceMarch villages.js:15519
+847 _searchStepL path-core.js:259
+332 tick seen-hook.cjs:46
+330 geo seen-hook.cjs:21
+323 ownerMap seen-hook.cjs:20
+282 _warBlockedCell villages.js:13876
+265 blockedStep villages.js:13698
+264 blk villages.js:13683
+198 _warRectHas villages.js:13852
+58 _warTreeCell villages.js:13868
+45 (garbage collector) :0
+42 _warStepFormations villages.js:14365
+36 _warPaceReturn villages.js:14491
+21 target villages.js:13915
+20 _t1825Assign villages.js:13447
+## 자기
+571 _searchStepL path-core.js:259
+323 ownerMap seen-hook.cjs:20
+198 _warRectHas villages.js:13852
+73 _searchStep path-core.js:360
+45 (garbage collector) :0
+44 _warTreeCell villages.js:13868
+27 _t804Local villages.js:13656
+13 _warTerrBlocked villages.js:13855
+12 _warBlockedCell villages.js:13876
+10 warTreeCellBlocked zone.js:7403
+7 geo seen-hook.cjs:21
+5 _t804Way villages.js:13649
+5 _tlNew path-core.js:234
+4 _searchTraceL path-core.js:338
+4 _t1825Assign villages.js:13447
+3 _hlGrow path-core.js:121
+3 _generateChunkResources chunk.js:718
+2 tick seen-hook.cjs:46
+2 _mkHeapL path-core.js:116
+2 consoleCall :0
+2 _muStepFollow war-live.js:259
+1 _searchBeginL path-core.js:238
+1 get war-live.js:93
+1 get war-live.js:94
+1 _warAdvanceMarch villages.js:15519
+1 _muSeparate war-live.js:224
+1 _warTickOne villages.js:15393
+1 updateMorale battle-core.js:535
+1 _lv region-profiles.js:180
+1 (program) :0
