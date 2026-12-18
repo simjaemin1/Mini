@@ -43,7 +43,7 @@ const iv = setInterval(() => { if (!V) V = find(/[\\\\/]server[\\\\/]villages\\.
 }, 250); iv.unref && iv.unref();
 `);
 const env = (db, port, out, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2127',
-  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2127_OUT: out, NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim() }, extra || {});
+  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2097_RESUME_AT_STOP: '0', T2127_OUT: out,   /* ★[T2199] 부팅 날 뜀 자 판 — 켬 기본 뒤엔 끔('0')을 줌(켬은 날 뜀 0 이라 미끼가 안 문다) */ NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim() }, extra || {});
 const lines = (f) => { try { return fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch (e) { return []; } };
 const last = (f) => { const L = lines(f); return L[L.length - 1] || null; };
 function up(db, port, tag, extra) { const out = path.join(TMP, tag + '.jsonl'); try { fs.unlinkSync(out); } catch (e) {}

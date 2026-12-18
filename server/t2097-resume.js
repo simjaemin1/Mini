@@ -11,7 +11,9 @@
 //     끔으로 다시 띄워도 이 칸이 있으면 epoch = base + acc 로 읽는다(더 밀지만 않음) → 앵커 epoch 와 같아 종전 날 뜀(T728 ⑥)이 그 위에서 돈다 ·
 //     화면 날 = 마을 날(T2097 보고의 80날 어긋남 고침). 칸이 없는 세계(밀어 본 적 없는 세계)의 끔 = 종전 바이트(메타를 읽기만 하고 아무것도 안 바꿈).
 //     메타는 SQLite 에서 앵커 언저리 600자만 꺼낸다(큰 JSON 을 JS 로 안 올림).
-const ON = process.env.T2097_RESUME_AT_STOP === '1';
+// ★★[T2199 2026-12-13 · 승인 대기 — 재민 답 뒤에만 main 에 내림] 켬 기본으로 뒤집음 — `'0'` 만 끔(되돌림 `T2097_RESUME_AT_STOP=0` = 종전 바이트).
+//   재민 10-14 판정 "멈춘 동안의 시간은 따라잡지 않고 지난 채로 버린다"를 뒤집는 물음("껐다 켜면 멈췄던 날에서 이을까")의 답이 "잇기"일 때만 이 커밋을 내린다.
+const ON = process.env.T2097_RESUME_AT_STOP !== '0';
 const S = { on: ON, applied: false, off: 0, epoch0: null, epoch: null, at: null, acc0: 0, why: '', W: null };
 const NUM = '(-?[0-9.]+(?:[eE][-+]?[0-9]+)?)';
 const RE = new RegExp(`^"anchor":\\{"day":${NUM},"g":(?:${NUM}|null),"epoch":${NUM},"dayMs":${NUM},"at":${NUM}(?:,"k2097":\\{"acc":${NUM},"base":${NUM}\\})?`);
