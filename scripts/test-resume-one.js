@@ -43,7 +43,10 @@ ok(/function _t896NeedSlot\(c\) \{[\s\S]{0,300}state\.routeCache\.get\(_routeKey
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't896-'));
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', CENTRAL_URL: 'http://localhost:1',
-  CENTRAL_SECRET: 't896', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0' }, extra || {});
+  CENTRAL_SECRET: 't896', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_BANDITS: '0' }, extra || {});
+//   ★[T2305] 세 판(저장 · 두 팔) 다 `ENABLE_BANDITS=0` — 도적 층이 부팅 때 소굴 자리(`_t1404Dens` → `routeDistCells` → `ensureRouteField`)를 잡으며 교역로를 전 쌍(51마을 1,270쌍) 한 번에 판다
+//     (`T640_BOOT_SLICE=0` 이라 조각 없이 · 첫 `/perf` 표본 전). 그러면 다시 뜬 판의 되살림 줄에 빈 쌍이 하나도 안 서서 끔 팔이 "첫 기다림 0 · 버림 0"(자명 통과 금지 ✗ — 12-05 커밋부터 9/3).
+//     이 하네스는 T896 한 손잡이만 가른다(T1026 · T1061 · T762 를 끈 것과 같은 꾸밈 · 단언 무변). 끈 판: 첫 기다림 52 · 버림 48,932 · 켬 미룸 15,311 · 12/0.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code) => { clearTimeout(k); res(code); }); });
 const perf = (port) => new Promise((res) => { const q = http.get({ host: '127.0.0.1', port, path: '/perf', headers: { 'x-zone-secret': 't896' }, timeout: 15000 }, (r) => {
