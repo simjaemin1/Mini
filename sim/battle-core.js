@@ -273,6 +273,7 @@ function hurt(ctx,target,dmg,fromX,fromY,kind,shBrk,blk){
     } else { dmg*=(1-D.shield)*(wall?0.88:1); target.shp-=(shBrk||8); }
     if(target.shp<0)target.shp=0;
   }
+  if(target._onHurt){ target._onHurt(dmg,kind); return; }   // ★[T2287] 서버 나선 플레이어 — 세기는 호스트가 플레이어 몸에 낸다(이 몸은 결판 셈 밖 · 없으면 이 줄 무변)
   target.hp-=dmg;
   if(target.hp<=0 && !target._dead){target._dead=1; ctx.corpses.push({x:target.x,y:target.y,side:target.side,rot:1}); ctx.sides[target.side].dead++;
     const bx=Math.floor(target.x/BK),by=Math.floor(target.y/BK);
@@ -330,6 +331,7 @@ function _t1549Strike(ctx,A,u,sw){ A.n.sw++; if(u.routing)return;
   if(best._blk&&!best._sw&&Math.abs(_t1549Ang(Math.atan2(u.y-best.y,u.x-best.x),best.face))<=_t1549BlockArc(best)) blk=_t1549Beta(best)*_t1549Eff(best._st==null?1:best._st);
   if(blk>0){ A.n.blk++; best._st=Math.max(0,(best._st==null?1:best._st)-T1549_ST_BLOCK*sw.atk*blk); } else A.n.hit++;
   hurt(ctx,best,sw.atk,u.x,u.y,'melee',sw.shBrk,blk>0?blk:undefined);
+  if(u.pc&&best.hp<=0&&best._dead===1&&!best._pcK){ best._pcK=1; u._kills=(u._kills|0)+1; }   // ★[T2287] 손 몸이 쓰러뜨린 수(셈만 · pc 없으면 무동작)
   if(!u.broken&&ctx.rng()<(BREAK_P[u.type]||0))u.broken=true; }
 //   걸음마다 몸 하나: 지구력 · 휘두름 끝 · 본 것(NPC · 봇 — 손 몸은 막기를 손이 고른다)
 function _t1549Pre(ctx,A,u,dt){
@@ -347,12 +349,20 @@ function _t1549Pre(ctx,A,u,dt){
       if(e._sw.t1<tEnd){tEnd=e._sw.t1; thr=e;} } }
   u._thr=thr; u._blk=!!thr&&!u._sw; }
 //   손으로 모는 몸(ctx.pin = {mx,my,aim,blk,atk}) — 같은 몸 식 · 걸음은 막는 중 반
-function _t1549Player(ctx,A,u,D,dt,uAtk,uMAtk){ const P=ctx.pin||{};
+function _t1549Player(ctx,A,u,D,dt,uAtk,uMAtk){ const P=u.pin||ctx.pin||{};   // ★[T2287] 몸마다 손(`u.pin` — 서버 나선 플레이어 · 없으면 종전 ctx.pin)
+ 
   const m=Math.hypot(P.mx||0,P.my||0); if(m>0){ const s=D.spd*(u._blk?0.5:1)*dt/m; u.x+=P.mx*s; u.y+=P.my*s; }
   if(P.aim!=null)_t1549Face(A,u,P.aim,dt);
   u._blk=!!P.blk&&!u._sw;
   if(P.atk&&!u._sw&&!u._blk&&u.cd<=0){ u.cd=D.cd; _t1549Start(ctx,u,u.broken?uMAtk*0.5:uAtk,u.broken?4:D.shBrk); P.atk=false; }
   u.st=u._sw?'melee':'adv'; }
+//   ★[T2287] 손 몸 · 방향 없는 판(T1549 `dir` 없음 — 서버 기본) — 누른 한 대 = 아래 stepBattle 근접 갈래의 한 줄 그대로(쉼 끝 · 손 닿는 거리 · `ctx.rng() < mf` · 꺾인 무기 반 · 꺾임 주사위).
+//   걸음 · 다가섬은 없다(몸은 손이 옮긴다) · 손 닿는 적이 없으면 그 누름은 헛손(누름을 쌓아 두지 않는다).
+function _t2287Hand(ctx,u,D,uAtk,uMAtk){ const P=u.pin; if(!P||!P.atk)return; if(u.cd>0)return; P.atk=false;
+  const r=nearestEnemy(ctx,u,Math.ceil(D.reach/BK)+1,true); const e=r&&r.e; if(!e||r.d>D.reach){ u._miss=(u._miss|0)+1; return; }
+  u.face=Math.atan2(e.y-u.y,e.x-u.x);
+  const mf=u.mrl>=0.5?1:Math.max(0.35,(u.mrl-0.15)/0.35);
+  u.cd=D.cd; const atk=u.broken?uMAtk*0.5:uAtk; if(ctx.rng()<mf){ hurt(ctx,e,atk,u.x,u.y,'melee',u.broken?4:D.shBrk); if(e.hp<=0&&e._dead===1&&!e._pcK){ e._pcK=1; u._kills=(u._kills|0)+1; } } if(!u.broken&&ctx.rng()<(BREAK_P[u.type]||0))u.broken=true; }
 // ═══════════ 시뮬 (전투실험실 stepBattle 복사) ═══════════
 function stepBattle(ctx,dt){
   ctx.tick+=dt;
@@ -365,6 +375,7 @@ function stepBattle(ctx,dt){
     u._ox=u.x; u._oy=u.y;         // ★[T284] 몸 클램프 기준(이 스텝 시작 위치)
     const D=UNITS[u.type]; u.cd-=dt;
     const uAtk=u.atk!=null?u.atk:D.atk, uMAtk=u.atk!=null?(D.mAtk*(u.atk/D.atk)):D.mAtk;   // ★품질 배수: u.atk 설정 시 근접·백병에 반영. 미설정(전투실험실)이면 D.atk/D.mAtk 그대로.
+    if(u.pc&&!_T.dir){ _t2287Hand(ctx,u,D,uAtk,uMAtk); continue; }   // ★[T2287] 손 몸(서버 나선 플레이어) · 방향 없는 판 — NPC 근접 줄과 같은 식(손 닿는 거리 안 가장 가까운 적 · 쉼 · 사기 몫 · 꺾임) · 언제 치나만 손(pc 없으면 이 줄 무동작)
     if(_T.dir){ _t1549Pre(ctx,_T,u,dt); if(u.hp<=0)continue;
       if(u.pc){ _t1549Player(ctx,_T,u,D,dt,uAtk,uMAtk); sep(ctx,u,dt); continue; } }   // ★[T1549 ㉡] 손으로 모는 몸 — 같은 몸 식(예비 동작 · 부채꼴 · 막기 · 지구력 · 도는 빠르기) · 고르는 것만 손
     // ── 지휘 모드: 지휘관 WASD 직접 조작 ──

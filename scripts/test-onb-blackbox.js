@@ -251,10 +251,13 @@ async function oneRun(knob, tag) {
     // Q13 — 받아들여지기 전 곳간
     await warp(A, st.arrive.centerX, st.arrive.centerY);
     { const i0 = Object.assign({}, A.inv); let w = [];
-      //   "하루 장부를 닫는 중"은 문이 아니라 차례다 — 다른 까닭이 올 때까지 다시 묻는다(상한 8번)
-      for (let k = 0; k < 8; k++) { const n0 = A.notices.length; send(A, { type: 'village_withdraw', vid: VID, res: 'food' }); await sleep(1500); w = said(A, n0); if (!w.some((t) => /장부를 닫는 중/.test(t))) break; }
+      //   "하루 장부를 닫는 중"은 문이 아니라 차례다 — 서버는 그 요청을 줄에 세웠다가 마감 뒤에 처리해 제 답을 따로 보낸다.
+      //   ★[T2294] 종전엔 "닫는 중" 알림이 한 줄이라도 끼면 그 판을 버리고 다시 보냈다(상한 8번) — 하루 0.5초 판에 마감이 0.5초 가까이 먹는 지금은 거의 늘 끼어 8번 다 버렸다(main ✗ "닫는 중").
+      //     ⇒ 한 번 보내고 "닫는 중"이 아닌 답(줄에 섰다 처리된 그 요청의 답)이 올 때까지 기다린다(상한 15초 · 안 오면 한 번 더). 판정은 그 답 · 가방 차로 — 그대로.
+      const CL = (t) => /장부를 닫는 중/.test(t);
+      for (let k = 0; k < 3 && !w.length; k++) { const n0 = A.notices.length; send(A, { type: 'village_withdraw', vid: VID, res: 'food' }); await waitFor(() => said(A, n0).some((t) => !CL(t)), 15000); await sleep(500); w = said(A, n0).filter((t) => !CL(t)); }
       const d = diff(i0, A.inv);
-      put('Q13', Object.values(d).every((x) => x <= 0) && w.length > 0 && !w.some((t) => /장부를 닫는 중/.test(t)), `곳간 꺼내기 — 가방 차 ${JSON.stringify(d)} · "${(w[0] || '(말 없음)').slice(0, 80)}"`); }
+      put('Q13', Object.values(d).every((x) => x <= 0) && w.length > 0, `곳간 꺼내기 — 가방 차 ${JSON.stringify(d)} · "${(w[0] || '(말 없음)').slice(0, 80)}"`); }
     // Q17 — 맨손 벌목
     { const t = own && own.tree ? own.tree : nearest(A, (x) => x.type === 'tree'); await warp(A, t.x + 25, t.y); const tr = nearest(A, (x) => x.type === 'tree');
       const n0 = A.notices.length; send(A, { type: 'gather', resId: tr.id }); await sleep(1300); const s = said(A, n0).join(' ');
