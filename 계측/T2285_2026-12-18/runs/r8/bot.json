@@ -1,0 +1,204 @@
+{
+ "tag": "r8",
+ "t0": 1797588032529,
+ "env": {
+  "ZONE_TEST_INV": "pebble:6,twig:3,fiber:4,wood:4",
+  "LOC_ENV": "{\"E2E_NOW_SHIFT_MS\":\"-15441077\",\"T2216_RING_FAR\":\"160\"}"
+ },
+ "steps": [
+  {
+   "at": 10.14,
+   "what": "존 health",
+   "health": 10.14
+  },
+  {
+   "at": 10.7,
+   "what": "마을 고름",
+   "vid": 10,
+   "name": "임업1",
+   "n": 51
+  },
+  {
+   "at": 12.62,
+   "what": "입장",
+   "x": 27376,
+   "y": 112176,
+   "res": 2125
+  },
+  {
+   "at": 15.44,
+   "what": "깨움",
+   "x": 27412.266666666696,
+   "y": 112176,
+   "moved": 36
+  },
+  {
+   "at": 18.14,
+   "what": "돌도끼",
+   "inv": {
+    "pebble": 4,
+    "twig": 2,
+    "fiber": 2
+   }
+  },
+  {
+   "at": 18.14,
+   "what": "자연물 표본",
+   "n": 3822,
+   "sample": [
+    {
+     "id": "s_25_108_0",
+     "seedKey": "25_108_0",
+     "isSeed": true,
+     "x": 26385.471947149126,
+     "y": 111085.94940906667,
+     "type": "rock",
+     "hp": 236,
+     "maxHp": 236,
+     "_chunkKey": "25_108"
+    },
+    {
+     "id": "s_25_108_1",
+     "seedKey": "25_108_1",
+     "isSeed": true,
+     "x": 26481.80092729712,
+     "y": 110695.1885343153,
+     "type": "tree",
+     "hp": 3,
+     "maxHp": 3,
+     "r": 5.525647156650967,
+     "h": 57.442353674882256,
+     "sp": "pine",
+     "szf": 0.095,
+     "_chunkKey": "25_108"
+    },
+    {
+     "id": "s_25_108_2",
+     "seedKey": "25_108_2",
+     "isSeed": true,
+     "x": 26463.558798529004,
+     "y": 111173.75414151966,
+     "type": "tree",
+     "hp": 3,
+     "maxHp": 3,
+     "r": 11.957018282244455,
+     "h": 105.67763711683341,
+     "sp": "willow",
+     "szf": 0.497,
+     "_chunkKey": "25_108"
+    }
+   ]
+  },
+  {
+   "at": 31.11,
+   "what": "나무 벰",
+   "tree": [
+    "tree",
+    26942,
+    111901
+   ],
+   "d": 38,
+   "tries": 2,
+   "got": {
+    "wood": 9,
+    "twig": 1
+   }
+  },
+  {
+   "at": 151.43,
+   "what": "마을로",
+   "back": 149,
+   "A": [
+    28528,
+    112528,
+    "임업1"
+   ]
+  },
+  {
+   "at": 153.94,
+   "what": "곳간에 넣음",
+   "giveK": "wood",
+   "notices": [
+    "임업1 곳간에 나무 1을(를) 내놓았습니다. 대가는 없습니다."
+   ],
+   "replies": []
+  },
+  {
+   "at": 157.94,
+   "what": "거래",
+   "notices": [
+    "그 양으로는 한 개도 바꿀 수 없습니다."
+   ],
+   "replies": [
+    "village_trade {\"type\":\"village_trade\",\"trade\":{\"ok\":true,\"vid\":10,\"name\":\"임업1\",\"numeraire\":\"food\",\"numeraireKo\":\"곡식\",\"spread\":0.1,\"rows\":[{\"res\":\"dried_oyster\",\"ko\":\"건굴\",\"item\":\"dried_oyster\",\"give\":[\"dried_oyster\""
+   ],
+   "inv": {
+    "wood": 8,
+    "pebble": 4,
+    "twig": 3,
+    "fiber": 2
+   }
+  },
+  {
+   "at": 1214.84,
+   "what": "끝",
+   "playMin": 17.6,
+   "closes": 0
+  },
+  {
+   "at": 1223.22,
+   "what": "소켓 닫힘"
+  },
+  {
+   "at": 1227.93,
+   "what": "멈춤",
+   "dead": true
+  }
+ ],
+ "notices": [
+  [
+   18.05,
+   "조잡한 돌도끼을(를) 만들어 가방에 넣었습니다."
+  ],
+  [
+   151.45,
+   "임업1 곳간에 나무 1을(를) 내놓았습니다. 대가는 없습니다."
+  ],
+  [
+   155.45,
+   "그 양으로는 한 개도 바꿀 수 없습니다."
+  ]
+ ],
+ "err": null,
+ "welcome": 12.62,
+ "other": {
+  "conn_hello": 1,
+  "grudge_me": 1,
+  "deeds_meter": 1,
+  "resources_spawn": 170,
+  "buildings_spawn": 59,
+  "welcome_head": 1,
+  "welcome": 1,
+  "gauges": 1171,
+  "mob_removed": 1968,
+  "pong": 602,
+  "inventory": 3,
+  "tools": 4,
+  "notice": 3,
+  "resource_update": 15,
+  "resource_removed": 17,
+  "road_drop": 29,
+  "road_cells": 16,
+  "resources_removed": 146,
+  "village_trade": 1,
+  "building_removed": 3,
+  "sim_village_day": 1,
+  "markets": 10,
+  "player_left": 20,
+  "hp_changed": 9,
+  "building_updated": 205,
+  "tile_state": 1,
+  "gran_stock": 2
+ },
+ "stopAbs": 1797589247447
+}

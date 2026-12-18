@@ -1,0 +1,64 @@
+r1 날2(900초 뒤) 50ms 넘음 5 훑기 임자 5 126 71 98 52 87 | 날1 훑기 임자 3
+{"tag":"r1","shift":0,"playMin":19.7,"n50":19,"max50":1161,"sites":{"n":8,"ms":671,"max":126,"list":"107(74%) 60(77%) 70(77%) 126(84%) 71(79%) 98(81%) 52(70%) 87(83%)"},"scans":{"forager":{"n":54,"ms":287.7,"max":19.8,"rbN":469,"rbMs":121.3,"rcMs":0},"lumberjack":{"n":54,"ms":1567.4,"max":109.5,"rbN":2817,"rbMs":532.5,"rcMs":139.7}},"st":null}
+  남은 맨 위: 1161 serializeEcon villages.js:2113 > _serializeEconRaw villages.js:2122 > _t740Pack villages.js:1624
+              189 (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:7992 > dayTick bandits.js:2649
+              144 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              141 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              97 setBodyPts villages.js:7181 > _t1320ChainOf villages.js:8261 > _t1320Chain villages.js:8276
+              79 
+r3 날2(900초 뒤) 50ms 넘음 12 훑기 임자 10 53 125 52 71 84 76 64 55 57 70 | 날1 훑기 임자 8
+{"tag":"r3","shift":-6345002,"playMin":20,"n50":38,"max50":4396,"sites":{"n":18,"ms":1399,"max":125,"list":"73(50%) 78(71%) 117(77%) 106(74%) 80(72%) 106(79%) 75(72%) 57(59%) 53(50%) 125(72%) 52(63%) 71(57%) 84(60%) 76(57%) 64(53%) 55(55%) 57(54%) 70(52%)"},"scans":{"forager":{"n":57,"ms":242.4,"max":27.4,"rbN":151,"rbMs":106.5,"rcMs":0},"lumberjack":{"n":57,"ms":1727.3,"max":101.4,"rbN":696,"rbMs":228.4,"rcMs":236.7}},"st":{"mode":"on","fast":182,"old":0,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":true,"keys":3154,"add":3154,"built":3151,"warm":67,"ms":1053,"maxMs":16,"ticks":92,"skip":76,"days":2}}}
+  남은 맨 위: 4396 _warSnapRequest villages.js:27503 > _warSnapAtomicSave villages.js:27509 > saveVillagesAndMeta zone-local-db.js:906
+              342 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8067
+              264 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              206 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              140 setBodyPts villages.js:7181 > _t1320ChainOf villages.js:8261 > _t1320Chain villages.js:8276
+              135 (anon) villages.js:15977 > _scanEventsDaily villages.js:26734 > _scanEventsSteps villages.js:26735
+r5 날2(900초 뒤) 50ms 넘음 35 훑기 임자 32 66 57 66 51 75 62 206 88 56 66 136 77 139 72 60 56 63 53 56 76 70 58 69 74 59 80 79 80 55 60 60 53 | 날1 훑기 임자 14
+{"tag":"r5","shift":-11753012,"playMin":20,"n50":83,"max50":2054,"sites":{"n":46,"ms":3454,"max":206,"list":"68(60%) 56(57%) 56(51%) 54(62%) 55(59%) 88(63%) 152(76%) 51(57%) 79(67%) 54(66%) 139(80%) 72(68%) 85(56%) 67(62%) 66(54%) 57(55%) 66(64%) 51(55%) 75(59%) 62(60%) 206(82%) 88(64%) 56(58%) 66(56%) 136(79%) 77(64%) 139(72%) 72(67%) 60(60%) 56(60%) 63(50%) 53(53%) 56(53%) 76(58%) 70(51%) 58(52%) 69(62%) 74(60%) 59(56%) 80(63%) 79(55%) 80(64%) 55(60%) 60(55%) 60(59%) 53(56%)"},"scans":{"forager":{"n":64,"ms":493.2,"max":37.7,"rbN":593,"rbMs":201.3,"rcMs":0},"lumberjack":{"n":64,"ms":2699.6,"max":177.3,"rbN":3373,"rbMs":887,"rcMs":241.3}},"st":{"mode":"off","fast":0,"old":182,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":false,"keys":0,"add":0,"built":0,"warm":0,"ms":0,"maxMs":0,"ticks":0,"skip":0,"days":0}}}
+  남은 맨 위: 2054 serializeEcon villages.js:2113 > _serializeEconRaw villages.js:2122 > _t740Pack villages.js:1624
+              390 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8075
+              250 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              211 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              126 (anon) villages.js:15972 > _caravanSyncSweep villages.js:8565 > _t661Stamp villages.js:8080
+              117 (anon) villages.js:15977 > _scanEventsDaily villages.js:26748 > _scanEventsSteps villages.js:26749
+r6 날2(900초 뒤) 50ms 넘음 0 훑기 임자 0  | 날1 훑기 임자 8
+{"tag":"r6","shift":-12974546,"playMin":20,"n50":27,"max50":1817,"sites":{"n":8,"ms":587,"max":105,"list":"52(60%) 66(71%) 92(76%) 71(76%) 69(57%) 105(74%) 76(71%) 56(60%)"},"scans":{"lumberjack":{"n":65,"ms":1530.5,"max":63.4,"rbN":1126,"rbMs":269.7,"rcMs":129.2},"forager":{"n":64,"ms":217.2,"max":23.7,"rbN":230,"rbMs":106.8,"rcMs":0}},"st":{"mode":"on","fast":182,"old":0,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":true,"keys":3150,"add":3150,"built":3143,"warm":68,"ms":1078,"maxMs":17,"ticks":102,"skip":48,"days":2}}}
+  남은 맨 위: 1817 serializeEcon villages.js:2113 > _serializeEconRaw villages.js:2122 > _t740Pack villages.js:1624
+              315 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8075
+              256 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              231 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              115 (anon) villages.js:15977 > _scanEventsDaily villages.js:26748 > _scanEventsSteps villages.js:26749
+              107 setBodyPts villages.js:7181 > _t1320ChainOf villages.js:8261 > _t1320Chain villages.js:8276
+r7 날2(900초 뒤) 50ms 넘음 1 훑기 임자 1 56 | 날1 훑기 임자 14
+{"tag":"r7","shift":-14196766,"playMin":20,"n50":46,"max50":4601,"sites":{"n":15,"ms":1162,"max":174,"list":"62(59%) 59(53%) 69(61%) 56(53%) 56(56%) 69(63%) 174(74%) 51(52%) 90(68%) 92(69%) 113(81%) 93(73%) 68(61%) 54(63%) 56(66%)"},"scans":{"forager":{"n":63,"ms":243.6,"max":26.7,"rbN":228,"rbMs":128.8,"rcMs":0},"lumberjack":{"n":63,"ms":1632.1,"max":120.7,"rbN":1013,"rbMs":341.7,"rcMs":124.5}},"st":{"mode":"on","fast":182,"old":0,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":true,"keys":3154,"add":3154,"built":3147,"warm":71,"ms":1059,"maxMs":18,"ticks":89,"skip":73,"days":2}}}
+  남은 맨 위: 4601 _warSnapRequest villages.js:27517 > _warSnapAtomicSave villages.js:27523 > saveVillagesAndMeta zone-local-db.js:906
+              311 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              291 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8075
+              278 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              161 (anon) villages.js:15977 > _scanEventsDaily villages.js:26748 > _scanEventsSteps villages.js:26749
+              140 (anon) villages.js:15972 > _caravanSyncSweep villages.js:8565 > _t661Stamp villages.js:8080
+r8 날2(900초 뒤) 50ms 넘음 45 훑기 임자 38 78 77 89 65 62 68 92 83 71 53 71 51 70 64 91 75 85 76 79 81 77 78 62 54 72 75 82 78 75 54 77 76 54 59 77 70 65 65 | 날1 훑기 임자 32
+{"tag":"r8","shift":-15441077,"playMin":20,"n50":112,"max50":3057,"sites":{"n":70,"ms":6486,"max":207,"list":"105(70%) 151(77%) 110(71%) 130(70%) 132(73%) 113(70%) 123(78%) 98(69%) 112(77%) 124(71%) 95(74%) 76(61%) 104(70%) 107(68%) 98(71%) 101(71%) 135(68%) 82(68%) 106(74%) 100(54%) 162(73%) 130(75%) 207(80%) 102(75%) 107(74%) 121(75%) 150(77%) 135(72%) 158(80%) 113(73%) 74(71%) 94(73%) 78(62%) 77(57%) 89(59%) 65(61%) 62(64%) 68(56%) 92(73%) 83(68%) 71(61%) 53(63%) 71(61%) 51(59%) 70(60%) 64(60%) 91(64%) 75(62%) 85(55%) 76(62%) 79(52%) 81(58%) 77(53%) 78(57%) 62(57%) 54(50%) 72(58%) 75(57%) 82(51%) 78(56%) 75(50%) 54(51%) 77(57%) 76(52%) 54(50%) 59(60%) 77(51%) 70(56%) 65(62%) 65(58%)"},"scans":{"forager":{"n":74,"ms":237.5,"max":25.3,"rbN":227,"rbMs":104.9,"rcMs":0},"lumberjack":{"n":74,"ms":5115.7,"max":182.5,"rbN":2749,"rbMs":702.4,"rcMs":868.4}},"st":{"mode":"on","fast":182,"old":0,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":true,"keys":5654,"add":5654,"built":5648,"warm":187,"ms":1612,"maxMs":19,"ticks":153,"skip":75,"days":2}}}
+  남은 맨 위: 3057 serializeEcon villages.js:2113 > _serializeEconRaw villages.js:2122 > _t740Pack villages.js:1624
+              262 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8075
+              229 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              223 
+              187 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              170 _t398Cells villages.js:19736 > _t398Cells__o85 villages.js:19737 > _t398CellsR villages.js:19741
+r10 날2(900초 뒤) 50ms 넘음 44 훑기 임자 43 115 136 206 141 171 112 319 240 120 120 363 104 149 97 283 193 148 202 122 123 200 137 134 129 110 110 78 126 116 128 156 139 148 99 124 72 112 98 118 151 119 127 90 | 날1 훑기 임자 34
+{"tag":"r10","shift":-19509149,"playMin":20,"n50":104,"max50":3020,"sites":{"n":77,"ms":11475,"max":363,"list":"184(75%) 296(83%) 83(68%) 149(76%) 99(71%) 110(68%) 172(78%) 130(72%) 157(76%) 118(75%) 171(78%) 146(76%) 89(73%) 104(70%) 106(74%) 127(72%) 123(76%) 139(69%) 156(78%) 151(77%) 162(74%) 130(75%) 200(80%) 199(82%) 273(79%) 163(79%) 130(74%) 164(76%) 167(80%) 179(77%) 210(80%) 136(78%) 123(78%) 144(74%) 115(72%) 136(80%) 206(81%) 141(75%) 171(79%) 112(73%) 319(84%) 240(81%) 120(75%) 120(74%) 363(84%) 104(72%) 149(75%) 97(70%) 283(82%) 193(82%) 148(74%) 202(79%) 122(75%) 123(75%) 200(78%) 137(77%) 134(77%) 129(71%) 110(71%) 110(69%) 78(60%) 126(74%) 116(73%) 128(61%) 156(67%) 139(74%) 148(73%) 99(64%) 124(69%) 72(59%) 112(71%) 98(72%) 118(64%) 151(75%) 119(69%) 127(72%) 90(67%)"},"scans":{"lumberjack":{"n":77,"ms":9612.8,"max":337.4,"rbN":7918,"rbMs":2389.8,"rcMs":1673.6},"forager":{"n":76,"ms":581.3,"max":32.8,"rbN":506,"rbMs":181.2,"rcMs":0}},"st":{"mode":"off","fast":0,"old":182,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":false,"keys":0,"add":0,"built":0,"warm":0,"ms":0,"maxMs":0,"ticks":0,"skip":0,"days":0}}}
+  남은 맨 위: 3020 serializeEcon villages.js:2113 > _serializeEconRaw villages.js:2122 > _t740Pack villages.js:1624
+              342 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8075
+              277 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              214 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              160 (anon) villages.js:15972 > _caravanSyncSweep villages.js:8565 > _t661Stamp villages.js:8080
+              130 (anon) villages.js:15977 > _scanEventsDaily villages.js:26748 > _scanEventsSteps villages.js:26749
+r11 날2(900초 뒤) 50ms 넘음 10 훑기 임자 6 81 91 51 62 52 53 | 날1 훑기 임자 10
+{"tag":"r11","shift":-20862614,"playMin":20,"n50":41,"max50":4667,"sites":{"n":16,"ms":1029,"max":104,"list":"57(50%) 54(59%) 54(51%) 59(71%) 104(72%) 66(73%) 53(70%) 78(67%) 53(71%) 61(65%) 81(77%) 91(66%) 51(57%) 62(57%) 52(50%) 53(53%)"},"scans":{"forager":{"n":61,"ms":193.7,"max":21.4,"rbN":195,"rbMs":86.8,"rcMs":0},"lumberjack":{"n":61,"ms":1531.2,"max":69.3,"rbN":904,"rbMs":228.9,"rcMs":261}},"st":{"mode":"on","fast":182,"old":0,"cmp":0,"diff":0,"ex":[],"fc":0,"fbad":0,"fex":[],"pre":{"on":true,"keys":3151,"add":3151,"built":3146,"warm":68,"ms":1195,"maxMs":18,"ticks":93,"skip":89,"days":2}}}
+  남은 맨 위: 4667 _warSnapRequest villages.js:27517 > _warSnapAtomicSave villages.js:27523 > saveVillagesAndMeta zone-local-db.js:906
+              350 g villages.js:15897 > (anon) villages.js:15906 > SimVillages.init.dayBandits zone.js:8078
+              318 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15937
+              289 _drainTickJobs villages.js:16505 > g villages.js:15897 > (anon) villages.js:15904
+              164 (anon) villages.js:15977 > _scanEventsDaily villages.js:26748 > _scanEventsSteps villages.js:26749
+              146 (anon) villages.js:15972 > _caravanSyncSweep villages.js:8565 > _t661Stamp villages.js:8080

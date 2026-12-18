@@ -771,6 +771,92 @@ function _t347Types() {
   return _T347_TYPES;
 }
 function _t347GrovesAtCell(cellX, cellY, raw) { return _actEntitiesAtCell(cellX, cellY, _t347Types(), raw); }
+// ★★[T2285 2026-12-18 · S3-2 · 값 무변] 곁일 현장 훑기(`villages._t2154Sites`)용 "이 칸에 그 종이 있나" — `_actEntitiesAtCell(…).length > 0` 과 같은 답 · 같은 차례의 판 짓기.
+//   종전: 칸마다 사분나무 원 질의(배열 둘 · 뿌리부터 내려가기) + 색인 배열 — 마을 하나 하루 첫 훑기가 칸 5 ~ 7만(영토 + 고리 80칸)이라 30 ~ 110 ms(T2285 r1).
+//   여기: ⓐ 사분나무는 훑을 상자 한 번만 돌며, 각 개체가 제 칸의 원 질의(사각 ±24 · 원 24 · 제 칸 바닥)에 걸렸을 조건을 그대로 따져 칸 집합을 짓는다
+//         (사각은 꽂힌 자리 e.x · e.y · 원과 칸은 개체 r.x · r.y — 종전 `queryCircle` 과 같은 두 자리) ·
+//         ⓑ 사분나무에 그 칸 개체가 없을 때만 색인을 묻는다 — 칸마다 `gameDayNow()` · `cellChunksOf` 차례 그대로 `_ringTable` 을 부른다(판 짓기 차례 · 횟수 같음 · 결과 배열만 안 만든다).
+//   예외는 종전처럼 그 칸만 "없음" + 같은 경고 한 번.
+function _t2285SiteProbe(kind, x0, y0, x1, y1) {
+  const types = kind === 'tree' ? _T325_TYPES : _t347Types();
+  const qs = new Set();
+  if (qtResources) {
+    const rx0 = x0 * 32 - 24, ry0 = y0 * 32 - 24, rx1 = (x1 + 1) * 32 + 24, ry1 = (y1 + 1) * 32 + 24;
+    const walk = (n) => {
+      if (n.x > rx1 || n.x + n.w < rx0 || n.y > ry1 || n.y + n.h < ry0) return;
+      const E = n.entities;
+      for (let i = 0; i < E.length; i++) {
+        const e = E[i], r = e.ref; if (!r || !types[r.type]) continue;
+        const cx = Math.floor(r.x / 32), cy = Math.floor(r.y / 32), px = cx * 32 + 16, py = cy * 32 + 16;
+        if (!(e.x >= px - 24 && e.x < px + 24 && e.y >= py - 24 && e.y < py + 24)) continue;
+        const dx = r.x - px, dy = r.y - py; if (dx * dx + dy * dy > 576) continue;
+        qs.add(_cellNum(cx, cy));
+      }
+      if (n.divided) { walk(n.nw); walk(n.ne); walk(n.sw); walk(n.se); }
+    };
+    walk(qtResources);
+  }
+  //   ★같은 훑기 안 판 기억(`memo` — 청크 번호 → { 날, 판 }): 그 청크를 처음 묻는 칸에서만 종전처럼 `_ringTable` 을 부르고(판 짓기 차례 · 횟수 같음),
+  //     뒤 칸은 그 판을 그대로 쓴다 — 훑기는 한 틱 안 동기라 그 사이 `_ringCache` 를 고치는 문(`_ringBump` · `_t566CellChanged` — 장부 · 술어가 바뀔 때)이 안 돈다(답 같음 ·
+  //     다른 것은 `_ringStat.hit` 셈뿐). 날이 다르면(그럴 일 없음) 다시 부른다. 칸마다 청크 열쇠 글자 · 큰 Map 찾기가 빠진다.
+  const cs = chunkManager.chunkSize, P = _t2285Pre, V = T2285_VERIFY ? new Map() : null, memo = new Map();
+  function has(cellX, cellY) {
+    cellX |= 0; cellY |= 0;
+    const c = _cellNum(cellX, cellY);
+    if (qs.has(c)) return true;
+    let hit = false;
+    try {
+      const day = gameDayNow(), q = cellChunksOf(cellX, cellY, cs);
+      for (let i = 0; i < q.length; i += 2) {
+        const k = q[i] * 65536 + q[i + 1];
+        let M = memo.get(k);
+        if (M === undefined || M.day !== day) {
+          const m0 = _ringStat.miss;
+          M = { day, t: _ringTable(q[i], q[i + 1], false, day) }; memo.set(k, M);
+          if (_ringStat.miss !== m0) { P.add++; if (T2285_RING_PRE) P.keys.add(k); }   // ★[T2285 ⓑ] 이 훑기가 지은 판 — 다음 날 미리 짓기 목록(값 무관)
+          if (V) V.set(k, day);
+        }
+        const a = M.t.get(c);
+        if (a && !hit) for (let j = 0; j < a.length; j++) if (types[a[j].type]) { hit = true; break; }
+      }
+    } catch (e) { hit = false; _idxWarnOnce('자원 셀 질의', e, '이 판은 서 있는 개체만 본다'); }
+    return hit;
+  }
+  //   ★[T2285 verify] 이 훑기가 읽은 판마다 장부 · 날로 새로 지은 판과 칸 · 개체(id · 종)가 같은가 — 캐시 판(미리 지은 판 포함)이 낡지 않았나
+  if (V) has.fresh = () => { let chunks = 0, bad = 0; const ex = [];
+    for (const [k, day] of V) { const qx = Math.floor(k / 65536), qy = k % 65536; const h = _ringCache.get(chunkManager.keyOf(qx, qy)); if (!h || h.day !== day) continue; chunks++;
+      const F = new Map(); for (const e of generateChunkResources(ZONE_ID, ZONE.biome, qx, qy, cs, harvestedSeeds, day)) { const cn = _cellNum(Math.floor(e.x / 32), Math.floor(e.y / 32)); F.set(cn, (F.get(cn) || '') + e.id + ':' + e.type + ';'); }
+      const C = new Map(); for (const [cn, a] of h.cells) C.set(cn, a.map((e) => e.id + ':' + e.type + ';').join(''));
+      let same = F.size === C.size; if (same) for (const [cn, sg] of F) if (C.get(cn) !== sg) { same = false; break; }
+      if (!same) { bad++; if (ex.length < 3) ex.push(k); } }
+    return { chunks, bad, ex }; };
+  return has;
+}
+// ★★[T2285 ⓑ 값 무변 · 손잡이 `T2285_RING_PRE`(켬 기본 · `=0` 끔)] 곁일 현장 훑기가 지은 청크 판(`_ringCache` · 날 열쇠)을 다음 날엔 틱 공용 몫으로 미리 짓는다.
+//   판은 날이 바뀌면 다시 낳아야 하고(재생 시계 · 장부) 마을마다 하루 첫 훑기가 청크 40 ~ 80판을 그 틱에 지었다(T2285 r1 — 훑기 한 번의 약 ⅓).
+//   미리 지은 판은 그 뒤 장부 · 술어가 바뀌면 종전 판과 같은 문(`_ringBump` · `_t566CellChanged`)이 고친다 — 다른 읽는 이(나무꾼 · 개간 · 채집)가 먼저 지은 판과 같은 처지(값 같음).
+//   목록 = 훑기가 그날 지은 판(청크 번호 · 끈적 — 줄지 않는다 · 마을 고리 둘레라 수천 안). T696 미리 짓기와 같은 꼴(공용 몫 반 · 판 하나씩).
+const T2285_RING_PRE = process.env.T2285_RING_PRE !== '0';
+//   ★[T2285 ⓒ 끔 기본 · `T2285_RC_WARM=1` 만 켬] 고리 칸 셈 미리(`t2285Warm`)는 마을 칸 `_t398C` · `_t398Box`(T1340 저장에 실림)를 종전보다 이르게 고쳐
+//     정본 1020:400 마을 칸 지문이 날 62 에서 갈렸다(경제 · 생활층은 400/400 같음). 열쇠(영토 크기)가 같은 채 영토가 바뀌는 창에서는 답도 갈릴 수 있어 끔 기본.
+const T2285_RC_WARM = process.env.T2285_RC_WARM === '1';
+const T2285_VERIFY = process.env.T2285_SITES_FAST === 'verify';
+const _t2285Pre = { keys: new Set(), list: null, i: 0, day: null, add: 0, built: 0, warm: 0, ms: 0, maxMs: 0, ticks: 0, skip: 0, days: 0 };
+function _t2285Prebuild() {
+  const P = _t2285Pre; if (!P.keys.size) return;
+  let day; try { day = gameDayNow(); } catch (e) { return; }
+  if (!Number.isFinite(day)) return;
+  if (P.day !== day) { P.day = day; P.list = [...P.keys]; P.i = 0; P.days++; }
+  if (P.i >= P.list.length) return;
+  if (TB.out(1000 / TICK_HZ / 2, 't2285')) { P.skip++; return; }
+  const t0 = Date.now(), budget = TB.left(1000 / TICK_HZ / 2), cs = chunkManager.chunkSize;
+  while (P.i < P.list.length && Date.now() - t0 < budget) {
+    const k = P.list[P.i++], qx = Math.floor(k / 65536), qy = k % 65536;
+    const h = _ringCache.get(chunkManager.keyOf(qx, qy)); if (h && h.day === day) { P.warm++; continue; }
+    _ringTable(qx, qy, false, day); P.built++;
+  }
+  const d = Date.now() - t0; P.ms += d; if (d > P.maxMs) P.maxMs = d; P.ticks++;
+}
 // ★★[T341] **그 그루가 다시 자랐다** — 벤 기록을 지운다(메모리 + DB). 문 하나 · 사본 0.
 //   ⚠활성 청크에 이미 없어진 개체를 **되살려 넣지는 않는다**: 다음 활성화 때 색인이 다시 낳는다
 //     (개체를 손으로 만들면 그게 색인과 청크 두 벌이 된다 — T301 이 금한 그것).
@@ -8034,6 +8120,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   worldPhase, dayPhaseRatio: WORLD.dayPhaseRatio, mobs, qtResources: () => qtResources,
   // ★[T325] 나무꾼 행위 — 문 둘만 넘긴다(색인은 존이 쥐고, 생활층은 묻고 벤다 · 사본 0)
   t325TreesAtCell: (cx, cy, raw) => _t325TreesAtCell(cx, cy, raw),
+  t2285SiteProbe: (kind, x0, y0, x1, y1) => _t2285SiteProbe(kind, x0, y0, x1, y1), t2285Pre: () => { const P = _t2285Pre; return { on: T2285_RING_PRE, keys: P.keys.size, add: P.add, built: P.built, warm: P.warm, ms: P.ms, maxMs: P.maxMs, ticks: P.ticks, skip: P.skip, days: P.days }; },   // ★[T2285] 곁일 현장 훑기 — 칸마다 `t325TreesAtCell`/`t347GrovesAtCell(…).length > 0` 과 같은 답
   // ★[T341] 재생 문 하나 + 걸음 속도 정본(하루 왕복 수를 생활층이 **유도**한다 · 64 를 옮겨 적지 않는다)
   t341Unharvest: (k) => _t341Unharvest(k),
   moveSpeed: MOVE_SPEED,
@@ -10206,13 +10293,14 @@ function handlePlayerInput(player, raw) {
     //     "이 pid=커맨더면 player.vx/vy로 g.cmd 구동"을 소비하도록 확장하면 완결(현재 dormant).
     player.lastSeen = Date.now();
     const warId = (msg.warId == null) ? null : String(msg.warId);
-    if (warId == null) { player._warCmdBind = null; send(ws, { type: 'war_command_ack', warId: null, ok: true }); return; }
+    if (warId == null) { player._warCmdBind = null; if (T2287_PLAYER_JOIN) SimVillages.t2287Leave(player, 'self'); send(ws, { type: 'war_command_ack', warId: null, ok: true }); return; }   // ★[T2287] 켬 — 다시 누르면 싸움에서 빠진다
     let near = false;
     try {
       const th = SimVillages.warThreats();
       if (th) { const R2 = 320 * 320; for (const t of th) { const dx = t.x - player.x, dy = t.y - player.y; if (dx * dx + dy * dy <= R2) { near = true; break; } } }
     } catch (_) {}
     if (!near) { send(ws, { type: 'war_command_ack', warId, ok: false, reason: '전장에서 너무 멉니다' }); return; }
+    if (T2287_PLAYER_JOIN) { _t2287Join(player, ws, warId); return; }   // ★[T2287] 켬 — 제 마을 편으로 싸움에 든다(끔 = 아래 종전 줄)
     player._warCmdBind = warId;
     console.log(`[${ZONE_ID}] 🎖️ war_command_join ${player.name} → ${warId} (근접 채택·바인딩 훅 대기)`);
     send(ws, { type: 'war_command_ack', warId, ok: true });
@@ -10590,6 +10678,7 @@ function handlePlayerInput(player, raw) {
       const _al = Math.hypot(msg.aimX, msg.aimY);
       if (_al > 1e-6 && isFinite(_al)) { player.aimX = msg.aimX / _al; player.aimY = msg.aimY / _al; }
     }
+    if (T2287_PLAYER_JOIN && player._t2287 && !player.isDown && SimVillages.t2287Swing(player, player.aimX, player.aimY)) return;   // ★[T2287] 싸움에 든 몸 — 한 대는 싸움 판(판정 103 손 몸 길)으로
     tryAttack(player);
   }
   else if (msg.type === 'ranged_attack') { metrics.attacks++; tryRangedAttack(player, +msg.aimX, +msg.aimY); }
@@ -20668,6 +20757,26 @@ function setHp(p, v, why) {
   return next;
 }
 
+// ★[T2287 2026-12-18 · 재민 판정 127] 「지휘」(켬 = "함께 싸우기") — 가입한 마을 편으로 싸움에 든다 · 손잡이 `T2287_PLAYER_JOIN`(끔 기본 · '1' 만 켬).
+//   몸 · 짐 규칙은 새로 안 만든다: 맞으면 정본 피해 문(`damagePlayer` — 쓰러짐 · 부상) · 진 뒤 포로 · 노획에 안 든다. 서버 쪽 몸통은 villages `t2287Join`.
+const T2287_PLAYER_JOIN = process.env.T2287_PLAYER_JOIN === '1';
+function _t2287Join(player, ws, warId) {
+  const v = _kinVilOf(player);
+  const r = SimVillages.t2287Join ? SimVillages.t2287Join(player, warId, {
+    vid: v ? (v.dbId | 0) : null,
+    hurt: (hp, by, kind) => damagePlayer(player, hp, `${kind === 'arrow' ? 'arrow' : 'player'}:${by || '적'} 사람`),   // 출처 낱말은 있는 둘(화살 · 사람) — 새 낱말 0
+    left: (why, out, wid) => {
+      if (why === 'self') return;   // 다시 누름 — 존 문이 이미 답했다
+      const txt = why === 'down' ? '쓰러져 싸움에서 빠졌습니다.' : why === 'far' ? '싸움터를 벗어나 싸움에서 빠졌습니다.' : why === 'end' ? '싸움이 끝났습니다.' : why === 'other' ? '다른 싸움으로 옮겼습니다.' : '싸움에서 빠졌습니다.';
+      if (why !== 'other') send(player.ws, { type: 'war_command_ack', warId: wid, ok: false, left: why, reason: txt });
+      console.log(`[${ZONE_ID}] ⚔️ T2287 빠짐 ${player.name} ${why} 맞음 ${out.hits} 깎임 ${out.dmg} 쓰러뜨림 ${out.kills}`);
+    },
+  }) : { ok: false, reason: '꺼져 있음' };
+  if (!r.ok) { send(ws, { type: 'war_command_ack', warId, ok: false, reason: r.reason }); return; }
+  player._warCmdBind = warId;
+  console.log(`[${ZONE_ID}] ⚔️ T2287 함께 싸움 ${player.name} → ${warId} (${r.side === 'A' ? '치는 쪽' : '막는 쪽'})`);
+  send(ws, { type: 'war_command_ack', warId, ok: true, joined: true, side: r.side });
+}
 function damagePlayer(p, dmg, source) {
   if (p.hp <= 0 || p.isDown) return;
   // ★[T109] 종전엔 **음수 hp 를 그대로 방송**하고 그 뒤에 0 으로 눌렀다(화면이 잠깐 음수를 봤다).
@@ -22794,6 +22903,7 @@ setInterval(() => {
   // §16 답압 길 — 게임일 경계 dirty 플러시·coarse 재구축·클라 변경분(평시 O(1) 비교)
   Roads.onGameTick(now);
   if (_t566RelPend.length) _t566FlushRel();   // ★[T566] 날을 모른 채 풀린 길(부팅 · 꺼진 사이) — 시계가 선 첫 틱에 둘레를 푼다(평시 길이 0 비교 1회)
+  if (T2285_RING_PRE) { _t2285Prebuild(); if (T2285_RC_WARM && SimVillages.t2285Warm && !TB.out(1000 / TICK_HZ / 2, 't2285w')) { try { SimVillages.t2285Warm(TB.left(1000 / TICK_HZ / 2)); } catch (e) {} } }   // ★[T2285 ⓒ] 고리 칸 셈 미리(영토가 바뀐 뒤 한 바퀴)   // ★[T2285 ⓑ] 곁일 현장 훑기 청크 판 미리 짓기(공용 몫 · 끔 = 이 줄 무동작)
   if (T696) _t696Prebuild();   // ★[T696 ⓑ] 원시 판 미리 짓기(공용 몫 · 다 지으면 길 하루에 한 바퀴 거른다)
   if (T1500_HEAP_TRIM) _t1500Sweep();   // ★[T1500] 날이 바뀐 첫 틱 — 다시 읽을 일이 없는 판을 버린다(평시 날 비교 1회 · 끔 = 이 줄 무동작)
   if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
