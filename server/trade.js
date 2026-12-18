@@ -148,6 +148,7 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal, t2276) 
   const v = vil.econ;
   let prices = Events.pricesFresh(econV2, v);   // ★지금 재고의 함수 — 하루 캐시가 아니다(머리 주석)
   //   ★[T2276] 켬 + 호스트가 넘기면 — 낼 물건(기준 품목)이 사냥 고기 칸(품목이 다 사냥 고기)이면 그 칸 값 = 그 열량만큼의 곡식 값(견적 · 실행과 같은 규칙 · 표시일 뿐 · 끔 = 이 줄 무동작)
+  if (T2276_ON && !t2276) t2276 = _t76BoardH;
   if (T2276_ON && t2276 && numeraire && +prices.food > 0) { const t = _t76Of(ledger.deliverable, String(numeraire), '', null, null, t2276); if (t && t.frac >= 1) prices = Object.assign({}, prices, { [numeraire]: prices.food * t.k }); }
   const D = ledger.deliverable;
   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
@@ -217,6 +218,8 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal, t2276) 
 //   ★[T2276 켬 기본 · 재민 판정 125 가 고른 것 · PM 착지] 되돌림 `T2276_MEAT_KCAL_PRICE=0`(종전 econ 값).
 const T2276_ON = (typeof process !== 'undefined' && process.env && process.env.T2276_MEAT_KCAL_PRICE !== '0');
 let _t76 = null;
+let _t76BoardH = null;   // 시세표 호스트(존이 한 번 건다 · 랩 · 픽스처는 안 건다)
+function t2276BoardHost(h) { _t76BoardH = h || null; }
 let _t76Set = null;
 function t2276GameItems() {   // 사냥 고기 품목(날것 · 익힌 것 · 훈제) — 표의 주인은 `game-meat.js`(사본 0)
   if (_t76Set) return _t76Set;
@@ -752,5 +755,5 @@ function exchange(a) {
   try { return _exchange(a); } finally { _t76 = null; }
 }
 
-module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced, T2276_ON, t2276GameItems,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
+module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced, T2276_ON, t2276GameItems, t2276BoardHost,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
   tradableIn, tradableOut, lockedRewards, reservedRewards, takeCap, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };

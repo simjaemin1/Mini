@@ -26906,12 +26906,13 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
 const Trade = require('./trade');
 // ★[T2276] 판정 125 규칙(사냥 고기 = 그 열량만큼의 곡식)에 호스트가 넘기는 것 — 칸 단위 배수(`t2081Per` · T2081 끔 = 1). 끔 = null = 거래소 세 문 종전 바이트.
 const _T2276H = Trade.T2276_ON ? { per: (it) => t2081Per(it) } : null;
+if (_T2276H) Trade.t2276BoardHost(_T2276H);   // 시세표는 인수를 안 늘리고 호스트를 한 번 건다(시세표 세 문 글자 무접촉 · test-moment-lot ⑪)
 
 function villageTradeBoard(vid, px, py, inventory, numeraire) {   // ★[T69] 기준 품목 = 내가 낼 물건(전달만)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
   const g = _villageNear(vid, px, py);
   if (g.err) return g;
-  return _t789View(() => Object.assign({ ok: true }, _T732_ON ? Trade.board(state.ledger, state.econV2, g.vil, vid | 0, inventory, numeraire, _kcal(), _T2276H || undefined) : Trade.board(state.ledger, state.econV2, g.vil, vid | 0, inventory, numeraire, undefined, _T2276H || undefined)));   // ★[T748] 켬 = 마을 몫을 받을 낱개로(열량 짝) · ★[T789] 사람의 눈(끄면 그대로)
+  return _t789View(() => Object.assign({ ok: true }, _T732_ON ? Trade.board(state.ledger, state.econV2, g.vil, vid | 0, inventory, numeraire, _kcal()) : Trade.board(state.ledger, state.econV2, g.vil, vid | 0, inventory, numeraire)));   // ★[T748] 켬 = 마을 몫을 받을 낱개로(열량 짝) · ★[T789] 사람의 눈(끄면 그대로)
 }
 
 // 견적(마른 실행) — 패널이 "확정" 전에 비율·최대량을 보여 주려면 필요하다. 실행과 **같은 게이트**를 통과한다.
