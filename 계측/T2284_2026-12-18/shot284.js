@@ -4,10 +4,10 @@
 //   b = 틀(stump272 · 광산6 80 m 고리 성목을 게임 벤 문으로 그루터기로) · a = 그대로. 안개는 둘레 네 자리를 먼저 다녀와 걷는다.
 'use strict';
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
-const ROOT = '/dev/shm/t2284w', ARM = process.argv[2], OUT = process.argv[3], CK = process.argv[4], XENV = JSON.parse(process.argv[5] || '{}'); fs.mkdirSync(OUT, { recursive: true });
+const ROOT = '/home/user/t2284w', ARM = process.argv[2], OUT = process.argv[3], CK = process.argv[4], XENV = JSON.parse(process.argv[5] || '{}'); fs.mkdirSync(OUT, { recursive: true });
 const FB = require(path.join(ROOT, 'scripts', 'fixture-boot')), FX = require(path.join(ROOT, 'scripts', 'fixture-clock')), EP = require(path.join(ROOT, 'scripts', 'lib-epoch-pin'));
 const C = require(path.join(ROOT, 'server', 'zone-config')); const HZ = C.ZONES.hanbando || Object.values(C.ZONES)[0];
-const CPORT = 3010, ZPORT = 3020, TMP = `/dev/shm/t2284/shot-${ARM}`; fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP, { recursive: true });
+const CPORT = 3010, ZPORT = 3020, TMP = `/home/user/t2284run/shot-${ARM}`; fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP, { recursive: true });
 fs.mkdirSync(`${TMP}/ck`, { recursive: true }); for (const f of ['w.db', 'w.db-wal', 'w.db-shm']) if (fs.existsSync(`${CK}/${f}`)) fs.copyFileSync(`${CK}/${f}`, `${TMP}/ck/${f}`);
 const ZDB = `${TMP}/ck/w.db`, CDB = `${TMP}/central.db`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const procs = [];
