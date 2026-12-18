@@ -731,11 +731,21 @@ jobs:
     # ★[T1400 · T1383 회부 6] 긴 판(만진 것만) — 분류표의 `long`(잰 판 다 초록 · 가장 긴 판 60초 넘음 — `t1345-body-day` 449초 · `t1351-mine-clock` 652초 …)
     #   가운데 이 가지가 만진 것(`touched-harness <갈림점> --list` 와 겹침)만 차례로 돈다. 안 만졌으면 0종으로 바로 초록(수 초).
     #   core · 서버 잡의 60초 문턱은 그대로 — 긴 판은 늘 돌지 않고 만졌을 때만 문다(종전엔 야간 · 손으로만).
-    name: 긴 판 (만진 것만 · 차례로)
+    # ★[T2266] 조각 여럿 — 착지(만진 것 30종)에서 한 잡이 60분 상한에 잘렸다(land1160 · land1161). 조각마다 같은 만진 목록을
+    #   `ci-class.js --long-pick I/K` 가 가장 긴 판부터 나눠 제 몫만 돈다. 조각 수 K 는 분류표에서(`--long-k` · 다 만졌을 때 조각마다 45분 밑).
+    #   몫이 0종인 조각은 설치 뒤 바로 초록(1분 남짓). "CI 문"은 needs.long.result 하나로 조각 전부를 본다(하나라도 빨강이면 빨강).
+    name: 긴 판 ${{ matrix.long }} (만진 것만 · 차례로)
     needs: changes
     if: needs.changes.outputs.code == 'true' && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # <ci-class long — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
+        # 분류표 2026-12-13 · 긴 판 31종 · 조각 5개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 44.0분 ≤ 45분)
+        long: ['1/5', '2/5', '3/5', '4/5', '5/5']
+        # </ci-class long>
     env:
       TIDE_FREEZE_MS: '372603'
       TIMEOUT_SEC: '1500'
@@ -749,15 +759,21 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci --no-audit --no-fund
-      - name: 만진 긴 판 고르기 · 차례로 돌기
+      - name: 만진 긴 판 고르기 · 이 조각 몫
+        id: pick
         run: |
           BASE="${{ github.event.pull_request.base.sha }}"
           [ -n "$BASE" ] || BASE="$(git merge-base HEAD origin/main)"
           LONG="$(node scripts/ci-class.js --long | grep -vxF test-harness-lint.js || true)"
           PICK="$(node scripts/touched-harness.js "$BASE" --list | grep -xF -f <(printf '%s\n' $LONG) || true)"
-          echo "갈림점 $BASE · 긴 판 $(printf '%s\n' $LONG | grep -c .)종 · 만진 것 $(printf '%s\n' $PICK | grep -c .)종: $(echo $PICK)"
-          [ -n "$PICK" ] || { echo "만진 긴 판 0 — 초록"; exit 0; }
-          bash scripts/run-regress.sh $PICK
+          MINE="$(node scripts/ci-class.js --long-pick '${{ matrix.long }}' $PICK </dev/null)"   # 고르기가 깨지면 빨강(몫 0 으로 초록 안 됨)
+          echo "갈림점 $BASE · 긴 판 $(printf '%s\n' $LONG | grep -c .)종 · 만진 것 $(printf '%s\n' $PICK | grep -c .)종 · 조각 ${{ matrix.long }} 몫 $(printf '%s\n' $MINE | grep -c .)종: $(echo $MINE)"
+          echo "mine=$(echo $MINE)" >> "$GITHUB_OUTPUT"
+      - name: 이 조각 몫 차례로 돌기
+        run: |
+          MINE="${{ steps.pick.outputs.mine }}"
+          [ -n "$MINE" ] || { echo "이 조각 몫 0 — 초록"; exit 0; }
+          bash scripts/run-regress.sh $MINE
 
   gate:
     name: CI 문 (필수 체크 하나)
