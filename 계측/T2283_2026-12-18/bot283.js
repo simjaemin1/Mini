@@ -97,7 +97,8 @@ async function guest(gname, V, T, gi) {
     let SP = spots[0]; R.spot = SP;
     let LV = null; for (let k = 0; k < 8 && !(LV = liveOf(S)); k++) await sleep(1500);
     const fires = (LV && LV.fires) || []; R.firesSeen = fires.slice(0, 6);
-    const hearth = fires.filter((h) => h.ok && h.f > 0).sort((a, b) => Math.hypot(a.x - SP.sx, a.y - SP.sy) - Math.hypot(b.x - SP.sx, b.y - SP.sy))[0] || null;
+    const hearth = fires.filter((h) => h.ok && h.f > 0 && !/_in$/.test(String(h.id)))   // 집 안 화덕은 뺌(문 · 벽에 갇힌 판이 있었음 — 마당 화덕만)
+      .sort((a, b) => Math.hypot(a.x - SP.sx, a.y - SP.sy) - Math.hypot(b.x - SP.sx, b.y - SP.sy))[0] || null;
     R.hearth = hearth; R.hearthsAll = fires.length; R.hearthsLit = fires.filter((h) => h.ok && h.f > 0).length;
     const fireMode = hearth && Math.hypot(hearth.x - SP.sx, hearth.y - SP.sy) < 3200 ? 'hearth' : 'campfire'; R.fireMode = fireMode;
     // ① 잔가지 — 낚싯대 1 (+ 돌도끼 1)
