@@ -18,6 +18,7 @@ const CPORT = +arg('--port', '3010'), ZPORT = CPORT + 10, PFPORT = CPORT + 50;
 const DAY = C.WORLD.dayLengthMs, HZ = C.ZONES.hanbando, XC = HZ.worldOffsetX + HZ.zoneWidth / 2;
 const procs = []; process.on('exit', () => { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} } });
 function boot(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] }); const lg = fs.createWriteStream(path.join(OUT, file + '.log')); p.stdout.pipe(lg); p.stderr.pipe(lg); procs.push(p); return p; }
+const SPARE = +(process.env.T2283_SPARE || 3);   // 막대 낚싯대 여분 몫(부러지면 다시 만듦 — 답을 아는 봇은 재료를 더 들고 감)
 const recs = {}; const save = () => fs.writeFileSync(path.join(OUT, 'rec.json'), JSON.stringify(recs, null, 1));
 
 function connect(vid, name) {
@@ -60,6 +61,11 @@ async function walkTo(S, x, y, near, capMs, R, noStop) {
 }
 // 길 따라 걷기 — 존 훅의 길찾기 창구(몸 길찾기 정본)에서 길목을 받아 차례로 walkTo · 길이 없으면 곧게
 async function goTo(S, x, y, near, capMs, R) {
+  const t0 = Date.now(); let rem = 1e9;
+  for (let k = 0; k < 5 && Date.now() - t0 < capMs; k++) { rem = await goTo1(S, x, y, near, capMs - (Date.now() - t0), R); if (rem < near * 2 + 8) break; if (R) R.retries = (R.retries | 0) + 1; }
+  return rem;
+}
+async function goTo1(S, x, y, near, capMs, R) {
   const t0 = Date.now(); let wp = null;
   try { const r = await fetch(`http://localhost:${PFPORT}/path?ax=${S.me.x}&ay=${S.me.y}&bx=${x}&by=${y}`); wp = await r.json(); } catch (e) { wp = null; }
   if (R) { R.paths = (R.paths | 0) + 1; if (!wp) R.noPath = (R.noPath | 0) + 1; }
@@ -95,7 +101,7 @@ async function guest(gname, V, T, gi) {
     R.hearth = hearth; R.hearthsAll = fires.length; R.hearthsLit = fires.filter((h) => h.ok && h.f > 0).length;
     const fireMode = hearth && Math.hypot(hearth.x - SP.sx, hearth.y - SP.sy) < 3200 ? 'hearth' : 'campfire'; R.fireMode = fireMode;
     // ① 잔가지 — 낚싯대 1 (+ 돌도끼 1)
-    const needTwig = fireMode === 'campfire' ? 2 : 1, usedT = new Set();
+    const needTwig = (fireMode === 'campfire' ? 2 : 1) + SPARE, usedT = new Set();
     for (let k = 0; k < 3 && n(S, 'twig') < needTwig; k++) { send(S, { type: 'gather' }); await sleep(1300); }
     for (let tries = 0; n(S, 'twig') < needTwig && tries < 12 && left() > 0; tries++) {
       const c = near(S, T.twig, usedT); if (!c) { R.blocked.push('잔가지 칸 없음'); break; } usedT.add(c.x + ',' + c.y);
@@ -104,7 +110,7 @@ async function guest(gname, V, T, gi) {
     }
     step('잔가지', { twig: n(S, 'twig') }); if (n(S, 'twig') < needTwig) R.blocked.push('잔가지 모자람');
     // ③ 물가 자리 — E: 목마르면 마심 · 차면 갈대(풀) — 낚싯대 2 (+ 돌도끼 2)
-    const needFiber = fireMode === 'campfire' ? 4 : 2;
+    const needFiber = (fireMode === 'campfire' ? 4 : 2) + 2 * SPARE;
     let rem = await goTo(S, SP.sx, SP.sy, 14, 240000, R); step('물가 닿음', { left: Math.round(rem), kind: SP.kind });
     const usedF = new Set([SP.sx + ',' + SP.sy]);
     for (let tries = 0; n(S, 'fiber') < needFiber && tries < 8 && left() > 0; tries++) {
@@ -190,7 +196,16 @@ async function guest(gname, V, T, gi) {
       const n0 = S.notices.length; S.fish = null; const tcst = Date.now(); send(S, { type: 'fish_cast' }); await sleep(700);
       if (!S.fish || S.fish.state !== 'wait') {
         const sd = S.notices.slice(n0).map((x) => x[1]).join(' ');
-        if (/낚싯대/.test(sd)) { send(S, { type: 'craft', recipe: 'crude_rod' }); await sleep(1200); send(S, { type: 'equip', tool: 'crude_rod' }); await sleep(800); R.rods = (R.rods | 0) + 1; if (R.rods > 3) { R.blocked.push('낚싯대: ' + sd.slice(0, 80)); break; } continue; }
+        if (/낚싯대/.test(sd)) {
+          R.rods = (R.rods | 0) + 1; step('낚싯대 부러짐', { n: R.rods, twig: n(S, 'twig'), fiber: n(S, 'fiber') });
+          // 재료가 모자라면 물가에서 풀 · 가까운 숲 바닥에서 잔가지를 다시 줍는다
+          for (let k = 0; k < 10 && n(S, 'fiber') < 2; k++) { send(S, { type: 'gather' }); await sleep(1300); }
+          if (n(S, 'fiber') < 2) { const usedF2 = new Set(); for (let t = 0; t < 6 && n(S, 'fiber') < 2; t++) { const c = near(S, (T.fiber || []).concat(['river', 'lake', 'sea'].flatMap((k) => (T[k] || []).map((q) => ({ x: q.sx, y: q.sy })))), usedF2); if (!c) break; usedF2.add(c.x + ',' + c.y); await goTo(S, c.x, c.y, 12, 60000, R); for (let k = 0; k < 6 && n(S, 'fiber') < 2; k++) { send(S, { type: 'gather' }); await sleep(1300); } } }
+          if (n(S, 'twig') < 1) { const usedT2 = new Set(); for (let t = 0; t < 6 && n(S, 'twig') < 1; t++) { const c = near(S, T.twig, usedT2); if (!c) break; usedT2.add(c.x + ',' + c.y); await goTo(S, c.x, c.y, 12, 600000, R); for (let k = 0; k < 6 && n(S, 'twig') < 1; k++) { send(S, { type: 'gather' }); await sleep(1300); } } }
+          send(S, { type: 'craft', recipe: 'crude_rod' }); await sleep(1200); send(S, { type: 'equip', tool: 'crude_rod' }); await sleep(800);
+          if (!n(S, 'crude_rod') && R.rods > 12) { R.blocked.push('낚싯대: ' + sd.slice(0, 80)); break; }
+          await goTo(S, SP.sx, SP.sy, 14, 600000, R); continue;
+        }
         noWater++; R.lastNo = sd; if (noWater > 15) { R.blocked.push('던지기: ' + sd.slice(0, 80)); break; } await goTo(S, SP.sx, SP.sy, 10, 10000, R); continue;
       }
       if (!R.steps.find((s) => s.k === '첫 던짐')) step('첫 던짐');
