@@ -67,16 +67,18 @@ const early = setInterval(() => {
   if (wrapped && (wrappedG || MODE !== 'die')) clearInterval(early);
 }, 2);
 let Vv = null, Bd = null, forced = false, done = false;
+// ★[T2286] 걸음 증인 — 훅이 무엇을 기다리나가 바뀔 때마다 한 줄(존 로그 · 훅 실린 때부터 초) · 부모가 판마다 부팅 · 기다림 · 닫힘 초를 화면에 싣는다. 조건 · 단언은 그대로.
+const T0 = Date.now(); let why = '', whyN = 0; const W8 = (r) => { whyN++; if (r !== why) { why = r; console.log('T2001W wait ' + r + ' @' + whyN + ' +' + ((Date.now() - T0) / 1000).toFixed(1)); } return false; };
 const t = setInterval(() => {
   if (done) return;
   if (!Vv) Vv = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
-  if (!Vv || !Vv.__t1551) return; const st = Vv.__t1551.st();
-  if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta || st.tickJobs || st._t731) return;
-  const Zm = find(/[\\\\/]server[\\\\/]zone\\.js$/); if (!Zm || !Zm.__testBind) return;
+  if (!Vv || !Vv.__t1551) return W8('villages-module'); const st = Vv.__t1551.st();
+  if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta || st.tickJobs || st._t731) return W8(['ready', 'world', 'db', 'tickJobs', '_t731'].filter((k) => k === 'tickJobs' || k === '_t731' ? !!st[k] : !st[k]).join('+') || 'saveVillagesAndMeta');
+  const Zm = find(/[\\\\/]server[\\\\/]zone\\.js$/); if (!Zm || !Zm.__testBind) return W8('zone-testBind');
   const H = Zm.__testBind();
-  if (H.GL && !st.villages.every((v) => !v.econ || (() => { const r = H.GL.journalBegin(v.econ); if (r) H.GL.journalEnd(); return r; })())) return;   // 곳간 장부가 첫 틱에 붙은 뒤
-  done = true; clearInterval(t);
+  if (H.GL && !st.villages.every((v) => !v.econ || (() => { const r = H.GL.journalBegin(v.econ); if (r) H.GL.journalEnd(); return r; })())) return W8('journalBegin');   // 곳간 장부가 첫 틱에 붙은 뒤
+  done = true; clearInterval(t); console.log('T2001W go @' + whyN + ' +' + ((Date.now() - T0) / 1000).toFixed(1));
   try { go(st, H); } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
 }, 50);
@@ -136,8 +138,15 @@ const run = async (tag, db, extra) => {
   const log = path.join(TMP, tag + '.log'), lf = fs.openSync(log, 'a');
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
   //   ★[하네스 린트 ⑬a] 준비 증인 = 훅이 쓴 결과 파일 · 또는 존 종료 코드(죽음 모드 = 70) · 상한 600초
-  const code = await exitOf(c, 600000); const r = readJ(out) || {}; r.code = code; r.log = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''; return r;
+  const t0 = Date.now(); const code = await exitOf(c, 600000); const r = readJ(out) || {}; r.code = code; r.log = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+  const x = stepOf(tag, (Date.now() - t0) / 1000, code, r.log); STEPS.push(x); console.log(stepLine(x)); return r;
 };
+//   ★[T2286] 판마다 걸음 초 — 부팅(훅 실림 → ready 첫 참) · 기다림(→ 고요 · go) · 닫힘(go → 존 끝) · 마지막 기다린 까닭. 판이 끝날 때마다 한 줄(✓ ✗ 줄 아님 · 사슬이 던져도 앞 판 줄은 남음).
+const STEPS = [];
+const stepOf = (tag, sec, code, L) => { const ws = [...String(L).matchAll(/T2001W (wait (\S+)|go) @\d+ \+([\d.]+)/g)].map((m) => ({ r: m[2] || 'go', s: +m[3] }));
+  const rd = ws.find((w) => w.r !== 'villages-module' && !/ready|world|db/.test(w.r)), go = ws.find((w) => w.r === 'go');
+  return { tag, sec: +sec.toFixed(1), code, boot: rd ? rd.s : null, go: go ? go.s : null, last: ws.length ? ws[ws.length - 1].r : '줄 0', n: ws.length }; };
+const stepLine = (x) => `  [걸음] ${x.tag} ${x.sec}초 · 끝 ${x.code} · 부팅 ${x.boot == null ? '-' : x.boot + '초'} · 기다림 ${x.go != null && x.boot != null ? (x.go - x.boot).toFixed(1) + '초' : '-'} · 닫힘 ${x.go != null ? (x.sec - x.go).toFixed(1) + '초' : '-'} · 마지막 까닭 ${x.last}(바뀜 ${x.n})`;
 const { DatabaseSync } = require('node:sqlite');
 const dbRead = (db) => { const d = new DatabaseSync(db); try {
   const rows = {}; for (const r of d.prepare('SELECT id, econ_state FROM villages').all()) { try { const s = JSON.parse(r.econ_state).storage || {}; const o = {}; for (const [k, x] of Object.entries(s)) if (typeof x === 'number') o[k] = x; rows[r.id] = o; } catch (e) {} }

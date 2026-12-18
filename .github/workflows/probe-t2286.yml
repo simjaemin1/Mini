@@ -1,0 +1,46 @@
+# === .github/workflows/probe-t2286.yml — [T2286 탐침 · 되돌림 예정] t2001 · t2063 · meal-journal 을 CI 러너에서 혼자 ↔ 조각 꼴로 세 번씩 ===
+# 이 파일은 탐침 커밋에만 있고 다음 커밋에서 지운다(제품 0 · 본 CI 무접촉).
+name: probe-t2286
+on:
+  push:
+    branches: ['batch/ci-long-split-1218']
+    paths: ['.github/workflows/probe-t2286.yml', 'scripts/test-t2001-door-journal-boot.js', 'scripts/test-t2063-kill-boot.js', 'scripts/test-t2186-meal-journal.js']
+concurrency:
+  group: probe-t2286-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    name: 탐침 ${{ matrix.mode }} ${{ matrix.r }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [t2001, shard, t2063, meal]
+        r: [1, 2, 3]
+    env:
+      TIDE_FREEZE_MS: '372603'
+      TIMEOUT_SEC: '1500'
+      DRAIN_SEC: '2'
+      KEEP_TMP: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - name: 판
+        run: |
+          nproc; free -m | head -2
+          ( while true; do echo "$(date +%T) $(cat /proc/loadavg) node=$(pgrep -c node)"; sleep 20; done ) > /tmp/load.log 2>&1 &
+          case "${{ matrix.mode }}" in
+            t2001) L="test-t2001-door-journal-boot.js";;
+            shard) L="test-nippon-boot.js test-t2001-door-journal-boot.js";;
+            t2063) L="test-t2063-kill-boot.js";;
+            meal)  L="test-t2186-meal-journal.js";;
+          esac
+          set +e; bash scripts/run-regress.sh $L; rc=$?; set -e
+          echo "===== 부하(20초마다 · loadavg · node 수)"; cat /tmp/load.log
+          echo "===== 존 로그 증인 줄"; for f in $(ls -d /tmp/dmh-*/*.log 2>/dev/null); do echo "-- $f $(grep -c . $f) 줄"; grep -E "T2001W|T2186W|T2063|uncaught|Error" "$f" | head -12 | cut -c1-240; tail -c 300 "$f" | tr '\n' ' '; echo; done
+          exit $rc
