@@ -21562,7 +21562,9 @@ function _t2282FoodSet() {
   for (const k of Object.keys(bare)) { const fx = FOOD_EFFECTS[k]; if (fx && Math.round(+fx.hunger || 0) >= 1) for (const t of bare[k] || []) out.add(t); }
   _t2282FoodTypes = out; return out;
 }
-function _t2282FoodGoal(p) { const T = _t2282FoodSet(); return _t2262ResGoal(p, (r) => T.has(r.type) && !r.wsOff && !r.bsOff); }
+//   ★[T2282 뒤 판 · 끈 세계 겨울 어촌1] 먹을 것 자리도 물음을 받는 둘레(`_t2262Known` = 마을 반지름 + 155걸음) 안 것만 — 둘레 끝 덤불로 이끌면 손님이 둘레 밖으로 나가 다음 물음이 "밖"(ok false)이 되어
+//     칸이 덤불 8걸음 앞에서 게시판 말로 바뀌고 43분 굶었다. 같은 둘레 · 새 수 0 · 물 · 바위 갈래는 그대로(T2262).
+function _t2282FoodGoal(p) { const T = _t2282FoodSet(); return _t2262ResGoal(p, (r) => T.has(r.type) && !r.wsOff && !r.bsOff && _t2262Known(r.x, r.y) != null); }
 function _t2262ResGoal(p, pred) {
   const out = new Map();
   if (!qtResources) return out;

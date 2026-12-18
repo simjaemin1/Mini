@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 3
+// @bait 4
 // === scripts/test-t2282-food-reach.js — 배고픈데 먹을 것이 안 보일 때: 걸어서 닿는 먹을 것 → 마을 부탁 (T2282 · PM 결정 · 손잡이 없음 · 값 무변) ==========
 // ★왜 [지시 T2282 · S8 T2261] 덤불 열매가 안 열리는 겨울 새 손님 셋이 한 시간 동안 0 kcal · 「지금 할 일」은 31 · 38 · 34분 동안
 //   "둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오."만 말했다(낚시 · 마을 부탁을 권하지 않음). 서버 칸 물음(T2262 `reach_ask`)에 먹을 것 갈래를 더한다(낚시 사다리는 끊는 규칙으로 뺌 — 보고/T2282).
@@ -8,11 +8,13 @@
 //   ① 먹을 것 — 서버 걸음 = 하네스 따로 짠 길(8방 · 대각 모서리 자르기 금지 · 땅 + 벽 · 155걸음)로 닿는 가장 가까운 먹을 것 자연물
 //      (전리품 `lootOfResource` 에 허기가 오르는 것이 있는 종류 · hp > 0 · 철 밖 `wsOff` 아님 · 남의 마을 땅 밖) · 답 `res` = 그 종류(없으면 둘 다 없음)
 //   ② ★철 밖 군락이 있는 세계(전제) — 철 밖을 셈에 넣으면 걸음이 달라지는 손님이 있다(그래도 ① 이 맞음)
+//   ③ ★둘레 끝 손님(마을 반지름 + 140걸음 자리 · 마을마다 하나) — 먹을 것 자리도 물음을 받는 둘레(마을 반지름 + 155걸음) 안 것만(① 에 같이 셈) ·
+//      둘레를 안 보면 걸음이 달라지는 손님이 있다(전제 · T2282 뒤 판 끈 세계 겨울 어촌1 이 둘레 끝 덤불로 나가 "밖" 답 → 게시판 말 43분)
 // 나. 클라 칸(vm · `onbNextPlan`):
 //   ④ 먹을 것 답 → "걸어서 닿는 덤불은 ○으로 n걸음입니다. 덤불 곁에서 [E] 키로 열매를 얻어 가방에서 드십시오." · 군락은 동사 이름표
 //   ⑤ 먹을 것 답 없음 + 본 낚을 물이 있어도 낚시 사다리는 안 냄(뺌)
 //   ⑥ 먹을 것 답 없음 + 부탁 삯이 먹을 것 → 부탁 · 둘 다 없음 → 종전 "조금 걸어 보십시오" · 먹을 것 답 전(첫 물음) → 종전 글
-// 미끼: ㉠ 철 밖 군락도 셈 → ① 빨강 · ㉡ 답에 종류(`res`)를 안 실음 → ① 빨강 · ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강
+// 미끼: ㉠ 철 밖 군락도 셈 → ① 빨강 · ㉡ 답에 종류(`res`)를 안 실음 → ① 빨강 · ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강 · ㉣ 둘레 밖 먹을 것도 셈 → ① 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -25,8 +27,9 @@ const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const LFILE = path.join(ROOT, 'public', 'client', '70-lobby.js');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const BAITS = {
-  b1: [['function _t2282FoodGoal(p) { const T = _t2282FoodSet(); return _t2262ResGoal(p, (r) => T.has(r.type) && !r.wsOff && !r.bsOff); }', 'function _t2282FoodGoal(p) { const T = _t2282FoodSet(); return _t2262ResGoal(p, (r) => T.has(r.type)); }']],
+  b1: [['T.has(r.type) && !r.wsOff && !r.bsOff && _t2262Known(r.x, r.y) != null); }', 'T.has(r.type) && _t2262Known(r.x, r.y) != null); }']],
   b2: [["r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}", '{}']],
+  b3: [['T.has(r.type) && !r.wsOff && !r.bsOff && _t2262Known(r.x, r.y) != null); }', 'T.has(r.type) && !r.wsOff && !r.bsOff); }']],
 };
 const CBAITS = {
   c1: ['  if (RF && RF.ok && RF.res) {', '  if (false) {'],
@@ -78,10 +81,13 @@ async function child(arm) {
     out.foodTypes = [...FT].sort();
     let offN = 0; for (const r of H.resources.values()) if (r && r.wsOff) offN++;
     out.offN = offN;
-    const foodCells = (x, y, withOff) => {
+    const VS = SV.clientVillages() || [];
+    const known = (x, y) => VS.some((v) => v && Number.isFinite(v.cx) && Number.isFinite(v.cy) && Math.hypot(x - C(v.cx), y - C(v.cy)) <= (+v.r || 0) + CAP * 32);   // 물음을 받는 둘레(하네스 따로)
+    const foodCells = (x, y, withOff, withOut) => {
       const M = new Map(), R = CAP * 32;
       for (const r of H.resources.values()) {
         if (!r || !FT.has(r.type) || !(r.hp > 0) || (!withOff && r.wsOff) || Math.abs(r.x - x) > R || Math.abs(r.y - y) > R) continue;
+        if (!withOut && !known(r.x, r.y)) continue;
         const rx = Math.floor(r.x / 32), ry = Math.floor(r.y / 32);
         let own = null; try { own = SV.villageOfCell(rx, ry); } catch (e) { own = null; } if (own) continue;
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = (rx + a) * 131072 + (ry + b); if (!M.has(k)) M.set(k, r.type); }
@@ -99,10 +105,22 @@ async function child(arm) {
     for (const v of all) {
       const sh = SV.shelterOf(v.id); g.x = sh.x; g.y = sh.y;
       H._t2182Wake(sh.x, sh.y);
-      const FC = foodCells(sh.x, sh.y, false), FO = foodCells(sh.x, sh.y, true);
+      const FC = foodCells(sh.x, sh.y, false, false), FO = foodCells(sh.x, sh.y, true, false);
       const rf = walk(sh.x, sh.y, (tx, ty) => FC.get(tx * 131072 + ty) || null), ro = walk(sh.x, sh.y, (tx, ty) => FO.get(tx * 131072 + ty) || null);
       const A = await ask(g, 'food');
       out.rows.push({ name: v.name, food: A, ref: rf ? { s: Math.max(1, Math.round(rf.d)), t: rf.h } : null, refOff: ro ? Math.max(1, Math.round(ro.d)) : null });
+    }
+    out.edge = [];   // ③ 둘레 끝 손님 — 마을 가운데에서 반지름 + 140걸음 · 여덟 쪽 가운데 땅인 첫 자리
+    for (const v of all) {
+      const cx = C(v.cx), cy = C(v.cy), L = (+v.r || 0) + 140 * 32;
+      let P = null;
+      for (let k = 0; k < 8 && !P; k++) { const a = k * Math.PI / 4, x = cx + Math.cos(a) * L, y = cy + Math.sin(a) * L; if (!H.isTerrainBlockedLocal(x, y)) P = [x, y]; }
+      if (!P) continue;
+      g.x = P[0]; g.y = P[1]; H._t2182Wake(P[0], P[1]);
+      const FC = foodCells(P[0], P[1], false, false), FW = foodCells(P[0], P[1], false, true);
+      const rf = walk(P[0], P[1], (tx, ty) => FC.get(tx * 131072 + ty) || null), rw = walk(P[0], P[1], (tx, ty) => FW.get(tx * 131072 + ty) || null);
+      const A = await ask(g, 'food');
+      out.edge.push({ name: v.name + '@끝', food: A, ref: rf ? { s: Math.max(1, Math.round(rf.d)), t: rf.h } : null, refOut: rw ? Math.max(1, Math.round(rw.d)) : null });
     }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 600); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
@@ -161,7 +179,7 @@ function clientRun(src) {
   return r;
 }
 const LSRC = fs.readFileSync(LFILE, 'utf8');
-console.log('\n=== 배고픈데 먹을 것이 안 보일 때 — 걸어서 닿는 먹을 것 → 낚시 → 마을 부탁 (T2282) ===');
+console.log('\n=== 배고픈데 먹을 것이 안 보일 때 — 걸어서 닿는 먹을 것 → 마을 부탁 (T2282) ===');
 const SRC = fs.readFileSync(ZFILE, 'utf8');
 ok(LB.count(SRC, `const T2190_FAR_STEPS = ${CAP};`) === 1, '[전제] 하네스 걸음 상한 = 서버 먼 물 상한 글자', String(CAP));
 const CR = clientRun(LSRC);
@@ -177,21 +195,24 @@ function run(arm) {
   const line = String(r.stdout || '').split('\n').filter((l) => l.startsWith('@@')).pop();
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: `rc=${r.status} ${String(r.stderr || '').slice(-300)}` }; }
 }
-const ARMS = process.env.T2282_ARMS ? process.env.T2282_ARMS.split(',') : ['real', 'b1', 'b2'];
+const ARMS = process.env.T2282_ARMS ? process.env.T2282_ARMS.split(',') : ['real', 'b1', 'b2', 'b3'];
 const O = {}; for (const a of ARMS) O[a] = run(a);
 if (process.env.T2282_DUMP) fs.writeFileSync(process.env.T2282_DUMP, JSON.stringify(O, null, 1));
 const R = O.real || {};
 ok(ARMS.every((a) => O[a] && !O[a].err), '[전제] 아이가 다 돌았다', ARMS.filter((a) => O[a] && O[a].err).map((a) => a + ': ' + O[a].err).join(' | '));
-const rows = (o) => (o && o.rows) || [];
+const rows = (o) => ((o && o.rows) || []).concat((o && o.edge) || []);
 ok(rows(R).length >= 40 && (R.foodTypes || []).indexOf('berry_bush') >= 0, '[전제] 쉼터 선 마을 40곳 넘음 · 먹을 것 종류에 덤불', `${rows(R).length} · ${JSON.stringify(R.foodTypes)}`);
 const foodSame = (o) => { const L = rows(o); return L.length >= 40 && L.every((r) => (r.ref == null ? !!(r.food && r.food.ok === false) : !!(r.food && r.food.ok && r.food.steps === r.ref.s && r.food.res === r.ref.t))); };
 const foodBad = (o) => rows(o).filter((r) => !(r.ref == null ? (r.food && r.food.ok === false) : (r.food && r.food.ok && r.food.steps === r.ref.s && r.food.res === r.ref.t))).map((r) => [r.name, r.ref, r.food && r.food.steps, r.food && r.food.res]).slice(0, 4);
 ok(foodSame(R), '① 먹을 것 — 서버 걸음 · 종류 = 하네스 길(철 밖 뺌 · 남의 땅 뺌 · 없으면 둘 다 없음)', `닿음 ${rows(R).filter((r) => r.ref != null).length}/${rows(R).length} · 어긋남 ${JSON.stringify(foodBad(R))}`);
 const offDiff = (o) => rows(o).filter((r) => r.refOff != null && (r.ref == null || r.ref.s !== r.refOff));
 ok(R.offN > 0 && offDiff(R).length >= 1, '② ★철 밖 군락이 있는 세계 — 철 밖을 셈에 넣으면 걸음이 달라지는 손님이 있다', `철 밖 개체 ${R.offN} · 달라지는 손님 ${offDiff(R).length}`);
+const E = (R.edge || []), outDiff = E.filter((r) => r.refOut != null && (r.ref == null || r.ref.s !== r.refOut));
+ok(E.length >= 40 && outDiff.length >= 1, '③ ★둘레 끝 손님 — 둘레 밖 먹을 것을 셈에 넣으면 걸음이 달라지는 손님이 있다(그래도 ① 이 맞음)', `끝 손님 ${E.length} · 달라지는 손님 ${outDiff.length} · 그 손님 답 ${JSON.stringify(outDiff.slice(0, 3).map((r) => [r.name, r.ref && r.ref.s, r.refOut, r.food && r.food.ok && r.food.steps]))}`);
 console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && !foodSame(O.b1), '미끼 ㉠ 철 밖 군락도 셈 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${JSON.stringify(foodBad(O.b1))}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && !foodSame(O.b2), '미끼 ㉡ 답에 종류(res)를 안 실음 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(foodBad(O.b2))}`);
+if (O.b3) ok(LB.count(SRC, BAITS.b3[0][0]) === 1 && !O.b3.err && !foodSame(O.b3), '미끼 ㉣ 둘레 밖 먹을 것도 셈 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b3[0][0])} · ${JSON.stringify(foodBad(O.b3))}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
   const n = LB.count(LSRC, a), cr = n === 1 ? clientRun(LSRC.split(a).join(b)) : {};
   if (k === 'c1') ok((n) === 1 && (!cr.foodOk && !cr.groveOk), '미끼 ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.food}`);
