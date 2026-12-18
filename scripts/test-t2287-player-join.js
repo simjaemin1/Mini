@@ -19,7 +19,7 @@ const path = require('path'), fs = require('fs'), Module = require('module');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const MODE = process.argv[2] || 'main';
-const HURT_LINE = '    if (hooks && hooks.hurt) hooks.hurt(hp, w.atk && side === \'B\' ? w.atk.name : w.def && w.def.name);';
+const HURT_LINE = '    if (hooks && hooks.hurt) hooks.hurt(hp, w.atk && side === \'B\' ? w.atk.name : w.def && w.def.name, kind);';
 const FAR_LINE = '    if (!near) { _t2287Drop(f, pid, \'far\'); continue; }';
 const BAITS = { m1: ['M1 맞은 세기를 플레이어에 안 냄', HURT_LINE, '    void hooks;'], m2: ['M2 빠짐 반경 검사 없앰', FAR_LINE, '    void near;'] };
 

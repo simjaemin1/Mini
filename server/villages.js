@@ -14415,10 +14415,10 @@ function t2287Join(p, warId, hooks) {
   Object.defineProperty(u, 'st', { get() { return 'pc'; }, set(v) { }, enumerable: true, configurable: true });   // 접촉 셈 밖 — 내 휘두름이 대치 중인 두 편을 맞붙이지 않는다(war-live `stepFight` 접촉 = 'melee' · 'shoot' 만)
   u.face = Math.atan2((p.aimY || 0), (p.aimX || 1));
   const ent = { u, p, side, hooks, hits: 0, dmg: 0, t0: Date.now() };
-  u._onHurt = (dmg) => {   // battle-core `hurt` 가 hp 를 깎는 대신 부른다(막기 · 등 뒤 · 방패는 이미 곱했다)
+  u._onHurt = (dmg, kind) => {   // battle-core `hurt` 가 hp 를 깎는 대신 부른다(막기 · 등 뒤 · 방패는 이미 곱했다)
     const hp = (p.maxHp || 100) * dmg / Math.max(1, u.maxHp);
     ent.hits++; ent.dmg += hp; _t2287Z.hit++; _t2287Z.dmg += hp;
-    if (hooks && hooks.hurt) hooks.hurt(hp, w.atk && side === 'B' ? w.atk.name : w.def && w.def.name);
+    if (hooks && hooks.hurt) hooks.hurt(hp, w.atk && side === 'B' ? w.atk.name : w.def && w.def.name, kind);
     _t2287Hp(ent);
   };
   _t2287Hp(ent);
@@ -14426,12 +14426,12 @@ function t2287Join(p, warId, hooks) {
   _t2287Z.join++;
   return { ok: true, side };
 }
-function _t2287Hp(e) { const p = e.p, r = (p.hp > 0 && !p.isDown) ? p.hp / Math.max(1, p.maxHp || 100) : 0; e.u.hp = r * e.u.maxHp; }
+function _t2287Hp(e) { const p = e.p, bu = e.u, r = (p.hp > 0 && !p.isDown) ? p.hp / Math.max(1, p.maxHp || 100) : 0; bu.hp = r * bu.maxHp; }   // 전투 단위 칸(몸 hp 는 존 문이 쓴다)
 function _t2287Drop(f, pid, why) {
   const J = f && f._t2287, e = J && J.get(pid); if (!e) return null;
   J.delete(pid);
-  const u = e.u, i = f.ctx.units.indexOf(u); if (i >= 0) f.ctx.units.splice(i, 1);
-  u._onHurt = null; u.pin = null; Object.defineProperty(u, 'x', { value: u.x, writable: true, enumerable: true, configurable: true }); Object.defineProperty(u, 'y', { value: u.y, writable: true, enumerable: true, configurable: true }); u.hp = 0;   // 아직 겨누던 몸이 놓는다(hp 0 = 과녁 밖 · `dead` 셈 0)
+  const u = e.u, bu = u, i = f.ctx.units.indexOf(u); if (i >= 0) f.ctx.units.splice(i, 1);
+  u._onHurt = null; u.pin = null; Object.defineProperty(u, 'x', { value: u.x, writable: true, enumerable: true, configurable: true }); Object.defineProperty(u, 'y', { value: u.y, writable: true, enumerable: true, configurable: true }); bu.hp = 0;   // 아직 겨누던 몸이 놓는다(hp 0 = 과녁 밖 · `dead` 셈 0)
   if (e.p._t2287 && f.w && e.p._t2287.warId === 'W' + f.w.id) e.p._t2287 = null;
   _t2287Z.leave[why] = (_t2287Z.leave[why] || 0) + 1;
   const out = { why, hits: e.hits, dmg: +e.dmg.toFixed(1), kills: u._kills | 0, ms: Date.now() - e.t0 };

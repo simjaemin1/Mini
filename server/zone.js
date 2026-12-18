@@ -20667,7 +20667,7 @@ function _t2287Join(player, ws, warId) {
   const v = _kinVilOf(player);
   const r = SimVillages.t2287Join ? SimVillages.t2287Join(player, warId, {
     vid: v ? (v.dbId | 0) : null,
-    hurt: (hp, by) => damagePlayer(player, hp, `war:${by || '적'}`),
+    hurt: (hp, by, kind) => damagePlayer(player, hp, `${kind === 'arrow' ? 'arrow' : 'player'}:${by || '적'} 사람`),   // 출처 낱말은 있는 둘(화살 · 사람) — 새 낱말 0
     left: (why, out, wid) => {
       if (why === 'self') return;   // 다시 누름 — 존 문이 이미 답했다
       const txt = why === 'down' ? '쓰러져 싸움에서 빠졌습니다.' : why === 'far' ? '싸움터를 벗어나 싸움에서 빠졌습니다.' : why === 'end' ? '싸움이 끝났습니다.' : why === 'other' ? '다른 싸움으로 옮겼습니다.' : '싸움에서 빠졌습니다.';
