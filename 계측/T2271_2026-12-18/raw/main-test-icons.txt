@@ -1,0 +1,220 @@
+[① 굽는 표(props_render.py ITEMS) ↔ 파일]
+  ✓ props_render.py 에서 ITEMS 표를 찾았다
+  ✓ 아이콘 1·2차 31종 (실측 31)
+     crude_axe crude_pick crude_blade axe pickaxe sword carrier fish fish_cooked salt brine twig pebble salmon cod herring trout pollock carp shrimp crab oyster seaweed abalone fresh_water dried_fish dried_oyster dried_seaweed smoked_meat dried_fruit pickled_veg
+  ✓ crude_axe.png 96×96
+  ✓ crude_pick.png 96×96
+  ✓ crude_blade.png 96×96
+  ✓ axe.png 96×96
+  ✓ pickaxe.png 96×96
+  ✓ sword.png 96×96
+  ✓ carrier.png 96×96
+  ✓ fish.png 96×96
+  ✓ fish_cooked.png 96×96
+  ✓ salt.png 96×96
+  ✓ brine.png 96×96
+  ✓ twig.png 96×96
+  ✓ pebble.png 96×96
+  ✓ salmon.png 96×96
+  ✓ cod.png 96×96
+  ✓ herring.png 96×96
+  ✓ trout.png 96×96
+  ✓ pollock.png 96×96
+  ✓ carp.png 96×96
+  ✓ shrimp.png 96×96
+  ✓ crab.png 96×96
+  ✓ oyster.png 96×96
+  ✓ seaweed.png 96×96
+  ✓ abalone.png 96×96
+  ✓ fresh_water.png 96×96
+  ✓ dried_fish.png 96×96
+  ✓ dried_oyster.png 96×96
+  ✓ dried_seaweed.png 96×96
+  ✓ smoked_meat.png 96×96
+  ✓ dried_fruit.png 96×96
+  ✓ pickled_veg.png 96×96
+
+[② 알파가 살아 있다 — 투명·불투명이 둘 다 있다]
+  ✓ crude_axe: 투명 7566 · 불투명 1335 화소
+  ✓ crude_pick: 투명 7836 · 불투명 1098 화소
+  ✓ crude_blade: 투명 7757 · 불투명 1152 화소
+  ✓ axe: 투명 7722 · 불투명 1186 화소
+  ✓ pickaxe: 투명 8111 · 불투명 835 화소
+  ✓ sword: 투명 7441 · 불투명 1457 화소
+  ✓ carrier: 투명 6611 · 불투명 1938 화소
+  ✓ fish: 투명 5509 · 불투명 3335 화소
+  ✓ fish_cooked: 투명 6159 · 불투명 2700 화소
+  ✓ salt: 투명 4061 · 불투명 4851 화소
+  ✓ brine: 투명 5014 · 불투명 3894 화소
+  ✓ twig: 투명 6396 · 불투명 2275 화소
+  ✓ pebble: 투명 3960 · 불투명 4899 화소
+  ✓ salmon: 투명 6471 · 불투명 2401 화소
+  ✓ cod: 투명 5516 · 불투명 3358 화소
+  ✓ herring: 투명 3794 · 불투명 5008 화소
+  ✓ trout: 투명 5782 · 불투명 3080 화소
+  ✓ pollock: 투명 7519 · 불투명 1362 화소
+  ✓ carp: 투명 5377 · 불투명 3453 화소
+  ✓ shrimp: 투명 7574 · 불투명 1268 화소
+  ✓ crab: 투명 6922 · 불투명 1705 화소
+  ✓ oyster: 투명 4143 · 불투명 4690 화소
+  ✓ seaweed: 투명 7587 · 불투명 1241 화소
+  ✓ abalone: 투명 3155 · 불투명 5654 화소
+  ✓ fresh_water: 투명 4934 · 불투명 3968 화소
+  ✓ dried_fish: 투명 6355 · 불투명 2434 화소
+  ✓ dried_oyster: 투명 4157 · 불투명 4760 화소
+  ✓ dried_seaweed: 투명 7142 · 불투명 1547 화소
+  ✓ smoked_meat: 투명 4926 · 불투명 3900 화소
+  ✓ dried_fruit: 투명 4146 · 불투명 4761 화소
+  ✓ pickled_veg: 투명 3078 · 불투명 5803 화소
+
+[③ 아이콘 키 = 서버 품목 키 (weights.kgOf 가 정본)]
+  ✓ crude_axe: 서버 무게 1.4kg
+  ✓ crude_pick: 서버 무게 1.5kg
+  ✓ crude_blade: 서버 무게 1.1kg
+  ✓ axe: 서버 무게 1.2kg
+  ✓ pickaxe: 서버 무게 1.2kg
+  ✓ sword: 서버 무게 1.5kg
+  ✓ carrier: 서버 무게 3kg
+  ✓ fish: 서버 무게 0.9kg
+  ✓ fish_cooked: 서버 무게 0.55kg
+  ✓ salt: 서버 무게 1kg
+  ✓ brine: 서버 무게 1kg
+  ✓ twig: 서버 무게 0.4kg
+  ✓ pebble: 서버 무게 0.6kg
+  ✓ salmon: 서버 무게 3.5kg
+  ✓ cod: 서버 무게 3kg
+  ✓ herring: 서버 무게 0.15000000000000002kg
+  ✓ trout: 서버 무게 0.8kg
+  ✓ pollock: 서버 무게 0.75kg
+  ✓ carp: 서버 무게 2.5kg
+  ✓ shrimp: 서버 무게 0.02kg
+  ✓ crab: 서버 무게 0.2kg
+  ✓ oyster: 서버 무게 0.2kg
+  ✓ seaweed: 서버 무게 0.3kg
+  ✓ abalone: 서버 무게 0.4kg
+  ✓ fresh_water: 서버 무게 1kg
+  ✓ dried_fish: 서버 무게 0.35kg
+  ✓ dried_oyster: 서버 무게 0.052kg
+  ✓ dried_seaweed: 서버 무게 0.078kg
+  ✓ smoked_meat: 서버 무게 0.62kg
+  ✓ dried_fruit: 서버 무게 0.13kg
+  ✓ pickled_veg: 서버 무게 0.66kg
+
+[④ 클라가 요청하는 키는 전부 파일이 있다 — 404 가 날 수 없다]
+  ✓ 43-i-icon.js 에서 `ICON_RENDERED` 표를 읽었다
+  ✓ 요청 381키 전부 파일 있음 
+
+[⑤ 배선 상태 — 새 13키가 클라 표에 올랐나]
+     배선됨 31: crude_axe crude_pick crude_blade axe pickaxe sword carrier fish fish_cooked salt brine twig pebble salmon cod herring trout pollock carp shrimp crab oyster seaweed abalone fresh_water dried_fish dried_oyster dried_seaweed smoked_meat dried_fruit pickled_veg
+     회부 중 0: —
+  ✓ 배선 31 / 회부 중 0 (표기 전용 — 실패로 세지 않는다)
+
+[⑥ 원물 → 보존식 계보 — 서버가 인정하고, 같은 모델에서 나오는가]
+  ✓ props_render.py 에서 ITEM_LINEAGE 를 읽었다
+  ✓ 계보 짝 3
+  ✓ 서버 PRESERVE 짝 7: <어종>→dried_fish berry→dried_fruit meat_raw→smoked_meat vegetable→pickled_veg <어종>→pickled_veg oyster→dried_oyster seaweed→dried_seaweed
+  ✓ fish → dried_fish: 서버 PRESERVE 에 있다
+  ✓ oyster → dried_oyster: 서버 PRESERVE 에 있다
+  ✓ seaweed → dried_seaweed: 서버 PRESERVE 에 있다
+  ✓ fish / dried_fish: 같은 모델 함수 _fish / _fish
+  ✓ oyster / dried_oyster: 같은 모델 함수 _oyster / _oyster
+  ✓ seaweed / dried_seaweed: 같은 모델 함수 _seaweed / _seaweed
+     계보 짝 IoU: fish→dried_fish 0.716 · oyster→dried_oyster 0.582 · seaweed→dried_seaweed 0.550
+     남남 최고 3: salt/dried_fruit 0.982 · salt/dried_oyster 0.980 · dried_oyster/dried_fruit 0.970
+     ★픽셀 IoU 로는 계보를 못 가른다 — `icons-postprocess.js` 가 모든 아이콘을 96px 에 꽉 채우므로
+       실루엣이 **담긴 그릇**에 지배된다(접시에 담은 셋이 서로 0.97~0.98 로 계보 짝보다 높다).
+       그래서 판정은 ⓑ서버 짝 + ⓒ같은 모델 함수로 한다.
+  ✓ 계보 IoU 기록 완료(판정 근거 아님 — 위 ★)
+
+[⑦ 작물 아이콘 — 수확물 34 · 씨앗 34 (models_crops.py 가 굽는 표)]
+  ✓ scripts/models_crops.py 가 있다
+  ✓ [a] 곡물·콩·유료 14종 (실측 14)
+  ✓ [b] 채소·양념·박과·특용·구황 20종 (실측 20)
+  ✓ 작물 34종 전수 (실측 34)
+  ✓ 씨앗이 아닌 넷을 소스가 선언한다 — NOT_SEEDS = [garlic, ginger, taro, yam]
+  ✓ 68장 전수 — 96×96 · 알파 살아 있음 (어긋남 0)
+  ✓ server/crops.js 를 읽었다(씨앗 id 정본)
+  ✓ 수확물 키 34개가 전부 서버 작물이다 
+  ✓ 씨앗 키 34개가 서버 규약(seedOf/cropOfSeed)과 맞물린다 
+  ✓ 비식품 4종(hemp_plant indigo_plant mulberry_leaf tea)의 씨앗도 서버 품목이다 — 그래서 굽는다
+  ✓ 서버 작물 34종 = 구운 종 34종 (남은 것 없음)
+     무게 — 작물 0.75kg vs 씨앗 0.02kg (38배). 크기로는 못 가른다(96px 꽉 채움) ⇒ **그릇**으로 갈랐다: 이삭·꼬투리 vs 토기 접시.
+  ✓ 계보 34짝 — 수확물과 씨앗이 같은 빌더를 부른다 
+     빌더: ear · bead · tri · pod · oil · leaf · root · fruit · tuber  (모델 재사용 첫째 층 — 같은 함수 다른 인자)
+  ✓ 씨앗이 아닌 넷은 접시를 쓰지 않는다 
+  ✓ 나머지 30종은 접시 문법을 쓴다 (실측 30)
+  ✓ 68키 전부 ICON_RENDERED 에 올랐다 
+
+[⑨ 옷 여섯 — 재질 값이 한 곳에만 있는가]
+  ✓ render_common.py · char_render.py · props_render.py 를 읽었다
+  ✓ 정본 표가 여섯 재질을 갖는다 — render_common.CLOTH_MATS (실측 6)
+  ✓ 여섯 다 (색3 · rough · spec) 세 값을 갖는다
+  ✓ `CLOTH_MATS = {` 정의가 **한 곳**뿐이다 (실측 1곳: render_common.py)
+  ✓ 소비자 두 파일에 값 사본이 없다 
+  ✓ char_render.py 가 `rc.CLOTH_MATS` 를 읽는다
+  ✓ props_render.py 가 `rc.CLOTH_MATS` 를 읽는다
+  ✓ `CLOTH_TRIM_K` 정의도 한 곳뿐이다 (실측 1곳: render_common.py)
+  ✓ `CLOTH_PLACKET_K` 정의도 한 곳뿐이다 (실측 1곳: render_common.py)
+  ✓ `FUR_PAD` 정의도 한 곳뿐이다 (실측 1곳: render_common.py)
+  ✓ ⑨-e 지문이 되살아난 사본을 잡는다(모의 한 줄)
+  ✓ ⑨-e 주석 줄은 걸러진다(내 설명에 스스로 안 걸린다)
+     ⓘ T120 이전엔 두 표를 값으로 견줬다 — 그 절은 이제 필요 없다(표가 하나다).
+  ✓ server/clothes.js 를 읽었다(옷 정본)
+  ✓ 정본 표 여섯이 서버 옷 여섯과 같다 — fiber fur hemp hide leather ramie
+  ✓ clothes_<mat>.png 여섯 장이 있다 
+  ✓ 클라가 옷을 `clothes_<mat>` 로 내린다(equipPicKey)
+  ✓ 조합·보유·구매 줄이 전부 equipPicKey 를 쓴다(갈래 아이콘 직접 호출 0)
+
+[⑩ 열매 아이콘 넷 — `nature_render.py ICON_BUILD` 이 굽는 표]
+  ✓ nature_render.py 에서 ICON_BUILD 표를 읽었다
+  ✓ 열매 아이콘 넷 (실측 4: acorn chestnut mulberry_fruit grape)
+  ✓ acorn.png 96×96
+  ✓ acorn: 투명 3896 · 불투명 4873 화소
+  ✓ acorn: 서버 무게 0.3kg
+  ✓ chestnut.png 96×96
+  ✓ chestnut: 투명 4284 · 불투명 3789 화소
+  ✓ chestnut: 서버 무게 0.3kg
+  ✓ mulberry_fruit.png 96×96
+  ✓ mulberry_fruit: 투명 4995 · 불투명 3661 화소
+  ✓ mulberry_fruit: 서버 무게 0.25kg
+  ✓ grape.png 96×96
+  ✓ grape: 투명 5946 · 불투명 2746 화소
+  ✓ grape: 서버 무게 0.6kg
+  ✓ 개암(hazelnut)은 아직 품목이 아니다 — 그래서 안 굽는다 (kgOf null)
+  ✓ acorn: 가장 닮은 아이콘 seed_taro 와 |Δ| 47.7 ≥ 40 (배포본 5% 분위 43.5 에서 유도)
+  ✓ chestnut: 가장 닮은 아이콘 mahogany_log 와 |Δ| 45.6 ≥ 40 (배포본 5% 분위 43.5 에서 유도)
+  ✓ mulberry_fruit: 가장 닮은 아이콘 grape 와 |Δ| 46.6 ≥ 40 (배포본 5% 분위 43.5 에서 유도)
+  ✓ grape: 가장 닮은 아이콘 mulberry_fruit 와 |Δ| 46.6 ≥ 40 (배포본 5% 분위 43.5 에서 유도)
+
+[⑧ 굽는 기계 정본 — icons.lock.json 이 지금 자산과 맞는가]
+  ✓ public/assets/icons.lock.json 이 있다
+  ✓ 굽는 기계가 적혀 있다: pip bpy 5.0.1 — **배포하는 그림 전부**(4.0.2 산출물 0 · T106 에서 산·지면 질감·다리까지 왔다)
+  ✓ icons: 잠금표 381 ↔ 파일 381 전수 일치
+  ✓ icons: 화소 해시가 잠금표와 같다 (어긋남 0)
+  ✓ icons: webp 쌍둥이 381 ↔ png 381 짝 전수
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '@cwasm/webp'
+Require stack:
+- /dev/shm/main/scripts/asset-lock.js
+- /dev/shm/main/scripts/test-icons.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at decodeImage (/dev/shm/main/scripts/asset-lock.js:97:31)
+    at pixelHash (/dev/shm/main/scripts/asset-lock.js:101:14)
+    at Object.lockValue (/dev/shm/main/scripts/asset-lock.js:122:38) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/dev/shm/main/scripts/asset-lock.js',
+    '/dev/shm/main/scripts/test-icons.js'
+  ]
+}
+
+Node.js v22.23.5
