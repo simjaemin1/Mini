@@ -1,0 +1,33 @@
+{
+ "vil": "임업1",
+ "min": 60,
+ "day": 120,
+ "endFlip": 200,
+ "walk": {
+  "ms": 2578749,
+  "search": 84,
+  "pct": 71.5
+ },
+ "patches": 0,
+ "picked": {
+  "got": {},
+  "kcal": 0,
+  "dayPerHour": 0
+ },
+ "far": null,
+ "hour": {
+  "min": 60.3,
+  "got": {},
+  "kcal": 0,
+  "dayPerHour": 0,
+  "seen": {
+   "tree": 4835,
+   "berry_bush": 21,
+   "mushroom_patch": 15,
+   "water_pool": 4,
+   "herb": 4,
+   "rock": 3,
+   "ore": 4
+  }
+ }
+}

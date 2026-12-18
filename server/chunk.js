@@ -289,7 +289,7 @@ function _yearDays() {
 //   그루터기/성목 햇수는 `Trees.stageYearsOf` 가 정한다: 표의 `mature` 와 **T122 의 비율**뿐 — 새 수 0.
 let _TR = undefined;
 function _trees() { if (_TR === undefined) { try { _TR = require('./trees'); } catch (e) { _TR = null; } } return _TR; }
-function regrowStageOf(type, elapsedDays, species) {
+function regrowStageOf(type, elapsedDays, species, today) {
   if (!(REGROW.ON() !== 0)) return null;              // ★되돌림 — 종전(영구 소실)
   const d = Number.isFinite(elapsedDays) ? elapsedDays : -1;
   if (d < 0) return null;                             // 벤 날을 모른다 — 종전대로 뺀다
@@ -308,6 +308,13 @@ function regrowStageOf(type, elapsedDays, species) {
   if (type === 'herb') return d < REGROW.HERB_Y() * Y ? 'gone' : 'mature';
   // ★[T372] 군락 종 넷 — 덤불·풀과 **같은 문법**이다(베는 게 아니라 따는 것이라 개체가 안 죽는다).
   const _gk = GROVE_KINDS[type];
+  // ★[T2222] 켬 — 철 있는 종은 철 규칙으로 다시 난다(`today` 를 아는 부르는 쪽만 · 모르면 종전 식).
+  //   버섯 · 꿀 = 딴 해(봄 기점 해)가 지나야 · 나물 = 봄 길이 ÷ 3 날.
+  if (_gk && WILD.SEASON() && WILD_SEASON_OF[type] && Number.isFinite(today)) {
+    if (!WILD_SEASON_OF[type].yearly) return d < _t2222GreensRegrowD() ? 'gone' : 'mature';
+    const T = _trees();
+    if (T && T.yearOfDay) return T.yearOfDay(Math.floor(today - d)) < T.yearOfDay(Math.floor(today)) ? 'mature' : 'gone';
+  }
   if (_gk) return d < REGROW[_gk.regrow]() * Y ? 'gone' : 'mature';
   return null;                                        // 바위·광맥·운철·둠벙 — 무변
 }
@@ -485,10 +492,34 @@ const WILD = {
   //     재래꿀벌(Apis cerana) 밀도는 본문으로 선 출처가 없다(FAO 2009 Bees and their role in forest livelihoods 5장: "아시아 꿀벌 개체군 크기 자료 없음") → 온대 숲 야생 Apis 로 갈음.
   //   ⇒ 벌통으로 뽑힌 점마다 셀 해시 한 번 더(씨 `SEED + 50 + i`)로 2.5 ÷ 1,113 만 남긴다. 빠진 점은 **비운다**(버섯밭으로 안 채움 · 버섯밭 · 나물밭 자리 · 수 그대로).
   HIVE_KEEP: 2.5 / 1113,
+  // ★★[T2222 2026-12-13 · 끔 기본 · '1' 만 켬 · PM 결정 "나무 열매와 같은 규칙"] **야생 군락에 철** — 부를 때 읽는다.
+  //   버섯밭 = 가을에만 선다 · 나물밭 = 봄에만 선다(딴 자리는 그 봄 안에 다시 남) · 벌통 = 늘 서 있고 꿀은 가을에만.
+  //   버섯 · 꿀은 딴 해에는 다시 안 난다(다음 해 그 철 — 열매 `fruitSettle` 의 연 1회 규약 · 해 열쇠 = `Trees.yearOfDay`).
+  //   고증: 송이 9월 12 ~ 15일 시작 · 10월 7 ~ 9일 끝(Ha T-M 외 2004 《한국버섯학회지》 2(4):175–183) ·
+  //     참취 4월 중순 ~ 5월 하순 수확 · 한 해 3 번쯤(산림청 임산물 재배기술 「참취」 5-1 수확 p.609–610) ·
+  //     꿀은 군락이 겨울 앞에 쌓는다(Seeley 1982 Scientific American 247(4):158–169).
+  //   ⚠끄면 이 손잡이를 읽는 줄은 모두 종전 그대로다(개체에 철 칸을 안 싣는다 · 재생 식 무변).
+  SEASON: () => process.env.T2222_WILD_SEASON !== '0',   // ★[승인 대기 · T2234] 켬 기본 — '0' 만 끔
   RIV_D: 220,               // ★`decideVillageType` 물가 거리 그대로(사본 — 하네스가 그 줄과 맞대 본다)
   FOREST: 2.0,              // ★`decideVillageType` 깊은 숲 문턱 그대로(사본 — 하네스가 그 줄과 맞대 본다)
 };
 const WILD_HAB = { forest: ['mushroom_patch', 'beehive'], edge: ['greens_patch'], riverside: ['wild_vine'] };
+// ★[T2222] 철 표 — 종 → 딸 수 있는 철(events 정본 철 이름) · `stand` = 철 밖에도 서 있나(벌통만).
+//   머루(`wild_vine`)는 이 표에 없다 — 종전 그대로(카드 밖).
+const WILD_SEASON_OF = {
+  mushroom_patch: { se: 'autumn', stand: false, yearly: true, mo: [7, 8, 9, 10] },   // ★[T2242] 버섯은 달로 — 7 ~ 10월(장마철 여름 버섯 + 가을 · 박용우 외 2010 한국환경생태학회지 24(6):657 · 660쪽 · PM 족보 1668) · `mo` 가 있으면 철 낱말(`se`) 대신 달력 정본의 달을 읽는다
+  greens_patch:   { se: 'spring', stand: false, yearly: false },
+  beehive:        { se: 'autumn', stand: true,  yearly: true },
+};
+//   나물 다시 남 = 봄 길이 ÷ 3(참취 한 해 3 번쯤 거둠 — 산림청 「참취」 5-1) · 봄 길이는 달력 정본에서 센다(수를 안 적는다).
+let _t2222SpringD = 0;
+function _t2222GreensRegrowD() {
+  if (_t2222SpringD) return _t2222SpringD;
+  let n = 0; const T = _trees(); const Y = _yearDays();
+  try { for (let d = 0; d < Y; d++) if (T.seasonOfDay(d) === 'spring') n++; } catch (e) { n = 0; }
+  _t2222SpringD = Math.max(1, Math.round((n || Math.round(Y / 4)) / 3));
+  return _t2222SpringD;
+}
 // ★★[T574 2026-10-03] 야생 군락 종 — 존 특산 프로필 + 경계 혼용 띠(정본 `server/region-profiles.js` · 사본 0).
 //   끔(`T574_REGION` 없음)이거나 그 자리 분포가 옛 서식 목록의 고르게와 같으면 null — 옛 줄(같은 씨 `WILD.SEED + 1`)이 낸다.
 let _RGP = undefined;
@@ -703,7 +734,7 @@ function _generateChunkResources(zoneId, biome, cx, cy, chunkSize, harvestedSet,
     if (!Number.isFinite(gameDay)) return null;
     const cd = _cutDay(k);
     if (!Number.isFinite(cd)) return null;
-    return regrowStageOf(type, gameDay - cd, sp);
+    return regrowStageOf(type, gameDay - cd, sp, gameDay);   // ★[T2222] 오늘(철 규칙 켬에서만 읽는다)
   };
   // ★★[T566 2026-09-30] **나무 벤 자리의 재생 술어** — 장부가 들고 오는 `regrowGate(cx, cy)`(존 `regrowBlockedAt` — 영토 ∪ 다져진 길 둘레)가
   //   참이면 그 셀의 벤 자리는 **`'gone'`**(위 `regrowStageOf` 가 내는 그 값 · 새 상태 0)이다 — 그루터기도 안 선다.
@@ -1476,4 +1507,4 @@ function generateCoastlineWaterTiles(zone, tileSize, findZoneAtFn, oceanRects) {
 
 // ★[T108 2026-09-05] `RESOURCE_HP_TABLE` 을 **내준다** — `zone.js` 가 같은 표를 한 벌 더
 //   들고 있었고(운석이 빠져 3대에 깨졌다 · T90 회부), 그걸 지우려면 정본이 나가야 한다.
-module.exports = { Chunk, ChunkManager, CHUNK_SIZE, bver, BV_ON: _BV_ON, generateChunkResources, resourceAt, resourcesAtCell, cellChunksOf, treeBlockerAt, overflowInto, seedGenChunkOf, regrowStageOf, REGROW, GROVE, WILD, WILD_HAB, _wildClass, FORAGE_RING, forageKinds, seedRand, forestSpacing, forestTreesPerCell, forestTreesPerCellMean, oreNodesPerCell, scatterTreesPerCell, treeShareOf, scatterRocksPerCell, rockShareOf, FOREST_MIN_COV, RESOURCES_PER_CHUNK, generateVillagesForZone, makeVillageName, generateCoastlineWaterTiles, RESOURCE_HP_TABLE, GROVE_KINDS };
+module.exports = { Chunk, ChunkManager, CHUNK_SIZE, bver, BV_ON: _BV_ON, generateChunkResources, resourceAt, resourcesAtCell, cellChunksOf, treeBlockerAt, overflowInto, seedGenChunkOf, regrowStageOf, REGROW, GROVE, WILD, WILD_HAB, _wildClass, FORAGE_RING, forageKinds, seedRand, forestSpacing, forestTreesPerCell, forestTreesPerCellMean, oreNodesPerCell, scatterTreesPerCell, treeShareOf, scatterRocksPerCell, rockShareOf, FOREST_MIN_COV, RESOURCES_PER_CHUNK, generateVillagesForZone, makeVillageName, generateCoastlineWaterTiles, RESOURCE_HP_TABLE, GROVE_KINDS, WILD_SEASON_OF, t2222GreensRegrowD: _t2222GreensRegrowD };
