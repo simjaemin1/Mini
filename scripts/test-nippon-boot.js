@@ -330,4 +330,3 @@ async function waitUp(p, url, tries = 300) {
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('하네스 실패:', e); shutdown(); process.exit(1); });
-// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

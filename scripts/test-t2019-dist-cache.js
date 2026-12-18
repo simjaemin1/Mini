@@ -202,4 +202,3 @@ check('미끼 mat — 바꾼 자리 1곳(읽은 행렬을 안 옮김): ③ 빨�
 console.log(`\n${pass} / ${fail}`);
 process.exit(fail ? 1 : 0);
 }
-// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

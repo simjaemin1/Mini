@@ -331,4 +331,3 @@ const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m,
   say(`\n=== T1582: ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===`);
   process.exit(fail ? 1 : 0);
 })().catch(async (e) => { console.error(e); await stopAll(); process.exit(1); });
-// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

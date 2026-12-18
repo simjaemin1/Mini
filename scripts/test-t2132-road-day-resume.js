@@ -137,4 +137,3 @@ const fmtR = (r) => r ? `길 날 +${r.dL} · 풀린 ${r.u} · 등급 ${r.g} · �
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} · ${Math.round((Date.now() - t0) / 1000)}초 ===\n`);
   process.exit(fail ? 1 : 0);
 })();
-// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

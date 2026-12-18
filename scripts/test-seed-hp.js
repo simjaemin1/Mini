@@ -135,4 +135,3 @@ console.log(`\n  표 ④ — DB(파일 + WAL) 켬 ${on1.dbBytes} · ${on2.dbByte
 for (const f of fs.readdirSync('/tmp').filter((x) => x.startsWith(path.basename(TMP)))) { try { fs.unlinkSync(path.join('/tmp', f)); } catch (e) {} }
 console.log(`\n=== 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
-// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)
