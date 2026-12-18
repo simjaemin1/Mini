@@ -1,0 +1,1 @@
+[hanbando] 🌡️ T484 존 기후 — 평년값 얹음 · 청동기 Δ 끔 · {"zoneLatBase":12.433333333333335,"annualAmp":13.40535245041421,"diurnalAmp":5.820833333333334,"lapsePerKm":6.5,"coldRef":5,"coldFrac":0.056278297406906264}
