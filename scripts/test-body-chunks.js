@@ -54,6 +54,7 @@ function mk(src, on) {
   const f = new Function('env', `
     const players = env.players, observers = env.observers, chunkManager = env.cm;
     const CHUNK_ACTIVE_RADIUS = ${CAR}, HANDOFF_COMMIT = ${HC}, BUILDING_SEND_PER_TICK = ${BSP}, T432_BODY_CHUNKS = ${on ? 'true' : 'false'};
+    const T2260_CHUNK_SLICE = false, _t2260Near = null, _t2260Drain = null;   // ★[T2260] 조각 깸은 끔 팔로(이 하네스는 집합 · 호출 차례를 본다 · 조각 깸은 test-t2260-chunk-slice)
     let activeChunkKeys = new Set(), prevActiveChunkKeys = new Set(), _buildingSendQueue = [];
     const _t432Order = new Map(); let _t432Tick = 0;
     const broadcast = () => {};

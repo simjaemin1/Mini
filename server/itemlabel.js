@@ -73,6 +73,7 @@ const NO_CANON = {
   //   다른 정본이 없다(`chunk.js RESOURCE_HP_TABLE` 는 키만 안다). 나무는 종이 있으면 종 이름(`tree_species.json`)이 먼저다.
   //   `herb`·`ore` 는 품목 이름표에 이미 있다(덮지 않는다 — 제2 규약).
   tree: '나무', rock: '바위', berry_bush: '덤불', water_pool: '물웅덩이', meteorite: '운석',
+  vegetable: '나물',   // ★[T2261 덧] 나물밭 품목 — 이름표 정본에 없어 「지금 할 일」에 `vegetable` 키가 그대로 떴다(봄 손님 판 · 다른 정본이 생기면 그쪽이 먼저)
 };
 
 // 괄호 안 영문 꼬리를 뗀다 — `BUILDING_RECIPES.label` 은 '벽 (Wall)' 꼴이고 화면엔 '벽' 이 맞다.
