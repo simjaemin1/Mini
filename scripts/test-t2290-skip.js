@@ -119,7 +119,8 @@ console.log('① 끔 = 켬 = 견줌(연 몸 차례 · 슬롯 번호 — 틱마�
 const SEEDS = [7, 42, 1020];
 const RES = {};
 for (const s of SEEDS) {
-  const off = arm(ZONE, MARK, {}, s), on = arm(ZONE, MARK, { T2290_SWEEP: '1', T2290_CARAVAN: '1' }, s), v = arm(ZONE, MARK, { T2290_SWEEP: 'v', T2290_CARAVAN: 'v' }, s);
+  const off = arm(ZONE, MARK, { T2290_SWEEP: '0' }, s), on = arm(ZONE, MARK, { T2290_CARAVAN: '1' }, s),   // ★[T2306] ① 켬 기본 — 끔 팔 = 되돌림 `=0` · 켬 팔 = 손잡이 없음
+        v = arm(ZONE, MARK, { T2290_SWEEP: 'v', T2290_CARAVAN: 'v' }, s);
   RES[s] = { off, on, v };
   const a = same(off, on), b = same(off, v);
   ok(a.ok && b.ok, `① 씨앗 ${s} — 끔 ↔ 켬 · 끔 ↔ 견줌 600틱 같음`, a.ok && b.ok ? `연 몸 ${off.ticks.reduce((n, x) => n + (x ? x.split(' ').length : 0), 0)}` : `갈림 ${a.at || b.at}`);
@@ -160,6 +161,13 @@ function census(files) {
   }
   return { bad, why };
 }
+console.log('⑤ [T2306] ① 켬 기본 — 손잡이 없음 = 켬 · `=0` = 종전 글자');
+{ const ld = (env) => { if (!MARK) return {}; const m = { exports: {} }; vm.runInNewContext(MARK, { module: m, exports: m.exports, process: { env } }); return m.exports; };
+  const d0 = ld({}), z0 = ld({ T2290_SWEEP: '0' });
+  ok(d0.SWEEP === 1 && d0.ON === true && !d0.LOUD, '⑤ 손잡이 없음 = ① 켬(표지 켬 · 머리 줄 안 찍음)', JSON.stringify({ SWEEP: d0.SWEEP, ON: d0.ON, LOUD: d0.LOUD }));
+  ok(z0.SWEEP === 0, '⑤ `T2290_SWEEP=0` = 되돌림(① 끔)', JSON.stringify({ SWEEP: z0.SWEEP }));
+  const st = RES[42].on.st || {};
+  ok(st.skip1 > 0, '⑤ 손잡이 없는 팔이 실제로 건넜다', `건넌 슬롯 ${st.skip1}`); }
 console.log('③ 술어 칸 쓰기 전수(server/*.js)');
 const SRV = fs.readdirSync(path.join(ROOT, 'server')).filter((f) => f.endsWith('.js')).map((f) => ['server/' + f, rd('server/' + f)]);
 const C = census(SRV);
@@ -174,7 +182,7 @@ const VIL = rd('server/villages.js');
   ok(iq >= 0 && iq < iu, '④ villages.js 도 머리에서 받는다', `받음 ${iq} · 첫 쓰기 ${iu}`); }
 console.log('미끼');
 { const b = bait(ZONE, 'for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) sk[i] = 0; }', 'for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); }');
-  const B = b.src ? [arm(b.src, MARK, {}, 7), arm(b.src, MARK, { T2290_SWEEP: '1', T2290_CARAVAN: '1' }, 7)] : null;
+  const B = b.src ? [arm(b.src, MARK, { T2290_SWEEP: '0' }, 7), arm(b.src, MARK, { T2290_SWEEP: '1', T2290_CARAVAN: '1' }, 7)] : null;
   ok(b.n === 1 && B && !same(B[0], B[1]).ok, '미끼 ⓐ 표지를 받아도 ① 비트를 안 지우는 zone 사본 → ① 빨강', `바꾼 자리 ${b.n} · 갈림 ${B && same(B[0], B[1]).at}`); }
 { const V = rd('server/villages.js'), b = bait(V, 'p.simVillageId = vil.dbId; if (T29.ON) T29.d(p);', 'p.simVillageId = vil.dbId;');
   const C2 = b.src ? census(SRV.map(([f, s]) => [f, f === 'server/villages.js' ? b.src : s])) : null;

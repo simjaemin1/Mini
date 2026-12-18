@@ -22401,7 +22401,7 @@ if ((_wwOn || _wwVerify) && !ZONE.isOcean) {
 // 이동 문 **앞** — 이동 문과 같은 거름(순서 그대로)으로 커널 몸을 모으고 한 번에 옮긴다
 //   ★거름은 **한 번만** 한다 — 갈래를 적어 두고 이동 문은 그 적은 것을 읽는다(잠든 몸의 청크 물음을 두 번 안 한다 ·
 //     T461 첫 판이 26존 판에서 걷는 몸이 적을 때 **더 무거워진** 까닭이 그 두 번이었다 — 보고 §3).
-// ★★[T2290 2026-12-18 · S10-3] **안 바뀐 몸을 문 밖에서 건넘 둘** — 손잡이 `T2290_SWEEP`(①) · `T2290_CARAVAN`(②) · 끔 기본(없음 = 아래 글자가 안 돈다 = 종전 바이트) · 'v' = 켬 + 그림자 견줌.
+// ★★[T2290 2026-12-18 · S10-3] **안 바뀐 몸을 문 밖에서 건넘 둘** — 손잡이 `T2290_SWEEP`(①) · `T2290_CARAVAN`(②) · ① 은 [T2306 · PM 12-19] 켬 기본(되돌림 `T2290_SWEEP=0` = 아래 글자가 안 돈다 = 종전 바이트) · ② 끔 기본 · 'v' = 켬 + 그림자 견줌.
 //   ① 한 바퀴(`_sweepOne`)의 T1467 건넘 술어가 참인 슬롯을 비트(`sk`)로 기억하고 다음 틱엔 그 슬롯의 몸을 열지 않는다(슬롯 번호는 종전과 같다 — 연 몸은 `_t774I = i`).
 //   ② 커널 준비(`_wwPreOne`)의 첫 거름에서 캐러밴 몸은 슬롯 셈(`_t774I++`) 말고는 아무것도 안 한다 ⇒ 캐러밴 슬롯 비트(`cv`)면 열지 않는다(남은 몸은 `_t774I = i` 로 같은 슬롯 번호).
 //   ★무효(종전 길로 몸 전부를 다시 보며 비트를 다시 적음): players 쓰기 판(`AW.wver`)이 바뀜 · 처음 · 표지 넘침 · 문이 안 선 틱 뒤(① 은 계단 있는 존 · 손잡이 조건).
@@ -22434,7 +22434,7 @@ function _t29V(k) {   // ★[T2290 'v'] 건넌 슬롯이 옛 길로도 건넜을
   if (k === 1) { st.vt1++; if (bad) { st.vbad1++; _t29Vex(bad); } } else { st.vt2++; if (bad) { st.vbad2++; _t29Vex(bad); } }
   if ((bad && st.vbad1 + st.vbad2 <= 8) || ((st.vt1 + st.vt2) & 0xfff) === 0) console.error(`[${ZONE_ID}] ⏭️ T2290 견줌 ${JSON.stringify(st)}`);   // 견줌 판만 — 틱 수로 찍는다(가상 시계 판에 타이머 0 · SIGKILL 로 끝나는 판도 남게)
 }
-if (T29.ON) {
+if (T29.ON && T29.LOUD) {   // ★[T2306] 켬 기본 뒤로는 손잡이를 적었거나 `T2290_LOG=1` 일 때만 찍는다
   console.error(`[${ZONE_ID}] ⏭️ T2290 건넘 켬 — 한 바퀴 ${T29.SWEEP} · 캐러밴 ${T29.CARAVAN}`);
   process.on('exit', () => { try { console.error(`[${ZONE_ID}] ⏭️ T2290 셈 ${JSON.stringify(Object.assign({}, _t29.st, { marks: T29.st.marks, over1: T29.st.over1, over2: T29.st.over2 }))}`); } catch (e) {} });
 }
@@ -23860,7 +23860,7 @@ setInterval(() => {
       }
       if (AW.wver() !== w0) { S.ok1 = false; st.mid1++; }
     } else {
-    if (T29.SWEEP) _t29.ok1 = false;
+    if (T29.SWEEP) { _t29.ok1 = false; T29.D1.length = 0; }   // ★[T2306] 문이 안 서는 존(계단 · 손잡이 조건)에서 표지 줄이 쌓이지 않게(다음 문은 어차피 몸 전부 판)
     if (T689_GC) players.forEach(_sweepOne);   // ★[T689] 같은 몸통 · 같은 차례 · 반복 결과 객체 0
     else for (const p of players.values()) _sweepOne(p);
     }

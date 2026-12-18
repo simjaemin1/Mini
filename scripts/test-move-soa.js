@@ -672,7 +672,8 @@ let RUN9 = null;
       players: world.players, mobs: world.mobs, buildings: world.buildings, activeChunkKeys, chunkManager, stairCellCache, qtBuildings,
       qtColl: qtBuildings,   // ★[T449 ③] 받침 술어(`hasFloorSupportAt`)가 이제 벽 질의 격자를 본다 — 여기선 같은 모의 격자(종류는 술어가 거른다 · 판정은 `test-coll-grid`)
       T385_ONE_SWEEP: on, T689_GC: GC9, BUILDING_SIZE: BS, FLOOR_HEIGHT: FH, HUNGER_MAX: 100, THIRST_MAX: 100,
-      T29: require(path.join(ROOT, 'server', 't2290-mark')),   // ★[T2290] 한 바퀴 문 · 쓰기 자리가 읽는 표지 모듈 — 제품 정본(손잡이 끔 기본 = 종전 갈래)
+      T29: require(path.join(ROOT, 'server', 't2290-mark')),   // ★[T2290] 한 바퀴 문 · 쓰기 자리가 읽는 표지 모듈 — 제품 정본(① 켬 기본 · 표지만 쌓음 — 이 판 판정 무변)
+      T1554_Z: false, _t29: { ok1: false },   // ★[T2306] ① 켬 기본 뒤로 한 바퀴 문 머리 · 안 선 갈래가 이 두 이름을 읽는다 — 이 판은 T774 끔 갈래라 문이 안 선다(값은 판정 무관)
       T1467_STILL: false, _t67st: { sweep: 0 },   // ★[T1467] 서 있는 몸 건넘 손잡이 — 제품 기본(끔) 그대로(바퀴 몸통이 읽는 이름)
       T774_ACTIVE_COL: false, _t774I: 0, _t774Act: null,   // ★[T774] 활성 열 — 한 바퀴(`_sweepOne`)가 읽는 손잡이 · 이 판은 끔 갈래(열 증인은 `T774_ACTIVE_COL=1 node scripts/t738-witness.js`)
       T761_CLOCKS: { on: false, wx: false, mob: false, temp: false },   // ★[T761 · PM 착지 10-15] 몸 기온 · 몹 밤 현지 시계 갈래 — 제품 기본(끔) 그대로
@@ -1932,7 +1933,7 @@ console.log('\n⑳ T461 걸음 문 WASM 커널 — 1,000틱 뒤 전원 좌표 �
   //   ★[T689] 앞문 몸통이 `_wwPreOne` 으로 나뉘었다(손잡이 `T689_GC` · 켬 = `players.forEach`) — 둘을 같이 뜬다 · 판 손잡이는 이 프로세스 env(끔·켬 두 번 돌린다)
   const PRE = T1145P + 'const T689_GC = ' + (process.env.T689_GC === '1') + ';\nlet _wwCut = false;\nconst T774_ACTIVE_COL = false; let _t774I = 0; const _t774Act = null;\nconst T1467_STILL = false;\n' + body('_wwPre') + '\n' + body('_wwPreOne');   // ★[T774] 앞문이 읽는 활성 열 손잡이 — 이 판은 끔 갈래
   const ISS = body('_wwIsStill'), SPOST = body('_wwStillPost');   // ★[T672] 서 있는 몸 거름 · 뒷일(앞문이 부른다 · 끔이면 안 열린다)
-  const T672P = ['T672_WALK_CUT', '_wwStill', '_wwStill0', '_wwNoRes', '_wwTC', '_wwResGen', '_wwVerify', 'T29'];   // ★[T2290] 앞문이 읽는 표지 모듈(끔 기본 = 종전 고리)
+  const T672P = ['T672_WALK_CUT', '_wwStill', '_wwStill0', '_wwNoRes', '_wwTC', '_wwResGen', '_wwVerify', 'T29'];   // ★[T2290] 앞문이 읽는 표지 모듈(① 켬 기본이어도 앞문 글자는 ② 끔 = 종전 고리)
   const t672A = (on, gen) => [!!on, [], [], [], { src: null, rx: null, gen: -1, k: 0, hit: 0, miss: 0, treeBad: 0, still: 0, stillBad: 0 }, gen || 0, false, require(path.join(ROOT, 'server', 't2290-mark'))];
   ok(MV.length > 1000 && PRE.length > 300 && POST.length > 100, '⑳ [전제] 제품의 이동 문·커널 앞문·뒷문 글자를 떴다', `${MV.length}·${PRE.length}·${POST.length}자`);
   // 합성 세계 — 셀의 순수 함수(주사위 0 · 해시) · 강 띠 둘 · 바위 점 · 벽 변 · 나무/바위/광맥/어린나무
