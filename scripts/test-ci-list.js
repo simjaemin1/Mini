@@ -119,6 +119,33 @@ ok(sb.length === 0, '★⑤ 표의 srv 줄은 올림 규칙을 지킨다(다 · 
 { const missing = tests.filter((f) => !T.rows[f]);
   console.log(`    (참고 · 판정 밖) 분류표에 아직 없는 하네스 ${missing.length}개${missing.length ? ' — ' + missing.slice(0, 6).join(' ') + ' · `node scripts/ci-class.js --static` 뒤 `--measure --only …`' : ''}`); }
 
+console.log('\n⑥ 긴 판 조각(T2266 — 만진 긴 판을 K 조각에 · 조각마다 45분 밑)');
+//   yml 글자 → 긴 판 조각 목록(표지 `ci-class long` 사이 `long: ['1/K', …]`)
+function longMatrix(ymlText) {
+  const a = ymlText.indexOf(C.MARK_LA), b = ymlText.indexOf(C.MARK_LB);
+  if (a < 0 || b < 0 || b < a) return null;
+  const m = /^\s*long:\s*\[([^\]]*)\]/m.exec(ymlText.slice(a, b)); if (!m) return null;
+  return m[1].split(',').map((x) => x.trim().replace(/^'|'$/g, '')).filter(Boolean);
+}
+function longCheck(ymlText, T) {
+  const M = longMatrix(ymlText); if (!M) return { M: null };
+  const K = M.length, want = Array.from({ length: K }, (_, i) => `${i + 1}/${K}`);
+  const names = C.longNames(T), parts = C.longShardsOf(T, names, K), flat = parts.flatMap((b) => b.list);
+  return { M, K, kOk: K === C.longK(T), seqOk: M.join() === want.join(), cover: flat.length === names.length && new Set(flat).size === names.length && names.every((n) => flat.includes(n)), worst: C.longWorstMin(T, K), names };
+}
+const LC = longCheck(Y, T);
+ok(!!LC.M && LC.names.length >= 10, '⑥ [전제] yml 에 긴 판 조각 블록(표지 사이)이 있고 표의 long 이 실제로 여럿이다', LC.M ? `조각 ${LC.K} · 긴 판 ${LC.names.length}종` : '표지 없음');
+if (LC.M) {
+  ok(LC.kOk && LC.seqOk, '★⑥ 조각 수 = 표에서 정한 K(`--long-k`) · 조각 이름 1/K … K/K', `yml ${LC.M.join(' ')} · 표 K=${C.longK(T)}`);
+  ok(LC.cover, '★⑥ 긴 판 전부가 조각 하나에 하나씩(빠짐 · 겹침 0)', `${LC.names.length}종`);
+  ok(LC.worst * 60 <= C.LONG_BUDGET_SEC, `★⑥ 다 만졌을 때 가장 긴 조각 ≤ ${C.LONG_BUDGET_SEC / 60}분(가장 긴 판 합 × ${C.LONG_CI_FACTOR} + 설치 ${C.LONG_SETUP_SEC / 60}분)`, `${LC.worst.toFixed(1)}분`);
+  //   미끼 ⓕ — 조각 하나를 뺀 yml 사본(K-1) → ⑥ 조각 수가 빨강
+  const a = Y.indexOf(C.MARK_LA), b = Y.indexOf(C.MARK_LB), blk = Y.slice(a, b), K1 = LC.K - 1;
+  const blk2 = blk.replace(/^(\s*long:\s*)\[[^\]]*\]/m, (m0, p1) => `${p1}[${Array.from({ length: K1 }, (_, i) => `'${i + 1}/${K1}'`).join(', ')}]`);
+  const Lf = longCheck(Y.slice(0, a) + blk2 + Y.slice(b), T);
+  ok(blk2 !== blk && Lf.M && Lf.K === K1 && !Lf.kOk, '★④ⓕ [미끼] 조각 하나 뺀 yml 사본 — ⑥ "조각 수 = K" 가 빨강', `사본 조각 ${Lf.M ? Lf.K : '?'}`);
+}
+
 console.log('\n④ 미끼 — 한 자리만 바꾼 사본 셋');
 if (R.L && core.length) {
   //   ⓐ 목록 한 줄 뺌 — core 첫 이름이 선 줄 하나를 지운다(그 줄이 정확히 하나인지 센다)

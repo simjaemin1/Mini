@@ -1765,6 +1765,8 @@
       villageViewOnMessage(msg);   // ★[T1070 · T1103] 마을 화면 자료(T1072 `villageView` — 통째 `view` · 바뀐 칸만 `slots` 둘 다 메시지째 넘긴다 · 그리기는 52-v-village-view.js)
     } else if (msg.type === 'onboarding_state' || msg.type === 'onboarding_quest' || msg.type === 'onboarding_fx' || msg.type === 'onboarding_day') {
       onbOnMessage(msg);   // ★[온보딩 v2] 대본 상태·첫 의뢰·곳간 이펙트·하루 정산 — 그리기는 `70-lobby.js`
+    } else if (msg.type === 'reach_hint') {
+      if (typeof onbReachTake === 'function') onbReachTake(msg);   // ★[T2262] 칸 물음 답(걸어서 닿는 물 · 바위) — 「지금 할 일」 칸이 읽는다
     } else if (msg.type === 'pvp_state') {
       myPvpEnabled = !!msg.enabled;
       updateHud();
