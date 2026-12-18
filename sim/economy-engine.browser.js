@@ -24329,7 +24329,11 @@ function t1625Export(world) {
   const P = new Map(), key = (s) => s.name + '\u0001' + s.day, put = (s) => { P.set(key(s), s); return key(s); };
   const today = [...L.today.values()].map(put), snap0 = [...L.snap0.values()].map(put);
   const know = [...L.know.entries()].map(([a, r]) => [a, [...r.values()].map(put)]);
-  return JSON.parse(JSON.stringify({ arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know }));
+  //   ★[T2292] 길 위 캐러밴이 든 소식(`_t1625S` 떠난 날 스냅 · `_t1625K` 떠날 때 실은 것 · `_t1625B` 닿은 곳에서 실은 것)도 장부의 일부다 —
+  //   종전 내보냄은 이 셋을 안 실어, 들인 세계는 그 캐러밴이 닿는 날부터 갈렸다(랩 8마을 날 20 → 날 18 째 갈림 · 서버 `_t2073Pack` 은 실었다). 꼴은 서버 덩이와 같다([id, S, K, B]).
+  const mk = (M) => (M instanceof Map ? [...M.values()].map(put) : null), car = [];
+  for (const c of (world.caravans || [])) { if (!c || !(c._t1625S || c._t1625K || c._t1625B)) continue; car.push([c.id, c._t1625S ? put(c._t1625S) : null, mk(c._t1625K), mk(c._t1625B)]); }
+  return JSON.parse(JSON.stringify({ arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know, car }));
 }
 function t1625Import(world, X) {
   if (!X) return;
@@ -24338,6 +24342,9 @@ function t1625Import(world, X) {
   L.today = new Map(X.today.map((k) => [g(k).name, g(k)])); L.snap0 = new Map(X.snap0.map((k) => [g(k).name, g(k)]));
   for (const [a, arr] of X.know) L.know.set(a, new Map(arr.map((k) => [g(k).name, g(k)])));
   world._t1625Ws = _t1625WsV1; world._t1625C = null;
+  //   ★[T2292] 캐러밴 칸(내보냄에 `car` 가 있을 때만 — 없는 옛 꼴은 종전대로 손대지 않는다) · 같은 열쇠 = 같은 물체
+  if (Array.isArray(X.car)) { const mm = (ks) => (Array.isArray(ks) ? new Map(ks.map(g).filter(Boolean).map((s) => [s.name, s])) : null), byId = new Map((world.caravans || []).map((c) => [c.id, c]));
+    for (const [id, S, K, B] of X.car) { const c = byId.get(id); if (!c) continue; c._t1625S = S != null ? (g(S) || null) : null; c._t1625K = mm(K); c._t1625B = mm(B); } }
 }
 const LUX_TARGET_PC = 0.08;   // 1인당 위신재 목표(각 장식재). 이 근처서 만족(체감), 광산촌은 훨씬 위라 수출.
 // ★호피(§9 3차) 수출 유보점 = v1 위신 포화점(CAP/W = 0.025/인)×1.2 — 위신 상한을 채우는 만큼만 쥐고 잉여는 교역재(외생 수요는 ORNAMENTAL·LUX_TARGET_PC가 부여).
