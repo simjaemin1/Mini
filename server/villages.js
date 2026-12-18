@@ -13699,7 +13699,11 @@ function _t804Local(mem, x, y, tx, ty, st) {   // 걸음 프리셋 길 — 반�
     if (!S) { _t804Stat.fail++; mem._t804f = key; return false; }   // 끝점이 막혔다(동기 문과 같은 첫 줄)
     mem._t821s = { S, key, n: 0 };
     if (_sk) { mem._t821s.sk = _sk; mem._t821s.mem = mem; _t1349T().live.set(_sk, mem._t821s); }   // ★[T1349]
-    let r; try { do { r = PathCore.pathStep(S, 1); } while (!r.done && S.pops <= PathCore.LOCAL_MAX_NODES); } catch (_) { r = { done: true, path: null }; }
+    //   ★[T2253 ①] 첫 몫을 꺼냄 하나마다 부르지 않고 "상한까지 남은 꺼냄 수"만큼 한 번에 민다(값 무변) — 한 번 돌 때 꺼냄은 많아야 하나씩 느니
+    //     예산 b = 상한 + 1 − 지금 꺼냄 안에서는 꺼냄이 상한 + 1 을 넘지 못하고, 그 수에 닿는 것은 예산의 마지막 돎뿐이다 ⇒ 종전(예산 1 · 돎마다 견줌)과
+    //     같은 돎에서 멈춘다(같은 힙 · 같은 꺼냄 · 같은 `S.it`). 묵은 칸(꺼냄 0 돎)이 섞여 상한 앞에서 예산이 끝나면 다시 민다. 닿는 순간 새 물음 149개 ·
+    //     꺼냄 47만이 한 틱에 몰릴 때 부름 47만 번 → 수백 번(실측 T2253 p1 · 0.72초 막힘의 길 찾기 몫).
+    let r; try { do { r = PathCore.pathStep(S, T2301_WAR_STALL ? PathCore.LOCAL_MAX_NODES + 1 - S.pops : 1); } while (!r.done && S.pops <= PathCore.LOCAL_MAX_NODES); } catch (_) { r = { done: true, path: null }; }
     if (_G && !r.done && S.it >= 0) { mem._t821s.gen = _G.gen; mem._t821s.c1 = S.it; mem._t821s.gk = _gk; }   // ★[T1381 ㉡] 먼 탐색 — 이 세대 안에서 끝나면 기억한다(c1 = 첫 몫 꺼냄 수 · path-core 알뜰 고리가 센다)
     if (!r.done && T1338_WALK_BUDGET) {   // ★[T1338 ③] 켬 — 이어 미는 먼 탐색은 존에 하나만(다른 기억이 쥐고 있으면 이 물음은 종전 T804 처럼 "길 없음" → 행군로)
       const L = state._t1338WalkLive;
@@ -13872,15 +13876,34 @@ function _warTreeCell(ix, iy) {
   if (v === undefined) { try { v = fn(ix, iy) ? 1 : 0; } catch (_) { v = 0; } M.set(k, v); }
   return v === 1;
 }
+// ★[T2253 ②] 칸 답 한 메모(값 무변) — 아래 술어는 세 메모(건물 칸 집합 · 지형 메모 · 나무 메모)를 차례로 묻고, 셋 다 "처음 물은 답 그대로"다
+//   (집합은 `_warBuildRectIndex` 가 새로 세울 때까지 안 바뀌고, 두 메모는 없을 때만 채운다). 그러니 한 칸의 답(OR)도 그 셋이 같은 객체인 동안 처음 답 그대로다 —
+//   그 답을 64×64 칸 조각(Uint8 · 0 모름 · 1 열림 · 2 막힘)에 적어 두고 되묻는다. 세 객체 · 존 술어 둘(지형 · 나무) 가운데 하나라도 다른 객체로 갈리면
+//   (새 날 첫 교전 · 되살림 · 하네스가 메모를 갈아 끼움) 조각을 버리고 처음부터. 첫 답은 종전 세 줄 그대로 센다(열쇠 겹침까지 같은 답).
+//   닿는 순간 걸음 길 탐색이 칸마다 세 번 묻던 해시를 한 번의 배열 읽기로(실측 T2253 p1 · `_warRectHas` 만 그 막힘 표본의 11 %).
+//   ★[T2301] 손잡이 `T2301_WAR_STALL`(기본 켬 · `=0` = 종전 — 첫 몫 꺼냄 하나씩 · 칸마다 세 메모) — 이 ① ② 둘을 함께 켜고 끈다(T2253 패치 ab504bf04 를 실어 손잡이를 단 것).
+//     까닭: 실제 길 판 날 365 원정군 둘(98 + 82)이 농촌19 앞에 같은 틱에 닿아 새 걸음 길 물음 378 · 첫 몫 꺼냄 206만이 한 틱에(T2301 p1 · 그 틱 막힘 5.7초 — 계측 훅 몫 포함).
+const T2301_WAR_STALL = process.env.T2301_WAR_STALL !== '0';
+function _t2253Blk() {
+  const E = state._t2253B, d = state.deps, tf = d ? d.treeCellBlocked : null, tb = d ? d.isTerrainBlockedLocal : null;
+  if (E && E.rc === state._warRectCells && E.tm === state._warTerrMemo && E.trm === state._warTreeMemo && E.tf === tf && E.tb === tb) return E;
+  return (state._t2253B = { rc: state._warRectCells, tm: state._warTerrMemo, trm: state._warTreeMemo, tf, tb, m: new Map(), k: NaN, t: null });
+}
 function _warBlockedCell(cx, cy) {
   if (state._warNoCollide) return false;   // ★하네스 대조 팔 전용(T284 ⓐ 자명 통과 금지) — 운영 경로엔 이 값을 세우는 코드가 없다
   const ix = Math.floor(cx), iy = Math.floor(cy);
-  if (_warRectHas(ix, iy)) return true;
-  if (_warTerrBlocked(ix, iy)) return true;
+  if (!T2301_WAR_STALL) { if (_warRectHas(ix, iy)) return true; if (_warTerrBlocked(ix, iy)) return true; return _warTreeCell(ix, iy); }   // ★[T2301] 종전 세 줄 그대로
+  let E = _t2253Blk(); const tk = ((ix >> 6) + 1048576) * 2097152 + ((iy >> 6) + 1048576), ti = ((iy & 63) << 6) | (ix & 63);   // ★[T2253 ②]
+  let T = tk === E.k ? E.t : E.m.get(tk); if (tk !== E.k) { E.k = tk; E.t = T || null; }
+  const v = T ? T[ti] : 0; if (v) return v === 2;
   // ★[T295 후속] 나무도 **여기** 있어야 한다. 어댑터에만 넣으면 대형이 병사를 숲 안에 세워 두고 풀어 주고,
   //   battle-core 몸 클램프는 "이전 자리도 막힘" 이라 그 병사가 그 칸에 **갇힌다**(실측 518/980틱).
   //   장애물은 한 곳에서 답한다 — 대형 걸음·슬롯·우회와 전투 스텝이 같은 답을 본다.
-  return _warTreeCell(ix, iy);
+  const b = _warRectHas(ix, iy) || _warTerrBlocked(ix, iy) || _warTreeCell(ix, iy);
+  if (E !== state._t2253B || !(E.rc === state._warRectCells && E.tm === state._warTerrMemo && E.trm === state._warTreeMemo)) E = _t2253Blk();   // 첫 물음이 빈 메모를 세웠다(없던 Map) — 새 조각에 적는다
+  if (!T || E.k !== tk || E.t !== T) { T = E.m.get(tk); if (!T) { T = new Uint8Array(4096); E.m.set(tk, T); } E.k = tk; E.t = T; }
+  T[ti] = b ? 2 : 1;
+  return b;
 }
 function _warRockCell(ix, iy) {   // 화살을 막는 지형 = 막힌 칸 중 물이 아닌 것(바위·도랑)
   if (!_warTerrBlocked(ix, iy)) return false;
