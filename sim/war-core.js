@@ -136,9 +136,9 @@ const _T1449_WORTH = (typeof process !== 'undefined' && process.env && process.e
 // ★[T2149 · PM · 끔 기본 — 재민 판정 ④-넷 앞 계측] "막는 마을에서 누가 나서나" 두 갈래. 둘 다 미설정 = 종전 비트(같은 식 · 같은 값).
 //   가 `T2149_DECL_READS_ALL=1` — 치는 쪽(선포 식 `_warNpcMobPlan` · 작전 승산 `_opDefEff`)이 실제 방어 소집이 부르는 머릿수(`_warDefForce` · 포로 뺀 명부)를 읽는다.
 //   나 `T2149_DEF_AS_READ=1`  — 막는 쪽 방어 소집(`conscript(…, {defense:true})`)이 선포 식이 읽는 응전 수(전사 + 사냥꾼 + 남은 사람 넷 중 하나)만 부른다.
-const _T2149_READS_ALL = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DECL_READS_ALL === '1');
+const _T2149_READS_ALL = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DECL_READS_ALL !== '0');   // ★[T2288 · 재민 판정 126] 켬 기본(미설정 = 켬 · `=0` = 종전)
 const _T2149_DEF_AS_READ = (typeof process !== 'undefined' && !!process.env && process.env.T2149_DEF_AS_READ === '1');
-const _T2239_ENGAGE_FREE = (typeof process !== 'undefined' && !!process.env && process.env.T2239_ENGAGE_FREE === '1');   // ★[T2239] 켬 = 원정 계획 cap 에서 교전 상한 44(WAR_ENGAGE_MAX · 전쟁실험실 수)를 뺌 — 집 지킴 · 식량 · 보급 거리 문은 그대로 · 랩 전투 짜임(toBattleSpec)은 안 만짐 · 끔 기본(미설정 = 종전)
+const _T2239_ENGAGE_FREE = (typeof process !== 'undefined' && !!process.env && process.env.T2239_ENGAGE_FREE !== '0');   // ★[T2239] 켬 = 원정 계획 cap 에서 교전 상한 44(WAR_ENGAGE_MAX · 전쟁실험실 수)를 뺌 — 집 지킴 · 식량 · 보급 거리 문은 그대로 · 랩 전투 짜임(toBattleSpec)은 안 만짐 · ★[T2288 · 재민 판정 126] 켬 기본(미설정 = 켬 · `=0` = 종전)
 function _warDefReadEng(e) { const duc = e.counts || {}, NU = e.npcs.length, dWar = Math.round(duc.warrior || 0), dHun = Math.round(duc.hunter || 0); return Math.min(Math.max(1, NU - 1), dWar + dHun + Math.round((NU - dWar) * 0.25)); }   // 선포 식이 읽는 방어 응전(종전 `_warNpcMobPlan` · `_opDefEff` 의 그 줄)
 function _warDefForce(e) { return _T2149_DEF_AS_READ ? _warDefReadEng(e) : Math.max(1, e.npcs.length - 1); }   // 방어 소집 머릿수(끔 = 종전 `conscript` defense 줄 N − 1)
 function _warDefSeen(e) { if (!_T2149_READS_ALL) return _warDefReadEng(e); let p = 0; for (const n of e.npcs) if (!n.captive) p++; return Math.max(1, Math.min(_warDefForce(e), p)); }   // 치는 쪽이 읽는 응전(가 켬 = 실제 소집이 뽑는 수 · 끔 = 종전 식)
