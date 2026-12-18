@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 5
+// @bait 6
 // === scripts/test-t2304-fish-ladder.js — 겨울 새 손님 배고픔 칸 ②: 낚아 구워 먹는 사다리를 실제로 엶 (T2304 · 판정 130 · 손잡이 없음 · 값 무변) ==========
 // ★왜 [지시 T2304 · 판정 130 "열매는 6 ~ 7월만 · 겨울 새 손님의 첫 끼는 낚시를 안내"] T2282 첫 판에서 낚시 사다리는 "둘레에 보이는 덤불이 없습니다"(철 밖 덤불은 잔가지를 안 줌)에서
 //   33분 멈춰 뺐다 — 칸은 보이는 덤불만 잔가지 출처로 셌다. S8 T2283 봇은 잔가지를 숲 바닥에서 · 풀을 갈대 물가에서 얻어 5 ~ 22분에 먹었다. 그 걸음을 칸이 말하게:
@@ -34,6 +34,7 @@ const BAITS = {
   b1: [['T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff && (+(', 'T.has(pk.best.type) && (+(']],
   b2: [['    const pk = _t2208Pick(p, x, y);\n    if (pk.best) return', '    const pk = { best: null };\n    if (pk.best) return']],
   b3: [[' && (+(_t495RestOf(pk.best) || {}).twig || 0) >= 1) ? [tx, ty]', ') ? [tx, ty]']],
+  b4: [['      if (nr && nr.b === b) out.set(k, [tx, ty, b.x, b.y, bk]);', '      out.set(k, [tx, ty, b.x, b.y, bk]);']],
 };
 const CBAITS = {
   c1: ['  if (RF && !RF.ok && !r) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }', ''],
@@ -95,10 +96,20 @@ async function child(arm) {
             if (process.env.T2304_PROBE) { const cx = g.x, cy = g.y; row.off = []; for (const [ox, oy] of [[-15, -15], [15, -15], [-15, 15], [15, 15]]) { g.x = cx + ox; g.y = cy + oy; const inv0 = Object.assign({}, g.inventory); g._forageAt = 0; g.thirst = 100; H.tryGather(g); row.off.push(Object.keys(g.inventory).filter((q) => (g.inventory[q] || 0) > (inv0[q] || 0)).join('+') || '-'); } g.x = cx; g.y = cy; }
             if (!(row.got >= 1)) row.why = g.got.slice(m0).filter((m) => m.type === 'notice').map((m) => m.text).slice(-1)[0] || Object.keys(g.inventory).join(',');
           } else if (kind === 'fish') row.got = H._castTargetFor(g) ? 1 : 0;
-          else { const f = H.facilityFor(g, 'cook'); row.got = (f && H._facilityMine(g, f.b)) ? 1 : 0; }
+          else { const f = H.facilityFor(g, 'cook'); row.got = (f && H._facilityMine(g, f.b) && f.b.hearth !== 'in' && Math.round(f.b.x) === A.gx && Math.round(f.b.y) === A.gy) ? 1 : 0; if (!row.got) row.why = f ? `${f.b.type}${f.b.hearth ? '/' + f.b.hearth : ''}@${Math.round(f.b.x)},${Math.round(f.b.y)} ↔ 답 ${A.gx},${A.gy}` : '불 없음'; }
         }
         out[kind].push(row);
       }
+    }
+    //   ⑫ 움집 안 — 집 안 화덕 곁에 선 손님(창이 저절로 안 열리는 불 · 칸 굽기 말 안 냄)이 물은 굽는 불: 걸음 끝 칸에서 창이 고르는 불이 답의 불이어야(벽 안 칸 아님)
+    out.cookIn = [];
+    for (const b of H._facilities().filter((q) => q.hearth === 'in').slice(0, 20)) {
+      g.x = b.x; g.y = b.y; H._t2182Wake(g.x, g.y);
+      let A = await ask(g, 'cook'); let hops = 0;
+      while (A && A.ok && !A.here && A.ex != null && hops < 5) { g.x = A.ex; g.y = A.ey; hops++; A = await ask(g, 'cook'); }
+      if (!(A && A.ok)) continue;
+      const f = H.facilityFor(g, 'cook'), good = !!(f && f.b.hearth !== 'in' && Math.round(f.b.x) === A.gx && Math.round(f.b.y) === A.gy);
+      out.cookIn.push({ name: b.id, ok: true, ok2: true, got: good ? 1 : 0, why: f ? `${f.b.hearth || f.b.type}` : '불 없음' });
     }
     //   ⑪ 덤불 곁 칸 — 그 덤불의 잔가지 몫을 부분 수확 장부(T495 `pickedSeeds`)에 다 거둔 것으로 적으면 잔가지 자리가 아니다(다 자란 세계에서 E 가 열매 · 풀만 준 칸)
     //     이 세계(철 켬 · 봄 첫날)는 덤불이 다 철 밖이라 그 덤불만 잠깐 철 안으로 둔다(`bsOff` 거짓 — 끝나면 되돌림)
@@ -227,7 +238,7 @@ function run(arm) {
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: `rc=${r.status} ${String(r.stderr || '').slice(-300)}` }; }
 }
 const SRC = fs.readFileSync(ZFILE, 'utf8');
-const ARMS = process.env.T2304_ARMS ? process.env.T2304_ARMS.split(',') : ['real', 'b1', 'b2', 'b3'];
+const ARMS = process.env.T2304_ARMS ? process.env.T2304_ARMS.split(',') : ['real', 'b1', 'b2', 'b3', 'b4'];
 const O = {}; for (const a of ARMS) O[a] = run(a);
 if (process.env.T2304_DUMP) fs.writeFileSync(process.env.T2304_DUMP, JSON.stringify(O, null, 1));
 const R = O.real || {};
@@ -240,6 +251,7 @@ ok(okRows(R, 'twig').length >= 30 && bad(R, 'twig').length === 0, '① 잔가지
 ok(okRows(R, 'reed').length >= 20 && bad(R, 'reed').length === 0, '② 갈대 — 그 칸에서 E 한 번에 풀이 듦(전부)', sum(R, 'reed'));
 ok(okRows(R, 'fish').length >= 20 && bad(R, 'fish').length === 0, '③ 낚을 물 — 그 칸에서 낚을 자리가 섬(전부)', sum(R, 'fish'));
 ok(okRows(R, 'cook').length >= 1 && bad(R, 'cook').length === 0 && okRows(R, 'cook').every((x) => typeof x.bk === 'string' && x.bk.length > 0), '④ 굽는 불 — 그 칸에서 요리 시설이 섬(전부) · 답에 불 이름', sum(R, 'cook') + ` · 이름 ${JSON.stringify([...new Set(okRows(R, 'cook').map((x) => x.bk))])}`);
+ok(okRows(R, 'cookIn').length >= 3 && bad(R, 'cookIn').length === 0, '⑫ 움집 안에서 물은 굽는 불 — 걸음 끝 칸에서 창이 고르는 불이 그 불(집 안 화덕 아님 · 켠 겨울 판 15 ~ 17분 막힘)', sum(R, 'cookIn'));
 const st = ['twig', 'reed'].flatMap((k) => okRows(R, k).filter((x) => x.stable));
 ok(st.length >= 30 && st.every((x) => x.here), '①② 끝 칸에 서서 다시 물으면 답이 "여기"(here — 칸이 "여기서 [E]"를 말함)', `${st.filter((x) => x.here).length}/${st.length}`);
 const bt = (o) => (o && o.bushTaken) || [];
@@ -248,6 +260,7 @@ console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && bad(O.b1, 'twig').length > 0, '미끼 ㉠ 잔가지 칸에서 철 밖 덤불을 안 뺌 → ①⑤ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${sum(O.b1, 'twig')}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && bad(O.b2, 'twig').length > 0, '미끼 ㉡ 잔가지 칸에서 E 가 고르는 자연물을 안 봄 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${sum(O.b2, 'twig')}`);
 if (O.b3) ok(LB.count(SRC, BAITS.b3[0][0]) === 1 && !O.b3.err && bt(O.b3).some((x) => x.after), '미끼 ㉤ 덤불의 남은 몫(T495)을 안 봄 → ⑪ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b3[0][0])} · ${bt(O.b3).filter((x) => x.after).length}/${bt(O.b3).length}`);
+if (O.b4) ok(LB.count(SRC, BAITS.b4[0][0]) === 1 && !O.b4.err && bad(O.b4, 'cookIn').length > 0, '미끼 ㉥ 선 칸에서 창이 고르는 불을 안 봄 → ⑫ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b4[0][0])} · ${sum(O.b4, 'cookIn')}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
   const n = LB.count(LSRC, a), cr = n === 1 ? clientRun(LSRC.split(a).join(b)) : {};
   if (k === 'c1') ok(n === 1 && !cr.twigOk, '미끼 ㉢ 클라 낚시 사다리 부름을 뺌 → ⑥ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.twig}`);

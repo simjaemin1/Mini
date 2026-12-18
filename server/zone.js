@@ -19889,7 +19889,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, pickedSeeds, _t2208Pick, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21667,7 +21667,10 @@ function _t2304CookGoal(p) {
     for (let dx = -k0; dx <= k0; dx++) for (let dy = -k0; dy <= k0; dy++) {
       const tx = bx + dx, ty = by + dy;
       if (Math.hypot(tx * 32 + 16 - b.x, ty * 32 + 16 - b.y) > rr) continue;
-      const k = tx * 131072 + ty; if (!out.has(k)) out.set(k, [tx, ty, b.x, b.y, bk]);
+      const k = tx * 131072 + ty; if (out.has(k)) continue;
+      //   그 칸에 서면 시설 창이 고르는 불(`sendFacility` 의 `Facility.anyNear` — 가장 가까운 것)이 이 불이어야 — 움집 벽 안 칸은 집 안 화덕이 먼저 잡혀 굽기가 안 됐다(T2304 켠 겨울 판 광산4 · 어촌1 15 ~ 17분)
+      const cx = tx * 32 + 16, cy = ty * 32 + 16, nr = Facility.anyNear(cx, cy, _bldNear(cx, cy, 200), (q) => _facilityMine(p, q));
+      if (nr && nr.b === b) out.set(k, [tx, ty, b.x, b.y, bk]);
     }
   }
   return out;
