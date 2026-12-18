@@ -53,7 +53,7 @@ const iv = setInterval(() => {
 }, 20);
 `);
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
-  CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2156', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY) }, extra || {});
+  CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2156', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2097_RESUME_AT_STOP: '0' }, extra || {});   // ★[T2199] 날 뜀 몸 걸음 판 — 켬 기본 뒤엔 끔('0')을 줌(켬은 날 뜀이 없다)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (fn, ms, every) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await sleep(every || 1000); } return null; };
 const health = (port) => new Promise((res) => { const q = http.get({ host: '127.0.0.1', port, path: '/health', timeout: 5000 }, (r) => { r.resume(); res(r.statusCode === 200); }); q.on('error', () => res(false)); q.on('timeout', () => { q.destroy(); res(false); }); });
