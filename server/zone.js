@@ -771,6 +771,47 @@ function _t347Types() {
   return _T347_TYPES;
 }
 function _t347GrovesAtCell(cellX, cellY, raw) { return _actEntitiesAtCell(cellX, cellY, _t347Types(), raw); }
+// ★★[T2285 2026-12-18 · S3-2 · 값 무변] 곁일 현장 훑기(`villages._t2154Sites`)용 "이 칸에 그 종이 있나" — `_actEntitiesAtCell(…).length > 0` 과 같은 답 · 같은 차례의 판 짓기.
+//   종전: 칸마다 사분나무 원 질의(배열 둘 · 뿌리부터 내려가기) + 색인 배열 — 마을 하나 하루 첫 훑기가 칸 5 ~ 7만(영토 + 고리 80칸)이라 30 ~ 110 ms(T2285 r1).
+//   여기: ⓐ 사분나무는 훑을 상자 한 번만 돌며, 각 개체가 제 칸의 원 질의(사각 ±24 · 원 24 · 제 칸 바닥)에 걸렸을 조건을 그대로 따져 칸 집합을 짓는다
+//         (사각은 꽂힌 자리 e.x · e.y · 원과 칸은 개체 r.x · r.y — 종전 `queryCircle` 과 같은 두 자리) ·
+//         ⓑ 사분나무에 그 칸 개체가 없을 때만 색인을 묻는다 — 칸마다 `gameDayNow()` · `cellChunksOf` 차례 그대로 `_ringTable` 을 부른다(판 짓기 차례 · 횟수 같음 · 결과 배열만 안 만든다).
+//   예외는 종전처럼 그 칸만 "없음" + 같은 경고 한 번.
+function _t2285SiteProbe(kind, x0, y0, x1, y1) {
+  const types = kind === 'tree' ? _T325_TYPES : _t347Types();
+  const qs = new Set();
+  if (qtResources) {
+    const rx0 = x0 * 32 - 24, ry0 = y0 * 32 - 24, rx1 = (x1 + 1) * 32 + 24, ry1 = (y1 + 1) * 32 + 24;
+    const walk = (n) => {
+      if (n.x > rx1 || n.x + n.w < rx0 || n.y > ry1 || n.y + n.h < ry0) return;
+      const E = n.entities;
+      for (let i = 0; i < E.length; i++) {
+        const e = E[i], r = e.ref; if (!r || !types[r.type]) continue;
+        const cx = Math.floor(r.x / 32), cy = Math.floor(r.y / 32), px = cx * 32 + 16, py = cy * 32 + 16;
+        if (!(e.x >= px - 24 && e.x < px + 24 && e.y >= py - 24 && e.y < py + 24)) continue;
+        const dx = r.x - px, dy = r.y - py; if (dx * dx + dy * dy > 576) continue;
+        qs.add(_cellNum(cx, cy));
+      }
+      if (n.divided) { walk(n.nw); walk(n.ne); walk(n.sw); walk(n.se); }
+    };
+    walk(qtResources);
+  }
+  const cs = chunkManager.chunkSize;
+  return function has(cellX, cellY) {
+    cellX |= 0; cellY |= 0;
+    const c = _cellNum(cellX, cellY);
+    if (qs.has(c)) return true;
+    let hit = false;
+    try {
+      const day = gameDayNow(), q = cellChunksOf(cellX, cellY, cs);
+      for (let i = 0; i < q.length; i += 2) {
+        const a = _ringTable(q[i], q[i + 1], false, day).get(c);
+        if (a && !hit) for (let j = 0; j < a.length; j++) if (types[a[j].type]) { hit = true; break; }
+      }
+    } catch (e) { hit = false; _idxWarnOnce('자원 셀 질의', e, '이 판은 서 있는 개체만 본다'); }
+    return hit;
+  };
+}
 // ★★[T341] **그 그루가 다시 자랐다** — 벤 기록을 지운다(메모리 + DB). 문 하나 · 사본 0.
 //   ⚠활성 청크에 이미 없어진 개체를 **되살려 넣지는 않는다**: 다음 활성화 때 색인이 다시 낳는다
 //     (개체를 손으로 만들면 그게 색인과 청크 두 벌이 된다 — T301 이 금한 그것).
@@ -8034,6 +8075,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   worldPhase, dayPhaseRatio: WORLD.dayPhaseRatio, mobs, qtResources: () => qtResources,
   // ★[T325] 나무꾼 행위 — 문 둘만 넘긴다(색인은 존이 쥐고, 생활층은 묻고 벤다 · 사본 0)
   t325TreesAtCell: (cx, cy, raw) => _t325TreesAtCell(cx, cy, raw),
+  t2285SiteProbe: (kind, x0, y0, x1, y1) => _t2285SiteProbe(kind, x0, y0, x1, y1),   // ★[T2285] 곁일 현장 훑기 — 칸마다 `t325TreesAtCell`/`t347GrovesAtCell(…).length > 0` 과 같은 답
   // ★[T341] 재생 문 하나 + 걸음 속도 정본(하루 왕복 수를 생활층이 **유도**한다 · 64 를 옮겨 적지 않는다)
   t341Unharvest: (k) => _t341Unharvest(k),
   moveSpeed: MOVE_SPEED,

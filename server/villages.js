@@ -17804,11 +17804,53 @@ function _t2130Fallow(vil, now) {
 //   곳간 몫은 종전 그대로 econ 이 그 직업 식으로 사람-날에서 낸다(행위 층이 꺼진 세계의 종전 계약 — 레거시 채집 갈래도 개체를 빼고 수식이 냈다) · 딴 낱개는 손에 안 든다(두 번 0).
 const T2154_SIDE_SITES = process.env.T2154_SIDE_SITES !== '0';   // ★[T2226 · PM 결정 족보 1651] 켬 기본 — `'0'` 만 끔(되돌림)
 const _t2154M = new WeakMap(), _t2154St = { scan: 0, cells: { lumberjack: 0, forager: 0 }, walk: { lumberjack: 0, forager: 0 }, take: { lumberjack: 0, forager: 0 }, empty: { lumberjack: 0, forager: 0 }, none: 0, ring: 0, claimed: 0, unreach: 0, reachWait: 0, wood: { full: 0, kg: 0, inU: 0, hits: 0, ms: 0 } };
+// ★★[T2285 2026-12-18 · S3-2 · 값 무변 · 손잡이 `T2285_SITES_FAST`(켬 기본 · `=0` 종전 글자 · `=verify` 종전 훑기도 돌려 현장 목록 · 차례를 견줌 — 값은 새 답)]
+//   T2275 덧: 입장 뒤 50 ms 넘는 틱의 맨 위 임자가 이 훑기(하루 첫 물음 · 마을 · 갈래마다 한 번 · 영토 4 ~ 8천 + 나무 고리 5 ~ 6만 칸).
+//   T2285 r1(live-d100b · 실제 시계): 한 번 30 ~ 106 ms = 칸마다 `t325TreesAtCell` 의 사분나무 원 질의 · 배열(약 절반) + 청크 판 짓기(약 ⅓) + 고리 칸 셈.
+//   켬 — 같은 칸을 같은 차례로 묻되 "있나"만 묻는다(존 `t2285SiteProbe`: 사분나무는 상자 한 번 · 색인은 같은 판 같은 차례 · 배열 0). 목록 · 차례 · 판 짓기 횟수 같음.
+//   고리 칸 셈(`_t398Cells`)을 영토 훑기 앞에 부른다(상자를 알려고) — 그 함수는 영토 집합만 읽고 판 · 장부를 안 건드린다(차례 무관).
+const T2285_SITES_FAST = (() => { const s = process.env.T2285_SITES_FAST; return s === '0' ? 0 : (s === 'verify' ? 2 : 1); })();
+const _t2285St = { fast: 0, old: 0, cmp: 0, diff: 0, ex: [] };
+function _t2285Fast(vil, j) {   // 같은 목록(차례까지) · 같은 고리 셈 — 종전 두 고리를 한 상자 질의로
+  const T = [], R = []; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  if (vil._terrSet) for (const k of vil._terrSet) {
+    const i = k.indexOf(','), cx = +k.slice(0, i), cy = +k.slice(i + 1); T.push(cx, cy);
+    if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+  }
+  if (j === 'lumberjack') { const xy = _t398Cells(vil).xy;
+    for (let i = 0; i < xy.length; i += 2) { const cx = xy[i], cy = xy[i + 1]; if (cx < 0 || cy < 0) continue; R.push(cx, cy);
+      if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; } }
+  const list = []; if (!T.length && !R.length) return { list, n: 0 };
+  const has = state.deps.t2285SiteProbe(j === 'lumberjack' ? 'tree' : 'grove', x0, y0, x1, y1);
+  for (let i = 0; i < T.length; i += 2) { const cx = T[i], cy = T[i + 1]; let a = false; try { a = has(cx, cy); } catch (e) { a = false; } if (a) list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }); }
+  let n = 0;
+  for (let i = 0; i < R.length; i += 2) { const cx = R[i], cy = R[i + 1]; let a = false; try { a = has(cx, cy); } catch (e) { a = false; } if (a) { list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }); n++; } }
+  return { list, n };
+}
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
   const c = C[j]; if (c && c.day === day) return c.list;
   const f = j === 'lumberjack' ? state.deps.t325TreesAtCell : (j === 'forager' ? state.deps.t347GrovesAtCell : null);
-  const list = []; _t2154St.scan++;
+  _t2154St.scan++;
+  if (T2285_SITES_FAST && f && state.deps.t2285SiteProbe) {   // ★[T2285] 켬
+    const F = _t2285Fast(vil, j); _t2285St.fast++;
+    if (T2285_SITES_FAST === 2) { const O = _t2154SitesOld(vil, j, f); _t2285St.cmp++;
+      const ka = JSON.stringify(F.list.map((s) => [s.cx, s.cy])), kb = JSON.stringify(O.list.map((s) => [s.cx, s.cy]));
+      if (ka !== kb || F.n !== O.n) { _t2285St.diff++; if (_t2285St.ex.length < 8) _t2285St.ex.push({ v: vil.name, j, day, fast: F.list.length, old: O.list.length, fr: F.n, or: O.n }); } }
+    if (j === 'lumberjack') _t2154St.ring += F.n;
+    _t2154St.cells[j] += F.list.length;
+    C[j] = { day, list: F.list, own: new Map() };
+    return F.list;
+  }
+  _t2285St.old++;
+  const O = _t2154SitesOld(vil, j, f);
+  if (f && j === 'lumberjack') _t2154St.ring += O.n;
+  _t2154St.cells[j] += O.list.length;
+  C[j] = { day, list: O.list, own: new Map() };
+  return O.list;
+}
+function _t2154SitesOld(vil, j, f) {   // 종전 훑기 글자 그대로(통계 · 캐시는 부르는 쪽)
+  const list = []; let n = 0;
   if (f && vil._terrSet) for (const k of vil._terrSet) {
     const i = k.indexOf(','), cx = +k.slice(0, i), cy = +k.slice(i + 1);
     let a = null; try { a = f(cx, cy); } catch (e) { a = null; }
@@ -17816,14 +17858,11 @@ function _t2154Sites(vil, j, day) {
   }
   //   ★[T2165] 나무 갈래는 본업 나무꾼(T325 · T398)이 읽는 숲 고리까지 — `_t398Cells(vil).xy`(제 영토 ± `T325_R` − 모든 마을 영토 · 같은 함수 · 새 색인 0).
   //     남의 영토 칸은 그 함수가 이미 거른다(재민 11-28 "나무 원한은 영토 안에서만" — 남의 땅 나무는 안 벤다).
-  if (f && j === 'lumberjack') { const xy = _t398Cells(vil).xy; let n = 0;
+  if (f && j === 'lumberjack') { const xy = _t398Cells(vil).xy;
     for (let i = 0; i < xy.length; i += 2) { const cx = xy[i], cy = xy[i + 1]; if (cx < 0 || cy < 0) continue;
       let a = null; try { a = f(cx, cy); } catch (e) { a = null; }
-      if (a && a.length) { list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }); n++; } }
-    _t2154St.ring += n; }
-  _t2154St.cells[j] += list.length;
-  C[j] = { day, list, own: new Map() };
-  return list;
+      if (a && a.length) { list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }); n++; } } }
+  return { list, n };
 }
 // ★★[T2183 2026-12-13 · PM 결정] 나무 곁일 = **그날 모자란 만큼만 · 벤 그루가 곧 곳간 나무**(같은 손잡이 `T2154_SIDE_SITES` 안 · 끔 = 이 줄들 안 선다).
 //   ① 그날 모자람(단) = 어제 econ 이 적은 땔감 바람(`_t2154Want` = 땔감 수요 − 짚 − 하급 연료) + 땔감 밖 쓰임(`_t2154Oth` = 어제 `_consDay.wood` − 땔감 통나무) − 곳간 나무.
@@ -27908,6 +27947,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
   t1440Touch, t1440Judge, t1440Step, t1440Apply, t1899ApplyStep, t1899Stat: () => Object.assign({ q: _t1899.q.length, pend: _t1899.pend.size, unx: _t1899.unx.length }, _t1899.st), t1440Flush: () => { _t2139Finish(); return _t1440Flush(); }, t2139FlushTick: () => _t2139Tick(), t2139Stat: () => Object.assign({ pending: _t2139R.job ? _t2139R.job.keys.length - _t2139R.job.i : 0 }, _t2139R.st), t2139Finish: () => _t2139Finish(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   t1952Stat,
+  __t2285: () => ({ mode: T2285_SITES_FAST === 2 ? 'verify' : (T2285_SITES_FAST ? 'on' : 'off'), fast: _t2285St.fast, old: _t2285St.old, cmp: _t2285St.cmp, diff: _t2285St.diff, ex: _t2285St.ex.slice() }),   // ★[T2285] 읽기용(견줌 셈)
   __t2275: () => ({ mode: T2275_LINK_FAST || 'on', verify: _t2275V.on ? { n: _t2275V.n, diff: _t2275V.diff, ex: _t2275V.ex.slice() } : null }),   // ★[T2275] 읽기용(견줌 셈)
   __t1440: { boot: (ZONE) => { if (T1440_ROAD_RULE) { if (!state.routeCache) state.routeCache = new Map(); _t1440Boot(ZONE); } },   // ★[T1940] 길 표가 없는 꾸민 세계(T1520 ②e 아이)도 — 없으면 빈 표를 세우고 부팅(묶지 않으면 막힌 이음 고치기 `clearLine` 이 `cellsOf` 없이 던져 곧은 줄로 샌다)   // ★[T1914] 하네스 — 꾸민 세계(`__p3Bind` 로 상태를 직접 단 판)가 길 표 부팅을 거치게(끔 = 아무것도 안 함)
     setup: (o) => { for (const n of ['deps', 'world', 'villages', 'byDbId', 'byEcon', 'caravanBodies', 'pathfind', 'dayMs', 'zoneId', 'db', 'roads']) if (o && n in o) state[n] = o[n]; state._distCtx = { ta: o.ta, ZONE: o.ZONE }; state._route = null; state.routeCache = new Map(); _t1440Boot(o.ZONE); },
