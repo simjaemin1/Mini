@@ -118,3 +118,4 @@ const sideOther = (a, b) => { const ks = new Map(); for (const [d, x] of a.m) { 
   if (!fail) fs.rmSync(BASE, { recursive: true, force: true });
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
+// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

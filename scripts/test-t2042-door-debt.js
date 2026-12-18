@@ -278,3 +278,4 @@ const judge = (d, l) => {
   console.log(`\n=== T2042: 통과 ${pass} · 실패 ${fail} ===`);
   process.exit(fail ? 1 : 0);
 })();
+// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

@@ -552,3 +552,4 @@ ok(J7.hit, '미끼 (사) 서버 h 를 `_woodOutLast` 로 되돌림 — 바꾼 �
 ok(J8.hit, '미끼 (아) k 를 무시(경과 날 ÷ k) — 바꾼 자리 ' + (J8.sites ? 1 : '?') + ' · 빨강 ' + J8.red.length + '줄 · 포함: ' + J8.want.join(' · ') + ' · 빨강: ' + J8.red.join(' / '));
 console.log(`\n=== T1642: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
+// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

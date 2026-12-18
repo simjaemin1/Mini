@@ -139,3 +139,4 @@ const memo = (s) => !!(s && s.rt) && s.rt.ec && s.rt.rb && s.rt.dm && s.rt.tl;
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
+// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)

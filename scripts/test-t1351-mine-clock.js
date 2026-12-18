@@ -70,3 +70,4 @@ ok(needleN === 1, '③ 바늘 = villages.js 에 정확히 한 곳(없거나 둘�
 ok(needleN === 1 && fB != null && !pred(fB) && fB < 0.6, '③ 미끼 — 바꾼 자리 1곳(수요 문 켬 갈래 `if (false)`)인 사본은 ② 의 줄이 빨강(몫 < 0.6)', Bt.err || `${fB == null ? '—' : fB.toFixed(3)}`);
 console.log(`\n${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
+// [T2266 탐침] 긴 판 전부 만짐 — 조각 분 재기(되돌림)
