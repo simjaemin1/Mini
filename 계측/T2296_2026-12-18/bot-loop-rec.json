@@ -1,0 +1,100 @@
+{
+ "items": [
+  [
+   "cooked_food",
+   10,
+   "food_cooked"
+  ]
+ ],
+ "per": [
+  {
+   "vil": "농촌1",
+   "vid": 13,
+   "dist": 149,
+   "rows": [
+    {
+     "item": "cooked_food",
+     "qty": 10,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "마을 한가운데에서 너무 멉니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "food_cooked",
+     "st0": null,
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "마을 한가운데에서 너무 멉니다."
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 10,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "마을 한가운데에서 너무 멉니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "food_cooked",
+     "st0": null,
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "마을 한가운데에서 너무 멉니다."
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 10,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "마을 한가운데에서 너무 멉니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "food_cooked",
+     "st0": null,
+     "st1": null,
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "err": "마을 한가운데에서 너무 멉니다."
+      },
+      "vid": 13
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {},
+   "cook": {
+    "want": 10,
+    "food0": 20,
+    "fc0": 42,
+    "t0": 1797586584479,
+    "tries": [
+     "이미 0F에 건축물이 있습니다",
+     "cook: 모닥불이나 화덕 앞에서만 요리할 수 있습니다.",
+     "이미 0F에 건축물이 있습니다",
+     "cook: 모닥불이나 화덕 앞에서만 요리할 수 있습니다.",
+     "",
+     "cook: 모닥불에 익힌 곡식을(를) 얹었습니다. 20초 걸립니다."
+    ],
+    "sec": 248,
+    "food1": 10,
+    "fc1": 42,
+    "cooked": 0,
+    "foodUsed": 10
+   }
+  }
+ ],
+ "next": null,
+ "err": null
+}
