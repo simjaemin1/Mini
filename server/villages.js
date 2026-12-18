@@ -19427,7 +19427,7 @@ function _t2273Draw(vil, c, day, take) {   // take = false: 꺼낼 수 있나만
   if (!((st[c] || 0) >= units)) { if (take) _t2273Stat.noGrain++; return false; }
   const keep = (ev.npcs || []).length * E.DAILY_FOOD_CONSUMPTION;   // ★PM 12-18 ㉯: 오늘 하루치만 남김(옛 한도 "그 작물 거둘 날까지"는 봄 곳간 가운데 19날치 ↔ 익기까지 122날이라 늘 막았음)
   const fe = units * (typeof E.t368FoodPer === 'function' ? E.t368FoodPer(ev, c) : 0);
-  if (E.totalFoodEquivalent(ev) - fe < keep) { if (take) _t2273Stat.keep++; return false; }
+  if (!(E.storageFoodEquivalent && E.storageFoodEquivalent(ev, { [c]: st[c] }) - fe >= keep) && E.totalFoodEquivalent(ev) - fe < keep) { if (take) _t2273Stat.keep++; return false; }   // 그 작물 몫만으로 넘으면 곳간 전체는 안 셈(음 아닌 항의 합 ≥ 한 항 — 같은 답 · 빠르기)
   if (!take) return true;
   st[c] -= units; st[sd] = (st[sd] || 0) + need;
   _t2273Stat.draws++; _t2273Stat.units += units; _t2273Stat.kg += need * C.SEED_KG; _t2273Stat.seed += need;

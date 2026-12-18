@@ -28,7 +28,7 @@ require('./lib-port').noCentral();
 process.env.T1243_FARM_ON = '1';
 process.env.ENABLE_VILLAGES = '0'; process.env.ENABLE_WILDLIFE = '0'; process.env.ENABLE_BANDITS = '0'; process.env.ENABLE_ROADS = '0';
 process.env.DB_PATH = require('./lib-tmp').dir('t2273') + '/w.db'; process.env.PORT = String(require('./lib-port').port(47110));
-const KEEP_LINE = 'if (E.totalFoodEquivalent(ev) - fe < keep) { if (take) _t2273Stat.keep++; return false; }';
+const KEEP_LINE = "if (!(E.storageFoodEquivalent && E.storageFoodEquivalent(ev, { [c]: st[c] }) - fe >= keep) && E.totalFoodEquivalent(ev) - fe < keep) { if (take) _t2273Stat.keep++; return false; }";
 if (ARM === 'bait') {   // 미끼: 한도 줄을 지운다(바꾼 자리 = server/villages.js `_t2273Draw` 의 keep 줄)
   const M = require('module'), path = require('path'), file = path.resolve(__dirname, '../server/villages.js'), orig = M.prototype._compile;
   let hit = 0;
