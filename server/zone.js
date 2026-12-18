@@ -19842,7 +19842,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2282FishGoal, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21540,6 +21540,7 @@ function _t2161WaterLine(x, y) {
 //   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
 //   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
 const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
+const _T2262_KINDS = new Set(['water', 'rock', 'food', 'fish']);   // ★[T2282] 먹을 것 · 낚을 물 더함
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
 const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0 };
@@ -21550,7 +21551,25 @@ function _t2262Known(x, y) {
   }
   return null;
 }
-function _t2262RockGoal(p) {
+function _t2262RockGoal(p) { return _t2262ResGoal(p, (r) => r.type === 'rock'); }
+// ★★[T2282 2026-12-18 · PM 결정 · S8 T2261 "겨울 새 손님 셋이 31 · 38 · 34분 동안 '조금 걸어 보십시오'만 들음"] 칸 물음 갈래 둘 더 — 같은 길 찾기 · 같은 상한 · 같은 범위(새 수 0)
+//   food = 맨손 E 로 먹을 것(허기가 오르는 것 — 클라 칸 `eat` 과 같은 반올림)을 주는 자연물(`_t1120Cfg().bare` — welcome `nextTool.bare` 그 표) 가운데
+//     지금 딸 수 있는 것(hp > 0 · 철 밖 군락 `wsOff` 아님 · 철 밖 덤불 `bsOff` 아님 — T2261 끔 기본 손잡이의 칸 · 없으면 통과) · 남의 마을 땅 밖(바위와 같은 결).
+//   fish = 낚을 물(서버 낚시 자리 술어 `_castTargetFor` 와 같은 칸: `isWaterTileLocal` · `Fishing.spotAt(..).water`) 바로 옆 칸(네 이웃).
+let _t2282FoodTypes = null;
+function _t2282FoodSet() {
+  if (_t2282FoodTypes) return _t2282FoodTypes;
+  const bare = (_t1120Cfg() || {}).bare || {}, out = new Set();
+  for (const k of Object.keys(bare)) { const fx = FOOD_EFFECTS[k]; if (fx && Math.round(+fx.hunger || 0) >= 1) for (const t of bare[k] || []) out.add(t); }
+  _t2282FoodTypes = out; return out;
+}
+function _t2282FoodGoal(p) { const T = _t2282FoodSet(); return _t2262ResGoal(p, (r) => T.has(r.type) && !r.wsOff && !r.bsOff); }
+function _t2282FishGoal() {
+  const sea = _fishSea(), memo = new Map(), C = (t) => t * 32 + 16;
+  const wet = (tx, ty) => { const k = tx * 131072 + ty; let v = memo.get(k); if (v === undefined) { v = isWaterTileLocal(C(tx), C(ty)) && !!Fishing.spotAt(_terrain, ZONE_ID, C(tx), C(ty), sea).water; memo.set(k, v); } return v; };
+  return (tx, ty) => { for (const [dx, dy] of _T2262_ORTH) if (wet(tx + dx, ty + dy)) return [tx + dx, ty + dy]; return null; };
+}
+function _t2262ResGoal(p, pred) {
   const out = new Map();
   if (!qtResources) return out;
   const R = T2190_FAR_STEPS * 32, buf = [];
@@ -21558,11 +21577,11 @@ function _t2262RockGoal(p) {
   let myVid = null; try { const J = Membership.joinOf(p); myVid = J && J.member ? J.member.vid : null; } catch (e) { myVid = null; }
   for (let i = 0; i < buf.length; i++) {
     const r = buf[i].ref || buf[i];
-    if (!r || r.type !== 'rock' || !(r.hp > 0)) continue;
+    if (!r || !(r.hp > 0) || !pred(r)) continue;
     const rx = Math.floor(r.x / 32), ry = Math.floor(r.y / 32);
     let own = null; try { own = SimVillages.villageOfCell ? SimVillages.villageOfCell(rx, ry) : null; } catch (e) { own = null; }
     if (own && (myVid == null || (own.dbId | 0) !== (myVid | 0))) continue;   // 남의 마을 땅 바위(거두면 원한 — 칸 `onbLandAt` 과 같은 결)
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const k = (rx + dx) * 131072 + (ry + dy); if (!out.has(k)) out.set(k, [rx, ry, r.x, r.y]); }
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const k = (rx + dx) * 131072 + (ry + dy); if (!out.has(k)) out.set(k, [rx, ry, r.x, r.y, r.type]); }
   }
   return out;
 }
@@ -21580,7 +21599,7 @@ function _t2262Answer(q) {
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS };
   if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
   const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
-  const gx = q.kind === 'rock' && r.goal ? r.goal[2] : C(r.w[0]), gy = q.kind === 'rock' && r.goal ? r.goal[3] : C(r.w[1]);
+  const gx = r.goal ? r.goal[2] : C(r.w[0]), gy = r.goal ? r.goal[3] : C(r.w[1]);
   const end = r.path[r.path.length - 1];
   let around = false, vx = C(end[0]) - q.x, vy = C(end[1]) - q.y;
   if (!_t2262Clear(q.x, q.y, C(end[0]), C(end[1]))) {
@@ -21590,18 +21609,19 @@ function _t2262Answer(q) {
   }
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
   _t2262Stat.answered++;
-  send(p.ws, Object.assign(base, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }));
+  send(p.ws, Object.assign(base, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}));   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
-  if (!p || p.isNpc || p.isDown || (kind !== 'water' && kind !== 'rock')) return;
+  if (!p || p.isNpc || p.isDown || !_T2262_KINDS.has(kind)) return;
   _t2262Stat.asks++;
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
   if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
-  if (kind === 'rock') { const G = _t2262RockGoal(p); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
+  if (kind === 'rock' || kind === 'food') { const G = kind === 'rock' ? _t2262RockGoal(p) : _t2282FoodGoal(p); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
+  else if (kind === 'fish') S.goal = _t2282FishGoal();   // ★[T2282] 낚을 물 바로 옆 칸
   _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0 });
 }
 function _t2262Tick(budgetMs) {
