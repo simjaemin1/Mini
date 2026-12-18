@@ -13,6 +13,7 @@
 //   ★미끼 둘 [T1356 규약]: ⓐ 표지를 받아도 비트를 안 지우는 zone 사본 → ① 빨강 · ⓑ 표지 하나를 뗀 villages 사본 → ③ 빨강.
 //   날짜 · 벽시계를 안 쓴다(씨앗 고정 난수 대본).
 const path = require('path'), fs = require('fs'), vm = require('vm');
+if (require.main === module) require('./lib-port').noCentral();   // [T1288 ⑯d] 존을 띄우지 않는다(zone.js 글자만 읽는다)
 const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) { pass++; console.log('  ✓ ' + m + (d !== undefined ? '  ' + d : '')); } else { fail++; console.log('  ✗ ' + m + (d !== undefined ? '  ' + d : '')); } };
