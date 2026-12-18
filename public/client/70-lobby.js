@@ -816,12 +816,22 @@ function onbBareWhere(I, items) {
   return best || first;
 }
 //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
-function onbLookTxt(I, noun, cut, land) {
+function onbLookTxt(I, noun, cut, land, res) {
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const rt = res === ONB_REACH_ROCK ? onbReachTxt(I, 'rock', noun) : null;   // ★[T2262] 바위 — 서버가 걸어서 닿는 쪽 · 걸음을 답했으면 그 말(없으면 종전 셋)
+  if (rt) return rt;
   const awayTxt = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
   return land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
     : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
+}
+// ★★[T2262] 서버 칸 물음 답(`reach_hint` — 땅 + 벽을 센 길 찾기 · 걸어서 닿는 가장 가까운 것)의 한 문장 — "걸어서 닿는 ○은 △으로 (돌아 )n걸음입니다."
+//   쪽 = 서버가 정본 `dirWord` 로 낸 낱말(곧게 못 가면 곧게 걸을 수 있는 길 첫 마디 쪽 · 돌아감) · 걸음 = 그 길 걸음. 답이 없거나 없다고 왔으면 null(칸은 종전 글).
+function onbReachTxt(I, kind, noun) {
+  const A = (I && I.reach) ? I.reach(kind) : null;
+  if (!A || !A.ok || !A.dir || !(A.steps >= 1)) return null;
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  return `걸어서 닿는 ${noun}${jo(noun, '은', '는')} ${A.dir}으로 ${A.around ? '돌아 ' : ''}${A.steps}걸음입니다.`;
 }
 // 한 칸의 글자 — { stage: 'tool', item, guide, target: null, step } | null. 문장 틀은 서버 거절 문장(T1065 · `doCraft`)의 꼴 그대로.
 function onbToolPlan(I) {
@@ -862,11 +872,11 @@ function onbToolPlan(I) {
     else if (s) {
       const noun = s.reed ? ONB_REED_NOUN : ko(s.res);
       //   ★[T2188] hint 가 말하는 재료(자갈)일 때만 글을 뺀다 — 풀 · 잔가지가 모자라면 어디서 줄을 단다(T2188 판 광산4 · 임업2 돌괭이 칸 210 ~ 316초 · 풀 0)
-      if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`]);
+      if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land, s.res)}`]);
       //   ★[T2188] hint 재료라도 그 자연물이 보이면 누를 키는 단다(hint 에는 키가 없어 "바위가 바로 앞입니다"에서 멈춤 · T2188 판 광산4 돌 부탁 칸 296초)
       else if (s.at) o.guide = o.guide.concat([' ', K('E'), ' 키로 줍습니다.']);
       //   ★[T2202] hint 재료인데 그 자연물이 안 보이면 걸으라는 한 줄(hint 는 "어디서"만 말해 칸이 멈춤 · T2202 앞 판 어촌1 돌괭이 칸 1,400초 · 자갈 2/3)
-      else if (I.nearRes) o.guide = o.guide.concat([' ' + onbLookTxt(I, noun, s.cut, s.land)]);   // 본 칸을 읽을 수 있을 때만(입력에 없으면 종전 글)
+      else if (I.nearRes) o.guide = o.guide.concat([' ' + onbLookTxt(I, noun, s.cut, s.land, s.res)]);   // 본 칸을 읽을 수 있을 때만(입력에 없으면 종전 글)
       if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
       const hh = onbHeldHit(I, s, K);   // ★[T2236] 연장을 든 채면 E 가 곁의 바위 · 나무를 캔다 — 미리 말하고 손 비우는 키를 단다(서버 고르기 그대로)
       if (hh) o.guide = o.guide.concat(hh);
@@ -988,7 +998,7 @@ function onbFirePlan(I, K) {
     guide: [`모닥불에 들 ${costTxt}가 있습니다. 불을 놓을 자리에 서서 `, K('J'), ' 키를 누르면 모닥불을 놓습니다. 추운 밤에는 불 곁이 따뜻합니다.'] };
   const m = lack[0], w = (T.via || {})[m];
   const where = (items) => onbBareWhere(I, items);   // ★[T2173] 도구 칸(`onbToolPlan` 재료 칸)과 한 몸
-  const lookTxt = (noun, cut, land) => onbLookTxt(I, noun, cut, land);
+  const lookTxt = (noun, cut, land, res) => onbLookTxt(I, noun, cut, land, res);
   if (w && V[w.verb]) {
     const tp = onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
     const pre = `모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. `;
@@ -998,13 +1008,13 @@ function onbFirePlan(I, K) {
     }
     const v = V[w.verb], noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
     return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: at ? { x: at.x, y: at.y } : null,
-      guide: [pre, `${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!(at0 && at0.cut), at0 && at0.land)}`] };
+      guide: [pre, `${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!(at0 && at0.cut), at0 && at0.land, w.res)}`] };
   }
   const s = where([m]);   // 도구 문이 없는 재료(문 끔 등) — 맨손 출처로
   if (!s) return null;
   const noun = ko(s.res);
   return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
-    guide: [`모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. ${ko(m)}${jo(ko(m), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land)}`] };
+    guide: [`모닥불에 ${costTxt}가 듭니다. 지금 ${ko(m)} ${has(m)}개가 있습니다. ${ko(m)}${jo(ko(m), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + lookTxt(noun, s.cut, s.land, s.res)}`] };
 }
 // ══ ★★[T2163 2026-12-13 · PM 결정 · S4 T2155 "칸은 어느 갈증에도 물을 말하지 않는다"] 몸이 급하면 칸 맨 위 걸음 — 물 · 먹을 것 ══════════
 //   낌새 = 서버가 매겨 보낸 몸 상태 단계(`myBody.moodles` · 서버 `body.js` `STAGE_AT` · 히스테리시스 서버 몫) 2단계 이상 — 깎임(T2118)은 3단계(`extremeAt` = `STAGE_AT[축][2]`)라
@@ -1038,6 +1048,9 @@ function onbBodyPlan(I, K) {
       return { stage: 'drink', item: '물 마시기', body: 'thirst', noun, target: t, where: a.where,
         guide: [`목이 마릅니다. ${a.txt}물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
     }
+    const rw = onbReachTxt(I, 'water', '마실 물');   // ★[T2262] 본 물이 없으면 서버가 답한 걸어서 닿는 민물(쪽 · 걸음) — 없으면 종전 글
+    if (rw) return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null, reach: 'water',
+      guide: [`목이 마릅니다. ${rw} 물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
     const dock = !!(I.arrive && I.arrive.kind === 'dock' && I.state && I.arrive.vid === I.state.vid);
     return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null,
       guide: [`목이 마릅니다. 둘레에 본 마실 물이 없습니다. 물가를 찾으십시오${dock ? ' — 나루터는 물가에 있습니다' : ''}.`] };
@@ -1681,7 +1694,8 @@ function onbNextInputs() {
     boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
-    seenShelter: () => onbSeenShelter(c),   // ★[T2257] 본 칸의 쉼터 집채(받은 건물 `data.shelter`) 가운데
+    seenShelter: () => onbSeenShelter(c),
+    reach: (kind) => onbReachGet(c, kind),   // ★[T2262] 서버 칸 물음 답(걸어서 닿는 물 · 바위) — 이 칸에 새 답이 없으면 한 번 묻는다   // ★[T2257] 본 칸의 쉼터 집채(받은 건물 `data.shelter`) 가운데
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
     ...onbSelfFoodInputs(c),   // ★[T2209] 제 먹을 것 마련 칸의 입력(제 집 · 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료)
     weights: (typeof itemWeights !== 'undefined' && itemWeights) || null,   // ★[T2224 덧] 품목 kg 표(서버가 준 것 · 읽기만)
@@ -2177,6 +2191,26 @@ function onbBoardPeek(I) {
   if (onbBoardAsk && now - onbBoardAsk.t < ONB_BOARD_ASK_MS * 2) return;
   onbBoardAsk = { vid, t: now };
   try { sendPrimary({ type: 'village_board', vid }); } catch (e) {}
+}
+// ★★[T2262] 서버 칸 물음 — 칸이 바위 · 물 "없음 · 건너 · 땅 안" 자리를 말할 때만 묻는다(`reach_ask` { kind }). 답(`reach_hint`)은 물은 칸(존 로컬 x · y)에 묶인다.
+//   다시 묻기: 선 칸이 답의 칸과 다르고 · 앞 물음의 답이 왔으면 서버 박자(답에 실린 `gap` = 서버 `T2262_GAP_MS`) 뒤 · 답이 안 왔으면 게시판 묻기 간격(`ONB_BOARD_ASK_MS`) 뒤(새 간격 0).
+const ONB_REACH_ROCK = 'rock';   // 서버 `_T1065_ROCK_TYPE`(바위 자연물 종류) — 물음 kind 이름과 같은 글자
+const onbReach = {}, onbReachAsk = {};
+function onbReachTake(msg) {
+  if (!msg || (msg.kind !== 'water' && msg.kind !== 'rock')) return;
+  onbReach[msg.kind] = Object.assign({}, msg, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
+  const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
+}
+function onbReachGet(c, kind) {
+  if (typeof myAbsPredicted === 'undefined' || !myAbsPredicted || typeof sendPrimary !== 'function') return onbReach[kind] || null;
+  const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
+  const cell = Math.floor((myAbsPredicted.x - ox) / 32) + ',' + Math.floor((myAbsPredicted.y - oy) / 32);
+  const A = onbReach[kind], Q = onbReachAsk[kind], now = Date.now();   // [T1310 클라 시계] 다시 물을 간격만
+  if ((!A || A.cell !== cell) && (!Q || (Q.wait ? now - Q.t >= ONB_BOARD_ASK_MS : now - Q.t >= ((A && +A.gap) || 0)))) {
+    onbReachAsk[kind] = { t: now, wait: true };
+    try { sendPrimary({ type: 'reach_ask', kind }); } catch (e) {}
+  }
+  return A || null;
 }
 // 그리기 — `onbHudLine()`(HUD 틱 100ms)이 부른다. 글자는 바뀔 때만 다시 쓰고, 화살 돌림만 틱마다 맞춘다.
 function onbInGame() { const g = document.getElementById('game'); return !!g && !g.classList.contains('hidden'); }
