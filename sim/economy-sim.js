@@ -23,6 +23,17 @@ const OreGoods=require('../server/ore-goods');
 const T1188_ORE_SPLIT=OreGoods.ON;
 if(T1188_ORE_SPLIT)require('../server/specialty');
 
+// ★[T2271 · T2015 다시] 직업 고름이 읽는 값의 위 상한 200 을 걷는 손잡이 `T2015_PICK_NOCAP`('1' 만 켬 · 끔 기본 = 종전 값 그대로).
+//   200 은 414b94b23(2026-06-30 "직업 정원 폐지")이 까닭 없이 넣은 고른 수다 — 켬이면 고름이 마을 값을 그대로 읽는다(바닥 0.05 는 그대로).
+//   세 자리: 나무 S* 값 몫 `pf`(t1650Plan) · 새 직업 고름 · 빠질 사람 고름. 계측 `T2015_STAT` 은 읽기만(값 무변) — 품목별 부른 수 · 위 상한 · 바닥에 걸린 수.
+const T2015_PICK_NOCAP = !!(typeof process !== 'undefined' && process.env && process.env.T2015_PICK_NOCAP === '1');
+const T2015_STAT = { n: {}, hi: {}, lo: {} };
+function t2015Pick(x, r) {
+  const k = r || '?'; T2015_STAT.n[k] = (T2015_STAT.n[k] || 0) + 1;
+  if (x > 200) T2015_STAT.hi[k] = (T2015_STAT.hi[k] || 0) + 1; else if (x < 0.05) T2015_STAT.lo[k] = (T2015_STAT.lo[k] || 0) + 1;
+  return Math.max(0.05, T2015_PICK_NOCAP ? x : Math.min(200, x));
+}
+
 // === Phase 5-5-econ-d: 마을 stat 계산 (specialty.contributes 기반) ===
 //   인구당 정규화한 자원 만족도로 5 stat 산출.
 //   순환 import 방지를 위해 lazy specialty require.
@@ -4516,7 +4527,7 @@ function t1650Plan(v, day) {
   const PF = v._world && typeof v._world.t1650PriceFn === 'function' ? v._world.t1650PriceFn(v, 'wood') : null;
   let Sstar = 0, alt = null;
   if (PF && per > 0) {
-    alt = t1650Alt(v); const pf = (S) => Math.max(0.05, Math.min(200, PF.at(S) || 1)), D = v._t1665Dec;
+    alt = t1650Alt(v); const pf = (S) => t2015Pick(PF.at(S) || 1, 'S*wood'), D = v._t1665Dec;   // ★[T2271] 위 상한 손잡이(끔 = 종전 min(200))
     Sstar = D ? t1665NetTarget(pf, alt / per, PF.hi, R.need, D[0], D[1], ((v._consEMA && v._consEMA.wood) || 0) + (v._t1665ExpEMA || 0)) : t1650Target(pf, alt / per, PF.hi);   // ★[T1665 가] 순값 S*(부패 고리가 한 번 돈 뒤 · 그 앞 = 총 S*)
     const p = PF.at(Sstar) || 1; v._t1665Clamp = p >= 200 ? 1 : (p <= 0.05 || Sstar >= PF.hi) ? -1 : 0;   // 계측 — 값이 천장(1) · 바닥(−1)에 붙은 날
     if (v._t1665Clamp > 0) v._t1665CapN = (v._t1665CapN || 0) + 1; else if (v._t1665Clamp < 0) v._t1665FloorN = (v._t1665FloorN || 0) + 1;
@@ -8883,7 +8894,7 @@ function _ratCandsOf(v, world, counts, forageLandMean, slot) {
   //   v2 r9: cap 풀기 (0.05~200). 진짜 시장 — 가격 폭락 자원의 직업은 거의 매력 0,
   //   가격 폭등 자원은 압도적 매력. Lewis 모델식 노동 이동.
   const priceTbl = (world && typeof world.priceFn === 'function') ? world.priceFn(v) : null;
-  const w = oreWeights(v,priceTbl ? (r => Math.max(0.05, Math.min(200, (T1188_ORE_SPLIT&&OreGoods.isOre(r)?(priceTbl[r]??1):(priceTbl[r]||1)) / 1.0))) : (_ => 1.0));
+  const w = oreWeights(v,priceTbl ? (r => t2015Pick((T1188_ORE_SPLIT&&OreGoods.isOre(r)?(priceTbl[r]??1):(priceTbl[r]||1)) / 1.0, r)) : (_ => 1.0));
 
   // 인근 마을 식량 공급 — world.villages에서 infoRange 안의 마을 jobs.farmer 합계
   let nearbyFoodCapacity = 0;
@@ -9582,7 +9593,7 @@ function autoSwitchJob(v, day, world) {
   //   (옛 surplusBonus[25%미만 보호] 제거 — 그게 도구 글럿에도 10% 대장장이를 고착시킨 원인.
   //    시장가치가 직접 결정: 도구가격 폭락 → 대장장이 비용 최저 → 부족직으로 전환됨.)
   const priceTbl = (world && typeof world.priceFn === 'function') ? world.priceFn(v) : null;
-  const w = oreWeights(v,priceTbl ? (r => Math.max(0.05, Math.min(200, (T1188_ORE_SPLIT&&OreGoods.isOre(r)?(priceTbl[r]??1):(priceTbl[r]||1)) / 1.0))) : (_ => 1.0));
+  const w = oreWeights(v,priceTbl ? (r => t2015Pick((T1188_ORE_SPLIT&&OreGoods.isOre(r)?(priceTbl[r]??1):(priceTbl[r]||1)) / 1.0, r)) : (_ => 1.0));
   let bestIdx = -1, bestCost = Infinity;
   //   ★[T1363] 기근 블록 · 도구 바닥이면 석공 · (돌 모자랄 때) 채집꾼은 식량 일로 안 옮긴다(위 `T1363_FAMINE_TOOLS` 머리말 · 끔 = 두 칸 거짓 · 아래 한 줄 무동작)
   const _t63 = T1363_FAMINE_TOOLS && !!_T1085_FOOD[need] && totalFoodEquivalent(v) < N * t1419Days(v, null, 30, 'famine') && t1363ToolCrit(v);
@@ -10337,7 +10348,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
+module.exports = { t2015Pick, T2015_PICK_NOCAP, T2015_STAT, t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
   T2094_MASON_REAL_OUT, t2094Close, t2094Out,   // ★[T2094]
   T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 

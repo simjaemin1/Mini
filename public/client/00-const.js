@@ -915,7 +915,7 @@ function cropSprite(stage, crop) {
       }
     }
 
-    if (!state) { el.classList.remove('on'); return; }
+    if (!state) { el.classList.remove('on'); if (el.dataset.state) { el.dataset.state = ''; el.dataset.hard = '0'; } return; }   // ★[T2263 덧] 띠가 꺼지면 남은 상태 값도 지움(다시 붙은 뒤 `state lost · hard` 가 남았다)
     el.classList.add('on');
     el.dataset.state = state;
     el.dataset.hard = hard ? '1' : '0';
