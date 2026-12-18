@@ -63,7 +63,7 @@ if (OUT) {
         hearths.push({ d: Math.round(d), id: b.id, x: b.x, y: b.y, f, anyone: mine }); }
       const top = (a, n) => a.sort((p, q) => p.d - q.d).slice(0, n);
       out[v.name] = { vid: v.id, cx: cx0, cy: cy0, water: v.econ && v.econ.land && v.econ.land.water, fisher: v.econ && v.econ.counts && v.econ.counts.fisher,
-        twig: top(fo.twig.length ? fo.twig : far.twig, 60), pebble: top(fo.pebble.length ? fo.pebble : far.pebble, 60), fiber: top(fo.fiber, 60),
+        twig: top(fo.twig.length ? fo.twig : far.twig, 60), twigOut: top((fo.twig.length ? fo.twig : far.twig).filter((c) => c.d > 700), 60), pebble: top(fo.pebble.length ? fo.pebble : far.pebble, 60), fiber: top(fo.fiber, 60),
         river: top(water.river.length ? water.river : far.river, 20), lake: top(water.lake.length ? water.lake : far.lake, 20), sea: top(water.sea.length ? water.sea : far.sea, 20),
         farUsed: { twig: !fo.twig.length, pebble: !fo.pebble.length, river: !water.river.length, lake: !water.lake.length, sea: !water.sea.length }, trees: top(trees, 40), hearths: top(hearths, 40),
         board: (() => { try { const vb = global.__vb283; let b = vb(v.id, cx0, cy0); if (b && b.err && v.dbId != null) b = vb(v.dbId, cx0, cy0); return b; } catch (e) { return { err: String(e) }; } })(),

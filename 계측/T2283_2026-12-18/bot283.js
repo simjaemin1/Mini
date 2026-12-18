@@ -102,9 +102,11 @@ async function guest(gname, V, T, gi) {
     const fireMode = hearth && Math.hypot(hearth.x - SP.sx, hearth.y - SP.sy) < 3200 ? 'hearth' : 'campfire'; R.fireMode = fireMode;
     // ① 잔가지 — 낚싯대 1 (+ 돌도끼 1)
     const needTwig = (fireMode === 'campfire' ? 2 : 1) + SPARE, usedT = new Set();
-    for (let k = 0; k < 3 && n(S, 'twig') < needTwig; k++) { send(S, { type: 'gather' }); await sleep(1300); }
+    for (let k = 0; k < 4 && n(S, 'twig') < needTwig; k++) { send(S, { type: 'gather' }); await sleep(1300); }
+    // 마을 집 · 울타리 사이 칸(가운데 700 px 안)은 마지막에 — 그 칸에 갇혀 맴돈 판이 있었음(T2283 첫 판)
+    const twigList = (T.twigOut && T.twigOut.length) ? T.twigOut : T.twig;
     for (let tries = 0; n(S, 'twig') < needTwig && tries < 12 && left() > 0; tries++) {
-      const c = near(S, T.twig, usedT); if (!c) { R.blocked.push('잔가지 칸 없음'); break; } usedT.add(c.x + ',' + c.y);
+      const c = near(S, twigList, usedT); if (!c) { R.blocked.push('잔가지 칸 없음'); break; } usedT.add(c.x + ',' + c.y);
       await goTo(S, c.x, c.y, 12, 120000, R);
       for (let k = 0; k < 6 && n(S, 'twig') < needTwig; k++) { send(S, { type: 'gather' }); await sleep(1300); }
     }
