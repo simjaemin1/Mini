@@ -14631,14 +14631,15 @@ function _t2181NeedFirst(player) {
   return false;
 }
 // ★[T2208] 지목 없는 E 가 캘 자연물 — 닿는 거리(GATHER_RANGE) 안 가장 가까운 것 · 도구 문에 걸린 가장 가까운 것은 `refused`(종전 `tryGather` 끝 고르기 그대로 옮김)
-function _t2208Pick(player) {
+function _t2208Pick(player, atX, atY) {   // ★[T2304] atX · atY = 그 자리에 섰다면(칸 물음이 걸음 끝 칸을 셈 · 없으면 몸 자리 = 종전)
+  const px = atX != null ? atX : player.x, py = atY != null ? atY : player.y;
   // 가까운 자원 — quadtree로 O(log N)
-  const nearby = qtResources ? qtResources.queryCircle(player.x, player.y, GATHER_RANGE) : Array.from(resources.values());
+  const nearby = qtResources ? qtResources.queryCircle(px, py, GATHER_RANGE) : Array.from(resources.values());
   let best = null;
   let bestDist = GATHER_RANGE;
   let refused = null;   // ★[T1065] 손에 맞는 도구가 없어 건너뛴 가장 가까운 것(켬만 · 끔 = 늘 null · 종전 고르기 그대로)
   for (const r of nearby) {
-    const d = Math.hypot(r.x - player.x, r.y - player.y);
+    const d = Math.hypot(r.x - px, r.y - py);
     if (d < bestDist) {
       if (r.wsOff && !(_T2222S[r.type] || {}).stand) continue;   // ★[T2222] 철 밖이라 안 보이는 군락(버섯밭 · 나물밭)은 E 가 안 고른다(끔 = 칸 없음 · 종전)
       if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
@@ -19888,7 +19889,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21586,7 +21587,7 @@ function _t2161WaterLine(x, y) {
 //   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
 //   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
 const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
-const _T2262_KINDS = new Set(['water', 'rock', 'food']);   // ★[T2282] 먹을 것 더함
+const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
 const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0 };
@@ -21611,6 +21612,66 @@ function _t2282FoodSet() {
 //   ★[T2282 뒤 판 · 끈 세계 겨울 어촌1] 먹을 것 자리도 물음을 받는 둘레(`_t2262Known` = 마을 반지름 + 155걸음) 안 것만 — 둘레 끝 덤불로 이끌면 손님이 둘레 밖으로 나가 다음 물음이 "밖"(ok false)이 되어
 //     칸이 덤불 8걸음 앞에서 게시판 말로 바뀌고 43분 굶었다. 같은 둘레 · 새 수 0 · 물 · 바위 갈래는 그대로(T2262).
 function _t2282FoodGoal(p) { const T = _t2282FoodSet(); return _t2262ResGoal(p, (r) => T.has(r.type) && !r.wsOff && !r.bsOff && _t2262Known(r.x, r.y) != null); }
+// ★★[T2304 2026-12-18 · PM 카드 · 판정 130 "겨울 새 손님의 첫 끼는 낚시를 안내"] 낚시 사다리 칸 물음 갈래 넷 — 같은 길 찾기 · 같은 상한 · 같은 둘레(`_t2262Known`) · 새 수 0
+//   T2282 첫 판: 철 밖 덤불은 잔가지를 안 줘 낚싯대 재료 걸음에서 33분 멈춤(칸은 보이는 덤불만 셌다) — 잔가지 · 갈대 자리를 서버가 "그 칸에 서서 맨손 E 를 누르면 실제로 드는가"로 센다.
+//   twig = 그 칸에 서서 E → `tryGather` 차례 그대로: 물가 네 칸(물 · 우물 · 개울)이 아니고 · 고르는 자연물(`_t2208Pick`)이 잔가지를 주는 철 맞는 것(덤불 — `bsOff` 아님)이거나
+//          · 고르는 것이 없으면 줍기(`Forage.sourceAt` · 이 몸의 ctx)가 잔가지(숲 바닥)이고 남은 양 ≥ 1.
+//   reed = 그 칸에서 E 가 갈대를 베는 자리: 네 칸에 바다 아닌 큰 물(`isWaterTileLocal`) · 바다 칸 없음 · 고르는 자연물이 물보다 가깝지 않음(`WaterE.resFirst` 거짓) · 줍기가 풀이고 남은 양 ≥ 1(병을 든 몸은 물을 담아 없음).
+//   fish = 낚을 물(`isWaterTileLocal` · `Fishing.spotAt(..).water` — `_castTargetFor` 의 칸) 바로 옆 칸(네 이웃).
+//   cook = 이 몸이 요리를 걸 수 있는 타는 불(`facilityFor` 의 술어 그대로 — kind cook · `_facilityMine` · T2117 마을 화덕 땔감 > 0 · T1565 타는 불) 곁 칸(그 시설 손 닿는 거리 안) ·
+//          집 안 화덕(`hearth === 'in'` — 창이 저절로 안 열리고 문 · 벽 안)은 뺌. 답에 `bk`(그 불의 화면 이름 — 마을 화덕이면 '화덕').
+const _T2304_KINDS = new Set(['twig', 'reed', 'fish', 'cook']);
+function _t2304Twig() { const out = new Set(); for (const t of ((_t1120Cfg() || {}).bare || {}).twig || []) out.add(t); return out; }
+function _t2304WetAdj(x, y) { for (const [dx, dy] of [[32, 0], [-32, 0], [0, 32], [0, -32]]) if (isWaterTileLocal(x + dx, y + dy) || _wellCellAt(x + dx, y + dy) || _streamDrinkAt(x + dx, y + dy)) return true; return false; }
+function _t2304TwigGoal(p) {
+  const ctx = _forageCtx(p), T = _t2304Twig(), now = Date.now(), C = (t) => t * 32 + 16;
+  return (tx, ty) => {
+    const x = C(tx), y = C(ty);
+    if (_t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;
+    const pk = _t2208Pick(p, x, y);
+    if (pk.best) return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff) ? [tx, ty] : null;
+    const s = Forage.sourceAt(x, y, ctx);
+    return (s && s.kind === 'twig' && Forage.left(s.key, now) >= 1) ? [tx, ty] : null;
+  };
+}
+function _t2304ReedGoal(p) {
+  const ctx = _forageCtx(p), now = Date.now(), C = (t) => t * 32 + 16;
+  if (ctx.hasVessel) return () => null;
+  return (tx, ty) => {
+    const x = C(tx), y = C(ty);
+    if (_t2262Known(x, y) == null) return null;
+    let big = false;
+    for (const [dx, dy] of [[32, 0], [-32, 0], [0, 32], [0, -32]]) { if (isSeaTileLocal(x + dx, y + dy)) return null; if (isWaterTileLocal(x + dx, y + dy)) big = true; }
+    if (!big) return null;
+    const pk = _t2208Pick(p, x, y), dW = WaterE.waterDist(x, y, (a, b) => isWaterTileLocal(a, b), BUILDING_SIZE);
+    if (pk.best && WaterE.resFirst(pk.bestDist, dW)) return null;
+    const s = Forage.sourceAt(x, y, ctx);
+    return (s && s.kind === 'fiber' && Forage.left(s.key, now) >= 1) ? [tx, ty] : null;
+  };
+}
+function _t2304FishGoal() {
+  const sea = _fishSea(), memo = new Map(), C = (t) => t * 32 + 16;
+  const wet = (tx, ty) => { const k = tx * 131072 + ty; let v = memo.get(k); if (v === undefined) { v = isWaterTileLocal(C(tx), C(ty)) && !!Fishing.spotAt(_terrain, ZONE_ID, C(tx), C(ty), sea).water; memo.set(k, v); } return v; };
+  return (tx, ty) => { if (_t2262Known(C(tx), C(ty)) == null) return null; for (const [dx, dy] of _T2262_ORTH) if (wet(tx + dx, ty + dy)) return [tx + dx, ty + dy]; return null; };
+}
+function _t2304CookGoal(p) {
+  const out = new Map(), R = T2190_FAR_STEPS * 32, now = T1565_FIRE_FUEL ? _ffNowFn() : 0;
+  for (const b of _bldNearScan(_facilities(), p.x, p.y, R)) {
+    const F = Facility.FACILITIES[b.type];
+    if (!F || F.kind !== 'cook' || b.hearth === 'in' || !_facilityMine(p, b)) continue;
+    if (T2117_VILLAGE_HEARTH_FUEL && _t2117Vil(b) && !(_t2117F(b) > 0)) continue;
+    if (T1565_FIRE_FUEL && !_ffLit(b, now)) continue;
+    if (_t2262Known(b.x, b.y) == null) continue;
+    const rr = Math.max(0, F.range - 16), bx = Math.floor(b.x / 32), by = Math.floor(b.y / 32), k0 = Math.ceil(rr / 32) + 1;
+    const bk = b.hearth ? '화덕' : F.ko;
+    for (let dx = -k0; dx <= k0; dx++) for (let dy = -k0; dy <= k0; dy++) {
+      const tx = bx + dx, ty = by + dy;
+      if (Math.hypot(tx * 32 + 16 - b.x, ty * 32 + 16 - b.y) > rr) continue;
+      const k = tx * 131072 + ty; if (!out.has(k)) out.set(k, [tx, ty, b.x, b.y, bk]);
+    }
+  }
+  return out;
+}
 function _t2262ResGoal(p, pred) {
   const out = new Map();
   if (!qtResources) return out;
@@ -21651,7 +21712,7 @@ function _t2262Answer(q) {
   }
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
   _t2262Stat.answered++;
-  send(p.ws, Object.assign(base, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}));   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
+  send(p.ws, Object.assign(base, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, _T2304_KINDS.has(q.kind) ? { ex: C(end[0]), ey: C(end[1]) } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
@@ -21662,7 +21723,10 @@ function _t2262Ask(p, msg) {
   _t2262Last.set(key, now);
   if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
-  if (kind === 'rock' || kind === 'food') { const G = kind === 'rock' ? _t2262RockGoal(p) : _t2282FoodGoal(p); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
+  if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2304CookGoal(p); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
+  else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
+  else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
+  else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
   _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0 });
 }
 function _t2262Tick(budgetMs) {

@@ -166,11 +166,13 @@ function clientRun(src) {
   const pg = plan(base({ reach: RH({ food: { ok: true, res: 'mushroom_patch', dir: '북쪽', steps: 12, around: false } }) }));
   r.grove = txt(pg); r.groveOk = r.grove === '배가 고픕니다. 걸어서 닿는 버섯밭은 북쪽으로 12걸음입니다. 버섯밭 곁에서 [E] 키로 버섯 따기를 하십시오. 버섯을 얻습니다.';
   const fw = { x: me.x + 5 * CELL, y: me.y, d: 5 * CELL };
+  //   ★[T2304 · 판정 130] ⑤ 를 뒤집음 — 먹을 것 답 없음이면 낚시 사다리가 선다(재료 자리는 서버 칸 물음 · 하네스 `test-t2304-fish-ladder`)
   const pf = plan(base({ reach: RH({ food: { ok: false } }), fishWater: () => fw, bag: { twig: 1 } }));
-  r.noFish = txt(pf); r.noFishOk = r.noFish === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.';
-  const pb = plan(base({ reach: RH({ food: { ok: false } }), boardFood: () => 'berry' }));
-  r.board = txt(pb); r.boardOk = r.board.indexOf('을 채우면 먹을 것을 받습니다(열매)') >= 0;
-  const pn = plan(base({ reach: RH({ food: { ok: false } }) }));
+  r.noFish = txt(pf); r.noFishOk = r.noFish.indexOf('물가에서 물고기를 낚아 구워 먹을 수 있습니다. 막대 낚싯대를 만들려면') >= 0;
+  //   ★[T2304 ③] 부탁 줄은 지금 가방의 것으로 채울 수 있는 부탁(`onbBoardFood` → { give · n · rew · rewN · vid })만 — 낚시 사다리가 없는 판(레시피 없음)에서 본다
+  const pb = plan(base({ reach: RH({ food: { ok: false } }), recipes: {}, boardFood: () => ({ item: 'stone', give: 'stone', n: 2, rew: 'berry', rewN: 3, vid: 1 }) }));
+  r.board = txt(pb); r.boardOk = r.board.indexOf('가방의 stone 2개로 마을 부탁을 채우면 열매 3개를 받습니다.') >= 0 && r.board.indexOf('[Shift N]') >= 0;
+  const pn = plan(base({ reach: RH({ food: { ok: false } }), recipes: {} }));
   r.none = txt(pn); r.noneOk = r.none === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.';
   asked.length = 0;
   const pw = plan(base({ reach: RH({}), fishWater: () => null }));
@@ -185,8 +187,8 @@ ok(LB.count(SRC, `const T2190_FAR_STEPS = ${CAP};`) === 1, '[전제] 하네스 �
 const CR = clientRun(LSRC);
 ok(CR.foodOk, '④ 먹을 것 답 → 걸어서 닿는 덤불 쪽 · 돌아 · 걸음 + [E] 로 열매', CR.food);
 ok(CR.groveOk, '④ 군락 답 → 동사 이름표(버섯 따기)', CR.grove);
-ok(CR.noFishOk, '⑤ 먹을 것 답 없음 + 본 낚을 물 — 낚시 사다리를 안 냄(끊는 규칙으로 뺌)', CR.noFish);
-ok(CR.boardOk, '⑥ 먹을 것 답 없음 + 부탁 삯이 먹을 것 → 부탁', CR.board);
+ok(CR.noFishOk, '⑤ 먹을 것 답 없음 + 본 낚을 물 — 낚시 사다리(★T2304 에서 다시 엶)', CR.noFish);
+ok(CR.boardOk, '⑥ 먹을 것 답 없음 + 지금 채울 수 있고 삯이 먹을 것인 부탁 → 부탁(가방 것 · 받는 수 · [Shift N])', CR.board);
 ok(CR.noneOk, '⑥ 둘 다 없음 → 종전 "조금 걸어 보십시오"', CR.none);
 ok(CR.waitOk, '⑥ 먹을 것 답 전(첫 물음) → 종전 글 · 먹을 것을 물음', `${CR.wait} · 물음 ${JSON.stringify(CR.asked)}`);
 

@@ -1094,8 +1094,9 @@ function onbBodyPlan(I, K) {
       guide: [`배가 고픕니다. ${a.txt}${noun} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 가방에서 드십시오.`] });
   }
   //   ★★[T2282 · PM 결정] 보이는 먹을 것이 없거나 곧게 · 땅 밖으로 안 닿으면 — ① 걸어서 닿는 먹을 것(서버 칸 물음 `food` · 철 맞는 것 · 쪽 · 걸음)
-  //     → ③ 마을 부탁(삯이 먹을 것) → 종전 "조금 걸어 보십시오". 서버 답이 아직 안 왔으면(이 칸 첫 물음) 아래 종전 글 — 다음 틱에 답이 온다.
-  //     ② 낚시 사다리는 뺐다(끊는 규칙 — 뒤 판 겨울 1월 어촌1: 철 밖 덤불이 잔가지를 안 줘 낚싯대 재료 걸음에서 33분 멈춤 · 보고/T2282 표).
+  //     → ② 낚시 사다리(★[T2304] 다시 — 재료 자리도 서버 칸 물음: 숲 바닥 잔가지 · 갈대 물가 · 낚을 물 · 굽는 불) → ③ 마을 부탁(★[T2304] 지금 가방의 것으로 채울 수 있고 삯이 먹을 것)
+  //     → 종전 "조금 걸어 보십시오". 서버 답이 아직 안 왔으면(이 칸 첫 물음) 아래 종전 글 — 다음 틱에 답이 온다.
+  //     (T2282 는 ② 를 뺐다 — 철 밖 덤불이 잔가지를 안 줘 낚싯대 재료 걸음에서 33분 멈춤. T2304 는 보이는 덤불 대신 "그 칸에서 E 가 실제로 주는" 자리를 서버에 묻는다.)
   const RF = I.reach ? I.reach(ONB_REACH_FOOD) : null;
   if (RF && RF.ok && RF.res) {
     const rn = ko(RF.res), rt = onbReachTxt(I, ONB_REACH_FOOD, rn);
@@ -1104,16 +1105,120 @@ function onbBodyPlan(I, K) {
       guide: vb ? [`배가 고픕니다. ${rt} ${rn} 곁에서 `, K('E'), ` 키로 ${vb}${jo(vb, '을', '를')} 하십시오. ${f}${jo(f, '을', '를')} 얻습니다.`]
         : [`배가 고픕니다. ${rt} ${rn} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 가방에서 드십시오.`] };
   }
+  //   ★★[T2304 · 판정 130] ② 낚시 사다리 — 걸어서 닿는 먹을 것이 없다고 답이 왔으면(① 없음) 낚아 구워 먹는 걸음 하나(`onbFishLadder`) · ③ 게시판은 그 뒤 · 지금 채울 수 있는 것만
+  if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }
   const bf = I.boardFood ? I.boardFood() : null;
-  if (bf) return wn({ stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: null, where: null,
-    guide: (() => { const BK = onbBoardKeyTxt(), vv = BK[0].indexOf('마을 창') >= 0;   // ★[T2236 덧] [Shift G] 가 실제로 여는 창 이름(T2209 ⓑ 도우미) — 마을 창 켬 기본에서 "게시판" 이라 해 창 제목과 어긋났다
-      return [`배가 고픕니다. ${vv ? '마을 부탁' : '마을 게시판의 부탁'}을 채우면 먹을 것을 받습니다(${ko(bf)}). ${BK[0]}`, K('Shift G'), BK[1]]; })() });
+  if (bf) {   // ★[T2304 ③] bf = { item, give, n, rew, rewN, vid } — 가방의 것으로 지금 채울 수 있고 삯이 먹을 것인 부탁(`onbBoardFood`) · 마을 한복판 쪽 · 걸음
+    const vil = (bf.vid != null && I.anchor) ? I.anchor(bf.vid) : null, here = vil && I.nearVid != null && I.nearVid === bf.vid;
+    const a = (vil && !here) ? at('마을 한복판', { x: vil.x, y: vil.y }) : null, gv = ko(bf.give), rw = ko(bf.rew);
+    return wn({ stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: a ? { x: vil.x, y: vil.y } : null, where: a ? a.where : null, gate: bf.vid, use: { [bf.give]: bf.n }, noun: a ? '마을 한복판' : undefined,
+      guide: [`배가 고픕니다. 가방의 ${gv} ${bf.n}개로 마을 부탁을 채우면 ${rw} ${bf.rewN}개를 받습니다. ${a ? a.txt : ''}마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] });
+  }
   const noun = r ? onbResKo(I, r.type) : '먹을 것';
   const away = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
   const look = r && r.land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${away(r.land)}조금 걸어 보십시오.`
     : r && r.cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.`;
   return wn({ stage: 'eat', item: '먹을 것 찾기', body: 'hunger', target: null, where: null, guide: [`배가 고픕니다. ${look}`] });
+}
+// ══ ★★[T2304 2026-12-18 · PM 카드 · 판정 130 "겨울 새 손님의 첫 끼는 낚시를 안내"] 배고픔 칸 ② — 낚아 구워 먹는 걸음 하나 ══════════════════
+//   차례(먼저 맞는 것 하나 · 새 문턱 0 · 걸음 말은 T2209 집 칸 글 그대로):
+//     ⓐ 걸어 둔 굽기 — 다 됐으면 받기 · 굽는 중이면 기다림(`I.cookJob`)
+//     ⓑ 가방의 날 물고기(요리 표 어종 줄 `forItem`) — 요리 창이 열리는 불 곁(`I.cookHere`)이면 굽기 · 내 타는 모닥불이 보이면 그 쪽 · 서버가 답한 걸어서 닿는 굽는 불(칸 물음 `cook` —
+//        마을 마당 화덕 · 남의 모닥불은 안 셈) · 그것도 없으면 불 걸음(`onbFirePlan`)
+//     ⓒ 막대 낚싯대 — 재료가 가방에 다 있으면 제작 [K] · 모자라면 그 재료 자리: 보이는 출처(`onbBareWhere` — 철 맞는 덤불 · 갈대 물가)가 곧게 닿으면 그 쪽 ·
+//        아니면 서버가 답한 걸어서 닿는 자리(잔가지 = 숲 바닥 · 철 맞는 덤불 `twig` · 풀 = 갈대 물가 `reed`) 가운데 걸음이 적은 것 · 그것도 없으면 종전 "조금 걸어 보십시오"
+//     ⓓ 손에 들기 [I] → 낚을 물 — 본 낚을 물(`I.fishWater`) · 없으면 서버 답(`fish`) → 물가에서 [Shift F]
+//   ★날 열쇠 글자 0: 출처 이름은 `onbResKo` · 갈대는 `ONB_REED_NOUN`(T2282 첫 판 칸에 "reed" 가 그대로 나왔다). null = 이 사다리로 할 걸음이 없음(낚싯대 레시피 없음 등).
+//   ★순수 함수(입력 → 한 칸 · DOM 0) — 하네스 `test-t2304-fish-ladder` 가 제품 글자 그대로 부른다.
+function onbFishLadder(I, K, at) {
+  const bag = I.bag || {};
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const has = (k) => Math.floor(+bag[k] || 0);
+  const H = '배가 고픕니다. ';
+  const out = (o) => Object.assign({ stage: 'eat', body: 'hunger', target: null, where: null, fishLadder: true }, o);
+  const cj = I.cookJob || null;
+  if (cj) {
+    const nm = cj.label || '구운 것';
+    if (cj.done) return out({ item: `${nm} 받기`, selfFood: 'collect', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] });
+    return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] });
+  }
+  const CR = I.cookRecipes || {};
+  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
+  if (g) {
+    const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
+    if (I.cookHere) return out({ item: `${dish} 굽기`, selfFood: 'cook',
+      guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. 불 곁입니다. 모닥불 창이 닫혔으면 `, K('Shift K'), ` 키로 엽니다. 모닥불 창에서 ${dish}${jo(dish, '의', '의')} 만들기를 누르십시오.`] });
+    const mf = (I.myFire && I.myFire.lit !== false) ? I.myFire : null;
+    if (mf) { const t = { x: mf.x, y: mf.y }, a = at('내 모닥불', t); return out({ item: `${dish} 굽기`, noun: '내 모닥불', target: t, where: a.where, selfFood: 'cook',
+      guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구우려면 ${a.txt}불 곁에 서면 모닥불 창이 열립니다.`] }); }
+    const RC = I.reach ? I.reach(ONB_REACH_COOK) : null;
+    const bk = (RC && RC.ok && RC.bk) ? String(RC.bk) : '불', rt = onbReachTxt(I, ONB_REACH_COOK, bk);
+    if (rt) return out({ item: `${dish} 굽기`, reach: ONB_REACH_COOK, selfFood: 'cook',
+      guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. ${rt} ${bk} 곁에 서면 모닥불 창으로 굽습니다.`] });
+    if (RC && !RC.ok) {   // 서버가 "닿는 불 없음"이라 답했을 때만 손수 불
+      const fp = onbFirePlan(I, K);
+      if (fp) { fp.guide = [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.body = 'hunger'; fp.fishLadder = true; return fp; }
+    }
+    return out({ item: `${dish} 굽기`, selfFood: 'cook', guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구울 불을 찾고 있습니다.`] });   // 답 전 한 틱 · 불 걸음도 없음
+  }
+  const R = I.recipes && I.recipes.crude_rod;
+  if (!R) return null;
+  const rodLabel = R.label || ko('crude_rod');
+  const tools = Array.isArray(I.tools) ? I.tools : [];
+  const rod = tools.find((t) => t && t.type === 'crude_rod' && !(t.d <= 0));
+  const lead = `${H}물가에서 물고기를 낚아 구워 먹을 수 있습니다. `;
+  if (!rod) {
+    const cost = R.cost || {}, lack = Object.keys(cost).filter((k) => has(k) < cost[k]);
+    if (!lack.length) return out({ item: `${rodLabel} 만들기`, selfFood: 'rod',
+      guide: [`${lead}${rodLabel}${jo(rodLabel, '이', '가')} 있어야 합니다. 재료가 다 있습니다. 제작 창에서 ${rodLabel}${jo(rodLabel, '을', '를')} 만드십시오. 제작 창은 `, K('K'), ' 키로 엽니다.'] });
+    const need = Object.entries(cost).map(([k, v]) => `${ko(k)} ${v}개`).join('와 '), now = Object.keys(cost).map((k) => `${ko(k)} ${has(k)}개`).join(', ');
+    const head = `${lead}${rodLabel}${jo(rodLabel, '을', '를')} 만들려면 ${need}가 있어야 합니다. 지금 ${now}가 있습니다. `;
+    const KIND = { twig: ONB_REACH_TWIG }; KIND[ONB_REED_ITEM] = ONB_REACH_REED;
+    const ans = {}; for (const m of lack) ans[m] = (KIND[m] && I.reach) ? I.reach(KIND[m]) : null;   // 모자란 재료마다 서버 칸 물음(답이 없으면 이 칸에서 한 번 물음)
+    //   ★[T2304 끊는 규칙] 모자란 재료 가운데 하나라도 걸어서 닿는 자리가 없으면(보이는 출처 없음 · 서버 답 "없음") 낚싯대를 못 만든다 — 사다리를 안 싣는다(null → 게시판 · 종전 글 ·
+    //     걷는 동안 칸마다 다시 물어 닿으면 선다). 상한 = T2262 그 155걸음(T2304 새 세계 51 마을 가운데 18 마을은 둘레에 숲 바닥 · 철 맞는 덤불이 없다 — 보고/T2304 표).
+    for (const m of lack) { const v = onbBareWhere(I, [m]), A = ans[m]; if (!(v && (v.at || v.cut || v.land)) && A && A.ok === false) return null; }
+    const bw = onbBareWhere(I, lack);
+    if (bw && bw.at) {
+      const it = ko(bw.item), noun = bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res), t = { x: bw.at.x, y: bw.at.y }, a = at(noun, t);
+      return out({ item: `${it} 모으기`, noun, target: t, where: a.where, selfFood: 'rodMat',
+        guide: bw.reed ? [`${head}${a.txt}${onbReedTxt(it, jo)}`, K('E'), ONB_REED_ACT] : [`${head}${a.txt}${noun} 곁에서 `, K('E'), ` 키로 ${it}${jo(it, '을', '를')} 얻으십시오.`] });
+    }
+    //   보이는 출처가 없거나 곧게 · 땅 밖으로 안 닿음 — 모자란 재료마다 서버 칸 물음(잔가지 → twig · 풀 → reed) · 걸음이 적은 것
+    let pick = null;
+    for (const m of lack) {
+      const kd = KIND[m], A = ans[m]; if (!kd) continue;
+      if (A && A.ok && A.dir && A.steps >= 1 && (!pick || A.steps < pick.A.steps)) pick = { m, kd, A };
+    }
+    if (pick) {
+      const it = ko(pick.m), A = pick.A, reed = pick.kd === ONB_REACH_REED;
+      //   답의 걸음 끝 칸(ex · ey — 서버가 실은 선 자리)에 서 있으면 "여기서" — 한 걸음 옆 칸은 E 가 다른 것을 줄 수 있다(답은 선 칸마다 새로)
+      const here = A.ex != null && Math.floor(+A.x / 32) === Math.floor(+A.ex / 32) && Math.floor(+A.y / 32) === Math.floor(+A.ey / 32);
+      if (here) return out({ item: `${it} 모으기`, reach: pick.kd, selfFood: 'rodMat',
+        guide: reed ? [`${head}여기가 갈대 물가입니다. `, K('E'), ONB_REED_ACT] : [`${head}여기서 `, K('E'), ` 키로 ${it}${jo(it, '을', '를')} 주우십시오.`] });
+      if (reed) return out({ item: `${it} 모으기`, reach: pick.kd, selfFood: 'rodMat',
+        guide: [`${head}${onbReachTxt(I, pick.kd, ONB_REED_NOUN)} ${onbReedTxt(it, jo)}`, K('E'), ONB_REED_ACT] });
+      return out({ item: `${it} 모으기`, reach: pick.kd, selfFood: 'rodMat',
+        guide: [`${head}${onbReachTxt(I, pick.kd, `${it} 자리`)} 거기서 `, K('E'), ` 키로 ${it}${jo(it, '을', '를')} 주우십시오.`] });
+    }
+    //   서버 답 전(첫 물음)이거나 보이는 출처가 건너편 · 마을 땅이면 그 말(종전 글) · 아무것도 없으면 null
+    if (!(bw && (bw.cut || bw.land))) return null;
+    const it = ko(bw.item), noun = bw ? (bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res)) : it;
+    return out({ item: `${it} 모으기`, selfFood: 'rodMat', guide: [head + onbLookTxt(I, noun, bw.cut, bw.land)] });
+  }
+  if (I.held !== rod.id) return out({ item: `${rodLabel} 손에 들기`, selfFood: 'hold',
+    guide: [`${H}${rodLabel}${jo(rodLabel, '을', '를')} 손에 들어야 낚을 수 있습니다. 가방에서 골라 손에 드십시오. 가방은 `, K('I'), ' 키로 엽니다.'] });
+  const W = I.fishWater ? I.fishWater() : null;
+  if (W && W.adj) return out({ item: '물고기 낚기', selfFood: 'fish',
+    guide: [`${H}`, K('Shift F'), ' 키로 낚싯줄을 던지십시오. 찌가 흔들리면 다시 ', K('Shift F'), ' 키로 챕니다. 낚은 물고기는 불에 구워 먹습니다.'] });
+  if (W && W.x != null) { const t = { x: W.x, y: W.y }, a = at('물가', t); return out({ item: '물가로 가기', noun: '물가', target: t, where: a.where, selfFood: 'water',
+    guide: [`${H}${a.txt}물가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] }); }
+  const fr = onbReachTxt(I, ONB_REACH_FISH, '낚을 물');
+  if (fr) return out({ item: '물가로 가기', reach: ONB_REACH_FISH, selfFood: 'water',
+    guide: [`${H}${fr} 물가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] });
+  return null;
 }
 // ══ ★★[T2173 2026-12-13 · PM 결정 · T2167 "밤 어촌1 손님이 쉼터 문 앞에서 추위 1.00"] 몸 걸음에 추위 ══════════
 //   추위 무들 2단계 이상(서버 `STAGE_AT.cold` · 새 문턱 0)이면 따뜻한 곳 — ① 본 칸의 타는 모닥불(받은 건물 `campfire` · 불 창 칸 `data.fire.lit` · 칸 없으면 타는 불 = 그림 `_t1630FireTgt` 과 같은 뜻)
@@ -1533,6 +1638,7 @@ function onbSelfFoodInputs(c) {
     fishWater: () => onbFishWater(c),
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
     cookJob: onbCookJob(),
+    cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
     vvNeed,
     selfLadder: onbSelfLadder,   // ★[T2227]
     vvReq: onbVvReq(),   // ★[T2227]
@@ -1885,12 +1991,29 @@ function onbBodyNeed() {
   return out;
 }
 // ★[T2163] 받은 게시판(`boardPaneData` — 손님이 판을 연 마을 · 서버 정본 그대로)에 갚을 것이 먹을 것인 부탁이 남았으면 그 품목 · 아니면 null(판을 안 열었으면 모른다)
+// ★★[T2304 ③ · PM 카드] 게시판 말은 "지금 가방에 든 것으로 채울 수 있고 삯이 먹을 것인 부탁"일 때만 — T2282 뒤 판 끈 세계 겨울 어촌1 은 채울 수 없는 부탁(금 광석 → 곡식) 말에 판 끝까지 멈춰 굶었다.
+//   채울 수 있다 = 받는 품목(`give` · 없으면 `item`) 가운데 가방에 낱개 1 이상 · 서버 납품 셈(`events.js` 삯 = round(rewQty × 낸 수 / qty))으로 받는 것이 1 이상.
+//   → { item, give, n(낼 수), rew, rewN, vid } | null. 순수 함수(입력 = 받은 판 · 먹을 것 표 · 가방) — 칸은 `I.boardFood()` 로 부른다.
+function onbBoardFoodPick(bd, FX, bag) {
+  if (!bd || !Array.isArray(bd.rows)) return null;
+  let best = null;
+  for (const r of bd.rows) {
+    if (!r || !r.rewItem || !((r.remain | 0) > 0) || !(FX[r.rewItem] && Math.round(+FX[r.rewItem].hunger || 0) >= 1)) continue;
+    const qty = +r.qty > 0 ? +r.qty : (r.remain | 0), gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
+    for (const k of gv) {
+      const n = Math.min(Math.floor(+(bag || {})[k] || 0), r.remain | 0);
+      if (!(n >= 1)) continue;
+      const rewN = Math.round((+r.rewQty || 0) * n / qty);
+      if (rewN >= 1 && (!best || rewN > best.rewN)) best = { item: r.item, give: k, n, rew: r.rewItem, rewN, vid: bd.vid != null ? bd.vid : r.vid };
+    }
+  }
+  return best;
+}
 function onbBoardFood() {
   const bd = (typeof boardPaneData !== 'undefined') ? boardPaneData : null;
   const FX = (typeof foodEffects !== 'undefined' && foodEffects) || {};
-  if (!bd || !Array.isArray(bd.rows)) return null;
-  for (const r of bd.rows) if (r && r.rewItem && (r.remain | 0) > 0 && FX[r.rewItem] && Math.round(+FX[r.rewItem].hunger || 0) >= 1) return r.rewItem;
-  return null;
+  const bag = (typeof inventory !== 'undefined' && inventory) || {};
+  return onbBoardFoodPick(bd, FX, bag);
 }
 // ★[T2163] 본 칸 가운데 가장 가까운 마실 물 → { x, y 절대(칸 가운데), kind: 'fresh'|'stream'|'well', d } · 물 바로 옆이면 { adj: true } · 없으면 null
 //   마실 물 술어 = 서버 E 물가 갈래(`tryGather` · `_waterVerb`)의 클라 거울: 물 칸(`isWaterAtAbs`)이되 바다 아님(`sfxSeaAt` = 바다 존 · 해안 물 칸 — 서버 `isSeaTileLocal`) · 개울(`isStreamAtAbs`) · 우물 발자국.
@@ -2357,7 +2480,8 @@ function onbBoardPeek(I) {
 //   다시 묻기: 선 칸이 답의 칸과 다르고 · 앞 물음의 답이 왔으면 서버 박자(답에 실린 `gap` = 서버 `T2262_GAP_MS`) 뒤 · 답이 안 왔으면 게시판 묻기 간격(`ONB_BOARD_ASK_MS`) 뒤(새 간격 0).
 const ONB_REACH_ROCK = 'rock';   // 서버 `_T1065_ROCK_TYPE`(바위 자연물 종류) — 물음 kind 이름과 같은 글자
 const ONB_REACH_FOOD = 'food';   // ★[T2282] 서버 칸 물음 갈래(`_T2262_KINDS`) — 걸어서 닿는 먹을 것
-const ONB_REACH_KINDS = { water: 1, rock: 1, food: 1 };
+const ONB_REACH_TWIG = 'twig', ONB_REACH_REED = 'reed', ONB_REACH_FISH = 'fish', ONB_REACH_COOK = 'cook';   // ★[T2304] 낚시 사다리 — 잔가지 · 갈대 · 낚을 물 · 굽는 불(서버 `_T2262_KINDS`)
+const ONB_REACH_KINDS = { water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1 };
 const onbReach = {}, onbReachAsk = {};
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
