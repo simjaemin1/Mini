@@ -19413,16 +19413,19 @@ function _t1243Sown(vil, k, c, day) {   // 심은 칸을 그날 셈에 더한다
 //     한도 = 그 작물을 거둘 날(`readyDay` — 오늘 심으면 익는 날)까지 마을이 먹을 몫(사람 × `DAILY_FOOD_CONSUMPTION` × 남은 날)을 남기고 남는 것만 — 먹을 것이 그만큼 안 되면 안 꺼낸다(씨 때문에 굶는 길 0).
 //   곳간에서 나간 낱개 = 씨로 든 kg ÷ 낱개 kg(장부 맞음). 끔 = 한 글자도 안 닿음.
 const T2273_SEED_FROM_STORE = process.env.T2273_SEED_FROM_STORE === '1';
+const _T2273_SEED_IS_CROP = new Set(['곡물', '콩류', '유료']);   // 거둔 것이 곧 씨인 작물 분류(곡물 · 콩 · 들깨 낟알) — 박과(박)는 열매라 밖
+const _t2273RD = new Map();   // (작물|날) → readyDay
 const _t2273Stat = { draws: 0, units: 0, kg: 0, seed: 0, noGrain: 0, keep: 0 };
 function _t2273Draw(vil, c, day, take) {   // take = false: 꺼낼 수 있나만 · true: 꺼냄 — 둘 다 씨가 넉넉하면 true
   const ev = vil && vil.econ, st = ev && ev.storage; if (!st) return false;
   const C = _Crops(), E = _lifeEcon(); if (!C || !E) return false;
   const sd = C.seedOf(c), need = C.seedUnitsPerCell(c) - Math.max(0, st[sd] || 0);
   if (!(need > 0)) return true;
-  const kg = C.kgOf(c); if (!(kg > 0) || !(C.SEED_KG > 0) || C.isPerennial(c)) return false;
+  const kg = C.kgOf(c); if (!(kg > 0) || !(C.SEED_KG > 0) || C.isPerennial(c) || !_T2273_SEED_IS_CROP.has((C.get(c) || {}).group)) return false;   // 거둔 낟알 = 씨인 분류만(박은 열매 — 씨가 따로라 밖)
   const units = need * C.SEED_KG / kg;
   if (!((st[c] || 0) >= units)) { if (take) _t2273Stat.noGrain++; return false; }
-  const r = C.readyDay(c, day); if (r == null) return false;
+  const rk = c + '|' + day; let r = _t2273RD.get(rk); if (r === undefined) { if (_t2273RD.size > 4096) _t2273RD.clear(); r = C.readyDay(c, day); _t2273RD.set(rk, r); }   // 익는 날 = 작물 · 날만의 값(달력 정본) — 같은 날 칸마다 다시 세지 않게 적어 둠(값 무변)
+  if (r == null) return false;
   const keep = (ev.npcs || []).length * E.DAILY_FOOD_CONSUMPTION * Math.max(0, r - day);
   const fe = units * (typeof E.t368FoodPer === 'function' ? E.t368FoodPer(ev, c) : 0);
   if (E.totalFoodEquivalent(ev) - fe < keep) { if (take) _t2273Stat.keep++; return false; }
