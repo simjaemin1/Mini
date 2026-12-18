@@ -82,7 +82,7 @@ async function child(arm) {
           const B = await ask(g, kind);
           if (!(B && B.ok)) { A = B; break; }
           const same = Math.floor(B.ex / 32) === Math.floor(g.x / 32) && Math.floor(B.ey / 32) === Math.floor(g.y / 32);
-          A = B; if (same) break;
+          A = B; if (same) { row.stable = true; row.here = !!B.here; break; }
         }
         row.ok2 = !!(A && A.ok);
         if (A && A.ok && A.ex != null) {
@@ -146,7 +146,7 @@ function clientRun(src) {
   const rd2 = { ok: true, dir: '북쪽', steps: 30, around: true, x: me.x, y: me.y, ex: me.x, ey: me.y - 30 * CELL };
   T('twig', plan(base({ reach: RH(Object.assign({ twig: tw, reed: rd2 }, NO)) })));
   r.twigOk = r.twig === '배가 고픕니다. 물가에서 물고기를 낚아 구워 먹을 수 있습니다. 막대 낚싯대를 만들려면 잔가지 1개와 풀 2개가 있어야 합니다. 지금 잔가지 0개, 풀 0개가 있습니다. 걸어서 닿는 잔가지 자리는 해 지는 쪽으로 12걸음입니다. 거기서 [E] 키로 잔가지를 주우십시오.';
-  T('here', plan(base({ reach: RH(Object.assign({ twig: Object.assign({}, tw, { steps: 1, ex: me.x, ey: me.y }), reed: rd2 }, NO)) })));
+  T('here', plan(base({ reach: RH(Object.assign({ twig: Object.assign({}, tw, { steps: 1, ex: me.x, ey: me.y, here: true }), reed: rd2 }, NO)) })));
   r.hereOk = /여기서 \[E\] 키로 잔가지를 주우십시오\.$/.test(r.here);
   // ⑦ 갈대 — 잔가지는 가졌음 → 갈대 답 · 보이는 갈대가 건너편
   T('reed', plan(base({ bag: { twig: 1 }, reach: RH(Object.assign({ twig: tw, reed: rd2 }, NO)) })));
@@ -222,6 +222,8 @@ ok(okRows(R, 'twig').length >= 30 && bad(R, 'twig').length === 0, '① 잔가지
 ok(okRows(R, 'reed').length >= 20 && bad(R, 'reed').length === 0, '② 갈대 — 그 칸에서 E 한 번에 풀이 듦(전부)', sum(R, 'reed'));
 ok(okRows(R, 'fish').length >= 20 && bad(R, 'fish').length === 0, '③ 낚을 물 — 그 칸에서 낚을 자리가 섬(전부)', sum(R, 'fish'));
 ok(okRows(R, 'cook').length >= 1 && bad(R, 'cook').length === 0 && okRows(R, 'cook').every((x) => typeof x.bk === 'string' && x.bk.length > 0), '④ 굽는 불 — 그 칸에서 요리 시설이 섬(전부) · 답에 불 이름', sum(R, 'cook') + ` · 이름 ${JSON.stringify([...new Set(okRows(R, 'cook').map((x) => x.bk))])}`);
+const st = ['twig', 'reed'].flatMap((k) => okRows(R, k).filter((x) => x.stable));
+ok(st.length >= 30 && st.every((x) => x.here), '①② 끝 칸에 서서 다시 물으면 답이 "여기"(here — 칸이 "여기서 [E]"를 말함)', `${st.filter((x) => x.here).length}/${st.length}`);
 console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && bad(O.b1, 'twig').length > 0, '미끼 ㉠ 잔가지 칸에서 철 밖 덤불을 안 뺌 → ①⑤ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${sum(O.b1, 'twig')}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && bad(O.b2, 'twig').length > 0, '미끼 ㉡ 잔가지 칸에서 E 가 고르는 자연물을 안 봄 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${sum(O.b2, 'twig')}`);

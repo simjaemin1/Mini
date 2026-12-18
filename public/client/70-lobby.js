@@ -1194,8 +1194,8 @@ function onbFishLadder(I, K, at) {
     }
     if (pick) {
       const it = ko(pick.m), A = pick.A, reed = pick.kd === ONB_REACH_REED;
-      //   답의 걸음 끝 칸(ex · ey — 서버가 실은 선 자리)에 서 있으면 "여기서" — 한 걸음 옆 칸은 E 가 다른 것을 줄 수 있다(답은 선 칸마다 새로)
-      const here = A.ex != null && Math.floor(+A.x / 32) === Math.floor(+A.ex / 32) && Math.floor(+A.y / 32) === Math.floor(+A.ey / 32);
+      //   물은 칸이 답의 걸음 끝 칸(서버가 실은 선 자리 · `here`)이면 "여기서" — 한 걸음 옆 칸은 E 가 다른 것을 줄 수 있다(답은 선 칸마다 새로)
+      const here = !!A.here;
       if (here) return out({ item: `${it} 모으기`, reach: pick.kd, selfFood: 'rodMat',
         guide: reed ? [`${head}여기가 갈대 물가입니다. `, K('E'), ONB_REED_ACT] : [`${head}여기서 `, K('E'), ` 키로 ${it}${jo(it, '을', '를')} 주우십시오.`] });
       if (reed) return out({ item: `${it} 모으기`, reach: pick.kd, selfFood: 'rodMat',
