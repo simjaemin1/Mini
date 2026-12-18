@@ -16377,6 +16377,50 @@
    "core": false,
    "why": "서버(글자) — CI 밖(야간 · 전수)"
   },
+  "test-t1429-hunt-body3.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 34.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 34.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 35.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 34.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 37.5,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1431-raid-battle.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -16599,6 +16643,96 @@
    "core": false,
    "why": "srv",
    "why0": "존 · central · listen · fixture-boot"
+  },
+  "test-t1441-passage.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1441-village-rules.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 31.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 32.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 32.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 30,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 27.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "execFileSync node"
+   ],
+   "cls": "다",
+   "maxSec": 32.9,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
   },
   "test-t1444-side-rest.js": {
    "cls0": "나",
@@ -16955,6 +17089,115 @@
     "spawnSync node"
    ]
   },
+  "test-t1457-no-k-death.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 64.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 64.6,
+   "same5": null,
+   "core": false,
+   "why": "64.6초 > 60초",
+   "long": true
+  },
+  "test-t1459-raid-ground.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 45.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 49.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 49.9,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1460-den-land.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 6.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 6.5,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1461-beast-unseen.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -16976,6 +17219,94 @@
     "spawnSync node",
     "spawn node"
    ]
+  },
+  "test-t1462-morale.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 39.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 42,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 39.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 42,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1466-road-fast.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 6.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 6.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1467-us-all.js": {
    "cls0": "다",
@@ -17022,6 +17353,60 @@
     "spawnSync node"
    ]
   },
+  "test-t1468-lab-land.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 1,
+     "secs": 58.8,
+     "green": false,
+     "fails": [
+      "✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  deec7864096f412b · 3338045786608ccd"
+     ]
+    },
+    {
+     "rc": 1,
+     "secs": 57.5,
+     "green": false,
+     "fails": [
+      "✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  deec7864096f412b · 3338045786608ccd"
+     ]
+    },
+    {
+     "rc": 1,
+     "secs": 53.5,
+     "green": false,
+     "fails": [
+      "✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  deec7864096f412b · 3338045786608ccd"
+     ]
+    },
+    {
+     "rc": 1,
+     "secs": 51.9,
+     "green": false,
+     "fails": [
+      "✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  deec7864096f412b · 3338045786608ccd"
+     ]
+    },
+    {
+     "rc": 1,
+     "secs": 53.3,
+     "green": false,
+     "fails": [
+      "✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  deec7864096f412b · 3338045786608ccd"
+     ]
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 58.8,
+   "same5": true,
+   "core": false,
+   "why": "다섯 판 다 빨강 — ✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  deec7864096f412b · 3338045786608ccd"
+  },
   "test-t1469-den-move.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -17030,6 +17415,50 @@
    "same5": null,
    "core": false,
    "why": "안 잼"
+  },
+  "test-t1470-road-pin.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.9,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1471-land-fit.js": {
    "cls0": "다",
@@ -17278,6 +17707,28 @@
     "execFileSync node"
    ]
   },
+  "test-t1497-lab-map.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 1,
+     "secs": 78.8,
+     "green": false,
+     "fails": [
+      "✗ ② 구운 표 = 지금 지도(표 지문 = 굽기 mapSig · T1497_FERT_PICK 끔)  deec7864096f412b · 3338045786608ccd"
+     ]
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 78.8,
+   "same5": null,
+   "core": false,
+   "why": "78.8초 > 60초"
+  },
   "test-t1498-awake.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -17322,6 +17773,134 @@
    "child": [
     "spawnSync node"
    ]
+  },
+  "test-t1499-vclock-walk.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1500-heap-trim.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 10.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 10.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
+  },
+  "test-t1502-funnel.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 2.1,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1503-day-close.js": {
    "cls0": "다",
@@ -17593,6 +18172,94 @@
    "core": false,
    "why": "srv",
    "why0": "존 · central · listen · fixture-boot"
+  },
+  "test-t1527-route-keep.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 8.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 9.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1528-body-first.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 5.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 5.4,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1529-road-drop.js": {
    "cls0": "다",
@@ -19300,6 +19967,50 @@
     "execFileSync git"
    ]
   },
+  "test-t1698-walk-carry.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 2.1,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1708-ore-demand.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -19308,6 +20019,27 @@
    "same5": null,
    "core": false,
    "why": "안 잼"
+  },
+  "test-t1710-fuel-forest.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 218.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 218.2,
+   "same5": null,
+   "core": false,
+   "why": "218.2초 > 60초",
+   "long": true
   },
   "test-t1725-wood-need.js": {
    "cls0": "나",
@@ -19354,6 +20086,72 @@
     "spawnSync node"
    ]
   },
+  "test-t1734-cut-cap.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 212.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 212.5,
+   "same5": null,
+   "core": false,
+   "why": "212.5초 > 60초",
+   "long": true
+  },
+  "test-t1741-cut-mature.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node",
+    "spawnSync git"
+   ],
+   "cls": "나",
+   "maxSec": 1.4,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1742-crop-rot.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -19398,6 +20196,30 @@
    "child": [
     "execFileSync node"
    ]
+  },
+  "test-t1746-sapling-value.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 1,
+     "secs": 199,
+     "green": false,
+     "fails": [
+      "✗ 손잡이 없음 = 앞 커밋(ac59150a4) 글자와 같음 · 상한 함수 안 부름",
+      "✗ '0' = 종전"
+     ]
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node",
+    "spawnSync git"
+   ],
+   "cls": "나",
+   "maxSec": 199,
+   "same5": null,
+   "core": false,
+   "why": "199초 > 60초"
   },
   "test-t1752-leave-bd.js": {
    "cls0": "나",
@@ -19445,6 +20267,162 @@
     "execFileSync git"
    ]
   },
+  "test-t1769-k-marg.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1775-save-now.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 177.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 177.4,
+   "same5": null,
+   "core": false,
+   "why": "서버 177.4초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t1783-k-field.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1794-return-value.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 21.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 23.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 23.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 23.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 26.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync git",
+    "execSync git",
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 26.8,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1805-muster-reach.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -19491,6 +20469,51 @@
     "spawnSync git"
    ]
   },
+  "test-t1808-leave-q.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 7.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node",
+    "execFileSync git"
+   ],
+   "cls": "나",
+   "maxSec": 8,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1815-forge-fire.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -19535,6 +20558,52 @@
    "child": [
     "execFileSync node"
    ]
+  },
+  "test-t1818-ret-home.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 23.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 22.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 22.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 22.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync git",
+    "execSync git",
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 23.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1820-warrior-min.js": {
    "cls0": "나",
@@ -19581,6 +20650,98 @@
     "execFileSync node"
    ]
   },
+  "test-t1828-sap-future.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync git",
+    "execSync git",
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.9,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t1831-out-impact.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 20.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 18.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync git",
+    "execSync git",
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 20.9,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t1838-health-no-del.js": {
    "cls0": "나",
    "why0": "child_process",
@@ -19625,6 +20786,52 @@
    "child": [
     "spawnSync node"
    ]
+  },
+  "test-t1842-craft-wear.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 19,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 17.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 15.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 15.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync git",
+    "execSync git",
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 19,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1843-release-hp.js": {
    "cls0": "나",
@@ -19717,6 +20924,50 @@
     "spawnSync node",
     "spawnSync git"
    ]
+  },
+  "test-t1851-bandit-after.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 1.5,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1861-indoor-cold.js": {
    "cls0": "다",
@@ -20114,6 +21365,50 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t1958-cold-house.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.4,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t1962-resume-vein.js": {
    "cls0": "가",
@@ -20604,42 +21899,86 @@
     "spawnSync git"
    ]
   },
+  "test-t2005-radius-grow.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.7,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2015-pick-nocap.js": {
    "cls0": "나",
    "why0": "child_process",
    "cls": "나",
-   "maxSec": 0.5,
+   "maxSec": 0.9,
    "same5": true,
    "core": true,
    "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.8,
      "green": true,
      "fails": []
     }
@@ -20716,6 +22055,50 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2029-beast-reenter.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 25.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 26.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 26.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 28.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 26,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 28.8,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t2040-seed-cache.js": {
    "cls0": "나",
@@ -20828,6 +22211,50 @@
     "spawn node"
    ],
    "long": true
+  },
+  "test-t2045-cold-over.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 3.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t2046-decay-far.js": {
    "cls0": "다",
@@ -23268,7 +24695,53 @@
    "maxSec": 0.1,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "존 · central · listen · fixture-boot"
+  },
+  "test-t2213-cold-spread.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 4.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 4.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
   },
   "test-t2216-ring-far.js": {
    "cls0": "나",
@@ -23587,12 +25060,24 @@
    "why": "srv",
    "why0": "존 · central · listen · fixture-boot"
   },
-  "test-t2256-fuel-first.js": {
-   "cls0": "나",
+  "test-t2275-link-fast.js": {
+   "cls0": "가",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
      "green": true,
      "fails": []
     },
@@ -23604,19 +25089,77 @@
     },
     {
      "rc": 0,
-     "secs": 0.4,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.6,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "why0": ""
+  },
+  "test-t2276-meat-kcal-price.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 63.2,
+   "same5": null,
+   "core": false,
+   "why": "서버 63.2초 > 60초 — CI 밖(야간 · 전수)",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 63.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "long": true
+  },
+  "test-t2285-sites-fast.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 0.8,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.7,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.4,
+     "secs": 0.8,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.5,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
      "green": true,
      "fails": []
     }
@@ -23624,12 +25167,49 @@
    "dyn": "나",
    "child": [
     "execFileSync node"
-   ],
-   "cls": "나",
-   "maxSec": 0.5,
+   ]
+  },
+  "test-t2289-collect-walk.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "가",
+   "maxSec": 0.1,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -26180,6 +27760,97 @@
    "core": false,
    "why": "서버 407초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
+  },
+  "test-t2264-eat-lot.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 4.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 4.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node",
+    "spawnSync node",
+    "execFileSync git"
+   ],
+   "cls": "다",
+   "maxSec": 5.4,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
+  },
+  "test-t2256-fuel-first.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.5,
+   "same5": true,
+   "core": true,
+   "why": "core"
   }
  },
  "at": "2026-12-18"

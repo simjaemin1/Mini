@@ -1294,10 +1294,14 @@
         const spB = document.getElementById('spBody');
         if (spB && craftCat === 'trade' && typeof renderCraftPanel2 === 'function') renderCraftPanel2(spB);
       }
+    } else if (msg.type === 'preserve_menu') {
+      if (typeof onbSmokeNote === 'function') onbSmokeNote(msg.recipes);   // ★[T2251] 서버 보존 표(모닥불 갈래 = 훈제) → 「지금 할 일」 훈제 표
     } else if (msg.type === 'facility') {
       // ★★[시설 제작창 §8.5] 시설의 창 — **들어서면 열리고**(§8.2 의 유일한 예외: 맥락 창), 나가면 닫힌다.
       const was = myFacility && myFacility.near ? myFacility.near.bid : null;
       myFacility = msg;
+      if (typeof onbCollectFacility === 'function') onbCollectFacility();   // ★[T2289] 새 시설 쪽지 = 받기 거리 거절 뒤의 낡은 "곁"을 거둠
+      if (msg.near && msg.near.mine && typeof onbSmokeNote === 'function') onbSmokeNote(msg.recipes, msg.near.kind);   // ★[T2251] 내 모닥불 창의 훈제 줄 → 「지금 할 일」 훈제 표
       const now = msg.near ? msg.near.bid : null;
       if (now && now !== was && now !== _facAutoOpened && msg.near.mine && !msg.near.hearth) {   // ★[T1066] 움집 화덕은 저절로 안 연다(마을을 지날 때마다 창이 뜨지 않게 · 창은 K 로 연다)
         _facAutoOpened = now;
@@ -1469,6 +1473,7 @@
       b.atk = msg.atk; b.def = msg.def; b.casus = msg.casus;
       b.aliveA = msg.aliveA | 0; b.aliveB = msg.aliveB | 0;
       b.phase = msg.phase || 'battle';
+      b.pj = !!msg.pj;   // ★[T2287] 켬 — 「지휘」 대신 「함께 싸우기」(끔 = 칸이 안 와서 false)
       b.seenAt = performance.now();
       if (b.phase === 'resolved') b.resolvedAt = b.seenAt;
       warBattles.set(msg.id, b);
@@ -1477,7 +1482,9 @@
     } else if (msg.type === 'war_command_ack') {
       // §4-4 P4: 지휘 참가 응답(서버 진영·근접 검증). 거절 시 관전만 유지.
       if (!msg.ok && _warCmdId === msg.warId) _warCmdId = null;
-      _warCmdMsg = msg.ok ? '지휘를 맡았습니다. WASD로 부대를 움직이십시오.' : ('지휘를 맡지 못했습니다. ' + (msg.reason || '조건이 맞지 않습니다.'));
+      if (msg.joined) _warCmdMsg = (msg.side === 'A' ? '우리 마을 편으로 함께 싸웁니다' : '마을을 지키러 함께 싸웁니다') + ' — 공격 키로 치십시오. 적도 나를 칩니다.';   // ★[T2287] 켬 — 서버가 joined 를 실을 때만(끔 = 아래 종전 줄)
+      else if (msg.left) _warCmdMsg = msg.reason || '싸움에서 빠졌습니다.';   // ★[T2287] 서버가 뺐다(쓰러짐 · 벗어남 · 끝)
+      else _warCmdMsg = msg.ok ? '지휘를 맡았습니다. WASD로 부대를 움직이십시오.' : ('지휘를 맡지 못했습니다. ' + (msg.reason || '조건이 맞지 않습니다.'));
       updateWarHud();
     } else if (msg.type === 'building_added') {
       c.buildings.set(msg.building.id, msg.building);
@@ -1944,6 +1951,7 @@
       showNotice(msg.text, undefined, msg.kind);   // ★[T90] 종류가 그림이 된다(T78 이 실어 둔 칸을 이제 읽는다)
       if (typeof onbReedNote === 'function') onbReedNote(msg.text);
       if (typeof onbFishNote === 'function') onbFishNote(msg.text);   // ★[T2240] 낚을 물 거절 — 그 선 자리를 「지금 할 일」이 물가에서 뺀다(받은 글만 읽음)   // ★[T2212] 갈대 바닥 글 — 「지금 할 일」이 그 물가를 한동안 뒤로(받은 글만 읽음)
+      if (typeof onbCollectNote === 'function') onbCollectNote(msg.text);   // ★[T2289] 받기 거리 거절 — 「지금 할 일」이 그 불로 걷는 걸음으로(받은 글만 읽음)
       // ★[T1065] 서버가 "이건 될 수 없다"고 하면 채집 반복을 멈춘다(맨손 벌목 · 채석 거절 — 99-main 의 E 떼기와 같은 두 줄 · 새 상태 0)
       if (msg.stop === 'gather' && window.__eRepeat) { clearInterval(window.__eRepeat); window.__eRepeat = null; }
       // ★[T1120] 무엇이 모자라 거절됐나(서버가 켬일 때만 싣는 칸) — 「지금 할 일」이 다음 막힘으로 잇는다(70-lobby · 새 상태 0 · 쌓기만)

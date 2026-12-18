@@ -27,11 +27,17 @@ if(T1188_ORE_SPLIT)require('../server/specialty');
 //   200 은 414b94b23(2026-06-30 "직업 정원 폐지")이 까닭 없이 넣은 고른 수다 — 켬이면 고름이 마을 값을 그대로 읽는다(바닥 0.05 는 그대로).
 //   세 자리: 나무 S* 값 몫 `pf`(t1650Plan) · 새 직업 고름 · 빠질 사람 고름. 계측 `T2015_STAT` 은 읽기만(값 무변) — 품목별 부른 수 · 위 상한 · 바닥에 걸린 수.
 const T2015_PICK_NOCAP = !!(typeof process !== 'undefined' && process.env && process.env.T2015_PICK_NOCAP === '1');
+// ★[T2278] 같은 함수의 바닥 0.05 를 걷는 손잡이 `T2278_PICK_NOFLOOR`('1' 만 켬 · 끔 기본 = 종전 값 그대로 · 위 200 은 `T2015_PICK_NOCAP` 이 따로).
+//   바닥도 414b94b23 의 고른 수다(T2271 보고 — ring 세계 고름 읽음의 약 20 % · 물고기 약 80 % 가 여기 붙음 = "아무리 남아도 그 일 값이 이만큼은 된다").
+//   켬이면 값을 그대로 읽는다. 값은 직업 값에 곱하기로만 쓰인다(`_ratCandsOf` · `opportunityCost` · `oreValue` — w 로 나누는 자리 0 ·
+//   `equipCostMult` 는 max(1, …) 로 받침) → 0 무게 = 그 일 값 0(후보 맨 뒤 · 안 고름) · 깨지는 셈 없음 → 0 받침 안 둠(새 수 0).
+const T2278_PICK_NOFLOOR = !!(typeof process !== 'undefined' && process.env && process.env.T2278_PICK_NOFLOOR === '1');
 const T2015_STAT = { n: {}, hi: {}, lo: {} };
 function t2015Pick(x, r) {
   const k = r || '?'; T2015_STAT.n[k] = (T2015_STAT.n[k] || 0) + 1;
   if (x > 200) T2015_STAT.hi[k] = (T2015_STAT.hi[k] || 0) + 1; else if (x < 0.05) T2015_STAT.lo[k] = (T2015_STAT.lo[k] || 0) + 1;
-  return Math.max(0.05, T2015_PICK_NOCAP ? x : Math.min(200, x));
+  const y = T2015_PICK_NOCAP ? x : Math.min(200, x);
+  return T2278_PICK_NOFLOOR ? y : Math.max(0.05, y);
 }
 
 // === Phase 5-5-econ-d: 마을 stat 계산 (specialty.contributes 기반) ===
@@ -10357,7 +10363,7 @@ function computeVillagePrices(v) {
   return prices;
 }
 
-module.exports = { t2015Pick, T2015_PICK_NOCAP, T2015_STAT, t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
+module.exports = { t2015Pick, T2015_PICK_NOCAP, T2278_PICK_NOFLOOR, T2015_STAT, t2114CanMake, t2114CanN, T2114_DOOR_CAN_MAKE, T2081_GAME_EAT, T2093_SUBSIST_NO_FOOD, t2093DietEats, t1580ToolGain: _t1580ToolGain, t1580ToolGap: _t1580ToolGap,   // ★[T1995] 연장 쓰는 값 · 결손(v2 바닥이 같은 함수를 읽는다 · 값 무변)
   T2094_MASON_REAL_OUT, t2094Close, t2094Out,   // ★[T2094]
   T1545_JOB_SCALE, T2061_SCALE_HOUSE_FIRST, _t2061Stat, t2061HouseNet, t1637Note, T1555_BIRTH_SCALE, t1545Stat, t1545Hunger, t1580Val, _t1580Gain, _t1580Cost, _t1545Ranked,   // ★[T1545]
 
