@@ -557,11 +557,19 @@ function giveAged(p, item, n, ageDays) {
 
   // ★[T778] 끔 탐침 — 같은 하네스를 순간 로트 끔(`T732_MOMENT_LOT=0` · 날 문법)으로 한 번 더(아이 판 · 탐침은 한 번만)
   if (process.env.T778_PROBE !== '1') {
-    let r = '';
-    try { r = require('child_process').execFileSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { T732_MOMENT_LOT: '0', T778_PROBE: '1', DB_PATH: `/tmp/test-preserve-probe-${process.pid}.db` }), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 600000 }); }
-    catch (e) { r = String((e && e.stdout) || ''); }
+    //   ★[T2266 하네스] 아이 판 출력을 **파이프가 아니라 파일로** 받는다 — 붐빌 때 아이 마지막 줄(`=== 결과`)이 파이프에서 잘려(69 PASS 인데 69번째 뒤 줄이 안 옴 · -j 4 에서 1/3판 빨강)
+    //   "한 줄 모자람"으로 읽혔다(아이 판 본문은 69/0 으로 멀쩡했다). 파일 쓰기는 동기라 `process.exit` 에 안 잘린다. 단언(같은 줄 수 · 실패 0)은 그대로 · 아이가 비정상이면 까닭(종료 코드 · stderr 끝)을 말한다.
+    const cp = require('child_process'), fsx = require('fs'), os = require('os');
+    const fo = `${os.tmpdir()}/test-preserve-probe-${process.pid}.out`, fe = `${os.tmpdir()}/test-preserve-probe-${process.pid}.err`;
+    const fdo = fsx.openSync(fo, 'w'), fde = fsx.openSync(fe, 'w');
+    const sp = cp.spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { T732_MOMENT_LOT: '0', T778_PROBE: '1', DB_PATH: `/tmp/test-preserve-probe-${process.pid}.db` }), stdio: ['ignore', fdo, fde], timeout: 600000 });
+    fsx.closeSync(fdo); fsx.closeSync(fde);
+    let r = '', er = '';
+    try { r = fsx.readFileSync(fo, 'utf8'); } catch (e) {}
+    try { er = fsx.readFileSync(fe, 'utf8'); } catch (e) {}
+    try { fsx.unlinkSync(fo); fsx.unlinkSync(fe); } catch (e) {}
     const m = /결과: (\d+) PASS \/ (\d+) FAIL/.exec(r);
-    ok(!!m && +m[2] === 0 && +m[1] === pass, '[T778 끔 탐침] 순간 로트 끔(`T732_MOMENT_LOT=0`)으로 같은 하네스 — 같은 줄 수 다 통과', m ? `${m[1]} / ${m[2]}` : r.slice(-120));
+    ok(!!m && +m[2] === 0 && +m[1] === pass, '[T778 끔 탐침] 순간 로트 끔(`T732_MOMENT_LOT=0`)으로 같은 하네스 — 같은 줄 수 다 통과', m ? `${m[1]} / ${m[2]}` : `rc=${sp.status} sig=${sp.signal} · ${r.slice(-120)} · stderr ${er.slice(-200)}`);
   }
   console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
   try { require('fs').unlinkSync(process.env.DB_PATH); } catch (e) {}

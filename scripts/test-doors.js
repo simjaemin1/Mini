@@ -340,7 +340,11 @@ const call = async (port, meth, p, hdr, body) => {
     {
       const msOf = (d) => (d && d.tick && d.tick.ms ? d.tick.ms : null);
       let pf = null, h2 = {}, tries = 0, still = false;
-      for (; tries < 20 && !still; tries++) {
+      //   ★[T2266 하네스] 붐비면 세 번 부르는 사이에 틱이 거의 매번 끼어 20판으로는 고요한 판을 못 만난다(바깥 부하 아래 4 · 1 · 8 번째 · 20 안 끼는 것이 운). 판 수 상한을 늘리고(최대 400판 · 20초) 판 사이 1ms 쉰다 —
+      //   비교는 그대로 완전 일치(허용 오차 0) · 고요한 판을 끝내 못 만나면 여전히 빨강.
+      const tEnd = Date.now() + 20000;
+      for (; tries < 400 && !still && Date.now() < tEnd; tries++) {
+        if (tries > 0) await new Promise((r) => setTimeout(r, 1));
         pf = (await call(ZPORT, 'GET', '/perf', IN)).d;
         h2 = (await call(ZPORT, 'GET', '/health', OUT)).d || {};
         const pfB = (await call(ZPORT, 'GET', '/perf', IN)).d;
