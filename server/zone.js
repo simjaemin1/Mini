@@ -969,6 +969,42 @@ const T432_BODY_CHUNKS = process.env.T432_BODY_CHUNKS === '1';
 //     몸마다 붙잡은 목록이 바뀌어도 집합이 같으면 차례도 같다 ⇒ T421 증분 격자("활성 청크 집합이 차례까지 같은가")가 안 무너진다.
 const _t432Order = new Map();   // 청크 키 → 마지막으로 붙잡힌 판
 let _t432Tick = 0;
+// ★★[T2260 · PM 결정 · 값 무변] 새 청크 깸을 여러 틱에 편다 — 걷는 손님이 청크 경계를 넘을 때마다 바깥 겹 다섯 청크를 한 틱에 깨워(굽기 · 넘침 · 건물 · 방송)
+//   그 틱이 15 ~ 50 ms 늘었다(T2237 덧 · T2260 걷는 판 셋: 10분에 21 ~ 23번 · 50 ms 넘는 틱의 임자 3 ~ 5번). 발밑은 그 틱 그대로 — 아래 `_t2260Near`.
+const T2260_CHUNK_SLICE = process.env.T2260_CHUNK_SLICE !== '0';
+const T2260_BUDGET_MS = (() => { const v = +process.env.T2260_BUDGET_MS; return Number.isFinite(v) && v > 0 ? v : 8; })();
+const _t2260Want = new Map();   // 깨울 줄(들어온 차례 · 키 → 줄 선 시각) — 아직 활성 집합 밖
+const _t2260Stat = { now: 0, late: 0, drop: 0, ticks: 0, maxQ: 0, maxMs: 0, waitMs: 0, waitMax: 0 };   // wait = 줄 선 때 → 깬 때(손님 화면 가장자리가 늦게 차는 몫)
+// 발밑 — 사람(죽지 않은) · 관측자가 선 청크와 둘레 한 겹(3×3) + 주민 몸이 붙잡은 청크(T432 — 몸이 걸으려면 선 청크가 켜져 있어야 한다). 이 키들은 늘 그 틱에 깬다.
+function _t2260Near() {
+  const N = new Set(), CX = chunkManager.colsX, CY = chunkManager.colsY;
+  const add = (x, y) => { const { cx, cy } = chunkManager.chunkXY(x, y); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const a = cx + dx, b = cy + dy; if (a >= 0 && b >= 0 && a < CX && b < CY) N.add(chunkManager.keyOf(a, b)); } };
+  for (const p of players.values()) { if (p.isNpc || p.hp <= 0) continue; add(p.x, p.y); }
+  for (const d of observers.values()) add(d.viewerX, d.viewerY);
+  if (T432_BODY_CHUNKS) for (const k of _t432Order.keys()) N.add(k);
+  return N;
+}
+// 줄을 깬다 — 아직 바라는(이번 판 둘레 안) 키만 · 예산 안에서(한 틱에 적어도 하나) · 둘레를 벗어난 키는 버린다(깨지 않고 끝)
+function _t2260Drain(newActive) {
+  if (!_t2260Want.size) return;
+  const want = new Set();   // 이번 판 둘레(사람 · 관측자 반경 — updateActiveChunks 의 위 두 고리와 같은 식)
+  const r = Math.ceil(CHUNK_ACTIVE_RADIUS / chunkManager.chunkSize), CX = chunkManager.colsX, CY = chunkManager.colsY;
+  const ring = (x, y) => { const { cx, cy } = chunkManager.chunkXY(x, y); for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) { const a = cx + dx, b = cy + dy; if (a >= 0 && b >= 0 && a < CX && b < CY) want.add(chunkManager.keyOf(a, b)); } };
+  for (const p of players.values()) { if (p.isNpc || p.hp <= 0) continue; ring(p.x, p.y); }
+  for (const d of observers.values()) ring(d.viewerX, d.viewerY);
+  const t0 = process.hrtime.bigint(); let n = 0;
+  _t2260Stat.ticks++; if (_t2260Want.size > _t2260Stat.maxQ) _t2260Stat.maxQ = _t2260Want.size;
+  for (const [k, at] of _t2260Want) {
+    if (!want.has(k)) { _t2260Want.delete(k); _t2260Stat.drop++; continue; }
+    if (n > 0 && Number(process.hrtime.bigint() - t0) / 1e6 >= T2260_BUDGET_MS) break;
+    _t2260Want.delete(k);
+    if (prevActiveChunkKeys.has(k)) { newActive.add(k); continue; }
+    const [cx, cy] = k.split('_').map(Number);
+    activateChunk(cx, cy); newActive.add(k); n++; _t2260Stat.late++;
+    const w = Date.now() - at; _t2260Stat.waitMs += w; if (w > _t2260Stat.waitMax) _t2260Stat.waitMax = w;
+  }
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6; if (ms > _t2260Stat.maxMs) _t2260Stat.maxMs = ms;
+}
 function updateActiveChunks() {
   const newActive = new Set();
   // 사람 player 시야 기반 활성 청크
@@ -1015,6 +1051,19 @@ function updateActiveChunks() {
     for (const [k, t] of _t432Order) { if (t !== tk) _t432Order.delete(k); else newActive.add(k); }   // 이 판에 아무도 안 붙잡은 키는 놓는다
   }
   // transition: 새로 활성된 청크 → 즉시 activate (자원 spawn 즉시, 건물은 activateChunk 안에서 큐로)
+  //   ★[T2260 · 값 무변] 켬(기본 · `T2260_CHUNK_SLICE=0` = 종전 한 틱) — 발밑(사람 · 관측자가 선 청크와 그 둘레 한 겹 · 주민 몸이 붙잡은 청크)만 그 틱에 깨우고,
+  //     둘레 바깥 겹(깨는 반경 2 겹째 · 걷는 손님이 청크 경계를 넘을 때마다 다섯 개씩 새로 드는 줄)은 줄에 세워 틱마다 예산(`T2260_BUDGET_MS`) 안에서 깨운다.
+  //     줄에 선 청크는 깨기 전까지 활성 집합에 안 넣는다(켜졌다고 보이는데 자원이 없는 판 0 · 끌 때도 종전 길) — 깨는 내용은 같은 `activateChunk` 그대로.
+  if (T2260_CHUNK_SLICE) {
+    let near = null;   // 새 키가 있는 판에만 짓는다(걷는 손님도 대부분 틱은 새 키 0)
+    for (const k of newActive) {
+      if (prevActiveChunkKeys.has(k)) continue;
+      if (!near) near = _t2260Near();
+      if (near.has(k)) { const [cx, cy] = k.split('_').map(Number); activateChunk(cx, cy); _t2260Stat.now++; }
+      else { newActive.delete(k); if (!_t2260Want.has(k)) _t2260Want.set(k, Date.now()); }
+    }
+    _t2260Drain(newActive);
+  } else
   for (const k of newActive) {
     if (!prevActiveChunkKeys.has(k)) {
       const [cx, cy] = k.split('_').map(Number);
@@ -4129,6 +4178,17 @@ function _t2224Flush() {
     for (const gid of del) { _t2224Saved.delete(gid); _t2224Stat.del++; }
   } catch (e) {}
   return put.length + del.length;
+}
+// ★★[T2260 덧 · PM 결정 · 손잡이 없음] 줍는 순간 그 짐의 행만 바로 지운다 — 종전엔 다음 쓸기(≤ 5초)가 지워서, 그 틈에 kill -9 가 오면
+//   주운 짐이 다음 부팅에 다시 떴다(T2255 ㉦ 틈 복제 1). 표에 쓴 적 없는 짐(`_t2224Saved` 에 없음)은 아무것도 안 한다(DB 0번).
+function _t2224Picked(gid) {
+  if (!_t2224Saved.has(gid)) return false;
+  const T = _t2224Table(); if (!T) return false;
+  const t0 = process.hrtime.bigint();
+  try { T.del.run(gid); _t2224Saved.delete(gid); _t2224Stat.del++; } catch (e) { return false; }
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  _t2224Stat.pickDel = (_t2224Stat.pickDel || 0) + 1; _t2224Stat.pickMs = (_t2224Stat.pickMs || 0) + ms; if (ms > (_t2224Stat.pickMax || 0)) _t2224Stat.pickMax = ms;
+  return true;
 }
 // 부팅 — 표의 짐을 되살린다(새 gid · 놓은 때 = 지금 · 꼬리표를 다시 단다 · 터가 없어졌으면 그때부터 10분). 옛 gid 행은 첫 맞춤에서 지워진다.
 function _t2224Restore() {
@@ -16424,7 +16484,7 @@ function tryPickupItem(player, gid) {
   // ★★[T102] 개체가 실려 있으면 **왔던 서랍으로** 그대로 돌아간다(품질·속성·숙련까지 · 문 하나).
   if (gi.inst) {
     const r = _instTake(player, gi);
-    groundItems.delete(gid);
+    groundItems.delete(gid); _t2224Picked(gid);   // ★[T2260 덧] 표 행도 그 자리에서
     sendInventory(player, r.kind === 'equip' ? 'pickup:equip' : 'pickup:tool');
     if (r.kind === 'equip') { try { sendEquipment(player); } catch (e) {} }
     else send(player.ws, { type: 'tools', toolItems: player.toolItems, equipped: player.equipped, hotkey1: player.hotkey1 || null });
@@ -16438,7 +16498,7 @@ function tryPickupItem(player, gid) {
     if (!player.toolItems) player.toolItems = [];
     const mx = gi.tool.max || TOOL_MAX_DURABILITY[gi.tool.type] || 100;
     player.toolItems.push({ id: genToolId(), type: gi.tool.type, d: Math.max(0, Math.min(mx, gi.tool.d | 0)), max: mx });
-    groundItems.delete(gid);
+    groundItems.delete(gid); _t2224Picked(gid);   // ★[T2260 덧] 표 행도 그 자리에서
     sendInventory(player, 'pickup:tool');
     send(player.ws, { type: 'tools', toolItems: player.toolItems, equipped: player.equipped, hotkey1: player.hotkey1 || null });
     send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.tool.type] || gi.tool.type}을(를) 주웠습니다(내구 ${gi.tool.d}/${mx}).` });
@@ -16462,7 +16522,7 @@ function tryPickupItem(player, gid) {
   if (Array.isArray(gi.lots) && gi.lots.length && Lots.isLot(gi.item)) {
     Lots.moveIn(player, gi.item, gi.lots, zoneGameDay(), 0, 'carry');   // 주우면 손에 든 것 = 'carry'
   } else Lots.note(player, gi.item, gi.count, zoneGameDay());
-  groundItems.delete(gid);
+  groundItems.delete(gid); _t2224Picked(gid);   // ★[T2260 덧] 표 행도 그 자리에서
   sendInventory(player, 'pickup');
   send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.item] || gi.item} ${gi.count}개를 주웠습니다.` });
   savePlayer(player);
@@ -19867,7 +19927,8 @@ function __t1861Bind() { return { T2002_ROOF_ANYWHERE, db, T1518_FUEL_COLD, T186
 // ★[T2002] 하네스 묶음(`test-t2002-roof-anywhere`) — 플레이어 0 존 ↔ 곁에 선 존을 같은 제품 길(`updateActiveChunks` · `rebuildSpatialIndex`)로 세운다
 function __t2002Bind() { return { T2002_ROOF_ANYWHERE, T1438_DECAY, T1565_FIRE_FUEL, T526_VILLAGE_INDOOR, _t1438Roof, _t1438PlaceFields, _t1536WalkMul, _t1867Indoor, _t2002Indoor, _t2002FloorAt, _t2002VilFloor, _t2002DbFloor, _t2002S, isIndoorAt, findFloorTile,
   ffRoof: (b) => _ffRoofFn(b), ffEnv: (b, day) => _ffEnv(b, day), buildings, chunkManager, db, players, SimVillages, BUILDING_SIZE, Rooms,
-  updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size }; }
+  updateActive: () => updateActiveChunks(), rebuildSpatial: () => rebuildSpatialIndex(), activeN: () => activeChunkKeys.size,
+  t2260: () => ({ on: T2260_CHUNK_SLICE, budget: T2260_BUDGET_MS, stat: Object.assign({}, _t2260Stat), want: [..._t2260Want.keys()], active: activeChunkKeys, resources }) }; }
 // ★[T1989] 하네스 문(읽기 · 청크 끄고 켜기 — `scripts/test-t1989-wall-stay.js`)
 function __t1989Bind() { return { T1989_WALL_STAY, _t1989, deactivateChunk, activateChunk, isBlockedByWall, findEdgeWall, buildings, db, BUILDING_SIZE, chunkManager, _tryBuildAt, _t1423BreakE, _t1423Ent, doDismantleBuilding, claims, active: () => activeChunkKeys }; }
 function __t2023Bind() { return Object.assign(__t1989Bind(), { T2023_ROOM_STAY, _t2023, Rooms, roomsFlush, isIndoorAt, _t1438Roof, findFloorTile, rebuildIdx: () => rebuildSpatialIndex(), wss, players, qtCollOn: () => !!qtColl, activeKeys: () => activeChunkKeys, T1438_DECAY, _t2046S, _t2046Lap: () => { const l0 = _t2046S.laps; for (let i = 0; i < _t1989.byId.size + 2 && _t2046S.laps === l0; i++) _t2046TabSlice(); return _t2046S.laps - l0; } }); }   // ★[T2023] 하네스 묶음
