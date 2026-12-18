@@ -69,17 +69,23 @@ const env = (DB, port, shift, extra) => Object.assign({}, process.env, { ZONE_ID
   T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0 + shift),
   NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK}` + (extra && extra.__jump ? ` --require ${CJ}` : '')).trim() }, extra || {});
 const zone = (DB, port, tag, shift, extra, ms, sig) => new Promise((res) => {
-  const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w');
+  const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w'), BOOT = fs.existsSync(DB) ? 0 : 65000;   // ★[T2266] 띄우기 전에 본다
   const c = spawn(process.execPath, [ZF], { cwd: ROOT, env: env(DB, port, shift, extra), stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
-  const k = setTimeout(() => c.kill(sig || 'SIGTERM'), ms), hard = setTimeout(() => c.kill('SIGKILL'), ms + 90000);
-  let welcome = null;
+  // ★[T2266] 고정 ms 대신 부팅 줄(`T2097H st` — 세계가 서서 틱이 돈다 · 5초마다)을 센다 — 붐빌 때 부팅이 늦어 고정 ms 에 끄면 b 가 "처음 null"(land1160).
+  //   끄는 때 = ms 가 지나고 **그리고** st 줄이 혼자 판만큼(NEED) 찼을 때. NEED = (ms − 혼자 부팅 BOOT) ÷ 5초 — 새 세계(DB 없음) 부팅 65초 · 이어 뜸 0초
+  //   (혼자 판 KEEP_TMP 로그: a 팔 st 7줄 · b ~ f 팔 14 ~ 16줄). st 줄 16개면 사유지 시계 저장(30초)도 두 번 넘게 돈다 — 저장 줄을 따로 안 기다린다.
+  //   상한은 둔다: ms + 240초에 그대로 끈다(그때 줄이 모자라면 단언이 빨강 — 숨기지 않는다) · 그 뒤 90초에 SIGKILL.
+  const NEED = Math.max(1, Math.floor((ms - BOOT) / 5000)), t0 = Date.now(), CAP = 240000;
+  const stN = () => { let t = ''; try { t = fs.readFileSync(LOG, 'utf8'); } catch (e) {} return (t.match(/T2097H st /g) || []).length; };
+  let k = null; const kw = setInterval(() => { const el = Date.now() - t0; if ((el >= ms && stN() >= NEED) || el >= ms + CAP) { clearInterval(kw); c.kill(sig || 'SIGTERM'); k = setTimeout(() => c.kill('SIGKILL'), 90000); } }, 500);
+    let welcome = null;
   if (extra && extra.__jump) { fs.writeFileSync(extra.T2104_JUMP_FILE, '0'); const pj = setInterval(() => { let t = ''; try { t = fs.readFileSync(LOG, 'utf8'); } catch (e) {} if ((t.match(/T2097H st /g) || []).length >= 3) { clearInterval(pj); fs.writeFileSync(extra.T2104_JUMP_FILE, String(extra.__jump)); } }, 500); }   // 세계가 선 뒤(st 줄 셋 = 틱이 돈다)   // ★[T2104] 도는 존의 벽시계만 뜀(노트북을 덮었다 연 꼴)
   const days = [];   // ★[T2120] 붙어 있는 손님이 받은 하루 방송(`sim_village_day` 날 · 달력) — 세계가 선 뒤(st 줄 둘) 붙어 2초마다 ping(좀비로 안 끊기게)
   if (extra && extra.__wsDay) { const pw = setInterval(() => { let t = ''; try { t = fs.readFileSync(LOG, 'utf8'); } catch (e) {} if ((t.match(/T2097H st /g) || []).length < 2) return; clearInterval(pw);
     try { const WS = require(path.join(ROOT, 'node_modules', 'ws')); const ws = new WS(`ws://127.0.0.1:${port}/`); const pi = setInterval(() => { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'ping' })); } catch (e) {} }, 2000);
       ws.on('message', (r) => { try { const m = JSON.parse(String(r)); if (m.type === 'sim_village_day') days.push({ day: m.day, cal: m.calendar && m.calendar.label, pops: !!m.pops }); } catch (e) {} }); ws.on('error', () => {}); ws.on('close', () => clearInterval(pi)); c.on('exit', () => { clearInterval(pi); try { ws.close(); } catch (e) {} }); } catch (e) {} }, 500); }
-  if (extra && extra.__ws) setTimeout(() => { try { const WS = require(path.join(ROOT, 'node_modules', 'ws')); const ws = new WS(`ws://127.0.0.1:${port}/`); ws.on('message', (r) => { try { const m = JSON.parse(String(r)); if (m.type === 'welcome' && welcome == null) { welcome = m.worldClock && m.worldClock.epoch != null ? m.worldClock.epoch : (m.epoch != null ? m.epoch : (m.calendar && m.calendar.epoch)); ws.close(); } } catch (e) {} }); ws.on('error', () => {}); } catch (e) {} }, ms - 25000);
-  c.on('exit', (code, s) => { clearTimeout(k); clearTimeout(hard); const log = fs.readFileSync(LOG, 'utf8'); const sts = [...log.matchAll(/T2097H st (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
+  if (extra && extra.__ws) { const pwel = setInterval(() => { if (stN() < Math.max(2, NEED - 5)) return; clearInterval(pwel); try { const WS = require(path.join(ROOT, 'node_modules', 'ws')); const ws = new WS(`ws://127.0.0.1:${port}/`); ws.on('message', (r) => { try { const m = JSON.parse(String(r)); if (m.type === 'welcome' && welcome == null) { welcome = m.worldClock && m.worldClock.epoch != null ? m.worldClock.epoch : (m.epoch != null ? m.epoch : (m.calendar && m.calendar.epoch)); ws.close(); } } catch (e) {} }); ws.on('error', () => {}); } catch (e) {} }, 500); c.on('exit', () => clearInterval(pwel)); }   // ★[T2266] 끄기 25초 앞(st 줄 NEED − 5) — 종전 ms − 25초
+  c.on('exit', (code, s) => { clearInterval(kw); clearTimeout(k); const log = fs.readFileSync(LOG, 'utf8'); const sts = [...log.matchAll(/T2097H st (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
     const jx = log.indexOf('T2104J jump'), stOf = (part) => [...part.matchAll(/T2097H st (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
     const preJ = jx >= 0 ? stOf(log.slice(0, jx)) : [], postJ = jx >= 0 ? stOf(log.slice(jx)) : [];
     res({ rc: code == null ? s : code, log, first: sts[0] || null, last: sts[sts.length - 1] || null, jump: (/날 뜀 (\d+)/.exec(log) || [])[1], off: (/꺼져 있던 시간 ([0-9.]+)분/.exec(log) || [])[1], acc: (/쌓인 밀림 ([0-9.]+)시간/.exec(log) || [])[1], keep: (/손잡이 끔 — 쌓인 밀림 ([0-9.]+)시간/.exec(log) || [])[1], t2097: /\[T2097\]/.test(log), unc: (log.match(/uncaughtException/g) || []).length, jumped: jx >= 0, preJ: preJ[preJ.length - 1] || null, postJ: postJ[0] || null, frz: (/얼었다 깸 — 벽시계 틈 ([0-9.]+)분/.exec(log) || [])[1], welcome, bait: /T2097H bait on/.test(log), bait2: /T2097H bait2 on/.test(log), bait3: /T2097H bait3 on/.test(log), bait4: /T2097H bait4 on/.test(log), days, w2120: (/\[T2120\] 얼었다 깸 — 틱 틈 ([0-9.]+)분 · 날 뜀 (\d+)/.exec(log) || []).slice(1) }); });
