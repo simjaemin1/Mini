@@ -41,7 +41,7 @@ ok(Z.split(FIX).length === 2 && Z.indexOf(FIX) < Z.indexOf('\nfunction ') && Z.i
   ok(f > 0 && f < seg.indexOf('M.anchor.epoch === state.epoch'), '`_t728Restore` 가 앵커 epoch 를 견주기 전에 `fixAnchor`'); }
 ok(V.split(MARK).length === 2 && /anchor: Object\.assign\(\{ day: W\.day \| 0[^\n]*require\('\.\/t2097-resume'\)\.mark\(state\.epoch\)/.test(V), '[T2102] 저장 앵커에 쌓인 밀림 칸(`mark`) 한 자리');
 ok(/if \(!ON\) \{\s*if \(!hasK\) return S;/.test(R), '[T2102] 끔 · 밀림 칸 없는 세계 = 아무것도 안 함(종전 바이트)');
-ok(/const ON = process\.env\.T2097_RESUME_AT_STOP === '1';/.test(R), '끔 기본(\'1\' 만 켬)');
+ok(/const ON = process\.env\.T2097_RESUME_AT_STOP !== '0';/.test(R), '[T2199] 켬 기본(\'0\' 만 끔 · 끔 팔은 \'0\' 을 줌)');
 { const a = V.indexOf('function onGameTick('), seg = V.slice(a, V.indexOf('\nfunction ', a + 10)), w = V.indexOf('function _t2120Wake('), ws = V.slice(w, V.indexOf('\nfunction ', w + 10));
   ok(V.split(WAKE).length === 2 && seg.indexOf(WAKE) > 0 && seg.indexOf(WAKE) < seg.indexOf('tickCaravanBodies(now)') && /_t1827JumpNow\(W, nd, R\)/.test(ws) && /!_t2120R\.ON/.test(ws) && /state\.tickJobs \|\| state\._t731/.test(ws),
     '[T2120] 마을 틱 머리(몸 틱 앞)에서 `_t2120Wake` 한 번 — 끔만 · 부팅과 같은 `_t1827JumpNow` · 열린 마감 · 창 뒤로 미룸'); }
@@ -66,7 +66,7 @@ iv.unref && iv.unref();
 const PH0 = +require('./lib-phase').pin(6).off;   // ★[T2104] 판 머리 낮밤 = 게임 6시(밤 자정을 판 안에서 안 넘게 · 8시간 = 20날이라 옮긴 판도 같은 낮밤)
 const PP = path.join(ROOT, 'scripts', 'phase-pin.js'), CJ = path.join(ROOT, 'scripts', 'clock-jump.js');
 const env = (DB, port, shift, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: DB, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://127.0.0.1:1', CENTRAL_SECRET: 't2097',
-  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0 + shift),
+  T2097_RESUME_AT_STOP: '0',   /* ★[T2199] 켬 기본 — 끔 팔은 '0' 을 주고 켬 팔은 extra 의 '1' 이 덮는다 */ T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0 + shift),
   NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK}` + (extra && extra.__jump ? ` --require ${CJ}` : '')).trim() }, extra || {});
 const zone = (DB, port, tag, shift, extra, ms, sig) => new Promise((res) => {
   const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w'), BOOT = fs.existsSync(DB) ? 0 : 65000;   // ★[T2266] 띄우기 전에 본다
