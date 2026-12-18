@@ -91,7 +91,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-13 · core 445종 · 잡 6개(합 초 401 · 401 · 401 · 401 · 401 · 401)
+        # 분류표 2026-12-14 · core 445종 · 잡 6개(합 초 401 · 401 · 401 · 401 · 401 · 401)
         include:
           - shard: '1/6'
             list: >-
@@ -590,14 +590,13 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-13 · 서버 80종 · 잡 3개(합 초 416 · 416 · 414 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-14 · 서버 81종 · 잡 3개(합 초 418 · 417 · 417 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/3'
             list: >-
               test-claim-v2.js
               test-drop-kg.js
               test-fishing.js
-              test-fixture-reap.js
               test-food-sick.js
               test-game-meat.js
               test-granary-rot.js
@@ -605,31 +604,30 @@ jobs:
               test-hall-units.js
               test-physical-stone-cycle.js
               test-regrow.js
+              test-spoil2.js
+              test-t1066-village-fire.js
               test-t1093-shelter-roof.js
               test-t1125-welcome.js
               test-t1146-stone-rule.js
+              test-t1186-blade-wear.js
               test-t1454-slow.js
+              test-t1647-fire-out-cast.js
               test-t2046-decay-far.js
-              test-t2078-npc-cloth-warm.js
               test-t2113-old-hearth-queue.js
               test-t2138-fire-steps.js
-              test-t2181-e-need-first.js
               test-t2200-snap-no-reach.js
               test-t2208-waterside-e.js
               test-t2224-lot-floor-keep.js
-              test-t2249-floor-memo.js
               test-t989-chunk-save.js
-              test-terraincache.js
+              test-xhost-env.js
               test-zone-fauna.js
           - srv: '2/3'
             list: >-
               test-emptystart.js
+              test-fixture-reap.js
               test-granary-item.js
               test-jungwon-boot.js
-              test-mob-hp-door.js
               test-preserve-carry.js
-              test-preserve.js
-              test-t1065-tool-gate.js
               test-t1118-rack-age.js
               test-t1163-welcome-sig.js
               test-t1238-terr-v2.js
@@ -642,14 +640,16 @@ jobs:
               test-t1989-wall-stay.js
               test-t2002-roof-anywhere.js
               test-t2023-room-stay.js
-              test-t2146-land-pick.js
+              test-t2071-fire-on-floor.js
+              test-t2078-npc-cloth-warm.js
               test-t2172-reward-reserve.js
               test-t2186-meal-journal.js
               test-t2187-forage-edible.js
               test-t2196-out-cold-fast.js
+              test-t2260-chunk-slice.js
+              test-terraincache.js
               test-weight.js
               test-well.js
-              test-xhost-env.js
           - srv: '3/3'
             list: >-
               test-bridge-act.js
@@ -658,25 +658,26 @@ jobs:
               test-granary-age.js
               test-guest-identity.js
               test-member-open.js
+              test-mob-hp-door.js
+              test-preserve.js
               test-reset-world.js
               test-shelter.js
-              test-spoil2.js
-              test-t1066-village-fire.js
+              test-t1065-tool-gate.js
               test-t1120-next-tool.js
               test-t1126-rock-yield.js
               test-t1128-kcal-tidy.js
               test-t1132-hall-view.js
-              test-t1186-blade-wear.js
               test-t1423-block-react.js
               test-t1440-road-rule.js
               test-t1447-grudge.js
               test-t1494-grudge-ui.js
               test-t1535-trace.js
-              test-t1647-fire-out-cast.js
               test-t2055-roof-near.js
-              test-t2071-fire-on-floor.js
               test-t2096-hut-hearth-fuel.js
+              test-t2146-land-pick.js
+              test-t2181-e-need-first.js
               test-t2237-save-text.js
+              test-t2249-floor-memo.js
               test-t2255-death-keep.js
         # </ci-class srv>
     env:

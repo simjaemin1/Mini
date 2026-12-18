@@ -40,8 +40,8 @@ if (ARM) {
   if (on) process.env.T2224_LOT_FLOOR_KEEP = '1'; else process.env.T2224_LOT_FLOOR_KEEP = '0';   // [T2229] 켬 기본 — 끔 팔은 '0'
   if (!on) process.env.T2255_DEATH_KEEP = '0';   // [T2255] 죽음 꾸러미도 같은 표를 연다(켬 기본) — ⑤ "표를 안 만든다"는 둘 다 끈 종전 꼴(꾸러미 몫은 test-t2255-death-keep)
   process.env.ZONE_ID = 'hanbando';
-  process.env.PORT = String(require('./lib-port').port(38470 + ({ on: 0, off: 1, bait: 2, save: 3, load: 4 }[ARM] | 0)));
-  process.env.DB_PATH = (ARM === 'save' || ARM === 'load') ? process.env.T2224_DBR : LT.file('t2224_' + ARM, '.db');   // 껐다 켬 두 판은 부모가 지은 한 DB(부모 판 끝에 지움)
+  process.env.PORT = String(require('./lib-port').port(38470 + ({ on: 0, off: 1, bait: 2, save: 3, load: 4, ksave: 5, kload: 6 }[ARM] | 0)));
+  process.env.DB_PATH = (ARM === 'save' || ARM === 'load') ? process.env.T2224_DBR : (ARM === 'ksave' || ARM === 'kload') ? process.env.T2224_DBK : LT.file('t2224_' + ARM, '.db');   // [T2260 덧] kill -9 두 판도 한 DB   // 껐다 켬 두 판은 부모가 지은 한 DB(부모 판 끝에 지움)
   process.env.ENABLE_VILLAGES = '0'; process.env.ENABLE_WILDLIFE = '0'; process.env.ENABLE_BANDITS = '0'; process.env.ENABLE_ROADS = '0';
   const _l = console.log, _w = console.warn, _e = console.error;
   console.log = () => {}; console.warn = () => {}; console.error = () => {};
@@ -73,6 +73,20 @@ if (ARM) {
   const _now = Date.now;
   const sweepAt = (t) => { Date.now = () => t; try { H._groundSweep(); } finally { Date.now = _now; } };   // 정본 쓸기를 그 시각으로(벽시계만 밂)
   const T0 = Date.now();
+  if (ARM === 'ksave') {   // ★[T2260 덧] 터 안 돌 → 5초 쓸기(행 씀) → 쓸기 없이 다 주움 → kill -9
+    const L1 = lot(SPOT.x, SPOT.y, 'owner_k', true);
+    const inIds = drop(SPOT, 30);
+    sweepAt(T0 + 5000);
+    out.rowsBefore = table();
+    const q = mkPlayer(SPOT); for (const k of inIds) { const g = G.get(k); if (g) { q.x = g.x; q.y = g.y; H.tryPickupItem(q, k); } }
+    out.picked = q.inventory.stone || 0; out.rowsAfterPick = table(); out.tagged = inIds.length; out.lot = L1.id;
+    process.stdout.write('@@T2224@@' + JSON.stringify(out) + '\n'); process.kill(process.pid, 'SIGKILL');
+  }
+  if (ARM === 'kload') {
+    const ids = [...G.keys()].filter((k) => G.get(k).item === 'stone');
+    out.restored = { n: ids.length, count: cnt(ids), rows: table() };
+    process.stdout.write('@@T2224@@' + JSON.stringify(out) + '\n'); process.exit(0);
+  }
   if (ARM === 'load') {
     const ids = [...G.keys()].filter((k) => G.get(k).item === 'stone');
     out.restored = { n: ids.length, count: cnt(ids), stat: Object.assign({}, H.t2224().stat), rows: table() };
@@ -126,12 +140,13 @@ const LB = require('./lib-bait');
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const DBR = path.join(require('./lib-tmp').dir('t2224'), 'restart.db');
+const DBK = path.join(require('./lib-tmp').dir('t2224k'), 'kill.db');   // [T2260 덧]
 function run(arm) {
-  const env = Object.assign({}, process.env, { T2224_DBR: DBR }); delete env.T2224_LOT_FLOOR_KEEP; delete env.T2255_DEATH_KEEP;
-  const o = execFileSync(process.execPath, [__filename, '--arm', arm], { stdio: 'pipe', maxBuffer: 64 << 20, timeout: 600000, env }).toString();
+  const env = Object.assign({}, process.env, { T2224_DBR: DBR, T2224_DBK: DBK }); delete env.T2224_LOT_FLOOR_KEEP; delete env.T2255_DEATH_KEEP;
+  let o = ''; try { o = execFileSync(process.execPath, [__filename, '--arm', arm], { stdio: 'pipe', maxBuffer: 64 << 20, timeout: 600000, env }).toString(); } catch (e) { o = String(e.stdout || ''); }   // [T2260 덧] kill -9 팔은 0 아닌 끝
   const i = o.lastIndexOf('@@T2224@@'); return JSON.parse(o.slice(i + 9).split('\n')[0]);
 }
-const ON = run('on'), OFF = run('off'), BA = run('bait'), SV = run('save'), LD = run('load');
+const ON = run('on'), OFF = run('off'), BA = run('bait'), SV = run('save'), LD = run('load'), KS = run('ksave'), KL = run('kload');
 const SRC = fs.readFileSync(ZP, 'utf8');
 console.log('\n=== T2224 제 집터 바닥 짐 ===');
 console.log('\n켬(`T2224_LOT_FLOOR_KEEP=1`)');
@@ -146,6 +161,7 @@ console.log('\n껐다 켬(같은 DB · 앞 존 내림 → 새 존 부팅)');
 ok(SV.rows === SV.drop.inN && SV.s11.inCount === 30, '④ 앞 존 — 터 안 돌 30 을 표에 씀', `행 ${SV.rows} · 쓴 바이트 ${SV.stat.bytes} · 맞춤 ${SV.flushMs.toFixed(3)} ms`);
 ok(LD.restored.n === SV.drop.inN && LD.restored.count === 30 && LD.restored.stat.restored === SV.drop.inN && LD.restored.stat.tagged >= LD.restored.n, '★④ 새 존 — 부팅 때 돌 30 이 되살아나고 터 꼬리표를 다시 닮', `꾸러미 ${LD.restored.n} · 돌 ${LD.restored.count} · 되살림 ${LD.restored.stat.restored} · 꼬리표 ${LD.restored.stat.tagged}`);
 ok(LD.load11.left === LD.restored.n && LD.load11.count === 30, '★④ 되살아난 짐 — 11분 쓸기에도 남음', `돌 ${LD.load11.count}`);
+ok(KS.rowsBefore >= 1 && KS.picked === 30 && KS.rowsAfterPick === 0 && KL.restored.n === 0, '★[T2260 덧] kill -9 틈 — 쓸기 뒤 다 주우면 그 자리에서 행 0 · 죽였다 켜도 되살아나는 돌 0(틈 복제 0)', `쓸기 뒤 행 ${KS.rowsBefore} · 주운 돌 ${KS.picked} · 줍고 난 행 ${KS.rowsAfterPick} · 되살림 ${KL.restored.n}`);
 console.log('\n끔(`=0`)');
 ok(!OFF.on && OFF.s11.inLeft === 0 && OFF.s11.outLeft === 0, '★⑤ 끔 — 터 안 짐도 11분 뒤 사라짐(종전 그대로)', `터 안 남은 ${OFF.s11.inLeft} · 밖 ${OFF.s11.outLeft}`);
 ok(OFF.rows5s === -1 && OFF.drop.tagged === 0, '⑤ 끔(+ T2255 끔) — 표 `lot_floor_items` 를 안 만들고 꼬리표 0', `표 ${OFF.rows5s} · 꼬리표 ${OFF.drop.tagged}`);
