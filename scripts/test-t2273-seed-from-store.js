@@ -2,9 +2,10 @@
 'use strict';
 // [T2273] 씨 장부가 모자란 봄에는 곳간의 같은 곡식 낟알을 씨로(끔 기본 `T2273_SEED_FROM_STORE`) — 팔 셋을 아이로:
 //   on   = 켬: ⓐ 씨 0 · 곳간 낟알 넉넉 → 고르기가 그 작물을 고르고, 심으면 곳간 낟알이 한 칸 파종량(SEED_KG ÷ 낱개 kg)만큼만 줆
-//              ⓑ 곳간 먹을 것이 거둘 날까지 먹을 몫 밑 → 안 꺼냄(고르기 null · 곳간 그대로)
+//              ⓑ 곳간 먹을 것이 오늘 하루치(사람 × 하루 먹는 양) 밑 → 안 꺼냄(고르기 null · 곳간 그대로) · ★PM 12-18 ㉯
+//              ⓒ 곳간이 하루치는 넘지만 거둘 날까지 몫에는 못 미침 → 꺼냄(옛 한도가 막던 봄 곳간)
 //   off  = 끔: 종전 글자 — 씨 0 이면 곳간 낟알이 넉넉해도 고르기 null
-//   bait = 미끼: 켬인데 한도 줄(거둘 날까지 먹을 몫 남김)을 지운 자리(`_t2273Draw` 의 keep 줄) → on ⓑ 단언이 빨강이어야 한다
+//   bait = 미끼: 켬인데 한도 줄(오늘 하루치 남김)을 지운 자리(`_t2273Draw` 의 keep 줄) → on ⓑ 단언이 빨강이어야 한다
 const { spawnSync } = require('child_process');
 const ARM = (process.env.T2273_ARM || '').replace(/^arm:/, '');
 if (!ARM) {
@@ -16,7 +17,7 @@ if (!ARM) {
     const out = (r.stdout || '') + (r.stderr || '');
     const red = r.status !== 0;
     const good = arm === 'bait' ? red : !red;
-    console.log((good ? 'PASS ' : 'FAIL ') + `팔 ${arm}: ${red ? '빨강' : '초록'}(바람 ${want ? '빨강 — 미끼 · 바꾼 자리 = 한도 줄(거둘 날까지 먹을 몫)을 지움' : '초록'})`);
+    console.log((good ? 'PASS ' : 'FAIL ') + `팔 ${arm}: ${red ? '빨강' : '초록'}(바람 ${want ? '빨강 — 미끼 · 바꾼 자리 = 한도 줄(오늘 하루치 남김)을 지움' : '초록'})`);
     if (!good || process.env.T2273_VERBOSE) console.log(out.split('\n').slice(-15).join('\n'));
     good ? ok++ : bad++;
   }
@@ -50,18 +51,25 @@ check(`전제: ${CROP} 는 날 ${DAY}(${C.monthOf(DAY)}월) 밭 후보 · 낟알
 if (ARM === 'on' || ARM === 'bait') {
   check('켬 ⓐ: 씨 0 · 낟알 넉넉 → 고르기가 그 작물 · 심으면 곳간 낟알이 한 칸 파종량만 줆 · 씨 장부 0 그대로', () => {
     const v = vil(10, 10000);
-    assert(E.totalFoodEquivalent(v.econ) > 10 * E.DAILY_FOOD_CONSUMPTION * (C.readyDay(CROP, DAY) - DAY), '전제: 곳간이 거둘 날까지 먹을 몫보다 큼');
+    assert(E.totalFoodEquivalent(v.econ) > 10 * E.DAILY_FOOD_CONSUMPTION, '전제: 곳간이 하루치보다 큼');
     assert.equal(B._t1243Pick(v, '0,1', DAY), CROP);
     B._t1243Sown(v, '0,1', CROP, DAY);
     assert(Math.abs(v.econ.storage[CROP] - (10000 - per)) < 1e-9, `곳간 ${v.econ.storage[CROP]}`);
     assert(Math.abs(v.econ.storage[C.seedOf(CROP)] || 0) < 1e-9, `씨 ${v.econ.storage[C.seedOf(CROP)]}`);
   });
-  check('켬 ⓑ: 곳간 먹을 것 < 거둘 날까지 먹을 몫 → 안 꺼냄(고르기 null · 곳간 그대로)', () => {
+  check('켬 ⓑ: 곳간 먹을 것 < 오늘 하루치 → 안 꺼냄(고르기 null · 곳간 그대로)', () => {
     const v = vil(1000, 50);
-    assert(E.totalFoodEquivalent(v.econ) < 1000 * E.DAILY_FOOD_CONSUMPTION * (C.readyDay(CROP, DAY) - DAY), '전제: 곳간이 먹을 몫보다 작음');
+    assert(E.totalFoodEquivalent(v.econ) < 1000 * E.DAILY_FOOD_CONSUMPTION, '전제: 곳간이 하루치보다 작음');
     assert.equal(B._t1243Pick(v, '0,1', DAY), null);
     B._t1243Sown(v, '0,1', CROP, DAY);
     assert.equal(v.econ.storage[CROP], 50);
+  });
+  check('켬 ⓒ: 곳간이 하루치는 넘지만 거둘 날까지 몫엔 못 미침 → 꺼냄(옛 한도가 막던 봄)', () => {
+    const v = vil(10, 0); const per1 = E.t368FoodPer(v.econ, CROP) || 1; v.econ.storage[CROP] = 10 * E.DAILY_FOOD_CONSUMPTION * 5 / per1;   // 사람 10 · 5날치
+    const fe = E.totalFoodEquivalent(v.econ), days = C.readyDay(CROP, DAY) - DAY;
+    assert(fe > 10 * E.DAILY_FOOD_CONSUMPTION && fe < 10 * E.DAILY_FOOD_CONSUMPTION * days, `전제: 하루치 < 곳간 ${fe} < 익기까지 ${days}날치`);
+    const g0 = v.econ.storage[CROP]; assert.equal(B._t1243Pick(v, '0,1', DAY), CROP); B._t1243Sown(v, '0,1', CROP, DAY);
+    assert(Math.abs(v.econ.storage[CROP] - (g0 - per)) < 1e-9);
   });
   check('켬: 씨 장부가 넉넉하면 낟알을 안 건드림', () => {
     const v = vil(10, 10000); v.econ.storage[C.seedOf(CROP)] = 3;
