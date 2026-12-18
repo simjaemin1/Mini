@@ -25,6 +25,8 @@
 //   node scripts/ci-class.js --write-yml [--shards 4] [--srv-shards 1]   # 표의 core 를 잡 몇 개로 나눠 yml 블록에 쓴다 · 서버 잡 블록(표지 있으면)도
 //   node scripts/ci-class.js --srv                          # 서버 잡 목록(줄마다 하나)
 //   node scripts/ci-class.js --long                         # ★[T1400] 긴 판 목록 — 잰 판 다 초록 · 60초 넘음(CI 잡 `long` 이 만진 것만 돈다)
+//   node scripts/ci-class.js --long-pick 2/5 a.js b.js …   # ★[T2266] 긴 판 조각 — 주어진 이름(만진 긴 판)을 가장 긴 판 차례로 K 조각에 나눠 I 번째 몫만(줄마다 하나)
+//   node scripts/ci-class.js --long-k                       # ★[T2266] 긴 판 조각 수 — 긴 판 전부를 만졌을 때 조각마다 45분 밑이 되는 가장 작은 K
 //   node scripts/ci-class.js --core                         # core 목록(줄마다 하나) — 다른 자가 부를 때
 //   node scripts/ci-class.js --table                        # 사람이 읽는 표(마크다운)
 'use strict';
@@ -35,6 +37,9 @@ const SCRIPTS = path.join(ROOT, 'scripts');
 const TABLE = path.join(SCRIPTS, 'ci-class.json');
 const YML = path.join(ROOT, '.github', 'workflows', 'regress-unit.yml');
 const CORE_MAX_SEC = 60, RUNS_DEFAULT = 5;
+//   ★[T2266] 긴 판 조각 — 착지(만진 것 30종)에서 한 잡이 60분 상한에 잘렸다(land1160 · land1161: 30종 중 18종 · 57.6분).
+//   조각마다 "긴 판 전부를 만졌을 때" 45분 밑: 표의 가장 긴 판 초 × CI 배(land1161 긴 판 18종에서 CI ÷ 이 상자 가장 큰 값 1.59) + 설치 3분.
+const LONG_BUDGET_SEC = 45 * 60, LONG_CI_FACTOR = 1.6, LONG_SETUP_SEC = 180;
 const CLS = ['가', '나', '다', '라'];
 const argv = process.argv.slice(2);
 const has = (k) => argv.includes(k);
@@ -192,6 +197,21 @@ function shardsOf(T, K, key) {
   for (const [n, s] of core) { const b = bins.slice().sort((x, y) => x.s - y.s)[0]; b.s += s; b.l.push(n); }
   return bins.map((b) => ({ secs: +b.s.toFixed(1), list: b.l.sort() }));
 }
+//   ★[T2266] 긴 판 조각 — 이름 목록(만진 긴 판)을 shardsOf 와 같은 꼴(가장 긴 판부터 가장 가벼운 조각에)으로 K 조각. 조각마다 같은 입력 → 같은 몫(차례 고정).
+function longNames(T) { return Object.keys(T.rows).filter((n) => T.rows[n].long).sort(); }
+function longShardsOf(T, names, K) {
+  const xs = [...new Set(names)].map((n) => [n, (T.rows[n] && T.rows[n].maxSec) || 1]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const bins = Array.from({ length: K }, () => ({ s: 0, l: [] }));
+  for (const [n, v] of xs) { const b = bins.slice().sort((x, y) => x.s - y.s || bins.indexOf(x) - bins.indexOf(y))[0]; b.s += v; b.l.push(n); }
+  return bins.map((b) => ({ secs: +b.s.toFixed(1), list: b.l.sort() }));
+}
+function longWorstMin(T, K) { return (Math.max(...longShardsOf(T, longNames(T), K).map((b) => b.secs)) * LONG_CI_FACTOR + LONG_SETUP_SEC) / 60; }
+function longK(T) { for (let K = 1; K <= 20; K++) if (longWorstMin(T, K) * 60 <= LONG_BUDGET_SEC) return K; return 20; }
+const MARK_LA = '# <ci-class long — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>', MARK_LB = '# </ci-class long>';
+function longBlock(T, K) {
+  const lines = [MARK_LA, `        # 분류표 ${T.at || '?'} · 긴 판 ${longNames(T).length}종 · 조각 ${K}개(다 만졌을 때 조각마다 가장 긴 판 합 × ${LONG_CI_FACTOR} + 설치 ${LONG_SETUP_SEC / 60}분 = 가장 긴 조각 ${longWorstMin(T, K).toFixed(1)}분 ≤ ${LONG_BUDGET_SEC / 60}분)`, `        long: [${Array.from({ length: K }, (_, i) => `'${i + 1}/${K}'`).join(', ')}]`, `        ${MARK_LB}`];
+  return lines.map((l, i) => (i === 0 ? '        ' + l : l)).join('\n');
+}
 const MARK_A = '# <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>', MARK_B = '# </ci-class core>';
 const MARK_SA = '# <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>', MARK_SB = '# </ci-class srv>';
 function srvOf(T) { return Object.keys(T.rows).filter((n) => T.rows[n].srv).sort(); }
@@ -220,11 +240,21 @@ if (has('--write-yml')) {
   const sa = y2.indexOf(MARK_SA), sb = y2.indexOf(MARK_SB);
   const KS = +arg('--srv-shards', 1);
   if (sa >= 0 && sb >= 0) { const s2 = y2.lastIndexOf('\n', sa) + 1, e2 = sb + MARK_SB.length; y2 = y2.slice(0, s2) + srvBlock(T, KS) + y2.slice(e2); }
+  const la = y2.indexOf(MARK_LA), lb = y2.indexOf(MARK_LB), KL = +arg('--long-shards', longK(T));   // ★[T2266]
+  if (la >= 0 && lb >= 0) { const s3 = y2.lastIndexOf('\n', la) + 1, e3 = lb + MARK_LB.length; y2 = y2.slice(0, s3) + longBlock(T, KL) + y2.slice(e3); }
   fs.writeFileSync(YML, y2);
   console.log(`yml core 블록 — ${shardsOf(T, K).map((x) => `${x.list.length}종 ${Math.round(x.secs)}초`).join(' · ')}${sa >= 0 ? ` · 서버 ${shardsOf(T, KS, 'srv').map((x) => `${x.list.length}종 ${Math.round(x.secs)}초`).join(' · ')}` : ''}`);
 }
 if (has('--srv')) { console.log(srvOf(load()).join('\n')); }
 if (has('--long')) { const T = load(); console.log(Object.keys(T.rows).filter((n) => T.rows[n].long).sort().join('\n')); }   // ★[T1400] 긴 판 목록
+if (has('--long-k')) console.log(longK(load()));   // ★[T2266]
+if (has('--long-pick')) {   // ★[T2266] 긴 판 조각 몫 — 뒤 이름들(또는 stdin)을 K 조각에 나눠 I 번째
+  const [I, K] = arg('--long-pick', '1/1').split('/').map(Number), T = load();
+  let names = argv.slice(argv.indexOf('--long-pick') + 2).filter((n) => /\.js$/.test(n));
+  if (!names.length && !process.stdin.isTTY) { try { names = fs.readFileSync(0, 'utf8').split(/\s+/).filter((n) => /\.js$/.test(n)); } catch (e) {} }
+  if (!(I >= 1 && I <= K)) { console.error(`--long-pick ${I}/${K} — 조각 번호가 틀렸다`); process.exit(2); }
+  const B = longShardsOf(T, names, K)[I - 1]; if (B.list.length) console.log(B.list.join('\n'));
+}
 if (has('--core')) { const T = load(); console.log(Object.keys(T.rows).filter((n) => T.rows[n].core).join('\n')); }
 if (has('--table')) {
   const T = load(); const c = {}, cc = {}; for (const r of Object.values(T.rows)) { c[r.cls] = (c[r.cls] || 0) + 1; if (r.core || r.srv) cc[r.cls] = (cc[r.cls] || 0) + 1; }
@@ -232,4 +262,4 @@ if (has('--table')) {
   console.log('| 하네스 | 분류(글자 → 판) | 판마다 초 · 초록 | 다섯 판 같음 | CI | 까닭 |'); console.log('|---|---|---|---|---|---|');
   for (const [n, r] of Object.entries(T.rows)) console.log(`| ${n} | ${r.cls0}${r.dyn && r.dyn !== r.cls0 ? ' → ' + r.dyn : ''} | ${(r.runs || []).map((x) => `${x.secs}${x.green ? '' : '✗'}`).join(' ') || (r.logSec != null ? `러너 ${r.logSec}` : '—')} | ${r.same5 == null ? '—' : r.same5 ? '같음' : '갈림'} | ${r.core ? 'core' : r.srv ? '서버' : ''} | ${r.why} |`);
 }
-module.exports = { staticClass, decide, shardsOf, ymlBlock, srvOf, srvBlock, load, MARK_A, MARK_B, MARK_SA, MARK_SB, CORE_MAX_SEC };
+module.exports = { staticClass, decide, shardsOf, ymlBlock, srvOf, srvBlock, load, longNames, longShardsOf, longK, longWorstMin, longBlock, MARK_LA, MARK_LB, LONG_BUDGET_SEC, LONG_CI_FACTOR, LONG_SETUP_SEC, MARK_A, MARK_B, MARK_SA, MARK_SB, CORE_MAX_SEC };

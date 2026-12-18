@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 16   ← [T2257] 하나(본 칸 쉼터 뺌) + [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 17   ← [T2262] 하나(서버 물 답 갈래 뺌) + [T2257] 하나(본 칸 쉼터 뺌) + [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -77,6 +77,15 @@ function run(src) {
   const p2d = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w2, arrive: { vid: 1, kind: 'dock', name: '농촌22' } }));
   r.dock = p2d.guide.join('').indexOf('물가를 찾으십시오 — 나루터는 물가에 있습니다.') >= 0;
   r.seaTxt = g2;
+  //   ★[T2262] 본 물이 없을 때 — 서버 칸 물음 답(걸어서 닿는 민물)이 있으면 그 쪽 · 걸음 · 돌아감 · 없다고 오면 종전 "물가를 찾으십시오"
+  { const asked = []; const RH = (ans) => (k) => { asked.push(k); return k === 'water' ? ans : null; };
+    const pa = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w2, reach: RH({ ok: true, dir: '해 지는 남쪽', steps: 41, around: true }) }));
+    const pb = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w2, reach: RH({ ok: false }) }));
+    const pc = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w1, reach: RH({ ok: true, dir: '남쪽', steps: 9, around: false }) }));
+    const ga = pa.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join(''), gb = pb.guide.join('');
+    r.reachW = pa.stage === 'drink' && !pa.target && ga === '목이 마릅니다. 걸어서 닿는 마실 물은 해 지는 남쪽으로 돌아 41걸음입니다. 물 바로 옆에 서서 [E]를 누르면 마실 수 있습니다.'
+      && gb.indexOf('물가를 찾으십시오.') >= 0 && pc.target && asked.filter((k) => k === 'water').length === 2;
+    r.reachWTxt = ga + ' / ' + gb; }
   // ③ 물 바로 옆 · 안개 · 개울 · 우물
   W.sea.clear(); put(W.fresh, 1, 0);
   const w3 = water(c1);
@@ -390,6 +399,7 @@ console.log('\n① ~ ⑥ 「지금 할 일」 몸이 급한 걸음(제품 `onbNe
 const R = run(LOB);
 ok(R.drink, '★① 목마름 2단계 → 맨 위 "물 마시기" · 쪽 · 걸음이 본 칸 가장 가까운 민물과 맞음', R.drinkTxt);
 ok(R.seaNull && R.sea, '★② 바다만 보이면 가리키지 않음 · "물가를 찾으십시오." (나루터 도착 아니면 꼬리 없음)', R.seaTxt);
+ok(R.reachW, '★②′ [T2262] 본 물이 없으면 서버 답(걸어서 닿는 마실 물 · 쪽 · 돌아 · 걸음) · 없다고 오면 종전 "물가를 찾으십시오" · 본 물이 있으면 안 물음', R.reachWTxt);
 ok(R.dock, '② 나루터로 온 손님이면 "— 나루터는 물가에 있습니다" 꼬리');
 ok(R.adj, '★③ 물 바로 옆(서버 E 와 같은 네 칸)이면 E 글');
 ok(R.fog && R.fogSeen, '③ 안 가 본 칸의 물은 가리키지 않음 · 가 본 칸이면 가리킴');
@@ -501,6 +511,11 @@ ok(LW.mine, '⑪′ 미리보기 — 내 개인 땅이 서면 안 뜸(종전)');
   const a = '  if (SS) cands.push({ x: SS.x, y: SS.y });\n', b = '';
   const n = LOB.split(a).length - 1, R16 = run(LOB.split(a).join(b));
   ok(n === 1 && !R16.wakeShelter, '★미끼 ⑯ 본 칸 쉼터를 후보에서 빼면(바꾼 자리 1) 깬 손님이 곁 쉼터를 두고 도끼부터라 빨강(T2257)', `바꾼 자리 ${n}`);
+}
+{
+  const a = "    if (rw) return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null, reach: 'water',\n      guide: [`목이 마릅니다. ${rw} 물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };\n", b = '';
+  const n = LOB.split(a).length - 1, R17 = run(LOB.split(a).join(b));
+  ok(n === 1 && !R17.reachW && R17.sea, '★미끼 ⑰ 서버 물 답 갈래를 걷으면(바꾼 자리 1) 본 물 없는 손님이 종전 "물가를 찾으십시오"라 빨강(T2262)', `바꾼 자리 ${n}`);
 }
 if (OLD) {
   const a = '  if (Object.keys(bag).some((k) => (bag[k] || 0) >= 1 && eat(k))) return null;\n', b = '';

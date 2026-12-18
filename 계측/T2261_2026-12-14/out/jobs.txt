@@ -1,0 +1,4 @@
+w-on T2261_BERRY_SEASON=1 /home/user/t2242/sbc-1020.db 319
+w-off T2261_BERRY_SEASON=0 /home/user/t2242/sbc-1020.db 319
+sp-on T2261_BERRY_SEASON=1 /home/user/t2261/d44.db 44
+au-on T2261_BERRY_SEASON=1 /home/user/t2242/d240.db 240
