@@ -27398,6 +27398,13 @@ t742Bind('villages.fertBox', () => (state.ta && state.ta.fertBox ? state.ta.fert
 //     집터 점수가 갈린다(T745 가상 시계 225 날 · 어촌2 집터 자리). 값은 지형 + 상자만의 함수 → 상자만 싣고 다시 뜰 때 같은 상자로 다시 만든다(새 수 0).
 t742Bind('villages.wfBox', () => { const o = {}; for (const v of state.villages || []) if (v && v.dbId != null && v._wf && v._wf._t753B) o[v.dbId] = v._wf._t753B; return o; },
   (o) => { if (!o || typeof o !== 'object' || !state.ta) return; for (const id of Object.keys(o)) { const v = state.byDbId && state.byDbId.get(+id), b = o[id]; if (!v || !Array.isArray(b) || b.length !== 4) continue; v._wf = _lifeVL().waterEDT(state.ta, b[0] - 32, b[1] - 32, b[2] + 32, b[3] + 32); if (v._wf) Object.defineProperty(v._wf, '_t753B', { value: b.slice(), writable: true, configurable: true }); v._t620Wf = null; } });
+// ★★[T2292 2026-12-18 · S5-2 · 켬 기본 `T2292_SIDE_MS_KEEP`(되돌림 `=0` = 종전 글자)] **남는 시간 몸-ms 적산(`vil._t1422Ms` · `vil._t1444Ms`)도 다시 뜸을 건넌다.**
+//   두 칸은 몸이 현장 · 가는 걸음에 쓴 ms 를 하루 동안 쌓았다가 econ 틱 앞(`_t1422In` · `_t1444In`)에 사람-날로 넘기고 null 로 비운다 — 마을 칸이라 저장 밖이었다:
+//   하루 한가운데 끊으면 그날 쌓은 몫을 잃고(다음 날 곁일 · 여가 사람-날이 작아진다), 날 경계에서 끊어도 null ↔ 칸 없음으로 갈렸다(test-t1308-resume ⑥ 마을 칸 2).
+//   값 = 그 칸 그대로(null 포함 · 칸이 없는 마을은 안 싣는다 = 다시 떠도 없음) · 열쇠 = 마을 dbId(wfBox 와 같은 꼴) · 새 수 0.
+const T2292_SIDE_MS_KEEP = process.env.T2292_SIDE_MS_KEEP !== '0';
+if (T2292_SIDE_MS_KEEP) t742Bind('villages.sideMs', () => { const o = {}; for (const v of state.villages || []) { if (!v || v.dbId == null) continue; const a = v._t1422Ms, b = v._t1444Ms; if (a === undefined && b === undefined) continue; o[v.dbId] = [a === undefined ? 0 : 1, a === undefined ? null : a, b === undefined ? 0 : 1, b === undefined ? null : b]; } return o; },
+  (o) => { if (!o || typeof o !== 'object') return; for (const id of Object.keys(o)) { const v = state.byDbId && state.byDbId.get(+id), r = o[id]; if (!v || !Array.isArray(r) || r.length !== 4) continue; if (r[0]) v._t1422Ms = r[1] && typeof r[1] === 'object' ? Object.assign({}, r[1]) : null; if (r[2]) v._t1444Ms = r[3] && typeof r[3] === 'object' ? Object.assign({}, r[3]) : null; } });
 // ★★[T1167 2026-11-05 · K15 · T1133 회부 1 · T742 회부 1] **진행 중 전쟁 영속 — 재기동을 건너도 전쟁 · 징발 표가 산다** — 손잡이 `T1167_WAR_PERSIST`(★켬 기본 후보 · `=0` = 종전 글자).
 //   종전: 진행 중 전쟁(`_warWars`)은 재기동에 안 실렸다 — 다시 뜨면 전쟁이 사라지고 징발된 econ 주민의 표(`_warDraft` — econ 행)만 남아 **영영 생산하지 않았다**(T742 ③ W380 · 소멸).
 //     짐은 이미 날짜 · 표식째 몸에 남는다(T1133) — 그 짐을 내릴 전쟁만 없었다(일관된 물리 엔티티 캐논).
