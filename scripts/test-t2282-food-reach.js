@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4
-// === scripts/test-t2282-food-reach.js — 배고픈데 먹을 것이 안 보일 때: 걸어서 닿는 먹을 것 → 낚시 → 마을 부탁 (T2282 · PM 결정 · 손잡이 없음 · 값 무변) ==========
+// @bait 3
+// === scripts/test-t2282-food-reach.js — 배고픈데 먹을 것이 안 보일 때: 걸어서 닿는 먹을 것 → 마을 부탁 (T2282 · PM 결정 · 손잡이 없음 · 값 무변) ==========
 // ★왜 [지시 T2282 · S8 T2261] 덤불 열매가 안 열리는 겨울 새 손님 셋이 한 시간 동안 0 kcal · 「지금 할 일」은 31 · 38 · 34분 동안
-//   "둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오."만 말했다(낚시 · 마을 부탁을 권하지 않음). 서버 칸 물음(T2262 `reach_ask`)에 먹을 것 · 낚을 물 갈래를 더한다.
+//   "둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오."만 말했다(낚시 · 마을 부탁을 권하지 않음). 서버 칸 물음(T2262 `reach_ask`)에 먹을 것 갈래를 더한다(낚시 사다리는 끊는 규칙으로 뺌 — 보고/T2282).
 // 가. 서버(존 아이 · 새 세계 · 쉼터 백필 · 쉼터 문 앞 손님마다):
 //   ① 먹을 것 — 서버 걸음 = 하네스 따로 짠 길(8방 · 대각 모서리 자르기 금지 · 땅 + 벽 · 155걸음)로 닿는 가장 가까운 먹을 것 자연물
 //      (전리품 `lootOfResource` 에 허기가 오르는 것이 있는 종류 · hp > 0 · 철 밖 `wsOff` 아님 · 남의 마을 땅 밖) · 답 `res` = 그 종류(없으면 둘 다 없음)
 //   ② ★철 밖 군락이 있는 세계(전제) — 철 밖을 셈에 넣으면 걸음이 달라지는 손님이 있다(그래도 ① 이 맞음)
-//   ③ 낚을 물 — 서버 걸음 = 하네스 길로 닿는 "네 이웃에 낚을 물 칸(`isWaterTileLocal` · `Fishing.spotAt(..).water`)" 칸
 // 나. 클라 칸(vm · `onbNextPlan`):
 //   ④ 먹을 것 답 → "걸어서 닿는 덤불은 ○으로 n걸음입니다. 덤불 곁에서 [E] 키로 열매를 얻어 가방에서 드십시오." · 군락은 동사 이름표
-//   ⑤ 먹을 것 없음 + 본 낚을 물 → 낚시 사다리 첫 걸음(재료) · 낚싯대를 든 채 본 물 없음 + 낚을 물 답 → "걸어서 닿는 낚을 물은 …" · 가방의 날 물고기 → 굽기 먼저
-//   ⑥ 먹을 것 · 낚을 물 다 없음 + 부탁 삯이 먹을 것 → 부탁 · 셋 다 없음 → 종전 "조금 걸어 보십시오" · 먹을 것 답 전(첫 물음) → 종전 글 · 낚을 물은 안 물음
-// 미끼: ㉠ 철 밖 군락도 셈 → ① 빨강 · ㉡ 답에 종류(`res`)를 안 실음 → ① 빨강 · ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강 · ㉣ 낚을 물을 먹을 것 답 전에 물음 → ⑥ 빨강
+//   ⑤ 먹을 것 답 없음 + 본 낚을 물이 있어도 낚시 사다리는 안 냄(뺌)
+//   ⑥ 먹을 것 답 없음 + 부탁 삯이 먹을 것 → 부탁 · 둘 다 없음 → 종전 "조금 걸어 보십시오" · 먹을 것 답 전(첫 물음) → 종전 글
+// 미끼: ㉠ 철 밖 군락도 셈 → ① 빨강 · ㉡ 답에 종류(`res`)를 안 실음 → ① 빨강 · ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -31,7 +30,6 @@ const BAITS = {
 };
 const CBAITS = {
   c1: ['  if (RF && RF.ok && RF.res) {', '  if (false) {'],
-  c2: ['  if (RF && !RF.ok) {\n    const ck = onbCookStep(I, K);', '  if (!(RF && RF.ok)) {\n    const ck = onbCookStep(I, K);'],
 };
 const CAP = 155;   // = 서버 T2190_FAR_STEPS(아래 [전제]에서 글자로 맞춤)
 
@@ -56,7 +54,6 @@ async function child(arm) {
     for (let k = 0; k < 12; k++) { const r = H._shelterBackfill(); if (!(r.left > 0)) break; await sleep(600); }
     const all = (SV.clientVillages() || []).filter((v) => { try { return !!SV.shelterOf(v.id); } catch (e) { return false; } });
     for (const v of all) { const sh = SV.shelterOf(v.id); H._t2182Wake(sh.x, sh.y); }   // 쉼터 둘레 청크를 먼저 다 깨움(자원 · 철 칸이 선 뒤에 셈)
-    const TER = require(path.join(ROOT, 'server', 'terrain')), FISH = require(path.join(ROOT, 'server', 'fishing'));   // 존과 같은 모듈 판
     const C = (t) => t * 32 + 16;
     const pass = (tx, ty, nx, ny) => !H.isTerrainBlockedLocal(C(nx), C(ny)) && !H.isBlockedByWall(C(nx), C(ny), C(tx), C(ty), 0);
     function walk(x, y, hit) {   // 8방 · 대각은 두 곧은 이웃도 지나야 · CAP 걸음(T2262 하네스와 같은 짜임)
@@ -91,9 +88,6 @@ async function child(arm) {
       }
       return M;
     };
-    const sea = H._fishSea();
-    const fishW = (tx, ty) => H.isWaterTileLocal(C(tx), C(ty)) && !!FISH.spotAt(TER, 'hanbando', C(tx), C(ty), sea).water;
-    const fishHit = (tx, ty) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => fishW(tx + a, ty + b));
     async function ask(p, kind) {
       H._t2262Last.delete(p.playerId + '|' + kind);
       const n0 = p.got.length; H._t2262Ask(p, { kind });
@@ -106,9 +100,9 @@ async function child(arm) {
       const sh = SV.shelterOf(v.id); g.x = sh.x; g.y = sh.y;
       H._t2182Wake(sh.x, sh.y);
       const FC = foodCells(sh.x, sh.y, false), FO = foodCells(sh.x, sh.y, true);
-      const rf = walk(sh.x, sh.y, (tx, ty) => FC.get(tx * 131072 + ty) || null), ro = walk(sh.x, sh.y, (tx, ty) => FO.get(tx * 131072 + ty) || null), rs = walk(sh.x, sh.y, fishHit);
-      const A = await ask(g, 'food'), F = await ask(g, 'fish');
-      out.rows.push({ name: v.name, food: A, ref: rf ? { s: Math.max(1, Math.round(rf.d)), t: rf.h } : null, refOff: ro ? Math.max(1, Math.round(ro.d)) : null, fish: F, refFish: rs ? Math.max(1, Math.round(rs.d)) : null });
+      const rf = walk(sh.x, sh.y, (tx, ty) => FC.get(tx * 131072 + ty) || null), ro = walk(sh.x, sh.y, (tx, ty) => FO.get(tx * 131072 + ty) || null);
+      const A = await ask(g, 'food');
+      out.rows.push({ name: v.name, food: A, ref: rf ? { s: Math.max(1, Math.round(rf.d)), t: rf.h } : null, refOff: ro ? Math.max(1, Math.round(ro.d)) : null });
     }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 600); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
@@ -155,18 +149,14 @@ function clientRun(src) {
   r.grove = txt(pg); r.groveOk = r.grove === '배가 고픕니다. 걸어서 닿는 버섯밭은 북쪽으로 12걸음입니다. 버섯밭 곁에서 [E] 키로 버섯 따기를 하십시오. 버섯을 얻습니다.';
   const fw = { x: me.x + 5 * CELL, y: me.y, d: 5 * CELL };
   const pf = plan(base({ reach: RH({ food: { ok: false } }), fishWater: () => fw, bag: { twig: 1 } }));
-  r.fishMat = txt(pf); r.fishMatOk = pf.body === 'hunger' && r.fishMat.indexOf('배가 고픕니다. 물가에서 물고기를 낚아 먹을 수 있습니다. 막대 낚싯대를 만들려면 잔가지 2개와 풀 2개가 있어야 합니다. 지금 잔가지 1개, 풀 0개가 있습니다.') === 0;
-  const pr = plan(base({ reach: RH({ food: { ok: false }, fish: { ok: true, dir: '해 뜨는 쪽', steps: 22, around: false } }), fishWater: () => null, tools: [{ id: 't1', type: 'crude_rod' }], held: 't1' }));
-  r.fishReach = txt(pr); r.fishReachOk = !pr.target && r.fishReach === '배가 고픕니다. 걸어서 닿는 낚을 물은 해 뜨는 쪽으로 22걸음입니다. 물가에 서서 낚싯줄을 던지십시오. 던지기는 [Shift F] 키입니다.';
-  const pc = plan(base({ reach: RH({ food: { ok: false } }), bag: { fish_carp: 1 }, cookRecipes: { fish_cooked: { forItem: 'fish_carp', cost: {}, label: '구운 생선' } }, myFire: { x: me.x + 10, y: me.y, lit: true } }));
-  r.cook = txt(pc); r.cookOk = r.cook.indexOf('가방의 잉어를 구워 드십시오.') >= 0;
-  const pb = plan(base({ reach: RH({ food: { ok: false }, fish: { ok: false } }), fishWater: () => null, boardFood: () => 'berry' }));
+  r.noFish = txt(pf); r.noFishOk = r.noFish === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.';
+  const pb = plan(base({ reach: RH({ food: { ok: false } }), boardFood: () => 'berry' }));
   r.board = txt(pb); r.boardOk = r.board.indexOf('을 채우면 먹을 것을 받습니다(열매)') >= 0;
-  const pn = plan(base({ reach: RH({ food: { ok: false }, fish: { ok: false } }), fishWater: () => null }));
+  const pn = plan(base({ reach: RH({ food: { ok: false } }) }));
   r.none = txt(pn); r.noneOk = r.none === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.';
   asked.length = 0;
   const pw = plan(base({ reach: RH({}), fishWater: () => null }));
-  r.wait = txt(pw); r.waitOk = r.wait === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.' && asked.indexOf('food') >= 0 && asked.indexOf('fish') < 0;
+  r.wait = txt(pw); r.waitOk = r.wait === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.' && asked.indexOf('food') >= 0;
   r.asked = asked.slice();
   return r;
 }
@@ -177,12 +167,10 @@ ok(LB.count(SRC, `const T2190_FAR_STEPS = ${CAP};`) === 1, '[전제] 하네스 �
 const CR = clientRun(LSRC);
 ok(CR.foodOk, '④ 먹을 것 답 → 걸어서 닿는 덤불 쪽 · 돌아 · 걸음 + [E] 로 열매', CR.food);
 ok(CR.groveOk, '④ 군락 답 → 동사 이름표(버섯 따기)', CR.grove);
-ok(CR.fishMatOk, '⑤ 먹을 것 없음 + 본 낚을 물 → 낚시 사다리 첫 걸음(재료 · 지금 가진 수)', CR.fishMat);
-ok(CR.fishReachOk, '⑤ 낚싯대를 든 채 본 물 없음 + 낚을 물 답 → 걸어서 닿는 낚을 물', CR.fishReach);
-ok(CR.cookOk, '⑤ 가방의 날 물고기 → 굽기 먼저', CR.cook);
-ok(CR.boardOk, '⑥ 먹을 것 · 낚을 물 다 없음 + 부탁 삯이 먹을 것 → 부탁', CR.board);
-ok(CR.noneOk, '⑥ 셋 다 없음 → 종전 "조금 걸어 보십시오"', CR.none);
-ok(CR.waitOk, '⑥ 먹을 것 답 전(첫 물음) → 종전 글 · 낚을 물은 안 물음', `${CR.wait} · 물음 ${JSON.stringify(CR.asked)}`);
+ok(CR.noFishOk, '⑤ 먹을 것 답 없음 + 본 낚을 물 — 낚시 사다리를 안 냄(끊는 규칙으로 뺌)', CR.noFish);
+ok(CR.boardOk, '⑥ 먹을 것 답 없음 + 부탁 삯이 먹을 것 → 부탁', CR.board);
+ok(CR.noneOk, '⑥ 둘 다 없음 → 종전 "조금 걸어 보십시오"', CR.none);
+ok(CR.waitOk, '⑥ 먹을 것 답 전(첫 물음) → 종전 글 · 먹을 것을 물음', `${CR.wait} · 물음 ${JSON.stringify(CR.asked)}`);
 
 function run(arm) {
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, '--child', arm], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 900000 });
@@ -201,15 +189,12 @@ const foodBad = (o) => rows(o).filter((r) => !(r.ref == null ? (r.food && r.food
 ok(foodSame(R), '① 먹을 것 — 서버 걸음 · 종류 = 하네스 길(철 밖 뺌 · 남의 땅 뺌 · 없으면 둘 다 없음)', `닿음 ${rows(R).filter((r) => r.ref != null).length}/${rows(R).length} · 어긋남 ${JSON.stringify(foodBad(R))}`);
 const offDiff = (o) => rows(o).filter((r) => r.refOff != null && (r.ref == null || r.ref.s !== r.refOff));
 ok(R.offN > 0 && offDiff(R).length >= 1, '② ★철 밖 군락이 있는 세계 — 철 밖을 셈에 넣으면 걸음이 달라지는 손님이 있다', `철 밖 개체 ${R.offN} · 달라지는 손님 ${offDiff(R).length}`);
-const fishSame = (o) => rows(o).length >= 40 && rows(o).every((r) => (r.refFish == null ? !!(r.fish && r.fish.ok === false) : !!(r.fish && r.fish.ok && r.fish.steps === r.refFish)));
-ok(fishSame(R), '③ 낚을 물 — 서버 걸음 = 하네스 길(네 이웃 낚을 물 칸)', `닿음 ${rows(R).filter((r) => r.refFish != null).length}/${rows(R).length} · 어긋남 ${JSON.stringify(rows(R).filter((r) => !(r.refFish == null ? (r.fish && r.fish.ok === false) : (r.fish && r.fish.ok && r.fish.steps === r.refFish))).map((r) => [r.name, r.refFish, r.fish && r.fish.steps]).slice(0, 4))}`);
 console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && !foodSame(O.b1), '미끼 ㉠ 철 밖 군락도 셈 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${JSON.stringify(foodBad(O.b1))}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && !foodSame(O.b2), '미끼 ㉡ 답에 종류(res)를 안 실음 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(foodBad(O.b2))}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
   const n = LB.count(LSRC, a), cr = n === 1 ? clientRun(LSRC.split(a).join(b)) : {};
   if (k === 'c1') ok((n) === 1 && (!cr.foodOk && !cr.groveOk), '미끼 ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.food}`);
-  if (k === 'c2') ok((n) === 1 && (!cr.waitOk), '미끼 ㉣ 낚을 물을 먹을 것 답 전에 물음 → ⑥ 빨강 — 바꾼 자리 1곳', `${n} · ${JSON.stringify(cr.asked)}`);
 }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
