@@ -8,5 +8,5 @@ unset T2015_PICK_NOCAP T2004_FAKE
 [ "$arm" = fake ] && export T2004_FAKE=rice
 node scripts/server-baseline-check.js 계측/서버기준선_2026-12-14_ring.json --vclock --plan $seed:400 --par 1 > $O/$arm-$seed.txt 2>&1
 echo "rc=$?" >> $O/$arm-$seed.txt
-d=$(grep -o '판 /tmp/sbc-[A-Za-z0-9]*' $O/$arm-$seed.txt | head -1 | cut -c3-)
+d=$(grep -o '판 /tmp/sbc-[A-Za-z0-9]*' $O/$arm-$seed.txt | head -1 | sed "s#^판 ##")
 [ -n "$d" ] && { cp $d/sbc-$seed.json $O/sbc-$arm-$seed.json 2>/dev/null; cp $d/sbc-$seed.fd-deaths.json $O/fd-$arm-$seed.json 2>/dev/null; rm -f $d/*.db*; }
