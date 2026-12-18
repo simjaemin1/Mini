@@ -293,7 +293,7 @@ console.log('\n⑤b 나무꾼 몸(`T325_WOOD_ACT` 의 스윙) — 같은 함수 
   const S20 = FW0.sectionCm2(20, 'tree', 'oak', 1, 3), n = (b, k) => FW0.hitsToFell(S20, FW0.perHit(b, k), 0);
   ok(n('iron', 0) < n('stone', 0) && n('stone', 1) < n('stone', 0) && n('bare', 0) > n('stone', 0) && Math.abs(FW0.A0.bare - 8 * 0.25 / 1.4) < 1e-12, '같은 그루: 철 < 돌 · 숙련 ↑ → 타 ↓ · 맨손 > 돌(8 × 0.25/1.4)', `r20 타 수 철 ${n('iron', 0)} · 돌 ${n('stone', 0)} · 돌 숙련 ${n('stone', 1)} · 맨손 ${n('bare', 0)}`);
   ok(/t1616HitsOf: T1616_FELL_WORK \? \(/.test(Z) && /\) : null,/.test(Z.slice(Z.indexOf('t1616HitsOf:'), Z.indexOf('t1616HitsOf:') + 400)), '끔 = 존이 문을 null 로 건다(몸은 이 문을 안 부른다)');
-  ok(VS.includes("npc._jobT = now + (6000 + (h % 5) * 1000) / t1295S(npc);   // ★[T1316] 같은 축(끔 = ÷ 1)") && (VS.match(/state\.deps\.t1616HitsOf/g) || []).length === 3, '끔 — 몸의 옛 스윙 줄(6000 + (h % 5) × 1000) 그대로 · 새 줄은 문이 있을 때만(주석 · 검사 · 부름 셋)');
+  ok(VS.includes("npc._jobT = now + (6000 + (h % 5) * 1000) / t1295S(npc);   // ★[T1316] 같은 축(끔 = ÷ 1)") && (VS.match(/state\.deps\.t1616HitsOf/g) || []).length === 5 && VS.includes("if (job === 'lumberjack' && state.deps.t1616HitsOf) {"), '끔 — 몸의 옛 스윙 줄(6000 + (h % 5) × 1000) 그대로 · 새 줄은 문이 있을 때만(주석 · 검사 · 부름 셋 + [T2269] T2183 곁일 나무꾼 갈래의 검사 · 부름 둘 — f39b3d84b · 그 갈래도 문이 있을 때만)');
   ok(/npc\._jobT = now \+ _n \* 1000 \/ t1295S\(npc\)/.test(VS), '켬 — 스윙 길이 = 타 수 × 1000 ms(플레이어와 같은 박자) ÷ 같은 t1295S 축');
 }
 
