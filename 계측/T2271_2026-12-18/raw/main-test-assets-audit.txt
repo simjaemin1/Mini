@@ -1,0 +1,27 @@
+  ✓ ① 없는 참조 0 — 닿는 표가 가리키는 키마다 파일이 있다  표 7개 · 키 1053 전수 확인
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '@cwasm/webp'
+Require stack:
+- /dev/shm/main/scripts/asset-lock.js
+- /dev/shm/main/scripts/test-assets-audit.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at decodeImage (/dev/shm/main/scripts/asset-lock.js:97:31)
+    at pixelHash (/dev/shm/main/scripts/asset-lock.js:101:14)
+    at Object.lockValue (/dev/shm/main/scripts/asset-lock.js:122:38) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/dev/shm/main/scripts/asset-lock.js',
+    '/dev/shm/main/scripts/test-assets-audit.js'
+  ]
+}
+
+Node.js v22.23.5

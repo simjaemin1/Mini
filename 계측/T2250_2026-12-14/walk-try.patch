@@ -1,0 +1,237 @@
+diff --git a/public/client/70-lobby.js b/public/client/70-lobby.js
+index 828f643c3..5c3f9b37c 100644
+--- a/public/client/70-lobby.js
++++ b/public/client/70-lobby.js
+@@ -815,9 +815,16 @@ function onbLookTxt(I, noun, cut, land) {
+   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+   const awayTxt = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+   return land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
+-    : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
++    : cut ? onbCutTxt(I, noun)
+     : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
+ }
++//   ★[T2250 · PM 결정] 본 칸 안에 걸어 닿는 것이 없을 때 — 지어내지 않고 물가를 따라 갈 쪽(걸음이 닿은 칸 가운데 안 본 칸에 붙은 가장 먼 칸 · `I.walkShore`) · 못 정하면 종전 글
++function onbCutTxt(I, noun) {
++  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
++  const sh = I.walkShore ? I.walkShore() : null, d = (sh && I.words && I.me) ? I.words(sh.x - I.me.x, sh.y - I.me.y) : '';
++  return d ? `보이는 ${noun}${jo(noun, '은', '는')} 물 건너라 닿지 않습니다. 물가를 따라 ${d}으로 걸어 보십시오.`
++    : `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`;
++}
+ // 한 칸의 글자 — { stage: 'tool', item, guide, target: null, step } | null. 문장 틀은 서버 거절 문장(T1065 · `doCraft`)의 꼴 그대로.
+ function onbToolPlan(I) {
+   const T = (I && I.toolCfg) || null;
+@@ -1064,7 +1071,7 @@ function onbBodyPlan(I, K) {
+   const noun = r ? ko(r.type) : '먹을 것';
+   const away = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+   const look = r && r.land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${away(r.land)}조금 걸어 보십시오.`
+-    : r && r.cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
++    : r && r.cut ? onbCutTxt(I, noun)
+     : `둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.`;
+   return { stage: 'eat', item: '먹을 것 찾기', body: 'hunger', target: null, where: null, guide: [`배가 고픕니다. ${look}`] };
+ }
+@@ -1454,6 +1461,9 @@ function onbWordsWhere(I, noun, t) {
+   const dx = t.x - I.me.x, dy = t.y - I.me.y;
+   const steps = Math.round(Math.hypot(dx, dy) / cell);
+   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
++  //   ★[T2250] 곧게는 막혔지만 걸어 닿는 것 — 그 길의 첫 굽이 쪽 + 걸음 거리("○은 ○쪽으로 돌아 ○걸음입니다")
++  const wv = I.walkVia ? I.walkVia(t) : null;
++  if (wv && wv.via) { const d = W(wv.via.x - I.me.x, wv.via.y - I.me.y); return { text: `${noun}${jo(noun, '은', '는')} ${d}으로 돌아 ${wv.steps}걸음입니다.`, dir: d, steps: wv.steps, via: true }; }
+   if (steps <= nearN) return { text: `${noun}${jo(noun, '이', '가')} 바로 앞입니다.`, dir: null, steps };
+   const d = W(dx, dy);
+   return { text: `${noun}${jo(noun, '은', '는')} ${d}으로 ${steps}걸음입니다.`, dir: d, steps };
+@@ -1540,6 +1550,7 @@ function onbNextInputs() {
+     fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
+     myFire: onbMyFire(c),
+     nearRes: (types) => onbNearRes(c, types),
++    walkVia: (t) => onbWalkViaOf(t), walkShore: () => onbWalkShoreOf(),   // ★[T2250] 걸어서 닿나 — 첫 굽이 · 물가를 따라 갈 쪽(onbNearRes 가 돌린 걸음 한 번)
+     nearReed: () => onbReedNear(c),   // ★[T2212] 맨손 E 가 갈대를 베는 물가 자리(본 칸 · 곧게 닿는 것 먼저)
+     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
+     // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
+@@ -1594,6 +1605,7 @@ function onbBoardFood() {
+ //   닿는 거리(48 px) 안 자연물이 그 물보다 가깝지 않은 자리(`WaterE.resFirst` 거짓 = 서버가 자연물 대신 갈대를 고르는 자리 · T2208 공용 정본) · 병(물병)을 들면 서버가 물을 담으므로 없음.
+ //   서버가 "갈대 군락은 다 훑었습니다"라 한 칸은 한동안 뒤로(받은 알림 글만 읽음 · 서버 바닥에서 만땅까지 `FORAGE_REFILL_MIN` 3분과 같은 3분 · 새 메시지 칸 0).
+ //   → { x, y, d, type: 'reed', reed: true } | { …, cut: true } | { …, land } | null — 곧게 닿고 땅 밖인 것 먼저(`onbNearRes` 와 같은 차례).
++const ONB_REED_WALK_N = 24;   // [T2250] 곧게 막힌 갈대 자리 가운데 걸어 볼 것(가까운 고리부터)
+ const ONB_REED_ITEM = 'fiber', ONB_REED_NOUN = '갈대 물가', ONB_REED_R = 40, ONB_REED_DRY_MS = 180000, ONB_E_RANGE = 48;
+ const ONB_REED_ACT = ' 키로 갈대를 베십시오(한 번에 풀 1개).';
+ function onbReedTxt(L, jo) { return `${L}${jo(L, '은', '는')} 물가 갈대에서도 얻습니다. 물가에 서서 `; }
+@@ -1613,7 +1625,7 @@ function onbReedNear(c) {
+   if (!W || !me || !c || !c.meta || typeof isWaterAtAbs !== 'function') return null;
+   if (typeof inventory !== 'undefined' && inventory && (inventory.water_bottle || 0) >= 1) return null;   // 병 — 서버 `Forage.sourceAt` ⓪-c 가 물을 담는다
+   const now = Date.now(), qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);   // [T1310 클라 시계] 다시 찾는 간격 · 바닥 칸 3분만
+-  if (onbReedMemo && onbReedMemo.qx === qx && onbReedMemo.qy === qy && now - onbReedMemo.t < 1000) return onbReedMemo.r;
++  if (onbReedMemo && onbReedMemo.qx === qx && onbReedMemo.qy === qy && now - onbReedMemo.t < 1000) { const F = onbWalkMemo; if (F && onbReedMemo.via && onbReedMemo.r) F.via.set(Math.round(onbReedMemo.r.x) + ',' + Math.round(onbReedMemo.r.y), onbReedMemo.via); return onbReedMemo.r; }
+   const sea = (typeof sfxSeaAt === 'function') ? sfxSeaAt : () => false;
+   const fresh = (x, y) => isWaterAtAbs(x, y) && !sea(x, y);
+   const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : () => false;
+@@ -1625,7 +1637,7 @@ function onbReedNear(c) {
+   const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
+   const clear = (x, y, d) => { for (let s = 32; s < d - 32; s += 32) if (blocked(me.x + (x - me.x) * s / d, me.y + (y - me.y) * s / d)) return false; return true; };
+   const rank = (t) => (t.land ? 2 : t.cut ? 1 : 0);
+-  let best = null;
++  let best = null; const cuts = [];
+   for (let k = 0; k <= ONB_REED_R; k++) {
+     if (best && !best.cut && !best.land && k * 32 - 32 > best.d) break;   // 더 먼 고리는 지금 것보다 멂
+     for (let dy = -k; dy <= k; dy++) for (let dx = -k; dx <= k; dx++) {
+@@ -1642,12 +1654,20 @@ function onbReedNear(c) {
+       if (W.resFirst(dR, dW)) continue;   // 서버는 여기서 자연물을 캔다
+       const d = Math.hypot(x - me.x, y - me.y);
+       const t = { x, y, d, type: 'reed', reed: true };
+-      if (!clear(x, y, d)) t.cut = true;
++      if (!clear(x, y, d)) { t.cut = true; if (cuts.length < ONB_REED_WALK_N) cuts.push(t); }   // ★[T2250] 곧게 막힌 자리는 모아 두었다가 아래에서 한 번 걸어 본다
+       const L = onbLandAt(c, x, y, myVid); if (L) t.land = L;
+       if (!best || rank(t) < rank(best) || (rank(t) === rank(best) && d < best.d)) best = t;
+     }
+   }
+-  onbReedMemo = { qx, qy, t: now, r: best };
++  //   ★[T2250] 곧게 닿는 갈대 자리가 없으면 곧게 막힌 자리들을 한 번 걸어 본다(선 칸 그 자체가 곁 · 가장 가까운 걸음) — 닿으면 그 자리 · 첫 굽이
++  if ((!best || best.cut) && cuts.length) {
++    const F = onbWalkFind(me, 32, cuts.map((q) => ({ x: q.x, y: q.y, rr: 0, wet: false }))), w = F && F.hit[0];
++    if (w) { const q = cuts[w.g]; best = Object.assign({}, q, { d: w.d * 32, cut: false, _via: onbWalkBend(w.path, (bx, by) => clear(bx, by, Math.hypot(bx - me.x, by - me.y))), _steps: Math.round(w.d) }); delete best.cut; }
++  }
++  const via = (best && best._via) ? { via: best._via, steps: best._steps } : null;
++  if (via) { const F = onbWalkMemo; if (F) F.via.set(Math.round(best.x) + ',' + Math.round(best.y), via); }
++  if (best) { delete best._via; delete best._steps; }
++  onbReedMemo = { qx, qy, t: now, r: best, via };
+   return best;
+ }
+ let onbWaterMemo = null;
+@@ -1874,11 +1894,88 @@ function onbNearRes(c, types) {
+     return !W2208.resFirst(s, W2208.waterDist(sx, sy, wetFn, cell));
+   } : null;
+   const out = cand.filter((t) => !t.land);
++  //   ★[T2250] 걸어서 닿나 — 걸음 거리 가까운 것 먼저(마른 것 → 물가 것 차례는 그대로) · 곧게 닿으면 종전 글 · 돌아 닿으면 첫 굽이(`onbWalkViaOf`) · 다 못 닿으면 cut
++  const F = (cell > 0 && blocked && out.length) ? onbWalkFind(me, cell, out.map((t) => ({ x: t.x, y: t.y, rr: t.rr, wet: wetAt ? wetAt(t) : false }))) : null;
++  if (F && (F.hit.length || !F.capped)) {
++    const h = F.hit.find((q) => !(wetAt && wetAt(out[q.g]))) || F.hit[0];
++    if (h) {
++      const t = out[h.g];
++      if (!clear(t)) { const v = onbWalkBend(h.path, (x, y) => clear({ x, y, d: Math.hypot(x - me.x, y - me.y), rr: 0 })); onbWalkMemo.via.set(Math.round(t.x) + ',' + Math.round(t.y), { via: v, steps: Math.round(h.d) }); t.walk = Math.round(h.d); }
++      delete t.rr; return t;
++    }
++    const t = out[0]; delete t.rr; t.cut = true; return t;   // 걸음이 상한 전에 다 끝났는데 닿은 후보 0 — 칸 글이 물가를 따라 갈 쪽(`onbWalkShoreOf`)을 말한다
++  }
+   const dry = wetAt ? out.filter((t) => !wetAt(t)).concat(out.filter((t) => wetAt(t))) : out;
+   for (let i = 0; i < dry.length; i++) if (clear(dry[i])) { const t = dry[i]; delete t.rr; return t; }
+   if (out.length) { const t = out[0]; delete t.rr; t.cut = true; return t; }   // 땅 밖 것이 있으나 곧게 안 닿음
+   const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
+ }
++// ══ ★★[T2250 · PM 결정 · T2243 겨울 첫 밤 임업2 "물 건너 … 조금 걸어"에서 약 3분] 걸어서 닿나 ══════════
++//   선 칸에서 넓이 우선 걸음 한 번 — 막힌 칸(걸음 예측 `isTerrainBlockedAtAbs` · 칸 가운데) 빼고 · 여덟 이웃(모서리는 두 곁이 다 열렸을 때만) · 마디 상한 `ONB_WALK_MAX`.
++//   후보(자연물 · 갈대 자리)의 곁 칸(`ONB_WALK_REACH` 안)에 처음 닿으면 거기서 멈춘다(걸음 거리 가까운 것) — 물가 것만 닿았으면 마른 것을 더 찾다가 상한에서 멈춤.
++//   ⚠칸은 클라가 아는 땅(물 · 바위 · 환호 칸 — 걸음 예측이 쓰는 그것)이다. 안개 본 칸(`_seenChunks`)으로 좁히면 밤 판에서 보이는 덤불 · 바위 칸이 본 칸 밖이라
++//     다 "못 닿음"이 됐다(T2250 첫 시안 뒤 판 어촌1 · 임업2 불 0) — 후보가 이미 화면에 그린 것이므로 그 곁까지 걷는 길도 아는 땅으로 본다.
++//   다 못 닿으면(걸음이 상한 전에 다 끝남 = 물에 갇힘) 물가 칸(물에 붙은 닿은 칸) 가운데 후보에 가장 가까운 칸 — "물가를 따라 ○쪽으로" · 상한에 걸리면 모름(종전 곧은 가름).
++//   다시 도는 때 = 선 칸이 바뀌거나 후보 묶음이 바뀔 때만(같은 칸 · 같은 후보면 기억). 순수 클라 · 서버 싣는 것 0 · 새 문턱은 아래 이름 상수뿐.
++const ONB_WALK_MAX = 3000, ONB_WALK_REACH = 40, ONB_WALK_DIAG = Math.SQRT2;   // 마디 상한(브라우저 한 번 8 ms 안 — T2250 판 마디당 약 2 µs) · 자연물 곁에 선 것으로 치는 거리(px · 서버 닿는 거리 48 의 안쪽 = onbNearRes 와 같은 값) · 모서리 한 걸음
++let onbWalkMemo = null;   // { qx, qy, cell, runs: Map(후보 열쇠 → 결과), via: Map(목표 자리 → { via, steps }), shore }
++const onbWalkStat = { runs: 0, ms: [], nodes: [] };   // 판틀 · 하네스가 읽는 걸음 돌리기 값(한 번 ms · 마디 수)
++if (typeof window !== 'undefined') window.__onbWalkStat = onbWalkStat;
++// goals: [{ x, y, rr, wet }] 절대 → { hit: [{ g 차례, d 걸음, path 칸 줄(절대 가운데) }], shore: { x, y } | null, capped }
++function onbWalkFind(me, cell, goals) {
++  if (!me || !(cell > 0) || typeof isTerrainBlockedAtAbs !== 'function' || !goals.length) return null;
++  const qx = Math.floor(me.x / cell), qy = Math.floor(me.y / cell);
++  if (!onbWalkMemo || onbWalkMemo.qx !== qx || onbWalkMemo.qy !== qy || onbWalkMemo.cell !== cell) onbWalkMemo = { qx, qy, cell, runs: new Map(), via: new Map(), shore: null };
++  const key = goals.map((g) => Math.round(g.x) + ',' + Math.round(g.y)).join('|');
++  if (onbWalkMemo.runs.has(key)) return onbWalkMemo.runs.get(key);
++  const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();   // [T1310 클라 시계] 걸음 돌리기 한 번 잰 값(판틀 · 하네스가 읽음)
++  const K = (ax, ay) => ax * 65536 + ay;
++  const goalAt = new Map();   // 곁 칸 → 후보 차례들
++  goals.forEach((g, gi) => { const reach = (g.rr || 0) + ONB_WALK_REACH, k = Math.ceil(reach / cell), cx = Math.floor(g.x / cell), cy = Math.floor(g.y / cell);
++    for (let y = cy - k; y <= cy + k; y++) for (let x = cx - k; x <= cx + k; x++) { if (Math.hypot(x * cell + cell / 2 - g.x, y * cell + cell / 2 - g.y) > reach + cell / 2) continue; const q = K(x, y); if (!goalAt.has(q)) goalAt.set(q, []); goalAt.get(q).push(gi); } });
++  const stC = new Map(), blk = (ax, ay) => { const q = K(ax, ay); let v = stC.get(q); if (v === undefined) { v = !!isTerrainBlockedAtAbs(ax * cell + cell / 2, ay * cell + cell / 2); stC.set(q, v); } return v; };
++  const dist = new Map(), par = new Map(), Q = [];
++  dist.set(K(qx, qy), 0); Q.push(qx, qy);
++  let qh = 0, nodes = 0, dryHit = false, capped = false; const hit = new Map();
++  const shoreC = [];
++  while (qh < Q.length) {
++    if (nodes >= ONB_WALK_MAX) { capped = true; break; }
++    const ux = Q[qh++], uy = Q[qh++], uq = K(ux, uy), du = dist.get(uq); nodes++;
++    const gs = goalAt.get(uq);
++    if (gs) for (const gi of gs) if (!hit.has(gi)) { hit.set(gi, { g: gi, d: du, q: uq }); if (!goals[gi].wet) dryHit = true; }
++    if (dryHit) break;
++    let wetEdge = false;
++    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
++      if (!dx && !dy) continue;
++      const vx = ux + dx, vy = uy + dy;
++      if (blk(vx, vy)) { if (!dx || !dy) wetEdge = true; continue; }
++      const vq = K(vx, vy); if (dist.has(vq)) continue;
++      if (dx && dy && (blk(ux + dx, uy) || blk(ux, uy + dy))) continue;
++      dist.set(vq, du + (dx && dy ? ONB_WALK_DIAG : 1)); par.set(vq, uq); Q.push(vx, vy);
++    }
++    if (wetEdge) shoreC.push(ux, uy);
++  }
++  const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;   // [T1310 클라 시계] 위 t0 의 짝
++  onbWalkStat.runs++; if (onbWalkStat.ms.length < 4000) { onbWalkStat.ms.push(+ms.toFixed(2)); onbWalkStat.nodes.push(nodes); }
++  const xy = (q) => ({ x: Math.floor(q / 65536) * cell + cell / 2, y: (q % 65536) * cell + cell / 2 });
++  const out = { hit: [...hit.values()].sort((a, b) => a.d - b.d).map((h) => { const path = []; for (let u = h.q; u !== undefined; u = par.get(u)) path.push(xy(u)); path.reverse(); return { g: h.g, d: h.d, path }; }), shore: null, capped };
++  if (!out.hit.length && !capped && shoreC.length) {   // 물에 갇힘 — 물가 칸 가운데 가장 가까운 후보에 가장 가까운 칸(걸을수록 바뀌지 않게 — 가장 먼 칸은 걸음마다 반대쪽으로 뒤집혔다)
++    const g0 = goals.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
++    let bi = -1, bd = Infinity; for (let i = 0; i < shoreC.length; i += 2) { const x = shoreC[i] * cell + cell / 2, y = shoreC[i + 1] * cell + cell / 2, d = Math.hypot(x - g0.x, y - g0.y); if (d < bd) { bd = d; bi = i; } }
++    if (bi >= 0 && !(shoreC[bi] === qx && shoreC[bi + 1] === qy)) out.shore = { x: shoreC[bi] * cell + cell / 2, y: shoreC[bi + 1] * cell + cell / 2 };
++  }
++  onbWalkMemo.runs.set(key, out); onbWalkMemo.shore = out.shore;
++  return out;
++}
++// 길의 첫 굽이 — 선 자리에서 곧게(같은 막힘 술어) 닿는 마지막 길 칸
++function onbWalkBend(path, clearTo) {
++  let last = path[0];
++  for (let k = 1; k < path.length; k++) { if (!clearTo(path[k].x, path[k].y)) break; last = path[k]; }
++  return last;
++}
++// 칸 글이 읽는 것 — 목표 자리(절대) → { via 첫 굽이, steps 걸음 } | null · 물가를 따라 갈 쪽(못 닿을 때)
++function onbWalkViaOf(t) { const F = onbWalkMemo; if (!F || !t) return null; return F.via.get(Math.round(t.x) + ',' + Math.round(t.y)) || null; }
++function onbWalkShoreOf() { const F = onbWalkMemo; return (F && F.shore) || null; }
+ function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+ // ★★[T2202 덧 · PM 카드] 짐 한 줄 — 걸음 배수가 0.8 아래(서버 무게 곡선 `carry.js MOVE_CURVE` 의 1.5배 칸 = 0.8 · 카드 문턱)면 "짐 n kg(가벼울 때 25 kg) — 걸음이 느립니다" +
+ //   터 걸음에 터 값을 다 들었으면 "터 값은 한 번에 들고 가야 합니다"(내려놓으라고 하지 않는다) · 아니면 "안 쓰는 것은 내려놓거나 곳간 · 상자에". 순수 함수 · 새 규칙 0 → 글 | ''.
+diff --git a/scripts/test-t2138-fire-steps.js b/scripts/test-t2138-fire-steps.js
+index 64b91ded0..f47a0c0f9 100644
+--- a/scripts/test-t2138-fire-steps.js
++++ b/scripts/test-t2138-fire-steps.js
+@@ -198,10 +198,35 @@ function clientChecks(src) {
+     C.__c = conn;
+     const a = vm.runInContext("onbNearRes(__c, ['rock'])", C);
+     C.isTerrainBlockedAtAbs = (x, y) => (y < 900 && y > 800) || (x > 1200 && x < 1300);
++    vm.runInContext('onbWalkMemo = null', C);   // [T2250] 걸음 돌리기 기억은 선 칸 · 본 칸 덩이 수로만 다시 돈다 — 하네스가 막힘 술어를 바꾸면 지운다
+     const b = vm.runInContext("onbNearRes(__c, ['rock'])", C);
+     r.near = !!a && a.x === 1500 && !a.cut && !!b && b.x === 1000 && b.cut === true;
+     txt.near = JSON.stringify([a, b]);
+   }
++  {   // ★[T2250 · PM 결정] 걸어서 닿나 — 팔 셋(제품 `onbNearRes` · `onbWordsWhere` · `onbCutTxt` 그대로 · 막힘 술어만 하네스 것)
++    const I0 = () => ({ me: { x: 1000, y: 1000 }, words: DW.dirWord, wordsCell: 32, wordsNear: 10, walkVia: (t) => vm.runInContext('onbWalkViaOf', C)(t), walkShore: () => vm.runInContext('onbWalkShoreOf', C)() });
++    const run = (res, blk, seen) => { C.__c = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, resources: new Map(res.map((q, i) => [i + 1, Object.assign({ hp: 5, r: 10 }, q)])) };
++      C.myAbsPredicted = { x: 1000, y: 1000 }; C.CL_BUILDING_SIZE = 32; C.isTerrainBlockedAtAbs = blk; C.window._seenChunks = seen || undefined;
++      vm.runInContext('onbWalkMemo = null', C); return vm.runInContext("onbNearRes(__c, ['rock'])", C); };
++    //   ⓐ 곧게 막혔지만 돌아 닿음 — 바로 북쪽 바위(300 px) 앞에 짧은 물(x 900 ~ 1100) → 굽이 쪽 글 "바위는 ○으로 돌아 n걸음입니다"(곧은 북쪽이 아님 · 곧은 9걸음보다 김)
++    const wa = run([{ type: 'rock', x: 1000, y: 700 }], (x, y) => y > 800 && y < 900 && x > 900 && x < 1100);
++    const ta = wa && vm.runInContext('onbWordsWhere', C)(I0(), '바위', { x: wa.x, y: wa.y });
++    const ma = ta && /^바위는 (.+?)으로 돌아 (\d+)걸음입니다\.$/.exec(ta.text);
++    r.walkA = !!wa && !wa.cut && wa.x === 1000 && !!ma && ma[1] !== DW.dirWord(0, -1) && +ma[2] > 9;
++    //   ⓑ 가까운 것은 못 닿고 먼 것은 닿음 — 북쪽 바위(300 px)는 온 줄 물(y 800 ~ 900) 건너 · 동쪽 바위(600 px)는 앞에 짧은 물(y 950 ~ 1050 · x 1200 ~ 1300) → 먼 것을 고르고 돌아 글
++    const wb = run([{ type: 'rock', x: 1000, y: 700 }, { type: 'rock', x: 1600, y: 1000 }], (x, y) => (y > 800 && y < 900) || (x > 1200 && x < 1300 && y > 950 && y < 1050));
++    const tb = wb && vm.runInContext('onbWordsWhere', C)(I0(), '바위', { x: wb.x, y: wb.y });
++    r.walkB = !!wb && wb.x === 1600 && !wb.cut && !!tb && /^바위는 .+으로 돌아 \d+걸음입니다\.$/.test(tb.text);
++    //   ⓒ 다 못 닿음 — 선 자리가 물에 둘러싸인 열 칸 남짓 마른 땅(±160 px 밖은 다 물) · 바위 둘은 물 건너 → 걸음이 상한 전에 끝남 → cut
++    //      · "보이는 바위는 물 건너라 닿지 않습니다. 물가를 따라 북쪽으로 걸어 보십시오."(물가 칸 가운데 가장 가까운 바위(북쪽 300 px)에 가장 가까운 칸 = 북쪽 끝)
++    const wc = run([{ type: 'rock', x: 1000, y: 700 }, { type: 'rock', x: 1500, y: 1000 }], (x, y) => Math.abs(x - 1000) > 160 || Math.abs(y - 1000) > 160);
++    const tc = vm.runInContext('onbCutTxt', C)(I0(), '바위');
++    r.walkC = !!wc && wc.cut === true && tc === `보이는 바위는 물 건너라 닿지 않습니다. 물가를 따라 ${DW.dirWord(0, -1)}으로 걸어 보십시오.`;
++    //   ⓓ 걸음 돌리기 값 — 한 번 ms 를 적는다(브라우저 판은 판틀이 잰다)
++    const ws = vm.runInContext('onbWalkStat', C); r.walkMs = ws.ms.slice();
++    txt.walk = JSON.stringify({ a: ta && ta.text, b: tb && tb.text, c: tc, ms: ws.ms, nodes: ws.nodes });
++    C.window._seenChunks = undefined;
++  }
+   {   // 줍기 갈래 알림(바위 곁 맨손 E — "조잡한 돌괭이가 있어야 돌을 캘 수 있습니다", kind 'gather' · 거절 아님)의 막힘은 불 걸음 뒤로 · 거절 막힘은 종전처럼 맨 먼저
+     const Q = { verb: 'quarry' }, B = { pebble: 3 };
+     const a = plan({ need: Q, needSoft: true, bag: B }), b = plan({ need: Q, needSoft: false, bag: B });
+@@ -225,6 +250,9 @@ const C0 = clientChecks(LOB);
+ ok(C0.r.empty, '★빈손 — 돌도끼 재료 · 모닥불 값 · 가장 가까운 출처(덤불)의 방위 · 걸음 · 덤불을 목표로', C0.txt.empty);
+ ok(C0.r.blind, '★안 보이면 — 지어낸 쪽 0 · "둘레에 보이는 바위가 없습니다. 조금 걸어 보십시오." · 목표 없음', C0.txt.blind);
+ ok(C0.r.peb, '자갈만 모자람 — 바위 곁 · 바위 방위 · 걸음', C0.txt.peb);
++ok(C0.r.walkA, '★[T2250 ⓐ] 곧게 막혔지만 돌아 닿음 — 그 바위를 고르고 "바위는 <첫 굽이 쪽>으로 돌아 n걸음입니다"(곧은 쪽 아님 · 곧은 걸음보다 김)', C0.txt.walk);
++ok(C0.r.walkB, '★[T2250 ⓑ] 가까운 바위는 걸어 못 닿고 먼 바위는 돌아 닿음 — 먼 것을 고름', C0.txt.walk);
++ok(C0.r.walkC, '★[T2250 ⓒ] 본 칸 안에 걸어 닿는 것 0 — cut · "보이는 바위는 물 건너라 닿지 않습니다. 물가를 따라 <쪽>으로 걸어 보십시오."', C0.txt.walk);
+ ok(C0.r.cut1, '★물 건너 — 가장 가까운 바위가 곧게 못 닿으면 닿는 덤불을 가리킨다', C0.txt.cut1);
+ ok(C0.r.cut2 && C0.r.cut3, '★다 물 건너 — 목표 없음 · "물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오."(재료 · 나무 둘 다)', C0.txt.cut2.slice(-60) + ' / ' + C0.txt.cut3.slice(-60));
+ ok(C0.r.near, '★`onbNearRes` — 물 건너 가까운 바위(300 px)를 건너뛰고 곧게 닿는 바위(500 px) · 다 막히면 가장 가까운 것에 cut · 다 캔 것(hp 0) 0', C0.txt.near);
