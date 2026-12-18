@@ -836,7 +836,39 @@ function _t2222Off(r) {
   if (W.mo) { const m = _t2222MonthOf(day); if (m != null) return W.mo.indexOf(m) < 0; }
   return Trees.seasonOfDay(day) !== W.se;
 }
-function _t2222Pickable(list) { return _T2222W.SEASON() ? list.filter((r) => !_t2222Off(r)) : list; }
+function _t2222Pickable(list) { const a = _T2222W.SEASON(), b = _t2261On(); return (a || b) ? list.filter((r) => !(a && _t2222Off(r)) && !(b && _t2261Off(r))) : list; }
+// ★★[T2261 끔 기본] **덤불 열매(산딸기) 철** — 손잡이 `T2261_BERRY_SEASON`('1' 만 켬 · 끔 = 아래 셋이 다 무동작 · 종전 바이트).
+//   고증: 산딸기(Rubus crataegifolius) "열매는 둥글고 6~7월에 붉게 익는다" — 최은영 외, 한국임학회지 105(2):193 (2016) · DOI 10.14578/jkfs.2016.105.2.193.
+//   달은 군락 버섯(T2242)과 같은 자(`events.calendarOf` 의 달 · 화면 달력). 철 밖 덤불은 그대로 서 있고(빈 덤불 그림 없음) ·
+//   E 는 한 줄로 거절 · 몸(NPC)도 못 딴다(`_t2222Pickable`) · 직접 친 몸은 열매 없이 풀 · 잔가지만(`lootOfResource`).
+//   개체 칸은 `bsOff`(군락 `wsOff` 와 따로 — 군락 칸은 "안 보임"으로 읽히는 클라 자리가 여럿이라 섞지 않는다).
+const T2261_BERRY_MO = [6, 7];
+function _t2261On() { return process.env.T2261_BERRY_SEASON === '1'; }
+function _t2261Off(r) {
+  if (!r || r.type !== 'berry_bush' || !_t2261On()) return false;
+  const m = _t2222MonthOf(gameDayNow()); return m != null && T2261_BERRY_MO.indexOf(m) < 0;
+}
+function _t2261Stamp(r) {
+  if (!r || r.type !== 'berry_bush') return false;
+  const off = _t2261Off(r);
+  if (!!r.bsOff === off) return false;
+  if (off) r.bsOff = 1; else delete r.bsOff;
+  return true;
+}
+const _T2261_WHY = `산딸기는 아직 열리지 않았습니다(${T2261_BERRY_MO[0]} ~ ${T2261_BERRY_MO[T2261_BERRY_MO.length - 1]}월에 익습니다).`;
+let _t2261Mo = null; const _t2261Z = { sweeps: 0, rows: 0, changed: 0, ms: 0, last: null };
+//   달이 바뀌는 날 한 번(평시 = 손잡이 읽기 하나 · 켬이면 달 비교 하나) — `_t2222SeasonSweep` 과 같은 자리 · 같은 방송.
+function _t2261Sweep() {
+  const on = _t2261On();
+  if (!on && _t2261Mo === null) return;
+  const key = on ? String(_t2222MonthOf(gameDayNow())) : null;
+  if (key === _t2261Mo) return;
+  const u0 = process.uptime(); _t2261Mo = key;
+  const changed = []; let n = 0;
+  for (const r of resources.values()) { if (r.type !== 'berry_bush') continue; n++; if (_t2261Stamp(r)) changed.push(r); }
+  if (changed.length) { resourcesDirty = true; broadcast({ type: 'resources_spawn', resources: changed }); }
+  _t2261Z.sweeps++; _t2261Z.rows = n; _t2261Z.changed = changed.length; _t2261Z.ms = +((process.uptime() - u0) * 1000).toFixed(2); _t2261Z.last = key;
+}
 //   개체 행에 철 칸(`wsOff` = 1 · 철 밖)을 찍는다 — `_fruitStamp` 와 같은 꼴(바뀌었으면 true · 끔이면 칸을 지운다).
 function _t2222Stamp(r) {
   if (!r || !_T2222S[r.type]) return false;
@@ -1225,6 +1257,7 @@ function activateChunk(cx, cy) {
   for (const r of seedResources.concat(_overflow)) {
     if (resources.has(r.id)) continue;             // ★[T317] 이미 선 개체(이웃이 먼저 켜졌다) — 두 번 안 놓는다
     if (isTerrainBlockedLocal(r.x, r.y)) continue; // 바다 위 자원 차단
+    _t2261Stamp(r);                 // ★[T2261] 덤불 열매 철 칸(끔 = 무동작)
     _t2222Stamp(r);                 // ★[T2222] 철 칸(끔 = 무동작)
     _fruitStamp(r);                 // ★[T170] 스폰 방송에 `fruitNow` 한 비트가 실린다(볼 때 정산 — 여기가 "볼 때")
     _t978Apply(r);                  // ★[T978] 덜 벤 개체는 남은 hp 로 선다(장부가 비면 아무 일도 안 한다)
@@ -4016,14 +4049,14 @@ let _t1120CfgMemo = null;
 function _t1120Cfg() {
   if (_t1120CfgMemo) return _t1120CfgMemo;
   const verbs = {}, via = {};
-  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
+  const lootKeys2 = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }, { anySeason: true }) || {}); } catch (e) { return []; } };
   if (T1065_TOOL_GATE) {
     const types = [...new Set([...Object.keys(RECIPES), ...Object.keys(TOOL_EFFECTS)])];
     for (const [k, N] of Object.entries(T1065_NEED)) {
       if (!N.make || !RECIPES[N.make]) continue;
       verbs[k] = Object.assign({ ok: types.filter((t) => N.ok(t)), make: N.make, act: N.act }, N.slot ? { slot: N.slot } : {}, N.hint ? { hint: N.hint } : {});
     }
-    const lootKeys = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { return []; } };
+    const lootKeys = (t) => { try { return Object.keys(lootOfResource({ type: t, x: 0, y: 0 }, { anySeason: true }) || {}); } catch (e) { return []; } };
     const resTypes = Object.keys(ItemLabel.RESOURCE_VERBS);
     const bare = new Set(Object.keys(Forage.KO));
     for (const t of resTypes) if (!_t1065ResKind({ type: t })) for (const k of lootKeys(t)) bare.add(k);
@@ -4330,6 +4363,7 @@ function lootOfResource(r, ctx) {
       //     (`npc.inventory.seed_berry >= 1`)가 철마다 닫힌다. 그 판단은 이 카드 밖이다(보고 §회부).
       if ((_gidHash(`seedberry:${Math.round(r.x)}:${Math.round(r.y)}`) % 10000) / 10000 < 0.3) l.seed_berry = 1;
     }
+    if (!(ctx && ctx.anySeason) && _t2261Off(r)) delete l.berry;   // ★[T2261] 철 밖 덤불은 열매가 없다(끔 = 무동작 · 풀 · 잔가지 · 씨는 그대로 · `anySeason` = 품목 이름 표를 짓는 자리 — 철과 무관한 "무엇이 나나")
     return l;
   }
   if (t === 'herb')       return { herb: 2 };
@@ -7415,7 +7449,7 @@ function _t2132Jumped() { return (SimVillages.t728Jumped ? SimVillages.t728Jumpe
 // ★[T1368 · 검사 카드 T1354 Q19] 새 사람이 맨손 · 조잡한 도구로 얻는 플레이어 품목 — 장부가 켬(T1341)에서 "새 사람이 낼 수 있는 의뢰"를 고를 때 읽는다(끔 = 장부가 안 쓴다).
 //   유도: 자연물 전리품 정본(`lootOfResource`)에서 맨손(덤불 · 약초) · 조잡한 도구(벌목 = 조잡한 돌도끼 · 채석 = 조잡한 돌괭이 — `T1065_NEED` 의 make)로 여는 자연물(나무 · 묘목 · 바위)의 몫
 //   + 맨손 줍기(`forage.sourceAt` 의 뭍 갈래 — 갈대 풀 · 숲 바닥 잔가지 · 자갈). 광맥(`ore`) · 운철은 금속 길이라 뺀다. 사본 0 — 표를 다시 적지 않고 정본 함수를 부른다.
-const _T1368_NEWBIE = (() => { const out = new Set(['fiber', 'twig', 'pebble']); for (const t of ['tree', 'sapling', 'rock', 'berry_bush', 'herb']) { try { for (const k of Object.keys(lootOfResource({ type: t, x: 0, y: 0, r: 8 }) || {})) out.add(k); } catch (e) {} } return [...out]; })();
+const _T1368_NEWBIE = (() => { const out = new Set(['fiber', 'twig', 'pebble']); for (const t of ['tree', 'sapling', 'rock', 'berry_bush', 'herb']) { try { for (const k of Object.keys(lootOfResource({ type: t, x: 0, y: 0, r: 8 }, { anySeason: true }) || {})) out.add(k); } catch (e) {} } return [...out]; })();
 // ═══ ★★[T1440 2026-11-22 · ★재민 판정 47 · 48 · 49 · 50] 처음 길 — 존 쪽 문(손잡이 `T1440_ROAD_RULE` · villages.js 가 정한다 · ★끔 기본 · 끔 = 아래 함수를 아무도 안 부른다 = 종전 바이트) ═══
 //   정본 = `설계/길막기_코너케이스_2026-11-22.md` §7 · 카드 `지시/지시_T1440.md`(셋째 판) · 표 · 판정 몸통 = `server/road-rule.js`(존 · 마을 시뮬이 같은 표를 쓴다).
 //   ① 구조물 표 채우기(`_t1440ZoneBoot` — 마을 층 init 앞 한 번 · 표가 init 보다 먼저 서야 init 안에서 짓는 마을 벽이 문을 지난다 — TDZ 주의 3225행과 같은 까닭으로 이 자리)
@@ -8525,6 +8559,7 @@ function _shelterBackfill() {
     }
   } catch (e) { console.warn(`[${ZONE_ID}] 🛖 쉼터 백필 실패:`, e.message); }
   if (made) console.log(`[${ZONE_ID}] 🛖 공용 쉼터 백필 — ${made}곳에 세웠다 (남은 후보 ${left})`);
+  if (made) { let n = 0; for (const p of players.values()) if (p && !p.isNpc && p.ws && Onboarding.pushState(p)) n++; _t2262Stat.resent = (_t2262Stat.resent | 0) + n; }   // ★[T2262 덧] 백필 앞에 들어온 손님의 상태 쉼터 칸(null)을 다시 — 접속해 있는 손님에게 대본 상태 한 통
   return { made, left };
 }
 // ★★[T969 2026-10-28 · T959 회부 2 · 손잡이 `T969_SHELTER_DAY` 기본 끔 · 켜는 값 `'1'` 하나 · 끔 = 종전 글자(아래 setTimeout 그대로)]
@@ -10139,6 +10174,7 @@ function handlePlayerInput(player, raw) {
     Rescue.verb(player, msg);   // ★[T68] 대상 위 메뉴의 동사 하나 — 표는 `rescue.js` 가 갖는다(접점 1줄)
   } else if (msg.type === 'butcher') butcherCorpse(player, msg.cid);  // Phase 5-7
   else if (msg.type === 'gather') tryGather(player, msg.resId, msg.water);   // ★[T90] 지목(없으면 종전 최근접 — 하위 호환) · [T507] `water` = 물 동사
+  else if (msg.type === 'reach_ask') _t2262Ask(player, msg);   // ★[T2262] 칸 물음 — 걸어서 닿는 물 · 바위(쪽 · 걸음)
   else if (msg.type === 'look') tryLook(player, msg.x, msg.y);   // ★[T507] 살피기 — 새 메시지 하나(묻고 답하는 한 쌍)
   else if (msg.type === 'plant_tree') tryPlantTree(player, msg.x, msg.y, msg.item);   // ★[T124] 심기
   else if (msg.type === 'pick_fruit') tryPickFruit(player, msg.resId);   // ★[T135] 베는 것과 **따는 것**은 다른 일
@@ -14714,6 +14750,8 @@ function tryGather(player, resId, water) {
 //   종전엔 `tryGather` 안에만 있었고, 지목(`resId`)이 생기면서 두 갈래가 같은 일을 해야 했다.
 //   ⇒ 뽑아 두고 둘 다 부른다. 한 줄도 안 바꿨다(사유지 검사·물웅덩이·도구 배율·전리품·저장 전부 그대로).
 function gatherResource(player, best) {
+  // ★[T2261] 철 밖 덤불 — 땅 문 앞에서 한 줄로 거절(헛손에 남의 땅 미움이 오르지 않게 · 끔이면 `bsOff` 칸이 없어 통과)
+  if (best && best.bsOff && _t2261Off(best)) { send(player.ws, { type: 'notice', text: _T2261_WHY, kind: 'gather', stop: 'gather' }); return; }
 
   // 토지 보호 체크: 다른 사람이 클레임한 땅 안의 자원
   //   - 주인 vp >= VP_THRESHOLD (주인이 같은 zone 접속 중일 때만 확인 가능) → 보호 해제 → 채집 허용 (vp 안 늘림)
@@ -19841,7 +19879,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -19906,7 +19944,7 @@ function __testBind() {
     _t1423Idx, _t1423Z, _t1423Owe, _t1423IdxAdd, _t1423IdxDel, _t1423Has, _t1423StepHit, _t1423Info, _t1423Break, _t1423Hostile, _t1423Collect, _t1423Mine, isBlockedByWall, groundItems, isWaterTileLocal, isBridgeTileLocal, claims, players, npcs,
     T1447_PERSON_GRUDGE, Grudge, Membership, SimVillages, handlePlayerInput, _liveBuildRow, _t1447ClaimIdx, _t1447Hostile, _t1447OnClaim, _t1447Steal, _t1447LandTake, _t1447Witness, _t1447Raw, _t1447TradeErr, _t1447JoinErr, _t1447OnSeat, _t1447Offer, _t1447OfferTick, _t1447Collect,
     _t1447Raze, _t1447Unclaim, _t1447Loot, _t1447Survey, _t1447BldHit, _t1447VilOfB, _t1447Chat, _t1447ChiefSay, _t1447Say, _t1447Z, _t1447Owe, _t1447OfferQ,
-    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ, _t2222Z, _t2222SeasonSweep, _t2222Stamp,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
+    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ, _t2222Z, _t2222SeasonSweep, _t2222Stamp, _t2261Z, _t2261Sweep, _t2261Stamp, _t2261Off,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
     _t1494Slot, _t1494Learn, _t1494Check, _t1494Tick, _t1494Login, _t1494MeRows, _t1494Send, _t1494Z, _t1447IsChief, _t1447Depart, _t1447Done, serializeBody, parseBody, _bodyInto, _t1238StealCheck, _t1238StealApply, _t1238FenceCost, tryAttack, gatherResource, _t1440Break: (id, by, W) => (T1440_ROAD_RULE ? _t1440Break(id, by, W) : null),   // ★[T1447] 원한 — 하네스가 진짜 문을 부른다
     // ★[T1440] 처음 길 — 구조물 표 · 짓기 문 · 표시 · 캐러밴이 친다 · 미리보기 · 틱(하네스가 정본 함수를 그대로 부른다)
     T1492_ROAD_SLICE, _t1492Z, _t1492Back, _t1492Save, _t1492Load, _t1492Resume, _t1492Ahead,   // ★[T1492] 하네스가 같은 함수를 부른다
@@ -21350,34 +21388,61 @@ function _t2161FreshAt(tx, ty) {
 //      낱말은 정본 `dirWord` 만. 벽을 센 길이 60걸음 안에 없으면 종전 글. 나무 · 바위 콜라이더는 안 셈(깨는 순간 그 둘레 청크가 안 깨어 있을 수 있고 몸은 미끄러진다 · T194).
 const T2182_TURN = 6;
 function _t2161Search(x, y, walls, cap) {   // cap = 걸음 상한(없으면 T2161_MAX_STEPS)
+  const S = _t2262Open(x, y, walls, cap, null);   // ★[T2262] 길 찾기 몸을 뽑아 같이 씀(물 술어 · 차례 · 답 그대로 — 깨어난 알림 글자 무변)
+  _t2262Run(S, Infinity);
+  return S.res;
+}
+// ★★[T2262] 8방 걸음 길 찾기(다익스트라) — 이어 돌릴 수 있는 꼴(조각). goal = null 이면 마실 물(T2161 그대로: 발밑 개울 · 네 이웃 민물) · 아니면 goal(tx, ty) → [칸 x, 칸 y] | null
+function _t2262Open(x, y, walls, cap, goal) {
   const MAXS = Number.isFinite(cap) ? cap : T2161_MAX_STEPS;
   const sx = Math.floor(x / 32), sy = Math.floor(y / 32);
-  const C = (t) => t * 32 + 16;
-  const blk = (tx, ty) => isTerrainBlockedLocal(C(tx), C(ty));
-  const step = (tx, ty, nx, ny) => !blk(nx, ny) && (!walls || !isBlockedByWall(C(nx), C(ny), C(tx), C(ty), 0));
-  const K = (tx, ty) => tx * 131072 + ty;
-  const dist = new Map([[K(sx, sy), 0]]), prev = new Map(), heap = [[0, sx, sy]];
-  const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (heap[j][0] <= heap[i][0]) break; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
-  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } } return top; };
-  const STEP = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
-  while (heap.length) {
-    const [d, tx, ty] = pop();
-    if (d > dist.get(K(tx, ty))) continue;
+  //   칸 창(선 칸 ± (상한 + 3)) 위 형식 배열 — 걸음 ≤ 상한 + 0.5 인 칸과 그 이웃 · 물 이웃이 다 창 안(길 걸음 하나가 축마다 한 칸 밖에 못 감)
+  const W = Math.ceil(MAXS) + 3, N = 2 * W + 1;
+  const dist = new Float64Array(N * N).fill(Infinity), prev = new Int32Array(N * N).fill(-1);
+  dist[W * N + W] = 0;
+  return { MAXS, sx, sy, walls: !!walls, goal: goal || null, W, N, ox: sx - W, oy: sy - W, dist, prev, blk: new Uint8Array(N * N), fresh: new Uint8Array(N * N),
+    hd: [0], hx: [sx], hy: [sy], done: false, res: null, pops: 0 };
+}
+function _t2262Run(S, budgetMs) {   // budgetMs 만큼 돌고 멈춤(다 돌면 S.done · S.res) — hrtime 으로 잼(가상 시계 판에선 한 번에 다 돎)
+  //   차례 · 비교 · 술어는 종전 `_t2161Search`(Map 판) 그대로 — 같은 칸을 같은 순서로 꺼냄(깨어난 알림 물 줄 바이트 무변 · `test-t2161-water-line` · `test-t2182-water-legs`)
+  //   빨라진 것: Map → 형식 배열 · 칸마다 땅 · 민물을 한 번만 물음 · 대각이 묻는 두 곧은 걸음은 같은 칸에서 방금 물은 곧은 걸음 답을 다시 씀(같은 술어 · 같은 인자)
+  if (S.done) return S;
+  const C = (t) => t * 32 + 16, MAXS = S.MAXS, N = S.N, ox = S.ox, oy = S.oy, dist = S.dist, prev = S.prev, BLK = S.blk, FR = S.fresh, hd = S.hd, hx = S.hx, hy = S.hy;
+  const I = (tx, ty) => (ty - oy) * N + (tx - ox);
+  const blk = (tx, ty) => { const i = I(tx, ty); let v = BLK[i]; if (!v) { v = isTerrainBlockedLocal(C(tx), C(ty)) ? 2 : 1; BLK[i] = v; } return v === 2; };
+  const fresh = (tx, ty) => { const i = I(tx, ty); let v = FR[i]; if (!v) { v = _t2161FreshAt(tx, ty) ? 2 : 1; FR[i] = v; } return v === 2; };
+  const step = (tx, ty, nx, ny) => !blk(nx, ny) && (!S.walls || !isBlockedByWall(C(nx), C(ny), C(tx), C(ty), 0));
+  const sw = (i, j) => { let t = hd[i]; hd[i] = hd[j]; hd[j] = t; t = hx[i]; hx[i] = hx[j]; hx[j] = t; t = hy[i]; hy[i] = hy[j]; hy[j] = t; };
+  const push = (d, x, y) => { hd.push(d); hx.push(x); hy.push(y); let i = hd.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (hd[j] <= hd[i]) break; sw(i, j); i = j; } };
+  const pop = () => { const last = hd.length - 1; if (last > 0) sw(0, last); const d = hd.pop(), x = hx.pop(), y = hy.pop(); if (hd.length) { let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < hd.length && hd[l] < hd[m]) m = l; if (r < hd.length && hd[r] < hd[m]) m = r; if (m === i) break; sw(i, m); i = m; } } _pd = d; _px = x; _py = y; };
+  let _pd = 0, _px = 0, _py = 0;
+  const h0 = Number.isFinite(budgetMs) ? process.hrtime() : null;
+  let n = 0;
+  const o = [false, false, false, false];
+  while (hd.length) {
+    if (h0 && n++ > 0) { const h = process.hrtime(h0); if (h[0] * 1e3 + h[1] / 1e6 >= budgetMs) return S; }   // 칸마다 시계 — 마을 안 칸 하나가 벽 질의(`qtColl`) 여덟으로 1 ms 가까이 들 때가 있어(T2262 프로파일) 한 조각이 몫을 크게 넘지 않게
+    pop(); const d = _pd, tx = _px, ty = _py; S.pops++;
+    if (d > dist[I(tx, ty)]) continue;
     if (d > MAXS) break;
     let w = null;
-    if (_streamDrinkAt(C(tx), C(ty))) w = [tx, ty];   // 개울 칸 위(발밑이 물 — `_waterVerb` 와 같은 갈래)
-    else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (_t2161FreshAt(tx + dx, ty + dy)) { w = [tx + dx, ty + dy]; break; }
-    if (w) { const path = [[tx, ty]]; let k = K(tx, ty); while (prev.has(k)) { const p = prev.get(k); path.push(p); k = K(p[0], p[1]); } path.reverse(); return { d, w, sx, sy, path }; }
-    for (const [dx, dy, c] of STEP) {
-      const nx = tx + dx, ny = ty + dy;
-      if (dx && dy) { if (!step(tx, ty, tx + dx, ty) || !step(tx, ty, tx, ty + dy) || !step(tx, ty, nx, ny)) continue; }
-      else if (!step(tx, ty, nx, ny)) continue;
-      const nd = d + c, k = K(nx, ny);
-      if (nd <= MAXS + 0.5 && nd < (dist.has(k) ? dist.get(k) : Infinity)) { dist.set(k, nd); prev.set(k, [tx, ty]); push([nd, nx, ny]); }
+    if (S.goal) w = S.goal(tx, ty);
+    else if (_streamDrinkAt(C(tx), C(ty))) w = [tx, ty];   // 개울 칸 위(발밑이 물 — `_waterVerb` 와 같은 갈래)
+    else for (const [dx, dy] of _T2262_ORTH) if (fresh(tx + dx, ty + dy)) { w = [tx + dx, ty + dy]; break; }
+    if (w) { const path = [[tx, ty]]; let k = I(tx, ty); while (prev[k] >= 0) { k = prev[k]; path.push([ox + k % N, oy + Math.floor(k / N)]); } path.reverse(); S.res = { d, w, sx: S.sx, sy: S.sy, path }; S.done = true; return S; }
+    for (let q = 0; q < 4; q++) o[q] = step(tx, ty, tx + _T2262_STEP[q][0], ty + _T2262_STEP[q][1]);
+    const ki = I(tx, ty);
+    for (let q = 0; q < 8; q++) {
+      const dx = _T2262_STEP[q][0], dy = _T2262_STEP[q][1], c = _T2262_STEP[q][2], nx = tx + dx, ny = ty + dy;
+      if (q >= 4) { if (!o[dx > 0 ? 0 : 1] || !o[dy > 0 ? 2 : 3] || !step(tx, ty, nx, ny)) continue; }
+      else if (!o[q]) continue;
+      const nd = d + c, k = I(nx, ny);
+      if (nd <= MAXS + 0.5 && nd < dist[k]) { dist[k] = nd; prev[k] = ki; push(nd, nx, ny); }
     }
   }
-  return null;
+  S.done = true; return S;
 }
+const _T2262_ORTH = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const _T2262_STEP = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
 // 여덟 키 쪽(세계 단위 칸 벡터) ↔ 정본 낱말 — 낱말을 정본에서 받아 거꾸로 세운다(사본 표 0)
 const _T2182_DV = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 let _t2182Kv = null;
@@ -21503,6 +21568,89 @@ function _t2161WaterLine(x, y) {
     : `마실 물은 먼저 ${legs[0].dir}으로 ${legs[0].n}걸음, 거기서 ${legs[1].dir}에 있습니다(모두 ${k}걸음쯤).`;
   const said = legs.length <= 2 ? legs : [legs[0], { dir: legs[1].dir, n: Math.max(1, k - legs[0].n) }];   // 글이 말한 것만(셋 넘으면 둘째 쪽으로 남은 걸음)
   return Object.assign(base, { text, readOk: _t2182Read(x, y, said) });
+}
+// ══ ★★[T2262 2026-12-14 · PM 결정 · T2257 "임업2 날 691 넷 가운데 셋이 불을 못 피움 · 밤 물 찾기로 들에 나가 쓰러짐"] 칸 물음 — 걸어서 닿는 가장 가까운 물 · 바위 ══
+//   클라 「지금 할 일」 칸이 "둘레에 보이는 ○이 없습니다 · 물 건너 · 마을 땅 안 … 조금 걸어 보십시오" / "둘레에 본 마실 물이 없습니다"를 말할 자리에서 한 번 묻는다(`reach_ask` { kind: 'water' | 'rock' }).
+//   서버는 깨어난 알림 물 줄(T2161)과 같은 길 찾기(`_t2262Open` · `_t2262Run` — 8방 · 대각 모서리 자르기 금지 · 땅 + 벽)로 걸어서 닿는 가장 가까운 것을 찾아
+//   `reach_hint` { kind, ok, dir(정본 dirWord · 걸어서 곧게 보이는 길의 첫 쪽), steps(길 걸음), around(곧게 가면 못 닿음) } 로 답한다. 없으면 ok false(칸은 종전 글).
+//   걸음 상한 = 먼 물 상한 `T2190_FAR_STEPS`(155 — 물 · 바위 같이 · 임업2 의 물 돌아 89걸음 바위가 듦) · 범위 = 마을이 아는 만큼(마을 반경 `_maxRPx`(clientPayload r) + 그 상한 안 손님만 — 먼 들 손님은 답 없음).
+//   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
+//   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
+const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
+const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
+const _t2262Last = new Map(); // 'pid|kind' → 물은 때
+const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0 };
+function _t2262Known(x, y) {
+  for (const v of (SimVillages.clientVillages() || [])) {
+    if (!v || !Number.isFinite(v.cx) || !Number.isFinite(v.cy)) continue;
+    if (Math.hypot(x - (v.cx * 32 + 16), y - (v.cy * 32 + 16)) <= (+v.r || 0) + T2190_FAR_STEPS * 32) return v.id;
+  }
+  return null;
+}
+function _t2262RockGoal(p) {
+  const out = new Map();
+  if (!qtResources) return out;
+  const R = T2190_FAR_STEPS * 32, buf = [];
+  qtResources.queryRect(p.x - R, p.y - R, 2 * R, 2 * R, buf);
+  let myVid = null; try { const J = Membership.joinOf(p); myVid = J && J.member ? J.member.vid : null; } catch (e) { myVid = null; }
+  for (let i = 0; i < buf.length; i++) {
+    const r = buf[i].ref || buf[i];
+    if (!r || r.type !== 'rock' || !(r.hp > 0)) continue;
+    const rx = Math.floor(r.x / 32), ry = Math.floor(r.y / 32);
+    let own = null; try { own = SimVillages.villageOfCell ? SimVillages.villageOfCell(rx, ry) : null; } catch (e) { own = null; }
+    if (own && (myVid == null || (own.dbId | 0) !== (myVid | 0))) continue;   // 남의 마을 땅 바위(거두면 원한 — 칸 `onbLandAt` 과 같은 결)
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const k = (rx + dx) * 131072 + (ry + dy); if (!out.has(k)) out.set(k, [rx, ry, r.x, r.y]); }
+  }
+  return out;
+}
+function _t2262Clear(ax, ay, bx, by) {   // 곧게 걸어 지나가나(땅 + 벽 · 8 px 마다)
+  const L = Math.hypot(bx - ax, by - ay), n = Math.ceil(L / 8);
+  let px = ax, py = ay;
+  for (let i = 1; i <= n; i++) { const nx = ax + (bx - ax) * i / n, ny = ay + (by - ay) * i / n; if (isTerrainBlockedLocal(nx, ny) || isBlockedByWall(nx, ny, px, py, 0)) return false; px = nx; py = ny; }
+  return true;
+}
+function _t2262Answer(q) {
+  const p = q.p, S = q.S;   // 몸 그 자체(`players` 열쇠는 접속 pid · 물음 열쇠는 playerId)
+  _t2262Stat.ms.push(+q.ms.toFixed(3)); if (_t2262Stat.ms.length > 2000) _t2262Stat.ms.shift();
+  if (q.slices > _t2262Stat.slicesMax) _t2262Stat.slicesMax = q.slices;
+  if (!p || !p.ws) return;
+  const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS };
+  if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
+  const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
+  const gx = q.kind === 'rock' && r.goal ? r.goal[2] : C(r.w[0]), gy = q.kind === 'rock' && r.goal ? r.goal[3] : C(r.w[1]);
+  const end = r.path[r.path.length - 1];
+  let around = false, vx = C(end[0]) - q.x, vy = C(end[1]) - q.y;
+  if (!_t2262Clear(q.x, q.y, C(end[0]), C(end[1]))) {
+    around = true;
+    let k = 0; for (let i = 1; i < r.path.length; i++) { if (_t2262Clear(q.x, q.y, C(r.path[i][0]), C(r.path[i][1]))) k = i; else break; }
+    const P = r.path[Math.max(1, k)] || end; vx = C(P[0]) - q.x; vy = C(P[1]) - q.y;
+  }
+  const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
+  _t2262Stat.answered++;
+  send(p.ws, Object.assign(base, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }));
+}
+function _t2262Ask(p, msg) {
+  const kind = msg && msg.kind;
+  if (!p || p.isNpc || p.isDown || (kind !== 'water' && kind !== 'rock')) return;
+  _t2262Stat.asks++;
+  const key = p.playerId + '|' + kind, now = Date.now();
+  if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
+  _t2262Last.set(key, now);
+  if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }
+  const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
+  if (kind === 'rock') { const G = _t2262RockGoal(p); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
+  _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0 });
+}
+function _t2262Tick(budgetMs) {
+  while (_t2262Q.length && budgetMs > 0) {
+    const q = _t2262Q[0], h0 = process.hrtime();
+    _t2262Run(q.S, budgetMs);
+    const h = process.hrtime(h0), el = h[0] * 1e3 + h[1] / 1e6;
+    q.ms += el; q.slices++; if (el > _t2262Stat.sliceMax) _t2262Stat.sliceMax = el; budgetMs -= el;
+    if (!q.S.done) return;
+    if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
+    _t2262Q.shift(); _t2262Answer(q);
+  }
 }
 function tickDowned(now) {
   if (now - _downedTickAt < 1000) return;
@@ -22642,6 +22790,7 @@ setInterval(() => {
   if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
   if (T696) db.walTick();   // ★[T696 ②] WAL — 옮기지 않은 프레임이 종전 문턱을 넘었으면 일꾼 스레드가 체크포인트(COMMIT 밖)
   Soil.onGameTick(now);   // [배치 20 B] 토양치 게임일 1회 플러시 + tile_state 변경분 방송
+  _t2261Sweep();          // ★[T2261] 덤불 열매 철 — 같은 규약(끔 = 손잡이 읽기 하나)
   _t2222SeasonSweep();    // ★[T2222] 야생 군락 철 — 같은 규약(철 바뀌는 날 한 번 · 끔 = 손잡이 읽기 하나)
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
@@ -23843,6 +23992,7 @@ setInterval(() => {
   // ★[RTT 상관 계측] 틱 전체가 예산(33ms)을 넘긴 순간도 남긴다 — 원인이 위 둘이 아닐 수도 있다.
   // ★★[T43] 쓰러짐 사슬 — 업고 걷기 · 붙들기 진행 · 창 소진 · 깨어남(내부에서 1초에 한 번만 돈다).
   tickDowned(now);
+  if (_t2262Q.length) { const _h9 = process.hrtime(_tickHr0), _el9 = _h9[0] * 1e3 + _h9[1] / 1e6; _t2262Tick(_el9 < 10 ? Math.min(2, 10 - _el9) : 0.5); }   // ★[T2262] 칸 물음 길 찾기 — 남는 시간에 조각(T719 꼴 · 한 조각 2 ms 밑)
   if (SimVillages.t1005Flush) SimVillages.t1005Flush();   // ★[T1005] 이 틱에 표한 마을(낚시 · 사냥) — 마을마다 한 줄(끔 · 빈 표 = 무동작)
   if (SimVillages.t1034Flush) SimVillages.t1034Flush();   // ★[T1034] 이 틱에 표한 캐러밴(귀환 출발 · 고립 · 지연 · 재경로 실패) — 메타 행 한 줄(끔 · 빈 표 = 무동작)
   if (T719_REACH_PRE_Z) { const _h7 = process.hrtime(_tickHr0), _el = _h7[0] * 1e3 + _h7[1] / 1e6; if (_el < 10) SimVillages.t719ReachPre(Math.min(2, 10 - _el)); }

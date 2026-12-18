@@ -20604,6 +20604,51 @@
     "spawnSync git"
    ]
   },
+  "test-t2015-pick-nocap.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 0.5,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ]
+  },
   "test-t2019-dist-cache.js": {
    "cls0": "나",
    "why0": "딸린 프로세스(spawnSync node)",
@@ -22518,8 +22563,8 @@
    "long": true
   },
   "test-t2163-body-step.js": {
-   "cls0": "가",
-   "why0": "",
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
    "cls": "가",
    "maxSec": 0.2,
    "same5": true,
@@ -23313,7 +23358,8 @@
    "same5": true,
    "srv": true,
    "core": false,
-   "why": "srv"
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2228-enc-typed.js": {
    "cls0": "가",
@@ -23491,7 +23537,8 @@
    "same5": true,
    "srv": true,
    "core": false,
-   "why": "srv"
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2260-chunk-slice.js": {
    "cls0": "다",
@@ -23537,7 +23584,8 @@
    "same5": true,
    "srv": true,
    "core": false,
-   "why": "srv"
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2275-link-fast.js": {
    "cls0": "가",
@@ -26108,6 +26156,27 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2262-reach-hint.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 407,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 407,
+   "same5": null,
+   "core": false,
+   "why": "서버 407초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   }
  },
  "at": "2026-12-18"
