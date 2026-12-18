@@ -2191,7 +2191,7 @@ function onbNextRender() {
   if (inGame && onbNextLast) {
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
     let ph = ''; try { ph = window.__connState ? window.__connState().phase : ''; } catch (e) { ph = ''; }
-    if (!c || !c.ws || c.ws.readyState !== 1 || !c.meta || ph === 'connecting') return onbNextLast;   // welcome 전(새 소켓 · 세계 아직 빔)도 그대로
+    if (!c || !c.meta || (c.ws && c.ws.readyState !== 1) || ph === 'connecting') return onbNextLast;   // welcome 전(새 소켓 · 세계 아직 빔)도 그대로
   }
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
