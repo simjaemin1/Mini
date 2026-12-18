@@ -339,14 +339,14 @@ function _promoteHarvestOnce() {
 }
 // ★벤 자리를 적는 **문 하나** — 메모리와 DB 를 같이 적는다(사본 0 · 세 호출부가 이것만 부른다).
 //   ★[T440] `x`·`y` = 그 개체 자리(청크 판이 **그 셀만** 새로 낳는다 · 모르면 그 청크 판을 버린다).
-function _markHarvested(seedKey, x, y) {
+function _markHarvested(seedKey, x, y, dayIn) {   // ★[T2292] `dayIn` = 벤 날을 아는 부름(원자 저장 장부 되살림)만 준다 — 안 주면 종전 그대로
   if (!seedKey) return;
   // ★★[T378 2026-09-25] **부팅에도 이 문이 열려야 한다.** 부팅 개간이 이 문을 부르는데, 그때는
   //   `gameDayNow()` 가 TDZ 로 던진다(`_e2eClock` 선언 전 · 아래 `clearTreesInCells` 주석).
   //   종전엔 그 예외가 호출부 `try/catch` 에 먹혀 **한 그루도 장부에 못 적었다**.
   //   ⇒ 날을 모르면 **이미 있는 계약**대로 적는다: `-1`(모름)로 적고 옛 행 승격 문(T122 ·
   //     `_promoteHarvestOnce` · 첫 청크 활성화 때 한 번)을 연다 — 승격일이 벤 날이 된다. 새 수 0.
-  let d; try { d = gameDayNow(); } catch (e) { d = undefined; }
+  let d; if (dayIn !== undefined) d = dayIn; else try { d = gameDayNow(); } catch (e) { d = undefined; }
   if (!harvestedSeeds.has(seedKey)) _t566LedVer++;   // ★[T566] 장부 키 집합이 바뀌었다(새 키) — 장부가 든 청크 표를 다음에 다시 센다
   harvestedSeeds.set(seedKey, Number.isFinite(d) ? Math.floor(d) : -1);
   _t495Forget(seedKey);   // ★[T495] 빈 개체는 벤 장부로 — 남은 단위 줄은 지운다(장부가 비어 있으면 아무 일도 안 한다)
@@ -13411,7 +13411,7 @@ if (T2292_HARV_KEEP && process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742B
   if (!Array.isArray(v)) return;
   const want = new Map(); for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string') want.set(e[0], Number.isFinite(e[1]) ? e[1] : -1);
   for (const k of [...harvestedSeeds.keys()]) if (!want.has(k)) { _t341UnharvestBody(k); _t2292HarvStat.back++; }
-  for (const [k, d] of want) { if (harvestedSeeds.get(k) === d) continue; if (!harvestedSeeds.has(k)) _t566LedVer++; harvestedSeeds.set(k, d); _ringBump(k); try { db.insertHarvestedSeed(k, d); } catch (e) {} _t2292HarvStat.cut++; }
+  for (const [k, d] of want) { if (harvestedSeeds.get(k) === d) continue; _markHarvested(k, undefined, undefined, d); _t2292HarvStat.cut++; }   // 벤 문 그대로(메모리 · DB · 판 · 남은 줄)
   if (_t2292HarvStat.back || _t2292HarvStat.cut) console.log(`[${ZONE_ID}] ★[T2292] 벤 장부를 원자 저장 순간으로 — 되살림 ${_t2292HarvStat.back} · 다시 적음 ${_t2292HarvStat.cut}`);
 });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Ord', () => (shuttingDown ? [...players.keys()] : null), (v) => { if (Array.isArray(v)) _t1382OrdPend = v; });
