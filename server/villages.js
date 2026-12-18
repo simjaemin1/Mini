@@ -1733,7 +1733,11 @@ const _T1340_VKEYS = ['_otIdx', '_otIdxDay',   // ★[T1382] 기타직 순번 �
   '_ditchSet', '_claim', '_clearCrew', '_buildCrew', '_psiteCrew', '_cropClaim', '_t731Day', '_t1302Crew',
   //   몸 세계 판(T1302 켬 · 나무꾼 몸)에서 더 잰 칸 — 영토 일감 줄(진척 `workMs` · 놓인 말뚝) · 그 계측 · 나무 훑기 · 숲 재생 셈 · 땅 쓰임 기억 · 잔가지 · 짐 넘친 몫
   '_t1207', '_t1207Pend', '_t1207Sum', '_t325Dbg', '_t325PreWalked', '_t341Back', '_t341Grow', '_t341K', '_t341KAt', '_t341R', '_t341WBar', '_t398Box', '_t398C', '_t743G',
-  '_t1238Use', '_t1238UseDirty', '_t1238UseSaved', '_t733Gr', '_t717PkIn'];
+  '_t1238Use', '_t1238UseDirty', '_t1238UseSaved', '_t733Gr', '_t717PkIn'].concat(
+  //   ★★[T2292 2026-12-18 · S5-2 · 켬 기본 `T2292_REGROW_KEEP`(되돌림 `=0` = 종전 칸 목록)] 숲 · 군락 재생이 되돌릴 목록(`_t341Cut` · `_t347Cut` — 벤 차례의 씨 키)과 군락 재생 셈(`_t347Grow`).
+  //     `_t341Grow`(나무 재생 셈)는 실렸는데 되돌릴 목록은 빠져 있었다 — 다시 뜬 세계는 셈이 1 을 넘어도 되살릴 키가 없어 그날 돌아올 그루가 안 섰다
+  //     (test-t1970-resume-full ② 날 72 한가운데 끊음 → 다음 날 마을 39곳 나무 곁일 현장 목록이 한두 칸 적음 → 36마을 곳간 나무만 갈림 · 농촌11 4.01).
+  process.env.T2292_REGROW_KEEP !== '0' ? ['_t341Cut', '_t347Cut', '_t347Grow'] : []);
 //   서버 state: 틱 사이 시각(첫 틱의 dt) · 차례 기억 · 걸음 캐시
 const _T1340_SKEYS = ['_bxTickAt', '_carTickAt', '_warTickAt', '_t1282D', '_t695W', '_t714Wait', '_t1253Edge', '_routeUsed', '_walkSegFar', 'walkCache', '_oreWarm'];
 //   ★[T1961 덧] 가벼운 원자 저장(`T1942_SNAP_LEAN` · 돌고 있는 원자 저장만)은 걸음 캐시 둘째 사본(`walkCache` — 로컬 꼴 세계 약 12 MB)도 안 싣는다. 종료 저장은 그대로.
