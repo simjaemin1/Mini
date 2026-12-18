@@ -4920,7 +4920,7 @@ function _t671Shape(p) {
   p._lifeActAt = undefined; p._pathAt = undefined; p._pathFor = undefined; p._rdK = undefined; p._rdMul = undefined; p._sh = undefined; p._simCloth = undefined;
   p._stCx = undefined; p._stCy = undefined; p._stMul = undefined; p._stuckN = undefined; p._stuckPos = undefined; p._t540DecAt = undefined; p._t540StepAt = undefined;
   p._t670Tk = undefined; p._t670TkX = undefined; p._t670TkY = undefined; p._workT = undefined; p._wornAt = undefined; p.gatherTarget = undefined; p.npcBedX = undefined;
-  p.npcBedY = undefined; p.path = undefined; p.pathIndex = undefined; p._t791P = undefined; p._t791Pn = undefined; p._t791Px = undefined; p._t791Py = undefined; p.simLonOff = undefined; p.simVillageId = undefined; p._jobT = undefined; p._esk = undefined;
+  p.npcBedY = undefined; p.path = undefined; p.pathIndex = undefined; p._t791P = undefined; p._t791Pn = undefined; p._t791Px = undefined; p._t791Py = undefined; p.simLonOff = undefined; p.simVillageId = undefined; if (T29.ON) T29.d(p); p._jobT = undefined; p._esk = undefined;
   p._fOutD = undefined; p._workSite = undefined; p._jobN = undefined; p._vgDay = undefined; p._vgGiveUp = undefined; p._vgSince = undefined; p._vgX = undefined;
   p._vgY = undefined; p._t400Leg = undefined; p._lastAStarAt = undefined; p._arm = undefined; p._fgl = undefined; p._huntBud = undefined; p._huntKil = undefined;
   p._huntWk = undefined; p._fishSpotX = undefined; p._fishSpotY = undefined; p._fishT = undefined; p._t312Ei = undefined; p._t340 = undefined; p._t340N = undefined;
@@ -4951,7 +4951,7 @@ function _t671Shape(p) {
   //   ★★[T1294 ② · T1277 회부 ②] **몸 모양 하나로** — 끔 판에서도 나중에 붙어 모양을 가르던 칸을 태어날 때 같은 차례로 `undefined`(값 그대로 · 읽는 자리 답 무변 —
   //     `if (npc._granTask)` · `p.simCaravan` 참거짓 · `_bdtGid != null` · `!p.kgLedger` · `!npc._lastFishAt` · 몸 키를 도는 자리 0 — test-body-fields).
   //     어부 `_lastFishAt`(184 몸 · 날 1 부터) · 캐러밴 `simCaravan` · 짐 장부 `kgLedger` · 곳간행 `_granTask`(종전 T1266 켬 줄에서 옮김) · 도적 `_bdtGid` · `_t1078Fed` · 길 세대 `_t1294G`(ⓐ 켬).
-  p._lastFishAt = undefined; p.simCaravan = undefined; p.kgLedger = undefined; p._granTask = undefined; p._bdtGid = undefined; p._t1078Fed = undefined; p._t1294G = undefined;
+  p._lastFishAt = undefined; p.simCaravan = undefined; if (T29.ON) T29.d(p); p.kgLedger = undefined; p._granTask = undefined; p._bdtGid = undefined; p._t1078Fed = undefined; p._t1294G = undefined;
 }
 const T1144_LIFE_EVENT = process.env.T1144_LIFE_EVENT !== '0';   // ★[T1144 · T1154] villages.js 와 같은 손잡이(켬 기본 · `'0'` 만 끔) — 이 파일은 몸 칸 하나만
 function spawnNpc(opts = {}) {
@@ -9776,7 +9776,7 @@ async function _acceptConnection(ws, req, C) {
   //   여기서 가져오지 않으면 그 값들은 "마지막 저장" 시점으로 되돌아간다.
   if (_takeover) {
     if (T1554_W) BC.w(player, _takeover.x, _takeover.y); else { player.x = _takeover.x; player.y = _takeover.y; }   // ★[T1145] 켬 = 쓰기 길
-    player.floor = _takeover.floor || 0;
+    player.floor = _takeover.floor || 0; if (T29.ON) T29.d(player);
     player.inventory = _takeover.inventory || player.inventory;
   }
   // ★★[T890 2026-10-23 · T873 회부 2 · 손잡이 `T890_TAKEOVER_BODY` — 켬 기본(`!== '0'`) · 되돌림 `=0` = 아래 종전 줄 그대로]
@@ -9820,8 +9820,8 @@ async function _acceptConnection(ws, req, C) {
   }
   if (_takeover) {   // 몸 칸 밖(게이지 · 브리핑 표 · 정해진 깨어남) — 두 판 같은 줄
     if (_takeover._returnBriefDone) player._returnBriefDone = true;
-    if (typeof _takeover.hunger === 'number') player.hunger = _takeover.hunger;
-    if (typeof _takeover.thirst === 'number') player.thirst = _takeover.thirst;
+    if (typeof _takeover.hunger === 'number') player.hunger = _takeover.hunger; if (T29.ON) T29.d(player);
+    if (typeof _takeover.thirst === 'number') player.thirst = _takeover.thirst; if (T29.ON) T29.d(player);
     if (typeof _takeover.vp === 'number') player.vp = _takeover.vp;
     //   ★★[T563] **정해진 깨어남도 몸을 따라온다.** 종전엔 `isDown`·`downedAt` 만 이어서, 포기(또는 창 소진) 뒤 다시 붙으면
     //     `_deadUntil` 이 0 인 채 창은 이미 지나 있어 다음 틱이 `resolveDowned` 를 **또** 불렀다(짐 두 번 · 시계 되감김 — ⓐ 와 같은 구멍의 다른 문).
@@ -10357,8 +10357,8 @@ function handlePlayerInput(player, raw) {
     //   ⇒ 껍데기엔 쓰지 않는다(쓴 값은 어차피 아무 데도 안 간다). `E2E_GIVE` 문 안 — 운영 부팅엔 도달 0(새 수 0 · 판정 0).
     if (player.handingOff) return;
     const b = Body.ensure(player);
-    if (typeof msg.hunger === 'number') player.hunger = Math.max(0, Math.min(100, msg.hunger));
-    if (typeof msg.thirst === 'number') player.thirst = Math.max(0, Math.min(100, msg.thirst));
+    if (typeof msg.hunger === 'number') player.hunger = Math.max(0, Math.min(100, msg.hunger)); if (T29.ON) T29.d(player);
+    if (typeof msg.thirst === 'number') player.thirst = Math.max(0, Math.min(100, msg.thirst)); if (T29.ON) T29.d(player);
     // ★[T47] hp 도 세운다 — 존을 넘을 때 생명값이 이어지는지 **재려면** 깎아 놓을 수 있어야 한다.
     //   (코드로만 확인하고 "넘어간다"고 적는 것이 N.6 을 만든 방식이다.)
     if (typeof msg.hp === 'number') setHp(player, Math.max(1, msg.hp), 'debug');   // ★[T109] 하한 1 은 이 자리의 뜻이라 남긴다(0 이면 쓰러짐이 딸려 온다)
@@ -11179,10 +11179,10 @@ function doEat(player, item, amount, who) {
   // ★회복은 **먹은 양에 정확히 비례**한다 — 0.25단위를 먹으면 0.25배 찬다.
   // ★그리고 **신선도에 비례**한다(연속). 상함(f=0)이면 곱해서 0 이 된다 — 별도 분기가 없다.
   const _nut = Spoil.nutritionMult(fresh);
-  if (eff.hunger)   target.hunger = Math.min(HUNGER_MAX, (target.hunger ?? HUNGER_MAX) + eff.hunger * ate * _nut);
+  if (eff.hunger)   target.hunger = Math.min(HUNGER_MAX, (target.hunger ?? HUNGER_MAX) + eff.hunger * ate * _nut); if (T29.ON) T29.d(target);
   // ★보존식은 짜고 말라 갈증을 준다(thirst 음수) — 0 아래로는 안 내려간다.
   //   갈증 항은 신선도로 안 깎는다: 마른 건어물은 상해도 여전히 짜다.
-  if (eff.thirst)   target.thirst = Math.max(0, Math.min(THIRST_MAX, (target.thirst ?? THIRST_MAX) + eff.thirst * ate));
+  if (eff.thirst)   target.thirst = Math.max(0, Math.min(THIRST_MAX, (target.thirst ?? THIRST_MAX) + eff.thirst * ate)); if (T29.ON) T29.d(target);
   // ★★[T54 2026-09-02 재민/PM 판정] **병은 그릇이지 소모품이 아니다** — 표의 `returns` 칸을 여기서 읽는다.
   //   가마가 빈 병을 돌려주는 자리(`doBoilSalt` 의 시설 산출)와 **같은 계약**이고, 그래서 담기·마시기가
   //   왕복해도 **병 개수가 보존된다**. ⚠(83)·(94)의 함정 자리다 — 칸을 넣는 것과 읽는 것은 다른 명제라
@@ -11500,7 +11500,7 @@ function doEatDish(player, id) {
   const fresh = dishFreshness(dish);
   const nutrition = Math.round((dish.attrs.nutrition || 0) * fresh / 100); // 식으면 영양↓
   const hpBuff = Math.round((dish.attrs.buff || 0) * 15 * fresh / 100);    // 버프 = 신선·고품질일수록 큰 HP 회복
-  player.hunger = Math.min(HUNGER_MAX, (player.hunger ?? HUNGER_MAX) + nutrition);
+  player.hunger = Math.min(HUNGER_MAX, (player.hunger ?? HUNGER_MAX) + nutrition); if (T29.ON) T29.d(player);
   if (hpBuff > 0) {
     setHp(player, player.hp + hpBuff, 'dish');
   }
@@ -14504,7 +14504,7 @@ function tryPickFruit(player, resId) {
 // ★★[T507] **민물 마시기** — E 의 물가 갈래 몸통을 그대로 옮긴 것이다(글자 무변 · 부르는 곳 둘: E · 우클릭 '마시기').
 function drinkFresh(player) {
   const before = player.thirst || 0;
-  player.thirst = Math.min(100, before + 30);
+  player.thirst = Math.min(100, before + 30); if (T29.ON) T29.d(player);
   let msg = `💧 물을 마셨습니다(갈증 +${Math.round(player.thirst - before)}).`;
   // ★★[낚시 v2 · 재민 확정 2026-08-26] 여기 있던 **어업 동전 던지기를 걷어냈다.**
   //   종전: 물 옆에서 E → `_dt() < 0.5` 로 어종 하나. 자리도 시간도 기술도 고갈도 없었다.
@@ -14786,7 +14786,7 @@ function gatherResource(player, best) {
       send(player.ws, { type: 'notice', text: '이미 충분히 마셨습니다' });
       return;
     }
-    player.thirst = Math.min(THIRST_MAX, player.thirst + WATER_DRINK_AMOUNT);
+    player.thirst = Math.min(THIRST_MAX, player.thirst + WATER_DRINK_AMOUNT); if (T29.ON) T29.d(player);
     send(player.ws, { type: 'gauges', hunger: player.hunger, thirst: player.thirst });
     send(player.ws, { type: 'notice', text: '물을 마셨습니다 (+갈증 회복)' });
     return;
@@ -20691,7 +20691,7 @@ function damagePlayer(p, dmg, source) {
         if (T1322_PF && p.isNpc) _t1322Touch(p);   // ★[T1322]
         if (T1554_W) BC.w(p, respawnX, respawnY); else { p.x = respawnX; p.y = respawnY; }   // ★[T1145] 켬 = 쓰기 길
         p.vx = 0; p.vy = 0;
-        p.hunger = HUNGER_MAX; p.thirst = THIRST_MAX;
+        p.hunger = HUNGER_MAX; p.thirst = THIRST_MAX; if (T29.ON) T29.d(p);
         for (const m of mobs.values()) if (m.aggroTarget === p.pid) m.aggroTarget = null;
         broadcast({ type: 'player_respawn', pid: p.pid, hp: p.hp, x: p.x, y: p.y });
       }, NPC_RESPAWN_MS);
@@ -21665,7 +21665,7 @@ function tickDowned(now) {
     if (p._carriedBy) {
       const c = players.get(p._carriedBy);
       if (!c || c.isDown || c.handingOff || !c.ws || c.ws.readyState !== 1) { _dropCarried(c, p, '놓쳤습니다.'); continue; }
-      if (T1554_W) BC.w(p, c.x, c.y); else { p.x = c.x; p.y = c.y; } p.floor = c.floor || 0;   // ★[T1145] 켬 = 쓰기 길
+      if (T1554_W) BC.w(p, c.x, c.y); else { p.x = c.x; p.y = c.y; } p.floor = c.floor || 0; if (T29.ON) T29.d(p);   // ★[T1145] 켬 = 쓰기 길
       p._rescueHoldMs = (p._rescueHoldMs || 0) + dt;
       if (p._rescueHoldMs >= RESCUE_HOLD_MS) {
         _dropCarried(c, p, null);
@@ -22282,6 +22282,66 @@ if ((_wwOn || _wwVerify) && !ZONE.isOcean) {
 // 이동 문 **앞** — 이동 문과 같은 거름(순서 그대로)으로 커널 몸을 모으고 한 번에 옮긴다
 //   ★거름은 **한 번만** 한다 — 갈래를 적어 두고 이동 문은 그 적은 것을 읽는다(잠든 몸의 청크 물음을 두 번 안 한다 ·
 //     T461 첫 판이 26존 판에서 걷는 몸이 적을 때 **더 무거워진** 까닭이 그 두 번이었다 — 보고 §3).
+// ★★[T2290 2026-12-18 · S10-3] **안 바뀐 몸을 문 밖에서 건넘 둘** — 손잡이 `T2290_SWEEP`(①) · `T2290_CARAVAN`(②) · 끔 기본(없음 = 아래 글자가 안 돈다 = 종전 바이트) · 'v' = 켬 + 그림자 견줌.
+//   ① 한 바퀴(`_sweepOne`)의 T1467 건넘 술어가 참인 슬롯을 비트(`sk`)로 기억하고 다음 틱엔 그 슬롯의 몸을 열지 않는다(슬롯 번호는 종전과 같다 — 연 몸은 `_t774I = i`).
+//   ② 커널 준비(`_wwPreOne`)의 첫 거름에서 캐러밴 몸은 슬롯 셈(`_t774I++`) 말고는 아무것도 안 한다 ⇒ 캐러밴 슬롯 비트(`cv`)면 열지 않는다(남은 몸은 `_t774I = i` 로 같은 슬롯 번호).
+//   ★무효(종전 길로 몸 전부를 다시 보며 비트를 다시 적음): players 쓰기 판(`AW.wver`)이 바뀜 · 처음 · 표지 넘침 · 문이 안 선 틱 뒤(① 은 계단 있는 존 · 손잡이 조건).
+//   ★한 몸 무효: 술어 칸을 문 밖에서 쓰는 자리가 `T29.d(p)` 를 부른다(`server/t2290-mark.js` 머리 · 전수 표 보고 T2290 §1) → 그 슬롯 비트를 지워 이번 틱에 술어를 다시 읽는다.
+//   ★문 안에서 players 가 바뀌면(한 바퀴 걸음이 몸을 넣거나 뺌) 남은 몸은 종전처럼 살아 있는 players 차례로 돈다(`mid` 셈).
+//   안 서는 판: 깬 몸 줄 ③ 끔(`T1554_Z`) · T774 끔 · (①) T1467 끔 · 몸 허기 켬 · 계단 있는 존.
+const T29 = require('./t2290-mark');
+const _t29 = { wv: -1, R: [], IX: new Map(), sk: new Uint8Array(1024), cv: new Uint8Array(1024), ok1: false, ok2: false, ov1: 0, ov2: 0,
+  st: { sync: 0, full1: 0, fast1: 0, skip1: 0, mid1: 0, full2: 0, fast2: 0, skip2: 0, mid2: 0, vt1: 0, vbad1: 0, vt2: 0, vbad2: 0, vex: [] } };
+function _t29Sync(w) {   // players 차례 그대로 슬롯 표(몸 칸은 안 읽는다)
+  const S = _t29, R = S.R; R.length = 0; S.IX.clear();
+  for (const p of players.values()) { S.IX.set(p, R.length); R.push(p); }
+  if (S.sk.length < R.length) { let c = S.sk.length; while (c < R.length) c *= 2; S.sk = new Uint8Array(c); S.cv = new Uint8Array(c); }
+  S.wv = w; S.ok1 = false; S.ok2 = false; S.st.sync++;
+}
+function _t29P(p) {   // 한 바퀴 T1467 건넘 술어(`_sweepOne` 머리 글자 — `_stairNone` · T1467 · T1197 은 문 머리에서)
+  return p.isNpc && p.simVillageId != null && !p.canadiaVillage && !p.floor && !p.onStairId && !p.falling && !((p.z || 0) > 0) &&
+    p.hunger === HUNGER_MAX && p.thirst === THIRST_MAX && !p.handingOff;
+}
+function _t29Vex(w) { const s = _t29.st; if (s.vex.length < 8) s.vex.push(w); }
+function _t29Order() {   // 그림자 — 슬롯 표가 지금 players 차례와 같은가
+  const R = _t29.R; let i = 0;
+  for (const q of players.values()) { if (R[i] !== q) return 'ord@' + i; i++; }
+  return i === R.length ? null : 'n' + i + '/' + R.length;
+}
+function _t29V(k) {   // ★[T2290 'v'] 건넌 슬롯이 옛 길로도 건넜을까(① 술어 · ② 캐러밴) — 어긋난 틱을 센다
+  const S = _t29, st = S.st, R = S.R, B = k === 1 ? S.sk : S.cv;
+  let bad = _t29Order();
+  if (!bad) for (let i = 0; i < R.length; i++) if (B[i] && !(k === 1 ? _t29P(R[i]) : R[i].simCaravan)) { bad = 'b' + k + ' ' + (R[i] && R[i].pid) + '@' + i; break; }
+  if (k === 1) { st.vt1++; if (bad) { st.vbad1++; _t29Vex(bad); } } else { st.vt2++; if (bad) { st.vbad2++; _t29Vex(bad); } }
+}
+if (T29.ON) {
+  console.error(`[${ZONE_ID}] ⏭️ T2290 건넘 켬 — 한 바퀴 ${T29.SWEEP} · 캐러밴 ${T29.CARAVAN}`);
+  process.on('exit', () => { try { console.error(`[${ZONE_ID}] ⏭️ T2290 셈 ${JSON.stringify(Object.assign({}, _t29.st, { marks: T29.st.marks, over1: T29.st.over1, over2: T29.st.over2 }))}`); } catch (e) {} });
+  if (T29.SWEEP === 2 || T29.CARAVAN === 2) setInterval(() => { console.error(`[${ZONE_ID}] ⏭️ T2290 견줌 ${JSON.stringify(_t29.st)}`); }, 60000).unref();
+}
+function _t29Pre() {   // ② 커널 준비 문 — 캐러밴 슬롯을 안 연다
+  const S = _t29, st = S.st, w0 = AW.wver(), D = T29.D2;
+  if (S.wv !== w0) _t29Sync(w0);
+  const R = S.R, N = R.length, cv = S.cv;
+  if (!S.ok2 || S.ov2 !== T29.st.over2) {   // 종전 길 그대로(같은 차례 · 같은 몸통) + 비트 적기
+    S.ov2 = T29.st.over2; D.length = 0; st.full2++;
+    for (let i = 0; i < N; i++) { const p = R[i]; cv[i] = p.simCaravan ? 1 : 0; _wwPreOne(p); }
+    S.ok2 = true;
+  } else {
+    for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) cv[i] = 0; }
+    D.length = 0;
+    if (T29.CARAVAN === 2) _t29V(2);
+    st.fast2++;
+    for (let i = 0; i < N; i++) {
+      if (cv[i]) { st.skip2++; continue; }
+      const p = R[i];
+      if (p.simCaravan) { cv[i] = 1; continue; }
+      _t774I = i; _wwPreOne(p);
+    }
+    _t774I = N;
+  }
+  if (AW.wver() !== w0) { S.ok2 = false; st.mid2++; }
+}
 let _wwCut = false;   // ★[T689] `_wwPreOne` 이 읽는 그 틱의 `cut`(forEach 콜백은 인자를 몸 하나만 받는다)
 // ★★[T1467 시범 · µs 열두째 길 ㉮ "서 있는 몸은 틱이 안 만지게" 의 결정 문 밖 몫] 손잡이 `T1467_STILL`(★[T1943 · PM 12-08] 켬 기본 · 되돌림 `=0` · 끔 = 아래 자리 넷이 무동작 = 종전 바이트 · 로컬 꼴 하루 256.8 → 206.4초 · 마을 칸 · 기준선 같음 — 보고 T1933)
 //   서 있는 몸(갈래 3 — 속도 +0 · 위층 · 계단 아님 · 구운 지형 안 막힘)은 커널 준비 · 이동 문에서 하는 일이 둘뿐이다 — 개울 배율 칸 기억(`_streamWalkMul` · 같은 칸이면 무동작)과
@@ -22324,8 +22384,12 @@ function _wwPre(moveDt) {
   _wwCut = cut;
   _wwStill.length = 0; _wwStill0.length = 0;
   if (T1467_STILL) { _t67Q.length = 0; _t67Qi = 0; }   // ★[T1467] 그 틱 건넌 몸 줄
+  if (T29.CARAVAN && T1554_Z && T774_ACTIVE_COL) _t29Pre();   // ★[T2290 ②] 캐러밴 슬롯을 안 연다(같은 차례 · 같은 슬롯 번호 · 같은 몸통)
+  else {
+  if (T29.CARAVAN) _t29.ok2 = false;
   if (T689_GC) { _wwCut = cut; players.forEach(_wwPreOne); }   // ★[T689] 같은 차례 · 같은 몸통(아래) — 반복 결과 객체 0
   else for (const p of players.values()) _wwPreOne(p);
+  }
   const n = _wwList.length, S = cut ? _wwStill.length + (T1467_STILL ? _t67Q.length : 0) : 0;   // ★[T1467] 건넌 서 있는 몸도 종전처럼 센다(끔 = + 0 없음 · 종전 식)
   if (T1467_STILL) { _t67st.ticks++; _t67st.skip += _t67Q.length; }
   _wwStat.ticks++; _wwStat.steps += n + S;
@@ -23640,8 +23704,46 @@ setInterval(() => {
       _hpRegenStep(p, act);
       _gaugeNetStep(p);
     };
+    if (T29.SWEEP && T1554_Z && T774_ACTIVE_COL && T1467_STILL && !T1197_BODY && _stairNone) {   // ★[T2290 ①] 건넘 술어가 참인 슬롯은 안 연다
+      const S = _t29, st = S.st, w0 = AW.wver(), D = T29.D1;
+      if (S.wv !== w0) _t29Sync(w0);
+      const R = S.R, N = R.length, sk = S.sk;
+      if (!S.ok1 || S.ov1 !== T29.st.over1) {   // 종전 길 그대로(살아 있는 players 차례) + 비트 적기
+        S.ov1 = T29.st.over1; D.length = 0; st.full1++;
+        const _rec = (p) => { const i = _t774I; if (i < N) sk[i] = _t29P(p) ? 1 : 0; _sweepOne(p); };
+        if (T689_GC) players.forEach(_rec);
+        else for (const p of players.values()) _rec(p);
+        S.ok1 = true;
+      } else {
+        for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) sk[i] = 0; }
+        D.length = 0;
+        if (T29.SWEEP === 2) _t29V(1);
+        st.fast1++;
+        for (let i = 0; i < N; i++) {
+          if (sk[i]) { st.skip1++; _t67st.sweep++; continue; }
+          const p = R[i];
+          if (_t29P(p)) { sk[i] = 1; _t67st.sweep++; continue; }
+          _t774I = i; _sweepOne(p);
+          if (AW.wver() !== w0) {   // 걸음이 players 를 바꿨다 — 남은 몸은 종전처럼 살아 있는 차례로(옛 고리가 그 뒤에 볼 몸)
+            //   살아 있는 차례 = 남은 옛 몸(슬롯 번호가 오름) + 그 뒤에 붙은 몸(꼬리). 옛 고리가 볼 몸 = 슬롯 > i 인 옛 몸 + 꼬리 전부 · 슬롯 번호는 종전처럼 이어 센다.
+            let last = -1, tail = false;
+            for (const q of players.values()) {
+              const j = S.IX.get(q);
+              if (!tail && (j === undefined || j <= last)) tail = true;
+              if (!tail) { last = j; if (j <= i) continue; }
+              _sweepOne(q);
+            }
+            break;
+          }
+        }
+        if (AW.wver() === w0) _t774I = N;
+      }
+      if (AW.wver() !== w0) { S.ok1 = false; st.mid1++; }
+    } else {
+    if (T29.SWEEP) _t29.ok1 = false;
     if (T689_GC) players.forEach(_sweepOne);   // ★[T689] 같은 몸통 · 같은 차례 · 반복 결과 객체 0
     else for (const p of players.values()) _sweepOne(p);
+    }
   }
 
   // === Mob AI ===
@@ -24123,14 +24225,14 @@ async function fireHandoff(player, targetZoneId, newX, newY) {
   let carryVx = player.vx;
   let carryVy = player.vy;
   const target = ZONES[targetZoneId];
-  if (!target) { player.handingOff = false; return; }
+  if (!target) { player.handingOff = false; if (T29.ON) T29.d(player); return; }
   // 핑퐁 방지: 막 넘어온 경계 쪽으로 향하는 속도 성분 제거 (도착 직후 즉시 되넘김 차단).
   const HM = 64;
   if (newX <= HM + 1 && carryVx < 0) carryVx = 0;                       // 서쪽 경계 진입 + 서쪽 속도
   if (newX >= target.zoneWidth - HM - 1 && carryVx > 0) carryVx = 0;    // 동쪽 경계 진입 + 동쪽 속도
   if (newY <= HM + 1 && carryVy < 0) carryVy = 0;                       // 북쪽
   if (newY >= target.zoneHeight - HM - 1 && carryVy > 0) carryVy = 0;   // 남쪽
-  player.handingOff = true;
+  player.handingOff = true; if (T29.ON) T29.d(player);
   player.vx = 0;
   player.vy = 0;
   player._t564Pre = { x: player.x, y: player.y };   // ★[T564] 실패하면 이 자리(겹침 띠 안)로 돌려놓는다 — 선으로 되끌지 않는다
@@ -24256,7 +24358,7 @@ function _t564HandoffFail(player, targetZoneId, target, e) {
 
 // ★[T564 → T1092] 넘기 실패의 몸 되돌림 한 자리 — 준비 실패(`_t564HandoffFail`)와 브라우저가 못 붙은 판(`_t1092Back`)이 같이 부른다(T564 줄 그대로 옮겼다 · 사본 0).
 function _t564Hold(player) {
-  player.handingOff = false;
+  player.handingOff = false; if (T29.ON) T29.d(player);
   player.lastHandoffFailAt = Date.now();
   //   ★[T564] 되끌지 않는다 — 떠나기 직전 자리(겹침 띠 끝까지)로 돌려놓는다. 종전엔 위 clamp 가 선으로 256px 되끌었다(= 튕김).
   if (T564_HOLD && player._t564Pre) { if (T1554_W) BC.w(player, clamp(player._t564Pre.x, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT), clamp(player._t564Pre.y, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT)); else { player.x = clamp(player._t564Pre.x, -HANDOFF_COMMIT, ZONE.zoneWidth + HANDOFF_COMMIT); player.y = clamp(player._t564Pre.y, -HANDOFF_COMMIT, ZONE.zoneHeight + HANDOFF_COMMIT); } }   // ★[T1145] 켬 = 쓰기 길
@@ -25006,7 +25108,7 @@ function syncCanadiaNpcs(village) {
         skipHouse: true,
       });
       if (!player) break;
-      player.canadiaVillage = village.name;
+      player.canadiaVillage = village.name; if (T29.ON) T29.d(player);
       player.canadiaJob = j;
       player.canadiaChestX = chest.x;
       player.canadiaChestY = chest.y;

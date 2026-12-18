@@ -1,4 +1,5 @@
 'use strict';
+const T29 = require('./t2290-mark');
 // === server/rescue.js — 외침 · 구조 동사 둘 (쓰러짐 2차) =======================
 //
 // ★★[재민 확정 2026-09-02 · T56 · §12] T43 이 사슬을 세웠고(HP 0 → 창 → 이송/사망 → 깨어남),
@@ -281,7 +282,7 @@ function water(rescuer, now, pid) {
       : '💧 물도 그릇도 없습니다. 민물을 떠 오거나 강이나 호수, 샘 옆으로 업고 가십시오.');
     return false;
   }
-  target.thirst = Math.min(MAX, before + (H.WATER_DRINK_AMOUNT || 35));
+  target.thirst = Math.min(MAX, before + (H.WATER_DRINK_AMOUNT || 35)); if (T29.ON) T29.d(target);   // ★[T2290] 술어 칸 쓰기 표지
   _send(rescuer, `💧 ${target.name}의 입에 물을 떠 넣었습니다(목마름 ${Math.round(before)}에서 ${Math.round(target.thirst)}).`);
   _send(target, `💧 ${rescuer.name}님이 물을 먹여 주었습니다.`);
   try { if (H.afterVerb) H.afterVerb(target); } catch (e) {}
