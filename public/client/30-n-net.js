@@ -1294,10 +1294,13 @@
         const spB = document.getElementById('spBody');
         if (spB && craftCat === 'trade' && typeof renderCraftPanel2 === 'function') renderCraftPanel2(spB);
       }
+    } else if (msg.type === 'preserve_menu') {
+      if (typeof onbSmokeNote === 'function') onbSmokeNote(msg.recipes);   // ★[T2251] 서버 보존 표(모닥불 갈래 = 훈제) → 「지금 할 일」 훈제 표
     } else if (msg.type === 'facility') {
       // ★★[시설 제작창 §8.5] 시설의 창 — **들어서면 열리고**(§8.2 의 유일한 예외: 맥락 창), 나가면 닫힌다.
       const was = myFacility && myFacility.near ? myFacility.near.bid : null;
       myFacility = msg;
+      if (msg.near && msg.near.mine && typeof onbSmokeNote === 'function') onbSmokeNote(msg.recipes, msg.near.kind);   // ★[T2251] 내 모닥불 창의 훈제 줄 → 「지금 할 일」 훈제 표
       const now = msg.near ? msg.near.bid : null;
       if (now && now !== was && now !== _facAutoOpened && msg.near.mine && !msg.near.hearth) {   // ★[T1066] 움집 화덕은 저절로 안 연다(마을을 지날 때마다 창이 뜨지 않게 · 창은 K 로 연다)
         _facAutoOpened = now;
