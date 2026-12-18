@@ -396,27 +396,47 @@ async function waitHttp(url, tries = 900) {
 
     // ── ⑤ 납품 → 보상 + 곳간 이펙트 + 훅 대사 ───────────────────────────────
     const vid = targetVid;
+    // ★★[T2307] 게시판은 **이번에 보낸 물음의 답**만 읽는다 — 종전엔 물음을 보내고 400ms 뒤 `__evLastBoard` 를 읽었다.
+    //   상자가 붐벼 답이 늦으면 **앞 답**(방금 다 채운 의뢰 줄 "나무 0개를 …")을 읽고 "걸렸다"고 여겨 얼렸고, 빈 판에 냈다(라운드 하나 버림).
+    async function freshBoard() {
+      await page.evaluate((v) => { window.__evLastBoard = null; window.__sendPrimary({ type: 'village_board', vid: v }); }, vid);
+      for (let t0 = Date.now(); Date.now() - t0 < 5000; await sleep(100)) {
+        const b = await page.evaluate(() => window.__evLastBoard || null);
+        if (b) return b;
+      }
+      return null;
+    }
+    //   ★★[T2307] 얼림 · 풂은 **서버 답("게임일 정지 · 재개")을 본 뒤**에 다음 걸음 — 보낸 것만으로는 날이 아직 흐르고 있을 수 있다.
+    async function setFreeze(on) {
+      const tg = await NM.mark(page);
+      await page.evaluate((o) => window.__sendPrimary({ type: '__e2e_day_freeze', on: o }), !!on);
+      await NM.waitLine(page, tg, on ? /게임일 정지/ : /게임일 재개/, { capMs: 5000 });
+    }
     async function ensureBoard(tries) {
       // ★[T704] 부족을 **한 품목에 매달지 않는다.** 픽스처는 늘 소비EMA 최댓값 하나(`skip` 없으면)를 문턱 아래로 내리는데, 그 품목이
       //   하루 생산이 문턱의 10% 를 넘는 것(T661 켠 세계의 1번 마을 나무: 하루 +수 개 · 문턱 약 4)이면 다음 하루 마감 전에 다시 문턱 위라
       //   부족 래치가 안 서고 의뢰가 영영 안 걸린다. ⇒ 두 번 해도 안 걸리면 **그 품목을 `skip` 에 넣고 다음 품목**으로 간다
       //   (`skip` 은 T80 이 만든 종전 손잡이 · 제품 코드 0 · 값 0). 알림 줄 `<마을> <품목> a→b (문턱 …)` 에서 품목을 읽는다.
-      const skip = []; let lastItem = null, same = 0;
+      const K = { skip: [], lastItem: null, same: 0 };
       for (let i = 0; i < (tries || 25); i++) {
-        await page.evaluate((v) => window.__sendPrimary({ type: 'village_board', vid: v }), vid);
-        await sleep(400);
-        const b0 = await page.evaluate(() => window.__evLastBoard || null);
+        const b0 = await freshBoard();
         if (b0 && b0.rows && b0.rows.length) return b0;
-        const tgS = await NM.mark(page);
-        await page.evaluate(([v, sk]) => window.__sendPrimary({ type: '__e2e_village_short', vid: v, skip: sk }), [vid, skip.slice()]);
-        //   [T1367] 종전 0.9초 뒤 고리의 마지막 "(문턱" 줄 — 앞 판이 남긴 줄을 읽을 수 있었다 · 표지 뒤 픽스처 답이 올 때까지(상한 5초)
-        const nl = (await NM.waitLine(page, tgS, /\(문턱 |소비 품목이 없다|그런 마을/, { capMs: 5000 })).list.filter((t) => /\(문턱 /.test(t)).slice(-1)[0] || '';
-        const m = /\s(\S+) [-\d.]+→[-\d.]+ \(문턱/.exec(nl);
-        const it = m ? m[1] : null;
-        if (it && it === lastItem) same++; else { lastItem = it; same = 1; }
-        if (it && same >= 2 && !skip.includes(it)) { skip.push(it); lastItem = null; same = 0; }
+        await sleep(400);
+        await shortOnce(K);
       }
       return await page.evaluate(() => window.__evLastBoard || null);
+    }
+    //   부족 픽스처 한 번(위 ensureBoard 한 바퀴의 뒤 절반 — 사본 0) · K = skip 셈(부르는 쪽이 들고 있다)
+    async function shortOnce(K) {
+      const skip = K.skip;
+      const tgS = await NM.mark(page);
+      await page.evaluate(([v, sk]) => window.__sendPrimary({ type: '__e2e_village_short', vid: v, skip: sk }), [vid, skip.slice()]);
+      //   [T1367] 종전 0.9초 뒤 고리의 마지막 "(문턱" 줄 — 앞 판이 남긴 줄을 읽을 수 있었다 · 표지 뒤 픽스처 답이 올 때까지(상한 5초)
+      const nl = (await NM.waitLine(page, tgS, /\(문턱 |소비 품목이 없다|그런 마을/, { capMs: 5000 })).list.filter((t) => /\(문턱 /.test(t)).slice(-1)[0] || '';
+      const m = /\s(\S+) [-\d.]+→[-\d.]+ \(문턱/.exec(nl);
+      const it = m ? m[1] : null;
+      if (it && it === K.lastItem) K.same++; else { K.lastItem = it; K.same = 1; }
+      if (it && K.same >= 2 && !skip.includes(it)) { skip.push(it); K.lastItem = null; K.same = 0; }
     }
     let board = await ensureBoard(30);
     ok(!!(board && board.rows && board.rows.length), `[${label}] 게시판에 의뢰가 걸렸다`, board ? JSON.stringify((board.rows || []).map((r) => r.line)) : 'X');
@@ -439,13 +459,21 @@ async function waitHttp(url, tries = 900) {
     for (let round = 0; round < 8 && contrib < need; round++) {
       // 상호작용 구간은 얼린다 — 경제가 검사를 앞지르지 않게
       // ★[T704] 의뢰를 **세우는** 구간은 날이 흘러야 한다 — 얼린 날에는 부족 래치도 게시도 안 돈다(날 경계의 일). 걸린 뒤에 얼린다.
-      await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false }));
-      await sleep(300);
-      await ensureBoard(12);
-      await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: true }));
-      await sleep(500);
-      const b1 = await ensureBoard(2);
-      const row = b1 && b1.rows && b1.rows[0];
+      //   ★★[T2307] **얼린 뒤에 읽은 판**에만 낸다 — 종전엔 흐르는 날에 의뢰를 본 뒤 얼렸다. 하루가 500ms 라 본 순간과 얼린 순간 사이에
+      //     날이 넘어가면(붐비는 상자) 픽스처가 놓은 품목이 다시 차 의뢰가 거둬지고, 그 라운드는 빈 판으로 버려졌다(8 라운드 가운데 6 → 누적 1/3).
+      //     ⇒ 얼림 답을 본 뒤 새 판을 읽고 · 비었으면 풀어서 픽스처 · 날을 조금 흘리고 다시 얼려 읽는다. 다 채운 줄(남은 몫 0 · 날 경계 전까지 판에 남음)은 안 친다.
+      let b1 = null; const keep = { skip: [], lastItem: null, same: 0 };
+      //     의뢰는 날 경계에 서고, 픽스처가 놓은 품목이 다시 차면 다음 날 경계에 거둬진다(하루 500ms 남짓 사는 줄) — 그래서 풂은 짧게(250ms) 잘게 하고
+      //     매번 얼린 뒤에 읽는다. 픽스처는 두 바퀴에 한 번(종전 ensureBoard 한 바퀴 ≈ 1초에 한 번과 같은 빈도 · skip 셈 그대로).
+      for (let k = 0; k < 28; k++) {
+        await setFreeze(true);
+        b1 = await freshBoard();
+        if (b1 && b1.rows && b1.rows.some((r) => (r.give || [])[0] && r.remain > 0)) break;
+        if (k % 2 === 0) await shortOnce(keep);
+        await setFreeze(false);
+        await sleep(250);
+      }
+      const row = b1 && b1.rows && b1.rows.find((r) => (r.give || [])[0] && r.remain > 0);
       if (!row) { await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false })); await sleep(1500); continue; }
       const giveItem = (row.give || [])[0];
       if (!giveItem) { await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false })); await sleep(1500); continue; }
@@ -458,6 +486,12 @@ async function waitHttp(url, tries = 900) {
       await sleep(1600);
       //   [T1367] 종전 1.6초 뒤 마지막 열두 줄 — 표지 뒤 납품 답("납품" · "바쳤습니다" · 거절)이 하나라도 올 때까지(상한 15초) · 읽는 것은 표지 뒤 전부
       await NM.waitSince(page, tgD, (l) => l.length > 0, { capMs: 15000 });
+      //   ★[T2307] 바쳤다는 답이 왔으면 대본 상태(계량기)가 그 뒤에 따로 온다 — 계량기가 오른 것을 본 뒤 잰다(상한 5초 · 판정은 아래 그대로)
+      if ((await NM.since(page, tgD)).some((t) => /바쳤습니다/.test(t))) {
+        for (let t0 = Date.now(); Date.now() - t0 < 5000; await sleep(100)) {
+          if ((await page.evaluate(() => ((window.__onbState || {}).contrib | 0))) > contrib) break;
+        }
+      }
       const st = await page.evaluate(() => ({ s: window.__onbState || null, fx: window.__onbFxN | 0,
         greet: (window.__onbGreet && window.__onbGreet.lines) ? window.__onbGreet.lines.slice() : [] }));
       st.notes = await NM.since(page, tgD);
