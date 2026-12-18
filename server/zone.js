@@ -13400,6 +13400,20 @@ if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1962Vein
   for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1]) && Number.isFinite(e[2])) { minedCells.set(e[0], { s: e[1], t: e[2], w: +e[3] || 0, kg: +e[4] || 0 }); keys.add(e[0]); }
   for (const k of keys) { if (_vein) _vein.mark(k); try { const p = k.split('_'), r = minedCells.get(k); if (p.length === 2) Soil.mirrorOre(+p[0], +p[1], r ? r.s : Specialty.ORE_K, Specialty.ORE_K); } catch (e) { } }
 });
+// ★★[T2292 2026-12-18 · S5-2 · 켬 기본 `T2292_HARV_KEEP`(되돌림 `=0` = 종전)] **벤 장부(`harvestedSeeds` · DB `harvested_seeds`)도 원자 저장 순간의 것으로 되살린다** — T1962 광맥 장부와 같은 꼴.
+//   장부는 벨 때마다 DB 에 곧장 적힌다(원자 저장 밖). 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 저장 순간 **뒤**에 벤 그루(저장 ~ 죽음 사이)까지 벤 것으로 읽어,
+//   그 그루가 아직 서 있던 안 끊은 판과 갈렸다(test-t1970-resume-full ② — 다음 날 마을 39곳 나무 곁일 현장에서 그 칸이 빠짐 → 36마을 곳간 나무만 갈림 · 농촌11 4.01).
+//   켬 = 돌고 있는 원자 저장(`checkpoint`)에 장부 [씨 키, 벤 날] 을 싣고, 다시 뜨면 DB 에서 읽은 장부를 그것으로 맞춘다(뒤에 벤 것 = 되살림 문 · 뒤에 되살아난 것 = 벤 문의 메모리 · DB 두 줄).
+//   종료 저장은 칸 없음(종료 flush 가 이미 DB 와 같다 = 종전). 읽기만 더한다(안 끊은 판 값 무변).
+const T2292_HARV_KEEP = process.env.T2292_HARV_KEEP !== '0';
+const _t2292HarvStat = { saved: 0, back: 0, cut: 0 };
+if (T2292_HARV_KEEP && process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t2292Harv', (checkpoint) => (checkpoint && !shuttingDown ? (_t2292HarvStat.saved++, [...harvestedSeeds]) : null), (v) => {
+  if (!Array.isArray(v)) return;
+  const want = new Map(); for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string') want.set(e[0], Number.isFinite(e[1]) ? e[1] : -1);
+  for (const k of [...harvestedSeeds.keys()]) if (!want.has(k)) { _t341UnharvestBody(k); _t2292HarvStat.back++; }
+  for (const [k, d] of want) { if (harvestedSeeds.get(k) === d) continue; if (!harvestedSeeds.has(k)) _t566LedVer++; harvestedSeeds.set(k, d); _ringBump(k); try { db.insertHarvestedSeed(k, d); } catch (e) {} _t2292HarvStat.cut++; }
+  if (_t2292HarvStat.back || _t2292HarvStat.cut) console.log(`[${ZONE_ID}] ★[T2292] 벤 장부를 원자 저장 순간으로 — 되살림 ${_t2292HarvStat.back} · 다시 적음 ${_t2292HarvStat.cut}`);
+});
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Ord', () => (shuttingDown ? [...players.keys()] : null), (v) => { if (Array.isArray(v)) _t1382OrdPend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Gate', () => (shuttingDown ? _t1382GateTake() : null), (v) => { if (v && v.z) _t1382GatePend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Bld', () => (shuttingDown ? _t1382BldTake() : null), (v) => { if (v && Array.isArray(v.L)) _t1382BldPend = v; });
