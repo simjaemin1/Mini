@@ -173,7 +173,9 @@ const CEN = http.createServer((req, res) => {
   });
 });
 
-const DAY = 6 * 3600000;
+//   ★[T2291] 하루 6시간 + `worldEpoch` 0 ⇒ 현지 자정 창이 벽시계 고정 띠(UTC 04:20 · 10:30 · 16:48 · 22:30 께)에 열려 그 띠에 뜬 판은 훅의 `_t731` 빔을 상한까지 기다렸다(T2286 과 같은 뿌리).
+//     ⇒ `lib-day-phase` — 지금이 세계 하루의 0.35 자리에 오는 6시간 곁 하루(env `T2042_PHASE` 로 창 안 재현 · 0.8 꼴).
+const DAY = require('./lib-day-phase').dayAt('T2042', 0.35);
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_SECRET: 't2042', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY) }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });

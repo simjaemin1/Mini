@@ -108,8 +108,7 @@ const DAY0 = 6 * 3600000;   // 하루 6시간 — 사슬이 날 경계를 건너
 //     그 사이에 뜬 판은 훅이 창이 닫히기(`_t731` 빔)를 기다리다 판 상한에 닿았다(CI 빨강 시각이 다 이 띠 — 보고/T2286).
 //     ⇒ 하루 길이를 6시간 곁에서 잡아 "지금"이 세계 하루의 T2186_PHASE(기본 0.35) 자리에 오게 한다(현지 몫 0.35 ~ 0.63 · 판 20분 = 하루 0.06 — 자정 창에서 멀다).
 //     오늘을 박지 않고 판 머리의 시각에서 셈한다(하네스 규약 ② — 주입). `T2186_PHASE=0.8` 처럼 주면 창 안에서 뜬다(옛 꼴 재현).
-const PHASE = Number.isFinite(+process.env.T2186_PHASE) && process.env.T2186_PHASE !== '' && process.env.T2186_PHASE != null ? +process.env.T2186_PHASE : 0.35;
-const DAY = Math.round(Date.now() / (Math.floor(Date.now() / DAY0) + PHASE));
+const DAY = require('./lib-day-phase').dayAt('T2186', 0.35, DAY0);   // ★[T2291] 같은 산수를 공용 자 한 자리로
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2186', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T1984_DOOR_JOURNAL: '1' }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
