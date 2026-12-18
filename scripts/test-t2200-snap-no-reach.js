@@ -95,8 +95,9 @@ const t = setInterval(() => {
 //   지금 순간이 날 머리 30 ~ 45 %(T2246 · 앞은 5 ~ 35 %) 에 오는 길이를 고른다(사슬이 날 경계 · 창을 안 건넘 — T1806 회부 1).
 //   ★[T2246 · 하네스만] 창을 5 ~ 35 % → 30 ~ 45 % 로 — 끔 팔 ② 가 기다리는 집 닿음 표(\`_t427R\`)는 몸이 일터를 물을 때 서는데, 현지 새벽(날의 약 24 % 앞)엔
 //     일을 안 나가 100초 안에 안 섰다(06:08 · 06:10 KST 두 판 f 0.23 → miss _t427R · 06:11 뒤 f 0.24+ 는 다 섬). 30 ~ 45 % 도 날 경계 · 자정 창과 몇 시간 떨어져 있다.
-const [FLO, FHI] = (process.env.T2200_FRAC || '0.30,0.45').split(',').map(Number);
-const DAY = (() => { const n = Date.now(); for (const h of [6, 5, 7, 8, 9, 10, 11, 12, 4, 13, 14, 15, 16]) { const D = h * 3600000, f = (n % D) / D; if (f >= FLO && f <= FHI) return D; } return 6 * 3600000; })();
+//   ★[T2291] 옛 자는 6 · 5 · 7 … 16시간 하루 가운데 지금이 30 ~ 45 % 자리인 것을 골랐고 못 찾으면(판의 7.8 %) 6시간으로 떨어져 창 띠에 설 수 있었다.
+//     ⇒ `lib-day-phase` — 지금이 늘 세계 하루 0.375 자리(옛 창의 가운데 · env `T2200_PHASE` · 옛 `T2200_FRAC=lo,hi` 는 가운데로 읽음).
+const DAY = (() => { const fr = (process.env.T2200_FRAC || '').split(',').map(Number); return require('./lib-day-phase').dayAt('T2200', fr.length === 2 && fr.every(Number.isFinite) ? (fr[0] + fr[1]) / 2 : 0.375); })();
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2200', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2200_SNAP_NO_REACH: '0' }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
