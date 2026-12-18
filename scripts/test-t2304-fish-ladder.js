@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4
+// @bait 5
 // === scripts/test-t2304-fish-ladder.js — 겨울 새 손님 배고픔 칸 ②: 낚아 구워 먹는 사다리를 실제로 엶 (T2304 · 판정 130 · 손잡이 없음 · 값 무변) ==========
 // ★왜 [지시 T2304 · 판정 130 "열매는 6 ~ 7월만 · 겨울 새 손님의 첫 끼는 낚시를 안내"] T2282 첫 판에서 낚시 사다리는 "둘레에 보이는 덤불이 없습니다"(철 밖 덤불은 잔가지를 안 줌)에서
 //   33분 멈춰 뺐다 — 칸은 보이는 덤불만 잔가지 출처로 셌다. S8 T2283 봇은 잔가지를 숲 바닥에서 · 풀을 갈대 물가에서 얻어 5 ~ 22분에 먹었다. 그 걸음을 칸이 말하게:
@@ -31,11 +31,12 @@ const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const LFILE = path.join(ROOT, 'public', 'client', '70-lobby.js');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const BAITS = {
-  b1: [['return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff) ? [tx, ty] : null;', 'return (T.has(pk.best.type)) ? [tx, ty] : null;']],
+  b1: [['T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff && (+(', 'T.has(pk.best.type) && (+(']],
   b2: [['    const pk = _t2208Pick(p, x, y);\n    if (pk.best) return', '    const pk = { best: null };\n    if (pk.best) return']],
+  b3: [[' && (+(_t495RestOf(pk.best) || {}).twig || 0) >= 1) ? [tx, ty]', ') ? [tx, ty]']],
 };
 const CBAITS = {
-  c1: ['  if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }', ''],
+  c1: ['  if (RF && !RF.ok && !r) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }', ''],
   c2: ['noun = bw ? (bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res)) : it;', 'noun = bw ? ko(bw.res) : it;'],
 };
 
@@ -91,6 +92,7 @@ async function child(arm) {
             const k = kind === 'twig' ? 'twig' : 'fiber', n0 = has(k), m0 = g.got.length;
             g._forageAt = 0; g.thirst = 100; H.tryGather(g);
             row.got = has(k) - n0;
+            if (process.env.T2304_PROBE) { const cx = g.x, cy = g.y; row.off = []; for (const [ox, oy] of [[-15, -15], [15, -15], [-15, 15], [15, 15]]) { g.x = cx + ox; g.y = cy + oy; const inv0 = Object.assign({}, g.inventory); g._forageAt = 0; g.thirst = 100; H.tryGather(g); row.off.push(Object.keys(g.inventory).filter((q) => (g.inventory[q] || 0) > (inv0[q] || 0)).join('+') || '-'); } g.x = cx; g.y = cy; }
             if (!(row.got >= 1)) row.why = g.got.slice(m0).filter((m) => m.type === 'notice').map((m) => m.text).slice(-1)[0] || Object.keys(g.inventory).join(',');
           } else if (kind === 'fish') row.got = H._castTargetFor(g) ? 1 : 0;
           else { const f = H.facilityFor(g, 'cook'); row.got = (f && H._facilityMine(g, f.b)) ? 1 : 0; }
@@ -98,6 +100,19 @@ async function child(arm) {
         out[kind].push(row);
       }
     }
+    //   ⑪ 덤불 곁 칸 — 그 덤불의 잔가지 몫을 부분 수확 장부(T495 `pickedSeeds`)에 다 거둔 것으로 적으면 잔가지 자리가 아니다(다 자란 세계에서 E 가 열매 · 풀만 준 칸)
+    //     이 세계(철 켬 · 봄 첫날)는 덤불이 다 철 밖이라 그 덤불만 잠깐 철 안으로 둔다(`bsOff` 거짓 — 끝나면 되돌림)
+    out.bushTaken = [];
+    { const G = H._t2304TwigGoal(g);
+      for (const r of H.resources.values()) {
+        if (out.bushTaken.length >= 20) break;
+        if (!r || r.type !== 'berry_bush' || !r.seedKey || H.pickedSeeds.get(r.seedKey)) continue;
+        const off0 = r.bsOff; r.bsOff = false;
+        const tx = Math.floor(r.x / 32), ty = Math.floor(r.y / 32); let cell = null;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = G(tx + dx, ty + dy); if (c && H._t2208Pick(g, (tx + dx) * 32 + 16, (ty + dy) * 32 + 16).best === r) { cell = [tx + dx, ty + dy]; break; } }
+        if (cell) { H.pickedSeeds.set(r.seedKey, { twig: 99 }); out.bushTaken.push({ after: !!G(cell[0], cell[1]) }); H.pickedSeeds.delete(r.seedKey); }
+        r.bsOff = off0;
+      } }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 600); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
   process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0);
@@ -154,6 +169,8 @@ function clientRun(src) {
   T('reedCut', plan(base({ bag: { twig: 1 }, nearReed: () => ({ x: me.x, y: me.y - 64, d: 64, type: 'reed', reed: true, cut: true }), reach: RH(Object.assign({ reed: { ok: false } }, NO)) })));
   r.reedCutOk = r.reedCut.indexOf('보이는 갈대 물가는 물이나 바위 건너에 있어') >= 0;
   T('noMat', plan(base({ bag: {}, reach: RH(Object.assign({ twig: { ok: false }, reed: rd2 }, NO)) })));
+  T('seen', plan(base({ bag: {}, nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }), reach: RH(Object.assign({ twig: tw, reed: rd2 }, NO)) })));
+  r.seenOk = /덤불은 물이나 바위 건너에 있어/.test(r.seen) && r.seen.indexOf('낚아') < 0;   // 보이는 먹을 것(건너편)이 있으면 사다리 대신 종전 글(끈 세계 kcal 되돌아감 막음)
   r.noMatOk = r.noMat === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.';   // 잔가지 자리 없음 → 사다리 안 실음(종전 글 — 걸으며 다시 물음)
   // ⑧ 제작 · 들기 · 물
   T('craft', plan(base({ bag: { twig: 1, fiber: 2 }, reach: RH(NO) })));
@@ -193,6 +210,7 @@ console.log('\n=== 겨울 새 손님 — 낚아 구워 먹는 사다리 (T2304) 
 const CRn = clientRun(LSRC);
 ok(CRn.twigOk, '⑥ 먹을 것 답 없음 · 빈손 → 걸음 적은 재료(잔가지) 서버 답 쪽 · 걸음 + [E]', CRn.twig);
 ok(CRn.hereOk, '⑥ 걸음 끝 칸에 섬 → "여기서 [E]"', CRn.here);
+ok(CRn.seenOk, '⑥ ★보이는 먹을 것(건너편 · 마을 땅)이 있으면 사다리를 안 세움 — 종전 "조금 걸어"(끈 세계 겨울 어촌1 5,500 → 797 되돌아감)', CRn.seen);
 ok(CRn.noMatOk, '⑥ ★끊는 규칙 — 걸어서 닿는 잔가지 자리가 없으면(상한 안) 사다리를 안 싣고 종전 글(걷는 동안 다시 물음)', CRn.noMat);
 ok(CRn.reedOk, '⑦ 갈대 답 → 갈대 물가 쪽 · 돌아 · 걸음 + [E] 갈대 베기', CRn.reed);
 ok(CRn.reedCutOk, '⑦ 보이는 갈대가 건너편 · 서버 답 없음 → 갈대 물가 이름으로 종전 글', CRn.reedCut);
@@ -209,7 +227,7 @@ function run(arm) {
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: `rc=${r.status} ${String(r.stderr || '').slice(-300)}` }; }
 }
 const SRC = fs.readFileSync(ZFILE, 'utf8');
-const ARMS = process.env.T2304_ARMS ? process.env.T2304_ARMS.split(',') : ['real', 'b1', 'b2'];
+const ARMS = process.env.T2304_ARMS ? process.env.T2304_ARMS.split(',') : ['real', 'b1', 'b2', 'b3'];
 const O = {}; for (const a of ARMS) O[a] = run(a);
 if (process.env.T2304_DUMP) fs.writeFileSync(process.env.T2304_DUMP, JSON.stringify(O, null, 1));
 const R = O.real || {};
@@ -224,9 +242,12 @@ ok(okRows(R, 'fish').length >= 20 && bad(R, 'fish').length === 0, '③ 낚을 �
 ok(okRows(R, 'cook').length >= 1 && bad(R, 'cook').length === 0 && okRows(R, 'cook').every((x) => typeof x.bk === 'string' && x.bk.length > 0), '④ 굽는 불 — 그 칸에서 요리 시설이 섬(전부) · 답에 불 이름', sum(R, 'cook') + ` · 이름 ${JSON.stringify([...new Set(okRows(R, 'cook').map((x) => x.bk))])}`);
 const st = ['twig', 'reed'].flatMap((k) => okRows(R, k).filter((x) => x.stable));
 ok(st.length >= 30 && st.every((x) => x.here), '①② 끝 칸에 서서 다시 물으면 답이 "여기"(here — 칸이 "여기서 [E]"를 말함)', `${st.filter((x) => x.here).length}/${st.length}`);
+const bt = (o) => (o && o.bushTaken) || [];
+ok(bt(R).length >= 5 && bt(R).every((x) => !x.after), '⑪ 잔가지 몫을 다 거둔 덤불(T495 장부) 곁 칸은 잔가지 자리가 아니다 — 다 자란 세계에서 E 가 풀만 준 칸', `${bt(R).filter((x) => !x.after).length}/${bt(R).length}`);
 console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && bad(O.b1, 'twig').length > 0, '미끼 ㉠ 잔가지 칸에서 철 밖 덤불을 안 뺌 → ①⑤ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${sum(O.b1, 'twig')}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && bad(O.b2, 'twig').length > 0, '미끼 ㉡ 잔가지 칸에서 E 가 고르는 자연물을 안 봄 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${sum(O.b2, 'twig')}`);
+if (O.b3) ok(LB.count(SRC, BAITS.b3[0][0]) === 1 && !O.b3.err && bt(O.b3).some((x) => x.after), '미끼 ㉤ 덤불의 남은 몫(T495)을 안 봄 → ⑪ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b3[0][0])} · ${bt(O.b3).filter((x) => x.after).length}/${bt(O.b3).length}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
   const n = LB.count(LSRC, a), cr = n === 1 ? clientRun(LSRC.split(a).join(b)) : {};
   if (k === 'c1') ok(n === 1 && !cr.twigOk, '미끼 ㉢ 클라 낚시 사다리 부름을 뺌 → ⑥ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.twig}`);

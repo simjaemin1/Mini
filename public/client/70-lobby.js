@@ -1106,7 +1106,9 @@ function onbBodyPlan(I, K) {
         : [`배가 고픕니다. ${rt} ${rn} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 가방에서 드십시오.`] };
   }
   //   ★★[T2304 · 판정 130] ② 낚시 사다리 — 걸어서 닿는 먹을 것이 없다고 답이 왔으면(① 없음) 낚아 구워 먹는 걸음 하나(`onbFishLadder`) · ③ 게시판은 그 뒤 · 지금 채울 수 있는 것만
-  if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }
+  //     보이는 먹을 것이 있으면(건너편 · 마을 땅 — 아래 종전 "조금 걸어 보십시오") 사다리를 안 세운다: 끈 세계 겨울 어촌1 · 광산4 가 걸으며 덤불을 다시 찾던 길(앞 5,500 · 6,500 kcal)을
+  //     사다리가 가로채 797 · 3,797 로 떨어졌다(T2304 판) — 사다리는 둘레에 보이는 먹을 것이 하나도 없을 때만
+  if (RF && !RF.ok && !r) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }
   const bf = I.boardFood ? I.boardFood() : null;
   if (bf) {   // ★[T2304 ③] bf = { item, give, n, rew, rewN, vid } — 가방의 것으로 지금 채울 수 있고 삯이 먹을 것인 부탁(`onbBoardFood`) · 마을 한복판 쪽 · 걸음
     const vil = (bf.vid != null && I.anchor) ? I.anchor(bf.vid) : null, here = vil && I.nearVid != null && I.nearVid === bf.vid;

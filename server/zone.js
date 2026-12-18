@@ -19889,7 +19889,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, pickedSeeds, _t2208Pick, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21629,7 +21629,7 @@ function _t2304TwigGoal(p) {
     const x = C(tx), y = C(ty);
     if (_t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;
     const pk = _t2208Pick(p, x, y);
-    if (pk.best) return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff) ? [tx, ty] : null;
+    if (pk.best) return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff && (+(_t495RestOf(pk.best) || {}).twig || 0) >= 1) ? [tx, ty] : null;   // 남은 몫에 잔가지(T495 부분 수확 장부 — 다 자란 세계의 덤불은 마을 사람이 잔가지를 먼저 거둬 열매 · 풀만 남기도 함)
     const s = Forage.sourceAt(x, y, ctx);
     return (s && s.kind === 'twig' && Forage.left(s.key, now) >= 1) ? [tx, ty] : null;
   };
