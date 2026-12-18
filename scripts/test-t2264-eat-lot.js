@@ -16,6 +16,8 @@
 // 실행: node scripts/test-t2264-eat-lot.js      (존을 서너 번 띄운다 — 판당 몇 초)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
+// ★[T2289] 견줄 'main' = T2264 가 갈라 나온 main 55b33de0f 로 못 박음 — origin/main 을 읽던 것은 land1166(T2264 가 main 에 들어감) 뒤 ④ "main 엔 fromAny 없음"이 main 에서도 빨강이 됐다(얕은 클론이면 `git fetch --unshallow` 가 들어야 함)
+const T2264_BASE = '55b33de0f';
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
@@ -33,7 +35,7 @@ if (process.env.T2264_SUB) {
   // 존 원본 — 'cur' = 작업 나무 · 'main' = origin/main 글자 · 그 밖 = 미끼(작업 나무 글자를 바꿈)를 같은 파일 이름으로 컴파일(상대 require 그대로)
   const Module = require('module');
   const file = SV('zone.js');
-  let src = process.env.T2264_SUB === 'main' ? execFileSync('git', ['show', 'origin/main:server/zone.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }) : fs.readFileSync(file, 'utf8');
+  let src = process.env.T2264_SUB === 'main' ? execFileSync('git', ['show', T2264_BASE + ':server/zone.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }) : fs.readFileSync(file, 'utf8');
   if (process.env.T2264_FROM) src = src.split(process.env.T2264_FROM).join(process.env.T2264_TO || '');
   const m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
   require.cache[file] = m; m._compile(src, file); m.loaded = true;
