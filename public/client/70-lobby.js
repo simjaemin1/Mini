@@ -2149,6 +2149,14 @@ function onbNextRender() {
   if (!onbNextOn()) { if (old) old.classList.add('hidden'); onbNextLast = null; if (onbInGame()) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없으면 줍기 앞 알림
   const g = document.getElementById('game');
   const inGame = !!g && !g.classList.contains('hidden');
+  //   ★[T2263 덧] 끊긴 동안(소켓이 닫혀 다시 잇는 중) 칸은 마지막 말 그대로 — 다시 셈하지 않는다. 끊긴 사이 클라가 쥔 세계(본 물 칸 · 사람)가 비어
+  //     "물 바로 앞" 이 "둘레에 본 마실 물이 없습니다" 로 헛말을 했다(T2258 §5). 다시 붙어 phase 가 바뀌면 종전 그대로 다시 센다.
+  //     끊김 = 주 소켓이 없거나 안 열림(닫힌 그 순간 conns 에서 빠지고 세계가 비는데 phase 는 다음 시도까지 'ready' 로 남는다) 또는 다시 잇는 중(phase 'connecting').
+  if (inGame && onbNextLast) {
+    const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
+    let ph = ''; try { ph = window.__connState ? window.__connState().phase : ''; } catch (e) { ph = ''; }
+    if (!c || !c.ws || c.ws.readyState !== 1 || !c.meta || ph === 'connecting') return onbNextLast;   // welcome 전(새 소켓 · 세계 아직 빔)도 그대로
+  }
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
   const p = inGame ? onbNextPlan(I) : null;
