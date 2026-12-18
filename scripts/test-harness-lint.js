@@ -1117,5 +1117,49 @@ console.log('\n㉑ 하네스는 제 `/tmp` 를 판 끝에 지운다 [T1400]');
   ok(ans === 'mk=hit,anon=hit,pidJson=hit,rm=none,lib=none,pidDb=none,own=none', '★㉑ 자명 통과 금지 — 안 지우는 셋은 물고 · 지우는 넷은 보낸다', ans);
 }
 
+// ── ㉒ 하루를 늘린 서버 하네스는 띄운 순간의 세계 하루 자리를 박는다 [T2291 · T2286 뿌리 — 벽시계 고정 띠에서 멈춤] ──────────────
+//   왜: `worldEpoch` 0 이라 세계 날 경계가 벽시계 고정 시각에 서고, 하루를 제품 하루(24분)보다 늘린 판은 동쪽 마을 현지 자정 창(`_t731`)이
+//     한 시간 남짓 열리는 띠(6시간 하루면 UTC 04:20 · 10:30 · 16:48 · 22:30 께)에 뜨면 훅의 고요 기다림이 판 상한까지 안 섰다(t2001 · meal-journal CI 빨강).
+//   자: 존을 **띄우는**(`spawn` · `fork` 로 `zone.js`) 하네스 가운데 `VILLAGE_DAY_MS` 가 24분보다 긴 값(`3600000` 꼴 · 1440000 넘는 수)이면
+//     시각을 박는 자(`lib-day-phase` · `lib-phase` / `phase-pin` · `lib-epoch-pin` / `E2E_NOW_SHIFT_MS` · 가상 시계 `T745_VCLOCK`) 하나를 써야 한다.
+//     짧은 하루(몇 분 아래) 판은 경계를 여러 번 건너도록 짠 판이라 띠와 상관없다 · 존을 안 띄우는(제 프로세스에 싣는) 하네스는 판이 몇 초라 뺀다(T2291 표).
+//   얼린 수 0 — 이름 면제 없음(있던 넷은 T2291 이 고침).
+console.log('\n㉒ 하루를 늘린 서버 하네스는 세계 하루 자리를 박는다 [T2291]');
+{
+  const CO = require('./code-only.js');
+  const LONG = (x) => /\bdayAt\(|\b3600000\b|\b3600\s*\*\s*1000\b|\b60\s*\*\s*60\s*\*\s*1000\b/.test(x) || (x.match(/\b\d{7,}\b/g) || []).some((n) => +n > 1440000);
+  const PIN = /lib-day-phase|lib-phase|phase-pin|lib-epoch-pin|E2E_NOW_SHIFT_MS|T745_VCLOCK|t745-vclock/;
+  const audit = (src) => {
+    const c = CO(src);
+    const zid = new Set(); let m; const reId = /\b([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*['"`]zone\.js['"`]/g; while ((m = reId.exec(c))) zid.add(m[1]);
+    const spawns = /\b(spawn|fork)\w*\([^;]*?['"`]zone\.js['"`]/.test(c) || [...zid].some((id) => new RegExp('\\b(spawn|fork)\\w*\\(\\s*process\\.execPath\\s*,\\s*\\[\\s*' + id.replace(/\$/g, '\\$') + '\\b').test(c));
+    if (!spawns) return null;
+    const ex = []; const reD = /VILLAGE_DAY_MS['"`]?\s*[:=]\s*([^,}\n;]+)/g;
+    while ((m = reD.exec(c))) { let e = m[1]; for (const id of (e.match(/\b[A-Za-z_$][\w$]*\b/g) || [])) { const d = new RegExp('\\b(?:const|let|var)\\s+' + id.replace(/\$/g, '\\$') + '\\s*=\\s*([^;\\n]+)').exec(c); if (d) e += ' ' + d[1]; } ex.push(e); }
+    if (!ex.some(LONG) && !/lib-day-phase/.test(c)) return null;   // 공용 자를 부르는 하네스는 하루 셈이 그 자 안이라 늘 셈에 든다
+    return PIN.test(c) ? 'pin' : 'bad';
+  };
+  const all = fs.readdirSync(SCRIPTS).filter((f) => /^(test|e2e)-.*\.js$/.test(f) && f !== 'test-harness-lint.js');   // 이 파일은 미끼 글자를 쥔다
+  const seen = all.map((f) => [f, audit(fs.readFileSync(path.join(SCRIPTS, f), 'utf8'))]);
+  const bad = seen.filter(([, r]) => r === 'bad').map(([f]) => f), pinned = seen.filter(([, r]) => r === 'pin').map(([f]) => f);
+  ok(pinned.length >= 4, '㉒ [전제] 하루를 늘린 서버 하네스를 찾았다(0 이면 아래가 자명 통과다)', pinned.join(' '));
+  ok(bad.length === 0, '★㉒ 하루를 늘린(24분 넘는) 서버 하네스가 세계 하루 자리를 안 박음 = 0(`lib-day-phase` · T2291)', bad.join(' ') || '0');
+  //   미끼 — 같은 자가 안 박은 넷은 물고 · 박은 것 · 짧은 하루 · 존을 안 띄우는 것 · 제품 하루는 보낸다
+  const SW = 'spa' + 'wn', ZJ = "'zo" + "ne.js'";   // ⑬a 자가 이 파일의 미끼 글자를 서버 띄움으로 안 세게 잘라 둔다
+  const SP = SW + "(process.execPath, [path.join(ROOT, 'server', " + ZJ + ")], { env });";
+  const bait = {
+    h6: "const DAY = 6 * 3600000; const env = { VILLAGE_DAY_MS: String(DAY) }; " + SP,
+    lit: "const env = { VILLAGE_DAY_MS: '21600000' }; " + SP,
+    viaId: "const ZF = path.join(ROOT, 'server', " + ZJ + "); const env = { VILLAGE_DAY_MS: String(6 * 3600000) }; " + SW + "(process.execPath, [ZF], { env });",
+    h1: "process.env.VILLAGE_DAY_MS = String(3600 * 1000); " + SP,
+    lib: "const DAY = require('./lib-day-phase').dayAt('X', 0.35); const env = { VILLAGE_DAY_MS: String(DAY) }; " + SP,
+    short: "const env = { VILLAGE_DAY_MS: '60000' }; " + SP,
+    day24: "const env = { VILLAGE_DAY_MS: '1440000' }; " + SP,
+    inproc: "process.env.VILLAGE_DAY_MS = String(3600 * 1000); const Zone = require(path.join(ROOT, 'server', " + ZJ + "));",
+  };
+  const ans = Object.entries(bait).map(([k, v]) => k + '=' + (audit(v) === 'bad' ? 'hit' : 'none')).join(',');
+  ok(ans === 'h6=hit,lit=hit,viaId=hit,h1=hit,lib=none,short=none,day24=none,inproc=none', '★㉒ 자명 통과 금지 — 안 박은 넷은 물고 · 박은 것 · 짧은 하루 · 제품 하루 · 제 프로세스 판은 보낸다', ans);
+}
+
 console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
 process.exit(fail ? 1 : 0);

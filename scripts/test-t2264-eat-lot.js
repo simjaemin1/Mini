@@ -8,7 +8,7 @@
 //   말리기 차림표(`preserveMenuPayload`)는 종 집합(`dry_fish.from` 배열)을 첫 종 하나로 접어 보냈다 — 전체 목록을 덧붙인다(종전 칸 그대로).
 //
 //  ① 묶음 골라 먹기 — 그 묶음만 1 줄고 다른 묶음은 그대로 · 허기 = 표 허기 × 그 묶음 f 의 영양 배율 · 배탈 양 = kg × (1 − 그 묶음 f)
-//  ② 안 고른 먹기 — main 의 `server/zone.js`(origin/main · 메모리에서 같은 이름으로 컴파일)와 상태(가방 · 묶음 · 허기 · 배탈 · 알림)가 바이트 같음
+//  ② 안 고른 먹기 — main 의 `server/zone.js`(들어가기 앞 93029ad6c · 메모리에서 같은 이름으로 컴파일)와 상태(가방 · 묶음 · 허기 · 배탈 · 알림)가 바이트 같음
 //  ③ 없는 묶음 — "그 묶음은 비었습니다." · 아무것도 안 바뀜
 //  ④ 말리기 표 — `dry_fish` 에 `fromAny` = `PRESERVE.dry_fish.from` 전부 · 그 밖 칸은 main 과 바이트 같음
 //  ⑤ 받는 문 — `eat` 쪽지의 `lotDay` · `lotK` 를 `doEat` 에 넘긴다(글자 단언)
@@ -30,10 +30,10 @@ if (process.env.T2264_SUB) {
   process.env.DB_PATH = TMP;
   process.env.ENABLE_VILLAGES = '0'; process.env.ENABLE_WILDLIFE = '0'; process.env.ENABLE_BANDITS = '0'; process.env.ENABLE_ROADS = '0';
   const _log = console.log; console.log = () => {}; console.warn = () => {}; console.error = () => {};
-  // 존 원본 — 'cur' = 작업 나무 · 'main' = origin/main 글자 · 그 밖 = 미끼(작업 나무 글자를 바꿈)를 같은 파일 이름으로 컴파일(상대 require 그대로)
+  // 존 원본 — 'cur' = 작업 나무 · 'main' = T2264 가 들어가기 앞 main(93029ad6c · land1166 뒤로 origin/main 엔 이미 fromAny 가 있다) 글자 · 그 밖 = 미끼(작업 나무 글자를 바꿈)를 같은 파일 이름으로 컴파일(상대 require 그대로)
   const Module = require('module');
   const file = SV('zone.js');
-  let src = process.env.T2264_SUB === 'main' ? execFileSync('git', ['show', 'origin/main:server/zone.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }) : fs.readFileSync(file, 'utf8');
+  let src = process.env.T2264_SUB === 'main' ? execFileSync('git', ['show', '93029ad6c:server/zone.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }) : fs.readFileSync(file, 'utf8');
   if (process.env.T2264_FROM) src = src.split(process.env.T2264_FROM).join(process.env.T2264_TO || '');
   const m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
   require.cache[file] = m; m._compile(src, file); m.loaded = true;
