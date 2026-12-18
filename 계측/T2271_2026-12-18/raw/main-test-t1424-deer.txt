@@ -1,0 +1,18 @@
+
+① ② ③ 그림판 · 크기 · 목록
+Error: ENOENT: no such file or directory, open '/dev/shm/main/설계/고증_짐승.md'
+    at Object.readFileSync (node:fs:440:20)
+    at rd (/dev/shm/main/scripts/test-t1424-deer.js:23:22)
+    at shoulderRange (/dev/shm/main/scripts/test-t1424-deer.js:36:54)
+    at artifactChecks (/dev/shm/main/scripts/test-t1424-deer.js:82:14)
+    at /dev/shm/main/scripts/test-t1424-deer.js:198:15
+    at Object.<anonymous> (/dev/shm/main/scripts/test-t1424-deer.js:238:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/dev/shm/main/설계/고증_짐승.md'
+}
