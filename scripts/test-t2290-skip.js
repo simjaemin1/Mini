@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) { pass++; console.log('  ✓ ' + m + (d !== undefined ? '  ' + d : '')); } else { fail++; console.log('  ✗ ' + m + (d !== undefined ? '  ' + d : '')); } };
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const ZONE = rd('server/zone.js'), MARK = rd('server/t2290-mark.js');
+const ZONE = rd('server/zone.js'), MARK = (() => { try { return rd('server/t2290-mark.js'); } catch (e) { return null; } })();   // 옛 코드엔 없다 → 팔이 못 선다(① ② 빨강)
 const bait = (src, a, b) => { const n = src.split(a).length - 1; return { src: n === 1 ? src.replace(a, () => b) : null, n }; };
 
 // ── zone 글자 뜨기(표지 사이 그대로)
@@ -44,6 +44,7 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>>
 function arm(Z, MK, env, seed) {
   const P = pieces(Z);
   for (const k of Object.keys(P)) if (!P[k]) return { err: '글자 못 뜸: ' + k };
+  if (!MK) return { err: '표지 모듈 없음(server/t2290-mark.js)' };
   const mk = { exports: {} };
   vm.runInNewContext(MK, { module: mk, exports: mk.exports, process: { env } });
   const T29m = mk.exports;
