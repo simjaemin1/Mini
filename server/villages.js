@@ -74,6 +74,7 @@
 //   둘 다 invalidate 호출로 행렬 재계산 로그까지 확인).
 // =============================================================================
 'use strict';
+const T29 = require('./t2290-mark');   // ★[T2290] 술어 칸 쓰기 표지(T2306 켬 기본 · 되돌림 `T2290_SWEEP=0` = 무동작 · 머리글은 그 파일)
 // ★[T1214 µs 줄기] 손잡이 상수(머리 주석 = `_physicalStoneWork` 앞 ★★[T1214] 절) — 싣는 도중에 부르는 함수가 있어도 서도록 파일 머리에 둔다.
 const T1214_STEP_FAST = process.env.T1214_STEP_FAST !== '0';   // ★[PM land1051] 켬 기본(값 0 · 기준선 11-07b 같음 3/3 — T1214 보고 · `=0` 끔 · `=verify` 두 길 견줌)
 const T1214_VERIFY = process.env.T1214_STEP_FAST === 'verify';
@@ -519,7 +520,7 @@ function _t1324Depart(vil, npc, dest, day) {
   return true;
 }
 //   ⓓ 넘기 — 경계 칸에 닿은 날 · 받는 존 답에 따라
-function _t1324Hide(w, on) { const p = w.pid != null ? state.deps.players.get(w.pid) : null; if (p) p.handingOff = !!on; }
+function _t1324Hide(w, on) { const p = w.pid != null ? state.deps.players.get(w.pid) : null; if (p) p.handingOff = !!on; if (T29.ON) T29.d(p); }
 function _t1324Send(w) {
   const X = state.xzone; if (!X) return;
   if (_t1321Drain) { _t1324Back(w, 'drain'); return; }   // ★[T1321 ⓑ] 비우는 중 — 새로 넘어가지 않는다(집으로)
@@ -2404,7 +2405,7 @@ function spawnOneNpc(vil) {
     ...(_t1382Want != null ? { pid: _t1382Want } : {}),   // ★[T1382 ㉠] 다시 뜬 판 부팅 — 저장 pid(그 밖 = 종전 글자 · 키 없음)
     skipHouse: true, // 집은 village_buildings(레이아웃)가 진실 — NPC별 5×5 자동집 금지
   });
-  p.simVillageId = vil.dbId; // NPC↔마을 연결(메모리 — players 컬럼 추가보다 저침습)
+  p.simVillageId = vil.dbId; if (T29.ON) T29.d(p); // NPC↔마을 연결(메모리 — players 컬럼 추가보다 저침습)
   p.simLonOff = vil._lonOff || 0; // §19 경도: 이 마을 로컬 태양시(zone.js npcStep 야간 귀가 게이트가 소비)
   p.npcBedX = home.x + bed[0] * SZ; p.npcBedY = home.y + bed[1] * SZ;   // ★침대(실내) — 취침·요양 목표(_lifeGoHome·§19 게이트 소비)
   vil.npcPids.push(p.pid); t1399Bump(vil);
@@ -2606,7 +2607,7 @@ function t1197BodyStep(p, now, act) {   // `act` = 그 몸이 활성 칸(보는 
   const vil = state.byDbId && state.byDbId.get(p.simVillageId); if (!vil || !vil.econ) return false;
   const q = _t1197Person(vil, p); if (!q) return false;
   const lost = _lifeEcon().t1197Advance(q, _t1197Now(now));
-  p.hunger = q._mh;
+  p.hunger = q._mh; if (T29.ON) T29.d(p);
   if (lost > 0 && p.hp > 1) _setHp(p, Math.max(1, p.hp - lost), 'starve');   // 죽음은 날 경계(보호막 · POP_MIN 은 econ 몫)
   return true;
 }
@@ -2617,7 +2618,7 @@ function _t1197BodyMeal(vil, npc, k, now) {
   E.t1197Advance(q, _t1197Now(now));
   if (!(q._mS < s)) return false;
   E.t1197Meal(vil.econ, [q], s, true);
-  npc.hunger = q._mh;
+  npc.hunger = q._mh; if (T29.ON) T29.d(npc);
   _t1197Stat.meals++;
   _lifeAct(npc, '식사');
   return true;
@@ -3169,7 +3170,7 @@ function _t1039Join(pid, keep) {
   state.bodyExits.delete(pid);
   _t1323Touch(p);   // ★[T1323]
   p.simCaravan = false; p._bxExit = undefined; p.vx = 0; p.vy = 0;
-  p.simVillageId = undefined; p.simLonOff = undefined; p.npcBedX = undefined; p.npcBedY = undefined;   // 마을 결속을 푼다(존 `spawnNpc` 로 선 단 몸에 없는 칸)
+  p.simVillageId = undefined; if (T29.ON) T29.d(p); p.simLonOff = undefined; p.npcBedX = undefined; p.npcBedY = undefined;   // 마을 결속을 푼다(존 `spawnNpc` 로 선 단 몸에 없는 칸)
   npcs.add(p.pid);   // AI 다시 켬 — 집 · 일터 칸은 도적 층이 단 몸 규칙으로 준다(`syncBodies` 그 식)
   _t1039Stat.joined++;
   return p;
@@ -7225,7 +7226,7 @@ function _caravanNpcs(c, x, y, tribeId, tribeName, simVid) {
   state.deps.npcs.delete(p.pid); // 일반 NPC AI(npcStep 루프)에서 제외 — 이동은 tickCaravanBodies가 전담(빙의)
   p.simJob = 'caravan';          // 클라 이모지 🐂 (npcPids 밖이라 syncVillageJobs가 안 건드림)
   p.simCaravan = true;           // zone.js 이동 루프(movePlayerStep) 제외 플래그 — 이중 이동 방지
-  p.simVillageId = simVid;
+  p.simVillageId = simVid; if (T29.ON) T29.d(p);
   // ★[convoy 물리 행군 — 랩 dispatchTrades 동형(2026-07-16)] 호위 전사 실체 스폰: econ이 위험인지 pooling으로 산정한
   //   c.escort만큼(시각 상한 5 — 랩 동형) 몸체를 상단 뒤 종대로 동행시킨다. econ 무접촉(전사 counts는 econ 소유 —
   //   몸체는 아바타. 상인 빙의(Phase 4d-10)와 동일 패턴). 포식자 배선(host.getCaravans().escorts) 전제 몸체이기도 함.
@@ -7243,7 +7244,7 @@ function _caravanNpcs(c, x, y, tribeId, tribeName, simVid) {
       state.deps.npcs.delete(ep.pid); // 일반 NPC AI 제외(빙의 — 상인 동형)
       ep.simJob = 'warrior';          // 클라 표기(§4A simJob 메타)
       ep.simCaravan = true;           // zone 이동루프 제외 — 이중 이동 방지(상인 동형)
-      ep.simVillageId = simVid;
+      ep.simVillageId = simVid; if (T29.ON) T29.d(ep);
       escorts.push({ pid: ep.pid, segIdx: 0, pinH: ep.hunger, pinT: ep.thirst });
     }
   }
@@ -8325,7 +8326,7 @@ function _t1182EscortPath(e,p,body) {
 function _t1182Escort(body,dtMs,players) {
   for(let i=0;i<(body.escorts || []).length;i++) {
     const e=body.escorts[i],p=players.get(e.pid);if(!p || p.hp<=0)continue;
-    p.hunger=e.pinH;p.thirst=e.pinT;
+    p.hunger=e.pinH;p.thirst=e.pinT; if (T29.ON) T29.d(p);
     if(e._actSource!==body.pts)_t1182EscortPath(e,p,body);
     const path=e._actPath, target=e._actPrefix+(body.len-body.prog<=0.5?body.len:Math.max(0,body.prog-20*(i+1)));
     _t1182Walk(path,p,Math.min(path.len,path.prog+_t1182Step(dtMs),Math.max(path.prog,target)),dtMs);
@@ -8363,7 +8364,7 @@ function tickCaravanBodies(now) {
     const dtMs=_tk ? _tk : body._t1182?Math.min(500,Math.max(0,_bn-(body._t1182At??_bn))):frameDtMs;
     if(body._t1182 && !_tk)body._t1182At=_bn;
     if(!(dtMs>0)){p.vx=0;p.vy=0;continue;}
-    p.hunger = body.pinHunger; p.thirst = body.pinThirst; // 원정 중 아사 방지(스폰 시점 값 고정)
+    p.hunger = body.pinHunger; p.thirst = body.pinThirst; if (T29.ON) T29.d(p); // 원정 중 아사 방지(스폰 시점 값 고정)
     if (p.hp <= 0) { p.vx = 0; p.vy = 0; continue; }      // 늑대 등 사망 — 부활 후 아래 경로 스냅으로 복귀
     if (body.phase === 'linger') {
       p.vx = 0; p.vy = 0;
@@ -8451,7 +8452,7 @@ function _escortMarch(body, dtMs, players) {
   for (let i = 0; i < list.length; i++) {
     const e = list[i], ep = players.get(e.pid);
     if (!ep) continue;
-    ep.hunger = e.pinH; ep.thirst = e.pinT;   // 원정 중 게이지 고정(상인 pinHunger 동형)
+    ep.hunger = e.pinH; ep.thirst = e.pinT; if (T29.ON) T29.d(ep);   // 원정 중 게이지 고정(상인 pinHunger 동형)
     if (ep.hp <= 0) { ep.vx = 0; ep.vy = 0; continue; }
     const tp = caravanPointAt(body, Math.max(0, body.prog - 20 * (i + 1)), e);
     _t1323Touch(ep);   // ★[T1323]
@@ -8841,8 +8842,8 @@ function _xzHide(body, on) {
   if (!body || !!body._xzHidden === !!on) return;
   body._xzHidden = !!on;
   const P = state.deps.players, p = P.get(body.pid);
-  if (p) p.handingOff = !!on;
-  if (body.escorts) for (const e of body.escorts) { const E = P.get(e.pid); if (E) E.handingOff = !!on; }
+  if (p) p.handingOff = !!on; if (T29.ON) T29.d(p);
+  if (body.escorts) for (const e of body.escorts) { const E = P.get(e.pid); if (E) { E.handingOff = !!on; if (T29.ON) T29.d(E); } }
   if (on) _t1292Stat.hide++; else _t1292Stat.unhide++;
   _xzTrace(on ? 'hide' : 'unhide', { key: body.id });
 }
@@ -14506,7 +14507,7 @@ function _warEndFight(body, why, winner) {
       p.simCaptive = 1; p._brout = false; _setHp(p, Math.max(1, Math.round((p.maxHp || 100) * 0.4)), 'captive');   // ★[T942] 문으로
       const oldVil = (p.simVillageId != null) ? state.byDbId.get(p.simVillageId) : null;
       if (oldVil) { const kk = oldVil.npcPids.indexOf(pid); if (kk >= 0) { oldVil.npcPids.splice(kk, 1); t1399Bump(oldVil); if (T822_BODY_SEED) _t822Rekey(oldVil, kk); _bxCapField.set(oldVil, (_bxCapField.get(oldVil) || 0) + 1); } }   // ★[T1315] 끌려간 몸 수(꼬리표는 `_bxObserve` 가 econ 포로 누계와 함께)
-      _t1323Touch(p); p.simVillageId = winnerVil.dbId; winnerVil.npcPids.push(pid); t1399Bump(winnerVil);
+      _t1323Touch(p); p.simVillageId = winnerVil.dbId; if (T29.ON) T29.d(p); winnerVil.npcPids.push(pid); t1399Bump(winnerVil);
       if (T822_BODY_SEED) _t822Rekey(winnerVil, winnerVil.npcPids.length - 1);   // ★[T833] 포로 — 옛 마을은 빠진 자리부터 · 새 마을은 든 자리
       escort.push(pid);
     }
