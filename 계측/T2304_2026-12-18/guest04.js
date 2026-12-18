@@ -266,7 +266,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
         const dw = P.guide.match(/걸어서 닿는 [^.]*?[은는] ([^.]+?)으로 (?:돌아 )?\d+걸음입니다/)[1];
         const ang = await pg.evaluate((dw) => { try { const W = onbNextInputs().words; for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; if (W(Math.cos(a), Math.sin(a)) === dw) return a; } } catch (e) {} return null; }, dw).catch(() => null);
         const st = P.guide.match(/(\d+)걸음입니다/); const n = st ? +st[1] : 9;
-        if (n <= 1 && /\[E\] 키로/.test(P.guide)) { await pg.keyboard.down('e'); await sleep(3000); await pg.keyboard.up('e'); acts.push('E 누름(길 답 끝)'); }
+        if (n <= 1 && /\[E\] 키로/.test(P.guide)) { if (ang != null) await walkTo(L.me.x + Math.cos(ang) * 32, L.me.y + Math.sin(ang) * 32, 1.2); await pg.keyboard.down('e'); await sleep(3000); await pg.keyboard.up('e'); acts.push('한 칸 옮겨 E 누름(길 답 끝)'); }   // [T2304] "1걸음" = 옆 칸 — 사람처럼 한 칸 옮겨 E(T2282 판틀은 제자리 E → 물가 칸이면 갈대만 벰)
         else if (ang != null) { await walkTo(L.me.x + Math.cos(ang) * Math.min(160, n * 32), L.me.y + Math.sin(ang) * Math.min(160, n * 32), 2.5); }
         R.reachWalk = (R.reachWalk || 0) + 1; acts.push(`길 답 ${dw} ${n}`);
       }
@@ -283,7 +283,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
         const a = wander * Math.PI / 4; const rem = await walkTo(L.me.x + Math.cos(a) * 300, L.me.y + Math.sin(a) * 300, 2.5); if (rem > 280) wander = (wander + 1) % 8; acts.push(`걷기 ${wander * 45}°`);
       }
       else if (/\[E\] 키로/.test(P.guide)) { await pg.keyboard.down('e'); await sleep(3000); await pg.keyboard.up('e'); acts.push('E 누름(목표 없음)'); }
-      if (acts.length && R.acts.length < 400) R.acts.push({ sec, acts });
+      if (acts.length && R.acts.length < 3000) R.acts.push({ sec, acts });
     }
     await sleep(700);
   }
