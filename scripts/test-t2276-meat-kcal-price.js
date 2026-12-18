@@ -32,7 +32,7 @@ if (!CHILD) {
   const src = fs.readFileSync(path.join(ROOT, 'server', 'trade.js'), 'utf8');
   ok(src.split(B1_FROM).length === 2 && src.split(B2_FROM).length === 2, '글자 — 낼 것 쪽 규칙 비율 · 받을 것 쪽 min 줄이 한 곳씩');
   const TMP = require('./lib-tmp').dir('t2276');
-  const run = (arm, bait) => { const r = require('child_process').spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { T2276_CHILD: '1', T2276_BAIT: bait || '', T2276_MEAT_KCAL_PRICE: arm === 'on' ? '1' : '', DB_PATH: path.join(TMP, arm + (bait || '') + '.db') }), encoding: 'utf8', timeout: 900000 });
+  const run = (arm, bait) => { const r = require('child_process').spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { T2276_CHILD: '1', T2276_BAIT: bait || '', T2276_MEAT_KCAL_PRICE: arm === 'on' ? '1' : '0', DB_PATH: path.join(TMP, arm + (bait || '') + '.db') }), encoding: 'utf8', timeout: 900000 });
     const m = String(r.stdout || '').trim().split('\n').pop(); try { return JSON.parse(m); } catch (e) { return { err: (String(r.stderr || '') + String(r.stdout || '')).slice(-400) }; } };
   const ON = run('on'), OFF = run('off'), B1 = run('on', '1'), B2 = run('on', '2');
   const good = (R) => {
